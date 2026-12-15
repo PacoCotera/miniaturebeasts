@@ -6,13 +6,15 @@ import { POD_MAX } from './data/hold.mjs';
 import {
   CREATURE_ROWS, CREATURE_SIZE, CREATURE_MINI_SIZE, creature_row_get, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_MINI,
 } from './data/creatures.mjs';
-import { ACT_BACK, ACT_CONFIRM } from './data/codes.mjs';
+import { ACT_BACK, ACT_CONFIRM, ACT_UP, ACT_DOWN } from './data/codes.mjs';
 import { WORD_PARTS } from './data/words.mjs';
 import { probe_new, probe_fill } from './rules/probe.mjs';
 import { her_record_new, her_fill, her_can_find } from './rules/her.mjs';
+import { sharpen_bar } from './rules/sharpen.mjs';
 import { probe_build, probe_is_open, probe_open, probe_close, probe_key, probe_show, probe_hide } from './ui/probe.mjs';
 import {
-  herpage_build, herpage_is_open, herpage_open, herpage_close, herpage_id, herpage_key, herpage_show, herpage_hide
+  herpage_build, herpage_is_open, herpage_open, herpage_close, herpage_id, herpage_key, herpage_show, herpage_hide,
+  herpage_move, herpage_bar, herpage_said, herpage_unsay,
 } from './ui/herpage.mjs';
 import { menu_hide } from './ui/menu.mjs';
 import { band_minis_build } from './ui/screen.mjs';
@@ -103,6 +105,13 @@ export function faces_her_id() {
   return herpage_id();
 }
 
+// ✓ on one of her young's bars: it is sharpened with Data (or refused), and her page says what happened.
+function sharpen_press(game, realm, bar) {
+  const code = sharpen_bar(game, herpage_id(), bar);
+  her_fill(her_rec, game, realm, herpage_id());
+  herpage_said(her_rec, code, bar);
+}
+
 // One press while a face is open. Back shuts it (the Probe to the menu it came from, her page to what is under it: the field, or the Log it
 // was opened from); the pad moves the Probe's brackets and turns her page to the others met.
 export function faces_press(game, realm, action) {
@@ -113,6 +122,10 @@ export function faces_press(game, realm, action) {
     return FACE_STAYS;
   }
   if (action === ACT_BACK) { herpage_close(); return FACE_TO_FIELD; }
+  herpage_unsay();
+  if (action === ACT_UP || action === ACT_DOWN) { herpage_move(action); return FACE_STAYS; }
+  const bar = herpage_bar();
+  if (action === ACT_CONFIRM && bar >= 0) { sharpen_press(game, realm, bar); return FACE_STAYS; }
   if (action === ACT_CONFIRM && her_can_find(game, herpage_id()) === 1) { herpage_close(); return FACE_TO_MAP; }
   herpage_key(game, action);
   return FACE_STAYS;

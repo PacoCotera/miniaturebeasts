@@ -486,10 +486,9 @@ const STEPS = [
   [38, migrate_37_to_38],   // no place has a beat or a charge read yet
   [39, migrate_38_to_39],   // no Loika is seen at her bed yet
   [40, migrate_39_to_40],   // no strike mark waits for a place not held
-  [41, (rec) => { rec.format = 41; }],   // no Loika has a next idle beat kept: each sets her first try again (cr_bt starts 0)
-  [42, (rec) => { rec.format = 42; }],   // no mark of his own is kept
-  [43, (rec) => { rec.format = 43; }],   // no last start is kept: none until the next set-out
-  [44, (rec) => { rec.format = 44; }],   // no cassette has been found: each waits for its owner's habits
+  // nothing to fill from format 41 on (their fields start at their start values): 41 each Loika's next idle beat, 42 his marks,
+  // 43 the last start, 44 the cassettes found, 45 the notes sharpened with Data
+  ...[41, 42, 43, 44, 45].map((format) => [format, (rec) => { rec.format = format; }]),
 ];
 
 export function migrate_up(format, rec, old) {

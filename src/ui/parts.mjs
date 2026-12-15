@@ -3,7 +3,7 @@
 // 2x), tight (one screen pixel apart, the bottom line's) and big (3x, the headlines and the counts).
 import { lv, font_get } from '../lvgl/lv.mjs';
 import { FONT_REF, FONT_REF_TIGHT, FONT_REF3 } from '../lvgl/gen/consts.mjs';
-import { SCREEN_W } from '../data/walk.mjs';
+import { SCREEN_W, SCREEN_H } from '../data/walk.mjs';
 
 export const COL_INK = 0x1a1725;      // the reference's palette
 export const COL_NIGHT = 0x29253a;
@@ -23,6 +23,7 @@ export const COL_TEAL = 0x1f9d8f;
 export const COL_BARK = 0x7d5435;
 export const COL_SOIL = 0x4b3023;
 export const COL_RUST = 0xa6420c;
+export const COL_DATA = 0x5abaf7;      // the Data blue: a square filled by sharpening with Data, not by watching
 
 export const TYPE_NORMAL = 0;
 export const TYPE_TIGHT = 1;
@@ -72,4 +73,28 @@ export function type_label_make(parent, colour, mode) {
 
 export function label_colour(label, colour) {
   lv.obj_set_style_text_color(label, lv.color_hex(colour), 0);
+}
+
+const BRACKET = 8;   // the brackets' arm (the reference's brackets()); they are 2 px thick
+
+// Four corner marks round a box: eight small rectangles.
+export function brackets_make(parent, colour) {
+  const out = [];
+  for (let i = 0; i < 8; i++) out.push(rect_make(parent, { x: 0, y: SCREEN_H, w: 2, h: 2 }, colour));
+  return out;
+}
+
+export function mark_put(obj, x, y, width, height) {
+  lv.obj_set_pos(obj, x, y);
+  lv.obj_set_size(obj, width, height);
+}
+
+export function brackets_put(brackets, x, y, width, height) {
+  const arm = Math.min(BRACKET, Math.floor(width / 3));
+  mark_put(brackets[0], x, y, arm, 2); mark_put(brackets[1], x, y, 2, arm); mark_put(brackets[2], x + width - arm, y, arm, 2);
+  mark_put(brackets[3], x + width - 2, y, 2, arm);
+  mark_put(brackets[4], x, y + height - 2, arm, 2);
+  mark_put(brackets[5], x, y + height - arm, 2, arm);
+  mark_put(brackets[6], x + width - arm, y + height - 2, arm, 2);
+  mark_put(brackets[7], x + width - 2, y + height - arm, 2, arm);
 }

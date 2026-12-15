@@ -4,7 +4,7 @@
 // are here; it reads the record rules/her.mjs fills and writes nothing in the game. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, LINE_H } from '../data/walk.mjs';
-import { ACT_LEFT, ACT_RIGHT } from '../data/codes.mjs';
+import { ACT_LEFT, ACT_RIGHT, ACT_UP, ACT_DOWN } from '../data/codes.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
 import { FACE_PAGE_X, FACE_PAGE_Y, FACE_PAGE_W, FACE_PAGE_H } from '../data/log.mjs';
@@ -14,7 +14,8 @@ import {
   HER_NAME_X, HER_NAME_Y, HER_RULE_Y, HER_CUT_X, HER_CUT_Y, HER_TEXT_X, HER_TEXT_Y, HER_TEXT_W, HER_LINE_H,
   HER_NAME_ROOM, HER_NAME_ROOM_MANY, HER_LINES_MAX, HER_COUNT_X, HER_COUNT_Y, HER_KIND_Y, HER_KIND_GAP, HER_KIND_ROOM, HER_KIND_ROOM_MANY,
   HER_POD_MIN_Y, HER_POD_GAP, HER_KEEP_X, HER_KEEP_ROW_X, HER_KEEP_ROW_ROOM, HER_KEEP_PAW_X, HER_KEEP_LINE_H, HER_KEEP_END_Y,
-  HER_POD_DOT_X, HER_POD_DOT_DY, HER_POD_TEXT_X, YOUNG_HEAD_GAP, YOUNG_H,
+  HER_POD_DOT_X, HER_POD_DOT_DY, HER_POD_TEXT_X, YOUNG_HEAD_GAP, YOUNG_H, YOUNG_X, YOUNG_BAR_RIGHT, YOUNG_BAR_Y, YOUNG_BAR_STEP,
+  HER_FOCUS_FIND, HER_FOCUS_TINT, HER_FOCUS_EYES, SHARPEN_PRICE, SHARP_DONE, SHARP_SHORT,
   HER_POD_NONE, HER_POD_BED, HER_POD_CASE,
 } from '../data/her.mjs';
 import {
@@ -22,19 +23,20 @@ import {
   WORD_HER_HOME, WORD_HER_OTHERS, WORD_HER_BACK, WORD_HER_KEEPS,
 } from '../data/her-words.mjs';
 import { WORD_FIND_HER } from '../data/map-words.mjs';
-import { screen_root, screen_hide_message } from './screen.mjs';
+import { WORD_SHARP, WORD_SHARP_LEFT, WORD_SHARP_SAID, WORD_SHARP_LIKE, WORD_SHARP_PAID, WORD_SHARP_REFUSE, WORD_SHARP_SHORT } from '../data/young-words.mjs';
+import { screen_root, screen_hide_message, message_lines_show } from './screen.mjs';
 import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
 import { FACE_LOG, FACE_N, tab_box, tab_word, face_day_make, face_day_show } from './case-tabs.mjs';
 import {
   bar_make, rect_make, image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_NIGHT, COL_MIST, COL_PAPER, COL_SAND, COL_BARK,
-  COL_SOIL, COL_CLAY,
+  COL_SOIL, COL_CLAY, COL_AMBER, brackets_make, brackets_put,
 } from './parts.mjs';
 import { put, put_right } from './cargo.mjs';
 import { line_make, line_show } from './line.mjs';
 import { her_lines } from './her-lines.mjs';
 import { her_block_build, her_block_show } from './her-block.mjs';
 import { her_young_build, her_young_show } from './her-young.mjs';
-import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
+import { type_clean, type_clip, type_w, type_wrap, MSG_ROOM } from './type.mjs';
 
 const POD_DOT = 14;
 // What one Loika met and several differ in: her name's room, the room her kind may take beside it, where the count "2 of 3"
@@ -42,11 +44,13 @@ const POD_DOT = 14;
 const ROOM_ONE = { name: HER_NAME_ROOM, kind: HER_KIND_ROOM, count_y: SCREEN_H };
 const ROOM_MANY = { name: HER_NAME_ROOM_MANY, kind: HER_KIND_ROOM_MANY, count_y: HER_COUNT_Y };
 
-const state = { open: 0, id: -1 };
+const BRACKET_PAD = 8;     // the brackets stand this far left of the bars' name and 7 above the bar
+const BRACKET_H = 44;      // a bar with its end words
+const state = { open: 0, id: -1, focus: HER_FOCUS_FIND, young_on: 0, said: [] };   // said: the message's lines, [] for none
 const keep_at = { first: -1 };   // the first part of the haunt row keep_words last made
 const ui = {
   root: 0, top: null, day: null, name: 0, count: 0, kind: 0, cut: 0, rule: 0, dot: 0, pod: 0, keeps: 0, keep_rule: 0, keep_row: [],
-  keep_pic: [], keep_paw: [],
+  keep_pic: [], keep_paw: [], brackets: [],
   line: 0, row: null, art: null, text: [],
 };
 
@@ -122,6 +126,7 @@ export function herpage_build(art, hud) {
   for (let i = 0; i < HER_LINES_MAX; i++) ui.text.push(type_label_make(root, COL_BARK, TYPE_NORMAL));
   her_block_build(root);
   her_young_build(root);
+  ui.brackets = brackets_make(root, COL_AMBER);
   keeps_build(root, art);
   ui.line = bar_make(root, SCREEN_H - LINE_H, LINE_H);
   ui.row = line_make(ui.line);
@@ -136,10 +141,13 @@ export function herpage_is_open() {
 export function herpage_open(id) {
   state.open = 1;
   state.id = id;
+  state.focus = HER_FOCUS_FIND;
+  state.said = [];
 }
 
 export function herpage_close() {
   state.open = 0;
+  state.said = [];
 }
 
 export function herpage_id() {
@@ -161,7 +169,41 @@ export function herpage_key(game, action) {
   const to = other(game, state.id, action === ACT_RIGHT ? 1 : -1);
   if (to === state.id) return 0;
   state.id = to;
+  state.focus = HER_FOCUS_FIND;
+  state.said = [];
   return 1;
+}
+
+// The pad's ▲ ▼ on her page: down from "Find her" to the tint bar and the eyes bar, up again; only while the bars are
+// drawn. Returns 1 when it moved.
+export function herpage_move(action) {
+  const to = state.focus + (action === ACT_DOWN ? 1 : action === ACT_UP ? -1 : 0);
+  if (action !== ACT_UP && action !== ACT_DOWN) return 0;
+  if (to < HER_FOCUS_FIND || to > HER_FOCUS_EYES || (to > HER_FOCUS_FIND && state.young_on === 0)) return 0;
+  state.focus = to;
+  return 1;
+}
+
+// Any press takes the message away.
+export function herpage_unsay() {
+  state.said = [];
+}
+
+// The bar the pad is on (YOUNG_TINT 0 or YOUNG_EYES 1), or -1 when it is on "Find her".
+export function herpage_bar() {
+  return state.focus - HER_FOCUS_TINT >= 0 && state.young_on === 1 ? state.focus - HER_FOCUS_TINT : -1;
+}
+
+// What a sharpening said (SHARP_*), as the message box: the Loika's name, the bar, and the number of sharpenings left today.
+export function herpage_said(rec, code, bar) {
+  const name = type_clean(loika_name_of(rec.name_no));
+  if (code === SHARP_DONE) {
+    state.said = [name + type_clean(WORD_SHARP_SAID[bar]), type_clean(WORD_SHARP_LIKE),
+      type_clean(WORD_SHARP_PAID[0] + SHARPEN_PRICE + WORD_SHARP_PAID[1] + rec.sharp_left + WORD_SHARP_PAID[2])];
+  } else {
+    const said = code === SHARP_SHORT ? WORD_SHARP_SHORT[0] + SHARPEN_PRICE + WORD_SHARP_SHORT[1] : WORD_SHARP_REFUSE[code - 1];
+    state.said = type_wrap(type_clean(said), MSG_ROOM, 3);
+  }
 }
 
 export function herpage_hide() {
@@ -248,18 +290,35 @@ function keep_row_show(rec, i, y) {
 // Where she keeps, below the pod: the header and its rule, then a row for each haunt; a row that names parts of day ends in the paw sign.
 // Returns where the page ends below it.
 function keeps_show(rec, y) {
-  const any = rec.keep_n > 0;
+  const any = rec.keep_n > 0 && y + 28 <= HER_KEEP_END_Y;   // left out, header and rows, when not even the first row fits above the foot
   put(ui.keeps, any ? WORD_HER_KEEPS : '', HER_KEEP_X, any ? y : SCREEN_H);
   lv.obj_set_pos(ui.keep_rule, 16, any ? y + 22 : SCREEN_H);
   y += 28;
-  for (let i = 0; i < DAY_PART_N; i++) y += keep_row_show(rec, i, y) * HER_KEEP_LINE_H;
+  for (let i = 0; i < DAY_PART_N; i++) y += keep_row_show(rec, i, any ? y : SCREEN_H) * HER_KEEP_LINE_H;
   return any ? y : y - 28;
 }
 
-// Her young's two bars below where she keeps, when she has them and they fit above the foot line.
+// Her young's two bars before where she keeps, when she has them and they fit above the foot line, and the brackets on
+// the one the pad is on. Returns where the page goes on.
 function young_show(rec, y) {
   const at = y + YOUNG_HEAD_GAP;
-  her_young_show(rec, rec.young === 1 && at + YOUNG_H <= SCREEN_H - LINE_H ? 1 : 0, at);
+  const on = rec.young === 1 && at + YOUNG_H <= SCREEN_H - LINE_H ? 1 : 0;
+  state.young_on = on;
+  if (on === 0) state.focus = HER_FOCUS_FIND;
+  her_young_show(rec, on, at);
+  const bar = herpage_bar();
+  const top = bar >= 0 ? at + YOUNG_BAR_Y - 7 + bar * YOUNG_BAR_STEP : SCREEN_H;
+  brackets_put(ui.brackets, YOUNG_X - BRACKET_PAD, top, YOUNG_BAR_RIGHT - YOUNG_X + 2 * BRACKET_PAD, BRACKET_H);
+  return on === 1 ? at + YOUNG_H + YOUNG_HEAD_GAP : y;   // where she keeps has the same gap above it
+}
+
+// The foot's words: "Find her" on her page, or what the pad can do on a bar (sharpen it), with the day's sharpenings left in the middle.
+function foot_words(rec, many) {
+  const back = type_clean(WORD_HER_BACK);
+  if (herpage_bar() < 0) {
+    return { ok: rec.find === 1 ? type_clean(WORD_FIND_HER) : '', back, forms: many ? [type_clean(WORD_HER_OTHERS)] : [] };
+  }
+  return { ok: type_clean(WORD_SHARP[0] + SHARPEN_PRICE + WORD_SHARP[1]), back, forms: [type_clean(rec.sharp_left + WORD_SHARP_LEFT)] };
 }
 
 // Shows her page as the record says. rec: rules/her.mjs's record (her_fill);
@@ -275,9 +334,8 @@ export function herpage_show(rec, part) {
   put_right(ui.count, many ? rec.at + WORD_HER_COUNT + rec.met_count : '', HER_COUNT_X, room.count_y);
   const y = text_show(rec, kind_show(name, room.kind));
   const below = Math.max(HER_POD_MIN_Y, y + HER_POD_GAP);   // never above y 214, under her picture
-  young_show(rec, keeps_show(rec, pod_show(rec, her_block_show(rec, below))));
-  line_show(ui.row, {
-    ok: rec.find === 1 ? type_clean(WORD_FIND_HER) : '', back: type_clean(WORD_HER_BACK), forms: many ? [type_clean(WORD_HER_OTHERS)] : [],
-  });
+  keeps_show(rec, young_show(rec, pod_show(rec, her_block_show(rec, below))));
+  line_show(ui.row, foot_words(rec, many));
+  if (state.said.length > 0) message_lines_show(state.said, -1, 0);
 }
 

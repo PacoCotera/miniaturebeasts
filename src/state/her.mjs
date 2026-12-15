@@ -39,9 +39,18 @@ export function her_new() {
     keep_cell: new Int16Array(ID_MAX).fill(-1),
     // writer: her_bed_seen_put. 1 once he saw her at her bed from dusk on, read or not (the reference's pages[id].bed): a row of her page
     bed_seen: new Uint8Array(ID_MAX),
+    // writer: her_sharp_put. The game's day the Data sharpened notes were counted on, and how many were sharpened on it (rules/sharpen.mjs)
+    sharp_day: 0,
+    sharp_n: 0,
     // writer: her_looks_put. Whether she shows the saddle (data/her.mjs LOOKS_*), LOOKS_UNKNOWN until asked
     looks: new Uint8Array(ID_MAX),
   };
+}
+
+// `count` notes were sharpened with Data on game day `day`: the day's count stands from here on.
+export function her_sharp_put(her, day, count) {
+  her.sharp_day = day;
+  her.sharp_n = count;
 }
 
 // The answer to whether Loika `id` shows the saddle (LOOKS_PLAIN or LOOKS_SADDLE) is kept: it stands from here on.

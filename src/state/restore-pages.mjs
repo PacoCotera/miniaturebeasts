@@ -34,6 +34,8 @@ function load_her(rec, her) {
     her.bed_seen[id] = rec.bed_seen[id];
   }
   her.follow = rec.her_follow[0];
+  her.sharp_day = rec.her_sharp[0];
+  her.sharp_n = rec.her_sharp[1];
   her.keep_x.set(rec.her_keep_x);
   her.keep_y.set(rec.her_keep_y);
   her.keep_k.set(rec.her_keep_k);
@@ -74,6 +76,8 @@ function write_her(rec, her) {
     rec.bed_seen[id] = her.bed_seen[id];
   }
   rec.her_follow[0] = her.follow;
+  rec.her_sharp[0] = her.sharp_day;
+  rec.her_sharp[1] = her.sharp_n;
   rec.her_keep_x.set(her.keep_x);
   rec.her_keep_y.set(her.keep_y);
   rec.her_keep_k.set(her.keep_k);

@@ -47,7 +47,7 @@ test('a format 19 text: her sleep card\'s learnt bits are the sleep byte of her 
 });
 
 test('a bit no habit record, day\'s note or range holds is refused; a sleep card past the three bits is refused in a format 19 text', () => {
-  for (const [key, at, value] of [['night_hab_rec', 5, 32], ['night_noted', 5, 128], ['pl_cr_hab_notes', 5, 8], ['lc_hab_notes', 5, 8]]) {
+  for (const [key, at, value] of [['night_hab_rec', 5, 128], ['night_noted', 5, 128], ['pl_cr_hab_notes', 5, 8], ['lc_hab_notes', 5, 8]]) {
     const doc = JSON.parse(codec_write(with_notes()));
     doc[key][at] = value;
     assert.equal(codec_read(JSON.stringify(doc)).err, SAVE_ERR_FIELD, key);

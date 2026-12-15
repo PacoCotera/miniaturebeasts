@@ -8,7 +8,7 @@
 import { SET_SEEDS } from '../data/sets.mjs';
 import { YOUNG_ROW, YOUNG_ALPHABET, YOUNG_TABLE } from '../data/young.mjs';
 import { YOUNG_STEPS } from '../data/her.mjs';
-import { HAB_NONE, HAB_N, GOT_COAT, GOT_FACE } from '../data/habit.mjs';
+import { HAB_NONE, HAB_N, GOT_COAT, GOT_FACE, REC_SHARP_COAT, REC_SHARP_FACE } from '../data/habit.mjs';
 import { dice_start, dice_str, dice_int, dice_end } from './dice.mjs';
 
 export const YOUNG_TINT = 0;
@@ -62,7 +62,8 @@ export function young_width(seen) {
   return YOUNG_STEPS - cuts_after(seen);
 }
 
-// How many of her habits have given what `got` names (GOT_COAT or GOT_FACE), as her page's record says.
+// How many of her habits have given what `got` names (a mask of the GOT_* bit and its sharpened one), as her page's record says. A square
+// sharpened with Data counts as filled; one both sharpened and watched counts once.
 function given(habit, got) {
   let count = 0;
   for (let hab = HAB_NONE + 1; hab < HAB_N; hab++) if ((habit[hab] & got) !== 0) count++;
@@ -74,8 +75,8 @@ function given(habit, got) {
 export function young_fill(out, seed, id) {
   out.young = young_step(seed, id, YOUNG_TINT) >= 0 ? 1 : 0;
   if (out.young === 0) return;
-  const coat = given(out.habit, GOT_COAT);
-  const face = given(out.habit, GOT_FACE);
+  const coat = given(out.habit, GOT_COAT | REC_SHARP_COAT);
+  const face = given(out.habit, GOT_FACE | REC_SHARP_FACE);
   out.tint_lo = young_lo(seed, id, YOUNG_TINT, coat);
   out.tint_n = young_width(coat);
   out.eyes_lo = young_lo(seed, id, YOUNG_EYES, face);

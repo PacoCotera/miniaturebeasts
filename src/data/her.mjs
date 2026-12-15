@@ -51,8 +51,8 @@ export const HER_POD_TEXT_X = 46;
 // sleep: its name at x 22, the keepsake's word ending at x 430, and under them three squares of 10 (filled teal when got, else a clay
 // ring) each followed by its word, 26 below the name (the word 22 below it, 16 right of its square, 18 before the next square).
 export const HER_BLOCK_MAX = 3;
-// A bit of her page's record of a habit (above REC_KEPT's 16): her keepsake of it is still in the Case.
-export const HER_HABIT_HELD = 32;
+// A bit of her page's record of a habit (above REC_SHARP_FACE's 64): her keepsake of it is still in the Case.
+export const HER_HABIT_HELD = 128;
 export const HER_BLOCK_X = 22;
 export const HER_BLOCK_RIGHT = 430;
 export const HER_BLOCK_STEP = 46;
@@ -88,3 +88,14 @@ export const YOUNG_BAR_STEP = 40;       // from one bar to the next
 export const YOUNG_WORD_DY = 16;        // the end words, below the bar's top
 export const YOUNG_NAME_DY = -3;        // the bar's name, against its top
 export const YOUNG_H = 96;              // the block's height, heading to the last words
+// Sharpening a bar with Data (rules/sharpen.mjs): what one costs and how many a game day allows.
+export const SHARPEN_PRICE = 1;
+export const SHARPEN_PER_DAY = 2;
+export const SHARP_DONE = 0;
+export const SHARP_NOTHING = 1;   // no noted habit has an empty square of that bar
+export const SHARP_TWICE = 2;     // the day's sharpenings are used
+export const SHARP_SHORT = 3;     // less Data carried than the price
+// What her page's pad is on: "Find her" (the check button as before), or one of the two bars.
+export const HER_FOCUS_FIND = 0;
+export const HER_FOCUS_TINT = 1;
+export const HER_FOCUS_EYES = 2;

@@ -1,6 +1,7 @@
-// Where a wild Loika's pod falls on the bars of "Her young may land": one character for each Loika (0 to 1023) of each start seed
-// of data/sets.mjs SET_SEEDS, in the seeds' order. A character is a number 0 to 63 by its place in the alphabet: her pod's tint step
-// (bits 0 to 2) and eyes step (bits 3 to 5), each 0 to 6. Written by tools/bake-young.mjs from the Station's genome engine; never edited by hand.
+// Where a wild Loika's pod falls on the bars of "Her young may land": one character for each Loika (0 to 1023)
+// of each start seed of data/sets.mjs SET_SEEDS, in the seeds' order. A character is a number 0 to 63 by its place in the
+// alphabet: her pod's tint step (bits 0 to 2) and eyes step (bits 3 to 5), each 0 to 6. Written by tools/bake-young.mjs from the
+// Station's genome engine; never edited by hand.
 export const YOUNG_ROW = 1024;
 export const YOUNG_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 export const YOUNG_TABLE = [

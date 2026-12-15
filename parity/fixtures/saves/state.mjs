@@ -225,6 +225,7 @@ const ADDED = {
   42: ['mark_count', 'mark_cell', 'mark_x', 'mark_y', 'mark_shape'],
   43: ['last_start'],
   44: ['cassette_state', 'cassette_cell', 'cassette_x', 'cassette_y'],
+  45: ['her_sharp'],
 };
 
 export function state_apply(rec, format, written) {
