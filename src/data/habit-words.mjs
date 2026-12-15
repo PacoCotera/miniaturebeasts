@@ -12,6 +12,9 @@ export const WORD_BEAT = [
   ['a shiver runs from her head back', 'the fur flies', 'she turns to the water and trots on', 'the drops settle where she stood'],
 ];
 
+// The same tells when the one who tells has a name he knows: her name stands before these, in place of "she".
+export const WORD_TELL_NAMED = ['', ' walks a small circle', ' stops · ears up, her head turns', '\'s nose lifts · the rain is thinning'];
+
 // The once-only words that end the tell's line and tell him what to do, joined by the card's ' · '.
 export const WORD_TELL_KEEP = 'keep still to note it';
 

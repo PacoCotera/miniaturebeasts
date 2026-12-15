@@ -112,13 +112,24 @@ function walk_refused(game, lv, why, dir) {
   } else if (why === WHY_RIM) game_set_msg(game, MSG_BLOCK_ROCK, 0, 0);
 }
 
+// Why the step from (x, y) toward `dir` does not go (the level's walk_check, then what stands on the tile ahead), WHY_OPEN when it goes.
+function walk_why(game, lv, x, y, dir) {
+  const why = walk_check(lv, x, y, dir);
+  return why === WHY_OPEN && thing_stops(game, lv, x + DIR_DX[dir], y + DIR_DY[dir]) === 1 ? WHY_BLOCKED : why;
+}
+
+// Does the step from (x, y) toward `dir` go: 1 when the level and what stands on the tile ahead let him through. The press asks it for
+// his own tile; the Watching step asks it for each tile of the way (rules/watch.mjs).
+export function walk_goes(game, lv, x, y, dir) {
+  return walk_why(game, lv, x, y, dir) === WHY_OPEN ? 1 : 0;
+}
+
 // One press. The pawn turns to the direction either way.
 export function walk_press(game, lv, dir) {
   if (dir < 0 || dir >= DIR_COUNT) return;
   game_press_start(game);
   game_set_facing(game, dir);
-  let why = walk_check(lv, game.x, game.y, dir);
-  if (why === WHY_OPEN && thing_stops(game, lv, game.x + DIR_DX[dir], game.y + DIR_DY[dir]) === 1) why = WHY_BLOCKED;
+  const why = walk_why(game, lv, game.x, game.y, dir);
   game_set_why(game, why);
   if (why !== WHY_OPEN) {
     walk_refused(game, lv, why, dir);

@@ -207,3 +207,43 @@ test('a told one off the picture has the line over a fed one that held it, and g
   goal_fill(out, g, lv);
   assert.deepEqual([out.goal_id, out.goal], [41, GOAL_FED], 'her habit over: the fed one has the line again');
 });
+
+test('by day, at an empty last-seen spot the lead moves once toward where her prints lead, 8 tiles at most, and again at the next', () => {
+  const g = met_two();
+  g.phase = PHASE_PLACE;
+  game_set_pos(g, 4, 10);
+  her_seen_put(g.her, 40, CELL, 0, 10 * 256 + 7);
+  game_cr_add(g, cr_spec({ id: 40, x: 29, y: 10, drive: 100 }));   // 22 tiles from the spot: beyond hearing and off the picture
+  const out = status_new();
+  follow_front(g, lv);
+  goal_fill(out, g);
+  assert.equal(g.her.last_tile[40], 10 * 256 + 7, 'the spot is 3 tiles off: nothing moves');
+  assert.deepEqual([out.goal, out.goal_way, out.goal_prints], [GOAL_LAST, WAY_E, 0]);
+  game_set_pos(g, 5, 10);   // within 2 tiles of the spot
+  follow_front(g, lv);
+  goal_fill(out, g);
+  assert.equal(g.her.last_tile[40], 10 * 256 + 15, 'the spot moves 8 tiles on, toward her');
+  assert.deepEqual([out.goal, out.goal_way, out.goal_prints], [GOAL_LAST, WAY_E, 1]);
+  follow_front(g, lv);
+  assert.equal(g.her.last_tile[40], 10 * 256 + 15, 'it moves once, not at every press');
+  game_set_pos(g, 14, 10);
+  follow_front(g, lv);
+  assert.equal(g.her.last_tile[40], 10 * 256 + 23, 'at the new spot the same again');
+  game_set_pos(g, 22, 10);
+  game_here(g).cr_x[0] = 27;   // she is nearer than 8 tiles from that spot: her own tile
+  follow_front(g, lv);
+  assert.equal(g.her.last_tile[40], 10 * 256 + 27, 'her own tile when she is nearer than 8 tiles');
+  assert.equal(g.her.seen_tile[40] >= 0, true, 'within hearing now: heard, which marks her tile');
+  assert.equal(g.her.prints.has(40), false, 'heard: the line is a sighting again');
+});
+
+test('by night the pod line rules: an empty spot does not move the lead', () => {
+  const g = met_two();
+  g.phase = PHASE_PLACE;
+  g.spent = 520;   // dusk
+  game_set_pos(g, 11, 10);
+  her_seen_put(g.her, 40, CELL, 0, 10 * 256 + 12);
+  game_cr_add(g, cr_spec({ id: 40, x: 28, y: 10, drive: 100 }));
+  follow_front(g, lv);
+  assert.equal(g.her.last_tile[40], 10 * 256 + 12);
+});

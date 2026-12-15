@@ -1,8 +1,8 @@
 // The Loika the goal follows (the reference's metBest, followSet and followFront): the one he last faced, watched or noted; before any of
 // those, the first he met that has not gone home. A Loika newly seen never takes it.
-import { her_follow_put, her_heard_put } from '../state/her.mjs';
+import { her_follow_put, her_heard_put, her_prints_put } from '../state/her.mjs';
 import { game_here } from '../state/game.mjs';
-import { night_is_named } from '../state/night.mjs';
+import { night_is_named, night_rec, day_is_light } from '../state/night.mjs';
 import { front_new, front_find, FRONT_LOIKA } from './front.mjs';
 import { realm_cheb } from '../state/realm.mjs';
 import { PLACE_RECS, PHASE_PLACE } from '../data/expedition.mjs';
@@ -13,7 +13,6 @@ import { HAB_NONE, GOT_COAT, GOT_FACE, GOT_PLACE, TELL_RANGE } from '../data/hab
 import { MSG_HAB_TELL } from '../data/codes.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { camera_shown_has } from './camera.mjs';
-import { night_rec } from '../state/night.mjs';
 import { ID_MAX } from '../data/night.mjs';
 
 const faced = front_new();
@@ -32,6 +31,8 @@ export function follow_pod_of(game, id, out) {
   return 0;
 }
 
+const PRINTS_NEAR = 2;    // tiles from the empty spot at which the lead moves on
+const PRINTS_REACH = 8;   // tiles on from the spot that the lead moves at most
 const SQUARES = GOT_COAT | GOT_FACE | GOT_PLACE;   // the three squares of a habit's record
 const lying = { cell: 0, row: 0 };
 
@@ -224,10 +225,47 @@ export function follow_front(game, lv) {
   follow_keep(game, lv);
 }
 
+// By day, does the line of Loika `id` lead to an empty spot: he stands within PRINTS_NEAR tiles of the tile it leads to (the last-seen
+// tile) in the place she was seen in, and she is neither in the picture nor heard?
+function prints_due(game, lv, id) {
+  const her = game.her;
+  if (game.phase !== PHASE_PLACE || !day_is_light(game.spent) || her.seen_cell[id] !== game.cell || her.last_tile[id] < 0) return 0;
+  const spot = her.last_tile[id];
+  if (cheb(spot & 255, spot >> 8, game.x, game.y) > PRINTS_NEAR) return 0;
+  return feed_sees(game, id) === 0 && follow_heard_tile(game, id, lv) < 0 ? 1 : 0;
+}
+
+// The tile (y * 256 + x) her prints lead to from the spot (sx, sy), toward where she stands now at (cx, cy): at most PRINTS_REACH tiles on
+// (her own tile when she is nearer), the nearest tile he can reach on that way; -1 for none.
+function prints_tile(lv, sx, sy, cx, cy) {
+  const dist = cheb(sx, sy, cx, cy);
+  for (let along = Math.min(dist, PRINTS_REACH); along > 0; along--) {
+    const x = sx + Math.round(((cx - sx) * along) / dist);
+    const y = sy + Math.round(((cy - sy) * along) / dist);
+    if (lv === null || lv.grid.reach[y * lv.grid.width + x] !== 0) return y * 256 + x;
+  }
+  return -1;
+}
+
+// At an empty spot (prints_due) the lead moves once, to where her prints lead (prints_tile). The line then reads "her prints lead <side>"
+// from there; at the new spot the same again, until she is in the picture or heard. By night her pod line rules.
+function follow_prints(game, lv, id) {
+  if (prints_due(game, lv, id) === 0) return;
+  const spot = game.her.last_tile[id];
+  const pl = game_here(game);
+  for (let i = 0; i < pl.cr_n; i++) {
+    if (pl.cr_id[i] !== id) continue;
+    const to = prints_tile(lv, spot & 255, spot >> 8, pl.cr_x[i], pl.cr_y[i]);
+    if (to >= 0) her_prints_put(game.her, id, to);
+    return;
+  }
+}
+
 // The Loika the line speaks of is the one it follows from here on, until she is off the screen or fed and gone: she is kept, so a nearer
 // Loika walking up later does not take the line. The one whose tell was shown is not written: the line is hers only while her habit
 // plays (follow_told), and after it the Loika he followed before has the line again.
 export function follow_keep(game, lv = null) {
   const id = follow_best(game, lv);
   if (id >= 0 && !game.told.has(id)) follow_set(game, id);
+  if (id >= 0) follow_prints(game, lv, id);
 }

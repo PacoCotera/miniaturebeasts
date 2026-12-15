@@ -5,9 +5,8 @@ import { ACT_UP, ACT_RIGHT, ACT_DOWN, ACT_LEFT, CHECK_KEEP, CHECK_KEEP_TO } from
 import { HAB_NONE, HAB_SAMPLE, RANGE_NEAR, RANGE_FAR, NOTE_B_ITEM } from '../data/habit.mjs';
 import { SAMPLE_NONE, SAMPLE_TAKEN, SAMPLE_COME } from '../data/watch.mjs';
 import { game_here } from '../state/game.mjs';
-import { walk_check } from '../state/edge.mjs';
-import { DIR_DX, DIR_DY, WHY_OPEN } from '../data/walk.mjs';
-import { walk_dir_of } from './walk.mjs';
+import { DIR_DX, DIR_DY } from '../data/walk.mjs';
+import { walk_dir_of, walk_goes } from './walk.mjs';
 import { night_is_named } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
 import { finds_action } from './finds.mjs';
@@ -70,7 +69,7 @@ export function watch_leap(game, lv, i, nearer) {
   let y = game.y;
   for (let steps = 1; steps <= LEAP_MAX; steps++) {
     const dir = walk_dir_of(step_act(cx - x, cy - y, nearer));
-    if (walk_check(lv, x, y, dir) !== WHY_OPEN) return 0;
+    if (walk_goes(game, lv, x, y, dir) === 0) return 0;
     x += DIR_DX[dir];
     y += DIR_DY[dir];
     if (note_range(cheb(cx, cy, x, y)) === goal) return steps;

@@ -72,3 +72,11 @@ test('past her last-seen place, beyond hearing: the place alone', () => {
   const st = last(LAST_NO_WAY, 'meadow');
   assert.equal(lines_goal(st), name_of(st) + ' · last seen in the meadow');
 });
+
+test('her prints leading: the line says so, and reads "last seen" while the lead is not hers', () => {
+  const st = last(WAY_NW, 'wood');
+  st.goal_prints = 1;
+  assert.equal(lines_goal(st), name_of(st) + ' · her prints lead north-west');
+  st.goal_prints = 0;
+  assert.equal(lines_goal(st), name_of(st) + ' · last seen north-west, in the wood');
+});

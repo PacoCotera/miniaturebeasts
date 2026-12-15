@@ -65,6 +65,7 @@ export const WORD_GOAL_HOME_AT = 'Home · ← menu, End expedition';   // in the
 export const WORD_LAST_SEEN = 'last seen';
 export const WORD_LAST_HERE = 'here';
 export const WORD_HEARD = 'heard to the ';
+export const WORD_PRINTS_LEAD = 'her prints lead ';
 export const WORD_LAST_IN = 'in the ';
 export const WORD_LAND_NAME =['meadow', 'pond edge', 'rock field', 'wood', 'ford', 'cliff'];
 export const WORD_TURN_FRUIT = ['Fruit is back on one bush.', 'Fruit is back on ', ' bushes.'];
