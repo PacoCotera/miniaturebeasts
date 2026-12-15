@@ -4,7 +4,7 @@
 // Run: node --test src/rules/note-take.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { note_take } from './note.mjs';
+import { note_take, note_pending } from './note.mjs';
 import { creatures_rt_part } from './creatures.mjs';
 import { game_new, game_set_pos, game_light_spend, game_notes_reset } from '../state/game.mjs';
 import { night_met_add, night_sleep_set, night_rec, night_noted_has } from '../state/night.mjs';
@@ -161,4 +161,18 @@ test('a note during a habit\'s play marks the play\'s range and repeats are per 
   game_set_pos(s.g, 15, 5);   // another range of the same play is a new note
   assert.notEqual(note_take(s.g, s.lv, null, s.i), 0);
   assert.equal(s.g.night.noted[ID] >> (NOTED_SLEEPER + RANGE_FAR) & 1, 1);
+});
+
+test('a habit in play is noted at a range a plain sight noted today: a habit\'s squares are its own', () => {
+  const s = scene(6);
+  assert.notEqual(note_take(s.g, s.lv, null, s.i), 0);   // a plain sight from near: today's bit of it is set
+  assert.equal(night_noted_has(s.g.night, ID, NOTED_STILL + RANGE_NEAR), 1);
+  game_cr_hab_start(s.g, s.i, HAB_CALM, 0, 2);
+  assert.equal(note_pending(s.g, s.i), 1);
+  const b = note_take(s.g, s.lv, null, s.i);   // the habit's note at the same range
+  assert.equal(bit(b, NOTE_B_MADE), 1);
+  assert.equal((b >> NOTE_B_GIVES) & 7, GOT_FACE);
+  assert.equal(night_rec(s.g.night, ID, HAB_CALM) & GOT_FACE, GOT_FACE);
+  assert.equal(note_take(s.g, s.lv, null, s.i), 0);   // once a range a play
+  assert.equal(note_pending(s.g, s.i), 0);
 });

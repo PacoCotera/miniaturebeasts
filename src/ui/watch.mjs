@@ -203,7 +203,7 @@ function view_show(view, game, read) {
   chip(view, labels[L_CHIP_GIVES], gives_word(read.gives), next);
   if (read.stay >= 0) put(labels[L_STAY], WORD_WATCH_STAY + read.stay, 14, WATCH_STAY_Y);
   strip_show(view, read);
-  line_show(labels[L_ROW], { ok: WORD_WATCH_NOTE, back: WORD_WATCH_LEAVE, forms: WORD_WATCH_MOVES.map(type_clean) });
+  line_show(labels[L_ROW], { ok: WORD_WATCH_NOTE, dim: read.noted === 1, back: WORD_WATCH_LEAVE, forms: WORD_WATCH_MOVES.map(type_clean) });
 }
 
 // The entry's lines: each row the note wrote, wrapped as the Log wraps it, cut to what the card holds.

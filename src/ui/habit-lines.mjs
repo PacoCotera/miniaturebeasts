@@ -7,7 +7,7 @@ import {
   WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM,
 } from '../data/habit-words.mjs';
 import {
-  WANT_KNOWN, HAB_SLEEP, HAB_N, HAB_NONE, RANGE_MID, RANGE_FAR, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_B_HAB,
+  HAB_SLEEP, HAB_N, HAB_NONE, RANGE_MID, RANGE_FAR, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_B_HAB,
   NOTE_B_ASLEEP, NOTE_B_RANGE, NOTE_B_GIVES, NOTE_B_FIRST,
   NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM,
 } from '../data/habit.mjs';
@@ -18,9 +18,12 @@ import { LOG_NOTE_OF_HAB, LOG_NOTE_MID, LOG_NOTE_GAVE } from '../data/log.mjs';
 import { WORD_LOG_NOTE, WORD_LOG_NEAR, WORD_LOG_FIND, WORD_LOG_ITEM } from '../data/log-words.mjs';
 
 // The card of the habit `hab`: "curling up to sleep · still to learn: her coat", or "curling up to sleep · learned".
-export function habit_card(want, hab) {
-  if (want >= WANT_KNOWN) return WORD_NAME[hab] + WORD_CARD_KNOWN;
-  return WORD_NAME[hab] + WORD_CARD_JOIN + WORD_CARD_STILL + WORD_WANT[hab][want];
+// `missing`: the squares not yet filled, as GOT_* bits; every one of them is named, in the order coat, face, where she goes.
+export function habit_card(missing, hab) {
+  if (missing === 0) return WORD_NAME[hab] + WORD_CARD_KNOWN;
+  const left = [];
+  for (let want = 0; want < 3; want++) if ((missing >> want) & 1) left.push(WORD_WANT[hab][want]);
+  return WORD_NAME[hab] + WORD_CARD_JOIN + WORD_CARD_STILL + left.join(', ');
 }
 
 // A sleeper's card (the reference's habCard with its asleep name): "asleep, curled up · still to learn: her coat".
@@ -31,7 +34,7 @@ export function habit_card_asleep(want) {
 // The tell and a beat of the habit in the status record's msg_b (data/habit.mjs HAB_*).
 export function habit_tell_line(st) {
   // said once, with the tell, while there is still something to learn
-  const keep = st.msg_a < WANT_KNOWN ? WORD_CARD_JOIN + WORD_TELL_KEEP : '';
+  const keep = st.msg_a !== 0 ? WORD_CARD_JOIN + WORD_TELL_KEEP : '';
   return WORD_TELL[st.msg_b] + WORD_CARD_JOIN + habit_card(st.msg_a, st.msg_b) + keep;
 }
 

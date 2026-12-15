@@ -25,6 +25,7 @@ import {
   HAB_NONE, HAB_SLEEP, HAB_SHAKE, HAB_N, BEATS, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE,
   WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT,
 } from '../data/habit.mjs';
+const ALL_MISSING = GOT_COAT | GOT_FACE | GOT_PLACE;   // a Loika met for the first time: every square of the habit is still to learn
 import { habit_tell_line, habit_beat_line, habit_lost_line, habit_card } from '../ui/habit-lines.mjs';
 import { MSG_TEXT, MSG_COMPOSE } from '../ui/line-table.mjs';
 import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
@@ -141,7 +142,7 @@ test('the tell starts it: she stands still on the count 0 with a tell of 4; the 
   assert.equal(tick(s), 1);
   const p = game_here(s.g);
   assert.deepEqual([p.cr_hab[s.i], p.cr_hab_n[s.i], p.cr_hab_tell[s.i], p.cr_st[s.i]], [HAB_SLEEP, 0, 4, ST_HAB]);
-  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, WANT_COAT, PRI_TOLD]]);
+  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, ALL_MISSING, PRI_TOLD]]);
   const row = lifted(s.g)[5];
   assert.equal(row, 5, 'x 5 to 9 of the row of both');
   assert.equal(lifted(s.g).reduce((a, b) => a + b, 0), 5);
@@ -150,14 +151,14 @@ test('the tell starts it: she stands still on the count 0 with a tell of 4; the 
 test('a Loika he has not met is not told by the veil: her tell is said at priority 2 when she is in sight, and nothing is lifted', () => {
   const s = scene(500, RT_DUSK, 9, 0);
   assert.equal(tick(s), 1);
-  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, WANT_COAT, PRI_TELL]]);
+  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, ALL_MISSING, PRI_TELL]]);
   assert.equal(lifted(s.g).reduce((a, b) => a + b, 0), 0);
 });
 
 test('ten tiles off, past the view\'s window: named and within ten, the line is lifted and the tell is said at priority 4; eleven off: nothing lifted, nothing said', () => {
   const s = scene(500, RT_DUSK, 15);
   assert.equal(tick(s), 1);
-  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, WANT_COAT, PRI_TOLD]]);
+  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, ALL_MISSING, PRI_TOLD]]);
   assert.equal(lifted(s.g).reduce((a, b) => a + b, 0), 11);
   const far = scene(500, RT_DUSK, 16);
   assert.equal(tick(far), 1, 'the habit starts all the same');
@@ -275,14 +276,19 @@ test('the habit holds her action in creatures_tick: she does not walk her routin
 
 test('the words: the tell with the card (coat, face, place, learned), the four beats and the lost line, letter for letter', () => {
   const st = (a) => ({ msg_a: a, msg_b: HAB_SLEEP });
-  assert.equal(habit_tell_line(st(WANT_COAT)), 'she walks a small circle · curling up to sleep · still to learn: her coat' + KEEP);
-  assert.equal(habit_tell_line(st(WANT_FACE)), 'she walks a small circle · curling up to sleep · still to learn: her face' + KEEP);
+  assert.equal(habit_tell_line(st(GOT_COAT)), 'she walks a small circle · curling up to sleep · still to learn: her coat' + KEEP);
+  assert.equal(habit_tell_line(st(GOT_FACE)), 'she walks a small circle · curling up to sleep · still to learn: her face' + KEEP);
   assert.equal(
-    habit_tell_line(st(WANT_PLACE)),
+    habit_tell_line(st(GOT_PLACE)),
     'she walks a small circle · curling up to sleep · still to learn: where she goes at first light' + KEEP,
   );
-  assert.equal(habit_tell_line(st(WANT_KNOWN)), 'she walks a small circle · curling up to sleep · learned');
-  assert.equal(habit_card(WANT_KNOWN, HAB_SLEEP), 'curling up to sleep · learned');
+  assert.equal(
+    habit_tell_line(st(GOT_COAT | GOT_FACE)),
+    'she walks a small circle · curling up to sleep · still to learn: her coat, her face' + KEEP,
+    'every square not yet filled is named, not the first only',
+  );
+  assert.equal(habit_tell_line(st(0)), 'she walks a small circle · curling up to sleep · learned');
+  assert.equal(habit_card(0, HAB_SLEEP), 'curling up to sleep · learned');
   assert.deepEqual([0, 1, 2, 3].map((b) => habit_beat_line(st(b))), ['she goes round once', 'she folds her legs', 'her nose goes under her tail', 'her breathing slows']);
   assert.equal(habit_lost_line(), 'It heard you · the habit is lost');
   assert.equal(MSG_COMPOSE[MSG_HAB_TELL], habit_tell_line);
@@ -334,7 +340,7 @@ test('her nose lifts before the rain stops: the count starts at the tell less th
   assert.equal(tick(s), 1);
   const p = game_here(s.g);
   assert.deepEqual([p.cr_hab[s.i], p.cr_hab_n[s.i], p.cr_hab_tell[s.i], p.cr_st[s.i]], [HAB_SHAKE, 3, 4, ST_HAB]);
-  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, WANT_COAT, PRI_TOLD]]);
+  assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, ALL_MISSING, PRI_TOLD]]);
   const after = wet_scene(9);
   tick(after);
   assert.equal(game_here(after.g).cr_hab_n[after.i], 0, 'the rain has stopped: the tell is spent in the full count');
@@ -370,13 +376,13 @@ test('lost: heard while it plays, the day\'s shake says lost and she is dry', ()
 test('the words of the shake: the tell with its card, the four beats and the card learned, as the reference has them', () => {
   const st = (a, b) => ({ msg_a: a, msg_b: b });
   assert.equal(
-    habit_tell_line(st(WANT_COAT, HAB_SHAKE)), 'her nose lifts · the rain is thinning · shaking dry · still to learn: her coat' + KEEP,
+    habit_tell_line(st(GOT_COAT, HAB_SHAKE)), 'her nose lifts · the rain is thinning · shaking dry · still to learn: her coat' + KEEP,
   );
   assert.equal(
-    habit_tell_line(st(WANT_PLACE, HAB_SHAKE)),
+    habit_tell_line(st(GOT_PLACE, HAB_SHAKE)),
     'her nose lifts · the rain is thinning · shaking dry · still to learn: where she goes' + KEEP,
   );
-  assert.equal(habit_card(WANT_KNOWN, HAB_SHAKE), 'shaking dry · learned');
+  assert.equal(habit_card(0, HAB_SHAKE), 'shaking dry · learned');
   assert.deepEqual([0, 1, 2, 3].map((b) => habit_beat_line(st(b, HAB_SHAKE))), [
     'a shiver runs from her head back', 'the fur flies', 'she turns to the water and trots on', 'the drops settle where she stood',
   ]);
