@@ -41,6 +41,7 @@ import { end_tally_probe } from './ui/end.mjs';
 import { pod_image } from './main-load.mjs';
 import { platform_tones } from './platform/audio.mjs';
 import { platform_mute_bind } from './platform/mute.mjs';
+import { station_sound_muted } from './platform/station-sound.mjs';
 import { platform_element } from './platform/browser.mjs';
 
 const RING_KEY_STEP = 1 << 24;   // the ring's part of the beat key, above the wild ones' bits (one a creature of the place)
@@ -63,7 +64,10 @@ export function fx_build(lvgl, loaded, scene, hud) {
   fxs.layer = loaded.mapweather;
   floats_build(screen_root(), hud, pod_image(lvgl, loaded, scene));
   counters_reset();
-  platform_mute_bind(platform_element('op-mute'), MUTE_KEY, (on) => sound_set_on(fxs.snd, on === 1 ? 0 : 1));
+  platform_mute_bind(platform_element('op-mute'), MUTE_KEY, (muted) => {
+    sound_set_on(fxs.snd, muted === 1 ? 0 : 1);
+    station_sound_muted(muted);
+  });
 }
 
 // The queue goes to the player.

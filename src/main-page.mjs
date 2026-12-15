@@ -20,6 +20,7 @@ import { tab_kept, tab_keep } from './platform/tab-kept.mjs';
 import { frame_present, frame_open, frame_key, frame_focus_set, frame_on_storage } from './platform/station-frame.mjs';
 import { station_keys_style, companion_keys_dress, station_keys_dress } from './platform/station-keys.mjs';
 import { fit_open, frame_fit } from './platform/frame-fit.mjs';
+import { station_sound_view, station_sound_screen, station_sound_watch, station_sound_key } from './platform/station-sound.mjs';
 import { tap_open } from './main-tap.mjs';
 import { link_open, link_dock, link_lift, link_read, link_reconcile, link_note } from './main-dock.mjs';
 
@@ -47,6 +48,7 @@ function tab_set(name) {
   bar_tab_set(name);
   tab_keep(name);
   frame_focus_set(name === 'station' ? 1 : 0);
+  station_sound_view(name === 'station' ? 1 : 0);
 }
 
 // The Dock control pressed (the key it sends depends on the seat). Docking with a crate aboard brings the Station into view, as the
@@ -80,7 +82,8 @@ export async function page_boot(play, on_key, on_changed, save_text) {
   page.play = play;
   page.changed = on_changed;
   page.save_text = save_text;
-  page.root = platform_station_root();   // empty where the build carries no Station: the page then asks for none
+  page.root = platform_station_root();
+  if (page.root !== '') station_sound_watch();   // empty where the build carries no Station: the page then asks for none
   bar_open(tab_set, () => on_key(play.game.dock.seated !== 0 ? KEY_LIFT : KEY_DOCK), keys_to_view);
   bar_font(page.root);
   pad_dress(platform_element('pad'));
@@ -132,9 +135,13 @@ function station_attach(url) {
   const key = link_open(page.save_text);
   frame_open(
     platform_element('st-frame'), url,
-    { caddy: station_caddy, notice: (text) => { page.notice = text; page_sync(); } }
+    { caddy: station_caddy, notice: (text) => { page.notice = text; page_sync(); }, screen: station_sound_screen }
   );
   frame_on_storage(key, station_read);
   const st_frame = platform_element('st-frame');
-  st_frame.addEventListener('load', () => { bar_frame_keys(st_frame.contentWindow); keys_to_view(); });
+  st_frame.addEventListener('load', () => {
+    bar_frame_keys(st_frame.contentWindow);
+    station_sound_key(st_frame.contentWindow);
+    keys_to_view();
+  });
 }
