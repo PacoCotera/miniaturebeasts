@@ -8,6 +8,7 @@ import { EVENT_MAX, DIR_DOWN } from '../data/walk.mjs';
 import { EV_NONE, MSG_NONE } from '../data/codes.mjs';
 import { MAP_CELLS, PLACE_RECS, PHASE_START, NAMED_MAX } from '../data/expedition.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
+import { game_note_room } from './note-say.mjs';
 import { CALLS_MAX } from '../data/save-limits.mjs';
 import { hold_new } from './hold.mjs';
 import { place_new } from './place.mjs';
@@ -454,26 +455,9 @@ export function game_cell_lift(game, slot, x, y) {
   return 1;
 }
 
-// A full list makes room for a note of priority `pri`: the quietest note under it (the oldest of the quietest) is dropped. 1 when room was made.
-function game_note_drop_quietest(game, pri) {
-  let at = 0;
-  for (let i = 1; i < game.note_n; i++) if (game.note_pri[i] < game.note_pri[at]) at = i;
-  if (game.note_pri[at] >= pri) return 0;
-  for (let i = at + 1; i < game.note_n; i++) {
-    game.note_kind[i - 1] = game.note_kind[i];
-    game.note_a[i - 1] = game.note_a[i];
-    game.note_b[i - 1] = game.note_b[i];
-    game.note_pri[i - 1] = game.note_pri[i];
-    game.note_age[i - 1] = game.note_age[i];
-  }
-  game.note_n -= 1;
-  return 1;
-}
-
-// A note joins this press's notes (a full list drops its quietest note when the new one is louder, else the new one). A note equal in kind, first and second
-// to one already in the list is kept once, at the younger age: the reference shows equal notes as one line and they leave together, and a
-// hold of ten waits makes the same note ten times. Every call is counted in note_made, so a wait can tell that it made a note.
-// `note` is { kind, first, second, pri, age }, stored in the note_a and note_b arrays.
+// A note joins this press's notes (a full list gives up its quietest to a louder note, else drops the new one). A note equal in kind, first
+// and second to one in the list is kept once, at the younger age (a hold of ten waits makes the same note ten times). Every call is counted
+// in note_made, so a wait can tell it made one. `note` is { kind, first, second, pri, age }, stored in the note_a and note_b arrays.
 export function game_note_add(game, note) {
   game.note_made += 1;
   for (let i = 0; i < game.note_n; i++) {
@@ -481,20 +465,13 @@ export function game_note_add(game, note) {
     if (note.age < game.note_age[i]) game.note_age[i] = note.age;
     return;
   }
-  if (game.note_n >= NOTE_MAX && game_note_drop_quietest(game, note.pri) === 0) return;   // a full list gives up its quietest to a louder note
+  if (game.note_n >= NOTE_MAX && game_note_room(game, note.pri) === 0) return;   // a full list gives up its quietest to a louder note
   game.note_kind[game.note_n] = note.kind;
   game.note_a[game.note_n] = note.first;
   game.note_b[game.note_n] = note.second;
   game.note_pri[game.note_n] = note.pri;
   game.note_age[game.note_n] = note.age;
   game.note_n += 1;
-}
-
-// The notes of kind `kind` become the loudest of the press's notes (one above the loudest other), so the box shows them.
-export function game_note_top(game, kind) {
-  let loudest = 0;
-  for (let i = 0; i < game.note_n; i++) if (game.note_kind[i] !== kind && game.note_pri[i] > loudest) loudest = game.note_pri[i];
-  for (let i = 0; i < game.note_n; i++) if (game.note_kind[i] === kind && game.note_pri[i] <= loudest) game.note_pri[i] = loudest + 1;
 }
 
 export function game_notes_reset(game) {

@@ -18,7 +18,8 @@ import {
 import { HAB_NONE } from '../data/habit.mjs';
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
-import { game_here, game_note_add, game_note_top, game_press_start } from '../state/game.mjs';
+import { game_here, game_note_add, game_press_start } from '../state/game.mjs';
+import { game_note_top } from '../state/note-say.mjs';
 import { strike_is_waiting } from '../state/strike.mjs';
 import { rest_begin, rest_end } from '../state/rest.mjs';
 import { end_can_send } from '../state/hold.mjs';
@@ -87,7 +88,6 @@ function rest_stop(game) {
 
 // The stop after a wait, in the reference's order, or -1 to go on. Her ease is looked at only when the hold is on one.
 function keep_stop(game, lv, i) {
-  if (game.tells_made !== before.tells) game_note_top(game, MSG_HAB_TELL);   // the tell line that stopped the hold is the one the box shows
   if (i >= 0 && game_here(game).cr_ease[i] !== before.ease) return KEEP_EASE;
   if (tells_changed(game) === 1 || game.tells_made !== before.tells) return KEEP_TELL;   // a creature's tell, or a habit's tell line shown
   if (rain_now(game, lv) !== before.rain) return KEEP_WEATHER;
@@ -113,6 +113,7 @@ function keep_waits(game, lv, places, i, offered) {
     tells_take(game);
     wait_light(game, lv, places, offered);
     const why = keep_stop(game, lv, i);
+    if (game.tells_made !== before.tells) game_note_top(game, MSG_HAB_TELL);   // a tell line shown in this wait is the line the box shows
     if (why >= 0) return why;
   }
   return KEEP_TEN;

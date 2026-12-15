@@ -4,7 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { keep_still } from './keep.mjs';
-import { game_new, game_set_pos, game_set_cell, game_light_spend, game_notes_reset, game_note_add, game_note_top } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_cell, game_light_spend, game_notes_reset, game_note_add } from '../state/game.mjs';
+import { game_note_top } from '../state/note-say.mjs';
 import { night_met_add } from '../state/night.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { weather_band_set } from '../state/weather.mjs';

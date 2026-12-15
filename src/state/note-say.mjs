@@ -18,7 +18,7 @@ export function game_note_say(game, kind, first, second, pri) {
     game.note_age[same] = 0;
     return;
   }
-  if (game.note_n >= NOTE_MAX) return;
+  if (game.note_n >= NOTE_MAX && game_note_room(game, pri) === 0) return;
   const at = game.note_n;
   game.note_kind[at] = kind;
   game.note_a[at] = first;
@@ -26,4 +26,27 @@ export function game_note_say(game, kind, first, second, pri) {
   game.note_pri[at] = pri;
   game.note_age[at] = 0;
   game.note_n = at + 1;
+}
+
+// A full list makes room for a note of priority `pri`: the quietest note under it (the oldest of the quietest) goes. 1 when room was made.
+export function game_note_room(game, pri) {
+  let at = 0;
+  for (let i = 1; i < game.note_n; i++) if (game.note_pri[i] < game.note_pri[at]) at = i;
+  if (game.note_pri[at] >= pri) return 0;
+  for (let i = at + 1; i < game.note_n; i++) {
+    game.note_kind[i - 1] = game.note_kind[i];
+    game.note_a[i - 1] = game.note_a[i];
+    game.note_b[i - 1] = game.note_b[i];
+    game.note_pri[i - 1] = game.note_pri[i];
+    game.note_age[i - 1] = game.note_age[i];
+  }
+  game.note_n -= 1;
+  return 1;
+}
+
+// The notes of kind `kind` become the loudest of the press's notes (one above the loudest other), so the box shows them.
+export function game_note_top(game, kind) {
+  let loudest = 0;
+  for (let i = 0; i < game.note_n; i++) if (game.note_kind[i] !== kind && game.note_pri[i] > loudest) loudest = game.note_pri[i];
+  for (let i = 0; i < game.note_n; i++) if (game.note_kind[i] === kind && game.note_pri[i] <= loudest) game.note_pri[i] = loudest + 1;
 }

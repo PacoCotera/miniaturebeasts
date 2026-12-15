@@ -236,8 +236,8 @@ function step_nears(game, lv, dx, dy) {
 
 // The side a line gives toward the FIXED tile (col, row) in his own place, from the compass side `way`: the compass while a step that way
 // (either leg of a corner) can be walked and brings him nearer by the walking field, else the side of the first step of the walking way
-// round water, wall or edge. Every step of the walking way brings him nearer, so the line never turns back while he walks round. The compass
-// when no walking way exists, and WAY_CLOSE stays.
+// round water, wall or edge. Every step of the walking way brings him nearer, so the line never turns back while he walks round. The
+// compass when no walking way exists, and WAY_CLOSE stays.
 export function left_way_round(game, lv, col, row, way) {
   if (way === WAY_CLOSE) return way;
   sites_field(lv, col, row, null, SITE_FIELD);
