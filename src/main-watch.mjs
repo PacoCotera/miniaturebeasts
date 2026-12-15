@@ -35,7 +35,8 @@ function watch_note(game, held, slot) {
   if (who.noted === 1) { expedition_press(game, held, ACT_BEAT); return; }   // the key is dimmed: one beat, her play goes on
   const rows = game.book.count;
   const line = game.her.follow;
-  her_follow_put(game.her, watch_id());   // the press is hers, with another Loika in front too (the check button is about the line's one playing)
+  // the press is hers, with another Loika in front too: the check button is about the line's Loika when she plays
+  her_follow_put(game.her, watch_id());
   expedition_press(game, held, ACT_CONFIRM);
   her_follow_put(game.her, line);         // noting never takes the line from the one it holds
   if (game.book.count === rows) return;

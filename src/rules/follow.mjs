@@ -73,8 +73,8 @@ function follow_told(game) {
   return game.phase === PHASE_PLACE ? follow_nearest(game, told_is) : -1;
 }
 
-// 1 when the message box shows a tell line (`kind`) and the Loika who told is not in the picture: the line then says no "keep still" (keeping
-// still from there notes nothing; the top line names her and the side). Else 0.
+// 1 when the message box shows a tell line (`kind`) and the Loika who told is not in the picture: the line then says no "keep still"
+// (keeping still from there notes nothing; the top line names her and the side). Else 0.
 export function follow_tell_away(game, kind) {
   if (kind !== MSG_HAB_TELL) return 0;
   const id = follow_told(game);
