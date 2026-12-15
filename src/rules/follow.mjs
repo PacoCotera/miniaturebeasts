@@ -47,11 +47,13 @@ function follow_sleeper(game) {
   return best;
 }
 
-// Is Loika `id`, the one he follows, still the line's: named and not gone home, and fed with her pod not taken, or unfed and on the screen.
+// Is Loika `id`, the one he follows, still the line's: named and not gone home, and fed with her pod not taken, or unfed and on the screen;
+// with fruit in his hand an unfed one he has seen keeps the line off the screen too, until she is fed or the fruit is gone.
 function follow_kept(game, id) {
   const night = game.night;
   if (id < 0 || night_is_named(night, id) === 0 || night.home[id] !== 0) return 0;
-  return night.fed[id] !== 0 || follow_on_screen(game, id) === 1 ? 1 : 0;
+  if (night.fed[id] !== 0 || follow_on_screen(game, id) === 1) return 1;
+  return game.carry > 0 && game.her.seen_cell[id] >= 0 ? 1 : 0;
 }
 
 // Is the creature `i` of the place an unfed Loika whose habit plays, her tell line shown to him (game.told: named, not hiding, within the
@@ -143,14 +145,19 @@ function pod_in_case(game, id) {
   return false;
 }
 
-// He faced, watched or noted Loika `id`: the goal follows her, if she is named. A Loika fed today whose pod is not yet taken keeps
-// the line: facing, watching or noting an unfed one does not take it from her (feeding another does: she is fed then).
-export function follow_set(game, id) {
-  const now = game.her.follow;
+// Does the Loika he follows (`now`) keep the line against the unfed Loika `id`: she was fed today and her pod is not yet taken, or he holds
+// fruit and she is unfed and kept (follow_kept): until she is fed or the fruit is gone.
+function follow_holds(game, now, id) {
   const night = game.night;
-  const fed_now = now >= 0 && night.fed[now] !== 0 && night.home[now] === 0 && !pod_in_case(game, now);
-  const holds = fed_now && now !== id && night.fed[id] === 0;
-  if (night_is_named(night, id) === 1 && !holds) her_follow_put(game.her, id);
+  if (now < 0 || now === id || night.fed[id] !== 0) return false;
+  if (night.fed[now] !== 0) return night.home[now] === 0 && !pod_in_case(game, now);
+  return game.carry > 0 && follow_kept(game, now) === 1;
+}
+
+// He faced, watched or noted Loika `id`: the goal follows her, if she is named. The Loika he follows keeps the line (follow_holds):
+// facing, watching or noting an unfed one does not take it from her (feeding another does: she is fed then).
+export function follow_set(game, id) {
+  if (night_is_named(game.night, id) === 1 && !follow_holds(game, game.her.follow, id)) her_follow_put(game.her, id);
 }
 
 // After an action in a place: the Loika he faces is the one followed.

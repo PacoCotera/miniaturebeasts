@@ -8,6 +8,7 @@ import { EVENT_MAX, DIR_DOWN } from '../data/walk.mjs';
 import { EV_NONE, MSG_NONE } from '../data/codes.mjs';
 import { MAP_CELLS, PLACE_RECS, PHASE_START, NAMED_MAX } from '../data/expedition.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
+import { game_note_room } from './note-say.mjs';
 import { CALLS_MAX } from '../data/save-limits.mjs';
 import { hold_new } from './hold.mjs';
 import { place_new } from './place.mjs';
@@ -95,6 +96,7 @@ function day_new() {
     note_pri: new Uint8Array(NOTE_MAX),
     note_age: new Uint8Array(NOTE_MAX),
     note_n: 0,
+    tells_made: 0,                // writer: game_told_put. Every tell line shown: a wait reads the difference and stops at one. Run-time.
     note_made: 0,                 // writer: game_note_add. Every note made, kept or not: a wait reads the difference. Run-time.
     held_kind: new Uint8Array(NOTE_MAX),    // writer: game_held_set, game_held_clear
     held_a: new Int32Array(NOTE_MAX),
@@ -453,10 +455,9 @@ export function game_cell_lift(game, slot, x, y) {
   return 1;
 }
 
-// A note joins this press's notes (a full list drops the new one: a press makes a handful at most). A note equal in kind, first and second
-// to one already in the list is kept once, at the younger age: the reference shows equal notes as one line and they leave together, and a
-// hold of ten waits makes the same note ten times. Every call is counted in note_made, so a wait can tell that it made a note.
-// `note` is { kind, first, second, pri, age }, stored in the note_a and note_b arrays.
+// A note joins this press's notes (a full list gives up its quietest to a louder note, else drops the new one). A note equal in kind, first
+// and second to one in the list is kept once, at the younger age (a hold of ten waits makes the same note ten times). Every call is counted
+// in note_made, so a wait can tell it made one. `note` is { kind, first, second, pri, age }, stored in the note_a and note_b arrays.
 export function game_note_add(game, note) {
   game.note_made += 1;
   for (let i = 0; i < game.note_n; i++) {
@@ -464,7 +465,7 @@ export function game_note_add(game, note) {
     if (note.age < game.note_age[i]) game.note_age[i] = note.age;
     return;
   }
-  if (game.note_n >= NOTE_MAX) return;
+  if (game.note_n >= NOTE_MAX && game_note_room(game, note.pri) === 0) return;   // a full list gives up its quietest to a louder note
   game.note_kind[game.note_n] = note.kind;
   game.note_a[game.note_n] = note.first;
   game.note_b[game.note_n] = note.second;
