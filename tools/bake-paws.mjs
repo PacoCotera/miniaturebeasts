@@ -1,4 +1,5 @@
-// Bakes the sign her prints are drawn as on a place's tile (internal issue 210): the reference's PAWS (index.html f901589 :6293, two paws, earth brown
+// Bakes the sign her prints are drawn as on a place's tile (internal issue 210): the reference's PAWS (index.html f901589 :6293, two paws,
+// earth brown
 // paws, 16 x 15, each the page's ICON.paw at :4673) and its two fades (PAWS_AGED :6298: older loses every fourth pixel, faint every other
 // one), saved as source pictures in assets/pieces/.
 // usage: node tools/bake-paws.mjs        writes the sources pieces/paws_0, _1 and _2 (0 fresh, 1 older, 2 faint) and their manifest rows
