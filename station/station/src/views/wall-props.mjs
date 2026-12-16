@@ -12,6 +12,7 @@ import { req as reqOf, slot as slotOf } from "./requests.mjs";
 import { frameOf } from "../genome.mjs";
 import { ownLooks } from "../looks.mjs";
 import { fill } from "./words.mjs";
+import { podPlateWords } from "./goal-words.mjs";
 import { platesOf, stateWords, restWords, youngWhen } from "./vivarium-props.mjs";
 
 const living = (st) => st.mibis.filter((m) => !m.released);
@@ -179,7 +180,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   // ---- the card (spec §5): the ringed mibi, always one; Look · Move to · Take along / Bring home · Tuck away / Bring out · Breed · Return ----
   const CV = W.card.view, CS = W.card.size;
   let card, plates = [];
-  if (!all.length) { plates = [{ act: "nursery", verb: Sg.plate.nursery, price: "", held: false, why: "", id: "plate.0" }]; card = { state: "none", name: Sg.wall.none, looks: [], plates: [{ id: "plate.0", verb: Sg.plate.nursery, price: "", held: false }], why: "" }; }
+  if (!all.length) { const nverb = podPlateWords(st, sv, settings, docked, frame) ?? Sg.plate.nursery; plates = [{ act: "nursery", verb: nverb, price: "", held: false, why: "", id: "plate.0" }]; card = { state: "none", name: Sg.wall.none, looks: [], plates: [{ id: "plate.0", verb: nverb, price: "", held: false }], why: "" }; }
   else if (cmb) {
     const w = whereOf(st, sv, cmb), base = platesOf(st, sv, cmb, settings, Sg, docked), Wh = Sg.why;
     const held = (why, plate) => ({ held: true, why: landWord(st, why), plate });
@@ -237,6 +238,6 @@ export function wallBuild(m, spec, frame, home, pods) {
   else if (moving) { line.back = Sg.backCancel; line.subject = ""; line.ok = null; const cr = /^move\.(.+)$/.exec(cur ?? ""), row = cr ? regions.move.rows.find((x) => x.id === cr[1]) : null;
     if (row && row.kind === "room") { line.subject = fill(Sg.move.then, { Room: row.name, a: row.n, b: row.after }); if (row.state === "free") line.ok = fill(several ? Sg.move.footMany : Sg.move.foot, { name: mv.name, n: movers.length, Room: row.name }); }
     else if (row && row.kind === "add" && row.live) line.ok = Sg.newRoom.action; }
-  void frame; void home; void pods;
+  void home; void pods;
   return { props, line, requests, nav: { ...nav, cur }, name, top: { readout: { text: Sg.crumb, mark: null } } };
 }
