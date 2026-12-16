@@ -10,6 +10,7 @@ import { roomRegion, roomData, roomName, withLight } from "./room-props.mjs";
 import { frameOf, restLowOf } from "../genome.mjs";
 import { ownLooks } from "../looks.mjs";
 import { fill } from "./words.mjs";
+import { podPlateWords } from "./goal-words.mjs";
 import { growIn } from "../age-words.mjs";
 import * as F from "../features.mjs";
 import { footOf, spotsOf, roomClosed, SPEC as FEAT } from "../features.mjs";
@@ -199,8 +200,9 @@ export function vivariumBuild(m, spec, frame, home, pods) {
     : byId(m.last) ?? byId(entryMibi) ?? byId(m.seen) ?? houseFirst();
   let card, plates = [];
   if (!all.length) {
-    card = { state: "empty", name: Sg.card.empty, looks: [], mark: "", words: "", picture: "", plates: [{ id: "plate.nursery", verb: Sg.plate.nursery, price: "", held: false }], why: Sg.why.nursery };
-    plates = [{ id: "plate.nursery", act: "nursery", verb: Sg.plate.nursery, price: "", held: false, why: Sg.why.nursery }];
+    const nverb = podPlateWords(st, sv, settings, docked, frame) ?? Sg.plate.nursery;   // a pod on the shelf or growing: the foot's own line
+    card = { state: "empty", name: Sg.card.empty, looks: [], mark: "", words: "", picture: "", plates: [{ id: "plate.nursery", verb: nverb, price: "", held: false }], why: Sg.why.nursery };
+    plates = [{ id: "plate.nursery", act: "nursery", verb: nverb, price: "", held: false, why: Sg.why.nursery }];
   } else if (cmb) {
     plates = platesOf(st, sv, cmb, settings, Sg, docked);
     const mk = S.inStore(cmb) ? (S.mibiStage(st, cmb, settings) === "elder" ? "elder" : "tucked") : markOf(st, sv, cmb, settings, true);
