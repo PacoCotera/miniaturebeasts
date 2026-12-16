@@ -50,7 +50,8 @@ test("B0: printed chances (the share of young that show the aim) and seen young 
       if (c.each.every((p) => p === 0)) continue;
       const N = 4000, stream = rng(`b0:${seed}:${i}:${j}`); let hit = [0, 0], both = 0;
       for (let k = 0; k < N; k++) {
-        const g = cross(frame, a, b, { rng: stream, lookup }), m = wornLooks(frame, tm, g).some((w) => w && String(w) !== "plain"), e = Math.abs(resolveCopies(locus, g.loci[P.EYES]) - step) < 1e-6;
+        const g = cross(frame, a, b, { rng: stream, lookup }), e = Math.abs(resolveCopies(locus, g.loci[P.EYES]) - step) < 1e-6;
+        const m = wornLooks(frame, tm, g).some((w) => w && String(w) !== "plain");
         if (m) hit[0]++; if (e) hit[1]++; if (m && e) both++;
       }
       // 4.5 standard errors: the check fails only on a real disagreement, not on a rare draw

@@ -63,12 +63,14 @@ export function markingChoices(st, first, second) {
   const kind = S.speciesOf(first), fr = frameOf(kind), tm = fr && traitOfLocus(fr, P.MARKING);
   return markingsOf(st, first, second).map((w) => ({ word: w, isNew: !!tm && lookIsNew(st, kind, fr, tm, w) }));
 }
-// What a young of the pair SHOWS, as the engine reads it (the numbers the chance lines print: what the player then sees in the nursery, not what a young holds on both copies):
-// the marking's share is the young that wear the named marking (switch and layout, wornLooks), or any marking when `look` is ""; the eyes' share is the young whose two copies average to the aimed step
-// (unequal copies included); both together is their product (the two loci are crossed on their own). Holding both copies, for proving, is P.chances.
+// What a young of the pair SHOWS, as the engine reads it: what the chance lines print and the player then sees in the nursery.
+// The marking's share is the young that wear the named marking (switch and layout, wornLooks), any marking when `look` is "";
+// the eyes' share is the young whose two copies average to the aimed step (unequal copies included); both together is their product
+// (the loci are crossed on their own).
 export function showChances(fr, aim, a, b, look) {
   const tm = traitOfLocus(fr, P.MARKING), locus = LOCI.get(P.EYES), step = aim.traits[1].step;
-  const marking = shareWhere(fr, tm, a, b, (loci) => { const worn = wornLooks(fr, tm, { ...a.genome, loci }).map(String); return look ? worn.includes(look) : worn.some((w) => w && w !== "plain"); });
+  const wears = (loci) => wornLooks(fr, tm, { ...a.genome, loci }).map(String).some((w) => (look ? w === look : w && w !== "plain"));
+  const marking = shareWhere(fr, tm, a, b, wears);
   const pairs = copyPairs(a, b, P.EYES).map((p) => p ?? a.genome.loci[P.EYES]);
   const eyes = pairs.filter((p) => Math.abs(resolveCopies(locus, p) - step) < 1e-6).length / pairs.length;
   return { each: [marking, eyes], both: marking * eyes };

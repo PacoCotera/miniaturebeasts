@@ -4,7 +4,7 @@
 //
 // The aim is the line game's two hidden traits: a marking (the Markings switch: the look shows on two "on" copies) and the eyes (a step of the scale, shown by the mean of two copies, so a pair of
 // unequal copies can show a step without holding it). It is shown as a target look none of the starting mibis show. Per mibi, per aim trait, the count is how many of its two copies are on the aim (0, 1, 2).
-// The chance lines the screen prints (pairing-model.mjs showChances) are the share of young that SHOW the aim, as the engine reads it; here is only the per-mibi count of copies on the aim.
+// The chance lines (pairing-model.mjs showChances) print the share of young that SHOW the aim; here is the per-mibi count of copies on it.
 // The goal (the player choosing his own look to breed for) is goal.mjs's: `pin` is its field on the aim's record, null until he sets one.
 import { LOCI, copyValue, scaleSteps } from "../../species/framework/catalogue.mjs";
 import { blendRange } from "../../species/framework/cross.mjs";
