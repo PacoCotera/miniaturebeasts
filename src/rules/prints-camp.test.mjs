@@ -1,6 +1,7 @@
 // Tests of the morning find (rules/prints.mjs camp_find_dawn and camp_prints): after a night at the camp, the wild ones whose way passed
 // within CAMP_RING tiles of it left prints, read as her other prints are; none where no way passed, none for a night where he stood, one
-// night's worth after ten nights. On the real set of seed 1, the Loikas of its start place named. Run: node --test src/rules/prints-camp.test.mjs
+// night's worth after ten nights. On the real set of seed 1, the Loikas of its start place named.
+// Run: node --test src/rules/prints-camp.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { set_build, SET_OK } from '../store/set.mjs';
@@ -38,7 +39,8 @@ function started(named) {
   return g;
 }
 
-// The expedition ends where he stands at the end of the day, the next set-out lets the night pass and he goes in: the morning after, in the place.
+// The expedition ends where he stands at the end of the day, the next set-out lets the night pass
+// and he goes in: the morning after, in the place.
 function camped(g) {
   game_light_spend(g, 560);
   end_run(g, world);

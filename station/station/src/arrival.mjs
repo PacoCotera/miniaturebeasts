@@ -2,10 +2,12 @@
 // holding a species new to the player, the Probe's plates and the mend, the mibis who came home (care merged, or asked to come home) and who leaves (asked to go). It never shows what is inside a crate.
 import * as S from "./state.mjs";
 import { speciesId } from "./genome.mjs";
-import { neverStoredPod } from "./cargo-run.mjs";
 
 // The species a crate holds that the player has not identified yet: a crate "holds a new species" when one of its pods is of a species outside `knownIds` (state.mjs: identify records the species there).
 export const holdsNewSpecies = (st, c) => (c.pods || []).some((q) => { const sp = q.species ?? speciesId(q.sp); return sp && !st.knownIds.includes(sp); });
+
+// The Station has never stored a pod: nothing in the tray or on the mat, no mibi, no bud, no species known (the same facts as the goal's firstPod, state.mjs).
+export const neverStoredPod = (st) => !st.tray.length && !st.waiting.length && !st.mibis.length && !st.bud && !(st.knownIds || []).length;
 
 // What else the opened crates brought, as the arrival says it: supplies and samples, the zero ones left out ({ energy, data, essence, samples }).
 export const tallyThings = (t) => [

@@ -283,7 +283,8 @@ export function camp_find_arrive(game, lv) {
   camp_made(camp);
   if (lv.cw.sites.count === 0) sites_walkable(lv.cw, lv);   // a place taken up from a save: its sites are made when the creatures need them
   camp_find_make(game, lv);
-  if (camp.count > 0 && game.msg_kind === MSG_NONE) game_set_msg(game, MSG_MORNING_FIND, 0, 0);   // never over a line the arrival already said
+  if (camp.count > 0 && game.msg_kind === MSG_NONE) game_set_msg(game, MSG_MORNING_FIND, 0, 0);
+  // (never over a line the arrival already said)
 }
 
 // The prints the find lists while it lies: the camp's place on its own morning, until the morning ends. Each is the wild one's print

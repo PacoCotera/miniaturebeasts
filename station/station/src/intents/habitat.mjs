@@ -1,6 +1,8 @@
 // One mibi up close, the Vivarium's closest level (the habitat identifier stays; habitat.json): ✓ on the resident, the name, the species word, the story's origin lines (See the family), a chapter plate, the Companion, Portrait, Cross, Wild or a tile. The events are the spec's
 // (events.moment, read, release, back): no constant of time lives here. ✓ on Wild opens the Return panel (`returnNow` is its Return card). The meet's first ✓ opens the namer (intents/namer.mjs).
 import * as S from "../state.mjs";
+import * as T from "../sitting.mjs";
+import { portraitOffered } from "../views/sitting-props.mjs";
 import { frameOf } from "../genome.mjs";
 import { habitatShown, watchFrame, watchPending } from "../trickle.mjs";
 import { openNamer } from "./namer.mjs";
@@ -25,13 +27,23 @@ function heldPlate(h, m) {
 }
 // ✓ on a module that is held (the house rule, habitat.json notes.houseRule: Wild, Cross, Portrait, the Companion when full): its message plate, the lines the rule gave it (views/habitat-props.mjs modulesOf, the same rows the props draw); true when it played.
 function heldModule(h, m, target) {
-  const row = modulesOf({ st: h.st, sv: h.sv, settings: h.settings, docked: S.docked(h.st) }, m, h.specs.habitat.strings, h.specs.sitting).rows[target];
+  const row = modulesOf({ st: h.st, sv: h.sv, settings: h.settings, docked: S.docked(h.st), now: h.now() }, m, h.specs.habitat.strings, h.specs.sitting).rows[target];
   if (!row) return false;
   h.say(row.plate.join("\n")); return true;
 }
+// ✓ on a Portrait card whose crate is ready: the crate opens here, the plate says the portrait has come; a portrait that can be looked at goes on into the sitting's portrait state.
+function openPortraitCrate(h, m) {
+  const mods = modulesOf({ st: h.st, sv: h.sv, settings: h.settings, docked: S.docked(h.st), now: h.now() }, m, h.specs.habitat.strings, h.specs.sitting);
+  if (!mods.open) return false;
+  const r = T.openSittingCrate(h.st, m.portrait.crate, h.settings, h.now()); if (!r.ok) return false;
+  h.ui.caddyOpened = { crates: 1, newPods: 0 }; h.save();
+  h.say(fill(h.specs.habitat.strings.portraitCameLine, { name: m.name }));
+  if (portraitOffered(m) && h.enterSitting) h.enterSitting(m, { state: "portrait", from: "habitat" });
+  return true;
+}
 // The held Portrait before the welcome sitting says an expedition earns one; when Take is live, the ring moves onto it (dead ends B5): the way out is one ✓ away on the same card.
 function ringToTake(h, m) {
-  const mods = modulesOf({ st: h.st, sv: h.sv, settings: h.settings, docked: S.docked(h.st) }, m, h.specs.habitat.strings, h.specs.sitting);
+  const mods = modulesOf({ st: h.st, sv: h.sv, settings: h.settings, docked: S.docked(h.st), now: h.now() }, m, h.specs.habitat.strings, h.specs.sitting);
   if (mods.noSit && !h.st.welcomeGiven && mods.dKind === "take" && !mods.rows.door) h.ui.hab.f = "door";
 }
 // The mibi's chapter ids in ring order: the plate a target names.
@@ -93,7 +105,7 @@ export function intent(h, target, verb) {
     const bring = S.projectCarried(h.st, h.sv).includes(m.id), r = bring ? S.carryHome(h.st, h.sv, m) : S.carryAdd(h.st, h.sv, m);
     if (r.ok) h.save(); else if (r.why === "full") h.say(fill(h.specs.habitat.strings.carryRefused, { name: m.name }));
   }
-  else if (target === "portrait") { if (heldModule(h, m, "portrait")) { ringToTake(h, m); return; } if (doorOpen("sitting") && !S.isCarried(h.st, h.sv, m) && (m.portrait || h.st.sitting) && h.enterSitting) h.enterSitting(m, { state: m.portrait ? "portrait" : "pose", from: "habitat" }); }   // the sitting (its door shut until the screen is listed in nav.mjs BUILT): Portray opens the pose step; portrayed, the portrait, only while its picture is held (host.mjs enterSitting)
+  else if (target === "portrait") { if (openPortraitCrate(h, m)) return; if (heldModule(h, m, "portrait")) { ringToTake(h, m); return; } if (doorOpen("sitting") && !S.isCarried(h.st, h.sv, m) && (m.portrait || h.st.sitting) && h.enterSitting) h.enterSitting(m, { state: m.portrait ? "portrait" : "pose", from: "habitat" }); }   // the sitting (its door shut until the screen is listed in nav.mjs BUILT): Portray opens the pose step; portrayed, the portrait, only while its picture is held (host.mjs enterSitting)
   else if (target === "cross") {
     if (heldModule(h, m, "cross")) return;   // no breeding while carried (the owner); young, alone, partners away: the house rule
     if (!S.isAdult(h.st, m, h.settings)) return;

@@ -11,6 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, genomeDigest, podGenome } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
+import * as T from "../src/sitting.mjs";
 import { knownPod } from "./fixtures/known-pod.mjs";
 import { habitatBuild as habitatBuildUnchecked } from "../src/views/habitat-props.mjs";
 import { INTENTS } from "../src/intents/index.mjs";
@@ -144,6 +145,19 @@ test("Portrait: none, held, its portrait on the way, portrayed; the context name
   w.st.sitting = { source: "dev", key: null, at: 0 }; assert.equal(st(), "held"); assert.equal(line().subject, "no pose seen yet"); assert.equal(build(w, sv, { focus: "portrait" }).props.focus.targets.find((t) => t.id === "portrait").enabled, false);
   m[0].habits = ["calm"]; m[0].walked = ["wood"]; m[0].places = ["wood"]; const l = line(); assert.equal(l.ok, `Portray ${m[0].name}`); assert.equal(l.subject, spec.strings.portrayContext, "a mibi that has seen a pose and been to a place may sit: the door is open"); assert.equal(build(w, sv, { focus: "portrait" }).props.focus.targets.find((t) => t.id === "portrait").enabled, true);
   m[0].portrait = { state: "painting" }; assert.equal(st(), "painting"); assert.equal(line().subject, "its portrait is on its way"); m[0].portrait = { state: "delivered" }; assert.equal(st(), "portrayed"); assert.equal(line().subject, "already portrayed");
+});
+
+test("Portrait ✓ on a ready crate (the Bay is gone): the card is live, ✓ opens the crate here, the plate says her portrait has come, the card is portrayed and nothing waits any more", () => {
+  const w = world(); dock(w.st); const m = mibis(w, 1), sv = sv0();
+  m[0].portrait = { state: "painting", crate: "sit1", start: -1e10 }; w.st.sittingCrates.push({ id: "sit1", mibiId: m[0].id, pose: "calm", place: "wood", start: -1e10, source: "x", painted: true, opened: false });
+  const b = build(w, sv, { focus: "portrait" }), line = b.line;
+  assert.equal(line.ok, "See the portrait"); assert.equal(line.subject, `${m[0].name}'s portrait has come`, "the foot says the toast's own line"); assert.ok(!line.dim, "live, not held"); assert.equal(b.props.focus.targets.find((t) => t.id === "portrait").enabled, true);
+  assert.equal(S.need(w.st, sv, w.settings, {}, T.readyPortraitName(w.st, w.settings, T0)).text, `${m[0].name}'s portrait has come`, "the bottom line names her and not the Bay");
+  const h = hostFor(w, sv, m[0].id); h.ui.hab.f = "portrait"; press(h, "portrait");
+  assert.deepEqual(h.said, [`${m[0].name}'s portrait has come`]); assert.equal(m[0].portrait.state, "delivered"); assert.equal(w.st.sittingCrates.length, 0);
+  assert.equal(build(w, sv, { focus: "portrait" }).props.regions.portrait.state, "portrayed"); assert.equal(S.need(w.st, sv, w.settings, {}, T.readyPortraitName(w.st, w.settings, T0)).text, "", "nothing waits");
+  m[0].portrait = { state: "painting", crate: "sit2", start: T0 }; w.st.sittingCrates.push({ id: "sit2", mibiId: m[0].id, pose: "calm", place: "wood", start: T0, source: "x", painted: false, opened: false }); w.settings.paintPortraits = true;
+  assert.equal(build(w, sv, { focus: "portrait" }).line.dim, true, "still filling: held, its portrait is on its way");
 });
 
 test("Portrait picture: \"\" for none, held, painting and portrayed with no digest; portrait:<d16>:40x30 once a digest is kept (not the mibi's id, not the genome's); an old save normalizes unchanged and gives \"\"", () => {

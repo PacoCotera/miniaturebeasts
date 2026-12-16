@@ -816,13 +816,13 @@ const youngNeed = ({ mibi }) => ({ text: needLine(NEEDS.youngWaits.notice, { nam
   label: needLine(NEEDS.youngWaits.label) });
 const youngGoal = ({ mibi }) => ({ key: "youngWaits", name: cap(mibi.name), step: { key: "youngWaits" },
   probe: null, meanwhile: null });
-// portraits: the ready portraits (sitting.mjs readyCrates), docked or away; counted apart from the walk crates, and with walk crates too the notice names both (strings.needs.crates.withPortrait).
-export function need(st, sv, settings = DEFAULT_SETTINGS, ui = {}, portraits = 0) {
+// portrait: the name of the mibi whose portrait crate is ready (sitting.mjs readyPortraitName), docked or away; counted apart from the walk crates (strings.needs.portrait).
+export function need(st, sv, settings = DEFAULT_SETTINGS, ui = {}, portrait = "") {
   const young = waitingYoung(st); if (young) return youngNeed(young);
   const cs = bayCrates(st, sv), N = NEEDS;
-  if (cs.length) return { text: portraits ? (cs.length === 1 ? needLine(N.crates.withPortrait.noticeOne) : needLine(N.crates.withPortrait.notice, { count: countWord(cs.length, 3) })) : counted(N.crates, cs.length, 3), act: "bay", label: needLine(N.crates.label) };
+  if (cs.length) return { text: counted(N.crates, cs.length, 3), act: "bay", label: needLine(N.crates.label) };
   if (anyBudReady(st, settings)) return { text: needLine(N.budReady.notice), act: "inc", label: needLine(N.budReady.label) };
-  if (portraits) return { text: needLine(N.portrait.notice), act: "bay", label: needLine(N.portrait.label) };
+  if (portrait) return { text: needLine(N.portrait.notice, { name: portrait }) };
   if (ui.meet != null && mibiById(st, ui.meet)) { const m = mibiById(st, ui.meet); return { text: needLine(N.meet.notice, { name: m.name }), act: "meet", label: needLine(N.meet.label, { name: m.name }) }; }
   // the pair need (two adults could cross) is Home's line alone, never this frame notice: the Cross screen and the namer would say it over their own words
   // needKey's one order: the unseen new pods (news) above the full rack, the seen ones below it and below a pod that can be incubated now
@@ -1256,6 +1256,7 @@ export function returnMibiBlock(st, sv, m) {
 export function returnMibi(st, sv, m, settings = DEFAULT_SETTINGS) {
   const b = returnMibiBlock(st, sv, m); if (b) return { ok: false, why: b };   // the block is the Wild module's context, not a plate
   m.releasedYoung = mibiStage(st, m, settings) === "juvenile" || undefined; m.released = true; m.releasedAt = st.turn; m.room = m.slot = null;   // pays nothing (owner 2026-10-28 23:16): the shed pod of its line is its only gift;   // its place is free at once
+  st.sittingCrates = st.sittingCrates.filter((crate) => crate.mibiId !== m.id);   // her portrait crate and its foot line go with her
   if (!Array.isArray(st.releases)) st.releases = [];
   st.releases.push({ id: m.id, name: m.name, sp: m.sp, species: m.species, k: m.from?.k ?? null, g: m.from?.g ?? null, code: m.code, turn: st.turn }); if (st.releases.length > 30) st.releases.shift();
   // the shed pod of its line (owner 2026-10-26 16:33): due no sooner than the later of its growing up and its release, plus two turns; its kinship no lower than the mibi's own

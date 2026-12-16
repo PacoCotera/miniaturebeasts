@@ -170,7 +170,7 @@ function syncPropsNow() {
   for (const e of LAYER.presenter.events(topValues())) H.play(e);
   const wait = roomsPending();   // a room that must draw before its pictures are in: ask for them (the front of the queue) and keep the face as it is until they are placed (no stand-in is drawn)
   if (wait.length) { CORE.held = true; for (const r of wait) if (!roomAsked.has(r)) { roomAsked.add(r); ensureRoom(r).then(() => roomAsked.delete(r), (e) => { CORE.renderErrors.push(String(e && e.message || e)); console.error(e); }); } return; }
-  const p = screenProps(FX.msg); UI.barOn = !!p.msg?.frame?.top && p.msg.state !== "notBuilt";   // the cog's stop: only where the bar is drawn and built
+  const p = screenProps(FX.msg, !!FX.msg && clock.now - FX.msgAt < (FX.msgMs || 4000)); UI.barOn = !!p.msg?.frame?.top && p.msg.state !== "notBuilt";   // the cog's stop: only where the bar is drawn and built
   if (UI.narrow && p.msg && (p.msg.screen === "home" || p.msg.screen === "cargo" || p.msg.idle === true)) p.msg = { ...p.msg, narrow: true };
   if (UI.windowW && p.msg && (p.msg.idle === true || p.msg.bare === true)) p.msg = { ...p.msg, windowW: UI.windowW, windowH: UI.windowH };   // the phone's window (upright or sideways): the mibis walk inside what it shows   // the play page's upright phone window: Home's narrow form (home.json narrow)
   const key = JSON.stringify(p.msg);

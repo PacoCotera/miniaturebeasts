@@ -136,9 +136,6 @@ void build_bayStrip(const char *spec, const char *cur, int box[4]);   /* the Viv
 void build_waitingLamp(const char *id, int x, int y, int shown);
 void build_rooms(const char *spec, const char *cur, int box[4]);    /* the Vivarium whole's rooms pane: the slate pane and a chip a room, then the new-room chip (vivarium.json regions.rooms, chips); box: the focused chip's box (lifted), or zeros */
 void build_places(const char *spec, const char *cur, int box[4]);   /* the whole's places pane: the slate pane and the eight places (vivarium.json regions.places, tiles); box: the focused place's box (lifted), or zeros */
-/* Cargo (screens/cargo.c): its words by the state the props name, and its keys */
-void cargo_words(void);
-void cargo_key(int code);
 
 /* The Incubator (screens/incubator.c): its words by the state the props name, and its keys (one subject: the room, no ring, no pad) */
 void incubator_words(void);

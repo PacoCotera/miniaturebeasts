@@ -36,7 +36,7 @@ export function focus(h, target) {
 }
 // Leaving the screen: the choices are dropped, nothing is spent; Habitat with the ring on Portrait (habitat.json focus.entry.backFromSitting, backFromPortrait).
 function leave(h) { h.ui.sit = null; h.ui.hab.f = "portrait"; h.goto("habitat"); }
-// The second ✓: the lit gilt dithers out (events.begin steps[0]), and at the screen change's start (steps[1]) the sitting begins (beginSitting), Habitat shows the plate (strings.beganPlate) with the ring on Portrait.
+// The second ✓: the lit gilt dithers out (events.begin steps[0]), and at the screen change's start (steps[1]) the sitting begins (beginSitting), Habitat shows the plate (strings.beganPlate; habitat strings.portraitCameLine when the crate is ready at once, the foot's own word) with the ring on Portrait.
 // Input is held for the whole of events.begin; reduced motion: all on the frame of the key, the screen change a cut.
 function begin(h, m) {
   const s = h.ui.sit, e = h.specs.sitting.events.begin, [out, change] = e.steps, moving = h.motion();
@@ -45,7 +45,7 @@ function begin(h, m) {
     if (h.ui.sit !== s) return;
     const r = beginSitting(h.st, m, s.pose, s.place, h.settings, h.now(), h.sv);
     if (!r.ok) { s.step = "confirm"; h.say(r.msg); return; }
-    h.save(); h.ui.sit = null; h.ui.hab.f = change.focus; h.say(fill(h.specs.sitting.strings.beganPlate, { name: m.name })); h.goto("habitat", 0, moving ? {} : { cut: true });
+    h.save(); h.ui.sit = null; h.ui.hab.f = change.focus; h.say(fill(r.wait === 0 ? h.specs.habitat.strings.portraitCameLine : h.specs.sitting.strings.beganPlate, { name: m.name })); h.goto("habitat", 0, moving ? {} : { cut: true });
   };
   if (!moving) { go(); return; }
   h.play({ kind: out.kind, target: out.target, from: out.from, ms: out.ms, hold: e.hold, levels: out.levels });

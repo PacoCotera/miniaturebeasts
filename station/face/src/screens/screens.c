@@ -137,7 +137,6 @@ static void draw(void) {
     else if (strcmp(screen, "map") == 0 && spec_has("map") && spec_len("props", "regions") >= 0) { home_hidden(); map_words(); }
     else if (strcmp(screen, "sitting") == 0 && spec_has("sitting") && spec_len("props", "regions") >= 0) { home_hidden(); sitting_words(); }
     else if (strcmp(screen, "settings") == 0 && spec_has("settings") && spec_len("props", "regions") >= 0) { home_hidden(); settings_words(); }
-    else if (strcmp(screen, "cargo") == 0 && spec_has("cargo") && spec_len("props", "regions") >= 0) { home_hidden(); cargo_words(); }
     else if (strcmp(screen, "incubator") == 0 && spec_has("incubator") && spec_len("props", "regions") >= 0) { home_hidden(); if (!hatchnow_open()) incubator_words(); }
     else home_hidden(); }   /* a screen other than Home: its walk starts again from the seeds when it shows */
   if (spec_bool("props", "idle", 0)) { if (spec_len("props", "regions") >= 0) build_idleLine(); }   /* Idle: the living window above, its line last */
@@ -205,16 +204,11 @@ void screens_say(const char *kind, const char *target, const char *verb) {
   wire_emit(b);
 }
 void screens_key(int code) {
-  { char st[48], sc[32]; spec_str("props", "screen", sc, sizeof sc);   /* Cargo's opening holds (build spec 8.4): ✓, ← and a room key end the hold on the face and are said on "room" (confirm, back, room:<x>); the host applies the current crate's end state; the pad sends nothing */
-    if (strcmp(sc, "cargo") == 0 && anim_skippable(st, sizeof st) && strcmp(st, "crate") == 0) {
-      const char *v = key_verb(code, 1);
-      if (v) { anim_skip(); screens_say("intent", "room", v); screens_redraw(); }
-      return; } }
   { char st[48]; int room = room_verb(code) != NULL;   /* the dock arrival's show (target "show") is cut by any key but a room key (which is Later, then acts: the host's) */
     if ((code == 10 || (!room && anim_skippable(st, sizeof st) && strcmp(st, "show") == 0)) && anim_skippable(st, sizeof st)) { anim_skip(); screens_say("intent", st, "skip"); screens_redraw(); return; } }   /* ✓ in a skippable hold (§2.1): the event cuts to its end, says done, and ✓ is said as `skip` on its target; nothing else takes ✓ in a hold */
   if (anim_holding()) {   /* an event holds input: no key is acted on but a room key, which is said on the current focus target (or the screen); the host keeps the last one and dispatches it when the hold ends (§2.1) */
     char sc[32]; spec_str("props", "screen", sc, sizeof sc); const char *rv = room_verb(code);
-    if (rv) { char cur[48]; snprintf(cur, sizeof cur, "%s", v_focus_cur()); screens_say("intent", cur[0] ? cur : strcmp(sc, "home") == 0 || strcmp(sc, "cargo") == 0 ? "room" : "screen", rv); }
+    if (rv) { char cur[48]; snprintf(cur, sizeof cur, "%s", v_focus_cur()); screens_say("intent", cur[0] ? cur : strcmp(sc, "home") == 0 ? "room" : "screen", rv); }
     return;
   }
   anim_cut();   /* a press ends the events that carry `cut` (they say done on this frame), and then acts itself */
@@ -239,7 +233,6 @@ void screens_key(int code) {
   if (strcmp(screen, "map") == 0 && spec_has("map") && spec_len("props", "regions") >= 0) { map_key(code); return; }
   if (strcmp(screen, "sitting") == 0 && spec_has("sitting") && spec_len("props", "regions") >= 0) { sitting_key(code); return; }
   if (strcmp(screen, "settings") == 0 && spec_has("settings") && spec_len("props", "regions") >= 0) { settings_key(code); return; }
-  if (strcmp(screen, "cargo") == 0 && spec_has("cargo") && spec_len("props", "regions") >= 0) { cargo_key(code); return; }
   if (strcmp(screen, "incubator") == 0 && spec_has("incubator") && spec_len("props", "regions") >= 0) { incubator_key(code); return; }
   if (strcmp(screen, "pods") != 0 || spec_len("props", "regions") < 0 || !spec_has("pods")) return;
   screens_keys_t o = { 0 }; o.resolve = 1; o.steps = 1; char path[48]; snprintf(path, sizeof path, "focus.%s", v_pstr("state"));

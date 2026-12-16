@@ -16,7 +16,7 @@ const toLibrary = (h) => openAt(h, librarySpecies(h.st, h.settings));   // Level
 // The room's ✓: what needs the player (the notice's own action).
 export function doNeed(h, nd) {
   if (!nd) return;
-  if (nd.act === "cargo") { if (nd.key === "crates") startShow(h, null, h.ui.screen); else h.goto("cargo"); }   // crates still waiting in an old save: ✓ opens them as the dock does (the arrival); a ready portrait crate waits at the Bay
+  if (nd.act === "cargo") { if (nd.key === "crates") startShow(h, null, h.ui.screen); }   // crates still waiting in an old save: ✓ opens them as the dock does (the arrival); a ready portrait opens on her Portrait card (intents/habitat.mjs)
   else if (nd.act === "incubator") toCapsule(h);
   else if (nd.act === "meet") { toVivarium(h, h.ui.meet); }
   else if (nd.act === "cross") { h.ui.hab.id = nd.id; h.ui.hab.f = "cross"; h.goto("habitat"); }   // the pair need: ✓ opens the first up close with the ring on Cross (its ✓ opens the Cross screen)
@@ -33,7 +33,6 @@ export function intent(h, target, verb) {
   else if (target === "pods") researchKey(h);
   else if (target === "incubator") toCapsule(h);
   else if (target === "companion") { if (S.docked(h.st)) { ui.bench.f = null; h.goto("bench"); } }
-  else if (target === "bay") h.goto("cargo");
   else if (target === "settings") h.goto("settings");   // the Settings knob
 }
 // The Home key (station step 4, Home as doors is gone): from anywhere it opens the room with the ring on one who lives in it. In the room

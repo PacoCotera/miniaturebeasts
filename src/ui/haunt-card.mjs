@@ -68,7 +68,8 @@ export function haunt_card_open(game) {
   card.place = read.kind;
   const room = HAUNT_BOX.width - text_x() - HAUNT_PAD;
   const rows = prints_text(game.night.name_no, read.who, read.say).split(camp === 1 ? WORD_DOT : '\n');
-  card.lines = rows.flatMap((row) => type_wrap(type_clean(row.charAt(0).toUpperCase() + row.slice(1)), room, HAUNT_LINES_MAX)).slice(0, HAUNT_LINES_MAX);
+  card.lines = rows.flatMap((row) => type_wrap(type_clean(row.charAt(0).toUpperCase() + row.slice(1)), room, HAUNT_LINES_MAX))
+    .slice(0, HAUNT_LINES_MAX);
   card.points = read.to_x >= 0 ? 1 : 0;
   card.trail = card.points === 1 ? type_clean(prints_trail(game.night.name_no, read.who, read.say)) : '';
 }
