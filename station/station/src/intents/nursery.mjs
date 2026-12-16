@@ -26,6 +26,9 @@ const cassOf = (host) => (pods(host).arrival || pods(host).only ? [] : cassetteR
 const dimsOf = (host, rows) => dims(host.specs.pods.regions.page.nursery.shelf, rows.length, cassOf(host).length);
 const MINUTES = (Sg, n) => (n >= 60 ? Sg.hour : n <= 1 ? Sg.minOne : fill(Sg.min, { n }));
 
+// The shelf shows every pod: none is new any more (the room's line says "new" only for a pod the Nursery has not shown).
+const markSeen = (st) => { for (const q of st.tray) q.seen = 1; };
+
 // The ways in: the blue key, Home's pod modules, the walk's arrival, Create's and the room's ✓ on a ready pod. `from` is the screen ← returns to (Home is the Vivarium room); `pod` puts the ring on that pod's row (and `open` opens its page), `cap` on that capsule, `last` on the last row.
 export function openNursery(h, opts = {}) {
   const p = pods(h), from = opts.from ?? (h.ui.screen !== "pods" ? h.ui.screen : p.from ?? "home");
@@ -42,7 +45,7 @@ export function openNursery(h, opts = {}) {
   p.order = savedOrder(h);
   const rows = rowsOf(h), k = opts.pod ? rows.findIndex((r) => r.ids.includes(opts.pod)) : -1;
   p.ring = entryRing(opts, k, rows.length); p.first = 0;
-  for (const q of h.st.tray) q.seen = 1;   // the shelf shows every pod: none is new any more (the room's line says "new" only for a pod this has not shown)
+  markSeen(h.st);
   h.goto("pods");
   if (opts.pod && k >= 0 && opts.open) openPod(h, rows[k]);
 }
