@@ -19,7 +19,7 @@ import { seen_is_seen } from './seen.mjs';
 import { cheb } from './cheb.mjs';
 import { finds_way_of, finds_reachable_near, finds_fruit_in_sight } from './finds.mjs';
 import { sites_field, sites_rim_refuses, SITE_FIELD } from './sites.mjs';
-import { her_fruit_put, her_fruit_led_put } from '../state/her.mjs';
+import { her_fruit_put, her_fruit_lead_put } from '../state/her.mjs';
 
 export function left_new() {
   return {
@@ -276,31 +276,42 @@ function way_opposite(way) {
 // How many steps shorter a new route must be than going on the way he was led, to turn him back (owner 12-16).
 const TURN_BACK_GAIN = 8;
 
-// What the fruit line leads him by toward a stand: the way of the first step and the walking distance of the route it keeps.
-const LEAD = { way: WAY_CLOSE, len: -1 };
+// The fruit line's lead is packed as way * LEAD_LEN + length of the route it keeps.
+const LEAD_LEN = 65536;
+
+// Whether the step from where he stands to (nx, ny) can be walked toward the tile SITE_FIELD leads to.
+function step_ok(game, lv, nx, ny) {
+  const width = lv.grid.width;
+  if (nx < 0 || ny < 0 || nx >= width || ny >= lv.grid.height) return 0;
+  return SITE_FIELD[ny * width + nx] >= 0 && !sites_rim_refuses(lv, game.x, game.y, nx, ny) ? 1 : 0;
+}
+
+// Whether he can go on the way `way` (either leg of a corner).
+function step_open(game, lv, way) {
+  const across = WAY_DX[way] !== 0 && step_ok(game, lv, game.x + WAY_DX[way], game.y) === 1;
+  return across || (WAY_DY[way] !== 0 && step_ok(game, lv, game.x, game.y + WAY_DY[way]) === 1) ? 1 : 0;
+}
+
+// Whether the route he was led by (her.fruit_lead_way, her.fruit_len) is the one to keep for bush
+// `bush`: it is held, the new route's first
+// step is its opposite, going on is open, and the new route (`len` steps) is not shorter than going on by more than TURN_BACK_GAIN.
+function fruit_keeps_way(game, lv, bush, way, len) {
+  const her = game.her;
+  const before = her.fruit_lead_way;
+  const held = her.fruit_bush === bush && her.fruit_cell === game.cell && her.fruit_len >= 1;
+  if (before <= 0 || way !== way_opposite(before) || !held) return 0;
+  return step_open(game, lv, before) === 1 && her.fruit_len - 1 - len <= TURN_BACK_GAIN ? 1 : 0;
+}
 
 // Fills LEAD for the stand tile (col, row) of the bush: the first step of the walking route from where he stands. While the bush is held
-// and that first step is the opposite of the way he was last led (her.fruit_led), it is taken only when the route is shorter than going on
-// (the route he was led by, one step less: her.fruit_len) by more than TURN_BACK_GAIN steps, or when going on is blocked; else LEAD is the
-// way he was led. Run-time only.
+// and that first step is the opposite of the way he was last led, it is taken only when the route is shorter than going on (the route he
+// was led by, one step less) by more than TURN_BACK_GAIN steps, or when going on is blocked; else LEAD is the way he was led.
+// Run-time only.
 function fruit_lead(game, lv, bush, col, row) {
-  const her = game.her;
-  const width = lv.grid.width;
-  LEAD.way = first_step_way(game, lv, col, row, way_to(game, lv.feat_x[bush], lv.feat_y[bush]));
-  LEAD.len = SITE_FIELD[game.y * width + game.x];
-  const led = her.fruit_led;
-  if (led <= 0 || LEAD.way !== way_opposite(led) || her.fruit_bush !== bush || her.fruit_cell !== game.cell || her.fruit_len < 1) return;
-  let open = 0;
-  for (let leg = 0; leg < 2; leg++) {
-    const nx = game.x + (leg === 0 ? WAY_DX[led] : 0);
-    const ny = game.y + (leg === 0 ? 0 : WAY_DY[led]);
-    if (nx === game.x && ny === game.y) continue;
-    if (nx >= 0 && ny >= 0 && nx < width && ny < lv.grid.height && SITE_FIELD[ny * width + nx] >= 0 && !sites_rim_refuses(lv, game.x, game.y, nx, ny)) open = 1;
-  }
-  if (open === 1 && her.fruit_len - 1 - LEAD.len <= TURN_BACK_GAIN) {
-    LEAD.way = led;
-    LEAD.len = her.fruit_len - 1;
-  }
+  const way = first_step_way(game, lv, col, row, way_to(game, lv.feat_x[bush], lv.feat_y[bush]));
+  const len = Math.max(SITE_FIELD[game.y * lv.grid.width + game.x], 0);
+  const keep = fruit_keeps_way(game, lv, bush, way, len) === 1;
+  return keep ? game.her.fruit_lead_way * LEAD_LEN + game.her.fruit_len - 1 : way * LEAD_LEN + len;
 }
 
 // The bush he is led to: the held one, else the nearest with fruit (nearest_stand). Fills his walking field in SITE_FIELD. -1 for none.
@@ -311,7 +322,7 @@ function fruit_stand(game, lv) {
 }
 
 // After a press: while the fruit line shows (`on`: status.mjs fruit_line_on) the bush he is led to is held to ONE bush, until he has its
-// fruit, it has none, or it cannot be walked to; then the nearest is held. The way he is led and the route's length are kept with it. When the line does not show it lets go, so the hold starts at
+// fruit, it has none, or it cannot be walked to; then the nearest is held. When the line does not show it lets go, so the hold starts at
 // the nearest bush at the moment the line first shows. Run-time only (her.fruit_bush), no save field.
 export function left_hold_fruit(game, lv, on) {
   if (!on || lv === null) {
@@ -324,8 +335,8 @@ export function left_hold_fruit(game, lv, on) {
   const bush = stand >> 2;
   if (cheb(lv.feat_x[bush], lv.feat_y[bush], game.x, game.y) <= 2) return;   // close by: the way he was led stays as it was
   const side = stand & 3;
-  fruit_lead(game, lv, bush, lv.feat_x[bush] + SIDE_DX[side], lv.feat_y[bush] + SIDE_DY[side]);
-  her_fruit_led_put(game.her, LEAD.way, LEAD.len);
+  const lead = fruit_lead(game, lv, bush, lv.feat_x[bush] + SIDE_DX[side], lv.feat_y[bush] + SIDE_DY[side]);
+  her_fruit_lead_put(game.her, Math.floor(lead / LEAD_LEN), lead % LEAD_LEN);
 }
 
 // A Loika is met and not fed and his hand is empty: the bar and the top line name the bush he is led to (the held one, else the nearest
@@ -342,10 +353,7 @@ export function left_feed_fruit(out, game, lv) {
   const side = stand & 3;
   const bx = lv.feat_x[bush];
   const by = lv.feat_y[bush];
-  const walk = () => {
-    fruit_lead(game, lv, bush, bx + SIDE_DX[side], by + SIDE_DY[side]);
-    return LEAD.way;
-  };
+  const walk = () => Math.floor(fruit_lead(game, lv, bush, bx + SIDE_DX[side], by + SIDE_DY[side]) / LEAD_LEN);
   out.way = cheb(bx, by, game.x, game.y) <= 2 ? WAY_CLOSE : walk();
   return 1;
 }

@@ -561,16 +561,16 @@ test('status_hold_fruit: the fruit line does not turn him back the way he came u
   }
   // without the rule the line reads south here
   game_set_pos(g, 5, 18);
-  g.her.fruit_led = -1;
+  g.her.fruit_lead_way = -1;
   status_fill(out, g, lv);
   assert.equal(out.way, WAY_S, 'a new route from there goes south');
   // led north from y 18 on a route of 35 steps, the way south is 19: 15 steps shorter, more than 8: it turns him
-  g.her.fruit_led = WAY_N;
+  g.her.fruit_lead_way = WAY_N;
   g.her.fruit_len = 35;
   status_fill(out, g, lv);
   assert.equal(out.way, WAY_S, 'the way back is more than 8 shorter: taken');
   status_hold_fruit(g, lv);
-  assert.equal(g.her.fruit_led, WAY_S);
+  assert.equal(g.her.fruit_lead_way, WAY_S);
 });
 
 test('status_hold_fruit: the way he was led lets go with the bush', () => {
@@ -579,8 +579,8 @@ test('status_hold_fruit: the way he was led lets go with the bush', () => {
   game_set_phase(g, PHASE_PLACE);
   night_met_add(g.night, 8, 2);
   status_hold_fruit(g, lv);
-  assert.equal(g.her.fruit_led, WAY_N);
+  assert.equal(g.her.fruit_lead_way, WAY_N);
   game_set_carry(g, 1);   // the fruit is in his hand: the line is hers, the hold lets go
   status_hold_fruit(g, lv);
-  assert.deepEqual([g.her.fruit_bush, g.her.fruit_led, g.her.fruit_len], [-1, -1, -1]);
+  assert.deepEqual([g.her.fruit_bush, g.her.fruit_lead_way, g.her.fruit_len], [-1, -1, -1]);
 });
