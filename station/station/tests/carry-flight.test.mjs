@@ -9,6 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, podGenome } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
+import { knownPod } from "./fixtures/known-pod.mjs";
 import { createFocus } from "../../ui/focus.mjs";
 import { INTENTS, dispatch } from "../src/intents/index.mjs";
 import { cuesOf, carryPlan, subjectOf } from "../src/carry.mjs";
@@ -26,7 +27,7 @@ function host(st, motion = true, ui = newUI()) {
 }
 const world = () => { const st = S.freshSt("w1", 3, T0); S.normalize(st); st.e = 99; st.d = 99; st.s = 99; st.firstMibi = false; return st; };
 function inGame(motion = true) {
-  const st = world(); S.seedPodFromGenome(st, podGenome(frameOf("S01"), 3), settings, T0); const p = st.tray[st.tray.length - 1]; S.skipIdentify(st, p); p.read = ["coat"];
+  const st = world(); S.seedPodFromGenome(st, podGenome(frameOf("S01"), 3), settings, T0); const p = st.tray[st.tray.length - 1]; knownPod(S, st, p); p.read = ["coat"];
   return host(st, motion);
 }
 const key = (h, k) => dispatch(h, { screen: h.ui.screen, target: "x", verb: "room:" + k });

@@ -286,20 +286,18 @@ export function homeNeeds(st, sv, settings, ui = {}, now = Date.now()) {
   const out = [], cs = S.bayCrates(st, sv), art = (w) => S.aAn(w).split(" ")[0];
   if (S.docked(st) && cs.length) out.push({ key: "crates", n: cs.length, max: 3, act: "cargo" });
   if (S.budReady(st, settings)) out.push({ key: "budReady", act: "incubator" });
-  const drying = S.dryingNext(st); if (drying.length) out.push({ key: "drying", n: drying.length, max: 6, act: "pods" });
   if (readyCrates(st, settings, now).length) out.push({ key: "portrait", act: "cargo" });
   const meet = ui.meet != null ? S.mibiById(st, ui.meet) : null; if (meet) out.push({ key: "meet", name: meet.name, act: "meet" });
   const cn = S.crossNeed(st, sv, settings); if (cn) out.push({ key: "pair", nameA: cn.a.name, nameB: cn.b.name, id: cn.a.id, short: cn.short, act: "cross" });   // two adults at home could cross: above new pods and a pod that can be incubated
-  const unseen = st.tray.filter((p) => !p.idd && !p.seen); if (unseen.length) out.push({ key: "newPods", n: unseen.length, max: 6, act: "pods" });
-  const glint = st.tray.filter((p) => S.podGlints(st, p)); if (glint.length) out.push({ key: "glints", n: glint.length, max: 6, act: "pods" });
+  const unseen = st.tray.filter((p) => !p.seen); if (unseen.length) out.push({ key: "newPods", n: unseen.length, max: 6, act: "pods" });
   if (st.waiting.length) out.push({ key: "waitingPods", n: st.waiting.length, max: 6, act: "pods" });
   const grow = couldIncubate(st, settings); if (grow) out.push({ key: "couldGrow", species: S.spName(grow), a: art(S.spName(grow)), act: "pods" });
   return out;
 }
-// The pod that could be incubated now (read, the price in hand), or null: needKey's couldGrow with no short.
+// The pod that could be grown now (a seen pod on the shelf and a capsule free; growing is free), or null: needKey's couldGrow.
 function couldIncubate(st, settings) {
-  const grown = st.tray.filter((p) => p.idd && p.read.length && !st.bud); if (!grown.length) return null;
-  const c = S.growCost(st, {}, settings); return S.canPay(st, c.e, 0, c.s) ? grown[0] : null;
+  const p = st.tray.find((q) => q.seen); if (S.capsuleFree(st) < 0 || !p) return null;   // a pod the Nursery has not shown is a new pod first (needKey's order)
+  return p;
 }
 
 // The Vivarium window's people (build spec section 3): the residents at home that walk, at most five shown (rules.show.max, and what fits at 1x: home.json regions.resident.max; the mibi being met, ui.meet, always among them, then the fresh, then by who rests
@@ -325,10 +323,10 @@ export function homeBuild(m, spec, frame) {
   const req = reqOf(requests), slot = (master, size) => slotAt(req, master, [0, 0, ...size], "its master (build spec section 9)");
   const pods = (() => {
     const n = st.tray.length, seen = new Set(st.tray.filter((q) => q.idd || st.knownIds.includes(S.speciesOf(q))).map((q) => S.speciesOf(q))), k = seen.size;
-    const amber = st.tray.some((p) => !p.idd && !p.seen) || st.tray.some((p) => S.podGlints(st, p));
+    const amber = st.tray.some((p) => !p.seen);
     const podSize = spec.regions.rackPod.size;   // the case's six slots: a pod in a slot is its layered rack pod (a species not yet known shows the unknown pod); a glint on a pod that has one
     const wells = Array.from({ length: 6 }, (_, i) => { const q = st.tray[i]; if (!q) return { pod: "", glint: "" }; const sp = q.idd || st.knownIds.includes(S.speciesOf(q)) ? S.speciesOf(q) : null;
-      return { pod: req({ kind: "rackpod", id: `rackpod:${sp ?? "unknown"}`, species: sp, size: podSize }), glint: q.idd && S.podGlints(st, q) ? req({ kind: "star", id: "star:12" }) : "" }; });
+      return { pod: req({ kind: "rackpod", id: `rackpod:${sp ?? "unknown"}`, species: sp, size: podSize }), glint: "" }; });
     return { line1: n ? fill(T.pods.count, { n }) : T.pods.empty, line2: n && k >= 2 ? fill(T.pods.kinds, { k }) : "", lamp: amber ? "needsYou" : "off", slots: Math.min(n, 6), wells };
   })();
   const incubator = (() => {

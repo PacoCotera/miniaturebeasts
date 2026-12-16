@@ -19,7 +19,7 @@ import CARE_KINDS from "../../ui/specs/station/care.json" with { type: "json" };
 import HABITAT from "../../ui/specs/station/habitat.json" with { type: "json" };
 import VIVARIUM from "../../ui/specs/station/vivarium.json" with { type: "json" };
 import ROOM_RULES from "../../ui/specs/station/rooms-rules.json" with { type: "json" };
-import { frameOf, frameIds, speciesIndex, speciesId, podGenome, chapterOf, chapterLooks, chapterSeal, genomeSha, nameCode, stampCode, checkGenome, genomeDigest, traitOf, traitState, wornLooks, shapeTrait, genomeProblems, quantizeGenome } from "./genome.mjs";
+import { frameOf, frameIds, speciesIndex, speciesId, podGenome, chapterOf, chapterLooks, chapterSeal, genomeSha, nameCode, stampCode, checkGenome, genomeDigest, traitState, wornLooks, genomeProblems, quantizeGenome } from "./genome.mjs";
 
 export const ST_SCHEMA = 4;
 // The save is v10 (a realm of regions, written by the Companion; the release's reset starts every older save over, game.mjs readStored). The Station writes only `st`, keeps every other byte, and never writes over a save whose v is above SAVE_V.
@@ -27,11 +27,9 @@ export const SAVE_KEY = "mbrw-save-v8", SAVE_V = 10, SAVE_VS = [10], V7_KEY = "m
 export const OLD_SAVE_KEYS = ["mbrw-exploration-v1", "mbrw-exploration-v2", "mbrw-exploration-v3", "mbrw-exploration-v4", "mbrw-exploration-v5", "mbrw-exploration-v6", V7_KEY];
 export const DEV_KEY = "mbrw-station-dev";
 // The decided prices.
-export const PRICE = { identify: 1 /* Data: ◆1, always, no free first one (owner 2026-10-11 15:20) */, readTrait: 1, change: 1, growE: 2, growS: 4, crossE: 0, crossS: 1 /* a pairing costs 1 Essence and no Energy (owner 2026-12-15 "ok" to the S1b price sheet) */, secondS: 2 /* a second pod from the same pairing: 2 Essence more (owner 2026-12-14 "yes to both") */, mend: 1, tier2E: 12, tier2D: 4 };
+export const PRICE = { readTrait: 1, growE: 2, growS: 4, crossE: 0, crossS: 1 /* a pairing costs 1 Essence and no Energy (owner 2026-12-15 "ok" to the S1b price sheet) */, secondS: 2 /* a second pod from the same pairing: 2 Essence more (owner 2026-12-14 "yes to both") */, mend: 1, tier2E: 12, tier2D: 4 };
 // Letting a pod go and releasing a mibi pay nothing (owner 2026-10-28 20:42 and 23:16): there is no price for them here.
 // Pods at home: no rack and no cap (owner 2026-10-28 20:26, 20:36). Every pod brought home is in st.tray, in the order it came; st.waiting stays in the save's shape, always empty.
-// A pod keeps POD_LIFE world turns after it comes home; world turns move only with expeditions (the pod inventory's design; all tune).
-export const POD_LIFE = 12, DRIED_KEEP = 30;
 export const ROOM = 8, ROOMS_MAX = ROOM_RULES.max;   // places in a room, rooms in the Vivarium at most (rooms-rules.json)
 export const ROOM_NAMES = ROOM_RULES.themes.map((t) => t.name), ROOM_THEMES = ROOM_RULES.themes.map((t) => t.id);
 export const TIER = { 1: { shield: 3 }, 2: { shield: 4 } };
@@ -93,7 +91,7 @@ export const aAn =(w) => (/^[aeiou]/i.test(w) ? "an " : "a ") + w;
 export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 // --- the record ------------------------------------------------------------------------------------
-export const START = { e: 4, d: 6, s: 6 };   // fresh-save-amounts-1 (greybox, the owner's to tune): the first pod's reading (identify + a chapter) and the first pairing and growing; a brand-new save only
+export const START = { e: 4, d: 6, s: 6 };   // fresh-save-amounts-1 (greybox, the owner's to tune): the first pairing and growing; a brand-new save only
 // --- the nursery's capsules (station step 5; owner 2026-11-21 15:0x "3 capsules is ok") ------------------------
 // THE count of capsules: one number. A capsule holds nothing (null), a bud (growing, then ready), or a young that hatched and has not been moved yet ({ young: mibiId }: it waits in its capsule and the capsule grows no other pod; nothing makes one until step 7).
 export const CAPSULES = 3;
@@ -125,7 +123,7 @@ export function freshSt(wid, turn, now = Date.now()) {
   return installBud({ schema: ST_SCHEMA, wid: wid == null ? null : wid, at: now, turn: turn || 0, e: START.e, d: START.d, s: START.s,
     tray: [], waiting: [], samples: [], accepted: [], devBay: [], known: [], met: [], knownIds: [], metIds: [], readOnce: {}, guide: {}, libSeen: {}, readEver: false, freeId: false, firstMibi: true,
     mibis: [], nextMibi: 1, nameN: 0, namesUsed: [], bud: null, rooms: 1, sheds: [], sitting: null, moments: {}, welcomeGiven: false, owed: [], doorAt: null, wish: {}, face: {}, sittingCrates: [], outbox: [],
-    dock: { docked: false, at: now }, dockN: 0, carryReqs: [], carrySeq: 0, carryRefusedSeen: 0, probe: null, mendFull: false, watchDay: "", returned: [], log: [], dried: [], mapSeen: null, mapSeenExp: null, landSeed: seedFromText("land:" + wid + ":" + now) >>> 0, eldersByFamily: true });   // eldersByFamily: a new game never holds an elder of the old turn clock (normalize keepOldElders runs once, on a save without it); landSeed: your land's own seed, made at the first run and kept (land.mjs); an older save gets one when it is first read
+    dock: { docked: false, at: now }, dockN: 0, carryReqs: [], carrySeq: 0, carryRefusedSeen: 0, probe: null, mendFull: false, watchDay: "", returned: [], log: [], mapSeen: null, mapSeenExp: null, landSeed: seedFromText("land:" + wid + ":" + now) >>> 0, eldersByFamily: true });   // eldersByFamily: a new game never holds an elder of the old turn clock (normalize keepOldElders runs once, on a save without it); landSeed: your land's own seed, made at the first run and kept (land.mjs); an older save gets one when it is first read
 }
 // Her diary (land-diary-1): one small entry for each thing that mattered, kept on the mibi in the save:
 // { kind, turn, at (ms, when the clock is set), ...what }. Nothing is ever cut; the words are made when it is shown
@@ -233,10 +231,8 @@ export function migrate(st, now = Date.now(), sv = null) {
   for (const [n, step] of STEPS) if (n > (out.schema || 0)) { out = step(out, now, sv); out.schema = n; }
   return out;
 }
-// An older save may still hold the reading room's bench (readingPod, readHome, a pod's store). The bench pod dries on its own clock again, as when it is swapped off the bench; the Data a store held goes back to the pocket, so nothing paid is lost.
+// An older save may still hold the reading room's bench (readingPod, readHome, a pod's store). The Data a store held goes back to the pocket, so nothing paid is lost.
 function dropBench(st) {
-  const bench = st.tray.find((p) => p.id === st.readingPod);
-  if (bench && bench.keep != null) { bench.dryAt = (st.turn | 0) + bench.keep; delete bench.keep; }
   for (const p of st.tray) if (p.store) { if (Number.isFinite(p.store.d) && p.store.d > 0) st.d += p.store.d | 0; delete p.store; }
   delete st.readingPod; delete st.readHome;
 }
@@ -248,7 +244,7 @@ function normalizeFeatures(st) {
 // What a record may lack after an older write.
 export function normalize(st, now = Date.now()) {
   installBud(st);   /* the nursery's capsules (additive, no schema bump): an older save's one bud goes in the first capsule */
-  for (const k of ["tray", "waiting", "samples", "accepted", "devBay", "known", "met", "knownIds", "metIds", "mibis", "returned", "log", "outbox", "releases", "sittingCrates", "owed", "sheds", "dried", "bayHeld"]) if (!Array.isArray(st[k])) st[k] = [];
+  for (const k of ["tray", "waiting", "samples", "accepted", "devBay", "known", "met", "knownIds", "metIds", "mibis", "returned", "log", "outbox", "releases", "sittingCrates", "owed", "sheds", "bayHeld"]) if (!Array.isArray(st[k])) st[k] = [];
   if (!Array.isArray(st.cassettes)) st.cassettes = [];   /* cassettes brought home (keepCassettes; additive, no schema bump) */
   if (st.waiting.length) { st.tray.push(...st.waiting); st.waiting = []; }   /* no rack: the pods that waited on the mat are at home with the rest, in the order they came (additive, no schema bump) */
   dropBench(st);   /* the reading room's bench and the Data store are gone: a save that still carries them loses them (additive, no schema bump) */
@@ -263,7 +259,7 @@ export function normalize(st, now = Date.now()) {
   st.dock = st.dock || { docked: false, at: now };
   if (!(st.face.room >= 0 && st.face.room < ROOMS_MAX)) st.face.room = 0;   /* the room the whole last showed (additive, no schema bump) */
   for (const r of st.returned) if (r && r.species === undefined) r.species = speciesId(r.sp);   /* a returned pod from before it carried its species: 0-2 resolve, -1 stays null; additive, no schema bump */
-  for (const p of st.tray.concat(st.waiting)) { p.species = speciesOf(p); if (!Array.isArray(p.read)) p.read = []; if (!Array.isArray(p.first)) p.first = [];   /* p.first (the traits whose look this pod showed first) is optional in a save: an older pod loads with none and shows no mark; no schema bump, the default is the migration */ const fr = frameFor(p); if (fr && !p.genome) p.genome = podGenome(fr, p.gs >>> 0, p.dv); if (!Number.isInteger(p.dryAt)) p.dryAt = (st.turn | 0) + POD_LIFE;   /* a pod from before freshness keeps a full life from now (additive, no schema bump) */ if (p.id === st.readingPod && !Number.isInteger(p.keep)) p.keep = Math.max(1, p.dryAt - (st.turn | 0)); }
+  for (const p of st.tray.concat(st.waiting)) { p.species = speciesOf(p); if (!Array.isArray(p.read)) p.read = []; if (!Array.isArray(p.first)) p.first = [];   /* p.first (the traits whose look this pod showed first) is optional in a save: an older pod loads with none and shows no mark; no schema bump, the default is the migration */ const fr = frameFor(p); if (fr && !p.genome) p.genome = podGenome(fr, p.gs >>> 0, p.dv); }
   for (const m of st.mibis) { m.species = speciesOf(m); const fr = frameFor(m); m.spName = fr ? fr.species.name : null; if (fr && !m.genome) Object.assign(m, mibiFromGenome(fr, podGenome(fr, m.gs >>> 0))); if (fr) m.genome = quantizeGenome(fr, m.genome);   /* blends on the step (2026-10-09): idempotent; m.sha (the painting key) and m.code stay */ if (!m.from) m.from = { n: 0, g: "", how: "" }; if (!Array.isArray(m.habits)) m.habits = []; if (!Array.isArray(m.walked)) m.walked = []; if (m.portrait === undefined) m.portrait = null;
     if (!Number.isInteger(m.since) || m.since <= 0) { delete m.since; delete m.sinceFloor; if (now >= GOOD_CLOCK) { m.since = now; m.sinceFloor = true; } }   /* an older save holds no clock for the mibi: it has been yours for at least this long, written once and never again (additive, no schema bump); an unset clock writes nothing and the first good one does */
     if (!(m.growAt > 0) && m.grownTurn == null && (st.turn | 0) - (m.born || 0) < JUVENILE_TURNS && now >= GOOD_CLOCK) m.growAt = now + GROW_UP_MS;   /* a young mibi in a save with no hatch clock counts its two hours from this load (additive, no schema bump) */
@@ -593,7 +589,7 @@ export function dockKey(st, sv, settings = DEFAULT_SETTINGS, now = Date.now(), a
   if (docked(st) && !again) { st.dock = { docked: false, at: now }; logEv(st, "Companion lifted"); return { ok: true, lifted: true, msg: "Lifted · the Companion can set out" }; }
   const outMs = Math.max(0, now - (st.dock && Number.isFinite(st.dock.at) ? st.dock.at : now));   // the out-time of this outing: from the lift to the seat, a backwards clock counts as zero
   st.dock = { docked: true, at: now }; st.dockN = (st.dockN || 0) + 1;
-  st.turn = Math.max(st.turn, (sv && sv.turn) || 0); const dried = dryPods(st);
+  st.turn = Math.max(st.turn, (sv && sv.turn) || 0);
   const pr = probeNow(st, sv), broke = pr.shield <= 0, floor = Math.min(DOCK_MEND_FLOOR, pr.smax);
   let sh = pr.shield, free = 0; if (broke) { free = pr.smax; sh = pr.smax; } else if (sh < floor) { free = floor - sh; sh = floor; }
   st.probe = { shield: sh, smax: pr.smax, tier: pr.tier, seq: Math.max(st.probe ? st.probe.seq : 0, (sv && sv.probeSeen) | 0) + 1 };
@@ -603,7 +599,7 @@ export function dockKey(st, sv, settings = DEFAULT_SETTINGS, now = Date.now(), a
   const cross = crossCrates(st, sv), n = bayCrates(st).length;
   keepCassettes(st, sv);
   logEv(st, "Companion docked" + (n ? " · " + plural(n, "crate") : "") + (cross.aboard ? " · " + cross.aboard + " aboard, the Bay is full" : ""));
-  return { ok: true, docked: true, home, habits, dried, mend: { free, paid, broke, spent: paid * price(PRICE.mend, settings) }, crates: n, crossed: cross.crossed, aboard: cross.aboard, msg: n ? "Docked · " + plural(n, "sealed crate") + " in the bay" : broke ? "Docked · the shield is mended free" : "Docked · the bay is empty" };
+  return { ok: true, docked: true, home, habits, mend: { free, paid, broke, spent: paid * price(PRICE.mend, settings) }, crates: n, crossed: cross.crossed, aboard: cross.aboard, msg: n ? "Docked · " + plural(n, "sealed crate") + " in the bay" : broke ? "Docked · the shield is mended free" : "Docked · the bay is empty" };
 }
 // The world's events a crate carries (the Companion's `world.ev`, specs/world-events.md): [kind, place, who, n]. The kinds the Companion says; a kind or a shape this Station does not know is skipped, never an error.
 export const WORLD_EV_KINDS = ["grown", "elder", "lampLow", "lampOut", "shift", "herd", "storm", "fruit", "stirring", "young", "quiet"];
@@ -622,21 +618,21 @@ export function openCrates(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()
     st.accepted.push(c.id); if (st.accepted.length > 60) st.accepted.splice(0, st.accepted.length - 60);
     const top = settings.economy === "loose" && !c.dev ? settings.topUp || DEFAULT_SETTINGS.topUp : { e: 0, d: 0, s: 0 };
     st.e += (c.e | 0) + top.e; st.d += (c.d | 0) + top.d; st.s += (c.s | 0) + top.s;
-    const ids = [], skipped = [], home = Math.max(st.turn, c.turn | 0);   // the turn the crate's pods come home at: each keeps POD_LIFE turns from it
+    const ids = [], skipped = [], home = Math.max(st.turn, c.turn | 0);   // the turn the crate's pods come home at
     for (const q of c.pods || []) {
       const species = q.species ?? speciesId(q.sp), fr = frameOf(species);
       if (!fr) { skipped.push(q.id); continue; }   // a malformed record never breaks the bay; it is named, never dropped silently
-      const pod = { id: c.id + ":" + q.id, sp: q.sp ?? speciesIndex(species), species, g: q.g, how: q.how, gs: q.gs >>> 0, k: q.k ?? null, ...(c.rg ? { rg: c.rg } : {}), n: c.n, idd: 0, newSp: 0, read: [], fresh: 1, homeTurn: home, dryAt: home + POD_LIFE, ...(q.dv ? { dv: q.dv } : {}), genome: q.genome && !checkGenome(fr, q.genome).length ? q.genome : podGenome(fr, q.gs >>> 0, q.dv), shed: q.shed ?? null, ...(q.how === "night" && q.nm ? { nm: q.nm } : {}), ...(q.shed != null ? { of: q.of ?? (st.sheds || []).find((r) => r.id === q.shed)?.name ?? null } : {}), ...(q.why === "new" || q.why === "bond" ? { why: q.why } : {}) };   // why a shed pod is special (the Companion says it: a new species, you fed it); the card that shows it is not built
+      const pod = { id: c.id + ":" + q.id, sp: q.sp ?? speciesIndex(species), species, g: q.g, how: q.how, gs: q.gs >>> 0, k: q.k ?? null, ...(c.rg ? { rg: c.rg } : {}), n: c.n, idd: 0, newSp: 0, read: [], fresh: 1, homeTurn: home, ...(q.dv ? { dv: q.dv } : {}), genome: q.genome && !checkGenome(fr, q.genome).length ? q.genome : podGenome(fr, q.gs >>> 0, q.dv), shed: q.shed ?? null, ...(q.how === "night" && q.nm ? { nm: q.nm } : {}), ...(q.shed != null ? { of: q.of ?? (st.sheds || []).find((r) => r.id === q.shed)?.name ?? null } : {}), ...(q.why === "new" || q.why === "bond" ? { why: q.why } : {}) };   // why a shed pod is special (the Companion says it: a new species, you fed it); the card that shows it is not built
       if (q.shed != null) { const rec = (st.sheds || []).find((r) => r.id === q.shed); if (rec) rec.state = "found"; }   // a shed pod opened: its record is kept for the Library
       st.tray.push(pod);   // no rack: every pod comes home
       ids.push(pod.id);
     }
     for (const q of c.samples || []) { if (!Array.isArray(st.samples)) st.samples = []; st.samples.push({ id: c.id + ":" + q.id, lo: q.lo ?? null, name: q.name ?? null, sp: q.sp ?? null, habit: q.habit, item: q.item, chapter: q.chapter, n: c.n, turn: c.turn | 0 }); }   // W4: the samples a crate brings wait for the bench (a later stage); one per habit of a wild one, tagged with its chapter
     for (const sp of c.met || []) { const id = typeof sp === "string" ? sp : speciesId(sp); if (id && !st.metIds.includes(id)) st.metIds.push(id); }
-    const before = st.turn; st.turn = Math.max(st.turn, c.turn | 0); const dried = dryPods(st);
+    const before = st.turn; st.turn = Math.max(st.turn, c.turn | 0);
     const paid = st.mendFull && st.probe ? payMend(st, settings) : 0;
     const gained = { e: (c.e | 0) + top.e, d: (c.d | 0) + top.d, s: (c.s | 0) + top.s };   // what the crate brought, the top-up with it; the plates it paid for cost `spent` Energy
-    plays.push({ c, ids, skipped, events: readWorldEv(c), dried, paid, spent: paid * price(PRICE.mend, settings), gained, turnFrom: before, turnTo: st.turn, top });
+    plays.push({ c, ids, skipped, events: readWorldEv(c), paid, spent: paid * price(PRICE.mend, settings), gained, turnFrom: before, turnTo: st.turn, top });
     logEv(st, "Crate " + c.n + " opened · " + plural(ids.length, "pod") + " · +" + gained.e + " Energy +" + gained.d + " Data +" + gained.s + " Essence" + (skipped.length ? " · not opened, no species: " + skipped.join(", ") : ""));
   }
   st.devBay = st.devBay.filter((c) => !st.accepted.includes(c.id));
@@ -721,19 +717,7 @@ export const benchWatch = (st, sv, mibi, dtMs, settings = DEFAULT_SETTINGS) => w
 export const landWatch = (st, sv, mibi, dtMs, settings = DEFAULT_SETTINGS) => (
   watchWith({ st, sv, mibi, dtMs, settings, skip: ROOM_ONLY_HABITS }));
 
-// --- pods: identify, read, glint, compare, return ----------------------------------------------------
-export function identifyCost(st, settings = DEFAULT_SETTINGS) { return price(PRICE.identify, settings); }   // Data, always: no pod is ever identified free (st.freeId stays in the save for its shape and nothing reads it)
-export function identify(st, p, settings = DEFAULT_SETTINGS) {
-  if (!p || p.idd) return { ok: false };
-  const fr = frameFor(p); if (!fr) return { ok: false, msg: "This pod's species has no frame in the registry" };
-  const cost = identifyCost(st, settings), known = st.knownIds.includes(fr.species.id);
-  if (st.d < cost) return { ok: false, msg: (known ? "Logging" : "Identifying") + " costs " + cost + " ◆ · " + shortText(st, 0, cost, 0) };
-  st.d -= cost;
-  if (!known) st.knownIds.push(fr.species.id); if (!st.metIds.includes(fr.species.id)) st.metIds.push(fr.species.id); syncKnown(st);
-  p.idd = 1; p.seen = 1; p.fresh = 0; p.newSp = known ? 0 : 1;
-  logEv(st, (known ? "Logged · " : "New species · ") + fr.species.name + (cost ? " · " + spendText(0, cost, 0) : " (free)"));
-  return { ok: true, free: !cost, newSp: !known, species: fr.species.id };
-}
+// --- pods: read cost, glint, compare, return ----------------------------------------------------
 // A chapter's read price: 1 Data a trait; half, rounded up, once it was read on an earlier pod of the species;
 // the first read ever free; a read chapter is free to look at again; a sealed chapter has no price.
 export function readCost(st, p, chapterId, settings = DEFAULT_SETTINGS) {
@@ -744,48 +728,15 @@ export function readCost(st, p, chapterId, settings = DEFAULT_SETTINGS) {
   const n = ch.traits.length, half = (st.readOnce[fr.species.id] || []).includes(chapterId);
   return price((half ? Math.ceil(n / 2) : n) * PRICE.readTrait, settings);
 }
-export function readBlock(st, p, chapterId, settings = DEFAULT_SETTINGS) {
-  const fr = frameFor(p), ch = fr && chapterOf(fr, chapterId); if (!ch) return "no such chapter";
-  if (!p.idd) return "identify it first";
-  if (p.read.includes(chapterId)) return null;                       // read: free to look at
-  if (ch.sealed && !settings.sealedOpen) return "sealed · opens with " + chapterSeal(fr, ch);
-  const cost = readCost(st, p, chapterId, settings); if (st.d < cost) return shortText(st, 0, cost, 0);
-  return "";
-}
-export function read(st, p, chapterId, settings = DEFAULT_SETTINGS) {
-  const b = readBlock(st, p, chapterId, settings); if (b) return { ok: false, msg: "Read " + chapterOf(frameFor(p), chapterId)?.name + " · " + b }; if (b === null) return { ok: false, again: true };
-  const cost = readCost(st, p, chapterId, settings); st.d -= cost;
-  return applyRead(st, p, chapterId, cost);
-}
-// The bookkeeping of a read, paid from the pocket: the chapter turns read, the species' read-once and the guide take its looks, p.first marks the traits it showed first.
-function applyRead(st, p, chapterId, cost) {
-  const fr = frameFor(p), ch = chapterOf(fr, chapterId), first = !st.readEver;
-  st.readEver = true; p.read.push(chapterId);
-  const once = st.readOnce[fr.species.id] || (st.readOnce[fr.species.id] = []); if (!once.includes(chapterId)) once.push(chapterId);
-  p.first = p.first || [];
-  const looks = chapterLooks(fr, ch, p.genome), newLooks = [];
-  for (const [t, ls] of looks) { const had = guideLooks(st, fr.species.id, t); let brought = false; for (const l of ls) if (!had.includes(l)) { newLooks.push(l); brought = true; } if (brought && !p.first.includes(t)) p.first.push(t); guideAdd(st, fr.species.id, t, ls); }   // p.first: the traits whose look this pod showed first, written at read time (the page's new mark stays)
-  logEv(st, "Read " + fr.species.name + " " + ch.name + " on " + p.id + (first ? " · free (the first read ever)" : cost ? " · −" + cost + " Data" : " · free") + (newLooks.length ? " · new: " + newLooks.join(", ") : ""));
-  return { ok: true, cost, first, chapter: ch, newLooks };
-}
 // A glint: this chapter of the species has been read on some pod, this pod's chapter is unread, and this pod
 // carries a look not yet seen in that species. It says "new here", never what.
+// Only the goal's read rule and a pod's goal traits ask it now; no screen shows it.
 export function glint(st, p, chapterId) {
   if (!p.idd || p.read.includes(chapterId)) return false;
   const fr = frameFor(p), ch = fr && chapterOf(fr, chapterId); if (!ch || !p.genome) return false;
   if (!(st.readOnce[fr.species.id] || []).includes(chapterId)) return false;
   return chapterLooks(fr, ch, p.genome).some(([t, ls]) => { const seen = guideLooks(st, fr.species.id, t); return ls.some((l) => !seen.includes(l)); });
 }
-// The pod that most needs the player: a new one (unidentified), then one that glints, then the first.
-export const neediestPod = (st) => st.tray.find((p) => !p.idd) || st.tray.find((p) => podGlints(st, p)) || st.tray[0] || null;
-export const podGlints = (st, p) => { const fr = frameFor(p); return !!fr && fr.chapters.some((c) => glint(st, p, c.id)); };
-// Progress: traits read ÷ traits in chapters that are not sealed (shown only as the ring, no digits).
-export function progress(p, settings = DEFAULT_SETTINGS) {
-  const fr = frameFor(p); if (!fr || !p.idd) return 0;
-  const open = fr.chapters.filter((c) => !c.sealed || settings.sealedOpen), all = open.reduce((a, c) => a + c.traits.length, 0);
-  return all ? open.filter((c) => p.read.includes(c.id)).reduce((a, c) => a + c.traits.length, 0) / all : 1;
-}
-export const fullyRead = (p, settings) => p.idd && progress(p, settings) >= 1;
 // Letting a pod go (the pod inventory's design): it only tidies and pays nothing; a shed pod keeps its line (shed, of, genome) to be found again as itself; every read on it stays on the species (the field guide keeps what was read), and the Companion learns of it at the next dock.
 export function returnPod(st, p) {
   if (!st.tray.includes(p)) return { ok: false };
@@ -797,26 +748,6 @@ export function returnPod(st, p) {
 // A pod leaves home (grown, let go).
 function leavePod(st, p) { st.tray = st.tray.filter((q) => q !== p); }
 
-// --- freshness: a pod dries POD_LIFE world turns after it comes home, gently -----------------------------------------
-// Turns left: a pod's run down with the world turn. 0 or less is dried.
-export const turnsLeft = (st, p) => (p.dryAt ?? (st.turn | 0) + POD_LIFE) - (st.turn | 0);
-// The pods that dry out at the next world turn (one turn left): Home's "dries out next turn" notice.
-export const dryingNext = (st) => st.tray.filter((p) => turnsLeft(st, p) <= 1);
-// The world turn moved: every pod whose life ran out becomes a husk. It leaves home and pays nothing; its reads stay on the species and its origin is kept in
-// st.dried (the species' record for the Library). Returns the records made.
-export function dryPods(st) {
-  const out = [];
-  return out;   // pods never dry (owner 2026-11-19 13:1x; station step 5: the shelf has no limit and its pods keep for good); the husks below stay for a save that holds some
-  for (const p of [...st.tray]) {
-    if (turnsLeft(st, p) > 0) continue;
-    leavePod(st, p);
-    const rec = { id: p.id, sp: p.sp, species: speciesOf(p), idd: p.idd ? 1 : 0, g: p.g ?? null, how: p.how ?? null, of: p.of ?? null, read: [...(p.read || [])], turn: st.turn | 0, shown: false };
-    st.dried.push(rec); out.push(rec);
-    logEv(st, (p.idd ? aAn(podName(p)) + " pod" : "A sealed pod") + " dried out · its reads stay in the field guide");
-  }
-  if (st.dried.length > DRIED_KEEP) st.dried.splice(0, st.dried.length - DRIED_KEEP);
-  return out;
-}
 // --- the goal on a pod: the looks pinned for a species (st.wish, the goal's one record in the save) -------------------------------------
 // A pod carries the goal when it glints on a chapter that holds a goal trait, or when a chapter read shows a goal look. Returns the goal's trait ids it touches ([] when none).
 export function podGoalTraits(st, p) {
@@ -895,20 +826,10 @@ export function need(st, sv, settings = DEFAULT_SETTINGS, ui = {}, portraits = 0
   if (ui.meet != null && mibiById(st, ui.meet)) { const m = mibiById(st, ui.meet); return { text: needLine(N.meet.notice, { name: m.name }), act: "meet", label: needLine(N.meet.label, { name: m.name }) }; }
   // the pair need (two adults could cross) is Home's line alone, never this frame notice: the Cross screen and the namer would say it over their own words
   // needKey's one order: the unseen new pods (news) above the full rack, the seen ones below it and below a pod that can be incubated now
-  const fresh = st.tray.filter((p) => !p.idd), unseen = fresh.filter((p) => !p.seen), pods = (T, n) => ({ text: counted(T, n, 6), act: "pods", label: needLine(n === 1 ? T.labelOne : T.label) });
+  const unseen = st.tray.filter((p) => !p.seen), pods = (T, n) => ({ text: counted(T, n, 6), act: "pods", label: needLine(n === 1 ? T.labelOne : T.label) });
   if (unseen.length) return pods(N.fresh, unseen.length);
-  const glinting = st.tray.filter((p) => podGlints(st, p));
-  if (glinting.length) return pods(N.glints, glinting.length);
   if (st.waiting.length) return { text: needLine(N.waiting.notice), act: "pods", label: needLine(N.waiting.label) };   // no count: the rack is full, whatever waits on the mat
-  const grown = st.tray.filter((p) => p.idd && p.read.length && !st.bud), named = (p) => { const sp = cap(spName(p)); return { A: cap(aAn(sp).split(" ")[0]), Species: sp }; };
-  let short = null;
-  if (grown.length) { const p = grown[0], c = growCost(st, {}, settings); if (canPay(st, c.e, 0, c.s)) return { text: needLine(N.couldGrow.notice, named(p)), act: "pods", label: needLine(N.couldGrow.label) };
-    short = { text: needLine(N.couldGrow.short, { ...named(p), icons: shortIcons(st, c.e, 0, c.s) }), act: "pods", label: needLine(N.couldGrow.label) }; }
-  if (fresh.length) return pods(N.fresh, fresh.length);
-  if (short) return short;
-  const unread = st.tray.filter((p) => p.idd && !fullyRead(p, settings));
-  if (unread.length) { const p = unread[0], ch = frameFor(p).chapters.find((c) => !p.read.includes(c.id) && (!c.sealed || settings.sealedOpen)), cost = ch ? readCost(st, p, ch.id, settings) : 0;
-    return { text: cost && st.d < cost ? needLine(N.toRead.short, { ...named(p), icons: "◆" }) : needLine(N.toRead.notice, named(p)), act: "pods", label: needLine(N.toRead.label) }; }
+  if (capsuleFree(st) >= 0 && st.tray.length) { const p = st.tray[0], sp = cap(spName(p)); return { text: needLine(N.couldGrow.notice, { A: cap(aAn(sp).split(" ")[0]), Species: sp }), act: "pods", label: needLine(N.couldGrow.label) }; }   // ready to grow: a seen pod on the shelf and a free capsule (growing a pod is free)
   if (!hasWorld(sv) && !st.devBay.length && !st.tray.length && !st.waiting.length && !st.mibis.length) return { text: needLine(N.firstOut.notice), act: null };
   return { text: "", act: null };
 }
@@ -919,28 +840,12 @@ export function needKey(st, sv, settings = DEFAULT_SETTINGS, ui = {}, afterCrate
   const cs = bayCrates(st, sv), art = (w) => aAn(w).split(" ")[0];
   if (!afterCrates && cs.length) return { key: "crates", n: cs.length, max: 3, act: "cargo" };
   if (anyBudReady(st, settings)) return { key: "budReady", act: "incubator" };
-  const drying = dryingNext(st); if (drying.length) return { key: "drying", n: drying.length, max: 6, act: "pods" };   // the only warning away from Pods before a pod is lost
   const meet = ui.meet != null ? mibiById(st, ui.meet) : null;
   if (meet) return { key: "meet", name: meet.name, act: "meet" };
-  const fresh = st.tray.filter((p) => !p.idd), unseen = fresh.filter((p) => !p.seen);
-  if (unseen.length) return { key: "newPods", n: unseen.length, max: 6, act: "pods" };   // firm: an unidentified pod Pods has not drawn yet
-  const glint = st.tray.filter((p) => podGlints(st, p)); if (glint.length) return { key: "glints", n: glint.length, max: 6, act: "pods" };
+  const unseen = st.tray.filter((p) => !p.seen);
+  if (unseen.length) return { key: "newPods", n: unseen.length, max: 6, act: "pods" };   // a pod the Nursery has not shown yet
   if (st.waiting.length) return { key: "waitingPods", n: st.waiting.length, max: 6, act: "pods" };
-  const grown = st.tray.filter((p) => p.idd && p.read.length && !st.bud);
-  let couldGrow = null;
-  if (grown.length) {
-    const p = grown[0], c = growCost(st, {}, settings), short = [st.e < c.e ? "⚡" : "", st.s < c.s ? "❀" : ""].filter(Boolean).join(" ");
-    couldGrow = { key: "couldGrow", species: spName(p), a: art(spName(p)), short: short || null, act: "pods" };
-  }
-  if (couldGrow && !couldGrow.short) return couldGrow;
-  // the soft group: every unidentified pod has been seen (the goal takes the notice, the lamp is not amber)
-  if (fresh.length) return { key: "newPods", n: fresh.length, soft: true, max: 6, act: "pods" };
-  if (couldGrow) return couldGrow;
-  const unread = st.tray.filter((p) => p.idd && !fullyRead(p, settings));
-  if (unread.length) {
-    const p = unread[0], ch = frameFor(p).chapters.find((c) => !p.read.includes(c.id) && (!c.sealed || settings.sealedOpen)), cost = ch ? readCost(st, p, ch.id, settings) : 0;
-    return { key: "toRead", species: spName(p), a: art(spName(p)), short: cost && st.d < cost ? "◆" : null, act: "pods" };
-  }
+  if (capsuleFree(st) >= 0 && st.tray.length) { const p = st.tray[0]; return { key: "couldGrow", species: spName(p), a: art(spName(p)), act: "pods" }; }   // ready to grow: a seen pod on the shelf and a free capsule (growing a pod is free)
   return null;
 }
 // The one fact Idle's line says (frame.json idle.strings.order: crates, budReady, budGrowing, out; the first that holds), as a key for the view to put in words; null: none. Never a demand, and it is not needKey's order (which would hide a growing bud behind a new pod).
@@ -989,7 +894,7 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
     const mine = st.tray.filter((p) => !species || speciesOf(p) === species);
     const idd = mine.find((p) => p.idd);
     if (idd) { if (bud) return budStep();
-      const c = growCost(st, {}, settings); return canPay(st, c.e, c.d, c.s) ? { key: "grow", species: kn(speciesOf(idd)) } : short(c.e, c.d, c.s); }
+      const c = growCost(st, settings); return canPay(st, c.e, c.d, c.s) ? { key: "grow", species: kn(speciesOf(idd)) } : short(c.e, c.d, c.s); }
     const fresh = mine.find((p) => !p.idd);
     if (fresh) return bud ? budStep() : { key: "grow", species: kn(speciesOf(fresh)), free: true };   // Identify is gone (the reading room): a pod waiting is grown with the nursery's Grow it, which costs nothing
     return { key: "findPod", species: kn(species) };
@@ -1067,7 +972,7 @@ function pairSpendWarn(st, sv, settings, price, act) {
 }
 function stepSpendWarn(st, sv, settings, price, act, doors) {
   const g = goalKey(st, sv, settings, doors); if (!g) return null;
-  const step = g.step, p = { e: price.e || 0, d: price.d || 0, s: price.s || 0 }, grow = growCost(st, {}, settings);
+  const step = g.step, p = { e: price.e || 0, d: price.d || 0, s: price.s || 0 }, grow = growCost(st, settings);
   let next = null, who = {}, key = step.key;
   if (step.key === "grow") { if (step.free) return null; if (act.key === "grow" && act.pod && speciesOf(act.pod) === step.species) return null; next = grow; who = { species: step.species }; }
   else if (step.key === "cross") { if (act.key === "cross") return null; next = crossCost(settings); who = { name: g.names[0] }; }
@@ -1099,14 +1004,14 @@ export function seedPodFromGenome(st, genome, settings = DEFAULT_SETTINGS, now =
   const fr = genome && frameOf(genome.species); if (!fr) return { ok: false, msg: "the genome names no species in the registry" };
   const problems = checkGenome(fr, genome); if (problems.length) return { ok: false, msg: problems.slice(0, 3).join("; ") };
   const n = (st.devN = (st.devN || 0) + 1), digest = genomeDigest(genome);
-  const pod = { id: "dev-" + n + ":" + digest, sp: speciesIndex(fr.species.id), species: fr.species.id, g: "meadow", how: "ground", gs: parseInt(digest.slice(-8), 16) >>> 0, k: null, n: 0, idd: 0, newSp: 0, read: [], fresh: 1, homeTurn: st.turn | 0, dryAt: (st.turn | 0) + POD_LIFE, genome: structuredClone(genome) };
+  const pod = { id: "dev-" + n + ":" + digest, sp: speciesIndex(fr.species.id), species: fr.species.id, g: "meadow", how: "ground", gs: parseInt(digest.slice(-8), 16) >>> 0, k: null, n: 0, idd: 0, newSp: 0, read: [], fresh: 1, homeTurn: st.turn | 0, genome: structuredClone(genome) };
   st.tray.push(pod);
   logEv(st, "Developer pod from a genome · " + digest);
   return { ok: true, pod };
 }
-export function skipIdentify(st, p) { if (!p || p.idd) return; const fr = frameFor(p); p.idd = 1; p.seen = 1; p.fresh = 0; if (fr && !st.knownIds.includes(fr.species.id)) st.knownIds.push(fr.species.id); syncKnown(st); logEv(st, "Developer: identified " + p.id); }
 export function skipRead(st, p, settings = DEFAULT_SETTINGS) {
-  skipIdentify(st, p); const fr = frameFor(p); if (!fr) return;
+  const fr = frameFor(p); if (!fr) return;
+  p.seen = 1; p.fresh = 0; if (!st.knownIds.includes(fr.species.id)) st.knownIds.push(fr.species.id); syncKnown(st);
   for (const ch of fr.chapters) { if (p.read.includes(ch.id) || (ch.sealed && !settings.sealedOpen)) continue; p.read.push(ch.id); const once = st.readOnce[fr.species.id] || (st.readOnce[fr.species.id] = []); if (!once.includes(ch.id)) once.push(ch.id); for (const [t, ls] of chapterLooks(fr, ch, p.genome)) guideAdd(st, fr.species.id, t, ls); }
   st.readEver = true; logEv(st, "Developer: read " + p.id + " whole");
 }
@@ -1118,15 +1023,10 @@ export function inspectGenome(frame, genome) {
 export const stampCodeOf = (p) => { const fr = frameFor(p); return fr && p.genome ? stampCode(fr, p.genome, p.read || []) : null; };
 
 // --- the founder from one pod ---
-// choices: { traitId: 0 | 1 | 2 } — as the pod is, only the first copy, only the second; untouched traits stay as the pod has them.
-export function founderGenome(p, choices = {}) {
-  const fr = frameFor(p); let g = p.genome;
-  for (const [id, c] of Object.entries(choices)) if (c && traitOf(fr, id)) g = shapeTrait(fr, g, id, c);
-  return g;
-}
-export const changedTraits = (choices = {}) => Object.keys(choices).filter((id) => choices[id]);
-export function growCost(st, choices = {}, settings = DEFAULT_SETTINGS) {
-  return { e: price(PRICE.growE, settings), s: st.firstMibi ? 0 : price(PRICE.growS, settings), d: price(PRICE.change, settings) * changedTraits(choices).length };
+// The founder is the pod's genome as it is (shaping at grow is retired, owner 2026-11-19 12:4x).
+export const founderGenome = (p) => p.genome;
+export function growCost(st, settings = DEFAULT_SETTINGS) {
+  return { e: price(PRICE.growE, settings), s: st.firstMibi ? 0 : price(PRICE.growS, settings), d: 0 };
 }
 // --- the rooms: up to four rooms of eight places; a housed mibi holds m.room (0-3) and m.slot (0-7); m.bay = room * 8 + slot is written for a rolled-back Station only ---
 export const housed = (st) => st.mibis.filter((m) => !m.released && !inStore(m));   // a tucked-away mibi holds no place (one on its way back holds its reserved one)
@@ -1212,32 +1112,30 @@ export const seededRng = (seed) => fromStream(seeded24(seed));
 const placeOf = (p) => ({ room: p.room, slot: p.slot, bay: p.room * ROOM + p.slot });
 // Minutes a bud takes: the first ever five (the dev rule), else twenty plus one per shaped trait.
 export const budMinutes = (st, nChanged, settings = DEFAULT_SETTINGS) => (st.firstMibi && settings.firstBud ? 5 : 20 + nChanged);
-// What stops Grow, as a key, in the rules' order (unidentified, busy, full, short): null when nothing does, else { key, short } where short is the icons of the materials the price is short of (key "short" only).
-export function growBlockKey(st, p, choices = {}, settings = DEFAULT_SETTINGS) {
-  if (!p || !p.idd) return { key: "unidentified", short: null };
+// What stops Grow, as a key, in the rules' order (busy, short): null when nothing does, else { key, short } where short is the icons of the materials the price is short of (key "short" only).
+export function growBlockKey(st, p, settings = DEFAULT_SETTINGS) {
+  if (!p) return { key: "gone", short: null };
   if (capsuleFree(st) < 0) return { key: "busy", short: null };
-  const cost = growCost(st, choices, settings); if (!canPay(st, cost.e, cost.d, cost.s)) return { key: "short", short: shortIcons(st, cost.e, cost.d, cost.s), from: shortFrom(st, cost.e, cost.d, cost.s) };
+  const cost = growCost(st, settings); if (!canPay(st, cost.e, cost.d, cost.s)) return { key: "short", short: shortIcons(st, cost.e, cost.d, cost.s), from: shortFrom(st, cost.e, cost.d, cost.s) };
   return null;
 }
-export function growBlock(st, p, choices = {}, settings = DEFAULT_SETTINGS) {
-  const k = growBlockKey(st, p, choices, settings); if (!k) return "";
-  if (k.key === "unidentified") return "identify it first";
+export function growBlock(st, p, settings = DEFAULT_SETTINGS) {
+  const k = growBlockKey(st, p, settings); if (!k) return "";
+  if (k.key === "gone") return "no pod";
   if (k.key === "busy") return "the incubator is busy";
-  const cost = growCost(st, choices, settings); return shortText(st, cost.e, cost.d, cost.s);
+  const cost = growCost(st, settings); return shortText(st, cost.e, cost.d, cost.s);
 }
 // Grow: one pod becomes one fixed individual; the stamp is pressed; the pod goes into the incubator; the
 // Grow paints nothing: the mibi is drawn from its layers; the own painting is made only at the sitting. Validated whole before anything is spent.
-export function grow(st, p, choices = {}, settings = DEFAULT_SETTINGS, now = Date.now()) {
-  const b = growBlock(st, p, choices, settings); if (b) return { ok: false, msg: "Incubate · " + b };
-  const fr = frameFor(p), cost = growCost(st, choices, settings), changed = changedTraits(choices), genome = founderGenome(p, choices), sha = genomeSha(genome);
+export function grow(st, p, settings = DEFAULT_SETTINGS, now = Date.now()) {
+  const b = growBlock(st, p, settings); if (b) return { ok: false, msg: "Incubate · " + b };
+  const fr = frameFor(p), cost = growCost(st, settings), genome = founderGenome(p), sha = genomeSha(genome);
   st.e -= cost.e; st.s -= cost.s; st.d -= cost.d;
-  const first = !!st.firstMibi, minutes = budMinutes(st, changed.length, settings);
-  for (const id of changed) { const ch = fr.chapters.find((c) => c.traits.some((t) => t.id === id)); if (ch) for (const [t, ls] of chapterLooks(fr, ch, genome)) guideAdd(st, fr.species.id, t, ls); }
-  const read = [...p.read]; for (const id of changed) { const ch = fr.chapters.find((c) => c.traits.some((t) => t.id === id)); if (ch && !read.includes(ch.id)) read.push(ch.id); }
-  const slot = Math.max(0, capsuleFree(st)); st.caps[slot] = { kind: "founder", species: fr.species.id, sp: p.sp, gs: p.gs, genome, sha, code: nameCode(sha), start: now, minutes, firstEver: first, parents: null, from: { n: p.n || 0, g: p.g, how: p.how, podId: p.id }, read, shaped: changed, early: false };
+  const first = !!st.firstMibi, minutes = budMinutes(st, 0, settings);
+  const slot = Math.max(0, capsuleFree(st)); st.caps[slot] = { kind: "founder", species: fr.species.id, sp: p.sp, gs: p.gs, genome, sha, code: nameCode(sha), start: now, minutes, firstEver: first, parents: null, from: { n: p.n || 0, g: p.g, how: p.how, podId: p.id }, read: [...p.read], shaped: [], early: false };
   st.firstMibi = false;
   leavePod(st, p);
-  logEv(st, "Incubated " + aAn(fr.species.name) + " founder · " + st.caps[slot].code + " · " + plural(minutes, "minute") + (changed.length ? " · shaped " + changed.join(", ") : "") + " · " + spendText(cost.e, cost.d, cost.s));
+  logEv(st, "Incubated " + aAn(fr.species.name) + " founder · " + st.caps[slot].code + " · " + plural(minutes, "minute") + " · " + spendText(cost.e, cost.d, cost.s));
   return { ok: true, bud: st.caps[slot], cost };
 }
 // Grow it (station step 5, the nursery's pod page; walk-4 picture 10): the pod goes into a free capsule and grows on the real clock. A pod is never read first (no sample, no price, nothing revealed) and nothing else is
@@ -1246,7 +1144,7 @@ export function growPod(st, p, settings = DEFAULT_SETTINGS, now = Date.now()) {
   if (!p || !st.tray.includes(p)) return { ok: false, why: "gone" };
   const i = capsuleFree(st); if (i < 0) return { ok: false, why: "busy" };
   const fr = frameFor(p); if (!fr) return { ok: false, why: "gone" };
-  const genome = founderGenome(p, {}), sha = genomeSha(genome), pair = p.kinship != null && Array.isArray(p.parents), minutes = pair ? p.minutes : budMinutes(st, 0, settings), first = !!st.firstMibi;
+  const genome = founderGenome(p), sha = genomeSha(genome), pair = p.kinship != null && Array.isArray(p.parents), minutes = pair ? p.minutes : budMinutes(st, 0, settings), first = !!st.firstMibi;
   if (pair) { st.caps[i] = { kind: "cross", species: fr.species.id, sp: p.sp, gs: null, genome, sha, code: nameCode(sha), start: now, minutes, firstEver: first, parents: p.parents, kinship: p.kinship, from: { n: 0, g: p.g, how: "cross", podId: null, of: p.parents.map((q) => q.name) }, read: [...(p.read || [])], shaped: [], early: false };   // a pod of your own pair grows as a cross did: its vigour sets its time
     st.firstMibi = false; leavePod(st, p); logEv(st, "Grew a pod of " + p.parents.map((q) => q.name).join(" + ") + " · capsule " + (i + 1) + " · " + plural(minutes, "minute")); return { ok: true, bud: st.caps[i], capsule: i }; }
   st.caps[i] = { kind: "founder", species: fr.species.id, sp: p.sp, gs: p.gs, genome, sha, code: nameCode(sha), start: now, minutes, firstEver: first, parents: p.parents ?? null, from: { n: p.n || 0, g: p.g, how: p.how, podId: p.id, ...(p.of ? { of: p.of } : {}) }, read: [...(p.read || [])], shaped: [], early: false };

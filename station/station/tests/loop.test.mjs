@@ -27,18 +27,6 @@ test("a walk's crate docks once and pays the decided yield; the field spends its
   const f = by(/^the field:/); assert.equal(f.length, Math.floor(P.walks / 2), "a beacon every other walk (a Call inside a place is free; only a map pin costs Energy)"); for (const s of f) assert.deepEqual([s.e, s.d, s.s], [-1, 0, 0], "a beacon, 1 Energy");
 });
 
-test("identify: ◆1 each, no Energy and no free first one (owner 2026-10-11 15:20); the species is found", () => {
-  assert.deepEqual(by(/^identify/).map((s) => [s.e, s.d]), [[0, -1], [0, -1]]);
-  assert.ok(P.steps.every((s) => s.stock.every((n) => n >= 0)), "no stock below zero");
-  assert.equal(L.speciesStatus(st, "S01"), "found"); assert.ok(podA.idd);
-});
-
-test("read: the first read ever is free, then 1 Data a trait; a read chapter is free to look at again", () => {
-  const pod = by(/^read /).filter((s) => s.name.endsWith(" on " + podA.id));
-  assert.equal(pod[0].d, 0, "the first read ever is free"); assert.equal(pod[1].d, -3, "Face is three traits (Crown, Ears and Eyes since frame version 6)");
-  assert.ok(S.read(st, podA, J.chapters[0], P.settings).again, "a read chapter is free to look at again");
-});
-
 test("the first founder is paid 2 Energy and no Essence; the first bud takes five minutes", () => {
   const g = one(/^grow the first founder/); assert.deepEqual([g.e, g.d, g.s], [-2, 0, 0]);
   assert.equal(a.shaped.length, 0); assert.equal(a.parents, null); assert.equal(a.read.length, J.chapters.length, "a founder opens fully known");
@@ -72,7 +60,7 @@ test("the child is known only where its switch parents matched; reading the rest
   assert.equal(reads.length, J.chapters.length - known.length, "a read for every chapter the child was not sure of");
   assert.ok(S.mibiFullyRead(child, P.settings), "after the reads the child is fully read");
   assert.ok(reads.length > 0, "the child had chapters left to read");
-  for (const s of reads) { const ch = S.frameFor(child).chapters.find((c) => s.name === "read " + c.id + " on " + child.name); assert.ok(ch, s.name); assert.equal(s.d, -Math.ceil(ch.traits.length / 2) * S.PRICE.readTrait, "a chapter already read on a pod of the species is half price, rounded up"); }
+  reads.forEach((s, i) => { const ch = S.frameFor(child).chapters.find((c) => s.name === "read " + c.id + " on " + child.name); assert.ok(ch, s.name); assert.equal(s.d, i === 0 ? 0 : -ch.traits.length * S.PRICE.readTrait, i === 0 ? "the first read ever is free" : "no pod of the species was read before: the whole price a trait"); });
 });
 
 test("the sitting's wait overlaps the rest of the journey: it started at the welcome, and only what was left of it was waited for; the crate opens to the mibi", () => {

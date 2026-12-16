@@ -10,6 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, podGenome } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
+import { knownPod } from "./fixtures/known-pod.mjs";
 import { G, UI, SPECS } from "../src/game.mjs";
 import { createHost, onFaceMessage, screenProps } from "../src/host.mjs";
 import { INTENTS } from "../src/intents/index.mjs";
@@ -152,7 +153,7 @@ SPECS.incubator = JSON.parse(readFileSync(path.join(specs, "incubator.json"), "u
 setMoving(movingFixture());   // the moving sets of S01 and S05 as a fixture: the game ships none (release 21a)
 const hatchRig = ({ first = false } = {}) => {
   const k = rig(); G.settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 1, motionSets: true }; G.st.firstMibi = first; G.st.e = 99; G.st.d = 99; G.st.s = 99;
-  S.seedPodFromGenome(G.st, podGenome(frameOf("S01"), 3), G.settings, Date.now()); const p = G.st.tray[0]; S.skipIdentify(G.st, p); assert.ok(S.grow(G.st, p, {}, G.settings, Date.now()).ok); S.skipBud(G.st, G.settings, "ready");
+  S.seedPodFromGenome(G.st, podGenome(frameOf("S01"), 3), G.settings, Date.now()); const p = G.st.tray[0]; knownPod(S, G.st, p); assert.ok(S.grow(G.st, p, G.settings, Date.now()).ok); S.skipBud(G.st, G.settings, "ready");
   UI.screen = "incubator"; UI.inc = {}; UI.hab.namer = null; UI.meet = null; k.at(0); INTENTS.incubator.intent(k.h, "room", "confirm");
   return k;
 };
@@ -160,7 +161,7 @@ const inc = (verb) => ({ t: "intent", seq: 1, screen: "incubator", target: "room
 // the hatch with a moving set (Station M1 section 2.5, R2, R5) is not built on the capsule (T-20261016-222: its close atlas is 304 x 312, the mibi in the capsule 146 tall); a juvenile with a set hatches by the capsule's steps
 test("a hatch with no moving set keeps 2600 / 2780 and no cut", () => {
   const k = rig(); G.settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 1, motionSets: false }; G.st.firstMibi = false; G.st.e = 99; G.st.d = 99; G.st.s = 99;
-  S.seedPodFromGenome(G.st, podGenome(frameOf("S01"), 3), G.settings, Date.now()); const p = G.st.tray[0]; S.skipIdentify(G.st, p); assert.ok(S.grow(G.st, p, {}, G.settings, Date.now()).ok); S.skipBud(G.st, G.settings, "ready");
+  S.seedPodFromGenome(G.st, podGenome(frameOf("S01"), 3), G.settings, Date.now()); const p = G.st.tray[0]; knownPod(S, G.st, p); assert.ok(S.grow(G.st, p, G.settings, Date.now()).ok); S.skipBud(G.st, G.settings, "ready");
   UI.screen = "incubator"; UI.inc = {}; k.at(0); INTENTS.incubator.intent(k.h, "room", "confirm"); const ev = k.sent.find((m) => m.kind === "hatch"); assert.deepEqual([ev.ms, ev.hold, ev.cut], [2600, 2780, undefined]);
 });
 
@@ -194,7 +195,7 @@ const hatchEnd = () => ({ screen: UI.screen, meet: UI.meet, f: UI.hab.f, id: UI.
 for (const moving of [false]) test(`✓ Skip in the hatch (${moving ? "with a moving set: hold 2720 of 6400" : "no moving set: hold 2780, 2600 long"}), at 1 ms, mid-way and on the hold's last frame, lands where waiting it out lands: the hatch card`, () => {
   const end = moving ? 6400 : 2780, last = moving ? 2719 : 2779;
   const mkH = () => { if (moving) return hatchRig(); const k = rig(); G.settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 1, motionSets: false }; G.st.firstMibi = false; G.st.e = 99; G.st.d = 99; G.st.s = 99;
-    S.seedPodFromGenome(G.st, podGenome(frameOf("S01"), 3), G.settings, Date.now()); const p = G.st.tray[0]; S.skipIdentify(G.st, p); assert.ok(S.grow(G.st, p, {}, G.settings, Date.now()).ok); S.skipBud(G.st, G.settings, "ready");
+    S.seedPodFromGenome(G.st, podGenome(frameOf("S01"), 3), G.settings, Date.now()); const p = G.st.tray[0]; knownPod(S, G.st, p); assert.ok(S.grow(G.st, p, G.settings, Date.now()).ok); S.skipBud(G.st, G.settings, "ready");
     UI.screen = "incubator"; UI.inc = {}; UI.hab.namer = null; UI.meet = null; k.at(0); INTENTS.incubator.intent(k.h, "room", "confirm"); return k; };
   const w = mkH(); assert.deepEqual(UI.skip, { kind: "hatch", target: "room" }); assert.match(screenProps().msg.frame.line.ok, new RegExp("^" + SPECS.incubator.strings.meet.replace("{Name}", ".+") + "$"), "the line shows ✓ Meet {Name} in the hatch's hold (PR 358)"); assert.equal(w.sent.find((m) => m.kind === "hatch").skip, true); w.at(end); const waited = hatchEnd(); assert.equal(waited.screen, "habitat"); assert.ok(waited.card != null && waited.meet == null);
   for (const t of [1, 1300, last]) {

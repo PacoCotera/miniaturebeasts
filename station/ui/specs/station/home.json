@@ -362,7 +362,7 @@
   },
   "needs": {
    "rule": "the notice and the room's ✓, the first that holds: the module it lights, the notice, the action. Counts are spelled (a, two to six); above what the picture holds the count is dropped",
-   "order": ["crates","budReady","drying","meet","newPods","glints","waitingPods","couldGrow","toRead","budGrowing"],
+   "order": ["crates","budReady","meet","newPods","waitingPods","couldGrow","budGrowing"],
    "crates": {
     "module": "cargo",
     "notice": "{count} crates wait in the bay",
@@ -378,8 +378,6 @@
     "noticeOne": "a new pod in the case",
     "action": "Look at the pods"
    },
-   "drying": {"module":"pods","notice":"{count} pods dry out next turn","noticeOne":"a pod dries out next turn","action":"Look at the pods"},
-   "glints": {"module":"pods","notice":"{count} pods glint","noticeOne":"a pod glints","action":"Look at the pods"},
    "waitingPods": {
     "module": "pods",
     "notice": "The Pods rack is full",
@@ -388,34 +386,23 @@
    },
    "couldGrow": {
     "module": "pods",
-    "notice": "{a} {species} pod, ready to incubate",
-    "short": "{a} {species} pod needs more",
-    "action": "Look at the pods",
-    "rule": "short of what growing it costs, it stays a need: the short notice, then each material that is short as its 16 px icon after the words, Energy ⚡ before Essence ❀ (the top bar's order), one space apart, no figure; both short shows both. If the run passes 256 px (the slot less its lamp and gap), the species goes: \"a pod needs more ⚡ ❀\""
-   },
-   "toRead": {
-    "module": "pods",
-    "notice": "{a} {species} pod waits unread",
-    "short": "{a} {species} pod needs more",
-    "action": "Look at the pods",
-    "rule": "short of what reading its next chapter costs, it stays a need: the short notice, ◆ as its 16 px icon after the words, no figure"
+    "notice": "{a} {species} pod, ready to grow",
+    "action": "Look at the pods"
    },
    "budGrowing": {"module":null,"notice":"a mibi is growing","action":"Look at the Incubator"}
   },
   "line": {
    "rule": "the line at rest: at most two needs joined by a dot, amber, with the amber lamp before them; the first carries the confirm cap and says its action, the second its notice. With none, the goal (frame.json strings.goal), mist. With a target focused: the target's verb with the cap, then its subject, if it has one, in mist.",
-   "order": ["crates","budReady","drying","portrait","meet","pair","newPods","glints","waitingPods","couldGrow"],
+   "order": ["crates","budReady","portrait","meet","pair","newPods","waitingPods","couldGrow"],
    "needs": {
     "crates": {"action":"Open the Bay","notice":"{count} crates wait in the Bay","noticeOne":"a crate waits in the Bay","withPortrait":{"notice":"Bay: {count} crates and a portrait","noticeOne":"Bay: a crate and a portrait"}},
     "budReady": {"action":"Open the pod","notice":"a mibi waits to come out"},
     "portrait": {"action":"Open the Bay","notice":"a portrait waits in the Bay"},
     "meet": {"action":"Meet {name}","notice":"meet {name}"},
     "newPods": {"action":"Look at the pods","notice":"{count} new pods in the case","noticeOne":"a new pod in the case"},
-    "drying": {"action":"Look at the pods","notice":"{count} pods dry out next turn","noticeOne":"a pod dries out next turn"},
-    "glints": {"action":"Look at the pods","notice":"{count} pods glint","noticeOne":"a pod glints"},
-    "waitingPods": {"action":"Look at the pods","notice":"The Pods rack is full","noticeOne":"The Pods rack is full"},
+      "waitingPods": {"action":"Look at the pods","notice":"The Pods rack is full","noticeOne":"The Pods rack is full"},
     "pair": {"action":"Pair {first} and {second}","shortAction":"{first} and {second} could pair · need","notice":"{first} and {second} could pair","short":"{first} and {second} could pair · need"},
-    "couldGrow": {"action":"Look at the pods","notice":"{a} {species} pod, ready to incubate"}
+    "couldGrow": {"action":"Look at the pods","notice":"{a} {species} pod, ready to grow"}
    }
   }
  },

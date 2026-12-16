@@ -111,73 +111,13 @@ test("the bay on the default settings (decided): a crate brings what it carried,
   assert.equal(st.e, 2 * 3); assert.equal(st.d, 2 * 3); assert.equal(st.s, 2 * 4);
 });
 
-test("identify: ◆1 on every pod, no free first one, no Energy; a new species is learned once and the Companion's known index follows", () => {
-  const { st } = stocked([crate(1, [loikaPod(1, 11), loikaPod(2, 12), { id: "t", sp: 1, g: "rock", how: "slab", gs: 5, k: null }])]);
-  st.e = 0; st.d = 1;
-  assert.equal(S.identifyCost(st, settings), 1, "the first Identify ever costs ◆1");
-  const r1 = S.identify(st, st.tray[0], settings); assert.equal(r1.ok, true); assert.equal(r1.free, false); assert.equal(r1.newSp, true);
-  assert.equal(st.d, 0); assert.equal(st.e, 0, "Energy untouched");
-  const r2 = S.identify(st, st.tray[1], settings); assert.equal(r2.ok, false); assert.match(r2.msg, /needs ◆ 1 more/); assert.equal(st.tray[1].idd, 0);
-  st.d = 1; assert.equal(S.identify(st, st.tray[1], settings).newSp, false); assert.equal(st.d, 0);
-  assert.deepEqual(st.knownIds, ["S01"]); assert.deepEqual(st.known, [0]);
-  st.d = 1; assert.equal(S.identify(st, st.tray[2], settings).newSp, true); assert.deepEqual(st.known, [0, 1]); assert.deepEqual(st.met, [0, 1]);
-  // the free economy still waives it
-  assert.equal(S.identifyCost(S.freshSt("w1", 0, 1), { ...settings, economy: "free" }), 0);
-});
-
-test("the opening pays for the first Identify: a fresh save's first crate opens before any Identify and brings its Data", () => {
-  const { st } = stocked([crate(1, [loikaPod(1, 11)])]);
-  assert.ok(st.d >= S.identifyCost(st, settings), "the first crate brings the first Identify's Data");
-  assert.equal(S.identify(st, st.tray[0], settings).ok, true);
-});
-
 test("the dock spends nothing: a fresh save's switch is off (mendFull defaults to false)", () => {
   const st = S.freshSt("w1", 0, 1); S.normalize(st); assert.equal(st.mendFull, false);
 });
 
-test("reads: 1 Data a trait, the first read ever free, half rounded up once the chapter was read on an earlier pod of the species, a read chapter free to look at again", () => {
-  const { sv, st } = stocked([crate(1, [loikaPod(1, 11), loikaPod(2, 12), { id: "t", sp: 1, g: "rock", how: "slab", gs: 5, k: null }])]);
-  st.e = 9; st.d = 3; st.tray.forEach((p) => S.identify(st, p, settings)); st.d = 10;
-  const [a, b, t] = st.tray, tuikis = frameOf("S03");
-  assert.equal(S.readCost(st, a, "coat", settings), 0, "the first read ever is free");
-  assert.equal(S.read(st, a, "coat", settings).first, true); assert.equal(st.d, 10);
-  assert.equal(S.readCost(st, a, "face", settings), 3, "Face has three traits (Crown, Ears and Eyes, since frame version 6)");
-  assert.equal(S.read(st, a, "face", settings).cost, 3); assert.equal(st.d, 7);
-  assert.equal(S.readCost(st, b, "face", settings), 2, "half, rounded up, on a later Loika");
-  assert.equal(S.readCost(st, b, "coat", settings), 1, "one trait halves to one");
-  assert.equal(S.readCost(st, a, "face", settings), 0, "read: free to look at again");
-  assert.equal(S.read(st, a, "face", settings).again, true);
-  const coat = tuikis.chapters.find((c) => c.id === "coat");
-  assert.equal(S.readCost(st, t, "coat", settings), coat.traits.length);
-  assert.equal(S.readCost(st, t, "face", settings), 3);
-  st.d = 1; assert.equal(S.read(st, t, "face", settings).ok, false);
-  assert.match(S.readBlock(st, t, "face", settings), /needs ◆ 2 more/);
-  assert.equal(S.readBlock(st, { ...t, idd: 0 }, "face", settings), "identify it first");
-  assert.equal(S.progress(a, settings), 5 / 7);   // the Loika at frame version 6: Coat holds Colour and Markings and Face holds Crown, Ears and Eyes, so Coat and Face read are 5 of its 7 traits
-  assert.equal(S.readCost(st, a, "face", { ...settings, economy: "free" }), 0);
-});
-
-test("a glint says new here: a chapter read before on the species, unread on this pod, carrying a look the guide lacks", () => {
-  const fr = frameOf("S01");
-  // find two seeds whose Face traits differ in what they carry
-  let a = null, b = null;
-  for (let i = 1; i < 200 && !b; i++) { const g = podGenome(fr, i), carried = fr.chapters[1].traits.flatMap((t) => traitState(fr, t, g).carried).sort().join();
-    if (!a) a = { i, carried }; else if (carried !== a.carried && !carried.split(",").every((l) => a.carried.split(",").includes(l))) b = { i, carried }; }
-  const { sv, st } = stocked([crate(1, [loikaPod(1, a.i), loikaPod(2, b.i)])]);
-  st.e = 9; st.d = 3; st.tray.forEach((p) => S.identify(st, p, settings)); st.d = 20;
-  const [pa, pb] = st.tray;
-  assert.equal(S.glint(st, pb, "face"), false, "nothing glints before the chapter was ever read");
-  S.read(st, pa, "face", settings);
-  assert.equal(S.glint(st, pb, "face"), true);
-  assert.equal(S.podGlints(st, pb), true);
-  S.read(st, pb, "face", settings);
-  assert.equal(S.glint(st, pb, "face"), false, "a read chapter never glints");
-  assert.ok(S.guideLooks(st, "S01", "eye-rings").length >= 1);
-});
-
 test("let a pod go: it pays nothing, and the Companion's record", () => {
   const { sv, st } = stocked([crate(1, [loikaPod(1, 1), loikaPod(2, 2), { id: "t", sp: 1, g: "rock", how: "slab", gs: 5, k: "12" }])]);
-  st.e = 9; st.d = 3; st.tray.forEach((p) => S.identify(st, p, settings)); st.d = 20;
+  st.e = 9; st.d = 20;
   const [a, b, t] = st.tray;
   const s0 = st.s, r = S.returnPod(st, t, settings, 1);
   assert.equal(r.ok, true); assert.equal(st.s, s0, "letting go pays nothing"); assert.equal(st.tray.length, 2);
@@ -207,7 +147,7 @@ test("the migration: pods keep their seeds and get genomes, studies start again,
 
 test("the stamp: a read pod's stamp decodes to its genome; the mask follows the chapters read", () => {
   const { sv, st } = stocked([crate(1, [loikaPod(1, 11)])]);
-  st.e = 9; st.d = 20; const p = st.tray[0]; S.identify(st, p, settings); S.read(st, p, "coat", settings); S.read(st, p, "face", settings);
+  st.e = 9; st.d = 20; const p = st.tray[0]; p.read.push("coat", "face");
   const fr = frameOf("S01"), sg = stampGenome(fr, p.genome, p.read);
   assert.deepEqual(sg.read, ["Coat", "Face"]);
   const img = rasterize(stampGeometry(sg), 200), d = decode(img);
@@ -217,16 +157,18 @@ test("the stamp: a read pod's stamp decodes to its genome; the mask follows the 
   assert.match(S.stampCodeOf(p), new RegExp(`^S1v${stampFrameOf(fr).version}-03-`), "the code names the frame version the registry builds now");
 });
 
-test("need: crates, then new pods, then glints, then unread pods", () => {
+test("need: crates, then new pods, then a pod ready to grow; a pod seen in the Nursery is no longer new", () => {
   const { sv, st } = world([crate(1, [loikaPod(1, 11)])]); S.normalize(st);
   S.dockKey(st, sv, settings, 1);
   assert.equal(S.need(st, sv, settings).act, "bay");
   S.openBay(st, sv, settings, 1);
   assert.match(S.need(st, sv, settings).text, /new pod/);
-  st.e = 5; S.identify(st, st.tray[0], settings);
-  assert.match(S.need(st, sv, settings).text, /Loika pod waits/);
-  S.skipRead(st, st.tray[0], settings);
-  assert.match(S.need(st, sv, settings).text, /pod, ready to incubate/);
+  st.tray[0].seen = 1; st.e = 5; st.s = 5;
+  assert.match(S.need(st, sv, settings).text, /Loika pod, ready to grow/);
+  assert.doesNotMatch(S.need(st, sv, settings).text, /new pod/);
+  assert.equal(S.needKey(st, sv, settings).key, "couldGrow");
+  st.e = 0; assert.match(S.need(st, sv, settings).text, /Loika pod, ready to grow/, "growing is free: no price in the line");
+  st.e = 5; st.caps.fill({ kind: "founder" }); assert.equal(S.need(st, sv, settings).text, "", "no free capsule: nothing to say");
 });
 
 test("developer seeds go through the same rules: a seeded crate arrives at the dock, a pasted genome is checked whole", () => {
@@ -235,8 +177,6 @@ test("developer seeds go through the same rules: a seeded crate arrives at the d
   assert.equal(S.aboardCrates(st, sv).length, 1, "the crate waits aboard until the dock"); assert.equal(S.bayCrates(st).length, 0);
   S.dockKey(st, sv, settings, 1); assert.equal(S.bayCrates(st).length, 1, "the dock took it across"); S.openBay(st, sv, settings, 1);
   assert.equal(st.tray.length, 3); assert.equal(st.tray[0].species, "S05"); assert.equal(st.tray[0].sp, 4, "S05 Tepor is the fifth place of the species list the Companion and the saves use (release 21a: all twenty are carried)");
-  assert.equal(S.identify(st, st.tray[0], settings).newSp, true);
-  assert.deepEqual(st.known, [4], "the Companion's known list carries every species of the list");
   const g = podGenome(frameOf("S01"), 9); assert.equal(S.seedPodFromGenome(st, g, settings).ok, true);
   const bad = structuredClone(g); bad.loci["appearance.marking-switch"] = ["maybe", "on"];
   assert.equal(S.seedPodFromGenome(st, bad, settings).ok, false);
@@ -246,15 +186,14 @@ test("developer seeds go through the same rules: a seeded crate arrives at the d
 // --- M2 Grow ---
 const readPod = (crates = [crate(1, [loikaPod(1, 11)])]) => { const w = stocked(crates); w.st.e = 20; w.st.d = 20; w.st.s = 20; for (const p of w.st.tray) S.skipRead(w.st, p, settings); return w; };
 
-test("Grow: validated and paid once; the first bud ever five minutes, then twenty plus one per shaped trait; the pod leaves the rack; Grow paints nothing, so the outbox stays empty", () => {
+test("Grow: validated and paid once; the first bud ever five minutes, then twenty; the pod leaves the rack; Grow paints nothing, so the outbox stays empty", () => {
   const { st } = readPod([crate(1, [loikaPod(1, 11), loikaPod(2, 12)])]);
   const [a, b] = st.tray;
-  assert.match(S.growBlock(st, { ...a, idd: 0 }, {}, settings), /identify/);
-  const r = S.grow(st, a, { "eye-rings": 1 }, settings, 1000);
-  assert.equal(r.ok, true); assert.equal(st.e, 18); assert.equal(st.s, 20); assert.equal(st.d, 19);
-  assert.equal(st.bud.minutes, 5, "the first bud ever: five minutes"); assert.equal(st.bud.firstEver, true); assert.deepEqual(st.bud.shaped, ["eye-rings"]);
+  const r = S.grow(st, a, settings, 1000);
+  assert.equal(r.ok, true); assert.equal(st.e, 18); assert.equal(st.s, 20); assert.equal(st.d, 20);
+  assert.equal(st.bud.minutes, 5, "the first bud ever: five minutes"); assert.equal(st.bud.firstEver, true); assert.deepEqual(st.bud.shaped, []);
   assert.equal(st.tray.length, 1); assert.deepEqual(st.outbox, [], "Grow paints nothing (decisions 10-11 14:17)"); assert.match(st.bud.code, /^[0-9A-Z]{9}$/);
-  { const keep = st.caps.slice(); st.caps.fill({ kind: "founder" }, 1); assert.match(S.growBlock(st, b, {}, settings), /busy/); st.caps = keep; }
+  { const keep = st.caps.slice(); st.caps.fill({ kind: "founder" }, 1); assert.match(S.growBlock(st, b, settings), /busy/); st.caps = keep; }
   assert.equal(S.budProgress(st, settings, 1000 + 2.5 * 60000), 0.5); assert.equal(S.budReady(st, settings, 1000 + 5 * 60000), true);
   assert.equal(S.budChapterKnown(st, "coat", settings, 1000), true, "a read chapter is known from the start");
   assert.equal(S.budProgress(st, { ...settings, budScale: 10 }, 1000 + 30000), 1, "the developer's bud scale");
@@ -263,8 +202,8 @@ test("Grow: validated and paid once; the first bud ever five minutes, then twent
   const m = o.mibi; assert.equal(S.inCapsule(st, m), true, "she hatches into her capsule, in no room"); assert.equal(st.mibis.length, 0); assert.equal(m.room, null);
   assert.equal(S.placeYoung(st, m.id, 0, settings, 1000 + 5 * 60000).ok, true); assert.equal(m.name, "Dot"); assert.equal(m.bay, 0); assert.deepEqual(m.read, frameOf("S01").chapters.map((c) => c.id)); assert.equal(m.parents, null); assert.equal(m.paint, null); assert.equal(st.bud, null);
   assert.equal(S.mibiStage(st, m), "juvenile");
-  // the second founder: 2 Energy 4 Essence, twenty-one minutes with one shaped trait, and instant grow for a price
-  const r2 = S.grow(st, b, { markings: 2 }, settings, 2000); assert.equal(r2.ok, true); assert.equal(st.e, 16); assert.equal(st.s, 16); assert.equal(st.bud.minutes, 21);
+  // the second founder: 2 Energy 4 Essence, twenty minutes, and instant grow for a price
+  const r2 = S.grow(st, b, settings, 2000); assert.equal(r2.ok, true); assert.equal(st.e, 16); assert.equal(st.s, 16); assert.equal(st.bud.minutes, 20);
   assert.equal(S.budReady(st, settings, 2000 + 60000), false);
   const ig = S.instantGrow(st, settings, 2000 + 60000); assert.equal(ig.ok, true); assert.equal(st.s, 16 - 10, "20 minutes left: 10 Essence, no Energy, no Data"); assert.equal(st.e, 16); assert.equal(st.bud, null, "Hatch now hatches it"); assert.equal(S.placeYoung(st, ig.mibi.id, 0, settings, 2000 + 60000).ok, true); assert.equal(ig.mibi.bay, 1);
 });
@@ -273,7 +212,7 @@ test("eight places: a full vivarium refuses her a place, not Grow or Open, until
   const { st } = readPod([crate(1, Array.from({ length: 6 }, (_, i) => loikaPod(i, 50 + i)))]);
   assert.equal(S.seedAdults(st, "S01", 9, 8, settings).mibis.length, 8);
   assert.equal(S.vivFull(st, settings), true);
-  assert.equal(S.growBlock(st, st.tray[0], {}, settings), "", "a full Vivarium stops no Grow: the young waits in her capsule");
+  assert.equal(S.growBlock(st, st.tray[0], settings), "", "a full Vivarium stops no Grow: the young waits in her capsule");
   assert.equal(S.vivFull(st, { ...settings, rooms: 2 }), false, "the developer's rooms");
   const m = st.mibis[0], s0 = st.s;
   m.bonded = true; assert.match(S.returnMibi(st, null, m, settings).why, /bonded/); m.bonded = false;
@@ -282,7 +221,7 @@ test("eight places: a full vivarium refuses her a place, not Grow or Open, until
   const sv = { with: m.id }; const blocked = S.returnMibi(st, sv, m, settings); assert.deepEqual([blocked.ok, blocked.why, "msg" in blocked], [false, "already with you", false], "a blocked return is { ok: false, why }: no plate");
   const r = S.returnMibi(st, { with: null }, m, settings); assert.equal(r.ok, true); assert.equal(st.s, s0, "a release pays nothing"); assert.equal(m.released, true);
   assert.equal(S.housed(st).length, 7); assert.deepEqual(S.freePlace(st, settings), { room, slot }); assert.deepEqual([m.room, m.slot], [null, null]); assert.deepEqual(st.releases.at(-1).id, m.id); assert.equal(st.guideNotes.S01.length, 1);
-  assert.equal(S.grow(st, st.tray[0], {}, settings, 5000).ok, true);
+  assert.equal(S.grow(st, st.tray[0], settings, 5000).ok, true);
   const young = S.openBud(st, { with: null }, settings, 5000 + 21 * 60000).mibi;
   assert.equal(S.placeYoung(st, young.id, 0, settings, 5000 + 21 * 60000).ok, true); assert.equal(young.bay, bay, "the freed place is taken");
 });
@@ -397,23 +336,6 @@ test("a mibi keeps the frame version it was born with: v2-, v3-, v4- and v5-born
     assert.match(S.stampCodeOf({ species: fr.species.id, genome: g, read: [] }) ?? "", new RegExp(`^S1v${v}-`));
   }
   assert.equal(stampFrameOf(fr).version, 6, "with no genome the frame's own version stands");
-});
-
-test("p.first: written once per trait at read time, only when the look is new; an older save loads with none and shows no mark", () => {
-  // an older save: a pod with no `first` field at all
-  const old = fixture(); const stOld = S.freshSt("w1", 1, 1000); Object.assign(stOld, old.st ?? {}); delete stOld.schema;
-  const pod = { id: "old-1", sp: 0, g: "meadow", how: "calm", gs: 4242, k: null, idd: 1, read: [] }; stOld.tray = [pod]; S.normalize(stOld);
-  assert.deepEqual(stOld.tray[0].first, [], "the default is an empty list: no mark on an older pod");
-  // a fresh world: the first read of a species shows new looks, so the traits are written once; the same read again changes nothing
-  const st = S.freshSt("w9", 1, 1000); S.normalize(st); st.d = 50; st.e = 5;
-  S.seedPodFromGenome(st, podGenome(frameOf("S01"), 3), settings, 1000); const a = st.tray[0]; S.skipIdentify(st, a);
-  const r = S.read(st, a, "coat", settings); assert.ok(r.ok && r.newLooks.length > 0, "the first pod of a species brings new looks");
-  const firstTraits = [...a.first]; assert.ok(firstTraits.length > 0 && new Set(firstTraits).size === firstTraits.length, "one entry per trait");
-  assert.ok(firstTraits.every((t) => frameOf("S01").chapters.find((c) => c.id === "coat").traits.some((x) => x.id === t)));
-  S.read(st, a, "coat", settings); assert.deepEqual(a.first, firstTraits, "a read chapter read again writes nothing");
-  // a second pod showing the same looks adds none for a trait whose looks the guide already holds
-  S.seedPodFromGenome(st, podGenome(frameOf("S01"), 3), settings, 1000); const b = st.tray[1]; S.skipIdentify(st, b); S.read(st, b, "coat", settings);
-  assert.deepEqual(b.first, [], "the same genome brings nothing new: no mark");
 });
 
 test("nav fix: adults seeded by the developer make their species known, so the Library frame and Book open", () => {
@@ -536,14 +458,13 @@ test("the migration of an older write defaults plays, back-filled once from its 
   const snap = JSON.stringify(st); S.normalize(st); assert.equal(snap, JSON.stringify(st), "idempotent");
 });
 
-test("growBlockKey names what stops Grow in the rules' order (unidentified, busy, short) with the icons a short price lacks; growBlock's words are unchanged; shortIcons lists ⚡ ◆ ❀ as shortText does", () => {
+test("growBlockKey names what stops Grow in the rules' order (busy, short) with the icons a short price lacks; growBlock's words are unchanged; shortIcons lists ⚡ ◆ ❀ as shortText does", () => {
   const st = S.freshSt("w1", 1, 1000); S.normalize(st); st.firstMibi = false; S.seedPodFromGenome(st, podGenome(frameOf("S01"), 3), settings, 1000); const p = st.tray[0];
-  assert.deepEqual(S.growBlockKey(st, p, {}, settings), { key: "unidentified", short: null }); assert.equal(S.growBlock(st, p, {}, settings), "identify it first");
-  S.skipIdentify(st, p); st.e = 99; st.d = 99; st.s = 99; assert.equal(S.growBlockKey(st, p, {}, settings), null); assert.equal(S.growBlock(st, p, {}, settings), "");
-  st.e = 0; st.s = 0; assert.deepEqual(S.growBlockKey(st, p, {}, settings), { key: "short", short: "⚡ ❀", from: "field" }); assert.equal(S.growBlock(st, p, {}, settings), S.shortText(st, 2, 0, 4));
-  const free = { ...settings, economy: "free" }; assert.equal(S.growBlockKey(st, p, {}, free), null, "a free economy is short of nothing");
-  st.bud = { kind: "founder" }; st.caps.fill({ kind: "founder" }, 1); assert.deepEqual(S.growBlockKey(st, p, {}, settings), { key: "busy", short: null }, "busy before short"); assert.equal(S.growBlock(st, p, {}, settings), "the incubator is busy"); st.caps.fill(null); st.bud = null;
-  for (let i = 0; i < 8; i++) st.mibis.push({ id: 100 + i, room: 0, slot: i, bay: i, released: false }); st.e = 99; st.s = 99; assert.equal(S.growBlockKey(st, p, {}, settings), null, "a full Vivarium stops no Grow"); st.mibis = []; st.e = 1; st.s = 9;
+  st.e = 99; st.d = 99; st.s = 99; assert.equal(S.growBlockKey(st, p, settings), null); assert.equal(S.growBlock(st, p, settings), "");
+  st.e = 0; st.s = 0; assert.deepEqual(S.growBlockKey(st, p, settings), { key: "short", short: "⚡ ❀", from: "field" }); assert.equal(S.growBlock(st, p, settings), S.shortText(st, 2, 0, 4));
+  const free = { ...settings, economy: "free" }; assert.equal(S.growBlockKey(st, p, free), null, "a free economy is short of nothing");
+  st.bud = { kind: "founder" }; st.caps.fill({ kind: "founder" }, 1); assert.deepEqual(S.growBlockKey(st, p, settings), { key: "busy", short: null }, "busy before short"); assert.equal(S.growBlock(st, p, settings), "the incubator is busy"); st.caps.fill(null); st.bud = null;
+  for (let i = 0; i < 8; i++) st.mibis.push({ id: 100 + i, room: 0, slot: i, bay: i, released: false }); st.e = 99; st.s = 99; assert.equal(S.growBlockKey(st, p, settings), null, "a full Vivarium stops no Grow"); st.mibis = []; st.e = 1; st.s = 9;
   st.e = 1; st.d = 0; st.s = 9; assert.equal(S.shortIcons(st, 2, 1, 4), "⚡ ◆"); assert.equal(S.shortIcons(st, 1, 0, 9), ""); assert.equal(S.shortIcons(st, 0, 0, 10), "❀");
 });
 
@@ -638,7 +559,7 @@ test("a returned pod is the same individual: from a Companion crate it lands wit
 
 test("Grow and Cross leave the outbox empty (the Caddy is called only for the sitting), and normalize drops an old Grow entry and keeps a sitting's", () => {
   const { st } = readPod([crate(1, [loikaPod(1, 11), loikaPod(2, 12)])]);
-  assert.equal(S.grow(st, st.tray[0], {}, settings, 1000).ok, true); assert.deepEqual(st.outbox, [], "Grow");
+  assert.equal(S.grow(st, st.tray[0], settings, 1000).ok, true); assert.deepEqual(st.outbox, [], "Grow");
   const x = readPod([crate(1, [loikaPod(1, 21)])]).st, [a, b] = S.seedAdults(x, "S01", 31, 2, settings).mibis;
   let seed = 7; const rng = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x80000000; };
   assert.equal(S.pairPod(x, null, a, b, settings, 1000, rng).ok, true); assert.deepEqual(x.outbox, [], "Pair them");

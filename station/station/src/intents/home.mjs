@@ -9,7 +9,6 @@ import { openNursery } from "./nursery.mjs";
 
 // Pods from Home and the Bay: the nursery, the ring on the pod named (the newest from the Bay), else where it was left.
 export const toPods = (h, id = null) => openNursery(h, { from: "home", pod: id != null && S.podById(h.st, id) ? id : null });
-export const toPodsDrying = (h) => { const q = S.dryingNext(h.st).sort((a, b) => S.turnsLeft(h.st, a) - S.turnsLeft(h.st, b))[0]; openNursery(h, { from: "home", pod: q?.id ?? null }); };   // the ring on the first pod that dries
 export const toPodsWaiting = (h) => openNursery(h, { from: "home", last: true });   // the rack is full and a pod waits on the mat: the ring on the last row
 const toCapsule = (h) => { const i = S.readyCapsule(h.st, h.settings, h.now()); openNursery(h, { from: "home", ...(i >= 0 ? { cap: i } : {}) }); };   // a pod is ready: the Nursery with the ring on its capsule, where ✓ hatches it
 const toVivarium = (h, id) => { const ui = h.ui; if (id != null && S.mibiById(h.st, id)) ui.hab.id = id; ui.hab.f = "resident"; h.goto("habitat"); };   // the ring on the resident; a new mibi opens in its meet (ui.meet), ended by the first press there
@@ -21,7 +20,7 @@ export function doNeed(h, nd) {
   else if (nd.act === "incubator") toCapsule(h);
   else if (nd.act === "meet") { toVivarium(h, h.ui.meet); }
   else if (nd.act === "cross") { h.ui.hab.id = nd.id; h.ui.hab.f = "cross"; h.goto("habitat"); }   // the pair need: ✓ opens the first up close with the ring on Cross (its ✓ opens the Cross screen)
-  else if (nd.act === "pods") { if (nd.key === "drying") toPodsDrying(h); else if (nd.key === "waitingPods") toPodsWaiting(h); else toPods(h); }   // the drying need opens on the first drying pod; the pods that wait on the mat on the last row
+  else if (nd.act === "pods") { if (nd.key === "waitingPods") toPodsWaiting(h); else toPods(h); }   // the pods that wait on the mat on the last row
 }
 // ✓ on a target of Home: room | vivarium | library | pods | incubator | companion | bay | settings. A bezel opens full screen, a station opens its room; the Companion opens the Probe bench while docked and does nothing away (the line says it is on a trip).
 // `back` does nothing on Home (the top).

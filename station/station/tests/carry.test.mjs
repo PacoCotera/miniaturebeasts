@@ -9,6 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, podGenome } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
+import { knownPod } from "./fixtures/known-pod.mjs";
 import { createFocus } from "../../ui/focus.mjs";
 import { INTENTS, dispatch } from "../src/intents/index.mjs";
 import { cuesOf, carryPlan, originWord, tagRoom } from "../src/carry.mjs";
@@ -25,7 +26,7 @@ function host(st, ui = newUI()) {
   return h;
 }
 const world = () => { const st = S.freshSt("w1", 3, T0); S.normalize(st); st.e = 99; st.d = 99; st.s = 99; st.firstMibi = false; return st; };
-function pod(st, id, read = [], gs = 5, identified = true) { S.seedPodFromGenome(st, podGenome(frameOf(id), gs), settings, T0); const p = st.tray[st.tray.length - 1]; if (identified) S.skipIdentify(st, p); p.read = read.slice(); return p; }
+function pod(st, id, read = [], gs = 5, identified = true) { S.seedPodFromGenome(st, podGenome(frameOf(id), gs), settings, T0); const p = st.tray[st.tray.length - 1]; if (identified) knownPod(S, st, p); p.read = read.slice(); return p; }
 const key = (h, k) => dispatch(h, { screen: h.ui.screen, target: "x", verb: "room:" + k });
 const press = (h, verb, target = "x") => dispatch(h, { screen: h.ui.screen, target, verb });
 test("blue on a mibi whose kind has no pod carries nothing", () => {

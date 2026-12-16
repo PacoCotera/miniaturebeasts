@@ -10,6 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, podGenome } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
+import { knownPod } from "./fixtures/known-pod.mjs";
 import { hatchcardBuild as hatchcardBuildUnchecked, ofWords, sideWords, markingsWords } from "../src/views/hatchcard-props.mjs";
 import { sideOf } from "../src/hatch-landing.mjs";
 import { scaleBarPicture } from "../src/scale-bar.mjs";
@@ -30,7 +31,7 @@ const T0 = 1_000_000, settings = { ...S.DEFAULT_SETTINGS, economy: "decided", ro
 function world() {
   const st = S.freshSt("w1", 3, T0); S.normalize(st); st.e = st.d = st.s = 99; st.firstMibi = false; S.seedAdults(st, "S01", 5, 4, settings);
   const [a, b] = st.mibis; assert.ok(S.pairPod(st, { v: 8, carried: [], carryReqs: [] }, a, b, settings, T0).ok);
-  const pod = st.tray[0]; S.skipIdentify(st, pod); assert.ok(S.growPod(st, pod, settings, T0).ok); S.skipBud(st, settings);
+  const pod = st.tray[0]; knownPod(S, st, pod); assert.ok(S.growPod(st, pod, settings, T0).ok); S.skipBud(st, settings);
   const o = S.openBud(st, null, settings, T0 + 60 * 60000); assert.ok(o.ok); return { st, young: o.mibi, a, b };
 }
 function host(st, young) {

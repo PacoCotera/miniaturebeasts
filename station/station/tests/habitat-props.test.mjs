@@ -11,6 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, genomeDigest, podGenome } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
+import { knownPod } from "./fixtures/known-pod.mjs";
 import { habitatBuild as habitatBuildUnchecked } from "../src/views/habitat-props.mjs";
 import { INTENTS } from "../src/intents/index.mjs";
 import { returnNow } from "../src/intents/habitat.mjs";
@@ -124,7 +125,7 @@ test("B3 Cross when every partner at home is family: the state kin, held like al
   assert.deepEqual([C.state, C.held, C.faces.length > 0, b.line.ok, b.line.dim, b.line.subject, b.props.focus.targets.find((t) => t.id === "cross").enabled], ["kin", true, true, `Pair ${x.name}`, true, `its ${S.spName(x)} are all family`, false]);
   assert.deepEqual(validate(b.props, schema), [], "kin validates against habitat.props.json");
   assert.deepEqual(b.held.cross.plate, [`${x.name}'s ${S.spName(x)} are all family`, "Bring a pod home from an expedition"], "the plate's two lines");
-  S.seedPodFromGenome(w.st, podGenome(frameOf("S01"), 77), w.settings, T0); S.skipIdentify(w.st, w.st.tray.at(-1));
+  S.seedPodFromGenome(w.st, podGenome(frameOf("S01"), 77), w.settings, T0); knownPod(S, w.st, w.st.tray.at(-1));
   b = build(w, sv, { focus: "cross", habId: x.id }); assert.equal(b.held.cross.plate[1], `A ${S.spName(x)} pod at home can cross with ${x.name}`, "with a pod of the species at home the second line names it, as Pods' 'a partner for' does");
   S.seedAdults(w.st, "S01", 9, 1, w.settings); b = build(w, sv, { focus: "cross", habId: x.id }); assert.deepEqual([b.props.regions.cross.state, b.props.regions.cross.held], ["adult", false], "a partner outside the family: Cross is live");
 });

@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, podGenome, forecast as crossForecast } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
+import { knownPod } from "./fixtures/known-pod.mjs";
 import "./fixtures/place-poses.mjs";
 S.useNameList("en-short-1");   // these tests show the archived English names (T-20261027-322): they pin that list; names.test.mjs proves the current one
 
@@ -18,19 +19,19 @@ const MIN = 60000, T0 = 1000;
 const rich = (st) => { st.e = 99; st.d = 99; st.s = 99; return st; };
 const fresh = () => { const st = S.freshSt("w1", 3, T0); S.normalize(st); return rich(st); };
 // a pod of the species, identified, with its read chapters
-function podOf(st, id, read = [], gs = 5) { S.seedPodFromGenome(st, podGenome(frameOf(id), gs), settings, T0); const p = st.tray[st.tray.length - 1]; S.skipIdentify(st, p); p.read = [...read]; return p; }
+function podOf(st, id, read = [], gs = 5) { S.seedPodFromGenome(st, podGenome(frameOf(id), gs), settings, T0); const p = st.tray[st.tray.length - 1]; knownPod(S, st, p); p.read = [...read]; return p; }
 const chapters = (id) => frameOf(id).chapters.map((c) => c.id);
 const known = (st, id, s, now) => chapters(id).filter((c) => S.budChapterKnown(st, c, s, now));
 
 // ---- 1. bred buds keep their unread chapters ----
 test("B1 a founder clears its unread chapters at (k + 1) / (n + 1) of the wait; the first bud at 75, 150 and 225 s; at the hatch it is read in full", () => {
   const st = fresh(); st.firstMibi = false; const p = podOf(st, "S01", ["coat"]);
-  assert.equal(S.grow(st, p, {}, settings, T0).ok, true); assert.equal(st.bud.minutes, 20);
+  assert.equal(S.grow(st, p, settings, T0).ok, true); assert.equal(st.bud.minutes, 20);
   const [coat, face, movement, stamina] = chapters("S01"); assert.deepEqual([coat, face, movement, stamina].length, 4);
   for (const [ch, at] of [[face, 5], [movement, 10], [stamina, 15]]) { assert.equal(S.budChapterKnown(st, ch, settings, T0 + at * MIN - 1), false, ch + " 1 ms before"); assert.equal(S.budChapterKnown(st, ch, settings, T0 + at * MIN), true, ch + " at +" + at); }
   assert.equal(S.budChapterKnown(st, coat, settings, T0), true);
   const o = S.openBud(st, null, settings, T0 + 20 * MIN); assert.deepEqual(o.mibi.read, chapters("S01"), "a founder opens known in every chapter");
-  const f = fresh(); const q = podOf(f, "S01", ["coat"]); assert.equal(f.firstMibi, true); S.grow(f, q, {}, settings, T0); assert.equal(f.bud.minutes, 5);
+  const f = fresh(); const q = podOf(f, "S01", ["coat"]); assert.equal(f.firstMibi, true); S.grow(f, q, settings, T0); assert.equal(f.bud.minutes, 5);
   for (const [ch, ms] of [[face, 75000], [movement, 150000], [stamina, 225000]]) { assert.equal(S.budChapterKnown(f, ch, settings, T0 + ms - 1), false); assert.equal(S.budChapterKnown(f, ch, settings, T0 + ms), true); }
 });
 function crossed(seedAdultsSeed = 226, rngSeed = 7) {   // the Loika at frame version 4 (T-20261016-200): seed 226 is a pair whose Coat is certain (both hold the same pure colour and pattern)
@@ -57,7 +58,7 @@ test("B5 a cross with nothing known: nothing is ever known and the child is read
   assert.deepEqual(S.openBud(st, null, settings, T0 + 20 * MIN).mibi.read, []);
 });
 test("B6 a founder with Hatch now: every chapter is known right after", () => {
-  const st = fresh(); st.firstMibi = false; const p = podOf(st, "S01", ["coat"]); S.grow(st, p, {}, settings, T0); const r = S.instantGrow(st, settings, T0 + MIN); assert.equal(r.ok, true);
+  const st = fresh(); st.firstMibi = false; const p = podOf(st, "S01", ["coat"]); S.grow(st, p, settings, T0); const r = S.instantGrow(st, settings, T0 + MIN); assert.equal(r.ok, true);
   assert.deepEqual(r.mibi.read, chapters("S01"));
 });
 
@@ -65,7 +66,7 @@ test("B6 a founder with Hatch now: every chapter is known right after", () => {
 test("a founder of a species with a sealed chapter opens without it while it is shut, and with it when sealedOpen; the Incubator's chapters agree with the hatch", () => {
   const sealed = frameOf("S02").chapters.find((c) => c.sealed); assert.ok(sealed);
   for (const open of [false, true]) {
-    const s = { ...settings, sealedOpen: open }, st = fresh(); st.firstMibi = false; const p = podOf(st, "S02", []); S.grow(st, p, {}, s, T0);
+    const s = { ...settings, sealedOpen: open }, st = fresh(); st.firstMibi = false; const p = podOf(st, "S02", []); S.grow(st, p, s, T0);
     const all = chapters("S02"), want = open ? all : all.filter((c) => c !== sealed.id);
     assert.deepEqual(known(st, "S02", s, T0 + 60 * MIN), want, "sealedOpen " + open + ": the chapters the bud shows known when ready");
     const o = S.openBud(st, null, s, T0 + 60 * MIN); assert.deepEqual(o.mibi.read, want, "the hatch agrees");
@@ -111,7 +112,7 @@ test("N5 a save with digit names: renamed in id order, the references follow, an
   const once = JSON.stringify(st); S.normalize(st); assert.equal(JSON.stringify(st), once, "idempotent");
 });
 test("N6 the three callers draw as drawName does", () => {
-  const st = fresh(); const names = []; for (let i = 0; i < 3; i++) { const p = podOf(st, "S01", chapters("S01")); st.firstMibi = false; S.grow(st, p, {}, settings, T0); names.push(S.openBud(st, null, settings, T0 + 60 * MIN).mibi.name); }
+  const st = fresh(); const names = []; for (let i = 0; i < 3; i++) { const p = podOf(st, "S01", chapters("S01")); st.firstMibi = false; S.grow(st, p, settings, T0); names.push(S.openBud(st, null, settings, T0 + 60 * MIN).mibi.name); }
   S.seedAdults(st, "S01", 5, 2, settings); names.push(...st.mibis.map((m) => m.name)); S.seedSiblings(st, "S01", 9, settings); names.push(...st.mibis.slice(2).map((m) => m.name));   // the three hatched ones wait in their capsules
   const ref = S.freshSt("w1", 1, T0); assert.deepEqual(names, names.map(() => S.drawName(ref)), "the same sequence"); assert.equal(new Set(names.map(S.nameKey)).size, names.length);
 });
@@ -209,14 +210,6 @@ test("need(): a ready portrait is counted apart from the walk crates: alone, the
   const fake = (n) => Array.from({ length: n }, (_, i) => ({ id: "x" + i, idd: 0, read: [], g: "meadow" })); st.tray = fake(2); assert.equal(S.need(st, sv, settings, {}, 1).text, "A portrait waits in the Bay", "a portrait before the pods"); st.tray = [];
   for (const w of [W.notice, W.noticeOne, P.notice]) assert.ok(!/\d/.test(w) && w.split(" ").length <= 8, w);
 });
-test("need(): a pod that cannot yet grow or be read says what is short, with no dot", () => {
-  const st = fresh(); st.firstMibi = false; const sv = { v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], with: null, tier: 1, shield: 3 };
-  const p = podOf(st, "S01", ["coat"]); st.e = 0; st.s = 0;
-  const c = S.growCost(st, {}, settings);
-  const short = S.need(st, sv, settings).text; assert.match(short, /^An? Loika pod needs more (⚡ ❀|⚡|❀)$/, "the icons that are short, no figure"); assert.ok(!/·|\d/.test(short));
-  st.e = 99; st.s = 99; assert.match(S.need(st, sv, settings).text, /^An? Loika pod, ready to incubate$/); void c; void p;
-});
-
 // ---- 10. sitting order ----
 import * as T from "../src/sitting.mjs";
 test("poses are offered in the frame's habit order, however they were seen", () => {
@@ -283,7 +276,7 @@ test("W1 every habit of every frame has its words in habitat.json strings.watchH
 
 // ---- 7. Incubate and Hatch now (T-20261016-219; results/incubate-and-hatch-now-game-text.md §1, §4) ----
 const hatchLog = (st, m, spend) => `T${st.turn + 1} · Opened now · ${m.name} · ${frameOf(m.species).species.name} · juvenile · in its capsule · ${spend}`;
-const twin = (cross = false) => { const st = cross ? crossed() : fresh(); if (!cross) { st.firstMibi = false; S.seedAdults(st, "S01", 5, 1, settings); S.grow(st, podOf(st, "S01", ["coat"]), {}, settings, T0); } return st; };
+const twin = (cross = false) => { const st = cross ? crossed() : fresh(); if (!cross) { st.firstMibi = false; S.seedAdults(st, "S01", 5, 1, settings); S.grow(st, podOf(st, "S01", ["coat"]), settings, T0); } return st; };
 for (const cross of [false, true]) {
   test(`T-219 case ${cross ? 2 : 1}: Hatch now on ${cross ? "a bred" : "a founder's"} bud pays once, ends the wait and opens it into her capsule, as Open does, with one log line`, () => {
     const a = twin(cross), b = twin(cross), now = T0 + MIN, cost = S.instantGrowCost(a, settings, now), e0 = [a.e, a.d, a.s], log0 = a.log.length, n0 = a.mibis.length;
@@ -309,10 +302,10 @@ test("T-219 case 4: refusals keep the rules, with the new words: nothing is spen
   const st = twin(), s0 = [st.e, st.d, st.s]; st.s = 0; const log0 = st.log.length, n0 = st.mibis.length, bud = st.bud;
   const no = S.instantGrow(st, settings, T0 + MIN); assert.equal(no.ok, false); assert.match(no.msg, /^Open now · /); assert.deepEqual([st.s, st.mibis.length, st.bud, st.log.length], [0, n0, bud, log0]); void s0;
   // Incubate with a bud in the chamber
-  const p2 = podOf(st, "S01", ["coat"]); st.s = 99; st.caps.fill({ kind: "founder", species: "S01", start: T0, minutes: 5, read: [] }, 1); const busy = S.grow(st, p2, {}, settings, T0); assert.deepEqual([busy.ok, busy.msg], [false, "Incubate · the incubator is busy"]);
+  const p2 = podOf(st, "S01", ["coat"]); st.s = 99; st.caps.fill({ kind: "founder", species: "S01", start: T0, minutes: 5, read: [] }, 1); const busy = S.grow(st, p2, settings, T0); assert.deepEqual([busy.ok, busy.msg], [false, "Incubate · the incubator is busy"]);
   // a full Vivarium stops neither Incubate nor Open: she waits in her capsule
   const f = fresh(); f.firstMibi = false; S.seedAdults(f, "S01", 5, S.roomCount(f, settings) * S.ROOM, settings); assert.equal(S.vivFull(f, settings), true);
-  const p3 = podOf(f, "S01", ["coat"]), nb = S.grow(f, p3, {}, settings, T0); assert.equal(nb.ok, true);
+  const p3 = podOf(f, "S01", ["coat"]), nb = S.grow(f, p3, settings, T0); assert.equal(nb.ok, true);
   const op = S.openBud(f, null, settings, T0 + 20 * MIN); assert.equal(op.ok, true); assert.equal(S.inCapsule(f, op.mibi), true); assert.equal(f.bud, null);
 });
 test("T-219 case 5: with every place full Hatch now still hatches, pays once and the young waits in her capsule", () => {

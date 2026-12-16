@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, podGenome } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
+import { knownPod } from "./fixtures/known-pod.mjs";
 import { incubatorBuild as incubatorBuildUnchecked, knownChapters } from "../src/views/incubator-props.mjs";
 const incubatorBuild = lineCased(incubatorBuildUnchecked, "incubator");   // every body it builds goes through assertLineCase (report mode)
 
@@ -35,7 +36,7 @@ const SPECIES = readdirSync(framesDir).filter((f) => f.startsWith("species-")).m
 
 function world(species = SPECIES[0]) {
   const st = S.freshSt("w1", 3, T0); S.normalize(st); st.e = 99; st.d = 99; st.s = 99; st.firstMibi = false;
-  S.seedPodFromGenome(st, podGenome(frameOf(species), 0), settings, T0); const p = st.tray[0]; S.skipIdentify(st, p);
+  S.seedPodFromGenome(st, podGenome(frameOf(species), 0), settings, T0); const p = st.tray[0]; knownPod(S, st, p);
   return { st, p };
 }
 const build = (st, ui = { inc: {} }, now = T0, lamp = "") => incubatorBuild({ st, settings, now, ui, lamp }, spec, pods);
@@ -49,7 +50,7 @@ test("an empty Incubator is the open, empty capsule: no pod, no stamp, no code; 
   st.tray.length = 0; const n = build(st).line; assert.deepEqual([n.ok, n.dim, n.need], [spec.strings.choose, true, spec.strings.noPods], "B1: no pods at home, Choose a pod stays on screen dimmed and the notice says why");
 });
 test("every wait is wall-clock time under the settings (loop audit 2, findings 6 and 7): scale 1 is unchanged, scale 10 divides the minutes, under a minute says so", () => {
-  const { st, p } = world(); assert.ok(S.grow(st, p, {}, settings, T0).ok);
+  const { st, p } = world(); assert.ok(S.grow(st, p, settings, T0).ok);
   const M = st.bud.minutes, fast = { ...settings, budScale: 10 };
   assert.equal(S.budMinutesLeft(st, settings, T0), Math.ceil(M - 1e-9), "scale 1: the game minutes, as before");
   assert.equal(S.budMinutesLeft(st, fast, T0), Math.ceil(M / 10 - 1e-9), "scale 10: a tenth of the minutes");
@@ -62,7 +63,7 @@ test("every wait is wall-clock time under the settings (loop audit 2, findings 6
 });
 
 test("a growing bud: the bar is floor(158 x progress) px, the time is 'ready in about {n} min' on the left wall, the sealed pod is inside; Hatch now and its price; ready: Open, the bar full (Hatch now is not offered on a ready bud)", () => {
-  const { st, p } = world(); const r = S.grow(st, p, {}, settings, T0); assert.ok(r.ok);
+  const { st, p } = world(); const r = S.grow(st, p, settings, T0); assert.ok(r.ok);
   const g = build(st, { inc: {} }, T0 + 1000);
   assert.equal(g.props.state, "growing"); assert.equal(g.line.ok, spec.strings.grow); assert.ok(g.line.price); assert.equal(g.props.regions.readyIn, "ready in about " + S.budMinutesLeft(st, settings, T0 + 1000) + " min", "the minutes left, owner ruling 3"); assert.equal(S.budMinutesLeft(st, settings, T0 + st.bud.minutes * 60_000 - 1), 1, "at least one minute");
   assert.equal(g.props.regions.capsule.barPx, Math.max(1, Math.floor(158 * S.budProgress(st, settings, T0 + 1000))), "the bar is lit from its first pixel"); assert.match(g.line.subject, /^an? /i, "the context is the pod, not the time");
@@ -75,7 +76,7 @@ test("a growing bud: the bar is floor(158 x progress) px, the time is 'ready in 
 });
 
 test("first-session scheme items 6 and 9: the growing line holds the bud, the time and the one rule line; the hatch line says who is new and ✓ is Meet {Name}", () => {
-  const { st, p } = world(); S.grow(st, p, {}, settings, T0);
+  const { st, p } = world(); S.grow(st, p, settings, T0);
   const mins = st.bud.minutes, g = build(st, { inc: {} }, T0 + 1000), cost = S.instantGrowCost(st, settings, T0 + 1000);
   assert.match(g.line.subject, /^an? .+ · ready in about \d+ min$/i, "name and time in the line"); assert.equal(g.line.need, spec.strings.rule.replace("{price}", S.priceText(cost.e, cost.d, cost.s)), "the rule line names the price");
   assert.ok(/Waiting is free/.test(g.line.need) && /by itself/.test(g.line.need));
@@ -85,7 +86,7 @@ test("first-session scheme items 6 and 9: the growing line holds the bud, the ti
   assert.equal(h.line.ok, "Meet " + m.mibi.name); assert.equal(h.line.subject, spec.strings.hatchFirst.replaceAll("{Name}", m.mibi.name), "the first mibi's line");
 });
 test("while Hatch now plays the chamber is already empty, and the screen keeps the bud it hatched: growing, the bar at its width, the time, the stamp and the line as they were", () => {
-  const { st, p } = world(); S.grow(st, p, {}, settings, T0); const now = T0 + 1000, B = st.bud, was = build(st, { inc: {} }, now);
+  const { st, p } = world(); S.grow(st, p, settings, T0); const now = T0 + 1000, B = st.bud, was = build(st, { inc: {} }, now);
   const grow = { known: knownChapters(st, B, settings, now), cost: S.instantGrowCost(st, settings, now), need: was.line.need, progress: S.budProgress(st, settings, now), left: S.budMinutesLeft(st, settings, now), bud: B, until: now + 580 };
   assert.equal(S.instantGrow(st, settings, now).ok, true); assert.equal(st.bud, null);
   const mid = build(st, { inc: { grow } }, now + 100); assert.equal(mid.props.state, "growing"); assert.deepEqual(mid.props.regions.capsule, was.props.regions.capsule); assert.deepEqual(mid.line, was.line); assert.equal(mid.props.regions.readyIn, was.props.regions.readyIn);
@@ -94,7 +95,7 @@ test("while Hatch now plays the chamber is already empty, and the screen keeps t
 });
 
 test("every state is plain JSON, names no rectangle, and fits the 32 KiB budget; the hatch names the opened pod, the cracks and the relit juvenile", () => {
-  const { st, p } = world(); S.grow(st, p, {}, settings, T0);
+  const { st, p } = world(); S.grow(st, p, settings, T0);
   for (const now of [T0 + 1000, T0 + st.bud.minutes * 60_000 + 10_000]) {
     const b = build(st, { inc: {} }, now), s = JSON.stringify(b.props); assert.deepEqual(validate(b.props, schema), [], "validates");
     assert.ok(s.length < 24_000, "props " + s.length); assert.ok(!/"(rect|x|y|w|h)":/.test(s));
@@ -109,7 +110,7 @@ test("every state is plain JSON, names no rectangle, and fits the 32 KiB budget;
 
 // the pictures the capsule asks for: the masters of the room view by id and size, the cache ids of the relit pictures (architect-rulings 3), and the glass
 test("the capsule's pictures: every layer is a placed master of the room view's size, the relit pod's id is relit:{species}:{variant}:{light}:{w}x{h}:v{recipe}, the glass is drawn in code along the interior", () => {
-  const { st, p } = world(); S.grow(st, p, {}, settings, T0); const e = build(st, { inc: {} }, T0 + 1000), C = e.props.regions.capsule, sl = (id) => e.requests.find((r) => r.id === id);
+  const { st, p } = world(); S.grow(st, p, settings, T0); const e = build(st, { inc: {} }, T0 + 1000), C = e.props.regions.capsule, sl = (id) => e.requests.find((r) => r.id === id);
   for (const id of [e.props.regions.room.day, e.props.regions.room.dusk, C.interior.day, C.interior.dusk, C.shell.day, C.shell.dusk, C.door, C.bar, C.seal]) assert.equal(sl(id).kind, "slot", id);
   assert.deepEqual(sl(C.shell.day).size, [530, 532]); assert.deepEqual(sl(e.props.regions.room.day).size, [1024, 522]);
   assert.equal(C.glass.split(":")[0], "capsule-glass-closed-530x532"); assert.equal(sl(C.glass).kind, "slot");
@@ -120,7 +121,7 @@ test("the capsule's pictures: every layer is a placed master of the room view's 
 // L3: the hatch draws the mibi at the stage it has now, and the meet after it draws the same mibi (one stand picture, one request), whatever the world's adult turns; the hatch's picture is that stand relit at 146 tall
 test("the hatch's juvenile is the meet's mibi: its source request is the incubator view's stand at 304 x 312 (the figure 146 tall), relit once", () => {
   for (const adultTurns of [2, 0]) {
-    const cfg = { ...settings, adultTurns }, { st, p } = world(); const r = S.grow(st, p, {}, cfg, T0); assert.ok(r.ok);
+    const cfg = { ...settings, adultTurns }, { st, p } = world(); const r = S.grow(st, p, cfg, T0); assert.ok(r.ok);
     const now = T0 + st.bud.minutes * 60_000 + 10_000, o = S.openBud(st, {}, cfg, now); assert.ok(o.ok);
     const hatch = { mibi: o.mibi.id, species: o.mibi.species, code: o.mibi.code, read: o.mibi.read, kind: "founder", parents: null };
     const inc = incubatorBuild({ st, settings: cfg, now, ui: { inc: { hatch } }, lamp: "" }, spec, pods), J = inc.props.regions.juvenile, relit = inc.requests.find((x) => x.id === J.picture);
@@ -133,6 +134,6 @@ test("R6 the Vivarium full holds nothing back: Choose a pod, Hatch now and Open 
   const full = (st) => { st.mibis = Array.from({ length: S.roomCount(st, settings) * S.ROOM }, (_, i) => ({ id: 900 + i, room: i >> 3, slot: i & 7, bay: i, released: false })); };
   assert.deepEqual([spec.strings.full, spec.strings.fullPlate, spec.strings.noBay], [undefined, undefined, undefined], "the full words left the Incubator's spec");
   { const { st } = world(); full(st); const e = build(st); assert.deepEqual([e.line.ok, e.line.dim, e.line.need], [spec.strings.choose, undefined, null], "empty: Choose a pod acts, with pods on the shelf"); }
-  { const { st, p } = world(); S.grow(st, p, {}, settings, T0); const free = build(st).line; full(st); const g = build(st).line; assert.deepEqual([g.dim, g.need], [free.dim, free.need], "Hatch now is the same line");
+  { const { st, p } = world(); S.grow(st, p, settings, T0); const free = build(st).line; full(st); const g = build(st).line; assert.deepEqual([g.dim, g.need], [free.dim, free.need], "Hatch now is the same line");
     S.skipBud(st, settings, "ready"); const r = build(st).line; assert.deepEqual([r.ok, r.dim, r.need], [spec.strings.open, undefined, null], "the ready bud's Open is not held"); }
 });
