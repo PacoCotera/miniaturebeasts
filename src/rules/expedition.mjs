@@ -38,7 +38,7 @@ import { press_action, press_rest_slice } from './press.mjs';
 import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { DOCK_SAY_BROKEN } from '../data/dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
-import { status_fill, status_clock, goal_fill } from './status.mjs';
+import { status_fill, status_clock, goal_fill, status_hold_fruit } from './status.mjs';
 import { walk_arrive, walk_dir_of } from './walk.mjs';
 import { walk_check } from '../state/edge.mjs';
 import { edge_landing, edge_refusal_message } from '../state/edge.mjs';
@@ -235,6 +235,7 @@ function cross_edge(game, world, dir) {
   // a crossing is a map action: the pods fall in the place across, before he comes down into it
   dark_check(game, world.lv[verdict.slot], 1);
   arrive(game, world, verdict.land, dir, along);
+  status_hold_fruit(game, world.lv[game.slot]);   // the crossing returns before the press's own hold: the tile he crossed on is the one remembered
   game_emit(game, EV_CROSSED, from, game.cell);
 }
 
