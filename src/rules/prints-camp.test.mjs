@@ -46,7 +46,7 @@ function camped(g) {
   expedition_press(g, world, ACT_CONFIRM);   // into the place: what the night left lies round the camp
 }
 
-const notes_of = (g, kind) => Array.from({ length: g.note_n }, (_, k) => g.note_kind[k]).filter((k) => k === kind).length;
+const line_of = (g, kind) => (g.msg_kind === kind ? 1 : 0);
 const paws = (g) => {
   const out = status_new();
   prints_marks(out, g, world.lv[g.slot]);
@@ -61,7 +61,7 @@ test('a camp on her way: prints lie within the ring, a line says so, and a print
   const camp = g.trip.camp;
   assert.ok(camp.count > 0, 'the flag of seed 1 lies on a wild one\'s way');
   assert.equal(camp.days, g.days);
-  assert.equal(notes_of(g, MSG_MORNING_FIND), 1);
+  assert.equal(line_of(g, MSG_MORNING_FIND), 1);
   for (let k = 0; k < camp.count; k++) assert.ok(cheb(camp_tile(camp, k) % 64, (camp_tile(camp, k) / 64) | 0, flag_x, flag_y) <= CAMP_RING);
   const before = paws(g);
   g.trip.camp.count = 0;
@@ -95,7 +95,7 @@ test('a camp off every way leaves none and no line', () => {
   camped(g);
   assert.equal(g.trip.camp.cell, g.cell);
   assert.equal(g.trip.camp.count, 0);
-  assert.equal(notes_of(g, MSG_MORNING_FIND), 0);
+  assert.equal(line_of(g, MSG_MORNING_FIND), 0);
 });
 
 test('a place where no wild one is named leaves none and no line', () => {
@@ -103,7 +103,7 @@ test('a place where no wild one is named leaves none and no line', () => {
   g.night.named.fill(0);   // the start place names the Loikas it shows at first sight: here none is met
   camped(g);
   assert.equal(g.trip.camp.count, 0);
-  assert.equal(notes_of(g, MSG_MORNING_FIND), 0);
+  assert.equal(line_of(g, MSG_MORNING_FIND), 0);
 });
 
 test('a night that passed where he stood leaves none: the find lies on its own morning only', () => {

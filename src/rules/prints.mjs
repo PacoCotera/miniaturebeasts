@@ -15,7 +15,7 @@ import {
   PRINT_SAY_YDAY, PRINT_SAY_BOLTED, PRINT_SAY_WENT, PRINT_SAY_LEFT, PRINT_SAY_FRESH, PRINT_SAY_CAMP,
 } from '../data/prints.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY } from '../data/creatures.mjs';
-import { DAY_PART_N, PART_DAWN, PART_MORNING, PART_AFTERNOON, PART_DUSK, PART_NIGHT, NOTE_PRI_DAY } from '../data/day.mjs';
+import { DAY_PART_N, PART_DAWN, PART_MORNING, PART_AFTERNOON, PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { FEAT_MARK } from '../data/pieces.mjs';
 import { HAB_NONE, HAB_SLEEP, GOT_PLACE } from '../data/habit.mjs';
@@ -25,7 +25,7 @@ import { BOOK_PRINTS } from '../data/log.mjs';
 import { EV_READ_PRINTS, MSG_MORNING_FIND } from '../data/codes.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { haunt_put, haunt_to_put } from '../state/haunt.mjs';
-import { game_here, game_emit, game_press_start, game_note_add } from '../state/game.mjs';
+import { game_here, game_emit, game_press_start, game_set_msg } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { camp_set, camp_add, camp_made, camp_id, camp_site, camp_night, camp_tile } from '../state/camp.mjs';
 import { night_read_has, night_read_add, night_rec_set, night_is_named } from '../state/night.mjs';
@@ -282,7 +282,7 @@ export function camp_find_arrive(game, lv) {
   camp_made(camp);
   if (lv.cw.sites.count === 0) sites_walkable(lv.cw, lv);   // a place taken up from a save: its sites are made when the creatures need them
   camp_find_make(game, lv);
-  if (camp.count > 0) game_note_add(game, { kind: MSG_MORNING_FIND, first: 0, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  if (camp.count > 0) game_set_msg(game, MSG_MORNING_FIND, 0, 0);
 }
 
 // The prints the find lists while it lies: the camp's place on its own morning, until the morning ends. Each is the wild one's print
