@@ -136,16 +136,22 @@ export function follow_told_tile(game, id) {
 }
 
 // The Loika the goal follows: her id, or -1 when none is met (or all met have gone home). A sleeper in her pod comes first, and a fed
-// Loika he follows while her pod is not taken (her line is never displaced). Then the one whose habit plays (follow_told). Then the one he
-// follows (faced, watched or noted) while she is unfed and on the screen: no other Loika takes the line from her. Else the unfed Loika on
-// the screen nearest to him; else the old rule.
+// Loika he follows while her pod is not taken (her line is never displaced). Then the one whose habit plays (follow_told), unless an
+// unfed Loika in the picture holds the line: it stays hers (to feed her, or the fruit line for her) until she is fed or leaves the picture.
+// The holder is the one he follows (faced, watched or noted) while she is unfed and on the screen: no other Loika takes the line from her.
+// Else the unfed Loika on the screen nearest to him; else the old rule.
 export function follow_best(game, lv = null) {
   const sleeper = follow_sleeper(game);
   if (sleeper >= 0) return sleeper;
+  const holder = follow_holder(game, lv);
   const told = follow_told(game);
-  if (told >= 0) return told;
+  if (told >= 0 && !(holder >= 0 && follow_on_screen(game, holder) === 1)) return told;
+  return holder;
+}
+
+// The Loika that holds the line when no tell takes it.
+function follow_holder(game, lv) {
   const kept = follow_kept(game, game.her.follow, lv);
-  if (kept === 1 && game.night.fed[game.her.follow] !== 0) return game.her.follow;
   if (kept === 1) return game.her.follow;
   const seen = follow_screen(game);
   if (seen >= 0) return seen;

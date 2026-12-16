@@ -130,3 +130,26 @@ test('tell_away: no "keep still" is dropped while a Loika whose habit plays is i
   game_here(g).cr_y[0] = 16;                      // off the picture
   assert.equal(follow_tell_away(g, MSG_HAB_TELL), 1);
 });
+
+test('a tell does not take the line from an unfed Loika in the picture; it does once she is fed or has left the picture', () => {
+  const g = game_new();
+  game_set_phase(g, PHASE_PLACE);
+  game_set_pos(g, 4, 4);
+  game_cr_add(g, cr_spec({ id: 40, x: 6, y: 4, drive: 100 }));   // in the picture
+  game_cr_add(g, cr_spec({ id: 41, x: 12, y: 4, drive: 100 }));  // her tell plays off the picture
+  night_met_add(g.night, 40, 1);
+  night_met_add(g.night, 41, 2);
+  game_seen_lift(g, 6, 4);
+  follow_set(g, 40);
+  game_here(g).cr_hab[1] = 1;
+  game_told_put(g, 41, 1);
+  assert.equal(follow_best(g), 40, 'unfed and in the picture: the line stays hers');
+  game_here(g).cr_x[0] = 4;
+  game_here(g).cr_y[0] = 16;   // she leaves the picture: the tell takes the line
+  assert.equal(follow_best(g), 41);
+  game_here(g).cr_x[0] = 6;
+  game_here(g).cr_y[0] = 4;
+  assert.equal(follow_best(g), 40);
+  night_fed_add(g.night, 40);   // fed: the tell takes it
+  assert.equal(follow_best(g), 41);
+});
