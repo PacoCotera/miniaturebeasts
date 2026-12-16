@@ -42,6 +42,7 @@ export function openNursery(h, opts = {}) {
   p.order = savedOrder(h);
   const rows = rowsOf(h), k = opts.pod ? rows.findIndex((r) => r.ids.includes(opts.pod)) : -1;
   p.ring = entryRing(opts, k, rows.length); p.first = 0;
+  for (const q of h.st.tray) q.seen = 1;   // the shelf shows every pod: none is new any more (the room's line says "new" only for a pod this has not shown)
   h.goto("pods");
   if (opts.pod && k >= 0 && opts.open) openPod(h, rows[k]);
 }

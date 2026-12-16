@@ -729,7 +729,8 @@ export function readCost(st, p, chapterId, settings = DEFAULT_SETTINGS) {
   return price((half ? Math.ceil(n / 2) : n) * PRICE.readTrait, settings);
 }
 // A glint: this chapter of the species has been read on some pod, this pod's chapter is unread, and this pod
-// carries a look not yet seen in that species. It says "new here", never what. (The goal's read step and a pod's goal traits still ask it; no screen shows it.)
+// carries a look not yet seen in that species. It says "new here", never what.
+// Only the goal's read rule and a pod's goal traits ask it now; no screen shows it.
 export function glint(st, p, chapterId) {
   if (!p.idd || p.read.includes(chapterId)) return false;
   const fr = frameFor(p), ch = fr && chapterOf(fr, chapterId); if (!ch || !p.genome) return false;
