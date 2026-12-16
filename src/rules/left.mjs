@@ -203,7 +203,7 @@ function nearest_stand(game, lv, walk) {
 }
 
 // How many steps along the walking route the fruit line looks ahead for its side word (owner 12-16: the first step flips at a corner he steps over).
-const AHEAD = 4;
+const AHEAD = 3;
 
 // The compass side from him to the tile AHEAD steps along the walking route toward tile (col, row) (the tile itself when the route is
 // shorter), or `fallback` when no step is found.
