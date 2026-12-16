@@ -1,4 +1,4 @@
-// Bakes the sign her prints are drawn as on a place's tile (internal issue 210): the reference's PAWS (index.html f901589 :6293, two bone
+// Bakes the sign her prints are drawn as on a place's tile (internal issue 210): the reference's PAWS (index.html f901589 :6293, two paws, earth brown
 // paws, 16 x 15, each the page's ICON.paw at :4673) and its two fades (PAWS_AGED :6298: older loses every fourth pixel, faint every other
 // one), saved as source pictures in assets/pieces/.
 // usage: node tools/bake-paws.mjs        writes the sources pieces/paws_0, _1 and _2 (0 fresh, 1 older, 2 faint) and their manifest rows
@@ -10,7 +10,7 @@ const PAWS_W = 16;
 const PAWS_H = 15;
 const PAW_W = 9;
 const PAW_H = 9;
-const BONE = [0xff, 0xf8, 0xe6];   // the page's C.bone, the colour nearest #fff8e6
+const EARTH = [0x66, 0x43, 0x30];   // the track's ink, earth brown #664330 (art director's pick, 2026-12-16); walk palette entry 104
 const FRESH = 0;
 const OLDER = 1;
 const FAINT = 2;
@@ -63,9 +63,9 @@ function paws_picture(set, age) {
     for (let x = 0; x < PAWS_W; x++) {
       if (set[y * PAWS_W + x] === 0 || fades(age, x, y)) continue;
       const at = (y * PAWS_W + x) * 4;
-      data[at] = BONE[0];
-      data[at + 1] = BONE[1];
-      data[at + 2] = BONE[2];
+      data[at] = EARTH[0];
+      data[at + 1] = EARTH[1];
+      data[at + 2] = EARTH[2];
       data[at + 3] = 255;
     }
   }
@@ -78,7 +78,7 @@ const set = paws_make();
 const made = [FRESH, OLDER, FAINT].map((age) => ({
   row: {
     name: `pieces/paws_${age}`, origin: 'rewrite', path: 'tools/bake-paws.mjs', made: 'taken from the reference\'s drawing',
-    by: `tools/bake-paws.mjs: the page's PAWS (two ICON.paw('bone'), 16 x 15, index.html f901589 :6293), ${AGE_SAID[age]}`,
+    by: `tools/bake-paws.mjs: the page's PAWS (two ICON.paw, 16 x 15, in earth brown #664330, index.html f901589 :6293), ${AGE_SAID[age]}`,
     desk: 'art', sign: 'none', licence: 'ours',
   },
   picture: paws_picture(set, age),
