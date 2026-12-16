@@ -11,13 +11,11 @@ import { withSeals } from "./fixtures/sealed.mjs";
 import * as S from "../src/state.mjs";
 import { fieldGuide } from "../src/library.mjs";
 import { specimenSpecies, newLooksOf, libraryOf, specimenInput, warmLibrary, STARTER } from "../src/views/specimen-props.mjs";
-import { homeBuild, setLibrary } from "../src/views/home-props.mjs";
 import { specimenId, clearSpecimens, renderCount } from "../src/specimen-cache.mjs";
 
-setLibrary(libraryOf);   // the host registers it
 const here = path.dirname(fileURLToPath(import.meta.url)), framesDir = path.resolve(here, "../../species/frames/language"), specs = path.resolve(here, "../../ui/specs/station");
 setFrames(withSeals(readdirSync(framesDir).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.join(framesDir, f), "utf8")))));
-const J = (f) => JSON.parse(readFileSync(path.join(specs, f), "utf8")), spec = J("home.json"), frameSpec = J("frame.json");
+const J = (f) => JSON.parse(readFileSync(path.join(specs, f), "utf8")), spec = J("home.json");
 const settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 2 }, T0 = 1_000_000;
 const world = () => { const st = S.freshSt("w1", 3, T0); S.normalize(st); st.firstMibi = false; return st; };
 const total = (st, id) => { const g = fieldGuide(st, id, settings); return g.foundCurrent + g.unseen; };
@@ -71,8 +69,6 @@ test("the Library region of Home's props: the specimen's id and its four levels,
   const n = newLooksOf(st, "S01", settings).size; assert.equal(r.new, `${n} new`); assert.equal(r.glints.length, Math.min(8, n));
   for (const [x, y] of r.glints) assert.ok(x >= 12 && x <= 344 - 12 && y >= 12 && y <= 362 - 12, "a bead keeps off the edge");
   st.libSeen = S.libSnapshot(st); const z = libraryOf(st, settings, spec); assert.equal(z.region.glints.length, 0); assert.ok(!("new" in z.region)); assert.equal(z.region.picture, r.picture, "opening the Library re-renders nothing: the looks are the same");
-  const b = homeBuild({ st, sv: { v: 8, seed: 7, wid: "w1", turn: 3, bay: [], mibis: [], carried: [], tier: 1, shield: 3 }, settings, docked: true, ui: {}, focus: null, time: 12 * 3600, date: { y: 2026, m: 9, d: 17 }, now: Date.now() }, spec, frameSpec);
-  assert.deepEqual(b.props.regions.library, z.region); assert.ok(b.requests.some((x) => x.kind === "specimen") && b.requests.some((x) => x.kind === "star"));
 });
 test("a new look is a new id: the props keep showing the last specimen until the warm has made the new one, and nothing else re-renders the picture", () => {
   clearSpecimens(); const st = world(); S.seedAdults(st, "S01", 5, 1, settings); warmLibrary(st, settings);
@@ -80,10 +76,6 @@ test("a new look is a new id: the props keep showing the last specimen until the
   const t = frameOf("S01").chapters.flatMap((c) => c.traits).find((x) => x.id === "efficiency"), un = t.looks.find((l) => !S.guideLooks(st, "S01", t.id).includes(l));
   if (un) { S.guideAdd(st, "S01", t.id, [un]); assert.equal(libraryOf(st, settings, spec).region.picture, a, "a miss shows the last specimen"); assert.equal(renderCount(), n0, "and renders nothing"); const id = warmLibrary(st, settings); assert.ok(id && id !== a); assert.equal(libraryOf(st, settings, spec).region.picture, id); }
 });
-test("a cold cache: building Home's props renders nothing and (its 50 ms limit is station/perf/specimen-props.perf.mjs); the starter's empty form shows once it is made; with nothing made at all the region is empty", () => {
-  clearSpecimens(); const st = world(); S.seedAdults(st, "S01", 5, 3, settings); const n0 = renderCount();
-  const t0 = performance.now(); const b = homeBuild({ st, sv: { v: 8, seed: 7, wid: "w1", turn: 3, bay: [], mibis: [], carried: [], tier: 1, shield: 3 }, settings, docked: true, ui: {}, focus: null, time: 12 * 3600, date: { y: 2026, m: 9, d: 17 }, now: Date.now() }, spec, frameSpec), ms = performance.now() - t0;
-  assert.equal(renderCount(), n0, "a Home build renders nothing"); console.log(`# a cold-cache Home build: ${ms.toFixed(1)} ms, ${renderCount() - n0} renders`);
-  assert.ok(b.props.regions.library.picture || Object.keys(b.props.regions.library).length === 0);
+test("a cold cache: the starter's empty form shows once it is made; with nothing made at all the region is empty", () => {
   const e = world(); clearSpecimens(); warmLibrary(e, settings); const r = libraryOf(e, settings, spec).region; assert.equal(r.species, "S01"); assert.equal(r.genome, "Loika genome"); assert.ok(!("new" in r)); assert.deepEqual(r.glints, []);
 });

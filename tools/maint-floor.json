@@ -152,7 +152,7 @@
  },
  "station": {
   "long_units": {
-   "count": 166,
+   "count": 165,
    "offenders": [
     "exploration/src/gen7/adapt7.mjs adaptCell",
     "exploration/src/gen7/decor.mjs createDecor",
@@ -296,7 +296,6 @@
     "station/src/views/bench-props.mjs benchBuild",
     "station/src/views/habitat-props.mjs habitatBuild",
     "station/src/views/holds-props.mjs holdsView",
-    "station/src/views/home-props.mjs homeBuild",
     "station/src/views/home-props.mjs livingOf",
     "station/src/views/incubator-props.mjs incubatorBuild",
     "station/src/views/library-props.mjs closeBuild",
@@ -323,7 +322,7 @@
    ]
   },
   "cognitive": {
-   "count": 531,
+   "count": 530,
    "offenders": {
     "core/lint.mjs blank": "",
     "core/lint.mjs check": "",
@@ -778,7 +777,6 @@
     "station/src/views/habitat-props.mjs modulesOf": "",
     "station/src/views/holds-props.mjs holdsView": "",
     "station/src/views/home-props.mjs curlOfMibi": "",
-    "station/src/views/home-props.mjs homeBuild": "",
     "station/src/views/home-props.mjs livingOf": "",
     "station/src/views/home-props.mjs mibiPictureOf": "",
     "station/src/views/home-props.mjs restOf": "",

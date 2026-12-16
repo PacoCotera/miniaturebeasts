@@ -13,8 +13,6 @@ import { camOffset, camFromOffset, panFor, nameBelow } from "../lineage.mjs";
 const cellSpecies = (target) => (typeof target === "string" && target.startsWith("cell.") && frameIds().includes(target.slice(5)) ? target.slice(5) : null);
 // The ring moved to a cell (the face says `cell.<SNN>`): the Library keeps its species.
 export function focus(h, target) { const id = cellSpecies(target); if (id) h.ui.lib.l1 = id; }
-// A way in that names a species (Home's Library bezel): Level 1 with the ring on it.
-export function openAt(h, id) { if (id && frameIds().includes(id)) h.ui.lib.l1 = id; h.goto("library"); }
 // Level 2 of a met or found species, in `sheet` (library.json l2.focus.initial: the ring on ui.lib.l2[species], else the first open chapter): Level 1's ✓ and "Open the guide" (Pods' figure, the card's species word).
 // Level 1's ring is put on it too, so ← lands there. An unmet species has no Level 2: nothing happens.
 export function openSpecies(h, id) {

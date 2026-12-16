@@ -141,10 +141,9 @@ test("begin: the frame leaves the slot, the crate goes to the bay, the mibi is m
 test("the crate: the lamp fills with the start and the rule; in the first build the wait alone binds; ready at the later of the wait and the landing; the bay lamp goes amber", () => {
   const st = world(1), m = walked(st, st.mibis[0]); T.devGrantSitting(st, T0); const c = T.beginSitting(st, m, "calm", "wood", settings, T0).crate, sv = { bay: [] };
   const at = (ms, s = settings) => T.crateState(c, s, T0 + ms);
-  assert.equal(T.crateLamp(c, settings, T0), 0); assert.equal(T.crateLamp(c, settings, T0 + 1.5 * H), 0.5); assert.equal(at(H), "filling"); assert.equal(T.bayState(st, sv, settings, T0 + H).amber, false);
+  assert.equal(T.crateLamp(c, settings, T0), 0); assert.equal(T.crateLamp(c, settings, T0 + 1.5 * H), 0.5); assert.equal(at(H), "filling");
   assert.equal(T.openSittingCrate(st, c.id, settings, T0 + H).msg, "the crate is still filling");
   assert.equal(at(3 * H), "ready", "no portrait is painted in the first build: the wait alone binds"); assert.equal(T.crateLamp(c, settings, T0 + 3 * H), 1);
-  const bay = T.bayState(st, sv, settings, T0 + 3 * H); assert.deepEqual([bay.sitting, bay.total, bay.amber, bay.label], [1, 1, true, "Open the bay"]);
   // the rule is the developer's: a minute, or now, recomputed from the same start
   assert.equal(at(61000, { ...settings, sittingWait: "minute" }), "ready"); assert.equal(at(59000, { ...settings, sittingWait: "minute" }), "filling"); assert.equal(at(0, { ...settings, sittingWait: "now" }), "ready");
   assert.equal(T.sittingWaitMs(settings), 3 * H); assert.equal(T.sittingWaitMs({}), 3 * H, "three hours without a setting");
@@ -165,9 +164,8 @@ test("a painted portrait is a second wait: with the wait over and the painting n
 test("open the crate: the portrait is delivered, the crate leaves the bay, the mibi may not sit again, and a walk crate and a sitting crate share the lamp", () => {
   const st = world(1), m = walked(st, st.mibis[0]); T.devGrantSitting(st, T0); const c = T.beginSitting(st, m, "calm", "wood", settings, T0).crate;
   st.dock = { docked: true, at: T0 }; const sv = { bay: [{ id: "x1", n: 1, turn: 3, pods: [] }] }; st.bayHeld = sv.bay.slice();   // crossed at the dock
-  assert.equal(T.bayState(st, sv, settings, T0 + 4 * H).total, 2, "one walk crate and one sitting crate");
   const r = T.openSittingCrate(st, c.id, settings, T0 + 4 * H); assert.ok(r.ok); assert.equal(r.ribbon, m.name + "'s portrait"); assert.equal(m.portrait.state, "delivered"); assert.equal(m.portrait.at, T0 + 4 * H);
-  assert.deepEqual(st.sittingCrates, []); assert.equal(T.bayState(st, sv, settings, T0 + 4 * H).total, 1);
+  assert.deepEqual(st.sittingCrates, []);
   assert.match(T.openSittingCrate(st, c.id, settings, T0 + 4 * H).msg, /no such crate/);
   T.devGrantSitting(st, T0); assert.match(T.beginSitting(st, m, "calm", "wood", settings, T0).msg, /one sitting each/);
 });

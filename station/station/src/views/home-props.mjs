@@ -5,30 +5,17 @@ import * as S from "../state.mjs";
 import { frameOf, genomeDigest, restLowOf } from "../genome.mjs";
 import { movingIds, playable, movingFigure } from "../moving.mjs";
 import { standLook, placedAt, coatOf, coatMaster, COAT_TRAITS } from "../stands.mjs";
-import { asset as assetOf, manifest } from "../../../ui/assets.mjs";
+import { asset as assetOf } from "../../../ui/assets.mjs";
 import { ownLooks } from "../looks.mjs";
-import { layeredStand, standPictureId, standFigure, standVariant, curlFactor, curlPicture, curlOfStand, viewFigureHeight, viewFactor, factorPlace, factorPicture, inkBox } from "../layered-stand.mjs";
+import { layeredStand, standPictureId, standFigure, standVariant, curlPicture, curlOfStand, viewFigureHeight, viewFactor, factorPlace, factorPicture } from "../layered-stand.mjs";
 import { keyToken } from "../looks.mjs";
 import { sceneFactor, sittingKindScale, SCENE_OF_VIEW } from "../scale.mjs";
-import { goalWords, statusWords } from "./goal-words.mjs";
 import { lightOf } from "../light-curve.mjs";
 export { lightOf };   // the light of a moment (the day-cycle curve), where the views and the host look for it
-import { readyCrates, bayState } from "../sitting.mjs";
-import { roomRegion, roomData, shownRoom, bedOf } from "./room-props.mjs";
-import { layers, relitPod, podArea, bgOf } from "./capsule-props.mjs";
-import { fill, count, plural, capLine } from "./words.mjs";
+import { roomData, bedOf } from "./room-props.mjs";
+import { layers } from "./capsule-props.mjs";
 import { doesAt } from "../features.mjs";
 import * as C from "../care.mjs";
-import { req as reqOf, ph as phOf, slotAt } from "./requests.mjs";
-
-// The Library module's region and the request that makes its specimen (build spec 4.2) come from the specimen painter (views/specimen-props.mjs), which the host registers here: the painter stays out of what the intents import
-// (they are DOM-free and run as a Node program, intents.test.mjs), and a build with none registered shows the Library's placeholder.
-let library = () => ({ region: {}, request: null });
-export const setLibrary = (fn) => { library = fn; };
-// The species Home's Library module is for (specimen-props.mjs specimenSpecies, the starter's while nothing is found), which the host registers beside the painter; null with none registered: where ✓ on the Library bezel puts the Library's ring
-let speciesOfLibrary = () => null;
-export const setLibrarySpecies = (fn) => { speciesOfLibrary = fn; };
-export const librarySpecies = (st, settings) => speciesOfLibrary(st, settings);
 
 export const hash = (n) => (Math.imul(n + 1, 2654435761) >>> 0) % 65521;
 // A mibi's picture id carries its stage (a juvenile takes the art director's stand-in at its size when one is placed): mibi:<genome digest>:<juvenile|adult|elder>:<w>x<h>
@@ -115,25 +102,6 @@ export function curlOfMibi(st, mb, nap, slot, settings, light, view) {
 export const mibiReq = (req, st, mb, size, settings, light = "day", view = "default", pose = "anchor", k = 1) => { const p = mibiPictureOf(st, mb, size, settings, light, view, pose, k), name = poseName(pose), owed = typeof pose === "string" ? null : pose?.owed; return req({ kind: "mibi", id: p.id, mibi: mb.id, stage: p.stage, species: S.speciesOf(mb), size: p.size, ...(p.looks ? { looks: p.looks, view } : {}), ...(p.coat ? { coat: p.coat } : {}), ...(p.factor ? { factor: p.factor, master: p.master } : {}), ...(light === "day" ? {} : { light }), ...(name !== "anchor" ? { pose: name } : {}), ...(owed ? { owed } : {}) }); };
 // The request object itself (not only its id), for a variant made from it (mibiVariantReq)
 export const mibiRequest = (st, mb, size, settings, light = "day", view = "default") => { let r = null; mibiReq((q) => { r = q; return q.id; }, st, mb, size, settings, light, view); return r; };
-// The traveller's tile (home.json away, 64 x 64): the kind's own 48 x 48 stand, placed 1:1 (release 21d; the 144 x 152 stand was clipped to its feet in the tile)
-const AWAY_PLACE = [48, 48];
-const WORD_STAGE =(spec, st) => spec.strings.stages[st] ?? st;
-
-// m: { st, sv, settings, docked, ui: { meet }, focus: id | null, spec home.json, frame frame.json }; the need is state.mjs's needKey, the words are home.json's
-// The notice and the action of a need, from strings.needs. A count is spelled to the picture's most; above it the count is dropped.
-export function wordsOf(need, spec) {
-  if (!need) return { notice: "", action: null };
-  const N = spec.strings.needs[need.key]; if (!N) return { notice: "", action: null };   // a key home.json has no words for
-  const word = need.n != null && need.n >= 1 && need.n <= need.max ? count(need.n) : "";
-  let notice = need.n === 1 && N.noticeOne ? N.noticeOne : N.notice;
-  const vals = { count: word, name: need.name, a: need.a, species: need.species, first: need.nameA, second: need.nameB };
-  if (need.short && N.short) notice = N.short;
-  notice = fill(notice, vals).replace(/\s{2,}/g, " ").trim();
-  if (need.short) notice += " " + need.short;
-  const shortAction = need.short && N.shortAction ? fill(N.shortAction, vals) + " " + need.short : null;   // pair: the cross is short, so the ✓ word says what is missing (the ✓ still goes to Cross)
-  return { notice, action: shortAction ?? fill(N.actions ? N.actions[need.ring === "room.new" ? "add" : "make"] : N.action, vals) };   // full: Add a room or Make room by where its ✓ goes (state.needKey's ring)
-}
-
 // The living window's people, shared by Home's glass, Idle's painting and (later) the Vivarium's whole: the residents at home (a seed each, the face steps the walk), the carried set asleep on the bed when docked, and the bed's state and its picture by the light (the Companion's mark is not drawn: the bed's `mark` is always ""). R: the spec's regions (resident sizes, bed rect and sleepers); req/ph: the view's request makers.
 
 // The rest (the game designer's R1): awake or asleep by the Station time, a pure function over the whole household. Each sleep group settles and wakes across a window (rules.windowS) that opens at its light change, one
@@ -273,120 +241,4 @@ export function livingOf(m, R, req, ph, L) {
     sleepers,
   };
   return { residents, sleepers, bed, resters, ...(band?.max != null ? { travel: { max: band.max } } : {}) };
-}
-
-// ---- Home: the top bar's words, the line, the two windows and the four stations ----
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-// The bar's date and clock from the device's: date { y, m (0 to 11), d }, seconds of the day. "Sat 17 Oct" and "09:41".
-export const dateWords = ({ y, m, d }) => `${DAYS[new Date(Date.UTC(y, m, d)).getUTCDay()]} ${d} ${MONTHS[m]}`;
-export const clockWords = (secs) => { const h = Math.floor(secs / 3600) % 24, mm = Math.floor(secs / 60) % 60; return String(h).padStart(2, "0") + ":" + String(mm).padStart(2, "0"); };
-
-// The needs that hold, in the order of home.json strings.line.order (the facts of state.needKey's, one each; a soft need is not a need: the goal takes the line). portrait: a sitting crate is ready.
-export function homeNeeds(st, sv, settings, ui = {}, now = Date.now()) {
-  const out = [], cs = S.bayCrates(st, sv), art = (w) => S.aAn(w).split(" ")[0];
-  if (S.docked(st) && cs.length) out.push({ key: "crates", n: cs.length, max: 3, act: "cargo" });
-  if (S.budReady(st, settings)) out.push({ key: "budReady", act: "incubator" });
-  if (readyCrates(st, settings, now).length) out.push({ key: "portrait", act: "cargo" });
-  const meet = ui.meet != null ? S.mibiById(st, ui.meet) : null; if (meet) out.push({ key: "meet", name: meet.name, act: "meet" });
-  const cn = S.crossNeed(st, sv, settings); if (cn) out.push({ key: "pair", nameA: cn.a.name, nameB: cn.b.name, id: cn.a.id, short: cn.short, act: "cross" });   // two adults at home could cross: above new pods and a pod that can be incubated
-  const unseen = st.tray.filter((p) => !p.seen); if (unseen.length) out.push({ key: "newPods", n: unseen.length, max: 6, act: "pods" });
-  if (st.waiting.length) out.push({ key: "waitingPods", n: st.waiting.length, max: 6, act: "pods" });
-  const grow = couldIncubate(st, settings); if (grow) out.push({ key: "couldGrow", species: S.spName(grow), a: art(S.spName(grow)), act: "pods" });
-  return out;
-}
-// The pod that could be grown now (a seen pod on the shelf and a capsule free; growing is free), or null: needKey's couldGrow.
-function couldIncubate(st, settings) {
-  const p = st.tray.find((q) => q.seen); if (S.capsuleFree(st) < 0 || !p) return null;   // a pod the Nursery has not shown is a new pod first (needKey's order)
-  return p;
-}
-
-// The Vivarium window's people (build spec section 3): the residents at home that walk, at most five shown (rules.show.max, and what fits at 1x: home.json regions.resident.max; the mibi being met, ui.meet, always among them, then the fresh, then by who rests
-// last: views/home-props.mjs shownOf), in bay order; the rest stay in the props with shown false and the face walks them out; the picture of the light; the one event tag (ui.meet: born or grown up); the first mibi out on a trip in the away frame, its stand's figure at its world size.
-function glassOf(m, spec, frame, housed, requests) {
-  const { st, sv, settings } = m, R = spec.regions, light = m.light ?? "day", docked = !!m.docked, req = reqOf(requests);
-  const ph = phOf(req, "its master (station-layouts.md, The Vivarium: the whole)");
-  const meet = m.ui?.meet != null ? String(m.ui.meet) : null, room = shownRoom(st, m.ui?.meet ?? null), lw = livingOf({ st, sv, settings, docked, light, view: "home", noBed: true, room, time: m.time, now: m.now, restRules: m.restRules, rules: m.rules, ui: { meet }, arrived: m.arrived, motionSets: m.motionSets }, { resident: m.ui?.narrow && spec.narrow?.regions?.resident?.max != null ? { ...R.resident, max: spec.narrow.regions.resident.max } : R.resident, bed: { sleepers: { ink: { max: R.resident.asleep.ink } } } }, req, ph, frame.light);   // the upright phone's window (home.json narrow) holds fewer
-  const bayOf = new Map(housed.map((mb) => [String(mb.id), mb.bay]));
-  const residents = lw.residents.slice().sort((a, b) => bayOf.get(a.id) - bayOf.get(b.id));
-  const region = roomRegion(req, room, light, { st, now: m.now }), glass = { picture: region.base };
-  if (meet != null && residents.some((p) => p.id === meet)) glass.tag = meet;
-  const out = housed.slice().sort((a, b) => a.bay - b.bay).find((mb) => S.isAway(st, sv, mb));
-  if (out) { const size = AWAY_PLACE, p = mibiPictureOf(st, out, size, settings, light, "home"), fig = figureOf(st, out, size, settings, "home"); glass.away = { picture: mibiReq(req, st, out, size, settings, light, "home"), figure: fig ?? [0, 0, ...p.size] }; }
-  return { glass, residents, room: region, travel: lw.travel };
-}
-
-// m: { st, sv, settings, docked, ui, focus: id | null, time (seconds of the day), date { y, m, d }, now (ms), place, spec home.json, frame frame.json }
-export function homeBuild(m, spec, frame) {
-  const { st, sv, settings } = m, now = m.now ?? Date.now(), Sg = spec.strings, T = Sg.stations, docked = !!m.docked;
-  const needs = homeNeeds(st, sv, settings, m.ui ?? {}, now), requests = [];
-  // the stations: the lines and the lamp
-  const req = reqOf(requests), slot = (master, size) => slotAt(req, master, [0, 0, ...size], "its master (build spec section 9)");
-  const pods = (() => {
-    const n = st.tray.length, seen = new Set(st.tray.filter((q) => q.idd || st.knownIds.includes(S.speciesOf(q))).map((q) => S.speciesOf(q))), k = seen.size;
-    const amber = st.tray.some((p) => !p.seen);
-    const podSize = spec.regions.rackPod.size;   // the case's six slots: a pod in a slot is its layered rack pod (a species not yet known shows the unknown pod); a glint on a pod that has one
-    const wells = Array.from({ length: 6 }, (_, i) => { const q = st.tray[i]; if (!q) return { pod: "", glint: "" }; const sp = q.idd || st.knownIds.includes(S.speciesOf(q)) ? S.speciesOf(q) : null;
-      return { pod: req({ kind: "rackpod", id: `rackpod:${sp ?? "unknown"}`, species: sp, size: podSize }), glint: "" }; });
-    return { line1: n ? fill(T.pods.count, { n }) : T.pods.empty, line2: n && k >= 2 ? fill(T.pods.kinds, { k }) : "", lamp: amber ? "needsYou" : "off", slots: Math.min(n, 6), wells };
-  })();
-  const incubator = (() => {
-    const bud = st.bud, ready = S.budReady(st, settings), state = !bud ? "empty" : ready ? "ready" : "growing", name = bud ? S.spName(bud) : "", I = T.incubator, grow = !bud && couldIncubate(st, settings);
-    const left = state === "growing" ? S.budMinutesLeft(st, settings, now) : 0;   // the same minutes as the goal line, in the place it points to (note 9)
-    return { state, line1: state === "empty" ? I.empty : state === "growing" ? fill(I.growing, { Species: name }) : I.ready, line2: state === "empty" ? (grow ? I.canIncubate : "") : state === "growing" ? (left < 1 ? I.readyUnderMinute : fill(I.readyIn, { n: left })) : fill(I.species, { a: S.aAn(name).split(" ")[0], Species: name }), lamp: ready ? "needsYou" : "off", capsule: capsuleOf(req, spec.regions.incubator.capsule, state, bud, ready ? 1 : S.budProgress(st, settings, now)) };
-  })();
-  const companion = (() => {
-    const c = S.carriedIds(st, sv), id = c.includes(sv?.lead) ? sv.lead : c[0] ?? null, mb = id == null ? null : S.mibiById(st, id), C = T.companion, P = spec.regions.companion.plates, pr = docked ? S.probeNow(st, sv) : null;
-    const plates = pr ? { count: Math.min(pr.smax, P.max), whole: Math.min(pr.shield, pr.smax, P.max), wholePicture: slot(P.pictures.whole, P.size), lostPicture: slot(P.pictures.lost, P.size) } : null;   // docked only: the Probe's plates, whole then lost
-    return { state: docked ? "docked" : "away", line1: mb ? fill(docked ? C.docked : C.away, { name: mb.name }) : docked ? C.dockedNoName : C.awayNoName, line2: "", lamp: "off", ...(mb ? { name: mb.name } : {}), picture: slot(`companion-upright-${docked ? "docked" : "away"}-28x46`, spec.regions.companion.picture), ...(plates ? { plates } : {}) };
-  })();
-  const bay = (() => {
-    const cs = S.bayCrates(st), bs = bayState(st, sv, settings, now), B = T.bay, trips = new Set(cs.map((c) => c.turn)).size;   // bayState: the walk crates while docked and the portrait crates that are ready; amber when anything waits
-    const waiting = cs.length > 0 || bs.sitting > 0, rc0 = readyCrates(st, settings, now)[0], pname = rc0 ? S.mibiById(st, rc0.mibiId)?.name ?? "" : "";
-    return { state: waiting ? "waiting" : "clear", berths: bs.sitting ? 4 : 3, crates: Math.min(cs.length, 3), pictures: { shut: slot("berth-shut-26x24", [26, 24]), crate: slot("berth-crate-26x24", [26, 24]), portrait: slot("berth-portrait-18x24", [18, 24]) }, line1: cs.length ? fill(plural(cs.length, B.waitingOne, B.waiting), { n: cs.length }) : bs.sitting ? B.portrait : B.clear, line2: cs.length ? (trips <= 1 ? B.lastTrip : fill(B.trips, { n: trips })) : bs.sitting ? (pname ? fill(B.portraitName, { name: pname }) : B.portraitNoName) : "", lamp: bs.amber ? "needsYou" : "off" };
-  })();
-  // the windows: the Vivarium's readout (each part only when non-zero; "all on a trip" when nobody is home)
-  const housed = S.housed(st), onTrip = housed.filter((mb) => S.isAway(st, sv, mb)).length, atHome = housed.length - onTrip, R = Sg.readout;
-  const living = glassOf(m, spec, frame, housed, requests);
-  const drawnN = living.residents.filter((p) => p.shown !== false || p.restAt === "curl").length;   // release 22 (D3): the words count the figures the window draws; when fewer are drawn than are at home they say "k of n"
-  const readout = !housed.length ? "" : atHome === 0 ? R.allTrip : [atHome ? (drawnN < atHome ? fill(R.homeSome, { k: drawnN, n: atHome }) : fill(R.home, { n: atHome })) : "", onTrip ? fill(R.trip, { m: onTrip }) : ""].filter(Boolean).join(R.sep);
-  // the focus: the six targets and the Settings knob last, the ring on `cur` or nowhere
-  const lib = library(st, settings, spec); if (lib.request) { requests.push(lib.request); requests.push({ kind: "star", id: "star:12" }); }   // the Library's specimen (build spec 4.2) and the glint on a bead found since it was last opened
-  const targets = ["vivarium", "library", "pods", "incubator", "companion", "bay", "settings"].map((id) => ({ id, group: id }));
-  const cur = m.focus && targets.some((t) => t.id === m.focus) ? m.focus : "room";
-  const line = lineOf(m, spec, frame, { cur, needs, docked, companion });
-  const regions = { bar: { place: m.place ?? "", date: m.date ? dateWords(m.date) : "", clock: m.time != null ? clockWords(m.time) : "" }, line, vivarium: { readout }, library: lib.region, glass: living.glass, room: living.room, residents: living.residents, ...(living.travel ? { travel: living.travel } : {}), pods, incubator, companion, bay };
-  return { props: { state: "home", regions, focus: { cur, targets } }, requests, needs, targets };
-}
-
-// ---- the line (home.json strings.line) ----
-// At rest: the needs (at most two: the first by its action with the ✓ cap, the second by its notice), else the goal. On a target: its verb, and its subject if it has one. The Companion away has no verb: it says it is on a trip.
-// Each zone of the line is a line of its own and takes its capital (capLine): the action, the notice, the goal, the note and the verb.
-function lineOf(m, spec, frame, v) {
-  const out = v.cur === "room" ? statusWords(m.sv, v.docked, frame, m.ui?.homeSaid) : null;   // docked mid-expedition, or supplies just home: said above every need and goal
-  const line = out ? { goal: out } : lineWords(m, spec, frame, v);
-  if (line.needs) line.needs = line.needs.map(capLine);
-  if (line.goal) line.goal = { ...line.goal, text: capLine(line.goal.text), plain: capLine(line.goal.plain) };
-  for (const k of ["note", "verb"]) if (typeof line[k] === "string") line[k] = capLine(line[k]);
-  return line;
-}
-function lineWords(m, spec, frame, v) {
-  const Sg = spec.strings, { cur } = v;
-  if (cur === "room") {
-    const W = { strings: { needs: Sg.line.needs } };   // Home's own table: each need's action (the first) and notice (the second), the counts spelled
-    // the pair need (two names) is the line's first need and alone: as the second it could pass the zone's width with long names, so it waits until it leads
-    const needs = v.needs.filter((nd, i) => nd.key !== "pair" || i === 0), lead = needs[0]?.key === "pair" ? needs.slice(0, 1) : needs.slice(0, spec.regions.line.needs);
-    if (lead.length) return { needs: lead.map((nd, i) => { const w = wordsOf(nd, W); return i === 0 ? w.action : w.notice; }) };
-    const goal = S.goalKey(m.st, m.sv, m.settings), g = goal && goalWords(goal, !!m.docked, frame);
-    return g ? { goal: g } : {};
-  }
-  if (cur === "companion" && !v.docked) return { note: Sg.notes.companionAway };
-  return { verb: Sg.actions[cur] };
-}
-
-// The Incubator station's capsule (build spec section 4.3 and 11.4): the painted capsule at 56 x 86, its layers by the state (the interior and the shell always; the bud's relit pod inside while growing or ready; the glass while growing; the door
-// open while it is not growing; the bar lit to the bud's progress, from its first pixel, the whole bar when ready). The places are home.json regions.incubator.capsule.
-function capsuleOf(req, C, state, bud, progress) {
-  const L = layers(req, C.size, ["interior-day", "shell", "door-open", "bar-lit", "glass-closed"]), area = podArea(C.podHeight), out = { interior: L["interior-day"], shell: L.shell, door: L["door-open"], bar: L["bar-lit"], glass: L["glass-closed"], barPx: state === "empty" ? 0 : Math.max(1, Math.floor(C.bar.max * progress)) };
-  if (bud) Object.assign(out, { pod: relitPod(req, { species: bud.species, variant: "pod", light: "day", h: C.podHeight, area, bg: bgOf({ id: L["interior-day"], at: [0, 0] }, C.foot, area.anchor) }), podSize: area.size, podAnchor: area.anchor });
-  return out;
 }

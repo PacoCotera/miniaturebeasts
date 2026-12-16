@@ -1,40 +1,7 @@
-// Home's intents (home.json: the keys, the line): the rule calls behind ✓ on the room (the first need in the line), on a bezel and on a station, and the rest. The pad is the face's (focus.graph); ← does nothing on Home.
+// The Home room key and the rest (home.json events.rest): the pad is the face's, and the room is the Vivarium's.
 import * as S from "../state.mjs";
-import { startShow } from "./arrival.mjs";
 import { openRest } from "./land-rest.mjs";
-import { homeNeeds, librarySpecies } from "../views/home-props.mjs";
-import { openAt } from "./library.mjs";
-import { researchKey } from "./pods.mjs";
-import { openNursery } from "./nursery.mjs";
 
-// Pods from Home and the Bay: the nursery, the ring on the pod named (the newest from the Bay), else where it was left.
-export const toPods = (h, id = null) => openNursery(h, { from: "home", pod: id != null && S.podById(h.st, id) ? id : null });
-export const toPodsWaiting = (h) => openNursery(h, { from: "home", last: true });   // the rack is full and a pod waits on the mat: the ring on the last row
-const toCapsule = (h) => { const i = S.readyCapsule(h.st, h.settings, h.now()); openNursery(h, { from: "home", ...(i >= 0 ? { cap: i } : {}) }); };   // a pod is ready: the Nursery with the ring on its capsule, where ✓ hatches it
-const toVivarium = (h, id) => { const ui = h.ui; if (id != null && S.mibiById(h.st, id)) ui.hab.id = id; ui.hab.f = "resident"; h.goto("habitat"); };   // the ring on the resident; a new mibi opens in its meet (ui.meet), ended by the first press there
-const toLibrary = (h) => openAt(h, librarySpecies(h.st, h.settings));   // Level 1 with the ring on Home's species: the one its Library module is for
-// The room's ✓: what needs the player (the notice's own action).
-export function doNeed(h, nd) {
-  if (!nd) return;
-  if (nd.act === "cargo") { if (nd.key === "crates") startShow(h, null, h.ui.screen); }   // crates still waiting in an old save: ✓ opens them as the dock does (the arrival); a ready portrait opens on her Portrait card (intents/habitat.mjs)
-  else if (nd.act === "incubator") toCapsule(h);
-  else if (nd.act === "meet") { toVivarium(h, h.ui.meet); }
-  else if (nd.act === "cross") { h.ui.hab.id = nd.id; h.ui.hab.f = "cross"; h.goto("habitat"); }   // the pair need: ✓ opens the first up close with the ring on Cross (its ✓ opens the Cross screen)
-  else if (nd.act === "pods") { if (nd.key === "waitingPods") toPodsWaiting(h); else toPods(h); }   // the pods that wait on the mat on the last row
-}
-// ✓ on a target of Home: room | vivarium | library | pods | incubator | companion | bay | settings. A bezel opens full screen, a station opens its room; the Companion opens the Probe bench while docked and does nothing away (the line says it is on a trip).
-// `back` does nothing on Home (the top).
-export function intent(h, target, verb) {
-  if (verb !== "confirm") return;
-  const ui = h.ui;
-  if (target === "room") doNeed(h, homeNeeds(h.st, h.sv, h.settings, ui, h.now())[0]);   // at rest ✓ does the first need in the line, and nothing when there is none
-  else if (target === "vivarium") h.goto("vivarium");   // the Vivarium's whole: the ring on the mibi last seen up close, its resident else its tile (vivarium.json focus.entry.homePanel)
-  else if (target === "library") toLibrary(h);
-  else if (target === "pods") researchKey(h);
-  else if (target === "incubator") toCapsule(h);
-  else if (target === "companion") { if (S.docked(h.st)) { ui.bench.f = null; h.goto("bench"); } }
-  else if (target === "settings") h.goto("settings");   // the Settings knob
-}
 // The Home key (station step 4, Home as doors is gone): from anywhere it opens the room with the ring on one who lives in it. In the room
 // it opens, with the Companion docked, its Probe bench, else the Station rests.
 // A pod growing or ready never takes the key: a ready pod is hatched by the player's ✓ on its capsule in the Nursery, and nothing opens a pod early.

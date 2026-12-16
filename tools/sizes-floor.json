@@ -1,6 +1,6 @@
 {
  "src": {
-  "long_lines": 58,
+  "long_lines": 59,
   "params_over_5": 213,
   "comment_stale_names": 26,
   "comment_wrap_stumps": 0,
@@ -149,7 +149,7 @@
   }
  },
  "station": {
-  "long_lines": 10281,
+  "long_lines": 10216,
   "params_over_5": 191,
   "comment_stale_names": 6,
   "comment_wrap_stumps": 24,
@@ -159,16 +159,16 @@
   "history_kept_for": 2,
   "history_later_step": 1,
   "one_letter_names": {
-   "station": 13541
+   "station": 13492
   },
   "one_letter_fields": {
-   "station": 1828
+   "station": 1812
   },
   "one_letter_exports": {
    "station": 9
   },
   "complexity": {
-   "count": 599,
+   "count": 595,
    "offenders": [
     "core/lint.mjs blank",
     "core/lint.mjs check",
@@ -565,7 +565,6 @@
     "station/src/host.mjs createHost",
     "station/src/host.mjs habitatBody",
     "station/src/host.mjs habitatFocus",
-    "station/src/host.mjs homeBody",
     "station/src/host.mjs onFaceMessage",
     "station/src/host.mjs podsBody",
     "station/src/host.mjs screenProps",
@@ -692,12 +691,9 @@
     "station/src/views/habitat-props.mjs modulesOf",
     "station/src/views/holds-props.mjs holdsView",
     "station/src/views/home-props.mjs curlOfMibi",
-    "station/src/views/home-props.mjs homeBuild",
-    "station/src/views/home-props.mjs homeNeeds",
     "station/src/views/home-props.mjs livingOf",
     "station/src/views/home-props.mjs restOf",
     "station/src/views/home-props.mjs restersOf",
-    "station/src/views/home-props.mjs wordsOf",
     "station/src/views/incubator-props.mjs incubatorBuild",
     "station/src/views/library-props.mjs closeBuild",
     "station/src/views/library-props.mjs familyBuild",
