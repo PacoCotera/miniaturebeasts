@@ -28,3 +28,10 @@ export function barMessage(host, msg, onMessage) {
   } else if (host.ui.screen !== "settings") host.goto("settings");
   return true;
 }
+// The foot's left while the ring is on the cog: ✓ opens Settings, so it says the screen's name;
+// in Settings ✓ does nothing, so it is empty.
+export function barLine(ui, screen, line, settingsTitle) {
+  if (!ui.bar) return line;
+  if (screen === "settings") delete line.ok; else line.ok = settingsTitle;
+  return line;
+}

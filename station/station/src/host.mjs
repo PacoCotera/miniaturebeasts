@@ -47,7 +47,7 @@ import { cuttingHatch, landHatch } from "./intents/incubator.mjs";
 import { arrivePending } from "./intents/arrival.mjs";
 import { registerPictures, iconRequests, movingSource, libraryMade, wantLibrary, droppedPictures } from "./pictures.mjs";
 import { setMovingSource } from "./moving.mjs";
-import { dispatch, INTENTS, heldKey, barMessage } from "./intents/index.mjs";
+import { dispatch, INTENTS, heldKey, barMessage, barLine } from "./intents/index.mjs";
 import { SCREEN_PLACE, backWord, parentOf, isBuilt } from "./nav.mjs";
 import { assetEntry, asset as assetOf, dropAsset } from "../../ui/assets.mjs";
 import { policyOf } from "../../ui/asset-policy.mjs";
@@ -341,7 +341,7 @@ export function screenProps(plate) {
   const podsFrame = () => withHold({ plate: pl, touch: body.touch, ...answerPart({}) });
   if (screen === "pods" && body.props.state === "page" && !widePage) return { msg: { screen, ...body.props, frame: podsFrame() }, ids: [...ids], light, lit: litOf(reqs), owed: owedOf(reqs), dropped };   // her page is the whole window (pods.json regions.page): no top bar and no bottom line, as Home's are its own
   if (screen === "home") return { msg: { screen, ...body.props, frame: withHold({ plate: pl, ...answerPart({}) }) }, ids: [...ids], light, lit: litOf(reqs), owed: owedOf(reqs), dropped };   // Home's top bar and line are its own (home.json): the frame sends only the plate
-  const line = { ...body.line }; if (line.need == null) line.need = need().text;
+  const line = barLine(UI, screen, { ...body.line }, SPECS.frame.strings.titles.settings); if (line.need == null) line.need = need().text;
   if (UI.keep && holdOn()) { line.subject = SPECS.frame.strings.keep; const kc = SPECS.frame.regions.marks.roomCue?.confirm; if (kc && assetEntry(kc)) ids.add(kc); }   // F5b: ✓ was let go early: "Keep holding [✓ cap]" in the middle slot for hold.keepMs
   { const cues = cuesOf({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, specs: SPECS }); if (cues.length) line.keys = cues; if (UI.teach && cues.some((c) => c.key === UI.teach.key)) line.subject = SPECS.frame.strings.teach[UI.teach.key]; }   // the first time a key has a cue its line stands in the middle slot (intents/frame.mjs teachTick)   // the colour keys that would carry what the ring is on (carry.mjs): the key's icon and a word, left of ←   // the frame's notice on every screen unless the screen has its own
   for (const c of line.keys ?? []) { const id = SPECS.frame.regions.marks.roomCue?.[c.room]; if (id && assetEntry(id)) ids.add(id); }   // each cue's 16 px room mark goes to the face with the screen (a screen's own cue, as the Nursery's blue key, among them)
