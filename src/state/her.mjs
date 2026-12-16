@@ -36,10 +36,6 @@ export function her_new() {
     // its fruit or it has none; -1 for none. Not saved.
     fruit_bush: -1,
     fruit_cell: -1,
-    // writer: her_fruit_lead_put. The way (WAY_*) the fruit line last led him toward the held bush; the line does not turn him back
-    // the way he came (rules/left.mjs fruit_lead). -1 for none. Not saved.
-    fruit_lead_way: -1,
-    fruit_len: -1,   // writer: her_fruit_lead_put. The walking distance of the route he was led by (rules/left.mjs fruit_lead)
     // writer: her_follow_put. The Loika the goal follows (the reference's S.follow): the one he last faced, watched or noted; -1 for none
     follow: -1,
     // writer: her_keep_put. The tile in the place of the haunt she was read keeping at a part of day (id * DAY_PART_N + part)
@@ -105,15 +101,8 @@ export function her_prints_put(her, id, tile) {
 
 // The fruit line leads to bush `bush` of the place at realm cell `cell` (-1 for none) until it is put again.
 export function her_fruit_put(her, cell, bush) {
-  if (cell !== her.fruit_cell || bush !== her.fruit_bush) her_fruit_lead_put(her, -1, -1);
   her.fruit_cell = cell;
   her.fruit_bush = bush;
-}
-
-// The fruit line led him toward the held bush by `way` (WAY_*) on a route `len` steps long (-1 for none).
-export function her_fruit_lead_put(her, way, len) {
-  her.fruit_lead_way = way;
-  her.fruit_len = len;
 }
 
 // He faced, watched or noted Loika `id`: the goal follows her from now.

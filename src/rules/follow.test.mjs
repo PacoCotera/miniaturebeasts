@@ -153,3 +153,19 @@ test('a tell does not take the line from an unfed Loika in the picture; it does 
   night_fed_add(g.night, 40);   // fed: the tell takes it
   assert.equal(follow_best(g), 41);
 });
+
+test('by night a tell takes the line as before, an unfed Loika in the picture or not', () => {
+  const g = game_new();
+  game_set_phase(g, PHASE_PLACE);
+  game_set_pos(g, 4, 4);
+  game_cr_add(g, cr_spec({ id: 40, x: 6, y: 4, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 41, x: 12, y: 4, drive: 100 }));
+  night_met_add(g.night, 40, 1);
+  night_met_add(g.night, 41, 2);
+  game_seen_lift(g, 6, 4);
+  follow_set(g, 40);
+  game_here(g).cr_hab[1] = 1;
+  game_told_put(g, 41, 1);
+  g.spent = 599;   // night
+  assert.equal(follow_best(g), 41);
+});

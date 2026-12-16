@@ -18,8 +18,8 @@ import { marks_left } from './marks.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { cheb } from './cheb.mjs';
 import { finds_way_of, finds_reachable_near, finds_fruit_in_sight } from './finds.mjs';
-import { sites_field, sites_rim_refuses, SITE_FIELD } from './sites.mjs';
-import { her_fruit_put, her_fruit_lead_put } from '../state/her.mjs';
+import { sites_field, SITE_FIELD } from './sites.mjs';
+import { her_fruit_put } from '../state/her.mjs';
 
 export function left_new() {
   return {
@@ -202,10 +202,29 @@ function nearest_stand(game, lv, walk) {
   return best;
 }
 
-// The side of his first step toward tile (col, row), or `fallback` when no step is found.
+// How many steps along the walking route the fruit line looks ahead for its side word (owner 12-16: the first step flips at a corner he steps over).
+const AHEAD = 4;
+
+// The compass side from him to the tile AHEAD steps along the walking route toward tile (col, row) (the tile itself when the route is
+// shorter), or `fallback` when no step is found.
 function first_step_way(game, lv, col, row, fallback) {
   sites_field(lv, col, row, null, SITE_FIELD);
-  return step_down_way(game, lv, fallback);
+  const width = lv.grid.width;
+  let x = game.x;
+  let y = game.y;
+  for (let i = 0; i < AHEAD; i++) {
+    let best = -1;
+    for (let side = 0; side < 4; side++) {
+      const nx = x + SIDE_DX[side];
+      const ny = y + SIDE_DY[side];
+      if (nx < 0 || ny < 0 || nx >= width || ny >= lv.grid.height || SITE_FIELD[ny * width + nx] < 0) continue;
+      if (SITE_FIELD[ny * width + nx] < SITE_FIELD[y * width + x] && (best < 0 || SITE_FIELD[ny * width + nx] < SITE_FIELD[(y + SIDE_DY[best]) * width + x + SIDE_DX[best]])) best = side;
+    }
+    if (best < 0) break;
+    x += SIDE_DX[best];
+    y += SIDE_DY[best];
+  }
+  return x === game.x && y === game.y ? fallback : finds_way_of(x - game.x, y - game.y);
 }
 
 // With SITE_FIELD filled toward a tile: the side of his first step that lowers the walking distance, or `fallback`.
@@ -268,52 +287,6 @@ function held_stand(game, lv, walk) {
   return best;
 }
 
-// The way opposite to `way` on the compass ring (N and S, NE and SW, E and W, SE and NW).
-function way_opposite(way) {
-  return ((way + 3) % 8) + 1;
-}
-
-// How many steps shorter a new route must be than going on the way he was led, to turn him back (owner 12-16).
-const TURN_BACK_GAIN = 8;
-
-// The fruit line's lead is packed as way * LEAD_LEN + length of the route it keeps.
-const LEAD_LEN = 65536;
-
-// Whether the step from where he stands to (nx, ny) can be walked toward the tile SITE_FIELD leads to.
-function step_ok(game, lv, nx, ny) {
-  const width = lv.grid.width;
-  if (nx < 0 || ny < 0 || nx >= width || ny >= lv.grid.height) return 0;
-  return SITE_FIELD[ny * width + nx] >= 0 && !sites_rim_refuses(lv, game.x, game.y, nx, ny) ? 1 : 0;
-}
-
-// Whether he can go on the way `way` (either leg of a corner).
-function step_open(game, lv, way) {
-  const across = WAY_DX[way] !== 0 && step_ok(game, lv, game.x + WAY_DX[way], game.y) === 1;
-  return across || (WAY_DY[way] !== 0 && step_ok(game, lv, game.x, game.y + WAY_DY[way]) === 1) ? 1 : 0;
-}
-
-// Whether the route he was led by (her.fruit_lead_way, her.fruit_len) is the one to keep for bush
-// `bush`: it is held, the new route's first
-// step is its opposite, going on is open, and the new route (`len` steps) is not shorter than going on by more than TURN_BACK_GAIN.
-function fruit_keeps_way(game, lv, bush, way, len) {
-  const her = game.her;
-  const before = her.fruit_lead_way;
-  const held = her.fruit_bush === bush && her.fruit_cell === game.cell && her.fruit_len >= 1;
-  if (before <= 0 || way !== way_opposite(before) || !held) return 0;
-  return step_open(game, lv, before) === 1 && her.fruit_len - 1 - len <= TURN_BACK_GAIN ? 1 : 0;
-}
-
-// Fills LEAD for the stand tile (col, row) of the bush: the first step of the walking route from where he stands. While the bush is held
-// and that first step is the opposite of the way he was last led, it is taken only when the route is shorter than going on (the route he
-// was led by, one step less) by more than TURN_BACK_GAIN steps, or when going on is blocked; else LEAD is the way he was led.
-// Run-time only.
-function fruit_lead(game, lv, bush, col, row) {
-  const way = first_step_way(game, lv, col, row, way_to(game, lv.feat_x[bush], lv.feat_y[bush]));
-  const len = Math.max(SITE_FIELD[game.y * lv.grid.width + game.x], 0);
-  const keep = fruit_keeps_way(game, lv, bush, way, len) === 1;
-  return keep ? game.her.fruit_lead_way * LEAD_LEN + game.her.fruit_len - 1 : way * LEAD_LEN + len;
-}
-
 // The bush he is led to: the held one, else the nearest with fruit (nearest_stand). Fills his walking field in SITE_FIELD. -1 for none.
 function fruit_stand(game, lv) {
   sites_field(lv, game.x, game.y, null, SITE_FIELD);
@@ -331,12 +304,6 @@ export function left_hold_fruit(game, lv, on) {
   }
   const stand = fruit_stand(game, lv);
   her_fruit_put(game.her, stand < 0 ? -1 : game.cell, stand < 0 ? -1 : stand >> 2);
-  if (stand < 0) return;
-  const bush = stand >> 2;
-  if (cheb(lv.feat_x[bush], lv.feat_y[bush], game.x, game.y) <= 2) return;   // close by: the way he was led stays as it was
-  const side = stand & 3;
-  const lead = fruit_lead(game, lv, bush, lv.feat_x[bush] + SIDE_DX[side], lv.feat_y[bush] + SIDE_DY[side]);
-  her_fruit_lead_put(game.her, Math.floor(lead / LEAD_LEN), lead % LEAD_LEN);
 }
 
 // A Loika is met and not fed and his hand is empty: the bar and the top line name the bush he is led to (the held one, else the nearest
@@ -353,7 +320,7 @@ export function left_feed_fruit(out, game, lv) {
   const side = stand & 3;
   const bx = lv.feat_x[bush];
   const by = lv.feat_y[bush];
-  const walk = () => Math.floor(fruit_lead(game, lv, bush, bx + SIDE_DX[side], by + SIDE_DY[side]) / LEAD_LEN);
+  const walk = () => first_step_way(game, lv, bx + SIDE_DX[side], by + SIDE_DY[side], way_to(game, bx, by));
   out.way = cheb(bx, by, game.x, game.y) <= 2 ? WAY_CLOSE : walk();
   return 1;
 }
