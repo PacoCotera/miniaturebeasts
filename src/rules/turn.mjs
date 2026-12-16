@@ -13,6 +13,7 @@ import {
 import { PLACE_RECS } from '../data/expedition.mjs';
 import { FEAT_MAX } from '../data/walk.mjs';
 import { night_fed_clear } from '../state/night.mjs';
+import { her_prints_clear } from '../state/her.mjs';
 import { night_wake } from './night.mjs';
 import { weather_marks_clear, weather_trail_spent } from '../state/weather.mjs';
 import { turn_stream_run } from './turn-stream.mjs';
@@ -67,6 +68,7 @@ export function turn_world_pass(game) {
   turn_marks_spent(game);
   game_day_turn(game);
   night_fed_clear(game.night);
+  her_prints_clear(game.her);
 }
 
 // The night passes. The order of the notes is the reference's: her waking where her pod lay, "Night passed. A
@@ -81,7 +83,7 @@ export function turn_pass(game, lv) {
   turn_marks_spent(game);
   game_day_turn(game);
   night_fed_clear(game.night);
-  game.her.prints.clear();   // a new day starts without the prints flag
+  her_prints_clear(game.her);   // a new day starts without the prints flag
   turn_place(game, lv, game.slot, 1);
   game_note_add(game, { kind: MSG_NEW_DAY, first: PART_DAWN, second: 0, pri: NOTE_PRI_NEW_DAY, age: 0 });
   news_notes(game, news, borne);   // the turn's lines: what changed, or that nothing did

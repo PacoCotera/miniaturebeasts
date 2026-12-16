@@ -28,9 +28,9 @@ export function her_new() {
     // writer: her_seen_put, her_seen_clear. The tile she was last seen on, y * 256 + x, which stays when she is seen to have left it: the
     // goal band's arrow points at it (the reference's S.seenAt[id].x, y), never at her live place. -1 for none
     last_tile: new Int16Array(ID_MAX).fill(-1),
-    // writer: her_prints_put, her_seen_put, her_heard_put, her_seen_clear. The ids for whom last_tile is where her prints lead (the lead
-    // moved on from an empty spot), not where she was seen or heard: the line then reads "her prints lead <side>". Not saved, so a
-    // loaded game reads "last seen" there.
+    // writer: her_prints_put, her_prints_clear, her_seen_put, her_heard_put, her_seen_clear. The ids for whom last_tile is where her prints
+    // lead (the lead moved on from an empty spot), not where she was seen or heard: the line then reads
+    // "her prints lead <side>". Not saved, so a loaded game reads "last seen" there.
     prints: new Set(),
     // writer: her_fruit_put. The bush the fruit line leads to (its feature index in the place of realm cell fruit_cell), held until he has
     // its fruit or it has none; -1 for none. Not saved.
@@ -97,6 +97,11 @@ export function her_prints_put(her, id, tile) {
   her.seen_tile[id] = -1;
   her.last_tile[id] = tile;
   her.prints.add(id);
+}
+
+// A new day starts without the prints flag.
+export function her_prints_clear(her) {
+  her.prints.clear();
 }
 
 // The fruit line leads to bush `bush` of the place at realm cell `cell` (-1 for none) until it is put again.

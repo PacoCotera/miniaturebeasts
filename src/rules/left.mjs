@@ -6,7 +6,7 @@
 import {
   FEAT_BUSH, WAY_CLOSE, WAY_N, WAY_S, WAY_W, WAY_E, PLACE_MAX_W, PLACE_MAX_H,
 } from '../data/walk.mjs';
-import { game_here } from '../state/game.mjs';
+import { game_here, game_place } from '../state/game.mjs';
 import {
   FEAT_SLAB, LEFT_POD, LEFT_DEW, LEFT_STRIKE, LEFT_TUFT, LEFT_SLAB, LEFT_FRUIT, LEFT_SLAB_NEW, LEFT_KINDS, LEFT_BAR_KINDS, LEFT_WAY_BASE,
   LEFT_COUNT_BASE
@@ -20,6 +20,9 @@ import { cheb } from './cheb.mjs';
 import { finds_way_of, finds_reachable_near, finds_fruit_in_sight } from './finds.mjs';
 import { sites_field, SITE_FIELD } from './sites.mjs';
 import { her_fruit_put } from '../state/her.mjs';
+import { map_way_next } from '../state/map-way.mjs';
+import { idle_way_of } from './idle-way.mjs';
+import { MAP_W } from '../data/expedition.mjs';
 
 export function left_new() {
   return {
@@ -296,6 +299,13 @@ function held_stand(game, lv, walk) {
   return best;
 }
 
+// Whether the held bush lies in another place than the one he stands in and still has fruit: the line keeps it and points back to it.
+export function left_fruit_far(game) {
+  const her = game.her;
+  if (her.fruit_bush < 0 || her.fruit_cell < 0 || her.fruit_cell === game.cell) return 0;
+  return game_place(game, her.fruit_cell).bare[her.fruit_bush] ? 0 : 1;
+}
+
 // The bush he is led to: the held one, else the nearest with fruit (nearest_stand). Fills his walking field in SITE_FIELD. -1 for none.
 function fruit_stand(game, lv) {
   sites_field(lv, game.x, game.y, null, SITE_FIELD);
@@ -311,8 +321,20 @@ export function left_hold_fruit(game, lv, on) {
     her_fruit_put(game.her, -1, -1);
     return;
   }
+  if (left_fruit_far(game)) return;   // over the place's edge the held bush stays held
   const stand = fruit_stand(game, lv);
   her_fruit_put(game.her, stand < 0 ? -1 : game.cell, stand < 0 ? -1 : stand >> 2);
+}
+
+// The held bush lies in another place: the line points to the place the map's way-finder takes him to first, else the compass to its place.
+function far_feed_fruit(out, game) {
+  const to = game.her.fruit_cell;
+  const next = map_way_next(game, game.cell, to);
+  const cell = next >= 0 ? next : to;
+  if (out.lcount[LEFT_FRUIT] === 0) out.left += 1;
+  out.near = LEFT_FRUIT;
+  out.way = idle_way_of((cell % MAP_W) - (game.cell % MAP_W), ((cell / MAP_W) | 0) - ((game.cell / MAP_W) | 0));
+  return 1;
 }
 
 // A Loika is met and not fed and his hand is empty: the bar and the top line name the bush he is led to (the held one, else the nearest
@@ -320,6 +342,7 @@ export function left_hold_fruit(game, lv, on) {
 // steps ahead on the walk, so water or rock between never points him at a shore: `out.left` counts it, `out.near` is fruit and `out.way`
 // the side ("close by" within 2 tiles). Returns 1 when it named a bush; no bush to walk to: 0, and nothing changed.
 export function left_feed_fruit(out, game, lv) {
+  if (left_fruit_far(game)) return far_feed_fruit(out, game);
   const stand = fruit_stand(game, lv);
   if (stand < 0) return 0;
   if (out.lcount[LEFT_FRUIT] === 0) out.left += 1;   // fruit in sight is counted already
@@ -328,7 +351,7 @@ export function left_feed_fruit(out, game, lv) {
   const side = stand & 3;
   const bx = lv.feat_x[bush];
   const by = lv.feat_y[bush];
-  const walk = () => ahead_way(game, lv, bx + SIDE_DX[side], by + SIDE_DY[side], way_to(game, bx, by));
-  out.way = cheb(bx, by, game.x, game.y) <= 2 ? WAY_CLOSE : walk();
+  const fallback = way_to(game, bx, by);
+  out.way = ahead_way(game, lv, bx + SIDE_DX[side], by + SIDE_DY[side], fallback);   // "close by" only where the walk has no step left
   return 1;
 }

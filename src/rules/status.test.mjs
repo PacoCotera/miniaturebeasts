@@ -524,6 +524,30 @@ test('status_hold_fruit: the hold starts at the nearest bush when the fruit line
   assert.equal(out.goal, GOAL_FEED);
 });
 
+test('status_fill: the fruit line names a side two tiles from the bush; over the place edge the held bush stays held', () => {
+  const lv = field(9, 9, [bush(4, 2)]);
+  const g = at(lv, 4, 5, DIR_UP);
+  game_set_phase(g, PHASE_PLACE);
+  g.cell = 5 * MAP_W + 5;
+  night_met_add(g.night, 8, 2);
+  const out = status_new();
+  status_hold_fruit(g, lv);
+  status_fill(out, g, lv);
+  assert.equal(lines_goal(out), 'Fruit north · ' + loika_name(out.names, 8) + ' eats from your hand');   // 3 tiles
+  game_set_pos(g, 4, 4);   // two tiles: a side, not "close by"
+  status_hold_fruit(g, lv);
+  status_fill(out, g, lv);
+  assert.deepEqual([out.goal, out.goal_way], [GOAL_FRUIT, WAY_N]);
+  g.cell = 6 * MAP_W + 5;   // the next place to the south: no bush of its own, the held one stays and the line points back north
+  status_hold_fruit(g, lv);
+  assert.equal(g.her.fruit_cell, 5 * MAP_W + 5);
+  status_fill(out, g, lv);
+  assert.deepEqual([out.goal, out.goal_way], [GOAL_FRUIT, WAY_N]);
+  game_place(g, 5 * MAP_W + 5).bare[g.her.fruit_bush] = 1;   // its bush emptied: released as before
+  status_hold_fruit(g, lv);
+  assert.equal(g.her.fruit_cell, g.cell);   // let go of: the nearest bush of the place he is in is held, as without a hold
+});
+
 test('lines_goal: fruit lying on the ground says to pick it up; a bush says press on the bush', () => {
   const lv = field(9, 9, [bush(7, 7)]);
   const g = at(lv, 4, 4, DIR_UP);
