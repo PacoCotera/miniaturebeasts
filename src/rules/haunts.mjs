@@ -407,7 +407,8 @@ function way_next(lv, field, at, steps) {
   for (let dir = 0; dir < 4; dir++) {
     const x = (at % TILE_KEY) + DIR_DX[dir];
     const y = ((at / TILE_KEY) | 0) + DIR_DY[dir];
-    if (x >= 0 && y >= 0 && x < width && y < lv.grid.height && field[y * width + x] >= 0 && field[y * width + x] < steps) return y * TILE_KEY + x;
+    if (x < 0 || y < 0 || x >= width || y >= lv.grid.height) continue;
+    if (field[y * width + x] >= 0 && field[y * width + x] < steps) return y * TILE_KEY + x;
   }
   return -1;
 }
