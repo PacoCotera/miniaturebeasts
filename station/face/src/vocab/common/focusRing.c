@@ -102,6 +102,10 @@ static int footprint_light(const char *picture) {
 /* The shape of a target: 0 on a kind drawn, -1 (with the error sent) otherwise. */
 static void ring_of(const char *id, const char *spec, const char *target, const int r[4], const int foot[3], const char *light, int mirrored) {
   char p[176], g[12], shape[16]; ground_of(spec, target, g, sizeof g);
+  { /* the ring is on the top bar's cog: the screen's own ring is not drawn (one ring on the face) */
+    char f[16];
+    if (spec_str("props", "frame.top.focus", f, sizeof f) > 0 && !strcmp(f, "settings") && strcmp(id, "top.settings.ring")) return;
+  }
   bands_t b; if (read_bands(g, &b) < 0) return;
   int ins[3] = { 0, b.w[0], b.w[0] + b.w[1] };
   snprintf(p, sizeof p, "%s.shape", target);

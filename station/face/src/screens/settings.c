@@ -120,6 +120,7 @@ void settings_words(void) {
 void settings_tap(int x, int y) { screens_tap_target(settings_focus, "focus.cur", TAP_MIN, NULL, NULL, x, y); }
 void settings_key(int code) {
   int stuck = 0; screens_keys_t o = { 0 }; o.stuck = &stuck;
+  o.no_bar = in_list();   /* the copies list: the host scrolls it first, and enters the bar at its top */
   char cur[48]; snprintf(cur, sizeof cur, "%s", v_focus_cur());
   screens_key_graph(code, S, in_wide() ? "focus.graphBring" : in_list() ? "focus.graphList" : is_short() ? "focus.graphShort" : "focus.graph", settings_focus, in_list() ? "copy0" : in_wide() ? "bring" : "realm", &o);
   if (in_list() && (stuck == FOCUS_UP + 1 || stuck == FOCUS_DOWN + 1)) screens_say("intent", cur[0] ? cur : "copy0", stuck == FOCUS_UP + 1 ? "edge:up" : "edge:down");   /* the ring is on the first or last slot shown: the host moves the list */

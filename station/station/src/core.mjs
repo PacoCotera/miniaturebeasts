@@ -170,7 +170,8 @@ function syncPropsNow() {
   for (const e of LAYER.presenter.events(topValues())) H.play(e);
   const wait = roomsPending();   // a room that must draw before its pictures are in: ask for them (the front of the queue) and keep the face as it is until they are placed (no stand-in is drawn)
   if (wait.length) { CORE.held = true; for (const r of wait) if (!roomAsked.has(r)) { roomAsked.add(r); ensureRoom(r).then(() => roomAsked.delete(r), (e) => { CORE.renderErrors.push(String(e && e.message || e)); console.error(e); }); } return; }
-  const p = screenProps(FX.msg); if (UI.narrow && p.msg && (p.msg.screen === "home" || p.msg.screen === "cargo" || p.msg.idle === true)) p.msg = { ...p.msg, narrow: true };
+  const p = screenProps(FX.msg); UI.barOn = !!p.msg?.frame?.top && p.msg.state !== "notBuilt";   // the cog's stop: only where the bar is drawn and built
+  if (UI.narrow && p.msg && (p.msg.screen === "home" || p.msg.screen === "cargo" || p.msg.idle === true)) p.msg = { ...p.msg, narrow: true };
   if (UI.windowW && p.msg && (p.msg.idle === true || p.msg.bare === true)) p.msg = { ...p.msg, windowW: UI.windowW, windowH: UI.windowH };   // the phone's window (upright or sideways): the mibis walk inside what it shows   // the play page's upright phone window: Home's narrow form (home.json narrow)
   const key = JSON.stringify(p.msg);
   CORE.lastOwed = p.owed ?? [];   // the current scene's requests that carry an owed habit key (snapshot): read on every sync, as the same props may be asked with or without it
@@ -251,7 +252,12 @@ export function act(k) { heldKey = null; try { actNow(k); } catch (e) { if (!hol
 // Home at rest opens Settings, on a room or on your land
 function homeAtRest(key, host) { if (!(UI.idle && key === "home")) return false; wakeIdle(host); frameIntents.wake(host, "settings"); return true; }
 // The keys that never reach the face: Dock, Call, and Home at rest
-function doorKey(key, host) { if (key === "dock") { dockKey(); return true; } if (key === "call") { callKey(); return true; } return homeAtRest(key, host); }
+function doorKey(key, host) {
+  if (key === "dock" || key === "call") UI.bar = null;   // Call and Dock take the ring off the cog
+  if (key === "dock") { dockKey(); return true; }
+  if (key === "call") { callKey(); return true; }
+  return homeAtRest(key, host);
+}
 function actNow(k) {
   const H = CORE.host, FACE = CORE.face;
   if (!G.ready || !FACE) return;
@@ -275,6 +281,7 @@ export function tap(x, y) {
   clock.now = performance.now(); UI.lastInput = clock.now; stamp(); UI.homeSaid = null; if (UI.answer) UI.answerAt = clock.now;
   if (wakesRest(host)) return;
   FX.msg = ""; UI.arrival = null;
+  UI.bar = null;   // a finger takes the ring off the cog
   face.tap(x, y); pump();
 }
 // A finger dragging on the glass: it began at (startX, startY) (face px) and is `travel` px down and `travelX` px right from there.

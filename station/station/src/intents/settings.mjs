@@ -6,6 +6,7 @@
 //   bring  the copy against now: a ✓ held for 3 seconds (the frame's hold ring, only while the Companion is docked) brings it back; a short
 //          ✓ says why not when it is not docked; ← goes back to the list
 // The pad is the face's (focus.graph, graphList, graphBring); the host keeps the ring (`focus`).
+import { enterBar } from "./bar.mjs";
 import * as S from "../state.mjs";
 import { SLOTS } from "../views/settings-props.mjs";
 import { restoredLine } from "../views/words.mjs";
@@ -33,7 +34,7 @@ function listStep(host, ui, target, verb) {
   const pick = list[ui.row0 + slotOf(target)];
   if (verb === "back") go(ui, "rows", "copies");
   else if (verb === "edge:down" && ui.row0 + SLOTS < list.length) ui.row0++;
-  else if (verb === "edge:up" && ui.row0 > 0) ui.row0--;
+  else if (verb === "edge:up") { if (ui.row0 > 0) ui.row0--; else enterBar(host, "settings", target); }   // list at its top: onto the cog
   else if (verb === "confirm" && pick) go(ui, "bring", "bring", pick.id);
 }
 

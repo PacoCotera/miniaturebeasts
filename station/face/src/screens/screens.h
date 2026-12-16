@@ -21,6 +21,7 @@ typedef struct {
   int steps;              /* 1: a stepper key says step:<key> on the focused target; 0: it says nothing */
   const char *cur_path;   /* the props path of the focused target; NULL: "focus.cur" (an overlay's is "overlay.focus.cur") */
   int *stuck;             /* or NULL: set to the direction + 1 (FOCUS_UP .. FOCUS_RIGHT) when a direction lands where the ring is, else 0 (the Vivarium's nudge) */
+  int no_bar;             /* 1: a direction stuck on ▲ is not said as bar:enter (the screen's host moves a list first: Settings' copies) */
   int (*own)(const focus_target_t *t, int n, const char *cur, focus_resolve_t *out, int cap);   /* or NULL: the screen's own answers to selectors, from the targets as the words drew them on the frame of the key; read before the host's */
 } screens_keys_t;
 typedef int (*screens_focus_fn)(focus_target_t *out, int cap);
@@ -33,6 +34,8 @@ void focus_fill(focus_target_t *t, const char *path, int i, const int box[4]);
 int screens_props(const char *json, int len);
 /* Draw the screen again from the props it holds (an event moved on, the focus moved). */
 void screens_redraw(void);
+/* the cog ring's nudge, read by frame.c: -1 after ◀, 1 after ▶, else 0 */
+int screens_bar_nudge(void);
 /* A key pressed (the face's key codes): a direction moves the ring by the screen's graph and sends `focus`, or `intent` with step:<key> for a stepper key; ✓ ← and the room keys send `intent` on the
    focused target (lvgl-switch.md §2.6). Nothing when the screen has no words. */
 void screens_key(int code);

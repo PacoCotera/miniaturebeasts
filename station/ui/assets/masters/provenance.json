@@ -257,6 +257,8 @@
   "frame-room-vivarium-16": {"sha256":"37b9ad3c1c9f0619887171d2301f7b4130fa6f1f2cf7c14fcfc63ceadee826a9","signed":"signed (art desk, key caps, 2026-11-07 17:21; mibi-art 4be09dee5)","squeezed":"oxipng 10.2.1 -o 4 --strip safe"},
   "frame-room-vivarium-22": {"sha256":"ef754f91a3394988e0b8f0167ca80a900c9c626be8d82cef79a3751993c5b8c1","signed":"signed (art desk, key caps, 2026-11-07 17:21; mibi-art 4be09dee5)","squeezed":"oxipng 10.2.1 -o 4 --strip safe"},
   "frame-room-vivarium-24": {"sha256":"452bdeef967da68a444ccc7352a354fac6f57e3327252527a7a263f0ed1c4b41","signed":"signed (art desk, key caps, 2026-11-07 17:21; mibi-art 4be09dee5)","squeezed":"oxipng 10.2.1 -o 4 --strip safe"},
+  "frame-settings-idle-16x24": {"sha256":"3ea351f47fb00bac43370fb3652f253de1950aab7c4b10dc1a3028d5e0797c88","signed":"built from the UI desk's grid A (settings-cog-1); the art director signs in place"},
+  "frame-settings-lit-16x24": {"sha256":"98c41eb824926cce92c181dbf9f9fd5e55357f45f71082c4a224576df24a47a2","signed":"built from the UI desk's grid A (settings-cog-1); the art director signs in place"},
   "frame-sun-16": {"sha256":"bb01c29b614411f24329a5e367039376bf87280fdf612144fbd80286e4b8e7b0","signed":"signed (masters-pods b3b7e04)","squeezed":"oxipng 10.2.1 -o 4 --strip safe"},
   "frame-top-bar-1024x40": {"sha256":"d4ddf83a2ca9edcdfbe353d75c8698b3326630fcfdae2c47120a1ae133799670","signed":"art director (frame bars, #112 78b6bfbc)","squeezed":"oxipng 10.2.1 -o 4 --strip safe"},
   "fx-greet-heart-16x16": {"sha256":"75faae0ffced0400c623b76f56a6c43d2a69922efb1096e885955838c857d257","signed":"art desk (walk art, mibi-art ce97d1c19, art-jobs/2026-11-09-walk-art/out)","squeezed":"oxipng 10.2.1 -o 4 --strip safe"},
