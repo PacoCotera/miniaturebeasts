@@ -265,7 +265,7 @@ export function normalize(st, now = Date.now()) {
     if (!(m.growAt > 0) && m.grownTurn == null && (st.turn | 0) - (m.born || 0) < JUVENILE_TURNS && now >= GOOD_CLOCK) m.growAt = now + GROW_UP_MS;   /* a young mibi in a save with no hatch clock counts its two hours from this load (additive, no schema bump) */
     m.plays = m.plays > 0 ? m.plays | 0 : m.tends > 0 ? m.tends | 0 : 0; if (m.grownTurn === undefined) m.grownTurn = null;   /* plays: the Companion's Play together count; an older save back-fills it once from its tends, which stay unread (additive, no schema bump) */ }
   keepOldElders(st); for (const m of st.mibis) pageOf(m);   /* her page's state: an older mibi keeps what it had read (looked, doings fully sighted); additive, no schema bump */
-  normalizeFeatures(st); if (!Array.isArray(st.roomMeta)) st.roomMeta = []; if (!Array.isArray(st.finds)) st.finds = [];   /* each room's theme and settling, and the themed finds held at home (rooms-rules.json; additive, no schema bump): a room with no entry is the i-th theme, settled */
+  normalizeFeatures(st); if (!Array.isArray(st.roomMeta)) st.roomMeta = []; if (!Array.isArray(st.finds)) st.finds = [];   /* each room's theme, and the themed finds held at home (rooms-rules.json; additive, no schema bump): a room with no entry is the i-th theme, settled */
   if (!Array.isArray(st.carryReqs)) st.carryReqs = []; if (!(st.carrySeq >= 0)) st.carrySeq = 0; if (!(st.carryRefusedSeen >= 0)) st.carryRefusedSeen = 0;
   delete st.bench;   /* the bench's day ledger is gone (2026-11-03): an older save's copy is dropped, nothing else changes */
   syncKnown(st);
@@ -1032,9 +1032,8 @@ export function growCost(st, settings = DEFAULT_SETTINGS) {
 export const housed = (st) => st.mibis.filter((m) => !m.released && !inStore(m));   // a tucked-away mibi holds no place (one on its way back holds its reserved one)
 export const roomCount = (st, settings = DEFAULT_SETTINGS) => clamp(settings.rooms || st.rooms || 1, 1, ROOMS_MAX);
 export const inRoom = (st, i) => housed(st).filter((m) => m.room === i).sort((a, b) => a.slot - b.slot);
-// The lowest free slot of room r, -1 when it is full; a settling room takes no mibi.
+// The lowest free slot of room r, -1 when it is full.
 export function freeSlot(st, room) {
-  if (isSettling(st, room)) return -1;
   const taken = new Set(inRoom(st, room).map((resident) => resident.slot));
   for (let slot = 0; slot < ROOM; slot++) if (!taken.has(slot)) return slot;
   return -1;
@@ -1047,22 +1046,16 @@ export function freePlace(st, settings = DEFAULT_SETTINGS, prefer = null) {
   return null;
 }
 export const vivFull = (st, settings = DEFAULT_SETTINGS) => freePlace(st, settings) === null;
-// Why no place is free (dead ends B1): null when one is, "settling" when a new room still has a free place but is settling (it takes mibis after the next expedition), else "full". The settling room's index: settlingRoom.
-export const settlingRoom = (st, settings = DEFAULT_SETTINGS) => { const n = roomCount(st, settings); for (let i = 0; i < n; i++) if (isSettling(st, i) && inRoom(st, i).length < ROOM) return i; return null; };
-export const placeBlock = (st, settings = DEFAULT_SETTINGS) => (!vivFull(st, settings) ? null : settlingRoom(st, settings) !== null ? "settling" : "full");
-// The room rules (rooms-rules.json): the ladder, the settling times, the ceiling, the themes and the finds. `settings.roomRules` overrides a key (a test, the developer's panel); `needFind` is off until the Companion's trips produce finds.
+// Why no place is free (dead ends B1): null when one is, else "full".
+export const placeBlock = (st, settings = DEFAULT_SETTINGS) => (!vivFull(st, settings) ? null : "full");
+// The room rules (rooms-rules.json): the ladder, the ceiling, the themes and the finds. `settings.roomRules` overrides a key (a test, the developer's panel); `needFind` is off until the Companion's trips produce finds.
 export const roomRules = (settings = DEFAULT_SETTINGS) => ({ ...ROOM_RULES, ...(settings?.roomRules ?? {}) });
 // The Energy the next room costs on the ladder, for `built` rooms already there: 4, 8, 12, then 4 more each (the first three from the data, then one step more per room)
 export const ladderPrice = (built, rules = ROOM_RULES) => { const L = rules.ladder, k = Math.max(1, built | 0); return L.first[k - 1] ?? L.first[L.first.length - 1] + L.step * (k - L.first.length); };
-// What a room is: its theme (its place in the bought order is its index), its settling and the name it carries. A save of before this has none stored: the theme of room i is the i-th of the themes, settled.
-export const roomMeta = (st, i) => { const m = st.roomMeta?.[i]; return { theme: m?.theme ?? ROOM_THEMES[i] ?? null, settleUntil: m?.settleUntil | 0 }; };
+// What a room is: its theme (its place in the bought order is its index), and the name it carries. A save of before this has none stored: the theme of room i is the i-th of the themes. A saved `settleUntil` is ignored.
+export const roomMeta = (st, i) => { const m = st.roomMeta?.[i]; return { theme: m?.theme ?? ROOM_THEMES[i] ?? null }; };
 export const roomName = (st, i) => { const t = roomMeta(st, i).theme, k = ROOM_THEMES.indexOf(t); return k >= 0 ? ROOM_NAMES[k] : ROOM_RULES.standIn[i - ROOM_NAMES.length] ?? "Room " + (i + 1); };
 export const themeIndex = (st, i) => Math.max(0, ROOM_THEMES.indexOf(roomMeta(st, i).theme));   // the painting's index (rooms.json order) of room i
-// Settling: the world turns left before room i takes a mibi (0 when it is ready); a settling room takes no mibi, keeps its row and is no move target
-export const settlingLeft = (st, i) => Math.max(0, roomMeta(st, i).settleUntil - (st.turn | 0));
-export const isSettling = (st, i) => settlingLeft(st, i) > 0;
-// The settling time of the room that would be built as room number `n` (1-based, the starting room is 1) with this theme: room 2 one turn, rooms 3 on two, a water or air room three; nothing shortens it
-export function settleTurns(n, theme, rules = ROOM_RULES) { const T = rules.themes.find((t) => t.id === theme), S = rules.settle; return T?.lifeSupport ? S.lifeSupport : n <= 2 ? S.second : S.later; }
 // The finds at home: one per theme at most, held until its room is built (st.finds: the theme ids). A find of a theme whose room stands is no use and is not counted.
 export const unbuiltThemes = (st, settings = DEFAULT_SETTINGS) => { const have = new Set(Array.from({ length: st.rooms || 1 }, (_, i) => roomMeta(st, i).theme)); return roomRules(settings).themes.map((t) => t.id).filter((id) => !have.has(id)); };
 export const findsHome = (st, settings = DEFAULT_SETTINGS) => { const un = unbuiltThemes(st, settings); return (Array.isArray(st.finds) ? st.finds : []).filter((id, k, a) => un.includes(id) && a.indexOf(id) === k); };
@@ -1079,19 +1072,18 @@ export function addRoomBlock(st, settings = DEFAULT_SETTINGS) {
 }
 export function addRoom(st, settings = DEFAULT_SETTINGS, want = null) {
   const b = addRoomBlock(st, settings); if (b) return { ok: false, ...b };
-  const theme = nextTheme(st, settings, want), R = roomRules(settings), p = roomPrice(st, settings), n = st.rooms + 1, turns = settleTurns(n, theme, R);
+  const theme = nextTheme(st, settings, want), R = roomRules(settings), p = roomPrice(st, settings);
   st.e -= p; st.rooms++;
-  st.roomMeta = Array.from({ length: st.rooms }, (_, i) => (i === st.rooms - 1 ? { theme, settleUntil: (st.turn | 0) + turns } : { ...roomMeta(st, i) }));
+  st.roomMeta = Array.from({ length: st.rooms }, (_, i) => (i === st.rooms - 1 ? { theme } : { ...roomMeta(st, i) }));
   if (R.needFind) st.finds = (st.finds ?? []).filter((id) => id !== theme);   // the find is spent with the room
-  logEv(st, "Added the " + roomName(st, st.rooms - 1) + " room · " + spendText(p, 0, 0) + " · settles in " + plural(turns, "turn"));
-  return { ok: true, room: st.rooms - 1, theme, turns };
+  logEv(st, "Added the " + roomName(st, st.rooms - 1) + " room · " + spendText(p, 0, 0));
+  return { ok: true, room: st.rooms - 1, theme };
 }
 // What stops a move to room i, as a key: null when nothing does.
 export function moveBlock(st, m, i, settings = DEFAULT_SETTINGS) {
   if (!m || m.released) return { key: "released" };
   if (m.room === i) return { key: "own" };
   if (!(i >= 0 && i < roomCount(st, settings))) return { key: "noRoom" };
-  if (isSettling(st, i)) return { key: "settling", n: settlingLeft(st, i) };
   const there = inRoom(st, i).length; if (there >= ROOM) return { key: "full" };
   return null;
 }
@@ -1219,7 +1211,7 @@ const youngCapsule = (st, id) => st.caps.findIndex((cap) => cap?.young === id);
 export const inCapsule = (st, mibi) => !!mibi && st.caps.some((cap) => cap?.mibi === mibi);
 // Is this young in her capsule and not yet named?
 export const unnamedYoung = (st, mibi) => !!mibi && st.caps.some((cap) => cap?.mibi === mibi && cap.unnamed);
-// Her place in room `room`, as the first free slot there, or null: the room is not one of the rooms, is settling or is full.
+// Her place in room `room`, as the first free slot there, or null: the room is not one of the rooms or is full.
 const placeIn = (st, room, settings) => { if (!(room >= 0 && room < roomCount(st, settings))) return null; const slot = freeSlot(st, room); return slot < 0 ? null : { room, slot }; };
 // She leaves her capsule and joins st.mibis: born at this turn and grown up GROW_UP_MS from now, the clocks of a mibi at home (she does not age in her capsule).
 function leaveCapsule(st, id, now) {
@@ -1564,7 +1556,7 @@ export function tuckAway(st, sv, m, now = Date.now()) {
 // What stops Bring back into room i (i null: any room), as a key: null when nothing does. { key: "notTucked" | "noPlace" }
 export function bringOutBlock(st, sv, m, i = null, settings = DEFAULT_SETTINGS) {
   if (!inStore(m)) return { key: "notTucked" };
-  const free = i == null ? freePlace(st, settings) : inRoomCount(st, i) < ROOM && i >= 0 && i < roomCount(st, settings) && !isSettling(st, i) ? i : null;
+  const free = i == null ? freePlace(st, settings) : inRoomCount(st, i) < ROOM && i >= 0 && i < roomCount(st, settings) ? i : null;
   if (free == null) return { key: "noPlace" };
   return null;
 }

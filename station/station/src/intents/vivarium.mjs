@@ -124,14 +124,13 @@ function wallConfirm(h, target) {
   if (cur === "band") { const m = S.mibiById(h.st, n.card); if (m && m.room != null && !S.inStore(m)) { v.view = "room"; v.fromWall = true; v.pin = m.id; h.showRoom ? h.showRoom(m.room) : (h.st.face.room = m.room); v.f = null; } return; }
   if (/^plate\./.test(cur ?? "")) { const p = n.plates.find((x) => x.id === cur); const m = S.mibiById(h.st, n.card); if (p?.act === "nursery") { toFirstPod(h); return; } if (!p || !m) return; if (p.held) { heldSay(h, p, m); return; } if (p.act === "moveTo") { v.move = v.pick?.ids?.length ? { ids: v.pick.ids.slice() } : { id: m.id }; v.moveFirst = 0; v.f = null; return; } if (p.act === "clearPicks") { v.pick = { on: true, ids: [] }; v.f = firstLive(ctx); return; } if (p.act === "tuckAway" && v.pick?.ids?.length) { tuckPicks(h); return; } plateDo(h, cur, p.act); }
 }
-// ✓ on a row of the room list: the free place takes the mibi at once and free (the card returns, the ring stays on it, the wall resorts); here, settling and full say why; Add a room opens its panel and returns here
+// ✓ on a row of the room list: the free place takes the mibi at once and free (the card returns, the ring stays on it, the wall resorts); here and full say why; Add a room opens its panel and returns here
 function moveConfirm(h, id, b) {
   const v = viv(h), st = h.st, M = Sg(h).msg, m = S.mibiById(st, v.move.id ?? v.move.ids?.[0]); if (!m) { v.move = null; return; }
   const rows = b.props.regions.move.rows, row = rows.find((x) => x.id === id); if (!row) return;
   if (row.kind === "add") { if (!row.live) { heldAdd(h, row); return; } openPanel(h, "vivarium", "addRoom"); return; }
   const i = +id;
   if (row.state === "here") { say(h, M.moveHere, { name: m.name, Room: row.name }); return; }
-  if (row.state === "settling") { say(h, M.moveSettling, { Room: row.name, n: row.left }); return; }
   if (row.state === "full" || row.state === "tight") { v.move = { ...v.move, swap: { room: i, chosen: [] } }; v.f = null; return; }   // the swap grid: nothing moves until the last ✓
   if (v.move.ids?.length > 1) {   // several picked: every pick at home not there yet goes, in pick order, free and at once
     let k = 0; for (const pid of v.move.ids) { const q = S.mibiById(st, pid); if (q && q.room !== i && !S.inStore(q) && S.moveMibi(st, q, i, h.settings, h.now()).ok) k++; }

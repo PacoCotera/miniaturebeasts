@@ -9,18 +9,15 @@ import { openHatchCard } from "./hatchcard.mjs";
 
 // A refusal of the rules on the message plate.
 const refused = (h, r) => { if (r.msg) h.say(r.msg); };
-// The settling words (incubator.json strings.settling / settlingPlate), the room named; one turn left says "ready next turn", more say how many (the Reeds and the later rooms settle longer).
-export function settlingNotice(st, settings, Sg) { const i = S.settlingRoom(st, settings), n = i === null ? 1 : S.settlingLeft(st, i), Room = i === null ? "" : S.roomName(st, i); return n > 1 ? Sg.settlingMany.replace("{Room}", Room).replace("{n}", n) : Sg.settling.replace("{Room}", Room); }
-export function settlingLines(h) { const Sg = h.specs.incubator.strings, i = S.settlingRoom(h.st, h.settings), n = i === null ? 1 : S.settlingLeft(h.st, i); return [settlingNotice(h.st, h.settings, Sg), n > 1 ? Sg.settlingPlateManyLine.replace("{n}", n) : Sg.settlingPlateLine]; }
 // The Incubator, the incubate moment (incubator.json events.incubate: dusk, sealed, then the dither to growing); ← there reads Home. Cross's Cross them goes here.
 export function toIncubator(h) {
   h.goto("incubator");
   if (h.motion ? h.motion() : true) { const ev = h.specs.incubator.events.incubate; h.play({ kind: "incubate", target: "room", ms: ev.ms, hold: ev.hold }); }
 }
-// A refusal for want of a place (the Vivarium full, or a room settling), from any screen: full opens the full panel (panel.json full), settling plays its plate. Returns true when it answered.
+// A refusal for want of a place (the Vivarium full), from any screen: it opens the full panel (panel.json full). Returns true when it answered.
 export function noPlace(h) {
   const b = S.placeBlock(h.st, h.settings); if (!b) return false;
-  if (b === "settling") h.say(settlingLines(h).join("\n")); else openFullPanel(h);
+  openFullPanel(h);
   return true;
 }
 // The hatch's cutting key (UI/UX "Hatch cutting key"): on a hatch with a moving set, the first key after the hold and before its end only lands the meet: ✓ opens no namer, ← does not leave, the pad does not end the meet, a room key is used up.

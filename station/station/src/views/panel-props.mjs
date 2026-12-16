@@ -57,18 +57,16 @@ export function addRoomCards(m, spec, frame, requests) {
   const { st, settings } = m, Sg = spec.strings.addRoom, req = reqOf(requests), next = S.roomCount(st, settings), th = S.nextTheme(st, settings), ti = S.ROOM_THEMES.indexOf(th), p = S.roomPrice(st, settings) ?? 0, pv = ti >= 0 ? roomData(ti).preview : null;   // { from: the room's Idle painting, rect: the cut }
   const short = S.canPay(st, p, 0, 0) ? "" : S.shortIcons(st, p, 0, 0);
   return [
-    { id: "add", act: "addRoom", room: null, picture: pv ? previewOf(req, pv, m.light ?? "day", roomName(ti)) : "", pictureSize: ROOM_PREVIEW, bare: true, mark: "", name: Sg.cards.add.name, cost: S.priceText(p, 0, 0), gain: false, short, line: fill(Sg.cards.add.line, { Room: th ? S.ROOM_NAMES[ti] : "", n: S.settleTurns((st.rooms || 1) + 1, th, S.roomRules(settings)) }), loss: false, dim: !!short },
+    { id: "add", act: "addRoom", room: null, picture: pv ? previewOf(req, pv, m.light ?? "day", roomName(ti)) : "", pictureSize: ROOM_PREVIEW, bare: true, mark: "", name: Sg.cards.add.name, cost: S.priceText(p, 0, 0), gain: false, short, line: "", loss: false, dim: !!short },
     { id: "keep", act: "keep", room: null, picture: "", pictureSize: ROOM_PREVIEW, mark: "", name: Sg.cards.keep.name, cost: "", gain: false, short: "", line: Sg.cards.keep.line, loss: false, dim: false },
   ];
 }
-// The settling words of a room: "ready next turn" at one turn, else how many (panel.json full.cards.add).
-export const settleWords = (add, Room, n) => fill(n > 1 ? add.lineMany : add.line, { Room, n });
 // The cards of the full panel (panel.json full; dead ends B2): Add the room | Make room, or Make room | Not now when no room can be added. Add is addRoom's card (the next room's preview, ⚡ price, dimmed when short); Make room has the empty pedestal Not now has.
 export function fullCards(m, spec, frame, requests) {
   const { st, settings } = m, Sg = spec.strings.full.cards, blocked = S.addRoomBlock(st, settings), canAdd = !blocked || blocked.key === "short";
   const [add, keep] = addRoomCards(m, spec, frame, requests), th = S.nextTheme(st, settings), ti = S.ROOM_THEMES.indexOf(th);
   const make = { id: "make", act: "make", room: null, picture: "", pictureSize: ROOM_PREVIEW, mark: "", name: Sg.make.name, cost: "", gain: false, short: "", line: Sg.make.line, loss: false, dim: false };
-  const addCard = { ...add, act: "addRoomHere", name: Sg.add.name, line: settleWords(Sg.add, th ? S.ROOM_NAMES[ti] : "", S.settleTurns((st.rooms || 1) + 1, th, S.roomRules(settings))) };
+  const addCard = { ...add, act: "addRoomHere", name: Sg.add.name };
   return canAdd ? [addCard, make] : [make, { ...keep, name: Sg.keep.name, line: Sg.keep.line }];
 }
 // The cards of the Hatch now | Wait panel (T-20261016-222; the Incubator's `confirm` state): Hatch now (the bud at its ready step, ❀ n from the rules; dimmed when short) and Wait (nothing spent, "ready in about {n} min": the one minute count, owner ruling 3). The pictures are the windows' (hatchNowBuild), not the cards'.

@@ -585,7 +585,7 @@ test("rooms: addRoom spends 4, 8, 12 Energy under a tuned economy, refuses when 
   for (const want of [4, 8, 12]) { assert.equal(S.addRoomBlock(st, tuned), null); assert.equal(S.roomPrice(st, tuned), want); const e0 = st.e, r = S.addRoom(st, tuned); spent.push(e0 - st.e); assert.deepEqual([r.ok, r.room], [true, st.rooms - 1]); }
   assert.deepEqual(spent, [4, 8, 12]); assert.equal(st.rooms, 4); assert.equal(S.roomPrice(st, tuned), null);
   assert.deepEqual(S.addRoomBlock(st, tuned), { key: "all" }); assert.deepEqual(S.addRoom(st, tuned), { ok: false, key: "all" }); assert.equal(st.e, 76);
-  assert.match(st.log.at(-1), /^T5 · Added the Ferns room · ⚡ −12 · settles in 2 turns$/); assert.equal(S.addRoomBlock({ ...st, rooms: 1, e: 0 }, { ...tuned, economy: "free" }), null, "a free economy asks nothing");
+  assert.match(st.log.at(-1), /^T5 · Added the Ferns room · ⚡ −12$/); assert.equal(S.addRoomBlock({ ...st, rooms: 1, e: 0 }, { ...tuned, economy: "free" }), null, "a free economy asks nothing");
 });
 test("rooms: moveBlock gives own, full, noRoom, released; moveMibi is free and instant, takes the lowest free slot, and keeps a carried mibi's place", () => {
   const st = roomsWorld(9, { rooms: 2 }); st.rooms = 2; const two = { ...settings, rooms: 2 }, [a] = st.mibis, last = st.mibis[8];

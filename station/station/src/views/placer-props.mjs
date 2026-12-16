@@ -19,12 +19,12 @@ const CHIP_SIZE = [128, 32], STAND_SIZE = [96, 99];
 export const railIds = (st, settings) => [...Array.from({ length: S.roomCount(st, settings) }, (_, room) => "room." + room), LAND];
 // The room the ring is on, or null on the land.
 export const roomOf = (ring) => (ring === LAND ? null : +ring.slice(5));
-// What ✓ does on the rail card the ring is on: the room has a free place (she is placed), is settling in (no one yet), is full (Make
+// What ✓ does on the rail card the ring is on: the room has a free place (she is placed), is full (Make
 // room) or it is the land.
 export function doorOf(st, ring) {
   if (ring === LAND) return "land";
   const room = roomOf(ring);
-  return S.freeSlot(st, room) >= 0 ? "free" : S.inRoom(st, room).length < S.ROOM ? "settling" : "full";
+  return S.freeSlot(st, room) >= 0 ? "free" : "full";
 }
 
 // A mibi's picture for a place: at the spot's size in a room with spots (placer.json regions.room.spots), else the Vivarium's stand.
@@ -53,7 +53,7 @@ function railCards(model, slot, words) {
       return { id, kind: "land", picture: "", name: landWord(st, words.land), count: words.landCount, dots: 0, line: words.landLine };
     }
     const room = roomOf(id), residents = S.inRoom(st, room).length, chip = roomData(room).chip;
-    const line = S.freeSlot(st, room) >= 0 ? words.free : residents < S.ROOM ? words.settling : words.full;
+    const line = S.freeSlot(st, room) >= 0 ? words.free : words.full;
     const picture = chip?.includes("128x32") ? slot(withLight(chip, light), CHIP_SIZE) : "";
     return { id, kind: "room", picture, name: S.cap(roomName(room)), count: fill(words.count, { count: residents, max: S.ROOM }),
       dots: residents, line };
@@ -69,7 +69,7 @@ function bottomLine(model, words, ring, current) {
   }
   const door = doorOf(st, ring);
   if (door === "land") return { ok: words.toLand, subject: words.landCtx, back, need: null };
-  const ok = door === "settling" ? null : door === "free" ? words.lives : words.makeRoom;
+  const ok = door === "free" ? words.lives : words.makeRoom;
   return { ok, subject: fill(words.roomCtx, { room: S.cap(roomName(roomOf(ring))) }), back, need: null };
 }
 

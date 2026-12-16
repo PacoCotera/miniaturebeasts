@@ -2,7 +2,7 @@
 // spent), ← closes with nothing spent, a room key closes with nothing spent and then acts as everywhere (intents/frame.mjs); the pad's moves are the face's and arrive as `focus`. The way out of a panel is its last card.
 // The panel is one component for every commitment: a screen opens it with `openPanel(h, screen, id)` and `doCard` below answers the card pressed; the Incubator's Hatch now | Wait is `growNow`.
 import * as S from "../state.mjs";
-import { panelBuild, cardsOf, initialFocus, settleWords } from "../views/panel-props.mjs";
+import { panelBuild, cardsOf, initialFocus } from "../views/panel-props.mjs";
 import { returnNow } from "./habitat.mjs";
 import { fitNow } from "./bench.mjs";
 import { addRoomNow, returnFromCard } from "./vivarium.mjs";
@@ -22,10 +22,10 @@ export function openFullPanel(h) {
   openPanel(h, h.ui.screen, "full");
   if (h.motion ? h.motion() : true) h.play({ kind: "dither", target: "stage", ms: 180, hold: 180 });
 }
-// Add the room, from the full panel: the rule spends ⚡ and builds the room; the player stays where they are (the room settles, the plate says when it is ready).
+// Add the room, from the full panel: the rule spends ⚡ and builds the room; the player stays where they are (the plate says the room is ready).
 function addRoomHere(h) {
   const r = S.addRoom(h.st, h.settings); if (!r.ok) return r;
-  h.say(settleWords(h.specs.panel.strings.full.cards.add, S.roomName(h.st, r.room), r.turns));
+  h.say(fill(h.specs.panel.strings.addRoom.done, { Room: S.roomName(h.st, r.room) }));
   h.save(); return r;
 }
 // Make room: the Vivarium's whole with the ring on the first resident that can be returned (else the first), as Home's full need puts it.

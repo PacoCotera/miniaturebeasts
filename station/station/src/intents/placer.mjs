@@ -50,8 +50,7 @@ function onCard(host, state, young, target) {
     const placed = S.placeYoung(host.st, young.id, room, host.settings, host.now());
     if (!placed.ok) refuse(host, placed, name);
     else doneInRoom(host, young.id, placed.room, fill(words.placed, { name, room: roomName(placed.room) }));
-  } else if (door === "settling") host.say(fill(words.settlingNo, { room: roomName(room) }));
-  else {   // a full room: choose who goes to the land
+  } else {   // a full room: choose who goes to the land
     state.pick = true; state.room = room; state.ring = "res." + S.inRoom(host.st, room)[0].id;
   }
 }
