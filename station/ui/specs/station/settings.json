@@ -309,7 +309,7 @@
    "title": "Copies of your realm",
    "back": "Settings",
    "dock": "At the Caddy · {when}",
-   "kept": "Kept before you brought one back · {when}",
+   "kept": "Before bringing back · {when}",
    "yesterday": "Yesterday · {day}",
    "week": "Week of {day}",
    "whenToday": "today {time}",
