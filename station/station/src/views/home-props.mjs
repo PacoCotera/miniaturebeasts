@@ -294,10 +294,10 @@ export function homeNeeds(st, sv, settings, ui = {}, now = Date.now()) {
   const grow = couldIncubate(st, settings); if (grow) out.push({ key: "couldGrow", species: S.spName(grow), a: art(S.spName(grow)), act: "pods" });
   return out;
 }
-// The pod that could be grown now (a capsule free, the price in hand), or null: needKey's couldGrow with no short.
+// The pod that could be grown now (a seen pod on the shelf and a capsule free; growing is free), or null: needKey's couldGrow.
 function couldIncubate(st, settings) {
   const p = st.tray.find((q) => q.seen); if (S.capsuleFree(st) < 0 || !p) return null;   // a pod the Nursery has not shown is a new pod first (needKey's order)
-  const c = S.growCost(st, settings); return S.canPay(st, c.e, 0, c.s) ? p : null;
+  return p;
 }
 
 // The Vivarium window's people (build spec section 3): the residents at home that walk, at most five shown (rules.show.max, and what fits at 1x: home.json regions.resident.max; the mibi being met, ui.meet, always among them, then the fresh, then by who rests

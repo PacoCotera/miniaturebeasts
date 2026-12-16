@@ -98,7 +98,7 @@ test("the needs hold in the spec's order: crates, the bud, a portrait, a new mib
   { const st = world(); dock(st); S.seedAdults(st, "S01", 5, 2, settings); st.bud = { kind: "founder", species: "S01", start: Date.now() - 1e8, minutes: 5 }; st.caps.fill(st.bud, 1); portrait(st); st.waiting.push({ id: "w" }); pod(st, "S01", 5, false);
     assert.deepEqual(needs(st, sv0({ bay: [crate(1)] }), { meet: st.mibis[0].id }), ["crates", "budReady", "portrait", "meet", "pair", "newPods", "waitingPods"], "every need, in order"); }
   { const st = world(); dock(st); const p = pod(st, "S01", 5, false); assert.deepEqual(needs(st, sv0()), ["newPods"]); p.seen = 1; assert.deepEqual(needs(st, sv0()), ["couldGrow"], "seen: no longer new; a free capsule and the price in hand: ready to grow"); st.caps.fill({ kind: "founder" }); assert.deepEqual(needs(st, sv0()), [], "no free capsule: nothing"); }
-  { const st = world(); dock(st); S.seedAdults(st, "S01", 5, 1, settings); const p = pod(st, "S01"); p.seen = 1; assert.deepEqual(needs(st, sv0()), ["couldGrow"], "a pod that can be grown, the price in hand"); st.e = 0; assert.deepEqual(needs(st, sv0()), [], "short of the price: no need"); }
+  { const st = world(); dock(st); S.seedAdults(st, "S01", 5, 1, settings); const p = pod(st, "S01"); p.seen = 1; assert.deepEqual(needs(st, sv0()), ["couldGrow"], "a pod that can be grown, the price in hand"); st.e = 0; assert.deepEqual(needs(st, sv0()), ["couldGrow"], "growing is free: no price, still ready to grow"); }
 });
 
 test("F7: a full Vivarium holds no need back: the ready bud and a pod that could be incubated stay needs, the young waits in her capsule", () => {
@@ -148,17 +148,9 @@ test("the room's \u2713 is the first need's action: homeNeeds and state.needKey 
   for (const [name, { st, sv }] of Object.entries(scenes())) {
     const first = homeNeeds(st, sv, settings, {}, Date.now() + 1000)[0], k = S.needKey(st, sv, settings, {});
     if (first && first.key !== "portrait" && first.key !== "pair") { assert.equal(first.key, k?.key, name); assert.equal(first.act, k.act, name); }   // a portrait crate is not in needKey: the sitting crates were left out until the reveal was designed
-    if (!first) assert.ok(!k || k.soft || ["couldGrow", "toRead", "budGrowing", "newPods"].includes(k.key), `${name}: ${k?.key}`);
+    if (!first) assert.ok(!k || k.soft || ["couldGrow", "budGrowing", "newPods"].includes(k.key), `${name}: ${k?.key}`);
   }
   const { st, sv } = scenes().docked; const m = st.mibis[0]; assert.equal(S.needKey(st, sv, settings, { meet: m.id }).key, "meet"); assert.deepEqual(build(st, sv, { ui: { meet: m.id } }).props.regions.line.needs, ["Meet " + m.name], "the meet first; the pair waits");
-});
-
-test("the short notices carry each short material once, Energy before Essence", () => {
-  const mk = (e, sEss) => { const st = world(); dock(st); const p = pod(st, "S01"); st.e = e; st.s = sEss; st.d = 99; const c = S.growCost(st, settings); return { st, c }; };
-  const need = (st) => wordsOf(S.needKey(st, sv0(), settings, {}), spec).notice;   // the soft need's words (the notice zone shows the goal instead while there is one, below)
-  { const { st, c } = mk(0, 99); assert.ok(c.e > 0); assert.match(need(st), /pod needs more ⚡$/); assert.equal((need(st).match(/⚡/g) || []).length, 1); }
-  { const { st, c } = mk(99, 0); assert.ok(c.s > 0); assert.match(need(st), /pod needs more ❀$/); assert.ok(!/⚡/.test(need(st))); }
-  { const { st } = mk(0, 0); assert.match(need(st), /pod needs more ⚡ ❀$/); }
 });
 
 // ---- the light by the clock (frame.json light): the hours ----
@@ -263,10 +255,9 @@ test("restOf (R1): an elder settles in the 18:00 window and wakes last in the 06
 // ---- the goal in the line (frame.json strings.goal) ----
 const G = frameSpec.strings.goal;
 test("the goal: with no firm need the goal is the line; a first-group need keeps it", () => {
-  // loop 2: the pair (Dot) is short of \u26a1 for the Loika pod it holds
   const st = world(); dock(st); const [dot] = S.seedAdults(st, "S01", 5, 1, settings).mibis; dot.name = "Dot"; st.e = 1;
   const lk = pod(st, "S01"); lk.read = [frameOf("S01").chapters[0].id]; lk.seen = 1;
-  const b = build(st, sv0()); assert.deepEqual(b.props.regions.line, { goal: { text: "Go out for more", icons: "\u26a1", plain: "" } }); assert.equal(S.needKey(st, sv0(), settings, {}).key, "couldGrow", "needKey is unchanged");
+  const b = build(st, sv0()); assert.deepEqual(b.props.regions.line, { needs: ["Look at the pods"] }, "a seen pod and a free capsule: ready to grow, with nothing to pay"); assert.equal(S.needKey(st, sv0(), settings, {}).key, "couldGrow");
   // a new pod (first group): the need as now, no goal
   const st2 = world(); dock(st2); S.seedAdults(st2, "S01", 5, 1, settings); pod(st2, "S01", 5, false);
   assert.deepEqual(build(st2, sv0()).props.regions.line, { needs: ["Look at the pods"] });

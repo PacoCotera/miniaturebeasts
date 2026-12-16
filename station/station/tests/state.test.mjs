@@ -167,7 +167,7 @@ test("need: crates, then new pods, then a pod ready to grow; a pod seen in the N
   assert.match(S.need(st, sv, settings).text, /Loika pod, ready to grow/);
   assert.doesNotMatch(S.need(st, sv, settings).text, /new pod/);
   assert.equal(S.needKey(st, sv, settings).key, "couldGrow");
-  st.e = 0; assert.match(S.need(st, sv, settings).text, /needs more/, "a free capsule but short of the price");
+  st.e = 0; assert.match(S.need(st, sv, settings).text, /Loika pod, ready to grow/, "growing is free: no price in the line");
   st.e = 5; st.caps.fill({ kind: "founder" }); assert.equal(S.need(st, sv, settings).text, "", "no free capsule: nothing to say");
 });
 

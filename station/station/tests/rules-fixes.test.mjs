@@ -210,14 +210,6 @@ test("need(): a ready portrait is counted apart from the walk crates: alone, the
   const fake = (n) => Array.from({ length: n }, (_, i) => ({ id: "x" + i, idd: 0, read: [], g: "meadow" })); st.tray = fake(2); assert.equal(S.need(st, sv, settings, {}, 1).text, "A portrait waits in the Bay", "a portrait before the pods"); st.tray = [];
   for (const w of [W.notice, W.noticeOne, P.notice]) assert.ok(!/\d/.test(w) && w.split(" ").length <= 8, w);
 });
-test("need(): a pod that cannot yet grow says what is short, with no dot", () => {
-  const st = fresh(); st.firstMibi = false; const sv = { v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], with: null, tier: 1, shield: 3 };
-  const p = podOf(st, "S01", ["coat"]); st.e = 0; st.s = 0;
-  const c = S.growCost(st, settings);
-  const short = S.need(st, sv, settings).text; assert.match(short, /^An? Loika pod needs more (⚡ ❀|⚡|❀)$/, "the icons that are short, no figure"); assert.ok(!/·|\d/.test(short));
-  st.e = 99; st.s = 99; assert.match(S.need(st, sv, settings).text, /^An? Loika pod, ready to grow$/); void c; void p;
-});
-
 // ---- 10. sitting order ----
 import * as T from "../src/sitting.mjs";
 test("poses are offered in the frame's habit order, however they were seen", () => {

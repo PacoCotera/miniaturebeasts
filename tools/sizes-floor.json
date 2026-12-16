@@ -667,7 +667,6 @@
     "station/src/state.mjs growPod",
     "station/src/state.mjs hatchBud",
     "station/src/state.mjs identify",
-    "station/src/state.mjs identifyCost",
     "station/src/state.mjs installBud",
     "station/src/state.mjs landAllOf",
     "station/src/state.mjs mergeCare",

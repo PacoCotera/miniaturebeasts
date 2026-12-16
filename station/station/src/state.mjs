@@ -829,11 +829,7 @@ export function need(st, sv, settings = DEFAULT_SETTINGS, ui = {}, portraits = 0
   const unseen = st.tray.filter((p) => !p.seen), pods = (T, n) => ({ text: counted(T, n, 6), act: "pods", label: needLine(n === 1 ? T.labelOne : T.label) });
   if (unseen.length) return pods(N.fresh, unseen.length);
   if (st.waiting.length) return { text: needLine(N.waiting.notice), act: "pods", label: needLine(N.waiting.label) };   // no count: the rack is full, whatever waits on the mat
-  const grown = capsuleFree(st) >= 0 ? st.tray : [], named = (p) => { const sp = cap(spName(p)); return { A: cap(aAn(sp).split(" ")[0]), Species: sp }; };
-  let short = null;
-  if (grown.length) { const p = grown[0], c = growCost(st, settings); if (canPay(st, c.e, 0, c.s)) return { text: needLine(N.couldGrow.notice, named(p)), act: "pods", label: needLine(N.couldGrow.label) };
-    short = { text: needLine(N.couldGrow.short, { ...named(p), icons: shortIcons(st, c.e, 0, c.s) }), act: "pods", label: needLine(N.couldGrow.label) }; }
-  if (short) return short;
+  if (capsuleFree(st) >= 0 && st.tray.length) { const p = st.tray[0], sp = cap(spName(p)); return { text: needLine(N.couldGrow.notice, { A: cap(aAn(sp).split(" ")[0]), Species: sp }), act: "pods", label: needLine(N.couldGrow.label) }; }   // ready to grow: a seen pod on the shelf and a free capsule (growing a pod is free)
   if (!hasWorld(sv) && !st.devBay.length && !st.tray.length && !st.waiting.length && !st.mibis.length) return { text: needLine(N.firstOut.notice), act: null };
   return { text: "", act: null };
 }
@@ -849,14 +845,7 @@ export function needKey(st, sv, settings = DEFAULT_SETTINGS, ui = {}, afterCrate
   const unseen = st.tray.filter((p) => !p.seen);
   if (unseen.length) return { key: "newPods", n: unseen.length, max: 6, act: "pods" };   // a pod the Nursery has not shown yet
   if (st.waiting.length) return { key: "waitingPods", n: st.waiting.length, max: 6, act: "pods" };
-  const grown = capsuleFree(st) >= 0 ? st.tray : [];
-  let couldGrow = null;
-  if (grown.length) {
-    const p = grown[0], c = growCost(st, settings), short = [st.e < c.e ? "⚡" : "", st.s < c.s ? "❀" : ""].filter(Boolean).join(" ");
-    couldGrow = { key: "couldGrow", species: spName(p), a: art(spName(p)), short: short || null, act: "pods" };
-  }
-  if (couldGrow && !couldGrow.short) return couldGrow;
-  if (couldGrow) return couldGrow;
+  if (capsuleFree(st) >= 0 && st.tray.length) { const p = st.tray[0]; return { key: "couldGrow", species: spName(p), a: art(spName(p)), act: "pods" }; }   // ready to grow: a seen pod on the shelf and a free capsule (growing a pod is free)
   return null;
 }
 // The one fact Idle's line says (frame.json idle.strings.order: crates, budReady, budGrowing, out; the first that holds), as a key for the view to put in words; null: none. Never a demand, and it is not needKey's order (which would hide a growing bud behind a new pod).
@@ -1123,7 +1112,7 @@ export const seededRng = (seed) => fromStream(seeded24(seed));
 const placeOf = (p) => ({ room: p.room, slot: p.slot, bay: p.room * ROOM + p.slot });
 // Minutes a bud takes: the first ever five (the dev rule), else twenty plus one per shaped trait.
 export const budMinutes = (st, nChanged, settings = DEFAULT_SETTINGS) => (st.firstMibi && settings.firstBud ? 5 : 20 + nChanged);
-// What stops Grow, as a key, in the rules' order (unidentified, busy, full, short): null when nothing does, else { key, short } where short is the icons of the materials the price is short of (key "short" only).
+// What stops Grow, as a key, in the rules' order (busy, short): null when nothing does, else { key, short } where short is the icons of the materials the price is short of (key "short" only).
 export function growBlockKey(st, p, settings = DEFAULT_SETTINGS) {
   if (!p) return { key: "gone", short: null };
   if (capsuleFree(st) < 0) return { key: "busy", short: null };
