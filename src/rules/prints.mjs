@@ -10,20 +10,24 @@
 // built). Not here: the paw's juice (art for the art desk), a tuft lying on the print (picked up with the tufts' own check), and ✓
 // being hers while a named Loika is near (the reference's keep still, which the rewrite does not make).
 import {
-  PRINT_RT, PRINT_MAX, PRINT_AGE_FRESH, PRINT_AGE_OLDER, PRINT_AGE_FAINT, PRINT_MARK_RING, PRINT_NEAR, PRINT_STAY, PRINT_WENT_ANY,
-  PRINT_SAY_YDAY, PRINT_SAY_BOLTED, PRINT_SAY_WENT, PRINT_SAY_LEFT, PRINT_SAY_FRESH,
+  PRINT_RT, PRINT_MAX, CAMP_RING, PRINT_AGE_FRESH, PRINT_AGE_OLDER, PRINT_AGE_FAINT, PRINT_MARK_RING, PRINT_NEAR, PRINT_STAY,
+  PRINT_WENT_ANY,
+  PRINT_SAY_YDAY, PRINT_SAY_BOLTED, PRINT_SAY_WENT, PRINT_SAY_LEFT, PRINT_SAY_FRESH, PRINT_SAY_CAMP,
 } from '../data/prints.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY } from '../data/creatures.mjs';
-import { DAY_PART_N, PART_MORNING, PART_AFTERNOON, PART_DUSK, PART_NIGHT } from '../data/day.mjs';
+import { DAY_PART_N, PART_DAWN, PART_MORNING, PART_AFTERNOON, PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { FEAT_MARK } from '../data/pieces.mjs';
 import { HAB_NONE, HAB_SLEEP, GOT_PLACE } from '../data/habit.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
 import { HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
 import { BOOK_PRINTS } from '../data/log.mjs';
-import { EV_READ_PRINTS } from '../data/codes.mjs';
+import { EV_READ_PRINTS, MSG_MORNING_FIND, MSG_NONE } from '../data/codes.mjs';
+import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { haunt_put, haunt_to_put } from '../state/haunt.mjs';
-import { game_here, game_emit, game_press_start } from '../state/game.mjs';
+import { game_here, game_emit, game_press_start, game_set_msg } from '../state/game.mjs';
+import { grid_holds } from '../state/grid.mjs';
+import { camp_set, camp_add, camp_made, camp_id, camp_site, camp_night, camp_tile } from '../state/camp.mjs';
 import { night_read_has, night_read_add, night_rec_set, night_is_named } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
@@ -33,6 +37,8 @@ import { cheb } from './cheb.mjs';
 import { doings_new, haunts_slot, haunts_stand } from './haunts.mjs';
 import { stand_ground } from './stand.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
+import { field_for } from './creatures.mjs';
+import { sites_walkable } from './sites.mjs';
 
 export const PRINTS_NONE = 0;
 export const PRINTS_NEW = 1;       // a print waits to be read
@@ -43,7 +49,7 @@ export const PRINTS_AGAIN = 2;     // a print read already lies within reach: it
 // is drawn on (-1 for none).
 const PRINT_LIST = {
   count: 0,
-  cr: new Int16Array(PRINT_MAX), site: new Int16Array(PRINT_MAX), part: new Uint8Array(PRINT_MAX), yday: new Uint8Array(PRINT_MAX),
+  cr: new Uint8Array(PRINT_MAX), site: new Int16Array(PRINT_MAX), part: new Uint8Array(PRINT_MAX), yday: new Uint8Array(PRINT_MAX),
   gone: new Uint8Array(PRINT_MAX), to: new Int16Array(PRINT_MAX), to_part: new Uint8Array(PRINT_MAX),
   sx: new Uint8Array(PRINT_MAX), sy: new Uint8Array(PRINT_MAX), mx: new Int16Array(PRINT_MAX), my: new Int16Array(PRINT_MAX),
 };
@@ -81,7 +87,7 @@ function feat_on(lv, x, y) {
 // A tile a print may lie on, on the ground alone (the reference's printFree): in the place's inside, reached by the walk, ground she may
 // stand on,
 // and no set piece of the baked place on it.
-function print_free(lv, x, y) {
+export function print_free(lv, x, y) {
   const grid = lv.grid;
   if (x < 1 || y < 1 || x >= grid.width - 1 || y >= grid.height - 1) return 0;
   if (!grid.reach[y * grid.width + x] || !stand_ground(lv, x, y)) return 0;
@@ -89,7 +95,7 @@ function print_free(lv, x, y) {
 }
 
 // Whether the paw sign may be drawn on tile (x, y): a free tile with no crown over it and no decal on it.
-function mark_fits(lv, x, y) {
+export function mark_fits(lv, x, y) {
   if (!print_free(lv, x, y)) return 0;
   const at = y * lv.grid.width + x;
   return lv.grid.clear[at] !== 0 && lv.decal_on[at] === 0 ? 1 : 0;
@@ -113,6 +119,7 @@ function print_mark(lv, sx, sy) {
 const PRINT_TODAY = 0;
 const PRINT_YESTERDAY = 1;
 const PRINT_BOLT = 2;
+const GONE_CAME = 2;   // in the list's `gone`, which holds 1 for a print she bolted from: the camp's night print, she came by
 
 // One print, when its haunt has a tile to stand on: `kind` is what it is of, `to` the haunt she went to in the dew from the part `to_part`.
 function list_push(site, part, kind, to, to_part) {
@@ -190,6 +197,124 @@ function prints_fill(game, lv) {
   for (let i = 0; i < game_here(game).cr_n; i++) {
     if (keeps_haunts(game, i)) creature_prints(game, i, part);
   }
+  camp_prints(game, part);
+}
+
+// ---------- the morning find ----------
+// W4 (owner 2026-11-22 12:5x: "you may find footprints ... next day"): after a night at the camp, the tile an expedition ended on, the
+// named wild ones whose way passed within CAMP_RING tiles of it left prints there. Her way is the walk her routine takes between two
+// haunts, by the walking distance the creatures step by: from the haunt she keeps at dusk to her night haunt, and from it to the haunt
+// she keeps at first light. The print lies on the tile of her way nearest the camp that a print may lie on; a way that comes nowhere
+// within the ring leaves none. No tuft: the game keeps no record of a night's rain (the weather's band moves only with the expedition's
+// own clock).
+
+// The tile of the way down the walking distance `field`, one step on from tile `at` (y * TILE_KEY + x) that has `steps` steps to go: the
+// first neighbour (up, down, left, right) nearer the target, or -1.
+function way_next(lv, field, at, steps) {
+  const width = lv.grid.width;
+  for (let dir = 0; dir < 4; dir++) {
+    const x = (at % TILE_KEY) + DIR_DX[dir];
+    const y = ((at / TILE_KEY) | 0) + DIR_DY[dir];
+    if (grid_holds(lv.grid, x, y) && field[y * width + x] >= 0 && field[y * width + x] < steps) return y * TILE_KEY + x;
+  }
+  return -1;
+}
+
+// The tile of the way down the walking distance `field` from tile `from` that lies nearest the camp, within CAMP_RING of it and fit for
+// a print (the nearest first on a tie, from the start); -1 for none.
+function way_nearest(lv, camp, field, from) {
+  let best = -1;
+  let gap = CAMP_RING + 1;
+  let at = from;
+  for (let steps = field[((from / TILE_KEY) | 0) * lv.grid.width + (from % TILE_KEY)]; at >= 0 && steps >= 0; steps--) {
+    const tile_x = at % TILE_KEY;
+    const tile_y = (at / TILE_KEY) | 0;
+    const near = cheb(tile_x, tile_y, camp.at_x, camp.at_y);
+    if (near < gap && mark_fits(lv, tile_x, tile_y) === 1) { gap = near; best = at; }
+    at = way_next(lv, field, at, steps);
+  }
+  return best;
+}
+
+// The tile of her way from the haunt `left` to the haunt `reached` that lies nearest the camp (way_nearest); -1 for none, and for a way
+// of no length (the same haunt, or two that stand on one tile).
+function way_tile(lv, camp, left, reached) {
+  if (left === NO_SITE || reached === NO_SITE || same_site(left, reached)) return -1;
+  const from = haunts_stand(lv.cw.sites, left, print_free, lv);
+  const to = haunts_stand(lv.cw.sites, reached, print_free, lv);
+  if (from < 0 || to < 0 || from === to) return -1;
+  return way_nearest(lv, camp, field_for(lv.cw, lv, to % TILE_KEY, (to / TILE_KEY) | 0), from);
+}
+
+// The prints of the night just passed over the camp, into the camp record: for each named wild one of the place, her two ways.
+function camp_find_make(game, lv) {
+  const camp = game.trip.camp;
+  const pl = game_here(game);
+  WORK.sites = lv.cw.sites;
+  for (let i = 0; i < pl.cr_n; i++) {
+    if (night_is_named(game.night, pl.cr_id[i]) === 0) continue;
+    WORK.creature = i;
+    DOINGS.wary = pl.cr_wary[i];
+    DOINGS.drive = pl.cr_drive[i];
+    DOINGS.late = pl.cr_late[i];
+    const dusk = haunt_at(game, PART_DUSK);
+    const night = haunt_at(game, PART_NIGHT);
+    const dawn = haunt_at(game, PART_DAWN);
+    const first = way_tile(lv, camp, dusk, night);
+    const second = way_tile(lv, camp, night, dawn);
+    if (first >= 0) camp_add(camp, pl.cr_id[i], night, 1, first);
+    if (second >= 0) camp_add(camp, pl.cr_id[i], dawn, 0, second);
+  }
+}
+
+// The night has just passed before a set-out: the camp is the tile the expedition ended on (where he still stands, a saved sealed screen
+// too), and the morning that has just turned waits for the camp's place to be entered (camp_find_arrive).
+export function camp_find_dawn(game) {
+  camp_set(game.trip.camp, game.cell, game.x, game.y, game.days);
+}
+
+// He comes into a place, the camp's on the morning after the night at it: the find is made, from the creatures standing there and the
+// haunts they keep (the prints' own reading of yesterday's: today's haunts), once; and the day's first line says so when something lies. A
+// camp in a cave, or where no named wild one's way passes, leaves nothing, and no line is said.
+export function camp_find_arrive(game, lv) {
+  const camp = game.trip.camp;
+  if (camp.made !== 0 || camp.days !== game.days || camp.cell !== game.cell || !lv.cw || lv.ground === GROUND_CAVE) return;
+  if (day_part(game.spent) > PART_MORNING) return;   // the morning is over: no print lies any more, and no line says one does
+  camp_made(camp);
+  if (lv.cw.sites.count === 0) sites_walkable(lv.cw, lv);   // a place taken up from a save: its sites are made when the creatures need them
+  camp_find_make(game, lv);
+  if (camp.count > 0 && game.msg_kind === MSG_NONE) game_set_msg(game, MSG_MORNING_FIND, 0, 0);   // never over a line the arrival already said
+}
+
+// The prints the find lists while it lies: the camp's place on its own morning, until the morning ends. Each is the wild one's print
+// for the haunt her way led to; she is found again by her id, and the print lies on the tile of her way.
+function camp_prints(game, part) {
+  const camp = game.trip.camp;
+  if (camp.count === 0 || camp.days !== game.days || camp.cell !== game.cell || part > PART_MORNING) return;
+  const pl = game_here(game);
+  for (let j = 0; j < camp.count && PRINT_LIST.count < PRINT_MAX; j++) {
+    let i = 0;
+    while (i < pl.cr_n && pl.cr_id[i] !== camp_id(camp, j)) i++;
+    if (i < pl.cr_n) camp_print(camp, i, j);
+  }
+}
+
+// Print `j` of the find, for the creature in place `i` of the list, as the next entry.
+function camp_print(camp, i, j) {
+  const k = PRINT_LIST.count;
+  const night = camp_night(camp, j);
+  PRINT_LIST.cr[k] = i;
+  PRINT_LIST.site[k] = camp_site(camp, j);
+  PRINT_LIST.part[k] = night === 1 ? PART_NIGHT : PART_DAWN;
+  PRINT_LIST.yday[k] = night;
+  PRINT_LIST.gone[k] = night === 1 ? GONE_CAME : 0;
+  PRINT_LIST.to[k] = NO_SITE;
+  PRINT_LIST.to_part[k] = 0;
+  PRINT_LIST.sx[k] = camp_tile(camp, j) % TILE_KEY;
+  PRINT_LIST.sy[k] = (camp_tile(camp, j) / TILE_KEY) | 0;
+  PRINT_LIST.mx[k] = PRINT_LIST.sx[k];
+  PRINT_LIST.my[k] = PRINT_LIST.sy[k];
+  PRINT_LIST.count += 1;
 }
 
 // Where the explorer reads print k from: the tile it is drawn on, else its stand tile.
@@ -304,7 +429,9 @@ function went_of(k, sites) {
 
 // The print's number: the part she was there, yesterday's, bolted, where she went and the part she left at (data/prints.mjs).
 function say_of(k, sites) {
-  let bits = PRINT_LIST.part[k] | (PRINT_LIST.yday[k] << PRINT_SAY_YDAY) | (PRINT_LIST.gone[k] << PRINT_SAY_BOLTED);
+  const bolted = PRINT_LIST.gone[k] === 1 ? 1 : 0;
+  let bits = PRINT_LIST.part[k] | (PRINT_LIST.yday[k] << PRINT_SAY_YDAY) | (bolted << PRINT_SAY_BOLTED);
+  if (PRINT_LIST.gone[k] === GONE_CAME) bits |= 1 << PRINT_SAY_CAMP;
   if (PRINT_LIST.to[k] !== NO_SITE) bits |= (went_of(k, sites) << PRINT_SAY_WENT) | (PRINT_LIST.to_part[k] << PRINT_SAY_LEFT);
   return bits;
 }
