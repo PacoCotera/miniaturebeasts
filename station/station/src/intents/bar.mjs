@@ -5,6 +5,7 @@
 // Not on Idle, under a panel, or on a screen that draws no bar (ui.barOn, set by core.mjs with every screen's props).
 export function enterBar(host, msgScreen, id) {
   if (host.ui.idle || host.ui.panel || !host.ui.barOn) return false;
+  if (host.ui.screen === "settings" && host.ui.settings?.mode === "bring") return false;   // the Bring back step: its held ✓ stays on the panel
   host.ui.bar = { screen: host.ui.screen, msgScreen, focus: id };
   return true;
 }
