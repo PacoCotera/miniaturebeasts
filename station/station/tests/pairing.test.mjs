@@ -3,7 +3,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { setFrames, cross, kinship, directKin } from "../src/genome.mjs";
+import { setFrames, cross, kinship, directKin, wornLooks } from "../src/genome.mjs";
+import { LOCI, resolveCopies } from "../../species/framework/catalogue.mjs";
+import { showChances } from "../src/pairing-model.mjs";
 import { sampleIndividual, buildIndividual } from "../../species/framework/species.mjs";
 import { rng } from "../../species/framework/draws.mjs";
 import * as P from "../src/pairing.mjs";
@@ -33,29 +35,23 @@ test("the aim is two hidden traits, a marking and the eyes, that no starting mib
   assert.ok(ms.every((m) => P.countsOf(aim, m).every((n) => n >= 0 && n <= 2)));
 });
 
-test("a pair's chances are n/4 per trait and the product for both together; a pair with a zero count has no chance", () => {
-  const { ms, aim } = household("b");
-  const fake = (counts) => ({ genome: { loci: { [P.MARKING]: [counts[0] > 0 ? "on" : "off", counts[0] > 1 ? "on" : "off"], [P.EYES]: ms[0].genome.loci[P.EYES] } } });
-  const c = P.chances(aim, ms[0], ms[1]);
-  assert.equal(c.each.length, 2);
-  assert.ok(c.each.every((p) => p >= 0 && p <= 1 && Math.abs(p * 4 - Math.round(p * 4)) < 1e-9));
-  assert.ok(Math.abs(c.both - c.each[0] * c.each[1]) < 1e-12);
-  void fake;
+test("the chance words: never, always, 1 in n", () => {
   assert.equal(P.inWords(0), "never"); assert.equal(P.inWords(1), "always"); assert.equal(P.inWords(0.25), "1 in 4"); assert.equal(P.inWords(0.0625), "1 in 16");
 });
 
-test("B0: printed chances and seen young agree within sampling error (4000 crosses a pair)", () => {
+test("B0: printed chances (the share of young that show the aim) and seen young agree within sampling error (4000 crosses a pair)", () => {
   let checked = 0;
+  const tm = frame.chapters.flatMap((c) => c.traits).find((t) => t.loci.includes(P.MARKING)), locus = LOCI.get(P.EYES);
   for (const seed of ["c", "d", "e", "f"]) {
-    const { ms, aim } = household(seed), lookup = (id) => ms.find((m) => m.id === id) ?? null;
+    const { ms, aim } = household(seed), lookup = (id) => ms.find((m) => m.id === id) ?? null, step = aim.traits[1].step;
     for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) {
       const a = ms[i], b = ms[j]; if (directKin(a, b, lookup)) continue;
-      const c = P.chances(aim, a, b);
+      const c = showChances(frame, aim, a, b, "");
       if (c.each.every((p) => p === 0)) continue;
       const N = 4000, stream = rng(`b0:${seed}:${i}:${j}`); let hit = [0, 0], both = 0;
       for (let k = 0; k < N; k++) {
-        const y = { genome: cross(frame, a, b, { rng: stream, lookup }) }, n = P.countsOf(aim, y);
-        n.forEach((v, t) => { if (v === 2) hit[t]++; }); if (n.every((v) => v === 2)) both++;
+        const g = cross(frame, a, b, { rng: stream, lookup }), m = wornLooks(frame, tm, g).some((w) => w && String(w) !== "plain"), e = Math.abs(resolveCopies(locus, g.loci[P.EYES]) - step) < 1e-6;
+        if (m) hit[0]++; if (e) hit[1]++; if (m && e) both++;
       }
       // 4.5 standard errors: the check fails only on a real disagreement, not on a rare draw
       const tol = (p) => 4.5 * Math.sqrt(Math.max(p * (1 - p), 0.0001) / N);

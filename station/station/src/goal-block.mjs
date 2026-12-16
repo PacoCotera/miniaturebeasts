@@ -24,13 +24,17 @@ function copyPairings(first, second, locus) {
 // The share of the copy pairings of two parents whose young the engine reads as wearing the look, over every locus
 // of the trait: 0 (never) to 1.
 export function landShare(frame, trait, first, second, look) {
+  return shareWhere(frame, trait, first, second, (loci) => readsLook(frame, trait, { ...first.genome, loci }, look));
+}
+
+// The same share for any test of a young's loci (a young that wears any marking at all, say).
+export function shareWhere(frame, trait, first, second, test) {
   let pairings = [first.genome.loci];
   for (const locus of trait.loci) {
     const pairs = copyPairings(first, second, locus);
     pairings = pairings.flatMap((loci) => pairs.map((pair) => (pair ? { ...loci, [locus]: pair } : loci)));
   }
-  const wearing = pairings.filter((loci) => readsLook(frame, trait, { ...first.genome, loci }, look));
-  return wearing.length / pairings.length;
+  return pairings.filter(test).length / pairings.length;
 }
 
 // Each way to double the mibi's own copies at the loci before the naming one, as loci to lay over its genome.

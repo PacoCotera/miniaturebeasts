@@ -4,13 +4,14 @@
 // the line has no aim yet; a save whose mibis carry off copies (the rounds' draw) gets the aim.
 import * as S from "./state.mjs";
 import { frameOf, traitState, wornLooks } from "./genome.mjs";
-import { LOCI, copyValue } from "../../species/framework/catalogue.mjs";
+import { LOCI, copyValue, resolveCopies } from "../../species/framework/catalogue.mjs";
 import * as P from "./pairing.mjs";
 import { lookIsNew } from "./new-to-you.mjs";
 import { podMinutes, vigourOfF } from "../../species/framework/vigour.mjs";
 import { fill } from "./views/words.mjs";
 import { chanceWords } from "./chance-words.mjs";
 import { pairingGoal, goalChips, goalReading } from "./goal-pairing.mjs";
+import { shareWhere } from "./goal-block.mjs";
 
 const LAYOUT = "appearance.marking-layout";
 const living = (st, kind) => st.mibis.filter((m) => !m.released && S.speciesOf(m) === kind && m.genome);
@@ -62,6 +63,16 @@ export function markingChoices(st, first, second) {
   const kind = S.speciesOf(first), fr = frameOf(kind), tm = fr && traitOfLocus(fr, P.MARKING);
   return markingsOf(st, first, second).map((w) => ({ word: w, isNew: !!tm && lookIsNew(st, kind, fr, tm, w) }));
 }
+// What a young of the pair SHOWS, as the engine reads it (the numbers the chance lines print: what the player then sees in the nursery, not what a young holds on both copies):
+// the marking's share is the young that wear the named marking (switch and layout, wornLooks), or any marking when `look` is ""; the eyes' share is the young whose two copies average to the aimed step
+// (unequal copies included); both together is their product (the two loci are crossed on their own). Holding both copies, for proving, is P.chances.
+export function showChances(fr, aim, a, b, look) {
+  const tm = traitOfLocus(fr, P.MARKING), locus = LOCI.get(P.EYES), step = aim.traits[1].step;
+  const marking = shareWhere(fr, tm, a, b, (loci) => { const worn = wornLooks(fr, tm, { ...a.genome, loci }).map(String); return look ? worn.includes(look) : worn.some((w) => w && w !== "plain"); });
+  const pairs = copyPairs(a, b, P.EYES).map((p) => p ?? a.genome.loci[P.EYES]);
+  const eyes = pairs.filter((p) => Math.abs(resolveCopies(locus, p) - step) < 1e-6).length / pairs.length;
+  return { each: [marking, eyes], both: marking * eyes };
+}
 const traitWords = (Sg, aim, t, i, looks) => (i === 0 ? fill(Sg.aimMarking, { look: looks?.marking || t.look }) : looks?.eyes ? fill(Sg.aimEyesLook, { look: looks.eyes }) : fill(Sg.aimEyes, { i: t.idx + 1, n: t.of }));
 const whenWords = (Sg, n) => (n >= 60 ? "an hour" : n <= 1 ? "a minute" : n + " minutes");
 const vigourName = (Sg, v) => { const w = P.vigourWord(v); return w === "full" ? Sg.vigourFull : w === "lower" ? Sg.vigourLower : Sg.vigourLowest; };
@@ -88,9 +99,10 @@ export function readout(st, sv, spec, a, b, settings, now = Date.now()) {
   out.kin = kl.kinship > 0 ? fill(Sg.kinSome, { kin: S.kinshipWord(kl.kinship), vigour: vigourName(Sg, kl.vigour), minutes: mins, base }) : Sg.kinNone;
   out.when = whenWords(Sg, mins); out.pod = fill(Sg.growsIn, { when: out.when });
   if (aim && !goal) {
-    const c = P.chances(aim, a, b);
     // item 3 (AD 15:03): the odds name the marking only when the pair can give it (its card has no dashed rim); a look only another mibi of the household carries is "a marking"
-    const can = new Set(markingsOf(st, a, b)), pairLooks = looks && c.each[0] > 0 && !can.has(looks.marking) ?{ ...looks, marking: "" } : looks;
+    const can = new Set(markingsOf(st, a, b)), named = looks?.marking || "", any = showChances(frameOf(kind), aim, a, b, "");
+    const pairLooks = looks && !can.has(named) && any.each[0] > 0 ? { ...looks, marking: "" } : looks;
+    const c = showChances(frameOf(kind), aim, a, b, pairLooks?.marking || "");
     out.chances = aim.traits.map((t, i) => fill(Sg.chanceLine, { trait: i === 0 && pairLooks && !pairLooks.marking ? Sg.aimMarkingAny : traitWords(Sg, aim, t, i, pairLooks), chance: chanceWords(Sg, c.each[i]) }));
     out.both = fill(Sg.chanceLine, { trait: Sg.chanceBoth, chance: chanceWords(Sg, c.both) });
     out.raw = c;

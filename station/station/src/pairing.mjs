@@ -4,7 +4,7 @@
 //
 // The aim is the line game's two hidden traits: a marking (the Markings switch: the look shows on two "on" copies) and the eyes (a step of the scale, shown by the mean of two copies, so a pair of
 // unequal copies can show a step without holding it). It is shown as a target look none of the starting mibis show. Per mibi, per aim trait, the count is how many of its two copies are on the aim (0, 1, 2).
-// The pair's chance for a young to hold a trait on both copies is (copies of one parent / 2) x (copies of the other / 2): the four pairings of the screen. Both together is the product of the two.
+// The chance lines the screen prints (pairing-model.mjs showChances) are the share of young that SHOW the aim, as the engine reads it; here is only the per-mibi count of copies on the aim.
 // The goal (the player choosing his own look to breed for) is goal.mjs's: `pin` is its field on the aim's record, null until he sets one.
 import { LOCI, copyValue, scaleSteps } from "../../species/framework/catalogue.mjs";
 import { blendRange } from "../../species/framework/cross.mjs";
@@ -48,12 +48,6 @@ export function copyCount(aim, trait, m) {
 export const countsOf = (aim, m) => aim.traits.map((t) => copyCount(aim, t, m));
 export const heldTwice = (aim, m) => countsOf(aim, m).every((n) => n === 2);   // two of two on both traits
 
-// The pair's chance for a young to hold each trait on both copies, and both together (the engine passes one copy of each parent at random; no mutation). Exact fractions of four: n/4 each.
-export function chances(aim, a, b) {
-  const per = aim.traits.map((t) => copyCount(aim, t, a) * copyCount(aim, t, b));   // in quarters of quarters: x/4
-  const each = per.map((q) => q / 4), both = each.reduce((x, y) => x * y, 1);
-  return { each, both, quarters: per };
-}
 // "1 in 2", "1 in 4", "1 in 16", "never", "always": the chance as the screen says it, only where it is a clean fraction.
 export function inWords(p) {
   if (p <= 0) return "never"; if (p >= 1) return "always";

@@ -51,7 +51,7 @@ test("the readout: copies per face, the pair's chances, the kin line, the rest, 
   assert.equal(ro.chances.length, 2); assert.ok(ro.both.includes("both aims together"));
   assert.ok(/^No kin in common/.test(ro.kin) || /vigour/.test(ro.kin));
   assert.ok(ro.minutes >= S.budMinutes(st, 0, settings));
-  const c = P.chances(st.aim.S01, a, b); assert.equal(ro.raw.both, c.both);
+  assert.ok(Math.abs(ro.raw.both - ro.raw.each[0] * ro.raw.each[1]) < 1e-12);
   S.pairPod(st, sv, a, b, settings, now - 60000, rng("x"));
   const again = M.readout(st, sv, spec, a, b, settings, now);
   assert.equal(again.a.resting, true); assert.match(again.a.rest, /^resting · \d+ min$/);
