@@ -17,9 +17,10 @@ import { game_new, game_seen_at, game_here, game_set_bare, game_light_spend, gam
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { world_new, world_add, world_slot } from '../state/world.mjs';
+import { night_met_add } from '../state/night.mjs';
 import { status_new } from './status.mjs';
 import { lines_middle, lines_message } from '../ui/lines.mjs';
-import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER, FEAT_BUSH } from '../data/walk.mjs';
+import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER, FEAT_BUSH, WAY_W } from '../data/walk.mjs';
 import {
   ACT_UP, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_SET_OUT, EV_CROSSED, MSG_BLOCK_WATER, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP,
   MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_DOCKED, MSG_SET_OUT_DAWN, MSG_NONE, MSG_TEACH_GO, MSG_TEACH_END, GOAL_TARGET,
@@ -502,4 +503,38 @@ test('a target that is set when he sets out stays set on the reach view, and the
   end_run(g, w);
   assert.equal(g.target, -1);
   assert.equal(g.last_start, 5, 'the last start is what the end leaves at home');
+});
+
+test('the fruit line over an edge, through the press: the crossing tile is kept, the word keeps its side, he goes back; a third place lets go', () => {
+  for (const inward of [0, 1, 3]) {
+    const bush = [{ kind: FEAT_BUSH, id: 1, x: 6, y: 12 }];
+    const w = world_made([[5, place(14, 14, [], [], [], bush)], [6, place(14, 14)], [7, place(14, 14)]]);
+    const g = started(w);
+    night_met_add(g.night, 8, 2);
+    expedition_press(g, w, ACT_RIGHT);                   // the first press in the bush's place: the line is on and the bush held
+    assert.equal(g.her.fruit_cell, 5);
+    cross_over(g, w, ACT_RIGHT);
+    assert.equal(g.cell, 6);
+    assert.deepEqual([g.her.fruit_in_cell, g.her.fruit_in_x, g.her.fruit_in_y], [6, g.x, g.y], 'the tile he crossed on, at the crossing');
+    const cx = g.x;
+    for (let i = 0; i < inward; i++) expedition_press(g, w, ACT_RIGHT);
+    assert.equal(g.x, cx + inward);
+    const out = status_new();
+    for (let i = 0; i < 12 && g.cell === 6; i++) {
+      expedition_status(out, g, w);
+      assert.equal(out.goal_way, WAY_W, `the word at ${g.x},${g.y} is the same side`);
+      assert.equal(g.her.fruit_in_x, cx);
+      expedition_press(g, w, ACT_LEFT);
+    }
+    assert.equal(g.cell, 5, `back over the edge (walked on ${inward})`);
+  }
+  const bush = [{ kind: FEAT_BUSH, id: 1, x: 6, y: 12 }];
+  const w = world_made([[5, place(14, 14, [], [], [], bush)], [6, place(14, 14)], [7, place(14, 14)]]);
+  const g = started(w);
+  night_met_add(g.night, 8, 2);
+  expedition_press(g, w, ACT_RIGHT);
+  cross_over(g, w, ACT_RIGHT);
+  cross_over(g, w, ACT_RIGHT);
+  assert.equal(g.cell, 7);
+  assert.notEqual(g.her.fruit_cell, 5, 'a third place lets go');
 });

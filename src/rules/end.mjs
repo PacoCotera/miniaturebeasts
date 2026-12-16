@@ -17,7 +17,7 @@ import {
   hold_clear, hold_pod_take, podw_put_her, podw_set_id, podw_set_night, end_places, end_hold_empty, end_sleeper, end_branch
 } from '../state/hold.mjs';
 import { night_home_set } from '../state/night.mjs';
-import { her_seen_clear } from '../state/her.mjs';
+import { her_seen_clear, her_fruit_put } from '../state/her.mjs';
 import { dock_break, dock_set_plates } from '../state/dock.mjs';
 import { target_clear } from './target.mjs';
 import { free_around } from './stand.mjs';
@@ -154,6 +154,7 @@ function end_weather(game, branch, trip) {
 function end_clear(game) {
   game_set_carry(game, 0);
   target_clear(game);
+  her_fruit_put(game.her, -1, -1);   // what the walk held does not outlast it
 }
 
 // "End expedition", ✓ in the Case: the expedition ends and the report is on view. Nothing explored seals nothing and the finds stay; an
