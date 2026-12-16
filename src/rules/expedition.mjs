@@ -235,7 +235,8 @@ function cross_edge(game, world, dir) {
   // a crossing is a map action: the pods fall in the place across, before he comes down into it
   dark_check(game, world.lv[verdict.slot], 1);
   arrive(game, world, verdict.land, dir, along);
-  status_hold_fruit(game, world.lv[game.slot]);   // the crossing returns before the press's own hold: the tile he crossed on is the one remembered
+  // the crossing returns before the press's own hold: the tile he crossed on is the one remembered
+  status_hold_fruit(game, world.lv[game.slot]);
   game_emit(game, EV_CROSSED, from, game.cell);
 }
 

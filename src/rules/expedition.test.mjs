@@ -505,7 +505,7 @@ test('a target that is set when he sets out stays set on the reach view, and the
   assert.equal(g.last_start, 5, 'the last start is what the end leaves at home');
 });
 
-test('the fruit line over a place edge, through the real press: the crossing tile is remembered, the word is the same side at every tile, he goes back over the edge; a third place lets go', () => {
+test('the fruit line over an edge, through the press: the crossing tile is kept, the word keeps its side, he goes back; a third place lets go', () => {
   for (const inward of [0, 1, 3]) {
     const bush = [{ kind: FEAT_BUSH, id: 1, x: 6, y: 12 }];
     const w = world_made([[5, place(14, 14, [], [], [], bush)], [6, place(14, 14)], [7, place(14, 14)]]);
