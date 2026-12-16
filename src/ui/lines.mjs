@@ -34,7 +34,7 @@ function goal_fed(st) {
 
 // His hand is empty and a Loika is not fed: the line leads to the fruit, to the bush he faces ("here") or the side of the one he is led to.
 function goal_fruit(st) {
-  if (st.check === CHECK_PICK) return WORD_GOAL_FRUIT_HERE;
+  if (st.check === CHECK_PICK) return WORD_GOAL_FRUIT_HERE[st.pick_bush === 1 ? 0 : 1];
   const name = loika_name(st.names, st.goal_id);
   const lead = WORD_GOAL_FRUIT[0] + WORD_WAY[st.goal_way] + WORD_GOAL_FRUIT[1];
   const long = lead + name + WORD_GOAL_FRUIT[2];

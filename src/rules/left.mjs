@@ -20,7 +20,6 @@ import { cheb } from './cheb.mjs';
 import { finds_way_of, finds_reachable_near, finds_fruit_in_sight } from './finds.mjs';
 import { sites_field, SITE_FIELD } from './sites.mjs';
 import { her_fruit_put } from '../state/her.mjs';
-import { PHASE_PLACE } from '../data/expedition.mjs';
 
 export function left_new() {
   return {
@@ -276,16 +275,16 @@ function fruit_stand(game, lv) {
   return held >= 0 ? held : nearest_stand(game, lv, SITE_FIELD);
 }
 
-// After a press, in a place: while his hand is empty the bush he is led to is held to ONE bush, until he has its fruit (his hand is
-// full), it has none, or it cannot be walked to; then the nearest is held. Run-time only (her.fruit_bush), no save field.
-export function left_hold_fruit(game, lv) {
-  const her = game.her;
-  if (game.phase !== PHASE_PLACE || lv === null || game.carry !== 0) {
-    her_fruit_put(her, -1, -1);
+// After a press: while the fruit line shows (`on`: status.mjs fruit_line_on) the bush he is led to is held to ONE bush, until he has its
+// fruit, it has none, or it cannot be walked to; then the nearest is held. When the line does not show it lets go, so the hold starts at
+// the nearest bush at the moment the line first shows. Run-time only (her.fruit_bush), no save field.
+export function left_hold_fruit(game, lv, on) {
+  if (!on || lv === null) {
+    her_fruit_put(game.her, -1, -1);
     return;
   }
   const stand = fruit_stand(game, lv);
-  her_fruit_put(her, stand < 0 ? -1 : game.cell, stand < 0 ? -1 : stand >> 2);
+  her_fruit_put(game.her, stand < 0 ? -1 : game.cell, stand < 0 ? -1 : stand >> 2);
 }
 
 // A Loika is met and not fed and his hand is empty: the bar and the top line name the bush he is led to (the held one, else the nearest

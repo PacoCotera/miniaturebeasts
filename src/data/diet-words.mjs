@@ -33,4 +33,4 @@ export const TEACH_LONG_MAX = 44;
 // hand"; her name and the short end when the whole line is over TEACH_LONG_MAX letters), and at the bush says what to press.
 export const WORD_GOAL_FRUIT = ['Fruit ', ' · ', ' eats from your hand'];
 export const WORD_GOAL_FRUIT_SHORT = ' eats fruit';
-export const WORD_GOAL_FRUIT_HERE = 'Fruit here · press ✓ on the bush';
+export const WORD_GOAL_FRUIT_HERE = ['Fruit here · press ✓ on the bush', 'Fruit here · press ✓ to pick it up'];   // a bush, the ground

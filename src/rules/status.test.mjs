@@ -2,7 +2,7 @@
 // the amber mark of the tile the check button acts on, the message (hidden under a waiting confirm), the day's numbers and the goal line. Run: node --test src/rules/status.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { status_new, status_fill, goal_fill, way_to_cell } from './status.mjs';
+import { status_new, status_fill, goal_fill, way_to_cell, status_hold_fruit } from './status.mjs';
 import { finds_action, finds_front } from './finds.mjs';
 import { left_new, left_fill } from './left.mjs';
 import { idle_way } from './idle.mjs';
@@ -20,14 +20,14 @@ import { lines_goal } from '../ui/lines.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
+import { fruit_add } from '../state/fruit.mjs';
 import { GOAL_POD, GOAL_FRUIT, LAST_NO_WAY, MSG_TAKE_ASK } from '../data/codes.mjs';
-import { left_hold_fruit } from './left.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { day_level } from './day.mjs';
 import { ID_MAX, NO_LOIKA } from '../data/night.mjs';
 import { LEFT_FRUIT, LEFT_KINDS, HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
-import { DIR_UP, DIR_LEFT, DIR_RIGHT, FEAT_BUSH, WAY_N, WAY_S, WAY_SW, WAY_E } from '../data/walk.mjs';
+import { DIR_UP, DIR_LEFT, DIR_RIGHT, FEAT_BUSH, WAY_N, WAY_S, WAY_SW, WAY_E, WAY_W } from '../data/walk.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { FEAT_CUP, FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
 import {
@@ -467,19 +467,19 @@ test('status_fill: by day with no fruit in hand the top line leads to the fruit,
   game_set_phase(g, PHASE_PLACE);
   night_met_add(g.night, 8, 2);
   const out = status_new();
-  left_hold_fruit(g, lv);
+  status_hold_fruit(g, lv);
   status_fill(out, g, lv);
   assert.deepEqual([out.goal, out.goal_id, out.goal_way], [GOAL_FRUIT, 8, WAY_E]);
   assert.equal(lines_goal(out), 'Fruit east · ' + loika_name(out.names, 8) + ' eats from your hand');
   // he walks west: the other bush is nearer now, but the one he was led to keeps the line
   for (let x = 5; x >= 4; x--) {
     game_set_pos(g, x, 4);
-    left_hold_fruit(g, lv);
+    status_hold_fruit(g, lv);
     status_fill(out, g, lv);
     assert.deepEqual([out.goal, out.goal_way], [GOAL_FRUIT, WAY_E], 'at x ' + x);
   }
   game_set_carry(g, 1);   // fruit in his hand: the line is hers again
-  left_hold_fruit(g, lv);
+  status_hold_fruit(g, lv);
   status_fill(out, g, lv);
   assert.equal(out.goal, GOAL_FEED);
   assert.equal(lines_goal(out), loika_name(out.names, 8) + ' · feed her');
@@ -497,4 +497,41 @@ test('status_fill: the fruit line is not made by night, and at the bush it says 
   game_light_spend(g, 590);
   status_fill(out, g, lv);
   assert.equal(out.goal, GOAL_FEED);
+});
+
+test('status_hold_fruit: the hold starts at the nearest bush when the fruit line first shows, not before, not at dusk', () => {
+  const lv = field(15, 9, [bush(13, 4), bush(1, 8)]);
+  const g = at(lv, 13, 5, DIR_UP);
+  game_set_phase(g, PHASE_PLACE);
+  const out = status_new();
+  // bush A is nearest at the start, he walks to B's side with none met: nothing is held on the way
+  status_hold_fruit(g, lv);
+  assert.equal(g.her.fruit_bush, -1, 'no Loika met: no hold');
+  game_set_pos(g, 5, 8);
+  status_hold_fruit(g, lv);
+  assert.equal(g.her.fruit_bush, -1, 'still none met');
+  night_met_add(g.night, 8, 2);   // he meets her four tiles from B: the line and the bar name B
+  status_hold_fruit(g, lv);
+  status_fill(out, g, lv);
+  assert.deepEqual([out.goal, out.goal_way], [GOAL_FRUIT, WAY_W]);
+  assert.equal(out.way, WAY_W);
+  assert.equal(g.her.fruit_bush, 1, 'B is held');
+  // dusk: the line is gone and the hold lets go
+  game_light_spend(g, 510);
+  status_hold_fruit(g, lv);
+  assert.equal(g.her.fruit_bush, -1, 'dusk: no hold');
+  status_fill(out, g, lv);
+  assert.equal(out.goal, GOAL_FEED);
+});
+
+test('lines_goal: fruit lying on the ground says to pick it up; a bush says press on the bush', () => {
+  const lv = field(9, 9, [bush(7, 7)]);
+  const g = at(lv, 4, 4, DIR_UP);
+  game_set_phase(g, PHASE_PLACE);
+  night_met_add(g.night, 8, 2);
+  fruit_add(game_here(g).fruit, 4, 3, 1);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.equal(out.check, CHECK_PICK);
+  assert.equal(lines_goal(out), 'Fruit here · press ✓ to pick it up');
 });
