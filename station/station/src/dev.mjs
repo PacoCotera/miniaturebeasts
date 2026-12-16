@@ -69,7 +69,6 @@ export function buildDevPanel(container, hooks) {
   // Skip to
   const focused = () => podById(UI.pods.cur) || G.st.tray[0] || null;
   group("Skip to", h("div", { class: "dev-row" },
-    h("button", { class: "btn", type: "button", onclick: () => { const p = focused(); if (!p) { note("no pod in the rack"); return; } S.skipIdentify(G.st, p); save(); note(p.id + " identified"); } }, "Identified"),
     h("button", { class: "btn", type: "button", onclick: () => { const p = focused(); if (!p) { note("no pod in the rack"); return; } S.skipRead(G.st, p, G.settings); save(); note(p.id + " read whole"); } }, "Read whole"),
     h("button", { class: "btn", type: "button", onclick: () => { for (const p of G.st.tray) S.skipRead(G.st, p, G.settings); save(); note("every pod read whole"); } }, "Every pod read"),
     h("button", { class: "btn", type: "button", onclick: () => { if (!G.st.bud) { note("no bud growing"); return; } S.skipBud(G.st, G.settings, "mid"); save(); note("the bud is half grown"); } }, "Mid-bud"),

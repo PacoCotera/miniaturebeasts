@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, podGenome } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
+import { knownPod } from "./fixtures/known-pod.mjs";
 import { ageTurns, stageNote, turnsFor, turnsUntil, yoursLine } from "../src/age-words.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), fdir = path.resolve(here, "../../species/frames/language");
@@ -15,8 +16,8 @@ const settings = { ...S.DEFAULT_SETTINGS, economy: "decided" };
 const MIN = 60000, T0 = Date.UTC(2026, 9, 1, 15);
 const fresh = (now = T0) => { const st = S.freshSt("w1", 3, now); S.normalize(st, now); st.e = 99; st.d = 99; st.s = 99; return st; };
 const hatch = (st, now, how = "open", placed = true) => {
-  S.seedPodFromGenome(st, podGenome(frameOf("S01"), 5), settings, now); const p = st.tray[st.tray.length - 1]; S.skipIdentify(st, p); st.firstMibi = false;
-  assert.equal(S.grow(st, p, {}, settings, now).ok, true);
+  S.seedPodFromGenome(st, podGenome(frameOf("S01"), 5), settings, now); const p = st.tray[st.tray.length - 1]; knownPod(S, st, p); st.firstMibi = false;
+  assert.equal(S.grow(st, p, settings, now).ok, true);
   const at = how === "open" ? now + 60 * MIN : now + MIN, o = how === "open" ? S.openBud(st, null, settings, at) : S.instantGrow(st, settings, at);
   return placed ? { ...o, placed: S.placeYoung(st, o.mibi.id, 0, settings, at + MIN) } : o;   // she hatches into her capsule and takes her place a minute later
 };

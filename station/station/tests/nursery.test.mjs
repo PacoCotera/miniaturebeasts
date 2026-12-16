@@ -76,7 +76,7 @@ test("an older save's one bud goes into the first capsule", () => {
 test("pods never dry: a pod keeps for good, however many world turns pass", () => {
   const { st, sv } = homeWith([podOf(0, "pond", 90)]);
   S.dockKey(st, sv, settings, T0); sv.turn = 500; sv.bay = []; S.dockKey(st, sv, settings, T0);
-  assert.equal(st.tray.length, 1); assert.deepEqual(S.dryPods(st), []);
+  assert.equal(st.tray.length, 1);
 });
 
 test("rows by origin: pods of one wild one are one row with a count; forty pods are a few rows, not forty", () => {

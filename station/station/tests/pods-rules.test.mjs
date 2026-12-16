@@ -1,5 +1,5 @@
 // The pod rules (the owner's rulings of 2026-10-28 20:26 to 23:16), in Node: no rack and no waiting, letting a pod go and releasing a mibi pay nothing,
-// freshness (12 world turns that move only with expeditions) and the goal on a pod.
+// and the goal on a pod. (Pods never dry out: owner 2026-11-19 13:1x.)
 //   node --test prototypes/station/tests/pods-rules.test.mjs
 // PRE-LANGUAGE FIXTURE (release 21a): these rules are frame-independent, but their cases are the S01, S02 and S03 chapters of the form frames (versions 2 to 6, kept on disk beside the language frames), with their sealed chapters; the game itself loads the version 8 frames (frames-twenty.test.mjs).
 import { test } from "node:test";
@@ -33,7 +33,6 @@ test("no rack: every pod brought home is kept, in the order it came; nothing wai
 test("an older save's waiting pods join the inventory on load, after the ones at home; nothing is lost", () => {
   const { st } = home(6); st.waiting = [{ id: "w1", species: "S01", sp: 0, g: "meadow", how: "calm", gs: 3, idd: 0, read: [] }, { id: "w2", species: "S01", sp: 0, g: "meadow", how: "calm", gs: 4, idd: 0, read: [] }];
   S.normalize(st); assert.deepEqual(st.waiting, []); assert.deepEqual(st.tray.slice(-2).map((p) => p.id), ["w1", "w2"]);
-  assert.ok(st.tray.every((p) => Number.isInteger(p.dryAt)), "each with a life"); assert.equal(st.tray.at(-1).dryAt, st.turn + S.POD_LIFE, "a pod from before freshness keeps a full life from now");
 });
 
 test("letting a shed pod go keeps its line in the record; a wild pod keeps only its seed", () => {
@@ -43,7 +42,7 @@ test("letting a shed pod go keeps its line in the record; a wild pod keeps only 
   assert.ok(!("shed" in rb) && !("genome" in rb), "a wild pod comes back as itself from its seed");
 });
 test("letting a pod go pays nothing and keeps its reads on the species; the Companion's record stays", () => {
-  const { st } = home(2); st.d = 20; const [a] = st.tray; S.identify(st, a, settings); S.read(st, a, "coat", settings);
+  const { st } = home(2); st.d = 20; const [a] = st.tray; S.skipRead(st, a, settings);
   const looks = JSON.stringify(st.guide.S01), s0 = st.s, e0 = st.e, d0 = st.d, r = S.returnPod(st, a);
   assert.equal(r.ok, true); assert.deepEqual([st.s, st.e, st.d], [s0, e0, d0], "nothing paid"); assert.equal(st.tray.length, 1);
   assert.equal(JSON.stringify(st.guide.S01), looks, "every read stays in the field guide"); assert.equal(st.returned.at(-1).id, a.id);
@@ -56,30 +55,19 @@ test("releasing a mibi pays no Essence; the shed pod of its line stays its only 
 });
 
 test("the goal on a pod: a goal look read on it, or a glint on a goal chapter; none without a goal", () => {
-  const { st } = home(2); st.d = 20; const [a, b] = st.tray; S.identify(st, a, settings); S.identify(st, b, settings);
+  const { st } = home(2); st.d = 20; const [a, b] = st.tray; a.idd = 1; b.idd = 1;
   assert.equal(S.podGoal(st, a), false, "no goal set");
   const fr = frameOf("S01"), coat = fr.chapters.find((x) => x.id === "coat"), t = coat.traits[0];
   st.wish.S01 = { [t.id]: "a look no pod carries" }; assert.equal(S.podGoal(st, a), false, "unread and no glint: nothing known");
-  S.read(st, a, "coat", settings); assert.equal(S.podGoal(st, a), false, "read, and it does not show the goal look");
+  S.skipRead(st, a, settings); assert.equal(S.podGoal(st, a), false, "read, and it does not show the goal look");
   st.wish.S01 = { [t.id]: S.guideLooks(st, "S01", t.id)[0] }; assert.equal(S.podGoal(st, a), true, "read, and the goal look is there");
   const glints = S.glint(st, b, "coat"); assert.equal(S.podGoal(st, b), glints, "an unread pod carries the goal only where it glints on the goal's chapter");
 });
 
-test("freshness: a pod keeps 12 world turns from the turn it came home; the clock moves only with expeditions, never with time at home", () => {
-  const { sv, st } = home(1, 3), p = st.tray[0];
-  assert.equal(p.dryAt, 3 + S.POD_LIFE); assert.equal(S.turnsLeft(st, p), 12);
-  S.dockKey(st, sv, settings, 1000); S.dockKey(st, sv, settings, 1e12); assert.equal(S.turnsLeft(st, p), 12, "a dock with no trip, a year later: nothing moved");
-  trip(st, sv, 10); assert.equal(S.turnsLeft(st, p), 5, "seven turns out");
-  trip(st, sv, 11); assert.equal(S.turnsLeft(st, p), 4);
-  trip(st, sv, 14); assert.equal(S.turnsLeft(st, p), 1); assert.deepEqual(S.dryingNext(st), [p], "one turn left: Home's notice");
-});
-
-
-
-test("a save that still holds the reading room's bench loads without it: the pod dries on its own clock, a store goes back to the pocket", () => {
-  const { st } = home(2); const [a, b] = st.tray; S.skipIdentify(st, a); st.turn = 4;
-  st.readingPod = a.id; a.keep = 3; a.store = { d: 6, ms: 100 }; b.store = { d: 3, ms: 0 }; st.readHome = [{ pod: a.id, species: "S01", chapters: [] }]; const d0 = st.d;
+test("a save that still holds the reading room's bench loads without it: a store goes back to the pocket", () => {
+  const { st } = home(2); const [a, b] = st.tray; st.turn = 4;
+  st.readingPod = a.id; a.store = { d: 6, ms: 100 }; b.store = { d: 3, ms: 0 }; st.readHome = [{ pod: a.id, species: "S01", chapters: [] }]; const d0 = st.d;
   S.normalize(st);
   assert.equal(st.readingPod, undefined); assert.equal(st.readHome, undefined); assert.equal(a.store, undefined); assert.equal(b.store, undefined);
-  assert.equal(st.d, d0 + 9); assert.equal(a.keep, undefined); assert.equal(a.dryAt, 7);
+  assert.equal(st.d, d0 + 9);
 });

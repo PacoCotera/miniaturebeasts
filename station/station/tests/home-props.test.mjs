@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, podGenome } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
+import { knownPod } from "./fixtures/known-pod.mjs";
 import { traitLooks } from "../../species/framework/describe.mjs";
 import { homeBuild as homeBuildUnchecked0, homeNeeds as homeNeeds0, dateWords, clockWords, wordsOf } from "../src/views/home-props.mjs";
 const aboard = (st, sv) => { st.bayHeld = []; if (S.docked(st) && sv) S.crossCrates(st, sv); };   // the dock rule: what the hold has sealed is at the Bay
@@ -44,7 +45,7 @@ function validate(v, sc, at = "$", out = []) {
 
 const world = () => { const st = S.freshSt("w1", 3, T0); S.normalize(st); st.e = 99; st.d = 99; st.s = 99; st.firstMibi = false; return st; };
 const sv0 = (over = {}) => ({ v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], carried: [], tier: 1, shield: 3, ...over });
-const pod = (st, id, gs = 5, identified = true) => { S.seedPodFromGenome(st, podGenome(frameOf(id), gs), settings, T0); const p = st.tray[st.tray.length - 1]; if (identified) S.skipIdentify(st, p); return p; };
+const pod = (st, id, gs = 5, identified = true) => { S.seedPodFromGenome(st, podGenome(frameOf(id), gs), settings, T0); const p = st.tray[st.tray.length - 1]; if (identified) knownPod(S, st, p); return p; };
 const crate = (n, turn = 0) => ({ id: "c" + n, n, turn, at: T0, e: 3, d: 3, s: 4, pods: [], met: [], explored: 0, of: 0, lines: [] });
 const RULES = { ...J("vivarium.json").rules, rest: { ...J("vivarium.json").rules.rest, nocturnal: ["S03", "S04", "S06", "S16"], early: { ...J("vivarium.json").rules.rest.early, species: ["S09", "S11", "S12"] } } };   // the nocturnal and early lists are empty in the game until the game designer sets them (release 21a); these cases are the rules, with the lists as they were   // rules.show: who is shown and who rests (R4b)
 const build = (st, sv, over = {}) => homeBuild({ st, sv, settings, docked: S.docked(st), ui: {}, focus: null, time: 12 * 3600 + 41 * 60, date: { y: 2026, m: 9, d: 17 }, now: Date.now(), place: "", rules: RULES, ...over }, spec, frameSpec);
@@ -89,23 +90,22 @@ test("the top bar's words: the date as Sat 17 Oct and the clock as 24 hours from
   assert.equal(build(st, sv, { place: "Burrow Station" }).props.regions.bar.place, "Burrow Station");
 });
 
-test("the needs hold in the spec's order: crates, the bud, a pod that dries out next turn, a portrait, a new mibi to meet, new pods, glinting pods, pods waiting for a well, a pod that could be incubated; a soft need is not a need", () => {
+test("the needs hold in the spec's order: crates, the bud, a portrait, a new mibi to meet, new pods, pods waiting for a well, a pod that could be grown", () => {
   const needs = (st, sv, ui = {}) => homeNeeds(st, sv, settings, ui, Date.now() + 1000).map((n) => n.key), sc = scenes();
-  assert.deepEqual(spec.strings.line.order, ["crates", "budReady", "drying", "portrait", "meet", "pair", "newPods", "glints", "waitingPods", "couldGrow"]);
+  assert.deepEqual(spec.strings.line.order, ["crates", "budReady", "portrait", "meet", "pair", "newPods", "waitingPods", "couldGrow"]);
   assert.deepEqual(needs(sc.empty.st, sc.empty.sv), []); assert.deepEqual(needs(sc.crates.st, sc.crates.sv), ["crates", "pair"]); assert.deepEqual(needs(sc.crates.st, { ...sc.crates.sv, bay: [] }), ["pair"]); assert.deepEqual(needs(sc.away.st, sc.away.sv), ["pair"], "away: the crates are not in the bay (two others at home could cross)");
   assert.deepEqual(needs(sc.waiting.st, sc.waiting.sv), ["waitingPods"]); assert.deepEqual(needs(sc.portrait.st, sc.portrait.sv), ["crates", "portrait", "pair"]);
   { const st = world(); dock(st); S.seedAdults(st, "S01", 5, 2, settings); st.bud = { kind: "founder", species: "S01", start: Date.now() - 1e8, minutes: 5 }; st.caps.fill(st.bud, 1); portrait(st); st.waiting.push({ id: "w" }); pod(st, "S01", 5, false);
     assert.deepEqual(needs(st, sv0({ bay: [crate(1)] }), { meet: st.mibis[0].id }), ["crates", "budReady", "portrait", "meet", "pair", "newPods", "waitingPods"], "every need, in order"); }
-  { const st = world(); dock(st); const p = pod(st, "S01", 5, false); p.seen = 1; p.dryAt = (st.turn | 0) + 1; assert.deepEqual(needs(st, sv0()), ["drying"], "a pod that dries out next turn: the only warning away from Pods"); }
-  { const st = world(); dock(st); const p = pod(st, "S01", 5, false); assert.deepEqual(needs(st, sv0()), ["newPods"]); p.seen = 1; assert.deepEqual(needs(st, sv0()), [], "seen: soft, the goal takes the line"); }
-  { const st = world(); dock(st); S.seedAdults(st, "S01", 5, 1, settings); const p = pod(st, "S01"); p.read = [frameOf("S01").chapters[0].id]; p.seen = 1; assert.deepEqual(needs(st, sv0()), ["couldGrow"], "a pod that can be incubated, the price in hand"); st.e = 0; assert.deepEqual(needs(st, sv0()), [], "short of the price: no need"); }
+  { const st = world(); dock(st); const p = pod(st, "S01", 5, false); assert.deepEqual(needs(st, sv0()), ["newPods"]); p.seen = 1; assert.deepEqual(needs(st, sv0()), ["couldGrow"], "seen: no longer new; a free capsule and the price in hand: ready to grow"); st.caps.fill({ kind: "founder" }); assert.deepEqual(needs(st, sv0()), [], "no free capsule: nothing"); }
+  { const st = world(); dock(st); S.seedAdults(st, "S01", 5, 1, settings); const p = pod(st, "S01"); p.seen = 1; assert.deepEqual(needs(st, sv0()), ["couldGrow"], "a pod that can be grown, the price in hand"); st.e = 0; assert.deepEqual(needs(st, sv0()), [], "short of the price: no need"); }
 });
 
 test("F7: a full Vivarium holds no need back: the ready bud and a pod that could be incubated stay needs, the young waits in her capsule", () => {
   const st = world(); dock(st); st.rooms = 1; S.seedAdults(st, "S01", 5, S.ROOM, { ...settings, rooms: 1 }); st.bud = { kind: "founder", species: "S01", start: Date.now() - 1e8, minutes: 5 }; st.caps.fill(st.bud, 1);
   const keys = (x) => homeNeeds(x, sv0(), { ...settings, rooms: 1 }, {}, Date.now() + 1000).map((n) => n.key);
   assert.equal(S.vivFull(st, { ...settings, rooms: 1 }), true); assert.deepEqual(keys(st), ["budReady", "pair"], "a full Vivarium does not hold a pairing: the pod goes to the shelf");
-  const p = pod(st, "S01"); p.read = [frameOf("S01").chapters[0].id]; p.seen = 1; st.caps.fill(null); st.bud = null; st.e = 9; st.s = 9; assert.deepEqual(keys(st), ["pair", "couldGrow"]);
+  const p = pod(st, "S01"); p.seen = 1; st.caps.fill(null); st.bud = null; st.e = 9; st.s = 9; assert.deepEqual(keys(st), ["pair", "couldGrow"]);
 });
 test("the line at rest: at most two needs, the first by its action and the second by its notice; with none, the goal; the verb of a target on a focus; the Companion away says it is on a trip", () => {
   const sc = scenes(), line = (x, over) => build(x.st, x.sv, over).props.regions.line;
@@ -153,13 +153,12 @@ test("the room's \u2713 is the first need's action: homeNeeds and state.needKey 
   const { st, sv } = scenes().docked; const m = st.mibis[0]; assert.equal(S.needKey(st, sv, settings, { meet: m.id }).key, "meet"); assert.deepEqual(build(st, sv, { ui: { meet: m.id } }).props.regions.line.needs, ["Meet " + m.name], "the meet first; the pair waits");
 });
 
-test("the short notices carry each short material once, Energy before Essence, and ◆ for a read", () => {
-  const mk = (e, sEss) => { const st = world(); dock(st); const p = pod(st, "S01"); p.read = [frameOf("S01").chapters[0].id]; st.e = e; st.s = sEss; st.d = 99; const c = S.growCost(st, {}, settings); return { st, c }; };
+test("the short notices carry each short material once, Energy before Essence", () => {
+  const mk = (e, sEss) => { const st = world(); dock(st); const p = pod(st, "S01"); st.e = e; st.s = sEss; st.d = 99; const c = S.growCost(st, settings); return { st, c }; };
   const need = (st) => wordsOf(S.needKey(st, sv0(), settings, {}), spec).notice;   // the soft need's words (the notice zone shows the goal instead while there is one, below)
   { const { st, c } = mk(0, 99); assert.ok(c.e > 0); assert.match(need(st), /pod needs more ⚡$/); assert.equal((need(st).match(/⚡/g) || []).length, 1); }
   { const { st, c } = mk(99, 0); assert.ok(c.s > 0); assert.match(need(st), /pod needs more ❀$/); assert.ok(!/⚡/.test(need(st))); }
   { const { st } = mk(0, 0); assert.match(need(st), /pod needs more ⚡ ❀$/); }
-  { const st = world(); dock(st); const p = pod(st, "S01"); st.d = 0; st.bud = { kind: "founder", species: "S01", start: Date.now(), minutes: 5 }; st.caps.fill(st.bud, 1); p.read = []; st.readEver = true; const n = need(st); assert.match(n, /^an? \S+ pod needs more ◆$/); assert.equal((n.match(/◆/g) || []).length, 1); }
 });
 
 // ---- the light by the clock (frame.json light): the hours ----

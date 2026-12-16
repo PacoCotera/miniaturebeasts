@@ -10,6 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, podGenome } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
+import { knownPod } from "./fixtures/known-pod.mjs";
 import { placerBuild as placerBuildUnchecked } from "../src/views/placer-props.mjs";
 const placerBuild = lineCased(placerBuildUnchecked, "placer");
 import { INTENTS } from "../src/intents/index.mjs";
@@ -26,7 +27,7 @@ const T0 = 1_000_000, settings = { ...S.DEFAULT_SETTINGS, economy: "decided", ro
 // A world with `n` adults at home (room 0 first) and one young hatched into her capsule.
 function world(n) {
   const st = S.freshSt("w1", 3, T0); S.normalize(st); st.e = st.d = st.s = 99; st.firstMibi = false; S.seedAdults(st, "S01", 5, n, settings);
-  S.seedPodFromGenome(st, podGenome(frameOf("S01"), 7), settings, T0); const pod = st.tray[0]; S.skipIdentify(st, pod); assert.ok(S.growPod(st, pod, settings, T0).ok); S.skipBud(st, settings);
+  S.seedPodFromGenome(st, podGenome(frameOf("S01"), 7), settings, T0); const pod = st.tray[0]; knownPod(S, st, pod); assert.ok(S.growPod(st, pod, settings, T0).ok); S.skipBud(st, settings);
   const o = S.openBud(st, null, settings, T0 + 60 * 60000); assert.ok(o.ok); return { st, young: o.mibi };
 }
 function host(st, young) {

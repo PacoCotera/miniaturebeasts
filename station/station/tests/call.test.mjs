@@ -9,6 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, podGenome } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
+import { knownPod } from "./fixtures/known-pod.mjs";
 import { createFocus } from "../../ui/focus.mjs";
 import { dispatch } from "../src/intents/index.mjs";
 import { call, idleTick, ANSWER_MS } from "../src/intents/frame.mjs";
@@ -27,7 +28,7 @@ function host(st, ui = newUI()) {
   return h;
 }
 const world = () => { const st = S.freshSt("w1", 3, T0); S.normalize(st); st.e = 99; st.d = 99; st.s = 99; st.firstMibi = false; return st; };
-function pod(st, id, gs = 5) { S.seedPodFromGenome(st, podGenome(frameOf(id), gs), settings, T0); const p = st.tray[st.tray.length - 1]; S.skipIdentify(st, p); return p; }
+function pod(st, id, gs = 5) { S.seedPodFromGenome(st, podGenome(frameOf(id), gs), settings, T0); const p = st.tray[st.tray.length - 1]; knownPod(S, st, p); return p; }
 const inPods = () => { const st = world(); pod(st, "S01", 3); pod(st, "S02", 4); S.seedAdults(st, "S01", 5, 2, settings); const h = host(st); h.ui.screen = "pods"; openNursery(h, { from: "home" }); h.went.length = 0; return h; };
 
 test("Call toggles the answer and nothing else: the screen, the save, the materials and the ring stay; the pad leaves it on", () => {
