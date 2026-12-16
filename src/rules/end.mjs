@@ -17,6 +17,7 @@ import {
   hold_clear, hold_pod_take, podw_put_her, podw_set_id, podw_set_night, end_places, end_hold_empty, end_sleeper, end_branch
 } from '../state/hold.mjs';
 import { night_home_set } from '../state/night.mjs';
+import { camp_set } from '../state/camp.mjs';
 import { her_seen_clear, her_fruit_put } from '../state/her.mjs';
 import { dock_break, dock_set_plates } from '../state/dock.mjs';
 import { target_clear } from './target.mjs';
@@ -164,6 +165,7 @@ export function end_run(game, world) {
   game_events_clear(game);
   game_msg_clear(game);
   end_clear(game);
+  camp_set(game.camp, game.cell, game.x, game.y);   // the camp: where the night, if one passes before the next set-out, leaves its find
   const expedition_count = game.exp_n;
   const trip = game.trip.camps;   // which end of the day this is, said before this end counts (the reference's tripOfDay)
   trip_camp(game.trip);

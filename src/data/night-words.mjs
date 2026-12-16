@@ -38,6 +38,8 @@ export const WORD_ASLEEP_IN_POD = 'asleep in her pod';
 
 // A set-out in the night's light: the night passes first and the expedition starts at dawn (the reference's DAY_TEXT.newDay).
 export const WORD_NEW_DAY_SET_OUT = 'A new day · you set out at dawn';
+// The morning find (a working word; editorial's table, release-b-words-morning-find): the first line of the day, when prints lie round the camp.
+export const WORD_MORNING_FIND = 'Morning · something has been round the camp';
 
 // First light, and her pod taken up.
 export const WORD_WOKE_SET = ' woke where her pod lay';

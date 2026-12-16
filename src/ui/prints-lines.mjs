@@ -2,11 +2,14 @@
 // she was there and where she went, and the haunt's name. Pure: strings in, strings out.
 import {
   PRINT_WENT_NONE, PRINT_WENT_ANY, PRINT_SAY_YDAY, PRINT_SAY_BOLTED, PRINT_SAY_WENT, PRINT_SAY_LEFT, PRINT_SAY_PART_MASK, PRINT_SAY_FRESH,
+  PRINT_SAY_CAMP,
 } from '../data/prints.mjs';
+import { PART_NIGHT } from '../data/day.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import {
   WORD_PRINTS_WAS_HERE, WORD_PRINTS_BOLTED, WORD_PRINTS_PAGE, WORD_PRINTS_BED, WORD_PRINTS_ANY, WORD_PRINTS_WENT, WORD_PRINTS_WHEN,
   WORD_PRINTS_WHEN_YDAY, WORD_PRINTS_LEFT_AT, WORD_PRINTS_PLACE, WORD_HAUNT_EMPTY, WORD_PRINTS_TRAIL,
+  WORD_PRINTS_CAME_BY,
 } from '../data/prints-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 
@@ -36,6 +39,7 @@ export function prints_text(names, id, say) {
   const name = loika_name(names, id);
   const page = (say >> PRINT_SAY_FRESH) & 1 ? WORD_PRINTS_PAGE : '';
   if ((say >> PRINT_SAY_BOLTED) & 1) return name + WORD_PRINTS_BOLTED + page;
+  if ((say >> PRINT_SAY_CAMP) & 1 && (say & PRINT_SAY_PART_MASK) === PART_NIGHT) return name + WORD_PRINTS_CAME_BY + page;
   const when = ((say >> PRINT_SAY_YDAY) & 1) ? WORD_PRINTS_WHEN_YDAY : WORD_PRINTS_WHEN;
   return name + WORD_PRINTS_WAS_HERE + when[say & PRINT_SAY_PART_MASK] + went_words(say) + page;
 }

@@ -11,7 +11,7 @@
 // being hers while a named Loika is near (the reference's keep still, which the rewrite does not make).
 import {
   PRINT_RT, PRINT_MAX, PRINT_AGE_FRESH, PRINT_AGE_OLDER, PRINT_AGE_FAINT, PRINT_MARK_RING, PRINT_NEAR, PRINT_STAY, PRINT_WENT_ANY,
-  PRINT_SAY_YDAY, PRINT_SAY_BOLTED, PRINT_SAY_WENT, PRINT_SAY_LEFT, PRINT_SAY_FRESH,
+  PRINT_SAY_YDAY, PRINT_SAY_BOLTED, PRINT_SAY_WENT, PRINT_SAY_LEFT, PRINT_SAY_FRESH, PRINT_SAY_CAMP,
 } from '../data/prints.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY } from '../data/creatures.mjs';
 import { DAY_PART_N, PART_MORNING, PART_AFTERNOON, PART_DUSK, PART_NIGHT } from '../data/day.mjs';
@@ -45,6 +45,7 @@ const PRINT_LIST = {
   count: 0,
   cr: new Int16Array(PRINT_MAX), site: new Int16Array(PRINT_MAX), part: new Uint8Array(PRINT_MAX), yday: new Uint8Array(PRINT_MAX),
   gone: new Uint8Array(PRINT_MAX), to: new Int16Array(PRINT_MAX), to_part: new Uint8Array(PRINT_MAX),
+  camp: new Uint8Array(PRINT_MAX),
   sx: new Uint8Array(PRINT_MAX), sy: new Uint8Array(PRINT_MAX), mx: new Int16Array(PRINT_MAX), my: new Int16Array(PRINT_MAX),
 };
 
@@ -81,7 +82,7 @@ function feat_on(lv, x, y) {
 // A tile a print may lie on, on the ground alone (the reference's printFree): in the place's inside, reached by the walk, ground she may
 // stand on,
 // and no set piece of the baked place on it.
-function print_free(lv, x, y) {
+export function print_free(lv, x, y) {
   const grid = lv.grid;
   if (x < 1 || y < 1 || x >= grid.width - 1 || y >= grid.height - 1) return 0;
   if (!grid.reach[y * grid.width + x] || !stand_ground(lv, x, y)) return 0;
@@ -89,7 +90,7 @@ function print_free(lv, x, y) {
 }
 
 // Whether the paw sign may be drawn on tile (x, y): a free tile with no crown over it and no decal on it.
-function mark_fits(lv, x, y) {
+export function mark_fits(lv, x, y) {
   if (!print_free(lv, x, y)) return 0;
   const at = y * lv.grid.width + x;
   return lv.grid.clear[at] !== 0 && lv.decal_on[at] === 0 ? 1 : 0;
@@ -125,6 +126,7 @@ function list_push(site, part, kind, to, to_part) {
   PRINT_LIST.part[k] = part;
   PRINT_LIST.yday[k] = kind === PRINT_YESTERDAY ? 1 : 0;
   PRINT_LIST.gone[k] = kind === PRINT_BOLT ? 1 : 0;
+  PRINT_LIST.camp[k] = 0;
   PRINT_LIST.to[k] = to;
   PRINT_LIST.to_part[k] = to_part;
   PRINT_LIST.sx[k] = at % TILE_KEY;
@@ -189,6 +191,34 @@ function prints_fill(game, lv) {
   const part = day_part(game.spent);
   for (let i = 0; i < game_here(game).cr_n; i++) {
     if (keeps_haunts(game, i)) creature_prints(game, i, part);
+  }
+  camp_prints(game, part);
+}
+
+// The prints the night left round the camp (rules/camp-find.mjs): the camp's place, the morning after, until the morning ends. Each is the
+// wild one's print for the haunt her way led to, drawn on the tile of her way nearest the camp; she is found again by her id.
+function camp_prints(game, part) {
+  const camp = game.camp;
+  if (camp.n === 0 || camp.days !== game.days || camp.cell !== game.cell || part > PART_MORNING) return;
+  const pl = game_here(game);
+  for (let j = 0; j < camp.n && PRINT_LIST.count < PRINT_MAX; j++) {
+    let i = 0;
+    while (i < pl.cr_n && pl.cr_id[i] !== camp.id[j]) i++;
+    if (i === pl.cr_n) continue;
+    const k = PRINT_LIST.count;
+    PRINT_LIST.cr[k] = i;
+    PRINT_LIST.site[k] = camp.site[j];
+    PRINT_LIST.part[k] = camp.part[j];
+    PRINT_LIST.yday[k] = camp.yday[j];
+    PRINT_LIST.gone[k] = 0;
+    PRINT_LIST.camp[k] = 1;
+    PRINT_LIST.to[k] = NO_SITE;
+    PRINT_LIST.to_part[k] = 0;
+    PRINT_LIST.sx[k] = camp.px[j];
+    PRINT_LIST.sy[k] = camp.py[j];
+    PRINT_LIST.mx[k] = camp.px[j];
+    PRINT_LIST.my[k] = camp.py[j];
+    PRINT_LIST.count += 1;
   }
 }
 
@@ -305,6 +335,7 @@ function went_of(k, sites) {
 // The print's number: the part she was there, yesterday's, bolted, where she went and the part she left at (data/prints.mjs).
 function say_of(k, sites) {
   let bits = PRINT_LIST.part[k] | (PRINT_LIST.yday[k] << PRINT_SAY_YDAY) | (PRINT_LIST.gone[k] << PRINT_SAY_BOLTED);
+  bits |= PRINT_LIST.camp[k] << PRINT_SAY_CAMP;
   if (PRINT_LIST.to[k] !== NO_SITE) bits |= (went_of(k, sites) << PRINT_SAY_WENT) | (PRINT_LIST.to_part[k] << PRINT_SAY_LEFT);
   return bits;
 }

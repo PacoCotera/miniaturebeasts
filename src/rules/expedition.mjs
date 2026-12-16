@@ -47,6 +47,7 @@ import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step }
 import { call_next_door } from './call-next.mjs';
 import { spawn_arrive } from './spawn.mjs';
 import { turn_arrive, turn_world_pass } from './turn.mjs';
+import { camp_find_dawn } from './camp-find.mjs';
 import { feed_name_sight } from './feed.mjs';
 import { follow_keep } from './follow.mjs';
 import { lines_apply } from './lines.mjs';
@@ -135,6 +136,7 @@ function arrive(game, world, entry, dir, along) {
 function night_before_set_out(game) {
   if (game.trip.camps === 0 || day_part(game.spent) !== PART_NIGHT) return;
   turn_world_pass(game);
+  camp_find_dawn(game);   // the night left prints round the camp, where a wild one's way passed
   game_set_msg(game, MSG_SET_OUT_DAWN, 0, 0);
 }
 
