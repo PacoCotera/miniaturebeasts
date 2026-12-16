@@ -6,7 +6,7 @@
 // again, and spends nothing. Writes only through state/ (night_read_set, night_rec_set, her_keep_put, book_add and the haunt card).
 // The paw drawn on the print's tile is the pieces pack's (prints_marks gives the tiles and ages).
 import {
-  PRINT_RT, PRINT_MAX, CAMP_RING, PRINT_AGE_FRESH, PRINT_AGE_OLDER, PRINT_AGE_FAINT, PRINT_MARK_RING, PRINT_NEAR, PRINT_STAY,
+  PRINT_RT, PRINT_MAX, PRINT_AGE_FRESH, PRINT_AGE_OLDER, PRINT_AGE_FAINT, PRINT_MARK_RING, PRINT_NEAR, PRINT_STAY,
   PRINT_WENT_ANY,
   PRINT_SAY_YDAY, PRINT_SAY_BOLTED, PRINT_SAY_WENT, PRINT_SAY_LEFT, PRINT_SAY_FRESH, PRINT_SAY_CAMP,
 } from '../data/prints.mjs';
@@ -19,10 +19,8 @@ import { EASE_GONE } from '../data/ease.mjs';
 import { HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
 import { BOOK_PRINTS } from '../data/log.mjs';
 import { EV_READ_PRINTS, MSG_MORNING_FIND, MSG_NONE } from '../data/codes.mjs';
-import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { haunt_put, haunt_to_put } from '../state/haunt.mjs';
 import { game_here, game_emit, game_press_start, game_set_msg } from '../state/game.mjs';
-import { grid_holds } from '../state/grid.mjs';
 import {
   camp_set, camp_add, camp_made, camp_id, camp_site, camp_night, camp_tile, camp_find, camp_read_has, camp_read_add,
 } from '../state/camp.mjs';
@@ -32,11 +30,10 @@ import { book_add, book_when_put } from '../state/book.mjs';
 import { day_part } from '../state/night.mjs';
 import { book_from } from '../state/book.mjs';
 import { cheb } from './cheb.mjs';
-import { doings_new, haunts_slot, haunts_stand } from './haunts.mjs';
+import { doings_new, haunts_slot, haunts_stand, way_nearest } from './haunts.mjs';
 import { stand_ground } from './stand.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { field_for } from './creatures.mjs';
-import { way_nearest } from './prints-way.mjs';
 import { sites_walkable } from './sites.mjs';
 
 export const PRINTS_NONE = 0;
