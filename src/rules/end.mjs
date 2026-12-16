@@ -17,7 +17,6 @@ import {
   hold_clear, hold_pod_take, podw_put_her, podw_set_id, podw_set_night, end_places, end_hold_empty, end_sleeper, end_branch
 } from '../state/hold.mjs';
 import { night_home_set } from '../state/night.mjs';
-import { camp_set } from '../state/camp.mjs';
 import { her_seen_clear, her_fruit_put } from '../state/her.mjs';
 import { dock_break, dock_set_plates } from '../state/dock.mjs';
 import { target_clear } from './target.mjs';
@@ -151,13 +150,11 @@ function end_weather(game, branch, trip) {
   if (branch !== END_NIGHT || trip === 0) weather_set_anchor(game.weather, game.cell);
 }
 
-// What the walk held and chose does not outlast it: the fruit in the hand is eaten or dropped, and the target is chosen again at home. The
-// tile it ended on is the camp.
+// What the walk held and chose does not outlast it: the fruit in the hand is eaten or dropped, and the target is chosen again at home.
 function end_clear(game) {
   game_set_carry(game, 0);
   target_clear(game);
   her_fruit_put(game.her, -1, -1);   // what the walk held does not outlast it
-  camp_set(game.trip.camp, game.cell, game.x, game.y);   // the camp: where a night before the next set-out leaves its find
 }
 
 // "End expedition", ✓ in the Case: the expedition ends and the report is on view. Nothing explored seals nothing and the finds stay; an

@@ -27,7 +27,7 @@ import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { haunt_put, haunt_to_put } from '../state/haunt.mjs';
 import { game_here, game_emit, game_press_start, game_note_add } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
-import { camp_add, camp_found, camp_id, camp_site, camp_night, camp_tile } from '../state/camp.mjs';
+import { camp_set, camp_add, camp_found, camp_id, camp_site, camp_night, camp_tile } from '../state/camp.mjs';
 import { night_read_has, night_read_add, night_rec_set, night_is_named } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
@@ -266,13 +266,13 @@ function camp_find_make(game, lv) {
   }
 }
 
-// The morning after a night at the camp, as the night has just passed before a set-out: the find is made, lies on the day that has just
-// turned, and the first line of the day says so when something lies. A camp in a cave, or where no named wild one's way passes, leaves
-// nothing, and no line is said.
+// The morning after a night at the camp, as the night has just passed before a set-out: the camp is the tile the expedition ended on (where
+// he still stands, a saved sealed screen too), the find is made, lies on the day that has just turned, and the first line of the day says
+// so when something lies. A camp in a cave, or where no named wild one's way passes, leaves nothing, and no line is said.
 export function camp_find_dawn(game) {
   const camp = game.trip.camp;
-  camp.count = 0;
-  if (game.world === null || game.slot < 0 || camp.cell !== game.cell || camp.cell < 0) return;
+  camp_set(camp, game.cell, game.x, game.y);
+  if (game.world === null || game.slot < 0) return;
   const lv = game.world.lv[game.slot];
   if (lv === null || !lv.cw || lv.ground === GROUND_CAVE) return;
   camp_find_make(game, lv);
