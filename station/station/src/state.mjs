@@ -816,13 +816,13 @@ const youngNeed = ({ mibi }) => ({ text: needLine(NEEDS.youngWaits.notice, { nam
   label: needLine(NEEDS.youngWaits.label) });
 const youngGoal = ({ mibi }) => ({ key: "youngWaits", name: cap(mibi.name), step: { key: "youngWaits" },
   probe: null, meanwhile: null });
-// portraits: the ready portraits (sitting.mjs readyCrates), docked or away; counted apart from the walk crates, and with walk crates too the notice names both (strings.needs.crates.withPortrait).
-export function need(st, sv, settings = DEFAULT_SETTINGS, ui = {}, portraits = 0) {
+// portrait: the name of the mibi whose portrait crate is ready (sitting.mjs readyPortraitName), docked or away; counted apart from the walk crates (strings.needs.portrait).
+export function need(st, sv, settings = DEFAULT_SETTINGS, ui = {}, portrait = "") {
   const young = waitingYoung(st); if (young) return youngNeed(young);
   const cs = bayCrates(st, sv), N = NEEDS;
-  if (cs.length) return { text: portraits ? (cs.length === 1 ? needLine(N.crates.withPortrait.noticeOne) : needLine(N.crates.withPortrait.notice, { count: countWord(cs.length, 3) })) : counted(N.crates, cs.length, 3), act: "bay", label: needLine(N.crates.label) };
+  if (cs.length) return { text: counted(N.crates, cs.length, 3), act: "bay", label: needLine(N.crates.label) };
   if (anyBudReady(st, settings)) return { text: needLine(N.budReady.notice), act: "inc", label: needLine(N.budReady.label) };
-  if (portraits) return { text: needLine(N.portrait.notice), act: "bay", label: needLine(N.portrait.label) };
+  if (portrait) return { text: needLine(N.portrait.notice, { name: portrait }) };
   if (ui.meet != null && mibiById(st, ui.meet)) { const m = mibiById(st, ui.meet); return { text: needLine(N.meet.notice, { name: m.name }), act: "meet", label: needLine(N.meet.label, { name: m.name }) }; }
   // the pair need (two adults could cross) is Home's line alone, never this frame notice: the Cross screen and the namer would say it over their own words
   // needKey's one order: the unseen new pods (news) above the full rack, the seen ones below it and below a pod that can be incubated now

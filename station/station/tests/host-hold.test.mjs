@@ -83,12 +83,10 @@ test("the Dock during a hold: kept and acting when the hold ends, before a kept 
   { const { h, at } = mk(); at(0); h.play({ kind: "seal", target: "p", ms: 1000, hold: 1000 }); h.pendingDock = true; onFaceMessage(h, { t: "intent", seq: 1, screen: "pods", target: "room", verb: "room:library" }); at(1000); assert.equal(G.st.dock.docked, true); assert.equal(UI.screen, "library", "the Dock acts at the hold's end (a crate with no pod shows nothing), then the kept room key opens its section"); }
   { const r = rig({ onDock: (h) => { const was = UI.idle; UI.idle = false; INTENTS.frame.dock(h, was); } }); G.sv.mibis = []; G.st.dock = { docked: false, at: 0 }; G.sv.bay = [{ id: "c1", n: 1, turn: 2, at: 0, e: 3, d: 3, s: 4, pods: [], met: [], explored: 0, of: 0, lines: [] }]; const { h, at } = r; UI.screen = "pods"; UI.home.f = "room"; at(0); UI.idle = true; h.play({ kind: "rest", target: "home", ms: 200, hold: 380 }); h.pendingDock = true; at(380); assert.equal(G.st.dock.docked, true, "the Dock kept through Home's rest acts at its end"); assert.equal(UI.screen, "vivarium", "a crate with no pod opens no screen: Home"); assert.equal(S.bayCrates(G.st).length, 0, "its crate is opened at the dock"); }
 });
-test("the idle timer counts 60 s from the last press, not during a hold, an arrival or Cargo's end, and 60 s from the end of each", () => {
+test("the idle timer counts 60 s from the last press, not during a hold or an arrival, and 60 s from the end of each", () => {
   const { h, at } = rig(); const tick = (ms) => { at(ms); idleTick(h, ms, 60000); };
   UI.lastInput = 0; tick(59000); assert.equal(UI.idle, false); tick(60001); assert.equal(UI.entering || UI.idle, true, "fires 60 s after the last press");
   at(60300); assert.equal(UI.idle, true); UI.idle = false; at(70000); UI.lastInput = 70000;
-  UI.cargo.state = "end"; tick(200000); assert.equal(UI.idle, false, "never during the end"); assert.equal(UI.lastInput, 200000);
-  UI.cargo.state = "bay"; tick(259000); assert.equal(UI.idle, false, "not yet 60 s after the end closed"); tick(260001); assert.equal(UI.entering || UI.idle, true, "60 s after the end closes"); at(260400); assert.equal(UI.idle, true); UI.idle = false;
   at(300000); UI.lastInput = 300000; h.play({ kind: "arrival", target: "cargo", ms: 750 }); tick(300749); tick(360700); assert.equal(UI.entering || UI.idle, false, "the arrival's end restarts the count: 60 s from 300750"); tick(360751); assert.equal(UI.entering || UI.idle, true);
 });
 

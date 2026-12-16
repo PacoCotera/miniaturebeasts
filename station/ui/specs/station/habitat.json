@@ -666,7 +666,7 @@
    },
    "blocked": {"action": "strings.portray, dimmed (houseRule)", "context": "sitting.portraitBlock's words: strings.noPose, strings.noPlace, strings.portrayed; ✓ plays the reason, capitalised"},
    "carried": {"action": "strings.portray, dimmed (frame-cap-confirm-16-dim)", "context": "strings.travellerContext docked or away", "when": "state out: the shown mibi is carried (heldRule)"},
-   "painting": {"action": "strings.portray, dimmed (houseRule)", "context": "strings.portraitOnWay"},
+   "painting": {"action": "strings.portray, dimmed (houseRule); live as strings.seePortrait once her crate is ready (context strings.portraitCame): ✓ opens the crate here", "context": "strings.portraitOnWay"},
    "portrayed": {"action": "strings.lookPortrait", "context": "strings.portrayed", "when": "portrayed, its 528×392 opening kept (sitting-props portraitOffered: portrait-source.mjs portraitOpening) and the mibi not away; else action null"},
    "shut": {"action": null, "context": "strings.shut.portrait", "when": "state held with sitting.portraitBlock empty and doorOpen(sitting) false (unreached since S3: nav.mjs BUILT lists sitting)"}
   },
@@ -809,6 +809,9 @@
   "noPose": "no pose seen yet",
   "noPlace": "no expedition yet",
   "portraitOnWay": "its portrait is on its way",
+  "seePortrait": "See the portrait",
+  "portraitCame": "its portrait has come",
+  "portraitCameLine": "{name}'s portrait has come",
   "portrayed": "already portrayed",
   "cross": "Pair {name}",
   "partners": "{n in words} {Species} to pair with",

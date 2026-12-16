@@ -190,6 +190,8 @@ export function crateState(c, settings = DEFAULT_SETTINGS, now = Date.now()) {
 export const crateLamp = (c, settings = DEFAULT_SETTINGS, now = Date.now()) => (crateState(c, settings, now) === "ready" ? 1 : Math.min(crateWaitFraction(c, settings, now), LAMP_SHORT));
 export function landPortrait(st, crateId) { const c = st.sittingCrates.find((x) => x.id === crateId); if (!c || c.opened) return { ok: false }; if (c.painted) return { ok: false, again: true }; c.painted = true; return { ok: true }; }
 export const readyCrates = (st, settings, now) => st.sittingCrates.filter((c) => crateState(c, settings, now) === "ready");
+// The name of the mibi whose portrait crate is oldest among the ready ones ("" when none): the bottom line's portrait notice.
+export const readyPortraitName = (st, settings, now) => { const c = readyCrates(st, settings, now).slice().sort((a, b) => a.start - b.start)[0], m = c && mibiById(st, c.mibiId); return m ? m.name : ""; };
 // Home's bay: the walk crates (when docked) and the sittings' crates that are ready; amber when anything waits.
 export function bayState(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()) {
   const walk = bayCrates(st).length, sitting = readyCrates(st, settings, now).length, total = walk + sitting;

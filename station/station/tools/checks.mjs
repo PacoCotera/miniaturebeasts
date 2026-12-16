@@ -24,13 +24,12 @@ import { departures as vivariumDepartures } from "../../face/tools/vivarium-regi
 import { departures as habitatDepartures } from "../../face/tools/habitat-regions.mjs";
 import { departures as libraryDepartures } from "../../face/tools/library-regions.mjs";
 import { departures as benchDepartures } from "../../face/tools/bench-regions.mjs";
-import { departures as cargoDepartures } from "../../face/tools/cargo-regions.mjs";
 import { departures as clearance, unusedExceptions, enforced, enforcedDeparture, FRAME_REGIONS } from "../../ui/specs/clearance.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), ui = path.resolve(here, "../../ui");
 const file = process.argv[2] || process.env.STATION_CHECKS || path.join(tmpdir(), "mb-station-checks.json");
 if (!existsSync(file)) { console.error("no journey record at " + file); process.exit(2); }
-const cargoSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/cargo.json"), "utf8")), incubatorSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/incubator.json"), "utf8")), vivariumSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/vivarium.json"), "utf8"));
+incubatorSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/incubator.json"), "utf8")), vivariumSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/vivarium.json"), "utf8"));
 const benchSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/bench.json"), "utf8")), librarySpec = JSON.parse(readFileSync(path.join(ui, "specs/station/library.json"), "utf8")), habitatSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/habitat.json"), "utf8")), namerSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/namer.json"), "utf8"));
 const rec = JSON.parse(readFileSync(file, "utf8")), home = JSON.parse(readFileSync(path.join(ui, "specs/station/home.json"), "utf8")), pods = JSON.parse(readFileSync(path.join(ui, "specs/station/pods.json"), "utf8")), frame = JSON.parse(readFileSync(path.join(ui, "specs/station/frame.json"), "utf8"));
 const palette = Object.fromEntries(JSON.parse(readFileSync(path.join(ui, "palettes/station.json"), "utf8")).colours);
@@ -84,8 +83,6 @@ for (const s of rec.shots) {
     must(["vivarium", "library", "console", "pods", "incubator", "companion", "bay"].every((id) => got("chrome", id).length === 1), "Home draws its two bezels, its console and its four stations once each");
   } else if (c.screen === "incubator" && c.props?.state !== "notBuilt") {   // the Incubator: every region of the face's log against incubator.json (face/tools/incubator-regions.mjs): zero departures
     const d = keep(incubatorDepartures(lg, incubatorSpec, frame, c.props.state)); for (const m of d) must(false, m); regionsChecked += lg.regions.length;
-  } else if (c.screen === "cargo" && c.props && ["arrival", "bay", "opening", "end"].includes(c.props.state)) {   // the Bay and the dock arrival: every region of the face's log against cargo.json (face/tools/cargo-regions.mjs): zero departures
-    const d = keep(cargoDepartures(lg, cargoSpec, frame, c.props.state)); for (const m of d) must(false, m); regionsChecked += lg.regions.length;
   } else if (c.screen === "vivarium" && c.viv) {   // the Vivarium's whole: every region of the face's log against vivarium.json (face/tools/vivarium-regions.mjs): zero departures; a tile a bay
     const d = keep(c.viv.props.overlay ? [] : vivariumDepartures(lg, vivariumSpec, c.viv.props, !!c.viv.props.regions?.bed)); for (const m of d) must(false, m); regionsChecked += lg.regions.length;
   } else if (c.screen === "bench" && c.bench) {   // the Probe bench: every region of the face's log against bench.json (face/tools/bench-regions.mjs): zero departures
@@ -171,7 +168,7 @@ console.log("== ink against the frame spec");
   if (!rec.shots.some((x) => x.png)) fail("no screenshot point records the frame's pixels"); }
 // ---- 6. clearance: the spacing rules for text, from the face's node log (report mode until a screen is enforced)
 console.log("== clearance of text (ui/specs/clearance.mjs), report mode unless frame.json type.clearance.enforced lists the screen");
-{ const SPEC_OF = { home, pods, incubator: incubatorSpec, cargo: cargoSpec, vivarium: vivariumSpec, bench: benchSpec, library: librarySpec, habitat: habitatSpec, sitting: JSON.parse(readFileSync(path.join(ui, "specs/station/sitting.json"), "utf8")) };
+{ const SPEC_OF = { home, pods, incubator: incubatorSpec, vivarium: vivariumSpec, bench: benchSpec, library: librarySpec, habitat: habitatSpec, sitting: JSON.parse(readFileSync(path.join(ui, "specs/station/sitting.json"), "utf8")) };
   const per = {}, results = [], frameN = { points: 0, departures: 0 };   // the frame's own text over every point
   for (const s of rec.shots) {
     const c = s.check, lg = c.log; if (!lg?.nodes) { fail(`${s.name}: the face's log has no nodes (the clearance checks read them)`); continue; }

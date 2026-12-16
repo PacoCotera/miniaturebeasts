@@ -6,6 +6,7 @@
 //   sittingSpec: sitting.json, for the Portrait module's ✓ strings.lookPortrait (the portrait, offered while its picture is held)
 import { landWord } from "../land.mjs";
 import * as S from "../state.mjs";
+import * as T from "../sitting.mjs";
 import { frameFor } from "../state.mjs";
 import { stampSizing, genomeDigest, codeText } from "../genome.mjs";
 import { habitatShown } from "../trickle.mjs";
@@ -39,10 +40,11 @@ export function modulesOf(m, shown, Sg, sittingSpec = null) {
   // Portrait
   const pst = shown.portrait ? (shown.portrait.state === "delivered" ? "portrayed" : "painting") : st.sitting ? "held" : "none";
   const sitting = pst === "held" && !out && habitsOf(shown).length && placesOf(shown).length;
+  const open = pst === "painting" && !out && !!shown.portrait.crate && T.readyCrates(st, settings, m.now ?? Date.now()).some((c) => c.id === shown.portrait.crate);   // her crate is ready: ✓ opens it here (the Bay is gone)
   const look = pst === "portrayed" && portraitOffered(shown) && doorOpen("sitting") && !out && !!sittingSpec?.strings?.lookPortrait;   // portrayed and its picture held: ✓ opens the sitting's state portrait
   const noSit = pst === "none" ? (st.welcomeGiven ? { why: Sg.noSittingResearch, plate: Sg.noSittingResearchPlate } : { why: Sg.noSittingWalk, plate: Sg.noSittingWalkPlate.map((l) => fill(l, named)) }) : null;   // dead ends B5: how a sitting is earned, nearest way first (a walk home before the welcome sitting, research after it)
   const why = pst === "none" ? noSit.why : pst === "painting" ? Sg.portraitOnWay : pst === "portrayed" ? Sg.portrayed : out ? null : !habitsOf(shown).length ? Sg.noPose : !placesOf(shown).length ? Sg.noPlace : !doorOpen("sitting") ? Sg.shut.portrait : null;
-  if (!look) { if (out) rows.portrait = held(fill(Sg.portray, named), travel, plateT); else if (why) rows.portrait = held(fill(Sg.portray, named), why, noSit ? noSit.plate : [capLine(why)]); }   // a carried mibi's card is held by heldRule whatever else holds it
+  if (!look && !open) { if (out) rows.portrait = held(fill(Sg.portray, named), travel, plateT); else if (why) rows.portrait = held(fill(Sg.portray, named), why, noSit ? noSit.plate : [capLine(why)]); }   // a carried mibi's card is held by heldRule whatever else holds it
   // Cross: one face a partner, an adult or an elder of its species; a partner out with the Companion while it is away is dimmed
   const partners = S.isAdult(st, shown, settings) ? S.crossPartners(st, sv, shown, settings) : [], pickable = partners.filter((p) => !p.away);   // a carried partner is kept in the list marked away (dimmed, never picked)
   const crossState = stage === "juvenile" ? "young" : out ? "out" : !partners.length ? "alone" : !pickable.length ? "away" : !pickable.some((p) => !p.family) ? "kin" : "adult";   // kin (dead ends B3): every partner at home is direct family, so Cross has no one to open on (held like alone)
@@ -56,7 +58,7 @@ export function modulesOf(m, shown, Sg, sittingSpec = null) {
   else if (wildBlock) { const k = wildBlock === "your last mibi at home stays" ? "last" : wildBlock.startsWith("on your land") ? "tucked" : "waiting";   // the put-away rules: the last at home stays; on your land, it cannot be returned
     const plates = Sg.wildPlates[k].map((l) => landWord(st, fill(l, named)));
     rows.wild = held(fill(Sg.wild, named), landWord(st, Sg.wildBlocks[k]), plates, { price }); }
-  return { out, stage, dKind, pst, noSit: !!noSit, sitting, look, partners, pickable, crossState, wildBlock, rows };
+  return { out, stage, dKind, pst, noSit: !!noSit, sitting, look, open, partners, pickable, crossState, wildBlock, rows };
 }
 
 export function habitatBuild(m, spec, frame, home, sittingSpec = null, pods = null) {
@@ -152,7 +154,7 @@ export function habitatBuild(m, spec, frame, home, sittingSpec = null, pods = nu
 
   // the focus: every target of the state in the graph's groups; the plate a chapter still to read is enabled, the door and the modules as their rules say
 
-  const { dKind, sitting, look } = mods;
+  const { dKind, sitting, look, open } = mods;
   const targets = [];
   if (state !== "out") targets.push({ id: "resident", group: "resident", enabled: true });
   if (!careK) {   // while her care moment is on, she is the only target: ✓ and a finger can only mean her
@@ -161,7 +163,7 @@ export function habitatBuild(m, spec, frame, home, sittingSpec = null, pods = nu
     targets.push({ id: "family", group: "family", enabled: true, lines: from.of && from.of.length === 2 ? 2 : 1 });   // ✓ See the family: Level 3, close on this mibi; its box is the story's origin lines (the face measures them)
     plates.forEach((p, i) => targets.push({ id: "plate." + i, group: "plate", enabled: true }));   // every chapter opens her page (station step 2a)
     targets.push({ id: "door", group: "top", enabled: dKind === "take" || (dKind === "bring" && (docked || !out)) });   // Bring is live only while docked (the owner, R4b)
-    targets.push({ id: "portrait", group: "top", enabled: (!!sitting && doorOpen("sitting")) || look });
+    targets.push({ id: "portrait", group: "top", enabled: (!!sitting && doorOpen("sitting")) || look || open });
     targets.push({ id: "cross", group: "low", enabled: crossState === "adult" });
     targets.push({ id: "wild", group: "low", enabled: !wildBlock });   // "already with you" while carried
     for (const t of tiles) if (t.state !== "free") targets.push({ id: "tile." + t.id, group: "tile", enabled: true });
@@ -191,7 +193,7 @@ export function habitatBuild(m, spec, frame, home, sittingSpec = null, pods = nu
       : dKind === "bring" ? { ok: fill(Sg.bring, named), subject: now ? Sg.bringNow : Sg.bringNext }   // live while docked; away with the mibi out it is a held row
       : dKind === "add" ? { ok: null, subject: now ? Sg.takeNow : Sg.takeNext }
       : { ok: null, subject: Sg.bringNext };
-    else if (id === "portrait") line = look ? { ok: sittingSpec.strings.lookPortrait, subject: Sg.portrayed } : { ok: fill(Sg.portray, named), subject: Sg.portrayContext };   // bottomLine.portrait.portrayed: ✓ strings.lookPortrait only while the picture is held
+    else if (id === "portrait") line = open ? { ok: Sg.seePortrait, subject: Sg.portraitCame } : look ? { ok: sittingSpec.strings.lookPortrait, subject: Sg.portrayed } : { ok: fill(Sg.portray, named), subject: Sg.portrayContext };   // bottomLine.portrait.portrayed: ✓ strings.lookPortrait only while the picture is held
     else if (id === "cross") line = { ok: fill(Sg.cross, named), subject: fill(Sg.partners, { "n in words": spell(Math.min(pickable.length, 11)), Species: species }) };
     else line = { ok: fill(Sg.wild, named), subject: Sg.wildContext };
     line = { ...line, back: Sg.back, need: null };

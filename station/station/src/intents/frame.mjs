@@ -3,8 +3,7 @@
 import * as S from "../state.mjs";
 import * as T from "../sitting.mjs";
 import { roomTop, ROOM_KEYS } from "../nav.mjs";
-import { leaveCargo } from "./cargo.mjs";
-import { arrive, later, endArrival } from "./arrival.mjs";
+import { arrive, endArrival } from "./arrival.mjs";
 import * as home from "./home.mjs";
 import { openRest } from "./land-rest.mjs";
 import * as mapRoom from "./map.mjs";
@@ -38,7 +37,6 @@ export function roomKey(h, key) {
   ui.hab.placer = null;
   ui.hab.hatchcard = null;
   ui.panel = null;
-  leaveCargo(h);    // a room key on Cargo finishes an opening as a cut, or closes the end, and opens its section
   endArrival(h);    // a room key on the arrival is Later, and then it acts
   if (key === "home") return home.homeKey(h);   // the room (station step 4): from anywhere the room with the ring on one of its own; in the room what the Idle line says waits, the Probe bench when docked, else rest
   else if (key === "research") { researchKey(h); return true; }   // the nursery
@@ -52,7 +50,7 @@ export function roomKey(h, key) {
 function carry(h, key, plan) {
   const ui = h.ui, from = snapshot(h);
   ui.sit = null; ui.hab.namer = null; ui.pods.namer = null; ui.hab.placer = null; ui.hab.hatchcard = null;
-  ui.panel = null; leaveCargo(h); endArrival(h);
+  ui.panel = null; endArrival(h);
   if (plan.act === "page") openSpecies(h, plan.species);
   else if (plan.act === "close") { ui.hab.id = plan.mibi; ui.hab.f = "resident"; h.goto("habitat"); }
   else if (plan.act === "family") openFamily(h, plan.mibi);
@@ -115,8 +113,8 @@ export function dock(h, fromIdle = false, keysElsewhere = false, again = false) 
     h.play({ kind: "tick", target: "dock", ms: 0 });
     arrive(h, r, fromIdle);
   }
-  else { h.ui.pendingArrival = null; h.ui.homeSaid = null; if (h.ui.cargo.state === "arrival") later(h); sendOff(h); keepMapSeen(h); }
-  if (h.ui.screen !== "home" && h.ui.screen !== "cargo" && !r.docked) h.say(r.msg);   // on Home and Cargo the Dock key leaves no plate (home.json keys.dock, cargo.json keys.dock): the top bar, the bed, the bay and the line say it; a refusal (above) shows its plate
+  else { h.ui.pendingArrival = null; h.ui.homeSaid = null; sendOff(h); keepMapSeen(h); }
+  if (h.ui.screen !== "home" && !r.docked) h.say(r.msg);   // on Home and Cargo the Dock key leaves no plate (home.json keys.dock, cargo.json keys.dock): the top bar, the bed, the bay and the line say it; a refusal (above) shows its plate
   benchAfter(h, r.docked);
   h.save(r.docked);   // a dock: the Caddy's mirror takes a copy of the save it wrote
   return r;
@@ -145,11 +143,11 @@ export function sendOff(h) {
   for (const q of S.pendingCarry(h.st, h.sv)) { const m = S.mibiById(h.st, q.id); if (m && !m.released) lines.push(P.goes.replace("{Name}", m.name)); }
   if (lines.length) { h.say(lines[0], P.ms); lines.slice(1, 2).forEach((t) => h.at(P.ms, () => h.say(t, P.ms))); }
 }
-// The idle timer, once a frame: the 60 s count from the later of the last press and the end of a hold, an arrival or Cargo's end; the screen goes idle after a minute without a press, never in a hold, Cargo's opening or its end.
+// The idle timer, once a frame: the 60 s count from the later of the last press and the end of a hold or an arrival; the screen goes idle after a minute without a press, never in a hold or an arrival.
 export function idleTick(h, t, idleMs) {
   const ui = h.ui; if (ui.idle) return;
   if (ui.answer && (h.arriving() || t - ui.answerAt > ANSWER_MS)) ui.answer = false;   // Call's answer fades 8 s after the last press, and an arrival ends it
-  if (ui.resting || ui.entering || h.arriving() || h.holding() || ui.cargo?.state === "end") ui.lastInput = Math.max(ui.lastInput, t);
+  if (ui.resting || ui.entering || h.arriving() || h.holding()) ui.lastInput = Math.max(ui.lastInput, t);
   else if (t - ui.lastInput > idleMs) enterIdle(h);
 }
 // The idle timer's enter (frame.json idle.enter): the dither closes over the stage for 180 ms with input held, and Idle shows at its end; with reduced motion it is a cut, Idle on this frame, hold 0.

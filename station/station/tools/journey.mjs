@@ -136,44 +136,13 @@ await page.evaluate(() => window.__st.seedCrate("S01", 1, 4242));
 const events0 = await page.evaluate(() => window.__st.face.stats.events);
 stepOf("home-dock-arrival"); await hpress("dock", 300);
 s = await st(); expect(s.dock.docked, "docked");
-{ const p = await props(), u = await ui(), holding = await page.evaluate(() => window.__st.holding()), events = (await page.evaluate(() => window.__st.face.stats.events)) - events0;
-  expect(events >= 1 && u.screen === "cargo" && p.state === "bay", `home-dock-arrival: the dock opens the Bay at once (${events} events): cargo, state bay: ` + JSON.stringify([u.screen, p.state, holding]));
-  const b = p.bay;
-  expect(b && b.table && b.table.open === false && b.ledge.length === 1 && b.behind === 0 && p.frame.line.ok === "Open the crate" && p.frame.line.back === "Home", "home-dock-arrival: the crates wait on the table and the ledge (two), ✓ Open the crate, ← Home: " + JSON.stringify([b?.table?.open, b?.ledge?.length, b?.behind, p.frame.line])); }
-await page.waitForTimeout(600); await frameShot("cargo-bay-dock", true);
-await hpress("right", 200); { const p = await props(); expect(p.state === "bay" && !p.overlay && p.frame.line.back === "Home", "home-dock-arrival: the pad does nothing on the Bay: " + JSON.stringify(p.frame.line)); }
-await hpress("back", 600);   // ← is Home, as it was
 { const p = await props(), l = await line(), u = await ui();
   expect(u.screen === "vivarium", "home-dock-arrival: Later is Home, the Vivarium room: " + JSON.stringify(u));
   expect(p.frame.top.companion.docked === true && !/away/.test(p.regions.card?.words ?? ""), "home-dock-arrival: docked, the room's card no longer says the mibi is away: " + JSON.stringify([p.frame.top.companion, p.regions.card?.words]));
   expect(!(await page.evaluate(() => window.__st.msg)), "home-dock-arrival: no plate is shown: " + JSON.stringify(l) + JSON.stringify(p.frame.line)); }
 { const p = await props(); cur.push({ arrival: true, companion: p.frame.top.companion, line: p.frame.line, plate: await page.evaluate(() => window.__st.msg) }); }
 await page.waitForTimeout(900); await frameShot("home-docked", true);
-// Cargo (the Bay, T-20261016-216; home-bay): ✓ on the Bay station opens Cargo with two sealed crates in two berths; ← is Home with the ring on the Bay station; ✓ Open them all opens both, one at a time, with input held until the last crate ends + 20 ms (the pad does nothing;
-// ✓ is Skip, ← and a room key end the current crate as a cut), the end shows what arrived, and its ✓ lands on the nursery (station step 5: the pods are on its shelf, in rows); ← there reads Home. The holds are on the host's clock: the step waits them out.
-{ stepOf("home-bay");
-  let u = await ui(); expect(u.screen === "vivarium" && /crates? wait/i.test((await line()).need ?? ""), "home-bay: Home (the room) says the crates wait in the Bay: " + JSON.stringify([u.screen, await line()]));   // station step 4: Home's doors are gone; the Home key in the room does what Idle's line says waits
-  if (u.vview !== "room") { u = await hpress("home", 500); expect(u.screen === "vivarium" && u.vview === "room", "home-bay: the Home key from the wall opens the room: " + JSON.stringify(u)); }
-  u = await hpress("home", 500); expect(u.screen === "cargo", "home-bay: the Home key in the room opens the Bay (Cargo): " + JSON.stringify(u));
-  // the Home key with crates waiting goes through Cargo and opens the first crate on the same key (home.mjs doNeed): the Bay is one sorting table, ✓ opens the crate in hand, ✓ again puts it away
-  let p = await props(), l = p.frame.line; expect(p.screen === "cargo" && p.state === "bay" && p.bay.table?.open === true && p.bay.ledge.length === 1 && l.ok === "Put away" && l.back === "Home", "home-bay: the Home key opens the Bay with the first crate open on the table, the second on the ledge, ✓ Put away: " + JSON.stringify([p.screen, p.state, p.bay?.table?.open, p.bay?.ledge?.length, l]));
-  expect(!(await page.evaluate(() => window.__st.holding())), "home-bay: the Bay holds no input");
-  u = await hpress("confirm", 300); p = await props(); s = await st();
-  expect(u.screen === "cargo" && p.bay.table && p.bay.table.open === false && p.bay.ledge.length === 0 && s.tray.length > 0 && p.frame.line.ok === "Open the crate", "home-bay: ✓ puts the first crate away (its pods go to the shelf), the second comes down closed, ✓ Open the crate: " + JSON.stringify([p.bay?.table?.open, p.bay?.ledge?.length, s.tray.length, p.frame.line]));
-  u = await hpress("confirm", 300); p = await props(); expect(p.bay.table?.open === true && p.frame.line.ok === "Put away", "home-bay: ✓ opens the second crate: " + JSON.stringify([p.bay?.table?.open, p.frame.line]));
-  u = await hpress("confirm", 300); p = await props(); l = p.frame.line; s = await st();
-  expect(u.screen === "cargo" && !p.bay.table && p.bay.end !== "" && l.ok === "To the Nursery" && l.back === "Home", "home-bay: after both crates the end shows what came, ✓ To the Nursery, ← Home: " + JSON.stringify([!!p.bay?.table, p.bay?.end, l]));
-  expect(s.accepted.includes("xw2n9c-5") && s.accepted.filter((id) => id.startsWith("dev-")).length === 1 && s.tray.length === 4, "home-bay: both crates accepted once, four pods on the shelf: " + s.tray.length);
-  { cur.push({ end: true, end_words: p.bay.end, ok: l.ok }); }
-  u = await hpress("confirm", 600); const newest = s.tray.at(-1);
-  { const rows = await page.evaluate(() => window.__st.shelfRows()), ring = await page.evaluate(() => window.__st.UI.pods.ring);   // station step 5: the pods go on the nursery's shelf, in rows by origin; the ring is on the shelf
-    expect(u.screen === "pods" && u.view === "nursery" && ring?.z === "shelf" && rows.flatMap((r) => r.ids).includes(newest.id) && rows.reduce((n, r) => n + r.count, 0) === 4, "home-bay: ✓ on the end lands on the nursery with the ring on its shelf, the four pods in rows: " + JSON.stringify([u.screen, u.view, ring, rows.map((r) => r.key + "×" + r.count)])); }
-  { const rows = await page.evaluate(() => window.__st.shelfRows()); for (let k = (await page.evaluate(() => window.__st.UI.pods.ring)).i; k < rows.length - 1; k++) await press("down", 150);   // ▼ along the rows to the last
-    expect((await page.evaluate(() => window.__st.UI.pods.ring)).i === rows.length - 1, "home-bay: ▼ walks the shelf's rows: " + JSON.stringify(await page.evaluate(() => window.__st.UI.pods.ring))); }
-  u = await hpress("back", 500); expect(u.screen === "vivarium", "home-bay: ← from the nursery is Home, the Vivarium: " + JSON.stringify(u));
-  await page.evaluate(() => window.__st.openBay()); s = await st(); expect(s.tray.length === 4, "home-bay: an accepted crate never reopens");
-  expect(!(await page.evaluate(() => window.__st.holding())), "home-bay: nothing is held after the end"); }
-// Home's steps on the face (station step 4: Home is the Vivarium room; its old doors, pad and console are gone; home-dock-arrival and home-bay are above): the room, its wake, a pick and Look closer, the Home key,
+// Home's steps on the face (station step 4: Home is the Vivarium room; its old doors, pad and console are gone; home-dock-arrival is above): the room, its wake, a pick and Look closer, the Home key,
 // recorded per step and held to prototypes/face/golden/journey-home.json (gate check 5).
 await page.emulateMedia({ reducedMotion: "reduce" }); await page.evaluate(() => { window.__st.goto("incubator"); }); await page.waitForTimeout(250); await page.evaluate(() => { window.__st.goto("home"); }); await page.waitForTimeout(500);
 { stepOf("home-room"); let u = await ui(), p = await props();
@@ -663,10 +632,7 @@ const landed = async (what, test, from) => { await page.waitForFunction(test, nu
 { const loop = async (k, what, until) => { await page.evaluate((k) => window.__st.act(k), k); await page.waitForTimeout(120); await page.waitForFunction(() => !window.__st.holding(), null, { timeout: 15000 }); if (until) await page.waitForFunction(until, null, { timeout: 12000 }).catch(() => fail("fresh-loop: " + what + " (never happened): ")); await page.waitForTimeout(150); };
   await toHome( 300);
   await page.evaluate(() => window.__st.seedCrate("S01", 1, 4242));
-  await loop("dock", "the Dock key docks and the Bay opens with the crate on the table", () => window.__st.ST.dock.docked && window.__st.props?.state === "bay" && window.__st.props?.bay?.table?.open === false);
-  await loop("confirm", "✓ Open the crate opens it on the table", () => window.__st.props?.bay?.table?.open === true);
-  await loop("confirm", "✓ Put away: the pod goes to the shelf, nothing waits and the end shows", () => window.__st.UI.screen === "cargo" && window.__st.props?.state === "bay" && !window.__st.props?.bay?.table && !!window.__st.props?.bay?.end);
-  await loop("confirm", "✓ To the Nursery lands on Pods", () => window.__st.UI.screen === "pods");
+  await loop("dock", "the Dock key docks and the crate opens at the dock: the Nursery takes the pod", () => window.__st.ST.dock.docked && window.__st.UI.screen === "pods");
   await loop("confirm", "✓ on the new pod's card opens the reading screen on it in one press (Read, the caller's verb), the ring on the key", () => window.__st.props?.state === "read" && window.__st.UI.pods.focus.cur === "key");
   await loop("confirm", "✓ Identify, the ring on the rail", () => window.__st.UI.pods.focus.cur === "rail");
   await loop("back", "← leaves in one press: the inventory on this pod's card", () => window.__st.UI.pods.view === "inventory" && (window.__st.UI.pods.focus.cur ?? "").startsWith("card."));
