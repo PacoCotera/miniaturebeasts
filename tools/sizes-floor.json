@@ -1,6 +1,6 @@
 {
  "src": {
-  "long_lines": 58,
+  "long_lines": 59,
   "params_over_5": 213,
   "comment_stale_names": 26,
   "comment_wrap_stumps": 0,
@@ -149,26 +149,26 @@
   }
  },
  "station": {
-  "long_lines": 10373,
+  "long_lines": 10280,
   "params_over_5": 191,
   "comment_stale_names": 6,
   "comment_wrap_stumps": 24,
   "history_not_yet": 2,
-  "history_step_tags": 85,
+  "history_step_tags": 80,
   "history_job_names": 0,
   "history_kept_for": 2,
   "history_later_step": 1,
   "one_letter_names": {
-   "station": 13640
+   "station": 13541
   },
   "one_letter_fields": {
-   "station": 1852
+   "station": 1828
   },
   "one_letter_exports": {
    "station": 9
   },
   "complexity": {
-   "count": 608,
+   "count": 599,
    "offenders": [
     "core/lint.mjs blank",
     "core/lint.mjs check",
@@ -570,12 +570,9 @@
     "station/src/host.mjs podsBody",
     "station/src/host.mjs screenProps",
     "station/src/intents/bench.mjs intent",
-    "station/src/intents/cargo.mjs intent",
-    "station/src/intents/frame.mjs idleTick",
     "station/src/intents/frame.mjs startFlight",
     "station/src/intents/frame.mjs teachTick",
     "station/src/intents/habitat.mjs intent",
-    "station/src/intents/home.mjs intent",
     "station/src/intents/incubator.mjs intent",
     "station/src/intents/incubator.mjs startHatch",
     "station/src/intents/index.mjs dispatch",
@@ -659,20 +656,17 @@
     "station/src/specimen.mjs pictogram",
     "station/src/specimen.mjs renderCell",
     "station/src/specimen.mjs renderSpecimen",
-    "station/src/state.mjs applyRead",
     "station/src/state.mjs claimExisting",
     "station/src/state.mjs dockKey",
     "station/src/state.mjs followName",
     "station/src/state.mjs goalKey",
     "station/src/state.mjs growPod",
     "station/src/state.mjs hatchBud",
-    "station/src/state.mjs identify",
     "station/src/state.mjs installBud",
     "station/src/state.mjs landAllOf",
     "station/src/state.mjs mergeCare",
     "station/src/state.mjs nameProblem",
     "station/src/state.mjs need",
-    "station/src/state.mjs needKey",
     "station/src/state.mjs normalize",
     "station/src/state.mjs openCrates",
     "station/src/state.mjs pageOf",
@@ -692,7 +686,6 @@
     "station/src/trait-shape-pictures.mjs shapePicture",
     "station/src/unknown.mjs treat",
     "station/src/views/bench-props.mjs benchBuild",
-    "station/src/views/cargo-props.mjs cargoBuild",
     "station/src/views/goal-words.mjs companionWords",
     "station/src/views/goal-words.mjs goalWords",
     "station/src/views/habitat-props.mjs habitatBuild",
@@ -717,7 +710,6 @@
     "station/src/views/page-props.mjs pageView",
     "station/src/views/page-props.mjs scaleScreen",
     "station/src/views/pairing-props.mjs pairView",
-    "station/src/views/settings-props.mjs settingsBuild",
     "station/src/views/sitting-props.mjs sittingBuild",
     "station/src/views/specimen-props.mjs glintSpot",
     "station/src/views/vivarium-props.mjs lineOf",
