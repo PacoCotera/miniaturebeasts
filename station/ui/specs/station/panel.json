@@ -65,7 +65,7 @@
   },
   "full": {
    "opens": "incubator, create and cross (dead ends B2)",
-   "by": "✓ on a refusal for want of a place: the Incubator's Choose a pod, Open and Open now, Create's Incubate, Cross's Cross them. The two-card form of addRoom: Add the room (the next room's preview, its price ⚡, dimmed when short; settles for turns) and Make room (✓ goes to the Vivarium's whole, the ring on the first resident that can be returned; the picture is Not now's pedestal). When no room can be added the cards are Make room and Not now. ← and Not now close it, nothing changed. A room that is settling is not this panel: the plate says when it is ready."
+   "by": "✓ on a refusal for want of a place: the Incubator's Choose a pod, Open and Open now, Create's Incubate, Cross's Cross them. The two-card form of addRoom: Add the room (the next room's preview, its price ⚡, dimmed when short) and Make room (✓ goes to the Vivarium's whole, the ring on the first resident that can be returned; the picture is Not now's pedestal). When no room can be added the cards are Make room and Not now. ← and Not now close it, nothing changed."
   },
   "reset": {
    "opens": "home",
@@ -130,8 +130,7 @@
    "title": "Add a room?",
    "cards": {
     "add": {
-     "name": "Add the room",
-     "line": "{Room} settles in {n} {turn|turns}"
+     "name": "Add the room"
     },
     "keep": {
      "name": "Not now",
@@ -144,9 +143,7 @@
    "title": "The Vivarium is full",
    "cards": {
     "add": {
-     "name": "Add the room",
-     "line": "{Room} settles · ready next turn",
-     "lineMany": "{Room} settles · ready in {n} turns"
+     "name": "Add the room"
     },
     "make": {
      "name": "Make room",

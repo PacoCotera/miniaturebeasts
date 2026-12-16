@@ -1569,7 +1569,6 @@
    "addNeedsFind": "Each room needs its find · look in a place of its kind",
    "addShort": "Needs ⚡{p} · you have {e}",
    "moveHere": "{name} is already in {Room}",
-   "moveSettling": "{Room} is settling · ready in {n} {turn|turns}",
    "movedTo": "{name} is in {Room}",
    "moveFull": "{Room} is full",
    "movedMany": "{n} are in {Room}",
@@ -1588,7 +1587,6 @@
    "tucked": "Your land",
    "add": "Add a room",
    "count": "{a} of 8",
-   "turns": "{n} {turn|turns}",
    "needFind": "needs a find",
    "foundOne": "{Room} found",
    "found": "{n} found"
@@ -1602,7 +1600,6 @@
   },
   "wall": {
    "none": "No mibis yet",
-   "settling": "{Room} is settling · ready in {n} {turn|turns}",
    "emptyRoom": "Nobody lives in {room} yet. Move a mibi here from its card."
   },
   "backCancel": "Cancel",
@@ -1611,7 +1608,6 @@
    "title": "Move {name} to",
    "here": "here",
    "full": "full · swap",
-   "settling": "settling · {n} {turn|turns}",
    "count": "{a} of 8 → {b}",
    "then": "{Room} {a} of 8, then {b} of 8",
    "foot": "Move {name} to {Room}",

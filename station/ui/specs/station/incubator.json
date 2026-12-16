@@ -463,9 +463,9 @@
  },
  "bottomLine": {
   "empty": {
-   "action": "✓ Choose a pod, always drawn; dimmed when it cannot act (the Vivarium full, a room settling, no pods at home), and ✓ then never silent: full opens the full panel (panel.json full), settling plays strings.settling and strings.settlingPlateLine, no pods plays strings.noPodsPlate",
+   "action": "✓ Choose a pod, always drawn; dimmed when it cannot act (the Vivarium full, no pods at home), and ✓ then never silent: full opens the full panel (panel.json full), no pods plays strings.noPodsPlate",
    "context": "strings.empty",
-   "notice": "strings.full when no place is free (the Vivarium is full); strings.settling while a new room settles; strings.noPods when the rack is empty; else none",
+   "notice": "strings.full when no place is free (the Vivarium is full); strings.noPods when the rack is empty; else none",
    "back": "Home"
   },
   "growing": {
@@ -526,10 +526,6 @@
   "empty": "Ready for a pod",
   "noPods": "No pods at home",
   "noPodsPlate": ["No pods at home", "Expeditions bring pods home"],
-  "settling": "{Room} settles · ready next turn",
-  "settlingMany": "{Room} settles · ready in {n} turns",
-  "settlingPlateLine": "It takes mibis after the next expedition",
-  "settlingPlateManyLine": "It takes mibis after {n} more expeditions",
   "painting": "its painting is on its way",
   "offline": "waiting for a signal",
   "hatchRibbon": "{Name}, a young {Species}",

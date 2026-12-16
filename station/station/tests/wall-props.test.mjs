@@ -1,4 +1,4 @@
-// The Wall as props (views/wall-props.mjs): the order, the size step, the rail with its ticks and settling rows, the marks, the card, the footer, the scroll; and the host's walk through the intents.
+// The Wall as props (views/wall-props.mjs): the order, the size step, the rail with its ticks, the marks, the card, the footer, the scroll; and the host's walk through the intents.
 //   node --test prototypes/station/tests/wall-props.test.mjs
 import "./fixtures/rooms.mjs";
 import { test } from "node:test";
@@ -64,10 +64,10 @@ test("the rail: All, the rooms in bought order with their count, tick and fill, 
   st.e = 3; assert.deepEqual([build(st).props.regions.rail.rows.at(-1).short, build(st).props.regions.rail.rows.at(-1).live], [true, false], "short of Energy: held");
 });
 
-test("a settling room: its row in bought order with the turns left, no fill bar, the cut dimmed; its filter reads 'settling', the wall empty; no card (an empty row shows no mibi)", () => {
+test("a room just added: its row in bought order at once, its count and fill bar, the cut not dimmed; its filter reads the empty room; no card (an empty row shows no mibi)", () => {
   const st = world(1); fillRooms(st, [3]); st.e = 99; S.addRoom(st, settings); const b = build(st, { filter: "1" }), row = b.props.regions.rail.rows.find((r) => r.id === "1");
-  assert.deepEqual([row.settling, row.count, row.fill, row.lit], [1, "1 turn", null, true], "turns left in the row"); assert.match(row.picture, /^room-reeds-rail-day-164x40~dim$/);
-  assert.equal(b.props.regions.wall.message, "Reeds is settling · ready in 1 turn"); assert.equal(b.props.regions.wall.cells.length, 0); assert.equal(b.props.regions.card.state, "none"); assert.ok(!b.props.regions.card.id, "no mibi of another room on the card");
+  assert.deepEqual([row.count, row.fill, row.lit], ["0 of 8", 0, true]); assert.match(row.picture, /^room-reeds-rail-day-164x40$/);
+  assert.equal(b.props.regions.wall.message, "Nobody lives in Reeds yet. Move a mibi here from its card."); assert.equal(b.props.regions.wall.cells.length, 0); assert.equal(b.props.regions.card.state, "none"); assert.ok(!b.props.regions.card.id, "no mibi of another room on the card");
   const empty = build(world(2), { filter: "1" }); assert.equal(empty.props.state, "none");
   const st2 = world(2); fillRooms(st2, [2, 0]); assert.equal(build(st2, { filter: "1" }).props.regions.wall.message, "Nobody lives in Reeds yet. Move a mibi here from its card.");
 });
@@ -136,11 +136,11 @@ test("the host: ✓ on Add a room with the price met opens the panel; short of E
 });
 
 // ---- Move to (spec §6) ----
-test("Move to: the card becomes the room list; each row says its places and the count change; the mibi's own room reads here, a full room full · swap, a settling room settling; the last row is Add a room; the footer names the move", () => {
+test("Move to: the card becomes the room list; each row says its places and the count change; the mibi's own room reads here, a full room full · swap, a new room free at once; the last row is Add a room; the footer names the move", () => {
   const st = world(3); const ms = fillRooms(st, [3, 8, 2]); S.addRoom(st, { ...settings, rooms: 3 }); st.e = 99; const m0 = ms[0];
   const b = build(st, { move: { id: m0.id }, focus: null }), M = b.props.regions.move;
-  assert.equal(M.title, "Move " + m0.name + " to"); assert.deepEqual(M.rows.map((r) => [r.id, r.state]), [["0", "here"], ["1", "tight"], ["2", "free"], ["3", "settling"]], "Add a room is gone: every themed room is built");
-  assert.deepEqual(M.rows.map((r) => r.count), ["here", "full · swap", "2 of 8 → 3", "settling · 2 turns"]); assert.deepEqual([M.rows[2].dots, M.rows[2].next, M.rows[1].dots, M.rows[3].dots], [2, 2, 8, 0]);
+  assert.equal(M.title, "Move " + m0.name + " to"); assert.deepEqual(M.rows.map((r) => [r.id, r.state]), [["0", "here"], ["1", "tight"], ["2", "free"], ["3", "free"]], "Add a room is gone: every themed room is built");
+  assert.deepEqual(M.rows.map((r) => r.count), ["here", "full · swap", "2 of 8 → 3", "0 of 8 → 1"]); assert.deepEqual([M.rows[2].dots, M.rows[2].next, M.rows[1].dots, M.rows[3].dots], [2, 2, 8, 0]);
   assert.equal(b.props.focus.cur, "move.2", "the ring starts on the first free row"); assert.deepEqual(b.props.focus.targets.map((t) => t.group), ["move", "move", "move", "move"], "the list is the only target");
   assert.equal(b.line.ok, "Move " + m0.name + " to Boulders"); assert.equal(b.line.subject, "Boulders 2 of 8, then 3 of 8"); assert.equal(b.line.back, "Cancel");
   assert.equal(build(st, { move: { id: m0.id }, focus: "move.1" }).line.ok, null, "a full room: no ✓ act"); assert.equal(build(st, { move: { id: m0.id }, focus: "move.0" }).line.subject, "Roots 3 of 8, then 3 of 8");
@@ -148,12 +148,12 @@ test("Move to: the card becomes the room list; each row says its places and the 
   assert.match(M.face, /:36x37(:|$)/, "the mibi's face at 36 px");
 });
 
-test("Move to on the host: ✓ on the plate opens the list; ▲▼ walk the rows; ✓ on a free row moves the mibi at once and free, the card returns, the ring stays on it; here, full and settling say why and change nothing; Back cancels one step", () => {
+test("Move to on the host: ✓ on the plate opens the list; ▲▼ walk the rows; ✓ on a free row moves the mibi at once and free, the card returns, the ring stays on it; here and full say why and change nothing; Back cancels one step", () => {
   const st = world(3); const ms = fillRooms(st, [3, 8, 2]); S.addRoom(st, { ...settings, rooms: 3 }); st.e = 99; const h = hostFor(st), v = h.ui.viv, m = ms[0]; h.settings.rooms = 4; st.rooms = 4;
   v.f = "plate.1"; v.last = m.id; INTENTS.vivarium.intent(h, "plate.1", "confirm"); assert.deepEqual(v.move, { id: m.id });
   const nav = () => build(st, { focus: v.f, last: v.last, move: v.move, moveFirst: v.moveFirst, filter: v.filter }).props.focus.cur; v.f = nav(); assert.equal(v.f, "move.2");
   press(h, "up"); assert.equal(v.f, "move.1"); INTENTS.vivarium.intent(h, v.f, "confirm"); assert.deepEqual([m.room, S.inRoom(st, 1).length, v.move.swap], [0, 8, { room: 1, chosen: [] }], "✓ on a full room opens the swap grid, nothing moves"); INTENTS.vivarium.intent(h, v.f, "back"); assert.deepEqual([v.move, v.f], [{ id: m.id, swap: null }, "move.1"], "Back returns to the room list, the ring on the room");
-  press(h, "up"); INTENTS.vivarium.intent(h, v.f, "confirm"); assert.match(h.said.at(-1), /already in Roots/); press(h, "down"); press(h, "down"); press(h, "down"); INTENTS.vivarium.intent(h, v.f, "confirm"); assert.match(h.said.at(-1), /Ferns is settling · ready in 2 turns/);
+  press(h, "up"); INTENTS.vivarium.intent(h, v.f, "confirm"); assert.match(h.said.at(-1), /already in Roots/);
   press(h, "left"); assert.equal(v.nudge, "left", "◀▶ nudge in the list"); v.f = "move.2"; INTENTS.vivarium.intent(h, "move.2", "confirm");
   assert.deepEqual([m.room, S.inRoom(st, 2).length, v.move, v.f], [2, 3, null, "cell." + m.id], "moved, the card returned, the ring on the mibi"); assert.match(h.said.at(-1), new RegExp(m.name + " is in Boulders"));
   v.f = "plate.1"; INTENTS.vivarium.intent(h, "plate.1", "confirm"); assert.ok(v.move); INTENTS.vivarium.intent(h, "move.0", "back"); assert.deepEqual([v.move, v.f], [null, "plate.1"], "Back cancels the list and returns to the card's plate");

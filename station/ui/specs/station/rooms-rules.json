@@ -1,10 +1,9 @@
 {
- "_note": "The rules of the Vivarium's rooms, read by station/src/state.mjs and by every view that shows a price, a find or a settling time: nothing here is typed in a layout. A room takes Energy on the ladder, its theme's one find (only while `needFind` is on) and a settling time; nothing hurries a room.",
+ "_note": "The rules of the Vivarium's rooms, read by station/src/state.mjs and by every view that shows a price, or a find: nothing here is typed in a layout. A room takes Energy on the ladder, its theme's one find (only while `needFind` is on); a room takes mibis at once.",
  "max": 10,
  "ladder": { "first": [4, 8, 12], "step": 4, "note": "Energy for rooms 2, 3 and 4, then 4 more each room" },
- "settle": { "second": 1, "later": 2, "lifeSupport": 3, "note": "world turns a new room settles before it takes a mibi: room 2 one turn, rooms 3 on two, a water or air room three" },
  "needFind": false,
- "needFindNote": "the themed find is produced on Companion trips (a later pass): until it lands the flag is off and a room needs only its price and its settling; on, the Add a room row and panel need a find at home, and building the room consumes it",
+ "needFindNote": "the themed find is produced on Companion trips (a later pass): until it lands the flag is off and a room needs only its price; on, the Add a room row and panel need a find at home, and building the room consumes it",
  "themes": [
   { "id": "roots", "name": "Roots", "lifeSupport": false, "find": null, "note": "the first room: bought with the Station, never built" },
   { "id": "reeds", "name": "Reeds", "lifeSupport": false, "find": { "id": "find-reeds", "name": "reed bundle" } },

@@ -1,4 +1,4 @@
-// The rooms' rules (rooms-rules.json, read by state.mjs): the ladder, the ceiling of ten, the settling times, and the themed find as save state, with the find requirement (rooms.needFind) off and on.
+// The rooms' rules (rooms-rules.json, read by state.mjs): the ladder, the ceiling of ten, and the themed find as save state, with the find requirement (rooms.needFind) off and on.
 //   node --test prototypes/station/tests/rooms-rules.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -15,8 +15,8 @@ setFrames(readdirSync(fdir).filter((f) => f.startsWith("species-")).map((f) => J
 const on = { ...S.DEFAULT_SETTINGS, economy: "decided", roomRules: { needFind: true } }, off = { ...S.DEFAULT_SETTINGS, economy: "decided" };
 const world = (turn = 5, e = 99) => { const st = S.freshSt("w1", turn, 1000); S.normalize(st); st.e = e; st.firstMibi = false; return st; };
 
-test("the rules are data: ten rooms at most, the ladder 4, 8, 12 then 4 more each, the settling times, four themes with their finds, the find requirement off on this branch", () => {
-  assert.deepEqual([RULES.max, RULES.ladder.first, RULES.ladder.step, RULES.settle.second, RULES.settle.later, RULES.settle.lifeSupport, RULES.needFind], [10, [4, 8, 12], 4, 1, 2, 3, false]);
+test("the rules are data: ten rooms at most, the ladder 4, 8, 12 then 4 more each, four themes with their finds, the find requirement off on this branch", () => {
+  assert.deepEqual([RULES.max, RULES.ladder.first, RULES.ladder.step, RULES.needFind], [10, [4, 8, 12], 4, false]);
   assert.deepEqual(RULES.themes.map((t) => t.id), ["roots", "reeds", "boulders", "ferns"]); assert.deepEqual(RULES.themes.slice(1).map((t) => t.find.name), ["reed bundle", "moss stone", "fern crown"]);
   assert.equal(S.ROOMS_MAX, 10); assert.equal(S.roomRules(off).needFind, false, "off by default"); assert.equal(S.roomRules(on).needFind, true, "a rules override turns it on");
 });
@@ -25,29 +25,20 @@ test("the ladder: 4, 8, 12, then 4 more each room, to ten rooms", () => {
   assert.deepEqual(Array.from({ length: 10 }, (_, k) => S.ladderPrice(k + 1)), [4, 8, 12, 16, 20, 24, 28, 32, 36, 40]);
 });
 
-test("settling times: room 2 one turn, rooms 3 on two, a water or air room three; nothing shortens them", () => {
-  assert.deepEqual([2, 3, 4, 5, 10].map((n) => S.settleTurns(n, "reeds")), [1, 2, 2, 2, 2]);
-  const life = { ...RULES, themes: RULES.themes.map((t) => (t.id === "reeds" ? { ...t, lifeSupport: true } : t)) };
-  assert.deepEqual([2, 3].map((n) => S.settleTurns(n, "reeds", life)), [3, 3], "a life-support room takes three whichever room it is");
-  const st = world(5); const r1 = S.addRoom(st, off); assert.deepEqual([r1.ok, r1.room, r1.theme, r1.turns], [true, 1, "reeds", 1]);
-  assert.deepEqual([S.settlingLeft(st, 1), S.isSettling(st, 1), S.settlingLeft(st, 0)], [1, true, 0]); assert.equal(st.roomMeta[1].settleUntil, 6);
-  const r2 = S.addRoom(st, off); assert.deepEqual([r2.room, r2.theme, r2.turns, S.settlingLeft(st, 2)], [2, "boulders", 2, 2]);
-  st.turn = 6; assert.deepEqual([S.settlingLeft(st, 1), S.settlingLeft(st, 2)], [0, 1], "a world turn takes one off; a visit takes nothing off");
-  st.e = 0; st.turn = 6; assert.deepEqual([S.settlingLeft(st, 2), S.addRoomBlock(st, off).key], [1, "short"], "Energy does not hurry a room");
-  st.turn = 7; assert.deepEqual([S.isSettling(st, 1), S.isSettling(st, 2)], [false, false]);
-  assert.match(st.log.find((l) => /Reeds/.test(l)), /settles in 1 turn$/); assert.match(st.log.find((l) => /Boulders/.test(l)), /settles in 2 turns$/);
+test("a room added takes mibis at once: no settling, the log line ends after the price, a saved settleUntil is ignored", () => {
+  const st = world(5); const r1 = S.addRoom(st, off); assert.deepEqual([r1.ok, r1.room, r1.theme], [true, 1, "reeds"]);
+  assert.deepEqual(st.roomMeta[1], { theme: "reeds" }); const r2 = S.addRoom(st, off); assert.deepEqual([r2.room, r2.theme], [2, "boulders"]);
+  assert.match(st.log.find((l) => /Reeds/.test(l)), /Added the Reeds room · [^·]*$/); assert.ok(!st.log.some((l) => /settle/.test(l)));
+  st.roomMeta[1].settleUntil = 99; assert.equal(S.freeSlot(st, 1), 0, "a saved settleUntil is ignored");
 });
 
-test("a settling room takes no mibi: no free place in it, no move, no bring back; it takes the next hatch only when settled", () => {
+test("a new room takes a mibi at once: a free place in it, a move, a bring back, a placed young", () => {
   const st = world(5); S.seedAdults(st, "S01", 5, 8, { ...off, rooms: 1 }); S.addRoom(st, off);
   assert.equal(S.roomCount(st, off), 2, "the room is on the rail at once");
-  assert.equal(S.freePlace(st, off), null, "the new room settles: the full house has no place");
-  const m = st.mibis[0]; assert.deepEqual(S.moveBlock(st, m, 1, off), { key: "settling", n: 1 }); assert.equal(S.moveMibi(st, m, 1, off).ok, false);
+  assert.deepEqual(S.freePlace(st, off), { room: 1, slot: 0 }, "the full house has a place in the new room"); assert.equal(S.placeBlock(st, off), null);
+  const m = st.mibis[0]; assert.equal(S.moveBlock(st, m, 1, off), null); assert.equal(S.moveMibi(st, m, 1, off).ok, true); assert.equal(m.room, 1);
   const t = st.mibis[1]; st.tuckSeq = 1; t.tucked = { turn: 5, seq: 1, from: 0 }; t.room = t.slot = t.bay = null;
-  assert.deepEqual(S.freePlace(st, off), { room: 0, slot: 1 }, "the vacated place is room 0's; none in room 1"); st.mibis[0].released = true; st.mibis[2].released = true;
-  assert.deepEqual(S.freePlace(st, off, 1), { room: 0, slot: 0 }, "even preferred, the settling room is skipped");
-  assert.equal(S.bringOutBlock(st, { carried: [] }, t, 1, off)?.key, "noPlace", "bring back into the settling room is refused");
-  st.turn = 6; assert.deepEqual(S.moveBlock(st, st.mibis[3], 1, off), null); assert.equal(S.moveMibi(st, st.mibis[3], 1, off).ok, true);
+  assert.equal(S.bringOutBlock(st, { carried: [] }, t, 1, off), null, "bring back into the new room is allowed");
 });
 
 test("ten rooms at most: at ten the Add a room row is gone; with every themed room built it is gone too; the ladder holds to ten", () => {
@@ -62,7 +53,7 @@ test("ten rooms at most: at ten the Add a room row is gone; with every themed ro
   assert.equal(S.roomCount(ten, off), 10);
 });
 
-test("the find off: a room needs its price and its settling only (the first unbuilt theme, no find asked, none spent)", () => {
+test("the find off: a room needs its price only (the first unbuilt theme, no find asked, none spent)", () => {
   const st = world(); st.finds = ["ferns"];
   assert.equal(S.addRoomBlock(st, off), null, "no find at home asked"); const r = S.addRoom(st, off); assert.deepEqual([r.ok, r.theme], [true, "reeds"]);
   assert.deepEqual(st.finds, ["ferns"], "a find held at home is not spent while the flag is off");
@@ -89,7 +80,7 @@ test("the find on, several finds: the room built is the one asked (or the first 
 
 test("the rooms and the finds survive the save", () => {
   const st = world(5); S.addFind(st, "ferns", on); S.addRoom(st, off); const back = S.normalize(JSON.parse(JSON.stringify(st)));
-  assert.deepEqual([back.roomMeta, back.finds], [st.roomMeta, st.finds]); assert.deepEqual([S.settlingLeft(back, 1), S.roomName(back, 1)], [1, "Reeds"]);
+  assert.deepEqual([back.roomMeta, back.finds], [st.roomMeta, st.finds]); assert.deepEqual([back.roomMeta[1].theme, S.roomName(back, 1)], ["reeds", "Reeds"]);
   const old = S.normalize({ ...JSON.parse(JSON.stringify(world(5))), roomMeta: undefined, finds: undefined, rooms: 3 }); assert.deepEqual([old.roomMeta, old.finds], [[], []]);
-  assert.deepEqual([0, 1, 2].map((i) => S.roomName(old, i)), ["Roots", "Reeds", "Boulders"], "a save of before: the i-th theme, settled"); assert.equal(S.isSettling(old, 2), false);
+  assert.deepEqual([0, 1, 2].map((i) => S.roomName(old, i)), ["Roots", "Reeds", "Boulders"], "a save of before: the i-th theme");
 });
