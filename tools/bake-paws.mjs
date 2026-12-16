@@ -72,6 +72,8 @@ function paws_picture(set, age) {
   return { width: PAWS_W, height: PAWS_H, data };
 }
 
+// The art director's signs of 2026-12-16 (ledger ids), one per age.
+const SIGN = ['f0852b983b', 'b8ce2e020d', 'b5e54941ae'];
 const AGE_SAID = ['fresh', 'older (every fourth pixel gone, :6298)', 'faint (every other pixel gone, :6298)'];
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const set = paws_make();
@@ -79,7 +81,7 @@ const made = [FRESH, OLDER, FAINT].map((age) => ({
   row: {
     name: `pieces/paws_${age}`, origin: 'rewrite', path: 'tools/bake-paws.mjs', made: 'taken from the reference\'s drawing',
     by: `tools/bake-paws.mjs: the page's PAWS (two ICON.paw, 16 x 15, in earth brown #664330, index.html f901589 :6293), ${AGE_SAID[age]}`,
-    desk: 'art', sign: 'none', licence: 'ours',
+    desk: 'art', sign: SIGN[age], licence: 'ours',
   },
   picture: paws_picture(set, age),
 }));
