@@ -27,3 +27,8 @@ export const WORD_LOG_PRINTS = ['Prints in the grass. ', '.'];
 
 // Her page's rows of where she keeps, by the haunt's kind (data/diet.mjs HINT_*: none, reeds, water, tall grass, shade, lookout, her bed).
 export const WORD_HER_HAUNT = ['', 'at the reeds', 'at the water', 'in the tall grass', 'in the shade', 'on the lookout', 'her bed'];
+// The morning find's words (working words; editorial's table, release-b-words-morning-find): her prints by the camp, in the night. Her
+// way at first light reads as the plain print's words.
+export const WORD_PRINTS_CAMP = 'Prints by the camp';   // the heading of the card of the find's night print (editor's words)
+export const WORD_DOT = ' · ';                           // where the card's row breaks
+export const WORD_PRINTS_CAME_BY = ' came by in the night';   // "<name> came by in the night"

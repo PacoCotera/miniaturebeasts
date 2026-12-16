@@ -75,7 +75,7 @@ import { wipe_build, wipe_before, wipe_after, wipe_paint } from './main-wipe.mjs
 import { wipe_frame } from './ui/wipe.mjs';
 import {
   screen_up, screen_hold, HOLD_NONE, HOLD_PEEK, HOLD_MAP, SCREEN_FIELD, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING,
-  SCREEN_WATCH,
+  SCREEN_WATCH, SCREEN_HAUNT,
 } from './main-screen.mjs';
 import { sheets_show, sheets_build } from './main-sheets.mjs';
 import { watch_face } from './ui/watch.mjs';
@@ -169,8 +169,8 @@ function view_paint() {
   corner_paint(play.game, loaded);
   status.send = end_can_send(play.game);
   const up = screen_up();
-  const menu = up === SCREEN_MENU;   // no teaching line under a menu or the map opened from the reach view
-  if ((menu || up === SCREEN_MAP) && status_is_teach(status) === 1) status.msg_kind = MSG_NONE;
+  const menu = up === SCREEN_MENU;   // no teaching line under a menu, an open print card, or the map opened from the reach view
+  if ((menu || up === SCREEN_MAP || up === SCREEN_HAUNT) && status_is_teach(status) === 1) status.msg_kind = MSG_NONE;
   // the Probe or her page lies over the whole screen (main-faces.mjs)
   if (faces_show(play.game, loaded.realm, status.part) === 1) { screen_hide_band(); screen_view_changed(); return; }
   watch_ground();

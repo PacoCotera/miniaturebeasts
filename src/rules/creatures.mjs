@@ -109,7 +109,7 @@ function bolt_spot(game, lv, i, turned) {
 // The walking distance to a target tile, cached for the next time (open ground only); the way round the others is made for the one move.
 // The cache is FIELD_CACHE_MAX fields, each made the first time its place is used and written over after that; when it is full it is
 // dropped whole (field_n back to 0).
-function field_for(cw, lv, tx, ty) {
+export function field_for(cw, lv, tx, ty) {
   const key = ty * TILE_KEY + tx;
   for (let k = 0; k < cw.field_n; k++) if (cw.field_key[k] === key) return cw.field[k];
   if (cw.field_n >= FIELD_CACHE_MAX) cw.field_n = 0;

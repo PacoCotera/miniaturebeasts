@@ -18,6 +18,7 @@ import { night_wake } from './night.mjs';
 import { weather_marks_clear, weather_trail_spent } from '../state/weather.mjs';
 import { turn_stream_run } from './turn-stream.mjs';
 import { news_new, news_notes } from './turn-news.mjs';
+import { camp_find_arrive } from './prints.mjs';
 
 // The place `slot`, the one he stands in, is turned to the day: its bushes bear again and the pods of hers on its ground open (`say`: with
 // the line where she woke off her bed). Returns how many of its bushes were bare.
@@ -38,6 +39,7 @@ export function turn_place(game, lv, slot, say) {
 export function turn_arrive(game, lv, slot) {
   if (game_place(game, slot).turned < game.days) turn_place(game, lv, slot, 0);
   else night_wake(game, lv, 0);
+  camp_find_arrive(game, lv);   // the camp's place on the morning after a night at it: what the night left
 }
 
 // The bushes this night bears again, in every place: those bare in a place that was up to date at dusk (stamped with today). A place left

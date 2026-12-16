@@ -8,6 +8,7 @@ import { POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE } from '../data/hold.mjs';
 import { KNOWN_MAX } from '../data/save-limits.mjs';
 import { REP_NONE } from '../data/end.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
+import { camp_new } from './camp.mjs';
 
 // The crates. A crate is the hold as it was sealed: its supplies, its pods, its satchel's samples, how much of the reach the walk
 // explored, and what the day and the world were: which end of the day it was (trip), the world turn, the species met on the walk and
@@ -189,6 +190,7 @@ export function trip_new() {
     met_n: 0,                                           // writer: trip_met_add, trip_met_clear
     // writer: trip_met_add, trip_met_clear. The species met on this walk, in the order met (the reference's ex.met).
     met: new Uint8Array(KNOWN_MAX),
+    camp: camp_new(),   // the camp and the night's find round it, run-time only (state/camp.mjs holds its writers)
   };
 }
 
