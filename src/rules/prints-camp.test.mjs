@@ -10,13 +10,13 @@ import { expedition_start, expedition_press, expedition_next } from './expeditio
 import { end_run } from './end.mjs';
 import { turn_pass } from './turn.mjs';
 import { cheb } from './cheb.mjs';
-import { prints_marks, prints_check, prints_confirm, PRINTS_NEW } from './prints.mjs';
+import { prints_marks, prints_check, prints_confirm, prints_tile, PRINTS_NEW } from './prints.mjs';
 import { status_new } from './status.mjs';
 import { prints_text } from '../ui/prints-lines.mjs';
 import { game_new, game_here, game_light_spend, game_set_world, game_set_pos } from '../state/game.mjs';
-import { night_met_add, day_part } from '../state/night.mjs';
+import { night_met_add, night_read_add, day_part } from '../state/night.mjs';
 import { PART_MORNING } from '../data/day.mjs';
-import { camp_id, camp_site, camp_night, camp_tile } from '../state/camp.mjs';
+import { camp_id, camp_site, camp_night, camp_tile, camp_read_has } from '../state/camp.mjs';
 import { ACT_CONFIRM, MSG_MORNING_FIND } from '../data/codes.mjs';
 import { CAMP_RING, PRINT_SAY_CAMP } from '../data/prints.mjs';
 const NIGHT = 5;   // the part of day the night's way is told at (data/day.mjs PART_NIGHT)
@@ -77,6 +77,36 @@ test('a camp on her way: prints lie within the ring, a line says so, and a print
   const lv = world.lv[again.slot];
   assert.equal(prints_check(again, lv), PRINTS_NEW);
   assert.equal(prints_confirm(again, 0), 1);
+});
+
+test('a find\'s print is offered although her haunt was read before: read, and no second light', () => {
+  const g = started(true);
+  camped(g);
+  const camp = g.trip.camp;
+  const lv = world.lv[g.slot];
+  let night = -1;
+  for (let k = 0; k < camp.count; k++) if (camp_night(camp, k) === 1) night = k;
+  assert.ok(night >= 0);
+  const sites = lv.cw.sites;
+  night_read_add(g.night, camp_id(camp, night), sites.x[camp_site(camp, night)], sites.y[camp_site(camp, night)]);
+  game_set_pos(g, (camp_tile(camp, night) % 64) + 1, (camp_tile(camp, night) / 64) | 0);
+  assert.equal(prints_check(g, lv), PRINTS_NEW, 'offered as unread');
+  assert.equal(prints_confirm(g, 0), 0, 'her haunt was read before: no light');
+  assert.equal(camp_read_has(camp, night), 1);
+  assert.notEqual(prints_check(g, lv), PRINTS_NEW, 'read this morning: not offered again as new');
+});
+
+test('the find\'s print is read first when an ordinary print lies as near', () => {
+  const g = started(true);
+  camped(g);
+  const camp = g.trip.camp;
+  const lv = world.lv[g.slot];
+  const out = status_new();
+  prints_marks(out, g, lv);
+  assert.equal(out.paw_x[0], camp_tile(camp, 0) % 64, 'the find\'s prints are listed first');
+  game_set_pos(g, camp_tile(camp, 0) % 64, (camp_tile(camp, 0) / 64) | 0);
+  assert.equal(prints_check(g, lv), PRINTS_NEW);
+  assert.equal(prints_tile(), camp_tile(camp, 0));
 });
 
 test('the find\'s words: the night\'s print says she came by in the night', () => {

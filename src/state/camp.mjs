@@ -7,6 +7,8 @@ import { CAMP_MAX } from '../data/prints.mjs';
 
 // The prints of the find, as said above: the one game in play holds one camp, so they are kept here, not in the record.
 const WORD = new Uint32Array(CAMP_MAX);
+// 1 for a print of the find that was read this morning: the find's own mark, apart from the night's record of her haunts read.
+const READ = new Uint8Array(CAMP_MAX);
 
 export function camp_new() {
   return {
@@ -28,12 +30,14 @@ export function camp_set(camp, cell, tile_x, tile_y, days) {
   camp.days = days;
   camp.made = 0;
   camp.count = 0;
+  READ.fill(0);
 }
 
 // A print of the night's find: wild one `id` was on her way to the haunt `site` (`night`: 1 on her way to her night haunt, 0 on her way
 // from it); it lies on `tile` (y * 64 + x).
 export function camp_add(camp, id, site, night, tile) {
   if (camp.count >= CAMP_MAX) return;
+  READ[camp.count] = 0;
   WORD[camp.count] = id | (site << 9) | (night << 17) | (tile << 18);
   camp.count += 1;
 }
@@ -57,4 +61,13 @@ export function camp_tile(camp, k) {
 // The find is made, or none lies: the morning does not wait any more.
 export function camp_made(camp) {
   camp.made = 1;
+}
+
+// Print `k` of the find was read this morning.
+export function camp_read_has(camp, k) {
+  return READ[k];
+}
+
+export function camp_read_add(camp, k) {
+  READ[k] = 1;
 }

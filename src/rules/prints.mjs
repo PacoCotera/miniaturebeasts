@@ -27,7 +27,7 @@ import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { haunt_put, haunt_to_put } from '../state/haunt.mjs';
 import { game_here, game_emit, game_press_start, game_set_msg } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
-import { camp_set, camp_add, camp_made, camp_id, camp_site, camp_night, camp_tile } from '../state/camp.mjs';
+import { camp_set, camp_add, camp_made, camp_id, camp_site, camp_night, camp_tile, camp_read_has, camp_read_add } from '../state/camp.mjs';
 import { night_read_has, night_read_add, night_rec_set, night_is_named } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
@@ -50,7 +50,7 @@ export const PRINTS_AGAIN = 2;     // a print read already lies within reach: it
 const PRINT_LIST = {
   count: 0,
   cr: new Uint8Array(PRINT_MAX), site: new Int16Array(PRINT_MAX), part: new Uint8Array(PRINT_MAX), yday: new Uint8Array(PRINT_MAX),
-  gone: new Uint8Array(PRINT_MAX), to: new Int16Array(PRINT_MAX), to_part: new Uint8Array(PRINT_MAX),
+  find: new Int8Array(PRINT_MAX), gone: new Uint8Array(PRINT_MAX), to: new Int16Array(PRINT_MAX), to_part: new Uint8Array(PRINT_MAX),
   sx: new Uint8Array(PRINT_MAX), sy: new Uint8Array(PRINT_MAX), mx: new Int16Array(PRINT_MAX), my: new Int16Array(PRINT_MAX),
 };
 
@@ -131,6 +131,7 @@ function list_push(site, part, kind, to, to_part) {
   PRINT_LIST.site[k] = site;
   PRINT_LIST.part[k] = part;
   PRINT_LIST.yday[k] = kind === PRINT_YESTERDAY ? 1 : 0;
+  PRINT_LIST.find[k] = -1;
   PRINT_LIST.gone[k] = kind === PRINT_BOLT ? 1 : 0;
   PRINT_LIST.to[k] = to;
   PRINT_LIST.to_part[k] = to_part;
@@ -194,10 +195,10 @@ function prints_fill(game, lv) {
   WORK.lv = lv;
   WORK.sites = lv.cw.sites;
   const part = day_part(game.spent);
+  camp_prints(game, part);   // the find's prints first: they win the read when an ordinary print lies as near
   for (let i = 0; i < game_here(game).cr_n; i++) {
     if (keeps_haunts(game, i)) creature_prints(game, i, part);
   }
-  camp_prints(game, part);
 }
 
 // ---------- the morning find ----------
@@ -308,6 +309,7 @@ function camp_print(camp, i, j) {
   PRINT_LIST.site[k] = camp_site(camp, j);
   PRINT_LIST.part[k] = night === 1 ? PART_NIGHT : PART_DAWN;
   PRINT_LIST.yday[k] = night;
+  PRINT_LIST.find[k] = j;
   PRINT_LIST.gone[k] = night === 1 ? GONE_CAME : 0;
   PRINT_LIST.to[k] = NO_SITE;
   PRINT_LIST.to_part[k] = 0;
@@ -326,9 +328,16 @@ function print_y(k) {
   return PRINT_LIST.mx[k] >= 0 ? PRINT_LIST.my[k] : PRINT_LIST.sy[k];
 }
 
-function was_read(game, k) {
+// Was her haunt of print k read today (the night's record).
+function was_haunt_read(game, k) {
   const site = PRINT_LIST.site[k];
   return night_read_has(game.night, game_here(game).cr_id[PRINT_LIST.cr[k]], WORK.sites.x[site], WORK.sites.y[site]);
+}
+
+// A print of the find is read by its own mark for the day (what was read at her haunts says nothing of it).
+function was_read(game, k) {
+  if (PRINT_LIST.find[k] >= 0) return camp_read_has(game.trip.camp, PRINT_LIST.find[k]) === 1;
+  return was_haunt_read(game, k);
 }
 
 // The print waiting to be read (the reference's printsToRead): within a tile of it, not read today, and she gone, hiding
@@ -478,6 +487,9 @@ export function prints_confirm(game, land) {
     card_put(game, k, sites, 0);
     return 0;
   }
+  // A find's print gives light only when her haunt had not been read before: no second light for what he knows already.
+  const known = PRINT_LIST.find[k] >= 0 && was_haunt_read(game, k);
+  if (PRINT_LIST.find[k] >= 0) camp_read_add(game.trip.camp, PRINT_LIST.find[k]);
   night_read_add(game.night, id, sites.x[PRINT_LIST.site[k]], sites.y[PRINT_LIST.site[k]]);
   page_put(game, k, sites);
   book_add(game.book, {
@@ -494,5 +506,5 @@ export function prints_confirm(game, land) {
     night_rec_set(game.night, id, HAB_SLEEP, GOT_PLACE);
   card_put(game, k, sites, 1);
   game_emit(game, EV_READ_PRINTS, print_x(k), print_y(k));
-  return 1;
+  return known ? 0 : 1;
 }
