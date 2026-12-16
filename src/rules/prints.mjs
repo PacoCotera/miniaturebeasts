@@ -27,7 +27,7 @@ import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { haunt_put, haunt_to_put } from '../state/haunt.mjs';
 import { game_here, game_emit, game_press_start, game_note_add } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
-import { camp_set, camp_add, camp_found, camp_id, camp_site, camp_night, camp_tile } from '../state/camp.mjs';
+import { camp_set, camp_add, camp_made, camp_id, camp_site, camp_night, camp_tile } from '../state/camp.mjs';
 import { night_read_has, night_read_add, night_rec_set, night_is_named } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
@@ -38,6 +38,7 @@ import { doings_new, haunts_slot, haunts_stand } from './haunts.mjs';
 import { stand_ground } from './stand.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { field_for } from './creatures.mjs';
+import { sites_walkable } from './sites.mjs';
 
 export const PRINTS_NONE = 0;
 export const PRINTS_NEW = 1;       // a print waits to be read
@@ -266,19 +267,22 @@ function camp_find_make(game, lv) {
   }
 }
 
-// The morning after a night at the camp, as the night has just passed before a set-out: the camp is the tile the expedition ended on (where
-// he still stands, a saved sealed screen too), the find is made, lies on the day that has just turned, and the first line of the day says
-// so when something lies. A camp in a cave, or where no named wild one's way passes, leaves nothing, and no line is said.
+// The night has just passed before a set-out: the camp is the tile the expedition ended on (where he still stands, a saved sealed screen
+// too), and the morning that has just turned waits for the camp's place to be entered (camp_find_arrive).
 export function camp_find_dawn(game) {
+  camp_set(game.trip.camp, game.cell, game.x, game.y, game.days);
+}
+
+// He comes into a place, the camp's on the morning after the night at it: the find is made, from the creatures standing there and the
+// haunts they keep (the prints' own reading of yesterday's: today's haunts), once; and the day's first line says so when something lies. A
+// camp in a cave, or where no named wild one's way passes, leaves nothing, and no line is said.
+export function camp_find_arrive(game, lv) {
   const camp = game.trip.camp;
-  camp_set(camp, game.cell, game.x, game.y);
-  if (game.world === null || game.slot < 0) return;
-  const lv = game.world.lv[game.slot];
-  if (lv === null || !lv.cw || lv.ground === GROUND_CAVE) return;
+  if (camp.made !== 0 || camp.days !== game.days || camp.cell !== game.cell || !lv.cw || lv.ground === GROUND_CAVE) return;
+  camp_made(camp);
+  if (lv.cw.sites.count === 0) sites_walkable(lv.cw, lv);   // a place taken up from a save: its sites are made when the creatures need them
   camp_find_make(game, lv);
-  if (camp.count === 0) return;
-  camp_found(camp, game.days);
-  game_note_add(game, { kind: MSG_MORNING_FIND, first: 0, second: 0, pri: NOTE_PRI_DAY, age: 0 });
+  if (camp.count > 0) game_note_add(game, { kind: MSG_MORNING_FIND, first: 0, second: 0, pri: NOTE_PRI_DAY, age: 0 });
 }
 
 // The prints the find lists while it lies: the camp's place on its own morning, until the morning ends. Each is the wild one's print

@@ -37,12 +37,13 @@ function started(named) {
   return g;
 }
 
-// The expedition ends where he stands at the end of the day, and the next set-out lets the night pass: the morning after, at the map.
+// The expedition ends where he stands at the end of the day, the next set-out lets the night pass and he goes in: the morning after, in the place.
 function camped(g) {
   game_light_spend(g, 560);
   end_run(g, world);
   expedition_next(g, world);
-  expedition_press(g, world, ACT_CONFIRM);
+  expedition_press(g, world, ACT_CONFIRM);   // set out: the night passes first
+  expedition_press(g, world, ACT_CONFIRM);   // into the place: what the night left lies round the camp
 }
 
 const notes_of = (g, kind) => Array.from({ length: g.note_n }, (_, k) => g.note_kind[k]).filter((k) => k === kind).length;
@@ -62,14 +63,12 @@ test('a camp on her way: prints lie within the ring, a line says so, and a print
   assert.equal(camp.days, g.days);
   assert.equal(notes_of(g, MSG_MORNING_FIND), 1);
   for (let k = 0; k < camp.count; k++) assert.ok(cheb(camp_tile(camp, k) % 64, (camp_tile(camp, k) / 64) | 0, flag_x, flag_y) <= CAMP_RING);
-  expedition_press(g, world, ACT_CONFIRM);   // into the place
   const before = paws(g);
   g.trip.camp.count = 0;
   assert.ok(before > paws(g), 'the find draws its paws');
   // beside the first print: read it (a new read, one light), then it opens again and spends nothing
   const again = started(true);
   camped(again);
-  expedition_press(again, world, ACT_CONFIRM);
   const find = again.trip.camp;
   game_set_pos(again, (camp_tile(find, 0) % 64) + 1, (camp_tile(find, 0) / 64) | 0);
   const lv = world.lv[again.slot];
@@ -110,7 +109,6 @@ test('a place where no wild one is named leaves none and no line', () => {
 test('a night that passed where he stood leaves none: the find lies on its own morning only', () => {
   const g = started(true);
   camped(g);
-  expedition_press(g, world, ACT_CONFIRM);
   const lying = paws(g);
   turn_pass(g, world.lv[g.slot]);   // the next night, spent in the place
   g.trip.camp.count = 0;
@@ -118,7 +116,6 @@ test('a night that passed where he stood leaves none: the find lies on its own m
   assert.ok(lying > 0 && plain >= 0);
   const found = started(true);
   camped(found);
-  expedition_press(found, world, ACT_CONFIRM);
   turn_pass(found, world.lv[found.slot]);
   assert.equal(paws(found), plain, 'nothing of the old find lies after that night');
 });
@@ -128,7 +125,6 @@ test('ten nights at the camp leave one night\'s find', () => {
   const named = game_here(g).cr_n;
   for (let night = 0; night < 10; night++) {
     camped(g);
-    expedition_press(g, world, ACT_CONFIRM);
     assert.ok(g.trip.camp.count <= 2 * named);
     assert.ok(g.trip.camp.count === 0 || g.trip.camp.days === g.days);
     for (let k = 0; k < g.trip.camp.count; k++) assert.ok(camp_site(g.trip.camp, k) >= 0);

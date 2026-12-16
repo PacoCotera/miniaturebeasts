@@ -13,17 +13,20 @@ export function camp_new() {
     cell: -1,       // writer: camp_set. The realm cell of the camp, -1 for none.
     at_x: 0,        // writer: camp_set. The camp's tile in its place.
     at_y: 0,        // writer: camp_set
-    days: -1,       // writer: camp_found, camp_set. The day the find lies on (the morning's game.days), -1 for none.
+    days: -1,       // writer: camp_set. The day the find lies on (the morning's game.days), -1 for none.
+    made: 1,        // writer: camp_set, camp_made. 0 while the morning waits for the camp's place to be entered, then 1.
     count: 0,       // writer: camp_add, camp_set. How many prints lie.
   };
 }
 
-// An expedition ended on tile (tile_x, tile_y) of the cell: the camp. What an earlier camp left is gone.
-export function camp_set(camp, cell, tile_x, tile_y) {
+// The night passed after an expedition ended on tile (tile_x, tile_y) of the cell: the camp, and the morning `days` waits for its place.
+// What an earlier camp left is gone.
+export function camp_set(camp, cell, tile_x, tile_y, days) {
   camp.cell = cell;
   camp.at_x = tile_x;
   camp.at_y = tile_y;
-  camp.days = -1;
+  camp.days = days;
+  camp.made = 0;
   camp.count = 0;
 }
 
@@ -51,7 +54,7 @@ export function camp_tile(camp, k) {
   return WORD[k] >>> 18;
 }
 
-// The find is made: it lies on day `days` until the morning ends.
-export function camp_found(camp, days) {
-  camp.days = days;
+// The find is made, or none lies: the morning does not wait any more.
+export function camp_made(camp) {
+  camp.made = 1;
 }
