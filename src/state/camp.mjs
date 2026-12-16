@@ -1,8 +1,12 @@
 // The camp and what the night left round it (the morning find, rules/prints.mjs camp_find_dawn), kept in the trip record (g.trip.camp):
 // the tile an expedition ended on, and the prints of the wild ones whose way passed within CAMP_RING tiles of it in the night just passed.
-// Run-time only: not saved (a find in a save is none). Plain numbers in fixed arrays; the wild one is held by her realm id, the haunt by
-// its place in the place's site list, the print's tile as y * TILE_KEY + x.
+// Run-time only: not saved (a find in a save is none). A print is one word: the wild one's realm id (9 bits, to ID_MAX 320), the haunt her
+// way led to (its place in the place's site list, 8 bits), 1 for her way to her night haunt and 0 for her way from it, and the tile it
+// lies on (y * 64 + x, 12 bits).
 import { CAMP_MAX } from '../data/prints.mjs';
+
+// The prints of the find, as said above: the one game in play holds one camp, so they are kept here, not in the record.
+const WORD = new Uint32Array(CAMP_MAX);
 
 export function camp_new() {
   return {
@@ -11,10 +15,6 @@ export function camp_new() {
     at_y: 0,        // writer: camp_set
     days: -1,       // writer: camp_found, camp_set. The day the find lies on (the morning's game.days), -1 for none.
     count: 0,       // writer: camp_add, camp_set. How many prints lie.
-    id: new Int16Array(CAMP_MAX),      // writer: camp_add. The wild one's realm id.
-    site: new Int16Array(CAMP_MAX),    // writer: camp_add. The haunt her way led to, its place in the site list.
-    part: new Uint8Array(CAMP_MAX),    // writer: camp_add. The part of day she was on her way (the night's or the dawn's).
-    tile: new Uint16Array(CAMP_MAX),   // writer: camp_add. The tile the print lies on.
   };
 }
 
@@ -27,14 +27,28 @@ export function camp_set(camp, cell, tile_x, tile_y) {
   camp.count = 0;
 }
 
-// A print of the night's find: wild one `id` was on her way to the haunt `site` at part `part` of day; it lies on `tile`.
-export function camp_add(camp, id, site, part, tile) {
+// A print of the night's find: wild one `id` was on her way to the haunt `site` (`night`: 1 on her way to her night haunt, 0 on her way
+// from it); it lies on `tile` (y * 64 + x).
+export function camp_add(camp, id, site, night, tile) {
   if (camp.count >= CAMP_MAX) return;
-  camp.id[camp.count] = id;
-  camp.site[camp.count] = site;
-  camp.part[camp.count] = part;
-  camp.tile[camp.count] = tile;
+  WORD[camp.count] = id | (site << 9) | (night << 17) | (tile << 18);
   camp.count += 1;
+}
+
+export function camp_id(camp, k) {
+  return WORD[k] & 511;
+}
+
+export function camp_site(camp, k) {
+  return (WORD[k] >>> 9) & 255;
+}
+
+export function camp_night(camp, k) {
+  return (WORD[k] >>> 17) & 1;
+}
+
+export function camp_tile(camp, k) {
+  return WORD[k] >>> 18;
 }
 
 // The find is made: it lies on day `days` until the morning ends.

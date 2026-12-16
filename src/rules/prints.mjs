@@ -27,7 +27,7 @@ import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { haunt_put, haunt_to_put } from '../state/haunt.mjs';
 import { game_here, game_emit, game_press_start, game_note_add } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
-import { camp_add, camp_found } from '../state/camp.mjs';
+import { camp_add, camp_found, camp_id, camp_site, camp_night, camp_tile } from '../state/camp.mjs';
 import { night_read_has, night_read_add, night_rec_set, night_is_named } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
@@ -48,9 +48,8 @@ export const PRINTS_AGAIN = 2;     // a print read already lies within reach: it
 // is drawn on (-1 for none).
 const PRINT_LIST = {
   count: 0,
-  cr: new Int16Array(PRINT_MAX), site: new Int16Array(PRINT_MAX), part: new Uint8Array(PRINT_MAX), yday: new Uint8Array(PRINT_MAX),
+  cr: new Uint8Array(PRINT_MAX), site: new Int16Array(PRINT_MAX), part: new Uint8Array(PRINT_MAX), yday: new Uint8Array(PRINT_MAX),
   gone: new Uint8Array(PRINT_MAX), to: new Int16Array(PRINT_MAX), to_part: new Uint8Array(PRINT_MAX),
-  camp: new Uint8Array(PRINT_MAX),
   sx: new Uint8Array(PRINT_MAX), sy: new Uint8Array(PRINT_MAX), mx: new Int16Array(PRINT_MAX), my: new Int16Array(PRINT_MAX),
 };
 
@@ -119,6 +118,7 @@ function print_mark(lv, sx, sy) {
 const PRINT_TODAY = 0;
 const PRINT_YESTERDAY = 1;
 const PRINT_BOLT = 2;
+const GONE_CAME = 2;   // in the list's `gone`, which holds 1 for a print she bolted from: the camp's night print, she came by
 
 // One print, when its haunt has a tile to stand on: `kind` is what it is of, `to` the haunt she went to in the dew from the part `to_part`.
 function list_push(site, part, kind, to, to_part) {
@@ -131,7 +131,6 @@ function list_push(site, part, kind, to, to_part) {
   PRINT_LIST.part[k] = part;
   PRINT_LIST.yday[k] = kind === PRINT_YESTERDAY ? 1 : 0;
   PRINT_LIST.gone[k] = kind === PRINT_BOLT ? 1 : 0;
-  PRINT_LIST.camp[k] = 0;
   PRINT_LIST.to[k] = to;
   PRINT_LIST.to_part[k] = to_part;
   PRINT_LIST.sx[k] = at % TILE_KEY;
@@ -262,8 +261,8 @@ function camp_find_make(game, lv) {
     const dawn = haunt_at(game, PART_DAWN);
     const first = way_tile(lv, camp, dusk, night);
     const second = way_tile(lv, camp, night, dawn);
-    if (first >= 0) camp_add(camp, pl.cr_id[i], night, PART_NIGHT, first);
-    if (second >= 0) camp_add(camp, pl.cr_id[i], dawn, PART_DAWN, second);
+    if (first >= 0) camp_add(camp, pl.cr_id[i], night, 1, first);
+    if (second >= 0) camp_add(camp, pl.cr_id[i], dawn, 0, second);
   }
 }
 
@@ -290,7 +289,7 @@ function camp_prints(game, part) {
   const pl = game_here(game);
   for (let j = 0; j < camp.count && PRINT_LIST.count < PRINT_MAX; j++) {
     let i = 0;
-    while (i < pl.cr_n && pl.cr_id[i] !== camp.id[j]) i++;
+    while (i < pl.cr_n && pl.cr_id[i] !== camp_id(camp, j)) i++;
     if (i < pl.cr_n) camp_print(camp, i, j);
   }
 }
@@ -298,17 +297,16 @@ function camp_prints(game, part) {
 // Print `j` of the find, for the creature in place `i` of the list, as the next entry.
 function camp_print(camp, i, j) {
   const k = PRINT_LIST.count;
-  const night = camp.part[j] === PART_NIGHT ? 1 : 0;
+  const night = camp_night(camp, j);
   PRINT_LIST.cr[k] = i;
-  PRINT_LIST.site[k] = camp.site[j];
-  PRINT_LIST.part[k] = camp.part[j];
+  PRINT_LIST.site[k] = camp_site(camp, j);
+  PRINT_LIST.part[k] = night === 1 ? PART_NIGHT : PART_DAWN;
   PRINT_LIST.yday[k] = night;
-  PRINT_LIST.gone[k] = 0;
-  PRINT_LIST.camp[k] = night;
+  PRINT_LIST.gone[k] = night === 1 ? GONE_CAME : 0;
   PRINT_LIST.to[k] = NO_SITE;
   PRINT_LIST.to_part[k] = 0;
-  PRINT_LIST.sx[k] = camp.tile[j] % TILE_KEY;
-  PRINT_LIST.sy[k] = (camp.tile[j] / TILE_KEY) | 0;
+  PRINT_LIST.sx[k] = camp_tile(camp, j) % TILE_KEY;
+  PRINT_LIST.sy[k] = (camp_tile(camp, j) / TILE_KEY) | 0;
   PRINT_LIST.mx[k] = PRINT_LIST.sx[k];
   PRINT_LIST.my[k] = PRINT_LIST.sy[k];
   PRINT_LIST.count += 1;
@@ -426,8 +424,9 @@ function went_of(k, sites) {
 
 // The print's number: the part she was there, yesterday's, bolted, where she went and the part she left at (data/prints.mjs).
 function say_of(k, sites) {
-  let bits = PRINT_LIST.part[k] | (PRINT_LIST.yday[k] << PRINT_SAY_YDAY) | (PRINT_LIST.gone[k] << PRINT_SAY_BOLTED);
-  bits |= PRINT_LIST.camp[k] << PRINT_SAY_CAMP;
+  const bolted = PRINT_LIST.gone[k] === 1 ? 1 : 0;
+  let bits = PRINT_LIST.part[k] | (PRINT_LIST.yday[k] << PRINT_SAY_YDAY) | (bolted << PRINT_SAY_BOLTED);
+  if (PRINT_LIST.gone[k] === GONE_CAME) bits |= 1 << PRINT_SAY_CAMP;
   if (PRINT_LIST.to[k] !== NO_SITE) bits |= (went_of(k, sites) << PRINT_SAY_WENT) | (PRINT_LIST.to_part[k] << PRINT_SAY_LEFT);
   return bits;
 }

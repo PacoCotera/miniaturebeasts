@@ -35,5 +35,5 @@ export const PRINT_SAY_PART_MASK = 7;
 // The morning find (rules/prints.mjs camp_find_dawn): the night's prints lie within this many tiles of the camp (greybox). A wild one
 // leaves at most two: her way to the night haunt and her way from it. The night's print says so in its number's last bit, for its words.
 export const CAMP_RING = 6;
-export const CAMP_MAX = CR_MAX * 2;
+export const CAMP_MAX = CR_MAX;   // the most prints a find holds: one for each creature a place holds, the rest are left out
 export const PRINT_SAY_CAMP = 12;

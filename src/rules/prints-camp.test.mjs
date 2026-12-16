@@ -14,6 +14,7 @@ import { status_new } from './status.mjs';
 import { prints_text } from '../ui/prints-lines.mjs';
 import { game_new, game_here, game_light_spend, game_set_world, game_set_pos } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
+import { camp_id, camp_site, camp_night, camp_tile } from '../state/camp.mjs';
 import { ACT_CONFIRM, MSG_MORNING_FIND } from '../data/codes.mjs';
 import { CAMP_RING, PRINT_SAY_CAMP } from '../data/prints.mjs';
 const NIGHT = 5;   // the part of day the night's way is told at (data/day.mjs PART_NIGHT)
@@ -60,7 +61,7 @@ test('a camp on her way: prints lie within the ring, a line says so, and a print
   assert.ok(camp.count > 0, 'the flag of seed 1 lies on a wild one\'s way');
   assert.equal(camp.days, g.days);
   assert.equal(notes_of(g, MSG_MORNING_FIND), 1);
-  for (let k = 0; k < camp.count; k++) assert.ok(cheb(camp.tile[k] % 64, (camp.tile[k] / 64) | 0, flag_x, flag_y) <= CAMP_RING);
+  for (let k = 0; k < camp.count; k++) assert.ok(cheb(camp_tile(camp, k) % 64, (camp_tile(camp, k) / 64) | 0, flag_x, flag_y) <= CAMP_RING);
   expedition_press(g, world, ACT_CONFIRM);   // into the place
   const before = paws(g);
   g.trip.camp.count = 0;
@@ -70,7 +71,7 @@ test('a camp on her way: prints lie within the ring, a line says so, and a print
   camped(again);
   expedition_press(again, world, ACT_CONFIRM);
   const find = again.trip.camp;
-  game_set_pos(again, (find.tile[0] % 64) + 1, (find.tile[0] / 64) | 0);
+  game_set_pos(again, (camp_tile(find, 0) % 64) + 1, (camp_tile(find, 0) / 64) | 0);
   const lv = world.lv[again.slot];
   assert.equal(prints_check(again, lv), PRINTS_NEW);
   assert.equal(prints_confirm(again, 0), 1);
@@ -81,12 +82,12 @@ test('the find\'s words: the night\'s print says she came by in the night', () =
   camped(g);
   const camp = g.trip.camp;
   let night = -1;
-  for (let k = 0; k < camp.count; k++) if (camp.part[k] === NIGHT) night = k;
+  for (let k = 0; k < camp.count; k++) if (camp_night(camp, k) === 1) night = k;
   assert.ok(night >= 0);
-  const say = camp.part[night] | (1 << 3) | (1 << PRINT_SAY_CAMP);
-  const text = prints_text(g.night.name_no, camp.id[night], say);
+  const say = NIGHT | (1 << 3) | (1 << PRINT_SAY_CAMP);
+  const text = prints_text(g.night.name_no, camp_id(camp, night), say);
   assert.ok(text.endsWith(WORD_PRINTS_CAME_BY), text);
-  assert.ok(text.startsWith(loika_name(g.night.name_no, camp.id[night])));
+  assert.ok(text.startsWith(loika_name(g.night.name_no, camp_id(camp, night))));
 });
 
 test('a camp off every way leaves none and no line', () => {
@@ -130,6 +131,6 @@ test('ten nights at the camp leave one night\'s find', () => {
     expedition_press(g, world, ACT_CONFIRM);
     assert.ok(g.trip.camp.count <= 2 * named);
     assert.ok(g.trip.camp.count === 0 || g.trip.camp.days === g.days);
-    for (let k = 0; k < g.trip.camp.count; k++) assert.ok(g.trip.camp.site[k] >= 0);
+    for (let k = 0; k < g.trip.camp.count; k++) assert.ok(camp_site(g.trip.camp, k) >= 0);
   }
 });
