@@ -48,6 +48,13 @@ const dock = (st, d = true) => { st.dock = { docked: d, at: T0 }; };
 
 // ---- the living window's shared selectors, through Idle's view (Idle and the Vivarium's whole use them; Home no longer shows residents) ----
 const idle = (st, sv, over = {}) => idleBuild({ st, sv, settings, docked: S.docked(st), light: "day", time: 12 * 3600, now: T0 + 12 * 3600 * 1000, restRules: RULES.rest, rules: RULES, ...over }, frameSpec);
+function scenes() {
+  const out = {};
+  { const st = world(); dock(st); out.empty = { st, sv: sv0() }; }
+  { const st = world(); dock(st); S.seedAdults(st, "S01", 5, 4, settings); const [a, b] = st.mibis; out.docked = { st, sv: sv0({ carried: [a.id, b.id] }) }; }
+  { const st = world(); dock(st, false); S.seedAdults(st, "S01", 5, 3, settings); out.away = { st, sv: sv0({ carried: [st.mibis[0].id] }) }; }
+  return out;
+}
 test("every room has its pictures in every light of frame.light.lights, all placed at their size", () => {
   const lights = frameSpec.light.lights, ROOMS = JSON.parse(readFileSync(path.join(specs, "rooms.json"), "utf8")), ix = readIndex(path.join(specs, "../../assets/masters")).masters;
   for (const name of ROOMS.order) { const r = ROOMS.rooms[name]; for (const l of lights) for (const t of [r.base, r.near, ...(r.bed ? [r.bed.picture] : []), ...r.pieces.filter((p) => p.picture).map((p) => p.picture)]) { const id = t.replace("{light}", l); assert.ok(ix[id], id + " is placed"); assert.equal(`${ix[id].w}x${ix[id].h}`, id.match(/(\d+x\d+)$/)[1]); } }
@@ -162,4 +169,21 @@ test("the growing pod names its kind and the minutes; the Companion's line is on
   assert.equal(companionWords({ key: "guide", species: "S01", step: { key: "short", from: "bench", icons: "◆" } }, frameSpec), null, "short from the bench is the Station's");
   assert.equal(companionWords({ key: "guide", species: "S01", step: { key: "short", from: "field", icons: "⚡ ❀" } }, frameSpec).text, "Bring back Energy and Essence");
   assert.equal(companionWords({ key: "growUp", names: ["Dot", "Moss"], walks: 2, step: { key: "goOut" } }, frameSpec).text, "Dot grows up in 2 hours", "away, the aim");
+});
+test("the residents at home walk (a seed each); the carried set is never drawn (docked or away: not a resident, not a sleeper) and the bed is the nappers' alone: empty with nobody resting, a PH plate in every state; the seed is the mibi's, the same every time", () => {
+  const sc = scenes(), d = idle(sc.docked.st, sc.docked.sv).props.regions;
+  assert.equal(d.residents.length, 2, "four housed, two carried: two at home"); assert.ok(d.residents.every((r) => r.seed > 0)); assert.equal(d.bed.state, "empty"); assert.deepEqual(d.bed.sleepers, []); assert.ok(!("mark" in d.bed), "R4b: the bed has no Companion mark"); assert.match(d.bed.picture, /^room-roots-bed-day-192x56/);
+  for (const m of sc.docked.sv.carried) assert.ok(!d.residents.some((r) => r.id === String(m)), "a carried mibi is not a resident");
+  const a = idle(sc.away.st, sc.away.sv).props.regions; assert.equal(a.bed.state, "empty"); assert.deepEqual(a.bed.sleepers, []); assert.equal(a.residents.length, 2, "one of three carried");
+  const n = idle(sc.empty.st, sc.empty.sv).props.regions; assert.equal(n.bed.state, "empty"); assert.deepEqual(n.residents, []);
+  assert.deepEqual(idle(sc.docked.st, sc.docked.sv).props.regions.residents.map((r) => r.seed), d.residents.map((r) => r.seed));
+});
+test("the light picks the pictures: Idle's painting and the bed are the room's masters of that light (R3: Roots), each a placed master of its own size", () => {
+  const sc = scenes(), ix = readIndex(path.join(specs, "../../assets/masters")).masters;
+  for (const light of ["dawn", "day", "dusk", "night"]) {
+    const i = idle(sc.docked.st, sc.docked.sv, { light }), ids = i.requests.filter((r) => r.kind === "slot"), bed = ids.find((r) => r.id.startsWith("room-roots-bed-")), viv = ids.find((r) => r.id.startsWith("room-roots-idle-"));
+    assert.deepEqual([bed.id, bed.master], [`room-roots-bed-${light}-192x56`, `room-roots-bed-${light}-192x56`]); assert.deepEqual([viv.id, viv.master], [`room-roots-idle-${light}-1024x568`, `room-roots-idle-${light}-1024x568`]);
+    for (const q of ids.filter((r) => r.id.startsWith("room-"))) assert.deepEqual([ix[q.id]?.w, ix[q.id]?.h], q.size, q.id + " is placed at its size");
+    assert.ok(!ids.some((r) => /^(idle-vivarium|home-bed)/.test(r.id)), "the legacy ids are no longer referenced");
+  }
 });
