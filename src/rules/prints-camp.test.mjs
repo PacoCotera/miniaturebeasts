@@ -13,7 +13,8 @@ import { prints_marks, prints_check, prints_confirm, PRINTS_NEW } from './prints
 import { status_new } from './status.mjs';
 import { prints_text } from '../ui/prints-lines.mjs';
 import { game_new, game_here, game_light_spend, game_set_world, game_set_pos } from '../state/game.mjs';
-import { night_met_add } from '../state/night.mjs';
+import { night_met_add, day_part } from '../state/night.mjs';
+import { PART_MORNING } from '../data/day.mjs';
 import { camp_id, camp_site, camp_night, camp_tile } from '../state/camp.mjs';
 import { ACT_CONFIRM, MSG_MORNING_FIND } from '../data/codes.mjs';
 import { CAMP_RING, PRINT_SAY_CAMP } from '../data/prints.mjs';
@@ -118,6 +119,18 @@ test('a night that passed where he stood leaves none: the find lies on its own m
   camped(found);
   turn_pass(found, world.lv[found.slot]);
   assert.equal(paws(found), plain, 'nothing of the old find lies after that night');
+});
+
+test('entering the camp\'s place after the morning leaves no find and no line', () => {
+  const g = started(true);
+  game_light_spend(g, 560);
+  end_run(g, world);
+  expedition_next(g, world);
+  expedition_press(g, world, ACT_CONFIRM);   // set out: the night passes
+  while (day_part(g.spent) <= PART_MORNING) game_light_spend(g, 10);
+  expedition_press(g, world, ACT_CONFIRM);   // into the place, at midday
+  assert.equal(g.trip.camp.count, 0);
+  assert.equal(line_of(g, MSG_MORNING_FIND), 0);
 });
 
 test('ten nights at the camp leave one night\'s find', () => {

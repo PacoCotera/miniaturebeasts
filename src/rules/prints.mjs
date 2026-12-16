@@ -22,7 +22,7 @@ import { HAB_NONE, HAB_SLEEP, GOT_PLACE } from '../data/habit.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
 import { HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
 import { BOOK_PRINTS } from '../data/log.mjs';
-import { EV_READ_PRINTS, MSG_MORNING_FIND } from '../data/codes.mjs';
+import { EV_READ_PRINTS, MSG_MORNING_FIND, MSG_NONE } from '../data/codes.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { haunt_put, haunt_to_put } from '../state/haunt.mjs';
 import { game_here, game_emit, game_press_start, game_set_msg } from '../state/game.mjs';
@@ -279,10 +279,11 @@ export function camp_find_dawn(game) {
 export function camp_find_arrive(game, lv) {
   const camp = game.trip.camp;
   if (camp.made !== 0 || camp.days !== game.days || camp.cell !== game.cell || !lv.cw || lv.ground === GROUND_CAVE) return;
+  if (day_part(game.spent) > PART_MORNING) return;   // the morning is over: no print lies any more, and no line says one does
   camp_made(camp);
   if (lv.cw.sites.count === 0) sites_walkable(lv.cw, lv);   // a place taken up from a save: its sites are made when the creatures need them
   camp_find_make(game, lv);
-  if (camp.count > 0) game_set_msg(game, MSG_MORNING_FIND, 0, 0);
+  if (camp.count > 0 && game.msg_kind === MSG_NONE) game_set_msg(game, MSG_MORNING_FIND, 0, 0);   // never over a line the arrival already said
 }
 
 // The prints the find lists while it lies: the camp's place on its own morning, until the morning ends. Each is the wild one's print

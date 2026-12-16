@@ -10,7 +10,8 @@ import {
   HAUNT_BOX, HAUNT_PAD, HAUNT_TITLE_H, HAUNT_LINE_H, HAUNT_LINES_MAX, HAUNT_TEXT_X, HAUNT_PIC, HAUNT_PAW_GAP,
 } from '../data/haunt-card.mjs';
 import { PROBE_PAW_SIZE } from '../data/probe.mjs';
-import { WORD_PRINTS_FOLLOW } from '../data/prints-words.mjs';
+import { WORD_PRINTS_FOLLOW, WORD_PRINTS_CAMP, WORD_DOT } from '../data/prints-words.mjs';
+import { PRINT_SAY_CAMP } from '../data/prints.mjs';
 import { WORD_CLOSE } from '../data/end-words.mjs';
 import { haunt_clear, haunt_follow_put } from '../state/haunt.mjs';
 import { haunt_card_draw, cover_clear } from '../render/end.mjs';
@@ -62,10 +63,12 @@ function text_x() {
 export function haunt_card_open(game) {
   const read = game.haunt;
   card.open = 1;
-  card.title = prints_haunt(read.kind);
+  const camp = (read.say >> PRINT_SAY_CAMP) & 1;   // the morning find's night print: its own heading, and its rows break at the dot
+  card.title = camp === 1 ? WORD_PRINTS_CAMP : prints_haunt(read.kind);
   card.place = read.kind;
   const room = HAUNT_BOX.width - text_x() - HAUNT_PAD;
-  card.lines = type_wrap(type_clean(prints_text(game.night.name_no, read.who, read.say)), room, HAUNT_LINES_MAX);
+  const rows = prints_text(game.night.name_no, read.who, read.say).split(camp === 1 ? WORD_DOT : '\n');
+  card.lines = rows.flatMap((row) => type_wrap(type_clean(row.charAt(0).toUpperCase() + row.slice(1)), room, HAUNT_LINES_MAX)).slice(0, HAUNT_LINES_MAX);
   card.points = read.to_x >= 0 ? 1 : 0;
   card.trail = card.points === 1 ? type_clean(prints_trail(game.night.name_no, read.who, read.say)) : '';
 }
