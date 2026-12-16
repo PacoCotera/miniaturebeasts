@@ -20,7 +20,8 @@ import { lines_goal } from '../ui/lines.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
-import { GOAL_POD, LAST_NO_WAY, MSG_TAKE_ASK } from '../data/codes.mjs';
+import { GOAL_POD, GOAL_FRUIT, LAST_NO_WAY, MSG_TAKE_ASK } from '../data/codes.mjs';
+import { left_hold_fruit } from './left.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { day_level } from './day.mjs';
@@ -458,4 +459,42 @@ test('the band\'s arrow is cream for a place and for a Loika last seen today, mi
   g.her.seen_turn[40] = 2;
   goal_fill(out, g);
   assert.equal(out.goal_seen, 0, 'seen on an earlier day');
+});
+
+test('status_fill: by day with no fruit in hand the top line leads to the fruit, held to ONE bush; hers again once he holds fruit', () => {
+  const lv = field(15, 9, [bush(13, 4), bush(1, 8)]);
+  const g = at(lv, 6, 4, DIR_UP);
+  game_set_phase(g, PHASE_PLACE);
+  night_met_add(g.night, 8, 2);
+  const out = status_new();
+  left_hold_fruit(g, lv);
+  status_fill(out, g, lv);
+  assert.deepEqual([out.goal, out.goal_id, out.goal_way], [GOAL_FRUIT, 8, WAY_E]);
+  assert.equal(lines_goal(out), 'Fruit east · ' + loika_name(out.names, 8) + ' eats from your hand');
+  // he walks west: the other bush is nearer now, but the one he was led to keeps the line
+  for (let x = 5; x >= 4; x--) {
+    game_set_pos(g, x, 4);
+    left_hold_fruit(g, lv);
+    status_fill(out, g, lv);
+    assert.deepEqual([out.goal, out.goal_way], [GOAL_FRUIT, WAY_E], 'at x ' + x);
+  }
+  game_set_carry(g, 1);   // fruit in his hand: the line is hers again
+  left_hold_fruit(g, lv);
+  status_fill(out, g, lv);
+  assert.equal(out.goal, GOAL_FEED);
+  assert.equal(lines_goal(out), loika_name(out.names, 8) + ' · feed her');
+});
+
+test('status_fill: the fruit line is not made by night, and at the bush it says to press ✓', () => {
+  const lv = field(9, 9, [bush(4, 3)]);
+  const g = at(lv, 4, 4, DIR_UP);
+  game_set_phase(g, PHASE_PLACE);
+  night_met_add(g.night, 8, 2);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.equal(out.goal, GOAL_FRUIT);
+  assert.equal(lines_goal(out), 'Fruit here · press ✓ on the bush');
+  game_light_spend(g, 590);
+  status_fill(out, g, lv);
+  assert.equal(out.goal, GOAL_FEED);
 });

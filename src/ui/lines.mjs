@@ -13,13 +13,14 @@ import { WAY_CLOSE } from '../data/walk.mjs';
 import {
   GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, LAST_NO_WAY, GOAL_TARGET, GOAL_LAST, CHECK_TURN, CHECK_WAY_BACK,
   CHECK_READ_MARK, CHECK_READ_PRINTS,
-  CHECK_HER_NAME, CHECK_KEEP_TO,
+  CHECK_HER_NAME, CHECK_KEEP_TO, GOAL_FRUIT, CHECK_PICK,
 } from '../data/codes.mjs';
 import { WORD_PRINTS_READ_CTX } from '../data/prints-words.mjs';
 import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME, WORD_GOAL_HOME_AT } from '../data/words.mjs';
 import { WORD_FACE_TURN, WORD_WAY_BACK_TO, WORD_WAY } from '../data/words.mjs';
 import { WORD_CHECK_TAKE_HER, WORD_FED_BED, WORD_BED_SIDE, WORD_BED_TONIGHT } from '../data/night-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
+import { WORD_GOAL_FRUIT, WORD_GOAL_FRUIT_SHORT, WORD_GOAL_FRUIT_HERE, TEACH_LONG_MAX } from '../data/diet-words.mjs';
 import { WORD_DARK_LINE } from '../data/dark-words.mjs';
 import { lines_wild_forms } from './lines-wild.mjs';
 import { lines_last } from './lines-last.mjs';
@@ -31,11 +32,21 @@ function goal_fed(st) {
   return loika_name(st.names, st.goal_id) + MID + WORD_BED_TONIGHT + side;
 }
 
+// His hand is empty and a Loika is not fed: the line leads to the fruit, to the bush he faces ("here") or the side of the one he is led to.
+function goal_fruit(st) {
+  if (st.check === CHECK_PICK) return WORD_GOAL_FRUIT_HERE;
+  const name = loika_name(st.names, st.goal_id);
+  const lead = WORD_GOAL_FRUIT[0] + WORD_WAY[st.goal_way] + WORD_GOAL_FRUIT[1];
+  const long = lead + name + WORD_GOAL_FRUIT[2];
+  return long.length <= TEACH_LONG_MAX ? long : lead + name + WORD_GOAL_FRUIT_SHORT;
+}
+
 // The goal line under the top bar (the reference's goalLine), or empty when there is none to show.
 export function lines_goal(st) {
   if (st.goal === GOAL_TARGET) return st.goal_name + MID + WORD_WAY[st.goal_id];
   if (st.goal === GOAL_LAST) return lines_last(st);
   if (st.goal === GOAL_FIND) return WORD_GOAL_FIND;
+  if (st.goal === GOAL_FRUIT) return goal_fruit(st);
   if (st.goal === GOAL_FEED) return loika_name(st.names, st.goal_id) + WORD_GOAL_FEED;
   if (st.goal === GOAL_FED) return goal_fed(st);
   if (st.goal === GOAL_POD) return loika_name(st.names, st.goal_id) + MID + WORD_CHECK_TAKE_HER + MID + WORD_WAY[st.goal_way];

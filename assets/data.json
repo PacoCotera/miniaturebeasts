@@ -63,7 +63,7 @@
   {
    "name": "words/diet-words",
    "file": "src/data/diet-words.mjs",
-   "sha256": "d317b0b046935924c498b0e86422a7156932fcd0b434974376fba52857766495",
+   "sha256": "870a801b275e7db1d76d14088f2d65b3114b53f3a86d9fca6b2b7c4f112d74ac",
    "origin": "game",
    "path": [
     "prototypes/exploration/index.html",

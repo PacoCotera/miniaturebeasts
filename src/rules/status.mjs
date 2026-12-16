@@ -15,7 +15,8 @@ import { known_sighting_today, known_sighting_kind } from '../state/map-known.mj
 import {
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
   CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
-  CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, GOAL_TARGET, GOAL_LAST, LAST_NO_WAY,
+  CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, GOAL_TARGET, GOAL_LAST,
+  GOAL_FRUIT, LAST_NO_WAY,
 } from '../data/codes.mjs';
 import { MSG_NONE, MSG_TAKE_ASK, MSG_CASSETTE_CARD, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE,
   MSG_TEACH_STRIKE } from '../data/codes.mjs';
@@ -300,6 +301,13 @@ function check_mark_fill(out, game, lv, creature) {
 function fruit_way_fill(out, game, lv) {
   const unfed = out.goal === GOAL_FEED || (out.goal === GOAL_LAST && game.night.fed[out.goal_id] === 0);
   out.fruit_way = unfed && game.carry === 0 ? left_feed_fruit(out, game, lv) : 0;   // on only when a bush was named
+  // by day in a place, with no fruit in hand the top line leads to the fruit, her in the picture or not (hers again once he holds fruit)
+  if (out.fruit_way === 1 && game.phase === PHASE_PLACE && day_is_light(game.spent)) {
+    out.goal = GOAL_FRUIT;
+    out.goal_way = out.way;
+    out.goal_heard = 0;
+    out.goal_prints = 0;
+  }
 }
 
 export function status_fill(out, game, lv, world = null) {

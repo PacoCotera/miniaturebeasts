@@ -13,6 +13,7 @@ import { act_mark, act_turn } from './act-turn.mjs';
 import { keep_rest_next, keep_menu_wait, keep_beat } from './keep.mjs';
 import { OFFER_NONE } from '../data/ease.mjs';
 import { follow_front } from './follow.mjs';
+import { left_hold_fruit } from './left.mjs';
 
 // What his action was, for the creatures' hearing (rules/ease.mjs) and their notice (rules/notice.mjs): whether he stepped, at what gait,
 // from which tile; how far his Call reached (0 when he did not call); the tile a strike landed on (the place's turn writes it); the id of
@@ -53,6 +54,7 @@ export function press_action(game, lv, action, world = null) {
   if (game.acts !== acts_before && game.turn_acts !== game.acts) act_turn(game, lv, world, STEP, MARK);
   if (game.acts !== acts_before) after_act(game, lv, world);
   follow_front(game, lv);   // the reference's patchStep: whoever he faces after the step is the one the goal follows
+  left_hold_fruit(game, lv);   // the bush the fruit line leads to stays one bush while he walks
   if (game.presses !== before) notes_end(game);
 }
 
