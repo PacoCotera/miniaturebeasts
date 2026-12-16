@@ -247,3 +247,37 @@ test('by night the pod line rules: an empty spot does not move the lead', () => 
   follow_front(g, lv);
   assert.equal(g.her.last_tile[40], 10 * 256 + 12);
 });
+
+test('the prints lead on past ground he cannot reach, to the first tile he can', () => {
+  const g = met_two();
+  g.phase = PHASE_PLACE;
+  game_set_pos(g, 7, 10);
+  her_seen_put(g.her, 40, CELL, 0, 10 * 256 + 7);
+  game_cr_add(g, cr_spec({ id: 40, x: 29, y: 10, drive: 100 }));
+  const saved = lv.grid.reach.slice();
+  for (let x = 8; x <= 15; x++) lv.grid.reach[10 * lv.grid.width + x] = 0;   // water or rock, 8 tiles wide
+  follow_front(g, lv);
+  lv.grid.reach.set(saved);
+  assert.equal(g.her.last_tile[40], 10 * 256 + 16, 'the first tile he can reach beyond the strip');
+  assert.equal(g.her.prints.has(40), true);
+});
+
+test('"her prints lead" is the line only in her own place, by day, and not over a new day', () => {
+  const g = met_two();
+  g.phase = PHASE_PLACE;
+  game_set_pos(g, 5, 10);
+  her_seen_put(g.her, 40, CELL, 0, 10 * 256 + 7);
+  game_cr_add(g, cr_spec({ id: 40, x: 29, y: 10, drive: 100 }));
+  follow_front(g, lv);
+  const out = status_new();
+  const prints = () => { goal_fill(out, g, g.phase === PHASE_PLACE && g.cell === CELL ? lv : null); return out.goal_prints; };
+  assert.equal(prints(), 1, 'in her place by day');
+  g.spent = 520;
+  assert.equal(prints(), 0, 'from dusk: last seen');
+  g.spent = 0;
+  g.cell = CELL + 1;
+  assert.equal(prints(), 0, 'from another place');
+  g.cell = CELL;
+  g.phase = PHASE_MAP;
+  assert.equal(prints(), 0, 'on the map');
+});

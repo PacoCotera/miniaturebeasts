@@ -38,7 +38,7 @@ import { left_new, left_fill, left_feed_fruit, left_way_round } from './left.mjs
 import { front_new, front_find } from './front.mjs';
 import { conditions_new } from './conditions.mjs';
 import { GAP_NONE } from '../data/weather.mjs';
-import { day_part } from '../state/night.mjs';
+import { day_part, day_is_light } from '../state/night.mjs';
 
 const scan = left_new();
 
@@ -78,6 +78,12 @@ function last_seen_way(game, lv, id) {
   return !lv ? way : left_way_round(game, lv, tile & 255, tile >> 8, way);   // round water or a wall: the walking way's first step
 }
 
+// 1 when the line reads "her prints lead": her prints moved the lead, and he is in her own place, by day (else it reads "last seen").
+function prints_lead(game, id) {
+  const here = game.phase === PHASE_PLACE && game.her.seen_cell[id] === game.cell && day_is_light(game.spent);
+  return Number(here && game.her.prints.has(id));
+}
+
 // Makes the goal the last-seen line when he has seen Loika `id` and she is not in sight now: 1, else 0 and the goal is as it was. Sets
 // out.goal_way, out.goal_seen (1 for a sighting of today, 0 for an earlier day) and out.goal_kind (her kind, for her mini on the chip).
 function last_seen_fill(out, game, lv, id) {
@@ -94,7 +100,7 @@ function last_seen_fill(out, game, lv, id) {
     out.goal_way = !lv ? way : left_way_round(game, lv, heard & 255, heard >> 8, way);
   } else {
     out.goal_way = last_seen_way(game, lv, id);
-    out.goal_prints = Number(game.her.prints.has(id));
+    out.goal_prints = prints_lead(game, id);
   }
   out.goal_seen = known_sighting_today(game, id);
   out.goal_kind = known_sighting_kind(game, id);
