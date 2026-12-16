@@ -10,7 +10,7 @@ import { bay_seal } from '../state/bay.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { PHASE_MAP, PHASE_PLACE, MAP_W } from '../data/expedition.mjs';
 import { ITEM_TUFT, GROUND_ROCK, HOW_SLAB } from '../data/hold.mjs';
-import { her_seen_put } from '../state/her.mjs';
+import { her_seen_put, her_fruit_put } from '../state/her.mjs';
 import {
   PHASE_SEALED, END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, END_BREAK, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED,
 } from '../data/end.mjs';
@@ -51,6 +51,13 @@ test('an End that does not break leaves the Station the plates the expedition ha
   end_run(a.g, a.w);
   assert.equal(a.g.dock.shield, 2);
   assert.equal(a.g.dock.broken, 0);
+});
+
+test('an End lets go of the bush the fruit line was held to', () => {
+  const a = started();
+  her_fruit_put(a.g.her, 5 * MAP_W + 5, 2);
+  end_run(a.g, a.w);
+  assert.deepEqual([a.g.her.fruit_cell, a.g.her.fruit_bush], [-1, -1]);
 });
 
 test('the branch follows what was explored, what is held and how full the Bay is', () => {

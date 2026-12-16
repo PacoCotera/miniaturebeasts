@@ -36,6 +36,11 @@ export function her_new() {
     // its fruit or it has none; -1 for none. Not saved.
     fruit_bush: -1,
     fruit_cell: -1,
+    // writer: her_fruit_put (clears), her_fruit_in_put. While the held bush lies in the place he has just left: the neighbouring place he
+    // stepped into (fruit_in_cell) and the first tile he stood on there (fruit_in_x, fruit_in_y); -1 for none. Not saved.
+    fruit_in_cell: -1,
+    fruit_in_x: -1,
+    fruit_in_y: -1,
     // writer: her_follow_put. The Loika the goal follows (the reference's S.follow): the one he last faced, watched or noted; -1 for none
     follow: -1,
     // writer: her_keep_put. The tile in the place of the haunt she was read keeping at a part of day (id * DAY_PART_N + part)
@@ -108,6 +113,14 @@ export function her_prints_clear(her) {
 export function her_fruit_put(her, cell, bush) {
   her.fruit_cell = cell;
   her.fruit_bush = bush;
+  her.fruit_in_cell = -1;
+}
+
+// He stepped out of the held bush's place into the place at realm cell `cell`, on tile (x, y): the fruit line leads back over it.
+export function her_fruit_in_put(her, cell, x, y) {
+  her.fruit_in_cell = cell;
+  her.fruit_in_x = x;
+  her.fruit_in_y = y;
 }
 
 // He faced, watched or noted Loika `id`: the goal follows her from now.

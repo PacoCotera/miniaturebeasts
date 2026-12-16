@@ -15,7 +15,7 @@ import {
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add, night_home_set, night_set_confirm, day_part } from '../state/night.mjs';
 import { hold_pod_put_her, podw_put_her } from '../state/hold.mjs';
-import { her_keep_put, her_keep_place, her_follow_put, her_seen_put } from '../state/her.mjs';
+import { her_keep_put, her_keep_place, her_follow_put, her_seen_put, her_fruit_put } from '../state/her.mjs';
 import { lines_goal } from '../ui/lines.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { HINT_BED } from '../data/diet.mjs';
@@ -546,6 +546,41 @@ test('status_fill: the fruit line names a side two tiles from the bush; over the
   game_place(g, 5 * MAP_W + 5).bare[g.her.fruit_bush] = 1;   // its bush emptied: released as before
   status_hold_fruit(g, lv);
   assert.equal(g.her.fruit_cell, g.cell);   // let go of: the nearest bush of the place he is in is held, as without a hold
+});
+
+test('status_fill: the held bush leads back over the edge by the tile he crossed on, never a way into water; a third place lets go', () => {
+  // the next place to the south: water along its north edge but for a gap at x 4, where he crossed in
+  const p = place_hand(9, 9);
+  for (let x = 0; x < 9; x++) if (x !== 4) p.tiles[x] = 1;
+  const lv = level_make(p, blocked);
+  lv.veilable.fill(0);
+  const g = at(lv, 4, 0, DIR_UP);
+  game_set_phase(g, PHASE_PLACE);
+  g.cell = 6 * MAP_W + 5;
+  night_met_add(g.night, 8, 2);
+  her_fruit_put(g.her, 5 * MAP_W + 5, 0);   // the bush of the place to the north is held
+  const out = status_new();
+  status_hold_fruit(g, lv);   // the first press in the next place: the tile he crossed on is remembered
+  assert.deepEqual([g.her.fruit_in_cell, g.her.fruit_in_x, g.her.fruit_in_y], [g.cell, 4, 0]);
+  status_fill(out, g, lv);
+  assert.equal(out.goal_way, WAY_N, 'on the tile: the side back over the edge');
+  for (const [x, y] of [[4, 3], [6, 3], [8, 2], [7, 1], [5, 1], [6, 6]]) {
+    game_set_pos(g, x, y);
+    status_hold_fruit(g, lv);
+    assert.equal(g.her.fruit_cell, 5 * MAP_W + 5, `held at ${x},${y}`);
+    status_fill(out, g, lv);
+    const dx = [0, 0, 1, 1, 1, 0, -1, -1, -1][out.goal_way];
+    const dy = [0, -1, -1, 0, 1, 1, 1, 0, -1][out.goal_way];
+    assert.equal(out.goal, GOAL_FRUIT);
+    const walkable = (cx, cy) => cx >= 0 && cy >= 0 && cx < 9 && cy < 9 && p.tiles[cy * 9 + cx] === 0;
+    assert.ok((dx !== 0 && walkable(x + dx, y)) || (dy !== 0 && walkable(x, y + dy)), `${x},${y}: way ${out.goal_way} into water`);   // a corner word needs one leg to walk
+  }
+  game_set_pos(g, 4, 0);
+  status_fill(out, g, lv);
+  assert.equal(out.goal_way, WAY_N);
+  g.cell = 7 * MAP_W + 5;   // a third place: the hold is let go
+  status_hold_fruit(g, lv);
+  assert.notEqual(g.her.fruit_cell, 5 * MAP_W + 5);
 });
 
 test('lines_goal: fruit lying on the ground says to pick it up; a bush says press on the bush', () => {
