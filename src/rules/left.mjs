@@ -202,12 +202,12 @@ function nearest_stand(game, lv, walk) {
   return best;
 }
 
-// How many steps along the walking route the fruit line looks ahead for its side word (owner 12-16: the first step flips at a corner he steps over).
+// How many steps along the walking route the fruit line looks ahead for its side word: the first step alone flips at a corner he steps over.
 const AHEAD = 3;
 
 // The compass side from him to the tile AHEAD steps along the walking route toward tile (col, row) (the tile itself when the route is
 // shorter), or `fallback` when no step is found.
-function first_step_way(game, lv, col, row, fallback) {
+function ahead_way(game, lv, col, row, fallback) {
   sites_field(lv, col, row, null, SITE_FIELD);
   const width = lv.grid.width;
   let x = game.x;
@@ -308,7 +308,7 @@ export function left_hold_fruit(game, lv, on) {
 
 // A Loika is met and not fed and his hand is empty: the bar and the top line name the bush he is led to (the held one, else the nearest
 // with fruit that he can walk to, in sight or not: a tile
-// still under the veil does not hide it). The way is the first step of the walk, so water or rock between never points him at a shore:
+// still under the veil does not hide it). The way is the side a few steps ahead on the walk, so water or rock between never points him at a shore:
 // `out.left` counts it, `out.near` is fruit and `out.way` the side of the step ("close by" within 2 tiles). Returns 1 when it named a bush;
 // no bush to walk to: 0, and nothing changed.
 export function left_feed_fruit(out, game, lv) {
@@ -320,7 +320,7 @@ export function left_feed_fruit(out, game, lv) {
   const side = stand & 3;
   const bx = lv.feat_x[bush];
   const by = lv.feat_y[bush];
-  const walk = () => first_step_way(game, lv, bx + SIDE_DX[side], by + SIDE_DY[side], way_to(game, bx, by));
+  const walk = () => ahead_way(game, lv, bx + SIDE_DX[side], by + SIDE_DY[side], way_to(game, bx, by));
   out.way = cheb(bx, by, game.x, game.y) <= 2 ? WAY_CLOSE : walk();
   return 1;
 }
