@@ -13,10 +13,7 @@ import { req as reqOf } from "./views/requests.mjs";
 import { cuesOf, originWord, answerOf, setMetrics as setCarryMetrics } from "./carry.mjs";
 import { capLine } from "./views/words.mjs";
 import { goalWords, companionWords, statusWords } from "./views/goal-words.mjs";
-import { homeBuild, mibiPictureOf, mibiReq, setLibrary, setLibrarySpecies } from "./views/home-props.mjs";
-import { libraryOf, specimenSpecies, STARTER } from "./views/specimen-props.mjs";
-setLibrary(libraryOf);   // Home's Library module: the specimen of the species with something found (build spec 4.2)
-setLibrarySpecies((st, settings) => specimenSpecies(st, settings) ?? STARTER);   // the species it is for: where ✓ on its bezel puts the Library's ring
+import { mibiPictureOf, mibiReq } from "./views/home-props.mjs";
 import { dropLight } from "./light-grade.mjs";
 import { STEP_ID } from "./room-steps.mjs";
 import { vivariumBuild } from "./views/vivarium-props.mjs";
@@ -119,19 +116,6 @@ export function podsBody(p = UI.pods) {
 // The living window's inputs the views take from the host: the Station time (seconds of the day; the developer's "Station time" or the clock), the rest rules (vivarium.json rules.rest) and whether
 // the moving sets play on stand-ins (the developer switch "Motion sets (stand-ins)", off by default; a set whose cells are all placed masters plays without it). A view never reads a clock.
 const living = () => ({ time: timeNow(), now: Date.now(), restRules: SPECS.vivarium?.rules?.rest, rules: SPECS.vivarium?.rules, arrived: UI.arrived, motionSets: !!G.settings.motionSets });   // rules: vivarium.json rules (rules.show: who is shown and who rests); arrived: the travellers home since the walk began (they walk in from the room's rest edge)
-
-// ---- Home ----
-// Keep Home's focus valid (the ring on a target present, else on the room) and return its props body. The pad is the face's; the host keeps what the face says in UI.home.f.
-export function homeBody(light = lightNow()) {
-  const model = () => ({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), ui: UI, focus: UI.home.f === "room" ? null : UI.home.f, time: timeNow(), date: stationDate(), now: Date.now(), place: "", light, restRules: SPECS.vivarium?.rules?.rest, rules: SPECS.vivarium?.rules, arrived: UI.arrived, motionSets: !!G.settings.motionSets, callTeach: !UI.noTeach && !G.st.taught?.call && (G.st.turn | 0) < (SPECS.frame.regions.cues.callUntilTurn ?? 8) });   // place: the save has no place name yet
-  const body = homeBuild(model(), SPECS.home, SPECS.frame), pn = UI.panel;
-  if (pn && pn.screen === "home" && pn.id === "reset") {   // the release's one-time notice rides on Home as the decision panel (one card, its bottom line built from the card)
-    const pb = panelBuild({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, jump: G.settings.jump }, SPECS.panel, SPECS.frame, SPECS.pods);
-    pn.focus = pb.overlay.focus.cur; body.props.overlay = pb.overlay; body.line = pb.line; body.requests = [...body.requests, ...pb.requests];
-  } else if (pn && pn.screen === "home") UI.panel = null;
-  if (body.props.focus.cur === "room") UI.home.f = "room";
-  return body;
-}
 
 // ---- The Vivarium's whole ----
 // Every mibi at home in one window and the places along the foot. The ring is the face's (focus.graph); the host keeps what the face says in UI.viv.f, and a way in (null) takes the ring to the mibi last seen up close (vivarium.json focus.entry).
@@ -310,7 +294,7 @@ export function screenProps(plate, plateUp = false) {
   if (screen === "library.family" && !fam) return { msg: { screen, state: "notBuilt", frame: withHold({ top, line: notBuiltLine(screen), plate: pl }) }, ids: [], light };   // no found species shown: as any screen not built
   if (screen === "sitting" && !UI.sit) { goScreen("habitat"); return screenProps(plate, plateUp); }   // no visit to show: one mibi up close
   const sat = screen === "sitting" ? sittingBody(light) : null; if (screen === "sitting" && !sat) { UI.sit = null; goScreen("habitat"); return screenProps(plate, plateUp); }
-  const body = screen === "sitting" ? sat : screen === "home" ? homeBody(light) : screen === "incubator" ? incubatorBody() : screen === "vivarium" ? vivariumBody(light) : screen === "habitat" ? habitatBody(light) : screen === "library" ? libraryBody() : screen === "library.species" ? speciesBody() : screen === "library.family" ? fam : screen === "bench" ? benchBody() : screen === "map" ? mapBody() : screen === "settings" ? settingsBody() : podsBody(), reqs = [...body.requests, ...iconRequests()]; if (screen === "settings" && body.top) top.title = body.top;   // a copies step names itself in the top bar
+  const body = screen === "sitting" ? sat : screen === "incubator" ? incubatorBody() : screen === "vivarium" ? vivariumBody(light) : screen === "habitat" ? habitatBody(light) : screen === "library" ? libraryBody() : screen === "library.species" ? speciesBody() : screen === "library.family" ? fam : screen === "bench" ? benchBody() : screen === "map" ? mapBody() : screen === "settings" ? settingsBody() : podsBody(), reqs = [...body.requests, ...iconRequests()]; if (screen === "settings" && body.top) top.title = body.top;   // a copies step names itself in the top bar
   const fl = UI.flight ? flightRequest(UI.flight.sub) : null; if (fl) reqs.push(...fl.requests);   // the carry's flight picture goes to the face with this screen's
   registerPictures(reqs, { podById: (id) => (isPageId(id) ? pagePod(G.st, +id.slice(PAGE_PREFIX.length)) : podById(id)), frameOf, mibiGenome: (id) => mibiById(id)?.genome, budGenome: () => G.st.bud?.genome, founderGenome: S.founderGenome });
   // her page, her board, her chapter, the Nursery, the arrival, a pod's page and pairing are the wide form (props regions.page.wide): the screen above a room's foot line, no top bar;
@@ -323,15 +307,12 @@ export function screenProps(plate, plateUp = false) {
   // the Nursery's plate is drawn over its wall, so it covers no row of the shelf
   if (widePage && UI.pods.page == null && ["nursery", "pod", "cassette"].includes(UI.pods.view)) pl.page = [0, SPECS.pods.regions.page.nursery.left[2]];
   const ids = new Set(reqs.map((r) => r.id)); walk(body.props, ids); const dropped = [...droppedPictures()];   // the pictures a newer one superseded (P4): the host drops them on the face before it sends the props' pictures
-  const homeCaps = Object.values(SPECS.home.regions.cap?.marks ?? {}); if (screen !== "home" && homeCapsUp) { dropped.push(...homeCaps); homeCapsUp = false; }   // Home's 22 px caps leave the face with Home: they stayed in the picture table on every later screen (the Library's l3 states count them in layer-check's 200)
   if (screen === "vivarium" && UI.viv.prev) for (const id of [UI.viv.prev.base, ...UI.viv.prev.tiles]) if (id) ids.add(id);   // the room the swap's dither starts from stays on the face until the event ends
   if (screen === "habitat" && UI.hab.prevRoom) ids.add(UI.hab.prevRoom);   // the near painting a move's dither starts from stays on the face until the event ends
   if (screen === "habitat" && UI.hab.prev) ids.add(UI.hab.prev);   // the mibi the swap's dither starts from stays on the face until the event ends
   if (screen === "sitting") for (const id of [UI.sit.prev.glass, UI.sit.prev.resident]) if (id) ids.add(id);   // the pictures the window's dithers start from stay on the face until their events end
-  if (screen === "home") { homeCapsUp = true; for (const id of Object.values(SPECS.home.regions.cap?.marks ?? {})) if (assetEntry(id)) ids.add(id); if (!UI.noTeach && !G.st.taught?.call && (G.st.turn | 0) < (SPECS.frame.regions.cues.callUntilTurn ?? 8)) { const cc = SPECS.frame.regions.marks.roomCue?.call; if (cc && assetEntry(cc)) ids.add(cc); } }   // Home's panels wear their 22 px key caps (home.json regions.cap): loaded with Home only
   const podsFrame = () => withHold({ plate: pl, touch: body.touch, ...answerPart({}) });
   if (screen === "pods" && body.props.state === "page" && !widePage) return { msg: { screen, ...body.props, frame: podsFrame() }, ids: [...ids], light, lit: litOf(reqs), owed: owedOf(reqs), dropped };   // her page is the whole window (pods.json regions.page): no top bar and no bottom line, as Home's are its own
-  if (screen === "home") return { msg: { screen, ...body.props, frame: withHold({ plate: pl, ...answerPart({}) }) }, ids: [...ids], light, lit: litOf(reqs), owed: owedOf(reqs), dropped };   // Home's top bar and line are its own (home.json): the frame sends only the plate
   const line = barLine(UI, screen, { ...body.line }, SPECS.frame.strings.titles.settings); if (line.need == null) line.need = need().text;
   if (UI.keep && holdOn()) { line.subject = SPECS.frame.strings.keep; const kc = SPECS.frame.regions.marks.roomCue?.confirm; if (kc && assetEntry(kc)) ids.add(kc); }   // F5b: ✓ was let go early: "Keep holding [✓ cap]" in the middle slot for hold.keepMs
   { const cues = cuesOf({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, specs: SPECS }); if (cues.length) line.keys = cues; if (UI.teach && cues.some((c) => c.key === UI.teach.key)) line.subject = SPECS.frame.strings.teach[UI.teach.key]; }   // the first time a key has a cue its line stands in the middle slot (intents/frame.mjs teachTick)   // the colour keys that would carry what the ring is on (carry.mjs): the key's icon and a word, left of ←   // the frame's notice on every screen unless the screen has its own
@@ -354,7 +335,6 @@ export function goalNow() {
   const g = S.goalKey(G.st, G.sv, G.settings), w = g && goalWords(g, docked(), SPECS.frame);
   return w ? { aim: g.key, step: g.step.key, text: w.text, icons: w.icons || "", companion: companionWords(g, SPECS.frame) } : null;   // companion: the Companion's own line, or null for a Station step (the Station decides, so the two devices never disagree)
 }
-let homeCapsUp = false;   // Home's key caps are on the face (they are dropped when another screen's props go out)
 let shownLight = null;  // the light of the props the face was last given (fix 7): the swap's from names the id of the light shown, not a fresh read
 const litOf = (reqs) => reqs.filter((r) => r.kind === "mibi" && r.light).map((r) => r.id);   // the graded residents the props name
 const owedOf = (reqs) => reqs.filter((r) => r.owed).map((r) => r.id);   // the scene's pictures that show an owed habit key (the request's `owed`): a golden refuses them
@@ -462,7 +442,7 @@ export function onFaceMessage(h, m) {  if (barMessage(h, m, onFaceMessage)) retu
     if (m.screen === "sitting") { if (UI.screen === "sitting") INTENTS.sitting.focus(h, m.target); return; }
     if (m.screen === "library.species") { if (UI.screen === "library.species") INTENTS.library.species.focus(h, m.target); return; }
     if (m.screen === "library.family") { if (UI.screen === "library.family") INTENTS.library.family.focus(h, m.target); return; }
-    if (m.screen === "pods" && UI.screen === "pods") INTENTS.pods.focus(h, m.target); else if (m.screen === "home" && UI.screen === "home") UI.home.f = m.target; return;
+    if (m.screen === "pods" && UI.screen === "pods") INTENTS.pods.focus(h, m.target); return;
   }
   if (m.t !== "intent") return;
   if (m.screen === "panel" && !UI.panel) return;   // a panel intent after it closed is dropped

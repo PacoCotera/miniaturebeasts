@@ -13,7 +13,7 @@
 //   m.habits          the habits seen (ids from the frame's `habits`); m.walked the places it walked to; m.portrait null | { state, pose, place, crate, start, at, digest }; digest: the first 16 hex of the SHA-256 of the 528×392 RGBA of the portrait's opening, written only by a rule when the source lands (not yet written in play)
 //   st.face           the species' face in the book: { "<species>": mibiId }   (library.mjs)
 import { frameOf } from "./genome.mjs";
-import { mibiById, speciesOf, mergeCare, bayCrates, docked, logEv, plural, clamp, habitsOf, placesOf, frameFor, carriedIds, noteCarried, mibiStage, dockKey, DEFAULT_SETTINGS } from "./state.mjs";
+import { mibiById, speciesOf, mergeCare, plural, docked, logEv, clamp, habitsOf, placesOf, frameFor, carriedIds, noteCarried, mibiStage, dockKey, DEFAULT_SETTINGS } from "./state.mjs";
 import { fieldGuide } from "./library.mjs";
 import { poseFor, HABIT_POSE } from "./layered-stand.mjs";
 import { parentsOf, crossDepth, walkMemo } from "./lineage.mjs";
@@ -192,11 +192,6 @@ export function landPortrait(st, crateId) { const c = st.sittingCrates.find((x) 
 export const readyCrates = (st, settings, now) => st.sittingCrates.filter((c) => crateState(c, settings, now) === "ready");
 // The name of the mibi whose portrait crate is oldest among the ready ones ("" when none): the bottom line's portrait notice.
 export const readyPortraitName = (st, settings, now) => { const c = readyCrates(st, settings, now).slice().sort((a, b) => a.start - b.start)[0], m = c && mibiById(st, c.mibiId); return m ? m.name : ""; };
-// Home's bay: the walk crates (when docked) and the sittings' crates that are ready; amber when anything waits.
-export function bayState(st, sv, settings = DEFAULT_SETTINGS, now = Date.now()) {
-  const walk = bayCrates(st).length, sitting = readyCrates(st, settings, now).length, total = walk + sitting;
-  return { walk, sitting, total, amber: total > 0, label: total ? "Open the bay" : "" };
-}
 export function openSittingCrate(st, crateId, settings = DEFAULT_SETTINGS, now = Date.now()) {
   const c = st.sittingCrates.find((x) => x.id === crateId); if (!c) return { ok: false, msg: "no such crate" };
   const s = crateState(c, settings, now); if (s !== "ready") return { ok: false, msg: s === "opened" ? "already opened" : s === "filling" || s === "painting" ? "the crate is still filling" : "waiting for a signal" };

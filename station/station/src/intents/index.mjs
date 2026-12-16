@@ -1,6 +1,5 @@
 // The intents of every screen (see README.md): the rule call behind a key on a focused target, DOM-free, for the page's host and the Node host.
 import * as frame from "./frame.mjs";
-import * as home from "./home.mjs";
 import * as incubator from "./incubator.mjs";
 import * as library from "./library.mjs";
 import * as habitat from "./habitat.mjs";
@@ -17,7 +16,7 @@ import * as settings from "./settings.mjs";
 import * as care from "./care.mjs";
 export { barMessage, barLine } from "./bar.mjs";
 
-export const INTENTS = { frame, home, incubator, library, "library.species": library.species, "library.family": library.family, habitat, care, namer, placer, hatchcard, vivarium, pods, bench, map, panel, sitting, settings };
+export const INTENTS = { frame, incubator, library, "library.species": library.species, "library.family": library.family, habitat, care, namer, placer, hatchcard, vivarium, pods, bench, map, panel, sitting, settings };
 // A face intent { screen, target, verb } (all that is on the wire) to its screen's function; the frame's verbs (the room keys and the wake) are the same on every screen. The Dock key is not a face verb: the host calls frame.dock(h).
 export function dispatch(h, { screen, target, verb, first }) {
   if (h.ui.answer) {   // Call's answer: ← puts it away and does nothing else; ✓ or a colour key puts it away and then acts as usual (the pad's moves and steps leave it on)
