@@ -3,12 +3,8 @@
 // of the day; the haunts she has moved on from leave prints at their stand tile until the end of the next morning, and the one she bolted
 // from leaves its prints at once. The explorer reads them from a tile away: it opens the empty haunt card (when she was there, where she
 // went), puts the haunt on her page and writes the Log's row; it gives no Data and spends one light. A print read already opens the card
-// again, and spends nothing.
-// Writes only through state/ (night_read_set, night_rec_set, her_keep_put, book_add and the haunt card). The place's creatures and haunts
-// are read as they are.
-// The paw drawn on the print's tile is the pieces pack's (prints_marks gives the tiles and ages; dew turns the page gives its paws are not
-// built). Not here: the paw's juice (art for the art desk), a tuft lying on the print (picked up with the tufts' own check), and ✓
-// being hers while a named Loika is near (the reference's keep still, which the rewrite does not make).
+// again, and spends nothing. Writes only through state/ (night_read_set, night_rec_set, her_keep_put, book_add and the haunt card).
+// The paw drawn on the print's tile is the pieces pack's (prints_marks gives the tiles and ages).
 import {
   PRINT_RT, PRINT_MAX, CAMP_RING, PRINT_AGE_FRESH, PRINT_AGE_OLDER, PRINT_AGE_FAINT, PRINT_MARK_RING, PRINT_NEAR, PRINT_STAY,
   PRINT_WENT_ANY,
@@ -45,8 +41,8 @@ export const PRINTS_NEW = 1;       // a print waits to be read
 export const PRINTS_AGAIN = 2;     // a print read already lies within reach: it opens the card again
 
 // The prints of the place, as fixed lists: the creature (its place in the place's list), the haunt (its place in the site list), the part
-// of day she was there, yesterday's, bolted, the haunt she went to in the dew and the part she left at, the stand tile, the tile the print
-// is drawn on (-1 for none).
+// of day she was there, yesterday's, bolted, the haunt she went to in the dew and the part she left at, the stand tile,
+// the tile the print is drawn on (-1 for none).
 const PRINT_LIST = {
   count: 0,
   cr: new Uint8Array(PRINT_MAX), site: new Int16Array(PRINT_MAX), part: new Uint8Array(PRINT_MAX), yday: new Uint8Array(PRINT_MAX),
@@ -84,9 +80,7 @@ function feat_on(lv, x, y) {
   return 0;
 }
 
-// A tile a print may lie on, on the ground alone (the reference's printFree): in the place's inside, reached by the walk, ground she may
-// stand on,
-// and no set piece of the baked place on it.
+// A tile a print may lie on (the reference's printFree): inside the place, reached by the walk, ground she may stand on, no set piece.
 export function print_free(lv, x, y) {
   const grid = lv.grid;
   if (x < 1 || y < 1 || x >= grid.width - 1 || y >= grid.height - 1) return 0;
@@ -102,8 +96,7 @@ export function mark_fits(lv, x, y) {
 }
 
 // The tile the print is drawn on (the reference's printMark): the free tile nearest the stand, within PRINT_MARK_RING, with no crown over
-// it and no
-// decal on it; -1 for none (the read still works).
+// it and no decal on it; -1 for none (the read still works).
 function print_mark(lv, sx, sy) {
   for (let ring = 0; ring <= PRINT_MARK_RING; ring++) {
     for (let dy = -ring; dy <= ring; dy++) {
@@ -160,8 +153,7 @@ function left_add(game, site, part, yday) {
 }
 
 // The prints of creature `i` (the reference's leftHaunts): the haunt she bolted from, the haunts she kept earlier today and has moved on
-// from, and
-// while the dew's morning lasts yesterday's afternoon, dusk and night (none on the first day: there is no yesterday).
+// from, and while the dew's morning lasts yesterday's afternoon, dusk and night (none on the first day: there is no yesterday).
 function creature_prints(game, i, part) {
   const pl = game_here(game);
   WORK.creature = i;
@@ -285,7 +277,6 @@ export function camp_find_arrive(game, lv) {
   if (lv.cw.sites.count === 0) sites_walkable(lv.cw, lv);   // a place taken up from a save: its sites are made when the creatures need them
   camp_find_make(game, lv);
   if (camp.count > 0 && game.msg_kind === MSG_NONE) game_set_msg(game, MSG_MORNING_FIND, 0, 0);
-  // (never over a line the arrival already said)
 }
 
 // The prints the find lists while it lies: the camp's place on its own morning, until the morning ends. Each is the wild one's print
@@ -329,15 +320,14 @@ function print_y(k) {
 }
 
 // Was her haunt of print k read today (the night's record).
-function was_haunt_read(game, k) {
+function haunt_read(game, k) {
   const site = PRINT_LIST.site[k];
   return night_read_has(game.night, game_here(game).cr_id[PRINT_LIST.cr[k]], WORK.sites.x[site], WORK.sites.y[site]);
 }
 
-// A print of the find is read by its own mark for the day (what was read at her haunts says nothing of it).
+// A print of the find is read by its own mark, whatever was read at her haunts.
 function was_read(game, k) {
-  if (PRINT_LIST.find[k] >= 0) return camp_read_has(game.trip.camp, PRINT_LIST.find[k]) === 1;
-  return was_haunt_read(game, k);
+  return PRINT_LIST.find[k] >= 0 ? camp_read_has(game.trip.camp, PRINT_LIST.find[k]) === 1 : haunt_read(game, k);
 }
 
 // The print waiting to be read (the reference's printsToRead): within a tile of it, not read today, and she gone, hiding
@@ -461,9 +451,8 @@ function card_put(game, k, sites, fresh) {
   if (to !== NO_SITE) haunt_to_put(game.haunt, sites.x[to], sites.y[to]);
 }
 
-// What reading writes of her page: that haunt (its tile and kind, her bed when it is her bed) at that part of day, only once she is named:
-// prints read
-// before she is met are not hers.
+// What reading writes of her page: that haunt (its tile and kind, her bed when it is her bed) at that part of day, only once she is named
+// (prints read before she is met are not hers).
 function page_put(game, k, sites) {
   const pl = game_here(game);
   const id = pl.cr_id[PRINT_LIST.cr[k]];
@@ -488,7 +477,7 @@ export function prints_confirm(game, land) {
     return 0;
   }
   // A find's print gives light only when her haunt had not been read before: no second light for what he knows already.
-  const known = PRINT_LIST.find[k] >= 0 && was_haunt_read(game, k);
+  const known = PRINT_LIST.find[k] >= 0 && haunt_read(game, k);
   if (PRINT_LIST.find[k] >= 0) camp_read_add(game.trip.camp, PRINT_LIST.find[k]);
   night_read_add(game.night, id, sites.x[PRINT_LIST.site[k]], sites.y[PRINT_LIST.site[k]]);
   page_put(game, k, sites);
