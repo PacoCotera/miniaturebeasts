@@ -358,7 +358,7 @@ function far_feed_fruit(out, game, lv) {
 // A Loika is met and not fed and his hand is empty: the bar and the top line name the bush he is led to (the held one, else the nearest
 // with fruit that he can walk to, in sight or not: a tile still under the veil does not hide it). The way is the side of the tile a few
 // steps ahead on the walk, so water or rock between never points him at a shore: `out.left` counts it, `out.near` is fruit and `out.way`
-// the side ("close by" only where the walk has no step left and he is not on a stand). Returns 1 when it named a bush; no bush to walk to: 0, and nothing changed.
+// the side ("close by" only where the walk has no step left). Returns 1 when it named a bush; no bush to walk to: 0, and nothing changed.
 export function left_feed_fruit(out, game, lv) {
   if (left_fruit_far(game)) return far_feed_fruit(out, game, lv);
   const stand = fruit_stand(game, lv);

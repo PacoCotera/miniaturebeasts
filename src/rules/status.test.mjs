@@ -573,7 +573,8 @@ test('status_fill: the held bush leads back over the edge by the tile he crossed
     const dy = [0, -1, -1, 0, 1, 1, 1, 0, -1][out.goal_way];
     assert.equal(out.goal, GOAL_FRUIT);
     const walkable = (cx, cy) => cx >= 0 && cy >= 0 && cx < 9 && cy < 9 && p.tiles[cy * 9 + cx] === 0;
-    assert.ok((dx !== 0 && walkable(x + dx, y)) || (dy !== 0 && walkable(x, y + dy)), `${x},${y}: way ${out.goal_way} into water`);   // a corner word needs one leg to walk
+    // a corner word needs one leg to walk
+    assert.ok((dx !== 0 && walkable(x + dx, y)) || (dy !== 0 && walkable(x, y + dy)), `${x},${y}: way ${out.goal_way} into water`);
   }
   game_set_pos(g, 4, 0);
   status_fill(out, g, lv);
