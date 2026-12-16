@@ -19,6 +19,7 @@ import { seen_is_seen } from './seen.mjs';
 import { cheb } from './cheb.mjs';
 import { finds_way_of, finds_reachable_near, finds_fruit_in_sight } from './finds.mjs';
 import { sites_field, SITE_FIELD } from './sites.mjs';
+import { her_fruit_put } from '../state/her.mjs';
 
 export function left_new() {
   return {
@@ -248,13 +249,51 @@ export function left_way_round(game, lv, col, row, way) {
   return step_down_way(game, lv, way);
 }
 
-// A Loika is met and not fed and his hand is empty: the bar names the nearest bush with fruit that he can walk to, in sight or not (a tile
+// The stand of the bush the fruit line is held to (state/her.mjs fruit_bush) when it is in this place, still has fruit and can be walked to
+// (the side of it he reaches soonest), as bush * 4 + side; -1 when none is held or it cannot lead him any more.
+function held_stand(game, lv, walk) {
+  const her = game.her;
+  const bush = her.fruit_bush;
+  if (bush < 0 || her.fruit_cell !== game.cell || bush >= lv.feat_n || lv.feat_kind[bush] !== FEAT_BUSH) return -1;
+  if (game_here(game).bare[bush]) return -1;
+  let best = -1;
+  let best_dist = -1;
+  for (let side = 0; side < 4; side++) {
+    const dist = stand_dist(lv, walk, bush, side);
+    if (dist >= 0 && (best_dist < 0 || dist < best_dist)) {
+      best = bush * 4 + side;
+      best_dist = dist;
+    }
+  }
+  return best;
+}
+
+// The bush he is led to: the held one, else the nearest with fruit (nearest_stand). Fills his walking field in SITE_FIELD. -1 for none.
+function fruit_stand(game, lv) {
+  sites_field(lv, game.x, game.y, null, SITE_FIELD);
+  const held = held_stand(game, lv, SITE_FIELD);
+  return held >= 0 ? held : nearest_stand(game, lv, SITE_FIELD);
+}
+
+// After a press: while the fruit line shows (`on`: status.mjs fruit_line_on) the bush he is led to is held to ONE bush, until he has its
+// fruit, it has none, or it cannot be walked to; then the nearest is held. When the line does not show it lets go, so the hold starts at
+// the nearest bush at the moment the line first shows. Run-time only (her.fruit_bush), no save field.
+export function left_hold_fruit(game, lv, on) {
+  if (!on || lv === null) {
+    her_fruit_put(game.her, -1, -1);
+    return;
+  }
+  const stand = fruit_stand(game, lv);
+  her_fruit_put(game.her, stand < 0 ? -1 : game.cell, stand < 0 ? -1 : stand >> 2);
+}
+
+// A Loika is met and not fed and his hand is empty: the bar and the top line name the bush he is led to (the held one, else the nearest
+// with fruit that he can walk to, in sight or not: a tile
 // still under the veil does not hide it). The way is the first step of the walk, so water or rock between never points him at a shore:
 // `out.left` counts it, `out.near` is fruit and `out.way` the side of the step ("close by" within 2 tiles). Returns 1 when it named a bush;
 // no bush to walk to: 0, and nothing changed.
 export function left_feed_fruit(out, game, lv) {
-  sites_field(lv, game.x, game.y, null, SITE_FIELD);
-  const stand = nearest_stand(game, lv, SITE_FIELD);
+  const stand = fruit_stand(game, lv);
   if (stand < 0) return 0;
   if (out.lcount[LEFT_FRUIT] === 0) out.left += 1;   // fruit in sight is counted already
   out.near = LEFT_FRUIT;

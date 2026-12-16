@@ -15,10 +15,12 @@ import { known_sighting_today, known_sighting_kind } from '../state/map-known.mj
 import {
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
   CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
-  CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, GOAL_TARGET, GOAL_LAST, LAST_NO_WAY,
+  CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, GOAL_TARGET, GOAL_LAST,
+  GOAL_FRUIT, LAST_NO_WAY,
 } from '../data/codes.mjs';
 import { MSG_NONE, MSG_TAKE_ASK, MSG_CASSETTE_CARD, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE,
   MSG_TEACH_STRIKE } from '../data/codes.mjs';
+import { FEAT_BUSH } from '../data/walk.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
 import { prints_tile, prints_marks } from './prints.mjs';
 import { PRINT_MAX } from '../data/prints.mjs';
@@ -34,7 +36,7 @@ import { feed_sees } from './feed.mjs';
 import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { marks_check_a } from './marks.mjs';
 import { day_level } from './day.mjs';
-import { left_new, left_fill, left_feed_fruit, left_way_round } from './left.mjs';
+import { left_new, left_fill, left_feed_fruit, left_way_round, left_hold_fruit } from './left.mjs';
 import { front_new, front_find } from './front.mjs';
 import { conditions_new } from './conditions.mjs';
 import { GAP_NONE } from '../data/weather.mjs';
@@ -189,7 +191,8 @@ export function status_new() {
     cassettes: cassette_new(),                              // the game's cassettes (state/cassette.mjs), read only: the looks' words
     dark: 0,                                   // 1 while the Probe is dark: the bottom line's middle starts "Probe dark" (ui/lines.mjs)
     check: 0, check_a: 0, goal: 0, goal_id: 0, goal_seen: 1,   // goal_seen: 0 for the target a Loika last seen on an earlier day
-    fruit_way: 0,                              // 1 while the bar names the way to fruit: a Loika met and not fed, nothing in his hand
+    pick_bush: 0,                              // 1 when the check button picks the bush he faces (else fruit on the ground)
+    fruit_way: 0,                             // 1 while the bar names the way to fruit: a Loika met and not fed, nothing in his hand
     goal_way: 0,                               // the way to where she was last seen (GOAL_LAST), a WAY_* code or LAST_NO_WAY
     goal_heard: 0,                             // 1: the line reads "heard to the <side>" (she is within hearing)
     goal_prints: 0,                            // 1: the line reads "her prints lead <side>" (the lead moved on from an empty spot)
@@ -265,6 +268,7 @@ function check_fill(out, game, lv, world) {
 // The bar of what lies out of sight to the left, and the way to the nearest.
 function left_bar_fill(out, game, lv) {
   out.front = finds_front(game, lv);
+  out.pick_bush = Number(out.front >= 0 && lv.feat_kind[out.front] === FEAT_BUSH);
   left_fill(game, lv, scan);
   out.left = scan.bar_n;
   out.way = scan.near_way;
@@ -297,9 +301,33 @@ function check_mark_fill(out, game, lv, creature) {
 }
 
 // A Loika met and not fed, nothing in his hand ("feed her", or "last seen" off the screen): the bar says where fruit is.
-function fruit_way_fill(out, game, lv) {
+function fruit_unfed(out, game) {
   const unfed = out.goal === GOAL_FEED || (out.goal === GOAL_LAST && game.night.fed[out.goal_id] === 0);
-  out.fruit_way = unfed && game.carry === 0 ? left_feed_fruit(out, game, lv) : 0;   // on only when a bush was named
+  return unfed && game.carry === 0;
+}
+
+// The one test of the fruit line: the followed Loika met and not fed, his hand empty, by day in a place.
+function fruit_line_on(out, game) {
+  return fruit_unfed(out, game) && game.phase === PHASE_PLACE && day_is_light(game.spent);
+}
+
+const HOLD_OUT = status_new();
+
+// After a press: the bush the fruit line leads to is held (left.mjs) only while the line's own test holds.
+export function status_hold_fruit(game, lv) {
+  goal_fill(HOLD_OUT, game, lv);
+  left_hold_fruit(game, lv, fruit_line_on(HOLD_OUT, game));
+}
+
+function fruit_way_fill(out, game, lv) {
+  out.fruit_way = fruit_unfed(out, game) ? left_feed_fruit(out, game, lv) : 0;   // on only when a bush was named
+  // by day in a place, with no fruit in hand the top line leads to the fruit, her in the picture or not (hers again once he holds fruit)
+  if (out.fruit_way === 1 && fruit_line_on(out, game)) {
+    out.goal = GOAL_FRUIT;
+    out.goal_way = out.way;
+    out.goal_heard = 0;
+    out.goal_prints = 0;
+  }
 }
 
 export function status_fill(out, game, lv, world = null) {
