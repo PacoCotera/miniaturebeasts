@@ -3,6 +3,7 @@
 // when it is up. The card's words stand off the screen while it is not.
 import { menu_build, menu_show, menu_hide } from './ui/menu.mjs';
 import { haunt_card_build, haunt_card_show } from './ui/haunt-card.mjs';
+import { screen_hide_message } from './ui/screen.mjs';
 import { PHASE_PLACE } from './data/expedition.mjs';
 import { screen_up, SCREEN_FIELD, SCREEN_FACES, SCREEN_MENU, SCREEN_HAUNT } from './main-screen.mjs';
 
@@ -16,6 +17,7 @@ export function boxes_build(cover) {
 export function boxes_show(up, left, hart) {
   if (up === SCREEN_MENU) menu_show(left, hart); else menu_hide();
   haunt_card_show();
+  if (up === SCREEN_HAUNT) screen_hide_message();   // the card lies whole: the message stays in the game and shows when the card shuts
 }
 
 // Is a box up that lies over part of the place, the place and its name tag staying under it?
