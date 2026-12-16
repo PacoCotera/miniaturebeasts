@@ -3,7 +3,7 @@
 // (send), JSON messages out by polling (poll). The same messages cross a Unix socket on the Pi. The rules, the views and the specs stay in JavaScript; the face holds no game state.
 //   messages in:  hello, palette, spec, asset, props, event, key, tap, drag        messages out: ready, focus, intent, done, log, error
 // The face is driven by words only: there is no node path. Tests that need to place primitives by hand use face/tests/node-scene.mjs.
-export const LV_KEYS = { up: 17, down: 18, right: 19, left: 20, confirm: 10, back: 27, home: 2, research: 114, library: 108, habitat: 98, dock: 100 };
+export const LV_KEYS = { up: 17, down: 18, right: 19, left: 20, confirm: 10, back: 27, home: 2, research: 114, library: 108, habitat: 98, dock: 100, bar: 9 };
 export const CONTRACT = 1;
 const TYPE_KEY = "t";   // the key that names a message's type on the wire
 import { PROTOTYPES } from "../../ui/site-base.mjs";

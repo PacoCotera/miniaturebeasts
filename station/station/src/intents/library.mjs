@@ -2,6 +2,7 @@
 // Level 2: ✓ on a plate lights its chapter (lit) or clears it; ✓ on the face jumps to that mibi up close, on a family face to Level 3 (library.family, close on that mibi); ← clears a lit chapter, else returns to Level 1
 // with the ring on this species. Level 3: ✓ Zoom in (far) to close on the ring's node; ✓ Compare from {name} (close, and compare off the held mibi) holds the ring's mibi; ✓ Look at {name} on the held mibi jumps
 // to it up close; ← from far to Level 2, from close to far when the tree exceeds CLOSE's view, else to Level 2, from compare to close; in close and compare a ring move that would leave the comfort zone pans the camera. The pads are the face's (l1.focus.graph, l2.focus.<state>): the host keeps the species of Level 1's ring in ui.lib.l1 and Level 2's ring in ui.lib.cur, its memory in ui.lib.l2[species]. An unmet cell is not a target.
+import { enterBar } from "./bar.mjs";
 import * as Lib from "../library.mjs";
 import { frameIds, frameOf } from "../genome.mjs";
 import { speciesOf } from "../state.mjs";
@@ -68,6 +69,11 @@ function dragFaces(h, sid, verb) {
   if (L.facesDrag?.gesture !== gesture) L.facesDrag = { gesture, first: L.faces?.[sid] ?? 0 };
   (L.faces ??= {})[sid] = Math.max(0, Math.min(room, L.facesDrag.first + Math.round(-dx / F.pitch)));
 }
+// ▲ at the first chapter of an opened kind: the ring goes up onto the top bar's cog (true when it did)
+const upToBar = (host, verb) => {
+  const lib = host.ui.lib, chapters = lib.state === "open" && verb === "step:up" ? chaptersOf(lib.species) : [];
+  return chapters.length > 0 && chapters[0].id === lib.open.chapter && enterBar(host, "library.species", lib.cur ?? "open");
+};
 function speciesIntent(h, target, verb) {
   const L = h.ui.lib, sid = L.species; if (!sid || !frameOf(sid)) return;
   if (L.state === "open") {
@@ -83,7 +89,7 @@ function speciesIntent(h, target, verb) {
   else openTarget(h, sid, target);
 }
 const dragged = (h, target, verb) => {
-  if (!verb?.startsWith("scroll:")) return speciesIntent(h, target, verb);
+  if (!verb?.startsWith("scroll:")) return upToBar(h, verb) || speciesIntent(h, target, verb);
   if (h.ui.lib.state !== "open") dragFaces(h, h.ui.lib.species, verb);
 };
 export const species = { intent: dragged, focus: speciesFocus };

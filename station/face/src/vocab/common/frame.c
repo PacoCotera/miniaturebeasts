@@ -12,6 +12,7 @@
 #include "../../layout/layout.h"
 #include "../../bridge/wire.h"
 #include "../../anim/anim.h"
+#include "../../screens/screens.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -148,6 +149,19 @@ void word_topBar(void) {
   { int sun[4] = { fx - W_gap - mk[0], tr[1] + 4, mk[0], mk[1] }; snprintf(a, sizeof a, "%s", v_sstr(F, "regions.marks.sun")); mark("top.sun", a, sun); }
   v_region("time", LAYER_TYPE); { int top = v_role_cap_in(tr[1], tr[3], wrole); char vr[40]; snprintf(vr, sizeof vr, "%s.changed", wrole);   /* the turn that changed: its role's `changed` variant, no plate */ v_say("top.turn", fig, fx, top, V_ANCHOR_CAP, tflash ? vr : wrole, tg, V_ALIGN_LEFT); }
   v_inline_end();
+  /* the cog: the bar's one stop (a tap, ▲ from a screen's top row or Tab opens Settings). Lit while Settings is the screen; a mark
+     not on the face draws nothing. Its ring is the room tabs' ring (word_focusRing) round the cog's ink with regions.settings.ring.pad
+     px of room, so it stays inside the bar (never over the bottom rule or the screen). */
+  { int sm[4], ink[4], lit = !strncmp(screen, "settings", 8) && (screen[8] == 0 || screen[8] == '.'); char fo[24];
+    v_srect(F, "regions.settings.mark", sm); v_srect(F, "regions.settings.ink", ink);
+    v_name("settings"); v_region("settings", LAYER_ART);
+    snprintf(a, sizeof a, "%s", v_sstr(F, lit ? "regions.marks.settings.lit" : "regions.marks.settings.idle")); mark("top.settings", a, sm);
+    spec_str(P, "frame.top.focus", fo, sizeof fo);
+    if (!strcmp(fo, "settings")) {
+      int g = v_si(F, "regions.settings.ring.pad", 0) - v_si(F, "focus.ring.gap", 1);
+      int box[4] = { ink[0] - g + 4 * screens_bar_nudge(), ink[1] - g, ink[2] + 2 * g, ink[3] + 2 * g };
+      v_region("focus", LAYER_CHROME); word_focusRing("top.settings.ring", F, "regions.settings.focus", box);
+    } }
 }
 
 /* the width of the cues in use, a gap between each; their number into *cn */

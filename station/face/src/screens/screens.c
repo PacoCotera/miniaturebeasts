@@ -162,6 +162,40 @@ int screens_props(const char *json, int len) {
 static const char *room_verb(int code) { return code == 2 ? "room:home" : code == 114 ? "room:research" : code == 108 ? "room:library" : code == 98 ? "room:habitat" : NULL; }
 static const char *key_verb(int code, int back) { return code == 10 ? "confirm" : code == 27 && back ? "back" : room_verb(code); }   /* ✓ ← and the room keys: the verbs said on the focused target */
 static int key_dir(int code) { return code == 17 ? FOCUS_UP : code == 18 ? FOCUS_DOWN : code == 20 ? FOCUS_LEFT : code == 19 ? FOCUS_RIGHT : -1; }
+/* The top bar's one stop, the cog (frame.json regions.settings). Props frame.top.focus is "settings" while the ring is on it.
+   The bar is on the screen when the props carry frame.top, and not under an overlay. */
+static int bar_shown(void) { return spec_len("props", "frame.top") >= 0 && spec_len("props", "overlay") < 0; }
+static int bar_focused(void) {
+  char f[16];
+  return bar_shown() && spec_str("props", "frame.top.focus", f, sizeof f) > 0 && !strcmp(f, "settings");
+}
+static int g_bar_nudge;   /* ◀ ▶ on the cog: the ring moves 4 px toward the key until the next key (frame.c reads it) */
+int screens_bar_nudge(void) { return g_bar_nudge; }
+static void bar_key(int code) {
+  int was = g_bar_nudge; g_bar_nudge = 0;
+  const char *rv = room_verb(code);
+  if (code == 10) screens_say("intent", "frame", "settings");
+  else if (code == 18 || code == 27 || code == 9) screens_say("intent", "frame", "bar:leave");
+  else if (code == 20 || code == 19) { g_bar_nudge = code == 20 ? -1 : 1; screens_redraw(); return; }
+  else if (rv) screens_say("intent", "frame", rv);
+  if (was) screens_redraw();
+}
+/* Tab (the play page): onto the cog from anywhere the bar shows, with the focus it leaves; the same key on the cog leaves (bar_key) */
+static void bar_tab(void) {
+  char cur[48];
+  if (!bar_shown()) return;
+  snprintf(cur, sizeof cur, "%s", v_focus_cur());
+  screens_say("intent", cur[0] ? cur : "screen", "bar:enter");
+}
+/* a finger on the cog opens Settings at once, no focus step; 1 when the finger was on it */
+static int bar_tap(int x, int y) {
+  int r[4];
+  if (!bar_shown()) return 0;
+  v_srect("frame", "regions.settings.rect", r);
+  if (x < r[0] || y < r[1] || x >= r[0] + r[2] || y >= r[1] + r[3]) return 0;
+  screens_say("intent", "frame", "settings");
+  return 1;
+}
 static int g_line_tap;   /* a ✓ a finger said on the line's word: the host reads it as `tap:line` (the two-tap spend) */
 void screens_say(const char *kind, const char *target, const char *verb) {
   if (g_line_tap && verb && strcmp(verb, "confirm") == 0) verb = "tap:line";
@@ -187,6 +221,8 @@ void screens_key(int code) {
   char screen[32]; spec_str("props", "screen", screen, sizeof screen);
   if (spec_bool("props", "idle", 0)) { screens_say("intent", "idle", "wake"); return; }   /* the first press on Idle wakes and does nothing else */
   if (spec_len("props", "overlay") >= 0) { char oid[24]; spec_str("props", "overlay.id", oid, sizeof oid); if (strcmp(oid, "panel") == 0 && spec_has("panel")) { panel_key(code); return; } if (strcmp(oid, "placer") == 0 && spec_has("placer")) { placer_key(code); return; } if (strcmp(oid, "hatchcard") == 0 && spec_has("hatchcard")) { hatchcard_key(code); return; } if (spec_has("namer")) { namer_key(code); return; } }   /* an overlay open: its graph is the only one and the screen beneath takes no key */
+  if (bar_focused()) { bar_key(code); return; }   /* the ring is on the bar's cog */
+  if (code == 9) { bar_tab(); return; }
   if (is_not_built()) {   /* no targets, no ring: a room key opens its room; ← goes to the parent when the bottom line names one; the rest does nothing */
     const char *v = room_verb(code); char b[64];
     if (!v && code == 27 && spec_str("props", "frame.line.back", b, sizeof b) > 0) v = "back";
@@ -228,6 +264,9 @@ void screens_key_graph(int code, const char *spec, const char *graph_path, scree
   if (opts->resolve) for (int i = 0, m = spec_len("props", "focus.resolve"); i < m && nr < 16; i++) { if (spec_member("props", "focus.resolve", i, r[nr].sel, sizeof r[nr].sel, r[nr].id, sizeof r[nr].id)) nr++; }
   int roomAt[4]; if (opts->room_at) v_srect(spec, opts->room_at, roomAt);
   char to[48]; int step = focus_move(g, t, n, cur, dir, r, nr, opts->room_at ? roomAt : NULL, to, sizeof to); focus_graph_free(g);
+  if (!step && dir == FOCUS_UP && !strcmp(to, cur) && !opts->no_bar && bar_shown()) {   /* stuck on ▲ at a screen's top: up onto the cog */
+    screens_say("intent", cur, "bar:enter"); return;
+  }
   if (step) { if (opts->steps) screens_say("intent", cur, dir == FOCUS_UP ? "step:up" : dir == FOCUS_DOWN ? "step:down" : dir == FOCUS_LEFT ? "step:left" : "step:right"); return; }
   if (opts->stuck) *opts->stuck = strcmp(to, cur) == 0 ? dir + 1 : 0;
   if (strcmp(to, cur) == 0) return;
@@ -277,6 +316,7 @@ void screens_tap(int x, int y) {
   if (spec_bool("props", "idle", 0)) { screens_say("intent", "idle", "wake"); return; }   /* any touch on Idle wakes and does nothing else */
   int code = line_hit(x, y);   /* a word of the bottom line: a finger acts as its key (✓, a colour key, ←) */
   if (code) { g_line_tap = code == 10; screens_key(code); g_line_tap = 0; return; }
+  if (bar_tap(x, y)) return;
   if (is_not_built()) return;
   if (spec_len("props", "overlay") >= 0) {   /* an overlay's own targets (the same test order as its keys): the namer's keys, her in the hatch card */
     char oid[24]; spec_str("props", "overlay.id", oid, sizeof oid);

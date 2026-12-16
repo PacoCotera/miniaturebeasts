@@ -16,6 +16,7 @@ import * as panel from "./panel.mjs";
 import * as sitting from "./sitting.mjs";
 import * as settings from "./settings.mjs";
 import * as care from "./care.mjs";
+export { barMessage } from "./bar.mjs";
 
 export const INTENTS = { frame, home, cargo, incubator, library, "library.species": library.species, "library.family": library.family, habitat, care, namer, placer, hatchcard, vivarium, pods, bench, map, panel, sitting, settings };
 // A face intent { screen, target, verb } (all that is on the wire) to its screen's function; the frame's verbs (the room keys and the wake) are the same on every screen. The Dock key is not a face verb: the host calls frame.dock(h).

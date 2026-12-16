@@ -1,0 +1,30 @@
+// The top bar's one stop, the cog (ui specs frame.json regions.settings). No imports, so any screen's stepper can enter the bar.
+// enterBar: the ring goes up from the screen's focus `id` (said on face screen `msgScreen`) onto the cog; the place it left is kept
+// in ui.bar until a key or a finger takes the ring away or the screen changes (game.mjs goScreen). Leaving puts the ring back on
+// exactly that item. The cog's ✓ and a tap open Settings; in Settings they do nothing.
+// Not on Idle, under a panel, or on a screen that draws no bar (ui.barOn, set by core.mjs with every screen's props).
+export function enterBar(host, msgScreen, id) {
+  if (host.ui.idle || host.ui.panel || !host.ui.barOn) return false;
+  host.ui.bar = { screen: host.ui.screen, msgScreen, focus: id };
+  return true;
+}
+const isBarVerb = (msg) => msg.t === "intent"
+  && (msg.verb === "bar:enter" || msg.verb === "bar:leave" || (msg.target === "frame" && msg.verb === "settings"));
+// A face message on the bar (bar:enter with the focus id it came from as target, bar:leave, frame/settings); any other key or
+// finger takes the ring off the cog. true when the message was the bar's own. `onMessage` is the host's face-message function:
+// it puts the focus id back on its screen.
+export function barMessage(host, msg, onMessage) {
+  if (msg.t !== "intent" && msg.t !== "focus") return false;
+  if (!isBarVerb(msg)) { host.ui.bar = null; return false; }
+  if (host.holding()) return false;
+  if (msg.verb === "bar:enter") enterBar(host, msg.screen, msg.target);
+  else if (msg.verb === "bar:leave") {
+    const was = host.ui.bar; host.ui.bar = null;
+    if (was && was.screen === host.ui.screen) {   // the ring goes back as a focus message on the screen it left
+      Object.assign(msg, { screen: was.msgScreen, target: was.focus });
+      msg.t = "focus"; delete msg.verb;
+      onMessage(host, msg);
+    }
+  } else if (host.ui.screen !== "settings") host.goto("settings");
+  return true;
+}

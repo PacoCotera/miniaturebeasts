@@ -161,6 +161,7 @@ export function enterIdle(h) {
   h.ui.landRest = openRest(h);   // the choice in Settings: your land (somebody lives there) or a room, as today
   // the overlays close before Idle starts
   h.ui.hab.namer = null; h.ui.pods.namer = null; h.ui.hab.placer = null; h.ui.hab.hatchcard = null; h.ui.panel = null; h.ui.answer = false;
+  h.ui.bar = null;
   const ev = h.specs.frame.idle.enter.transition;
   const motion = h.motion ? h.motion() : true, hold = motion ? h.specs.frame.idle.enter.hold : 0;
   h.play({ kind: "dither", target: "stage", ms: ev.ms, from: 0, to: ev.levels, hold });

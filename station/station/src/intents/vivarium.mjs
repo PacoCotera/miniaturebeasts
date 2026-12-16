@@ -9,6 +9,7 @@ import { openLand } from "./land.mjs";
 import { landWord } from "../land.mjs";
 import { fill } from "../views/words.mjs";
 import { vivariumBuild, idOf, platesOf, pickHeld, youngWhen } from "../views/vivarium-props.mjs";
+import { enterBar } from "./bar.mjs";
 import { walk, wallEntry, firstLive, gridWalk } from "../views/wall-walk.mjs";
 import { wallBuild } from "../views/wall-props.mjs";
 import * as F from "../features.mjs";
@@ -93,6 +94,7 @@ function wallStep(h, dir) {
     v.f = "move." + n.moveRows[j]; return;
   }
   const r = walk(ctx, b.props.focus.cur, dir);
+  if (r.to == null && dir === "up" && enterBar(h, "vivarium", b.props.focus.cur)) return;   // ▲ at the top of the wall: onto the cog
   if (r.to == null) { v.nudge = dir; v.f = b.props.focus.cur; return; }   // nothing beyond: a nudge, no sound
   if (r.refilter != null) { v.filter = r.refilter === "all" ? "all" : r.refilter; v.row0 = 0; v.last = null; }
   landOn(v, r.to);

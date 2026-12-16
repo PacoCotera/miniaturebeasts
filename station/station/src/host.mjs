@@ -47,7 +47,7 @@ import { cuttingHatch, landHatch } from "./intents/incubator.mjs";
 import { arrivePending } from "./intents/arrival.mjs";
 import { registerPictures, iconRequests, movingSource, libraryMade, wantLibrary, droppedPictures } from "./pictures.mjs";
 import { setMovingSource } from "./moving.mjs";
-import { dispatch, INTENTS, heldKey } from "./intents/index.mjs";
+import { dispatch, INTENTS, heldKey, barMessage } from "./intents/index.mjs";
 import { SCREEN_PLACE, backWord, parentOf, isBuilt } from "./nav.mjs";
 import { assetEntry, asset as assetOf, dropAsset } from "../../ui/assets.mjs";
 import { policyOf } from "../../ui/asset-policy.mjs";
@@ -80,7 +80,7 @@ function companionIds() {
 // The top bar's facts: the room's key and one word, the counters as the rules hold them (the face counts them up on `tick` events), the Companion and whether a mibi is with it.
 export function topFor(screen) {
   const v = topValues();
-  return { screen, title: SPECS.frame.strings.titles[screen], turn: v.turn + 1, turnFlash: false, materials: { e: v.e, d: v.d, s: v.s }, flash: {}, companion: { docked: docked(), withMibi: withMibiKey() } };
+  return { screen, title: SPECS.frame.strings.titles[screen], turn: v.turn + 1, turnFlash: false, materials: { e: v.e, d: v.d, s: v.s }, flash: {}, companion: { docked: docked(), withMibi: withMibiKey() }, focus: UI.bar ? "settings" : "" };
 }
 // The counters and the turn as the top bar shows them: the rules' while a crate is not opening, and while the crates open (cargo.json events.opening) what each crate has shown by its step, so the bar ticks crate by crate.
 export const topValues = () => UI.cargo.shown ?? { e: G.st.e, d: G.st.d, s: G.st.s, turn: G.st.turn };
@@ -447,7 +447,7 @@ function habitatFocus(h, target) {
 // What the face said, as the rules: the ring moved (Pods keeps the focus of its state), or a key on a focused target (an intent). A not-built screen has no targets; its ← goes to the parent in the navigation tree.
 // While a hold runs every intent is dropped but a room key, which is kept (the last one) and dispatched when the hold ends, after a kept Dock key; Home's rest drops it too (home.json events.rest.keys).
 export let narrowPage = false;
-export function onFaceMessage(h, m) {
+export function onFaceMessage(h, m) {  if (barMessage(h, m, onFaceMessage)) return;   // the top bar's cog (intents/bar.mjs)
   if (m.t === "focus" || (m.t === "intent" && m.verb !== "tap:line")) UI.lit = null;   // any other move or key puts the lit word out
   if (m.t === "wade") { INTENTS.vivarium.wade(h, m.id, !!m.on, m); return; }   // a feature's behaviour begins (kind, idx) or ends
   if (m.t === "done") { if (m.kind === "hatch" && cuttingHatch(h) && !h.holding()) landHatch(h); return; }   // informative only, but for the hatch with a moving set: a key the face acted on after the hold ended it (its cut), and that key lands the meet

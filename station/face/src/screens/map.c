@@ -136,5 +136,8 @@ void map_words(void) {
   build_row();
 }
 
-/* a key on the Map room: ← and the room keys say an intent on the pane; the pad steps (the stepper, map.json focus.graph) */
-void map_key(int code) { screens_key_graph(code, S, "focus.graph", map_focus, "pane", &(screens_keys_t){ .steps = 1 }); }
+/* a key on the Map room: ← and the room keys say an intent on the pane; the pad steps (the stepper, map.json focus.graph).
+   ▲ at the land's edge never enters the top bar (no_bar). */
+void map_key(int code) {
+  screens_key_graph(code, S, "focus.graph", map_focus, "pane", &(screens_keys_t){ .steps = 1, .no_bar = 1 });
+}
