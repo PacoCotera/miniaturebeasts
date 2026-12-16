@@ -235,14 +235,23 @@ function prints_due(game, lv, id) {
   return feed_sees(game, id) === 0 && follow_heard_tile(game, id, lv) < 0 ? 1 : 0;
 }
 
-// The tile (y * 256 + x) her prints lead to from the spot (sx, sy), toward where she stands now at (cx, cy): at most PRINTS_REACH tiles on
-// (her own tile when she is nearer), the nearest tile he can reach on that way; -1 for none.
+// The tile (y * 256 + x) her prints lead to from the spot (sx, sy), toward where she stands now at (cx, cy): the farthest tile he can
+// reach among the first PRINTS_REACH on that way (her own tile when she is nearer); when none of those is ground he can reach (water,
+// rock, a cliff), on along the same way to the first tile he can reach (her own tile ends the way). -1 for none.
 function prints_tile(lv, sx, sy, cx, cy) {
   const dist = cheb(sx, sy, cx, cy);
-  for (let along = Math.min(dist, PRINTS_REACH); along > 0; along--) {
+  const at = (along) => {
     const x = sx + Math.round(((cx - sx) * along) / dist);
     const y = sy + Math.round(((cy - sy) * along) / dist);
-    if (lv === null || lv.grid.reach[y * lv.grid.width + x] !== 0) return y * 256 + x;
+    return lv === null || lv.grid.reach[y * lv.grid.width + x] !== 0 ? y * 256 + x : -1;
+  };
+  for (let along = Math.min(dist, PRINTS_REACH); along > 0; along--) {
+    const tile = at(along);
+    if (tile >= 0) return tile;
+  }
+  for (let along = PRINTS_REACH + 1; along <= dist; along++) {
+    const tile = at(along);
+    if (tile >= 0) return tile;
   }
   return -1;
 }

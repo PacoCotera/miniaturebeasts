@@ -81,6 +81,7 @@ export function turn_pass(game, lv) {
   turn_marks_spent(game);
   game_day_turn(game);
   night_fed_clear(game.night);
+  game.her.prints.clear();   // a new day starts without the prints flag
   turn_place(game, lv, game.slot, 1);
   game_note_add(game, { kind: MSG_NEW_DAY, first: PART_DAWN, second: 0, pri: NOTE_PRI_NEW_DAY, age: 0 });
   news_notes(game, news, borne);   // the turn's lines: what changed, or that nothing did
