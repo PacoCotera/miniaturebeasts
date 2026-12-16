@@ -287,7 +287,7 @@ const withHold = (frame) => (holdOn() ? { ...frame, hold: { on: 1, ...holdNow } 
 const answerPart = (line) => (UI.answer ? { answer: answerOf({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, specs: SPECS }, line) } : {});   // Call's answer: a tag over each key (carry.mjs answerOf)
 // A young who has just hatched waits in her capsule, in no room: she is up close with her hatch card, her namer or her placer open.
 const someoneUpClose = () => S.housed(G.st).length > 0 || !!(UI.hab.hatchcard || UI.hab.namer || UI.hab.placer);
-export function screenProps(plate) {
+export function screenProps(plate, plateUp = false) {
   holdNow = null;
   if (UI.screen === "home" && !UI.idle) goScreen("home");   // Home as doors is gone (station step 4): a screen that is still Home (a fresh start, a saved one) when the Station wakes is the room
   if (UI.screen === "habitat" && !someoneUpClose()) goScreen("vivarium");   // one mibi up close always shows one mibi: none, the empty whole
@@ -308,8 +308,8 @@ export function screenProps(plate) {
   if (!isBuilt(screen)) return { msg: { screen, state: "notBuilt", frame: withHold({ top, line: notBuiltLine(screen), plate: pl }) }, ids: [], light };   // Level 2 (library.species) among them: not built yet, ← reads Library
   const fam = screen === "library.family" ? familyBody() : null;
   if (screen === "library.family" && !fam) return { msg: { screen, state: "notBuilt", frame: withHold({ top, line: notBuiltLine(screen), plate: pl }) }, ids: [], light };   // no found species shown: as any screen not built
-  if (screen === "sitting" && !UI.sit) { goScreen("habitat"); return screenProps(plate); }   // no visit to show: one mibi up close
-  const sat = screen === "sitting" ? sittingBody(light) : null; if (screen === "sitting" && !sat) { UI.sit = null; goScreen("habitat"); return screenProps(plate); }
+  if (screen === "sitting" && !UI.sit) { goScreen("habitat"); return screenProps(plate, plateUp); }   // no visit to show: one mibi up close
+  const sat = screen === "sitting" ? sittingBody(light) : null; if (screen === "sitting" && !sat) { UI.sit = null; goScreen("habitat"); return screenProps(plate, plateUp); }
   const body = screen === "sitting" ? sat : screen === "home" ? homeBody(light) : screen === "incubator" ? incubatorBody() : screen === "vivarium" ? vivariumBody(light) : screen === "habitat" ? habitatBody(light) : screen === "library" ? libraryBody() : screen === "library.species" ? speciesBody() : screen === "library.family" ? fam : screen === "bench" ? benchBody() : screen === "map" ? mapBody() : screen === "settings" ? settingsBody() : podsBody(), reqs = [...body.requests, ...iconRequests()]; if (screen === "settings" && body.top) top.title = body.top;   // a copies step names itself in the top bar
   const fl = UI.flight ? flightRequest(UI.flight.sub) : null; if (fl) reqs.push(...fl.requests);   // the carry's flight picture goes to the face with this screen's
   registerPictures(reqs, { podById: (id) => (isPageId(id) ? pagePod(G.st, +id.slice(PAGE_PREFIX.length)) : podById(id)), frameOf, mibiGenome: (id) => mibiById(id)?.genome, budGenome: () => G.st.bud?.genome, founderGenome: S.founderGenome });
@@ -336,6 +336,7 @@ export function screenProps(plate) {
   if (UI.keep && holdOn()) { line.subject = SPECS.frame.strings.keep; const kc = SPECS.frame.regions.marks.roomCue?.confirm; if (kc && assetEntry(kc)) ids.add(kc); }   // F5b: ✓ was let go early: "Keep holding [✓ cap]" in the middle slot for hold.keepMs
   { const cues = cuesOf({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, specs: SPECS }); if (cues.length) line.keys = cues; if (UI.teach && cues.some((c) => c.key === UI.teach.key)) line.subject = SPECS.frame.strings.teach[UI.teach.key]; }   // the first time a key has a cue its line stands in the middle slot (intents/frame.mjs teachTick)   // the colour keys that would carry what the ring is on (carry.mjs): the key's icon and a word, left of ←   // the frame's notice on every screen unless the screen has its own
   for (const c of line.keys ?? []) { const id = SPECS.frame.regions.marks.roomCue?.[c.room]; if (id && assetEntry(id)) ids.add(id); }   // each cue's 16 px room mark goes to the face with the screen (a screen's own cue, as the Nursery's blue key, among them)
+  if (plateUp && plate && line.subject === plate) line.subject = "";   // the plate says it now: the foot's middle says the same words only once the plate is gone
   { const gl = goalNow(); if (gl && !line.subject) line.subject = gl.text; }   // the goal on every room: the middle slot, where the screen has no line of its own there (the arrival's own line, "Your first pod is inside", stands over the goal)
   { const back = originWord({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, specs: SPECS }); if (back && line.back) line.back = back; }   // after a carry ← goes back to where it started: the way back names that place
   for (const k of ["ok", "subject", "need"]) if (typeof line[k] === "string") line[k] = capLine(line[k]);   // each of the line's three is a line and takes its capital, once, here (views/words.mjs capLine)

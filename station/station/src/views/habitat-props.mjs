@@ -193,7 +193,7 @@ export function habitatBuild(m, spec, frame, home, sittingSpec = null, pods = nu
       : dKind === "bring" ? { ok: fill(Sg.bring, named), subject: now ? Sg.bringNow : Sg.bringNext }   // live while docked; away with the mibi out it is a held row
       : dKind === "add" ? { ok: null, subject: now ? Sg.takeNow : Sg.takeNext }
       : { ok: null, subject: Sg.bringNext };
-    else if (id === "portrait") line = open ? { ok: Sg.seePortrait, subject: Sg.portraitCame } : look ? { ok: sittingSpec.strings.lookPortrait, subject: Sg.portrayed } : { ok: fill(Sg.portray, named), subject: Sg.portrayContext };   // bottomLine.portrait.portrayed: ✓ strings.lookPortrait only while the picture is held
+    else if (id === "portrait") line = open ? { ok: Sg.seePortrait, subject: fill(Sg.portraitCameLine, named) } : look ? { ok: sittingSpec.strings.lookPortrait, subject: Sg.portrayed } : { ok: fill(Sg.portray, named), subject: Sg.portrayContext };   // bottomLine.portrait.portrayed: ✓ strings.lookPortrait only while the picture is held
     else if (id === "cross") line = { ok: fill(Sg.cross, named), subject: fill(Sg.partners, { "n in words": spell(Math.min(pickable.length, 11)), Species: species }) };
     else line = { ok: fill(Sg.wild, named), subject: Sg.wildContext };
     line = { ...line, back: Sg.back, need: null };

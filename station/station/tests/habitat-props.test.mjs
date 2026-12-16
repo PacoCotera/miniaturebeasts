@@ -151,7 +151,7 @@ test("Portrait ✓ on a ready crate (the Bay is gone): the card is live, ✓ ope
   const w = world(); dock(w.st); const m = mibis(w, 1), sv = sv0();
   m[0].portrait = { state: "painting", crate: "sit1", start: -1e10 }; w.st.sittingCrates.push({ id: "sit1", mibiId: m[0].id, pose: "calm", place: "wood", start: -1e10, source: "x", painted: true, opened: false });
   const b = build(w, sv, { focus: "portrait" }), line = b.line;
-  assert.equal(line.ok, "See the portrait"); assert.ok(!line.dim, "live, not held"); assert.equal(b.props.focus.targets.find((t) => t.id === "portrait").enabled, true);
+  assert.equal(line.ok, "See the portrait"); assert.equal(line.subject, `${m[0].name}'s portrait has come`, "the foot says the toast's own line"); assert.ok(!line.dim, "live, not held"); assert.equal(b.props.focus.targets.find((t) => t.id === "portrait").enabled, true);
   assert.equal(S.need(w.st, sv, w.settings, {}, T.readyPortraitName(w.st, w.settings, T0)).text, `${m[0].name}'s portrait has come`, "the bottom line names her and not the Bay");
   const h = hostFor(w, sv, m[0].id); h.ui.hab.f = "portrait"; press(h, "portrait");
   assert.deepEqual(h.said, [`${m[0].name}'s portrait has come`]); assert.equal(m[0].portrait.state, "delivered"); assert.equal(w.st.sittingCrates.length, 0);
