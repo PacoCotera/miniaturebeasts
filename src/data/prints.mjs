@@ -32,7 +32,8 @@ export const PRINT_SAY_LEFT = 8;
 export const PRINT_SAY_FRESH = 11;   // the read was new (her page has it now), not a print read before
 export const PRINT_SAY_PART_MASK = 7;
 
-// The morning find (rules/camp-find.mjs): the night's prints lie within this many tiles of the camp (greybox), and a print of the find says
-// so in its number's last bit, for its own words.
+// The morning find (rules/prints.mjs camp_find_dawn): the night's prints lie within this many tiles of the camp (greybox). A wild one
+// leaves at most two: her way to the night haunt and her way from it. The night's print says so in its number's last bit, for its words.
 export const CAMP_RING = 6;
+export const CAMP_MAX = CR_MAX * 2;
 export const PRINT_SAY_CAMP = 12;

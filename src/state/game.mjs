@@ -29,7 +29,6 @@ import { beat_new } from './beat.mjs';
 import { own_marks_new } from './own-marks.mjs';
 import { cassette_new } from './cassette.mjs';
 import { haunt_new } from './haunt.mjs';
-import { camp_new } from './camp.mjs';
 
 // The records that have their own module, each with its writers there, and the place records.
 function parts_new() {
@@ -49,7 +48,6 @@ function parts_new() {
     far: far_new(),               // what the storm did to the stones and cups of the places not held (state/far.mjs holds its writers)
     strike: strike_new(),         // the stray and the warned strikes, the hits (state/strike.mjs holds its writers)
     rest: rest_new(),             // the rest at camp, run-time only (state/rest.mjs holds its writers)
-    camp: camp_new(),             // the camp's tile and the night's find round it, run-time only (state/camp.mjs holds its writers)
     roster: roster_new(),        // the realm's creatures, which cell each is in (state/roster.mjs holds its writers)
     moment: moment_new(),        // what the creatures did this expedition (state/moment.mjs holds its writers)
     // writer: game_set_world. The seed's land, read-only (state/world.mjs): the world turn reads the realm's edges and the far stones from

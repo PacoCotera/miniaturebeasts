@@ -1,6 +1,6 @@
-// Tests of the morning find (rules/camp-find.mjs, rules/prints.mjs camp_prints): after a night at the camp, the wild ones whose way passed
+// Tests of the morning find (rules/prints.mjs camp_find_dawn and camp_prints): after a night at the camp, the wild ones whose way passed
 // within CAMP_RING tiles of it left prints, read as her other prints are; none where no way passed, none for a night where he stood, one
-// night's worth after ten nights. On the real set of seed 1, the Loikas of its start place named. Run: node --test src/rules/camp-find.test.mjs
+// night's worth after ten nights. On the real set of seed 1, the Loikas of its start place named. Run: node --test src/rules/prints-camp.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { set_build, SET_OK } from '../store/set.mjs';
@@ -14,13 +14,11 @@ import { status_new } from './status.mjs';
 import { prints_text } from '../ui/prints-lines.mjs';
 import { game_new, game_here, game_light_spend, game_set_world, game_set_pos } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
-import { camp_clear } from '../state/camp.mjs';
 import { ACT_CONFIRM, MSG_MORNING_FIND } from '../data/codes.mjs';
 import { CAMP_RING, PRINT_SAY_CAMP } from '../data/prints.mjs';
-import { PART_NIGHT } from '../data/day.mjs';
+const NIGHT = 5;   // the part of day the night's way is told at (data/day.mjs PART_NIGHT)
 import { WORD_PRINTS_CAME_BY } from '../data/prints-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
-import { NO_SITE } from '../data/creatures.mjs';
 
 const built = set_build(set_files(1));
 assert.equal(built.err, SET_OK);
@@ -58,21 +56,21 @@ test('a camp on her way: prints lie within the ring, a line says so, and a print
   const flag_x = g.x;
   const flag_y = g.y;
   camped(g);
-  const camp = g.camp;
-  assert.ok(camp.n > 0, 'the flag of seed 1 lies on a wild one\'s way');
+  const camp = g.trip.camp;
+  assert.ok(camp.count > 0, 'the flag of seed 1 lies on a wild one\'s way');
   assert.equal(camp.days, g.days);
   assert.equal(notes_of(g, MSG_MORNING_FIND), 1);
-  for (let k = 0; k < camp.n; k++) assert.ok(cheb(camp.px[k], camp.py[k], flag_x, flag_y) <= CAMP_RING);
+  for (let k = 0; k < camp.count; k++) assert.ok(cheb(camp.tile[k] % 64, (camp.tile[k] / 64) | 0, flag_x, flag_y) <= CAMP_RING);
   expedition_press(g, world, ACT_CONFIRM);   // into the place
   const before = paws(g);
-  camp_clear(g.camp);
+  g.trip.camp.count = 0;
   assert.ok(before > paws(g), 'the find draws its paws');
   // beside the first print: read it (a new read, one light), then it opens again and spends nothing
   const again = started(true);
   camped(again);
   expedition_press(again, world, ACT_CONFIRM);
-  const find = again.camp;
-  game_set_pos(again, find.px[0] + 1, find.py[0]);
+  const find = again.trip.camp;
+  game_set_pos(again, (find.tile[0] % 64) + 1, (find.tile[0] / 64) | 0);
   const lv = world.lv[again.slot];
   assert.equal(prints_check(again, lv), PRINTS_NEW);
   assert.equal(prints_confirm(again, 0), 1);
@@ -81,9 +79,9 @@ test('a camp on her way: prints lie within the ring, a line says so, and a print
 test('the find\'s words: the night\'s print says she came by in the night', () => {
   const g = started(true);
   camped(g);
-  const camp = g.camp;
+  const camp = g.trip.camp;
   let night = -1;
-  for (let k = 0; k < camp.n; k++) if (camp.part[k] === PART_NIGHT) night = k;
+  for (let k = 0; k < camp.count; k++) if (camp.part[k] === NIGHT) night = k;
   assert.ok(night >= 0);
   const say = camp.part[night] | (1 << 3) | (1 << PRINT_SAY_CAMP);
   const text = prints_text(g.night.name_no, camp.id[night], say);
@@ -95,8 +93,8 @@ test('a camp off every way leaves none and no line', () => {
   const g = started(true);
   game_set_pos(g, 1, 1);   // the far corner of the place: nothing that walks within the ring
   camped(g);
-  assert.equal(g.camp.cell, g.cell);
-  assert.equal(g.camp.n, 0);
+  assert.equal(g.trip.camp.cell, g.cell);
+  assert.equal(g.trip.camp.count, 0);
   assert.equal(notes_of(g, MSG_MORNING_FIND), 0);
 });
 
@@ -104,7 +102,7 @@ test('a place where no wild one is named leaves none and no line', () => {
   const g = started(false);
   g.night.named.fill(0);   // the start place names the Loikas it shows at first sight: here none is met
   camped(g);
-  assert.equal(g.camp.n, 0);
+  assert.equal(g.trip.camp.count, 0);
   assert.equal(notes_of(g, MSG_MORNING_FIND), 0);
 });
 
@@ -114,7 +112,7 @@ test('a night that passed where he stood leaves none: the find lies on its own m
   expedition_press(g, world, ACT_CONFIRM);
   const lying = paws(g);
   turn_pass(g, world.lv[g.slot]);   // the next night, spent in the place
-  camp_clear(g.camp);
+  g.trip.camp.count = 0;
   const plain = paws(g);
   assert.ok(lying > 0 && plain >= 0);
   const found = started(true);
@@ -130,8 +128,8 @@ test('ten nights at the camp leave one night\'s find', () => {
   for (let night = 0; night < 10; night++) {
     camped(g);
     expedition_press(g, world, ACT_CONFIRM);
-    assert.ok(g.camp.n <= 2 * named);
-    assert.ok(g.camp.n === 0 || g.camp.days === g.days);
-    for (let k = 0; k < g.camp.n; k++) assert.notEqual(g.camp.site[k], NO_SITE);
+    assert.ok(g.trip.camp.count <= 2 * named);
+    assert.ok(g.trip.camp.count === 0 || g.trip.camp.days === g.days);
+    for (let k = 0; k < g.trip.camp.count; k++) assert.ok(g.trip.camp.site[k] >= 0);
   }
 });

@@ -151,11 +151,13 @@ function end_weather(game, branch, trip) {
   if (branch !== END_NIGHT || trip === 0) weather_set_anchor(game.weather, game.cell);
 }
 
-// What the walk held and chose does not outlast it: the fruit in the hand is eaten or dropped, and the target is chosen again at home.
+// What the walk held and chose does not outlast it: the fruit in the hand is eaten or dropped, and the target is chosen again at home. The
+// tile it ended on is the camp.
 function end_clear(game) {
   game_set_carry(game, 0);
   target_clear(game);
   her_fruit_put(game.her, -1, -1);   // what the walk held does not outlast it
+  camp_set(game.trip.camp, game.cell, game.x, game.y);   // the camp: where a night before the next set-out leaves its find
 }
 
 // "End expedition", ✓ in the Case: the expedition ends and the report is on view. Nothing explored seals nothing and the finds stay; an
@@ -165,7 +167,6 @@ export function end_run(game, world) {
   game_events_clear(game);
   game_msg_clear(game);
   end_clear(game);
-  camp_set(game.camp, game.cell, game.x, game.y);   // the camp: where the night, if one passes before the next set-out, leaves its find
   const expedition_count = game.exp_n;
   const trip = game.trip.camps;   // which end of the day this is, said before this end counts (the reference's tripOfDay)
   trip_camp(game.trip);

@@ -47,7 +47,7 @@ import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step }
 import { call_next_door } from './call-next.mjs';
 import { spawn_arrive } from './spawn.mjs';
 import { turn_arrive, turn_world_pass } from './turn.mjs';
-import { camp_find_dawn } from './camp-find.mjs';
+import { camp_find_dawn } from './prints.mjs';
 import { feed_name_sight } from './feed.mjs';
 import { follow_keep } from './follow.mjs';
 import { lines_apply } from './lines.mjs';
