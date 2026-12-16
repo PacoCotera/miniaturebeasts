@@ -47,7 +47,7 @@ import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step }
 import { call_next_door } from './call-next.mjs';
 import { spawn_arrive } from './spawn.mjs';
 import { turn_arrive, turn_world_pass } from './turn.mjs';
-import { camp_find_dawn, camp_find_arrive } from './prints.mjs';
+import { camp_find_dawn } from './prints.mjs';
 import { feed_name_sight } from './feed.mjs';
 import { follow_keep } from './follow.mjs';
 import { lines_apply } from './lines.mjs';
@@ -125,7 +125,6 @@ function arrive(game, world, entry, dir, along) {
   spawn_arrive(game, world.lv[slot]);   // the place's wild creatures, made the first time
   // a place that lay through a night without him is turned now: its bushes bear, a pod of hers opens
   turn_arrive(game, world.lv[slot], slot);
-  camp_find_arrive(game, world.lv[slot]);   // the camp's place on the morning after a night at it: what the night left
   dock_pods_place(game, world.lv[slot], x, y);   // a pod the Station returned to this place is buried now, near where he came in
   sight_arrive(game, world.realm);
   sweep_read(game, game.cell);   // the reference's recordSigns on coming into a place (:2441)
