@@ -18,7 +18,7 @@ import { marks_left } from './marks.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { cheb } from './cheb.mjs';
 import { finds_way_of, finds_reachable_near, finds_fruit_in_sight } from './finds.mjs';
-import { sites_field, SITE_FIELD } from './sites.mjs';
+import { sites_field, sites_rim_refuses, SITE_FIELD } from './sites.mjs';
 import { her_fruit_put, her_fruit_in_put } from '../state/her.mjs';
 import { idle_way_of } from './idle-way.mjs';
 import { MAP_W } from '../data/expedition.mjs';
@@ -216,7 +216,7 @@ function route_step(lv, x, y) {
     const nx = x + SIDE_DX[side];
     const ny = y + SIDE_DY[side];
     if (nx < 0 || ny < 0 || nx >= width || ny >= lv.grid.height || SITE_FIELD[ny * width + nx] < 0) continue;
-    if (SITE_FIELD[ny * width + nx] >= low) continue;
+    if (SITE_FIELD[ny * width + nx] >= low || sites_rim_refuses(lv, x, y, nx, ny) === 1) continue;
     best = side;
     low = SITE_FIELD[ny * width + nx];
   }
@@ -245,6 +245,7 @@ function step_down_way(game, lv, fallback) {
     const nx = game.x + SIDE_DX[side];
     const ny = game.y + SIDE_DY[side];
     if (nx < 0 || ny < 0 || nx >= width || ny >= lv.grid.height || SITE_FIELD[ny * width + nx] < 0) continue;
+    if (sites_rim_refuses(lv, game.x, game.y, nx, ny) === 1) continue;
     if (SITE_FIELD[ny * width + nx] < SITE_FIELD[game.y * width + game.x]) return SIDE_WAY[side];
   }
   return fallback;
@@ -255,14 +256,14 @@ const WAY_DX = [0, 0, 1, 1, 1, 0, -1, -1, -1];
 const WAY_DY = [0, -1, -1, 0, 1, 1, 1, 0, -1];
 
 // Whether a step by (dx, dy) from where he stands walks nearer to the tile the field in SITE_FIELD leads to: the tile can be walked to and
-// its walking distance is shorter than his own.
+// its walking distance is shorter than his own, with no rim line across the step (a tile beyond a rim line can lie nearer by another way).
 function step_nears(game, lv, dx, dy) {
   const width = lv.grid.width;
   const nx = game.x + dx;
   const ny = game.y + dy;
   if (nx < 0 || ny < 0 || nx >= width || ny >= lv.grid.height) return 0;
   const there = SITE_FIELD[ny * width + nx];
-  return there >= 0 && there < SITE_FIELD[game.y * width + game.x] ? 1 : 0;
+  return there >= 0 && there < SITE_FIELD[game.y * width + game.x] && sites_rim_refuses(lv, game.x, game.y, nx, ny) === 0 ? 1 : 0;
 }
 
 // The side a line gives toward the FIXED tile (col, row) in his own place, from the compass side `way`: the compass while a step that way

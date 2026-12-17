@@ -8,7 +8,7 @@ import { podw_put } from '../state/hold.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { LEFT_POD, LEFT_SLAB, LEFT_FRUIT, LEFT_SLAB_NEW, LEFT_KINDS, HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
-import { FEAT_BUSH, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW } from '../data/walk.mjs';
+import { FEAT_BUSH, DIR_RIGHT, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW } from '../data/walk.mjs';
 import { replay_play, SLAB_REPLAYS } from '../../parity/replay-kit.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
@@ -218,4 +218,13 @@ test('the side round a wall stays the compass when no walking way exists', () =>
   const lv = level_make(p, blocked);
   lv.veilable.fill(0);
   assert.equal(left_way_round(game_at(1, 4), lv, 5, 4, WAY_E), WAY_E);
+});
+
+test('the side round a rim line: a tile across the line that lies nearer by another way is no step, so the line names the open step', () => {
+  const p = place_hand(7, 5);
+  p.rim[4 * 7 + 2] = 1 << DIR_RIGHT;
+  const lv = level_make(p, blocked);
+  lv.veilable.fill(0);
+  assert.equal(left_way_round(game_at(2, 4), lv, 5, 4, WAY_E), WAY_N, 'east is across the line: the way round starts north');
+  assert.equal(left_way_round(game_at(2, 3), lv, 5, 4, WAY_E), WAY_E, 'one row up the step east is open');
 });
