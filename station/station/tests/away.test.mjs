@@ -48,9 +48,9 @@ test("today's lines first, then the news newest first, each for a while, then ro
   const mk = (at) => ({ st, sv, settings, docked: true, idleAt: T0 + 5 * MIN, now: T0 + 5 * MIN + at });
   const round = away.roundMs, seen = [0, 1, 2, 3].map((k) => idleLine(mk(k * round + 1), frame.idle));
   st.touchedAt = T0;
-  for (const k of [0, 1, 2]) assert.equal(seen[k], ["A crate waits in the Bay", "Wren is an elder now", "Charlie grew up"][k]);
-  assert.equal(seen[3], "A crate waits in the Bay", "round again");
-  assert.equal(idleLine(mk(round - 1), frame.idle), "A crate waits in the Bay", "a line stays till its time is up");
+  for (const k of [0, 1, 2]) assert.equal(seen[k], ["A crate waits at the dock", "Wren is an elder now", "Charlie grew up"][k]);
+  assert.equal(seen[3], "A crate waits at the dock", "round again");
+  assert.equal(idleLine(mk(round - 1), frame.idle), "A crate waits at the dock", "a line stays till its time is up");
   {
     const bare = world(); bare.mibis[0].elder = { at: T0 + MIN };
     const at = { st: bare, sv: sv0(), settings, docked: true, idleAt: T0, now: T0 + 5 * MIN };
@@ -124,6 +124,6 @@ test("an old save loads: no touchedAt, nothing counts, and the line is today's a
   st.bayHeld = [crate]; const old = JSON.parse(JSON.stringify(st)); S.normalize(old); assert.equal(old.touchedAt, undefined);
   assert.deepEqual(awayNews(old, away, T0 + 9 * MIN), []);
   const at = { st: old, sv: { ...sv0(), bay: [crate] }, settings, docked: true, idleAt: T0, now: T0 + 99 * MIN };
-  assert.equal(idleLine(at, frame.idle), "A crate waits in the Bay");
+  assert.equal(idleLine(at, frame.idle), "A crate waits at the dock");
   assert.equal(roundLine("", [], away, T0, T0), "");
 });

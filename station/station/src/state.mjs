@@ -598,7 +598,7 @@ export function dockKey(st, sv, settings = DEFAULT_SETTINGS, now = Date.now(), a
   const habits = [], home = mergeCare(st, sv, habits);
   const cross = crossCrates(st, sv), n = bayCrates(st).length;
   keepCassettes(st, sv);
-  logEv(st, "Companion docked" + (n ? " · " + plural(n, "crate") : "") + (cross.aboard ? " · " + cross.aboard + " aboard, the Bay is full" : ""));
+  logEv(st, "Companion docked" + (n ? " · " + plural(n, "crate") : "") + (cross.aboard ? " · " + cross.aboard + " aboard, the dock is full" : ""));
   return { ok: true, docked: true, home, habits, mend: { free, paid, broke, spent: paid * price(PRICE.mend, settings) }, crates: n, crossed: cross.crossed, aboard: cross.aboard, msg: n ? "Docked · " + plural(n, "sealed crate") + " in the bay" : broke ? "Docked · the shield is mended free" : "Docked · the bay is empty" };
 }
 // The world's events a crate carries (the Companion's `world.ev`, specs/world-events.md): [kind, place, who, n]. The kinds the Companion says; a kind or a shape this Station does not know is skipped, never an error.

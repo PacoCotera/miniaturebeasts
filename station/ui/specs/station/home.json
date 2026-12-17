@@ -317,7 +317,7 @@
    "pods": "Nursery",
    "incubator": "Incubator",
    "companion": "Companion",
-   "bay": "Bay"
+   "bay": "Crates"
   },
   "actions": {
    "vivarium": "Go to the Vivarium",
@@ -325,7 +325,7 @@
    "pods": "Go to the Nursery",
    "incubator": "Go to the Incubator",
    "companion": "Go to the Companion",
-   "bay": "Open the Bay",
+   "bay": "Open the crates",
    "settings": "Go to Settings"
   },
   "away": "away",
@@ -365,9 +365,9 @@
    "order": ["crates","budReady","meet","newPods","waitingPods","couldGrow","budGrowing"],
    "crates": {
     "module": "cargo",
-    "notice": "{count} crates wait in the bay",
-    "noticeOne": "a crate waits in the bay",
-    "action": "Open the bay",
+    "notice": "{count} crates wait at the dock",
+    "noticeOne": "a crate waits at the dock",
+    "action": "Open the crates",
     "rule": "the walk crates in the bay, while docked; the count is theirs, so the Cargo lamp, the notice and the room's ✓ agree (state.need()). A ready portrait is counted apart, docked or away (strings.line.needs.portrait); with walk crates too, the notice names both (strings.line.needs.crates.withPortrait). Cargo's own notice names neither: its bay shows them."
    },
    "budReady": {"module":"incubator","notice":"a mibi waits to come out","action":"Open the pod"},
@@ -395,9 +395,9 @@
    "rule": "the line at rest: at most two needs joined by a dot, amber, with the amber lamp before them; the first carries the confirm cap and says its action, the second its notice. With none, the goal (frame.json strings.goal), mist. With a target focused: the target's verb with the cap, then its subject, if it has one, in mist.",
    "order": ["crates","budReady","portrait","meet","pair","newPods","waitingPods","couldGrow"],
    "needs": {
-    "crates": {"action":"Open the Bay","notice":"{count} crates wait in the Bay","noticeOne":"a crate waits in the Bay","withPortrait":{"notice":"Bay: {count} crates and a portrait","noticeOne":"Bay: a crate and a portrait"}},
+    "crates": {"action":"Open the crates","notice":"{count} crates wait at the dock","noticeOne":"a crate waits at the dock","withPortrait":{"notice":"{count} crates and a portrait wait","noticeOne":"a crate and a portrait wait"}},
     "budReady": {"action":"Open the pod","notice":"a mibi waits to come out"},
-    "portrait": {"action":"Open the Bay","notice":"a portrait waits in the Bay"},
+    "portrait": {"action":"See the portrait","notice":"{name}'s portrait has come"},
     "meet": {"action":"Meet {name}","notice":"meet {name}"},
     "newPods": {"action":"Look at the pods","notice":"{count} new pods in the case","noticeOne":"a new pod in the case"},
       "waitingPods": {"action":"Look at the pods","notice":"The Pods rack is full","noticeOne":"The Pods rack is full"},
