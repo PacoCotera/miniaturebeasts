@@ -67,8 +67,16 @@ test('a camp on her way: prints lie within the ring, a line says so, and a print
   assert.equal(line_of(g, MSG_MORNING_FIND), 1);
   for (let k = 0; k < camp.count; k++) assert.ok(cheb(camp_tile(camp, k) % 64, (camp_tile(camp, k) / 64) | 0, flag_x, flag_y) <= CAMP_RING);
   const before = paws(g);
+  const found = camp.count;
   g.trip.camp.count = 0;
   assert.ok(before > paws(g), 'the find draws its paws');
+  // in the morning part the yesterday's haunts and her night haunt print as before: the find adds its own paws and takes none
+  g.trip.camp.count = found;
+  game_light_spend(g, 50);
+  assert.equal(day_part(g.spent), PART_MORNING);
+  const morning = paws(g);
+  g.trip.camp.count = 0;
+  assert.equal(morning, paws(g) + found, 'the find adds its paws and takes none of her haunts\' own');
   // beside the first print: read it (a new read, one light), then it opens again and spends nothing
   const again = started(true);
   camped(again);
