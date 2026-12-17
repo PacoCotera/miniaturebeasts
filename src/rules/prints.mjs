@@ -137,7 +137,9 @@ function list_push(site, part, kind, to, to_part) {
 // Is an ordinary print of this haunt listed for the creature already? The find's prints (the first WORK.finds) are not counted: her
 // night haunt keeps its own print on the find's morning.
 function listed(site) {
-  for (let k = WORK.finds; k < PRINT_LIST.count; k++) if (PRINT_LIST.cr[k] === WORK.creature && same_site(PRINT_LIST.site[k], site)) return 1;
+  for (let k = WORK.finds; k < PRINT_LIST.count; k++) {
+    if (PRINT_LIST.cr[k] === WORK.creature && same_site(PRINT_LIST.site[k], site)) return 1;
+  }
   return 0;
 }
 
