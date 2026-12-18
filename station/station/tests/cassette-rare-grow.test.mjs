@@ -30,7 +30,8 @@ const fdir = path.resolve(here, "../../species/frames/language"), specs = path.r
 const frameFiles = readdirSync(fdir).filter((file) => file.startsWith("species-"));
 setFrames(withSeals(frameFiles.map((file) => JSON.parse(readFileSync(path.join(fdir, file), "utf8")))));
 const load = (file) => JSON.parse(readFileSync(path.join(specs, file), "utf8"));
-const pods = load("pods.json"), hatchSpec = load("hatchcard.json");
+const pods = load("pods.json"), hatchSpec = load("hatchcard.json"), frameSpec = load("frame.json");
+const metrics = JSON.parse(readFileSync(path.resolve(here, "../../../tools/station-face/metrics.json"), "utf8"));
 const SIZE = "signature.size", FAR = 0.363051, settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 3 };
 const frame = frameOf("S01"), made = (looks, extra = {}) => ({ ...makeCassette(frame, looks).cassette, ...extra });
 const isFar = (copy) => (typeof copy === "number" ? copy : copyValue(LOCI.get(SIZE), copy)) > 0.33 + 1e-9;
@@ -97,7 +98,7 @@ test("her hatch card names the cassette's copy: Signature size, past big, one co
 
 function page(st, mibi) {
   let out; const ui = { page: mibi.id, lane: 2, at: "scale", trait: 0 };
-  pageView({}, { st, ui }, pods, (picture) => { out = picture; return 1; });
+  pageView({}, { st, ui, metrics, frameSpec }, pods, (picture) => { out = picture; return 1; });
   return out;
 }
 

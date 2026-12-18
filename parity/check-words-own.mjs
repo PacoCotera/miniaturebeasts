@@ -17,8 +17,8 @@ const { LINE_BACK, MAP_TEXT, START_TEXT } = await check.load('src/data/line-word
 const { FIRST_TEXT } = await check.load('src/data/field-lines.mjs');
 const { SIGN_NAME } = await check.load('src/data/field-words.mjs');
 
-check.same('back: the four', [LINE_BACK.leave, LINE_BACK.end, LINE_BACK.menu, LINE_BACK.back],
-  [BACK.BACK_LEAVE, BACK.BACK_END, BACK.BACK_MENU, BACK.BACK_START]);
+check.same('back: the three', [LINE_BACK.end, LINE_BACK.menu, LINE_BACK.back],
+  [BACK.BACK_END, BACK.BACK_MENU, BACK.BACK_START]);
 
 const REFERENCE_MAP_WORDS = ['WORD_MAP_CLOSE', 'WORD_MAP_AHEAD', 'WORD_MAP_CLIFF', 'WORD_MAP_FOG', 'WORD_MAP_RANGE_EDGE', 'WORD_TEACH_GO',
   'WORD_START_NOTE', 'WORD_STORM_IN', 'WORD_STORM_BEHIND', 'WORD_MAP_SCREE', 'WORD_MAP_BANK', 'WORD_MAP_MORE_LAND', 'WORD_MAP_HIGH_CLIFFS',
@@ -28,12 +28,12 @@ check.same('map: the words the reference says', [LINE_BACK.leave, MAP_TEXT.ahead
   MAP_TEXT.scree, MAP_TEXT.bank, MAP_TEXT.moreLand, MAP_TEXT.highCliffs, MAP_TEXT.shore, SIGN_NAME.pod, SIGN_NAME.t,
   SIGN_NAME.b, SIGN_NAME.k, FIRST_TEXT.teach.endHere], REFERENCE_MAP_WORDS.map((name) => MAP[name]));
 const own_map = Object.fromEntries(Object.entries(MAP).filter(([name]) => !REFERENCE_MAP_WORDS.includes(name)));
-check.wanted('map: the rewrite\'s own words', own_map, '2aaa6a4a1a496ced','the editor\'s map words, docs/differences.md "The map"');
+check.wanted('map: the rewrite\'s own words', own_map, '91a0a502d61e9c3f','the editor\'s map words, docs/differences.md "The map"');
 
 check.wanted('boot: the screens outside the game', BOOT, 'b55af052ab47149b','the rewrite\'s own notice, kept-save and load-failed screens');
-check.wanted('save: what a save the page cannot play says', SAVE, 'f1d0fb4cc69823bb','the converter\'s messages, only in the rewrite');
+check.wanted('save: what a save the page cannot play says', SAVE, '59f0a73208c861d8','the converter\'s messages, only in the rewrite');
 check.wanted('watch: the watch view and the field note card', WATCH, 'bbb3fe134cba56ec', 'the words of the watch screen, new in the rewrite; stand-ins for the editor');
 
-check.wanted('cassette: the card, the button and the answers', CASSETTE, 'c90894c1dfe493ec', 'the words of picture 1 of the cassettes walkthrough (owner 12-11), stand-ins for the editor');
+check.wanted('cassette: the card, the button and the answers', CASSETTE, '5a407734f4d76d9b', 'the words of picture 1 of the cassettes walkthrough (owner 12-11), stand-ins for the editor');
 
 check.finish('the words the rewrite writes itself stand as pinned, the shared ones are the reference\'s');

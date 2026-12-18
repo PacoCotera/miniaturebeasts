@@ -115,7 +115,7 @@ test("a young hatches unnamed; ✓ Name her opens the namer; ← leaves her in h
   const { st, young } = world(), h = host(st, young); assert.equal(S.unnamedYoung(st, young), true);
   openForYoung(h, young); assert.deepEqual(h.ui.hab.hatchcard, { id: young.id }); assert.equal(h.ui.meet, null, "the card is the meet");
   INTENTS.hatchcard.intent(h, "card.name", "back"); assert.equal(h.ui.hab.hatchcard, null); assert.equal(S.inCapsule(st, young), true); assert.equal(S.unnamedYoung(st, young), true); assert.equal(h.ui.hab.f, "resident"); assert.equal(h.saved, 0); assert.equal(h.went, "pods", "← from the card: the Nursery");
-  openForYoung(h, young); assert.ok(h.ui.hab.hatchcard, "the card again");
+  h.goto("habitat"); openForYoung(h, young); assert.ok(h.ui.hab.hatchcard, "the card again");   // the capsule in the Nursery goes to the habitat first (intents/nursery.mjs)
   INTENTS.hatchcard.intent(h, "card.name", "confirm"); assert.equal(h.ui.hab.hatchcard, null); assert.equal(h.ui.hab.namer?.mode, "meet"); assert.equal(h.ui.hab.namer.id, young.id);
   INTENTS.namer.intent(h, "act.done", "confirm"); assert.equal(S.unnamedYoung(st, young), false); assert.ok(h.ui.hab.placer, "named: where will she live");
   h.ui.hab.placer = null; openForYoung(h, young); assert.ok(h.ui.hab.placer && !h.ui.hab.hatchcard, "a named young goes to the rooms");
