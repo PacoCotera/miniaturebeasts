@@ -17,7 +17,8 @@ export function boxes_build(cover) {
 export function boxes_show(up, left, hart) {
   if (up === SCREEN_MENU) menu_show(left, hart); else menu_hide();
   haunt_card_show();
-  if (boxes_up(up) === 1) screen_hide_message();   // the menu or the card lies over the plate's place: the message stays in the game and shows when it shuts
+  // the menu or the card lies over the plate's place: the message stays in the game and shows when it shuts
+  if (boxes_up(up) === 1) screen_hide_message();
 }
 
 // Is a box up that lies over part of the place, the place and its name tag staying under it?
