@@ -215,7 +215,7 @@
    "incubator": {"parent": "home", "back": "Home"},
    "probe": {"parent": "home", "back": "Home", "states": ["docked", "away"], "spec": "bench.json"},
    "map": {"parent": "probe", "back": "Companion", "spec": "map.json", "note": "the Map room: opened from the Probe bench's door while the Companion is docked; ← goes back to the bench with the ring on the door"},
-   "settings": {"parent": "home", "back": "Home", "spec": "settings.json", "note": "opened from Home's Settings knob; ← goes Home with the ring on the knob"},
+   "settings": {"parent": "home", "back": "Vivarium", "spec": "settings.json", "note": "opened from Home's Settings knob; ← goes Home with the ring on the knob"},
    "idle": {"parent": "home", "back": null, "wake": "the first press only wakes"},
    "library": {"parent": "home", "back": "Home", "states": ["all"], "spec": "library.json"},
    "library.species": {"parent": "library", "back": "Library", "states": ["board", "open"], "spec": "library.json l2: Level 2, one kind; ← in open returns to the board with the ring on the row (the bottom line names the kind); ← on the board returns to Level 1 with the ring on that kind"},
