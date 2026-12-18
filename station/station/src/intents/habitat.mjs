@@ -120,7 +120,7 @@ export function intent(h, target, verb) {
 // The Return card's act: the rule gives the mibi back to the wild (+2 Essence), the plate says where, and the resident dithers out to the next housed mibi in bay order, or the whole shows empty.
 export function returnNow(h) {
   const a = h.ui.hab, m = shown(h); if (!m) return;
-  const young = S.mibiStage(h.st, m, h.settings) === "juvenile";   // before it goes: a young mibi's plate says it grows up in its place (the rooms words C13e), a grown one's that its pod comes in two turns (C13d)
+  const young = S.mibiStage(h.st, m, h.settings) === "juvenile";   // before it goes: a young mibi's plate says it grows up in her place (the rooms words C13e), a grown one's that her pod comes in two turns (C13d)
   const r = S.returnMibi(h.st, h.sv, m, h.settings);
   if (!r.ok) return;
   h.save(); const next = S.housed(h.st).sort((x, y) => x.bay - y.bay)[0] ?? null, ev = h.specs.habitat.events.release;

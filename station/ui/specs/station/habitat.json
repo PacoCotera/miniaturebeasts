@@ -877,7 +877,7 @@
   "the chapter tabs (80×40 with words, prices and \"read\") become 40×40 plates on signed grounds with the rail's emblems and no words, one a chapter; the price is on the bottom line",
   "the Cross bar (636, 250, 374×46) becomes the Cross module 592, 376, 272×96 with a face a partner; elders count as adults",
   "the door, heart and gate (128, 118, 108 wide at y 306) become the modules Companion (592, 272, 272, 96, the carried set's three places) and Wild, and a Portrait module is added; the heart goes from a target to a state on the card (regions.card.heart, 832, 64, 24, 24); their words leave the stage for the bottom line",
-  "the waiting lamp's words inside the window (\"its painting is on its way · placeholder\") go: the lamp at the box's top right, the words on the bottom line",
+  "the waiting lamp's words inside the window (\"her painting is on its way · placeholder\") go: the lamp at the box's top right, the words on the bottom line",
   "the meet panel (\"Meet Moss · new\" in `focus` at 36, 70) becomes the meet ribbon in the tag's place; after the hatch the ring lands on the resident (main.mjs sets it on the door), and the first ✓ opens the namer",
   "the strip goes from 16, 450, 994×104 with 128×92 tiles on a 140 pitch (they run off the stage at seven or more mibis) to 16, 488, 992×64, thumbnails only, full tiles up to six bays and compact tiles to twelve",
   "the with-you mibi's tile name in `amber` and the partner count in the notice (amber) go: nothing on Habitat is amber",

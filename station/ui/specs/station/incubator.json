@@ -526,7 +526,7 @@
   "empty": "Ready for a pod",
   "noPods": "No pods at home",
   "noPodsPlate": ["No pods at home", "Expeditions bring pods home"],
-  "painting": "its painting is on its way",
+  "painting": "her painting is on its way",
   "offline": "waiting for a signal",
   "hatchRibbon": "{Name}, a young {Species}",
   "hatchRibbonExamples": [
