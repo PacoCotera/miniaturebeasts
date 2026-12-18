@@ -24,3 +24,15 @@ test("in an open care moment the ring never enters the bar; once it ends it does
   h.ui.bar = null; h.ui.hab.care = null;
   assert.equal(enterBar(h, "habitat", "resident"), true);
 });
+
+test("on the finished care card with the ring on the cog, the check key is the cog's, not the hold's", async () => {
+  const { hold } = await import("../src/intents/care.mjs");
+  const h = host("habitat", "list"); h.ui.hab = { care: { moment: { done: true }, heldSince: null } };
+  assert.equal(hold(h, true), true);   // ring still on her: the finished card takes the key and does nothing
+  enterBar(h, "habitat", "resident");
+  assert.equal(hold(h, true), false);  // ring on the cog: the key goes on to open Settings
+  assert.equal(hold(h, false), false);
+  const run = host("habitat", "list"); run.now = () => 5; run.ui.hab = { care: { moment: {}, heldSince: null } };
+  assert.equal(hold(run, true), true);  // while the ring fills nothing changes
+  assert.equal(run.ui.hab.care.heldSince, 5);
+});
