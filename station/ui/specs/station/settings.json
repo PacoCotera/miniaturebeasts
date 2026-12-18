@@ -8,7 +8,7 @@
  "device": "station",
  "spec": "design/style-guide/station-layouts.md",
  "frame": "frame.json",
- "status": "Settings: a whole-stage screen opened from Home's Settings knob, titled Settings with Home's mark, its way back Home. Three rows on the left (five with the developer setting realmSleep), the focused row's detail on the right. The last of the five puts the realm to sleep; its plates (step 1 and the hold) are the next ticket's.",
+ "status": "Settings: a whole-stage screen opened from Home's Settings knob, titled Settings with Home's mark, its way back word Vivarium (the room's own title; back goes Home). Three rows on the left (five with the developer setting realmSleep), the focused row's detail on the right. The last of the five puts the realm to sleep; its plates (step 1 and the hold) are the next ticket's.",
  "note": "The one home of Settings' numbers. Rectangles are [x, y, w, h] at 1x on 1024 x 600 and every picture is drawn 1:1. The panels, edges and bevels are the face's own rect primitives, palette-exact; the words are the frame's type roles. The Settings knob is on Home always; the two rows of the unfinished realm sleep show only behind the developer setting realmSleep.",
  "states": ["settings"],
  "initial": "settings",
@@ -224,7 +224,7 @@
  },
  "strings": {
   "title": "Settings",
-  "back": "Home",
+  "back": "Vivarium",
   "change": "Change it",
   "rows": {
    "realm": {
