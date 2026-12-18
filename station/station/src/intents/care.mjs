@@ -15,7 +15,7 @@ export function openCare(host, mibi, moment) {
 // A hold begins (✓ down, or a finger on her) or ends (let go).
 export function hold(host, on) {
   const care = careOf(host);
-  if (!care) return false;
+  if (!care || host.ui.bar) return false;   // the ring is on the cog (only once the moment is done): ✓ is the cog's, it opens Settings
   if (care.moment.done) return true;   // completed: a press or a hold does nothing (no second sample)
   care.heldSince = on ? care.heldSince ?? host.now() : null;
   return true;
