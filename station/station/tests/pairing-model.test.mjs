@@ -34,7 +34,7 @@ test("Pair them: a pod on the shelf with its parents, paid as a cross, not held 
   const r = S.pairPod(st, sv, a, b, settings, 1000, rng("pp"));
   assert.equal(r.ok, true, r.msg);
   assert.equal(st.tray.length, 1); assert.equal(st.tray[0].parents.length, 2);
-  assert.ok(st.e < e0 && st.s < s0, "paid like a cross");
+  assert.ok(st.e === e0 && st.s < s0, "paid like a cross: 1 Essence, no Energy");
   const rows = shelfRows(st); assert.equal(rows.length, 1); assert.equal(rows[0].kind, "pair");
   assert.deepEqual(a.pairedAt, [1000]);
   assert.equal(S.growPod(st, st.tray[0], settings, 1000).why, "busy");

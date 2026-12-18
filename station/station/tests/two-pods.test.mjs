@@ -113,7 +113,7 @@ test("the screen: the button, the foot, the takes line and the rest line once ch
   assert.ok(words.some((text) => /^They rest (40|60) min, as for two pairings$/.test(text)));
   st.s = 2;
   const short = wordsOf(shown(st, ui));
-  assert.equal(short.filter((text) => text === "Needs 1 Essence more").length, 2, "the button and the takes line");
+  assert.equal(short.filter((text) => text === "Needs 1 Essence more").length, 1, "the takes line"); assert.ok(short.includes("Two pods · needs 1 more"), "the button keeps its name (#1140)");
   assert.ok(!short.some((text) => /^Two pods ❀/.test(text)));
 });
 
