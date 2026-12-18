@@ -115,7 +115,7 @@ test("Cross: a face a partner (an adult or an elder of the species), a partner o
   const w = world(); dock(w.st); const m = mibis(w, 4), sv = sv0({ carried: [m[1].id] });
   let b = build(w, sv, { focus: "cross" }); assert.equal(b.props.regions.cross.state, "adult"); assert.equal(b.props.regions.cross.faces.length, 3); assert.equal(b.props.regions.cross.faces.filter((f) => f.away).length, 1, "R4b: a carried partner is dimmed docked too (no breeding while carried)"); assert.deepEqual([b.line.ok, b.line.dim, b.props.regions.cross.held], [`Pair ${m[0].name}`, undefined, false], "the door is open: the verb is live"); assert.match(b.line.subject, /to pair with/); assert.equal(b.props.focus.targets.find((t) => t.id === "cross").enabled, true, "an open door is a live target");
   dock(w.st, false); b = build(w, sv, { focus: "cross" }); assert.deepEqual(b.props.regions.cross.faces.map((f) => f.away), [true, false, false]); assert.match(b.line.subject, /to pair with/, "the open line counts the partners at home");
-  const none = sv0({ carried: [m[1].id, m[2].id, m[3].id] }); b = build(w, none, { focus: "cross" }); assert.equal(b.props.regions.cross.state, "away"); assert.equal(b.line.subject, "all its kind are with you"); assert.deepEqual([b.line.ok, b.line.dim], [`Pair ${m[0].name}`, true]);
+  const none = sv0({ carried: [m[1].id, m[2].id, m[3].id] }); b = build(w, none, { focus: "cross" }); assert.equal(b.props.regions.cross.state, "away"); assert.equal(b.line.subject, "all her kind are with you"); assert.deepEqual([b.line.ok, b.line.dim], [`Pair ${m[0].name}`, true]);
   b = build(w, sv0({ carried: [m[0].id] }), { focus: "cross" }); assert.equal(b.props.regions.cross.state, "out"); assert.deepEqual([b.line.ok, b.line.dim, b.line.subject], [`Pair ${m[0].name}`, true, "out exploring"], "held while carried: the verb dimmed, the reason in the context");
   m[0].born = w.st.turn; dock(w.st); b = build(w, sv0(), { focus: "cross" }); assert.equal(b.props.regions.cross.state, "young"); assert.equal(b.line.subject, "crosses once adult"); assert.deepEqual(b.props.regions.cross.faces, []); assert.deepEqual([b.line.ok, b.line.dim, b.props.regions.cross.held], [`Pair ${m[0].name}`, true, true], "a young mibi's Cross is held before it is focused");
 });
@@ -123,7 +123,7 @@ test("Cross: a face a partner (an adult or an elder of the species), a partner o
 test("B3 Cross when every partner at home is family: the state kin, held like alone (Cross dimmed, not a live target), the context says why, the faces are in a held module; a partner who is not family makes it live again", () => {
   const w = world(); dock(w.st); S.seedSiblings(w.st, "S01", 31, w.settings); const [x, y] = w.st.mibis.slice(-2), sv = sv0();
   let b = build(w, sv, { focus: "cross", habId: x.id }); const C = b.props.regions.cross;
-  assert.deepEqual([C.state, C.held, C.faces.length > 0, b.line.ok, b.line.dim, b.line.subject, b.props.focus.targets.find((t) => t.id === "cross").enabled], ["kin", true, true, `Pair ${x.name}`, true, `its ${S.spName(x)} are all family`, false]);
+  assert.deepEqual([C.state, C.held, C.faces.length > 0, b.line.ok, b.line.dim, b.line.subject, b.props.focus.targets.find((t) => t.id === "cross").enabled], ["kin", true, true, `Pair ${x.name}`, true, `all ${S.spName(x)} are her family`, false]);
   assert.deepEqual(validate(b.props, schema), [], "kin validates against habitat.props.json");
   assert.deepEqual(b.held.cross.plate, [`${x.name}'s ${S.spName(x)} are all family`, "Bring a pod home from an expedition"], "the plate's two lines");
   S.seedPodFromGenome(w.st, podGenome(frameOf("S01"), 77), w.settings, T0); knownPod(S, w.st, w.st.tray.at(-1));
@@ -133,7 +133,7 @@ test("B3 Cross when every partner at home is family: the state kin, held like al
 
 test("Wild: shut (no armed state), its context from the rules (a young, a bonded, a carried mibi stays) and no price on the line: a release pays nothing", () => {
   const w = world(); dock(w.st); const m = mibis(w, 3), sv = sv0();
-  let b = build(w, sv, { focus: "wild" }); assert.equal(b.props.regions.wild.state, "shut"); assert.equal(b.line.ok, `Return ${m[0].name}`); assert.equal(b.line.price, undefined, "a release pays nothing"); assert.equal(b.line.subject, "leaves a pod of its line", "C13a"); assert.equal(b.props.regions.wild.held, false);
+  let b = build(w, sv, { focus: "wild" }); assert.equal(b.props.regions.wild.state, "shut"); assert.equal(b.line.ok, `Return ${m[0].name}`); assert.equal(b.line.price, undefined, "a release pays nothing"); assert.equal(b.line.subject, "leaves a pod of her line", "C13a"); assert.equal(b.props.regions.wild.held, false);
   m[0].born = w.st.turn; b = build(w, sv, { focus: "wild" }); assert.deepEqual([b.props.regions.wild.state, b.props.regions.wild.held, b.line.ok, b.line.dim], ["shut", false, `Return ${m[0].name}`, undefined], "C12a: a young mibi may be returned: not held");
   m[0].born = w.st.turn - 99; m[0].bonded = true; b = build(w, sv, { focus: "wild" }); assert.deepEqual([b.props.regions.wild.state, b.props.regions.wild.held, b.line.ok, b.line.dim, b.line.price, b.line.subject], ["held", true, `Return ${m[0].name}`, true, undefined, "a bonded mibi stays"], "the verb stays, dimmed"); assert.equal(b.props.focus.targets.find((t) => t.id === "wild").enabled, false);
 });
@@ -321,7 +321,7 @@ test("R6 the house rule on one mibi up close: a held module is drawn held before
 
 test("R6 the Return with its pod: the Wild context (C13a), the Return card's line for a grown (C13b) and a young mibi (C13c), the release plate (C13d, C13e)", () => {
   const w = world(); dock(w.st); const m = mibis(w, 3), sv = sv0();
-  assert.equal(build(w, sv, { focus: "wild" }).line.subject, "leaves a pod of its line");
+  assert.equal(build(w, sv, { focus: "wild" }).line.subject, "leaves a pod of her line");
   const card = (id) => { const ui = { panel: { screen: "habitat", id: "wildMibi", focus: "" }, hab: { id } }; return panelBuild({ st: w.st, sv, settings: w.settings, ui, jump: "arrival" }, panelSpec, frameSpec, podsSpec).cards.find((c) => c.id === "return"); };
   assert.equal(card(m[0].id).line, `${m[0].name}'s pod waits in the wild`); m[1].born = w.st.turn; assert.equal(card(m[1].id).line, `${m[1].name}'s pod comes once grown`); assert.equal(card(m[1].id).name, `Return ${m[1].name}`); assert.equal(card(m[1].id).cost, "", "the same card otherwise: no gain");
   let h = hostFor(w, sv, m[0].id); returnNow(h); assert.deepEqual(h.said, [`${m[0].name} goes back to the meadow\nLook for her pod in two turns`], "C13d");

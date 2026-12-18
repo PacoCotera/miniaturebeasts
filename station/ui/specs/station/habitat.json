@@ -774,7 +774,7 @@
   "residentContext": "{a} {stage} {species}",
   "residentContextBonded": "a bonded {stage} {species}",
   "residentContextExamples": ["an adult Loika", "a young Loika", "an elder Loika"],
-  "painting": "its painting is on its way",
+  "painting": "her painting is on its way",
   "offline": "waiting for a signal",
   "shut": {
    "portrait": "portraits are not open yet",
@@ -817,7 +817,7 @@
   "noPartner": "no {Species} to pair with",
   "crossLater": "crosses once adult",
   "wild": "Return {name}",
-  "wildContext": "leaves a pod of its line",
+  "wildContext": "leaves a pod of her line",
   "wildBlocks": {"bonded": "a bonded mibi stays", "withYou": {"docked": "ready to go exploring", "away": "out exploring"}, "waiting": "goes at the next dock", "last": "your last mibi at home stays", "tucked": "on your land · bring her back first"},
   "wildPlates": {"bonded": ["A bond is for good", "{name} stays with you"], "waiting": ["{name} goes at the next dock"], "last": ["Your last mibi at home stays"], "tucked": ["She is on your land", "Bring her back first"]},
   "chips": {"see": "See {Room}", "own": "its home room", "move": "Move {name} here", "placesFree": "{Room}: {n} places free", "oneFree": "{Room}: one place free", "noPlace": "{Room}: no place free"},
@@ -853,8 +853,8 @@
   "names": "every box that sets a name holds ten of the widest letter at its size: 160 px at 16, 200 at 20, 296 at 28 (NAME_MAX 10); a name is never clipped",
   "note": "the frame's zones (station-layouts.md, The frame): a verb phrase of four words or fewer for the action, a label of six words or fewer for the context; no dot-joined parts; \"Again: …\" is the arm's wording on every screen",
   "partnersRule": "n counts only the partners that can be picked (not carried: a carried mibi is never picked as a partner, docked or away)",
-  "crossAway": "all its kind are with you",
-  "allFamily": "its {Species} are all family",
+  "crossAway": "all her kind are with you",
+  "allFamily": "all {Species} are her family",
   "allFamilyPlate": ["{name}'s {Species} are all family", "Bring a pod home from an expedition"],
   "allFamilyPod": "A {Species} pod at home can cross with {name}",
   "measuredOut": "16 px, the face's metrics: subjectTraveller and travellerContext docked 161, away 99, in the context's 208; travellerPlate 321 and 263 docked, 259 and 348 away, in the plate's 608 (a name as Mmmmmmmmmm); crossAway 184, noPose 126, noPlace 129, all in the context's 208"
