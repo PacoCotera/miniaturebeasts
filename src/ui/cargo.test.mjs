@@ -4,6 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CONFIRM } from '../data/codes.mjs';
 import { game_new } from '../state/game.mjs';
+import { cassette_set, cassette_take } from '../state/cassette.mjs';
+import { CASSETTE_PIC_W, CASSETTE_PIC_H } from '../data/cassette.mjs';
+import { SCREEN_H } from '../data/walk.mjs';
 import {
   cargo_open, cargo_open_end, cargo_close, cargo_is_open, cargo_is_end, cargo_key, cargo_build, cargo_hide, cargo_show, CASE_LOG, CASE_RIDING,
 } from './cargo.mjs';
@@ -102,4 +105,23 @@ test('off the left edge the pad turns to the Log, off the right edge to Riding',
   for (let k = 0; k < 40 && page === 0; k++) page = cargo_key(game, ACT_RIGHT);
   assert.equal(page, CASE_RIDING);
   cargo_hide();
+});
+
+// The places an on-screen picture is put at while the Case is shown for `game`.
+function shown_at(game) {
+  const from = log.length;
+  cargo_open();
+  cargo_show(new Uint8Array(450 * 600), hart, art, game, 4);
+  return log.slice(from).filter((call) => call.name === 'obj_set_pos' && call.args[2] < SCREEN_H)
+    .map((call) => call.args[1] + ',' + call.args[2]);
+}
+
+test('a cassette in the satchel puts its 18 x 24 card picture, centred, in the place after the stacks', () => {
+  assert.equal(CASSETTE_PIC_W + 'x' + CASSETTE_PIC_H, '18x24');
+  const none = shown_at(game_new());
+  const game = game_new();
+  cassette_set(game.cassette, [{ owner: 0, looks: ['tuft'], rare: true }]);
+  cassette_take(game.cassette, 0);
+  const held = shown_at(game);
+  assert.equal(held.filter((at) => !none.includes(at)).length, 1);
 });
