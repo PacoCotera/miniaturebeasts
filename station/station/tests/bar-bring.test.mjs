@@ -19,6 +19,8 @@ test("in an open care moment the ring never enters the bar; once it ends it does
   const h = host("habitat", "list"); h.ui.hab = { care: { moment: {}, heldSince: null } };
   assert.equal(enterBar(h, "habitat", "resident"), false);
   assert.equal(h.ui.bar, null);
-  h.ui.hab.care = null;
+  h.ui.hab.care.moment.done = true;   // the ring is full: the finished card, the moment has ended
+  assert.equal(enterBar(h, "habitat", "resident"), true);
+  h.ui.bar = null; h.ui.hab.care = null;
   assert.equal(enterBar(h, "habitat", "resident"), true);
 });
