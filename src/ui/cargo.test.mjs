@@ -112,7 +112,8 @@ function shown_at(game) {
   const from = log.length;
   cargo_open();
   cargo_show(new Uint8Array(450 * 600), hart, art, game, 4);
-  return log.slice(from).filter((call) => call.name === 'obj_set_pos' && call.args[2] < SCREEN_H).map((call) => call.args[1] + ',' + call.args[2]);
+  return log.slice(from).filter((call) => call.name === 'obj_set_pos' && call.args[2] < SCREEN_H)
+    .map((call) => call.args[1] + ',' + call.args[2]);
 }
 
 test('a cassette in the satchel puts its 18 x 24 card picture, centred, in the place after the stacks', () => {

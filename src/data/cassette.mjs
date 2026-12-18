@@ -12,5 +12,5 @@ export const CASSETTE_CARRIED = 2;
 export const CASSETTE_HOME = 3;   // it went to the Station at a dock and waits there; the Companion keeps only that it did
 export const CASSETTE_CARD_LINES = 2 + CASSETTE_LOOKS_MAX + 1;   // the card: title, whose bed, a line a look, what ✓ does
 export const CASSETTE_NONE = -1;          // no cassette: no card is open, no cassette in front
-export const CASSETTE_PIC_W = 18;         // the Case slot's cassette picture, 18 x 24 (the HUD pack's hud/cassette_card_24 and the rare one), centred at 1x
+export const CASSETTE_PIC_W = 18;         // the Case slot's cassette picture, 18 x 24 (the HUD pack's cassette_card_24 and the rare one)
 export const CASSETTE_PIC_H = 24;

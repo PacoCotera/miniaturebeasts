@@ -272,7 +272,7 @@ function test_tools(ctx) {
       const game = ctx.play.game;
       cassette_set(game.cassette, [{ owner: 0, looks: words, rare }]); game_set_msg(game, MSG_CASSETTE_CARD, 0, 0); ctx.redraw();
     },
-    // the realm's set is rows [{ owner, looks, rare }], and each lies on its tile [x, y] (null: not laid); `carried` lists the ones in the satchel
+    // the realm's set is rows [{ owner, looks, rare }], each on its tile [x, y] (null: not laid); `carried` lists those in the satchel
     // of the place the explorer is in, as the rule lays one at its owner's bed
     cassettes: (rows, tiles, carried = []) => {
       const game = ctx.play.game;
