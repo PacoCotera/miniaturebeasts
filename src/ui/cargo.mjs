@@ -28,7 +28,7 @@ import { bar_make, image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_SOIL,
 import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_clip, type_w } from './type.mjs';
-import { HUD_SUPPLY2, HUD_SUPPLY2_AT, HUD_CASSETTE, HUD_CASSETTE_RARE } from '../data/hud.mjs';
+import { HUD_SUPPLY2, HUD_SUPPLY2_AT, HUD_CASSETTE_CARD, HUD_CASSETTE_CARD_RARE } from '../data/hud.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
 import { WORD_CASE_PAGES } from '../data/log-words.mjs';
 import { tabs_show, tabs_hide, face_day_make, face_day_show, FACE_CASE } from './case-tabs.mjs';
@@ -191,10 +191,10 @@ export function cargo_build(hud, day_dscs) {
     obj.supply_icon[i] = image_make(root, hud[HUD_SUPPLY2[i]].dsc, 0, SCREEN_H);
     obj.supply_count[i] = label_type(root, COL_SOIL, 0);
   }
-  obj.cassette_dsc = [hud[HUD_CASSETTE].dsc, hud[HUD_CASSETTE_RARE].dsc];   // by the cassette's rare flag
+  obj.cassette_dsc = [hud[HUD_CASSETTE_CARD].dsc, hud[HUD_CASSETTE_CARD_RARE].dsc];   // by the cassette's rare flag
   for (let i = 0; i < SATCHEL; i++) {
     obj.sample_word.push(label_type(root, COL_SOIL, 0)); obj.sample_count.push(label_type(root, COL_SOIL, 0));
-    obj.sample_icon.push(image_make(root, hud[HUD_CASSETTE].dsc, 0, SCREEN_H));   // a cassette's, in the places the samples leave
+    obj.sample_icon.push(image_make(root, hud[HUD_CASSETTE_CARD].dsc, 0, SCREEN_H));   // a cassette's, in the places the samples leave
   }
   obj.fruit_word = label_type(root, COL_SOIL, 0);
   cargo_hide();
