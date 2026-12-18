@@ -82,7 +82,7 @@ export const sameAsConfirm = (m, plan) => plan.act === "close" && m.ui.screen ==
 export function cuesOf(m) {
   if (held(m)) return [];
   const out = []; for (const key of KEYS) {
-    if (m.ui.carry?.key === key) { const word = m.specs?.frame?.strings?.answer?.rooms?.[key]; if (word) out.push({ key, room: ROOM_MARK[key], word, second: true }); continue; }   // the key just carried: a second tap is its room's top; its cue is the room's name in mist, the first thing dropped when the line is full
+    if (m.ui.carry?.key === key) { const word = m.specs?.frame?.strings?.answer?.rooms?.[key]; if (word && word !== originWord(m)) out.push({ key, room: ROOM_MARK[key], word, second: true }); continue; }   // the key just carried: a second tap is its room's top; its cue is the room's name in mist (dropped when ← already says that word: originWord), the first thing dropped when the line is full
     const c = carryPlan(m, key); if (c && !sameAsConfirm(m, c)) out.push({ key, room: ROOM_MARK[key], word: c.word }); }
   return out;
 }

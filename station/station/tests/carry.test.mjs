@@ -38,3 +38,9 @@ test("a species on the Library: green Visit its mibi up close; blue and purple c
   key(h, "habitat"); assert.deepEqual([h.went.at(-1), h.ui.hab.id], ["habitat", m.id]); press(h, "back"); assert.equal(h.went.at(-1), "library");
   key(h, "library"); assert.equal(h.ui.carry, null, "nothing to carry: the top");
 });
+test("the second-tap cue is dropped when ← already says its word, kept when the words differ", () => {
+  const m = (from) => { const h = host(world()); h.specs = { frame: { strings: { answer: { rooms: { habitat: "Vivarium" } }, titles: { vivarium: "Vivarium", home: "Home" } } } }; h.ui.screen = "library.species"; h.ui.carry = { key: "habitat", from: { screen: from }, to: "library.species" }; return h; };
+  assert.equal(originWord(m("vivarium")), "Vivarium");
+  assert.deepEqual(cuesOf(m("vivarium")).filter((c) => c.second), [], "way back says Vivarium: no second Vivarium");
+  assert.deepEqual(cuesOf(m("home")).filter((c) => c.second).map((c) => c.word), ["Vivarium"], "way back says Home: the cue stays");
+});
