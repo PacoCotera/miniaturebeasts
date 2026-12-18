@@ -14,3 +14,11 @@ test("on the Bring back step the ring never enters the bar; on the Settings list
   assert.equal(enterBar(list, "settings", "row"), true);
   assert.equal(list.ui.bar.focus, "row");
 });
+
+test("in an open care moment the ring never enters the bar; once it ends it does", () => {
+  const h = host("habitat", "list"); h.ui.hab = { care: { moment: {}, heldSince: null } };
+  assert.equal(enterBar(h, "habitat", "resident"), false);
+  assert.equal(h.ui.bar, null);
+  h.ui.hab.care = null;
+  assert.equal(enterBar(h, "habitat", "resident"), true);
+});

@@ -2,11 +2,12 @@
 // enterBar: the ring goes up from the screen's focus `id` (said on face screen `msgScreen`) onto the cog; the place it left is kept
 // in ui.bar until a key or a finger takes the ring away or the screen changes (game.mjs goScreen). Leaving puts the ring back on
 // exactly that item. The cog's ✓ and a tap open Settings; in Settings they do nothing.
-// Not on Idle, under a panel, or on a screen that draws no bar (ui.barOn, set by core.mjs with every screen's props).
+// Not on Idle, under a panel, in an open care moment, or on a screen that draws no bar (ui.barOn, set by core.mjs with every screen's props).
 export function enterBar(host, msgScreen, id) {
   if (host.ui.idle || host.ui.panel || !host.ui.barOn) return false;
   const bring = host.ui.screen === "settings" && host.ui.settings?.mode === "bring";   // the Bring back step: its held ✓ stays on the panel
   if (bring) return false;
+  if (host.ui.screen === "habitat" && host.ui.hab?.care) return false;   // a care moment is open: the ring stays on her, ✓ only holds
   host.ui.bar = { screen: host.ui.screen, msgScreen, focus: id };
   return true;
 }
