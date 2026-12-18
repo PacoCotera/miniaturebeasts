@@ -144,7 +144,7 @@ test("Portrait: none, held, its portrait on the way, portrayed; the context name
   assert.equal(st(), "none"); assert.equal(line().subject, "an expedition earns one"); w.st.welcomeGiven = true; assert.equal(line().subject, "research earns the next"); w.st.welcomeGiven = false;
   w.st.sitting = { source: "dev", key: null, at: 0 }; assert.equal(st(), "held"); assert.equal(line().subject, "no pose seen yet"); assert.equal(build(w, sv, { focus: "portrait" }).props.focus.targets.find((t) => t.id === "portrait").enabled, false);
   m[0].habits = ["calm"]; m[0].walked = ["wood"]; m[0].places = ["wood"]; const l = line(); assert.equal(l.ok, `Portray ${m[0].name}`); assert.equal(l.subject, spec.strings.portrayContext, "a mibi that has seen a pose and been to a place may sit: the door is open"); assert.equal(build(w, sv, { focus: "portrait" }).props.focus.targets.find((t) => t.id === "portrait").enabled, true);
-  m[0].portrait = { state: "painting" }; assert.equal(st(), "painting"); assert.equal(line().subject, "its portrait is on its way"); m[0].portrait = { state: "delivered" }; assert.equal(st(), "portrayed"); assert.equal(line().subject, "already portrayed");
+  m[0].portrait = { state: "painting" }; assert.equal(st(), "painting"); assert.equal(line().subject, "her portrait is on its way"); m[0].portrait = { state: "delivered" }; assert.equal(st(), "portrayed"); assert.equal(line().subject, "already portrayed");
 });
 
 test("Portrait ✓ on a ready crate (the Bay is gone): the card is live, ✓ opens the crate here, the plate says her portrait has come, the card is portrayed and nothing waits any more", () => {
@@ -157,7 +157,7 @@ test("Portrait ✓ on a ready crate (the Bay is gone): the card is live, ✓ ope
   assert.deepEqual(h.said, [`${m[0].name}'s portrait has come`]); assert.equal(m[0].portrait.state, "delivered"); assert.equal(w.st.sittingCrates.length, 0);
   assert.equal(build(w, sv, { focus: "portrait" }).props.regions.portrait.state, "portrayed"); assert.equal(S.need(w.st, sv, w.settings, {}, T.readyPortraitName(w.st, w.settings, T0)).text, "", "nothing waits");
   m[0].portrait = { state: "painting", crate: "sit2", start: T0 }; w.st.sittingCrates.push({ id: "sit2", mibiId: m[0].id, pose: "calm", place: "wood", start: T0, source: "x", painted: false, opened: false }); w.settings.paintPortraits = true;
-  assert.equal(build(w, sv, { focus: "portrait" }).line.dim, true, "still filling: held, its portrait is on its way");
+  assert.equal(build(w, sv, { focus: "portrait" }).line.dim, true, "still filling: held, her portrait is on its way");
 });
 
 test("Portrait picture: \"\" for none, held, painting and portrayed with no digest; portrait:<d16>:40x30 once a digest is kept (not the mibi's id, not the genome's); an old save normalizes unchanged and gives \"\"", () => {
@@ -324,8 +324,8 @@ test("R6 the Return with its pod: the Wild context (C13a), the Return card's lin
   assert.equal(build(w, sv, { focus: "wild" }).line.subject, "leaves a pod of its line");
   const card = (id) => { const ui = { panel: { screen: "habitat", id: "wildMibi", focus: "" }, hab: { id } }; return panelBuild({ st: w.st, sv, settings: w.settings, ui, jump: "arrival" }, panelSpec, frameSpec, podsSpec).cards.find((c) => c.id === "return"); };
   assert.equal(card(m[0].id).line, `${m[0].name}'s pod waits in the wild`); m[1].born = w.st.turn; assert.equal(card(m[1].id).line, `${m[1].name}'s pod comes once grown`); assert.equal(card(m[1].id).name, `Return ${m[1].name}`); assert.equal(card(m[1].id).cost, "", "the same card otherwise: no gain");
-  let h = hostFor(w, sv, m[0].id); returnNow(h); assert.deepEqual(h.said, [`${m[0].name} goes back to the meadow\nLook for its pod in two turns`], "C13d");
-  h = hostFor(w, sv, m[1].id); returnNow(h); assert.deepEqual(h.said, [`${m[1].name} goes back to the meadow\n${m[1].name} grows up in its place\nbefore it leaves a pod`], "C13e"); assert.ok(m[1].released);
+  let h = hostFor(w, sv, m[0].id); returnNow(h); assert.deepEqual(h.said, [`${m[0].name} goes back to the meadow\nLook for her pod in two turns`], "C13d");
+  h = hostFor(w, sv, m[1].id); returnNow(h); assert.deepEqual(h.said, [`${m[1].name} goes back to the meadow\n${m[1].name} grows up in her place\nbefore she leaves a pod`], "C13e"); assert.ok(m[1].released);
   assert.equal(w.st.sheds.length, 2, "both leave a shed record"); assert.equal(spec.strings.wildBlocks.young, undefined, "C12a: the young row retires");
 });
 
