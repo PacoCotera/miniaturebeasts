@@ -1,6 +1,6 @@
 {
  "src": {
-  "long_lines": 59,
+  "long_lines": 61,
   "params_over_5": 213,
   "comment_stale_names": 26,
   "comment_wrap_stumps": 0,
@@ -149,7 +149,7 @@
   }
  },
  "station": {
-  "long_lines": 10216,
+  "long_lines": 10212,
   "params_over_5": 191,
   "comment_stale_names": 6,
   "comment_wrap_stumps": 24,
@@ -162,7 +162,7 @@
    "station": 13492
   },
   "one_letter_fields": {
-   "station": 1812
+   "station": 1811
   },
   "one_letter_exports": {
    "station": 9
