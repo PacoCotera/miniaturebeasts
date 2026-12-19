@@ -54,5 +54,17 @@ export const TUIKIS_DRINK_FRAMES = [
   { name: 'drink-3', sign: 'c4d6489e2b',
     sha256: '4b32b57945f01b2b6d1e4945dd091f45d958b38d064db1be60cd2c333871b8b9' },
 ];
+// Her flee (4, her scuttle: gathered, reaching, gathered, reaching; slots pixel/tuikis-game/flee-0..3).
+export const TUIKIS_FLEE_FRAMES = [
+  { name: 'flee-0', sign: '615e7dd333',
+    sha256: '69c2099244941d3b180e894c3415cc6781c755b76e5d81639cca53e531467626' },
+  { name: 'flee-1', sign: '20ffa7329c',
+    sha256: 'aef0cc72415a10b5d1dbbbb7c0eb4f46ffb3ac4606eb004fafb1e5590d480b5b' },
+  { name: 'flee-2', sign: 'b66c5b21c7',
+    sha256: 'c6973df49276f56406875b4987639d50f91f5da6fb74252f4ccac8192d7e81d3' },
+  { name: 'flee-3', sign: '42a2be8c6e',
+    sha256: '8e5c0e006f2cc6d457bb3ee979ea3b13765d850f73540c0babc410877ce6c690' },
+];
+export const TUIKIS_FLEE_FOLDER = 'tools/credit-runner/runs/tuikis-flee-frames-3/frames/';
 export const TUIKIS_DRINK_FOLDER = 'tools/credit-runner/runs/tuikis-drink-frames-2/frames/';
 export const TUIKIS_EAT_SLEEP_FOLDER = 'tools/credit-runner/runs/tuikis-eat-sleep-frames-1/sel/';

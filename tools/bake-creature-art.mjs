@@ -35,6 +35,7 @@ import { CREATURE_ROWS } from '../src/data/creatures.mjs';
 import { grade, GRADES } from '../parity/bake-day-light.mjs';
 import {
   TUIKIS_FRAMES, TUIKIS_FOLDER, TUIKIS_EAT_FRAMES, TUIKIS_SLEEP_FRAMES, TUIKIS_EAT_SLEEP_FOLDER, TUIKIS_DRINK_FRAMES, TUIKIS_DRINK_FOLDER,
+  TUIKIS_FLEE_FRAMES, TUIKIS_FLEE_FOLDER,
 } from './bake-tuikis-frames.mjs';
 import {
   RUPAR_FRAMES, RUPAR_FOLDER, RUPAR_EAT_FRAMES, RUPAR_SLEEP_FRAMES, RUPAR_EAT_FOLDER, RUPAR_SLEEP_FOLDER, RUPAR_MINI, RUPAR_MINI_FOLDER,
@@ -48,7 +49,7 @@ const SIZE = 32;
 const MINI_SIZE = 12;
 const options = {
   ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', azkon_mini: '', untuva: '', tuikis: '', tuikis_eat_sleep: '',
-  tuikis_drink: '', flee: '', rupar: '', rupar_eat: '', rupar_sleep: '', rupar_mini: '',
+  tuikis_drink: '', tuikis_flee: '', flee: '', rupar: '', rupar_eat: '', rupar_sleep: '', rupar_mini: '',
   untuva_eat: '', untuva_sleep: '', azkon_sleep: '', azkon_eat: '', check: false,
 };
 for (let i = 2; i < process.argv.length; i++) {
@@ -65,6 +66,7 @@ for (let i = 2; i < process.argv.length; i++) {
   else if (process.argv[i] === '--tuikis-eat-sleep') options.tuikis_eat_sleep = process.argv[++i];
   else if (process.argv[i] === '--flee') options.flee = process.argv[++i];
   else if (process.argv[i] === '--tuikis-drink') options.tuikis_drink = process.argv[++i];
+  else if (process.argv[i] === '--tuikis-flee') options.tuikis_flee = process.argv[++i];
   else if (process.argv[i] === '--rupar') options.rupar = process.argv[++i];
   else if (process.argv[i] === '--rupar-eat') options.rupar_eat = process.argv[++i];
   else if (process.argv[i] === '--rupar-sleep') options.rupar_sleep = process.argv[++i];
@@ -80,7 +82,7 @@ if (Object.entries(options).some(([name, value]) => name !== 'check' && !value))
     + '--eat <her eat frames folder>, --poses <her alert and shake frames folder> --azkon <the Azkon\'s frames folder>, '
     + '--azkon-mini <her signed mini\'s folder>, --untuva <the Untuva\'s game frames folder>, --tuikis <the Tuikis\'s game frames folder> '
     + '--tuikis-eat-sleep <the Tuikis\'s eat and sleep frames folder> '
-    + '--tuikis-drink <her drink frames folder> --flee <her flee frames folder> --rupar <the Rupar\'s game frames folder> '
+    + '--tuikis-drink <her drink frames folder> --flee <her flee frames folder> --tuikis-flee <the Tuikis\'s flee frames folder> --rupar <the Rupar\'s game frames folder> '
     + '--rupar-eat <her eat frames folder> --rupar-sleep <her sleep frames folder> --rupar-mini <her mini\'s folder> '
     + '--untuva-eat <her eat frames folder> '
     + '--untuva-sleep <her sleep frames folder> --azkon-sleep <the Azkon\'s sleep frames folder> '
@@ -204,6 +206,7 @@ const tuikis_files = TUIKIS_FRAMES.map((frame) => game_file(frame, options.tuiki
 const tuikis_eat_files = TUIKIS_EAT_FRAMES.map((frame) => game_file(frame, options.tuikis_eat_sleep, tuikis_kind.frames[0]));
 const tuikis_sleep_files = TUIKIS_SLEEP_FRAMES.map((frame) => game_file(frame, options.tuikis_eat_sleep, tuikis_kind.frames[0]));
 const tuikis_drink_files = TUIKIS_DRINK_FRAMES.map((frame) => game_file(frame, options.tuikis_drink, tuikis_kind.frames[0]));
+const tuikis_flee_files = TUIKIS_FLEE_FRAMES.map((frame) => game_file(frame, options.tuikis_flee, tuikis_kind.frames[0]));
 const rupar_files = RUPAR_FRAMES.map((frame) => game_file(frame, options.rupar, rupar_kind.frames[0]));
 const rupar_eat_files = RUPAR_EAT_FRAMES.map((frame) => game_file(frame, options.rupar_eat, rupar_kind.frames[0]));
 const rupar_sleep_files = RUPAR_SLEEP_FRAMES.map((frame) => game_file(frame, options.rupar_sleep, rupar_kind.frames[0]));
@@ -444,6 +447,7 @@ const curl_made = [
   ...game_of('alert-').map((frame, i) => game_row(frame, 'loika_alert_' + i, POSE_FOLDER)),
   ...game_of('shake-').map((frame, i) => game_row(frame, 'loika_shake_' + i, POSE_FOLDER)),
   ...game_of('flee-').map((frame, i) => game_row(frame, 'loika_flee_' + i, FLEE_FOLDER)),
+  ...tuikis_flee_files.map((frame, i) => game_row(frame, 'tuikis_flee_' + i, TUIKIS_FLEE_FOLDER)),
   ...untuva_eat_files.map((frame, i) => game_row(frame, 'untuva_eat_' + i, UNTUVA_EAT_FOLDER)),
   ...untuva_sleep_files.map((frame, i) => game_row(frame, 'untuva_curl_' + i, UNTUVA_SLEEP_FOLDER)),
   ...azkon_sleep_files.map((frame, i) => game_row(frame, 'azkon_curl_' + i, AZKON_SLEEP_FOLDER)),

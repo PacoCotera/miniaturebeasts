@@ -81,21 +81,23 @@ test('a shaking wild one jiggles a pixel aside sixteen times a second, a still o
   }
 });
 
-test('a Loika dashing in ST_FLEE shows her four flee frames, 100 ms each, only while she slides: stopped, still or with less motion she shows none', () => {
-  const dash = one(SP_LOIKA, ST_FLEE);
-  const fx = fx_new();
-  wild_sync(fx, dash.g, 0, 1);
-  assert.equal(wild_pose(fx, dash.g, 0, 1000, 1).flee, -1, 'standing');
-  game_cr_move(dash.g, 0, 6, 4, 1);
-  wild_sync(fx, dash.g, 2000, 1);
-  assert.equal(wild_pose(fx, dash.g, 0, 2000, 1).flee, Math.floor(2000 / 100) % 4);
-  assert.equal(wild_pose(fx, dash.g, 0, 2100, 1).flee, Math.floor(2100 / 100) % 4);
-  assert.equal(wild_pose(fx, dash.g, 0, 2000, 0).flee, -1, 'less motion');
-  assert.equal(wild_pose(fx, dash.g, 0, 2400, 1).flee, -1, 'her slide is over');
-  const walk = one(SP_LOIKA, ST_IDLE);
-  const fx_walk = fx_new();
-  wild_sync(fx_walk, walk.g, 0, 1);
-  game_cr_move(walk.g, 0, 6, 4, 1);
-  wild_sync(fx_walk, walk.g, 2000, 1);
-  assert.equal(wild_pose(fx_walk, walk.g, 0, 2000, 1).flee, -1, 'a walk is not a dash');
+test('a Loika or a Tuikis fleeing in ST_FLEE shows her four flee frames, 100 ms each, only while she slides: stopped, still or with less motion she shows none', () => {
+  for (const sp of [SP_LOIKA, SP_TUIKIS]) {
+    const dash = one(sp, ST_FLEE);
+    const fx = fx_new();
+    wild_sync(fx, dash.g, 0, 1);
+    assert.equal(wild_pose(fx, dash.g, 0, 1000, 1).flee, -1, 'standing');
+    game_cr_move(dash.g, 0, 6, 4, 1);
+    wild_sync(fx, dash.g, 2000, 1);
+    assert.equal(wild_pose(fx, dash.g, 0, 2000, 1).flee, Math.floor(2000 / 100) % 4);
+    assert.equal(wild_pose(fx, dash.g, 0, 2100, 1).flee, Math.floor(2100 / 100) % 4);
+    assert.equal(wild_pose(fx, dash.g, 0, 2000, 0).flee, -1, 'less motion');
+    assert.equal(wild_pose(fx, dash.g, 0, 2400, 1).flee, -1, 'her slide is over');
+    const walk = one(sp, ST_IDLE);
+    const fx_walk = fx_new();
+    wild_sync(fx_walk, walk.g, 0, 1);
+    game_cr_move(walk.g, 0, 6, 4, 1);
+    wild_sync(fx_walk, walk.g, 2000, 1);
+    assert.equal(wild_pose(fx_walk, walk.g, 0, 2000, 1).flee, -1, 'a walk is not a dash');
+  }
 });
