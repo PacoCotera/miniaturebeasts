@@ -24,3 +24,33 @@ export const RUPAR_FRAMES = [
     sha256: '2311d9acb59d5c4cc1a3359cb3f25d2e8dd5edeaa41ea5929f75c81e412eb148' },
 ];
 export const RUPAR_FOLDER = 'tools/credit-runner/runs/rupar-game-frames-2/sel/';
+// Her eat (4, one a beat while she eats; eat-0 is idle-0's file and eat-3 the file of eat-1) and her sleep (4, one a beat while she lies
+// curled; sleep-2 is the file of sleep-1 and sleep-3 the file of sleep-0), signed the same way (slots pixel/rupar-game/eat-1, eat-2,
+// sleep-0 and sleep-1). A Rupar eats and sleeps only in these; her other poses keep her idle.
+export const RUPAR_EAT_FRAMES = [
+  { name: 'eat-0', sign: '37bd70d932',
+    sha256: 'b69e4f2b3db5d9250c5d4e9a663a8a153e4ac53d3b528c087fa7cc93ebf90707' },
+  { name: 'eat-1', sign: '87b73eae45',
+    sha256: 'ba003ab47909ead31b24578bc74961f2b4094cc390ceca2c303064445b21157a' },
+  { name: 'eat-2', sign: 'cdc84a2f30',
+    sha256: 'dcf766c09d9ea20b82d72202ac73c256349d20c9240955180f6f60707ff3b902' },
+  { name: 'eat-3', sign: '87b73eae45',
+    sha256: 'ba003ab47909ead31b24578bc74961f2b4094cc390ceca2c303064445b21157a' },
+];
+export const RUPAR_SLEEP_FRAMES = [
+  { name: 'sleep-0', sign: '22c9a69b13',
+    sha256: 'a6da5bb8e91a6799f6ba507a88dc795a16ea1ffd168125055a2847bf6a71d462' },
+  { name: 'sleep-1', sign: 'b0e58c6f0b',
+    sha256: '122af54d080fd2df02addfc7ef82c85e15d0efe39b833bf45879ccb7c545fff4' },
+  { name: 'sleep-2', sign: 'b0e58c6f0b',
+    sha256: '122af54d080fd2df02addfc7ef82c85e15d0efe39b833bf45879ccb7c545fff4' },
+  { name: 'sleep-3', sign: '22c9a69b13',
+    sha256: 'a6da5bb8e91a6799f6ba507a88dc795a16ea1ffd168125055a2847bf6a71d462' },
+];
+export const RUPAR_EAT_FOLDER = 'tools/credit-runner/runs/rupar-eat-frames-2/frames/';
+export const RUPAR_SLEEP_FOLDER = 'tools/credit-runner/runs/rupar-eat-sleep-frames-1/frames/';
+// The signs are the art ledger's ids. Her map mini (12 x 12, slot pixel/rupar-game/mini), her own colours only.
+export const RUPAR_MINI = {
+  name: 'mini_rupar', sign: '6c4dae5c0d', sha256: 'e5a3429db5a215e669c0eb56e187c8c20d0df907cd5805c0cef66ba1f2840c55',
+};
+export const RUPAR_MINI_FOLDER = 'tools/credit-runner/runs/rupar-mini-3/';

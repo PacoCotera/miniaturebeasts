@@ -8,7 +8,7 @@ import { dock_mibi_add } from '../state/dock.mjs';
 import { game_set_partner, game_partner_put, game_partner_stay } from '../state/partner.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { PARTNER_STAY } from '../data/partner.mjs';
-import { SP_LOIKA, SP_UNTUVA, SP_RUPAR } from '../data/species.mjs';
+import { SP_LOIKA, SP_UNTUVA } from '../data/species.mjs';
 
 function staying(kind) {
   const game = game_new();
@@ -30,6 +30,6 @@ test('a kind with no frames in the pack is not drawn', () => {
 test('at night she curls only if her kind has curl frames of its own, else she keeps her held frame', () => {
   assert.equal(partner_pose(staying(SP_LOIKA), true), POSE_CURL);
   assert.equal(partner_pose(staying(SP_UNTUVA), true), POSE_CURL);
-  assert.equal(partner_pose(staying(SP_RUPAR), true), POSE_WAIT);
+  assert.equal(partner_pose(staying(3), true), POSE_WAIT);   // kind 3 has no frames in the pack
   assert.equal(partner_pose(staying(SP_LOIKA), false), POSE_WATCH);
 });

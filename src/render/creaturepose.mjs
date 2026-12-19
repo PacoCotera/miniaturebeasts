@@ -1,6 +1,6 @@
-// Which baked picture a wild creature shows (world.mjs draws it): the Loika's, Untuva's and Tuikis's own eat and curled
+// Which baked picture a wild creature shows (world.mjs draws it): the Loika's, Untuva's, Tuikis's and Rupar's own eat and curled
 // frames, and the Azkon's curled frames.
-import { SP_LOIKA, SP_AZKON, SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
+import { SP_LOIKA, SP_AZKON, SP_UNTUVA, SP_TUIKIS, SP_RUPAR } from '../data/species.mjs';
 import { eat_lean_px, WILD_EAT_FRUIT_DROP } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
 import { pic_of, port_blit } from './blit.mjs';
@@ -9,10 +9,11 @@ import { TILE, APRON, FRUIT_W, FRUIT_H, FRUIT_GROUND_DX, FRUIT_GROUND_DY } from 
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { WILD_DRINK_LEAN_X, WILD_DRINK_LEAN_Y } from '../data/effects.mjs';
 
-// The eat frames of a kind: the Untuva's, the Tuikis's, the Azkon's or the Loika's.
+// The eat frames of a kind: the Untuva's, the Tuikis's, the Azkon's, the Rupar's or the Loika's.
 function eat_art(art, kind) {
   if (kind === SP_AZKON) return art.creature_azkon_eat;
   if (kind === SP_UNTUVA) return art.creature_untuva_eat;
+  if (kind === SP_RUPAR) return art.creature_rupar_eat;
   return kind === SP_TUIKIS ? art.creature_tuikis_eat : art.creature_eat;
 }
 
@@ -26,14 +27,15 @@ export function pose_or(art, pose, frame, kind) {
 
 // Does the kind have curled frames of its own (the others fall to the Loika's in curl_art, which is wrong for a partner)?
 export function curl_own(kind) {
-  return kind === SP_LOIKA || kind === SP_AZKON || kind === SP_TUIKIS || kind === SP_UNTUVA ? 1 : 0;
+  return kind === SP_LOIKA || kind === SP_AZKON || kind === SP_TUIKIS || kind === SP_UNTUVA || kind === SP_RUPAR ? 1 : 0;
 }
 
-// The curled frames of a sleeper: the saddled one's, the Untuva's, the Azkon's, the Tuikis's or the Loika's.
+// The curled frames of a sleeper: the saddled one's, the Untuva's, the Azkon's, the Tuikis's, the Rupar's or the Loika's.
 export function curl_art(art, kind, saddled) {
   if (saddled) return art.creature_saddled_curl;
   if (kind === SP_AZKON) return art.creature_azkon_curl;
   if (kind === SP_TUIKIS) return art.creature_tuikis_curl;
+  if (kind === SP_RUPAR) return art.creature_rupar_curl;
   return kind === SP_UNTUVA ? art.creature_untuva_curl : art.creature_curl;
 }
 

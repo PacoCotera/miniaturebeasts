@@ -23,7 +23,7 @@ import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
 import { game_cr_move, game_cr_state } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
-import { SP_TUIKIS, SP_AZKON } from '../data/species.mjs';
+import { SP_TUIKIS, SP_AZKON, SP_RUPAR } from '../data/species.mjs';
 import { ST_EAT, ST_ALERT, ST_SHAKE, ST_SEEK } from '../data/creatures.mjs';
 import { night_eat_set } from '../state/night.mjs';
 import { fruit_add, fruit_remove } from '../state/fruit.mjs';
@@ -324,6 +324,24 @@ test('an Azkon eating fruit beside her leans toward it (east 19, west 36) and sh
   game_cr_add(g, cr_spec({ id: 9, x: 6, y: 6, sp: SP_TUIKIS }));
   wild_sync(fx, g, 1000, 1);
   assert.deepEqual([fx.wild_eating, fx.wild_alerted], [0, 0]);
+});
+
+test('a Rupar eats in her four eat frames, once through in order, and has no alert or shake picture', () => {
+  const g = game_new();
+  game_cr_clear(g);
+  const eater = game_cr_add(g, cr_spec({ id: 1, x: 6, y: 6, sp: SP_RUPAR, st: ST_EAT }));
+  const alert = game_cr_add(g, cr_spec({ id: 2, x: 8, y: 8, sp: SP_RUPAR, st: ST_ALERT }));
+  const fx = fx_new();
+  wild_sync(fx, g, 5000, 1);
+  const eaten = [];
+  for (let t = 5000; t < 7500; t += 50) {
+    const eating = wild_pose(fx, g, eater, t, 1);
+    assert.deepEqual([eating.alert, eating.shake], [-1, -1]);
+    if (eaten[eaten.length - 1] !== eating.eat) eaten.push(eating.eat);
+    const other = wild_pose(fx, g, alert, t, 1);
+    assert.deepEqual([other.eat, other.alert, other.shake], [-1, -1, -1]);
+  }
+  assert.deepEqual(eaten, [0, 1, 2, 3], 'once through, in order, the last held');
 });
 
 test('two wild ones keep their own beat (id moves it on by 0.37 of a beat)', () => {

@@ -10,7 +10,7 @@ import { WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS } from '../data/effects.mjs';
 import { eat_lean, EAT_BITE } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
 import { HAB_CALM, HAB_SHAKE } from '../data/habit.mjs';
-import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON } from '../data/species.mjs';
+import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR } from '../data/species.mjs';
 
 export const MOTION_STILL = 0;
 export const MOTION_BOB = 1;
@@ -146,8 +146,8 @@ export function eat_marks(fx, slot, game, i, now) {
   ghost_note(fx, slot, pl, i);
 }
 
-// The species whose eat, alert or shake poses show (the Untuva, the Tuikis and the Azkon only eat and sleep).
-const WILD_ACT_SPECIES = [SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON];
+// The species whose eat, alert or shake poses show (the Untuva, the Tuikis, the Azkon and the Rupar only eat and sleep).
+const WILD_ACT_SPECIES = [SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR];
 
 // Her eat frame, and for an Azkon with a fruit beside her the lean toward it; her fruit shows from her first eat frame through the bite.
 function eat_pose(pose, sp, now) {
@@ -170,7 +170,7 @@ export function wild_acts(pose, game, i, since, now) {
   if (pose.game !== 1 || !WILD_ACT_SPECIES.includes(sp)) return;
   if (drinking_of(pl, i)) drink_frame(pose, pose.eat_at, now);
   else if (eating_of(pl, game, i)) eat_pose(pose, sp, now);
-  else if (sp !== SP_LOIKA) return;   // the Untuva, the Tuikis and the Azkon have eat and sleep frames; their other poses keep their idle
+  else if (sp !== SP_LOIKA) return;   // the Untuva, the Tuikis, the Azkon and the Rupar have eat and sleep frames; their other poses keep their idle
   else if (pl.cr_st[i] === ST_ALERT && since >= 0) pose.alert = alert_of(pose, since, now);
   else if (pose.motion !== 0 && wild_motion(pl, i) === MOTION_SHAKE) {
     pose.shake = Math.floor(now / WILD_SHAKE_MS) % CREATURE_SHAKE_FRAMES;

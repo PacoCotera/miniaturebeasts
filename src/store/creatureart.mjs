@@ -11,6 +11,7 @@ import {
   CREATURE_ENTRY_EAT, CREATURE_EAT_FRAMES, CREATURE_ENTRY_ALERT, CREATURE_ALERT_FRAMES, CREATURE_ENTRY_SHAKE, CREATURE_SHAKE_FRAMES,
   CREATURE_ENTRY_UNTUVA_EAT, CREATURE_ENTRY_UNTUVA_CURL, CREATURE_ENTRY_AZKON_CURL,
   CREATURE_ENTRY_TUIKIS_EAT, CREATURE_ENTRY_TUIKIS_CURL, CREATURE_ENTRY_TUIKIS_DRINK, CREATURE_DRINK_FRAMES,
+  CREATURE_ENTRY_RUPAR_EAT, CREATURE_ENTRY_RUPAR_CURL,
 } from '../data/creatures.mjs';
 import { PACK_CREATURE } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_pic_of, pack_table, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
@@ -49,7 +50,7 @@ function rows_whole(rows) {
 }
 
 // Every picture list the creature pack holds (the fields of art above that are lists of pictures).
-const ENTRY_AZKON_EAT = 118;   // the Azkon's four eat frames, after the Tuikis's drink (signed the same way): down, bite, bite held, up
+const ENTRY_AZKON_EAT = 119;   // the Azkon's four eat frames, after the Tuikis's drink (signed the same way): down, bite, bite held, up
 
 function pictures_all(pack) {
   return {
@@ -69,6 +70,8 @@ function pictures_all(pack) {
     tuikis_curl: pictures_of(pack, CREATURE_ENTRY_TUIKIS_CURL, CREATURE_CURL_FRAMES, CREATURE_SIZE),
     tuikis_drink: pictures_of(pack, CREATURE_ENTRY_TUIKIS_DRINK, CREATURE_DRINK_FRAMES, CREATURE_SIZE),
     azkon_eat: pictures_of(pack, ENTRY_AZKON_EAT, CREATURE_EAT_FRAMES, CREATURE_SIZE),
+    rupar_eat: pictures_of(pack, CREATURE_ENTRY_RUPAR_EAT, CREATURE_EAT_FRAMES, CREATURE_SIZE),
+    rupar_curl: pictures_of(pack, CREATURE_ENTRY_RUPAR_CURL, CREATURE_CURL_FRAMES, CREATURE_SIZE),
   };
 }
 
@@ -78,7 +81,7 @@ function pictures_all(pack) {
 // art.minis the minis, each a CREATURE_SIZE or CREATURE_MINI_SIZE square of palette numbers; art.curl the Loika's four sleeping frames;
 // art.untuva_eat and art.untuva_curl the Untuva's four eat and four curled frames, art.azkon_curl the Azkon's four curled frames,
 // art.tuikis_eat and art.tuikis_curl the Tuikis's four eat and four curled frames, art.tuikis_drink her three drink frames,
-// art.azkon_eat the Azkon's four eat frames,
+// art.azkon_eat the Azkon's four eat frames, art.rupar_eat and art.rupar_curl the Rupar's four eat and four curled,
 // art.eat her four eat frames, art.alert her two alert frames, art.shake her four shake frames,
 // art.saddled her saddled idle and step, art.saddled_curl her saddled curled frames; art.beats her 17 idle-beat pictures
 // (CREATURE_BEAT_* in data/creatures.mjs name where each beat's frames start);
