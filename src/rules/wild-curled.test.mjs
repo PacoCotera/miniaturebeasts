@@ -59,11 +59,18 @@ test('a Tuikis asleep at her bed is curled, as a Loika is', () => {
   assert.equal(wild_curled(s.g, s.i), 0);
 });
 
-test('a Loika whose sleep is not recorded is not curled, and a Rupar never is', () => {
+test('a Rupar asleep at her bed is curled, as a Loika is', () => {
+  const s = sleeper(SP_RUPAR);
+  assert.equal(wild_curled(s.g, s.i), 1);
+  game_cr_ease_set(s.g, s.i, EASE_UP, 0);
+  assert.equal(wild_curled(s.g, s.i), 0);
+});
+
+test('a Loika whose sleep is not recorded is not curled, and a kind with no curled frames never is', () => {
   const awake = sleeper(SP_LOIKA);
   awake.g.night.sleep[ID] = 0;
   assert.equal(wild_curled(awake.g, awake.i), 0);
-  const other = sleeper(SP_RUPAR);
+  const other = sleeper(3);
   assert.equal(wild_curled(other.g, other.i), 0);
 });
 

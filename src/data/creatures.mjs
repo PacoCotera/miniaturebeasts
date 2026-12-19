@@ -222,7 +222,7 @@ export const STIR_KEPT = -1;   // the stir's anchor of a kind with no routine: t
 // one, CREATURE_MINIS), the tables the page draws them through at dusk and at night, the colours the
 // walk palette lacked (the palette numbers they go at, and the colours as 0xRRGGBB), the first row of the Loika that is drawn (a table
 // of one number), and the four frames of the Loika asleep (the art director's signed game frames, drawn in place of her idle).
-export const CREATURE_MINIS = 4;
+export const CREATURE_MINIS = 5;
 export const CREATURE_CURL_FRAMES = 4;
 export const CREATURE_IDLE_FRAMES = 4;   // the Loika's idle frames, one a beat (the first frames of her row)
 export const CREATURE_WALK_FRAMES = 6;   // and her walk frames after them, one a half step
@@ -230,50 +230,53 @@ export const CREATURE_FRAMES = 50;
 export const CREATURE_ENTRY_ROWS = 0;
 export const CREATURE_ENTRY_FRAME = 1;
 export const CREATURE_ENTRY_MINI = 51;
-export const CREATURE_ENTRY_DUSK = 55;
-export const CREATURE_ENTRY_NIGHT = 56;
-export const CREATURE_ENTRY_EXTRA_AT = 57;
-export const CREATURE_ENTRY_EXTRA_COLOUR = 58;
-export const CREATURE_ENTRY_TOP = 59;
-export const CREATURE_ENTRY_CURL = 60;
+export const CREATURE_ENTRY_DUSK = 56;
+export const CREATURE_ENTRY_NIGHT = 57;
+export const CREATURE_ENTRY_EXTRA_AT = 58;
+export const CREATURE_ENTRY_EXTRA_COLOUR = 59;
+export const CREATURE_ENTRY_TOP = 60;
+export const CREATURE_ENTRY_CURL = 61;
 // The saddled Loika's four frames, after the plain ones: her idle (her step's first frame too), her step's second frame, and her two curled
 // frames (the reference's SADDLED_ART and CURLED_LOIKA.saddled), drawn in place of the plain ones when `wild_saddled` says so.
-export const CREATURE_ENTRY_SADDLED = 64;
+export const CREATURE_ENTRY_SADDLED = 65;
 export const CREATURE_SADDLED_FRAMES = 2;
 export const CREATURE_SADDLED_CURL_FRAMES = 2;
-export const CREATURE_ENTRY_SADDLED_CURL = 66;
+export const CREATURE_ENTRY_SADDLED_CURL = 67;
 // The Loika's 17 idle-beat pictures, after those (the reference's WILD_BEAT: its look and groom, each in the plain and the saddled
 // coat), in this order: the look's seven frames plain, the look's seven saddled, the groom's two plain, the groom's one saddled. The
 // slots are the places in art.beats (store/creatureart.mjs); the dusk and night tables are the ones of the other frames.
-export const CREATURE_ENTRY_BEAT = 68;
+export const CREATURE_ENTRY_BEAT = 69;
 export const CREATURE_BEATS = 17;
 export const CREATURE_BEAT_LOOK_PLAIN = 0;
 export const CREATURE_BEAT_LOOK_SADDLED = 7;
 export const CREATURE_BEAT_GROOM_PLAIN = 14;
 export const CREATURE_BEAT_GROOM_SADDLED = 16;
 // The Loika's four eat frames, after those (the art director's signed game frames, one a beat while she stands eating).
-export const CREATURE_ENTRY_EAT = 85;
+export const CREATURE_ENTRY_EAT = 86;
 export const CREATURE_EAT_FRAMES = 4;
 export const CREATURE_EAT_HEAD_DOWN = 2;   // the eat frame that shows the head down: held when she moves less
 // Her two alert frames and four shake frames, after those (signed the same way).
-export const CREATURE_ENTRY_ALERT = 89;
+export const CREATURE_ENTRY_ALERT = 90;
 export const CREATURE_ALERT_FRAMES = 2;
-export const CREATURE_ENTRY_SHAKE = 91;
+export const CREATURE_ENTRY_SHAKE = 92;
 export const CREATURE_SHAKE_FRAMES = 4;
 // The Untuva's four eat frames and four curled (sleep) frames, after those, signed the same way: one a beat while she eats or lies curled.
-export const CREATURE_ENTRY_UNTUVA_EAT = 95;
-export const CREATURE_ENTRY_UNTUVA_CURL = 99;
+export const CREATURE_ENTRY_UNTUVA_EAT = 96;
+export const CREATURE_ENTRY_UNTUVA_CURL = 100;
 // The Azkon's four curled (sleep) frames, after those.
-export const CREATURE_ENTRY_AZKON_CURL = 103;
+export const CREATURE_ENTRY_AZKON_CURL = 104;
 // The Tuikis's four eat frames and four curled (sleep) frames, after those, signed the same way.
-export const CREATURE_ENTRY_TUIKIS_EAT = 107;
-export const CREATURE_ENTRY_TUIKIS_CURL = 111;
+export const CREATURE_ENTRY_TUIKIS_EAT = 108;
+export const CREATURE_ENTRY_TUIKIS_CURL = 112;
 // The Tuikis's three drink frames, after those (signed the same way): down, low (held while she drinks), up.
-export const CREATURE_ENTRY_TUIKIS_DRINK = 115;
+export const CREATURE_ENTRY_TUIKIS_DRINK = 116;
 export const CREATURE_DRINK_FRAMES = 3;
 export const CREATURE_DRINK_LOW = 1;   // the drink frame that shows the head low: held while she drinks and when she moves less
 export const CREATURE_DRINK_UP = 2;
-export const CREATURE_ENTRIES = 122;
+// The Rupar's four eat frames and four curled (sleep) frames, after those, signed the same way.
+export const CREATURE_ENTRY_RUPAR_EAT = 123;
+export const CREATURE_ENTRY_RUPAR_CURL = 127;
+export const CREATURE_ENTRIES = 131;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops
