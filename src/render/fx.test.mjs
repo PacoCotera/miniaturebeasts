@@ -26,6 +26,7 @@ import { cr_spec } from '../state/creature-fixture.mjs';
 import { SP_TUIKIS, SP_AZKON, SP_RUPAR } from '../data/species.mjs';
 import { ST_EAT, ST_ALERT, ST_SHAKE, ST_SEEK, ST_IDLE } from '../data/creatures.mjs';
 import { eat_vector, near_code } from './eat-fruit.mjs';
+import { ghost_of } from './wild-motion.mjs';
 import { night_eat_set } from '../state/night.mjs';
 import { fruit_add, fruit_remove } from '../state/fruit.mjs';
 import { game_cr_fid, game_cr_face } from '../state/creature-turn.mjs';
@@ -314,7 +315,7 @@ test('an Azkon eating fruit beside her, from any of the eight tiles, plays her c
       const pose = wild_pose(fx, g, azkon, t, 1);
       assert.equal(pose.ghost, pose.eat >= 0 && pose.eat <= 1 ? near_code(dx, dy) : 0, 'her fruit lies on its tile until her bite');
       if (pose.eat >= 0) seen.push([pose.eat, pose.lean]);
-      if (t === 20500) assert.equal(wild_pose(fx, g, azkon, t, 0).lean, 1, 'less motion holds it');
+      if (t === 20520) assert.equal(wild_pose(fx, g, azkon, t, 0).lean, 1, 'less motion holds it');
     }
     assert.deepEqual([...new Set(seen.map((one) => one[0]))], [0, 1, 2, 3], 'her four frames once through, from her first');
     assert.equal(Math.max(...seen.map((one) => one[1])), 1);
@@ -513,4 +514,40 @@ test('the Azkon is drawn from her game frames, idle four and walk six, has her o
   game_cr_state(g, i, ST_EAT, 0);
   const eating = wild_pose(fx, g, i, 5000, 1);
   assert.deepEqual([eating.eat, eating.alert, eating.shake], [0, -1, -1]);
+});
+
+test('an Azkon who notices him inside her clip does not eat again; two fruits beside her: she leans to her own, or to none', () => {
+  const g = game_new();
+  game_cr_clear(g);
+  const azkon = game_cr_add(g, cr_spec({ id: 5, x: 6, y: 6, sp: SP_AZKON, st: ST_IDLE }));
+  const fx = fx_new();
+  wild_sync(fx, g, 100, 1);
+  fruit_add(game_here(g).fruit, 7, 6, 0);
+  wild_sync(fx, g, 20000, 1);
+  fruit_remove(game_here(g).fruit, 0);
+  game_cr_state(g, azkon, ST_EAT, 2);
+  const frames = [];
+  for (let t = 20000; t < 20000 + 5 * 417; t += 40) {
+    if (t === 20520) game_cr_state(g, azkon, ST_IDLE, 0);   // the rules end her meal at +500
+    if (t === 20920) game_cr_state(g, azkon, ST_ALERT, 0);   // she notices him at +900, inside her clip
+    wild_sync(fx, g, t, 1);
+    const pose = wild_pose(fx, g, azkon, t, 1);
+    frames.push([pose.eat, pose.ghost]);
+  }
+  const eats = frames.map((one) => one[0]);
+  assert.ok(eats.every((frame, k) => k === 0 || frame >= eats[k - 1] || frame < 0), 'her clip never starts again');
+  assert.ok(frames.every(([frame, ghost]) => ghost === 0 || frame <= 1), 'her fruit is drawn only up to the bite');
+  // two fruits beside her: her own (cr_fid) is the one she leans to; none of hers beside her, none
+  const h = game_new();
+  game_cr_clear(h);
+  const two = game_cr_add(h, cr_spec({ id: 6, x: 6, y: 6, sp: SP_AZKON, st: ST_IDLE }));
+  const fy = fx_new();
+  fruit_add(game_here(h).fruit, 5, 6, 0);
+  fruit_add(game_here(h).fruit, 6, 5, 0);
+  game_cr_fid(h, two, game_here(h).fruit.id[1]);
+  wild_sync(fy, h, 100, 1);
+  assert.equal(ghost_of(fy, 0), near_code(0, -1), 'her own fruit, not the first');
+  game_cr_fid(h, two, 99);
+  wild_sync(fy, h, 200, 1);
+  assert.equal(ghost_of(fy, 0), 0, 'none of hers beside her: no lean');
 });

@@ -126,19 +126,30 @@ export const fruit_put = (fx, slot, code) => {
 };
 export const ghost_of = (fx, slot) => (fx.wild_fruit[slot >> 3] >>> ((slot & 7) * 4)) & 15;
 function fruit_beside(pl, i) {
-  let code = 0;
   for (let k = 0; k < pl.fruit.count; k++) {
     const across = pl.fruit.x[k] - pl.cr_x[i], down = pl.fruit.y[k] - pl.cr_y[i];
     if (Math.abs(across) > 1 || Math.abs(down) > 1 || across === 0 && down === 0) continue;
-    if (code === 0 || pl.fruit.id[k] === pl.cr_fid[i]) code = near_code(across, down);
+    if (pl.fruit.id[k] === pl.cr_fid[i]) return near_code(across, down);
   }
-  return code;
+  return 0;   // none beside her is hers: she stands in her idle and leans to nothing
 }
 
 // Is an Azkon's clip still to play though the rules have ended her meal: she is standing where she ate, her clip has not run its time.
-function clip_kept(fx, slot, now) {
+export function clip_kept(fx, slot, now) {
   const stands = fx.wild_from_x[slot] === fx.wild_to_x[slot] && fx.wild_from_y[slot] === fx.wild_to_y[slot];   // a step ends her clip
   return stands && (fx.wild_eating & (1 << slot)) !== 0 && ghost_of(fx, slot) !== 0 && now - fx.wild_at[slot] < EAT_CLIP_MS;
+}
+
+// A creature turning alert starts her alert clock: her wild_at, unless she is still sliding (then the slide's start stands) or an
+// Azkon's eat clip is kept (her clip reads the same wild_at: it must not start again).
+export function alert_note(fx, slot, alert, now) {
+  const bit = 1 << slot;
+  if (!alert) fx.wild_alerted &= ~bit;
+  else if ((fx.wild_alerted & bit) === 0) {
+    fx.wild_alerted |= bit;
+    const stands = fx.wild_from_x[slot] === fx.wild_to_x[slot] && fx.wild_from_y[slot] === fx.wild_to_y[slot];
+    if (stands && !clip_kept(fx, slot, now)) fx.wild_at[slot] = now;
+  }
 }
 
 // An Azkon's slide is over once WILD_TWEEN_MS have passed: its ends meet, so her eat clock begins at her meal and not at her last step.
@@ -166,8 +177,9 @@ export function eat_marks(fx, slot, game, i, now) {
 const WILD_ACT_SPECIES = [SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR];
 
 // Her eat frame, and for an Azkon with a fruit beside her the lean toward it; her fruit shows from her first eat frame through the bite.
-function eat_pose(pose, sp, now) {
+function eat_pose(pose, sp, now, eating) {
   pose.eat = eat_frame(pose, pose.eat_at, now);
+  if (!eating) pose.dx = 0;   // her kept clip, after her meal (full): no jiggle
   if (sp !== SP_AZKON || pose.side === 0) return;
   eat_lean(pose, pose.eat_at, now);
   if (pose.eat > EAT_BITE) pose.ghost = 0;
@@ -188,7 +200,7 @@ export function wild_acts(pose, game, i, since, now) {
   const sp = pl.cr_sp[i];
   if (pose.game !== 1 || !WILD_ACT_SPECIES.includes(sp)) return;
   if (drinking_of(pl, i)) drink_frame(pose, pose.eat_at, now);
-  else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now);
+  else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now, eating_of(pl, game, i));
   else if (sp !== SP_LOIKA) return;   // the Untuva, the Tuikis, the Azkon and the Rupar have eat and sleep frames; their other poses keep their idle
   else if (pl.cr_st[i] === ST_ALERT && since >= 0) pose.alert = alert_of(pose, since, now);
   else if (pose.motion !== 0 && wild_motion(pl, i) === MOTION_SHAKE) {

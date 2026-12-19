@@ -10,7 +10,9 @@ import {
   BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, FLASH_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX,
   FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE, WILD_WALK_MS,
 } from '../data/effects.mjs';
-import { wild_motion, wild_steps, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, MOTION_BOB, MOTION_SHAKE } from './wild-motion.mjs';
+import {
+  wild_motion, wild_steps, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, alert_note, MOTION_BOB, MOTION_SHAKE,
+} from './wild-motion.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
@@ -325,16 +327,6 @@ export function fx_bump_dx(fx, now) {
 function wild_find(fx, id) {
   for (let i = 0; i < fx.wild_n; i++) if (fx.wild_id[i] === id) return i;
   return -1;
-}
-
-// A creature turning alert starts her alert clock: her wild_at, unless she is still sliding (then the slide's start stands).
-function alert_note(fx, slot, alert, now) {
-  const bit = 1 << slot;
-  if (!alert) fx.wild_alerted &= ~bit;
-  else if ((fx.wild_alerted & bit) === 0) {
-    fx.wild_alerted |= bit;
-    if (fx.wild_from_x[slot] === fx.wild_to_x[slot] && fx.wild_from_y[slot] === fx.wild_to_y[slot]) fx.wild_at[slot] = now;
-  }
 }
 
 // Each wild one of the place and where she stands: she slides from her last tile to the new in WILD_TWEEN_MS (the reference's tween of a
