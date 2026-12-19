@@ -17,6 +17,8 @@ import { makeMirror, mirrorAdapter } from "./mirror.mjs";
 import { restoredLine, wokeLine, dayWords } from "./views/words.mjs";
 import { listCopies, bringBack } from "./copies.mjs";
 import { listSleeping, putToSleep, wake } from "./sleeping.mjs";
+import { makeMove } from "./move.mjs";
+import { makeShellAsk } from "./sleep.mjs";
 
 export const G = { sv: null, st: null, settings: { ...S.DEFAULT_SETTINGS }, ready: false, resetting: false, saveFailed: false };
 export const FX = { msg: "", msgAt: -1e9, arr: null, id: null, read: null, mend: null, moment: null, crateIn: -1e9, wake: 0, transAt: -1e9, restAt: 0, stamp: null, hatch: null, meetId: null };
@@ -313,6 +315,32 @@ export function loadSettings() {
 }
 export function saveSettings(patch) { Object.assign(G.settings, patch || {}); if (G.settings.playtest) { changed(); return; }   /* the preset lasts the visit: never written to the settings key */ try { localStorage.setItem(S.DEV_KEY, JSON.stringify(G.settings)); } catch { /* in memory */ } changed(); }
 
+// Move your realm (move.mjs): taking the realm out as a file. The Companion's side (the page that frames the Station) signs it:
+// one ask of the page, op "file".
+let shellAsk = null;
+const asked = (op, fields) => {
+  if (globalThis.parent === globalThis) return Promise.resolve({ ok: false, why: "lifted" });   // not framed: nobody to sign
+  const hear = (fn) => addEventListener("message", (event) => {
+    if (event.origin === location.origin && event.source === parent) fn(event.data);
+  });
+  shellAsk ??= makeShellAsk({ post: (word) => parent.postMessage(word, location.origin), listen: hear });
+  return shellAsk.ask(op, fields);
+};
+// The browser saves the bytes as a file of this name (a link the page clicks); false when it cannot.
+function downloaded(name, bytes) {
+  try {
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" })), link = document.createElement("a");
+    link.href = url; link.download = name; document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000); return true;
+  } catch { return false; }
+}
+export const Move = makeMove({
+  store: { getItem: (key) => localStorage.getItem(key), setItem: (key, text) => localStorage.setItem(key, text) },
+  saveKey: () => saveKey(), companion: () => activeCompanion(), pubOf: (id) => C.trustedPub(store(), id), ask: asked, now: () => Date.now(),
+  seed: () => globalThis.crypto.getRandomValues(new Uint8Array(32)), download: downloaded,
+  docked: () => S.docked(G.st), flush: () => save(),
+});
+
 // --- screens ---
 const SCREENS = {};
 const screenListeners = new Set();
@@ -343,7 +371,7 @@ export function goScreen(name) {
   if (name === "habitat" && UI.hab.id != null) S.seeRoom(G.st, S.mibiById(G.st, UI.hab.id));   // one mibi up close: the room the whole last showed is its room
   if (fresh && name === "vivarium") UI.viv.f = null;
   if (fresh && name === "settings") {
-    Object.assign(UI.settings, { mode: "rows", what: "copies", row0: 0, pick: null, ret: null }); UI.settings.f = null;
+    Object.assign(UI.settings, { mode: "rows", what: "copies", row0: 0, win: 0, pick: null, ret: null, from: null }); UI.settings.f = null;
     refreshCopies(); refreshSleeping();
   }
   if (fresh && name === "vivarium" && was !== "habitat") { Object.assign(UI.viv, { view: "wall", page: 0, pin: null, last: null, sort: "room", filter: "all", pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0, pair: null }); }   // from anywhere the room view (the collection v2 design §1); back from up close or the pair screen, the view it left   // the way in reads only st.face.room; the ring on the mibi last seen up close if it is in that room, else the room's first resident, else its chip (vivarium.json focus.entry)

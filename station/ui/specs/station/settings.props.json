@@ -1,9 +1,9 @@
 {
- "$comment": "The props of Settings (lvgl-switch.md §2.1; settings.json): what views/settings-props.mjs gives the face, beside the frame's. The two rows of the unfinished realm sleep (sleeping, sleep) are there only while the developer setting realmSleep is on. Props name what, never where: each row's words and whether the sleep row is dimmed, the focused row's detail (its title, its blocks in order and its foot) and the focus targets by id; no rectangle, no colour, no measure.",
+ "$comment": "The props of Settings (lvgl-switch.md §2.1; settings.json): what views/settings-props.mjs gives the face, beside the frame's. The two rows of the unfinished realm sleep (sleeping, sleep) are there only while the developer setting realmSleep is on, and then six of the seven rows are shown at a time: row0 is the first shown, window says whether more lie above or below, and each row is given only while it is shown. Props name what, never where: each row's words and whether the sleep row is dimmed, the focused row's detail (its title, its blocks in order and its foot) and the focus targets by id; no rectangle, no colour, no measure.",
  "$defs": {
-  "row": {"type": "object", "required": ["sub"], "additionalProperties": false, "properties": {"sub": {"type": "string", "minLength": 1}}},
-  "target": {"type": "object", "required": ["id", "group"], "additionalProperties": false, "properties": {"id": {"enum": ["realm", "copies", "companion", "sleeping", "rest", "sleep", "copy0", "copy1", "copy2", "copy3", "copy4", "copy5", "copy6", "copy7", "copy8", "copy9", "bring"]}, "group": {"enum": ["realm", "copies", "companion", "sleeping", "rest", "sleep", "copy0", "copy1", "copy2", "copy3", "copy4", "copy5", "copy6", "copy7", "copy8", "copy9", "bring"]}}},
-  "block": {"type": "object", "required": ["kind", "text"], "additionalProperties": false, "properties": {"kind": {"enum": ["para", "facts", "label", "notice"]}, "text": {"type": "string", "minLength": 1}}}
+  "row": {"type": "object", "required": ["sub"], "additionalProperties": false, "properties": {"sub": {"type": "string", "minLength": 1}, "more": {"type": "string"}}},
+  "target": {"type": "object", "required": ["id", "group"], "additionalProperties": false, "properties": {"id": {"enum": ["realm", "copies", "move", "companion", "sleeping", "rest", "sleep", "copy0", "copy1", "copy2", "copy3", "copy4", "copy5", "copy6", "copy7", "copy8", "copy9", "bring"]}, "group": {"enum": ["realm", "copies", "move", "companion", "sleeping", "rest", "sleep", "copy0", "copy1", "copy2", "copy3", "copy4", "copy5", "copy6", "copy7", "copy8", "copy9", "bring"]}}},
+  "block": {"type": "object", "required": ["kind", "text"], "additionalProperties": false, "properties": {"kind": {"enum": ["para", "facts", "label", "notice", "keyrow"]}, "text": {"type": "string", "minLength": 1}}}
  },
  "type": "object",
  "required": ["state", "regions", "focus"],
@@ -17,12 +17,15 @@
    "properties": {
     "realm": {"$ref": "row"},
     "copies": {"$ref": "row"},
+    "move": {"$ref": "row"},
     "companion": {"$ref": "row"},
     "sleeping": {"$ref": "row"},
     "rest": {"$ref": "row"},
-    "sleep": {"type": "object", "required": ["sub", "dim"], "additionalProperties": false, "properties": {"sub": {"type": "string", "minLength": 1}, "dim": {"type": "boolean"}}},
+    "sleep": {"type": "object", "required": ["sub", "dim"], "additionalProperties": false, "properties": {"sub": {"type": "string", "minLength": 1}, "dim": {"type": "boolean"}, "more": {"type": "string"}}},
+    "row0": {"type": "integer", "minimum": 0},
+    "window": {"type": "object", "required": ["up", "down"], "additionalProperties": false, "properties": {"up": {"type": "string"}, "down": {"type": "string"}}},
     "list": {"type": "object", "required": ["rows", "up", "down"], "additionalProperties": false, "properties": {
-      "rows": {"type": "array", "minItems": 1, "maxItems": 10, "items": {"type": "object", "required": ["id", "title"], "additionalProperties": false, "properties": {"id": {"enum": ["copy0", "copy1", "copy2", "copy3", "copy4", "copy5", "copy6", "copy7", "copy8", "copy9"]}, "title": {"type": "string", "minLength": 1}}}},
+      "rows": {"type": "array", "minItems": 1, "maxItems": 10, "items": {"type": "object", "required": ["id", "title"], "additionalProperties": false, "properties": {"dim": {"type": "boolean"}, "id": {"enum": ["copy0", "copy1", "copy2", "copy3", "copy4", "copy5", "copy6", "copy7", "copy8", "copy9"]}, "title": {"type": "string", "minLength": 1}}}},
       "up": {"type": "string"}, "down": {"type": "string"}}},
     "wide": {"type": "boolean"},
     "detail": {
@@ -30,9 +33,9 @@
      "required": ["key", "title", "blocks", "foot"],
      "additionalProperties": false,
      "properties": {
-      "key": {"enum": ["realm", "copies", "companion", "sleeping", "rest", "sleep", "copy0", "copy1", "copy2", "copy3", "copy4", "copy5", "copy6", "copy7", "copy8", "copy9", "bring"]},
+      "key": {"enum": ["realm", "copies", "move", "companion", "sleeping", "rest", "sleep", "copy0", "copy1", "copy2", "copy3", "copy4", "copy5", "copy6", "copy7", "copy8", "copy9", "bring"]},
       "title": {"type": "string", "minLength": 1},
-      "blocks": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"$ref": "block"}},
+      "blocks": {"type": "array", "minItems": 1, "maxItems": 12, "items": {"$ref": "block"}},
       "foot": {"type": "string"}
      }
     }
@@ -43,7 +46,7 @@
    "required": ["cur", "targets"],
    "additionalProperties": false,
    "properties": {
-    "cur": {"enum": ["realm", "copies", "companion", "sleeping", "rest", "sleep", "copy0", "copy1", "copy2", "copy3", "copy4", "copy5", "copy6", "copy7", "copy8", "copy9", "bring"]},
+    "cur": {"enum": ["realm", "copies", "move", "companion", "sleeping", "rest", "sleep", "copy0", "copy1", "copy2", "copy3", "copy4", "copy5", "copy6", "copy7", "copy8", "copy9", "bring"]},
     "targets": {"type": "array", "minItems": 1, "maxItems": 10, "items": {"$ref": "target"}}
    }
   }

@@ -41,8 +41,10 @@
     "at": [16, 36],
     "role": "quiet"
    },
+   "more": {"at": [384, 10], "role": "quiet", "note": "a quiet word at the right end of the first or last row shown when the window has gone past rows above or below (the seven rows of the developer setting: six fit)"},
+   "pitch": 76,
    "ground": "panel",
-   "note": "each row 400 x 64 at x 48 from y 72 on a 76 px pitch; the row that rests is below a dashed separator"
+   "note": "each row 400 x 64 at x 48 from y 72 on a 76 px pitch; six fit above the bottom line; the row that rests is below a dashed separator"
   },
   "realm": {
    "rect": [48, 72, 400, 64],
@@ -54,33 +56,38 @@
    "component": "panel",
    "build": "row"
   },
-  "companion": {
+  "move": {
    "rect": [48, 224, 400, 64],
    "component": "panel",
    "build": "row"
   },
-  "sleeping": {
+  "companion": {
    "rect": [48, 300, 400, 64],
    "component": "panel",
    "build": "row"
   },
-  "rest": {
+  "sleeping": {
    "rect": [48, 376, 400, 64],
    "component": "panel",
    "build": "row"
   },
-  "sleep": {
+  "rest": {
    "rect": [48, 452, 400, 64],
    "component": "panel",
    "build": "row"
   },
+  "sleep": {
+   "rect": [48, 528, 400, 64],
+   "component": "panel",
+   "build": "row"
+  },
   "separator": {
-   "rect": [48, 369, 400, 1],
+   "above": 7,
    "component": "panel",
    "build": "hairline",
    "dash": [4, 4],
    "colour": "bevel",
-   "note": "the dashed rule between the rows that only read and the ones that act"
+   "note": "the dashed rule between the rows that only read and the ones that act: a 1 px rule 7 px above the rest row, wherever it stands"
   },
   "detail": {
    "rect": [480, 72, 496, 432],
@@ -121,7 +128,7 @@
    "first": [48, 72, 400, 40],
    "pitch": 44,
    "slots": 10,
-   "title": {"at": [16, 6], "role": "heading"},
+   "title": {"at": [16, 6], "role": "heading", "dim": "heading.dim"},
    "more": {"at": [384, 6], "role": "quiet", "note": "a quiet word at the right end of the first or last slot when more copies lie above or below the ten shown"},
    "ground": "panel",
    "note": "Copies of your realm (the list step): the copies one to a slot of the row's own look, newest first; the focused copy's facts are the detail beside it",
@@ -133,7 +140,11 @@
    "pad": 24,
    "flowWidth": 400,
    "holdCx": 712,
-   "note": "Bring back (the hold step): the detail alone across the stage; its words flow on the left, the hold ring that fills while ✓ is held stands in the middle of the right half (holdCx: between the end of the words' column, 48 + pad + flowWidth = 472, and the panel's right inner edge, 976 - pad = 952), at the frame's own height"
+   "keyCols": [0, 72, 222],
+   "keyPitch": 40,
+   "keyLabel": "quiet",
+   "keyCell": "heading",
+   "note": "The hold step (Bring back a copy; the recovery key, whose rows (block kind keyrow: label, cell, cell split by tabs) stand on keyCols from the flow's left edge, keyPitch apart, so the key's grid reads in typing order): the detail alone across the stage; its words flow on the left, the hold ring that fills while ✓ is held stands in the middle of the right half (holdCx: between the end of the words' column, 48 + pad + flowWidth = 472, and the panel's right inner edge, 976 - pad = 952), at the frame's own height"
   }
  },
  "focus": {
@@ -141,8 +152,9 @@
   "graph": {
    "fallback": "none",
    "realm": {"up": "none", "down": "copies", "left": "none", "right": "none"},
-   "copies": {"up": "realm", "down": "companion", "left": "none", "right": "none"},
-   "companion": {"up": "copies", "down": "sleeping", "left": "none", "right": "none"},
+   "copies": {"up": "realm", "down": "move", "left": "none", "right": "none"},
+   "move": {"up": "copies", "down": "companion", "left": "none", "right": "none"},
+   "companion": {"up": "move", "down": "sleeping", "left": "none", "right": "none"},
    "sleeping": {"up": "companion", "down": "rest", "left": "none", "right": "none"},
    "rest": {"up": "sleeping", "down": "sleep", "left": "none", "right": "none"},
    "sleep": {"up": "rest", "down": "none", "left": "none", "right": "none"}
@@ -150,8 +162,9 @@
   "graphShort": {
    "fallback": "none",
    "realm": {"up": "none", "down": "copies", "left": "none", "right": "none"},
-   "copies": {"up": "realm", "down": "companion", "left": "none", "right": "none"},
-   "companion": {"up": "copies", "down": "sleeping", "left": "none", "right": "none"},
+   "copies": {"up": "realm", "down": "move", "left": "none", "right": "none"},
+   "move": {"up": "copies", "down": "companion", "left": "none", "right": "none"},
+   "companion": {"up": "move", "down": "sleeping", "left": "none", "right": "none"},
    "sleeping": {"up": "companion", "down": "rest", "left": "none", "right": "none"},
    "rest": {"up": "sleeping", "down": "none", "left": "none", "right": "none"}
   },
@@ -175,6 +188,7 @@
   "targets": {
    "realm": {"group": "realm", "shape": {"rect": 8}, "box": "regions.realm.rect", "lift": 0},
    "copies": {"group": "copies", "shape": {"rect": 8}, "box": "regions.copies.rect", "lift": 0},
+   "move": {"group": "move", "shape": {"rect": 8}, "box": "regions.move.rect", "lift": 0},
    "companion": {"group": "companion", "shape": {"rect": 8}, "box": "regions.companion.rect", "lift": 0},
    "copy": {"group": "copy", "shape": {"rect": 8}, "box": "regions.list.first", "lift": 0},
    "bring": {"group": "bring", "shape": {"rect": 8}, "box": "regions.wide.rect", "lift": 0},
@@ -186,12 +200,16 @@
    {"from": "realm", "key": "up", "to": "realm"},
    {"from": "realm", "key": "down", "to": "copies"},
    {"from": "copies", "key": "up", "to": "realm"},
-   {"from": "copies", "key": "down", "to": "companion"},
+   {"from": "copies", "key": "down", "to": "move"},
    {"from": "copies", "key": "left", "to": "copies"},
    {"from": "copies", "key": "right", "to": "copies"},
+   {"from": "move", "key": "up", "to": "copies"},
+   {"from": "move", "key": "down", "to": "companion"},
+   {"from": "move", "key": "left", "to": "move"},
+   {"from": "move", "key": "right", "to": "move"},
    {"from": "realm", "key": "left", "to": "realm"},
    {"from": "realm", "key": "right", "to": "realm"},
-   {"from": "companion", "key": "up", "to": "copies"},
+   {"from": "companion", "key": "up", "to": "move"},
    {"from": "companion", "key": "down", "to": "sleeping"},
    {"from": "companion", "key": "left", "to": "companion"},
    {"from": "companion", "key": "right", "to": "companion"},
@@ -210,8 +228,8 @@
   ]
  },
  "keys": {
-  "pad": "focus.graph: ▲ ▼ between the six rows (focus.graphShort between the five, without realmSleep: Put this realm to sleep is not drawn)",
-  "confirm": "on The Station rests on: a room or your land (settings.restOn), the foot says Change it (strings.change); on Copies of your realm: the list of copies, then one copy's bring-back (✓ held for 3 seconds, the Companion docked); a finger on a row rings it and does what ✓ does; on no other row yet: the plates that Put this realm to sleep opens are the next ticket's",
+  "pad": "focus.graph: ▲ ▼ between the seven rows, six shown at a time (the window moves at its ends; focus.graphShort between the six, without realmSleep: Put this realm to sleep is not drawn)",
+  "confirm": "on Move your realm: its three lines (take it out as a file, bring one in (not built yet), your recovery key), then the key's hold step (✓ held for 3 seconds); on The Station rests on: a room or your land (settings.restOn), the foot says Change it (strings.change); on Copies of your realm: the list of copies, then one copy's bring-back (✓ held for 3 seconds, the Companion docked); a finger on a row rings it and does what ✓ does; on Sleeping realms: the list of the realms asleep, then one realm's wake (✓ held for 3 seconds, the Companion docked); on no other row yet: the plates that Put this realm to sleep opens are the next ticket's",
   "back": "Home, the ring on the Settings knob; in the list of copies, the rows; in a bring-back, the list",
   "room": "as everywhere (frame.json navigation.roomKeys)"
  },
@@ -229,6 +247,10 @@
     "title": "Your realm",
     "sub": "Began {began}",
     "subNoDate": "Your Station's realm"
+   },
+   "move": {
+    "title": "Move your realm",
+    "sub": "To another device, as a file"
    },
    "copies": {
     "title": "Copies of your realm",
@@ -274,6 +296,15 @@
     "none": "None yet",
     "foot": "Press ✓ to see them.",
     "see": "See them"
+   },
+   "move": {
+    "title": "Move your realm",
+    "para": "Take your realm out as a file, and bring it in on another device or browser. There is no account: the file is yours to keep.",
+    "keyNone": "Your recovery key: none yet. It is made the first time you take your realm out.",
+    "keyHas": "Your recovery key ends {kid}.",
+    "keyPending": "Not written down yet. Press ✓ to see it.",
+    "foot": "Press ✓ to choose.",
+    "ok": "Choose"
    },
    "companion": {
     "title": "Your Companion",
@@ -370,6 +401,46 @@
     "damaged": "This realm is damaged, so it cannot be woken.",
     "not kept": "Your realm could not be put to sleep, so nothing was changed.",
     "not written": "This realm could not be woken, so your realm is as it was."
+   }
+  },
+  "move": {
+   "title": "Move your realm",
+   "back": "Settings",
+   "out": {
+    "title": "Take it out as a file",
+    "paras": ["The file holds your whole realm as it is now: your mibis, pods, land, Library and Data.", "It goes only where your browser keeps the files you save. Nothing is sent anywhere.", "Your realm stays here too, and goes on as before."],
+    "need": "Your Companion must be docked.",
+    "saved": "Saved as {name}",
+    "foot": "Press ✓ to save the file.",
+    "ok": "Save it"
+   },
+   "in": {
+    "title": "Bring one in from a file",
+    "para": "Not built yet.",
+    "foot": ""
+   },
+   "key": {
+    "title": "Your recovery key",
+    "keyHas": "Ends {kid}.",
+    "keyNone": "None yet. It is made the first time you take your realm out.",
+    "keyPending": "Not written down yet. Press ✓ to see it.",
+    "para": "Files you took out before still need the old key on another device.",
+    "foot": "Press ✓ to make a new key.",
+    "footPending": "Press ✓ to see it.",
+    "ok": "Make a new key",
+    "okPending": "See it",
+    "step": {
+     "back": "Move",
+     "paras": ["Write it down and keep it safe. A file comes in on another device only with this key.", "It is shown only this once, and it is not kept on this device."],
+     "foot": "Written down? Hold ✓ for 3 seconds.",
+     "footAway": "Written down? Hold ✓ for 3 seconds. (Dock your Companion first)",
+     "ok": "I have it"
+    }
+   },
+   "failed": {
+    "no key": "A recovery key could not be made, so nothing was saved.",
+    "not saved": "The file could not be made, so nothing was saved.",
+    "no sign": "Your Companion could not sign the file, so nothing was saved."
    }
   },
   "reasons": {

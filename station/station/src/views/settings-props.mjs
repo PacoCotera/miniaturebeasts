@@ -1,15 +1,19 @@
 // The Settings props (settings.json): pure selectors from the state, the Companion's facts and the focus to the props of the face's Settings words (screens/settings.c). Props name *what*, never *where*: the words
 // of each row and of the detail the focused row shows, a dim flag and the focus targets by id; no rectangle, no measure, no layout rule. The output is plain JSON: { props (state, regions, focus), line (the bottom line, for the frame), requests (none) }.
 //   m: { st, sv, settings, docked, companion: { name, since, keyed } | null, ui (UI.settings: { f, mode, row0, pick }), copies (the entries of copies.mjs listCopies, newest first), now }
-//   Three steps share the screen (ui.mode): the rows (the default), the list of the realm's copies beside the focused copy's facts,
-//   and one copy's bring-back across the stage (copies-props.mjs).
+//   Five steps share the screen (ui.mode): the rows (the default), the list of the realm's copies beside the focused copy's facts, one
+//   copy's bring-back across the stage (copies-props.mjs), and Move your realm's three lines and the recovery key's hold step (move-
+//   props.mjs).
+//   The rows are seven with the developer setting and six fit: ui.win is the first shown; the props name the window (regions.row0, window).
 //   keyed: the Station trusts a key for the docked Companion (companions.mjs trustedPub). The checks that need the Caddy (its identity, the room for the copy) are the first plate's, not these.
 import * as S from "../state.mjs";
 import { fill, capLine, dayWords } from "./words.mjs";
 import { SLOTS, copiesRow, copiesDetail, copiesList, copiesBring } from "./copies-props.mjs";
 import { SLEEP_SLOTS, sleepingList, sleepingBring } from "./sleeping-props.mjs";
+import { moveDetail, moveList, moveKey } from "./move-props.mjs";
 
-export const TARGETS = ["realm", "copies", "companion", "sleeping", "rest", "sleep"];
+export const TARGETS = ["realm", "copies", "move", "companion", "sleeping", "rest", "sleep"];
+export const ROW_SLOTS = 6;   // the rows that fit (settings.json regions.row: 64 px on a 76 px pitch from y 72)
 export { SLOTS, SLEEP_SLOTS };
 // The rows shown: Put this realm to sleep (the hand-made sleep, not built on the web page) only while the setting realmSleep is on.
 export const rowsOf = (settings) => (settings?.realmSleep ? TARGETS : TARGETS.filter((id) => id !== "sleep"));
@@ -55,6 +59,9 @@ function stepBuild(m, spec, here) {
   return asleep ? sleepingBring(m, spec, here, dayWords) : copiesBring(m, spec, here);
 }
 export function settingsBuild(m, spec) {
+  const mode = m.ui?.mode;
+  if (mode === "move") return moveList(m, spec);
+  if (mode === "key") return moveKey(m, spec);
   return stepBuild(m, spec, realmFacts(m, spec)) || rowsBuild(m, spec);
 }
 // The companion row's detail.
@@ -64,9 +71,10 @@ function companionDetail(detail, words, companion, state) {
   const text = companion ? capLine(fill(words.facts, { name: companion.name, state, since })) : words.factsNone;
   detail.blocks.push({ kind: "facts", text });
 }
-// The word the bottom line's ✓ carries on a row: change the rest, see the copies or the sleeping realms (when any), nothing else.
+// The word the bottom line's ✓ carries on a row: change the rest, choose on Move your realm, see the copies or the sleeping realms (when any).
 function okWord(cur, model, Sg) {
   if (cur === "rest") return Sg.change;
+  if (cur === "move") return Sg.detail.move.ok;
   if (cur === "copies") return (model.copies ?? []).length ? Sg.detail.copies.see : null;
   return cur === "sleeping" && (model.sleeping ?? []).length ? Sg.detail.sleeping.see : null;
 }
@@ -76,6 +84,7 @@ function rowLines(model, spec, ctx) {
   return {
     realm: { sub: facts.began ? fill(R.realm.sub, { began: facts.began }) : R.realm.subNoDate },
     copies: { sub: copiesRow(model, spec) },
+    move: { sub: R.move.sub },
     companion: { sub: companion ? fill(R.companion.sub, { name: companion.name, state }) : R.companion.subNone },
     sleeping: { sub: count ? fill(R.sleeping.count, { n: count }) : R.sleeping.none },
     rest: { sub: R.rest[onLand ? "land" : "room"] },
@@ -94,6 +103,7 @@ function rowDetail(cur, model, spec, ctx) {
   if (cur === "realm") realmDetail(detail, model, D.realm, facts);
   else if (cur === "companion") companionDetail(detail, D.companion, companion, state);
   else if (cur === "copies") copiesDetail(model, spec, detail);
+  else if (cur === "move") moveDetail(model, spec, detail);
   else if (cur === "sleeping") {
     detail.title = D.sleeping.title;
     detail.blocks.push({ kind: "facts", text: count ? fill(D.sleeping.count, { n: count }) : D.sleeping.none });
@@ -103,16 +113,30 @@ function rowDetail(cur, model, spec, ctx) {
   else sleepDetail(detail, spec.strings, facts, block);
   return detail;
 }
+// The window of the rows: the first of the ROW_SLOTS shown, the ring always inside it; the rows shown, each with its "more" word where
+// the window has gone past some rows.
+function rowWindow(shown, cur, first, lines, more) {
+  const at = shown.indexOf(cur), most = Math.max(0, shown.length - ROW_SLOTS);
+  let win = Math.max(0, Math.min(first ?? 0, most));
+  if (at < win) win = at;
+  else if (at >= win + ROW_SLOTS) win = at - ROW_SLOTS + 1;
+  const seen = shown.slice(win, win + ROW_SLOTS), rows = Object.fromEntries(seen.map((id) => [id, { ...lines[id] }]));
+  if (shown.length <= ROW_SLOTS) return { win, seen, rows, extra: {} };
+  if (win > 0) rows[seen[0]].more = more;
+  if (win < most) rows[seen[seen.length - 1]].more = more;
+  return { win, seen, rows, extra: { row0: win, window: { up: win > 0 ? more : "", down: win < most ? more : "" } } };
+}
 function rowsBuild(model, spec) {
   const Sg = spec.strings, state = model.docked ? Sg.state.docked : Sg.state.away;
   const count = (model.sleeping ?? []).length;
   const ctx = { facts: realmFacts(model, spec), block: sleepBlock(model), companion: model.companion, count, state };
   const shown = rowsOf(model.settings), cur = shown.includes(model.ui?.f) ? model.ui.f : spec.focus.initial, lines = rowLines(model, spec, ctx);
-  const rows = Object.fromEntries(shown.map((id) => [id, lines[id]]));
-  const targets = shown.map((id) => ({ id, group: id }));
+  const { win, seen, rows, extra } = rowWindow(shown, cur, model.ui?.win, lines, Sg.copies.more);
+  const targets = seen.map((id) => ({ id, group: id }));
   // ✓ on the rest row changes it; no frame notice (it names a pod, nothing of Settings)
   const line = { ok: okWord(cur, model, Sg), subject: Sg.rows[cur].title, back: Sg.back, need: "" };
-  return { props: { state: "settings", regions: { ...rows, detail: rowDetail(cur, model, spec, ctx) }, focus: { cur, targets } }, line, requests: [] };
+  const regions = { ...rows, ...extra, detail: rowDetail(cur, model, spec, ctx) };
+  return { props: { state: "settings", regions, focus: { cur, targets } }, line, requests: [], nav: { cur, win } };
 }
 
 // What the host keeps of a built step: the ring and the list's window go back to the UI; a bring-back is a held ✓
@@ -121,5 +145,6 @@ export function keepSettings(ui, body, isDocked, spec) {
   if (!body.nav) return null;
   ui.f = body.nav.cur;
   if (body.nav.row0 != null) ui.row0 = body.nav.row0;
+  if (body.nav.win != null) ui.win = body.nav.win;
   return body.hold && isDocked ? { ms: 0, cx: spec.regions.wide.holdCx } : null;
 }
