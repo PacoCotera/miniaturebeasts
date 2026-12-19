@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import {
-  EVENT_ROWS, EVENT_FLAGS, EVENT_SOUND, EVENT_AT, SND_PRINTS, SND_DOCK, SND_HATCH, SND_PROOF, SND_COUNT, SND_FIRST, SND_LEN, SND_ROWS,
+  EVENT_ROWS, EVENT_FLAGS, EVENT_SOUND, EVENT_AT, SND_PRINTS, SND_DOCK, SND_HATCH, SND_PROOF,
+  SND_THEME_OUT, SND_THEME_HOME, THEME_HOME_AT, SND_COUNT, SND_FIRST, SND_LEN, SND_ROWS,
   FXF_BURST, AT_TILE,
 } from './effects.mjs';
 import { EV_COUNT, EV_READ_PRINTS, EV_DOCKED } from './codes.mjs';
@@ -39,6 +40,16 @@ test('her prints read: the blip of blips.mjs :12 (600 Hz 50 ms, 450 Hz 70 ms) an
 test('docking has its sound; the hatch and the proof are asked by the Station page, so no event row has them', () => {
   assert.equal(EVENT_SOUND[EV_DOCKED], SND_DOCK);
   assert.deepEqual([SND_LEN[SND_DOCK], SND_LEN[SND_HATCH], SND_LEN[SND_PROOF]], [3, 8, 2]);
-  assert.equal(SND_PROOF + 1, SND_COUNT);
+  assert.equal(SND_THEME_HOME + 1, SND_COUNT);
   assert.equal(EVENT_SOUND.includes(SND_HATCH) || EVENT_SOUND.includes(SND_PROOF), false);
+});
+
+test('the tune: out and home are 13 notes each, home begins after the dock sound, and no event row plays either (the page asks)', () => {
+  const dock = SND_ROWS.slice(SND_FIRST[SND_DOCK], SND_FIRST[SND_DOCK] + SND_LEN[SND_DOCK]);
+  const dock_end = Math.max(...dock.map((row) => row[3] + row[4]));
+  assert.deepEqual([SND_LEN[SND_THEME_OUT], SND_LEN[SND_THEME_HOME]], [13, 13]);
+  assert.ok(THEME_HOME_AT >= dock_end);
+  const home = SND_ROWS.slice(SND_FIRST[SND_THEME_HOME], SND_FIRST[SND_THEME_HOME] + 13);
+  assert.equal(Math.min(...home.map((row) => row[3])), THEME_HOME_AT);
+  assert.equal(EVENT_SOUND.includes(SND_THEME_OUT) || EVENT_SOUND.includes(SND_THEME_HOME), false);
 });

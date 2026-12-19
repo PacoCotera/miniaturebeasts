@@ -3,7 +3,7 @@
 // Run: node --test src/main-fx.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fxs, fx_press, fx_frame, fx_map_look } from './main-fx.mjs';
+import { fxs, fx_press, fx_frame, fx_map_look, fx_opening } from './main-fx.mjs';
 import { mapweather_new } from './render/mapweather.mjs';
 import { weather_band_set } from './state/weather.mjs';
 import { EV_STRIKE_LANDED, EV_STORM_FLASH } from './data/codes.mjs';
@@ -153,4 +153,23 @@ test('the place is drawn again each beat of the ring\'s dash while a ring is up,
   assert.equal(asked(T0 + 7 * RING_BEAT_MS, 0), 1, 'with less motion the dash stands on its first frame: one last draw');
   assert.equal(asked(T0 + 8 * RING_BEAT_MS, 0), 0);
   fxs.ring_on = 0;
+});
+
+test('the first-gesture watch: a tap on the Station tab or the Dock key, a modifier alone and Shift+D are not the opening; an arrow is, once', () => {
+  fxs.view = () => 1;
+  const tap = (id) => ({ type: 'pointerup', target: { closest: (sel) => (sel.includes('#' + id) ? {} : null) } });
+  const key = (key, code, shiftKey = false) => ({ type: 'keydown', key, code, shiftKey });
+  fxs.snd.on = 1;
+  assert.equal(fx_opening(tap('tab-station')), 0, 'Station tab');
+  assert.equal(fx_opening(tap('dock-key')), 0, 'Dock key');
+  for (const name of ['Shift', 'Control', 'Alt', 'Meta']) assert.equal(fx_opening(key(name, name + 'Left', name === 'Shift')), 0, name);
+  assert.equal(fx_opening(key('D', 'KeyD', true)), 0, 'Shift+D');
+  assert.equal(fx_opening({ type: 'pointerup', target: {} }), 1, 'a tap elsewhere (a target with no closest) is the opening');
+});
+
+test('the first-gesture watch: an arrow key in the Companion is the opening and asks the tune; out of view it is not', () => {
+  fxs.view = () => 0;
+  assert.equal(fx_opening({ type: 'keydown', key: 'ArrowRight', code: 'ArrowRight', shiftKey: false }), 0, 'Station in view');
+  fxs.view = () => 1;
+  assert.equal(fx_opening({ type: 'keydown', key: 'ArrowRight', code: 'ArrowRight', shiftKey: false }), 1);
 });

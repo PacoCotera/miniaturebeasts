@@ -40,11 +40,14 @@ export const SND_STRIKE_LAND = 15;  // a strike lands: the crack and the roll (t
 export const SND_DOCK = 16;         // the Companion seated on the Dock: a falling note, then two rising (dock_a)
 export const SND_HATCH = 17;        // a pod opened: a crackle, then four rising notes (hatch_a); the Station's page asks for it
 export const SND_PROOF = 18;        // a trait seen through the lens: a tick, then one long note (proof_a); the Station's page asks
-export const SND_COUNT = 19;        // the sounds with rows above
+export const SND_THEME_OUT = 19;    // the short tune, out: it rises, on the page's first key or tap (theme_c_out)
+export const SND_THEME_HOME = 20;   // the short tune, home: it falls after the dock's sound (theme_c_home)
+export const SND_COUNT = 21;        // the sounds with rows above
 // Two sounds made from a number the asker gives, not from a row: the tally's tick (a pitch from its row and count) and a raindrop (a
 // pitch from the page's own random).
-export const SND_TICK = 19;
-export const SND_DROP = 20;
+export const SND_TICK = 21;
+export const SND_DROP = 22;
+export const THEME_HOME_AT = 400;   // the dock's sound is 320 ms long; the tune that follows it starts here, one beat of quiet after
 
 export const VOICE_PULSE_12 = 0;
 export const VOICE_PULSE_25 = 1;
@@ -53,9 +56,9 @@ export const VOICE_TRIANGLE = 3;
 export const VOICE_NOISE = 4;
 export const VOICE_NOISE_SHORT = 5;
 
-export const SND_NOTES_MAX = 8;
-export const SND_FIRST = [0, 0, 1, 4, 6, 8, 10, 13, 15, 17, 19, 21, 23, 25, 27, 28, 30, 33, 41];   // each sound's first note in SND_ROWS
-export const SND_LEN = [0, 1, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 1, 2, 3, 8, 2];
+export const SND_NOTES_MAX = 13;   // the tune's: seven of the tune, three of its bass, three of its under line
+export const SND_FIRST = [0, 0, 1, 4, 6, 8, 10, 13, 15, 17, 19, 21, 23, 25, 27, 28, 30, 33, 41, 43, 56]; // each sound's first note
+export const SND_LEN = [0, 1, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 1, 2, 3, 8, 2, 13, 13];
 export const SND_ROWS = [
   [2, 500, 0, 0, 70, 12, 0, 70],   // FRUIT
   [2, 262, 0, 0, 80, 12, 0, 80], [2, 392, 0, 64, 80, 12, 0, 80], [2, 523, 0, 128, 110, 12, 0, 110],   // POD
@@ -77,6 +80,16 @@ export const SND_ROWS = [
   [3, 659, 0, 400, 110, 12, 3, 100], [3, 784, 0, 480, 110, 12, 3, 100], [3, 1047, 0, 560, 320, 12, 3, 310],
   [0, 1047, 0, 560, 320, 4, 3, 310],   // HATCH
   [4, 2500, 0, 0, 40, 13, 0, 40], [3, 880, 0, 30, 280, 11, 3, 270],   // PROOF
+  // THEME_OUT: one motif told two ways, in G; the tune on a 25% pulse, a bass on a 12.5% pulse, a soft triangle under
+  [1, 784, 0, 0, 160, 8, 4, 120], [1, 880, 0, 170, 160, 8, 4, 120], [1, 988, 0, 340, 160, 8, 4, 120], [1, 1175, 0, 510, 330, 8, 4, 248],
+  [1, 988, 0, 850, 160, 8, 4, 120], [1, 1175, 0, 1020, 160, 8, 4, 120], [1, 1319, 0, 1190, 1010, 8, 4, 758],
+  [0, 196, 0, 0, 670, 6, 6, 570], [0, 294, 0, 680, 670, 6, 6, 570], [0, 262, 0, 1360, 840, 6, 6, 714],
+  [3, 587, 0, 0, 670, 4, 30, 402], [3, 494, 0, 680, 670, 4, 30, 402], [3, 784, 0, 1360, 840, 4, 30, 504],
+  // THEME_HOME: the same motif falling; every note THEME_HOME_AT later, so the dock's sound is over before it begins
+  [1, 1319, 0, 400, 160, 8, 4, 120], [1, 1175, 0, 570, 160, 8, 4, 120], [1, 988, 0, 740, 160, 8, 4, 120], [1, 880, 0, 910, 330, 8, 4, 248],
+  [1, 988, 0, 1250, 160, 8, 4, 120], [1, 880, 0, 1420, 160, 8, 4, 120], [1, 784, 0, 1590, 1010, 8, 4, 758],
+  [0, 262, 0, 400, 670, 6, 6, 570], [0, 294, 0, 1080, 670, 6, 6, 570], [0, 196, 0, 1760, 840, 6, 6, 714],
+  [3, 784, 0, 400, 670, 4, 30, 402], [3, 740, 0, 1080, 670, 4, 30, 402], [3, 587, 0, 1760, 840, 4, 30, 504],
 ];
 export const SND_STEP_ALT = 4500;   // every other step's tick has this noise clock, the first has SND_ROWS' 5500 (left and right differ)
 export const SND_TICK_GAIN = 12;     // the tally tick's gain and the drop's, in thousandths

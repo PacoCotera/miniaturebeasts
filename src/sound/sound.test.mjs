@@ -6,7 +6,8 @@ import {
 import {
   EVENT_ROWS, EVENT_SOUND, EVENT_FLAGS, EVENT_AT, SND_COUNT, SND_FIRST, SND_LEN, SND_ROWS, SND_NOTES_MAX, SND_NONE, SND_FRUIT, SND_POD,
   SND_SLAB, SND_FEED,
-  SND_TELL, SND_STEP, SND_STEP_ALT, SND_STRIKE_LAND, SND_TICK, SND_DROP, SND_TALLY_POD, SND_TALLY_SETTLE, SND_PRINTS,
+  SND_TELL, SND_THEME_OUT, SND_THEME_HOME,
+  SND_STEP, SND_STEP_ALT, SND_STRIKE_LAND, SND_TICK, SND_DROP, SND_TALLY_POD, SND_TALLY_SETTLE, SND_PRINTS,
   FXF_BURST, FXF_FLOAT, AT_BUSH, AT_SLAB, AT_FRONT, AT_LOIKA, AT_TILE,
 } from '../data/effects.mjs';
 import {
@@ -127,4 +128,20 @@ test('the tell, step and strike have rows; a step ticks left and right on two no
 test('a sound renders once and is kept', () => {
   assert.equal(sound_samples(SND_TELL, 0), sound_samples(SND_TELL, 0));
   assert.notEqual(sound_samples(SND_STEP, 0), sound_samples(SND_STEP, SND_STEP_ALT));
+});
+
+test('the tune: both parts queue as one sound each, fit the queue, render under 3 s and stay under -25 dBFS', () => {
+  const sound = sound_new();
+  sound_play(sound, SND_THEME_OUT);
+  sound_play(sound, SND_THEME_HOME);
+  assert.deepEqual(Array.from(sound.code.subarray(0, 2)), [SND_THEME_OUT, SND_THEME_HOME]);
+  for (const code of [SND_THEME_OUT, SND_THEME_HOME]) {
+    const samples = sound_samples(code, 0);
+    assert.ok(samples.length < 3 * 22050);
+    assert.ok(Math.max(...samples.map(Math.abs)) < 0.056, 'under -25 dBFS');
+  }
+  sound_set_on(sound, 0);
+  sound_take(sound);
+  sound_play(sound, SND_THEME_OUT);
+  assert.equal(sound.count, 0, 'muted: nothing is queued');
 });

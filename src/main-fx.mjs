@@ -13,11 +13,13 @@ import { strike_outline_beat } from './render/weather.mjs';
 import {
   sound_new, sound_play, sound_event, sound_drop, sound_samples, sound_take, sound_tally, sound_tally_open, sound_set_on,
 } from './sound/sound.mjs';
-import { RAIN_DROP_HZ, RAIN_DROP_SPAN, RAIN_GAP_MIN_MS, RAIN_GAP_SPAN_MS, SND_HATCH, SND_PROOF } from './data/effects.mjs';
+import {
+  RAIN_DROP_HZ, RAIN_DROP_SPAN, RAIN_GAP_MIN_MS, RAIN_GAP_SPAN_MS, SND_HATCH, SND_PROOF, SND_THEME_OUT, SND_THEME_HOME,
+} from './data/effects.mjs';
 import { RATE } from './sound/synth.mjs';
 import { weather_rain } from './state/weather.mjs';
 import { MAP_W } from './data/expedition.mjs';
-import { EV_PLATE_LOST, EV_STRIKE_LANDED, EV_STORM_FLASH, EV_STRIKE_PLACE } from './data/codes.mjs';
+import { EV_PLATE_LOST, EV_DOCKED, EV_STRIKE_LANDED, EV_STORM_FLASH, EV_STRIKE_PLACE } from './data/codes.mjs';
 import { HIT_LOCK_MS } from './data/strike.mjs';
 import { MAPSTRIKE_MS } from './data/map.mjs';
 import { sight_call_reach } from './state/night.mjs';
@@ -94,8 +96,25 @@ export function fx_dock_before(game) {
   game_events_clear(game);
 }
 export function fx_dock_heard(game) {
-  for (let event_i = 0; event_i < game.ev_count; event_i++) sound_event(fxs.snd, game.ev_kind[event_i]);
+  for (let event_i = 0; event_i < game.ev_count; event_i++) {
+    sound_event(fxs.snd, game.ev_kind[event_i]);
+    if (game.ev_kind[event_i] === EV_DOCKED) sound_play(fxs.snd, SND_THEME_HOME);   // once per dock: a re-seat makes no EV_DOCKED
+  }
   sound_flush();
+}
+
+// The page's first key or tap, while the Companion is in view: the tune rises once, as the audio starts. Returns 1 when that was
+// the moment (muted too: the tune is then not asked, and it does not come later), else 0 and the watch goes on. Not the moment: a tap
+// on the Station half of the switch or on the Dock key (their click comes after and leaves the Companion's view), a modifier key
+// alone, and Shift+D (the Dock chord).
+const MODIFIER_KEYS = ['Shift', 'Control', 'Alt', 'Meta'];
+export function fx_opening(event) {
+  if (fxs.view() !== 1) return 0;
+  if (event.type === 'pointerup' && event.target.closest?.('#tab-station, #dock-key') != null) return 0;
+  if (event.type === 'keydown' && (MODIFIER_KEYS.includes(event.key) || (event.shiftKey && event.code === 'KeyD'))) return 0;
+  sound_play(fxs.snd, SND_THEME_OUT);
+  sound_flush();
+  return 1;
 }
 
 // The queue goes to the player.
