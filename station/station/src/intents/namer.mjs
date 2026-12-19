@@ -36,6 +36,11 @@ function type(h, n, c) {
   n.text = typed + c; n.fs = "typed"; n.shift = false; n.say = null; n.sugg = -1;   // after one letter the grid returns to small letters
 }
 
+// A keyboard character (core.mjs namerKey): a name starts with a capital, as the grid's keys do; the apostrophe is the grid's ’.
+function typeKey(host, state, ch) {
+  type(host, state, ch === "'" ? "’" : state.fs === "typed" && !state.shift ? ch : ch.toUpperCase());
+}
+
 // `target`: key.<i> | mod.shift | mod.space | mod.page | act.done | act.suggest.
 export function intent(h, target, verb) {
   const n = namerOf(h); if (!n) return;
@@ -47,6 +52,7 @@ export function intent(h, target, verb) {
     else closeNamer(h);
     return;
   }
+  if (verb?.startsWith("type:")) { typeKey(h, n, verb.slice(5)); return; }
   if (verb !== "confirm") return;
   if (target.startsWith("key.")) { const c = gridOf(spec, n)[+target.slice(4)]; if (c != null) type(h, n, c); }
   else if (target === "mod.shift") { if (n.fs === "typed") n.shift = !n.shift; }   // at the start of a name it does nothing

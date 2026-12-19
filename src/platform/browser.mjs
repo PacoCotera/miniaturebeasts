@@ -220,14 +220,25 @@ export function on_control(target, key) {
 
 // The Station in view while a page button holds the focus (a tab, Out): the game's keys go to the Station from there, as from a fresh
 // page; Enter, Space and Tab stay the button's. in_view() says the Station has the keys; send(code, down, repeat) gives it one.
-export function platform_button_keys(in_view, send) {
+// While the Station's namer is open (namer() says so) it also gets Backspace, Enter and every typed character, from wherever the focus is
+// but a field, and the page acts on none of them.
+export function platform_button_keys(in_view, send, namer = () => false) {
   const pass = (down) => (event) => {
-    if (!in_view() || !button_key(event)) return;
-    if (down) event.preventDefault();
-    send(event.code, down, event.repeat);
+    if (!in_view()) return;
+    const typed = namer() && namer_key(event);
+    if (!typed && !button_key(event)) return;
+    event.preventDefault();
+    send(event.code, down, event.repeat, typed ? event.key : event.code);
   };
   window.addEventListener('keydown', pass(true));
   window.addEventListener('keyup', pass(false));
+}
+
+// A key the namer takes: Backspace, Enter, or a letter, digit, space, dash or apostrophe (not in a field, not with Ctrl, Meta or Alt).
+function namer_key(event) {
+  if (event.ctrlKey || event.metaKey || event.altKey || !(event.target instanceof Element)) return false;
+  if (event.target.closest('input, textarea, select, [contenteditable]') !== null) return false;
+  return event.key === 'Backspace' || event.key === 'Enter' || (event.key.length === 1 && /^[\p{L}\p{N} '’-]$/u.test(event.key));
 }
 
 // A Station key (not with Ctrl, Meta or Alt, not Enter or Space) pressed on a page button.
