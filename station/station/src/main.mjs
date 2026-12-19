@@ -130,7 +130,7 @@ const KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight
 const EMBED = document.documentElement.classList.contains("embed");   // ?embed: the screen alone in the play page
 // Bring in a realm's key field: the page's own text input over the face's box (key-field.mjs); built once the page knows it is framed or not
 keyField = mountKeyField({
-  parent: EMBED ? document.body : stWindow, embed: EMBED, rect: SPECS.settings.regions.wide.field.rect,
+  parent: EMBED ? document.body : stWindow, embed: EMBED, rect: () => SPECS.settings.regions.wide.field.rect,
   wanted: () => UI.screen === "settings" && UI.settings.mode === "in" && Move.state.incoming?.known === false,
   get: () => UI.settings.typed ?? "", set: (text) => { UI.settings.typed = text; UI.settings.mark = null; }, act, release,
 });

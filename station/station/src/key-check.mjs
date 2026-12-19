@@ -1,7 +1,7 @@
 // The recovery key as it is typed, for bringing a realm in (Move your realm). Pure; no DOM.
 //   typedChars   what was typed as the key's characters: spaces and dashes out, upper case, a leading "MBRK" taken off
 //                (recovery.mjs parseRecovery reads the same way; here the word is also taken off while the key is still short).
-//   typedGrid    the same characters as the key step's grid: MBRK on the first row, the groups of 4 two to a row.
+//   typedGrid    the same characters as the key step's grid: MBRK on the first row, the groups of 4 in pairs, two pairs a row.
 //   diagnose     whether the typed key opens the file (its header's `recovery.pub`), and when not, which group is off:
 //                  chars  a character the key never uses (U, a symbol): its group, exactly
 //                  short, long  how many groups are missing or extra
@@ -17,12 +17,12 @@ export function typedChars(text) {
   return chars.startsWith("MBRK") && chars.length !== CHARS ? chars.slice(4) : chars;
 }
 
-// The grid's rows as the key step sets them: "MBRK\tGGGG\tGGGG", then "\tGGGG\tGGGG" ...; `mark` is the group to mark (or -1).
+// The grid's rows as the key step sets them: MBRK on the first row, a cell a pair of groups ("GGGG-GGGG"), two cells a row; the last
+// cell holds what is typed so far.
 export function typedGrid(text) {
-  const groups = typedChars(text).match(/.{1,4}/g) ?? [], rows = [];
-  for (let at = 0; at < Math.max(groups.length, 1); at += 2) {
-    rows.push([at === 0 ? "MBRK" : "", ...groups.slice(at, at + 2)].join("\t"));
-  }
+  const groups = typedChars(text).match(/.{1,4}/g) ?? [], pairs = [], rows = [];
+  for (let at = 0; at < groups.length; at += 2) pairs.push(groups.slice(at, at + 2).join("-"));
+  for (let at = 0; at < Math.max(pairs.length, 1); at += 2) rows.push([at === 0 ? "MBRK" : "", ...pairs.slice(at, at + 2)].join("\t"));
   return rows;
 }
 

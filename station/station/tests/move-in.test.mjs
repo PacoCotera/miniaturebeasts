@@ -159,7 +159,8 @@ test("a file this device took out comes back with no typed key: the docked Compa
 });
 
 test("the regrouping: MBRK on the first row, the groups two a row; the one-letter search finds its group", async () => {
-  assert.deepEqual(typedGrid("mbrk 0e3k 7q4x m2"), ["MBRK\t0E3K\t7Q4X", "\tM2"]);
+  assert.deepEqual(typedGrid("mbrk 0e3k 7q4x m2rd 9t"), ["MBRK\t0E3K-7Q4X\tM2RD-9T"]);
+  assert.deepEqual(typedGrid("0e3k7q4xm2rd9twac5hn"), ["MBRK\t0E3K-7Q4X\tM2RD-9TWA", "\tC5HN"]);
   assert.deepEqual(typedGrid(""), ["MBRK"]);
   const seed = new Uint8Array(32).map((_, at) => at * 3 + 1), full = await formatRecovery(seed);
   const { recoveryPub } = await import("../../play/src/realm/recovery.mjs"), pub = await recoveryPub(seed);

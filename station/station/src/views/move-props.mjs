@@ -19,9 +19,9 @@ export function moveDetail(model, spec, detail) {
   detail.foot = words.foot;
 }
 
-function outLine(words, saved) {
+function outLine(words, saved, docked) {
   const blocks = words.paras.map((text) => ({ kind: "para", text }));
-  blocks.push({ kind: "label", text: words.need });
+  if (!docked) blocks.push({ kind: "label", text: words.need });   // the grey line only when the Companion is away
   if (saved) blocks.push({ kind: "facts", text: fill(words.saved, { name: saved }) });
   return { title: words.title, blocks, foot: words.foot, ok: words.ok };
 }
@@ -41,7 +41,7 @@ export function moveList(model, spec) {
   const cur = ids.includes(model.ui?.f) ? model.ui.f : ids[0], at = ids.indexOf(cur);
   const titles = [words.out.title, words.in.title, words.key.title];
   const rows = ids.map((id, line) => ({ id, title: titles[line] }));
-  const one = [outLine(words.out, move?.saved), inLine(words.in), keyLine(words.key, move)][at];
+  const one = [outLine(words.out, move?.saved, model.docked), inLine(words.in), keyLine(words.key, move)][at];
   const detail = { key: cur, title: one.title, blocks: one.blocks, foot: one.foot };
   const focus = { cur, targets: ids.map((id) => ({ id, group: id })) };
   return {

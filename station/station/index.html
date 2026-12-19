@@ -164,7 +164,7 @@ html.embed .boot.broke, html.embed #notice:not([hidden]){visibility:visible; pos
 html.embed .boot.broke{z-index:6}   /* the Station's own line (it ends with the build) over the head script's bare notice */   /* a line that says the Station broke shows over the screen's place in the play page's frame (the body is hidden there), at a size that still reads at the page's x0.6 on a phone */
 .key-field{position:absolute; box-sizing:border-box; margin:0; padding:0 8px; border:0; background:transparent; color:transparent; caret-color:transparent; font-size:16px; user-select:text; -webkit-user-select:text; touch-action:manipulation; outline:none; z-index:3}   /* Bring in a realm: clear, over the face's key box; 16 px keeps a phone from zooming in */
 .st-window{position:relative}
-html.embed .key-field{position:fixed}
+html.embed .key-field{position:fixed; visibility:visible}
 html.embed.raw #screen{transform:none}   /* ?embed&raw: the frame holds the screen at its own size and the host scales the frame (the test page) */
 </style>
 </head>

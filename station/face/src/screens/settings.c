@@ -84,9 +84,17 @@ static void key_field(int block, const char *text, const char *ground) {
       const char *e = strchr(c, '\t'); size_t n = e ? (size_t)(e - c) : strlen(c);
       if (n) {
         char cell[40]; snprintf(cell, sizeof cell, "%.*s", (int)n, c);
-        int marked = mark >= 0 && col > 0 && row * 2 + (col - 1) == mark;
-        const char *role = col == 0 ? v_sstr(S, "regions.wide.keyLabel") : marked ? v_sstr(S, "regions.detail.flow.notice") : v_sstr(S, "regions.wide.keyCell");
-        v_say(v_fmt("field.r%d.c%d", row, col), cell, r[0] + pad + v_sk(S, "regions.wide.keyCols", col), r[1] + pad + row * pitch, V_ANCHOR_LINE, role, ground, V_ALIGN_LEFT);
+        int cx = r[0] + pad + v_sk(S, "regions.wide.keyCols", col), cy = r[1] + pad + row * pitch;
+        if (col == 0) { v_say(v_fmt("field.r%d.c0", row), cell, cx, cy, V_ANCHOR_LINE, v_sstr(S, "regions.wide.keyLabel"), ground, V_ALIGN_LEFT); }
+        else {   /* a pair of groups: "GGGG-GGGG", each group at its own place so the one marked can wear another role */
+          char *dash = strchr(cell, '-'); if (dash) *dash = 0;
+          for (int side = 0; side < 2; side++) {
+            const char *text = side == 0 ? cell : (dash ? dash + 1 : ""); if (!*text) continue;
+            int marked = mark >= 0 && mark == (row * 2 + (col - 1)) * 2 + side;
+            v_say(v_fmt("field.r%d.c%d.%d", row, col, side), text, cx + v_sk(S, "regions.wide.field.groupAt", side), cy, V_ANCHOR_LINE, marked ? v_sstr(S, "regions.wide.field.markRole") : v_sstr(S, "regions.wide.keyCell"), ground, V_ALIGN_LEFT);
+          }
+          if (dash) v_say(v_fmt("field.r%d.c%d.d", row, col), "-", cx + v_sk(S, "regions.wide.field.groupAt", 2), cy, V_ANCHOR_LINE, v_sstr(S, "regions.wide.keyCell"), ground, V_ALIGN_LEFT);
+        }
       }
       if (!e) break;
       c = e + 1; col++;

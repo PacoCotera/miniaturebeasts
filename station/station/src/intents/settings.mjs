@@ -174,7 +174,7 @@ function refuseProof(host, ui, proof) {
 // key for any other), then today's realm is kept and the file's realm goes in (game.mjs bringRealmIn); the page starts again from it.
 async function inHeld(host, ui) {
   if (ui.busy || !S.docked(host.st) || !host.move.incoming) return false;
-  ui.busy = true;
+  ui.busy = true; ui.rearm = 1;   // a refusal leaves the step as it is: the ring empties so the next hold can fill it again
   try {
     const proof = await host.move.prove(ui.typed ?? "");
     if (!proof.ok) { refuseProof(host, ui, proof); return true; }

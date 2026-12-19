@@ -17,7 +17,7 @@ export function mountKeyField({ parent, embed, rect, wanted, get, set, act, rele
   });
   input.addEventListener("keyup", (event) => { if (event.key === "Enter") release("confirm"); });
   input.addEventListener("blur", () => release("confirm"));
-  let shown = false;
+  let shown = false, tries = 0;
   return {
     input,
     // each frame: shown or hidden, and laid over the box (the screen's own scale and place)
@@ -25,10 +25,12 @@ export function mountKeyField({ parent, embed, rect, wanted, get, set, act, rele
       const up = wanted();
       if (up !== shown) {
         shown = up; input.hidden = !up;
-        if (up) { input.value = get(); input.focus(); } else input.blur();
+        tries = up ? 120 : 0;
+        if (up) input.value = get(); else input.blur();
       }
       if (!up) return;
-      const scale = embed ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--embed-s")) || 1 : screen.clientWidth / 1024, [x, y, w, h] = rect, ox = embed ? 0 : screen.offsetLeft, oy = embed ? 0 : screen.offsetTop;
+      if (tries > 0 && document.activeElement !== input) { tries--; input.focus(); } else tries = 0;   // the picker that just closed may have kept the focus: asked again for a moment, then left to the player
+      const scale = embed ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--embed-s")) || 1 : screen.clientWidth / 1024, [x, y, w, h] = rect(), ox = embed ? 0 : screen.offsetLeft, oy = embed ? 0 : screen.offsetTop;
       Object.assign(input.style, { left: ox + x * scale + "px", top: oy + y * scale + "px", width: w * scale + "px", height: h * scale + "px" });
       if (input.value !== get()) input.value = get();
     },
