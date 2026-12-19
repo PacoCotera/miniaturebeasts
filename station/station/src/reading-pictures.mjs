@@ -354,6 +354,15 @@ export function signedMark(out, mark) {
   sprite(out, assetOf(mark.id).rgba(), entry.w, entry.h, mark.x, mark.y, entry.w);
 }
 
+// A pill: a rounded bar with the page's dark fill, its ends as round as it is tall
+function paintPill(out, { x: left, y: top, w: width, h: height }) {
+  const fill = [27 / 255, 33 / 255, 52 / 255];
+  paintPage(out, left - 2, top - 2, left + width + 2, top + height + 2, (px, py) => {
+    const cover = clamp01(0.5 - rrectSd(px, py, left, top, width, height, height / 2));
+    return cover <= 0 ? null : [fill, 0.94 * cover];
+  });
+}
+
 // ---- her board (station-match-7; the accepted walk-5-glance): every trait of her kind as one small row in its own shape, grouped by chapter ----
 // One opaque picture of the phone window: the room blurred under a shade, her, a head (emblem) a chapter and a row a trait: a scale is a 124 lp bar with her gold mark, a stretch (a doing seen a few times) or
 // nothing (shut: not looked at), the blue ticks of the two copies once the lens was used and small dots for your others; a set is a row of 21 lp squares (gold hers, dashed blue the one she carries, pale a look one of yours
@@ -364,6 +373,7 @@ export function pageBoardPicture(r) {
   for (let i = 0; i < W * H; i++) { if (room) out.c.set(room.subarray(i * 3, i * 3 + 3), i * 3); else out.c.set([27 / 255, 32 / 255, 42 / 255], i * 3); out.a[i] = 1; }
   paintPage(out, 0, 0, W, H, (x, y) => [[12 / 255, 15 / 255, 22 / 255], y < 190 ? 0.5 + (0.38 * y) / 190 : 0.88 + (0.06 * (y - 190)) / (H - 190)]);
   const body = r.body ? pixels(coatMaster(`mibi-adult-${r.species}-304x312`, r.species, r.coat)) : null; if (body) sprite(out, body, 304, 312, r.body.left, r.body.top, r.body.w);
+  if (r.pill) paintPill(out, r.pill);   // the "Both copies" door under her name: a pill, its word is the face's
   const GREEN = [0.45, 0.8, 0.5];   // the shelf's board (station step 9-1) adds green (where the young of your pods can land) and dashed white (seen from afar); no other new mark
   if (r.pod) { const px = pixels(r.pod.id) ?? assetOf(r.pod.id)?.rgba?.() ?? null; if (px) sprite(out, px, 144, 176, r.pod.x, r.pod.y, r.pod.w); }   // the kind's pod: a built picture (pictures.mjs), as the nursery draws it
   const dashOn = (x, y, cx, cy, per) => ((Math.atan2(y - cy, x - cx) + Math.PI) / (2 * Math.PI)) * per % 7 < 4;
