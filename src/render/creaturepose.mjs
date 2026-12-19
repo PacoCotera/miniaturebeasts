@@ -1,7 +1,7 @@
 // Which baked picture a wild creature shows (world.mjs draws it): the Loika's, Untuva's, Tuikis's and Rupar's own eat and curled
 // frames, and the Azkon's curled frames.
 import { SP_LOIKA, SP_AZKON, SP_UNTUVA, SP_TUIKIS, SP_RUPAR } from '../data/species.mjs';
-import { eat_lean_px, WILD_EAT_FRUIT_DROP } from './eat-fruit.mjs';
+import { eat_vector, near_dx, near_dy, WILD_EAT_FRUIT_DROP } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 import { wl_sprite_table } from './weather.mjs';
@@ -41,14 +41,16 @@ export function curl_art(art, kind, saddled) {
 
 // Where a Tuikis drinking or an Azkon eating fruit is drawn from her tile. The drinker goes toward her cup (cr_fid keeps its place in
 // the level's list): her `lean` (0 to 1) of WILD_DRINK_LEAN_X pixels east or west, else of WILD_DRINK_LEAN_Y pixels north or south.
-// The eater goes WILD_EAT_LEAN_EAST or _WEST pixels (eat-fruit.mjs). Only what is drawn moves, never her
+// The eater goes by the vector from her mouth to her fruit (eat-fruit.mjs). Only what is drawn moves, never her
 // tile. Returns { x, y } (the same object each time).
 const leaned = { x: 0, y: 0 };
 export function drink_lean(lv, pl, i, pose) {
   leaned.x = 0;
   leaned.y = 0;
   if (pose.eat >= 0 && pose.lean > 0) {   // an Azkon eating fruit beside her (eat-fruit.mjs)
-    leaned.x = Math.round(eat_lean_px(pose.face) * pose.lean);
+    eat_vector(pose.face, pose.side, leaned);
+    leaned.x = Math.round(leaned.x * pose.lean);
+    leaned.y = Math.round(leaned.y * pose.lean);
     return leaned;
   }
   const slot = pl.cr_fid[i];
@@ -64,7 +66,7 @@ export function drink_lean(lv, pl, i, pose) {
 export function ghost_draw(port, art, sc, i, pose) {
   if (pose.ghost === 0 || pose.eat < 0) return;
   const pl = game_here(sc.game);
-  const x = pl.cr_x[i] + pose.face + APRON, y = pl.cr_y[i] + pose.ghost - 2 + APRON;
+  const x = pl.cr_x[i] + near_dx(pose.ghost) + APRON, y = pl.cr_y[i] + near_dy(pose.ghost) + APRON;
   const picture = pic_of(art.fruit, FRUIT_W, FRUIT_H, false);
   const table = wl_sprite_table(sc.wl, x, y, port.x, sc.light.art);
   port_blit(port, x * TILE + FRUIT_GROUND_DX, y * TILE + FRUIT_GROUND_DY + Math.round(WILD_EAT_FRUIT_DROP * pose.lean), picture, table);

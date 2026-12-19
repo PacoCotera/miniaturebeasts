@@ -10,7 +10,9 @@ import {
   BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, FLASH_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX,
   FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE, WILD_WALK_MS,
 } from '../data/effects.mjs';
-import { wild_motion, wild_steps, wild_acts, eat_marks, act_beat, ghost_of, MOTION_BOB, MOTION_SHAKE } from './wild-motion.mjs';
+import {
+  wild_motion, wild_steps, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, alert_note, MOTION_BOB, MOTION_SHAKE,
+} from './wild-motion.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
@@ -49,6 +51,7 @@ export function fx_new() {
     wild_cell: -1,
     wild_eating: 0,   // bit s is set while the creature of slot s eats: her wild_at is then when she began (she stands still)
     wild_alerted: 0,   // bit s is set while the creature of slot s is alert: her wild_at is then when she stopped (she stands still)
+    wild_fruit: [0, 0],   // the tile of the fruit the Azkon of slot s eats, a nibble a slot (wild-motion.mjs)
     curled: 0,   // bit i is set for each creature i of the place that is a Loika asleep at her bed (main-fx.mjs sets it before a draw)
     saddled: 0,   // bit i is set for each creature i of the place that is a Loika drawn in the saddled coat (main-fx.mjs sets it too)
     // What each creature i of the place is drawn with for her idle beat (main-fx.mjs sets them before a draw; render/beat-pic.mjs): the
@@ -326,16 +329,6 @@ function wild_find(fx, id) {
   return -1;
 }
 
-// A creature turning alert starts her alert clock: her wild_at, unless she is still sliding (then the slide's start stands).
-function alert_note(fx, slot, alert, now) {
-  const bit = 1 << slot;
-  if (!alert) fx.wild_alerted &= ~bit;
-  else if ((fx.wild_alerted & bit) === 0) {
-    fx.wild_alerted |= bit;
-    if (fx.wild_from_x[slot] === fx.wild_to_x[slot] && fx.wild_from_y[slot] === fx.wild_to_y[slot]) fx.wild_at[slot] = now;
-  }
-}
-
 // Each wild one of the place and where she stands: she slides from her last tile to the new in WILD_TWEEN_MS (the reference's tween of a
 // creature); a new one stands where she is. With less motion she does not slide. Called after each press and before each draw.
 export function wild_sync(fx, game, now, motion) {
@@ -352,7 +345,7 @@ export function wild_sync(fx, game, now, motion) {
       fx.wild_id[slot] = pl.cr_id[i];
       fx.wild_from_x[slot] = tx; fx.wild_from_y[slot] = ty; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty;
       fx.wild_at[slot] = now - WILD_TWEEN_MS;
-      fx.wild_alerted &= ~(0x10001 << slot); fx.wild_eating &= ~(0x10001 << slot);   // and the bits of her drink's up frame or fruit's row
+      fx.wild_alerted &= ~(0x10001 << slot); fx.wild_eating &= ~(0x10001 << slot); fruit_put(fx, slot, 0);   // and her up bit, her fruit
     } else if (fx.wild_to_x[slot] !== tx || fx.wild_to_y[slot] !== ty) {
       const was = wild_at(fx, slot, now, motion);
       fx.wild_from_x[slot] = was.x; fx.wild_from_y[slot] = was.y; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty; fx.wild_at[slot] = now;
@@ -382,7 +375,7 @@ function wild_at(fx, slot, now, motion) {
 // pixel (her frames take its place; the idle beat's sink stays).
 export const wild = {
   x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0,
-  eat: -1, eat_at: 0, alert: -1, shake: -1, motion: 1, drink: -1, lean: 0, up: 0, ghost: 0,
+  eat: -1, eat_at: 0, alert: -1, shake: -1, motion: 1, drink: -1, lean: 0, up: 0, ghost: 0, side: 0, kept: 0,
 };
 
 // The count of the idle beats: each wild one has her own, moved on by her id. The bob is its low bit, the Loika's four frames its low two.
@@ -416,7 +409,7 @@ function eat_clock(pose, fx, game, i, now) {
   const slot = wild_find(fx, game_here(game).cr_id[i]);
   const bits = slot < 0 ? 0 : fx.wild_eating >>> slot;
   pose.eat_at = (bits & 1) === 1 ? fx.wild_at[slot] : now;
-  pose.up = (bits >>> 16) & bits & 1; pose.ghost = slot < 0 ? 0 : ghost_of(fx, slot);
+  pose.up = (bits >>> 16) & bits & 1; pose.side = pose.ghost = slot < 0 ? 0 : ghost_of(fx, slot); pose.kept = bits & 1;
 }
 
 export function wild_pose(fx, game, i, now, motion) {
