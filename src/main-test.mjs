@@ -137,12 +137,12 @@ function emit_tool(ctx, event, k, count) {
 
 // The place's wild Loikas stood where a recording of the reference has them ([id, x, y, face] each), to compare how she is drawn
 // at the reference's own positions. A row may add her ease and the stay's count ([id, x, y, face, ease, crowd]), for the stills
-// of the bottom line's ease words.
+// of the bottom line's ease words. A row may end with her kind and her state ([id, x, y, face, ease, crowd, sp, st]: a Rupar eating).
 function stand_tool(ctx, list) {
   const { game } = ctx.play;
   game_cr_clear(game);
   for (const place of list) {
-    const i = game_cr_add(game, cr_spec({ id: place[0], x: place[1], y: place[2] }));
+    const i = game_cr_add(game, cr_spec({ id: place[0], x: place[1], y: place[2], sp: place[6] || 0, st: place[7] || 0 }));
     game_cr_face(game, i, place[3]);
     if (place.length > 4) {
       game_cr_ease_set(game, i, place[4], 0);
