@@ -86,14 +86,22 @@ static void key_field(int block, const char *text, const char *ground) {
         char cell[40]; snprintf(cell, sizeof cell, "%.*s", (int)n, c);
         int cx = r[0] + pad + v_sk(S, "regions.wide.keyCols", col), cy = r[1] + pad + row * pitch;
         if (col == 0) { v_say(v_fmt("field.r%d.c0", row), cell, cx, cy, V_ANCHOR_LINE, v_sstr(S, "regions.wide.keyLabel"), ground, V_ALIGN_LEFT); }
-        else {   /* a pair of groups: "GGGG-GGGG", each group at its own place so the one marked can wear another role */
-          char *dash = strchr(cell, '-'); if (dash) *dash = 0;
-          for (int side = 0; side < 2; side++) {
-            const char *text = side == 0 ? cell : (dash ? dash + 1 : ""); if (!*text) continue;
-            int marked = mark >= 0 && mark == (row * 2 + (col - 1)) * 2 + side;
-            v_say(v_fmt("field.r%d.c%d.%d", row, col, side), text, cx + v_sk(S, "regions.wide.field.groupAt", side), cy, V_ANCHOR_LINE, marked ? v_sstr(S, "regions.wide.field.markRole") : v_sstr(S, "regions.wide.keyCell"), ground, V_ALIGN_LEFT);
+        else {   /* a pair of groups "GGGG-GGGG" drawn as the key step draws it: one run; only a marked group is set apart, at the measured place, so the dash stays tight */
+          int m0 = mark >= 0 && mark == (row * 2 + (col - 1)) * 2, m1 = mark >= 0 && mark == (row * 2 + (col - 1)) * 2 + 1;
+          const char *cell_role = v_sstr(S, "regions.wide.keyCell"), *mark_role = v_sstr(S, "regions.wide.field.markRole");
+          if (!m0 && !m1) v_say(v_fmt("field.r%d.c%d", row, col), cell, cx, cy, V_ANCHOR_LINE, cell_role, ground, V_ALIGN_LEFT);
+          else {
+            char *dash = strchr(cell, '-'); char head[40], tail[40];
+            if (m0) {
+              snprintf(head, sizeof head, "%.*s", dash ? (int)(dash - cell) : (int)strlen(cell), cell); snprintf(tail, sizeof tail, "%s", dash ? dash : "");
+              v_say(v_fmt("field.r%d.c%d.m", row, col), head, cx, cy, V_ANCHOR_LINE, mark_role, ground, V_ALIGN_LEFT);
+              if (*tail) v_say(v_fmt("field.r%d.c%d.t", row, col), tail, cx + v_role_width(head, mark_role), cy, V_ANCHOR_LINE, cell_role, ground, V_ALIGN_LEFT);
+            } else {
+              snprintf(head, sizeof head, "%.*s", dash ? (int)(dash - cell) + 1 : (int)strlen(cell), cell); snprintf(tail, sizeof tail, "%s", dash ? dash + 1 : "");
+              v_say(v_fmt("field.r%d.c%d.h", row, col), head, cx, cy, V_ANCHOR_LINE, cell_role, ground, V_ALIGN_LEFT);
+              if (*tail) v_say(v_fmt("field.r%d.c%d.m", row, col), tail, cx + v_role_width(head, cell_role), cy, V_ANCHOR_LINE, mark_role, ground, V_ALIGN_LEFT);
+            }
           }
-          if (dash) v_say(v_fmt("field.r%d.c%d.d", row, col), "-", cx + v_sk(S, "regions.wide.field.groupAt", 2), cy, V_ANCHOR_LINE, v_sstr(S, "regions.wide.keyCell"), ground, V_ALIGN_LEFT);
         }
       }
       if (!e) break;

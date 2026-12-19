@@ -138,7 +138,7 @@ const EMBED = document.documentElement.classList.contains("embed");   // ?embed:
 keyField = mountKeyField({
   parent: EMBED ? document.body : stWindow, embed: EMBED, rect: () => SPECS.settings.regions.wide.field.rect,
   wanted: () => UI.screen === "settings" && UI.settings.mode === "in" && Move.state.incoming?.known === false,
-  get: () => UI.settings.typed ?? "", set: (text) => { UI.settings.typed = text; UI.settings.mark = null; }, act, release,
+  get: () => UI.settings.typed ?? "", set: (text) => { UI.settings.typed = text; UI.settings.mark = null; FX.msg = ""; }, act, release,
 });
 if (EMBED) delete KEYMAP.KeyD;   // on the play page no device key docks: the shell owns Shift+D
 window.addEventListener("keydown", (e) => {

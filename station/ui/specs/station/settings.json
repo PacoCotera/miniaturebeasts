@@ -144,8 +144,8 @@
    "keyPitch": 40,
    "keyLabel": "quiet",
    "keyCell": "heading",
-   "field": {"rect": [72, 340, 400, 116], "pad": 10, "pitch": 24, "groupAt": [0, 70, 54], "markRole": "heading.loss", "fill": "frame.json colours.stageGround", "edge": "hairline", "bevel": "bevel", "radius": 8},
-   "note": "The key field of Bring in a realm (block kind keyfield: rows split by newlines, cells by tabs as keyrow, a cell a pair of groups \"GGGG-GGGG\" drawn at groupAt (group, group, dash); `mark` is the group to check, 0 first, drawn in the heading's loss colour, markRole) stands at field.rect, in the same 400 px column from x 72; the web page's own text input is laid over the same rect, so a tap on it brings up the device's keyboard. The hold step (Bring back a copy; the recovery key, whose rows (block kind keyrow: label, cell, cell split by tabs) stand on keyCols from the flow's left edge, keyPitch apart, so the key's grid reads in typing order): the detail alone across the stage; its words flow on the left, the hold ring that fills while ✓ is held stands in the middle of the right half (holdCx: between the end of the words' column, 48 + pad + flowWidth = 472, and the panel's right inner edge, 976 - pad = 952), at the frame's own height"
+   "field": {"rect": [72, 340, 400, 116], "pad": 10, "pitch": 24, "markRole": "heading.loss", "fill": "frame.json colours.stageGround", "edge": "hairline", "bevel": "bevel", "radius": 8},
+   "note": "The key field of Bring in a realm (block kind keyfield: rows split by newlines, cells by tabs as keyrow, a cell a pair of groups \"GGGG-GGGG\" drawn as one run exactly as the key step draws it; `mark` is the group to check, 0 first, drawn in the heading's loss colour, markRole) stands at field.rect, in the same 400 px column from x 72; the web page's own text input is laid over the same rect, so a tap on it brings up the device's keyboard. The hold step (Bring back a copy; the recovery key, whose rows (block kind keyrow: label, cell, cell split by tabs) stand on keyCols from the flow's left edge, keyPitch apart, so the key's grid reads in typing order): the detail alone across the stage; its words flow on the left, the hold ring that fills while ✓ is held stands in the middle of the right half (holdCx: between the end of the words' column, 48 + pad + flowWidth = 472, and the panel's right inner edge, 976 - pad = 952), at the frame's own height"
   }
  },
  "focus": {
@@ -427,7 +427,7 @@
      "then": "File: world turn {turn} · {regions} · {mibis} · {pods}",
      "now": "Now: world turn {turn} · {regions} · {mibis} · {pods}",
      "keptSleep": "This device's realm goes to sleep first. You can wake it from Sleeping realms.",
-     "keptCopy": "Today's realm is kept as a copy first, so you can come back to it the same way.",
+     "keptCopy": "Today's realm is kept as a copy first. You can bring it back from Copies of your realm.",
      "keyLabel": "Your recovery key",
      "foot": "Type your key, then hold ✓ for 3 seconds.",
      "footKnown": "Hold ✓ for 3 seconds.",
