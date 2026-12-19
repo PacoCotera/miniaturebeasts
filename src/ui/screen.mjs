@@ -35,6 +35,7 @@ import { line_make, line_show } from './line.mjs';
 import { counters_build } from './counters.mjs';
 import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
 import { plates_build } from './plates.mjs';
+import { partner_bar_name, partner_bar_show } from './partner-bar.mjs';
 import { nametag_build } from './nametag.mjs';
 import { cond_line_show, cond_line_hide, cond_line_sep } from './cond-line.mjs';
 import {
@@ -70,7 +71,7 @@ const COL_MINT = 0xadf6e0;      // the reference's mint (the Station's token)
 
 const ui = {
   screen: 0, view: 0, corner: 0, faces: 0, cover: 0, cover_words: 0, top: 0, band: 0, band_text: 0,
-  band_arrow: 0, band_chip: 0, band_mini: 0, minis: null, hud: null, line: 0, row: null,
+  bar: 0, pt_name: 0, band_arrow: 0, band_chip: 0, band_mini: 0, minis: null, hud: null, line: 0, row: null,
   msg_box: 0, msg_pic: 0, msg_line: [0, 0, 0, 0], msg_icon: [], msg_art: null, cassette: null, chip: 0, title: null,
   msg_rect: { x: 0, y: 0, w: 0, h: 0 },   // where the box stands on the screen; h 0 while it is empty or off (message_rect)
   sep_a: SCREEN_W, sep_b: SCREEN_W,   // where the conditions' divider stands with and without the wind's words (ui/cond-line.mjs)
@@ -146,6 +147,8 @@ function top_bar_build(hud, day, corner) {
   daystrip_build(top, day);
   chip_make(top);
   counters_build(top, hud);
+  ui.pt_name = partner_bar_name(top);
+  ui.bar = top;
 }
 
 // The goal line's band, off the screen until a goal fills it: the words, the arrow of a way, and her chip.
@@ -377,6 +380,7 @@ function message_box_put(width, height, foot, band) {
 // covers the view. (The top bar is ui/daystrip.mjs's.)
 export function screen_show(st, land, foot, goal_on) {
   daystrip_show(st);
+  partner_bar_show(st, ui.pt_name);
   title_show(st);
   const band = band_show(st, goal_on);
   line_set(st, land);
@@ -393,6 +397,7 @@ export function screen_show(st, land, foot, goal_on) {
 // conditions): the top bar as it stands.
 export function screen_peek(st) {
   daystrip_show(st);
+  partner_bar_show(st, ui.pt_name);
   band_show(st, 0);
   ui.sep_a = cond_line_sep(st.wx, 1);
   ui.sep_b = cond_line_sep(st.wx, 0);

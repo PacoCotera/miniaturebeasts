@@ -41,6 +41,11 @@ export function place_new() {
     // writer: game_trod_put, game_trod_clear. One bit a tile, row y bit x, as seen is: where he stepped on this expedition.
     trod: new Uint32Array(PLACE_MAX_H),
     bare: new Uint8Array(FEAT_MAX),     // writer: game_set_bare. 1 where the bush of that place in the level's list has no fruit left.
+    // writer: state/partner.mjs. Where her partner stands in the place and whether she stays there: -1 for no tile (she is at his heel from
+    // his next step); the save keeps both (format 47).
+    pt_x: -1,
+    pt_y: -1,
+    pt_stay: 0,
     slab: slab_new(),                    // what has become of each slab (state/hold.mjs)
     pod: podw_new(),                     // the pods lying in the place (state/hold.mjs)
     fruit: fruit_new(),                  // the fruit lying on the ground of the place (state/fruit.mjs)

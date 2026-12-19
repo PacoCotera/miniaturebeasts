@@ -7,7 +7,7 @@
 // ease again. Writes only through state/ (game_cr_ease_*, game_cr_bolt*, game_cr_back).
 // Not here, later steps': her alert, watching and fleeing states and the bolt's walk to her next haunt (the ways), and the words (ui/).
 import {
-  CARRY_GAIT, CARRY_GROUND, CARRY_WIND, CARRY_RAIN, CARRY_FOG, CARRY_MIN,
+  CARRY_GAIT, CARRY_GROUND, CARRY_WIND, CARRY_RAIN, CARRY_FOG, CARRY_MIN, CARRY_HEEL,
   GROUND_PLAIN, GROUND_COVER, GROUND_OPEN, WROW_DOWN, WROW_ACROSS, WROW_UP,
   WARY_HIGH, WARY_LOW, STAY, STAY_NEAR, QUIET_UP, QUIET_WATCH, GAIT_CREEP, GAIT_WALK, HEARD, HEARD_NOT, HEARD_NO_STAY,
   EASE_GRAZE, EASE_UP, EASE_WATCH, EASE_GONE, EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED,
@@ -25,14 +25,15 @@ import { weather_rain, weather_in_bank } from '../state/weather.mjs';
 import { game_here, game_emit } from '../state/game.mjs';
 import { gone_key, day_part } from '../state/night.mjs';
 import { wind_at } from './wind.mjs';
+import { partner_heel } from './partner.mjs';
 import { cheb } from './cheb.mjs';
 import { game_cr_ease_set, game_cr_crowd_set, game_cr_bolt, game_cr_bolt_rest, game_cr_back } from '../state/creature-routine.mjs';
 
-// The place as the carry reads it, made once an action: the tiles, what a prop makes of each (MARK_COVER, MARK_BLOCK), the wind, the rain
-// and the fog. A view over the place, never part of it.
+// The place as the carry reads it, made once an action: the tiles, what a prop makes of each (MARK_COVER, MARK_BLOCK), the wind, the rain,
+// the fog and whether her partner walks at his heel. A view over the place, never part of it.
 const MARK_COVER = 1;
 const MARK_BLOCK = 2;
-const ENV = { width: 0, height: 0, tiles: null, mark: new Uint8Array(PLACE_MAX_W * PLACE_MAX_H), wind: -1, rain: 0, fog: 0 };
+const ENV = { width: 0, height: 0, tiles: null, mark: new Uint8Array(PLACE_MAX_W * PLACE_MAX_H), wind: -1, rain: 0, fog: 0, heel: 0 };
 
 // The props of the place, marked on the cleared marks: grass and reeds are cover, a tree and a boulder block sight.
 function env_marks(cw) {
@@ -46,6 +47,7 @@ function env_marks(cw) {
 
 // `rt_part`: the part of day the clock is in (the wind is steady through a part). A cave has no props, wind, rain or fog.
 export function ease_env_fill(game, lv, rt_part) {
+  ENV.heel = partner_heel(game);
   if (game_here(game).cr_n === 0) return;   // nobody to hear
   const out = lv.ground === GROUND_CAVE ? 0 : 1;
   ENV.width = lv.grid.width;
@@ -120,7 +122,7 @@ const EAR = ease_ear_new();
 export function ease_carry(ear, x, y, gait) {
   const steps = CARRY_GAIT[gait] + CARRY_GROUND[ground_at(x, y)] + CARRY_WIND[wind_row(ear, x, y)];
   const weather = (ENV.rain === 1 ? CARRY_RAIN : 0) + (ENV.fog === 1 ? CARRY_FOG : 0);
-  return Math.max(CARRY_MIN, steps + weather + ear.wary);
+  return Math.max(CARRY_MIN, steps + weather + ear.wary + ENV.heel * CARRY_HEEL);
 }
 
 // A straight line between two tiles' centres is blocked by a prop or a raised edge on a tile between them (never the two ends). The tile on

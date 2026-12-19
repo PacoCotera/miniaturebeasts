@@ -18,7 +18,8 @@ function name_in(names, at, text) {
   for (let k = 0; k < length; k++) names[at * ROW + k] = bytes[k];
 }
 
-function name_out(names, at) {
+// Row `at` of the names as text: the one reader of a mibi's name (the save's, the top bar's and the menu's).
+export function name_out(names, at) {
   let length = 0;
   while (length < NAME_MAX && names[at * ROW + length] !== 0) length += 1;
   return decoder.decode(names.subarray(at * ROW, at * ROW + length));

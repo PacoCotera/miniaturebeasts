@@ -56,6 +56,7 @@ import { TIER_RANGE } from '../data/fit.mjs';
 import { ONCE_MET } from '../data/once.mjs';
 import { TILE_FLAG } from '../data/probe-tiles.mjs';
 import { once_spend } from '../state/once.mjs';
+import { partner_arrive } from './partner.mjs';
 
 
 // The game starts on the start map with its cursor on the first place a first start offers that the game holds.
@@ -112,10 +113,9 @@ function arrive(game, world, entry, dir, along) {
     spawn_arrive(game, world.lv[slot]);
     at = landing_of(game, world.lv[slot], dir, entry, along);
   }
-  const x = at & 255;
-  const y = at >> 8;
-  game_set_pos(game, x, y);
+  game_set_pos(game, at & 255, at >> 8);
   game_set_facing(game, dir);
+  partner_arrive(game, game.x, game.y);   // her partner comes in at his heel, whatever she was told in another place
   game_map_been(game, game.cell);
   const first = game.place[slot].exp_in === 0 ? 1 : 0;   // the reference's firstIn (:2435): the first time on this expedition
   game_set_entered(game, slot);
@@ -125,7 +125,7 @@ function arrive(game, world, entry, dir, along) {
   spawn_arrive(game, world.lv[slot]);   // the place's wild creatures, made the first time
   // a place that lay through a night without him is turned now: its bushes bear, a pod of hers opens
   turn_arrive(game, world.lv[slot], slot);
-  dock_pods_place(game, world.lv[slot], x, y);   // a pod the Station returned to this place is buried now, near where he came in
+  dock_pods_place(game, world.lv[slot], game.x, game.y);   // a pod the Station returned to this place is buried now, near where he came in
   sight_arrive(game, world.realm);
   sweep_read(game, game.cell);   // the reference's recordSigns on coming into a place (:2441)
   game_emit(game, EV_ENTERED, game.cell, first);

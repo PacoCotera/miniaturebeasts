@@ -18,7 +18,6 @@ import { end_can_send } from './state/hold.mjs';
 import { restore_write } from './state/restore.mjs';
 import { conditions_fill } from './rules/conditions.mjs';
 import { dock_frozen } from './rules/dock.mjs';
-import { expedition_status } from './rules/expedition.mjs';
 import { peek_new, peek_fill } from './rules/peek.mjs';
 import { resume_open } from './rules/resume.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
@@ -70,7 +69,7 @@ import {
   load_failure, load_why, load_stopped,
 } from './main-load.mjs';
 import { page_boot, page_dock, page_after } from './main-page.mjs';
-import { loaded_new, scene_new, play_new, goal_fill_name, pawn_right, pawn_foot } from './main-scene.mjs';
+import { loaded_new, scene_new, play_new, goal_fill_name, status_make, pawn_right, pawn_foot } from './main-scene.mjs';
 import { wipe_build, wipe_before, wipe_after, wipe_paint } from './main-wipe.mjs';
 import { wipe_frame } from './ui/wipe.mjs';
 import {
@@ -163,7 +162,7 @@ function view_redraw() {
 function watch_ground() { if (screen_up() === SCREEN_WATCH && watch_face() === 0) place_redraw(); }
 
 function view_paint() {
-  expedition_status(status, play.game, play.held);
+  status_make(status, play.game, play.held, platform_wall());
   conditions_fill(status.wx, play.game, play.rec.seed, status.part);
   screen_chip(dock_frozen(play.game));   // the chip "Docked" in the top bar while the field is frozen
   corner_paint(play.game, loaded);

@@ -31,6 +31,15 @@
    "check": "parity/check-words-own.mjs"
   },
   {
+   "name": "words/partner-words",
+   "file": "src/data/partner-words.mjs",
+   "sha256": "7478f14a197f62ee9c047bd3947244898e377fbfe306ee91eae75ff16217bd14",
+   "origin": "ours",
+   "given_by": "the editor's final strings for the partner at heel (bus db9e7c, w7-heel-1): the sign, the menu row, the top bar and the check button",
+   "made": "typed",
+   "check": "parity/check-words-own.mjs"
+  },
+  {
    "name": "words/beat-words",
    "file": "src/data/beat-words.mjs",
    "sha256": "f51358f0037bf0a55a9b46373c50f9b051deeb48a791d91fff15019e8d8c75f1",

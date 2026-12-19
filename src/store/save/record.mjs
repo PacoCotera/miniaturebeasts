@@ -80,6 +80,9 @@ function visits_new() {
     pl_exp_in: new Uint8Array(MAP_CELLS),
     pl_last_in: new Uint8Array(MAP_CELLS),
     pl_rain_on: new Uint8Array(MAP_CELLS),   // 1: it was raining in the place at his last action in it (the reference's live.rainOn)
+    pl_pt_x: new Int16Array(MAP_CELLS).fill(-1),   // format 47: her partner's tile in the place, -1 for none
+    pl_pt_y: new Int16Array(MAP_CELLS).fill(-1),
+    pl_pt_stay: new Uint8Array(MAP_CELLS),   // 1: she was told to stay on that tile
   };
 }
 

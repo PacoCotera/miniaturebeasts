@@ -26,6 +26,7 @@ export const CARRY_WIND = [-1, 0, 2];
 export const CARRY_RAIN = -1;
 export const CARRY_FOG = -2;
 export const CARRY_MIN = 1;
+export const CARRY_HEEL = 1;   // her partner at his heel: his steps are heard one tile farther (rules/partner.mjs)
 
 // Her wariness (whole percent of the doings): 67 or more is wary (+1), under 34 is calm (-1), else steady.
 export const WARY_HIGH = 67;

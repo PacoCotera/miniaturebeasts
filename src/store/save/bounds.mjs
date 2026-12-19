@@ -55,6 +55,7 @@ const CODES = [
   ['fp_sk_cell', MAP_CELLS - 1, 'fp_sk_count'],
   ['mark_cell', MAP_CELLS - 1, 'mark_count'], ['mark_x', PLACE_MAX_W - 1, 'mark_count'],
   ['mark_y', PLACE_MAX_H - 1, 'mark_count'], ['mark_shape', MARK_SHAPES - 1, 'mark_count'],
+  ['pl_pt_x', PLACE_MAX_W - 1, 0], ['pl_pt_y', PLACE_MAX_H - 1, 0], ['pl_pt_stay', 1, 0],
   ['cassette_state', CASSETTE_HOME, 0], ['cassette_cell', MAP_CELLS - 1, 0],
   ['seen_cell', MAP_CELLS - 1, 0], ['keep_cell', MAP_CELLS - 1, 0], ['target_cell', MAP_CELLS - 1, 0], ['last_start', MAP_CELLS - 1, 0],
   ['target_who', ID_MAX - 1, 0], ['pl_tracks', TRACKS_ALL, 0], ['pl_signs', SWEEP_ALL, 0],['pl_kinds', TRACKS_ALL, 0],
@@ -88,7 +89,7 @@ export function bounds_fit(to, from) {
 const LEAST = [
   ['seen_cell', -1], ['keep_cell', -1], ['target_cell', -1], ['last_start', -1], ['target_who', -1], ['seen_tile', -1], ['last_tile', -1],
   ['her_follow', -1], ['lc_gone_tile', -1], ['cassette_cell', -1],
-  ['pl_seen_day', -1], ['pl_tracks_turn', 0],
+  ['pl_pt_x', -1], ['pl_pt_y', -1], ['pl_seen_day', -1], ['pl_tracks_turn', 0],
 ];
 
 // Is every code of the record one the game has a word for, and every cell of a last sighting a cell of the map or -1?

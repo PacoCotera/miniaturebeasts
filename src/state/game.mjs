@@ -1,9 +1,8 @@
 // The one game record: where the explorer stands and faces, what he carries, the day, and what the last press made (events and one
 // message); what each place keeps (its veil, bushes, slabs, pods and wild Loikas) is g.place[cell].
 // A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
-// Nothing outside state/ assigns to the record. Rules ask through the queries and change it
-// through the setters. game_new spreads five makers, each named for what it holds (the records, the press, the day, the expedition,
-// the lead): one literal would pass 60 lines.
+// Nothing outside state/ assigns to the record. Rules ask through the queries and change it through the setters. game_new spreads
+// five makers, each named for what it holds (the records, the press, the day, the expedition, the lead): one literal would pass 60 lines.
 import { EVENT_MAX, DIR_DOWN } from '../data/walk.mjs';
 import { EV_NONE, MSG_NONE } from '../data/codes.mjs';
 import { MAP_CELLS, PLACE_RECS, PHASE_START, NAMED_MAX } from '../data/expedition.mjs';
@@ -74,6 +73,7 @@ function press_new() {
     // writer: game_set_gait. The next step's gait (data/ease.mjs GAIT_*): a tapped arrow creeps, a held one's repeat walks. Not saved.
     gait: 0,
     calls: 0,                     // writer: game_count_call
+    partner: -1,                  // writer: state/partner.mjs. The dock's mibi that walks with him, -1 for none. Not saved.
     msg_kind: MSG_NONE,           // writer: game_set_msg, game_msg_clear. What the message box says; the words are data/words.mjs's.
     msg_a: 0,
     msg_b: 0,

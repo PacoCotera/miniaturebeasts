@@ -27,6 +27,7 @@ import { SP_LOIKA } from '../data/species.mjs';
 import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
 import { front_new, front_at, front_stops, FRONT_SLAB, FRONT_POD, FRONT_FRUIT, FRONT_STONE } from './front.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
+import { partner_follow } from './partner.mjs';
 
 const front = front_new();
 
@@ -135,6 +136,7 @@ export function walk_press(game, lv, dir) {
     walk_refused(game, lv, why, dir);
     return;
   }
+  partner_follow(game, game.x, game.y);   // her partner at his heel steps into the tile he leaves
   game_step_to(game, game.x + DIR_DX[dir], game.y + DIR_DY[dir]);
   walk_arrive(game, lv);
   game_emit(game, EV_MOVED, game.x, game.y);

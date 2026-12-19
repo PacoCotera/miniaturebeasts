@@ -120,7 +120,8 @@ export const CHECK_KEEP_TO = 37;      // "Keep still · until midday": the same 
 export const CHECK_OFFER_HOLD = 38;     // "Offer fruit" to one not yet at ease: the offer's hold, then she takes it (rules/keep.mjs)
 export const CHECK_LOOK_CASSETTE = 39;   // a cassette lying in front: "Look at it", opens its card; nothing is spent
 export const CHECK_TAKE_CASSETTE = 40;   // its card is open: "Take it", one satchel place
-export const CHECK_COUNT = 41;
+export const CHECK_COME = 41;         // her partner stays on the tile in front: "<name>, come"; nothing is spent, she is at heel again
+export const CHECK_COUNT = 42;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
 export const GOAL_NONE = 0;
@@ -247,4 +248,5 @@ export const MSG_CASSETTE_LIES = 98;   // a = the cassette: it has come to lie, 
 export const MSG_MORNING_FIND = 99;   // the first line of a day that follows a night at the camp, when the night left prints round it
 export const MSG_DREW_EATING = 100;   // a = the kind, b = 1 when the Station knows it: "The Tuikis is drinking the dew"
 export const MSG_DREW_AWAY = 101;     // a = where it stands (data/where.mjs): "Something drank the dew by the water", off the screen
-export const MSG_COUNT = 102;
+export const MSG_SIGN_PARTNER = 102;   // a sign: "<name> walks at your heel"; the first place a partner walks in
+export const MSG_COUNT = 103;

@@ -109,6 +109,7 @@ Whole words: `abs`, `act`, `add`, `age`, `aim`, `air`, `all`, `alt`, `an`, `and`
 | `wcr` | wait creature: the words said while a creature waits (`data/wait-words.mjs`) | 122 |
 | `ex` | three meanings by file: the reference's expedition record (`ex` in convert/convert.mjs, rules/probe.mjs); an eighth's column in render/veil.mjs (`ex`, `ex0` the first, `ex1` the last eighth column); an end x in rules/dock-return.mjs (`dist2`) | 120 |
 | `py` | pixel y | 117 |
+| `pt` | partner tile: where her partner stands in a place and whether she stays there (`pt_x`, `pt_y`, `pt_stay` in state/place.mjs, `pl_pt_*` its save rows); on the status record her kind, name and stay flag (`pt_kind`, `pt_name`, `pt_stays`) | 30 |
 | `ps` | place strike: the warned strike kept for one place, aimed at a tile and landing at an action (`ps_on`, `ps_x`, `ps_y`, `ps_at`, `ps_peak` in state/strike.mjs; `PS_SAVE_MAX`, `sk_ps_count` its save rows) | 116 |
 | `gs` | genome seed: the number fixed when a pod is taken (`pod_gs`, `GS_NONE` before the take) | 113 |
 | `cx` | centre x | 112 |

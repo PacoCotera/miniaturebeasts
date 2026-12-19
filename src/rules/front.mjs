@@ -13,6 +13,7 @@ import { pods_at } from './pods.mjs';
 import { fruit_at } from '../state/fruit.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { slabs_at, slabs_left_at } from './stand.mjs';
+import { partner_stands } from './partner.mjs';
 
 export const FRONT_NONE = 0;
 export const FRONT_BUSH = 1;
@@ -27,12 +28,13 @@ export const FRONT_CUP = 8;        // a dew cup: slot is its place in the level'
 export const FRONT_MARK = 9;       // a strike mark: slot is its place in the level's list
 export const FRONT_TUFT = 10;      // a tuft lying on the ground: slot is its place in the place's tuft list
 export const FRONT_CASSETTE = 11;  // a cassette lying on the ground: slot is its number in the realm's set
+export const FRONT_PARTNER = 12;   // her partner, told to stay, waiting on the tile
 
 // Whether a thing of this kind stops a step onto its tile as the walk stands now: what was in front before the stone family. A stone stops
 // the step too, but rules/walk.mjs asks for it by FRONT_STONE (a fruit's press reads this one); a mark, a cup's and a tuft's tile are
 // walked as before (the reference refuses a mark and a cup: that is the pieces jobs' to make, with their other rules).
 export function front_stops(kind) {
-  return kind !== FRONT_NONE && kind < FRONT_STONE ? 1 : 0;
+  return (kind !== FRONT_NONE && kind < FRONT_STONE) || kind === FRONT_PARTNER ? 1 : 0;
 }
 
 export function front_new() {
@@ -57,6 +59,7 @@ export function front_at(game, lv, x, y, out) {
   if (!grid_holds(lv.grid, x, y)) return;
   let slot = creature_on(game_here(game), x, y);   // the reference's occupant() looks at the creatures before the place's finds
   if (slot >= 0) { out.kind = FRONT_LOIKA; out.slot = slot; return; }
+  if (partner_stands(game, x, y) === 1) { out.kind = FRONT_PARTNER; return; }
   slot = pods_at(game, x, y);   // her pod comes first, whatever else lies on its tile (a dew cup, a mark): that is taken after her
   if (slot >= 0 && game_here(game).pod.loika[slot] !== NO_LOIKA) { out.kind = FRONT_POD; out.slot = slot; return; }
   slot = level_feat_at(lv, x, y);
