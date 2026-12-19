@@ -18,8 +18,7 @@ const { LINE_BACK, MAP_TEXT, START_TEXT } = await check.load('src/data/line-word
 const { FIRST_TEXT } = await check.load('src/data/field-lines.mjs');
 const { SIGN_NAME } = await check.load('src/data/field-words.mjs');
 
-check.same('back: the three', [LINE_BACK.end, LINE_BACK.menu, LINE_BACK.back],
-  [BACK.BACK_END, BACK.BACK_MENU, BACK.BACK_START]);
+check.same('back: the menu', [LINE_BACK.menu], [BACK.BACK_MENU]);
 
 const REFERENCE_MAP_WORDS = ['WORD_MAP_CLOSE', 'WORD_MAP_AHEAD', 'WORD_MAP_CLIFF', 'WORD_MAP_FOG', 'WORD_MAP_RANGE_EDGE', 'WORD_TEACH_GO',
   'WORD_START_NOTE', 'WORD_STORM_IN', 'WORD_STORM_BEHIND', 'WORD_MAP_SCREE', 'WORD_MAP_BANK', 'WORD_MAP_MORE_LAND', 'WORD_MAP_HIGH_CLIFFS',

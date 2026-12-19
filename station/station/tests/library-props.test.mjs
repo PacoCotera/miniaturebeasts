@@ -68,7 +68,7 @@ test("found, met and unmet cells: the picture, the mark and the name by state; m
   for (const id of ["S01", "S04"]) { const c = cellOf(b, id); assert.equal(c.status, "met"); assert.match(c.picture, new RegExp(`^library-cell-${id}-`)); assert.equal(c.mark, `species-mark-${id}-10`); }
   assert.deepEqual([cellOf(b, "S05").status, cellOf(b, "S05").picture], ["unmet", ""]);
   assert.deepEqual(b.props.focus.targets.map((t) => t.id), ["cell.S01", "cell.S02", "cell.S03", "cell.S04"], "met and found only, in species order");
-  assert.equal(b.props.focus.cur, "cell.S03"); assert.equal(b.line.ok, `Open ${frameOf("S03").species.name}`); assert.equal(b.line.back, "Home");
+  assert.equal(b.props.focus.cur, "cell.S03"); assert.equal(b.line.ok, `Open ${frameOf("S03").species.name}`); assert.equal(b.line.back, "Vivarium");
   assert.equal(build(st, { l1: "S04" }).line.ok, `Open ${frameOf("S04").species.name}`, "a met cell opens too");
   assert.equal(build(st, { l1: "S09" }).props.focus.cur, "cell.S01", "a species that is not a target: the first target");
   assert.equal(build(st, { l1: null }).props.focus.cur, "cell.S01");
