@@ -111,21 +111,32 @@ export async function sleepRealmInPlay() {
 // The Companion tab's own save (src/main.mjs STORE_KEY): the Companion's game lives in the page, not in the shared save, so a realm that wakes brings its
 // Companion's save text with it (the shared save's `save`) and the page starts again from it.
 export const COMPANION_SAVE_KEY = "mbrw-companion-save-1", WOKE_KEY = "mbrw-woke-line";
-const companionSave = { get: () => localStorage.getItem(COMPANION_SAVE_KEY), set: (text) => localStorage.setItem(COMPANION_SAVE_KEY, text) };
+// Inside the play page the page that holds the Companion writes it (src/main-page.mjs station_wake: it also stops handing the old realm to the Station
+// until it starts again); a Station on its own page writes it itself.
+const inPage = () => { try { return parent !== window && parent.location.origin === location.origin; } catch { return false; } };
+const toPage = (message) => parent.postMessage(message, location.origin);
+const companionSave = {
+  get: () => localStorage.getItem(COMPANION_SAVE_KEY),
+  set: (text) => (inPage() ? new Promise((ok, no) => {
+    const timer = setTimeout(() => { removeEventListener("message", heard); no(new Error("the page did not answer")); }, 2000);
+    const heard = (event) => { if (event.source === parent && event.data?.t === "mb-wake-ack") { clearTimeout(timer); removeEventListener("message", heard); ok(); } };
+    addEventListener("message", heard); toPage({ t: "mb-wake", key: COMPANION_SAVE_KEY, text });
+  }) : localStorage.setItem(COMPANION_SAVE_KEY, text)),
+};
 // The page (the Companion tab and the Station frame) starts again from the saves: nothing writes between the wake and this.
-const startAgain = () => { try { (parent !== window && parent.location.origin === location.origin ? parent : window).location.reload(); } catch { location.reload(); } };
+const startAgain = () => { if (inPage()) toPage({ t: "mb-wake-done" }); else location.reload(); };
 // One sleeping realm woken: the realm in play goes to sleep first, then this one goes in under the save key, then it leaves the list; the page
 // starts again from it and its line is said once it is up. No save is written while the swap runs (G.resetting).
 // { ok, day } or { ok: false, why }.
-export async function wakeRealm(entry, again = startAgain) {
+export async function wakeRealm(entry) {
   if (G.saveFailed || G.lockedKey === saveKey()) return { ok: false, why: "not written" };
   save();   // the realm as it is now is in the store before it goes to sleep
   G.resetting = true; let res;
   try { res = await wake({ snap: Snap, store: localStorage, now: () => Date.now(), companion: companionSave }, saveKey(), entry); } catch { res = { ok: false, why: "not written" }; }
-  if (!res.ok) { G.resetting = false; refreshSleeping(); return res; }
+  if (!res.ok) { G.resetting = false; if (inPage()) toPage({ t: "mb-wake-cancel" }); refreshSleeping(); return res; }
   const day = dayOf(res.saved);   // the realm stays shut from writes until the page starts again
   try { localStorage.setItem(WOKE_KEY, day); } catch { /* the page starts again without its line */ }
-  setTimeout(again, 400);
+  setTimeout(startAgain, 400);
   return { ok: true, day };
 }
 // The numbers the Station gives its asks (a mibi to come along, a Probe mend, a dock, a returned pod) must stay above what the Companion

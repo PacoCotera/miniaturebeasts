@@ -53,7 +53,7 @@ function putIn(host, key, bytes, before) {
   return false;
 }
 // Wakes `entry` (an entry of listSleeping). host: { snap (sleepRealm, dropSleeping), store (getItem, setItem), now(),
-// companion ({ get(), set(text) }: the Companion tab's own save, which the woken realm brings with it) }.
+// companion ({ get(), set(text) (may be async): the Companion tab's own save, which the woken realm brings with it) }.
 // { ok: true, began, saved } or { ok: false, why }, why one of "damaged" (hash fails or the Companion's part is missing: the realm stays asleep),
 // "not kept" (the realm in play could not be put to sleep, so nothing changed), "not written" (the Companion's part or the chosen one would not read
 // back, or it would not leave the list: the realm in play is as it was and the one it made asleep is gone again).
@@ -64,12 +64,12 @@ export async function wake(host, key, entry) {
   const asleep = typeof before === "string" && before ? await putToSleep(host, key) : null;
   if (asleep && !asleep.ok) return fail("not kept");
   if (entry.rec.sha !== await hashOf(bytes)) return fail("damaged");   // read again just before it is put in
-  const asBefore = () => {
+  const asBefore = async () => {
     if (typeof before === "string") putIn(host, key, before, before);
-    if (typeof mine === "string") try { host.companion.set(mine); } catch { /* as it was */ }
+    if (typeof mine === "string") try { await host.companion.set(mine); } catch { /* as it was */ }
   };
-  const undo = async () => { asBefore(); if (asleep) await host.snap.dropSleeping([asleep.id]); return fail("not written"); };
-  try { host.companion.set(theirs); } catch { return undo(); }
+  const undo = async () => { await asBefore(); if (asleep) await host.snap.dropSleeping([asleep.id]); return fail("not written"); };
+  try { await host.companion.set(theirs); } catch { return undo(); }
   if (host.companion.get() !== theirs || !putIn(host, key, bytes, before)) return undo();
   if (!await host.snap.dropSleeping([entry.rec.id])) return undo();   // still listed: the swap is taken back, one realm in play and one asleep, as before
   return { ok: true, began: entry.began, saved: entry.saved };
