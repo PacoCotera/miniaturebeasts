@@ -13,6 +13,9 @@ export const WORD_FED = ' takes the fruit from your hand. Tonight she sleeps in 
 // it is (by the haunt hint's code, data/diet.mjs, none for plain land) and which way it lies from him: "in the tall grass to the south".
 // The goal line says the same, after her name.
 export const WORD_BED_TONIGHT = 'Tonight she sleeps';
+// The fed Loika's top line says when, not only where (the editor's final copy, bus e1bf4f):
+// "Mallow · Be at her bed by dusk · north".
+export const WORD_BED_BY_DUSK = 'Be at her bed by dusk';
 export const WORD_FED_BED = [' takes the fruit from your hand. ' + WORD_BED_TONIGHT + ' ', ' to the ', '.'];
 export const WORD_BED_AT = [
   'on open ground', 'in the reed bank', 'at the water’s edge', 'in the tall grass', 'in the grove', 'on the outcrop',

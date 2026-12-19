@@ -18,7 +18,7 @@ import {
 import { WORD_PRINTS_READ_CTX } from '../data/prints-words.mjs';
 import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME, WORD_GOAL_HOME_AT } from '../data/words.mjs';
 import { WORD_FACE_TURN, WORD_WAY_BACK_TO, WORD_WAY } from '../data/words.mjs';
-import { WORD_CHECK_TAKE_HER, WORD_FED_BED, WORD_BED_SIDE, WORD_BED_TONIGHT } from '../data/night-words.mjs';
+import { WORD_CHECK_TAKE_HER, WORD_BED_SIDE, WORD_BED_BY_DUSK } from '../data/night-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_GOAL_FRUIT, WORD_GOAL_FRUIT_SHORT, WORD_GOAL_FRUIT_HERE, TEACH_LONG_MAX } from '../data/diet-words.mjs';
 import { WORD_DARK_LINE } from '../data/dark-words.mjs';
@@ -27,10 +27,10 @@ import { lines_wild_forms } from './lines-wild.mjs';
 import { lines_last } from './lines-last.mjs';
 import { pieces_mark_ctx } from './pieces-lines.mjs';
 
-// A Loika fed today: where she sleeps tonight, in the words of the line that told him (night-lines.mjs), the side only when it is known.
+// A Loika fed today: when she curls up at her bed and which side it lies, the side only when it is known.
 function goal_fed(st) {
-  const side = st.goal_way === LAST_NO_WAY ? '' : WORD_FED_BED[1] + WORD_BED_SIDE[st.goal_way];
-  return loika_name(st.names, st.goal_id) + MID + WORD_BED_TONIGHT + side;
+  const side = st.goal_way === LAST_NO_WAY ? '' : MID + WORD_BED_SIDE[st.goal_way];
+  return loika_name(st.names, st.goal_id) + MID + WORD_BED_BY_DUSK + side;
 }
 
 // His hand is empty and a Loika is not fed: the line leads to the fruit, to the bush he faces ("here") or the side of the one he is led to.
