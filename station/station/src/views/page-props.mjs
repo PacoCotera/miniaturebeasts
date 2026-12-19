@@ -373,7 +373,7 @@ function gridBlock(model, spec, text, mibi, place) {
   };
   return { foot: row ? row.foot : "", ring: box || null };
 }
-// The young block of one pairing: the head, then the column titles and a row each look; the pairing printed no number (no aim): one line
+// The young block of one pairing: head, column titles, a row per look; the pairing printed no number (no aim to set): one line
 // in the rows' colour in place of the titles and the empty rows
 function youngBlock(model, spec, text, pairing, { at, total }) {
   const cp = spec.regions.page.herCopies, words = spec.strings.read, block = cp.young, areas = [];
@@ -382,8 +382,7 @@ function youngBlock(model, spec, text, pairing, { at, total }) {
     text(words.copiesSaid, block.saidX, block.headBase, block.colRole, "l");
     text(words.copiesShow, block.showX, block.headBase, block.colRole, "l");
   } else {
-    const fits = (line) => measureRole(model.metrics, model.frameSpec, block.rowRole)(line) <= block.line.w;
-    text(fits(words.copiesNoNumbers) ? words.copiesNoNumbers : words.copiesNoNumbersShort, block.x, block.line.base, block.rowRole, "l");
+    text(words.copiesNoNumbersShort, block.x, block.line.base, block.rowRole, "l");
   }
   if (total > 1) {
     const arrows = pairingArrows(model, words, cp.arrows, at, total);
