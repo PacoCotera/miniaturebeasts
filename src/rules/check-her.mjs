@@ -12,7 +12,8 @@
 // (CHECK_KEEP_TO), with a creature or with nobody (slot -1); not while her habit plays (one beat then).
 // Fruit in hand facing one who is not at ease is CHECK_OFFER_HOLD.
 import {
-  CHECK_NONE, CHECK_STILL, CHECK_KEEP, CHECK_KEEP_TO, CHECK_OFFER, CHECK_OFFER_HOLD, CHECK_HER_NAME, CHECK_UNKNOWN, CHECK_BRING_FRUIT,
+  CHECK_NONE, CHECK_STILL, CHECK_READ_PRINTS, CHECK_KEEP, CHECK_KEEP_TO, CHECK_OFFER, CHECK_OFFER_HOLD, CHECK_HER_NAME, CHECK_UNKNOWN,
+  CHECK_BRING_FRUIT,
 } from '../data/codes.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SPF_EATS } from '../data/species.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
@@ -23,6 +24,7 @@ import { dock_known_has } from '../state/dock.mjs';
 import { night_is_named, night_fed_of } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
 import { keep_runs_to_part } from './keep.mjs';
+import { follow_bed_here } from './follow.mjs';
 import { feed_takes } from './feed.mjs';
 import { habit_asleep } from './habit.mjs';
 import { creatures_rt_part } from './creatures.mjs';
@@ -153,11 +155,22 @@ function her_in_front(game, lv, i) {
   return mine >= 0 && mine !== i ? keep(game, mine) : her_front(game, game_here(game), i);
 }
 
+// With a new print to read: while her bed line shows and she is in view and at ease, her place in the list: Keep still comes before the
+// print, which is read once she is out of view or her line is gone. Else -1.
+function her_at_bed(game, lv, other) {
+  const place = game_here(game);
+  const her = other === CHECK_READ_PRINTS ? follow_bed_here(game, lv) : -1;
+  for (let i = 0; her >= 0 && i < place.cr_n; i++) if (place.cr_id[i] === her && at_ease_in_sight(game, place, i)) return i;
+  return -1;
+}
+
 // What the button is about a creature. front: what front_find found; other: what the button would be without her (prints read beside him,
 // a tuft, the idle words, a piece's word, ...), which stays unless a creature takes the button.
 export function check_label(game, lv, front, other) {
   slot = -1;
   if (front.kind === FRONT_LOIKA) return her_in_front(game, lv, front.slot);
+  const bed = her_at_bed(game, lv, other);
+  if (bed >= 0) return keep(game, bed);
   const playing = front.kind === FRONT_NONE ? her_playing(game, lv) : -1;
   if (playing >= 0) return keep(game, playing);
   if (game.carry === 0) {

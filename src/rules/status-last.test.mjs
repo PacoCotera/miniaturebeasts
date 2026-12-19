@@ -160,7 +160,7 @@ test('fruit in hand, she off the picture: the line keeps her and says the side o
   assert.deepEqual([out.goal_id, out.goal_way], [40, WAY_CLOSE]);
 });
 
-test('fruit in hand: a Loika in the picture does not take the line from the one he follows off it', () => {
+test('fruit in hand: an unfed Loika within 3 tiles takes the line from the one off the picture; farther, not', () => {
   const g = met_two();
   g.phase = PHASE_PLACE;
   game_set_pos(g, 4, 4);
@@ -170,7 +170,11 @@ test('fruit in hand: a Loika in the picture does not take the line from the one 
   game_seen_lift(g, 6, 4);   // her tile is seen: she is in the picture
   follow_set(g, 40);
   g.carry = 1;
-  assert.equal(follow_best(g), 40);
+  assert.equal(follow_best(g), 41, 'beside him with fruit in hand: the line names her');
+  game_here(g).cr_x[0] = 9;   // five tiles off, still in the picture
+  her_seen_put(g.her, 41, CELL, 0, 4 * 256 + 9);
+  game_seen_lift(g, 9, 4);
+  assert.equal(follow_best(g), 40, 'farther than 3 tiles: the kept one holds the line');
   g.carry = 0;
   assert.equal(follow_best(g), 41, 'no fruit: the one in the picture, as before');
 });
@@ -187,7 +191,7 @@ test('fruit in hand: facing or noting another unfed Loika does not take the line
   assert.equal(g.her.follow, 41, 'no fruit in hand: as before');
 });
 
-test('a told one off the picture has the line over a fed one that held it, and gives it back when her habit ends', () => {
+test('another Loika\'s tell off the picture does not take the line from a fed one he follows', () => {
   const g = met_two();
   g.phase = PHASE_PLACE;
   game_set_pos(g, 10, 10);
@@ -201,11 +205,10 @@ test('a told one off the picture has the line over a fed one that held it, and g
   game_here(g).cr_hab[0] = 1;
   game_told_put(g, 40, 1);
   goal_fill(out, g, lv);
-  assert.deepEqual([out.goal_id, out.goal, out.goal_way, out.goal_heard], [40, GOAL_LAST, WAY_E, 1], 'her tell: heard to the east');
-  assert.equal(g.her.follow, 41, 'the line is lent, not given');
+  assert.deepEqual([out.goal_id, out.goal], [41, GOAL_FED], 'her tell: the fed one keeps the line (her pod is not taken)');
   game_here(g).cr_hab[0] = 0;
   goal_fill(out, g, lv);
-  assert.deepEqual([out.goal_id, out.goal], [41, GOAL_FED], 'her habit over: the fed one has the line again');
+  assert.deepEqual([out.goal_id, out.goal], [41, GOAL_FED]);
 });
 
 test('by day, at an empty last-seen spot the lead moves once toward where her prints lead, 8 tiles at most, and again at the next', () => {

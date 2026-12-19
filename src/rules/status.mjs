@@ -26,8 +26,7 @@ import { prints_tile, prints_marks } from './prints.mjs';
 import { PRINT_MAX } from '../data/prints.mjs';
 import { takemarks_new, takemarks_fill } from './takemarks.mjs';
 import { finds_action, finds_front, finds_way_of } from './finds.mjs';
-import { bed_kept, bed_side } from './bed.mjs';
-import { cheb } from './cheb.mjs';
+import { bed_kept, bed_near, bed_side } from './bed.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
 import { idle_way_of } from './idle-way.mjs';
@@ -181,7 +180,7 @@ function goal_fed_fill(out, game, id) {
   const bed = bed_kept(game, id);
   if (bed < 0 || game.her.keep_cell[id] !== game.cell) return 0;
   // within two tiles (as left.mjs way_to) the side flips as he steps: no side
-  out.goal_way = cheb(bed & 255, bed >> 8, game.x, game.y) <= 2 ? BED_HERE : bed_side(bed, game.x, game.y);
+  out.goal_way = bed_near(game, id) === 1 ? BED_HERE : bed_side(bed, game.x, game.y);
   return 1;
 }
 const pod_at = { cell: 0, row: 0 };

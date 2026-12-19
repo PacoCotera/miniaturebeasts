@@ -96,6 +96,11 @@ function stray_hits(game, lv, on_map) {
   return weather_rain(game.weather, game.cell % MAP_W) && weather_in_bank(game.weather, game.acts, game.cell) === 0 ? 1 : 0;
 }
 
+// Does a stray wait that lands on him where he stands (the one strike that harms him: a place's warned strike only charges a stone)?
+export function strike_stray_waits_on_him(game, lv) {
+  return game.strike.stray_on !== 0 && stray_hits(game, lv, 0) !== 0 ? 1 : 0;
+}
+
 // He is not on the tile the stray was aimed at, or that tile is sheltered.
 function stray_tile_safe(game, lv) {
   const moved = game.strike.stray_x !== game.x || game.strike.stray_y !== game.y;
