@@ -6,7 +6,7 @@ import { BAY } from './data/cargo.mjs';
 import { KEY_DOCK, KEY_LIFT } from './input/keys.mjs';
 import { ACT_DOCK } from './data/codes.mjs';
 import {
-  platform_keys_gate, platform_element, platform_station_root, platform_store_set, platform_reload,
+  platform_keys_gate, platform_button_keys, platform_element, platform_station_root, platform_store_set, platform_reload,
 } from './platform/browser.mjs';
 import {
   bar_open, bar_font, bar_tab_set, bar_tab_get, bar_station_present, bar_station_news, bar_dock_set, bar_notice,
@@ -161,6 +161,7 @@ function station_attach(url) {
   );
   frame_on_storage(key, station_read);
   const st_frame = platform_element('st-frame');
+  platform_button_keys(() => bar_tab_get() === 1 && options_is_open() === 0, frame_key);
   st_frame.addEventListener('load', () => {
     bar_frame_keys(st_frame.contentWindow);
     station_sound_key(st_frame.contentWindow);
