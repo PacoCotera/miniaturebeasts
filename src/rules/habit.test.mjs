@@ -20,7 +20,7 @@ import {
   ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH, ST_HAB, ST_IDLE,
 } from '../data/creatures.mjs';
 import { GAIT_CREEP, EASE_UP, EASE_WATCH, EASE_GONE } from '../data/ease.mjs';
-import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../data/codes.mjs';
+import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST, EV_TELL } from '../data/codes.mjs';
 import {
   HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_N, BEATS, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE,
   WANT_COAT, WANT_FACE, WANT_PLACE,
@@ -146,6 +146,7 @@ test('the tell starts it: she stands still on the count 0 with a tell of 4; the 
   const p = game_here(s.g);
   assert.deepEqual([p.cr_hab[s.i], p.cr_hab_n[s.i], p.cr_hab_tell[s.i], p.cr_st[s.i]], [HAB_SLEEP, 0, 4, ST_HAB]);
   assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, ALL_MISSING | ((ID + 1) << 3), PRI_TOLD]]);
+  assert.deepEqual(Array.from(s.g.ev_kind.subarray(0, s.g.ev_count)), [EV_TELL], 'the tell sounds once, with her line');
   const row = lifted(s.g)[5];
   assert.equal(row, 5, 'x 5 to 9 of the row of both');
   assert.equal(lifted(s.g).reduce((a, b) => a + b, 0), 5);
@@ -163,6 +164,7 @@ test('an old told mark does not make a later habit\'s line hers when that habit 
   game_told_put(s.g, ID, 1);   // the mark an earlier habit left
   assert.equal(tick(s), 1);
   assert.deepEqual(notes(s.g), []);
+  assert.equal(s.g.ev_count, 0, 'no line, no tell sound');
   assert.equal(s.g.told.has(ID), false);
 });
 

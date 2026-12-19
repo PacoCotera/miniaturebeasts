@@ -1,27 +1,37 @@
-// The browser's sound: the queue of sound/sound.mjs played as square-wave blips on the Web Audio clock, each note's gain ramping from the
-// reference's 0.04 to nothing over its length. Where there is no audio the game goes on in silence. A page may only start audio after a
-// key: the first tone is asked by a key, so the context starts then.
+// The browser's sound: each sound's PCM (rendered once by sound/synth.mjs and kept by sound/sound.mjs) played as a buffer on the Web Audio
+// clock. Where there is no audio the game goes on in silence. A page may only start audio after a key: the first sound is asked
+// by a key, so the context starts then.
 let ac = null;
+const buffers = new Map();   // the AudioBuffer of each PCM, made once
 
-// hz, ms, at: the queue's arrays; n notes. gain: hundredths.
-export function platform_tones(hz, ms, at, count, gain) {
-  if (count === 0 || typeof AudioContext === 'undefined') return;
+// The context: made only when `make` is 1 (a sound a key asked for), else what is there (null before the first sound).
+function context(make) {
+  if (ac === null && make === 1 && typeof AudioContext !== 'undefined') ac = new AudioContext();
+  return ac;
+}
+
+// 1 when a key has already started the audio and it is running: what the game's own sounds (the rain) wait for, so none is asked
+// before the first key and none waits on a suspended context to burst out at that key.
+export function platform_audio_running() {
+  const audio = context(0);
+  return audio !== null && audio.state === 'running' ? 1 : 0;
+}
+
+// samples: Float32Array of mono samples; rate: samples a second.
+export function platform_samples(samples, rate) {
+  if (typeof AudioContext === 'undefined') return;
   try {
-    ac = ac || new AudioContext();
-    if (ac.state === 'suspended') ac.resume();
-    const t0 = ac.currentTime;
-    for (let i = 0; i < count; i++) {
-      const oscillator = ac.createOscillator();
-      const gain_node = ac.createGain();
-      const start = t0 + at[i] / 1000;
-      oscillator.type = 'square';
-      oscillator.frequency.value = hz[i];
-      gain_node.gain.setValueAtTime(gain / 100, start);
-      gain_node.gain.linearRampToValueAtTime(0, start + ms[i] / 1000);
-      oscillator.connect(gain_node);
-      gain_node.connect(ac.destination);
-      oscillator.start(start);
-      oscillator.stop(start + ms[i] / 1000);
+    const audio = context(1);
+    if (audio.state === 'suspended') audio.resume();
+    let buffer = buffers.get(samples);
+    if (buffer === undefined) {
+      buffer = audio.createBuffer(1, samples.length, rate);
+      buffer.copyToChannel(samples, 0);
+      buffers.set(samples, buffer);
     }
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audio.destination);
+    source.start();
   } catch { /* no audio on this machine: silence */ }
 }

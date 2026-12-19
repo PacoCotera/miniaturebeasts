@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import {
-  EVENT_ROWS, EVENT_FLAGS, EVENT_SOUND, EVENT_AT, SND_PRINTS, SND_FIRST, SND_LEN, SND_HZ, SND_MS, FXF_BURST, AT_TILE,
+  EVENT_ROWS, EVENT_FLAGS, EVENT_SOUND, EVENT_AT, SND_PRINTS, SND_FIRST, SND_LEN, SND_ROWS, FXF_BURST, AT_TILE,
 } from './effects.mjs';
 import { EV_COUNT, EV_READ_PRINTS } from './codes.mjs';
 
@@ -31,6 +31,6 @@ test('her prints read: the blip of blips.mjs :12 (600 Hz 50 ms, 450 Hz 70 ms) an
   assert.equal(EVENT_FLAGS[EV_READ_PRINTS], FXF_BURST);
   assert.equal(EVENT_AT[EV_READ_PRINTS], AT_TILE);
   const first = SND_FIRST[SND_PRINTS];
-  assert.deepEqual([SND_HZ[first], SND_MS[first], SND_HZ[first + 1], SND_MS[first + 1]], [600, 50, 450, 70]);
+  assert.deepEqual([SND_ROWS[first][1], SND_ROWS[first][4], SND_ROWS[first + 1][1], SND_ROWS[first + 1][4]], [600, 50, 450, 70]);
   assert.equal(SND_LEN[SND_PRINTS], 2);
 });

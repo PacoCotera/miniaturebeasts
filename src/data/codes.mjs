@@ -68,7 +68,8 @@ export const EV_READ_PRINTS = 40;   // a, b = the tile: her prints were read (fx
 export const EV_STORM_FLASH = 41;     // a = the realm cell: the band's flash of this beat fell on that cell of the map
 export const EV_STRIKE_PLACE = 42;    // a, b = the tile: a strike landed on that tile of the place he is in (render/weather.mjs draws it)
 export const EV_HEARD = 43;           // a = the Loika's id: her ear took his step, or his staying (the carry ring shows it for a beat)
-export const EV_COUNT = 44;
+export const EV_TELL = 44;            // a = the Loika's id, b = the habit: her tell was said (a habit is about to start)
+export const EV_COUNT = 45;
 
 // ---- Check button labels: what the check button says in front of what he faces
 export const CHECK_NONE = 0;          // nothing: the label stays empty

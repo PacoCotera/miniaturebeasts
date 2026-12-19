@@ -10,8 +10,13 @@ import { PHASE_MAP, PHASE_PLACE } from './data/expedition.mjs';
 import { fx_draw } from './render/fx-draw.mjs';
 import { pic_of, port_of } from './render/blit.mjs';
 import { strike_outline_beat } from './render/weather.mjs';
-import { sound_new, sound_event, sound_take, sound_tally, sound_tally_open, sound_set_on } from './sound/sound.mjs';
-import { SND_GAIN } from './data/effects.mjs';
+import {
+  sound_new, sound_event, sound_drop, sound_samples, sound_take, sound_tally, sound_tally_open, sound_set_on,
+} from './sound/sound.mjs';
+import { RAIN_DROP_HZ, RAIN_DROP_SPAN, RAIN_GAP_MIN_MS, RAIN_GAP_SPAN_MS } from './data/effects.mjs';
+import { RATE } from './sound/synth.mjs';
+import { weather_rain } from './state/weather.mjs';
+import { MAP_W } from './data/expedition.mjs';
 import { EV_PLATE_LOST, EV_STRIKE_LANDED, EV_STORM_FLASH, EV_STRIKE_PLACE } from './data/codes.mjs';
 import { HIT_LOCK_MS } from './data/strike.mjs';
 import { MAPSTRIKE_MS } from './data/map.mjs';
@@ -36,13 +41,13 @@ import { nametag_show } from './ui/nametag.mjs';
 import { tag_in_new } from './render/tag.mjs';
 import { game_here } from './state/game.mjs';
 import { screen_root, message_rect } from './ui/screen.mjs';
-import { screen_up, SCREEN_MAP } from './main-screen.mjs';
+import { screen_up, SCREEN_MAP, SCREEN_FIELD } from './main-screen.mjs';
 import { end_tally_probe } from './ui/end.mjs';
 import { pod_image } from './main-load.mjs';
-import { platform_tones } from './platform/audio.mjs';
+import { platform_samples, platform_audio_running } from './platform/audio.mjs';
 import { platform_mute_bind } from './platform/mute.mjs';
 import { station_sound_muted } from './platform/station-sound.mjs';
-import { platform_element } from './platform/browser.mjs';
+import { platform_element, platform_random } from './platform/browser.mjs';
 
 const RING_KEY_STEP = 1 << 24;   // the ring's part of the beat key, above the wild ones' bits (one a creature of the place)
 const MUTE_KEY = 'mbrw-mute-1';   // the rewrite's own key: the live game's options are never touched
@@ -54,10 +59,15 @@ export const fxs = {
   beat_was: 0,      // 1 if a Loika was making a beat at the last frame (the view draws once more when it ends)
   ring_on: 0,       // 1 while the last picture drew the carry ring (fx_screen sets it): its dash crawls on the clock
   layer: null,      // the weather's layer of the map (loaded.mapweather), bound by fx_build
+  view: () => 1,    // 1 while the Companion's tab is in view (the page binds it with fx_view_bind)
+  rain_at: -1,      // when the next raindrop sounds (ms), or -1 while it is not raining where he walks
 };
 
 const tag_in = tag_in_new();   // what the wild one's name tag is asked from, filled in fx_screen
 const POSE = beat_pose_new();  // the idle beat of the creature being looked at (beat_look)
+
+// The page tells which tab is in view; rain is heard only on the Companion's.
+export function fx_view_bind(gate) { fxs.view = gate; }
 
 // The floats' chips over the screen, the mute from the Options panel.
 export function fx_build(lvgl, loaded, scene, hud) {
@@ -73,7 +83,28 @@ export function fx_build(lvgl, loaded, scene, hud) {
 // The queue goes to the player.
 function sound_flush() {
   const taken = sound_take(fxs.snd);
-  platform_tones(fxs.snd.hz, fxs.snd.ms, fxs.snd.at, taken, SND_GAIN);
+  for (let i = 0; i < taken; i++) platform_samples(sound_samples(fxs.snd.code[i], fxs.snd.pitch[i]), RATE);
+}
+
+// 1 while he is on a screen he walks on (the place or the map), not over a card, the case or a menu.
+function walking() {
+  const up = screen_up();
+  return up === SCREEN_FIELD || up === SCREEN_MAP ? 1 : 0;
+}
+
+// 1 while rain at his column is heard: he walks, it rains there, a key has started the audio, the Companion's tab is in view.
+function rain_heard(game) {
+  const here = (game.phase === PHASE_PLACE || game.phase === PHASE_MAP) && weather_rain(game.weather, game.cell % MAP_W);
+  return walking() === 1 && here && platform_audio_running() === 1 && fxs.view() === 1 ? 1 : 0;
+}
+
+// Rain at his column makes a drop now and then, 200 to 600 ms apart, of a pitch 900 to 1600 Hz. The gaps and the pitches come from the
+// page's own random, never the game's seeded one, so a replay stays the same. Silent while it is not raining there, he is not walking,
+// no key has started the audio yet, or the Station's tab is in view.
+function rain_drops(game, now) {
+  if (rain_heard(game) === 0) { fxs.rain_at = -1; return; }
+  if (fxs.rain_at >= 0 && now >= fxs.rain_at) sound_drop(fxs.snd, RAIN_DROP_HZ + Math.floor(platform_random() * RAIN_DROP_SPAN));
+  if (fxs.rain_at < 0 || now >= fxs.rain_at) fxs.rain_at = now + RAIN_GAP_MIN_MS + Math.floor(platform_random() * RAIN_GAP_SPAN_MS);
 }
 
 // Before a key is read: what the last press left is not read again; the clock the press's idle beats begin by.
@@ -103,7 +134,8 @@ export function fx_press(game, lv, now, motion) {
   const reach = sight_call_reach(game);
   if (game.slot >= 0 && lv !== null) fx_events(fxs.fx, game, lv, { now, motion, reach });
   for (let event_i = 0; event_i < game.ev_count; event_i++) {
-    sound_event(fxs.snd, game.ev_kind[event_i]);
+    // a strike's sound only while he walks
+    if (game.ev_kind[event_i] !== EV_STRIKE_LANDED || walking() === 1) sound_event(fxs.snd, game.ev_kind[event_i]);
     if (game.ev_kind[event_i] === EV_PLATE_LOST) fxs.lock_until = now + HIT_LOCK_MS;   // a plate lost: the keys wait (lockInput(250))
     if (game.ev_kind[event_i] === EV_STRIKE_LANDED) fx_strike(fxs.fx, game.ev_a[event_i], now);
     if (game.ev_kind[event_i] === EV_STRIKE_PLACE) fx_pstrike(fxs.fx, game.ev_a[event_i], game.ev_b[event_i], now);
@@ -258,6 +290,8 @@ export function fx_frame(game, now, motion, world, lv = null) {
   want = Math.max(want, plate, bump_turned(game, now), map_weather_moves(game, motion));
   if (world === 1) want = Math.max(want, world_moves(game, now, motion, gone));
   fxs.was_live = fx_live(fx, now);
+  rain_drops(game, now);
+  sound_flush();
   return want;
 }
 

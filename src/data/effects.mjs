@@ -12,11 +12,15 @@ import {
   EV_MIBI_HOME, EV_CARRY_TOOK,
   EV_CARRY_LEFT, EV_CARRY_REFUSED, EV_POD_RETURNED, EV_PUT_FRUIT, EV_TOOK_FRUIT, EV_TOOK_CHARGE, EV_TOOK_DEW, EV_READ_MARK, EV_TOOK_TUFT,
   EV_PRESSED,
-  EV_PLATE_LOST, EV_DARK, EV_DARK_REFUSED, EV_STRIKE_LANDED, EV_STORM_FLASH, EV_STRIKE_PLACE, EV_HEARD,
+  EV_PLATE_LOST, EV_DARK, EV_DARK_REFUSED, EV_STRIKE_LANDED, EV_STORM_FLASH, EV_STRIKE_PLACE, EV_HEARD, EV_TELL,
 } from './codes.mjs';
 import { RING_ENTRIES } from './ring.mjs';
 
-// ---- Sounds: short square-wave blips, [Hz, ms] notes; each next note starts at four fifths of the one before (the reference's playNotes)
+// ---- Sounds: each is a few notes of the synth (sound/synth.mjs), whole numbers in a table.
+// A note is a row [voice, hz, hz_to, at, ms, gain, attack, release]: the voice (VOICE_*), the pitch at its start (a noise's clock), the
+// pitch at its end (0: no slide), its start after the sound is asked, its length, its gain in thousandths of full scale, and its rise and
+// fall in ms. The reference's blips are square notes (voice 2) that fall to nothing over their length. Each next note of a blip starts at
+// four fifths of the length of the one before.
 export const SND_NONE = 0;
 export const SND_FRUIT = 1;         // fruit picked up
 export const SND_POD = 2;           // a pod taken
@@ -30,18 +34,51 @@ export const SND_TUFT = 9;          // a tuft picked up
 export const SND_PRESS = 10;        // fruit pressed on a stone or tree
 export const SND_STRIKE = 11;       // a strike mark read
 export const SND_PRINTS = 12;        // her prints read (fxJuice prints)
-export const SND_COUNT = 13;        // (the tally's ticks are made from the row and the count: sound/sound.mjs)
+export const SND_TELL = 13;         // a wild one's tell: two quiet notes, the second a step higher (tell_a)
+export const SND_STEP = 14;         // a step: one soft tick (steps_a); the tick's noise clock alternates in sound/sound.mjs
+export const SND_STRIKE_LAND = 15;  // a strike lands: the crack and the roll (the strike rows of weather_c)
+export const SND_COUNT = 16;        // the sounds with rows above
+// Two sounds made from a number the asker gives, not from a row: the tally's tick (a pitch from its row and count) and a raindrop (a
+// pitch from the page's own random).
+export const SND_TICK = 16;
+export const SND_DROP = 17;
+
+export const VOICE_PULSE_12 = 0;
+export const VOICE_PULSE_25 = 1;
+export const VOICE_SQUARE = 2;
+export const VOICE_TRIANGLE = 3;
+export const VOICE_NOISE = 4;
+export const VOICE_NOISE_SHORT = 5;
 
 export const SND_NOTES_MAX = 3;
-export const SND_FIRST = [0, 0, 1, 4, 6, 8, 10, 13, 15, 17, 19, 21, 23];   // the first note of each sound in SND_HZ and SND_MS
-export const SND_LEN = [0, 1, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2];
-export const SND_HZ = [
-  500, 262, 392, 523, 130, 98, 500, 700, 110, 82, 392, 523, 659, 330, 660, 520, 660, 440, 550, 392, 588, 700, 900, 600, 450,
+export const SND_FIRST = [0, 0, 1, 4, 6, 8, 10, 13, 15, 17, 19, 21, 23, 25, 27, 28];   // the first note of each sound in SND_ROWS
+export const SND_LEN = [0, 1, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 1, 2];
+export const SND_ROWS = [
+  [2, 500, 0, 0, 70, 12, 0, 70],   // FRUIT
+  [2, 262, 0, 0, 80, 12, 0, 80], [2, 392, 0, 64, 80, 12, 0, 80], [2, 523, 0, 128, 110, 12, 0, 110],   // POD
+  [2, 130, 0, 0, 110, 12, 0, 110], [2, 98, 0, 88, 90, 12, 0, 90],   // SLAB
+  [2, 500, 0, 0, 70, 12, 0, 70], [2, 700, 0, 56, 70, 12, 0, 70],   // FEED
+  [2, 110, 0, 0, 70, 12, 0, 70], [2, 82, 0, 56, 90, 12, 0, 90],   // TALLY_POD
+  [2, 392, 0, 0, 90, 12, 0, 90], [2, 523, 0, 72, 90, 12, 0, 90], [2, 659, 0, 144, 150, 12, 0, 150],   // TALLY_SETTLE
+  [2, 330, 0, 0, 60, 12, 0, 60], [2, 660, 0, 48, 90, 12, 0, 90],   // STONE
+  [2, 520, 0, 0, 60, 12, 0, 60], [2, 660, 0, 48, 70, 12, 0, 70],   // CUP
+  [2, 440, 0, 0, 60, 12, 0, 60], [2, 550, 0, 48, 70, 12, 0, 70],   // TUFT
+  [2, 392, 0, 0, 60, 12, 0, 60], [2, 588, 0, 48, 90, 12, 0, 90],   // PRESS
+  [2, 700, 0, 0, 50, 12, 0, 50], [2, 900, 0, 40, 80, 12, 0, 80],   // STRIKE
+  [2, 600, 0, 0, 50, 12, 0, 50], [2, 450, 0, 40, 70, 12, 0, 70],   // PRINTS
+  [3, 988, 0, 0, 70, 11, 3, 60], [3, 1109, 0, 110, 150, 10, 3, 140],   // TELL
+  [4, 5500, 0, 0, 12, 5, 0, 12],   // STEP (a second tick pitch, 4500, is SND_STEP_ALT)
+  [4, 9000, 0, 0, 35, 7, 0, 30], [4, 2800, 1800, 20, 750, 11, 5, 720],   // STRIKE_LAND: the crack, then the roll falling
 ];
-export const SND_MS = [70, 80, 80, 110, 110, 90, 70, 70, 70, 90, 90, 90, 150, 60, 90, 60, 70, 60, 70, 60, 90, 50, 80, 50, 70];
-export const SND_STEP_NUM = 4;      // a note starts 4 / 5 of the one before's length after it
-export const SND_STEP_DEN = 5;
-export const SND_GAIN = 4;          // the reference's gain, in hundredths, ramping to nothing over the note
+export const SND_STEP_ALT = 4500;   // every other step's tick has this noise clock, the first has SND_ROWS' 5500 (left and right differ)
+export const SND_TICK_GAIN = 12;     // the tally tick's gain and the drop's, in thousandths
+export const SND_DROP_GAIN = 4;
+export const SND_DROP_MS = 30;       // a raindrop: a triangle that falls to 3/4 of its pitch in this time
+export const SND_DROP_REL = 28;
+export const RAIN_DROP_HZ = 900;     // its pitch is drawn from RAIN_DROP_HZ up to RAIN_DROP_HZ + RAIN_DROP_SPAN
+export const RAIN_DROP_SPAN = 700;
+export const RAIN_GAP_MIN_MS = 200;  // and the gap to the next drop from this up to + RAIN_GAP_SPAN_MS
+export const RAIN_GAP_SPAN_MS = 400;
 export const TICK_HZ = 520;         // the tally's tick for row r and count n: TICK_HZ + r * TICK_ROW + n * TICK_COUNT hertz, TICK_MS long
 export const TICK_ROW = 120;
 export const TICK_COUNT = 40;
@@ -126,8 +163,8 @@ export const WILD_JIGGLE_RATE = 16;   // the shake, a full belly and the glow mo
 // A row: the event, its sound, its effect flags, where the effect stands. The reason a row is empty stands beside it.
 export const EVENT_ROWS = [
   [EV_NONE, SND_NONE, 0, AT_NONE],            // nothing happened
-  // a step: the reference's walk makes no sound and no burst; the pawn's creep is drawn from the state
-  [EV_MOVED, SND_NONE, 0, AT_NONE],
+  // a step: the reference's walk makes no sound and no burst (the pawn's creep is drawn from the state); the Companion adds a soft tick
+  [EV_MOVED, SND_STEP, 0, AT_NONE],
   [EV_REFUSED, SND_NONE, FXF_BUMP, AT_PAWN],  // blocked: the pawn jitters (the reference's FX.bumpAt), no sound
   [EV_CALLED, SND_NONE, FXF_PULSE | FXF_GLINT_PODS | FXF_FLASH, AT_PAWN],   // the Call: its ring, glints and corner flash; no sound
   [EV_TOOK, SND_FRUIT, FXF_BURST, AT_BUSH],   // the fruit from the bush
@@ -177,8 +214,8 @@ export const EVENT_ROWS = [
   // a dark Probe refuses a take, the Call or an offer (darkRefuse): the pawn bumps (FX.bumpAt), nothing else
   [EV_DARK_REFUSED, SND_NONE, FXF_BUMP, AT_PAWN],
   // a strike landed on the map: the map's flash on its cell (render/mapstrike.mjs, 380 ms), made by main-fx.mjs from the event's cell; the
-  // reference plays no sound for it
-  [EV_STRIKE_LANDED, SND_NONE, 0, AT_NONE],
+  // reference plays no sound for it; the Companion adds the crack and the roll, played only while he walks (main-fx.mjs)
+  [EV_STRIKE_LANDED, SND_STRIKE_LAND, 0, AT_NONE],
   // her prints read: the burst and the sound at the print's tile (fxJuice 'prints'); no +N, the reference's row has no counter
   [EV_READ_PRINTS, SND_PRINTS, FXF_BURST, AT_TILE],
   // the band's flash of a beat: a cream outline on its cell of the map for MAPFLASH_MS (render/mapflash.mjs), made by main-fx.mjs
@@ -190,6 +227,8 @@ export const EVENT_ROWS = [
   // a wild one heard his step or his staying: the carry ring turns to its heard picture for a beat
   // (no sound: the bubble over her is her own)
   [EV_HEARD, SND_NONE, FXF_RING_HEARD, AT_LOIKA],
+  // a wild one turned alert before a habit and her tell was said: two quiet notes (the Companion's own; the reference has none)
+  [EV_TELL, SND_TELL, 0, AT_NONE],
 ];
 
 // The row of each event as three arrays by event code (the form a C port keeps in flash).
