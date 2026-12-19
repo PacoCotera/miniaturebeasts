@@ -36,7 +36,8 @@ function summaryOf(save, st) {
   let pods = 0;
   for (const r of regionsOf(save)) if (r.map && Array.isArray(r.map.pods)) pods += r.map.pods.length;
   return {
-    regions: Array.isArray(save.regions) ? save.regions.length : 1, mibis: mibis.length, pods, crates: Array.isArray(save.bay) ? save.bay.length : 0,
+    regions: Array.isArray(save.regions) ? save.regions.length : 1,
+    mibis: mibis.length, pods, crates: Array.isArray(save.bay) ? save.bay.length : 0,
     d: st.d ?? 0, e: st.e ?? 0, s: st.s ?? 0, turn: save.turn ?? 0,
     exp: save.exp && save.exp.n != null ? save.exp.n : null,
     names: mibis.slice(0, 6).map((m) => String(m && m.name != null ? m.name : "")),
@@ -47,7 +48,8 @@ function summaryOf(save, st) {
 // `companion` is { id, name, pub }; `recovery` is { kid, pub } or null; `slept` is the time in ms. Returns { header, headerLine, bodyLine, signed }.
 // Throws when the save is not a v10 save with its Station part, or the file would be over 8 MB.
 export async function prepareSleep({ save, caddy, companion, recovery = null, slept }) {
-  if (!isObj(save) || save.v !== SAVE_V || (save.regions !== undefined && !regionsOf(save).length)) throw new Error("sleepfile: a v10 save is needed");
+  const noRegions = save?.regions !== undefined && !regionsOf(save).length;
+  if (!isObj(save) || save.v !== SAVE_V || noRegions) throw new Error("sleepfile: a v10 save is needed");
   if (!isObj(save.st)) throw new Error("sleepfile: the save has no Station part");
   if (typeof save.wid !== "string" || !save.wid) throw new Error("sleepfile: the save has no wid");
   if (!isObj(caddy)) throw new Error("sleepfile: the Caddy part is needed");

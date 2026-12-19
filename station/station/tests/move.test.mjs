@@ -90,7 +90,7 @@ const build = (ui, move) => settingsBuild({ st, sv: SAVE, settings: { ...S.DEFAU
 
 test("Settings: the Move your realm row, its three lines (the middle one dim), the key's fixed grid in typing order and the hold word", async () => {
   const rows = build({ f: "move" }, {});
-  assert.deepEqual(rows.props.focus.targets.map((one) => one.id), ["realm", "copies", "move", "companion", "rest"]);
+  assert.deepEqual(rows.props.focus.targets.map((one) => one.id), ["realm", "copies", "move", "companion", "sleeping", "rest"]);
   assert.equal(rows.line.ok, "Choose"); assert.equal(rows.props.regions.move.sub, "To another device, as a file");
   assert.match(rows.props.regions.detail.blocks[1].text, /^Your recovery key: none yet/);
   const list = build({ mode: "move", f: "copy1" }, {});

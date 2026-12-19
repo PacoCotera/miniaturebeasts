@@ -140,9 +140,11 @@ async function keyHeld(host, ui) {
 // and Home opens with the line of the realm brought back. On a sleeping realm's wake the realm in play goes to sleep first, then
 // this one goes in;
 // the page starts again from it (game.mjs wakeRealm) and Home says its line once it is up.
-export async function held(host) {
+export function held(host) {
   const ui = host.ui.settings;
-  if (ui.mode === "key") return keyHeld(host, ui);
+  return ui.mode === "key" ? keyHeld(host, ui) : bringHeld(host, ui);
+}
+async function bringHeld(host, ui) {
   const asleep = ui.what === "sleeping", copy = listOf(host, ui.what).find((one) => one.id === ui.pick);
   if (ui.mode !== "bring" || !copy || ui.busy || !S.docked(host.st)) return false;
   ui.busy = true;
