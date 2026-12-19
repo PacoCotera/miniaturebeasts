@@ -38,6 +38,17 @@ function listStep(host, ui, target, verb) {
   else if (verb === "confirm" && pick) go(ui, "bring", "bring", pick.id);
 }
 
+// ← goes Home; the room's ring goes back on what it was on when the cog was pressed (a mibi only while it is still in the room).
+function leave(host, ring) {
+  host.ui.home.f = "settings"; host.goto("home");
+  if (!ring) return;
+  const viv = host.ui.viv, id = /^resident\.(.+)$/.exec(ring)?.[1];
+  const there = id && S.inRoom(host.st, host.st.face?.room ?? 0).find((one) => String(one.id) === id);
+  if (id && !there) return;
+  viv.f = ring;
+  if (there) { viv.pin = viv.last = there.id; host.ui.hab.id = there.id; }
+}
+
 // `target`: realm | copies | companion | sleeping | rest | sleep, copy0 to copy9 in the list, bring.
 export function intent(host, target, verb) {
   const ui = host.ui.settings;
@@ -47,7 +58,7 @@ export function intent(host, target, verb) {
     host.saveSettings({ restOn: host.settings.restOn === "land" ? "room" : "land" });
   }
   else if (verb === "confirm" && target === "copies" && host.copies.list.length) { go(ui, "list", "copy0"); ui.row0 = 0; }
-  else if (verb === "back") { host.ui.home.f = "settings"; host.goto("home"); }
+  else if (verb === "back") leave(host, ui.ret);
 }
 
 // The hold ring is full on a copy's bring-back: today's realm is kept as a copy first, then the copy is put in as the realm

@@ -36,3 +36,28 @@ test("on the finished care card with the ring on the cog, the check key is the c
   assert.equal(hold(run, true), true);  // while the ring fills nothing changes
   assert.equal(run.ui.hab.care.heldSince, 5);
 });
+
+test("Settings' back puts the room's ring on the mibi it was on when the cog was pressed, when it is still in the room", async () => {
+  const { barMessage } = await import("../src/intents/bar.mjs");
+  const { intent } = await import("../src/intents/settings.mjs");
+  const mk = (bar, f) => {
+    const h = { st: { face: { room: 0 }, mibis: [{ id: "a", room: 0, slot: 0 }, { id: "b", room: 0, slot: 1 }] }, holding: () => false,
+      ui: { screen: "vivarium", idle: false, panel: null, barOn: true, bar, home: {}, hab: {}, viv: { view: "room", f }, settings: { mode: "rows" } },
+      goto(name) {
+        this.ui.screen = name === "home" ? "vivarium" : name; this.ui.settings.ret = null;
+        if (name === "home") Object.assign(this.ui.viv, { f: "resident.a", pin: "a", last: "a" });
+      } };
+    return h;
+  };
+  for (const [bar, f] of [[{ screen: "vivarium", msgScreen: "vivarium", focus: "resident.b" }, "cog"], [null, "resident.b"]]) {
+    const h = mk(bar, f);
+    barMessage(h, { t: "intent", target: "frame", verb: "settings" }, () => {});
+    assert.equal(h.ui.screen, "settings");
+    intent(h, "realm", "back");
+    assert.equal(h.ui.viv.f, "resident.b"); assert.equal(h.ui.viv.pin, "b");
+  }
+  const gone = mk(null, "resident.c");   // not in the room any more: the first one, as today
+  barMessage(gone, { t: "intent", target: "frame", verb: "settings" }, () => {});
+  intent(gone, "realm", "back");
+  assert.equal(gone.ui.viv.f, "resident.a");
+});
