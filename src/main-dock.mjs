@@ -129,7 +129,15 @@ export function link_read(game) {
 // (once for each seat, so a Station that cannot dock is not asked in a loop).
 export function link_reconcile(game, station_docked) {
   const want = game.dock.seated;
-  if ((station_docked ? 1 : 0) === want || link.posted === want) return;
+  if ((station_docked ? 1 : 0) === want) {
+    // After a reload the Station already agrees: the word was not said in this visit, so count it as said (with the key, if there is one).
+    if (want === 1 && link.posted !== 1) {
+      link.posted = 1;
+      if (link.key !== null) tell(1);
+    }
+    return;
+  }
+  if (link.posted === want) return;
   tell(want, 1);
   link.posted = want;
 }
