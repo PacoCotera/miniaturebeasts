@@ -11,9 +11,9 @@ import { fx_draw } from './render/fx-draw.mjs';
 import { pic_of, port_of } from './render/blit.mjs';
 import { strike_outline_beat } from './render/weather.mjs';
 import {
-  sound_new, sound_event, sound_drop, sound_samples, sound_take, sound_tally, sound_tally_open, sound_set_on,
+  sound_new, sound_play, sound_event, sound_drop, sound_samples, sound_take, sound_tally, sound_tally_open, sound_set_on,
 } from './sound/sound.mjs';
-import { RAIN_DROP_HZ, RAIN_DROP_SPAN, RAIN_GAP_MIN_MS, RAIN_GAP_SPAN_MS } from './data/effects.mjs';
+import { RAIN_DROP_HZ, RAIN_DROP_SPAN, RAIN_GAP_MIN_MS, RAIN_GAP_SPAN_MS, SND_HATCH, SND_PROOF } from './data/effects.mjs';
 import { RATE } from './sound/synth.mjs';
 import { weather_rain } from './state/weather.mjs';
 import { MAP_W } from './data/expedition.mjs';
@@ -78,6 +78,15 @@ export function fx_build(lvgl, loaded, scene, hud) {
     sound_set_on(fxs.snd, muted === 1 ? 0 : 1);
     station_sound_muted(muted);
   });
+}
+
+// A sound the Station's page asks for (its word `mb-sound`): by name, on the Companion's queue and player; an unknown name asks nothing.
+const STATION_SOUNDS = { hatch: SND_HATCH, proof: SND_PROOF };
+export function fx_station_sound(name) {
+  const code = STATION_SOUNDS[name];
+  if (code === undefined) return;
+  sound_play(fxs.snd, code);
+  sound_flush();
 }
 
 // The queue goes to the player.

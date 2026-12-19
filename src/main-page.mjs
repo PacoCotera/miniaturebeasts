@@ -18,7 +18,7 @@ import { sheet_open, sheet_set } from './platform/dock-sheet.mjs';
 import { stamp_show } from './platform/build-stamp.mjs';
 import { tab_kept, tab_keep } from './platform/tab-kept.mjs';
 import { frame_present, frame_open, frame_key, frame_focus_set, frame_on_storage, frame_wake_answer } from './platform/station-frame.mjs';
-import { fx_view_bind } from './main-fx.mjs';
+import { fx_view_bind, fx_station_sound } from './main-fx.mjs';
 import { station_keys_style, companion_keys_dress, station_keys_dress } from './platform/station-keys.mjs';
 import { fit_open, frame_fit } from './platform/frame-fit.mjs';
 import { station_sound_view, station_sound_screen, station_sound_watch, station_sound_key } from './platform/station-sound.mjs';
@@ -155,7 +155,7 @@ function station_attach(url) {
   frame_open(
     platform_element('st-frame'), url,
     {
-      caddy: station_caddy, notice: (text) => { page.notice = text; page_sync(); }, screen: station_sound_screen,
+      caddy: station_caddy, notice: (text) => { page.notice = text; page_sync(); }, screen: station_sound_screen, sound: fx_station_sound,
       wake: station_wake, woke: platform_reload, wakeCancel: station_wake_cancel
     }
   );

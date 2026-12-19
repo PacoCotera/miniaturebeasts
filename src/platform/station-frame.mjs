@@ -39,6 +39,7 @@ function heard(event) {
 const WORDS = {
   'mb-caddy': (message) => st.on.caddy(message),
   'mb-focus': (message) => focus_heard(message),
+  'mb-sound': (message) => st.on.sound(String(message.sound || '')),
   'mb-wake': (message) => st.on.wake(message),
   'mb-wake-done': () => st.on.woke(),
   'mb-wake-cancel': () => st.on.wakeCancel(),
@@ -79,7 +80,7 @@ export async function frame_present(url) {
   try { return (await fetch(url, { method: 'HEAD' })).ok; } catch { return false; }
 }
 
-// Opens the frame `frame` on `url` (inside the page's window for it). on = { caddy(m), notice(text), screen(name) }.
+// Opens the frame `frame` on `url` (inside the page's window for it). on = { caddy(m), notice(text), screen(name), sound(name) }.
 export function frame_open(frame, url, on) {
   st.frame = frame;
   st.origin = window.location.origin;

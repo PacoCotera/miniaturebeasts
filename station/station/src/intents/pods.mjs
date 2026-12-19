@@ -10,6 +10,7 @@ import { shelfRowsBy } from "../goal-rows.mjs";
 import { openNursery, nurseryIntent, podIntent, cassetteIntent } from "./nursery.mjs";
 import { pairIntent, pairVerb } from "./pairing.mjs";
 import { landIntent } from "./land.mjs";
+import { companionSound } from "../companion-sound.mjs";
 import { openHolds, closeHolds, backToHolds, holdsIntent } from "./holds.mjs";
 
 const NUDGE_MS = 120;
@@ -104,7 +105,7 @@ function readIntent(h, target, verb) {
     if (verb === "back") { p.at = "rail"; p.focus.set("rail"); return; }
     if (verb === "confirm" && target?.startsWith("trait.")) { if (!S.pageLensed(S.mibiById(st, p.page), tr)) p.trait = clamp(+target.slice(6), 0, n - 1); return; }   // a finger on a trait button picks it (the buttons are gone once the lens has been pointed)
     if (verb === "step:left" || verb === "step:right") { p.trait = clamp((p.trait ?? 0) + (verb === "step:right" ? 1 : -1), 0, n - 1); return; }
-    if (verb === "confirm" && S.pageLens(st, S.mibiById(st, p.page), ch.id, tr.id).ok) h.save();
+    if (verb === "confirm" && S.pageLens(st, S.mibiById(st, p.page), ch.id, tr.id).ok) { companionSound("proof"); h.save(); }
     return;
   }
   // the rail

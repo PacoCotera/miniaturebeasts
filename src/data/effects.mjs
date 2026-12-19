@@ -37,11 +37,14 @@ export const SND_PRINTS = 12;        // her prints read (fxJuice prints)
 export const SND_TELL = 13;         // a wild one's tell: two quiet notes, the second a step higher (tell_a)
 export const SND_STEP = 14;         // a step: one soft tick (steps_a); the tick's noise clock alternates in sound/sound.mjs
 export const SND_STRIKE_LAND = 15;  // a strike lands: the crack and the roll (the strike rows of weather_c)
-export const SND_COUNT = 16;        // the sounds with rows above
+export const SND_DOCK = 16;         // the Companion seated on the Dock: a falling note, then two rising (dock_a)
+export const SND_HATCH = 17;        // a pod opened: a crackle, then four rising notes (hatch_a); the Station's page asks for it
+export const SND_PROOF = 18;        // a trait seen through the lens: a tick, then one long note (proof_a); the Station's page asks
+export const SND_COUNT = 19;        // the sounds with rows above
 // Two sounds made from a number the asker gives, not from a row: the tally's tick (a pitch from its row and count) and a raindrop (a
 // pitch from the page's own random).
-export const SND_TICK = 16;
-export const SND_DROP = 17;
+export const SND_TICK = 19;
+export const SND_DROP = 20;
 
 export const VOICE_PULSE_12 = 0;
 export const VOICE_PULSE_25 = 1;
@@ -50,9 +53,9 @@ export const VOICE_TRIANGLE = 3;
 export const VOICE_NOISE = 4;
 export const VOICE_NOISE_SHORT = 5;
 
-export const SND_NOTES_MAX = 3;
-export const SND_FIRST = [0, 0, 1, 4, 6, 8, 10, 13, 15, 17, 19, 21, 23, 25, 27, 28];   // the first note of each sound in SND_ROWS
-export const SND_LEN = [0, 1, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 1, 2];
+export const SND_NOTES_MAX = 8;
+export const SND_FIRST = [0, 0, 1, 4, 6, 8, 10, 13, 15, 17, 19, 21, 23, 25, 27, 28, 30, 33, 41];   // each sound's first note in SND_ROWS
+export const SND_LEN = [0, 1, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 1, 2, 3, 8, 2];
 export const SND_ROWS = [
   [2, 500, 0, 0, 70, 12, 0, 70],   // FRUIT
   [2, 262, 0, 0, 80, 12, 0, 80], [2, 392, 0, 64, 80, 12, 0, 80], [2, 523, 0, 128, 110, 12, 0, 110],   // POD
@@ -69,6 +72,11 @@ export const SND_ROWS = [
   [3, 988, 0, 0, 70, 11, 3, 60], [3, 1109, 0, 110, 150, 10, 3, 140],   // TELL
   [4, 5500, 0, 0, 12, 5, 0, 12],   // STEP (a second tick pitch, 4500, is SND_STEP_ALT)
   [4, 9000, 0, 0, 35, 7, 0, 30], [4, 2800, 1800, 20, 750, 11, 5, 720],   // STRIKE_LAND: the crack, then the roll falling
+  [3, 520, 400, 0, 60, 14, 2, 58], [1, 659, 0, 70, 90, 10, 4, 80], [1, 988, 0, 150, 170, 9, 4, 160],   // DOCK
+  [5, 7000, 0, 0, 15, 8, 0, 15], [5, 6000, 0, 130, 15, 9, 0, 15], [5, 8000, 0, 220, 15, 10, 0, 15], [3, 523, 0, 320, 110, 12, 3, 100],
+  [3, 659, 0, 400, 110, 12, 3, 100], [3, 784, 0, 480, 110, 12, 3, 100], [3, 1047, 0, 560, 320, 12, 3, 310],
+  [0, 1047, 0, 560, 320, 4, 3, 310],   // HATCH
+  [4, 2500, 0, 0, 40, 13, 0, 40], [3, 880, 0, 30, 280, 11, 3, 270],   // PROOF
 ];
 export const SND_STEP_ALT = 4500;   // every other step's tick has this noise clock, the first has SND_ROWS' 5500 (left and right differ)
 export const SND_TICK_GAIN = 12;     // the tally tick's gain and the drop's, in thousandths
@@ -184,7 +192,7 @@ export const EVENT_ROWS = [
   [EV_WOKE, SND_NONE, 0, AT_NONE],            // her pod opened at first light: the picture alone
   // her pod into the case: the reference takes it as any pod (its chip names her)
   [EV_TOOK_HER, SND_POD, FXF_BURST | FXF_FLOAT, AT_FRONT],
-  [EV_DOCKED, SND_NONE, 0, AT_NONE],          // the Station's own page
+  [EV_DOCKED, SND_DOCK, 0, AT_NONE],          // the Station's own page takes over: the dock's sound
   [EV_LIFTED, SND_NONE, 0, AT_NONE],
   [EV_CRATES_TAKEN, SND_NONE, 0, AT_NONE],
   [EV_PROBE_MENDED, SND_NONE, 0, AT_NONE],
