@@ -42,7 +42,9 @@ async function oneOff(chars, pub) {
 export async function diagnose(text, pub) {
   const chars = typedChars(text), bad = [...chars].findIndex((char) => base32Value(char) < 0);
   if (bad >= 0) return { ok: false, why: "chars", group: Math.floor(bad / 4) };
-  if (chars.length !== CHARS) return { ok: false, why: chars.length < CHARS ? "short" : "long", groups: Math.ceil(Math.abs(CHARS - chars.length) / 4) };
+  if (chars.length !== CHARS) {
+    return { ok: false, why: chars.length < CHARS ? "short" : "long", groups: Math.ceil(Math.abs(CHARS - chars.length) / 4) };
+  }
   const read = await parseRecovery(chars);
   if (read.ok) return pub && (await recoveryPub(read.seed)) === pub ? { ok: true, seed: read.seed } : { ok: false, why: "other" };
   const group = pub ? await oneOff(chars, pub) : -1;

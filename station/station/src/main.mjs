@@ -44,7 +44,11 @@ let lastT = null, keyField = null;
 function announceRestore() { const back = takeRestoredLine(CORE.lastProps != null); if (back) msg(back, 8000); }
 function frame(t) {
   clock.now = t; const dt = lastT == null ? 0 : t - lastT; lastT = t;
-  if (G.ready && CORE.face) { keyField?.sync(vis); tick(t, dt); updateCaddy(); postFocus(); if (CORE.lastProps != null && typeof bootDone === "function") bootDone(); announceRestore(); }   // the load bar goes when the first screen's props are out
+  if (G.ready && CORE.face) {
+    keyField?.sync(vis); tick(t, dt); updateCaddy(); postFocus();
+    if (CORE.lastProps != null && typeof bootDone === "function") bootDone();   // the load bar goes when the first screen's props are out
+    announceRestore();
+  }
   requestAnimationFrame(frame);
 }
 // ?embed: where the focus ring is, for the play page's phone window (it pans to keep the ring's target in view); box null when the screen shows no ring. Posted when it changes.
@@ -83,7 +87,8 @@ function bindKeys(root) {
 bindKeys(stationEl);
 $("dockCtl").addEventListener("click", (e) => { act("dock"); e.currentTarget.blur(); });
 stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
-["touchstart", "touchmove", "gesturestart", "dblclick"].forEach((type) => stationEl.addEventListener(type, (e) => { if (e.cancelable && e.target.id !== "keyField") e.preventDefault(); }, { passive: false }));
+const noTouchPlay = (e) => { if (e.cancelable && e.target.id !== "keyField") e.preventDefault(); };
+["touchstart", "touchmove", "gesturestart", "dblclick"].forEach((type) => stationEl.addEventListener(type, noTouchPlay, { passive: false }));
 // A finger on the glass (touch only; one finger): a tap is a touch lifted within 500 ms having moved no more than 10 px
 // at the panel's size (1024 wide). It goes to the face as a tap at the panel's px;
 // a longer or wider touch, or a second finger, presses nothing. The canvas takes no pointer events (CSS), so the page
@@ -128,7 +133,8 @@ stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
 }
 const KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "confirm", NumpadEnter: "confirm", Space: "confirm", Escape: "back", Backspace: "back", KeyH: "home", KeyR: "research", KeyL: "library", KeyB: "habitat", KeyC: "call", Digit1: "home", Digit2: "research", Digit3: "habitat", Digit4: "library", KeyD: "dock", Tab: "bar" };
 const EMBED = document.documentElement.classList.contains("embed");   // ?embed: the screen alone in the play page
-// Bring in a realm's key field: the page's own text input over the face's box (key-field.mjs); built once the page knows it is framed or not
+// Bring in a realm's key field: the page's own text input over the face's box (key-field.mjs);
+// built once the page knows it is framed or not
 keyField = mountKeyField({
   parent: EMBED ? document.body : stWindow, embed: EMBED, rect: () => SPECS.settings.regions.wide.field.rect,
   wanted: () => UI.screen === "settings" && UI.settings.mode === "in" && Move.state.incoming?.known === false,

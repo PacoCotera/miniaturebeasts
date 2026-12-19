@@ -49,6 +49,7 @@ export async function sign_file(key, id, signed) {
 // Returns { ok: true, sig } or { ok: false, why }.
 export async function sign_challenge(key, challenge) {
   if (key === null) return { ok: false, why: 'no key' };
-  if (typeof challenge !== 'string' || !/^mb-wake-proof\n[0-9a-f]{32}\n[0-9a-f]{64}$/.test(challenge)) return { ok: false, why: 'not a challenge' };
+  const shaped = typeof challenge === 'string' && /^mb-wake-proof\n[0-9a-f]{32}\n[0-9a-f]{64}$/.test(challenge);
+  if (!shaped) return { ok: false, why: 'not a challenge' };
   return { ok: true, sig: await key.sign(challenge) };
 }

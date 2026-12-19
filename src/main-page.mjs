@@ -23,7 +23,9 @@ import { station_keys_style, companion_keys_dress, station_keys_dress } from './
 import { fit_open, frame_fit } from './platform/frame-fit.mjs';
 import { station_sound_view, station_sound_screen, station_sound_watch, station_sound_key } from './platform/station-sound.mjs';
 import { tap_open } from './main-tap.mjs';
-import { link_open, link_ended, link_dock, link_lift, link_read, link_reconcile, link_note, link_sign, link_proof, link_waking_set, link_waking } from './main-dock.mjs';
+import {
+  link_open, link_ended, link_dock, link_lift, link_read, link_reconcile, link_note, link_sign, link_proof, link_waking_set, link_waking,
+} from './main-dock.mjs';
 
 const page = { root: '', present: 0, play: null, changed: null, save_text: null, notice: '' };
 fit_open();   // the frame is sized from the first paint, before the game is in play (the boot screens stand in it)

@@ -11,7 +11,7 @@
 //   body.companion.save          the Companion's whole game as codec text: it carries no Companion id; it replaces this page's own
 //                                Companion save (companion.set, as a woken realm does) and the page starts again from it
 //   header.companion {id, name, pub}   stays in the file only: it is the proof's key; nothing of it is written to this device
-//   body.station (st)            names no Companion
+//   body.station (st)            names no Companion: nothing to change
 import { putToSleep, putIn, setCompanion, takeBack } from "./sleeping.mjs";
 
 const up = (have, floor) => Math.max(have | 0, floor | 0);
@@ -43,7 +43,8 @@ export async function bringIn(host, key, incoming) {
     if (incoming.same) { if (!await host.snap.keepRealm(key, before, host.now())) return fail("not kept"); }
     else { asleep = await putToSleep(host, key); if (!asleep.ok) return fail("not kept"); }
   }
-  if (!await setCompanion(host, incoming.companion) || host.companion.get() !== incoming.companion || !putIn(host, key, incoming.text, before)) {
+  const set = await setCompanion(host, incoming.companion) && host.companion.get() === incoming.companion;
+  if (!set || !putIn(host, key, incoming.text, before)) {
     await takeBack(host, key, was, asleep);
     return fail("not written");
   }

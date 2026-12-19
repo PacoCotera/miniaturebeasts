@@ -48,7 +48,8 @@ const WORDS = {
   'mb-sleep': (message) => sleep_heard(message),
 };
 
-// The Station's ask: the op "file" goes to the page (on.sleep) and the op "proof" (on.proof); anything else, or a page with no answer, is "lifted".
+// The Station's ask: the op "file" goes to the page (on.sleep) and the op "proof" (on.proof);
+// anything else, or a page with no answer, is "lifted".
 async function sleep_heard(message) {
   let answer = { ok: false, why: 'lifted' };
   try {

@@ -6,9 +6,10 @@
 //   move   Move your realm's three lines (the copies list's look): ✓ on "Take it out as a file" takes the realm out (the first time the
 //          recovery key is shown first); on "Your recovery key" it shows the key that waits or makes a new one; "Bring one in from a file"
 //          opens the browser's file picker, and a file that passes its checks opens the bring-in step; ← goes back to the rows
-//   in     Bring in a realm: the file against now, what is kept first and, for a file this device does not know, the key typed in the
-//          field (UI.settings.typed; the page's own text input); a ✓ held for 3 seconds proves the file (the docked Companion's signature, or
-//          the key), keeps today's realm, brings the file's realm in and starts the page again; a refusal changes nothing; ← drops the file
+//   in     Bring in a realm: the file against now, what is kept first and, for a file this device does not know,
+//          the key typed in the field (UI.settings.typed; the page's own text input); a ✓ held for 3 seconds proves
+//          the file (the docked Companion's signature, or the key), keeps today's realm, brings the file's realm in
+//          and starts the page again; a refusal changes nothing; ← drops the file
 //   key    the recovery key shown once: a ✓ held for 3 seconds ("I have it", only while the Companion is docked) keeps its public half and,
 //          when the key was made on the way to taking the realm out, takes it out; a short ✓ says why not when it is not docked; ← goes
 //          back to the three lines, the key still waiting
@@ -20,7 +21,7 @@
 import { enterBar } from "./bar.mjs";
 import * as S from "../state.mjs";
 import { SLOTS, SLEEP_SLOTS, rowsOf } from "../views/settings-props.mjs";
-import { restoredLine, fill } from "../views/words.mjs";
+import { restoredLine, fill, counted } from "../views/words.mjs";
 
 // The ring moved to a row or a copy (the face says `realm`, `copies`, ... `copy3`, `bring`): Settings keeps it.
 export function focus(h, target) { h.ui.settings.f = target; }
@@ -167,7 +168,7 @@ function refuseProof(host, ui, proof) {
   const words = moveWords(host).in.refuse;
   if (proof.why === "not docked") { host.say(host.specs.settings.strings.reasons["not docked"]); return; }
   ui.mark = Number.isInteger(proof.group) ? proof.group : null;
-  if (proof.why === "short" || proof.why === "long") host.say(fill(words[proof.why], { n: proof.groups }));
+  if (proof.why === "short" || proof.why === "long") host.say(fill(words[proof.why], counted(proof.groups)));
   else host.say(words[proof.why] ?? (proof.why === "no sign" ? moveWords(host).in.failed["no sign"] : words.other));
 }
 // The hold ring is full on Bring in a realm: the proof first (the docked Companion's signature for a file this device took out, the typed

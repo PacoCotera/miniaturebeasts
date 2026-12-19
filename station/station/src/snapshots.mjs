@@ -279,7 +279,11 @@ export function makeSnapshots(host) {
     noteWrite, restoreIfAbsent, restoreFromEmpty,
     // the one erase: the snapshots and the Caddy's mirror go together, for every path (a key, several keys, the Station's own reset)
     // the deliberate reset, and the release's reset
-    clearKey: (key, keepSleeping = false) => { done.delete(key); return eraseBoth(host, exclusive, (store) => store.clearKey(key, keepSleeping)); },   // keepSleeping: the release's reset spares the realms put to sleep (they are the player's kept realms); only the deliberate reset takes them
+    // keepSleeping: the release's reset spares the realms put to sleep (they are the player's kept realms); only the deliberate reset takes them
+    clearKey: (key, keepSleeping = false) => {
+      done.delete(key);
+      return eraseBoth(host, exclusive, (store) => store.clearKey(key, keepSleeping));
+    },
     // a reset that erases several keys at once (the pages' own "Reset game" and "Start fresh"): the copies of every key `match` accepts go
     clearWhere: (match) => { done.clear(); return eraseBoth(host, exclusive, (store) => store.clearWhere(match)); },
     // a committed sleep: the old world's copies go

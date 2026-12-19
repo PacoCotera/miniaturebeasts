@@ -18,6 +18,7 @@ export const plural = (n, one, many) => (n === 1 ? one : many);
 // Any other name the values do not hold stays as written, braces and all (`{a|b|c}` too). Returns a string.
 const ONE_MANY = /^([^|]+)\|([^|]+)$/;
 export const fill = (template, values) => template.replace(/\{([^{}]+)\}/g, (_, k) => { if (Object.hasOwn(values, k)) return values[k]; const p = k.match(ONE_MANY); return p ? plural(values.n, p[1], p[2]) : "{" + k + "}"; });
+export const counted = (num) => Object.fromEntries([["n", num]]);   // the values a plural word reads (fill)
 
 // capLine(s): the case of a drawn line (sentence case: one capital at the start of every line). The first letter after any leading run of spaces, glyphs and icons (✕ ⚡ ◆ ❀ ✓ "…" and
 // the like: anything that is neither a letter nor a digit) is upper-cased; a line whose first such character is a digit is left as it is; nothing after the first letter is touched (names,

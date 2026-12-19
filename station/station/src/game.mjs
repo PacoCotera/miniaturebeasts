@@ -161,7 +161,8 @@ export async function bringRealmIn() {
   const seen = readStored(), same = seen?.wid === file.body.companion.wid;
   const incoming = { text: JSON.stringify(saveOf(file.body, who.id, same ? seen : null)), companion: file.body.companion.save, same };
   G.resetting = true; let res;
-  try { res = await bringIn({ snap: Snap, store: localStorage, now: () => Date.now(), companion: companionSave }, saveKey(), incoming); } catch { res = { ok: false, why: "not written" }; }
+  const host = { snap: Snap, store: localStorage, now: () => Date.now(), companion: companionSave };
+  try { res = await bringIn(host, saveKey(), incoming); } catch { res = { ok: false, why: "not written" }; }
   if (!res.ok) { G.resetting = false; if (inPage()) toPage("mb-wake-cancel"); refreshSleeping(); return res; }
   Move.keepKey(); Move.drop();
   try { localStorage.setItem(WOKE_KEY, "in:" + file.slept); } catch { /* the page starts again without its line */ }
@@ -202,7 +203,10 @@ export async function restoreSnapshot() {
     if (back && EMPTY_AT_START && C.restoreStationMap(store(), back.key, back.comp)) KEY = null;
     if (back) G.restoredLine = restoredLine(back.day, back.from);
     const woke = localStorage.getItem(WOKE_KEY);   // a realm was woken just before this page started again
-    if (woke) { localStorage.removeItem(WOKE_KEY); G.restoredLine = woke.startsWith("in:") ? hereLine(Number(woke.slice(3))) : wokeLine(Number(woke)); }
+    if (woke) {
+      localStorage.removeItem(WOKE_KEY);
+      G.restoredLine = woke.startsWith("in:") ? hereLine(Number(woke.slice(3))) : wokeLine(Number(woke));
+    }
   } catch { /* the game opens without it */ }
 }
 // The plate for a realm brought back: handed out once, and only when the first screen is up
@@ -239,7 +243,8 @@ function resetFound() {
   const sv = freshSave({ resetFrom: plan.from });
   try {
     localStorage.setItem(saveKey(), JSON.stringify(sv));
-    Snap.clearKey(saveKey(), true);   // a reset stays a reset: the old realm's snapshots go with it; a sleeping realm is the player's kept realm and stays
+    // a reset stays a reset: the old realm's snapshots go with it; a sleeping realm is the player's kept realm and stays
+    Snap.clearKey(saveKey(), true);
   } catch { G.lockedKey = saveKey(); }
 }
 export function readStored() {
@@ -400,7 +405,8 @@ export function goScreen(name) {
   if (name === "habitat" && UI.hab.id != null) S.seeRoom(G.st, S.mibiById(G.st, UI.hab.id));   // one mibi up close: the room the whole last showed is its room
   if (fresh && name === "vivarium") UI.viv.f = null;
   if (fresh && name === "settings") {
-    Object.assign(UI.settings, { mode: "rows", what: "copies", row0: 0, win: 0, pick: null, ret: null, from: null, typed: "", mark: null }); UI.settings.f = null;
+    Object.assign(UI.settings, { mode: "rows", what: "copies", row0: 0, win: 0, pick: null, ret: null, from: null, typed: "", mark: null });
+    UI.settings.f = null;
     refreshCopies(); refreshSleeping();
   }
   if (fresh && name === "vivarium" && was !== "habitat") { Object.assign(UI.viv, { view: "wall", page: 0, pin: null, last: null, sort: "room", filter: "all", pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0, pair: null }); }   // from anywhere the room view (the collection v2 design §1); back from up close or the pair screen, the view it left   // the way in reads only st.face.room; the ring on the mibi last seen up close if it is in that room, else the room's first resident, else its chip (vivarium.json focus.entry)

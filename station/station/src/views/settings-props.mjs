@@ -147,6 +147,7 @@ export function keepSettings(ui, body, isDocked, spec) {
   ui.f = body.nav.cur;
   if (body.nav.row0 != null) ui.row0 = body.nav.row0;
   if (body.nav.win != null) ui.win = body.nav.win;
-  if (ui.rearm > 0) { ui.rearm--; return null; }   // after a refusal the frame stops sending the hold for one build: a full ring stays full until it does (anim/hold.c)
+  // after a refusal the frame stops sending the hold for one build: a full ring stays full until it does (anim/hold.c)
+  if (ui.rearm > 0) { ui.rearm--; return null; }
   return body.hold && isDocked ? { ms: 0, cx: spec.regions.wide.holdCx } : null;
 }
