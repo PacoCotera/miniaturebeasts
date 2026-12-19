@@ -104,9 +104,14 @@ export function fx_dock_heard(game) {
 }
 
 // The page's first key or tap, while the Companion is in view: the tune rises once, as the audio starts. Returns 1 when that was
-// the moment (muted too: the tune is then not asked, and it does not come later), else 0 and the watch goes on.
-export function fx_opening() {
+// the moment (muted too: the tune is then not asked, and it does not come later), else 0 and the watch goes on. Not the moment: a tap
+// on the Station half of the switch or on the Dock key (their click comes after and leaves the Companion's view), a modifier key
+// alone, and Shift+D (the Dock chord).
+const MODIFIER_KEYS = ['Shift', 'Control', 'Alt', 'Meta'];
+export function fx_opening(event) {
   if (fxs.view() !== 1) return 0;
+  if (event.type === 'pointerup' && event.target.closest?.('#tab-station, #dock-key') != null) return 0;
+  if (event.type === 'keydown' && (MODIFIER_KEYS.includes(event.key) || (event.shiftKey && event.code === 'KeyD'))) return 0;
   sound_play(fxs.snd, SND_THEME_OUT);
   sound_flush();
   return 1;
