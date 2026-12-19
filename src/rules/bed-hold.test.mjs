@@ -8,7 +8,7 @@ import { check_label } from './check-her.mjs';
 import { her_screen } from './her-screen.mjs';
 import { front_new, front_find } from './front.mjs';
 import {
-  game_new, game_set_pos, game_set_cell, game_light_spend, game_notes_reset, game_set_facing, game_set_phase,
+  game_new, game_set_pos, game_set_cell, game_light_spend, game_notes_reset, game_set_facing, game_set_phase, game_set_out, game_here,
 } from '../state/game.mjs';
 import { night_met_add, night_fed_add } from '../state/night.mjs';
 import { her_keep_put, her_keep_place, her_follow_put } from '../state/her.mjs';
@@ -23,6 +23,8 @@ import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_DUSK, RT_MORNING } from '../dat
 import { KEEP_WEATHER, KEEP_TELL } from '../data/ease.mjs';
 import { MSG_KEPT, CHECK_KEEP, CHECK_READ_PRINTS } from '../data/codes.mjs';
 import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
+import { HAB_SLEEP } from '../data/habit.mjs';
+import { game_told_put, game_cr_hab_start } from '../state/creature-routine.mjs';
 import { game_cr_go } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 
@@ -104,4 +106,32 @@ test('her page: with none faced, the followed fed Loika in sight comes before th
   assert.equal(her_screen(s.game, s.lv), ID, 'the other stands nearer (9, 9), the followed fed one is hers');
   her_follow_put(s.game.her, OTHER);
   assert.equal(her_screen(s.game, s.lv), OTHER);
+});
+
+// The rest at camp (the check's "Keep still · until <part>") with HER tell playing, so her line shows her tell and not the bed: another
+// Loika's tell starting, and the rain turning, do not end it; the part of day turning does (e1-first-day-smooth-2).
+function camp_scene(spent, rt_other) {
+  const s = scene(spent, rt_other);
+  game_set_out(s.game, s.game.cell, 0);
+  const place = game_here(s.game);
+  const her = 0;
+  place.cr_x[her] = 8;
+  place.cr_y[her] = 6;
+  game_cr_hab_start(s.game, her, HAB_SLEEP, 0, 99);
+  game_told_put(s.game, ID, 1);
+  assert.equal(follow_bed_here(s.game, s.lv), -1, 'her tell plays: the top line shows no bed');
+  return s;
+}
+
+test('the rest at camp with her tell playing: another Loika\'s tell does not end it', () => {
+  const s = camp_scene(515, RT_DUSK);
+  keep_still(s.game, s.lv, null, -1);
+  assert.notEqual(why_of(s.game), KEEP_TELL);
+});
+
+test('the rest at camp with her tell playing: the rain turning does not end it', () => {
+  const s = camp_scene(100, RT_MORNING);
+  weather_band_set(s.game.weather, 5.5, 1, 0);
+  keep_still(s.game, s.lv, null, -1);
+  assert.notEqual(why_of(s.game), KEEP_WEATHER);
 });
