@@ -290,29 +290,31 @@ function pairingArrows(model, words, arrows, at, total) {
 }
 // The trait grid under her young (copies-grid.mjs): TRAIT / SHOWS / CARRIES in two halves, the ring on one row (ui.pods.row),
 // a finger on a row an area. Returns the ring's rectangle for the picture and the foot's middle line for the ringed row.
-function gridBlock(model, spec, text, mibi, frame, top, areas) {
-  const cp = spec.regions.page.herCopies, G = cp.grid, words = spec.strings.read, { st, ui } = model, ring = G.ring;
+function gridBlock(model, spec, text, mibi, place) {
+  const { frame, top, areas } = place, cp = spec.regions.page.herCopies, layout = cp.grid, ring = layout.ring;
+  const words = spec.strings.read, { st, ui } = model;
   const modelOf = (trait, others, shut) => pageModel(st, frame, trait, pagePod(st, mibi.id), others, shut);
   const { rows, heads, lines } = gridRows(st, spec, mibi, frame, modelOf);
-  const pitch = clamp(Math.floor((G.bottom - top - G.first) / Math.max(1, lines - 1)), G.pitchMin, G.pitch);
-  const baseOf = (line) => top + G.first + line * pitch;
+  const pitch = clamp(Math.floor((layout.bottom - top - layout.first) / Math.max(1, lines - 1)), layout.pitchMin, layout.pitch);
+  const baseOf = (line) => top + layout.first + line * pitch;
   [0, 1].forEach((col) => {
-    const x = G.halves[col];
-    text(words.gridTrait, x + G.trait, top + G.headBase, G.headRole, "l");
-    text(words.gridShows, x + G.shows, top + G.headBase, G.headRole, "l");
-    text(words.gridCarries, x + G.carries, top + G.headBase, G.headRole, "l");
+    const left = layout.halves[col];
+    text(words.gridTrait, left + layout.trait, top + layout.headBase, layout.headRole, "l");
+    text(words.gridShows, left + layout.shows, top + layout.headBase, layout.headRole, "l");
+    text(words.gridCarries, left + layout.carries, top + layout.headBase, layout.headRole, "l");
   });
-  heads.forEach((head) => text(head.chapter.name, G.halves[head.col], baseOf(head.line), G.chapterRole, "l"));
+  heads.forEach((head) => text(head.chapter.name, layout.halves[head.col], baseOf(head.line), layout.chapterRole, "l"));
   const at = clamp(ui.row ?? 0, 0, Math.max(0, rows.length - 1));
   rows.forEach((row, index) => {
-    const x = G.halves[row.col], base = baseOf(row.line);
-    text(row.trait.name, x + G.trait, base, G.traitRole, "l");
-    text(row.shows.text, x + G.shows, base, row.shows.known ? G.showsRole : G.unknownRole, "l");
-    text(row.carries.text ?? words.gridUnknown, x + G.carries, base, row.carries.text == null ? G.unknownRole : G.knownRole, "l");
-    areas.push({ id: "row." + index, rect: [x, base + ring.dy, G.w, ring.h] });
+    const left = layout.halves[row.col], base = baseOf(row.line);
+    text(row.trait.name, left + layout.trait, base, layout.traitRole, "l");
+    text(row.shows.text, left + layout.shows, base, row.shows.known ? layout.showsRole : layout.unknownRole, "l");
+    const known = row.carries.text != null;
+    text(row.carries.text ?? words.gridUnknown, left + layout.carries, base, known ? layout.knownRole : layout.unknownRole, "l");
+    areas.push({ id: "row." + index, rect: [left, base + ring.dy, layout.w, ring.h] });
   });
   const row = rows[at];
-  const box = row && { x: G.halves[row.col] - ring.pad, y: baseOf(row.line) + ring.dy, w: G.w, h: ring.h, radius: ring.radius };
+  const box = row && { x: layout.halves[row.col] - ring.pad, y: baseOf(row.line) + ring.dy, w: layout.w, h: ring.h, radius: ring.radius };
   return { foot: row ? row.foot : "", ring: box || null };
 }
 function copiesScreen(model, spec, req, mibi, frame) {
@@ -334,7 +336,7 @@ function copiesScreen(model, spec, req, mibi, frame) {
     }
     pairing.rows.forEach((row, index) => youngRow(text, spec, block, row, block.top + index * block.pitch, pairing.hatched));
   }
-  const grid = gridBlock(model, spec, text, mibi, frame, pairing ? cp.gridTop : cp.gridTopNone, areas);
+  const grid = gridBlock(model, spec, text, mibi, { frame, top: pairing ? cp.gridTop : cp.gridTopNone, areas });
   const species = S.speciesOf(mibi), body = cp.body, size = cp.rect.slice(2);
   const pic = { species, ...coatProp(species, mibi, frame), size, body, alone: [], groups: [], legend: { items: [] }, rowRing: grid.ring };
   const stage = req({ kind: "pageboard", id: `pageboard:${species}:${hash(JSON.stringify(pic))}`, ...pic });

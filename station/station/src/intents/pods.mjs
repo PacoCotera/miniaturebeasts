@@ -65,7 +65,7 @@ const stepOf = (target, verb) => {
   return verb === "step:left" || target === "partner.prev" ? -1 : 0;
 };
 function walkRing(state, mibi, verb) {   // the ring walks the trait rows, clamped to the first and the last
-  const rows = mibi ? frameOf(S.speciesOf(mibi)).chapters.reduce((n, chapter) => n + chapter.traits.length, 0) : 1;
+  const rows = mibi ? frameOf(S.speciesOf(mibi)).chapters.reduce((total, chapter) => total + chapter.traits.length, 0) : 1;
   state.row = clamp((state.row ?? 0) + (verb === "step:down" ? 1 : -1), 0, Math.max(0, rows - 1));
 }
 function copiesIntent(host, target, verb) {

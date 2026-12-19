@@ -44,7 +44,7 @@ const lensCarries = (words, trait, model) => {
 };
 // The pairing screen's own count: the pinned look, else the aim's two traits
 function pairingCarries(words, ctx, mibi, trait) {
-  const { goal, aim, frame } = ctx, said = (look, n) => ({ text: fill(words.gridCount, { look, n }), ways: [words.footPairing] });
+  const { goal, aim, frame } = ctx, said = (look, count) => ({ text: fill(words.gridCount, { look, count }), ways: [words.footPairing] });
   if (goal) return goal.trait.id === trait.id ? said(goal.look, copiesOfLook(goal.frame, goal.trait, mibi, goal.look)) : null;
   const at = aim ? aim.traits.findIndex((one) => traitOfLocus(frame, one.id)?.id === trait.id) : -1;
   if (at < 0) return null;
@@ -58,7 +58,8 @@ function carriesOf(words, ctx, mibi, trait, model) {
   return lens ?? pairingCarries(words, ctx, mibi, trait) ?? cassette ?? { text: null, ways: [] };
 }
 // The foot's middle for one row: known, the ways joined by " and " (the newest two); not known, how the lens finds out
-function footOf(words, mibi, chapter, trait, shows, carries) {
+function footOf(ctx, chapter, trait, shows, carries) {
+  const { words, mibi } = ctx;
   if (carries.text != null) {
     const how = shows.known ? [trait.nature === "doing" ? words.footWatching : words.footLook] : [];
     return [...how, ...carries.ways].slice(-2).reduce((line, way) => (line ? fill(words.footAnd, { first: line, second: way }) : way), "");
@@ -68,16 +69,17 @@ function footOf(words, mibi, chapter, trait, shows, carries) {
     return trait.nature === "doing" ? words.footLensFree : fill(words.footLensFirst, { chapter: chapter.name });
   }
   if (trait.nature !== "doing") return fill(words.footToLook, { chapter: chapter.name });
-  return fill(words.footWatch, { n: sightsOf(mibi, trait), total: S.PAGE_SIGHTS });
+  return fill(words.footWatch, { seen: sightsOf(mibi, trait), total: S.PAGE_SIGHTS });
 }
 
 // The rows of one chapter: [{ chapter, trait, shows, carries, foot }] (a chapter not looked at is shut: nothing carried is read)
-function chapterRows(words, ctx, mibi, chapter, others, modelOf) {
+function chapterRows(ctx, chapter, others) {
+  const { words, mibi, modelOf } = ctx;
   const shut = !S.pageRead(mibi).includes(chapter.id) && !isDoings(chapter), none = { text: null, ways: [] };
   return chapter.traits.map((trait) => {
     const model = modelOf(trait, others, shut), shows = showsOf(words, mibi, trait, model, shut);
     const carries = shut ? none : carriesOf(words, ctx, mibi, trait, model);
-    return { chapter, trait, shows, carries, foot: footOf(words, mibi, chapter, trait, shows, carries) };
+    return { chapter, trait, shows, carries, foot: footOf(ctx, chapter, trait, shows, carries) };
   });
 }
 // The rows, the left half then the right in the board's own order, and the chapter heads between them:
@@ -86,14 +88,14 @@ function chapterRows(words, ctx, mibi, chapter, others, modelOf) {
 export function gridRows(st, spec, mibi, frame, modelOf) {
   const words = spec.strings.read, sid = S.speciesOf(mibi), colOf = boardColumns(frame.chapters);
   const aim = aimOf(st, sid), looks = aim ? aimLooks(st, sid, aim) : {};
-  const ctx = { frame, aim, looks, goal: pairingGoal(st, sid), gave: gaveOf(mibi) };
+  const ctx = { words, mibi, modelOf, frame, aim, looks, goal: pairingGoal(st, sid), gave: gaveOf(mibi) };
   const rows = [], heads = [], line = [0, 0];
-  const readers = (chapter) => st.mibis.filter((x) => !x.released && x.id !== mibi.id && S.speciesOf(x) === sid && x.genome
-    && S.pageRead(x).includes(chapter.id)).map((x) => x.genome);
+  const readers = (chapter) => st.mibis.filter((one) => !one.released && one.id !== mibi.id && S.speciesOf(one) === sid && one.genome
+    && S.pageRead(one).includes(chapter.id)).map((one) => one.genome);
   for (const chapter of [0, 1].flatMap((col) => frame.chapters.filter((one) => colOf.get(one.id) === col))) {
     const col = colOf.get(chapter.id);
     heads.push({ chapter, col, line: line[col]++ });
-    for (const row of chapterRows(words, ctx, mibi, chapter, readers(chapter), modelOf)) rows.push({ ...row, col, line: line[col]++ });
+    for (const row of chapterRows(ctx, chapter, readers(chapter))) rows.push({ ...row, col, line: line[col]++ });
   }
   return { rows, heads, lines: Math.max(...line) };
 }

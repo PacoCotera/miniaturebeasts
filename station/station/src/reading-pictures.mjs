@@ -355,9 +355,10 @@ export function signedMark(out, mark) {
 }
 
 // The ring on one row of a list (the rail's frame: 2.5 px orange, a 12 % orange fill)
-function paintRowRing(out, { x, y, w, h, radius }) {
-  paintPage(out, x - 3, y - 3, x + w + 3, y + h + 3, (px, py) => {
-    const sd = rrectSd(px, py, x, y, w, h, radius), inside = clamp01(0.5 - sd);
+function paintRowRing(out, ring) {
+  const { x: left, y: top, w: width, h: height, radius } = ring;
+  paintPage(out, left - 3, top - 3, left + width + 3, top + height + 3, (px, py) => {
+    const sd = rrectSd(px, py, left, top, width, height, radius), inside = clamp01(0.5 - sd);
     if (inside <= 0) return null;
     return sd > -2.5 ? [PAGE_ORANGE, inside] : [PAGE_ORANGE, 0.12 * inside];
   });
