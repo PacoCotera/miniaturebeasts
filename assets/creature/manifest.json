@@ -108,7 +108,10 @@
 {"name":"creature/tuikis_curl_0","file":"tuikis_curl_0.png","sha256":"e0b442f9b73b0a2a91ce4fc26569e876a3e58bedb667594bee2bf1da8d4bc76d","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-eat-sleep-frames-1/sel/sleep-0.png","made":"pixel","desk":"pixel","sign":"bbe7535205","licence":"ours"},
 {"name":"creature/tuikis_curl_1","file":"tuikis_curl_1.png","sha256":"2495a4e8cad1220cc446559a123c23389b5a5d624a2472048c64ec2387df6df5","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-eat-sleep-frames-1/sel/sleep-1.png","made":"pixel","desk":"pixel","sign":"f14a2afe38","licence":"ours"},
 {"name":"creature/tuikis_curl_2","file":"tuikis_curl_2.png","sha256":"2495a4e8cad1220cc446559a123c23389b5a5d624a2472048c64ec2387df6df5","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-eat-sleep-frames-1/sel/sleep-2.png","made":"pixel","desk":"pixel","sign":"f14a2afe38","licence":"ours"},
-{"name":"creature/tuikis_curl_3","file":"tuikis_curl_3.png","sha256":"e0b442f9b73b0a2a91ce4fc26569e876a3e58bedb667594bee2bf1da8d4bc76d","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-eat-sleep-frames-1/sel/sleep-3.png","made":"pixel","desk":"pixel","sign":"bbe7535205","licence":"ours"}
+{"name":"creature/tuikis_curl_3","file":"tuikis_curl_3.png","sha256":"e0b442f9b73b0a2a91ce4fc26569e876a3e58bedb667594bee2bf1da8d4bc76d","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-eat-sleep-frames-1/sel/sleep-3.png","made":"pixel","desk":"pixel","sign":"bbe7535205","licence":"ours"},
+{"name":"creature/tuikis_drink_0","file":"tuikis_drink_0.png","sha256":"61e6dc66b45ae08cfd07b6195f5f88c635491114457d46e36b46cac79b0b2a96","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-drink-frames-2/frames/drink-1.png","made":"pixel","desk":"pixel","sign":"e5d2301d4f","licence":"ours"},
+{"name":"creature/tuikis_drink_1","file":"tuikis_drink_1.png","sha256":"5418508a7251209d1b65a82b71ab74a18e3ff5d3b8893c0f57f91cf26be1142b","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-drink-frames-2/frames/drink-2-halfshut.png","made":"pixel","desk":"pixel","sign":"85acdc5d5d","licence":"ours"},
+{"name":"creature/tuikis_drink_2","file":"tuikis_drink_2.png","sha256":"4b32b57945f01b2b6d1e4945dd091f45d958b38d064db1be60cd2c333871b8b9","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-drink-frames-2/frames/drink-3.png","made":"pixel","desk":"pixel","sign":"c4d6489e2b","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"creature/rows","kind":"table","from":"creature/tables"},
@@ -225,5 +228,8 @@
 {"entry":111,"name":"creature/tuikis_curl_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_curl_0","colours":"exact"},
 {"entry":112,"name":"creature/tuikis_curl_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_curl_1","colours":"exact"},
 {"entry":113,"name":"creature/tuikis_curl_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_curl_2","colours":"exact"},
-{"entry":114,"name":"creature/tuikis_curl_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_curl_3","colours":"exact"}
+{"entry":114,"name":"creature/tuikis_curl_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_curl_3","colours":"exact"},
+{"entry":115,"name":"creature/tuikis_drink_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_drink_0","colours":"exact"},
+{"entry":116,"name":"creature/tuikis_drink_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_drink_1","colours":"exact"},
+{"entry":117,"name":"creature/tuikis_drink_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_drink_2","colours":"exact"}
 ] }

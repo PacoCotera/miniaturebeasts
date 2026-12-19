@@ -36,7 +36,7 @@ import { CASSETTE_MAX } from '../data/cassette.mjs';
 import { ring_draw } from './ring.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
-import { pose_or, curl_art } from './creaturepose.mjs';
+import { pose_or, curl_art, drink_lean_x, drink_lean_y } from './creaturepose.mjs';
 
 // Whether the point (x, y) in picture pixels lies on the place's picture (its grid and the apron round it).
 function pixel_inside(place, x, y) {
@@ -235,15 +235,17 @@ function creature_draw(port, art, sc, i) {
   const has_step = creature_row_get(rows, kind, CREATURE_ROW_FRAMES) >= 2;   // the Loika's ten frames hold her walk
   const stepping = pose.step === 1 && has_step ? 1 : 0;
   const lift = (1 - pose.game) * stepping * creature_row_get(rows, kind, CREATURE_ROW_HOP);   // her game frames lift their own feet
-  const by = pose.y + PAWN_DY + (pose.step >= 0 && has_step ? 0 : pose.dy) - lift;
+  const lean_x = pose.drink >= 0 ? drink_lean_x(sc.lv, pl, i, pose.lean) : 0;   // a Tuikis drinking leans toward her cup (drawn only)
+  const lean_y = pose.drink >= 0 ? drink_lean_y(sc.lv, pl, i, pose.lean) : 0;
+  const by = pose.y + PAWN_DY + (pose.step >= 0 && has_step ? 0 : pose.dy) - lift + lean_y;
   const at = creature_row_get(rows, kind, CREATURE_ROW_FIRST) + (pose.game === 1 ? pose.at : stepping);
   const idle = saddled ? art.creature_saddled[stepping] : art.creature_frames[at];
   const frame = pose.pic >= 0 ? art.creature_beats[pose.pic] : idle;
   const curled = ((sc.fx.curled >> i) & 1) === 1;
   const shown = curled ? curl_art(art, kind, saddled)[pose.curl] : pose_or(art, pose, frame, kind);
   const picture = pic_of(shown, CREATURE_SIZE, CREATURE_SIZE, pose.face < 0);
-  port_blit(port, pose.x + PAWN_DX + pose.dx, by, picture, creature_lut(art, sc.light));
-  wild_marks_draw(port, sc, i, pose.x + PAWN_DX, pose.y + PAWN_DY);
+  port_blit(port, pose.x + PAWN_DX + pose.dx + lean_x, by, picture, creature_lut(art, sc.light));
+  wild_marks_draw(port, sc, i, pose.x + PAWN_DX + lean_x, pose.y + PAWN_DY + lean_y);
 }
 
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a
