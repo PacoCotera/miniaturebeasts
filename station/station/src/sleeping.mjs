@@ -12,8 +12,11 @@ import { hashOf, headOf, SLEEP_KIND } from "./snapshots.mjs";
 import { factsOf } from "./copies.mjs";
 
 const fail = (why) => ({ ok: false, why });
-// When the realm began (the save's own `began`, ms) or null.
-const beganOf = (bytes) => { try { const at = JSON.parse(bytes)?.began; return Number.isFinite(at) && at > 0 ? at : null; } catch { return null; } };
+// When the realm began (ms) or null: the shared save's own `began`, else the one in the Companion's save it carries (the web page's shared save has none of its own).
+const stamp = (at) => (Number.isFinite(at) && at > 0 ? at : null);
+const beganOf = (bytes) => {
+  try { const doc = JSON.parse(bytes); return stamp(doc?.began) ?? stamp(JSON.parse(companionText(bytes))?.began); } catch { return null; }
+};
 
 // The Companion's own game as the realm carries it: the shared save keeps the Companion's whole save as codec text (`save`, written at each dock),
 // which is what the Companion tab starts from when this realm wakes. null when the realm has none (it could not be woken whole).
