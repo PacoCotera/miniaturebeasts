@@ -5,7 +5,7 @@ import { DIR_DX, DIR_DY, FEAT_BUSH } from '../data/walk.mjs';
 import {
   EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD,
   CHECK_DIG_POD, CHECK_OFFER, CHECK_OFFER_HOLD, CHECK_KEEP, CHECK_KEEP_TO, CHECK_BRING_FRUIT,
-  CHECK_TAKE_HER,CHECK_READ_PRINTS, MSG_TOOK_FRUIT,
+  CHECK_TAKE_HER,CHECK_READ_PRINTS, CHECK_COME, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 import { game_set_bare, game_set_carry, game_set_msg, game_emit, game_here, game_press_start } from '../state/game.mjs';
 import { COST_TAKE, COST_WAIT } from '../data/day.mjs';
@@ -14,7 +14,8 @@ import { level_feat_at } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA, FRONT_FRUIT, FRONT_STONE, FRONT_CUP,
-  FRONT_MARK } from './front.mjs';
+  FRONT_MARK, FRONT_PARTNER } from './front.mjs';
+import { partner_come } from './partner.mjs';
 import { check_label, check_label_slot } from './check-her.mjs';
 import { keep_still, keep_offer, keep_menu_wait } from './keep.mjs';
 import { idle_way_pick } from './idle-way.mjs';
@@ -91,6 +92,7 @@ function finds_other(game, lv, places) {
   // nothing in front, or a stone, a cup, a mark or a tuft: its module's word, else the idle words (rules/idle.mjs, rules/pieces.mjs)
   if (front_is_ground(front)) return pieces_check_or_idle(game, lv, places);
   if (front.kind === FRONT_LOIKA) return CHECK_NONE;
+  if (front.kind === FRONT_PARTNER) return CHECK_COME;   // her partner, told to stay, on the tile in front
   if (!seen_is_seen(game, lv, front.x, front.y)) return CHECK_VEILED;
   return finds_thing(game, lv, places);
 }
@@ -161,6 +163,11 @@ export function finds_confirm(game, lv, world = null) {
   const action = finds_action(game, lv, world);
   if (action === CHECK_READ_PRINTS) {   // her prints: a new read costs a light as a note does, one read already costs none
     if (prints_confirm(game, world !== null ? world.realm.land[game.cell] : 0)) day_spend(game, lv, COST_WAIT);
+    return;
+  }
+  if (action === CHECK_COME) {   // she comes back to his heel; nothing is spent
+    game_press_start(game);
+    partner_come(game);
     return;
   }
   if (idle_confirm(game, lv, action, world)) return;   // keep still, or turn to face a thing: rules/idle.mjs

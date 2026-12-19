@@ -22,7 +22,6 @@ import { day_part, gone_key } from '../../state/night.mjs';
 import { SLOT_N, CR_MAX } from '../../data/creatures.mjs';
 import { DAY_PART_N } from '../../data/day.mjs';
 import { save_new } from './record.mjs';
-
 const ID_NUMBER_MAX = 65535;   // idb is a 16-bit number
 const GOT_ALL = GOT_COAT | GOT_FACE | GOT_PLACE;
 
@@ -490,6 +489,7 @@ const STEPS = [
   // nothing to fill in 41 to 45 (start values): 41 idle beats, 42 his marks, 43 the last start, 44 cassettes found, 45 notes sharpened
   ...[41, 42, 43, 44, 45].map((format) => [format, (rec) => { rec.format = format; }]),
   [46, migrate_45_to_46],   // a tell line waiting from older code is dropped (its first number changed meaning)
+  [47, (rec) => { rec.format = 47; }],   // her partner has no tile and does not stay in any place: she is at his heel
 ];
 
 export function migrate_up(format, rec, old) {

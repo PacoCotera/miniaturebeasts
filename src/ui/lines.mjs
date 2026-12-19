@@ -13,7 +13,7 @@ import { WAY_CLOSE } from '../data/walk.mjs';
 import {
   GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, LAST_NO_WAY, GOAL_TARGET, GOAL_LAST, CHECK_TURN, CHECK_WAY_BACK,
   CHECK_READ_MARK, CHECK_READ_PRINTS,
-  CHECK_HER_NAME, CHECK_KEEP_TO, GOAL_FRUIT, CHECK_PICK,
+  CHECK_HER_NAME, CHECK_COME, CHECK_KEEP_TO, GOAL_FRUIT, CHECK_PICK,
 } from '../data/codes.mjs';
 import { WORD_PRINTS_READ_CTX } from '../data/prints-words.mjs';
 import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME, WORD_GOAL_HOME_AT } from '../data/words.mjs';
@@ -22,6 +22,7 @@ import { WORD_CHECK_TAKE_HER, WORD_FED_BED, WORD_BED_SIDE, WORD_BED_TONIGHT } fr
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_GOAL_FRUIT, WORD_GOAL_FRUIT_SHORT, WORD_GOAL_FRUIT_HERE, TEACH_LONG_MAX } from '../data/diet-words.mjs';
 import { WORD_DARK_LINE } from '../data/dark-words.mjs';
+import { WORD_PARTNER_COME } from '../data/partner-words.mjs';
 import { lines_wild_forms } from './lines-wild.mjs';
 import { lines_last } from './lines-last.mjs';
 import { pieces_mark_ctx } from './pieces-lines.mjs';
@@ -59,6 +60,7 @@ export function lines_check(st) {
   if (st.check === CHECK_TURN) return WORD_FACE_TURN + WORD_WAY[st.check_a];
   if (st.check === CHECK_WAY_BACK) return WORD_WAY_BACK_TO + WORD_WAY[st.check_a];
   if (st.check === CHECK_HER_NAME) return loika_name(st.names, st.check_a) + MID + WORD_WILD_KIND;
+  if (st.check === CHECK_COME) return st.pt_name + WORD_PARTNER_COME;
   if (st.check === CHECK_KEEP_TO) return CHECK_TEXT[st.check] + WORD_PARTS[st.part + 1];   // a hold at camp runs to the next part of day
   return CHECK_TEXT[st.check];
 }

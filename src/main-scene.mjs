@@ -14,6 +14,9 @@ import { known_entered_name } from './state/map-known.mjs';
 import { GOAL_TARGET, GOAL_LAST } from './data/codes.mjs';
 import { target_name, place_where } from './ui/map-card.mjs';
 import { APRON, BAR_H, SCREEN_W, TILE } from './data/walk.mjs';
+import { name_out } from './state/restore-dock.mjs';
+import { partner_pick } from './rules/partner.mjs';
+import { expedition_status } from './rules/expedition.mjs';
 
 // What the page loaded: the files every game shares, then what the game in play adds.
 export function loaded_new() {
@@ -46,6 +49,14 @@ export function goal_fill_name(status, loaded, game) {
   status.here_name = game.phase === PHASE_MAP ? known_entered_name(game, loaded.map, game.cell) : '';
   const facing_land = game.phase === PHASE_MAP && status.ahead === AHEAD_LAND;
   status.ahead_name = facing_land ? known_entered_name(game, loaded.map, status.ahead_cell) : '';
+}
+
+// The status record before a draw: who walks with him as the clock stands (wall_ms, the wall clock in milliseconds; every picture asks, so
+// the partner is chosen again when the carried list or her growing time changes), her name for the screen's words, then the rules' fill.
+export function status_make(status, game, held, wall_ms) {
+  partner_pick(game, Math.floor(wall_ms / 1000));
+  status.pt_name = game.partner >= 0 ? name_out(game.dock.mibi_name, game.partner) : '';
+  expedition_status(status, game, held);
 }
 
 // Is the explorer on the right half of the screen? Then the menu's box stands on the left (the reference puts it

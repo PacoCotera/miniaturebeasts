@@ -120,6 +120,7 @@ function look_state(ctx) {
     seed: rec.seed, places: held.n, saved: (platform_store_get(ctx.store_key) || '').length,
     fx: fx_look(platform_now()),
     ...look_dock(game),
+    partner: [game.partner, here.pt_x, here.pt_y, here.pt_stay, status.pt_name, status.check],
   };
 }
 

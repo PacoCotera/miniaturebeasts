@@ -199,6 +199,9 @@ export function status_new() {
     goal_kind: 0,                              // her kind (GOAL_LAST), whose mini stands on the band's chip
     send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
     tell_away: 0,                              // 1: the tell line's one is out of the picture; it says no "keep still"
+    pt_kind: -1,                               // the kind of the mibi that walks with him (SP_*), -1 for none; her top-bar face
+    pt_stays: 0,                               // 1 while she waits where he told her to stay: the top bar says so
+    pt_name: '',                               // her name (main-scene.mjs partner_fill_name)
     goal_name: '',                             // the place the goal band names when it is the target (main-scene.mjs goal_fill_name)
     spent: 0, days: 0, part: 0, level: 0, exp_n: 1, edge: 0, phase: 2, cell: 0,
     near: LEFT_FRUIT,                          // the kind of the nearest thing in sight to take (pods, slab finds and fruit)
@@ -330,6 +333,12 @@ function fruit_way_fill(out, game, lv) {
   }
 }
 
+// Her partner's kind (her face on the top bar, -1 for none) and whether she waits where she was told to stay.
+function partner_fill(out, game) {
+  out.pt_kind = game.partner >= 0 && game.phase === PHASE_PLACE ? game.dock.mibi_sp[game.partner] : -1;
+  out.pt_stays = out.pt_kind >= 0 && game_here(game).pt_stay === 1 ? 1 : 0;
+}
+
 export function status_fill(out, game, lv, world = null) {
   out.dark = game.strike.dark;
   const creature = check_fill(out, game, lv, world);
@@ -338,6 +347,7 @@ export function status_fill(out, game, lv, world = null) {
   prints_marks(out, game, lv);
   takemarks_fill(out.take, game, lv);
   out.walked = game_here(game).walked;
+  partner_fill(out, game);
   out.carry = game.carry;
   out.names = game.night.name_no;
   out.cassettes = game.cassette;

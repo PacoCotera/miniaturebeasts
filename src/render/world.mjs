@@ -7,13 +7,12 @@ import {
   VIEW_W, VIEW_H, TILE, APRON, PROP_MAX, CROWN_MAX, PROP_SORT_BIAS, FEAT_MAX,
   PAWN_DX, PAWN_DY, PAWN_SORT, PAWN_SIZE, PAWN_FRAME_CREEP_DOWN, PAWN_FRAME_CREEP_LEFT, PAWN_FRAME_CREEP_UP,
   PAWN_FRAME_STAND_DOWN, PAWN_FRAME_STAND_LEFT, PAWN_FRAME_STAND_UP, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT,
-  BUSH_W, BUSH_H, BUSH_SORT, FRUIT_W, FRUIT_H, FRUIT_DX, FRUIT_DY, FRUIT_GROUND_DX, FRUIT_GROUND_DY, FRUIT_GROUND_SORT, BRACKET_LEG,
-  BRACKET_THICK, COLOUR_AMBER, FEAT_BUSH,
+  BUSH_W, BUSH_H, BUSH_SORT, FRUIT_W, FRUIT_H, FRUIT_DX, FRUIT_DY, FRUIT_GROUND_DX, FRUIT_GROUND_DY, FRUIT_GROUND_SORT, FEAT_BUSH,
 } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { pawn_step_frame } from './pawnslide.mjs';
 import {
-  CREATURE_SORT, CREATURE_SIZE, creature_row_get, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_HOP, CR_MAX,
+  CREATURE_SORT, CREATURE_SIZE, CREATURE_IDLE_FRAMES, creature_row_get, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_HOP, CR_MAX,
 } from '../data/creatures.mjs';
 import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
@@ -34,6 +33,8 @@ import { take_draw } from './takemarks.mjs';
 import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
 import { ring_draw } from './ring.mjs';
+import { brackets_draw } from './brackets.mjs';
+import { partner_drawn } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 import { pose_or, curl_art, drink_lean } from './creaturepose.mjs';
@@ -173,31 +174,6 @@ function lit(sc, port, tx, ty, base) {
   return wl_sprite_table(sc.wl, tx, ty, port.x, base);
 }
 
-// One pixel of a mark, picture pixels, if it lies in the view.
-function mark_dot(port, x, y) {
-  const vx = x - port.x;
-  const vy = y - port.y;
-  if (vx >= 0 && vy >= 0 && vx < VIEW_W && vy < VIEW_H) port.pixels[vy * VIEW_W + vx] = COLOUR_AMBER;
-}
-
-const BRACKET_INSET = 1;   // the page's brackets(f.x * ts + 1, f.y * ts + 1, ts - 2, ts - 2): one pixel in from the tile's edge
-
-// The four corner marks round the faced tile: BRACKET_LEG long, BRACKET_THICK thick, BRACKET_INSET inside the tile.
-function brackets_draw(port, tile_x, tile_y) {
-  const x0 = (tile_x + APRON) * TILE + BRACKET_INSET;
-  const y0 = (tile_y + APRON) * TILE + BRACKET_INSET;
-  const x1 = (tile_x + APRON + 1) * TILE - 1 - BRACKET_INSET;
-  const y1 = (tile_y + APRON + 1) * TILE - 1 - BRACKET_INSET;
-  for (let i = 0; i < BRACKET_LEG; i++) {
-    for (let thickness = 0; thickness < BRACKET_THICK; thickness++) {
-      mark_dot(port, x0 + i, y0 + thickness); mark_dot(port, x0 + thickness, y0 + i);
-      mark_dot(port, x1 - i, y0 + thickness); mark_dot(port, x1 - thickness, y0 + i);
-      mark_dot(port, x0 + i, y1 - thickness); mark_dot(port, x0 + thickness, y1 - i);
-      mark_dot(port, x1 - i, y1 - thickness); mark_dot(port, x1 - thickness, y1 - i);
-    }
-  }
-}
-
 // The pawn, and the fruit over its head while one is carried. The pawn has his own table (light_hero); the fruit keeps the light's.
 function pawn_draw(port, art, sc) {
   const game = sc.game;
@@ -246,13 +222,27 @@ function creature_draw(port, art, sc, i) {
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX + lean.x, pose.y + PAWN_DY + lean.y);
 }
 
+// Her partner, in her kind's frames: curled while she waits where she was told to stay, the walk's first frame while he slides, else her
+// first idle frame; on her tile, never tweened.
+function partner_draw(port, art, sc) {
+  const place = game_here(sc.game);
+  const kind = sc.game.dock.mibi_sp[sc.game.partner];
+  const first = creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST);
+  const sliding = pawn_step_frame(sc.fx.pl, sc.now, sc.motion) === 1 || sc.fx.pl.settled === 0;
+  const walks = sliding && creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES) >= 2;
+  const frame = place.pt_stay === 1 ? curl_art(art, kind, false)[0] : art.creature_frames[first + (walks ? CREATURE_IDLE_FRAMES : 0)];
+  const at = { x: (place.pt_x + APRON) * TILE + PAWN_DX, y: (place.pt_y + APRON) * TILE + PAWN_DY };
+  port_blit(port, at.x, at.y, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, false), creature_lut(art, sc.light));
+}
+
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a
 // slab's number in the place's list, or -1 for the pawn, or CREATURE_SLOT - i for creature i. At most the pawn, every creature and one item
 // for each of the place's slots.
 const FRUIT_SLOT = -2 - CR_MAX;   // the extra list's code for fruit i on the ground is FRUIT_SLOT - i, below every creature's
 const TUFT_SLOT = FRUIT_SLOT - FRUIT_PLACE_MAX;   // tuft i is TUFT_SLOT - i, below every fruit's
 const CASSETTE_SLOT = TUFT_SLOT - PIECE_TUFT_MAX;   // cassette k is CASSETTE_SLOT - k, below every tuft's
-const EXTRA_MAX = 1 + CR_MAX + FEAT_MAX + FRUIT_PLACE_MAX + PIECE_TUFT_MAX + CASSETTE_MAX;
+const PARTNER_SLOT = CASSETTE_SLOT - CASSETTE_MAX;   // her partner, below every cassette's
+const EXTRA_MAX = 2 + CR_MAX + FEAT_MAX + FRUIT_PLACE_MAX + PIECE_TUFT_MAX + CASSETTE_MAX;
 const extra = { count: 0, next: 0, sort: new Int16Array(EXTRA_MAX), slot: new Int16Array(EXTRA_MAX), order: new Int16Array(EXTRA_MAX) };
 
 function extra_add(sort, slot) {
@@ -342,6 +332,9 @@ function extra_fill(sc) {
     if (here.cr_hide[i] !== 0 || !creature_seen(sc, here.cr_x[i], here.cr_y[i])) continue;
     extra_add(here.cr_y[i] * TILE + CREATURE_SORT, CREATURE_SLOT - i);
   }
+  if (partner_drawn(sc.game) === 1 && creature_seen(sc, game_here(sc.game).pt_x, game_here(sc.game).pt_y) === 1) {
+    extra_add(game_here(sc.game).pt_y * TILE + CREATURE_SORT, PARTNER_SLOT);   // beside the wild ones, by her feet
+  }
   extra_feats(sc);
   extra_pieces(sc);
   extra_fruit(sc);
@@ -352,6 +345,7 @@ function extra_fill(sc) {
 function extra_draw(port, art, sc, slot) {
   const lv = sc.lv;
   if (slot === -1) pawn_draw(port, art, sc);
+  else if (slot <= PARTNER_SLOT) partner_draw(port, art, sc);
   else if (slot <= CASSETTE_SLOT) cassette_draw(port, sc.pieces_art, sc, CASSETTE_SLOT - slot);
   else if (slot <= TUFT_SLOT) tuft_draw(port, sc.pieces_art, sc, TUFT_SLOT - slot);
   else if (slot <= FRUIT_SLOT) fruit_draw(port, art, sc, FRUIT_SLOT - slot);

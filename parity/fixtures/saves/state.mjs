@@ -227,6 +227,8 @@ const ADDED = {
   43: ['last_start'],
   44: ['cassette_state', 'cassette_cell', 'cassette_x', 'cassette_y'],
   45: ['her_sharp'],
+  46: [],
+  47: ['pl_pt_x', 'pl_pt_y', 'pl_pt_stay'],
 };
 
 export function state_apply(rec, format, written) {

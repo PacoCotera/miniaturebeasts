@@ -54,6 +54,9 @@ export function load_place(rec, game, cell) {
   place.last_in = rec.pl_last_in[cell];
   place.calls = rec.pl_calls[cell];
   place.rain_on = rec.pl_rain_on[cell];
+  place.pt_x = rec.pl_pt_x[cell];
+  place.pt_y = rec.pl_pt_y[cell];
+  place.pt_stay = rec.pl_pt_stay[cell];
   place.walked = rec.walked[cell];
 }
 
@@ -98,6 +101,9 @@ export function write_place(rec, game, cell) {
   rec.pl_last_in[cell] = place.last_in;
   rec.pl_calls[cell] = place.calls;
   rec.pl_rain_on[cell] = place.rain_on;
+  rec.pl_pt_x[cell] = place.pt_x;
+  rec.pl_pt_y[cell] = place.pt_y;
+  rec.pl_pt_stay[cell] = place.pt_stay;
   rec.walked[cell] = place.walked;
 }
 
