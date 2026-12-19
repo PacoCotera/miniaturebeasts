@@ -15,7 +15,7 @@
 import { frameOf } from "./genome.mjs";
 import { mibiById, speciesOf, mergeCare, plural, docked, logEv, clamp, habitsOf, placesOf, frameFor, carriedIds, noteCarried, mibiStage, dockKey, DEFAULT_SETTINGS } from "./state.mjs";
 import { fieldGuide } from "./library.mjs";
-import { poseFor, HABIT_POSE } from "./layered-stand.mjs";
+import { poseFor, HABIT_POSE, STAND } from "./layered-stand.mjs";
 import { poseInMarking, coatOf, COAT_TRAITS } from "./stands.mjs";
 import { ownLooks } from "./looks.mjs";
 import { parentsOf, crossDepth, walkMemo } from "./lineage.mjs";
@@ -156,14 +156,16 @@ const hasOwnPose = (st, m, h) => {
   const sp = speciesOf(m), stage = mibiStage(st, m), pose = poseFor(sp, stage, h).pose;
   return (HABIT_POSE[h] === "curl" || pose !== "curl") && poseInMarking(sp, stage, pose, ownCoat(sp, m));
 };
+// Her poses: the habit poses she has in her marking; with none (and a habit seen), her stand, the picture of her own coat and marking (STAND). Decided from the placed pictures: the stand goes the day art adds a marked habit pose.
+const posesOf = (st, m) => { const own = inFrameOrder(m, habitsOf(m)).filter((h) => hasOwnPose(st, m, h)); return own.length || !habitsOf(m).length ? own : [STAND]; };
 export function offer(st, m, sv) {
   const block = st.sitting ? portraitBlock(st, m, sv) : "no sitting held";
-  return { held: !!st.sitting, mibi: m ? m.id : null, poses: m ? inFrameOrder(m, habitsOf(m)).filter((h) => hasOwnPose(st, m, h)) : [], places: m ? placesOf(m) : [], block, portrayed: !!(m && m.portrait) };
+  return { held: !!st.sitting, mibi: m ? m.id : null, poses: m ? posesOf(st, m) : [], places: m ? placesOf(m) : [], block, portrayed: !!(m && m.portrait) };
 }
 export function beginBlock(st, m, pose, place, sv) {
   if (!st.sitting) return "no sitting held";
   const b = portraitBlock(st, m, sv); if (b) return b;
-  if (!habitsOf(m).includes(pose)) return "pick a pose " + m.name + " has done";
+  if (pose === STAND ? !posesOf(st, m).includes(STAND) : !habitsOf(m).includes(pose)) return "pick a pose " + m.name + " has done";
   if (!placesOf(m).includes(place)) return "pick a place " + m.name + " has been";
   return "";
 }

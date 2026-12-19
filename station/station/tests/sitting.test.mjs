@@ -290,9 +290,16 @@ test("the offer: a pose only when a picture of it exists in her own marking; a m
   const st = world(2), [spotted, saddle] = st.mibis;
   for (const m of [spotted, saddle]) { walked(st, m); T.recordHabit(st, m, "shake-dry"); }
   assert.deepEqual(T.offer(st, saddle).poses, ["shake-dry", "calm"], "the saddle has marked shake and calm pictures");
-  assert.deepEqual(T.offer(st, spotted).poses, [], "the spotted Loika has a marked stand but no marked pose picture");
+  assert.deepEqual(T.offer(st, spotted).poses, ["stand"], "the spotted Loika has a marked stand but no marked pose picture: her stand is the one pose");
   const k = world(0); S.seedAdults(k, "S03", 3, 4, settings);
   for (const m of k.mibis) { T.recordHabit(k, m, "dig"); T.recordHabit(k, m, "glow"); T.recordWalk(k, m, "wood"); }
   const lay = (m) => (coatOf("S03", ownLooks(frameOf("S03"), m)) ?? "").split("+")[1] ?? "plain";
-  for (const m of k.mibis) assert.equal(T.offer(k, m).poses.length, ["plain", "lay-spots"].includes(lay(m)) ? 2 : 0, "a Tuikis: " + lay(m));
+  for (const m of k.mibis) assert.equal(T.offer(k, m).poses.join(), ["plain", "lay-spots"].includes(lay(m)) ? "dig,glow" : "stand", "a Tuikis: " + lay(m));
+});
+test("the stand: a mibi with no habit pose in her marking sits in her stand; one who keeps a habit pose does not", () => {
+  const st = world(2), [spotted, saddle] = st.mibis; walked(st, spotted); T.devGrantSitting(st, T0);
+  assert.deepEqual(T.offer(st, spotted).poses, ["stand"]);
+  walked(st, saddle);
+  assert.match(T.beginSitting(st, saddle, "stand", "wood", settings, T0).msg, /pick a pose/, "the saddle Loika keeps her habit poses, so no stand");
+  assert.equal(T.beginSitting(st, spotted, "stand", "wood", settings, T0).ok, true); assert.equal(spotted.portrait.pose, "stand");
 });

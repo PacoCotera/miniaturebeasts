@@ -9,7 +9,7 @@ import * as S from "../state.mjs";
 import { frameFor } from "../state.mjs";
 import { stampSizing, genomeDigest } from "../genome.mjs";
 import { kPct } from "../stamplook.mjs";
-import { poseFor } from "../layered-stand.mjs";
+import { poseFor, STAND } from "../layered-stand.mjs";
 import { offer, beginBlock, CARRIED_BLOCK } from "../sitting.mjs";
 import { portraitOpening } from "../portrait-source.mjs";
 import { mibiReq, figureOf } from "./home-props.mjs";
@@ -69,7 +69,7 @@ export function sittingBuild(m, spec, habitat) {
   const G = R.gilt.slices;
   regions.gilt = { picture: state === "confirm" ? slot(armed ? G.armed : G.rest, R.gilt.rect.slice(2)) : state === "begin" ? slot(G.armed, R.gilt.rect.slice(2)) : portrayed ? slot(G.rest, R.gilt.rect.slice(2)) : "" };
   regions.deck = { plate: req(plateDevice(R.deck.rect[2], R.deck.rect[3])) };
-  regions.heading = { text: fill(Sg.heading[state === "begin" ? "confirm" : state], named) };
+  regions.heading = { text: fill(state === "pose" && poses.length === 1 ? Sg.heading.poseOne : Sg.heading[state === "begin" ? "confirm" : state], named) };
   regions.cards = { items: state === "pose" ? poses.map((h) => ({ picture: card(h), well: well(R.cards.well), pose: h })) : state === "place" ? places.map((g) => ({ picture: placeCard(g), well: well(R.cards.well), place: g })) : [] };
   regions.chosen = { items: ["confirm", "begin", "portrait"].includes(state) ? [{ picture: card(chosenPose), well: well(R.chosen.well) }, { picture: placeCard(chosenPlace), well: well(R.chosen.well) }] : [] };
   // the stamp: Habitat's label, the same picture, size and look; the portrayed corner always (state portrait only)
@@ -88,7 +88,7 @@ export function sittingBuild(m, spec, habitat) {
 
   // the bottom line (sitting.json bottomLine): the action and the context of the state; the ← word
   const placeWord = (g) => "the " + (S.PLACE_WORD[g] || g);
-  const line = state === "pose" ? { ok: Sg.thisPose, subject: focused ? habitat.strings.watchHabits[focused] ?? focused : "", back: mb.name, need: null }
+  const line = state === "pose" ? { ok: Sg.thisPose, subject: focused === STAND ? Sg.standWord : focused ? habitat.strings.watchHabits[focused] ?? focused : "", back: mb.name, need: null }
     : state === "place" ? { ok: Sg.thisPlace, subject: focused ? placeWord(focused) : "", back: Sg.steps.pose, need: null }
     : state === "confirm" && out ? { ok: null, subject: habitat.strings.travellerContext[S.docked(st) ? "docked" : "away"], back: Sg.steps.place, need: null }
     : state === "confirm" ? { ok: fill(armed ? Sg.portrayAgain : Sg.portray, named), subject: Sg.once, back: Sg.steps.place, need: null }
