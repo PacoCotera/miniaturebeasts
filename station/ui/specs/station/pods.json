@@ -369,7 +369,7 @@
  "focus": {
   "page": {
    "rail": {"stepper": ["left", "right", "up", "down"]},
-   "copies": {"stepper": ["left", "right"]},
+   "copies": {"stepper": ["left", "right", "up", "down"]},
    "fallback": "none",
    "initial": "the cell of the chapter in hand (rail.N); the host keeps the ring on it",
    "selectors": "none: the pad's keys step the chapter in hand along the rail (the host), the frame on the cell is the ring"
