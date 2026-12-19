@@ -272,6 +272,28 @@
           }
         ]
       }
+    },
+    "cup": {
+      "name": "Dew cup",
+      "likes": "dew",
+      "e": 1,
+      "minutes": 15,
+      "size": "small",
+      "faces": [
+        "S03"
+      ],
+      "piece": "cup",
+      "doing": {
+        "S03": [
+          {
+            "trait": "thrift",
+            "chapter": "stamina",
+            "written": "seen drinking at the dew cup",
+            "foot": "drinking at the dew cup",
+            "mode": "on"
+          }
+        ]
+      }
     }
   },
   "firstMinutes": 3,
@@ -335,7 +357,8 @@
         "turf",
         "path",
         "shelf",
-        "shingle"
+        "shingle",
+        "cup"
       ],
       "note": "painting coordinates (the 1024 x 568 painting; screen = painting - (178, 96), the window shows painting x 178 to 866, rooms.json crop). S0 front, S1 to S4 back. Clear of the painting's stones (rooms.json keep and keepOuts), the cushion and stone 2, the pond (y < 404), the ramp and each other (rings 8 px apart): checked by the test (tools/spots check)",
       "spots": [
@@ -904,6 +927,66 @@
           8,
           4,
           7
+        ]
+      }
+    },
+    "cup": {
+      "front": {
+        "picture": {
+          "w": 213,
+          "h": 121
+        },
+        "anchor": [
+          95,
+          115
+        ],
+        "body": [
+          1,
+          1,
+          189,
+          115
+        ],
+        "stand": [
+          [
+            1,
+            98
+          ]
+        ],
+        "sortRow": 97,
+        "w": 188,
+        "hold": [
+          24,
+          0,
+          84
+        ]
+      },
+      "back": {
+        "picture": {
+          "w": 149,
+          "h": 85
+        },
+        "anchor": [
+          66,
+          81
+        ],
+        "body": [
+          1,
+          1,
+          132,
+          81
+        ],
+        "stand": [
+          [
+            1,
+            69
+          ]
+        ],
+        "sortRow": 68,
+        "w": 131,
+        "hold": [
+          17,
+          0,
+          60
         ]
       }
     }
