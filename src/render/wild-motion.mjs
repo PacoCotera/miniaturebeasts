@@ -92,8 +92,12 @@ function drink_frame(pose, since, now) {
 
 // What a wild one's shake, alert, eat or drink pose turns on (its frame, and above it the steps of a drinker's lean, 0 to 12, that a
 // redraw is made for); -1 when she does none.
+// A dash is far above a drinker's lean steps (0 to 12), so that the key of the redraws changes when it ends: else her last flee frame,
+// the same number as her idle frame then, would stay on the screen until the next act.
+const FLEE_STEP = 64;
 export const act_beat = (pose) => {
   const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink, pose.flee);
+  if (pose.flee >= 0) return frame + 4 * FLEE_STEP;
   return frame < 0 ? -1 : frame + (pose.lean > 0 ? 4 * Math.round(pose.lean * 12) : 0);
 };
 
@@ -192,6 +196,16 @@ const eats_now = (pl, game, i, pose) => eating_of(pl, game, i) || pose.kept === 
 // never held, never slowed). When she stops, or without motion, she shows her walk or idle as before.
 const flee_frame = (now) => Math.floor(now / WILD_FLEE_MS) % CREATURE_FLEE_FRAMES;
 
+// The kinds that have flee frames: the Loika and the Tuikis.
+const flee_kind = (sp) => sp === SP_LOIKA || sp === SP_TUIKIS;
+
+// The Loika's dash and the Tuikis's scuttle: only while she slides, never held; when it is over (pose.rest) her speed lines go too.
+function flee_pose(pose, sp, now) {
+  if (!flee_kind(sp) || pose.motion === 0) return;
+  if (pose.step >= 0) pose.flee = flee_frame(now);
+  else pose.rest = 1;
+}
+
 // The Loika's own poses when she does not eat or flee: the alert, the shake.
 function loika_acts(pose, pl, i, since, now) {
   if (pl.cr_st[i] === ST_ALERT && since >= 0) pose.alert = alert_of(pose, since, now);
@@ -211,11 +225,11 @@ export function wild_acts(pose, game, i, since, now) {
   pose.alert = -1;
   pose.shake = -1;
   pose.flee = -1;
+  pose.rest = 0;
   const sp = pl.cr_sp[i];
   if (pose.game !== 1 || !WILD_ACT_SPECIES.includes(sp)) return;
   if (drinking_of(pl, i)) drink_frame(pose, pose.eat_at, now);
   else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now, eating_of(pl, game, i));
-  else if (pl.cr_st[i] === ST_FLEE) {   // the Loika's dash and the Tuikis's scuttle: only while she slides, never held
-    if ((sp === SP_LOIKA || sp === SP_TUIKIS) && pose.step >= 0 && pose.motion !== 0) pose.flee = flee_frame(now);
-  } else if (sp === SP_LOIKA) loika_acts(pose, pl, i, since, now);   // the others have eat and sleep frames; their other poses keep their idle
+  else if (pl.cr_st[i] === ST_FLEE) flee_pose(pose, sp, now);
+  else if (sp === SP_LOIKA) loika_acts(pose, pl, i, since, now);   // the others have eat and sleep frames; their other poses keep their idle
 }

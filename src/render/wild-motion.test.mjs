@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { wild_motion, wild_steps, MOTION_STILL, MOTION_BOB, MOTION_SHAKE } from './wild-motion.mjs';
-import { fx_new, wild_sync, wild_pose } from './fx.mjs';
+import { fx_new, wild_sync, wild_pose, wild_beat } from './fx.mjs';
 import { game_new, game_here } from '../state/game.mjs';
 import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
 import { game_cr_state, game_cr_calm, game_cr_move } from '../state/creature-turn.mjs';
@@ -81,7 +81,7 @@ test('a shaking wild one jiggles a pixel aside sixteen times a second, a still o
   }
 });
 
-test('a Loika or a Tuikis fleeing in ST_FLEE shows her four flee frames, 100 ms each, only while she slides: stopped, still or with less motion she shows none', () => {
+test('a Loika or a Tuikis fleeing in ST_FLEE shows her four flee frames, 100 ms each, only while she slides; then her walk or idle', () => {
   for (const sp of [SP_LOIKA, SP_TUIKIS]) {
     const dash = one(sp, ST_FLEE);
     const fx = fx_new();
@@ -93,6 +93,11 @@ test('a Loika or a Tuikis fleeing in ST_FLEE shows her four flee frames, 100 ms 
     assert.equal(wild_pose(fx, dash.g, 0, 2100, 1).flee, Math.floor(2100 / 100) % 4);
     assert.equal(wild_pose(fx, dash.g, 0, 2000, 0).flee, -1, 'less motion');
     assert.equal(wild_pose(fx, dash.g, 0, 2400, 1).flee, -1, 'her slide is over');
+    // the page redraws when this key changes: it must change when the dash ends, whatever her idle frame is then (else her last
+    // flee frame stays on the screen until the next act)
+    const slide = new Set();
+    for (let t = 2000; t < 2170; t += 5) slide.add(wild_beat(fx, dash.g, t, 1));
+    for (let t = 2200; t < 4400; t += 7) assert.equal(slide.has(wild_beat(fx, dash.g, t, 1)), false, 'after the slide at ' + t);
     const walk = one(sp, ST_IDLE);
     const fx_walk = fx_new();
     wild_sync(fx_walk, walk.g, 0, 1);

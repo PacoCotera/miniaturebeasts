@@ -84,7 +84,8 @@ function pictures_all(pack) {
 // art.untuva_eat and art.untuva_curl the Untuva's four eat and four curled frames, art.azkon_curl the Azkon's four curled frames,
 // art.tuikis_eat and art.tuikis_curl the Tuikis's four eat and four curled frames, art.tuikis_drink her three drink frames,
 // art.azkon_eat the Azkon's four eat frames, art.rupar_eat and art.rupar_curl the Rupar's four eat and four curled,
-// art.eat her four eat frames, art.alert her two alert frames, art.shake her four shake frames, art.flee her four flee frames, art.tuikis_flee the Tuikis's four,
+// art.eat her four eat frames, art.alert her two alert frames, art.shake her four shake frames, art.flee her four flee frames,
+// art.tuikis_flee the Tuikis's four flee frames,
 // art.saddled her saddled idle and step, art.saddled_curl her saddled curled frames; art.beats her 17 idle-beat pictures
 // (CREATURE_BEAT_* in data/creatures.mjs name where each beat's frames start);
 // art.loika_top the first row of the Loika that is drawn, the higher of her two idle frames' (the name tag's place above her); art.dusk

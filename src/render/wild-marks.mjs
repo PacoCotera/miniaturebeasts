@@ -98,7 +98,7 @@ export function wild_marks_draw(port, sc, i, x, y) {
   if (pl.cr_st[i] === ST_GLOW && pl.cr_sp[i] === SP_TUIKIS && sc.glint !== null) {
     glint_blit(port, sc.glint, x + GLOW_DX, y + GLOW_DY, null);
   }
-  if (pl.cr_st[i] !== ST_FLEE) return;
+  if (pl.cr_st[i] !== ST_FLEE || sc.rest === 1) return;
   const lines_x = pl.cr_face[i] < 0 ? x + FLEE_RIGHT_DX : x + FLEE_LEFT_DX;
   for (let k = 0; k < FLEE_LINES; k++) flee_line(port, lines_x, y + FLEE_FIRST_DY + k * FLEE_STEP_DY);
 }
