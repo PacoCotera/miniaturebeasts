@@ -3,13 +3,11 @@
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H } from '../data/walk.mjs';
 import { WORD_PARTNER_STAYS } from '../data/partner-words.mjs';
+import {
+  PARTNER_FACE_X as FACE_X, PARTNER_FACE_Y as FACE_Y, PARTNER_NAME_X as NAME_X, PARTNER_NAME_Y as NAME_Y,
+} from '../data/partner.mjs';
 import { image_make, type_label_make, TYPE_NORMAL, COL_BONE } from './parts.mjs';
 import { type_clean } from './type.mjs';
-
-const FACE_X = 106;
-const FACE_Y = 10;
-const NAME_X = 124;
-const NAME_Y = 9;
 
 // parent: the top bar. Returns her name's label, off the screen.
 export function partner_bar_name(parent) {
