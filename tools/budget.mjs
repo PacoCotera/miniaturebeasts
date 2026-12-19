@@ -102,8 +102,10 @@ const game = game_new();
 const place_n = game.place.length;
 const place_bytes = bytes_of(place_new());
 const records = [
-  ['the game record, without its places', 'main.mjs:74', bytes_of(game) - place_n * place_bytes - bytes_of(game.night) - bytes_of(game.her)],
-  ['the tables by creature id (the night\'s record and her pages)', 'state/night.mjs, state/her.mjs', bytes_of(game.night) + bytes_of(game.her)],
+  ['the game record, without its places', 'main.mjs:74',
+    bytes_of(game) - place_n * place_bytes - bytes_of(game.night) - bytes_of(game.her)],
+  ['the tables by creature id (the night\'s record and her pages)', 'state/night.mjs, state/her.mjs',
+    bytes_of(game.night) + bytes_of(game.her)],
   ['the status', 'main.mjs:75', bytes_of(status_new())],
   ['the drawing lists of the place in play', 'main.mjs:77', bytes_of(world_new())],
   ['the things the peek marks', 'main.mjs:81', bytes_of(peek_new())],

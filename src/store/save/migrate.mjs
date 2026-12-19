@@ -25,7 +25,6 @@ import { DAY_PART_N } from '../../data/day.mjs';
 import { save_new } from './record.mjs';
 const ID_NUMBER_MAX = 65535;   // idb is a 16-bit number
 const GOT_ALL = GOT_COAT | GOT_FACE | GOT_PLACE;
-
 // The id of a pod that is hers (loika is her id) or none of hers: [kind, first number, second number, name number] into out.
 function migrate_ident(rec, loika, out) {
   if (loika !== NO_LOIKA) {

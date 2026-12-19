@@ -4,7 +4,8 @@
 import { PLACE_MAX_H } from './walk.mjs';
 
 // the rewrite's own save version: the record of record.mjs (48: no new field, the tables by creature id hold every id of the realm's list,
-// 1,025 places, were 320, and a met list's repeats are dropped, migrate-48.mjs; 47: where her partner stands in each place and whether she stays there,
+// 1,025 places, were 320, and a met list's repeats are dropped, migrate-48.mjs; 47: where her partner stands in each place and
+// whether she stays there,
 // pl_pt_x, pl_pt_y and pl_pt_stay of record.mjs; 46: no new field, an older save's waiting tell line is dropped,
 // migrate-46.mjs; 45: the game day notes were last sharpened with Data and how many that day had,
 // her_sharp of record-pages.mjs; 44: where each cassette of the realm's set is, cas_* of record-map.mjs;

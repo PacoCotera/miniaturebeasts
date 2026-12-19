@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { save_convert } from './convert.mjs';
 import { fix_v10_afoot } from '../../tools/rigs/convert-fixtures.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
+import { ID_MAX } from '../data/night.mjs';
 import { SLOT_N, TILE_KEY, NO_VISITOR } from '../data/creatures.mjs';
 import {
   HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_N, DAY_PLAYED, DAY_LOST, DAY_MISSED, GOT_COAT, GOT_FACE, GOT_PLACE, REC_NOTED, REC_KEPT,
@@ -52,7 +53,9 @@ test('habits{}: what her notes gave, a range noted and the keepsake given are ca
 });
 
 test('the keys sn:, st: and sight: of day.hab are the day\'s notes by range; a key the table lacks stays dropped', () => {
-  const r = converted((old) => { old.day.hab = { 'sn:12:far': 1, 'st:12:near': 1, 'st:7:mid': 1, 'sight:7': 1, 'st:999:far': 1, 'st:7:close': 1 }; });
+  const r = converted((old) => {
+    old.day.hab = { 'sn:12:far': 1, 'st:12:near': 1, 'st:7:mid': 1, 'sight:7': 1, ['st:' + ID_MAX + ':far']: 1, 'st:7:close': 1 };
+  });
   assert.equal(r.record.night_noted[12], (1 << (NOTED_SLEEPER + RANGE_FAR)) | (1 << (NOTED_STILL + RANGE_NEAR)));
   assert.equal(r.record.night_noted[7], (1 << (NOTED_STILL + RANGE_MID)) | (1 << NOTED_SIGHT));
   assert.equal(row(r, 'day.hab').count, 2);
@@ -110,7 +113,8 @@ test('her bolt is carried until her first action: a bolt the save\'s clock has e
 test('the keys cw: and cwc: of day.hab are the day\'s calm window: how it went and that the drawn one came; others stay dropped', () => {
   const r = converted((old) => {
     old.day.hab = {
-      'cw:8': 'drawn', 'cwc:8': 1, 'cw:9': 'busy', 'cw:10': 'none', 'cw:11': 'off', 'cw:12': 'later', 'cw:999': 'drawn', 'calm-logged:8': 1,
+      'cw:8': 'drawn', 'cwc:8': 1, 'cw:9': 'busy', 'cw:10': 'none', 'cw:11': 'off', 'cw:12': 'later', ['cw:' + ID_MAX]: 'drawn',
+      'calm-logged:8': 1,
     };
   });
   assert.deepEqual([8, 9, 10, 11, 12].map((id) => r.record.night_calm_win[id]), [CW_DRAWN | CW_CAME, CW_BUSY, CW_ALONE, CW_OFF, 0]);

@@ -103,7 +103,10 @@ export const DROPPED = [
   ['book[].who', ON_PURPOSE, 'her name at the time: derived from her id'],
   ['book[].at', ON_PURPOSE, 'the light spent when it was written: display'],
   ['book[].item', ON_PURPOSE, 'what a find was: only a find row holds it, and those rows are dropped'],
-  ['pages{} (an id outside the realm\'s list)', 5, 'a page of a creature whose id is not one of the realm\'s list (past ID_MAX, data/night.mjs)'],
+  [
+    'pages{} (an id outside the realm\'s list)', 5,
+    'a page of a creature whose id is not one of the realm\'s list (past ID_MAX, data/night.mjs)'
+  ],
   ['pages{}.met (a part or place the game has no word for)', 5, 'when and where she was met, in a part of day or a place with no word'],
   ...PAGE_KEEPS.map(
     (k) => ['pages{}.' + k + ' (a haunt kind with no word)', 5, 'where she keeps at that part of day, in a haunt with no word']
