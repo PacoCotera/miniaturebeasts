@@ -1,6 +1,6 @@
 // Which baked picture a wild creature shows (world.mjs draws it): the Loika's, Untuva's and Tuikis's own eat and curled
 // frames, and the Azkon's curled frames.
-import { SP_AZKON, SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
+import { SP_LOIKA, SP_AZKON, SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { WILD_DRINK_LEAN_X, WILD_DRINK_LEAN_Y } from '../data/effects.mjs';
 
@@ -16,6 +16,11 @@ export function pose_or(art, pose, frame, kind) {
   if (pose.eat >= 0) return eat_art(art, kind)[pose.eat];
   if (pose.alert >= 0) return art.creature_alert[pose.alert];
   return pose.shake >= 0 ? art.creature_shake[pose.shake] : frame;
+}
+
+// Does the kind have curled frames of its own (the others fall to the Loika's in curl_art, which is wrong for a partner)?
+export function curl_own(kind) {
+  return kind === SP_LOIKA || kind === SP_AZKON || kind === SP_TUIKIS || kind === SP_UNTUVA ? 1 : 0;
 }
 
 // The curled frames of a sleeper: the saddled one's, the Untuva's, the Azkon's, the Tuikis's or the Loika's.

@@ -45,6 +45,7 @@ export function partner_follow(game, x, y) {
 
 // The ← menu's row and the check button beside her: she stays where she is, or comes back to his heel.
 export function partner_stay(game) {
+  if (game.partner >= 0 && game_here(game).pt_x < 0) game_partner_put(game, game.x, game.y);
   game_partner_stay(game, PARTNER_STAY);
 }
 

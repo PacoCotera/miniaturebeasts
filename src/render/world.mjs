@@ -35,7 +35,7 @@ import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
-import { partner_drawn, partner_pose, POSE_IDLE, POSE_CURL, POSE_WATCH } from './partner.mjs';
+import { partner_drawn, partner_in_pack, partner_pose, POSE_IDLE, POSE_CURL, POSE_WATCH } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 import { pose_or, curl_art, drink_lean } from './creaturepose.mjs';
@@ -226,6 +226,7 @@ function creature_draw(port, art, sc, i) {
 // Her partner on her tile, never tweened: waiting, she curls at night and by day watches, turned to him; at heel she steps.
 function partner_draw(port, art, sc) {
   const place = game_here(sc.game), kind = sc.game.dock.mibi_sp[sc.game.partner];
+  if (partner_in_pack(art.creature_rows, kind) === 0) return;
   const pose = partner_pose(sc.game, sc.light.level === LEVEL_NIGHT);
   const sliding = pawn_step_frame(sc.fx.pl, sc.now, sc.motion) === 1 || sc.fx.pl.settled === 0;
   const walks = sliding && pose === POSE_IDLE && creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES) >= 2;

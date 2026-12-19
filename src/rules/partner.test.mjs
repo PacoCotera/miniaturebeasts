@@ -155,3 +155,14 @@ test('at his heel his steps are heard one tile farther, never under 1; staying t
   ease_env_fill(game, lv, 1);
   assert.equal(ease_carry(ear, 9, 5, GAIT_CREEP), 2);
 });
+
+test('told to stay before she has a tile (a save loaded inside a place): she is put on his tile, drawn-ready and callable', () => {
+  const game = dock_of([3]);
+  partner_pick(game, NOW);
+  game_set_cell(game, 40, 40);
+  game_set_phase(game, PHASE_PLACE);
+  game_set_pos(game, 4, 3);
+  assert.equal(game_here(game).pt_x, -1);
+  partner_stay(game);
+  assert.deepEqual([game_here(game).pt_x, game_here(game).pt_y, partner_heel(game), partner_stands(game, 4, 3)], [4, 3, 0, 1]);
+});
