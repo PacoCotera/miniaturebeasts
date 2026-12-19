@@ -273,15 +273,14 @@ function actNow(k) {
   if (H.keyDown(k)) { pump(); return; }   // ✓ on a plate that holds: the face keeps it down until release
   FACE.key(k); pump();
 }
-// The keyboard in the namer (namer.json keys.back): a letter, digit, space, dash or apostrophe types that character, Enter is ✓ Done; ← (Backspace) goes the usual way. Returns the namer verb a key press means, or null: outside the namer nothing changes.
+// The keyboard in the namer (namer.json keys.back): a letter, digit, space, dash or apostrophe types that character, Enter is the ✓ key (it presses what the ring is on); ← (Backspace) goes the usual way. Returns the namer verb a key press means, or null: outside the namer nothing changes.
 export function namerVerb(event) {
   if (!G.ready || !CORE.face || !CORE.host || UI.idle || CORE.host.holding() || !namerOf(CORE.host)) return null;
-  if (event.key === "Enter") return "confirm";
   return event.key.length === 1 && /^[\p{L}\p{N} '’-]$/u.test(event.key) ? "type:" + event.key : null;
 }
 export function namerKey(verb) {
   const host = CORE.host, open = namerOf(host); clock.now = performance.now(); UI.lastInput = clock.now; stamp(); syncProps();
-  namerIntent(host, verb === "confirm" ? "act.done" : open.f, verb); syncProps(); pump();
+  namerIntent(host, open.f, verb); syncProps(); pump();
 }
 // A tap on the glass (touch): the Station's finger. Like a key it wakes the page's idle clock and puts a message plate away;
 // the face finds the target under (x, y) (face px), moves the ring there and says ✓ on it.
