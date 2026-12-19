@@ -5,7 +5,7 @@
 //   and one copy's bring-back across the stage (copies-props.mjs).
 //   keyed: the Station trusts a key for the docked Companion (companions.mjs trustedPub). The checks that need the Caddy (its identity, the room for the copy) are the first plate's, not these.
 import * as S from "../state.mjs";
-import { fill, capLine } from "./words.mjs";
+import { fill, capLine, dayWords } from "./words.mjs";
 import { SLOTS, copiesRow, copiesDetail, copiesList, copiesBring } from "./copies-props.mjs";
 import { SLEEP_SLOTS, sleepingList, sleepingBring } from "./sleeping-props.mjs";
 
@@ -13,8 +13,6 @@ export const TARGETS = ["realm", "copies", "companion", "sleeping", "rest", "sle
 export { SLOTS, SLEEP_SLOTS };
 // The rows shown: Put this realm to sleep (the hand-made sleep, not built on the web page) only while the setting realmSleep is on.
 export const rowsOf = (settings) => (settings?.realmSleep ? TARGETS : TARGETS.filter((id) => id !== "sleep"));
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-export const dayWords = (ms) => { const d = new Date(typeof ms === "number" && ms > 0 ? ms : NaN); return Number.isFinite(d.getTime()) ? `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : ""; };
 
 // Why the realm cannot be put to sleep now, from what the Station knows without asking the Caddy: null when nothing stops it. The order is the sleep's own (sleep.mjs preflight).
 export function sleepBlock(m) {

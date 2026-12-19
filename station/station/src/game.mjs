@@ -14,7 +14,7 @@ import { resetPlan, keepPre10 } from "../../play/src/realm/reset.mjs";
 import { playtestOn, withPlaytest } from "../../play/src/playtest.mjs";
 import { makeSnapshots, idbAdapter, dayOf } from "./snapshots.mjs";
 import { makeMirror, mirrorAdapter } from "./mirror.mjs";
-import { restoredLine, wokeLine } from "./views/words.mjs";
+import { restoredLine, wokeLine, dayWords } from "./views/words.mjs";
 import { listCopies, bringBack } from "./copies.mjs";
 import { listSleeping, putToSleep, wake } from "./sleeping.mjs";
 
@@ -143,8 +143,8 @@ export async function wakeRealm(entry) {
   const host = { snap: Snap, store: localStorage, now: () => Date.now(), companion: companionSave };
   try { res = await wake(host, saveKey(), entry); } catch { res = { ok: false, why: "not written" }; }
   if (!res.ok) { G.resetting = false; if (inPage()) toPage("mb-wake-cancel"); refreshSleeping(); return res; }
-  const day = dayOf(res.saved);   // the realm stays shut from writes until the page starts again
-  try { localStorage.setItem(WOKE_KEY, day); } catch { /* the page starts again without its line */ }
+  const day = dayWords(res.saved);   // the realm stays shut from writes until the page starts again
+  try { localStorage.setItem(WOKE_KEY, String(res.saved)); } catch { /* the page starts again without its line */ }
   setTimeout(startAgain, 400);
   return { ok: true, day };
 }
@@ -184,7 +184,7 @@ export async function restoreSnapshot() {
     if (back && EMPTY_AT_START && C.restoreStationMap(store(), back.key, back.comp)) KEY = null;
     if (back) G.restoredLine = restoredLine(back.day, back.from);
     const woke = localStorage.getItem(WOKE_KEY);   // a realm was woken just before this page started again
-    if (woke) { localStorage.removeItem(WOKE_KEY); G.restoredLine = wokeLine(woke); }
+    if (woke) { localStorage.removeItem(WOKE_KEY); G.restoredLine = wokeLine(Number(woke)); }
   } catch { /* the game opens without it */ }
 }
 // The plate for a realm brought back: handed out once, and only when the first screen is up

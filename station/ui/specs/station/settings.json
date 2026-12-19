@@ -346,12 +346,12 @@
    "back": "Settings",
    "row": "Began {began}",
    "rowSub": "Asleep since {since}",
-   "rowDamaged": "Damaged",
+   "rowDamaged": "Damaged · it cannot wake",
    "as": "Asleep since {since}",
    "facts": ["Began {began}", "World turn {turn}", "{regions} · {mibis} · {pods}"],
    "factsNoDate": ["World turn {turn}", "{regions} · {mibis} · {pods}"],
    "now": "Now: world turn {turn} · {regions} · {mibis} · {pods}",
-   "damaged": {"hash": "This realm is damaged, so it cannot be woken.", "unreadable": "This realm cannot be read here, so it cannot be woken."},
+   "damaged": {"hash": "This realm is damaged, so it cannot be woken.", "unreadable": "This realm is damaged, so it cannot be woken."},
    "listFoot": "Press ✓ to wake it.",
    "listOk": "Wake it",
    "more": "more",
@@ -363,7 +363,7 @@
     "now": "Now: world turn {turn} · {regions} · {mibis} · {pods}",
     "kept": "The realm you are playing goes to sleep first, so you can wake it the same way.",
     "foot": "Hold ✓ for 3 seconds.",
-    "footAway": "Hold ✓ for 3 seconds. (Dock your Companion first)",
+    "footAway": "Your Companion must be docked.",
     "ok": "Hold"
    },
    "failed": {
