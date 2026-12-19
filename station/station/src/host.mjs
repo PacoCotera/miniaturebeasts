@@ -257,9 +257,11 @@ export function enterSitting(h, m, { state = "pose", from = "habitat" } = {}) {
   UI.hab.id = m.id; UI.sit = sit; h.goto("sitting"); return true;
 }
 
-// The delivered portraits' scenes (portrait-scene.mjs): made on this device from the save, their digests written, their openings kept; `only` is one mibi. Saves when any was made.
+// The delivered portraits' scenes (portrait-scene.mjs): made on this device from the save, digests written, openings kept.
+// `only` is one mibi. Saves when any was made.
 export async function keepPortraitScenes(only = null) {
-  const deps = { register: (reqs) => registerPictures(reqs, { podById, frameOf, mibiGenome: (id) => mibiById(id)?.genome }), asset: (id) => assetOf(id, ENV) };
+  const env = { podById, frameOf, mibiGenome: (id) => mibiById(id)?.genome };
+  const deps = { register: (reqs) => registerPictures(reqs, env), asset: (id) => assetOf(id, ENV) };
   const n = await keepScenes({ st: G.st, sv: G.sv, settings: G.settings }, SPECS, deps, only); if (n) save(); return n;
 }
 // The carry's flight picture (frame.json cues.flight): what the ring is on, small enough to go 1:1 to the key's cue (the face never scales a picture): a mibi's house picture. { id, requests } or null.
@@ -394,7 +396,8 @@ export function createHost({ send, nowMs, light, time = null, afterSave = () => 
     keyUp: (k) => { if (k === "confirm") INTENTS.care.hold(h, false); if (downKeys.delete(k)) key(k, "up"); }, keyDown: (k) => { if (k === "confirm" && INTENTS.care.hold(h, true)) return true; if (!holdOn() || k !== "confirm") return false; downKeys.add(k); key(k, "down"); return true; },   // a held ✓ reaches the face as a press and, later, a release (anim/hold.c); only while the frame carries a hold
     flightPic: (sub) => flightRequest(sub)?.id ?? "",
     now: () => Date.now(), time: () => timeNow(), copies: { get list() { return Copies.list; }, bring: bringCopyBack },
-    motion, say: msg, play, at, skip, showRoom: (i) => showRoom(h, i), save: (dock = false) => { if (G.st && UI.touchWall > 0) G.st.touchedAt = UI.touchWall; save(); afterSave(); if (dock) mirrorDock(); }, saveSettings, holding, arriving, light: () => shownLight ?? lightNow(), vivBuild: () => vivariumModel(shownLight ?? lightNow()), enterSitting: (m, o) => enterSitting(h, m, o), keepScenes: keepPortraitScenes,
+    motion, say: msg, play, at, skip, showRoom: (i) => showRoom(h, i), save: (dock = false) => { if (G.st && UI.touchWall > 0) G.st.touchedAt = UI.touchWall; save(); afterSave(); if (dock) mirrorDock(); }, saveSettings, holding, arriving, light: () => shownLight ?? lightNow(), vivBuild: () => vivariumModel(shownLight ?? lightNow()), enterSitting: (m, o) => enterSitting(h, m, o),
+    keepScenes: keepPortraitScenes,
     // The frame loop's call: what was scheduled and is due runs, in order; then the room key kept through a hold is dispatched once the hold is over.
     frame: () => {
       const t = nowMs(); timers.sort((a, b) => a.t - b.t);
