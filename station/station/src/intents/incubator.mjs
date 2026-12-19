@@ -6,6 +6,7 @@ import { knownChapters } from "../views/incubator-props.mjs";
 import { openPanel, openFullPanel } from "./panel.mjs";
 import { readyPortraitName } from "../sitting.mjs";
 import { openHatchCard } from "./hatchcard.mjs";
+import { companionSound } from "../companion-sound.mjs";
 
 // A refusal of the rules on the message plate.
 const refused = (h, r) => { if (r.msg) h.say(r.msg); };
@@ -43,6 +44,7 @@ export function intent(h, target, verb) {
 }
 // The hatch both presses play: Open (a ready bud) at once, Hatch now after the leaves have turned. The rule has already made the mibi and emptied the chamber.
 function startHatch(h, B, mibi) {
+  companionSound("hatch");   // both presses come here once the rule has opened the bud
   const spec = h.specs.incubator, motion = h.motion ? h.motion() : true;
   {
     // a juvenile with a moving set (R2, R5): the longer hatch, held to the stand (to the stand after the first hop on a save's first hatch, bud.firstEver, kept on the hatch: the bud is cleared at the hand-off), then a key cuts to the meet

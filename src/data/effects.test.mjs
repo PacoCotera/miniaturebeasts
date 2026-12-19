@@ -3,9 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import {
-  EVENT_ROWS, EVENT_FLAGS, EVENT_SOUND, EVENT_AT, SND_PRINTS, SND_FIRST, SND_LEN, SND_ROWS, FXF_BURST, AT_TILE,
+  EVENT_ROWS, EVENT_FLAGS, EVENT_SOUND, EVENT_AT, SND_PRINTS, SND_DOCK, SND_HATCH, SND_PROOF, SND_COUNT, SND_FIRST, SND_LEN, SND_ROWS,
+  FXF_BURST, AT_TILE,
 } from './effects.mjs';
-import { EV_COUNT, EV_READ_PRINTS } from './codes.mjs';
+import { EV_COUNT, EV_READ_PRINTS, EV_DOCKED } from './codes.mjs';
 
 const dir = (name) => new URL('../' + name + '/', import.meta.url);
 
@@ -33,4 +34,11 @@ test('her prints read: the blip of blips.mjs :12 (600 Hz 50 ms, 450 Hz 70 ms) an
   const first = SND_FIRST[SND_PRINTS];
   assert.deepEqual([SND_ROWS[first][1], SND_ROWS[first][4], SND_ROWS[first + 1][1], SND_ROWS[first + 1][4]], [600, 50, 450, 70]);
   assert.equal(SND_LEN[SND_PRINTS], 2);
+});
+
+test('docking has its sound; the hatch and the proof are asked by the Station page, so no event row has them', () => {
+  assert.equal(EVENT_SOUND[EV_DOCKED], SND_DOCK);
+  assert.deepEqual([SND_LEN[SND_DOCK], SND_LEN[SND_HATCH], SND_LEN[SND_PROOF]], [3, 8, 2]);
+  assert.equal(SND_PROOF + 1, SND_COUNT);
+  assert.equal(EVENT_SOUND.includes(SND_HATCH) || EVENT_SOUND.includes(SND_PROOF), false);
 });
