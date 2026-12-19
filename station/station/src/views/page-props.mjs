@@ -338,6 +338,25 @@ function gridBlock(model, spec, text, mibi, place) {
   const box = row && { x: layout.halves[row.col] - ring.pad, y: baseOf(row.line) + ring.dy, w: layout.w, h: ring.h, radius: ring.radius };
   return { foot: row ? row.foot : "", ring: box || null };
 }
+// The young block of one pairing: the head, then the column titles and a row each look; the pairing printed no number (no aim): one line
+// in the rows' colour in place of the titles and the empty rows
+function youngBlock(model, spec, text, pairing, { at, total }) {
+  const cp = spec.regions.page.herCopies, words = spec.strings.read, block = cp.young, areas = [];
+  text(fill(words.copiesHead, { name: pairing.partner.toUpperCase(), count: pairing.hatched }), block.x, block.headBase, block.headRole, "l");
+  if (pairing.rows.length) {
+    text(words.copiesSaid, block.saidX, block.headBase, block.colRole, "l");
+    text(words.copiesShow, block.showX, block.headBase, block.colRole, "l");
+  } else {
+    const fits = (line) => measureRole(model.metrics, model.frameSpec, block.rowRole)(line) <= block.line.w;
+    text(fits(words.copiesNoNumbers) ? words.copiesNoNumbers : words.copiesNoNumbersShort, block.x, block.line.base, block.rowRole, "l");
+  }
+  if (total > 1) {
+    const arrows = pairingArrows(model, words, cp.arrows, at, total);
+    arrows.words.forEach((word) => text(...word)); areas.push(...arrows.areas);
+  }
+  pairing.rows.forEach((row, index) => youngRow(text, spec, block, row, block.top + index * block.pitch, pairing.hatched));
+  return areas;
+}
 function copiesScreen(model, spec, req, mibi, frame) {
   const { st, ui } = model, cp = spec.regions.page.herCopies, words = spec.strings.read, block = cp.young, texts = [], areas = [];
   const text = textsInto(texts);
@@ -346,18 +365,9 @@ function copiesScreen(model, spec, req, mibi, frame) {
   const blocks = youngBlocks(st, spec, mibi), total = blocks.length;
   const at = clamp(ui.partner ?? 0, 0, Math.max(0, total - 1)), pairing = blocks[at];
   if (!pairing) text(words.copiesNone, block.none.x, block.none.base, block.none.role, "l");
-  else {
-    const head = fill(words.copiesHead, { name: pairing.partner.toUpperCase(), count: pairing.hatched });
-    text(head, block.x, block.headBase, block.headRole, "l");
-    text(words.copiesSaid, block.saidX, block.headBase, block.colRole, "l");
-    text(words.copiesShow, block.showX, block.headBase, block.colRole, "l");
-    if (total > 1) {
-      const arrows = pairingArrows(model, words, cp.arrows, at, total);
-      arrows.words.forEach((word) => text(...word)); areas.push(...arrows.areas);
-    }
-    pairing.rows.forEach((row, index) => youngRow(text, spec, block, row, block.top + index * block.pitch, pairing.hatched));
-  }
-  const grid = gridBlock(model, spec, text, mibi, { frame, top: pairing ? cp.gridTop : cp.gridTopNone, areas });
+  else areas.push(...youngBlock(model, spec, text, pairing, { at, total }));
+  const top = !pairing ? cp.gridTopNone : pairing.rows.length ? cp.gridTop : cp.gridTopLine;
+  const grid = gridBlock(model, spec, text, mibi, { frame, top, areas });
   const species = S.speciesOf(mibi), body = cp.body, size = cp.rect.slice(2);
   const pic = { species, ...coatProp(species, mibi, frame), size, body, alone: [], groups: [], legend: { items: [] }, rowRing: grid.ring };
   const stage = req({ kind: "pageboard", id: `pageboard:${species}:${hash(JSON.stringify(pic))}`, ...pic });
