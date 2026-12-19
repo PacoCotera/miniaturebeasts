@@ -6,7 +6,7 @@ import { BAY } from './data/cargo.mjs';
 import { KEY_DOCK, KEY_LIFT } from './input/keys.mjs';
 import { ACT_DOCK } from './data/codes.mjs';
 import {
-  platform_keys_gate, platform_element, platform_station_root,
+  platform_keys_gate, platform_element, platform_station_root, platform_store_set, platform_reload,
 } from './platform/browser.mjs';
 import {
   bar_open, bar_font, bar_tab_set, bar_tab_get, bar_station_present, bar_station_news, bar_dock_set, bar_notice,
@@ -17,14 +17,14 @@ import { notes_open } from './platform/notes-panel.mjs';
 import { sheet_open, sheet_set } from './platform/dock-sheet.mjs';
 import { stamp_show } from './platform/build-stamp.mjs';
 import { tab_kept, tab_keep } from './platform/tab-kept.mjs';
-import { frame_present, frame_open, frame_key, frame_focus_set, frame_on_storage } from './platform/station-frame.mjs';
+import { frame_present, frame_open, frame_key, frame_focus_set, frame_on_storage, frame_wake_answer } from './platform/station-frame.mjs';
 import { station_keys_style, companion_keys_dress, station_keys_dress } from './platform/station-keys.mjs';
 import { fit_open, frame_fit } from './platform/frame-fit.mjs';
 import { station_sound_view, station_sound_screen, station_sound_watch, station_sound_key } from './platform/station-sound.mjs';
 import { tap_open } from './main-tap.mjs';
 import { link_open, link_ended, link_dock, link_lift, link_read, link_reconcile, link_note } from './main-dock.mjs';
 
-const page = { root: '', present: 0, play: null, changed: null, save_text: null, notice: '' };
+const page = { root: '', present: 0, play: null, changed: null, save_text: null, notice: '', waking: 0 };
 fit_open();   // the frame is sized from the first paint, before the game is in play (the boot screens stand in it)
 
 // The Dock control, and the news dot of the switch, as the game and the frame stand.
@@ -68,10 +68,24 @@ export function page_after(game) { link_ended(game); page_sync(); }
 
 // The Station wrote (its save key changed, or it spoke): what it says is read once; where it changed the game the page writes and draws it.
 function station_read() {
-  if (page.play.ready === 0) return;
+  // a sleeping realm is waking: nothing of the old realm is handed over until the page starts again
+  if (page.play.ready === 0 || page.waking === 1) return;
   if (link_read(page.play.game) === 1) page.changed();
   page_sync();
 }
+
+// A sleeping realm wakes in the Station (station/src/game.mjs wakeRealm): the Companion's own save is replaced by the one the
+// realm brought, and nothing
+// is handed over to the Station until the page starts again, so the old game cannot write itself back over the realm that came in.
+// `mb-wake` asks
+// for the write (answered), `mb-wake-done` starts the page again, `mb-wake-cancel` lets go when the wake failed.
+function station_wake(message) {
+  if (typeof message.key !== 'string' || typeof message.text !== 'string') return;
+  page.waking = 1;
+  platform_store_set(message.key, message.text);
+  frame_wake_answer();
+}
+function station_wake_cancel() { page.waking = 0; }
 
 // The Station's word `mb-caddy`: docked or not, the crates aboard (the switch's dot while it is out of view).
 function station_caddy(message) {
@@ -138,7 +152,10 @@ function station_attach(url) {
   const key = link_open(page.save_text);
   frame_open(
     platform_element('st-frame'), url,
-    { caddy: station_caddy, notice: (text) => { page.notice = text; page_sync(); }, screen: station_sound_screen }
+    {
+      caddy: station_caddy, notice: (text) => { page.notice = text; page_sync(); }, screen: station_sound_screen,
+      wake: station_wake, woke: platform_reload, wakeCancel: station_wake_cancel
+    }
   );
   frame_on_storage(key, station_read);
   const st_frame = platform_element('st-frame');

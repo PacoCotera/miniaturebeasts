@@ -45,4 +45,9 @@ export const restoredLine = (day, from = "snapshot", time = null) => {
   const back = from === "mirror" ? "Your realm is back from the Caddy's copy, as it was on " : "Your realm is back, as it was on ";
   return back + shown + ".";
 };
+// The one day the sleeping-realm screens show, in the player's local time and one form: "2 Nov 2026" (the Settings row's short form with the year); "" for no day.
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const dayWords = (ms) => { const d = new Date(typeof ms === "number" && ms > 0 ? ms : NaN); return Number.isFinite(d.getTime()) ? `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : ""; };
+// Home's line for a sleeping realm that was woken (`saved` is when the realm was last saved in it, ms).
+export const wokeLine = (saved) => "Your realm is awake, as it was on " + dayWords(saved) + ".";
 export const NOTICE_WORDS = { saveFailed: "Can't save · leaving loses your game", pageBroke: "" };

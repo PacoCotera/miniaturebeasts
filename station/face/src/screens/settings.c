@@ -1,5 +1,5 @@
-/* Settings (settings.json): a binding table. In draw order: the stage (kit_stage), the five rows (kit_bezel, each its title and its line by role; the sleep row's title in the loss colour, dimmed when its reason says it cannot act), the dashed rule above the
-   fourth, the detail of the focused row (kit_bezel, its title, then its blocks flowing down: paragraphs, facts, a label, a notice; its foot line at the bottom) and the ring (word_focusRing on the focused row). Every rectangle, colour and offset is
+/* Settings (settings.json): a binding table. In draw order: the stage (kit_stage), the six rows (kit_bezel, each its title and its line by role; the sleep row's title (drawn only with realmSleep) in the loss colour, dimmed when its reason says it cannot act), the dashed rule above the
+   fifth, the detail of the focused row (kit_bezel, its title, then its blocks flowing down: paragraphs, facts, a label, a notice; its foot line at the bottom) and the ring (word_focusRing on the focused row). Every rectangle, colour and offset is
    the spec's; the props name the words and states. Focus is `focus.graph` of settings.json on the boxes this file drew. */
 #include "screens.h"
 #include "../vocab/vocab.h"
@@ -13,18 +13,19 @@
 #define S "settings"
 static const char *ROWS[6] = { "realm", "copies", "companion", "sleeping", "rest", "sleep" };
 
-/* Without the developer setting realmSleep the props carry three rows (no sleeping, no sleep): the rest row and the dashed rule
-   stand higher (regions.short) and the pad walks focus.graphShort */
-static int is_short(void) { return *v_pstr("regions.sleeping.sub") == 0; }
+/* Without the developer setting realmSleep the props carry five rows (no sleep): the row is not drawn and the pad walks focus.graphShort */
+static int is_short(void) { return *v_pstr("regions.sleep.sub") == 0; }
+/* Sleeping realms use the list step in the Settings row's own shape (props regions.list.tall): six slots of 400 x 64 on a 76 px pitch, a date on each of two lines */
+static int in_tall(void) { return v_pbool("regions.list.tall", 0); }
 /* Copies of your realm has two steps on this screen: the list (props regions.list: ten slots of regions.list, the facts of the focused copy in the detail) and a bring-back (props wide: the detail across the stage) */
 static int in_list(void) { return v_plen("regions.list.rows") > 0; }
 static int in_wide(void) { return v_pbool("wide", 0); }
 static void rect_of(const char *key, int r[4]) {
   if (strncmp(key, "copy", 4) == 0 && key[4] >= '0' && key[4] <= '9') {
-    v_srect(S, "regions.list.first", r); r[1] += (key[4] - '0') * v_si(S, "regions.list.pitch", 44); return;
+    v_srect(S, in_tall() ? "regions.list.tall.first" : "regions.list.first", r); r[1] += (key[4] - '0') * v_si(S, in_tall() ? "regions.list.tall.pitch" : "regions.list.pitch", 44); return;
   }
   if (strcmp(key, "bring") == 0) { v_srect(S, "regions.wide.rect", r); return; }
-  v_srect(S, is_short() && strcmp(key, "rest") == 0 ? "regions.short.rest.rect" : v_fmt("regions.%s.rect", key), r);
+  v_srect(S, v_fmt("regions.%s.rect", key), r);
 }
 
 /* the copies, newest first: one slot each in the row's own look, a quiet "more" at the right end of the first or last when the list goes on */
@@ -36,14 +37,17 @@ static void list_slots(void) {
     v_region(id, LAYER_CHROME);
     kit_bezel(id, r[0], r[1], r[2], r[3], v_si(S, "regions.row.radius", 8), v_scol(S, "regions.row.fill"), v_scol(S, "regions.row.edge"), v_scol(S, "regions.row.bevel"), NULL);
     v_region(id, LAYER_TYPE);
-    v_say(v_fmt("%s.title", id), v_pstr(v_fmt("regions.list.rows.%d.title", i)), r[0] + v_sk(S, "regions.list.title.at", 0), r[1] + v_sk(S, "regions.list.title.at", 1), V_ANCHOR_LINE, v_sstr(S, "regions.list.title.role"), v_sstr(S, "regions.row.ground"), V_ALIGN_LEFT);
+    const char *at = in_tall() ? "regions.list.tall" : "regions.list";
+    v_say(v_fmt("%s.title", id), v_pstr(v_fmt("regions.list.rows.%d.title", i)), r[0] + v_sk(S, v_fmt("%s.title.at", at), 0), r[1] + v_sk(S, v_fmt("%s.title.at", at), 1), V_ANCHOR_LINE, v_sstr(S, v_fmt("%s.title.role", at)), v_sstr(S, "regions.row.ground"), V_ALIGN_LEFT);
+    const char *sub = v_pstr(v_fmt("regions.list.rows.%d.sub", i));
+    if (in_tall() && *sub) v_say(v_fmt("%s.sub", id), sub, r[0] + v_sk(S, "regions.list.tall.sub.at", 0), r[1] + v_sk(S, "regions.list.tall.sub.at", 1), V_ANCHOR_LINE, v_sstr(S, "regions.list.tall.sub.role"), v_sstr(S, "regions.row.ground"), V_ALIGN_LEFT);
     const char *more = i == 0 ? v_pstr("regions.list.up") : i == n - 1 ? v_pstr("regions.list.down") : "";
-    if (*more) v_say(v_fmt("%s.more", id), more, r[0] + r[2] - 16, r[1] + v_sk(S, "regions.list.more.at", 1), V_ANCHOR_LINE, v_sstr(S, "regions.list.more.role"), v_sstr(S, "regions.row.ground"), V_ALIGN_RIGHT);
+    if (*more) v_say(v_fmt("%s.more", id), more, r[0] + r[2] - 16, r[1] + v_sk(S, v_fmt("%s.more.at", at), 1), V_ANCHOR_LINE, v_sstr(S, "regions.list.more.role"), v_sstr(S, "regions.row.ground"), V_ALIGN_RIGHT);
   }
 }
 
 static void row(const char *key) {
-  if (strcmp(key, "sleeping") == 0 || strcmp(key, "sleep") == 0) { if (is_short()) return; }
+  if (strcmp(key, "sleep") == 0 && is_short()) return;
   int r[4]; rect_of(key, r);
   int dim = v_pbool(v_fmt("regions.%s.dim", key), 0), loss = strcmp(key, "sleep") == 0;
   char id[32]; snprintf(id, sizeof id, "row.%s", key);   /* the frame has regions of its own named companion: a row's is prefixed */
@@ -107,7 +111,7 @@ void settings_words(void) {
   kit_stage(S, "regions.stage.rect", v_scol("frame", "colours.stageGround"), "stage", "stage.ground", NULL, NULL);
   if (in_list()) list_slots(); else if (!in_wide()) for (int i = 0; i < 6; i++) row(ROWS[i]);
   if (!in_list() && !in_wide()) {
-    int s[4]; v_srect(S, is_short() ? "regions.short.separator.rect" : "regions.separator.rect", s);
+    int s[4]; v_srect(S, "regions.separator.rect", s);
     int dash[2] = { v_sk(S, "regions.separator.dash", 0), v_sk(S, "regions.separator.dash", 1) };
     v_region("separator", LAYER_CHROME); kit_hairline("separator", s[0], s[1], s[2], v_scol(S, "regions.separator.colour"), 0, dash);
   }

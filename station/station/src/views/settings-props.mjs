@@ -5,18 +5,14 @@
 //   and one copy's bring-back across the stage (copies-props.mjs).
 //   keyed: the Station trusts a key for the docked Companion (companions.mjs trustedPub). The checks that need the Caddy (its identity, the room for the copy) are the first plate's, not these.
 import * as S from "../state.mjs";
-import { fill, capLine } from "./words.mjs";
+import { fill, capLine, dayWords } from "./words.mjs";
 import { SLOTS, copiesRow, copiesDetail, copiesList, copiesBring } from "./copies-props.mjs";
+import { SLEEP_SLOTS, sleepingList, sleepingBring } from "./sleeping-props.mjs";
 
-// The key of the Station's index of the sleeping realms it keeps a copy of (sleep.mjs INDEX_KEY, held equal by the test; nothing here imports the sequence).
-export const SLEEP_INDEX_KEY = "mbrw-sleep-index";
 export const TARGETS = ["realm", "copies", "companion", "sleeping", "rest", "sleep"];
-export { SLOTS };
-// The rows shown: the unfinished realm sleep's two (Sleeping realms, Put this realm to sleep) only while the setting realmSleep is on.
-const SLEEPING = ["sleeping", "sleep"];
-export const rowsOf = (settings) => (settings?.realmSleep ? TARGETS : TARGETS.filter((id) => !SLEEPING.includes(id)));
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-export const dayWords = (ms) => { const d = new Date(typeof ms === "number" && ms > 0 ? ms : NaN); return Number.isFinite(d.getTime()) ? `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : ""; };
+export { SLOTS, SLEEP_SLOTS };
+// The rows shown: Put this realm to sleep (the hand-made sleep, not built on the web page) only while the setting realmSleep is on.
+export const rowsOf = (settings) => (settings?.realmSleep ? TARGETS : TARGETS.filter((id) => id !== "sleep"));
 
 // Why the realm cannot be put to sleep now, from what the Station knows without asking the Caddy: null when nothing stops it. The order is the sleep's own (sleep.mjs preflight).
 export function sleepBlock(m) {
@@ -51,10 +47,15 @@ function sleepDetail(detail, Sg, facts, block) {
 }
 
 
+// The list and wake steps: the copies', or the sleeping realms' when ui.what says so; null when there is nothing to show (the rows then).
+function stepBuild(m, spec, here) {
+  const asleep = m.ui?.what === "sleeping", list = (asleep ? m.sleeping : m.copies) ?? [];
+  if (m.ui?.mode === "list" && list.length) return asleep ? sleepingList(m, spec, here, dayWords) : copiesList(m, spec, here);
+  if (m.ui?.mode !== "bring") return null;
+  return asleep ? sleepingBring(m, spec, here, dayWords) : copiesBring(m, spec, here);
+}
 export function settingsBuild(m, spec) {
-  const mode = m.ui?.mode, here = realmFacts(m, spec);
-  if (mode === "list" && (m.copies ?? []).length) return copiesList(m, spec, here);
-  return (mode === "bring" && copiesBring(m, spec, here)) || rowsBuild(m, spec);
+  return stepBuild(m, spec, realmFacts(m, spec)) || rowsBuild(m, spec);
 }
 // The companion row's detail.
 function companionDetail(detail, words, companion, state) {
@@ -63,10 +64,11 @@ function companionDetail(detail, words, companion, state) {
   const text = companion ? capLine(fill(words.facts, { name: companion.name, state, since })) : words.factsNone;
   detail.blocks.push({ kind: "facts", text });
 }
-// The word the bottom line's ✓ carries on a row: change the rest, see the copies (when there are any), nothing on the others.
+// The word the bottom line's ✓ carries on a row: change the rest, see the copies or the sleeping realms (when any), nothing else.
 function okWord(cur, model, Sg) {
   if (cur === "rest") return Sg.change;
-  return cur === "copies" && (model.copies ?? []).length ? Sg.detail.copies.see : null;
+  if (cur === "copies") return (model.copies ?? []).length ? Sg.detail.copies.see : null;
+  return cur === "sleeping" && (model.sleeping ?? []).length ? Sg.detail.sleeping.see : null;
 }
 // The line each row shows under its title.
 function rowLines(model, spec, ctx) {
@@ -95,6 +97,7 @@ function rowDetail(cur, model, spec, ctx) {
   else if (cur === "sleeping") {
     detail.title = D.sleeping.title;
     detail.blocks.push({ kind: "facts", text: count ? fill(D.sleeping.count, { n: count }) : D.sleeping.none });
+    if (count) detail.foot = D.sleeping.foot;
   }
   else if (cur === "rest") Object.assign(detail, restDetail(model, D.rest));
   else sleepDetail(detail, spec.strings, facts, block);
@@ -102,7 +105,8 @@ function rowDetail(cur, model, spec, ctx) {
 }
 function rowsBuild(model, spec) {
   const Sg = spec.strings, state = model.docked ? Sg.state.docked : Sg.state.away;
-  const ctx = { facts: realmFacts(model, spec), block: sleepBlock(model), companion: model.companion, count: model.sleeping ?? 0, state };
+  const count = (model.sleeping ?? []).length;
+  const ctx = { facts: realmFacts(model, spec), block: sleepBlock(model), companion: model.companion, count, state };
   const shown = rowsOf(model.settings), cur = shown.includes(model.ui?.f) ? model.ui.f : spec.focus.initial, lines = rowLines(model, spec, ctx);
   const rows = Object.fromEntries(shown.map((id) => [id, lines[id]]));
   const targets = shown.map((id) => ({ id, group: id }));

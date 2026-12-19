@@ -1,5 +1,7 @@
 // The page's side of the Station: its frame, the words the two pages speak (the Station's own, kept as they are: `mb-dock` and `mb-view` to
-// it; `mb-caddy`, `mb-notice`, `mb-sleep` and `mb-focus` from it; of `mb-focus` only the page flag is heard). The Station is a device
+// it; `mb-caddy`, `mb-notice`, `mb-sleep` and `mb-focus` from it; of `mb-focus` only the page flag is heard; and the three words
+// of a sleeping realm
+// that wakes, `mb-wake`, `mb-wake-done` and `mb-wake-cancel`, answered by `mb-wake-answer`). The Station is a device
 // of its own: its pointer events are the frame's own, and its own key tray (station-keys.mjs) speaks to it through frame_key. From the play
 // page's shell (play/src/shell.mjs, commit f901589) without the Caddy service: the page senses the cradle itself, and every `mb-sleep` is
 // answered "not seated" so no request waits.
@@ -31,11 +33,23 @@ function focus_heard(message) {
 function heard(event) {
   if (event.origin !== st.origin || !st.frame || event.source !== st.frame.contentWindow) return;
   const message = event.data || {};
-  if (message.t === 'mb-caddy') st.on.caddy(message);
-  else if (message.t === 'mb-focus') focus_heard(message);
-  else if (message.t === 'mb-notice') st.on.notice(String(message.text || '').slice(0, 120));
+  const word = WORDS[message.t];
+  if (word) word(message);
+}
+const WORDS = {
+  'mb-caddy': (message) => st.on.caddy(message),
+  'mb-focus': (message) => focus_heard(message),
+  'mb-wake': (message) => st.on.wake(message),
+  'mb-wake-done': () => st.on.woke(),
+  'mb-wake-cancel': () => st.on.wakeCancel(),
+  'mb-notice': (message) => st.on.notice(String(message.text || '').slice(0, 120)),
   // nothing here puts a realm to sleep: the Station shows its own dimmed state
-  else if (message.t === 'mb-sleep') post({ t: 'mb-sleep-ack', nonce: message.nonce, op: message.op, ok: false, why: 'lifted' });
+  'mb-sleep': (message) => post({ t: 'mb-sleep-ack', nonce: message.nonce, op: message.op, ok: false, why: 'lifted' }),
+};
+
+// The Companion's save is written as the Station asked: the Station may go on.
+export function frame_wake_answer() {
+  post({ t: 'mb-wake-answer' });
 }
 
 // The Station's view told to it: the whole face, no window (Home draws its wide form).

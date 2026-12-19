@@ -74,11 +74,6 @@
    "component": "panel",
    "build": "row"
   },
-  "short": {
-   "rest": {"rect": [48, 300, 400, 64]},
-   "separator": {"rect": [48, 293, 400, 1]},
-   "note": "Without the developer setting realmSleep the two rows of the unfinished realm sleep are not drawn (props: no sleeping, no sleep): the rest row moves up under the dashed rule, which moves with it"
-  },
   "separator": {
    "rect": [48, 369, 400, 1],
    "component": "panel",
@@ -129,7 +124,9 @@
    "title": {"at": [16, 6], "role": "heading"},
    "more": {"at": [384, 6], "role": "quiet", "note": "a quiet word at the right end of the first or last slot when more copies lie above or below the ten shown"},
    "ground": "panel",
-   "note": "Copies of your realm (the list step): the copies one to a slot of the row's own look, newest first; the focused copy's facts are the detail beside it"
+   "note": "Copies of your realm (the list step): the copies one to a slot of the row's own look, newest first; the focused copy's facts are the detail beside it",
+   "tall": {"first": [48, 72, 400, 64], "pitch": 76, "slots": 6, "title": {"at": [16, 10], "role": "heading"}, "sub": {"at": [16, 36], "role": "quiet"}, "more": {"at": [384, 10]},
+    "note": "Sleeping realms (the same list step, props regions.list.tall): a slot is the Settings row's own shape, 400 x 64 on the 76 px pitch, six shown; the title line carries one date and the line under it the other, so no line holds two dates"}
   },
   "wide": {
    "rect": [48, 72, 928, 432],
@@ -154,8 +151,9 @@
    "fallback": "none",
    "realm": {"up": "none", "down": "copies", "left": "none", "right": "none"},
    "copies": {"up": "realm", "down": "companion", "left": "none", "right": "none"},
-   "companion": {"up": "copies", "down": "rest", "left": "none", "right": "none"},
-   "rest": {"up": "companion", "down": "none", "left": "none", "right": "none"}
+   "companion": {"up": "copies", "down": "sleeping", "left": "none", "right": "none"},
+   "sleeping": {"up": "companion", "down": "rest", "left": "none", "right": "none"},
+   "rest": {"up": "sleeping", "down": "none", "left": "none", "right": "none"}
   },
   "graphList": {
    "fallback": "none",
@@ -212,7 +210,7 @@
   ]
  },
  "keys": {
-  "pad": "focus.graph: ▲ ▼ between the five rows (focus.graphShort between the three, without realmSleep)",
+  "pad": "focus.graph: ▲ ▼ between the six rows (focus.graphShort between the five, without realmSleep: Put this realm to sleep is not drawn)",
   "confirm": "on The Station rests on: a room or your land (settings.restOn), the foot says Change it (strings.change); on Copies of your realm: the list of copies, then one copy's bring-back (✓ held for 3 seconds, the Companion docked); a finger on a row rings it and does what ✓ does; on no other row yet: the plates that Put this realm to sleep opens are the next ticket's",
   "back": "Home, the ring on the Settings knob; in the list of copies, the rows; in a bring-back, the list",
   "room": "as everywhere (frame.json navigation.roomKeys)"
@@ -246,7 +244,7 @@
    "sleeping": {
     "title": "Sleeping realms",
     "none": "None yet",
-    "count": "{n} kept"
+    "count": "{n} asleep"
    },
    "rest": {
     "title": "The Station rests on",
@@ -286,7 +284,9 @@
    "sleeping": {
     "title": "Sleeping realms",
     "none": "None yet",
-    "count": "{n} sleeping, newest first"
+    "count": "{n} sleeping, newest first",
+    "see": "See them",
+    "foot": "Press ✓ to see them."
    },
    "rest": {
     "title": "The Station rests on",
@@ -339,6 +339,37 @@
     "not whole": "This copy is damaged, so it cannot be brought back.",
     "not kept": "Today's realm could not be kept as a copy, so nothing was changed.",
     "not written": "This copy could not be read, so your realm is as it was."
+   }
+  },
+  "sleeping": {
+   "title": "Sleeping realms",
+   "back": "Settings",
+   "row": "Began {began}",
+   "rowSub": "Asleep since {since}",
+   "rowDamaged": "Damaged · it cannot wake",
+   "as": "Asleep since {since}",
+   "facts": ["Began {began}", "World turn {turn}", "{regions} · {mibis} · {pods}"],
+   "factsNoDate": ["World turn {turn}", "{regions} · {mibis} · {pods}"],
+   "now": "Now: world turn {turn} · {regions} · {mibis} · {pods}",
+   "damaged": {"hash": "This realm is damaged, so it cannot be woken.", "unreadable": "This realm is damaged, so it cannot be woken."},
+   "listFoot": "Press ✓ to wake it.",
+   "listOk": "Wake it",
+   "more": "more",
+   "bring": {
+    "title": "Wake this realm",
+    "back": "Sleeping realms",
+    "para": "Your realm becomes this one, as it was on {day}.",
+    "then": "Then: world turn {turn} · {regions} · {mibis} · {pods}",
+    "now": "Now: world turn {turn} · {regions} · {mibis} · {pods}",
+    "kept": "The realm you are playing goes to sleep first, so you can wake it the same way.",
+    "foot": "Hold ✓ for 3 seconds.",
+    "footAway": "Your Companion must be docked.",
+    "ok": "Hold"
+   },
+   "failed": {
+    "damaged": "This realm is damaged, so it cannot be woken.",
+    "not kept": "Your realm could not be put to sleep, so nothing was changed.",
+    "not written": "This realm could not be woken, so your realm is as it was."
    }
   },
   "reasons": {
