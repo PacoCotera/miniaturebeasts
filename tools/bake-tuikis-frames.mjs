@@ -45,7 +45,7 @@ export const TUIKIS_SLEEP_FRAMES = [
   { name: 'sleep-3', sign: 'bbe7535205',
     sha256: 'e0b442f9b73b0a2a91ce4fc26569e876a3e58bedb667594bee2bf1da8d4bc76d' },
 ];
-// Her drink (3: down, low, up; slots pixel/tuikis-game/drink-1..3). The low frame is the half-shut one, the open-eyed drink-2 is not signed.
+// Her drink (3: down, low, up; slots pixel/tuikis-game/drink-1..3); the low one is the half-shut frame, not the unsigned drink-2.
 export const TUIKIS_DRINK_FRAMES = [
   { name: 'drink-1', sign: 'e5d2301d4f',
     sha256: '61e6dc66b45ae08cfd07b6195f5f88c635491114457d46e36b46cac79b0b2a96' },

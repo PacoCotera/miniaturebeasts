@@ -68,12 +68,12 @@ const eat_frame = (pose, since, now) =>
 // A Tuikis at a dew cup (standing in ST_EAT: she eats no fruit) drinks in her own frames instead of the eat frames.
 export const drinking_of = (pl, i) => pl.cr_sp[i] === SP_TUIKIS && pl.cr_st[i] === ST_EAT;
 // Is she on her last action of the drink (the head comes up)? The Tuikis's drink lasts two actions.
-export const drink_up_of = (pl, i) => (drinking_of(pl, i) && pl.cr_t[i] <= 1 ? 1 : 0);
+export const drink_up = (pl, i) => (drinking_of(pl, i) && pl.cr_t[i] <= 1 ? 1 : 0);
 
 // Her drink, once through: her idle for the first beat, then the first drink frame while she leans in (the ease), the low frame held, the
 // last frame once her last action comes, the lean eased out over it. Sets pose.drink (a frame, -1 for her idle) and pose.lean (0 to 1,
 // how far toward the cup she is drawn). `up_at` is when her last action began (ms, -1 before it). Without motion she holds the low frame.
-const ease = (t) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
+const ease = (fraction) => { const clamped = Math.min(1, Math.max(0, fraction)); return clamped * clamped * (3 - 2 * clamped); };
 function drink_frame(pose, since, up_at, now) {
   pose.drink = CREATURE_DRINK_LOW;
   pose.lean = 1;
@@ -89,15 +89,18 @@ function drink_frame(pose, since, up_at, now) {
   pose.lean = lean_at(now);
 }
 
-// When her last action of the drink began: kept for her slot; -1 while she is not on it.
-export function drink_note(fx, slot, up, now) {
-  if (up === 0) fx.wild_up_at[slot] = -1;
-  else if (fx.wild_up_at[slot] < 0) fx.wild_up_at[slot] = now;
-}
+// What a wild one's shake, alert, eat or drink pose turns on (its frame, and above it the steps of a drinker's lean, 0 to 12, that a
+// redraw is made for); -1 when she does none.
+export const act_beat = (pose) => {
+  const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink);
+  return frame < 0 ? -1 : frame + (pose.drink >= 0 ? 4 * Math.round(pose.lean * 12) : 0);
+};
 
 // A creature that begins to eat starts her eat clock: her wild_at, unless she is still sliding (then the slide's start stands).
-export function eat_note(fx, slot, eating, now) {
+export function eat_note(fx, slot, eating, now, up) {
   const bit = 1 << slot;
+  if (up === 0) fx.wild_up_at[slot] = -1;   // when the Tuikis's last action of a drink began, -1 when she is not on it
+  else if (fx.wild_up_at[slot] < 0) fx.wild_up_at[slot] = now;
   if (!eating) fx.wild_eating &= ~bit;
   else if ((fx.wild_eating & bit) === 0) {
     fx.wild_eating |= bit;

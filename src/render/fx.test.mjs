@@ -256,7 +256,7 @@ test('an Untuva draws her game frames as a Loika does (idle a beat, walk a half 
   assert.equal(wild_pose(fx, g, i, 8585, 1).at - 4, (a - 4 + 1) % 6);
 });
 
-test('a Tuikis at a cup drinks: idle, down, low held, then up on her last action, leaning in and out; she has no alert or shake picture', () => {
+test('a Tuikis at a cup drinks: idle, down, low held, up on her last action, leaning in and out; no alert or shake picture', () => {
   const g = game_new();
   game_cr_clear(g);
   const drinker = game_cr_add(g, cr_spec({ id: 1, x: 6, y: 6, sp: SP_TUIKIS, st: ST_EAT, timer: 2 }));
@@ -281,7 +281,8 @@ test('a Tuikis at a cup drinks: idle, down, low held, then up on her last action
   assert.deepEqual([wild_pose(fx, g, drinker, 7500, 1).drink, wild_pose(fx, g, drinker, 7500, 1).lean], [2, 1]);
   const out = wild_pose(fx, g, drinker, 7500 + 417, 1);
   assert.deepEqual([out.drink, out.lean], [2, 0], 'the lean eases out over the up frame');
-  assert.deepEqual([wild_pose(fx, g, drinker, 7600, 0).drink, wild_pose(fx, g, drinker, 7600, 0).lean], [1, 1], 'less motion holds the low frame');
+  const still = wild_pose(fx, g, drinker, 7600, 0);
+  assert.deepEqual([still.drink, still.lean], [1, 1], 'less motion holds the low frame');
 });
 
 test('two wild ones keep their own beat (id moves it on by 0.37 of a beat)', () => {

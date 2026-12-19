@@ -26,15 +26,17 @@ export function curl_art(art, kind, saddled) {
   return kind === SP_UNTUVA ? art.creature_untuva_curl : art.creature_curl;
 }
 
-// Where a Tuikis drinking is drawn from her tile, toward the cup she drinks at (cr_fid keeps its place in the level's list): `lean` (0 to 1)
-// of WILD_DRINK_LEAN_X pixels east or west, else of WILD_DRINK_LEAN_Y pixels north or south. Only what is drawn moves, never her tile.
-function cup_step(lv, pl, i, axis) {
+// Where a Tuikis drinking is drawn from her tile, toward the cup she drinks at (cr_fid keeps its place in the level's list): her `lean`
+// (0 to 1) of WILD_DRINK_LEAN_X pixels east or west, else of WILD_DRINK_LEAN_Y pixels north or south. Only what is drawn moves, never her
+// tile. Returns { x, y } (the same object each time).
+const leaned = { x: 0, y: 0 };
+export function drink_lean(lv, pl, i, pose) {
+  leaned.x = 0;
+  leaned.y = 0;
   const slot = pl.cr_fid[i];
-  if (slot < 0 || slot >= lv.feat_n || lv.feat_kind[slot] !== FEAT_CUP) return 0;
+  if (pose.drink < 0 || slot < 0 || slot >= lv.feat_n || lv.feat_kind[slot] !== FEAT_CUP) return leaned;
   const dx = Math.sign(lv.feat_x[slot] - pl.cr_x[i]);
-  if (axis === 0) return dx;
-  return dx === 0 ? Math.sign(lv.feat_y[slot] - pl.cr_y[i]) : 0;
+  if (dx !== 0) leaned.x = Math.round(dx * WILD_DRINK_LEAN_X * pose.lean);
+  else leaned.y = Math.round(Math.sign(lv.feat_y[slot] - pl.cr_y[i]) * WILD_DRINK_LEAN_Y * pose.lean);
+  return leaned;
 }
-
-export const drink_lean_x = (lv, pl, i, lean) => Math.round(cup_step(lv, pl, i, 0) * WILD_DRINK_LEAN_X * lean);
-export const drink_lean_y = (lv, pl, i, lean) => Math.round(cup_step(lv, pl, i, 1) * WILD_DRINK_LEAN_Y * lean);
