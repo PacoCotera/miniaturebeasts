@@ -37,15 +37,15 @@ test("Reeds and Boulders have five spots each, the two sizes; every tap box is 4
   assert.ok(F.SPEC.sizes.back.scale > 0.69 && F.SPEC.sizes.back.scale < 0.71, "back ones about 0.7");
   for (const kind of F.KINDS) { const f = F.pieceOf(kind, "front"), k = F.pieceOf(kind, "back"); assert.ok(Math.abs(k.w / f.w - F.SPEC.sizes.back.scale) < 0.03, kind + " back piece about 0.7 of the front"); }
 });
-test("a room lists only the features painted for its light: Reeds the wading pool and the reed bed, Boulders turf, worn path, rock shelf and shingle bank, Roots and Ferns none", () => {
+test("a room lists only the features painted for its light: Reeds the wading pool and the reed bed, Boulders turf, worn path, rock shelf, shingle bank and dew cup, Roots and Ferns none", () => {
   const st = world(); st.rooms = 4; S.normalize(st);
-  assert.deepEqual(F.kindsOf(st, REEDS), ["pool", "reedbed"]); assert.deepEqual(F.kindsOf(st, BOULDERS), ["turf", "path", "shelf", "shingle"]);
+  assert.deepEqual(F.kindsOf(st, REEDS), ["pool", "reedbed"]); assert.deepEqual(F.kindsOf(st, BOULDERS), ["turf", "path", "shelf", "shingle", "cup"]);
   assert.deepEqual(F.kindsOf(st, 0), []); assert.deepEqual(F.kindsOf(st, 3), []);
   assert.equal(F.buildFeature(st, settings, { room: BOULDERS, spot: 0, kind: "pool", now: T0 }).key, "kind", "no pool in Boulders");
   assert.equal(F.buildFeature(st, settings, { room: REEDS, spot: 0, kind: "turf", now: T0 }).key, "kind", "no turf in Reeds");
   assert.equal(F.buildFeature(st, settings, { room: BOULDERS, spot: 0, kind: "reedbed", now: T0 }).key, "kind", "no reed bed in Boulders");
   assert.deepEqual(F.pictureIds("roots", "day"), []);
-  assert.ok(F.pictureIds("boulders", "dusk").every((id) => /^room-boulders-(turf|path|shelf|shingle)-(front|back)-dusk-\d+x\d+$/.test(id)));
+  assert.ok(F.pictureIds("boulders", "dusk").every((id) => /^room-boulders-(turf|path|shelf|shingle|cup)-(front|back)-dusk-\d+x\d+$/.test(id)));
 });
 test("prices and times: 1 Energy and 15 min for the reed bed, turf and worn path, 2 Energy and 30 min for the pool, the rock shelf and the shingle bank", () => {
   const st = world(); st.rooms = 4; S.normalize(st); st.featBuilt = 1;
@@ -128,7 +128,7 @@ test("two behaviours on one feature are each written once: the Tuikis' two at th
   assert.deepEqual(m.featSeen.slice().sort(), ["shelf", "shelf#1"]);
 });
 test("a kind without a row never uses a feature: no entry in her list, no foot line, nothing written", () => {
-  const sets = { S01: ["pool", "reedbed"], S02: ["pool", "turf", "path", "shingle"], S03: ["turf", "path", "shelf", "shingle"], S07: ["pool", "turf", "path", "shelf", "shingle"] };
+  const sets = { S01: ["pool", "reedbed"], S02: ["pool", "turf", "path", "shingle"], S03: ["turf", "path", "shelf", "shingle", "cup"], S07: ["pool", "turf", "path", "shelf", "shingle"] };
   for (const [species, kinds] of Object.entries(sets)) {
     const { st, m } = withKind(species);
     for (const kind of F.KINDS) {

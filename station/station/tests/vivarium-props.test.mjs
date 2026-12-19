@@ -261,13 +261,13 @@ test("S5 step 2: Add a feature in the Reeds room: the spots walk, the panel rows
     assert.notEqual(b.line.ok, "Add a feature"); assert.equal(b.line.subject, "This room is full: three features");
   });
 });
-test("S5 step 3: Add a feature in Boulders lists turf, the worn path, the rock shelf and the shingle bank, each with its price, time and faces; Roots and Ferns show no way in", () => {
+test("S5 step 3: Add a feature in Boulders lists turf, the worn path, the rock shelf, the shingle bank and the dew cup, each with its price, time and faces; Roots and Ferns show no way in", () => {
   const w = roomsWorld(4); w.st.face.room = 2; w.st.e = 9; inRoom(w, 2, 3);
   return import("../src/features.mjs").then((F) => {
     let b = build(w, sv0(), { feat: { spot: 0 } });
     assert.deepEqual(validate(b.props, schema), []);
-    assert.deepEqual(b.props.focus.targets.map((t) => t.id), ["spot.0", "spot.1", "spot.2", "spot.3", "spot.4", "feat.turf", "feat.path", "feat.shelf", "feat.shingle"]);
-    assert.deepEqual(b.props.regions.card.rows.map((r) => [r.name, r.likes, r.price, r.time]), [["Turf", "grass", "⚡ 1", "3 min"], ["Worn path", "path", "⚡ 1", "3 min"], ["Rock shelf", "rock", "⚡ 2", "3 min"], ["Shingle bank", "shore", "⚡ 2", "3 min"]]);
+    assert.deepEqual(b.props.focus.targets.map((t) => t.id), ["spot.0", "spot.1", "spot.2", "spot.3", "spot.4", "feat.turf", "feat.path", "feat.shelf", "feat.shingle", "feat.cup"]);
+    assert.deepEqual(b.props.regions.card.rows.map((r) => [r.name, r.likes, r.price, r.time]), [["Turf", "grass", "⚡ 1", "3 min"], ["Worn path", "path", "⚡ 1", "3 min"], ["Rock shelf", "rock", "⚡ 2", "3 min"], ["Shingle bank", "shore", "⚡ 2", "3 min"], ["Dew cup", "dew", "⚡ 1", "3 min"]]);
     assert.match(b.props.regions.card.words, /Boulders · spot 1 of 5 · has rock and grass/);
     b = build(w, sv0(), { feat: { spot: 0 }, focus: "feat.shelf" }); assert.equal(b.line.ok, "Build the rock shelf"); assert.equal(b.line.price, "⚡ 2");
     // built: a done turf is its picture, in the shown room's light
