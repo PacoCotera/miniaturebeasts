@@ -9,9 +9,9 @@ import {
   ST_IDLE, ST_SEEK, ST_EAT, ST_FULL, BOLD_CURIOUS, SEEK_RANGE, SEEK_KEEP, SEEK_KEEP_CLOSE, SEEK_PACE_FAR, SEEK_PACE_MID, EAT_T, TILE_KEY,
   MOMENT_ACT_EAT,
 } from '../data/creatures.mjs';
-import { EASE_GONE, MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/ease.mjs';
+import { EASE_GONE } from '../data/ease.mjs';
 import { SP_FLAGS, SPF_EATS, SPF_DRINKS, SP_MOMENT, MOMENT_MEAL, MOMENT_DIG } from '../data/species.mjs';
-import { MSG_MEAL_EATING, MSG_MEAL_AWAY } from '../data/codes.mjs';
+import { MSG_MEAL_EATING, MSG_MEAL_AWAY, MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/codes.mjs';
 import { NOTE_PRI_QUIET, PART_NIGHT } from '../data/day.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { dock_known_has } from '../state/dock.mjs';

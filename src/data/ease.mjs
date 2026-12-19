@@ -89,7 +89,3 @@ export const KEEP_BEAT = 7;
 export const KEEP_RESTING = 8;
 // No creature is being offered fruit (the step record's `offered`, rules/keep.mjs keep_offer: a creature's id when one is).
 export const OFFER_NONE = -1;
-
-// The two lines a kind that drinks at a full dew cup says (rules/seek.mjs; words in data/ease-words.mjs): message codes 100 and 101.
-export const MSG_DREW_EATING = 100;   // a = the kind, b = 1 when the Station knows it: "The Tuikis is drinking the dew"
-export const MSG_DREW_AWAY = 101;     // a = where it stands (data/where.mjs): "Something drank the dew by the water", off the screen
