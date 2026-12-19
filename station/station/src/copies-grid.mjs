@@ -100,19 +100,31 @@ function chapterRows(ctx, chapter, others) {
   });
 }
 // The rows, the left half then the right in the board's own order, and the chapter heads between them:
-// { rows: [{ chapter, trait, col, line, shows, carries, foot }], heads: [{ chapter, col, line }], lines }.
+// { rows: [{ chapter, trait, col, line, span, shows, carries, foot }], heads: [{ chapter, col, line }], lines }.
 // `modelOf(trait, others, shut)` is her page's pageModel (views/page-props.mjs).
+// Each row takes one line (`span` 1); gridLines places them again.
 export function gridRows(st, spec, mibi, frame, modelOf) {
   const words = spec.strings.read, sid = S.speciesOf(mibi), colOf = boardColumns(frame.chapters);
   const aim = aimOf(st, sid), looks = aim ? aimLooks(st, sid, aim) : {};
   const ctx = { words, mibi, modelOf, frame, aim, looks, goal: pairingGoal(st, sid), gave: gaveOf(mibi) };
-  const rows = [], heads = [], line = [0, 0];
+  const rows = [], heads = [];
   const readers = (chapter) => st.mibis.filter((one) => !one.released && one.id !== mibi.id && S.speciesOf(one) === sid && one.genome
     && S.pageRead(one).includes(chapter.id)).map((one) => one.genome);
   for (const chapter of [0, 1].flatMap((col) => frame.chapters.filter((one) => colOf.get(one.id) === col))) {
     const col = colOf.get(chapter.id);
-    heads.push({ chapter, col, line: line[col]++ });
-    for (const row of chapterRows(ctx, chapter, readers(chapter))) rows.push({ ...row, col, line: line[col]++ });
+    heads.push({ chapter, col, line: 0, order: heads.length + rows.length });
+    for (const row of chapterRows(ctx, chapter, readers(chapter))) {
+      rows.push({ ...row, col, line: 0, span: 1, order: heads.length + rows.length });
+    }
   }
-  return { rows, heads, lines: Math.max(...line) };
+  return { rows, heads, lines: gridLines(rows, heads, () => 1) };
+}
+// Puts the heads and rows on their lines, each half down its own column: a head takes one line, a row `spanOf(row)` (a SHOWS word
+// wider than its column wraps to a second line). Sets `line` and `span`; returns the lines of the taller half.
+export function gridLines(rows, heads, spanOf) {
+  const line = [0, 0];
+  for (const one of [...heads, ...rows].sort((first, next) => first.order - next.order)) {
+    one.line = line[one.col]; one.span = one.trait ? spanOf(one) : 1; line[one.col] += one.span;
+  }
+  return Math.max(...line);
 }
