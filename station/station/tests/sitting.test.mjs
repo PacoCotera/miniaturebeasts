@@ -11,6 +11,8 @@ import * as S from "../src/state.mjs";
 import "./fixtures/place-poses.mjs";
 import * as L from "../src/library.mjs";
 import * as T from "../src/sitting.mjs";
+import { coatOf } from "../src/stands.mjs";
+import { ownLooks } from "../src/looks.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), framesDir = path.resolve(here, "../../species/frames/language");
 setFrames(withSeals(readdirSync(framesDir).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.join(framesDir, f), "utf8")))));
@@ -118,7 +120,7 @@ test("the welcome sitting: a walk home read while docked (the save changed, no D
 });
 
 test("the offer and its refusals: no sitting, a mibi with no expedition yet, a pose it has not done, a place it has not been, one sitting each", () => {
-  const st = world(2), [a, b] = st.mibis; walked(st, a);
+  const st = world(2), [b, a] = st.mibis; walked(st, a);   // a is the saddle Loika: her calm has a picture in her marking
   assert.match(T.beginSitting(st, a, "calm", "wood", settings, T0).msg, /no sitting held/); T.devGrantSitting(st, T0);
   assert.match(T.beginSitting(st, b, "calm", "meadow", settings, T0).msg, /no pose seen yet/, "no habit seen");
   assert.match(T.beginSitting(st, a, "sniff", "wood", settings, T0).msg, /pick a pose/); assert.match(T.beginSitting(st, a, "calm", "cave", settings, T0).msg, /pick a place/);
@@ -282,4 +284,24 @@ test("the queue is kept in the save: it survives a save and load and an older sa
   const old = world(1); old.owed = [{ key: "g:1", at: T0 }]; old.welcomePending = true; old.sitting = { source: "dev", key: null, at: T0 }; S.normalize(old);
   assert.deepEqual(old.owed.map((o) => o.source), ["welcome", "moment"], "an older save: the waiting welcome comes first, as it did"); assert.ok(old.welcomeGiven && !("welcomePending" in old));
   const t = T.beginSitting(old, old.mibis[0], "calm", "wood", settings, T0 + 1); assert.equal(t.ok, false, "a mibi with no pose or place cannot sit; nothing moved"); assert.equal(old.owed.length, 2);
+});
+
+test("the offer: a pose only when a picture of it exists in her own marking; a marking the plain pictures carry keeps every pose", () => {
+  const st = world(2), [spotted, saddle] = st.mibis;
+  for (const m of [spotted, saddle]) { walked(st, m); T.recordHabit(st, m, "shake-dry"); }
+  assert.deepEqual(T.offer(st, saddle).poses, ["shake-dry", "calm"], "the saddle has marked shake and calm pictures");
+  assert.deepEqual(T.offer(st, spotted).poses, ["stand"], "a marked stand but no marked pose picture: her stand is the one pose");
+  const k = world(0); S.seedAdults(k, "S03", 3, 4, settings);
+  for (const m of k.mibis) { T.recordHabit(k, m, "dig"); T.recordHabit(k, m, "glow"); T.recordWalk(k, m, "wood"); }
+  const lay = (m) => (coatOf("S03", ownLooks(frameOf("S03"), m)) ?? "").split("+")[1] ?? "plain";
+  const keeps = (m) => (["plain", "lay-spots"].includes(lay(m)) ? "dig,glow" : "stand");
+  for (const m of k.mibis) assert.equal(T.offer(k, m).poses.join(), keeps(m), "a Tuikis: " + lay(m));
+});
+test("the stand: a mibi with no habit pose in her marking sits in her stand; one who keeps a habit pose does not", () => {
+  const st = world(2), [spotted, saddle] = st.mibis; walked(st, spotted); T.devGrantSitting(st, T0);
+  assert.deepEqual(T.offer(st, spotted).poses, ["stand"]);
+  walked(st, saddle);
+  const no = T.beginSitting(st, saddle, "stand", "wood", settings, T0);
+  assert.match(no.msg, /pick a pose/, "the saddle Loika keeps her habit poses, so no stand");
+  assert.equal(T.beginSitting(st, spotted, "stand", "wood", settings, T0).ok, true); assert.equal(spotted.portrait.pose, "stand");
 });

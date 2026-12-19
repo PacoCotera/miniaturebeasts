@@ -124,9 +124,10 @@
  },
  "strings": {
   "title": "Sitting",
-  "heading": { "pose": "Pick a pose", "place": "Pick a place", "confirm": "Ready to sit", "portrait": "{name}'s portrait" },
+  "heading": { "pose": "Pick a pose", "poseOne": "Her pose", "place": "Pick a place", "confirm": "Ready to sit", "portrait": "{name}'s portrait" },
   "steps": { "pose": "Pose", "place": "Place", "confirm": "Portray" },
   "thisPose": "Pick this pose",
+  "standWord": "Standing",
   "thisPlace": "Pick this place",
   "portray": "Portray {name}",
   "portrayAgain": "Again: portray {name}",
