@@ -3,6 +3,7 @@
 //   readdisc     a look's disc (round, its inner shade and a drop shadow; picture = d + 8), veiled at 28 % for a carried size; the template chips at 92 %; the unread disc of a trait
 //                (the ghost of its first look and the "?" in the chapter colour).
 // Pure: the same request gives the same bytes.
+import { RGB, C } from "./pixels.mjs";
 import { assetEntry, asset as assetOf, registerAsset, hasAsset, registerSlot } from "../../ui/assets.mjs";
 import { layeredStand, composeStand, resample } from "./layered-stand.mjs";
 import { drawnLooks } from "./looks.mjs";
@@ -354,6 +355,17 @@ export function signedMark(out, mark) {
   sprite(out, assetOf(mark.id).rgba(), entry.w, entry.h, mark.x, mark.y, entry.w);
 }
 
+// The Station's own focus ring (frame.json focus.ring), inside the box: 1 px void, 2 px focus colour, 1 px void
+const rgbOf = (name) => RGB[C[name]].map((byte) => byte / 255);
+function paintRowRing(out, ring) {
+  const { x: left, y: top, w: width, h: height, radius } = ring, core = rgbOf("focus"), key = rgbOf("void");
+  paintPage(out, left - 1, top - 1, left + width + 1, top + height + 1, (px, py) => {
+    const depth = -rrectSd(px, py, left, top, width, height, radius);
+    const cover = clamp01(depth + 0.5) * clamp01(4.5 - depth);
+    return cover > 0 ? [depth >= 1 && depth < 3 ? core : key, cover] : null;
+  });
+}
+
 // A pill: a rounded bar with the page's dark fill, its ends as round as it is tall
 function paintPill(out, { x: left, y: top, w: width, h: height }) {
   const fill = [27 / 255, 33 / 255, 52 / 255];
@@ -374,6 +386,7 @@ export function pageBoardPicture(r) {
   paintPage(out, 0, 0, W, H, (x, y) => [[12 / 255, 15 / 255, 22 / 255], y < 190 ? 0.5 + (0.38 * y) / 190 : 0.88 + (0.06 * (y - 190)) / (H - 190)]);
   const body = r.body ? pixels(coatMaster(`mibi-adult-${r.species}-304x312`, r.species, r.coat)) : null; if (body) sprite(out, body, 304, 312, r.body.left, r.body.top, r.body.w);
   if (r.pill) paintPill(out, r.pill);   // the "Both copies" door under her name: a pill, its word is the face's
+  if (r.rowRing) paintRowRing(out, r.rowRing);   // the ring on one row of the "Both copies" grid
   const GREEN = [0.45, 0.8, 0.5];   // the shelf's board (station step 9-1) adds green (where the young of your pods can land) and dashed white (seen from afar); no other new mark
   if (r.pod) { const px = pixels(r.pod.id) ?? assetOf(r.pod.id)?.rgba?.() ?? null; if (px) sprite(out, px, 144, 176, r.pod.x, r.pod.y, r.pod.w); }   // the kind's pod: a built picture (pictures.mjs), as the nursery draws it
   const dashOn = (x, y, cx, cy, per) => ((Math.atan2(y - cy, x - cx) + Math.PI) / (2 * Math.PI)) * per % 7 < 4;

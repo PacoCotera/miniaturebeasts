@@ -16,8 +16,9 @@ import { writtenOf } from "../features.mjs";
 import { boardColumns } from "../nursery-board.mjs";
 import { spreadPins } from "./pin-spread.mjs";
 import { gaveOf } from "../cassette-shelf.mjs";
-import { measureRole } from "../../../ui/specs/measure.mjs";
+import { measureRole, clipTo } from "../../../ui/specs/measure.mjs";
 import { youngBlocks } from "../copies-young.mjs";
+import { gridRows } from "../copies-grid.mjs";
 import { chanceWords } from "../chance-words.mjs";
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -287,6 +288,56 @@ function pairingArrows(model, words, arrows, at, total) {
     areas: [{ id: "partner.next", rect: rect(next) }, { id: "partner.prev", rect: rect(prev) }]
   };
 }
+// Which lines of the grid are on the stage: the lines that fit above `layout.bottom` at this pitch; when there are more, the grid scrolls
+// with the ring (the ringed row's line is the last one shown at most), as the Station's long lists do.
+function gridWindow(layout, top, pitch, lines, ringLine) {
+  const visible = Math.floor((layout.bottom - top - layout.first) / pitch) + 1;
+  const off = clamp(ringLine - visible + 1, 0, Math.max(0, lines - visible));
+  return { baseOf: (line) => top + layout.first + (line - off) * pitch, shown: (line) => line >= off && line < off + visible };
+}
+// The column heads of both halves
+function gridHeads(text, words, layout, top) {
+  for (const left of layout.halves) {
+    text(words.gridTrait, left + layout.trait, top + layout.headBase, layout.headRole, "l");
+    text(words.gridShows, left + layout.shows, top + layout.headBase, layout.headRole, "l");
+    text(words.gridCarries, left + layout.carries, top + layout.headBase, layout.headRole, "l");
+  }
+}
+// One row's three words: its trait, what she shows, what she carries (known in blue, not known dim);
+// a word that does not fit its column is cut with an ellipsis
+function gridRowTexts(text, words, layout, one, place) {
+  const { base, clip } = place, left = layout.halves[one.col], known = one.carries.text != null;
+  const showsRole = one.shows.known ? layout.showsRole : layout.unknownRole, carriesRole = known ? layout.knownRole : layout.unknownRole;
+  text(one.trait.name, left + layout.trait, base, layout.traitRole, "l");
+  text(clip(showsRole, one.shows.text, layout.carries - layout.shows - layout.gap), left + layout.shows, base, showsRole, "l");
+  const carries = clip(carriesRole, one.carries.text ?? words.gridUnknown, layout.w - layout.carries - layout.gap);
+  text(carries, left + layout.carries, base, carriesRole, "l");
+}
+// The trait grid under her young (copies-grid.mjs): TRAIT / SHOWS / CARRIES in two halves, the ring on one row (ui.pods.row),
+// a finger on a row an area. Returns the ring's rectangle for the picture and the foot's middle line for the ringed row.
+function gridBlock(model, spec, text, mibi, place) {
+  const { frame, top, areas } = place, cp = spec.regions.page.herCopies, layout = cp.grid, ring = layout.ring;
+  const words = spec.strings.read, { st, ui } = model;
+  const modelOf = (trait, others, shut) => pageModel(st, frame, trait, pagePod(st, mibi.id), others, shut);
+  const { rows, heads, lines } = gridRows(st, spec, mibi, frame, modelOf);
+  const pitch = clamp(Math.floor((layout.bottom - top - layout.first) / Math.max(1, lines - 1)), layout.pitchMin, layout.pitch);
+  const at = clamp(ui.row ?? 0, 0, Math.max(0, rows.length - 1)), row = rows[at];
+  const { baseOf, shown } = gridWindow(layout, top, pitch, lines, row?.line ?? 0);
+  const clip = (role, word, room) => clipTo(measureRole(model.metrics, model.frameSpec, role), word, room);
+  // a row's touch area is never taller than the step, so no two overlap (the ring keeps its size: a shorter one cuts the words' feet)
+  const height = Math.min(ring.h, pitch), dy = ring.dy + Math.floor((ring.h - height) / 2);
+  gridHeads(text, words, layout, top);
+  for (const head of heads.filter((one) => shown(one.line))) {
+    text(head.chapter.name, layout.halves[head.col], baseOf(head.line), layout.chapterRole, "l");
+  }
+  rows.forEach((one, index) => {
+    if (!shown(one.line)) return;
+    gridRowTexts(text, words, layout, one, { base: baseOf(one.line), clip });
+    areas.push({ id: "row." + index, rect: [layout.halves[one.col], baseOf(one.line) + dy, layout.w, height] });
+  });
+  const box = row && { x: layout.halves[row.col] - ring.pad, y: baseOf(row.line) + ring.dy, w: layout.w, h: ring.h, radius: ring.radius };
+  return { foot: row ? row.foot : "", ring: box || null };
+}
 function copiesScreen(model, spec, req, mibi, frame) {
   const { st, ui } = model, cp = spec.regions.page.herCopies, words = spec.strings.read, block = cp.young, texts = [], areas = [];
   const text = textsInto(texts);
@@ -306,11 +357,13 @@ function copiesScreen(model, spec, req, mibi, frame) {
     }
     pairing.rows.forEach((row, index) => youngRow(text, spec, block, row, block.top + index * block.pitch, pairing.hatched));
   }
+  const grid = gridBlock(model, spec, text, mibi, { frame, top: pairing ? cp.gridTop : cp.gridTopNone, areas });
   const species = S.speciesOf(mibi), body = cp.body, size = cp.rect.slice(2);
-  const pic = { species, ...coatProp(species, mibi, frame), size, body, alone: [], groups: [], legend: { items: [] } };
+  const pic = { species, ...coatProp(species, mibi, frame), size, body, alone: [], groups: [], legend: { items: [] }, rowRing: grid.ring };
   const stage = req({ kind: "pageboard", id: `pageboard:${species}:${hash(JSON.stringify(pic))}`, ...pic });
   const hints = { chapters: "", look: "" };
-  return { page: { name: "", origin: "", tag: "", stage, wide: true, hints, rail: { cells: [] }, scale: { texts } }, areas };
+  const page = { name: "", origin: "", tag: "", stage, wide: true, hints, rail: { cells: [] }, scale: { texts } };
+  return { page, areas, foot: grid.foot };
 }
 
 // Her chapter marks, kept in the old window's coordinates (page.mjs PAGE_SPOTS), stand on her body at the wide form's size: the body box maps one to the other
@@ -355,7 +408,7 @@ export function pageView(view, m, spec, req) {
   { const fr0 = frameOf(S.speciesOf(mibi)), chs0 = fr0 ? fr0.chapters : [], ch0 = chs0[clamp(ui.lane ?? 0, 0, Math.max(0, chs0.length - 1))];
     if (ui.at === "copies" && fr0) {
       const c = copiesScreen(m, spec, req, mibi, fr0); view.page = c.page; view.areas = c.areas;
-      view.line = { ok: null, back: Sg.board, subject: "", need: "" };
+      view.line = { ok: null, back: Sg.board, subject: c.foot, need: "" };
       view.targets = [{ id: "copies", group: "copies" }]; view.cur = "copies"; view.resolve = {}; return view; }
     if (ui.at === "board" && fr0) {
       const b = boardScreen(view, m, spec, req, mibi, fr0); view.page = b.page; view.areas = b.areas;
