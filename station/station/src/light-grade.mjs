@@ -17,19 +17,30 @@ export const LIGHTS = Object.keys(GAIN);
 // Pale: the mean linear luminance of the picture's opaque pixels reaches PALE.
 export const PUSH = { dusk: 4 / 3, night: 4 / 3 };
 export const PALE = 0.35;
+// The room's blue at night (the art director's pick, 2026-12-18; rule 10): a resident takes 0.3 of the room's own night grade, fitted on
+// the room pictures (sRGB 0-255: out = G·x + O). It is folded into the night tables as ONE grade (the linear-light gain first, then this
+// step on its result, one rounding), never a second pass. A step between dusk and night takes it by its share of night; dusk and dawn none.
+export const ROOM_NIGHT = { share: 0.3, gain: [0.32, 0.34, 0.29], offset: [9, 25, 40] };
 const pushed = (gain, k) => gain.map((channel) => Math.max(0, 1 - (1 - channel) * k));
 
 const lin = (a) => { a = a / 255; return a <= 0.04045 ? a / 12.92 : ((a + 0.055) / 1.055) ** 2.4; };
 const srgb = (l) => { l = Math.min(1, Math.max(0, l)); return (l <= 0.0031308 ? l * 12.92 : 1.055 * l ** (1 / 2.4) - 0.055) * 255; };
 const roundEven = (x) => { const r = Math.round(x); return Math.abs(x % 1) === 0.5 ? 2 * Math.round(x / 2) : r; };   // to nearest, a half to the even neighbour (Math.round takes it up)
 
-export const tableOf = (gain) => {   // Uint8Array(768), R0..R255, G0..G255, B0..B255
-  const t = new Uint8Array(768);
-  for (let c = 0; c < 3; c++) for (let v = 0; v < 256; v++) t[c * 256 + v] = roundEven(srgb(lin(v) * gain[c]));
-  return t;
+// value taken `share` of the way to the room's night grade
+const blue = (value, channel, share) => {
+  return value + share * (ROOM_NIGHT.gain[channel] * value + ROOM_NIGHT.offset[channel] - value);
 };
-export const LUT = Object.fromEntries(LIGHTS.map((light) => [light, tableOf(GAIN[light])]));
-const PALE_LUT = Object.fromEntries(Object.entries(PUSH).map(([light, k]) => [light, tableOf(pushed(GAIN[light], k))]));
+// Uint8Array(768), R0..R255, G0..G255, B0..B255; night: the share of the room's blue folded in (0..1)
+export const tableOf = (gain, night = 0) => {
+  const table = new Uint8Array(768);
+  const share = night * ROOM_NIGHT.share, clamp = (value) => Math.min(255, Math.max(0, value));
+  for (let c = 0; c < 3; c++) for (let v = 0; v < 256; v++) table[c * 256 + v] = roundEven(clamp(blue(srgb(lin(v) * gain[c]), c, share)));
+  return table;
+};
+const nightOf = (light) => (light === "night" ? 1 : 0);
+export const LUT = Object.fromEntries(LIGHTS.map((light) => [light, tableOf(GAIN[light], nightOf(light))]));
+const PALE_LUT = Object.fromEntries(Object.entries(PUSH).map(([light, k]) => [light, tableOf(pushed(GAIN[light], k), nightOf(light))]));
 
 // The day cycle (scheme revision 2): a light is a name (the four above) or a step key of the curve ("@Lmm" in the loop, "@HHMM" on the real clock; light-curve.mjs). A resident's gain at a step is the
 // steps's painting mix of the residents' GAIN (linear light) times the step's own gain (deep, cool, warm, cloud); never above 1. The host gives the curve once (frame.json light.curve).
@@ -41,7 +52,9 @@ const stepOf = (key) => {
   const s = CURVE && stepOfKey(key, CURVE); if (!s) return null;
   const gain = [0, 1, 2].map((c) => Object.entries(s.mix).reduce((a, [k, v]) => a + v * GAIN[k][c], 0) * s.gain[c]);
   const k = 1 + Object.entries(PUSH).reduce((sum, [name, factor]) => sum + (s.mix[name] ?? 0) * (factor - 1), 0);
-  const e = { gain, lut: tableOf(gain), pale: tableOf(pushed(gain, k)) }; STEPS.set(key, e); return e;
+  const night = s.mix.night ?? 0;
+  const e = { gain, night, lut: tableOf(gain, night), pale: tableOf(pushed(gain, k), night) };
+  STEPS.set(key, e); return e;
 };
 export const stepOfLight = (key) => (CURVE ? stepOfKey(key, CURVE) : null);   // the curve step ({ mix, gain, mood, … }) of a step key, null for a painting name or an unknown key
 export const gainOfKey = (key) => GAIN[key] ?? stepOf(key)?.gain ?? null;
@@ -76,6 +89,14 @@ const isPale = (rgba) => {
   return count > 0 && sum / count >= PALE;
 };
 
+// s through table t into data, alpha copied.
+const paint = (pixels, data, table) => {
+  for (let i = 0; i < pixels.length; i += 4) {
+    data[i] = table[pixels[i]]; data[i + 1] = table[256 + pixels[i + 1]]; data[i + 2] = table[512 + pixels[i + 2]];
+    data[i + 3] = pixels[i + 3];
+  }
+};
+
 // A graded copy of a picture { w, h, rgba() }: RGB through the table, alpha copied, straight alpha throughout (the RGB of transparent pixels is mapped too, as the oracle does). Day is the picture itself.
 export function grade(picture, light) {
   needLight(light); if (light === "day") return picture;
@@ -83,8 +104,8 @@ export function grade(picture, light) {
   return { w: picture.w, h: picture.h, rgba: () => {
     if (data) return data;
     const s = picture.rgba(); data = new Uint8ClampedArray(s.length);
-    const t = isPale(s) ? paleLutOf(light) : lutOf(light);
-    for (let i = 0; i < s.length; i += 4) { data[i] = t[s[i]]; data[i + 1] = t[256 + s[i + 1]]; data[i + 2] = t[512 + s[i + 2]]; data[i + 3] = s[i + 3]; }
+    const pale = isPale(s), t = pale ? paleLutOf(light) : lutOf(light);
+    paint(s, data, t);
     return data;
   } };
 }
