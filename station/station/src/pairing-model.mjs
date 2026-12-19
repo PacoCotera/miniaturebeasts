@@ -11,7 +11,7 @@ import { podMinutes, vigourOfF } from "../../species/framework/vigour.mjs";
 import { fill } from "./views/words.mjs";
 import { chanceWords } from "./chance-words.mjs";
 import { pairingGoal, goalChips, goalReading } from "./goal-pairing.mjs";
-import { landShare } from "./goal-block.mjs";
+import { landShare, stepShare } from "./goal-block.mjs";
 
 const LAYOUT = "appearance.marking-layout";
 const living = (st, kind) => st.mibis.filter((m) => !m.released && S.speciesOf(m) === kind && m.genome);
@@ -97,8 +97,10 @@ export function readout(st, sv, spec, a, b, settings, now = Date.now()) {
       const fr = frameOf(S.speciesOf(a));
       const share = landShare(fr, traitOfLocus(fr, P.MARKING), a, b, pairLooks.marking);
       c.each = [share, ...c.each.slice(1)];
-      c.both = c.each.reduce((x, y) => x * y, 1);
     }
+    // the eyes line is the share of young the engine reads as SHOWING the step (goal-block stepShare), not the copies held
+    if (aim.traits[1]?.kind === "scale") c.each = [c.each[0], stepShare(P.EYES, a, b, aim.traits[1].step), ...c.each.slice(2)];
+    c.both = c.each.reduce((x, y) => x * y, 1);
     out.chances = aim.traits.map((t, i) => fill(Sg.chanceLine, { trait: i === 0 && pairLooks && !pairLooks.marking ? Sg.aimMarkingAny : traitWords(Sg, aim, t, i, pairLooks), chance: chanceWords(Sg, c.each[i]) }));
     out.both = fill(Sg.chanceLine, { trait: Sg.chanceBoth, chance: chanceWords(Sg, c.both) });
     out.raw = c;
