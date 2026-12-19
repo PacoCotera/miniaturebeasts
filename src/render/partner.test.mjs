@@ -8,7 +8,6 @@ import { dock_mibi_add } from '../state/dock.mjs';
 import { game_set_partner, game_partner_put, game_partner_stay } from '../state/partner.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { PARTNER_STAY } from '../data/partner.mjs';
-import { CREATURE_ROW_N, CREATURE_ROW_FRAMES, CREATURE_ROWS } from '../data/creatures.mjs';
 import { SP_LOIKA, SP_UNTUVA, SP_RUPAR } from '../data/species.mjs';
 
 function staying(kind) {
@@ -24,11 +23,8 @@ function staying(kind) {
 }
 
 test('a kind with no frames in the pack is not drawn', () => {
-  const rows = new Int32Array(CREATURE_ROWS * CREATURE_ROW_N);
-  rows[SP_LOIKA * CREATURE_ROW_N + CREATURE_ROW_FRAMES] = 4;
-  assert.equal(partner_in_pack(rows, SP_LOIKA), 1);
-  assert.equal(partner_in_pack(rows, SP_RUPAR), 0);
-  assert.equal(partner_in_pack(rows, CREATURE_ROWS + 3), 0);
+  assert.equal(partner_in_pack(10), 1);
+  assert.equal(partner_in_pack(0), 0);
 });
 
 test('at night she curls only if her kind has curl frames of its own, else she keeps her held frame', () => {

@@ -226,10 +226,11 @@ function creature_draw(port, art, sc, i) {
 // Her partner on her tile, never tweened: waiting, she curls at night and by day watches, turned to him; at heel she steps.
 function partner_draw(port, art, sc) {
   const place = game_here(sc.game), kind = sc.game.dock.mibi_sp[sc.game.partner];
-  if (partner_in_pack(art.creature_rows, kind) === 0) return;
+  const frames = creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES);
+  if (partner_in_pack(frames) === 0) return;
   const pose = partner_pose(sc.game, sc.light.level === LEVEL_NIGHT);
   const sliding = pawn_step_frame(sc.fx.pl, sc.now, sc.motion) === 1 || sc.fx.pl.settled === 0;
-  const walks = sliding && pose === POSE_IDLE && creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES) >= 2;
+  const walks = sliding && pose === POSE_IDLE && frames >= 2;
   const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + (walks ? CREATURE_IDLE_FRAMES : 0)];
   const alert = art.creature_alert[PARTNER_ALERT_FRAME];
   const frame = pose === POSE_CURL ? curl_art(art, kind, false)[0] : pose === POSE_WATCH ? alert : idle;

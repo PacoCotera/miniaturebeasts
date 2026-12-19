@@ -2,7 +2,6 @@
 // her kind's own frames, drawn where the rules put her, rules/partner.mjs; her own coat on the walk is a later art step.)
 import { game_here } from '../state/game.mjs';
 import { curl_own } from './creaturepose.mjs';
-import { creature_row_get, CREATURE_ROW_FRAMES } from '../data/creatures.mjs';
 import { PARTNER_STAY, PARTNER_WATCH_KIND } from '../data/partner.mjs';
 
 export const POSE_IDLE = 0;   // at his heel
@@ -15,9 +14,9 @@ export function partner_drawn(game) {
   return game.partner >= 0 && place.pt_x >= 0 && (place.pt_x !== game.x || place.pt_y !== game.y) ? 1 : 0;
 }
 
-// Is her kind's picture in the pack (a kind with no frames is not drawn, never another kind's)?
-export function partner_in_pack(rows, kind) {
-  return creature_row_get(rows, kind, CREATURE_ROW_FRAMES) > 0 ? 1 : 0;
+// Has her kind frames in the pack (a kind with no frames is not drawn, never another kind's)?
+export function partner_in_pack(frames) {
+  return frames > 0 ? 1 : 0;
 }
 
 // Which of her poses she shows on her tile.
