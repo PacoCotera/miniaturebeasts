@@ -1,9 +1,10 @@
 // Pods' intents: the rule call behind each ✓ and ← of the Pods screen. The nursery, what the pods hold and the pairing screen have their own files; this one routes to them and holds her page (a hatched mibi's chapters). The pad's moves are the
 // face's (the focus graph, run in C, over the host's selectors); the keys that reach the host are the intents: ✓ (confirm) on a focused target, ← (back), and the steps (step:left, step:right, step:up, step:down).
-//   h.ui.pods: { view: nursery | pod | holds | land | pair | room (her page), page, pageBack, from, at: rail | board | scale, lane, trait, nudge, focus }
+//   h.ui.pods: { view: nursery | pod | holds | land | pair | room (her page), page, pageBack, from, at: rail | board | copies | scale, partner, lane, trait, nudge, focus }
 import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
 import { pagePod, sealedShut } from "../page.mjs";
+import { youngOf } from "../copies-young.mjs";
 import * as N from "../nursery.mjs";
 import { shelfRowsBy } from "../goal-rows.mjs";
 import { openNursery, nurseryIntent, podIntent, cassetteIntent } from "./nursery.mjs";
@@ -57,9 +58,24 @@ function leavePage(h) {   // ← from her page: the Vivarium where she was picke
   h.goto("habitat");
 }
 // Her board: ← returns to her page; a finger on a chapter's name opens it as ✓ on her page does (a shut one: nothing)
+// Her Both copies view, a level under her board (views/page-props.mjs copiesScreen): ← returns to the board;
+// left and right (or a finger on an arrow) walk her pairings, shown only from two
+const stepOf = (target, verb) => {
+  if (verb === "step:right" || target === "partner.next") return 1;
+  return verb === "step:left" || target === "partner.prev" ? -1 : 0;
+};
+function copiesIntent(host, target, verb) {
+  const state = pods(host), mibi = S.mibiById(host.st, state.page);
+  if (verb === "back") { state.at = "board"; state.partner = 0; return state.focus.set("trait"); }
+  const pairings = mibi ? youngOf(host.st, mibi).length : 0;
+  if (pairings > 1) state.partner = clamp((state.partner ?? 0) + stepOf(target, verb), 0, pairings - 1);
+}
 function boardIntent(h, target, verb, n) {
   const p = pods(h);
   if (verb === "back") return closeBoard(h);
+  if (verb === "confirm" && (target === "copies" || target === "trait")) {   // ✓ on the board (its foot word) or a finger on the pill
+    p.at = "copies"; p.partner = 0; return p.focus.set("copies");
+  }
   if (verb !== "confirm" || !target?.startsWith("chapter.")) return;
   p.lane = clamp(+target.slice(8), 0, n - 1); p.at = "rail";
   readIntent(h, "rail." + p.lane, "confirm");
@@ -73,6 +89,7 @@ function readIntent(h, target, verb) {
   if (!q) { if (verb === "back") leavePage(h); return; }
   const chs = frameOf(S.speciesOf(q)).chapters, k = clamp(p.lane ?? 0, 0, chs.length - 1), ch = chs[k], sealed = sealedShut(ch, h.settings) && !q.read.includes(ch.id), isRead = q.read.includes(ch.id);
   const at = p.at ?? "rail";
+  if (at === "copies") return copiesIntent(h, target, verb);
   if (at === "board") return boardIntent(h, target, verb, chs.length);
   if (at === "scale") {   // her chapter (views/page-props.mjs scaleScreen): ◂▸ move along the chapter's traits, ✓ points the lens at the one in hand (free, once: what she carries there shows), ← goes back to her page
     const n = ch.traits.length, tr = ch.traits[clamp(p.trait ?? 0, 0, n - 1)];

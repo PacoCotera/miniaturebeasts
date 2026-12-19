@@ -17,6 +17,8 @@ import { boardColumns } from "../nursery-board.mjs";
 import { spreadPins } from "./pin-spread.mjs";
 import { gaveOf } from "../cassette-shelf.mjs";
 import { measureRole } from "../../../ui/specs/measure.mjs";
+import { youngBlocks } from "../copies-young.mjs";
+import { chanceWords } from "../chance-words.mjs";
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
@@ -81,7 +83,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     gaveHere = gave?.looks.find((look) => look.trait.id === t.id) ?? null,
     cassIcon = spec.regions.page.nursery.shelf.cassettes.icon;
   // what a cassette gave her on this trait (picture 8b): her own record
-  const text = (tx, x, base, role, align, w) => { if (tx) texts.push({ text: tx, x: Math.round(x), ...(w ? { w } : {}), base: Math.round(base), role, align }); };
+  const text = textsInto(texts);
   // the traits as buttons, left to right from the column's edge, three to a row (five are three and two), and wrapped sooner where one would pass Bt.right; the rows under them move down by what the buttons need, lens or not (nothing jumps when the lens is pressed)
   const chipW = (tr) => Math.round(Bt.pad + tr.name.length * Bt.perChar), cells = []; let cx = Bt.x, row = 0;
   ch.traits.forEach((tr, i) => { const width = chipW(tr); if (i > 0 && (i % Bt.perRow === 0 || cx + width > Bt.right)) { row++; cx = Bt.x; } cells.push({ i, tr, x: cx, y: Bt.y + row * (Bt.h + Bt.gap), w: width }); cx += width + Bt.gap; });
@@ -204,12 +206,16 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   return { page: { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } }, areas, trait: t, lens: S.canLens(mibi, ch, t), held: S.lensHeld(mibi, ch, t) };
 }
 
+// The face's words over a page picture: `text(words, left, base, role, align, width)` puts one into the page's `texts` list
+const textsInto = (texts) => (tx, x, base, role, align, w) => {
+  if (tx) texts.push({ text: tx, x: Math.round(x), ...(w ? { w } : {}), base: Math.round(base), role, align });
+};
 // Her board (station-match-7; the accepted walk-5-glance): "All of her" and the blue key open it (ui.pods.at "board"). The stage is the `pageboard` picture and `page.scale.texts` the words over it (the same list her chapters use),
 // each placed from pods.json regions.page.board. Every trait of her kind is one small row in its own shape, a chapter a head; what a row shows comes from pageModel (an unlooked body chapter is shut, a doing a stretch, what she carries only after the lens).
 function boardScreen(view, m, spec, req, mibi, fr) {
   const { st } = m, R = spec.regions.page, Bd = { ...R.board, ...R.herBoard }, Sg = spec.strings.read, sid = S.speciesOf(mibi);
   const [W, H] = Bd.rect.slice(2), texts = [], pod = pagePod(st, mibi.id), groups = [], areas = [], colY = [Bd.top, Bd.top];
-  const text = (tx, x, base, role, align, w) => { if (tx) texts.push({ text: tx, x: Math.round(x), ...(w ? { w } : {}), base: Math.round(base), role, align }); };
+  const text = textsInto(texts);
   const colOf = boardColumns(fr.chapters);   // the columns: the first half of the chapters about her body left, the rest right; those about what she does alternate, left first (nursery-board.mjs, shared with the shelf's board)
   const rows = Math.max(...[0, 1].map((c) => fr.chapters.filter((x) => colOf.get(x.id) === c).reduce((n, ch) => n + ch.traits.length, 0))), groupsIn = Math.max(...[0, 1].map((c) => fr.chapters.filter((x) => colOf.get(x.id) === c).length));
   const rowH = clamp(Math.floor((Bd.foot - Bd.top - groupsIn * (Bd.head + 3 + Bd.gap)) / Math.max(1, rows)), Bd.rowMin, Bd.row);   // a kind with more traits than fit gets slimmer rows, never a second page
@@ -245,10 +251,66 @@ function boardScreen(view, m, spec, req, mibi, fr) {
   const Lg = Bd.legend, items = []; let lx = Lg.x;
   for (const [kind, word] of [["scale", Sg.boardLgScale], ["set", Sg.boardLgSet], ["shows", Sg.boardLgShows], ["carries", Sg.boardLgCarries], ["others", Sg.boardLgOthers]]) {
     items.push({ x: lx, kind }); const tx = lx + Lg.glyph[kind] + Lg.glyphGap; text(word, tx, Lg.y + 5, Lg.role, "l"); lx = tx + Math.round(word.length * Lg.perChar) + Lg.gap; }
-  const pic = { species: sid, ...coatProp(sid, mibi, fr), size: [W, H], body: Bd.body, alone: aloneItems, groups, legend: { y: Lg.y, items } };
+  const pill = Bd.pill;   // the door to her Both copies view
+  text(Sg.copies, pill.x, pill.base, pill.role, "c", pill.w); areas.push({ id: "copies", rect: [pill.x, pill.y, pill.w, pill.h] });
+  const legend = { y: Lg.y, items };
+  const pic = { species: sid, ...coatProp(sid, mibi, fr), size: [W, H], body: Bd.body, alone: aloneItems, groups, legend, pill };
   const stage = req({ kind: "pageboard", id: `pageboard:${sid}:${hash(JSON.stringify(pic))}`, ...pic });
-  const page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
-  return { page, areas };
+  const hints = { chapters: "", look: "" };
+  return { page: { name: "", origin: "", tag: "", stage, wide: true, hints, rail: { cells: [] }, scale: { texts } }, areas };
+}
+
+// Her Both copies view (owner 2026-12-18 19:2x; pods.json regions.page.herCopies): a level under her board (ui.pods.at "copies").
+// Her small portrait and her name, then "Her young" (copies-young.mjs): one pairing at a time, the partner in the head, what the pairing
+// said beside what the young show. The trait grid under it is the next build; its space stays empty.
+const sayChance = (words, pairing, row) => (row.said <= 0 ? (row.pin ? words.copiesNeverWear : words.copiesNever)
+  : fill(row.pin ? words.copiesWear : words.copiesGet, { chance: chanceWords(pairing, row.said) }));
+const sayShown = (words, row, hatched) => (row.of === 0 ? words.copiesUnlooked
+  : fill(row.shown === 1 ? words.copiesShowsOne : words.copiesShows, { shown: row.shown, total: row.of })
+    + (hatched > row.of ? fill(words.copiesMissing, { n: hatched - row.of }) : ""));
+// One look of the young block: what it is, what the pairing said, what the young show, and how the two relate
+function youngRow(text, spec, block, row, top, hatched) {
+  const words = spec.strings.read, base = top + 22;
+  text(row.label, block.x, base, block.rowRole, "l");
+  text(sayChance(words, spec.strings.pairing, row), block.saidX, base, block.saidRole, "l");
+  text(sayShown(words, row, hatched), block.showX, base, row.of === 0 ? block.relRole : block.showRole, "l");
+  text(row.kind === "scale" ? words.copiesBlend : words.copiesHides, block.relX, base + block.relBase, block.relRole, "l");
+}
+// The arrows and the count, only from two pairings: ◀ pairing i of n ▶ at the right, each arrow a finger's area
+function pairingArrows(model, words, arrows, at, total) {
+  const count = fill(words.copiesPairing, { at: at + 1, total }), width = measureRole(model.metrics, model.frameSpec, arrows.role)(count);
+  const next = arrows.right - arrows.w, prev = next - 2 * arrows.gap - width - arrows.w;
+  const rect = (left) => [left, arrows.base + arrows.dy, arrows.w, arrows.h];
+  const glyph = (mark, left) => [mark, left, arrows.base, arrows.role, "c", arrows.w];
+  return {
+    words: [glyph("\u25b6", next), glyph("\u25c0", prev), [count, next - arrows.gap - width, arrows.base, arrows.role, "l"]],
+    areas: [{ id: "partner.next", rect: rect(next) }, { id: "partner.prev", rect: rect(prev) }]
+  };
+}
+function copiesScreen(model, spec, req, mibi, frame) {
+  const { st, ui } = model, cp = spec.regions.page.herCopies, words = spec.strings.read, block = cp.young, texts = [], areas = [];
+  const text = textsInto(texts);
+  text(words.copies, cp.title.x, cp.title.base, cp.title.role, "l");
+  text(`${S.cap(mibi.name)} \u00b7 ${originOf(mibi, words)}`, cp.who.x, cp.who.base, cp.who.role, "l");
+  const blocks = youngBlocks(st, spec, mibi), total = blocks.length;
+  const at = clamp(ui.partner ?? 0, 0, Math.max(0, total - 1)), pairing = blocks[at];
+  if (!pairing) text(words.copiesNone, block.none.x, block.none.base, block.none.role, "l");
+  else {
+    const head = fill(words.copiesHead, { name: pairing.partner.toUpperCase(), count: pairing.hatched });
+    text(head, block.x, block.headBase, block.headRole, "l");
+    text(words.copiesSaid, block.saidX, block.headBase, block.colRole, "l");
+    text(words.copiesShow, block.showX, block.headBase, block.colRole, "l");
+    if (total > 1) {
+      const arrows = pairingArrows(model, words, cp.arrows, at, total);
+      arrows.words.forEach((word) => text(...word)); areas.push(...arrows.areas);
+    }
+    pairing.rows.forEach((row, index) => youngRow(text, spec, block, row, block.top + index * block.pitch, pairing.hatched));
+  }
+  const species = S.speciesOf(mibi), body = cp.body, size = cp.rect.slice(2);
+  const pic = { species, ...coatProp(species, mibi, frame), size, body, alone: [], groups: [], legend: { items: [] } };
+  const stage = req({ kind: "pageboard", id: `pageboard:${species}:${hash(JSON.stringify(pic))}`, ...pic });
+  const hints = { chapters: "", look: "" };
+  return { page: { name: "", origin: "", tag: "", stage, wide: true, hints, rail: { cells: [] }, scale: { texts } }, areas };
 }
 
 // Her chapter marks, kept in the old window's coordinates (page.mjs PAGE_SPOTS), stand on her body at the wide form's size: the body box maps one to the other
@@ -291,9 +353,14 @@ export function pageView(view, m, spec, req) {
   const { st, ui } = m, Sg = spec.strings.read, mibi = S.mibiById(st, ui.page);
   if (!mibi || mibi.released) return { ...view, mode: "inventory", broken: true };
   { const fr0 = frameOf(S.speciesOf(mibi)), chs0 = fr0 ? fr0.chapters : [], ch0 = chs0[clamp(ui.lane ?? 0, 0, Math.max(0, chs0.length - 1))];
+    if (ui.at === "copies" && fr0) {
+      const c = copiesScreen(m, spec, req, mibi, fr0); view.page = c.page; view.areas = c.areas;
+      view.line = { ok: null, back: Sg.board, subject: "", need: "" };
+      view.targets = [{ id: "copies", group: "copies" }]; view.cur = "copies"; view.resolve = {}; return view; }
     if (ui.at === "board" && fr0) {
       const b = boardScreen(view, m, spec, req, mibi, fr0); view.page = b.page; view.areas = b.areas;
-      view.line = { ok: null, back: S.cap(mibi.name), subject: "", need: "" }; view.targets = [{ id: "trait", group: "trait" }]; view.cur = "trait"; view.resolve = {}; return view; }
+      view.line = { ok: Sg.copies, back: S.cap(mibi.name), subject: "", need: "" };
+      view.targets = [{ id: "trait", group: "trait" }]; view.cur = "trait"; view.resolve = {}; return view; }
     if (ui.at === "scale" && ch0) {
       const sc = scaleScreen(view, m, spec, req, mibi, fr0, ch0), hand = chs0.indexOf(ch0);
       view.page = sc.page; view.areas = sc.areas; view.line = lensLine(mibi, ch0, sc, Sg);

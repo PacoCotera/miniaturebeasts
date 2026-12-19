@@ -62,7 +62,7 @@ export function markingChoices(st, first, second) {
   const kind = S.speciesOf(first), fr = frameOf(kind), tm = fr && traitOfLocus(fr, P.MARKING);
   return markingsOf(st, first, second).map((w) => ({ word: w, isNew: !!tm && lookIsNew(st, kind, fr, tm, w) }));
 }
-const traitWords = (Sg, aim, t, i, looks) => (i === 0 ? fill(Sg.aimMarking, { look: looks?.marking || t.look }) : looks?.eyes ? fill(Sg.aimEyesLook, { look: looks.eyes }) : fill(Sg.aimEyes, { i: t.idx + 1, n: t.of }));
+export const traitWords = (Sg, aim, t, i, looks) => (i === 0 ? fill(Sg.aimMarking, { look: looks?.marking || t.look }) : looks?.eyes ? fill(Sg.aimEyesLook, { look: looks.eyes }) : fill(Sg.aimEyes, { i: t.idx + 1, n: t.of }));
 const whenWords = (Sg, n) => (n >= 60 ? "an hour" : n <= 1 ? "a minute" : n + " minutes");
 const vigourName = (Sg, v) => { const w = P.vigourWord(v); return w === "full" ? Sg.vigourFull : w === "lower" ? Sg.vigourLower : Sg.vigourLowest; };
 
