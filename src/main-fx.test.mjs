@@ -162,6 +162,8 @@ test('the first-gesture watch: a tap on the Station tab or the Dock key, a modif
   fxs.snd.on = 1;
   assert.equal(fx_opening(tap('tab-station')), 0, 'Station tab');
   assert.equal(fx_opening(tap('dock-key')), 0, 'Dock key');
+  assert.equal(fx_opening(tap('options-btn')), 0, 'Options button: the mute may be ticked there');
+  assert.equal(fx_opening(tap('options')), 0, 'a tap in the Options panel');
   for (const name of ['Shift', 'Control', 'Alt', 'Meta']) assert.equal(fx_opening(key(name, name + 'Left', name === 'Shift')), 0, name);
   assert.equal(fx_opening(key('D', 'KeyD', true)), 0, 'Shift+D');
   assert.equal(fx_opening({ type: 'pointerup', target: {} }), 1, 'a tap elsewhere (a target with no closest) is the opening');
