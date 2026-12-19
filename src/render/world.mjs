@@ -24,6 +24,7 @@ import { order_sort } from './order.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
 import { light_lamp, light_hero } from './light.mjs';
 import { LEVEL_DUSK, LEVEL_NIGHT } from '../data/day.mjs';
+import { PARTNER_ALERT_FRAME } from '../data/partner.mjs';
 import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
@@ -34,7 +35,7 @@ import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
-import { partner_drawn } from './partner.mjs';
+import { partner_drawn, partner_pose, POSE_IDLE, POSE_CURL, POSE_WATCH } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 import { pose_or, curl_art, drink_lean } from './creaturepose.mjs';
@@ -222,17 +223,18 @@ function creature_draw(port, art, sc, i) {
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX + lean.x, pose.y + PAWN_DY + lean.y);
 }
 
-// Her partner, in her kind's frames: curled while she waits where she was told to stay, the walk's first frame while he slides, else her
-// first idle frame; on her tile, never tweened.
+// Her partner on her tile, never tweened: waiting, she curls at night and by day watches, turned to him; at heel she steps.
 function partner_draw(port, art, sc) {
-  const place = game_here(sc.game);
-  const kind = sc.game.dock.mibi_sp[sc.game.partner];
-  const first = creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST);
+  const place = game_here(sc.game), kind = sc.game.dock.mibi_sp[sc.game.partner];
+  const pose = partner_pose(sc.game, sc.light.level === LEVEL_NIGHT);
   const sliding = pawn_step_frame(sc.fx.pl, sc.now, sc.motion) === 1 || sc.fx.pl.settled === 0;
-  const walks = sliding && creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES) >= 2;
-  const frame = place.pt_stay === 1 ? curl_art(art, kind, false)[0] : art.creature_frames[first + (walks ? CREATURE_IDLE_FRAMES : 0)];
+  const walks = sliding && pose === POSE_IDLE && creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES) >= 2;
+  const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + (walks ? CREATURE_IDLE_FRAMES : 0)];
+  const alert = art.creature_alert[PARTNER_ALERT_FRAME];
+  const frame = pose === POSE_CURL ? curl_art(art, kind, false)[0] : pose === POSE_WATCH ? alert : idle;
   const at = { x: (place.pt_x + APRON) * TILE + PAWN_DX, y: (place.pt_y + APRON) * TILE + PAWN_DY };
-  port_blit(port, at.x, at.y, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, false), creature_lut(art, sc.light));
+  const flip = pose === POSE_WATCH && sc.game.x < place.pt_x;
+  port_blit(port, at.x, at.y, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), creature_lut(art, sc.light));
 }
 
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a
