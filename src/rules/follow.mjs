@@ -139,13 +139,20 @@ export function follow_told_tile(game, id) {
 
 const bed_pod = { cell: 0, row: 0 };
 
-// The Loika whose bed line the top line shows ("Her bed is near": fed today, her pod not lying, he within two tiles of her bed, no map
-// target or pod in the Case before it), else -1. The one test the check button and the hold's stops share with the line (status.mjs).
-export function follow_bed_here(game, lv) {
+// The fed Loika he stands within two tiles of her bed, her pod not lying, no map target or pod in the Case before it, whether or not her
+// own tell is playing (then the top line shows the tell, not the bed), else -1. The hold's filter reads this one (keep.mjs).
+export function follow_bed_near(game, lv) {
   if (game.phase !== PHASE_PLACE || game.hold.pod_n > 0 || target_place(game) >= 0) return -1;
   const id = follow_best(game, lv);
-  if (id < 0 || game.night.fed[id] === 0 || follow_told_tile(game, id) >= 0 || follow_pod_of(game, id, bed_pod) === 1) return -1;
+  if (id < 0 || game.night.fed[id] === 0 || follow_pod_of(game, id, bed_pod) === 1) return -1;
   return bed_near(game, id) === 1 ? id : -1;
+}
+
+// The Loika whose bed line the top line shows ("Her bed is near"): the one at her bed (follow_bed_near) while her tell is not playing.
+// The one test the check button and her page share with the line (status.mjs).
+export function follow_bed_here(game, lv) {
+  const id = follow_bed_near(game, lv);
+  return id >= 0 && follow_told_tile(game, id) < 0 ? id : -1;
 }
 
 // How close, in tiles, an unfed Loika in sight stands to take the line from a kept one that is out of sight (follow_beside).
