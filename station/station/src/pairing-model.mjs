@@ -11,6 +11,7 @@ import { podMinutes, vigourOfF } from "../../species/framework/vigour.mjs";
 import { fill } from "./views/words.mjs";
 import { chanceWords } from "./chance-words.mjs";
 import { pairingGoal, goalChips, goalReading } from "./goal-pairing.mjs";
+import { landShare } from "./goal-block.mjs";
 
 const LAYOUT = "appearance.marking-layout";
 const living = (st, kind) => st.mibis.filter((m) => !m.released && S.speciesOf(m) === kind && m.genome);
@@ -91,6 +92,13 @@ export function readout(st, sv, spec, a, b, settings, now = Date.now()) {
     const c = P.chances(aim, a, b);
     // item 3 (AD 15:03): the odds name the marking only when the pair can give it (its card has no dashed rim); a look only another mibi of the household carries is "a marking"
     const can = new Set(markingsOf(st, a, b)), pairLooks = looks && c.each[0] > 0 && !can.has(looks.marking) ?{ ...looks, marking: "" } : looks;
+    // a NAMED marking is the share of young that wear it (goal-block landShare: switch and layout); "a marking" keeps the copy count
+    if (pairLooks?.marking) {
+      const fr = frameOf(S.speciesOf(a));
+      const share = landShare(fr, traitOfLocus(fr, P.MARKING), a, b, pairLooks.marking);
+      c.each = [share, ...c.each.slice(1)];
+      c.both = c.each.reduce((x, y) => x * y, 1);
+    }
     out.chances = aim.traits.map((t, i) => fill(Sg.chanceLine, { trait: i === 0 && pairLooks && !pairLooks.marking ? Sg.aimMarkingAny : traitWords(Sg, aim, t, i, pairLooks), chance: chanceWords(Sg, c.each[i]) }));
     out.both = fill(Sg.chanceLine, { trait: Sg.chanceBoth, chance: chanceWords(Sg, c.both) });
     out.raw = c;
