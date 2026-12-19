@@ -6,7 +6,7 @@
 // The rules are state.mjs's, the screens' state is game.mjs's UI, and the key's rule call is intents/*: nothing here decides a rule or a layout.
 import {
   G, FX, UI, SPECS, LAYER, msg, goScreen, save, saveSettings, need, docked, hasWorld, podById, mibiById, onScreenChange, stationDate,
-  activeCompanion, mirrorDock, Copies, bringCopyBack, Sleeping, wakeRealm, Move
+  activeCompanion, mirrorDock, Copies, bringCopyBack, Sleeping, wakeRealm, Move, bringRealmIn
 } from "./game.mjs";
 import * as S from "./state.mjs";
 import { speciesStatus } from "./library.mjs";
@@ -403,7 +403,8 @@ export function createHost({ send, nowMs, light, time = null, afterSave = () => 
     get st() { return G.st; }, get sv() { return G.sv; }, get settings() { return G.settings; }, ui: UI, specs: SPECS,
     keyUp: (k) => { if (k === "confirm") INTENTS.care.hold(h, false); if (downKeys.delete(k)) key(k, "up"); }, keyDown: (k) => { if (k === "confirm" && INTENTS.care.hold(h, true)) return true; if (!holdOn() || k !== "confirm") return false; downKeys.add(k); key(k, "down"); return true; },   // a held ✓ reaches the face as a press and, later, a release (anim/hold.c); only while the frame carries a hold
     flightPic: (sub) => flightRequest(sub)?.id ?? "",
-    now: () => Date.now(), time: () => timeNow(), copies: { get list() { return Copies.list; }, bring: bringCopyBack }, move: Move,
+    now: () => Date.now(), time: () => timeNow(), copies: { get list() { return Copies.list; }, bring: bringCopyBack },
+    move: Move, bringIn: bringRealmIn,
     sleeping: { get list() { return Sleeping.list; }, wake: wakeRealm },
     motion, say: msg, play, at, skip, showRoom: (i) => showRoom(h, i), save: (dock = false) => { if (G.st && UI.touchWall > 0) G.st.touchedAt = UI.touchWall; save(); afterSave(); if (dock) mirrorDock(); }, saveSettings, holding, arriving, light: () => shownLight ?? lightNow(), vivBuild: () => vivariumModel(shownLight ?? lightNow()), enterSitting: (m, o) => enterSitting(h, m, o),
     keepScenes: keepPortraitScenes,

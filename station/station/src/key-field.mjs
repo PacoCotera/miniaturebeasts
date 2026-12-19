@@ -1,0 +1,76 @@
+// The key field of Bring in a realm: the web page's own text input, laid over the box the face draws
+// (settings.json regions.wide.field.rect), so a tap on it brings up the device's own keyboard and a keyboard
+// types into it. It is clear: the face draws what is typed, regrouped as the key step's grid.
+// The Station has no keyboard of its own; nothing here is on the face.
+//   wanted()   whether the field is up now (the step is open and the file asks for a key)
+//   typed      get/set the text typed (UI.settings.typed)
+//   act, release  the Station's key calls: Enter is ✓ (held for the hold ring), Escape is ←
+const FOCUS_TRIES = 120;
+
+function made(parent) {
+  const input = document.createElement("input");
+  Object.assign(input, {
+    type: "text", id: "keyField", autocapitalize: "characters", autocomplete: "off",
+    spellcheck: false, enterKeyHint: "done",
+  });
+  input.setAttribute("aria-label", "Your recovery key");
+  input.className = "key-field";
+  input.hidden = true;
+  parent.appendChild(input);
+  return input;
+}
+
+function wired(input, { set, act, release }) {
+  input.addEventListener("input", () => set(input.value));
+  input.addEventListener("keydown", (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const call = { Enter: "confirm", Escape: "back" }[event.key];
+    if (!call) return;
+    event.preventDefault();
+    if (!event.repeat) act(call);
+  });
+  input.addEventListener("keyup", (event) => { if (event.key === "Enter") release("confirm"); });
+  input.addEventListener("blur", () => release("confirm"));
+}
+
+// the screen's own scale and place: the embed scales by --embed-s, the window by its width
+function laid(screen, embed, box) {
+  const [bx, by, bw, bh] = box;
+  const style = embed ? getComputedStyle(document.documentElement) : null;
+  const scale = embed ? parseFloat(style.getPropertyValue("--embed-s")) || 1 : screen.clientWidth / 1024;
+  const left = embed ? 0 : screen.offsetLeft, top = embed ? 0 : screen.offsetTop;
+  return { left: left + bx * scale + "px", top: top + by * scale + "px", width: bw * scale + "px", height: bh * scale + "px" };
+}
+
+// the picker that just closed may have kept the focus: asked again for a moment, then left to the player
+function focused(input, tries) {
+  if (tries <= 0) return 0;
+  if (document.activeElement === input) return 0;
+  input.focus();
+  return tries - 1;
+}
+
+export function mountKeyField({ parent, embed, rect, wanted, get, set, act, release }) {
+  const input = made(parent);
+  wired(input, { set, act, release });
+  const now = { shown: false, tries: 0 };
+  // it comes up or goes away
+  const toggled = (up) => {
+    now.shown = up;
+    input.hidden = !up;
+    now.tries = up ? FOCUS_TRIES : 0;
+    if (up) input.value = get(); else input.blur();
+  };
+  return {
+    input,
+    // each frame: shown or hidden, and laid over the box
+    sync(screen) {
+      const up = wanted();
+      if (up !== now.shown) toggled(up);
+      if (!up) return;
+      now.tries = focused(input, now.tries);
+      Object.assign(input.style, laid(screen, embed, rect()));
+      if (input.value !== get()) input.value = get();
+    },
+  };
+}

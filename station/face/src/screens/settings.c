@@ -67,6 +67,50 @@ static void row(const char *key) {
   if (*more) v_say(v_fmt("%s.more", id), more, r[0] + r[2] - 16, r[1] + v_sk(S, "regions.row.more.at", 1), V_ANCHOR_LINE, v_sstr(S, "regions.row.more.role"), v_sstr(S, "regions.row.ground"), V_ALIGN_RIGHT);
 }
 
+/* the key field of Bring in a realm: a box at wide.field.rect with the typed key regrouped as the key step's grid (rows split by newlines, cells by tabs);
+   the group `mark` (0 first) is set in the notice role. The web page's own text input lies over the same rect. */
+static void key_field(int block, const char *text, const char *ground) {
+  int r[4]; v_srect(S, "regions.wide.field.rect", r);
+  int pad = v_si(S, "regions.wide.field.pad", 12), pitch = v_si(S, "regions.wide.field.pitch", 24), mark = v_pint(v_fmt("regions.detail.blocks.%d.mark", block), -1);
+  v_region("field", LAYER_CHROME);
+  kit_bezel("field", r[0], r[1], r[2], r[3], v_si(S, "regions.wide.field.radius", 8), v_scol("frame", "colours.stageGround"), v_scol(S, "regions.wide.field.edge"), v_scol(S, "regions.wide.field.bevel"), NULL);
+  v_region("field", LAYER_TYPE);
+  const char *q = text; int row = 0;
+  while (*q) {
+    const char *eol = strchr(q, '\n'); size_t len = eol ? (size_t)(eol - q) : strlen(q);
+    char line[V_STR]; snprintf(line, sizeof line, "%.*s", (int)len, q);
+    const char *c = line; int col = 0;
+    while (col < 3) {
+      const char *e = strchr(c, '\t'); size_t n = e ? (size_t)(e - c) : strlen(c);
+      if (n) {
+        char cell[40]; snprintf(cell, sizeof cell, "%.*s", (int)n, c);
+        int cx = r[0] + pad + v_sk(S, "regions.wide.keyCols", col), cy = r[1] + pad + row * pitch;
+        if (col == 0) { v_say(v_fmt("field.r%d.c0", row), cell, cx, cy, V_ANCHOR_LINE, v_sstr(S, "regions.wide.keyLabel"), ground, V_ALIGN_LEFT); }
+        else {   /* a pair of groups "GGGG-GGGG" drawn as the key step draws it: one run; only a marked group is set apart, at the measured place, so the dash stays tight */
+          int m0 = mark >= 0 && mark == (row * 2 + (col - 1)) * 2, m1 = mark >= 0 && mark == (row * 2 + (col - 1)) * 2 + 1;
+          const char *cell_role = v_sstr(S, "regions.wide.keyCell"), *mark_role = v_sstr(S, "regions.wide.field.markRole");
+          if (!m0 && !m1) v_say(v_fmt("field.r%d.c%d", row, col), cell, cx, cy, V_ANCHOR_LINE, cell_role, ground, V_ALIGN_LEFT);
+          else {
+            char *dash = strchr(cell, '-'); char head[40], tail[40];
+            if (m0) {
+              snprintf(head, sizeof head, "%.*s", dash ? (int)(dash - cell) : (int)strlen(cell), cell); snprintf(tail, sizeof tail, "%s", dash ? dash : "");
+              v_say(v_fmt("field.r%d.c%d.m", row, col), head, cx, cy, V_ANCHOR_LINE, mark_role, ground, V_ALIGN_LEFT);
+              if (*tail) v_say(v_fmt("field.r%d.c%d.t", row, col), tail, cx + v_role_width(head, mark_role), cy, V_ANCHOR_LINE, cell_role, ground, V_ALIGN_LEFT);
+            } else {
+              snprintf(head, sizeof head, "%.*s", dash ? (int)(dash - cell) + 1 : (int)strlen(cell), cell); snprintf(tail, sizeof tail, "%s", dash ? dash + 1 : "");
+              v_say(v_fmt("field.r%d.c%d.h", row, col), head, cx, cy, V_ANCHOR_LINE, cell_role, ground, V_ALIGN_LEFT);
+              if (*tail) v_say(v_fmt("field.r%d.c%d.m", row, col), tail, cx + v_role_width(head, cell_role), cy, V_ANCHOR_LINE, mark_role, ground, V_ALIGN_LEFT);
+            }
+          }
+        }
+      }
+      if (!e) break;
+      c = e + 1; col++;
+    }
+    row++; if (!eol) break; q = eol + 1;
+  }
+}
+
 /* the detail: the title, the blocks flowing from the top of the flow, the foot at the bottom */
 static void detail(void) {
   int r[4], wide = in_wide(); v_srect(S, wide ? "regions.wide.rect" : "regions.detail.rect", r);
@@ -92,6 +136,7 @@ static void detail(void) {
       y += pitch + (strcmp(next, "keyrow") == 0 ? 0 : gap);
       continue;
     }
+    if (strcmp(kind, "keyfield") == 0) { key_field(i, text, g); continue; }
     snprintf(rl, sizeof rl, "%s", v_sstr(S, v_fmt("regions.detail.flow.%s", kind)));
     int lines = v_role_wrap(text, w, rl, buf, sizeof buf, 6), pitch = v_role_pitch(rl); const char *q = buf;
     for (int k = 0; k < lines; k++) { v_say(v_fmt("detail.b%d.l%d", i, k), q, x, y, V_ANCHOR_LINE, rl, g, V_ALIGN_LEFT); y += pitch; q += strlen(q) + 1; }

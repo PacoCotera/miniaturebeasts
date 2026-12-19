@@ -43,3 +43,13 @@ export async function sign_file(key, id, signed) {
   if (who === null || typeof who !== 'object' || who.id !== id || who.pub !== key.pub) return { ok: false, why: 'pub' };
   return { ok: true, sig: await key.sign(signed) };
 }
+
+// The answer to the Station's ask for a proof that this Companion is here: the realm file being brought in is one it took out. The
+// challenge is "mb-wake-proof", a fresh number and the file's hash, and nothing else is signed (never a header: sign_file is that).
+// Returns { ok: true, sig } or { ok: false, why }.
+export async function sign_challenge(key, challenge) {
+  if (key === null) return { ok: false, why: 'no key' };
+  const shaped = typeof challenge === 'string' && /^mb-wake-proof\n[0-9a-f]{32}\n[0-9a-f]{64}$/.test(challenge);
+  if (!shaped) return { ok: false, why: 'not a challenge' };
+  return { ok: true, sig: await key.sign(challenge) };
+}

@@ -14,10 +14,12 @@ import { resetPlan, keepPre10 } from "../../play/src/realm/reset.mjs";
 import { playtestOn, withPlaytest } from "../../play/src/playtest.mjs";
 import { makeSnapshots, idbAdapter, dayOf } from "./snapshots.mjs";
 import { makeMirror, mirrorAdapter } from "./mirror.mjs";
-import { restoredLine, wokeLine, dayWords } from "./views/words.mjs";
+import { restoredLine, wokeLine, hereLine, dayWords } from "./views/words.mjs";
 import { listCopies, bringBack } from "./copies.mjs";
 import { listSleeping, putToSleep, wake } from "./sleeping.mjs";
 import { makeMove } from "./move.mjs";
+import { bringIn, saveOf, liftStNumbers } from "./bringin.mjs";
+import { MAX_BYTES } from "../../play/src/realm/sleepfile.mjs";
 import { makeShellAsk } from "./sleep.mjs";
 
 export const G = { sv: null, st: null, settings: { ...S.DEFAULT_SETTINGS }, ready: false, resetting: false, saveFailed: false };
@@ -150,14 +152,29 @@ export async function wakeRealm(entry) {
   setTimeout(startAgain, 400);
   return { ok: true, day };
 }
+// The realm of the file chosen comes in (bringin.mjs): today's realm is kept first, then the file's body goes in under this page's
+// Companion's save key, and the page starts again from it. Home says its line once it is up. { ok, day } or { ok: false, why }.
+export async function bringRealmIn() {
+  const file = Move.incoming, who = activeCompanion();
+  if (!file || !who || G.saveFailed || G.lockedKey === saveKey()) return { ok: false, why: "not written" };
+  save();   // the realm as it is now is in the store before it is kept
+  const seen = readStored(), same = seen?.wid === file.body.companion.wid;
+  const incoming = { text: JSON.stringify(saveOf(file.body, who.id, same ? seen : null)), companion: file.body.companion.save, same };
+  G.resetting = true; let res;
+  const host = { snap: Snap, store: localStorage, now: () => Date.now(), companion: companionSave };
+  try { res = await bringIn(host, saveKey(), incoming); } catch { res = { ok: false, why: "not written" }; }
+  if (!res.ok) { G.resetting = false; if (inPage()) toPage("mb-wake-cancel"); refreshSleeping(); return res; }
+  Move.keepKey(); Move.drop();
+  try { localStorage.setItem(WOKE_KEY, "in:" + file.slept); } catch { /* the page starts again without its line */ }
+  setTimeout(startAgain, 400);
+  return { ok: true, day: dayWords(file.slept) };
+}
 // The numbers the Station gives its asks (a mibi to come along, a Probe mend, a dock, a returned pod) must stay above what the Companion
 // has taken in; an older copy carries lower ones, so the new asks would be dropped.
 // Lifted to what the realm just kept had seen, then saved.
 function liftNumbers(seen) {
   if (!seen || !G.st) return;
-  const st = G.st, up = (have, floor) => Math.max(have | 0, floor | 0);
-  st.carrySeq = up(st.carrySeq, seen.carrySeen); st.dockN = up(st.dockN, seen.dockSeen);
-  if (st.probe) st.probe.seq = up(st.probe.seq, seen.probeSeen);
+  liftStNumbers(G.st, seen);
   save();
   // the returned pods' number lives in the Companion's part of the document, which save() keeps as stored
   const cur = readStored();
@@ -186,7 +203,10 @@ export async function restoreSnapshot() {
     if (back && EMPTY_AT_START && C.restoreStationMap(store(), back.key, back.comp)) KEY = null;
     if (back) G.restoredLine = restoredLine(back.day, back.from);
     const woke = localStorage.getItem(WOKE_KEY);   // a realm was woken just before this page started again
-    if (woke) { localStorage.removeItem(WOKE_KEY); G.restoredLine = wokeLine(Number(woke)); }
+    if (woke) {
+      localStorage.removeItem(WOKE_KEY);
+      G.restoredLine = woke.startsWith("in:") ? hereLine(Number(woke.slice(3))) : wokeLine(Number(woke));
+    }
   } catch { /* the game opens without it */ }
 }
 // The plate for a realm brought back: handed out once, and only when the first screen is up
@@ -223,7 +243,8 @@ function resetFound() {
   const sv = freshSave({ resetFrom: plan.from });
   try {
     localStorage.setItem(saveKey(), JSON.stringify(sv));
-    Snap.clearKey(saveKey());   // a reset stays a reset: the old realm's snapshots go with it
+    // a reset stays a reset: the old realm's snapshots go with it; a sleeping realm is the player's kept realm and stays
+    Snap.clearKey(saveKey(), true);
   } catch { G.lockedKey = saveKey(); }
 }
 export function readStored() {
@@ -334,10 +355,23 @@ function downloaded(name, bytes) {
     setTimeout(() => URL.revokeObjectURL(url), 30000); return true;
   } catch { return false; }
 }
+// The browser's file picker for a realm file: the press or tap that asked clicks the input at once (no await or timer before it, or the
+// browser refuses it). onBytes gets the file's bytes, or null for one over 8 MB (never read). A picker closed with no file does nothing.
+let picker = null;
+function picked(onBytes) {
+  try {
+    const input = document.createElement("input"); input.type = "file"; picker = input;
+    input.addEventListener("change", async () => {
+      const file = input.files && input.files[0]; picker = null;
+      if (file) onBytes(file.size > MAX_BYTES ? null : new Uint8Array(await file.arrayBuffer()));
+    });
+    input.click(); return true;
+  } catch { return false; }
+}
 export const Move = makeMove({
   store: { getItem: (key) => localStorage.getItem(key), setItem: (key, text) => localStorage.setItem(key, text) },
   saveKey: () => saveKey(), companion: () => activeCompanion(), pubOf: (id) => C.trustedPub(store(), id), ask: asked, now: () => Date.now(),
-  seed: () => globalThis.crypto.getRandomValues(new Uint8Array(32)), download: downloaded,
+  seed: () => globalThis.crypto.getRandomValues(new Uint8Array(32)), download: downloaded, pick: picked,
   docked: () => S.docked(G.st), flush: () => save(),
 });
 
@@ -371,7 +405,8 @@ export function goScreen(name) {
   if (name === "habitat" && UI.hab.id != null) S.seeRoom(G.st, S.mibiById(G.st, UI.hab.id));   // one mibi up close: the room the whole last showed is its room
   if (fresh && name === "vivarium") UI.viv.f = null;
   if (fresh && name === "settings") {
-    Object.assign(UI.settings, { mode: "rows", what: "copies", row0: 0, win: 0, pick: null, ret: null, from: null }); UI.settings.f = null;
+    Object.assign(UI.settings, { mode: "rows", what: "copies", row0: 0, win: 0, pick: null, ret: null, from: null, typed: "", mark: null });
+    UI.settings.f = null;
     refreshCopies(); refreshSleeping();
   }
   if (fresh && name === "vivarium" && was !== "habitat") { Object.assign(UI.viv, { view: "wall", page: 0, pin: null, last: null, sort: "room", filter: "all", pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0, pair: null }); }   // from anywhere the room view (the collection v2 design §1); back from up close or the pair screen, the view it left   // the way in reads only st.face.room; the ring on the mibi last seen up close if it is in that room, else the room's first resident, else its chip (vivarium.json focus.entry)

@@ -63,14 +63,14 @@ export async function putToSleep(host, key) {
 }
 
 // The chosen one goes under the key and is read back; when it does not read back the key gets what it held.
-function putIn(host, key, bytes, before) {
+export function putIn(host, key, bytes, before) {
   try { host.store.setItem(key, bytes); } catch { return false; }
   if (host.store.getItem(key) === bytes) return true;
   try { if (typeof before === "string") host.store.setItem(key, before); } catch { /* as it was */ }
   return false;
 }
 // Puts the Companion's save `text` where the Companion tab reads it; false when it would not take it.
-const setCompanion = async (host, text) => { try { await host.companion.set(text); return true; } catch { return false; } };
+export const setCompanion = async (host, text) => { try { await host.companion.set(text); return true; } catch { return false; } };
 const whole = async (entry) => typeof entry.rec.bytes === "string" && entry.rec.sha === await hashOf(entry.rec.bytes);
 
 // The chosen realm goes in: the Companion's part, the save key (read back), then it leaves the sleeping list. False at a failing step.
@@ -80,7 +80,7 @@ async function swapIn(host, key, entry, theirs, before) {
   return host.snap.dropSleeping([entry.rec.id]);   // still listed: the swap is taken back
 }
 // A failed swap: the key and the Companion's part as they were, and the realm made asleep for it gone again.
-async function takeBack(host, key, was, asleep) {
+export async function takeBack(host, key, was, asleep) {
   if (typeof was.before === "string" && was.before) putIn(host, key, was.before, was.before);
   if (typeof was.mine === "string") await setCompanion(host, was.mine);
   if (asleep) await host.snap.dropSleeping([asleep.id]);

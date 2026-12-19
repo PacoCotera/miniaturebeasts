@@ -81,7 +81,7 @@ export function idbAdapter(idb = globalThis.indexedDB, name = DB_NAME) {
     list, all,
     put: (rec) => write((os) => { os.put(rec); }),
     del: (ids) => write((os) => { for (const id of ids) os.delete(id); }),
-    clearKey: (key) => removeWhere(key, () => true),
+    clearKey: (key, keepSleeping) => removeWhere(key, (rec) => !(keepSleeping && rec.kind === SLEEP_KIND)),
     // every copy whose key `match` accepts
     clearWhere: async (match) => idbDeleteWhere(write, await all(), (rec) => match(rec.key)),
     clearWorld: (key, wid) => removeWhere(key, (rec) => rec.wid === wid),
@@ -279,7 +279,11 @@ export function makeSnapshots(host) {
     noteWrite, restoreIfAbsent, restoreFromEmpty,
     // the one erase: the snapshots and the Caddy's mirror go together, for every path (a key, several keys, the Station's own reset)
     // the deliberate reset, and the release's reset
-    clearKey: (key) => { done.delete(key); return eraseBoth(host, exclusive, (store) => store.clearKey(key)); },
+    // keepSleeping: the release's reset spares the realms put to sleep (they are the player's kept realms); only the deliberate reset takes them
+    clearKey: (key, keepSleeping = false) => {
+      done.delete(key);
+      return eraseBoth(host, exclusive, (store) => store.clearKey(key, keepSleeping));
+    },
     // a reset that erases several keys at once (the pages' own "Reset game" and "Start fresh"): the copies of every key `match` accepts go
     clearWhere: (match) => { done.clear(); return eraseBoth(host, exclusive, (store) => store.clearWhere(match)); },
     // a committed sleep: the old world's copies go

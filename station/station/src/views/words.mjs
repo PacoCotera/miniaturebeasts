@@ -18,6 +18,7 @@ export const plural = (n, one, many) => (n === 1 ? one : many);
 // Any other name the values do not hold stays as written, braces and all (`{a|b|c}` too). Returns a string.
 const ONE_MANY = /^([^|]+)\|([^|]+)$/;
 export const fill = (template, values) => template.replace(/\{([^{}]+)\}/g, (_, k) => { if (Object.hasOwn(values, k)) return values[k]; const p = k.match(ONE_MANY); return p ? plural(values.n, p[1], p[2]) : "{" + k + "}"; });
+export const counted = (num) => Object.fromEntries([["n", num]]);   // the values a plural word reads (fill)
 
 // capLine(s): the case of a drawn line (sentence case: one capital at the start of every line). The first letter after any leading run of spaces, glyphs and icons (✕ ⚡ ◆ ❀ ✓ "…" and
 // the like: anything that is neither a letter nor a digit) is upper-cased; a line whose first such character is a digit is left as it is; nothing after the first letter is touched (names,
@@ -50,4 +51,6 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 export const dayWords = (ms) => { const d = new Date(typeof ms === "number" && ms > 0 ? ms : NaN); return Number.isFinite(d.getTime()) ? `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : ""; };
 // Home's line for a sleeping realm that was woken (`saved` is when the realm was last saved in it, ms).
 export const wokeLine = (saved) => "Your realm is awake, as it was on " + dayWords(saved) + ".";
+// Home's line for a realm brought in from a file (`slept` is when the file was taken out, ms).
+export const hereLine = (slept) => "Your realm is here, as it was on " + dayWords(slept) + ".";
 export const NOTICE_WORDS = { saveFailed: "Can't save · leaving loses your game", pageBroke: "" };

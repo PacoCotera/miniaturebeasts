@@ -23,9 +23,11 @@ import { station_keys_style, companion_keys_dress, station_keys_dress } from './
 import { fit_open, frame_fit } from './platform/frame-fit.mjs';
 import { station_sound_view, station_sound_screen, station_sound_watch, station_sound_key } from './platform/station-sound.mjs';
 import { tap_open } from './main-tap.mjs';
-import { link_open, link_ended, link_dock, link_lift, link_read, link_reconcile, link_note, link_sign } from './main-dock.mjs';
+import {
+  link_open, link_ended, link_dock, link_lift, link_read, link_reconcile, link_note, link_sign, link_proof, link_waking_set, link_waking,
+} from './main-dock.mjs';
 
-const page = { root: '', present: 0, play: null, changed: null, save_text: null, notice: '', waking: 0 };
+const page = { root: '', present: 0, play: null, changed: null, save_text: null, notice: '' };
 fit_open();   // the frame is sized from the first paint, before the game is in play (the boot screens stand in it)
 
 // The Dock control, and the news dot of the switch, as the game and the frame stand.
@@ -72,7 +74,7 @@ export function page_after(game) { link_ended(game); page_sync(); }
 // The Station wrote (its save key changed, or it spoke): what it says is read once; where it changed the game the page writes and draws it.
 function station_read() {
   // a sleeping realm is waking: nothing of the old realm is handed over until the page starts again
-  if (page.play.ready === 0 || page.waking === 1) return;
+  if (page.play.ready === 0 || link_waking() === 1) return;
   if (link_read(page.play.game) === 1) page.changed();
   page_sync();
 }
@@ -84,11 +86,11 @@ function station_read() {
 // for the write (answered), `mb-wake-done` starts the page again, `mb-wake-cancel` lets go when the wake failed.
 function station_wake(message) {
   if (typeof message.key !== 'string' || typeof message.text !== 'string') return;
-  page.waking = 1;
+  link_waking_set(1);
   platform_store_set(message.key, message.text);
   frame_wake_answer();
 }
-function station_wake_cancel() { page.waking = 0; }
+function station_wake_cancel() { link_waking_set(0); }
 
 // The Station's word `mb-caddy`: docked or not, the crates aboard (the switch's dot while it is out of view).
 function station_caddy(message) {
@@ -158,7 +160,7 @@ function station_attach(url) {
     platform_element('st-frame'), url,
     {
       caddy: station_caddy, notice: (text) => { page.notice = text; page_sync(); }, screen: station_sound_screen, sound: fx_station_sound,
-      wake: station_wake, woke: platform_reload, wakeCancel: station_wake_cancel, sleep: link_sign
+      wake: station_wake, woke: platform_reload, wakeCancel: station_wake_cancel, sleep: link_sign, proof: link_proof
     }
   );
   frame_on_storage(key, station_read);
