@@ -27,6 +27,7 @@ import { mountKeyField } from "./key-field.mjs";
 import { onFaceMessage, narrowPage, frameIds as frameMarkIds, picture, goalNow, keepPortraitScenes } from "./host.mjs";
 import { warmLibraryNext, libraryWaiting } from "./pictures.mjs";
 import { probe, MasterPending, manifest as manifestOf, assetEntry, NOT_FINAL, NOT_IN_GOLDENS, BUILT_NOT_IN_GOLDENS } from "../../ui/assets.mjs";
+import { namerOf } from "./views/namer-props.mjs";
 import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, namerVerb, namerKey, tap, drag, release, careTouch, dockKey, redockEnded, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
 
 const $ = (id) => document.getElementById(id);
@@ -72,8 +73,9 @@ function postFocus() {
   if (plate && !(screen === "pods" && (UI.pods?.page != null || PAGE_VIEWS.includes(UI.pods?.view)))) box = PLATE_BOX;   // on a page screen the plate is drawn inside the page (frame.plate.page): no pan for it   // a message plate is up: the window shows it whole (it is centred on the screen), then goes back to the ring (the play page puts the window back where it was: `plate` below)
   // her page, the nursery and a pod's page (all the 530 x 600 window): the play page's side form shows them whole (layout.mjs `page`)
   const page = screen === "pods" && narrowPage;
-  const k = screen + ":" + (box ? box.join(",") : "-") + (page ? ":page" : "") + (plate ? ":plate" : ""); if (k === focusPosted) return; focusPosted = k;
-  if (EMBED) parent.postMessage({ t: "mb-focus", screen, box, page, plate }, location.origin);
+  const namer = !!namerOf(CORE.host);   // the namer is open: the play page passes it every typed key
+  const k = (namer ? "namer:" : "") + screen + ":" + (box ? box.join(",") : "-") + (page ? ":page" : "") + (plate ? ":plate" : ""); if (k === focusPosted) return; focusPosted = k;
+  if (EMBED) parent.postMessage({ t: "mb-focus", screen, box, page, plate, namer }, location.origin);
   else { const r = focusStep(win.st, screen, box); win.st = r.st; win.focus = { screen, box }; placeWindow(r.top || (!box && screen === "pods" && (PAGE_VIEWS.includes(UI.pods.view)))); }   // the nursery and a pod's page draw their own ring and no face ring: with no plate up the window rests at their left edge (the whole 530 window)   // standalone on a phone: the page's own window follows the ring
 }
 

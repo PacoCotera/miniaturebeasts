@@ -17,7 +17,7 @@ const FACE_H = 600;
 const PAGE_W = 530;
 const PAGE_SHIFT = (FACE_W - PAGE_W) / 2;
 
-const st = { frame: null, origin: '', on: null, loaded: 0, zoom: 1, page: false };
+const st = { frame: null, origin: '', on: null, loaded: 0, zoom: 1, page: false, namer: false };
 
 function post(msg) {
   if (!st.frame || !st.frame.contentWindow) return;
@@ -26,6 +26,7 @@ function post(msg) {
 
 // The Station's focus word: a page screen slides to the middle, and the screen's name tells the page which room the sound is in.
 function focus_heard(message) {
+  st.namer = message.namer === true;
   page_set(message.page === true);
   st.on.screen(String(message.screen || ''));
 }
@@ -116,11 +117,16 @@ export function frame_dock(want, keys_elsewhere, id, name, pub = null) {
 
 // A key of the Station's own tray: the keyboard's key going down or up on the Station's window, as the live page's tray fires it; the
 // Station hears it as it hears the keyboard.
-export function frame_key(code, down, repeat = false) {
+export function frame_key(code, down, repeat = false, key = code) {
   try {
     const type = down ? 'keydown' : 'keyup';
-    st.frame.contentWindow.dispatchEvent(new KeyboardEvent(type, { code, key: code, repeat, bubbles: true, cancelable: true }));
+    st.frame.contentWindow.dispatchEvent(new KeyboardEvent(type, { code, key, repeat, bubbles: true, cancelable: true }));
   } catch { /* the frame is loading */ }
+}
+
+// The Station's namer is open (its focus word says so): the page passes it Backspace, Enter and every typed character.
+export function frame_namer() {
+  return st.namer;
 }
 
 // The keyboard goes to the Station while it is in view, to the page's own window while it is not.

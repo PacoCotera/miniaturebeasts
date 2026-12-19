@@ -37,8 +37,8 @@ function type(h, n, c) {
 }
 
 // A keyboard character (core.mjs namerKey): a name starts with a capital, as the grid's keys do; the apostrophe is the grid's ’.
-function typeKey(h, n, ch) {
-  type(h, n, ch === "'" ? "’" : n.fs === "typed" && !n.shift ? ch : ch.toUpperCase());
+function typeKey(host, state, ch) {
+  type(host, state, ch === "'" ? "’" : state.fs === "typed" && !state.shift ? ch : ch.toUpperCase());
 }
 
 // `target`: key.<i> | mod.shift | mod.space | mod.page | act.done | act.suggest.

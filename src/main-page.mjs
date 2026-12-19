@@ -17,7 +17,9 @@ import { notes_open } from './platform/notes-panel.mjs';
 import { sheet_open, sheet_set } from './platform/dock-sheet.mjs';
 import { stamp_show } from './platform/build-stamp.mjs';
 import { tab_kept, tab_keep } from './platform/tab-kept.mjs';
-import { frame_present, frame_open, frame_key, frame_focus_set, frame_on_storage, frame_wake_answer } from './platform/station-frame.mjs';
+import {
+  frame_present, frame_open, frame_key, frame_namer, frame_focus_set, frame_on_storage, frame_wake_answer
+} from './platform/station-frame.mjs';
 import { fx_view_bind, fx_station_sound, fx_dock_before, fx_dock_heard } from './main-fx.mjs';
 import { station_keys_style, companion_keys_dress, station_keys_dress } from './platform/station-keys.mjs';
 import { fit_open, frame_fit } from './platform/frame-fit.mjs';
@@ -165,7 +167,7 @@ function station_attach(url) {
   );
   frame_on_storage(key, station_read);
   const st_frame = platform_element('st-frame');
-  platform_button_keys(() => bar_tab_get() === 1 && options_is_open() === 0, frame_key);
+  platform_button_keys(() => bar_tab_get() === 1 && options_is_open() === 0, frame_key, frame_namer);
   st_frame.addEventListener('load', () => {
     bar_frame_keys(st_frame.contentWindow);
     station_sound_key(st_frame.contentWindow);
