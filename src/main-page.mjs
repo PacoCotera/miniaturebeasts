@@ -18,7 +18,7 @@ import { sheet_open, sheet_set } from './platform/dock-sheet.mjs';
 import { stamp_show } from './platform/build-stamp.mjs';
 import { tab_kept, tab_keep } from './platform/tab-kept.mjs';
 import { frame_present, frame_open, frame_key, frame_focus_set, frame_on_storage, frame_wake_answer } from './platform/station-frame.mjs';
-import { fx_view_bind, fx_station_sound } from './main-fx.mjs';
+import { fx_view_bind, fx_station_sound, fx_dock_before, fx_dock_heard } from './main-fx.mjs';
 import { station_keys_style, companion_keys_dress, station_keys_dress } from './platform/station-keys.mjs';
 import { fit_open, frame_fit } from './platform/frame-fit.mjs';
 import { station_sound_view, station_sound_screen, station_sound_watch, station_sound_key } from './platform/station-sound.mjs';
@@ -57,8 +57,10 @@ function tab_set(name) {
 export function page_dock(action) {
   const game = page.play.game;
   const away = bar_tab_get() === 0 ? 1 : 0;
+  fx_dock_before(game);
   const done = action === ACT_DOCK ? link_dock(game, away) : link_lift(game, away);
   if (done === 0) return;
+  fx_dock_heard(game);
   if (action === ACT_DOCK && game.bay.count > 0) tab_set('station');
   else if (action !== ACT_DOCK) tab_set('companion');
   page.changed();

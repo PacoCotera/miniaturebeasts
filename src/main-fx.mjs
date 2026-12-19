@@ -89,6 +89,15 @@ export function fx_station_sound(name) {
   sound_flush();
 }
 
+// The Dock control is no press: the events it makes (EV_DOCKED, EV_LIFTED) are cleared before it and heard after it.
+export function fx_dock_before(game) {
+  game_events_clear(game);
+}
+export function fx_dock_heard(game) {
+  for (let event_i = 0; event_i < game.ev_count; event_i++) sound_event(fxs.snd, game.ev_kind[event_i]);
+  sound_flush();
+}
+
 // The queue goes to the player.
 function sound_flush() {
   const taken = sound_take(fxs.snd);
