@@ -256,22 +256,33 @@ test('an Untuva draws her game frames as a Loika does (idle a beat, walk a half 
   assert.equal(wild_pose(fx, g, i, 8585, 1).at - 4, (a - 4 + 1) % 6);
 });
 
-test('a Tuikis eats in her four eat frames, once through in order, and has no alert or shake picture', () => {
+test('a Tuikis at a cup drinks: idle, down, low held, up on her last action, leaning in and out; no alert or shake picture', () => {
   const g = game_new();
   game_cr_clear(g);
-  const eater = game_cr_add(g, cr_spec({ id: 1, x: 6, y: 6, sp: SP_TUIKIS, st: ST_EAT }));
+  const drinker = game_cr_add(g, cr_spec({ id: 1, x: 6, y: 6, sp: SP_TUIKIS, st: ST_EAT, timer: 2 }));
   const alert = game_cr_add(g, cr_spec({ id: 2, x: 8, y: 8, sp: SP_TUIKIS, st: ST_ALERT }));
   const fx = fx_new();
   wild_sync(fx, g, 5000, 1);
-  const eaten = [];
+  const drunk = [];
+  let last_lean = 0;
   for (let t = 5000; t < 7500; t += 50) {
-    const eating = wild_pose(fx, g, eater, t, 1);
-    assert.deepEqual([eating.alert, eating.shake], [-1, -1]);
-    if (eaten[eaten.length - 1] !== eating.eat) eaten.push(eating.eat);
+    const drinking = wild_pose(fx, g, drinker, t, 1);
+    assert.deepEqual([drinking.alert, drinking.shake, drinking.eat], [-1, -1, -1]);
+    if (drunk[drunk.length - 1] !== drinking.drink) drunk.push(drinking.drink);
+    assert.ok(drinking.lean >= last_lean && drinking.lean <= 1, 'the lean only grows while she drinks');
+    last_lean = drinking.lean;
     const other = wild_pose(fx, g, alert, t, 1);
-    assert.deepEqual([other.eat, other.alert, other.shake], [-1, -1, -1]);
+    assert.deepEqual([other.eat, other.drink, other.alert, other.shake], [-1, -1, -1, -1]);
   }
-  assert.deepEqual(eaten, [0, 1, 2, 3], 'once through, in order, the last held');
+  assert.deepEqual(drunk, [-1, 0, 1], 'her idle, down, then low held');
+  assert.equal(last_lean, 1);
+  game_here(g).cr_t[drinker] = 1;
+  wild_sync(fx, g, 7500, 1);
+  assert.deepEqual([wild_pose(fx, g, drinker, 7500, 1).drink, wild_pose(fx, g, drinker, 7500, 1).lean], [2, 1]);
+  const out = wild_pose(fx, g, drinker, 7500 + 417, 1);
+  assert.deepEqual([out.drink, out.lean], [2, 0], 'the lean eases out over the up frame');
+  const still = wild_pose(fx, g, drinker, 7600, 0);
+  assert.deepEqual([still.drink, still.lean], [1, 1], 'less motion holds the low frame');
 });
 
 test('two wild ones keep their own beat (id moves it on by 0.37 of a beat)', () => {

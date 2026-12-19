@@ -10,7 +10,7 @@ import {
   BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, FLASH_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX,
   FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE, WILD_WALK_MS,
 } from '../data/effects.mjs';
-import { wild_motion, wild_steps, wild_acts, eating_of, eat_note, MOTION_BOB, MOTION_SHAKE } from './wild-motion.mjs';
+import { wild_motion, wild_steps, wild_acts, eating_of, eat_note, drink_up, act_beat, MOTION_BOB, MOTION_SHAKE } from './wild-motion.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
@@ -359,7 +359,7 @@ export function wild_sync(fx, game, now, motion) {
       fx.wild_from_x[slot] = was.x; fx.wild_from_y[slot] = was.y; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty; fx.wild_at[slot] = now;
     }
     alert_note(fx, slot, pl.cr_st[i] === ST_ALERT, now);
-    eat_note(fx, slot, eating_of(pl, game, i), now);
+    eat_note(fx, slot, eating_of(pl, game, i), now, drink_up(pl, i));
   }
 }
 
@@ -383,7 +383,7 @@ function wild_at(fx, slot, now, motion) {
 // pixel (her frames take its place; the idle beat's sink stays).
 export const wild = {
   x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0,
-  eat: -1, eat_at: 0, alert: -1, shake: -1, motion: 1,
+  eat: -1, eat_at: 0, alert: -1, shake: -1, motion: 1, drink: -1, lean: 0, up: 0,
 };
 
 // The count of the idle beats: each wild one has her own, moved on by her id. The bob is its low bit, the Loika's four frames its low two.
@@ -412,10 +412,12 @@ function since_alert(fx, game, i) {
   return slot < 0 || ((fx.wild_alerted >> slot) & 1) === 0 ? -1 : Math.max(0, fx.wild_at[slot]);
 }
 
-// When creature i began to eat (ms); now when she is not marked as eating yet (then the first frame shows).
-function since_eat(fx, game, i, now) {
+// Sets pose.eat_at (when creature i began to eat, ms; now if not yet) and pose.up (1 on her drink's last action, eat_note's bit 16 up).
+function eat_clock(pose, fx, game, i, now) {
   const slot = wild_find(fx, game_here(game).cr_id[i]);
-  return slot < 0 || ((fx.wild_eating >> slot) & 1) === 0 ? now : fx.wild_at[slot];
+  const bits = slot < 0 ? 0 : fx.wild_eating >>> slot;
+  pose.eat_at = (bits & 1) === 1 ? fx.wild_at[slot] : now;
+  pose.up = (bits >>> 16) & bits & 1;
 }
 
 export function wild_pose(fx, game, i, now, motion) {
@@ -429,7 +431,7 @@ export function wild_pose(fx, game, i, now, motion) {
   pose.game = game_pictures(fx, game, i);
   if (pose.game === 1 && pose.bob === 1) pose.dy = 0;   // her idle frames move her, not a pixel of bob
   pose.curl = pose.game === 1 ? pose.frame : pose.beat;
-  pose.eat_at = since_eat(fx, game, i, now);
+  eat_clock(pose, fx, game, i, now);
   wild_acts(pose, game, i, since_alert(fx, game, i), now);
   pose.at = pose.idle;
   if (pose.step >= 0) pose.at = CREATURE_IDLE_FRAMES + (Math.floor(now / WILD_WALK_MS) % CREATURE_WALK_FRAMES);
@@ -470,7 +472,7 @@ function wild_moved(fx, game, i, now, motion) {
 function beat_phase(fx, game, i, now, motion) {
   const pl = game_here(game);
   const pose = wild_pose(fx, game, i, now, motion);
-  if (pose.shake >= 0 || pose.alert >= 0 || pose.eat >= 0) return Math.max(pose.shake, pose.alert, pose.eat);
+  if (act_beat(pose) >= 0) return act_beat(pose);
   if (wild_motion(pl, i) === MOTION_SHAKE) return wild_jiggle(now) === 1 ? 1 : 0;
   return wild_beats(pl.cr_id[i], now) & (is_game_kind(pl.cr_sp[i]) ? 3 : 1);
 }
@@ -480,12 +482,12 @@ function beat_phase(fx, game, i, now, motion) {
 export function wild_beat(fx, game, now, motion) {
   if (motion === 0) return 0;
   const pl = game_here(game);
-  let key = 0;
+  let key = 0, lean = 0;
   for (let i = 0; i < pl.cr_n; i++) {
     const phase = beat_phase(fx, game, i, now, motion);
-    key |= phase << ((i & 15) * 2);
+    key |= (phase & 3) << ((i & 15) * 2); lean += phase >> 2;   // a drinker's lean moves between her frames: it is in the key too
   }
-  return key;
+  return lean === 0 ? key : (key * 31 + lean) | 0;
 }
 
 // Is a wild one still sliding to her tile?

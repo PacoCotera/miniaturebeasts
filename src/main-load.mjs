@@ -242,6 +242,7 @@ LOAD_TABLE[LOAD_PART_CREATURE_ART] = {
     loaded.art.creature_azkon_curl = made.art.azkon_curl;
     loaded.art.creature_tuikis_eat = made.art.tuikis_eat;
     loaded.art.creature_tuikis_curl = made.art.tuikis_curl;
+    loaded.art.creature_tuikis_drink = made.art.tuikis_drink;
     loaded.art.creature_alert = made.art.alert;
     loaded.art.creature_shake = made.art.shake;
     loaded.art.loika_top = made.art.loika_top;
