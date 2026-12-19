@@ -20,7 +20,7 @@ import { GOAL_TARGET, GOAL_LAST, LAST_NO_WAY, MSG_CASSETTE_CARD } from '../data/
 import { sign_piece } from '../data/signs.mjs';
 import { MAPCARD_LINES, MAPCARD_ICON_STEP } from '../data/map.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
-import { BACK_END, BACK_MENU, BACK_START, BACK_CLOSE } from '../data/back-words.mjs';
+import { BACK_MENU, BACK_CLOSE } from '../data/back-words.mjs';
 import { WORD_DOCK_CHIP } from '../data/dock-words.mjs';
 import { WORD_EXPEDITION } from '../data/end-words.mjs';
 import { WORD_START_NOTE } from '../data/map-words.mjs';
@@ -209,12 +209,10 @@ export function card_icons_build(mapicons) {
   }
 }
 
-// The back part of the line: the menu in a place; "back" on the start map; on the map End expedition where it can go, else the menu.
+// The back part of the line: ← opens the menu everywhere in the field, so it says "menu"; "close" while a cassette's card is open.
 function back_words(st) {
   if (st.msg_kind === MSG_CASSETTE_CARD) return BACK_CLOSE;   // a cassette's card is open: back shuts it
-  if (st.phase === PHASE_PLACE) return BACK_MENU;
-  if (st.phase === PHASE_START) return BACK_START;
-  return st.send ? BACK_END : BACK_MENU;
+  return BACK_MENU;
 }
 
 // The bottom line: the land's name in mist and what is to take in fog in a place (the reference's two parts);

@@ -53,7 +53,7 @@
   "keys": {
    "pad": "focus.graph",
    "confirm": "on a met or found cell: \"Open {species}\", to library.species (Level 2 of that species); ← there returns to Level 1 with the ring on that species",
-   "back": "Home, the ring on Home's Library bezel",
+   "back": "Vivarium (the Home screen), the ring on Home's Library bezel",
    "library": "Level 1, the ring on ui.lib.l1"
   },
   "line": { "action": "strings.open", "subject": "strings.subjects", "back": "strings.back", "slots": "the frame's bottom line: action 16 to 392, the subject centred on 512 (at most 208 px and 6 words), the back room 68 px; every ✓ is named in the action slot; no digits" },
@@ -63,7 +63,7 @@
    "open": "Open {species}",
    "subjects": { "one": "a new look", "few": "{n} new looks", "many": "new looks", "none": "no species seen yet" },
    "subjectsNote": "n is the looks new this visit across every species: one is \"a new look\"; two to six spell n (words.mjs); seven or more drop the count; none is empty; with no species met the subject is strings.subjects.none",
-   "back": "Home"
+   "back": "Vivarium"
   }
  },
  "l2": {
