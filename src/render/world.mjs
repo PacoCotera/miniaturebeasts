@@ -38,7 +38,7 @@ import { brackets_draw } from './brackets.mjs';
 import { partner_drawn, partner_in_pack, partner_pose, POSE_IDLE, POSE_CURL, POSE_WATCH } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
-import { pose_or, curl_art, drink_lean } from './creaturepose.mjs';
+import { pose_or, curl_art, drink_lean, ghost_draw } from './creaturepose.mjs';
 
 // Whether the point (x, y) in picture pixels lies on the place's picture (its grid and the apron round it).
 function pixel_inside(place, x, y) {
@@ -205,9 +205,9 @@ function creature_lut(art, light) {
 // A wild one as the reference draws it (render/fx.mjs wild_pose): step frame, bob, jiggle, the curled sleeper; marks: wild-marks.mjs.
 // A plain Loika is drawn from her game frames instead (idle four, walk six, sleep four, eat, alert, shake).
 function creature_draw(port, art, sc, i) {
-  const pl = game_here(sc.game);
-  const pose = wild_pose(sc.fx, sc.game, i, sc.now, sc.motion);
+  const pl = game_here(sc.game), pose = wild_pose(sc.fx, sc.game, i, sc.now, sc.motion);
   const rows = art.creature_rows, kind = pl.cr_sp[i], lean = drink_lean(sc.lv, pl, i, pose);   // a drinker is drawn toward her cup
+  ghost_draw(port, art, sc, i, pose);   // the fruit an Azkon eats stays drawn until her bite
   const saddled = ((sc.fx.saddled >> i) & 1) === 1;
   const has_step = creature_row_get(rows, kind, CREATURE_ROW_FRAMES) >= 2;   // the Loika's ten frames hold her walk
   const stepping = pose.step === 1 && has_step ? 1 : 0;

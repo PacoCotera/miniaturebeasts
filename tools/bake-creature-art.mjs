@@ -10,6 +10,7 @@
 //     --azkon-mini <folder> --untuva <folder> --tuikis <folder> --rupar <folder> --untuva-eat <folder> --untuva-sleep <folder>
 //     --tuikis-eat-sleep <folder>
 //     --azkon-sleep <folder>
+//     --azkon-eat <folder>
 //   write assets/creature/; add --check to bake again and compare with the files
 // <tree> is the reference's tree, the first <folder> the pixel desk's marks folder of the beats, then the Loika's game frames (idle-0..3,
 // walk-0..5, sleep-0..3 as signed by the art director; tools/credit-runner/runs/loika-game-frames-4/frames/), her eat frames (eat-0..3;
@@ -36,7 +37,7 @@ import {
 } from './bake-tuikis-frames.mjs';
 import { RUPAR_FRAMES, RUPAR_FOLDER } from './bake-rupar-frames.mjs';
 import {
-  AZKON_FRAMES, AZKON_FOLDER, AZKON_MINI, AZKON_MINI_FOLDER, AZKON_SLEEP_FRAMES, AZKON_SLEEP_FOLDER,
+  AZKON_FRAMES, AZKON_FOLDER, AZKON_MINI, AZKON_MINI_FOLDER, AZKON_SLEEP_FRAMES, AZKON_SLEEP_FOLDER, AZKON_EAT_FRAMES, AZKON_EAT_FOLDER,
   UNTUVA_FRAMES, UNTUVA_FOLDER, UNTUVA_EAT_FRAMES, UNTUVA_SLEEP_FRAMES, UNTUVA_EAT_FOLDER, UNTUVA_SLEEP_FOLDER,
 } from './bake-azkon-untuva-frames.mjs';
 
@@ -45,7 +46,7 @@ const MINI_SIZE = 12;
 const options = {
   ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', azkon_mini: '', untuva: '', tuikis: '', tuikis_eat_sleep: '',
   tuikis_drink: '', rupar: '',
-  untuva_eat: '', untuva_sleep: '', azkon_sleep: '', check: false,
+  untuva_eat: '', untuva_sleep: '', azkon_sleep: '', azkon_eat: '', check: false,
 };
 for (let i = 2; i < process.argv.length; i++) {
   if (process.argv[i] === '--check') options.check = true;
@@ -64,6 +65,7 @@ for (let i = 2; i < process.argv.length; i++) {
   else if (process.argv[i] === '--untuva-eat') options.untuva_eat = process.argv[++i];
   else if (process.argv[i] === '--untuva-sleep') options.untuva_sleep = process.argv[++i];
   else if (process.argv[i] === '--azkon-sleep') options.azkon_sleep = process.argv[++i];
+  else if (process.argv[i] === '--azkon-eat') options.azkon_eat = process.argv[++i];
   else throw new Error('unknown argument ' + process.argv[i]);
 }
 if (Object.entries(options).some(([name, value]) => name !== 'check' && !value)) {
@@ -73,7 +75,8 @@ if (Object.entries(options).some(([name, value]) => name !== 'check' && !value))
     + '--tuikis-eat-sleep <the Tuikis\'s eat and sleep frames folder> '
     + '--tuikis-drink <her drink frames folder> --rupar <the Rupar\'s game frames folder> '
     + '--untuva-eat <her eat frames folder> '
-    + '--untuva-sleep <her sleep frames folder> and --azkon-sleep <the Azkon\'s sleep frames folder> are needed');
+    + '--untuva-sleep <her sleep frames folder> --azkon-sleep <the Azkon\'s sleep frames folder> '
+    + 'and --azkon-eat <her eat frames folder> are needed');
 }
 
 const harness = await import(pathToFileURL(join(options.ref, 'prototypes/exploration/tests/page-harness.mjs')).href);
@@ -192,6 +195,7 @@ const untuva_eat_files = UNTUVA_EAT_FRAMES.map((frame) => game_file(frame, optio
 const untuva_sleep_files = UNTUVA_SLEEP_FRAMES.map((frame) => game_file(frame, options.untuva_sleep, untuva_kind.frames[0]));
 const azkon_files = AZKON_FRAMES.map((frame) => game_file(frame, options.azkon, azkon_kind.frames[0]));
 const azkon_sleep_files = AZKON_SLEEP_FRAMES.map((frame) => game_file(frame, options.azkon_sleep, azkon_kind.frames[0]));
+const azkon_eat_files = AZKON_EAT_FRAMES.map((frame) => game_file(frame, options.azkon_eat, azkon_kind.frames[0]));
 const azkon_mini_bytes = readFileSync(join(options.azkon_mini, AZKON_MINI.name + EXT));
 if (createHash('sha256').update(azkon_mini_bytes).digest('hex') !== AZKON_MINI.sha256) throw new Error('her mini is not its signed file');
 const azkon_mini_file = png_decode(azkon_mini_bytes);
@@ -418,6 +422,7 @@ const curl_made = [
   ...tuikis_eat_files.map((frame, i) => game_row(frame, 'tuikis_eat_' + i, TUIKIS_EAT_SLEEP_FOLDER)),
   ...tuikis_sleep_files.map((frame, i) => game_row(frame, 'tuikis_curl_' + i, TUIKIS_EAT_SLEEP_FOLDER)),
   ...tuikis_drink_files.map((frame, i) => game_row(frame, 'tuikis_drink_' + i, TUIKIS_DRINK_FOLDER)),
+  ...azkon_eat_files.map((frame, i) => game_row(frame, 'azkon_eat_' + i, AZKON_EAT_FOLDER)),
 ];
 const tables_of = {
   'creature/rows': rows.flatMap((row) => [row.first, row.frames, row.mini, row.hop]),

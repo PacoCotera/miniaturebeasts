@@ -24,8 +24,10 @@ import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
 import { game_cr_move, game_cr_state } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { SP_TUIKIS, SP_AZKON } from '../data/species.mjs';
-import { ST_EAT, ST_ALERT, ST_SHAKE } from '../data/creatures.mjs';
+import { ST_EAT, ST_ALERT, ST_SHAKE, ST_SEEK } from '../data/creatures.mjs';
 import { night_eat_set } from '../state/night.mjs';
+import { fruit_add, fruit_remove } from '../state/fruit.mjs';
+import { game_cr_fid, game_cr_face } from '../state/creature-turn.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 function field(w, h, feats) {
@@ -285,6 +287,45 @@ test('a Tuikis at a cup drinks: idle, down, low held, up on her last action, lea
   assert.deepEqual([still.drink, still.lean], [1, 1], 'less motion holds the low frame');
 });
 
+test('an Azkon eating fruit beside her leans toward it (east 19, west 36) and shows the fruit until her bite; '
+  + 'a stale up bit is cleared', () => {
+  for (const [side, face, lean_px] of [[1, 1, 19], [-1, -1, 36]]) {
+    const g = game_new();
+    game_cr_clear(g);
+    const azkon = game_cr_add(g, cr_spec({ id: 5, x: 6, y: 6, sp: SP_AZKON, st: ST_SEEK }));
+    fruit_add(game_here(g).fruit, 6 + side, 7, 0);
+    game_cr_fid(g, azkon, game_here(g).fruit.id[0]);
+    const fx = fx_new();
+    wild_sync(fx, g, 1000, 1);   // she is next to the fruit and still going for it: its tile is kept
+    fruit_remove(game_here(g).fruit, 0);
+    game_cr_state(g, azkon, ST_EAT, 2);
+    game_cr_face(g, azkon, face);
+    wild_sync(fx, g, 1100, 1);
+    const seen = [];
+    for (let t = 1100; t < 1100 + 5 * 417; t += 40) {
+      const pose = wild_pose(fx, g, azkon, t, 1);
+      assert.equal(pose.ghost, pose.eat <= 1 ? 3 : 0, 'the fruit lies one row below her until her bite');
+      seen.push([pose.eat, pose.ghost > 0 && pose.eat >= 0, pose.lean]);
+    }
+    assert.deepEqual([...new Set(seen.filter((one) => one[1]).map((one) => one[0]))], [0, 1], 'drawn through the bite frame');
+    assert.ok(seen.every((one) => one[0] >= 2 || one[1]) && seen.every((one) => one[0] < 2 || !one[1]), 'gone after the bite');
+    assert.equal(Math.max(...seen.map((one) => one[2])), 1);
+    assert.equal(Math.round(lean_px * wild_pose(fx, g, azkon, 1100 + 417 * 2, 1).lean), lean_px);
+    assert.equal(wild_pose(fx, g, azkon, 1100 + 417 * 5, 1).lean, 0, 'eased out over her last frame');
+    assert.equal(wild_pose(fx, g, azkon, 1100 + 417, 0).lean, 1, 'less motion holds it');
+    assert.equal(wild_pose(fx, g, azkon, 1100 + 417, 0).eat, 2);
+  }
+  // a new creature in a slot starts clean: a stale up bit of the one before it is not hers
+  const g = game_new();
+  game_cr_clear(g);
+  const fx = fx_new();
+  fx.wild_eating = 0x10001;
+  fx.wild_alerted = 0x10001;
+  game_cr_add(g, cr_spec({ id: 9, x: 6, y: 6, sp: SP_TUIKIS }));
+  wild_sync(fx, g, 1000, 1);
+  assert.deepEqual([fx.wild_eating, fx.wild_alerted], [0, 0]);
+});
+
 test('two wild ones keep their own beat (id moves it on by 0.37 of a beat)', () => {
   const g = game_new();
   game_cr_clear(g);
@@ -392,7 +433,8 @@ test('a Loika eating plays her four eat frames once through, one each 417 ms, th
     const f = wild_pose(fx, g, eater, t, 1).eat;
     if (frames[frames.length - 1] !== f) frames.push(f);
     assert.equal(wild_pose(fx, g, idle, t, 1).eat, -1);
-    assert.equal(wild_pose(fx, g, azkon, t, 1).eat, -1);
+    const bare = wild_pose(fx, g, azkon, t, 1);
+    assert.deepEqual([bare.drink, bare.lean, bare.ghost], [-1, 0, 0], 'an Azkon eating with no fruit beside her does not lean');
   }
   const fed = game_cr_add(g, cr_spec({ id: 3, x: 10, y: 10 }));
   assert.equal(wild_pose(fx, g, fed, 5000, 1).eat, -1);
@@ -432,7 +474,8 @@ test('a Loika alert plays alert-0 for 417 ms, then alert-1; a shake plays shake-
   assert.equal(wild_pose(fx, g, alert, 20100, 1).alert, -1);
 });
 
-test('the Azkon is drawn from her game frames, idle four and walk six, but has none of the Loika\'s eat, alert or shake', () => {
+test('the Azkon is drawn from her game frames, idle four and walk six, has her own four eat frames, '
+  + 'but none of the Loika\'s alert or shake', () => {
   const g = game_new();
   game_cr_clear(g);
   const i = game_cr_add(g, cr_spec({ id: 0, x: 4, y: 4, sp: SP_AZKON }));
@@ -444,5 +487,5 @@ test('the Azkon is drawn from her game frames, idle four and walk six, but has n
   assert.equal(wild_pose(fx, g, i, 5000, 1).game, 1);
   game_cr_state(g, i, ST_EAT, 0);
   const eating = wild_pose(fx, g, i, 5000, 1);
-  assert.deepEqual([eating.eat, eating.alert, eating.shake], [-1, -1, -1]);
+  assert.deepEqual([eating.eat, eating.alert, eating.shake], [0, -1, -1]);
 });

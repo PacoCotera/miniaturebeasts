@@ -7,9 +7,10 @@ import {
   CREATURE_EAT_FRAMES, CREATURE_EAT_HEAD_DOWN, CREATURE_DRINK_LOW, CREATURE_DRINK_UP,
 } from '../data/creatures.mjs';
 import { WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS } from '../data/effects.mjs';
+import { eat_lean, EAT_BITE } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
 import { HAB_CALM, HAB_SHAKE } from '../data/habit.mjs';
-import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
+import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON } from '../data/species.mjs';
 
 export const MOTION_STILL = 0;
 export const MOTION_BOB = 1;
@@ -93,7 +94,7 @@ function drink_frame(pose, since, now) {
 // redraw is made for); -1 when she does none.
 export const act_beat = (pose) => {
   const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink);
-  return frame < 0 ? -1 : frame + (pose.drink >= 0 ? 4 * Math.round(pose.lean * 12) : 0);
+  return frame < 0 ? -1 : frame + (pose.lean > 0 ? 4 * Math.round(pose.lean * 12) : 0);
 };
 
 // A creature that begins to eat starts her eat clock: her wild_at, unless she is still sliding (then the slide's start stands).
@@ -115,8 +116,46 @@ export function eat_note(fx, slot, eating, now, up) {
   fx.wild_at[slot] = now;
 }
 
-// The species whose eat, alert or shake poses show (the Untuva and the Tuikis only eat and sleep).
-const WILD_ACT_SPECIES = [SP_LOIKA, SP_UNTUVA, SP_TUIKIS];
+// Her fruit's row, kept while she goes for it and eats it: 0 none, else 1 + (the fruit's row less hers, -1 to 1), when the fruit is
+// beside her east or west. The two bits sit in the upper halves of fx.wild_eating and fx.wild_alerted (a fruit eater has no up frame and
+// is not alert), so no RAM is added. Called after eat_note and alert_note, for creature i of slot `slot`.
+const GHOST_BITS = 16;
+function ghost_code(pl, i) {
+  let code = 0;
+  for (let k = 0; k < pl.fruit.count; k++) {
+    const across = Math.abs(pl.fruit.x[k] - pl.cr_x[i]), down = pl.fruit.y[k] - pl.cr_y[i];
+    if (pl.fruit.id[k] === pl.cr_fid[i] && across === 1 && Math.abs(down) <= 1) code = 2 + down;
+  }
+  return code;
+}
+export function ghost_note(fx, slot, pl, i) {
+  const bit = 1 << (slot + GHOST_BITS), mine = pl.cr_sp[i] === SP_AZKON;
+  if (mine && pl.cr_st[i] === ST_EAT) return;
+  const code = mine && pl.cr_st[i] === ST_SEEK ? ghost_code(pl, i) : 0;
+  fx.wild_alerted = code & 2 ? fx.wild_alerted | bit : fx.wild_alerted & ~bit;
+  if (mine) fx.wild_eating = code & 1 ? fx.wild_eating | bit : fx.wild_eating & ~bit;
+}
+
+// The fruit's row of the eater of slot `slot` less hers (-1 to 1) plus 2: 0 when none is kept.
+export const ghost_of = (fx, slot) => ((fx.wild_eating >>> (slot + GHOST_BITS)) & 1) + 2 * ((fx.wild_alerted >>> (slot + GHOST_BITS)) & 1);
+
+// eat_note and ghost_note for creature i of slot `slot` (wild_sync).
+export function eat_marks(fx, slot, game, i, now) {
+  const pl = game_here(game);
+  eat_note(fx, slot, eating_of(pl, game, i), now, drink_up(pl, i));
+  ghost_note(fx, slot, pl, i);
+}
+
+// The species whose eat, alert or shake poses show (the Untuva, the Tuikis and the Azkon only eat and sleep).
+const WILD_ACT_SPECIES = [SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON];
+
+// Her eat frame, and for an Azkon with a fruit beside her the lean toward it; her fruit shows from her first eat frame through the bite.
+function eat_pose(pose, sp, now) {
+  pose.eat = eat_frame(pose, pose.eat_at, now);
+  if (sp !== SP_AZKON || pose.ghost === 0) return;
+  eat_lean(pose, pose.eat_at, now);
+  if (pose.eat > EAT_BITE) pose.ghost = 0;
+}
 
 // Sets pose.eat, pose.alert and pose.shake (and takes the jiggle away from a shake) of creature i, whose pose.game, pose.frame and
 // pose.motion and pose.eat_at (when she began to eat) are set; `since` is when she became alert (-1 when she is not).
@@ -130,8 +169,8 @@ export function wild_acts(pose, game, i, since, now) {
   const sp = pl.cr_sp[i];
   if (pose.game !== 1 || !WILD_ACT_SPECIES.includes(sp)) return;
   if (drinking_of(pl, i)) drink_frame(pose, pose.eat_at, now);
-  else if (eating_of(pl, game, i)) pose.eat = eat_frame(pose, pose.eat_at, now);
-  else if (sp !== SP_LOIKA) return;   // the Untuva and the Tuikis have eat and sleep frames; their other poses keep their idle
+  else if (eating_of(pl, game, i)) eat_pose(pose, sp, now);
+  else if (sp !== SP_LOIKA) return;   // the Untuva, the Tuikis and the Azkon have eat and sleep frames; their other poses keep their idle
   else if (pl.cr_st[i] === ST_ALERT && since >= 0) pose.alert = alert_of(pose, since, now);
   else if (pose.motion !== 0 && wild_motion(pl, i) === MOTION_SHAKE) {
     pose.shake = Math.floor(now / WILD_SHAKE_MS) % CREATURE_SHAKE_FRAMES;
