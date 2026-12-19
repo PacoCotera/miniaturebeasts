@@ -44,7 +44,7 @@ import { screen_root, message_rect } from './ui/screen.mjs';
 import { screen_up, SCREEN_MAP, SCREEN_FIELD } from './main-screen.mjs';
 import { end_tally_probe } from './ui/end.mjs';
 import { pod_image } from './main-load.mjs';
-import { platform_samples } from './platform/audio.mjs';
+import { platform_samples, platform_audio_running } from './platform/audio.mjs';
 import { platform_mute_bind } from './platform/mute.mjs';
 import { station_sound_muted } from './platform/station-sound.mjs';
 import { platform_element, platform_random } from './platform/browser.mjs';
@@ -59,11 +59,15 @@ export const fxs = {
   beat_was: 0,      // 1 if a Loika was making a beat at the last frame (the view draws once more when it ends)
   ring_on: 0,       // 1 while the last picture drew the carry ring (fx_screen sets it): its dash crawls on the clock
   layer: null,      // the weather's layer of the map (loaded.mapweather), bound by fx_build
+  view: () => 1,    // 1 while the Companion's tab is in view (the page binds it with fx_view_bind)
   rain_at: -1,      // when the next raindrop sounds (ms), or -1 while it is not raining where he walks
 };
 
 const tag_in = tag_in_new();   // what the wild one's name tag is asked from, filled in fx_screen
 const POSE = beat_pose_new();  // the idle beat of the creature being looked at (beat_look)
+
+// The page tells which tab is in view; rain is heard only on the Companion's.
+export function fx_view_bind(gate) { fxs.view = gate; }
 
 // The floats' chips over the screen, the mute from the Options panel.
 export function fx_build(lvgl, loaded, scene, hud) {
@@ -88,11 +92,17 @@ function walking() {
   return up === SCREEN_FIELD || up === SCREEN_MAP ? 1 : 0;
 }
 
+// 1 while rain at his column is heard: he walks, it rains there, a key has started the audio, the Companion's tab is in view.
+function rain_heard(game) {
+  const here = (game.phase === PHASE_PLACE || game.phase === PHASE_MAP) && weather_rain(game.weather, game.cell % MAP_W);
+  return walking() === 1 && here && platform_audio_running() === 1 && fxs.view() === 1 ? 1 : 0;
+}
+
 // Rain at his column makes a drop now and then, 200 to 600 ms apart, of a pitch 900 to 1600 Hz. The gaps and the pitches come from the
-// page's own random, never the game's seeded one, so a replay stays the same. Silent while it is not raining there or he is not walking.
+// page's own random, never the game's seeded one, so a replay stays the same. Silent while it is not raining there, he is not walking,
+// no key has started the audio yet, or the Station's tab is in view.
 function rain_drops(game, now) {
-  const rain = walking() === 1 && (game.phase === PHASE_PLACE || game.phase === PHASE_MAP) && weather_rain(game.weather, game.cell % MAP_W);
-  if (!rain) { fxs.rain_at = -1; return; }
+  if (rain_heard(game) === 0) { fxs.rain_at = -1; return; }
   if (fxs.rain_at >= 0 && now >= fxs.rain_at) sound_drop(fxs.snd, RAIN_DROP_HZ + Math.floor(platform_random() * RAIN_DROP_SPAN));
   if (fxs.rain_at < 0 || now >= fxs.rain_at) fxs.rain_at = now + RAIN_GAP_MIN_MS + Math.floor(platform_random() * RAIN_GAP_SPAN_MS);
 }

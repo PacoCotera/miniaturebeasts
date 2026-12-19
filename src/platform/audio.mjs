@@ -4,21 +4,34 @@
 let ac = null;
 const buffers = new Map();   // the AudioBuffer of each PCM, made once
 
+// The context: made only when `make` is 1 (a sound a key asked for), else what is there (null before the first sound).
+function context(make) {
+  if (ac === null && make === 1 && typeof AudioContext !== 'undefined') ac = new AudioContext();
+  return ac;
+}
+
+// 1 when a key has already started the audio and it is running: what the game's own sounds (the rain) wait for, so none is asked
+// before the first key and none waits on a suspended context to burst out at that key.
+export function platform_audio_running() {
+  const audio = context(0);
+  return audio !== null && audio.state === 'running' ? 1 : 0;
+}
+
 // samples: Float32Array of mono samples; rate: samples a second.
 export function platform_samples(samples, rate) {
   if (typeof AudioContext === 'undefined') return;
   try {
-    ac = ac || new AudioContext();
-    if (ac.state === 'suspended') ac.resume();
+    const audio = context(1);
+    if (audio.state === 'suspended') audio.resume();
     let buffer = buffers.get(samples);
     if (buffer === undefined) {
-      buffer = ac.createBuffer(1, samples.length, rate);
+      buffer = audio.createBuffer(1, samples.length, rate);
       buffer.copyToChannel(samples, 0);
       buffers.set(samples, buffer);
     }
-    const source = ac.createBufferSource();
+    const source = audio.createBufferSource();
     source.buffer = buffer;
-    source.connect(ac.destination);
+    source.connect(audio.destination);
     source.start();
   } catch { /* no audio on this machine: silence */ }
 }
