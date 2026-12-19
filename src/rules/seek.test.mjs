@@ -3,13 +3,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { creatures_tick } from './creatures.mjs';
-import { scene, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';
+import { scene, scene_of, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';
 import { ST_IDLE, ST_SEEK, ST_EAT, ST_FULL, TILE_KEY, SEEK_KEEP, MOMENT_ACT_EAT } from '../data/creatures.mjs';
 import { fruit_add } from '../state/fruit.mjs';
 import { once_has } from '../state/once.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
-import { MSG_MEAL_AWAY, MSG_MEAL_EATING, MSG_FED } from '../data/codes.mjs';
+import { MSG_MEAL_AWAY, MSG_MEAL_EATING, MSG_FED, MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/codes.mjs';
 import { WHERE_SIDE } from '../data/where.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { FEAT_CUP } from '../data/pieces.mjs';
+import { PART_FROM, PART_DAWN, PART_MIDDAY, PART_NIGHT } from '../data/day.mjs';
+import { cup_full } from '../state/pieces.mjs';
 
 const TUIKIS = 1;
 const UNTUVA = 2;
@@ -188,4 +192,59 @@ test('a Loika that ate once is fed the once: a second fruit the same walk says n
   play.pl.cr_fid[play.i] = play.pl.fruit.id[0];
   wait(play, 3);
   assert.equal(notes(play).filter((n) => n[0] === MSG_FED).length, first);
+});
+
+// A Tuikis `apart` tiles to his right and a cup `gap` tiles from him on the same row, full or not, at the part of day given.
+function dew(apart, gap, part = PART_DAWN, full = 1) {
+  const p = place_hand(24, 11);
+  const slot = place_hand_piece(p, 0, FEAT_CUP, 0, HIM_X + gap, HIM_Y);
+  p.fit[0].feat_full[slot] = full;
+  const play = scene_of(p);
+  play.g.spent = PART_FROM[part];
+  const i = wild(play, { id: 40, sp: TUIKIS, x: HIM_X + apart, y: HIM_Y });
+  play.g.roster.count = 1;
+  play.g.roster.id[0] = 40;
+  return { ...play, i };
+}
+
+test('a drinker comes for a full cup at dawn, drinks beside it and leaves it full', () => {
+  const play = dew(12, 5);
+  wait(play);
+  assert.equal(play.pl.cr_st[play.i], ST_SEEK);
+  assert.equal(play.pl.cr_fid[play.i], 0);
+  play.pl.cr_x[play.i] = HIM_X + 6;
+  wait(play);
+  assert.equal(play.pl.cr_st[play.i], ST_EAT);
+  assert.equal(cup_full(play.lv, play.pl.piece, 0), true, 'the cup is not emptied');
+  assert.equal(play.g.moment.acts[40], MOMENT_ACT_EAT);
+  assert.deepEqual(notes(play).map((n) => n[0]), [MSG_DREW_EATING], 'one line, and no "ate your fruit"');
+});
+
+test('a drinker leaves an empty cup, a cup at midday or at night, and a cup nearer him than the keep distance', () => {
+  for (const play of [dew(12, 5, PART_DAWN, 0), dew(12, 5, PART_MIDDAY), dew(12, 5, PART_NIGHT), dew(6, SEEK_KEEP - 1)]) {
+    wait(play);
+    assert.equal(play.pl.cr_st[play.i], ST_IDLE);
+  }
+});
+
+test('a drinker that has drunk this expedition does not come again', () => {
+  const play = dew(12, 5);
+  play.g.moment.acts[40] = MOMENT_ACT_EAT;
+  wait(play);
+  assert.equal(play.pl.cr_st[play.i], ST_IDLE);
+});
+
+test('a drinker gives the cup up when he comes within a tile of it; off the screen the line says where', () => {
+  const near = dew(8, 5);
+  near.pl.cr_st[near.i] = ST_SEEK;
+  near.pl.cr_fid[near.i] = 0;
+  near.g.x = HIM_X + 4;
+  wait(near);
+  assert.equal(near.pl.cr_st[near.i], ST_IDLE);
+  const far = dew(14, 13);
+  far.pl.cr_st[far.i] = ST_SEEK;
+  far.pl.cr_fid[far.i] = 0;
+  far.pl.cr_x[far.i] = HIM_X + 12;
+  wait(far);
+  assert.deepEqual(notes(far), [[MSG_DREW_AWAY, WHERE_SIDE + 1, 0]]);
 });

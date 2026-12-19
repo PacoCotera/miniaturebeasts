@@ -61,6 +61,7 @@ test('startled and curious wear their bubble 11 px right and 9 above her picture
   assert.deepEqual(bubbles(SP_LOIKA, ST_APPROACH, plain), [[...BUBBLE_AT, 14]]);
   assert.deepEqual(bubbles(SP_EATER, ST_SEEK, plain), [[...FRUIT_AT, 13]]);
   assert.deepEqual(bubbles(SP_LOIKA, ST_IDLE, plain), []);
+  assert.deepEqual(bubbles(SP_TUIKIS, ST_SEEK, plain), []);   // a Tuikis going to the dew takes no fruit and wears no bubble
 });
 
 test('facing left the fruit bubble sits at the mirrored mouth point', () => {

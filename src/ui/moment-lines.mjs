@@ -2,7 +2,7 @@
 // "creature" while the Station has not identified the kind. Each composer takes the status record (msg_a the kind, msg_b as codes.mjs
 // says). Joined to their codes by ui/line-table.mjs. Pure: strings in, strings out.
 import {
-  WORD_MEAL_EATING, WORD_MEAL_ATE, WORD_MEAL_AWAY, WORD_WHERE, WORD_SETTLED_PAID, WORD_SETTLED_FULL,
+  WORD_MEAL_EATING, WORD_MEAL_ATE, WORD_MEAL_AWAY, WORD_DREW_EATING, WORD_DREW_AWAY, WORD_WHERE, WORD_SETTLED_PAID, WORD_SETTLED_FULL,
 } from '../data/ease-words.mjs';
 import { WORD_ACT_TAG } from '../data/diet-words.mjs';
 import { WORD_WCR_CREATURE } from '../data/wait-words.mjs';
@@ -25,6 +25,14 @@ export function meal_ate_line(st) {
 
 export function meal_away_line(st) {
   return WORD_MEAL_AWAY + WORD_WHERE[st.msg_a];
+}
+
+export function drew_eating_line(st) {
+  return WORD_DREW_EATING[0] + kind_name(st.msg_a, st.msg_b) + WORD_DREW_EATING[1];
+}
+
+export function drew_away_line(st) {
+  return WORD_DREW_AWAY + WORD_WHERE[st.msg_a];
 }
 
 export function settled_line(st) {

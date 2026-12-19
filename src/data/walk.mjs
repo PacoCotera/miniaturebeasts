@@ -88,7 +88,6 @@ export const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 export const CALL_R = 7;
 export const CALL_D2 = 56;
 export const CALL_GAP_DEEP = 3;       // a gap tile lifts when seen land lies within 3 tiles straight behind it, outward
-export const WALK_R = 4;
 export const WALK_D2 = 18;
 export const WALK_D2_HIGH = 39;            // raised land: WALK_R_HIGH 6, the limit (6 + .3) squared floored
 export const EXPLORED_PERCENT = 60;   // a place is explored when this share of its walkable ground is seen

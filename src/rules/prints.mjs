@@ -27,7 +27,7 @@ import {
 import { night_read_has, night_read_add, night_rec_set, night_is_named } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
-import { day_part } from '../state/night.mjs';
+import { day_part, dew_lies } from '../state/night.mjs';
 import { book_from } from '../state/book.mjs';
 import { cheb } from './cheb.mjs';
 import { doings_new, haunts_slot, haunts_stand, way_nearest } from './haunts.mjs';
@@ -65,11 +65,6 @@ function same_site(first, second) {
 function haunt_at(game, part) {
   const slot = haunts_slot(DOINGS, PRINT_RT[part]);
   return game_here(game).cr_hs[WORK.creature * SLOT_N + slot];
-}
-
-// The dew lies from the start of dusk to the end of the morning.
-function dew_lies(part) {
-  return part >= PART_DUSK || part <= PART_MORNING ? 1 : 0;
 }
 
 // Does a set piece (a bush, a slab, a pod's place; not a mark) stand on the tile.
