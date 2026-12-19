@@ -63,7 +63,7 @@ export function enter(h, o = {}) {
 export function endMeet(h) { if (h.ui.meet != null) { h.ui.meet = null; return true; } return false; }
 
 // `target`: resident | name | species | plate.<i> | door | portrait | cross | wild | tile.<mibi id>.
-export function intent(h, target, verb) {
+export function intent(h, target, verb, first = false) {
   const a = h.ui.hab;
   // ✓ on another mibi's tile makes her the one up close; her menu is then reached from the ring as the first one's
   if (verb === "confirm" && target.startsWith("tile.")) {
@@ -78,6 +78,7 @@ export function intent(h, target, verb) {
   }
   if (verb !== "confirm") return;
   if (a.care && target === "resident") return;   // a care moment: a tap or ✓ on her does nothing; staying with her (a hold) is its act
+  if (first && (target === "door" || target === "portrait" || target === "cross" || target === "wild")) { a.f = target; return; }   // a first tap on a module only rings it; a second on the ringed module acts
   const meet = h.ui.meet != null && String(h.ui.meet) === String(m.id); endMeet(h);
   a.f = target;
   if (target === "resident" || target.startsWith("tile.")) {
