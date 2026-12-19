@@ -368,7 +368,8 @@ function gridBlock(model, spec, text, mibi, place) {
     areas.push({ id: "row." + index, rect: [layout.halves[one.col], baseOf(one.line) + dy, layout.w, height + (one.span - 1) * pitch] });
   });
   const box = row && {
-    x: layout.halves[row.col] - ring.pad, y: baseOf(row.line) + ring.dy, w: layout.w, h: ring.h + (row.span - 1) * pitch, radius: ring.radius
+    x: layout.halves[row.col] - ring.pad, y: baseOf(row.line) + ring.dy, w: layout.w,
+    h: ring.h + (row.span - 1) * pitch, radius: ring.radius
   };
   return { foot: row ? row.foot : "", ring: box || null };
 }
