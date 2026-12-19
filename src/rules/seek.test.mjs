@@ -8,7 +8,8 @@ import { ST_IDLE, ST_SEEK, ST_EAT, ST_FULL, TILE_KEY, SEEK_KEEP, MOMENT_ACT_EAT 
 import { fruit_add } from '../state/fruit.mjs';
 import { once_has } from '../state/once.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
-import { MSG_MEAL_AWAY, MSG_MEAL_EATING, MSG_FED, MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/codes.mjs';
+import { MSG_MEAL_AWAY, MSG_MEAL_EATING, MSG_FED } from '../data/codes.mjs';
+import { MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/ease.mjs';
 import { WHERE_SIDE } from '../data/where.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';

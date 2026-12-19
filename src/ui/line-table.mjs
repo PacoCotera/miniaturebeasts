@@ -25,10 +25,11 @@ import {
   MSG_REFUSE_DEW, MSG_REFUSE_CHARGE, MSG_REFUSE_TUFT, MSG_TOOK_CHARGE, MSG_TOOK_ESSENCE, MSG_READ_MARK, MSG_MARK_FULL, MSG_PRESS_NO_ROOM,
   MSG_PRESS_LOST, MSG_STONE_KEEPS,
   MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN, MSG_DARK_GOES, MSG_DARK_REFUSE, MSG_SKULL_LIES, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST,
-  MSG_EASE_SAY, MSG_BEAT_SAY, MSG_MEAL_EATING, MSG_MEAL_ATE, MSG_MEAL_AWAY, MSG_DREW_EATING, MSG_DREW_AWAY, MSG_SETTLED,
+  MSG_EASE_SAY, MSG_BEAT_SAY, MSG_MEAL_EATING, MSG_MEAL_ATE, MSG_MEAL_AWAY, MSG_SETTLED,
   MSG_TEACH_FRUIT, MSG_NEW_WORLD, CHECK_READ_PRINTS, MSG_TEACH_GO, MSG_HAB_NOTE, MSG_KEPT, MSG_BRING_FRUIT,
   MSG_TEACH_END, MSG_TEACH_STONE, MSG_TEACH_STRIKE, CHECK_KEEP, CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_UNKNOWN, CHECK_BRING_FRUIT,
 } from '../data/codes.mjs';
+import { MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/ease.mjs';
 import { WORD_PRINTS_READ } from '../data/prints-words.mjs';
 import { meal_eating_line, meal_ate_line, meal_away_line, drew_eating_line, drew_away_line, settled_line } from './moment-lines.mjs';
 import { habit_tell_line, habit_beat_line, habit_lost_line, habit_note_line, ease_say_line } from './habit-lines.mjs';
