@@ -23,7 +23,7 @@ import { station_keys_style, companion_keys_dress, station_keys_dress } from './
 import { fit_open, frame_fit } from './platform/frame-fit.mjs';
 import { station_sound_view, station_sound_screen, station_sound_watch, station_sound_key } from './platform/station-sound.mjs';
 import { tap_open } from './main-tap.mjs';
-import { link_open, link_ended, link_dock, link_lift, link_read, link_reconcile, link_note } from './main-dock.mjs';
+import { link_open, link_ended, link_dock, link_lift, link_read, link_reconcile, link_note, link_sign } from './main-dock.mjs';
 
 const page = { root: '', present: 0, play: null, changed: null, save_text: null, notice: '', waking: 0 };
 fit_open();   // the frame is sized from the first paint, before the game is in play (the boot screens stand in it)
@@ -158,7 +158,7 @@ function station_attach(url) {
     platform_element('st-frame'), url,
     {
       caddy: station_caddy, notice: (text) => { page.notice = text; page_sync(); }, screen: station_sound_screen, sound: fx_station_sound,
-      wake: station_wake, woke: platform_reload, wakeCancel: station_wake_cancel
+      wake: station_wake, woke: platform_reload, wakeCancel: station_wake_cancel, sleep: link_sign
     }
   );
   frame_on_storage(key, station_read);

@@ -3,8 +3,9 @@
 // of a sleeping realm
 // that wakes, `mb-wake`, `mb-wake-done` and `mb-wake-cancel`, answered by `mb-wake-answer`). The Station is a device
 // of its own: its pointer events are the frame's own, and its own key tray (station-keys.mjs) speaks to it through frame_key. From the play
-// page's shell (play/src/shell.mjs, commit f901589) without the Caddy service: the page senses the cradle itself, and every `mb-sleep` is
-// answered "not seated" so no request waits.
+// page's shell (play/src/shell.mjs, commit f901589) without the Caddy service: the page senses the cradle itself. Of the `mb-sleep` asks
+// only the file's (op "file": the Companion signs the realm file the Station took out) is answered, by the page (on.sleep); every other
+// is answered "lifted" so no request waits.
 // Both ends check the origin and the source, as the Station does (station/src/main.mjs). It knows nothing of the game: main hands it what
 // to say and takes what the Station says. Not C-shaped, never ported (the device has a link in its place).
 import { fit_on } from './frame-fit.mjs';
@@ -44,9 +45,19 @@ const WORDS = {
   'mb-wake-done': () => st.on.woke(),
   'mb-wake-cancel': () => st.on.wakeCancel(),
   'mb-notice': (message) => st.on.notice(String(message.text || '').slice(0, 120)),
-  // nothing here puts a realm to sleep: the Station shows its own dimmed state
-  'mb-sleep': (message) => post({ t: 'mb-sleep-ack', nonce: message.nonce, op: message.op, ok: false, why: 'lifted' }),
+  'mb-sleep': (message) => sleep_heard(message),
 };
+
+// The Station's ask: the one op "file" goes to the page (on.sleep); anything else, or a page with no answer, is "lifted".
+async function sleep_heard(message) {
+  let answer = { ok: false, why: 'lifted' };
+  try {
+    if (message.op === 'file' && st.on.sleep) answer = await st.on.sleep(String(message.signed || ''));
+  } catch {
+    answer = { ok: false, why: 'error' };
+  }
+  post({ t: 'mb-sleep-ack', nonce: message.nonce, op: message.op, ok: answer.ok === true, why: answer.why, sig: answer.sig });
+}
 
 // The Companion's save is written as the Station asked: the Station may go on.
 export function frame_wake_answer() {
@@ -80,7 +91,8 @@ export async function frame_present(url) {
   try { return (await fetch(url, { method: 'HEAD' })).ok; } catch { return false; }
 }
 
-// Opens the frame `frame` on `url` (inside the page's window for it). on = { caddy(m), notice(text), screen(name), sound(name) }.
+// Opens the frame `frame` on `url` (inside the page's window for it).
+// on = { caddy(m), notice(text), screen(name), sound(name), sleep(signed) -> Promise<{ ok, sig?, why? }> }.
 export function frame_open(frame, url, on) {
   st.frame = frame;
   st.origin = window.location.origin;
@@ -95,9 +107,9 @@ export function frame_open(frame, url, on) {
 }
 
 // The Dock control's word to the Station: docked (want 1) or lifted (want 0), and who docked. keys_elsewhere: the keys are not on the
-// Station while it docks (the page's own seat).
-export function frame_dock(want, keys_elsewhere, id, name) {
-  post({ t: 'mb-dock', want: want === 1, keysElsewhere: keys_elsewhere === 1, companion: { id, name, pub: null } });
+// Station while it docks (the page's own seat). pub: the Companion's signing key (station-sign.mjs), null until the browser has made it.
+export function frame_dock(want, keys_elsewhere, id, name, pub = null) {
+  post({ t: 'mb-dock', want: want === 1, keysElsewhere: keys_elsewhere === 1, companion: { id, name, pub } });
 }
 
 // A key of the Station's own tray: the keyboard's key going down or up on the Station's window, as the live page's tray fires it; the

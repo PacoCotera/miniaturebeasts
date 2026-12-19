@@ -1,0 +1,19 @@
+// link_reconcile after a page reload: the Station already says docked and the page's seat is docked, but the dock word was not said in
+// this visit. It counts as said, so the Companion signs the realm file (link_sign) and does not answer "lifted".
+// Run: node --test src/main-dock.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+const kept = new Map();
+globalThis.window = { localStorage: { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => { kept.set(k, v); } } };
+const { link_open, link_reconcile, link_sign } = await import('./main-dock.mjs');
+
+test('a reload while docked: the Station agrees, the page counts the word as said', async () => {
+  link_open('{"format":0}');
+  assert.deepEqual(await link_sign('MBR1\n{}'), { ok: false, why: 'lifted' });
+  link_reconcile({ dock: { seated: 0 } }, true);   // the Station says docked, the seat is lifted: told, not signed for
+  assert.deepEqual(await link_sign('MBR1\n{}'), { ok: false, why: 'lifted' });
+  link_reconcile({ dock: { seated: 1 } }, true);   // the reload case: both docked, nothing said yet in this visit
+  const answer = await link_sign('MBR1\n{}');
+  assert.notEqual(answer.why, 'lifted');
+});

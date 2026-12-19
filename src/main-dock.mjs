@@ -11,6 +11,7 @@ import {
   station_open, station_offer, station_poll, OLD_WROTE, OLD_HELD_NEWER, OLD_HELD_BROKEN, OLD_FAILED
 } from './platform/station-old.mjs';
 import { frame_dock } from './platform/station-frame.mjs';
+import { sign_key, sign_file } from './platform/station-sign.mjs';
 import { platform_store_get, platform_store_set, platform_wall, platform_random } from './platform/browser.mjs';
 
 // the staged Station's keys (tools/stage-station.sh renames every `mb-` key of the copy): on the live hostname
@@ -23,7 +24,9 @@ const NOTES = {
   [OLD_FAILED]: 'The browser would not keep the dock\'s save: the dock goes on in this visit only.',
 };
 
-const link = { ad: null, out: dock_out_new(), inn: dock_in_new(), posted: -1, note: '', save_text: null };
+const link = {
+  ad: null, out: dock_out_new(), inn: dock_in_new(), posted: -1, note: '', save_text: null, key: null, keying: null, elsewhere: 1
+};
 
 // The browser's storage as the adapter asks for it: a write that fails throws, as the adapter expects.
 const store = {
@@ -36,7 +39,27 @@ const store = {
 export function link_open(save_text) {
   link.save_text = save_text;
   link.ad = station_open(store, STATION_KEY_PREFIX, platform_wall, platform_random);
+  // The Companion's signing key (station-sign.mjs): made once for this id. Its pub goes to the Station in the dock word; the first dock
+  // may come before it is made, so it is said
+  // again as soon as it is.
+  link.keying = sign_key(link.ad.id).then((key) => {
+    link.key = key;
+    if (key !== null && link.posted === 1) tell(1);
+    return key;
+  });
   return link.ad.keys.save(link.ad.id);
+}
+
+// The word to the Station's frame: docked (want 1) or lifted (0), with the Companion's key once there is one.
+function tell(want, keys_elsewhere = link.elsewhere) {
+  link.elsewhere = keys_elsewhere;
+  frame_dock(want, keys_elsewhere, link.ad.id, COMPANION_NAME, link.key === null ? null : link.key.pub);
+}
+
+// The Station asks the Companion to sign the realm file it took out (station-frame.mjs on.sleep): only while the Companion is docked.
+export async function link_sign(signed) {
+  if (link.ad === null || link.posted !== 1) return { ok: false, why: 'lifted' };
+  return sign_file(await link.keying, link.ad.id, signed);
 }
 
 // The line the page says about the dock beside the screen ('' when all is well).
@@ -63,7 +86,7 @@ function offer(game) {
 export function link_dock(game, keys_elsewhere) {
   if (dock_seat(game) === 0) return 0;
   offer(game);
-  frame_dock(1, keys_elsewhere, link.ad.id, COMPANION_NAME);
+  tell(1, keys_elsewhere);
   link.posted = 1;
   return 1;
 }
@@ -80,7 +103,7 @@ export function link_lift(game, keys_elsewhere) {
   if (link.ad !== null) station_poll(link.ad, link.inn);
   if (dock_lift(game) === 0) return 0;
   dock_plan_take(game, link.inn);
-  frame_dock(0, keys_elsewhere, link.ad.id, COMPANION_NAME);
+  tell(0, keys_elsewhere);
   link.posted = 0;
   return 1;
 }
@@ -106,7 +129,15 @@ export function link_read(game) {
 // (once for each seat, so a Station that cannot dock is not asked in a loop).
 export function link_reconcile(game, station_docked) {
   const want = game.dock.seated;
-  if ((station_docked ? 1 : 0) === want || link.posted === want) return;
-  frame_dock(want, 1, link.ad.id, COMPANION_NAME);
+  if ((station_docked ? 1 : 0) === want) {
+    // After a reload the Station already agrees: the word was not said in this visit, so count it as said (with the key, if there is one).
+    if (want === 1 && link.posted !== 1) {
+      link.posted = 1;
+      if (link.key !== null) tell(1);
+    }
+    return;
+  }
+  if (link.posted === want) return;
+  tell(want, 1);
   link.posted = want;
 }
