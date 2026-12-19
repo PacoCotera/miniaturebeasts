@@ -7,7 +7,7 @@ import { game_here, game_set_phase } from '../state/game.mjs';
 import { game_told_put } from '../state/creature-routine.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { night_fed_add, night_rec_set } from '../state/night.mjs';
-import { REC_NOTED, GOT_COAT, GOT_FACE, GOT_PLACE } from '../data/habit.mjs';
+import { REC_NOTED, GOT_FACE, GOT_PLACE } from '../data/habit.mjs';
 import { MSG_HAB_TELL } from '../data/codes.mjs';
 import { game_new, game_set_pos, game_set_facing, game_seen_lift } from '../state/game.mjs';
 import { game_cr_add } from '../state/creature.mjs';
@@ -59,12 +59,12 @@ test('her habit playing, not noted: the line is hers off the screen; a fed Loika
   assert.equal(follow_best(g), 41);
   night_fed_add(g.night, 40);
   g.her.follow = 40;
-  assert.equal(follow_best(g), 41);   // a fed one holds the line, and the told one's habit still takes it while it plays
-  night_rec_set(g.night, 41, 1, REC_NOTED | GOT_COAT);
-  assert.equal(follow_best(g), 41);   // noted before, with a square still to learn: still hers
+  assert.equal(follow_best(g), 40);   // a fed one he follows keeps the line against another Loika's tell (her pod is not taken)
   night_rec_set(g.night, 41, 1, GOT_FACE | GOT_PLACE);
-  assert.equal(follow_best(g), 40);   // every square learned: the line is as it was
+  assert.equal(follow_best(g), 40);
   night_rec_set(g.night, 41, 1, 0);
+  g.her.follow = 41;
+  assert.equal(follow_best(g), 41);   // her own tell comes first
 });
 
 test('the tell line makes her tile the one the last-seen line reads; the line goes back to the one he followed when her habit ends', () => {
@@ -131,7 +131,7 @@ test('tell_away: no "keep still" is dropped while a Loika whose habit plays is i
   assert.equal(follow_tell_away(g, MSG_HAB_TELL), 1);
 });
 
-test('a tell does not take the line from an unfed Loika in the picture; it does once she is fed or has left the picture', () => {
+test('a tell does not take the line from an unfed Loika in the picture; it does once she has left the picture; a fed one keeps it', () => {
   const g = game_new();
   game_set_phase(g, PHASE_PLACE);
   game_set_pos(g, 4, 4);
@@ -150,8 +150,8 @@ test('a tell does not take the line from an unfed Loika in the picture; it does 
   game_here(g).cr_x[0] = 6;
   game_here(g).cr_y[0] = 4;
   assert.equal(follow_best(g), 40);
-  night_fed_add(g.night, 40);   // fed: the tell takes it
-  assert.equal(follow_best(g), 41);
+  night_fed_add(g.night, 40);   // fed: her line is never displaced by another's tell
+  assert.equal(follow_best(g), 40);
 });
 
 test('by night a tell takes the line as before, an unfed Loika in the picture or not', () => {

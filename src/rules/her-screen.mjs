@@ -1,6 +1,7 @@
-// The Loika the screen names (the reference's screenLoika, in a place): the named one he faces if she is in sight, else the nearest named
-// one he sees within ten tiles (the first of the list on a tie), else none (-1). The field menu's first row, "<name> · her page", and the
-// bottom line's "<name> · a wild Loika" are hers. Reads the game; writes nothing.
+// The Loika the screen names (the reference's screenLoika, in a place): the named one he faces if she is in sight, else the Loika he
+// follows when she was fed today and is in sight, else the nearest named one he sees within ten tiles (the first of the list on a tie),
+// else none (-1). The field menu's first row, "<name> · her page", and the bottom line's "<name> · a wild Loika" are hers.
+// Reads the game; writes nothing.
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
@@ -42,9 +43,23 @@ function nearest_her(game, here, lv) {
   return best;
 }
 
+// The Loika he follows when she was fed today and is in his sight (the line is hers), else -1.
+function followed_fed(game, here, lv) {
+  const id = game.her.follow;
+  if (id < 0 || game.night.fed[id] === 0) return -1;
+  for (let i = 0; i < here.cr_n; i++) {
+    if (here.cr_id[i] !== id) continue;
+    if (!nameable(game, here, i) || sight_reaches(game, here.cr_x[i], here.cr_y[i]) !== 1) return -1;
+    return lv && !seen_is_seen(game, lv, here.cr_x[i], here.cr_y[i]) ? -1 : id;
+  }
+  return -1;
+}
+
 export function her_screen(game, lv = null) {
   if (game.phase !== PHASE_PLACE || game.slot < 0) return -1;
   const here = game.place[game.slot];
   const faced = faced_her(game, here, game.x + DIR_DX[game.facing], game.y + DIR_DY[game.facing]);
-  return faced >= 0 ? faced : nearest_her(game, here, lv);
+  if (faced >= 0) return faced;
+  const followed = followed_fed(game, here, lv);
+  return followed >= 0 ? followed : nearest_her(game, here, lv);
 }

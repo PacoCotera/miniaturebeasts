@@ -21,6 +21,7 @@ import { GROUND_CAVE } from '../data/hold.mjs';
 import { game_here, game_note_add, game_press_start } from '../state/game.mjs';
 import { game_note_top } from '../state/note-say.mjs';
 import { strike_is_waiting } from '../state/strike.mjs';
+import { strike_stray_waits_on_him } from './strike.mjs';
 import { rest_begin, rest_end } from '../state/rest.mjs';
 import { end_can_send } from '../state/hold.mjs';
 import { day_part } from '../state/night.mjs';
@@ -31,7 +32,7 @@ import { sight_reaches } from './sight.mjs';
 import { note_take, note_pending } from './note.mjs';
 import { wait_light } from './wait.mjs';
 import { feed_takes, feed_give } from './feed.mjs';
-import { follow_take } from './follow.mjs';
+import { follow_take, follow_bed_here } from './follow.mjs';
 import { day_spend } from './day.mjs';
 
 // The ids of the creatures in a tell or a habit before a wait, in the place's order (the reference joins them into a text and compares).
@@ -39,14 +40,27 @@ const tell_ids = new Int16Array(CR_MAX);
 let tell_count = 0;
 
 // What was true before the wait: her ease when the hold began, the rain over the place, the part of day, the plates held, and whether the
-// hold is the beat of a habit to watch.
-const before = { ease: 0, rain: 0, part: 0, plates: 0, watching: 0, tells: 0 };
+// hold is the beat of a habit to watch. `bed` is the Loika whose bed line shows when the hold began (-1: none): then her events end the
+// hold, not another creature's tell or the rain; `bed_ease` is her ease.
+const before = { ease: 0, rain: 0, part: 0, plates: 0, watching: 0, tells: 0, bed: -1, bed_ease: 0 };
+
+// Does the tell of creature `i` count for the hold: any in sight, or only the one whose bed line shows.
+function tell_counts(game, place, i) {
+  if (ST_TELLS[place.cr_st[i]] === 0 || sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 0) return false;
+  return before.bed < 0 || place.cr_id[i] === before.bed;
+}
+
+// The place's slot of the Loika `id`, or -1.
+function slot_of(place, id) {
+  for (let i = 0; i < place.cr_n; i++) if (place.cr_id[i] === id) return i;
+  return -1;
+}
 
 function tells_take(game) {
   const place = game_here(game);
   tell_count = 0;
   for (let i = 0; i < place.cr_n; i++) {
-    if (ST_TELLS[place.cr_st[i]] === 0 || sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 0) continue;
+    if (!tell_counts(game, place, i)) continue;
     tell_ids[tell_count] = place.cr_id[i];
     tell_count += 1;
   }
@@ -56,7 +70,7 @@ function tells_changed(game) {
   const place = game_here(game);
   let at = 0;
   for (let i = 0; i < place.cr_n; i++) {
-    if (ST_TELLS[place.cr_st[i]] === 0 || sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 0) continue;
+    if (!tell_counts(game, place, i)) continue;
     if (at >= tell_count || tell_ids[at] !== place.cr_id[i]) return 1;
     at += 1;
   }
@@ -82,18 +96,33 @@ export function habit_to_watch(game, i) {
 }
 
 // The stops of a hold at camp only, after the part's: a strike waits to land (the place's, the map's or a stray), a plate was lost.
-function rest_stop(game) {
-  if (strike_is_waiting(game.strike, game.cell, 1) === 1) return KEEP_WARN;
+function camp_stop(game, lv) {
+  // at her bed line only a strike that lands on him stops it (a place's warned one only charges a stone)
+  const warned = before.bed >= 0 ? strike_stray_waits_on_him(game, lv) === 1 : strike_is_waiting(game.strike, game.cell, 1) === 1;
+  if (warned) return KEEP_WARN;
   return game.dock.exp_shield < before.plates ? KEEP_PLATE : -1;
+}
+
+// The ease of the creature the hold is on (`i`, -1 for none) or of the Loika whose bed line shows is not what it was when the hold began.
+function ease_changed(game, i) {
+  const place = game_here(game);
+  if (i >= 0 && place.cr_ease[i] !== before.ease) return true;
+  const her = before.bed >= 0 ? slot_of(place, before.bed) : -1;
+  return her >= 0 && place.cr_ease[her] !== before.bed_ease;
+}
+
+// A tell line was shown in the wait: anyone's, or at her bed line only hers.
+function tell_line_shown(game) {
+  return game.tells_made !== before.tells && (before.bed < 0 || game.told.has(before.bed));
 }
 
 // The stop after a wait, in the reference's order, or -1 to go on. Her ease is looked at only when the hold is on one.
 function keep_stop(game, lv, i) {
-  if (i >= 0 && game_here(game).cr_ease[i] !== before.ease) return KEEP_EASE;
-  if (tells_changed(game) === 1 || game.tells_made !== before.tells) return KEEP_TELL;   // a creature's tell, or a habit's tell line shown
-  if (rain_now(game, lv) !== before.rain) return KEEP_WEATHER;
+  if (ease_changed(game, i)) return KEEP_EASE;
+  if (tells_changed(game) === 1 || tell_line_shown(game)) return KEEP_TELL;   // a creature's tell, or a habit's tell line shown
+  if (before.bed < 0 && rain_now(game, lv) !== before.rain) return KEEP_WEATHER;
   if (day_part(game.spent) !== before.part) return KEEP_PART;
-  return game.rest.on === 1 ? rest_stop(game) : -1;
+  return game.rest.on === 1 ? camp_stop(game, lv) : -1;
 }
 
 // The light a rest at camp still has to run.
@@ -106,6 +135,9 @@ function rest_left(game) {
 function keep_waits(game, lv, places, i, offered) {
   const max = game.rest.on === 1 ? Math.min(KEEP_MAX, rest_left(game)) : KEEP_MAX;
   before.ease = i >= 0 ? game_here(game).cr_ease[i] : 0;
+  before.bed = follow_bed_here(game, lv);
+  const her = before.bed >= 0 ? slot_of(game_here(game), before.bed) : -1;
+  before.bed_ease = her >= 0 ? game_here(game).cr_ease[her] : 0;
   for (let count = 0; count < max; count++) {
     before.rain = rain_now(game, lv);
     before.part = day_part(game.spent);

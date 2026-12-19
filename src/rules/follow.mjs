@@ -9,6 +9,8 @@ import { PLACE_RECS, PHASE_PLACE } from '../data/expedition.mjs';
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { feed_sees } from './feed.mjs';
 import { cheb } from './cheb.mjs';
+import { bed_near } from './bed.mjs';
+import { target_place } from '../state/map-target.mjs';
 import { HAB_NONE, GOT_COAT, GOT_FACE, GOT_PLACE, TELL_RANGE } from '../data/habit.mjs';
 import { MSG_HAB_TELL } from '../data/codes.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -135,6 +137,20 @@ export function follow_told_tile(game, id) {
   return -1;
 }
 
+const bed_pod = { cell: 0, row: 0 };
+
+// The Loika whose bed line the top line shows ("Her bed is near": fed today, her pod not lying, he within two tiles of her bed, no map
+// target or pod in the Case before it), else -1. The one test the check button and the hold's stops share with the line (status.mjs).
+export function follow_bed_here(game, lv) {
+  if (game.phase !== PHASE_PLACE || game.hold.pod_n > 0 || target_place(game) >= 0) return -1;
+  const id = follow_best(game, lv);
+  if (id < 0 || game.night.fed[id] === 0 || follow_told_tile(game, id) >= 0 || follow_pod_of(game, id, bed_pod) === 1) return -1;
+  return bed_near(game, id) === 1 ? id : -1;
+}
+
+// How close, in tiles, an unfed Loika in sight stands to take the line from a kept one that is out of sight (follow_beside).
+const BESIDE_TILES = 3;
+
 // The Loika the goal follows: her id, or -1 when none is met (or all met have gone home). A sleeper in her pod comes first, and a fed
 // Loika he follows while her pod is not taken (her line is never displaced). Then the one whose habit plays (follow_told), unless an
 // unfed Loika in the picture holds the line: it stays hers (to feed her, or the fruit line for
@@ -147,17 +163,33 @@ export function follow_best(game, lv = null) {
   if (sleeper >= 0) return sleeper;
   const holder = follow_holder(game, lv);
   const told = follow_told(game);
+  if (told >= 0 && told !== holder && holder >= 0 && fed_keeps(game, holder)) return holder;
   if (told >= 0 && !(day_is_light(game.spent) && holder >= 0 && follow_on_screen(game, holder) === 1)) return told;
   return holder;
 }
 
 // The Loika that holds the line when no tell takes it.
 function follow_holder(game, lv) {
+  const beside = follow_beside(game);
+  if (beside >= 0) return beside;
   const kept = follow_kept(game, game.her.follow, lv);
   if (kept === 1) return game.her.follow;
   const seen = follow_screen(game);
   if (seen >= 0) return seen;
   return follow_old(game);
+}
+
+// With fruit in hand, the unfed named Loika in sight within BESIDE_TILES takes the line from the one he follows when she is unfed and not
+// in sight (kept only by being heard or last seen); a fed one keeps her line. -1 for none.
+function follow_beside(game) {
+  const id = game.her.follow;
+  if (game.carry <= 0 || (id >= 0 && (game.night.fed[id] !== 0 || follow_on_screen(game, id) === 1))) return -1;
+  return follow_nearest(game, beside_is);
+}
+
+// Is creature `i` a named unfed Loika in sight within BESIDE_TILES of him?
+function beside_is(game, pl, i) {
+  return screen_is(game, pl, i) === 1 && cheb(pl.cr_x[i], pl.cr_y[i], game.x, game.y) <= BESIDE_TILES ? 1 : 0;
 }
 
 // The old rule: the one he follows if not gone home, else the first he met that has not.
@@ -205,12 +237,17 @@ function pod_in_case(game, id) {
   return false;
 }
 
+// Was Loika `id` fed today with her pod not yet taken and she not gone home: her line is never displaced.
+function fed_keeps(game, id) {
+  return game.night.fed[id] !== 0 && game.night.home[id] === 0 && !pod_in_case(game, id);
+}
+
 // Does the Loika he follows (`now`) keep the line against the unfed Loika `id`: she was fed today and her pod is not yet taken, or he holds
 // fruit and she is unfed and kept (follow_kept): until she is fed or the fruit is gone.
 function follow_holds(game, now, id) {
   const night = game.night;
   if (now < 0 || now === id || night.fed[id] !== 0) return false;
-  if (night.fed[now] !== 0) return night.home[now] === 0 && !pod_in_case(game, now);
+  if (night.fed[now] !== 0) return fed_keeps(game, now);
   return game.carry > 0 && follow_kept(game, now) === 1;
 }
 

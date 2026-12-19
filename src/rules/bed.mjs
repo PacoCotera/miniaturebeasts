@@ -5,6 +5,7 @@
 import { SLOT_BED, SLOT_N, NO_SITE } from '../data/creatures.mjs';
 import { HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
 import { DAY_PART_N, PART_NIGHT } from '../data/day.mjs';
+import { cheb } from './cheb.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 
 // The bed's side of him, as the fed line says it: the way of the longer of the two distances (south or east on a tie, as book_from).
@@ -34,6 +35,12 @@ export function haunt_tile(lv, pl, i) {
 export function bed_kept(game, id) {
   const at = id * DAY_PART_N + PART_NIGHT;
   return game.her.keep_k[at] === HINT_BED ? game.her.keep_y[at] * 256 + game.her.keep_x[at] : -1;
+}
+
+// Is he within two tiles of the bed her page keeps for Loika `id`, in the place he is in? (The fed line says "Her bed is near" then.)
+export function bed_near(game, id) {
+  const bed = bed_kept(game, id);
+  return bed >= 0 && game.her.keep_cell[id] === game.cell && cheb(bed & 255, bed >> 8, game.x, game.y) <= 2 ? 1 : 0;
 }
 
 // The fed line's number for a bed: 1 + the kind of the haunt's word * 4 + the side of (from_x, from_y),
