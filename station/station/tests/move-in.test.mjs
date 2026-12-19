@@ -9,6 +9,7 @@ import { bringIn, saveOf } from "../src/bringin.mjs";
 import { makeSnapshots } from "../src/snapshots.mjs";
 import { listSleeping } from "../src/sleeping.mjs";
 import { listCopies } from "../src/copies.mjs";
+import { intent } from "../src/intents/settings.mjs";
 import { diagnose, typedGrid } from "../src/key-check.mjs";
 import { generateKeyPair, sign } from "../../play/src/realm/keys.mjs";
 import { formatRecovery } from "../../play/src/realm/recovery.mjs";
@@ -170,4 +171,12 @@ test("the regrouping: MBRK on the first row, the groups two a row; the one-lette
     const wrong = chars.slice(0, at) + (chars[at] === "Z" ? "Y" : "Z") + chars.slice(at + 1);
     assert.deepEqual(await diagnose(wrong, pub), { ok: false, why: "one", group: Math.floor(at / 4) });
   }
+});
+
+test("a second pick while the proof is awaited changes nothing, and Back clears the typed key", () => {
+  const picks = [], ui = { mode: "in", f: "bring", typed: "mbrk abcd", busy: true };
+  const host = { ui: { settings: ui }, move: { drop: () => {}, pick: (done) => { picks.push(done); return true; } }, specs: { settings: { strings: { move: {} } } }, say: () => {} };
+  intent(host, "bring", "back"); assert.equal(ui.typed, "", "Back clears the typed key"); assert.equal(ui.mode, "move");
+  intent(host, "copy1", "confirm"); assert.equal(picks.length, 0, "no picker opens while the proof is awaited");
+  ui.busy = false; intent(host, "copy1", "confirm"); assert.equal(picks.length, 1);
 });

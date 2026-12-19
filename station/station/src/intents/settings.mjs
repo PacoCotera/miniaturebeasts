@@ -72,6 +72,7 @@ function moveStep(host, ui, target, verb) {
 // ✓ on "Bring one in from a file": the browser's file picker, opened at once in this press or tap (no await or timer before it). A file
 // that passes its checks opens the bring-in step; one that does not is refused with its line and nothing changes.
 function pickIn(host, ui) {
+  if (ui.busy) return;   // the proof of the file chosen is awaited: no second pick may change which file comes in
   const words = moveWords(host).in;
   const opened = host.move.pick((done) => {
     if (done.ok) { ui.typed = ""; ui.mark = null; go(ui, "in", "bring"); } else host.say(words.refuse[done.why]);
@@ -79,7 +80,7 @@ function pickIn(host, ui) {
   if (!opened) host.say(words.refuse["not a file"]);
 }
 function inStep(host, ui, target, verb) {
-  if (verb === "back") { host.move.drop(); go(ui, "move", IN); }
+  if (verb === "back") { host.move.drop(); ui.typed = ""; go(ui, "move", IN); }
   else if (verb === "confirm") refuseAway(host);
 }
 function keyStep(host, ui, target, verb) {
