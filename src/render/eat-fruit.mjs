@@ -1,20 +1,35 @@
 // The Azkon at her fruit, render only (her tile and the rules do not change): she is drawn leaned toward the fruit while she eats, and the
 // fruit she is eating stays drawn until her bite frame (the rules take it from the ground the moment she starts).
 import { WILD_EAT_MS } from '../data/effects.mjs';
+import { TILE, FRUIT_W, FRUIT_GROUND_DX } from '../data/walk.mjs';
 
-// An Azkon eating fruit is drawn this many pixels toward it (her nose meets it): the fruit picture is not mirrored, so west is farther.
-export const WILD_EAT_LEAN_EAST = 19;
-export const WILD_EAT_LEAN_WEST = 36;
 export const WILD_EAT_FRUIT_DROP = 16;   // the fruit she eats sinks this many pixels to her mouth's line by her bite
 export const EAT_BITE = 1;   // the last eat frame her fruit is drawn at (she takes it at the next)
+export const EAT_CLIP_MS = 4 * WILD_EAT_MS;   // her four eat frames once through: played out even if the rules end her meal first
+
+// The eight tiles around her, by the code the render keeps of where her fruit lay (0 is none): the fruit's tile less hers.
+const NEAR = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+export const near_code = (dx, dy) => NEAR.findIndex((one) => one[0] === dx && one[1] === dy) + 1;
+export const near_dx = (code) => NEAR[code - 1][0];
+export const near_dy = (code) => NEAR[code - 1][1];
+
+// Her mouth, in pixels from the left of her tile, by the way she faces (east 45, west 4: the picture is mirrored); the fruit's centre is
+// FRUIT_CENTRE_X from the left of its tile, and at her bite it has sunk to her mouth's line (WILD_EAT_FRUIT_DROP).
+const MOUTH_EAST = 45;
+const MOUTH_WEST = 4;
+const FRUIT_CENTRE_X = FRUIT_GROUND_DX + FRUIT_W / 2;
 
 // How far toward her fruit she is drawn (0 to 1) `since` the start of her eat, in pose.lean: in over her first frame, held through
-// the bite, out over the last; without motion held. The pixels: WILD_EAT_LEAN_EAST facing east, WILD_EAT_LEAN_WEST facing west.
+// the bite, out over the last; without motion held.
 const ease = (fraction) => { const clamped = Math.min(1, Math.max(0, fraction)); return clamped * clamped * (3 - 2 * clamped); };
 export function eat_lean(pose, since, now) {
   const beat = (now - since) / WILD_EAT_MS;
   pose.lean = pose.motion === 0 ? 1 : ease(beat) - ease(beat - 3);
 }
 
-// The pixels an eater is drawn toward her fruit: east or west by the way she faces.
-export const eat_lean_px = (face) => (face < 0 ? -WILD_EAT_LEAN_WEST : WILD_EAT_LEAN_EAST);
+// The pixels, at her full lean, from her mouth (by the way she faces) to her fruit on the tile `code` names: today's 19 east and 36 west
+// are the two straight cases. Sets out.x and out.y.
+export function eat_vector(face, code, out) {
+  out.x = near_dx(code) * TILE + FRUIT_CENTRE_X - (face < 0 ? MOUTH_WEST : MOUTH_EAST);
+  out.y = near_dy(code) * TILE;
+}

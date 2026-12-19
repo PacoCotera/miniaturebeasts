@@ -24,7 +24,8 @@ import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
 import { game_cr_move, game_cr_state } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { SP_TUIKIS, SP_AZKON, SP_RUPAR } from '../data/species.mjs';
-import { ST_EAT, ST_ALERT, ST_SHAKE, ST_SEEK } from '../data/creatures.mjs';
+import { ST_EAT, ST_ALERT, ST_SHAKE, ST_SEEK, ST_IDLE } from '../data/creatures.mjs';
+import { eat_vector, near_code } from './eat-fruit.mjs';
 import { night_eat_set } from '../state/night.mjs';
 import { fruit_add, fruit_remove } from '../state/fruit.mjs';
 import { game_cr_fid, game_cr_face } from '../state/creature-turn.mjs';
@@ -287,33 +288,39 @@ test('a Tuikis at a cup drinks: idle, down, low held, up on her last action, lea
   assert.deepEqual([still.drink, still.lean], [1, 1], 'less motion holds the low frame');
 });
 
-test('an Azkon eating fruit beside her leans toward it (east 19, west 36) and shows the fruit until her bite; '
-  + 'a stale up bit is cleared', () => {
-  for (const [side, face, lean_px] of [[1, 1, 19], [-1, -1, 36]]) {
+test('an Azkon eating fruit beside her, from any of the eight tiles, plays her clip once through, leaned so her mouth meets it, '
+  + 'after an earlier step and though the rules end her meal first', () => {
+  const lean = (face, code) => { const v = { x: 0, y: 0 }; eat_vector(face, code, v); return [v.x, v.y]; };
+  assert.deepEqual([lean(1, near_code(1, 0)), lean(-1, near_code(-1, 0))], [[19, 0], [-36, 0]], 'the two straight cases of before');
+  assert.deepEqual([lean(1, near_code(1, -1)), lean(-1, near_code(-1, 1)), lean(1, near_code(0, 1))], [[19, -48], [-36, 48], [-29, 48]]);
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1], [0, 1], [1, 1], [-1, -1]]) {
     const g = game_new();
     game_cr_clear(g);
-    const azkon = game_cr_add(g, cr_spec({ id: 5, x: 6, y: 6, sp: SP_AZKON, st: ST_SEEK }));
-    fruit_add(game_here(g).fruit, 6 + side, 7, 0);
-    game_cr_fid(g, azkon, game_here(g).fruit.id[0]);
+    const azkon = game_cr_add(g, cr_spec({ id: 5, x: 5, y: 6, sp: SP_AZKON, st: ST_IDLE }));
     const fx = fx_new();
-    wild_sync(fx, g, 1000, 1);   // she is next to the fruit and still going for it: its tile is kept
+    wild_sync(fx, g, 100, 1);
+    game_cr_move(g, azkon, 6, 6, 1);
+    wild_sync(fx, g, 200, 1);   // she stepped, long before: her slide's ends stay apart
+    fruit_add(game_here(g).fruit, 6 + dx, 6 + dy, 0);
+    wild_sync(fx, g, 20000, 1);   // the fruit lies beside her; she has not set out
     fruit_remove(game_here(g).fruit, 0);
     game_cr_state(g, azkon, ST_EAT, 2);
-    game_cr_face(g, azkon, face);
-    wild_sync(fx, g, 1100, 1);
+    if (dx !== 0) game_cr_face(g, azkon, dx);
+    wild_sync(fx, g, 20100, 1);
     const seen = [];
-    for (let t = 1100; t < 1100 + 5 * 417; t += 40) {
+    for (let t = 20100; t < 20100 + 5 * 417; t += 40) {
+      if (t >= 20100 + 417) game_cr_state(g, azkon, ST_IDLE, 0);   // the rules end her meal before her clip does
+      wild_sync(fx, g, t, 1);
       const pose = wild_pose(fx, g, azkon, t, 1);
-      assert.equal(pose.ghost, pose.eat <= 1 ? 3 : 0, 'the fruit lies one row below her until her bite');
-      seen.push([pose.eat, pose.ghost > 0 && pose.eat >= 0, pose.lean]);
+      assert.equal(pose.ghost, pose.eat >= 0 && pose.eat <= 1 ? near_code(dx, dy) : 0, 'her fruit lies on its tile until her bite');
+      if (pose.eat >= 0) seen.push([pose.eat, pose.lean]);
+      if (t === 20500) assert.equal(wild_pose(fx, g, azkon, t, 0).lean, 1, 'less motion holds it');
     }
-    assert.deepEqual([...new Set(seen.filter((one) => one[1]).map((one) => one[0]))], [0, 1], 'drawn through the bite frame');
-    assert.ok(seen.every((one) => one[0] >= 2 || one[1]) && seen.every((one) => one[0] < 2 || !one[1]), 'gone after the bite');
-    assert.equal(Math.max(...seen.map((one) => one[2])), 1);
-    assert.equal(Math.round(lean_px * wild_pose(fx, g, azkon, 1100 + 417 * 2, 1).lean), lean_px);
-    assert.equal(wild_pose(fx, g, azkon, 1100 + 417 * 5, 1).lean, 0, 'eased out over her last frame');
-    assert.equal(wild_pose(fx, g, azkon, 1100 + 417, 0).lean, 1, 'less motion holds it');
-    assert.equal(wild_pose(fx, g, azkon, 1100 + 417, 0).eat, 2);
+    assert.deepEqual([...new Set(seen.map((one) => one[0]))], [0, 1, 2, 3], 'her four frames once through, from her first');
+    assert.equal(Math.max(...seen.map((one) => one[1])), 1);
+    assert.ok(seen[seen.length - 1][1] < 0.3, 'back on her tile over her last frame');
+    wild_sync(fx, g, 20100 + 417 * 5, 1);
+    assert.equal(wild_pose(fx, g, azkon, 20100 + 417 * 5, 1).eat, -1, 'her clip over, she stands');
   }
   // a new creature in a slot starts clean: a stale up bit of the one before it is not hers
   const g = game_new();
