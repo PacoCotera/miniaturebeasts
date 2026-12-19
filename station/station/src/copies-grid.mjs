@@ -33,28 +33,29 @@ function showsOf(words, mibi, trait, model, shut) {
   return { text: seen <= 0 ? words.boardNotSeen : seen === 1 ? words.boardSeenOnce : words.boardWatch, known: false };
 }
 // What she carries at one trait: { text, ways } where `ways` names how it is known; a null text is not known yet
-function carriesOf(words, ctx, mibi, trait, model) {
-  const lensed = S.pageLensed(mibi, trait);
-  if (lensed && model.shape === "scale" && model.copies) {
+const lensCarries = (words, trait, model) => {
+  if (model.shape === "scale") {
+    if (!model.copies) return null;
     const [first, second] = model.copies.map((at) => scaleWord(trait, at));
     return { text: fill(first === second ? words.gridBoth : words.gridTwo, { word: first, first, second }), ways: [words.footLens] };
   }
-  if (lensed && model.shape === "set") {
-    const hidden = model.looks.find((look) => look.hidden);
-    return { text: hidden ? String(hidden.look) : words.gridNothing, ways: [words.footLens] };
-  }
-  const { goal, aim, frame } = ctx;
-  if (goal && goal.trait.id === trait.id) {
-    const n = copiesOfLook(goal.frame, goal.trait, mibi, goal.look);
-    return { text: fill(words.gridCount, { look: goal.look, n }), ways: [words.footPairing] };
-  }
-  const aimed = !goal && aim ? aim.traits.findIndex((one) => traitOfLocus(frame, one.id)?.id === trait.id) : -1;
-  if (aimed >= 0) {
-    const one = aim.traits[aimed], look = (aimed === 0 ? ctx.looks.marking || one.look : ctx.looks.eyes) || words.gridNoLook;
-    return { text: fill(words.gridCount, { look, n: P.copyCount(aim, one, mibi) }), ways: [words.footPairing] };
-  }
+  const hidden = model.looks.find((look) => look.hidden);
+  return { text: hidden ? String(hidden.look) : words.gridNothing, ways: [words.footLens] };
+};
+// The pairing screen's own count: the pinned look, else the aim's two traits
+function pairingCarries(words, ctx, mibi, trait) {
+  const { goal, aim, frame } = ctx, said = (look, n) => ({ text: fill(words.gridCount, { look, n }), ways: [words.footPairing] });
+  if (goal) return goal.trait.id === trait.id ? said(goal.look, copiesOfLook(goal.frame, goal.trait, mibi, goal.look)) : null;
+  const at = aim ? aim.traits.findIndex((one) => traitOfLocus(frame, one.id)?.id === trait.id) : -1;
+  if (at < 0) return null;
+  const one = aim.traits[at], look = (at === 0 ? ctx.looks.marking || one.look : ctx.looks.eyes) || words.gridNoLook;
+  return said(look, P.copyCount(aim, one, mibi));
+}
+function carriesOf(words, ctx, mibi, trait, model) {
+  const lens = S.pageLensed(mibi, trait) ? lensCarries(words, trait, model) : null;
   const gave = ctx.gave?.looks.find((look) => look.trait.id === trait.id);
-  return gave ? { text: fill(words.gridCassette, { look: gave.word }), ways: [words.footCassette] } : { text: null, ways: [] };
+  const cassette = gave && { text: fill(words.gridCassette, { look: gave.word }), ways: [words.footCassette] };
+  return lens ?? pairingCarries(words, ctx, mibi, trait) ?? cassette ?? { text: null, ways: [] };
 }
 // The foot's middle for one row: known, the ways joined by " and " (the newest two); not known, how the lens finds out
 function footOf(words, mibi, chapter, trait, shows, carries) {
@@ -70,6 +71,15 @@ function footOf(words, mibi, chapter, trait, shows, carries) {
   return fill(words.footWatch, { n: sightsOf(mibi, trait), total: S.PAGE_SIGHTS });
 }
 
+// The rows of one chapter: [{ chapter, trait, shows, carries, foot }] (a chapter not looked at is shut: nothing carried is read)
+function chapterRows(words, ctx, mibi, chapter, others, modelOf) {
+  const shut = !S.pageRead(mibi).includes(chapter.id) && !isDoings(chapter), none = { text: null, ways: [] };
+  return chapter.traits.map((trait) => {
+    const model = modelOf(trait, others, shut), shows = showsOf(words, mibi, trait, model, shut);
+    const carries = shut ? none : carriesOf(words, ctx, mibi, trait, model);
+    return { chapter, trait, shows, carries, foot: footOf(words, mibi, chapter, trait, shows, carries) };
+  });
+}
 // The rows, the left half then the right in the board's own order, and the chapter heads between them:
 // { rows: [{ chapter, trait, col, line, shows, carries, foot }], heads: [{ chapter, col, line }], lines }.
 // `modelOf(trait, others, shut)` is her page's pageModel (views/page-props.mjs).
@@ -77,19 +87,13 @@ export function gridRows(st, spec, mibi, frame, modelOf) {
   const words = spec.strings.read, sid = S.speciesOf(mibi), colOf = boardColumns(frame.chapters);
   const aim = aimOf(st, sid), looks = aim ? aimLooks(st, sid, aim) : {};
   const ctx = { frame, aim, looks, goal: pairingGoal(st, sid), gave: gaveOf(mibi) };
-  const rows = [], heads = [], line = [0, 0], none = { text: null, ways: [] };
+  const rows = [], heads = [], line = [0, 0];
   const readers = (chapter) => st.mibis.filter((x) => !x.released && x.id !== mibi.id && S.speciesOf(x) === sid && x.genome
     && S.pageRead(x).includes(chapter.id)).map((x) => x.genome);
-  for (const col of [0, 1]) {
-    for (const chapter of frame.chapters.filter((one) => colOf.get(one.id) === col)) {
-      const others = readers(chapter), shut = !S.pageRead(mibi).includes(chapter.id) && !isDoings(chapter);
-      heads.push({ chapter, col, line: line[col]++ });
-      for (const trait of chapter.traits) {
-        const model = modelOf(trait, others, shut), shows = showsOf(words, mibi, trait, model, shut);
-        const carries = shut ? none : carriesOf(words, ctx, mibi, trait, model);
-        rows.push({ chapter, trait, col, line: line[col]++, shows, carries, foot: footOf(words, mibi, chapter, trait, shows, carries) });
-      }
-    }
+  for (const chapter of [0, 1].flatMap((col) => frame.chapters.filter((one) => colOf.get(one.id) === col))) {
+    const col = colOf.get(chapter.id);
+    heads.push({ chapter, col, line: line[col]++ });
+    for (const row of chapterRows(words, ctx, mibi, chapter, readers(chapter), modelOf)) rows.push({ ...row, col, line: line[col]++ });
   }
   return { rows, heads, lines: Math.max(...line) };
 }

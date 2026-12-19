@@ -64,14 +64,15 @@ const stepOf = (target, verb) => {
   if (verb === "step:right" || target === "partner.next") return 1;
   return verb === "step:left" || target === "partner.prev" ? -1 : 0;
 };
+function walkRing(state, mibi, verb) {   // the ring walks the trait rows, clamped to the first and the last
+  const rows = mibi ? frameOf(S.speciesOf(mibi)).chapters.reduce((n, chapter) => n + chapter.traits.length, 0) : 1;
+  state.row = clamp((state.row ?? 0) + (verb === "step:down" ? 1 : -1), 0, Math.max(0, rows - 1));
+}
 function copiesIntent(host, target, verb) {
   const state = pods(host), mibi = S.mibiById(host.st, state.page);
   if (verb === "back") { state.at = "board"; state.partner = 0; state.row = 0; return state.focus.set("trait"); }
   if (target?.startsWith("row.")) { state.row = +target.slice(4); return; }   // a finger on a row puts the ring there; on the ringed row it is ✓, which does nothing
-  if (verb === "step:up" || verb === "step:down") {   // the ring walks the trait rows, clamped to the first and the last
-    const rows = mibi ? frameOf(S.speciesOf(mibi)).chapters.reduce((n, chapter) => n + chapter.traits.length, 0) : 1;
-    state.row = clamp((state.row ?? 0) + (verb === "step:down" ? 1 : -1), 0, Math.max(0, rows - 1)); return;
-  }
+  if (verb === "step:up" || verb === "step:down") return walkRing(state, mibi, verb);
   const pairings = mibi ? youngOf(host.st, mibi).length : 0;
   if (pairings > 1) state.partner = clamp((state.partner ?? 0) + stepOf(target, verb), 0, pairings - 1);
 }
