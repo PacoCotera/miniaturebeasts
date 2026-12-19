@@ -91,8 +91,8 @@ export async function frame_present(url) {
   try { return (await fetch(url, { method: 'HEAD' })).ok; } catch { return false; }
 }
 
-// Opens the frame `frame` on `url` (inside the page's window for it). on = { caddy(m), notice(text), screen(name), sound(name), sleep(signed) ->
-// Promise<{ ok, sig?, why? }> }.
+// Opens the frame `frame` on `url` (inside the page's window for it).
+// on = { caddy(m), notice(text), screen(name), sound(name), sleep(signed) -> Promise<{ ok, sig?, why? }> }.
 export function frame_open(frame, url, on) {
   st.frame = frame;
   st.origin = window.location.origin;
