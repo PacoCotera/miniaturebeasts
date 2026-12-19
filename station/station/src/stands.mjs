@@ -34,7 +34,10 @@ const REACH_MASTER = { S01: "signature-size" };
 // (mibi-adult-S01-redder-dark-lay-spots-304x312); the saddle also marks the calm, curl and shake poses; other poses, the asleep and the young show the coat only; else the painted master's own id (between-dark is the painted master)
 const coatFinder = (id, species) => {
   const at = /-(\d+)x(\d+)$/.exec(id);
-  return at && ((mid) => { const named = id.replace(`-${species}-`, `-${species}-${mid}-`); return named !== id && placedAt(named, +at[1], +at[2]) ? named : null; });
+  return at && ((mid) => {
+    const named = id.replace(`-${species}-`, `-${species}-${mid}-`);
+    return named !== id && placedAt(named, +at[1], +at[2]) ? named : null;
+  });
 };
 // the marked picture of a coat's marking for this id (the awake stand, or any pose with a marked file placed), or null
 // (a pose with no marked file falls back to the plain pose)

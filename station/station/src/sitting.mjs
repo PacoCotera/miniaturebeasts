@@ -150,17 +150,23 @@ export function mergeHome(st, sv, now = Date.now()) {
 // Poses are offered in the species frame's habit order, not the order they were seen.
 const inFrameOrder = (m, hs) => { const order = frameFor(m)?.habits || []; const at = (h) => { const i = order.indexOf(h); return i < 0 ? order.length : i; }; return hs.slice().sort((a, b) => at(a) - at(b)); };
 // A habit whose pose falls back to the curl (no picture of its own for the kind and stage) is left out, so no card is a second curl or a sleeping picture under a habit's label; sleep-curled is the curl itself.
-// A pose is also left out when no picture of it exists in the mibi's own marking (stands.mjs poseInMarking): the portrait would show another marking.
+// A pose is also left out when no picture of it exists in the mibi's own marking (stands.mjs poseInMarking):
+// the portrait would show another marking.
 const ownCoat = (sp, m) => (COAT_TRAITS[sp] ? coatOf(sp, ownLooks(frameOf(sp), m)) : null);
 const hasOwnPose = (st, m, h) => {
   const sp = speciesOf(m), stage = mibiStage(st, m), pose = poseFor(sp, stage, h).pose;
   return (HABIT_POSE[h] === "curl" || pose !== "curl") && poseInMarking(sp, stage, pose, ownCoat(sp, m));
 };
-// Her poses: the habit poses she has in her marking; with none (and a habit seen), her stand, the picture of her own coat and marking (STAND). Decided from the placed pictures: the stand goes the day art adds a marked habit pose.
-const posesOf = (st, m) => { const own = inFrameOrder(m, habitsOf(m)).filter((h) => hasOwnPose(st, m, h)); return own.length || !habitsOf(m).length ? own : [STAND]; };
+// Her poses: the habit poses she has in her marking; with none (and a habit seen), her stand (STAND), the picture of her own coat and
+// marking. Decided from the placed pictures: the stand goes the day art adds a marked habit pose.
+const posesOf = (st, m) => {
+  const own = inFrameOrder(m, habitsOf(m)).filter((h) => hasOwnPose(st, m, h));
+  return own.length || !habitsOf(m).length ? own : [STAND];
+};
 export function offer(st, m, sv) {
   const block = st.sitting ? portraitBlock(st, m, sv) : "no sitting held";
-  return { held: !!st.sitting, mibi: m ? m.id : null, poses: m ? posesOf(st, m) : [], places: m ? placesOf(m) : [], block, portrayed: !!(m && m.portrait) };
+  const poses = m ? posesOf(st, m) : [];
+  return { held: !!st.sitting, mibi: m ? m.id : null, poses, places: m ? placesOf(m) : [], block, portrayed: !!(m && m.portrait) };
 }
 export function beginBlock(st, m, pose, place, sv) {
   if (!st.sitting) return "no sitting held";

@@ -33,7 +33,8 @@ export const mibiPictureOf = (st, mb, size, settings, light = "day", view = "def
   const sp = S.speciesOf(mb), grown = mb.stage ?? S.mibiStage(st, mb, settings), stand = layeredStand(sp, grown, size, view, poseName(pose));
   if (stand) { const looks = ownLooks(frameOf(sp), mb); return { id: standPictureId(stand, looks, light), stage: grown, size: [...stand.size], looks }; }
   const sf = sceneFit(sp, grown, size, view, poseName(pose), coatFor(sp, mb)); if (sf) return { id: sf.id + (light === "day" ? "" : ":" + light), stage: sf.stage, size: sf.size, factor: sf.f, master: sf.master };
-  const pf = poseFit(sp, grown, size, poseName(pose), k, coatFor(sp, mb), !!pose?.stand); if (pf) return { id: pf.id + (light === "day" ? "" : ":" + light), stage: pf.stage, size: [...size], factor: pf.f, master: pf.master };
+  const pf = poseFit(sp, grown, size, poseName(pose), k, coatFor(sp, mb), !!pose?.stand);
+  if (pf) return { id: pf.id + (light === "day" ? "" : ":" + light), stage: pf.stage, size: [...size], factor: pf.f, master: pf.master };
   const fac = factorOf(sp, grown, size, view, coatFor(sp, mb)); if (fac) return { id: fac.id + (light === "day" ? "" : ":" + light), stage: fac.stage, size: [...size], factor: fac.f, master: fac.master };
   const { stage, size: drawn } = lookOf(st, mb, size, settings);
   const want = coatFor(sp, mb), base = `mibi-${stage === "juvenile" ? "juvenile" : "adult"}-${sp}-${drawn[0]}x${drawn[1]}`, coat = want && coatMaster(base, sp, want) !== base ? want : null;   // a coat is named only where its master is placed
@@ -43,7 +44,7 @@ export const mibiPictureOf = (st, mb, size, settings, light = "day", view = "def
 // in the factor's place (96 x 99, 48 x 50, 144 x 148), never upscaled, never fitted per mibi: { id, stage, f, master }, or null (not a factor view at its place, or no 304 master placed). An elder takes the adult's.
 // A pose picture of a kind with no layered stand (release 21c): the pose master (304 x 312: sleep-curled, puff, sniff, dig, glow) fitted into the place, bottom-centred, by the one factor that fits and never up; { id, stage, f, master } or null
 // `k` (release 21e, the Sitting's kind scale): the factor every picture of the kind is drawn at in the Sitting (sittingKindScale), 1 elsewhere; below 1 the stand's own master is placed the same way, so the kind keeps one scale
-// `stand`: the Sitting's stand card, the stand master in her coat fitted like a pose picture (any other anchor at k 1 is not a pose picture).
+// `stand`: the Sitting's stand card: the stand master in her coat, fitted like a pose picture (another anchor at k 1 is not one).
 function poseFit(sp, stage, size, pose, k = 1, coat = null, stand = false) {
   const anchor = !pose || pose === "anchor"; if (anchor && k === 1 && !stand) return null;
   const ms = stage === "juvenile" ? "juvenile" : "adult", master = coatMaster(anchor ? `mibi-${ms}-${sp}-304x312` : `mibi-${ms}-${sp}-${pose}-304x312`, sp, coat); if (!placedAt(master, 304, 312)) return null;
