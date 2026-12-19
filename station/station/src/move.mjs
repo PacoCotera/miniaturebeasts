@@ -8,9 +8,12 @@
 //   against the Companion's pub the Station trusts -> the file is saved by the browser -> its hash goes to the Station's ledger as
 //   committed (the file is this device's own: waking it later needs no key).
 //   The page's Companion side hands its pub to the Station at the dock (`companion.pub` of `mb-dock`; companions.mjs, trust on first use).
-import { prepareSleep, assembleSleepFile, verifySleepFile, MAX_BYTES } from "../../play/src/realm/sleepfile.mjs";
+import { prepareSleep, assembleSleepFile, verifySleepFile, parseSleepFile, wakeCheck, fileHash, MAX_BYTES, SAVE_V } from "../../play/src/realm/sleepfile.mjs";
 import { recoveryLines, recoveryPub, kid as kidOf } from "../../play/src/realm/recovery.mjs";
+import { hexEncode } from "../../play/src/realm/b64.mjs";
 import { LEDGER_KEY } from "./sleep.mjs";
+import { factsOf } from "./copies.mjs";
+import { diagnose } from "./key-check.mjs";
 
 export const RECOVERY_KEY = "mbrw-recovery";   // { kid, pub }: the half of the key that checks it. Never the seed.
 const pad2 = (num) => String(num).padStart(2, "0");
@@ -86,16 +89,67 @@ async function takeOut(host, memory) {
   try { return await saveOut(host, memory, recovery); } finally { memory.busy = false; }
 }
 
+// ---- bringing a file in ----
+// The file chosen: checked before anything changes. { ok: true } (it is kept in memory as `incoming`) or { ok: false, why }, why one of
+// "not a file" (over 8 MB, not a realm file), "damaged", "old" (a realm of an earlier save version).
+// `known`: the file's hash is in this Station's ledger and its header's Companion key is this page's Companion's: no key is typed then.
+const NOT_A_FILE = new Set(["size", "format", "magic", "header", "kind", "version"]);
+const ledgerOf = (host) => { try { const list = JSON.parse(host.store.getItem(LEDGER_KEY)); return Array.isArray(list) ? list : []; } catch { return []; } };
+async function readFile(host, memory, bytes) {
+  memory.incoming = null;
+  if (!(bytes instanceof Uint8Array) || bytes.length > MAX_BYTES) return no("not a file");
+  const checked = await verifySleepFile(bytes);
+  if (!checked.ok) return no(NOT_A_FILE.has(checked.why) ? "not a file" : "damaged");
+  const header = checked.header;
+  if (header.save?.v !== SAVE_V) return no("old");
+  const body = JSON.parse(parseSleepFile(bytes).bodyLine);
+  if (typeof body.companion.save !== "string" || typeof body.companion.wid !== "string" || !body.station || typeof body.station !== "object") return no("damaged");
+  const who = host.companion(), sha = await fileHash(bytes);
+  const known = !!who && header.companion.pub === host.pubOf(who.id) && ledgerOf(host).some((one) => one.sha === sha && one.state === "committed");
+  const facts = factsOf(JSON.stringify({ ...body.companion, st: body.station }));
+  memory.incoming = { bytes, header, body, sha, known, facts, slept: header.slept };
+  return { ok: true };
+}
+// The proof, at the hold: a known file's is the docked Companion's signature over a fresh challenge; any other file's is the typed key.
+// { ok: true } or { ok: false, why, group?, groups? }, why "not docked", "no sign", "proof", or the key's ("chars", "short", "long", "one", "other").
+async function prove(host, memory, typed) {
+  const file = memory.incoming;
+  if (!file) return no("no file");
+  if (file.known) {
+    const challenge = "mb-wake-proof\n" + hexEncode(host.seed().slice(0, 16)) + "\n" + file.sha;
+    const ack = await host.ask("proof", { challenge });
+    if (ack?.ok !== true || typeof ack.sig !== "string") return no(ack?.why === "lifted" ? "not docked" : "no sign");
+    return (await wakeCheck(file.bytes, { companionSig: ack.sig, challenge, ledgers: [ledgerOf(host)] })).ok ? { ok: true } : no("proof");
+  }
+  const found = await diagnose(typed, file.header.recovery?.pub ?? null);
+  if (!found.ok) return found;
+  return (await wakeCheck(file.bytes, { recoveryText: typed, ledgers: [] })).ok ? { ok: true } : no("other");
+}
+// A realm that came in with a key: this device keeps that key's public half only when it has none; with its own it keeps its own.
+function keepIncomingKey(host, memory) {
+  const given = memory.incoming?.header.recovery;
+  if (readKey(host.store) || !given) return;
+  try { host.store.setItem(RECOVERY_KEY, JSON.stringify({ kid: given.kid, pub: given.pub })); } catch { /* the key stays unkept */ }
+}
+
 // host: { store (getItem, setItem), saveKey() -> the save's key, companion() -> { id, name } | null, pubOf(id) -> the pub the Station
 //         trusts, ask(op, fields) -> Promise<ack>, now() -> ms, seed() -> 32 random bytes, download(name, bytes) -> bool,
-//         docked() -> bool, flush() -> writes the Station's part of the save }
+//         docked() -> bool, flush() -> writes the Station's part of the save, pick(onBytes) -> opens the browser's file picker at once and
+//         hands the chosen file's bytes (or null: too big) to onBytes }
 // pending: a key made and not yet written down (memory only); saved: the name of the file last saved, for the list's line.
 export function makeMove(host) {
   const memory = { pending: null, saved: null, busy: false };
   return {
     makeKey: () => makeKey(host, memory), confirmKey: () => confirmKey(host, memory), takeOut: () => takeOut(host, memory),
-    // what Settings shows: the kept key's id, the unconfirmed key's words, the file last saved
-    get state() { return { key: readKey(host.store), pending: memory.pending, saved: memory.saved }; },
+    // bringing in: the file picker (pick(done) opens it at once, in the press that asked), the file's checks, the proof, the key kept
+    pick: (done) => host.pick(async (bytes) => done(await readFile(host, memory, bytes))),
+    prove: (typed) => prove(host, memory, typed), keepKey: () => keepIncomingKey(host, memory), drop: () => { memory.incoming = null; },
+    get incoming() { return memory.incoming; },
+    // what Settings shows: the kept key's id, the unconfirmed key's words, the file last saved, the file chosen to come in
+    get state() {
+      const file = memory.incoming;
+      return { key: readKey(host.store), pending: memory.pending, saved: memory.saved, incoming: file && { facts: file.facts, slept: file.slept, known: file.known, wid: file.body.companion.wid } };
+    },
     get busy() { return memory.busy; },
   };
 }

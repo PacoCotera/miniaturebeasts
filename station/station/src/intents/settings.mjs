@@ -5,7 +5,10 @@
 //          the face says edge:up and edge:down).
 //   move   Move your realm's three lines (the copies list's look): ✓ on "Take it out as a file" takes the realm out (the first time the
 //          recovery key is shown first); on "Your recovery key" it shows the key that waits or makes a new one; "Bring one in from a file"
-//          is dim and does nothing yet; ← goes back to the rows
+//          opens the browser's file picker, and a file that passes its checks opens the bring-in step; ← goes back to the rows
+//   in     Bring in a realm: the file against now, what is kept first and, for a file this device does not know, the key typed in the
+//          field (UI.settings.typed; the page's own text input); a ✓ held for 3 seconds proves the file (the docked Companion's signature, or
+//          the key), keeps today's realm, brings the file's realm in and starts the page again; a refusal changes nothing; ← drops the file
 //   key    the recovery key shown once: a ✓ held for 3 seconds ("I have it", only while the Companion is docked) keeps its public half and,
 //          when the key was made on the way to taking the realm out, takes it out; a short ✓ says why not when it is not docked; ← goes
 //          back to the three lines, the key still waiting
@@ -33,7 +36,7 @@ const slotsOf = (what) => (what === "sleeping" ? SLEEP_SLOTS : SLOTS);
 const ringBack = (host, ui) => "copy" + Math.max(0, listOf(host, ui.what).findIndex((one) => one.id === ui.pick) - ui.row0);
 
 // Move your realm: the lines' ring ids are the copies list's (copy0 to copy2).
-const OUT = "copy0", IN = "copy1", KEY = "copy2";
+const OUT = "copy0", IN = "copy1", KEY = "copy2";   // the Move list's three lines
 const moveWords = (host) => host.specs.settings.strings.move;
 
 // A key made and waiting is shown; else a new key is made. Both open the hold step (`from` is the line it goes back to and, for the
@@ -62,7 +65,21 @@ function moveStep(host, ui, target, verb) {
   if (verb === "back") go(ui, "rows", "move");
   else if (verb !== "confirm") return;
   else if (target === OUT) takeOut(host, ui);
+  else if (target === IN) pickIn(host, ui);
   else if (target === KEY && !ui.busy) { ui.busy = true; showKey(host, ui, KEY).finally(() => { ui.busy = false; }); }
+}
+// ✓ on "Bring one in from a file": the browser's file picker, opened at once in this press or tap (no await or timer before it). A file
+// that passes its checks opens the bring-in step; one that does not is refused with its line and nothing changes.
+function pickIn(host, ui) {
+  const words = moveWords(host).in;
+  const opened = host.move.pick((done) => {
+    if (done.ok) { ui.typed = ""; ui.mark = null; go(ui, "in", "bring"); } else host.say(words.refuse[done.why]);
+  });
+  if (!opened) host.say(words.refuse["not a file"]);
+}
+function inStep(host, ui, target, verb) {
+  if (verb === "back") { host.move.drop(); go(ui, "move", IN); }
+  else if (verb === "confirm") refuseAway(host);
 }
 function keyStep(host, ui, target, verb) {
   if (verb === "back") go(ui, "move", ui.from ?? KEY);
@@ -118,7 +135,7 @@ function rowsStep(host, ui, target, verb) {
 }
 
 // Each step takes the host, the UI part, the target and the verb.
-const STEPS = { bring: bringStep, key: keyStep, move: moveStep, list: listStep };
+const STEPS = { bring: bringStep, in: inStep, key: keyStep, move: moveStep, list: listStep };
 
 // `target`: realm | copies | move | companion | sleeping | rest | sleep, copy0 to copy9 in the list, bring.
 export function intent(host, target, verb) {
@@ -142,7 +159,31 @@ async function keyHeld(host, ui) {
 // the page starts again from it (game.mjs wakeRealm) and Home says its line once it is up.
 export function held(host) {
   const ui = host.ui.settings;
+  if (ui.mode === "in") return inHeld(host, ui);
   return ui.mode === "key" ? keyHeld(host, ui) : bringHeld(host, ui);
+}
+// The words of a refusal of the proof: the typed key's group is marked when there is one; nothing has changed.
+function refuseProof(host, ui, proof) {
+  const words = moveWords(host).in.refuse;
+  if (proof.why === "not docked") { host.say(host.specs.settings.strings.reasons["not docked"]); return; }
+  ui.mark = Number.isInteger(proof.group) ? proof.group : null;
+  if (proof.why === "short" || proof.why === "long") host.say(fill(words[proof.why], { n: proof.groups }));
+  else host.say(words[proof.why] ?? (proof.why === "no sign" ? moveWords(host).in.failed["no sign"] : words.other));
+}
+// The hold ring is full on Bring in a realm: the proof first (the docked Companion's signature for a file this device took out, the typed
+// key for any other), then today's realm is kept and the file's realm goes in (game.mjs bringRealmIn); the page starts again from it.
+async function inHeld(host, ui) {
+  if (ui.busy || !S.docked(host.st) || !host.move.incoming) return false;
+  ui.busy = true;
+  try {
+    const proof = await host.move.prove(ui.typed ?? "");
+    if (!proof.ok) { refuseProof(host, ui, proof); return true; }
+    const done = await host.bringIn(), words = host.specs.settings.strings;
+    if (done.ok) { host.goto("home"); return true; }
+    const same = host.move.state.incoming?.wid === host.sv?.wid;
+    host.say(done.why === "not kept" ? words[same ? "copies" : "sleeping"].failed["not kept"] : words.move.in.failed["not written"]);
+  } finally { ui.busy = false; }
+  return true;
 }
 async function bringHeld(host, ui) {
   const asleep = ui.what === "sleeping", copy = listOf(host, ui.what).find((one) => one.id === ui.pick);

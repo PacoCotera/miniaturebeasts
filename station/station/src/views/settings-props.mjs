@@ -10,7 +10,7 @@ import * as S from "../state.mjs";
 import { fill, capLine, dayWords } from "./words.mjs";
 import { SLOTS, copiesRow, copiesDetail, copiesList, copiesBring } from "./copies-props.mjs";
 import { SLEEP_SLOTS, sleepingList, sleepingBring } from "./sleeping-props.mjs";
-import { moveDetail, moveList, moveKey } from "./move-props.mjs";
+import { moveDetail, moveList, moveKey, moveIn } from "./move-props.mjs";
 
 export const TARGETS = ["realm", "copies", "move", "companion", "sleeping", "rest", "sleep"];
 export const ROW_SLOTS = 6;   // the rows that fit (settings.json regions.row: 64 px on a 76 px pitch from y 72)
@@ -62,6 +62,7 @@ export function settingsBuild(m, spec) {
   const mode = m.ui?.mode;
   if (mode === "move") return moveList(m, spec);
   if (mode === "key") return moveKey(m, spec);
+  if (mode === "in") return moveIn(m, spec, realmFacts(m, spec)) || rowsBuild(m, spec);
   return stepBuild(m, spec, realmFacts(m, spec)) || rowsBuild(m, spec);
 }
 // The companion row's detail.

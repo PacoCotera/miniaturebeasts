@@ -11,7 +11,7 @@ import {
   station_open, station_offer, station_poll, OLD_WROTE, OLD_HELD_NEWER, OLD_HELD_BROKEN, OLD_FAILED
 } from './platform/station-old.mjs';
 import { frame_dock } from './platform/station-frame.mjs';
-import { sign_key, sign_file } from './platform/station-sign.mjs';
+import { sign_key, sign_file, sign_challenge } from './platform/station-sign.mjs';
 import { platform_store_get, platform_store_set, platform_wall, platform_random } from './platform/browser.mjs';
 
 // the staged Station's keys (tools/stage-station.sh renames every `mb-` key of the copy): on the live hostname
@@ -65,6 +65,12 @@ function tell(want, keys_elsewhere = link.elsewhere) {
 export async function link_sign(signed) {
   if (link.ad === null || link.posted !== 1) return { ok: false, why: 'lifted' };
   return sign_file(await link.keying, link.ad.id, signed);
+}
+
+// The Station asks the Companion to prove a realm file is its own (a file it took out comes back without the key): only while docked.
+export async function link_proof(challenge) {
+  if (link.ad === null || link.posted !== 1) return { ok: false, why: 'lifted' };
+  return sign_challenge(await link.keying, challenge);
 }
 
 // The line the page says about the dock beside the screen ('' when all is well).

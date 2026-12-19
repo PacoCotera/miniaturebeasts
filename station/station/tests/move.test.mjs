@@ -39,7 +39,7 @@ test("the key is made and shown once: the seed is never written, before the hold
   assert.equal(key.lines.length, 7); assert.match(key.lines[0], /^MBRK [0-9A-Z]{4}-[0-9A-Z]{4}$/);
   assert.equal(map.has(RECOVERY_KEY), false, "nothing is kept before the hold");
   assert.equal(await seedShows(seeds[0], dump(map)), false, "the seed is nowhere in the store while the key waits (a Back leaves it so)");
-  assert.deepEqual(Object.keys(move.state), ["key", "pending", "saved"]); assert.ok(move.state.pending && !move.state.key);
+  assert.deepEqual(Object.keys(move.state), ["key", "pending", "saved", "incoming"]); assert.ok(move.state.pending && !move.state.key);
   assert.equal(move.confirmKey(), true);
   assert.deepEqual(Object.keys(JSON.parse(map.get(RECOVERY_KEY))).sort(), ["kid", "pub"]);
   assert.equal(await seedShows(seeds[0], dump(map)), false, "and not after the hold");
@@ -88,14 +88,14 @@ const spec = JSON.parse(readFileSync(new URL("../../ui/specs/station/settings.js
 const st = S.freshSt("w1abc", 5, 1000); S.normalize(st);
 const build = (ui, move) => settingsBuild({ st, sv: SAVE, settings: { ...S.DEFAULT_SETTINGS }, docked: true, companion: null, sleeping: 0, ui, copies: [], move, now: NOW }, spec);
 
-test("Settings: the Move your realm row, its three lines (the middle one dim), the key's fixed grid in typing order and the hold word", async () => {
+test("Settings: the Move your realm row, its three lines, the key's fixed grid in typing order and the hold word", async () => {
   const rows = build({ f: "move" }, {});
   assert.deepEqual(rows.props.focus.targets.map((one) => one.id), ["realm", "copies", "move", "companion", "sleeping", "rest"]);
   assert.equal(rows.line.ok, "Choose"); assert.equal(rows.props.regions.move.sub, "To another device, as a file");
   assert.match(rows.props.regions.detail.blocks[1].text, /^Your recovery key: none yet/);
   const list = build({ mode: "move", f: "copy1" }, {});
-  assert.deepEqual(list.props.regions.list.rows.map((one) => [one.title, !!one.dim]), [["Take it out as a file", false], ["Bring one in from a file", true], ["Your recovery key", false]]);
-  assert.equal(list.line.ok, null, "the dim line has no action");
+  assert.deepEqual(list.props.regions.list.rows.map((one) => [one.title, !!one.dim]), [["Take it out as a file", false], ["Bring one in from a file", false], ["Your recovery key", false]]);
+  assert.equal(list.line.ok, "Choose", "the middle line opens the browser's file picker");
   const { move } = await rig(); await move.makeKey();
   const key = build({ mode: "key" }, move.state);
   assert.equal(key.line.ok, "I have it"); assert.equal(key.hold, true); assert.equal(key.props.wide, true);

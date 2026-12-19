@@ -3,7 +3,7 @@
  "$defs": {
   "row": {"type": "object", "required": ["sub"], "additionalProperties": false, "properties": {"sub": {"type": "string", "minLength": 1}, "more": {"type": "string"}}},
   "target": {"type": "object", "required": ["id", "group"], "additionalProperties": false, "properties": {"id": {"enum": ["realm", "copies", "move", "companion", "sleeping", "rest", "sleep", "copy0", "copy1", "copy2", "copy3", "copy4", "copy5", "copy6", "copy7", "copy8", "copy9", "bring"]}, "group": {"enum": ["realm", "copies", "move", "companion", "sleeping", "rest", "sleep", "copy0", "copy1", "copy2", "copy3", "copy4", "copy5", "copy6", "copy7", "copy8", "copy9", "bring"]}}},
-  "block": {"type": "object", "required": ["kind", "text"], "additionalProperties": false, "properties": {"kind": {"enum": ["para", "facts", "label", "notice", "keyrow"]}, "text": {"type": "string", "minLength": 1}}}
+  "block": {"type": "object", "required": ["kind", "text"], "additionalProperties": false, "properties": {"kind": {"enum": ["para", "facts", "label", "notice", "keyrow", "keyfield"]}, "text": {"type": "string", "minLength": 1}, "mark": {"type": "integer", "minimum": 0}}}
  },
  "type": "object",
  "required": ["state", "regions", "focus"],

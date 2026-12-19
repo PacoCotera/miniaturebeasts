@@ -4,7 +4,7 @@
 // props in host.mjs.
 import { clock, motion } from "./pixels.mjs";
 import { G, FX, UI, SPECS, msg, save, load, loadSettings, storageChanged, need, docked, hasWorld, bayCrates, aboardCrates, onChange, podById, mibiById, saveKey, probeStorage, restoreSnapshot,
-  takeRestoredLine, switchCompanion, activeCompanion, mirrorDock } from "./game.mjs";
+  takeRestoredLine, switchCompanion, activeCompanion, mirrorDock, Move } from "./game.mjs";
 import * as S from "./state.mjs";
 import * as N from "./nursery.mjs";
 import { readOptions } from "../../play/src/options.mjs";
@@ -23,6 +23,7 @@ import { bootFace } from "./face-lvgl.mjs";
 import { startPackage, packageState } from "./package-baker.mjs";
 import { injectPortraitSource } from "./portrait-source.mjs";
 import * as frameIntents from "./intents/frame.mjs";
+import { mountKeyField } from "./key-field.mjs";
 import { onFaceMessage, narrowPage, frameIds as frameMarkIds, picture, goalNow, keepPortraitScenes } from "./host.mjs";
 import { warmLibraryNext, libraryWaiting } from "./pictures.mjs";
 import { probe, MasterPending, manifest as manifestOf, assetEntry, NOT_FINAL, NOT_IN_GOLDENS, BUILT_NOT_IN_GOLDENS } from "../../ui/assets.mjs";
@@ -38,12 +39,12 @@ $("devBtn").hidden = !OPT.dev;   // the Developer tools button shows with the De
 let dockElsewhere = false;   // ?embed: the play page's Dock control asked while another device had the keys (frame.json navigation.dock); never set standalone
 let vctx = null;
 Object.assign(hooks, { wake: () => caddy.wake(), afterSave: () => { if (G.st.outbox?.length) caddy.flush().catch(() => {}); }, present: () => CORE.face.present(vctx), dockElsewhere: () => { const d = dockElsewhere; dockElsewhere = false; return d; } });
-let lastT = null;
+let lastT = null, keyField = null;
 // the realm-is-back plate, once the first screen is up (its props are out)
 function announceRestore() { const back = takeRestoredLine(CORE.lastProps != null); if (back) msg(back, 8000); }
 function frame(t) {
   clock.now = t; const dt = lastT == null ? 0 : t - lastT; lastT = t;
-  if (G.ready && CORE.face) { tick(t, dt); updateCaddy(); postFocus(); if (CORE.lastProps != null && typeof bootDone === "function") bootDone(); announceRestore(); }   // the load bar goes when the first screen's props are out
+  if (G.ready && CORE.face) { keyField?.sync(vis); tick(t, dt); updateCaddy(); postFocus(); if (CORE.lastProps != null && typeof bootDone === "function") bootDone(); announceRestore(); }   // the load bar goes when the first screen's props are out
   requestAnimationFrame(frame);
 }
 // ?embed: where the focus ring is, for the play page's phone window (it pans to keep the ring's target in view); box null when the screen shows no ring. Posted when it changes.
@@ -82,7 +83,7 @@ function bindKeys(root) {
 bindKeys(stationEl);
 $("dockCtl").addEventListener("click", (e) => { act("dock"); e.currentTarget.blur(); });
 stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
-["touchstart", "touchmove", "gesturestart", "dblclick"].forEach((type) => stationEl.addEventListener(type, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false }));
+["touchstart", "touchmove", "gesturestart", "dblclick"].forEach((type) => stationEl.addEventListener(type, (e) => { if (e.cancelable && e.target.id !== "keyField") e.preventDefault(); }, { passive: false }));
 // A finger on the glass (touch only; one finger): a tap is a touch lifted within 500 ms having moved no more than 10 px
 // at the panel's size (1024 wide). It goes to the face as a tap at the panel's px;
 // a longer or wider touch, or a second finger, presses nothing. The canvas takes no pointer events (CSS), so the page
@@ -127,6 +128,12 @@ stationEl.addEventListener("contextmenu", (e) => e.preventDefault());
 }
 const KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "confirm", NumpadEnter: "confirm", Space: "confirm", Escape: "back", Backspace: "back", KeyH: "home", KeyR: "research", KeyL: "library", KeyB: "habitat", KeyC: "call", Digit1: "home", Digit2: "research", Digit3: "habitat", Digit4: "library", KeyD: "dock", Tab: "bar" };
 const EMBED = document.documentElement.classList.contains("embed");   // ?embed: the screen alone in the play page
+// Bring in a realm's key field: the page's own text input over the face's box (key-field.mjs); built once the page knows it is framed or not
+keyField = mountKeyField({
+  parent: EMBED ? document.body : stWindow, embed: EMBED, rect: SPECS.settings.regions.wide.field.rect,
+  wanted: () => UI.screen === "settings" && UI.settings.mode === "in" && Move.state.incoming?.known === false,
+  get: () => UI.settings.typed ?? "", set: (text) => { UI.settings.typed = text; UI.settings.mark = null; }, act, release,
+});
 if (EMBED) delete KEYMAP.KeyD;   // on the play page no device key docks: the shell owns Shift+D
 window.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;

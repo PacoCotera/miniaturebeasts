@@ -50,4 +50,6 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 export const dayWords = (ms) => { const d = new Date(typeof ms === "number" && ms > 0 ? ms : NaN); return Number.isFinite(d.getTime()) ? `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : ""; };
 // Home's line for a sleeping realm that was woken (`saved` is when the realm was last saved in it, ms).
 export const wokeLine = (saved) => "Your realm is awake, as it was on " + dayWords(saved) + ".";
+// Home's line for a realm brought in from a file (`slept` is when the file was taken out, ms).
+export const hereLine = (slept) => "Your realm is here, as it was on " + dayWords(slept) + ".";
 export const NOTICE_WORDS = { saveFailed: "Can't save · leaving loses your game", pageBroke: "" };
