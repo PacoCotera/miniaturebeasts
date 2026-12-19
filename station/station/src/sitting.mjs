@@ -150,10 +150,11 @@ export function mergeHome(st, sv, now = Date.now()) {
 // Poses are offered in the species frame's habit order, not the order they were seen.
 const inFrameOrder = (m, hs) => { const order = frameFor(m)?.habits || []; const at = (h) => { const i = order.indexOf(h); return i < 0 ? order.length : i; }; return hs.slice().sort((a, b) => at(a) - at(b)); };
 // A habit whose pose falls back to the curl (no picture of its own for the kind and stage) is left out, so no card is a second curl or a sleeping picture under a habit's label; sleep-curled is the curl itself.
-// A pose is also left out when no picture of it exists in the mibi's own marking (stands.mjs poseInMarking): the portrait would show her in another marking.
+// A pose is also left out when no picture of it exists in the mibi's own marking (stands.mjs poseInMarking): the portrait would show another marking.
+const ownCoat = (sp, m) => (COAT_TRAITS[sp] ? coatOf(sp, ownLooks(frameOf(sp), m)) : null);
 const hasOwnPose = (st, m, h) => {
   const sp = speciesOf(m), stage = mibiStage(st, m), pose = poseFor(sp, stage, h).pose;
-  return (HABIT_POSE[h] === "curl" || pose !== "curl") && poseInMarking(sp, stage, pose, COAT_TRAITS[sp] ? coatOf(sp, ownLooks(frameOf(sp), m)) : null);
+  return (HABIT_POSE[h] === "curl" || pose !== "curl") && poseInMarking(sp, stage, pose, ownCoat(sp, m));
 };
 export function offer(st, m, sv) {
   const block = st.sitting ? portraitBlock(st, m, sv) : "no sitting held";

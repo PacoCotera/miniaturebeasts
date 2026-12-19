@@ -42,7 +42,8 @@ test("the Sitting's picker leaves out a habit with no picture of its own: Pesko 
   assert.deepEqual(offer(st, pesko, null).poses, ["sleep-curled"], "Pesko has no spine-count or slab-lift picture: only the curl it truly has");
   const rupar = one("S08", ["fan-tilt", "bank-dig", "sleep-curled"]);
   assert.deepEqual(offer(st, rupar, null).poses, ["fan-tilt", "bank-dig", "sleep-curled"], "Rupar's own poses are offered");
-  S.seedAdults(st, "S01", 7, 2, settings); const loika = st.mibis[st.mibis.length - 1]; loika.habits = ["shake-dry", "calm", "sleep-curled"];   // the second seeded Loika wears the saddle: shake, calm and curl have pictures in her marking
+  S.seedAdults(st, "S01", 7, 2, settings);   // the second seeded Loika wears the saddle: shake, calm and curl have pictures in her marking
+  const loika = st.mibis[st.mibis.length - 1]; loika.habits = ["shake-dry", "calm", "sleep-curled"];
   assert.deepEqual(offer(st, loika, null).poses, ["shake-dry", "calm", "sleep-curled"]);
 });
 test("the kind scale: every placed pose and marked picture of the kind, drawn at the scale, is at most 0.55 of the glass's width and 0.65 of its height", () => {

@@ -32,19 +32,24 @@ export const coatOf = (species, looks, table = COAT_TRAITS) => {
 const REACH_MASTER = { S01: "signature-size" };
 // the master of a coat: the id with the coat after the kind (mibi-adult-S01-304x312 -> mibi-adult-S01-redder-dark-304x312), when that master is placed at the id's own size; the adult's awake stand with a marking takes the marked picture
 // (mibi-adult-S01-redder-dark-lay-spots-304x312); the saddle also marks the calm, curl and shake poses; other poses, the asleep and the young show the coat only; else the painted master's own id (between-dark is the painted master)
-const coatFinder = (id, species) => { const m = /-(\d+)x(\d+)$/.exec(id); return m && ((mid) => { const v = id.replace(`-${species}-`, `-${species}-${mid}-`); return v !== id && placedAt(v, +m[1], +m[2]) ? v : null; }); };
-// the marked picture of a coat's marking for this id (the awake stand, or any pose with a marked file placed), or null; a pose with no marked file falls back to the plain pose
+const coatFinder = (id, species) => {
+  const at = /-(\d+)x(\d+)$/.exec(id);
+  return at && ((mid) => { const named = id.replace(`-${species}-`, `-${species}-${mid}-`); return named !== id && placedAt(named, +at[1], +at[2]) ? named : null; });
+};
+// the marked picture of a coat's marking for this id (the awake stand, or any pose with a marked file placed), or null
+// (a pose with no marked file falls back to the plain pose)
 export function markedMaster(id, species, coat) {
-  const [c, lay] = (coat ?? "").split("+"), find = coatFinder(id, species); if (!lay || lay === "reach" || !find) return null;
-  const m = /-(\d+)x(\d+)$/.exec(id), marked = [`mibi-adult-${species}-${m[1]}x${m[2]}`, `mibi-juvenile-${species}-${m[1]}x${m[2]}`].includes(id) || /^mibi-(adult|juvenile)-[^-]+-[a-z][a-z-]*-\d+x\d+$/.test(id);
-  return marked ? find(`${c}-${lay}`) : null;
+  const [tone, lay] = (coat ?? "").split("+"), find = coatFinder(id, species); if (!lay || lay === "reach" || !find) return null;
+  const size = /-(\d+x\d+)$/.exec(id)[1], stand = ["adult", "juvenile"].some((ms) => id === `mibi-${ms}-${species}-${size}`);
+  return stand || /^mibi-(adult|juvenile)-[^-]+-[a-z][a-z-]*-\d+x\d+$/.test(id) ? find(`${tone}-${lay}`) : null;
 }
 function plainCoatMaster(id, species, coat) {
   if (!coat) return id;
   const find = coatFinder(id, species); if (!find) return id;
   return markedMaster(id, species, coat) || find(coat.split("+")[0]) || id;
 }
-// A pose is shown in a mibi's own marking: the marking is the one the plain pictures carry (the kind has no marked stand picture for it), or the pose has its marked picture placed (so a pose appears by itself the day art adds it).
+// A pose is shown in a mibi's own marking: the marking is the one the plain pictures carry (the kind has no marked stand picture
+// for it), or the pose has its marked picture placed (so a pose appears by itself the day art adds it).
 export function poseInMarking(species, stage, pose, coat) {
   const ms = stage === "juvenile" ? "juvenile" : "adult", stand = `mibi-${ms}-${species}-304x312`;
   return !markedMaster(stand, species, coat) || !!markedMaster(`mibi-${ms}-${species}-${pose}-304x312`, species, coat);

@@ -286,12 +286,13 @@ test("the queue is kept in the save: it survives a save and load and an older sa
   const t = T.beginSitting(old, old.mibis[0], "calm", "wood", settings, T0 + 1); assert.equal(t.ok, false, "a mibi with no pose or place cannot sit; nothing moved"); assert.equal(old.owed.length, 2);
 });
 
-test("the offer: a pose is offered only when a picture of it exists in her own marking; a marking the plain pictures carry keeps every pose", () => {
-  const st = world(2), [spotted, saddle] = st.mibis; walked(st, spotted); walked(st, saddle); T.recordHabit(st, spotted, "shake-dry"); T.recordHabit(st, saddle, "shake-dry");
-  T.devGrantSitting(st, T0);
+test("the offer: a pose only when a picture of it exists in her own marking; a marking the plain pictures carry keeps every pose", () => {
+  const st = world(2), [spotted, saddle] = st.mibis;
+  for (const m of [spotted, saddle]) { walked(st, m); T.recordHabit(st, m, "shake-dry"); }
   assert.deepEqual(T.offer(st, saddle).poses, ["shake-dry", "calm"], "the saddle has marked shake and calm pictures");
   assert.deepEqual(T.offer(st, spotted).poses, [], "the spotted Loika has a marked stand but no marked pose picture");
-  const k = world(0); S.seedAdults(k, "S03", 3, 4, settings); for (const m of k.mibis) { T.recordHabit(k, m, "dig"); T.recordHabit(k, m, "glow"); T.recordWalk(k, m, "wood"); }
-  const n = k.mibis.map((m) => T.offer(k, m).poses.length), lay = k.mibis.map((m) => (coatOf("S03", ownLooks(frameOf("S03"), m)) ?? "").split("+")[1] ?? "plain");
-  assert.deepEqual(n.map((c, i) => [lay[i] === "lay-spots" || lay[i] === "plain" ? 2 : 0, c]).filter(([w, c]) => w !== c), [], "a Tuikis keeps both poses in the marking its pictures carry and none in a marked one: " + lay);
+  const k = world(0); S.seedAdults(k, "S03", 3, 4, settings);
+  for (const m of k.mibis) { T.recordHabit(k, m, "dig"); T.recordHabit(k, m, "glow"); T.recordWalk(k, m, "wood"); }
+  const lay = (m) => (coatOf("S03", ownLooks(frameOf("S03"), m)) ?? "").split("+")[1] ?? "plain";
+  for (const m of k.mibis) assert.equal(T.offer(k, m).poses.length, ["plain", "lay-spots"].includes(lay(m)) ? 2 : 0, "a Tuikis: " + lay(m));
 });
