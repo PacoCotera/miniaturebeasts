@@ -1,12 +1,12 @@
 // How a wild one's state moves her in the reference's drawCreature (index.html f901589 :5852-5858, the pose by `POSE` of
 // src/render/creature-poses.mjs and the Tuikis' calm poses at :5750-5752): standing in her idle or nest pose she bobs a pixel to her own
 // beat, shaking (the shake, a full belly, the glow, a habit's shake) she jiggles a pixel left and right, and in the others (alert, huddle,
-// flee, eat, a Tuikis settled) she stands still. Her picture is her idle in all of these: the art desk painted no other pose of the kinds.
+// flee, eat, a Tuikis settled) she stands still. Her picture is her idle in all of these but those the art desk painted (see wild_acts).
 import {
   ST_IDLE, ST_FLEE, ST_APPROACH, ST_HAB, ST_SHELTER, ST_SEEK, ST_CURL, ST_WATCH, ST_EAT, ST_ALERT, CREATURE_SHAKE_FRAMES,
-  CREATURE_EAT_FRAMES, CREATURE_EAT_HEAD_DOWN, CREATURE_DRINK_LOW, CREATURE_DRINK_UP,
+  CREATURE_EAT_FRAMES, CREATURE_EAT_HEAD_DOWN, CREATURE_DRINK_LOW, CREATURE_DRINK_UP, CREATURE_FLEE_FRAMES,
 } from '../data/creatures.mjs';
-import { WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS, WILD_TWEEN_MS } from '../data/effects.mjs';
+import { WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS, WILD_FLEE_MS, WILD_TWEEN_MS } from '../data/effects.mjs';
 import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
 import { HAB_CALM, HAB_SHAKE } from '../data/habit.mjs';
@@ -93,7 +93,7 @@ function drink_frame(pose, since, now) {
 // What a wild one's shake, alert, eat or drink pose turns on (its frame, and above it the steps of a drinker's lean, 0 to 12, that a
 // redraw is made for); -1 when she does none.
 export const act_beat = (pose) => {
-  const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink);
+  const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink, pose.flee);
   return frame < 0 ? -1 : frame + (pose.lean > 0 ? 4 * Math.round(pose.lean * 12) : 0);
 };
 
@@ -188,6 +188,21 @@ function eat_pose(pose, sp, now, eating) {
 // She eats in the rules, or (an Azkon, pose.kept) her clip goes on after the rules have ended her meal.
 const eats_now = (pl, game, i, pose) => eating_of(pl, game, i) || pose.kept === 1;
 
+// Her dash: four flee frames in a loop, one each WILD_FLEE_MS, shown only while she slides in ST_FLEE (the leaner trunk is for a dash:
+// never held, never slowed). When she stops, or without motion, she shows her walk or idle as before.
+const flee_frame = (now) => Math.floor(now / WILD_FLEE_MS) % CREATURE_FLEE_FRAMES;
+
+// The Loika's own poses when she does not eat: the dash (only while she slides in ST_FLEE, never held), the alert, the shake.
+function loika_acts(pose, pl, i, since, now) {
+  if (pl.cr_st[i] === ST_FLEE) {
+    if (pose.step >= 0 && pose.motion !== 0) pose.flee = flee_frame(now);
+  } else if (pl.cr_st[i] === ST_ALERT && since >= 0) pose.alert = alert_of(pose, since, now);
+  else if (pose.motion !== 0 && wild_motion(pl, i) === MOTION_SHAKE) {
+    pose.shake = Math.floor(now / WILD_SHAKE_MS) % CREATURE_SHAKE_FRAMES;
+    pose.dx = 0;
+  }
+}
+
 // Sets pose.eat, pose.alert and pose.shake (and takes the jiggle away from a shake) of creature i, whose pose.game, pose.frame and
 // pose.motion and pose.eat_at (when she began to eat) are set; `since` is when she became alert (-1 when she is not).
 export function wild_acts(pose, game, i, since, now) {
@@ -197,14 +212,10 @@ export function wild_acts(pose, game, i, since, now) {
   pose.lean = 0;
   pose.alert = -1;
   pose.shake = -1;
+  pose.flee = -1;
   const sp = pl.cr_sp[i];
   if (pose.game !== 1 || !WILD_ACT_SPECIES.includes(sp)) return;
   if (drinking_of(pl, i)) drink_frame(pose, pose.eat_at, now);
   else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now, eating_of(pl, game, i));
-  else if (sp !== SP_LOIKA) return;   // the Untuva, the Tuikis, the Azkon and the Rupar have eat and sleep frames; their other poses keep their idle
-  else if (pl.cr_st[i] === ST_ALERT && since >= 0) pose.alert = alert_of(pose, since, now);
-  else if (pose.motion !== 0 && wild_motion(pl, i) === MOTION_SHAKE) {
-    pose.shake = Math.floor(now / WILD_SHAKE_MS) % CREATURE_SHAKE_FRAMES;
-    pose.dx = 0;
-  }
+  else if (sp === SP_LOIKA) loika_acts(pose, pl, i, since, now);   // the others have eat and sleep frames; their other poses keep their idle
 }

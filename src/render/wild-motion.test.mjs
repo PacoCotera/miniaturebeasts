@@ -6,7 +6,7 @@ import { wild_motion, wild_steps, MOTION_STILL, MOTION_BOB, MOTION_SHAKE } from 
 import { fx_new, wild_sync, wild_pose } from './fx.mjs';
 import { game_new, game_here } from '../state/game.mjs';
 import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
-import { game_cr_state, game_cr_calm } from '../state/creature-turn.mjs';
+import { game_cr_state, game_cr_calm, game_cr_move } from '../state/creature-turn.mjs';
 import { game_cr_hab_start } from '../state/creature-routine.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import {
@@ -79,4 +79,23 @@ test('a shaking wild one jiggles a pixel aside sixteen times a second, a still o
     const pose = wild_pose(fx_alert, alert.g, 0, now, 1);
     assert.deepEqual([pose.dx, pose.dy], [0, 0]);
   }
+});
+
+test('a Loika dashing in ST_FLEE shows her four flee frames, 100 ms each, only while she slides: stopped, still or with less motion she shows none', () => {
+  const dash = one(SP_LOIKA, ST_FLEE);
+  const fx = fx_new();
+  wild_sync(fx, dash.g, 0, 1);
+  assert.equal(wild_pose(fx, dash.g, 0, 1000, 1).flee, -1, 'standing');
+  game_cr_move(dash.g, 0, 6, 4, 1);
+  wild_sync(fx, dash.g, 2000, 1);
+  assert.equal(wild_pose(fx, dash.g, 0, 2000, 1).flee, Math.floor(2000 / 100) % 4);
+  assert.equal(wild_pose(fx, dash.g, 0, 2100, 1).flee, Math.floor(2100 / 100) % 4);
+  assert.equal(wild_pose(fx, dash.g, 0, 2000, 0).flee, -1, 'less motion');
+  assert.equal(wild_pose(fx, dash.g, 0, 2400, 1).flee, -1, 'her slide is over');
+  const walk = one(SP_LOIKA, ST_IDLE);
+  const fx_walk = fx_new();
+  wild_sync(fx_walk, walk.g, 0, 1);
+  game_cr_move(walk.g, 0, 6, 4, 1);
+  wild_sync(fx_walk, walk.g, 2000, 1);
+  assert.equal(wild_pose(fx_walk, walk.g, 0, 2000, 1).flee, -1, 'a walk is not a dash');
 });
