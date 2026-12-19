@@ -273,7 +273,7 @@ export const CREATURE_ENTRY_TUIKIS_DRINK = 115;
 export const CREATURE_DRINK_FRAMES = 3;
 export const CREATURE_DRINK_LOW = 1;   // the drink frame that shows the head low: held while she drinks and when she moves less
 export const CREATURE_DRINK_UP = 2;
-export const CREATURE_ENTRIES = 118;
+export const CREATURE_ENTRIES = 122;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops

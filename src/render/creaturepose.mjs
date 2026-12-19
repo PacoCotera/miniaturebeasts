@@ -1,11 +1,17 @@
 // Which baked picture a wild creature shows (world.mjs draws it): the Loika's, Untuva's and Tuikis's own eat and curled
 // frames, and the Azkon's curled frames.
 import { SP_LOIKA, SP_AZKON, SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
+import { eat_lean_px, WILD_EAT_FRUIT_DROP } from './eat-fruit.mjs';
+import { game_here } from '../state/game.mjs';
+import { pic_of, port_blit } from './blit.mjs';
+import { wl_sprite_table } from './weather.mjs';
+import { TILE, APRON, FRUIT_W, FRUIT_H, FRUIT_GROUND_DX, FRUIT_GROUND_DY } from '../data/walk.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { WILD_DRINK_LEAN_X, WILD_DRINK_LEAN_Y } from '../data/effects.mjs';
 
-// The eat frames of a kind: the Untuva's, the Tuikis's or the Loika's.
+// The eat frames of a kind: the Untuva's, the Tuikis's, the Azkon's or the Loika's.
 function eat_art(art, kind) {
+  if (kind === SP_AZKON) return art.creature_azkon_eat;
   if (kind === SP_UNTUVA) return art.creature_untuva_eat;
   return kind === SP_TUIKIS ? art.creature_tuikis_eat : art.creature_eat;
 }
@@ -31,17 +37,33 @@ export function curl_art(art, kind, saddled) {
   return kind === SP_UNTUVA ? art.creature_untuva_curl : art.creature_curl;
 }
 
-// Where a Tuikis drinking is drawn from her tile, toward the cup she drinks at (cr_fid keeps its place in the level's list): her `lean`
-// (0 to 1) of WILD_DRINK_LEAN_X pixels east or west, else of WILD_DRINK_LEAN_Y pixels north or south. Only what is drawn moves, never her
+// Where a Tuikis drinking or an Azkon eating fruit is drawn from her tile. The drinker goes toward her cup (cr_fid keeps its place in
+// the level's list): her `lean` (0 to 1) of WILD_DRINK_LEAN_X pixels east or west, else of WILD_DRINK_LEAN_Y pixels north or south.
+// The eater goes WILD_EAT_LEAN_EAST or _WEST pixels (eat-fruit.mjs). Only what is drawn moves, never her
 // tile. Returns { x, y } (the same object each time).
 const leaned = { x: 0, y: 0 };
 export function drink_lean(lv, pl, i, pose) {
   leaned.x = 0;
   leaned.y = 0;
+  if (pose.eat >= 0 && pose.lean > 0) {   // an Azkon eating fruit beside her (eat-fruit.mjs)
+    leaned.x = Math.round(eat_lean_px(pose.face) * pose.lean);
+    return leaned;
+  }
   const slot = pl.cr_fid[i];
   if (pose.drink < 0 || slot < 0 || slot >= lv.feat_n || lv.feat_kind[slot] !== FEAT_CUP) return leaned;
   const dx = Math.sign(lv.feat_x[slot] - pl.cr_x[i]);
   if (dx !== 0) leaned.x = Math.round(dx * WILD_DRINK_LEAN_X * pose.lean);
   else leaned.y = Math.round(Math.sign(lv.feat_y[slot] - pl.cr_y[i]) * WILD_DRINK_LEAN_Y * pose.lean);
   return leaned;
+}
+
+// Draws the fruit an Azkon eats (pose.ghost, wild-motion.mjs), on the tile beside her that it lay on, through the light the fruit on the
+// ground has. It sinks WILD_EAT_FRUIT_DROP pixels as she leans in, so that at her bite it lies at her mouth's line and not above it.
+export function ghost_draw(port, art, sc, i, pose) {
+  if (pose.ghost === 0 || pose.eat < 0) return;
+  const pl = game_here(sc.game);
+  const x = pl.cr_x[i] + pose.face + APRON, y = pl.cr_y[i] + pose.ghost - 2 + APRON;
+  const picture = pic_of(art.fruit, FRUIT_W, FRUIT_H, false);
+  const table = wl_sprite_table(sc.wl, x, y, port.x, sc.light.art);
+  port_blit(port, x * TILE + FRUIT_GROUND_DX, y * TILE + FRUIT_GROUND_DY + Math.round(WILD_EAT_FRUIT_DROP * pose.lean), picture, table);
 }

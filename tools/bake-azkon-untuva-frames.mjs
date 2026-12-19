@@ -60,3 +60,11 @@ export const AZKON_SLEEP_FRAMES = [
   { name: 'sleep-3', sign: '727dfe7c77', sha256: 'db002781f360f1f2102b1a1ae84858fd04c0a42029b7d89bbb5c73debf95b3b8' },
 ];
 export const AZKON_SLEEP_FOLDER = 'tools/credit-runner/runs/azkon-eat-sleep-frames-1/frames/';
+// The Azkon's eat (4, one a beat; eat-2, the bite, is held for two): down, bite, bite, up; slots pixel/azkon-game/eat-1..3 of the ledger.
+export const AZKON_EAT_FRAMES = [
+  { name: 'eat-1', sign: '07a12db016', sha256: 'c801ada66bd6135ed8c5e049cb209dce4b20b0bb551dfe5dae630e32f339723c' },
+  { name: 'eat-2', sign: 'e11dae9c3a', sha256: '7cf2fe67c1d549978b3fc5d9b3d1bd8b35460056759dacb4bc5c24a0924a034e' },
+  { name: 'eat-2', sign: 'e11dae9c3a', sha256: '7cf2fe67c1d549978b3fc5d9b3d1bd8b35460056759dacb4bc5c24a0924a034e' },
+  { name: 'eat-3', sign: '027a9df5ef', sha256: 'f8bad64473f32167e29a939d4008011c6dbcc15a7a9196cba665789693851d6f' },
+];
+export const AZKON_EAT_FOLDER = 'tools/credit-runner/runs/azkon-eat-frames-5/frames/';
