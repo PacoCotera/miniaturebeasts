@@ -25,11 +25,13 @@ function noise_step(noise) {
 }
 
 // A triangle of 32 steps on levels 0 to 15, centred.
-const TRIANGLE = new Float64Array(TRIANGLE_STEPS);
-for (let i = 0; i < TRIANGLE_STEPS; i++) TRIANGLE[i] = (i < 16 ? 15 - i : i - 16) / 7.5 - 1;
+function triangle(phase) {
+  const step = Math.floor(phase * TRIANGLE_STEPS) & (TRIANGLE_STEPS - 1);
+  return (step < 16 ? 15 - step : step - 16) / 7.5 - 1;
+}
 
 function wave(voice, phase) {
-  if (voice === VOICE_TRIANGLE) return TRIANGLE[Math.floor(phase * TRIANGLE_STEPS) & (TRIANGLE_STEPS - 1)];
+  if (voice === VOICE_TRIANGLE) return triangle(phase);
   const duty = voice === VOICE_PULSE_12 ? 0.125 : voice === VOICE_PULSE_25 ? 0.25 : 0.5;
   return (phase < duty ? 1 : -1) - (2 * duty - 1);   // a pulse sits round zero
 }
