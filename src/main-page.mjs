@@ -20,9 +20,10 @@ import { tab_kept, tab_keep } from './platform/tab-kept.mjs';
 import {
   frame_present, frame_open, frame_key, frame_namer, frame_focus_set, frame_on_storage, frame_wake_answer
 } from './platform/station-frame.mjs';
-import { fx_view_bind, fx_station_sound, fx_dock_before, fx_dock_heard } from './main-fx.mjs';
+import { fx_view_bind, fx_station_sound, fx_dock_before, fx_dock_heard, fx_opening } from './main-fx.mjs';
 import { station_keys_style, companion_keys_dress, station_keys_dress } from './platform/station-keys.mjs';
 import { fit_open, frame_fit } from './platform/frame-fit.mjs';
+import { platform_first_gesture } from './platform/audio.mjs';
 import { station_sound_view, station_sound_screen, station_sound_watch, station_sound_key } from './platform/station-sound.mjs';
 import { tap_open } from './main-tap.mjs';
 import {
@@ -131,6 +132,7 @@ function dialogs_open(play, on_changed, save_text) {
   sheet_open(page.root, keys_back);
   platform_keys_gate(() => (bar_tab_get() === 0 && options_is_open() === 0 ? 1 : 0));
   fx_view_bind(() => (bar_tab_get() === 0 ? 1 : 0));
+  platform_first_gesture(fx_opening);
 }
 
 // The Station's tab: asked for once the build carries a Station.

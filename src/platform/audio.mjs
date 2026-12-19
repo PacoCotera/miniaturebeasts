@@ -17,6 +17,17 @@ export function platform_audio_running() {
   return audio !== null && audio.state === 'running' ? 1 : 0;
 }
 
+// The page's first key or tap: on_gesture() is asked at each until it answers 1 (it played), then the watch ends. A tap counts at
+// pointerup, as the Station's sound does (a touch screen only unlocks audio there).
+export function platform_first_gesture(on_gesture) {
+  const types = ['keydown', 'pointerup'];
+  const gesture = () => {
+    if (on_gesture() !== 1) return;
+    for (const type of types) window.removeEventListener(type, gesture, { capture: true });
+  };
+  for (const type of types) window.addEventListener(type, gesture, { capture: true });
+}
+
 // samples: Float32Array of mono samples; rate: samples a second.
 export function platform_samples(samples, rate) {
   if (typeof AudioContext === 'undefined') return;
