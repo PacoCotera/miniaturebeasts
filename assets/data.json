@@ -5,7 +5,7 @@
   {
    "name": "sound/table",
    "file": "src/data/effects.mjs",
-   "sha256": "e576bfdf996307eeffd9a6fe8c9c15c60b23d46ac9177969e2ac0e041fef18a0",
+   "sha256": "75d6e5a4304eed6dfe93631a917d9e70df5c542e0765610627be211379e5b9bb",
    "origin": "game",
    "path": "prototypes/exploration/src/sound/blips.mjs",
    "made": "typed",
