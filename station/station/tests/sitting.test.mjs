@@ -294,8 +294,7 @@ test("the offer: a pose only when a picture of it exists in her own marking; a m
   const k = world(0); S.seedAdults(k, "S03", 3, 4, settings);
   for (const m of k.mibis) { T.recordHabit(k, m, "dig"); T.recordHabit(k, m, "glow"); T.recordWalk(k, m, "wood"); }
   const lay = (m) => (coatOf("S03", ownLooks(frameOf("S03"), m)) ?? "").split("+")[1] ?? "plain";
-  const keeps = (m) => (["plain", "lay-spots"].includes(lay(m)) ? "dig,glow" : "stand");
-  for (const m of k.mibis) assert.equal(T.offer(k, m).poses.join(), keeps(m), "a Tuikis: " + lay(m));
+  for (const m of k.mibis) assert.equal(T.offer(k, m).poses.join(), "dig,glow", "a Tuikis keeps her habit poses in every marking: " + lay(m));
 });
 test("the stand: a mibi with no habit pose in her marking sits in her stand; one who keeps a habit pose does not", () => {
   const st = world(2), [spotted, saddle] = st.mibis; walked(st, spotted); T.devGrantSitting(st, T0);
