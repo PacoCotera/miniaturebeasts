@@ -1,6 +1,7 @@
 // Everything the browser gives the game: the WebAssembly module, the canvas, the keys and the pad's buttons, the frame clock, fetch.
 // Only this file touches the page. It knows nothing of the game's rules; keys leave it as the small codes of input/keys.mjs.
 import { lv_bind } from '../lvgl/lv.mjs';
+import { station_code } from './station-keys.mjs';
 
 export async function platform_load() {
   const { default: create_lvgl } = await import('../lvgl/dist/lvgl.mjs');
@@ -204,14 +205,36 @@ export function platform_keys_gate(gate) {
 }
 
 // A keyboard key: its name in the game, or undefined (a key the game does not use, or one held with Ctrl, Meta or Alt,
-// or the Companion not in view, or the key pressed on a page button or field: that key is the page control's, not the game's).
+// or the Companion not in view, or the key pressed in a field or as Enter or Space on a page button: the control's own).
 function key_name(event) {
-  if (event.ctrlKey || event.metaKey || event.altKey || keys_gate() === 0 || on_control(event.target)) return undefined;
+  if (event.ctrlKey || event.metaKey || event.altKey || keys_gate() === 0 || on_control(event.target, event.key)) return undefined;
   return NAME_OF_KEY[event.key];
 }
 
-function on_control(target) {
-  return target instanceof Element && target.closest('button, input, textarea, select, [contenteditable]') !== null;
+// A field keeps every key; a page button keeps only Enter and Space (its own press), the game's other keys pass it.
+export function on_control(target, key) {
+  if (!(target instanceof Element)) return false;
+  if (target.closest('input, textarea, select, [contenteditable]') !== null) return true;
+  return target.closest('button') !== null && (key === 'Enter' || key === ' ');
+}
+
+// The Station in view while a page button holds the focus (a tab, Out): the game's keys go to the Station from there, as from a fresh
+// page; Enter, Space and Tab stay the button's. in_view() says the Station has the keys; send(code, down, repeat) gives it one.
+export function platform_button_keys(in_view, send) {
+  const pass = (down) => (event) => {
+    if (!in_view() || !button_key(event)) return;
+    if (down) event.preventDefault();
+    send(event.code, down, event.repeat);
+  };
+  window.addEventListener('keydown', pass(true));
+  window.addEventListener('keyup', pass(false));
+}
+
+// A Station key (not with Ctrl, Meta or Alt, not Enter or Space) pressed on a page button.
+function button_key(event) {
+  if (event.ctrlKey || event.metaKey || event.altKey || !station_code(event.code)) return false;
+  if (event.key === 'Enter' || event.key === ' ') return false;
+  return event.target instanceof Element && event.target.closest('button') !== null;
 }
 
 // One of the pad's buttons: down on it is the key down, up (or the pointer lost or cancelled) the key up.

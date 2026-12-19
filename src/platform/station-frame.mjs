@@ -101,10 +101,10 @@ export function frame_dock(want, keys_elsewhere, id, name) {
 
 // A key of the Station's own tray: the keyboard's key going down or up on the Station's window, as the live page's tray fires it; the
 // Station hears it as it hears the keyboard.
-export function frame_key(code, down) {
+export function frame_key(code, down, repeat = false) {
   try {
     const type = down ? 'keydown' : 'keyup';
-    st.frame.contentWindow.dispatchEvent(new KeyboardEvent(type, { code, key: code, bubbles: true, cancelable: true }));
+    st.frame.contentWindow.dispatchEvent(new KeyboardEvent(type, { code, key: code, repeat, bubbles: true, cancelable: true }));
   } catch { /* the frame is loading */ }
 }
 

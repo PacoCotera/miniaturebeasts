@@ -34,6 +34,11 @@ const CODE = {
   library: 'KeyL', call: 'KeyC', back: 'Escape', confirm: 'Enter'
 };
 
+// A keyboard code the Station answers to: the tray's own (CODE) and the number keys 1 to 4 (its rooms), as its window's key map has them.
+export function station_code(code) {
+  return Object.values(CODE).includes(code) || /^Digit[1-4]$/.test(code);
+}
+
 const ROUND_GLYPH = { call: GLYPH_CALL, back: GLYPH_BACK, confirm: GLYPH_CONFIRM };
 
 // A Companion key's picture and classes, in the pin's look (its own look for the D-pad and Back).
