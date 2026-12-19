@@ -152,7 +152,7 @@ export function alert_note(fx, slot, alert, now) {
   }
 }
 
-// An Azkon's slide is over once WILD_TWEEN_MS have passed: its ends meet, so her eat clock begins at her meal and not at her last step.
+// A creature's slide is over once WILD_TWEEN_MS have passed: its ends meet, so her eat clock begins at her meal, not at her last step.
 function slide_over(fx, slot, now) {
   if (now - fx.wild_at[slot] < WILD_TWEEN_MS) return;
   fx.wild_from_x[slot] = fx.wild_to_x[slot];
@@ -162,13 +162,13 @@ function slide_over(fx, slot, now) {
 // eat_note and the fruit's tile for creature i of slot `slot` (wild_sync).
 export function eat_marks(fx, slot, game, i, now) {
   const pl = game_here(game);
+  slide_over(fx, slot, now);
   if (pl.cr_sp[i] !== SP_AZKON) {
     eat_note(fx, slot, eating_of(pl, game, i), now, drink_up(pl, i));
     fruit_put(fx, slot, 0);
     return;
   }
   const eating = eating_of(pl, game, i) || clip_kept(fx, slot, now);
-  slide_over(fx, slot, now);
   eat_note(fx, slot, eating, now, 0);   // an Azkon has no drink's up frame
   if (!eating) fruit_put(fx, slot, fruit_beside(pl, i));
 }
