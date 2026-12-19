@@ -18,8 +18,8 @@ import { PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { RAIN_OFF } from '../data/weather.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
-import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST } from '../data/codes.mjs';
-import { game_here, game_note_add, game_count_page } from '../state/game.mjs';
+import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST, EV_TELL } from '../data/codes.mjs';
+import { game_here, game_note_add, game_count_page, game_emit } from '../state/game.mjs';
 import { her_bed_seen_put } from '../state/her.mjs';
 import {
   night_sleep_set, night_sleep_of, night_shake_set, night_calmed_set, night_rec, day_part, night_is_named,
@@ -238,6 +238,7 @@ function habit_start(game, lv, i, hab) {
   if (told === 0 && visible(game, pl, i) === 0) return;
   const first = habit_missing(game, pl.cr_id[i], hab) | ((pl.cr_id[i] + 1) << TELL_WHO_SHIFT);
   game_note_add(game, { kind: MSG_HAB_TELL, first, second: hab, pri: told === 1 ? PRI_TOLD : PRI_TELL, age: 0 });
+  game_emit(game, EV_TELL, pl.cr_id[i], hab);
   game_told_put(game, pl.cr_id[i], 1);
 }
 

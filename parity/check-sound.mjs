@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   SND_FRUIT, SND_POD, SND_SLAB, SND_FEED, SND_TALLY_POD, SND_TALLY_SETTLE, SND_STONE, SND_CUP, SND_TUFT, SND_PRESS, SND_STRIKE,
-  SND_FIRST, SND_LEN, SND_HZ, SND_MS, TICK_HZ, TICK_ROW, TICK_COUNT, TICK_MS,
+  SND_FIRST, SND_LEN, SND_ROWS, TICK_HZ, TICK_ROW, TICK_COUNT, TICK_MS,
 } from '../src/data/effects.mjs';
 
 // The code of each sound of the table and the key it has in the reference's SOUNDS.
@@ -18,7 +18,8 @@ const SOUND_KEY = [
   [SND_STONE, 'stone'], [SND_CUP, 'cup'], [SND_TUFT, 'tuft'], [SND_PRESS, 'press'], [SND_STRIKE, 'strike'],
 ];
 
-const notes_of = (code) => Array.from({ length: SND_LEN[code] }, (_, i) => [SND_HZ[SND_FIRST[code] + i], SND_MS[SND_FIRST[code] + i]]);
+const row_of = (code, i) => SND_ROWS[SND_FIRST[code] + i];
+const notes_of = (code) => Array.from({ length: SND_LEN[code] }, (_, i) => [row_of(code, i)[1], row_of(code, i)[4]]);
 
 // The sounds that differ, as lines of words; each is the reference's notes against the table's.
 export function sound_differences(reference_sounds, reference_tick) {

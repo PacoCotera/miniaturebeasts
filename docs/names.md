@@ -199,7 +199,7 @@ Whole words: `abs`, `act`, `add`, `age`, `aim`, `air`, `all`, `alt`, `an`, `and`
 | `wid` | width | 19 |
 | `buf` | buffer | 18 |
 | `isi` | the shape of a dice draw: integer, string, integer (`dice_draw_isi`, beside `isis`, `isisi`) | 17 |
-| `hz` | hertz (`SND_HZ`) | 15 |
+| `hz` | hertz (`SND_ROWS`, `RAIN_DROP_HZ`) | 15 |
 | `rel` | relative (`rel_at`, `rel_from` in input/pan.mjs) | 15 |
 | `eff` | effect (`EFF_LOW`) | 14 |
 | `nb` | number been: how many cells the save says she has been in (`nb` in convert/convert_map.mjs) | 14 |
