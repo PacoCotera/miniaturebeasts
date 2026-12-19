@@ -72,11 +72,22 @@ function grow_steps(fit_h) {
   return Math.min(Math.floor(fit_h), Math.floor((window.innerWidth - 2 * SIDE_PHONE - EDGE) / SCREEN_W));
 }
 
-// The Companion's panel width and the scale of its screen, by the kind of window.
-function panel_size({ harness, short, cols, short_scale, fit_h, upright_w }) {
+// The whole steps that fit with the keys standing a column each side of the screen (the Station's arrangement), by height and by width.
+function side_steps(zone, cols) {
+  if (window.innerWidth < GROW_MIN_W) return 0;
+  return Math.min(
+    Math.floor((zone - 3 * GAP - DOCK_H - 2 * EDGE - 1e-6) / SCREEN_H),
+    Math.floor((window.innerWidth - 2 * SIDE_PHONE - cols.left - cols.right) / SCREEN_W)
+  );
+}
+
+// The Companion's panel width and the scale of its screen, by the kind of window. side: the keys stand beside the face (a short window,
+// or a wide one where that gives the face a bigger whole step than the keys under it).
+function panel_size({ harness, short, cols, short_scale, fit_h, upright_w, side_grow }) {
   if (harness) return { bw: SCREEN_W + 2 * EDGE, scale: 1 };
-  if (short) return { bw: cols.left + cols.right + fit_up(SCREEN_W * short_scale), scale: short_scale };
+  if (short) return { bw: cols.left + cols.right + fit_up(SCREEN_W * short_scale), scale: short_scale, side: true };
   const grow = grow_steps(fit_h);
+  if (side_grow > Math.max(grow, 1)) return { bw: cols.left + cols.right + SCREEN_W * side_grow, scale: side_grow, side: true, centred: true };
   if (grow >= 1) return { bw: SCREEN_W * grow + EDGE, scale: grow };
   return { bw: upright_w, scale: scale_get(upright_w, fit_h) };
 }
@@ -97,9 +108,14 @@ export function frame_fit() {
   const tray_c = tray_h(step);
   const zone = window.innerHeight - BAR - FOOT;
   const fit_h = (zone - 3 * GAP - DOCK_H - EDGE - tray_c - 1e-6) / SCREEN_H;
-  const { bw, scale } = panel_size({ harness, short, cols, short_scale, fit_h, upright_w });
+  const wide_cols = side_cols(STEPS_WIDE);
+  const side_grow = harness || short ? 0 : side_steps(zone, wide_cols);
+  const { bw, scale, side, centred } = panel_size({ harness, short, cols: short ? cols : wide_cols, short_scale, fit_h, upright_w, side_grow });
   // raw: the live page centres the group by the panel before its whole-pixel rounding
-  const plan = { bw, step, scale, tray_c, zone, short, raw: EDGE + SCREEN_H * scale + tray_c };
+  const plan = {
+    bw, step: side && centred ? STEPS_WIDE : step, scale, tray_c, zone, side, centred,
+    raw: side ? 2 * EDGE + SCREEN_H * scale : EDGE + SCREEN_H * scale + tray_c
+  };
   document.documentElement.style.setProperty('--col-w', bw + 'px');
   const snap = { pos: fit_pos, up: fit_up };
   station_place(bw, companion_place(plan, snap), snap);
@@ -122,23 +138,18 @@ function companion_place(plan, snap) {
   co.style.marginLeft = fit_pos((bw - sw) / 2) + 'px';
   const pad = document.getElementById('pad');
   pad.style.width = bw + 'px';
-  if (plan.short) {
-    // the panel stands a little under the bar; its keys are laid over it, a column each side of the screen
-    const panel = EDGE + fit_up(SCREEN_H * scale) + EDGE;
-    document.getElementById('devices').style.height = panel + 'px';
-    document.getElementById('frame').style.paddingTop = SHORT_GAP + 'px';
-    pad.style.height = panel + 'px';
-    keys_place(pad, plan.step, side_keys(plan.step, bw, panel), snap);
-    return panel;
-  }
-  const panel = EDGE + fit_up(SCREEN_H * scale) + tray_c;
-  const top = Math.max(0, Math.floor((plan.zone - (plan.raw + GAP + DOCK_H)) / 2));
+  document.getElementById('companion-view').classList.toggle('keys-side', plan.centred === true);
+  // A side panel's keys are laid over it, a column each side of the screen. A short window's panel stands a little under the bar; any other
+  // panel and the dock row hang as one group, centred
+  const panel = EDGE + fit_up(SCREEN_H * scale) + (plan.side ? EDGE : tray_c);
+  const fixed = plan.side && !plan.centred;
+  const top = fixed ? SHORT_GAP : Math.max(0, Math.floor((plan.zone - (plan.raw + GAP + DOCK_H)) / 2));
   document.getElementById('devices').style.height = panel + 'px';
   document.getElementById('frame').style.paddingTop = top + 'px';
-  pad.style.height = tray_c + 'px';
-  keys_place(pad, plan.step, tray_keys(plan.step, bw), snap);
+  pad.style.height = (plan.side ? panel : tray_c) + 'px';
+  keys_place(pad, plan.step, plan.side ? side_keys(plan.step, bw, panel) : tray_keys(plan.step, bw), snap);
   // the Station stands on the Companion's bottom line and may rise to the page's top margin above it
-  return Math.max(panel, top + panel - GAP);
+  return fixed ? panel : Math.max(panel, top + panel - GAP);
 }
 
 // The Station's panel (the live page's two forms of it): its whole 1024 x 600 face, never cropped, panned or stretched, scaled down
