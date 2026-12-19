@@ -65,6 +65,14 @@ test("taking the realm out: the file verifies against the Companion's key, the t
   assert.equal(await seedShows(seeds[0], dump(map)), false);
 });
 
+test("the web page's save has no regions: it is taken out as one region, and the file verifies", async () => {
+  const { move, map, pair, saved } = await rig(), { regions, ...page } = SAVE;
+  map.set("save", JSON.stringify(page)); await move.makeKey(); move.confirmKey();
+  assert.equal((await move.takeOut()).ok, true);
+  const verified = await verifySleepFile(saved[0].bytes, { pub: pair.pub });
+  assert.equal(verified.ok, true); assert.equal(verified.header.summary.regions, 1); assert.deepEqual(verified.header.save.gens, []);
+});
+
 test("refused unless docked, and when the Companion will not sign; nothing is saved then", async () => {
   const away = await rig({ docked: false });
   await away.move.makeKey(); away.move.confirmKey();
