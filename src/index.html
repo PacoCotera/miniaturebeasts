@@ -36,6 +36,9 @@ try { if (sessionStorage.getItem('mbrw-fresh')) { sessionStorage.removeItem('mbr
   /* the Companion's panel (the live page's shell): the panel's edge 12 px round the screen, the key tray under it; the pin's own key look (ui/keys.css) is linked at boot and dresses the keys */
   #companion-view { width: 364px; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 12px 0 0; background: var(--panel); box-shadow: inset 0 0 0 1px var(--hairline); border-radius: 12px; }
   #co-window { margin: 0 auto; }
+  /* a wide window where the keys stand a column each side of the screen (frame-fit.mjs puts the class on) */
+  #companion-view.keys-side { position: relative; padding-bottom: 12px; }
+  #companion-view.keys-side #pad { position: absolute; left: 0; top: 0; }
   #screen { display: block; width: 450px; height: 600px; image-rendering: pixelated; touch-action: none; }
   #pad { position: relative; width: 364px; height: 168px; touch-action: none; }
   #pad:not(.dressed):not(.plain) { visibility: hidden; }
