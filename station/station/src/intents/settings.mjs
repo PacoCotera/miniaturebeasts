@@ -1,6 +1,8 @@
 // Settings' intents (settings.json keys): ← goes Home with the ring on the Settings knob; the rows have three steps (UI.settings.mode):
-//   rows   ✓ on The Station rests on changes it; ✓ on Copies of your realm opens the list (when there are copies); ✓ on Sleeping realms opens
-//          the list of the realms asleep (when there are any). ✓ does nothing on the other rows yet: the plates that Put this realm to sleep
+// rows   ✓ on The Station rests on changes it; ✓ on Copies of your realm opens the list (when there are copies); ✓ on Sleeping
+// realms opens
+// the list of the realms asleep (when there are any). ✓ does nothing on the other rows yet: the plates that Put this realm to
+// sleep
 //          opens come with the sleep's own screens.
 //   list   the copies, newest first: ✓ on one opens its bring-back; the pad past the ten shown moves the list (the face says edge:up and
 //          edge:down); ← goes back to the rows
@@ -39,7 +41,8 @@ function listStep(host, ui, target, verb) {
   if (verb === "back") go(ui, "rows", ui.what);
   else if (verb === "edge:down" && ui.row0 + slotsOf(ui.what) < list.length) ui.row0++;
   else if (verb === "edge:up") { if (ui.row0 > 0) ui.row0--; else enterBar(host, "settings", target); }   // list at its top: onto the cog
-  else if (verb === "confirm" && pick && !pick.damaged) go(ui, "bring", "bring", pick.id);   // a damaged sleeping realm shows why and goes no further
+  // a damaged sleeping realm shows why and goes no further
+  else if (verb === "confirm" && pick && !pick.damaged) go(ui, "bring", "bring", pick.id);
 }
 
 // ← goes Home; the room's ring goes back on what it was on when the cog was pressed (a mibi only while it is still in the room).
@@ -58,15 +61,18 @@ export function intent(host, target, verb) {
   const ui = host.ui.settings;
   if (ui.mode === "bring") return bringStep(host, ui, verb);
   if (ui.mode === "list") return listStep(host, ui, target, verb);
-  if (verb === "confirm" && target === "rest") {   // a room or your land
-    host.saveSettings({ restOn: host.settings.restOn === "land" ? "room" : "land" });
+  if (verb === "back") return leave(host, ui.ret);
+  if (verb !== "confirm") return undefined;
+  if (target === "rest") host.saveSettings({ restOn: host.settings.restOn === "land" ? "room" : "land" });   // a room or your land
+  else if ((target === "copies" || target === "sleeping") && listOf(host, target).length) {
+    ui.what = target; go(ui, "list", "copy0"); ui.row0 = 0;
   }
-  else if (verb === "confirm" && (target === "copies" || target === "sleeping") && listOf(host, target).length) { ui.what = target; go(ui, "list", "copy0"); ui.row0 = 0; }
-  else if (verb === "back") leave(host, ui.ret);
+  return undefined;
 }
 
 // The hold ring is full on a copy's bring-back: today's realm is kept as a copy first, then the copy is put in as the realm
-// and Home opens with the line of the realm brought back. On a sleeping realm's wake the realm in play goes to sleep first, then this one goes in;
+// and Home opens with the line of the realm brought back. On a sleeping realm's wake the realm in play goes to sleep first, then
+// this one goes in;
 // the page starts again from it (game.mjs wakeRealm) and Home says its line once it is up.
 export async function held(host) {
   const ui = host.ui.settings, asleep = ui.what === "sleeping", copy = listOf(host, ui.what).find((one) => one.id === ui.pick);

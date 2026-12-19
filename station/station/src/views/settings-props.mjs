@@ -49,12 +49,15 @@ function sleepDetail(detail, Sg, facts, block) {
 }
 
 
+// The list and wake steps: the copies', or the sleeping realms' when ui.what says so; null when there is nothing to show (the rows then).
+function stepBuild(m, spec, here) {
+  const asleep = m.ui?.what === "sleeping", list = (asleep ? m.sleeping : m.copies) ?? [];
+  if (m.ui?.mode === "list" && list.length) return asleep ? sleepingList(m, spec, here, dayWords) : copiesList(m, spec, here);
+  if (m.ui?.mode !== "bring") return null;
+  return asleep ? sleepingBring(m, spec, here, dayWords) : copiesBring(m, spec, here);
+}
 export function settingsBuild(m, spec) {
-  const mode = m.ui?.mode, here = realmFacts(m, spec);
-  const asleep = m.ui?.what === "sleeping";
-  if (mode === "list") { const body = asleep ? (m.sleeping ?? []).length && sleepingList(m, spec, here, dayWords) : (m.copies ?? []).length && copiesList(m, spec, here); if (body) return body; }
-  if (mode === "bring") { const body = asleep ? sleepingBring(m, spec, here, dayWords) : copiesBring(m, spec, here); if (body) return body; }
-  return rowsBuild(m, spec);
+  return stepBuild(m, spec, realmFacts(m, spec)) || rowsBuild(m, spec);
 }
 // The companion row's detail.
 function companionDetail(detail, words, companion, state) {
@@ -63,7 +66,7 @@ function companionDetail(detail, words, companion, state) {
   const text = companion ? capLine(fill(words.facts, { name: companion.name, state, since })) : words.factsNone;
   detail.blocks.push({ kind: "facts", text });
 }
-// The word the bottom line's ✓ carries on a row: change the rest, see the copies or the sleeping realms (when there are any), nothing on the others.
+// The word the bottom line's ✓ carries on a row: change the rest, see the copies or the sleeping realms (when any), nothing else.
 function okWord(cur, model, Sg) {
   if (cur === "rest") return Sg.change;
   if (cur === "copies") return (model.copies ?? []).length ? Sg.detail.copies.see : null;
@@ -104,7 +107,8 @@ function rowDetail(cur, model, spec, ctx) {
 }
 function rowsBuild(model, spec) {
   const Sg = spec.strings, state = model.docked ? Sg.state.docked : Sg.state.away;
-  const ctx = { facts: realmFacts(model, spec), block: sleepBlock(model), companion: model.companion, count: (model.sleeping ?? []).length, state };
+  const count = (model.sleeping ?? []).length;
+  const ctx = { facts: realmFacts(model, spec), block: sleepBlock(model), companion: model.companion, count, state };
   const shown = rowsOf(model.settings), cur = shown.includes(model.ui?.f) ? model.ui.f : spec.focus.initial, lines = rowLines(model, spec, ctx);
   const rows = Object.fromEntries(shown.map((id) => [id, lines[id]]));
   const targets = shown.map((id) => ({ id, group: id }));

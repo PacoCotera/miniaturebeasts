@@ -73,7 +73,8 @@ test("Settings: a row for where the Station rests, a room by default, your land 
   const room = settingsOf(st, "room").props, land = settingsOf(st, "land").props;
   assert.equal(room.regions.rest.sub, "A room"); assert.equal(land.regions.rest.sub, "Your land");
   const ids = (built) => built.props.focus.targets.map((target) => target.id);
-  assert.deepEqual(ids({ props: room }), ["realm", "copies", "companion", "sleeping", "rest"], "five rows without the developer setting realmSleep");
+  const five = ["realm", "copies", "companion", "sleeping", "rest"];
+  assert.deepEqual(ids({ props: room }), five, "five rows without the developer setting realmSleep");
   const dev = settingsOf(st, "room", "rest", { realmSleep: true });
   assert.deepEqual(ids(dev), ["realm", "copies", "companion", "sleeping", "rest", "sleep"], "six with it");
   assert.ok(dev.props.regions.sleeping && dev.props.regions.sleep && room.regions.sleeping && !room.regions.sleep);

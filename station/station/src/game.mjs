@@ -99,7 +99,8 @@ export async function refreshSleeping() {
     if (ticket === sleepListing) { Sleeping.list = list; changed(); }
   } catch { /* the list stays as it was */ }
 }
-// The one function that puts the realm in play to sleep (waking another realm calls it; bringing one in, build 3, calls it too): the realm as it
+// The one function that puts the realm in play to sleep (waking another realm calls it; bringing one in, build 3, calls it too):
+// the realm as it
 // stands is saved, then written as a sleeping realm that reads back whole. { ok, id } or { ok: false, why }.
 export async function sleepRealmInPlay() {
   if (G.saveFailed || G.lockedKey === saveKey()) return { ok: false, why: "not kept" };
@@ -108,32 +109,40 @@ export async function sleepRealmInPlay() {
   refreshSleeping();
   return res;
 }
-// The Companion tab's own save (src/main.mjs STORE_KEY): the Companion's game lives in the page, not in the shared save, so a realm that wakes brings its
+// The Companion tab's own save (src/main.mjs STORE_KEY): the Companion's game lives in the page, not in the shared save, so a
+// realm that wakes brings its
 // Companion's save text with it (the shared save's `save`) and the page starts again from it.
 export const COMPANION_SAVE_KEY = "mbrw-companion-save-1", WOKE_KEY = "mbrw-woke-line";
-// Inside the play page the page that holds the Companion writes it (src/main-page.mjs station_wake: it also stops handing the old realm to the Station
+// Inside the play page the page that holds the Companion writes it (src/main-page.mjs station_wake: it also stops handing the old
+// realm to the Station
 // until it starts again); a Station on its own page writes it itself.
 const inPage = () => { try { return parent !== window && parent.location.origin === location.origin; } catch { return false; } };
-const toPage = (message) => parent.postMessage(message, location.origin);
+// the words the Station says to the page (src/platform/station-frame.mjs): { t: word, ...more }
+const toPage = (word, more = {}) => parent.postMessage(Object.fromEntries([["t", word], ...Object.entries(more)]), location.origin);
 const companionSave = {
   get: () => localStorage.getItem(COMPANION_SAVE_KEY),
   set: (text) => (inPage() ? new Promise((ok, no) => {
     const timer = setTimeout(() => { removeEventListener("message", heard); no(new Error("the page did not answer")); }, 2000);
-    const heard = (event) => { if (event.source === parent && event.data?.t === "mb-wake-ack") { clearTimeout(timer); removeEventListener("message", heard); ok(); } };
-    addEventListener("message", heard); toPage({ t: "mb-wake", key: COMPANION_SAVE_KEY, text });
+    const heard = (event) => {
+      if (event.source !== parent || event.data?.t !== "mb-wake-answer") return;
+      clearTimeout(timer); removeEventListener("message", heard); ok();
+    };
+    addEventListener("message", heard); toPage("mb-wake", { key: COMPANION_SAVE_KEY, text });
   }) : localStorage.setItem(COMPANION_SAVE_KEY, text)),
 };
 // The page (the Companion tab and the Station frame) starts again from the saves: nothing writes between the wake and this.
-const startAgain = () => { if (inPage()) toPage({ t: "mb-wake-done" }); else location.reload(); };
-// One sleeping realm woken: the realm in play goes to sleep first, then this one goes in under the save key, then it leaves the list; the page
+const startAgain = () => { if (inPage()) toPage("mb-wake-done"); else location.reload(); };
+// One sleeping realm woken: the realm in play goes to sleep first, then this one goes in under the save key, then it leaves the
+// list; the page
 // starts again from it and its line is said once it is up. No save is written while the swap runs (G.resetting).
 // { ok, day } or { ok: false, why }.
 export async function wakeRealm(entry) {
   if (G.saveFailed || G.lockedKey === saveKey()) return { ok: false, why: "not written" };
   save();   // the realm as it is now is in the store before it goes to sleep
   G.resetting = true; let res;
-  try { res = await wake({ snap: Snap, store: localStorage, now: () => Date.now(), companion: companionSave }, saveKey(), entry); } catch { res = { ok: false, why: "not written" }; }
-  if (!res.ok) { G.resetting = false; if (inPage()) toPage({ t: "mb-wake-cancel" }); refreshSleeping(); return res; }
+  const host = { snap: Snap, store: localStorage, now: () => Date.now(), companion: companionSave };
+  try { res = await wake(host, saveKey(), entry); } catch { res = { ok: false, why: "not written" }; }
+  if (!res.ok) { G.resetting = false; if (inPage()) toPage("mb-wake-cancel"); refreshSleeping(); return res; }
   const day = dayOf(res.saved);   // the realm stays shut from writes until the page starts again
   try { localStorage.setItem(WOKE_KEY, day); } catch { /* the page starts again without its line */ }
   setTimeout(startAgain, 400);
@@ -333,7 +342,10 @@ export function goScreen(name) {
   if (SCREENS[name]?.enter) SCREENS[name].enter();
   if (name === "habitat" && UI.hab.id != null) S.seeRoom(G.st, S.mibiById(G.st, UI.hab.id));   // one mibi up close: the room the whole last showed is its room
   if (fresh && name === "vivarium") UI.viv.f = null;
-  if (fresh && name === "settings") { Object.assign(UI.settings, { mode: "rows", what: "copies", row0: 0, pick: null, ret: null }); UI.settings.f = null; refreshCopies(); refreshSleeping(); }
+  if (fresh && name === "settings") {
+    Object.assign(UI.settings, { mode: "rows", what: "copies", row0: 0, pick: null, ret: null }); UI.settings.f = null;
+    refreshCopies(); refreshSleeping();
+  }
   if (fresh && name === "vivarium" && was !== "habitat") { Object.assign(UI.viv, { view: "wall", page: 0, pin: null, last: null, sort: "room", filter: "all", pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0, pair: null }); }   // from anywhere the room view (the collection v2 design §1); back from up close or the pair screen, the view it left   // the way in reads only st.face.room; the ring on the mibi last seen up close if it is in that room, else the room's first resident, else its chip (vivarium.json focus.entry)
   if (toRoom) roomPick();
   if (fresh) UI.viv.prev = null;   // a swap's old room leaves with the screen

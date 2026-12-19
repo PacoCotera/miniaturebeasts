@@ -48,6 +48,7 @@ export const restoredLine = (day, from = "snapshot", time = null) => {
 // Home's line for a sleeping realm that was woken ("2026-12-02" is the day the realm was last saved in it).
 export const wokeLine = (day) => {
   const [year, month, date] = day.split("-").map(Number);
-  return "Your realm is awake, as it was on " + new Date(year, month - 1, date).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ".";
+  const shown = new Date(year, month - 1, date).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return "Your realm is awake, as it was on " + shown + ".";
 };
 export const NOTICE_WORDS = { saveFailed: "Can't save · leaving loses your game", pageBroke: "" };
