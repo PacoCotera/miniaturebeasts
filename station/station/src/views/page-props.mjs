@@ -265,14 +265,15 @@ function boardScreen(view, m, spec, req, mibi, fr) {
 // said beside what the young show. The trait grid under it is the next build; its space stays empty.
 const sayChance = (words, pairing, row) => (row.said <= 0 ? (row.pin ? words.copiesNeverWear : words.copiesNever)
   : fill(row.pin ? words.copiesWear : words.copiesGet, { chance: chanceWords(pairing, row.said) }));
-const sayShown = (words, row) => (row.of === 0 ? words.copiesUnlooked
-  : fill(row.shown === 1 ? words.copiesShowsOne : words.copiesShows, { shown: row.shown, total: row.of }));
+const sayShown = (words, row, hatched) => (row.of === 0 ? words.copiesUnlooked
+  : fill(row.shown === 1 ? words.copiesShowsOne : words.copiesShows, { shown: row.shown, total: row.of })
+    + (hatched > row.of ? fill(words.copiesMissing, { n: hatched - row.of }) : ""));
 // One look of the young block: what it is, what the pairing said, what the young show, and how the two relate
-function youngRow(text, spec, block, row, top) {
+function youngRow(text, spec, block, row, top, hatched) {
   const words = spec.strings.read, base = top + 22;
   text(row.label, block.x, base, block.rowRole, "l");
   text(sayChance(words, spec.strings.pairing, row), block.saidX, base, block.saidRole, "l");
-  text(sayShown(words, row), block.showX, base, row.of === 0 ? block.relRole : block.showRole, "l");
+  text(sayShown(words, row, hatched), block.showX, base, row.of === 0 ? block.relRole : block.showRole, "l");
   text(row.kind === "scale" ? words.copiesBlend : words.copiesHides, block.relX, base + block.relBase, block.relRole, "l");
 }
 // The arrows and the count, only from two pairings: ◀ pairing i of n ▶ at the right, each arrow a finger's area
@@ -303,7 +304,7 @@ function copiesScreen(model, spec, req, mibi, frame) {
       const arrows = pairingArrows(model, words, cp.arrows, at, total);
       arrows.words.forEach((word) => text(...word)); areas.push(...arrows.areas);
     }
-    pairing.rows.forEach((row, index) => youngRow(text, spec, block, row, block.top + index * block.pitch));
+    pairing.rows.forEach((row, index) => youngRow(text, spec, block, row, block.top + index * block.pitch, pairing.hatched));
   }
   const species = S.speciesOf(mibi), body = cp.body, size = cp.rect.slice(2);
   const pic = { species, ...coatProp(species, mibi, frame), size, body, alone: [], groups: [], legend: { items: [] } };
