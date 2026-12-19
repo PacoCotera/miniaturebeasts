@@ -7,7 +7,7 @@
 //             so it can never come back.
 //   bringBack today's realm is written as a copy that reads back whole, the chosen copy is read again and its hash checked, and only
 //             then it is put under the save key and read back. A step that fails stops there; the realm stays as it was.
-import { hashOf, headOf } from "./snapshots.mjs";
+import { hashOf, headOf, SLEEP_KIND } from "./snapshots.mjs";
 
 // What the realm's bytes say of themselves, read without loading them as the realm: { turn, regions, mibis, pods }
 // (the turn as the top bar counts it, n + 1).
@@ -36,6 +36,7 @@ const readsAs = (host, head, wid) => !!head && head.ver != null && host.saveVs.i
 // One stored record as { id, kind, at, rec, facts }, or null: it fails its hash, this page does not read its version,
 // it is another realm's, or it has no facts.
 async function entryOf(host, rec, isMirror, wid) {
+  if (rec.kind === SLEEP_KIND) return null;   // a sleeping realm is listed by sleeping.mjs, never as a copy
   if (typeof rec.bytes !== "string" || rec.sha !== await hashOf(rec.bytes)) return null;   // a copy that fails its hash is not listed
   const facts = factsOf(rec.bytes);
   if (!facts || !readsAs(host, headOf(rec.bytes), wid)) return null;

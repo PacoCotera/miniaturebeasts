@@ -1,0 +1,76 @@
+// The sleeping realms the Station keeps (GDD 11.3; owner 2026-11-03 "you close it and it is put to sleep, we back it up. maybe we can restore them."):
+// each is the whole save's bytes with their hash, a record of its own kind in the snapshot database (snapshots.mjs SLEEP_KIND), so the 7/4/2/3
+// limits never cut it and a restore at boot never reads it. No DOM and no game module: the host hands in the stores and the clock.
+//
+//   listSleeping   every sleeping realm of this save key, newest first, with the facts it was put to sleep with. One that fails its hash is
+//                  listed as damaged ("damaged": "hash" or "unreadable"): it is shown, and it cannot wake.
+//   putToSleep     the realm under the save key is written as a sleeping realm that reads back whole (the one function the wake below and
+//                  bringing a realm in (build 3) both call).
+//   wake           the realm in play is put to sleep FIRST (written, read back, hash checked), THEN the chosen one goes in under the save key and is
+//                  read back, THEN it leaves the sleeping list. A step that fails stops there and the realm is as it was.
+import { hashOf, headOf, SLEEP_KIND } from "./snapshots.mjs";
+import { factsOf } from "./copies.mjs";
+
+const fail = (why) => ({ ok: false, why });
+// When the realm began (the save's own `began`, ms) or null.
+const beganOf = (bytes) => { try { const at = JSON.parse(bytes)?.began; return Number.isFinite(at) && at > 0 ? at : null; } catch { return null; } };
+
+// The Companion's own game as the realm carries it: the shared save keeps the Companion's whole save as codec text (`save`, written at each dock),
+// which is what the Companion tab starts from when this realm wakes. null when the realm has none (it could not be woken whole).
+export const companionText = (bytes) => { try { const text = JSON.parse(bytes)?.save; return typeof text === "string" && text ? text : null; } catch { return null; } };
+
+// One record as { id, kind: "asleep", at (when it fell asleep), began, rec, facts, damaged }.
+async function entryOf(host, rec) {
+  const bytes = typeof rec.bytes === "string" ? rec.bytes : "", facts = factsOf(bytes), hd = headOf(bytes);
+  let damaged = null;
+  if (!bytes || rec.sha !== await hashOf(bytes)) damaged = "hash";
+  else if (!facts || !hd || hd.ver == null || !host.saveVs.includes(hd.ver) || companionText(bytes) == null) damaged = "unreadable";
+  const saved = hd?.at > 1e12 ? hd.at : rec.at;   // when the realm was last saved in it
+  return { id: "s:" + rec.id, kind: "asleep", at: rec.at, saved, began: damaged ? null : beganOf(bytes), rec, facts: damaged ? null : facts, damaged };
+}
+// host: { snap (list(key)), saveVs }.
+export async function listSleeping(host, key) {
+  let recs = []; try { recs = await host.snap.list(key); } catch { /* a store that does not answer lists nothing */ }
+  const out = [];
+  for (const rec of recs.filter((one) => one.kind === SLEEP_KIND)) { try { out.push(await entryOf(host, rec)); } catch { /* not listed */ } }
+  return out.sort((one, two) => (two.at - one.at) || (one.id < two.id ? 1 : -1));
+}
+
+// The realm under `key` is put to sleep: { ok: true, id } or { ok: false, why: "no realm" | "not kept" }.
+// host: { snap (sleepRealm), store (getItem), now() }. The caller saves the realm first (game.mjs sleepRealmInPlay).
+export async function putToSleep(host, key) {
+  const bytes = host.store.getItem(key);
+  if (typeof bytes !== "string" || !bytes) return fail("no realm");
+  const id = await host.snap.sleepRealm(key, bytes, host.now());
+  return id ? { ok: true, id } : fail("not kept");
+}
+
+// The chosen one goes under the key and is read back; when it does not read back the key gets what it held.
+function putIn(host, key, bytes, before) {
+  try { host.store.setItem(key, bytes); } catch { return false; }
+  if (host.store.getItem(key) === bytes) return true;
+  try { if (typeof before === "string") host.store.setItem(key, before); } catch { /* as it was */ }
+  return false;
+}
+// Wakes `entry` (an entry of listSleeping). host: { snap (sleepRealm, dropSleeping), store (getItem, setItem), now(),
+// companion ({ get(), set(text) }: the Companion tab's own save, which the woken realm brings with it) }.
+// { ok: true, began, saved } or { ok: false, why }, why one of "damaged" (hash fails or the Companion's part is missing: the realm stays asleep),
+// "not kept" (the realm in play could not be put to sleep, so nothing changed), "not written" (the Companion's part or the chosen one would not read
+// back, or it would not leave the list: the realm in play is as it was and the one it made asleep is gone again).
+export async function wake(host, key, entry) {
+  const bytes = entry.rec.bytes, theirs = typeof bytes === "string" ? companionText(bytes) : null;
+  if (entry.damaged || theirs == null || entry.rec.sha !== await hashOf(bytes)) return fail("damaged");
+  const before = host.store.getItem(key), mine = host.companion.get();
+  const asleep = typeof before === "string" && before ? await putToSleep(host, key) : null;
+  if (asleep && !asleep.ok) return fail("not kept");
+  if (entry.rec.sha !== await hashOf(bytes)) return fail("damaged");   // read again just before it is put in
+  const asBefore = () => {
+    if (typeof before === "string") putIn(host, key, before, before);
+    if (typeof mine === "string") try { host.companion.set(mine); } catch { /* as it was */ }
+  };
+  const undo = async () => { asBefore(); if (asleep) await host.snap.dropSleeping([asleep.id]); return fail("not written"); };
+  try { host.companion.set(theirs); } catch { return undo(); }
+  if (host.companion.get() !== theirs || !putIn(host, key, bytes, before)) return undo();
+  if (!await host.snap.dropSleeping([entry.rec.id])) return undo();   // still listed: the swap is taken back, one realm in play and one asleep, as before
+  return { ok: true, began: entry.began, saved: entry.saved };
+}

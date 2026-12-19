@@ -65,7 +65,7 @@ const dayHost = (st, choice, plays = []) => {
 };
 const restView = (host) => podsBuild({ st: host.st, ui: host.ui.landRest.pods, settings, focus: null, now: T0, diaryWords: words }, spec);
 const settingsOf = (st, restOn, focus = "rest", more = {}) => settingsBuild(
-  { st, sv: {}, settings: { ...settings, restOn, ...more }, docked: false, companion: null, sleeping: 0, ui: { f: focus } }, settingsSpec);
+  { st, sv: {}, settings: { ...settings, restOn, ...more }, docked: false, companion: null, sleeping: [], ui: { f: focus } }, settingsSpec);
 
 test("Settings: a row for where the Station rests, a room by default, your land when chosen; ✓ on the row changes and saves it", () => {
   const st = landWorld(2);
@@ -73,10 +73,10 @@ test("Settings: a row for where the Station rests, a room by default, your land 
   const room = settingsOf(st, "room").props, land = settingsOf(st, "land").props;
   assert.equal(room.regions.rest.sub, "A room"); assert.equal(land.regions.rest.sub, "Your land");
   const ids = (built) => built.props.focus.targets.map((target) => target.id);
-  assert.deepEqual(ids({ props: room }), ["realm", "copies", "companion", "rest"], "four rows without the developer setting realmSleep");
+  assert.deepEqual(ids({ props: room }), ["realm", "copies", "companion", "sleeping", "rest"], "five rows without the developer setting realmSleep");
   const dev = settingsOf(st, "room", "rest", { realmSleep: true });
   assert.deepEqual(ids(dev), ["realm", "copies", "companion", "sleeping", "rest", "sleep"], "six with it");
-  assert.ok(dev.props.regions.sleeping && dev.props.regions.sleep && !room.regions.sleeping && !room.regions.sleep);
+  assert.ok(dev.props.regions.sleeping && dev.props.regions.sleep && room.regions.sleeping && !room.regions.sleep);
   assert.equal(settingsOf(st, "room", "sleep").props.focus.cur, "realm", "a hidden row is never the ring");
   assert.equal(room.regions.detail.foot, "Press ✓ to change it.");
   assert.equal(settingsOf(st, "room").line.ok, "Change it", "the foot carries the ✓ word on the row");
