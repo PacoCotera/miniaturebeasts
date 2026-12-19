@@ -9,6 +9,7 @@ export const LOIKA_COAT = {   // coat_main, [dark, between, light]
 };
 // the other signed kinds (release 22b): coat_main of each cell as the desk's palette-SNN-v8.json gives it, [dark, between, light] per Tint look of the kind's frame
 export const KIND_COAT = {
+  S02: { bluer: ["#3e526c", "#627793", "#859ab8"], between: ["#524d5c", "#777282", "#9b96a6"], pinker: ["#644557", "#8b697c", "#b08da0"] },
   S03: { redder: ["#623e29", "#87715f", "#ab9b8d"], between: ["#604b39", "#827362", "#aa9c8c"], yellower: ["#644a2b", "#897251", "#b09b7c"] },
   S04: { yellower: ["#6b6e58", "#94987c", "#bdc1a7"], between: ["#676f5f", "#919789", "#bbc0b2"], greener: ["#62715c", "#899b83", "#b5c3af"] },
   S05: { redder: ["#3c1a0e", "#643e2c", "#886853"], between: ["#3e200d", "#663d25", "#88694d"], yellower: ["#382409", "#5f421d", "#886a44"] },
