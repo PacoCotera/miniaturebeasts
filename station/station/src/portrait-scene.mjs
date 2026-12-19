@@ -10,69 +10,72 @@ import { digestOf, injectPortraitSource, portraitOpening } from "./portrait-sour
 const OPENING = [528, 392];
 
 // The confirm step's props for a delivered or begun portrait, at the stage it was begun at (the portrait shows that stage forever).
-function confirmBody(m, mb, specs) {
-  const p = mb.portrait, seen = { ...mb, stage: p.stage ?? mb.stage };
-  const st = { ...m.st, mibis: m.st.mibis.map((x) => (x === mb ? seen : x)) };
-  const ui = { step: "confirm", pose: p.pose, place: p.place };
-  return sittingBuild({ ...m, st, light: "day", mibiId: mb.id, ui }, specs.sitting, specs.habitat);
+function confirmBody(state, mibi, specs) {
+  const sat = mibi.portrait, seen = { ...mibi, stage: sat.stage ?? mibi.stage };
+  const st = { ...state.st, mibis: state.st.mibis.map((one) => (one === mibi ? seen : one)) };
+  const ui = { step: "confirm", pose: sat.pose, place: sat.place };
+  return sittingBuild({ ...state, st, light: "day", mibiId: mibi.id, ui }, specs.sitting, specs.habitat);
 }
 
 // The backdrop's crop under the opening, opaque.
-function groundOf(back, R) {
-  const [gx, gy] = R.glass.rect, [ox, oy, w, h] = R.portrait.rect, out = new Uint8ClampedArray(w * h * 4), bp = back.rgba();
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const s = ((y + oy - gy) * back.w + (x + ox - gx)) * 4, d = (y * w + x) * 4;
-      out.set(bp.subarray(s, s + 3), d); out[d + 3] = 255;
+function groundOf(back, regions) {
+  const [glassX, glassY] = regions.glass.rect, [openX, openY, width, height] = regions.portrait.rect;
+  const out = new Uint8ClampedArray(width * height * 4), pixels = back.rgba();
+  for (let row = 0; row < height; row++) {
+    for (let col = 0; col < width; col++) {
+      const from = ((row + openY - glassY) * back.w + (col + openX - glassX)) * 4, to = (row * width + col) * 4;
+      out.set(pixels.subarray(from, from + 3), to); out[to + 3] = 255;
     }
   }
   return out;
 }
 // One straight-alpha pixel over an opaque one.
-function over(out, d, rp, s) {
-  const a = rp[s + 3]; if (!a) return;
-  const k = a / 255;
-  for (let c = 0; c < 3; c++) out[d + c] = Math.round(rp[s + c] * k + out[d + c] * (1 - k));
+function over(out, to, pixels, from) {
+  const alpha = pixels[from + 3]; if (!alpha) return;
+  const keep = alpha / 255;
+  for (let ch = 0; ch < 3; ch++) out[to + ch] = Math.round(pixels[from + ch] * keep + out[to + ch] * (1 - keep));
 }
 // The resident's picture at the box the face puts it in (resident.c), clipped to the opening.
-function standOn(out, res, fig, R) {
-  const [ox, oy, w, h] = R.portrait.rect, [dx, dy, W, H] = fig ?? [0, 0, res.w, res.h], rp = res.rgba();
-  const bx = R.resident.axis - dx - (W >> 1) - ox, by = R.resident.feet - dy - H + 1 - oy;
-  for (let y = 0; y < res.h; y++) {
-    if (by + y < 0 || by + y >= h) continue;
-    for (let x = 0; x < res.w; x++) if (bx + x >= 0 && bx + x < w) over(out, ((by + y) * w + bx + x) * 4, rp, (y * res.w + x) * 4);
+function standOn(out, res, figure, regions) {
+  const [openX, openY, width, height] = regions.portrait.rect, [fx, fy, figW, figH] = figure ?? [0, 0, res.w, res.h], pixels = res.rgba();
+  const left = regions.resident.axis - fx - (figW >> 1) - openX, top = regions.resident.feet - fy - figH + 1 - openY;
+  for (let row = 0; row < res.h; row++) {
+    if (top + row < 0 || top + row >= height) continue;
+    for (let col = 0; col < res.w; col++) {
+      if (left + col >= 0 && left + col < width) over(out, ((top + row) * width + left + col) * 4, pixels, (row * res.w + col) * 4);
+    }
   }
 }
-export function sceneOf(m, mb, specs, { register, asset }) {
-  const body = confirmBody(m, mb, specs); if (!body) return null;
+export function sceneOf(state, mibi, specs, { register, asset }) {
+  const body = confirmBody(state, mibi, specs); if (!body) return null;
   register(body.requests);
-  const g = body.props.regions, back = asset(g.glass.picture), res = asset(g.resident.picture);
+  const props = body.props.regions, back = asset(props.glass.picture), res = asset(props.resident.picture);
   if (!back || !res) return null;
-  const R = specs.sitting.regions, out = groundOf(back, R);
-  standOn(out, res, g.resident.figure, R);
+  const regions = specs.sitting.regions, out = groundOf(back, regions);
+  standOn(out, res, props.resident.figure, regions);
   return { rgba: out, w: OPENING[0], h: OPENING[1] };
 }
 
 // A master not yet loaded is fetched (the Station's own loader) and the scene asked again; a few rounds at most, each master once.
-async function sceneWhole(m, mb, specs, deps) {
+async function sceneWhole(state, mibi, specs, deps) {
   for (let round = 0; round < 8; round++) {
-    try { return sceneOf(m, mb, specs, deps); }
-    catch (e) { if (!(e instanceof MasterPending)) throw e; await ensureMasters([e.id], { family: true }); }
+    try { return sceneOf(state, mibi, specs, deps); }
+    catch (err) { if (!(err instanceof MasterPending)) throw err; await ensureMasters([err.id], { family: true }); }
   }
   return null;
 }
 
 // Make the scene of every delivered portrait whose opening is not kept (a new delivery, a reload, an old sitting; `only` limits it
 // to one mibi): writes `digest` and keeps the opening. Returns the number made.
-export async function keepScenes(m, specs, deps, only = null) {
-  let n = 0;
-  for (const mb of m.st.mibis) {
-    if (only && mb !== only) continue;
-    const p = mb.portrait; if (!p || p.state !== "delivered") continue;
-    if (p.digest && portraitOpening(p.digest)) continue;
-    const s = await sceneWhole(m, mb, specs, deps); if (!s) continue;
-    const digest = await digestOf(s.rgba); if (injectPortraitSource(digest, s.rgba, s.w, s.h).error) continue;
-    p.digest = digest; n++;
+export async function keepScenes(state, specs, deps, only = null) {
+  let made = 0;
+  for (const mibi of state.st.mibis) {
+    if (only && mibi !== only) continue;
+    const sat = mibi.portrait; if (!sat || sat.state !== "delivered") continue;
+    if (sat.digest && portraitOpening(sat.digest)) continue;
+    const scene = await sceneWhole(state, mibi, specs, deps); if (!scene) continue;
+    const digest = await digestOf(scene.rgba); if (injectPortraitSource(digest, scene.rgba, scene.w, scene.h).error) continue;
+    sat.digest = digest; made++;
   }
-  return n;
+  return made;
 }
