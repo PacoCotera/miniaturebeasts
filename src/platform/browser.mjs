@@ -1,6 +1,7 @@
 // Everything the browser gives the game: the WebAssembly module, the canvas, the keys and the pad's buttons, the frame clock, fetch.
 // Only this file touches the page. It knows nothing of the game's rules; keys leave it as the small codes of input/keys.mjs.
 import { lv_bind } from '../lvgl/lv.mjs';
+import { station_code } from './station-keys.mjs';
 
 export async function platform_load() {
   const { default: create_lvgl } = await import('../lvgl/dist/lvgl.mjs');
@@ -218,20 +219,20 @@ export function on_control(target, key) {
 }
 
 // The Station in view while a page button holds the focus (a tab, Out): the game's keys go to the Station from there, as from a fresh
-// page; Enter, Space and Tab stay the button's. in_view() says the Station has the keys; send(code, down) gives it one.
+// page; Enter, Space and Tab stay the button's. in_view() says the Station has the keys; send(code, down, repeat) gives it one.
 export function platform_button_keys(in_view, send) {
   const pass = (down) => (event) => {
     if (!in_view() || !button_key(event)) return;
     if (down) event.preventDefault();
-    send(event.code, down);
+    send(event.code, down, event.repeat);
   };
   window.addEventListener('keydown', pass(true));
   window.addEventListener('keyup', pass(false));
 }
 
-// A game key (not with Ctrl, Meta or Alt, not Enter or Space) pressed on a page button.
+// A Station key (not with Ctrl, Meta or Alt, not Enter or Space) pressed on a page button.
 function button_key(event) {
-  if (event.ctrlKey || event.metaKey || event.altKey || NAME_OF_KEY[event.key] === undefined) return false;
+  if (event.ctrlKey || event.metaKey || event.altKey || !station_code(event.code)) return false;
   if (event.key === 'Enter' || event.key === ' ') return false;
   return event.target instanceof Element && event.target.closest('button') !== null;
 }
