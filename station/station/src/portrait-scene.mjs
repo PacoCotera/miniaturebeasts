@@ -1,7 +1,7 @@
 // The scene a mibi sat for, as her portrait (the Station, from the save alone): the 528x392 opening of the Sitting screen's confirm step.
 // It is drawn from the confirm step's own requests (sitting-props.mjs: the chosen place's backdrop in day light, the resident in the
 // chosen pose, at the stage the portrait was begun at), the resident placed as the face places it (resident.c: axis and feet from
-// sitting.json regions.resident). No name tag; nothing is painted here. Returns { rgba, w, h } (opaque), or null when a picture is missing.
+// sitting.json regions.resident). No name tag; nothing is painted here. Returns { rgba, width, height } (opaque), or null when a picture is missing.
 import { sittingBuild } from "./views/sitting-props.mjs";
 import { MasterPending } from "../../ui/assets.mjs";
 import { ensureMasters } from "./masters.mjs";
@@ -53,7 +53,7 @@ export function sceneOf(state, mibi, specs, { register, asset }) {
   if (!back || !res) return null;
   const regions = specs.sitting.regions, out = groundOf(back, regions);
   standOn(out, res, props.resident.figure, regions);
-  return { rgba: out, w: OPENING[0], h: OPENING[1] };
+  return { rgba: out, width: OPENING[0], height: OPENING[1] };
 }
 
 // A master not yet loaded is fetched (the Station's own loader) and the scene asked again; a few rounds at most, each master once.
@@ -74,7 +74,7 @@ export async function keepScenes(state, specs, deps, only = null) {
     const sat = mibi.portrait; if (!sat || sat.state !== "delivered") continue;
     if (sat.digest && portraitOpening(sat.digest)) continue;
     const scene = await sceneWhole(state, mibi, specs, deps); if (!scene) continue;
-    const digest = await digestOf(scene.rgba); if (injectPortraitSource(digest, scene.rgba, scene.w, scene.h).error) continue;
+    const digest = await digestOf(scene.rgba); if (injectPortraitSource(digest, scene.rgba, scene.width, scene.height).error) continue;
     sat.digest = digest; made++;
   }
   return made;

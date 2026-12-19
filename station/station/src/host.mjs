@@ -262,7 +262,7 @@ export function enterSitting(h, m, { state = "pose", from = "habitat" } = {}) {
 export async function keepPortraitScenes(only = null) {
   const env = { podById, frameOf, mibiGenome: (id) => mibiById(id)?.genome };
   const deps = { register: (reqs) => registerPictures(reqs, env), asset: (id) => assetOf(id, ENV) };
-  const n = await keepScenes({ st: G.st, sv: G.sv, settings: G.settings }, SPECS, deps, only); if (n) save(); return n;
+  const made = await keepScenes({ st: G.st, sv: G.sv, settings: G.settings }, SPECS, deps, only); if (made) save(); return made;
 }
 // The carry's flight picture (frame.json cues.flight): what the ring is on, small enough to go 1:1 to the key's cue (the face never scales a picture): a mibi's house picture. { id, requests } or null.
 function flightRequest(sub) {
