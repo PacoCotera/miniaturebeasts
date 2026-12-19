@@ -84,7 +84,8 @@ function shownShares(each, aim, a, b, looks) {
   const fr = frameOf(S.speciesOf(a)), out = [...each];
   if (looks?.marking) out[0] = landShare(fr, traitOfLocus(fr, P.MARKING), a, b, looks.marking);
   const eyes = aim.traits[1];
-  if (eyes?.kind === "scale") out[1] = looks?.eyes ? landShare(fr, traitOfLocus(fr, P.EYES), a, b, looks.eyes) : stepShare(P.EYES, a, b, eyes.step);
+  if (eyes?.kind !== "scale") return out;
+  out[1] = looks?.eyes ? landShare(fr, traitOfLocus(fr, P.EYES), a, b, looks.eyes) : stepShare(P.EYES, a, b, eyes.step);
   return out;
 }
 
