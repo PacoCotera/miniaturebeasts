@@ -3,12 +3,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { creatures_tick } from './creatures.mjs';
-import { scene, scene_of, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';
-import { ST_IDLE, ST_SEEK, ST_EAT, ST_FULL, TILE_KEY, SEEK_KEEP, MOMENT_ACT_EAT } from '../data/creatures.mjs';
+import { scene, scene_of, wild, step_of, GAIT_CREEP, GAIT_WALK } from './wild-scene.test.mjs';
+import { ST_IDLE, ST_ALERT, ST_SEEK, ST_EAT, ST_FULL, NAP_T, TILE_KEY, SEEK_KEEP, MOMENT_ACT_EAT } from '../data/creatures.mjs';
 import { fruit_add } from '../state/fruit.mjs';
 import { once_has } from '../state/once.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
-import { MSG_MEAL_AWAY, MSG_MEAL_EATING, MSG_FED, MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/codes.mjs';
+import { MSG_NAP_WOKEN, MSG_MEAL_AWAY, MSG_MEAL_EATING, MSG_FED, MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/codes.mjs';
 import { WHERE_SIDE } from '../data/where.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
@@ -97,7 +97,7 @@ test('two going for one fruit: the one that eats it sends the other back to idle
   assert.equal(play.pl.cr_st[other], ST_IDLE);
 });
 
-test('a meal ends after two actions: a ready eater is full, then it sheds a tuft and is idle', () => {
+test('a meal ends after two actions: a ready eater is full and naps, then its pod lies beside it and it is idle', () => {
   const play = meal(7, 5);
   play.pl.cr_ready[play.i] = 1;
   play.pl.cr_st[play.i] = ST_EAT;
@@ -106,9 +106,13 @@ test('a meal ends after two actions: a ready eater is full, then it sheds a tuft
   assert.equal(play.pl.cr_st[play.i], ST_EAT);
   wait(play);
   assert.equal(play.pl.cr_st[play.i], ST_FULL);
+  wait(play, NAP_T - 1);
+  assert.equal(play.pl.cr_st[play.i], ST_FULL, 'still asleep');
+  assert.equal(play.pl.pod.count, 0);
   wait(play);
   assert.equal(play.pl.cr_st[play.i], ST_IDLE);
-  assert.equal(play.pl.piece.tuft_n, 1);
+  assert.equal(play.pl.pod.count, 1);
+  assert.equal(play.pl.piece.tuft_n, 0);
   assert.equal(play.g.moment.sheds, 1);
   assert.equal(play.g.roster.shed_exp[0], play.g.exp_n);
 });
@@ -133,14 +137,28 @@ test('a second pod in an expedition is not shed, and a creature does not shed tw
   assert.equal(play.pl.piece.tuft_n, 0);
 });
 
-test('the tuft lies beside it and never on another tuft', () => {
+test('her pod lies beside her nap tile, not on it', () => {
   const play = meal(7, 5);
   play.pl.cr_ready[play.i] = 1;
   play.pl.cr_st[play.i] = ST_FULL;
+  play.pl.cr_t[play.i] = 1;
   const at = play.pl.cr_y[play.i] * TILE_KEY + play.pl.cr_x[play.i];
   wait(play);
-  assert.equal(play.pl.piece.tuft_n, 1);
-  assert.notEqual(play.pl.piece.tuft_y[0] * TILE_KEY + play.pl.piece.tuft_x[0], at);
+  assert.equal(play.pl.pod.count, 1);
+  assert.notEqual(play.pl.pod.y[0] * TILE_KEY + play.pl.pod.x[0], at);
+});
+
+test('his step within her notice wakes her napping: she is alert, leaves no pod and the line says so', () => {
+  const play = meal(2, 5);
+  play.pl.cr_ready[play.i] = 1;
+  play.pl.cr_st[play.i] = ST_FULL;
+  play.pl.cr_t[play.i] = NAP_T;
+  creatures_tick(play.g, play.lv, 0, step_of(1, GAIT_WALK));
+  assert.equal(play.pl.cr_st[play.i], ST_ALERT);
+  assert.deepEqual(notes(play).map((n) => n[0]), [MSG_NAP_WOKEN]);
+  wait(play, NAP_T + 2);
+  assert.equal(play.pl.pod.count, 0);
+  assert.equal(play.g.moment.sheds, 0);
 });
 
 const LOIKA = 0;

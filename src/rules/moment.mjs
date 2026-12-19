@@ -1,17 +1,19 @@
 // A creature's moment: what it has done this expedition and the pod it may drop for it (the reference's awardMoment, shedReady, shedAllowed
 // and shedPod, index.html f901589 :3113-3131 and :3610-3637). A creature that has eaten or settled may drop a pod, once an expedition
-// and no more than SHED_MAX in all; the pod is a tuft on a free tile beside it. Which act of a kind is its moment is data/species.mjs
+// and no more than SHED_MAX in all; the pod is a tuft on a free tile beside it. A kind whose moment is a meal (the Untuva) is certain to
+// have one and does not shed at once: after its meal it naps where it stopped (NAP_T actions); his step within its notice wakes it and
+// it leaves nothing, and when it wakes undisturbed its own real pod lies on a free tile beside it (IDK_MEAL).
 // SP_MOMENT. Writes only through state/ (moment_mark, game_count_moment, moment_count_shed, roster_shed, piece_tuft_add, night_fed_add,
 // once_spend, game_note_add and bed_told's her_keep_put).
 // A shake or a curl in the rain is also a moment, once a kind a place an expedition, and so is a settle (the Tuikis by its burrow, the
 // Tepor by a warm stone) once a kind a place an expedition. Not here, later: the words and the Log's line of a moment, the glint of the
 // shed, and the other kinds' moments (the grab, the dig, the air).
 import {
-  ST_IDLE, ST_FULL, ST_SHAKE, ST_CURL, ST_GLOW, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, MOMENT_DATA, SHED_MAX, SHED_BOND_BELOW, TILE_KEY,
+  ST_IDLE, ST_FULL, ST_SHAKE, ST_CURL, ST_GLOW, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, MOMENT_DATA, SHED_MAX, SHED_BOND_BELOW, NAP_T, TILE_KEY,
 } from '../data/creatures.mjs';
-import { MAT_D } from '../data/hold.mjs';
-import { SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, MOMENT_CALM, MOMENT_WARM } from '../data/species.mjs';
-import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED } from '../data/codes.mjs';
+import { MAT_D, IDK_MEAL, HOW_GROUND, WORLD_POD_MAX, GS_NONE } from '../data/hold.mjs';
+import { SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, MOMENT_CALM, MOMENT_WARM, sp_naps } from '../data/species.mjs';
+import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED, MSG_NAP, MSG_NAP_POD, MSG_NAP_WOKEN } from '../data/codes.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
 import { dock_known_has } from '../state/dock.mjs';
@@ -23,6 +25,7 @@ import { moment_mark, moment_acts_of, moment_count_shed } from '../state/moment.
 import { game_cr_state, game_cr_wet, game_cr_storm_shed, game_cr_taken, game_cr_calm, game_cr_warm } from '../state/creature-turn.mjs';
 import { roster_index, roster_shed } from '../state/roster.mjs';
 import { piece_tuft_add, tuft_at } from '../state/pieces.mjs';
+import { podw_put, podw_set_id, podw_at } from '../state/hold.mjs';
 import { dice_draw_isii } from './dice.mjs';
 import { free_around } from './stand.mjs';
 import { hold_mat_add } from './hold.mjs';
@@ -38,6 +41,7 @@ function shed_ready(game, level, i) {
   const place = game_here(game);
   if (place.cr_ready[i] !== 0) return 1;
   if (!bonded(game, place.cr_id[i])) return 0;
+  if (sp_naps(place.cr_sp[i]) === 1) return 1;
   return dice_draw_isii(level.cw.seed, 'bond', place.cr_id[i], game.exp_n) < SHED_BOND_BELOW ? 1 : 0;
 }
 
@@ -100,6 +104,17 @@ export function moment_shed_allowed(game, level, i) {
   return shed_ready(game, level, i);
 }
 
+// Her own pod lies on tile (x, y): a real pod of her realm id and this expedition, which opens her kind in the Station. 0 when the place
+// holds no room for one more or one lies there already.
+function pod_laid(game, level, i, x, y) {
+  const place = game_here(game);
+  if (place.pod.count >= WORLD_POD_MAX || podw_at(place.pod, x, y) >= 0) return 0;
+  podw_put(place.pod, x, y, level.ground, HOW_GROUND);
+  const meal = { sp: place.cr_sp[i], idk: IDK_MEAL, ida: place.cr_id[i], idb: game.exp_n, name: 0, gs: GS_NONE };
+  podw_set_id(place.pod, place.pod.count - 1, meal);
+  return 1;
+}
+
 // The creature sheds: a tuft lies on a free tile beside it (its own when none is free), one a tile at most,
 // and the expedition has it noted.
 export function moment_shed(game, level, i) {
@@ -110,7 +125,9 @@ export function moment_shed(game, level, i) {
   const tile = free < 0 ? place.cr_y[i] * TILE_KEY + place.cr_x[i] : free;
   const x = tile % TILE_KEY;
   const y = (tile / TILE_KEY) | 0;
-  if (tuft_at(place.piece, x, y) < 0) piece_tuft_add(place.piece, place.fruit, x, y);
+  if (sp_naps(place.cr_sp[i]) === 1) {
+    if (pod_laid(game, level, i, x, y) === 0) return;
+  } else if (tuft_at(place.piece, x, y) < 0) piece_tuft_add(place.piece, place.fruit, x, y);
   roster_shed(game.roster, roster_index(game.roster, place.cr_id[i]), game.exp_n);
   moment_count_shed(game.moment);
 }
@@ -121,6 +138,7 @@ export function moment_finish(game, level, i) {
   const place = game_here(game);
   const state = place.cr_st[i];
   if (state !== ST_FULL && state !== ST_SHAKE && state !== ST_GLOW) return 0;
+  if (state === ST_FULL && sp_naps(place.cr_sp[i]) === 1) return 0;   // she naps (moment_nap_act), woken or not by notice.mjs
   if (state === ST_GLOW && SP_SETTLE[place.cr_sp[i]] !== 0) moment_award(game, i, MOMENT_ACT_SETTLE);
   if (moment_shed_allowed(game, level, i) === 1) moment_shed(game, level, i);
   game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
@@ -128,4 +146,42 @@ export function moment_finish(game, level, i) {
   game_cr_calm(game, i, 0);
   game_cr_warm(game, i, 0);
   return 1;
+}
+
+// Is creature i of a meal kind asleep after its meal (drawn curled).
+export function moment_napping(game, i) {
+  const place = game_here(game);
+  return place.cr_st[i] === ST_FULL && sp_naps(place.cr_sp[i]) === 1 ? 1 : 0;
+}
+
+// A creature that has eaten its meal lies down where it stopped: full for NAP_T actions (drawn curled, rules/wild-curled.mjs), and a line
+// says so. Called as its meal ends (rules/seek.mjs).
+export function moment_nap_start(game, i) {
+  const place = game_here(game);
+  game_cr_state(game, i, ST_FULL, NAP_T);
+  game_note_say(game, MSG_NAP, place.cr_sp[i], dock_known_has(game.dock, place.cr_sp[i]), NOTE_PRI_PLAIN);
+}
+
+// A nap goes on one action; when its time is up the creature wakes, its pod lies beside it, and it is idle again. Returns 1 when the
+// state took the action, 0 for a creature that is not napping.
+export function moment_nap_act(game, level, i) {
+  const place = game_here(game);
+  if (place.cr_st[i] !== ST_FULL || sp_naps(place.cr_sp[i]) === 0) return 0;
+  const left = place.cr_t[i] - 1;
+  if (left > 0) {
+    game_cr_state(game, i, ST_FULL, left);
+    return 1;
+  }
+  const had = game.moment.sheds;
+  if (moment_shed_allowed(game, level, i) === 1) moment_shed(game, level, i);
+  if (game.moment.sheds > had) game_note_say(game, MSG_NAP_POD, place.cr_sp[i], dock_known_has(game.dock, place.cr_sp[i]), NOTE_PRI_PLAIN);
+  game_cr_state(game, i, ST_IDLE, 0);
+  game_cr_wet(game, i, 0);
+  return 1;
+}
+
+// His step woke the napping creature: it is alert as for any threat and leaves no pod; a line says so.
+export function moment_nap_woken(game, i) {
+  const place = game_here(game);
+  game_note_say(game, MSG_NAP_WOKEN, place.cr_sp[i], dock_known_has(game.dock, place.cr_sp[i]), NOTE_PRI_PLAIN);
 }

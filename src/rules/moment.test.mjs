@@ -3,12 +3,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { scene, wild } from './wild-scene.test.mjs';
-import { moment_award, moment_shed_allowed, moment_shed, moment_finish } from './moment.mjs';
-import { ST_IDLE, ST_FULL, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE } from '../data/creatures.mjs';
+import {
+  moment_award, moment_shed_allowed, moment_shed, moment_finish, moment_nap_start, moment_nap_act,
+} from './moment.mjs';
+import { ST_IDLE, ST_FULL, NAP_T, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE } from '../data/creatures.mjs';
 
 import { MSG_MEAL_ATE, MSG_SETTLED } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN } from '../data/day.mjs';
-import { CAP, MAT_D } from '../data/hold.mjs';
+import { CAP, MAT_D, IDK_MEAL } from '../data/hold.mjs';
 import { hold_set_mat } from '../state/hold.mjs';
 import { dock_known_add } from '../state/dock.mjs';
 
@@ -58,7 +60,8 @@ test('a ready creature may shed, once: not after it did, not when the expedition
   play.pl.cr_ready[play.i] = 1;
   assert.equal(moment_shed_allowed(play.g, play.lv, play.i), 1);
   moment_shed(play.g, play.lv, play.i);
-  assert.equal(play.pl.piece.tuft_n, 1);
+  assert.equal(play.pl.pod.count, 1, 'a meal kind leaves her own pod, not a tuft');
+  assert.equal(play.pl.piece.tuft_n, 0);
   assert.equal(moment_shed_allowed(play.g, play.lv, play.i), 0);
   play.g.roster.shed_exp[0] = 0;
   assert.equal(moment_shed_allowed(play.g, play.lv, play.i), 0, 'the expedition holds one pod');
@@ -71,12 +74,35 @@ test('a creature the realm does not list does not shed', () => {
   assert.equal(moment_shed_allowed(play.g, play.lv, play.i), 0);
 });
 
-test('a full creature sheds and is idle; any other state is left alone', () => {
+test('a full creature of a kind with no nap sheds a tuft and is idle; any other state is left alone', () => {
   const play = listed();
+  play.pl.cr_sp[play.i] = 7;   // the digger: its moment is a dig, which sheds a tuft
   play.pl.cr_ready[play.i] = 1;
   assert.equal(moment_finish(play.g, play.lv, play.i), 0);
   play.pl.cr_st[play.i] = ST_FULL;
   assert.equal(moment_finish(play.g, play.lv, play.i), 1);
   assert.equal(play.pl.cr_st[play.i], ST_IDLE);
   assert.equal(play.pl.piece.tuft_n, 1);
+});
+
+test('a napper is not finished by moment_finish: she naps NAP_T actions, then her pod lies beside her', () => {
+  const play = listed();
+  moment_award(play.g, play.i, MOMENT_ACT_EAT);
+  moment_nap_start(play.g, play.i);
+  assert.equal(play.pl.cr_st[play.i], ST_FULL);
+  assert.equal(moment_finish(play.g, play.lv, play.i), 0);
+  for (let k = 0; k < NAP_T - 1; k++) {
+    assert.equal(moment_nap_act(play.g, play.lv, play.i), 1);
+    assert.equal(play.pl.cr_st[play.i], ST_FULL);
+    assert.equal(play.pl.pod.count, 0);
+  }
+  assert.equal(moment_nap_act(play.g, play.lv, play.i), 1);
+  assert.equal(play.pl.cr_st[play.i], ST_IDLE);
+  assert.equal(play.pl.pod.count, 1);
+  assert.equal(play.pl.pod.sp[0], UNTUVA);
+  assert.equal(play.pl.pod.idk[0], IDK_MEAL);
+  assert.equal(play.pl.pod.ida[0], 40);
+  assert.equal(play.pl.piece.tuft_n, 0);
+  assert.equal(play.g.moment.sheds, 1);
+  assert.equal(moment_nap_act(play.g, play.lv, play.i), 0, 'awake');
 });

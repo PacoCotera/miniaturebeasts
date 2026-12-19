@@ -7,12 +7,12 @@
 // partner's calm. The weather's shelter is
 // rules/shelter.mjs, called after the strike and the Call.
 import {
-  NO_FLIGHT, NO_VISITOR, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_DIVE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE, BOLD_CURIOUS,
-  BOLD_NOTICE, ST_QUIET,
+  NO_FLIGHT, NO_VISITOR, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_DIVE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE, ST_FULL,
+  BOLD_CURIOUS, BOLD_NOTICE, ST_QUIET,
   NOTICE_FOG, ALERT_T, APPROACH_T, APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, SETTLE_STAYS_AT, TILE_KEY,
 } from '../data/creatures.mjs';
 import { EASE_UP, EASE_WATCH, GAIT_WALK, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED } from '../data/ease.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK, SP_SETTLE, SETTLE_NONE } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK, SP_SETTLE, SETTLE_NONE, sp_naps } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_cr_state, game_cr_goes, game_cr_flight, game_cr_face, game_cr_calm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
@@ -22,6 +22,7 @@ import { calm_visit } from './calm.mjs';
 import { flight_start, flight_act } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';
+import { moment_nap_act, moment_nap_woken } from './moment.mjs';
 import { shelter_raining, shelter_weather, shelter_act } from './shelter.mjs';
 
 // What the action was, as the creatures meet it (made once a tick by notice_world): whether he stepped and walked (not crept) or waited,
@@ -116,7 +117,10 @@ function react(game, level, i, world) {
   const place = game_here(game);
   const state = place.cr_st[i];
   if (state === ST_ALERT) startled_again(game, level, i, world);
-  else if (ST_QUIET[state] === 1) game_cr_state(game, i, ST_ALERT, ALERT_T);
+  else if (state === ST_FULL && sp_naps(place.cr_sp[i]) === 1) {
+    moment_nap_woken(game, i);   // his step wakes a napper: "!", and no pod
+    game_cr_state(game, i, ST_ALERT, ALERT_T);
+  } else if (ST_QUIET[state] === 1) game_cr_state(game, i, ST_ALERT, ALERT_T);
   else if (state === ST_APPROACH && place.cr_bold[i] <= BOLD_CURIOUS) game_cr_state(game, i, ST_ALERT, ALERT_T);
 }
 
@@ -234,5 +238,6 @@ export function notice_tick(game, level, i, world, rt) {
   if (threat === 0 && drawn_walk(game, level, i) === 1) return 1;
   if (threat === 1) react(game, level, i, world);
   release(game, i, rt);
+  if (game_here(game).cr_st[i] === ST_FULL) return moment_nap_act(game, level, i);   // a napper's action goes on (rules/moment.mjs)
   return act(game, level, i, threat, world);
 }

@@ -209,6 +209,7 @@ export const MOMENT_DATA = 1;         // the Data a settle pays while the hold h
 export const MOMENT_ACT_EAT = 1;
 export const MOMENT_ACT_SETTLE = 2;
 export const SHED_MAX = 1;
+export const NAP_T = 6;   // actions a kind whose moment is a meal naps where it stopped before it wakes (and leaves its pod)
 export const SHED_BOND_BELOW = 2147483648;
 // An idle creature in his sight takes one small step in about one action in three (the reference's stirStep), the share as the first draw
 // that fails it, ceil(1/3 * 2^32); it holds still within this many tiles beyond the carry of his step.

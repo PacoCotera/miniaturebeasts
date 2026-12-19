@@ -27,6 +27,10 @@ export const WORD_MEAL_EATING = ['The ', ' is eating the fruit'];
 export const WORD_MEAL_ATE = ['The ', ' ate your fruit'];
 // A meal off the screen (the reference's seek case, :3742): the first word, then where, by WHERE_* (data/where.mjs; the reference's
 // whereWord, logic/creatures.mjs :16-24). The nine sides name a side of him, "to the side" when it is none.
+// [copy: editor] bus 52faff, design's note 16:07 (the editor's words, exactly)
+export const WORD_NAP = ['The ', ' eats very well, and naps right here. Let her sleep.'];
+export const WORD_NAP_POD = ['The ', ' wakes and trundles on. Her pod lies where she slept.'];
+export const WORD_NAP_WOKEN = ['Your step wakes the ', '. She trundles off, and leaves no pod.'];
 export const WORD_MEAL_AWAY = 'Something ate the fruit ';
 // The same for a kind that drinks at a full dew cup (rules/seek.mjs): the editor's words (design 12-18).
 export const WORD_DREW_EATING = ['The ', ' is drinking the dew'];
