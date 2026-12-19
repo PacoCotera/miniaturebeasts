@@ -38,7 +38,9 @@ function openPortraitCrate(h, m) {
   const r = T.openSittingCrate(h.st, m.portrait.crate, h.settings, h.now()); if (!r.ok) return false;
   h.ui.caddyOpened = { crates: 1, newPods: 0 }; h.save();
   h.say(fill(h.specs.habitat.strings.portraitCameLine, { name: m.name }));
-  if (portraitOffered(m) && h.enterSitting) h.enterSitting(m, { state: "portrait", from: "habitat" });
+  // the scene she sat for is made now, on this device, from the save; the portrait opens when it is held
+  const look = () => { if (portraitOffered(m) && h.enterSitting) h.enterSitting(m, { state: "portrait", from: "habitat" }); };
+  (h.keepScenes ? h.keepScenes(m) : Promise.resolve()).then(look);
   return true;
 }
 // The held Portrait before the welcome sitting says an expedition earns one; when Take is live, the ring moves onto it (dead ends B5): the way out is one ✓ away on the same card.
@@ -51,7 +53,9 @@ const chapterAt = (m, target) => frameOf(S.speciesOf(m))?.chapters[+target.slice
 // A way into one mibi up close (the whole's resident or tile, the hatch, Home's ✓ Meet): the first draw after a refusal at the dock says it once (events.refused).
 export function enter(h, o = {}) {
   h.ui.hab.greet = null;
-  const sh = shown(h); if (sh && h.ui.meet != null && String(h.ui.meet) === String(sh.id)) play(h, "moment", { hold: o.meetHold ?? 0 });   // the meet plays its moment once (habitat.json events.meet); input is not held, but after the hatch's cutting key 300 ms (events.meet)
+  const sh = shown(h);
+  if (sh?.portrait?.state === "delivered") h.keepScenes?.(sh);   // its scene, made again when its opening is not kept
+  if (sh && h.ui.meet != null && String(h.ui.meet) === String(sh.id)) play(h, "moment", { hold: o.meetHold ?? 0 });   // the meet plays its moment once (habitat.json events.meet); input is not held, but after the hatch's cutting key 300 ms (events.meet)
   const r = S.seenCarryRefusal(h.st, h.sv); if (!r) return;
   const m = S.mibiById(h.st, r.id); if (m) { h.say(fill(h.specs.habitat.strings.carryRefused, { name: m.name })); h.save(); }
 }
