@@ -8,6 +8,7 @@ import * as N from "./nursery.mjs";
 import { podsOf } from "./nursery-board.mjs";
 import { squareOf } from "./trait-crops.mjs";
 import { goalOf } from "./goal.mjs";
+import { LOCI, resolveCopies } from "../../species/framework/catalogue.mjs";
 
 export const traitOf = (frame, id) => frame.chapters.flatMap((chapter) => chapter.traits).find((trait) => trait.id === id);
 const copiesAt = (mibi, locus) => mibi.genome.loci[locus] ?? [];
@@ -31,6 +32,14 @@ export function landShare(frame, trait, first, second, look) {
   }
   const wearing = pairings.filter((loci) => readsLook(frame, trait, { ...first.genome, loci }, look));
   return wearing.length / pairings.length;
+}
+
+// The share of the copy pairings of two parents whose young the engine reads as showing a scale step at one locus (the eyes:
+// resolveCopies, the mean of the two copies, so unequal copies can show a step they do not hold).
+export function stepShare(locusId, first, second, step) {
+  const locus = LOCI.get(locusId);
+  const pairs = copyPairings(first, second, locusId).map((pair) => pair ?? copiesAt(first, locusId));
+  return pairs.filter((copies) => Math.abs(resolveCopies(locus, copies) - step) < 1e-7).length / pairs.length;
 }
 
 // Each way to double the mibi's own copies at the loci before the naming one, as loci to lay over its genome.

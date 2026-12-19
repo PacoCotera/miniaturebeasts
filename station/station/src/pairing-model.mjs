@@ -11,7 +11,7 @@ import { podMinutes, vigourOfF } from "../../species/framework/vigour.mjs";
 import { fill } from "./views/words.mjs";
 import { chanceWords } from "./chance-words.mjs";
 import { pairingGoal, goalChips, goalReading } from "./goal-pairing.mjs";
-import { landShare } from "./goal-block.mjs";
+import { landShare, stepShare } from "./goal-block.mjs";
 
 const LAYOUT = "appearance.marking-layout";
 const living = (st, kind) => st.mibis.filter((m) => !m.released && S.speciesOf(m) === kind && m.genome);
@@ -78,6 +78,17 @@ export function faceOf(st, Sg, chips, m, other, now) {
   return { id: m.id, name: m.name, chips: chips(m), rest: left > 0 ? fill(Sg.restingFor, { n: left }) : "", resting: left > 0, left };
 }
 
+// What each line of the odds prints, counted the way it is named: a NAMED marking or eyes look is the share of young that read as it
+// (goal-block landShare); "a marking" keeps the copy count; an unnamed eyes line says the step, so it counts the step.
+function shownShares(each, aim, a, b, looks) {
+  const fr = frameOf(S.speciesOf(a)), out = [...each];
+  if (looks?.marking) out[0] = landShare(fr, traitOfLocus(fr, P.MARKING), a, b, looks.marking);
+  const eyes = aim.traits[1];
+  if (eyes?.kind !== "scale") return out;
+  out[1] = looks?.eyes ? landShare(fr, traitOfLocus(fr, P.EYES), a, b, looks.eyes) : stepShare(P.EYES, a, b, eyes.step);
+  return out;
+}
+
 // The screen's readout for the picks a and b (b may be null: the first pick).
 export function readout(st, sv, spec, a, b, settings, now = Date.now()) {
   const Sg = spec.strings.pairing, kind = S.speciesOf(a), aim = aimOf(st, kind);
@@ -92,13 +103,8 @@ export function readout(st, sv, spec, a, b, settings, now = Date.now()) {
     const c = P.chances(aim, a, b);
     // item 3 (AD 15:03): the odds name the marking only when the pair can give it (its card has no dashed rim); a look only another mibi of the household carries is "a marking"
     const can = new Set(markingsOf(st, a, b)), pairLooks = looks && c.each[0] > 0 && !can.has(looks.marking) ?{ ...looks, marking: "" } : looks;
-    // a NAMED marking is the share of young that wear it (goal-block landShare: switch and layout); "a marking" keeps the copy count
-    if (pairLooks?.marking) {
-      const fr = frameOf(S.speciesOf(a));
-      const share = landShare(fr, traitOfLocus(fr, P.MARKING), a, b, pairLooks.marking);
-      c.each = [share, ...c.each.slice(1)];
-      c.both = c.each.reduce((x, y) => x * y, 1);
-    }
+    c.each = shownShares(c.each, aim, a, b, pairLooks);
+    c.both = c.each.reduce((x, y) => x * y, 1);
     out.chances = aim.traits.map((t, i) => fill(Sg.chanceLine, { trait: i === 0 && pairLooks && !pairLooks.marking ? Sg.aimMarkingAny : traitWords(Sg, aim, t, i, pairLooks), chance: chanceWords(Sg, c.each[i]) }));
     out.both = fill(Sg.chanceLine, { trait: Sg.chanceBoth, chance: chanceWords(Sg, c.both) });
     out.raw = c;
