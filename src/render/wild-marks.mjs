@@ -34,10 +34,10 @@ const DROP_DX = 25;
 const DROP_DY = 6;
 
 // The bubble a state wears whatever else is true: startled, curious, going for fruit.
-function state_bubble(st) {
+function state_bubble(st, sp) {
   if (st === ST_ALERT) return BUBBLE_NOTICE;
   if (st === ST_APPROACH) return BUBBLE_CURIOUS;
-  return st === ST_SEEK ? BUBBLE_FRUIT : NO_BUBBLE;
+  return st === ST_SEEK && (SP_FLAGS[sp] & SPF_EATS) !== 0 ? BUBBLE_FRUIT : NO_BUBBLE;
 }
 
 // A kind that takes fruit and that he knows wears the fruit bubble while he carries one, unless it is eating or running.
@@ -49,7 +49,7 @@ function takes_fruit_carried(game, pl, i) {
 
 // Which bubble she wears, in the reference's order (bubbleOf, :3641). The partner's cue (BUBBLE_PARTNER) has no rule here yet.
 function bubble_of(game, pl, i) {
-  const by_state = state_bubble(pl.cr_st[i]);
+  const by_state = state_bubble(pl.cr_st[i], pl.cr_sp[i]);
   if (by_state !== NO_BUBBLE) return by_state;
   if (takes_fruit_carried(game, pl, i)) return BUBBLE_FRUIT;
   return SP_SETTLE[pl.cr_sp[i]] !== SETTLE_NONE && pl.cr_calm[i] >= 1 && pl.cr_st[i] !== ST_GLOW ? BUBBLE_SETTLE : NO_BUBBLE;

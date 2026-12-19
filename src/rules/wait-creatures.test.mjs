@@ -47,12 +47,26 @@ test('a creature of a known kind that steps is a wander; nothing changed says no
 
 test('those that did the same are one part with a count and the kind\'s plural', () => {
   const g = scene();
-  const a = add(g, 10, TUIKIS, 3, 5);
-  const b = add(g, 11, TUIKIS, 4, 4);
+  const a = add(g, 10, LOIKA, 3, 5);
+  const b = add(g, 11, LOIKA, 4, 4);
   wait_creatures_before(g);
   game_cr_state(g, a, ST_EAT, 2);
   game_cr_state(g, b, ST_EAT, 2);
-  assert.equal(said(g), 'Two Tuikis are eating');
+  assert.equal(said(g), 'Two Loikas are eating');
+});
+
+test('a kind that does not take fruit (the Tuikis at the dew) is never said to seek, eat or finish a meal', () => {
+  const g = scene();
+  const i = add(g, 10, TUIKIS, 3, 5);
+  wait_creatures_before(g);
+  game_cr_state(g, i, ST_SEEK, 2);
+  assert.equal(said(g), '');
+  wait_creatures_before(g);
+  game_cr_state(g, i, ST_EAT, 2);
+  assert.equal(said(g), '');
+  wait_creatures_before(g);
+  game_cr_state(g, i, ST_IDLE, 0);
+  assert.equal(said(g), '');
 });
 
 test('a kind not identified is "creature" and groups under one key; one coming into view is "a"', () => {

@@ -8,6 +8,7 @@ import {
   WCR_N_SHIFT, WCR_N_MASK, WCR_SP_SHIFT, WCR_KNOWN_SHIFT,
 } from '../data/wait-words.mjs';
 import { CR_MAX, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_SHELTER, ST_EAT, ST_SEEK } from '../data/creatures.mjs';
+import { SP_FLAGS, SPF_EATS } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { sight_reaches } from './sight.mjs';
@@ -70,12 +71,18 @@ function state_verb(was, now) {
   return -1;
 }
 
+// A kind that does not take fruit (the Tuikis at the dew) has no seek, eat or meal verb: her own quiet line says what she does.
+function says_fruit_verb(verb, sp) {
+  const fruit = verb === WCR_SEEK || verb === WCR_EAT || verb === WCR_ATE;
+  return !fruit || (SP_FLAGS[sp] & SPF_EATS) !== 0;
+}
+
 // What creature i did (a WCR_ verb), or -1 when it did nothing to say; `at` is its place in the snapshot, -1 when it was not in sight
 // before. A change of state first, then a settle, then a step.
 function verb_of(place, i, at) {
   if (at < 0) return WCR_VIEW;
   const changed = state_verb(before_st[at], place.cr_st[i]);
-  if (changed >= 0) return changed;
+  if (changed >= 0 && says_fruit_verb(changed, place.cr_sp[i])) return changed;
   if (place.cr_calm[i] > before_calm[at] && place.cr_calm[i] >= CALM_SETTLED) return WCR_SETTLE;
   return before_x[at] !== place.cr_x[i] || before_y[at] !== place.cr_y[i] ? WCR_WANDER : -1;
 }
