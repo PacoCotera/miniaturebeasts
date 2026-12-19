@@ -72,21 +72,21 @@ export const drink_up = (pl, i) => (drinking_of(pl, i) && pl.cr_t[i] <= 1 ? 1 : 
 
 // Her drink, once through: her idle for the first beat, then the first drink frame while she leans in (the ease), the low frame held, the
 // last frame once her last action comes, the lean eased out over it. Sets pose.drink (a frame, -1 for her idle) and pose.lean (0 to 1,
-// how far toward the cup she is drawn). `up_at` is when her last action began (ms, -1 before it). Without motion she holds the low frame.
+// how far toward the cup she is drawn). `since` is when she began, or, once pose.up is 1 (eat_note), when her last action began.
+// Without motion she holds the low frame.
 const ease = (fraction) => { const clamped = Math.min(1, Math.max(0, fraction)); return clamped * clamped * (3 - 2 * clamped); };
-function drink_frame(pose, since, up_at, now) {
+function drink_frame(pose, since, now) {
   pose.drink = CREATURE_DRINK_LOW;
   pose.lean = 1;
   if (pose.motion === 0) return;
-  const lean_at = (at) => ease((at - since) / WILD_EAT_MS - 1);
-  if (up_at >= 0 && now >= up_at) {
+  if (pose.up === 1) {
     pose.drink = CREATURE_DRINK_UP;
-    pose.lean = lean_at(up_at) * (1 - ease((now - up_at) / WILD_EAT_MS));
+    pose.lean = 1 - ease((now - since) / WILD_EAT_MS);
     return;
   }
   const beat = Math.floor(Math.max(0, now - since) / WILD_EAT_MS);
   pose.drink = beat === 0 ? -1 : Math.min(CREATURE_DRINK_LOW, beat - 1);
-  pose.lean = lean_at(now);
+  pose.lean = ease((now - since) / WILD_EAT_MS - 1);
 }
 
 // What a wild one's shake, alert, eat or drink pose turns on (its frame, and above it the steps of a drinker's lean, 0 to 12, that a
@@ -97,15 +97,22 @@ export const act_beat = (pose) => {
 };
 
 // A creature that begins to eat starts her eat clock: her wild_at, unless she is still sliding (then the slide's start stands).
+// A Tuikis whose drink is on its last action (`up`) goes to her up frame once her lean has finished (DRINK_HOLD_MS): her bit in the upper
+// half of wild_eating is set and her clock begins again, with no slide left in it, for the lean's way out.
+const UP_BITS = 16;
+const DRINK_HOLD_MS = 2 * WILD_EAT_MS;
 export function eat_note(fx, slot, eating, now, up) {
   const bit = 1 << slot;
-  if (up === 0) fx.wild_up_at[slot] = -1;   // when the Tuikis's last action of a drink began, -1 when she is not on it
-  else if (fx.wild_up_at[slot] < 0) fx.wild_up_at[slot] = now;
-  if (!eating) fx.wild_eating &= ~bit;
+  if (!eating) fx.wild_eating &= ~(bit | (bit << UP_BITS));
   else if ((fx.wild_eating & bit) === 0) {
     fx.wild_eating |= bit;
     if (fx.wild_from_x[slot] === fx.wild_to_x[slot] && fx.wild_from_y[slot] === fx.wild_to_y[slot]) fx.wild_at[slot] = now;
   }
+  if (!eating || up === 0 || (fx.wild_eating & (bit << UP_BITS)) !== 0 || now - fx.wild_at[slot] < DRINK_HOLD_MS) return;
+  fx.wild_eating |= bit << UP_BITS;
+  fx.wild_from_x[slot] = fx.wild_to_x[slot];
+  fx.wild_from_y[slot] = fx.wild_to_y[slot];
+  fx.wild_at[slot] = now;
 }
 
 // The species whose eat, alert or shake poses show (the Untuva and the Tuikis only eat and sleep).
@@ -122,7 +129,7 @@ export function wild_acts(pose, game, i, since, now) {
   pose.shake = -1;
   const sp = pl.cr_sp[i];
   if (pose.game !== 1 || !WILD_ACT_SPECIES.includes(sp)) return;
-  if (drinking_of(pl, i)) drink_frame(pose, pose.eat_at, pose.up_at, now);
+  if (drinking_of(pl, i)) drink_frame(pose, pose.eat_at, now);
   else if (eating_of(pl, game, i)) pose.eat = eat_frame(pose, pose.eat_at, now);
   else if (sp !== SP_LOIKA) return;   // the Untuva and the Tuikis have eat and sleep frames; their other poses keep their idle
   else if (pl.cr_st[i] === ST_ALERT && since >= 0) pose.alert = alert_of(pose, since, now);

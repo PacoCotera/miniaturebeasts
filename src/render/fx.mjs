@@ -46,7 +46,7 @@ export function fx_new() {
     pop_at: new Int32Array(MAT_COUNT).fill(-1),
     wild_n: 0, wild_id: new Int16Array(CR_MAX), wild_from_x: new Int16Array(CR_MAX), wild_from_y: new Int16Array(CR_MAX),
     wild_to_x: new Int16Array(CR_MAX), wild_to_y: new Int16Array(CR_MAX), wild_at: new Int32Array(CR_MAX),
-    wild_cell: -1, wild_up_at: new Int32Array(CR_MAX).fill(-1),   // (wild_up_at: when a Tuikis began her drink's last action)
+    wild_cell: -1,
     wild_eating: 0,   // bit s is set while the creature of slot s eats: her wild_at is then when she began (she stands still)
     wild_alerted: 0,   // bit s is set while the creature of slot s is alert: her wild_at is then when she stopped (she stands still)
     curled: 0,   // bit i is set for each creature i of the place that is a Loika asleep at her bed (main-fx.mjs sets it before a draw)
@@ -383,7 +383,7 @@ function wild_at(fx, slot, now, motion) {
 // pixel (her frames take its place; the idle beat's sink stays).
 export const wild = {
   x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0,
-  eat: -1, eat_at: 0, alert: -1, shake: -1, motion: 1, drink: -1, lean: 0, up_at: -1,
+  eat: -1, eat_at: 0, alert: -1, shake: -1, motion: 1, drink: -1, lean: 0, up: 0,
 };
 
 // The count of the idle beats: each wild one has her own, moved on by her id. The bob is its low bit, the Loika's four frames its low two.
@@ -412,10 +412,12 @@ function since_alert(fx, game, i) {
   return slot < 0 || ((fx.wild_alerted >> slot) & 1) === 0 ? -1 : Math.max(0, fx.wild_at[slot]);
 }
 
-// When creature i began to eat (ms); now when she is not marked as eating yet (then the first frame shows).
-function since_eat(fx, game, i, now) {
+// Sets pose.eat_at (when creature i began to eat, ms; now if not yet) and pose.up (1 on her drink's last action, eat_note's bit 16 up).
+function eat_clock(pose, fx, game, i, now) {
   const slot = wild_find(fx, game_here(game).cr_id[i]);
-  return slot < 0 || ((fx.wild_eating >> slot) & 1) === 0 ? now : fx.wild_at[slot];
+  const bits = slot < 0 ? 0 : fx.wild_eating >>> slot;
+  pose.eat_at = (bits & 1) === 1 ? fx.wild_at[slot] : now;
+  pose.up = (bits >>> 16) & bits & 1;
 }
 
 export function wild_pose(fx, game, i, now, motion) {
@@ -429,8 +431,7 @@ export function wild_pose(fx, game, i, now, motion) {
   pose.game = game_pictures(fx, game, i);
   if (pose.game === 1 && pose.bob === 1) pose.dy = 0;   // her idle frames move her, not a pixel of bob
   pose.curl = pose.game === 1 ? pose.frame : pose.beat;
-  pose.eat_at = since_eat(fx, game, i, now);
-  pose.up_at = fx.wild_up_at[wild_find(fx, game_here(game).cr_id[i])] ?? -1;   // when her last action of a drink began
+  eat_clock(pose, fx, game, i, now);
   wild_acts(pose, game, i, since_alert(fx, game, i), now);
   pose.at = pose.idle;
   if (pose.step >= 0) pose.at = CREATURE_IDLE_FRAMES + (Math.floor(now / WILD_WALK_MS) % CREATURE_WALK_FRAMES);
@@ -471,8 +472,7 @@ function wild_moved(fx, game, i, now, motion) {
 function beat_phase(fx, game, i, now, motion) {
   const pl = game_here(game);
   const pose = wild_pose(fx, game, i, now, motion);
-  const act = act_beat(pose);
-  if (act >= 0) return act;
+  if (act_beat(pose) >= 0) return act_beat(pose);
   if (wild_motion(pl, i) === MOTION_SHAKE) return wild_jiggle(now) === 1 ? 1 : 0;
   return wild_beats(pl.cr_id[i], now) & (is_game_kind(pl.cr_sp[i]) ? 3 : 1);
 }
