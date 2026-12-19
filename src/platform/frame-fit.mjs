@@ -19,6 +19,8 @@ const SIDE_LAPTOP = 48;
 const SIDE_PHONE = 24;
 const DOCK_H = 44;
 const BAR = 52;
+// Wide screens and tablets (not phones): the frames grow to the largest size that fits the page. The Companion by whole steps of its own pixels, the Station smoothly.
+const GROW_MIN_W = 600;
 const SHORT_GAP = 8;      // a short landscape window: the Station's panel stands this far under the bar and above the window's foot
 const FOOT = 40;          // the build line's block: 12 above, 12 of text, 16 below
 // a short landscape window (a phone held sideways): index.html's bar row and this plan read the same query
@@ -63,6 +65,22 @@ export function fit_on(fn) {
   if (last !== null) fn(last);
 }
 
+// The whole steps of the Companion's own pixels that fit the page below the tabs and above the dock row, by height and by width (0: not a
+// wide screen or a tablet, or less than one step fits: today's size).
+function grow_steps(fit_h) {
+  if (window.innerWidth < GROW_MIN_W) return 0;
+  return Math.min(Math.floor(fit_h), Math.floor((window.innerWidth - 2 * SIDE_PHONE - EDGE) / SCREEN_W));
+}
+
+// The Companion's panel width and the scale of its screen, by the kind of window.
+function panel_size({ harness, short, cols, short_scale, fit_h, upright_w }) {
+  if (harness) return { bw: SCREEN_W + 2 * EDGE, scale: 1 };
+  if (short) return { bw: cols.left + cols.right + fit_up(SCREEN_W * short_scale), scale: short_scale };
+  const grow = grow_steps(fit_h);
+  if (grow >= 1) return { bw: SCREEN_W * grow + EDGE, scale: grow };
+  return { bw: upright_w, scale: scale_get(upright_w, fit_h) };
+}
+
 export function frame_fit() {
   // A test harness's page (tools/serve-pair.mjs marks it) keeps the Companion's screen 450 x 600 on the page, one pixel to a pixel, in a
   // panel wide enough for it: the stills of `#screen` are compared with the reference's.
@@ -76,10 +94,10 @@ export function frame_fit() {
   const wide = (window.innerWidth - 2 * SIDE_PHONE - cols.left - cols.right) / SCREEN_W;
   const short_scale = snap64(Math.max(1 / 16, Math.min(wide, (room - 2 * EDGE) / SCREEN_H)));
   const upright_w = Math.min(PANEL_MAX, window.innerWidth - 48);
-  const bw = harness ? SCREEN_W + 2 * EDGE : short ? cols.left + cols.right + fit_up(SCREEN_W * short_scale) : upright_w;
   const tray_c = tray_h(step);
   const zone = window.innerHeight - BAR - FOOT;
-  const scale = harness ? 1 : short ? short_scale : scale_get(bw, (zone - 3 * GAP - DOCK_H - EDGE - tray_c - 1e-6) / SCREEN_H);
+  const fit_h = (zone - 3 * GAP - DOCK_H - EDGE - tray_c - 1e-6) / SCREEN_H;
+  const { bw, scale } = panel_size({ harness, short, cols, short_scale, fit_h, upright_w });
   // raw: the live page centres the group by the panel before its whole-pixel rounding
   const plan = { bw, step, scale, tray_c, zone, short, raw: EDGE + SCREEN_H * scale + tray_c };
   document.documentElement.style.setProperty('--col-w', bw + 'px');
@@ -119,23 +137,27 @@ function companion_place(plan, snap) {
   document.getElementById('frame').style.paddingTop = top + 'px';
   pad.style.height = tray_c + 'px';
   keys_place(pad, plan.step, tray_keys(plan.step, bw), snap);
-  return panel;
+  // the Station stands on the Companion's bottom line and may rise to the page's top margin above it
+  return Math.max(panel, top + panel - GAP);
 }
 
 // The Station's panel (the live page's two forms of it): its whole 1024 x 600 face, never cropped, panned or stretched, scaled down
 // uniformly where it must, with the Station's own key tray: under the face in the Companion's panel width (a window taller than wide),
-// or a key column each side of it (a wide window). cap: the tallest the panel may be, the Companion's. -> { zoom, panel: [w, h],
+// or a key column each side of it (a wide window). cap: the tallest the panel may be, the Companion's panel or the room above its bottom line. -> { zoom, panel: [w, h],
 // face: [x, y, h] (its width is FACE_W * zoom), tray: [x, y, w, h], step, keys }
 function station_plan(bw, cap) {
   if (window.innerWidth <= window.innerHeight) {
-    const step = pick_a(bw);
+    // a tablet held upright: the panel is as wide as the window allows (a phone keeps the Companion's width)
+    const wide = window.innerWidth >= GROW_MIN_W ? Math.max(bw, window.innerWidth - 2 * SIDE_PHONE) : bw;
+    const step = pick_a(wide);
     const tray_s = tray_h(step, true);
-    const zoom = snap64(Math.max(1 / 16, Math.min(1, (bw - 2 * EDGE) / FACE_W, (cap - EDGE - tray_s) / FACE_H)));
+    const zoom = snap64(Math.max(1 / 16, Math.min(wide > bw ? Infinity : 1, (wide - 2 * EDGE) / FACE_W, (cap - EDGE - tray_s) / FACE_H)));
     const face_h = fit_up(FACE_H * zoom);
-    const face_x = fit_pos((bw - FACE_W * zoom) / 2);
+    const pw = wide > bw ? Math.max(bw, Math.ceil(FACE_W * zoom) + 2 * EDGE) : bw;
+    const face_x = fit_pos((pw - FACE_W * zoom) / 2);
     return {
-      zoom, panel: [bw, EDGE + face_h + tray_s], face: [face_x, EDGE, face_h], tray: [0, EDGE + face_h, bw, tray_s],
-      step, keys: tray_keys(step, bw, true)
+      zoom, panel: [pw, EDGE + face_h + tray_s], face: [face_x, EDGE, face_h], tray: [0, EDGE + face_h, pw, tray_s],
+      step, keys: tray_keys(step, pw, true)
     };
   }
   const step = STEPS_WIDE;
@@ -143,7 +165,7 @@ function station_plan(bw, cap) {
   const side = window.innerWidth >= FACE_W ? SIDE_LAPTOP : SIDE_PHONE;
   const by_width = (window.innerWidth - 2 * side - cols.left - cols.right) / FACE_W;
   const room = window.matchMedia(SHORT).matches ? window.innerHeight - BAR - 2 * SHORT_GAP : cap;
-  const zoom = snap64(Math.max(1 / 16, Math.min(1, by_width, (room - 2 * EDGE) / FACE_H)));
+  const zoom = snap64(Math.max(1 / 16, Math.min(by_width, (room - 2 * EDGE) / FACE_H)));
   const face_h = fit_up(FACE_H * zoom);
   const panel = [cols.left + FACE_W * zoom + cols.right, Math.max(face_h, side_h(step)) + 2 * EDGE];
   return {
