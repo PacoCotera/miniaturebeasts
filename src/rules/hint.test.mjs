@@ -7,6 +7,7 @@ import { sites_new } from '../state/sites.mjs';
 import { SLOT_N, SLOT_WATER, NO_SITE, SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND } from '../data/creatures.mjs';
 import { HINT_NONE, HINT_REED, HINT_SWEEP, HINT_GROVE, HINT_OUTCROP, HINT_BED } from '../data/diet.mjs';
 import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
+import { night_fed_add } from '../state/night.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 
 // A place of six sites, one of each kind; her haunts: water the reed, grass the sweep, the third the
@@ -41,6 +42,12 @@ test('at the dusk\'s last light at her bed the hint says her bed; before it and 
   s = scene(540);
   assert.equal(hint_code(s.g, s.lv, s.i), HINT_BED);
   s = scene(560);                            // night: the reference's routine part is night, not dusk2
+  assert.equal(hint_code(s.g, s.lv, s.i), HINT_OUTCROP);
+});
+
+test('a Loika he fed keeps her bed in the afternoon, so the hint names her bed\'s site, not her old haunt', () => {
+  const s = scene(360);
+  night_fed_add(s.g.night, 8);
   assert.equal(hint_code(s.g, s.lv, s.i), HINT_OUTCROP);
 });
 

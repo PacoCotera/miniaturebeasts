@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { spawn_enter, spawn_arrive } from './spawn.mjs';
 import { creatures_tick } from './creatures.mjs';
 import { dice_draw_isii, dice_draw_iiis } from './dice.mjs';
-import { game_new, game_set_pos, game_set_cell, game_here } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_cell, game_here, game_light_spend } from '../state/game.mjs';
 import { dock_known_add } from '../state/dock.mjs';
 import { game_cr_token, game_cr_listed, creature_spec_new } from '../state/creature.mjs';
 import { place_new, place_view, PLACE_VIEW_OK } from '../store/place.mjs';
@@ -18,8 +18,10 @@ import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
 import { manifest_record } from '../store/seed-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { SP_WANDER_BELOW, SP_SHED_BELOW } from '../data/species.mjs';
-import { ST_IDLE, ST_HAB, NO_SITE, SLOT_N } from '../data/creatures.mjs';
+import { ST_IDLE, ST_HAB, NO_SITE, SLOT_N, SLOT_BED } from '../data/creatures.mjs';
 import { stand_ground } from './stand.mjs';
+import { night_fed_add } from '../state/night.mjs';
+import { cheb } from './cheb.mjs';
 
 const here = (rel) => new URL(rel, import.meta.url).pathname;
 const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));
@@ -130,6 +132,21 @@ test('a Loika keeps her haunts and no other kind gets any', () => {
   assert.ok(Array.from(place.cr_hs.subarray(0, SLOT_N)).some((site) => site !== NO_SITE), 'the Loika has haunts');
   assert.deepEqual(Array.from(place.cr_hs.subarray(SLOT_N, 2 * SLOT_N)), new Array(SLOT_N).fill(NO_SITE));
   assert.deepEqual([place.cr_wary[1], place.cr_drive[1], place.cr_late[1]], [0, 0, 0]);
+});
+
+test('a Loika he fed comes into her place in the afternoon already at her bed', () => {
+  const level = level_of_place();
+  const stood = (fed) => {
+    const game = game_with(level, [LOIKA]);
+    game_light_spend(game, 360);   // the afternoon
+    if (fed) night_fed_add(game.night, 40);
+    spawn_enter(game, level);
+    const place = game_here(game);
+    const bed = place.cr_hs[SLOT_BED];
+    return cheb(place.cr_x[0], place.cr_y[0], level.cw.sites.x[bed], level.cw.sites.y[bed]);
+  };
+  assert.ok(stood(1) <= 2, 'fed: she stands at her bed');
+  assert.ok(stood(0) > 2, 'not fed: she stands at the afternoon haunt of her routine');
 });
 
 test('a place with a save\'s list takes it as it is: every kind, none drawn', () => {
