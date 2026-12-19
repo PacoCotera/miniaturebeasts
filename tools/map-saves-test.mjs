@@ -24,7 +24,7 @@ function sighting_counts(old) {
     sightings: seen.length,
     with_tile: seen.filter((sighting) => Number.isInteger(sighting.x) && Number.isInteger(sighting.y)).length,
     in_cave: seen.filter((sighting) => !/^[0-9]+$/.test(String(sighting.k))).length,
-    id_over: Object.keys(old.seenAt || {}).filter((key) => +key > 319).length,
+    id_over: Object.keys(old.seenAt || {}).filter((key) => +key >= ID_MAX).length,
     in_place: Math.max(0, ...per_place.values()),
   };
 }

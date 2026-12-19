@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { save_new } from './record.mjs';
 import { pages_new } from './record-pages.mjs';
 import { codec_write, codec_read } from './codec.mjs';
-import { SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE, SAVE_FORMAT, MAP_CELLS } from '../../data/save-limits.mjs';
+import { SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE, SAVE_FORMAT, MAP_CELLS, CR_MAX } from '../../data/save-limits.mjs';
 import { BOOK_MAX, BOOK_MET, BOOK_FED, BOOK_LIES, FROM_WEST } from '../../data/log.mjs';
 import { ID_MAX } from '../../data/night.mjs';
 
@@ -74,5 +74,5 @@ test('a last sighting in a cell off the map, or a list longer than her room, is 
   assert.equal(codec_read(text_of((d) => { d.seen_cell[3] = MAP_CELLS; })).err, SAVE_ERR_FIELD);
   assert.equal(codec_read(text_of((d) => { d.seen_cell[3] = -2; })).err, SAVE_ERR_FIELD);
   assert.equal(codec_read(text_of((d) => { d.her_day = new Array(ID_MAX + 1).fill(0); })).err, SAVE_ERR_SIZE);
-  assert.equal(ID_MAX, MAP_CELLS);
+  assert.equal(ID_MAX, CR_MAX + 1);   // a place for every id of the realm's list, ids from 1
 });

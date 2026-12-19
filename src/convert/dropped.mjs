@@ -103,7 +103,7 @@ export const DROPPED = [
   ['book[].who', ON_PURPOSE, 'her name at the time: derived from her id'],
   ['book[].at', ON_PURPOSE, 'the light spent when it was written: display'],
   ['book[].item', ON_PURPOSE, 'what a find was: only a find row holds it, and those rows are dropped'],
-  ['pages{} (an id past the rewrite\'s table)', 5, 'a page of a creature whose id is past the rewrite\'s table of ID_MAX (data/night.mjs)'],
+  ['pages{} (an id outside the realm\'s list)', 5, 'a page of a creature whose id is not one of the realm\'s list (past ID_MAX, data/night.mjs)'],
   ['pages{}.met (a part or place the game has no word for)', 5, 'when and where she was met, in a part of day or a place with no word'],
   ...PAGE_KEEPS.map(
     (k) => ['pages{}.' + k + ' (a haunt kind with no word)', 5, 'where she keeps at that part of day, in a haunt with no word']
@@ -117,13 +117,13 @@ export const DROPPED = [
     'a last sighting of a creature, or in a place, with no room in the rewrite'
   ],
   [
-    'follow (an id past the rewrite\'s table)', 5,
-    'the creature the goal follows, when its id is past the rewrite\'s table of ID_MAX (data/night.mjs)'
+    'follow (an id outside the realm\'s list)', 5,
+    'the creature the goal follows, when its id is not one of the realm\'s list (past ID_MAX, data/night.mjs)'
   ],
   ['seenAt{}.sp', ON_PURPOSE, 'her kind: the wild Loika of the realm\'s roster'],
   [
-    'named{} (an id past the rewrite\'s table)', 6,
-    'a name given to a creature whose id is past the rewrite\'s table of ID_MAX (data/night.mjs)'
+    'named{} (an id outside the realm\'s list)', 6,
+    'a name given to a creature whose id is not one of the realm\'s list (past ID_MAX, data/night.mjs)'
   ],
   ['mibis[].from', ON_PURPOSE, 'where a mibi came from: the Station\'s own row keeps it and the adapter reads it at each dock (mibi_from)'],
   ['mibis[].mem', 6, 'a mibi\'s memory: step 6'],
@@ -225,8 +225,8 @@ export const DROPPED = [
   ['regions[].map.pods (in a cave)', 12, 'a pod lying in a cave: caves are left out of the first version'],
   ['pods[].k (a key that is not a place cell)', 12, 'the place a pod was taken in was a cave: the record keeps no place for it'],
   [
-    'pods[].loika (not an id of the rewrite\'s table)', 6,
-    'her pod of a Loika past the rewrite\'s table of ID_MAX (data/night.mjs): kept as an ordinary pod'
+    'pods[].loika (not an id of the realm\'s list)', 6,
+    'her pod of a Loika whose id is not one of the realm\'s list (past ID_MAX, data/night.mjs): kept as an ordinary pod'
   ],
   [
     'pods[].how (a way the rewrite has no code for)', 9,

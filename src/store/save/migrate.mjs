@@ -15,6 +15,7 @@ import { HAB_N, HAB_SLEEP, GOT_COAT, GOT_FACE, GOT_PLACE } from '../../data/habi
 import { BAY } from '../../data/cargo.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT } from '../../data/codes.mjs';
 import { migrate_45_to_46 } from './migrate-46.mjs';
+import { migrate_47_to_48 } from './migrate-48.mjs';
 import { MAP_CELLS, FOUND_MAX, SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../../data/save-limits.mjs';
 import { ONCE_KEY, ONCE_FRUIT, ONCE_MET } from '../../data/once.mjs';
 import { TILE_FRUIT } from '../../data/probe-tiles.mjs';
@@ -490,6 +491,7 @@ const STEPS = [
   ...[41, 42, 43, 44, 45].map((format) => [format, (rec) => { rec.format = format; }]),
   [46, migrate_45_to_46],   // a tell line waiting from older code is dropped (its first number changed meaning)
   [47, (rec) => { rec.format = 47; }],   // her partner has no tile and does not stay in any place: she is at his heel
+  [48, migrate_47_to_48],   // the tables by creature id hold every id of the realm's list; a met list's repeats are dropped
 ];
 
 export function migrate_up(format, rec, old) {

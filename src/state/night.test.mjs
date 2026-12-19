@@ -57,21 +57,32 @@ test('at night the lamp\'s 12, in the bank too (the smaller of the two); the rea
   assert.equal(sight_call_reach(g), CALL_R_NIGHT);
 });
 
-test('a creature is named once met; an id past the Loikas\' table is never named, and asking does not read past it', () => {
+test('a creature is named once met; a visitor\'s id is never named, and asking does not read past the table', () => {
   const g = game_new();
   assert.equal(night_is_named(g.night, 5), 0);
   night_met_add(g.night, 5, 1);
   assert.equal(night_is_named(g.night, 5), 1);
   assert.equal(night_is_named(g.night, ID_MAX), 0);
-  assert.equal(night_is_named(g.night, 518), 0);
+  assert.equal(night_is_named(g.night, VISITOR_ID_BASE + 5), 0);
+  assert.equal(night_met_add(g.night, VISITOR_ID_BASE + 5, 1), 0);
+  assert.equal(g.night.met_n, 1);
 });
 
-test('the fed and sleep records of an id past the Loikas\' table, a visitor\'s included, say none and never read past it', () => {
+test('a creature of a later turn (id 802) named at five sightings is one row of the met list, and is named', () => {
+  const g = game_new();
+  const added = [1, 2, 3, 4, 5].map(() => night_met_add(g.night, 802, 3));
+  assert.deepEqual(added, [1, 0, 0, 0, 0]);
+  assert.equal(g.night.met_n, 1);
+  assert.equal(g.night.met_id[0], 802);
+  assert.equal(night_is_named(g.night, 802), 1);
+});
+
+test('the fed and sleep records of an id past the table, a visitor\'s, say none and never read past it', () => {
   const g = game_new();
   night_fed_add(g.night, 5);
   night_sleep_set(g.night, 5, DAY_LOST);
   assert.deepEqual([night_fed_of(g.night, 5), night_sleep_of(g.night, 5)], [1, DAY_LOST]);
-  for (const id of [ID_MAX, 518, VISITOR_ID_BASE + 5]) {
+  for (const id of [ID_MAX, VISITOR_ID_BASE + 5]) {
     assert.deepEqual([night_fed_of(g.night, id), night_sleep_of(g.night, id)], [0, DAY_NONE], 'id ' + id);
   }
 });

@@ -58,7 +58,7 @@ export function manifest_load(bytes) {
 }
 
 // The realm's Loikas by id, from the seed's manifest (every place's list): rank[id] is how many of the realm's Loikas have a smaller id
-// (the reference's rank, which her seeded name is read at), -1 for an id the realm has none of. rank is an Int16Array of ID_MAX places; an
+// (the reference's rank, which her seeded name is read at), -1 for an id the realm has none of. rank is an Int16Array of ID_MAX places (one for every id of the realm's list); an
 // id past it is left out. A mark for each id that is there, then a running count over the marks. Returns how many Loikas the realm has.
 export function creatures_ranks(manifest, rank) {
   rank.fill(-1);

@@ -4,18 +4,19 @@
 
 import { CR_MAX as REALM_CR_MAX } from './save-limits.mjs';
 
-// Loikas are told apart by the realm's id (a small whole number); a table by id has this many places. The 48 start seeds' Loikas go up
-// to id 276 (parity/check-names.mjs holds it).
-export const ID_MAX = 320;
-// The creatures of one kind of the realm all have an id below this (the lists hold 647 to 872 of them, the largest id of the 48 seeds is
-// 872), and a creature that came in from the next cell has the id VISITOR_ID_BASE + the realm id it had there. The table of what a creature
-// did (state/moment.mjs) has a place for each of the realm's ids and then one for each of the visitors by the realm id it was.
-export const REALM_ID_N = REALM_CR_MAX;
+// Creatures are told apart by the realm's id (a small whole number, from 1 to the size of the realm's list). Ids run from 1, so a table
+// by id has one place more than the list holds.
+export const REALM_ID_N = REALM_CR_MAX + 1;
+// A table by id has a place for every creature the realm's list can hold (the 48 start seeds' largest id is 926). A creature that came in
+// from the next cell has the id VISITOR_ID_BASE + the realm id it had there: outside every table by id.
+export const ID_MAX = REALM_ID_N;
+// The table of what a creature did (state/moment.mjs) has a place for each of the realm's ids and then one for each of the visitors by
+// the realm id it was.
 export const VISITOR_ID_BASE = 1000000;
 export const MOMENT_ID_N = 2 * REALM_ID_N;
 export const READ_MAX = 24;     // prints read in one day (the haunt's tile and the Loika), as many as the day's record keeps
 export const FED_MAX = 12;      // Loikas fed in one day, in the order they were fed
-// Loikas named so far, in the order they were met. A Loika is named once, so the table of the realm's ids is the most there can be: a
+// Creatures named so far, in the order they were met. A creature is named once, so the table of the realm's ids is the most there can be: a
 // save never names more than it has room for (the reference keeps no limit; the pack's saves name up to 49).
 export const MET_MAX = ID_MAX;
 

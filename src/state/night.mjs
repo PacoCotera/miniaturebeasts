@@ -14,7 +14,7 @@ import { weather_in_bank } from './weather.mjs';
 export function night_new() {
   return {
     named: new Uint8Array(ID_MAX),          // writer: night_met_add. 1 once she has been met and named.
-    name_no: new Uint8Array(ID_MAX),        // writer: night_met_add. Her name's number (data/loika-names.mjs), 0 until she is met.
+    name_no: new Uint16Array(ID_MAX),       // writer: night_met_add. Her name's number (data/loika-names.mjs), 0 until she is met.
     met_n: 0,                               // writer: night_met_add
     met_id: new Int16Array(MET_MAX),        // writer: night_met_add. The order they were met.
     fed: new Uint8Array(ID_MAX),            // writer: night_fed_add, night_fed_clear. 1 while she is fed today.
@@ -51,15 +51,15 @@ export function night_new() {
   };
 }
 
-// Has the creature with this realm id been met and named. The table holds the Loikas' ids only: a creature of another kind has a
-// higher id and is never named.
+// Has the creature with this realm id been met and named. A visitor's id is outside the table: she is never named.
 export function night_is_named(night, id) {
   return id < ID_MAX && night.named[id] !== 0 ? 1 : 0;
 }
 
-// She is met: named at first sight with the name number `no`. Returns 1 when she was not named yet.
+// She is met: named at first sight with the name number `no`. Returns 1 when she was not named yet; 0 for one named already and for an
+// id outside the table (a visitor).
 export function night_met_add(night, id, no) {
-  if (night.named[id] || night.met_n >= MET_MAX) return 0;
+  if (id < 0 || id >= ID_MAX || night.named[id] || night.met_n >= MET_MAX) return 0;
   night.named[id] = 1;
   night.name_no[id] = no;
   night.met_id[night.met_n] = id;
@@ -67,8 +67,7 @@ export function night_met_add(night, id, no) {
   return 1;
 }
 
-// Was the creature of this id fed today: 0 for one the table has no place for (a creature of another kind, or a visitor from the next cell:
-// only a named Loika is fed).
+// Was the creature of this id fed today: 0 for one the table has no place for (a visitor from the next cell).
 export function night_fed_of(night, id) {
   return id < ID_MAX ? night.fed[id] : 0;
 }

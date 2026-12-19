@@ -1,6 +1,6 @@
 // The camp and what the night left round it (the morning find, rules/prints.mjs camp_find_dawn), kept in the trip record (g.trip.camp):
 // the tile an expedition ended on, and the prints of the wild ones whose way passed within CAMP_RING tiles of it in the night just passed.
-// Run-time only: not saved (a find in a save is none). A print is one word: the wild one's realm id (9 bits, to ID_MAX 320), the haunt her
+// Run-time only: not saved (a find in a save is none). A print is the wild one's realm id (its own 16 bits) and one word: the haunt her
 // way led to (its place in the place's site list, 8 bits), 1 for her way to her night haunt and 0 for her way from it, and the tile it
 // lies on (y * 64 + x, 12 bits), and a last bit for
 // a print read this morning (the find's own mark, apart from the night's record of her haunts read).
@@ -8,6 +8,7 @@ import { CAMP_MAX } from '../data/prints.mjs';
 
 // The prints of the find, as said above: the one game in play holds one camp, so they are kept here, not in the record.
 const WORD = new Uint32Array(CAMP_MAX);
+const WHO = new Uint16Array(CAMP_MAX);
 
 export function camp_new() {
   return {
@@ -35,12 +36,13 @@ export function camp_set(camp, cell, tile_x, tile_y, days) {
 // from it); it lies on `tile` (y * 64 + x).
 export function camp_add(camp, id, site, night, tile) {
   if (camp.count >= CAMP_MAX) return;
-  WORD[camp.count] = id | (site << 9) | (night << 17) | (tile << 18);
+  WHO[camp.count] = id;
+  WORD[camp.count] = (site << 9) | (night << 17) | (tile << 18);
   camp.count += 1;
 }
 
 export function camp_id(camp, k) {
-  return WORD[k] & 511;
+  return WHO[k];
 }
 
 export function camp_site(camp, k) {

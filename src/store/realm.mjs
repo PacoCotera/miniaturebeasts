@@ -5,6 +5,7 @@
 import { MAP_CELLS, MAP_BLOCKS, CORE_COLOURS, START_MAX, REACH_MAX, NAMED_MAX } from '../data/expedition.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
+import { SP_N } from '../data/species.mjs';
 import { PACK_REALM } from '../data/pack-file.mjs';
 import {
   REALM_T_HEAD, REALM_T_LAND, REALM_T_PASS, REALM_T_ISLAND, REALM_T_WATER, REALM_T_BLOCKS, REALM_T_FADE, REALM_T_START, REALM_T_REACH_AT,
@@ -57,9 +58,9 @@ function realm_make(tables) {
     seed: tables.head[0],
     // filled by store/set.mjs from the seed's manifest (creatures_ranks): each Loika's place among the realm's by id
     loika_rank: new Int16Array(ID_MAX).fill(-1),
-    // the seed's order of the names (rules/loika-names.mjs names_order, filled where a game begins): name_order[k] is the table place
-    // (from 0) of the k-th name
-    name_order: new Uint8Array(LOIKA_NAME_COUNT),
+    // the seed's order of the names (rules/loika-names.mjs names_order, filled where a game begins): a block of LOIKA_NAME_COUNT for each
+    // kind (the Loika's is the first); in a block name_order[k] is the table place (from 0) of the k-th name
+    name_order: new Uint8Array(SP_N * LOIKA_NAME_COUNT),
     land: tables.land, pass: tables.pass, island: tables.island, water: tables.water, blocks: tables.blocks, fade: tables.fade,
     start_n: tables.start.length, start_cell: new Int16Array(START_MAX).fill(-1), reach: new Int16Array(START_MAX * REACH_MAX).fill(-1),
     reach_n: new Uint8Array(START_MAX), named: new Int16Array(START_MAX * NAMED_MAX).fill(-1), named_n: new Uint8Array(START_MAX),

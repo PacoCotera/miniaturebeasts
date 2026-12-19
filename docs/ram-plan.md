@@ -55,12 +55,14 @@ Measured by `tools/budget.mjs` at `f9c6d46` (it prints the memory each row is pl
 
 | What | Bytes | Planned into |
 | --- | --- | --- |
-| The game record, without its places | 32,878 | internal |
+| The game record, without its places (the tables by creature id apart) | 35,278 | internal |
 | The world's own table | 24,320 | internal |
 | The level in play (walk grid, creatures' part, fits, masks) | 19,230 | internal |
 | The drawing lists (the place in play, the slide's, look around's) | 49,152 | internal |
 | The dock link, and the rules' and drawing's small arrays | 33,926 | internal |
 | **Internal, the game's rows** | **159,506** (155.8 KB of 256) | |
+
+Measured again by `tools/budget.mjs` when the tables by creature id were widened (format 48): total 2,717,818 bytes, internal 172,907 (within by 89,237 of 256 KB). The figures in the table above are of `f9c6d46`, except the two rows it changed.
 | The view picture (450 x 532, one byte a pixel) | 239,400 | PSRAM |
 | The slide's two pictures and look around's two | 957,600 | PSRAM |
 | Look around's veil over nine places, and its far mask | 532,224 | PSRAM |
@@ -70,6 +72,7 @@ Measured by `tools/budget.mjs` at `f9c6d46` (it prints the memory each row is pl
 | The creatures' walking-distance fields, 40 at most | 53,760 | PSRAM |
 | The sites' square of distances (`rules/sites.mjs`) | 25,600 | PSRAM |
 | 320 cameras | 20,480 | PSRAM |
+| The tables by creature id: the night's record and her pages, a place for every id of the realm's list (1,025 places, were 320: names for every kind; `state/night.mjs`, `state/her.mjs`) | 56,495 | PSRAM |
 | **PSRAM, the game's rows** | **2,345,031** | |
 | LVGL's heap (262,144 as set today; 176 KB planned) | 262,144 | PSRAM |
 | The save's record, made whole when a save is written (a peak) | 267,000 | PSRAM |
