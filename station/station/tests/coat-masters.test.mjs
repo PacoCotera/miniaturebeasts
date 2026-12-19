@@ -26,9 +26,9 @@ test("coatOf: Tint x Shade name the coat, Markings the awake picture; an unread 
   assert.equal(coatOf("S01", looks("yellower", "light", "spotted")), "yellower-light+lay-spots");
   assert.equal(coatOf("S01", looks("between", "between", "shaded")), "between-between+lay-gradient");
   assert.equal(coatOf("S01", {}), null, "an unread chapter draws no look, so the painted coat");
-  assert.equal(coatOf("S02", looks("redder", "dark", "bands")), null, "a kind with no coat traits");
+  assert.equal(coatOf("S06", looks("redder", "dark", "bands")), null, "a kind with no coat traits");
   assert.deepEqual(MARKED_PICTURE, MARKED, "the game and the tool name the same marked pictures");
-  assert.deepEqual(Object.keys(COAT_TRAITS), ["S01", "S03", "S04", "S05", "S08", "S12", "S17", "S20"], "the eight first kinds (release 22b)");
+  assert.deepEqual(Object.keys(COAT_TRAITS), ["S01", "S02", "S03", "S04", "S05", "S08", "S12", "S17", "S20"], "the first eight kinds (release 22b) and the Untuva");
 });
 test("coatMaster: the coat's master where it is placed, the marked picture for the adult's awake stand only, else the painted master", () => {
   const painted = "mibi-adult-S01-304x312", marked = "mibi-adult-S01-redder-dark-lay-spots-304x312";
@@ -43,7 +43,7 @@ test("coatMaster: the coat's master where it is placed, the marked picture for t
   assert.equal(coatMaster("mibi-juvenile-S01-304x312", "S01", "redder-dark+lay-saddle"), "mibi-juvenile-S01-redder-dark-lay-saddle-304x312", "the saddled young stand");
   assert.equal(coatMaster("mibi-juvenile-S01-calm-304x312", "S01", "redder-dark+lay-saddle"), "mibi-juvenile-S01-redder-dark-lay-saddle-calm-304x312", "the saddled young calm pose");
   assert.equal(coatMaster(painted, "S01", "between-dark+lay-bands"), painted, "between-dark's bands picture is not registered in this test: the painted master shows");
-  assert.equal(coatMaster("mibi-adult-S02-304x312", "S02", "redder-dark"), "mibi-adult-S02-304x312", "a kind with no coat masters");
+  assert.equal(coatMaster("mibi-adult-S06-304x312", "S06", "redder-dark"), "mibi-adult-S06-304x312", "a kind with no coat masters");
 });
 test("the placed grid: eight coats beside the painted one, for the stand (three sizes), asleep, shake and calm, adult and young; the markings for the adult in all nine coats; each the painted master's size", () => {
   const poses = { "": SIZES, "curl-": ["304x312"], "shake-": ["304x312"], "calm-": ["304x312"] };
