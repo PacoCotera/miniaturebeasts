@@ -28,6 +28,7 @@ import { doings_new, haunts_apart, haunts_doings, haunts_on, haunts_slot, haunts
 import { sites_walkable } from './sites.mjs';
 import { stand_on, stand_ground, stand_haunt_free } from './stand.mjs';
 import { night_asleep } from './night.mjs';
+import { night_fed_of } from '../state/night.mjs';
 import { creatures_rt_part } from './creatures.mjs';
 
 const NO_AREA = -1;
@@ -231,6 +232,7 @@ function haunts_none() {
 function haunts_drawn(game, level, id) {
   const cw = level.cw;
   haunts_doings(cw.seed, id, DOINGS);
+  DOINGS.fed = night_fed_of(game.night, id);
   HAUNTS.fill(NO_SITE);
   return haunts_on(DOINGS, cw.sites, game.trip.turn, HAUNTS) ? 1 : haunts_none();
 }
