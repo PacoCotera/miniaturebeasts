@@ -16,9 +16,9 @@ import { writtenOf } from "../features.mjs";
 import { boardColumns } from "../nursery-board.mjs";
 import { spreadPins } from "./pin-spread.mjs";
 import { gaveOf } from "../cassette-shelf.mjs";
-import { measureRole, clipTo } from "../../../ui/specs/measure.mjs";
+import { measureRole, clipTo, wrapLines } from "../../../ui/specs/measure.mjs";
 import { youngBlocks } from "../copies-young.mjs";
-import { gridRows } from "../copies-grid.mjs";
+import { gridRows, gridLines } from "../copies-grid.mjs";
 import { chanceWords } from "../chance-words.mjs";
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -296,22 +296,41 @@ function gridWindow(layout, top, pitch, lines, ringLine) {
   return { baseOf: (line) => top + layout.first + (line - off) * pitch, shown: (line) => line >= off && line < off + visible };
 }
 // The column heads of both halves
-function gridHeads(text, words, layout, top) {
-  for (const left of layout.halves) {
+function gridHeads(text, words, layout, top, carriesAt) {
+  for (const [half, left] of layout.halves.entries()) {
     text(words.gridTrait, left + layout.trait, top + layout.headBase, layout.headRole, "l");
     text(words.gridShows, left + layout.shows, top + layout.headBase, layout.headRole, "l");
-    text(words.gridCarries, left + layout.carries, top + layout.headBase, layout.headRole, "l");
+    text(words.gridCarries, left + carriesAt[half], top + layout.headBase, layout.headRole, "l");
   }
 }
+// Where each half's CARRIES column starts: the specced place, moved right just enough for the longest SHOWS word of that half
+// to stand whole, and no further than the half's longest CARRIES word allows (that word keeps its room)
+function gridCarriesAt(layout, rows, measure) {
+  return layout.halves.map((_, half) => {
+    const mine = rows.filter((one) => one.col === half);
+    const wide = (pick, role) => Math.max(0, ...mine.map((one) => measure(role(one))(pick(one))));
+    const showsW = wide((one) => one.shows.text, (one) => (one.shows.known ? layout.showsRole : layout.unknownRole));
+    const carriesW = wide((one) => one.carries.text ?? "", (one) => (one.carries.text != null ? layout.knownRole : layout.unknownRole));
+    const most = Math.max(layout.carries, layout.w - Math.ceil(carriesW) - layout.gap);
+    return clamp(layout.shows + Math.ceil(showsW) + layout.gap, layout.carries, most);
+  });
+}
+// What she shows at one row, as the lines it takes in the SHOWS column: one, or two when the word is wider than the column
+// (never cut while two lines hold it; a third line's worth is cut with an ellipsis at the end of the second)
+function showsLines(layout, one, room, measureOf, clip) {
+  const role = one.shows.known ? layout.showsRole : layout.unknownRole, lines = wrapLines(measureOf(role), one.shows.text, room);
+  return lines.length <= 2 ? lines : [lines[0], clip(role, lines.slice(1).join(" "), room)];
+}
 // One row's three words: its trait, what she shows, what she carries (known in blue, not known dim);
-// a word that does not fit its column is cut with an ellipsis
+// the SHOWS word wraps to a second line when it is wider than its column, the CARRIES word is cut with an ellipsis
 function gridRowTexts(text, words, layout, one, place) {
-  const { base, clip } = place, left = layout.halves[one.col], known = one.carries.text != null;
+  const { base, clip, carriesAt, pitch, showsRoom, measureOf } = place, left = layout.halves[one.col], known = one.carries.text != null;
   const showsRole = one.shows.known ? layout.showsRole : layout.unknownRole, carriesRole = known ? layout.knownRole : layout.unknownRole;
   text(one.trait.name, left + layout.trait, base, layout.traitRole, "l");
-  text(clip(showsRole, one.shows.text, layout.carries - layout.shows - layout.gap), left + layout.shows, base, showsRole, "l");
-  const carries = clip(carriesRole, one.carries.text ?? words.gridUnknown, layout.w - layout.carries - layout.gap);
-  text(carries, left + layout.carries, base, carriesRole, "l");
+  const lines = showsLines(layout, one, showsRoom, measureOf, clip);
+  lines.forEach((line, at) => text(line, left + layout.shows, base + at * pitch, showsRole, "l"));
+  const carries = clip(carriesRole, one.carries.text ?? words.gridUnknown, layout.w - carriesAt - layout.gap);
+  text(carries, left + carriesAt, base, carriesRole, "l");
 }
 // The trait grid under her young (copies-grid.mjs): TRAIT / SHOWS / CARRIES in two halves, the ring on one row (ui.pods.row),
 // a finger on a row an area. Returns the ring's rectangle for the picture and the foot's middle line for the ringed row.
@@ -319,23 +338,29 @@ function gridBlock(model, spec, text, mibi, place) {
   const { frame, top, areas } = place, cp = spec.regions.page.herCopies, layout = cp.grid, ring = layout.ring;
   const words = spec.strings.read, { st, ui } = model;
   const modelOf = (trait, others, shut) => pageModel(st, frame, trait, pagePod(st, mibi.id), others, shut);
-  const { rows, heads, lines } = gridRows(st, spec, mibi, frame, modelOf);
+  const measureOf = (role) => measureRole(model.metrics, model.frameSpec, role);
+  const clip = (role, word, room) => clipTo(measureOf(role), word, room);
+  const { rows, heads } = gridRows(st, spec, mibi, frame, modelOf);
+  const carriesAt = gridCarriesAt(layout, rows, measureOf), roomOf = (one) => carriesAt[one.col] - layout.shows - layout.gap;
+  const lines = gridLines(rows, heads, (one) => showsLines(layout, one, roomOf(one), measureOf, clip).length);
   const pitch = clamp(Math.floor((layout.bottom - top - layout.first) / Math.max(1, lines - 1)), layout.pitchMin, layout.pitch);
   const at = clamp(ui.row ?? 0, 0, Math.max(0, rows.length - 1)), row = rows[at];
   const { baseOf, shown } = gridWindow(layout, top, pitch, lines, row?.line ?? 0);
-  const clip = (role, word, room) => clipTo(measureRole(model.metrics, model.frameSpec, role), word, room);
   // a row's touch area is never taller than the step, so no two overlap (the ring keeps its size: a shorter one cuts the words' feet)
   const height = Math.min(ring.h, pitch), dy = ring.dy + Math.floor((ring.h - height) / 2);
-  gridHeads(text, words, layout, top);
+  gridHeads(text, words, layout, top, carriesAt);
   for (const head of heads.filter((one) => shown(one.line))) {
     text(head.chapter.name, layout.halves[head.col], baseOf(head.line), layout.chapterRole, "l");
   }
   rows.forEach((one, index) => {
     if (!shown(one.line)) return;
-    gridRowTexts(text, words, layout, one, { base: baseOf(one.line), clip });
-    areas.push({ id: "row." + index, rect: [layout.halves[one.col], baseOf(one.line) + dy, layout.w, height] });
+    const place = { base: baseOf(one.line), clip, carriesAt: carriesAt[one.col], pitch, measureOf, showsRoom: roomOf(one) };
+    gridRowTexts(text, words, layout, one, place);
+    areas.push({ id: "row." + index, rect: [layout.halves[one.col], baseOf(one.line) + dy, layout.w, height + (one.span - 1) * pitch] });
   });
-  const box = row && { x: layout.halves[row.col] - ring.pad, y: baseOf(row.line) + ring.dy, w: layout.w, h: ring.h, radius: ring.radius };
+  const box = row && {
+    x: layout.halves[row.col] - ring.pad, y: baseOf(row.line) + ring.dy, w: layout.w, h: ring.h + (row.span - 1) * pitch, radius: ring.radius
+  };
   return { foot: row ? row.foot : "", ring: box || null };
 }
 // The young block of one pairing: the head, then the column titles and a row each look; the pairing printed no number (no aim): one line
