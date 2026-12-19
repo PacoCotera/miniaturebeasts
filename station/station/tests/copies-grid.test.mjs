@@ -69,3 +69,29 @@ test("the copies words: none, one of two, both, a cassette's copy, a chapter not
   assert.equal(say(words.gridCassette, "long"), "long \u00b7 her cassette");
   assert.equal(words.gridNotLooked, "not looked at");
 });
+
+// The grid says the engine's word (traitState), never a rule of its own: for every scale trait of every kind, every pair of pool copies,
+// SHOWS equals traitState's word and each lensed copy equals the word of that copy doubled.
+test("the grid's scale words are the engine's, for every pool pair", async () => {
+  const { traitState } = await import("../src/genome.mjs"), { shapeModel, shapeOf } = await import("../src/trait-shapes.mjs");
+  let pairs = 0;
+  for (const id of ids) {
+    const { st, mibi } = world(id), frame = frameOf(id), pg = S.pageOf(mibi);
+    for (const chapter of frame.chapters) { pg.looked.push(chapter.id); for (const trait of chapter.traits) pg.carried[trait.id] = true; }
+    for (const trait of frame.chapters.flatMap((chapter) => chapter.traits).filter((one) => shapeOf(frame, one) === "scale")) {
+      const locus = trait.loci[0], pool = frame.pools?.[locus] ?? [], base = mibi.genome.loci[locus];
+      for (const first of pool) for (const second of pool) {
+        mibi.genome = { ...mibi.genome, loci: { ...mibi.genome.loci, [locus]: [first, second] } };
+        const row = gridRows(st, spec, mibi, frame, (one, others) => shapeModel(frame, one, mibi.genome, others)).rows.find((one) => one.trait.id === trait.id);
+        const word = (genome) => String(traitState(frame, trait, genome).shows);
+        const of = (copy) => word({ ...mibi.genome, loci: { ...mibi.genome.loci, [locus]: [copy, copy] } });
+        assert.equal(row.shows.text, word(mibi.genome), `${id} ${trait.id} ${first}/${second} SHOWS`);
+        const [one, two] = [of(first), of(second)];
+        assert.equal(row.carries.text, one === two ? `both ${one}` : `${one} and ${two}`, `${id} ${trait.id} ${first}/${second} copies`);
+        pairs++;
+      }
+      mibi.genome = { ...mibi.genome, loci: { ...mibi.genome.loci, [locus]: base } };
+    }
+  }
+  assert.ok(pairs > 100, `${pairs} pairs`);
+});

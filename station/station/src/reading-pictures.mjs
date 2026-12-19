@@ -355,7 +355,6 @@ export function signedMark(out, mark) {
   sprite(out, assetOf(mark.id).rgba(), entry.w, entry.h, mark.x, mark.y, entry.w);
 }
 
-// The ring on one row of a list (the rail's frame: 2.5 px orange, a 12 % orange fill)
 // The Station's own focus ring (frame.json focus.ring), inside the box: 1 px void, 2 px focus colour, 1 px void
 const rgbOf = (name) => RGB[C[name]].map((byte) => byte / 255);
 function paintRowRing(out, ring) {

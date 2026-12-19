@@ -11,22 +11,24 @@ import * as P from "./pairing.mjs";
 import { aimOf, aimLooks } from "./pairing-model.mjs";
 import { pairingGoal } from "./goal-pairing.mjs";
 import { traitOfLocus } from "./copies-young.mjs";
+import { traitState } from "./genome.mjs";
 import { fill } from "./views/words.mjs";
 
 const isDoings = (chapter) => chapter.traits.every((trait) => trait.nature === "doing");
 const sightsOf = (mibi, trait) => Math.round(S.pageKnown(mibi, trait) * S.PAGE_SIGHTS);
-// A place on a scale (0..1) as the kind's word for it: the trait's looks run in order of value
-const scaleWord = (trait, at) => {
-  const looks = trait.looks ?? [];
-  if (!looks.length) return "";
-  return String(looks[Math.max(0, Math.min(looks.length - 1, Math.round(at * (looks.length - 1))))]);
+// The word the engine reads for a genome at one trait (traitState: the one her board and her picture say)
+const engineWord = (frame, trait, genome) => String(traitState(frame, trait, genome)?.shows ?? "");
+// The same genome with one copy of the trait doubled (as pairing-model.mjs aimLooks does): what that copy alone says
+const copyWord = (frame, trait, genome, copy) => {
+  const id = trait.loci[0], one = genome.loci[id]?.[copy];
+  return one == null ? "" : engineWord(frame, trait, { ...genome, loci: { ...genome.loci, [id]: [one, one] } });
 };
 
 // What she shows at one trait: { text, known }
-function showsOf(words, mibi, trait, model, shut) {
+function showsOf(words, mibi, trait, model, shut, frame) {
   if (shut) return { text: words.gridNotLooked, known: false };
   const set = model.shape === "set" ? model.looks.filter((look) => look.shows).map((look) => String(look.look)) : [];
-  const text = model.shape === "scale" ? (model.shows == null ? "" : scaleWord(trait, model.shows)) : set.join(", ");
+  const text = model.shape === "scale" ? (model.shows == null ? "" : engineWord(frame, trait, mibi.genome)) : set.join(", ");
   if (text) return { text, known: true };
   const seen = sightsOf(mibi, trait);
   if (trait.nature !== "doing" || seen >= S.PAGE_SIGHTS) return { text: words.gridUnknown, known: false };
@@ -38,14 +40,16 @@ const copyWords = (words, look, count) => {
   return fill(form, { look });
 };
 // What she carries at one trait: { text, ways } where `ways` names how it is known; a null text is not known yet
-const lensCarries = (words, trait, model) => {
+const lensCarries = (words, frame, mibi, trait, model) => {
   if (model.shape === "scale") {
     if (!model.copies) return null;
-    const [first, second] = model.copies.map((at) => scaleWord(trait, at));
+    const [first, second] = [0, 1].map((copy) => copyWord(frame, trait, mibi.genome, copy));
     return { text: fill(first === second ? words.gridBoth : words.gridTwo, { word: first, first, second }), ways: [words.footLens] };
   }
-  const hidden = model.looks.find((look) => look.hidden);
-  return { text: hidden ? copyWords(words, String(hidden.look), 1) : words.gridNothing, ways: [words.footLens] };
+  const hidden = model.looks.find((look) => look.hidden), shown = model.looks.filter((look) => look.shows).map((look) => String(look.look));
+  const text = hidden ? copyWords(words, String(hidden.look), 1) : shown.length === 1 ? copyWords(words, shown[0], 2)
+    : shown.length ? fill(words.gridTwo, { first: shown[0], second: shown[1] }) : null;
+  return text && { text, ways: [words.footLens] };
 };
 // The pairing screen's own count: the pinned look, else the aim's two traits
 function pairingCarries(words, ctx, mibi, trait) {
@@ -57,7 +61,7 @@ function pairingCarries(words, ctx, mibi, trait) {
   return said(look, P.copyCount(aim, one, mibi));
 }
 function carriesOf(words, ctx, mibi, trait, model) {
-  const lens = S.pageLensed(mibi, trait) ? lensCarries(words, trait, model) : null;
+  const lens = S.pageLensed(mibi, trait) ? lensCarries(words, ctx.frame, mibi, trait, model) : null;
   const gave = ctx.gave?.looks.find((look) => look.trait.id === trait.id);
   const cassette = gave && { text: fill(words.gridCassette, { look: gave.word }), ways: [words.footCassette] };
   return lens ?? pairingCarries(words, ctx, mibi, trait) ?? cassette ?? { text: null, ways: [] };
@@ -82,7 +86,7 @@ function chapterRows(ctx, chapter, others) {
   const { words, mibi, modelOf } = ctx;
   const shut = !S.pageRead(mibi).includes(chapter.id) && !isDoings(chapter), none = { text: null, ways: [] };
   return chapter.traits.map((trait) => {
-    const model = modelOf(trait, others, shut), shows = showsOf(words, mibi, trait, model, shut);
+    const model = modelOf(trait, others, shut), shows = showsOf(words, mibi, trait, model, shut, ctx.frame);
     const carries = shut ? none : carriesOf(words, ctx, mibi, trait, model);
     return { chapter, trait, shows, carries, foot: footOf(ctx, chapter, trait, shows, carries) };
   });
