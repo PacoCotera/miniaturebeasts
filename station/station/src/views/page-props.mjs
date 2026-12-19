@@ -336,7 +336,7 @@ function copiesScreen(model, spec, req, mibi, frame) {
   }
   const grid = gridBlock(model, spec, text, mibi, frame, pairing ? cp.gridTop : cp.gridTopNone, areas);
   const species = S.speciesOf(mibi), body = cp.body, size = cp.rect.slice(2);
-  const pic = { species, ...coatProp(species, mibi, frame), size, body, alone: [], groups: [], legend: { items: [] }, ring: grid.ring };
+  const pic = { species, ...coatProp(species, mibi, frame), size, body, alone: [], groups: [], legend: { items: [] }, rowRing: grid.ring };
   const stage = req({ kind: "pageboard", id: `pageboard:${species}:${hash(JSON.stringify(pic))}`, ...pic });
   const hints = { chapters: "", look: "" };
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints, rail: { cells: [] }, scale: { texts } };
