@@ -16,7 +16,7 @@ import {
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
   CHECK_KEEP_TO, CHECK_OFFER_HOLD, CHECK_BRING_FRUIT, CHECK_HER_NAME, CHECK_READ_MARK, CHECK_READ_PRINTS, CHECK_TAKE_CHARGE, CHECK_TAKE_DEW,
   CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, GOAL_TARGET, GOAL_LAST,
-  GOAL_FRUIT, LAST_NO_WAY,
+  GOAL_FRUIT, LAST_NO_WAY, BED_HERE,
 } from '../data/codes.mjs';
 import { MSG_NONE, MSG_TAKE_ASK, MSG_CASSETTE_CARD, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE,
   MSG_TEACH_STRIKE } from '../data/codes.mjs';
@@ -27,6 +27,7 @@ import { PRINT_MAX } from '../data/prints.mjs';
 import { takemarks_new, takemarks_fill } from './takemarks.mjs';
 import { finds_action, finds_front, finds_way_of } from './finds.mjs';
 import { bed_kept, bed_side } from './bed.mjs';
+import { cheb } from './cheb.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
 import { idle_way_of } from './idle-way.mjs';
@@ -165,6 +166,7 @@ function goal_fed_line(out, game, lv, id) {
 function goal_fed_fill(out, game, id) {
   out.goal = GOAL_FED;
   out.goal_way = LAST_NO_WAY;
+  out.goal_dusk = day_is_light(game.spent) ? 0 : 1;   // dusk has started: until she sleeps (then GOAL_POD) the line says "At her bed now"
   if (follow_pod_of(game, id, pod_at) === 1) {
     out.goal = GOAL_POD;
     if (pod_at.cell === game.cell) {
@@ -178,7 +180,8 @@ function goal_fed_fill(out, game, id) {
   }
   const bed = bed_kept(game, id);
   if (bed < 0 || game.her.keep_cell[id] !== game.cell) return 0;
-  out.goal_way = bed_side(bed, game.x, game.y);
+  // within two tiles (as left.mjs way_to) the side flips as he steps: no side
+  out.goal_way = cheb(bed & 255, bed >> 8, game.x, game.y) <= 2 ? BED_HERE : bed_side(bed, game.x, game.y);
   return 1;
 }
 const pod_at = { cell: 0, row: 0 };
@@ -193,6 +196,7 @@ export function status_new() {
     check: 0, check_a: 0, goal: 0, goal_id: 0, goal_seen: 1,   // goal_seen: 0 for the target a Loika last seen on an earlier day
     pick_bush: 0,                              // 1 when the check button picks the bush he faces (else fruit on the ground)
     fruit_way: 0,                             // 1 while the bar names the way to fruit: a Loika met and not fed, nothing in his hand
+    goal_dusk: 0,                              // 1: GOAL_FED's dusk has started (the fed line says "At her bed now")
     goal_way: 0,                               // the way to where she was last seen (GOAL_LAST), a WAY_* code or LAST_NO_WAY
     goal_heard: 0,                             // 1: the line reads "heard to the <side>" (she is within hearing)
     goal_prints: 0,                            // 1: the line reads "her prints lead <side>" (the lead moved on from an empty spot)

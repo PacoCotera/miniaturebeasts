@@ -2,7 +2,7 @@
 // (msg_a; msg_b is the habit). Joined to their codes by ui/line-table.mjs.
 // Pure: strings in, strings out.
 import {
-  WORD_TELL, WORD_TELL_NAMED, WORD_BEAT, WORD_LOST, WORD_NAME, WORD_WANT, WORD_SHAPE, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN,
+  WORD_TELL, WORD_TELL_NAMED, WORD_BEAT, WORD_LOST, WORD_NAME, WORD_SHAPE, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN,
   WORD_TELL_KEEP,
   WORD_WANT_SLEEP, WORD_NOTE_ASLEEP, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_NOTE_FIRST,
   WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM,
@@ -18,13 +18,10 @@ import { EASE_SAY_STIRRED } from '../data/ease.mjs';
 import { LOG_NOTE_OF_HAB, LOG_NOTE_MID, LOG_NOTE_GAVE } from '../data/log.mjs';
 import { WORD_LOG_NOTE, WORD_LOG_NEAR, WORD_LOG_FIND, WORD_LOG_ITEM } from '../data/log-words.mjs';
 
-// The card of the habit `hab`: "curling up to sleep · still to learn: her coat", or "curling up to sleep · learned".
-// `missing`: the squares not yet filled, as GOT_* bits; every one of them is named, in the order coat, face, where she goes.
+// The tell's card of the habit `hab`: its name, or "curling up to sleep · learned" once nothing is left. What is still to learn never rides
+// on the tell (it stays on her page and in the note after). If a habit ever outgrows the message box, its name is cut, never the ask.
 export function habit_card(missing, hab) {
-  if (missing === 0) return WORD_NAME[hab] + WORD_CARD_KNOWN;
-  const left = [];
-  for (let want = 0; want < 3; want++) if ((missing >> want) & 1) left.push(WORD_WANT[hab][want]);
-  return WORD_NAME[hab] + WORD_CARD_JOIN + WORD_CARD_STILL + left.join(', ');
+  return missing === 0 ? WORD_NAME[hab] + WORD_CARD_KNOWN : WORD_NAME[hab];
 }
 
 // A sleeper's card (the reference's habCard with its asleep name): "asleep, curled up · still to learn: her coat".
