@@ -51,14 +51,22 @@ const lensCarries = ({ words, frame, mibi }, trait, model) => {
     : shown.length ? fill(words.gridTwo, { first: shown[0], second: shown[1] }) : null;
   return text && { text, ways: [words.footLens] };
 };
+// The look the pairing screen counts at one aim trait. The marking's name is hers once she holds a copy (her own other loci pick
+// saddle, spotted...); else the household carrier's name (aimLooks); the eyes use the aimed step's word.
+function aimWord(ctx, mibi, trait, at, count) {
+  const one = ctx.aim.traits[at];
+  if (at !== 0) return ctx.looks.eyes || ctx.words.gridNoLook;
+  const own = count > 0 ? engineWord(ctx.frame, trait, { ...mibi.genome, loci: { ...mibi.genome.loci, [one.id]: [one.look, one.look] } }) : "";
+  return own || ctx.looks.marking || one.look;
+}
 // The pairing screen's own count: the pinned look, else the aim's two traits
 function pairingCarries(words, ctx, mibi, trait) {
   const { goal, aim, frame } = ctx, said = (look, count) => ({ text: copyWords(words, look, count), ways: [words.footPairing] });
   if (goal) return goal.trait.id === trait.id ? said(goal.look, copiesOfLook(goal.frame, goal.trait, mibi, goal.look)) : null;
   const at = aim ? aim.traits.findIndex((one) => traitOfLocus(frame, one.id)?.id === trait.id) : -1;
   if (at < 0) return null;
-  const one = aim.traits[at], look = (at === 0 ? ctx.looks.marking || one.look : ctx.looks.eyes) || words.gridNoLook;
-  return said(look, P.copyCount(aim, one, mibi));
+  const count = P.copyCount(aim, aim.traits[at], mibi);
+  return said(aimWord(ctx, mibi, trait, at, count), count);
 }
 function carriesOf(words, ctx, mibi, trait, model) {
   const lens = S.pageLensed(mibi, trait) ? lensCarries(ctx, trait, model) : null;
