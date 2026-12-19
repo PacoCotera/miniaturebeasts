@@ -16,7 +16,7 @@ import { writtenOf } from "../features.mjs";
 import { boardColumns } from "../nursery-board.mjs";
 import { spreadPins } from "./pin-spread.mjs";
 import { gaveOf } from "../cassette-shelf.mjs";
-import { measureRole } from "../../../ui/specs/measure.mjs";
+import { measureRole, clipTo } from "../../../ui/specs/measure.mjs";
 import { youngBlocks } from "../copies-young.mjs";
 import { gridRows } from "../copies-grid.mjs";
 import { chanceWords } from "../chance-words.mjs";
@@ -303,12 +303,15 @@ function gridHeads(text, words, layout, top) {
     text(words.gridCarries, left + layout.carries, top + layout.headBase, layout.headRole, "l");
   }
 }
-// One row's three words: its trait, what she shows, what she carries (known in blue, not known dim)
-function gridRowTexts(text, words, layout, one, base) {
-  const left = layout.halves[one.col], known = one.carries.text != null;
+// One row's three words: its trait, what she shows, what she carries (known in blue, not known dim);
+// a word that does not fit its column is cut with an ellipsis
+function gridRowTexts(text, words, layout, one, place) {
+  const { base, clip } = place, left = layout.halves[one.col], known = one.carries.text != null;
+  const showsRole = one.shows.known ? layout.showsRole : layout.unknownRole, carriesRole = known ? layout.knownRole : layout.unknownRole;
   text(one.trait.name, left + layout.trait, base, layout.traitRole, "l");
-  text(one.shows.text, left + layout.shows, base, one.shows.known ? layout.showsRole : layout.unknownRole, "l");
-  text(one.carries.text ?? words.gridUnknown, left + layout.carries, base, known ? layout.knownRole : layout.unknownRole, "l");
+  text(clip(showsRole, one.shows.text, layout.carries - layout.shows - layout.gap), left + layout.shows, base, showsRole, "l");
+  const carries = clip(carriesRole, one.carries.text ?? words.gridUnknown, layout.w - layout.carries - layout.gap);
+  text(carries, left + layout.carries, base, carriesRole, "l");
 }
 // The trait grid under her young (copies-grid.mjs): TRAIT / SHOWS / CARRIES in two halves, the ring on one row (ui.pods.row),
 // a finger on a row an area. Returns the ring's rectangle for the picture and the foot's middle line for the ringed row.
@@ -320,6 +323,7 @@ function gridBlock(model, spec, text, mibi, place) {
   const pitch = clamp(Math.floor((layout.bottom - top - layout.first) / Math.max(1, lines - 1)), layout.pitchMin, layout.pitch);
   const at = clamp(ui.row ?? 0, 0, Math.max(0, rows.length - 1)), row = rows[at];
   const { baseOf, shown } = gridWindow(layout, top, pitch, lines, row?.line ?? 0);
+  const clip = (role, word, room) => clipTo(measureRole(model.metrics, model.frameSpec, role), word, room);
   const height = Math.min(ring.h, pitch);   // a row's area and ring are never taller than the step: no two overlap
   gridHeads(text, words, layout, top);
   for (const head of heads.filter((one) => shown(one.line))) {
@@ -327,7 +331,7 @@ function gridBlock(model, spec, text, mibi, place) {
   }
   rows.forEach((one, index) => {
     if (!shown(one.line)) return;
-    gridRowTexts(text, words, layout, one, baseOf(one.line));
+    gridRowTexts(text, words, layout, one, { base: baseOf(one.line), clip });
     areas.push({ id: "row." + index, rect: [layout.halves[one.col], baseOf(one.line) + ring.dy, layout.w, height] });
   });
   const box = row && { x: layout.halves[row.col] - ring.pad, y: baseOf(row.line) + ring.dy, w: layout.w, h: height, radius: ring.radius };

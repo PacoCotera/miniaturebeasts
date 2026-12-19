@@ -12,13 +12,14 @@ import { gridRows } from "../src/copies-grid.mjs";
 import { podsProps } from "../src/views/pods-props.mjs";
 S.useNameList("en-short-1");
 
-const here = path.dirname(fileURLToPath(import.meta.url)), framesDir = path.resolve(here, "../../species/frames");
+const here = path.dirname(fileURLToPath(import.meta.url)), framesDir = path.resolve(here, "../../species/frames/language");
 const specs = path.resolve(here, "../../ui/specs/station"), STAGE = 552;
 const files = readdirSync(framesDir).filter((name) => name.startsWith("species-"));
 const frames = files.map((name) => JSON.parse(readFileSync(path.join(framesDir, name), "utf8"))).filter((frame) => !frame.species.draft);
 setFrames(frames);
 const load = (name) => JSON.parse(readFileSync(path.join(specs, name), "utf8"));
 const spec = load("pods.json"), frameSpec = load("frame.json"), settings = { ...S.DEFAULT_SETTINGS, economy: "decided" };
+const metrics = JSON.parse(readFileSync(path.resolve(here, "../../../tools/station-face/metrics.json"), "utf8"));
 const words = spec.strings.read, grid = spec.regions.page.herCopies.grid;
 
 // A kind with young: her second adult is her child by her and a partner (the young block shows, the grid starts at gridTop)
@@ -29,7 +30,7 @@ function world(id) {
 }
 const view = (st, mibi, row) => {
   const ui = { view: "room", page: mibi.id, at: "copies", row, focus: { cur: null } };
-  return podsProps({ st, settings, docked: true, crates: 0, now: 5000, ui, focus: "copies" }, spec, frameSpec);
+  return podsProps({ st, settings, docked: true, crates: 0, now: 5000, ui, focus: "copies", metrics }, spec, frameSpec);
 };
 const rowsOf = (st, mibi) => gridRows(st, spec, mibi, frameOf(S.speciesOf(mibi)), () => ({ shape: "set", looks: [] }));
 const ids = frames.map((frame) => frame.species.id);
