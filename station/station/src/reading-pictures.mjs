@@ -3,6 +3,7 @@
 //   readdisc     a look's disc (round, its inner shade and a drop shadow; picture = d + 8), veiled at 28 % for a carried size; the template chips at 92 %; the unread disc of a trait
 //                (the ghost of its first look and the "?" in the chapter colour).
 // Pure: the same request gives the same bytes.
+import { RGB, C } from "./pixels.mjs";
 import { assetEntry, asset as assetOf, registerAsset, hasAsset, registerSlot } from "../../ui/assets.mjs";
 import { layeredStand, composeStand, resample } from "./layered-stand.mjs";
 import { drawnLooks } from "./looks.mjs";
@@ -355,12 +356,14 @@ export function signedMark(out, mark) {
 }
 
 // The ring on one row of a list (the rail's frame: 2.5 px orange, a 12 % orange fill)
+// The Station's own focus ring (frame.json focus.ring), inside the box: 1 px void, 2 px focus colour, 1 px void
+const rgbOf = (name) => RGB[C[name]].map((byte) => byte / 255);
 function paintRowRing(out, ring) {
-  const { x: left, y: top, w: width, h: height, radius } = ring;
-  paintPage(out, left - 3, top - 3, left + width + 3, top + height + 3, (px, py) => {
-    const sd = rrectSd(px, py, left, top, width, height, radius), inside = clamp01(0.5 - sd);
-    if (inside <= 0) return null;
-    return sd > -2.5 ? [PAGE_ORANGE, inside] : [PAGE_ORANGE, 0.12 * inside];
+  const { x: left, y: top, w: width, h: height, radius } = ring, core = rgbOf("focus"), key = rgbOf("void");
+  paintPage(out, left - 1, top - 1, left + width + 1, top + height + 1, (px, py) => {
+    const depth = -rrectSd(px, py, left, top, width, height, radius);
+    const cover = clamp01(depth + 0.5) * clamp01(4.5 - depth);
+    return cover > 0 ? [depth >= 1 && depth < 3 ? core : key, cover] : null;
   });
 }
 

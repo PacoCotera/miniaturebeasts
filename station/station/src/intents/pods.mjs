@@ -59,7 +59,8 @@ function leavePage(h) {   // ← from her page: the Vivarium where she was picke
 }
 // Her board: ← returns to her page; a finger on a chapter's name opens it as ✓ on her page does (a shut one: nothing)
 // Her Both copies view, a level under her board (views/page-props.mjs copiesScreen): ← returns to the board;
-// left and right (or a finger on an arrow) walk her pairings, shown only from two; up and down (or a finger on a row) walk the ring over the trait grid
+// left and right (or a finger on an arrow) walk her pairings, shown only from two;
+// up and down (or a finger on a row) walk the ring over the trait grid
 const stepOf = (target, verb) => {
   if (verb === "step:right" || target === "partner.next") return 1;
   return verb === "step:left" || target === "partner.prev" ? -1 : 0;
@@ -71,7 +72,8 @@ function walkRing(state, mibi, verb) {   // the ring walks the trait rows, clamp
 function copiesIntent(host, target, verb) {
   const state = pods(host), mibi = S.mibiById(host.st, state.page);
   if (verb === "back") { state.at = "board"; state.partner = 0; state.row = 0; return state.focus.set("trait"); }
-  if (target?.startsWith("row.")) { state.row = +target.slice(4); return; }   // a finger on a row puts the ring there; on the ringed row it is ✓, which does nothing
+  // a finger on a row puts the ring there; on the ringed row it is ✓, which does nothing
+  if (target?.startsWith("row.")) { state.row = +target.slice(4); return; }
   if (verb === "step:up" || verb === "step:down") return walkRing(state, mibi, verb);
   const pairings = mibi ? youngOf(host.st, mibi).length : 0;
   if (pairings > 1) state.partner = clamp((state.partner ?? 0) + stepOf(target, verb), 0, pairings - 1);

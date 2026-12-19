@@ -288,6 +288,28 @@ function pairingArrows(model, words, arrows, at, total) {
     areas: [{ id: "partner.next", rect: rect(next) }, { id: "partner.prev", rect: rect(prev) }]
   };
 }
+// Which lines of the grid are on the stage: the lines that fit above `layout.bottom` at this pitch; when there are more, the grid scrolls
+// with the ring (the ringed row's line is the last one shown at most), as the Station's long lists do.
+function gridWindow(layout, top, pitch, lines, ringLine) {
+  const visible = Math.floor((layout.bottom - top - layout.first) / pitch) + 1;
+  const off = clamp(ringLine - visible + 1, 0, Math.max(0, lines - visible));
+  return { baseOf: (line) => top + layout.first + (line - off) * pitch, shown: (line) => line >= off && line < off + visible };
+}
+// The column heads of both halves
+function gridHeads(text, words, layout, top) {
+  for (const left of layout.halves) {
+    text(words.gridTrait, left + layout.trait, top + layout.headBase, layout.headRole, "l");
+    text(words.gridShows, left + layout.shows, top + layout.headBase, layout.headRole, "l");
+    text(words.gridCarries, left + layout.carries, top + layout.headBase, layout.headRole, "l");
+  }
+}
+// One row's three words: its trait, what she shows, what she carries (known in blue, not known dim)
+function gridRowTexts(text, words, layout, one, base) {
+  const left = layout.halves[one.col], known = one.carries.text != null;
+  text(one.trait.name, left + layout.trait, base, layout.traitRole, "l");
+  text(one.shows.text, left + layout.shows, base, one.shows.known ? layout.showsRole : layout.unknownRole, "l");
+  text(one.carries.text ?? words.gridUnknown, left + layout.carries, base, known ? layout.knownRole : layout.unknownRole, "l");
+}
 // The trait grid under her young (copies-grid.mjs): TRAIT / SHOWS / CARRIES in two halves, the ring on one row (ui.pods.row),
 // a finger on a row an area. Returns the ring's rectangle for the picture and the foot's middle line for the ringed row.
 function gridBlock(model, spec, text, mibi, place) {
@@ -296,25 +318,19 @@ function gridBlock(model, spec, text, mibi, place) {
   const modelOf = (trait, others, shut) => pageModel(st, frame, trait, pagePod(st, mibi.id), others, shut);
   const { rows, heads, lines } = gridRows(st, spec, mibi, frame, modelOf);
   const pitch = clamp(Math.floor((layout.bottom - top - layout.first) / Math.max(1, lines - 1)), layout.pitchMin, layout.pitch);
-  const baseOf = (line) => top + layout.first + line * pitch;
-  [0, 1].forEach((col) => {
-    const left = layout.halves[col];
-    text(words.gridTrait, left + layout.trait, top + layout.headBase, layout.headRole, "l");
-    text(words.gridShows, left + layout.shows, top + layout.headBase, layout.headRole, "l");
-    text(words.gridCarries, left + layout.carries, top + layout.headBase, layout.headRole, "l");
+  const at = clamp(ui.row ?? 0, 0, Math.max(0, rows.length - 1)), row = rows[at];
+  const { baseOf, shown } = gridWindow(layout, top, pitch, lines, row?.line ?? 0);
+  const height = Math.min(ring.h, pitch);   // a row's area and ring are never taller than the step: no two overlap
+  gridHeads(text, words, layout, top);
+  for (const head of heads.filter((one) => shown(one.line))) {
+    text(head.chapter.name, layout.halves[head.col], baseOf(head.line), layout.chapterRole, "l");
+  }
+  rows.forEach((one, index) => {
+    if (!shown(one.line)) return;
+    gridRowTexts(text, words, layout, one, baseOf(one.line));
+    areas.push({ id: "row." + index, rect: [layout.halves[one.col], baseOf(one.line) + ring.dy, layout.w, height] });
   });
-  heads.forEach((head) => text(head.chapter.name, layout.halves[head.col], baseOf(head.line), layout.chapterRole, "l"));
-  const at = clamp(ui.row ?? 0, 0, Math.max(0, rows.length - 1));
-  rows.forEach((row, index) => {
-    const left = layout.halves[row.col], base = baseOf(row.line);
-    text(row.trait.name, left + layout.trait, base, layout.traitRole, "l");
-    text(row.shows.text, left + layout.shows, base, row.shows.known ? layout.showsRole : layout.unknownRole, "l");
-    const known = row.carries.text != null;
-    text(row.carries.text ?? words.gridUnknown, left + layout.carries, base, known ? layout.knownRole : layout.unknownRole, "l");
-    areas.push({ id: "row." + index, rect: [left, base + ring.dy, layout.w, ring.h] });
-  });
-  const row = rows[at];
-  const box = row && { x: layout.halves[row.col] - ring.pad, y: baseOf(row.line) + ring.dy, w: layout.w, h: ring.h, radius: ring.radius };
+  const box = row && { x: layout.halves[row.col] - ring.pad, y: baseOf(row.line) + ring.dy, w: layout.w, h: height, radius: ring.radius };
   return { foot: row ? row.foot : "", ring: box || null };
 }
 function copiesScreen(model, spec, req, mibi, frame) {

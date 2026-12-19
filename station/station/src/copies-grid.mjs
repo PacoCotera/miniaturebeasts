@@ -24,7 +24,7 @@ const scaleWord = (trait, at) => {
 
 // What she shows at one trait: { text, known }
 function showsOf(words, mibi, trait, model, shut) {
-  if (shut) return { text: words.boardToLook, known: false };
+  if (shut) return { text: words.gridNotLooked, known: false };
   const set = model.shape === "set" ? model.looks.filter((look) => look.shows).map((look) => String(look.look)) : [];
   const text = model.shape === "scale" ? (model.shows == null ? "" : scaleWord(trait, model.shows)) : set.join(", ");
   if (text) return { text, known: true };
@@ -32,6 +32,11 @@ function showsOf(words, mibi, trait, model, shut) {
   if (trait.nature !== "doing" || seen >= S.PAGE_SIGHTS) return { text: words.gridUnknown, known: false };
   return { text: seen <= 0 ? words.boardNotSeen : seen === 1 ? words.boardSeenOnce : words.boardWatch, known: false };
 }
+// One look and how many of her two copies are it: one form for every way it is known (the lens, the pairing screen's count)
+const copyWords = (words, look, count) => {
+  const form = count <= 0 ? words.gridCountNone : count >= 2 ? words.gridCountBoth : words.gridCount;
+  return fill(form, { look });
+};
 // What she carries at one trait: { text, ways } where `ways` names how it is known; a null text is not known yet
 const lensCarries = (words, trait, model) => {
   if (model.shape === "scale") {
@@ -40,11 +45,11 @@ const lensCarries = (words, trait, model) => {
     return { text: fill(first === second ? words.gridBoth : words.gridTwo, { word: first, first, second }), ways: [words.footLens] };
   }
   const hidden = model.looks.find((look) => look.hidden);
-  return { text: hidden ? String(hidden.look) : words.gridNothing, ways: [words.footLens] };
+  return { text: hidden ? copyWords(words, String(hidden.look), 1) : words.gridNothing, ways: [words.footLens] };
 };
 // The pairing screen's own count: the pinned look, else the aim's two traits
 function pairingCarries(words, ctx, mibi, trait) {
-  const { goal, aim, frame } = ctx, said = (look, count) => ({ text: fill(words.gridCount, { look, count }), ways: [words.footPairing] });
+  const { goal, aim, frame } = ctx, said = (look, count) => ({ text: copyWords(words, look, count), ways: [words.footPairing] });
   if (goal) return goal.trait.id === trait.id ? said(goal.look, copiesOfLook(goal.frame, goal.trait, mibi, goal.look)) : null;
   const at = aim ? aim.traits.findIndex((one) => traitOfLocus(frame, one.id)?.id === trait.id) : -1;
   if (at < 0) return null;
