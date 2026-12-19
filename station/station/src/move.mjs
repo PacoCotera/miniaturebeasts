@@ -51,50 +51,51 @@ async function buildFile(host, recovery) {
   return sound ? { ok: true, file, wid: save.wid } : no("no sign");
 }
 
+async function makeKey(host, memory) {
+  const seed = host.seed(), lines = await recoveryLines(seed), pub = await recoveryPub(seed);
+  memory.pending = { lines, kid: await kidOf(pub), pub };
+  return memory.pending;
+}
+// The hold on "I have it": only now is the key kept (its public half).
+function confirmKey(host, memory) {
+  const { pending } = memory;
+  if (!pending) return false;
+  try { host.store.setItem(RECOVERY_KEY, JSON.stringify({ kid: pending.kid, pub: pending.pub })); } catch { return false; }
+  if (!readKey(host.store)) return false;
+  memory.pending = null;
+  return true;
+}
+// The file made, saved by the browser and written to the ledger. { ok: true, name, sha } or no(why).
+async function saveOut(host, memory, recovery) {
+  const made = await buildFile(host, recovery);
+  if (!made.ok) return made;
+  const name = fileName(host.now());
+  if (!host.download(name, made.file.bytes)) return no("not saved");
+  try { ledgerAdd(host, made.file.sha, made.wid); } catch { return no("not saved"); }
+  memory.saved = name;
+  return { ok: true, name, sha: made.file.sha };
+}
+// Takes the realm out. Returns { ok: true, name, sha } or { ok: false, why }, why one of "not docked", "no key" (no key kept to put in the
+// header), "no save", "no sign", "not saved".
+async function takeOut(host, memory) {
+  if (memory.busy) return no("not saved");
+  if (!host.docked()) return no("not docked");
+  const recovery = readKey(host.store);
+  if (!recovery) return no("no key");
+  memory.busy = true;
+  try { return await saveOut(host, memory, recovery); } finally { memory.busy = false; }
+}
+
 // host: { store (getItem, setItem), saveKey() -> the save's key, companion() -> { id, name } | null, pubOf(id) -> the pub the Station
 //         trusts, ask(op, fields) -> Promise<ack>, now() -> ms, seed() -> 32 random bytes, download(name, bytes) -> bool,
 //         docked() -> bool, flush() -> writes the Station's part of the save }
+// pending: a key made and not yet written down (memory only); saved: the name of the file last saved, for the list's line.
 export function makeMove(host) {
-  let pending = null;   // { lines, kid, pub }: a key made and not yet written down. Memory only.
-  let saved = null;     // the name of the file last saved, for the list's line
-  let busy = false;
-
-  async function makeKey() {
-    const seed = host.seed(), lines = await recoveryLines(seed), pub = await recoveryPub(seed);
-    pending = { lines, kid: await kidOf(pub), pub };
-    return pending;
-  }
-  // The hold on "I have it": only now is the key kept (its public half).
-  function confirmKey() {
-    if (!pending) return false;
-    try { host.store.setItem(RECOVERY_KEY, JSON.stringify({ kid: pending.kid, pub: pending.pub })); } catch { return false; }
-    if (!readKey(host.store)) return false;
-    pending = null;
-    return true;
-  }
-  // Takes the realm out. Returns { ok: true, name, sha } or { ok: false, why }, why one of "not docked", "no key" (no key kept to put
-  // in the header), "no save", "no sign", "not saved".
-  async function takeOut() {
-    if (busy) return no("not saved");
-    if (!host.docked()) return no("not docked");
-    const recovery = readKey(host.store);
-    if (!recovery) return no("no key");
-    busy = true;
-    try {
-      const made = await buildFile(host, recovery);
-      if (!made.ok) return made;
-      const name = fileName(host.now());
-      if (!host.download(name, made.file.bytes)) return no("not saved");
-      try { ledgerAdd(host, made.file.sha, made.wid); } catch { return no("not saved"); }
-      saved = name;
-      return { ok: true, name, sha: made.file.sha };
-    } finally { busy = false; }
-  }
-
+  const memory = { pending: null, saved: null, busy: false };
   return {
-    makeKey, confirmKey, takeOut,
+    makeKey: () => makeKey(host, memory), confirmKey: () => confirmKey(host, memory), takeOut: () => takeOut(host, memory),
     // what Settings shows: the kept key's id, the unconfirmed key's words, the file last saved
-    get state() { return { key: readKey(host.store), pending, saved }; },
-    get busy() { return busy; },
+    get state() { return { key: readKey(host.store), pending: memory.pending, saved: memory.saved }; },
+    get busy() { return memory.busy; },
   };
 }
