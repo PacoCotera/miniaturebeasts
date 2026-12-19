@@ -375,7 +375,8 @@ function wild_at(fx, slot, now, motion) {
 // pixel (her frames take its place; the idle beat's sink stays).
 export const wild = {
   x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0,
-  eat: -1, eat_at: 0, alert: -1, shake: -1, motion: 1, drink: -1, lean: 0, up: 0, ghost: 0, side: 0, kept: 0,
+  eat: -1, eat_at: 0, alert: -1, shake: -1, flee: -1, motion: 1, drink: -1, lean: 0, up: 0, ghost: 0,
+  side: 0, kept: 0,
 };
 
 // The count of the idle beats: each wild one has her own, moved on by her id. The bob is its low bit, the Loika's four frames its low two.

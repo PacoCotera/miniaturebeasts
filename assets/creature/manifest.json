@@ -124,7 +124,11 @@
 {"name":"creature/rupar_curl_0","file":"rupar_curl_0.png","sha256":"a6da5bb8e91a6799f6ba507a88dc795a16ea1ffd168125055a2847bf6a71d462","origin":"pixel-desk","path":"tools/credit-runner/runs/rupar-eat-sleep-frames-1/frames/sleep-0.png","made":"pixel","desk":"pixel","sign":"22c9a69b13","licence":"ours"},
 {"name":"creature/rupar_curl_1","file":"rupar_curl_1.png","sha256":"122af54d080fd2df02addfc7ef82c85e15d0efe39b833bf45879ccb7c545fff4","origin":"pixel-desk","path":"tools/credit-runner/runs/rupar-eat-sleep-frames-1/frames/sleep-1.png","made":"pixel","desk":"pixel","sign":"b0e58c6f0b","licence":"ours"},
 {"name":"creature/rupar_curl_2","file":"rupar_curl_2.png","sha256":"122af54d080fd2df02addfc7ef82c85e15d0efe39b833bf45879ccb7c545fff4","origin":"pixel-desk","path":"tools/credit-runner/runs/rupar-eat-sleep-frames-1/frames/sleep-2.png","made":"pixel","desk":"pixel","sign":"b0e58c6f0b","licence":"ours"},
-{"name":"creature/rupar_curl_3","file":"rupar_curl_3.png","sha256":"a6da5bb8e91a6799f6ba507a88dc795a16ea1ffd168125055a2847bf6a71d462","origin":"pixel-desk","path":"tools/credit-runner/runs/rupar-eat-sleep-frames-1/frames/sleep-3.png","made":"pixel","desk":"pixel","sign":"22c9a69b13","licence":"ours"}
+{"name":"creature/rupar_curl_3","file":"rupar_curl_3.png","sha256":"a6da5bb8e91a6799f6ba507a88dc795a16ea1ffd168125055a2847bf6a71d462","origin":"pixel-desk","path":"tools/credit-runner/runs/rupar-eat-sleep-frames-1/frames/sleep-3.png","made":"pixel","desk":"pixel","sign":"22c9a69b13","licence":"ours"},
+{"name":"creature/loika_flee_0","file":"loika_flee_0.png","sha256":"07c8d9487e02f26499238cc369b0975e9f8e0c0e769a76be2fd22f2a3d6fc5f5","origin":"pixel-desk","path":"tools/credit-runner/runs/loika-flee-frames-3/frames/flee-0.png","made":"pixel","desk":"pixel","sign":"8bc55dad82","licence":"ours"},
+{"name":"creature/loika_flee_1","file":"loika_flee_1.png","sha256":"a33846942a97c9d58ebdc1e125d54d0547d033929a60be555db17a9b1e1bdab9","origin":"pixel-desk","path":"tools/credit-runner/runs/loika-flee-frames-3/frames/flee-1.png","made":"pixel","desk":"pixel","sign":"33c51fb235","licence":"ours"},
+{"name":"creature/loika_flee_2","file":"loika_flee_2.png","sha256":"8ac5f7de7a9f72287fb19c75da17dfd8762b13500a9155f34935f3c791d5f7e3","origin":"pixel-desk","path":"tools/credit-runner/runs/loika-flee-frames-3/frames/flee-2.png","made":"pixel","desk":"pixel","sign":"c64a3ad3f0","licence":"ours"},
+{"name":"creature/loika_flee_3","file":"loika_flee_3.png","sha256":"c0f33285a9a4fd7411b5de7900d70f18b4f9fe39fad803e494c11d8134648aa3","origin":"pixel-desk","path":"tools/credit-runner/runs/loika-flee-frames-3/frames/flee-3.png","made":"pixel","desk":"pixel","sign":"39b6b37975","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"creature/rows","kind":"table","from":"creature/tables"},
@@ -257,5 +261,9 @@
 {"entry":127,"name":"creature/rupar_curl_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/rupar_curl_0","colours":"exact"},
 {"entry":128,"name":"creature/rupar_curl_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/rupar_curl_1","colours":"exact"},
 {"entry":129,"name":"creature/rupar_curl_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/rupar_curl_2","colours":"exact"},
-{"entry":130,"name":"creature/rupar_curl_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/rupar_curl_3","colours":"exact"}
+{"entry":130,"name":"creature/rupar_curl_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/rupar_curl_3","colours":"exact"},
+{"entry":131,"name":"creature/loika_flee_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_flee_0","colours":"exact"},
+{"entry":132,"name":"creature/loika_flee_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_flee_1","colours":"exact"},
+{"entry":133,"name":"creature/loika_flee_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_flee_2","colours":"exact"},
+{"entry":134,"name":"creature/loika_flee_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/loika_flee_3","colours":"exact"}
 ] }

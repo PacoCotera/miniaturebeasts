@@ -22,6 +22,7 @@ export function pose_or(art, pose, frame, kind) {
   if (pose.drink >= 0) return art.creature_tuikis_drink[pose.drink];
   if (pose.eat >= 0) return eat_art(art, kind)[pose.eat];
   if (pose.alert >= 0) return art.creature_alert[pose.alert];
+  if (pose.flee >= 0) return art.creature_flee[pose.flee];
   return pose.shake >= 0 ? art.creature_shake[pose.shake] : frame;
 }
 

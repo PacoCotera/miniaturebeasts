@@ -276,7 +276,10 @@ export const CREATURE_DRINK_UP = 2;
 // The Rupar's four eat frames and four curled (sleep) frames, after those, signed the same way.
 export const CREATURE_ENTRY_RUPAR_EAT = 123;
 export const CREATURE_ENTRY_RUPAR_CURL = 127;
-export const CREATURE_ENTRIES = 131;
+// The Loika's four flee frames, after those (signed the same way): reach, contact (front feet), reach, contact (hind feet).
+export const CREATURE_ENTRY_FLEE = 131;
+export const CREATURE_FLEE_FRAMES = 4;
+export const CREATURE_ENTRIES = 135;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops

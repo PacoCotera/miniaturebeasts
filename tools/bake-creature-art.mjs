@@ -48,7 +48,7 @@ const SIZE = 32;
 const MINI_SIZE = 12;
 const options = {
   ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', azkon_mini: '', untuva: '', tuikis: '', tuikis_eat_sleep: '',
-  tuikis_drink: '', rupar: '', rupar_eat: '', rupar_sleep: '', rupar_mini: '',
+  tuikis_drink: '', flee: '', rupar: '', rupar_eat: '', rupar_sleep: '', rupar_mini: '',
   untuva_eat: '', untuva_sleep: '', azkon_sleep: '', azkon_eat: '', check: false,
 };
 for (let i = 2; i < process.argv.length; i++) {
@@ -63,6 +63,7 @@ for (let i = 2; i < process.argv.length; i++) {
   else if (process.argv[i] === '--untuva') options.untuva = process.argv[++i];
   else if (process.argv[i] === '--tuikis') options.tuikis = process.argv[++i];
   else if (process.argv[i] === '--tuikis-eat-sleep') options.tuikis_eat_sleep = process.argv[++i];
+  else if (process.argv[i] === '--flee') options.flee = process.argv[++i];
   else if (process.argv[i] === '--tuikis-drink') options.tuikis_drink = process.argv[++i];
   else if (process.argv[i] === '--rupar') options.rupar = process.argv[++i];
   else if (process.argv[i] === '--rupar-eat') options.rupar_eat = process.argv[++i];
@@ -79,7 +80,7 @@ if (Object.entries(options).some(([name, value]) => name !== 'check' && !value))
     + '--eat <her eat frames folder>, --poses <her alert and shake frames folder> --azkon <the Azkon\'s frames folder>, '
     + '--azkon-mini <her signed mini\'s folder>, --untuva <the Untuva\'s game frames folder>, --tuikis <the Tuikis\'s game frames folder> '
     + '--tuikis-eat-sleep <the Tuikis\'s eat and sleep frames folder> '
-    + '--tuikis-drink <her drink frames folder> --rupar <the Rupar\'s game frames folder> '
+    + '--tuikis-drink <her drink frames folder> --flee <her flee frames folder> --rupar <the Rupar\'s game frames folder> '
     + '--rupar-eat <her eat frames folder> --rupar-sleep <her sleep frames folder> --rupar-mini <her mini\'s folder> '
     + '--untuva-eat <her eat frames folder> '
     + '--untuva-sleep <her sleep frames folder> --azkon-sleep <the Azkon\'s sleep frames folder> '
@@ -155,14 +156,20 @@ const GAME_FRAMES = [
   { name: 'shake-1', sign: '7c2fa394e9', sha256: '570ebdbcc78937f7f25b6705bbdbea710b04a2ecb5d39f94b760a1168b968432' },
   { name: 'shake-2', sign: '2afb1117fc', sha256: '585e0598b40d7bb014a4ef5873d8486f4246612c34e3dd19678d65d5fd661950' },
   { name: 'shake-3', sign: '7c2fa394e9', sha256: '570ebdbcc78937f7f25b6705bbdbea710b04a2ecb5d39f94b760a1168b968432' },
+  { name: 'flee-0', sign: '8bc55dad82', sha256: '07c8d9487e02f26499238cc369b0975e9f8e0c0e769a76be2fd22f2a3d6fc5f5' },
+  { name: 'flee-1', sign: '33c51fb235', sha256: 'a33846942a97c9d58ebdc1e125d54d0547d033929a60be555db17a9b1e1bdab9' },
+  { name: 'flee-2', sign: 'c64a3ad3f0', sha256: '8ac5f7de7a9f72287fb19c75da17dfd8762b13500a9155f34935f3c791d5f7e3' },
+  { name: 'flee-3', sign: '39b6b37975', sha256: 'c0f33285a9a4fd7411b5de7900d70f18b4f9fe39fad803e494c11d8134648aa3' },
 ];
 const LOIKA_IDLE_FRAMES = 4;   // her frames in the pack: these idle ones, then 6 of her walk
 const GAME_FOLDER = 'tools/credit-runner/runs/loika-game-frames-4/frames/';
 const EAT_FOLDER = 'tools/credit-runner/runs/loika-eat-frames-1/sel/';
 const POSE_FOLDER = 'tools/credit-runner/runs/loika-alert-shake-frames-2/sel/';
+const FLEE_FOLDER = 'tools/credit-runner/runs/loika-flee-frames-3/frames/';
 // Where a signed frame is: its folder in the job that made it, and the folder the baker is given for it.
 const is_pose = (name) => name.startsWith('alert-') || name.startsWith('shake-');
-const given_of = (name) => (name.startsWith('eat-') ? options.eat : is_pose(name) ? options.poses : options.frames);
+const given_of = (name) => (name.startsWith('eat-') ? options.eat : name.startsWith('flee-') ? options.flee
+  : is_pose(name) ? options.poses : options.frames);
 const signed_rows = JSON.parse(readFileSync(join(options.ref, 'art/signed.json'), 'utf8'));
 const EXT = extname(signed_rows.signed[0].path);   // the reference's picture files all carry one extension
 const loika_kind = kinds.find((k) => k.sp === 0);
@@ -436,6 +443,7 @@ const curl_made = [
   ...game_of('eat-').map((frame, i) => game_row(frame, 'loika_eat_' + i, EAT_FOLDER)),
   ...game_of('alert-').map((frame, i) => game_row(frame, 'loika_alert_' + i, POSE_FOLDER)),
   ...game_of('shake-').map((frame, i) => game_row(frame, 'loika_shake_' + i, POSE_FOLDER)),
+  ...game_of('flee-').map((frame, i) => game_row(frame, 'loika_flee_' + i, FLEE_FOLDER)),
   ...untuva_eat_files.map((frame, i) => game_row(frame, 'untuva_eat_' + i, UNTUVA_EAT_FOLDER)),
   ...untuva_sleep_files.map((frame, i) => game_row(frame, 'untuva_curl_' + i, UNTUVA_SLEEP_FOLDER)),
   ...azkon_sleep_files.map((frame, i) => game_row(frame, 'azkon_curl_' + i, AZKON_SLEEP_FOLDER)),

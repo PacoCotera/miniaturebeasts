@@ -158,6 +158,7 @@ export const WILD_DRINK_LEAN_X = 20;
 export const WILD_DRINK_LEAN_Y = 12;
 export const WILD_EAT_MS = 417;   // her eat frames play once through, one each this many ms from when she began to eat, the last held
 export const WILD_SHAKE_MS = 170;   // her four shake frames change every this many ms, in a loop
+export const WILD_FLEE_MS = 100;   // her four flee frames change every this many ms, in a loop, while she dashes
 export const WILD_WALK_MS = 85;   // her walk frames change every this many ms: one a half of a step
 export const PAWN_TWEEN_MS = 110;       // the pawn slides to his new tile in this time after a tapped step (the reference's tween of RT.pl)
 export const PAWN_WALK_TWEEN_MS = 150;  // and in this time for a step of a held arrow, drawn stand and step frame in turn
