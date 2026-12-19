@@ -16,7 +16,7 @@ import { writtenOf } from "../features.mjs";
 import { boardColumns } from "../nursery-board.mjs";
 import { spreadPins } from "./pin-spread.mjs";
 import { gaveOf } from "../cassette-shelf.mjs";
-import { measureRole, clipTo, wrapLines } from "../../../ui/specs/measure.mjs";
+import { measureRole, wrapLines } from "../../../ui/specs/measure.mjs";
 import { youngBlocks } from "../copies-young.mjs";
 import { gridRows, gridLines } from "../copies-grid.mjs";
 import { chanceWords } from "../chance-words.mjs";
@@ -303,8 +303,10 @@ function gridHeads(text, words, layout, top, carriesAt) {
     text(words.gridCarries, left + carriesAt[half], top + layout.headBase, layout.headRole, "l");
   }
 }
+// The right end of the words in a half: the ring's own padding stays clear of them
+const gridRight = (layout) => layout.w - 2 * layout.ring.pad;
 // Where each half's CARRIES column starts: the specced place, moved right just enough for the longest SHOWS word of that half
-// to stand whole, and no further than the half's longest CARRIES word allows (that word keeps its room)
+// to stand whole, and no further than the half's longest CARRIES word allows (when that cannot stand on one line, it wraps)
 function gridCarriesAt(layout, rows, measure, words) {
   return layout.halves.map((_, half) => {
     const mine = rows.filter((one) => one.col === half);
@@ -312,7 +314,7 @@ function gridCarriesAt(layout, rows, measure, words) {
     const showsW = wide((one) => one.shows.text, (one) => (one.shows.known ? layout.showsRole : layout.unknownRole));
     const carriesW = Math.max(measure(layout.headRole)(words.gridCarries),
       wide((one) => one.carries.text ?? words.gridUnknown, (one) => (one.carries.text != null ? layout.knownRole : layout.unknownRole)));
-    const most = Math.max(layout.carries, layout.w - Math.ceil(carriesW) - layout.gap);
+    const most = Math.max(layout.carries, gridRight(layout) - Math.ceil(carriesW));
     return clamp(layout.shows + Math.ceil(showsW) + layout.gap, layout.carries, most);
   });
 }
@@ -321,16 +323,24 @@ function gridCarriesAt(layout, rows, measure, words) {
 function showsLines(layout, one, room, measureOf) {
   return wrapLines(measureOf(one.shows.known ? layout.showsRole : layout.unknownRole), one.shows.text, room);
 }
+// The same for what she carries, in the room from its column to the half's right end
+function carriesLines(layout, one, carriesAt, words, measureOf) {
+  const known = one.carries.text != null, role = known ? layout.knownRole : layout.unknownRole;
+  return wrapLines(measureOf(role), one.carries.text ?? words.gridUnknown, gridRight(layout) - carriesAt);
+}
+const rowLines = (layout, one, carriesAt, words, measureOf) => Math.max(
+  showsLines(layout, one, carriesAt - layout.shows - layout.gap, measureOf).length,
+  carriesLines(layout, one, carriesAt, words, measureOf).length);
 // One row's three words: its trait, what she shows, what she carries (known in blue, not known dim);
-// the SHOWS word wraps onto more lines when it is wider than its column, the CARRIES word is cut with an ellipsis
+// a SHOWS or CARRIES word wider than its column wraps onto more lines (nothing is cut)
 function gridRowTexts(text, words, layout, one, place) {
-  const { base, clip, carriesAt, pitch, showsRoom, measureOf } = place, left = layout.halves[one.col], known = one.carries.text != null;
+  const { base, carriesAt, pitch, showsRoom, measureOf } = place, left = layout.halves[one.col], known = one.carries.text != null;
   const showsRole = one.shows.known ? layout.showsRole : layout.unknownRole, carriesRole = known ? layout.knownRole : layout.unknownRole;
   text(one.trait.name, left + layout.trait, base, layout.traitRole, "l");
   const lines = showsLines(layout, one, showsRoom, measureOf);
   lines.forEach((line, at) => text(line, left + layout.shows, base + at * pitch, showsRole, "l"));
-  const carries = clip(carriesRole, one.carries.text ?? words.gridUnknown, layout.w - carriesAt - layout.gap);
-  text(carries, left + carriesAt, base, carriesRole, "l");
+  const said = carriesLines(layout, one, carriesAt, words, measureOf);
+  said.forEach((line, at) => text(line, left + carriesAt, base + at * pitch, carriesRole, "l"));
 }
 // The trait grid under her young (copies-grid.mjs): TRAIT / SHOWS / CARRIES in two halves, the ring on one row (ui.pods.row),
 // a finger on a row an area. Returns the ring's rectangle for the picture and the foot's middle line for the ringed row.
@@ -339,10 +349,9 @@ function gridBlock(model, spec, text, mibi, place) {
   const words = spec.strings.read, { st, ui } = model;
   const modelOf = (trait, others, shut) => pageModel(st, frame, trait, pagePod(st, mibi.id), others, shut);
   const measureOf = (role) => measureRole(model.metrics, model.frameSpec, role);
-  const clip = (role, word, room) => clipTo(measureOf(role), word, room);
   const { rows, heads } = gridRows(st, spec, mibi, frame, modelOf);
   const carriesAt = gridCarriesAt(layout, rows, measureOf, words), roomOf = (one) => carriesAt[one.col] - layout.shows - layout.gap;
-  const lines = gridLines(rows, heads, (one) => showsLines(layout, one, roomOf(one), measureOf).length);
+  const lines = gridLines(rows, heads, (one) => rowLines(layout, one, carriesAt[one.col], words, measureOf));
   const pitch = clamp(Math.floor((layout.bottom - top - layout.first) / Math.max(1, lines - 1)), layout.pitchMin, layout.pitch);
   const at = clamp(ui.row ?? 0, 0, Math.max(0, rows.length - 1)), row = rows[at];
   const { baseOf, shown } = gridWindow(layout, top, pitch, lines, row ? row.line + row.span - 1 : 0);
@@ -354,7 +363,7 @@ function gridBlock(model, spec, text, mibi, place) {
   }
   rows.forEach((one, index) => {
     if (!shown(one.line)) return;
-    const place = { base: baseOf(one.line), clip, carriesAt: carriesAt[one.col], pitch, measureOf, showsRoom: roomOf(one) };
+    const place = { base: baseOf(one.line), carriesAt: carriesAt[one.col], pitch, measureOf, showsRoom: roomOf(one) };
     gridRowTexts(text, words, layout, one, place);
     areas.push({ id: "row." + index, rect: [layout.halves[one.col], baseOf(one.line) + dy, layout.w, height + (one.span - 1) * pitch] });
   });
