@@ -273,7 +273,8 @@ function actNow(k) {
   if (H.keyDown(k)) { pump(); return; }   // ✓ on a plate that holds: the face keeps it down until release
   FACE.key(k); pump();
 }
-// The keyboard in the namer (namer.json keys.back): a letter, digit, space, dash or apostrophe types that character, Enter is the ✓ key (it presses what the ring is on); ← (Backspace) goes the usual way. Returns the namer verb a key press means, or null: outside the namer nothing changes.
+// The keyboard in the namer (namer.json keys.back): a letter, digit, space, dash or apostrophe types that character.
+// Enter is the ✓ key and presses what the ring is on; ← (Backspace) goes the usual way. Returns the namer verb a key means, or null.
 export function namerVerb(event) {
   if (!G.ready || !CORE.face || !CORE.host || UI.idle || CORE.host.holding() || !namerOf(CORE.host)) return null;
   return event.key.length === 1 && /^[\p{L}\p{N} '’-]$/u.test(event.key) ? "type:" + event.key : null;

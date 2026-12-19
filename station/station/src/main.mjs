@@ -146,7 +146,7 @@ if (EMBED) delete KEYMAP.KeyD;   // on the play page no device key docks: the sh
 window.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const t = e.target, inField = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.tagName === "BUTTON" || t.isContentEditable);
-  const nv = inField ? null : namerVerb(e);   // the namer open: a typed character is the namer's, never a Station key (Enter stays the ✓ key)
+  const nv = inField ? null : namerVerb(e);   // the namer open: a typed character is the namer's, never a Station key
   if (nv) { e.preventDefault(); if (!e.repeat) namerKey(nv); return; }
   const k = KEYMAP[e.code] || { " ": "confirm", Enter: "confirm", Escape: "back" }[e.key]; if (!k) return;
   const inPanel = t && t.closest && (t.closest(".panel") || t.closest(".dev") || t.closest(".debug"));
