@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 
 const kept = new Map();
 globalThis.window = { localStorage: { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => { kept.set(k, v); } } };
-const { link_open, link_reconcile, link_sign } = await import('./main-dock.mjs');
+const { link_open, link_reconcile, link_sign, link_waking_set, link_dock, link_lift } = await import('./main-dock.mjs');
 
 test('a reload while docked: the Station agrees, the page counts the word as said', async () => {
   link_open('{"format":0}');
@@ -16,4 +16,14 @@ test('a reload while docked: the Station agrees, the page counts the word as sai
   link_reconcile({ dock: { seated: 1 } }, true);   // the reload case: both docked, nothing said yet in this visit
   const answer = await link_sign('MBR1\n{}');
   assert.notEqual(answer.why, 'lifted');
+});
+
+test('while a realm wakes the Dock control does nothing: no dock, no lift, nothing written over the realm that came in', () => {
+  link_open('{"format":0}');
+  const game = { dock: { seated: 0 } };
+  link_waking_set(1);
+  assert.equal(link_dock(game, 0), 0);
+  assert.equal(link_lift({ dock: { seated: 1 } }, 0), 0);
+  assert.equal(game.dock.seated, 0, 'the seat did not change');
+  link_waking_set(0);
 });

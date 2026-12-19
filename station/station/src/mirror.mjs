@@ -62,7 +62,7 @@ export function makeMirror(host) {
     newest: async (key) => (await whole(key))[0] ?? null,
     list: (key) => when(() => db.list(key), []),
     keys: () => when(async () => [...new Set((await db.all()).map((rec) => rec.key))], []),
-    clearKey: (key) => (db ? one(() => db.clearKey(key)) : Promise.resolve()),
+    clearKey: (key, keepSleeping) => (db ? one(() => db.clearKey(key, keepSleeping)) : Promise.resolve()),
     clearWhere: (match) => (db ? one(() => db.clearWhere(match)) : Promise.resolve()),
     dropWorld: (key, wid) => (db ? one(() => db.clearWorld(key, wid)) : Promise.resolve()),
   };

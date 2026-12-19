@@ -223,7 +223,7 @@ function resetFound() {
   const sv = freshSave({ resetFrom: plan.from });
   try {
     localStorage.setItem(saveKey(), JSON.stringify(sv));
-    Snap.clearKey(saveKey());   // a reset stays a reset: the old realm's snapshots go with it
+    Snap.clearKey(saveKey(), true);   // a reset stays a reset: the old realm's snapshots go with it; a sleeping realm is the player's kept realm and stays
   } catch { G.lockedKey = saveKey(); }
 }
 export function readStored() {

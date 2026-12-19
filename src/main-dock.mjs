@@ -25,8 +25,13 @@ const NOTES = {
 };
 
 const link = {
-  ad: null, out: dock_out_new(), inn: dock_in_new(), posted: -1, note: '', save_text: null, key: null, keying: null, elsewhere: 1
+  ad: null, out: dock_out_new(), inn: dock_in_new(), posted: -1, note: '', save_text: null, key: null, keying: null, elsewhere: 1, waking: 0
 };
+
+// A sleeping realm is waking in the Station: until the page starts again the Dock control does nothing and nothing of the old realm
+// is handed over (a press in that half second would write the old Companion's save over the realm that came in).
+export function link_waking_set(on) { link.waking = on; }
+export function link_waking() { return link.waking; }
 
 // The browser's storage as the adapter asks for it: a write that fails throws, as the adapter expects.
 const store = {
@@ -84,6 +89,7 @@ function offer(game) {
 // The Dock control pressed while lifted: the Companion is seated, the Station is told. keys_elsewhere: the keys are not on the Station (the
 // Companion is in view). Returns 1 when the game changed.
 export function link_dock(game, keys_elsewhere) {
+  if (link.waking === 1) return 0;
   if (dock_seat(game) === 0) return 0;
   offer(game);
   tell(1, keys_elsewhere);
@@ -100,6 +106,7 @@ export function link_ended(game) {
 
 // The Dock control pressed while docked: lifted, the Station is told.
 export function link_lift(game, keys_elsewhere) {
+  if (link.waking === 1) return 0;
   if (link.ad !== null) station_poll(link.ad, link.inn);
   if (dock_lift(game) === 0) return 0;
   dock_plan_take(game, link.inn);

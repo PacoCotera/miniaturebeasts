@@ -18,7 +18,7 @@ function fakeDb() {
   db.all = async () => [...rows.values()].map((rec) => structuredClone(rec));
   db.list = async (key) => [...rows.values()].filter((rec) => rec.key === key).map((rec) => structuredClone(rec));
   db.del = async (ids) => { write(); for (const id of ids) rows.delete(id); };
-  db.clearKey = async (key) => { write(); for (const [id, rec] of rows) if (rec.key === key) rows.delete(id); };
+  db.clearKey = async (key, keepSleeping) => { write(); for (const [id, rec] of rows) if (rec.key === key && !(keepSleeping && rec.kind === "s")) rows.delete(id); };
   db.clearWhere = async (match) => { write(); for (const [id, rec] of rows) if (match(rec.key)) rows.delete(id); };
   db.clearWorld = async (key, wid) => { write(); for (const [id, rec] of rows) if (rec.key === key && rec.wid === wid) rows.delete(id); };
   return db;
@@ -107,6 +107,15 @@ test("the deliberate reset clears that key's copies and nothing comes back", asy
   const rg = rig(); await rg.write(save(1)); rg.clock.t += DAY; await rg.write(save(2));
   await rg.snap.clearKey(KEY); assert.equal(rg.db.rows.size, 0); rg.store.delete(KEY);
   assert.equal(await rg.snap.restoreIfAbsent(KEY), null); assert.equal(rg.ls.getItem(KEY), null);
+});
+
+test("the release's reset spares the sleeping realms; the deliberate reset takes them", async () => {
+  const rg = rig(); await rg.write(save(1)); rg.clock.t += DAY; await rg.write(save(2));
+  const asleep = await rg.snap.sleepRealm(KEY, save(7), rg.clock.t);
+  assert.ok(asleep);
+  await rg.snap.clearKey(KEY, true);
+  assert.deepEqual([...rg.db.rows.values()].map((rec) => rec.kind), ["s"], "only the sleeping realm is left");
+  await rg.snap.clearKey(KEY); assert.equal(rg.db.rows.size, 0);
 });
 
 test("a committed sleep drops the old world's copies; the new world starts its own set the same day", async () => {
