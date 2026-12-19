@@ -13,7 +13,7 @@ import { fill } from "./views/words.mjs";
 const EPS = 1e-7;
 const traitsOf = (frame) => frame.chapters.flatMap((chapter) => chapter.traits);
 const chapterOf = (frame, traitId) => frame.chapters.find((chapter) => chapter.traits.some((trait) => trait.id === traitId))?.id ?? null;
-const traitOfLocus = (frame, locusId) => traitsOf(frame).find((trait) => trait.loci?.includes(locusId)) ?? null;
+export const traitOfLocus = (frame, locusId) => traitsOf(frame).find((trait) => trait.loci?.includes(locusId)) ?? null;
 
 // The young of `mibi` grouped by their other parent, in the order they hatched:
 // [{ partnerId, partner (name), young: [mibi], parents: [her kept copy, the partner's kept copy] }]

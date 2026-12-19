@@ -354,6 +354,15 @@ export function signedMark(out, mark) {
   sprite(out, assetOf(mark.id).rgba(), entry.w, entry.h, mark.x, mark.y, entry.w);
 }
 
+// The ring on one row of a list (the rail's frame: 2.5 px orange, a 12 % orange fill)
+function paintRowRing(out, { x, y, w, h, radius }) {
+  paintPage(out, x - 3, y - 3, x + w + 3, y + h + 3, (px, py) => {
+    const sd = rrectSd(px, py, x, y, w, h, radius), inside = clamp01(0.5 - sd);
+    if (inside <= 0) return null;
+    return sd > -2.5 ? [PAGE_ORANGE, inside] : [PAGE_ORANGE, 0.12 * inside];
+  });
+}
+
 // A pill: a rounded bar with the page's dark fill, its ends as round as it is tall
 function paintPill(out, { x: left, y: top, w: width, h: height }) {
   const fill = [27 / 255, 33 / 255, 52 / 255];
@@ -374,6 +383,7 @@ export function pageBoardPicture(r) {
   paintPage(out, 0, 0, W, H, (x, y) => [[12 / 255, 15 / 255, 22 / 255], y < 190 ? 0.5 + (0.38 * y) / 190 : 0.88 + (0.06 * (y - 190)) / (H - 190)]);
   const body = r.body ? pixels(coatMaster(`mibi-adult-${r.species}-304x312`, r.species, r.coat)) : null; if (body) sprite(out, body, 304, 312, r.body.left, r.body.top, r.body.w);
   if (r.pill) paintPill(out, r.pill);   // the "Both copies" door under her name: a pill, its word is the face's
+  if (r.ring) paintRowRing(out, r.ring);   // the ring on one row of the "Both copies" grid
   const GREEN = [0.45, 0.8, 0.5];   // the shelf's board (station step 9-1) adds green (where the young of your pods can land) and dashed white (seen from afar); no other new mark
   if (r.pod) { const px = pixels(r.pod.id) ?? assetOf(r.pod.id)?.rgba?.() ?? null; if (px) sprite(out, px, 144, 176, r.pod.x, r.pod.y, r.pod.w); }   // the kind's pod: a built picture (pictures.mjs), as the nursery draws it
   const dashOn = (x, y, cx, cy, per) => ((Math.atan2(y - cy, x - cx) + Math.PI) / (2 * Math.PI)) * per % 7 < 4;
