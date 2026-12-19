@@ -29,7 +29,7 @@ import { loika_name_of } from '../data/loika-names.mjs';
 import { end_can_send } from '../state/hold.mjs';
 import { cover_clear, menu_draw, menu_big_draw, MENU_ROW_H } from '../render/end.mjs';
 import { screen_cover, screen_cover_words, screen_line_set } from './screen.mjs';
-import { type_label_make, label_colour, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_MIST, COL_RUST } from './parts.mjs';
+import { type_label_make, label_colour, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_STONE, COL_RUST } from './parts.mjs';
 import { type_w, type_wrap, type_clean } from './type.mjs';
 import { put } from './cargo.mjs';
 
@@ -223,7 +223,7 @@ function row_put(i, x, room) {
   for (let k = 0; k < lines.length; k++) {
     const obj = label[i * LINES_MAX + k];
     put(obj, lines[k], x, top + k * LINE_STEP);
-    label_colour(obj, menu_far(st.row[i]) ? COL_MIST : COL_INK);
+    label_colour(obj, menu_far(st.row[i]) ? COL_STONE : COL_INK);
   }
 }
 
