@@ -25,7 +25,7 @@ const copyWord = (frame, trait, genome, copy) => {
 };
 
 // What she shows at one trait: { text, known }
-function showsOf(words, mibi, trait, model, shut, frame) {
+function showsOf({ words, mibi, frame }, trait, model, shut) {
   if (shut) return { text: words.gridNotLooked, known: false };
   const set = model.shape === "set" ? model.looks.filter((look) => look.shows).map((look) => String(look.look)) : [];
   const text = model.shape === "scale" ? (model.shows == null ? "" : engineWord(frame, trait, mibi.genome)) : set.join(", ");
@@ -40,7 +40,7 @@ const copyWords = (words, look, count) => {
   return fill(form, { look });
 };
 // What she carries at one trait: { text, ways } where `ways` names how it is known; a null text is not known yet
-const lensCarries = (words, frame, mibi, trait, model) => {
+const lensCarries = ({ words, frame, mibi }, trait, model) => {
   if (model.shape === "scale") {
     if (!model.copies) return null;
     const [first, second] = [0, 1].map((copy) => copyWord(frame, trait, mibi.genome, copy));
@@ -61,7 +61,7 @@ function pairingCarries(words, ctx, mibi, trait) {
   return said(look, P.copyCount(aim, one, mibi));
 }
 function carriesOf(words, ctx, mibi, trait, model) {
-  const lens = S.pageLensed(mibi, trait) ? lensCarries(words, ctx.frame, mibi, trait, model) : null;
+  const lens = S.pageLensed(mibi, trait) ? lensCarries(ctx, trait, model) : null;
   const gave = ctx.gave?.looks.find((look) => look.trait.id === trait.id);
   const cassette = gave && { text: fill(words.gridCassette, { look: gave.word }), ways: [words.footCassette] };
   return lens ?? pairingCarries(words, ctx, mibi, trait) ?? cassette ?? { text: null, ways: [] };
@@ -86,7 +86,7 @@ function chapterRows(ctx, chapter, others) {
   const { words, mibi, modelOf } = ctx;
   const shut = !S.pageRead(mibi).includes(chapter.id) && !isDoings(chapter), none = { text: null, ways: [] };
   return chapter.traits.map((trait) => {
-    const model = modelOf(trait, others, shut), shows = showsOf(words, mibi, trait, model, shut, ctx.frame);
+    const model = modelOf(trait, others, shut), shows = showsOf(ctx, trait, model, shut);
     const carries = shut ? none : carriesOf(words, ctx, mibi, trait, model);
     return { chapter, trait, shows, carries, foot: footOf(ctx, chapter, trait, shows, carries) };
   });
