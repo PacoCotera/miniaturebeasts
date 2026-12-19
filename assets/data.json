@@ -72,7 +72,7 @@
   {
    "name": "words/diet-words",
    "file": "src/data/diet-words.mjs",
-   "sha256": "84f7af5e67e7d964ee5d5100c2e73be415a77e2d15d6e5e245bf274be3d1041b",
+   "sha256": "7afe88a516d54c71d4e9f63e68529222695b7c075dedc2b42ca44594802b819f",
    "origin": "game",
    "path": [
     "prototypes/exploration/index.html",
@@ -190,7 +190,7 @@
   {
    "name": "words/night-words",
    "file": "src/data/night-words.mjs",
-   "sha256": "d9f8a10f565e86fc85b99283905b04ea19f6ab90c96a83060ea67687d985bdb0",
+   "sha256": "f91d742a94145f96fcf6b6f6d00833bb142587f591b81c1ca1df2cebb93d56ce",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",

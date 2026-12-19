@@ -7,6 +7,8 @@ import { level_make } from '../src/store/level.mjs';
 import { spawn_enter } from '../src/rules/spawn.mjs';
 import { feed_name_sight } from '../src/rules/feed.mjs';
 import { night_asleep } from '../src/rules/night.mjs';
+import { night_fed_of, day_part } from '../src/state/night.mjs';
+import { PART_AFTERNOON, PART_DUSK } from '../src/data/day.mjs';
 import { status_new, status_fill } from '../src/rules/status.mjs';
 import { lines_message } from '../src/ui/lines.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
@@ -117,7 +119,9 @@ for (const path of replays) {
       tally.where_all += 1;
       // (the recording has its trees and tufts taken out of the place, so a step the rewrite's place makes heard may not be heard there: a Loika that took a state here is stood as the reference has her)
       const took = game_here(g).cr_st[i] !== ST_IDLE || game_here(g).cr_ease[i] !== 0;
-      if (game_here(g).cr_x[i] === c.x && game_here(g).cr_y[i] === c.y) tally.where += 1; else if (!c.hb && c.st !== 'hab' && !took) say('where ' + c.id + ' stands', n, s.key, [c.x, c.y, c.st], [game_here(g).cr_x[i], game_here(g).cr_y[i]]);
+      // a Loika he fed keeps her bed from the afternoon (docs/differences.md), the reference walks her routine: she is stood as it has her
+      const bedded = night_fed_of(g.night, c.id) === 1 && day_part(g.spent) >= PART_AFTERNOON && day_part(g.spent) <= PART_DUSK;
+      if (game_here(g).cr_x[i] === c.x && game_here(g).cr_y[i] === c.y) tally.where += 1; else if (!c.hb && c.st !== 'hab' && !took && !bedded) say('where ' + c.id + ' stands', n, s.key, [c.x, c.y, c.st], [game_here(g).cr_x[i], game_here(g).cr_y[i]]);
       game_cr_move(g, i, c.x, c.y, 0);
       game_cr_face(g, i, c.face);
       game_cr_held(g, i, 0);

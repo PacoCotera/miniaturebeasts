@@ -129,9 +129,10 @@ test('routine: an early one is at water, grass, the third haunt, grass, then her
   assert.deepEqual(parts.map((p) => haunts_slot({ wary: 0, drive: 100, late: 0 }, p)), [SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_GRASS, SLOT_BED, SLOT_BED, SLOT_BED]);
   assert.deepEqual(parts.map((p) => haunts_slot({ wary: 0, drive: 100, late: 50 }, p)), [SLOT_BED, SLOT_WATER, SLOT_BED, SLOT_THIRD, SLOT_WATER, SLOT_BED, SLOT_BED]);
   assert.equal(haunts_slot({ wary: 0, drive: 0, late: 49 }, RT_DAWN), SLOT_WATER);   // 49 is still early
-  assert.equal(haunts_slot({ wary: 0, drive: 100, late: 50, fed: 1 }, RT_AFTERNOON), SLOT_BED, 'one fed by hand keeps her bed from the afternoon');
-  assert.equal(haunts_slot({ wary: 0, drive: 100, late: 50, fed: 1 }, RT_DUSK), SLOT_BED);
-  assert.equal(haunts_slot({ wary: 0, drive: 100, late: 50, fed: 1 }, RT_MIDDAY), SLOT_BED, 'a late one beds at midday anyway');
+  const fed_late = { wary: 0, drive: 100, late: 50, fed: 1 };
+  assert.equal(haunts_slot(fed_late, RT_AFTERNOON), SLOT_BED, 'one fed by hand keeps her bed from the afternoon');
+  assert.equal(haunts_slot(fed_late, RT_DUSK), SLOT_BED);
+  assert.equal(haunts_slot(fed_late, RT_MIDDAY), SLOT_BED, 'a late one beds at midday anyway');
   assert.equal(haunts_slot({ wary: 0, drive: 100, late: 0, fed: 1 }, RT_MIDDAY), SLOT_THIRD, 'her day before the afternoon is as it was');
 });
 

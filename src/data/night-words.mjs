@@ -18,8 +18,8 @@ export const WORD_BED_TONIGHT = 'Tonight she sleeps';
 export const WORD_BED_BY_DUSK = 'Be at her bed by dusk';
 // From dusk's start until she sleeps (the editor, e1-tell-fits-1): "Mallow · At her bed now · north".
 export const WORD_BED_NOW = 'At her bed now';
-// Near her bed no side is said (it flips as he steps; "near" holds over about five tiles; the editor, bus 8b6b20): "Mallow · Her bed is near ·
-// wait for dusk", and from dusk's start "Mallow · Her bed is near · keep still" (the tell's own ask).
+// Near her bed no side is said (it flips as he steps; "near" holds over about five tiles; the editor, bus 8b6b20):
+// "Mallow · Her bed is near · wait for dusk", and from dusk's start "Mallow · Her bed is near · keep still" (the tell's own ask).
 export const WORD_BED_HERE = 'Her bed is near';
 export const WORD_BED_WAIT = 'wait for dusk';
 export const WORD_BED_KEEP = 'keep still';
