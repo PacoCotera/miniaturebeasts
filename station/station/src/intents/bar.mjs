@@ -12,6 +12,11 @@ export function enterBar(host, msgScreen, id) {
   host.ui.bar = { screen: host.ui.screen, msgScreen, focus: id };
   return true;
 }
+// The cog opens Settings and keeps the room's ring for Settings' ←: the place the pad left, or where a finger found the ring.
+function openSettings(host) {
+  const { ui } = host, ring = ui.screen === "vivarium" && ui.viv.view === "room" ? (ui.bar?.focus ?? ui.viv.f) : null;
+  host.goto("settings"); ui.settings.ret = ring;
+}
 const isBarVerb = (msg) => msg.t === "intent"
   && (msg.verb === "bar:enter" || msg.verb === "bar:leave" || (msg.target === "frame" && msg.verb === "settings"));
 // A face message on the bar (bar:enter with the focus id it came from as target, bar:leave, frame/settings); any other key or
@@ -29,7 +34,7 @@ export function barMessage(host, msg, onMessage) {
       msg.t = "focus"; delete msg.verb;
       onMessage(host, msg);
     }
-  } else if (host.ui.screen !== "settings") host.goto("settings");
+  } else if (host.ui.screen !== "settings") openSettings(host);
   return true;
 }
 // The foot's left while the ring is on the cog: ✓ opens Settings, so it says the screen's name;
