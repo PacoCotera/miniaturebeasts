@@ -10,7 +10,7 @@ import {
   ST_IDLE, ST_FULL, ST_SHAKE, ST_CURL, ST_GLOW, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, MOMENT_DATA, SHED_MAX, SHED_BOND_BELOW, TILE_KEY,
 } from '../data/creatures.mjs';
 import { MAT_D } from '../data/hold.mjs';
-import { SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, MOMENT_CALM, MOMENT_WARM } from '../data/species.mjs';
+import { SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, MOMENT_CALM, MOMENT_WARM } from '../data/species.mjs';
 import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED } from '../data/codes.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
@@ -53,8 +53,8 @@ export function moment_award(game, i, act) {
   if (act === MOMENT_ACT_SETTLE) {
     const paid = hold_mat_add(game, MAT_D, MOMENT_DATA) > 0 ? 1 : 0;
     game_note_say(game, MSG_SETTLED, place.cr_sp[i], paid | (known << 1), NOTE_PRI_PLAIN);
-  } else if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0) {
-    // a Loika that eats is fed instead (her own line, rules/feed.mjs); any other kind ate your fruit
+  } else if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0 && (SP_FLAGS[place.cr_sp[i]] & SPF_EATS) !== 0) {
+    // a Loika that eats is fed instead (her own line, rules/feed.mjs); any other kind that eats ate your fruit (a drinker says its own)
     game_note_say(game, MSG_MEAL_ATE, place.cr_sp[i], known, NOTE_PRI_PLAIN);
   }
   return 1;

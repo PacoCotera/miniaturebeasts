@@ -6,7 +6,7 @@
 import { HAB_N, DAY_NONE, CW_STATE, CW_CAME } from '../data/habit.mjs';
 import { ID_MAX, FED_MAX, MET_MAX, READ_MAX, SIGHT_NIGHT_SQ } from '../data/night.mjs';
 import { SIGHT_FOG_SQ } from '../data/weather.mjs';
-import { DAY_PART_N, PART_FROM, PART_DUSK, PART_NIGHT, CALL_R_NIGHT } from '../data/day.mjs';
+import { DAY_PART_N, PART_FROM, PART_MORNING, PART_DUSK, PART_NIGHT, CALL_R_NIGHT } from '../data/day.mjs';
 import { GONE_NIGHT_AT, GONE_NIGHT_MAX } from '../data/ease.mjs';
 import { CALL_R } from '../data/walk.mjs';
 import { weather_in_bank } from './weather.mjs';
@@ -227,6 +227,11 @@ export function day_part(spent) {
 // Is it day: the light spent is before dusk (dawn to the last of the afternoon)?
 export function day_is_light(spent) {
   return day_part(spent) < PART_DUSK;
+}
+
+// The dew lies from the start of dusk to the end of the morning.
+export function dew_lies(part) {
+  return part >= PART_DUSK || part <= PART_MORNING ? 1 : 0;
 }
 
 // The key of a Loika's bolt made in `part` of the day, when `nights` nights have passed (rec.cr_gone_key): a bolt made at dusk or at

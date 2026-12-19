@@ -246,4 +246,6 @@ export const MSG_TOOK_CASSETTE = 96;   // a = the cassette: "The cassette is in 
 export const MSG_NIGHT_CASSETTE = 97;   // a = the cassette: at nightfall, "Nightfall · Hazel's cassette rides home in the satchel"
 export const MSG_CASSETTE_LIES = 98;   // a = the cassette: it has come to lie, "Something lies by Gale's bed"
 export const MSG_MORNING_FIND = 99;   // the first line of a day that follows a night at the camp, when the night left prints round it
-export const MSG_COUNT = 100;
+export const MSG_DREW_EATING = 100;   // a = the kind, b = 1 when the Station knows it: "The Tuikis is drinking the dew"
+export const MSG_DREW_AWAY = 101;     // a = where it stands (data/where.mjs): "Something drank the dew by the water", off the screen
+export const MSG_COUNT = 102;

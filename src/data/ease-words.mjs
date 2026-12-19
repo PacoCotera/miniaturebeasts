@@ -28,6 +28,9 @@ export const WORD_MEAL_ATE = ['The ', ' ate your fruit'];
 // A meal off the screen (the reference's seek case, :3742): the first word, then where, by WHERE_* (data/where.mjs; the reference's
 // whereWord, logic/creatures.mjs :16-24). The nine sides name a side of him, "to the side" when it is none.
 export const WORD_MEAL_AWAY = 'Something ate the fruit ';
+// The same for a kind that drinks at a full dew cup (rules/seek.mjs): the editor's words (design 12-18).
+export const WORD_DREW_EATING = ['The ', ' is drinking the dew'];
+export const WORD_DREW_AWAY = 'Something drank the dew ';
 export const WORD_WHERE = [
   'near the overhang', 'under a tree', 'by a bush', 'by a hole', 'by the water',
   'to the side', 'to the east', 'to the west', 'to the north', 'to the north-east', 'to the north-west',
