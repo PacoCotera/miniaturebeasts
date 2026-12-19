@@ -16,6 +16,8 @@ import { frameOf } from "./genome.mjs";
 import { mibiById, speciesOf, mergeCare, plural, docked, logEv, clamp, habitsOf, placesOf, frameFor, carriedIds, noteCarried, mibiStage, dockKey, DEFAULT_SETTINGS } from "./state.mjs";
 import { fieldGuide } from "./library.mjs";
 import { poseFor, HABIT_POSE } from "./layered-stand.mjs";
+import { poseInMarking, coatOf, COAT_TRAITS } from "./stands.mjs";
+import { ownLooks } from "./looks.mjs";
 import { parentsOf, crossDepth, walkMemo } from "./lineage.mjs";
 
 // What a mibi has done (state.mjs): habits watched, places been; re-exported here, where the sitting reads them.
@@ -148,7 +150,11 @@ export function mergeHome(st, sv, now = Date.now()) {
 // Poses are offered in the species frame's habit order, not the order they were seen.
 const inFrameOrder = (m, hs) => { const order = frameFor(m)?.habits || []; const at = (h) => { const i = order.indexOf(h); return i < 0 ? order.length : i; }; return hs.slice().sort((a, b) => at(a) - at(b)); };
 // A habit whose pose falls back to the curl (no picture of its own for the kind and stage) is left out, so no card is a second curl or a sleeping picture under a habit's label; sleep-curled is the curl itself.
-const hasOwnPose = (st, m, h) => HABIT_POSE[h] === "curl" || poseFor(speciesOf(m), mibiStage(st, m), h).pose !== "curl";
+// A pose is also left out when no picture of it exists in the mibi's own marking (stands.mjs poseInMarking): the portrait would show her in another marking.
+const hasOwnPose = (st, m, h) => {
+  const sp = speciesOf(m), stage = mibiStage(st, m), pose = poseFor(sp, stage, h).pose;
+  return (HABIT_POSE[h] === "curl" || pose !== "curl") && poseInMarking(sp, stage, pose, COAT_TRAITS[sp] ? coatOf(sp, ownLooks(frameOf(sp), m)) : null);
+};
 export function offer(st, m, sv) {
   const block = st.sitting ? portraitBlock(st, m, sv) : "no sitting held";
   return { held: !!st.sitting, mibi: m ? m.id : null, poses: m ? inFrameOrder(m, habitsOf(m)).filter((h) => hasOwnPose(st, m, h)) : [], places: m ? placesOf(m) : [], block, portrayed: !!(m && m.portrait) };
