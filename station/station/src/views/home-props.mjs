@@ -209,8 +209,8 @@ export function livingOf(m, R, req, ph, L) {
     if (p.rest === "asleep" && !mv) { const c = curlOfMibi(st, mb, R.bed.sleepers.ink.max, sizeOf(mb), settings, m.light ?? "day", m.view ?? "home"); if (c) { p.curl = req(c.request); p.curlFigure = c.figure; } }   // a sleeping resident with a curl draws it in place, its foot on its feet line; on waking it cuts back to its stand
     // a mibi with behaviours at the done features of this room may go and do them (the face's walk; features.json)
     if (m.care && m.care.id === p.id && C.hasCare(mb)) p.care = careProp(m, mb, sizeOf(mb), pic);   // the care moment: her kind's pose
-    if (m.view === "vivarium") {   // a mibi of lower vigour rests more in the room view (vivarium.json rules.walk.restMore)
-      const does = doesAt(st, mb, room, m.now), low = restLowOf(mb); if (does.length) p.does = does; if (low > 0) p.restLow = low; }
+    if (m.view === "vivarium" || m.view === "idle") { const does = doesAt(st, mb, room, m.now); if (does.length) p.does = does;   // features
+      const low = m.view === "vivarium" ? restLowOf(mb) : 0; if (low > 0) p.restLow = low; }   // restMore: the room view
     if (rules) p.shown = !rested.has(p.id);
     if (arrived.has(p.id)) p.enter = "edge";   // a traveller home since the walk began: it walks in from the room's rest edge (rooms.json rest.edge)
     return p; });

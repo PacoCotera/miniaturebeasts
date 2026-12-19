@@ -36,6 +36,7 @@ static int g_stand[8][8], g_nstand, g_wade_in, g_wade_idle[2], g_wade_ankle, g_w
 static int g_lx;   /* the window's left edge (the clip): a rester walks off past it (R4b) */
 static int g_stw;   /* regions.resident.walk.startWiden (Home's home.json, Idle's frame.json idle and the Vivarium's vivarium.json): a start whose ink box meets a shown resident's ink box widened this many px each side is drawn again (up to eight draws); R4b-1b */
 static int g_trmax, g_rdiv, g_lvin, g_restmore, g_spd[3][2], g_nres;   /* vivarium.json rules.travel.max, rules.walk.raisedDiv and .levelOneIn and .speed[stage] = [px, ticks]; the residents shown (the raised cap's N) */
+#define FEAT (g_viv || g_idle)   /* residents use the built features in the room view and on Idle; only the room view tells the host */
 #define NARROW_W 530   /* the upright phone's window, lp (play/src/layout.mjs NARROW_W) */
 static void fb_remap_all(void);   /* (below the residents' types) */
 static void walk_load(void) {
@@ -60,7 +61,7 @@ static void walk_load(void) {
     if (g_viv) { int c[2]; room_crop(v_pstr("regions.room.id"), c); dx = v_sk(sp(), hp("regions.glass.rect"), 0) - c[0]; dy = v_sk(sp(), hp("regions.glass.rect"), 1) - c[1]; }   /* the room view: screen = painting − (cx, cy) + the window's origin (rooms.json crop) */
     else if (g_home) { dx = v_sk(sp(), hp("regions.glass.rect"), 0) - spec_int(H, "regions.window.painting.cx", 0); dy = v_sk(sp(), hp("regions.glass.rect"), 1) - spec_int(H, "regions.window.painting.rows.0", 0); }
     room_view_mode(g_viv); room_select(v_pstr("regions.room.id"), dx, dy, g_home); }
-  g_nstand = g_viv && spec_has("features") ? room_stands(g_stand, 8) : 0;   /* the built features' stands (the room view only) */
+  g_nstand = FEAT && spec_has("features") ? room_stands(g_stand, 8) : 0;   /* the built features' stands (the room view and Idle) */
   fb_remap_all();
   g_wade_in = spec_int("features", "wade.oneIn", 0); g_wade_idle[0] = spec_int("features", "wade.idle.0", 0); g_wade_idle[1] = spec_int("features", "wade.idle.1", 0); g_wade_ankle = spec_int("features", "wade.ankle", 89); g_wade_slow[0] = spec_int("features", "wade.along.0", 1); g_wade_slow[1] = spec_int("features", "wade.along.1", 1); if (spec_str("features", "wade.ripple", g_wade_rip, sizeof g_wade_rip) <= 0) snprintf(g_wade_rip, sizeof g_wade_rip, "fog");
   /* the feet band: the union of the room's levels in the window's coordinates (the levels set it); Home keeps its own band, and so does a window with no room */
@@ -446,7 +447,7 @@ static void fb_remap(fb_t *b) {   /* the stands are read again at each draw and 
   fb_free(b);
 }
 static void fb_load(fb_t *b, const char *P) {   /* her behaviours here, from the props (residents.<i>.does) */
-  b->n = 0; if (!g_viv) return;
+  b->n = 0; if (!FEAT) return;
   for (int j = 0, n = v_plen(v_fmt("%s.does", P)); j < n && b->n < 8; j++) {
     char q[64], mode[8]; snprintf(q, sizeof q, "%s.does.%d", P, j); snprintf(mode, sizeof mode, "%s", v_pstr(v_fmt("%s.mode", q)));
     int kid = room_kind_id(v_pstr(v_fmt("%s.kind", q)));
@@ -967,7 +968,7 @@ static void viv_circle(const int fig[4]) {
   snprintf(ops, sizeof ops, "[[\"ring\",\"round\",0,0,%d,%d,3,%d,\"orange\"]]", d, d, d / 2);
   v_composed("focus.circle", cx - d / 2, cy - d / 2, d, d, ops);
 }
-static wk_t *still_of(const ent_t *e) { if (!g_viv || e->sleeper || !e->hasfig) return NULL; for (int j = 0; j < g_nw; j++) if (!strcmp(g_w[j].id, e->id)) return &g_w[j]; return NULL; }
+static wk_t *still_of(const ent_t *e) { if (!FEAT || e->sleeper || !e->hasfig) return NULL; for (int j = 0; j < g_nw; j++) if (!strcmp(g_w[j].id, e->id)) return &g_w[j]; return NULL; }
 static int still_doing(const ent_t *e) { const wk_t *wk = still_of(e); return wk && fb_doing(&wk->fb, wk->x + wk->w / 2, wk->feet, !wk->walking); }
 static int still_wading(const ent_t *e) { const wk_t *wk = still_of(e); return still_doing(e) && wk->fb.mode == 0 && room_in_water(wk->x + wk->w / 2, wk->feet); }   /* standing in the water: her feet point inside the water outline */
 /* the host hears when she begins a behaviour (with the feature's kind and the behaviour's index) and when she leaves it: the foot line and her page (a face message, as the focus is) */
@@ -978,7 +979,7 @@ static void mv_draw(const ent_t *e, int focused, int lift) {
   const mv_t *m = &g_m[e->mv]; const mv_stage_t *S = m->S; int asleep = mv_in_asleep_form(m);
   int up = focused && !asleep && m->clip != C_HOP && m->clip != C_WALK ? lift : 0;
   int b[4]; mv_box(m, b); b[1] -= up;
-  int wade = g_viv && mv_wading(m);   /* in the pool: no shadow, her feet are in the water */
+  int wade = FEAT && mv_wading(m);   /* in the pool: no shadow, her feet are in the water */
   { mv_t *mw = &g_m[e->mv]; int dng = g_viv && mv_doing(mw); if (dng != mw->fb.wsent) fb_tell(e->id, &mw->fb, dng); }
   if (!wade && has(m->shadow)) { v_name("resident.shadow"); v_sprite_window(v_fmt("g.%s.s", e->id), m->shadow, 1 + (m->sh75 ? 1 : 0) * S->sww, 0, m->x - m->fdx, m->feet - m->bo + m->h - S->swh, S->sww, S->swh); }
   if (focused && !mv_doing(m) && !e->care) { int rb[4] = { m->x - m->fdx, m->feet - m->bo, m->w, m->h }; v_region("focus", LAYER_CHROME);   /* using a feature: no ring, her tag marks her */
@@ -1205,7 +1206,7 @@ static void glass_group(const char *cur) {
     else if (it[k].kind == 4) count += has(g_res[it[k].ent].pic) + disc_nodes(g_res[it[k].ent].mark);
     else if (it[k].kind == 5) count += 1 + has(cpicb) + disc_nodes(cmark);
     else if (it[k].kind != 1) { const ent_t *e = &g_e[it[k].ent]; int sil = it[k].ent == ce && it[k].kind == 0;
-      if (e->mv >= 0) { const mv_t *m = &g_m[e->mv]; count += 1 + (has(m->shadow) && !(g_viv && mv_wading(m)) ? 1 : 0) + (m->dl && !(g_viv && mv_wading(m)) ? 1 : 0) + (g_viv && mv_wading(m) ? 2 : 0) + lampN + (it[k].kind == 2 ? 1 : 0); }   /* a moving resident: its shadow, the picture (hidden while it dithers), the dither node, the lamp */
+      if (e->mv >= 0) { const mv_t *m = &g_m[e->mv]; count += 1 + (has(m->shadow) && !(FEAT && mv_wading(m)) ? 1 : 0) + (m->dl && !(FEAT && mv_wading(m)) ? 1 : 0) + (FEAT && mv_wading(m) ? 2 : 0) + lampN + (it[k].kind == 2 ? 1 : 0); }   /* a moving resident: its shadow, the picture (hidden while it dithers), the dither node, the lamp */
       else if (e->nap >= 0) count += 1 + lampN + (it[k].kind == 2 ? 1 : 0);
       else count += (sil ? has(outl) : has(e->pic)) + lampN + (it[k].kind == 2 ? 1 : 0) + (!sil && still_wading(e) ? 2 : 0);   /* the two ripples of a wader */
       if (!sil && g_viv) count += disc_nodes(e->mark) + pick_nodes(e); }
@@ -1239,7 +1240,7 @@ static void glass_group(const char *cur) {
         else if (e->hasfig) word_focusRingFigure("focus", sp(), "focus.targets.resident", e->pic, e->box[0] + e->box[2] / 2 + g_vnudge[0], e->box[1] + e->box[3] - 1 - (it[k].ent == ce ? cl : 0) + g_vnudge[1], e->box[2]);   /* the ring on the figure's feet, never lifted (raised with a carried one) */
         else { int rb[4]; memcpy(rb, e->draw, sizeof rb); rb[0] += g_vnudge[0]; rb[1] += g_vnudge[1]; word_focusRingFootprint("focus", sp(), "focus.targets.resident", e->pic, "", rb); } }
       { wk_t *wk = sil ? NULL : still_of(e); int wade = wk && still_wading(e);
-        if (wk && still_doing(e) != wk->fb.wsent) fb_tell(e->id, &wk->fb, still_doing(e));
+        if (g_viv && wk && still_doing(e) != wk->fb.wsent) fb_tell(e->id, &wk->fb, still_doing(e));
         if (wade) {   /* cut at the ankle by the water line (the figure's rows), her ankle row on the pool's foot line; small ripples round the legs */
           int fh = e->box[3], cut = fh * g_wade_ankle / 100, top = e->box[1] - e->draw[1], fx = e->box[0] + e->box[2] / 2, rw = e->box[2] * 11 / 20 > 12 ? e->box[2] * 11 / 20 : 12, rh = rw / 3 > 5 ? rw / 3 : 5, feet = e->box[1] + fh - 1;
           for (int r = 0; r < 2; r++) { char ops[110]; snprintf(ops, sizeof ops, "[[\"ring\",\"ellipse\",0,0,%d,%d,1,0,\"%s\"]]", rw, rh, g_wade_rip); v_composed(v_fmt("g.%s.r%d", e->id, r), fx + (r ? 1 : -1) * e->box[2] / 5 - rw / 2, feet - rh / 2, rw, rh, ops); }   /* thin ripples first: her legs break their far side */
