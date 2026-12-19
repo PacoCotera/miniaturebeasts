@@ -34,29 +34,34 @@ function wave(voice, phase) {
   return (phase < duty ? 1 : -1) - (2 * duty - 1);   // a pulse sits round zero
 }
 
-// One note's samples added into sum, as a chip's channel would make them. shift: the noise registers of the sound.
+// The rise and the fall of a note of count samples, at sample i.
+function envelope(i, count, rise, fall) {
+  const up = i < rise ? i / rise : 1;
+  return i > count - fall ? Math.min(up, (count - i) / fall) : up;
+}
+
+// One sample of a channel: a wave of its phase, or a noise's level, which the register moves on at the noise clock.
+function channel_sample(chan, voice, pitch, shift) {
+  if (voice <= VOICE_TRIANGLE) return wave(voice, chan.phase);
+  chan.clock += pitch / RATE;
+  while (chan.clock >= 1) { chan.level = noise_step(shift); chan.clock -= 1; }
+  return chan.level;
+}
+
+// One note's samples added into sum, as a chip's channel would make them. noise: the registers of the sound.
 function note_add(sum, note, noise) {
   const [voice, hz, hz_to, at, ms, gain, attack, release] = note;
   const first = Math.round((at / 1000) * RATE);
   const count = Math.round((ms / 1000) * RATE);
   const rise = Math.round((attack / 1000) * RATE);
   const fall = Math.round((release / 1000) * RATE);
-  const noisy = voice > VOICE_TRIANGLE;
   const shift = voice === VOICE_NOISE_SHORT ? noise.short : noise.long;
-  let phase = 0;
-  let level = 1;
-  let clock = 0;
+  const chan = { phase: 0, level: 1, clock: 0 };
   for (let i = 0; i < count && first + i < sum.length; i++) {
     const pitch = hz_to !== 0 ? hz + (hz_to - hz) * (i / count) : hz;
-    let env = i < rise ? i / rise : 1;
-    if (i > count - fall) env = Math.min(env, (count - i) / fall);
-    if (noisy) {
-      clock += pitch / RATE;
-      while (clock >= 1) { level = noise_step(shift); clock -= 1; }
-    }
-    sum[first + i] += (noisy ? level : wave(voice, phase)) * (gain / 1000) * env;
-    phase += pitch / RATE;
-    phase -= Math.floor(phase);
+    sum[first + i] += channel_sample(chan, voice, pitch, shift) * (gain / 1000) * envelope(i, count, rise, fall);
+    chan.phase += pitch / RATE;
+    chan.phase -= Math.floor(chan.phase);
   }
 }
 
