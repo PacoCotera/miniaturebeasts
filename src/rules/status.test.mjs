@@ -234,18 +234,18 @@ test('goal: fed, the line says where she sleeps tonight; once her pod lies in th
   status_fill(out, g, lv);
   const name = loika_name(out.names, 8);
   assert.deepEqual([out.goal, out.goal_way], [GOAL_FED, LAST_NO_WAY]);
-  assert.equal(lines_goal(out), name + ' · Tonight she sleeps');   // her page holds no bed here: no side
+  assert.equal(lines_goal(out), name + ' · Be at her bed by dusk');   // her page holds no bed here: no side
   her_keep_put(g.her, 8, PART_NIGHT, 4 * 256 + 7, HINT_BED);
   her_keep_place(g.her, 8, g.cell);
   status_fill(out, g, lv);
-  assert.equal(lines_goal(out), name + ' · Tonight she sleeps to the east');
+  assert.equal(lines_goal(out), name + ' · Be at her bed by dusk · east');
   podw_put_her(game_here(g).pod, 4, 6, { ground: 0, how: 0, loika: 8, bx: 4, by: 6 });
   status_fill(out, g, lv);
   assert.deepEqual([out.goal, out.goal_way], [GOAL_POD, WAY_S]);
   assert.equal(lines_goal(out), name + ' · Take her up · south');
 });
 
-test('goal: fed, from another place than her bed: the last-seen line as before, never a bare "Tonight she sleeps"', () => {
+test('goal: fed, from another place than her bed: the last-seen line as before, never a bare "Be at her bed by dusk"', () => {
   const lv = field(9, 9);
   const g = at(lv, 4, 4, DIR_UP);
   night_met_add(g.night, 8, 2);
@@ -263,7 +263,7 @@ test('goal: fed, from another place than her bed: the last-seen line as before, 
   her_keep_place(g.her, 8, cell);   // in her bed's place the fed line says where
   status_fill(out, g, lv);
   assert.equal(out.goal, GOAL_FED);
-  assert.equal(lines_goal(out), loika_name(out.names, 8) + ' · Tonight she sleeps to the east');
+  assert.equal(lines_goal(out), loika_name(out.names, 8) + ' · Be at her bed by dusk · east');
 });
 
 test('goal: at night a fed Loika asleep in her pod comes before one still to feed, even one he last faced; two pods: the nearer', () => {
