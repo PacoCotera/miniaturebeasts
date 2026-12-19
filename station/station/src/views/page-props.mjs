@@ -324,7 +324,8 @@ function gridBlock(model, spec, text, mibi, place) {
   const at = clamp(ui.row ?? 0, 0, Math.max(0, rows.length - 1)), row = rows[at];
   const { baseOf, shown } = gridWindow(layout, top, pitch, lines, row?.line ?? 0);
   const clip = (role, word, room) => clipTo(measureRole(model.metrics, model.frameSpec, role), word, room);
-  const height = Math.min(ring.h, pitch);   // a row's area and ring are never taller than the step: no two overlap
+  // a row's area and ring are never taller than the step (no two overlap), centred on where the full ring would stand
+  const height = Math.min(ring.h, pitch), dy = ring.dy + Math.floor((ring.h - height) / 2);
   gridHeads(text, words, layout, top);
   for (const head of heads.filter((one) => shown(one.line))) {
     text(head.chapter.name, layout.halves[head.col], baseOf(head.line), layout.chapterRole, "l");
@@ -332,9 +333,9 @@ function gridBlock(model, spec, text, mibi, place) {
   rows.forEach((one, index) => {
     if (!shown(one.line)) return;
     gridRowTexts(text, words, layout, one, { base: baseOf(one.line), clip });
-    areas.push({ id: "row." + index, rect: [layout.halves[one.col], baseOf(one.line) + ring.dy, layout.w, height] });
+    areas.push({ id: "row." + index, rect: [layout.halves[one.col], baseOf(one.line) + dy, layout.w, height] });
   });
-  const box = row && { x: layout.halves[row.col] - ring.pad, y: baseOf(row.line) + ring.dy, w: layout.w, h: height, radius: ring.radius };
+  const box = row && { x: layout.halves[row.col] - ring.pad, y: baseOf(row.line) + dy, w: layout.w, h: height, radius: ring.radius };
   return { foot: row ? row.foot : "", ring: box || null };
 }
 function copiesScreen(model, spec, req, mibi, frame) {
