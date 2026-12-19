@@ -362,7 +362,7 @@ function gridBlock(model, spec, text, mibi, place) {
     text(head.chapter.name, layout.halves[head.col], baseOf(head.line), layout.chapterRole, "l");
   }
   rows.forEach((one, index) => {
-    if (!shown(one.line)) return;
+    if (!shown(one.line) || !shown(one.line + one.span - 1)) return;
     const place = { base: baseOf(one.line), carriesAt: carriesAt[one.col], pitch, measureOf, showsRoom: roomOf(one) };
     gridRowTexts(text, words, layout, one, place);
     areas.push({ id: "row." + index, rect: [layout.halves[one.col], baseOf(one.line) + dy, layout.w, height + (one.span - 1) * pitch] });
