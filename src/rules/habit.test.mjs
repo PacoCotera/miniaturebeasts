@@ -28,7 +28,8 @@ import {
 } from '../data/habit.mjs';
 const ALL_MISSING = GOT_COAT | GOT_FACE | GOT_PLACE;   // a Loika met for the first time: every square of the habit is still to learn
 import { game_told_put } from '../state/creature-routine.mjs';
-import { loika_name } from '../data/loika-names.mjs';
+import { loika_name, LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
+import { type_wrap, type_w, MSG_ROOM } from '../ui/type.mjs';
 import { habit_tell_line, habit_beat_line, habit_lost_line, habit_card } from '../ui/habit-lines.mjs';
 import { MSG_TEXT, MSG_COMPOSE } from '../ui/line-table.mjs';
 import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
@@ -289,22 +290,22 @@ test('the habit holds her action in creatures_tick: she does not walk her routin
 
 test('the tell line ends with the card, and no "keep still", when the one who told is out of the picture', () => {
   const st = (away) => ({ msg_a: GOT_COAT, msg_b: HAB_SLEEP, tell_away: away });
-  assert.equal(habit_tell_line(st(0)), 'she walks a small circle · curling up to sleep · still to learn: her coat' + KEEP);
-  assert.equal(habit_tell_line(st(1)), 'she walks a small circle · curling up to sleep · still to learn: her coat');
+  assert.equal(habit_tell_line(st(0)), 'she walks a small circle · curling up to sleep' + KEEP);
+  assert.equal(habit_tell_line(st(1)), 'she walks a small circle · curling up to sleep');
 });
 
 test('the words: the tell with the card (coat, face, place, learned), the four beats and the lost line, letter for letter', () => {
   const st = (a) => ({ msg_a: a, msg_b: HAB_SLEEP });
-  assert.equal(habit_tell_line(st(GOT_COAT)), 'she walks a small circle · curling up to sleep · still to learn: her coat' + KEEP);
-  assert.equal(habit_tell_line(st(GOT_FACE)), 'she walks a small circle · curling up to sleep · still to learn: her face' + KEEP);
+  assert.equal(habit_tell_line(st(GOT_COAT)), 'she walks a small circle · curling up to sleep' + KEEP);
+  assert.equal(habit_tell_line(st(GOT_FACE)), 'she walks a small circle · curling up to sleep' + KEEP);
   assert.equal(
     habit_tell_line(st(GOT_PLACE)),
-    'she walks a small circle · curling up to sleep · still to learn: where she goes at first light' + KEEP,
+    'she walks a small circle · curling up to sleep' + KEEP,
   );
   assert.equal(
     habit_tell_line(st(GOT_COAT | GOT_FACE)),
-    'she walks a small circle · curling up to sleep · still to learn: her coat, her face' + KEEP,
-    'every square not yet filled is named, not the first only',
+    'she walks a small circle · curling up to sleep' + KEEP,
+    'what is still to learn never rides on the tell',
   );
   assert.equal(habit_tell_line(st(0)), 'she walks a small circle · curling up to sleep · learned');
   assert.equal(habit_card(0, HAB_SLEEP), 'curling up to sleep · learned');
@@ -395,11 +396,11 @@ test('lost: heard while it plays, the day\'s shake says lost and she is dry', ()
 test('the words of the shake: the tell with its card, the four beats and the card learned, as the reference has them', () => {
   const st = (a, b) => ({ msg_a: a, msg_b: b });
   assert.equal(
-    habit_tell_line(st(GOT_COAT, HAB_SHAKE)), 'her nose lifts · the rain is thinning · shaking dry · still to learn: her coat' + KEEP,
+    habit_tell_line(st(GOT_COAT, HAB_SHAKE)), 'her nose lifts · the rain is thinning · shaking dry' + KEEP,
   );
   assert.equal(
     habit_tell_line(st(GOT_PLACE, HAB_SHAKE)),
-    'her nose lifts · the rain is thinning · shaking dry · still to learn: where she goes' + KEEP,
+    'her nose lifts · the rain is thinning · shaking dry' + KEEP,
   );
   assert.equal(habit_card(0, HAB_SHAKE), 'shaking dry · learned');
   assert.deepEqual([0, 1, 2, 3].map((b) => habit_beat_line(st(b, HAB_SHAKE))), [
@@ -428,4 +429,27 @@ test('her bed is not seen by day, from off the screen, or when she is not at it'
   game_here(elsewhere.g).cr_x[elsewhere.i] = 9;
   tick(elsewhere);
   assert.equal(elsewhere.g.her.bed_seen[ID], 0, 'four tiles from her bed');
+});
+
+test('the tell with a name fits the message box in three lines for every name and habit, and ends with the ask', () => {
+  // e1-tell-fits-1: <Name> <tell> · <habit's name> · keep still to note it. If a habit ever runs past the box, the habit's name is the part
+  // that goes, never the ask.
+  const names = new Uint8Array(1);
+  for (const hab of [HAB_SLEEP, HAB_CALM, HAB_SHAKE]) {
+    let longest = '';
+    for (let no = 1; no <= LOIKA_NAME_COUNT; no++) {
+      names[0] = no;
+      const line = habit_tell_line({ msg_a: GOT_COAT | ((0 + 1) << 3), msg_b: hab, names, tell_away: 0 });
+      assert.ok(!line.includes('still to learn'));
+      assert.ok(line.endsWith(KEEP));
+      assert.ok(type_wrap(line, MSG_ROOM, 99).length <= 3, line);
+      if (type_w(line, false) > type_w(longest, false)) longest = line;
+    }
+    assert.ok(type_wrap(longest, MSG_ROOM, 99).length <= 3, longest);
+  }
+  names[0] = 4;   // Dunnock
+  assert.equal(
+    habit_tell_line({ msg_a: GOT_COAT | (1 << 3), msg_b: HAB_SLEEP, names, tell_away: 0 }),
+    'Dunnock walks a small circle · curling up to sleep · keep still to note it',
+  );
 });

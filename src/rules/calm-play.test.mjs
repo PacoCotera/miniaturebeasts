@@ -101,9 +101,9 @@ test('the tell starts it on the count 0 and says its words with her card; four b
   assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, (GOT_COAT | GOT_FACE | GOT_PLACE) | ((ID + 1) << 3), PRI_TOLD]]);
   assert.equal(
     habit_tell_line({ msg_a: GOT_COAT, msg_b: HAB_CALM }),
-    'she stops · ears up, her head turns · calming a wary one · still to learn: her coat · ' + WORD_TELL_KEEP,
+    'she stops · ears up, her head turns · calming a wary one · ' + WORD_TELL_KEEP,
   );
-  assert.equal(habit_card(GOT_COAT, HAB_CALM), 'calming a wary one · still to learn: her coat');
+  assert.equal(habit_card(GOT_COAT, HAB_CALM), 'calming a wary one');
   const said = ['she stops and looks', 'she sits a little lower', 'the wary one\'s startle drops', 'it comes closer'];
   for (let beat = 0; beat < BEATS; beat++) assert.equal(habit_beat_line({ msg_a: beat, msg_b: HAB_CALM }), said[beat]);
 });

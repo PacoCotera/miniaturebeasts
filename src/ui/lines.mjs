@@ -11,14 +11,16 @@ import { hold_left_phrase } from './hold-lines.mjs';
 import { MID } from './text.mjs';
 import { WAY_CLOSE } from '../data/walk.mjs';
 import {
-  GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, LAST_NO_WAY, GOAL_TARGET, GOAL_LAST, CHECK_TURN, CHECK_WAY_BACK,
+  GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, LAST_NO_WAY, BED_HERE, GOAL_TARGET, GOAL_LAST, CHECK_TURN, CHECK_WAY_BACK,
   CHECK_READ_MARK, CHECK_READ_PRINTS,
   CHECK_HER_NAME, CHECK_COME, CHECK_KEEP_TO, GOAL_FRUIT, CHECK_PICK,
 } from '../data/codes.mjs';
 import { WORD_PRINTS_READ_CTX } from '../data/prints-words.mjs';
 import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME, WORD_GOAL_HOME_AT } from '../data/words.mjs';
 import { WORD_FACE_TURN, WORD_WAY_BACK_TO, WORD_WAY } from '../data/words.mjs';
-import { WORD_CHECK_TAKE_HER, WORD_BED_SIDE, WORD_BED_BY_DUSK } from '../data/night-words.mjs';
+import {
+  WORD_CHECK_TAKE_HER, WORD_BED_SIDE, WORD_BED_BY_DUSK, WORD_BED_NOW, WORD_BED_HERE, WORD_BED_WAIT, WORD_BED_KEEP,
+} from '../data/night-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_GOAL_FRUIT, WORD_GOAL_FRUIT_SHORT, WORD_GOAL_FRUIT_HERE, TEACH_LONG_MAX } from '../data/diet-words.mjs';
 import { WORD_DARK_LINE } from '../data/dark-words.mjs';
@@ -27,10 +29,14 @@ import { lines_wild_forms } from './lines-wild.mjs';
 import { lines_last } from './lines-last.mjs';
 import { pieces_mark_ctx } from './pieces-lines.mjs';
 
-// A Loika fed today: when she curls up at her bed and which side it lies, the side only when it is known.
+// A Loika fed today: when she curls up at her bed and which side it lies, the side only when it is known. From dusk's start (goal_dusk;
+// once she sleeps the line is GOAL_POD) it says "At her bed now". Within two tiles of her bed (BED_HERE) no side.
 function goal_fed(st) {
+  const dusk = st.goal_dusk === 1;
+  const name = loika_name(st.names, st.goal_id) + MID;
+  if (st.goal_way === BED_HERE) return name + WORD_BED_HERE + MID + (dusk ? WORD_BED_KEEP : WORD_BED_WAIT);
   const side = st.goal_way === LAST_NO_WAY ? '' : MID + WORD_BED_SIDE[st.goal_way];
-  return loika_name(st.names, st.goal_id) + MID + WORD_BED_BY_DUSK + side;
+  return name + (dusk ? WORD_BED_NOW : WORD_BED_BY_DUSK) + side;
 }
 
 // His hand is empty and a Loika is not fed: the line leads to the fruit, to the bush he faces ("here") or the side of the one he is led to.

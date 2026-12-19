@@ -19,7 +19,7 @@ import { her_keep_put, her_keep_place, her_follow_put, her_seen_put, her_fruit_p
 import { lines_goal } from '../ui/lines.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { HINT_BED } from '../data/diet.mjs';
-import { PART_NIGHT } from '../data/day.mjs';
+import { PART_NIGHT, PART_DUSK, PART_FROM } from '../data/day.mjs';
 import { fruit_add } from '../state/fruit.mjs';
 import { GOAL_POD, GOAL_FRUIT, LAST_NO_WAY, MSG_TAKE_ASK } from '../data/codes.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
@@ -243,6 +243,49 @@ test('goal: fed, the line says where she sleeps tonight; once her pod lies in th
   status_fill(out, g, lv);
   assert.deepEqual([out.goal, out.goal_way], [GOAL_POD, WAY_S]);
   assert.equal(lines_goal(out), name + ' · Take her up · south');
+});
+
+test('goal: fed, "At her bed now" from dusk\'s start; within two tiles of her bed "Her bed is here", no side', () => {
+  const lv = field(9, 9);
+  const g = at(lv, 4, 4, DIR_UP);
+  night_met_add(g.night, 8, 2);
+  night_fed_add(g.night, 8);
+  her_keep_put(g.her, 8, PART_NIGHT, 4 * 256 + 7, HINT_BED);   // three tiles east of him
+  her_keep_place(g.her, 8, g.cell);
+  const out = status_new();
+  status_fill(out, g, lv);
+  const name = loika_name(out.names, 8);
+  assert.equal(lines_goal(out), name + ' · Be at her bed by dusk · east');   // before dusk: as built
+  game_light_spend(g, PART_FROM[PART_DUSK] - 1);
+  status_fill(out, g, lv);
+  assert.equal(lines_goal(out), name + ' · Be at her bed by dusk · east', 'the light before dusk');
+  game_light_spend(g, 1);
+  status_fill(out, g, lv);
+  assert.equal(lines_goal(out), name + ' · At her bed now · east', 'dusk has started');
+  game_set_pos(g, 5, 4);   // two tiles from the bed
+  status_fill(out, g, lv);
+  assert.equal(lines_goal(out), name + ' · Her bed is here · keep still');
+  game_set_pos(g, 6, 5);
+  status_fill(out, g, lv);
+  assert.equal(lines_goal(out), name + ' · Her bed is here · keep still', 'one tile off, either way');
+  game_set_pos(g, 4, 4);
+  status_fill(out, g, lv);
+  assert.equal(lines_goal(out), name + ' · At her bed now · east', 'three tiles: the side again');
+  podw_put_her(game_here(g).pod, 7, 4, { ground: 0, how: 0, loika: 8, bx: 7, by: 4 });   // she is asleep: the pod's line
+  status_fill(out, g, lv);
+  assert.equal(out.goal, GOAL_POD);
+});
+
+test('goal: fed before dusk, within two tiles of her bed: "Her bed is here · wait for dusk"', () => {
+  const lv = field(9, 9);
+  const g = at(lv, 6, 4, DIR_UP);
+  night_met_add(g.night, 8, 2);
+  night_fed_add(g.night, 8);
+  her_keep_put(g.her, 8, PART_NIGHT, 4 * 256 + 7, HINT_BED);
+  her_keep_place(g.her, 8, g.cell);
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.equal(lines_goal(out), loika_name(out.names, 8) + ' · Her bed is here · wait for dusk');
 });
 
 test('goal: fed, from another place than her bed: the last-seen line as before, never a bare "Be at her bed by dusk"', () => {
