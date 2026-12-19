@@ -220,6 +220,7 @@ function creature_draw(port, art, sc, i) {
   const shown = curled ? curl_art(art, kind, saddled)[pose.curl] : pose_or(art, pose, frame, kind);
   const picture = pic_of(shown, CREATURE_SIZE, CREATURE_SIZE, pose.face < 0);
   port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, picture, creature_lut(art, sc.light));
+  sc.rest = pose.rest;   // her dash is over: no speed lines
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX + lean.x, pose.y + PAWN_DY + lean.y);
 }
 

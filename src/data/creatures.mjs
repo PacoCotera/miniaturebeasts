@@ -279,7 +279,9 @@ export const CREATURE_ENTRY_RUPAR_CURL = 127;
 // The Loika's four flee frames, after those (signed the same way): reach, contact (front feet), reach, contact (hind feet).
 export const CREATURE_ENTRY_FLEE = 131;
 export const CREATURE_FLEE_FRAMES = 4;
-export const CREATURE_ENTRIES = 135;
+// The Tuikis's four flee frames, after those (signed the same way): gathered, reaching, gathered, reaching.
+export const CREATURE_ENTRY_TUIKIS_FLEE = 135;
+export const CREATURE_ENTRIES = 139;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops
