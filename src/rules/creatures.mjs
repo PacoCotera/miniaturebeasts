@@ -82,6 +82,7 @@ function doings_of(game, i, doings) {
   doings.wary = pl.cr_wary[i];
   doings.drive = pl.cr_drive[i];
   doings.late = pl.cr_late[i];
+  doings.fed = night_fed_of(game.night, pl.cr_id[i]);
 }
 
 // The tile she stands at for the haunt at `site` (her own tile counts as free), or -1.

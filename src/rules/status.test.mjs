@@ -245,7 +245,7 @@ test('goal: fed, the line says where she sleeps tonight; once her pod lies in th
   assert.equal(lines_goal(out), name + ' · Take her up · south');
 });
 
-test('goal: fed, "At her bed now" from dusk\'s start; within two tiles of her bed "Her bed is here", no side', () => {
+test('goal: fed, "At her bed now" from dusk\'s start; within two tiles of her bed "Her bed is near", no side', () => {
   const lv = field(9, 9);
   const g = at(lv, 4, 4, DIR_UP);
   night_met_add(g.night, 8, 2);
@@ -264,10 +264,10 @@ test('goal: fed, "At her bed now" from dusk\'s start; within two tiles of her be
   assert.equal(lines_goal(out), name + ' · At her bed now · east', 'dusk has started');
   game_set_pos(g, 5, 4);   // two tiles from the bed
   status_fill(out, g, lv);
-  assert.equal(lines_goal(out), name + ' · Her bed is here · keep still');
+  assert.equal(lines_goal(out), name + ' · Her bed is near · keep still');
   game_set_pos(g, 6, 5);
   status_fill(out, g, lv);
-  assert.equal(lines_goal(out), name + ' · Her bed is here · keep still', 'one tile off, either way');
+  assert.equal(lines_goal(out), name + ' · Her bed is near · keep still', 'one tile off, either way');
   game_set_pos(g, 4, 4);
   status_fill(out, g, lv);
   assert.equal(lines_goal(out), name + ' · At her bed now · east', 'three tiles: the side again');
@@ -276,7 +276,7 @@ test('goal: fed, "At her bed now" from dusk\'s start; within two tiles of her be
   assert.equal(out.goal, GOAL_POD);
 });
 
-test('goal: fed before dusk, within two tiles of her bed: "Her bed is here · wait for dusk"', () => {
+test('goal: fed before dusk, within two tiles of her bed: "Her bed is near · wait for dusk"', () => {
   const lv = field(9, 9);
   const g = at(lv, 6, 4, DIR_UP);
   night_met_add(g.night, 8, 2);
@@ -285,7 +285,7 @@ test('goal: fed before dusk, within two tiles of her bed: "Her bed is here · wa
   her_keep_place(g.her, 8, g.cell);
   const out = status_new();
   status_fill(out, g, lv);
-  assert.equal(lines_goal(out), loika_name(out.names, 8) + ' · Her bed is here · wait for dusk');
+  assert.equal(lines_goal(out), loika_name(out.names, 8) + ' · Her bed is near · wait for dusk');
 });
 
 test('goal: fed, from another place than her bed: the last-seen line as before, never a bare "Be at her bed by dusk"', () => {
@@ -513,7 +513,7 @@ test('status_fill: by day with no fruit in hand the top line leads to the fruit,
   status_hold_fruit(g, lv);
   status_fill(out, g, lv);
   assert.deepEqual([out.goal, out.goal_id, out.goal_way], [GOAL_FRUIT, 8, WAY_E]);
-  assert.equal(lines_goal(out), 'Fruit east · ' + loika_name(out.names, 8) + ' eats from your hand');
+  assert.equal(lines_goal(out), 'Fruit east · feed ' + loika_name(out.names, 8) + ' by hand');
   // he walks west: the other bush is nearer now, but the one he was led to keeps the line
   for (let x = 5; x >= 4; x--) {
     game_set_pos(g, x, 4);
@@ -576,7 +576,7 @@ test('status_fill: the fruit line names a side two tiles from the bush; over the
   const out = status_new();
   status_hold_fruit(g, lv);
   status_fill(out, g, lv);
-  assert.equal(lines_goal(out), 'Fruit north · ' + loika_name(out.names, 8) + ' eats from your hand');   // 3 tiles
+  assert.equal(lines_goal(out), 'Fruit north · feed ' + loika_name(out.names, 8) + ' by hand');   // 3 tiles
   game_set_pos(g, 4, 4);   // two tiles: a side, not "close by"
   status_hold_fruit(g, lv);
   status_fill(out, g, lv);
