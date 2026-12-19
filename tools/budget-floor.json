@@ -1,5 +1,5 @@
 {
- "total": 2674589,
+ "total": 2674596,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the game record, without its places": 52676,
   "a level x 3": 32499
  },
- "internal": 186173,
+ "internal": 186180,
  "raises": [
   {
    "before": 2496710,
@@ -550,6 +550,16 @@
    ],
    "why": "the realm's set holds a sixth cassette (the rare one): one more slot in the cassette record (a few bytes)",
    "commit": "4ebf39cc9"
+  },
+  {
+   "before": 2674589,
+   "after": 2674596,
+   "rows": [
+    "the total: 2674589 -> 2674596",
+    "the internal rows: 186173 -> 186180"
+   ],
+   "why": "w7-heel-1: partner in the draw list (EXTRA_MAX, 3 lists x 2 bytes) and one more menu row (1 byte): 7 bytes",
+   "commit": "24853b6d8"
   }
  ]
 }
