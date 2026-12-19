@@ -8,7 +8,7 @@ import * as N from "./nursery.mjs";
 import { podsOf } from "./nursery-board.mjs";
 import { squareOf } from "./trait-crops.mjs";
 import { goalOf } from "./goal.mjs";
-import { LOCI, copyValue, resolveCopies } from "../../species/framework/catalogue.mjs";
+import { LOCI, resolveCopies } from "../../species/framework/catalogue.mjs";
 
 export const traitOf = (frame, id) => frame.chapters.flatMap((chapter) => chapter.traits).find((trait) => trait.id === id);
 const copiesAt = (mibi, locus) => mibi.genome.loci[locus] ?? [];

@@ -98,8 +98,12 @@ export function readout(st, sv, spec, a, b, settings, now = Date.now()) {
       const share = landShare(fr, traitOfLocus(fr, P.MARKING), a, b, pairLooks.marking);
       c.each = [share, ...c.each.slice(1)];
     }
-    // the eyes line is the share of young the engine reads as SHOWING the step (goal-block stepShare), not the copies held
-    if (aim.traits[1]?.kind === "scale") c.each = [c.each[0], stepShare(P.EYES, a, b, aim.traits[1].step), ...c.each.slice(2)];
+    // the eyes line counts what it prints: a NAMED look is the share of young that read as it; unnamed, it says the step, so the step
+    if (aim.traits[1]?.kind === "scale") {
+      const fr = frameOf(S.speciesOf(a)), step = aim.traits[1].step;
+      const eyes = pairLooks?.eyes ? landShare(fr, traitOfLocus(fr, P.EYES), a, b, pairLooks.eyes) : stepShare(P.EYES, a, b, step);
+      c.each = [c.each[0], eyes, ...c.each.slice(2)];
+    }
     c.both = c.each.reduce((x, y) => x * y, 1);
     out.chances = aim.traits.map((t, i) => fill(Sg.chanceLine, { trait: i === 0 && pairLooks && !pairLooks.marking ? Sg.aimMarkingAny : traitWords(Sg, aim, t, i, pairLooks), chance: chanceWords(Sg, c.each[i]) }));
     out.both = fill(Sg.chanceLine, { trait: Sg.chanceBoth, chance: chanceWords(Sg, c.both) });
