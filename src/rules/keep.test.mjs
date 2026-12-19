@@ -4,9 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { keep_still } from './keep.mjs';
-import { game_new, game_set_pos, game_set_cell, game_light_spend, game_notes_reset, game_note_add } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_cell, game_light_spend, game_notes_reset, game_note_add, game_here } from '../state/game.mjs';
 import { game_note_top } from '../state/note-say.mjs';
-import { night_met_add } from '../state/night.mjs';
+import { night_met_add, night_fed_add } from '../state/night.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { weather_band_set } from '../state/weather.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
@@ -70,6 +70,20 @@ test('a tell that starts in the place stops the hold', () => {
   keep_still(s.game, s.lv, null, s.i);
   assert.equal(why_of(s.game), KEEP_TELL);
   assert.ok(s.game.spent < 520);
+});
+
+test('a fed late Loika is at her bed when the dusk begins: one keep still near it, and her tell is what comes', () => {
+  const s = scene(7, 500, RT_DUSK);
+  game_here(s.game).cr_late[s.i] = 100;   // a late one keeps her water haunt in the dusk, her bed in its last 20 light
+  night_fed_add(s.game.night, ID);
+  keep_still(s.game, s.lv, null, s.i);
+  assert.equal(why_of(s.game), KEEP_TELL);
+  assert.ok(kinds(s.game).includes(MSG_HAB_TELL));
+  assert.ok(s.game.spent <= 502);
+  const late = scene(7, 500, RT_DUSK);
+  game_here(late.game).cr_late[late.i] = 100;   // not fed: her bed still waits for the dusk's last light
+  keep_still(late.game, late.lv, null, late.i);
+  assert.equal(kinds(late.game).includes(MSG_HAB_TELL), false);
 });
 
 test('the part of day turning stops the hold', () => {

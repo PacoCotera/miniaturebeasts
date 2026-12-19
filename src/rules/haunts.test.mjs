@@ -55,7 +55,7 @@ function tiles_of(sites, hs) {
 
 test('doings: the reference\'s own wary, drive and late of seed 1\'s Loikas 8 and 9 (parity/replays/loikas-s1-c29-walk.json)', () => {
   const d = doings_new();
-  assert.deepEqual(d, { seed: 0, id: 0, wary: 0, drive: 0, late: 0 });
+  assert.deepEqual(d, { seed: 0, id: 0, wary: 0, drive: 0, late: 0, fed: 0 });
   haunts_doings(1, 8, d);
   assert.deepEqual([d.wary, d.drive, d.late], [50, 60, 0]);
   haunts_doings(1, 9, d);
@@ -129,6 +129,11 @@ test('routine: an early one is at water, grass, the third haunt, grass, then her
   assert.deepEqual(parts.map((p) => haunts_slot({ wary: 0, drive: 100, late: 0 }, p)), [SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_GRASS, SLOT_BED, SLOT_BED, SLOT_BED]);
   assert.deepEqual(parts.map((p) => haunts_slot({ wary: 0, drive: 100, late: 50 }, p)), [SLOT_BED, SLOT_WATER, SLOT_BED, SLOT_THIRD, SLOT_WATER, SLOT_BED, SLOT_BED]);
   assert.equal(haunts_slot({ wary: 0, drive: 0, late: 49 }, RT_DAWN), SLOT_WATER);   // 49 is still early
+  const fed_late = { wary: 0, drive: 100, late: 50, fed: 1 };
+  assert.equal(haunts_slot(fed_late, RT_AFTERNOON), SLOT_BED, 'one fed by hand keeps her bed from the afternoon');
+  assert.equal(haunts_slot(fed_late, RT_DUSK), SLOT_BED);
+  assert.equal(haunts_slot(fed_late, RT_MIDDAY), SLOT_BED, 'a late one beds at midday anyway');
+  assert.equal(haunts_slot({ wary: 0, drive: 100, late: 0, fed: 1 }, RT_MIDDAY), SLOT_THIRD, 'her day before the afternoon is as it was');
 });
 
 // -- haunts on day 0 and after nights: from the recordings -------------------------------------------------

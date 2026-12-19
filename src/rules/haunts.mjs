@@ -9,7 +9,7 @@ import {
   SITE_MAX, SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND,
   SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_BED, SLOT_N, SLOT_TAG, NO_SITE, HAUNT_GAP,
   DOING_COPIES, DRIVE_LOW, DRIVE_HIGH, EFF_LOW, EFF_HIGH, CURIOUS_BELOW, HALF_DRAW, WARY_AT, RESTLESS_AT, LATE_AT,
-  NIGHT_TWO_BELOW, BED_CHANGE_BELOW, ROUTINE_EARLY, ROUTINE_LATE, STAND_RING, TILE_KEY,
+  NIGHT_TWO_BELOW, BED_CHANGE_BELOW, ROUTINE_EARLY, ROUTINE_LATE, STAND_RING, TILE_KEY, RT_AFTERNOON, RT_DUSK,
 } from '../data/creatures.mjs';
 import { dice_draw_isisi, dice_draw_isis, dice_draw_isib, dice_draw_isii, dice_draw_isiis, dice_pick_index } from './dice.mjs';
 
@@ -66,7 +66,7 @@ function tag_make(prefix, night, word) {
 // ---------- an individual: her doings, in whole percent ----------
 // The record of one Loika: the realm's seed and her id, which every draw of her haunts is made from, and her three doings.
 export function doings_new() {
-  return { seed: 0, id: 0, wary: 0, drive: 0, late: 0 };
+  return { seed: 0, id: 0, wary: 0, drive: 0, late: 0, fed: 0 };
 }
 
 // Her doings, drawn from the species' pools by her own seed (the realm's seed and her id): two copies of each of the three open doings.
@@ -375,8 +375,10 @@ export function haunts_on(doings, sites, night, hs) {
 
 // ---------- the routine: where she is by part of day ----------
 // The slot she keeps at a routine part of day (RT_*): an early one is up and bedded before the dusk is done, a late one wakes slow and
-// walks to her bed in the dusk.
+// walks to her bed in the dusk. One he fed by hand (`fed`, set by the routine's walk and the habit) was told "be at her bed by dusk": from
+// the afternoon she keeps it, late or not, so she is there when the dusk begins and her tell is the first one he can see.
 export function haunts_slot(doings, rt_part) {
+  if (doings.fed === 1 && (rt_part === RT_AFTERNOON || rt_part === RT_DUSK)) return SLOT_BED;
   return haunts_is_late(doings) ? ROUTINE_LATE[rt_part] : ROUTINE_EARLY[rt_part];
 }
 

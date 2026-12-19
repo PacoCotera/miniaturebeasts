@@ -22,7 +22,7 @@ import {
   WORD_CHECK_TAKE_HER, WORD_BED_SIDE, WORD_BED_BY_DUSK, WORD_BED_NOW, WORD_BED_HERE, WORD_BED_WAIT, WORD_BED_KEEP,
 } from '../data/night-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
-import { WORD_GOAL_FRUIT, WORD_GOAL_FRUIT_SHORT, WORD_GOAL_FRUIT_HERE, TEACH_LONG_MAX } from '../data/diet-words.mjs';
+import { WORD_GOAL_FRUIT, WORD_GOAL_FRUIT_HERE } from '../data/diet-words.mjs';
 import { WORD_DARK_LINE } from '../data/dark-words.mjs';
 import { WORD_PARTNER_COME } from '../data/partner-words.mjs';
 import { lines_wild_forms } from './lines-wild.mjs';
@@ -43,9 +43,7 @@ function goal_fed(st) {
 function goal_fruit(st) {
   if (st.check === CHECK_PICK) return WORD_GOAL_FRUIT_HERE[st.pick_bush === 1 ? 0 : 1];
   const name = loika_name(st.names, st.goal_id);
-  const lead = WORD_GOAL_FRUIT[0] + WORD_WAY[st.goal_way] + WORD_GOAL_FRUIT[1];
-  const long = lead + name + WORD_GOAL_FRUIT[2];
-  return long.length <= TEACH_LONG_MAX ? long : lead + name + WORD_GOAL_FRUIT_SHORT;
+  return WORD_GOAL_FRUIT[0] + WORD_WAY[st.goal_way] + WORD_GOAL_FRUIT[1] + name + WORD_GOAL_FRUIT[2];
 }
 
 // The goal line under the top bar (the reference's goalLine), or empty when there is none to show.
