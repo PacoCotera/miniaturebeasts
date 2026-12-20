@@ -19,7 +19,8 @@ export function face_him(game, i) {
   if (place.cr_x[i] !== game.x) game_cr_face(game, i, Math.sign(game.x - place.cr_x[i]));
 }
 
-// An Untuva is never startled into a run: her step shows no "!" and her flight is to stand and watch (a napper is woken first, rules/notice.mjs).
+// An Untuva is never startled into a run: her step shows no "!" and her flight is to stand and watch (a napper is woken first, see
+// rules/notice.mjs).
 export function unhurried(place, i) {
   return place.cr_sp[i] === SP_UNTUVA ? 1 : 0;
 }
