@@ -289,7 +289,11 @@ export const CREATURE_FLINCH_FRAMES = 1;
 // the drop, then the held stance of a startled one who stands her ground.
 export const CREATURE_ENTRY_AZKON_PLANTED = 140;
 export const CREATURE_PLANTED_FRAMES = 2;
-export const CREATURE_ENTRIES = 142;
+// The Tuikis's tail-ember pictures, after those (signed: slot pixel/tuikis-game/tail-ember-set): the bulb's own day pixels for her idle-0,
+// idle-1, curled-0 and curled-1 frames, shown ungraded over her bulb while she glows at dusk and at night (render/ember.mjs).
+export const CREATURE_ENTRY_TUIKIS_EMBER = 142;
+export const CREATURE_EMBER_FRAMES = 4;
+export const CREATURE_ENTRIES = 146;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops
