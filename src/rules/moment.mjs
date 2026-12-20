@@ -17,9 +17,10 @@ import { SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, MOMENT_CALM, MOM
 import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED, MSG_NAP, MSG_NAP_POD, MSG_NAP_WOKEN, MSG_NAP_STRUCK } from '../data/codes.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
+import { RD_NAPPING } from '../data/round.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { game_here, game_count_moment, game_note_add } from '../state/game.mjs';
-import { night_fed_add, night_is_named } from '../state/night.mjs';
+import { night_fed_add, night_is_named, night_round_of, night_round_set } from '../state/night.mjs';
 import { once_spend } from '../state/once.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { moment_mark, moment_acts_of, moment_count_shed } from '../state/moment.mjs';
@@ -29,6 +30,7 @@ import { piece_tuft_add, tuft_at } from '../state/pieces.mjs';
 import { podw_put, podw_set_id, podw_at } from '../state/hold.mjs';
 import { dice_draw_isii } from './dice.mjs';
 import { free_around } from './stand.mjs';
+import { sight_on_screen, sight_reaches } from './sight.mjs';
 import { hold_mat_add } from './hold.mjs';
 import { bed_told } from './bed.mjs';
 
@@ -165,15 +167,34 @@ export function moment_napping(game, i) {
 }
 
 // A creature that has eaten its meal lies down where it stopped: full for NAP_T actions (drawn curled, rules/wild-curled.mjs), and a line
-// says so. Called as its meal ends (rules/seek.mjs).
-export function moment_nap_start(game, i) {
+// says so. Called as its meal ends (rules/seek.mjs). `round` is 1 for the nap that ends an Untuva's round (rules/round.mjs): its line is
+// said only in his sight, and it leaves a pod only when he sees her wake.
+export function moment_nap_start(game, i, round) {
   const place = game_here(game);
+  const id = place.cr_id[i];
+  const record = night_round_of(game.night, id) & ~RD_NAPPING;
+  night_round_set(game.night, id, round === 1 ? record | RD_NAPPING : record);
   game_cr_state(game, i, ST_FULL, NAP_T);
-  nap_say(game, MSG_NAP, i);
+  if (round !== 1 || in_his_sight(game, i) === 1) nap_say(game, MSG_NAP, i);
+}
+
+// Is the creature on the walk view's screen and in his sight.
+function in_his_sight(game, i) {
+  const place = game_here(game);
+  return sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
+}
+
+// The nap she wakes from was her round's (RD_NAPPING): that is cleared, and 1 is returned.
+function round_nap_end(game, i) {
+  const id = game_here(game).cr_id[i];
+  const record = night_round_of(game.night, id);
+  night_round_set(game.night, id, record & ~RD_NAPPING);
+  return (record & RD_NAPPING) !== 0 ? 1 : 0;
 }
 
 // A nap goes on one action; when its time is up the creature wakes, its pod lies beside it, and it is idle again. Returns 1 when the
-// state took the action, 0 for a creature that is not napping.
+// state took the action, 0 for a creature that is not napping. A round nap lays a pod only when he sees her wake, and that wake is her
+// meal for the pod and the walk's moments (once an expedition, as a fruit's meal is); one he does not see leaves nothing and says nothing.
 export function moment_nap_act(game, level, i) {
   const place = game_here(game);
   if (place.cr_st[i] !== ST_FULL || sp_naps(place.cr_sp[i]) === 0) return 0;
@@ -182,8 +203,11 @@ export function moment_nap_act(game, level, i) {
     game_cr_state(game, i, ST_FULL, left);
     return 1;
   }
+  const round = round_nap_end(game, i);
+  const seen = round === 0 || in_his_sight(game, i) === 1 ? 1 : 0;
+  if (round === 1 && seen === 1) moment_award(game, i, MOMENT_ACT_EAT);
   const had = game.moment.sheds;
-  if (moment_shed_allowed(game, level, i) === 1) moment_shed(game, level, i);
+  if (seen === 1 && moment_shed_allowed(game, level, i) === 1) moment_shed(game, level, i);
   if (game.moment.sheds > had) nap_say(game, MSG_NAP_POD, i);
   game_cr_state(game, i, ST_IDLE, 0);
   game_cr_wet(game, i, 0);
@@ -192,12 +216,14 @@ export function moment_nap_act(game, level, i) {
 
 // His step, or his press into her tile, woke the napping creature: it is alert as for any threat ("!") and leaves no pod; a line says so.
 export function moment_nap_woken(game, i) {
+  round_nap_end(game, i);
   nap_say(game, MSG_NAP_WOKEN, i);
   game_cr_state(game, i, ST_ALERT, ALERT_T);
 }
 
 // A strike near the napping creature woke her: the same wake, and her line says the strike did it and that she stays.
 export function moment_nap_struck(game, i) {
+  round_nap_end(game, i);
   nap_say(game, MSG_NAP_STRUCK, i);
   game_cr_state(game, i, ST_ALERT, ALERT_T);
 }

@@ -29,8 +29,11 @@ const FLAG_NEST = 4;
 const FLAG_ROUTINE = 8;
 const FLAG_DIVES = 16;
 const FLAG_NAMED = 32;
+const FLAG_ROUND = 64;
 // The kinds named one by one at first sight (SPF_NAMED): the Loika, the Tuikis, the Untuva and the Azkon.
 const NAMED = [0, 1, 2, 6];
+// The kinds that keep a round of the place's fruit bushes (SPF_ROUND): the Untuva. Ours, not the reference's (the reference's Untuva wanders).
+const ROUND = [2];
 // The reference keeps no row for it: hideOrFlee tests `c.sp === 1` (index.html f901589 :3607), the Tuikis, as it does for the wet's curl.
 const DIVER = 1;
 
@@ -52,7 +55,7 @@ const rows = SPECIES.map((s, sp) => {
   return {
     hab: s.hab.reduce((m, h) => m | land_bit(h), 0),
     flags: (s.eats ? FLAG_EATS : 0) | (s.drinks ? FLAG_DRINKS : 0) | nest | (routine ? FLAG_ROUTINE : 0) | (sp === DIVER ? FLAG_DIVES : 0)
-      | (NAMED.includes(sp) ? FLAG_NAMED : 0),
+      | (NAMED.includes(sp) ? FLAG_NAMED : 0) | (ROUND.includes(sp) ? FLAG_ROUND : 0),
     pace: routine ? routine.pace : 0,
     creep: s.notice[0],
     walk: s.notice[1],
@@ -93,6 +96,8 @@ const table = [
   'export const SPF_DIVES = ' + FLAG_DIVES + ';',
   '// The kind\'s creatures are named one by one at first sight (a Log row, a label over her).',
   'export const SPF_NAMED = ' + FLAG_NAMED + ';',
+  '// The kind keeps a round of the fruit bushes of its place by the part of day (rules/round.mjs): the Untuva.',
+  'export const SPF_ROUND = ' + FLAG_ROUND + ';',
   '// The flag bits of each kind.',
   'export const SP_FLAGS = Uint8Array.from(' + list('flags') + ');',
   '// Where a quiet settle can happen (SPECIES[sp].settle): never, by a burrow, anywhere, in fog only.',

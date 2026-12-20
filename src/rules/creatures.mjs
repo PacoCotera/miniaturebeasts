@@ -20,7 +20,7 @@ import {
 } from '../data/ease.mjs';
 import { MSG_EASE_SAY } from '../data/codes.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SP_PACE, SP_WANDER_BELOW, SP_LOIKA } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SP_PACE, SP_WANDER_BELOW, SP_LOIKA } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { game_note_say } from '../state/note-say.mjs';
@@ -39,6 +39,8 @@ import { stir_step } from './stir.mjs';
 import { beat_try, beat_ask_new } from './beat.mjs';
 import { calm_world } from './calm.mjs';
 import { seek_start } from './seek.mjs';
+import { round_due, round_beside, round_stand, round_eat } from './round.mjs';
+import { ROUND_PACE_EVERY } from '../data/round.mjs';
 import { moment_finish } from './moment.mjs';
 import { shelter_huddle } from './shelter.mjs';
 import { settle_tick, settle_stays } from './settle.mjs';
@@ -260,11 +262,31 @@ function creature_routine(game, level, i, rt, step) {
   }
 }
 
+// The action of an Untuva whose round has a stop now (rules/round.mjs): beside the bush she stands and eats; else she walks to the tile
+// beside it, one tile every ROUND_PACE_EVERY actions, waiting where she is when every tile beside it is taken. Returns 1 when her action
+// is taken, 0 when she keeps no round at present.
+function creature_round(game, level, i, rt) {
+  const place = game_here(game);
+  const bush = round_due(game, level, i, rt, WORLD.raining);
+  if (bush < 0) return 0;
+  if (round_beside(game, level, i, bush) === 1) {
+    round_eat(game, level, i, rt, bush);
+    return 1;
+  }
+  const target = game.acts % ROUND_PACE_EVERY === 0 ? round_stand(game, level, i, bush) : -1;
+  if (target >= 0) {
+    path_step_toward(game, level, i, target, 1);
+    if (target % TILE_KEY !== place.cr_x[i]) game_cr_face(game, i, Math.sign((target % TILE_KEY) - place.cr_x[i]));
+  }
+  return 1;
+}
+
 // The action of a creature nothing else has taken (the last branch of the reference's creatureTick): an idle one settles or goes for fruit
 // and, when it does neither and is not settling, goes about its own: a routine kind by its haunts, any other by the idle step.
 function creature_idle(game, level, i, rt, step) {
   if (game_here(game).cr_st[i] === ST_IDLE && (settle_tick(game, level, i, WORLD) === 1 || seek_start(game, level, i, WORLD) === 1)) return;
   if (settle_stays(game, i) === 1) return;
+  if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUND) !== 0 && creature_round(game, level, i, rt) === 1) return;
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) !== 0) creature_routine(game, level, i, rt, step);
   else creature_wander(game, level, i);
 }
@@ -294,6 +316,7 @@ function stir_anchor(game, level, i, rt) {
 // tile her routine or her bolt gives her.
 function creature_stir(game, level, i, rt) {
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) === 0) {
+    if (round_due(game, level, i, rt, WORLD.raining) >= 0) return;   // she is on her way to a bush
     stir_step(game, level, i, WORLD, STIR_KEPT);
     return;
   }

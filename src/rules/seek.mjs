@@ -10,7 +10,7 @@ import {
   MOMENT_ACT_EAT,
 } from '../data/creatures.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
-import { SP_FLAGS, SPF_EATS, SPF_DRINKS, SP_MOMENT, MOMENT_MEAL, MOMENT_DIG } from '../data/species.mjs';
+import { SP_FLAGS, SPF_EATS, SPF_DRINKS, SPF_ROUND, SP_MOMENT, MOMENT_MEAL, MOMENT_DIG } from '../data/species.mjs';
 import { MSG_MEAL_EATING, MSG_MEAL_AWAY, MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/codes.mjs';
 import { NOTE_PRI_QUIET, PART_NIGHT } from '../data/day.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
@@ -20,12 +20,14 @@ import { game_note_say } from '../state/note-say.mjs';
 import { sight_on_screen } from './sight.mjs';
 import { fruit_remove } from '../state/fruit.mjs';
 import { cup_full } from '../state/pieces.mjs';
-import { day_part, dew_lies } from '../state/night.mjs';
+import { day_part, dew_lies, night_round_of, night_round_set } from '../state/night.mjs';
+import { RD_OVER } from '../data/round.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
 import { game_cr_state, game_cr_fid, game_cr_face } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { cr_manhattan, cr_step_toward } from './cr-step.mjs';
 import { moment_ate, moment_award, moment_shed_allowed, moment_nap_start } from './moment.mjs';
+import { round_meal_end } from './round.mjs';
 import { where_of } from './where.mjs';
 
 const NO_FRUIT = -1;
@@ -217,7 +219,9 @@ export function seek_act(game, level, i, world) {
   }
 }
 
-// A creature that stands eating: when its time is up it is full if its kind's moment is a meal and it may shed, else idle.
+// A creature that stands eating: when its time is up an Untuva that ate a stop of her round is idle again, or naps after her afternoon's;
+// any other whose kind's moment is a meal naps (a fruit he put down also ends an Untuva's round for the day), and one whose moment is a
+// dig is full if it may shed, else idle.
 export function seek_eat_act(game, level, i) {
   const place = game_here(game);
   const left = place.cr_t[i] - 1;
@@ -225,8 +229,18 @@ export function seek_eat_act(game, level, i) {
     game_cr_state(game, i, ST_EAT, left);
     return;
   }
+  const stop = round_meal_end(game, i);
+  if (stop >= 0) {
+    if (stop === 1) moment_nap_start(game, i, 1);
+    else game_cr_state(game, i, ST_IDLE, 0);
+    return;
+  }
   const moment = SP_MOMENT[place.cr_sp[i]];
-  const full = (moment === MOMENT_MEAL || moment === MOMENT_DIG) && moment_shed_allowed(game, level, i) === 1;
-  if (full && moment === MOMENT_MEAL) moment_nap_start(game, i);
-  else game_cr_state(game, i, full ? ST_FULL : ST_IDLE, 0);
+  if (moment === MOMENT_MEAL) {
+    if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUND) !== 0) night_round_set(game.night, place.cr_id[i], night_round_of(game.night, place.cr_id[i]) | RD_OVER);
+    moment_nap_start(game, i, 0);
+    return;
+  }
+  const full = moment === MOMENT_DIG && moment_shed_allowed(game, level, i) === 1;
+  game_cr_state(game, i, full ? ST_FULL : ST_IDLE, 0);
 }
