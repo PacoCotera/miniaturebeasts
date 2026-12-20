@@ -262,7 +262,7 @@ function not_on_her(inp, out) {
   assert.equal(out.x < x + w && x < out.x + out.w && out.y < y + h && y < out.y + out.h, false, 'not on her picture');
 }
 
-test('the faced one, a box over every place below and above her: the label stands beside her, touching her side, level with her body', () => {
+test('the faced one, a box over every place below and above her: the label stands beside her, level with her body', () => {
   const inp = scene();
   inp.faced = 1;
   // her column and the rows round it are under the box; the place on her right is clear

@@ -222,8 +222,8 @@ function spot_beside(out) {
   return 0;
 }
 
-// The faced label above her head (above the "!" when shown), moved sideways by the least that brings it inside the view and clear of the pawn and
-// the box. A plain box, no pointer.
+// The faced label above her head (above the "!" when shown), moved sideways by the least that brings it inside the view and clear
+// of the pawn and the box. A plain box, no pointer.
 function spot_above(out) {
   const base_x = her.x + (her.w >> 1) - (out.w >> 1);
   for (let try_i = 0; try_i < 2 * (TAG_VIEW_X1 - TAG_VIEW_X0 + 1); try_i++) {
