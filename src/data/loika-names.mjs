@@ -1,6 +1,7 @@
 // The names a wild creature takes at first sight: the Loika's table is the reference's (gen7/haunts.mjs NAMES), in its order; the Tuikis's
-// is the editor's. A name's number is kind * 256 + its place in the kind's table (1 to 44), 0 for none: the Loika is kind 0, so her
-// number is her place plus one. The pod's `name` field and the Station's record carry the number, never the letters. Which name a
+// and the Untuva's are the editor's. A name's number is kind * 256 + its place in the kind's table
+// (1 to 44), 0 for none: the Loika is kind 0, so her number is her place plus one.
+// The pod's `name` field and the Station's record carry the number, never the letters. Which name a
 // creature takes is the realm's seeded order of its kind's table (rules/loika-names.mjs), so each table is the same for every seed.
 export const LOIKA_NAME_COUNT = 44;
 export const LOIKA_NAMES = [
@@ -17,11 +18,19 @@ export const TUIKIS_NAMES = [
   'Rust', 'Scree', 'Shale', 'Shard', 'Sinter', 'Skerry', 'Slate', 'Spark', 'Speck', 'Tallow', 'Thimble', 'Tinder', 'Topaz', 'Whin',
 ];
 
+// The Untuva's names, in the editor's order.
+export const UNTUVA_NAMES = [
+  'Apricot', 'Bap', 'Barley', 'Biscuit', 'Bramble', 'Bun', 'Butter', 'Cloud', 'Cobnut', 'Crumb', 'Curd', 'Damson', 'Dollop', 'Doze', 'Duff',
+  'Felt', 'Fig', 'Fleece', 'Heather', 'Honey', 'Hummock', 'Loaf', 'Lull', 'Medlar', 'Moss', 'Mop', 'Muffin', 'Oat', 'Pear', 'Pippin',
+  'Plum', 'Pudding', 'Quince', 'Rosehip', 'Sloe', 'Snug', 'Suet', 'Thistle', 'Truffle', 'Tuft', 'Tump', 'Tussock', 'Wool', 'Yawn',
+];
+
 // The table of each kind by its number (null for a kind with no table), and the tag the realm's seeded order of that table is drawn with.
 export const NAMES_BY_KIND = [
-  LOIKA_NAMES, TUIKIS_NAMES, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+  LOIKA_NAMES, TUIKIS_NAMES, UNTUVA_NAMES, null, null, null, null, null, null, null, null, null, null, null, null, null,
+  null, null, null, null,
 ];
-export const NAME_TAGS = ['loika-names', 'tuikis-names'];
+export const NAME_TAGS = ['loika-names', 'tuikis-names', 'untuva-names'];
 
 // The name of a number (kind * 256 + place from 1), or 'a Loika' for 0 or a number with no table: the words read her so until she is
 // met (the reference's nameNow is undefined before first sight).
