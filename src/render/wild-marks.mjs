@@ -95,7 +95,8 @@ function flee_line(port, x, y) {
 export function wild_marks_draw(port, sc, i, x, y) {
   const pl = game_here(sc.game);
   if (sc.marks !== null) bubbles_draw(port, sc, i, x, y);
-  if (pl.cr_st[i] === ST_GLOW && pl.cr_sp[i] === SP_TUIKIS && sc.glint !== null) {
+  // sc.ember is 1 when her tail ember was just drawn over her (render/ember.mjs): it takes the glint's place
+  if (pl.cr_st[i] === ST_GLOW && pl.cr_sp[i] === SP_TUIKIS && sc.ember !== 1 && sc.glint !== null) {
     glint_blit(port, sc.glint, x + GLOW_DX, y + GLOW_DY, null);
   }
   if (pl.cr_st[i] !== ST_FLEE || sc.rest === 1) return;

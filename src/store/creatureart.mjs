@@ -13,8 +13,10 @@ import {
   CREATURE_ENTRY_TUIKIS_EAT, CREATURE_ENTRY_TUIKIS_CURL, CREATURE_ENTRY_TUIKIS_DRINK, CREATURE_DRINK_FRAMES,
   CREATURE_ENTRY_RUPAR_EAT, CREATURE_ENTRY_RUPAR_CURL, CREATURE_ENTRY_FLEE, CREATURE_FLEE_FRAMES, CREATURE_ENTRY_TUIKIS_FLEE,
   CREATURE_ENTRY_UNTUVA_FLINCH, CREATURE_FLINCH_FRAMES, CREATURE_ENTRY_AZKON_PLANTED, CREATURE_PLANTED_FRAMES,
+  CREATURE_ENTRY_TUIKIS_EMBER, CREATURE_EMBER_FRAMES,
 } from '../data/creatures.mjs';
 import { PACK_CREATURE } from '../data/pack-file.mjs';
+import { SP_TUIKIS } from '../data/species.mjs';
 import { pack_new, pack_open_n, pack_pic_of, pack_table, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 
 // The extra colours of the pack put on `palette` (768 bytes) at the numbers the baker found free; false when a number is not 1 to 255.
@@ -68,6 +70,7 @@ function pictures_all(pack) {
     tuikis_flee: pictures_of(pack, CREATURE_ENTRY_TUIKIS_FLEE, CREATURE_FLEE_FRAMES, CREATURE_SIZE),
     untuva_flinch: pictures_of(pack, CREATURE_ENTRY_UNTUVA_FLINCH, CREATURE_FLINCH_FRAMES, CREATURE_SIZE),
     azkon_planted: pictures_of(pack, CREATURE_ENTRY_AZKON_PLANTED, CREATURE_PLANTED_FRAMES, CREATURE_SIZE),
+    tuikis_ember: pictures_of(pack, CREATURE_ENTRY_TUIKIS_EMBER, CREATURE_EMBER_FRAMES, CREATURE_SIZE),
     untuva_eat: pictures_of(pack, CREATURE_ENTRY_UNTUVA_EAT, CREATURE_EAT_FRAMES, CREATURE_SIZE),
     untuva_curl: pictures_of(pack, CREATURE_ENTRY_UNTUVA_CURL, CREATURE_CURL_FRAMES, CREATURE_SIZE),
     azkon_curl: pictures_of(pack, CREATURE_ENTRY_AZKON_CURL, CREATURE_CURL_FRAMES, CREATURE_SIZE),
@@ -80,6 +83,17 @@ function pictures_all(pack) {
   };
 }
 
+// The Tuikis's four ember pictures (idle 0, idle 1, curled 0, curled 1) paired with her frames: her idle frames 0 and 3 share the first,
+// 1 and 2 the second, and likewise her curled frames. The four come out of the art once paired.
+function ember_pairs(art) {
+  const first = art.rows[SP_TUIKIS * CREATURE_ROW_N + CREATURE_ROW_FIRST];
+  const [idle_0, idle_1, curl_0, curl_1] = art.tuikis_ember;
+  art.ember_idle = art.frames.map(() => null);
+  [idle_0, idle_1, idle_1, idle_0].forEach((picture, k) => { art.ember_idle[first + k] = picture; });
+  art.ember_curl = [curl_0, curl_1, curl_1, curl_0];
+  delete art.tuikis_ember;
+}
+
 // bytes: the file; palette: the walk art's 768 bytes (red, green, blue for each of 256), to which the extra colours are written. Returns {
 // err, art }: art.rows the kinds' rows (CREATURE_ROWS rows of CREATURE_ROW_N numbers, by `cr_sp`: read them with creature_row_get);
 // art.frames the CREATURE_FRAMES walk pictures and
@@ -89,7 +103,8 @@ function pictures_all(pack) {
 // art.azkon_eat the Azkon's four eat frames, art.rupar_eat and art.rupar_curl the Rupar's four eat and four curled,
 // art.eat her four eat frames, art.alert her two alert frames, art.shake her four shake frames, art.flee her four flee frames,
 // art.tuikis_flee the Tuikis's four flee frames, art.untuva_flinch the Untuva's one flinch frame,
-// art.azkon_planted the Azkon's two planted frames,
+// art.azkon_planted the Azkon's two planted frames, art.ember_idle a list by art.frames of her tail ember (null but for her four idle
+// frames) and art.ember_curl one for each of art.tuikis_curl (render/ember.mjs; the signed set's four pictures, paired with her frames),
 // art.saddled her saddled idle and step, art.saddled_curl her saddled curled frames; art.beats her 17 idle-beat pictures
 // (CREATURE_BEAT_* in data/creatures.mjs name where each beat's frames start);
 // art.loika_top the first row of the Loika that is drawn, the higher of her two idle frames' (the name tag's place above her); art.dusk
@@ -113,6 +128,7 @@ export function creatureart_load(bytes, palette) {
     return out;
   }
   art.loika_top = top[0];
+  ember_pairs(art);
   out.art = art;
   return out;
 }

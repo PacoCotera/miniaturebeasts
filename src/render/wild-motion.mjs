@@ -8,7 +8,7 @@ import {
   CREATURE_EAT_FRAMES, CREATURE_EAT_HEAD_DOWN, CREATURE_DRINK_LOW, CREATURE_DRINK_UP, CREATURE_FLEE_FRAMES,
 } from '../data/creatures.mjs';
 import {
-  WILD_PLANTED_MS, WILD_FLINCH_MS, WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS, WILD_FLEE_MS, WILD_TWEEN_MS,
+  WILD_EMBER_MS, WILD_PLANTED_MS, WILD_FLINCH_MS, WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS, WILD_FLEE_MS, WILD_TWEEN_MS,
 } from '../data/effects.mjs';
 import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
@@ -116,13 +116,17 @@ export function eat_note(fx, slot, eating, now, up) {
   if (!eating) fx.wild_eating &= ~(bit | (bit << UP_BITS));
   else if ((fx.wild_eating & bit) === 0) {
     fx.wild_eating |= bit;
-    if (fx.wild_from_x[slot] === fx.wild_to_x[slot] && fx.wild_from_y[slot] === fx.wild_to_y[slot]) fx.wild_at[slot] = now;
+    if (fx.wild_from_x[slot] === fx.wild_to_x[slot] && fx.wild_from_y[slot] === fx.wild_to_y[slot]) {
+      fx.wild_at[slot] = now;
+      glow_end(fx, slot);
+    }
   }
   if (!eating || up === 0 || (fx.wild_eating & (bit << UP_BITS)) !== 0 || now - fx.wild_at[slot] < DRINK_HOLD_MS) return;
   fx.wild_eating |= bit << UP_BITS;
   fx.wild_from_x[slot] = fx.wild_to_x[slot];
   fx.wild_from_y[slot] = fx.wild_to_y[slot];
   fx.wild_at[slot] = now;
+  glow_end(fx, slot);
 }
 
 // Where the fruit lay that an Azkon eats, one of the eight tiles round her (eat-fruit.mjs near_code, 0 none), a nibble a slot in the two
@@ -175,6 +179,36 @@ export function flinch_note(fx, game, now) {
   fx.flinch_at = now;
 }
 
+// The slot's glow clock, kept like the alert's: she stands still, so her wild_at is when she began to glow (bit s of fx.glow_bits) and
+// then when she stopped (bit s + 16: she sinks). The sink plays once, WILD_EMBER_MS, and the bit is dropped when it is over, or when
+// another clock takes her wild_at first (glow_end: a step, an alert, a meal); one that stops glowing as she steps off does not sink.
+// The bits start clear with each place (wild_sync). One met glowing rises like the rest.
+export function glow_end(fx, slot) {
+  fx.glow_bits &= ~(0x10000 << slot);
+}
+
+export function glow_note(fx, slot, glowing, now) {
+  const bit = 1 << slot;
+  const on = (fx.glow_bits & bit) !== 0;
+  const stands = fx.wild_from_x[slot] === fx.wild_to_x[slot] && fx.wild_from_y[slot] === fx.wild_to_y[slot];
+  if (glowing === on) {
+    if (!glowing && (!stands || now - fx.wild_at[slot] >= WILD_EMBER_MS)) glow_end(fx, slot);   // a step ends the sink too
+    return;
+  }
+  if (glowing) { fx.glow_bits = (fx.glow_bits | bit) & ~(bit << 16); if (stands) fx.wild_at[slot] = now; return; }
+  fx.glow_bits &= ~bit;
+  if (stands) { fx.glow_bits |= bit << 16; fx.wild_at[slot] = now; }
+}
+
+// What her ember shows of her glow: EMBER_GLOWING while she glows, EMBER_SANK after she stopped, else EMBER_QUIET; fx.wild_at is the time.
+export const EMBER_QUIET = 0;
+export const EMBER_GLOWING = 1;
+export const EMBER_SANK = 2;
+export function glow_of(fx, slot) {
+  if ((fx.glow_bits & (1 << slot)) !== 0) return EMBER_GLOWING;
+  return (fx.glow_bits & (0x10000 << slot)) !== 0 ? EMBER_SANK : EMBER_QUIET;
+}
+
 // A creature in ST_WATCH (startled, an Azkon stands her ground) starts her watch clock (fx.watch_at); when it ends, fx.watch_off.
 export function alert_note(fx, slot, st, now) {
   const bit = 1 << slot;
@@ -187,7 +221,7 @@ export function alert_note(fx, slot, st, now) {
   else if ((fx.wild_alerted & bit) === 0) {
     fx.wild_alerted |= bit;
     const stands = fx.wild_from_x[slot] === fx.wild_to_x[slot] && fx.wild_from_y[slot] === fx.wild_to_y[slot];
-    if (stands && !clip_kept(fx, slot, now)) fx.wild_at[slot] = now;
+    if (stands && !clip_kept(fx, slot, now)) { fx.wild_at[slot] = now; glow_end(fx, slot); }
   }
 }
 

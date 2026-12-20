@@ -173,6 +173,7 @@ export const WILD_EAT_MS = 417;   // her eat frames play once through, one each 
 export const WILD_SHAKE_MS = 170;   // her four shake frames change every this many ms, in a loop
 export const WILD_FLINCH_MS = 500;   // her flinch frame is held this long from when a strike is warned near her, then her idle
 export const WILD_PLANTED_MS = 300;   // her setting frame shows this long as she plants herself and as she lets go; the held one between
+export const WILD_EMBER_MS = 600;   // a glowing Tuikis's tail ember rises to full, and sinks back, in this long (dusk, night)
 export const WILD_FLEE_MS = 100;   // her four flee frames change every this many ms, in a loop, while she dashes
 export const WILD_WALK_MS = 85;   // her walk frames change every this many ms: one a half of a step
 export const PAWN_TWEEN_MS = 110;       // the pawn slides to his new tile in this time after a tapped step (the reference's tween of RT.pl)

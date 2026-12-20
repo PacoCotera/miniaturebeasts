@@ -48,7 +48,7 @@ export function walkart_load(bytes) {
     creature_tuikis_drink: null, creature_azkon_eat: null,
     creature_rupar_eat: null, creature_rupar_curl: null,
     creature_alert: null, creature_shake: null, creature_flee: null, creature_tuikis_flee: null, creature_untuva_flinch: null,
-    creature_azkon_planted: null, loika_top: 0,
+    creature_azkon_planted: null, creature_ember_idle: null, creature_ember_curl: null, loika_top: 0,
     creature_dusk: null, creature_night: null,
   };
   return out;

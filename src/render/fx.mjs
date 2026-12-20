@@ -12,7 +12,7 @@ import {
 } from '../data/effects.mjs';
 import {
   wild_motion, wild_steps, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, alert_note, flinch_note, flinch_near,
-  MOTION_BOB, MOTION_SHAKE,
+  glow_note, MOTION_BOB, MOTION_SHAKE,
 } from './wild-motion.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
@@ -20,7 +20,7 @@ import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { PSTRIKE_MS } from '../data/weather.mjs';
 import { RING_HEARD_MS } from '../data/ring.mjs';
-import { CR_MAX, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES, CREATURE_GAME_KINDS } from '../data/creatures.mjs';
+import { CR_MAX, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES, CREATURE_GAME_KINDS, ST_GLOW } from '../data/creatures.mjs';
 import { SP_LOIKA } from '../data/species.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
@@ -52,7 +52,7 @@ export function fx_new() {
     wild_cell: -1,
     wild_eating: 0,   // bit s is set while the creature of slot s eats: her wild_at is then when she began (she stands still)
     watch_at: new Int32Array(CR_MAX), watch_off: new Int32Array(CR_MAX).fill(-1), wild_watching: 0,   // an Azkon's watch (alert_note)
-    flinch_tile: -1, flinch_at: -1,   // the place's warned strike (its tile) and when it was first seen (wild-motion.mjs flinch_note)
+    flinch_tile: -1, flinch_at: -1, glow_bits: 0,   // a warned strike's tile, when seen (flinch_note); glow_bits: bit s glows, s + 16 sinks
     wild_alerted: 0,   // bit s is set while the creature of slot s is alert: her wild_at is then when she stopped (she stands still)
     wild_fruit: [0, 0],   // the tile of the fruit the Azkon of slot s eats, a nibble a slot (wild-motion.mjs)
     curled: 0,   // bit i is set for each creature i of the place that is a Loika asleep at her bed (main-fx.mjs sets it before a draw)
@@ -327,7 +327,7 @@ export function fx_bump_dx(fx, now) {
 }
 
 // ---------- the wild ones alive ----------
-function wild_find(fx, id) {
+export function wild_slot(fx, id) {
   for (let i = 0; i < fx.wild_n; i++) if (fx.wild_id[i] === id) return i;
   return -1;
 }
@@ -336,12 +336,12 @@ function wild_find(fx, id) {
 // creature); a new one stands where she is. With less motion she does not slide. Called after each press and before each draw.
 export function wild_sync(fx, game, now, motion) {
   const pl = game_here(game);
-  if (fx.wild_cell !== game.cell) { fx.wild_cell = game.cell; fx.wild_n = 0; }
+  if (fx.wild_cell !== game.cell) { fx.wild_cell = game.cell; fx.wild_n = 0; fx.glow_bits = 0; }
   flinch_note(fx, game, now);
   for (let i = 0; i < pl.cr_n; i++) {
     const tx = (pl.cr_x[i] + APRON) * TILE;
     const ty = (pl.cr_y[i] + APRON) * TILE;
-    let slot = wild_find(fx, pl.cr_id[i]);
+    let slot = wild_slot(fx, pl.cr_id[i]);
     if (slot < 0) {
       if (fx.wild_n >= CR_MAX) continue;
       slot = fx.wild_n;
@@ -354,7 +354,7 @@ export function wild_sync(fx, game, now, motion) {
       const was = wild_at(fx, slot, now, motion);
       fx.wild_from_x[slot] = was.x; fx.wild_from_y[slot] = was.y; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty; fx.wild_at[slot] = now;
     }
-    alert_note(fx, slot, pl.cr_st[i], now);
+    alert_note(fx, slot, pl.cr_st[i], now); glow_note(fx, slot, pl.cr_st[i] === ST_GLOW, now);
     eat_marks(fx, slot, game, i, now);
   }
 }
@@ -405,13 +405,13 @@ function game_pictures(fx, game, i) {
 
 // When creature i became alert (ms: her wild_at), -1 when she is not.
 function since_alert(fx, game, i) {
-  const slot = wild_find(fx, game_here(game).cr_id[i]);
+  const slot = wild_slot(fx, game_here(game).cr_id[i]);
   return slot < 0 || ((fx.wild_alerted >> slot) & 1) === 0 ? -1 : Math.max(0, fx.wild_at[slot]);
 }
 
 // Sets pose.eat_at (when creature i began to eat, ms; now if not yet) and pose.up (1 on her drink's last action, eat_note's bit 16 up).
 function eat_clock(pose, fx, game, i, now) {
-  const slot = wild_find(fx, game_here(game).cr_id[i]);
+  const slot = wild_slot(fx, game_here(game).cr_id[i]);
   const bits = slot < 0 ? 0 : fx.wild_eating >>> slot;
   pose.eat_at = (bits & 1) === 1 ? fx.wild_at[slot] : now;
   pose.up = (bits >>> 16) & bits & 1; pose.side = pose.ghost = slot < 0 ? 0 : ghost_of(fx, slot); pose.kept = bits & 1;
@@ -441,7 +441,7 @@ export function wild_pose(fx, game, i, now, motion) {
 
 function wild_moved(fx, game, i, now, motion) {
   const pl = game_here(game);
-  const slot = wild_find(fx, pl.cr_id[i]);
+  const slot = wild_slot(fx, pl.cr_id[i]);
   wild.x = (pl.cr_x[i] + APRON) * TILE;
   wild.y = (pl.cr_y[i] + APRON) * TILE;
   wild.step = -1;

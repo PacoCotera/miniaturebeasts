@@ -17,13 +17,13 @@ import {
 import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
 import { wild_marks_draw } from './wild-marks.mjs';
+import { ember_pick, ember_blit, creature_lut } from './ember.mjs';
 import { ground_draw } from './ground.mjs';
 import { world_ground_draw } from './world-ground.mjs';
 import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
 import { light_lamp, light_hero } from './light.mjs';
-import { LEVEL_DUSK, LEVEL_NIGHT } from '../data/day.mjs';
 import { PARTNER_ALERT_FRAME } from '../data/partner.mjs';
 import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
@@ -196,12 +196,6 @@ export function creature_seen(sc, x, y) {
   return dx * dx + dy * dy <= sc.wl.d2 ? 1 : 0;
 }
 
-// The table a wild one is drawn through: the page's own dusk and night tables over its colours (baked with the pictures), none by day.
-function creature_lut(art, light) {
-  if (light.level === LEVEL_DUSK) return art.creature_dusk;
-  return light.level === LEVEL_NIGHT ? art.creature_night : null;
-}
-
 // A wild one as the reference draws it (render/fx.mjs wild_pose): step frame, bob, jiggle, the curled sleeper; marks: wild-marks.mjs.
 // A plain Loika is drawn from her game frames instead (idle four, walk six, sleep four, eat, alert, shake).
 function creature_draw(port, art, sc, i) {
@@ -219,7 +213,9 @@ function creature_draw(port, art, sc, i) {
   const curled = ((sc.fx.curled >> i) & 1) === 1;
   const shown = curled ? curl_art(art, kind, saddled)[pose.curl] : pose_or(art, pose, frame, kind);
   const picture = pic_of(shown, CREATURE_SIZE, CREATURE_SIZE, pose.face < 0);
+  const ember = ember_pick(art, sc, i, picture);   // a glowing Tuikis's tail ember, over her
   port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, picture, creature_lut(art, sc.light));
+  ember_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, ember);
   sc.rest = pose.rest;   // her dash is over: no speed lines
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX + lean.x, pose.y + PAWN_DY + lean.y);
 }
@@ -229,7 +225,7 @@ function partner_draw(port, art, sc) {
   const place = game_here(sc.game), kind = sc.game.dock.mibi_sp[sc.game.partner];
   const frames = creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES);
   if (partner_in_pack(frames) === 0) return;
-  const pose = partner_pose(sc.game, sc.light.level === LEVEL_NIGHT);
+  const pose = partner_pose(sc.game, creature_lut(art, sc.light) === art.creature_night);
   const sliding = pawn_step_frame(sc.fx.pl, sc.now, sc.motion) === 1 || sc.fx.pl.settled === 0;
   const walks = sliding && pose === POSE_IDLE && frames >= 2;
   const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + (walks ? CREATURE_IDLE_FRAMES : 0)];
