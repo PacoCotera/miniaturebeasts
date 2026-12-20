@@ -154,7 +154,7 @@
   {
    "name": "words/loika-names",
    "file": "src/data/loika-names.mjs",
-   "sha256": "26858e6cac4e83f7753025bbe2e58f7c605c2b763a1737b3cb15f775531092a1",
+   "sha256": "88eeee0a4f8d32f2cc6e64bee803229d960d5c96190e295513629561ae1dae43",
    "origin": "game",
    "path": "prototypes/exploration/src/gen7/haunts.mjs",
    "made": "typed",

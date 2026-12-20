@@ -113,13 +113,13 @@ test('feed_name_sight: with no Loika in the place nothing happens, and the kind 
 
 test('feed_name_sight: the first of a kind with no names on a walk is a row of the Log naming its kind, once, and names nobody', () => {
   const g = game_at(20, 20);
-  game_cr_add(g, cr_spec({ id: 8, sp: 2, x: 22, y: 20, drive: 100 }));
-  game_cr_add(g, cr_spec({ id: 9, sp: 2, x: 23, y: 20, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 8, sp: 3, x: 22, y: 20, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 9, sp: 3, x: 23, y: 20, drive: 100 }));
   feed_name_sight(g, R);
   feed_name_sight(g, R);
   assert.equal(g.night.met_n, 0);
   assert.equal(g.book.count, 1);
-  assert.deepEqual([g.book.kind[0], g.book.who[0]], [BOOK_KIND, 2]);
+  assert.deepEqual([g.book.kind[0], g.book.who[0]], [BOOK_KIND, 3]);
 });
 
 test('feed_name_sight: a Tuikis takes a Tuikis name and one Log row; no page counted, no sighting kept, no kind row', () => {
