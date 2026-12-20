@@ -3,8 +3,8 @@
 // beat, shaking (the shake, a full belly, the glow, a habit's shake) she jiggles a pixel left and right, and in the others (alert, huddle,
 // flee, eat, a Tuikis settled) she stands still. Her picture is her idle in all of these but those the art desk painted (see wild_acts).
 import {
-  ST_IDLE, ST_FLEE, ST_FULL, ST_APPROACH, ST_HAB, ST_SHELTER, ST_SEEK, ST_CURL, ST_WATCH, ST_EAT, ST_ALERT, CREATURE_SHAKE_FRAMES,
-  TILE_KEY, STRIKE_STARTLE,
+  ST_IDLE, ST_FLEE, ST_FULL, ST_APPROACH, ST_HAB, ST_SHELTER, ST_SEEK, ST_CURL, ST_WATCH, ST_HUDDLE, ST_EAT, ST_ALERT,
+  CREATURE_SHAKE_FRAMES, TILE_KEY, STRIKE_STARTLE,
   CREATURE_EAT_FRAMES, CREATURE_EAT_HEAD_DOWN, CREATURE_DRINK_LOW, CREATURE_DRINK_UP, CREATURE_FLEE_FRAMES,
 } from '../data/creatures.mjs';
 import {
@@ -208,6 +208,9 @@ export function glow_of(fx, slot) {
   if ((fx.glow_bits & (1 << slot)) !== 0) return EMBER_GLOWING;
   return (fx.glow_bits & (0x10000 << slot)) !== 0 ? EMBER_SANK : EMBER_QUIET;
 }
+
+// The state the watch clock reads: an Azkon planted in rain (ST_HUDDLE) keeps her watch's pose, the rest are as they are.
+export const watch_state = (pl, i) => (pl.cr_sp[i] === SP_AZKON && pl.cr_st[i] === ST_HUDDLE ? ST_WATCH : pl.cr_st[i]);
 
 // A creature in ST_WATCH (startled, an Azkon stands her ground) starts her watch clock (fx.watch_at); when it ends, fx.watch_off.
 export function alert_note(fx, slot, st, now) {

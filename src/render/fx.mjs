@@ -11,7 +11,7 @@ import {
   FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE, WILD_WALK_MS,
 } from '../data/effects.mjs';
 import {
-  wild_motion, wild_steps, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, alert_note, flinch_note, flinch_near,
+  wild_motion, wild_steps, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, alert_note, watch_state, flinch_note, flinch_near,
   glow_note, MOTION_BOB, MOTION_SHAKE,
 } from './wild-motion.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
@@ -354,7 +354,7 @@ export function wild_sync(fx, game, now, motion) {
       const was = wild_at(fx, slot, now, motion);
       fx.wild_from_x[slot] = was.x; fx.wild_from_y[slot] = was.y; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty; fx.wild_at[slot] = now;
     }
-    alert_note(fx, slot, pl.cr_st[i], now); glow_note(fx, slot, pl.cr_st[i] === ST_GLOW, now);
+    alert_note(fx, slot, watch_state(pl, i), now); glow_note(fx, slot, pl.cr_st[i] === ST_GLOW, now);
     eat_marks(fx, slot, game, i, now);
   }
 }

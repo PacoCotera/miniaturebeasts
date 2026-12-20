@@ -5,13 +5,15 @@
 // its kind airs (the Tuliko).
 // A creature that keeps a routine (the Loika, whose SP_WET shakes) is wet in rain wherever she keeps and never runs for shelter; her shake
 // is her habit, not built.
+// The Azkon takes no step in rain: she plants herself where she is (ST_HUDDLE, her held frame) and stays until it ends.
 // Writes only through state/ (game_cr_*).
 import {
-  ST_IDLE, ST_FLEE, ST_DIVE, ST_EAT, ST_SHELTER, ST_HUDDLE, ST_SHAKE, ST_CURL, CURL_SHED_AT, CURL_DONE,
+  ST_IDLE, ST_ALERT, ST_WATCH, ST_APPROACH, ST_SEEK, ST_FLEE, ST_DIVE, ST_EAT, ST_SHELTER, ST_HUDDLE, ST_SHAKE, ST_CURL, CURL_SHED_AT,
+  CURL_DONE,
 } from '../data/creatures.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SP_WET, WET_CURLS, WET_AIRS } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SP_WET, WET_CURLS, WET_AIRS, SP_AZKON } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { level_sheltered } from '../state/level.mjs';
@@ -131,11 +133,26 @@ function rain_stopped(game, i) {
   if (state === ST_CURL || state === ST_SHELTER || state === ST_HUDDLE) game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
 }
 
+// The states an Azkon leaves for her stance when the rain comes: idle, alert, watching, coming to a fruit or the Call, running for cover.
+// A meal, a flight, a dive and the stance itself go on.
+const PLANTS_FROM = (1 << ST_IDLE) | (1 << ST_ALERT) | (1 << ST_WATCH) | (1 << ST_APPROACH) | (1 << ST_SEEK) | (1 << ST_SHELTER);
+
+// In rain an Azkon is wet out of cover and plants herself on her tile (ST_HUDDLE).
+function rain_plants(game, level, i) {
+  const place = game_here(game);
+  if (!is_sheltered(level, place, i)) game_cr_wet(game, i, 1);
+  if (((PLANTS_FROM >> place.cr_st[i]) & 1) === 1) game_cr_state(game, i, ST_HUDDLE, place.cr_t[i]);
+}
+
 // The weather's turn with creature i. Returns 1 when its state took the action (a shake or a curl).
 export function shelter_weather(game, level, i, world) {
   const place = game_here(game);
   if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) !== 0) {
     if (world.raining === 1) game_cr_wet(game, i, 1);
+    return 0;
+  }
+  if (world.raining === 1 && place.cr_sp[i] === SP_AZKON) {
+    rain_plants(game, level, i);
     return 0;
   }
   if (world.raining === 1) return rain_falls(game, level, i);
