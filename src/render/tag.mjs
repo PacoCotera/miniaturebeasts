@@ -190,11 +190,9 @@ function spot_find(out, inp, x0, y0) {
 // pawn, the message box and the view (blocks_fill_faced is in force); else the place above her head, moved sideways into the view.
 // These may cover anything but the pawn and the box. Returns 1 when one is found.
 function spot_last(out, inp, x0, y0) {
-  const half = TILE >> 1;
-  const base_x = x0 + half - (out.w >> 1);
+  const base_x = x0 + (TILE >> 1) - (out.w >> 1);
   const base_py = y0 + FOOT + 1;
-  const reach = TAG_VIEW_Y1 - TAG_VIEW_Y0;
-  for (let d = 0; d <= reach; d++) {
+  for (let d = 0; d <= TAG_VIEW_Y1 - TAG_VIEW_Y0; d++) {
     for (let side = 0; side < 3; side++) {
       out.x = base_x + (side === 1 ? -d : side === 2 ? d : 0);
       out.py = base_py - (side === 0 ? d : 0);
@@ -202,8 +200,12 @@ function spot_last(out, inp, x0, y0) {
       if (spot_clear(out) === 1) return 1;
     }
   }
-  const top = PAWN_DY + inp.art.loika_top;
-  out.py = y0 + top - TAG_MARGIN - TAG_PTR;
+  return spot_above_aside(out, inp, y0, base_x);
+}
+
+// The place above her head, moved sideways by the least that brings it inside the view and clear of the pawn and the box.
+function spot_above_aside(out, inp, y0, base_x) {
+  out.py = y0 + PAWN_DY + inp.art.loika_top - TAG_MARGIN - TAG_PTR;
   out.y = out.py - TAG_H;
   for (let d = 0; d <= TAG_VIEW_X1 - TAG_VIEW_X0; d++) {
     for (let side = 0; side < 2; side++) {
