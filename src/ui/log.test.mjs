@@ -10,7 +10,8 @@ import { game_new, game_set_phase } from '../state/game.mjs';
 import { book_add } from '../state/book.mjs';
 import { night_met_add } from '../state/night.mjs';
 import { TUIKIS_NAMES } from '../data/loika-names.mjs';
-import { log_build, row_text, log_open, log_close, log_key, log_show, log_is_open, log_her, LOG_BACK, LOG_CASE, LOG_HER } from './log.mjs';
+import { log_build, row_text, row_wrap,
+  log_open, log_close, log_key, log_show, log_is_open, log_her, LOG_BACK, LOG_CASE, LOG_HER } from './log.mjs';
 import { screens_fixture, said_since, hud_pieces, page_art } from './screens-fixture.mjs';
 
 const log = screens_fixture();
@@ -56,6 +57,8 @@ test('a met Tuikis reads "You call her <name>." and ✓ opens no page for her', 
   night_met_add(game.night, 200, 256 + 1);   // the first of the Tuikis names
   game.book.who[0] = 200;
   assert.equal(row_text(game, 0), 'A Tuikis keeps to her stones. You call her ' + TUIKIS_NAMES[0] + '.');
+  const lines = ['A Tuikis keeps to her stones.', 'You call her ' + TUIKIS_NAMES[0] + '.'];
+  assert.deepEqual(row_wrap(game, 0, 362, 3), lines, 'the name line starts its own line');
   log_open(game);
   log_key(game, ACT_UP);
   assert.equal(log_key(game, ACT_CONFIRM), 0);
