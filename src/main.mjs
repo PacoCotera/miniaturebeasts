@@ -148,7 +148,8 @@ function world_redraw() {
 
 function view_redraw() {
   view_paint();
-  const world = fx_world(play, pan_active(pan));
+  // An opened save has no camera until its place is drawn, and her page covers that draw: no world then.
+  const world = play.game.cam === null ? 0 : fx_world(play, pan_active(pan));
   const look = {
     cam: world !== 0 ? play.game.cam : null, now: platform_now(), motion: 1 - platform_reduced_motion(), scene, art: loaded.art,
   };
