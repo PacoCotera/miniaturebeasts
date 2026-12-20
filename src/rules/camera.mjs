@@ -67,6 +67,13 @@ export function camera_first_shows(pic_w, pic_h, hero, at) {
   return x * TILE >= cam.x && (x + 1) * TILE <= cam.x + VIEW_W && y * TILE >= cam.y && (y + 1) * TILE <= cam.y + VIEW_H ? 1 : 0;
 }
 
+// The page's camera of the place he has just come into, before the page has drawn it: the first look, followed to where he stands.
+export function camera_arrive(game, level) {
+  const cam = camera_new();
+  camera_follow(cam, (level.grid.width + 2 * APRON) * TILE, (level.grid.height + 2 * APRON) * TILE, game.x + APRON, game.y + APRON);
+  return cam;
+}
+
 // What the page shows now: is the whole of the place's tile (x, y) in the picture, the page's camera (game.cam) followed to where he
 // stands? 1 when the game has none (a rule run without a page asks the walk view's window instead).
 export function camera_shown_has(game, x, y) {

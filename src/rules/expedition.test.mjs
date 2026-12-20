@@ -17,6 +17,14 @@ import { game_new, game_seen_at, game_here, game_set_bare, game_light_spend, gam
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { world_new, world_add, world_slot } from '../state/world.mjs';
+import { game_cr_add, game_cr_made } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
+import { camera_new, camera_follow } from './camera.mjs';
+import { feed_name_sight } from './feed.mjs';
+import { names_order } from './loika-names.mjs';
+import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
+import { SP_N } from '../data/species.mjs';
+import { ID_MAX } from '../data/night.mjs';
 import { night_met_add } from '../state/night.mjs';
 import { status_new } from './status.mjs';
 import { lines_middle, lines_message } from '../ui/lines.mjs';
@@ -567,4 +575,31 @@ test('the start map says the storm from the same first place as the band drawn, 
     said.push(out.storm);
   }
   assert.ok(said.some(x => x > 0) && !said.includes(GAP_NONE));
+});
+
+test('arriving: the naming rule asks the new place\'s picture, not the one he left; a Tuikis off it waits for the draw', () => {
+  const w = world_made([[5, place(8, 8)], [6, place(8, 40)]]);
+  Object.assign(w.realm, { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(SP_N * LOIKA_NAME_COUNT) });
+  names_order(1, w.realm.name_order);
+  const g = started(w);
+  g.cam = camera_new();   // the camera of the place he leaves, a small one: it shows rows the new place's picture does not
+  g.cam.w = 10 * 48;
+  g.cam.h = 10 * 48;
+  g.spent = 0;
+  let guard = 0;
+  while (g.x < 7 && guard++ < 20) expedition_press(g, w, ACT_RIGHT);
+  const there = world_slot(w, 6);
+  const home = g.slot;
+  g.slot = there;
+  game_cr_add(g, cr_spec({ id: 8, sp: 1, x: 3, y: g.y + 6, drive: 100 }));   // six rows below: in sight, not in the picture
+  g.place[there].seen.fill(0xffffffff);
+  game_cr_made(g, there);
+  g.slot = home;
+  expedition_press(g, w, ACT_RIGHT);
+  assert.equal(g.cell, 6);
+  assert.equal(g.night.named[8], 0, 'not named at the arriving press');
+  g.y += 6;   // the press that draws her: the page's camera follows him
+  camera_follow(g.cam, g.cam.w, g.cam.h, g.x + 1, g.y + 1);
+  feed_name_sight(g, w.realm);
+  assert.equal(g.night.named[8], 1, 'named once the picture shows her');
 });
