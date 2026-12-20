@@ -8,7 +8,10 @@ import { ST_IDLE, ST_ALERT, ST_SEEK, ST_EAT, ST_FULL, NAP_T, TILE_KEY, SEEK_KEEP
 import { fruit_add } from '../state/fruit.mjs';
 import { once_has } from '../state/once.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
-import { MSG_NAP_WOKEN, MSG_MEAL_AWAY, MSG_MEAL_EATING, MSG_FED, MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/codes.mjs';
+import { walk_press } from './walk.mjs';
+import { DIR_RIGHT } from '../data/walk.mjs';
+import { MSG_BLOCK_CREATURE, MSG_NAP_WOKEN, MSG_MEAL_AWAY, MSG_MEAL_EATING, MSG_FED } from '../data/codes.mjs';
+import { MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/codes.mjs';
 import { WHERE_SIDE } from '../data/where.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
@@ -159,6 +162,26 @@ test('his step within her notice wakes her napping: she is alert, leaves no pod 
   wait(play, NAP_T + 2);
   assert.equal(play.pl.pod.count, 0);
   assert.equal(play.g.moment.sheds, 0);
+});
+
+test('his press into her tile wakes her napping: the wake line, "!", no pod, and he does not move', () => {
+  const play = meal(1, 5);
+  play.pl.cr_ready[play.i] = 1;
+  play.pl.cr_st[play.i] = ST_FULL;
+  play.pl.cr_t[play.i] = NAP_T;
+  walk_press(play.g, play.lv, DIR_RIGHT);
+  assert.equal(play.pl.cr_st[play.i], ST_ALERT);
+  assert.deepEqual(notes(play).map((n) => n[0]), [MSG_NAP_WOKEN]);
+  assert.equal(play.g.x, HIM_X);
+  wait(play, NAP_T + 2);
+  assert.equal(play.pl.pod.count, 0);
+});
+
+test('a press into an Untuva that is not napping is refused as before', () => {
+  const play = meal(1, 5);
+  walk_press(play.g, play.lv, DIR_RIGHT);
+  assert.equal(play.g.msg_kind, MSG_BLOCK_CREATURE);
+  assert.equal(play.pl.cr_st[play.i], ST_IDLE);
 });
 
 const LOIKA = 0;

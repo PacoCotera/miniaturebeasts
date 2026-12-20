@@ -119,7 +119,6 @@ function react(game, level, i, world) {
   if (state === ST_ALERT) startled_again(game, level, i, world);
   else if (state === ST_FULL && sp_naps(place.cr_sp[i]) === 1) {
     moment_nap_woken(game, i);   // his step wakes a napper: "!", and no pod
-    game_cr_state(game, i, ST_ALERT, ALERT_T);
   } else if (ST_QUIET[state] === 1) game_cr_state(game, i, ST_ALERT, ALERT_T);
   else if (state === ST_APPROACH && place.cr_bold[i] <= BOLD_CURIOUS) game_cr_state(game, i, ST_ALERT, ALERT_T);
 }

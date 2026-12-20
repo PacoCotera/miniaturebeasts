@@ -15,6 +15,7 @@ import { hold_set_mat } from '../state/hold.mjs';
 import { dock_known_add } from '../state/dock.mjs';
 
 const UNTUVA = 2;
+const KIND_EATS_NO_NAP = 3;   // a kind that eats and does not nap
 
 // An Untuva in the realm's list, standing in the middle of an open place.
 function listed() {
@@ -39,8 +40,13 @@ test('the meal and the settle are said once each, the Data when the hold has roo
   const notes = (g) => Array.from({ length: g.note_n }, (_, k) => [g.note_kind[k], g.note_a[k], g.note_b[k], g.note_pri[k]]);
   const play = listed();
   moment_award(play.g, play.i, MOMENT_ACT_EAT);
+  assert.deepEqual(notes(play.g), [], 'an Untuva naps after her meal: her nap line says it, not "ate your fruit"');
+  play.pl.cr_sp[play.i] = KIND_EATS_NO_NAP;
+  play.g.moment.acts[40] = 0;
   moment_award(play.g, play.i, MOMENT_ACT_EAT);
-  assert.deepEqual(notes(play.g), [[MSG_MEAL_ATE, UNTUVA, 0, NOTE_PRI_PLAIN]], 'unknown kind; said once');
+  moment_award(play.g, play.i, MOMENT_ACT_EAT);
+  assert.deepEqual(notes(play.g), [[MSG_MEAL_ATE, KIND_EATS_NO_NAP, 0, NOTE_PRI_PLAIN]], 'unknown kind; said once');
+  play.pl.cr_sp[play.i] = UNTUVA;
   moment_award(play.g, play.i, MOMENT_ACT_SETTLE);
   assert.deepEqual(notes(play.g)[1], [MSG_SETTLED, UNTUVA, 1, NOTE_PRI_PLAIN], 'paid, kind unknown');
   const full = listed();

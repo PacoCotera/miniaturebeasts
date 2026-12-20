@@ -3,7 +3,6 @@
 // says). Joined to their codes by ui/line-table.mjs. Pure: strings in, strings out.
 import {
   WORD_MEAL_EATING, WORD_MEAL_ATE, WORD_MEAL_AWAY, WORD_DREW_EATING, WORD_DREW_AWAY, WORD_WHERE, WORD_SETTLED_PAID, WORD_SETTLED_FULL,
-  WORD_NAP, WORD_NAP_POD, WORD_NAP_WOKEN,
 } from '../data/ease-words.mjs';
 import { WORD_ACT_TAG } from '../data/diet-words.mjs';
 import { WORD_WCR_CREATURE } from '../data/wait-words.mjs';
@@ -12,7 +11,7 @@ import { TAG_FULL } from '../data/diet.mjs';
 
 const KNOWN = 2;   // MSG_SETTLED's b carries the Data paid in its low bit and this flag above it
 
-function kind_name(sp, known) {
+export function kind_name(sp, known) {
   return known === 1 ? WORD_SPECIES[sp] : WORD_WCR_CREATURE;
 }
 
@@ -22,18 +21,6 @@ export function meal_eating_line(st) {
 
 export function meal_ate_line(st) {
   return WORD_MEAL_ATE[0] + kind_name(st.msg_a, st.msg_b) + WORD_MEAL_ATE[1];
-}
-
-export function nap_line(st) {
-  return WORD_NAP[0] + kind_name(st.msg_a, st.msg_b) + WORD_NAP[1];
-}
-
-export function nap_pod_line(st) {
-  return WORD_NAP_POD[0] + kind_name(st.msg_a, st.msg_b) + WORD_NAP_POD[1];
-}
-
-export function nap_woken_line(st) {
-  return WORD_NAP_WOKEN[0] + kind_name(st.msg_a, st.msg_b) + WORD_NAP_WOKEN[1];
 }
 
 export function meal_away_line(st) {

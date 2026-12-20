@@ -28,6 +28,7 @@ import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
 import { front_new, front_at, front_stops, FRONT_SLAB, FRONT_POD, FRONT_FRUIT, FRONT_STONE } from './front.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { partner_follow } from './partner.mjs';
+import { moment_nap_wake_at } from './moment.mjs';
 
 const front = front_new();
 
@@ -108,6 +109,8 @@ function msg_names(game, msg, tx, ty) {
 function walk_refused(game, lv, why, dir) {
   game_emit(game, EV_REFUSED, why, dir);
   if (why === WHY_BLOCKED) {
+    // a press into the tile of a napping creature wakes her: her wake line, not the block's
+    if (moment_nap_wake_at(game, game.x + DIR_DX[dir], game.y + DIR_DY[dir]) === 1) return;
     const msg = block_message(game, lv, game.x + DIR_DX[dir], game.y + DIR_DY[dir]);
     game_set_msg(game, msg, msg_names(game, msg, game.x + DIR_DX[dir], game.y + DIR_DY[dir]), 0);
   } else if (why === WHY_RIM) game_set_msg(game, MSG_BLOCK_ROCK, 0, 0);
