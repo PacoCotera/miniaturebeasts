@@ -178,3 +178,11 @@ test("the room's status words: the expedition still out first, else what the doc
   assert.equal(statusWords({}, true, frame, "Home: 18 Energy, 8 Data").text, "Home: 18 Energy, 8 Data");
   assert.equal(statusWords({}, true, frame, null), null);
 });
+
+test("the article before a kind's name: An before Untuva, Azkon and Igara, A before the others (editor's rule)", async () => {
+  const { fill } = await import("../src/views/words.mjs");
+  const line = (kind) => fill(Sg.aPod, { Art: S.art(kind, true), Kind: kind });
+  for (const k of ["Untuva", "Azkon", "Igara"]) assert.equal(line(k), "An " + k + " pod");
+  for (const k of ["Loika", "Tuikis", "Kilpo"]) assert.equal(line(k), "A " + k + " pod");
+  assert.equal(S.art("untuva"), "an");
+});

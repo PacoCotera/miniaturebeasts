@@ -79,7 +79,8 @@ function cardsOf(species, set, scaled, region, Sg, put) {
 function titleOf(st, card, region, Sg, put) {
   const at = put.title, row = card.row, spec = region.arrival.title, where = S.PLACE_WORD[row.place] ?? "wild";
   const kind = S.cap(frameOf(row.species)?.species.name ?? "");
-  const title = row.kind !== "wild" ? row.title : row.nm ? fill(Sg.namedPod, { name: S.cap(row.nm) }) : fill(Sg.aPod, { Kind: kind });
+  const wildTitle = row.nm ? fill(Sg.namedPod, { name: S.cap(row.nm) }) : fill(Sg.aPod, { Art: S.art(kind, true), Kind: kind });
+  const title = row.kind !== "wild" ? row.title : wildTitle;
   put.text(title, at.left, at.baseline, spec.role, "l");
   const after = at.left + Math.round(title.length * region.chars.M18) + spec.gap, flag = goalReach(st, row) ? spec.mark : null;
   const mark = flag ? { id: flag.id, x: after, y: at.baseline + flag.dy } : null;
