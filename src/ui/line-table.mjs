@@ -32,8 +32,9 @@ import {
 } from '../data/codes.mjs';
 import { WORD_PRINTS_READ } from '../data/prints-words.mjs';
 import {
-  meal_eating_line, meal_ate_line, meal_away_line, drew_eating_line, drew_away_line, settled_line, nap_line, nap_pod_line, nap_woken_line,
+  meal_eating_line, meal_ate_line, meal_away_line, drew_eating_line, drew_away_line, settled_line,
 } from './moment-lines.mjs';
+import { nap_line, nap_pod_line, nap_woken_line } from './lines-wild.mjs';
 import { habit_tell_line, habit_beat_line, habit_lost_line, habit_note_line, ease_say_line } from './habit-lines.mjs';
 import { beat_say_line } from './beat-lines.mjs';
 import { keep_line, keep_bring_line } from './keep-lines.mjs';

@@ -2,7 +2,8 @@
 // Run: node --test src/ui/moment-lines.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { meal_eating_line, meal_ate_line, meal_away_line, settled_line, nap_line, nap_pod_line, nap_woken_line } from './moment-lines.mjs';
+import { meal_eating_line, meal_ate_line, meal_away_line, settled_line } from './moment-lines.mjs';
+import { nap_line, nap_pod_line, nap_woken_line } from './lines-wild.mjs';
 import { UNTUVA_NAMES } from '../data/loika-names.mjs';
 import { WHERE_WATER, WHERE_SIDE } from '../data/where.mjs';
 

@@ -2,11 +2,14 @@
 // f901589, longest first; the screen takes the first that fits). Pure: strings in, strings out. The status record (rules/status.mjs)
 // holds her id and, in `wl`, her stage word, the hearing and stay numbers and the codes of the diet and hint words (rules/wild-line.mjs).
 import { WORD_WILD_KIND } from '../data/words.mjs';
-import { WORD_EASE_STAGE, WORD_HEAR_CREEP, WORD_HEAR_WALK, WORD_STAY } from '../data/ease-words.mjs';
+import {
+  WORD_EASE_STAGE, WORD_HEAR_CREEP, WORD_HEAR_WALK, WORD_STAY, WORD_NAP, WORD_NAP_POD, WORD_NAP_WOKEN, WORD_NAP_WOKEN_NAMED,
+} from '../data/ease-words.mjs';
 import { WORD_DIET, WORD_HINT, WORD_ACT_TAG } from '../data/diet-words.mjs';
 import { DIET_UNKNOWN } from '../data/diet.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
-import { loika_name } from '../data/loika-names.mjs';
+import { loika_name, loika_name_of } from '../data/loika-names.mjs';
+import { kind_name } from './moment-lines.mjs';
 import { habit_card_asleep } from './habit-lines.mjs';
 import { MID } from './text.mjs';
 
@@ -98,4 +101,25 @@ export function lines_wild_forms(st, base) {
     return ease.concat(faced_forms(st, name));
   }
   return (st.wild >= 0 ? [lines_wild(st)] : ease_forms(st, name)).concat(base);
+}
+
+// The name of the napper once she is named (msg_b's bits above the first, her name's number), else ''.
+function nap_name(st) {
+  return st.msg_b > 1 ? loika_name_of(st.msg_b >> 1) : '';
+}
+
+export function nap_line(st) {
+  const name = nap_name(st);
+  return name !== '' ? name + WORD_NAP[1] : WORD_NAP[0] + kind_name(st.msg_a, st.msg_b & 1) + WORD_NAP[1];
+}
+
+export function nap_pod_line(st) {
+  const name = nap_name(st);
+  return name !== '' ? name + WORD_NAP_POD[1] : WORD_NAP_POD[0] + kind_name(st.msg_a, st.msg_b & 1) + WORD_NAP_POD[1];
+}
+
+export function nap_woken_line(st) {
+  const name = nap_name(st);
+  if (name !== '') return WORD_NAP_WOKEN_NAMED + name + WORD_NAP_WOKEN[1];
+  return WORD_NAP_WOKEN[0] + kind_name(st.msg_a, st.msg_b & 1) + WORD_NAP_WOKEN[1];
 }
