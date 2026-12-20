@@ -16,7 +16,8 @@ import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { TILE, APRON, EDGE_M, BAR_H, PAWN_DX, PAWN_DY } from '../data/walk.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
-import { CREATURE_SIZE, ST_ALERT } from '../data/creatures.mjs';
+import { CREATURE_SIZE, ST_ALERT, ST_FULL } from '../data/creatures.mjs';
+import { SP_UNTUVA } from '../data/species.mjs';
 import {
   TAG_H, TAG_PTR, TAG_MARGIN, TAG_SLIDE, TAG_TRY_N, TAG_TRY_DY, TAG_TRY_DX, TAG_VIEW_X0, TAG_VIEW_Y0, TAG_VIEW_X1, TAG_VIEW_Y1,
 } from '../data/look.mjs';
@@ -312,6 +313,28 @@ test('the faced one showing her "!", beside her shut by the box: the label stand
   assert.equal(out.x < x + w && x < out.x + out.w && out.y < y + h && y < out.y + out.h, false, 'not on her picture or her "!"');
   assert.equal(out.ph, 0, 'a plain box, no pointer');
   assert.ok(out.y + out.h <= y, 'above the "!"');
+});
+
+test('the faced napping Untuva, beside her shut by the box: the label stands above the sleep "z", ALERT_H higher, no pointer', () => {
+  const inp = scene();
+  inp.faced = 1;
+  const pl = game_here(inp.sc.game);
+  pl.cr_sp[0] = SP_UNTUVA;
+  pl.cr_st[0] = ST_FULL;
+  inp.msg.x = 0;
+  inp.msg.y = HER_Y + 6;
+  inp.msg.w = 450;
+  inp.msg.h = 200;
+  const { found, out } = ask(inp);
+  assert.equal(found, 1);
+  faced_kept(inp, out);
+  const [x, y, w, h] = her_rect(9);
+  assert.equal(out.x < x + w && x < out.x + out.w && out.y < y + h && y < out.y + out.h, false, 'not on her picture or her "z"');
+  assert.equal(out.ph, 0, 'a plain box, no pointer');
+  assert.ok(out.y + out.h <= y, 'above the "z"');
+  pl.cr_sp[0] = 0;
+  const plain = ask(inp);
+  assert.equal(plain.out.y - out.y, 9, 'a kind that does not nap: the label stands ALERT_H lower');
 });
 
 test('the faced one low in the view, a one line box under her: the label is beside her, she and the box whole, inside the view', () => {

@@ -13,12 +13,13 @@ import {
 import { game_here } from '../state/game.mjs';
 import { strike_warned_tile, strike_stray_tile } from '../state/strike.mjs';
 import { wild_pose } from './fx.mjs';
+import { asleep } from './wild-marks.mjs';
 import { rect } from './blit.mjs';
 import { creature_seen, find_seen, put_seen } from './world.mjs';
 
 const POINTER_W = 2;
 const GAP = 2;                                              // the faced label beside or above her: this far from her picture
-const ALERT_H = 9;                                           // the "!" above her head, when she shows it
+const ALERT_H = 9;                                           // the "!" or the sleep "z" above her head, when she shows it
 const SHIFT = Int8Array.from([0, -4, 4, -8, 8, -12, 12]);    // beside her, level with her body: the shifts to try, nearest first
 const FOOT = Math.max(TILE - 1, PAWN_DY + 33) + TAG_MARGIN;   // the row below her feet and the ring round them
 // The creatures, the pawn, the stones, the fruit, the pods, the warned strike's tile, the stray's tile and the message box.
@@ -247,7 +248,8 @@ export function tag_spot(out, inp) {
   out.w = width;
   out.h = TAG_H;
   out.px = x0 + (TILE >> 1) - 1;
-  const alert = game_here(inp.sc.game).cr_st[inp.self] === ST_ALERT ? ALERT_H : 0;
+  const pl = game_here(inp.sc.game);
+  const alert = pl.cr_st[inp.self] === ST_ALERT || asleep(pl, inp.self) === true ? ALERT_H : 0;
   const her = inp.her;
   her.x = x0 + PAWN_DX;
   her.y = y0 + PAWN_DY - alert;

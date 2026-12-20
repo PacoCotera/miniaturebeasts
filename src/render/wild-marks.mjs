@@ -49,7 +49,7 @@ function takes_fruit_carried(game, pl, i) {
 
 // Asleep in the open: the state rules/moment.mjs calls napping (a kind that naps after her meal, in the full state). A creature only
 // drawn curled (a Tuikis tucked in from the rain, a planted Azkon) is not in it.
-const asleep = (pl, i) => pl.cr_st[i] === ST_FULL && sp_naps(pl.cr_sp[i]) === 1;
+export const asleep = (pl, i) => pl.cr_st[i] === ST_FULL && sp_naps(pl.cr_sp[i]) === 1;
 
 // Which bubble she wears, in the reference's order (bubbleOf, :3641), then the sleep bubble last: any other bubble of today wins.
 // The partner's cue (BUBBLE_PARTNER) has no rule here yet.
