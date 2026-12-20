@@ -3,10 +3,10 @@
 // short lines trailing a creature that flees, on the side she runs from. (x, y) is the corner of her picture, before her bob or her
 // jiggle moves it, so the marks stay put while she bobs.
 import {
-  CREATURE_MOUTH_X, CREATURE_MOUTH_Y, CREATURE_SIZE, ST_ALERT, ST_APPROACH, ST_SEEK, ST_EAT, ST_FLEE, ST_GLOW, ST_SHAKE,
+  CREATURE_MOUTH_X, CREATURE_MOUTH_Y, CREATURE_SIZE, ST_ALERT, ST_APPROACH, ST_SEEK, ST_EAT, ST_FLEE, ST_GLOW, ST_SHAKE, ST_FULL,
 } from '../data/creatures.mjs';
-import { SP_TUIKIS, SP_FLAGS, SPF_EATS, SP_SETTLE, SETTLE_NONE } from '../data/species.mjs';
-import { BUBBLE_NOTICE, BUBBLE_SETTLE, BUBBLE_FRUIT, BUBBLE_CURIOUS } from '../data/effects.mjs';
+import { SP_TUIKIS, SP_FLAGS, SPF_EATS, SP_SETTLE, SETTLE_NONE, sp_naps } from '../data/species.mjs';
+import { BUBBLE_NOTICE, BUBBLE_SETTLE, BUBBLE_FRUIT, BUBBLE_CURIOUS, BUBBLE_SLEEP } from '../data/effects.mjs';
 import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
@@ -47,12 +47,18 @@ function takes_fruit_carried(game, pl, i) {
   return game.carry === 1 && (SP_FLAGS[sp] & SPF_EATS) !== 0 && dock_known_has(game.dock, sp) === 1 && !busy;
 }
 
-// Which bubble she wears, in the reference's order (bubbleOf, :3641). The partner's cue (BUBBLE_PARTNER) has no rule here yet.
+// Asleep in the open: the state rules/moment.mjs calls napping (a kind that naps after her meal, in the full state). A creature only
+// drawn curled (a Tuikis tucked in from the rain, a planted Azkon) is not in it.
+const asleep = (pl, i) => pl.cr_st[i] === ST_FULL && sp_naps(pl.cr_sp[i]) === 1;
+
+// Which bubble she wears, in the reference's order (bubbleOf, :3641), then the sleep bubble last: any other bubble of today wins.
+// The partner's cue (BUBBLE_PARTNER) has no rule here yet.
 function bubble_of(game, pl, i) {
   const by_state = state_bubble(pl.cr_st[i], pl.cr_sp[i]);
   if (by_state !== NO_BUBBLE) return by_state;
   if (takes_fruit_carried(game, pl, i)) return BUBBLE_FRUIT;
-  return SP_SETTLE[pl.cr_sp[i]] !== SETTLE_NONE && pl.cr_calm[i] >= 1 && pl.cr_st[i] !== ST_GLOW ? BUBBLE_SETTLE : NO_BUBBLE;
+  if (SP_SETTLE[pl.cr_sp[i]] !== SETTLE_NONE && pl.cr_calm[i] >= 1 && pl.cr_st[i] !== ST_GLOW) return BUBBLE_SETTLE;
+  return asleep(pl, i) ? BUBBLE_SLEEP : NO_BUBBLE;
 }
 
 // Where the fruit bubble's top left lies for a kind with a mouth point (data/creatures.mjs): centred on her mouth, on the side she faces.

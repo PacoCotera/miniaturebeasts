@@ -15,7 +15,7 @@
 // walk-0..5, sleep-0..3 as signed by the art director; tools/credit-runner/runs/loika-game-frames-4/frames/), her eat frames (eat-0..3;
 // loika-eat-frames-1/sel/), her alert (alert-0..1) and shake (shake-0..3) frames (loika-alert-shake-frames-2/sel/), the Azkon's game
 // frames (idle-0..3, walk-0..5; azkon-game-frames-3/frames/), the Untuva's (untuva-game-frames-1/sel/), her eat frames (eat-0..3;
-// untuva-eat-sleep-frames-1/frames/) and sleep frames (sleep-0..3; untuva-sleep-frames-2/frames/), and the Azkon's sleep frames
+// untuva-eat-sleep-frames-1/frames/) and curled frames (untuva_curl_0..3; untuva-curl-frames-2/frames-d/), and the Azkon's sleep frames
 // (sleep-0..3; azkon-eat-sleep-frames-1/frames/) and the Tuikis's game frames (idle-0..3, walk-0..5;
 // tuikis-game-frames-3/sel/), her eat (eat-0..3) and sleep (sleep-0..3) frames (tuikis-eat-sleep-frames-1/sel/)
 // and the Rupar's game frames (idle-0..3, walk-0..5; rupar-game-frames-2/sel/), her eat (eat-1, eat-2; rupar-eat-frames-2/frames/),
