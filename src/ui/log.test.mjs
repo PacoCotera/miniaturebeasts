@@ -52,12 +52,12 @@ test('✓ opens the wild one a marked entry is about, and does nothing on an ent
   assert.equal(log_key(game, ACT_CONFIRM), 0, 'the second is a feeding, about no one in the page');
 });
 
-test('a met Tuikis reads "You call her <name>." and ✓ opens no page for her', () => {
+test('a met Tuikis reads "You call this one <name>." and ✓ opens no page for her', () => {
   const game = game_with_book(1, 2);
   night_met_add(game.night, 200, 256 + 1);   // the first of the Tuikis names
   game.book.who[0] = 200;
-  assert.equal(row_text(game, 0), 'A Tuikis keeps to her stones. You call her ' + TUIKIS_NAMES[0] + '.');
-  const lines = ['A Tuikis keeps to her stones.', 'You call her ' + TUIKIS_NAMES[0] + '.'];
+  assert.equal(row_text(game, 0), 'A Tuikis keeps to her stones. You call this one ' + TUIKIS_NAMES[0] + '.');
+  const lines = ['A Tuikis keeps to her stones.', 'You call this one ' + TUIKIS_NAMES[0] + '.'];
   assert.deepEqual(row_wrap(game, 0, 362, 3), lines, 'the name line starts its own line');
   log_open(game);
   log_key(game, ACT_UP);

@@ -20,6 +20,13 @@ export function book_met(game, realm, id) {
   book_row(game, realm.land[game.cell], BOOK_MET, id);
 }
 
+// Has a met row of today's expedition been written for creature `id`.
+export function book_has_met(game, id) {
+  const rows = game.book;
+  for (let i = 0; i < rows.count; i++) if (rows.kind[i] === BOOK_MET && rows.who[i] === id && rows.day[i] === game.exp_n) return 1;
+  return 0;
+}
+
 // A kind that keeps no names is met for the first time on this walk, here, now: the Log says why it has none. `sp` goes in the row's `who`.
 export function book_kind(game, realm, sp) {
   book_row(game, realm.land[game.cell], BOOK_KIND, sp);

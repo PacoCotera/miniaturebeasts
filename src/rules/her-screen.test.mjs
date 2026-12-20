@@ -3,10 +3,11 @@
 // Run: node --test src/rules/her-screen.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { her_screen } from './her-screen.mjs';
-import { game_new, game_set_pos, game_set_phase, game_set_cell, game_here } from '../state/game.mjs';
+import { her_screen, tag_screen } from './her-screen.mjs';
+import { game_new, game_set_pos, game_set_phase, game_set_cell, game_here, game_set_facing } from '../state/game.mjs';
 import { json } from '../../parity/start.mjs';
 import { PHASE_PLACE, PHASE_MAP, PHASE_START } from '../data/expedition.mjs';
+import { DIR_RIGHT, DIR_LEFT } from '../data/walk.mjs';
 import { PART_FROM } from '../data/day.mjs';
 import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
 import { game_cr_token } from '../state/creature.mjs';
@@ -131,4 +132,21 @@ test('a place with no Loikas names no one', () => {
   game_set_phase(g, PHASE_PLACE);
   game_set_cell(g, 196, 196);
   assert.equal(her_screen(g), -1);
+});
+
+test('the label is the faced named Untuva\'s, not the Loika\'s the screen names; nobody faced: the Loika\'s', () => {
+  const g = game_new();
+  game_set_phase(g, PHASE_PLACE);
+  game_set_cell(g, 196, 196);
+  game_set_pos(g, 10, 10);
+  g.spent = PART_FROM[1] + 1;
+  game_cr_token(g, 196, cr_spec({ id: 60, x: 5, y: 10, face: 0 }));
+  game_cr_token(g, 196, cr_spec({ id: 61, sp: 2, x: 11, y: 10, face: 0 }));
+  g.night.named[60] = 1;
+  g.night.named[61] = 1;
+  game_set_facing(g, DIR_RIGHT);
+  assert.equal(her_screen(g), 60);
+  assert.equal(tag_screen(g, null, 60), 61, 'faced: her label');
+  game_set_facing(g, DIR_LEFT);
+  assert.equal(tag_screen(g, null, 60), 60, 'nobody faced: the Loika\'s label');
 });
