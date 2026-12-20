@@ -31,7 +31,8 @@ export const WORD_MEAL_ATE = ['The ', ' ate your fruit'];
 export const WORD_NAP = ['The ', ' eats very well, and naps right here. Let her sleep.'];
 export const WORD_NAP_POD = ['The ', ' wakes and trundles on. Her pod lies where she slept.'];
 export const WORD_NAP_WOKEN = ['Your step wakes the ', '. She trundles off, and leaves no pod.'];
-export const WORD_NAP_WOKEN_NAMED = 'Your step wakes ';   // her name goes after it, then WORD_NAP_WOKEN[1]; the other two lines start with her name
+// The same line for a named napper: her name goes after it, then WORD_NAP_WOKEN[1].
+export const WORD_NAP_WOKEN_NAMED = 'Your step wakes ';
 export const WORD_MEAL_AWAY = 'Something ate the fruit ';
 // The same for a kind that drinks at a full dew cup (rules/seek.mjs): the editor's words (design 12-18).
 export const WORD_DREW_EATING = ['The ', ' is drinking the dew'];
