@@ -21,12 +21,20 @@ function rise_refusal(reason, baseline, counts, worse) {
   let added = '';
   try { added = execFileSync('git', ['-C', game_root, 'diff', '--unified=0', 'origin/main...HEAD', '--', 'docs/differences.md'],
     { encoding: 'utf8' }).split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).join('\n'); } catch { /* none */ }
-  if (added === '') return 'docs/differences.md has no added lines on this branch against origin/main: say there why each replay rose';
+  if (added === '') return 'docs/differences.md has no added lines on this branch against origin/main: say there why each rose';
   const says = (text) => new RegExp('(^|[^\\w-])' + text + '(?!\\d)').test(added);
   const missing = worse.map((k) => k + ' ' + (k in baseline ? baseline[k] : 0) + ' to ' + counts[k]).filter((t) => !says(t));
   const total = sum(counts) + ' against ' + sum(baseline);
   if (!says(total)) missing.push(total);
   return missing.length > 0 ? 'docs/differences.md does not say (added lines): ' + missing.join('; ') : null;
+}
+
+// Why `--write` cannot record these counts, or null: a rise is refused unless `--accept-rise "<reason>"` came with it and holds.
+function write_refusal(baseline, counts, worse) {
+  if (worse.length === 0 || Object.keys(baseline).length === 0) return null;
+  if (process.argv[3] !== '--accept-rise') return 'refusing to write a baseline above the old one: ' + worse.join(' ');
+  const why = rise_refusal(process.argv[4], baseline, counts, worse);
+  return why === null ? null : 'refusing to accept the rise: ' + why;
 }
 
 export function ratchet(name, baseline_file, what, counts) {
@@ -36,13 +44,8 @@ export function ratchet(name, baseline_file, what, counts) {
   const better = Object.keys(counts).filter((k) => k in baseline && counts[k] < baseline[k]);
   if (process.argv[2] === '--write') {
     require_rebased(baseline_file);
-    const rise = process.argv[3] === '--accept-rise';
-    if (rise && worse.length > 0 && Object.keys(baseline).length > 0) {
-      const why = rise_refusal(process.argv[4], baseline, counts, worse);
-      if (why !== null) { console.log(name + ': refusing to accept the rise: ' + why); process.exit(1); }
-      console.log(name + ': rise accepted: ' + process.argv[4]);
-    } else if (worse.length > 0 && Object.keys(baseline).length > 0) { console.log(name + ': refusing to write a baseline above the old one: '
-      + worse.join(' ')); process.exit(1); }
+    const why = write_refusal(baseline, counts, worse);
+    if (why !== null) { console.log(name + ': ' + why); process.exit(1); }
     writeFileSync(baseline_file, JSON.stringify(counts, null, 1) + '\n');
     console.log(name + ': baseline written, ' + sum(counts) + ' differing presses');
     process.exit(0);
