@@ -3,6 +3,7 @@
 // than parity/baseline-creatures.json records (tools/ratchet-counts.mjs).
 // usage: node tools/check-creatures.mjs            checks
 //        node tools/check-creatures.mjs --write    records the counts as the new baseline (only ever lower than before: it refuses a rise)
+//        node tools/check-creatures.mjs --write --accept-rise "<reason>"   a rise, once docs/differences.md says why
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';

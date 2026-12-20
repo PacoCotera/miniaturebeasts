@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const game_root = join(dirname(fileURLToPath(import.meta.url)), '..');
+export const game_root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const git = (root, args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 

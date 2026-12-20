@@ -15,7 +15,7 @@ import { FEAT_HOLE } from '../data/pieces.mjs';
 import { SP_FLEE } from '../data/species.mjs';
 
 const TUIKIS = 1;
-const UNTUVA = 2;
+const SHY = 7;   // a kind that runs, with the Untuva's old row (walking range 3, creeping 1, flees 1)
 const key = (x, y) => y * TILE_KEY + x;
 
 // A 20 x 11 place with a hole at each of the tiles named, in that order; him two tiles from the left edge.
@@ -119,7 +119,7 @@ test('in a cave a Tuikis runs, though a hole is beside it', () => {
 
 test('a kind that does not dive runs, though a hole is beside it', () => {
   const s = scene_with([[11, 5]]);
-  const i = wild(s, { id: 40, sp: UNTUVA, x: 10, y: 5, st: ST_ALERT, timer: 0 });
+  const i = wild(s, { id: 40, sp: SHY, x: 10, y: 5, st: ST_ALERT, timer: 0 });
   flight_start(s.g, s.lv, i);
   assert.equal(s.pl.cr_st[i], ST_FLEE);
 });

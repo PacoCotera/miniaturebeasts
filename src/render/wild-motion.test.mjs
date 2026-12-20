@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { wild_motion, wild_steps, MOTION_STILL, MOTION_BOB, MOTION_SHAKE } from './wild-motion.mjs';
 import { fx_new, wild_sync, wild_pose, wild_beat } from './fx.mjs';
-import { game_new, game_here } from '../state/game.mjs';
+import { game_new, game_here, game_set_cell } from '../state/game.mjs';
 import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
 import { game_cr_state, game_cr_calm, game_cr_move } from '../state/creature-turn.mjs';
 import { game_cr_hab_start } from '../state/creature-routine.mjs';
@@ -13,10 +13,13 @@ import {
   ST_IDLE, ST_ALERT, ST_FLEE, ST_EAT, ST_FULL, ST_SHAKE, ST_GLOW, ST_WATCH, ST_HUDDLE, ST_CURL, ST_SEEK,
 } from '../data/creatures.mjs';
 import { HAB_SHAKE, HAB_CALM, HAB_SLEEP } from '../data/habit.mjs';
-import { SP_LOIKA, SP_TUIKIS } from '../data/species.mjs';
+import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA } from '../data/species.mjs';
+import { strike_ps_set, strike_ps_clear } from '../state/strike.mjs';
+import { WILD_FLINCH_MS } from '../data/effects.mjs';
 
-function one(sp, st) {
+function one(sp, st, cell = -1) {
   const g = game_new();
+  if (cell >= 0) game_set_cell(g, cell, 0);
   game_cr_clear(g);
   const i = game_cr_add(g, cr_spec({ id: 3, x: 4, y: 4, sp }));
   game_cr_state(g, i, st, 0);
@@ -104,5 +107,39 @@ test('a Loika or a Tuikis fleeing in ST_FLEE shows her four flee frames, 100 ms 
     game_cr_move(walk.g, 0, 6, 4, 1);
     wild_sync(fx_walk, walk.g, 2000, 1);
     assert.equal(wild_pose(fx_walk, walk.g, 0, 2000, 1).flee, -1, 'a walk is not a dash');
+  }
+});
+
+test('an Untuva flinches WILD_FLINCH_MS when a strike is warned within 3 tiles, then idles; far, asleep, other kind: none', () => {
+  const warn = (g, x, y) => strike_ps_set(g.strike, { cell: g.cell, x, y, at: g.acts + 1, peak: 0 });
+  const near = one(SP_UNTUVA, ST_IDLE, 40);
+  const fx = fx_new();
+  wild_sync(fx, near.g, 0, 1);
+  assert.equal(wild_pose(fx, near.g, 0, 100, 1).flinch, -1, 'no strike warned');
+  warn(near.g, 6, 5);   // two tiles from her (4, 4)
+  wild_sync(fx, near.g, 1000, 1);
+  assert.equal(wild_pose(fx, near.g, 0, 1000, 1).flinch, 0, 'the moment it is warned');
+  assert.equal(wild_pose(fx, near.g, 0, 1000 + WILD_FLINCH_MS - 1, 1).flinch, 0, 'held');
+  assert.equal(wild_pose(fx, near.g, 0, 1000 + WILD_FLINCH_MS, 1).flinch, -1, 'then her idle, though the mark still waits');
+  const keys = new Set();
+  for (let t = 1000; t < 1000 + WILD_FLINCH_MS; t += 7) keys.add(wild_beat(fx, near.g, t, 1));
+  for (let t = 1000 + WILD_FLINCH_MS; t < 4000; t += 7) assert.equal(keys.has(wild_beat(fx, near.g, t, 1)), false, 'redrawn when it ends');
+  assert.equal(wild_pose(fx, near.g, 0, 1100, 0).flinch, -1, 'less motion: none');
+  strike_ps_clear(near.g.strike, near.g.cell);
+  wild_sync(fx, near.g, 5000, 1);
+  warn(near.g, 6, 5);
+  wild_sync(fx, near.g, 6000, 1);
+  assert.equal(wild_pose(fx, near.g, 0, 6000, 1).flinch, 0, 'a second warned strike flinches again');
+  const far = one(SP_UNTUVA, ST_IDLE, 40);
+  warn(far.g, 8, 4);
+  const fx_far = fx_new();
+  wild_sync(fx_far, far.g, 0, 1);
+  assert.equal(wild_pose(fx_far, far.g, 0, 0, 1).flinch, -1, 'four tiles off');
+  for (const [sp, st] of [[SP_UNTUVA, ST_FULL], [SP_UNTUVA, ST_CURL], [SP_LOIKA, ST_IDLE], [SP_TUIKIS, ST_IDLE]]) {
+    const other = one(sp, st, 40);
+    warn(other.g, 5, 4);
+    const fx_other = fx_new();
+    wild_sync(fx_other, other.g, 0, 1);
+    assert.equal(wild_pose(fx_other, other.g, 0, 0, 1).flinch, -1, 'kind ' + sp + ' state ' + st);
   }
 });

@@ -4,6 +4,7 @@
 // (the spent flag, the first-walk rule) match the reference.
 // usage: node tools/check-teach.mjs            checks
 //        node tools/check-teach.mjs --write    records the counts as the new baseline (only ever lower than before: it refuses a rise)
+//        node tools/check-teach.mjs --write --accept-rise "<reason>"   a rise, once docs/differences.md says why
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';

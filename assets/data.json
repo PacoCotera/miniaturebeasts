@@ -5,7 +5,7 @@
   {
    "name": "sound/table",
    "file": "src/data/effects.mjs",
-   "sha256": "3d20bd054e5412b9e624fdb0587e12a2616f0c80e05cb87d5b9e80139b0e8e14",
+   "sha256": "fc5a02ec18fab12a414b1fe5f7b570985be3c1406186937629d5bbbee6dc3b95",
    "origin": "game",
    "path": "prototypes/exploration/src/sound/blips.mjs",
    "made": "typed",
@@ -97,7 +97,7 @@
   {
    "name": "words/ease-words",
    "file": "src/data/ease-words.mjs",
-   "sha256": "d57d3c424aa77ef7ef9e65052847473596e061a680ffabaacda0d8ac438203bd",
+   "sha256": "f6f792120a98a5b867a33ca4d07fdb250406098ad3c3da7d4513ca31d874cf62",
    "origin": "game",
    "path": [
     "prototypes/exploration/index.html",

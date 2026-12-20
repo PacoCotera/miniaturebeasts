@@ -5,7 +5,7 @@
 // A kind that dives (SPF_DIVES) goes into a hole near by when it can instead (rules/dive.mjs).
 import { NO_FLIGHT, ST_FLEE, ST_WATCH, WATCH_T, FLEE_PACE } from '../data/creatures.mjs';
 import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
-import { SP_FLEE, SP_FLAGS, SPF_DIVES, SP_AZKON } from '../data/species.mjs';
+import { SP_FLEE, SP_FLAGS, SPF_DIVES, SP_AZKON, SP_UNTUVA } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_cr_state, game_cr_flight, game_cr_slide, game_cr_face } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
@@ -13,13 +13,24 @@ import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { dive_start } from './dive.mjs';
 
-// The Azkon never runs: where a flight would start she stays on her tile and watches him, facing him, for the watch time.
-// The creature dives if its kind does and a hole is free; else it runs: the row's distance and the actions it takes to cover
-// it, two tiles at a time.
+// The creature faces him.
+export function face_him(game, i) {
+  const place = game_here(game);
+  if (place.cr_x[i] !== game.x) game_cr_face(game, i, Math.sign(game.x - place.cr_x[i]));
+}
+
+// An Untuva is never startled into a run: her step shows no "!" and her flight is to stand and watch (a napper is woken first).
+export function unhurried(place, i) {
+  return place.cr_sp[i] === SP_UNTUVA ? 1 : 0;
+}
+
+// The Azkon and the Untuva never run: where a flight would start they stay on their tile, facing him, and watch for the watch time.
+const stands = (place, i) => (place.cr_sp[i] === SP_AZKON ? 1 : unhurried(place, i));
+
+// The creature dives if its kind does and a hole is free; else it runs: the row's distance, covered two tiles an action.
 export function flight_start(game, level, i) {
-  if (game_here(game).cr_sp[i] === SP_AZKON) {
-    const place = game_here(game);
-    if (place.cr_x[i] !== game.x) game_cr_face(game, i, Math.sign(game.x - place.cr_x[i]));
+  if (stands(game_here(game), i) === 1) {
+    face_him(game, i);
     game_cr_state(game, i, ST_WATCH, WATCH_T);
     return;
   }
