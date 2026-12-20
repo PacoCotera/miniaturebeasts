@@ -2,6 +2,8 @@
 // Pure; the rules never change the realm.
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
+import { SET_SEEDS } from '../data/sets.mjs';
+import { FIRST_START } from '../data/first-start.mjs';
 
 // The cell `dx` columns and `dy` rows from `cell`, or -1 off the map. The one place that says where the map ends.
 export function realm_cell_by(cell, dx, dy) {
@@ -35,6 +37,14 @@ export function realm_cheb(first, second) {
 // reference's placeValid once something is revealed)? A first start's own places are not asked here: they are on the list.
 export function realm_revealed_start(realm, rev, cell) {
   return rev[cell] === 1 && realm.pass[cell] === 1 && realm.island[cell] === 0 ? 1 : 0;
+}
+
+// The cell a new game's start map stands on first: the offered start with the home kinds nearest (data/first-start.mjs, one index per
+// seed of the set); the first of the list for a seed not in it.
+export function realm_first_cell(realm) {
+  const at = SET_SEEDS.indexOf(realm.seed);
+  const i = at >= 0 ? FIRST_START[at] : 0;
+  return realm.start_cell[i < realm.start_n ? i : 0];
 }
 
 // The place of a first start's list a cell is, or -1.

@@ -6,8 +6,8 @@
 # Does NOT run, because each needs a local input a checkout does not hold (they stay in tools/check-all.sh, the gate that
 # push-rewrite.sh runs before every push):
 #   check-words-parity (reads the pinned reference tree), check-creatures and check-teach (read the reference
-#   replays under .scratch), save-pack-test (reads the handover save pack), and the unit tests bake-roam, bake-realm and
-#   place-bare-check (read baked/land, a generated folder the repo does not track).
+#   replays under .scratch), save-pack-test (reads the handover save pack), and the unit tests bake-roam, bake-realm,
+#   first-start and place-bare-check (read baked/land, a generated folder the repo does not track).
 # A change that touches no path of tools/gate-paths.txt runs only check-imports (the lean check); the `browser` check starts the page either way.
 # usage: tools/ci-build.sh <base commit the change is measured from; none or unreadable = the full run>
 t=$(dirname "$0")
@@ -37,7 +37,7 @@ lane check-assets "--row 27"
 lane check-screens
 
 echo "== unit"
-node --test --test-concurrency=4 $(find "$t/../src" "$t" -name '*.test.mjs' ! -name bake-roam.test.mjs ! -name bake-realm.test.mjs ! -name place-bare-check.test.mjs) > "$out" 2>&1 || failed="$failed unit"
+node --test --test-concurrency=4 $(find "$t/../src" "$t" -name '*.test.mjs' ! -name bake-roam.test.mjs ! -name bake-realm.test.mjs ! -name first-start.test.mjs ! -name place-bare-check.test.mjs) > "$out" 2>&1 || failed="$failed unit"
 grep -E '^# (tests|pass|fail)' "$out"
 grep -E '^not ok|^    not ok|^        not ok' "$out" | head -30
 
