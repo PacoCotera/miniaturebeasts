@@ -192,13 +192,13 @@ function spot_find(out, inp, x0, y0) {
 function spot_last(out, inp, x0, y0) {
   const base_x = x0 + (TILE >> 1) - (out.w >> 1);
   const base_py = y0 + FOOT + 1;
-  for (let d = 0; d <= TAG_VIEW_Y1 - TAG_VIEW_Y0; d++) {
-    for (let side = 0; side < 3; side++) {
-      out.x = base_x + (side === 1 ? -d : side === 2 ? d : 0);
-      out.py = base_py - (side === 0 ? d : 0);
-      out.y = out.py + TAG_PTR;
-      if (spot_clear(out) === 1) return 1;
-    }
+  for (let try_i = 0; try_i < 3 * (TAG_VIEW_Y1 - TAG_VIEW_Y0 + 1); try_i++) {
+    const away = Math.floor(try_i / 3);
+    const way = try_i % 3;
+    out.x = base_x + (way === 1 ? -away : way === 2 ? away : 0);
+    out.py = base_py - (way === 0 ? away : 0);
+    out.y = out.py + TAG_PTR;
+    if (spot_clear(out) === 1) return 1;
   }
   return spot_above_aside(out, inp, y0, base_x);
 }
@@ -207,11 +207,10 @@ function spot_last(out, inp, x0, y0) {
 function spot_above_aside(out, inp, y0, base_x) {
   out.py = y0 + PAWN_DY + inp.art.loika_top - TAG_MARGIN - TAG_PTR;
   out.y = out.py - TAG_H;
-  for (let d = 0; d <= TAG_VIEW_X1 - TAG_VIEW_X0; d++) {
-    for (let side = 0; side < 2; side++) {
-      out.x = base_x + (side === 0 ? -d : d);
-      if (spot_clear(out) === 1) return 1;
-    }
+  for (let try_i = 0; try_i < 2 * (TAG_VIEW_X1 - TAG_VIEW_X0 + 1); try_i++) {
+    const away = try_i >> 1;
+    out.x = base_x + ((try_i & 1) === 0 ? -away : away);
+    if (spot_clear(out) === 1) return 1;
   }
   return 0;
 }
