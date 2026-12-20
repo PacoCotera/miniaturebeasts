@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { creatures_tick } from './creatures.mjs';
 import { scene, wild, step_of, GAIT_CREEP, GAIT_WALK } from './wild-scene.test.mjs';
-import { ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_APPROACH, ST_EAT, ALERT_T, APPROACH_T, WATCH_T, TILE_KEY } from '../data/creatures.mjs';
+import { ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_APPROACH, ST_EAT, ST_FULL, ALERT_T, APPROACH_T, WATCH_T, TILE_KEY } from '../data/creatures.mjs';
 
 const TUIKIS = 1;
 const SHY = 7;   // a kind that runs, with the Untuva's old row (walking range 3, creeping 1, flees 1)
@@ -126,6 +126,18 @@ test('an Untuva that is startled again (his Call twice) or shown a strike near h
   const alert = meet(UNTUVA, 3, { st: ST_ALERT, timer: 0, go: 1 });
   creatures_tick(alert.g, alert.lv, 0, step_of(0, GAIT_WALK, { waiting: 1 }));
   assert.deepEqual([alert.pl.cr_st[alert.i], nothing_moves(alert)], [ST_WATCH, [HIM_X + 3, HIM_Y]], 'an alert one that was to go');
+});
+
+test('a strike near a napping Untuva wakes her as his step does (no pod, her line), and she then stands and watches', () => {
+  const strike = step_of(0, GAIT_WALK, { strike: HIM_Y * TILE_KEY + HIM_X + 3, waiting: 1 });
+  const s = meet(UNTUVA, 3, { st: ST_FULL, timer: 5 });
+  const stepped = meet(UNTUVA, 3, { st: ST_FULL, timer: 5 });
+  walk(stepped);
+  creatures_tick(s.g, s.lv, 0, strike);
+  assert.deepEqual([s.pl.cr_st[s.i], s.pl.cr_t[s.i], s.g.msg_n], [stepped.pl.cr_st[stepped.i], stepped.pl.cr_t[stepped.i], stepped.g.msg_n], 'as his step');
+  assert.equal(s.pl.cr_st[s.i], ST_ALERT);
+  for (let k = 0; k < 9 && s.pl.cr_st[s.i] === ST_ALERT; k++) creatures_tick(s.g, s.lv, 0, step_of(0, GAIT_WALK, { waiting: 1 }));
+  assert.deepEqual([s.pl.cr_st[s.i], nothing_moves(s)], [ST_WATCH, [HIM_X + 3, HIM_Y]]);
 });
 
 test('an Untuva goes on with her day: when he stands still her watch ends in idle', () => {
