@@ -257,4 +257,11 @@ The creature ratchet (`parity/baseline-creatures.json`) rose from 1229 to 1363 o
 
 ## The Untuva walks a round (untuva-round-1, untuva-round-2; PR 1240)
 (OWNER 2026-12-19 16:0x, the Untuva life page.) **The reference's** Untuva wanders. **The rewrite's** Untuva, when her place has a fruit bush, walks a round of the bushes, eats beside them and naps after her afternoon stop; a Call makes her look up, not alert (design ruling, PR 1240).
-The creature ratchet (`parity/baseline-creatures.json`) rose from 2343 to 3718 on 2026-12-20 because the Untuva walks a round of fruit bushes, eats beside them and naps after her afternoon stop; a Call makes her look up, not alert (design ruling, PR 1240). Every newly differing press is a round (an Untuva on her round), a look (the Call rider: watch, not alert) or a knock-on (a Loika's way changed by an Untuva standing elsewhere); none is another kind moved by a draw.
+The creature ratchet (`parity/baseline-creatures.json`) rose on 2026-12-20 because the Untuva walks a round of fruit bushes, eats beside them and naps after her afternoon stop; a Call makes her look up, not alert (design ruling, PR 1240). Replay by replay:
+bug-01 0 to 128; bug-11 0 to 127; bug-21 50 to 134; bug-26 23 to 40; bug-28 0 to 55; bug-31 9 to 10; bug-32 26 to 147;
+bug-33 33 to 34; bug-34 14 to 41; bug-35 22 to 35; bug-39 148 to 149; bug-41 42 to 65; bug-43 35 to 36; bug-46 0 to 5;
+bug-49 35 to 143; bug-50 0 to 57; bug-52 81 to 87; loop-21 86 to 87; loop-29 23 to 26; loop-33 0 to 145;
+loop-34 27 to 91; loop-35 2 to 67; loop-39 43 to 100; loop-40 16 to 18; loop-48 91 to 147; loop-49 94 to 148;
+loop-50 149 to 150; loop-51 23 to 87; loop-52 114 to 148; loop-53 98 to 144; loop-54 0 to 1; owner-02 0 to 57;
+owner-03 81 to 87; the total 3718 against 2343.
+Every newly differing press is a round (an Untuva on her round), a look (the Call rider: watch, not alert) or a knock-on (a Loika's way changed by an Untuva standing elsewhere); none is another kind moved by a draw.
