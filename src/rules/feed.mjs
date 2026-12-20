@@ -18,7 +18,7 @@ import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { her_seen_put, her_seen_gone } from '../state/her.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
-import { book_met, book_kind } from './book.mjs';
+import { book_met, book_kind, book_has_met } from './book.mjs';
 import { her_met } from './her.mjs';
 import { names_free } from './loika-names.mjs';
 import { habit_asleep } from './habit.mjs';
@@ -46,6 +46,11 @@ function forget_gone(game) {
     const x = tile & 255, y = tile >> 8;
     if (sight_on_screen(game, x, y) && sight_reaches(game, x, y) && stands_on(pl, id, tile) === 0) her_seen_gone(game.her, id);
   }
+}
+
+// Is creature `i` in the picture the page shows and on a tile he has seen (not under the veil): drawn in the clear.
+function drawn_clear(game, pl, i) {
+  return camera_shown_has(game, pl.cr_x[i], pl.cr_y[i]) === 1 && game_seen_at(game, pl.cr_x[i], pl.cr_y[i]) === 1;
 }
 
 // The reference's nameSeen: creature `i` is on the screen (not `away`) and in sight.
@@ -91,10 +96,20 @@ function name_one(game, realm, i) {
   }
   const routine = (flags & SPF_ROUTINE) !== 0;
   if (id >= ID_MAX || (!routine && pl.cr_hide[i] !== 0)) return;   // a visitor from the next cell is not named
+  if (!routine && !drawn_clear(game, pl, i)) return;   // a kind with no routine is named when she is drawn in the clear
   if (game.night.named[id] || !night_met_add(game.night, id, names_free(realm, game.night, id, game.night.met_n, sp))) return;
   if (routine) game_count_page(game);
-  book_met(game, realm, id);
+  if (routine || herd_row_free(game, pl, sp)) book_met(game, realm, id);
   her_met(game, realm, id);
+}
+
+// A kind with no routine writes one row of the Log for a place and a day: the first of her kind named here today. The others of the
+// herd get their name and label and no row.
+function herd_row_free(game, pl, sp) {
+  for (let j = 0; j < pl.cr_n; j++) {
+    if (pl.cr_sp[j] === sp && pl.cr_id[j] < ID_MAX && game.night.named[pl.cr_id[j]] === 1 && book_has_met(game, pl.cr_id[j])) return 0;
+  }
+  return 1;
 }
 
 // Every creature of the place in sight is named, if she is not yet, and is noted as seen here, now: in the order of the place's list.

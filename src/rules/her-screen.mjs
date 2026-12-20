@@ -69,12 +69,12 @@ export function her_screen(game, lv = null) {
   return followed >= 0 ? followed : nearest_her(game, here, lv);
 }
 
-// The one the label stands over: the Loika the screen names (`her`, 0 or more), else a named one of a kind that keeps no routine, on the
-// tile he faces or the nearest in sight, else -1.
+// The one the label stands over: a named one of a kind that keeps no routine on the tile he faces, else the Loika the screen names
+// (`her`, 0 or more), else the nearest such named one in sight, else -1.
 export function tag_screen(game, lv, her) {
-  if (her >= 0) return her;
-  if (game.phase !== PHASE_PLACE || game.slot < 0) return -1;
+  if (game.phase !== PHASE_PLACE || game.slot < 0) return her;
   const here = game.place[game.slot];
   const faced = faced_her(game, here, game.x + DIR_DX[game.facing], game.y + DIR_DY[game.facing], tagged);
-  return faced >= 0 ? faced : nearest_her(game, here, lv, tagged);
+  if (faced >= 0) return faced;
+  return her >= 0 ? her : nearest_her(game, here, lv, tagged);
 }

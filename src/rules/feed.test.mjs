@@ -129,6 +129,7 @@ test('feed_name_sight: a Tuikis takes a Tuikis name and one Log row; no page cou
   game_cr_add(g, cr_spec({ id: 9, sp: 1, x: 23, y: 20, drive: 100 }));
   game_cr_add(g, cr_spec({ id: 10, sp: 1, x: 24, y: 20, drive: 100 }));
   game_here(g).cr_hide[2] = 1;
+  game_here(g).seen.fill(0xffffffff);
   feed_name_sight(g, R);
   feed_name_sight(g, R);
   assert.equal(g.night.met_n, 2);
@@ -138,14 +139,27 @@ test('feed_name_sight: a Tuikis takes a Tuikis name and one Log row; no page cou
   assert.notEqual(g.night.name_no[8], g.night.name_no[9]);
   assert.equal(g.pages, 0);
   assert.equal(g.her.seen_cell[8], -1);
-  assert.equal(g.book.count, 2);
-  assert.deepEqual([g.book.kind[0], g.book.who[0], g.book.kind[1], g.book.who[1]], [BOOK_MET, 8, BOOK_MET, 9]);
+  assert.equal(g.book.count, 1, 'a herd of one kind in a place writes one row, the first one named');
+  assert.deepEqual([g.book.kind[0], g.book.who[0]], [BOOK_MET, 8]);
+});
+
+test('feed_name_sight: a Tuikis under the veil is not named until her tile is seen; a Loika is named as before', () => {
+  const g = game_at(20, 20);
+  game_cr_add(g, cr_spec({ id: 8, x: 22, y: 20, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 9, sp: 1, x: 23, y: 20, drive: 100 }));
+  feed_name_sight(g, R);
+  assert.equal(g.night.named[8], 1, 'the Loika is named whatever the veil');
+  assert.equal(g.night.named[9], 0, 'the Tuikis under the veil is not');
+  game_here(g).seen[20] = 1 << 23;
+  feed_name_sight(g, R);
+  assert.equal(g.night.named[9], 1);
 });
 
 test('feed_name_sight: a Tuikis and a Loika are named from their own tables, and a Loika is as before', () => {
   const g = game_at(20, 20);
   game_cr_add(g, cr_spec({ id: 8, x: 22, y: 20, drive: 100 }));
   game_cr_add(g, cr_spec({ id: 9, sp: 1, x: 23, y: 20, drive: 100 }));
+  game_here(g).seen.fill(0xffffffff);
   feed_name_sight(g, R);
   assert.equal(g.night.name_no[8] >> 8, 0);
   assert.equal(g.night.name_no[9] >> 8, 1);
