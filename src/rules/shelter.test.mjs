@@ -5,8 +5,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { creatures_tick } from './creatures.mjs';
-import { scene, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';
-import { ST_IDLE, ST_SHELTER, ST_HUDDLE, ST_SHAKE, ST_CURL, ST_FLEE, CURL_DONE } from '../data/creatures.mjs';
+import { scene, wild, step_of, GAIT_CREEP, GAIT_WALK } from './wild-scene.test.mjs';
+import { ST_IDLE, ST_SHELTER, ST_HUDDLE, ST_SHAKE, ST_CURL, ST_FLEE, ST_WATCH, ST_ALERT, ST_APPROACH, ST_SEEK, ST_EAT, TILE_KEY, CURL_DONE } from '../data/creatures.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { weather_band_set } from '../state/weather.mjs';
 
@@ -103,4 +103,52 @@ test('a creature under cover in the rain huddles when it is idle', () => {
   const play = weather(UNTUVA, COVER_X, 1);
   wait(play);
   assert.equal(play.pl.cr_st[play.i], ST_HUDDLE);
+});
+
+const AZKON = 6;
+
+// An Azkon at (10, OPEN_ROW) with a Tuikis beside her, in rain.
+function pair(rain) {
+  const play = weather(AZKON, 10, rain);
+  const tuikis = wild(play, { id: 41, sp: TUIKIS, x: 11, y: OPEN_ROW });
+  play.g.roster.count = 2;
+  play.g.roster.id[1] = 41;
+  return { ...play, tuikis };
+}
+
+test('in rain an Azkon out of cover keeps her tile for 20 actions, wet, while a Tuikis beside her runs; dry again she is idle and wanders', () => {
+  const play = pair(1);
+  for (let k = 0; k < 20; k++) {
+    wait(play);
+    assert.deepEqual([play.pl.cr_x[play.i], play.pl.cr_y[play.i], play.pl.cr_st[play.i]], [10, OPEN_ROW, ST_HUDDLE], 'action ' + k);
+  }
+  assert.equal(play.pl.cr_wet[play.i], 1);
+  assert.equal(play.pl.cr_x[play.tuikis] !== 11, true, 'the Tuikis ran');
+  play.g.weather.band_on = 0;
+  wait(play);
+  assert.equal(play.pl.cr_st[play.i], ST_IDLE);
+  assert.equal(play.pl.cr_wet[play.i], 0);
+  const seen = new Set();
+  for (let k = 0; k < 60; k++) { wait(play); seen.add(play.pl.cr_x[play.i] * 100 + play.pl.cr_y[play.i]); }
+  assert.equal(seen.size > 1, true, 'she wanders again');
+});
+
+test('an Azkon watching, alert or coming to a fruit when the rain starts plants herself; one eating goes on with her meal', () => {
+  for (const st of [ST_WATCH, ST_ALERT, ST_APPROACH, ST_SEEK]) {
+    const play = weather(AZKON, 10, 1);
+    play.pl.cr_st[play.i] = st;
+    wait(play);
+    assert.deepEqual([play.pl.cr_x[play.i], play.pl.cr_st[play.i]], [10, ST_HUDDLE], 'state ' + st);
+  }
+  const eating = weather(AZKON, 10, 1);
+  eating.pl.cr_st[eating.i] = ST_EAT;
+  wait(eating);
+  assert.notEqual(eating.pl.cr_st[eating.i], ST_HUDDLE, 'her meal is not cut short for the rain');
+});
+
+test('a strike beside a planted Azkon in the rain leaves her on her tile', () => {
+  const play = weather(AZKON, 10, 1);
+  wait(play);
+  creatures_tick(play.g, play.lv, 0, step_of(0, GAIT_WALK, { strike: OPEN_ROW * TILE_KEY + 11, waiting: 1 }));
+  assert.deepEqual([play.pl.cr_x[play.i], play.pl.cr_y[play.i]], [10, OPEN_ROW]);
 });

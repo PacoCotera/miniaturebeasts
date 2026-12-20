@@ -179,3 +179,16 @@ test('a startled Azkon shows her setting frame, holds her planted one while she 
     assert.equal(wild_pose(fx_other, other.g, 0, 0, 1).planted, -1, 'kind ' + sp);
   }
 });
+
+test('an Azkon planted in rain (huddle) shows her setting frame, then holds her planted one; less motion: the held frame only', () => {
+  const az = one(SP_AZKON, ST_IDLE);
+  const fx = fx_new();
+  wild_sync(fx, az.g, 0, 1);
+  game_cr_state(az.g, 0, ST_HUDDLE, 0);
+  wild_sync(fx, az.g, 1000, 1);
+  const frame = (t, motion = 1) => wild_pose(fx, az.g, 0, t, motion).planted;
+  assert.equal(frame(1000), 0);
+  assert.equal(frame(1000 + WILD_PLANTED_MS), 1);
+  assert.equal(frame(30000), 1);
+  assert.equal(frame(1000, 0), 1);
+});
