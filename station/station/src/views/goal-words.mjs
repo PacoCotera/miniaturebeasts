@@ -14,9 +14,9 @@ export function statusWords(sv, docked, frame, homeSaid) {
   if (docked && sv?.expOut) return { text: frame.strings.goal.expOut, icons: "", plain: "" };
   return homeSaid ? { text: homeSaid, icons: "", plain: "" } : null;
 }
-// The empty room's nursery plate (no mibi yet): while a pod is on the shelf or growing it says what the foot's middle says (the goal's line); with no pod, null and the plate keeps its own words.
+// The empty room's nursery plate (no mibi yet): while a pod is on the shelf or growing, or a young waits in her capsule, it says what the foot's middle says (the goal's line); with no pod, null and the plate keeps its own words.
 export function podPlateWords(st, sv, settings, docked, frame) {
-  if (!frame || !(st.tray.length || st.bud)) return null;
+  if (!frame || !(st.tray.length || st.bud || S.waitingYoung(st))) return null;
   const g = S.goalKey(st, sv, settings), w = g && goalWords(g, docked, frame);
   return w ? capLine(w.text) : null;
 }
