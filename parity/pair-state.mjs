@@ -4,6 +4,7 @@
 import { names_replay } from '../src/rules/loika-names.mjs';
 import { LOIKA_NAMES, LOIKA_NAME_COUNT } from '../src/data/loika-names.mjs';
 import { ID_MAX } from '../src/data/night.mjs';
+import { SP_N } from '../src/data/species.mjs';
 import { start_names } from './start.mjs';
 
 // The reference's state, as plain data: the place (the cursor's cell on the start map, else the cell he is at), the tile when on foot, the phase, and the names of the
@@ -25,7 +26,7 @@ export const RW_READ = `(() => {
 
 // The names the rewrite gives its met Loikas for `seed`, as { id: name }, or null when the repo holds no list of that seed's Loikas (parity/start.mjs holds seed 1's).
 function rw_names(seed, ids) {
-  const realm = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT) };
+  const realm = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(SP_N * LOIKA_NAME_COUNT) };
   try { start_names(realm, seed); } catch (e) { return null; }
   const n = { met_id: Int16Array.from(ids.map(Number)), met_n: ids.length, name_no: new Uint8Array(ID_MAX) };
   names_replay(realm, n);

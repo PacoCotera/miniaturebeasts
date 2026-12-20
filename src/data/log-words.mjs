@@ -12,7 +12,11 @@ export const WORD_LOG_WAYS = ['north', 'east', 'south', 'west'];   // by FROM_NO
 export const WORD_LOG_THE = 'the ';
 // Why a Loika has a name, and why the other kinds have none (the owner's #204; the editor desk keeps these two lines).
 export const WORD_LOG_MET = ['A Loika keeps her own places. You call her ', '.'];
-export const WORD_LOG_MET_KIND = ['You call her ', '.'];   // a named one of a kind with no routine: the Loika's second half
+// A named one of a kind with no routine: its kind's line by species number (a kind not here has none), then the name line.
+export const WORD_LOG_MET_KIND = [
+  '', 'A Tuikis keeps to her stones. ', 'An Untuva never hurries. ', '', '', '', 'An Azkon stays where she stands. ',
+];
+export const WORD_LOG_CALL = ['You call her ', '.'];
 export const WORD_LOG_KIND = ' move as a herd · you know them by kind';   // after the kind's plural
 export const WORD_LOG_FED = ' took fruit from your hand.';   // after her name: the reference's WORDS.fruit.log
 // The rows a note writes (WORDS.book.habit, .near and .find): "<name>, <what she did>, <range>: <what it said>.", the crept-near

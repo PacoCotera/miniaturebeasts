@@ -55,7 +55,7 @@ test('a met Tuikis reads "You call her <name>." and ✓ opens no page for her', 
   const game = game_with_book(1, 2);
   night_met_add(game.night, 200, 256 + 1);   // the first of the Tuikis names
   game.book.who[0] = 200;
-  assert.equal(row_text(game, 0), 'You call her ' + TUIKIS_NAMES[0] + '.');
+  assert.equal(row_text(game, 0), 'A Tuikis keeps to her stones. You call her ' + TUIKIS_NAMES[0] + '.');
   log_open(game);
   log_key(game, ACT_UP);
   assert.equal(log_key(game, ACT_CONFIRM), 0);

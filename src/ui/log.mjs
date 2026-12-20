@@ -17,7 +17,7 @@ import {
 import { habit_log_line, near_log_line, find_log_line } from './habit-lines.mjs';
 import {
   WORD_LOG_TITLE, WORD_LOG_EMPTY, WORD_LOG_DAY, WORD_LOG_EARLIER, WORD_LOG_MOVES, WORD_LOG_AT_FLAG, WORD_LOG_FROM_FLAG, WORD_LOG_WAYS,
-  WORD_LOG_THE, WORD_LOG_MET, WORD_LOG_MET_KIND, WORD_LOG_KIND, WORD_LOG_FED, WORD_LOG_HER_PAGE, WORD_NEXT_PAGE,
+  WORD_LOG_THE, WORD_LOG_MET, WORD_LOG_MET_KIND, WORD_LOG_CALL, WORD_LOG_KIND, WORD_LOG_FED, WORD_LOG_HER_PAGE, WORD_NEXT_PAGE,
 } from '../data/log-words.mjs';
 import { WORD_CASSETTE_LIES } from '../data/cassette-words.mjs';
 import { WORD_HER_COUNT } from '../data/her-words.mjs';
@@ -160,8 +160,9 @@ export function row_text(game, i) {
   const kind = game.book.kind[i];
   const name = loika_name(game.night.name_no, game.book.who[i]);
   if (kind === BOOK_MET) {
-    const words = night_is_routine(game.night, game.book.who[i]) === 1 ? WORD_LOG_MET : WORD_LOG_MET_KIND;
-    return words[0] + name + words[1];
+    if (night_is_routine(game.night, game.book.who[i]) === 1) return WORD_LOG_MET[0] + name + WORD_LOG_MET[1];
+    const line = WORD_LOG_MET_KIND[game.night.name_no[game.book.who[i]] >> 8] ?? '';
+    return line + WORD_LOG_CALL[0] + name + WORD_LOG_CALL[1];
   }
   if (kind === BOOK_LIES) return WORD_CASSETTE_LIES[0] + name + WORD_CASSETTE_LIES[1] + '.';
   if (kind === BOOK_KIND) return kinds_name(game.book.who[i]) + WORD_LOG_KIND;

@@ -163,7 +163,7 @@
   {
    "name": "words/log-words",
    "file": "src/data/log-words.mjs",
-   "sha256": "5f27a8039efbf6736b99261c80b299b844f228eccf9aac901ad366bbc98beae9",
+   "sha256": "6192e7d6c961133f050ffa4834dd1f63c0fc0ac472f5c07225f69ea2be4eefd9",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
