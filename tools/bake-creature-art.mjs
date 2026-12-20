@@ -9,8 +9,7 @@
 //   node tools/bake-creature-art.mjs --ref <tree> --beats <folder> --frames <folder> --eat <folder> --poses <folder> --azkon <folder>
 //     --azkon-mini <folder> --untuva <folder> --tuikis <folder> --rupar <folder> --untuva-eat <folder> --untuva-sleep <folder>
 //     --tuikis-eat-sleep <folder> --rupar-eat <folder> --rupar-sleep <folder> --rupar-mini <folder>
-//     --azkon-sleep <folder>
-//     --azkon-eat <folder> --azkon-planted <folder>
+//     --azkon-sleep <folder> --azkon-eat <folder> --azkon-planted <folder>
 //   write assets/creature/; add --check to bake again and compare with the files
 // <tree> is the reference's tree, the first <folder> the pixel desk's marks folder of the beats, then the Loika's game frames (idle-0..3,
 // walk-0..5, sleep-0..3 as signed by the art director; tools/credit-runner/runs/loika-game-frames-4/frames/), her eat frames (eat-0..3;
@@ -42,9 +41,8 @@ import {
 } from './bake-rupar-frames.mjs';
 import {
   AZKON_FRAMES, AZKON_FOLDER, AZKON_MINI, AZKON_MINI_FOLDER, AZKON_SLEEP_FRAMES, AZKON_SLEEP_FOLDER, AZKON_EAT_FRAMES, AZKON_EAT_FOLDER,
-  AZKON_PLANTED_FRAMES, AZKON_PLANTED_FOLDER,
   UNTUVA_FRAMES, UNTUVA_FOLDER, UNTUVA_FLINCH_FRAMES, UNTUVA_FLINCH_FOLDER, UNTUVA_EAT_FRAMES, UNTUVA_SLEEP_FRAMES,
-  UNTUVA_EAT_FOLDER, UNTUVA_SLEEP_FOLDER,
+  UNTUVA_EAT_FOLDER, UNTUVA_SLEEP_FOLDER, AZKON_PLANTED_FRAMES, AZKON_PLANTED_FOLDER,
 } from './bake-azkon-untuva-frames.mjs';
 
 const SIZE = 32;
@@ -216,7 +214,6 @@ const rupar_files = RUPAR_FRAMES.map((frame) => game_file(frame, options.rupar, 
 const rupar_eat_files = RUPAR_EAT_FRAMES.map((frame) => game_file(frame, options.rupar_eat, rupar_kind.frames[0]));
 const rupar_sleep_files = RUPAR_SLEEP_FRAMES.map((frame) => game_file(frame, options.rupar_sleep, rupar_kind.frames[0]));
 const untuva_flinch_files = UNTUVA_FLINCH_FRAMES.map((frame) => game_file(frame, options.untuva_flinch, untuva_kind.frames[0]));
-const azkon_planted_files = AZKON_PLANTED_FRAMES.map((frame) => game_file(frame, options.azkon_planted, azkon_kind.frames[0]));
 const untuva_eat_files = UNTUVA_EAT_FRAMES.map((frame) => game_file(frame, options.untuva_eat, untuva_kind.frames[0]));
 const untuva_sleep_files = UNTUVA_SLEEP_FRAMES.map((frame) => game_file(frame, options.untuva_sleep, untuva_kind.frames[0]));
 const azkon_files = AZKON_FRAMES.map((frame) => game_file(frame, options.azkon, azkon_kind.frames[0]));
@@ -456,7 +453,8 @@ const curl_made = [
   ...game_of('flee-').map((frame, i) => game_row(frame, 'loika_flee_' + i, FLEE_FOLDER)),
   ...tuikis_flee_files.map((frame, i) => game_row(frame, 'tuikis_flee_' + i, TUIKIS_FLEE_FOLDER)),
   ...untuva_flinch_files.map((frame, i) => game_row(frame, 'untuva_flinch_' + i, UNTUVA_FLINCH_FOLDER)),
-  ...azkon_planted_files.map((frame, i) => game_row(frame, 'azkon_planted_' + i, AZKON_PLANTED_FOLDER)),
+  ...AZKON_PLANTED_FRAMES.map((frame, i) => game_row(game_file(frame, options.azkon_planted, azkon_kind.frames[0]), 'azkon_planted_' + i,
+    AZKON_PLANTED_FOLDER)),
   ...untuva_eat_files.map((frame, i) => game_row(frame, 'untuva_eat_' + i, UNTUVA_EAT_FOLDER)),
   ...untuva_sleep_files.map((frame, i) => game_row(frame, 'untuva_curl_' + i, UNTUVA_SLEEP_FOLDER)),
   ...azkon_sleep_files.map((frame, i) => game_row(frame, 'azkon_curl_' + i, AZKON_SLEEP_FOLDER)),

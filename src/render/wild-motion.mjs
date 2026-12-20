@@ -175,17 +175,14 @@ export function flinch_note(fx, game, now) {
   fx.flinch_at = now;
 }
 
-// An Azkon who watches (ST_WATCH, startled, she stands her ground) starts her watch clock (fx.watch_at); when it ends, fx.watch_off.
-export function watch_note(fx, slot, pl, i, now) {
-  const watching = pl.cr_sp[i] === SP_AZKON && pl.cr_st[i] === ST_WATCH ? 1 : 0;
-  const was = (fx.wild_watching >> slot) & 1;
-  if (watching === was) return;
-  fx.wild_watching ^= 1 << slot;
-  if (watching === 1) { fx.watch_at[slot] = now; fx.watch_off[slot] = -1; } else fx.watch_off[slot] = now;
-}
-
-export function alert_note(fx, slot, alert, now) {
+// A creature in ST_WATCH (startled, an Azkon stands her ground) starts her watch clock (fx.watch_at); when it ends, fx.watch_off.
+export function alert_note(fx, slot, st, now) {
   const bit = 1 << slot;
+  const alert = st === ST_ALERT;
+  if ((st === ST_WATCH ? 1 : 0) !== ((fx.wild_watching >> slot) & 1)) {
+    fx.wild_watching ^= bit;
+    if (st === ST_WATCH) { fx.watch_at[slot] = now; fx.watch_off[slot] = -1; } else fx.watch_off[slot] = now;
+  }
   if (!alert) fx.wild_alerted &= ~bit;
   else if ((fx.wild_alerted & bit) === 0) {
     fx.wild_alerted |= bit;
