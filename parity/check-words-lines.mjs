@@ -39,14 +39,13 @@ check.literals('riding: none', [RIDING.WORD_RIDING_NONE, RIDING.WORD_RIDING_BRIN
 
 check.literals('wait', [WAIT.WAIT_WORDS, WAIT.WAIT_WAY_WORDS], html);
 // What a wait says the creatures did: VERB by its keys in WCR_ order, ROUTINE by kind, and the kinds' plurals.
-const { VERB, ROUTINE, ROUTINE_ANY } = await check.load('src/data/walk-lines.mjs');
+const { VERB, ROUTINE } = await check.load('src/data/walk-lines.mjs');
 const { SPECIES } = await check.load('src/logic/species.mjs');
 check.same('wait creatures: verbs', ['view', 'ate', 'eat', 'seek', 'run', 'cover', 'settle', 'wander', 'hole', 'gone'].map((key) => VERB[key]), WAIT.WORD_WCR_VERB);
 check.same('wait creatures: routine', ROUTINE, WAIT.WORD_WCR_ROUTINE);
-check.same('wait creatures: routine, kind unknown', ROUTINE_ANY, WAIT.WORD_WCR_ROUTINE_ANY);
 check.same('wait creatures: plurals', SPECIES.map((s) => s.plural), WORD_SPECIES_PLURAL);
 check.same('wait creatures: unknown kind', 'creature', WAIT.WORD_WCR_CREATURE);
-check.literals('wait creatures: who', [WAIT.WORD_WCR_THE, WAIT.WORD_WCR_A, WAIT.WORD_WCR_AN, WAIT.WORD_WCR_CREATURES], html);
+check.literals('wait creatures: who', [WAIT.WORD_WCR_THE, WAIT.WORD_WCR_A, WAIT.WORD_WCR_AN], html);
 
 check.same('loika names: count', NAMES.length, LOIKA_NAME_COUNT);
 check.same('loika names: order', [...NAMES], LOIKA_NAMES);

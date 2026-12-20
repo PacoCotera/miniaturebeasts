@@ -18,6 +18,7 @@ import { grid_holds } from '../state/grid.mjs';
 import { level_kind, level_walks, level_piece_at } from '../state/level.mjs';
 import { seen_is_seen, seen_next_door } from './seen.mjs';
 import { wait_light } from './wait.mjs';
+import { in_view } from './wait-creatures.mjs';
 import { idle_lead } from './idle-lead.mjs';
 import { beat_here, beat_way } from './idle-beat.mjs';
 import { first_walk } from './first-walk.mjs';
@@ -171,6 +172,16 @@ export function idle_bare_check(lv, fx, fy) {
   return lv.grid.press[i] === 0 && level_kind(lv, i) !== T_TRUNK ? CHECK_PRESS_DIM : CHECK_NONE;
 }
 
+// Whether a creature of any kind stands on the tile (fx, fy) in front, not hiding and in his sight: he faces her, so the check keeps still
+// and does not turn him to another thing.
+function creature_faced(game, fx, fy) {
+  const place = game_here(game);
+  for (let i = 0; i < place.cr_n; i++) {
+    if (place.cr_x[i] === fx && place.cr_y[i] === fy && in_view(game, place, i) === 1) return 1;
+  }
+  return 0;
+}
+
 // What the check button is on the tile (fx, fy) in front when nothing stands there to act on (or a bush with no fruit, or a blocked tile
 // with no words of its own): a CHECK_ code, CHECK_NONE where the reference's word is another step's. With fruit in the hand it is the
 // fruit's ("Put down the fruit"), which is not built.
@@ -179,6 +190,8 @@ export function idle_check(game, world, lv, fx, fy) {
   if (soft !== CHECK_NONE) return soft;   // mud, scree and a bank say what they need whatever is in the hand
   if (game.carry) return fruit_check(game, lv, fx, fy);
   if (!front_plain(game, lv, fx, fy)) return CHECK_NONE;
+  // the creature he faces comes first; what lies beside him is read by turning to it
+  if (creature_faced(game, fx, fy)) return CHECK_STILL;
   target_next(game, world, lv);
   if (target.kind !== TARGET_NONE && idle_face_of(game.x, game.y, target.x, target.y) !== game.facing) {
     return target_check();

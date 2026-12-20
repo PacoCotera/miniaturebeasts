@@ -6,19 +6,26 @@ import { idle_way_of, idle_face_of } from './idle-way.mjs';
 import { idle_way } from './idle.mjs';
 import { finds_action } from './finds.mjs';
 import { press_action } from './press.mjs';
-import { game_new, game_set_pos, game_set_facing, game_set_carry, game_here } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_cell, game_set_facing, game_set_carry, game_here } from '../state/game.mjs';
 import { podw_put } from '../state/hold.mjs';
+import { game_cr_add } from '../state/creature.mjs';
+import { game_cr_move, game_cr_hide, game_cr_state } from '../state/creature-turn.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
+import { wild_line_new, wild_line_fill } from './wild-line.mjs';
+import { ST_HIDDEN, ST_IDLE } from '../data/creatures.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { HOW_SLAB } from '../data/hold.mjs';
-import { FEAT_CUP } from '../data/pieces.mjs';
+import { FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { COST_WAIT } from '../data/day.mjs';
+import { CHECK_FACE_MARK } from '../data/codes.mjs';
 import { ACT_CONFIRM, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PRESS_DIM, CHECK_PRESS_TREE, MSG_PRESS_BUMP, CHECK_NEEDS_RAMBLER, CHECK_STILL, CHECK_FACE_POD, MSG_NOTHING_MOVING } from '../data/codes.mjs';
 import {
   DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WAY_CLOSE, WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW, T_DEEP, T_SCREE,
 } from '../data/walk.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
+const AZKON = 6;   // a kind that keeps no routine (data/species.mjs)
 function field(w, h, feats, tiles_at) {
   const p = place_hand(w, h);
   for (const [x, y, t] of tiles_at || []) p.tiles[y * w + x] = t;
@@ -114,4 +121,53 @@ test('fruit in the hand: open ground says "Put down the fruit"; a blocked tile t
   assert.equal(g.msg_kind, MSG_PRESS_BUMP);
   lv.grid.press[4 * 9 + 5] = 2;   // a tree: its own word, the press of fruit on the tree (rewrite-stones-2)
   assert.equal(finds_action(g, lv), CHECK_PRESS_TREE);
+});
+
+// A mark two tiles east of him (readable, as rules/marks.test.mjs makes one) and an Azkon on the tile north of him, which he faces.
+function creature_scene(sp) {
+  const p = place_hand(9, 9);
+  const mark = place_hand_piece(p, 0, FEAT_MARK, 0, 6, 4);
+  p.fit[0].feat_age[mark] = 4;
+  p.fit[0].feat_glass[mark] = 1;
+  const lv = level_make(p, blocked);
+  lv.veilable.fill(0);
+  const g = game_new();
+  game_set_cell(g, 40, 40);
+  game_set_pos(g, 4, 4);
+  game_set_facing(g, DIR_UP);
+  const i = game_cr_add(g, cr_spec({ id: 12, sp, x: 4, y: 3 }));
+  return { g, lv, i };
+}
+
+test('a creature of any kind on the faced tile: the check keeps still, it does not turn him to a mark beside him', () => {
+  const s = creature_scene(AZKON);
+  game_cr_move(s.g, s.i, 4, 2, 1);                  // not in front yet: the mark is the thing to face
+  assert.equal(finds_action(s.g, s.lv), CHECK_FACE_MARK);
+  game_cr_move(s.g, s.i, 4, 3, 1);
+  assert.equal(finds_action(s.g, s.lv), CHECK_STILL, 'an Azkon, a kind without a routine');
+  const facing = s.g.facing;
+  press_action(s.g, s.lv, ACT_CONFIRM);
+  assert.equal(s.g.facing, facing, 'one check: he still faces her');
+  game_set_facing(s.g, DIR_RIGHT);                  // the pad turns him to the mark's way: he reads it from there
+  assert.equal(finds_action(s.g, s.lv), CHECK_STILL, 'facing the open tile toward the mark, nothing to turn to');
+});
+
+test('a creature hiding on the faced tile is nobody there: the check turns to the mark, and the bar has no name for her', () => {
+  const s = creature_scene(AZKON);
+  game_cr_hide(s.g, s.i, 2);
+  game_cr_state(s.g, s.i, ST_HIDDEN, 0);
+  assert.equal(finds_action(s.g, s.lv), CHECK_FACE_MARK);
+  const out = wild_line_new();
+  wild_line_fill(out, s.g, s.lv, -1);
+  assert.equal(out.cf, 0, 'the bar says neither her name nor her kind');
+  game_cr_hide(s.g, s.i, 0);
+  game_cr_state(s.g, s.i, ST_IDLE, 0);
+  wild_line_fill(out, s.g, s.lv, -1);
+  assert.equal(out.cf, 1, 'out of hiding she is named');
+});
+
+test('fruit in the hand with a creature on the faced tile: "Put down the fruit", as before', () => {
+  const s = creature_scene(AZKON);
+  game_set_carry(s.g, 1);
+  assert.equal(finds_action(s.g, s.lv), CHECK_PUT_DOWN);
 });
