@@ -1,5 +1,5 @@
 {
- "total": 2717818,
+ "total": 2717946,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the creatures' walking-distance fields, 40 at most": 53760,
   "the game record, without its places": 35278
  },
- "internal": 172907,
+ "internal": 173035,
  "raises": [
   {
    "before": 2496710,
@@ -569,6 +569,16 @@
    ],
    "why": "the tables by creature id hold every id of the realm's list (1,025 places, were 320): names for every kind",
    "commit": "bca602694"
+  },
+  {
+   "before": 2717818,
+   "after": 2717946,
+   "rows": [
+    "the total: 2717818 -> 2717946",
+    "the internal rows: 172907 -> 173035"
+   ],
+   "why": "the planted pose needs its own clock in and out per creature slot (two Int32Array(CR_MAX) in the effects, 128 bytes)",
+   "commit": "888ca1792"
   }
  ]
 }

@@ -13,9 +13,9 @@ import {
   ST_IDLE, ST_ALERT, ST_FLEE, ST_EAT, ST_FULL, ST_SHAKE, ST_GLOW, ST_WATCH, ST_HUDDLE, ST_CURL, ST_SEEK,
 } from '../data/creatures.mjs';
 import { HAB_SHAKE, HAB_CALM, HAB_SLEEP } from '../data/habit.mjs';
-import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA } from '../data/species.mjs';
+import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON } from '../data/species.mjs';
 import { strike_ps_set, strike_ps_clear } from '../state/strike.mjs';
-import { WILD_FLINCH_MS } from '../data/effects.mjs';
+import { WILD_FLINCH_MS, WILD_PLANTED_MS } from '../data/effects.mjs';
 
 function one(sp, st, cell = -1) {
   const g = game_new();
@@ -141,5 +141,41 @@ test('an Untuva flinches WILD_FLINCH_MS when a strike is warned within 3 tiles, 
     const fx_other = fx_new();
     wild_sync(fx_other, other.g, 0, 1);
     assert.equal(wild_pose(fx_other, other.g, 0, 0, 1).flinch, -1, 'kind ' + sp + ' state ' + st);
+  }
+});
+
+test('a startled Azkon shows her setting frame, holds her planted one while she watches, and sets back through the first to idle', () => {
+  const az = one(SP_AZKON, ST_IDLE);
+  const fx = fx_new();
+  const frame = (t, motion = 1) => wild_pose(fx, az.g, 0, t, motion).planted;
+  wild_sync(fx, az.g, 0, 1);
+  assert.equal(frame(100), -1, 'idle');
+  game_cr_state(az.g, 0, ST_WATCH, 0);
+  wild_sync(fx, az.g, 1000, 1);
+  assert.equal(frame(1000), 0, 'the drop');
+  assert.equal(frame(1000 + WILD_PLANTED_MS - 1), 0, 'set');
+  assert.equal(frame(1000 + WILD_PLANTED_MS), 1, 'held');
+  assert.equal(frame(9000), 1, 'held as long as she watches');
+  assert.equal(frame(9000, 0), 1, 'less motion: the held frame only');
+  assert.equal(frame(1000, 0), 1, 'less motion: no drop');
+  const keys = new Set();
+  for (let t = 1000; t < 1000 + WILD_PLANTED_MS; t += 7) keys.add(wild_beat(fx, az.g, t, 1));
+  assert.equal(keys.has(wild_beat(fx, az.g, 1000 + WILD_PLANTED_MS, 1)), false, 'redrawn when the drop ends');
+  game_cr_state(az.g, 0, ST_IDLE, 0);
+  wild_sync(fx, az.g, 9500, 1);
+  assert.equal(frame(9500), 0, 'letting go: the setting frame');
+  assert.equal(frame(9500 + WILD_PLANTED_MS - 1), 0);
+  assert.equal(frame(9500 + WILD_PLANTED_MS), -1, 'then her idle');
+  assert.equal(frame(9500, 0), -1, 'less motion: none after');
+  game_cr_state(az.g, 0, ST_WATCH, 0);
+  wild_sync(fx, az.g, 20000, 1);
+  game_cr_state(az.g, 0, ST_EAT, 0);
+  wild_sync(fx, az.g, 20100, 1);
+  assert.equal(frame(20100), -1, 'a meal is not a stance');
+  for (const sp of [SP_LOIKA, SP_UNTUVA, SP_TUIKIS]) {
+    const other = one(sp, ST_WATCH);
+    const fx_other = fx_new();
+    wild_sync(fx_other, other.g, 0, 1);
+    assert.equal(wild_pose(fx_other, other.g, 0, 0, 1).planted, -1, 'kind ' + sp);
   }
 });

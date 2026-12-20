@@ -7,7 +7,9 @@ import {
   TILE_KEY, STRIKE_STARTLE,
   CREATURE_EAT_FRAMES, CREATURE_EAT_HEAD_DOWN, CREATURE_DRINK_LOW, CREATURE_DRINK_UP, CREATURE_FLEE_FRAMES,
 } from '../data/creatures.mjs';
-import { WILD_FLINCH_MS, WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS, WILD_FLEE_MS, WILD_TWEEN_MS } from '../data/effects.mjs';
+import {
+  WILD_PLANTED_MS, WILD_FLINCH_MS, WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS, WILD_FLEE_MS, WILD_TWEEN_MS,
+} from '../data/effects.mjs';
 import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
 import { HAB_CALM, HAB_SHAKE } from '../data/habit.mjs';
@@ -99,6 +101,7 @@ const FLEE_STEP = 64;
 export const act_beat = (pose) => {
   const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink, pose.flee);
   if (pose.flinch >= 0) return 5 * FLEE_STEP;
+  if (pose.planted >= 0) return 6 * FLEE_STEP + pose.planted;
   if (pose.flee >= 0) return frame + 4 * FLEE_STEP;
   return frame < 0 ? -1 : frame + (pose.lean > 0 ? 4 * Math.round(pose.lean * 12) : 0);
 };
@@ -172,8 +175,14 @@ export function flinch_note(fx, game, now) {
   fx.flinch_at = now;
 }
 
-export function alert_note(fx, slot, alert, now) {
+// A creature in ST_WATCH (startled, an Azkon stands her ground) starts her watch clock (fx.watch_at); when it ends, fx.watch_off.
+export function alert_note(fx, slot, st, now) {
   const bit = 1 << slot;
+  const alert = st === ST_ALERT;
+  if ((st === ST_WATCH ? 1 : 0) !== ((fx.wild_watching >> slot) & 1)) {
+    fx.wild_watching ^= bit;
+    if (st === ST_WATCH) { fx.watch_at[slot] = now; fx.watch_off[slot] = -1; } else fx.watch_off[slot] = now;
+  }
   if (!alert) fx.wild_alerted &= ~bit;
   else if ((fx.wild_alerted & bit) === 0) {
     fx.wild_alerted |= bit;
@@ -249,6 +258,16 @@ function flinches(pose, sp, now) {
   return 1;
 }
 
+// An Azkon planted: her setting frame for WILD_PLANTED_MS from when her watch began (pose.watch_at), then her held frame while it lasts;
+// the setting frame again for WILD_PLANTED_MS after it ends (pose.watch_off), on the way back to her idle. With less motion: the held
+// frame only, while she watches. She is still, and a slide or her sleep shows none.
+function planted_pose(pose, pl, i, now) {
+  if (pose.step >= 0) return;
+  if (pose.watch_at >= 0) pose.planted = pose.motion !== 0 && now - pose.watch_at < WILD_PLANTED_MS ? 0 : 1;
+  else if (pose.motion !== 0 && pose.watch_off >= 0 && now - pose.watch_off < WILD_PLANTED_MS && pl.cr_st[i] === ST_IDLE) pose.planted = 0;
+  if (pose.planted >= 0) pose.dx = 0;
+}
+
 // Sets pose.eat, pose.alert and pose.shake (and takes the jiggle away from a shake) of creature i, whose pose.game, pose.frame and
 // pose.motion and pose.eat_at (when she began to eat) are set; `since` is when she became alert (-1 when she is not).
 export function wild_acts(pose, game, i, since, now) {
@@ -261,11 +280,13 @@ export function wild_acts(pose, game, i, since, now) {
   pose.flee = -1;
   pose.rest = 0;
   pose.flinch = -1;
+  pose.planted = -1;
   const sp = pl.cr_sp[i];
   if (pose.game !== 1 || !WILD_ACT_SPECIES.includes(sp)) return;
   if (flinches(pose, sp, now) === 1) return;
   if (drinking_of(pl, i)) drink_frame(pose, pose.eat_at, now);
   else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now, eating_of(pl, game, i));
   else if (pl.cr_st[i] === ST_FLEE) flee_pose(pose, sp, now);
+  else if (sp === SP_AZKON) planted_pose(pose, pl, i, now);
   else if (sp === SP_LOIKA) loika_acts(pose, pl, i, since, now);   // the others have eat and sleep frames; their other poses keep their idle
 }

@@ -285,7 +285,11 @@ export const CREATURE_ENTRY_TUIKIS_FLEE = 135;
 // The Untuva's flinch frame, after those (signed: slot pixel/untuva-game/flinch-0): the squash a moment before a strike lands near her.
 export const CREATURE_ENTRY_UNTUVA_FLINCH = 139;
 export const CREATURE_FLINCH_FRAMES = 1;
-export const CREATURE_ENTRIES = 140;
+// The Azkon's two planted frames, after those (signed: slots pixel/azkon-game/planted-1 and planted-2):
+// the drop, then the held stance of a startled one who stands her ground.
+export const CREATURE_ENTRY_AZKON_PLANTED = 140;
+export const CREATURE_PLANTED_FRAMES = 2;
+export const CREATURE_ENTRIES = 142;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops
