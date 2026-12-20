@@ -20,10 +20,11 @@ function rise_refusal(reason, baseline, counts, worse) {
   if (reason === undefined || reason.trim() === '') return 'no reason: --accept-rise "<reason>"';
   let added = '';
   try { added = execFileSync('git', ['-C', game_root, 'diff', '--unified=0', 'origin/main...HEAD', '--', 'docs/differences.md'],
-    { encoding: 'utf8' }).split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).join('\n'); } catch { /* none */ }
+    { encoding: 'utf8' }).split('\n').filter((line) => line.startsWith('+') && !line.startsWith('+++')).join('\n'); } catch { /* none */ }
   if (added === '') return 'docs/differences.md has no added lines on this branch against origin/main: say there why each rose';
   const says = (text) => new RegExp('(^|[^\\w-])' + text + '(?!\\d)').test(added);
-  const missing = worse.map((k) => k + ' ' + (k in baseline ? baseline[k] : 0) + ' to ' + counts[k]).filter((t) => !says(t));
+  const missing = worse.map((replay) => replay + ' ' + (replay in baseline ? baseline[replay] : 0) + ' to ' + counts[replay])
+    .filter((figure) => !says(figure));
   const total = sum(counts) + ' against ' + sum(baseline);
   if (!says(total)) missing.push(total);
   return missing.length > 0 ? 'docs/differences.md does not say (added lines): ' + missing.join('; ') : null;
