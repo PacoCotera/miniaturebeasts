@@ -8,7 +8,7 @@ import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { ST_IDLE, ST_EAT, ST_FULL, ST_WATCH, NAP_T } from '../data/creatures.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { PART_FROM, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK } from '../data/day.mjs';
-import { RD_MORNING, RD_AFTERNOON, RD_OVER, ROUND_EAT_T } from '../data/round.mjs';
+import { ROUND_MORNING, ROUND_AFTERNOON, ROUND_OVER, ROUND_EAT_T } from '../data/round.mjs';
 import { night_round_of } from '../state/night.mjs';
 import { game_set_pos } from '../state/game.mjs';
 import { fruit_add } from '../state/fruit.mjs';
@@ -53,7 +53,7 @@ test('in the morning she sets out, walks to the bush at half pace, stands beside
   const took = until(s, ST_EAT, 80);
   assert.ok(took > 0, 'she came to the bush');
   assert.ok(cheb(s.pl.cr_x[s.i], s.pl.cr_y[s.i], BUSH_X, BUSH_Y) <= 1);
-  assert.equal(night_round_of(s.g.night, 40) & RD_MORNING, RD_MORNING);
+  assert.equal(night_round_of(s.g.night, 40) & ROUND_MORNING, ROUND_MORNING);
   assert.equal(s.pl.cr_t[s.i], ROUND_EAT_T);
   tick(s, ROUND_EAT_T);
   assert.equal(s.pl.cr_st[s.i], ST_IDLE);
@@ -77,8 +77,8 @@ test('after her afternoon stop she naps and her round is over; a round nap he se
   assert.ok(until(s, ST_EAT, 100) > 0);
   tick(s, ROUND_EAT_T);
   assert.equal(s.pl.cr_st[s.i], ST_FULL);
-  assert.equal(night_round_of(s.g.night, 40) & RD_OVER, RD_OVER);
-  assert.equal(night_round_of(s.g.night, 40) & RD_AFTERNOON, RD_AFTERNOON);
+  assert.equal(night_round_of(s.g.night, 40) & ROUND_OVER, ROUND_OVER);
+  assert.equal(night_round_of(s.g.night, 40) & ROUND_AFTERNOON, ROUND_AFTERNOON);
   tick(s, NAP_T);
   assert.equal(s.pl.cr_st[s.i], ST_IDLE);
   assert.equal(s.pl.pod.count, 1, 'he saw her wake: her pod');
@@ -132,7 +132,7 @@ test('a fruit he put down is her meal and her nap, and ends her round for the da
   assert.ok(until(s, ST_EAT, 40) >= 0);
   tick(s, 2);
   assert.equal(s.pl.cr_st[s.i], ST_FULL);
-  assert.equal(night_round_of(s.g.night, 40) & RD_OVER, RD_OVER);
+  assert.equal(night_round_of(s.g.night, 40) & ROUND_OVER, ROUND_OVER);
   tick(s, NAP_T);
   s.g.spent = PART_FROM[PART_MIDDAY] + 100;
   tick(s, 40);

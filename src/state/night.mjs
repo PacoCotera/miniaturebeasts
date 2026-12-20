@@ -127,7 +127,7 @@ export function night_calmed_clear(night) {
   night.calmed.fill(0);
 }
 
-// The day's record of an Untuva's round (data/round.mjs RD_*): the byte of the calm habit, which no Untuva has, cleared with it.
+// The day's record of an Untuva's round (data/round.mjs ROUND_*): the byte of the calm habit, which no Untuva has, cleared with it.
 export function night_round_of(night, id) {
   return night.calmed[id];
 }

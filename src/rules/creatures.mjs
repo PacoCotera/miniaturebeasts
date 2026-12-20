@@ -10,10 +10,12 @@
 // (rules/shelter.mjs); a bolted Loika walks to her next haunt (rules/bolt.mjs). Not here, later steps': the dive, the other moments, her
 // calm and shake habits, and the night's turn (her bed, the pod).
 import {
-  SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT, GO_BOLT, STIR_KEPT, ST_IDLE, ST_ALERT, ST_WATCH, NO_VISITOR,
+  SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT, GO_BOLT, STIR_KEPT, ST_IDLE, ST_ALERT, ST_WATCH, ST_EAT, NO_VISITOR,
   RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
 } from '../data/creatures.mjs';
-import { DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N } from '../data/day.mjs';
+import {
+  DAY_LIGHT, PART_FROM, NOTE_PRI_PLAIN, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N,
+} from '../data/day.mjs';
 import {
   EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED, OFFER_NONE,
   EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_SAY_STIRRED, EASE_SAY_SETTLED, EASE_PRI, EASE_PRI_GONE,
@@ -24,7 +26,7 @@ import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SP_PACE, SP_WANDER_BELOW, SP_LOIKA } 
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { game_note_say } from '../state/note-say.mjs';
-import { sight_reaches } from './sight.mjs';
+import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { dice_draw_isiii, dice_draw_iiis } from './dice.mjs';
 import { doings_new, haunts_slot, haunts_stand } from './haunts.mjs';
 import { sites_field } from './sites.mjs';
@@ -39,13 +41,14 @@ import { stir_step } from './stir.mjs';
 import { beat_try, beat_ask_new } from './beat.mjs';
 import { calm_world } from './calm.mjs';
 import { seek_start } from './seek.mjs';
-import { round_due, round_beside, round_stand, round_eat } from './round.mjs';
-import { ROUND_PACE_EVERY } from '../data/round.mjs';
+import { round_open, round_bush, round_set_out, round_beside, round_stand, round_mark } from './round.mjs';
+import { ROUND_PACE_EVERY, ROUND_EAT_T } from '../data/round.mjs';
+import { MSG_ROUND_EAT } from '../data/codes.mjs';
 import { moment_finish } from './moment.mjs';
 import { shelter_huddle } from './shelter.mjs';
 import { settle_tick, settle_stays } from './settle.mjs';
 import { bolt_next_site } from './bolt.mjs';
-import { night_woke_take, night_eat_tick, night_fed_of } from '../state/night.mjs';
+import { night_woke_take, night_eat_tick, night_fed_of, night_is_named } from '../state/night.mjs';
 import { game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_state, game_cr_goes } from '../state/creature-turn.mjs';
 import { day_part } from '../state/night.mjs';
 
@@ -262,21 +265,45 @@ function creature_routine(game, level, i, rt, step) {
   }
 }
 
-// The action of an Untuva whose round has a stop now (rules/round.mjs): beside the bush she stands and eats; else she walks to the tile
-// beside it, one tile every ROUND_PACE_EVERY actions, waiting where she is when every tile beside it is taken. Returns 1 when her action
-// is taken, 0 when she keeps no round at present.
+// The level's slot of the bush creature i is bound for now, or -1 when she keeps no round at present: it is a part of her round, her stop
+// is still to make, the light of her set-out has come and it is not raining (rules/round.mjs).
+function round_target(game, level, i, rt) {
+  const place = game_here(game);
+  const stop = rt - RT_MORNING;
+  if (stop < 0 || stop > RT_AFTERNOON - RT_MORNING || WORLD.raining === 1 || round_open(game, i, stop) === 0) return -1;
+  if (game.spent < PART_FROM[PART_MORNING + stop] + round_set_out(level, place.cr_id[i], game.trip.turn, stop)) return -1;
+  return round_bush(level, place.cr_id[i], stop);
+}
+
+// She stands beside bush `slot` and eats: her stop is made, and a line says so when she is in his sight.
+function round_eat(game, level, i, rt, slot) {
+  const place = game_here(game);
+  const id = place.cr_id[i];
+  round_mark(game, i, rt - RT_MORNING);
+  game_cr_state(game, i, ST_EAT, ROUND_EAT_T);
+  if (level.feat_x[slot] !== place.cr_x[i]) game_cr_face(game, i, Math.sign(level.feat_x[slot] - place.cr_x[i]));
+  if (sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1) {
+    const named = night_is_named(game.night, id) === 1 ? game.night.name_no[id] : 0;
+    game_note_say(game, MSG_ROUND_EAT, place.cr_sp[i], named << 1, NOTE_PRI_PLAIN);
+  }
+}
+
+// The action of an Untuva whose round has a stop now: beside the bush she stands and eats; else she walks to the tile beside it, one tile
+// every ROUND_PACE_EVERY actions, waiting where she is when every tile beside it is taken. Returns 1 when her action is taken, 0 when she
+// keeps no round at present.
 function creature_round(game, level, i, rt) {
   const place = game_here(game);
-  const bush = round_due(game, level, i, rt, WORLD.raining);
+  const bush = round_target(game, level, i, rt);
   if (bush < 0) return 0;
   if (round_beside(game, level, i, bush) === 1) {
     round_eat(game, level, i, rt, bush);
     return 1;
   }
-  const target = game.acts % ROUND_PACE_EVERY === 0 ? round_stand(game, level, i, bush) : -1;
-  if (target >= 0) {
-    path_step_toward(game, level, i, target, 1);
-    if (target % TILE_KEY !== place.cr_x[i]) game_cr_face(game, i, Math.sign((target % TILE_KEY) - place.cr_x[i]));
+  const stand = game.acts % ROUND_PACE_EVERY === 0 ? round_stand(game, level, i, bush) : -1;
+  if (stand >= 0) {
+    const x = stand % level.grid.width;
+    path_step_toward(game, level, i, ((stand / level.grid.width) | 0) * TILE_KEY + x, 1);
+    if (x !== place.cr_x[i]) game_cr_face(game, i, Math.sign(x - place.cr_x[i]));
   }
   return 1;
 }
@@ -316,7 +343,7 @@ function stir_anchor(game, level, i, rt) {
 // tile her routine or her bolt gives her.
 function creature_stir(game, level, i, rt) {
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) === 0) {
-    if (round_due(game, level, i, rt, WORLD.raining) >= 0) return;   // she is on her way to a bush
+    if (round_target(game, level, i, rt) >= 0) return;   // she is on her way to a bush
     stir_step(game, level, i, WORLD, STIR_KEPT);
     return;
   }

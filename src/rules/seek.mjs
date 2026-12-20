@@ -20,14 +20,13 @@ import { game_note_say } from '../state/note-say.mjs';
 import { sight_on_screen } from './sight.mjs';
 import { fruit_remove } from '../state/fruit.mjs';
 import { cup_full } from '../state/pieces.mjs';
-import { day_part, dew_lies, night_round_of, night_round_set } from '../state/night.mjs';
-import { RD_OVER } from '../data/round.mjs';
+import { day_part, dew_lies } from '../state/night.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
 import { game_cr_state, game_cr_fid, game_cr_face } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { cr_manhattan, cr_step_toward } from './cr-step.mjs';
 import { moment_ate, moment_award, moment_shed_allowed, moment_nap_start } from './moment.mjs';
-import { round_meal_end } from './round.mjs';
+import { round_meal_end, round_over } from './round.mjs';
 import { where_of } from './where.mjs';
 
 const NO_FRUIT = -1;
@@ -237,7 +236,7 @@ export function seek_eat_act(game, level, i) {
   }
   const moment = SP_MOMENT[place.cr_sp[i]];
   if (moment === MOMENT_MEAL) {
-    if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUND) !== 0) night_round_set(game.night, place.cr_id[i], night_round_of(game.night, place.cr_id[i]) | RD_OVER);
+    if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUND) !== 0) round_over(game, i);
     moment_nap_start(game, i, 0);
     return;
   }

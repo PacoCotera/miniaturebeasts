@@ -17,7 +17,7 @@ import { SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, MOMENT_CALM, MOM
 import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED, MSG_NAP, MSG_NAP_POD, MSG_NAP_WOKEN, MSG_NAP_STRUCK } from '../data/codes.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
-import { RD_NAPPING } from '../data/round.mjs';
+import { ROUND_NAPPING } from '../data/round.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { game_here, game_count_moment, game_note_add } from '../state/game.mjs';
 import { night_fed_add, night_is_named, night_round_of, night_round_set } from '../state/night.mjs';
@@ -172,45 +172,48 @@ export function moment_napping(game, i) {
 export function moment_nap_start(game, i, round) {
   const place = game_here(game);
   const id = place.cr_id[i];
-  const record = night_round_of(game.night, id) & ~RD_NAPPING;
-  night_round_set(game.night, id, round === 1 ? record | RD_NAPPING : record);
+  const record = night_round_of(game.night, id) & ~ROUND_NAPPING;
+  night_round_set(game.night, id, round === 1 ? record | ROUND_NAPPING : record);
   game_cr_state(game, i, ST_FULL, NAP_T);
-  if (round !== 1 || in_his_sight(game, i) === 1) nap_say(game, MSG_NAP, i);
+  if (round !== 1 || in_sight_on_screen(game, i) === 1) nap_say(game, MSG_NAP, i);
 }
 
 // Is the creature on the walk view's screen and in his sight.
-function in_his_sight(game, i) {
+function in_sight_on_screen(game, i) {
   const place = game_here(game);
   return sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
 }
 
-// The nap she wakes from was her round's (RD_NAPPING): that is cleared, and 1 is returned.
+// The nap she wakes from was her round's (ROUND_NAPPING): that is cleared, and 1 is returned.
 function round_nap_end(game, i) {
   const id = game_here(game).cr_id[i];
   const record = night_round_of(game.night, id);
-  night_round_set(game.night, id, record & ~RD_NAPPING);
-  return (record & RD_NAPPING) !== 0 ? 1 : 0;
+  night_round_set(game.night, id, record & ~ROUND_NAPPING);
+  return (record & ROUND_NAPPING) !== 0 ? 1 : 0;
 }
 
-// A nap goes on one action; when its time is up the creature wakes, its pod lies beside it, and it is idle again. Returns 1 when the
-// state took the action, 0 for a creature that is not napping. A round nap lays a pod only when he sees her wake, and that wake is her
-// meal for the pod and the walk's moments (once an expedition, as a fruit's meal is); one he does not see leaves nothing and says nothing.
-export function moment_nap_act(game, level, i) {
-  const place = game_here(game);
-  if (place.cr_st[i] !== ST_FULL || sp_naps(place.cr_sp[i]) === 0) return 0;
-  const left = place.cr_t[i] - 1;
-  if (left > 0) {
-    game_cr_state(game, i, ST_FULL, left);
-    return 1;
-  }
+// The nap ends: she wakes and is idle again; her pod lies beside her if the expedition has one left. A round nap (ROUND_NAPPING) lays a
+// pod only when he sees her wake, and that wake is her meal for the pod and the walk's moments (once an expedition, as a fruit's meal is);
+// one he does not see leaves nothing and says nothing.
+function nap_wakes(game, level, i) {
   const round = round_nap_end(game, i);
-  const seen = round === 0 || in_his_sight(game, i) === 1 ? 1 : 0;
+  const seen = round === 0 || in_sight_on_screen(game, i) === 1 ? 1 : 0;
   if (round === 1 && seen === 1) moment_award(game, i, MOMENT_ACT_EAT);
   const had = game.moment.sheds;
   if (seen === 1 && moment_shed_allowed(game, level, i) === 1) moment_shed(game, level, i);
   if (game.moment.sheds > had) nap_say(game, MSG_NAP_POD, i);
   game_cr_state(game, i, ST_IDLE, 0);
   game_cr_wet(game, i, 0);
+}
+
+// A nap goes on one action; when its time is up the creature wakes (nap_wakes). Returns 1 when the state took the action, 0 for a creature
+// that is not napping.
+export function moment_nap_act(game, level, i) {
+  const place = game_here(game);
+  if (place.cr_st[i] !== ST_FULL || sp_naps(place.cr_sp[i]) === 0) return 0;
+  const left = place.cr_t[i] - 1;
+  if (left > 0) game_cr_state(game, i, ST_FULL, left);
+  else nap_wakes(game, level, i);
   return 1;
 }
 

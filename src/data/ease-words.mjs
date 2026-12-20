@@ -36,7 +36,7 @@ export const WORD_NAP_WOKEN_NAMED = 'Your step wakes ';
 // A strike wakes her: the editor's words. The kind's name (or her name) goes after the first, then the second.
 export const WORD_NAP_STRUCK = ['The strike wakes the ', '. She stays put, and leaves no pod.'];
 export const WORD_NAP_STRUCK_NAMED = 'The strike wakes ';
-// An Untuva eats at a bush of her round, in his sight: the editor's words (design, lead ruling 12-20 14:05). Her name goes before the second.
+// An Untuva eats at a bush of her round, in his sight: the editor's words (design, lead ruling 12-20). Her name goes before the second.
 export const WORD_ROUND_EAT = ['An Untuva', ' noses under the bush and eats what lies there.'];
 export const WORD_MEAL_AWAY = 'Something ate the fruit ';
 // The same for a kind that drinks at a full dew cup (rules/seek.mjs): the editor's words (design 12-18).
