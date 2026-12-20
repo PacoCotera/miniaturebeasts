@@ -17,7 +17,7 @@ import { level_make } from '../store/level.mjs';
 import { TILE, APRON, EDGE_M, BAR_H, PAWN_DY } from '../data/walk.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { CREATURE_SIZE } from '../data/creatures.mjs';
-import { TAG_H, TAG_PTR, TAG_MARGIN, TAG_SLIDE, TAG_TRY_N, TAG_TRY_DY, TAG_TRY_DX } from '../data/look.mjs';
+import { TAG_H, TAG_PTR, TAG_MARGIN, TAG_SLIDE, TAG_TRY_N, TAG_TRY_DY, TAG_TRY_DX, TAG_VIEW_X0, TAG_VIEW_Y0, TAG_VIEW_X1, TAG_VIEW_Y1 } from '../data/look.mjs';
 import { creatureart_load } from '../store/creatureart.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -230,14 +230,49 @@ test('the faced creature keeps her tag when every place is shut: it may cover a 
   assert.equal(meets(out.x, out.y, out.w, out.h, 0, HER_Y + 70, 20, 10), false, 'not on the box');
 });
 
-test('the creature he faces, every place shut by the pawn too: her tag is still drawn under her feet', () => {
-  const inp = crowd();
-  inp.faced = 1;
+// Does the faced label (panel and pointer) stay inside the view, off the pawn and off the box `msg`?
+function faced_kept(inp, out) {
+  const meets = (x, y, w, h, bx, by, bw, bh) => x < bx + bw && bx < x + w && y < by + bh && by < y + h;
+  const pawn_x = inp.sc.fx.pl.x - inp.cam.x;
+  const pawn_y = BAR_H + inp.sc.fx.pl.y - inp.cam.y;
+  const { msg } = inp;
+  for (const [x, y, w, h] of [[out.x, out.y, out.w, out.h], [out.px, out.py, out.pw, out.ph]]) {
+    assert.ok(x >= TAG_VIEW_X0 && y >= TAG_VIEW_Y0 && x + w - 1 <= TAG_VIEW_X1 && y + h - 1 <= TAG_VIEW_Y1, 'inside the view');
+    assert.equal(meets(x, y, w, h, pawn_x, pawn_y, TILE, TILE), false, 'not on the pawn');
+    assert.equal(msg.h > 0 && meets(x, y, w, h, msg.x, msg.y, msg.w, msg.h), false, 'not under the box');
+  }
+}
+
+function box_set(inp, y, h) {
   inp.msg.x = 0;
-  inp.msg.y = 0;
+  inp.msg.y = y;
   inp.msg.w = 450;
-  inp.msg.h = 450;
+  inp.msg.h = h;
+}
+
+test('the faced one, open ground, the box over every place below and above her: the label is lifted clear of the box, in the view', () => {
+  const inp = scene();
+  inp.faced = 1;
+  box_set(inp, HER_Y - 40, 160);
   const { found, out } = ask(inp);
   assert.equal(found, 1);
-  assert.deepEqual([out.x, out.y], [FIRST_X, HER_Y + Math.max(TILE - 1, PAWN_DY + 33) + TAG_MARGIN + 1 + TAG_PTR], 'the default place');
+  faced_kept(inp, out);
+});
+
+test('the faced one low in the view and the place above her shut by the box: the label is lifted into the view, not past its foot', () => {
+  const inp = scene();
+  inp.faced = 1;
+  inp.cam.y = -330;
+  box_set(inp, HER_Y + 330 - 90, 60);
+  const { found, out } = ask(inp);
+  assert.equal(found, 1);
+  assert.ok(out.y + out.h - 1 <= TAG_VIEW_Y1, 'above the foot of the view');
+  faced_kept(inp, out);
+});
+
+test('the faced one, a box over the whole view: nowhere clear, the label is hidden, not drawn under the box', () => {
+  const inp = scene();
+  inp.faced = 1;
+  box_set(inp, 0, 600);
+  assert.equal(ask(inp).found, 0);
 });

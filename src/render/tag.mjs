@@ -186,10 +186,39 @@ function spot_find(out, inp, x0, y0) {
   return spot_clear(out);
 }
 
+// The last resort for the creature he faces: the default place under her feet, moved up or sideways by the least that clears the
+// pawn, the message box and the view (blocks_fill_faced is in force); else the place above her head, moved sideways into the view.
+// These may cover anything but the pawn and the box. Returns 1 when one is found.
+function spot_last(out, inp, x0, y0) {
+  const half = TILE >> 1;
+  const base_x = x0 + half - (out.w >> 1);
+  const base_py = y0 + FOOT + 1;
+  const reach = TAG_VIEW_Y1 - TAG_VIEW_Y0;
+  for (let d = 0; d <= reach; d++) {
+    for (let side = 0; side < 3; side++) {
+      out.x = base_x + (side === 1 ? -d : side === 2 ? d : 0);
+      out.py = base_py - (side === 0 ? d : 0);
+      out.y = out.py + TAG_PTR;
+      if (spot_clear(out) === 1) return 1;
+    }
+  }
+  const top = PAWN_DY + inp.art.loika_top;
+  out.py = y0 + top - TAG_MARGIN - TAG_PTR;
+  out.y = out.py - TAG_H;
+  for (let d = 0; d <= TAG_VIEW_X1 - TAG_VIEW_X0; d++) {
+    for (let side = 0; side < 2; side++) {
+      out.x = base_x + (side === 0 ? -d : d);
+      if (spot_clear(out) === 1) return 1;
+    }
+  }
+  return 0;
+}
+
 // Sets out to the tag of creature inp.self and returns 1, or returns 0 when no place is clear. The pointer is out.p*, the panel
-// out.x, y, w, h; screen pixels. For the creature he faces (inp.faced 1) it never gives up: no clear place, then one that may cover the
-// other wild ones, stones, fruit, pods and the strike mark but not the pawn, her own head or the message box, then the
-// first place under her feet, drawn anyway even where something stands.
+// out.x, y, w, h; screen pixels. For the creature he faces (inp.faced 1) it hardly gives up: no clear place, then one that may cover
+// the other wild ones, stones, fruit, pods, the strike mark and her own head but not the pawn or the message box, then the default
+// place under her feet moved up or sideways until it is clear of the pawn and the box and inside the view (spot_last). The label is
+// never under the box, outside the view or on the pawn; where not even that is possible it is hidden.
 export function tag_spot(out, inp) {
   const pose = wild_pose(inp.sc.fx, inp.sc.game, inp.self, inp.now, inp.motion);
   const x0 = screen_x(pose.x, inp.cam);
@@ -205,8 +234,5 @@ export function tag_spot(out, inp) {
   if (inp.faced !== 1) return 0;
   blocks_fill_faced(inp);
   if (spot_find(out, inp, x0, y0) === 1) return 1;
-  out.py = y0 + FOOT + 1;
-  out.x = x0 + (TILE >> 1) - (width >> 1);
-  out.y = out.py + TAG_PTR;
-  return 1;
+  return spot_last(out, inp, x0, y0);
 }
