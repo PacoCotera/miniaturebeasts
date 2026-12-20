@@ -43,7 +43,6 @@ function migrate_ident(rec, loika, out) {
 }
 
 const ident = new Int32Array(4);
-
 // The ident of a pod made from its Loika, into row `at` of the four lists a kind of pod keeps it in (kind, first, second, name).
 function ident_put(rec, loika, ids, at) {
   migrate_ident(rec, loika, ident);

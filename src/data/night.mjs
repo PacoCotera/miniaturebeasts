@@ -10,8 +10,7 @@ export const REALM_ID_N = REALM_CR_MAX + 1;
 // A table by id has a place for every creature the realm's list can hold (the 48 start seeds' largest id is 926). A creature that came in
 // from the next cell has the id VISITOR_ID_BASE + the realm id it had there: outside every table by id.
 export const ID_MAX = REALM_ID_N;
-// The table of what a creature did (state/moment.mjs) has a place for each of the realm's ids and then one for each of the visitors by
-// the realm id it was.
+// The table of what a creature did (state/moment.mjs) has a place for each of the realm's ids, then one for each visitor by its realm id.
 export const VISITOR_ID_BASE = 1000000;
 export const MOMENT_ID_N = 2 * REALM_ID_N;
 export const READ_MAX = 24;     // prints read in one day (the haunt's tile and the Loika), as many as the day's record keeps
