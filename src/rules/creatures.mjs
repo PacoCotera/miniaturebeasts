@@ -288,9 +288,9 @@ function round_eat(game, level, i, rt, slot) {
   }
 }
 
-// The action of an Untuva whose round has a stop now: beside the bush she stands and eats; else she walks to the tile beside it, one tile
-// every ROUND_PACE_EVERY actions, waiting where she is when every tile beside it is taken. Returns 1 when her action is taken, 0 when she
-// keeps no round at present.
+// The action of an Untuva whose round has a stop now: beside the bush she stands and eats; else she walks to the tile beside it, one
+// tile every ROUND_PACE_EVERY actions, waiting where she is when every tile beside it is taken. Returns 1 when her action is taken, and 0
+// when she keeps no round at present.
 function creature_round(game, level, i, rt) {
   const place = game_here(game);
   const bush = round_target(game, level, i, rt);

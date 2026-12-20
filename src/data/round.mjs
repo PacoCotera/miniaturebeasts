@@ -1,8 +1,8 @@
 // The Untuva's round: from fruit bush to fruit bush, one stop in each of the morning, midday and afternoon (rules/round.mjs). Plain numbers
 // only, so each line has a C twin (#define or enum).
 
-// The day's record of her round is a byte of the creature's id (night.calmed, cleared each day): a bit for each stop she has made, and
-// what she is doing now.
+// The day's record of her round is a byte of the creature's id (night.calmed, cleared each day): a bit for each stop she has made,
+// and what she is doing now.
 export const ROUND_MORNING = 1;     // she has made her morning stop
 export const ROUND_MIDDAY = 2;
 export const ROUND_AFTERNOON = 4;

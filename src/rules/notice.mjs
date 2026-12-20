@@ -96,8 +96,8 @@ function called(game, i) {
 }
 
 // A strike near it, or his Call within its reach, startles it (unless it is eating): a strike sends it running. A napping Untuva never
-// runs and sleeps through his Call: the strike wakes her as his step does ("!", no pod, her line), and at the end of her "!" she
-// stands and watches.
+// runs and sleeps through his Call: the strike wakes her as his step does ("!", no pod, her line), and at the end of
+// her "!" she stands and watches for a while.
 function startle(game, level, i, world) {
   const place = game_here(game);
   if (place.cr_st[i] === ST_EAT) return;

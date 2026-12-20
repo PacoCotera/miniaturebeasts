@@ -206,8 +206,8 @@ function nap_wakes(game, level, i) {
   game_cr_wet(game, i, 0);
 }
 
-// A nap goes on one action; when its time is up the creature wakes (nap_wakes). Returns 1 when the state took the action, 0 for a creature
-// that is not napping.
+// A nap goes on one action; when its time is up the creature wakes (nap_wakes). Returns 1 when the state took the action,
+// and 0 for a creature that is not napping at all.
 export function moment_nap_act(game, level, i) {
   const place = game_here(game);
   if (place.cr_st[i] !== ST_FULL || sp_naps(place.cr_sp[i]) === 0) return 0;
