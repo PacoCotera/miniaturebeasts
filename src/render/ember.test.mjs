@@ -53,7 +53,7 @@ test('with less motion there are no rise and sink steps: full while she glows, t
   assert.equal(ember_stage(art.creature_night, S, 2000, 2000, 0), EMBER_NONE);
 });
 
-test('the glow clock: one that begins to glow rises (one met glowing too); one that stops sinks; one that stands not glowing shows none', () => {
+test('the glow clock: a new glow rises (met glowing too); a stop sinks; one that stands not glowing shows none', () => {
   const fx = fx_new();
   const stage = (slot, now) => ember_stage(art.creature_night, glow_of(fx, slot), fx.wild_at[slot], now, 1);
   glow_note(fx, 1, false, 1000);

@@ -52,8 +52,8 @@ export function fx_new() {
     wild_cell: -1,
     wild_eating: 0,   // bit s is set while the creature of slot s eats: her wild_at is then when she began (she stands still)
     watch_at: new Int32Array(CR_MAX), watch_off: new Int32Array(CR_MAX).fill(-1), wild_watching: 0,   // an Azkon's watch (alert_note)
-    flinch_tile: -1, flinch_at: -1,   // the place's warned strike (its tile) and when it was first seen (wild-motion.mjs flinch_note)
-    wild_alerted: 0, glow_bits: 0,   // alert: bit s while slot s is alert (wild_at: when she stopped); glow: bit s glows, s + 16 sinks (glow_note)
+    flinch_tile: -1, flinch_at: -1, glow_bits: 0,   // a warned strike's tile, when seen (flinch_note); glow_bits: bit s glows, s + 16 sinks
+    wild_alerted: 0,   // bit s is set while the creature of slot s is alert: her wild_at is then when she stopped (she stands still)
     wild_fruit: [0, 0],   // the tile of the fruit the Azkon of slot s eats, a nibble a slot (wild-motion.mjs)
     curled: 0,   // bit i is set for each creature i of the place that is a Loika asleep at her bed (main-fx.mjs sets it before a draw)
     saddled: 0,   // bit i is set for each creature i of the place that is a Loika drawn in the saddled coat (main-fx.mjs sets it too)
@@ -349,13 +349,12 @@ export function wild_sync(fx, game, now, motion) {
       fx.wild_id[slot] = pl.cr_id[i];
       fx.wild_from_x[slot] = tx; fx.wild_from_y[slot] = ty; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty;
       fx.wild_at[slot] = now - WILD_TWEEN_MS; fx.wild_watching &= ~(1 << slot); fx.watch_off[slot] = -1;
-      fx.glow_bits &= ~(0x10001 << slot); fx.wild_alerted &= ~(0x10001 << slot); fx.wild_eating &= ~(0x10001 << slot); fruit_put(fx, slot, 0);   // and her up bit, her fruit
+      fx.wild_alerted &= ~(0x10001 << slot); fx.wild_eating &= ~(0x10001 << slot); fruit_put(fx, slot, 0);   // and her up bit, her fruit
     } else if (fx.wild_to_x[slot] !== tx || fx.wild_to_y[slot] !== ty) {
       const was = wild_at(fx, slot, now, motion);
       fx.wild_from_x[slot] = was.x; fx.wild_from_y[slot] = was.y; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty; fx.wild_at[slot] = now;
     }
-    alert_note(fx, slot, pl.cr_st[i], now);
-    glow_note(fx, slot, pl.cr_st[i] === ST_GLOW, now);
+    alert_note(fx, slot, pl.cr_st[i], now); glow_note(fx, slot, pl.cr_st[i] === ST_GLOW, now);
     eat_marks(fx, slot, game, i, now);
   }
 }

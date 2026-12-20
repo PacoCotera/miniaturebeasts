@@ -116,7 +116,10 @@ export function eat_note(fx, slot, eating, now, up) {
   if (!eating) fx.wild_eating &= ~(bit | (bit << UP_BITS));
   else if ((fx.wild_eating & bit) === 0) {
     fx.wild_eating |= bit;
-    if (fx.wild_from_x[slot] === fx.wild_to_x[slot] && fx.wild_from_y[slot] === fx.wild_to_y[slot]) { fx.wild_at[slot] = now; glow_end(fx, slot); }
+    if (fx.wild_from_x[slot] === fx.wild_to_x[slot] && fx.wild_from_y[slot] === fx.wild_to_y[slot]) {
+      fx.wild_at[slot] = now;
+      glow_end(fx, slot);
+    }
   }
   if (!eating || up === 0 || (fx.wild_eating & (bit << UP_BITS)) !== 0 || now - fx.wild_at[slot] < DRINK_HOLD_MS) return;
   fx.wild_eating |= bit << UP_BITS;
