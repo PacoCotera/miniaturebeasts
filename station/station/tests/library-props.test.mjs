@@ -152,6 +152,21 @@ test("an opened chapter: Markings is six cards cut at one box of the flank (spot
   speciesIntents.intent(h, "open", "back"); assert.equal(L2.state, "board"); assert.equal(L2.cur, "row.markings", "the ring is back on the row");
 });
 
+test("the Library's page for a kind on a set chapter: A before a consonant kind, An before a vowel kind, nothing unfilled", () => {
+  for (const [id, art] of [["S01", "A"], ["S02", "An"]]) {
+    const st = world(); S.seedAdults(st, id, 4, 3, settings); const fr = frameOf(id), lines = [];
+    for (const ch of fr.chapters.filter((c) => !c.sealed)) for (const t of ch.traits) {
+      const ui = { species: id, state: "open", open: { chapter: ch.id, trait: t.id }, cur: null, l2: {} };
+      const b = speciesBuild({ st, sv: {}, settings, ui, metrics }, spec, frameSpec, podsSpec);
+      lines.push(...b.props.regions.page.texts.map((x) => x.text).filter((x) => x.includes("exactly one")));
+    }
+    assert.ok(lines.length > 0, id + " has a set trait");
+    for (const l of lines) {
+      assert.ok(l.includes(" " + art + " " + fr.species.name + " has exactly one"), l);
+      assert.ok(!/\{[^{}]+\}/.test(l), "unfilled: " + l);
+    }
+  }
+});
 test("an opened scale: the three ends, the bar with your mibis where each stands; ✓ on a row opens it", () => {
   const st = kindWorld(), b = kindPage(st, { state: "open", open: { chapter: "shape", trait: "signature-size" } }), pic = pictureOf(b);
   assert.deepEqual(validate2(b.props), []); assert.equal(pic.sc.ends.length, 3); assert.ok(pic.sc.bar); assert.ok(pic.sc.pins.length >= 1 && pic.sc.pins.every((p) => p.face && !p.her), "no her");

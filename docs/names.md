@@ -98,6 +98,7 @@ Whole words: `abs`, `act`, `add`, `age`, `aim`, `air`, `all`, `alt`, `an`, `and`
 | `ty` | tile y | 192 |
 | `tx` | tile x | 183 |
 | `rt` | routine: a part of the day a creature keeps (`RT_DAWN`, `RT_MORNING`) | 146 |
+| `nap` | nap: the actions a creature of a meal kind sleeps where it stopped after eating, before its pod lies beside it (`NAP_T`, `moment_nap_act`) | 3 |
 | `ret` | return: a station creature coming back (`ret_seen`, `RET_MAX`) | 144 |
 | `px` | pixels | 143 |
 | `cam` | camera: the view's top-left corner in place pixels (`cam.x`, `cam.y`; `CAM_MARGIN` is the pixels left before the camera moves) | 139 |

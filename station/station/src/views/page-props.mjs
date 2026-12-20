@@ -99,7 +99,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     text(cell.tr.name, cell.x + Bt.textX, cell.y + Bt.base, cell.i === ti ? Bt.onRole : Bt.role, "l"); });
   else if (hid && shown) text(fill(Sg.setUnder, { look: shown.look }), Z.set.under.x, Bt.y + Bt.base, Z.set.under.role, "l");   // "under her amber coat" stands where the buttons were
   // the one line
-  const kindLine = !isScale ? fill(Sg.setKind, { Trait: t.name, n: NUM[model.looks.length] ?? String(model.looks.length), kind: S.cap(S.spName(mibi)) }) : copies ? fill(Sg.scaleCopiesKind, { Trait: t.name }) : fill(far ? Sg.scaleKindReach : Sg.scaleKind, { Trait: t.name, kind: S.cap(S.spName(mibi)), low: model.ends[0], high: model.ends[1] });
+  const kindLine = !isScale ? fill(Sg.setKind, { Trait: t.name, Art: S.art(S.spName(mibi), true), n: NUM[model.looks.length] ?? String(model.looks.length), kind: S.cap(S.spName(mibi)) }) : copies ? fill(Sg.scaleCopiesKind, { Trait: t.name }) : fill(far ? Sg.scaleKindReach : Sg.scaleKind, { Trait: t.name, Art: S.art(S.spName(mibi), true), kind: S.cap(S.spName(mibi)), low: model.ends[0], high: model.ends[1] });
   // a line the column is too narrow for goes on to a second line, broken at a space (the face says one line a text)
   const lines = []; kindLine.split(" ").forEach((word) => { const last = lines.length - 1; if (last >= 0 && lines[last].length + 1 + word.length <= Z.kind.maxChars) lines[last] += " " + word; else lines.push(word); });
   lines.forEach((ln, i) => (copies ? text(ln, Bt.x, Bt.y + Bt.base + i * Z.kind.pitch, Z.kind.role, "l") : text(ln, Z.kind.x, T + Z.kind.base + i * Z.kind.pitch, Z.kind.role, "l")));   // a scale after the lens: the sentence stands where the buttons were

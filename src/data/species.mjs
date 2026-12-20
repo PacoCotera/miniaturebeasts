@@ -58,6 +58,8 @@ export const MOMENT_STILL = 8;
 export const MOMENT_AIR = 9;
 // The moment of each kind.
 export const SP_MOMENT = Uint8Array.from([1, 2, 3, 4, 5, 0, 0, 6, 0, 0, 0, 7, 0, 0, 0, 0, 8, 0, 0, 9]);
+// A kind whose moment is a meal naps after it, where it stopped, and leaves its own pod (rules/moment.mjs).
+export const sp_naps = (sp) => (SP_MOMENT[sp] === MOMENT_MEAL ? 1 : 0);
 // What a wet one does (creatureTick :3697-3711): dries at once, shakes dry in shelter and after the rain, curls up
 // in shelter, airs after the rain.
 export const WET_DRIES = 0;

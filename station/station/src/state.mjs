@@ -88,6 +88,8 @@ export const plural = (n, w, p) => n + " " + (n === 1 ? w : p || w + "s");
 // The release's one-time notice: a save that came out of the reset (the save says `resetFrom`) and a Station part that has not shown it yet (`st.resetSeen`).
 export const resetNotice = (st, sv) => !!(sv && sv.resetFrom != null && st && !st.resetSeen);
 export const aAn =(w) => (/^[aeiou]/i.test(w) ? "an " : "a ") + w;
+// The article alone ("an" before a vowel); up: capital.
+export const art = (word, capital) => (capital ? cap(aAn(word).split(" ")[0]) : aAn(word).split(" ")[0]);
 export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 // --- the record ------------------------------------------------------------------------------------

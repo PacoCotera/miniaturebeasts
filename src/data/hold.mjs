@@ -48,6 +48,7 @@ export const IDK_NIGHT = 1;
 export const IDK_GROUND = 2;
 export const IDK_LAID = 3;
 export const IDK_RETURNED = 4;
+export const IDK_MEAL = 5;   // her pod after a meal and a nap (rules/moment.mjs): `m<her id>:<expedition>`
 export const POD_ID_MAX = 16;   // the longest spelling: `s:` + a cell of up to three digits + `:s` + a feature number of up to three
 // a pod's genome seed before it is taken (fixed at the take, as the reference's takePod); a hash that lands on 0 is
 // fixed again at the next take

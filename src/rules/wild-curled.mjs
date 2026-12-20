@@ -4,6 +4,7 @@
 // (ease 1) she shows her idle with her ears up; any other state (alert, flee, seek ...) or the dawn wakes her. Render reads no rules, so
 // main asks this for each creature before a draw (main-fx.mjs).
 import { SP_LOIKA, SP_AZKON, SP_UNTUVA, SP_TUIKIS, SP_RUPAR } from '../data/species.mjs';
+import { moment_napping } from './moment.mjs';
 import { game_here } from '../state/game.mjs';
 import { habit_asleep } from './habit.mjs';
 import { creatures_rt_part, creature_rests_at_night } from './creatures.mjs';
@@ -14,6 +15,7 @@ export function wild_curled(game, i) {
   const pl = game_here(game);
   const sp = pl.cr_sp[i];
   if (!CURLERS.includes(sp) || pl.cr_ease[i] !== 0) return 0;
+  if (moment_napping(game, i) === 1) return 1;   // her nap, by day
   if (habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1) return 1;
   return creature_rests_at_night(game, i);
 }

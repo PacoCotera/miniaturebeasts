@@ -22,7 +22,7 @@ export function podPlateWords(st, sv, settings, docked, frame) {
 }
 // goal: goalKey's result (not null); docked: whether the Companion is docked; frame: frame.json.
 export function goalWords(goal, docked, frame) {
-  const G = frame.strings.goal, st = goal.step, name = goal.names ? goal.names[0] : goal.name ?? st.name, vals = { name, species: speciesWord(goal.species ?? st.species), a: article(speciesWord(goal.species ?? st.species)), when: growIn(goal.leftMs ?? S.GROW_UP_MS) };
+  const G = frame.strings.goal, st = goal.step, name = goal.names ? goal.names[0] : goal.name ?? st.name, vals = { name, species: speciesWord(goal.species ?? st.species), a: article(speciesWord(goal.species ?? st.species)), Art: S.art(speciesWord(goal.species ?? st.species), true), when: growIn(goal.leftMs ?? S.GROW_UP_MS) };
   const out = (text, plain = "", icons = "") => ({ text, icons, plain });
   // away, a goOut step reads the aim: what the Companion is out for
   if (!docked && st.key === "goOut" && G.aim[goal.key]) {
@@ -50,13 +50,13 @@ function budWords(st, B) {
   if (cross) { const key = { growing: "cross", soon: "crossSoon", ready: "crossReady" }[state]; return { text: fill(B[key], { name: cap(st.parents[0]), name2: cap(st.parents[1]), n: st.minutes }), icons: "", plain }; }
   const sp = speciesWord(st.species);
   if (!sp) return { text: plain, icons: "", plain: "" };
-  return { text: fill(B[state], { species: cap(sp), n: st.minutes }), icons: "", plain };
+  return { text: fill(B[state], { Art: S.art(sp, true), species: cap(sp), n: st.minutes }), icons: "", plain };
 }
 // The Companion's line (note 10): only the steps the Companion acts on, away; every Station step gives null, and the Companion then shows no line and no band.
 // goal: goalKey's result; frame: frame.json. Returns { text, icons } or null.
 export function companionWords(goal, frame) {
   if (!goal) return null;
-  const G = frame.strings.goal, st = goal.step, name = goal.names ? goal.names[0] : goal.name ?? st.name, vals = { name, species: speciesWord(goal.species ?? st.species), a: article(speciesWord(goal.species ?? st.species)), when: growIn(goal.leftMs ?? S.GROW_UP_MS).replace(" minutes", " min") }   // the Companion header is narrow: "in 30 min" [copy];
+  const G = frame.strings.goal, st = goal.step, name = goal.names ? goal.names[0] : goal.name ?? st.name, vals = { name, species: speciesWord(goal.species ?? st.species), a: article(speciesWord(goal.species ?? st.species)), Art: S.art(speciesWord(goal.species ?? st.species), true), when: growIn(goal.leftMs ?? S.GROW_UP_MS).replace(" minutes", " min") }   // the Companion header is narrow: "in 30 min" [copy];
   if (st.key === "goOut") {
     if (G.aim[goal.key]) {
       const nameless = { growUp: G.aim.growUpNoName, readChild: G.aim.readChildNoName, pair: G.aim.pairNoName }[goal.key];
@@ -65,7 +65,7 @@ export function companionWords(goal, frame) {
     if (goal.key === "growUp") { return { text: fill(goal.walks <= 1 ? G.step.growUp.one : G.step.growUp.more, vals), icons: "" }; }
     return null;
   }
-  if (st.key === "findPod") { const sp = speciesWord(st.species ?? goal.species); if (sp && goal.key === "pair" && name && G.step.findPodPair) return { text: fill(G.step.findPodPair, { ...vals, species: sp }), icons: "" }; return { text: sp ? fill(G.step.findPod, { ...vals, species: sp, a: article(sp) }) : G.companion.findPodAny, icons: "" }; }
+  if (st.key === "findPod") { const sp = speciesWord(st.species ?? goal.species); if (sp && goal.key === "pair" && name && G.step.findPodPair) return { text: fill(G.step.findPodPair, { ...vals, species: sp, Art: S.art(sp, true) }), icons: "" }; return { text: sp ? fill(G.step.findPod, { ...vals, species: sp, a: article(sp) }) : G.companion.findPodAny, icons: "" }; }
   if (st.key === "short" && ["field", "fieldOrPod", "fieldAndBench"].includes(st.from)) {   // the Companion has no material icons at hand: the supplies by their player names
     const names = (st.icons || "").split(" ").map((i) => ({ "⚡": "Energy", "◆": "Data", "❀": "Essence" })[i]).filter(Boolean);
     return { text: fill(G.companion.shortWords, { words: names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names[0] ?? "" }).trim(), icons: "" };

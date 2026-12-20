@@ -25,7 +25,7 @@ import { moment_acts_of } from '../state/moment.mjs';
 import { game_cr_state, game_cr_fid, game_cr_face } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { cr_manhattan, cr_step_toward } from './cr-step.mjs';
-import { moment_ate, moment_award, moment_shed_allowed } from './moment.mjs';
+import { moment_ate, moment_award, moment_shed_allowed, moment_nap_start } from './moment.mjs';
 import { where_of } from './where.mjs';
 
 const NO_FRUIT = -1;
@@ -227,5 +227,6 @@ export function seek_eat_act(game, level, i) {
   }
   const moment = SP_MOMENT[place.cr_sp[i]];
   const full = (moment === MOMENT_MEAL || moment === MOMENT_DIG) && moment_shed_allowed(game, level, i) === 1;
-  game_cr_state(game, i, full ? ST_FULL : ST_IDLE, 0);
+  if (full && moment === MOMENT_MEAL) moment_nap_start(game, i);
+  else game_cr_state(game, i, full ? ST_FULL : ST_IDLE, 0);
 }

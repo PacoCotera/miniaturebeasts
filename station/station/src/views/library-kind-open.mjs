@@ -68,7 +68,7 @@ function cardOf(kind, set, { trait, look, index, found, top }, writer) {
 function setScreen(kind, opened, tray, writer) {
   const { spec, pods } = kind, { chapter, trait } = opened, O = spec.l2.open.set, Z = pods.regions.page.scale, row = kind.board.flat.find((r) => r.id === trait.id) ?? null;
   const guided = kind.guide.chapters.find((c) => c.id === chapter.id).traits.find((t) => t.id === trait.id), looks = guided.possible;
-  writer.text(fill(pods.strings.read.setKind, { Trait: trait.name, n: spell(looks.length), kind: kind.fr.species.name }), Z.kind.x, tray + Z.kind.base, Z.kind.role);
+  writer.text(fill(pods.strings.read.setKind, { Trait: trait.name, Art: S.art(kind.fr.species.name, true), n: spell(looks.length), kind: kind.fr.species.name }), Z.kind.x, tray + Z.kind.base, Z.kind.role);
   writer.text(fill(spec.l2.strings.open_.found, { n: guided.found.length, m: looks.length }), spec.l2.open.chipRight, tray + Z.kind.base, "glass.quiet", "r");
   const set = { cards: [], kin: [], pill: Z.set.pill, n: looks.length, seen: row?.seen ?? [] };
   looks.forEach((look, index) => cardOf(kind, set, { trait, look, index, found: guided.found.includes(look) || (row?.yours ?? []).includes(index), top: tray + O.top }, writer));
@@ -108,7 +108,8 @@ function farLine(kind, trait, tray, writer) {
 function scaleScreen(kind, opened, tray, writer) {
   const { spec, pods } = kind, { trait } = opened, O = spec.l2.open.scale, Z = pods.regions.page.scale, row = kind.board.flat.find((r) => r.id === trait.id) ?? null;
   const geometry = { at: (value) => Math.round(O.x0 + value * (O.x1 - O.x0)), top: tray + Z.sc.top };
-  writer.text(fill(pods.strings.read.scaleKind, { Trait: trait.name, kind: kind.fr.species.name, low: scaleEnds(trait).ends[0], high: scaleEnds(trait).ends[1] }), Z.kind.x, tray + Z.kind.base, Z.kind.role);
+  const kn = kind.fr.species.name, sp = scaleEnds(trait).ends;
+  writer.text(fill(pods.strings.read.scaleKind, { Trait: trait.name, Art: S.art(kn, true), kind: kn, low: sp[0], high: sp[1] }), Z.kind.x, tray + Z.kind.base, Z.kind.role);
   const { ends, bar } = barOf(kind, trait, geometry, writer), { stands, pins } = pinsOf(kind, trait, geometry, writer), seen = row?.seen ?? [];
   const say = gapSay(stands, O.x1 - O.x0, pods.strings.read.scaleNone, Z.sc.say, measureRole(kind.metrics, kind.frame, Z.sc.say.role)); say?.lines.forEach((l, i) => writer.centred(l, geometry.at(say.mid), geometry.top + Z.sc.say.base + i * Z.sc.say.pitch, Z.sc.say.role, Z.sc.say.w));
   if (seen.length) farLine(kind, trait, tray, writer);
