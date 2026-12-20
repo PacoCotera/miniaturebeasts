@@ -90,7 +90,7 @@ test('a creature\'s routine step in a wait is said, as the reference says it', (
   wait_light(s.g, s.lv, null);
   const last = s.g.note_n - 1;
   assert.equal(s.g.note_kind[last], MSG_WAIT_WORDS);
-  assert.equal(wait_lines({ msg_a: s.g.note_a[last], msg_b: s.g.note_b[last] }), 'The creature wanders');
+  assert.equal(wait_lines({ msg_a: s.g.note_a[last], msg_b: s.g.note_b[last] }), 'The Loika wanders');
 });
 
 test('equal notes are kept once at the younger age and every call is counted', () => {

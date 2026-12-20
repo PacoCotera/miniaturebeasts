@@ -1,21 +1,20 @@
 // What a wait says the creatures in view did (the reference's waitSnap and waitChanges, index.html f901589 :3241-3275): the creatures in
 // sight are read before the wait's action and after it, each that changed is given one verb, and those that did the same are one part
 // ("two Loikas wander"). The parts that are not a wander come first, and only the first two are said. A part is the packed number of
-// data/wait-words.mjs (the verb, the count, the kind, whether the Station knows it); ui/wait-lines.mjs makes the words. The snapshot is
-// one fixed record of this module, filled in place. Reads the place and the Station's list of known kinds; writes nothing of the game.
+// data/wait-words.mjs (the verb, the count, the kind); ui/wait-lines.mjs makes the words. A kind is named in the field whether or not the
+// Station has identified it, as the box names it. The snapshot is one fixed record of this module, filled in place. Reads the place;
+// writes nothing of the game.
 import {
   WCR_VIEW, WCR_ATE, WCR_EAT, WCR_SEEK, WCR_RUN, WCR_COVER, WCR_SETTLE, WCR_WANDER, WCR_HOLE, WCR_GONE, WCR_ROUTINE,
-  WCR_N_SHIFT, WCR_N_MASK, WCR_SP_SHIFT, WCR_KNOWN_SHIFT,
+  WCR_N_SHIFT, WCR_N_MASK, WCR_SP_SHIFT,
 } from '../data/wait-words.mjs';
 import { CR_MAX, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_SHELTER, ST_EAT, ST_SEEK } from '../data/creatures.mjs';
 import { SP_FLAGS, SPF_EATS } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { dock_known_has } from '../state/dock.mjs';
 import { sight_reaches } from './sight.mjs';
 
 const SAID_MAX = 2;       // the reference says the first two parts
 const CALM_SETTLED = 2;   // a creature that has settled this far "settles a little more"
-const UNKNOWN_KIND = 31;  // kinds the Station has not identified group under this one key
 const ENTERED_STATE = Uint8Array.from([ST_EAT, ST_SEEK, ST_FLEE, ST_SHELTER]);   // a state it came to ...
 const ENTERED_VERB = Uint8Array.from([WCR_EAT, WCR_SEEK, WCR_RUN, WCR_COVER]);   // ... and what is said of it
 const UNSETTLED = (1 << ST_ALERT) | (1 << ST_WATCH) | (1 << ST_FLEE);   // the states it is back from when idle again
@@ -37,7 +36,7 @@ const count = new Uint8Array(2);
 const said = new Uint16Array(SAID_MAX);
 
 // A creature the reference's wait reads: not hiding and in sight.
-function in_view(game, place, i) {
+export function in_view(game, place, i) {
   return place.cr_hide[i] === 0 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
 }
 
@@ -103,18 +102,13 @@ function index_of(place, id) {
   return -1;
 }
 
-function kind_key(game, sp) {
-  return dock_known_has(game.dock, sp) === 1 ? sp : UNKNOWN_KIND;
-}
-
-// A group's part: the verb, the count, and the kind when the Station knows it.
+// A group's part: the verb, the count and the kind.
 function part_of(group) {
   const key = group_key[group];
   const verb = key & VERB_MASK;
   const kind = key >> WCR_N_SHIFT;
-  const known = kind === UNKNOWN_KIND ? 0 : 1;
   const many = Math.min(group_n[group], WCR_N_MASK);
-  return verb | (many << WCR_N_SHIFT) | ((known === 1 ? kind : 0) << WCR_SP_SHIFT) | (known << WCR_KNOWN_SHIFT);
+  return verb | (many << WCR_N_SHIFT) | (kind << WCR_SP_SHIFT);
 }
 
 function is_wander(group) {
@@ -140,13 +134,13 @@ export function wait_creatures_diff(game) {
   for (let i = 0; i < place.cr_n; i++) {
     if (in_view(game, place, i) === 0) continue;
     const verb = verb_of(place, i, before_of(place.cr_id[i]));
-    if (verb >= 0) group_add(verb, kind_key(game, place.cr_sp[i]));
+    if (verb >= 0) group_add(verb, place.cr_sp[i]);
   }
   for (let at = 0; at < count[BEFORE]; at++) {
     const i = index_of(place, before_id[at]);
     if (i >= 0 && in_view(game, place, i) === 1) continue;
     const verb = i >= 0 && place.cr_hide[i] !== 0 ? WCR_HOLE : WCR_GONE;   // into a hole when it hides now
-    group_add(verb, kind_key(game, before_sp[at]));
+    group_add(verb, before_sp[at]);
   }
   return parts_pick();
 }

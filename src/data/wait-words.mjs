@@ -35,7 +35,7 @@ export const WAIT_WORDS = [
 export const WAIT_WAY_WORDS = ['', ' east', ' west'];
 
 // ---- the creatures' parts: what a wait says a creature in view did (the reference's VERB and ROUTINE, walk-lines.mjs) ----
-// A creature part is 15 bits: the verb (WCR_*), how many did it (1 to 31), the kind, and whether the Station knows the kind.
+// A creature part is 15 bits: the verb (WCR_*), how many did it (1 to 31), and the kind.
 // The wait's message numbers hold the weather's parts in their low 16 bits and one creature part each above (CREATURE_MASK).
 export const CREATURE_SHIFT = 16;
 export const CREATURE_MASK = 0x7fff;
@@ -54,7 +54,6 @@ export const WCR_N_SHIFT = 4;
 export const WCR_N_MASK = 31;
 export const WCR_SP_SHIFT = 9;
 export const WCR_SP_MASK = 31;
-export const WCR_KNOWN_SHIFT = 14;
 
 // What follows "the Loika" (one) and "two Loikas" (several), by WCR_* up to WCR_GONE.
 export const WORD_WCR_VERB = [
@@ -64,7 +63,7 @@ export const WORD_WCR_VERB = [
   ['moves out of sight', 'move out of sight'],
 ];
 
-// Back to its routine, by kind (data/species.mjs): [one, several]; and for a kind the Station has not identified.
+// Back to its routine, by kind (data/species.mjs): [one, several].
 export const WORD_WCR_ROUTINE = [
   ['grazes again', 'graze again'], ['pokes about again', 'poke about again'],
   ['potters about again', 'potter about again'], ['climbs about again', 'climb about again'],
@@ -77,11 +76,9 @@ export const WORD_WCR_ROUTINE = [
   ['sways along again', 'sway along again'], ['glides about again', 'glide about again'],
   ['hops about again', 'hop about again'], ['rambles about again', 'ramble about again'],
 ];
-export const WORD_WCR_ROUTINE_ANY = ['is at ease again', 'are at ease again'];
 
-// Who it was: "the Loika", "a Loika" (one coming into view), "two Loikas", and for a kind not identified "the creature", "five creatures".
+// Who it was: "the Loika", "a Loika" (one coming into view), "two Loikas".
 export const WORD_WCR_THE = 'the ';
 export const WORD_WCR_A = 'a ';
 export const WORD_WCR_AN = 'an ';
 export const WORD_WCR_CREATURE = 'creature';
-export const WORD_WCR_CREATURES = 'creatures';

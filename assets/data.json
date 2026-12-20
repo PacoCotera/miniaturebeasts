@@ -276,7 +276,7 @@
   {
    "name": "words/wait-words",
    "file": "src/data/wait-words.mjs",
-   "sha256": "d9ae864734bc9b096cf31b576011c68bf2130e6b23619645a17a1af707a0428a",
+   "sha256": "1ed88829119755256b90730417e8fd324a605696c28e269d9f99f25c83c31a45",
    "origin": "game",
    "path": "prototypes/exploration/index.html",
    "made": "typed",

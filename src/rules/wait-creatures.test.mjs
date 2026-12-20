@@ -69,19 +69,24 @@ test('a kind that does not take fruit (the Tuikis at the dew) is never said to s
   assert.equal(said(g), '');
 });
 
-test('a kind not identified is "creature" and groups under one key; one coming into view is "a"', () => {
+test('a kind the Station has not identified is named as the box names it, and groups by its own kind; one coming into view is "a"', () => {
   const g = scene();
   wait_creatures_before(g);
   add(g, 12, UNTUVA, 4, 5);
-  assert.equal(said(g), 'A creature comes into view');
+  assert.equal(said(g), 'An Untuva comes into view');
   const h = scene();
   wait_creatures_before(h);
   add(h, 12, UNTUVA, 4, 5);
-  add(h, 13, UNTUVA + 1, 4, 6);
-  assert.equal(said(h), 'Two creatures come into view');
+  add(h, 13, UNTUVA, 4, 6);
+  assert.equal(said(h), 'Two Untuvas come into view');
+  const k = scene();
+  wait_creatures_before(k);
+  add(k, 12, UNTUVA, 4, 5);
+  add(k, 13, UNTUVA + 1, 4, 6);
+  assert.equal(said(k), 'An Untuva comes into view · a Hiljan comes into view');
 });
 
-test('back to its routine uses the kind\'s words, or "at ease" for an unknown kind; the wanders come last and only two are said', () => {
+test('back to its routine uses the kind\'s words, identified or not; the wanders come last and only two are said', () => {
   const g = scene();
   const watching = add(g, 10, LOIKA, 5, 5);
   const wandering = add(g, 11, TUIKIS, 3, 5);
@@ -94,7 +99,7 @@ test('back to its routine uses the kind\'s words, or "at ease" for an unknown ki
   game_cr_move(g, wandering, 3, 6, 1);
   game_cr_state(g, unknown, ST_IDLE, 0);
   game_cr_state(g, seeker, ST_SEEK, 3);
-  assert.equal(said(g), 'The Loika grazes again · the creature is at ease again');
+  assert.equal(said(g), 'The Loika grazes again · the Untuva potters about again');
 });
 
 test('one that hides is "ducks into a hole"', () => {
