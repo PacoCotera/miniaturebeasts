@@ -5,17 +5,24 @@
 // A kind that dives (SPF_DIVES) goes into a hole near by when it can instead (rules/dive.mjs).
 import { NO_FLIGHT, ST_FLEE, ST_WATCH, WATCH_T, FLEE_PACE } from '../data/creatures.mjs';
 import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
-import { SP_FLEE, SP_FLAGS, SPF_DIVES } from '../data/species.mjs';
+import { SP_FLEE, SP_FLAGS, SPF_DIVES, SP_AZKON } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { game_cr_state, game_cr_flight, game_cr_slide } from '../state/creature-turn.mjs';
+import { game_cr_state, game_cr_flight, game_cr_slide, game_cr_face } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { dive_start } from './dive.mjs';
 
+// The Azkon never runs: where a flight would start she stays on her tile and watches him, facing him, for the watch time.
 // The creature dives if its kind does and a hole is free; else it runs: the row's distance and the actions it takes to cover
 // it, two tiles at a time.
 export function flight_start(game, level, i) {
+  if (game_here(game).cr_sp[i] === SP_AZKON) {
+    const place = game_here(game);
+    if (place.cr_x[i] !== game.x) game_cr_face(game, i, Math.sign(game.x - place.cr_x[i]));
+    game_cr_state(game, i, ST_WATCH, WATCH_T);
+    return;
+  }
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_DIVES) !== 0 && dive_start(game, level, i) === 1) return;
   const run = SP_FLEE[game_here(game).cr_sp[i]] + 1;
   game_cr_state(game, i, ST_FLEE, Math.ceil(run / 2));
