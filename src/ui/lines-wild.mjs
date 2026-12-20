@@ -12,7 +12,8 @@ import { WORD_SPECIES } from '../data/species-words.mjs';
 import { loika_name, loika_name_of } from '../data/loika-names.mjs';
 import { kind_name } from './moment-lines.mjs';
 import { habit_card_asleep } from './habit-lines.mjs';
-import { MID } from './text.mjs';
+import { MID, text_cap } from './text.mjs';
+import { a_kind } from './wait-lines.mjs';
 
 // The parts that are not empty, joined by the middle dot.
 function joined(parts) {
@@ -82,10 +83,19 @@ function diet_text(kind, code) {
   return code === DIET_UNKNOWN ? WORD_DIET[DIET_UNKNOWN] : WORD_SPECIES[kind] + WORD_DIET[code];
 }
 
+// A faced creature of a kind not identified: her kind is known in the field (the box says "An Azkon is there"), so the line says it too,
+// with her name when she has one; the kind's diet words stay locked until the Station identifies it.
+function unidentified_text(st) {
+  const wild = st.wl;
+  const kind = a_kind(WORD_SPECIES[wild.kind]);
+  return st.names[wild.cf_id] > 0 ? loika_name(st.names, wild.cf_id) + MID + kind : text_cap(kind);
+}
+
 // Any other creature he faces: its diet words with the act tag, long form first, then without the tag, then the diet words alone
 // (the reference's ctx for a creature in front, which replaces the place's forms).
 function creature_forms(st) {
   const wild = st.wl;
+  if (wild.diet_long === DIET_UNKNOWN) return [unidentified_text(st)];
   const tag = WORD_ACT_TAG[wild.cf_tag];
   const long = diet_text(wild.kind, wild.diet_long);
   const short = diet_text(wild.kind, wild.diet_short);

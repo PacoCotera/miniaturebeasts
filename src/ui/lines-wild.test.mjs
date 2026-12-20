@@ -148,7 +148,10 @@ test('a creature of another kind in front, no Loika named: its diet words with t
   st.wl.diet_long = DIET_UNKNOWN;
   st.wl.diet_short = DIET_UNKNOWN;
   st.wl.cf_tag = TAG_NONE;
-  assert.equal(lines_middle(st, 'meadow')[0], 'Unknown creature · watch what it does');
+  assert.deepEqual(lines_middle(st, 'meadow'), ['A Tuikis'], 'a kind not identified is named as the box names it, never called unknown');
+  st.wl.cf_id = 5;
+  st.names[5] = 256 + 3;
+  assert.deepEqual(lines_middle(st, 'meadow'), ['Beryl · a Tuikis'], 'a named one says her name with her kind');
 });
 
 test('none in sight: the place\'s own forms', () => {

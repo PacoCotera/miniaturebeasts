@@ -35,7 +35,8 @@ export function wild_line_new() {
     hud: 1, faced: 0, kind: 0, ear: 0, hear: 0, hear_c: 0, hear_w: 0, stay: -1,
     ring: 0,   // how far a step of his gait carries to her where he stands, in tiles: the carry ring's radius, 0 when no ring is drawn
     card: -1, curled: 0,   // card: what a sleeper's card still asks (a data/habit.mjs WANT_ code), -1 when she is not one or knows all
-    cf: 0, cf_tag: TAG_NONE,   // cf: 1 while a creature that is not the named one stands in front (diet_* are its kind's words)
+    cf: 0, cf_tag: TAG_NONE, cf_id: -1,   // cf: 1 while a creature that is not the named one stands in front (diet_* are its kind's
+    // words); cf_id: her id
     diet_short: DIET_UNKNOWN, diet_long: DIET_UNKNOWN, hint: HINT_NONE,
   };
 }
@@ -116,6 +117,7 @@ function creature_front_fill(out, game) {
     const sp = pl.cr_sp[i];
     const known = dock_known_has(game.dock, sp);
     out.cf = 1;
+    out.cf_id = pl.cr_id[i];
     out.kind = sp;
     out.diet_short = diet_code(known, sp, 0);
     out.diet_long = diet_code(known, sp, 1);
