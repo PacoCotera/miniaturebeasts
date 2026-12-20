@@ -4,6 +4,7 @@
 // naps (rules/moment.mjs). With two bushes her stops are A, B, A; with one, A three times; none: no round, she wanders as she did. Her
 // stops are not saved: they follow from the level, so an old save's Untuva keeps hers. The walk and the meal are rules/creatures.mjs's.
 // Reads the level and the creature world; writes through state/ (night_round_set). A stop is 0 (morning), 1 (midday) or 2 (afternoon).
+import { ID_MAX } from '../data/night.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { SP_FLAGS, SPF_ROUND } from '../data/species.mjs';
 import { ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN } from '../data/round.mjs';
@@ -68,7 +69,7 @@ export function round_set_out(level, id, turn, stop) {
 // Does creature i keep a round that has its stop `stop` still to make: she keeps one, the stop is not made and her round is not over.
 export function round_open(game, i, stop) {
   const place = game_here(game);
-  if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUND) === 0) return 0;
+  if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUND) === 0 || place.cr_id[i] >= ID_MAX) return 0;
   return (night_round_of(game.night, place.cr_id[i]) & (ROUND_OVER | ROUND_EATING | (1 << stop))) === 0 ? 1 : 0;
 }
 

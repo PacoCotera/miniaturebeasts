@@ -8,8 +8,8 @@ import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { ST_IDLE, ST_EAT, ST_FULL, ST_WATCH, NAP_T } from '../data/creatures.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { PART_FROM, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK } from '../data/day.mjs';
-import { ROUND_MORNING, ROUND_AFTERNOON, ROUND_OVER, ROUND_EAT_T } from '../data/round.mjs';
-import { night_round_of } from '../state/night.mjs';
+import { ROUND_MORNING, ROUND_AFTERNOON, ROUND_OVER, ROUND_EATING, ROUND_EAT_T } from '../data/round.mjs';
+import { night_round_of, night_calmed_clear } from '../state/night.mjs';
 import { game_set_pos } from '../state/game.mjs';
 import { fruit_add } from '../state/fruit.mjs';
 import { cheb } from './cheb.mjs';
@@ -150,4 +150,29 @@ test('his Call makes an Untuva look up, with no "!", and a napping one sleeps th
   s.pl.cr_t[s.i] = NAP_T;
   creatures_tick(s.g, s.lv, 0, step_of(0, GAIT_WALK, { reach: 5, waiting: 1 }));
   assert.equal(s.pl.cr_st[s.i], ST_FULL);
+});
+
+test('a visitor (an id past the table) keeps no round: no meals and no naps all morning', () => {
+  const s = round_scene(1);
+  s.pl.cr_id[s.i] = 1000040;
+  s.g.spent = PART_FROM[PART_MORNING] + 60;
+  for (let k = 0; k < 120; k++) {
+    tick(s);
+    assert.notEqual(s.pl.cr_st[s.i], ST_EAT);
+    assert.notEqual(s.pl.cr_st[s.i], ST_FULL);
+  }
+  assert.equal(night_round_of(s.g.night, 1000040), 0);
+});
+
+test('the day\'s clear keeps a meal in progress: back on a later day it goes on as her round, not as a fruit meal', () => {
+  const s = round_scene(1);
+  s.g.spent = PART_FROM[PART_MORNING] + 60;
+  assert.ok(until(s, ST_EAT, 100) > 0);
+  night_calmed_clear(s.g.night);
+  assert.equal(night_round_of(s.g.night, 40) & ROUND_EATING, ROUND_EATING);
+  game_set_pos(s.g, 23, 10);   // off the screen
+  tick(s, ROUND_EAT_T);
+  assert.equal(s.pl.cr_st[s.i], ST_IDLE, 'her round\'s meal ends idle; a fruit meal would be followed by a nap');
+  assert.equal(night_round_of(s.g.night, 40), 0);
+  assert.equal(s.pl.pod.count, 0);
 });

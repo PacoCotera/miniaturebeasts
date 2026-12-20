@@ -5,6 +5,7 @@
 // pod itself is a row of state/hold.mjs (the ground list or the case): one row, moved, never copied.
 import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { HAB_N, DAY_NONE, CW_STATE, CW_CAME } from '../data/habit.mjs';
+import { ROUND_EATING, ROUND_NAPPING } from '../data/round.mjs';
 import { ID_MAX, FED_MAX, MET_MAX, READ_MAX, SIGHT_NIGHT_SQ } from '../data/night.mjs';
 import { SIGHT_FOG_SQ } from '../data/weather.mjs';
 import { DAY_PART_N, PART_FROM, PART_MORNING, PART_DUSK, PART_NIGHT, CALL_R_NIGHT } from '../data/day.mjs';
@@ -122,18 +123,20 @@ export function night_calmed_set(night, id, state) {
   night.calmed[id] = state;
 }
 
-// A new day: no calm habit has played today.
+// A new day: no calm habit has played today. An Untuva's meal or nap in progress stays: her saved state keeps it with the place.
+// A Loika's codes are 0 to 3, so hers clear.
 export function night_calmed_clear(night) {
-  night.calmed.fill(0);
+  for (let id = 0; id < night.calmed.length; id++) night.calmed[id] &= ROUND_NAPPING | ROUND_EATING;
 }
 
 // The day's record of an Untuva's round (data/round.mjs ROUND_*): the byte of the calm habit, which no Untuva has, cleared with it.
+// A visitor from the next cell (id past the table) keeps no round.
 export function night_round_of(night, id) {
-  return night.calmed[id];
+  return id < ID_MAX ? night.calmed[id] : 0;
 }
 
 export function night_round_set(night, id, record) {
-  night.calmed[id] = record;
+  if (id < ID_MAX) night.calmed[id] = record;
 }
 
 // How her calm window went today: CW_NONE until a draw was made or failed.
