@@ -32,7 +32,8 @@ const FLAG_NAMED = 32;
 const FLAG_ROUND = 64;
 // The kinds named one by one at first sight (SPF_NAMED): the Loika, the Tuikis, the Untuva and the Azkon.
 const NAMED = [0, 1, 2, 6];
-// The kinds that keep a round of the place's fruit bushes (SPF_ROUND): the Untuva. Ours, not the reference's (the reference's Untuva wanders).
+// The kinds that keep a round of the place's fruit bushes (SPF_ROUND): the Untuva.
+// Ours, not the reference's (the reference's Untuva wanders).
 const ROUND = [2];
 // The reference keeps no row for it: hideOrFlee tests `c.sp === 1` (index.html f901589 :3607), the Tuikis, as it does for the wet's curl.
 const DIVER = 1;
