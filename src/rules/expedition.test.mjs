@@ -19,7 +19,7 @@ import { level_make } from '../store/level.mjs';
 import { world_new, world_add, world_slot } from '../state/world.mjs';
 import { game_cr_add, game_cr_made } from '../state/creature.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
-import { camera_new, camera_follow } from './camera.mjs';
+import { camera_new, camera_follow, camera_arrive, camera_draw } from './camera.mjs';
 import { feed_name_sight } from './feed.mjs';
 import { names_order } from './loika-names.mjs';
 import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
@@ -28,9 +28,10 @@ import { ID_MAX } from '../data/night.mjs';
 import { night_met_add } from '../state/night.mjs';
 import { status_new } from './status.mjs';
 import { lines_middle, lines_message } from '../ui/lines.mjs';
-import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER, FEAT_BUSH, WAY_W } from '../data/walk.mjs';
+import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER, FEAT_BUSH, WAY_W, TILE, APRON } from '../data/walk.mjs';
 import {
-  ACT_UP, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_SET_OUT, EV_CROSSED, MSG_BLOCK_WATER, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP,
+  ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_SET_OUT, EV_CROSSED, MSG_BLOCK_WATER, MSG_RANGE, MSG_NOT_ABOARD,
+  MSG_CROSS_STEEP,
   MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_DOCKED, MSG_SET_OUT_DAWN, MSG_NONE, MSG_TEACH_GO, MSG_TEACH_END, GOAL_TARGET,
 } from '../data/codes.mjs';
 import { MAP_CELLS, MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -602,4 +603,43 @@ test('arriving: the naming rule asks the new place\'s picture, not the one he le
   camera_follow(g.cam, g.cam.w, g.cam.h, g.x + 1, g.y + 1);
   feed_name_sight(g, w.realm);
   assert.equal(g.night.named[8], 1, 'named once the picture shows her');
+});
+
+test('arriving again by the same edge after a walk along it: the page draws the rule\'s camera, a first look', () => {
+  const w = world_made([[5, place(24, 28)], [6, place(24, 28)]]);
+  const g = started(w);
+  const first_look = (x, y) => {   // what the page draws on a first arrival: a fresh camera followed to where he stands
+    const cam = camera_new();
+    camera_follow(cam, (24 + 2 * APRON) * TILE, (28 + 2 * APRON) * TILE, x + APRON, y + APRON);
+    return [cam.x, cam.y];
+  };
+  const cross = act => {
+    let guard = 0;
+    const cell = g.cell;
+    while (g.cell === cell && guard++ < 60) expedition_press(g, w, act);
+  };
+  cross(ACT_RIGHT);
+  assert.equal(g.cell, 6);
+  assert.deepEqual([g.cam.x, g.cam.y], first_look(g.x, g.y));
+  const page = g.cam;   // the page draws this very camera and follows him with it
+  for (let i = 0; i < 7; i++) expedition_press(g, w, ACT_DOWN);
+  camera_follow(page, page.w, page.h, g.x + APRON, g.y + APRON);
+  cross(ACT_LEFT);
+  assert.equal(g.cell, 5);
+  while (g.y > 0) expedition_press(g, w, ACT_UP);
+  cross(ACT_RIGHT);
+  assert.equal(g.cell, 6);
+  assert.deepEqual([g.cam.x, g.cam.y], first_look(g.x, g.y), 'a return visit opens on the first look, not where it was left');
+  assert.notEqual(g.cam, page);
+  assert.deepEqual([g.cam.x, g.cam.y], [camera_arrive(g, w.lv[g.slot]).x, camera_arrive(g, w.lv[g.slot]).y]);
+});
+
+test('after a load the game has no camera: the page makes the first look at its first draw, as an arrival does', () => {
+  const w = world_made([[5, place(24, 28)]]);
+  const g = started(w);
+  g.y = 20;   // in the middle of a place
+  g.cam = null;   // a loaded game: the camera is run-time only
+  const cam = camera_draw(g, (24 + 2 * APRON) * TILE, (28 + 2 * APRON) * TILE);   // the page's first draw
+  const arrive = camera_arrive(g, w.lv[g.slot]);
+  assert.deepEqual([cam.x, cam.y], [arrive.x, arrive.y]);
 });

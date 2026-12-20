@@ -2,18 +2,18 @@
 // every action, taken up again when the page loads, and an old save of his can be opened from a file.
 import { CARD_W, CARD_H } from './data/cards.mjs';
 import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_REST, ACT_DOCK, ACT_LIFT, MSG_NONE } from './data/codes.mjs';
-import { PHASE_PLACE, MAP_CELLS } from './data/expedition.mjs';
+import { PHASE_PLACE } from './data/expedition.mjs';
 import { LOAD_OK, LOAD_ERR_NOT_BAKED, LOAD_ERR_NOT_HELD, LOAD_PART_PLACES } from './data/load.mjs';
 import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET } from './data/save-limits.mjs';
 import { SAVE_WORDS, WORD_NOT_JSON, WORD_STORED_UNREAD, WORD_OPENED } from './data/save-words.mjs';
 import {
-  APRON, BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS,
+  BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS,
 } from './data/walk.mjs';
 import { WORD_LAND_NAME } from './data/words.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
 import { name_timer_new, name_timer_tick } from './input/name-timer.mjs';
 import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active } from './input/pan.mjs';
-import { game_new, game_msg_clear, game_set_gait, game_set_cam } from './state/game.mjs';
+import { game_new, game_msg_clear, game_set_gait } from './state/game.mjs';
 import { end_can_send } from './state/hold.mjs';
 import { restore_write } from './state/restore.mjs';
 import { conditions_fill } from './rules/conditions.mjs';
@@ -28,7 +28,7 @@ import { side_take, side_drop } from './main-side.mjs';
 import { seed_pick, record_new } from './main-seed.mjs';
 import { open_read } from './convert/open.mjs';
 import { leftout_line } from './convert/leftout.mjs';
-import { camera_new, camera_follow } from './rules/camera.mjs';
+import { camera_draw } from './rules/camera.mjs';
 import { light_set } from './render/light.mjs';
 import { map_draw } from './render/map.mjs';
 import { panview_draw } from './render/panview.mjs';
@@ -107,13 +107,12 @@ function world_get(slot) {
 function place_redraw() {
   const lv = play.held.lv[play.game.slot];
   const world = world_get(play.game.slot);
-  const cam = play.cams[play.game.slot];
   scene.lv = lv;
   light_set(scene.light, status.level, status.part);   // the clock's light for this picture
   seen_far_fill(play.game, lv, far);
   fx_veil(play.game, far, lv.grid.width, lv.grid.height, platform_now());   // the Call's ring lifts the veil behind itself
   veil_make(scene.veil, far, lv.grid.width + 2 * EDGE_M, lv.grid.height + 2 * EDGE_M);
-  camera_follow(cam, world.pic_w, world.pic_h, play.game.x + APRON, play.game.y + APRON); game_set_cam(play.game, cam);
+  const cam = camera_draw(play.game, world.pic_w, world.pic_h);
   const out = pan_active(pan) === 1 ? pan_frac(pan, platform_now()) : 0;
   fx_before_draw(play.game, scene, platform_now(), 1 - platform_reduced_motion());
   if (out === 0 && screen_up() === SCREEN_WATCH) world_watch_ground_draw(view.pixels, port_of(view.pixels, cam), world, loaded.set, scene);
@@ -151,7 +150,7 @@ function view_redraw() {
   view_paint();
   const world = fx_world(play, pan_active(pan));
   const look = {
-    cam: world !== 0 ? play.cams[play.game.slot] : null, now: platform_now(), motion: 1 - platform_reduced_motion(), scene, art: loaded.art,
+    cam: world !== 0 ? play.game.cam : null, now: platform_now(), motion: 1 - platform_reduced_motion(), scene, art: loaded.art,
   };
   fx_screen(play.game, look, world, status);
   wipe_paint(look.now);
@@ -320,7 +319,6 @@ async function game_begin(seed, record) {
   loaded.map = set.map;
   world_slot = -1;
   land_begin(set, play, land_resume);
-  play.cams = Array.from({ length: MAP_CELLS }, camera_new);
   if (side === 1) {   // the record has them now: it is written before the two old keys go, so a reload loses nothing
     game_save();
     side_drop();
