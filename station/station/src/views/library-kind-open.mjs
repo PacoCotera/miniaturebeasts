@@ -68,7 +68,7 @@ function cardOf(kind, set, { trait, look, index, found, top }, writer) {
 function setScreen(kind, opened, tray, writer) {
   const { spec, pods } = kind, { chapter, trait } = opened, O = spec.l2.open.set, Z = pods.regions.page.scale, row = kind.board.flat.find((r) => r.id === trait.id) ?? null;
   const guided = kind.guide.chapters.find((c) => c.id === chapter.id).traits.find((t) => t.id === trait.id), looks = guided.possible;
-  writer.text(fill(pods.strings.read.setKind, { Trait: trait.name, n: spell(looks.length), kind: kind.fr.species.name }), Z.kind.x, tray + Z.kind.base, Z.kind.role);
+  writer.text(fill(pods.strings.read.setKind, { Trait: trait.name, Art: S.art(kind.fr.species.name, true), n: spell(looks.length), kind: kind.fr.species.name }), Z.kind.x, tray + Z.kind.base, Z.kind.role);
   writer.text(fill(spec.l2.strings.open_.found, { n: guided.found.length, m: looks.length }), spec.l2.open.chipRight, tray + Z.kind.base, "glass.quiet", "r");
   const set = { cards: [], kin: [], pill: Z.set.pill, n: looks.length, seen: row?.seen ?? [] };
   looks.forEach((look, index) => cardOf(kind, set, { trait, look, index, found: guided.found.includes(look) || (row?.yours ?? []).includes(index), top: tray + O.top }, writer));
