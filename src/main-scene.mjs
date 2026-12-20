@@ -64,23 +64,23 @@ export function status_make(status, game, held, wall_ms) {
 // on the side away from him).
 export function pawn_right(play) {
   if (play.game.phase !== PHASE_PLACE) return 0;
-  return (play.game.x + APRON) * TILE + (TILE >> 1) - play.cams[play.game.slot].x > (SCREEN_W >> 1) ? 1 : 0;
+  return (play.game.x + APRON) * TILE + (TILE >> 1) - play.game.cam.x > (SCREEN_W >> 1) ? 1 : 0;
 }
 
 // The screen y of the foot of the explorer's tile (under the top bar), for the message box to keep clear of him; -1 when
 // he is not in a place.
 export function pawn_foot(play) {
   if (play.game.phase !== PHASE_PLACE) return -1;
-  return BAR_H + (play.game.y + APRON + 1) * TILE - play.cams[play.game.slot].y;
+  return BAR_H + (play.game.y + APRON + 1) * TILE - play.game.cam.y;
 }
 
 // The game in play and what main keeps beside it, one record the page's bars and the played tests read where main changes it. game: the
 // state the rules change; held: the places the rules read (store/set.mjs, null before the first game); rec: the save record of the
-// game, written from the game after every action and the home of what the game does not model; cams: one camera for each place; ready:
+// game, written from the game after every action and the home of what the game does not model; ready:
 // 1 once the game is on screen and takes keys (0 while the places of a new world are read); peeking: 1 while Call is held long enough
 // that the whole place is shown (render/peek.mjs).
 export function play_new(game) {
-  return { game, held: null, rec: null, cams: [], ready: 0, peeking: 0 };
+  return { game, held: null, rec: null, ready: 0, peeking: 0 };
 }
 
 // What one picture is drawn from. game: the game; st: the status record; fx: the effects' record, whose clock (now) and motion are set

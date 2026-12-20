@@ -3,6 +3,7 @@
 // ground would show beyond the explorer's tile. Whole numbers only. Here the move is a cut (the reference's reduced-motion path); the
 // camera has no slide between rests (only the pawn slides, render/pawnslide.mjs).
 import { TILE, CAM_MARGIN, VIEW_W, VIEW_H, APRON } from '../data/walk.mjs';
+import { game_set_cam } from '../state/game.mjs';
 
 const ANCHOR_MAX = 8;
 
@@ -67,6 +68,13 @@ export function camera_first_shows(pic_w, pic_h, hero, at) {
   return x * TILE >= cam.x && (x + 1) * TILE <= cam.x + VIEW_W && y * TILE >= cam.y && (y + 1) * TILE <= cam.y + VIEW_H ? 1 : 0;
 }
 
+// The page's camera of the place he has just come into, before the page has drawn it: the first look, followed to where he stands.
+export function camera_arrive(game, level) {
+  const cam = camera_new();
+  camera_follow(cam, (level.grid.width + 2 * APRON) * TILE, (level.grid.height + 2 * APRON) * TILE, game.x + APRON, game.y + APRON);
+  return cam;
+}
+
 // What the page shows now: is the whole of the place's tile (x, y) in the picture, the page's camera (game.cam) followed to where he
 // stands? 1 when the game has none (a rule run without a page asks the walk view's window instead).
 export function camera_shown_has(game, x, y) {
@@ -76,4 +84,12 @@ export function camera_shown_has(game, x, y) {
   const px = (x + APRON) * TILE;
   const py = (y + APRON) * TILE;
   return px >= cam.x && px + TILE <= cam.x + VIEW_W && py >= cam.y && py + TILE <= cam.y + VIEW_H ? 1 : 0;
+}
+
+// The camera the page draws this place with: the rule's own (game.cam), followed to where he stands; a loaded game has none yet, so
+// it gets a fresh one, which the follow places as an arrival does.
+export function camera_draw(game, pic_w, pic_h) {
+  if (game.cam === null) game_set_cam(game, camera_new());
+  camera_follow(game.cam, pic_w, pic_h, game.x + APRON, game.y + APRON);
+  return game.cam;
 }

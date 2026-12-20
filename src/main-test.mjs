@@ -237,7 +237,7 @@ function pieces_tool(ctx, spec) {
   if (spec.calm) weather_clear(game.weather);
   if (spec.at) {
     game_set_pos(game, spec.at[0], spec.at[1]);
-    ctx.play.cams[game.slot].ix = -1;   // the next picture is the camera's first look in this place
+    game.cam.ix = -1;   // the next picture is the camera's first look in this place
   }
   pieces_set(here, spec);
   ctx.redraw();

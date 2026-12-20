@@ -14,9 +14,10 @@ import { night_fall_elsewhere } from './night.mjs';
 import {
   game_events_clear, game_msg_clear, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase, game_set_cell, game_set_out,
   game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing, game_calls_clear, game_set_exp_in,
-  game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear, game_press_start,
+  game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear, game_press_start, game_set_cam,
 } from '../state/game.mjs';
 import { sweep_read } from './sweep.mjs';
+import { camera_arrive } from './camera.mjs';
 import { target_arrive, target_follow_arrive } from './target.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
@@ -128,6 +129,7 @@ function arrive(game, world, entry, dir, along) {
   // a place that lay through a night without him is turned now: its bushes bear, a pod of hers opens
   turn_arrive(game, world.lv[slot], slot);
   dock_pods_place(game, world.lv[slot], game.x, game.y);   // a pod the Station returned to this place is buried now, near where he came in
+  game_set_cam(game, camera_arrive(game, world.lv[slot]));   // the rule asks this place's first picture, not the one he left
   sight_arrive(game, world.realm);
   sweep_read(game, game.cell);   // the reference's recordSigns on coming into a place (:2441)
   game_emit(game, EV_ENTERED, game.cell, first);
