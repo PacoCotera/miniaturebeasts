@@ -17,6 +17,7 @@ import { rect } from './blit.mjs';
 import { creature_seen, find_seen, put_seen } from './world.mjs';
 
 const POINTER_W = 2;
+const FOOT = Math.max(TILE - 1, PAWN_DY + 33) + TAG_MARGIN;   // the row below her feet and the ring round them
 // The creatures, the pawn, the stones, the fruit, the pods, the warned strike's tile, the stray's tile and the message box.
 const BLOCK_MAX = CR_MAX + 1 + FEAT_MAX + FRUIT_PLACE_MAX + WORLD_POD_MAX + 3;
 
@@ -32,7 +33,7 @@ export function tag_new() {
 // width in screen pixels, now and motion the frame clock, msg the message box's rectangle on the screen ({ x, y, w, h }; h 0 when there
 // is no box). render/ may not read ui/, so the ui side that owns the box fills msg.
 export function tag_in_new() {
-  return { sc: null, art: null, cam: null, self: 0, name_w: 0, now: 0, motion: 0, msg: { x: 0, y: 0, w: 0, h: 0 } };
+  return { sc: null, art: null, cam: null, self: 0, faced: 0, name_w: 0, now: 0, motion: 0, msg: { x: 0, y: 0, w: 0, h: 0 } };
 }
 
 // A rectangle to keep clear as it is, with no margin.
@@ -90,8 +91,12 @@ function actors_block(inp) {
     const box = { left: PAWN_DX - 4, top: PAWN_DY - 9, right: PAWN_DX + 36, bottom: PAWN_DY + 36 };
     block_add({ x: screen_x(pose.x, cam), y: screen_y(pose.y, cam) }, box);
   }
+}
+
+// The pawn, with the fruit he carries.
+function pawn_block(sc, cam) {
   const pawn = sc.fx.pl;
-  const with_fruit = { left: PAWN_DX, top: PAWN_DY - 6, right: PAWN_DX + 32, bottom: PAWN_DY + 32 };   // with the fruit he carries
+  const with_fruit = { left: PAWN_DX, top: PAWN_DY - 6, right: PAWN_DX + 32, bottom: PAWN_DY + 32 };
   block_add({ x: screen_x(pawn.x, cam), y: screen_y(pawn.y, cam) }, with_fruit);
 }
 
@@ -145,8 +150,16 @@ function message_block(msg) {
 function blocks_fill(inp) {
   block_n = 0;
   actors_block(inp);
+  pawn_block(inp.sc, inp.cam);
   finds_block(inp.sc, inp.cam);
   strikes_block(inp.sc, inp.cam);
+  message_block(inp.msg);
+}
+
+// What the faced one's tag keeps clear of when no place is clear of everything: the pawn and the message box only.
+function blocks_fill_faced(inp) {
+  block_n = 0;
+  pawn_block(inp.sc, inp.cam);
   message_block(inp.msg);
 }
 
@@ -156,23 +169,12 @@ function spot_clear(spot) {
   return block_meets(rect(spot.px, spot.py, spot.pw, spot.ph)) === 0 && block_meets(rect(spot.x, spot.y, spot.w, spot.h)) === 0 ? 1 : 0;
 }
 
-// Sets out to the tag of creature inp.self and returns 1, or returns 0 when no place is clear. The pointer is out.p*, the panel
-// out.x, y, w, h; screen pixels.
-export function tag_spot(out, inp) {
-  const pose = wild_pose(inp.sc.fx, inp.sc.game, inp.self, inp.now, inp.motion);
-  const x0 = screen_x(pose.x, inp.cam);
-  const y0 = screen_y(pose.y, inp.cam);
-  const width = inp.name_w + 10;
+// Tries the places below her in turn, then the one above her; returns 1 at the first that is clear.
+function spot_find(out, inp, x0, y0) {
   const half = TILE >> 1;
-  const foot = Math.max(TILE - 1, PAWN_DY + 33) + TAG_MARGIN;   // the row below her feet and the ring round them
-  blocks_fill(inp);
-  out.pw = POINTER_W;
-  out.ph = TAG_PTR;
-  out.w = width;
-  out.h = TAG_H;
-  out.px = x0 + half - 1;
+  const width = out.w;
   for (let attempt = 0; attempt < TAG_TRY_N; attempt++) {
-    out.py = y0 + foot + 1 + TAG_TRY_DY[attempt];
+    out.py = y0 + FOOT + 1 + TAG_TRY_DY[attempt];
     out.x = x0 + half - (width >> 1) + TAG_TRY_DX[attempt];
     out.y = out.py + TAG_PTR;
     if (spot_clear(out) === 1) return 1;
@@ -182,4 +184,29 @@ export function tag_spot(out, inp) {
   out.x = x0 + half - (width >> 1);
   out.y = out.py - TAG_H;
   return spot_clear(out);
+}
+
+// Sets out to the tag of creature inp.self and returns 1, or returns 0 when no place is clear. The pointer is out.p*, the panel
+// out.x, y, w, h; screen pixels. For the creature he faces (inp.faced 1) it never gives up: no clear place, then one that may cover the
+// other wild ones, stones, fruit, pods and the strike mark but not the pawn, her own head or the message box, then the
+// first place under her feet, drawn anyway even where something stands.
+export function tag_spot(out, inp) {
+  const pose = wild_pose(inp.sc.fx, inp.sc.game, inp.self, inp.now, inp.motion);
+  const x0 = screen_x(pose.x, inp.cam);
+  const y0 = screen_y(pose.y, inp.cam);
+  const width = inp.name_w + 10;
+  out.pw = POINTER_W;
+  out.ph = TAG_PTR;
+  out.w = width;
+  out.h = TAG_H;
+  out.px = x0 + (TILE >> 1) - 1;
+  blocks_fill(inp);
+  if (spot_find(out, inp, x0, y0) === 1) return 1;
+  if (inp.faced !== 1) return 0;
+  blocks_fill_faced(inp);
+  if (spot_find(out, inp, x0, y0) === 1) return 1;
+  out.py = y0 + FOOT + 1;
+  out.x = x0 + (TILE >> 1) - (width >> 1);
+  out.y = out.py + TAG_PTR;
+  return 1;
 }

@@ -200,3 +200,44 @@ test('a box with no height (none) keeps nothing clear', () => {
   inp.msg.h = 0;
   assert.deepEqual(ask(inp).out.y, FIRST_Y);
 });
+
+// Her crowd: a herd mate below her, stones left, right and above, so no place is clear of everything.
+function crowd() {
+  const inp = scene([
+    { kind: FEAT_STONE, id: 0, x: HER.x - 2, y: HER.y }, { kind: FEAT_STONE, id: 1, x: HER.x + 2, y: HER.y },
+    { kind: FEAT_STONE, id: 2, x: HER.x, y: HER.y - 1 }, { kind: FEAT_STONE, id: 3, x: HER.x - 1, y: HER.y - 1 },
+    { kind: FEAT_STONE, id: 4, x: HER.x + 1, y: HER.y - 1 },
+  ]);
+  game_cr_add(inp.sc.game, cr_spec({ id: 8, x: BELOW.x, y: BELOW.y }));
+  return inp;
+}
+
+test('the faced creature keeps her tag when every place is shut: it may cover a herd mate or stone, not the pawn or box', () => {
+  const none = crowd();
+  assert.equal(ask(none).found, 0, 'not faced, same crowd: no tag, as before');
+  const inp = crowd();
+  inp.faced = 1;
+  inp.msg.x = 0;
+  inp.msg.y = HER_Y + 70;
+  inp.msg.w = 20;
+  inp.msg.h = 10;
+  const { found, out } = ask(inp);
+  assert.equal(found, 1);
+  const pawn_x = (PAWN.x + APRON) * TILE;
+  const pawn_y = BAR_H + (PAWN.y + APRON) * TILE;
+  const meets = (x, y, w, h, bx, by, bw, bh) => x < bx + bw && bx < x + w && y < by + bh && by < y + h;
+  assert.equal(meets(out.x, out.y, out.w, out.h, pawn_x, pawn_y, TILE, TILE), false, 'not on the pawn');
+  assert.equal(meets(out.x, out.y, out.w, out.h, 0, HER_Y + 70, 20, 10), false, 'not on the box');
+});
+
+test('the creature he faces, every place shut by the pawn too: her tag is still drawn under her feet', () => {
+  const inp = crowd();
+  inp.faced = 1;
+  inp.msg.x = 0;
+  inp.msg.y = 0;
+  inp.msg.w = 450;
+  inp.msg.h = 450;
+  const { found, out } = ask(inp);
+  assert.equal(found, 1);
+  assert.deepEqual([out.x, out.y], [FIRST_X, HER_Y + Math.max(TILE - 1, PAWN_DY + 33) + TAG_MARGIN + 1 + TAG_PTR], 'the default place');
+});
