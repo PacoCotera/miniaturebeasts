@@ -31,6 +31,8 @@ import { ONCE_MET } from '../data/once.mjs';
 import { TILE_FLAG } from '../data/probe-tiles.mjs';
 import { once_has } from '../state/once.mjs';
 import { WORD_RANGE } from '../data/words.mjs';
+import { weather_band_preview } from './weather.mjs';
+import { BAND_W, BAND_SPEED, GAP_IN, GAP_BEHIND, GAP_NONE } from '../data/weather.mjs';
 
 const blocked = Uint8Array.from([0, 1, 0, 0, 0, T_WATER === 5 ? 1 : 0]);   // kind 1 blocks, kind 5 (water) blocks
 
@@ -537,4 +539,32 @@ test('the fruit line over an edge, through the press: the crossing tile is kept,
   cross_over(g, w, ACT_RIGHT);
   assert.equal(g.cell, 7);
   assert.notEqual(g.her.fruit_cell, 5, 'a third place lets go');
+});
+
+// Seed 2 starts on its fifth offered place (data/first-start.mjs): the storm words of the start map are counted from the band the map draws,
+// which stands on that first place, not on the list's first.
+test('the start map says the storm from the same first place as the band drawn, for a seed whose first place is not the list\'s first', () => {
+  const w = world_made([[60, place(12, 10)]]);
+  w.realm.seed = 2;
+  w.realm.start_n = 5;
+  w.realm.start_cell.set([5, 20, 40, 7, 60]);
+  const g = game_new();
+  expedition_start(g, w);
+  assert.equal(g.cursor, 60);
+  const band = { on: 0, west: 0, dir: 0, heading: 0 };
+  weather_band_preview(g, 2, 60, band);
+  assert.equal(band.on, 1);
+  const out = status_new();
+  const said = [];
+  for (let col = 0; col < MAP_W; col++) {
+    g.cursor = col;
+    expedition_status(out, g, w);
+    let want;
+    if (col >= band.west && col < band.west + BAND_W) want = GAP_IN;
+    else if (band.dir === 1 ? col < band.west : col >= band.west + BAND_W) want = GAP_BEHIND;
+    else want = Math.max(1, Math.ceil((band.dir === 1 ? col - (band.west + BAND_W) : band.west - (col + 1)) / BAND_SPEED - 1e-9));
+    assert.equal(out.storm, want, 'column ' + col);
+    said.push(out.storm);
+  }
+  assert.ok(said.some(x => x > 0) && !said.includes(GAP_NONE));
 });
