@@ -17,7 +17,9 @@ import { level_make } from '../store/level.mjs';
 import { TILE, APRON, EDGE_M, BAR_H, PAWN_DY } from '../data/walk.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { CREATURE_SIZE } from '../data/creatures.mjs';
-import { TAG_H, TAG_PTR, TAG_MARGIN, TAG_SLIDE, TAG_TRY_N, TAG_TRY_DY, TAG_TRY_DX, TAG_VIEW_X0, TAG_VIEW_Y0, TAG_VIEW_X1, TAG_VIEW_Y1 } from '../data/look.mjs';
+import {
+  TAG_H, TAG_PTR, TAG_MARGIN, TAG_SLIDE, TAG_TRY_N, TAG_TRY_DY, TAG_TRY_DX, TAG_VIEW_X0, TAG_VIEW_Y0, TAG_VIEW_X1, TAG_VIEW_Y1,
+} from '../data/look.mjs';
 import { creatureart_load } from '../store/creatureart.mjs';
 import { readFileSync } from 'node:fs';
 
