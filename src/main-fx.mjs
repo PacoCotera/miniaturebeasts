@@ -236,11 +236,11 @@ export function fx_screen(game, look, world, status) {
   tag_in.sc = look.scene;
   tag_in.art = look.art;
   tag_in.cam = look.cam;
-  tag_in.self = world !== 0 ? creature_of(game, status.her) : -1;
+  tag_in.self = world !== 0 ? creature_of(game, status.tag) : -1;
   tag_in.now = look.now;
   tag_in.motion = look.motion;
   message_rect(tag_in.msg);
-  nametag_show(tag_in, status.names, status.her, world !== 0 ? 1 : 0);
+  nametag_show(tag_in, status.names, status.tag, world !== 0 ? 1 : 0);
 }
 
 // Her place in the creature list of the place the game stands in, or -1.

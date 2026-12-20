@@ -6,6 +6,7 @@
 import { SP_LOIKA } from '../data/species.mjs';
 import { TILE } from '../data/walk.mjs';
 import { ID_MAX } from '../data/night.mjs';
+import { night_is_routine } from '../state/night.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
 import {
   BEAT_LOOK, BEAT_AT_PLANT, BEAT_PH_NONE, BEAT_PH_GO, BEAT_PH_HOLD, BEAT_PH_BACK, BEAT_HOLD_MS, BEAT_HOLD_ACTS, BEAT_HOLD_CAP_MS,
@@ -209,7 +210,7 @@ function beat_place(game) {
 // She makes none: an action that moved her, a Loika not named, or one not at her haunt.
 function beat_held(game, id, ask) {
   if (ask.timed === 0 && ask.moved === 1) return 1;
-  return game.night.name_no[id] === 0 || ask.at_haunt === 0 ? 1 : 0;
+  return night_is_routine(game.night, id) === 0 || ask.at_haunt === 0 ? 1 : 0;
 }
 
 // Creature i's idle beat, tried once (the reference's idleBeat). ask: see beat_ask_new

@@ -2,6 +2,7 @@
 // paper page the faces share (ui/topbar.mjs, ui/case-tabs.mjs, data/log.mjs), her name and kind, her picture, when and where
 // she was met, her state and her pod. It lies over the whole screen. The screen's own state (open, which Loika) and its objects
 // are here; it reads the record rules/her.mjs fills and writes nothing in the game. Only LVGL's own calls, from api.json.
+import { night_is_routine } from '../state/night.mjs';
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, LINE_H } from '../data/walk.mjs';
 import { ACT_LEFT, ACT_RIGHT, ACT_UP, ACT_DOWN } from '../data/codes.mjs';
@@ -154,13 +155,14 @@ export function herpage_id() {
   return state.id;
 }
 
-// The Loika met after (dir 1) or before (dir -1) this one, round; the same one when only she is met.
+// The Loika met after (dir 1) or before (dir -1) this one, round (only kinds with a routine have a page); herself when she is alone.
 function other(game, id, dir) {
-  const met_count = game.night.met_n;
-  let at = 0;
-  for (let i = 0; i < met_count; i++) if (game.night.met_id[i] === id) at = i;
-  if (met_count < 2) return id;
-  return game.night.met_id[(at + (dir > 0 ? 1 : met_count - 1)) % met_count];
+  const night = game.night;
+  const met = [];
+  for (let i = 0; i < night.met_n; i++) if (night_is_routine(night, night.met_id[i]) === 1) met.push(night.met_id[i]);
+  const at = Math.max(0, met.indexOf(id));
+  if (met.length < 2) return id;
+  return met[(at + (dir > 0 ? 1 : met.length - 1)) % met.length];
 }
 
 // The pad on her page: ◀ ▶ turn to the other Loikas met (when more than one is). Returns 1 when the page turned.

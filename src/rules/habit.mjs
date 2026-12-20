@@ -22,7 +22,7 @@ import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST, EV_TELL } from '../data/codes
 import { game_here, game_note_add, game_count_page, game_emit } from '../state/game.mjs';
 import { her_bed_seen_put } from '../state/her.mjs';
 import {
-  night_sleep_set, night_sleep_of, night_shake_set, night_calmed_set, night_rec, day_part, night_is_named, night_fed_of,
+  night_sleep_set, night_sleep_of, night_shake_set, night_calmed_set, night_rec, day_part, night_is_routine, night_fed_of,
 } from '../state/night.mjs';
 import { weather_off, weather_rain_ends_in } from '../state/weather.mjs';
 import { cheb } from './cheb.mjs';
@@ -142,7 +142,7 @@ function habit_at_bed(game, i, rt) {
 // larger of the two distances: the tiles on the line from him to her are lifted.
 function tell_seen(game, lv, i) {
   const pl = game_here(game);
-  if (lv.ground === GROUND_CAVE || pl.cr_hide[i] !== 0 || night_is_named(game.night, pl.cr_id[i]) === 0) return 0;
+  if (lv.ground === GROUND_CAVE || pl.cr_hide[i] !== 0 || night_is_routine(game.night, pl.cr_id[i]) === 0) return 0;
   if (cheb(pl.cr_x[i], pl.cr_y[i], game.x, game.y) > TELL_RANGE) return 0;
   seen_line_lift(game, game.x, game.y, pl.cr_x[i], pl.cr_y[i]);
   return 1;

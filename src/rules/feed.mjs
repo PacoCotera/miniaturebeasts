@@ -5,7 +5,7 @@
 // state/. Her ease and hearing are rules/ease.mjs and her habits rules/habit.mjs, not here.
 import { EV_FED, MSG_FED, MSG_BRING_FRUIT } from '../data/codes.mjs';
 import { EAT_ACTIONS } from '../data/night.mjs';
-import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_NAMED } from '../data/species.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
 import {
   game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment, game_here, game_seen_at, game_set_msg, game_kinds_put,
@@ -76,26 +76,39 @@ export function feed_note_stepped(game) {
   forget_gone(game);
 }
 
+// Creature i of the place, in sight now, is named if her kind is named and she is not yet. A kind with no names gets, once on a walk, a row
+// of the Log that says why. A kind that keeps a routine also counts its first page (the end's tally); a named kind with no routine has a
+// name, a row of the Log and her label, and nothing else; a hiding one of it is not named.
+function name_one(game, realm, i) {
+  const pl = game_here(game);
+  const sp = pl.cr_sp[i];
+  const id = pl.cr_id[i];
+  const flags = SP_FLAGS[sp];
+  const first_of_kind = trip_met_add(game.trip, sp);   // the walk has met her kind (the crate says which kinds)
+  if ((flags & SPF_NAMED) === 0) {
+    if (first_of_kind === 1) book_kind(game, realm, sp);
+    return;
+  }
+  const routine = (flags & SPF_ROUTINE) !== 0;
+  if (id >= ID_MAX || (!routine && pl.cr_hide[i] !== 0)) return;   // a visitor from the next cell is not named
+  if (game.night.named[id] || !night_met_add(game.night, id, names_free(realm, game.night, id, game.night.met_n, sp))) return;
+  if (routine) game_count_page(game);
+  book_met(game, realm, id);
+  her_met(game, realm, id);
+}
+
 // Every creature of the place in sight is named, if she is not yet, and is noted as seen here, now: in the order of the place's list.
 // A sighting the explorer can see she has left is dropped after it (forget_gone).
 export function feed_name_sight(game, realm) {
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
     if (!in_sight(game, pl, i)) continue;
-    const first_of_kind = trip_met_add(game.trip, pl.cr_sp[i]);   // the walk has met her kind (the crate says which kinds)
-    if (pl.cr_hide[i] === 0) game_kinds_put(game, game.slot, pl.cr_sp[i]);   // and the map says the place has had her kind in it
-    // one that keeps no routine is not named or noted here (the next species jobs); the Log says once why it has no name
-    if ((SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) === 0) {
-      if (first_of_kind === 1) book_kind(game, realm, pl.cr_sp[i]);
-      continue;
-    }
+    if (pl.cr_hide[i] === 0) game_kinds_put(game, game.slot, pl.cr_sp[i]);   // the map says the place has had her kind in it
     // :3385; a hiding one is not seen
-    if (pl.cr_hide[i] === 0) her_seen_put(game.her, pl.cr_id[i], game.cell, game.days, pl.cr_y[i] * 256 + pl.cr_x[i]);
-    // naming her is the first page of her record, which the end's tally counts, a row of the Log, and what her page keeps
-    const id = pl.cr_id[i];
-    if (!game.night.named[id] && night_met_add(game.night, id, names_free(realm, game.night, id, game.night.met_n))) {
-      game_count_page(game); book_met(game, realm, id); her_met(game, realm, id);
+    if (pl.cr_hide[i] === 0 && (SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) !== 0) {
+      her_seen_put(game.her, pl.cr_id[i], game.cell, game.days, pl.cr_y[i] * 256 + pl.cr_x[i]);
     }
+    name_one(game, realm, i);
   }
   forget_gone(game);
 }

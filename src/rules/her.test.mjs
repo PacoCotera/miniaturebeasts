@@ -1,5 +1,6 @@
 // Unit tests of her page's rules (step 11a): where a cell lies from the flag, a Loika met and written, which Loika her page names, and the facts the page says. Run: node --test src/rules/her.test.mjs
 import test from 'node:test';
+import { night_met_add } from '../state/night.mjs';
 import assert from 'node:assert/strict';
 import { her_met, her_record_new, her_fill, her_can_find } from './her.mjs';
 import { her_screen } from './her-screen.mjs';
@@ -49,9 +50,8 @@ test('her page fills the facts of her meeting and her place among those met', ()
   g.start_cell = START;
   g.cell = START;
   g.exp_n = 1;
-  g.night.met_n = 2;
-  g.night.met_id[0] = 4;
-  g.night.met_id[1] = 9;
+  night_met_add(g.night, 4, 1);
+  night_met_add(g.night, 9, 2);
   her_met(g, realm, 9);
   const out = her_record_new();
   her_fill(out, g, realm, 9);

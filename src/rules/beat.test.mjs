@@ -28,7 +28,7 @@ function calm(plants = []) {
   place.decal_kind = Uint8Array.from(plants, () => FLOWERS_SPRITE);
   const s = scene_of(place);
   const i = wild(s, { id: ID, sp: SP_LOIKA, x: s.g.x + 3, y: s.g.y });
-  s.g.night.name_no[ID] = 1;
+  s.g.night.name_no[ID] = 1; s.g.night.named[ID] = 1;
   const ask = beat_ask_new();
   ask.at_haunt = 1;
   ask.idle = 1;
@@ -67,7 +67,7 @@ test('a Loika who is not named, has heard him, is curled, is not at her haunt or
     clock(c, 100000);
     return beat_find(c.s.g.beat, ID) < 0 || c.s.g.beat.on[beat_find(c.s.g.beat, ID)] === 0;
   };
-  assert.equal(none((c) => { c.s.g.night.name_no[ID] = 0; }), true, 'not named');
+  assert.equal(none((c) => { c.s.g.night.name_no[ID] = 0; c.s.g.night.named[ID] = 0; }), true, 'not named');
   assert.equal(none((c) => { c.s.pl.cr_ease[c.i] = 1; }), true, 'ears up');
   assert.equal(none((c) => { c.ask.curled = 1; }), true, 'curled');
   assert.equal(none((c) => { c.ask.at_haunt = 0; }), true, 'not at her haunt');
@@ -81,7 +81,7 @@ test('with a plant within three tiles she grooms, sniffs or grazes at it, standi
   for (let id = 40; id < 140; id++) {
     const d = calm([[5, 5]]);
     d.s.pl.cr_id[d.i] = id;
-    d.s.g.night.name_no[id] = 1;
+    d.s.g.night.name_no[id] = 1; d.s.g.night.named[id] = 1;
     clock(d, 0);
     clock(d, 100000);
     const t = beat_find(d.s.g.beat, id);
@@ -124,7 +124,7 @@ test('her beat goes to the plant, holds, and comes back: by the clock and by his
   let t = -1;
   for (let id = 40; id < 400 && (t < 0 || g.beat.on[t] === 0 || g.beat.kind[t] === BEAT_LOOK); id++) {
     c.s.pl.cr_id[c.i] = id;
-    g.night.name_no[id] = 1;
+    g.night.name_no[id] = 1; g.night.named[id] = 1;
     g.beat.used = 0;
     clock(c, 0);
     clock(c, 100000);
@@ -153,7 +153,7 @@ test('the pose of a beat: she is drawn toward her plant and back, and holds stil
   let t = -1;
   for (let id = 40; id < 400 && (t < 0 || g.beat.on[t] === 0 || g.beat.kind[t] === BEAT_LOOK || g.beat.go[t] === 0); id++) {
     c.s.pl.cr_id[c.i] = id;
-    g.night.name_no[id] = 1;
+    g.night.name_no[id] = 1; g.night.named[id] = 1;
     g.beat.used = 0;
     clock(c, 0);
     clock(c, 100000);

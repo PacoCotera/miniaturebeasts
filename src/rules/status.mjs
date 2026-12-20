@@ -5,7 +5,7 @@ import { WAY_CLOSE } from '../data/walk.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { cassette_new } from '../state/cassette.mjs';
-import { her_screen } from './her-screen.mjs';
+import { her_screen, tag_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { creature_of } from './night.mjs';
 import { teach_fruit_due, teach_take_due } from './teach.mjs';
@@ -221,6 +221,8 @@ export function status_new() {
     ahead: 0, ahead_land: 0, ahead_cliff: 0, ahead_cell: -1, here_signs: 0, ahead_signs: 0, here_name: '', ahead_name: '',
     // the id of the named Loika the screen names (rules/her-screen.mjs) whose name tag stands by her, else -1
     her: -1,
+    // the id the name label stands over: her, or a named one of a kind with no routine (her-screen.mjs tag_screen), else -1
+    tag: -1,
     wl: wild_line_new(),                       // what the bottom line says under her (rules/wild-line.mjs)
     // the tile of a slab, a pod, a slab's leftovers or a wild Loika the check button acts on: it is marked with the amber corners
     mark_x: -1, mark_y: -1,
@@ -369,6 +371,7 @@ export function status_fill(out, game, lv, world = null) {
   // the one place this reads `known`: spName :1090
   out.wild = at >= 0 && !dock_known_has(game.dock, game_here(game).cr_sp[at]) ? her : -1;
   out.her = her;
+  out.tag = tag_screen(game, lv, her);
   wild_line_fill(out.wl, game, lv, her);
   teach_fill(out, game, lv);
 }

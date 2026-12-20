@@ -2,7 +2,7 @@
 // those, the first he met that has not gone home. A Loika newly seen never takes it.
 import { her_follow_put, her_heard_put, her_prints_put } from '../state/her.mjs';
 import { game_here } from '../state/game.mjs';
-import { night_is_named, night_rec, day_is_light } from '../state/night.mjs';
+import { night_is_routine, night_rec, day_is_light } from '../state/night.mjs';
 import { front_new, front_find, FRONT_LOIKA } from './front.mjs';
 import { realm_cheb } from '../state/realm.mjs';
 import { PLACE_RECS, PHASE_PLACE } from '../data/expedition.mjs';
@@ -58,7 +58,7 @@ function follow_sleeper(game) {
 // The tile (y * 256 + x) where Loika `id` stands now when she is within hearing reach of him: the reach at which a habit's tell is heard
 // behind the veil (habit.mjs tell_seen: TELL_RANGE tiles, by cheb; never in a cave), she named and not hiding. -1 otherwise.
 export function follow_heard_tile(game, id, lv = null) {
-  if (game.phase !== PHASE_PLACE || night_is_named(game.night, id) === 0 || (lv !== null && lv.ground === GROUND_CAVE)) return -1;
+  if (game.phase !== PHASE_PLACE || night_is_routine(game.night, id) === 0 || (lv !== null && lv.ground === GROUND_CAVE)) return -1;
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
     if (pl.cr_id[i] !== id || pl.cr_hide[i] !== 0) continue;
@@ -92,7 +92,7 @@ export function follow_past(game, id) {
 // to the place she was last seen, she has moved on and is beyond hearing (the line then reads the place alone).
 function follow_kept(game, id, lv) {
   const night = game.night;
-  if (id < 0 || night_is_named(night, id) === 0 || night.home[id] !== 0) return 0;
+  if (id < 0 || night_is_routine(night, id) === 0 || night.home[id] !== 0) return 0;
   if (night.fed[id] !== 0 || follow_on_screen(game, id) === 1) return 1;
   if (game.carry <= 0 || game.her.seen_cell[id] < 0) return 0;
   return follow_past(game, id) === 1 && follow_heard_tile(game, id, lv) < 0 ? 0 : 1;
@@ -103,7 +103,7 @@ function follow_kept(game, id, lv) {
 function told_is(game, pl, i) {
   const id = pl.cr_id[i];
   if (!game.told.has(id)) return 0;
-  if (pl.cr_hab[i] === HAB_NONE || pl.cr_hide[i] !== 0 || night_is_named(game.night, id) === 0) return 0;
+  if (pl.cr_hab[i] === HAB_NONE || pl.cr_hide[i] !== 0 || night_is_routine(game.night, id) === 0) return 0;
   if (game.night.home[id] !== 0 || (SQUARES & ~night_rec(game.night, id, pl.cr_hab[i])) === 0) return 0;
   return cheb(pl.cr_x[i], pl.cr_y[i], game.x, game.y) <= TELL_RANGE ? 1 : 0;
 }
@@ -203,8 +203,11 @@ function beside_is(game, pl, i) {
 function follow_old(game) {
   const night = game.night;
   const id = game.her.follow;
-  if (id >= 0 && night_is_named(night, id) === 1 && night.home[id] === 0) return id;
-  for (let i = 0; i < night.met_n; i++) if (night.home[night.met_id[i]] === 0) return night.met_id[i];
+  if (id >= 0 && night_is_routine(night, id) === 1 && night.home[id] === 0) return id;
+  for (let i = 0; i < night.met_n; i++) {
+    const met = night.met_id[i];
+    if (night.home[met] === 0 && night_is_routine(night, met) === 1) return met;
+  }
   return -1;
 }
 
@@ -230,7 +233,7 @@ function follow_nearest(game, wanted) {
 // Is creature `i` a named Loika-kind routine creature on the screen now, not yet fed today?
 function screen_is(game, pl, i) {
   const id = pl.cr_id[i];
-  return (SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) !== 0 && night_is_named(game.night, id) === 1 && follow_on_screen(game, id) === 1 ? 1 : 0;
+  return (SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) !== 0 && night_is_routine(game.night, id) === 1 && follow_on_screen(game, id) === 1 ? 1 : 0;
 }
 
 // The named Loika on the screen now, not yet fed today, who stands nearest to him: the goal band speaks of her. -1 when none.
@@ -261,12 +264,12 @@ function follow_holds(game, now, id) {
 // He faced, watched or noted Loika `id`: the goal follows her, if she is named. The Loika he follows keeps the line (follow_holds):
 // facing, watching or noting an unfed one does not take it from her (feeding another does: she is fed then).
 export function follow_set(game, id) {
-  if (night_is_named(game.night, id) === 1 && !follow_holds(game, game.her.follow, id)) her_follow_put(game.her, id);
+  if (night_is_routine(game.night, id) === 1 && !follow_holds(game, game.her.follow, id)) her_follow_put(game.her, id);
 }
 
 // He offers fruit to Loika `id`, who is in front of him: the line is hers whatever it held (the offer is the one thing that moves it).
 export function follow_take(game, id) {
-  if (night_is_named(game.night, id) === 1) her_follow_put(game.her, id);
+  if (night_is_routine(game.night, id) === 1) her_follow_put(game.her, id);
 }
 
 // After an action in a place: the Loika he faces is the one followed.

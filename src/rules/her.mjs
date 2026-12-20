@@ -13,7 +13,7 @@ import { her_met_put } from '../state/her.mjs';
 import { young_fill } from './young.mjs';
 import { sharpen_left } from './sharpen.mjs';
 import { book_from } from '../state/book.mjs';
-import { day_part, night_rec } from '../state/night.mjs';
+import { day_part, night_rec, night_is_routine } from '../state/night.mjs';
 
 // A Loika is met and named, here, now: her page keeps the four facts of it and the turn (realm: the realm's lands,
 // for the word of the place).
@@ -110,9 +110,13 @@ export function her_can_find(game, id) {
 export function her_fill(out, game, realm, id) {
   out.id = id;
   out.name_no = game.night.name_no[id];
-  out.met_count = game.night.met_n;
+  out.met_count = 0;
   out.at = 1;
-  for (let i = 0; i < game.night.met_n; i++) if (game.night.met_id[i] === id) out.at = i + 1;
+  for (let i = 0; i < game.night.met_n; i++) {
+    if (night_is_routine(game.night, game.night.met_id[i]) === 0) continue;
+    out.met_count += 1;
+    if (game.night.met_id[i] === id) out.at = out.met_count;
+  }
   out.met = game.her.day[id] > 0 ? 1 : 0;
   out.day = game.her.day[id];
   out.turn = game.her.turn[id];

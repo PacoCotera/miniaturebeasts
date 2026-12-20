@@ -12,6 +12,7 @@ export const WORD_LOG_WAYS = ['north', 'east', 'south', 'west'];   // by FROM_NO
 export const WORD_LOG_THE = 'the ';
 // Why a Loika has a name, and why the other kinds have none (the owner's #204; the editor desk keeps these two lines).
 export const WORD_LOG_MET = ['A Loika keeps her own places. You call her ', '.'];
+export const WORD_LOG_MET_KIND = ['You call her ', '.'];   // a named one of a kind with no routine: the Loika's second half
 export const WORD_LOG_KIND = ' move as a herd · you know them by kind';   // after the kind's plural
 export const WORD_LOG_FED = ' took fruit from your hand.';   // after her name: the reference's WORDS.fruit.log
 // The rows a note writes (WORDS.book.habit, .near and .find): "<name>, <what she did>, <range>: <what it said>.", the crept-near
