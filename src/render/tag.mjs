@@ -4,7 +4,7 @@
 // margin), the tile a warned strike or a stray is aimed at, and the message box.
 // Pure: the record in, rectangles in screen pixels out. The tag itself is drawn by ui/nametag.mjs.
 import { TILE, APRON, BAR_H, PAWN_DX, PAWN_DY, FEAT_MAX } from '../data/walk.mjs';
-import { CR_MAX } from '../data/creatures.mjs';
+import { CR_MAX, CREATURE_SIZE, ST_ALERT } from '../data/creatures.mjs';
 import { FRUIT_PLACE_MAX, WORLD_POD_MAX } from '../data/hold.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import {
@@ -17,6 +17,10 @@ import { rect } from './blit.mjs';
 import { creature_seen, find_seen, put_seen } from './world.mjs';
 
 const POINTER_W = 2;
+const GAP = 2;                                              // the faced label beside or above her: this far from her picture
+const ALERT_H = 9;                                           // the "!" above her head, when she shows it
+const SHIFT = Int8Array.from([0, -4, 4, -8, 8, -12, 12]);    // beside her, level with her body: the shifts to try, nearest first
+const her = { x: 0, y: 0, w: CREATURE_SIZE, h: CREATURE_SIZE, mid_y: 0 };   // her whole picture (with the "!" when shown), screen pixels
 const FOOT = Math.max(TILE - 1, PAWN_DY + 33) + TAG_MARGIN;   // the row below her feet and the ring round them
 // The creatures, the pawn, the stones, the fruit, the pods, the warned strike's tile, the stray's tile and the message box.
 const BLOCK_MAX = CR_MAX + 1 + FEAT_MAX + FRUIT_PLACE_MAX + WORLD_POD_MAX + 3;
@@ -127,6 +131,7 @@ function finds_block(sc, cam) {
   }
 }
 
+let pawn_x_mid = 0;                                          // the pawn's middle on the screen, for the side away from him
 const aimed = { x: 0, y: 0 };
 
 // The tile a warned strike is aimed at and the tile a stray is aimed at, one turn before the bolt: a tile each, no margin. The tile is
@@ -154,13 +159,15 @@ function blocks_fill(inp) {
   finds_block(inp.sc, inp.cam);
   strikes_block(inp.sc, inp.cam);
   message_block(inp.msg);
+  if (inp.faced === 1) block_put(her.x, her.y, her.w, her.h);
 }
 
-// What the faced one's tag keeps clear of when no place is clear of everything: the pawn and the message box only.
+// What the faced one's tag keeps clear of when no place is clear of everything: the pawn, the message box and her own picture.
 function blocks_fill_faced(inp) {
   block_n = 0;
   pawn_block(inp.sc, inp.cam);
   message_block(inp.msg);
+  block_put(her.x, her.y, her.w, her.h);
 }
 
 // The pointer and the panel both inside the view and clear of every block.
@@ -169,8 +176,8 @@ function spot_clear(spot) {
   return block_meets(rect(spot.px, spot.py, spot.pw, spot.ph)) === 0 && block_meets(rect(spot.x, spot.y, spot.w, spot.h)) === 0 ? 1 : 0;
 }
 
-// Tries the places below her in turn, then the one above her; returns 1 at the first that is clear.
-function spot_find(out, inp, x0, y0) {
+// Tries the places below her in turn; returns 1 at the first that is clear.
+function spot_below(out, x0, y0) {
   const half = TILE >> 1;
   const width = out.w;
   for (let attempt = 0; attempt < TAG_TRY_N; attempt++) {
@@ -179,47 +186,57 @@ function spot_find(out, inp, x0, y0) {
     out.y = out.py + TAG_PTR;
     if (spot_clear(out) === 1) return 1;
   }
-  const top = PAWN_DY + inp.art.loika_top;
-  out.py = y0 + top - TAG_MARGIN - TAG_PTR;
-  out.x = x0 + half - (width >> 1);
+  return 0;
+}
+
+// The place below her in turn, then the one above her (with its pointer); returns 1 at the first that is clear.
+function spot_find(out, inp, x0, y0) {
+  if (spot_below(out, x0, y0) === 1) return 1;
+  out.py = y0 + PAWN_DY + inp.art.loika_top - TAG_MARGIN - TAG_PTR;
+  out.x = x0 + (TILE >> 1) - (out.w >> 1);
   out.y = out.py - TAG_H;
   return spot_clear(out);
 }
 
-// The last resort for the creature he faces: the default place under her feet, moved up or sideways by the least that clears the
-// pawn, the message box and the view (blocks_fill_faced is in force); else the place above her head, moved sideways into the view.
-// These may cover anything but the pawn and the box. Returns 1 when one is found.
-function spot_last(out, inp, x0, y0) {
-  const base_x = x0 + (TILE >> 1) - (out.w >> 1);
-  const base_py = y0 + FOOT + 1;
-  for (let try_i = 0; try_i < 3 * (TAG_VIEW_Y1 - TAG_VIEW_Y0 + 1); try_i++) {
-    const away = Math.floor(try_i / 3);
-    const way = try_i % 3;
-    out.x = base_x + (way === 1 ? -away : way === 2 ? away : 0);
-    out.py = base_py - (way === 0 ? away : 0);
-    out.y = out.py + TAG_PTR;
-    if (spot_clear(out) === 1) return 1;
-  }
-  return spot_above_aside(out, inp, y0, base_x);
+// A faced label with no pointer: a plain box at (x, y); its pointer is dropped (zero size at the box's corner).
+function spot_plain(out, x, y) {
+  out.x = x;
+  out.y = y;
+  out.px = x;
+  out.py = y;
+  out.pw = 0;
+  out.ph = 0;
+  return spot_clear(out);
 }
 
-// The place above her head, moved sideways by the least that brings it inside the view and clear of the pawn and the box.
-function spot_above_aside(out, inp, y0, base_x) {
-  out.py = y0 + PAWN_DY + inp.art.loika_top - TAG_MARGIN - TAG_PTR;
-  out.y = out.py - TAG_H;
+// The faced label beside her, touching her side with a GAP and level with her body (shifted a little up or down when it must): first on
+// the side away from the pawn, then the other. A plain box, no pointer. Returns 1 when one is clear.
+function spot_beside(out) {
+  const pawn_left = pawn_x_mid < her.x + (her.w >> 1);
+  const body = her.mid_y - (TAG_H >> 1);
+  for (let side = 0; side < 2; side++) {
+    const right = (side === 0) === pawn_left;
+    const x = right ? her.x + her.w + GAP : her.x - GAP - out.w;
+    for (let shift_i = 0; shift_i < SHIFT.length; shift_i++) if (spot_plain(out, x, body + SHIFT[shift_i]) === 1) return 1;
+  }
+  return 0;
+}
+
+// The faced label above her head (above the "!" when shown), moved sideways by the least that brings it inside the view and clear of the pawn and
+// the box. A plain box, no pointer.
+function spot_above(out) {
+  const base_x = her.x + (her.w >> 1) - (out.w >> 1);
   for (let try_i = 0; try_i < 2 * (TAG_VIEW_X1 - TAG_VIEW_X0 + 1); try_i++) {
     const away = try_i >> 1;
-    out.x = base_x + ((try_i & 1) === 0 ? -away : away);
-    if (spot_clear(out) === 1) return 1;
+    if (spot_plain(out, base_x + ((try_i & 1) === 0 ? -away : away), her.y - GAP - TAG_H) === 1) return 1;
   }
   return 0;
 }
 
 // Sets out to the tag of creature inp.self and returns 1, or returns 0 when no place is clear. The pointer is out.p*, the panel
 // out.x, y, w, h; screen pixels. For the creature he faces (inp.faced 1) it hardly gives up: no clear place, then one that may cover
-// the other wild ones, stones, fruit, pods, the strike mark and her own head but not the pawn or the message box, then the default
-// place under her feet moved up or sideways until it is clear of the pawn and the box and inside the view (spot_last). The label is
-// never under the box, outside the view or on the pawn; where not even that is possible it is hidden.
+// the other wild ones, stones, fruit, pods and the strike mark; then (a plain box, no pointer) beside her on the side away from the pawn,
+// then the other side, then above her head. Never on her own picture, the pawn or the message box, and inside the view; else hidden.
 export function tag_spot(out, inp) {
   const pose = wild_pose(inp.sc.fx, inp.sc.game, inp.self, inp.now, inp.motion);
   const x0 = screen_x(pose.x, inp.cam);
@@ -230,10 +247,16 @@ export function tag_spot(out, inp) {
   out.w = width;
   out.h = TAG_H;
   out.px = x0 + (TILE >> 1) - 1;
+  const alert = game_here(inp.sc.game).cr_st[inp.self] === ST_ALERT ? ALERT_H : 0;
+  her.x = x0 + PAWN_DX;
+  her.y = y0 + PAWN_DY - alert;
+  her.h = CREATURE_SIZE + alert;
+  her.mid_y = y0 + PAWN_DY + (CREATURE_SIZE >> 1);
   blocks_fill(inp);
   if (spot_find(out, inp, x0, y0) === 1) return 1;
   if (inp.faced !== 1) return 0;
+  pawn_x_mid = screen_x(inp.sc.fx.pl.x, inp.cam) + (TILE >> 1);
   blocks_fill_faced(inp);
-  if (spot_find(out, inp, x0, y0) === 1) return 1;
-  return spot_last(out, inp, x0, y0);
+  if (spot_below(out, x0, y0) === 1) return 1;
+  return spot_beside(out) === 1 ? 1 : spot_above(out);
 }
