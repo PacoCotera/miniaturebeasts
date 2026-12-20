@@ -133,16 +133,15 @@ function rain_stopped(game, i) {
   if (state === ST_CURL || state === ST_SHELTER || state === ST_HUDDLE) game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
 }
 
-// In rain an Azkon is wet out of cover and plants herself on her tile, whatever she was at (idle, alert, watching, coming to a fruit or the
-// Call, running for cover); she goes on eating, fleeing or diving as a huddling kind does.
+// The states an Azkon leaves for her stance when the rain comes: idle, alert, watching, coming to a fruit or the Call, running for cover.
+// A meal, a flight, a dive and the stance itself go on.
+const PLANTS_FROM = (1 << ST_IDLE) | (1 << ST_ALERT) | (1 << ST_WATCH) | (1 << ST_APPROACH) | (1 << ST_SEEK) | (1 << ST_SHELTER);
+
+// In rain an Azkon is wet out of cover and plants herself on her tile (ST_HUDDLE).
 function rain_plants(game, level, i) {
   const place = game_here(game);
-  const state = place.cr_st[i];
   if (!is_sheltered(level, place, i)) game_cr_wet(game, i, 1);
-  if (state === ST_FLEE || state === ST_DIVE || state === ST_EAT || state === ST_HUDDLE) return;
-  if (state === ST_IDLE || state === ST_ALERT || state === ST_WATCH || state === ST_APPROACH || state === ST_SEEK || state === ST_SHELTER) {
-    game_cr_state(game, i, ST_HUDDLE, place.cr_t[i]);
-  }
+  if (((PLANTS_FROM >> place.cr_st[i]) & 1) === 1) game_cr_state(game, i, ST_HUDDLE, place.cr_t[i]);
 }
 
 // The weather's turn with creature i. Returns 1 when its state took the action (a shake or a curl).

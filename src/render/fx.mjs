@@ -11,7 +11,7 @@ import {
   FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE, WILD_WALK_MS,
 } from '../data/effects.mjs';
 import {
-  wild_motion, wild_steps, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, alert_note, flinch_note, flinch_near,
+  wild_motion, wild_steps, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, alert_note, watch_state, flinch_note, flinch_near,
   glow_note, MOTION_BOB, MOTION_SHAKE,
 } from './wild-motion.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
@@ -20,8 +20,8 @@ import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { PSTRIKE_MS } from '../data/weather.mjs';
 import { RING_HEARD_MS } from '../data/ring.mjs';
-import { CR_MAX, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES, CREATURE_GAME_KINDS, ST_GLOW, ST_WATCH, ST_HUDDLE } from '../data/creatures.mjs';
-import { SP_LOIKA, SP_AZKON } from '../data/species.mjs';
+import { CR_MAX, CREATURE_IDLE_FRAMES, CREATURE_WALK_FRAMES, CREATURE_GAME_KINDS, ST_GLOW } from '../data/creatures.mjs';
+import { SP_LOIKA } from '../data/species.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { pawn_slide_new } from './pawnslide.mjs';
@@ -354,9 +354,7 @@ export function wild_sync(fx, game, now, motion) {
       const was = wild_at(fx, slot, now, motion);
       fx.wild_from_x[slot] = was.x; fx.wild_from_y[slot] = was.y; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty; fx.wild_at[slot] = now;
     }
-    const planted = pl.cr_sp[i] === SP_AZKON && pl.cr_st[i] === ST_HUDDLE;   // an Azkon in rain is planted: her watch pose
-    alert_note(fx, slot, planted ? ST_WATCH : pl.cr_st[i], now);
-    glow_note(fx, slot, pl.cr_st[i] === ST_GLOW, now);
+    alert_note(fx, slot, watch_state(pl, i), now); glow_note(fx, slot, pl.cr_st[i] === ST_GLOW, now);
     eat_marks(fx, slot, game, i, now);
   }
 }

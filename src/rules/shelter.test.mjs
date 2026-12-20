@@ -6,7 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { creatures_tick } from './creatures.mjs';
 import { scene, wild, step_of, GAIT_CREEP, GAIT_WALK } from './wild-scene.test.mjs';
-import { ST_IDLE, ST_SHELTER, ST_HUDDLE, ST_SHAKE, ST_CURL, ST_FLEE, ST_WATCH, ST_ALERT, ST_APPROACH, ST_SEEK, ST_EAT, TILE_KEY, CURL_DONE } from '../data/creatures.mjs';
+import { ST_IDLE, ST_SHELTER, ST_HUDDLE, ST_SHAKE, ST_CURL, ST_FLEE, ST_WATCH, ST_ALERT, ST_APPROACH, ST_SEEK, ST_EAT,
+  TILE_KEY, CURL_DONE } from '../data/creatures.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { weather_band_set } from '../state/weather.mjs';
 
@@ -116,7 +117,7 @@ function pair(rain) {
   return { ...play, tuikis };
 }
 
-test('in rain an Azkon out of cover keeps her tile for 20 actions, wet, while a Tuikis beside her runs; dry again she is idle and wanders', () => {
+test('in rain an Azkon out of cover keeps her tile for 20 actions as a Tuikis beside her runs; dry again she wanders', () => {
   const play = pair(1);
   for (let k = 0; k < 20; k++) {
     wait(play);
