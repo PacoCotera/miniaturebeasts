@@ -134,7 +134,7 @@ test('a place with no Loikas names no one', () => {
   assert.equal(her_screen(g), -1);
 });
 
-test('the label is the faced named Untuva\'s, though a named Loika is the one the screen names; with nobody faced it is the Loika\'s', () => {
+test('the label is the faced named Untuva\'s, not the Loika\'s the screen names; nobody faced: the Loika\'s', () => {
   const g = game_new();
   game_set_phase(g, PHASE_PLACE);
   game_set_cell(g, 196, 196);

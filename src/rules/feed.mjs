@@ -48,9 +48,9 @@ function forget_gone(game) {
   }
 }
 
-// Is creature `i` in the picture the page shows and on a tile he has seen (not under the veil): drawn in the clear.
+// Is creature `i` not hiding, in the picture the page shows and on a tile he has seen (not under the veil): drawn in the clear.
 function drawn_clear(game, pl, i) {
-  return camera_shown_has(game, pl.cr_x[i], pl.cr_y[i]) === 1 && game_seen_at(game, pl.cr_x[i], pl.cr_y[i]) === 1;
+  return pl.cr_hide[i] === 0 && camera_shown_has(game, pl.cr_x[i], pl.cr_y[i]) === 1 && game_seen_at(game, pl.cr_x[i], pl.cr_y[i]) === 1;
 }
 
 // The reference's nameSeen: creature `i` is on the screen (not `away`) and in sight.
@@ -95,17 +95,17 @@ function name_one(game, realm, i) {
     return;
   }
   const routine = (flags & SPF_ROUTINE) !== 0;
-  if (id >= ID_MAX || (!routine && pl.cr_hide[i] !== 0)) return;   // a visitor from the next cell is not named
-  if (!routine && !drawn_clear(game, pl, i)) return;   // a kind with no routine is named when she is drawn in the clear
+  if (id >= ID_MAX || (!routine && !drawn_clear(game, pl, i))) return;   // a visitor from the next cell is not named
   if (game.night.named[id] || !night_met_add(game.night, id, names_free(realm, game.night, id, game.night.met_n, sp))) return;
   if (routine) game_count_page(game);
-  if (routine || herd_row_free(game, pl, sp)) book_met(game, realm, id);
+  if (herd_row_free(game, pl, sp, routine)) book_met(game, realm, id);
   her_met(game, realm, id);
 }
 
-// A kind with no routine writes one row of the Log for a place and a day: the first of her kind named here today. The others of the
-// herd get their name and label and no row.
-function herd_row_free(game, pl, sp) {
+// A kind with a routine writes a row for each one named. A kind with none writes one row for a place and a day: the first of her kind
+// named here today. The others of the herd get their name and label and no row.
+function herd_row_free(game, pl, sp, routine) {
+  if (routine) return 1;
   for (let j = 0; j < pl.cr_n; j++) {
     if (pl.cr_sp[j] === sp && pl.cr_id[j] < ID_MAX && game.night.named[pl.cr_id[j]] === 1 && book_has_met(game, pl.cr_id[j])) return 0;
   }
