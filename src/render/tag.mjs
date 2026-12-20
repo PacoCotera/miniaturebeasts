@@ -20,7 +20,6 @@ const POINTER_W = 2;
 const GAP = 2;                                              // the faced label beside or above her: this far from her picture
 const ALERT_H = 9;                                           // the "!" above her head, when she shows it
 const SHIFT = Int8Array.from([0, -4, 4, -8, 8, -12, 12]);    // beside her, level with her body: the shifts to try, nearest first
-const her = { x: 0, y: 0, w: CREATURE_SIZE, h: CREATURE_SIZE, mid_y: 0 };   // her whole picture (with the "!" when shown), screen pixels
 const FOOT = Math.max(TILE - 1, PAWN_DY + 33) + TAG_MARGIN;   // the row below her feet and the ring round them
 // The creatures, the pawn, the stones, the fruit, the pods, the warned strike's tile, the stray's tile and the message box.
 const BLOCK_MAX = CR_MAX + 1 + FEAT_MAX + FRUIT_PLACE_MAX + WORLD_POD_MAX + 3;
@@ -35,9 +34,11 @@ export function tag_new() {
 // What the tag is asked from, made once by its caller and filled before each ask: sc the scene the world was drawn from (the game, the
 // level, the effects, the veil and the lamp), art her pictures, cam the camera, self her place in the creature list, name_w her name's
 // width in screen pixels, now and motion the frame clock, msg the message box's rectangle on the screen ({ x, y, w, h }; h 0 when there
-// is no box). render/ may not read ui/, so the ui side that owns the box fills msg.
+// is no box), her the rectangle of her whole picture (the "!" too when shown) and the pawn's middle, which the faced label keeps clear of
+// (filled by tag_spot). render/ may not read ui/, so the ui side that owns the box fills msg.
 export function tag_in_new() {
-  return { sc: null, art: null, cam: null, self: 0, faced: 0, name_w: 0, now: 0, motion: 0, msg: { x: 0, y: 0, w: 0, h: 0 } };
+  const her = { x: 0, y: 0, w: CREATURE_SIZE, h: CREATURE_SIZE, mid_y: 0, pawn_x: 0 };
+  return { sc: null, art: null, cam: null, self: 0, faced: 0, name_w: 0, now: 0, motion: 0, msg: { x: 0, y: 0, w: 0, h: 0 }, her };
 }
 
 // A rectangle to keep clear as it is, with no margin.
@@ -131,7 +132,6 @@ function finds_block(sc, cam) {
   }
 }
 
-let pawn_x_mid = 0;                                          // the pawn's middle on the screen, for the side away from him
 const aimed = { x: 0, y: 0 };
 
 // The tile a warned strike is aimed at and the tile a stray is aimed at, one turn before the bolt: a tile each, no margin. The tile is
@@ -159,7 +159,7 @@ function blocks_fill(inp) {
   finds_block(inp.sc, inp.cam);
   strikes_block(inp.sc, inp.cam);
   message_block(inp.msg);
-  if (inp.faced === 1) block_put(her.x, her.y, her.w, her.h);
+  if (inp.faced === 1) block_put(inp.her.x, inp.her.y, inp.her.w, inp.her.h);
 }
 
 // What the faced one's tag keeps clear of when no place is clear of everything: the pawn, the message box and her own picture.
@@ -167,7 +167,7 @@ function blocks_fill_faced(inp) {
   block_n = 0;
   pawn_block(inp.sc, inp.cam);
   message_block(inp.msg);
-  block_put(her.x, her.y, her.w, her.h);
+  block_put(inp.her.x, inp.her.y, inp.her.w, inp.her.h);
 }
 
 // The pointer and the panel both inside the view and clear of every block.
@@ -211,8 +211,8 @@ function spot_plain(out, x, y) {
 
 // The faced label beside her, touching her side with a GAP and level with her body (shifted a little up or down when it must): first on
 // the side away from the pawn, then the other. A plain box, no pointer. Returns 1 when one is clear.
-function spot_beside(out) {
-  const pawn_left = pawn_x_mid < her.x + (her.w >> 1);
+function spot_beside(out, her) {
+  const pawn_left = her.pawn_x < her.x + (her.w >> 1);
   const body = her.mid_y - (TAG_H >> 1);
   for (let side = 0; side < 2; side++) {
     const right = (side === 0) === pawn_left;
@@ -224,7 +224,7 @@ function spot_beside(out) {
 
 // The faced label above her head (above the "!" when shown), moved sideways by the least that brings it inside the view and clear
 // of the pawn and the box. A plain box, no pointer.
-function spot_above(out) {
+function spot_above(out, her) {
   const base_x = her.x + (her.w >> 1) - (out.w >> 1);
   for (let try_i = 0; try_i < 2 * (TAG_VIEW_X1 - TAG_VIEW_X0 + 1); try_i++) {
     const away = try_i >> 1;
@@ -248,6 +248,7 @@ export function tag_spot(out, inp) {
   out.h = TAG_H;
   out.px = x0 + (TILE >> 1) - 1;
   const alert = game_here(inp.sc.game).cr_st[inp.self] === ST_ALERT ? ALERT_H : 0;
+  const her = inp.her;
   her.x = x0 + PAWN_DX;
   her.y = y0 + PAWN_DY - alert;
   her.h = CREATURE_SIZE + alert;
@@ -255,8 +256,8 @@ export function tag_spot(out, inp) {
   blocks_fill(inp);
   if (spot_find(out, inp, x0, y0) === 1) return 1;
   if (inp.faced !== 1) return 0;
-  pawn_x_mid = screen_x(inp.sc.fx.pl.x, inp.cam) + (TILE >> 1);
+  her.pawn_x = screen_x(inp.sc.fx.pl.x, inp.cam) + (TILE >> 1);
   blocks_fill_faced(inp);
   if (spot_below(out, x0, y0) === 1) return 1;
-  return spot_beside(out) === 1 ? 1 : spot_above(out);
+  return spot_beside(out, inp.her) === 1 ? 1 : spot_above(out, inp.her);
 }
