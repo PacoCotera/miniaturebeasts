@@ -7,6 +7,7 @@ import { mapfile_place } from './store/mapfile.mjs';
 import { mapweather_new } from './render/mapweather.mjs';
 import { weather_band_read } from './state/weather.mjs';
 import { weather_band_preview } from './rules/weather.mjs';
+import { realm_first_cell } from './state/realm.mjs';
 import { SET_SEEDS } from './data/sets.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from './data/expedition.mjs';
 import { AHEAD_LAND } from './data/map.mjs';
@@ -35,7 +36,7 @@ export function loaded_new() {
 // map the one the next set-out would lay. Render reads no rules, so main reads both and hands the draw one record.
 function band_fill(loaded, game) {
   const band = loaded.mapweather.band;
-  if (game.phase === PHASE_START) weather_band_preview(game, loaded.realm.seed, loaded.realm.start_cell[0], band);
+  if (game.phase === PHASE_START) weather_band_preview(game, loaded.realm.seed, realm_first_cell(loaded.realm), band);
   else weather_band_read(game.weather, band);
 }
 

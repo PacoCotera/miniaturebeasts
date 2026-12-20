@@ -20,7 +20,7 @@ import { sweep_read } from './sweep.mjs';
 import { target_arrive, target_follow_arrive } from './target.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
-import { realm_neighbour, realm_start_index, realm_revealed_start } from '../state/realm.mjs';
+import { realm_neighbour, realm_start_index, realm_revealed_start, realm_first_cell } from '../state/realm.mjs';
 import { named_fill_start } from '../state/named.mjs';
 import { world_slot } from '../state/world.mjs';
 import { day_spend } from './day.mjs';
@@ -59,14 +59,16 @@ import { once_spend } from '../state/once.mjs';
 import { partner_arrive } from './partner.mjs';
 
 
-// The game starts on the start map with its cursor on the first place a first start offers that the game holds.
+// The game starts on the start map with its cursor on the place a new game stands on first (state/realm.mjs realm_first_cell), or on the
+// first place a first start offers that the game holds when it does not hold that one.
 export function expedition_start(game, world) {
   const realm = world.realm;
   trip_set_seed(game.trip, realm.seed);
   game_set_phase(game, PHASE_START);
-  let first = realm.start_cell[0];
-  for (let i = 0; i < realm.start_n; i++) {
-    if (world_slot(world, realm.start_cell[i]) >= 0) { first = realm.start_cell[i]; break; }
+  let first = realm_first_cell(realm);
+  if (world_slot(world, first) < 0) {
+    first = realm.start_cell[0];
+    for (let i = 0; i < realm.start_n; i++) if (world_slot(world, realm.start_cell[i]) >= 0) { first = realm.start_cell[i]; break; }
   }
   game_set_cursor(game, first);
 }
@@ -159,7 +161,7 @@ function set_out(game, world) {
   game_exp_in_clear(game);   // and the places entered (the reference's ex.entered is made new)
   game_rain_on_clear(game);   // and the rain each place last had (its live entry is made new)
   game_trod_clear(game);   // and the line he treads (not kept between expeditions: the proposal's 2.2)
-  weather_set_out(game, realm.seed, realm.start_cell[0]);   // the band and the bank of this expedition
+  weather_set_out(game, realm.seed, realm_first_cell(realm));   // the band and the bank of this expedition
   strike_set_out(game);   // no strike waits, no hit, no stone struck
   stones_set_out(game, world);   // the warm stones of the places in reach (rules/stones.mjs)
   once_spend(game.once, ONCE_MET + TILE_FLAG);   // the flag joins the Probe (the reference's meet('flag') :1737)
