@@ -9,7 +9,8 @@
 // Tepor by a warm stone) once a kind a place an expedition. Not here, later: the words and the Log's line of a moment, the glint of the
 // shed, and the other kinds' moments (the grab, the dig, the air).
 import {
-  ST_IDLE, ST_FULL, ST_SHAKE, ST_CURL, ST_GLOW, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, MOMENT_DATA, SHED_MAX, SHED_BOND_BELOW, NAP_T, TILE_KEY,
+  ST_IDLE, ST_ALERT, ALERT_T, ST_FULL, ST_SHAKE, ST_CURL, ST_GLOW,
+  MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, MOMENT_DATA, SHED_MAX, SHED_BOND_BELOW, NAP_T, TILE_KEY,
 } from '../data/creatures.mjs';
 import { MAT_D, IDK_MEAL, HOW_GROUND, WORLD_POD_MAX, GS_NONE } from '../data/hold.mjs';
 import { SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, MOMENT_CALM, MOMENT_WARM, sp_naps } from '../data/species.mjs';
@@ -18,7 +19,7 @@ import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { game_here, game_count_moment, game_note_add } from '../state/game.mjs';
-import { night_fed_add } from '../state/night.mjs';
+import { night_fed_add, night_is_named } from '../state/night.mjs';
 import { once_spend } from '../state/once.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { moment_mark, moment_acts_of, moment_count_shed } from '../state/moment.mjs';
@@ -57,8 +58,9 @@ export function moment_award(game, i, act) {
   if (act === MOMENT_ACT_SETTLE) {
     const paid = hold_mat_add(game, MAT_D, MOMENT_DATA) > 0 ? 1 : 0;
     game_note_say(game, MSG_SETTLED, place.cr_sp[i], paid | (known << 1), NOTE_PRI_PLAIN);
-  } else if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0 && (SP_FLAGS[place.cr_sp[i]] & SPF_EATS) !== 0) {
-    // a Loika that eats is fed instead (her own line, rules/feed.mjs); any other kind that eats ate your fruit (a drinker says its own)
+  } else if ((SP_FLAGS[place.cr_sp[i]] & (SPF_ROUTINE | SPF_EATS)) === SPF_EATS && sp_naps(place.cr_sp[i]) === 0) {
+    // a Loika that eats is fed instead (her own line, rules/feed.mjs); a kind that naps after her meal says so in her nap line; any
+    // other kind that eats ate your fruit (a drinker says its own)
     game_note_say(game, MSG_MEAL_ATE, place.cr_sp[i], known, NOTE_PRI_PLAIN);
   }
   return 1;
@@ -148,6 +150,14 @@ export function moment_finish(game, level, i) {
   return 1;
 }
 
+// One of the three nap lines. a = the kind, b = 1 when the Station knows it, and her name's number above that bit once she is named: the
+// lines say her name then (ui/moment-lines.mjs).
+function nap_say(game, kind, i) {
+  const place = game_here(game);
+  const named = night_is_named(game.night, place.cr_id[i]) === 1 ? game.night.name_no[place.cr_id[i]] : 0;
+  game_note_say(game, kind, place.cr_sp[i], dock_known_has(game.dock, place.cr_sp[i]) | (named << 1), NOTE_PRI_PLAIN);
+}
+
 // Is creature i of a meal kind asleep after its meal (drawn curled).
 export function moment_napping(game, i) {
   const place = game_here(game);
@@ -159,7 +169,7 @@ export function moment_napping(game, i) {
 export function moment_nap_start(game, i) {
   const place = game_here(game);
   game_cr_state(game, i, ST_FULL, NAP_T);
-  game_note_say(game, MSG_NAP, place.cr_sp[i], dock_known_has(game.dock, place.cr_sp[i]), NOTE_PRI_PLAIN);
+  nap_say(game, MSG_NAP, i);
 }
 
 // A nap goes on one action; when its time is up the creature wakes, its pod lies beside it, and it is idle again. Returns 1 when the
@@ -174,14 +184,26 @@ export function moment_nap_act(game, level, i) {
   }
   const had = game.moment.sheds;
   if (moment_shed_allowed(game, level, i) === 1) moment_shed(game, level, i);
-  if (game.moment.sheds > had) game_note_say(game, MSG_NAP_POD, place.cr_sp[i], dock_known_has(game.dock, place.cr_sp[i]), NOTE_PRI_PLAIN);
+  if (game.moment.sheds > had) nap_say(game, MSG_NAP_POD, i);
   game_cr_state(game, i, ST_IDLE, 0);
   game_cr_wet(game, i, 0);
   return 1;
 }
 
-// His step woke the napping creature: it is alert as for any threat and leaves no pod; a line says so.
+// His step, or his press into her tile, woke the napping creature: it is alert as for any threat ("!") and leaves no pod; a line says so.
 export function moment_nap_woken(game, i) {
+  nap_say(game, MSG_NAP_WOKEN, i);
+  game_cr_state(game, i, ST_ALERT, ALERT_T);
+}
+
+// His press into tile (x, y) wakes the creature napping there: 1 when one did (the press then says her wake line, not the block's).
+export function moment_nap_wake_at(game, x, y) {
   const place = game_here(game);
-  game_note_say(game, MSG_NAP_WOKEN, place.cr_sp[i], dock_known_has(game.dock, place.cr_sp[i]), NOTE_PRI_PLAIN);
+  for (let i = 0; i < place.cr_n; i++) {
+    if (place.cr_hide[i] === 0 && place.cr_x[i] === x && place.cr_y[i] === y && moment_napping(game, i) === 1) {
+      moment_nap_woken(game, i);
+      return 1;
+    }
+  }
+  return 0;
 }

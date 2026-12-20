@@ -2,7 +2,8 @@
 // Run: node --test src/ui/moment-lines.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { meal_eating_line, meal_ate_line, meal_away_line, settled_line } from './moment-lines.mjs';
+import { meal_eating_line, meal_ate_line, meal_away_line, settled_line, nap_line, nap_pod_line, nap_woken_line } from './moment-lines.mjs';
+import { UNTUVA_NAMES } from '../data/loika-names.mjs';
 import { WHERE_WATER, WHERE_SIDE } from '../data/where.mjs';
 
 test('the meal: the kind\'s name when the Station knows it, else "creature"', () => {
@@ -20,4 +21,14 @@ test('the settle: the Data it paid first, or the hold is full', () => {
   assert.equal(settled_line({ msg_a: 1, msg_b: 3 }), '+1 Data · the Tuikis settled');
   assert.equal(settled_line({ msg_a: 1, msg_b: 1 }), '+1 Data · the creature settled');
   assert.equal(settled_line({ msg_a: 1, msg_b: 2 }), 'The Tuikis settled · Data full (20 of 20)');
+});
+
+test('the nap lines: her name once she has one, else the kind or "creature"', () => {
+  const fig = { msg_a: 2, msg_b: 1 | ((2 * 256 + 5) << 1) };   // known, named (the fifth name of the Untuva's table)
+  const name = UNTUVA_NAMES[4];
+  assert.equal(nap_line(fig), name + ' eats very well, and naps right here. Let her sleep.');
+  assert.equal(nap_pod_line(fig), name + ' wakes and trundles on. Her pod lies where she slept.');
+  assert.equal(nap_woken_line(fig), 'Your step wakes ' + name + '. She trundles off, and leaves no pod.');
+  assert.equal(nap_line({ msg_a: 2, msg_b: 1 }), 'The Untuva eats very well, and naps right here. Let her sleep.');
+  assert.equal(nap_woken_line({ msg_a: 2, msg_b: 0 }), 'Your step wakes the creature. She trundles off, and leaves no pod.');
 });
