@@ -19,8 +19,8 @@ import { TIER_RANGE } from '../src/data/fit.mjs';
 export const NONE = 9;
 const KIND_LOIKA = 0, KIND_TUIKIS = 1, KIND_UNTUVA = 2, KIND_AZKON = 6;
 const root = fileURLToPath(new URL('..', import.meta.url));
-const bin = (p) => new Uint8Array(readFileSync(p));
-const json = (p) => JSON.parse(readFileSync(p, 'utf8'));
+const bin = (path) => new Uint8Array(readFileSync(path));
+const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
 // The level of each place of a seed, read when asked for: null for a cell the seed holds no place in.
 function levels_of(dir, man, tiles) {
@@ -74,7 +74,7 @@ function best_of(starts) {
   let best = 0;
   for (let i = 1; i < starts.length; i++) {
     const x = order_key(starts[i]), y = order_key(starts[best]);
-    const j = x.findIndex((value, nearest) => value !== y[nearest]);
+    const j = x.findIndex((value, at) => value !== y[at]);
     if (j >= 0 && x[j] < y[j]) best = i;
   }
   return best;
@@ -118,6 +118,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(root + 'src/data/first-start.mjs', out.join('\n'));
   for (const row of all) {
     const pick = row.starts[row.best];
-    console.log(row.seed, 'old', row.starts[0].cell, 'new', pick.cell, 'L/T/U/A', [pick.loika, pick.tuikis, pick.untuva, pick.azkon].join('/'));
+    const dist = [pick.loika, pick.tuikis, pick.untuva, pick.azkon].join('/');
+    console.log(row.seed, 'old', row.starts[0].cell, 'new', pick.cell, 'L/T/U/A', dist);
   }
 }
