@@ -443,9 +443,8 @@ export function migrate_lift(doc, old) {
   return SAVE_OK;
 }
 
-// Brings a record read from a save of `format` up to the format in force, one step at a time, oldest first (the codec's one call). Each
-// step is named by what it adds. A row is keyed by the number of the format its step ends at, never by SAVE_FORMAT: the newest step must
-// not run again when a later format is added. `old` holds what migrate_lift took out of the text.
+// Brings a record of `format` up to the format in force, oldest step first, each named by what it adds. A row is keyed by the format its
+// step ends at, never by SAVE_FORMAT, so the newest step does not run again later. `old` holds what migrate_lift took out of the text.
 const STEPS = [
   [3, migrate_2_to_3],   // a format 2 record's pods get their ids
   [4, migrate_3_to_4],   // the dock's part starts at its start values
@@ -490,6 +489,7 @@ const STEPS = [
   [46, migrate_45_to_46],   // a tell line waiting from older code is dropped (its first number changed meaning)
   [47, (rec) => { rec.format = 47; }],   // her partner has no tile and does not stay in any place: she is at his heel
   [48, migrate_47_to_48],   // the tables by creature id hold every id of the realm's list; a met list's repeats are dropped
+  [49, (rec) => { rec.format = 49; }],   // the met list may hold a creature of another kind than the Loika
 ];
 
 export function migrate_up(format, rec, old) {

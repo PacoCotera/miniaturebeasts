@@ -7,7 +7,7 @@ import { level_make } from '../src/store/level.mjs';
 import { spawn_enter } from '../src/rules/spawn.mjs';
 import { feed_name_sight } from '../src/rules/feed.mjs';
 import { night_asleep } from '../src/rules/night.mjs';
-import { night_fed_of } from '../src/state/night.mjs';
+import { night_fed_of, night_is_routine } from '../src/state/night.mjs';
 import { RT_AFTERNOON, RT_DUSK } from '../src/data/creatures.mjs';
 import { creatures_rt_part } from '../src/rules/creatures.mjs';
 import { status_new, status_fill } from '../src/rules/status.mjs';
@@ -60,7 +60,11 @@ for (const path of replays) {
   feed_name_sight(g, START_NAMES);
   const say = (what, i, key, want, got) => { if (failed === 0 || process.env.ALL) { failed = 1; console.error(`press ${i + 1} (${key}) ${what}: reference ${JSON.stringify(want)}; rewrite ${JSON.stringify(got)}`); } };
   const index = (id) => { for (let i = 0; i < game_here(g).cr_n; i++) if (game_here(g).cr_id[i] === id) return i; return -1; };
-  const named = () => { const out = []; for (let id = 0; id < g.night.named.length; id++) if (g.night.named[id]) out.push(String(id)); return out; };
+  const named = () => {
+    const out = [];
+    for (let id = 0; id < g.night.named.length; id++) if (night_is_routine(g.night, id)) out.push(String(id));
+    return out;
+  };
   const fed = () => { const out = []; for (let k = 0; k < g.night.fed_n; k++) out.push(String(g.night.fed_id[k])); return out.sort((a, b) => a - b); };
   const ground = () => { const out = []; for (let i = 0; i < game_here(g).pod.count; i++) out.push({ x: game_here(g).pod.x[i], y: game_here(g).pod.y[i], how: game_here(g).pod.how[i] === HOW_NIGHT ? 'night' : 'other', loika: game_here(g).pod.loika[i], bx: game_here(g).pod.loika[i] >= 0 ? game_here(g).pod.bx[i] : -1, by: game_here(g).pod.loika[i] >= 0 ? game_here(g).pod.by[i] : -1 }); return out; };
   const cargo = () => { const out = []; for (let i = 0; i < g.hold.pod_n; i++) out.push({ how: g.hold.pod_how[i] === HOW_NIGHT ? 'night' : 'other', loika: g.hold.pod_loika[i], bx: g.hold.pod_loika[i] >= 0 ? g.hold.pod_bx[i] : -1, by: g.hold.pod_loika[i] >= 0 ? g.hold.pod_by[i] : -1 }); return out; };

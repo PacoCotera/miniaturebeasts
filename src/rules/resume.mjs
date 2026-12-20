@@ -68,7 +68,7 @@ export function resume_open(rec, game, world) {
   const err = restore_load(rec, game, world);
   if (err !== SAVE_OK) return err;
   fit_load(game, world);   // every place the game holds takes the fit for the sides shut now, before anything reads its set pieces
-  names_replay(world.realm, game.night);
+  names_replay(world.realm, game.night, game.roster);
   if (game.phase === PHASE_START && game.cursor < 0) expedition_start(game, world);
   if (rec.play_on === 0) make_old_places(game, world);
   pods_settle(game);

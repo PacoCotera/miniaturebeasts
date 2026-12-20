@@ -7,7 +7,7 @@ import { SAMPLE_NONE, SAMPLE_TAKEN, SAMPLE_COME } from '../data/watch.mjs';
 import { game_here } from '../state/game.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { walk_dir_of, walk_goes } from './walk.mjs';
-import { night_is_named } from '../state/night.mjs';
+import { night_is_routine } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
 import { finds_action } from './finds.mjs';
 import { check_label_slot } from './check-her.mjs';
@@ -29,7 +29,7 @@ export function watch_who(game, lv, world) {
   const place = game_here(game);
   const i = check_label_slot();
   if (i < 0) return WATCH_NONE;
-  const open = place.cr_hab[i] !== HAB_NONE && night_is_named(game.night, place.cr_id[i]) === 1 && note_pending(game, i) === 1;
+  const open = place.cr_hab[i] !== HAB_NONE && night_is_routine(game.night, place.cr_id[i]) === 1 && note_pending(game, i) === 1;
   return open ? i : WATCH_NONE;
 }
 

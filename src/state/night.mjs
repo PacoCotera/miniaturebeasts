@@ -3,6 +3,7 @@
 // the Loika's realm id (the reference's S.named, S.metIds, habDay()['fed:' + id], c.eat and S.ui.swap). A note names the setter rules call;
 // the file's own copy, clear and load functions and the save's load (restore.mjs) assign too. Nothing outside state/ assigns to them. Her
 // pod itself is a row of state/hold.mjs (the ground list or the case): one row, moved, never copied.
+import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { HAB_N, DAY_NONE, CW_STATE, CW_CAME } from '../data/habit.mjs';
 import { ID_MAX, FED_MAX, MET_MAX, READ_MAX, SIGHT_NIGHT_SQ } from '../data/night.mjs';
 import { SIGHT_FOG_SQ } from '../data/weather.mjs';
@@ -54,6 +55,12 @@ export function night_new() {
 // Has the creature with this realm id been met and named. A visitor's id is outside the table: she is never named.
 export function night_is_named(night, id) {
   return id < ID_MAX && night.named[id] !== 0 ? 1 : 0;
+}
+
+// Has the creature been met and named, and is she of a kind that keeps a routine (her name number holds her kind): the Loika's own life
+// (her page, her notes, her last sighting) reads this, not night_is_named.
+export function night_is_routine(night, id) {
+  return night_is_named(night, id) === 1 && (SP_FLAGS[night.name_no[id] >> 8] & SPF_ROUTINE) !== 0 ? 1 : 0;
 }
 
 // She is met: named at first sight with the name number `no`. Returns 1 when she was not named yet; 0 for one named already and for an

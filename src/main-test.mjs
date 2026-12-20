@@ -13,6 +13,7 @@ import { piece_set_ch, piece_set_full, piece_set_read, piece_warm_add, piece_tuf
 import { hold_mat_add } from './rules/hold.mjs';
 import { MAP_W } from './data/expedition.mjs';
 import { SCOPE_PLACE } from './data/strike.mjs';
+import { night_is_routine } from './state/night.mjs';
 import { dock_set_out, dock_in_new } from './state/dock.mjs';
 import { station_in_read } from './platform/station-old-in.mjs';
 import { dock_plan_take } from './rules/dock.mjs';
@@ -58,7 +59,8 @@ function look_slabs(game, held, here) {
 function look_loikas(game, here) {
   return {
     cr: Array.from({ length: here.cr_n }, (_, i) => [here.cr_id[i], here.cr_x[i], here.cr_y[i], here.cr_face[i]]),
-    named: Array.from({ length: game.night.met_n }, (_, i) => game.night.met_id[i]),
+    named: Array.from({ length: game.night.met_n }, (_, i) => game.night.met_id[i])
+      .filter((id) => night_is_routine(game.night, id) === 1),
     fed: Array.from({ length: game.night.fed_n }, (_, i) => game.night.fed_id[i]),
     hers: Array.from({ length: here.pod.count }, (_, i) => [here.pod.loika[i], here.pod.x[i], here.pod.y[i], here.pod.bx[i],
       here.pod.by[i]])

@@ -24,7 +24,7 @@ import { game_here, game_emit, game_press_start, game_set_msg } from '../state/g
 import {
   camp_set, camp_add, camp_made, camp_id, camp_site, camp_night, camp_tile, camp_find, camp_read_has, camp_read_add,
 } from '../state/camp.mjs';
-import { night_read_has, night_read_add, night_rec_set, night_is_named } from '../state/night.mjs';
+import { night_read_has, night_read_add, night_rec_set, night_is_routine } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { book_add, book_when_put } from '../state/book.mjs';
 import { day_part, dew_lies } from '../state/night.mjs';
@@ -216,7 +216,7 @@ function camp_find_make(game, lv) {
   const pl = game_here(game);
   WORK.sites = lv.cw.sites;
   for (let i = 0; i < pl.cr_n; i++) {
-    if (night_is_named(game.night, pl.cr_id[i]) === 0) continue;
+    if (night_is_routine(game.night, pl.cr_id[i]) === 0) continue;
     WORK.creature = i;
     DOINGS.wary = pl.cr_wary[i];
     DOINGS.drive = pl.cr_drive[i];
@@ -333,7 +333,7 @@ function print_near(game) {
 export function prints_loika_near(game) {
   const place = game_here(game);
   for (let i = 0; i < place.cr_n; i++) {
-    const unseen = night_is_named(game.night, place.cr_id[i]) === 0 || place.cr_hide[i] !== 0 || place.cr_ease[i] >= EASE_GONE;
+    const unseen = night_is_routine(game.night, place.cr_id[i]) === 0 || place.cr_hide[i] !== 0 || place.cr_ease[i] >= EASE_GONE;
     if (unseen || sight_reaches(game, place.cr_x[i], place.cr_y[i]) !== 1) continue;
     const plays = place.cr_hab[i] !== HAB_NONE && sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1;
     if (plays || cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= PRINT_STAY) return i;
@@ -433,7 +433,7 @@ function card_put(game, k, sites, fresh) {
 function page_put(game, k, sites) {
   const pl = game_here(game);
   const id = pl.cr_id[PRINT_LIST.cr[k]];
-  if (night_is_named(game.night, id) === 0) return;
+  if (night_is_routine(game.night, id) === 0) return;
   const site = PRINT_LIST.site[k];
   her_keep_put(game.her, id, PRINT_LIST.part[k], sites.y[site] * 256 + sites.x[site], left_kind(game, k, sites));
   her_keep_place(game.her, id, game.cell);

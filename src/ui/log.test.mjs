@@ -8,7 +8,10 @@ import { WORD_LOG_DAY, WORD_LOG_EMPTY } from '../data/log-words.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { game_new, game_set_phase } from '../state/game.mjs';
 import { book_add } from '../state/book.mjs';
-import { log_build, log_open, log_close, log_key, log_show, log_is_open, log_her, LOG_BACK, LOG_CASE, LOG_HER } from './log.mjs';
+import { night_met_add } from '../state/night.mjs';
+import { TUIKIS_NAMES } from '../data/loika-names.mjs';
+import { log_build, row_text, row_wrap,
+  log_open, log_close, log_key, log_show, log_is_open, log_her, LOG_BACK, LOG_CASE, LOG_HER } from './log.mjs';
 import { screens_fixture, said_since, hud_pieces, page_art } from './screens-fixture.mjs';
 
 const log = screens_fixture();
@@ -18,6 +21,7 @@ const view = new Uint8Array(450 * 600);
 // A game whose book holds `days` pages of `per_day` entries each; the first entry of every page is about a Loika met (who 4).
 function game_with_book(days, per_day) {
   const game = game_new();
+  night_met_add(game.night, 4, 1);   // a Loika
   for (let day = 1; day <= days; day++) {
     for (let k = 0; k < per_day; k++) book_add(game.book, {
       kind: k === 0 ? BOOK_MET : BOOK_FED, day, turn: day, part: 1, land: 0, from: FROM_FLAG, who: 4,
@@ -46,6 +50,18 @@ test('✓ opens the wild one a marked entry is about, and does nothing on an ent
   log_key(game, ACT_UP);
   log_key(game, ACT_DOWN);
   assert.equal(log_key(game, ACT_CONFIRM), 0, 'the second is a feeding, about no one in the page');
+});
+
+test('a met Tuikis reads "You call her <name>." and ✓ opens no page for her', () => {
+  const game = game_with_book(1, 2);
+  night_met_add(game.night, 200, 256 + 1);   // the first of the Tuikis names
+  game.book.who[0] = 200;
+  assert.equal(row_text(game, 0), 'A Tuikis keeps to her stones. You call her ' + TUIKIS_NAMES[0] + '.');
+  const lines = ['A Tuikis keeps to her stones.', 'You call her ' + TUIKIS_NAMES[0] + '.'];
+  assert.deepEqual(row_wrap(game, 0, 362, 3), lines, 'the name line starts its own line');
+  log_open(game);
+  log_key(game, ACT_UP);
+  assert.equal(log_key(game, ACT_CONFIRM), 0);
 });
 
 test('▲ and ▼ walk the marks and then the days: down past the last entry turns to the next page, up past the first to the page before', () => {

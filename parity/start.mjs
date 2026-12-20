@@ -21,6 +21,7 @@ import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../src/data/walk.mjs';
 import { ID_MAX } from '../src/data/night.mjs';
 import { MAP_CELLS } from '../src/data/expedition.mjs';
 import { LOIKA_NAME_COUNT } from '../src/data/loika-names.mjs';
+import { SP_N } from '../src/data/species.mjs';
 
 export const BAKED = new URL('../baked/', import.meta.url).pathname;
 export const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
@@ -81,7 +82,9 @@ export function start_names(r, seed) {
 }
 
 // The names a game started by start_game names from (a stand-in realm record for the checkers that hold no world).
-export const START_NAMES = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT), land: new Uint8Array(MAP_CELLS) };
+export const START_NAMES = {
+  loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(SP_N * LOIKA_NAME_COUNT), land: new Uint8Array(MAP_CELLS),
+};
 
 // One press as the checkers play it: a Loika in sight after an action that spent light is named from START_NAMES (the page names from the realm record of its walk, rules/expedition.mjs).
 export function press_named(g, lv, action) {

@@ -17,7 +17,7 @@ import {
 import { habit_log_line, near_log_line, find_log_line } from './habit-lines.mjs';
 import {
   WORD_LOG_TITLE, WORD_LOG_EMPTY, WORD_LOG_DAY, WORD_LOG_EARLIER, WORD_LOG_MOVES, WORD_LOG_AT_FLAG, WORD_LOG_FROM_FLAG, WORD_LOG_WAYS,
-  WORD_LOG_THE, WORD_LOG_MET, WORD_LOG_KIND, WORD_LOG_FED, WORD_LOG_HER_PAGE, WORD_NEXT_PAGE,
+  WORD_LOG_THE, WORD_LOG_MET, WORD_LOG_MET_KIND, WORD_LOG_CALL, WORD_LOG_KIND, WORD_LOG_FED, WORD_LOG_HER_PAGE, WORD_NEXT_PAGE,
 } from '../data/log-words.mjs';
 import { WORD_CASSETTE_LIES } from '../data/cassette-words.mjs';
 import { WORD_HER_COUNT } from '../data/her-words.mjs';
@@ -26,6 +26,7 @@ import { DAY_PART_N } from '../data/day.mjs';
 import { WORD_CASE_TITLE, WORD_CASE_BACK } from '../data/hold-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { book_from } from '../state/book.mjs';
+import { night_is_routine } from '../state/night.mjs';
 import { fill, panel, brackets } from '../render/cargo.mjs';
 import { rect } from '../render/blit.mjs';
 import { MID } from './text.mjs';
@@ -149,11 +150,34 @@ function kinds_name(sp) {
   return name.endsWith('s') ? name : name + 's';
 }
 
+// Does the entry keep a routine: a met one of a kind that keeps one (the Loika) has her sketch and her page; other rows say yes.
+function keeps_routine(game, i) {
+  return game.book.kind[i] !== BOOK_MET || night_is_routine(game.night, game.book.who[i]) === 1 ? 1 : 0;
+}
+
+// A named one of a kind with no routine: its kind's line, as the row's own first line ('' for any other row).
+function kind_line(game, i) {
+  if (game.book.kind[i] !== BOOK_MET || night_is_routine(game.night, game.book.who[i]) === 1) return '';
+  return WORD_LOG_MET_KIND[game.night.name_no[game.book.who[i]] >> 8] ?? '';
+}
+
+// The row's lines wrapped to the room: a kind line stands alone, the name line starts the next.
+export function row_wrap(game, i, room, max) {
+  const kind = kind_line(game, i);
+  const text = type_clean(row_text(game, i));
+  if (kind === '') return type_wrap(text, room, max);
+  const first = type_wrap(type_clean(kind.trim()), room, max);
+  return first.concat(type_wrap(text.slice(first.join(' ').length + 1), room, max)).slice(0, max);
+}
+
 // An entry's words: the line the walk wrote. A kind with no line yet reads as ''.
 export function row_text(game, i) {
   const kind = game.book.kind[i];
   const name = loika_name(game.night.name_no, game.book.who[i]);
-  if (kind === BOOK_MET) return WORD_LOG_MET[0] + name + WORD_LOG_MET[1];
+  if (kind === BOOK_MET) {
+    if (night_is_routine(game.night, game.book.who[i]) === 1) return WORD_LOG_MET[0] + name + WORD_LOG_MET[1];
+    return kind_line(game, i) + WORD_LOG_CALL[0] + name + WORD_LOG_CALL[1];
+  }
   if (kind === BOOK_LIES) return WORD_CASSETTE_LIES[0] + name + WORD_CASSETTE_LIES[1] + '.';
   if (kind === BOOK_KIND) return kinds_name(game.book.who[i]) + WORD_LOG_KIND;
   if (kind === BOOK_PRINTS) return WORD_LOG_PRINTS[0] + name + WORD_PRINTS_WAS_HERE + prints_when(game.book.when[i]) + WORD_LOG_PRINTS[1];
@@ -173,8 +197,8 @@ function note_row_text(game, i, name) {
 function lay_of(game, i) {
   const book = game.book;
   // prints and a met one narrow their lines (the reference's pic); the sketch at the right is the met one's only
-  lay.pic = book.kind[i] === BOOK_MET || book.kind[i] === BOOK_PRINTS ? 1 : 0;
-  lay.ls = type_wrap(type_clean(row_text(game, i)), lay.pic === 1 ? 288 : 362, 3);
+  lay.pic = (book.kind[i] === BOOK_MET && keeps_routine(game, i) === 1) || book.kind[i] === BOOK_PRINTS ? 1 : 0;
+  lay.ls = row_wrap(game, i, lay.pic === 1 ? 288 : 362, 3);
   const place = WORD_LOG_THE + WORD_LAND_NAME[book.land[i]];
   const first = (book.turn[i] > 0 ? 'T' + book.turn[i] + MID : '') + WORD_PARTS[book.part[i]];
   const room = lay.pic === 1 ? 288 : 360;
@@ -235,7 +259,7 @@ function marked_who(game) {
   if (dv.count[k] === 0) return -1;
   const i = dv.first[k] + mark_at(k);
   const kind = game.book.kind[i];
-  return kind === BOOK_MET || kind === BOOK_PRINTS ? game.book.who[i] : -1;
+  return (kind === BOOK_MET && keeps_routine(game, i) === 1) || kind === BOOK_PRINTS ? game.book.who[i] : -1;
 }
 
 export function log_her() {
@@ -381,5 +405,5 @@ function entry_put(game, row, at) {
   lv.obj_set_pos(obj.part[at.slot], 22, at.top);
   for (let j = 0; j < lay.hd.length; j++) put(obj.head[at.lines + j], lay.hd[j], 68, at.top + 2 + j * 24);
   for (let j = 0; j < lay.ls.length; j++) put(obj.body[at.lines + j], lay.ls[j], 68, at.top + 26 + (lay.hd.length - 1) * 24 + j * 24);
-  if (game.book.kind[row] === BOOK_MET) lv.obj_set_pos(obj.sketch[at.slot], 378, at.top + 8);
+  if (game.book.kind[row] === BOOK_MET && keeps_routine(game, row) === 1) lv.obj_set_pos(obj.sketch[at.slot], 378, at.top + 8);
 }

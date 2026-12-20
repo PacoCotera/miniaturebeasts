@@ -1,7 +1,7 @@
 // The watch screen: the watch view (picture 04) and, over it after a note, the field note card (picture 05). Both lie over the whole screen
 // while a named wild one plays a habit. The view says "Watching <name>", the range and what a note gives from here, the stay that is left
 // within 2 tiles, her picture's slot and the strip of the habit's four beats with the one she is on marked. The card says the note as the
-// Log does: its lines are the Log's own entry rows (ui/log.mjs row_text), with the range, "+1 Data" when the note paid it and her picture's
+// Log does: its lines are the Log's own entry rows (ui/log.mjs row_wrap), with the range, "+1 Data" when the note paid it and her picture's
 // slot. The state is which of the two is up and whom it is about; the game is only read, its keys go through the field's own rules
 // (main-watch.mjs). The panels are painted into the view's picture, the words are LVGL labels. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
@@ -28,9 +28,9 @@ import {
 } from './parts.mjs';
 import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
-import { type_clean, type_w, type_wrap } from './type.mjs';
+import { type_clean, type_w } from './type.mjs';
 import { put, put_right } from './cargo.mjs';
-import { row_text } from './log.mjs';
+import { row_wrap } from './log.mjs';
 
 const INK = 1;
 const NIGHT = 2;
@@ -230,7 +230,7 @@ function view_show(view, game, read) {
 function entry_lines(game) {
   let lines = [];
   for (let i = st[ST_FROM]; i < st[ST_TO]; i++) {
-    lines = lines.concat(type_wrap(type_clean(row_text(game, i)), NOTE_TEXT_W, NOTE_LINES_PER_ROW));
+    lines = lines.concat(row_wrap(game, i, NOTE_TEXT_W, NOTE_LINES_PER_ROW));
   }
   return lines.slice(0, NOTE_LINES_MAX);
 }

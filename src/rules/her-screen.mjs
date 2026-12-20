@@ -18,21 +18,26 @@ function nameable(game, here, i) {
   return (SP_FLAGS[here.cr_sp[i]] & SPF_ROUTINE) !== 0 && night_is_named(game.night, here.cr_id[i]) === 1 && here.cr_hide[i] === 0;
 }
 
-// The named one on the tile he faces, when that tile is in sight, else -1.
-function faced_her(game, here, fx, fy) {
+// Is creature i of the place one the label may name: named, of a kind that keeps no routine, not hiding.
+function tagged(game, here, i) {
+  return (SP_FLAGS[here.cr_sp[i]] & SPF_ROUTINE) === 0 && game.night.named[here.cr_id[i]] === 1 && here.cr_hide[i] === 0;
+}
+
+// The named one on the tile he faces, when that tile is in sight, else -1. `pick` says which kind of named one counts.
+function faced_her(game, here, fx, fy, pick = nameable) {
   if (sight_reaches(game, fx, fy) !== 1) return -1;
   for (let i = 0; i < here.cr_n; i++) {
-    if (here.cr_x[i] === fx && here.cr_y[i] === fy && nameable(game, here, i)) return here.cr_id[i];
+    if (here.cr_x[i] === fx && here.cr_y[i] === fy && pick(game, here, i)) return here.cr_id[i];
   }
   return -1;
 }
 
 // The nearest named one within NEAR_REACH whose tile he has seen (the reference's seenFromPlayer: a tile still under the veil is not).
-function nearest_her(game, here, lv) {
+function nearest_her(game, here, lv, pick = nameable) {
   let best = -1;
   let best_d = NEAR_REACH + 1;
   for (let i = 0; i < here.cr_n; i++) {
-    if (!nameable(game, here, i)) continue;
+    if (!pick(game, here, i)) continue;
     if (sight_reaches(game, here.cr_x[i], here.cr_y[i]) !== 1) continue;
     if (lv && !seen_is_seen(game, lv, here.cr_x[i], here.cr_y[i])) continue;
     const dx = Math.abs(here.cr_x[i] - game.x);
@@ -62,4 +67,14 @@ export function her_screen(game, lv = null) {
   if (faced >= 0) return faced;
   const followed = followed_fed(game, here, lv);
   return followed >= 0 ? followed : nearest_her(game, here, lv);
+}
+
+// The one the label stands over: the Loika the screen names (`her`, 0 or more), else a named one of a kind that keeps no routine, on the
+// tile he faces or the nearest in sight, else -1.
+export function tag_screen(game, lv, her) {
+  if (her >= 0) return her;
+  if (game.phase !== PHASE_PLACE || game.slot < 0) return -1;
+  const here = game.place[game.slot];
+  const faced = faced_her(game, here, game.x + DIR_DX[game.facing], game.y + DIR_DY[game.facing], tagged);
+  return faced >= 0 ? faced : nearest_her(game, here, lv, tagged);
 }

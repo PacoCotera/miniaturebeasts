@@ -230,6 +230,7 @@ const ADDED = {
   46: [],
   47: ['pl_pt_x', 'pl_pt_y', 'pl_pt_stay'],
   48: [],
+  49: [],
 };
 
 export function state_apply(rec, format, written) {

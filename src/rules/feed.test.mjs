@@ -15,10 +15,11 @@ import { once_has } from '../state/once.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { level_make } from '../store/level.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
-import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
+import { LOIKA_NAME_COUNT, TUIKIS_NAMES, loika_name_of } from '../data/loika-names.mjs';
+import { SP_N } from '../data/species.mjs';
 import { ID_MAX, WINDOW_X, WINDOW_Y, EAT_ACTIONS } from '../data/night.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
-import { BOOK_KIND } from '../data/log.mjs';
+import { BOOK_KIND, BOOK_MET } from '../data/log.mjs';
 import { PART_FROM, PART_NIGHT, COST_TAKE } from '../data/day.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
 import { EV_FED, CHECK_KEEP, CHECK_OFFER, MSG_FED } from '../data/codes.mjs';
@@ -36,7 +37,7 @@ function field(w, h) {
   return lv;
 }
 // The realm the names come from: every Loika at rank 0, the order of seed 1.
-const R = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(LOIKA_NAME_COUNT), land: new Uint8Array(MAP_CELLS) };
+const R = { loika_rank: new Int16Array(ID_MAX), name_order: new Uint8Array(SP_N * LOIKA_NAME_COUNT), land: new Uint8Array(MAP_CELLS) };
 names_order(1, R.name_order);
 // A game standing at (x, y); the realm's names are R's (every Loika at rank 0, so a second one meets the next name).
 function game_at(x, y) {
@@ -121,6 +122,36 @@ test('feed_name_sight: the first of a kind with no names on a walk is a row of t
   assert.deepEqual([g.book.kind[0], g.book.who[0]], [BOOK_KIND, 2]);
 });
 
+test('feed_name_sight: a Tuikis takes a Tuikis name and one Log row; no page counted, no sighting kept, no kind row', () => {
+  const g = game_at(20, 20);
+  g.cell = 7;
+  game_cr_add(g, cr_spec({ id: 8, sp: 1, x: 22, y: 20, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 9, sp: 1, x: 23, y: 20, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 10, sp: 1, x: 24, y: 20, drive: 100 }));
+  game_here(g).cr_hide[2] = 1;
+  feed_name_sight(g, R);
+  feed_name_sight(g, R);
+  assert.equal(g.night.met_n, 2);
+  assert.equal(g.night.named[10], 0, 'a hiding one is not named');
+  assert.ok(TUIKIS_NAMES.includes(loika_name_of(g.night.name_no[8])));
+  assert.ok(TUIKIS_NAMES.includes(loika_name_of(g.night.name_no[9])));
+  assert.notEqual(g.night.name_no[8], g.night.name_no[9]);
+  assert.equal(g.pages, 0);
+  assert.equal(g.her.seen_cell[8], -1);
+  assert.equal(g.book.count, 2);
+  assert.deepEqual([g.book.kind[0], g.book.who[0], g.book.kind[1], g.book.who[1]], [BOOK_MET, 8, BOOK_MET, 9]);
+});
+
+test('feed_name_sight: a Tuikis and a Loika are named from their own tables, and a Loika is as before', () => {
+  const g = game_at(20, 20);
+  game_cr_add(g, cr_spec({ id: 8, x: 22, y: 20, drive: 100 }));
+  game_cr_add(g, cr_spec({ id: 9, sp: 1, x: 23, y: 20, drive: 100 }));
+  feed_name_sight(g, R);
+  assert.equal(g.night.name_no[8] >> 8, 0);
+  assert.equal(g.night.name_no[9] >> 8, 1);
+  assert.equal(g.pages, 1, 'only the Loika counts a page');
+  assert.equal(g.her.seen_cell[8], g.cell);
+});
 
 // -- the offer -------------------------------------------------------------------------------------------
 
