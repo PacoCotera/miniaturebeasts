@@ -2,14 +2,33 @@
 // replay, how many presses differ in the column. The check fails when a
 // replay's count rises above its baseline or has none; at the baseline it passes; below it, it says so and the job that made it
 // better lowers the baseline in its own commit.
+// `--write --accept-rise "<reason>"` is the one way to record an intended rise: it needs a reason and, in docs/differences.md on this
+// branch, a line for every replay that rose (`bug-20 0 to 121`) and for the total (`2343 against 1363`).
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { require_rebased } from './rebased-tree.mjs';
+import { game_root, require_rebased } from './rebased-tree.mjs';
 
 const sum = (counts) => Object.values(counts).reduce((total, count) => total + count, 0);
 
 // name: what the lines start with; what: what the count is of ("on the creatures"); counts: { replay: presses differing }.
 // Exits the process: 0 passed or written, 1 failed.
-// With `--write` as the first argument the counts become the new baseline, and only ever a lower one.
+// With `--write` as the first argument the counts become the new baseline, and only ever a lower one;
+// with `--write --accept-rise "<reason>"` a higher one, once docs/differences.md says why.
+// Why a rise cannot be accepted, or null: the reason is empty, or the lines this branch adds to docs/differences.md (against the merge
+// base with origin/main) lack a replay's old and new figure or the two totals.
+function rise_refusal(reason, baseline, counts, worse) {
+  if (reason === undefined || reason.trim() === '') return 'no reason: --accept-rise "<reason>"';
+  let added = '';
+  try { added = execFileSync('git', ['-C', game_root, 'diff', '--unified=0', 'origin/main...HEAD', '--', 'docs/differences.md'],
+    { encoding: 'utf8' }).split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).join('\n'); } catch { /* none */ }
+  if (added === '') return 'docs/differences.md has no added lines on this branch against origin/main: say there why each replay rose';
+  const says = (text) => new RegExp('(^|[^\\w-])' + text + '(?!\\d)').test(added);
+  const missing = worse.map((k) => k + ' ' + (k in baseline ? baseline[k] : 0) + ' to ' + counts[k]).filter((t) => !says(t));
+  const total = sum(counts) + ' against ' + sum(baseline);
+  if (!says(total)) missing.push(total);
+  return missing.length > 0 ? 'docs/differences.md does not say (added lines): ' + missing.join('; ') : null;
+}
+
 export function ratchet(name, baseline_file, what, counts) {
   let baseline = {};
   try { baseline = JSON.parse(readFileSync(baseline_file, 'utf8')); } catch { /* no baseline yet: --write makes it */ }
@@ -17,7 +36,12 @@ export function ratchet(name, baseline_file, what, counts) {
   const better = Object.keys(counts).filter((k) => k in baseline && counts[k] < baseline[k]);
   if (process.argv[2] === '--write') {
     require_rebased(baseline_file);
-    if (worse.length > 0 && Object.keys(baseline).length > 0) { console.log(name + ': refusing to write a baseline above the old one: '
+    const rise = process.argv[3] === '--accept-rise';
+    if (rise && worse.length > 0 && Object.keys(baseline).length > 0) {
+      const why = rise_refusal(process.argv[4], baseline, counts, worse);
+      if (why !== null) { console.log(name + ': refusing to accept the rise: ' + why); process.exit(1); }
+      console.log(name + ': rise accepted: ' + process.argv[4]);
+    } else if (worse.length > 0 && Object.keys(baseline).length > 0) { console.log(name + ': refusing to write a baseline above the old one: '
       + worse.join(' ')); process.exit(1); }
     writeFileSync(baseline_file, JSON.stringify(counts, null, 1) + '\n');
     console.log(name + ': baseline written, ' + sum(counts) + ' differing presses');

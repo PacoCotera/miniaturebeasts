@@ -33,7 +33,7 @@ export const WORD_NAP_POD = ['The ', ' wakes and trundles on. Her pod lies where
 export const WORD_NAP_WOKEN = ['Your step wakes the ', '. She trundles off, and leaves no pod.'];
 // The same line for a named napper: her name goes after it, then WORD_NAP_WOKEN[1].
 export const WORD_NAP_WOKEN_NAMED = 'Your step wakes ';
-// A strike wakes her: the editor's words, bus 67e329. The kind's name (or her name) goes after the first, then the second.
+// A strike wakes her: the editor's words. The kind's name (or her name) goes after the first, then the second.
 export const WORD_NAP_STRUCK = ['The strike wakes the ', '. She stays put, and leaves no pod.'];
 export const WORD_NAP_STRUCK_NAMED = 'The strike wakes ';
 export const WORD_MEAL_AWAY = 'Something ate the fruit ';
