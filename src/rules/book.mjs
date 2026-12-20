@@ -22,8 +22,8 @@ export function book_met(game, realm, id) {
 
 // Has a met row of today's expedition been written for creature `id`.
 export function book_has_met(game, id) {
-  const b = game.book;
-  for (let i = 0; i < b.count; i++) if (b.kind[i] === BOOK_MET && b.who[i] === id && b.day[i] === game.exp_n) return 1;
+  const rows = game.book;
+  for (let i = 0; i < rows.count; i++) if (rows.kind[i] === BOOK_MET && rows.who[i] === id && rows.day[i] === game.exp_n) return 1;
   return 0;
 }
 
