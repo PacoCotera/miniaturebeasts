@@ -49,6 +49,11 @@ export const UNTUVA_SLEEP_FRAMES = [
   { name: 'sleep-2', sign: '29ec7713ac', sha256: 'fb003fbb074f43a25b2cea16dbb215afc4a82bde3337a3a6b96803b5cc19e126' },
   { name: 'sleep-3', sign: '5835a68060', sha256: '2a8a5c4a66939e647f6ba0228d410805caa16f371dcd7464f40304922c83c0c1' },
 ];
+// Her flinch (1, the squash a moment before a strike lands near her; slot pixel/untuva-game/flinch-0), signed the same way.
+export const UNTUVA_FLINCH_FRAMES = [
+  { name: 'flee-3', sign: 'e9ef8f8c09', sha256: '04da73cb1e2cbb75f0aafcb38099be28f50215175ed998aa2d5fdb078401d312' },
+];
+export const UNTUVA_FLINCH_FOLDER = 'tools/credit-runner/runs/untuva-flee-frames-3/frames/';
 export const UNTUVA_EAT_FOLDER = 'tools/credit-runner/runs/untuva-eat-sleep-frames-1/frames/';
 export const UNTUVA_SLEEP_FOLDER = 'tools/credit-runner/runs/untuva-sleep-frames-2/frames/';
 // The Azkon's sleep (4, one a beat while she lies curled; sleep-3 is the file of sleep-1),

@@ -11,7 +11,8 @@ import {
   FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE, WILD_WALK_MS,
 } from '../data/effects.mjs';
 import {
-  wild_motion, wild_steps, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, alert_note, MOTION_BOB, MOTION_SHAKE,
+  wild_motion, wild_steps, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, alert_note, flinch_note, flinch_near, MOTION_BOB,
+  MOTION_SHAKE,
 } from './wild-motion.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
@@ -50,6 +51,7 @@ export function fx_new() {
     wild_to_x: new Int16Array(CR_MAX), wild_to_y: new Int16Array(CR_MAX), wild_at: new Int32Array(CR_MAX),
     wild_cell: -1,
     wild_eating: 0,   // bit s is set while the creature of slot s eats: her wild_at is then when she began (she stands still)
+    flinch_tile: -1, flinch_at: -1,   // the place's warned strike (its tile) and when it was first seen (wild-motion.mjs flinch_note)
     wild_alerted: 0,   // bit s is set while the creature of slot s is alert: her wild_at is then when she stopped (she stands still)
     wild_fruit: [0, 0],   // the tile of the fruit the Azkon of slot s eats, a nibble a slot (wild-motion.mjs)
     curled: 0,   // bit i is set for each creature i of the place that is a Loika asleep at her bed (main-fx.mjs sets it before a draw)
@@ -334,6 +336,7 @@ function wild_find(fx, id) {
 export function wild_sync(fx, game, now, motion) {
   const pl = game_here(game);
   if (fx.wild_cell !== game.cell) { fx.wild_cell = game.cell; fx.wild_n = 0; }
+  flinch_note(fx, game, now);
   for (let i = 0; i < pl.cr_n; i++) {
     const tx = (pl.cr_x[i] + APRON) * TILE;
     const ty = (pl.cr_y[i] + APRON) * TILE;
@@ -375,7 +378,7 @@ function wild_at(fx, slot, now, motion) {
 // pixel (her frames take its place; the idle beat's sink stays).
 export const wild = {
   x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0,
-  eat: -1, eat_at: 0, alert: -1, shake: -1, flee: -1, rest: 0, motion: 1, drink: -1, lean: 0, up: 0, ghost: 0,
+  eat: -1, eat_at: 0, alert: -1, shake: -1, flee: -1, flinch: -1, flinch_at: -1, rest: 0, motion: 1, drink: -1, lean: 0, up: 0, ghost: 0,
   side: 0, kept: 0,
 };
 
@@ -425,6 +428,7 @@ export function wild_pose(fx, game, i, now, motion) {
   if (pose.game === 1 && pose.bob === 1) pose.dy = 0;   // her idle frames move her, not a pixel of bob
   pose.curl = pose.game === 1 ? pose.frame : pose.beat;
   eat_clock(pose, fx, game, i, now);
+  pose.flinch_at = flinch_near(game, i) === 1 ? fx.flinch_at : -1;
   wild_acts(pose, game, i, since_alert(fx, game, i), now);
   pose.at = pose.idle;
   if (pose.step >= 0) pose.at = CREATURE_IDLE_FRAMES + (Math.floor(now / WILD_WALK_MS) % CREATURE_WALK_FRAMES);

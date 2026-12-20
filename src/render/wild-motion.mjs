@@ -3,10 +3,11 @@
 // beat, shaking (the shake, a full belly, the glow, a habit's shake) she jiggles a pixel left and right, and in the others (alert, huddle,
 // flee, eat, a Tuikis settled) she stands still. Her picture is her idle in all of these but those the art desk painted (see wild_acts).
 import {
-  ST_IDLE, ST_FLEE, ST_APPROACH, ST_HAB, ST_SHELTER, ST_SEEK, ST_CURL, ST_WATCH, ST_EAT, ST_ALERT, CREATURE_SHAKE_FRAMES,
+  ST_IDLE, ST_FLEE, ST_FULL, ST_APPROACH, ST_HAB, ST_SHELTER, ST_SEEK, ST_CURL, ST_WATCH, ST_EAT, ST_ALERT, CREATURE_SHAKE_FRAMES,
+  TILE_KEY, STRIKE_STARTLE,
   CREATURE_EAT_FRAMES, CREATURE_EAT_HEAD_DOWN, CREATURE_DRINK_LOW, CREATURE_DRINK_UP, CREATURE_FLEE_FRAMES,
 } from '../data/creatures.mjs';
-import { WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS, WILD_FLEE_MS, WILD_TWEEN_MS } from '../data/effects.mjs';
+import { WILD_FLINCH_MS, WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS, WILD_FLEE_MS, WILD_TWEEN_MS } from '../data/effects.mjs';
 import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
 import { HAB_CALM, HAB_SHAKE } from '../data/habit.mjs';
@@ -97,6 +98,7 @@ function drink_frame(pose, since, now) {
 const FLEE_STEP = 64;
 export const act_beat = (pose) => {
   const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink, pose.flee);
+  if (pose.flinch >= 0) return 5 * FLEE_STEP;
   if (pose.flee >= 0) return frame + 4 * FLEE_STEP;
   return frame < 0 ? -1 : frame + (pose.lean > 0 ? 4 * Math.round(pose.lean * 12) : 0);
 };
@@ -146,6 +148,30 @@ export function clip_kept(fx, slot, now) {
 
 // A creature turning alert starts her alert clock: her wild_at, unless she is still sliding (then the slide's start stands) or an
 // Azkon's eat clip is kept (her clip reads the same wild_at: it must not start again).
+// The tile of the place's warned strike (y * TILE_KEY + x, the strike mark of the rules), -1 when none waits.
+function warned_tile(game) {
+  const strike = game.strike;
+  return strike.ps_on[game.cell] === 0 ? -1 : strike.ps_y[game.cell] * TILE_KEY + strike.ps_x[game.cell];
+}
+
+// Does a warned strike wait within STRIKE_STARTLE tiles of creature i, an Untuva that is awake (a napper does not flinch)?
+export function flinch_near(game, i) {
+  const pl = game_here(game);
+  const tile = warned_tile(game);
+  if (tile < 0 || pl.cr_sp[i] !== SP_UNTUVA || pl.cr_st[i] === ST_FULL || pl.cr_st[i] === ST_CURL) return 0;
+  const dx = Math.abs(pl.cr_x[i] - (tile % TILE_KEY));
+  return Math.max(dx, Math.abs(pl.cr_y[i] - ((tile / TILE_KEY) | 0))) <= STRIKE_STARTLE ? 1 : 0;
+}
+
+// A warned strike that is new starts the flinch clock (fx.flinch_at); the Untuvas near it flinch for WILD_FLINCH_MS from then. Called
+// once a sync, before the creatures.
+export function flinch_note(fx, game, now) {
+  const tile = warned_tile(game);
+  if (tile === fx.flinch_tile) return;
+  fx.flinch_tile = tile;
+  fx.flinch_at = now;
+}
+
 export function alert_note(fx, slot, alert, now) {
   const bit = 1 << slot;
   if (!alert) fx.wild_alerted &= ~bit;
@@ -215,6 +241,14 @@ function loika_acts(pose, pl, i, since, now) {
   }
 }
 
+// An Untuva whose flinch clock (pose.flinch_at) runs shows her flinch frame for WILD_FLINCH_MS, still. Returns 1 when she does.
+function flinches(pose, sp, now) {
+  if (sp !== SP_UNTUVA || pose.motion === 0 || pose.flinch_at < 0 || now - pose.flinch_at >= WILD_FLINCH_MS) return 0;
+  pose.flinch = 0;
+  pose.dx = 0;
+  return 1;
+}
+
 // Sets pose.eat, pose.alert and pose.shake (and takes the jiggle away from a shake) of creature i, whose pose.game, pose.frame and
 // pose.motion and pose.eat_at (when she began to eat) are set; `since` is when she became alert (-1 when she is not).
 export function wild_acts(pose, game, i, since, now) {
@@ -226,8 +260,10 @@ export function wild_acts(pose, game, i, since, now) {
   pose.shake = -1;
   pose.flee = -1;
   pose.rest = 0;
+  pose.flinch = -1;
   const sp = pl.cr_sp[i];
   if (pose.game !== 1 || !WILD_ACT_SPECIES.includes(sp)) return;
+  if (flinches(pose, sp, now) === 1) return;
   if (drinking_of(pl, i)) drink_frame(pose, pose.eat_at, now);
   else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now, eating_of(pl, game, i));
   else if (pl.cr_st[i] === ST_FLEE) flee_pose(pose, sp, now);

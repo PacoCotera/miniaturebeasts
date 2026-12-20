@@ -9,17 +9,19 @@
 import {
   NO_FLIGHT, NO_VISITOR, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_DIVE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE, ST_FULL,
   BOLD_CURIOUS, BOLD_NOTICE, ST_QUIET,
-  NOTICE_FOG, ALERT_T, APPROACH_T, APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, SETTLE_STAYS_AT, TILE_KEY,
+  NOTICE_FOG, ALERT_T, WATCH_T, APPROACH_T, APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, SETTLE_STAYS_AT, TILE_KEY,
 } from '../data/creatures.mjs';
 import { EASE_UP, EASE_WATCH, GAIT_WALK, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED } from '../data/ease.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK, SP_SETTLE, SETTLE_NONE, sp_naps } from '../data/species.mjs';
+import {
+  SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK, SP_SETTLE, SP_UNTUVA, SETTLE_NONE, sp_naps,
+} from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { game_cr_state, game_cr_goes, game_cr_flight, game_cr_face, game_cr_calm } from '../state/creature-turn.mjs';
+import { game_cr_state, game_cr_goes, game_cr_flight, game_cr_calm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { ease_in_fog } from './ease.mjs';
 import { cr_step_toward } from './cr-step.mjs';
 import { calm_visit } from './calm.mjs';
-import { flight_start, flight_act } from './flight.mjs';
+import { flight_start, flight_act, face_him, unhurried } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';
 import { moment_nap_act, moment_nap_woken } from './moment.mjs';
@@ -111,16 +113,22 @@ function startled_again(game, level, i, world) {
   }
 }
 
-// A threat makes an idle, watching or fruit-seeking creature alert ("!" for ALERT_T actions) and a curious one already coming stays
-// coming; an alert one is startled again.
+// His step makes a creature alert: "!" for ALERT_T actions. An Untuva that is awake shows none (nothing startles her): she only looks
+// up and watches. (The Azkon, who never runs either, keeps her "!".)
+function looks_up(game, i) {
+  if (unhurried(game_here(game), i) === 1) game_cr_state(game, i, ST_WATCH, WATCH_T);
+  else game_cr_state(game, i, ST_ALERT, ALERT_T);
+}
+
+// A threat makes an idle, watching or fruit-seeking creature alert; a curious one already coming stays so; an alert one is startled again.
 function react(game, level, i, world) {
   const place = game_here(game);
   const state = place.cr_st[i];
   if (state === ST_ALERT) startled_again(game, level, i, world);
   else if (state === ST_FULL && sp_naps(place.cr_sp[i]) === 1) {
     moment_nap_woken(game, i);   // his step wakes a napper: "!", and no pod
-  } else if (ST_QUIET[state] === 1) game_cr_state(game, i, ST_ALERT, ALERT_T);
-  else if (state === ST_APPROACH && place.cr_bold[i] <= BOLD_CURIOUS) game_cr_state(game, i, ST_ALERT, ALERT_T);
+  } else if (ST_QUIET[state] === 1) looks_up(game, i);
+  else if (state === ST_APPROACH && place.cr_bold[i] <= BOLD_CURIOUS) looks_up(game, i);
 }
 
 // One count of its timer: 1 when it has run out.
@@ -128,12 +136,6 @@ function timer_out(game, i) {
   const left = game_here(game).cr_t[i] - 1;
   game_cr_state(game, i, game_here(game).cr_st[i], left);
   return left <= 0 ? 1 : 0;
-}
-
-// The creature faces him.
-function face_him(game, i) {
-  const place = game_here(game);
-  if (place.cr_x[i] !== game.x) game_cr_face(game, i, Math.sign(game.x - place.cr_x[i]));
 }
 
 // A watching creature faces him and, when no step of his is a threat, stops watching when its time is up (a creature that keeps a routine

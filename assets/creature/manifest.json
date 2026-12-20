@@ -132,7 +132,8 @@
 {"name":"creature/tuikis_flee_0","file":"tuikis_flee_0.png","sha256":"69c2099244941d3b180e894c3415cc6781c755b76e5d81639cca53e531467626","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-flee-frames-3/frames/flee-0.png","made":"pixel","desk":"pixel","sign":"615e7dd333","licence":"ours"},
 {"name":"creature/tuikis_flee_1","file":"tuikis_flee_1.png","sha256":"aef0cc72415a10b5d1dbbbb7c0eb4f46ffb3ac4606eb004fafb1e5590d480b5b","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-flee-frames-3/frames/flee-1.png","made":"pixel","desk":"pixel","sign":"20ffa7329c","licence":"ours"},
 {"name":"creature/tuikis_flee_2","file":"tuikis_flee_2.png","sha256":"c6973df49276f56406875b4987639d50f91f5da6fb74252f4ccac8192d7e81d3","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-flee-frames-3/frames/flee-2.png","made":"pixel","desk":"pixel","sign":"b66c5b21c7","licence":"ours"},
-{"name":"creature/tuikis_flee_3","file":"tuikis_flee_3.png","sha256":"8e5c0e006f2cc6d457bb3ee979ea3b13765d850f73540c0babc410877ce6c690","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-flee-frames-3/frames/flee-3.png","made":"pixel","desk":"pixel","sign":"42a2be8c6e","licence":"ours"}
+{"name":"creature/tuikis_flee_3","file":"tuikis_flee_3.png","sha256":"8e5c0e006f2cc6d457bb3ee979ea3b13765d850f73540c0babc410877ce6c690","origin":"pixel-desk","path":"tools/credit-runner/runs/tuikis-flee-frames-3/frames/flee-3.png","made":"pixel","desk":"pixel","sign":"42a2be8c6e","licence":"ours"},
+{"name":"creature/untuva_flinch_0","file":"untuva_flinch_0.png","sha256":"04da73cb1e2cbb75f0aafcb38099be28f50215175ed998aa2d5fdb078401d312","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-flee-frames-3/frames/flee-3.png","made":"pixel","desk":"pixel","sign":"e9ef8f8c09","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"creature/rows","kind":"table","from":"creature/tables"},
@@ -273,5 +274,6 @@
 {"entry":135,"name":"creature/tuikis_flee_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_flee_0","colours":"exact"},
 {"entry":136,"name":"creature/tuikis_flee_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_flee_1","colours":"exact"},
 {"entry":137,"name":"creature/tuikis_flee_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_flee_2","colours":"exact"},
-{"entry":138,"name":"creature/tuikis_flee_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_flee_3","colours":"exact"}
+{"entry":138,"name":"creature/tuikis_flee_3","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_flee_3","colours":"exact"},
+{"entry":139,"name":"creature/untuva_flinch_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/untuva_flinch_0","colours":"exact"}
 ] }
