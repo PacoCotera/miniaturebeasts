@@ -65,7 +65,7 @@ const INTERNAL = 256 * 1024;
 const PSRAM = 32 * 1024 * 1024;
 // The rows planned into PSRAM, by the start of their name: large, and touched a part at a time or only during an effect. Moving a row here
 // or out of here is the architect's call, with the doc.
-const IN_PSRAM = ['the view picture', 'the cover picture', 'render/scratch.mjs Uint8Array(VIEW_W * VIEW_H)',
+const IN_PSRAM = ['the tables by creature id', 'the view picture', 'the cover picture', 'render/scratch.mjs Uint8Array(VIEW_W * VIEW_H)',
   'the map file\'s tables',
   'the veil of the place in play', 'the peek\'s veil over nine places', 'render/peek.mjs Uint8Array(WIN * MAPFILE_TILES_W',
   'the creatures\' walking-distance fields', 'rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)',
@@ -102,7 +102,10 @@ const game = game_new();
 const place_n = game.place.length;
 const place_bytes = bytes_of(place_new());
 const records = [
-  ['the game record, without its places', 'main.mjs:74', bytes_of(game) - place_n * place_bytes],
+  ['the game record, without its places', 'main.mjs:74',
+    bytes_of(game) - place_n * place_bytes - bytes_of(game.night) - bytes_of(game.her)],
+  ['the tables by creature id (the night\'s record and her pages)', 'state/night.mjs, state/her.mjs',
+    bytes_of(game.night) + bytes_of(game.her)],
   ['the status', 'main.mjs:75', bytes_of(status_new())],
   ['the drawing lists of the place in play', 'main.mjs:77', bytes_of(world_new())],
   ['the things the peek marks', 'main.mjs:81', bytes_of(peek_new())],

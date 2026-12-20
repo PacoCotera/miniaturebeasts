@@ -188,8 +188,8 @@ const faced = front_new();
 
 export function status_new() {
   return {
-    // the game's name numbers by Loika id: status_fill points it at game.night.name_no (read only), no copy
-    names: new Uint8Array(ID_MAX),
+    // the game's name numbers by creature id: status_fill points it at game.night.name_no (read only), no copy
+    names: new Uint16Array(ID_MAX),
     cassettes: cassette_new(),                              // the game's cassettes (state/cassette.mjs), read only: the looks' words
     dark: 0,                                   // 1 while the Probe is dark: the bottom line's middle starts "Probe dark" (ui/lines.mjs)
     check: 0, check_a: 0, goal: 0, goal_id: 0, goal_seen: 1,   // goal_seen: 0 for the target a Loika last seen on an earlier day

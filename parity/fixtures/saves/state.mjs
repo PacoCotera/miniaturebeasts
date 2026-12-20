@@ -229,6 +229,7 @@ const ADDED = {
   45: ['her_sharp'],
   46: [],
   47: ['pl_pt_x', 'pl_pt_y', 'pl_pt_stay'],
+  48: [],
 };
 
 export function state_apply(rec, format, written) {

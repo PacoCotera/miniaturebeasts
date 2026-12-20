@@ -6,8 +6,8 @@ import { ID_MAX } from '../data/night.mjs';
 import { known_sighting_today } from './map-known.mjs';
 import { realm_cheb } from './realm.mjs';
 
-const GROUP_STEP = 1000000;   // a Loika's place in the order is group, then distance, then id, as one number: the distance is under 1000
-const DISTANCE_STEP = 1000;   // and the id is under ID_MAX
+const GROUP_STEP = 1000000;   // a Loika's place in the order is group, then distance, then id, as one number: the distance is under 20
+const DISTANCE_STEP = 2048;   // and the id is under ID_MAX (1,025; the distance is under 20)
 
 const ORDER_SPAN = 4 * GROUP_STEP;   // more than the numbers of the order range over
 

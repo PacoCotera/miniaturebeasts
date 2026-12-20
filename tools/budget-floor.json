@@ -1,5 +1,5 @@
 {
- "total": 2674596,
+ "total": 2717818,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -10,11 +10,11 @@
   "the veil of the place in play": 137280,
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
+  "the tables by creature id (the night's record and her pages)": 56495,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 52676,
-  "a level x 3": 32499
+  "the game record, without its places": 35278
  },
- "internal": 186180,
+ "internal": 172907,
  "raises": [
   {
    "before": 2496710,
@@ -424,7 +424,7 @@
     "the internal rows: 177091 -> 177411",
     "the game record, without its places: 50230 -> 50550"
    ],
-   "why": "rewrite-coat-read-2: looks per Loika, 320 B (ID_MAX x 1 byte) in the game record: whether each named Loika shows the saddle, kept once asked as the reference's S.looks is (plan job 2, format 37)",
+   "why": "rewrite-coat-read-2: looks per Loika, ID_MAX bytes (ID_MAX x 1 byte) in the game record: whether each named Loika shows the saddle, kept once asked as the reference's S.looks is (plan job 2, format 37)",
    "commit": "1bba64ee"
   },
   {
@@ -445,7 +445,7 @@
     "the internal rows: 177731 -> 178051",
     "the game record, without its places: 50550 -> 50870"
    ],
-   "why": "her bed seen (format 39): bed_seen, one byte for each of the 320 Loika ids of the realm (ID_MAX), in the game record's her state: the reference's pages[id].bed, which her page keeps as its 'her bed' row (rewrite-finish-resid-1)",
+   "why": "her bed seen (format 39): bed_seen, one byte for each id of the realm (ID_MAX), in the game record's her state: the reference's pages[id].bed, which her page keeps as its 'her bed' row (rewrite-finish-resid-1)",
    "commit": "11440ed6"
   },
   {
@@ -560,6 +560,15 @@
    ],
    "why": "w7-heel-1: partner in the draw list (EXTRA_MAX, 3 lists x 2 bytes) and one more menu row (1 byte): 7 bytes",
    "commit": "24853b6d8"
+  },
+  {
+   "before": 2674596,
+   "after": 2717818,
+   "rows": [
+    "the total: 2674596 -> 2717818"
+   ],
+   "why": "the tables by creature id hold every id of the realm's list (1,025 places, were 320): names for every kind",
+   "commit": "bca602694"
   }
  ]
 }

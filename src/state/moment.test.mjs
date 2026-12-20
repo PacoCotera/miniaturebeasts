@@ -10,7 +10,7 @@ test('the table holds every realm id and a place for each visitor by the id it h
   const moment = moment_new();
   assert.equal(moment.acts.length, MOMENT_ID_N);
   assert.equal(MOMENT_ID_N, 2 * REALM_ID_N);
-  assert.equal(REALM_ID_N > ID_MAX, true, 'the realm lists creatures of other kinds with ids past the Loikas\'');
+  assert.equal(REALM_ID_N, ID_MAX, 'the table by id has a place for every id of the realm\'s list, ids from 1');
 });
 
 test('a creature of an id past the Loikas\' table keeps its acts, apart from a visitor of the same realm id', () => {

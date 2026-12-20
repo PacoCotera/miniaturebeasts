@@ -8,6 +8,7 @@ import { save_new } from './record.mjs';
 import { pages_new } from './record-pages.mjs';
 import { side_lift } from './side-lift.mjs';
 import { MAP_CELLS } from '../../data/save-limits.mjs';
+import { ID_MAX } from '../../data/night.mjs';
 import { BOOK_MET, FROM_EAST } from '../../data/log.mjs';
 
 const BEGAN = 1790000000000;
@@ -41,7 +42,7 @@ test('an entry of another game, a broken text, a row of the wrong shape or a cel
     assert.equal(rec.book_n, 0);
   }
   const rec = fresh();
-  assert.equal(side_lift(rec, realm, null, her_text([[320, 1, 1, 0, 5, 0]])), 0);
+  assert.equal(side_lift(rec, realm, null, her_text([[ID_MAX, 1, 1, 0, 5, 0]])), 0);
   assert.ok(rec.her_day.every((v) => v === 0));
 });
 
