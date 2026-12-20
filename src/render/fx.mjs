@@ -11,7 +11,8 @@ import {
   FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE, WILD_WALK_MS,
 } from '../data/effects.mjs';
 import {
-  wild_motion, wild_steps, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, alert_note, flinch_note, flinch_near, MOTION_BOB,
+  wild_motion, wild_steps, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, alert_note, watch_note, flinch_note, flinch_near,
+  MOTION_BOB,
   MOTION_SHAKE,
 } from './wild-motion.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
@@ -51,6 +52,8 @@ export function fx_new() {
     wild_to_x: new Int16Array(CR_MAX), wild_to_y: new Int16Array(CR_MAX), wild_at: new Int32Array(CR_MAX),
     wild_cell: -1,
     wild_eating: 0,   // bit s is set while the creature of slot s eats: her wild_at is then when she began (she stands still)
+    // an Azkon's watch: when it began, when it ended, and a bit a slot while it lasts (wild-motion.mjs watch_note)
+    watch_at: new Int32Array(CR_MAX), watch_off: new Int32Array(CR_MAX).fill(-1), wild_watching: 0,
     flinch_tile: -1, flinch_at: -1,   // the place's warned strike (its tile) and when it was first seen (wild-motion.mjs flinch_note)
     wild_alerted: 0,   // bit s is set while the creature of slot s is alert: her wild_at is then when she stopped (she stands still)
     wild_fruit: [0, 0],   // the tile of the fruit the Azkon of slot s eats, a nibble a slot (wild-motion.mjs)
@@ -348,12 +351,15 @@ export function wild_sync(fx, game, now, motion) {
       fx.wild_id[slot] = pl.cr_id[i];
       fx.wild_from_x[slot] = tx; fx.wild_from_y[slot] = ty; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty;
       fx.wild_at[slot] = now - WILD_TWEEN_MS;
-      fx.wild_alerted &= ~(0x10001 << slot); fx.wild_eating &= ~(0x10001 << slot); fruit_put(fx, slot, 0);   // and her up bit, her fruit
+      fx.wild_alerted &= ~(0x10001 << slot);
+      fx.wild_watching &= ~(1 << slot); fx.watch_off[slot] = -1;   // and her watch
+      fx.wild_eating &= ~(0x10001 << slot); fruit_put(fx, slot, 0);   // and her up bit, her fruit
     } else if (fx.wild_to_x[slot] !== tx || fx.wild_to_y[slot] !== ty) {
       const was = wild_at(fx, slot, now, motion);
       fx.wild_from_x[slot] = was.x; fx.wild_from_y[slot] = was.y; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty; fx.wild_at[slot] = now;
     }
     alert_note(fx, slot, pl.cr_st[i] === ST_ALERT, now);
+    watch_note(fx, slot, pl, i, now);
     eat_marks(fx, slot, game, i, now);
   }
 }
@@ -378,7 +384,8 @@ function wild_at(fx, slot, now, motion) {
 // pixel (her frames take its place; the idle beat's sink stays).
 export const wild = {
   x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0,
-  eat: -1, eat_at: 0, alert: -1, shake: -1, flee: -1, flinch: -1, flinch_at: -1, rest: 0, motion: 1, drink: -1, lean: 0, up: 0, ghost: 0,
+  eat: -1, eat_at: 0, alert: -1, shake: -1, flee: -1, flinch: -1, flinch_at: -1, planted: -1, watch_at: -1, watch_off: -1,
+  rest: 0, motion: 1, drink: -1, lean: 0, up: 0, ghost: 0,
   side: 0, kept: 0,
 };
 
@@ -416,6 +423,13 @@ function eat_clock(pose, fx, game, i, now) {
   pose.up = (bits >>> 16) & bits & 1; pose.side = pose.ghost = slot < 0 ? 0 : ghost_of(fx, slot); pose.kept = bits & 1;
 }
 
+// Sets pose.watch_at (when an Azkon's watch began, -1 when she does not watch) and pose.watch_off (when it ended, -1 if it has not).
+function watch_clock(pose, fx, game, i) {
+  const slot = wild_find(fx, game_here(game).cr_id[i]);
+  pose.watch_at = slot < 0 || ((fx.wild_watching >> slot) & 1) === 0 ? -1 : fx.watch_at[slot];
+  pose.watch_off = slot < 0 ? -1 : fx.watch_off[slot];
+}
+
 export function wild_pose(fx, game, i, now, motion) {
   const pose = wild_moved(fx, game, i, now, motion);
   pose.x += fx.beat_dx[i];
@@ -429,6 +443,7 @@ export function wild_pose(fx, game, i, now, motion) {
   pose.curl = pose.game === 1 ? pose.frame : pose.beat;
   eat_clock(pose, fx, game, i, now);
   pose.flinch_at = flinch_near(game, i) === 1 ? fx.flinch_at : -1;
+  watch_clock(pose, fx, game, i);
   wild_acts(pose, game, i, since_alert(fx, game, i), now);
   pose.at = pose.idle;
   if (pose.step >= 0) pose.at = CREATURE_IDLE_FRAMES + (Math.floor(now / WILD_WALK_MS) % CREATURE_WALK_FRAMES);
