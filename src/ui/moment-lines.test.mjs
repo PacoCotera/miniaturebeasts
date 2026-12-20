@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { meal_eating_line, meal_ate_line, meal_away_line, settled_line } from './moment-lines.mjs';
-import { nap_line, nap_pod_line, nap_woken_line } from './lines-wild.mjs';
+import { nap_line, nap_pod_line, nap_woken_line, nap_struck_line } from './lines-wild.mjs';
 import { UNTUVA_NAMES } from '../data/loika-names.mjs';
 import { WHERE_WATER, WHERE_SIDE } from '../data/where.mjs';
 
@@ -30,6 +30,8 @@ test('the nap lines: her name once she has one, else the kind or "creature"', ()
   assert.equal(nap_line(fig), name + ' eats very well, and naps right here. Let her sleep.');
   assert.equal(nap_pod_line(fig), name + ' wakes and trundles on. Her pod lies where she slept.');
   assert.equal(nap_woken_line(fig), 'Your step wakes ' + name + '. She trundles off, and leaves no pod.');
+  assert.equal(nap_struck_line(fig), 'The strike wakes ' + name + '. She stays put, and leaves no pod.');
+  assert.equal(nap_struck_line({ msg_a: 2, msg_b: 0 }), 'The strike wakes the creature. She stays put, and leaves no pod.');
   assert.equal(nap_line({ msg_a: 2, msg_b: 1 }), 'The Untuva eats very well, and naps right here. Let her sleep.');
   assert.equal(nap_woken_line({ msg_a: 2, msg_b: 0 }), 'Your step wakes the creature. She trundles off, and leaves no pod.');
 });

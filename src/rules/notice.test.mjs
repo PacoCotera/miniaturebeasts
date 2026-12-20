@@ -2,6 +2,7 @@
 // the Call, the creature that eats, and the one that is curious. Kinds used: kind 7 (walking range 3, creeping 1, flees 1) and Tuikis
 // (row 1: walking range 4, creeping 2, flees 2). Run: node --test src/rules/notice.test.mjs
 import test from 'node:test';
+import { MSG_NAP_STRUCK, MSG_NAP_WOKEN } from '../data/codes.mjs';
 import assert from 'node:assert/strict';
 import { creatures_tick } from './creatures.mjs';
 import { scene, wild, step_of, GAIT_CREEP, GAIT_WALK } from './wild-scene.test.mjs';
@@ -137,6 +138,7 @@ test('a strike near a napping Untuva wakes her as his step does (no pod, her lin
   creatures_tick(s.g, s.lv, 0, strike);
   const shows = (q) => [q.pl.cr_st[q.i], q.pl.cr_t[q.i], q.g.msg_n];
   assert.deepEqual(shows(s), shows(stepped), 'as his step');
+  assert.deepEqual([s.g.note_kind[0], stepped.g.note_kind[0]], [MSG_NAP_STRUCK, MSG_NAP_WOKEN], 'her line: the strike, or his step');
   assert.equal(s.pl.cr_st[s.i], ST_ALERT);
   for (let k = 0; k < 9 && s.pl.cr_st[s.i] === ST_ALERT; k++) creatures_tick(s.g, s.lv, 0, step_of(0, GAIT_WALK, { waiting: 1 }));
   assert.deepEqual([s.pl.cr_st[s.i], nothing_moves(s)], [ST_WATCH, [HIM_X + 3, HIM_Y]]);

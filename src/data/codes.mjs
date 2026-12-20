@@ -254,4 +254,5 @@ export const MSG_SIGN_PARTNER = 102;   // a sign: "<name> walks at your heel"; t
 export const MSG_NAP = 103;         // a = the kind, b = known + name's number x 2 when named: "Fig eats very well, and naps right here."
 export const MSG_NAP_POD = 104;     // the same: "The Untuva wakes and trundles on. Her pod lies where she slept."
 export const MSG_NAP_WOKEN = 105;   // the same: "Your step wakes the Untuva. She trundles off, and leaves no pod."
-export const MSG_COUNT = 106;
+export const MSG_NAP_STRUCK = 106; // the same, for a strike: "The strike wakes the Untuva. She stays put, and leaves no pod."
+export const MSG_COUNT = 107;

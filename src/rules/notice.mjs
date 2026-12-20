@@ -24,7 +24,7 @@ import { calm_visit } from './calm.mjs';
 import { flight_start, flight_act, face_him, unhurried } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';
-import { moment_nap_act, moment_nap_woken, moment_napping } from './moment.mjs';
+import { moment_nap_act, moment_nap_struck, moment_nap_woken, moment_napping } from './moment.mjs';
 import { shelter_raining, shelter_weather, shelter_act } from './shelter.mjs';
 
 // What the action was, as the creatures meet it (made once a tick by notice_world): whether he stepped and walked (not crept) or waited,
@@ -100,7 +100,7 @@ function startle(game, level, i, world) {
   if (place.cr_st[i] === ST_EAT) return;
   if (struck_near(place, i, world) === 1) {
     if (place.cr_sp[i] === SP_UNTUVA && moment_napping(game, i) === 1) {
-      moment_nap_woken(game, i);
+      moment_nap_struck(game, i);
       game_cr_goes(game, i, 1);
     } else flight_start(game, level, i);
   }

@@ -14,7 +14,7 @@ import {
 } from '../data/creatures.mjs';
 import { MAT_D, IDK_MEAL, HOW_GROUND, WORLD_POD_MAX, GS_NONE } from '../data/hold.mjs';
 import { SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, MOMENT_CALM, MOMENT_WARM, sp_naps } from '../data/species.mjs';
-import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED, MSG_NAP, MSG_NAP_POD, MSG_NAP_WOKEN } from '../data/codes.mjs';
+import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED, MSG_NAP, MSG_NAP_POD, MSG_NAP_WOKEN, MSG_NAP_STRUCK } from '../data/codes.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
 import { dock_known_has } from '../state/dock.mjs';
@@ -193,6 +193,12 @@ export function moment_nap_act(game, level, i) {
 // His step, or his press into her tile, woke the napping creature: it is alert as for any threat ("!") and leaves no pod; a line says so.
 export function moment_nap_woken(game, i) {
   nap_say(game, MSG_NAP_WOKEN, i);
+  game_cr_state(game, i, ST_ALERT, ALERT_T);
+}
+
+// A strike near the napping creature woke her: the same wake, and her line says the strike did it and that she stays.
+export function moment_nap_struck(game, i) {
+  nap_say(game, MSG_NAP_STRUCK, i);
   game_cr_state(game, i, ST_ALERT, ALERT_T);
 }
 
