@@ -14,10 +14,12 @@ import { cr_spec } from '../state/creature-fixture.mjs';
 import { podw_put } from '../state/hold.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
-import { TILE, APRON, EDGE_M, BAR_H, PAWN_DY } from '../data/walk.mjs';
+import { TILE, APRON, EDGE_M, BAR_H, PAWN_DX, PAWN_DY } from '../data/walk.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
-import { CREATURE_SIZE } from '../data/creatures.mjs';
-import { TAG_H, TAG_PTR, TAG_MARGIN, TAG_SLIDE, TAG_TRY_N, TAG_TRY_DY, TAG_TRY_DX } from '../data/look.mjs';
+import { CREATURE_SIZE, ST_ALERT } from '../data/creatures.mjs';
+import {
+  TAG_H, TAG_PTR, TAG_MARGIN, TAG_SLIDE, TAG_TRY_N, TAG_TRY_DY, TAG_TRY_DX, TAG_VIEW_X0, TAG_VIEW_Y0, TAG_VIEW_X1, TAG_VIEW_Y1,
+} from '../data/look.mjs';
 import { creatureart_load } from '../store/creatureart.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -199,4 +201,136 @@ test('a box with no height (none) keeps nothing clear', () => {
   inp.msg.w = 200;
   inp.msg.h = 0;
   assert.deepEqual(ask(inp).out.y, FIRST_Y);
+});
+
+// Her crowd: a herd mate below her, stones left, right and above, so no place is clear of everything.
+function crowd() {
+  const inp = scene([
+    { kind: FEAT_STONE, id: 0, x: HER.x - 2, y: HER.y }, { kind: FEAT_STONE, id: 1, x: HER.x + 2, y: HER.y },
+    { kind: FEAT_STONE, id: 2, x: HER.x, y: HER.y - 1 }, { kind: FEAT_STONE, id: 3, x: HER.x - 1, y: HER.y - 1 },
+    { kind: FEAT_STONE, id: 4, x: HER.x + 1, y: HER.y - 1 },
+  ]);
+  game_cr_add(inp.sc.game, cr_spec({ id: 8, x: BELOW.x, y: BELOW.y }));
+  return inp;
+}
+
+test('the faced creature keeps her tag when every place is shut: it may cover a herd mate or stone, not the pawn or box', () => {
+  const none = crowd();
+  assert.equal(ask(none).found, 0, 'not faced, same crowd: no tag, as before');
+  const inp = crowd();
+  inp.faced = 1;
+  inp.msg.x = 0;
+  inp.msg.y = HER_Y + 70;
+  inp.msg.w = 20;
+  inp.msg.h = 10;
+  const { found, out } = ask(inp);
+  assert.equal(found, 1);
+  const pawn_x = (PAWN.x + APRON) * TILE;
+  const pawn_y = BAR_H + (PAWN.y + APRON) * TILE;
+  const meets = (x, y, w, h, bx, by, bw, bh) => x < bx + bw && bx < x + w && y < by + bh && by < y + h;
+  assert.equal(meets(out.x, out.y, out.w, out.h, pawn_x, pawn_y, TILE, TILE), false, 'not on the pawn');
+  assert.equal(meets(out.x, out.y, out.w, out.h, 0, HER_Y + 70, 20, 10), false, 'not on the box');
+});
+
+// Does the faced label (panel and pointer) stay inside the view, off the pawn and off the box `msg`?
+function faced_kept(inp, out) {
+  const meets = (x, y, w, h, bx, by, bw, bh) => x < bx + bw && bx < x + w && y < by + bh && by < y + h;
+  const pawn_x = inp.sc.fx.pl.x - inp.cam.x;
+  const pawn_y = BAR_H + inp.sc.fx.pl.y - inp.cam.y;
+  const { msg } = inp;
+  for (const [x, y, w, h] of [[out.x, out.y, out.w, out.h], [out.px, out.py, out.pw, out.ph]]) {
+    assert.ok(x >= TAG_VIEW_X0 && y >= TAG_VIEW_Y0 && x + w - 1 <= TAG_VIEW_X1 && y + h - 1 <= TAG_VIEW_Y1, 'inside the view');
+    assert.equal(meets(x, y, w, h, pawn_x, pawn_y, TILE, TILE), false, 'not on the pawn');
+    assert.equal(msg.h > 0 && meets(x, y, w, h, msg.x, msg.y, msg.w, msg.h), false, 'not under the box');
+  }
+}
+
+function box_set(inp, y, h) {
+  inp.msg.x = 0;
+  inp.msg.y = y;
+  inp.msg.w = 450;
+  inp.msg.h = h;
+}
+
+// Her whole picture: the rectangle the faced label never covers.
+function her_rect(alert) {
+  return [HER_X + PAWN_DX, HER_Y + PAWN_DY - alert, 32, 32 + alert];
+}
+
+function not_on_her(inp, out) {
+  const [x, y, w, h] = her_rect(0);
+  assert.equal(out.x < x + w && x < out.x + out.w && out.y < y + h && y < out.y + out.h, false, 'not on her picture');
+}
+
+test('the faced one, a box over every place below and above her: the label stands beside her, level with her body', () => {
+  const inp = scene();
+  inp.faced = 1;
+  // her column and the rows round it are under the box; the place on her right is clear
+  inp.msg.x = HER_X - 10;
+  inp.msg.y = HER_Y - 40;
+  inp.msg.w = 52;
+  inp.msg.h = 160;
+  const { found, out } = ask(inp);
+  assert.equal(found, 1);
+  faced_kept(inp, out);
+  not_on_her(inp, out);
+  const [x, , w] = her_rect(0);
+  assert.equal(out.x, x + w + 2, 'on her right (the pawn is on that side, the left is under the box): a gap of 2');
+  assert.equal(out.ph, 0, 'a plain box, no pointer');
+  assert.ok(out.y < HER_Y + PAWN_DY + 16 && HER_Y + PAWN_DY + 16 < out.y + out.h, 'level with her body');
+});
+
+test('the faced one, the pawn above her and the box under her: the label is beside her, not on her', () => {
+  const inp = scene();
+  inp.faced = 1;
+  game_set_pos(inp.sc.game, HER.x, HER.y - 1);
+  inp.sc.fx.pl.y = (HER.y - 1 + APRON) * TILE;
+  inp.sc.fx.pl.x = (HER.x + APRON) * TILE;
+  inp.msg.x = 0;
+  inp.msg.y = HER_Y + 40;
+  inp.msg.w = 450;
+  inp.msg.h = 60;
+  const { found, out } = ask(inp);
+  assert.equal(found, 1);
+  faced_kept(inp, out);
+  not_on_her(inp, out);
+  assert.equal(out.ph, 0, 'a plain box, no pointer');
+});
+
+test('the faced one showing her "!", beside her shut by the box: the label stands above her head, above the "!", no pointer', () => {
+  const inp = scene();
+  inp.faced = 1;
+  game_here(inp.sc.game).cr_st[0] = ST_ALERT;
+  inp.msg.x = 0;
+  inp.msg.y = HER_Y + 6;
+  inp.msg.w = 450;
+  inp.msg.h = 200;
+  const { found, out } = ask(inp);
+  assert.equal(found, 1);
+  faced_kept(inp, out);
+  const [x, y, w, h] = her_rect(9);
+  assert.equal(out.x < x + w && x < out.x + out.w && out.y < y + h && y < out.y + out.h, false, 'not on her picture or her "!"');
+  assert.equal(out.ph, 0, 'a plain box, no pointer');
+  assert.ok(out.y + out.h <= y, 'above the "!"');
+});
+
+test('the faced one low in the view, a one line box under her: the label is beside her, she and the box whole, inside the view', () => {
+  const inp = scene();
+  inp.faced = 1;
+  inp.cam.y = -250;
+  const her_y = HER_Y + 250;
+  box_set(inp, her_y + 70, 28);
+  const { found, out } = ask(inp);
+  assert.equal(found, 1);
+  assert.ok(out.y + out.h - 1 <= TAG_VIEW_Y1, 'above the foot of the view');
+  faced_kept(inp, out);
+  const [x, y, w, h] = [HER_X + PAWN_DX, her_y + PAWN_DY, 32, 32];
+  assert.equal(out.x < x + w && x < out.x + out.w && out.y < y + h && y < out.y + out.h, false, 'not on her picture');
+});
+
+test('the faced one, a box over the whole view: nowhere clear, the label is hidden, not drawn under the box', () => {
+  const inp = scene();
+  inp.faced = 1;
+  box_set(inp, 0, 600);
+  assert.equal(ask(inp).found, 0);
 });

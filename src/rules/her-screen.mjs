@@ -78,3 +78,16 @@ export function tag_screen(game, lv, her) {
   if (faced >= 0) return faced;
   return her >= 0 ? her : nearest_her(game, here, lv, tagged);
 }
+
+// Either kind of named one counts for the label.
+const nameable_or_tagged = (world, here_i, cr) => nameable(world, here_i, cr) || tagged(world, here_i, cr);
+
+// Is the label's creature `id` the one he faces (named, not hiding, on the tile in front of him and in sight)?
+export function tag_is_faced(game, id) {
+  if (id < 0 || game.phase !== PHASE_PLACE || game.slot < 0) return 0;
+  const here = game.place[game.slot];
+  const fx = game.x + DIR_DX[game.facing];
+  const fy = game.y + DIR_DY[game.facing];
+  const at = faced_her(game, here, fx, fy, nameable_or_tagged);
+  return at === id ? 1 : 0;
+}

@@ -40,6 +40,7 @@ import { counters_show, counters_busy, counters_reset } from './ui/counters.mjs'
 import { plates_show } from './ui/plates.mjs';
 import { floats_build, floats_show } from './ui/fx-floats.mjs';
 import { nametag_show } from './ui/nametag.mjs';
+import { tag_is_faced } from './rules/her-screen.mjs';
 import { tag_in_new } from './render/tag.mjs';
 import { game_here } from './state/game.mjs';
 import { screen_root, message_rect } from './ui/screen.mjs';
@@ -237,6 +238,7 @@ export function fx_screen(game, look, world, status) {
   tag_in.art = look.art;
   tag_in.cam = look.cam;
   tag_in.self = world !== 0 ? creature_of(game, status.tag) : -1;
+  tag_in.faced = world !== 0 ? tag_is_faced(game, status.tag) : 0;
   tag_in.now = look.now;
   tag_in.motion = look.motion;
   message_rect(tag_in.msg);

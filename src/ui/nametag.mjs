@@ -41,7 +41,7 @@ export function nametag_show(inp, names, id, on) {
   inp.name_w = type_w(name, 0);
   if (tag_spot(tag.spot, inp) === 0) { hide(); return; }
   const spot = tag.spot;
-  lv.obj_set_pos(tag.pointer, spot.px, spot.py);
+  lv.obj_set_pos(tag.pointer, spot.px, spot.ph === 0 ? SCREEN_H : spot.py);   // a plain box (beside or above her) has no pointer
   lv.obj_set_size(tag.box, spot.w, spot.h);
   lv.obj_set_pos(tag.box, spot.x, spot.y);
   lv.label_set_text(tag.label, name);
