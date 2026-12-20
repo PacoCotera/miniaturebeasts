@@ -29,8 +29,8 @@ const FLAG_NEST = 4;
 const FLAG_ROUTINE = 8;
 const FLAG_DIVES = 16;
 const FLAG_NAMED = 32;
-// The kinds named one by one at first sight (SPF_NAMED): the Loika, the Tuikis and the Untuva.
-const NAMED = [0, 1, 2];
+// The kinds named one by one at first sight (SPF_NAMED): the Loika, the Tuikis, the Untuva and the Azkon.
+const NAMED = [0, 1, 2, 6];
 // The reference keeps no row for it: hideOrFlee tests `c.sp === 1` (index.html f901589 :3607), the Tuikis, as it does for the wet's curl.
 const DIVER = 1;
 
