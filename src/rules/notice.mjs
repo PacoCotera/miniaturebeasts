@@ -79,7 +79,7 @@ function struck_near(place, i, world) {
 }
 
 // His Call reaches creature i: one that has settled for SETTLE_STAYS_AT quiet actions or more is startled out of it and shows "!" (it
-// does not hide for it); a curious creature comes, any other shows "!" and then hides or flees.
+// does not hide for it); a curious creature comes, an Untuva looks up, any other shows "!" and then hides or flees.
 function called(game, i) {
   const place = game_here(game);
   if (SP_SETTLE[place.cr_sp[i]] !== SETTLE_NONE && place.cr_calm[i] >= SETTLE_STAYS_AT) {
@@ -87,6 +87,8 @@ function called(game, i) {
     game_cr_state(game, i, ST_ALERT, ALERT_T);
   } else if (place.cr_bold[i] > BOLD_CURIOUS) {
     game_cr_state(game, i, ST_APPROACH, APPROACH_T);
+  } else if (unhurried(place, i) === 1) {
+    looks_up(game, i);   // nothing startles an Untuva: she only looks up
   } else {
     game_cr_state(game, i, ST_ALERT, ALERT_T);
     game_cr_goes(game, i, 1);
@@ -94,7 +96,8 @@ function called(game, i) {
 }
 
 // A strike near it, or his Call within its reach, startles it (unless it is eating): a strike sends it running. A napping Untuva never
-// runs: the strike wakes her as his step does ("!", no pod, her line), and at the end of her "!" she stands and watches.
+// runs and sleeps through his Call: the strike wakes her as his step does ("!", no pod, her line), and at the end of
+// her "!" she stands and watches for a while.
 function startle(game, level, i, world) {
   const place = game_here(game);
   if (place.cr_st[i] === ST_EAT) return;
@@ -104,7 +107,9 @@ function startle(game, level, i, world) {
       game_cr_goes(game, i, 1);
     } else flight_start(game, level, i);
   }
-  else if (world.reach > 0 && cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= world.reach) called(game, i);
+  else if (world.reach > 0 && moment_napping(game, i) === 0 && cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= world.reach) {
+    called(game, i);
+  }
 }
 
 // An alert creature startled again: a curious one that eats comes for the fruit in his hand, any other hides or flees at once.

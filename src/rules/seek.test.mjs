@@ -120,12 +120,12 @@ test('a meal ends after two actions: a ready eater is full and naps, then its po
   assert.equal(play.g.roster.shed_exp[0], play.g.exp_n);
 });
 
-test('an eater not ready to shed is idle after its meal and leaves no tuft', () => {
+test('an eater of a meal kind naps after its meal whether or not it may shed, and leaves no tuft', () => {
   const play = meal(7, 5);
   play.pl.cr_st[play.i] = ST_EAT;
   play.pl.cr_t[play.i] = 1;
   wait(play);
-  assert.equal(play.pl.cr_st[play.i], ST_IDLE);
+  assert.equal(play.pl.cr_st[play.i], ST_FULL);
   assert.equal(play.pl.piece.tuft_n, 0);
 });
 
@@ -136,7 +136,10 @@ test('a second pod in an expedition is not shed, and a creature does not shed tw
   play.pl.cr_st[play.i] = ST_EAT;
   play.pl.cr_t[play.i] = 1;
   wait(play);
+  assert.equal(play.pl.cr_st[play.i], ST_FULL, 'she still naps');
+  wait(play, NAP_T);
   assert.equal(play.pl.cr_st[play.i], ST_IDLE);
+  assert.equal(play.pl.pod.count, 0);
   assert.equal(play.pl.piece.tuft_n, 0);
 });
 

@@ -1,0 +1,118 @@
+// The Untuva's round (data/round.mjs): in a place with fruit bushes she keeps up to three of them, drawn from the realm's seed, her id and
+// the place's bushes, and stops at one in the morning, at midday and in the afternoon: she sets out a little into the part, walks one tile
+// every second action, stands beside the bush and eats for ROUND_EAT_T actions (the fruit stays on it), and after her afternoon stop she
+// naps (rules/moment.mjs). With two bushes her stops are A, B, A; with one, A three times; none: no round, she wanders as she did. Her
+// stops are not saved: they follow from the level, so an old save's Untuva keeps hers. The walk and the meal are rules/creatures.mjs's.
+// Reads the level and the creature world; writes through state/ (night_round_set). A stop is 0 (morning), 1 (midday) or 2 (afternoon).
+import { ID_MAX } from '../data/night.mjs';
+import { FEAT_BUSH } from '../data/walk.mjs';
+import { SP_FLAGS, SPF_ROUND } from '../data/species.mjs';
+import { ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN } from '../data/round.mjs';
+import { game_here } from '../state/game.mjs';
+import { night_round_of, night_round_set } from '../state/night.mjs';
+import { dice_draw_isii, dice_pick_index } from './dice.mjs';
+import { cheb } from './cheb.mjs';
+import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
+
+const NEIGHBOURS = 8;
+const NEAR_DX = [0, 1, 1, 1, 0, -1, -1, -1];
+const NEAR_DY = [-1, -1, 0, 1, 1, 1, 0, -1];
+const FIRST_KEY = 7;   // the draw of her first bush; the draws of her set-out moments are 8 * the night + the stop
+
+// The level's slot of its k-th fruit bush, or -1 when it has fewer.
+function bush_slot(level, k) {
+  let seen = 0;
+  for (let slot = 0; slot < level.feat_n; slot++) {
+    if (level.feat_kind[slot] !== FEAT_BUSH) continue;
+    if (seen === k) return slot;
+    seen++;
+  }
+  return -1;
+}
+
+function bush_count(level) {
+  let count = 0;
+  for (let slot = 0; slot < level.feat_n; slot++) if (level.feat_kind[slot] === FEAT_BUSH) count++;
+  return count;
+}
+
+// The bush nearest bush `from` that is neither `skip_a` nor `skip_b` (-1 for none left out); the first of a tie; `from` when none is left.
+function bush_nearest(level, from, skip_a, skip_b) {
+  let best = from;
+  let best_dist = Infinity;
+  for (let slot = 0; slot < level.feat_n; slot++) {
+    if (level.feat_kind[slot] !== FEAT_BUSH || slot === skip_a || slot === skip_b) continue;
+    const dist = cr_manhattan(level.feat_x[from], level.feat_y[from], level.feat_x[slot], level.feat_y[slot]);
+    if (dist < best_dist) { best_dist = dist; best = slot; }
+  }
+  return best;
+}
+
+// The level's slot of the bush of stop `stop`, or -1 when the place has none: her first by her own draw, her second the bush nearest the
+// first, her third the nearest to the second that she has not stopped at; with fewer than three the stops go round.
+export function round_bush(level, id, stop) {
+  const count = bush_count(level);
+  if (count === 0) return -1;
+  const first = bush_slot(level, dice_pick_index(dice_draw_isii(level.cw.seed, 'round', id, FIRST_KEY), count));
+  if (stop === 0) return first;
+  if (count < 3) return stop === 1 && count === 2 ? bush_nearest(level, first, first, -1) : first;
+  const second = bush_nearest(level, first, first, -1);
+  return stop === 1 ? second : bush_nearest(level, second, first, second);
+}
+
+// How much light into the part she sets out for her stop: ROUND_SET_MIN to ROUND_SET_MIN + ROUND_SET_SPAN - 1, her own moment by the
+// seed, her id and the night (`turn`).
+export function round_set_out(level, id, turn, stop) {
+  return ROUND_SET_MIN + (dice_draw_isii(level.cw.seed, 'round', id, turn * 8 + stop) % ROUND_SET_SPAN);
+}
+
+// Does creature i keep a round that has its stop `stop` still to make: she keeps one, the stop is not made and her round is not over.
+export function round_open(game, i, stop) {
+  const place = game_here(game);
+  if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUND) === 0 || place.cr_id[i] >= ID_MAX) return 0;
+  return (night_round_of(game.night, place.cr_id[i]) & (ROUND_OVER | ROUND_EATING | (1 << stop))) === 0 ? 1 : 0;
+}
+
+// Is she beside bush `slot` (a tile away at most, a diagonal too).
+export function round_beside(game, level, i, slot) {
+  const place = game_here(game);
+  return cheb(place.cr_x[i], place.cr_y[i], level.feat_x[slot], level.feat_y[slot]) <= 1 ? 1 : 0;
+}
+
+// The tile beside bush `slot` that she can stand on and is nearest her, as y * the place's width + x, or -1 when none is free (she waits).
+export function round_stand(game, level, i, slot) {
+  const place = game_here(game);
+  let best = -1;
+  let best_dist = Infinity;
+  for (let k = 0; k < NEIGHBOURS; k++) {
+    const x = level.feat_x[slot] + NEAR_DX[k];
+    const y = level.feat_y[slot] + NEAR_DY[k];
+    if (cr_can_stand(game, level, i, x, y) === 0) continue;
+    const dist = cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);
+    if (dist < best_dist) { best_dist = dist; best = y * level.grid.width + x; }
+  }
+  return best;
+}
+
+// Her stop `stop` is made: she stands eating at it.
+export function round_mark(game, i, stop) {
+  const id = game_here(game).cr_id[i];
+  night_round_set(game.night, id, night_round_of(game.night, id) | (1 << stop) | ROUND_EATING);
+}
+
+// Her meal at a bush is over (she was eating it: ROUND_EATING): 1 when she naps now, after her afternoon stop; 0 for her other stops, when
+// she is idle again. Returns -1 when the meal was not a stop of her round.
+export function round_meal_end(game, i) {
+  const id = game_here(game).cr_id[i];
+  const record = night_round_of(game.night, id);
+  if ((record & ROUND_EATING) === 0) return -1;
+  const afternoon = (record & ROUND_AFTERNOON) !== 0 ? 1 : 0;
+  night_round_set(game.night, id, (record & ~ROUND_EATING) | (afternoon ? ROUND_OVER : 0));
+  return afternoon;
+}
+
+// A fruit he put down was her meal and her nap: her round is over for today.
+export function round_over(game, i) {
+  const id = game_here(game).cr_id[i];
+  night_round_set(game.night, id, night_round_of(game.night, id) | ROUND_OVER);
+}

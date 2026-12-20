@@ -254,3 +254,20 @@ The reference's home region has three kinds; the port's has a fourth, the Azkon 
 ## A Loika he fed by hand keeps her bed from the afternoon (e1-fed-tell-at-dusk-1, e1-fed-tell-at-dusk-2)
 (OWNER 2026-12-18 19:2x, a first habit met on an ordinary first day.) **The reference** walks every Loika by her routine: a late one is at her water through the dusk and at her bed only in the dusk's last 20 light, so the fed line "Be at her bed by dusk" is kept late, after the early Loikas' tells have each taken the wait. **The rewrite** gives a Loika he fed by hand her bed for the afternoon and the dusk (`haunts_slot`, `doings.fed`): she is at it when the dusk begins and her sleep tell is the first. Her day before the afternoon, her pod at nightfall and every other Loika's routine are the reference's; `parity/check-core-6.mjs` stands a fed Loika as the reference has her in those two parts (`creatures_rt_part` RT_AFTERNOON or RT_DUSK, not the dusk's last 20 light, where the two games agree). She is at her bed also when he comes into her place in those parts (`spawn.mjs` `haunts_drawn`), and the hint under her names it (`hint.mjs`). The tally of the four night replays' "where each stands" is 79 of 109, 79 of 109, 290 of 338 and 122 of 150 (was 109, 109, 338, 150 of the same); every other column compares as before.
 The creature ratchet (`parity/baseline-creatures.json`) rose from 1229 to 1363 on 2026-12-19 for four replays, `loop-07` 0 to 8, `loop-21` 0 to 79, `loop-27` 0 to 19 and `bug-49` 0 to 28, because a fed Loika stands at her bed from the afternoon and, in `bug-49`, two Tuikis are placed apart from her at entry (the lead's ruling, one write).
+
+## The Untuva walks a round (untuva-round-1, untuva-round-2; PR 1240)
+(OWNER 2026-12-19 16:0x, the Untuva life page.) **The reference's** Untuva wanders. **The rewrite's** Untuva, when her place has a
+fruit bush, walks a round of the bushes, eats beside them and naps after her afternoon stop; a Call makes her look up, not alert
+(design ruling, PR 1240).
+The creature ratchet (`parity/baseline-creatures.json`) rose on 2026-12-20 because the Untuva walks a round of fruit bushes, eats
+beside them and naps after her afternoon stop; a Call makes her look up, not alert (design ruling, PR 1240). Replay by replay:
+bug-01 0 to 128; bug-11 0 to 127; bug-21 50 to 134; bug-26 23 to 40; bug-28 0 to 55; bug-31 9 to 10; bug-32 26 to 147;
+bug-33 33 to 34; bug-34 14 to 41; bug-35 22 to 35; bug-39 148 to 149; bug-41 42 to 61; bug-43 35 to 36; bug-46 0 to 5;
+bug-49 35 to 143; bug-50 0 to 57; bug-52 81 to 87; loop-21 86 to 87; loop-29 23 to 26; loop-33 0 to 145;
+loop-34 27 to 91; loop-35 2 to 67; loop-39 43 to 100; loop-40 16 to 18; loop-48 91 to 147; loop-49 94 to 148;
+loop-50 149 to 150; loop-51 23 to 87; loop-52 114 to 148; loop-53 98 to 144; loop-54 0 to 1; owner-02 0 to 57;
+owner-03 81 to 87; the total 3714 against 2343.
+bug-41 fell from 65 to 61 (design ruling, PR 1240 round 3): a visitor Untuva from the next place keeps
+no round, so her round presses are gone.
+Every newly differing press is a round (an Untuva on her round), a look (the Call rider: watch, not alert) or a knock-on (a Loika's way
+changed by an Untuva standing elsewhere); none is another kind moved by a draw.

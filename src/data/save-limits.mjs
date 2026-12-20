@@ -21,7 +21,7 @@ import { PLACE_MAX_H } from './walk.mjs';
 // first visit, pend_*, are 64, not 8, and a place keeps whether it was raining at his last action, pl_rain_on;
 // 33: where the last turn said the storm was, wx_last_storm of record-pieces.mjs;
 // 32: the Probe broke, dock_broken;
-// 31: the day's record of a Loika's calm habit, night_calmed, and the calm
+// 31: the day's record of a Loika's calm habit and of an Untuva's round, night_calmed (one byte), and the calm
 // habit as a note's habit in the Log's rows; 30: the place her haunts lie in, keep_cell, and the kinds seen in a place, pl_kinds; 29: the
 // trail walked; 28: the Loika he is finding, target_who of record-map.mjs; 27: the map's
 // target, target_cell of record-map.mjs; 26: the pods the sealed
