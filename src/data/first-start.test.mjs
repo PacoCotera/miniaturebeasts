@@ -12,11 +12,11 @@ test('each seed starts on the offered place with the home kinds nearest', () => 
   assert.equal(FIRST_START.length, SET_SEEDS.length);
   const rows = [];
   let within = 0;
-  all.forEach((r, i) => {
-    assert.equal(FIRST_START[i], r.best, 'seed ' + r.seed);
-    const s = r.starts[r.best];
-    if (Math.max(s.l, s.t, s.u) <= 1) within++;
-    rows.push([r.seed, r.starts[0].cell, s.cell, s.l, s.t, s.u, s.a].join('\t'));
+  all.forEach((row, i) => {
+    assert.equal(FIRST_START[i], row.best, 'seed ' + row.seed);
+    const start = row.starts[row.best];
+    if (Math.max(start.loika, start.tuikis, start.untuva) <= 1) within++;
+    rows.push([row.seed, row.starts[0].cell, start.cell, start.loika, start.tuikis, start.untuva, start.azkon].join('\t'));
   });
   console.log('seed\told\tnew\tL\tT\tU\tA\n' + rows.join('\n'));
   assert.equal(within, 45);

@@ -22,60 +22,80 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const bin = (p) => new Uint8Array(readFileSync(p));
 const json = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
-// One seed: every offered start with its distances { cell, l, t, u, a } and the index the order picks.
-export function first_start_of(land, seed, tiles) {
-  const dir = `${land}/${SET_LAND_VERSION}/seeds/${seed}/`;
-  const realm = json(dir + 'realm.json');
-  const man = json(dir + 'creatures.json');
-  const roam = json(dir + 'roam.json');
-  const range = TIER_RANGE[1];
-  const cell_of = {};
-  for (const id of Object.keys(man.places)) cell_of[man.places[id].cell] = 1;
+// The level of each place of a seed, read when asked for: null for a cell the seed holds no place in.
+function levels_of(dir, man, tiles) {
+  const held = new Set(Object.keys(man.places).map((id) => man.places[id].cell));
   const lv = new Array(MAP_CELLS).fill(undefined);
-  const level = (cell) => {
+  return (cell) => {
     if (lv[cell] !== undefined) return lv[cell];
     lv[cell] = null;
-    if (cell_of[cell] === 1) {
+    if (held.has(cell)) {
       const place = place_new();
-      if (place_view(bin(dir + 'places/' + cell + '.bin'), place) !== PLACE_VIEW_OK) throw new Error('place ' + seed + '/' + cell);
+      if (place_view(bin(dir + 'places/' + cell + '.bin'), place) !== PLACE_VIEW_OK) throw new Error('place ' + dir + cell);
       lv[cell] = level_make(place, tiles.set.blocked);
     }
     return lv[cell];
   };
-  const kinds = [KIND_LOIKA, KIND_TUIKIS, KIND_UNTUVA, KIND_AZKON];
-  const at = {};
-  for (const k of kinds) at[k] = new Int16Array(MAP_CELLS);
-  // not in a cave: spawn.mjs takes only those
-  for (const [, kind, cell, cave] of roam.cr) if (cave === 0 && at[kind]) at[kind][cell]++;
-  const starts = realm.start_places.map((start) => {
-    const d = new Int16Array(MAP_CELLS).fill(-1);
-    d[start] = 0;
-    const q = [start];
-    for (let h = 0; h < q.length; h++) {
-      const c = q[h];
-      for (let dir = 0; dir < DIR_COUNT; dir++) {
-        const to = realm_neighbour(c, dir);
-        if (to < 0 || d[to] >= 0 || realm_cheb(to, start) > range) continue;
-        const a = level(c), b = level(to);
-        if (a === null || b === null || !edge_side_open(a, b, dir)) continue;
-        d[to] = d[c] + 1;
-        q.push(to);
-      }
+}
+
+// The moves from `start` to each cell inside `range` of it, walking only through open edges; -1 for a cell not reached.
+function reach_from(level, start, range) {
+  const dist = new Int16Array(MAP_CELLS).fill(-1);
+  dist[start] = 0;
+  const queue = [start];
+  for (let at = 0; at < queue.length; at++) {
+    const here = queue[at];
+    for (let dir = 0; dir < DIR_COUNT; dir++) {
+      const to = realm_neighbour(here, dir);
+      if (to < 0 || dist[to] >= 0 || realm_cheb(to, start) > range) continue;
+      const from = level(here), into = level(to);
+      if (from === null || into === null || !edge_side_open(from, into, dir)) continue;
+      dist[to] = dist[here] + 1;
+      queue.push(to);
     }
-    const near = (k) => {
-      let n = NONE;
-      for (let c = 0; c < MAP_CELLS; c++) if (at[k][c] > 0 && d[c] >= 0 && d[c] < n) n = d[c];
-      return n;
-    };
-    return { cell: start, l: near(KIND_LOIKA), t: near(KIND_TUIKIS), u: near(KIND_UNTUVA), a: near(KIND_AZKON) };
-  });
-  const key = (s) => [Math.max(s.l, s.t, s.u), s.l, s.t + s.u, s.a];
+  }
+  return dist;
+}
+
+// The creatures of each kind standing in each place, not in a cave (spawn.mjs takes only those).
+function standing_of(roam, kinds) {
+  const at = {};
+  for (const kind of kinds) at[kind] = new Int16Array(MAP_CELLS);
+  for (const [, kind, cell, cave] of roam.cr) if (cave === 0 && at[kind]) at[kind][cell]++;
+  return at;
+}
+
+// The order: smaller is better in each of the four, compared one after the other; the lowest index wins a tie.
+function order_key(pick) {
+  return [Math.max(pick.loika, pick.tuikis, pick.untuva), pick.loika, pick.tuikis + pick.untuva, pick.azkon];
+}
+
+function best_of(starts) {
   let best = 0;
   for (let i = 1; i < starts.length; i++) {
-    const x = key(starts[i]), y = key(starts[best]);
-    for (let j = 0; j < 4; j++) { if (x[j] !== y[j]) { if (x[j] < y[j]) best = i; break; } }
+    const x = order_key(starts[i]), y = order_key(starts[best]);
+    const j = x.findIndex((value, nearest) => value !== y[nearest]);
+    if (j >= 0 && x[j] < y[j]) best = i;
   }
-  return { seed, best, starts };
+  return best;
+}
+
+// One seed: every offered start with its distances { cell, loika, tuikis, untuva, azkon } and the index the order picks.
+export function first_start_of(land, seed, tiles) {
+  const dir = `${land}/${SET_LAND_VERSION}/seeds/${seed}/`;
+  const realm = json(dir + 'realm.json');
+  const level = levels_of(dir, json(dir + 'creatures.json'), tiles);
+  const at = standing_of(json(dir + 'roam.json'), [KIND_LOIKA, KIND_TUIKIS, KIND_UNTUVA, KIND_AZKON]);
+  const starts = realm.start_places.map((cell) => {
+    const dist = reach_from(level, cell, TIER_RANGE[1]);
+    const near = (kind) => {
+      let nearest = NONE;
+      for (let here = 0; here < MAP_CELLS; here++) if (at[kind][here] > 0 && dist[here] >= 0 && dist[here] < nearest) nearest = dist[here];
+      return nearest;
+    };
+    return { cell, loika: near(KIND_LOIKA), tuikis: near(KIND_TUIKIS), untuva: near(KIND_UNTUVA), azkon: near(KIND_AZKON) };
+  });
+  return { seed, best: best_of(starts), starts };
 }
 
 export function first_start_all(land) {
@@ -91,13 +111,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     '// Written by tools/bake-first-start.mjs from the baked land (the order is there); never edited by hand.',
     '// The player may move the cursor. One index into the realm\'s start places for each seed of SET_SEEDS, in its order.',
     'export const FIRST_START = [',
-    ...[0, 16, 32].map((from) => '  ' + all.slice(from, from + 16).map((r) => r.best).join(', ') + ','),
+    ...[0, 16, 32].map((from) => '  ' + all.slice(from, from + 16).map((row) => row.best).join(', ') + ','),
     '];',
     ''
   ];
   writeFileSync(root + 'src/data/first-start.mjs', out.join('\n'));
-  for (const r of all) {
-    const s = r.starts[r.best];
-    console.log(r.seed, 'old', r.starts[0].cell, 'new', s.cell, 'L/T/U/A', [s.l, s.t, s.u, s.a].join('/'));
+  for (const row of all) {
+    const pick = row.starts[row.best];
+    console.log(row.seed, 'old', row.starts[0].cell, 'new', pick.cell, 'L/T/U/A', [pick.loika, pick.tuikis, pick.untuva, pick.azkon].join('/'));
   }
 }
