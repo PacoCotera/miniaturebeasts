@@ -19,6 +19,7 @@ function before(sp, i, j) {
 // table (the reference sorts the Loika's names by rnd(seed, 'loika-names', place), a tie by the letters; the others have their own tag).
 export function names_order(seed, out) {
   for (let sp = 0; sp < NAME_TAGS.length; sp++) {
+    if (!NAMES_BY_KIND[sp]) continue;
     const base = sp * LOIKA_NAME_COUNT;
     for (let i = 0; i < LOIKA_NAME_COUNT; i++) draw[i] = dice_draw_isi(seed, NAME_TAGS[sp], i);
     for (let i = 0; i < LOIKA_NAME_COUNT; i++) {

@@ -5,9 +5,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { names_order, names_free, names_replay } from './loika-names.mjs';
 import { night_new, night_met_add } from '../state/night.mjs';
-import { LOIKA_NAMES, TUIKIS_NAMES, UNTUVA_NAMES, LOIKA_NAME_COUNT, loika_name, loika_name_of } from '../data/loika-names.mjs';
+import { LOIKA_NAMES, TUIKIS_NAMES, UNTUVA_NAMES, AZKON_NAMES, LOIKA_NAME_COUNT, loika_name, loika_name_of } from '../data/loika-names.mjs';
 import { ID_MAX } from '../data/night.mjs';
-import { SP_N, SP_TUIKIS, SP_UNTUVA } from '../data/species.mjs';
+import { SP_N, SP_TUIKIS, SP_UNTUVA, SP_AZKON } from '../data/species.mjs';
 import { roster_new } from '../state/roster.mjs';
 
 const R = { loika_rank: null, name_order: new Uint8Array(SP_N * LOIKA_NAME_COUNT) };   // the realm the tests name from
@@ -83,6 +83,16 @@ test('an Untuva takes a name of the Untuva table; the Loika\'s and the Tuikis\'s
   assert.equal(a >> 8, SP_UNTUVA);
   assert.ok(UNTUVA_NAMES.includes(loika_name_of(a)));
   assert.equal(UNTUVA_NAMES.length, LOIKA_NAME_COUNT);
+  assert.equal(loika_name_of(names_free(R, n, 5, 0)), LOIKA_NAMES[R.name_order[0]]);
+  assert.ok(TUIKIS_NAMES.includes(loika_name_of(names_free(R, n, 200, 0, SP_TUIKIS))));
+});
+
+test('an Azkon takes a name of the Azkon table; the Loika\'s and the Tuikis\'s names of seed 1 are unchanged', () => {
+  const n = realm_night(1);
+  const a = names_free(R, n, 300, 0, SP_AZKON);
+  assert.equal(a >> 8, SP_AZKON);
+  assert.ok(AZKON_NAMES.includes(loika_name_of(a)));
+  assert.equal(AZKON_NAMES.length, LOIKA_NAME_COUNT);
   assert.equal(loika_name_of(names_free(R, n, 5, 0)), LOIKA_NAMES[R.name_order[0]]);
   assert.ok(TUIKIS_NAMES.includes(loika_name_of(names_free(R, n, 200, 0, SP_TUIKIS))));
 });
