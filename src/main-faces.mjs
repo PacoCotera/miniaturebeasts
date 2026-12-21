@@ -83,7 +83,8 @@ export function faces_build(module, loaded, scene, hud, margin) {
   const guide = guide_images(module, loaded.art);
   probe_build({ tile, bg: image(PIECE_BG), slot, energy: image(PIECE_ENERGY), pods, guide });
   const paw = pod_image(module, art.paw, loaded.art.palette);
-  herpage_build({ day, margin, her: image(PIECE_HER), paw }, hud);
+  const her_untuva = platform_image(module, art.her_untuva.width, art.her_untuva.height, art.her_untuva.bgra);
+  herpage_build({ day, margin, her: image(PIECE_HER), her_untuva: { dsc: her_untuva }, paw }, hud);
   haunt_card_images_build(paw.dsc, art.haunt.map((place) => platform_image(module, place.width, place.height, place.bgra)));
   band_minis_build(mini_images(module, loaded.art));   // her picture on the goal band's last-seen line
 }

@@ -4,7 +4,7 @@
 // Reads the game; writes nothing.
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
-import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND } from '../data/species.mjs';
 import { night_is_named } from '../state/night.mjs';
 import { sight_reaches } from './sight.mjs';
 import { seen_is_seen } from './seen.mjs';
@@ -16,6 +16,12 @@ const NEAR_REACH = 10;
 // Is creature i of the place one the screen may name: a Loika with a routine, named, not hiding.
 function nameable(game, here, i) {
   return (SP_FLAGS[here.cr_sp[i]] & SPF_ROUTINE) !== 0 && night_is_named(game.night, here.cr_id[i]) === 1 && here.cr_hide[i] === 0;
+}
+
+// Is creature i of the place one the page may name: named, not hiding, of a kind that keeps a routine or a round (Loika, Untuva).
+function paged(game, here, i) {
+  const keeps = (SP_FLAGS[here.cr_sp[i]] & (SPF_ROUTINE | SPF_ROUND)) !== 0;
+  return keeps && night_is_named(game.night, here.cr_id[i]) === 1 && here.cr_hide[i] === 0;
 }
 
 // Is creature i of the place one the label may name: named, of a kind that keeps no routine, not hiding.
@@ -60,13 +66,19 @@ function followed_fed(game, here, lv) {
   return -1;
 }
 
-export function her_screen(game, lv = null) {
+// `pick` says which kinds count: the Loika alone (the bottom line, her ease and hearing) or every kind with a page (the field menu).
+export function her_screen(game, lv = null, pick = nameable) {
   if (game.phase !== PHASE_PLACE || game.slot < 0) return -1;
   const here = game.place[game.slot];
-  const faced = faced_her(game, here, game.x + DIR_DX[game.facing], game.y + DIR_DY[game.facing]);
+  const faced = faced_her(game, here, game.x + DIR_DX[game.facing], game.y + DIR_DY[game.facing], pick);
   if (faced >= 0) return faced;
   const followed = followed_fed(game, here, lv);
-  return followed >= 0 ? followed : nearest_her(game, here, lv);
+  return followed >= 0 ? followed : nearest_her(game, here, lv, pick);
+}
+
+// The one the field menu's first row names: a named one with a page, a Loika or an Untuva.
+export function her_page_screen(game, lv = null) {
+  return her_screen(game, lv, paged);
 }
 
 // The one the label stands over: a named one of a kind that keeps no routine on the tile he faces, else the Loika the screen names

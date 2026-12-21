@@ -155,6 +155,18 @@ test('feed_name_sight: a Tuikis under the veil is not named until her tile is se
   assert.equal(g.night.named[9], 1);
 });
 
+test('feed_name_sight: an Untuva under the veil is not named and keeps no sighting; named once her tile is seen, she does', () => {
+  const g = game_at(20, 20);
+  game_cr_add(g, cr_spec({ id: 9, sp: 2, x: 23, y: 20, drive: 100 }));
+  feed_name_sight(g, R);
+  assert.equal(g.night.named[9], 0);
+  assert.equal(g.her.seen_cell[9], -1, 'unnamed: no sighting');
+  game_here(g).seen[20] = 1 << 23;
+  feed_name_sight(g, R);
+  assert.equal(g.night.named[9], 1);
+  assert.equal(g.her.seen_cell[9], g.cell, 'named: her sighting is kept');
+});
+
 test('feed_name_sight: a Tuikis and a Loika are named from their own tables, and a Loika is as before', () => {
   const g = game_at(20, 20);
   game_cr_add(g, cr_spec({ id: 8, x: 22, y: 20, drive: 100 }));

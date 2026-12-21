@@ -13,7 +13,7 @@ import { her_met_put } from '../state/her.mjs';
 import { young_fill } from './young.mjs';
 import { sharpen_left } from './sharpen.mjs';
 import { book_from } from '../state/book.mjs';
-import { day_part, night_rec, night_is_routine } from '../state/night.mjs';
+import { day_part, night_rec, night_has_page, night_is_routine } from '../state/night.mjs';
 
 // A Loika is met and named, here, now: her page keeps the four facts of it and the turn (realm: the realm's lands,
 // for the word of the place).
@@ -113,7 +113,7 @@ export function her_fill(out, game, realm, id) {
   out.met_count = 0;
   out.at = 1;
   for (let i = 0; i < game.night.met_n; i++) {
-    if (night_is_routine(game.night, game.night.met_id[i]) === 0) continue;
+    if (night_has_page(game.night, game.night.met_id[i]) === 0) continue;
     out.met_count += 1;
     if (game.night.met_id[i] === id) out.at = out.met_count;
   }
@@ -132,7 +132,9 @@ export function her_fill(out, game, realm, id) {
   out.state = state_of(game, id, out.pod);
   out.home_day = game.night.home[id];
   habits_fill(out, game, id);
-  young_fill(out, realm.seed, id);
+  // her young are the Loika's: an Untuva's page has no such block
+  if (night_is_routine(game.night, id) === 1) young_fill(out, realm.seed, id);
+  else out.young = 0;
   out.sharp_left = sharpen_left(game);
   keeps_fill(out, game, id);
 }

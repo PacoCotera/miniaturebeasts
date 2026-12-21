@@ -7,7 +7,7 @@ import {
 } from './data/end.mjs';
 import { game_msg_clear, game_set_msg, game_events_clear } from './state/game.mjs';
 import { expedition_press, expedition_next } from './rules/expedition.mjs';
-import { her_screen } from './rules/her-screen.mjs';
+import { her_page_screen } from './rules/her-screen.mjs';
 import { keep_wait_row } from './rules/keep.mjs';
 import { partner_heel, partner_stay } from './rules/partner.mjs';
 import { night_her_cancel } from './rules/night.mjs';
@@ -64,7 +64,7 @@ function world_arm_after(game, row, action) {
 
 // The menu opens with her page's row when a Loika met is in sight and with the Wait row the place's rules give (keep_wait_row).
 function menu_up(game, sealed) {
-  menu_open(game, sealed, her_screen(game), keep_wait_row(game), partner_heel(game));
+  menu_open(game, sealed, her_page_screen(game), keep_wait_row(game), partner_heel(game));
 }
 
 // A wait pressed from the menu, or the next slice of the rest it began: the rule runs, and the row says what a Wait is now (the part the

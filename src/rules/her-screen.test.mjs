@@ -3,7 +3,7 @@
 // Run: node --test src/rules/her-screen.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { her_screen, tag_screen } from './her-screen.mjs';
+import { her_screen, her_page_screen, tag_screen } from './her-screen.mjs';
 import { game_new, game_set_pos, game_set_phase, game_set_cell, game_here, game_set_facing } from '../state/game.mjs';
 import { json } from '../../parity/start.mjs';
 import { PHASE_PLACE, PHASE_MAP, PHASE_START } from '../data/expedition.mjs';
@@ -149,4 +149,17 @@ test('the label is the faced named Untuva\'s, not the Loika\'s the screen names;
   assert.equal(tag_screen(g, null, 60), 61, 'faced: her label');
   game_set_facing(g, DIR_LEFT);
   assert.equal(tag_screen(g, null, 60), 60, 'nobody faced: the Loika\'s label');
+});
+
+test('an Untuva named and in sight has a page for the menu, not the Loika\'s bottom line', () => {
+  const g = game_new();
+  game_set_phase(g, PHASE_PLACE);
+  game_set_cell(g, 196, 196);
+  game_set_pos(g, 10, 10);
+  g.spent = PART_FROM[1] + 1;
+  game_cr_token(g, 196, cr_spec({ id: 12, sp: 2, x: 12, y: 10, face: 0 }));
+  assert.equal(her_page_screen(g), -1);   // not named yet
+  g.night.named[12] = 1;
+  assert.equal(her_page_screen(g), 12);
+  assert.equal(her_screen(g), -1);
 });

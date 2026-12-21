@@ -11,7 +11,7 @@ import {
   MAPMARK_KINDS, MAPSTAND_KINDS, MAPMARK_BEAT, MAPMARK_BOLT, SIGN_BEAT, SIGN_BOLT, SIGN_TRACKS, SIGN_OLD, MAPMARK_OWN, MARK_SHAPES,
   MARKS_MAX, MAPTROD_WHITE,
 } from '../data/map.mjs';
-import { SP_N } from '../data/species.mjs';
+import { SP_N, SP_LOIKA } from '../data/species.mjs';
 import { creature_row_get, CREATURE_ROW_MINI, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import {
@@ -152,19 +152,26 @@ function sighting_spot(id) {
   return 1;
 }
 
+// Whether Loika `id` is of the Loika's kind (her name's number holds the kind): only she has the seen-today piece.
+function is_loika(id) {
+  return scene.game.night.name_no[id] >> 8 === SP_LOIKA ? 1 : 0;
+}
+
 // A Loika seen today stands on the tile she was last seen on, in the place of that sighting.
 ASKS[MAPMARK_LOIKA_SEEN] = {
   count: () => ID_MAX,
   there: (cell, id) => {
-    if (scene.game.her.seen_cell[id] !== cell || known_sighting_today(scene.game, id) === 0) return 0;
+    if (scene.game.her.seen_cell[id] !== cell || known_sighting_today(scene.game, id) === 0 || is_loika(id) === 0) return 0;
     return sighting_spot(id);
   },
 };
-// One seen on an earlier day stands as her kind's mini on the same tile, if the page has the creature art and her kind has a mini.
+// One seen on an earlier day, or of another kind today, stands as her kind's mini on the same tile,
+// if the page has the creature art and her kind has a mini.
 ASKS[MAPMARK_LOIKA_EARLIER] = {
   count: () => ID_MAX,
   there: (cell, id) => {
-    if (scene.creature === null || scene.game.her.seen_cell[id] !== cell || known_sighting_today(scene.game, id) === 1) return 0;
+    if (scene.creature === null || scene.game.her.seen_cell[id] !== cell) return 0;
+    if (known_sighting_today(scene.game, id) * is_loika(id) === 1) return 0;
     const mini = creature_row_get(scene.creature.rows, known_sighting_kind(scene.game, id), CREATURE_ROW_MINI);
     if (mini === 0) return 0;
     spot.mini = mini - 1;
