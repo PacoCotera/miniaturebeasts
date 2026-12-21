@@ -6,9 +6,9 @@ import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { MAPFILE_CELLS, MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 import {
   MAPMARK_ROWS, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND, MAPMARK_GATE, MAPMARK_POD, MAPMARK_SKULL, MAPMARK_CLEAR,
-  MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_BED, MAPMARK_TRACKS, MAPMARK_TRODDEN, MAPTROD_STEP, MAPTROD_STEP_CLOSE,
+  MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_BED, MAPMARK_TRODDEN, MAPTROD_STEP, MAPTROD_STEP_CLOSE,
   MAPMARK_BED_PIP, MAPMARK_KEEPS, MAPSTAND_SIDE, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAPPIECE_KIND_MINI, MAP_SIZE_CLOSE,
-  MAPMARK_KINDS, MAPSTAND_KINDS, MAPMARK_BEAT, MAPMARK_BOLT, SIGN_BEAT, SIGN_BOLT, SIGN_TRACKS, SIGN_OLD, MAPMARK_OWN, MARK_SHAPES,
+  MAPMARK_KINDS, MAPSTAND_KINDS, MAPMARK_BEAT, MAPMARK_BOLT, SIGN_BEAT, SIGN_BOLT, SIGN_OLD, MAPMARK_OWN, MARK_SHAPES,
   MARKS_MAX, MAPTROD_WHITE,
 } from '../data/map.mjs';
 import { SP_N, SP_LOIKA } from '../data/species.mjs';
@@ -120,7 +120,6 @@ ASKS[MAPMARK_POD] = {
 };
 
 ASKS[MAPMARK_SKULL] = { count: () => 1, there: (cell) => strike_skull_at(scene.game.strike, cell) };
-ASKS[MAPMARK_TRACKS] = { count: () => 1, there: (cell) => (scene.signs[cell] & SIGN_TRACKS) !== 0 ? 1 : 0 };
 // A slow beat and a charged stone stand in the place's mark row, faded when the sweep that read them was a turn ago.
 function sign_there(cell, sign) {
   if ((scene.signs[cell] & sign) === 0) return 0;
