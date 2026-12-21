@@ -2,6 +2,7 @@
 // parity/ref-unpack.sh) run on that save, and what they leave in the Station's part comes back as dock_in and is applied. No browser. The test is skipped with a plain line when the pin is not unpacked.
 // Run: node --test src/platform/station-old.test.mjs     (MB_PIN=<folder of prototypes/> if the pin is elsewhere than .scratch/refx)
 import test from 'node:test';
+import { TUIKIS_NAMES } from '../data/loika-names.mjs';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -17,6 +18,8 @@ import { IDK_SLAB, IDK_NIGHT, HOW_SLAB, MAT_E, MAT_D, MAT_S, ITEM_WHISKER } from
 import { WEV_FRUIT, WEV_QUIET, WEV_MAX } from '../data/cargo.mjs';
 import { REFUSE_FULL, NAME_MAX } from '../data/dock.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
+const TUIKIS_KIND = 1;
+const TUIKIS_NAME = 256 + 3;   // a night pod of a named Tuikis: her name number holds her kind (the Tuikis table's third name)
 const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
 
 const HERE = new URL('../../.scratch/refx/prototypes/station/src/state.mjs', import.meta.url).pathname;
@@ -56,7 +59,9 @@ function game_with_crates() {
   hold_pod_set_got(game.hold, 0, 3, 1);   // taken in the afternoon, in a place of pond ground
   hold_pod_put_her(game.hold, 1, { ground: 3, how: 2, day: 1, loika: 94, bx: 5, by: 6 });
   hold_pod_set_id(game.hold, 1, { sp: LOIKA_KIND, idk: IDK_NIGHT, ida: 94, idb: 0, cell: 196, name: 34, gs: 4000000001 });
-  game.hold.pod_n = 2;
+  hold_pod_put_her(game.hold, 2, { ground: 3, how: 2, day: 1, loika: 95, bx: 7, by: 6 });
+  hold_pod_set_id(game.hold, 2, { sp: TUIKIS_KIND, idk: IDK_NIGHT, ida: 95, idb: 0, cell: 196, name: TUIKIS_NAME, gs: 4000000002 });
+  game.hold.pod_n = 3;
   hold_sample_put(game.hold, ITEM_WHISKER, 94, 123456789);
   trip_met_add(game.trip, LOIKA_KIND);
   const at = bay_seal(game.bay, game.hold, game.trip, { num: 1, day_end: 0, explored: 2, of: 3 });
@@ -123,6 +128,9 @@ test('the document has the fields of the reference Companion and a Station that 
   assert.deepEqual([slab.gs, slab.how, slab.g, slab.k], [960277674, 'slab', 'pond', '211']);
   const night = st.tray.find((piece) => piece.id === 'x' + sv.wid + '-1:n94');
   assert.deepEqual([night.gs, night.how, night.nm], [4000000001, 'night', 'Mallow']);
+  const tuikis = st.tray.find((piece) => piece.id === 'x' + sv.wid + '-1:n95');
+  assert.deepEqual([tuikis.gs, tuikis.how, tuikis.nm, tuikis.sp], [4000000002, 'night', TUIKIS_NAMES[2], 1],
+    'her pod opens as a Tuikis with her name');
   assert.equal(st.samples.length, 1);
   assert.deepEqual([st.samples[0].item, st.samples[0].habit, st.samples[0].chapter, st.samples[0].lo, st.samples[0].id], ['whisker', 'calm', 'face', 94, 'x' + sv.wid + '-1:s' + (123456789).toString(36)]);
   assert.deepEqual(st.metIds, ['S01']);
@@ -144,7 +152,7 @@ test('the crates leave the Bay once, and a record read twice or applied twice ch
   assert.equal(setup.g.bay.count, 0);
   assert.equal(setup.g.dock.dock_seen, 1);
   assert.equal(setup.g.ev_kind[0], EV_CRATES_TAKEN);
-  assert.deepEqual([setup.g.ev_a[0], setup.g.ev_b[0]], [2, 3]);
+  assert.deepEqual([setup.g.ev_a[0], setup.g.ev_b[0]], [2, 4]);
   const before = JSON.stringify([setup.g.dock, setup.g.bay.count]);
   dock_take(setup.g, setup.inn);
   assert.equal(JSON.stringify([setup.g.dock, setup.g.bay.count]), before);

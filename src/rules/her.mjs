@@ -74,7 +74,7 @@ function state_of(game, id, pod) {
   if (game.night.home[id] !== 0) return HER_STATE_HOME;
   if (pod === HER_POD_CASE) return HER_STATE_CASE;
   if (pod === HER_POD_BED) return HER_STATE_ASLEEP;
-  return game.night.fed[id] !== 0 ? HER_STATE_FED : HER_STATE_NONE;
+  return night_is_routine(game.night, id) === 1 && game.night.fed[id] !== 0 ? HER_STATE_FED : HER_STATE_NONE;
 }
 
 // The row of haunt `kind` in her keeps, started at the end when it has none.

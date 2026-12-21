@@ -13,7 +13,7 @@ import {
   MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, MOMENT_DATA, SHED_MAX, SHED_BOND_BELOW, NAP_T, TILE_KEY,
 } from '../data/creatures.mjs';
 import { MAT_D, IDK_MEAL, HOW_GROUND, WORLD_POD_MAX, GS_NONE } from '../data/hold.mjs';
-import { SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, MOMENT_CALM, MOMENT_WARM, sp_naps } from '../data/species.mjs';
+import { SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, SPF_PLACES, MOMENT_CALM, MOMENT_WARM, sp_naps } from '../data/species.mjs';
 import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED, MSG_NAP, MSG_NAP_POD, MSG_NAP_WOKEN, MSG_NAP_STRUCK } from '../data/codes.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
@@ -60,6 +60,8 @@ export function moment_award(game, i, act) {
   if (act === MOMENT_ACT_SETTLE) {
     const paid = hold_mat_add(game, MAT_D, MOMENT_DATA) > 0 ? 1 : 0;
     game_note_say(game, MSG_SETTLED, place.cr_sp[i], paid | (known << 1), NOTE_PRI_PLAIN);
+    // a named Tuikis that settled for him is one of the day's bonded: at nightfall she is her pod (rules/night.mjs)
+    if ((SP_FLAGS[place.cr_sp[i]] & SPF_PLACES) !== 0 && night_is_named(game.night, id) === 1) night_fed_add(game.night, id);
   } else if ((SP_FLAGS[place.cr_sp[i]] & (SPF_ROUTINE | SPF_EATS)) === SPF_EATS && sp_naps(place.cr_sp[i]) === 0) {
     // a Loika that eats is fed instead (her own line, rules/feed.mjs); a kind that naps after her meal says so in her nap line; any
     // other kind that eats ate your fruit (a drinker says its own)

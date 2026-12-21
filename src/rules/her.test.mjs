@@ -109,8 +109,7 @@ test('a Loika never written has no meeting on her page', () => {
 
 test('fed today shows, a pod in the Case shows the Case, gone home shows her crate', () => {
   const g = game_new();
-  g.night.met_n = 1;
-  g.night.met_id[0] = 6;
+  night_met_add(g.night, 6, 3);   // a named Loika
   g.night.fed[6] = 1;
   const out = her_record_new();
   her_fill(out, g, realm, 6);
@@ -126,6 +125,19 @@ test('fed today shows, a pod in the Case shows the Case, gone home shows her cra
   assert.equal(out.pod, HER_POD_HOME);
   assert.equal(out.state, HER_STATE_HOME);
   assert.equal(out.home_day, 3);
+});
+
+test('a named Tuikis settled today is on the fed list but her page does not say fed; a fed Loika still does', () => {
+  const g = game_new();
+  night_met_add(g.night, 7, 256 + 3);   // a named Tuikis
+  night_met_add(g.night, 6, 3);         // a named Loika
+  g.night.fed[7] = 1;
+  g.night.fed[6] = 1;
+  const out = her_record_new();
+  her_fill(out, g, realm, 7);
+  assert.equal(out.state, HER_STATE_NONE);
+  her_fill(out, g, realm, 6);
+  assert.equal(out.state, HER_STATE_FED);
 });
 
 test("her page's habits: her record of each habit with a range noted, and whether her keepsake is still in the Case", () => {

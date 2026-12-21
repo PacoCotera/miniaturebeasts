@@ -1,7 +1,8 @@
 // The words the night adds to the message box: the lines of feeding, dusk and night on a fed day, first light and taking her up. Each
 // composer takes the status record. Joined to their codes by ui/line-table.mjs. Pure: strings in, strings out.
 import {
-  WORD_FED, WORD_FED_BED, WORD_BED_AT, WORD_BED_SIDE, WORD_DUSK_FED_ONE, WORD_DUSK_FED_MANY, WORD_NIGHT_FED, WORD_NIGHT_FED_MANY,
+  WORD_FED, WORD_FED_BED, WORD_BED_AT, WORD_BED_SIDE, WORD_DUSK_FED_ONE, WORD_DUSK_FED_MANY, WORD_DUSK_SETTLED, WORD_NIGHT_FED,
+  WORD_NIGHT_FED_MANY,
   WORD_NIGHT_WOKEN, WORD_WOKE_SET, WORD_TOOK_HER, WORD_POD_SHUT, WORD_TAKE_ASK, WORD_TAKE_LEAVE,
 } from '../data/night-words.mjs';
 import { WORD_TEACH_FRUIT_LONG, WORD_TEACH_FRUIT_SHORT, TEACH_LONG_MAX } from '../data/diet-words.mjs';
@@ -24,6 +25,8 @@ export function night_fed(st) {
 }
 
 export function night_dusk_fed(st) {
+  // a Tuikis settled for him (her name number holds her kind)
+  if (st.names[st.msg_a] >> 8 !== 0) return WORD_DUSK_SETTLED[0] + loika_name(st.names, st.msg_a) + WORD_DUSK_SETTLED[1];
   if (st.msg_b <= 1) return WORD_DUSK_FED_ONE[0] + loika_name(st.names, st.msg_a) + WORD_DUSK_FED_ONE[1];
   return WORD_DUSK_FED_MANY[0] + loika_name(st.names, st.msg_a) + WORD_DUSK_FED_MANY[1] + (st.msg_b - 1) + WORD_DUSK_FED_MANY[2] +
     (st.msg_b > 2 ? WORD_DUSK_FED_MANY[3] : '') + WORD_DUSK_FED_MANY[4];

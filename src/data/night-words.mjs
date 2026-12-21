@@ -34,6 +34,8 @@ export const WORD_POD_SHUT = [' sleeps. Her pod stays shut till first light.'];
 
 // Dusk on a fed day: one Loika, or the first and how many more (a count n, the line says "n other Loika" and an "s" from two).
 export const WORD_DUSK_FED_ONE = ['Dusk. ', ' ate from your hand today. She will sleep in her pod if you do not wake her.'];
+// Dusk when the first bonded today is a named Tuikis: she settled for him (words for the editor to confirm).
+export const WORD_DUSK_SETTLED = ['Dusk. ', ' settled for you today. She will sleep in her pod if you do not wake her.'];
 export const WORD_DUSK_FED_MANY = [
   'Dusk. ', ' and ', ' other Loika', 's', ' ate from your hand today. They will sleep in their pods if you do not wake them.'
 ];

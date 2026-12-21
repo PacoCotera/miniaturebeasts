@@ -177,6 +177,21 @@ export function night_close_fed_now(game, lv, i) {
   night_say_closed(game, id, 1);
 }
 
+// A named Tuikis that settled for him in the night itself lies down in her pod where she stands, as a Loika fed in the night does: the
+// fall of night that closes the day's bonded ones has gone by. Called after the creatures' turn.
+export function night_close_settled_now(game, lv) {
+  if (day_part(game.spent) !== PART_NIGHT) return;
+  const pl = game_here(game);
+  for (let k = 0; k < game.night.fed_n; k++) {
+    const id = game.night.fed_id[k];
+    if (game.night.name_no[id] < 256 || !fed_counts(game, id)) continue;
+    const i = creature_of(game, id);
+    if (i < 0 || pl.cr_ease[i] >= 1) continue;
+    close_into_pod(game, game.slot, lv.ground, i, id);
+    night_say_closed(game, id, 1);
+  }
+}
+
 const WAKING = creature_spec_new();   // the one a pod wakes as: its id, kind and tile; wake_here adds her doings
 
 // She wakes on the tile her pod lay on, in this place, as the spec c says (id, kind, tile): her doings and her haunts for the new day as on
