@@ -64,7 +64,7 @@ function settle_count(game, level, i, world) {
   const code = SP_SETTLE[place.cr_sp[i]];
   if (code === SETTLE_NONE) return 0;
   if (settle_can(code, can_burrow(game, level, i, code), world.fog) === 0) {
-    if (code === SETTLE_FOG) game_cr_calm(game, i, 0);
+    game_cr_calm(game, i, 0);   // a count kept from her burrow would hold her still where the rain sent her
     return 0;
   }
   const far = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) >= SETTLE_NEAR;

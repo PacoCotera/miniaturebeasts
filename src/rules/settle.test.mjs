@@ -104,6 +104,13 @@ test('the Tuikis settles in a cave and does not settle in the open', () => {
   assert.equal(cave.pl.cr_calm[cave.i], 3);
 });
 
+test('a Tuikis whose count was running and who stands where she cannot settle starts it over, so it never holds her still there', () => {
+  const open = quiet(TUIKIS);
+  open.pl.cr_calm[open.i] = 20;
+  wait(open, 1);
+  assert.equal(open.pl.cr_calm[open.i], 0);
+});
+
 // A hole piece at (x, y) of the place.
 function hole_at(play, x, y) {
   play.lv.feat_n = 1;
