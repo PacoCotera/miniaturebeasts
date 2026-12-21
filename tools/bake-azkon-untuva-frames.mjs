@@ -56,10 +56,10 @@ export const UNTUVA_FLINCH_FRAMES = [
 export const UNTUVA_FLINCH_FOLDER = 'tools/credit-runner/runs/untuva-flee-frames-3/frames/';
 // Her planted frames (2: the setting frame, then the held one; slots pixel/azkon-game/planted-1 and planted-2), signed the same way.
 export const AZKON_PLANTED_FRAMES = [
-  { name: 'planted-1', sign: '3f6715ffa4e4', sha256: '3f6715ffa4e4465919b8a2db4facd0d0bacc5ec7c0f6fcc3507ae2062350191c' },
-  { name: 'planted-2', sign: '73cadd0ada84', sha256: '73cadd0ada8415b5dd6a27e464bb510931a417a94f11530eb065a37ab4bee0e7' },
+  { name: 'azkon_planted_0', sign: 'c9ab2d2bf3be', sha256: 'c9ab2d2bf3beeac2f6253a69b8a79cdf190aec51c868775858b4a2580d42e175' },
+  { name: 'azkon_planted_1', sign: 'cb7e9a38e160', sha256: 'cb7e9a38e1605bec95ee91dbe7fc1ae116ffa89f0dfe39a9f0d97f166fbf0900' },
 ];
-export const AZKON_PLANTED_FOLDER = 'tools/credit-runner/runs/azkon-planted-frames-2/frames/';
+export const AZKON_PLANTED_FOLDER = 'tools/credit-runner/runs/azkon-planted-frames-4/frames/';
 export const UNTUVA_EAT_FOLDER = 'tools/credit-runner/runs/untuva-eat-sleep-frames-1/frames/';
 export const UNTUVA_SLEEP_FOLDER = 'tools/credit-runner/runs/untuva-curl-frames-2/frames-d/';
 // The Azkon's sleep (4, one a beat while she lies curled; sleep-3 is the file of sleep-1),
