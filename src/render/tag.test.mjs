@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tag_new, tag_in_new, tag_spot } from './tag.mjs';
-import { fx_new } from './fx.mjs';
+import { fx_new, wild_sync } from './fx.mjs';
 import { veil_new, veil_make } from './veil.mjs';
 import { game_new, game_set_pos, game_set_cell, game_here } from '../state/game.mjs';
 import { strike_ps_set, strike_ps_clear, strike_stray_set, strike_stray_clear } from '../state/strike.mjs';
@@ -17,7 +17,7 @@ import { level_make } from '../store/level.mjs';
 import { TILE, APRON, EDGE_M, BAR_H, PAWN_DX, PAWN_DY } from '../data/walk.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { CREATURE_SIZE, ST_ALERT, ST_FULL } from '../data/creatures.mjs';
-import { SP_UNTUVA } from '../data/species.mjs';
+import { SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
 import {
   TAG_H, TAG_PTR, TAG_MARGIN, TAG_SLIDE, TAG_TRY_N, TAG_TRY_DY, TAG_TRY_DX, TAG_VIEW_X0, TAG_VIEW_Y0, TAG_VIEW_X1, TAG_VIEW_Y1,
 } from '../data/look.mjs';
@@ -356,4 +356,80 @@ test('the faced one, a box over the whole view: nowhere clear, the label is hidd
   inp.faced = 1;
   box_set(inp, 0, 600);
   assert.equal(ask(inp).found, 0);
+});
+
+// A faced one with her "..." (a Tuikis settling) shut in by a box under and beside her, so the label must stand above.
+function settling_scene() {
+  const inp = scene();
+  inp.faced = 1;
+  const pl = game_here(inp.sc.game);
+  pl.cr_sp[0] = SP_TUIKIS;
+  pl.cr_calm[0] = 1;
+  inp.msg.x = 0;
+  inp.msg.y = HER_Y + 6;
+  inp.msg.w = 450;
+  inp.msg.h = 200;
+  return inp;
+}
+
+test('the faced one with her "...": the label above clears the bubble whole', () => {
+  const inp = settling_scene();
+  const out = tag_new();
+  assert.equal(tag_spot(out, inp), 1);
+  const [, y] = her_rect(9);
+  assert.ok(out.y + out.h <= y, 'above the bubble, ALERT_H over her picture');
+});
+
+test('the faced label is kept over frames while her pose changes, and picked again after one step of his', () => {
+  const inp = settling_scene();
+  const out = tag_new();
+  tag_spot(out, inp);
+  const first = [out.x, out.y, out.px, out.py];
+  for (let frame = 0; frame < 12; frame++) {
+    inp.now = frame * 130;
+    inp.sc.fx.beat_dx[0] = frame % 2;
+    inp.sc.fx.beat_dy[0] = frame % 3;
+    game_here(inp.sc.game).cr_face[0] = frame % 2 === 0 ? 1 : -1;
+    assert.equal(tag_spot(out, inp), 1);
+    assert.deepEqual([out.x, out.y, out.px, out.py], first, 'frame ' + frame + ': the spot did not move');
+  }
+  inp.sc.fx.beat_dx[0] = 0;
+  inp.sc.fx.beat_dy[0] = 0;
+  inp.sc.fx.pl.x += TILE;   // he steps to the next tile: the spot is picked again
+  assert.equal(tag_spot(out, inp), 1);
+  assert.equal(out.kept_tx, Math.floor(inp.sc.fx.pl.x / TILE));
+  const second = [out.x, out.y];
+  for (let frame = 0; frame < 5; frame++) { tag_spot(out, inp); assert.deepEqual([out.x, out.y], second); }
+});
+
+test('a kept label is picked again when something comes into it', () => {
+  const inp = scene();
+  inp.faced = 1;
+  const out = tag_new();
+  tag_spot(out, inp);
+  const first_y = out.y;
+  inp.msg.x = out.x - 2;
+  inp.msg.y = out.y - 2;
+  inp.msg.w = out.w + 4;
+  inp.msg.h = out.h + 4;
+  assert.equal(tag_spot(out, inp), 1);
+  assert.notEqual(out.y === first_y && out.x === inp.msg.x + 2, true, 'it left the box');
+});
+
+test('she steps into the tile he faces: the kept label stands at her new tile, her middle, on every later frame', () => {
+  const inp = scene();
+  inp.faced = 1;
+  const out = tag_new();
+  inp.motion = 1;
+  wild_sync(inp.sc.fx, inp.sc.game, 0, 1);
+  inp.now = 1000;
+  tag_spot(out, inp);
+  game_here(inp.sc.game).cr_x[0] = HER.x + 1;   // she steps; her picture slides over the next frames
+  wild_sync(inp.sc.fx, inp.sc.game, 1010, 1);
+  const mid = (HER.x + 1 + APRON) * TILE + (TILE >> 1) - 1;
+  for (const now of [1010, 1060, 1120, 1300, 1400]) {
+    inp.now = now;
+    assert.equal(tag_spot(out, inp), 1);
+    assert.equal(out.px, mid, 'now ' + now + ': the pointer is on her middle at her new tile');
+  }
 });

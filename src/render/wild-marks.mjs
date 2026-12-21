@@ -61,6 +61,9 @@ function bubble_of(game, pl, i) {
   return asleep(pl, i) ? BUBBLE_SLEEP : NO_BUBBLE;
 }
 
+// Does she show a bubble now (the "!", the "...", the fruit, the sleep "z")? The faced label stands above it.
+export const bubble_shown = (game, pl, i) => bubble_of(game, pl, i) !== NO_BUBBLE;
+
 // Where the fruit bubble's top left lies for a kind with a mouth point (data/creatures.mjs): centred on her mouth, on the side she faces.
 function mouth_at(pl, i, pic, x, y) {
   const sp = pl.cr_sp[i];
