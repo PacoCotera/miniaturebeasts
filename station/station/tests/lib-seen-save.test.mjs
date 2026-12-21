@@ -82,7 +82,9 @@ test("entering and leaving twice records once per visit", () => {
   const w2 = writes; game.goScreen("vivarium"); game.goScreen("home"); assert.equal(writes, w2, "no visit, no record");
 });
 
-test("the way Home with no mibi at all leaves the ring unset (the room's rule puts it on the nursery); with mibis away from the room it stays on the chip", () => {
-  const st = start(); st.mibis.length = 0; game.goScreen("home"); assert.equal(game.UI.viv.f, null, "no mibi at all: the ring is left to the room's own rule");
-  st.mibis.push({ id: 99, released: false, room: null, slot: null }); game.goScreen("home"); assert.equal(game.UI.viv.f, "room.0", "a mibi exists but none in the room shown: the chip");
+test("the way Home with no mibi at all leaves the ring unset; with a mibi away from the room it stays on the chip", () => {
+  const st = start(); st.mibis.length = 0; game.goScreen("home");
+  assert.equal(game.UI.viv.f, null, "no mibi at all: the room's own rule puts the ring on the nursery");
+  st.mibis.push({ id: 99, released: false, room: null, slot: null }); game.goScreen("home");
+  assert.equal(game.UI.viv.f, "room.0", "a mibi exists but none in the room shown: the chip");
 });

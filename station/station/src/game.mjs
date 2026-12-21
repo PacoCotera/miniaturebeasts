@@ -387,7 +387,7 @@ export const inLibrary = (name) => name === "library" || (typeof name === "strin
 // The room is home (station step 4, station-walk-4 pictures 1 and 2): Home as a screen of doors is gone, and every way that named it lands here: the Vivarium's room view with the ring on the first one who lives in the room shown.
 // A place holds a mibi (inRoom is mibis only); with nobody in the room the ring is on its chip; with no mibi at all it is left unset, so the room's own rule puts it on the nursery (vivarium-props.mjs).
 function roomPick() {
-  const v = UI.viv, room = G.st.face?.room ?? 0, first = S.inRoom(G.st, room)[0], none = !G.st.mibis.some((m) => !m.released);
+  const v = UI.viv, room = G.st.face?.room ?? 0, first = S.inRoom(G.st, room)[0], none = !G.st.mibis.some((x) => !x.released);
   Object.assign(v, { view: "room", pick: null, pair: null, move: null, nudge: null, page: 0, pin: first ? first.id : null, f: first ? "resident." + first.id : none ? null : "room." + room, fromWall: false });
   if (first) { v.last = first.id; UI.hab.id = first.id; }
 }
