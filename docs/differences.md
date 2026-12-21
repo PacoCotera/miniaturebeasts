@@ -277,7 +277,8 @@ changed by an Untuva standing elsewhere); none is another kind moved by a draw.
 of her own by the part of day, drawn from the seed, her id and the place (`sites_place`): her cup at dawn and in the morning (the dew cup
 nearest her stones; where the place has none, her stones), her stones (an outcrop) at midday and in the afternoon, and her burrow at dusk
 and at night (a free hole within 8 tiles of her stones, else a hollow trunk or stone, else her stones). She walks one tile an action. A
-place with no outcrop gives her no places and she wanders as before. Her burrow counts as a burrow for her settle (within one tile), so she
+place with no outcrop keeps her round all the same: her stones are a hollow trunk or stone among its groves, else any site of the place
+(tuikis-round-t2-2); only a place with no site at all gives her no places, and she wanders as before. Her burrow counts as a burrow for her settle (within one tile), so she
 settles and glows beside it anywhere, not only beside a hole or in a cave. A named Tuikis has her page, with her own picture and "a wild
 Tuikis" (design ruling, tuikis-round-t2-1).
 The creature ratchet (`parity/baseline-creatures.json`) rose on 2026-12-21 because a Tuikis keeps her places by day (pre-ruled by design:
@@ -285,3 +286,10 @@ accepted only when every rising replay has a Tuikis in the place by day, and eac
 by replay: bug-03 26 to 106; bug-04 126 to 136; bug-05 122 to 146; bug-06 0 to 21; bug-12 0 to 117; bug-35 35 to 40; bug-38 0 to 147;
 bug-53 87 to 92; loop-03 0 to 66; the total 4189 against 3714. Presses with a Tuikis in the place (all by day, light under 500): bug-03 80,
 bug-04 11, bug-05 25, bug-06 21, bug-12 117, bug-35 38, bug-38 150, bug-53 6, loop-03 93. No replay fell.
+The creature ratchet rose again on 2026-12-21 (tuikis-round-t2-2) because a Tuikis in a place with no outcrop keeps her round too (pre-ruled by
+design, on the same condition: every rising replay has a Tuikis in the place by day, and each of the sixteen does). Replay by replay (against the
+baseline of the 4189 above): bug-08 0 to 150; bug-17 0 to 97; bug-18 0 to 97; bug-19 0 to 97; bug-25 0 to 140; bug-33 34 to 45; bug-34 41 to 80;
+bug-35 40 to 62; bug-39 149 to 150; bug-43 36 to 53; bug-46 5 to 12; bug-50 57 to 140; bug-51 0 to 5; loop-03 66 to 93; loop-42 49 to 50;
+owner-02 57 to 140; the total 5066 against 4189. Presses with a Tuikis in the place (by day, light under 500): bug-08 150, bug-17 53, bug-18 53,
+bug-19 74, bug-25 150, bug-33 46, bug-34 62, bug-35 38, bug-39 59, bug-43 19, bug-46 14, bug-50 83, bug-51 6, loop-03 93, loop-42 1, owner-02 83.
+No replay fell.

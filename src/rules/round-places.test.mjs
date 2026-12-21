@@ -19,7 +19,7 @@ const HOLE = [19, 8];
 const GROVE = [4, 8];
 
 // A 24 x 11 place with one outcrop (her stones) at (14, 4); a cup, a hole near the stones and a hollow grove when asked; a Tuikis (id 44).
-function places_scene({ cup = 0, hole = 0, grove = 0, stones = 1 } = {}) {
+function places_scene({ cup = 0, hole = 0, grove = 0, stones = 1, hollow = 1 } = {}) {
   const p = place_hand(24, 11);
   if (cup) place_hand_piece(p, 0, FEAT_CUP, 1, CUP[0], CUP[1]);
   if (hole) place_hand_piece(p, 0, FEAT_HOLE, 1, HOLE[0], HOLE[1]);
@@ -34,7 +34,7 @@ function places_scene({ cup = 0, hole = 0, grove = 0, stones = 1 } = {}) {
     sites.count += 1;
   };
   if (stones) add(SITE_OUTCROP, STONES, 0);
-  if (grove) add(SITE_GROVE, GROVE, 1);
+  if (grove) add(SITE_GROVE, GROVE, hollow);
   s.g.roster.count = 1;
   s.g.roster.id[0] = 44;
   game_set_pos(s.g, 2, 5);
@@ -85,8 +85,28 @@ test('no hole: her burrow is a hollow grove, and with none her stones', () => {
   assert.ok(comes_to(places_scene(), PART_DUSK, STONES));
 });
 
-test('a place with no outcrop gives her no places: she wanders as before', () => {
+test('a place with no outcrop but a hollow grove: her stones are the grove, whatever the cup', () => {
   const s = places_scene({ stones: 0, grove: 1, cup: 1 });
+  const out = { x: [0], y: [0] };
+  assert.equal(sites_place(s.lv, 44, PLACE_STONES, out), 1);
+  assert.deepEqual([out.x[0], out.y[0]], GROVE);
+  assert.equal(sites_place(s.lv, 44, PLACE_CUP, out), 1);
+  assert.deepEqual([out.x[0], out.y[0]], CUP);
+  assert.equal(sites_place(s.lv, 44, PLACE_BURROW, out), 1);
+  assert.deepEqual([out.x[0], out.y[0]], GROVE);
+});
+
+test('a place with neither outcrop nor hollow, but another site: her stones are that site', () => {
+  const s = places_scene({ stones: 0, grove: 1, hollow: 0 });
+  const out = { x: [0], y: [0] };
+  for (const which of [PLACE_STONES, PLACE_CUP, PLACE_BURROW]) {
+    assert.equal(sites_place(s.lv, 44, which, out), 1);
+    assert.deepEqual([out.x[0], out.y[0]], GROVE);
+  }
+});
+
+test('a place with no sites at all gives her no places: she wanders as before', () => {
+  const s = places_scene({ stones: 0, cup: 1 });
   const out = { x: [0], y: [0] };
   for (const which of [PLACE_STONES, PLACE_CUP, PLACE_BURROW]) assert.equal(sites_place(s.lv, 44, which, out), 0);
 });
