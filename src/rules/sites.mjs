@@ -412,8 +412,8 @@ function site_copy(out, from, site) {
 }
 
 // ---------- the Tuikis's three places ----------
-// Drawn from the realm's seed, her id and the place's own stones, cups and holes, so nothing is saved: her stones (one of the place's
-// outcrop sites), her cup (the dew cup nearest them) and her burrow (a hole near them, else a hollow trunk or stone). Each is written
+// Drawn from the realm's seed, her id and the place's own stones, cups and holes, so nothing is saved: her stones (an outcrop of the place, else a
+// hollow grove, else any site), her cup (the dew cup nearest them) and her burrow (a hole near them, else a hollow trunk or stone). Each is written
 // into `out` as a one-site list (out.x[0], out.y[0]), the form haunts_stand takes.
 
 // Is site `site` of the list one a burrow may be: a grove or an outcrop that is not her stones.
@@ -421,14 +421,24 @@ function burrow_site(sites, site, stones) {
   return site !== stones && (sites.kind[site] === SITE_GROVE || sites.kind[site] === SITE_OUTCROP) ? 1 : 0;
 }
 
-// Her stones: one of the place's outcrop sites by her own draw, as a place in the list, or -1 when the place has none.
+// Does site `site` fit stones of tier `tier`: 0 an outcrop, 1 a hollow grove (a hollow trunk or stone), 2 any site of the list.
+function stones_fit(sites, site, tier) {
+  if (tier === 0) return sites.kind[site] === SITE_OUTCROP ? 1 : 0;
+  if (tier === 1) return sites.kind[site] === SITE_GROVE && sites.hollow[site] ? 1 : 0;
+  return 1;
+}
+
+// Her stones, as a place in the list, by her own draw: an outcrop of the place; else a hollow trunk or stone of the groves; else any
+// site of the list, so a Tuikis keeps her round wherever the place has a site. -1 when the place has no site at all.
 function stones_site(level, id) {
   const sites = level.cw.sites;
-  let count = 0;
-  for (let site = 0; site < sites.count; site++) count += sites.kind[site] === SITE_OUTCROP ? 1 : 0;
-  if (count === 0) return -1;
-  let pick = dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, PLACE_STONES), count);
-  for (let site = 0; site < sites.count; site++) if (sites.kind[site] === SITE_OUTCROP && pick-- === 0) return site;
+  for (let tier = 0; tier < 3; tier++) {
+    let count = 0;
+    for (let site = 0; site < sites.count; site++) count += stones_fit(sites, site, tier);
+    if (count === 0) continue;
+    let pick = dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, PLACE_STONES), count);
+    for (let site = 0; site < sites.count; site++) if (stones_fit(sites, site, tier) && pick-- === 0) return site;
+  }
   return -1;
 }
 
@@ -471,7 +481,7 @@ function hollow_burrow(level, id, stones, out) {
   return 0;
 }
 
-// The place Tuikis `id` keeps for `which` (PLACE_STONES, PLACE_CUP or PLACE_BURROW) into `out`; 0 when her place has no stones, and so no
+// The place Tuikis `id` keeps for `which` (PLACE_STONES, PLACE_CUP or PLACE_BURROW) into `out`; 0 when the place has no site, and so no
 // round. The cup and the burrow are her stones where the place has no cup, no hole and no hollow.
 export function sites_place(level, id, which, out) {
   const stones = stones_site(level, id);
