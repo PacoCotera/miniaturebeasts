@@ -13,7 +13,7 @@ import {
 } from '../data/creatures.mjs';
 import { EASE_UP, EASE_WATCH, GAIT_WALK, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED } from '../data/ease.mjs';
 import {
-  SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK, SP_SETTLE, SP_UNTUVA, SETTLE_NONE, sp_naps,
+  SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK, SP_SETTLE, SETTLE_NONE, sp_naps,
 } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_cr_state, game_cr_goes, game_cr_flight, game_cr_calm } from '../state/creature-turn.mjs';
@@ -95,14 +95,14 @@ function called(game, i) {
   }
 }
 
-// A strike near it, or his Call within its reach, startles it (unless it is eating): a strike sends it running. A napping Untuva never
+// A strike near it, or his Call within its reach, startles it (unless it is eating): a strike sends it running. A napping creature never
 // runs and sleeps through his Call: the strike wakes her as his step does ("!", no pod, her line), and at the end of
 // her "!" she stands and watches for a while.
 function startle(game, level, i, world) {
   const place = game_here(game);
   if (place.cr_st[i] === ST_EAT) return;
   if (struck_near(place, i, world) === 1) {
-    if (place.cr_sp[i] === SP_UNTUVA && moment_napping(game, i) === 1) {
+    if (moment_napping(game, i) === 1) {
       moment_nap_struck(game, i);
       game_cr_goes(game, i, 1);
     } else flight_start(game, level, i);

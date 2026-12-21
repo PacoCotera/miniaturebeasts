@@ -15,12 +15,13 @@ import { hold_set_mat } from '../state/hold.mjs';
 import { dock_known_add } from '../state/dock.mjs';
 
 const UNTUVA = 2;
+const AZKON = 6;   // her moment is a meal too (parity/bake-species.mjs)
 const KIND_EATS_NO_NAP = 3;   // a kind that eats and does not nap
 
 // An Untuva in the realm's list, standing in the middle of an open place.
-function listed() {
+function listed(sp = UNTUVA) {
   const play = scene(12, 9);
-  const i = wild(play, { id: 40, sp: UNTUVA, x: 6, y: 4 });
+  const i = wild(play, { id: 40, sp, x: 6, y: 4 });
   play.g.roster.count = 1;
   play.g.roster.id[0] = 40;
   return { ...play, i };
@@ -91,8 +92,9 @@ test('a full creature of a kind with no nap sheds a tuft and is idle; any other 
   assert.equal(play.pl.piece.tuft_n, 1);
 });
 
-test('a napper is not finished by moment_finish: she naps NAP_T actions, then her pod lies beside her', () => {
-  const play = listed();
+for (const sp of [UNTUVA, AZKON]) {
+test('a napper is not finished by moment_finish: she naps NAP_T actions, then her pod lies beside her (kind ' + sp + ')', () => {
+  const play = listed(sp);
   moment_award(play.g, play.i, MOMENT_ACT_EAT);
   moment_nap_start(play.g, play.i);
   assert.equal(play.pl.cr_st[play.i], ST_FULL);
@@ -105,10 +107,11 @@ test('a napper is not finished by moment_finish: she naps NAP_T actions, then he
   assert.equal(moment_nap_act(play.g, play.lv, play.i), 1);
   assert.equal(play.pl.cr_st[play.i], ST_IDLE);
   assert.equal(play.pl.pod.count, 1);
-  assert.equal(play.pl.pod.sp[0], UNTUVA);
+  assert.equal(play.pl.pod.sp[0], sp);
   assert.equal(play.pl.pod.idk[0], IDK_MEAL);
   assert.equal(play.pl.pod.ida[0], 40);
   assert.equal(play.pl.piece.tuft_n, 0);
   assert.equal(play.g.moment.sheds, 1);
   assert.equal(moment_nap_act(play.g, play.lv, play.i), 0, 'awake');
 });
+}
