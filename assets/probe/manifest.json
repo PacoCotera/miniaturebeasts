@@ -62,7 +62,7 @@
 {"name":"probe/haunt_rocks","file":"haunt_rocks.png","sha256":"4ec86b73be1c231226b89df6912a8201d3c04c4750bd03399c6e558cb0624778","origin":"art-desk","path":"tools/credit-runner/runs/haunt-pictures-2/haunt-rocks-52x52.png","made":"painted","desk":"art","sign":"aa57b89148","licence":"ours"},
 {"name":"probe/haunt_bed","file":"haunt_bed.png","sha256":"3aee1c1cd914427bd562b36600537459f69c15e2e6ef714e393e3a26f7d5fc4f","origin":"art-desk","path":"tools/credit-runner/runs/haunt-pictures-1/haunt-bed-52x52.png","made":"painted","desk":"art","sign":"48f611f671","licence":"ours"},
 {"name":"probe/her_untuva","file":"her_untuva.png","sha256":"b255155dc508a28861934f7bf371aacb0f21a561a99f490a2a85d8b53217c8d1","origin":"art-desk","path":"tools/credit-runner/runs/untuva-page-b2-2/her_untuva.png","made":"painted","desk":"art","sign":"4ae25b8675","licence":"ours"},
-{"name":"probe/her_tuikis","file":"her_tuikis.png","sha256":"d4ab1b053e1733101f15cb7cf5b17a416e0205e67ff1c3038691b685cb8fb040","origin":"art-desk","path":"tools/credit-runner/runs/tuikis-round-t2-1/her_tuikis.png","made":"painted","desk":"art","sign":"d4ab1b053e17","licence":"ours"}
+{"name":"probe/her_tuikis","file":"her_tuikis.png","sha256":"d4ab1b053e1733101f15cb7cf5b17a416e0205e67ff1c3038691b685cb8fb040","origin":"art-desk","path":"tools/credit-runner/runs/tuikis-round-t2-1/her_tuikis.png","made":"painted","desk":"art","sign":"60c5f7ee92","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"probe/tile_tracks","kind":"picture","w":40,"h":40,"dx":0,"dy":0,"from":"probe/tile_tracks","colours":"own"},

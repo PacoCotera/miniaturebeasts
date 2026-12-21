@@ -53,6 +53,7 @@ import { bolt_next_site } from './bolt.mjs';
 import { night_woke_take, night_eat_tick, night_fed_of, night_is_named } from '../state/night.mjs';
 import { game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_state, game_cr_goes } from '../state/creature-turn.mjs';
 import { day_part } from '../state/night.mjs';
+import { night_close_settled_now } from './night.mjs';
 
 const DETOUR_MAX = 4;         // a way round the others is taken when it is at most this much longer
 
@@ -424,4 +425,5 @@ export function creatures_tick(game, lv, turned, step = NO_STEP) {
   notice_world(game, lv, step, WORLD);
   calm_world(game, lv);
   for (let i = 0; i < pl.cr_n; i++) creature_turn(game, lv, i, rt, step);
+  night_close_settled_now(game, lv);
 }
