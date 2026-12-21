@@ -125,7 +125,7 @@ export function herpage_build(art, hud) {
   ui.count = type_label_make(root, COL_BARK, TYPE_NORMAL);
   ui.kind = type_label_make(root, COL_BARK, TYPE_NORMAL);
   ui.rule = rect_make(root, { x: 16, y: HER_RULE_Y, w: 418, h: 2 }, COL_CLAY);
-  ui.cut = image_make(root, art.her.dsc, HER_CUT_X, HER_CUT_Y);
+  ui.cut = image_make(root, art.her.dsc, HER_CUT_X, HER_CUT_Y);   // art.her: a Loika's picture; art.her_untuva: an Untuva's
   for (let i = 0; i < HER_LINES_MAX; i++) ui.text.push(type_label_make(root, COL_BARK, TYPE_NORMAL));
   her_block_build(root);
   her_young_build(root);
@@ -334,6 +334,7 @@ export function herpage_show(rec, part) {
   const many = rec.met_count > 1;
   const room = many ? ROOM_MANY : ROOM_ONE;
   const name = type_clean(loika_name_of(rec.name_no));
+  lv.image_set_src(ui.cut, (rec.name_no >> 8 === SP_LOIKA ? ui.art.her : ui.art.her_untuva).dsc);
   put(ui.name, type_clip(name, room.name, 3), HER_NAME_X, HER_NAME_Y);
   put_right(ui.count, many ? rec.at + WORD_HER_COUNT + rec.met_count : '', HER_COUNT_X, room.count_y);
   const y = text_show(rec, kind_show(rec, name, room.kind));

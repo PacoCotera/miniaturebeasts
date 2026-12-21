@@ -22,7 +22,11 @@ export const PROBE_PAW_SIZE = 18;
 export const PROBE_ENTRY_HAUNT = PROBE_ENTRY_PAW + 1;
 export const PROBE_HAUNTS = 6;
 export const PROBE_HAUNT_SIZE = 52;
-export const PROBE_ENTRIES = PROBE_ENTRY_HAUNT + 2 * PROBE_HAUNTS;
+// An Untuva's page picture (96 x 88, the Loika's `her` piece is a Loika's) follows the haunts: the picture, its colours.
+export const PROBE_ENTRY_HER_UNTUVA = PROBE_ENTRY_HAUNT + 2 * PROBE_HAUNTS;
+export const PROBE_HER_W = 96;
+export const PROBE_HER_H = 88;
+export const PROBE_ENTRIES = PROBE_ENTRY_HER_UNTUVA + 2;
 
 // The Probe's reach grid at 2x: a dot is 6 px, the pitch 8; the grid stands at (160, 66); at most 9 cells a side (tier 2's reach, which the
 // rewrite does not play yet: its reach is the realm's).

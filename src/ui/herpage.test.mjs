@@ -2,6 +2,7 @@
 // pod is. Run: node --test src/ui/herpage.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { SP_UNTUVA } from '../data/species.mjs';
 import { ACT_LEFT, ACT_RIGHT, ACT_UP } from '../data/codes.mjs';
 import { HER_POD_BED, HER_POD_NONE, HER_HABIT_HELD } from '../data/her.mjs';
 import {
@@ -97,4 +98,15 @@ test('a Loika with no pod and no haunt says nothing of where she keeps', () => {
   const said = said_since(log, from);
   assert.equal(said.includes(WORD_HER_KEEPS), false);
   assert.equal(said.includes(WORD_HER_COUNT), false);
+});
+
+test("an Untuva's page draws her own picture, a Loika's page the Loika's", () => {
+  const picture = () => log.filter((call) => call.name === 'image_set_src').pop().args[1];
+  const rec = her_record_new();
+  rec.name_no = (SP_UNTUVA << 8) | 1;
+  herpage_show(rec, 0);
+  assert.equal(picture(), page_art.her_untuva.dsc);
+  rec.name_no = 1;
+  herpage_show(rec, 0);
+  assert.equal(picture(), page_art.her.dsc);
 });
