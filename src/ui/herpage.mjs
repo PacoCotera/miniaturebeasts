@@ -24,8 +24,8 @@ import {
   WORD_HER_HOME, WORD_HER_OTHERS, WORD_HER_BACK, WORD_HER_KEEPS,
 } from '../data/her-words.mjs';
 import { WORD_FIND_HER } from '../data/map-words.mjs';
-import { WORD_HER_KIND_UNTUVA } from '../data/ease-words.mjs';
-import { SP_LOIKA } from '../data/species.mjs';
+import { WORD_HER_KIND_UNTUVA, WORD_HER_KIND_TUIKIS } from '../data/ease-words.mjs';
+import { SP_LOIKA, SP_TUIKIS } from '../data/species.mjs';
 import { WORD_SHARP, WORD_SHARP_LEFT, WORD_SHARP_SAID, WORD_SHARP_LIKE, WORD_SHARP_PAID, WORD_SHARP_REFUSE, WORD_SHARP_SHORT } from '../data/young-words.mjs';
 import { screen_root, screen_hide_message, message_lines_show } from './screen.mjs';
 import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
@@ -125,7 +125,7 @@ export function herpage_build(art, hud) {
   ui.count = type_label_make(root, COL_BARK, TYPE_NORMAL);
   ui.kind = type_label_make(root, COL_BARK, TYPE_NORMAL);
   ui.rule = rect_make(root, { x: 16, y: HER_RULE_Y, w: 418, h: 2 }, COL_CLAY);
-  ui.cut = image_make(root, art.her.dsc, HER_CUT_X, HER_CUT_Y);   // art.her: a Loika's picture; art.her_untuva: an Untuva's
+  ui.cut = image_make(root, art.her.dsc, HER_CUT_X, HER_CUT_Y);   // art.her: a Loika's picture; art.her_untuva, art.her_tuikis: theirs
   for (let i = 0; i < HER_LINES_MAX; i++) ui.text.push(type_label_make(root, COL_BARK, TYPE_NORMAL));
   her_block_build(root);
   her_young_build(root);
@@ -227,9 +227,21 @@ function bar_show(part) {
   face_day_show(ui.day, part, type_clean(WORD_PARTS[part]));
 }
 
+// The words of her kind under her name: the Loika's, the Tuikis's, else the Untuva's.
+function kind_word(rec) {
+  const sp = rec.name_no >> 8;
+  return sp === SP_LOIKA ? WORD_HER_KIND : sp === SP_TUIKIS ? WORD_HER_KIND_TUIKIS : WORD_HER_KIND_UNTUVA;
+}
+
+// Her picture: the Loika's, the Tuikis's, else the Untuva's.
+function picture_of(rec) {
+  const sp = rec.name_no >> 8;
+  return (sp === SP_LOIKA ? ui.art.her : sp === SP_TUIKIS ? ui.art.her_tuikis : ui.art.her_untuva).dsc;
+}
+
 // Her kind beside her name, or under it where the name is long. Returns where the text column starts.
 function kind_show(rec, name, room) {
-  const kind = type_clean(rec.name_no >> 8 === SP_LOIKA ? WORD_HER_KIND : WORD_HER_KIND_UNTUVA);
+  const kind = type_clean(kind_word(rec));
   const kx = HER_NAME_X + type_w(name, 0, 3) + HER_KIND_GAP;
   const beside = kx + type_w(kind, 0) <= room;
   put(ui.kind, kind, beside ? kx : HER_TEXT_X, beside ? HER_KIND_Y : HER_TEXT_Y);
@@ -334,7 +346,7 @@ export function herpage_show(rec, part) {
   const many = rec.met_count > 1;
   const room = many ? ROOM_MANY : ROOM_ONE;
   const name = type_clean(loika_name_of(rec.name_no));
-  lv.image_set_src(ui.cut, (rec.name_no >> 8 === SP_LOIKA ? ui.art.her : ui.art.her_untuva).dsc);
+  lv.image_set_src(ui.cut, picture_of(rec));
   put(ui.name, type_clip(name, room.name, 3), HER_NAME_X, HER_NAME_Y);
   put_right(ui.count, many ? rec.at + WORD_HER_COUNT + rec.met_count : '', HER_COUNT_X, room.count_y);
   const y = text_show(rec, kind_show(rec, name, room.kind));

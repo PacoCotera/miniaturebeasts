@@ -13,6 +13,9 @@ import { PLACE_MAX_W, PLACE_MAX_H, DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { level_walks, level_solid, level_piece_at, level_sheltered } from '../state/level.mjs';
 import { sites_new } from '../state/sites.mjs';
+import { FEAT_CUP, FEAT_HOLE } from '../data/pieces.mjs';
+import { PLACE_STONES, PLACE_CUP, PLACE_BURROW, PLACE_OF_PART, PLACE_HOLE_REACH, PLACE_CUP_REACH } from '../data/round.mjs';
+import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 
 const REED_CLOSE = 3;   // a prop's reed site is dropped when another reed site is within 3 tiles
 
@@ -406,4 +409,88 @@ function site_copy(out, from, site) {
   out.hollow[out.count] = from.hollow[site];
   out.id[out.count] = from.id[site];
   out.count += 1;
+}
+
+// ---------- the Tuikis's three places ----------
+// Drawn from the realm's seed, her id and the place's own stones, cups and holes, so nothing is saved: her stones (one of the place's
+// outcrop sites), her cup (the dew cup nearest them) and her burrow (a hole near them, else a hollow trunk or stone). Each is written
+// into `out` as a one-site list (out.x[0], out.y[0]), the form haunts_stand takes.
+
+// Is site `site` of the list one a burrow may be: a grove or an outcrop that is not her stones.
+function burrow_site(sites, site, stones) {
+  return site !== stones && (sites.kind[site] === SITE_GROVE || sites.kind[site] === SITE_OUTCROP) ? 1 : 0;
+}
+
+// Her stones: one of the place's outcrop sites by her own draw, as a place in the list, or -1 when the place has none.
+function stones_site(level, id) {
+  const sites = level.cw.sites;
+  let count = 0;
+  for (let site = 0; site < sites.count; site++) count += sites.kind[site] === SITE_OUTCROP ? 1 : 0;
+  if (count === 0) return -1;
+  let pick = dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, PLACE_STONES), count);
+  for (let site = 0; site < sites.count; site++) if (sites.kind[site] === SITE_OUTCROP && pick-- === 0) return site;
+  return -1;
+}
+
+// The feature of `kind` nearest her stones, the site `stones` of the list, within `reach` tiles (the first of a tie) into `out`; it
+// returns 0 when there is none.
+function feature_nearest(level, kind, stones, reach, out) {
+  const sx = level.cw.sites.x[stones];
+  const sy = level.cw.sites.y[stones];
+  let best_dist = reach + 1;
+  for (let slot = 0; slot < level.feat_n; slot++) {
+    const dist = level.feat_kind[slot] === kind ? cheb(level.feat_x[slot], level.feat_y[slot], sx, sy) : best_dist;
+    if (dist >= best_dist) continue;
+    best_dist = dist;
+    out.x[0] = level.feat_x[slot];
+    out.y[0] = level.feat_y[slot];
+  }
+  return best_dist <= reach ? 1 : 0;
+}
+
+// Her burrow where no hole is near her stones: a hollow trunk or stone of the place's groves and outcrops (not her stones) before any
+// other, one by her own draw, into `out`; 0 when there is none.
+function hollow_burrow(level, id, stones, out) {
+  const sites = level.cw.sites;
+  let count = 0;
+  let hollow = 0;
+  for (let site = 0; site < sites.count; site++) {
+    const fits = burrow_site(sites, site, stones);
+    count += fits;
+    hollow += fits * sites.hollow[site];
+  }
+  if (count === 0) return 0;
+  const want = hollow > 0 ? 1 : 0;
+  let pick = dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, PLACE_BURROW), want ? hollow : count);
+  for (let site = 0; site < sites.count; site++) {
+    if (burrow_site(sites, site, stones) === 0 || (want && sites.hollow[site] === 0) || pick-- !== 0) continue;
+    out.x[0] = sites.x[site];
+    out.y[0] = sites.y[site];
+    return 1;
+  }
+  return 0;
+}
+
+// The place Tuikis `id` keeps for `which` (PLACE_STONES, PLACE_CUP or PLACE_BURROW) into `out`; 0 when her place has no stones, and so no
+// round. The cup and the burrow are her stones where the place has no cup, no hole and no hollow.
+export function sites_place(level, id, which, out) {
+  const stones = stones_site(level, id);
+  if (stones < 0) return 0;
+  const sx = level.cw.sites.x[stones];
+  const sy = level.cw.sites.y[stones];
+  let found = which === PLACE_CUP ? feature_nearest(level, FEAT_CUP, stones, PLACE_CUP_REACH, out) : 0;
+  if (which === PLACE_BURROW) {
+    found = feature_nearest(level, FEAT_HOLE, stones, PLACE_HOLE_REACH, out) || hollow_burrow(level, id, stones, out);
+  }
+  if (found === 0) {
+    out.x[0] = sx;
+    out.y[0] = sy;
+  }
+  return 1;
+}
+
+// Her place for part of day `rt` (data/creatures.mjs RT_*): the cup at dawn and in the morning, the stones by day,
+// and the burrow at dusk and at night.
+export function sites_place_of_part(level, id, rt, out) {
+  return sites_place(level, id, PLACE_OF_PART[rt], out);
 }

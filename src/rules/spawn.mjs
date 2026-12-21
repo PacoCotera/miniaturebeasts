@@ -28,6 +28,7 @@ import { doings_new, haunts_apart, haunts_doings, haunts_on, haunts_slot, haunts
 import { sites_walkable } from './sites.mjs';
 import { stand_on, stand_ground, stand_haunt_free } from './stand.mjs';
 import { night_asleep } from './night.mjs';
+import { round_has_places, round_places_stand } from './round.mjs';
 import { night_fed_of } from '../state/night.mjs';
 import { creatures_rt_part } from './creatures.mjs';
 
@@ -245,12 +246,20 @@ function haunt_stand_at(game, level, rt) {
   return haunts_stand(level.cw.sites, HAUNTS[haunts_slot(DOINGS, rt)], stand_haunt_free, FREE_CTX);
 }
 
+// The tile creature `entry` of the list stands at in the part of day it is now: its haunt's when it has one (`haunted`), a Tuikis's place
+// when she keeps one; -1 for none.
+function part_stand(game, level, haunted, entry) {
+  const part = creatures_rt_part(game.spent, 0);
+  if (haunted === 1) return haunt_stand_at(game, level, part);
+  return round_has_places(WILD_SP[entry]) === 1 ? round_places_stand(game, level, WILD_ID[entry], -1, part) : -1;
+}
+
 // Where the creature `entry` of the list stands when the place is made, as y * TILE_KEY + x, or -1 when nowhere fits; its doings and haunts
 // are left in DOINGS and HAUNTS. At its haunt when it has one (no draw), else in the places a kind without one is put (spot_for).
 function spawn_spot(game, level, stream, entry, wild_n) {
   const kind = WILD_SP[entry];
   const haunted = (SP_FLAGS[kind] & SPF_ROUTINE) !== 0 ? haunts_drawn(game, level, WILD_ID[entry]) : haunts_none();
-  const at_haunt = haunted === 1 ? haunt_stand_at(game, level, creatures_rt_part(game.spent, 0)) : -1;
+  const at_haunt = part_stand(game, level, haunted, entry);
   if (at_haunt >= 0) return at_haunt;
   const own_n = own_areas(level.grid, kind);
   const mine = own_n > 0 ? OWN[mates_before(game, WILD_ID[entry], wild_n) % own_n] : NO_AREA;
