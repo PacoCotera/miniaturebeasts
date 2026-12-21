@@ -122,7 +122,7 @@ test('feed_name_sight: the first of a kind with no names on a walk is a row of t
   assert.deepEqual([g.book.kind[0], g.book.who[0]], [BOOK_KIND, 3]);
 });
 
-test('feed_name_sight: a Tuikis takes a Tuikis name and one Log row; no page counted, no sighting kept, no kind row', () => {
+test('feed_name_sight: a Tuikis takes a Tuikis name and one Log row; no page counted, her sighting kept once named, no kind row', () => {
   const g = game_at(20, 20);
   g.cell = 7;
   game_cr_add(g, cr_spec({ id: 8, sp: 1, x: 22, y: 20, drive: 100 }));
@@ -138,7 +138,7 @@ test('feed_name_sight: a Tuikis takes a Tuikis name and one Log row; no page cou
   assert.ok(TUIKIS_NAMES.includes(loika_name_of(g.night.name_no[9])));
   assert.notEqual(g.night.name_no[8], g.night.name_no[9]);
   assert.equal(g.pages, 0);
-  assert.equal(g.her.seen_cell[8], -1);
+  assert.equal(g.her.seen_cell[8], 7);
   assert.equal(g.book.count, 1, 'a herd of one kind in a place writes one row, the first one named');
   assert.deepEqual([g.book.kind[0], g.book.who[0]], [BOOK_MET, 8]);
 });

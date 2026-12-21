@@ -2,7 +2,8 @@
 // pod is. Run: node --test src/ui/herpage.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SP_UNTUVA } from '../data/species.mjs';
+import { SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
+import { WORD_HER_KIND_TUIKIS } from '../data/ease-words.mjs';
 import { ACT_LEFT, ACT_RIGHT, ACT_UP } from '../data/codes.mjs';
 import { HER_POD_BED, HER_POD_NONE, HER_HABIT_HELD } from '../data/her.mjs';
 import {
@@ -106,6 +107,11 @@ test("an Untuva's page draws her own picture, a Loika's page the Loika's", () =>
   rec.name_no = (SP_UNTUVA << 8) | 1;
   herpage_show(rec, 0);
   assert.equal(picture(), page_art.her_untuva.dsc);
+  rec.name_no = (SP_TUIKIS << 8) | 1;
+  const from = log.length;
+  herpage_show(rec, 0);
+  assert.equal(picture(), page_art.her_tuikis.dsc);
+  assert.ok(said_since(log, from).includes(WORD_HER_KIND_TUIKIS));
   rec.name_no = 1;
   herpage_show(rec, 0);
   assert.equal(picture(), page_art.her.dsc);

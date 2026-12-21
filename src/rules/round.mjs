@@ -6,13 +6,16 @@
 // Reads the level and the creature world; writes through state/ (night_round_set). A stop is 0 (morning), 1 (midday) or 2 (afternoon).
 import { ID_MAX } from '../data/night.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
-import { SP_FLAGS, SPF_ROUND } from '../data/species.mjs';
-import { ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN } from '../data/round.mjs';
+import { SP_FLAGS, SPF_ROUND, SPF_PLACES } from '../data/species.mjs';
+import { ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW } from '../data/round.mjs';
 import { game_here } from '../state/game.mjs';
 import { night_round_of, night_round_set } from '../state/night.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
 import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
+import { haunts_stand } from './haunts.mjs';
+import { sites_place, sites_place_of_part } from './sites.mjs';
+import { stand_haunt_free } from './stand.mjs';
 
 const NEIGHBOURS = 8;
 const NEAR_DX = [0, 1, 1, 1, 0, -1, -1, -1];
@@ -69,7 +72,7 @@ export function round_set_out(level, id, turn, stop) {
 // Does creature i keep a round that has its stop `stop` still to make: she keeps one, the stop is not made and her round is not over.
 export function round_open(game, i, stop) {
   const place = game_here(game);
-  if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUND) === 0 || place.cr_id[i] >= ID_MAX) return 0;
+  if ((SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) !== SPF_ROUND || place.cr_id[i] >= ID_MAX) return 0;
   return (night_round_of(game.night, place.cr_id[i]) & (ROUND_OVER | ROUND_EATING | (1 << stop))) === 0 ? 1 : 0;
 }
 
@@ -115,4 +118,39 @@ export function round_meal_end(game, i) {
 export function round_over(game, i) {
   const id = game_here(game).cr_id[i];
   night_round_set(game.night, id, night_round_of(game.night, id) | ROUND_OVER);
+}
+
+
+// ---------- the Tuikis's three places (rules/sites.mjs sites_place draws them) ----------
+// Does the kind keep three places of its own (the Tuikis).
+export function round_has_places(kind) {
+  return (SP_FLAGS[kind] & SPF_PLACES) !== 0 ? 1 : 0;
+}
+
+// Does creature i keep three places of her own (a Tuikis that is not a visitor).
+export function round_places_open(game, i) {
+  const place = game_here(game);
+  return round_has_places(place.cr_sp[i]) === 1 && place.cr_id[i] < ID_MAX ? 1 : 0;
+}
+
+const PLACE_AT = { x: [0], y: [0] };   // one place of hers as a one-site list, which haunts_stand takes
+const FREE_CTX = { game: null, lv: null, self: -1 };
+
+// Does the burrow of Tuikis i lie within `reach` tiles of where she stands: that is where she may settle and
+// glow outside a cave, as rules/settle.mjs asks of her.
+export function round_burrow_near(game, level, i, reach) {
+  if (round_places_open(game, i) === 0) return 0;
+  const place = game_here(game);
+  if (sites_place(level, place.cr_id[i], PLACE_BURROW, PLACE_AT) === 0) return 0;
+  return cheb(place.cr_x[i], place.cr_y[i], PLACE_AT.x[0], PLACE_AT.y[0]) <= reach ? 1 : 0;
+}
+
+// The tile creature `self` of the place (-1 for one not yet made) stands at for Tuikis `id`'s place of the part of day rt: the place's
+// own tile when it is free, else the nearest tile round it (haunts_stand); y * TILE_KEY + x, or -1 when she has no place or none is free.
+export function round_places_stand(game, level, id, self, rt) {
+  if (id >= ID_MAX || sites_place_of_part(level, id, rt, PLACE_AT) === 0) return -1;
+  FREE_CTX.game = game;
+  FREE_CTX.lv = level;
+  FREE_CTX.self = self;
+  return haunts_stand(PLACE_AT, 0, stand_haunt_free, FREE_CTX);
 }

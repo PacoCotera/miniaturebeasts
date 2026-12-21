@@ -14,3 +14,15 @@ export const ROUND_EAT_T = 4;       // actions she stands eating at a bush
 export const ROUND_SET_MIN = 5;     // she sets out this much light into the part, plus a draw below ROUND_SET_SPAN
 export const ROUND_SET_SPAN = 36;
 export const ROUND_PACE_EVERY = 2;  // she walks one tile every second action
+
+// The Tuikis's round (rules/round.mjs): three places of her own, one for each part of day, instead of the Untuva's stops. Her stones come
+// first (an outcrop of the place); her cup is the dew cup nearest them, and her burrow a free hole near them, else a hollow trunk or stone.
+export const PLACE_STONES = 0;
+export const PLACE_CUP = 1;        // where the place has no cup, her stones stand in for it
+export const PLACE_BURROW = 2;     // where the place has no hole nor hollow, her stones stand in for it
+// Her place of each part of day (data/creatures.mjs RT_DAWN .. RT_NIGHT): the cup at dawn and in the morning, the stones by day, and the
+// burrow at dusk, in the dusk's last light and at night.
+export const PLACE_OF_PART = [PLACE_CUP, PLACE_CUP, PLACE_STONES, PLACE_STONES, PLACE_BURROW, PLACE_BURROW, PLACE_BURROW];
+export const PLACE_CUP_REACH = 64;   // her cup is the nearest of the place, however far (a place is at most 64 tiles wide)
+export const PLACE_HOLE_REACH = 8;   // a hole is her burrow when it lies within this many tiles of her stones
+export const PLACE_NONE = -1;

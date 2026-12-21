@@ -4,7 +4,8 @@
 // closer or walks; from SETTLE_STAYS_AT counts it stays put, and from SETTLE_GLOW_AT it glows, which rules/moment.mjs ends with its
 // moment. A Tepor (SP_MOMENT warm) within a tile of a warm stone glows after WARM_GLOW_AT quiet actions in a row; his walking within
 // WARM_WALK_NEAR tiles breaks them. A kind whose moment is calm or warm settles once a place an expedition (moment_taken).
-// The Tuikis also settles outside a cave within SETTLE_HOLE_REACH tiles of a free hole (rules/dive.mjs hole_nearest).
+// The Tuikis also settles outside a cave within SETTLE_HOLE_REACH tiles of a free hole (rules/dive.mjs hole_nearest), and within a tile
+// of her burrow, which her round gives her anywhere (rules/round.mjs).
 // Not here, later: the partner's calm (one tile closer), the words of a settle.
 // Writes only through state/ (game_cr_state, game_cr_calm, game_cr_warm).
 import {
@@ -19,8 +20,10 @@ import { game_cr_state, game_cr_calm, game_cr_warm } from '../state/creature-tur
 import { cheb } from './cheb.mjs';
 import { moment_taken } from './moment.mjs';
 import { hole_nearest } from './dive.mjs';
+import { round_burrow_near } from './round.mjs';
 
 // The stone asked about: its place in the place's list, its number and 1 in a cave (state/pieces.mjs stone_warm).
+const SETTLE_BURROW_NEAR = 1;   // a Tuikis settles within this many tiles of her own burrow
 const STONE = { slot: 0, id: 0, cave: 0 };
 
 // May a kind whose settle is `code` settle where it stands, which is a burrow (`burrow` 1: a cave, or by a free hole) or in a fog bank
@@ -45,11 +48,13 @@ function warm_stone_near(game, level, i) {
   return 0;
 }
 
-// Can the creature burrow where it stands: in a cave, or outside one within SETTLE_HOLE_REACH tiles of a free hole (the hole is looked
-// for only for a kind whose settle is the burrow's).
+// Can the creature burrow where it stands: in a cave, or outside one within SETTLE_HOLE_REACH tiles of a free hole, or within a tile of
+// her own burrow (a Tuikis that keeps a round: rules/round.mjs). The hole and the burrow are looked for only for a kind
+// whose settle is the burrow's: the Tuikis.
 function can_burrow(game, level, i, code) {
   if (level.ground === GROUND_CAVE) return 1;
-  return code === SETTLE_BURROW && hole_nearest(game, level, i, SETTLE_HOLE_REACH) !== NO_HOLE ? 1 : 0;
+  if (code !== SETTLE_BURROW) return 0;
+  return hole_nearest(game, level, i, SETTLE_HOLE_REACH) !== NO_HOLE || round_burrow_near(game, level, i, SETTLE_BURROW_NEAR) === 1 ? 1 : 0;
 }
 
 // One quiet action of a creature that settles: counted when he stands far enough off and is not walking, else the count starts over.

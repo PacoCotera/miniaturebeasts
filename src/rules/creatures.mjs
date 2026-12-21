@@ -22,7 +22,7 @@ import {
 } from '../data/ease.mjs';
 import { MSG_EASE_SAY } from '../data/codes.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SP_PACE, SP_WANDER_BELOW, SP_LOIKA } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { game_note_say } from '../state/note-say.mjs';
@@ -41,7 +41,9 @@ import { stir_step } from './stir.mjs';
 import { beat_try, beat_ask_new } from './beat.mjs';
 import { calm_world } from './calm.mjs';
 import { seek_start } from './seek.mjs';
-import { round_open, round_bush, round_set_out, round_beside, round_stand, round_mark } from './round.mjs';
+import {
+  round_open, round_bush, round_set_out, round_beside, round_stand, round_mark, round_places_open, round_places_stand,
+} from './round.mjs';
 import { ROUND_PACE_EVERY, ROUND_EAT_T } from '../data/round.mjs';
 import { MSG_ROUND_EAT } from '../data/codes.mjs';
 import { moment_finish } from './moment.mjs';
@@ -308,12 +310,36 @@ function creature_round(game, level, i, rt) {
   return 1;
 }
 
+// Is a Tuikis that keeps places on her way to the tile she is bound for (not there yet).
+function places_walking(game, i) {
+  const place = game_here(game);
+  const target = place.cr_go_tile[i];
+  if (round_places_open(game, i) === 0 || place.cr_go_part[i] < 0 || target < 0) return 0;
+  return place.cr_x[i] !== target % TILE_KEY || place.cr_y[i] !== ((target / TILE_KEY) | 0) ? 1 : 0;
+}
+
+// The action of a Tuikis that keeps places: she walks SP_PACE tiles toward the stand of her place of the part of day (made once for the
+// part, as a routine's), and keeps still there. Returns 1 when her action is taken, 0 when she keeps no places.
+function creature_places(game, level, i, rt) {
+  const place = game_here(game);
+  if (round_places_open(game, i) === 0) return 0;
+  if (place.cr_go_part[i] !== rt) game_cr_go(game, i, rt, round_places_stand(game, level, place.cr_id[i], i, rt));
+  const target = place.cr_go_tile[i];
+  if (target < 0) return 0;
+  if (place.cr_x[i] !== target % TILE_KEY || place.cr_y[i] !== ((target / TILE_KEY) | 0)) {
+    path_step_toward(game, level, i, target, SP_PACE[place.cr_sp[i]]);
+    if (target % TILE_KEY !== place.cr_x[i]) game_cr_face(game, i, Math.sign((target % TILE_KEY) - place.cr_x[i]));
+  }
+  return 1;
+}
+
 // The action of a creature nothing else has taken (the last branch of the reference's creatureTick): an idle one settles or goes for fruit
 // and, when it does neither and is not settling, goes about its own: a routine kind by its haunts, any other by the idle step.
 function creature_idle(game, level, i, rt, step) {
   if (game_here(game).cr_st[i] === ST_IDLE && (settle_tick(game, level, i, WORLD) === 1 || seek_start(game, level, i, WORLD) === 1)) return;
   if (settle_stays(game, i) === 1) return;
-  if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUND) !== 0 && creature_round(game, level, i, rt) === 1) return;
+  if (creature_places(game, level, i, rt) === 1) return;
+  if ((SP_FLAGS[game_here(game).cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND && creature_round(game, level, i, rt) === 1) return;
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) !== 0) creature_routine(game, level, i, rt, step);
   else creature_wander(game, level, i);
 }
@@ -343,7 +369,7 @@ function stir_anchor(game, level, i, rt) {
 // tile her routine or her bolt gives her.
 function creature_stir(game, level, i, rt) {
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) === 0) {
-    if (round_target(game, level, i, rt) >= 0) return;   // she is on her way to a bush
+    if (round_target(game, level, i, rt) >= 0 || places_walking(game, i)) return;   // she is on her way to a bush or to her place
     stir_step(game, level, i, WORLD, STIR_KEPT);
     return;
   }

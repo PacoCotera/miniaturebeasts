@@ -100,8 +100,8 @@ test('the day\'s calm window: how it went and whether the drawn one came are kep
   assert.equal(g.night.calm_win[8], 0);
 });
 
-test('a named Untuva and a named Loika have a page; a named Tuikis has none', () => {
+test('a named Untuva, a named Loika and a named Tuikis have a page', () => {
   const g = game_new();
   for (const [id, kind] of [[1, 0], [2, 2], [3, 1]]) { g.night.named[id] = 1; g.night.name_no[id] = kind * 256 + 1; }
-  assert.deepEqual([1, 2, 3, 4].map((id) => night_has_page(g.night, id)), [1, 1, 0, 0]);
+  assert.deepEqual([1, 2, 3, 4].map((id) => night_has_page(g.night, id)), [1, 1, 1, 0]);
 });
