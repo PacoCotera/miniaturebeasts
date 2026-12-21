@@ -7,14 +7,14 @@
 import { ID_MAX } from '../data/night.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { SP_FLAGS, SPF_ROUND, SPF_PLACES } from '../data/species.mjs';
-import { ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW } from '../data/round.mjs';
+import { ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART } from '../data/round.mjs';
 import { game_here } from '../state/game.mjs';
 import { night_round_of, night_round_set } from '../state/night.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
 import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { haunts_stand } from './haunts.mjs';
-import { sites_place, sites_place_of_part } from './sites.mjs';
+import { sites_place } from './sites.mjs';
 import { stand_haunt_free } from './stand.mjs';
 
 const NEIGHBOURS = 8;
@@ -148,7 +148,7 @@ export function round_burrow_near(game, level, i, reach) {
 // The tile creature `self` of the place (-1 for one not yet made) stands at for Tuikis `id`'s place of the part of day rt: the place's
 // own tile when it is free, else the nearest tile round it (haunts_stand); y * TILE_KEY + x, or -1 when she has no place or none is free.
 export function round_places_stand(game, level, id, self, rt) {
-  if (id >= ID_MAX || sites_place_of_part(level, id, rt, PLACE_AT) === 0) return -1;
+  if (id >= ID_MAX || sites_place(level, id, PLACE_OF_PART[rt], PLACE_AT) === 0) return -1;
   FREE_CTX.game = game;
   FREE_CTX.lv = level;
   FREE_CTX.self = self;
