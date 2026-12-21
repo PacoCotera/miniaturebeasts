@@ -7,7 +7,7 @@ import { night_fall, night_dusk } from './night.mjs';
 import { scene_of, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { SITE_GROVE, SITE_OUTCROP } from '../data/creatures.mjs';
-import { PART_FROM, PART_DUSK, PART_NIGHT } from '../data/day.mjs';
+import { PART_FROM, PART_MORNING, PART_MIDDAY, PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { HOW_NIGHT } from '../data/night.mjs';
 import { MSG_DUSK_FED } from '../data/codes.mjs';
 import { game_set_pos, game_here } from '../state/game.mjs';
@@ -15,13 +15,15 @@ import { night_met_add, night_fed_clear } from '../state/night.mjs';
 import { night_dusk_fed } from '../ui/night-lines.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { cheb } from './cheb.mjs';
+import { MAP_W } from '../data/expedition.mjs';
+import { weather_band_set } from '../state/weather.mjs';
 
 const GROVE = [4, 8];
 const ID = 44;
 const NAME_NO = 256 + 3;   // the Tuikis table's third name
 
 // A place with her burrow (a hollow grove) at (4, 8) and a Tuikis (id 44) at dusk; he stands still 3 tiles from the grove.
-function scene() {
+function scene(outcrop = 1) {
   const s = scene_of(place_hand(24, 11));
   const sites = s.lv.cw.sites;
   const add = (kind, at, hollow) => {
@@ -32,7 +34,7 @@ function scene() {
     sites.id[sites.count] = sites.count;
     sites.count += 1;
   };
-  add(SITE_OUTCROP, [14, 4], 0);   // her stones; the grove is then her burrow
+  if (outcrop) add(SITE_OUTCROP, [14, 4], 0);   // her stones; the grove is then her burrow
   add(SITE_GROVE, GROVE, 1);
   s.g.roster.count = 1;
   s.g.roster.id[0] = ID;
@@ -117,4 +119,31 @@ test('the dusk line names her and says she settled', () => {
   assert.equal(s.g.note_kind[s.g.note_n - 1], MSG_DUSK_FED);
   const line = night_dusk_fed({ names: s.g.night.name_no, msg_a: ID, msg_b: 1 });
   assert.equal(line.includes(loika_name(s.g.night.name_no, ID) + ' settled for you today'), true);
+});
+
+test('a named Tuikis that settled in the morning keeps her round: her pod forms at her burrow', () => {
+  const s = scene(0);
+  night_met_add(s.g.night, ID, NAME_NO);
+  s.g.spent = PART_FROM[PART_MORNING] + 1;
+  s.pl.cr_x[s.i] = GROVE[0] + 1;
+  s.pl.cr_y[s.i] = GROVE[1];
+  game_set_pos(s.g, GROVE[0] + 4, GROVE[1]);
+  for (let k = 0; k < 60 && s.g.night.fed[ID] === 0; k++) tick(s);
+  assert.equal(s.g.night.fed[ID], 1, 'she settled in the morning');
+  game_set_pos(s.g, 20, 5);
+  for (let y = 0; y < 11; y++) s.lv.grid.shelter[y * s.lv.grid.width + 21] = 1;   // cover far from her burrow
+  weather_band_set(s.g.weather, (s.g.cell % MAP_W) - 1, 1, 0);
+  s.g.spent = PART_FROM[PART_MIDDAY];
+  for (let k = 0; k < 40; k++) tick(s);   // rain sends her to the cover
+  s.g.weather.band_on = 0;
+  for (let part = PART_MORNING; part <= PART_DUSK; part++) {
+    s.g.spent = PART_FROM[part] + 1;
+    for (let k = 0; k < 80; k++) tick(s);
+  
+  }
+  assert.ok(cheb(s.pl.cr_x[s.i], s.pl.cr_y[s.i], GROVE[0], GROVE[1]) <= 1, 'she lies at her burrow at dusk');
+  nightfall(s);
+  const pod = game_here(s.g).pod;
+  assert.equal(pod.count, 1);
+  assert.ok(cheb(pod.x[0], pod.y[0], GROVE[0], GROVE[1]) <= 1, 'her pod is at her burrow');
 });
