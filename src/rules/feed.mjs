@@ -53,8 +53,12 @@ function drawn_clear(game, pl, i) {
   return pl.cr_hide[i] === 0 && camera_shown_has(game, pl.cr_x[i], pl.cr_y[i]) === 1 && game_seen_at(game, pl.cr_x[i], pl.cr_y[i]) === 1;
 }
 
-// The kinds whose last sighting is kept for a page: those with a routine or a round.
-const PAGED = SPF_ROUTINE | SPF_ROUND;
+// The last sighting is kept for a kind with a routine, and for a kind with a round only once she is named (she has a page then).
+function sighting_kept(game, pl, i) {
+  const flags = SP_FLAGS[pl.cr_sp[i]];
+  if ((flags & SPF_ROUTINE) !== 0) return 1;
+  return (flags & SPF_ROUND) !== 0 && pl.cr_id[i] < ID_MAX && game.night.named[pl.cr_id[i]] === 1 ? 1 : 0;
+}
 
 // The reference's nameSeen: creature `i` is on the screen (not `away`) and in sight.
 function in_sight(game, pl, i) {
@@ -77,7 +81,7 @@ export function feed_sees(game, id) {
 export function feed_note_stepped(game) {
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
-    if (in_sight(game, pl, i) && (SP_FLAGS[pl.cr_sp[i]] & PAGED) !== 0 && pl.cr_hide[i] === 0) {
+    if (in_sight(game, pl, i) && sighting_kept(game, pl, i) === 1 && pl.cr_hide[i] === 0) {
       her_seen_put(game.her, pl.cr_id[i], game.cell, game.days, pl.cr_y[i] * 256 + pl.cr_x[i]);
     }
   }
@@ -123,10 +127,13 @@ export function feed_name_sight(game, realm) {
     if (!in_sight(game, pl, i)) continue;
     if (pl.cr_hide[i] === 0) game_kinds_put(game, game.slot, pl.cr_sp[i]);   // the map says the place has had her kind in it
     // :3385; a hiding one is not seen
-    if (pl.cr_hide[i] === 0 && (SP_FLAGS[pl.cr_sp[i]] & PAGED) !== 0) {
+    if (pl.cr_hide[i] === 0 && (SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) !== 0) {
       her_seen_put(game.her, pl.cr_id[i], game.cell, game.days, pl.cr_y[i] * 256 + pl.cr_x[i]);
     }
     name_one(game, realm, i);
+    if (pl.cr_hide[i] === 0 && (SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) === 0 && sighting_kept(game, pl, i) === 1) {
+      her_seen_put(game.her, pl.cr_id[i], game.cell, game.days, pl.cr_y[i] * 256 + pl.cr_x[i]);
+    }
   }
   forget_gone(game);
 }

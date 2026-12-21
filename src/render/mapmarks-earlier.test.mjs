@@ -109,3 +109,10 @@ test('a kind far along the table, the Azkon\'s 6, has her own mini on the map, b
   game.place[FLAG].kinds = 1 << 6;
   assert.equal(at(draw(loaded_with_art, game, MAP_SIZE_REACH), LEFT + 6, TOP + 6), fade[MINI_COLOUR + 2], 'and among the kinds of a place');
 });
+
+test('a named one of another kind seen today stands as her kind\'s mini, not the Loika\'s seen-today piece', () => {
+  const [x, y] = centre(MAP_SIZE_REACH);
+  const game = game_with(1, 8, 8);
+  game.night.name_no[ID] = 1 * 256 + 1;
+  assert.equal(at(draw(loaded_with_art, game, MAP_SIZE_REACH), x, y), fade[MINI_COLOUR]);
+});
