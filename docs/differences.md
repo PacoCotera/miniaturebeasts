@@ -271,3 +271,17 @@ bug-41 fell from 65 to 61 (design ruling, PR 1240 round 3): a visitor Untuva fro
 no round, so her round presses are gone.
 Every newly differing press is a round (an Untuva on her round), a look (the Call rider: watch, not alert) or a knock-on (a Loika's way
 changed by an Untuva standing elsewhere); none is another kind moved by a draw.
+
+## The Tuikis keeps three places by the part of day (tuikis-round-t2-1)
+(OWNER 2026-12-19 16:0x, the Tuikis life page, her round.) **The reference's** Tuikis wanders. **The rewrite's** Tuikis keeps three places
+of her own by the part of day, drawn from the seed, her id and the place (`sites_place`): her cup at dawn and in the morning (the dew cup
+nearest her stones; where the place has none, her stones), her stones (an outcrop) at midday and in the afternoon, and her burrow at dusk
+and at night (a free hole within 8 tiles of her stones, else a hollow trunk or stone, else her stones). She walks one tile an action. A
+place with no outcrop gives her no places and she wanders as before. Her burrow counts as a burrow for her settle (within one tile), so she
+settles and glows beside it anywhere, not only beside a hole or in a cave. A named Tuikis has her page, with her own picture and "a wild
+Tuikis" (design ruling, tuikis-round-t2-1).
+The creature ratchet (`parity/baseline-creatures.json`) rose on 2026-12-21 because a Tuikis keeps her places by day (pre-ruled by design:
+accepted only when every rising replay has a Tuikis in the place by day, and each of the nine does). Replay
+by replay: bug-03 26 to 106; bug-04 126 to 136; bug-05 122 to 146; bug-06 0 to 21; bug-12 0 to 117; bug-35 35 to 40; bug-38 0 to 147;
+bug-53 87 to 92; loop-03 0 to 66; the total 4189 against 3714. Presses with a Tuikis in the place (all by day, light under 500): bug-03 80,
+bug-04 11, bug-05 25, bug-06 21, bug-12 117, bug-35 38, bug-38 150, bug-53 6, loop-03 93. No replay fell.
