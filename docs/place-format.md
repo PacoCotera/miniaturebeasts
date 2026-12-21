@@ -89,7 +89,7 @@ The `sides` codes (`tools/bake-creatures.mjs` `SIDE_ANSWERS`; a bake stops on an
 | Code | The page answers | Kind |
 | --- | --- | --- |
 | 0 | nothing (open) | open |
-| 1 | `More land · opens as you explore` (the map's edge with a region beyond) | range |
+| 1 | `More land · opens as you explore` (the map's edge with a region beyond); also any answer ending `· start an expedition there`, the side of a land other than the Meadows toward a land already open (`the Meadows · start an expedition there`): the game reads which land lies beyond from the slot | range |
 | 2 | `Wide water · no way across` (the realm's coast) | closed |
 | 3 | `High cliffs · no way past` | closed |
 | 4 | `Cliff · too steep ...` (a cliff edge the walk grids do not cross; the tail, stairs seen, is play state and not kept) | closed |

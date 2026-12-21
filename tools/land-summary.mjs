@@ -1,14 +1,22 @@
 // Sums what tools/bake-all.mjs wrote under baked/land/<version>/seeds/ into baked/land-summary.json (committed: the land itself is not, it
 // is made again by tools/bake-all.sh): seeds, cells, bytes raw and
 // gzip, what was not made, and one hash over every file, so a bake made again can be told to be the same land.
-//   node tools/land-summary.mjs [--check]     --check compares the folder with the summary written
+//   node tools/land-summary.mjs [--check] | --lands [...]     --check compares the folder with the summary written
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { SET_SEEDS, SET_LAND_VERSION } from '../src/data/sets.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const dir = join(ROOT, 'baked', 'land', SET_LAND_VERSION, 'seeds');
+const BAKED = process.env.MB_LAND_ROOT || join(ROOT, 'baked');
+// --lands [seed:across,down ...] [--ring1 <biome>]: one line a land kept beside a seed's Meadows (lands/<across>-<down>/), and the
+//   totals; writes nothing
+if (process.argv.includes('--lands')) {
+  const { lands_summary } = await import('./land-summary-lands.mjs');
+  lands_summary(BAKED, process.argv.slice(2).filter((arg) => arg !== '--lands'));
+  process.exit(process.exitCode || 0);
+}
+const dir = join(BAKED, 'land', SET_LAND_VERSION, 'seeds');
 const tree = createHash('sha256');
 const sum = { format: 1, version: SET_LAND_VERSION, reference: 'f901589',   // fits: the places' grid.fits, summed (tools/bake-all.mjs)
  seeds: SET_SEEDS.length, cells: 0, baked: 0, rawBytes: 0, gzipBytes: 0,
@@ -35,7 +43,7 @@ for (const seed of SET_SEEDS) {
   sum.perSeed.push({ seed: seed, baked: st.baked, rawBytes: st.rawBytes, gzipBytes: st.gzipBytes, fits: st.fits, ms: st.ms });
 }
 sum.treeSha256 = tree.digest('hex');
-const file = join(ROOT, 'baked', 'land-summary.json');
+const file = join(BAKED, 'land-summary.json');
 if (process.argv.includes('--check')) {
   const want = JSON.parse(readFileSync(file, 'utf8'));
   const same = want.treeSha256 === sum.treeSha256 && want.baked === sum.baked;

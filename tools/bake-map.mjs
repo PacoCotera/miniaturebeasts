@@ -4,12 +4,13 @@
 // props and crowns) in the day's clear light with no fruit, stone, pod or creature,
 // reduced to the three levels (land/map-shrink.mjs), and packed (land/map-pack.mjs) with its landmark and the landmark's name. The flag
 // stands where the place's spawn point is; every place is told. A cell with no place has a picture of no bytes.
-//   node tools/bake-map.mjs [--check] [seed ...]     no seeds: all the set's seeds; --check bakes
+//   node tools/bake-map.mjs [--check] [seed[:across,down] ...] [--slot across,down] [--ring1 <biome>]     no seeds: all the set's seeds
+//   (tools/land-slot.mjs); --check bakes
 //   again and compares with the file that is there
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { SET_SEEDS, SET_LAND_VERSION } from '../src/data/sets.mjs';
+import { land_dir, land_targets } from './land-slot.mjs';
 import { APRON, TILE, VIEW_W } from '../src/data/walk.mjs';
 import { place_new, place_view, PLACE_VIEW_OK } from '../src/store/place.mjs';
 import { tiles_load } from '../src/store/tiles.mjs';
@@ -103,8 +104,8 @@ function landmark_read(dir, id) {
 }
 
 // One seed's map.bin: the bytes (a view into the context's file record, good until the next seed) and the figures of the bake.
-export function bake_seed(ctx, seed) {
-  const dir = join(BAKED, 'land', SET_LAND_VERSION, 'seeds', String(seed));
+export function bake_seed(ctx, seed, slot) {
+  const dir = land_dir(BAKED, seed, slot);
   const man = json(join(dir, 'creatures.json'));
   const ids = new Array(MAPFILE_CELLS).fill(null);
   for (const id of Object.keys(man.places)) ids[man.places[id].cell] = id;
@@ -124,13 +125,12 @@ export function bake_seed(ctx, seed) {
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const args = process.argv.slice(2);
   const check = args.includes('--check');
-  const given = args.filter((argument) => argument !== '--check').map(Number);
-  const seeds = given.length > 0 ? given : SET_SEEDS;
+  const { targets: seeds } = land_targets(args.filter((argument) => argument !== '--check'));
   const ctx = context_make();
   let stale = 0, total = 0, smallest = Infinity, biggest = 0, largest = 0;
   const started = performance.now();
-  for (const seed of seeds) {
-    const result = bake_seed(ctx, seed);
+  for (const { seed, slot } of seeds) {
+    const result = bake_seed(ctx, seed, slot);
     total += result.bytes.length;
     smallest = Math.min(smallest, result.bytes.length);
     biggest = Math.max(biggest, result.bytes.length);

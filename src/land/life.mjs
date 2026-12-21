@@ -208,7 +208,7 @@ export function land_lifes_new() {
 }
 
 // hash(seed, 'gen7', 'life', ax, ay): the seed of a region's life.
-function life_base(seed, ax, ay) {
+export function life_base(seed, ax, ay) {
   return dice_end(dice_int(dice_int(dice_str(dice_str(dice_int(dice_start(), seed), 'gen7'), 'life'), ax), ay));
 }
 

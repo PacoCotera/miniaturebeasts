@@ -17,13 +17,15 @@
 //   cells of start i; sides[cell * 4 + side] the codes of SIDE_ANSWERS below.
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
+import { HOME_SLOT, is_home, slot_biome_word } from './land-slot.mjs';
 
 const CELLS = 320;
 const SIDE_DIRS = ['up', 'down', 'left', 'right'];
 
 // What crossReason(cell, dir, true) answers for a side with every neighbour in range and no mibi along, and the code the
 // manifest's `sides` holds for it (docs/place-format.md).
-// Codes 0 open; 1 the map's edge with more land beyond (the page's 'range' kind); 2-6 closed; 7-9 gates. An answer not listed stops
+// Codes 0 open; 1 the map's edge with more land beyond (the page's 'range' kind; also the side toward a land already open, below); 2-6
+//   closed; 7-9 gates. An answer not listed stops
 // the bake. A cliff answer's tail (stairs seen) is
 // play state, so it is read by its start.
 export const SIDE_ANSWERS = [
@@ -42,7 +44,13 @@ export const SIDE_ANSWERS = [
 // open, the range and the gate codes are ways in.
 export const CLOSED_CODES = [2, 3, 4, 5, 6];
 
+// The side toward a land already open: the page names it ("the Meadows · start an expedition there"), and the game reads which land
+//   lies beyond from
+// the slot, so it is the same code as more land: 1.
+const OPEN_BEYOND = 'start an expedition there';
+
 export function side_code(answer) {
+  if (answer !== null && answer.endsWith(OPEN_BEYOND)) return 1;
   for (const [code, text] of SIDE_ANSWERS) {
     if (text === null ? answer === null : (code === 4 ? answer !== null && answer.startsWith(text) : answer === text)) return code;
   }
@@ -54,9 +62,21 @@ export async function open_page(tree) {
   return () => harness.makePage({ console: 'silent' });
 }
 
-export function page_answers(make_page, seed) {
+// The land at `slot` of the realm of the seed: for a slot other than the centre the page has no door, so the land is put on its region
+//   list (the record
+// of a region of the biome fells, as a new game makes one) and mounted before the questions (lands-way-in-arch-1 trial-sides.mjs).
+export function page_answers(make_page, seed, slot = HOME_SLOT) {
   const page = make_page();
-  page.run(`newWorld(${seed}); startExpedition('weather', G.spawns[0]); S.exp.range = 99;`);
+  page.run(`newWorld(${seed});`);
+  if (!is_home(slot)) {
+    const biome = slot_biome_word(seed, slot);
+    page.run(`S.regions.push({ id: 'g2', n: 2, kind: 'home', biome: '${biome}', slot: [${slot[0]}, ${slot[1]}], ev: null, name: null,
+      seed: S.regions[0].seed, gen: 7, opened: 0, openedTurn: 0, turnSeen: S.turn, closes: null, closed: false, exploredN: 0, seenN: 0,
+      map: { seen: { rev: new Array(320).fill(0), been: new Array(320).fill(0), into: new Array(320).fill(0), walked: {}, tile: {} },
+        signs: {}, pins: [], cells: {}, pods: [], cr: [], opened: {}, lastStorm: null } });
+    mountRegion('g2');`);
+  }
+  page.run(`startExpedition('weather', G.spawns[0]); S.exp.range = 99;`);
   const reach = JSON.parse(page.run(`JSON.stringify((() => {
     const out = { starts: G.spawns.slice(), range: tierOf(S.tier).range, reach: [], named: [] };
     for (const c of out.starts) {

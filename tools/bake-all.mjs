@@ -1,6 +1,9 @@
 // Bakes every cell of one seed's realm by the land maker's port, into the folder the page fetches places from on
 // demand (docs/place-format.md, "The land folder").
-//   node tools/bake-all.mjs --seed N --ref <reference tree> [--out baked/land/<version>/seeds/N]
+//   node tools/bake-all.mjs --seed N --ref <reference tree> [--slot across,down] [--out baked/land/<version>/seeds/N]
+// --slot names the land of the realm to bake (default the centre, the Meadows [2,2]); a land of another slot is kept in
+//   lands/<across>-<down>/ of the
+// seed's folder (tools/land-slot.mjs).
 // Writes <out>/places/<id>.json (one file a cell), <out>/realm.json and <out>/creatures.json (the seed's page files, made by the port:
 // parity/bake-realm.mjs, tools/bake-creatures.mjs) and
 // <out>/stats.json. A cell the maker does not make as a place is listed in stats.json, never skipped silently. roam.json is made by
@@ -19,22 +22,24 @@ import { realm_new, realm_text } from '../parity/bake-realm.mjs';
 import { roam_new, roam_rows } from './bake-roam.mjs';
 import { rows_of_places, creatures_text } from './bake-creatures.mjs';
 import { open_page, page_answers } from './bake-page-ref.mjs';
-import { SET_LAND_VERSION } from '../src/data/sets.mjs';
+import { HOME_SLOT, is_home, land_dir, slot_of } from './land-slot.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
+const BAKED = process.env.MB_LAND_ROOT || join(ROOT, 'baked');
 const MAP_CELLS = 320;   // the realm is 16 x 20 cells (src/data/expedition.mjs)
 
 function args(argv) {
-  const options = { seed: 0, ref: '', out: '' };
+  const options = { seed: 0, ref: '', out: '', slot: HOME_SLOT };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--seed') options.seed = Number(argv[++i]);
     else if (argv[i] === '--ref') options.ref = argv[++i];
     else if (argv[i] === '--out') options.out = argv[++i];
+    else if (argv[i] === '--slot') options.slot = slot_of(argv[++i]);
     else throw new Error('unknown argument ' + argv[i]);
   }
   if (!(options.seed > 0) || !options.ref)
     throw new Error('--seed N and --ref <reference tree> are needed (the page still answers the reach of a start and the sides of a cell)');
-  if (!options.out) options.out = join(ROOT, 'baked', 'land', SET_LAND_VERSION, 'seeds', String(options.seed));
+  if (!options.out) options.out = land_dir(BAKED, options.seed, options.slot);
   return options;
 }
 
@@ -54,7 +59,7 @@ for (let cell = 0; cell < MAP_CELLS; cell++) {
   let place;
   let text;
   try {
-    place = bakePlace(env, options.seed, cell);
+    place = bakePlace(env, options.seed, cell, options.slot);
     text = placeFile(place);
   } catch (error) {
     failed.push({ cell: cell, why: String(error.message).slice(0, 120) });
@@ -76,13 +81,14 @@ for (let cell = 0; cell < MAP_CELLS; cell++) {
 
 // The seed's page files: the context holds the seed (the first place made it; a seed with no place has it made here).
 if (env.E.C.seed !== options.seed) land_ctx(options.seed, env.E.C);
-const answers = page_answers(await open_page(options.ref), options.seed);
-writeFileSync(join(options.out, 'realm.json'), realm_text(env.E.C, options.seed, realm_new(), answers));
+const answers = page_answers(await open_page(options.ref), options.seed, options.slot);
+writeFileSync(join(options.out, 'realm.json'), realm_text(env.E.C, options.seed, realm_new(), answers, options.slot));
 writeFileSync(join(options.out, 'creatures.json'), creatures_text(options.seed, rows_of_places(made, roam_rows(env.E.C, options.seed,
-  roam_new()), answers)));
+  roam_new(), options.slot), answers)));
 writeFileSync(join(options.out, 'stats.json'),
   JSON.stringify({ seed: options.seed, cells: MAP_CELLS, baked: baked, failed: failed, rawBytes: raw, gzipBytes: zipped, fits: fit,
   ms: Date.now() - t0 }) + '\n');
 const megabytes = process.memoryUsage().rss >> 20;
-console.log('seed ' + options.seed + ': ' + baked + ' of ' + MAP_CELLS + ' cells, ' + raw + ' bytes (' + zipped + ' gzip), ' + failed.length
-  + ' not made, ' + (Date.now() - t0) + ' ms, rss ' + megabytes + ' MB');
+const land_word = is_home(options.slot) ? '' : ' land ' + options.slot.join('-');
+console.log('seed ' + options.seed + land_word + ': ' + baked + ' of ' + MAP_CELLS + ' cells, ' + raw + ' bytes (' + zipped + ' gzip), '
+  + failed.length + ' not made, ' + (Date.now() - t0) + ' ms, rss ' + megabytes + ' MB');
