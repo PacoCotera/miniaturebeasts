@@ -5,7 +5,7 @@
 // state/. Her ease and hearing are rules/ease.mjs and her habits rules/habit.mjs, not here.
 import { EV_FED, MSG_FED, MSG_BRING_FRUIT } from '../data/codes.mjs';
 import { EAT_ACTIONS } from '../data/night.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_NAMED } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_NAMED } from '../data/species.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
 import {
   game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment, game_here, game_seen_at, game_set_msg, game_kinds_put,
@@ -53,6 +53,9 @@ function drawn_clear(game, pl, i) {
   return pl.cr_hide[i] === 0 && camera_shown_has(game, pl.cr_x[i], pl.cr_y[i]) === 1 && game_seen_at(game, pl.cr_x[i], pl.cr_y[i]) === 1;
 }
 
+// The kinds whose last sighting is kept for a page: those with a routine or a round.
+const PAGED = SPF_ROUTINE | SPF_ROUND;
+
 // The reference's nameSeen: creature `i` is on the screen (not `away`) and in sight.
 function in_sight(game, pl, i) {
   return sight_on_screen(game, pl.cr_x[i], pl.cr_y[i]) === 1 && sight_reaches(game, pl.cr_x[i], pl.cr_y[i]) === 1;
@@ -74,7 +77,7 @@ export function feed_sees(game, id) {
 export function feed_note_stepped(game) {
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
-    if (in_sight(game, pl, i) && (SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) !== 0 && pl.cr_hide[i] === 0) {
+    if (in_sight(game, pl, i) && (SP_FLAGS[pl.cr_sp[i]] & PAGED) !== 0 && pl.cr_hide[i] === 0) {
       her_seen_put(game.her, pl.cr_id[i], game.cell, game.days, pl.cr_y[i] * 256 + pl.cr_x[i]);
     }
   }
@@ -120,7 +123,7 @@ export function feed_name_sight(game, realm) {
     if (!in_sight(game, pl, i)) continue;
     if (pl.cr_hide[i] === 0) game_kinds_put(game, game.slot, pl.cr_sp[i]);   // the map says the place has had her kind in it
     // :3385; a hiding one is not seen
-    if (pl.cr_hide[i] === 0 && (SP_FLAGS[pl.cr_sp[i]] & SPF_ROUTINE) !== 0) {
+    if (pl.cr_hide[i] === 0 && (SP_FLAGS[pl.cr_sp[i]] & PAGED) !== 0) {
       her_seen_put(game.her, pl.cr_id[i], game.cell, game.days, pl.cr_y[i] * 256 + pl.cr_x[i]);
     }
     name_one(game, realm, i);

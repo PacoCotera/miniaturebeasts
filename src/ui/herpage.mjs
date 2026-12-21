@@ -2,7 +2,7 @@
 // paper page the faces share (ui/topbar.mjs, ui/case-tabs.mjs, data/log.mjs), her name and kind, her picture, when and where
 // she was met, her state and her pod. It lies over the whole screen. The screen's own state (open, which Loika) and its objects
 // are here; it reads the record rules/her.mjs fills and writes nothing in the game. Only LVGL's own calls, from api.json.
-import { night_is_routine } from '../state/night.mjs';
+import { night_has_page } from '../state/night.mjs';
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, LINE_H } from '../data/walk.mjs';
 import { ACT_LEFT, ACT_RIGHT, ACT_UP, ACT_DOWN } from '../data/codes.mjs';
@@ -20,7 +20,7 @@ import {
   HER_POD_NONE, HER_POD_BED, HER_POD_CASE,
 } from '../data/her.mjs';
 import {
-  WORD_HER_KIND, WORD_HER_COUNT, WORD_HER_IN_CASE, WORD_HER_POD, WORD_HER_POD_BED,
+  WORD_HER_KINDS, WORD_HER_COUNT, WORD_HER_IN_CASE, WORD_HER_POD, WORD_HER_POD_BED,
   WORD_HER_HOME, WORD_HER_OTHERS, WORD_HER_BACK, WORD_HER_KEEPS,
 } from '../data/her-words.mjs';
 import { WORD_FIND_HER } from '../data/map-words.mjs';
@@ -155,17 +155,17 @@ export function herpage_id() {
   return state.id;
 }
 
-// The Loika met after (dir 1) or before (dir -1) this one, round (only kinds with a routine have a page); herself when she is alone.
+// The Loika met after (dir 1) or before (dir -1) this one, round (only kinds with a routine or a round have a page); herself when she is alone.
 function other(game, id, dir) {
   const night = game.night;
   const met = [];
-  for (let i = 0; i < night.met_n; i++) if (night_is_routine(night, night.met_id[i]) === 1) met.push(night.met_id[i]);
+  for (let i = 0; i < night.met_n; i++) if (night_has_page(night, night.met_id[i]) === 1) met.push(night.met_id[i]);
   const at = Math.max(0, met.indexOf(id));
   if (met.length < 2) return id;
   return met[(at + (dir > 0 ? 1 : met.length - 1)) % met.length];
 }
 
-// The pad on her page: ◀ ▶ turn to the other Loikas met (when more than one is). Returns 1 when the page turned.
+// The pad on her page: ◀ ▶ turn to the other named ones met (when more than one is). Returns 1 when the page turned.
 export function herpage_key(game, action) {
   if (action !== ACT_LEFT && action !== ACT_RIGHT) return 0;
   const to = other(game, state.id, action === ACT_RIGHT ? 1 : -1);
@@ -226,8 +226,8 @@ function bar_show(part) {
 }
 
 // Her kind beside her name, or under it where the name is long. Returns where the text column starts.
-function kind_show(name, room) {
-  const kind = type_clean(WORD_HER_KIND);
+function kind_show(rec, name, room) {
+  const kind = type_clean(WORD_HER_KINDS[rec.name_no >> 8]);
   const kx = HER_NAME_X + type_w(name, 0, 3) + HER_KIND_GAP;
   const beside = kx + type_w(kind, 0) <= room;
   put(ui.kind, kind, beside ? kx : HER_TEXT_X, beside ? HER_KIND_Y : HER_TEXT_Y);
@@ -334,7 +334,7 @@ export function herpage_show(rec, part) {
   const name = type_clean(loika_name_of(rec.name_no));
   put(ui.name, type_clip(name, room.name, 3), HER_NAME_X, HER_NAME_Y);
   put_right(ui.count, many ? rec.at + WORD_HER_COUNT + rec.met_count : '', HER_COUNT_X, room.count_y);
-  const y = text_show(rec, kind_show(name, room.kind));
+  const y = text_show(rec, kind_show(rec, name, room.kind));
   const below = Math.max(HER_POD_MIN_Y, y + HER_POD_GAP);   // never above y 214, under her picture
   keeps_show(rec, young_show(rec, pod_show(rec, her_block_show(rec, below))));
   line_show(ui.row, foot_words(rec, many));

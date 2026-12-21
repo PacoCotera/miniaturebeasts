@@ -5,7 +5,7 @@ import { game_new, game_set_cell, game_light_spend } from './game.mjs';
 import { weather_bank_set } from './weather.mjs';
 import {
   sight_d2, sight_call_reach, night_is_named, night_met_add, night_fed_add, night_fed_of, night_sleep_set, night_sleep_of, night_calm_of,
-  night_calm_set, night_calm_came, night_calm_clear,
+  night_calm_set, night_calm_came, night_calm_clear, night_has_page,
 } from './night.mjs';
 import { DAY_LOST, DAY_NONE, CW_NONE, CW_BUSY, CW_DRAWN, CW_CAME } from '../data/habit.mjs';
 import { SIGHT_NIGHT_SQ, ID_MAX, VISITOR_ID_BASE } from '../data/night.mjs';
@@ -98,4 +98,10 @@ test('the day\'s calm window: how it went and whether the drawn one came are kep
   assert.equal(g.night.calm_win[8], CW_DRAWN | CW_CAME);
   night_calm_clear(g.night);
   assert.equal(g.night.calm_win[8], 0);
+});
+
+test('a named Untuva and a named Loika have a page; a named Tuikis has none', () => {
+  const g = game_new();
+  for (const [id, kind] of [[1, 0], [2, 2], [3, 1]]) { g.night.named[id] = 1; g.night.name_no[id] = kind * 256 + 1; }
+  assert.deepEqual([1, 2, 3, 4].map((id) => night_has_page(g.night, id)), [1, 1, 0, 0]);
 });
