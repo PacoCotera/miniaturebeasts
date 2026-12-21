@@ -39,11 +39,7 @@ export function probeart_load(bytes) {
     out.paw = pack_pic_of(pack, PROBE_ENTRY_PAW, PROBE_PAW_SIZE, PROBE_PAW_SIZE);
     if (out.paw === null) out.err = PACK_ERR_PICTURE;
   }
-  if (out.err === PACK_OK) out.err = haunts_load(pack, out.haunt);
-  if (out.err === PACK_OK) {
-    out.her_untuva = piece_bgra(pack, PROBE_ENTRY_HER_UNTUVA, PROBE_HER_W, PROBE_HER_H);
-    if (out.her_untuva === null) out.err = PACK_ERR_PICTURE;
-  }
+  if (out.err === PACK_OK) out.err = haunts_load(pack, out.haunt) || her_untuva_load(pack, out);
   return out;
 }
 
@@ -55,4 +51,10 @@ function haunts_load(pack, haunt) {
     haunt.push(place);
   }
   return PACK_OK;
+}
+
+// An Untuva's page picture into `out`; a code when it is no picture of its size.
+function her_untuva_load(pack, out) {
+  out.her_untuva = piece_bgra(pack, PROBE_ENTRY_HER_UNTUVA, PROBE_HER_W, PROBE_HER_H);
+  return out.her_untuva === null ? PACK_ERR_PICTURE : PACK_OK;
 }
