@@ -13,32 +13,31 @@ export const MAPPIECE_ARROW_E_20 = 9;        // the storm's heading in the bolt'
 export const MAPPIECE_ARROW_W_20 = 10;       // the same turned, the tail on the right
 export const MAPPIECE_LOIKA_SEEN_20 = 11;    // a Loika last seen today, on her tile
 export const MAPPIECE_LOIKA_SEEN_40 = 12;
-export const MAPPIECE_TRACKS_20 = 13;
-export const MAPPIECE_TRODDEN_20 = 14;       // a dot of the trodden line
-export const MAPPIECE_TRODDEN_40 = 15;
-export const MAPPIECE_BED_20 = 16;          // a fed Loika's bed (her straw nest seen from above)
-export const MAPPIECE_BED_40 = 17;
-export const MAPPIECE_CORNER_20 = 18;      // the target's four corner marks: top left, top right, bottom left, bottom right
-export const MAPPIECE_DOT_WAY_20 = 22;      // a dot of the way to the target
-export const MAPPIECE_WAY_ARROW_20 = 23;    // the way's arrows, eight, clockwise from north (the WAY_* codes, less "close by")
-export const MAPPIECE_CORNER_40 = 31;       // the same set at the close size, which draws no way yet
-export const MAPPIECE_DOT_WAY_40 = 35;
-export const MAPPIECE_WAY_ARROW_40 = 36;
-export const MAPPIECE_KEEPS_20 = 44;        // where a named Loika keeps by day: a ring of dots on the haunt's tile
-export const MAPPIECE_KEEPS_40 = 45;
-export const MAPPIECE_BED_PIP_6 = 46;       // her bed at the whole land, standing in the place's mark row in place of the bed piece
-export const MAPPIECE_BEAT_20 = 47;        // a pod not found yet, the slow beat (the pixel desk's sign_beat, signed)
-export const MAPPIECE_BEAT_40 = 48;
-export const MAPPIECE_BOLT_20 = 49;        // a stone holding a storm charge (sign_bolt, signed)
-export const MAPPIECE_BOLT_40 = 50;
-export const MAPPIECE_MARK_20 = 51;        // his own marks, a 20 and a 40 px piece of each shape in the order of the MARK_* codes
-export const MAPPIECE_MARK_40 = 52;         // the first of them; the next shape's pair is two on
+export const MAPPIECE_TRODDEN_20 = 13;       // a dot of the trodden line
+export const MAPPIECE_TRODDEN_40 = 14;
+export const MAPPIECE_BED_20 = 15;          // a fed Loika's bed (her straw nest seen from above)
+export const MAPPIECE_BED_40 = 16;
+export const MAPPIECE_CORNER_20 = 17;      // the target's four corner marks: top left, top right, bottom left, bottom right
+export const MAPPIECE_DOT_WAY_20 = 21;      // a dot of the way to the target
+export const MAPPIECE_WAY_ARROW_20 = 22;    // the way's arrows, eight, clockwise from north (the WAY_* codes, less "close by")
+export const MAPPIECE_CORNER_40 = 30;       // the same set at the close size, which draws no way yet
+export const MAPPIECE_DOT_WAY_40 = 34;
+export const MAPPIECE_WAY_ARROW_40 = 35;
+export const MAPPIECE_KEEPS_20 = 43;        // where a named Loika keeps by day: a ring of dots on the haunt's tile
+export const MAPPIECE_KEEPS_40 = 44;
+export const MAPPIECE_BED_PIP_6 = 45;       // her bed at the whole land, standing in the place's mark row in place of the bed piece
+export const MAPPIECE_BEAT_20 = 46;        // a pod not found yet, the slow beat (the pixel desk's sign_beat, signed)
+export const MAPPIECE_BEAT_40 = 47;
+export const MAPPIECE_BOLT_20 = 48;        // a stone holding a storm charge (sign_bolt, signed)
+export const MAPPIECE_BOLT_40 = 49;
+export const MAPPIECE_MARK_20 = 50;        // his own marks, a 20 and a 40 px piece of each shape in the order of the MARK_* codes
+export const MAPPIECE_MARK_40 = 51;         // the first of them; the next shape's pair is two on
 export const MAPPIECE_NONE = -1;            // a mark with no piece at a size
 export const MAPPIECE_KIND_MINI = -2;        // a mark whose picture is its kind's mini in the creature pack, not a piece of this file
-export const MAPPIECES = 59;
+export const MAPPIECES = 58;
 export const MAPPIECE_NAME = [               // the piece's name in the parity scripts, by code
   'flag_20', 'landmark_q_20', 'landmark_q_40', 'landmark_found_20', 'landmark_found_40', 'gate_20', 'gate_40', 'pod_20', 'skull_20',
-  'arrow_storm_E_20', 'arrow_storm_W_20', 'loika_seen_20', 'loika_seen_40', 'tracks_20', 'trodden_20', 'trodden_40',
+  'arrow_storm_E_20', 'arrow_storm_W_20', 'loika_seen_20', 'loika_seen_40', 'trodden_20', 'trodden_40',
   'bed_quiet_20', 'bed_quiet_40',
   'corner_tl_20', 'corner_tr_20', 'corner_bl_20', 'corner_br_20', 'dot_way_20',
   'arrow_n_20', 'arrow_ne_20', 'arrow_e_20', 'arrow_se_20', 'arrow_s_20', 'arrow_sw_20', 'arrow_w_20', 'arrow_nw_20',
@@ -114,16 +113,15 @@ export const MAPMARK_GATE = 3;               // a gate of a side that is learned
 export const MAPMARK_POD = 4;                // a pod that is known
 export const MAPMARK_SKULL = 5;              // a skull: the Probe broke there
 export const MAPMARK_LOIKA_SEEN = 6;         // a Loika last seen today, on the tile she stood on
-export const MAPMARK_TRACKS = 7;             // tracks of kinds the Station does not know, read in the place
-export const MAPMARK_TRODDEN = 8;            // a dot of the trodden line, on the tiles that fall on its lattice
-export const MAPMARK_LOIKA_EARLIER = 9;      // a Loika last seen on an earlier day: her kind's mini on her tile, through fade
-export const MAPMARK_BED = 10;               // the bed of a Loika he fed today, until she is her pod
-export const MAPMARK_KINDS = 11;             // a kind seen in the place: its mini, in the place's row of kinds
-export const MAPMARK_KEEPS = 12;             // a haunt a named Loika was read keeping by day, her bed apart, on its tile
-export const MAPMARK_BED_PIP = 13;           // the bed at the whole land, a pip in the place's mark row (the bed piece is too large there)
-export const MAPMARK_BEAT = 14;              // a pod not found yet: the slow beat the sweep read in the place
-export const MAPMARK_BOLT = 15;              // a stone holding a storm charge, read by the sweep
-export const MAPMARK_OWN = 16;               // his own marks: one row a shape, from here, in the order of the MARK_* codes
+export const MAPMARK_TRODDEN = 7;            // a dot of the trodden line, on the tiles that fall on its lattice
+export const MAPMARK_LOIKA_EARLIER = 8;      // a Loika last seen on an earlier day: her kind's mini on her tile, through fade
+export const MAPMARK_BED = 9;               // the bed of a Loika he fed today, until she is her pod
+export const MAPMARK_KINDS = 10;             // a kind seen in the place: its mini, in the place's row of kinds
+export const MAPMARK_KEEPS = 11;             // a haunt a named Loika was read keeping by day, her bed apart, on its tile
+export const MAPMARK_BED_PIP = 12;           // the bed at the whole land, a pip in the place's mark row (the bed piece is too large there)
+export const MAPMARK_BEAT = 13;              // a pod not found yet: the slow beat the sweep read in the place
+export const MAPMARK_BOLT = 14;              // a stone holding a storm charge, read by the sweep
+export const MAPMARK_OWN = 15;               // his own marks: one row a shape, from here, in the order of the MARK_* codes
 export const MAPSTAND_TILE = 0;
 export const MAPSTAND_SIDE = 1;
 export const MAPSTAND_ROW = 2;               // a mark with no tile: pieces side by side along the place's bottom, from its left corner
@@ -169,10 +167,9 @@ export const MAPMARK_ROWS = [
     mark: MAPMARK_TRODDEN, small: MAPPIECE_TRODDEN_20, big: MAPPIECE_TRODDEN_40, sizes: EVERY, stand: MAPSTAND_TILE, group: LAYER_TRAIL,
   },
   { mark: MAPMARK_SKULL, small: MAPPIECE_SKULL_20, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_ROW, group: 0 },
-  // The sweep's signs stand in the mark row in the reference's order, skull, beat, tracks, charge (SIGN_ORDER). The beat and the charge are
-  // finds; they have a piece at the close size as well, and none at the whole land, where a place is smaller than the piece.
+  // The sweep's signs stand in the mark row in the reference's order, skull, beat, charge (SIGN_ORDER); the tracks are not drawn.
+  // The beat and the charge are finds; they have a piece at the close size as well, and none at the whole land (a place is smaller).
   { mark: MAPMARK_BEAT, small: MAPPIECE_BEAT_20, big: MAPPIECE_BEAT_40, sizes: REACH | CLOSE, stand: MAPSTAND_ROW, group: LAYER_FINDS },
-  { mark: MAPMARK_TRACKS, small: MAPPIECE_TRACKS_20, big: MAPPIECE_NONE, sizes: REACH, stand: MAPSTAND_ROW, group: LAYER_MIBIS },
   { mark: MAPMARK_BOLT, small: MAPPIECE_BOLT_20, big: MAPPIECE_BOLT_40, sizes: REACH | CLOSE, stand: MAPSTAND_ROW, group: LAYER_FINDS },
   // His own marks stand under the flag and him: one row a shape, at every size, never switched off with a layer.
   {

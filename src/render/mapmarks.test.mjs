@@ -16,14 +16,14 @@ import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import {
   MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE, MAPPIECES, MAPPIECE_FLAG_20, MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_Q_40,
   MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_FOUND_40, MAPPIECE_GATE_20, MAPPIECE_GATE_40, MAPPIECE_POD_20, MAPPIECE_SKULL_20,
-  MAPMARK_ROWS, MAPMARK_SKULL, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_LOIKA_SEEN_20, MAPPIECE_LOIKA_SEEN_40, MAPPIECE_TRACKS_20,
+  MAPMARK_ROWS, MAPMARK_SKULL, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_LOIKA_SEEN_20, MAPPIECE_LOIKA_SEEN_40,
   MAPPIECE_TRODDEN_20, MAPPIECE_TRODDEN_40, MAP_SHOW, LAYER_MIBIS, LAYER_FINDS, LAYER_TRAIL, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20,
   MAPPIECE_BEAT_40, MAPPIECE_BOLT_40, SWEEP_ALL, SWEEP_BOLT,
 } from '../data/map.mjs';
 import { strike_skull_set } from '../state/strike.mjs';
 
-// each piece's side, by code: the first sixteen, then 20 for those no test here draws, then the beat and the charge at 20 and 40
-const SIDE_SIZE = [20, 20, 40, 20, 40, 20, 40, 20, 20, 20, 20, 20, 40, 20, 20, 40, ...new Array(31).fill(20), 20, 40, 20, 40];
+// each piece's side, by code: the first fifteen, then 20 for those no test here draws, then the beat and the charge at 20 and 40
+const SIDE_SIZE = [20, 20, 40, 20, 40, 20, 40, 20, 20, 20, 20, 20, 40, 20, 40, ...new Array(31).fill(20), 20, 40, 20, 40];
 const colour_of = (piece) => 100 + piece;                            // a piece's pixels are all this colour
 const mapart = {
   widths: Int32Array.from(SIDE_SIZE), heights: Int32Array.from(SIDE_SIZE),
@@ -245,19 +245,16 @@ test('a Loika seen today stands on her tile at the three sizes; an earlier day\'
   assert.equal(at(draw(game, MAP_SIZE_REACH), ...tile_middle(MAP_SIZE_REACH, 0, 5, 6)), 0, 'she was seen in the next place');
 });
 
-test('tracks stand in the mark row beside the skull, at the reach only, and only while the kinds are not known', () => {
+test('the tracks the sweep read are not drawn: the mark row holds the skull and nothing after it', () => {
   const game = game_make();
-  const tracks = colour_of(MAPPIECE_TRACKS_20);
   game_sweep_put(game, FLAG, 1 << 3, 0, 0);
   strike_skull_set(game.strike, FLAG);
   const top = TOP + place_height(MAP_SIZE_REACH) - MAPROW_INSET - 20;
-  const view = draw(game, MAP_SIZE_REACH);
-  assert.equal(at(view, LEFT + MAPROW_INSET + 20, top), tracks, 'the second piece of the row, after the skull');
-  assert.equal(count(view, tracks), 400);
-  assert.equal(count(draw(game, MAP_SIZE_WHOLE), tracks), 0);
-  assert.equal(count(draw(game, MAP_SIZE_CLOSE), tracks), 0);
-  dock_known_add(game.dock, 3);
-  assert.equal(count(draw(game, MAP_SIZE_REACH), tracks), 0, 'every kind is known');
+  const pieces = Array.from({ length: MAPPIECES }, (_, piece) => colour_of(piece));
+  for (const size of [MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE]) {
+    const view = draw(game, size);
+    assert.ok(!pieces.includes(at(view, LEFT + MAPROW_INSET + 20, top)), 'no second piece after the skull');
+  }
 });
 
 test('a slow beat and a charged stone stand in the mark row after the skull, at the reach and close size, not the whole land', () => {
@@ -268,8 +265,8 @@ test('a slow beat and a charged stone stand in the mark row after the skull, at 
   strike_skull_set(game.strike, FLAG);
   const top = TOP + place_height(MAP_SIZE_REACH) - MAPROW_INSET - 20;
   const view = draw(game, MAP_SIZE_REACH);
-  assert.equal(at(view, LEFT + MAPROW_INSET + 20, top), beat, 'the beat after the skull, before the tracks');
-  assert.equal(at(view, LEFT + MAPROW_INSET + 60, top), bolt, 'the charge after the tracks');
+  assert.equal(at(view, LEFT + MAPROW_INSET + 20, top), beat, 'the beat after the skull');
+  assert.equal(at(view, LEFT + MAPROW_INSET + 40, top), bolt, 'the charge after the beat');
   assert.deepEqual([count(view, beat), count(view, bolt)], [400, 400]);
   assert.deepEqual([count(draw(game, MAP_SIZE_WHOLE), beat), count(draw(game, MAP_SIZE_WHOLE), bolt)], [0, 0]);
   const close = draw(game, MAP_SIZE_CLOSE);
@@ -309,7 +306,7 @@ test('the beat and the charge are finds: only the Finds state and All marks draw
 test('every row of the marks\' table has a group that is 0 or one bit of the layers', () => {
   const bits = [LAYER_MIBIS, LAYER_FINDS, LAYER_TRAIL];
   for (const row of MAPMARK_ROWS) assert.ok(row.group === 0 || bits.includes(row.group), 'mark ' + row.mark);
-  assert.deepEqual(MAPMARK_ROWS.map((row) => row.group).filter((group) => group !== 0).sort(), [1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 4]);
+  assert.deepEqual(MAPMARK_ROWS.map((row) => row.group).filter((group) => group !== 0).sort(), [1, 1, 1, 1, 1, 1, 2, 2, 2, 4]);
 });
 
 test('a state draws no row of the groups it leaves off and every row of group 0, counted on a fixed record', () => {
@@ -320,13 +317,13 @@ test('a state draws no row of the groups it leaves off and every row of group 0,
   podw_put(game.place[FLAG].pod, 20, 5, 0, 0);
   lift(game, FLAG, 20, 5);
   her_seen_put(game.her, 40, FLAG, 7, 23 * 256 + 20);
-  const marks = [MAPPIECE_FLAG_20, MAPPIECE_SKULL_20, MAPPIECE_TRACKS_20, MAPPIECE_POD_20, MAPPIECE_LOIKA_SEEN_20];
+  const marks = [MAPPIECE_FLAG_20, MAPPIECE_SKULL_20, MAPPIECE_POD_20, MAPPIECE_LOIKA_SEEN_20];
   const drawn = (layers) => marks.map((piece) => count(draw(game, MAP_SIZE_REACH, layers), colour_of(piece)) / 400);
-  assert.deepEqual(drawn(MAP_SHOW[0]), [1, 1, 1, 1, 1], 'All marks');
-  assert.deepEqual(drawn(MAP_SHOW[1]), [1, 1, 1, 0, 1], 'Mibis: tracks and her, not the pod');
-  assert.deepEqual(drawn(MAP_SHOW[2]), [1, 1, 0, 1, 0], 'Finds: the pod only');
-  assert.deepEqual(drawn(MAP_SHOW[3]), [1, 1, 0, 0, 0], 'Trail: the flag and the skull stay, no Mibis or finds');
-  assert.deepEqual(drawn(MAP_SHOW[4]), [1, 1, 0, 0, 0], 'Land only: the flag and the skull stay');
+  assert.deepEqual(drawn(MAP_SHOW[0]), [1, 1, 1, 1], 'All marks');
+  assert.deepEqual(drawn(MAP_SHOW[1]), [1, 1, 0, 1], 'Mibis: her, not the pod');
+  assert.deepEqual(drawn(MAP_SHOW[2]), [1, 1, 1, 0], 'Finds: the pod only');
+  assert.deepEqual(drawn(MAP_SHOW[3]), [1, 1, 0, 0], 'Trail: the flag and the skull stay, no Mibis or finds');
+  assert.deepEqual(drawn(MAP_SHOW[4]), [1, 1, 0, 0], 'Land only: the flag and the skull stay');
 });
 
 test('the trodden line is drawn in the Trail state only', () => {

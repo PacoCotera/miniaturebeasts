@@ -361,7 +361,7 @@ The briefs come later. "Save" means the job is in the save chain and takes the n
 
 | Step | Scope, one line | Waits for | Can run beside |
 | --- | --- | --- | --- |
-| 3 | Marks by size (Loikas last seen, tracks, fruit and pods, landmarks, gates), the cursor place by place, the card under the map; the trodden line; the names in `map.bin` | Step 2. Save. The editor's words for the card. The game designer on how a sighting ages. The land chain for landmarks: the names and "?" marks come from the hold (`rewrite-land-hold-1-3`) and the join; before them a builder reads the baked `holdLandmark` | The dock work. Not another save job; not the join (it changes `map.bin`'s format and bakes again) |
+| 3 | Marks by size (Loikas last seen, fruit and pods, landmarks, gates), the cursor place by place, the card under the map; the trodden line; the names in `map.bin` | Step 2. Save. The editor's words for the card. The game designer on how a sighting ages. The land chain for landmarks: the names and "?" marks come from the hold (`rewrite-land-hold-1-3`) and the join; before them a builder reads the baked `holdLandmark` | The dock work. Not another save job; not the join (it changes `map.bin`'s format and bakes again) |
 | 3L | The layers (added 2026-12-03, section "Step 3L" below): step 3's marks sorted into layers and switched by holding Call; then the mibis' layer in full (her bed, where she keeps, the kinds seen in a place) | Step 3. The lead's look at the mocks (`runs/rewrite-map-layers-1/`). The editor's words. Its second job: save, and `rewrite-save-pages-1` | The land chain, the dock work. Not step 4 or 5: one map screen, one drawer, one set of keys |
 | 3W | The weather and the reach on the map (added 2026-12-03, section "The reach view, element by element"): the storm's dark over its columns with its edges and its bolt, its heading, the cell a strike is aimed at, the skull where the Probe broke, the reach's dashed square, the Map row on the set-out's reach view, the pawn's jitter | `rewrite-map-3` (the marks' table and its drawer). A mock of the storm on the reach for the lead (rule 3). The pixel desk: the skull at 20 px. No save, no baked land data | The save chain, the land chain, the dock work. Not another job on the map screen (`rewrite-map-3b`, `-3c`, step 3L, steps 4 and 5) |
 | 3T | Told land that reads as a map (added 2026-12-03, same section): told land drawn from the land's 1 px picture through a `told` table of the tile set, so the Station's roads and rivers show before he walks; if its pair does not read, the realm's lines over the blocks, with the stairs and the destinations | Pictures first, to the lead and the owner: it changes the told land he saw in the mocks. `rewrite-map-3` (it sets the tone in the same function). The pixel desk's table. The second way: the land chain (the realm's lines) and a new format of `map.bin` | The save chain, the dock work. Not another job on `render/mapanswer.mjs` or the map screen; the second way not beside the join |
@@ -413,7 +413,7 @@ The reference's reach view is `drawReachView` (`index.html` at f901589, `:5215` 
 | 16 | Scree and earth banks on a cell's side, muddy water in it; the pin a refused step leaves there | `drawSoftMarks` `:5357` to `:5374`, `addPin` `:2687` | Nothing. The side codes 7, 8, 9 are loaded (`state/stones.mjs` `sides`) | Step 3 (`rewrite-map-3`): "a gate on the middle of its side at the reach and the close size", once learned |
 | 17 | The partner's ring: gold dots over the cells one ring past the reach | `:5376` to `:5378` | Nothing: no partner walks along | NO STEP, none proposed: it comes with the partner, not with the map |
 | | **The signs** (up to four a cell, at 2x at the first tier, faded when a turn old) | `mapSigns` `:5114`, drawn `:5237` to `:5245` | | |
-| 18 | Tracks: two paws where the Probe read three or more creatures | `cellSigns` `:1428`, `:5128` | Nothing | Step 3 (`rewrite-map-3b`): `rules/tracks.mjs`, the tracks piece in the place's mark row |
+| 18 | Tracks: two paws where the Probe read three or more creatures | `cellSigns` `:1428`, `:5128` | Nothing | Step 3 (`rewrite-map-3b`): `rules/tracks.mjs`, and the card and the bottom line say it; the map draws no paw prints (owner 12-20: "take them off") |
 | 19 | Paws in a kind's colour where a herd of a kind he knows stands now | `:5129` to `:5130` | Nothing | NO STEP, none proposed: it reads where creatures are now, which no layer does (step 3L's rule) |
 | 20 | The dew's prints, turned toward the dew, on his own cell | `:5118` | Nothing on the map. Reading prints is built (`rules/prints.mjs`) | NO STEP → 3E |
 | 21 | The slow beat: a pod not found yet | `cellSigns` `:1433`, `:5127` | The signed `beat` piece in the place's mark row (reach and close size, Finds), faded a turn after the sweep; "slow beat" in the reach view's line (rewrite-sweep-signs-2: `rules/sweep.mjs`, `state/map-signs.mjs`, `pl_signs`, save format 38). The walk's "Face the beat" reads the hidden pods | Built |
@@ -471,7 +471,7 @@ What makes the reach view read as the reference's, in the order he would feel it
 
 | Order | What | Why here |
 | --- | --- | --- |
-| 1 | Step 3 as queued: `rewrite-map-3`, `-3b`, `-3c` | The marks the pair lacks most are already in it: tracks, landmarks, gates, pods, fruit, the trodden line |
+| 1 | Step 3 as queued: `rewrite-map-3`, `-3b`, `-3c` | The marks the pair lacks most are already in it: landmarks, gates, pods, fruit, the trodden line |
 | at once, beside 1 | 3T's pictures (a mock job, nothing under `src/`) | The flat first screen is the largest thing in the pair, and its fix needs his yes before a build |
 | 2 | 3W | The storm is a danger he cannot see on any map today. No save: it runs when the map screen is free, after `rewrite-map-3` if the save chain keeps `-3b` waiting, else after `-3c` |
 | 3 | 3T, the way the pictures chose | After `rewrite-map-3` (the same function, and its format 2) |
@@ -493,7 +493,7 @@ Every mark belongs to one group. The map itself is never switched.
 | Group | Marks | Whose step draws them | Source in the record | Bytes |
 | --- | --- | --- | --- | --- |
 | The map itself, always on | The land seen over told over dark; him; the flag; the reach's dashed square; landmarks; gates; the storm's column and the weather; the cursor and the card; the target and its way; his own marks | 1, 3, 4, 5 | as those steps have it | none new |
-| Mibis | A Loika last seen; tracks the Probe read; (second job) her bed found, where she keeps by day, the kinds seen in a place | 3, then 3L's second job | `seen_cell`, `seen_x`, `seen_y`, `seen_turn` (`rewrite-save-pages-1`); the tracks of step 3; three new fields, below | 4,480 planned, second job only |
+| Mibis | A Loika last seen; (second job) her bed found, where she keeps by day, the kinds seen in a place | 3, then 3L's second job | `seen_cell`, `seen_x`, `seen_y`, `seen_turn` (`rewrite-save-pages-1`); the tracks of step 3; three new fields, below | 4,480 planned, second job only |
 | Finds | Fruit, pods and energy he knows of and has not taken; a pod he left | 3 | step 3's "things known and not taken" | none new |
 | Trail | The trodden line | 3 | step 3's field | none new |
 
@@ -519,7 +519,6 @@ The table is data: `LAYER_MIBIS = 1`, `LAYER_FINDS = 2`, `LAYER_TRAIL = 4`, and 
 | Her bed, found | The signed 20 px bed piece on the bed's tile | A red pip of 6 px at the place's bottom left | new: `bed_x`, `bed_y` by creature, her place in `keep_cell` |
 | Where she keeps by day (the owner's "graze") | The signed `keeps_20` ring on the haunt's tile (`keeps_40` at the close size) | not drawn | new: `keep_x`, `keep_y`, three slots a creature (water, grass, the third) |
 | The kinds seen in a place | For kinds without a routine: the kind's 12 px picture, in a row at the place's top left | The 12 px picture of every kind seen there, two a row | new: `kinds_seen`, 32 bits a place |
-| Tracks, nobody seen yet | The signed tracks piece at the place's middle | A cream pip | step 3's |
 
 - **The picture comes from his eyes, the name from the Station.** A kind seen and not yet identified draws its picture and is named by the word the game already uses for it ("creature"); the card (step 3) says so.
 - **Draw order at the reach,** bottom to top: earlier sightings, where she keeps, beds, today's sightings, the kinds' row.
