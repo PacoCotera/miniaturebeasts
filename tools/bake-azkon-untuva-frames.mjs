@@ -44,10 +44,10 @@ export const UNTUVA_EAT_FRAMES = [
   { name: 'eat-3', sign: '1671920d63', sha256: '804d45d931d8362e8d790ad273ed49dfc2de97db12c029526f1a5dea3e06eb08' },
 ];
 export const UNTUVA_SLEEP_FRAMES = [
-  { name: 'sleep-0', sign: '5835a68060', sha256: '2a8a5c4a66939e647f6ba0228d410805caa16f371dcd7464f40304922c83c0c1' },
-  { name: 'sleep-1', sign: '29ec7713ac', sha256: 'fb003fbb074f43a25b2cea16dbb215afc4a82bde3337a3a6b96803b5cc19e126' },
-  { name: 'sleep-2', sign: '29ec7713ac', sha256: 'fb003fbb074f43a25b2cea16dbb215afc4a82bde3337a3a6b96803b5cc19e126' },
-  { name: 'sleep-3', sign: '5835a68060', sha256: '2a8a5c4a66939e647f6ba0228d410805caa16f371dcd7464f40304922c83c0c1' },
+  { name: 'untuva_curl_0', sign: '01e1503157cb', sha256: '01e1503157cb0ef6e781ee5765ee903c76c621dc680da70052f827191e4f074d' },
+  { name: 'untuva_curl_1', sign: '5a2e7735ac57', sha256: '5a2e7735ac5724a8c00b60dcd23674f9ff552e1b3989c823a1883fd6566d689a' },
+  { name: 'untuva_curl_2', sign: '5a2e7735ac57', sha256: '5a2e7735ac5724a8c00b60dcd23674f9ff552e1b3989c823a1883fd6566d689a' },
+  { name: 'untuva_curl_3', sign: '01e1503157cb', sha256: '01e1503157cb0ef6e781ee5765ee903c76c621dc680da70052f827191e4f074d' },
 ];
 // Her flinch (1, the squash a moment before a strike lands near her; slot pixel/untuva-game/flinch-0), signed the same way.
 export const UNTUVA_FLINCH_FRAMES = [
@@ -61,7 +61,7 @@ export const AZKON_PLANTED_FRAMES = [
 ];
 export const AZKON_PLANTED_FOLDER = 'tools/credit-runner/runs/azkon-planted-frames-2/frames/';
 export const UNTUVA_EAT_FOLDER = 'tools/credit-runner/runs/untuva-eat-sleep-frames-1/frames/';
-export const UNTUVA_SLEEP_FOLDER = 'tools/credit-runner/runs/untuva-sleep-frames-2/frames/';
+export const UNTUVA_SLEEP_FOLDER = 'tools/credit-runner/runs/untuva-curl-frames-2/frames-d/';
 // The Azkon's sleep (4, one a beat while she lies curled; sleep-3 is the file of sleep-1),
 // signed the same way (slots pixel/azkon-game/sleep-0..2 of the signed ledger).
 export const AZKON_SLEEP_FRAMES = [

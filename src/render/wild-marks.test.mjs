@@ -9,8 +9,8 @@ import { dock_known_add } from '../state/dock.mjs';
 import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
 import { game_cr_state, game_cr_face, game_cr_calm, game_cr_wet } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
-import { ST_FLEE, ST_GLOW, ST_IDLE, ST_ALERT, ST_APPROACH, ST_SEEK, ST_EAT, ST_SHAKE } from '../data/creatures.mjs';
-import { SP_LOIKA, SP_TUIKIS } from '../data/species.mjs';
+import { ST_FLEE, ST_GLOW, ST_IDLE, ST_ALERT, ST_APPROACH, ST_SEEK, ST_EAT, ST_SHAKE, ST_FULL, ST_CURL } from '../data/creatures.mjs';
+import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON } from '../data/species.mjs';
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { FX_NOTHING, BUBBLE_N } from '../data/effects.mjs';
 
@@ -94,4 +94,14 @@ test('a wet one carries the drop 25 px right and 6 down unless she is shaking it
 
 test('with no marks loaded no bubble is drawn', () => {
   assert.deepEqual(draw(SP_LOIKA, ST_ALERT, 1, plain, null), []);
+});
+
+test('asleep in the open wears the sleep bubble; alert, curious, fruit keep theirs; curled and awake wears none', () => {
+  assert.deepEqual(bubbles(SP_UNTUVA, ST_FULL, plain), [[...BUBBLE_AT, 15]]);
+  assert.deepEqual(bubbles(SP_UNTUVA, ST_ALERT, plain), [[...BUBBLE_AT, 10]]);
+  assert.deepEqual(bubbles(SP_UNTUVA, ST_APPROACH, plain), [[...BUBBLE_AT, 14]]);
+  assert.deepEqual(bubbles(SP_EATER, ST_SEEK, plain), [[...FRUIT_AT, 13]]);
+  assert.deepEqual(bubbles(SP_TUIKIS, ST_CURL, plain), []);   // tucked in, not asleep
+  assert.deepEqual(bubbles(SP_AZKON, ST_CURL, plain), []);
+  assert.deepEqual(bubbles(SP_UNTUVA, ST_IDLE, plain), []);
 });

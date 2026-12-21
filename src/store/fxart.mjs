@@ -1,5 +1,5 @@
 // The reader of the effects' pack (baked/pack/fx.pack): the find glint, the three supplies' icons (Energy, Data, Essence: the order of
-// data/hold.mjs MAT_*) and the pixel desk's marks over a wild one (the five bubbles, the wet drop, the settle's two pips) as palette
+// data/hold.mjs MAT_*) and the pixel desk's marks over a wild one (the six bubbles, the wet drop, the settle's two pips) as palette
 // numbers of the walk art's palette, FX_NOTHING for a clear pixel, and the carry ring's frames as the lit pixels of each (data/ring.mjs).
 // A bad file comes back as a code (store/pack.mjs), not a throw.
 import { MAT_COUNT } from '../data/hold.mjs';
