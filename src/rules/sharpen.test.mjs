@@ -23,6 +23,8 @@ const ID = 40;
 function game_with(data, habits) {
   const g = game_new();
   g.hold.mat[MAT_D] = data;
+  g.night.named[ID] = 1;   // a page is a named one's
+  g.night.name_no[ID] = 1;
   for (const hab of habits) night_rec_set(g.night, ID, hab, REC_NOTED);
   return g;
 }

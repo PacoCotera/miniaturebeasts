@@ -1,8 +1,7 @@
 // The words of her page, as the editor wrote them in the reference (WORDS.her, WORDS.pod and WORDS.book in
 // prototypes/exploration/src/data/words.mjs, commit f901589). parity/check-probe-words.mjs finds each of them in the reference's text. A
 // line with a number or a name in it is its pieces, the value between them.
-// Under her name, by her kind's number (the Loika 0, the Untuva 2): the kinds that have a page.
-export const WORD_HER_KINDS = ['a wild Loika', '', 'a wild Untuva'];
+export const WORD_HER_KIND = 'a wild Loika';
 export const WORD_HER_COUNT = ' of ';                          // "<i> of <n>" at the right of the name when more than one is met
 export const WORD_HER_MET = ['Met day ', ' · '];               // "Met day <d> · T<t> · <part>"
 export const WORD_HER_TURN = 'T';

@@ -20,10 +20,12 @@ import {
   HER_POD_NONE, HER_POD_BED, HER_POD_CASE,
 } from '../data/her.mjs';
 import {
-  WORD_HER_KINDS, WORD_HER_COUNT, WORD_HER_IN_CASE, WORD_HER_POD, WORD_HER_POD_BED,
+  WORD_HER_KIND, WORD_HER_COUNT, WORD_HER_IN_CASE, WORD_HER_POD, WORD_HER_POD_BED,
   WORD_HER_HOME, WORD_HER_OTHERS, WORD_HER_BACK, WORD_HER_KEEPS,
 } from '../data/her-words.mjs';
 import { WORD_FIND_HER } from '../data/map-words.mjs';
+import { WORD_HER_KIND_UNTUVA } from '../data/ease-words.mjs';
+import { SP_LOIKA } from '../data/species.mjs';
 import { WORD_SHARP, WORD_SHARP_LEFT, WORD_SHARP_SAID, WORD_SHARP_LIKE, WORD_SHARP_PAID, WORD_SHARP_REFUSE, WORD_SHARP_SHORT } from '../data/young-words.mjs';
 import { screen_root, screen_hide_message, message_lines_show } from './screen.mjs';
 import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
@@ -155,7 +157,7 @@ export function herpage_id() {
   return state.id;
 }
 
-// The Loika met after (dir 1) or before (dir -1) this one, round (only kinds with a routine or a round have a page); herself when she is alone.
+// The named one met after (dir 1) or before (dir -1) this one, round (kinds with a routine or a round have a page); herself when alone.
 function other(game, id, dir) {
   const night = game.night;
   const met = [];
@@ -227,7 +229,7 @@ function bar_show(part) {
 
 // Her kind beside her name, or under it where the name is long. Returns where the text column starts.
 function kind_show(rec, name, room) {
-  const kind = type_clean(WORD_HER_KINDS[rec.name_no >> 8]);
+  const kind = type_clean(rec.name_no >> 8 === SP_LOIKA ? WORD_HER_KIND : WORD_HER_KIND_UNTUVA);
   const kx = HER_NAME_X + type_w(name, 0, 3) + HER_KIND_GAP;
   const beside = kx + type_w(kind, 0) <= room;
   put(ui.kind, kind, beside ? kx : HER_TEXT_X, beside ? HER_KIND_Y : HER_TEXT_Y);

@@ -132,7 +132,8 @@ export function her_fill(out, game, realm, id) {
   out.state = state_of(game, id, out.pod);
   out.home_day = game.night.home[id];
   habits_fill(out, game, id);
-  if (night_is_routine(game.night, id) === 1) young_fill(out, realm.seed, id);   // her young are the Loika's; an Untuva's page has no such block
+  // her young are the Loika's: an Untuva's page has no such block
+  if (night_is_routine(game.night, id) === 1) young_fill(out, realm.seed, id);
   else out.young = 0;
   out.sharp_left = sharpen_left(game);
   keeps_fill(out, game, id);

@@ -18,9 +18,10 @@ function nameable(game, here, i) {
   return (SP_FLAGS[here.cr_sp[i]] & SPF_ROUTINE) !== 0 && night_is_named(game.night, here.cr_id[i]) === 1 && here.cr_hide[i] === 0;
 }
 
-// Is creature i of the place one the page may name: a named one, not hiding, of a kind that keeps a routine or a round (the Loika, the Untuva).
+// Is creature i of the place one the page may name: named, not hiding, of a kind that keeps a routine or a round (Loika, Untuva).
 function paged(game, here, i) {
-  return (SP_FLAGS[here.cr_sp[i]] & (SPF_ROUTINE | SPF_ROUND)) !== 0 && night_is_named(game.night, here.cr_id[i]) === 1 && here.cr_hide[i] === 0;
+  const keeps = (SP_FLAGS[here.cr_sp[i]] & (SPF_ROUTINE | SPF_ROUND)) !== 0;
+  return keeps && night_is_named(game.night, here.cr_id[i]) === 1 && here.cr_hide[i] === 0;
 }
 
 // Is creature i of the place one the label may name: named, of a kind that keeps no routine, not hiding.
@@ -65,7 +66,7 @@ function followed_fed(game, here, lv) {
   return -1;
 }
 
-// `pick` says which kinds count: the Loika alone (the bottom line, her ease and hearing are hers) or every kind with a page (the field menu).
+// `pick` says which kinds count: the Loika alone (the bottom line, her ease and hearing) or every kind with a page (the field menu).
 export function her_screen(game, lv = null, pick = nameable) {
   if (game.phase !== PHASE_PLACE || game.slot < 0) return -1;
   const here = game.place[game.slot];
