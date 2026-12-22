@@ -232,8 +232,7 @@ function press_run(action) {
 
 // The game changed: it is written, drawn, and the Dock control is set as it stands.
 function game_changed() {
-  cross_pressed(play);   // the marks a set-out clears are cleared before the save is written
-  game_save();
+  cross_pressed(play); game_save();   // the marks a set-out clears are cleared before the save is written
   land_ahead(); cross_ahead(play);   // the places round the new one, and a land beyond the map's edge in range, are fetched now
   view_redraw();
   page_after(play.game);
