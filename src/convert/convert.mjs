@@ -75,8 +75,8 @@ function conv_calls(sc, rec, calls_at) {
   }
 }
 
-// The one region: its generator, its place in the atlas (the one row of the open lands), its map. Region 1 keeps the realm's seed (checked);
-// a second region is dropped, counted.
+// The one region: its generator, its place in the atlas (the one row of the open lands), its map. Region 1 keeps the realm's
+// seed (checked); a second region is dropped, counted.
 function conv_region(sc, rec, save) {
   const region = save.regions[0];
   if (region.seed !== save.seed) scan_fail(sc, SAVE_ERR_BROKEN);
