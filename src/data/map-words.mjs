@@ -22,6 +22,9 @@ export const WORD_MAP_MORE_LAND = 'more land';
 // The land beyond an edge, by the word of its slot (stand-ins until the editor rules: one word for any land but the Meadows).
 export const WORD_FAR_MEADOWS = 'the Meadows';
 export const WORD_FAR_CLIFFS = 'the Cliffs';
+// The line when he first stands in a land (the editor, 12-22): the land's word (above) stands between the two.
+export const WORD_LAND_NEW_A = 'You walk into ';
+export const WORD_LAND_NEW_B = '. It is all new ground here.';
 export const WORD_MAP_HIGH_CLIFFS = 'high cliffs';
 export const WORD_MAP_SHORE = 'shore';
 export const WORD_SIGN_POD = 'pod found';                // the signs the reach view names, in the reference's SIGN_NAME
