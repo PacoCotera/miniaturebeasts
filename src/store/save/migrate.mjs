@@ -432,8 +432,8 @@ function lift_once_flags(doc, old) {
   return errs.find((failure) => failure !== SAVE_OK) || SAVE_OK;
 }
 
-// The one land's three numbers of a text older than 50 (region_slot_x, region_slot_y, region_turn_seen), lifted out for the step of 49 to 50,
-// which makes the list of open lands of them. Each is a whole number of the range the old record held (a slot is across and down, 0 to 4).
+// The one land's three numbers of a text older than 50 (region_slot_x, region_slot_y, region_turn_seen), lifted out for the step
+// of 49 to 50, which makes the list of open lands of them. Each is a whole number of the old range (a slot: across and down, 0 to 4).
 const LIFTED_49 = [['region_slot_x', 0, 4], ['region_slot_y', 0, 4], ['region_turn_seen', 0, 2 ** 31 - 1]];
 
 function lift_one_land(doc, old) {
@@ -461,7 +461,9 @@ export function migrate_lift(doc, old) {
 // values (slot 2 across, 2 down, turn 0) are what a new game's row holds, so a text that left them out reads the same.
 function migrate_49_to_50(rec, old) {
   rec.land_n = 1;
-  rec.land_slot[0] = (old.region_slot_y === undefined ? 2 : old.region_slot_y) * 5 + (old.region_slot_x === undefined ? 2 : old.region_slot_x);
+  const down = old.region_slot_y === undefined ? 2 : old.region_slot_y;
+  const across = old.region_slot_x === undefined ? 2 : old.region_slot_x;
+  rec.land_slot[0] = down * 5 + across;
   rec.land_opened[0] = 0;
   rec.land_played[0] = old.region_turn_seen === undefined ? 0 : old.region_turn_seen;
   rec.land_now = 0;

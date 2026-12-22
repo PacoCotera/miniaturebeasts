@@ -44,7 +44,8 @@ const COUNTS = [
 // no word for
 // would index past its table, so a text that holds one is refused. Rows past their count are never read and so are not looked at.
 const CODES = [
-  ['land_slot', LANDS_MAX - 1, 'land_n'], ['book_kind', BOOK_LIES, 'book_n'], ['book_part', DAY_PART_N - 1, 'book_n'], ['book_land', WORD_LAND_NAME.length - 1, 'book_n'],
+  ['land_slot', LANDS_MAX - 1, 'land_n'],
+  ['book_kind', BOOK_LIES, 'book_n'], ['book_part', DAY_PART_N - 1, 'book_n'], ['book_land', WORD_LAND_NAME.length - 1, 'book_n'],
   ['book_from', FROM_WEST, 'book_n'],
   ['her_part', DAY_PART_N - 1, 0], ['her_land', WORD_LAND_NAME.length - 1, 0], ['her_from', FROM_WEST, 0],
   ['book_when', Math.max(2 * DAY_PART_N, LOG_NOTE_MAX), 'book_n'], ['her_keep_k', HINT_BED, 0],

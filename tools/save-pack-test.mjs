@@ -426,7 +426,9 @@ for (const real of REAL) {
     doc.format = 16;
     // the land a text older than 50 held: three numbers, which the step of 49 to 50 makes the list of
     for (const k of ['land_n', 'land_slot', 'land_opened', 'land_played', 'land_now']) delete doc[k];
-    doc.region_slot_x = rec.land_slot[0] % 5; doc.region_slot_y = Math.floor(rec.land_slot[0] / 5); doc.region_turn_seen = rec.land_played[0];
+    doc.region_slot_x = rec.land_slot[0] % 5;
+    doc.region_slot_y = Math.floor(rec.land_slot[0] / 5);
+    doc.region_turn_seen = rec.land_played[0];
     const back_16 = codec_read(JSON.stringify(doc));
     assert.equal(back_16.err, SAVE_OK);
     assert.deepEqual(back_16.record, { ...rec, ...pages_new() });
