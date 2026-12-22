@@ -37,7 +37,7 @@ import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
-import { partner_drawn, partner_in_pack, partner_pose, partner_planted, partner_turned, POSE_IDLE, POSE_CURL, POSE_WATCH, POSE_PLANTED }
+import { partner_drawn, partner_in_pack, partner_pose, partner_planted, partner_unplanted, partner_turned, POSE_IDLE, POSE_CURL, POSE_WATCH, POSE_PLANTED }
   from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
@@ -237,6 +237,7 @@ function partner_draw(port, art, sc) {
   const alert = art.creature_alert[PARTNER_ALERT_FRAME];
   let frame = pose === POSE_CURL ? curl_art(art, kind, false)[0] : pose === POSE_WATCH ? alert : idle;
   if (pose === POSE_PLANTED) frame = partner_planted(art.creature_azkon_planted, sc.now, sc.motion, sc.game.moves);
+  else partner_unplanted();
   const at = { x: (place.pt_x + APRON) * TILE, y: (place.pt_y + APRON) * TILE };
   const flip = partner_turned(pose, sc.game.x, place.pt_x);
   const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX;

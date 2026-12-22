@@ -38,6 +38,11 @@ export function partner_planted(frames, now, motion, moves) {
   return frames[motion !== 0 && now - planted_since < WILD_PLANTED_MS ? 0 : 1];
 }
 
+// She is not planted now: the next time she plants herself, the setting frame shows first (a step is not the only thing that stands her up).
+export function partner_unplanted() {
+  planted_since = -1;
+}
+
 // Is she drawn turned to him: she watches or is planted, and he is west of her?
 export function partner_turned(pose, explorer_x, partner_x) {
   return (pose === POSE_WATCH || pose === POSE_PLANTED) && explorer_x < partner_x;
