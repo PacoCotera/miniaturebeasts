@@ -3,10 +3,11 @@
 // "her bed". Pure: returns a HINT_ code (data/diet.mjs); the ui looks the word up
 // (data/diet-words.mjs WORD_HINT). Reads the game and the place; writes nothing.
 import { HINT_NONE, HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
-import { SLOT_BED, SLOT_N, NO_SITE, RT_DUSK2 } from '../data/creatures.mjs';
+import { SLOT_BED, SLOT_N, NO_SITE, RT_DUSK2, RT_MORNING } from '../data/creatures.mjs';
 import { game_here } from '../state/game.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
 import { creatures_rt_part } from './creatures.mjs';
+import { round_hint } from './round.mjs';
 import { night_fed_of } from '../state/night.mjs';
 
 const DOINGS = doings_new();
@@ -19,6 +20,8 @@ export function hint_code(game, lv, i) {
   DOINGS.late = pl.cr_late[i];
   DOINGS.fed = night_fed_of(game.night, pl.cr_id[i]);
   const rt = creatures_rt_part(game.spent, 1);
+  const fruit = round_hint(game, lv, i, rt - RT_MORNING);   // an Untuva at a bush of her round
+  if (fruit !== HINT_NONE) return fruit;
   const slot = haunts_slot(DOINGS, rt);
   const site = pl.cr_hs[i * SLOT_N + slot];
   if (site === NO_SITE || !lv.cw) return HINT_NONE;

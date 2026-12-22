@@ -11,10 +11,11 @@
 import {
   HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, BEATS, SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE, TELL_WARY_PLUS, TELL_WARY_AT,
   TELL_DRIVE_PLUS, TELL_DRIVE_UNDER, TELL_RANGE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE,
-  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT,
+  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row,
 } from '../data/habit.mjs';
 import { SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH } from '../data/creatures.mjs';
 import { PART_DUSK, PART_NIGHT } from '../data/day.mjs';
+import { SP_UNTUVA } from '../data/species.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { RAIN_OFF } from '../data/weather.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -22,7 +23,7 @@ import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST, EV_TELL } from '../data/codes
 import { game_here, game_note_add, game_count_page, game_emit } from '../state/game.mjs';
 import { her_bed_seen_put } from '../state/her.mjs';
 import {
-  night_sleep_set, night_sleep_of, night_shake_set, night_calmed_set, night_rec, day_part, night_is_routine, night_fed_of,
+  night_sleep_set, night_sleep_of, night_shake_set, night_calmed_set, night_rec, day_part, night_has_page, night_fed_of,
 } from '../state/night.mjs';
 import { weather_off, weather_rain_ends_in } from '../state/weather.mjs';
 import { cheb } from './cheb.mjs';
@@ -138,11 +139,11 @@ function habit_at_bed(game, i, rt) {
   return pl.cr_hs[i * SLOT_N + SLOT_BED] !== NO_SITE && haunts_slot(DOINGS, rt) === SLOT_BED ? 1 : 0;
 }
 
-// His tell seen (the reference's tellSeen): in a place that is not a cave, she not hidden, named, no more than ten tiles away by the
+// His tell seen (the reference's tellSeen): in a place that is not a cave, she not hidden, named (a kind with a page), no more than ten tiles away by the
 // larger of the two distances: the tiles on the line from him to her are lifted.
 function tell_seen(game, lv, i) {
   const pl = game_here(game);
-  if (lv.ground === GROUND_CAVE || pl.cr_hide[i] !== 0 || night_is_routine(game.night, pl.cr_id[i]) === 0) return 0;
+  if (lv.ground === GROUND_CAVE || pl.cr_hide[i] !== 0 || night_has_page(game.night, pl.cr_id[i]) === 0) return 0;
   if (cheb(pl.cr_x[i], pl.cr_y[i], game.x, game.y) > TELL_RANGE) return 0;
   seen_line_lift(game, game.x, game.y, pl.cr_x[i], pl.cr_y[i]);
   return 1;
@@ -152,7 +153,9 @@ function tell_seen(game, lv, i) {
 function habit_end(game, i, state) {
   const pl = game_here(game);
   game_told_put(game, pl.cr_id[i], 0);
-  if (pl.cr_hab[i] === HAB_SHAKE) {
+  if (pl.cr_sp[i] === SP_UNTUVA) {
+    // her day's record (night.sleep) is the stops she trundled for, set when each began (rules/creatures.mjs creature_trundle)
+  } else if (pl.cr_hab[i] === HAB_SHAKE) {
     night_shake_set(game.night, pl.cr_id[i], state);
     game_cr_wet(game, i, 0);
   } else if (pl.cr_hab[i] === HAB_CALM) {
@@ -182,6 +185,7 @@ function shake_turn(game, lv, i) {
 // turns her to the wary one and brings it a step closer.
 function habit_turn(game, lv, i, beat) {
   const pl = game_here(game);
+  if (pl.cr_sp[i] === SP_UNTUVA) return;   // her beats turn and step her in rules/creatures.mjs
   if (pl.cr_hab[i] === HAB_SLEEP && beat === SLEEP_TURN_BEAT) game_cr_face(game, i, -pl.cr_face[i]);
   if (pl.cr_hab[i] === HAB_SHAKE && beat === SHAKE_TURN_BEAT) shake_turn(game, lv, i);
   if (pl.cr_hab[i] === HAB_CALM) calm_beat(game, lv, i, beat);
@@ -191,13 +195,13 @@ function habit_turn(game, lv, i, beat) {
 function habit_is_lost(game, i) {
   const pl = game_here(game);
   if (pl.cr_gone[i] !== 0 || habit_ease(game, i) >= 2) return 1;
-  return pl.cr_hab[i] === HAB_CALM ? calm_lost(game, i) : 0;
+  return pl.cr_hab[i] === HAB_CALM && pl.cr_sp[i] !== SP_UNTUVA ? calm_lost(game, i) : 0;
 }
 
 // She is playing: lost when habit_is_lost; else one more action, and after the tell the beats (one turns her,
 // each is said in sight); after the fourth it has played.
 // Returns 1 while the habit has her action.
-function habit_play(game, lv, i) {
+export function habit_play(game, lv, i) {
   const pl = game_here(game);
   if (habit_is_lost(game, i) === 1) {
     if (visible(game, pl, i)) game_note_add(game, { kind: MSG_HAB_LOST, first: 0, second: 0, pri: PRI_LOST, age: 0 });
@@ -213,7 +217,7 @@ function habit_play(game, lv, i) {
   if (beats < 0) return 1;
   habit_turn(game, lv, i, beats);
   if (visible(game, pl, i) === 1) {
-    game_note_add(game, { kind: MSG_HAB_BEAT, first: Math.min(BEATS - 1, beats), second: pl.cr_hab[i], pri: PRI_BEAT, age: 0 });
+    game_note_add(game, { kind: MSG_HAB_BEAT, first: Math.min(BEATS - 1, beats), second: habit_row(pl.cr_sp[i], pl.cr_hab[i]), pri: PRI_BEAT, age: 0 });
   }
   return 1;
 }
@@ -231,14 +235,14 @@ const TELL_WHO_SHIFT = 3;
 // The habit that is due starts: she holds still on the count 0 with her tell, which lifts the veil on the line between them when it is
 // seen so (priority 4), else is said when she is in sight (priority 2).
 // A shake starts at the count the rain's end gives it (shake_start_count), a sleep at 0.
-function habit_start(game, lv, i, hab) {
+export function habit_start(game, lv, i, hab) {
   const pl = game_here(game);
   game_told_put(game, pl.cr_id[i], 0);   // an old mark must not make the line hers when this habit has no tell line
   game_cr_hab_start(game, i, hab, hab === HAB_SHAKE ? shake_start_count(game, i) : 0, habit_tell(pl.cr_wary[i], pl.cr_drive[i]));
   const told = tell_seen(game, lv, i);
   if (told === 0 && visible(game, pl, i) === 0) return;
   const first = habit_missing(game, pl.cr_id[i], hab) | ((pl.cr_id[i] + 1) << TELL_WHO_SHIFT);
-  game_note_add(game, { kind: MSG_HAB_TELL, first, second: hab, pri: told === 1 ? PRI_TOLD : PRI_TELL, age: 0 });
+  game_note_add(game, { kind: MSG_HAB_TELL, first, second: habit_row(pl.cr_sp[i], hab), pri: told === 1 ? PRI_TOLD : PRI_TELL, age: 0 });
   game_emit(game, EV_TELL, pl.cr_id[i], hab);
   game_told_put(game, pl.cr_id[i], 1);
 }

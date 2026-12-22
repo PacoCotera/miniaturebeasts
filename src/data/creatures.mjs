@@ -308,7 +308,11 @@ export const CREATURE_ENTRY_PEPLOS_DRINK = 167;
 export const CREATURE_ENTRY_PEPLOS_SHADOW = 170;
 export const CREATURE_PEPLOS_SHADOW_W = 12;
 export const CREATURE_PEPLOS_SHADOW_H = 5;
-export const CREATURE_ENTRIES = 171;
+// The Untuva's sniff frame, after those (signed: slot pixel/untuva-game/sniff-0): her nose lifted, shown with her idle while she tells
+// that she sets out for fruit (render/wild-motion.mjs).
+export const CREATURE_ENTRY_UNTUVA_SNIFF = 171;
+export const CREATURE_SNIFF_FRAMES = 1;
+export const CREATURE_ENTRIES = 172;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops

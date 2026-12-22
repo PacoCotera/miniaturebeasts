@@ -16,6 +16,7 @@ import {
   CREATURE_ENTRY_TUIKIS_EMBER, CREATURE_EMBER_FRAMES, CREATURE_ENTRY_PEPLOS, CREATURE_PEPLOS_FRAMES, CREATURE_ENTRY_PEPLOS_MINI,
   CREATURE_ENTRY_PEPLOS_BOB, CREATURE_PEPLOS_BOB_FRAMES, CREATURE_ENTRY_PEPLOS_SETTLED, CREATURE_PEPLOS_SETTLED_FRAMES,
   CREATURE_ENTRY_PEPLOS_CURL, CREATURE_ENTRY_PEPLOS_DRINK, CREATURE_ENTRY_PEPLOS_SHADOW, CREATURE_PEPLOS_SHADOW_W, CREATURE_PEPLOS_SHADOW_H,
+  CREATURE_ENTRY_UNTUVA_SNIFF, CREATURE_SNIFF_FRAMES,
 } from '../data/creatures.mjs';
 import { PACK_CREATURE } from '../data/pack-file.mjs';
 import { SP_TUIKIS } from '../data/species.mjs';
@@ -89,6 +90,7 @@ function pictures_all(pack) {
     flee: pictures_of(pack, CREATURE_ENTRY_FLEE, CREATURE_FLEE_FRAMES, CREATURE_SIZE),
     tuikis_flee: pictures_of(pack, CREATURE_ENTRY_TUIKIS_FLEE, CREATURE_FLEE_FRAMES, CREATURE_SIZE),
     untuva_flinch: pictures_of(pack, CREATURE_ENTRY_UNTUVA_FLINCH, CREATURE_FLINCH_FRAMES, CREATURE_SIZE),
+    untuva_sniff: pictures_of(pack, CREATURE_ENTRY_UNTUVA_SNIFF, CREATURE_SNIFF_FRAMES, CREATURE_SIZE),
     azkon_planted: pictures_of(pack, CREATURE_ENTRY_AZKON_PLANTED, CREATURE_PLANTED_FRAMES, CREATURE_SIZE),
     tuikis_ember: pictures_of(pack, CREATURE_ENTRY_TUIKIS_EMBER, CREATURE_EMBER_FRAMES, CREATURE_SIZE),
     untuva_eat: pictures_of(pack, CREATURE_ENTRY_UNTUVA_EAT, CREATURE_EAT_FRAMES, CREATURE_SIZE),
@@ -122,7 +124,7 @@ function ember_pairs(art) {
 // art.tuikis_eat and art.tuikis_curl the Tuikis's four eat and four curled frames, art.tuikis_drink her three drink frames,
 // art.azkon_eat the Azkon's four eat frames, art.rupar_eat and art.rupar_curl the Rupar's four eat and four curled,
 // art.eat her four eat frames, art.alert her two alert frames, art.shake her four shake frames, art.flee her four flee frames,
-// art.tuikis_flee the Tuikis's four flee frames, art.untuva_flinch the Untuva's one flinch frame,
+// art.tuikis_flee the Tuikis's four flee frames, art.untuva_flinch the Untuva's one flinch frame, art.untuva_sniff her one sniff frame,
 // art.azkon_planted the Azkon's two planted frames, art.ember_idle a list by art.frames of her tail ember (null but for her four idle
 // frames) and art.ember_curl one for each of art.tuikis_curl (render/ember.mjs; the signed set's four pictures, paired with her frames),
 // art.saddled her saddled idle and step, art.saddled_curl her saddled curled frames; art.beats her 17 idle-beat pictures

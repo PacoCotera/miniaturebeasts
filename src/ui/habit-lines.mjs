@@ -8,7 +8,7 @@ import {
   WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM,
 } from '../data/habit-words.mjs';
 import {
-  HAB_SLEEP, HAB_N, HAB_NONE, RANGE_MID, RANGE_FAR, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_B_HAB,
+  HAB_SLEEP, HAB_N, HAB_NONE, habit_row, RANGE_MID, RANGE_FAR, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_B_HAB,
   NOTE_B_ASLEEP, NOTE_B_RANGE, NOTE_B_GIVES, NOTE_B_FIRST,
   NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM,
 } from '../data/habit.mjs';
@@ -76,11 +76,11 @@ function note_tail(parts) {
   return tail;
 }
 
-// The Log's row of a far or mid note (the reference's WORDS.book.habit): "<name>, <what she did>, <range>: <what it said>." The row keeps
+// The Log's row of a far or mid note (the reference's WORDS.book.habit; kind: the kind of the one it is about): "<name>, <what she did>, <range>: <what it said>." The row keeps
 // its detail (data/log.mjs LOG_NOTE_*); what it gave is what its range gives: where she goes from far, her coat from mid.
-export function habit_log_line(name, detail) {
+export function habit_log_line(name, detail, kind) {
   const bits = detail - 1;
-  const hab = log_note_habit(bits);
+  const hab = habit_row(kind, log_note_habit(bits));
   const mid = (bits & LOG_NOTE_MID) !== 0;
   const gives = (bits & LOG_NOTE_GAVE) === 0 ? 0 : mid ? GOT_COAT : GOT_PLACE;
   const range = WORD_NOTE_RANGE[mid ? RANGE_MID : RANGE_FAR];
@@ -105,7 +105,7 @@ export function find_log_line(name, item) {
 // habit in play, a sleeper's "asleep, curled up", or the plain sight.
 export function habit_note_line(status) {
   const parts = status.msg_b;
-  const hab = (parts >> NOTE_B_HAB) & 3;
+  const hab = habit_row(status.names[status.msg_a] >> 8, (parts >> NOTE_B_HAB) & 3);   // her kind is in her name's number
   const does = ((parts >> NOTE_B_ASLEEP) & 1) === 1 ? WORD_NOTE_ASLEEP : WORD_NAME[hab];
   const said = note_said((parts >> NOTE_B_GIVES) & 7, hab);
   return loika_name(status.names, status.msg_a) + WORD_CARD_JOIN + does + WORD_CARD_JOIN + WORD_NOTE_RANGE[(parts >> NOTE_B_RANGE) & 3] +
