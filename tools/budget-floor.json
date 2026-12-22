@@ -1,5 +1,5 @@
 {
- "total": 2717898,
+ "total": 2717939,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the creatures' walking-distance fields, 40 at most": 53760,
   "the game record, without its places": 37402
  },
- "internal": 172987,
+ "internal": 173010,
  "raises": [
   {
    "before": 2496710,
@@ -599,6 +599,16 @@
    ],
    "why": "one list of what a Rupar leaves in the places of an expedition: 160 entries",
    "commit": "36f1c2461"
+  },
+  {
+   "before": 2717898,
+   "after": 2717939,
+   "rows": [
+    "the total: 2717898 -> 2717939",
+    "the internal rows: 172987 -> 173010"
+   ],
+   "why": "the Rupar's dug way: the level's way fields and the notice's meal table, +41 bytes in all (+23 internal)",
+   "commit": "e724c0264"
   }
  ]
 }
