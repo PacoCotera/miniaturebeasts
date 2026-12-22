@@ -154,8 +154,7 @@ function habit_end(game, i, state) {
   const pl = game_here(game);
   game_told_put(game, pl.cr_id[i], 0);
   if (pl.cr_sp[i] === SP_UNTUVA || pl.cr_sp[i] === SP_TUIKIS) {
-    // her day's record (night.sleep) is set when her habit begins: the stops an Untuva trundled for (rules/trundle.mjs), a Tuikis's glow
-    // (rules/glow.mjs)
+    // her day's record (night.sleep) is set when her habit begins (rules/trundle.mjs, rules/glow.mjs)
   } else if (pl.cr_hab[i] === HAB_SHAKE) {
     night_shake_set(game.night, pl.cr_id[i], state);
     game_cr_wet(game, i, 0);
@@ -186,7 +185,7 @@ function shake_turn(game, lv, i) {
 // turns her to the wary one and brings it a step closer.
 function habit_turn(game, lv, i, beat) {
   const pl = game_here(game);
-  if (pl.cr_sp[i] === SP_UNTUVA || pl.cr_sp[i] === SP_TUIKIS) return;   // an Untuva's beats turn and step her in rules/creatures.mjs; a Tuikis keeps still
+  if (pl.cr_sp[i] === SP_UNTUVA || pl.cr_sp[i] === SP_TUIKIS) return;   // an Untuva's beats move her (rules/creatures.mjs); a Tuikis stays
   if (pl.cr_hab[i] === HAB_SLEEP && beat === SLEEP_TURN_BEAT) game_cr_face(game, i, -pl.cr_face[i]);
   if (pl.cr_hab[i] === HAB_SHAKE && beat === SHAKE_TURN_BEAT) shake_turn(game, lv, i);
   if (pl.cr_hab[i] === HAB_CALM) calm_beat(game, lv, i, beat);

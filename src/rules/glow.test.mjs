@@ -1,5 +1,5 @@
-// Unit tests of the Tuikis's glow (rules/glow.mjs): once a day a named one stops and lifts her tail, in a fog bank where she stands, else at
-// dusk at her burrow; not in rain, not while she is settled; noted at the three ranges (her gold fleck from near, once).
+// Unit tests of the Tuikis's glow (rules/glow.mjs): once a day a named one stops and lifts her tail, in a fog bank where she stands,
+// else at dusk at her burrow; not in rain, not while she is settled; noted at the three ranges (her gold fleck from near, once).
 // Run: node --test src/rules/glow.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -21,7 +21,7 @@ import {
   EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_SAY_STIRRED, EASE_SAY_SETTLED, EASE_PRI, EASE_PRI_GONE,
 } from '../data/ease.mjs';
 import { MSG_EASE_SAY } from '../data/codes.mjs';
-import { HAB_NONE } from '../data/habit.mjs';
+import { HAB_NONE, GLOW_IDLE, GLOW_DUSK } from '../data/habit.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
@@ -320,6 +320,15 @@ function creature_trundle(game, level, i, rt) {
   return beat === TRUNDLE_NOT ? 0 : 1;
 }
 
+// The action of a kind whose habit is its own (an Untuva trundles to her bush before each walk of her round, a named Tuikis lights her tail
+// once a day), when her habit has it.
+function creature_habit(game, level, i, rt) {
+  const place = game_here(game);
+  const ready = (place.cr_st[i] === ST_IDLE ? GLOW_IDLE : 0) | (rt === RT_DUSK || rt === RT_DUSK2 ? GLOW_DUSK : 0);
+  if (place.cr_sp[i] === SP_TUIKIS) return glow_tick(game, level, i, rt, ready);
+  return (SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND ? creature_trundle(game, level, i, rt) : 0;
+}
+
 // One action of her walk to the tile beside bush `slot`: a tile every ROUND_PACE_EVERY actions, waiting where she is when none is free.
 function round_walk(game, level, i, slot) {
   const place = game_here(game);
@@ -400,10 +409,8 @@ function creature_act(game, level, i, rt, step) {
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) !== 0) {
     creature_hears(game, level, i, rt, step);
     if (creature_action_taken(game, level, i, rt, step.turned)) return;
-  } else if ((SP_FLAGS[game_here(game).cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND && creature_trundle(game, level, i, rt) === 1) {
-    return;   // an Untuva trundles to her bush before each walk of her round
-  } else if (game_here(game).cr_sp[i] === SP_TUIKIS && glow_tick(game, level, i, rt) === 1) {
-    return;   // a named Tuikis lights her tail once a day
+  } else if (creature_habit(game, level, i, rt) === 1) {
+    return;
   }
   if (moment_finish(game, level, i) === 1 || notice_tick(game, level, i, WORLD, rt) === 1) return;
   if (shelter_huddle(game, level, i, WORLD) === 1) return;

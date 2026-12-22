@@ -3,7 +3,9 @@
 // The Station's part (`st`) is carried through as it was stored and never read into the rest. Not C-shaped and never ported: the device has
 // a link driver in its place.
 import { WEV_NAME, WEV_MAX } from '../data/cargo.mjs';
-import { POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, POD_DV, ITEM_HABIT_WORD, ITEM_HABIT_WORD_UNTUVA, SAMPLE_WORDS_TUIKIS, ITEM_TUFT, IDK_RETURNED } from '../data/hold.mjs';
+import {
+  POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, POD_DV, ITEM_HABIT_WORD, ITEM_HABIT_WORD_UNTUVA, SAMPLE_WORDS_TUIKIS, ITEM_TUFT, IDK_RETURNED,
+} from '../data/hold.mjs';
 import { ret_fields, ret_shed_find } from './station-old-ret.mjs';
 import { WORD_GROUND, WORD_LAND_OF_GROUND } from '../data/hold-words.mjs';
 import { WORD_PARTS } from '../data/words.mjs';

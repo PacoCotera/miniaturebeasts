@@ -27,6 +27,9 @@ export const habit_row = (sp, hab) => (sp === SP_UNTUVA ? HAB_ROW_UNTUVA[hab] : 
 export const TRUNDLE_STOP_BIT = [1, 2, 4];
 // A Tuikis's glow is once a day: its bit of her day's record (night.sleep).
 export const GLOW_DAY_BIT = 1;
+// What the action says of her, as bits (rules/creatures.mjs says them to rules/glow.mjs): she is idle, and the part of day is dusk.
+export const GLOW_IDLE = 1;
+export const GLOW_DUSK = 2;
 
 // The tell is a few actions before the beats: 2, a wary one (wary of a half or more) waits one more, a steady one (drive under 1) is
 // slower to start by one. Doings are whole percent.

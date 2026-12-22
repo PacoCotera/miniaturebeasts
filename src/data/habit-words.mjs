@@ -61,7 +61,9 @@ export const WORD_NOTE_SHAPE_GLOW = 'a small gold light, low down';
 export const WORD_NOTE_FIRST = ' · +1 Data';
 export const WORD_NOTE_SIGHTING = ' · a sighting · +1 Data';
 export const WORD_NOTE_STIRRED = ' · she is stirring · no keepsake until she settles';
-export const WORD_NOTE_SAMPLE = ['', ' · a gold fleck from her tail for the Station', ' · a whisker for the Station', ' · a shed claw for the Station'];
+export const WORD_NOTE_SAMPLE = [
+  '', ' · a gold fleck from her tail for the Station', ' · a whisker for the Station', ' · a shed claw for the Station',
+];
 export const WORD_NOTE_NO_ROOM = ' · The satchel is full · the sample stays';
 
 // By habit code (none, sleep, calm, shake): its name, what its card still asks by want (the sleep card's last is its own line; the
@@ -70,5 +72,6 @@ export const WORD_NOTE_NO_ROOM = ' · The satchel is full · the sample stays';
 export const WORD_NAME = [WORD_NOTE_STILL, WORD_NAME_SLEEP, WORD_NAME_CALM, WORD_NAME_SHAKE, WORD_NAME_TRUNDLE, '', WORD_NAME_GLOW];
 export const WORD_WANT = [[], WORD_WANT_SLEEP, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, [], WORD_NOTE_GAVE];
 export const WORD_SHAPE = [
-  WORD_NOTE_SHAPE_STILL, WORD_NOTE_SHAPE_SLEEP, WORD_NOTE_SHAPE_CALM, WORD_NOTE_SHAPE_SHAKE, WORD_NOTE_SHAPE_TRUNDLE, '', WORD_NOTE_SHAPE_GLOW,
+  WORD_NOTE_SHAPE_STILL, WORD_NOTE_SHAPE_SLEEP, WORD_NOTE_SHAPE_CALM, WORD_NOTE_SHAPE_SHAKE, WORD_NOTE_SHAPE_TRUNDLE, '',
+  WORD_NOTE_SHAPE_GLOW,
 ];

@@ -305,8 +305,8 @@ export const wild_walks = (pl, i) => (wild_steps(pl.cr_st[i]) === 1 || (pl.cr_sp
 // Does a Tuikis glow now: she has settled (ST_GLOW), or her glow habit plays through its tell and its first three beats (the light rises
 // from the tell and holds at the third beat; the fourth lets it sink: glow_note).
 export const GLOW_LIT_BEATS = 3;
-export const glowing_of = (pl, i) => (
-  pl.cr_st[i] === ST_GLOW || (pl.cr_sp[i] === SP_TUIKIS && pl.cr_hab[i] !== HAB_NONE && pl.cr_hab_n[i] - pl.cr_hab_tell[i] < GLOW_LIT_BEATS) ? 1 : 0);
+const glow_plays = (pl, i) => pl.cr_sp[i] === SP_TUIKIS && pl.cr_hab[i] !== HAB_NONE && pl.cr_hab_n[i] - pl.cr_hab_tell[i] < GLOW_LIT_BEATS;
+export const glowing_of = (pl, i) => (pl.cr_st[i] === ST_GLOW || glow_plays(pl, i) ? 1 : 0);
 
 // Is creature i an Untuva in the tell of her habit (she stands still: the actions before her beats)?
 export const telling_of = (pl, i) => (pl.cr_sp[i] === SP_UNTUVA && pl.cr_hab[i] !== HAB_NONE && pl.cr_hab_n[i] < pl.cr_hab_tell[i] ? 1 : 0);
