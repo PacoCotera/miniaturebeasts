@@ -6,7 +6,7 @@
 import { PHASE_START, PHASE_PLACE } from '../data/expedition.mjs';
 import { restore_load } from '../state/restore.mjs';
 import { game_set_cell, game_set_pos } from '../state/game.mjs';
-import { level_walks } from '../state/level.mjs';
+import { level_walks, level_reached } from '../state/level.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
 import { expedition_start } from './expedition.mjs';
 import { spawn_arrive } from './spawn.mjs';
@@ -41,7 +41,7 @@ function nearest_stand(game, lv) {
   for (let y = 0; y < grid.height; y++) {
     for (let x = 0; x < grid.width; x++) {
       const i = y * grid.width + x;
-      if (!grid.reach[i] || !level_walks(lv, i) || stand_on(game, lv, x, y, -1)) continue;
+      if (!level_reached(lv, i) || !level_walks(lv, i) || stand_on(game, lv, x, y, -1)) continue;
       const distance = (x - game.x) * (x - game.x) + (y - game.y) * (y - game.y);
       if (distance < best_d) { best_d = distance; best = y * 256 + x; }
     }
@@ -56,7 +56,7 @@ export function resume_land(game, world) {
   const lv = world.lv[game.slot];
   lines_apply(game, world, game.slot);
   const i = game.y * lv.grid.width + game.x;
-  if (lv.grid.reach[i] && level_walks(lv, i)) return;
+  if (level_reached(lv, i) && level_walks(lv, i)) return;
   const to = nearest_stand(game, lv);
   if (to >= 0) game_set_pos(game, to & 255, to >> 8);
 }

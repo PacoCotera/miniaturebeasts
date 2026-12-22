@@ -8,7 +8,7 @@ import { sites_place } from './sites.mjs';
 import { scene_of, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { ST_EAT, ST_IDLE, SITE_LAND, SITE_OUTCROP } from '../data/creatures.mjs';
-import { FEAT_BUSH } from '../data/walk.mjs';
+import { FEAT_BUSH, T_ROCK } from '../data/walk.mjs';
 import { PART_FROM, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_NIGHT } from '../data/day.mjs';
 import {
   PLACE_FRUIT, PLACE_SUN, PLACE_DEN, PLACE_BANK, PLACE_STONES, ROUND_MORNING, ROUND_EAT_T, FACE_ROWS, BANK_SITES_MAX,
@@ -17,6 +17,11 @@ import { night_round_of } from '../state/night.mjs';
 import { game_set_pos } from '../state/game.mjs';
 import { fruit_add } from '../state/fruit.mjs';
 import { cheb } from './cheb.mjs';
+import { walk_check } from '../state/edge.mjs';
+import { dug_clear, dug_ways_put } from '../state/dug.mjs';
+import { DIR_UP, DIR_DOWN, DIR_LEFT, WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../data/walk.mjs';
+import { DUG_WAY, DUG_BEATS, ST_DIG } from '../data/dug.mjs';
+import { level_walks, level_kind } from '../state/level.mjs';
 
 const BUSH = [16, 10];
 const SUN = [19, 11];
@@ -162,4 +167,85 @@ test('his fruit brings her at any hour: she eats it and the day goes on after', 
     ate = s.pl.cr_st[s.i] === ST_EAT;
   }
   assert.ok(ate);
+});
+
+// The rim lines of the face of day_scene: the lip row's way down and the first face row's way up, along the whole wall.
+function rimmed(s, face = 8) {
+  const w = s.lv.grid.width;
+  for (let x = 4; x < 4 + face; x++) {
+    s.lv.grid.rim[LIP * w + x] |= 1 << DIR_DOWN;
+    s.lv.grid.rim[(LIP + 1) * w + x] |= 1 << DIR_UP;
+    for (let row = 1; row <= FACE_ROWS; row++) s.lv.grid.tiles[(LIP + row) * w + x] = T_ROCK;
+  }
+  return s;
+}
+
+// Ticks until her state is `st` (at most 120 ticks); 1 when it is.
+function until(s, st) {
+  for (let k = 0; k < 120 && s.pl.cr_st[s.i] !== st; k++) tick(s, 1);
+  return s.pl.cr_st[s.i] === st;
+}
+
+const goes = (s, x, y, dir) => walk_check(s.lv, x, y, dir) === WHY_OPEN;
+
+test('at her bank she digs three times and the way opens whole; he walks it up and down, a column each side still refuses', () => {
+  const s = rimmed(day_scene());
+  assert.equal(goes(s, 6, LIP, DIR_DOWN), false, 'the face is whole');
+  assert.ok(comes_to(s, PART_AFTERNOON, [6, FOOT], 1));
+  assert.ok(until(s, ST_DIG));
+  assert.equal(s.pl.cr_t[s.i], DUG_BEATS);
+  assert.equal(dug_count_ways(s), 0);
+  tick(s, 1);
+  assert.equal(dug_count_ways(s), 0, 'the second dig');
+  tick(s, 1);
+  assert.equal(dug_count_ways(s), 1, 'the third dig opens it');
+  assert.equal(s.lv.way_n, 1);
+  for (let y = LIP + 1; y <= LIP + FACE_ROWS; y++) for (const x of [6, 7]) assert.equal(level_walks(s.lv, y * 24 + x), 1);
+  assert.equal(level_kind(s.lv, (LIP + 1) * 24 + 6), s.lv.grid.tiles[FOOT * 24 + 6], 'a dug tile is the ground at its foot');
+  for (const x of [6, 7]) {
+    assert.ok(goes(s, x, LIP, DIR_DOWN) && goes(s, x, LIP + 1, DIR_DOWN) && goes(s, x, LIP + 3, DIR_DOWN));
+    assert.ok(goes(s, x, FOOT, DIR_UP) && goes(s, x, LIP + 2, DIR_UP) && goes(s, x, LIP + 1, DIR_UP));
+  }
+  for (const x of [5, 8]) {
+    assert.equal(walk_check(s.lv, x, LIP, DIR_DOWN), WHY_RIM);
+    assert.equal(walk_check(s.lv, x, FOOT, DIR_UP), WHY_BLOCKED);
+  }
+  assert.equal(walk_check(s.lv, 6, LIP + 2, DIR_LEFT), WHY_BLOCKED, 'the cut has rock beside it');
+  tick(s, 1);
+  assert.notEqual(s.pl.cr_st[s.i], ST_DIG);
+  assert.ok(comes_to(s, PART_AFTERNOON, [6, LIP - 1], 0), 'she goes up it to the top');
+  tick(s, 30);
+  assert.equal(dug_count_ways(s), 1, 'once a site');
+});
+
+function dug_count_ways(s) {
+  let n = 0;
+  for (let k = 0; k < s.g.dug.count; k++) if (s.g.dug.kind[k] === DUG_WAY) n += 1;
+  return n;
+}
+
+test('his fruit before the third dig: nothing is dug, and she may try again', () => {
+  const s = rimmed(day_scene());
+  assert.ok(comes_to(s, PART_AFTERNOON, [6, FOOT], 1));
+  assert.ok(until(s, ST_DIG));
+  fruit_add(s.pl.fruit, 20, 12, 1);
+  tick(s, 3);
+  assert.equal(dug_count_ways(s), 0);
+  assert.equal(s.lv.way_n, 0);
+  assert.equal(goes(s, 6, LIP, DIR_DOWN), false);
+});
+
+test('no dig at midday; a new set-out makes the face whole', () => {
+  const s = rimmed(day_scene());
+  assert.ok(comes_to(s, PART_MIDDAY, SUN, 1));
+  tick(s, 12);
+  assert.notEqual(s.pl.cr_st[s.i], ST_DIG);
+  assert.ok(comes_to(s, PART_AFTERNOON, [6, FOOT], 1));
+  assert.ok(until(s, ST_DIG));
+  tick(s, 2);
+  assert.equal(s.lv.way_n, 1);
+  dug_clear(s.g.dug);
+  dug_ways_put(s.g.dug, s.g.cell, s.lv);
+  assert.equal(s.lv.way_n, 0);
+  assert.equal(goes(s, 6, LIP, DIR_DOWN), false);
 });

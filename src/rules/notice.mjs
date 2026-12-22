@@ -24,6 +24,8 @@ import { calm_visit } from './calm.mjs';
 import { flight_start, flight_act, face_him, unhurried } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';
+import { dig_act } from './dig.mjs';
+import { ST_DIG } from '../data/dug.mjs';
 import { moment_nap_act, moment_nap_struck, moment_nap_woken, moment_napping } from './moment.mjs';
 import { shelter_raining, shelter_weather, shelter_act } from './shelter.mjs';
 
@@ -180,6 +182,16 @@ function act_approach(game, level, i) {
   if (timer_out(game, i) === 1) game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
 }
 
+// The states of a creature at a meal or a dig: it goes for fruit, eats it or digs.
+const MEAL_STATE = new Uint8Array(ST_DIG + 1);
+MEAL_STATE[ST_SEEK] = MEAL_STATE[ST_EAT] = MEAL_STATE[ST_DIG] = 1;
+
+function act_meal(game, level, i, state, world) {
+  if (state === ST_SEEK) seek_act(game, level, i, world);
+  else if (state === ST_EAT) seek_eat_act(game, level, i);
+  else dig_act(game, level, i);
+}
+
 // It acts on its state. Returns 1 when the state took the action, 0 for an idle creature (and for the states other rules have).
 function act(game, level, i, threat, world) {
   const state = game_here(game).cr_st[i];
@@ -188,8 +200,7 @@ function act(game, level, i, threat, world) {
   else if (state === ST_APPROACH) act_approach(game, level, i);
   else if (state === ST_FLEE) flight_act(game, level, i);
   else if (state === ST_DIVE) dive_act(game, level, i, world.raining);
-  else if (state === ST_SEEK) seek_act(game, level, i, world);
-  else if (state === ST_EAT) seek_eat_act(game, level, i);
+  else if (state < MEAL_STATE.length && MEAL_STATE[state] === 1) act_meal(game, level, i, state, world);
   else if (state === ST_SHELTER) shelter_act(game, level, i);
   else if (state === ST_HUDDLE) return 1;
   else return 0;
