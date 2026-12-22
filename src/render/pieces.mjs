@@ -95,7 +95,7 @@ function shadow_draw(port, art, at, lut) {
   shadow_lay(port, shadow, at.x + shadow.dx, at.y + shadow.dy + PIECE_SHADOW_DY, lut);
 }
 
-// The Peplos's ground shadow, on her tile at her foot row, under her, while her frame is a flutter frame (pose.shadow, wild-motion.mjs): it
+// The Peplos's ground shadow, on the ground in front of her (top row on her foot row, 31), on her flutter frames (pose.shadow): it
 // does not rise with her, and no other kind or pose has one. It is an ordinary picture with holes (her outline brown in a checker, the
 // ground showing through), drawn as her frames are, through her light table.
 export function peplos_shadow_draw(port, art, sc, pose) {

@@ -337,5 +337,5 @@
 {"entry":167,"name":"creature/peplos_drink_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/peplos_drink_0","colours":"exact"},
 {"entry":168,"name":"creature/peplos_drink_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/peplos_drink_1","colours":"exact"},
 {"entry":169,"name":"creature/peplos_drink_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/peplos_drink_2","colours":"exact"},
-{"entry":170,"name":"creature/peplos_shadow","kind":"picture","w":12,"h":5,"dx":10,"dy":27,"from":"creature/peplos_shadow","colours":"exact"}
+{"entry":170,"name":"creature/peplos_shadow","kind":"picture","w":12,"h":5,"dx":10,"dy":31,"from":"creature/peplos_shadow","colours":"exact"}
 ] }
