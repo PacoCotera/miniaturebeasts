@@ -7,8 +7,7 @@
 //  - any other pod's origin was not kept (which slab, which place): it takes the next count of the realm as a pod laid back on the ground
 // (`b<n>`), counted from next_id;
 //  - a crate's world turn was not kept: it is the record's turn;
-//  - a pod's genome seed and a sample's id are left unset: the game fills them when it takes the record up (rules/pods.mjs pods_settle),
-// which is where the hash lives, as the reference does for a crate sealed without one. Pure: it reads no clock.
+//  - a pod's genome seed and a sample's id are left unset: the game fills them at take-up (rules/pods.mjs pods_settle). Pure: no clock.
 import { POD_MAX, WORLD_POD_MAX, IDK_NIGHT, IDK_LAID, IDK_RETURNED } from '../../data/hold.mjs';
 import { NO_LOIKA, ID_MAX } from '../../data/night.mjs';
 import { HAB_N, HAB_SLEEP, GOT_COAT, GOT_FACE, GOT_PLACE } from '../../data/habit.mjs';
@@ -16,6 +15,7 @@ import { BAY } from '../../data/cargo.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT } from '../../data/codes.mjs';
 import { migrate_45_to_46 } from './migrate-46.mjs';
 import { migrate_47_to_48 } from './migrate-48.mjs';
+import { migrate_49_to_50, lift_one_land } from './migrate-50.mjs';
 import { MAP_CELLS, FOUND_MAX, SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../../data/save-limits.mjs';
 import { ONCE_KEY, ONCE_FRUIT, ONCE_MET } from '../../data/once.mjs';
 import { TILE_FRUIT } from '../../data/probe-tiles.mjs';
@@ -433,7 +433,7 @@ function lift_once_flags(doc, old) {
 }
 
 // [the format a text must be older than, what is lifted from such a text]
-const LIFTS = [[13, lift_warned_strike], [16, lift_once_flags], [20, lift_sleep_got]];
+const LIFTS = [[13, lift_warned_strike], [16, lift_once_flags], [20, lift_sleep_got], [50, lift_one_land]];
 
 export function migrate_lift(doc, old) {
   for (const [newer, lift] of LIFTS) {
@@ -443,8 +443,7 @@ export function migrate_lift(doc, old) {
   return SAVE_OK;
 }
 
-// Brings a record of `format` up to the format in force, oldest step first, each named by what it adds. A row is keyed by the format its
-// step ends at, never by SAVE_FORMAT, so the newest step does not run again later. `old` holds what migrate_lift took out of the text.
+// Brings a record up to the format in force, oldest step first; a row is keyed by the format its step ends at, never SAVE_FORMAT.
 const STEPS = [
   [3, migrate_2_to_3],   // a format 2 record's pods get their ids
   [4, migrate_3_to_4],   // the dock's part starts at its start values
@@ -490,6 +489,7 @@ const STEPS = [
   [47, (rec) => { rec.format = 47; }],   // her partner has no tile and does not stay in any place: she is at his heel
   [48, migrate_47_to_48],   // the tables by creature id hold every id of the realm's list; a met list's repeats are dropped
   [49, (rec) => { rec.format = 49; }],   // the met list may hold a creature of another kind than the Loika
+  [50, migrate_49_to_50],   // the one land's slot and turn seen are the list of open lands: one row, the land in play
 ];
 
 export function migrate_up(format, rec, old) {

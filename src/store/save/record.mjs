@@ -20,7 +20,7 @@ import { weather_new, pieces_new, far_rec_new, buried_new } from './record-piece
 import { pages_new } from './record-pages.mjs';
 import {
   SAVE_FORMAT, MAP_CELLS, ROWS_MAX, CR_MAX, MIBI_MAX, KNOWN_MAX, FOUND_MAX, REACH_MAX, BARE_MAX, LIVE_CR_MAX,
-  FRUIT_MAX, CARRY_MAX, AFOOT_NO, CARRY_NONE, FACE_UP,
+  FRUIT_MAX, CARRY_MAX, AFOOT_NO, CARRY_NONE, FACE_UP, LANDS_MAX, LAND_MEADOWS,
 } from '../../data/save-limits.mjs';
 
 // The realm.
@@ -46,13 +46,18 @@ function realm_new() {
   };
 }
 
-// Region 1, the only region (the Meadows, at the centre of the atlas).
+// The lands that are open, one row each: its slot in the atlas (down * 5 + across), the world turn it opened, the world turn it was last
+// played; and which row is the land in play. A new game has the Meadows only, opened at turn 0.
 function region_new() {
+  const land_slot = new Uint8Array(LANDS_MAX);
+  land_slot[0] = LAND_MEADOWS;
   return {
     region_gen: 7,
-    region_slot_x: 2,
-    region_slot_y: 2,
-    region_turn_seen: 0,
+    land_n: 1,
+    land_slot,
+    land_opened: new Int32Array(LANDS_MAX),
+    land_played: new Int32Array(LANDS_MAX),
+    land_now: 0,
   };
 }
 

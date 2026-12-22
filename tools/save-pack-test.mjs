@@ -25,7 +25,6 @@ const row_at = (rec, cell, y) => {
   for (let i = 0; i < rec.tile_count; i++) if (rec.tile_cell[i] === cell) return rec.tile_rows[i * ROWS_MAX + y]; return -1;
 };
 const unlisted = (out) => out.dropped.filter((drop) => !drop.listed).map((drop) => drop.field);
-
 // ---- part 1: synthetic saves ----
 test('a v10 save between expeditions converts, with its seen rows and cell flags', () => {
   const out = conv(fix_v10_idle());
@@ -159,7 +158,7 @@ test('a flat v8 save goes through the v8 step: one region g1, the seen rows fold
   const out = conv(fix_v8_flat());
   assert.equal(out.err, SAVE_OK);
   const rec = out.record;
-  assert.equal(rec.seed, 777); assert.equal(rec.region_gen, 7); assert.equal(rec.region_slot_x, 2);
+  assert.equal(rec.seed, 777); assert.equal(rec.region_gen, 7); assert.equal(rec.land_slot[0], 12);
   assert.equal(rec.cr_count, 5); assert.equal(rec.began, 1790000500000);
   assert.equal(rec.rev[50], 1); assert.equal(row_at(rec, 50, 0), 1); assert.equal(row_at(rec, 50, 1), 3);
   const flat = fix_v8_flat(); delete flat.mibis[0].since;
@@ -255,7 +254,6 @@ test('every row of the dropped table is a field path with a step number and a re
 });
 
 // ---- part 2: the real saves of the pack ----
-
 const PACK = process.env.MB_SAVES || '/home/mb/mb/miniaturebeasts-internal/handover-pack-1/saves';
 const REAL = [];
 if (existsSync(PACK)) {
@@ -424,6 +422,8 @@ for (const real of REAL) {
     const doc = JSON.parse(text_17);
     for (const k of Object.keys(pages_new())) delete doc[k];
     doc.format = 16;
+    const at = rec.land_slot[0];
+    Object.assign(doc, { region_slot_x: at % 5, region_slot_y: (at / 5) | 0, region_turn_seen: rec.land_played[0] });
     const back_16 = codec_read(JSON.stringify(doc));
     assert.equal(back_16.err, SAVE_OK);
     assert.deepEqual(back_16.record, { ...rec, ...pages_new() });
