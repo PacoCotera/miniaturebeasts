@@ -8,11 +8,11 @@ import {
   AT_PAWN, AT_FRONT,
   AT_BUSH, AT_SLAB, AT_LOIKA, AT_TILE,
   BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, FLASH_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX,
-  FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE, WILD_WALK_MS,
+  FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE,
 } from '../data/effects.mjs';
 import {
   wild_motion, wild_steps, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, alert_note, watch_state, flinch_note, flinch_near,
-  glow_note, MOTION_BOB, MOTION_SHAKE,
+  glow_note, MOTION_BOB, MOTION_SHAKE, walk_ms,
 } from './wild-motion.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
@@ -380,7 +380,7 @@ function wild_at(fx, slot, now, motion) {
 export const wild = {
   x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0,
   eat: -1, eat_at: 0, alert: -1, shake: -1, flee: -1, flinch: -1, flinch_at: -1, planted: -1, watch_at: -1, watch_off: -1,
-  rest: 0, motion: 1, drink: -1, lean: 0, up: 0, ghost: 0, side: 0, kept: 0,
+  rest: 0, motion: 1, drink: -1, settled: -1, shadow: 0, lean: 0, up: 0, ghost: 0, side: 0, kept: 0,
 };
 
 // The count of the idle beats: each wild one has her own, moved on by her id. The bob is its low bit, the Loika's four frames its low two.
@@ -434,7 +434,7 @@ export function wild_pose(fx, game, i, now, motion) {
   pose.flinch_at = flinch_near(game, i) === 1 ? fx.flinch_at : -1;
   wild_acts(pose, game, i, since_alert(fx, game, i), now);
   pose.at = pose.idle;
-  if (pose.step >= 0) pose.at = CREATURE_IDLE_FRAMES + (Math.floor(now / WILD_WALK_MS) % CREATURE_WALK_FRAMES);
+  if (pose.step >= 0) pose.at = CREATURE_IDLE_FRAMES + (Math.floor(now / walk_ms(game_here(game), i)) % CREATURE_WALK_FRAMES);
   pose.face = fx.beat_face[i] !== 0 ? fx.beat_face[i] : game_here(game).cr_face[i];
   return pose;
 }

@@ -1,6 +1,6 @@
 // Which baked picture a wild creature shows (world.mjs draws it): the Loika's, Untuva's, Tuikis's and Rupar's own eat and curled
 // frames, and the Azkon's curled frames.
-import { SP_LOIKA, SP_AZKON, SP_UNTUVA, SP_TUIKIS, SP_RUPAR } from '../data/species.mjs';
+import { SP_LOIKA, SP_AZKON, SP_UNTUVA, SP_TUIKIS, SP_RUPAR, SP_PEPLOS } from '../data/species.mjs';
 import { eat_vector, near_dx, near_dy, WILD_EAT_FRUIT_DROP } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
 import { pic_of, port_blit } from './blit.mjs';
@@ -17,9 +17,14 @@ function eat_art(art, kind) {
   return kind === SP_TUIKIS ? art.creature_tuikis_eat : art.creature_eat;
 }
 
-// The picture of a pose that is not the step frame: drink (the Tuikis at a dew cup), eat, alert, shake, else the frame itself.
+// The drink frames of a kind: the Peplos's or the Tuikis's.
+const drink_art = (art, kind) => (kind === SP_PEPLOS ? art.creature_peplos_drink : art.creature_tuikis_drink);
+
+// The picture of a pose that is not the step frame: drink (the Tuikis's or the Peplos's at a dew cup), settled (the Peplos), eat,
+// alert, shake, else the frame itself.
 export function pose_or(art, pose, frame, kind) {
-  if (pose.drink >= 0) return art.creature_tuikis_drink[pose.drink];
+  if (pose.drink >= 0) return drink_art(art, kind)[pose.drink];
+  if (pose.settled >= 0) return art.creature_peplos_settled[pose.settled];
   if (pose.eat >= 0) return eat_art(art, kind)[pose.eat];
   if (pose.alert >= 0) return art.creature_alert[pose.alert];
   if (pose.flinch >= 0) return art.creature_untuva_flinch[0];
@@ -30,7 +35,8 @@ export function pose_or(art, pose, frame, kind) {
 
 // Does the kind have curled frames of its own (the others fall to the Loika's in curl_art, which is wrong for a partner)?
 export function curl_own(kind) {
-  return kind === SP_LOIKA || kind === SP_AZKON || kind === SP_TUIKIS || kind === SP_UNTUVA || kind === SP_RUPAR ? 1 : 0;
+  return kind === SP_LOIKA || kind === SP_AZKON || kind === SP_TUIKIS || kind === SP_UNTUVA || kind === SP_RUPAR
+    || kind === SP_PEPLOS ? 1 : 0;
 }
 
 // The curled frames of a sleeper: the saddled one's, the Untuva's, the Azkon's, the Tuikis's, the Rupar's or the Loika's.
@@ -39,6 +45,7 @@ export function curl_art(art, kind, saddled) {
   if (kind === SP_AZKON) return art.creature_azkon_curl;
   if (kind === SP_TUIKIS) return art.creature_tuikis_curl;
   if (kind === SP_RUPAR) return art.creature_rupar_curl;
+  if (kind === SP_PEPLOS) return art.creature_peplos_curl;
   return kind === SP_UNTUVA ? art.creature_untuva_curl : art.creature_curl;
 }
 
