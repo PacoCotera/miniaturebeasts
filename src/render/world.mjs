@@ -18,6 +18,7 @@ import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
 import { wild_marks_draw } from './wild-marks.mjs';
 import { holes_draw } from './holes.mjs';
+import { soil_of, way_pull } from './dig.mjs';
 import { ember_pick, ember_blit, creature_lut } from './ember.mjs';
 import { ground_draw } from './ground.mjs';
 import { world_ground_draw } from './world-ground.mjs';
@@ -180,7 +181,7 @@ function lit(sc, port, tx, ty, base) {
 // The pawn, and the fruit over its head while one is carried. The pawn has his own table (light_hero); the fruit keeps the light's.
 function pawn_draw(port, art, sc) {
   const game = sc.game;
-  const bx = sc.fx.pl.x + PAWN_DX + fx_bump_dx(sc.fx, sc.now);
+  const bx = sc.fx.pl.x + way_pull(game, sc.fx.pl.x, sc.fx.pl.y) + PAWN_DX + fx_bump_dx(sc.fx, sc.now);
   const by = sc.fx.pl.y + PAWN_DY;
   const pawn = art.pawn[pawn_frame(game.facing, sc.walk, pawn_step_frame(sc.fx.pl, sc.now, sc.motion))];
   port_blit(port, bx, by, pic_of(pawn, PAWN_SIZE, PAWN_SIZE, game.facing === DIR_RIGHT), light_hero(sc.light, art.palette));
@@ -219,6 +220,7 @@ function creature_draw(port, art, sc, i) {
   const ember = ember_pick(art, sc, i, picture);   // a glowing Tuikis's tail ember, over her
   port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, picture, creature_lut(art, sc.light));
   ember_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, ember);
+  if (pose.dig >= 0) port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, soil_of(art, pose), creature_lut(art, sc.light));
   sc.rest = pose.rest;   // her dash is over: no speed lines
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX + lean.x, pose.y + PAWN_DY + lean.y);
 }
@@ -235,9 +237,10 @@ function partner_draw(port, art, sc) {
   const alert = art.creature_alert[PARTNER_ALERT_FRAME];
   let frame = pose === POSE_CURL ? curl_art(art, kind, false)[0] : pose === POSE_WATCH ? alert : idle;
   if (pose === POSE_PLANTED) frame = partner_planted(art.creature_azkon_planted, sc.now, sc.motion, sc.game.moves);
-  const at = { x: (place.pt_x + APRON) * TILE + PAWN_DX, y: (place.pt_y + APRON) * TILE + PAWN_DY };
+  const at = { x: (place.pt_x + APRON) * TILE, y: (place.pt_y + APRON) * TILE };
   const flip = partner_turned(pose, sc.game.x, place.pt_x);
-  port_blit(port, at.x, at.y, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), creature_lut(art, sc.light));
+  const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX;
+  port_blit(port, shown, at.y + PAWN_DY, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), creature_lut(art, sc.light));
 }
 
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a
@@ -296,7 +299,7 @@ function extra_pieces(sc) {
 
 // The strike marks and her prints, ground decals: after the ground and its light, before every sprite.
 function marks_draw(port, art, sc) {
-  holes_draw(port, art, sc, find_seen);
+  holes_draw(port, art, sc, find_seen);   // and the ways she dug
   if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
     if (piece_in_sight(sc, feature_i, 1) === 1) mark_draw(port, sc.pieces_art, sc, feature_i);

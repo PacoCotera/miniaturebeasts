@@ -26,6 +26,7 @@ import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '.
 import { game_here } from '../state/game.mjs';
 import { pawn_slide_new } from './pawnslide.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
+import { way_pull } from './dig.mjs';
 
 export const FLOAT_POD = -1;   // a float's supply when it shows a pod
 
@@ -380,7 +381,7 @@ function wild_at(fx, slot, now, motion) {
 export const wild = {
   x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0,
   eat: -1, eat_at: 0, alert: -1, shake: -1, flee: -1, flinch: -1, flinch_at: -1, planted: -1, watch_at: -1, watch_off: -1,
-  rest: 0, motion: 1, drink: -1, settled: -1, shadow: 0, lean: 0, up: 0, ghost: 0, side: 0, kept: 0,
+  rest: 0, motion: 1, dig: -1, drink: -1, settled: -1, shadow: 0, lean: 0, up: 0, ghost: 0, side: 0, kept: 0,
 };
 
 // The count of the idle beats: each wild one has her own, moved on by her id. The bob is its low bit, the Loika's four frames its low two.
@@ -421,8 +422,8 @@ function eat_clock(pose, fx, game, i, now) {
 
 export function wild_pose(fx, game, i, now, motion) {
   const pose = wild_moved(fx, game, i, now, motion);
-  pose.x += fx.beat_dx[i];
   pose.y += fx.beat_dy[i];
+  pose.x += fx.beat_dx[i] + way_pull(game, pose.x, pose.y);   // on the dug way's rock rows she is drawn toward its middle
   if (fx.beat_step[i] >= 0) pose.step = fx.beat_step[i];
   pose.pic = fx.beat_pic[i];
   if (pose.pic >= 0) { pose.dy = 0; pose.bob = 0; }
@@ -433,8 +434,7 @@ export function wild_pose(fx, game, i, now, motion) {
   eat_clock(pose, fx, game, i, now);
   pose.flinch_at = flinch_near(game, i) === 1 ? fx.flinch_at : -1;
   wild_acts(pose, game, i, since_alert(fx, game, i), now);
-  pose.at = pose.idle;
-  if (pose.step >= 0) pose.at = CREATURE_IDLE_FRAMES + (Math.floor(now / walk_ms(game_here(game), i)) % CREATURE_WALK_FRAMES);
+  pose.at = pose.step >= 0 ? CREATURE_IDLE_FRAMES + (Math.floor(now / walk_ms(game_here(game), i)) % CREATURE_WALK_FRAMES) : pose.idle;
   pose.face = fx.beat_face[i] !== 0 ? fx.beat_face[i] : game_here(game).cr_face[i];
   return pose;
 }

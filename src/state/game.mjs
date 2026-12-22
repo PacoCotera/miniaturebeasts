@@ -20,7 +20,7 @@ import { lead_new } from './lead.mjs';
 import { weather_new, weather_trail_add } from './weather.mjs';
 import { far_new } from './far.mjs';
 import { strike_new } from './strike.mjs';
-import { dug_new } from './dug.mjs';
+import { dug_new, dug_sync } from './dug.mjs';
 import { rest_new } from './rest.mjs';
 import { roster_new } from './roster.mjs';
 import { once_new } from './once.mjs';
@@ -140,8 +140,7 @@ function expedition_new() {
     // The Loikas' idle beats in progress and the page's clock they are made by (state/beat.mjs): run-time, not saved.
     beat: beat_new(),          // writer: rules/beat.mjs
     own_marks: own_marks_new(),   // writer: state/own-marks.mjs (rules/own-marks.mjs), restore. His own marks on the map (format 42).
-    // writer: state/cassette.mjs (rules/cassette.mjs, platform/cassettes.mjs), restore. The realm's cassettes, where each is (format 44).
-    cassette: cassette_new(),
+    cassette: cassette_new(),   // writer: state/cassette.mjs (rules/cassette.mjs, platform/cassettes.mjs), restore. Where the realm's are.
   };
 }
 
@@ -315,6 +314,7 @@ export function game_set_phase(game, phase) {
 export function game_set_cell(game, cell, slot) {
   game.cell = cell;
   game.slot = slot;
+  dug_sync(game);   // the place now in play knows the ways dug in it
 }
 
 export function game_set_out(game, cell, range) {

@@ -8,6 +8,7 @@ import { EV_DUG } from '../data/codes.mjs';
 import { WILD_GROUND_MS } from '../data/effects.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 import { creature_lut } from './ember.mjs';
+import { dig_going, ways_draw } from './dig.mjs';
 
 const PLAY_MAX = 4;   // the holes whose going-down is on show at once
 const play_x = new Uint8Array(PLAY_MAX);
@@ -28,13 +29,13 @@ export function hole_event(kind, x, y, now, motion) {
 }
 
 // 1 while a going-down is playing on some hole at `now` (ms), and once more when it has just ended (the last picture is drawn once more, as
-// a beat's is); 0 otherwise, and always 0 when nothing was started (less motion asked for).
+// a beat's is), and while a dig is on show (render/dig.mjs); 0 otherwise, and always 0 when nothing was started (less motion asked for).
 export function hole_going(now) {
   let live = 0;
   for (let i = 0; i < PLAY_MAX; i++) {
     if (play_at[i] >= 0 && now >= play_at[i] && now - play_at[i] < GOING_PICTURES * WILD_GROUND_MS) live = 1;
   }
-  const moves = live === 1 || going_was === 1 ? 1 : 0;
+  const moves = live === 1 || going_was === 1 || dig_going() === 1 ? 1 : 0;
   going_was = live;
   return moves;
 }
@@ -49,10 +50,11 @@ export function hole_frame(frames, x, y, now) {
 }
 
 // The holes a Rupar left on this expedition in this place that `seen` (a tile with the apron) says are in sight: each drawn as a creature
-// standing there is (the pawn's size), through the light of the creature's table.
+// standing there is (the pawn's size), through the light of the creature's table; then the ways she dug (render/dig.mjs).
 export function holes_draw(port, art, sc, seen) {
   const frames = art.creature_rupar_ground;
   const dug = sc.game.dug;
+  ways_draw(port, art, sc, seen);
   if (frames === null || frames === undefined) return;
   for (let i = 0; i < dug.count; i++) {
     if (dug.kind[i] !== DUG_HOLE || dug.cell[i] !== sc.game.cell || seen(sc, dug.x[i] + APRON, dug.y[i] + APRON) === 0) continue;

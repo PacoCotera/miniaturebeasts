@@ -1,7 +1,8 @@
 // What the rules read of one place: the place's record and the blocking table, the bush list with its tile map, the tiles no Call could
 // ever reach (they are never under the veil), how many tiles can be walked, and the line mask. Plain records and typed arrays.
 // store/level.mjs fills it from a place record; rules/lines.mjs is the one writer of the line mask and of the held set pieces.
-import { PLACE_MAX_W, PLACE_MAX_H, FEAT_MAX, FEAT_BUSH, T_ROCK } from '../data/walk.mjs';
+import { PLACE_MAX_W, PLACE_MAX_H, FEAT_MAX, FEAT_BUSH, T_ROCK, DIR_UP, DIR_DOWN } from '../data/walk.mjs';
+import { FACE_ROWS, BANK_SITES_MAX } from '../data/round.mjs';
 import { FIT_SETS } from '../data/fit.mjs';
 import { FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -38,6 +39,9 @@ export function level_new(grid, blocked, ground) {
     veilable: new Uint8Array(PLACE_MAX_W * PLACE_MAX_H), walk_n: 0,
     // 1 on a tile a decal stands on (the place's decals are its picture's; the rules ask whether a print can lie there)
     decal_on: new Uint8Array(PLACE_MAX_W * PLACE_MAX_H),
+    // the ways a Rupar dug through a step face of this place on this expedition (state/dug.mjs is the one writer): the left of each
+    // one's two columns and its lip row
+    way_n: 0, way_x: new Uint8Array(BANK_SITES_MAX), way_y: new Uint8Array(BANK_SITES_MAX),
   };
 }
 
@@ -58,9 +62,37 @@ export function level_piece_at(lv, x, y, marks) {
   return -1;
 }
 
-// Does tile i of the grid walk? No for a kind that blocks and no for a tile under a line. The one place the rules ask.
+// The dug way whose cut holds tile (x, y): its two columns by the FACE_ROWS rock rows under its lip row. Its place in the list, or -1.
+export function level_way_at(lv, x, y) {
+  for (let k = 0; k < lv.way_n; k++) {
+    if ((x === lv.way_x[k] || x === lv.way_x[k] + 1) && y > lv.way_y[k] && y <= lv.way_y[k] + FACE_ROWS) return k;
+  }
+  return -1;
+}
+
+// Does tile i of the grid walk? No for a kind that blocks and no for a tile under a line; a dug rock tile walks as the ground at its foot.
+// The one place the rules ask.
 export function level_walks(lv, i) {
-  return lv.line[i] === 0 && lv.blocked[lv.grid.tiles[i]] === 0 ? 1 : 0;
+  if (lv.line[i] !== 0) return 0;
+  if (lv.blocked[lv.grid.tiles[i]] === 0) return 1;
+  return lv.way_n > 0 && level_way_at(lv, i % lv.grid.width, (i / lv.grid.width) | 0) >= 0 ? 1 : 0;
+}
+
+// Is tile i reached from the ways in: the baked reach, and the cut of a dug way (the bake knows nothing of it).
+export function level_reached(lv, i) {
+  return lv.grid.reach[i] !== 0 || (lv.way_n > 0 && level_way_at(lv, i % lv.grid.width, (i / lv.grid.width) | 0) >= 0) ? 1 : 0;
+}
+
+// The rim line a step from (x, y) toward `dir` crosses (the grid's bit), 0 for the lip's way down and the first face row's way up at a
+// dug way. The one place the rules ask.
+export function level_rim(lv, x, y, dir) {
+  const bit = (lv.grid.rim[y * lv.grid.width + x] >> dir) & 1;
+  if (bit === 0 || lv.way_n === 0) return bit;
+  for (let k = 0; k < lv.way_n; k++) {
+    if (x !== lv.way_x[k] && x !== lv.way_x[k] + 1) continue;
+    if ((dir === DIR_DOWN && y === lv.way_y[k]) || (dir === DIR_UP && y === lv.way_y[k] + 1)) return 0;
+  }
+  return bit;
 }
 
 // Does tile (x, y) stop a step on its own: ground that blocks, or a bush.
@@ -75,9 +107,11 @@ export function level_sheltered(lv, i) {
   return lv.ground === GROUND_CAVE || lv.grid.shelter[i] !== 0 ? 1 : 0;
 }
 
-// The kind of tile i as the page has it now: rock under a line, the baked kind elsewhere.
+// The kind of tile i as the page has it now: rock under a line, the ground at the foot for a dug rock tile, the baked kind elsewhere.
 export function level_kind(lv, i) {
-  return lv.line[i] === 1 ? T_ROCK : lv.grid.tiles[i];
+  if (lv.line[i] === 1) return T_ROCK;
+  const way = lv.way_n > 0 ? level_way_at(lv, i % lv.grid.width, (i / lv.grid.width) | 0) : -1;
+  return way < 0 ? lv.grid.tiles[i] : lv.grid.tiles[(lv.way_y[way] + FACE_ROWS + 1) * lv.grid.width + (i % lv.grid.width)];
 }
 
 // The writers, for rules/lines.mjs only. A line comes off whole and goes on again.

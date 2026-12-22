@@ -8,7 +8,7 @@ import { sites_place } from './sites.mjs';
 import { scene_of, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { ST_EAT, ST_IDLE, SITE_LAND, SITE_OUTCROP } from '../data/creatures.mjs';
-import { FEAT_BUSH } from '../data/walk.mjs';
+import { FEAT_BUSH, T_ROCK } from '../data/walk.mjs';
 import { PART_FROM, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_NIGHT } from '../data/day.mjs';
 import {
   PLACE_FRUIT, PLACE_SUN, PLACE_DEN, PLACE_BANK, PLACE_STONES, ROUND_MORNING, ROUND_EAT_T, FACE_ROWS, BANK_SITES_MAX,
@@ -17,6 +17,11 @@ import { night_round_of } from '../state/night.mjs';
 import { game_set_pos } from '../state/game.mjs';
 import { fruit_add } from '../state/fruit.mjs';
 import { cheb } from './cheb.mjs';
+import { walk_check } from '../state/edge.mjs';
+import { dug_clear, dug_ways_put } from '../state/dug.mjs';
+import { DIR_UP, DIR_DOWN, DIR_LEFT, WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../data/walk.mjs';
+import { DUG_WAY, DUG_BEATS, ST_DIG } from '../data/dug.mjs';
+import { level_walks, level_kind } from '../state/level.mjs';
 
 const BUSH = [16, 10];
 const SUN = [19, 11];
@@ -162,4 +167,118 @@ test('his fruit brings her at any hour: she eats it and the day goes on after', 
     ate = s.pl.cr_st[s.i] === ST_EAT;
   }
   assert.ok(ate);
+});
+
+// The rim lines of the face of day_scene: the lip row's way down and the first face row's way up, along the whole wall.
+function rimmed(s, face = 8) {
+  const w = s.lv.grid.width;
+  for (let x = 4; x < 4 + face; x++) {
+    s.lv.grid.rim[LIP * w + x] |= 1 << DIR_DOWN;
+    s.lv.grid.rim[(LIP + 1) * w + x] |= 1 << DIR_UP;
+    for (let row = 1; row <= FACE_ROWS; row++) s.lv.grid.tiles[(LIP + row) * w + x] = T_ROCK;
+  }
+  return s;
+}
+
+// Ticks until her state is `st` (at most 120 ticks); 1 when it is.
+function until(s, st) {
+  for (let k = 0; k < 120 && s.pl.cr_st[s.i] !== st; k++) tick(s, 1);
+  return s.pl.cr_st[s.i] === st;
+}
+
+const goes = (s, x, y, dir) => walk_check(s.lv, x, y, dir) === WHY_OPEN;
+
+test('at her bank she digs three times and the way opens whole; he walks it up and down, a column each side still refuses', () => {
+  const s = rimmed(day_scene());
+  assert.equal(goes(s, 6, LIP, DIR_DOWN), false, 'the face is whole');
+  assert.ok(comes_to(s, PART_AFTERNOON, [6, FOOT], 1));
+  assert.ok(until(s, ST_DIG));
+  assert.equal(s.pl.cr_t[s.i], DUG_BEATS);
+  assert.equal(dug_count_ways(s), 0);
+  tick(s, 1);
+  assert.equal(dug_count_ways(s), 0, 'the second dig');
+  tick(s, 1);
+  assert.equal(dug_count_ways(s), 1, 'the third dig opens it');
+  assert.equal(s.lv.way_n, 1);
+  for (let y = LIP + 1; y <= LIP + FACE_ROWS; y++) for (const x of [6, 7]) assert.equal(level_walks(s.lv, y * 24 + x), 1);
+  assert.equal(level_kind(s.lv, (LIP + 1) * 24 + 6), s.lv.grid.tiles[FOOT * 24 + 6], 'a dug tile is the ground at its foot');
+  for (const x of [6, 7]) {
+    assert.ok(goes(s, x, LIP, DIR_DOWN) && goes(s, x, LIP + 1, DIR_DOWN) && goes(s, x, LIP + 3, DIR_DOWN));
+    assert.ok(goes(s, x, FOOT, DIR_UP) && goes(s, x, LIP + 2, DIR_UP) && goes(s, x, LIP + 1, DIR_UP));
+  }
+  for (const x of [5, 8]) {
+    assert.equal(walk_check(s.lv, x, LIP, DIR_DOWN), WHY_RIM);
+    assert.equal(walk_check(s.lv, x, FOOT, DIR_UP), WHY_BLOCKED);
+  }
+  assert.equal(walk_check(s.lv, 6, LIP + 2, DIR_LEFT), WHY_BLOCKED, 'the cut has rock beside it');
+  tick(s, 1);
+  assert.notEqual(s.pl.cr_st[s.i], ST_DIG);
+  assert.ok(comes_to(s, PART_AFTERNOON, [6, LIP - 1], 0), 'she goes up it to the top');
+  tick(s, 30);
+  assert.equal(dug_count_ways(s), 1, 'once a site');
+});
+
+function dug_count_ways(s) {
+  let n = 0;
+  for (let k = 0; k < s.g.dug.count; k++) if (s.g.dug.kind[k] === DUG_WAY) n += 1;
+  return n;
+}
+
+test('his fruit before the third dig: nothing is dug, and she may try again', () => {
+  const s = rimmed(day_scene());
+  assert.ok(comes_to(s, PART_AFTERNOON, [6, FOOT], 1));
+  assert.ok(until(s, ST_DIG));
+  fruit_add(s.pl.fruit, 20, 12, 1);
+  tick(s, 3);
+  assert.equal(dug_count_ways(s), 0);
+  assert.equal(s.lv.way_n, 0);
+  assert.equal(goes(s, 6, LIP, DIR_DOWN), false);
+});
+
+test('no dig at midday; a new set-out makes the face whole', () => {
+  const s = rimmed(day_scene());
+  assert.ok(comes_to(s, PART_MIDDAY, SUN, 1));
+  tick(s, 12);
+  assert.notEqual(s.pl.cr_st[s.i], ST_DIG);
+  assert.ok(comes_to(s, PART_AFTERNOON, [6, FOOT], 1));
+  assert.ok(until(s, ST_DIG));
+  tick(s, 2);
+  assert.equal(s.lv.way_n, 1);
+  dug_clear(s.g.dug);
+  dug_ways_put(s.g.dug, s.g.cell, s.lv);
+  assert.equal(s.lv.way_n, 0);
+  assert.equal(goes(s, 6, LIP, DIR_DOWN), false);
+});
+
+test('three Rupars at her bank: the lowest id digs at the foot, the others wait round it, then all use the way', () => {
+  const s = rimmed(day_scene());
+  const crew = [ID, ID + 1, ID + 2];
+  s.g.roster.count = 3;
+  crew.forEach((id, k) => { s.g.roster.id[k] = id; s.g.roster.sp[k] = 7; s.g.roster.cell[k] = s.lv.cw.cell; s.g.roster.cv[k] = 0; });
+  const rest = crew.slice(1).map((id, k) => wild(s, { id, sp: 7, x: 12 + k, y: 9 }));
+  const all = [s.i, ...rest];
+  s.g.spent = PART_FROM[PART_AFTERNOON] + 100;
+  let most = 0;
+  for (let k = 0; k < 90; k++) {
+    tick(s, 1);
+    most = Math.max(most, all.filter((i) => s.pl.cr_st[i] === ST_DIG).length);
+  }
+  assert.equal(most, 1, 'one digs at a time');
+  assert.equal(dug_count_ways(s), 1, 'the way is open');
+  for (const i of all) assert.ok(cheb(s.pl.cr_x[i], s.pl.cr_y[i], 6, LIP - 1) <= 1, 'all of them go up it');
+});
+
+test('before the way is dug the others stand apart within four tiles of the foot', () => {
+  const s = rimmed(day_scene());
+  const crew = [ID, ID + 1, ID + 2, ID + 3];
+  s.g.roster.count = 4;
+  crew.forEach((id, k) => { s.g.roster.id[k] = id; s.g.roster.sp[k] = 7; s.g.roster.cell[k] = s.lv.cw.cell; s.g.roster.cv[k] = 0; });
+  const rest = crew.slice(1).map((id, k) => wild(s, { id, sp: 7, x: 12 + k, y: 9 }));
+  const all = [s.i, ...rest];
+  s.g.spent = PART_FROM[PART_AFTERNOON] + 100;
+  tick(s, 2);   // the afternoon's places are drawn
+  for (let k = 0; k < 40 && dug_count_ways(s) === 0 && all.every((i) => s.pl.cr_st[i] !== ST_DIG); k++) tick(s, 1);
+  const stands = all.map((i) => [s.pl.cr_x[i], s.pl.cr_y[i]]);
+  for (const [x, y] of stands) assert.ok(cheb(x, y, 6, FOOT) <= 5, 'near the foot');
+  assert.equal(new Set(stands.map(([x, y]) => x + ',' + y)).size, 4, 'each on a tile of her own');
 });
