@@ -18,14 +18,6 @@ export function realm_neighbour(cell, dir) {
   return realm_cell_by(cell, DIR_DX[dir], DIR_DY[dir]);
 }
 
-// Is `cell` on the realm's border ring (the reference's G.coast, a ring of wide water)? A cell off the map counts as the coast.
-export function realm_on_coast(cell) {
-  if (cell < 0) return 1;
-  const x = cell % MAP_W;
-  const y = (cell / MAP_W) | 0;
-  return x === 0 || y === 0 || x === MAP_W - 1 || y === MAP_H - 1 ? 1 : 0;
-}
-
 // The larger of the two distances along the map's axes (the reference's cheb).
 export function realm_cheb(first, second) {
   const dx = Math.abs((first % MAP_W) - (second % MAP_W));

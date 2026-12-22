@@ -9,7 +9,7 @@ import {
   SIDE_OPEN, SIDE_CLIFF, SIDE_SCREE, SIDE_BANK, SIDE_CODE_MORE_LAND, SIDE_CODE_SCREE, SIDE_CODE_BANK, SIGN_NAMED,
 } from '../data/map.mjs';
 import { LAND_CLIFF } from '../data/turn.mjs';
-import { realm_neighbour, realm_on_coast } from '../state/realm.mjs';
+import { realm_neighbour } from '../state/realm.mjs';
 import { game_place } from '../state/game.mjs';
 import { world_slot } from '../state/world.mjs';
 import { edge_side_open } from '../state/edge.mjs';
@@ -44,7 +44,6 @@ export function map_ahead_fill(out, game, world) {
   out.ahead_cell = to;
   const in_range = map_in_range(game, to);
   if (in_range === 1) out.ahead_cliff = side_kind(game, world, to);
-  if (realm_on_coast(to) === 1) { out.ahead = AHEAD_SHORE; return; }   // the reference names the coast before the range's edge
   if (in_range === 0) { out.ahead = AHEAD_RANGE; return; }
   if (game.rev[to] === 0) { out.ahead = AHEAD_FOG; return; }
   out.ahead = AHEAD_LAND;

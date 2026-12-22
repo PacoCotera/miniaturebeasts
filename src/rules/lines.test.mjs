@@ -14,12 +14,13 @@ import { level_walks, level_feat_at, level_kind } from '../state/level.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_BLOCKED, T_ROCK, FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
+import { SIDE_CODE_MORE_LAND } from '../data/map.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 
 const W = 8;
 const H = 8;
 const CELL = 5 * 16 + 5;    // inside the map, not on its ring
-const RING = 1 * 16 + 1;    // x 1, y 1: its west neighbour (x 0) is the realm's ring
+const EDGE = 5 * 16;        // x 0: its west side is off the map
 const blocked = Uint8Array.from([0, 1]);
 
 // An 8 x 8 place of open ground with one way in on its west side (rows 1 to 8, one based), `ways` 0 or 1 for it, and `feats` set pieces.
@@ -66,10 +67,19 @@ test('a range side blocks nothing: the cell across is past the Probe\'s range', 
   assert.equal(lv.line.reduce((a, b) => a + b, 0), 0);
 });
 
-test('a side on the realm\'s ring is closed whatever the range', () => {
-  const { g, w, lv } = make_world(RING, 0, [], 0);
+test('a side off the map is closed whatever the range, unless a region lies beyond it', () => {
+  const { g, w, lv } = make_world(EDGE, 0, [], 0);
   lines_apply(g, w, g.slot);
   assert.equal(level_walks(lv, 0), 0);
+  w.stones.sides[EDGE * 4 + DIR_LEFT] = SIDE_CODE_MORE_LAND;
+  lines_apply(g, w, g.slot);
+  assert.equal(lv.line.reduce((a, b) => a + b, 0), 0);
+});
+
+test('a side toward a cell on the map\'s border ring is the range\'s to decide, never a coast', () => {
+  const { g, w, lv } = make_world(1 * 16 + 1, 0, [], 0);   // x 1: its west cell (x 0) is past range 0
+  lines_apply(g, w, g.slot);
+  assert.equal(lv.line.reduce((a, b) => a + b, 0), 0);
 });
 
 test('a bush or slab under a line is held out of the lists and comes back when the line draws back', () => {
