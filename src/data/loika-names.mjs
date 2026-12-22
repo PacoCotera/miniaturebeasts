@@ -41,12 +41,22 @@ export const RUPAR_NAMES = [
   'Russet', 'Saffron', 'Shovel', 'Silt', 'Sod', 'Spade', 'Sprig', 'Tiller', 'Trowel', 'Turnip', 'Twine',
 ];
 
+// The Peplos's names, in the editor's order.
+export const PEPLOS_NAMES = [
+  'Airy', 'Bobbin', 'Breeze', 'Bubble', 'Caper', 'Chime', 'Dart', 'Dazzle', 'Droplet', 'Eddy', 'Feather',
+  'Flicker', 'Flit', 'Flurry', 'Flutter', 'Frill', 'Gauze', 'Gossamer', 'Hover', 'Jig', 'Kite', 'Lace',
+  'Lilt', 'Mirth', 'Petal', 'Piper', 'Plume', 'Puff', 'Quiver', 'Ribbon', 'Ripple', 'Sail', 'Shimmer',
+  'Silk', 'Skip', 'Spangle', 'Swift', 'Tassel', 'Trill', 'Twirl', 'Veil', 'Waft', 'Whisk', 'Zephyr',
+];
+
 // The table of each kind by its number (null for a kind with no table), and the tag the realm's seeded order of that table is drawn with.
 export const NAMES_BY_KIND = [
-  LOIKA_NAMES, TUIKIS_NAMES, UNTUVA_NAMES, null, null, null, AZKON_NAMES, RUPAR_NAMES, null, null, null, null, null, null, null, null,
-  null, null, null, null,
+  LOIKA_NAMES, TUIKIS_NAMES, UNTUVA_NAMES, null, null, null, AZKON_NAMES, RUPAR_NAMES, null, null, null, PEPLOS_NAMES, null, null, null,
+  null, null, null, null, null,
 ];
-export const NAME_TAGS = ['loika-names', 'tuikis-names', 'untuva-names', null, null, null, 'azkon-names', 'rupar-names'];
+export const NAME_TAGS = [
+  'loika-names', 'tuikis-names', 'untuva-names', null, null, null, 'azkon-names', 'rupar-names', null, null, null, 'peplos-names',
+];
 
 // The name of a number (kind * 256 + place from 1), or 'a Loika' for 0 or a number with no table: the words read her so until she is
 // met (the reference's nameNow is undefined before first sight).

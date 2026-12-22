@@ -4,7 +4,7 @@
 import { MAP_CELLS, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import {
   HER_STATE_NONE, HER_STATE_FED, HER_STATE_ASLEEP,
-  HER_STATE_CASE, HER_STATE_HOME, HER_POD_NONE, HER_POD_BED, HER_POD_CASE, HER_POD_HOME, HER_HABIT_HELD,
+  HER_STATE_CASE, HER_STATE_HOME, HER_PLACES_OF_KIND, HER_POD_NONE, HER_POD_BED, HER_POD_CASE, HER_POD_HOME, HER_HABIT_HELD,
 } from '../data/her.mjs';
 import { HAB_NONE, HAB_N, HAB_SAMPLE, REC_NOTED, REC_KEPT } from '../data/habit.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
@@ -93,8 +93,9 @@ function keep_row(out, kind) {
 // there as bits; a part with no kind has no row. Her bed seen (bed_seen) is a row of its own after them when no part is her bed.
 function keeps_fill(out, game, id) {
   out.keep_n = 0;
+  const own = HER_PLACES_OF_KIND.get(out.name_no >> 8) ?? null;   // a kind with places of its own says them, by its table
   for (let part = 0; part < DAY_PART_N; part++) {
-    const kind = game.her.keep_k[id * DAY_PART_N + part];
+    const kind = own !== null ? own[part] : game.her.keep_k[id * DAY_PART_N + part];
     if (kind !== 0) out.keep_parts[keep_row(out, kind)] |= 1 << part;
   }
   if (game.her.bed_seen[id] !== 0) keep_row(out, HINT_BED);

@@ -1,5 +1,6 @@
 // Her page: where each piece stands (the reference's drawHer and faceFrame, commit f901589, on its 450 x 600 screen) and the codes of
 // what she says. Plain numbers only.
+import { SP_PEPLOS } from './species.mjs';
 
 // The state line (the reference's herState): none, fed today, asleep in her pod, her pod in the Case.
 export const HER_STATE_NONE = 0;
@@ -99,3 +100,13 @@ export const SHARP_SHORT = 3;     // less Data carried than the price
 export const HER_FOCUS_FIND = 0;
 export const HER_FOCUS_TINT = 1;
 export const HER_FOCUS_EYES = 2;
+
+// Where a kind that keeps places of its own is, by part of day, on her page (rules/her.mjs keeps_fill): its row of WORD_HER_HAUNT for dawn,
+// morning, midday, afternoon, dusk and night. Drawn from the kind's table, so nothing is saved. The Peplos: her dew cup, her flowers, and
+// asleep among them (the editor's words, design 12-22).
+export const HAUNT_CUP = 7;
+export const HAUNT_FLOWERS = 8;
+export const HAUNT_ROOST = 9;
+export const HER_PLACES_OF_KIND = new Map([
+  [SP_PEPLOS, [HAUNT_CUP, HAUNT_CUP, HAUNT_FLOWERS, HAUNT_FLOWERS, HAUNT_ROOST, HAUNT_ROOST]],
+]);

@@ -444,10 +444,11 @@ export function stones_site(level, id, which, broad) {
   return -1;
 }
 
-// The feature of `kind` nearest her stones (the site `stones`) within `reach` tiles, the first of a tie, into `out`; 0 when none.
-function feature_nearest(level, kind, stones, reach, out) {
-  const sx = level.cw.sites.x[stones];
-  const sy = level.cw.sites.y[stones];
+// The feature of `kind` nearest the one-site list `from` within `reach` tiles, the first of a tie, into `out` (`from` may be `out`, read
+// first); 0 when none, and `out` is left as it was.
+export function feature_nearest(level, kind, from, reach, out) {
+  const sx = from.x[0];
+  const sy = from.y[0];
   let best_dist = reach + 1;
   for (let slot = 0; slot < level.feat_n; slot++) {
     const dist = level.feat_kind[slot] === kind ? cheb(level.feat_x[slot], level.feat_y[slot], sx, sy) : best_dist;
@@ -487,13 +488,9 @@ function hollow_burrow(level, id, stones, out) {
 export function sites_place(level, id, which, out) {
   const stones = stones_site(level, id, PLACE_STONES, 0);
   if (stones < 0) return 0;
-  let found = which === PLACE_CUP ? feature_nearest(level, FEAT_CUP, stones, PLACE_CUP_REACH, out) : 0;
-  if (which === PLACE_BURROW) {
-    found = feature_nearest(level, FEAT_HOLE, stones, PLACE_HOLE_REACH, out) || hollow_burrow(level, id, stones, out);
-  }
-  if (found === 0) {
-    out.x[0] = level.cw.sites.x[stones];
-    out.y[0] = level.cw.sites.y[stones];
-  }
+  out.x[0] = level.cw.sites.x[stones];   // her stones stand in where nothing nearer is found
+  out.y[0] = level.cw.sites.y[stones];
+  if (which === PLACE_CUP) feature_nearest(level, FEAT_CUP, out, PLACE_CUP_REACH, out);
+  if (which === PLACE_BURROW && feature_nearest(level, FEAT_HOLE, out, PLACE_HOLE_REACH, out) === 0) hollow_burrow(level, id, stones, out);
   return 1;
 }
