@@ -11,8 +11,8 @@ export const HAB_CALM = 2;
 export const HAB_SHAKE = 3;
 export const HAB_N = 4;
 // A habit's code is the kind's own: an Untuva's 1 is her trundling to fruit and her 2 is kept for her nap; a Peplos's 1 is her finding dew.
-// Every table of a habit's words, sample or Log row is by habit ROW: a Loika's rows are her codes (0 to 3); the Untuva's two and the
-// Peplos's one follow them.
+// Every table of a habit's words, sample or Log row is by habit ROW: a Loika's rows are her codes (0 to 3); the Untuva's
+// two and the Peplos's one are rows of their own after them.
 export const HAB_TRUNDLE = 1;
 export const HAB_NAP = 2;
 export const HAB_DEW = 1;

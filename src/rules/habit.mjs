@@ -316,8 +316,8 @@ function dew_at_stand(game, i, rt) {
   return place.cr_go_part[i] === rt && stand >= 0 && place.cr_y[i] * TILE_KEY + place.cr_x[i] === stand ? 1 : 0;
 }
 
-// One action of her habit: it plays, or it starts when she is idle at the stand of her place of this part. Returns 1 when it has her
-// action.
+// One action of her habit: it plays, or it starts when she is idle at the stand of her place of this part. Returns 1 when the
+// habit has her action, 0 when she goes about her own.
 export function dew_act(game, lv, i, rt, world) {
   const place = game_here(game);
   if (place.cr_hab[i] === HAB_NONE) {
