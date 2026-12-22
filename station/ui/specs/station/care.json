@@ -13,7 +13,7 @@
     "S08": {
       "habit": "fan-tilt", "pose": "fan-tilt", "what": "tipping her slats to the light", "look": "her coat", "chapter": "coat",
       "sample": "a lock of her coat", "the": "the lock", "glyph": "sample-lock-24",
-      "line": "A lock of {Name}'s coat, left while she tipped her slats {where}"
+      "line": "A lock of {Name}'s coat, left {where} while she tipped her slats"
     },
     "S07": { "habit": "plant", "pose": "plant", "what": "planting herself", "look": "her coat", "chapter": "coat", "sample": "a lock of plush", "the": "the lock", "line": "A lock of plush from {Name}, left where she planted herself {where}", "glyph": "sample-lock-24" }
   },
