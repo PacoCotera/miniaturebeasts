@@ -243,7 +243,8 @@ function map_pane_id(doc, room) {
   return 'mappane-' + room.level + '-' + hash.toString(16).padStart(8, '0');
 }
 
-// The request for the pane's picture (pictures.mjs registers it by its id, and drops the one before): the docked save decoded, and the window `room` ({ level, col, row, cursor }) looks through; a window with no place (col -1) opens round the
+// The request for the pane's picture (pictures.mjs registers it by its id, and drops the one before): the docked save decoded, and the
+// window `room` ({ level, col, row, cursor }) looks through; a window with no place (col -1) opens round the
 // last set-out. The way starts at the last set-out, and the land new since the Companion left is outlined against the record kept at the
 // lift (st.mapSeen; none: the first trip's land is all new, a later trip's has no outline).
 // The save is read off the open path: this is asked when the room opens, and the picture is drawn when the face first asks for its pixels.

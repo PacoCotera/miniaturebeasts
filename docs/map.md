@@ -220,10 +220,18 @@ OWNER 2026-12-08: "build the map room (map step 7) as the pictures show".
 
 ## Step 7, parts 2 and 3: the Map room only looks (map-room-only-maps-1)
 
-OWNER 2026-12-20 12:20: "the station has the map room, and that's all, your send the map to the companion for exploration. I dont want to create exploration tasks or navigation tasks in the station. those are different experiences." Design's ruling 2026-12-22: choosing a target and setting marks for the walk at home is a navigation task, so it left the Station (this replaces that part of OWNER 2026-12-02 and 12-08).
+OWNER 2026-12-20 12:20: "the station has the map room, and that's all, your send the map to the companion for exploration. I dont want to
+create exploration tasks or navigation tasks in the station. those are different experiences." Design's ruling 2026-12-22: choosing a
+target and setting marks for the walk at home is a navigation task, so it left the Station (this replaces that part of OWNER 2026-12-02
+and 12-08).
 
-- **The room** (`station/station/src/intents/map.mjs`): the pad moves the cursor, Call is the whole land and back, a finger drags the window, ← returns to the bench. ✓ does nothing there. The card tells the trip before the cursor is shown, then the place's state, its name, "Target" in the kicker of the place that is the target, and "Your mark here" for a mark of his on it: all read from the docked save.
-- **No plan:** the Station writes no `st.plan`; `station_plan_mark`, `station_plan_target`, `dock_plan_take` and the `plan_*` fields of `dock_in` are gone. A target and marks set on the walk are in the Companion's own save and show in the room as they stand; a `st.plan` left in an old file is not read. No save format change.
+- **The room** (`station/station/src/intents/map.mjs`): the pad moves the cursor, Call is the whole land and back, a finger drags the
+  window, ← returns to the bench. ✓ does nothing there. The card tells the trip before the cursor is shown, then the place's state, its
+  name, "Target" in the kicker of the place that is the target, and "Your mark here" for a mark of his on it: all read from the docked
+  save.
+- **No plan:** the Station writes no `st.plan`; `station_plan_mark`, `station_plan_target`, `dock_plan_take` and the `plan_*` fields of
+  `dock_in` are gone. A target and marks set on the walk are in the Companion's own save and show in the room as they stand; a `st.plan`
+  left in an old file is not read. No save format change.
 - **The Companion's:** marks and the target are set on the Companion only (the sections above), exactly as before.
 
 ## Step 6: Go there (rewrite-map-6-1; no save change)
@@ -546,8 +554,12 @@ The outline of the land new since he left is the pane's own: the Station keeps `
 OWNER 2026-12-08: "build the map room (map step 7) as the pictures show".
 
 - **The dock carries the save:** `station_offer` writes the Companion's save as its own codec text into the shared file (`doc.save`, `main.mjs` `save_text`: the record written from the game, then `codec_write`). The Station never reads the Companion's own storage key.
-- **The Station's pane module** (`station/station/src/map-pane.mjs`) decodes `doc.save` with the Companion's `codec_read` and `restore_load`, keeps it as a working copy (never written back), loads the land's files through the `store/` readers (`tiles_load`, `walkart_load`, `creatureart_load`, `mapart_load`, `set_build`; `read(name)` is how a file is got: a page fetches `baked/`) and calls `mappane_draw`. The copy stands at `last_start`, as the reach view does.
-- **The picture** is registered by `pictures.mjs` as kind `mappane`, its id the digest of the window, cursor and dock; the old id is dropped, as the lineage picture's is; the draw time is printed. No caching: the plan holds it back until measured.
+- **The Station's pane module** (`station/station/src/map-pane.mjs`) decodes `doc.save` with the Companion's `codec_read` and
+  `restore_load`, keeps it as a working copy (never written back), loads the land's files through the `store/` readers (`tiles_load`,
+  `walkart_load`, `creatureart_load`, `mapart_load`, `set_build`; `read(name)` is how a file is got: a page fetches `baked/`) and calls
+  `mappane_draw`. The copy stands at `last_start`, as the reach view does.
+- **The picture** is registered by `pictures.mjs` as kind `mappane`, its id the digest of the window, cursor and dock; the old id is
+  dropped, as the lineage picture's is; the draw time is printed. No caching: the plan holds it back until measured.
 - **The record of the land seen** is kept at lift (`intents/frame.mjs`, `st.mapSeen`, base64); a save that did not carry the land, or files that did not come, leave no record and no outline.
 - **The Station's tree imports named files of `src/`;** `src/` never imports the Station (`docs/architecture.md`).
 
