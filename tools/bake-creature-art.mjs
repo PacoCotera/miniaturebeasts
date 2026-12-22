@@ -358,7 +358,7 @@ const night_taken = new Set([...new Set(night_lacking)].sort((x, y) => y - x).sl
 // would send them to blue-grey and the curled frill is lost. Nothing new on the palette.
 // The Tuikis's lit tail ball (gold ffd441, only hers and her mini's) keeps one dim warm amber, an ember, instead of the slate (art 12-13):
 // b36f3c is on the palette already (number 63). Its shade d89b14 is the Azkon's too, so it keeps the night grade.
-const NIGHT_HELD = new Map([[0xff80c0, 0x6b1e33], [0xc3387e, 0x4b3023], [0xffd441, 0xb36f3c]]);
+const NIGHT_HELD = new Map([[0xff80c0, 0x6b1e33], [0xc3387e, 0x4b3023], [0xffd441, 0xb36f3c], [0x954625, 0x7b473c]]);
 function night_of(k) {
   if (NIGHT_HELD.has(k)) return NIGHT_HELD.get(k);
   const graded = night_graded(k);

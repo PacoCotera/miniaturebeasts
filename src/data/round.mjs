@@ -40,3 +40,11 @@ export const PLACE_OF_PART_RUPAR = [PLACE_DEN, PLACE_FRUIT, PLACE_SUN, PLACE_BAN
 export const FACE_ROWS = 3;
 export const BANK_RUN_MIN = 6;
 export const BANK_SITES_MAX = 3;
+
+// The Peplos's day (rules/sites-peplos.mjs draws her places): her flowers (a flower of the place, by her own draw), her cup (the dew cup
+// nearest her flowers; where the place has none, her flowers: dew sits in a leaf there) and her roost (her flowers). The cup at dawn and in
+// the morning, the flowers at midday and in the afternoon, the roost from dusk.
+export const PLACE_FLOWERS = 7;
+export const PLACE_DEW = 8;
+export const PLACE_ROOST = 9;
+export const PLACE_OF_PART_PEPLOS = [PLACE_DEW, PLACE_DEW, PLACE_FLOWERS, PLACE_FLOWERS, PLACE_ROOST, PLACE_ROOST, PLACE_ROOST];

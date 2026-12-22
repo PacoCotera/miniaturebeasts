@@ -9,8 +9,8 @@ import { night_dusk } from '../rules/night.mjs';
 import { game_new } from '../state/game.mjs';
 import { night_fed_add } from '../state/night.mjs';
 import { MSG_DUSK_FED, MSG_DUSK_KINDS } from '../data/codes.mjs';
-import { SP_AZKON, SP_RUPAR, SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
-import { AZKON_NAMES, UNTUVA_NAMES } from '../data/loika-names.mjs';
+import { SP_AZKON, SP_RUPAR, SP_UNTUVA, SP_TUIKIS, SP_PEPLOS } from '../data/species.mjs';
+import { AZKON_NAMES, UNTUVA_NAMES, PEPLOS_NAMES } from '../data/loika-names.mjs';
 
 test('the nap words by kind: the verb is the kind\'s own, named or not', () => {
   const known = (sp) => ({ msg_a: sp, msg_b: 1 });
@@ -61,4 +61,14 @@ test('dusk picks the kinds line from the kinds of the day\'s bonded ones; all Lo
   assert.equal(dusk([SP_UNTUVA, SP_UNTUVA]), MSG_DUSK_KINDS);
   assert.equal(dusk([SP_TUIKIS, SP_TUIKIS]), MSG_DUSK_FED);   // the Tuikis' own line (settled) is kept
   assert.equal(dusk([SP_TUIKIS, 0]), MSG_DUSK_KINDS);
+  assert.equal(dusk([SP_PEPLOS, SP_PEPLOS]), MSG_DUSK_KINDS);   // two Peplos say 'and 1 other', not 'Loika'
+});
+
+test('two or three Peplos bonded say the kinds lines with their names', () => {
+  const name = PEPLOS_NAMES[0];
+  const st = { names: [(SP_PEPLOS << 8) | 1], msg_a: 0, msg_b: 3 };
+  assert.equal(night_dusk_kinds(st),
+    'Dusk. ' + name + ' and 2 others took to you today. They will sleep in their pods if you do not wake them.');
+  assert.equal(night_night_kinds({ ...st, msg_b: 2 }), 'Night. ' + name + ' and 2 others sleep in their pods');
+  assert.equal(night_night_kinds({ ...st, msg_b: 1 }), 'Night. ' + name + ' and 1 other sleep in their pods');
 });
