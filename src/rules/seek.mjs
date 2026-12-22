@@ -6,11 +6,11 @@
 // A Loika that eats is fed for the day (rules/moment.mjs moment_ate). Not here: the "!" sign of a fruit it is too shy to come for, the
 // Log's rows of a meal (the reference's observer trail) and the Hiljan's grab.
 import {
-  ST_IDLE, ST_SEEK, ST_EAT, ST_FULL, BOLD_CURIOUS, SEEK_RANGE, SEEK_KEEP, SEEK_KEEP_CLOSE, SEEK_PACE_FAR, SEEK_PACE_MID, EAT_T, TILE_KEY,
+  ST_IDLE, ST_SEEK, ST_EAT, BOLD_CURIOUS, SEEK_RANGE, SEEK_KEEP, SEEK_KEEP_CLOSE, SEEK_PACE_FAR, SEEK_PACE_MID, EAT_T, TILE_KEY,
   MOMENT_ACT_EAT,
 } from '../data/creatures.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
-import { SP_FLAGS, SPF_EATS, SPF_DRINKS, SPF_ROUND, SP_MOMENT, MOMENT_MEAL, MOMENT_DIG } from '../data/species.mjs';
+import { SP_FLAGS, SPF_EATS, SPF_DRINKS, SPF_ROUND, SP_MOMENT, MOMENT_MEAL } from '../data/species.mjs';
 import { MSG_MEAL_EATING, MSG_MEAL_AWAY, MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/codes.mjs';
 import { NOTE_PRI_QUIET, PART_NIGHT } from '../data/day.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
@@ -25,7 +25,7 @@ import { moment_acts_of } from '../state/moment.mjs';
 import { game_cr_state, game_cr_fid, game_cr_face } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { cr_manhattan, cr_step_toward } from './cr-step.mjs';
-import { moment_ate, moment_award, moment_shed_allowed, moment_nap_start } from './moment.mjs';
+import { moment_ate, moment_award, moment_nap_start } from './moment.mjs';
 import { round_meal_end, round_over } from './round.mjs';
 import { where_of } from './where.mjs';
 
@@ -240,6 +240,5 @@ export function seek_eat_act(game, level, i) {
     moment_nap_start(game, i, 0);
     return;
   }
-  const full = moment === MOMENT_DIG && moment_shed_allowed(game, level, i) === 1;
-  game_cr_state(game, i, full ? ST_FULL : ST_IDLE, 0);
+  game_cr_state(game, i, ST_IDLE, 0);
 }

@@ -218,7 +218,7 @@ export const STIR_OUTSIDE = 3;
 export const STIR_KEPT = -1;   // the stir's anchor of a kind with no routine: the tile it stood on, not a routine's
 
 // The entries of the creature pack (baked/pack/creature.pack), for the kinds of the home region (data/home-kinds.mjs) and the Azkon, who
-// is in the pack before she is in the land: the rows table (CREATURE_ROWS rows of CREATURE_ROW_N numbers), the frames (the Loika's four
+// lives in the Cliffs: the rows table (CREATURE_ROWS rows of CREATURE_ROW_N numbers), the frames (the Loika's four
 // idle and six walk frames, Tuikis idle and step, the Untuva's and the Azkon's four idle and six walk each), the minis (one a kind with
 // one, CREATURE_MINIS), the tables the page draws them through at dusk and at night, the colours the
 // walk palette lacked (the palette numbers they go at, and the colours as 0xRRGGBB), the first row of the Loika that is drawn (a table
