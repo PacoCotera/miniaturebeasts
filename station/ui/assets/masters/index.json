@@ -6131,6 +6131,7 @@
   "room-stamp-case-152x152": {"group":"pods","w":152,"h":152,"bytes":237,"sha":"880c9b665e40"},
   "room-stamp-case-152x152-front": {"group":"pods","w":152,"h":152,"bytes":110,"sha":"cc0b800a4dbf"},
   "sample-lock-24": {"group":"care","w":24,"h":24,"bytes":161,"sha":"e2b360531a83"},
+  "sample-puff-24": {"group":"care","w":24,"h":24,"bytes":178,"sha":"6078f44f31ff"},
   "sample-paw-24": {"group":"care","w":24,"h":24,"bytes":158,"sha":"6a5bbf9f4b23"},
   "sample-tuft-24": {"group":"care","w":24,"h":24,"bytes":169,"sha":"022ff13fc3a9"},
   "sample-wisp-24": {"group":"care","w":24,"h":24,"bytes":139,"sha":"0e1821d9f02f"},
