@@ -4,9 +4,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { scene, wild } from './wild-scene.test.mjs';
 import {
-  moment_award, moment_shed_allowed, moment_shed, moment_finish, moment_nap_start, moment_nap_act,
+  moment_award, moment_taken, moment_shed_allowed, moment_shed, moment_finish, moment_nap_start, moment_nap_act,
 } from './moment.mjs';
 import { ST_IDLE, ST_FULL, NAP_T, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE } from '../data/creatures.mjs';
+import { game_cr_taken } from '../state/creature-turn.mjs';
 
 import { MSG_MEAL_ATE, MSG_SETTLED } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN } from '../data/day.mjs';
@@ -17,6 +18,7 @@ import { dock_known_add } from '../state/dock.mjs';
 const UNTUVA = 2;
 const AZKON = 6;   // her moment is a meal too (parity/bake-species.mjs)
 const RUPAR = 7;   // a meal too, since she takes the Meadows' fourth place
+const WICKLE = 16;   // her settle is a calm: once a place an expedition, as the Tuikis's, and it never bonds her (she keeps no places yet)
 const KIND_EATS_NO_NAP = 3;   // a kind that eats and does not nap
 
 // An Untuva in the realm's list, standing in the middle of an open place.
@@ -91,6 +93,17 @@ test('a full creature of a kind with no nap sheds a tuft and is idle; any other 
   assert.equal(moment_finish(play.g, play.lv, play.i), 1);
   assert.equal(play.pl.cr_st[play.i], ST_IDLE);
   assert.equal(play.pl.piece.tuft_n, 1);
+});
+
+test('the Wickle\'s settle pays its one Data once, is taken for the place, and does not bond her', () => {
+  const play = listed(WICKLE);
+  assert.equal(moment_taken(play.pl, play.i), 0);
+  assert.equal(moment_award(play.g, play.i, MOMENT_ACT_SETTLE), 1);
+  assert.equal(play.g.hold.mat[MAT_D], 1);
+  assert.equal(moment_award(play.g, play.i, MOMENT_ACT_SETTLE), 0);
+  game_cr_taken(play.g, WICKLE);
+  assert.equal(moment_taken(play.pl, play.i), 1);
+  assert.equal(play.g.night.fed_n, 0);
 });
 
 for (const sp of [UNTUVA, AZKON, RUPAR]) {

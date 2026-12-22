@@ -11,7 +11,9 @@ import { L_POND, L_WOOD } from './realm-level-k.mjs';
 import { LM_HOLLOW, LM_WINDSTEP, LM_SPLIT } from './landmarks-k.mjs';
 import { NC } from './edge.mjs';
 import { TV_SAND, TV_SCREE } from './terrain-k.mjs';
-import { LIFE_HERD_SIZE, LIFE_KINDS_PER_BIOME } from './life-k.mjs';
+import { LIFE_HERD_SIZE } from './life-k.mjs';
+import { LIFE_LIST_MAX } from './life.mjs';
+import { PLACE_AREA_MAX } from '../data/place-file.mjs';
 import { WET_TERRAIN } from './hold-k.mjs';
 import { cell_tt, cell_near, cell_near_terrain } from './hold-cell.mjs';
 import { ground_free } from './hold-ground.mjs';
@@ -20,7 +22,7 @@ import { hold_roulette, hold_u_si } from './hold-hash.mjs';
 const NEAR_ANY = 0;
 const NEAR_WET = 1;
 const NEAR_SAND = 2;
-const KPB = LIFE_KINDS_PER_BIOME;
+const KPB = LIFE_LIST_MAX;
 const WIDE_AREA = 6;
 const WIDE_ROWS = 4;
 const NARROW_AREA = 4;
@@ -170,6 +172,7 @@ export function place_spawns(S, F) {
   for (let j = 0; j < LF.kn[S.r]; j++) mine += kind_lives(S, j) ? 1 : 0;
   for (let j = 0; j < LF.kn[S.r]; j++) {
     if (mine > 0 && !kind_lives(S, j)) continue;
+    if (F.nspawn >= PLACE_AREA_MAX) break;   // a place stores four areas: the first four kinds of the list keep theirs
     const hab = LF.khab[S.r * KPB + j];
     spawn_weights(S, (hab >> L_POND) & 1, (hab >> L_WOOD) & 1);
     const t = hold_roulette(S.wt, g.tn, hold_u_si(S.h0, 'spawn', LF.ksp[S.r * KPB + j]));
