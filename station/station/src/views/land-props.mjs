@@ -5,7 +5,7 @@
 // of the `pairing` / `podpage` stage (nursery-pictures.mjs landPictures).
 import { frameOf } from "../genome.mjs";
 import { faceOf } from "./page-props.mjs";
-import { placedAt, MARKED_PICTURE } from "../stands.mjs";
+import { placedAt, MARKED_PICTURE, PLAIN_PICTURE } from "../stands.mjs";
 import { drawnLooks } from "../looks.mjs";
 import { CROPS } from "../trait-crops.mjs";
 
@@ -15,10 +15,12 @@ export const looksOf = (frame, mibi) => drawnLooks(frame, { genome: mibi.genome,
 
 // The marking cards in the kind's order: [word, picture id, crop window]. The signed square back-crop her page uses
 // (trait-crops.mjs) when the kind has one, else the whole 48s.
+// the kind's own plain picture when it has one
+const plainOf = (coat) => (placedAt(`${coat}-${PLAIN_PICTURE}-48x48`, 48, 48) ? `${coat}-${PLAIN_PICTURE}-48x48` : `${coat}-48x48`);
 function markingCards(sp) {
   const coat = "mibi-adult-" + sp + "-between-between", picture = (word) => `${coat}-${MARKED_PICTURE[word]}-48x48`;
   const whole = ["plain", ...Object.keys(MARKED_PICTURE)]
-    .map((word) => [word, word === "plain" ? `${coat}-48x48` : picture(word)]).filter(([, id]) => placedAt(id, 48, 48));
+    .map((word) => [word, word === "plain" ? plainOf(coat) : picture(word)]).filter(([, id]) => placedAt(id, 48, 48));
   const crops = CROPS[sp]?.cards?.markings;
   const cut = crops?.square
     ? Object.entries(crops.masters).map(([word, id]) => [word, id, crops.squares?.[word] ?? crops.square]).filter(([, id]) => placedAt(id, 304, 312))
