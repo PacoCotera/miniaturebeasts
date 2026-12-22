@@ -8,7 +8,7 @@
 import {
   WORD_CARD_SEEN_TODAY, WORD_CARD_SEEN_BEFORE, WORD_CARD_SURVEYED, WORD_CARD_NOT_KNOWN, WORD_CARD_WHO_TODAY, WORD_CARD_TRACKS,
   WORD_CARD_POD, WORD_CARD_FRUIT_ONE, WORD_CARD_FRUIT_MORE, WORD_CARD_LANDMARK, WORD_CARD_LANDMARK_NO_NAME, WORD_CARD_LANDMARK_TOLD,
-  WORD_CARD_GATE_TO, WORD_CARD_GATE_UNKNOWN, WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
+  WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
   WORD_WAY_TO_FLAG, WORD_WAY_NONE, WORD_GO_THERE, WORD_WAY_BACK, WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE, WORD_CARD_KEEPS,
   WORD_CARD_KINDS, WORD_CARD_MORE, WORD_CARD_SKULL, WORD_CARD_BEAT, WORD_CARD_BOLT,
 } from '../data/map-words.mjs';
@@ -18,7 +18,6 @@ import { DAY_PART_N } from '../data/day.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { map_way_crossings, map_go_there_crossings } from '../state/map-way.mjs';
 import { way_drawn } from '../state/way-line.mjs';
-import { realm_neighbour } from '../state/realm.mjs';
 import { WORD_LAND_NAME, WORD_WAY } from '../data/words.mjs';
 import {
   MAPCARD_LINES, MAPCARD_ICON_STEP, SIGN_BEAT, SIGN_BOLT, SIGN_TRACKS, MAPPIECE_SKULL_20, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20,
@@ -30,7 +29,7 @@ import { ID_MAX } from '../data/night.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import {
   known_place_seen, known_place_today, known_place_trodden, known_has_landmark, known_landmark_found, known_landmark_name,
-  known_gate_learned, known_pod, known_fruit, known_sighting_today,
+  known_pod, known_fruit, known_sighting_today,
   known_keeps, known_kinds,
 } from '../state/map-known.mjs';
 import { known_signs } from '../state/map-signs.mjs';
@@ -38,7 +37,6 @@ import { strike_skull_at } from '../state/strike.mjs';
 import { text_cap, MID } from './text.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 
-const SIDES = 4;     // the sides of a place, in the manifest's order: north, south, west, east
 const who = [];      // the Loikas seen in the place being asked about
 
 // The place's name: its found landmark's, else its land's word with a capital. The band under the top bar names the target by it too.
@@ -169,14 +167,6 @@ function kinds_line(game, cell) {
   return names_line(WORD_CARD_KINDS, names);
 }
 
-// The line of the gate on side `side` of the place at `cell`, '' where no gate is learned.
-function gate_line(loaded, game, cell, side) {
-  const sides = game.world === null ? null : game.world.stones.sides;
-  if (sides === null || known_gate_learned(game, sides, cell, side) === 0) return '';
-  const next = realm_neighbour(cell, side);
-  return next >= 0 && known_place_seen(game, next) === 1 ? WORD_CARD_GATE_TO + place_name(loaded, game, next) : WORD_CARD_GATE_UNKNOWN;
-}
-
 // The way to the target and its price in light, on the card of the place that is the target: "3 crossings · 30 light · +10 to the flag",
 // the part after the dot left out where the flag is that place or no way to it is known, and the whole line where it would crowd its room.
 // Where Go there is offered the line begins with its words. The place the walk stands in has no way: it is here.
@@ -232,7 +222,6 @@ function place_lines(loaded, game, cell, put, skip) {
   put(keeps_line(game, cell));
   put(kinds_line(game, cell));
   if ((known_signs(game)[cell] & SIGN_TRACKS) !== 0) put(WORD_CARD_TRACKS);
-  for (let side = 0; side < SIDES; side++) put(gate_line(loaded, game, cell, side));
   if (known_place_trodden(game, cell) === 1) put(WORD_CARD_TRAIL);
   if (game.cell !== game.start_cell) put(WORD_WAY_BACK);
 }

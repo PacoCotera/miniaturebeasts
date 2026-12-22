@@ -5,9 +5,9 @@
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { MAPFILE_CELLS, MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 import {
-  MAPMARK_ROWS, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND, MAPMARK_GATE, MAPMARK_POD, MAPMARK_SKULL, MAPMARK_CLEAR,
+  MAPMARK_ROWS, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND, MAPMARK_POD, MAPMARK_SKULL, MAPMARK_CLEAR,
   MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_BED, MAPMARK_TRODDEN, MAPTROD_STEP, MAPTROD_STEP_CLOSE,
-  MAPMARK_BED_PIP, MAPMARK_KEEPS, MAPSTAND_SIDE, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAPPIECE_KIND_MINI, MAP_SIZE_CLOSE,
+  MAPMARK_BED_PIP, MAPMARK_KEEPS, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAPPIECE_KIND_MINI, MAP_SIZE_CLOSE,
   MAPMARK_KINDS, MAPSTAND_KINDS, MAPMARK_BEAT, MAPMARK_BOLT, SIGN_BEAT, SIGN_BOLT, SIGN_OLD, MAPMARK_OWN, MARK_SHAPES,
   MARKS_MAX, MAPTROD_WHITE,
 } from '../data/map.mjs';
@@ -15,19 +15,17 @@ import { SP_N, SP_LOIKA } from '../data/species.mjs';
 import { creature_row_get, CREATURE_ROW_MINI, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import {
-  known_has_landmark, known_landmark_found, known_gate_learned, known_pod, known_sighting_tile, known_sighting_today,
+  known_has_landmark, known_landmark_found, known_pod, known_sighting_tile, known_sighting_today,
   known_sighting_kind, known_place_trodden, known_trodden, known_bed, known_bed_tile, known_kinds, known_keeps, known_keeps_tile,
   KEEPS_SLOTS,
 } from '../state/map-known.mjs';
 import { strike_skull_at } from '../state/strike.mjs';
 import { known_signs } from '../state/map-signs.mjs';
 
-const SIDES = 4;                      // north, south, west, east, as the manifest keeps them
-const SIDE_HALVES = [[1, 0], [1, 2], [0, 1], [2, 1]];   // the middle of each side, in halves of the place's width and height
 // What a draw is made from. `creature` is the walk art's creature rows and minis and `fade` the set's soft-edge table: both null where
 // the page has not loaded the creature art.
 const scene = {
-  view: null, art: null, game: null, map: null, sides: null, win: null, size: 0, creature: null, fade: null, signs: null,
+  view: null, art: null, game: null, map: null, win: null, size: 0, creature: null, fade: null, signs: null,
   hide: null, trod_colour: -1, own_scale: 1,
 };
 // Where the mark being asked about stands: a tile of its place, or a side; and the mini a kind's mark draws.
@@ -101,14 +99,6 @@ ASKS[MAPMARK_FLAG] = {
 };
 ASKS[MAPMARK_LANDMARK_Q] = { count: () => 1, there: (cell) => landmark_there(cell, 0) };
 ASKS[MAPMARK_LANDMARK_FOUND] = { count: () => 1, there: (cell) => landmark_there(cell, 1) };
-ASKS[MAPMARK_GATE] = {
-  count: () => SIDES,
-  there: (cell, side) => {
-    if (scene.sides === null || known_gate_learned(scene.game, scene.sides, cell, side) === 0) return 0;
-    spot.x = side;
-    return 1;
-  },
-};
 ASKS[MAPMARK_POD] = {
   count: (cell) => scene.game.place[cell].pod.count,
   there: (cell, k) => {
@@ -233,16 +223,11 @@ function landmark_there(cell, found) {
   return 1;
 }
 
-// The view's x and y of the middle of the thing the row says (a tile, or a side) in the place whose corner is (left, top).
+// The view's x and y of the middle of the tile the row says, in the place whose corner is (left, top).
 function mark_middle(row, left, top, out) {
   const scale = scene.win.scale;
-  if (row.stand === MAPSTAND_SIDE) {
-    out.x = left + SIDE_HALVES[spot.x][0] * ((MAPFILE_TILES_W * scale) >> 1);
-    out.y = top + SIDE_HALVES[spot.x][1] * ((MAPFILE_TILES_H * scale) >> 1);
-  } else {
-    out.x = left + spot.x * scale + (scale >> 1);
-    out.y = top + spot.y * scale + (scale >> 1);
-  }
+  out.x = left + spot.x * scale + (scale >> 1);
+  out.y = top + spot.y * scale + (scale >> 1);
 }
 
 const middle = { x: 0, y: 0 };
@@ -336,7 +321,6 @@ function scene_take(view, loaded, game, win, show) {
   scene.game = game;
   scene.signs = known_signs(game);
   scene.map = loaded.map;
-  scene.sides = game.world === null ? null : game.world.stones.sides;
   scene.win = win;
   scene.size = show.size;
   scene.hide = show.hide_loikas ?? null;

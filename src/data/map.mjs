@@ -115,7 +115,7 @@ export const MAP_SIZE_CLOSE = 2;
 export const MAPMARK_FLAG = 0;               // the flag of the place he set out from
 export const MAPMARK_LANDMARK_Q = 1;         // a landmark not found yet
 export const MAPMARK_LANDMARK_FOUND = 2;     // a landmark found
-export const MAPMARK_GATE = 3;               // a gate of a side that is learned
+export const MAPMARK_GATE = 3;               // unused: no gate is drawn (docs/map.md row 16); 3 stays so no mark moves
 export const MAPMARK_POD = 4;                // a pod that is known
 export const MAPMARK_SKULL = 5;              // a skull: the Probe broke there
 export const MAPMARK_LOIKA_SEEN = 6;         // a Loika last seen today, on the tile she stood on
@@ -202,7 +202,6 @@ export const MAPMARK_ROWS = [
     mark: MAPMARK_LANDMARK_FOUND, small: MAPPIECE_LANDMARK_FOUND_20, big: MAPPIECE_LANDMARK_FOUND_40, sizes: EVERY, stand: MAPSTAND_TILE,
     group: 0,
   },
-  { mark: MAPMARK_GATE, small: MAPPIECE_GATE_20, big: MAPPIECE_GATE_40, sizes: REACH | CLOSE, stand: MAPSTAND_SIDE, group: 0 },
   { mark: MAPMARK_POD, small: MAPPIECE_POD_20, big: MAPPIECE_NONE, sizes: REACH, stand: MAPSTAND_TILE, group: LAYER_FINDS },
   {
     mark: MAPMARK_LOIKA_SEEN, small: MAPPIECE_LOIKA_SEEN_20, big: MAPPIECE_LOIKA_SEEN_40, sizes: EVERY, stand: MAPSTAND_TILE,

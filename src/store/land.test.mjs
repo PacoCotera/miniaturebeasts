@@ -5,8 +5,7 @@ import { set_files, places_cells } from '../../parity/set-files.mjs';
 import { set_build, set_add, SET_OK } from './set.mjs';
 import { land_need, land_of_record, land_missing } from './land.mjs';
 import { save_new } from './save/record.mjs';
-import { game_new, game_cell_lift } from '../state/game.mjs';
-import { known_gate_learned } from '../state/map-known.mjs';
+import { game_new } from '../state/game.mjs';
 import { PHASE_START, PHASE_MAP } from '../data/expedition.mjs';
 import { PLACE_AT_FORMAT } from '../data/place-file.mjs';
 
@@ -99,13 +98,7 @@ test('a record names the places it has been in, stands in and has pods in', () =
   for (const c of cells) assert.ok(has[c] === 1);
 });
 
-test('a place with no stones file still has its four sides: a gate the manifest holds is learned once a tile along it is seen', () => {
+test('a place with no stones file still has its four sides: the world reads the manifest\'s', () => {
   const set = empty_set();
-  const cell = cells[0];
   assert.equal(set.world.stones.sides, set.creatures.sides, 'the world reads the manifest\'s sides');
-  const g = game_new();
-  set.creatures.sides[cell * 4 + 0] = 7;                  // loose scree on the north side
-  assert.equal(known_gate_learned(g, set.world.stones.sides, cell, 0), 0, 'nothing seen yet');
-  game_cell_lift(g, cell, 5, 0);
-  assert.equal(known_gate_learned(g, set.world.stones.sides, cell, 0), 1);
 });
