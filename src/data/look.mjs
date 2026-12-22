@@ -100,3 +100,6 @@ export const TAG_TRY_DY = Int8Array.from([
 export const TAG_TRY_DX = Int8Array.from([
   0, 4, -4, 0, 8, -8, 4, -4, 0, 8, -8, 4, -4, 0, 8, -8, 4, -4, 0, 8, -8, 4, -4, 0, 8, -8, 4, -4, 8, -8,
 ]);
+// Where her feet are in each of the ten frames of her row (idle 4, flutter 6), facing right: the left edge of her 12 px shadow, so the
+// shadow lies centred under her feet (measured on the signed frames: idle feet at x 12 to 24, flutter at 14 to 26). Facing left: mirrored.
+export const CREATURE_PEPLOS_SHADOW_X = [12, 12, 12, 12, 14, 14, 14, 14, 14, 14];

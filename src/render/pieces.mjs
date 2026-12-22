@@ -5,11 +5,11 @@
 // before the sprites), a stone, a cup and a tuft stand among them by their tile's row. world.mjs says which tiles are in sight; each piece
 // takes the light table of its own tile (piece_lit). The cave's pieces are not drawn: the reference draws the cave's crystals and cups from
 // other files. Fixed arrays, whole numbers.
-import { TILE, APRON, VIEW_W, VIEW_H, FEAT_MAX, PAWN_SORT, PAWN_DX, PAWN_DY } from '../data/walk.mjs';
+import { TILE, APRON, VIEW_W, VIEW_H, FEAT_MAX, PAWN_SORT, PAWN_DX, PAWN_DY, PAWN_SIZE } from '../data/walk.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import {
-  PIECE_STONE_SORT, PIECE_SHADOW_DY, PIECE_CHARGED_MS,
+  PIECE_STONE_SORT, PIECE_SHADOW_DY, CREATURE_PEPLOS_SHADOW_X, PIECE_CHARGED_MS,
   PIECE_BLINK_PER_5S, PIECE_MARK_MS, PIECE_MARK_FLIP_TAG, PIECE_MARK_SHIFT_TAG, PIECE_MARK_SHIFT_MOD,
   PIECE_TUFT_DX, PIECE_TUFT_DY, PIECE_MARK_SHARD_DY, PIECE_BOX_DX, PIECE_BOX_DY, PIECE_BOX_SIDE,
 } from '../data/look.mjs';
@@ -102,7 +102,9 @@ export function peplos_shadow_draw(port, art, sc, pose) {
   if (pose.shadow === 0) return;
   const shadow = art.creature_peplos_shadow;
   const at = pic_of(shadow.pixels, shadow.width, shadow.height, false);
-  port_blit(port, pose.x + PAWN_DX + shadow.dx, pose.y + PAWN_DY + shadow.dy, at, creature_lut(art, sc.light));
+  const left = CREATURE_PEPLOS_SHADOW_X[pose.at];   // under her feet, facing right; the frame is mirrored facing left
+  const x = pose.face < 0 ? PAWN_SIZE - left - shadow.width : left;
+  port_blit(port, pose.x + PAWN_DX + x, pose.y + PAWN_DY + shadow.dy, at, creature_lut(art, sc.light));
 }
 
 // A ground shadow picture (with its `blend` tables) laid with its top left at (x, y) of the world: each pixel's strength (1 or 2) picks the
