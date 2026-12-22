@@ -5,7 +5,7 @@ import { MAP_W, MAP_CELLS } from '../data/expedition.mjs';
 import { EV_MAP_STEP, EV_REFUSED, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP } from '../data/codes.mjs';
 import { WHY_LINE, WHY_BLOCKED, DIR_DX, DIR_DY } from '../data/walk.mjs';
 import {
-  game_set_msg, game_emit, game_set_facing, game_set_last_dir, game_set_cell, game_map_been, game_set_cursor, game_press_start,
+  game_set_msg, game_emit, game_set_facing, game_set_last_dir, game_set_cell, game_map_been, game_set_cursor, game_press_start, game_cross_ask,
 } from '../state/game.mjs';
 import { sweep_show } from './sweep.mjs';
 import { target_arrive } from './target.mjs';
@@ -14,7 +14,7 @@ import { day_spend } from './day.mjs';
 import { strike_tick_map, strike_roll } from './strike.mjs';
 import { dark_check } from './dark.mjs';
 import { edge_side_open } from '../state/edge.mjs';
-import { realm_neighbour, realm_cell_by, realm_cheb, realm_start_index, realm_revealed_start } from '../state/realm.mjs';
+import { realm_neighbour, realm_cell_across, realm_cell_by, realm_cheb, realm_start_index, realm_revealed_start } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
 import { weather_in_bank } from '../state/weather.mjs';
 
@@ -82,18 +82,24 @@ function map_refuse(game, to, message, why, dir) {
 export function map_step(game, world, dir) {
   game_press_start(game);
   game_set_facing(game, dir);
-  const to = realm_neighbour(game.cell, dir);
-  if (to < 0) { game_emit(game, EV_REFUSED, WHY_BLOCKED, dir); return; }
-  if (!map_in_range(game, to)) { game_set_msg(game, MSG_RANGE, 0, 0); game_emit(game, EV_REFUSED, WHY_LINE, dir); return; }
-  const slot = world_slot(world, to);
+  let to = realm_neighbour(game.cell, dir);
+  let there = world;
+  if (to < 0) {   // off the map: the land in hand beyond it, if any
+    there = world.beside[dir];
+    if (there === null) { game_emit(game, EV_REFUSED, WHY_BLOCKED, dir); return; }
+    to = realm_cell_across(game.cell, dir);
+  } else if (!map_in_range(game, to)) { game_set_msg(game, MSG_RANGE, 0, 0); game_emit(game, EV_REFUSED, WHY_LINE, dir); return; }
+  const slot = world_slot(there, to);
   if (slot < 0) { map_refuse(game, to, MSG_NOT_ABOARD, WHY_BLOCKED, dir); return; }
   const here = world_slot(world, game.cell);
-  if (here < 0 || !edge_side_open(world.lv[here], world.lv[slot], dir)) {
-    map_refuse(game, to, MSG_CROSS_STEEP, WHY_LINE, dir);
+  if (here < 0 || !edge_side_open(world.lv[here], there.lv[slot], dir)) {
+    if (there === world) map_refuse(game, to, MSG_CROSS_STEEP, WHY_LINE, dir);
+    else { game_set_msg(game, MSG_CROSS_STEEP, 0, 0); game_emit(game, EV_REFUSED, WHY_LINE, dir); }
     return;
   }
   const from = game.cell;
   game_set_last_dir(game, dir);
+  if (there !== world) { game_cross_ask(game, there.slot, to, -1, dir, -1, from); return; }   // main changes the land (main-cross.mjs)
   game_set_cell(game, to, slot);   // the place he stands on at the map is the one the turn of a night reaches
   game_map_been(game, to);
   target_arrive(game);
@@ -102,5 +108,20 @@ export function map_step(game, world, dir) {
   map_sweep(game, to);
   strike_roll(game, 0);
   dark_check(game, world.lv[slot], 1);   // the last plate lost on this step: the Probe goes dark where he now stands
+  game_emit(game, EV_MAP_STEP, from, to);
+}
+
+// The land beyond has been brought in (main-cross.mjs, then expedition_cross_finish): the reach step ends where it began, in the world he
+// steps into.
+export function map_cross_finish(game, world, from, to, dir) {
+  const slot = world_slot(world, to);
+  game_set_cell(game, to, slot);
+  game_map_been(game, to);
+  target_arrive(game);
+  day_spend(game, world.lv[slot], COST_MAP_STEP, 1);
+  strike_tick_map(game);
+  map_sweep(game, to);
+  strike_roll(game, 0);
+  dark_check(game, world.lv[slot], 1);
   game_emit(game, EV_MAP_STEP, from, to);
 }

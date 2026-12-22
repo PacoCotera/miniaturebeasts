@@ -1,11 +1,12 @@
 // The queries the rules ask of the realm record (store/realm.mjs realm_load fills it from the seed's realm.bin).
 // Pure; the rules never change the realm.
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
-import { DIR_DX, DIR_DY } from '../data/walk.mjs';
+import { DIR_DX, DIR_DY, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import { SET_SEEDS } from '../data/sets.mjs';
 import { FIRST_START } from '../data/first-start.mjs';
 import { LAND_BESIDE } from '../data/land-beside.mjs';
-import { LAND_NONE } from '../data/map.mjs';
+import { LAND_NONE, LAND_UNBAKED, LAND_BAKED, ATLAS_W } from '../data/map.mjs';
+import { LAND_MEADOWS } from '../data/hold.mjs';
 
 // The cell `dx` columns and `dy` rows from `cell`, or -1 off the map. The one place that says where the map ends.
 export function realm_cell_by(cell, dx, dy) {
@@ -18,6 +19,16 @@ export function realm_cell_by(cell, dx, dy) {
 // numbered the same), or -1 past the realm's edge. The reference's stepCell.
 export function realm_neighbour(cell, dir) {
   return realm_cell_by(cell, DIR_DX[dir], DIR_DY[dir]);
+}
+
+// The cell of the land beyond a side of the map's edge a step from `cell` toward `dir` comes to: the same row (or column) on the far
+// land's facing edge. `cell` must stand on that edge (realm_neighbour is -1).
+export function realm_cell_across(cell, dir) {
+  const x = cell % MAP_W;
+  const y = (cell / MAP_W) | 0;
+  if (dir === DIR_LEFT) return y * MAP_W + MAP_W - 1;
+  if (dir === DIR_RIGHT) return y * MAP_W;
+  return dir === DIR_UP ? (MAP_H - 1) * MAP_W + x : x;
 }
 
 // The larger of the two distances along the map's axes (the reference's cheb).
@@ -46,6 +57,18 @@ export function realm_first_cell(realm) {
 export function realm_land_beside(realm, side) {
   const at = SET_SEEDS.indexOf(realm.seed);
   return at >= 0 ? LAND_BESIDE[at * 4 + side] : LAND_NONE;
+}
+
+// The same for the land at atlas slot `slot` of this realm: the table for the Meadows; for another land the slot beside it on that side:
+// none off the atlas, the Meadows (always baked) when that is the slot, else a land not baked yet (only the lands beside the Meadows are
+// baked, tools/bake-land-beside.mjs).
+export function realm_land_at(realm, slot, side) {
+  if (slot === LAND_MEADOWS) return realm_land_beside(realm, side);
+  const across = (slot % ATLAS_W) + DIR_DX[side];
+  const down = ((slot / ATLAS_W) | 0) + DIR_DY[side];
+  if (across < 0 || down < 0 || across >= ATLAS_W || down >= ATLAS_W) return LAND_NONE;
+  const next = across + ATLAS_W * down;
+  return next === LAND_MEADOWS ? LAND_BAKED + next : LAND_UNBAKED;
 }
 
 // The place of a first start's list a cell is, or -1.

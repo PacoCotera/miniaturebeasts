@@ -14,14 +14,14 @@ import { night_fall_elsewhere } from './night.mjs';
 import {
   game_events_clear, game_msg_clear, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase, game_set_cell, game_set_out,
   game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing, game_calls_clear, game_set_exp_in,
-  game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear, game_press_start, game_set_cam,
+  game_cross_ask, game_cross_clear, game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear, game_press_start, game_set_cam,
 } from '../state/game.mjs';
 import { sweep_read } from './sweep.mjs';
 import { camera_arrive } from './camera.mjs';
 import { target_arrive, target_follow_arrive } from './target.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
-import { realm_neighbour, realm_start_index, realm_revealed_start, realm_first_cell } from '../state/realm.mjs';
+import { realm_neighbour, realm_cell_across, realm_start_index, realm_revealed_start, realm_first_cell } from '../state/realm.mjs';
 import { named_fill_start } from '../state/named.mjs';
 import { world_slot } from '../state/world.mjs';
 import { day_spend } from './day.mjs';
@@ -44,7 +44,7 @@ import { walk_arrive, walk_dir_of } from './walk.mjs';
 import { walk_check } from '../state/edge.mjs';
 import { edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { landing_of, landing_entry } from './landing.mjs';
-import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
+import { map_cross_finish, map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
 import { call_next_door } from './call-next.mjs';
 import { spawn_arrive } from './spawn.mjs';
 import { turn_arrive, turn_world_pass } from './turn.mjs';
@@ -186,21 +186,30 @@ function go_in(game, world) {
 
 // Why a step off the place's edge toward dir cannot cross, as the words' code, or 0 when it can; `land` takes the tile it would land on (y
 // * 256 + x) and `to` the cell across.
-const verdict = { why: 0, land: -1, to: -1, slot: -1 };
+const verdict = { why: 0, land: -1, to: -1, slot: -1, far: null };
 
+// The world the cell across lies in: this one, or the land in hand beyond the map's edge (verdict.far, the cell across is then its facing edge's).
 function cross_verdict(game, world, dir) {
-  const realm = world.realm;
   const here = world.lv[game.slot];
   verdict.why = 0;
   verdict.land = -1;
   verdict.slot = -1;
+  verdict.far = null;
   verdict.to = realm_neighbour(game.cell, dir);
-  if (verdict.to < 0 || !realm.pass[verdict.to] || realm.island[verdict.to] || realm.water[verdict.to]) { verdict.why = MSG_SHORE; return; }
-  if (!map_in_range(game, verdict.to)) { verdict.why = MSG_RANGE; return; }
-  verdict.slot = world_slot(world, verdict.to);
+  let there = world;
+  if (verdict.to < 0) {
+    there = world.beside[dir];
+    if (there === null) { verdict.why = MSG_SHORE; return; }
+    verdict.far = there;
+    verdict.to = realm_cell_across(game.cell, dir);
+  }
+  const realm = there.realm;
+  if (!realm.pass[verdict.to] || realm.island[verdict.to] || realm.water[verdict.to]) { verdict.why = MSG_SHORE; return; }
+  if (verdict.far === null && !map_in_range(game, verdict.to)) { verdict.why = MSG_RANGE; return; }
+  verdict.slot = world_slot(there, verdict.to);
   if (verdict.slot < 0) { verdict.why = MSG_NOT_ABOARD; return; }
-  verdict.land = edge_landing(here, world.lv[verdict.slot], dir, game.x, game.y);
-  if (verdict.land < 0) verdict.why = edge_refusal_message(world.lv[verdict.slot], dir, game.x, game.y);
+  verdict.land = edge_landing(here, there.lv[verdict.slot], dir, game.x, game.y);
+  if (verdict.land < 0) verdict.why = edge_refusal_message(there.lv[verdict.slot], dir, game.x, game.y);
 }
 
 // Would the next step cross into the next place? (The bottom line says what it costs.) Facing the edge of a
@@ -214,13 +223,15 @@ export function expedition_edge_crosses(game, world) {
 }
 
 // A step off the edge: the press of a direction that walk_check calls the place's edge. It crosses into the next place, or says why not.
+// A step into the land in hand beyond the map's edge only asks for it (game.cross): main changes the land and the step is finished by
+// expedition_cross_finish.
 function cross_edge(game, world, dir) {
   game_press_start(game);
   game_set_facing(game, dir);
   game_set_why(game, WHY_EDGE);
   cross_verdict(game, world, dir);
   if (verdict.why !== 0) {
-    if (verdict.why !== MSG_RANGE && verdict.to >= 0) map_reveal_square(game, verdict.to, 0);
+    if (verdict.why !== MSG_RANGE && verdict.to >= 0 && verdict.far === null) map_reveal_square(game, verdict.to, 0);
     game_set_msg(game, verdict.why, 0, 0);
     game_emit(game, EV_REFUSED, WHY_EDGE, dir);
     return;
@@ -231,19 +242,39 @@ function cross_edge(game, world, dir) {
   game_count_crossing(game);
   sweep_read(game, from);   // the reference's recordSigns on leaving the place across its edge (:2787)
   game_set_last_dir(game, dir);
-  game_set_cell(game, verdict.to, game.slot);
-  game_map_been(game, verdict.to);
+  if (verdict.far !== null) { game_cross_ask(game, verdict.far.slot, verdict.to, verdict.land, dir, along, from); return; }
+  cross_step(game, world, from, left, dir, along, verdict.to, verdict.land);
+}
+
+// The rest of a step across the edge, in the world he steps into (`world`): the cost of the step, the map's own turns and the arrival.
+function cross_step(game, world, from, left, dir, along, to, land) {
+  const slot = world_slot(world, to);
+  game_set_cell(game, to, slot);
+  game_map_been(game, to);
   target_arrive(game);
   day_spend(game, left, COST_MAP_STEP, 1);
   strike_tick_map(game);
-  map_sweep(game, verdict.to);
+  map_sweep(game, to);
   strike_roll(game, 0);
   // a crossing is a map action: the pods fall in the place across, before he comes down into it
-  dark_check(game, world.lv[verdict.slot], 1);
-  arrive(game, world, verdict.land, dir, along);
+  dark_check(game, world.lv[slot], 1);
+  arrive(game, world, land, dir, along);
   // the crossing returns before the press's own hold: the tile he crossed on is the one remembered
   status_hold_fruit(game, world.lv[game.slot]);
   game_emit(game, EV_CROSSED, from, game.cell);
+}
+
+// The land has been changed (main-cross.mjs): `game` stands in the land beyond, in the cell across, its fields as the save keeps them. The
+// step is finished as any crossing: a land new to the expedition has its reach named from where he came in, the step costs the light of
+// the place he comes to, and he arrives. `ask` is the request as the rules made it (game.cross, copied before the change); `fresh` 1 when the
+// land was not walked on this expedition.
+export function expedition_cross_finish(game, world, ask, fresh) {
+  game_cross_clear(game);
+  if (fresh === 1) named_fill_start(game, world.realm);
+  const slot = world_slot(world, ask.cell);
+  game_set_last_dir(game, ask.dir);
+  if (ask.tile < 0) { map_cross_finish(game, world, ask.from, ask.cell, ask.dir); return; }
+  cross_step(game, world, ask.from, world.lv[slot], ask.dir, ask.along, ask.cell, ask.tile);
 }
 
 // What the screens say of the screen he is on: in a place the place's record plus whether the next step crosses; on the maps the
@@ -291,8 +322,9 @@ export function expedition_press(game, world, action) {
   screen_press(game, world, action);
   // the press that fell into night closes the fed Loikas of the places he is not in, as it closed those of the place he stands in
   if (part !== PART_NIGHT && day_part(game.spent) === PART_NIGHT) night_fall_elsewhere(game, world);
-  // the one call where a press's results are made: what he has seen of the fruit in the place he stands in
-  if (game.phase === PHASE_PLACE) {
+  // the one call where a press's results are made: what he has seen of the fruit in the place he stands in (a step into another land waits
+  // for the change of land: its rule finishes the step)
+  if (game.phase === PHASE_PLACE && game.cross.slot < 0) {
     fruit_known_update(game, world.lv[game.slot]);
     target_follow_arrive(game);
   }

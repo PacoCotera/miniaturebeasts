@@ -9,7 +9,8 @@ import { FEAT_SLAB } from '../data/hold.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { LAND_NONE } from '../data/map.mjs';
 import { PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W, PLACE_SIDE_E } from '../data/place-file.mjs';
-import { realm_neighbour, realm_land_beside } from '../state/realm.mjs';
+import { realm_neighbour } from '../state/realm.mjs';
+import { world_land_beside } from '../state/world.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { level_line_clear, level_line_add, level_feat_hold } from '../state/level.mjs';
 import { map_in_range } from './map.mjs';
@@ -22,7 +23,7 @@ const LINE_DEPTH = 3;   // counted from the page's cell with its one tile apron:
 // past the Probe's range. The Meadows have no coast ring, so a border place's way toward another border place is the range's to decide.
 function line_stands(game, world, side) {
   const across = realm_neighbour(game.cell, side);   // a side is the direction it faces (data/place-file.mjs)
-  if (across < 0) return realm_land_beside(world.realm, side) !== LAND_NONE ? 0 : 1;
+  if (across < 0) return world_land_beside(world, side) !== LAND_NONE ? 0 : 1;
   return map_in_range(game, across);
 }
 

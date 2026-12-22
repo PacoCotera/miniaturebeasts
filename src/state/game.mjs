@@ -126,6 +126,11 @@ function expedition_new() {
     target_who: -1,               // writer: game_set_target(_who), restore. The Loika he is finding (format 28); -1 for none.
     haunt: haunt_new(),           // writer: state/haunt.mjs. The empty haunt card's read and the trail to a haunt; not saved.
     crossings: 0,                 // writer: game_count_crossing
+    // writer: game_cross_ask, game_cross_clear. A step across the edge of the land into the land in hand beyond it: the rules ask, main changes
+    // the land (main-cross.mjs) and the rule finishes the step (expedition_cross_finish). slot: that land's slot in the atlas (-1 none); cell:
+    // the cell across; tile: the tile he lands on, y * 256 + x (-1: the reach view's step); dir the way he stepped; along the row or column
+    // he left on; from the cell he left. Run-time, not saved.
+    cross: { slot: -1, cell: -1, tile: -1, dir: 0, along: -1, from: -1 },
     told: new Set(),              // writer: game_told_put. The Loikas whose tell line was shown, habit not ended. Not saved.
     last_dir: -1,                 // writer: game_set_last_dir. The way he last stepped between cells (ex.lastDir); -1 before any.
     rev: new Uint8Array(MAP_CELLS),    // writer: game_map_reveal. 1 where the map shows the cell (the reference's seen.rev).
@@ -348,6 +353,20 @@ export function game_set_cursor(game, cell) {
 
 export function game_count_crossing(game) {
   game.crossings += 1;
+}
+
+export function game_cross_ask(game, slot, cell, tile, dir, along, from) {
+  const ask = game.cross;
+  ask.slot = slot;
+  ask.cell = cell;
+  ask.tile = tile;
+  ask.dir = dir;
+  ask.along = along;
+  ask.from = from;
+}
+
+export function game_cross_clear(game) {
+  game.cross.slot = -1;
 }
 
 export function game_set_last_dir(game, dir) {

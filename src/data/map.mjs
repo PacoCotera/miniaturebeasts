@@ -57,6 +57,7 @@ export const AHEAD_RANGE = 3;   // a cell past the Probe's reach
 export const AHEAD_SHORE = 4;        // the realm's border ring, or the edge of the land with no land beyond it
 export const AHEAD_HIGH_CLIFFS = 5;  // the edge of the land, where his own place is a cliff
 export const AHEAD_MORE_LAND = 6;    // the edge of the land with a region beyond it
+export const AHEAD_FAR_LAND = 7;     // the edge of the land with the land beyond it in hand (status.ahead_slot: its slot in the atlas)
 
 // The side he faces, for the "Ahead" words: open, a cliff the grids do not cross, or one of the two kinds of gate a side's code names.
 export const SIDE_OPEN = 0;
@@ -70,6 +71,7 @@ export const SIDE_CODE_BANK = 8;
 export const LAND_NONE = 0;
 export const LAND_UNBAKED = 1;
 export const LAND_BAKED = 2;
+export const ATLAS_W = 5;   // the realm's atlas is ATLAS_W lands across and down; a land's slot is across + ATLAS_W * down (the Meadows' is data/hold.mjs LAND_MEADOWS)
 
 // What the Probe's sweep reads in a place besides its tracks, a bit each, as the game keeps it (place.signs): a pod not found yet (the
 // reference's `b`, the slow beat) and a stone holding a storm charge (`k`).

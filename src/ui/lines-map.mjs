@@ -6,12 +6,14 @@ import { WORD_EDGE_COST, WORD_NEXT_DOOR, WORD_LAND_NAME, WORD_EXPLORED } from '.
 import {
   WORD_STORM_IN, WORD_STORM_BEHIND, WORD_STORM_LIGHT, WORD_MAP_AHEAD, WORD_MAP_CLIFF, WORD_MAP_FOG, WORD_MAP_RANGE_EDGE,
   WORD_MAP_SCREE, WORD_MAP_BANK, WORD_MAP_MORE_LAND, WORD_MAP_HIGH_CLIFFS, WORD_MAP_SHORE, WORD_SIGN_POD, WORD_SIGN_TRACKS,
-  WORD_SIGN_BEAT, WORD_SIGN_BOLT,
+  WORD_SIGN_BEAT, WORD_SIGN_BOLT, WORD_FAR_MEADOWS, WORD_FAR_CLIFFS,
 } from '../data/map-words.mjs';
 import {
-  AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_RANGE, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, SIDE_CLIFF, SIDE_SCREE, SIDE_BANK,
+  AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_RANGE, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, AHEAD_FAR_LAND,
+  SIDE_CLIFF, SIDE_SCREE, SIDE_BANK,
   SIGN_BEAT, SIGN_POD, SIGN_TRACKS, SIGN_BOLT,
 } from '../data/map.mjs';
+import { LAND_MEADOWS } from '../data/hold.mjs';
 import { GAP_NONE, GAP_IN, GAP_BEHIND } from '../data/weather.mjs';
 import { text_cap, MID } from './text.mjs';
 
@@ -57,6 +59,7 @@ function side_words(st) {
 // What lies in the cell he faces (status.ahead, rules/map-ahead.mjs): its land or its landmark's name once he has been in, "fog" while
 // the map does not show it, the reach's edge, or the words for a step off the land.
 function beyond_words(st) {
+  if (st.ahead === AHEAD_FAR_LAND) return st.ahead_slot === LAND_MEADOWS ? WORD_FAR_MEADOWS : WORD_FAR_CLIFFS;
   if (st.ahead === AHEAD_LAND) return st.ahead_name === '' ? WORD_LAND_NAME[st.ahead_land] : st.ahead_name;
   return BEYOND_WORDS[st.ahead];
 }

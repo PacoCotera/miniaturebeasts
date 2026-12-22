@@ -19,6 +19,9 @@ export const WORD_MAP_RANGE_EDGE = 'edge of range';
 export const WORD_MAP_SCREE = 'loose scree';
 export const WORD_MAP_BANK = 'earth bank';
 export const WORD_MAP_MORE_LAND = 'more land';
+// The land beyond an edge, by the word of its slot (stand-ins until the editor rules: one word for any land but the Meadows).
+export const WORD_FAR_MEADOWS = 'the Meadows';
+export const WORD_FAR_CLIFFS = 'the Cliffs';
 export const WORD_MAP_HIGH_CLIFFS = 'high cliffs';
 export const WORD_MAP_SHORE = 'shore';
 export const WORD_SIGN_POD = 'pod found';                // the signs the reach view names, in the reference's SIGN_NAME
