@@ -134,13 +134,13 @@ export async function cross_run() {
     await cassettes_open(made.game, play.rec.seed, lands.sets.get(LAND_MEADOWS));   // the Meadows' creatures', wherever he is
     away_refill({ rec: play.rec, game: made.game });
     land_show(set, made.game);
-    expedition_cross_finish(play.game, set.world, ask, made.fresh, made.opened, made.missed);
+    expedition_cross_finish(play.game, set.world, ask, made);
   }
   play.ready = 1;
 }
 
-// A press made the game: a set-out begins an expedition on which no land but the land in play has been walked (the marks a waited end
-// kept are cleared, store/save/lands.mjs land_set_out).
+// A press made the game: a set-out begins an expedition on which no land but the land in play has been walked, so the marks a waited end
+// kept are cleared (store/save/lands.mjs land_set_out) and what the lands he left hold for the end is read again.
 export function cross_pressed(play) {
   const game = play.game;
   for (let i = 0; i < game.ev_count; i++) if (game.ev_kind[i] === EV_SET_OUT) { land_set_out(play.rec); away_refill(play); return; }

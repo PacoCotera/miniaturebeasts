@@ -86,7 +86,7 @@ test('west off the edge asks for the Cliffs, the change brings them in; back eas
   assert.equal(made.err, SAVE_OK);
   assert.equal(made.fresh, 1);
   game = made.game;
-  expedition_cross_finish(game, cliffs, ask, made.fresh, made.opened);
+  expedition_cross_finish(game, cliffs, ask, made);
   assert.equal(game.cell, ACROSS);
   assert.equal(game.msg_kind, MSG_LAND_NAMED, 'the land is named the first time');
   assert.equal(game.world, cliffs);
@@ -107,7 +107,7 @@ test('west off the edge asks for the Cliffs, the change brings them in; back eas
   assert.equal(made.err, SAVE_OK);
   assert.equal(made.fresh, 0, 'the Meadows were walked on this expedition');
   game = made.game;
-  expedition_cross_finish(game, meadows, ask, made.fresh, made.opened);
+  expedition_cross_finish(game, meadows, ask, made);
   assert.equal(game.cell, HERE);
   assert.equal(game.start_cell, flag, 'the Meadows\' flag is where he set out');
   assert.equal(rec.land_now, 0);
@@ -124,7 +124,7 @@ function in_cliffs(meadows, cliffs) {
   const made = land_change(rec, game, meadows, ask, cliffs);
   assert.equal(made.err, SAVE_OK);
   game = made.game;
-  expedition_cross_finish(game, cliffs, ask, made.fresh, made.opened, made.missed);
+  expedition_cross_finish(game, cliffs, ask, made);
   return { rec, game, ask };
 }
 
@@ -170,7 +170,7 @@ test('crossing west keeps the rain over him; a waiting strike is made none', { s
   const ask = { ...game.cross };
   const made = land_change(rec, game, meadows, ask, cliffs);
   game = made.game;
-  expedition_cross_finish(game, cliffs, ask, made.fresh, made.opened, made.missed);
+  expedition_cross_finish(game, cliffs, ask, made);
   assert.equal(weather_covers(game.weather, MAP_W - 1) ? 1 : 0, 1, 'the band is still over him');
   assert.equal(game.weather.values[WD_BANK_X], 1.5 + MAP_W, 'the bank moved by the width');
   assert.equal(game.strike.stray_on, 0, 'a strike that waited for him is made none');
@@ -189,6 +189,6 @@ test('a land that was away catches up at most the last three world turns', { ski
   assert.equal(made.err, SAVE_OK);
   assert.equal(made.missed, 5, 'the land was away for five turns');
   const turn = made.game.trip.turn;
-  expedition_cross_finish(made.game, meadows, ask, made.fresh, made.opened, made.missed);
+  expedition_cross_finish(made.game, meadows, ask, made);
   assert.equal(made.game.trip.turn, turn, 'the world turn count is as it was');
 });

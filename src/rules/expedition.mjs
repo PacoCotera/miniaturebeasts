@@ -272,8 +272,10 @@ function cross_step(game, world, ask) {
 // The land has been changed (main-change.mjs): `game` stands in the land beyond, in the cell across, its fields as the
 // save keeps them. The step is finished as any crossing, the cost in the light of the place he comes to. A land new to the
 // expedition (`fresh` 1) has its reach named from where he came in; one that joined the list of open lands (`opened` 1) is
-// named; the land was away for `missed` world turns. `ask` is game.cross as the rules made it, copied before the change.
-export function expedition_cross_finish(game, world, ask, fresh, opened, missed = 0) {
+// named; the land was away for `missed` world turns (`made` is what land_change in main-change.mjs returned). `ask` is game.cross as the
+// rules made it, copied before the change.
+export function expedition_cross_finish(game, world, ask, made) {
+  const { fresh, opened, missed } = made;
   game_cross_clear(game);
   if (missed > 0) turn_catch_up(game, missed);   // the world turns the land was away for, at most the last three, no lines
   if (fresh === 1) named_fill_start(game, world.realm);
