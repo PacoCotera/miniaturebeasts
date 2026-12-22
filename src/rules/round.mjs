@@ -6,10 +6,10 @@
 // Reads the level and the creature world; writes through state/ (night_round_set). A stop is 0 (morning), 1 (midday) or 2 (afternoon).
 import { ID_MAX } from '../data/night.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
-import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR, SP_PEPLOS } from '../data/species.mjs';
 import {
   ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
-  PLACE_FRUIT, PLACE_BANK,
+  PLACE_FRUIT, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS,
 } from '../data/round.mjs';
 import { HINT_NONE, HINT_FRUIT } from '../data/diet.mjs';
 import { game_here } from '../state/game.mjs';
@@ -20,6 +20,7 @@ import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { haunts_stand, haunts_beside } from './haunts.mjs';
 import { sites_place } from './sites.mjs';
 import { sites_rupar_place, sites_rupar_bank, sites_rupar_spread } from './sites-rupar.mjs';
+import { sites_peplos_place } from './sites-peplos.mjs';
 import { night_asleep } from './night.mjs';
 import { stand_haunt_free } from './stand.mjs';
 
@@ -161,9 +162,10 @@ export function round_burrow_near(game, level, i, reach) {
   return cheb(place.cr_x[i], place.cr_y[i], PLACE_AT.x[0], PLACE_AT.y[0]) <= reach ? 1 : 0;
 }
 
-// Her place of the part of day rt: a Tuikis's PLACE_OF_PART, a Rupar's PLACE_OF_PART_RUPAR.
+// Her place of the part of day rt, by kind: a Tuikis's PLACE_OF_PART, a Rupar's PLACE_OF_PART_RUPAR, a Peplos's PLACE_OF_PART_PEPLOS.
+const PART_PLACES = { [SP_RUPAR]: PLACE_OF_PART_RUPAR, [SP_PEPLOS]: PLACE_OF_PART_PEPLOS };
 export function round_place_of(kind, rt) {
-  return kind === SP_RUPAR ? PLACE_OF_PART_RUPAR[rt] : PLACE_OF_PART[rt];
+  return (PART_PLACES[kind] ?? PLACE_OF_PART)[rt];
 }
 
 const BANK_MINE = { x: [0], y: [0] };
@@ -192,9 +194,15 @@ function bush_free(ctx, x, y) {
   return cheb(x, y, ctx.bx, ctx.by) <= 1 ? cr_can_stand(ctx.game, ctx.lv, ctx.self, x, y) : 0;
 }
 
-// The place `which` (a PLACE_*) of Tuikis or Rupar `id` into PLACE_AT; 0 when she has none.
+// Is `which` one of the Rupar's places (PLACE_FRUIT .. PLACE_BANK, before the Peplos's codes).
+function rupar_place(which) {
+  return which >= PLACE_FRUIT && which < PLACE_FLOWERS ? 1 : 0;
+}
+
+// The place `which` (a PLACE_*) of Tuikis, Rupar or Peplos `id` into PLACE_AT; 0 when she has none.
 function place_drawn(level, id, which) {
-  return which >= PLACE_FRUIT ? sites_rupar_place(level, id, which, PLACE_AT) : sites_place(level, id, which, PLACE_AT);
+  if (which >= PLACE_FLOWERS) return sites_peplos_place(level, id, which, PLACE_AT);
+  return rupar_place(which) === 1 ? sites_rupar_place(level, id, which, PLACE_AT) : sites_place(level, id, which, PLACE_AT);
 }
 
 // Is PLACE_AT, as drawn, a fruit bush (the Rupar's morning place where the place has a bush)?
@@ -208,7 +216,7 @@ function at_bush(level) {
 export function round_places_stand(game, level, id, self, which) {
   if (id >= ID_MAX || place_drawn(level, id, which) === 0) return -1;
   if (which === PLACE_BANK) sites_rupar_spread(level, id, bank_rank(game, level, id), PLACE_AT);   // the others wait round the digger
-  if (which >= PLACE_FRUIT && at_bush(level) === 1) {
+  if (rupar_place(which) === 1 && at_bush(level) === 1) {
     BUSH_CTX.game = game;
     BUSH_CTX.lv = level;
     BUSH_CTX.self = self;

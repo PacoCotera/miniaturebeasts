@@ -7,7 +7,7 @@ import { dock_mibi_add, dock_mibi_set, dock_carry_add, dock_set_out } from '../s
 import { weather_band_set } from '../state/weather.mjs';
 import { strike_set_out, strike_land_stray } from './strike.mjs';
 import { strike_pass_set, strike_stray_set } from '../state/strike.mjs';
-import { signs_after_act } from './signs.mjs';
+import { signs_after_act, signs_lee_line } from './signs.mjs';
 import { partner_pick, partner_arrive, partner_stay } from './partner.mjs';
 import { partner_lee } from './lee.mjs';
 import { walk_press } from './walk.mjs';
@@ -16,7 +16,9 @@ import { level_make } from '../store/level.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
 import { SCOPE_PLACE } from '../data/strike.mjs';
-import { MSG_LEE, MSG_SIGN_SHELTER } from '../data/codes.mjs';
+import { MSG_LEE, MSG_SIGN_SHELTER, MSG_SIGN_WARN } from '../data/codes.mjs';
+import { SIGN_PRI_HAZARD } from '../data/signs.mjs';
+import { game_note_say } from '../state/note-say.mjs';
 import { SP_AZKON, SP_LOIKA } from '../data/species.mjs';
 import { sites_new } from '../state/sites.mjs';
 
@@ -67,8 +69,16 @@ test('a grown Azkon beside him in rain, he stopped: the lee holds; the strike ta
   assert.equal(g.dock.exp_shield, 3, 'no plate lost');
   signs_after_act(g, lv);
   const kinds = Array.from(g.note_kind.slice(0, g.note_n));
-  assert.ok(kinds.includes(MSG_LEE), 'her line, the first time');
   assert.ok(!kinds.includes(MSG_SIGN_SHELTER), 'no open-ground warning');
+  // a press that says the strike's warning gets no lee line and does not spend it; the next quiet press in her lee says it
+  game_note_say(g, MSG_SIGN_WARN, 0, 0, SIGN_PRI_HAZARD);
+  signs_lee_line(g);
+  assert.ok(!Array.from(g.note_kind.slice(0, g.note_n)).includes(MSG_LEE), 'not with the warning');
+  assert.equal(g.strike.lee_told, 0, 'not spent');
+  g.note_n = 0;
+  signs_lee_line(g);
+  assert.ok(Array.from(g.note_kind.slice(0, g.note_n)).includes(MSG_LEE), 'her line, on the quiet press');
+  assert.equal(g.strike.lee_told, 1);
 });
 
 test('without her a strike takes a plate and the warning shows (as today)', () => {
@@ -93,9 +103,9 @@ test('the line is said once on a walk; walking on, no rain, told to stay, a youn
   const lv = field();
   const g = walk_with(SP_AZKON);
   stopped(g, lv);
-  signs_after_act(g, lv);
+  signs_lee_line(g);
   g.note_n = 0;
-  signs_after_act(g, lv);
+  signs_lee_line(g);
   assert.ok(!Array.from(g.note_kind.slice(0, g.note_n)).includes(MSG_LEE), 'once on the walk');
   walk_press(g, lv, DIR_RIGHT);
   assert.equal(partner_lee(g), 0, 'he walked on: she is at his heel again, no cover');

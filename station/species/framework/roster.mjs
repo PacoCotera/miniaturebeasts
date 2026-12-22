@@ -232,8 +232,8 @@ export const SPECIES = [
   { ...row("S16", "C16", "medium", "late", "a wisp of lightning (spectral, energy)", "floats, ripples", "meadow, rock field, only in a storm", null, "Energy from struck stones", "draws a stray strike to itself", "wild and electric, rarely still"), sealed: { charge: "a storm-glass shard" }, alwaysOpen: ["charge", "phase", "pull", "glow"], pod: { second: "ice" } },
   // The fluffy species (owner, 2026-10-30; design/proposals/genome-fluffy.md): draft rows, working names. Moves, gate, diet, ability and character are the genome engineer's
   // placeholders for the game designer to set; nothing of them is read by the rig.
-  { ...row("S17", "C17", "medium", "early", "a tall teardrop of fur with a glowing plume", "sways, rocks along", "Reeds", null, "dew", "glows to light the way in fog", "calm, a little dreamy"),
-    summary: "A tall teardrop of fur standing upright on two tiny feet, a cream face, one plume rising from the top and curling forward to a glowing tip (the plume is its tail, rooted on the crown); no arms.",
+  { ...row("S17", "C17", "medium", "early", "a tall teardrop of fur with a glowing plume", "sways, rocks along", "Reeds", null, "dew", "hides you both in long grass", "calm, a little dreamy"),
+    summary: "A tall teardrop of fur standing upright on two tiny feet, a cream face, one plume rising from the top and curling forward to a glowing tip (the plume is its tail, rooted on the crown); two small paws at her sides.",
     frameVersion: 6, draft: true, sealed: {}, alwaysOpen: ["tail-curl-turn", "fur-reach"], neverOpen: ["fur-hang", "legs", "feet", "tail"] }, // the apron, the legs, the feet and the plume's size are fixed: the feet show under a short apron
   { ...row("S18", "C18", "large", "mid", "a wide low dome under a floor-length skirt of fur", "glides low along the ground", "Boulders", null, "moss", "in a storm, the Companion keeps in its lee", "patient, shy"),
     summary: "A wide low dome hidden under a floor-length skirt of long fur, a small flat face peeking out at the front, brow tassels; no ears, no snout, short legs under the skirt that never show.",
@@ -247,7 +247,7 @@ export const SPECIES = [
 // Kinds that have a frame of version 8 only (release 21a): the form registry (build-frames, frames/species-*.json, the 19 rows above) never builds them, so no frame before the language moves.
 // S20 Tuliko, the rambler: the form row the language frame is built from (the studio's body-engine Tuliko, key S20.1, is a separate fixture). Its movement, stamina and character traits are the shared vocabulary's, as the fluffy kinds'.
 export const LANGUAGE_ONLY = [
-  { ...row("S20", "C21", "small", "mid", "a small four-legged rambler", "walks and walks, hops down slopes", "Tallwood", null, "fruit, leaves", "crosses mud and scree; reaches one ring further", "easygoing and tireless"),
+  { ...row("S20", "C21", "small", "mid", "a small four-legged rambler", "walks and walks, hops down slopes", "Tallwood", null, "fruit, leaves", "over scree and mud · one ring further", "easygoing and tireless"),
     summary: "A small four-legged rambler: coin scales, a scalloped coin crest along its back, four short legs.",
     frameVersion: 8, sealed: {}, alwaysOpen: [], neverOpen: [] },
 ];

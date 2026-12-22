@@ -5,7 +5,7 @@
 import {
   CREATURE_MOUTH_X, CREATURE_MOUTH_Y, CREATURE_SIZE, ST_ALERT, ST_APPROACH, ST_SEEK, ST_EAT, ST_FLEE, ST_GLOW, ST_SHAKE, ST_FULL,
 } from '../data/creatures.mjs';
-import { SP_TUIKIS, SP_FLAGS, SPF_EATS, SP_SETTLE, SETTLE_NONE, sp_naps } from '../data/species.mjs';
+import { SP_TUIKIS, SP_PEPLOS, SP_N, SP_FLAGS, SPF_EATS, SP_SETTLE, SETTLE_NONE, sp_naps } from '../data/species.mjs';
 import { BUBBLE_NOTICE, BUBBLE_SETTLE, BUBBLE_FRUIT, BUBBLE_CURIOUS, BUBBLE_SLEEP } from '../data/effects.mjs';
 import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
@@ -25,6 +25,8 @@ const FLEE_LINES = 3;
 const NO_BUBBLE = -1;
 const BUBBLE_DX = 11;
 const BUBBLE_DY = -9;
+// Rows the startled "!" stands higher over a kind whose plume would hide behind it, by kind: the Peplos.
+const NOTICE_LIFT = Uint8Array.from({ length: SP_N }, (_, sp) => (sp === SP_PEPLOS ? 2 : 0));
 const PIPS = 4;
 const PIP_DX = 2;
 const PIP_STEP = 7;
@@ -79,7 +81,8 @@ function bubbles_draw(port, sc, i, x, y) {
   if (bubble !== NO_BUBBLE) {
     const pic = sc.marks.bubble[bubble];
     const fruit = bubble === BUBBLE_FRUIT && has_mouth(pl.cr_sp[i]);
-    const at = fruit ? mouth_at(pl, i, pic, x, y) : { x: x + BUBBLE_DX, y: y + BUBBLE_DY };
+    const lift = Number(bubble === BUBBLE_NOTICE) * NOTICE_LIFT[pl.cr_sp[i]];
+    const at = fruit ? mouth_at(pl, i, pic, x, y) : { x: x + BUBBLE_DX, y: y + BUBBLE_DY - lift };
     glint_blit(port, pic, at.x, at.y, null);
   }
   if (bubble === BUBBLE_SETTLE) {

@@ -169,7 +169,8 @@
         "S02",
         "S03",
         "S07",
-        "S08"
+        "S08",
+        "S20"
       ],
       "piece": "shingle",
       "doing": {
@@ -215,6 +216,15 @@
             "foot": "digging her way up the shingle bank",
             "mode": "on"
           }
+        ],
+        "S20": [
+          {
+            "trait": "nerve",
+            "chapter": "character",
+            "written": "seen straight across the shingle",
+            "foot": "straight across the shingle",
+            "mode": "along"
+          }
         ]
       }
     },
@@ -225,7 +235,8 @@
       "minutes": 15,
       "size": "small",
       "faces": [
-        "S01"
+        "S01",
+        "S17"
       ],
       "piece": "reedbed",
       "doing": {
@@ -235,6 +246,15 @@
             "chapter": "movement",
             "written": "seen threading the reeds",
             "foot": "threading the reeds",
+            "mode": "in"
+          }
+        ],
+        "S17": [
+          {
+            "trait": "turning",
+            "chapter": "movement",
+            "written": "seen swaying in the reed bed",
+            "foot": "swaying in the reed bed",
             "mode": "in"
           }
         ]
@@ -250,7 +270,8 @@
         "S02",
         "S03",
         "S07",
-        "S08"
+        "S08",
+        "S20"
       ],
       "piece": "path",
       "doing": {
@@ -310,6 +331,15 @@
             "foot": "ambling down the worn path",
             "mode": "along"
           }
+        ],
+        "S20": [
+          {
+            "trait": "stride",
+            "chapter": "movement",
+            "written": "seen walking the path, end to end",
+            "foot": "walking the path, end to end",
+            "mode": "along"
+          }
         ]
       }
     },
@@ -321,7 +351,8 @@
       "size": "small",
       "faces": [
         "S03",
-        "S12"
+        "S12",
+        "S17"
       ],
       "piece": "cup",
       "doing": {
@@ -340,6 +371,15 @@
             "chapter": "stamina",
             "written": "seen finding dew at the dew cup",
             "foot": "finding dew at the dew cup",
+            "mode": "on"
+          }
+        ],
+        "S17": [
+          {
+            "trait": "curiosity",
+            "chapter": "character",
+            "written": "seen gazing up by the dew cup",
+            "foot": "gazing up by the dew cup",
             "mode": "on"
           }
         ]

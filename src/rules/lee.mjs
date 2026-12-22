@@ -6,7 +6,7 @@ import { MAP_W } from '../data/expedition.mjs';
 import { PARTNER_LEE_KINDS } from '../data/partner.mjs';
 import { game_here } from '../state/game.mjs';
 import { weather_rain } from '../state/weather.mjs';
-import { partner_heel } from './partner.mjs';
+import { partner_heel } from '../state/partner-lights.mjs';
 
 // Is he in her lee now?
 export function partner_lee(game) {

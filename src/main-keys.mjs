@@ -9,7 +9,8 @@ import { game_msg_clear, game_set_msg, game_events_clear } from './state/game.mj
 import { expedition_press, expedition_next } from './rules/expedition.mjs';
 import { her_page_screen } from './rules/her-screen.mjs';
 import { keep_wait_row } from './rules/keep.mjs';
-import { partner_heel, partner_stay } from './rules/partner.mjs';
+import { partner_stay } from './rules/partner.mjs';
+import { partner_heel } from './state/partner-lights.mjs';
 import { night_her_cancel } from './rules/night.mjs';
 import { cassettes_card_close } from './rules/cassette.mjs';
 import { end_far, end_run } from './rules/end.mjs';

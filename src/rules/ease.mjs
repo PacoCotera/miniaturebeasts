@@ -25,7 +25,7 @@ import { weather_rain, weather_in_bank } from '../state/weather.mjs';
 import { game_here, game_emit } from '../state/game.mjs';
 import { gone_key, day_part } from '../state/night.mjs';
 import { wind_at } from './wind.mjs';
-import { partner_heel } from './partner.mjs';
+import { partner_heel } from '../state/partner-lights.mjs';
 import { cheb } from './cheb.mjs';
 import { game_cr_ease_set, game_cr_crowd_set, game_cr_bolt, game_cr_bolt_rest, game_cr_back } from '../state/creature-routine.mjs';
 

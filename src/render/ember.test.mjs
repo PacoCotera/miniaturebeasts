@@ -103,14 +103,16 @@ test('the ember pictures hold only the bulb: 35 or 36 pixels, in the colours of 
   }
 });
 
-test('each of her idle and curled frames has the ember picture of its own slot; her walk frames have none', () => {
+test('each of her idle, curled and walk frames has the ember picture of the pose its bulb is in; her eat frames none', () => {
   const first = FIRST;
   const set = SET;
   const idle = [0, 1, 2, 3].map((k) => ember_picture(art, art.creature_frames[first + k]));
   assert.deepEqual(idle, [set[0], set[1], set[1], set[0]]);
   const curl = [0, 1, 2, 3].map((k) => ember_picture(art, art.creature_tuikis_curl[k]));
   assert.deepEqual(curl, [set[2], set[3], set[3], set[2]]);
-  for (let k = 4; k < 10; k++) assert.equal(ember_picture(art, art.creature_frames[first + k]), null);
+  const walk = [4, 5, 6, 7, 8, 9].map((k) => ember_picture(art, art.creature_frames[first + k]));
+  assert.deepEqual(walk, [set[0], set[1], set[0], set[0], set[1], set[0]]);
+  for (let k = 10; k < 14; k++) assert.equal(ember_picture(art, art.creature_frames[first + k]), null);
   assert.equal(ember_picture(art, art.creature_tuikis_flee[0]), null);
 });
 

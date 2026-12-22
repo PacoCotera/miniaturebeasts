@@ -14,7 +14,7 @@
   },
   "data": {
    "fan_in": 1,
-   "worst_fan_in": 5.5
+   "worst_fan_in": 5.3
   },
   "land": {
    "fan_in": 4
@@ -31,6 +31,9 @@
   "rules": {
    "fan_in": 5
   },
+  "sound": {
+   "fan_in": 5
+  },
   "state": {
    "fan_in": 1,
    "worst_fan_in": 4
@@ -39,7 +42,7 @@
    "fan_in": 5
   },
   "ui": {
-   "fan_in": 2
+   "fan_in": 3
   }
  },
  "duplicated_lines": 136

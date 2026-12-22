@@ -3,6 +3,7 @@
 // set pieces) and the creature world (cw: the props that make sites, the tiles the ground is walked from). Writes only the site list and
 // the walking-distance fields it is asked for; plain arrays, fixed sizes.
 import { cheb } from './cheb.mjs';
+import { feature_nearest } from './feat-near.mjs';
 import {
   SITE_MAX, BIN_MAX, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS,
   SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND,
@@ -444,21 +445,6 @@ export function stones_site(level, id, which, broad) {
   return -1;
 }
 
-// The feature of `kind` nearest her stones (the site `stones`) within `reach` tiles, the first of a tie, into `out`; 0 when none.
-function feature_nearest(level, kind, stones, reach, out) {
-  const sx = level.cw.sites.x[stones];
-  const sy = level.cw.sites.y[stones];
-  let best_dist = reach + 1;
-  for (let slot = 0; slot < level.feat_n; slot++) {
-    const dist = level.feat_kind[slot] === kind ? cheb(level.feat_x[slot], level.feat_y[slot], sx, sy) : best_dist;
-    if (dist >= best_dist) continue;
-    best_dist = dist;
-    out.x[0] = level.feat_x[slot];
-    out.y[0] = level.feat_y[slot];
-  }
-  return best_dist <= reach ? 1 : 0;
-}
-
 // Her burrow where no hole is near her stones: a hollow trunk or stone of the place's groves and outcrops (not her stones) before any
 // other, one by her own draw, into `out`; 0 when there is none.
 function hollow_burrow(level, id, stones, out) {
@@ -487,13 +473,9 @@ function hollow_burrow(level, id, stones, out) {
 export function sites_place(level, id, which, out) {
   const stones = stones_site(level, id, PLACE_STONES, 0);
   if (stones < 0) return 0;
-  let found = which === PLACE_CUP ? feature_nearest(level, FEAT_CUP, stones, PLACE_CUP_REACH, out) : 0;
-  if (which === PLACE_BURROW) {
-    found = feature_nearest(level, FEAT_HOLE, stones, PLACE_HOLE_REACH, out) || hollow_burrow(level, id, stones, out);
-  }
-  if (found === 0) {
-    out.x[0] = level.cw.sites.x[stones];
-    out.y[0] = level.cw.sites.y[stones];
-  }
+  out.x[0] = level.cw.sites.x[stones];   // her stones stand in where nothing nearer is found
+  out.y[0] = level.cw.sites.y[stones];
+  if (which === PLACE_CUP) feature_nearest(level, FEAT_CUP, out, PLACE_CUP_REACH, out);
+  if (which === PLACE_BURROW && feature_nearest(level, FEAT_HOLE, out, PLACE_HOLE_REACH, out) === 0) hollow_burrow(level, id, stones, out);
   return 1;
 }
