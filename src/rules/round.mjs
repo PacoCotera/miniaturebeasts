@@ -5,9 +5,9 @@
 // stops are not saved: they follow from the level, so an old save's Untuva keeps hers. The walk and the meal are rules/creatures.mjs's.
 // Reads the level and the creature world; writes through state/ (night_round_set). A stop is 0 (morning), 1 (midday) or 2 (afternoon).
 import { ID_MAX } from '../data/night.mjs';
+import { TILE_KEY, RT_MORNING, RT_AFTERNOON } from '../data/creatures.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR } from '../data/species.mjs';
-import { RT_MORNING, RT_AFTERNOON } from '../data/creatures.mjs';
 import { PART_MORNING, PART_FROM } from '../data/day.mjs';
 import {
   ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
@@ -89,19 +89,25 @@ export function round_beside(game, level, i, slot) {
   return cheb(place.cr_x[i], place.cr_y[i], level.feat_x[slot], level.feat_y[slot]) <= 1 ? 1 : 0;
 }
 
-// The tile beside bush `slot` that she can stand on and is nearest her, as y * the place's width + x, or -1 when none is free (she waits).
-export function round_stand(game, level, i, slot) {
+// The tile beside (bx, by) that creature i (-1: none yet, the first free one) can stand on and is nearest her, as y * key + x, or -1 when
+// none is free.
+function stand_beside(game, level, i, bx, by, key) {
   const place = game_here(game);
   let best = -1;
   let best_dist = Infinity;
   for (let k = 0; k < NEIGHBOURS; k++) {
-    const x = level.feat_x[slot] + NEAR_DX[k];
-    const y = level.feat_y[slot] + NEAR_DY[k];
+    const x = bx + NEAR_DX[k];
+    const y = by + NEAR_DY[k];
     if (cr_can_stand(game, level, i, x, y) === 0) continue;
-    const dist = cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);
-    if (dist < best_dist) { best_dist = dist; best = y * level.grid.width + x; }
+    const dist = i < 0 ? 0 : cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);
+    if (dist < best_dist) { best_dist = dist; best = y * key + x; }
   }
   return best;
+}
+
+// The tile beside bush `slot` that she can stand on and is nearest her, as y * the place's width + x, or -1 when none is free (she waits).
+export function round_stand(game, level, i, slot) {
+  return stand_beside(game, level, i, level.feat_x[slot], level.feat_y[slot], level.grid.width);
 }
 
 // Her stop `stop` is made: she stands eating at it.
@@ -163,6 +169,9 @@ function place_drawn(level, kind, id, rt) {
 // own tile when it is free, else the nearest tile round it (haunts_stand); y * TILE_KEY + x, or -1 when she has no place or none is free.
 export function round_places_stand(game, level, kind, id, self, rt) {
   if (place_drawn(level, kind, id, rt) === 0) return -1;
+  if (kind === SP_RUPAR && level_feat_at(level, PLACE_AT.x[0], PLACE_AT.y[0]) >= 0) {   // her bush: beside it, as the Untuva's stop is
+    return stand_beside(game, level, self, PLACE_AT.x[0], PLACE_AT.y[0], TILE_KEY);
+  }
   FREE_CTX.game = game;
   FREE_CTX.lv = level;
   FREE_CTX.self = self;
