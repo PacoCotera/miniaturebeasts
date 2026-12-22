@@ -4,6 +4,7 @@
 import { WORD_WILD_KIND } from '../data/words.mjs';
 import {
   WORD_EASE_STAGE, WORD_HEAR_CREEP, WORD_HEAR_WALK, WORD_STAY, WORD_NAP, WORD_NAP_POD, WORD_NAP_WOKEN, WORD_NAP_WOKEN_NAMED,
+  WORD_NAP_GAIT, WORD_NAP_GAIT_DEFAULT,
   WORD_NAP_STRUCK, WORD_NAP_STRUCK_NAMED, WORD_ROUND_EAT,
 } from '../data/ease-words.mjs';
 import { WORD_DIET, WORD_HINT, WORD_ACT_TAG } from '../data/diet-words.mjs';
@@ -129,15 +130,21 @@ export function round_eat_line(st) {
   return (name !== '' ? name : WORD_ROUND_EAT[0]) + WORD_ROUND_EAT[1];
 }
 
+// Her kind's verb of going: the kind the Station knows, else the default.
+function nap_gait(st) {
+  return (st.msg_b & 1) === 1 ? WORD_NAP_GAIT[st.msg_a] : WORD_NAP_GAIT_DEFAULT;
+}
+
 export function nap_pod_line(st) {
   const name = nap_name(st);
-  return name !== '' ? name + WORD_NAP_POD[1] : WORD_NAP_POD[0] + kind_name(st.msg_a, st.msg_b & 1) + WORD_NAP_POD[1];
+  const tail = WORD_NAP_POD[1] + nap_gait(st) + WORD_NAP_POD[2];
+  return name !== '' ? name + tail : WORD_NAP_POD[0] + kind_name(st.msg_a, st.msg_b & 1) + tail;
 }
 
 export function nap_woken_line(st) {
   const name = nap_name(st);
-  if (name !== '') return WORD_NAP_WOKEN_NAMED + name + WORD_NAP_WOKEN[1];
-  return WORD_NAP_WOKEN[0] + kind_name(st.msg_a, st.msg_b & 1) + WORD_NAP_WOKEN[1];
+  const tail = WORD_NAP_WOKEN[1] + nap_gait(st) + WORD_NAP_WOKEN[2];
+  return (name !== '' ? WORD_NAP_WOKEN_NAMED + name : WORD_NAP_WOKEN[0] + kind_name(st.msg_a, st.msg_b & 1)) + tail;
 }
 
 export function nap_struck_line(st) {

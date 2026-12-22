@@ -9,7 +9,7 @@ import { HOW_NIGHT, NO_LOIKA } from '../data/night.mjs';
 import { CASSETTE_CARRIED } from '../data/cassette.mjs';
 import {
   EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_NONE, CHECK_TAKE_HER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
-  MSG_NIGHT_FED_MORE, MSG_WOKE_SET, MSG_TOOK_HER, MSG_NIGHT_CASSETTE,
+  MSG_NIGHT_FED_MORE, MSG_DUSK_KINDS, MSG_NIGHT_KINDS, MSG_WOKE_SET, MSG_TOOK_HER, MSG_NIGHT_CASSETTE,
 } from '../data/codes.mjs';
 import { NOTE_PRI_DAY, PART_NIGHT, PART_MORNING } from '../data/day.mjs';
 import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
@@ -86,8 +86,17 @@ export function night_dusk(game, until) {
     night_note(game, MSG_DUSK, until, 0);
     return;
   }
-  night_note(game, MSG_DUSK_FED, game.night.fed_id[0], game.night.fed_n);
+  const kinds = game.night.fed_n > 1 && kinds_say(game, game.night.fed_id, game.night.fed_n, 2);
+  night_note(game, kinds ? MSG_DUSK_KINDS : MSG_DUSK_FED, game.night.fed_id[0], game.night.fed_n);
   target_at_dusk(game, game.night.fed_id[0]);
+}
+
+// Whether the line of these `n` bonded ones (ids `ids`) cannot say "Loika": they are of more than one kind, or all of one kind from
+// `from` up (a kind code: the name number's high byte; the Loika 0, the Tuikis 1) whose own line, if it has one, is kept.
+function kinds_say(game, ids, n, from) {
+  const first = game.night.name_no[ids[0]] >> 8;
+  for (let k = 1; k < n; k++) if (game.night.name_no[ids[k]] >> 8 !== first) return true;
+  return first >= from;
 }
 
 // Whether a Loika fed today counts at nightfall: she is not already asleep and has a name (the reference: a fed Loika without a name
@@ -122,6 +131,7 @@ export function night_fall(game, lv, until) {
   let fed = 0;
   let closed = 0;
   let first = NO_LOIKA;
+  let kinds = false;   // the ones closed are not all Loika, or of more than one kind: the line says no "Loika"
   for (let k = 0; k < game.night.fed_n; k++) {
     const id = game.night.fed_id[k];
     if (!fed_counts(game, id)) continue;
@@ -131,11 +141,13 @@ export function night_fall(game, lv, until) {
     if (i < 0 || pl.cr_ease[i] >= 1) continue;
     close_into_pod(game, game.slot, lv.ground, i, id);
     if (closed === 0) first = id;
+    else if (game.night.name_no[id] >> 8 !== game.night.name_no[first] >> 8) kinds = true;
     closed += 1;
   }
+  if (closed > 1 && game.night.name_no[first] >> 8 !== 0) kinds = true;
   night_say_cassettes(game);   // first: of equal priority the first made stands on the night card, the rest wait for the next press
   if (fed === 0) night_note(game, MSG_NIGHT, until, 0);
-  night_say_closed(game, first, closed);
+  night_say_closed(game, first, closed, kinds);
 }
 
 // One line for each cassette in the satchel: it rides home with him.
@@ -162,9 +174,9 @@ export function night_fall_elsewhere(game, world) {
 }
 
 // The line of the pods closed: the first one's name, and how many more.
-function night_say_closed(game, first, closed) {
+function night_say_closed(game, first, closed, kinds) {
   if (closed === 1) night_note(game, MSG_NIGHT_FED, first, 0);
-  else if (closed > 1) night_note(game, MSG_NIGHT_FED_MORE, first, closed - 1);
+  else if (closed > 1) night_note(game, kinds ? MSG_NIGHT_KINDS : MSG_NIGHT_FED_MORE, first, closed - 1);
 }
 
 // A Loika fed from the hand in the night itself lies down in her pod at her bed: the fall of night that closes the day's fed ones
@@ -174,7 +186,7 @@ export function night_close_fed_now(game, lv, i) {
   const id = game_here(game).cr_id[i];
   if (day_part(game.spent) !== PART_NIGHT || !fed_counts(game, id)) return;
   close_into_pod(game, game.slot, lv.ground, i, id);
-  night_say_closed(game, id, 1);
+  night_say_closed(game, id, 1, false);
 }
 
 // A named Tuikis that settled for him in the night itself lies down in her pod where she stands, as a Loika fed in the night does: the
@@ -188,7 +200,7 @@ export function night_close_settled_now(game, lv) {
     const i = creature_of(game, id);
     if (i < 0 || pl.cr_ease[i] >= 1) continue;
     close_into_pod(game, game.slot, lv.ground, i, id);
-    night_say_closed(game, id, 1);
+    night_say_closed(game, id, 1, false);
   }
 }
 
