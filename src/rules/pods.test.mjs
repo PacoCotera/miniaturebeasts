@@ -159,7 +159,7 @@ test('what a record taken up lacks is filled: a pod in the case or a crate witho
 
 // The slab pod's kind (pushSlab, index.html :3030): the expected kinds were read from the reference's own hash(seed, 'slab', key,
 // feature id) and hash(seed, 'slab', key), with the key the cell as text and the id the text s<n>.
-const HOME_KINDS = [0, 1, 2];   // the home region's kinds in the reference's order (STARTERS as kind numbers)
+const HOME_KINDS = [0, 11, 2];   // the home region's kinds the reference's three stand for (STARTERS), the Peplos in the Tuikis's place
 function roster_of(rows) {
   const r = roster_new();
   rows.forEach(([cell, sp, cv], i) => { r.id[i] = i + 1; r.cell[i] = cell; r.sp[i] = sp; r.cv[i] = cv; });
@@ -167,7 +167,7 @@ function roster_of(rows) {
   return r;
 }
 // cell 211 holds, outside its cave, kinds 1, 2, 1, 0 in this order
-const HERE_NONE = [[96, 0, 0], [96, 1, 0], [96, 2, 0]];
+const HERE_NONE = [[96, 0, 0], [96, 11, 0], [96, 2, 0]];
 const HERE_211 = [[211, 1, 0], [96, 0, 0], [211, 2, 0], [211, 1, 1], [211, 1, 0], [211, 0, 0]];
 
 test('a slab pod takes the kind the hash picks among the creatures of the cell, in the list\'s order, not those in the cave', () => {
@@ -178,20 +178,20 @@ test('a slab pod takes the kind the hash picks among the creatures of the cell, 
 });
 
 test('a slab pod of a cell that holds none takes a kind of the home region, picked by hash(seed, \'slab\', key)', () => {
-  const r = roster_of(HERE_211);
+  const r = roster_of(HERE_NONE);   // the home kinds in the list's order: 0, 11, 2
   assert.equal(pods_slab_kind(r, 12345, 5, 17), 0);
   assert.equal(pods_slab_kind(r, 4000000001, 5, 12), 2);
-  assert.equal(pods_slab_kind(r, 960277674, 5, 9), 1);
+  assert.equal(pods_slab_kind(r, 960277674, 5, 9), 11);
   assert.equal(pods_slab_kind(roster_new(), 4000000001, 5, 12), 0);   // no list at all: the first home kind
 });
 
-test('a slab pod of a cell that holds none is of a home kind the roster holds: an old save never finds a Rupar pod, a new one can', () => {
-  const old = roster_of(HERE_211);   // kinds 0, 1, 2: the save of a game before the Rupar entered
-  for (let seed = 1; seed <= 200; seed++) assert.ok([0, 1, 2].includes(pods_slab_kind(old, seed, 5, 3)), 'seed ' + seed);
-  const now = roster_of([...HERE_211, [96, 7, 0]]);
+test('a slab pod of a cell that holds none is of a home kind the roster holds: an old save never finds a Peplos pod, a new one can', () => {
+  const old = roster_of(HERE_211);   // kinds 0, 1, 2: the save of a game before the Peplos entered the Meadows (its Tuikis is no home kind)
+  for (let seed = 1; seed <= 200; seed++) assert.ok([0, 2].includes(pods_slab_kind(old, seed, 5, 3)), 'seed ' + seed);
+  const now = roster_of([...HERE_211, [96, 7, 0], [96, 11, 0]]);
   const found = new Set();
   for (let seed = 1; seed <= 200; seed++) found.add(pods_slab_kind(now, seed, 5, 3));
-  assert.deepEqual([...found].sort(), [0, 1, 2, 7]);
+  assert.deepEqual([...found].sort((a, b) => a - b), [0, 2, 7, 11]);
 });
 
 test('the slab pod\'s pick is the reference\'s own hash of the same values', { skip }, () => {

@@ -19,15 +19,17 @@ function kinds_of(biome, home, v) {
   return K;
 }
 
-test('the home region lists the three starters and the Rupar on the roster lands, whatever its biome', () => {
+test('the home region lists the Loika, the Peplos, the Untuva and the Rupar on the roster lands, whatever its biome', () => {
   const K = kinds_of(BIOME_FELLS, true, 3);
-  assert.deepEqual(Array.from(K.sp.subarray(0, K.n)), [0, 1, 2, 7]);
+  assert.deepEqual(Array.from(K.sp.subarray(0, K.n)), [0, 11, 2, 7]);
   assert.equal(K.hab[0], (1 << L_MEADOW) | (1 << L_POND));
+  assert.equal(K.hab[1], 1 << L_MEADOW);
   assert.equal(K.hab[2], (1 << L_WOOD) | (1 << L_MEADOW) | (1 << L_POND));
   assert.equal(K.hab[3], (1 << L_MEADOW) | (1 << L_POND) | (1 << L_ROCK));
-  assert.deepEqual(Array.from(K.share.subarray(0, K.n)), [100, 100, 100, 30]);
-  assert.deepEqual(Array.from(K.nest.subarray(0, K.n)), [0, 1, 0, 0]);
-  assert.deepEqual(Array.from(K.apart.subarray(0, K.n)), [0, 0, 0, 1]);
+  assert.deepEqual(Array.from(K.share.subarray(0, K.n)), [100, 50, 100, 30]);
+  assert.deepEqual(Array.from(K.share_rock.subarray(0, K.n)), [100, 50, 100, 100]);
+  assert.deepEqual(Array.from(K.nest.subarray(0, K.n)), [0, 0, 0, 0]);
+  assert.deepEqual(Array.from(K.apart.subarray(0, K.n)), [0, 1, 0, 1]);
 });
 
 test('from version 3 the Loika comes last in every land that has it, on the starter lands; before, the lists are the old ones', () => {

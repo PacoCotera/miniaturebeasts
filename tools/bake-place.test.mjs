@@ -14,18 +14,21 @@ test('the place file has the keys of the kept one but the hash and the size of t
   assert.deepEqual(Object.keys(MADE), kept);
 });
 
-// The reference has three home kinds; the port's fourth is the Rupar, so the made place may hold one more spawn area, hers.
-const without_rupar = (place) => ({ ...place, spawns: place.spawns.filter((area) => !area.species.includes('rupar')) });
+// The reference has three home kinds (the Loika, the Tuikis, the Untuva); the port's are the Loika, the Peplos, the Untuva and the
+// Rupar, so only the spawn areas of the kinds both have are compared: the kept place's Tuikis, the made place's Peplos and Rupar
+// are left out of both.
+const OWN = ['tuikis', 'peplos', 'rupar'];
+const without_own = (place) => ({ ...place, spawns: place.spawns.filter((area) => !OWN.some((kind) => area.species.includes(kind))) });
 
-test('every key of the file but the grid is the kept one (the Rupar\'s spawn area aside)', () => {
+test('every key of the file but the grid is the kept one (the spawn areas of the home kinds that differ aside)', () => {
   for (const key of Object.keys(MADE).filter((name) => name !== 'grid')) {
-    const made = key === 'place' ? without_rupar(MADE[key]) : MADE[key];
-    assert.equal(canon(made), canon(KEPT[key]), key);
+    const made = key === 'place' ? without_own(MADE[key]) : MADE[key];
+    assert.equal(canon(made), canon(key === 'place' ? without_own(KEPT[key]) : KEPT[key]), key);
   }
 });
 
 test('the grid is the kept one, and adds the fits the kept file was made before', () => {
-  const { fits, ...grid } = without_rupar(MADE.grid);
+  const { fits, ...grid } = without_own(MADE.grid);
   assert.equal(canon(grid), canon(KEPT.grid));
   assert.equal(fits.by.length, 16);
 });

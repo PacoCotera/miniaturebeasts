@@ -15,9 +15,9 @@ test('each seed starts on the offered place with the home kinds nearest', () => 
   all.forEach((row, i) => {
     assert.equal(FIRST_START[i], row.best, 'seed ' + row.seed);
     const start = row.starts[row.best];
-    if (Math.max(start.loika, start.tuikis, start.untuva) <= 1) within++;
-    rows.push([row.seed, row.starts[0].cell, start.cell, start.loika, start.tuikis, start.untuva, start.rupar].join('\t'));
+    if (Math.max(start.loika, start.untuva) <= 1) within++;
+    rows.push([row.seed, row.starts[0].cell, start.cell, start.loika, start.untuva, start.peplos, start.rupar].join('\t'));
   });
-  console.log('seed\told\tnew\tL\tT\tU\tA\n' + rows.join('\n'));
-  assert.equal(within, 45);
+  console.log('seed\told\tnew\tL\tU\tP\tR\n' + rows.join('\n'));
+  assert.equal(within, 48);
 });

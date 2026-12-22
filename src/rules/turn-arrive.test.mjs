@@ -180,3 +180,25 @@ test('a save made when the Meadows held Azkons: the Rupar-listing land keeps its
   }
   assert.equal(azkons, 5);
 });
+
+test('a save made when the Meadows held Tuikis keeps them where they stood, and gains one herd of Peplos, 3 to 5', () => {
+  const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [0, 11, 2, 7]);   // the land's own list: no Tuikis
+  roster_put(game, 10, 1, 120, 3);   // the save's Tuikis, kept by restore as listed
+  roster_put(game, 20, 1, 130, 2);
+  const peplos_in = () => { let n = 0; for (let i = 0; i < game.roster.count; i++) if (game.roster.sp[i] === 11) n++; return n; };
+  game.trip.turn = 1;
+  turn_arrive(game, dice_stream_new(8), news_new());
+  const herd = peplos_in();   // the first world turn: the herd of the kind the land lists and the save lacks
+  for (let turn = 2; turn <= 6; turn++) {
+    game.trip.turn = turn;
+    turn_arrive(game, dice_stream_new(7 + turn), news_new());
+  }
+  let tuikis = 0;
+  for (let i = 0; i < game.roster.count; i++) {
+    if (game.roster.sp[i] !== 1) continue;
+    tuikis++;
+    assert.ok(game.roster.cell[i] === 120 || game.roster.cell[i] === 130, 'a Tuikis of the save stays where she stood');
+  }
+  assert.equal(tuikis, 5);
+  assert.ok(herd >= 3 && herd <= 5, 'one herd of Peplos: ' + herd);
+});

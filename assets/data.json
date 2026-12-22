@@ -154,7 +154,7 @@
   {
    "name": "words/loika-names",
    "file": "src/data/loika-names.mjs",
-   "sha256": "e9d98ca81d71b6b7beb607f9f5c6483bf9e327d5b4704d2a97ded7d8469e6d47",
+   "sha256": "6c2bd95bc2d5b753c1773540ce4faefd75b4fc1ca4fa434ef776de207efa0346",
    "origin": "game",
    "path": "prototypes/exploration/src/gen7/haunts.mjs",
    "made": "typed",
@@ -267,7 +267,7 @@
   {
    "name": "words/species-words",
    "file": "src/data/species-words.mjs",
-   "sha256": "ee79f708c37dbd267554e4d7b7f90c992fb29647c69d9ebb6b6b73926c6a7bac",
+   "sha256": "d7afd16b3a8899e28c1185caabeac09353c241bb90e91222e88f98ec8ca38093",
    "origin": "game",
    "path": "prototypes/exploration/src/logic/species.mjs",
    "made": "written by a script, parity/bake-species.mjs",

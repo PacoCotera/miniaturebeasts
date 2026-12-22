@@ -18,10 +18,10 @@
 import { dice_start, dice_str, dice_int, dice_end, dice_stream_new, dice_stream_below } from '../rules/dice.mjs';
 import { NC } from './region-k.mjs';
 import { ATLAS } from './realm-k.mjs';
-import { L_WATER } from './realm-level-k.mjs';
+import { L_WATER, L_ROCK } from './realm-level-k.mjs';
 import { passable_in } from './edge.mjs';
 import { MW } from './realm-k.mjs';
-import { HOME_KINDS, HOME_KIND_LANDS, HOME_KIND_APART, HOME_KIND_SHARE } from '../data/home-kinds.mjs';
+import { HOME_KINDS, HOME_KIND_LANDS, HOME_KIND_APART, HOME_KIND_SHARE, HOME_KIND_SHARE_ROCK } from '../data/home-kinds.mjs';
 import {
   LIFE_KIND_WORDS, LIFE_KINDS_PER_BIOME, LIFE_NONE, LIFE_HERD_SIZE, LIFE_HERD_FLOOR, LIFE_FAMILY_LANDS,
   LIFE_LOIKA_LANDS, LIFE_NEST, LIFE_V3, LIFE_BIOME_KINDS_OLD, LIFE_BIOME_KINDS_V3,
@@ -48,6 +48,7 @@ function home_kinds_put(kinds) {
     kinds.nest[at] = LIFE_NEST[HOME_KINDS[row]];
     kinds.apart[at] = HOME_KIND_APART[row];
     kinds.share[at] = HOME_KIND_SHARE[row];
+    kinds.share_rock[at] = HOME_KIND_SHARE_ROCK[row];
   }
 }
 
@@ -63,6 +64,7 @@ function biome_kinds_put(biome, version, kinds) {
     kinds.nest[at] = LIFE_NEST[sp];
     kinds.apart[at] = 0;
     kinds.share[at] = 100;
+    kinds.share_rock[at] = 100;
   }
 }
 
@@ -75,7 +77,8 @@ export function land_life_kinds(biome, home, v, K) {
 // The record land_life_kinds writes, made once.
 export function land_kinds_new() {
   return {
-    n: 0, sp: new Int8Array(KPB), hab: new Uint8Array(KPB), nest: new Uint8Array(KPB), apart: new Uint8Array(KPB), share: new Uint8Array(KPB),
+    n: 0, sp: new Int8Array(KPB), hab: new Uint8Array(KPB), nest: new Uint8Array(KPB), apart: new Uint8Array(KPB),
+    share: new Uint8Array(KPB), share_rock: new Uint8Array(KPB),
   };
 }
 
@@ -127,18 +130,23 @@ function is_spawn(G, c) {
   return false;
 }
 
+// The share of the cells a kind lives on that it takes: its own on rock ground, else its share of the land (the draw is the same).
+function left_out(region, base, kinds, at, cell) {
+  const part = region.land[cell] === L_ROCK ? kinds.share_rock[at] : kinds.share[at];
+  return part < 100 && pct(base, 'share', LIFE_KIND_WORDS[kinds.sp[at]], cell) >= part;
+}
+
 // The first draw of the herds, cell by cell: a spawn cell holds four to six at 70 in
 // 100; any other cell holds a herd of four to eight at 15 in 100, one or two more at 35.
 function populate(G, base, K, i, L) {
   const id = LIFE_KIND_WORDS[K.sp[i]];
   const hab = K.hab[i];
   const apart = K.apart[i];
-  const share = K.share[i];
   const cells = L.cells;
   const own = keeps_own(G, hab, apart);
   for (let c = 0; c < NC; c++) {
     if (!lives(G, hab, own, apart, c)) continue;
-    if (share < 100 && pct(base, 'share', id, c) >= share) continue;
+    if (left_out(G, base, K, i, c)) continue;
     if (is_spawn(G, c)) {
       if (pct(base, 'spawn5', id, c) < SPAWN_CHANCE) cells[c] = 4 + (pct(base, 'pn5', id, c) % 3);
       continue;
