@@ -8,6 +8,7 @@ import { land_fetch } from './main-load.mjs';
 import { LOAD_OK } from './data/load.mjs';
 import { fit_added } from './rules/fit.mjs';
 import { far_hold_cells } from './rules/far-hold.mjs';
+import { cross_ahead, cross_gaps } from './main-cross.mjs';
 import { boot_land_wait, boot_land_done, boot_failed } from './main-boot.mjs';
 
 let set = null;          // the seed's set the game plays on (store/set.mjs, with `ids` and `dir` from main-load.mjs)
@@ -31,10 +32,19 @@ function gap(sides) {
   return land_missing(set.world, land_need(play.game, set.world.realm, set.has, sides));
 }
 
+// The places of the lands beyond the map's edge he stands on that are not in yet (main-cross.mjs): [{ set, cells }].
+function far_gap() {
+  return cross_gaps(play);
+}
+
 function pull(mine) {
   const cells = gap();
-  if (cells.length === 0) { task = null; return; }
-  task = land_fetch(mine, cells).then((fail) => {
+  const far = far_gap();
+  if (cells.length === 0 && far.length === 0) { task = null; return; }
+  const fetches = [cells.length > 0 ? land_fetch(mine, cells) : Promise.resolve({ code: LOAD_OK })];
+  for (const one of far) fetches.push(land_fetch(one.set, one.cells));
+  task = Promise.all(fetches).then((fails) => {
+    const fail = fails.find((each) => each.code !== LOAD_OK) || fails[0];
     if (fail.code === LOAD_OK) added(mine, cells);
     settle(mine, fail);
   });
@@ -58,7 +68,7 @@ function settle(mine, fail) {
     return;
   }
   if (waiting === 0) return;
-  if (gap(1).length > 0) { pull(mine); return; }
+  if (gap(1).length > 0 || far_gap().length > 0) { pull(mine); return; }
   waiting = 0;
   boot_land_done();
   const key = held_key;
@@ -68,14 +78,16 @@ function settle(mine, fail) {
 
 // The game changed: ask for the places round it, with no wait.
 export function land_ahead() {
-  if (set === null || task !== null) return;
+  if (set === null) return;
+  cross_ahead(play);   // a land beside the one in play is asked for, or linked when it is in hand
+  if (task !== null) return;
   pull(set);
 }
 
 // A key is about to be pressed: 1 when it is an arrow (arrow = 1) and the place it may step into is not in yet (the key is held back and
 // pressed again when it is), else 0. Any key pressed while the wait is up is spent on it.
 export function land_key_held(key, arrow) {
-  if (set === null || waiting === 1 || arrow === 0 || gap(1).length === 0) return waiting;
+  if (set === null || waiting === 1 || arrow === 0 || (gap(1).length === 0 && far_gap().length === 0)) return waiting;
   waiting = 1;
   held_key = key;
   boot_land_wait();

@@ -119,6 +119,7 @@ function look_state(ctx) {
     cursor: game.cursor, spent: game.spent, days: game.days, level: status.level,
     crossings: game.crossings, rev: Array.from(game.rev), been: Array.from(game.been),
     ...look_loikas(game, here),
+    land: held.slot, land_now: rec.land_now, ahead: status.ahead, ahead_slot: status.ahead_slot, start: game.start_cell,
     seed: rec.seed, places: held.n, saved: (platform_store_get(ctx.store_key) || '').length,
     fx: fx_look(platform_now()),
     ...look_dock(game),

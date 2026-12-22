@@ -64,6 +64,7 @@ import {
 import { corner_build, corner_paint } from './main-corner.mjs';
 import { screen_press, PRESS_NEW_WORLD } from './main-keys.mjs';
 import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
+import { cross_begin, cross_run } from './main-cross.mjs';
 import {
   hud_images, day_images, cover_image, face_images, load_files, set_fetch, cassettes_open, land_first, build_read, cond_images, card_icons,
   load_failure, load_why, load_stopped,
@@ -221,12 +222,39 @@ function press_run(action) {
   fx_before_press(play.game, far, platform_now());
   wipe_before(play.game);
   if (screen_press(play.game, play.held, loaded.realm, action) === PRESS_NEW_WORLD) { menu_new_world(); return; }
+  if (play.game.cross.slot >= 0) { land_cross(); return; }   // the step goes into the land beyond the map's edge
   wipe_after(play.game, platform_now(), 1 - platform_reduced_motion());
   fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());
   const up = screen_up();
   // the clock crossed into dusk or night, or the night passed: its card
   if (up === SCREEN_FIELD || up === SCREEN_MAP || up === SCREEN_FACES || up === SCREEN_WATCH) card_note(play.game, spent, days);
   game_changed();
+}
+
+// The step the rules asked for into the land beyond: the land is changed (main-cross.mjs); the keys wait while it is, as for a new world.
+async function land_cross() {
+  play.ready = 0;
+  await cross_run(play, land_show);
+  play.ready = 1;
+  game_changed();
+}
+
+// The land beyond is the land in play: the game made from the record over its world, and what the pictures are drawn from.
+function land_show(set, next) {
+  play.game = next;
+  scene.game = next;
+  play.held = set.world;
+  loaded.realm = set.world.realm;
+  loaded.places = set.places;
+  loaded.map = set.map;
+  world_slot = -1;
+  land_begin(set, play, land_resume);
+}
+
+// A land came into hand beside the one in play: its places are asked for, the picture is drawn again.
+function land_linked_view() {
+  land_ahead();
+  view_redraw();
 }
 
 // The game changed: it is written, drawn, and the Dock control is set as it stands.
@@ -320,6 +348,7 @@ async function game_begin(seed, record) {
   loaded.map = set.map;
   world_slot = -1;
   land_begin(set, play, land_resume);
+  cross_begin(loaded, set, land_linked_view);
   if (side === 1) {   // the record has them now: it is written before the two old keys go, so a reload loses nothing
     game_save();
     side_drop();

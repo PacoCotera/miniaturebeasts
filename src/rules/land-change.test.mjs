@@ -1,4 +1,5 @@
-// Unit tests of the change of land at the map's edge (rules/land-change.mjs): a step west off the Meadows of seed 7 into the Cliffs and back, on the
+// Unit tests of the change of land at the map's edge (rules/land-change.mjs): a step west off the Meadows of seed 7 into the Cliffs
+// and back, on the
 // real baked files (baked/land, linked by tools/worktree-ready.sh; the tests are skipped where the folder is not there).
 // Run: node --test src/rules/land-change.test.mjs
 import test from 'node:test';
@@ -20,7 +21,7 @@ import { LAND_MEADOWS } from '../data/hold.mjs';
 
 const BAKED = new URL('../../baked/', import.meta.url).pathname;
 const SEED = 7;
-const CLIFFS = 13;   // slot 1,2: the land west of the Meadows
+const CLIFFS = 11;   // slot 1,2 (across 1 + 5 * down 2): the land west of the Meadows
 const HERE = 176;    // the Meadows' west border cell the second offered start stands on
 const ACROSS = HERE + MAP_W - 1;   // the Cliffs' east border, the same row
 const have = existsSync(BAKED + SET_LAND_DIR + SEED + '/lands/1-2/manifest.bin');
@@ -61,7 +62,7 @@ function walking(rec, world) {
   return game;
 }
 
-test('a step west off the edge asks for the land beyond; the change brings the Cliffs in and the step is finished; back east the Meadows are as they were', { skip: !have }, () => {
+test('west off the edge asks for the Cliffs, the change brings them in; back east the Meadows are as he left them', { skip: !have }, () => {
   const { meadows, cliffs } = worlds();
   const rec = save_new();
   rec.seed = SEED;

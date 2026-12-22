@@ -71,7 +71,8 @@ export const SIDE_CODE_BANK = 8;
 export const LAND_NONE = 0;
 export const LAND_UNBAKED = 1;
 export const LAND_BAKED = 2;
-export const ATLAS_W = 5;   // the realm's atlas is ATLAS_W lands across and down; a land's slot is across + ATLAS_W * down (the Meadows' is data/hold.mjs LAND_MEADOWS)
+// the realm's atlas is ATLAS_W lands across and down; a land's slot is across + ATLAS_W * down (the Meadows': data/hold.mjs LAND_MEADOWS)
+export const ATLAS_W = 5;
 
 // What the Probe's sweep reads in a place besides its tracks, a bit each, as the game keeps it (place.signs): a pod not found yet (the
 // reference's `b`, the slow beat) and a stone holding a storm charge (`k`).

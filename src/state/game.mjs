@@ -126,8 +126,10 @@ function expedition_new() {
     target_who: -1,               // writer: game_set_target(_who), restore. The Loika he is finding (format 28); -1 for none.
     haunt: haunt_new(),           // writer: state/haunt.mjs. The empty haunt card's read and the trail to a haunt; not saved.
     crossings: 0,                 // writer: game_count_crossing
-    // writer: game_cross_ask, game_cross_clear. A step across the edge of the land into the land in hand beyond it: the rules ask, main changes
-    // the land (main-cross.mjs) and the rule finishes the step (expedition_cross_finish). slot: that land's slot in the atlas (-1 none); cell:
+    // writer: game_cross_ask, game_cross_clear. A step across the edge of the land into the land in hand beyond it: the rules ask,
+    // main changes
+    // the land (main-cross.mjs) and the rule finishes the step (expedition_cross_finish). slot: that land's slot in the atlas (-1
+    // none); cell:
     // the cell across; tile: the tile he lands on, y * 256 + x (-1: the reach view's step); dir the way he stepped; along the row or column
     // he left on; from the cell he left. Run-time, not saved.
     cross: { slot: -1, cell: -1, tile: -1, dir: 0, along: -1, from: -1 },

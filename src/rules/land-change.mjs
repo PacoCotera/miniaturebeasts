@@ -11,11 +11,16 @@ import { save_new } from '../store/save/record.mjs';
 import { codec_unpack } from '../store/save/codec.mjs';
 import { land_put_away, land_bring_in, land_walked_now } from '../store/save/lands.mjs';
 import { resume_open } from './resume.mjs';
+import { fit_enter } from './fit.mjs';
+import { lines_apply } from './lines.mjs';
+import { PHASE_PLACE } from '../data/expedition.mjs';
 
 // The grounds he entered on this expedition, one bit each, in the land `world` (what the end reads of a land that is away).
 export function land_grounds(game, world) {
   let grounds = 0;
-  for (let cell = 0; cell < MAP_CELLS; cell++) if (game.place[cell].exp_in !== 0 && world.lv[cell] !== null) grounds |= 1 << world.lv[cell].ground;
+  for (let cell = 0; cell < MAP_CELLS; cell++) {
+    if (game.place[cell].exp_in !== 0 && world.lv[cell] !== null) grounds |= 1 << world.lv[cell].ground;
+  }
   return grounds;
 }
 
@@ -59,4 +64,12 @@ export function land_change(rec, game, world, ask, far) {
   out.err = resume_open(rec, next, far);
   out.game = out.err === SAVE_OK ? next : null;
   return out;
+}
+
+// A land came into hand beside the land in play (world.beside was set): the place he stands in is laid again for the sides that are
+// open now.
+export function land_linked(game, world) {
+  if (game.phase !== PHASE_PLACE || game.slot < 0) return;
+  fit_enter(game, world, game.slot);
+  lines_apply(game, world, game.slot);
 }

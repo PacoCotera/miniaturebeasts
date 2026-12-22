@@ -5,7 +5,8 @@ import { MAP_W, MAP_CELLS } from '../data/expedition.mjs';
 import { EV_MAP_STEP, EV_REFUSED, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP } from '../data/codes.mjs';
 import { WHY_LINE, WHY_BLOCKED, DIR_DX, DIR_DY } from '../data/walk.mjs';
 import {
-  game_set_msg, game_emit, game_set_facing, game_set_last_dir, game_set_cell, game_map_been, game_set_cursor, game_press_start, game_cross_ask,
+  game_set_msg, game_emit, game_set_facing, game_set_last_dir, game_set_cell, game_map_been, game_set_cursor, game_press_start,
+  game_cross_ask,
 } from '../state/game.mjs';
 import { sweep_show } from './sweep.mjs';
 import { target_arrive } from './target.mjs';

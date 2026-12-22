@@ -14,7 +14,8 @@ import { night_fall_elsewhere } from './night.mjs';
 import {
   game_events_clear, game_msg_clear, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase, game_set_cell, game_set_out,
   game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing, game_calls_clear, game_set_exp_in,
-  game_cross_ask, game_cross_clear, game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear, game_press_start, game_set_cam,
+  game_cross_ask, game_cross_clear,
+  game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear, game_press_start, game_set_cam,
 } from '../state/game.mjs';
 import { sweep_read } from './sweep.mjs';
 import { camera_arrive } from './camera.mjs';
@@ -188,7 +189,8 @@ function go_in(game, world) {
 // * 256 + x) and `to` the cell across.
 const verdict = { why: 0, land: -1, to: -1, slot: -1, far: null };
 
-// The world the cell across lies in: this one, or the land in hand beyond the map's edge (verdict.far, the cell across is then its facing edge's).
+// The world the cell across lies in: this one, or the land in hand beyond the map's edge (verdict.far, the cell across is then its
+// facing edge's).
 function cross_verdict(game, world, dir) {
   const here = world.lv[game.slot];
   verdict.why = 0;
@@ -266,7 +268,8 @@ function cross_step(game, world, from, left, dir, along, to, land) {
 
 // The land has been changed (main-cross.mjs): `game` stands in the land beyond, in the cell across, its fields as the save keeps them. The
 // step is finished as any crossing: a land new to the expedition has its reach named from where he came in, the step costs the light of
-// the place he comes to, and he arrives. `ask` is the request as the rules made it (game.cross, copied before the change); `fresh` 1 when the
+// the place he comes to, and he arrives. `ask` is the request as the rules made it (game.cross, copied before the change); `fresh` 1
+// when the
 // land was not walked on this expedition.
 export function expedition_cross_finish(game, world, ask, fresh) {
   game_cross_clear(game);
