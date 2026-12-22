@@ -5,7 +5,7 @@
 // before the sprites), a stone, a cup and a tuft stand among them by their tile's row. world.mjs says which tiles are in sight; each piece
 // takes the light table of its own tile (piece_lit). The cave's pieces are not drawn: the reference draws the cave's crystals and cups from
 // other files. Fixed arrays, whole numbers.
-import { TILE, APRON, VIEW_W, VIEW_H, FEAT_MAX, PAWN_SORT } from '../data/walk.mjs';
+import { TILE, APRON, VIEW_W, VIEW_H, FEAT_MAX, PAWN_SORT, PAWN_DX, PAWN_DY } from '../data/walk.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import {
@@ -17,6 +17,7 @@ import { game_here } from '../state/game.mjs';
 import { stone_charge, stone_warm, cup_full, mark_faded, mark_read } from '../state/pieces.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 import { wl_sprite_table } from './weather.mjs';
+import { creature_lut } from './ember.mjs';
 import { dice_start, dice_int, dice_str, dice_end } from '../data/dice-hash.mjs';
 
 const BODY_NONE = -1;
@@ -91,9 +92,24 @@ function pic_draw(port, at, pic, lut) {
 // (`lut` is not null) the shadow is the night green.
 function shadow_draw(port, art, at, lut) {
   const shadow = art.shadow;
+  shadow_lay(port, shadow, at.x + shadow.dx, at.y + shadow.dy + PIECE_SHADOW_DY, lut);
+}
+
+// The Peplos's ground shadow, on her tile at her foot row, under her, while her frame is a flutter frame (pose.shadow, wild-motion.mjs): it
+// does not rise with her, and no other kind or pose has one. Her shadow is the stone's colour at the same two strengths, so it is laid
+// with the stone's blend tables (art.shadow.blend, given to hers the first time). `art` is the walk art's, `sc.pieces_art` the pieces'.
+export function peplos_shadow_draw(port, art, sc, pose) {
+  if (pose.shadow === 0 || sc.pieces_art === null || sc.pieces_art === undefined) return;
+  const shadow = art.creature_peplos_shadow;
+  if (shadow.blend === undefined) shadow.blend = sc.pieces_art.shadow.blend;
+  shadow_lay(port, shadow, pose.x + PAWN_DX + shadow.dx, pose.y + PAWN_DY + shadow.dy, creature_lut(art, sc.light));
+}
+
+// A ground shadow picture (with its `blend` tables) laid with its top left at (x, y) of the world: each pixel's strength (1 or 2) picks the
+// blend table, of the day or, when `lut` is not null, of the night; `lut` as in shadow_draw.
+function shadow_lay(port, shadow, x, y, lut) {
   const set = lut === null ? 0 : 2;
-  const left = at.x + shadow.dx - port.x;
-  const top = at.y + shadow.dy + PIECE_SHADOW_DY - port.y;
+  const left = x - port.x, top = y - port.y;
   for (let j = 0; j < shadow.height; j++) {
     for (let i = 0; i < shadow.width; i++) {
       const colour = shadow.pixels[j * shadow.width + i];

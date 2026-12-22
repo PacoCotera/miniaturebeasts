@@ -40,6 +40,7 @@ export const WORD_NAP_STRUCK_NAMED = 'The strike wakes ';
 // Under her name on her page, for a kind with a round (the editor is to check it): the Untuva.
 export const WORD_HER_KIND_UNTUVA = 'a wild Untuva';
 export const WORD_HER_KIND_TUIKIS = 'a wild Tuikis';
+export const WORD_HER_KIND_PEPLOS = 'a wild Peplos';
 export const WORD_ROUND_EAT = ['An Untuva', ' noses under the bush and eats what lies there.'];
 export const WORD_MEAL_AWAY = 'Something ate the fruit ';
 // The same for a kind that drinks at a full dew cup (rules/seek.mjs): the editor's words (design 12-18).
