@@ -12,7 +12,7 @@ import {
 } from '../data/habit.mjs';
 import { PART_DUSK, PART_MORNING } from '../data/day.mjs';
 import { HINT_FRUIT } from '../data/diet.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SP_UNTUVA } from '../data/species.mjs';
+import { SP_UNTUVA } from '../data/species.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { EASE_UP } from '../data/ease.mjs';
 import { GROUND_CAVE, MAT_D } from '../data/hold.mjs';
@@ -63,8 +63,7 @@ function note_look(game, i) {
   const place = game_here(game);
   making.id = place.cr_id[i];
   making.kind = place.cr_sp[i];
-  const sleeps = place.cr_hab[i] === HAB_NONE && (SP_FLAGS[making.kind] & SPF_ROUTINE) !== 0;   // only a Loika sleeps at a bed
-  making.asleep = sleeps && habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1 ? 1 : 0;
+  making.asleep = place.cr_hab[i] === HAB_NONE && habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1 ? 1 : 0;
   making.hab = making.asleep === 1 ? HAB_SLEEP : place.cr_hab[i];
   making.range = note_range(cheb(place.cr_x[i], place.cr_y[i], game.x, game.y));
   making.stirred = making.asleep === 1 && place.cr_ease[i] >= EASE_UP ? 1 : 0;

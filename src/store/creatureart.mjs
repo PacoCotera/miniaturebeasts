@@ -40,6 +40,13 @@ function pictures_of(pack, first, count, size) {
   return pics.includes(null) ? null : pics.map((pic) => pic.pixels);
 }
 
+// The Untuva's own frames: her flinch frame, then her sniff frame (null when one is not whole).
+function untuva_own(pack) {
+  const flinch = pictures_of(pack, CREATURE_ENTRY_UNTUVA_FLINCH, CREATURE_FLINCH_FRAMES, CREATURE_SIZE);
+  const sniff = pictures_of(pack, CREATURE_ENTRY_UNTUVA_SNIFF, CREATURE_SNIFF_FRAMES, CREATURE_SIZE);
+  return flinch === null || sniff === null ? null : flinch.concat(sniff);
+}
+
 // Do the rows keep to the pictures there are? The frames of the kinds with pictures are the file's frames in order, a kind with none has
 // a row of zeros, and a mini is one of the file's minis.
 function rows_whole(rows) {
@@ -89,8 +96,7 @@ function pictures_all(pack) {
     shake: pictures_of(pack, CREATURE_ENTRY_SHAKE, CREATURE_SHAKE_FRAMES, CREATURE_SIZE),
     flee: pictures_of(pack, CREATURE_ENTRY_FLEE, CREATURE_FLEE_FRAMES, CREATURE_SIZE),
     tuikis_flee: pictures_of(pack, CREATURE_ENTRY_TUIKIS_FLEE, CREATURE_FLEE_FRAMES, CREATURE_SIZE),
-    untuva_flinch: pictures_of(pack, CREATURE_ENTRY_UNTUVA_FLINCH, CREATURE_FLINCH_FRAMES, CREATURE_SIZE)
-      .concat(pictures_of(pack, CREATURE_ENTRY_UNTUVA_SNIFF, CREATURE_SNIFF_FRAMES, CREATURE_SIZE)),
+    untuva_flinch: untuva_own(pack),
     azkon_planted: pictures_of(pack, CREATURE_ENTRY_AZKON_PLANTED, CREATURE_PLANTED_FRAMES, CREATURE_SIZE),
     tuikis_ember: pictures_of(pack, CREATURE_ENTRY_TUIKIS_EMBER, CREATURE_EMBER_FRAMES, CREATURE_SIZE),
     untuva_eat: pictures_of(pack, CREATURE_ENTRY_UNTUVA_EAT, CREATURE_EAT_FRAMES, CREATURE_SIZE),
