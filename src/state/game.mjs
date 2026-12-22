@@ -301,8 +301,7 @@ export function game_light_spend(game, amount) {
 // The night passes: a new day starts at dawn, with the light back at none spent.
 export function game_day_turn(game) {
   game.spent = 0;
-  game.days += 1;
-  dug_day_turn(game.dug);   // what a Rupar dug today may be dug again
+  game.days += 1; dug_day_turn(game.dug);   // what a Rupar dug today may be dug again
   trip_day_turn(game.trip);
 }
 
