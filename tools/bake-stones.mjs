@@ -5,8 +5,8 @@
 // say which sides are shut), the table that picks a fit from a set of shut sides (the record's fit_by), and for each
 // fit its stones as [number, x, y, made charge].
 // The places are read as the game reads them: places/<cell>.bin through place_view (docs/place-format-3.md).
-//   node tools/bake-stones.mjs [seed[:across,down] ...] [--slot across,down] [--ring1 <biome>]     no seeds: all the set's seeds
-//   (tools/land-slot.mjs)
+//   node tools/bake-stones.mjs [seed[:across,down] ...] [--slot across,down] [--ring1 <biome>]
+//   no seeds: all the set's seeds; the slots and the folder: tools/land-slot.mjs
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { land_dir, land_targets } from './land-slot.mjs';

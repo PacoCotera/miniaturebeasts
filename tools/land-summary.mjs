@@ -9,8 +9,7 @@ import { SET_SEEDS, SET_LAND_VERSION } from '../src/data/sets.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const BAKED = process.env.MB_LAND_ROOT || join(ROOT, 'baked');
-// --lands [seed:across,down ...] [--ring1 <biome>]: one line a land kept beside a seed's Meadows (lands/<across>-<down>/), and the
-//   totals; writes nothing
+// --lands [seed:across,down ...] [--ring1 <biome>]: one line a land kept beside a Meadows (lands/<across>-<down>/) and the totals
 if (process.argv.includes('--lands')) {
   const { lands_summary } = await import('./land-summary-lands.mjs');
   lands_summary(BAKED, process.argv.slice(2).filter((arg) => arg !== '--lands'));

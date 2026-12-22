@@ -22,7 +22,7 @@ import { realm_new, realm_text } from '../parity/bake-realm.mjs';
 import { roam_new, roam_rows } from './bake-roam.mjs';
 import { rows_of_places, creatures_text } from './bake-creatures.mjs';
 import { open_page, page_answers } from './bake-page-ref.mjs';
-import { HOME_SLOT, is_home, land_dir, slot_of } from './land-slot.mjs';
+import { HOME_SLOT, land_word, land_dir, slot_of } from './land-slot.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const BAKED = process.env.MB_LAND_ROOT || join(ROOT, 'baked');
@@ -89,6 +89,5 @@ writeFileSync(join(options.out, 'stats.json'),
   JSON.stringify({ seed: options.seed, cells: MAP_CELLS, baked: baked, failed: failed, rawBytes: raw, gzipBytes: zipped, fits: fit,
   ms: Date.now() - t0 }) + '\n');
 const megabytes = process.memoryUsage().rss >> 20;
-const land_word = is_home(options.slot) ? '' : ' land ' + options.slot.join('-');
-console.log('seed ' + options.seed + land_word + ': ' + baked + ' of ' + MAP_CELLS + ' cells, ' + raw + ' bytes (' + zipped + ' gzip), '
-  + failed.length + ' not made, ' + (Date.now() - t0) + ' ms, rss ' + megabytes + ' MB');
+console.log('seed ' + options.seed + land_word(options.slot) + ': ' + baked + ' of ' + MAP_CELLS + ' cells, ' + raw + ' bytes ('
+  + zipped + ' gzip), ' + failed.length + ' not made, ' + (Date.now() - t0) + ' ms, rss ' + megabytes + ' MB');

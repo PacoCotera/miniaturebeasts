@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, existsSy
 import { join } from 'node:path';
 import { placepack_new, place_pack, PLACE_PACK_OK } from '../src/land/place-pack.mjs';
 import { PLACE_BY_N, PLACE_W, PLACE_H } from '../src/data/place-file.mjs';
-import { is_home, land_dir, land_targets } from './land-slot.mjs';
+import { land_word, land_dir, land_targets } from './land-slot.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const BAKED = process.env.MB_LAND_ROOT || join(ROOT, 'baked');
@@ -83,7 +83,7 @@ function land_run(check, targets) {
       count += 1;
     }
     done += count;
-    console.log('seed ' + seed + (is_home(slot) ? '' : ' land ' + slot.join('-')) + ': ' + count + ' places');
+    console.log('seed ' + seed + land_word(slot) + ': ' + count + ' places');
   }
   if (check) console.log('place-pack --land --check: ' + done + ' packed, ' + refused + ' refused, ' + differ + ' differ, ' + missing
     + ' missing');

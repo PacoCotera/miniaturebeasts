@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import {
   seedpack_new, realm_pack, manifest_pack, roam_pack, stones_pack, SEED_PACK_OK,
 } from '../src/land/seed-pack.mjs';
-import { is_home, land_dir, land_targets } from './land-slot.mjs';
+import { land_word, land_dir, land_targets } from './land-slot.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const BAKED = process.env.MB_LAND_ROOT || join(ROOT, 'baked');
@@ -81,7 +81,7 @@ function land_run(check, targets) {
   for (const { seed, slot } of targets) {
     const count = seed_run(land_dir(BAKED, seed, slot), check);
     for (const key of Object.keys(total)) total[key] += count[key];
-    console.log('seed ' + seed + (is_home(slot) ? '' : ' land ' + slot.join('-')) + ': ' + count.done + ' files');
+    console.log('seed ' + seed + land_word(slot) + ': ' + count.done + ' files');
   }
   const head = check ? 'seed-pack --land --check: ' + total.done + ' packed, ' : 'seed-pack --land: ' + total.done + ' written, ';
   console.log(head + total.refused + ' refused' + (check ? ', ' + total.differ + ' differ, ' + total.missing + ' missing' : ''));
