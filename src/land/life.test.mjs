@@ -27,6 +27,7 @@ test('the home region lists the Loika, the Peplos, the Untuva and the Rupar on t
   assert.equal(K.hab[2], (1 << L_WOOD) | (1 << L_MEADOW) | (1 << L_POND));
   assert.equal(K.hab[3], (1 << L_MEADOW) | (1 << L_POND) | (1 << L_ROCK));
   assert.deepEqual(Array.from(K.share.subarray(0, K.n)), [100, 50, 100, 30]);
+  assert.deepEqual(Array.from(K.share_rock.subarray(0, K.n)), [100, 50, 100, 100]);
   assert.deepEqual(Array.from(K.nest.subarray(0, K.n)), [0, 0, 0, 0]);
   assert.deepEqual(Array.from(K.apart.subarray(0, K.n)), [0, 1, 0, 1]);
 });
