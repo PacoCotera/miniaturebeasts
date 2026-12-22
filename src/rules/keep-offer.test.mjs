@@ -77,7 +77,7 @@ test('ears up: he keeps still until she is at ease, then she takes the fruit fro
   assert.equal(s.game.spent, 100 + 2 + 1);   // two quiet lights lower ears up to grazing, one more for the offer
   assert.equal(s.game.presses, 1);
   assert.equal(kinds(s.game).includes(MSG_FED), true);
-  assert.equal(s.game.note_a[kinds(s.game).indexOf(MSG_KEPT)], KEEP_EASE);   // the hold said its ease changed
+  assert.equal(s.game.note_a[kinds(s.game).indexOf(MSG_KEPT)], KEEP_EASE);   // the hold said her ease changed
 });
 
 test('watching: the hold repeats while each ends "ease" until she grazes', () => {
