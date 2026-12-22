@@ -1,7 +1,7 @@
 // What a Rupar has left on this expedition (data/dug.mjs): g.dug, one list for the whole expedition, each entry a kind, the place's
 // realm cell and the tile. The save's record holds it (dg_*, state/restore-dug.mjs). A note names the setter rules call; the file's
 // own clear writer and the save's load assign too. Nothing outside state/ assigns to them.
-import { DUG_HOLE, DUG_WAY, DUG_MAX, DUG_HOLES_MAX } from '../data/dug.mjs';
+import { DUG_HOLE, DUG_WAY, DUG_DONE, DUG_MAX, DUG_HOLES_MAX } from '../data/dug.mjs';
 import { BANK_SITES_MAX } from '../data/round.mjs';
 
 export function dug_new() {
@@ -21,6 +21,37 @@ export function dug_clear(dug) {
   dug.kind.fill(0);
   dug.x.fill(0);
   dug.y.fill(0);
+}
+
+// A new expedition: the holes are gone and each way is shut (the wall is whole), but the list remembers it was dug today (DUG_DONE), so
+// a Rupar does not dig it again until the night passes.
+export function dug_set_out(dug) {
+  let n = 0;
+  for (let i = 0; i < dug.count; i++) {
+    if (dug.kind[i] === DUG_HOLE) continue;
+    dug.cell[n] = dug.cell[i];
+    dug.kind[n] = DUG_DONE;
+    dug.x[n] = dug.x[i];
+    dug.y[n] = dug.y[i];
+    n += 1;
+  }
+  for (let i = n; i < dug.count; i++) { dug.cell[i] = 0; dug.kind[i] = 0; dug.x[i] = 0; dug.y[i] = 0; }
+  dug.count = n;
+}
+
+// The night passes: what was dug today may be dug again.
+export function dug_day_turn(dug) {
+  let n = 0;
+  for (let i = 0; i < dug.count; i++) {
+    if (dug.kind[i] === DUG_DONE) continue;
+    dug.cell[n] = dug.cell[i];
+    dug.kind[n] = dug.kind[i];
+    dug.x[n] = dug.x[i];
+    dug.y[n] = dug.y[i];
+    n += 1;
+  }
+  for (let i = n; i < dug.count; i++) { dug.cell[i] = 0; dug.kind[i] = 0; dug.x[i] = 0; dug.y[i] = 0; }
+  dug.count = n;
 }
 
 // How many of `kind` the list holds in realm cell `cell` (-1: in all places).

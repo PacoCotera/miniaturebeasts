@@ -30,7 +30,7 @@ import { weather_set_out, weather_start_gap, weather_cross } from './weather.mjs
 import { GAP_NONE } from '../data/weather.mjs';
 import { map_ahead_fill } from './map-ahead.mjs';
 import { first_walk } from './first-walk.mjs';
-import { dug_clear, dug_sync } from '../state/dug.mjs';
+import { dug_set_out, dug_sync } from '../state/dug.mjs';
 import { strike_set_out, strike_tick_map, strike_roll, strike_cross } from './strike.mjs';
 import { stones_set_out } from './stones.mjs';
 import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
@@ -167,7 +167,7 @@ function set_out(game, world) {
   game_trod_clear(game);   // and the line he treads (not kept between expeditions: the proposal's 2.2)
   weather_set_out(game, realm.seed, realm_first_cell(realm, world.slot));   // the band and the bank of this expedition
   strike_set_out(game);   // no strike waits, no hit, no stone struck
-  dug_clear(game.dug);   // and what a Rupar left is gone
+  dug_set_out(game.dug);   // and what a Rupar left is gone (a way dug today is not dug again before the night)
   dug_sync(game);   // the place in play with it
   stones_set_out(game, world);   // the warm stones of the places in reach (rules/stones.mjs)
   once_spend(game.once, ONCE_MET + TILE_FLAG);   // the flag joins the Probe (the reference's meet('flag') :1737)

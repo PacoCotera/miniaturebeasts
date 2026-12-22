@@ -20,7 +20,7 @@ import { lead_new } from './lead.mjs';
 import { weather_new, weather_trail_add } from './weather.mjs';
 import { far_new } from './far.mjs';
 import { strike_new } from './strike.mjs';
-import { dug_new, dug_sync } from './dug.mjs';
+import { dug_new, dug_sync, dug_day_turn } from './dug.mjs';
 import { rest_new } from './rest.mjs';
 import { roster_new } from './roster.mjs';
 import { once_new } from './once.mjs';
@@ -302,6 +302,7 @@ export function game_light_spend(game, amount) {
 export function game_day_turn(game) {
   game.spent = 0;
   game.days += 1;
+  dug_day_turn(game.dug);   // what a Rupar dug today may be dug again
   trip_day_turn(game.trip);
 }
 
