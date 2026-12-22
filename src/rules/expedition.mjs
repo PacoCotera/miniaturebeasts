@@ -239,7 +239,7 @@ function cross_edge(game, world, dir) {
     return;
   }
   const from = game.cell;
-  game_count_crossing(game);
+  if (verdict.far === null) game_count_crossing(game);   // a step into another land is counted once it is made (cross_finish)
   sweep_read(game, from);   // the reference's recordSigns on leaving the place across its edge (:2787)
   game_set_last_dir(game, dir);
   game_cross_ask(game, verdict.far === null ? world.slot : verdict.far.slot, verdict.to, verdict.land, from);
@@ -277,6 +277,7 @@ function cross_step(game, world, ask) {
 export function expedition_cross_finish(game, world, ask, made) {
   const { fresh, opened, missed } = made;
   game_cross_clear(game);
+  game_count_crossing(game);
   if (missed > 0) turn_catch_up(game, missed);   // the world turns the land was away for, at most the last three, no lines
   if (fresh === 1) named_fill_start(game, world.realm);
   game_set_last_dir(game, ask.dir);

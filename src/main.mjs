@@ -64,7 +64,7 @@ import {
 import { corner_build, corner_paint } from './main-corner.mjs';
 import { screen_press, PRESS_NEW_WORLD } from './main-keys.mjs';
 import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
-import { cross_begin, cross_ahead, cross_gaps, cross_run } from './main-cross.mjs';
+import { cross_begin, cross_ahead, cross_gaps, cross_run, cross_pressed } from './main-cross.mjs';
 import {
   hud_images, day_images, cover_image, face_images, load_files, sets_fetch, cassettes_open, land_first, build_read, cond_images, card_icons,
   load_failure, load_why, load_stopped,
@@ -232,6 +232,7 @@ function press_run(action) {
 
 // The game changed: it is written, drawn, and the Dock control is set as it stands.
 function game_changed() {
+  cross_pressed(play);   // the marks a set-out clears are cleared before the save is written
   game_save();
   land_ahead(); cross_ahead(play);   // the places round the new one, and a land beyond the map's edge in range, are fetched now
   view_redraw();

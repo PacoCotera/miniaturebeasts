@@ -11,19 +11,21 @@ import { LOAD_OK } from './data/load.mjs';
 import { world_land_beside } from './state/world.mjs';
 import { realm_cell_across, realm_neighbour } from './state/realm.mjs';
 import { game_cross_clear } from './state/cross.mjs';
-import { land_change, away_fill } from './main-change.mjs';
+import { land_change, away_fill, land_away_cells } from './main-change.mjs';
 import { land_set_out } from './store/save/lands.mjs';
 import { EV_SET_OUT } from './data/codes.mjs';
 import { land_linked } from './rules/lines.mjs';
 import { expedition_cross_finish } from './rules/expedition.mjs';
 import { land_missing } from './store/land.mjs';
-import { set_fetch, cassettes_open } from './main-load.mjs';
+import { cassette_set } from './state/cassette.mjs';
+import { set_fetch, cassettes_read, land_fetch } from './main-load.mjs';
 import { land_begin } from './main-land.mjs';
+import { boot_failed } from './main-boot.mjs';
 
 const SIDES = [0, 1, 2, 3];   // N, S, W, E
-// sets: the sets in hand by the land's slot in the atlas; pending: the slots being fetched; main: main's
-// records { play, scene, loaded, resume }.
-const lands = { sets: new Map(), pending: new Set(), main: null };
+// sets: the sets in hand by the land's slot in the atlas; pending: the slots being fetched; ahead: the fetch of the places a land's
+// put-away text names, by slot; main: main's records { play, scene, loaded, resume }.
+const lands = { sets: new Map(), pending: new Set(), ahead: new Map(), main: null };
 
 // Tells the two worlds of a pair of lands of each other, wherever their slots lie beside one another.
 function link(world) {
@@ -41,9 +43,19 @@ function link(world) {
 export function cross_begin(own, main) {
   lands.sets = new Map(own.map((set) => [set.world.slot, set]));
   lands.pending = new Set();
+  lands.ahead = new Map();
   lands.main = main;
-  for (const set of own) link(set.world);
+  for (const set of own) { link(set.world); away_ahead(main.play, set); }
   away_refill(main.play);
+}
+
+// The places the put-away text of the land of `set` names are fetched (a land is whole when he comes back to it, not only its edge): the
+// fetch is kept by slot and the step waits on it. A file that does not come is asked for again by the step.
+function away_ahead(play, set) {
+  const slot = set.world.slot;
+  const cells = land_away_cells(play.rec, slot, set.has);
+  if (cells.length === 0) return;
+  lands.ahead.set(slot, land_fetch(set, cells));
 }
 
 // What the lands he left on this expedition hold for the end is read again, from the save's list of open lands (state/cross.mjs).
@@ -75,6 +87,7 @@ function cross_fetch(play, slot) {
     lands.pending.delete(slot);
     if (got.fail.code !== LOAD_OK) return;   // not baked or not whole: the side reads "more land"
     lands.sets.set(slot, got.set);
+    away_ahead(play, got.set);
     link(play.held);
     land_linked(play.game, play.held);
   });
@@ -83,7 +96,6 @@ function cross_fetch(play, slot) {
 // The game changed: a land beside the land in play that is baked, with a border place of it in the Probe's range, is asked for; a land in
 // hand is linked. Nothing waits for it.
 export function cross_ahead(play) {
-  cross_pressed(play);
   for (const k of SIDES) {
     const slot = beside_slot(play.held, k);
     if (slot < 0) continue;
@@ -120,6 +132,13 @@ function land_show(set, next) {
   land_begin(set, play, resume, cross_gaps);
 }
 
+// Every place the land's put-away text names is in its world before he comes into it. Returns how the fetch ended (land_fetch).
+async function land_whole(rec, slot, set) {
+  await lands.ahead.get(slot);
+  lands.ahead.delete(slot);
+  return land_fetch(set, land_away_cells(rec, slot, set.has));
+}
+
 // The step the rules asked for is made: the land beyond is brought in, the page's sources are the far land's, the step is finished. The
 // keys wait while it is (as for a new world). Nothing changes when the land's text is damaged: the step is refused and he stays.
 export async function cross_run() {
@@ -129,12 +148,18 @@ export async function cross_run() {
   game_cross_clear(play.game);
   if (set === undefined) return;
   play.ready = 0;
-  const made = land_change(play.rec, play.game, play.held, ask, set.world);
-  if (made.err === SAVE_OK) {
-    await cassettes_open(made.game, play.rec.seed, lands.sets.get(LAND_MEADOWS));   // the Meadows' creatures', wherever he is
-    away_refill({ rec: play.rec, game: made.game });
-    land_show(set, made.game);
-    expedition_cross_finish(play.game, set.world, ask, made);
+  const fail = await land_whole(play.rec, ask.slot, set);
+  const cassettes = await cassettes_read(play.rec.seed, lands.sets.get(LAND_MEADOWS));   // the Meadows' creatures', wherever he is
+  if (fail.code !== LOAD_OK) boot_failed(fail);   // nothing is written: the save stands as it was
+  else {
+    // from here to the end of the step nothing waits
+    const made = land_change(play.rec, play.game, play.held, ask, set.world);
+    if (made.err === SAVE_OK) {
+      cassette_set(made.game.cassette, cassettes);
+      away_refill({ rec: play.rec, game: made.game });
+      land_show(set, made.game);
+      expedition_cross_finish(play.game, set.world, ask, made);
+    }
   }
   play.ready = 1;
 }

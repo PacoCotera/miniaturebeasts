@@ -393,5 +393,10 @@ export async function land_fetch(set, cells) {
 // The realm's cassettes (platform/cassettes.mjs: the Station's set, made from the seed and the realm's wild Loikas) handed to the game
 // that is opened on `set`; a build with no Station beside it hands in none.
 export async function cassettes_open(game, seed, set) {
-  cassette_set(game.cassette, await cassettes_make(seed, Array.from(new Set(set.creatures.loika))));
+  cassette_set(game.cassette, await cassettes_read(seed, set));
+}
+
+// The same cassettes, read ahead of a game that is made later.
+export function cassettes_read(seed, set) {
+  return cassettes_make(seed, Array.from(new Set(set.creatures.loika)));
 }

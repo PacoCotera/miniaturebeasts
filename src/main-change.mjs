@@ -10,6 +10,7 @@ import { game_new } from './state/game.mjs';
 import { save_new } from './store/save/record.mjs';
 import { codec_unpack } from './store/save/codec.mjs';
 import { land_put_away, land_bring_in, land_walked_now } from './store/save/lands.mjs';
+import { land_of_record } from './store/land.mjs';
 import { resume_open } from './rules/resume.mjs';
 import { away_set } from './state/cross.mjs';
 import { realm_start_index } from './state/realm.mjs';
@@ -37,6 +38,16 @@ function land_ready(rec, slot) {
   if (row < 0) return rec.land_n < LANDS_MAX ? rec.land_n : -1;
   if (rec.land_away[row] === '') return -1;   // the land in play, or never put away: not a land to step into from here
   return codec_unpack(rec.land_away[row], SAVE_LAND, save_new()) === SAVE_OK ? row : -1;
+}
+
+// The places the land of `slot` names in its put-away text that `has` holds files for: where he walked, stood, set out from, and
+// where its creatures, pods and stones sit (land_of_record). [] for the land in play, a new land and a damaged text. The text is large:
+// call it once a crossing, never at a press.
+export function land_away_cells(rec, slot, has) {
+  const row = land_row(rec, slot);
+  if (row < 0 || rec.land_away[row] === '') return [];
+  const text = save_new();
+  return codec_unpack(rec.land_away[row], SAVE_LAND, text) === SAVE_OK ? land_of_record(text, has) : [];
 }
 
 // A land new to the realm (`row` is the list's next) joins the list of open lands, with the world turn.
@@ -83,7 +94,7 @@ export function land_change(rec, game, world, ask, far) {
 }
 
 // The places of the reach of a land that is away explored on this expedition, and the places its reach has: `rec` holds the land's fields,
-// `world` is the land (the reach is the realm's, the walked flags the land's).
+// `world` is the land (the reach is the realm's, the walked flags the land's own marks: no place need be held).
 function land_reach(rec, world, out) {
   const realm = world.realm;
   const at = realm_start_index(realm, rec.exp_start);
@@ -91,7 +102,7 @@ function land_reach(rec, world, out) {
   out.total += realm.reach_n[at];
   for (let k = 0; k < realm.reach_n[at]; k++) {
     const cell = realm.reach[at * REACH_MAX + k];
-    if (world.lv[cell] !== null && rec.been[cell] !== 0 && rec.walked[cell] !== 0) out.found += 1;
+    if (rec.been[cell] !== 0 && rec.walked[cell] !== 0) out.found += 1;
   }
 }
 
