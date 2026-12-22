@@ -36,6 +36,8 @@ export function land_put_away(rec, grounds) {
   rec.land_places[row] = places;
   rec.land_grounds[row] = grounds;
   rec.land_played[row] = rec.turn;
+  rec.land_walked[row] = 1;   // it was walked on this expedition: coming back on the same one keeps its fields
+  rec.land_exp[row] = rec.exp_n;
   fields_start(rec, SAVE_LAND);
   return SAVE_OK;
 }

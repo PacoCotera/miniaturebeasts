@@ -10,7 +10,7 @@ import { WORD_PARTS } from '../data/words.mjs';
 import { KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { pod_id_text } from '../data/pod-id.mjs';
-import { loika_name, loika_name_of } from '../data/loika-names.mjs';
+import { loika_name_of } from '../data/loika-names.mjs';
 import { CARE_NO_GROWN, CARE_NO_MEM, REFUSE_FULL, REFUSE_CARRIED, REFUSE_RELEASED, REFUSE_UNKNOWN } from '../data/dock.mjs';
 
 export const OLD_SAVE_V = 10;                                  // the save version the Station reads (state.mjs SAVE_V)
@@ -74,8 +74,8 @@ function sample_row(out, k) {
   const bay = out.bay;
   const item = bay.sample_item[k];
   return {
-    id: 's' + bay.sample_id[k].toString(36), lo: bay.sample_from[k], name: loika_name(out.names, bay.sample_from[k]),
-    sp: out.kinds[bay.sample_from[k]], habit: ITEM_HABIT_WORD[item], item: ['', 'tuft', 'whisker', 'claw'][item],
+    id: 's' + bay.sample_id[k].toString(36), lo: bay.sample_from[k], name: loika_name_of(bay.sample_name[k]),
+    sp: bay.sample_sp[k], habit: ITEM_HABIT_WORD[item], item: ['', 'tuft', 'whisker', 'claw'][item],
     chapter: CHAPTER_WORD[item]
   };
 }
