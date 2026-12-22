@@ -86,8 +86,11 @@ export function faces_build(module, loaded, scene, hud, margin) {
   const her_untuva = platform_image(module, art.her_untuva.width, art.her_untuva.height, art.her_untuva.bgra);
   const her_tuikis = platform_image(module, art.her_tuikis.width, art.her_tuikis.height, art.her_tuikis.bgra);
   const her_peplos = platform_image(module, art.her_peplos.width, art.her_peplos.height, art.her_peplos.bgra);
+  const her_rupar = platform_image(module, art.her_rupar.width, art.her_rupar.height, art.her_rupar.bgra);
+  const her_azkon = platform_image(module, art.her_azkon.width, art.her_azkon.height, art.her_azkon.bgra);
   herpage_build({ day, margin, her: image(PIECE_HER), her_untuva: { dsc: her_untuva }, her_tuikis: { dsc: her_tuikis },
-    her_peplos: { dsc: her_peplos }, paw }, hud);
+    her_peplos: { dsc: her_peplos },
+    her_rupar: { dsc: her_rupar }, her_azkon: { dsc: her_azkon }, paw }, hud);
   haunt_card_images_build(paw.dsc, art.haunt.map((place) => platform_image(module, place.width, place.height, place.bgra)));
   band_minis_build(mini_images(module, loaded.art));   // her picture on the goal band's last-seen line
 }

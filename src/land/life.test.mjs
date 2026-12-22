@@ -24,7 +24,8 @@ test('the home region lists the three starters and the Rupar on the roster lands
   assert.deepEqual(Array.from(K.sp.subarray(0, K.n)), [0, 1, 2, 7]);
   assert.equal(K.hab[0], (1 << L_MEADOW) | (1 << L_POND));
   assert.equal(K.hab[2], (1 << L_WOOD) | (1 << L_MEADOW) | (1 << L_POND));
-  assert.equal(K.hab[3], (1 << L_MEADOW) | (1 << L_POND));
+  assert.equal(K.hab[3], (1 << L_MEADOW) | (1 << L_POND) | (1 << L_ROCK));
+  assert.deepEqual(Array.from(K.share.subarray(0, K.n)), [100, 100, 100, 30]);
   assert.deepEqual(Array.from(K.nest.subarray(0, K.n)), [0, 1, 0, 0]);
   assert.deepEqual(Array.from(K.apart.subarray(0, K.n)), [0, 0, 0, 1]);
 });
@@ -79,7 +80,7 @@ test('the realm table holds each region its kinds, and keeps the answer for the 
   assert.deepEqual(LF.count.slice(0, 8), was.slice(0, 8));
 });
 
-test('the Rupar lives on meadow and pond only, never on or beside a start cell, and still has two herds', () => {
+test('the Rupar lives on meadow, pond and rock only, never on or beside a start cell, and still has two herds', () => {
   const home = fixture().W.regions[12];
   const kinds = kinds_of(home.biome, true, 3);
   const life = land_life_new();
@@ -88,7 +89,7 @@ test('the Rupar lives on meadow and pond only, never on or beside a start cell, 
   for (let cell = 0; cell < life.count.length / KPB; cell++) {
     const count = life.count[cell * KPB + 3];
     if (count === 0) continue;
-    assert.ok(home.land[cell] === L_MEADOW || home.land[cell] === L_POND, 'cell ' + cell + ' is meadow or pond');
+    assert.ok(home.land[cell] === L_MEADOW || home.land[cell] === L_POND || home.land[cell] === L_ROCK, 'cell ' + cell + ' is meadow, pond or rock');
     for (let at = 0; at < home.nsp; at++) {
       const start = home.spawns[at];
       assert.ok(Math.abs((start % MW) - (cell % MW)) > 1 || Math.abs(((start / MW) | 0) - ((cell / MW) | 0)) > 1, 'cell ' + cell + ' is beside start ' + start);

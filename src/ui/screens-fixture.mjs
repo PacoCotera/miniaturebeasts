@@ -11,7 +11,8 @@ export const hud_pieces = Array.from({ length: PIECES }, () => ({ dsc: PICTURE, 
 export const part_pictures = Array.from({ length: PARTS }, () => PICTURE);
 export const page_art = {
   one: part_pictures, two: part_pictures, sketch: PICTURE, day: hud_pieces, margin: part_pictures, her: hud_pieces[0],
-  her_untuva: { dsc: { untuva: 1 } }, her_tuikis: { dsc: { tuikis: 1 } }, her_peplos: { dsc: { peplos: 1 } }, paw: hud_pieces[0],
+  her_untuva: { dsc: { untuva: 1 } }, her_tuikis: { dsc: { tuikis: 1 } }, her_peplos: { dsc: { peplos: 1 } },
+  her_rupar: { dsc: { rupar: 1 } }, her_azkon: { dsc: { azkon: 1 } }, paw: hud_pieces[0],
 };
 
 // Binds the fake, builds the screen and returns the log of every lv_ call made after the build.
