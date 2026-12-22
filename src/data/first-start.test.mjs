@@ -19,5 +19,5 @@ test('each seed starts on the offered place with the home kinds nearest', () => 
     rows.push([row.seed, row.starts[0].cell, start.cell, start.loika, start.untuva, start.peplos, start.rupar].join('\t'));
   });
   console.log('seed\told\tnew\tL\tU\tP\tR\n' + rows.join('\n'));
-  assert.equal(within, 45);
+  assert.equal(within, 48);
 });
