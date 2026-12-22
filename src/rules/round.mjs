@@ -6,15 +6,19 @@
 // Reads the level and the creature world; writes through state/ (night_round_set). A stop is 0 (morning), 1 (midday) or 2 (afternoon).
 import { ID_MAX } from '../data/night.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
-import { SP_FLAGS, SPF_ROUND, SPF_PLACES } from '../data/species.mjs';
-import { ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART } from '../data/round.mjs';
+import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR } from '../data/species.mjs';
+import {
+  ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
+  PLACE_FRUIT,
+} from '../data/round.mjs';
 import { game_here } from '../state/game.mjs';
 import { night_round_of, night_round_set } from '../state/night.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
 import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
-import { haunts_stand } from './haunts.mjs';
+import { haunts_stand, haunts_beside } from './haunts.mjs';
 import { sites_place } from './sites.mjs';
+import { sites_rupar_place } from './sites-rupar.mjs';
 import { stand_haunt_free } from './stand.mjs';
 
 const NEIGHBOURS = 8;
@@ -145,12 +149,52 @@ export function round_burrow_near(game, level, i, reach) {
   return cheb(place.cr_x[i], place.cr_y[i], PLACE_AT.x[0], PLACE_AT.y[0]) <= reach ? 1 : 0;
 }
 
-// The tile creature `self` of the place (-1 for one not yet made) stands at for Tuikis `id`'s place of the part of day rt: the place's
-// own tile when it is free, else the nearest tile round it (haunts_stand); y * TILE_KEY + x, or -1 when she has no place or none is free.
-export function round_places_stand(game, level, id, self, rt) {
-  if (id >= ID_MAX || sites_place(level, id, PLACE_OF_PART[rt], PLACE_AT) === 0) return -1;
+// Her place of the part of day rt: a Tuikis's PLACE_OF_PART, a Rupar's PLACE_OF_PART_RUPAR.
+export function round_place_of(kind, rt) {
+  return kind === SP_RUPAR ? PLACE_OF_PART_RUPAR[rt] : PLACE_OF_PART[rt];
+}
+
+const BUSH_CTX = { game: null, lv: null, self: -1, bx: 0, by: 0 };
+
+// Can creature `ctx.self` stand on (x, y), a tile beside the bush at (ctx.bx, ctx.by): the Untuva's stand at a bush (cr_can_stand).
+function bush_free(ctx, x, y) {
+  return cheb(x, y, ctx.bx, ctx.by) <= 1 ? cr_can_stand(ctx.game, ctx.lv, ctx.self, x, y) : 0;
+}
+
+// The place `which` (a PLACE_*) of Tuikis or Rupar `id` into PLACE_AT; 0 when she has none.
+function place_drawn(level, id, which) {
+  return which >= PLACE_FRUIT ? sites_rupar_place(level, id, which, PLACE_AT) : sites_place(level, id, which, PLACE_AT);
+}
+
+// Is PLACE_AT, as drawn, a fruit bush (the Rupar's morning place where the place has a bush)?
+function at_bush(level) {
+  return level.feat_at[PLACE_AT.y[0] * level.grid.width + PLACE_AT.x[0]] !== 0 ? 1 : 0;
+}
+
+// The tile creature `self` (-1 for one not yet made) stands at for the place `which` (a PLACE_*) of Tuikis or Rupar `id`: the place's
+// own tile when it is free, else the nearest tile round it (haunts_stand), a tile beside the bush for a Rupar's bush; y * TILE_KEY + x,
+// or -1 when she has no place or none is free.
+export function round_places_stand(game, level, id, self, which) {
+  if (id >= ID_MAX || place_drawn(level, id, which) === 0) return -1;
+  if (which >= PLACE_FRUIT && at_bush(level) === 1) {
+    BUSH_CTX.game = game;
+    BUSH_CTX.lv = level;
+    BUSH_CTX.self = self;
+    BUSH_CTX.bx = PLACE_AT.x[0];
+    BUSH_CTX.by = PLACE_AT.y[0];
+    return haunts_beside(BUSH_CTX.bx, BUSH_CTX.by, bush_free, BUSH_CTX);
+  }
   FREE_CTX.game = game;
   FREE_CTX.lv = level;
   FREE_CTX.self = self;
   return haunts_stand(PLACE_AT, 0, stand_haunt_free, FREE_CTX);
+}
+
+// Does Rupar i stand beside her fruit bush with her morning meal there still to make today: her morning is the bush's, as the Untuva's stop
+// is, and the meal is the Untuva's (round_mark, seek_eat_act). The bush is the one she draws.
+export function round_places_eats(game, level, i) {
+  const place = game_here(game);
+  if (place.cr_sp[i] !== SP_RUPAR || (night_round_of(game.night, place.cr_id[i]) & (ROUND_MORNING | ROUND_EATING)) !== 0) return 0;
+  if (place_drawn(level, place.cr_id[i], PLACE_FRUIT) === 0 || at_bush(level) === 0) return 0;
+  return cheb(place.cr_x[i], place.cr_y[i], PLACE_AT.x[0], PLACE_AT.y[0]) <= 1 ? 1 : 0;
 }
