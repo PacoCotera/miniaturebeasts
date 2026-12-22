@@ -20,7 +20,7 @@ import { RATE } from './sound/synth.mjs';
 import { weather_rain } from './state/weather.mjs';
 import { MAP_W } from './data/expedition.mjs';
 import { EV_PLATE_LOST, EV_DOCKED, EV_STRIKE_LANDED, EV_STORM_FLASH, EV_STRIKE_PLACE } from './data/codes.mjs';
-import { hole_event } from './render/holes.mjs';
+import { hole_event, hole_going } from './render/holes.mjs';
 import { HIT_LOCK_MS } from './data/strike.mjs';
 import { MAPSTRIKE_MS } from './data/map.mjs';
 import { sight_call_reach } from './state/night.mjs';
@@ -314,7 +314,7 @@ function world_moves(game, now, motion, gone) {
   const beat = beat_key(game, now, motion);
   const beating = beat_any(game.beat) === 1 || fxs.beat_was === 1 ? 1 : 0;   // a beat moves her every frame; last frame drawn once more
   const sliding = fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1;
-  const moves = sliding || beat !== fxs.beat || gone || beating === 1 ? 1 : 0;
+  const moves = sliding || beat !== fxs.beat || gone || beating === 1 || hole_going(now) === 1 ? 1 : 0;
   fxs.beat = beat;
   fxs.beat_was = beat_any(game.beat);
   return moves;

@@ -13,6 +13,8 @@ const PLAY_MAX = 4;   // the holes whose going-down is on show at once
 const play_x = new Uint8Array(PLAY_MAX);
 const play_y = new Uint8Array(PLAY_MAX);
 const play_at = new Int32Array(PLAY_MAX).fill(-1);   // when (ms) the going-down began, -1 for a free place
+const GOING_PICTURES = 3;   // the pictures that play before the hole that stays
+let going_was = 0;   // 1 when a going-down was playing at the last ask
 
 // A press's event: a Rupar went down a hole on tile (x, y) at `now` (ms), and motion is asked for: her pictures play there from now, in the
 // free place or the oldest one's.
@@ -23,6 +25,16 @@ export function hole_event(kind, x, y, now, motion) {
   play_x[slot] = x;
   play_y[slot] = y;
   play_at[slot] = now;
+}
+
+// 1 while a going-down is playing on some hole at `now` (ms), and once more when it has just ended (the last picture is drawn once more, as
+// a beat's is); 0 otherwise, and always 0 when nothing was started (less motion asked for).
+export function hole_going(now) {
+  let live = 0;
+  for (let i = 0; i < PLAY_MAX; i++) if (play_at[i] >= 0 && now >= play_at[i] && now - play_at[i] < GOING_PICTURES * WILD_GROUND_MS) live = 1;
+  const moves = live === 1 || going_was === 1 ? 1 : 0;
+  going_was = live;
+  return moves;
 }
 
 // Which of her `frames` pictures shows on tile (x, y) at `now` (ms).
