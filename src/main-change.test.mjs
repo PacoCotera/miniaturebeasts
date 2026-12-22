@@ -156,7 +156,7 @@ test('the end counts the places of every land walked on the expedition, and the 
   assert.notEqual(game.report.kind, REP_WAITED, 'entered the Meadows too: never waited');
 });
 
-test('crossing west keeps the rain over him: the band and the bank move by the map\'s width; a waiting strike is made none', { skip: !have }, () => {
+test('crossing west keeps the rain over him; a waiting strike is made none', { skip: !have }, () => {
   const { meadows, cliffs } = worlds();
   const rec = save_new();
   rec.seed = SEED;

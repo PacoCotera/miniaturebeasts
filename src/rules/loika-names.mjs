@@ -24,7 +24,9 @@ export function names_order(seed, out, slot = LAND_MEADOWS) {
   for (let sp = 0; sp < NAME_TAGS.length; sp++) {
     if (!NAMES_BY_KIND[sp]) continue;
     const base = sp * LOIKA_NAME_COUNT;
-    for (let i = 0; i < LOIKA_NAME_COUNT; i++) draw[i] = slot === LAND_MEADOWS ? dice_draw_isi(seed, NAME_TAGS[sp], i) : dice_draw_isii(seed, NAME_TAGS[sp], i, slot);
+    for (let i = 0; i < LOIKA_NAME_COUNT; i++) {
+      draw[i] = slot === LAND_MEADOWS ? dice_draw_isi(seed, NAME_TAGS[sp], i) : dice_draw_isii(seed, NAME_TAGS[sp], i, slot);
+    }
     for (let i = 0; i < LOIKA_NAME_COUNT; i++) {
       let at = i;
       while (at > 0 && before(sp, i, out[base + at - 1])) {

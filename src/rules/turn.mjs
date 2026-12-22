@@ -63,7 +63,7 @@ function turn_marks_spent(game) {
   weather_trail_spent(game.weather);
 }
 
-// A land that was away while `missed` world turns passed (at most the last three of them, the owner's ruling) catches up as he comes into it:
+// A land that was away while `missed` world turns passed (at most the last three: the owner's ruling) catches up as he comes into it:
 // each missed turn's stream runs over it, in the order they came, with no line told. The world turn count is what it was. The marks the
 // storm left in the land are spent by the first of them.
 export function turn_catch_up(game, missed) {

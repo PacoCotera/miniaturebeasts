@@ -70,7 +70,7 @@ export function map_cursor_move(game, realm, dir) {
   game_set_cursor(game, best);
 }
 
-// A step the map refuses with the cell he aimed at shown (`to` is -1 for a cell of the land beyond): the words say why and the pawn jitters.
+// A step the map refuses with the cell he aimed at shown (`to` is -1 for a cell of the land beyond): the words say why, the pawn jitters.
 function map_refuse(game, to, message, why, dir) {
   if (to >= 0) sweep_show(game, to);
   game_set_msg(game, message, 0, 0);

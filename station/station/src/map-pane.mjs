@@ -79,8 +79,8 @@ export async function map_pane_files(read) {
   };
 }
 
-// The land the record is in (the Meadows, or the land at atlas slot rec.land_slot[rec.land_now], whose files are in lands/<across>-<down>/ of
-// the seed's folder) with the places the record names: its realm, manifest, stones, roam and map, then each place the record has been to
+// The land the record is in (the Meadows, or the land at atlas slot rec.land_slot[rec.land_now], whose files are in lands/<across>-<down>/
+// of the seed's folder) with the places the record names: its realm, manifest, stones, roam and map, then each place the record has been to
 // that is not in yet. Read once for a land; a later save of it adds only the places it names that are new.
 async function land_get(files, rec) {
   const slot = rec.land_slot[rec.land_now];

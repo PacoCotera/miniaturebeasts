@@ -28,8 +28,7 @@ import { beat_new } from './beat.mjs';
 import { own_marks_new } from './own-marks.mjs';
 import { cassette_new } from './cassette.mjs';
 import { haunt_new } from './haunt.mjs';
-import { cross_new } from './cross.mjs';
-import { away_new } from './away.mjs';
+import { cross_new, away_new } from './cross.mjs';
 
 // The records that have their own module, each with its writers there, and the place records.
 function parts_new() {
@@ -38,8 +37,7 @@ function parts_new() {
     night: night_new(),           // who is named, who is fed, who stands eating (state/night.mjs holds its writers)
     bay: bay_new(),               // the crates sealed for home (state/bay.mjs holds its writers)
     trip: trip_new(),             // the realm's seed and clock and the species met on the walk (state/bay.mjs)
-    away: away_new(),             // what the lands he left on this expedition hold for the end (state/away.mjs), run-time
-    cross: cross_new(),           // the step into the land beyond the map's edge, asked for (state/cross.mjs holds its writers)
+    cross: cross_new(), away: away_new(),   // the step across the map's edge, and what the lands he left hold for the end (state/cross.mjs)
     // the Station's side of the game: seated or not, the Probe's tier, the mibis, who is carried, the trips to hand over (state/dock.mjs)
     dock: dock_new(),
     // when and where each Loika was met and where she was last seen, for her page (state/her.mjs holds its writers);

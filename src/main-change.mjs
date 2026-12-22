@@ -11,7 +11,7 @@ import { save_new } from './store/save/record.mjs';
 import { codec_unpack } from './store/save/codec.mjs';
 import { land_put_away, land_bring_in, land_walked_now } from './store/save/lands.mjs';
 import { resume_open } from './rules/resume.mjs';
-import { away_set } from './state/away.mjs';
+import { away_set } from './state/cross.mjs';
 import { realm_start_index } from './state/realm.mjs';
 import { MAP_CELLS, REACH_MAX } from './data/expedition.mjs';
 
@@ -66,7 +66,8 @@ function land_arrive(rec, ask, far, out) {
 
 // The land in play (`game` over `world`, kept in `rec`) is put away and the land of `ask.slot` brought in, standing in the cell across,
 // `far` its world. Returns { err, game, fresh, opened }: the game made again over `far` (null when err is not SAVE_OK, and nothing has
-// changed in the record), fresh 1 when the land was not walked on this expedition, opened 1 when it is new to the realm and missed the world turns it was away for.
+// changed in the record), fresh 1 when the land was not walked on this expedition, opened 1 when it is new to the realm, and missed:
+// the world turns it was away for.
 export function land_change(rec, game, world, ask, far) {
   const out = { err: SAVE_ERR_FIELD, game: null, fresh: 0, opened: 0, missed: 0 };
   const row = land_ready(rec, ask.slot);
@@ -94,7 +95,7 @@ function land_reach(rec, world, out) {
   }
 }
 
-// What the lands he left on this expedition hold for the end (state/away.mjs), from the save's list of open lands: `worlds` gives the world
+// What the lands he left on this expedition hold for the end (state/cross.mjs), from the save's list of open lands: `worlds` gives the world
 // of a land by its slot in the atlas. A land whose text is damaged or whose world is not in hand counts what its row says of its places.
 export function away_fill(rec, game, worlds) {
   let places = 0;

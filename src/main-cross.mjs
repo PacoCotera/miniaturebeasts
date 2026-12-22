@@ -46,7 +46,7 @@ export function cross_begin(own, main) {
   away_refill(main.play);
 }
 
-// What the lands he left on this expedition hold for the end is read again, from the save's list of open lands (state/away.mjs).
+// What the lands he left on this expedition hold for the end is read again, from the save's list of open lands (state/cross.mjs).
 function away_refill(play) {
   away_fill(play.rec, play.game, { get: (slot) => lands.sets.get(slot)?.world });
 }
@@ -83,6 +83,7 @@ function cross_fetch(play, slot) {
 // The game changed: a land beside the land in play that is baked, with a border place of it in the Probe's range, is asked for; a land in
 // hand is linked. Nothing waits for it.
 export function cross_ahead(play) {
+  cross_pressed(play);
   for (const k of SIDES) {
     const slot = beside_slot(play.held, k);
     if (slot < 0) continue;
@@ -141,5 +142,6 @@ export async function cross_run() {
 // A press made the game: a set-out begins an expedition on which no land but the land in play has been walked (the marks a waited end
 // kept are cleared, store/save/lands.mjs land_set_out).
 export function cross_pressed(play) {
-  for (let i = 0; i < play.game.ev_count; i++) if (play.game.ev_kind[i] === EV_SET_OUT) { land_set_out(play.rec); away_refill(play); return; }
+  const game = play.game;
+  for (let i = 0; i < game.ev_count; i++) if (game.ev_kind[i] === EV_SET_OUT) { land_set_out(play.rec); away_refill(play); return; }
 }
