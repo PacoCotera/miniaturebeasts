@@ -19,7 +19,7 @@ export const MARKED_PICTURE = { spotted: "lay-spots", saddle: "lay-saddle", shad
 // (mibi-adult-S02-between-between-lay-plain-304x312); a mibi whose Markings are read and say plain takes it.
 // A kind with none (Loika and the rest) keeps the painted stand and its coat text as before.
 export const PLAIN_PICTURE = "lay-plain";
-const plainStand = (species) => placedAt(`mibi-adult-${species}-between-between-${PLAIN_PICTURE}-304x312`, 304, 312);
+export const plainStand = (species) => placedAt(`mibi-adult-${species}-between-between-${PLAIN_PICTURE}-304x312`, 304, 312);
 // the marked pictures that face left (measured on the placed 304x312 pictures: the spotted Loika,
 // whose spots were baked from a picture that faces the other way); every other adult picture faces right
 export const LAYS_FACING_LEFT = { S01: ["lay-spots"] };
@@ -61,7 +61,6 @@ function plainCoatMaster(id, species, coat) {
 // for it), or the pose has its marked picture placed (so a pose appears by itself the day art adds it).
 export function poseInMarking(species, stage, pose, coat) {
   const ms = stage === "juvenile" ? "juvenile" : "adult", stand = `mibi-${ms}-${species}-304x312`;
-  if (coat?.split("+")[1] === PLAIN_PICTURE) return true;   // a plain pose without its own plain picture is the painted pose, as before
   return !markedMaster(stand, species, coat) || !!markedMaster(`mibi-${ms}-${species}-${pose}-304x312`, species, coat);
 }
 export const coatMaster = (id, species, coat) => (coat?.endsWith("+reach")

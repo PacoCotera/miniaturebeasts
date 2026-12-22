@@ -39,6 +39,23 @@ export const BASE_PAIRS = [["stand", "juv", "{coat}", SIZES], ["asleep", "juvasl
 // a kind's pairs: the stand and the asleep, then every habit pose its manifest names with a young twin (release 22b: the kind's own poses, named as the painted pose masters are)
 export const pairsOf = (have) => [...BASE_PAIRS, ...[...have].filter((id) => !/^(juv|lay-|sig-)/.test(id) && !["stand", "asleep"].includes(id) && have.has("juv" + id)).map((id) => [id, "juv" + id, `{coat}-${id}`, ["304x312"]])];
 export const PAIRS = BASE_PAIRS;
+const ADULT_ONLY = { S07: ["plant"] };   // the Azkon planting herself has no young painted
+// such a pose's coat set: the adult at 304x312 in each coat, the painted coat proven against the placed master; returns the cells read
+function adultOnly(kind, id, { have, coats, painted: PAINTED, out, index }, { ops, painted, recoloured, missing, waiting }) {
+  if (!have.has(id)) { waiting.add(`${kind} ${id}`); return 0; }
+  const plain = `mibi-adult-${kind}-${id}-304x312`, held = index.masters[plain];
+  for (const coat of coats) {
+    const file = out(id, coat, "304x312"); if (!existsSync(file)) { missing.push(file); continue; }
+    if (coat === PAINTED) { painted.push({ id: plain, ok: !!held && same(pic(file), pic(path.join(dest, held.file))) }); continue; }
+    ops.push({ id: `mibi-adult-${kind}-${coat}-${id}-304x312`, buf: encode(pic(file)), from: path.relative("/home/mb/mb", file) });
+    recoloured.add(`${kind} ${id}`);
+  }
+  return coats.length;
+}
+const adultOnlyCells = (kind, ctx, into) => (ADULT_ONLY[kind] ?? []).reduce((sum, id) => sum + adultOnly(kind, id, ctx, into), 0);
+// a desk picture the game has a row for besides the pairs (lay-plain is the stand's own layout)
+const isOwn = (kind, id) => LATER.includes(id) || Object.values(MARKED).includes(id) || id === "lay-plain"
+  || (ADULT_ONLY[kind] ?? []).includes(id);
 // the kinds whose painted tool-size cut (144 x 152 adult, 104 x 112 young) the desk replaced: the placed masters are the old picture, so the painted cell's cut is placed over them (desk 2026-11-07 06:49: S03 is cut from the new three-quarter stand)
 export const REBUILT = new Set(["S04", "S05", "S20"]);   // kinds rebuilt on a new stand: their painted cell is placed too (over the old painted master), not proven against it
 export const REPLACE_TOOL =new Set(["S03", "S04", "S05", "S20"]);   // S04, S05, S20: rebuilt on three-quarter stands (desk 2026-11-07 10:51), the old game-art tool cuts dropped
@@ -83,6 +100,7 @@ export function planCoats({ desk = DESK, index, only = null }) {
         recoloured.add(`${k} ${aId}`); recoloured.add(`${k} ${jId}`);
       }
     }
+    cells += adultOnlyCells(k, { have, coats: COATS, painted: PAINTED, out, index }, { ops, painted, recoloured, missing, waiting });
     for (const lay of Object.values(MARKED)) {
       if (!have.has(lay)) { waiting.add(`${k} ${lay}`); continue; }
       if (k === "S20" && lay === "lay-saddle") { waiting.add(`${k} ${lay} (the desk keeps it as a template, no stand cells; none placed before either)`); continue; }
@@ -107,7 +125,7 @@ export function planCoats({ desk = DESK, index, only = null }) {
       ops.push({ id: `mibi-face-${k}-${coat}-${size}`, buf: encode(fl ? flipPic(pic(f)) : pic(f)), from: path.relative("/home/mb/mb", f) }); recoloured.add(`${k} face-${size}`);
     }
     for (const id of LATER) if (have.has(id)) waiting.add(`${k} ${id} (recoloured by the desk, drawn by no scene)`);
-    const known = (id) => pairsOf(have).some((p) => p[0] === id || p[1] === id) || LATER.includes(id) || Object.values(MARKED).includes(id) || id === "lay-plain";   // lay-plain is the stand's own layout
+    const known = (id) => pairsOf(have).some((p) => p[0] === id || p[1] === id) || isOwn(k, id);
     for (const id of have) if (!known(id)) waiting.add(`${k} ${id} (no placement row)`);
   }
   return { ops, painted, recoloured: [...recoloured], waiting: [...waiting], missing, cells, kinds, skipped, grids };
