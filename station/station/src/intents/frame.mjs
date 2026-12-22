@@ -168,11 +168,15 @@ export function enterIdle(h) {
   h.at(ev.ms, () => { h.ui.entering = false; h.ui.resting = false; h.pendingRoom = null; h.ui.idle = true; });
 }
 // The first press on Idle only wakes the screen (a landed painting shows from here); the Dock key is a world event: it wakes and docks.
-// a wake returns to the screen under Idle with its focus as it was (frame.json idle.wake.to); the Home key wakes to Settings (its only door in play), and ← there goes to the room
+// a wake returns to the screen under Idle with its focus as it was (frame.json idle.wake.to)
+// the Home key wakes to Settings (its only door in play), and ← there goes to the room
 export function wake(h, verb) {
   // a wake clears what Idle said of the time away (away.mjs), and is kept: a reload does not bring it back
   if (h.st) { h.st.touchedAt = Date.now(); h.save(); }
-  h.ui.idle = false; h.ui.landRest = null; if (verb === "settings") h.goto("settings", 0, { cut: true }); return verb === "dock" ? dock(h, true) : { ok: true, woke: true }; }
+  h.ui.idle = false; h.ui.landRest = null;
+  if (verb === "settings") h.goto("settings", 0, { cut: true });
+  return verb === "dock" ? dock(h, true) : { ok: true, woke: true };
+}
 // The verbs a face intent carries to the frame's functions: "room:<key>" | "wake". The Dock key is not a face verb: the host calls dock(h) itself.
 export function intent(h, target, verb) {
   if (verb && verb.startsWith("room:")) return roomKey(h, verb.slice(5));
