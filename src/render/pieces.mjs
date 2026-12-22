@@ -96,13 +96,13 @@ function shadow_draw(port, art, at, lut) {
 }
 
 // The Peplos's ground shadow, on her tile at her foot row, under her, while her frame is a flutter frame (pose.shadow, wild-motion.mjs): it
-// does not rise with her, and no other kind or pose has one. Her shadow is the stone's colour at the same two strengths, so it is laid
-// with the stone's blend tables (art.shadow.blend, given to hers the first time). `art` is the walk art's, `sc.pieces_art` the pieces'.
+// does not rise with her, and no other kind or pose has one. It is an ordinary picture with holes (her outline brown in a checker, the
+// ground showing through), drawn as her frames are, through her light table.
 export function peplos_shadow_draw(port, art, sc, pose) {
-  if (pose.shadow === 0 || sc.pieces_art === null || sc.pieces_art === undefined) return;
+  if (pose.shadow === 0) return;
   const shadow = art.creature_peplos_shadow;
-  if (shadow.blend === undefined) shadow.blend = sc.pieces_art.shadow.blend;
-  shadow_lay(port, shadow, pose.x + PAWN_DX + shadow.dx, pose.y + PAWN_DY + shadow.dy, creature_lut(art, sc.light));
+  const at = pic_of(shadow.pixels, shadow.width, shadow.height, false);
+  port_blit(port, pose.x + PAWN_DX + shadow.dx, pose.y + PAWN_DY + shadow.dy, at, creature_lut(art, sc.light));
 }
 
 // A ground shadow picture (with its `blend` tables) laid with its top left at (x, y) of the world: each pixel's strength (1 or 2) picks the

@@ -295,7 +295,7 @@ export const CREATURE_ENTRY_TUIKIS_EMBER = 142;
 export const CREATURE_EMBER_FRAMES = 4;
 // The Peplos's pictures, at the end of the pack so no earlier entry moves (signed: slots pixel/peplos-game/*): her idle (4) and
 // flutter (6), which are the last ten of art.frames; her mini, the last of art.minis; then her bob (4, her habit), settled (2),
-// curled (4: asleep) and drink (3: down, low, up), and her shadow (12 x 5, two strengths), drawn under her flutter frames only.
+// curled (4: asleep) and drink (3: down, low, up), and her shadow (12 x 5, a picture with holes), drawn under her flutter frames only.
 export const CREATURE_ENTRY_PEPLOS = 146;
 export const CREATURE_PEPLOS_FRAMES = 10;
 export const CREATURE_ENTRY_PEPLOS_MINI = 156;

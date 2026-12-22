@@ -61,7 +61,7 @@ const ENTRY_AZKON_EAT = 119;   // the Azkon's four eat frames, after the Tuikis'
 const joined = (one, two) => (one === null || two === null ? null : [...one, ...two]);
 
 // The Peplos's pictures that are lists of their own (her frames and mini are joined to the others' in pictures_all): her bob, settled,
-// curled and drink frames, and her shadow (one picture, of strengths 0 to 2).
+// curled and drink frames, and her shadow (one picture, with holes, as her frames are).
 function peplos_pictures(pack) {
   return {
     peplos_bob: pictures_of(pack, CREATURE_ENTRY_PEPLOS_BOB, CREATURE_PEPLOS_BOB_FRAMES, CREATURE_SIZE),

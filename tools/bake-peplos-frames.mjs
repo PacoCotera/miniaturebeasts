@@ -2,7 +2,8 @@
 // ledger's ids): her idle (4, one a beat) and her flutter (6, her walk; played faster, her flee).
 // Her bob (4, her habit), her settled (2) and her asleep (2; the curled four are asleep-0, asleep-1, asleep-1, asleep-0) and her
 // drink (3: down, low, up) are lists of their own.
-// Her shadow (12 x 5, slot pixel/peplos-game/shadow) is drawn under her only while her frame is a flutter frame. Her mini is
+// Her shadow (12 x 5, slot pixel/peplos-game/shadow: her outline brown in a checker, the ground showing through the holes) is drawn as a
+// picture, like her frames, under her only while her frame is a flutter frame. Her mini is
 // 12 x 12 (slot pixel/peplos-game/mini_peplos), her own colours only.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -70,9 +71,9 @@ export const PEPLOS_MINI = {
   name: 'mini_peplos', sign: '102bce5142', sha256: '9cfe6c5b6353941f472cf1566626a7005e9b141ae0e3d8881b2d0847582b639a',
 };
 export const PEPLOS_SHADOW = {
-  name: 'shadow', sign: 'fec698dc4f', sha256: 'cdd9932b65b77c5fbcdcc25d35b38f47cd7464dd6e8f09849e50abcc15a49499',
+  name: 'shadow_peplos', sign: '26c81fde50', sha256: '2501ecb78945fd22d6a553ff14cbfc2ac5b809ff13813b2d5d403061524d9bbf',
 };
-export const PEPLOS_SHADOW_FOLDER = 'tools/credit-runner/runs/peplos-game-frames-1/frames/';
+export const PEPLOS_SHADOW_FOLDER = 'art-jobs/2026-12-21-peplos-shadow/'   // the art desk's own folder;
 
 const PEPLOS_LISTS = [PEPLOS_FRAMES, PEPLOS_BOB_FRAMES, PEPLOS_SETTLED_FRAMES, PEPLOS_ASLEEP_FRAMES, PEPLOS_DRINK_FRAMES];
 
