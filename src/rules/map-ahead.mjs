@@ -6,10 +6,10 @@
 // that the game does not keep (the deep "?"), a pin, the skull, a beacon and the burrow too narrow.
 import {
   AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_RANGE, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND,
-  SIDE_OPEN, SIDE_CLIFF, SIDE_SCREE, SIDE_BANK, SIDE_CODE_MORE_LAND, SIDE_CODE_SCREE, SIDE_CODE_BANK, SIGN_NAMED,
+  SIDE_OPEN, SIDE_CLIFF, SIDE_SCREE, SIDE_BANK, LAND_NONE, SIDE_CODE_SCREE, SIDE_CODE_BANK, SIGN_NAMED,
 } from '../data/map.mjs';
 import { LAND_CLIFF } from '../data/turn.mjs';
-import { realm_neighbour, realm_on_coast } from '../state/realm.mjs';
+import { realm_neighbour, realm_land_beside } from '../state/realm.mjs';
 import { game_place } from '../state/game.mjs';
 import { world_slot } from '../state/world.mjs';
 import { edge_side_open } from '../state/edge.mjs';
@@ -44,7 +44,6 @@ export function map_ahead_fill(out, game, world) {
   out.ahead_cell = to;
   const in_range = map_in_range(game, to);
   if (in_range === 1) out.ahead_cliff = side_kind(game, world, to);
-  if (realm_on_coast(to) === 1) { out.ahead = AHEAD_SHORE; return; }   // the reference names the coast before the range's edge
   if (in_range === 0) { out.ahead = AHEAD_RANGE; return; }
   if (game.rev[to] === 0) { out.ahead = AHEAD_FOG; return; }
   out.ahead = AHEAD_LAND;
@@ -52,8 +51,9 @@ export function map_ahead_fill(out, game, world) {
   out.ahead_signs = book[to] & SIGN_NAMED;
 }
 
-// The words for the side that leads off the land: a region beyond it, the cliff the border is on his own cell, else the shore.
+// The words for the side that leads off the land: a land beyond it (the realm's table, which every place has; the stones' table has a
+// row only for a place that holds stones), the cliff the border is on his own cell, else the shore.
 function off_land(out, game, world) {
-  if (world.stones.sides[game.cell * 4 + game.facing] === SIDE_CODE_MORE_LAND) out.ahead = AHEAD_MORE_LAND;
+  if (realm_land_beside(world.realm, game.facing) !== LAND_NONE) out.ahead = AHEAD_MORE_LAND;
   else out.ahead = world.realm.land[game.cell] === LAND_CLIFF ? AHEAD_HIGH_CLIFFS : AHEAD_SHORE;
 }

@@ -9,9 +9,10 @@ import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import {
   AHEAD_LAND, AHEAD_FOG, AHEAD_RANGE, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, SIDE_CLIFF, SIDE_SCREE, SIDE_BANK,
-  SIDE_CODE_MORE_LAND, SIDE_CODE_SCREE, SIDE_CODE_BANK, SIGN_TRACKS,
+  SIDE_CODE_SCREE, SIDE_CODE_BANK, SIGN_TRACKS,
 } from '../data/map.mjs';
 import { LAND_CLIFF } from '../data/turn.mjs';
+import { SET_SEEDS } from '../data/sets.mjs';
 import { MAP_CELLS, MAP_W } from '../data/expedition.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
 
@@ -77,17 +78,24 @@ test('a shut side the manifest calls loose scree or an earth bank says so; any o
   assert.equal(out.ahead_cliff, SIDE_CLIFF);
 });
 
-test('the border ring is the shore, named before the range\'s edge', () => {
+test('a border place faced from inside reads as what it is, never the shore', () => {
   const { g, w } = set_up(0);
-  game_set_out(g, MAP_W - 3, 4);
-  game_set_cell(g, MAP_W - 2, 0);
   game_set_facing(g, DIR_RIGHT);
   const out = status_new();
+  game_set_out(g, MAP_W - 3, 4);
+  game_set_cell(g, MAP_W - 2, 0);
   map_ahead_fill(out, g, w);
-  assert.equal(out.ahead, AHEAD_SHORE);
+  assert.equal(out.ahead, AHEAD_FOG);
+  game_set_out(g, START, 1);
+  map_ahead_fill(out, g, w);
+  assert.equal(out.ahead, AHEAD_RANGE);
+  game_map_reveal(g, MAP_W - 1);
+  game_set_out(g, MAP_W - 3, 4);
+  map_ahead_fill(out, g, w);
+  assert.equal(out.ahead, AHEAD_LAND);
 });
 
-test('off the land: more land where the side code names a region beyond, high cliffs on a cliff cell, else the shore', () => {
+test('facing out at the border: more land where the realm names a land beyond (a place with no stones too), cliffs, else shore', () => {
   const { g, w } = set_up(0);
   const out = status_new();
   game_set_cell(g, MAP_W - 1, 2);
@@ -97,7 +105,8 @@ test('off the land: more land where the side code names a region beyond, high cl
   w.realm.land[MAP_W - 1] = LAND_CLIFF;
   map_ahead_fill(out, g, w);
   assert.equal(out.ahead, AHEAD_HIGH_CLIFFS);
-  w.stones.sides[(MAP_W - 1) * 4 + DIR_RIGHT] = SIDE_CODE_MORE_LAND;
+  w.realm.seed = SET_SEEDS[0];   // the realm's table names a land beside every side; this place has no row in the stones' table
+  assert.equal(w.stones.has[MAP_W - 1], 0);
   map_ahead_fill(out, g, w);
   assert.equal(out.ahead, AHEAD_MORE_LAND);
   assert.equal(out.ahead_cell, -1);

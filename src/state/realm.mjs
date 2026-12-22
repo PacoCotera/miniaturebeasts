@@ -4,6 +4,8 @@ import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { SET_SEEDS } from '../data/sets.mjs';
 import { FIRST_START } from '../data/first-start.mjs';
+import { LAND_BESIDE } from '../data/land-beside.mjs';
+import { LAND_NONE } from '../data/map.mjs';
 
 // The cell `dx` columns and `dy` rows from `cell`, or -1 off the map. The one place that says where the map ends.
 export function realm_cell_by(cell, dx, dy) {
@@ -16,14 +18,6 @@ export function realm_cell_by(cell, dx, dy) {
 // numbered the same), or -1 past the realm's edge. The reference's stepCell.
 export function realm_neighbour(cell, dir) {
   return realm_cell_by(cell, DIR_DX[dir], DIR_DY[dir]);
-}
-
-// Is `cell` on the realm's border ring (the reference's G.coast, a ring of wide water)? A cell off the map counts as the coast.
-export function realm_on_coast(cell) {
-  if (cell < 0) return 1;
-  const x = cell % MAP_W;
-  const y = (cell / MAP_W) | 0;
-  return x === 0 || y === 0 || x === MAP_W - 1 || y === MAP_H - 1 ? 1 : 0;
 }
 
 // The larger of the two distances along the map's axes (the reference's cheb).
@@ -45,6 +39,13 @@ export function realm_first_cell(realm) {
   const at = SET_SEEDS.indexOf(realm.seed);
   const i = at >= 0 ? FIRST_START[at] : 0;
   return realm.start_cell[i < realm.start_n ? i : 0];
+}
+
+// What lies beyond a side of the Meadows (data/land-beside.mjs, one row of four for each seed of the set): LAND_NONE, LAND_UNBAKED or
+// LAND_BAKED + the slot. A seed not in the set has no land beside it.
+export function realm_land_beside(realm, side) {
+  const at = SET_SEEDS.indexOf(realm.seed);
+  return at >= 0 ? LAND_BESIDE[at * 4 + side] : LAND_NONE;
 }
 
 // The place of a first start's list a cell is, or -1.
