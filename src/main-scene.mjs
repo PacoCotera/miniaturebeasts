@@ -14,7 +14,9 @@ import { AHEAD_LAND } from './data/map.mjs';
 import { known_entered_name } from './state/map-known.mjs';
 import { GOAL_TARGET, GOAL_LAST } from './data/codes.mjs';
 import { target_name, place_where } from './ui/map-card.mjs';
-import { APRON, BAR_H, SCREEN_W, TILE } from './data/walk.mjs';
+import { APRON, BAR_H, SCREEN_W, TILE, DIR_DX, DIR_DY } from './data/walk.mjs';
+import { TAG_H, TAG_PTR } from './data/look.mjs';
+import { game_here } from './state/game.mjs';
 import { name_out } from './state/restore-dock.mjs';
 import { partner_pick } from './rules/partner.mjs';
 import { expedition_status } from './rules/expedition.mjs';
@@ -67,11 +69,41 @@ export function pawn_right(play) {
   return (play.game.x + APRON) * TILE + (TILE >> 1) - play.game.cam.x > (SCREEN_W >> 1) ? 1 : 0;
 }
 
-// The screen y of the foot of the explorer's tile (under the top bar), for the message box to keep clear of him; -1 when
-// he is not in a place.
-export function pawn_foot(play) {
-  if (play.game.phase !== PHASE_PLACE || play.game.cam === null) return -1;
-  return BAR_H + (play.game.y + APRON + 1) * TILE - play.game.cam.y;
+// The screen y of the foot of the tile at (x, y) (under the top bar).
+function tile_foot(play, x, y) {
+  return BAR_H + (y + APRON + 1) * TILE - play.game.cam.y;
+}
+
+// The row of the animal he faces, when she stands on the tile in front of him, is not hiding or gone and is lower than he is, or -1.
+function faced_row(game) {
+  const x = game.x + DIR_DX[game.facing];
+  const y = game.y + DIR_DY[game.facing];
+  if (y <= game.y) return -1;
+  const pl = game_here(game);
+  for (let i = 0; i < pl.cr_n; i++) {
+    if (pl.cr_x[i] === x && pl.cr_y[i] === y && !pl.cr_hide[i] && !pl.cr_gone[i]) return y;
+  }
+  return -1;
+}
+
+// What the box last asked: the line (kind, a, b) with where he stands and faces, and the row of the animal it found. While the same line
+// stands the box keeps that choice, so it does not jump when she walks on.
+const faced = { kind: -1, line_a: 0, line_b: 0, at_x: -1, at_y: -1, dir: -1, row: -1 };
+
+// The screen y of the foot the message box keeps clear of: his tile's, or the faced animal's when that is lower (-1 when he is not in a
+// place: the box then keeps its place).
+export function pawn_foot(play, st) {
+  const game = play.game;
+  if (game.phase !== PHASE_PLACE || game.cam === null) return -1;
+  const same = faced.kind === st.msg_kind && faced.line_a === st.msg_a && faced.line_b === st.msg_b;
+  if (!same || faced.at_x !== game.x || faced.at_y !== game.y || faced.dir !== game.facing) {
+    faced.kind = st.msg_kind; faced.line_a = st.msg_a; faced.line_b = st.msg_b;
+    faced.at_x = game.x; faced.at_y = game.y; faced.dir = game.facing;
+    faced.row = faced_row(game);
+  }
+  const own = tile_foot(play, game.x, game.y);
+  // her name label stands under her feet
+  return faced.row < 0 ? own : Math.max(own, tile_foot(play, 0, faced.row) + TAG_PTR + TAG_H);
 }
 
 // The game in play and what main keeps beside it, one record the page's bars and the played tests read where main changes it. game: the
