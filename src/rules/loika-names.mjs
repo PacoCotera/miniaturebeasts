@@ -4,7 +4,8 @@
 import { NAMES_BY_KIND, NAME_TAGS, LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
 import { MET_MAX } from '../data/night.mjs';
 import { SP_LOIKA } from '../data/species.mjs';
-import { dice_draw_isi } from './dice.mjs';
+import { LAND_MEADOWS } from '../data/hold.mjs';
+import { dice_draw_isi, dice_draw_isii } from './dice.mjs';
 import { roster_index } from '../state/roster.mjs';
 
 const draw = new Uint32Array(LOIKA_NAME_COUNT);
@@ -17,11 +18,13 @@ function before(sp, i, j) {
 
 // The realm's order of the names for `seed`: out[sp * 44 + k] is the table place (from 0) of the k-th name of kind sp, for each kind with a
 // table (the reference sorts the Loika's names by rnd(seed, 'loika-names', place), a tie by the letters; the others have their own tag).
-export function names_order(seed, out) {
+// A land other than the Meadows (`slot`, its place in the atlas) draws its own order, so the first creature named there is not called as
+// the first in the Meadows; the Meadows' order is the reference's.
+export function names_order(seed, out, slot = LAND_MEADOWS) {
   for (let sp = 0; sp < NAME_TAGS.length; sp++) {
     if (!NAMES_BY_KIND[sp]) continue;
     const base = sp * LOIKA_NAME_COUNT;
-    for (let i = 0; i < LOIKA_NAME_COUNT; i++) draw[i] = dice_draw_isi(seed, NAME_TAGS[sp], i);
+    for (let i = 0; i < LOIKA_NAME_COUNT; i++) draw[i] = slot === LAND_MEADOWS ? dice_draw_isi(seed, NAME_TAGS[sp], i) : dice_draw_isii(seed, NAME_TAGS[sp], i, slot);
     for (let i = 0; i < LOIKA_NAME_COUNT; i++) {
       let at = i;
       while (at > 0 && before(sp, i, out[base + at - 1])) {

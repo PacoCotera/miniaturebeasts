@@ -11,7 +11,9 @@ import { LOAD_OK } from './data/load.mjs';
 import { world_land_beside } from './state/world.mjs';
 import { realm_cell_across, realm_neighbour } from './state/realm.mjs';
 import { game_cross_clear } from './state/cross.mjs';
-import { land_change } from './main-change.mjs';
+import { land_change, away_fill } from './main-change.mjs';
+import { land_set_out } from './store/save/lands.mjs';
+import { EV_SET_OUT } from './data/codes.mjs';
 import { land_linked } from './rules/lines.mjs';
 import { expedition_cross_finish } from './rules/expedition.mjs';
 import { land_missing } from './store/land.mjs';
@@ -41,6 +43,12 @@ export function cross_begin(own, main) {
   lands.pending = new Set();
   lands.main = main;
   for (const set of own) link(set.world);
+  away_refill(main.play);
+}
+
+// What the lands he left on this expedition hold for the end is read again, from the save's list of open lands (state/away.mjs).
+function away_refill(play) {
+  away_fill(play.rec, play.game, { get: (slot) => lands.sets.get(slot)?.world });
 }
 
 // Is a land beyond side `k` within the Probe's range of the flag? The edge is as far from the flag as the flag's own column or row says.
@@ -123,8 +131,15 @@ export async function cross_run() {
   const made = land_change(play.rec, play.game, play.held, ask, set.world);
   if (made.err === SAVE_OK) {
     await cassettes_open(made.game, play.rec.seed, lands.sets.get(LAND_MEADOWS));   // the Meadows' creatures', wherever he is
+    away_refill({ rec: play.rec, game: made.game });
     land_show(set, made.game);
-    expedition_cross_finish(play.game, set.world, ask, made.fresh, made.opened);
+    expedition_cross_finish(play.game, set.world, ask, made.fresh, made.opened, made.missed);
   }
   play.ready = 1;
+}
+
+// A press made the game: a set-out begins an expedition on which no land but the land in play has been walked (the marks a waited end
+// kept are cleared, store/save/lands.mjs land_set_out).
+export function cross_pressed(play) {
+  for (let i = 0; i < play.game.ev_count; i++) if (play.game.ev_kind[i] === EV_SET_OUT) { land_set_out(play.rec); away_refill(play); return; }
 }

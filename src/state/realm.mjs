@@ -45,8 +45,10 @@ export function realm_revealed_start(realm, rev, cell) {
 }
 
 // The cell a new game's start map stands on first: the offered start with the home kinds nearest (data/first-start.mjs, one index per
-// seed of the set); the first of the list for a seed not in it.
-export function realm_first_cell(realm) {
+// seed of the set); the first of the list for a seed not in it. A land other than the Meadows (`slot`, its place in the atlas) offers its
+// own list and stands on its first start.
+export function realm_first_cell(realm, slot = LAND_MEADOWS) {
+  if (slot !== LAND_MEADOWS) return realm.start_cell[0];
   const at = SET_SEEDS.indexOf(realm.seed);
   const i = at >= 0 ? FIRST_START[at] : 0;
   return realm.start_cell[i < realm.start_n ? i : 0];

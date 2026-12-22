@@ -12,6 +12,7 @@ import {
 } from '../state/game.mjs';
 import { PLACE_RECS } from '../data/expedition.mjs';
 import { FEAT_MAX } from '../data/walk.mjs';
+import { CATCH_UP_MAX } from '../data/turn.mjs';
 import { night_fed_clear } from '../state/night.mjs';
 import { her_prints_clear } from '../state/her.mjs';
 import { night_wake } from './night.mjs';
@@ -60,6 +61,20 @@ function turn_borne(game) {
 function turn_marks_spent(game) {
   weather_marks_clear(game.weather);
   weather_trail_spent(game.weather);
+}
+
+// A land that was away while `missed` world turns passed (at most the last three of them, the owner's ruling) catches up as he comes into it:
+// each missed turn's stream runs over it, in the order they came, with no line told. The world turn count is what it was. The marks the
+// storm left in the land are spent by the first of them.
+export function turn_catch_up(game, missed) {
+  const now = game.trip.turn;
+  const from = missed > CATCH_UP_MAX ? CATCH_UP_MAX : missed;
+  for (let back = from; back > 0; back--) {
+    game.trip.turn = now - back;
+    turn_stream_run(game, news_new());
+    weather_marks_clear(game.weather);
+  }
+  game.trip.turn = now;
 }
 
 // The night passes with no place under him (a set-out in the night's light; the reference's night end, worldTurnQuick): the creatures

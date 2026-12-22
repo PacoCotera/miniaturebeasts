@@ -10,14 +10,22 @@ import { tile_set } from '../parity/set-files.mjs';
 import { SET_LAND_DIR } from './data/sets.mjs';
 import { expedition_press, expedition_start, expedition_cross_finish } from './rules/expedition.mjs';
 import { resume_open } from './rules/resume.mjs';
-import { land_change } from './main-change.mjs';
+import { land_change, away_fill } from './main-change.mjs';
+import { cross_pressed } from './main-cross.mjs';
+import { land_walked_now } from './store/save/lands.mjs';
+import { end_run } from './rules/end.mjs';
+import { end_places } from './state/hold.mjs';
+import { REP_WAITED } from './data/end.mjs';
+import { weather_band_set, weather_bank_set, weather_covers } from './state/weather.mjs';
+import { WD_BANK_X } from './data/weather.mjs';
+import { strike_stray_set } from './state/strike.mjs';
 import { restore_write } from './state/restore.mjs';
 import { save_new } from './store/save/record.mjs';
-import { game_new, game_set_pos, game_set_facing } from './state/game.mjs';
+import { game_new, game_set_pos, game_set_facing, game_emit } from './state/game.mjs';
 import { game_cross_clear } from './state/cross.mjs';
 import { SAVE_OK } from './data/save-limits.mjs';
 import { PHASE_PLACE, MAP_W } from './data/expedition.mjs';
-import { ACT_LEFT, ACT_RIGHT, ACT_CONFIRM, MSG_LAND_NAMED } from './data/codes.mjs';
+import { ACT_LEFT, ACT_RIGHT, ACT_CONFIRM, MSG_LAND_NAMED, EV_SET_OUT } from './data/codes.mjs';
 import { LAND_MEADOWS } from './data/hold.mjs';
 
 const BAKED = new URL('../baked/', import.meta.url).pathname;
@@ -104,4 +112,83 @@ test('west off the edge asks for the Cliffs, the change brings them in; back eas
   assert.equal(game.start_cell, flag, 'the Meadows\' flag is where he set out');
   assert.equal(rec.land_now, 0);
   assert.notEqual(game.msg_kind, MSG_LAND_NAMED, 'a land he has walked is not named again');
+});
+
+// Out into the Cliffs, as the first test does: returns { rec, game, ask } with the game standing in the Cliffs.
+function in_cliffs(meadows, cliffs) {
+  const rec = save_new();
+  rec.seed = SEED;
+  let game = walking(rec, meadows);
+  expedition_press(game, meadows, ACT_LEFT);
+  const ask = { ...game.cross };
+  const made = land_change(rec, game, meadows, ask, cliffs);
+  assert.equal(made.err, SAVE_OK);
+  game = made.game;
+  expedition_cross_finish(game, cliffs, ask, made.fresh, made.opened, made.missed);
+  return { rec, game, ask };
+}
+
+test('a set-out clears the marks of the lands walked, so a land walked before comes back new to the expedition', { skip: !have }, () => {
+  const { meadows, cliffs } = worlds();
+  const { rec, game } = in_cliffs(meadows, cliffs);
+  assert.equal(land_walked_now(rec, 0), 1, 'the Meadows were walked on this expedition');
+  // an end that waits keeps the expedition's number, so the old mark would still count
+  game_emit(game, EV_SET_OUT, HERE, 0);
+  cross_pressed({ rec, game });
+  assert.equal(land_walked_now(rec, 0), 0, 'the set-out cleared the Meadows\' mark');
+  assert.equal(land_walked_now(rec, 1), 1, 'the land in play is the one the expedition starts in');
+  assert.equal(game.away.places, 0);
+  restore_write(rec, game, cliffs);
+  const back = land_change(rec, game, cliffs, { slot: LAND_MEADOWS, cell: HERE, tile: -1, dir: 3 }, meadows);
+  assert.equal(back.err, SAVE_OK);
+  assert.equal(back.fresh, 1, 'the Meadows start their expedition fields new');
+});
+
+test('the end counts the places of every land walked on the expedition, and the tier and grounds with them', { skip: !have }, () => {
+  const { meadows, cliffs } = worlds();
+  const { rec, game } = in_cliffs(meadows, cliffs);
+  away_fill(rec, game, { get: (slot) => (slot === LAND_MEADOWS ? meadows : cliffs) });
+  assert.equal(game.away.places, 1, 'the Meadows\' place he was in');
+  assert.notEqual(game.away.grounds, 0);
+  assert.equal(end_places(game), 2, 'one place in each land');
+  end_run(game, cliffs);
+  assert.equal(game.report.places, 2);
+  assert.notEqual(game.report.kind, REP_WAITED, 'entered the Meadows too: never waited');
+});
+
+test('crossing west keeps the rain over him: the band and the bank move by the map\'s width; a waiting strike is made none', { skip: !have }, () => {
+  const { meadows, cliffs } = worlds();
+  const rec = save_new();
+  rec.seed = SEED;
+  let game = walking(rec, meadows);
+  weather_band_set(game.weather, -1, 1, 0);
+  weather_bank_set(game.weather, { x: 1.5, y: 10, dx: 0, dy: 0, at: 0 });
+  strike_stray_set(game.strike, { at: 1, scope: 0, cell: HERE, x: 5, y: 5 });
+  const over = weather_covers(game.weather, 0) ? 1 : 0;
+  assert.equal(over, 1);
+  expedition_press(game, meadows, ACT_LEFT);
+  const ask = { ...game.cross };
+  const made = land_change(rec, game, meadows, ask, cliffs);
+  game = made.game;
+  expedition_cross_finish(game, cliffs, ask, made.fresh, made.opened, made.missed);
+  assert.equal(weather_covers(game.weather, MAP_W - 1) ? 1 : 0, 1, 'the band is still over him');
+  assert.equal(game.weather.values[WD_BANK_X], 1.5 + MAP_W, 'the bank moved by the width');
+  assert.equal(game.strike.stray_on, 0, 'a strike that waited for him is made none');
+});
+
+test('a land that was away catches up at most the last three world turns', { skip: !have }, () => {
+  const { meadows, cliffs } = worlds();
+  const { rec, game } = in_cliffs(meadows, cliffs);
+  game.trip.turn += 5;   // five nights passed while he walked on
+  game_set_pos(game, game.x, 14);
+  game_set_facing(game, 3);
+  game_cross_clear(game);
+  expedition_press(game, cliffs, ACT_RIGHT);
+  const ask = { ...game.cross };
+  const made = land_change(rec, game, cliffs, ask, meadows);
+  assert.equal(made.err, SAVE_OK);
+  assert.equal(made.missed, 5, 'the land was away for five turns');
+  const turn = made.game.trip.turn;
+  expedition_cross_finish(made.game, meadows, ask, made.fresh, made.opened, made.missed);
+  assert.equal(made.game.trip.turn, turn, 'the world turn count is as it was');
 });

@@ -36,7 +36,7 @@ export function loaded_new() {
 // map the one the next set-out would lay. Render reads no rules, so main reads both and hands the draw one record.
 function band_fill(loaded, game) {
   const band = loaded.mapweather.band;
-  if (game.phase === PHASE_START) weather_band_preview(game, loaded.realm.seed, realm_first_cell(loaded.realm), band);
+  if (game.phase === PHASE_START) weather_band_preview(game, loaded.realm.seed, realm_first_cell(loaded.realm, game.trip.atlas), band);
   else weather_band_read(game.weather, band);
 }
 

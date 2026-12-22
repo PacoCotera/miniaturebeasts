@@ -64,7 +64,7 @@ export function resume_land(game, world) {
 // rec into g (a new game record) over the places of w. Returns SAVE_OK, or the code restore_load gives.
 export function resume_open(rec, game, world) {
   // before the load: who was met is named again from the seed and the order met, as the reference's load does
-  names_order(rec.seed, world.realm.name_order);
+  names_order(rec.seed, world.realm.name_order, world.slot);
   const err = restore_load(rec, game, world);
   if (err !== SAVE_OK) return err;
   fit_load(game, world);   // every place the game holds takes the fit for the sides shut now, before anything reads its set pieces

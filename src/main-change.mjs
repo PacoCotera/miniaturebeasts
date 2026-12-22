@@ -5,13 +5,15 @@
 // (store/save/lands.mjs), the game is made again from the record over the far world.
 import { SAVE_OK, SAVE_ERR_FIELD, LANDS_MAX } from './data/save-limits.mjs';
 import { SAVE_LAND } from './data/save-lands.mjs';
-import { MAP_CELLS } from './data/expedition.mjs';
 import { restore_write } from './state/restore.mjs';
 import { game_new } from './state/game.mjs';
 import { save_new } from './store/save/record.mjs';
 import { codec_unpack } from './store/save/codec.mjs';
 import { land_put_away, land_bring_in, land_walked_now } from './store/save/lands.mjs';
 import { resume_open } from './rules/resume.mjs';
+import { away_set } from './state/away.mjs';
+import { realm_start_index } from './state/realm.mjs';
+import { MAP_CELLS, REACH_MAX } from './data/expedition.mjs';
 
 // The grounds he entered on this expedition, one bit each, in the land `world` (what the end reads of a land that is away).
 export function land_grounds(game, world) {
@@ -64,16 +66,47 @@ function land_arrive(rec, ask, far, out) {
 
 // The land in play (`game` over `world`, kept in `rec`) is put away and the land of `ask.slot` brought in, standing in the cell across,
 // `far` its world. Returns { err, game, fresh, opened }: the game made again over `far` (null when err is not SAVE_OK, and nothing has
-// changed in the record), fresh 1 when the land was not walked on this expedition and opened 1 when it is new to the realm.
+// changed in the record), fresh 1 when the land was not walked on this expedition, opened 1 when it is new to the realm and missed the world turns it was away for.
 export function land_change(rec, game, world, ask, far) {
-  const out = { err: SAVE_ERR_FIELD, game: null, fresh: 0, opened: 0 };
+  const out = { err: SAVE_ERR_FIELD, game: null, fresh: 0, opened: 0, missed: 0 };
   const row = land_ready(rec, ask.slot);
   if (row < 0) return out;
   restore_write(rec, game, world);
   out.opened = row === rec.land_n ? 1 : 0;
   land_open(rec, row, ask.slot);
   out.fresh = land_walked_now(rec, row) === 0 ? 1 : 0;
+  out.missed = out.opened === 1 || rec.land_played[row] >= rec.turn ? 0 : rec.turn - rec.land_played[row];
   out.err = land_swap(rec, game, world, ask, row);
   if (out.err === SAVE_OK) land_arrive(rec, ask, far, out);
   return out;
+}
+
+// The places of the reach of a land that is away explored on this expedition, and the places its reach has: `rec` holds the land's fields,
+// `world` is the land (the reach is the realm's, the walked flags the land's).
+function land_reach(rec, world, out) {
+  const realm = world.realm;
+  const at = realm_start_index(realm, rec.exp_start);
+  if (at < 0) return;
+  out.total += realm.reach_n[at];
+  for (let k = 0; k < realm.reach_n[at]; k++) {
+    const cell = realm.reach[at * REACH_MAX + k];
+    if (world.lv[cell] !== null && rec.been[cell] !== 0 && rec.walked[cell] !== 0) out.found += 1;
+  }
+}
+
+// What the lands he left on this expedition hold for the end (state/away.mjs), from the save's list of open lands: `worlds` gives the world
+// of a land by its slot in the atlas. A land whose text is damaged or whose world is not in hand counts what its row says of its places.
+export function away_fill(rec, game, worlds) {
+  let places = 0;
+  let grounds = 0;
+  const reach = { found: 0, total: 0 };
+  for (let row = 0; row < rec.land_n; row++) {
+    if (row === rec.land_now || rec.land_away[row] === '' || land_walked_now(rec, row) === 0) continue;
+    places += rec.land_places[row];
+    grounds |= rec.land_grounds[row];
+    const world = worlds.get(rec.land_slot[row]);
+    const text = save_new();
+    if (world !== undefined && codec_unpack(rec.land_away[row], SAVE_LAND, text) === SAVE_OK) land_reach(text, world, reach);
+  }
+  away_set(game.away, places, grounds, reach.found, reach.total);
 }

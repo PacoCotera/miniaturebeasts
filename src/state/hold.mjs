@@ -395,7 +395,7 @@ export function end_can_send(game) {
 export function end_places(game) {
   let count = 0;
   for (let i = 0; i < MAP_CELLS; i++) count += game.place[i].exp_in;
-  return count;
+  return count + game.away.places;   // and the places of the lands he left on this expedition
 }
 
 export function end_hold_empty(hold) {

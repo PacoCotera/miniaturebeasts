@@ -26,11 +26,11 @@ import { realm_neighbour, realm_cell_across, realm_start_index, realm_revealed_s
 import { named_fill_start } from '../state/named.mjs';
 import { world_slot } from '../state/world.mjs';
 import { day_spend } from './day.mjs';
-import { weather_set_out, weather_start_gap } from './weather.mjs';
+import { weather_set_out, weather_start_gap, weather_cross } from './weather.mjs';
 import { GAP_NONE } from '../data/weather.mjs';
 import { map_ahead_fill } from './map-ahead.mjs';
 import { first_walk } from './first-walk.mjs';
-import { strike_set_out, strike_tick_map, strike_roll } from './strike.mjs';
+import { strike_set_out, strike_tick_map, strike_roll, strike_cross } from './strike.mjs';
 import { stones_set_out } from './stones.mjs';
 import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
 import { sight_call_reach, day_part } from '../state/night.mjs';
@@ -48,7 +48,7 @@ import { landing_of, landing_entry } from './landing.mjs';
 import { map_cross_finish, map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
 import { call_next_door } from './call-next.mjs';
 import { spawn_arrive } from './spawn.mjs';
-import { turn_arrive, turn_world_pass } from './turn.mjs';
+import { turn_arrive, turn_world_pass, turn_catch_up } from './turn.mjs';
 import { camp_find_dawn } from './prints.mjs';
 import { feed_name_sight } from './feed.mjs';
 import { follow_keep } from './follow.mjs';
@@ -67,7 +67,7 @@ export function expedition_start(game, world) {
   const realm = world.realm;
   trip_set_seed(game.trip, realm.seed);
   game_set_phase(game, PHASE_START);
-  let first = realm_first_cell(realm);
+  let first = realm_first_cell(realm, world.slot);
   if (world_slot(world, first) < 0) {
     first = realm.start_cell[0];
     for (let i = 0; i < realm.start_n; i++) if (world_slot(world, realm.start_cell[i]) >= 0) { first = realm.start_cell[i]; break; }
@@ -164,7 +164,7 @@ function set_out(game, world) {
   game_exp_in_clear(game);   // and the places entered (the reference's ex.entered is made new)
   game_rain_on_clear(game);   // and the rain each place last had (its live entry is made new)
   game_trod_clear(game);   // and the line he treads (not kept between expeditions: the proposal's 2.2)
-  weather_set_out(game, realm.seed, realm_first_cell(realm));   // the band and the bank of this expedition
+  weather_set_out(game, realm.seed, realm_first_cell(realm, world.slot));   // the band and the bank of this expedition
   strike_set_out(game);   // no strike waits, no hit, no stone struck
   stones_set_out(game, world);   // the warm stones of the places in reach (rules/stones.mjs)
   once_spend(game.once, ONCE_MET + TILE_FLAG);   // the flag joins the Probe (the reference's meet('flag') :1737)
@@ -272,11 +272,14 @@ function cross_step(game, world, ask) {
 // The land has been changed (main-change.mjs): `game` stands in the land beyond, in the cell across, its fields as the
 // save keeps them. The step is finished as any crossing, the cost in the light of the place he comes to. A land new to the
 // expedition (`fresh` 1) has its reach named from where he came in; one that joined the list of open lands (`opened` 1) is
-// named. `ask` is game.cross as the rules made it, copied before the change.
-export function expedition_cross_finish(game, world, ask, fresh, opened) {
+// named; the land was away for `missed` world turns. `ask` is game.cross as the rules made it, copied before the change.
+export function expedition_cross_finish(game, world, ask, fresh, opened, missed = 0) {
   game_cross_clear(game);
+  if (missed > 0) turn_catch_up(game, missed);   // the world turns the land was away for, at most the last three, no lines
   if (fresh === 1) named_fill_start(game, world.realm);
   game_set_last_dir(game, ask.dir);
+  weather_cross(game, ask.dir);   // the rain over him is the rain over him on the far side
+  strike_cross(game);   // a strike that waited for him is made none
   if (ask.tile < 0) map_cross_finish(game, world, ask);
   else cross_step(game, world, ask);
   if (opened === 1) game_set_msg(game, MSG_LAND_NAMED, world.slot, 0);   // the land is named the first time he stands in it
@@ -288,7 +291,7 @@ export function expedition_status(out, game, world) {
   out.phase = game.phase;
   out.cell = game.phase === PHASE_START ? game.cursor : game.cell;
   out.dark = game.phase === PHASE_MAP ? game.strike.dark : 0;   // the start map is before any expedition; a place's fill sets its own
-  out.storm = game.phase === PHASE_START ? weather_start_gap(game, world.realm.seed, realm_first_cell(world.realm), game.cursor) : GAP_NONE;
+  out.storm = game.phase === PHASE_START ? weather_start_gap(game, world.realm.seed, realm_first_cell(world.realm, world.slot), game.cursor) : GAP_NONE;
   if (game.phase === PHASE_PLACE) {
     status_fill(out, game, world.lv[game.slot], world);
     out.phase = game.phase;

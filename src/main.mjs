@@ -64,7 +64,7 @@ import {
 import { corner_build, corner_paint } from './main-corner.mjs';
 import { screen_press, PRESS_NEW_WORLD } from './main-keys.mjs';
 import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
-import { cross_begin, cross_ahead, cross_gaps, cross_run } from './main-cross.mjs';
+import { cross_begin, cross_ahead, cross_gaps, cross_run, cross_pressed } from './main-cross.mjs';
 import {
   hud_images, day_images, cover_image, face_images, load_files, sets_fetch, cassettes_open, land_first, build_read, cond_images, card_icons,
   load_failure, load_why, load_stopped,
@@ -222,6 +222,7 @@ function press_run(action) {
   wipe_before(play.game);
   if (screen_press(play.game, play.held, loaded.realm, action) === PRESS_NEW_WORLD) { menu_new_world(); return; }
   if (play.game.cross.slot >= 0) { cross_run().then(game_changed); return; }   // a step into the land beyond the map's edge
+  cross_pressed(play);
   wipe_after(play.game, platform_now(), 1 - platform_reduced_motion());
   fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());
   const up = screen_up();
