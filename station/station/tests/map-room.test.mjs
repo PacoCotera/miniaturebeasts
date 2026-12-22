@@ -47,7 +47,8 @@ function host({ docked = true } = {}) {
   const st = S.freshSt("w1", 3, 1_000_000);
   S.normalize(st);
   st.dock.docked = docked;
-  const ui = { screen: "bench", answer: false, bench: { f: "switch", install: false }, home: { f: "room" }, map: { cursor: -1, whole: false, col: -1, row: -1, asked: "", pane: null, pick: null } };
+  const map = { cursor: -1, whole: false, col: -1, row: -1, asked: "", pane: null };
+  const ui = { screen: "bench", answer: false, bench: { f: "switch", install: false }, home: { f: "room" }, map };
   const h = { st, sv: { v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], with: null, tier: 1, shield: 3 }, settings: { ...S.DEFAULT_SETTINGS }, ui, specs: { bench: J("bench.json") }, now: () => 0 };
   Object.assign(h, { say: () => {}, goto: (s) => { ui.screen = s; }, play: () => {}, at: () => {}, save: () => {}, motion: () => false });
   return h;
@@ -86,7 +87,8 @@ test("the door on the bench opens the room only while the Companion is docked", 
   const h = host();
   dispatch(h, { screen: "bench", target: "door", verb: "confirm" });
   assert.equal(h.ui.screen, "map");
-  assert.deepEqual(h.ui.map, { cursor: -1, whole: false, col: -1, row: -1, asked: "", pane: null, pick: null }, "a fresh look: no cursor, no window yet");
+  const fresh = { cursor: -1, whole: false, col: -1, row: -1, asked: "", pane: null };
+  assert.deepEqual(h.ui.map, fresh, "a fresh look: no cursor, no window yet");
 });
 
 test("← returns to the bench with the ring on the door", () => {
@@ -110,8 +112,10 @@ test("the pad: the first press shows the cursor in the middle of the window, the
   for (let i = 0; i < 6; i++) dispatch(h, { screen: "map", target: "pane", verb: "step:right" });
   assert.equal(h.ui.map.cursor, cell(15, 10), "the land's last column");
   assert.deepEqual([h.ui.map.col, h.ui.map.row], [2, 6], "the window scrolled to keep it");
+  const kept = JSON.stringify([h.sv, h.st, h.ui.map]);
   dispatch(h, { screen: "map", target: "pane", verb: "confirm" });
-  assert.equal(h.ui.map.pick, null, "✓ before the pane is drawn has no place to set anything on");
+  assert.equal(JSON.stringify([h.sv, h.st, h.ui.map]), kept, "✓ in the room changes nothing: no mark and no target is set here");
+  assert.equal(h.ui.screen, "map");
 });
 
 test("Call on the room shows the whole land and back, and the key tags stay away; on every other screen Call is as it was", () => {
@@ -137,7 +141,7 @@ async function paneCame(ui, doc) {
 test("the first ask places the window round the last set-out and the view gives the trip's count; after the cursor moves, the Companion's card", async () => {
   const { text, cells } = await save_made((c) => [[c[0], 4, 4, 9, 9]]);
   const doc = dock_doc(text);
-  const ui = { cursor: -1, whole: false, col: -1, row: -1, asked: "", pane: null, pick: null };
+  const ui = { cursor: -1, whole: false, col: -1, row: -1, asked: "", pane: null };
   await paneCame(ui, doc);
   assert.deepEqual([ui.col, ui.row], [window_around(cells[0]).col, window_around(cells[0]).row], "round the last set-out");
   const first = mapBuild({ ui, pane: ui.pane }, spec);
@@ -170,7 +174,7 @@ test("the first ask places the window round the last set-out and the view gives 
 
 test("a place that carries one of his marks names the mark on its card", async () => {
   const { text, cells } = await save_made((c) => [[c[0], 4, 4, 9, 9]]);
-  const doc = dock_doc(text), ui = { cursor: cells[0], whole: false, col: -1, row: -1, asked: "", pane: null, pick: null };
+  const doc = dock_doc(text), ui = { cursor: cells[0], whole: false, col: -1, row: -1, asked: "", pane: null };
   await paneCame(ui, doc);
   const marks = ui.pane.input.made.game.own_marks;
   const cardLines = () => mapBuild({ ui, pane: ui.pane }, spec).props.regions.card.lines;
@@ -182,7 +186,7 @@ test("a place that carries one of his marks names the mark on its card", async (
 test("the whole land is its own picture and the bottom line says Call comes closer", async () => {
   const { text } = await save_made((c) => [[c[0], 4, 4, 9, 9]]);
   const doc = dock_doc(text);
-  const ui = { cursor: -1, whole: false, col: -1, row: -1, asked: "", pane: null, pick: null };
+  const ui = { cursor: -1, whole: false, col: -1, row: -1, asked: "", pane: null };
   await paneCame(ui, doc);
   const home = ui.pane.id;
   ui.whole = true;
@@ -194,7 +198,7 @@ test("the whole land is its own picture and the bottom line says Call comes clos
 });
 
 test("a room whose picture has not come has no picture and no card lines, and still validates", () => {
-  const body = mapBuild({ ui: { whole: false, cursor: -1, pick: null }, pane: null }, spec);
+  const body = mapBuild({ ui: { whole: false, cursor: -1 }, pane: null }, spec);
   assert.deepEqual(validate(body.props, schema), []);
   assert.equal(body.props.regions.pane.picture, "");
   assert.deepEqual(body.requests, []);

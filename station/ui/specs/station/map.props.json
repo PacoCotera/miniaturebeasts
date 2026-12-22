@@ -18,9 +18,7 @@
      "properties": {
       "kicker": {"type": "string", "minLength": 1},
       "title": {"type": "string"},
-      "lines": {"type": "array", "maxItems": 10, "items": {"type": "string", "minLength": 1}},
-      "picture": {"type": "string", "minLength": 1},
-      "glyphs": {"type": "array", "maxItems": 10, "items": {"type": "integer", "minimum": 0, "maximum": 3}}
+      "lines": {"type": "array", "maxItems": 10, "items": {"type": "string", "minLength": 1}}
      }
     }
    }

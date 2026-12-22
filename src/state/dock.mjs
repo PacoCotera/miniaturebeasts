@@ -16,7 +16,6 @@ import {
   DOCK_VER, TRIP_MAX, REQ_MAX, RET_MAX, PEND_MAX, REFUSED_MAX, NAME_MAX, TIER_SHIELD, CARE_NO_GROWN, CARE_NO_MEM,
 } from '../data/dock.mjs';
 import { bay_new, bay_copy } from './bay.mjs';
-import { MARKS_MAX } from '../data/map.mjs';
 
 const NAME_ROW = NAME_MAX + 1;
 
@@ -425,13 +424,5 @@ export function dock_in_new() {
     ret_dv: new Uint8Array(RET_MAX),
     ret_cell: new Int16Array(RET_MAX),
     ret_shed: new Uint16Array(RET_MAX),
-    plan_marks: 0,                // plan: what he set at home in this dock. 1 when it sets his marks
-    plan_marks_n: 0,
-    plan_marks_cell: new Int16Array(MARKS_MAX),
-    plan_marks_x: new Uint8Array(MARKS_MAX),
-    plan_marks_y: new Uint8Array(MARKS_MAX),
-    plan_marks_shape: new Uint8Array(MARKS_MAX),
-    plan_target_set: 0,           // 1 when the plan sets or clears the target
-    plan_target: -1,              // the realm cell, -1 to clear
   };
 }

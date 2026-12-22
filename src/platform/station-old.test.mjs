@@ -9,7 +9,8 @@ import { dirname, join } from 'node:path';
 import { station_open, station_offer, station_poll, station_keys, OLD_WROTE, OLD_HELD_NEWER, OLD_HELD_BROKEN, OLD_FAILED, OLD_BAD_OUT } from './station-old.mjs';
 import { station_doc_make } from './station-old-out.mjs';
 import { dock_offer, dock_take, dock_seat, dock_lift } from '../rules/dock.mjs';
-import { game_new } from '../state/game.mjs';
+import { game_new, game_set_target } from '../state/game.mjs';
+import { own_marks_put } from '../state/own-marks.mjs';
 import { dock_out_new, dock_in_new } from '../state/dock.mjs';
 import { bay_seal, trip_set_seed, trip_met_add } from '../state/bay.mjs';
 import {
@@ -163,6 +164,27 @@ test('the crates leave the Bay once, and a record read twice or applied twice ch
   station_offer(setup.ad, setup.out, SAVE);
   assert.equal(JSON.parse(setup.store.getItem(setup.key)).bay.length, 0);
   assert.equal(JSON.parse(setup.store.getItem(setup.key)).dockSeen, 1);
+});
+
+test('a plan an old Station left in the file is not read: the lift keeps the target and the marks the walk set', PIN_OPTIONS, () => {
+  const setup = ready();
+  game_set_target(setup.g, 33);
+  own_marks_put(setup.g.own_marks, 5, 2, 3, 1);
+  dock_seat(setup.g);
+  dock_offer(setup.g, setup.out);
+  station_offer(setup.ad, setup.out, SAVE);
+  station_acts(setup, (st, doc) => pin.dockKey(st, doc, undefined, NOW));
+  station_poll(setup.ad, setup.inn);
+  dock_take(setup.g, setup.inn);
+  dock_lift(setup.g);
+  station_acts(setup, (st, doc) => {
+    pin.dockKey(st, doc, undefined, NOW + 1000);
+    st.plan = { dockN: st.dockN, target: -1, marks: [] };
+  });
+  assert.equal(station_poll(setup.ad, setup.inn), 1);
+  dock_take(setup.g, setup.inn);
+  assert.equal(setup.g.target, 33, 'the target set on the walk stays');
+  assert.equal(setup.g.own_marks.count, 1, 'and his mark');
 });
 
 test('an old dock count changes nothing but the crates the Station took', PIN_OPTIONS, () => {

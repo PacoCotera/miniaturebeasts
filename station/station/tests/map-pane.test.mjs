@@ -1,6 +1,6 @@
 // The Station's map pane (map-pane.mjs), on the real land of one seed: the dock carries the Companion's save through the shared file, the
-// Station decodes it with the Companion's codec and applies this dock's plan to its copy without writing it back, keeps what the save
-// showed at the lift, and registers the pane's picture by id, dropping the one before. The draw time is printed.
+// Station decodes it with the Companion's codec and reads the target and marks the walk set, without writing anything back,
+// keeps what the save showed at the lift, and registers the pane's picture by id, dropping the one before. The draw time is printed.
 //   node --test station/station/tests/map-pane.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -10,8 +10,7 @@ const { map_pane_game, map_pane_keep, map_pane_seen_read, map_pane_before } = pa
 const { map_pane_request, map_pane_picture } = pane;
 const P = await import("../src/pictures.mjs");
 const { asset } = await import("../../ui/assets.mjs");
-const { files, save_made, dock_doc } = await import("./fixtures/map-doc.mjs");
-const { station_plan_mark, station_plan_target } = await import("../../../src/platform/station-old-plan.mjs");
+const { files, save_made, dock_doc, with_walk } = await import("./fixtures/map-doc.mjs");
 const { MAPPANE_LEVEL, MAPPANE_LEVEL_WHOLE, MAPPANE_W, MAPPANE_H } = await import("../../../src/render/mappane.mjs");
 const { MARK_DISC } = await import("../../../src/data/map.mjs");
 const { MAPFILE_CELLS_W } = await import("../../../src/data/mapfile.mjs");
@@ -27,21 +26,18 @@ test("the dock carries the save: the Station decodes the same game from the shar
   assert.equal(game.start_cell, cells[0], "the copy stands at the last set-out for the reach square");
 });
 
-test("the plan is applied to the Station's copy, and the copy is never written back", async () => {
+test("the target and the mark the walk set are on the Station's copy, and the copy is never written back", async () => {
   const { text, cells } = await save_made((c) => [[c[0], 4, 4, 9, 9]]);
-  const doc = dock_doc(text);
-  const base = await map_pane_game(files, doc);
-  assert.equal(base.game.own_marks.count, 0);
-  const marks = base.game.own_marks;
-  assert.equal(station_plan_mark(doc, marks, { cell: cells[0], x: 5, y: 6, shape: MARK_DISC }), 1);
-  assert.equal(station_plan_target(doc, cells[0] + 1), 1);
+  const walked = with_walk(text, cells[0] + 1, [{ cell: cells[0], x: 5, y: 6, shape: MARK_DISC }]);
+  const doc = dock_doc(walked);
   const before = JSON.stringify(doc);
-  const planned = await map_pane_game(files, doc);
-  assert.equal(planned.game.own_marks.count, 1, "his mark is on the copy");
-  assert.equal(planned.game.own_marks.cell[0], cells[0]);
-  assert.equal(planned.game.target, cells[0] + 1, "and his target");
-  assert.equal(JSON.stringify(doc), before, "the shared file is as it was: the Companion takes the plan at lift");
-  assert.equal(doc.save, text, "the save in it is not touched");
+  const made = await map_pane_game(files, doc);
+  assert.equal(made.game.own_marks.count, 1, "his mark is on the copy");
+  assert.equal(made.game.own_marks.cell[0], cells[0]);
+  assert.equal(made.game.target, cells[0] + 1, "and his target");
+  assert.equal(JSON.stringify(doc), before, "the shared file is as it was");
+  assert.equal(doc.save, walked, "the save in it is not touched");
+  assert.equal(doc.st.plan, undefined, "the Station writes no plan");
 });
 
 test("the seen record kept at lift is what the docked save showed, and a bad record is none", async () => {
@@ -123,11 +119,9 @@ test("a target on a surveyed place the dock has not been in has a way from the l
   let reached = 0;
   for (const near of sides) {
     const { text } = await save_made((c) => [[near, 4, 4, 9, 9]]);
-    const doc = dock_doc(text);
-    const held = await map_pane_game(files, doc);
+    const held = await map_pane_game(files, dock_doc(text));
     assert.equal(held.game.been[near], 0, "he has not been in the surveyed place");
-    station_plan_target(doc, near);
-    const made = await map_pane_game(files, doc);
+    const made = await map_pane_game(files, dock_doc(with_walk(text, near)));
     assert.notEqual(made.land.world.lv[near], null, "its level is read for the way");
     if (map_way_crossings(made.game, made.game.last_start, near) === 1) reached++;
   }
@@ -193,14 +187,12 @@ test("the room's way and price to a target are the Companion's own, docked mid-t
     [PHASE_SEALED, (g, s) => s, mid, []],
   ]) {
     const saved = await docked_save(phase, standing, walked, []);
-    const doc = dock_doc(saved.text);
-    station_plan_target(doc, target);
+    const doc = dock_doc(with_walk(saved.text, target));
     const made = await map_pane_game(files, doc);
     // the Companion's own: the same record read as it reads it, set out again from the last start where the trip was ended
     const own = game_new();
     assert.equal(restore_load(codec_read(saved.text).record, own, made.land.world), 0);
     if (phase === PHASE_SEALED) { game_set_out(own, own.last_start, own.range); own.cell = own.last_start; }
-    station_plan_target(doc, target);
     const ours = new Int16Array(MAP_CELLS);
     const theirs = new Int16Array(MAP_CELLS);
     own.target = target;
