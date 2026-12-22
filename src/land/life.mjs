@@ -77,7 +77,8 @@ export function land_life_kinds(biome, home, v, K) {
 // The record land_life_kinds writes, made once.
 export function land_kinds_new() {
   return {
-    n: 0, sp: new Int8Array(KPB), hab: new Uint8Array(KPB), nest: new Uint8Array(KPB), apart: new Uint8Array(KPB), share: new Uint8Array(KPB), share_rock: new Uint8Array(KPB),
+    n: 0, sp: new Int8Array(KPB), hab: new Uint8Array(KPB), nest: new Uint8Array(KPB), apart: new Uint8Array(KPB),
+    share: new Uint8Array(KPB), share_rock: new Uint8Array(KPB),
   };
 }
 
@@ -129,6 +130,12 @@ function is_spawn(G, c) {
   return false;
 }
 
+// The share of the cells a kind lives on that it takes: its own on rock ground, else its share of the land (the draw is the same).
+function left_out(G, base, K, i, share, id, c) {
+  const part = G.land[c] === L_ROCK ? K.share_rock[i] : share;
+  return part < 100 && pct(base, 'share', id, c) >= part;
+}
+
 // The first draw of the herds, cell by cell: a spawn cell holds four to six at 70 in
 // 100; any other cell holds a herd of four to eight at 15 in 100, one or two more at 35.
 function populate(G, base, K, i, L) {
@@ -140,8 +147,7 @@ function populate(G, base, K, i, L) {
   const own = keeps_own(G, hab, apart);
   for (let c = 0; c < NC; c++) {
     if (!lives(G, hab, own, apart, c)) continue;
-    const part = G.land[c] === L_ROCK ? K.share_rock[i] : share;
-    if (part < 100 && pct(base, 'share', id, c) >= part) continue;
+    if (left_out(G, base, K, i, share, id, c)) continue;
     if (is_spawn(G, c)) {
       if (pct(base, 'spawn5', id, c) < SPAWN_CHANCE) cells[c] = 4 + (pct(base, 'pn5', id, c) % 3);
       continue;
