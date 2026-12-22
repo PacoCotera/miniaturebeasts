@@ -19,7 +19,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 export function land_beside_of(base, seed) {
   return SIDE_STEP.map(([dx, dy]) => {
     const slot = [HOME_SLOT[0] + dx, HOME_SLOT[1] + dy];
-    if (slot.some((n) => n < 0 || n >= ATLAS)) return LAND_NONE;
+    if (slot.some((at) => at < 0 || at >= ATLAS)) return LAND_NONE;
     return existsSync(land_dir(base, seed, slot) + '/manifest.bin') ? LAND_BAKED + region_index(slot) : LAND_UNBAKED;
   });
 }
@@ -40,6 +40,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   ];
   writeFileSync(root + 'src/data/land-beside.mjs', out.join('\n'));
   const count = [0, 0, 0];
-  for (const sides of all) for (const v of sides) count[Math.min(v, LAND_BAKED)]++;
+  for (const sides of all) for (const side of sides) count[Math.min(side, LAND_BAKED)]++;
   console.log('sides: none ' + count[0] + ', not baked ' + count[1] + ', baked ' + count[2] + ' (of ' + all.length * 4 + ')');
 }
