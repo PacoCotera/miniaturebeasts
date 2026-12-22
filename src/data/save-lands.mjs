@@ -70,6 +70,7 @@ export const SAVE_LAND_DAY = [
 // The land's, made new by a set-out for the land in play only.
 export const SAVE_LAND_EXP = [
   'pl_calls', 'pl_exp_in', 'pl_last_in', 'pl_rain_on', 'exp_start', 'reach_count', 'reach', 'wx_trail', 'sk_ms_on', 'sk_ms_cell',
+  'dg_count', 'dg_cell', 'dg_kind', 'dg_x', 'dg_y',
   'sk_ms_at', 'sk_ps_count', 'sk_ps_cell', 'sk_ps_x', 'sk_ps_y', 'sk_ps_at', 'sk_ps_peak', 'ss_count', 'ss_cell', 'ss_n', 'wm_count',
   'wm_cell', 'wm_id', 'trod_rows', 'target_cell', 'target_who',
 ];

@@ -57,7 +57,7 @@ export const WCR_SP_MASK = 31;
 
 // What follows "the Loika" (one) and "two Loikas" (several), by WCR_* up to WCR_GONE.
 export const WORD_WCR_VERB = [
-  ['comes into view', 'come into view'], ['finished its meal', 'finished their meals'], ['is eating', 'are eating'],
+  ['comes into view', 'come into view'], ['finished her meal', 'finished their meals'], ['is eating', 'are eating'],
   ['heads for the fruit', 'head for the fruit'], ['runs off', 'run off'], ['heads for cover', 'head for cover'],
   ['settles a little more', 'settle a little more'], ['wanders', 'wander'], ['ducks into a hole', 'duck into holes'],
   ['moves out of sight', 'move out of sight'],
@@ -71,7 +71,7 @@ export const WORD_WCR_ROUTINE = [
   ['lumbers about again', 'lumber about again'], ['pushes on again', 'push on again'],
   ['strides about again', 'stride about again'], ['is at play again', 'are at play again'],
   ['plods on again', 'plod on again'], ['flutters about again', 'flutter about again'],
-  ['picks its way about again', 'pick their way about again'], ['slides along again', 'slide along again'],
+  ['picks her way about again', 'pick their way about again'], ['slides along again', 'slide along again'],
   ['walks on again', 'walk on again'], ['floats about again', 'float about again'],
   ['sways along again', 'sway along again'], ['glides about again', 'glide about again'],
   ['hops about again', 'hop about again'], ['rambles about again', 'ramble about again'],

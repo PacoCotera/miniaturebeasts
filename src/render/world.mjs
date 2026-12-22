@@ -17,6 +17,7 @@ import {
 import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
 import { wild_marks_draw } from './wild-marks.mjs';
+import { holes_draw } from './holes.mjs';
 import { ember_pick, ember_blit, creature_lut } from './ember.mjs';
 import { ground_draw } from './ground.mjs';
 import { world_ground_draw } from './world-ground.mjs';
@@ -292,7 +293,8 @@ function extra_pieces(sc) {
 }
 
 // The strike marks and her prints, ground decals: after the ground and its light, before every sprite.
-function marks_draw(port, sc) {
+function marks_draw(port, art, sc) {
+  holes_draw(port, art, sc, find_seen);
   if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
     if (piece_in_sight(sc, feature_i, 1) === 1) mark_draw(port, sc.pieces_art, sc, feature_i);
@@ -479,7 +481,7 @@ export function world_draw(port, world, set, art, sc) {
   world_ground_draw(port, world, set, sc);
   light_lamp(port, light, cut.cx, cut.cy);
   ring_draw(port, sc, cut.cx, cut.cy);
-  marks_draw(port, sc);
+  marks_draw(port, art, sc);
   sprites_draw(port, world, set, art, sc);
   crowns_draw(port, world, set, sc);
   over_draw(port, art, sc);

@@ -2,10 +2,10 @@
 // runs its kind's own distance (data/species.mjs SP_FLEE, a run covers one tile more), two tiles an action at most, and then stops and
 // watches. Each step goes to the neighbour that is further from him, by the larger of the two differences first and the walking distance
 // second, and never leaves the view round him. Writes only through state/ (game_cr_*).
-// A kind that dives (SPF_DIVES) goes into a hole near by when it can instead (rules/dive.mjs).
+// A kind that dives (SPF_DIVES) goes into a hole near by when it can instead; a kind that digs (SPF_DIGS) digs its own (rules/dive.mjs).
 import { NO_FLIGHT, ST_FLEE, ST_WATCH, WATCH_T, FLEE_PACE } from '../data/creatures.mjs';
 import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
-import { SP_FLEE, SP_FLAGS, SPF_DIVES, SP_AZKON, SP_UNTUVA } from '../data/species.mjs';
+import { SP_FLEE, SP_FLAGS, SPF_DIVES, SPF_DIGS, SP_AZKON, SP_UNTUVA } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_cr_state, game_cr_flight, game_cr_slide, game_cr_face } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
@@ -34,7 +34,7 @@ export function flight_start(game, level, i) {
     game_cr_state(game, i, ST_WATCH, WATCH_T);
     return;
   }
-  if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_DIVES) !== 0 && dive_start(game, level, i) === 1) return;
+  if ((SP_FLAGS[game_here(game).cr_sp[i]] & (SPF_DIVES | SPF_DIGS)) !== 0 && dive_start(game, level, i) === 1) return;
   const run = SP_FLEE[game_here(game).cr_sp[i]] + 1;
   game_cr_state(game, i, ST_FLEE, Math.ceil(run / 2));
   game_cr_flight(game, i, run);

@@ -15,7 +15,8 @@ import { FEAT_HOLE } from '../data/pieces.mjs';
 import { SP_FLEE } from '../data/species.mjs';
 
 const TUIKIS = 1;
-const SHY = 7;   // a kind that runs, with the Untuva's old row (walking range 3, creeping 1, flees 1)
+const SHY = 3;   // a kind that runs and neither dives nor digs
+const RUPAR = 7;   // a kind that digs its own hole
 const key = (x, y) => y * TILE_KEY + x;
 
 // A 20 x 11 place with a hole at each of the tiles named, in that order; him two tiles from the left edge.

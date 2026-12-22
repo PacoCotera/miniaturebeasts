@@ -7,14 +7,16 @@
 // Loikas never notice (no ease or hearing), so a Loika in sight does not change the word, as it does not in the reference until she has.
 import {
   CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, CHECK_FACE_STONE, CHECK_FACE_MARK, CHECK_FACE_BEAT, CHECK_TURN, CHECK_WAY_BACK,
-  CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER, CHECK_PUT_DOWN, CHECK_PRESS_DIM, MSG_PRESS_BUMP,
+  CHECK_HOLE_TURF, CHECK_HOLE_ROCK, CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER, CHECK_PUT_DOWN, CHECK_PRESS_DIM, MSG_PRESS_BUMP,
   MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
 } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
-import { FRUIT_PLACE_MAX } from '../data/hold.mjs';
+import { FRUIT_PLACE_MAX, GROUND_ROCK } from '../data/hold.mjs';
+import { DUG_HOLE } from '../data/dug.mjs';
 import { DIR_DX, DIR_DY, T_DEEP, T_WADE, T_SCREE, T_BANK, T_TRUNK } from '../data/walk.mjs';
 import { game_set_facing, game_here, game_set_msg, game_press_start } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
+import { dug_at } from '../state/dug.mjs';
 import { level_kind, level_walks, level_piece_at } from '../state/level.mjs';
 import { seen_is_seen, seen_next_door } from './seen.mjs';
 import { wait_light } from './wait.mjs';
@@ -189,6 +191,9 @@ export function idle_check(game, world, lv, fx, fy) {
   const soft = soft_check(lv, fx, fy);
   if (soft !== CHECK_NONE) return soft;   // mud, scree and a bank say what they need whatever is in the hand
   if (game.carry) return fruit_check(game, lv, fx, fy);
+  if (hole_left(game, game.x, game.y) === 1 || hole_left(game, fx, fy) === 1) {
+    return lv.ground === GROUND_ROCK ? CHECK_HOLE_ROCK : CHECK_HOLE_TURF;
+  }
   if (!front_plain(game, lv, fx, fy)) return CHECK_NONE;
   // the creature he faces comes first; what lies beside him is read by turning to it
   if (creature_faced(game, fx, fy)) return CHECK_STILL;
@@ -198,6 +203,9 @@ export function idle_check(game, world, lv, fx, fy) {
   }
   return CHECK_STILL;
 }
+
+// Does a hole a Rupar left lie on tile (x, y) of this place?
+const hole_left = (game, x, y) => (dug_at(game.dug, DUG_HOLE, game.cell, x, y) >= 0 ? 1 : 0);
 
 // The check of the thing the last target_next chose to face.
 function target_check() {
@@ -237,6 +245,7 @@ export function idle_confirm(game, lv, action, places = null) {
   else if (is_face_action(action)) idle_face(game);
   else if (action === CHECK_NEEDS_RAMBLER || action === CHECK_NEEDS_DIGGER) idle_soft_say(game, lv);
   else if (action === CHECK_PRESS_DIM) idle_press_bump(game);
+  else if (action === CHECK_HOLE_TURF || action === CHECK_HOLE_ROCK) game_press_start(game);   // the label's words; nothing is spent
   else return 0;
   return 1;
 }

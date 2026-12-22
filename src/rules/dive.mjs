@@ -5,13 +5,17 @@
 // The hole it goes for is kept as a tile (y * TILE_KEY + x) in cr_fid, as a creature going for fruit keeps the fruit's id there: a
 // creature does one or the other. Writes only through state/ (game_cr_*).
 import {
-  TILE_KEY, NO_HOLE, ST_FLEE, ST_IDLE, ST_DIVE, ST_HIDDEN, NO_FLIGHT, DIVE_RANGE, DIVE_PACE, HIDE_T, HIDE_T_RAIN,
+  TILE_KEY, NO_HOLE, ST_FLEE, ST_IDLE, ST_DIVE, ST_HIDDEN, NO_FLIGHT, DIVE_RANGE, DIVE_PACE, HIDE_T, HIDE_T_RAIN, DIG_HIDE_T,
+  DIG_HIDE_T_RAIN, DIG_STAY_NEAR,
 } from '../data/creatures.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { FEAT_HOLE } from '../data/pieces.mjs';
+import { DUG_HOLE } from '../data/dug.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_cr_state, game_cr_fid, game_cr_flight, game_cr_slide, game_cr_hide, game_cr_wet } from '../state/creature-turn.mjs';
 import { cr_manhattan, cr_step_toward } from './cr-step.mjs';
+import { cheb } from './cheb.mjs';
+import { digs, dig_hole } from './dig.mjs';
 import { free_around } from './stand.mjs';
 import { sites_rim_refuses } from './sites.mjs';
 
@@ -23,33 +27,70 @@ function hole_held(place, x, y) {
   return 0;
 }
 
+// The tile (y * TILE_KEY + x) of piece `at` of the place's list when it is a hole, else NO_HOLE.
+function piece_hole(level, at) {
+  return level.feat_kind[at] === FEAT_HOLE ? level.feat_y[at] * TILE_KEY + level.feat_x[at] : NO_HOLE;
+}
+
+// The tile of the hole of the place that entry `own` of what a Rupar left (g.dug) is, else NO_HOLE.
+function left_hole(game, own) {
+  const dug = game.dug;
+  return dug.kind[own] === DUG_HOLE && dug.cell[own] === game.cell ? dug.y[own] * TILE_KEY + dug.x[own] : NO_HOLE;
+}
+
+// Hole `at` of the place's pieces and then of what a Rupar left, as a tile, or NO_HOLE.
+const hole_tile = (game, level, at) => (at < level.feat_n ? piece_hole(level, at) : left_hole(game, at - level.feat_n));
+
 // The nearest free hole to creature i within `range` tiles walking distance, as a tile (y * TILE_KEY + x), or NO_HOLE; of two as near
-// the first in the place's list wins.
+// the first wins: the place's own holes, then the ones a Rupar left.
 export function hole_nearest(game, level, i, range) {
   const place = game_here(game);
   let best = NO_HOLE;
   let best_dist = range + 1;
-  for (let feature = 0; feature < level.feat_n; feature++) {
-    if (level.feat_kind[feature] !== FEAT_HOLE) continue;
-    const x = level.feat_x[feature];
-    const y = level.feat_y[feature];
+  for (let at = 0; at < level.feat_n + game.dug.count; at++) {
+    const tile = hole_tile(game, level, at);
+    if (tile === NO_HOLE) continue;
+    const x = tile % TILE_KEY;
+    const y = (tile / TILE_KEY) | 0;
     const dist = cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);
     if (dist < best_dist && hole_held(place, x, y) === 0) {
       best_dist = dist;
-      best = y * TILE_KEY + x;
+      best = tile;
     }
   }
   return best;
 }
 
-// A diver startled outside a cave dives into the nearest free hole. Returns 1 when it dives; 0 when it is in a cave or no hole is free,
-// and it runs as any kind does. It keeps its timer and its tiles of flight, as the reference's dive does.
-export function dive_start(game, level, i) {
-  if (level.ground === GROUND_CAVE) return 0;
-  const hole = hole_nearest(game, level, i, DIVE_RANGE);
-  if (hole === NO_HOLE) return 0;
+// Where creature i stands, as a tile (y * TILE_KEY + x).
+const here_tile = (game, i) => game_here(game).cr_y[i] * TILE_KEY + game_here(game).cr_x[i];
+
+// The actions creature i hides in a hole: a digger's own numbers, in rain the rain's.
+function hide_time(game, i, raining) {
+  if (digs(game, i) === 1) return raining === 1 ? DIG_HIDE_T_RAIN : DIG_HIDE_T;
+  return raining === 1 ? HIDE_T_RAIN : HIDE_T;
+}
+
+// It goes for `hole` (a tile): it keeps its timer and its tiles of flight, as the reference's dive does.
+function dive_into(game, i, hole) {
   game_cr_state(game, i, ST_DIVE, game_here(game).cr_t[i]);
   game_cr_fid(game, i, hole);
+}
+
+// A diver startled outside a cave dives into the nearest free hole, a digger into her own where she stands when none is near. Returns 1
+// when it dives; 0 when it is in a cave or no hole is free or can be made, and it runs as any kind does.
+export function dive_start(game, level, i) {
+  if (level.ground === GROUND_CAVE) return 0;
+  let hole = hole_nearest(game, level, i, DIVE_RANGE);
+  if (hole === NO_HOLE && dig_hole(game, level, i) === 1) hole = here_tile(game, i);
+  if (hole === NO_HOLE) return 0;
+  dive_into(game, i, hole);
+  return 1;
+}
+
+// The rain begins on a digger in the open: she goes down where she stands and stays under while it rains (hide_tick). Returns 1 if so.
+export function dive_rain(game, level, i) {
+  if (dig_hole(game, level, i) === 0) return 0;
+  dive_into(game, i, here_tile(game, i));
   return 1;
 }
 
@@ -77,7 +118,7 @@ export function dive_act(game, level, i, raining) {
     for (let k = 0; k < DIVE_PACE; k++) if (cr_step_toward(game, level, i, hole, k) === 0) break;
   } else if (sites_rim_refuses(level, place.cr_x[i], place.cr_y[i], hx, hy) === 0) {
     game_cr_slide(game, i, hx, hy, 0);
-    game_cr_hide(game, i, raining === 1 ? HIDE_T_RAIN : HIDE_T);
+    game_cr_hide(game, i, hide_time(game, i, raining));
     game_cr_state(game, i, ST_HIDDEN, place.cr_t[i]);
   } else {
     dive_runs(game, i);
@@ -92,6 +133,8 @@ export function hide_tick(game, level, i, raining) {
   if (place.cr_hide[i] === 0) return 0;
   let left = place.cr_hide[i] - 1;
   if (raining === 1 && left === 0) left = 1;
+  const by = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= DIG_STAY_NEAR;
+  if (left === 0 && digs(game, i) === 1 && by) left = 1;   // a digger does not come up while he stands by her hole
   if (left === 0) {
     const free = free_around(game, level, place.cr_x[i], place.cr_y[i]);
     if (free < 0) {

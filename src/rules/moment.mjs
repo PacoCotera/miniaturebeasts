@@ -18,7 +18,7 @@ import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED, MSG_NAP, MSG_NAP_POD, MSG_NAP_WOKEN
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
 import { ROUND_NAPPING } from '../data/round.mjs';
-import { dock_known_has } from '../state/dock.mjs';
+import { kind_told } from './told.mjs';
 import { game_here, game_count_moment, game_note_add } from '../state/game.mjs';
 import { night_fed_add, night_is_named, night_round_of, night_round_set } from '../state/night.mjs';
 import { once_spend } from '../state/once.mjs';
@@ -56,7 +56,7 @@ export function moment_award(game, i, act) {
   if ((moment_acts_of(game.moment, id) & act) !== 0) return 0;
   moment_mark(game.moment, id, act);
   game_count_moment(game);
-  const known = dock_known_has(game.dock, place.cr_sp[i]);
+  const known = kind_told(game, place.cr_sp[i]);
   if (act === MOMENT_ACT_SETTLE) {
     const paid = hold_mat_add(game, MAT_D, MOMENT_DATA) > 0 ? 1 : 0;
     game_note_say(game, MSG_SETTLED, place.cr_sp[i], paid | (known << 1), NOTE_PRI_PLAIN);
@@ -159,7 +159,7 @@ export function moment_finish(game, level, i) {
 function nap_say(game, kind, i) {
   const place = game_here(game);
   const named = night_is_named(game.night, place.cr_id[i]) === 1 ? game.night.name_no[place.cr_id[i]] : 0;
-  game_note_say(game, kind, place.cr_sp[i], dock_known_has(game.dock, place.cr_sp[i]) | (named << 1), NOTE_PRI_PLAIN);
+  game_note_say(game, kind, place.cr_sp[i], kind_told(game, place.cr_sp[i]) | (named << 1), NOTE_PRI_PLAIN);
 }
 
 // Is creature i of a meal kind asleep after its meal (drawn curled).

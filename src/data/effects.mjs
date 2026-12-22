@@ -12,7 +12,7 @@ import {
   EV_MIBI_HOME, EV_CARRY_TOOK,
   EV_CARRY_LEFT, EV_CARRY_REFUSED, EV_POD_RETURNED, EV_PUT_FRUIT, EV_TOOK_FRUIT, EV_TOOK_CHARGE, EV_TOOK_DEW, EV_READ_MARK, EV_TOOK_TUFT,
   EV_PRESSED,
-  EV_PLATE_LOST, EV_DARK, EV_DARK_REFUSED, EV_STRIKE_LANDED, EV_STORM_FLASH, EV_STRIKE_PLACE, EV_HEARD, EV_TELL,
+  EV_PLATE_LOST, EV_DUG, EV_DARK, EV_DARK_REFUSED, EV_STRIKE_LANDED, EV_STORM_FLASH, EV_STRIKE_PLACE, EV_HEARD, EV_TELL,
 } from './codes.mjs';
 import { RING_ENTRIES } from './ring.mjs';
 
@@ -177,6 +177,7 @@ export const WILD_SNIFF_MS = 250;   // while an Untuva tells, her idle-0 and her
 export const WILD_SNIFF_HOLD_MS = 1200;   // and the swap runs at least this long from when her tell began, however fast he presses
 export const WILD_PLANTED_MS = 300;   // her setting frame shows this long as she plants herself and as she lets go; the held one between
 export const WILD_EMBER_MS = 600;   // a glowing Tuikis's tail ember rises to full, and sinks back, in this long (dusk, night)
+export const WILD_GROUND_MS = 150;   // a Rupar's first three go-to-ground pictures change every this many ms, then the hole that stays
 export const WILD_FLEE_MS = 100;   // her four flee frames change every this many ms, in a loop, while she dashes
 export const WILD_FLUTTER_FLEE_MS = 55;   // the Peplos's flutter frames change this fast, in a loop, while she flees (her walk's, faster)
 export const WILD_SETTLED_MS = 1200;   // her two settled frames change every this many ms, in a loop, while she is settled
@@ -259,6 +260,8 @@ export const EVENT_ROWS = [
   [EV_HEARD, SND_NONE, FXF_RING_HEARD, AT_LOIKA],
   // a wild one turned alert before a habit and her tell was said: two quiet notes (the Companion's own; the reference has none)
   [EV_TELL, SND_TELL, 0, AT_NONE],
+  // a Rupar went to ground on a fresh hole: her three pictures play on it (render/holes.mjs), kept by render/fx.mjs from the event's tile
+  [EV_DUG, SND_NONE, 0, AT_NONE],
 ];
 
 // The row of each event as three arrays by event code (the form a C port keeps in flash).

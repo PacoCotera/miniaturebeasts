@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
 // The Rupar's game frames for tools/bake-creature-art.mjs (signed the same way, slot pixel/rupar-game/<name>): her idle (4, one a
 // beat; idle-2 is the file of idle-1 and idle-3 the file of idle-0) and her walk (6, one a half step). Her other poses keep her
 // idle, what the game draws for her when she eats, is alert or shakes.
@@ -53,4 +56,19 @@ export const RUPAR_SLEEP_FOLDER = 'tools/credit-runner/runs/rupar-eat-sleep-fram
 export const RUPAR_MINI = {
   name: 'mini_rupar', sign: '6c4dae5c0d', sha256: 'e5a3429db5a215e669c0eb56e187c8c20d0df907cd5805c0cef66ba1f2840c55',
 };
+// Her go-to-ground pictures (slots pixel/rupar-game/ground-1-hole, -2-hole, -3-hole and ground-4): the first three are her going
+// down, the fourth is the hole that stays. The signs are the art ledger's ids (art's bus line f81384, 2026-12-22).
+export const RUPAR_GROUND_FRAMES = [
+  { name: 'ground-1-hole', sign: 'b7ff73d53d', sha256: 'a7f7b0a0b8b862ad7da3f9d63da7c6a2c25a4a6b28e8324637fc6fc3395022b2' },
+  { name: 'ground-2-hole', sign: '4f02328817', sha256: '1f6fd07e530a0ed5416131f77e66499a872b449602cdc31d19f56db9796909da' },
+  { name: 'ground-3-hole', sign: 'bb17b9da19', sha256: 'c71d2cf9cd2db82d3cc992e9c4d4e84d08f9c67e94edefea9f5207fe057af90c' },
+  { name: 'ground-4', sign: 'd5d6f7fa0e', sha256: 'd67e7c1e3f2789122800376cfe55b32a1f86390ed2b4d2d0c0e317a17d185ff2' },
+];
+export const RUPAR_GROUND_FOLDER = 'art-jobs/2026-12-22-rupar-hole/';   // the art desk's own folder
 export const RUPAR_MINI_FOLDER = 'tools/credit-runner/runs/rupar-mini-3/';
+// The four files read by their signed sha alone: they are pictures of the ground, so her own colours do not apply to them.
+export const ground_read = (folder, ext) => RUPAR_GROUND_FRAMES.map((frame) => {
+  const bytes = readFileSync(join(folder, frame.name + ext));
+  if (createHash('sha256').update(bytes).digest('hex') !== frame.sha256) throw new Error(frame.name + ' is not its signed file');
+  return { ...frame, bytes };
+});

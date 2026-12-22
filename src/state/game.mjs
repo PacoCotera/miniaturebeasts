@@ -20,6 +20,7 @@ import { lead_new } from './lead.mjs';
 import { weather_new, weather_trail_add } from './weather.mjs';
 import { far_new } from './far.mjs';
 import { strike_new } from './strike.mjs';
+import { dug_new } from './dug.mjs';
 import { rest_new } from './rest.mjs';
 import { roster_new } from './roster.mjs';
 import { once_new } from './once.mjs';
@@ -38,15 +39,14 @@ function parts_new() {
     bay: bay_new(),               // the crates sealed for home (state/bay.mjs holds its writers)
     trip: trip_new(),             // the realm's seed and clock and the species met on the walk (state/bay.mjs)
     cross: cross_new(), away: away_new(),   // the step across the map's edge, and what the lands he left hold for the end (state/cross.mjs)
-    // the Station's side of the game: seated or not, the Probe's tier, the mibis, who is carried, the trips to hand over (state/dock.mjs)
-    dock: dock_new(),
-    // when and where each Loika was met and where she was last seen, for her page (state/her.mjs holds its writers);
-    // the save record holds them (store/save/record-pages.mjs)
+    dock: dock_new(),             // the Station's side: seated or not, the tier, the mibis, who is carried, the trips (state/dock.mjs)
+    // when and where each Loika was met and last seen, for her page (state/her.mjs holds its writers; store/save/record-pages.mjs)
     her: her_new(),
     report: report_new(),         // what the sealed screen says of the expedition that ended
     weather: weather_new(),       // the storm band and the fog bank (state/weather.mjs holds its writers)
     far: far_new(),               // what the storm did to the stones and cups of the places not held (state/far.mjs holds its writers)
     strike: strike_new(),         // the stray and the warned strikes, the hits (state/strike.mjs holds its writers)
+    dug: dug_new(),               // what a Rupar left in the places on this expedition (state/dug.mjs holds its writers)
     rest: rest_new(),             // the rest at camp, run-time only (state/rest.mjs holds its writers)
     roster: roster_new(),        // the realm's creatures, which cell each is in (state/roster.mjs holds its writers)
     moment: moment_new(),        // what the creatures did this expedition (state/moment.mjs holds its writers)

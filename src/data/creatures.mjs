@@ -182,6 +182,11 @@ export const NO_HOLE = 0;   // a diver's hole (cr_fid) when it has none: no hole
 export const DIVE_PACE = 2;
 export const HIDE_T = 4;
 export const HIDE_T_RAIN = 6;
+// A Rupar goes down a hole of her own and stays under longer: DIG_HIDE_T actions, DIG_HIDE_T_RAIN while it rains; she does not come up
+// while he stands within DIG_STAY_NEAR tiles of the hole.
+export const DIG_HIDE_T = 10;
+export const DIG_HIDE_T_RAIN = 15;
+export const DIG_STAY_NEAR = 2;
 // Coming for fruit on the ground (the reference's creatureTick, seek and eat, and seekPace in logic/creatures.mjs).
 export const SEEK_RANGE = 10;         // fruit further than this, in tiles each way, is not gone for
 export const SEEK_KEEP = 3;           // tiles he must stand from a fruit before an eater goes for it
@@ -308,11 +313,15 @@ export const CREATURE_ENTRY_PEPLOS_DRINK = 167;
 export const CREATURE_ENTRY_PEPLOS_SHADOW = 170;
 export const CREATURE_PEPLOS_SHADOW_W = 12;
 export const CREATURE_PEPLOS_SHADOW_H = 5;
+// The Rupar's four go-to-ground pictures, after those (signed: slots pixel/rupar-game/ground-1-hole, ground-2-hole, ground-3-hole and
+// ground-4): the first three are her going down a hole she digs where she stands; the fourth is the hole that stays, empty.
+export const CREATURE_ENTRY_RUPAR_GROUND = 171;
+export const CREATURE_GROUND_FRAMES = 4;
 // The Untuva's sniff frame, after those (signed: slot pixel/untuva-game/sniff-0): her nose lifted, shown with her idle while she tells
 // that she sets out for fruit (render/wild-motion.mjs).
-export const CREATURE_ENTRY_UNTUVA_SNIFF = 171;
+export const CREATURE_ENTRY_UNTUVA_SNIFF = 175;
 export const CREATURE_SNIFF_FRAMES = 1;
-export const CREATURE_ENTRIES = 172;
+export const CREATURE_ENTRIES = 176;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops

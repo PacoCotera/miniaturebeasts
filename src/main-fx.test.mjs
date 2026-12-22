@@ -18,6 +18,9 @@ import { PHASE_MAP, PHASE_PLACE } from './data/expedition.mjs';
 import { WHY_LINE, DIR_RIGHT } from './data/walk.mjs';
 import { BUMP_STEP_MS, BUMP_MS } from './data/effects.mjs';
 import { RING_BEAT_MS } from './data/ring.mjs';
+import { hole_event, hole_going } from './render/holes.mjs';
+import { EV_DUG } from './data/codes.mjs';
+import { WILD_GROUND_MS } from './data/effects.mjs';
 
 const T0 = 10000;
 
@@ -174,4 +177,16 @@ test('the first-gesture watch: an arrow key in the Companion is the opening and 
   assert.equal(fx_opening({ type: 'keydown', key: 'ArrowRight', code: 'ArrowRight', shiftKey: false }), 0, 'Station in view');
   fxs.view = () => 1;
   assert.equal(fx_opening({ type: 'keydown', key: 'ArrowRight', code: 'ArrowRight', shiftKey: false }), 1);
+});
+
+test('a Rupar\'s going-down asks for a draw while it plays and once more when it ends, and with less motion never', () => {
+  const T = 5000;
+  assert.equal(hole_going(T - 20), 0, 'nothing is going down');
+  hole_event(EV_DUG, 3, 4, T, 1);
+  assert.equal(hole_going(T), 1, 'live at 0 ms');
+  assert.equal(hole_going(T + 3 * WILD_GROUND_MS - 1), 1, 'live at 449 ms');
+  assert.equal(hole_going(T + 3 * WILD_GROUND_MS), 1, 'one more draw: the empty hole');
+  assert.equal(hole_going(T + 3 * WILD_GROUND_MS + 16), 0, 'then the page rests');
+  hole_event(EV_DUG, 5, 5, T + 1000, 0);
+  assert.equal(hole_going(T + 1000), 0, 'with less motion nothing plays, so nothing asks');
 });
