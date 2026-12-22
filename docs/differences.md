@@ -299,3 +299,12 @@ bug-35 40 to 62; bug-39 149 to 150; bug-43 36 to 53; bug-46 5 to 12; bug-50 57 t
 owner-02 57 to 140; the total 5066 against 4189. Presses with a Tuikis in the place (by day, light under 500): bug-08 150, bug-17 53, bug-18 53,
 bug-19 74, bug-25 150, bug-33 46, bug-34 62, bug-35 38, bug-39 59, bug-43 19, bug-46 14, bug-50 83, bug-51 6, loop-03 93, loop-42 1, owner-02 83.
 No replay fell.
+The creature ratchet rose on 2026-12-22 because the Peplos takes the Tuikis's place in the Meadows (owner 2026-12-22, PR 1278, land
+f901589-9): a place of the home region no longer carries a spawn area for the Tuikis, so the Tuikis of an old save are stood in a place
+made new without one, and the creatures drawn after them stand on other tiles. Replay by replay: loop-40 18 to 149 (first new press 3:
+place 87 of seed 46, two Tuikis on [15,13] and [19,12] against [15,11] and [18,12], the Untuva on [10,7] against [7,9]); the total
+5198 against 5066, with bug-47's one press below. The rules did not change: the same code on land f901589-8 gives 18.
+The creature ratchet rose by one press on 2026-12-22 because the land f901589-8 (PR 1275) was baked again: bug-47 0 to 1 (first new press
+101: place 178 of seed 64, he stands on [9,15]; a Loika on [16,9] against [17,10], and on the next press the same tile again). The place's
+set pieces are drawn again in the new land (three pieces, the first on [16,10], become two, the first on [11,10]), so the piece on [16,10]
+beside the Loika's way is gone and she takes another step. Proof: land -8 with only that place's pieces of land -7 gives 0. The rules did not change: the same code on land f901589-7 gives 0.
