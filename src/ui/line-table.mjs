@@ -84,7 +84,8 @@ import {
   WORD_SIGN_WARN, WORD_SIGN_SHELTER, WORD_SIGN_FOG, WORD_SIGN_MUFFLED, WORD_SIGN_RING, WORD_RAIN_LULL,
 } from '../data/pieces-words.mjs';
 import { WORD_CHECK_LOOK_CASSETTE, WORD_CHECK_TAKE_CASSETTE } from '../data/cassette-words.mjs';
-import { WORD_PARTNER_WALKS, WORD_PARTNER_LEE } from '../data/partner-words.mjs';
+import { WORD_PARTNER_WALKS } from '../data/partner-words.mjs';
+import { WORD_PARTNER_LEE } from '../data/lee-words.mjs';
 import { cassette_card_text, cassette_full, cassette_took, cassette_night, cassette_lies } from './cassette-lines.mjs';
 import { WORD_DARK_GOES, WORD_DARK_REFUSE, WORD_SKULL_LIES } from '../data/dark-words.mjs';
 
