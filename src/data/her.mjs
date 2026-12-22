@@ -1,6 +1,7 @@
 // Her page: where each piece stands (the reference's drawHer and faceFrame, commit f901589, on its 450 x 600 screen) and the codes of
 // what she says. Plain numbers only.
-import { SP_PEPLOS } from './species.mjs';
+import { SP_PEPLOS, SP_AZKON } from './species.mjs';
+import { HINT_FRUIT } from './diet.mjs';
 
 // The state line (the reference's herState): none, fed today, asleep in her pod, her pod in the Case.
 export const HER_STATE_NONE = 0;
@@ -103,10 +104,14 @@ export const HER_FOCUS_EYES = 2;
 
 // Where a kind that keeps places of its own is, by part of day, on her page (rules/her.mjs keeps_fill): its row of WORD_HER_HAUNT for dawn,
 // morning, midday, afternoon, dusk and night. Drawn from the kind's table, so nothing is saved. The Peplos: where the dew is, her flowers,
-// and asleep at them (the editor's words, design 12-22: the shorter form, the longer one is cut off on her page).
+// and asleep at them (the editor's words, design 12-22: the shorter form, the longer one is cut off on her page). The Azkon: a fruit bush
+// in the morning, her rocks by day, and from dusk asleep under her rock (the editor's words, design 12-22).
 export const HAUNT_CUP = 8;
 export const HAUNT_FLOWERS = 9;
 export const HAUNT_ROOST = 10;
+export const HAUNT_ROCKS = 11;
+export const HAUNT_SLEEP_ROCK = 12;
 export const HER_PLACES_OF_KIND = new Map([
   [SP_PEPLOS, [HAUNT_CUP, HAUNT_CUP, HAUNT_FLOWERS, HAUNT_FLOWERS, HAUNT_ROOST, HAUNT_ROOST]],
+  [SP_AZKON, [HINT_FRUIT, HINT_FRUIT, HAUNT_ROCKS, HAUNT_ROCKS, HAUNT_SLEEP_ROCK, HAUNT_SLEEP_ROCK]],
 ]);
