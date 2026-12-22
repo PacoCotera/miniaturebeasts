@@ -1,4 +1,4 @@
-// The lines of keeping still: the line a hold ends on ("Kept still · ten light gone", "· its ease changed", "· something is starting",
+// The lines of keeping still: the line a hold ends on ("Kept still · ten light gone", "· her ease changed", "· something is starting",
 // "· the weather turned", "· the day turned"; msg_a is why it ended, data/ease.mjs KEEP_*)
 // and the line of a creature that has no hold to offer ("The Loika watches you · bring fruit, or Call"; msg_a is her kind). Joined to their
 // codes by ui/line-table.mjs. Pure: strings in, strings out.
