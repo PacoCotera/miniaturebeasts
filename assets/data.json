@@ -46,7 +46,7 @@
    "origin": "ours",
    "given_by": "the editor's final lines for her lee (design 12-22, notes of azkon-lee-1): her name, then the two lines",
    "made": "typed",
-   "check": "review"
+   "check": "parity/check-words-own.mjs"
   },
   {
    "name": "words/beat-words",
