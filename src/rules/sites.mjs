@@ -3,6 +3,7 @@
 // set pieces) and the creature world (cw: the props that make sites, the tiles the ground is walked from). Writes only the site list and
 // the walking-distance fields it is asked for; plain arrays, fixed sizes.
 import { cheb } from './cheb.mjs';
+import { feature_nearest } from './feat-near.mjs';
 import {
   SITE_MAX, BIN_MAX, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS,
   SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND,
@@ -442,22 +443,6 @@ export function stones_site(level, id, which, broad) {
   let pick = dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, which), count);
   for (let site = 0; site < sites.count; site++) if (stones_rank(sites, site, broad) === best && pick-- === 0) return site;
   return -1;
-}
-
-// The feature of `kind` nearest the one-site list `from` within `reach` tiles, the first of a tie, into `out` (`from` may be `out`, read
-// first); 0 when none, and `out` is left as it was.
-export function feature_nearest(level, kind, from, reach, out) {
-  const sx = from.x[0];
-  const sy = from.y[0];
-  let best_dist = reach + 1;
-  for (let slot = 0; slot < level.feat_n; slot++) {
-    const dist = level.feat_kind[slot] === kind ? cheb(level.feat_x[slot], level.feat_y[slot], sx, sy) : best_dist;
-    if (dist >= best_dist) continue;
-    best_dist = dist;
-    out.x[0] = level.feat_x[slot];
-    out.y[0] = level.feat_y[slot];
-  }
-  return best_dist <= reach ? 1 : 0;
 }
 
 // Her burrow where no hole is near her stones: a hollow trunk or stone of the place's groves and outcrops (not her stones) before any

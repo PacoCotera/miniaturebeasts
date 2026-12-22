@@ -81,7 +81,7 @@ test('her cup is the dew cup nearest her flowers; where the place has none it is
   assert.deepEqual(place_of(bare, PLACE_DEW), place_of(bare, PLACE_FLOWERS));
 });
 
-test('no flower: any plant of the place stands in; no plant and no site: no place, so no day', () => {
+test('no flower: any plant of the place stands in; no plant: no place, so no day', () => {
   const tufts = scene({ plants: [[TUFT_SPRITE, 12, 6]] });
   assert.deepEqual(place_of(tufts, PLACE_FLOWERS), [12, 6]);
   const none = scene({ plants: [] });
