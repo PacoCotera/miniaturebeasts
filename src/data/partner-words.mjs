@@ -3,3 +3,8 @@ export const WORD_PARTNER_WALKS = ' walks at your heel';   // the sign of the fi
 export const WORD_PARTNER_ROW = ' \u00b7 stay here';       // the ← menu's row, "<name> · stay here"; the form of WORD_HER_ROW
 export const WORD_PARTNER_STAYS = ' stays';                 // the top bar while she waits
 export const WORD_PARTNER_COME = ', come';                  // the check button beside her, "<name>, come"
+// The first time the Tuikis at his heel helps, each once (design 12-22): the name goes between the two.
+export const WORD_GLOW_START = 'The tip of ';
+export const WORD_GLOW_AFTER = "'s tail glows gold. ";
+export const WORD_GLOW_FOG = 'Your Call reaches further in the fog.';
+export const WORD_GLOW_DARK = 'You see further in the dark.';

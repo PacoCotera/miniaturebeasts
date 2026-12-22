@@ -4,6 +4,8 @@
 // and every crown the crown grade, the veil keeps its dither over the dark step of the night table, and the land past the lamp goes dark.
 // The explorer (and what he carries) is drawn through the dusk's own colour at dusk and at night, so he does not vanish. Every grade is
 // parity/bake-day-light.mjs's. Whole numbers only; writes palette numbers into the view picture; no LVGL call.
+import { partner_lights } from '../state/partner-lights.mjs';
+import { PARTNER_LAMP_R } from '../data/partner.mjs';
 import { VIEW_W, VIEW_H, BAYER4 } from '../data/walk.mjs';
 import { LEVEL_NIGHT, LEVEL_DUSK, LAMP_R, LAMP_BAND, PART_DAWN, PART_MORNING, PART_AFTERNOON } from '../data/day.mjs';
 
@@ -53,7 +55,7 @@ export function light_new(tables) {
   return {
     tables: tables, veil_night: veil_night, veil_dusk: veil_dusk, level: 0,
     ground: null, veil: tables.dark, dots: 1, prop: null, trunk: null, crown: null, pawn: null, art: null, lamp: 0,
-    hero: null, hero_lit: 0,
+    hero: null, hero_lit: 0, cx: 0, cy: 0, radius: LAMP_R,
   };
 }
 
@@ -99,23 +101,27 @@ export function light_set(light, level, part) {
 
 // The reference's lampHit in whole numbers: a pixel past the lamp's inner radius goes dark where the 4 x 4 matrix reads under ten times the
 // share of the band it has crossed. Squared: 100 d^2 > (10 r0 + band bayer)^2 for a matrix number `bayer` under 10, d from the pixel's
-// centre to the lamp's centre (cx, cy), which doubling the coordinates keeps whole.
-export function lamp_hit(px, py, cx, cy) {
+// centre to the lamp's centre (lamp.cx, lamp.cy), which doubling the coordinates keeps whole; lamp.radius: the inner radius plus the band.
+export function lamp_hit(px, py, lamp) {
   const bayer = BAYER4[(py & 3) * 4 + (px & 3)];
   if (bayer >= 10) return 0;
-  const dx2 = 2 * px + 1 - 2 * cx;
-  const dy2 = 2 * py + 1 - 2 * cy;
-  const lim = 10 * (LAMP_R - LAMP_BAND) + LAMP_BAND * bayer;
+  const dx2 = 2 * px + 1 - 2 * lamp.cx;
+  const dy2 = 2 * py + 1 - 2 * lamp.cy;
+  const lim = 10 * (lamp.radius - LAMP_BAND) + LAMP_BAND * bayer;
   return 25 * (dx2 * dx2 + dy2 * dy2) > lim * lim ? 1 : 0;
 }
 
-// The land past the lamp (r the inner radius plus the band) is dark, over whatever the ground is there; (cx, cy) the explorer's tile centre
+// The land past the lamp (the night's radius, or the Tuikis's at his heel: the same round as state/night.mjs sight_d2) is dark, over
+// whatever the ground is there; (cx, cy) the explorer's tile centre
 // in picture pixels, the port's corner the view's.
 const LAMP_SAFE = 84;   // 84 * 84 * 2 is under the inner radius (120) squared
 
-export function light_lamp(port, light, cx, cy) {
+export function light_lamp(port, light, cx, cy, game) {
   const { pixels: view, x: cam_x, y: cam_y } = port;
   if (light.lamp === 0) return;
+  light.cx = cx;
+  light.cy = cy;
+  light.radius = partner_lights(game) === 1 ? PARTNER_LAMP_R : LAMP_R;   // the lit round: the night's, or a Tuikis's at his heel
   for (let vy = 0; vy < VIEW_H; vy++) {
     const py = cam_y + vy;
     for (let vx = 0; vx < VIEW_W; vx++) {
@@ -124,7 +130,7 @@ export function light_lamp(port, light, cx, cy) {
       const px = cam_x + vx;
       // inside the square inscribed in the inner circle no pixel is past it
       if (Math.abs(px - cx) < LAMP_SAFE && Math.abs(py - cy) < LAMP_SAFE) continue;
-      if (lamp_hit(px, py, cx, cy)) view[at] = 0;
+      if (lamp_hit(px, py, light)) view[at] = 0;
     }
   }
 }

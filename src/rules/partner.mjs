@@ -8,6 +8,7 @@ import { PARTNER_NONE, PARTNER_HEEL, PARTNER_STAY } from '../data/partner.mjs';
 import { game_here } from '../state/game.mjs';
 import { dock_mibi_find } from '../state/dock.mjs';
 import { game_set_partner, game_partner_put, game_partner_stay } from '../state/partner.mjs';
+import { partner_heel } from '../state/partner-lights.mjs';
 
 // The partner among the carried: `now` is the wall clock in seconds, the time a mibi's growing time is measured against. A mibi the
 // Station released does not walk, and one with no growing time is not grown.
@@ -19,11 +20,6 @@ export function partner_pick(game, now) {
     if (at >= 0 && dock.mibi_released[at] === 0 && dock.mibi_grow_at[at] > 0 && dock.mibi_grow_at[at] <= now) found = at;
   }
   game_set_partner(game, found);
-}
-
-// Does she walk with him in the place he is in, at his heel (not told to stay)?
-export function partner_heel(game) {
-  return game.partner >= 0 && game.phase === PHASE_PLACE && game_here(game).pt_stay === PARTNER_HEEL ? 1 : 0;
 }
 
 // Does she wait on tile (x, y), so that it is not free to step on?

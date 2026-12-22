@@ -115,12 +115,15 @@ function pictures_all(pack) {
 }
 
 // The Tuikis's four ember pictures (idle 0, idle 1, curled 0, curled 1) paired with her frames: her idle frames 0 and 3 share the first,
-// 1 and 2 the second, and likewise her curled frames. The four come out of the art once paired.
+// 1 and 2 the second, and likewise her curled frames. Her six walk frames (the next six) carry the bulb on the same pixels as one of the
+// two idle poses (checked on the pack: 35 of 35), so they take the same pictures; the partner at his heel steps in them. The four come
+// out of the art once paired.
 function ember_pairs(art) {
   const first = art.rows[SP_TUIKIS * CREATURE_ROW_N + CREATURE_ROW_FIRST];
   const [idle_0, idle_1, curl_0, curl_1] = art.tuikis_ember;
   art.ember_idle = art.frames.map(() => null);
-  [idle_0, idle_1, idle_1, idle_0].forEach((picture, k) => { art.ember_idle[first + k] = picture; });
+  const poses = [idle_0, idle_1, idle_1, idle_0, idle_0, idle_1, idle_0, idle_0, idle_1, idle_0];
+  poses.forEach((picture, k) => { art.ember_idle[first + k] = picture; });
   art.ember_curl = [curl_0, curl_1, curl_1, curl_0];
   delete art.tuikis_ember;
 }

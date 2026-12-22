@@ -2,7 +2,8 @@
 // carry at his heel. Made-up open places (no baked land). Run: node --test src/rules/partner.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { partner_pick, partner_heel, partner_stands, partner_arrive, partner_follow, partner_stay, partner_come } from './partner.mjs';
+import { partner_heel } from '../state/partner-lights.mjs';
+import { partner_pick, partner_stands, partner_arrive, partner_follow, partner_stay, partner_come } from './partner.mjs';
 import { walk_press } from './walk.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { ease_env_fill, ease_carry } from './ease.mjs';

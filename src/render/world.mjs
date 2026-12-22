@@ -19,7 +19,7 @@ import { wild_pose, fx_bump_dx } from './fx.mjs';
 import { wild_marks_draw } from './wild-marks.mjs';
 import { holes_draw } from './holes.mjs';
 import { soil_of, way_pull } from './dig.mjs';
-import { ember_pick, ember_blit, creature_lut } from './ember.mjs';
+import { ember_pick, ember_blit, ember_partner, creature_lut } from './ember.mjs';
 import { ground_draw } from './ground.mjs';
 import { world_ground_draw } from './world-ground.mjs';
 import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
@@ -142,8 +142,7 @@ function bush_draw(port, art, sc, slot, lut) {
   port_blit(port, x, y, pic_of(bush_picture(art, sc.lv, sc.game, slot), BUSH_W, BUSH_H, false), lut);
 }
 
-// What the explorer sees of a tile (picture tile coordinates): not under the veil and, at night, within the lamp's three tiles and
-// a half (squared, 12 whole tiles).
+// What the explorer sees of a tile (picture tile coordinates): not under the veil and, at night, within the lamp (sight_d2).
 function tile_seen(sc, tx, ty) {
   if (veil_hidden(sc.veil, tx, ty)) return 0;
   return lamp_sees(sc, tx, ty);
@@ -238,6 +237,7 @@ function partner_draw(port, art, sc) {
   const flip = pose === POSE_WATCH && sc.game.x < place.pt_x;
   const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX;
   port_blit(port, shown, at.y + PAWN_DY, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), creature_lut(art, sc.light));
+  ember_blit(port, shown, at.y + PAWN_DY, ember_partner(art, sc.light, kind, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip)));
 }
 
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a
@@ -459,7 +459,7 @@ export function neighbour_draw(port, world, set, sc, next) {
   const { tx, ty } = next;
   ground_draw(port, world.place, next.lv, set);
   veil_apply(port, world, sc.veil, { lut: light.ground, dark: light.veil, dots: light.dots }, { at_x: tx, at_y: ty, wl: null });
-  light_lamp(port, light, (sc.game.x + APRON) * TILE + (TILE >> 1) - tx * TILE, (sc.game.y + APRON) * TILE + (TILE >> 1) - ty * TILE);
+  light_lamp(port, light, (sc.game.x + APRON - tx) * TILE + (TILE >> 1), (sc.game.y + APRON - ty) * TILE + (TILE >> 1), sc.game);
   for (let rank = 0; rank < world.prop_n; rank++) {
     const k = world.prop_order[rank];
     if (!tile_seen(sc, Math.floor(world.prop_x[k] / TILE) + tx, Math.floor(world.prop_y[k] / TILE) + ty)) continue;
@@ -481,7 +481,7 @@ export function world_draw(port, world, set, art, sc) {
   cut.ox = port.x;
   cut.oy = port.y;
   world_ground_draw(port, world, set, sc);
-  light_lamp(port, light, cut.cx, cut.cy);
+  light_lamp(port, light, cut.cx, cut.cy, sc.game);
   ring_draw(port, sc, cut.cx, cut.cy);
   marks_draw(port, art, sc);
   sprites_draw(port, world, set, art, sc);
