@@ -56,8 +56,8 @@ export const WORD_CASE_POD = 'Unknown pod';
 export const WORD_CASE_POD_HOW = 'picked up';
 export const WORD_CASE_POD_AT = 'goes to the nursery';
 export const WORD_CASE_TOOK = [' · the ', ' · day '];
-export const WORD_CASE_SLOT = ['', 'tuft', 'whisker', 'claw'];
-export const WORD_CASE_STACK = ['', 'Tufts', 'Whiskers', 'Shed claws'];
+export const WORD_CASE_SLOT = ['', 'fleck', 'whisker', 'claw'];
+export const WORD_CASE_STACK = ['', 'Flecks', 'Whiskers', 'Shed claws'];
 export const WORD_GROUND = ['meadow', 'pond', 'rock', 'wood', 'cave'];
 // the same by the ground's number: where a pod was taken, in the Case's line
 export const WORD_LAND_OF_GROUND = ['meadow', 'pond edge', 'rock field', 'wood', 'cave'];

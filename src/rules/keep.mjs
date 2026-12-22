@@ -255,12 +255,12 @@ export function keep_offer(game, lv, places, i) {
   day_spend(game, lv, COST_TAKE);
 }
 
-// A note is written first when she keeps a routine (an Untuva: only while her habit plays), is not hiding, the place is no cave, and her
-// tile is seen and in sight (whatever his hand holds: the fruit stays in it).
+// A note is written first when she keeps a routine (an Untuva or a Tuikis: only while her habit plays), is not hiding, the place is no
+// cave, and her tile is seen and in sight (whatever his hand holds: the fruit stays in it).
 function note_allowed(game, lv, i) {
   const place = game_here(game);
   const flags = SP_FLAGS[place.cr_sp[i]];
-  const notes = (flags & SPF_ROUTINE) !== 0 || ((flags & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND && place.cr_hab[i] !== HAB_NONE);
+  const notes = (flags & SPF_ROUTINE) !== 0 || ((flags & (SPF_ROUND | SPF_PLACES)) !== 0 && place.cr_hab[i] !== HAB_NONE);
   if (!notes || place.cr_hide[i] !== 0 || lv.ground === GROUND_CAVE) return 0;
   return seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 1 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
 }

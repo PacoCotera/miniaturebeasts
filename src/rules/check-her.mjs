@@ -53,9 +53,9 @@ function routine(place, i) {
   return (SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) !== 0;
 }
 
-// A creature he keeps still on while she plays a habit: one that keeps a routine, or an Untuva (a round that is not a Tuikis's places).
+// A creature he keeps still on while she plays a habit: one that keeps a routine, or a round, or places (the Untuva, the Tuikis).
 function habit_kind(place, i) {
-  return routine(place, i) || (SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND ? 1 : 0;
+  return routine(place, i) || (SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) !== 0 ? 1 : 0;
 }
 
 // She is in view and not hiding.

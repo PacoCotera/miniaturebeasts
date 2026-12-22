@@ -31,5 +31,7 @@ export const HINT_GROVE = 4;
 export const HINT_OUTCROP = 5;
 export const HINT_BED = 6;
 export const HINT_FRUIT = 7;   // an Untuva at a fruit bush of her round
+export const HINT_BURROW = 8;  // a Tuikis lighting her tail at her burrow (never kept on her page: a hint under her only)
+export const HINT_FOG = 9;     // a Tuikis lighting her tail in a fog bank
 // by SITE_*: plain land has no word
 export const HINT_OF_SITE = [HINT_REED, HINT_SHORE, HINT_SWEEP, HINT_GROVE, HINT_OUTCROP, HINT_NONE];

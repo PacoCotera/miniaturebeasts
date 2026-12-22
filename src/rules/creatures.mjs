@@ -22,7 +22,7 @@ import {
 } from '../data/ease.mjs';
 import { MSG_EASE_SAY } from '../data/codes.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { game_note_say } from '../state/note-say.mjs';
@@ -49,6 +49,7 @@ import {
 import { ROUND_PACE_EVERY, ROUND_EAT_T } from '../data/round.mjs';
 import { MSG_ROUND_EAT } from '../data/codes.mjs';
 import { trundle_tick, TRUNDLE_NOT } from './trundle.mjs';
+import { glow_tick } from './glow.mjs';
 import { moment_finish } from './moment.mjs';
 import { shelter_huddle } from './shelter.mjs';
 import { settle_tick, settle_stays } from './settle.mjs';
@@ -401,6 +402,8 @@ function creature_act(game, level, i, rt, step) {
     if (creature_action_taken(game, level, i, rt, step.turned)) return;
   } else if ((SP_FLAGS[game_here(game).cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND && creature_trundle(game, level, i, rt) === 1) {
     return;   // an Untuva trundles to her bush before each walk of her round
+  } else if (game_here(game).cr_sp[i] === SP_TUIKIS && glow_tick(game, level, i, rt) === 1) {
+    return;   // a named Tuikis lights her tail once a day
   }
   if (moment_finish(game, level, i) === 1 || notice_tick(game, level, i, WORLD, rt) === 1) return;
   if (shelter_huddle(game, level, i, WORLD) === 1) return;

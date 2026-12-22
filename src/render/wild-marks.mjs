@@ -11,6 +11,7 @@ import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { glint_blit } from './takemarks.mjs';
+import { glowing_of } from './wild-motion.mjs';
 
 const GLOW_DX = 20;
 const GLOW_DY = 2;
@@ -108,7 +109,7 @@ export function wild_marks_draw(port, sc, i, x, y) {
   const pl = game_here(sc.game);
   if (sc.marks !== null) bubbles_draw(port, sc, i, x, y);
   // sc.ember is 1 when her tail ember was just drawn over her (render/ember.mjs): it takes the glint's place
-  if (pl.cr_st[i] === ST_GLOW && pl.cr_sp[i] === SP_TUIKIS && sc.ember !== 1 && sc.glint !== null) {
+  if (glowing_of(pl, i) === 1 && pl.cr_sp[i] === SP_TUIKIS && sc.ember !== 1 && sc.glint !== null) {
     glint_blit(port, sc.glint, x + GLOW_DX, y + GLOW_DY, null);
   }
   if (pl.cr_st[i] !== ST_FLEE || sc.rest === 1) return;

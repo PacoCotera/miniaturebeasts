@@ -3,7 +3,7 @@
 // beat, shaking (the shake, a full belly, the glow, a habit's shake) she jiggles a pixel left and right, and in the others (alert, huddle,
 // flee, eat, a Tuikis settled) she stands still. Her picture is her idle in all of these but those the art desk painted (see wild_acts).
 import {
-  ST_IDLE, ST_FLEE, ST_FULL, ST_APPROACH, ST_HAB, ST_SHELTER, ST_SEEK, ST_CURL, ST_WATCH, ST_HUDDLE, ST_EAT, ST_ALERT,
+  ST_IDLE, ST_FLEE, ST_FULL, ST_GLOW, ST_APPROACH, ST_HAB, ST_SHELTER, ST_SEEK, ST_CURL, ST_WATCH, ST_HUDDLE, ST_EAT, ST_ALERT,
   CREATURE_SHAKE_FRAMES, TILE_KEY, STRIKE_STARTLE,
   CREATURE_EAT_FRAMES, CREATURE_EAT_HEAD_DOWN, CREATURE_DRINK_LOW, CREATURE_DRINK_UP, CREATURE_FLEE_FRAMES,
 } from '../data/creatures.mjs';
@@ -29,7 +29,7 @@ const SETTLE_CALM = 3;
 // beats the shake, the calm habit's first two the alert; else the idle.
 function habit_motion(pl, i) {
   const beat = pl.cr_hab_n[i] - pl.cr_hab_tell[i];
-  if (beat < 0) return MOTION_STILL;
+  if (beat < 0 || pl.cr_sp[i] === SP_TUIKIS) return MOTION_STILL;   // a Tuikis keeps still through her glow
   if (pl.cr_hab[i] === HAB_SHAKE && beat <= 2) return MOTION_SHAKE;
   if (pl.cr_hab[i] === HAB_CALM && beat < 2) return MOTION_STILL;
   return MOTION_BOB;
@@ -301,6 +301,12 @@ function loika_acts(pose, pl, i, since, now) {
 }
 
 export const wild_walks = (pl, i) => (wild_steps(pl.cr_st[i]) === 1 || (pl.cr_sp[i] === SP_UNTUVA && pl.cr_st[i] === ST_HAB) ? 1 : 0);
+
+// Does a Tuikis glow now: she has settled (ST_GLOW), or her glow habit plays through its tell and its first three beats (the light rises
+// from the tell and holds at the third beat; the fourth lets it sink: glow_note).
+export const GLOW_LIT_BEATS = 3;
+export const glowing_of = (pl, i) => (
+  pl.cr_st[i] === ST_GLOW || (pl.cr_sp[i] === SP_TUIKIS && pl.cr_hab[i] !== HAB_NONE && pl.cr_hab_n[i] - pl.cr_hab_tell[i] < GLOW_LIT_BEATS) ? 1 : 0);
 
 // Is creature i an Untuva in the tell of her habit (she stands still: the actions before her beats)?
 export const telling_of = (pl, i) => (pl.cr_sp[i] === SP_UNTUVA && pl.cr_hab[i] !== HAB_NONE && pl.cr_hab_n[i] < pl.cr_hab_tell[i] ? 1 : 0);
