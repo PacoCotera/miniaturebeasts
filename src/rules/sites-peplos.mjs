@@ -1,7 +1,8 @@
 // The Peplos's three places (data/round.mjs PLACE_FLOWERS, PLACE_DEW, PLACE_ROOST), drawn as the Tuikis's are from the realm's seed, her
 // id and the place's own plants and cups, so nothing is saved: her flowers (a flower of the place by her own draw, else any plant),
 // her cup (the dew cup nearest her flowers, else her flowers: dew sits in a leaf there) and her roost (her flowers). Each is
-// written into `out` as a one-site list (out.x[0], out.y[0]), the form haunts_stand takes. Where the place has no plant, her flowers are an open tile. Reads the level; writes only `out`.
+// written into `out` as a one-site list (out.x[0], out.y[0]), the form haunts_stand takes. Where the place has no plant, her flowers are
+// an open tile. Reads the level; writes only `out`.
 import { TILE, APRON } from '../data/walk.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { PLANT_FLOWERS } from '../data/beat.mjs';
@@ -60,8 +61,7 @@ function flowers_place(level, id, out) {
   return 1;
 }
 
-// The place Peplos `id` keeps for `which` (PLACE_FLOWERS, PLACE_DEW or PLACE_ROOST) into `out`; 0 when the place has no open tile, and
-// then she has no day.
+// The place Peplos `id` keeps for `which` (PLACE_FLOWERS, PLACE_DEW or PLACE_ROOST) into `out`; 0 when the place has no open tile.
 export function sites_peplos_place(level, id, which, out) {
   if (flowers_place(level, id, out) === 0) return 0;
   if (which === PLACE_DEW) feature_nearest(level, FEAT_CUP, out, PLACE_CUP_REACH, out);
