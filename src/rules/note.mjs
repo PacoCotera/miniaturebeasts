@@ -7,20 +7,24 @@
 import {
   RANGE_FAR, RANGE_MID, RANGE_NEAR, RANGE_FAR_OVER, RANGE_MID_FROM, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_KEEPSAKE,
   HAB_NONE, HAB_SLEEP, HAB_CALM,
-  HAB_SAMPLE, REC_NOTED, REC_KEPT, NOTED_SLEEPER, NOTED_STILL, NOTED_SIGHT, NOTE_B_HAB, NOTE_B_ASLEEP, NOTE_B_RANGE, NOTE_B_GIVES,
+  habit_sample, REC_NOTED, REC_KEPT, NOTED_SLEEPER, NOTED_STILL, NOTED_SIGHT, NOTE_B_HAB, NOTE_B_ASLEEP, NOTE_B_RANGE, NOTE_B_GIVES,
   NOTE_B_FIRST, NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM, NOTE_B_MADE,
 } from '../data/habit.mjs';
-import { PART_DUSK } from '../data/day.mjs';
+import { PART_DUSK, PART_MORNING } from '../data/day.mjs';
+import { HINT_FRUIT } from '../data/diet.mjs';
+import { SP_UNTUVA } from '../data/species.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { EASE_UP } from '../data/ease.mjs';
 import { GROUND_CAVE, MAT_D } from '../data/hold.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_cr_hab_note } from '../state/creature-routine.mjs';
 import { night_rec, night_rec_set, night_noted_add, night_noted_has, day_part } from '../state/night.mjs';
+import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { weather_rain, weather_in_bank } from '../state/weather.mjs';
 import { cheb } from './cheb.mjs';
 import { habit_asleep } from './habit.mjs';
 import { creatures_rt_part } from './creatures.mjs';
+import { round_bush } from './round.mjs';
 import { hold_mat_add, hold_keepsake_add } from './hold.mjs';
 import { book_note, book_note_detail, book_near, book_find } from './book.mjs';
 import { wait_light } from './wait.mjs';
@@ -53,11 +57,12 @@ export function note_gives_now(game, lv, range) {
 
 // The note being made: what she does (HAB_NONE is the plain sight), whether she is a sleeper at her bed, the range, and what the steps
 // below found out. A fixed record, as the other rules keep theirs.
-const making = { id: 0, hab: 0, asleep: 0, range: 0, stirred: 0, gives: 0, keep: 0, first: 0, sighting: 0, item: 0, no_room: 0 };
+const making = { id: 0, kind: 0, hab: 0, asleep: 0, range: 0, stirred: 0, gives: 0, keep: 0, first: 0, sighting: 0, item: 0, no_room: 0 };
 
 function note_look(game, i) {
   const place = game_here(game);
   making.id = place.cr_id[i];
+  making.kind = place.cr_sp[i];
   making.asleep = place.cr_hab[i] === HAB_NONE && habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1 ? 1 : 0;
   making.hab = making.asleep === 1 ? HAB_SLEEP : place.cr_hab[i];
   making.range = note_range(cheb(place.cr_x[i], place.cr_y[i], game.x, game.y));
@@ -137,7 +142,7 @@ function note_data(game) {
 // sleep's (the reference's list order, not the code order); -1 for none.
 function note_keepsake_of(game) {
   const kept = (hab) => night_rec(game.night, making.id, hab) & REC_KEPT;
-  if (making.hab !== HAB_NONE) return HAB_SAMPLE[making.hab] !== 0 && kept(making.hab) === 0 ? making.hab : -1;
+  if (making.hab !== HAB_NONE) return habit_sample(making.kind, making.hab) !== 0 && kept(making.hab) === 0 ? making.hab : -1;
   if (kept(HAB_CALM) === 0) return HAB_CALM;
   return kept(HAB_SLEEP) === 0 ? HAB_SLEEP : -1;
 }
@@ -146,13 +151,25 @@ function note_keepsake_of(game) {
 function note_keepsake(game, land) {
   const hab = making.keep === 1 ? note_keepsake_of(game) : -1;
   if (hab < 0) return;
-  if (hold_keepsake_add(game, making.id, hab) === 0) {
+  const item = habit_sample(making.kind, hab);
+  if (hold_keepsake_add(game, making.id, item) === 0) {
     making.no_room = 1;
     return;
   }
   night_rec_set(game.night, making.id, hab, REC_KEPT);
-  making.item = HAB_SAMPLE[hab];
+  making.item = item;
   book_find(game, land, making.id, making.item);
+}
+
+// A far note of an Untuva's trundle says where she goes: her page keeps the bush of her stop at this part of day (the map's Mibis layer
+// marks it, rules/prints.mjs writes the Loika's haunts the same way).
+function note_bush(game, lv) {
+  const stop = day_part(game.spent) - PART_MORNING;
+  if (making.kind !== SP_UNTUVA || (making.gives & GOT_PLACE) === 0 || stop < 0 || stop > 2) return;
+  const slot = round_bush(lv, making.id, stop);
+  if (slot < 0) return;
+  her_keep_put(game.her, making.id, day_part(game.spent), lv.feat_y[slot] * 256 + lv.feat_x[slot], HINT_FRUIT);
+  her_keep_place(game.her, making.id, game.cell);
 }
 
 // The note's parts, packed for its line (data/habit.mjs NOTE_B_*). The bit NOTE_B_MADE says a note was made, whatever else is 0.
@@ -176,6 +193,7 @@ export function note_take(game, lv, places, i) {
   if (making.range !== RANGE_NEAR) book_note(game, land, making.id, book_note_detail(making.hab, making.range, making.gives));
   else book_near(game, land, making.id);
   note_data(game);
+  note_bush(game, lv);
   note_keepsake(game, land);
   const parts = note_pack();
   wait_light(game, lv, places);
