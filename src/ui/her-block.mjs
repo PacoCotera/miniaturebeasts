@@ -4,7 +4,9 @@
 // picture that stands before a shake keepsake is not drawn: the rewrite gives no shake keepsake. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H } from '../data/walk.mjs';
-import { HAB_NONE, HAB_N, HAB_SAMPLE, GOT_COAT, GOT_FACE, GOT_PLACE, REC_KEPT, REC_SHARP_COAT, REC_SHARP_FACE } from '../data/habit.mjs';
+import {
+  HAB_NONE, HAB_N, HAB_SAMPLE, habit_row, GOT_COAT, GOT_FACE, GOT_PLACE, REC_KEPT, REC_SHARP_COAT, REC_SHARP_FACE,
+} from '../data/habit.mjs';
 import {
   HER_BLOCK_MAX, HER_BLOCK_X, HER_BLOCK_RIGHT, HER_BLOCK_STEP, HER_BLOCK_SQUARE_X, HER_BLOCK_SQUARE_Y, HER_BLOCK_SQUARE, HER_BLOCK_WORD_DX,
   HER_BLOCK_WORD_DY, HER_BLOCK_GAP, HER_HABIT_HELD,
@@ -39,8 +41,8 @@ export function her_block_build(root) {
 }
 
 // Her keepsake of the habit `hab`: its word and where it is.
-function sample_words(hab, bits) {
-  return WORD_HER_SAMPLE[HAB_SAMPLE[hab]] + WORD_HER_SAMPLE_JOIN + ((bits & HER_HABIT_HELD) !== 0 ? WORD_HER_IN_CASE : WORD_HER_HOME);
+function sample_words(row, bits) {
+  return WORD_HER_SAMPLE[HAB_SAMPLE[row]] + WORD_HER_SAMPLE_JOIN + ((bits & HER_HABIT_HELD) !== 0 ? WORD_HER_IN_CASE : WORD_HER_HOME);
 }
 
 // The colour of square k of a habit's bits: teal when watched, the Data blue when sharpened and not yet
@@ -67,11 +69,11 @@ function squares_show(i, bits, y) {
   }
 }
 
-// Block `i` for the habit `hab` at y (bits: her page's record of it), or put away (hab HAB_NONE).
-function block_show(i, hab, bits, y) {
-  const kept = (bits & REC_KEPT) !== 0 && HAB_SAMPLE[hab] !== 0;
-  put(rows[i].name, WORD_HER_HABIT[hab], HER_BLOCK_X, hab !== HAB_NONE ? y : SCREEN_H);
-  put_right(rows[i].sample, kept ? sample_words(hab, bits) : '', HER_BLOCK_RIGHT, kept ? y : SCREEN_H);
+// Block `i` for the habit of row `row` at y (bits: her page's record of it), or put away (row HAB_NONE).
+function block_show(i, row, bits, y) {
+  const kept = (bits & REC_KEPT) !== 0 && HAB_SAMPLE[row] !== 0;
+  put(rows[i].name, WORD_HER_HABIT[row], HER_BLOCK_X, row !== HAB_NONE ? y : SCREEN_H);
+  put_right(rows[i].sample, kept ? sample_words(row, bits) : '', HER_BLOCK_RIGHT, kept ? y : SCREEN_H);
   squares_show(i, bits, y);
 }
 
@@ -80,7 +82,7 @@ export function her_block_show(rec, y) {
   let i = 0;
   for (let hab = HAB_N - 1; hab > HAB_NONE; hab--) {
     if (rec.habit[hab] === 0) continue;
-    block_show(i, hab, rec.habit[hab], y + i * HER_BLOCK_STEP);
+    block_show(i, habit_row(rec.name_no >> 8, hab), rec.habit[hab], y + i * HER_BLOCK_STEP);
     i += 1;
   }
   const shown = i;

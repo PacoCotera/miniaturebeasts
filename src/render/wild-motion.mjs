@@ -8,13 +8,14 @@ import {
   CREATURE_EAT_FRAMES, CREATURE_EAT_HEAD_DOWN, CREATURE_DRINK_LOW, CREATURE_DRINK_UP, CREATURE_FLEE_FRAMES,
 } from '../data/creatures.mjs';
 import {
-  WILD_EMBER_MS, WILD_PLANTED_MS, WILD_FLINCH_MS, WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS, WILD_FLEE_MS, WILD_TWEEN_MS,
+  WILD_EMBER_MS, WILD_PLANTED_MS, WILD_FLINCH_MS, WILD_SNIFF_MS, WILD_SNIFF_HOLD_MS,
+  WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS, WILD_FLEE_MS, WILD_TWEEN_MS,
   WILD_SETTLED_MS, WILD_FLUTTER_FLEE_MS, WILD_WALK_MS,
 } from '../data/effects.mjs';
 import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
 import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
-import { HAB_CALM, HAB_SHAKE } from '../data/habit.mjs';
+import { HAB_NONE, HAB_CALM, HAB_SHAKE } from '../data/habit.mjs';
 import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS } from '../data/species.mjs';
 
 export const MOTION_STILL = 0;
@@ -54,6 +55,7 @@ export function wild_motion(pl, i) {
 }
 
 // The states she slides in with her step frame (the reference's CR_MOVING): a tween in another state moves her in her picture only.
+// An Untuva takes her first steps toward her bush while her habit plays (ST_HAB): she is drawn walking too (wild_walks).
 export function wild_steps(st) {
   return st === ST_IDLE || st === ST_SEEK || st === ST_APPROACH || st === ST_FLEE || st === ST_WATCH ? 1 : 0;
 }
@@ -102,6 +104,7 @@ function drink_frame(pose, since, now) {
 const FLEE_STEP = 64;
 export const act_beat = (pose) => {
   const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink, pose.flee, pose.settled);
+  if (pose.sniff >= 0) return 8 * FLEE_STEP + pose.sniff;
   if (pose.flinch >= 0) return 5 * FLEE_STEP;
   if (pose.planted >= 0) return 6 * FLEE_STEP + pose.planted;
   if (pose.dig >= 0) return 7 * FLEE_STEP + pose.dig;
@@ -241,6 +244,7 @@ function slide_over(fx, slot, now) {
 // eat_note and the fruit's tile for creature i of slot `slot` (wild_sync).
 export function eat_marks(fx, slot, game, i, now) {
   const pl = game_here(game);
+  sniff_note(fx, slot, telling_of(pl, i) === 1, now);
   slide_over(fx, slot, now);
   if (pl.cr_sp[i] !== SP_AZKON) {
     eat_note(fx, slot, eating_of(pl, game, i), now, drink_up(pl, i));
@@ -296,6 +300,37 @@ function loika_acts(pose, pl, i, since, now) {
   }
 }
 
+export const wild_walks = (pl, i) => (wild_steps(pl.cr_st[i]) === 1 || (pl.cr_sp[i] === SP_UNTUVA && pl.cr_st[i] === ST_HAB) ? 1 : 0);
+
+// Is creature i an Untuva in the tell of her habit (she stands still: the actions before her beats)?
+export const telling_of = (pl, i) => (pl.cr_sp[i] === SP_UNTUVA && pl.cr_hab[i] !== HAB_NONE && pl.cr_hab_n[i] < pl.cr_hab_tell[i] ? 1 : 0);
+
+// Her tell's clock (fx.sniff_at): started when it begins, and kept after it ends until WILD_SNIFF_HOLD_MS have passed, so that a fast press
+// does not cut the swap short. Called once a sync for each creature of the place.
+export function sniff_note(fx, slot, telling, now) {
+  const bit = 1 << slot;
+  if (telling && (fx.wild_sniffing & bit) === 0) { fx.wild_sniffing |= bit; fx.sniff_at[slot] = now; }
+  else if (!telling) fx.wild_sniffing &= ~bit;
+}
+
+// When the sniff of the creature in slot `slot` began (ms), or -1 when she is not sniffing now.
+export function sniff_since(fx, slot, now) {
+  if (slot < 0) return -1;
+  return (fx.wild_sniffing & (1 << slot)) !== 0 || now - fx.sniff_at[slot] < WILD_SNIFF_HOLD_MS ? fx.sniff_at[slot] : -1;
+}
+
+// An Untuva whose sniff clock (pose.sniff_at) runs stands still, her bob stopped, and swaps her idle-0 and her sniff frame every
+// WILD_SNIFF_MS from when it began (the sniff first). With less motion she holds the sniff frame. Returns 1 when she does.
+function sniffs(pose, sp, now) {
+  if (sp !== SP_UNTUVA || pose.sniff_at < 0 || pose.step >= 0) return 0;
+  pose.sniff = pose.motion === 0 || Math.floor((now - pose.sniff_at) / WILD_SNIFF_MS) % 2 === 0 ? 1 : 0;
+  pose.flinch = pose.sniff === 1 ? 1 : -1;   // her sniff frame is the second of her own (render/creaturepose.mjs)
+  pose.idle = 0;
+  pose.dx = 0;
+  pose.dy = 0;
+  return 1;
+}
+
 // An Untuva whose flinch clock (pose.flinch_at) runs shows her flinch frame for WILD_FLINCH_MS, still. Returns 1 when she does.
 function flinches(pose, sp, now) {
   if (sp !== SP_UNTUVA || pose.motion === 0 || pose.flinch_at < 0 || now - pose.flinch_at >= WILD_FLINCH_MS) return 0;
@@ -312,6 +347,11 @@ function planted_pose(pose, pl, i, now) {
   if (pose.watch_at >= 0) pose.planted = pose.motion !== 0 && now - pose.watch_at < WILD_PLANTED_MS ? 0 : 1;
   else if (pose.motion !== 0 && pose.watch_off >= 0 && now - pose.watch_off < WILD_PLANTED_MS && pl.cr_st[i] === ST_IDLE) pose.planted = 0;
   if (pose.planted >= 0) pose.dx = 0;
+}
+
+// An Untuva's own pose: her flinch, else her sniff. Returns 1 when she is in one.
+function untuva_pose(pose, sp, now) {
+  return flinches(pose, sp, now) === 1 || sniffs(pose, sp, now) === 1 ? 1 : 0;
 }
 
 // How long one of her walk frames lasts: the Peplos's flutter, played faster, is her flee.
@@ -341,11 +381,12 @@ export function wild_acts(pose, game, i, since, now) {
   pose.flee = -1;
   pose.rest = 0;
   pose.flinch = -1;
+  pose.sniff = -1;
   pose.planted = -1;
   pose.dig = dig_frame(game, i, pose.motion, now);
   const sp = pl.cr_sp[i];
   if (pose.game !== 1 || !WILD_ACT_SPECIES.includes(sp)) return;
-  if (flinches(pose, sp, now) === 1) return;
+  if (untuva_pose(pose, sp, now) === 1) return;
   if (drinking_of(pl, i)) drink_frame(pose, pose.eat_at, now);
   else if (sp === SP_PEPLOS) peplos_acts(pose, pl, i, now);   // she drinks and settles; she eats nothing, and flees by flutter (below)
   else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now, eating_of(pl, game, i));

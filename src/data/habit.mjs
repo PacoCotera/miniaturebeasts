@@ -2,13 +2,26 @@
 // f901589). Plain numbers, each with a C twin.
 // A habit is its code in a creature's `cr_hab` (HAB_NONE when none plays); the tables of the habits' words and samples have a row for each.
 
-import { ITEM_WHISKER, ITEM_CLAW } from './hold.mjs';
+import { ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW } from './hold.mjs';
+import { SP_UNTUVA } from './species.mjs';
 
 export const HAB_NONE = 0;
 export const HAB_SLEEP = 1;
 export const HAB_CALM = 2;
 export const HAB_SHAKE = 3;
 export const HAB_N = 4;
+// A habit's code is the kind's own: an Untuva's 1 is her trundling to fruit and her 2 is kept for her nap. Every table of a habit's words,
+// sample or Log row is by habit ROW: a Loika's rows are her codes (0 to 3); the Untuva's follow them (HAB_ROW_OF).
+export const HAB_TRUNDLE = 1;
+export const HAB_NAP = 2;
+export const ROW_TRUNDLE = 4;
+export const ROW_NAP = 5;
+export const HAB_ROW_N = 6;
+export const HAB_ROW_UNTUVA = [HAB_NONE, ROW_TRUNDLE, ROW_NAP, HAB_NONE];
+// The row of habit code `hab` of a creature of kind `sp`.
+export const habit_row = (sp, hab) => (sp === SP_UNTUVA ? HAB_ROW_UNTUVA[hab] : hab);
+// An Untuva's trundle for each stop of her round (0 morning, 1 midday, 2 afternoon) is a bit of her day's record (night.sleep).
+export const TRUNDLE_STOP_BIT = [1, 2, 4];
 
 // The tell is a few actions before the beats: 2, a wary one (wary of a half or more) waits one more, a steady one (drive under 1) is
 // slower to start by one. Doings are whole percent.
@@ -99,7 +112,9 @@ export const NOTE_B_MADE = 14;   // always set: a note was made (every other par
 
 // What a habit leaves when she is watched from near, by habit code (the reference's SAMPLE): the keepsake's item, 0 for none. A plain sight
 // gives the first of these she has not yet given; the shake habit gives none.
-export const HAB_SAMPLE = [0, ITEM_CLAW, ITEM_WHISKER, 0];
+export const HAB_SAMPLE = [0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT];
+// The keepsake of the habit code `hab` of a creature of kind `sp`.
+export const habit_sample = (sp, hab) => HAB_SAMPLE[habit_row(sp, hab)];
 
 // The calm window (the reference's logic/habits.mjs calmWindow and index.html habitWorld, habitVisit, edgeVisitor): a wary creature
 // is drawn toward a named Loika's haunt for CALM_SPAN light, in a part of the day she is not at her bed. The window opens
