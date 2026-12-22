@@ -51,8 +51,8 @@ export const SP_WANDER_BELOW = Uint32Array.from([
   1717986919, 2147483648, 1717986919, 1717986919, 1717986919,
   1717986919, 858993460, 1717986919, 1717986919, 2147483648,
 ]);
-// The moment a kind sheds a pod at (SPECIES[sp].shed): never, a shake dry, a long calm, a meal, a grabbed fruit, a warm stone,
-// stillness, aired scales.
+// The moment a kind sheds a pod at (SPECIES[sp].shed): never, a shake dry, a long calm, a meal, a grabbed fruit,
+// a warm stone, stillness, aired scales.
 export const MOMENT_NONE = 0;
 export const MOMENT_SHAKE = 1;
 export const MOMENT_CALM = 2;

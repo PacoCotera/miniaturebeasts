@@ -22,7 +22,8 @@ const here = (p) => new URL('../' + p, import.meta.url).pathname;
 const SETTLE = [null, 'burrow', 'any', 'fog'];
 const SETTLE_CONST = ['SETTLE_NONE', 'SETTLE_BURROW', 'SETTLE_ANY', 'SETTLE_FOG'];
 const MOMENT = [null, 'shake', 'calm', 'meal', 'grab', 'warm', 'still', 'air'];
-const MOMENT_CONST = ['MOMENT_NONE', 'MOMENT_SHAKE', 'MOMENT_CALM', 'MOMENT_MEAL', 'MOMENT_GRAB', 'MOMENT_WARM', 'MOMENT_STILL', 'MOMENT_AIR'];
+const MOMENT_CONST = ['MOMENT_NONE', 'MOMENT_SHAKE', 'MOMENT_CALM', 'MOMENT_MEAL', 'MOMENT_GRAB', 'MOMENT_WARM',
+  'MOMENT_STILL', 'MOMENT_AIR'];
 const FLAG_EATS = 1;
 const FLAG_DRINKS = 2;
 const FLAG_NEST = 4;
@@ -134,8 +135,8 @@ const table = [
   'export const SP_FLEE = Uint8Array.from(' + list('flee') + ');',
   '// The chance of a random step in an action when nothing else has it (SPECIES[sp].wander), as the first draw that fails it: ceil(p * 2^32).',
   'export const SP_WANDER_BELOW = Uint32Array.from(' + list_wrapped('wander') + ');',
-  '// The moment a kind sheds a pod at (SPECIES[sp].shed): never, a shake dry, a long calm, a meal, a grabbed fruit, a warm stone,',
-  '// stillness, aired scales.',
+  '// The moment a kind sheds a pod at (SPECIES[sp].shed): never, a shake dry, a long calm, a meal, a grabbed fruit,',
+  '// a warm stone, stillness, aired scales.',
   ...MOMENT_CONST.map((c, i) => 'export const ' + c + ' = ' + i + ';'),
   '// The moment of each kind.',
   'export const SP_MOMENT = Uint8Array.from(' + list('moment') + ');',

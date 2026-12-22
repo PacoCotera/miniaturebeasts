@@ -181,7 +181,7 @@ test('a save made when the Meadows held Azkons: the Rupar-listing land keeps its
   assert.equal(azkons, 5);
 });
 
-test('a save made when the Meadows held Tuikis: they stay where they stood through the turns, and the save gains one herd of Peplos, 3 to 5', () => {
+test('a save made when the Meadows held Tuikis keeps them where they stood, and gains one herd of Peplos, 3 to 5', () => {
   const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [0, 11, 2, 7]);   // the land's own list: no Tuikis
   roster_put(game, 10, 1, 120, 3);   // the save's Tuikis, kept by restore as listed
   roster_put(game, 20, 1, 130, 2);

@@ -14,8 +14,9 @@ test('the place file has the keys of the kept one but the hash and the size of t
   assert.deepEqual(Object.keys(MADE), kept);
 });
 
-// The reference has three home kinds (the Loika, the Tuikis, the Untuva); the port's are the Loika, the Peplos, the Untuva and the Rupar, so
-// only the spawn areas of the kinds both have are compared: the kept place's Tuikis, the made place's Peplos and Rupar are left out.
+// The reference has three home kinds (the Loika, the Tuikis, the Untuva); the port's are the Loika, the Peplos, the Untuva and the
+// Rupar, so only the spawn areas of the kinds both have are compared: the kept place's Tuikis, the made place's Peplos and Rupar
+// are left out of both.
 const OWN = ['tuikis', 'peplos', 'rupar'];
 const without_own = (place) => ({ ...place, spawns: place.spawns.filter((area) => !OWN.some((kind) => area.species.includes(kind))) });
 
