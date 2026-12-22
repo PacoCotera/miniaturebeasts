@@ -22,7 +22,7 @@ import {
 } from '../data/ease.mjs';
 import { MSG_EASE_SAY } from '../data/codes.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SPF_SUNS, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { game_note_say } from '../state/note-say.mjs';
@@ -33,7 +33,7 @@ import { sites_field } from './sites.mjs';
 import { stand_haunt_free } from './stand.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan } from './cr-step.mjs';
-import { habit_tick, habit_asleep } from './habit.mjs';
+import { habit_tick, habit_asleep, creature_sun, sun_spot_taken } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
 import { notice_world_new, notice_world, notice_tick, notice_heard } from './notice.mjs';
 import { hide_tick } from './dive.mjs';
@@ -362,6 +362,14 @@ function places_eat(game, level, i, rt) {
   game_cr_state(game, i, ST_EAT, ROUND_EAT_T);
 }
 
+// The action of a kind whose habit is its own: an Untuva trundles to her bush before each walk of her round, a Rupar tips her slats to the
+// sun at midday. Returns 1 when her action is taken.
+function creature_own(game, level, i, rt) {
+  const flags = SP_FLAGS[game_here(game).cr_sp[i]];
+  if ((flags & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND) return creature_trundle(game, level, i, rt);
+  return (flags & SPF_SUNS) !== 0 ? creature_sun(game, level, i, rt, WORLD) : 0;
+}
+
 // The action of a Tuikis or Rupar that keeps places: she walks SP_PACE tiles toward the stand of her place of the part of day (made once
 // for the part, as a routine's; a Rupar's a little into it), and keeps still there; a Rupar beside her morning bush eats once (the
 // Untuva's stop). Returns 1 when her action is taken, 0 when she keeps no places.
@@ -369,6 +377,9 @@ function creature_places(game, level, i, rt) {
   const place = game_here(game);
   if (round_places_open(game, i) === 0) return 0;
   if (place.cr_go_part[i] !== rt && places_ready(game, level, i) === 1) {
+    game_cr_go(game, i, rt, round_places_stand(game, level, place.cr_id[i], i, round_place_of(place.cr_sp[i], rt)));
+  }
+  if (rt === RT_MIDDAY && sun_spot_taken(game, i) === 1) {
     game_cr_go(game, i, rt, round_places_stand(game, level, place.cr_id[i], i, round_place_of(place.cr_sp[i], rt)));
   }
   const target = place.cr_go_tile[i];
@@ -399,8 +410,8 @@ function creature_act(game, level, i, rt, step) {
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) !== 0) {
     creature_hears(game, level, i, rt, step);
     if (creature_action_taken(game, level, i, rt, step.turned)) return;
-  } else if ((SP_FLAGS[game_here(game).cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND && creature_trundle(game, level, i, rt) === 1) {
-    return;   // an Untuva trundles to her bush before each walk of her round
+  } else if (creature_own(game, level, i, rt) === 1) {
+    return;
   }
   if (moment_finish(game, level, i) === 1 || notice_tick(game, level, i, WORLD, rt) === 1) return;
   if (shelter_huddle(game, level, i, WORLD) === 1) return;

@@ -15,7 +15,7 @@ import {
   CHECK_NONE, CHECK_STILL, CHECK_READ_PRINTS, CHECK_KEEP, CHECK_KEEP_TO, CHECK_OFFER, CHECK_OFFER_HOLD, CHECK_HER_NAME, CHECK_UNKNOWN,
   CHECK_BRING_FRUIT,
 } from '../data/codes.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_EATS, SPF_ROUND, SPF_PLACES } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_EATS, SPF_ROUND, SPF_PLACES, SPF_SUNS } from '../data/species.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -53,9 +53,11 @@ function routine(place, i) {
   return (SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) !== 0;
 }
 
-// A creature he keeps still on while she plays a habit: one that keeps a routine, or an Untuva (a round that is not a Tuikis's places).
+// A creature he keeps still on while she plays a habit: one that keeps a routine, an Untuva (a round that
+// is not a Tuikis's places) or a Rupar.
 function habit_kind(place, i) {
-  return routine(place, i) || (SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND ? 1 : 0;
+  const flags = SP_FLAGS[place.cr_sp[i]];
+  return routine(place, i) || (flags & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND || (flags & SPF_SUNS) !== 0 ? 1 : 0;
 }
 
 // She is in view and not hiding.

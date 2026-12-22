@@ -7,13 +7,14 @@
 // partner's calm. The weather's shelter is
 // rules/shelter.mjs, called after the strike and the Call.
 import {
-  NO_FLIGHT, NO_VISITOR, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_DIVE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE, ST_FULL,
+  NO_FLIGHT, NO_VISITOR, ST_HAB, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_DIVE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE,
+  ST_FULL,
   BOLD_CURIOUS, BOLD_NOTICE, ST_QUIET,
   NOTICE_FOG, ALERT_T, WATCH_T, APPROACH_T, APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, SETTLE_STAYS_AT, TILE_KEY,
 } from '../data/creatures.mjs';
 import { EASE_UP, EASE_WATCH, GAIT_WALK, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED } from '../data/ease.mjs';
 import {
-  SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK, SP_SETTLE, SETTLE_NONE, sp_naps,
+  SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK, SP_SETTLE, SETTLE_NONE, sp_naps, SPF_SUNS,
 } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_cr_state, game_cr_goes, game_cr_flight, game_cr_calm } from '../state/creature-turn.mjs';
@@ -140,7 +141,9 @@ function react(game, level, i, world) {
   if (state === ST_ALERT) startled_again(game, level, i, world);
   else if (state === ST_FULL && sp_naps(place.cr_sp[i]) === 1) {
     moment_nap_woken(game, i);   // his step wakes a napper: "!", and no pod
-  } else if (ST_QUIET[state] === 1) looks_up(game, i);
+  } else if (ST_QUIET[state] === 1 || (state === ST_HAB && (SP_FLAGS[place.cr_sp[i]] & SPF_SUNS) !== 0)) {
+    looks_up(game, i);   // a sunning Rupar looks up too
+  }
   else if (state === ST_APPROACH && place.cr_bold[i] <= BOLD_CURIOUS) looks_up(game, i);
 }
 

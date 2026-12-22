@@ -13,16 +13,14 @@ import {
 import { PART_DUSK, PART_MORNING } from '../data/day.mjs';
 import { HINT_FRUIT } from '../data/diet.mjs';
 import { SP_UNTUVA } from '../data/species.mjs';
-import { MAP_W } from '../data/expedition.mjs';
 import { EASE_UP } from '../data/ease.mjs';
-import { GROUND_CAVE, MAT_D } from '../data/hold.mjs';
+import { MAT_D } from '../data/hold.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_cr_hab_note } from '../state/creature-routine.mjs';
 import { night_rec, night_rec_set, night_noted_add, night_noted_has, day_part } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
-import { weather_rain, weather_in_bank } from '../state/weather.mjs';
 import { cheb } from './cheb.mjs';
-import { habit_asleep } from './habit.mjs';
+import { habit_asleep, habit_air_clear } from './habit.mjs';
 import { creatures_rt_part } from './creatures.mjs';
 import { round_bush } from './round.mjs';
 import { hold_mat_add, hold_keepsake_add } from './hold.mjs';
@@ -52,7 +50,7 @@ export function note_sleeper(range, part, stirred) {
 
 // What a note of this range would give her now, by the day's air and hour (the watch view's chip says it before the note is made).
 export function note_gives_now(game, lv, range) {
-  return note_gives(range, air_clear(game, lv), day_part(game.spent) < PART_DUSK ? 1 : 0);
+  return note_gives(range, habit_air_clear(game, lv), day_part(game.spent) < PART_DUSK ? 1 : 0);
 }
 
 // The note being made: what she does (HAB_NONE is the plain sight), whether she is a sleeper at her bed, the range, and what the steps
@@ -103,12 +101,6 @@ function note_mark(game, i) {
   else if (making.stirred === 0 || making.range !== RANGE_NEAR) night_noted_add(game.night, making.id, NOTED_SLEEPER + making.range);
 }
 
-// Clear air is weather only: no rain and no fog; a cave has neither.
-function air_clear(game, lv) {
-  if (lv.ground === GROUND_CAVE) return 1;
-  return !weather_rain(game.weather, game.cell % MAP_W) && !weather_in_bank(game.weather, game.acts, game.cell) ? 1 : 0;
-}
-
 // What the note gives, and her record of the habit: the GOT_* bits and that a range was noted. The keepsake is from near; of a
 // sleeper's note it is the table's.
 function note_gain(game, lv) {
@@ -118,7 +110,7 @@ function note_gain(game, lv) {
     gives = note_sleeper(making.range, part, making.stirred);
     making.keep = (gives & NOTE_KEEPSAKE) !== 0 ? 1 : 0;
   } else {
-    gives = note_gives(making.range, air_clear(game, lv), part < PART_DUSK ? 1 : 0);
+    gives = note_gives(making.range, habit_air_clear(game, lv), part < PART_DUSK ? 1 : 0);
     making.keep = making.range === RANGE_NEAR ? 1 : 0;
   }
   making.gives = gives & ~NOTE_KEEPSAKE;

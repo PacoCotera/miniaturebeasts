@@ -377,9 +377,10 @@ const minis = minied.map((k) => numbers(k.mini));
 const first_row = (token) => Math.floor(token.rgb.findIndex((colour) => colour !== null) / SIZE);
 const top = Math.min(...loika_kind.frames.slice(0, LOIKA_IDLE_FRAMES).map(first_row));
 const colour_of_number = new Map([...exact].map(([k, number]) => [number, k]));
+const SLAT = exact.get(0xf2671b); page_index_of.set(0xf2671b, SLAT);   // slat-2's explorer orange, palette 39: dusk and night as the page's
 function table_for(of) {   // each number their walk pictures use goes to the number of the colour the page draws it in
   const table = Array.from({ length: 256 }, (_, i) => i);
-  for (const number of new Set(frames.flat().filter((number) => number))) table[number] = exact.get(of(colour_of_number.get(number)));
+  for (const number of new Set([...frames.flat(), SLAT].filter((number) => number))) table[number] = exact.get(of(colour_of_number.get(number)));
   return table;
 }
 const tables = { dusk: table_for(dusk_held), night: table_for(night_of) };
@@ -404,7 +405,6 @@ const TABLES_BY = BY + ': the rows, the dusk and night tables of the numbers the
 const source_row = (made, sign, by) => ({ origin: 'rewrite', path: BAKER, made, by, desk: 'art', sign, licence: 'ours' });
 const PICTURE_SOURCE = source_row('converted', 'pending', BY);
 const TABLE_SOURCE = source_row('taken from the reference\'s code', 'table', TABLES_BY);
-
 function rgba_of(token) {
   const data = new Uint8Array(token.w * token.h * 4);
   token.rgb.forEach((colour, i) => {

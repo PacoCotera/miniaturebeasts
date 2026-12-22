@@ -3,7 +3,7 @@
 // Pure: strings in, strings out.
 import {
   WORD_TELL, WORD_TELL_NAMED, WORD_BEAT, WORD_LOST, WORD_NAME, WORD_SHAPE, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN,
-  WORD_TELL_KEEP,
+  WORD_TELL_KEEP, WORD_PLACE,
   WORD_WANT_SLEEP, WORD_NOTE_ASLEEP, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_NOTE_FIRST,
   WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM,
 } from '../data/habit-words.mjs';
@@ -61,7 +61,7 @@ export function ease_say_line(st) {
 function note_said(gives, hab) {
   if (gives === 0) return WORD_SHAPE[hab];
   if (gives === GOT_PLACE && hab === HAB_SLEEP) return WORD_WANT_SLEEP[2];
-  return WORD_NOTE_GAVE[gives === GOT_COAT ? 0 : gives === GOT_FACE ? 1 : 2];
+  return gives === GOT_COAT ? WORD_NOTE_GAVE[0] : gives === GOT_FACE ? WORD_NOTE_GAVE[1] : WORD_PLACE[hab];
 }
 
 // The tail of a note's line: the Data it gave, that she is stirring, the keepsake it left or that the satchel was full.

@@ -9,7 +9,7 @@ import { FEAT_BUSH } from '../data/walk.mjs';
 import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR, SP_PEPLOS } from '../data/species.mjs';
 import {
   ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
-  PLACE_FRUIT, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS,
+  PLACE_FRUIT, PLACE_SUN, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS,
 } from '../data/round.mjs';
 import { HINT_NONE, HINT_FRUIT } from '../data/diet.mjs';
 import { game_here } from '../state/game.mjs';
@@ -227,7 +227,8 @@ export function round_places_stand(game, level, id, self, which) {
   FREE_CTX.game = game;
   FREE_CTX.lv = level;
   FREE_CTX.self = self;
-  return haunts_stand(PLACE_AT, 0, stand_haunt_free, FREE_CTX);
+  // a sunning spot another stands on: the tile beside it, one of those round it by her id
+  return haunts_stand(PLACE_AT, 0, stand_haunt_free, FREE_CTX, which === PLACE_SUN ? id : 0);
 }
 
 // Does Rupar i stand beside her fruit bush with her morning meal there still to make today: her morning is the bush's, as the Untuva's stop

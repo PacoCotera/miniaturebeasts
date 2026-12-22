@@ -1,5 +1,5 @@
 {
- "total": 2717994,
+ "total": 2717954,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the creatures' walking-distance fields, 40 at most": 53760,
   "the game record, without its places": 37402
  },
- "internal": 173065,
+ "internal": 173025,
  "raises": [
   {
    "before": 2496710,

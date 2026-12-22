@@ -16,7 +16,7 @@ import {
   KEEP_MAX, KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART, KEEP_WARN, KEEP_PLATE, KEEP_BEAT, KEEP_RESTING, OFFER_NONE,
 } from '../data/ease.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SPF_SUNS } from '../data/species.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { game_here, game_note_add, game_press_start } from '../state/game.mjs';
 import { game_note_top } from '../state/note-say.mjs';
@@ -255,12 +255,13 @@ export function keep_offer(game, lv, places, i) {
   day_spend(game, lv, COST_TAKE);
 }
 
-// A note is written first when she keeps a routine (an Untuva: only while her habit plays), is not hiding, the place is no cave, and her
-// tile is seen and in sight (whatever his hand holds: the fruit stays in it).
+// A note is written first when she keeps a routine (an Untuva or a Rupar: only while her habit plays), is not hiding, the place is no
+// cave, and her tile is seen and in sight (whatever his hand holds: the fruit stays in it).
 function note_allowed(game, lv, i) {
   const place = game_here(game);
   const flags = SP_FLAGS[place.cr_sp[i]];
-  const notes = (flags & SPF_ROUTINE) !== 0 || ((flags & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND && place.cr_hab[i] !== HAB_NONE);
+  const habit = place.cr_hab[i] !== HAB_NONE && ((flags & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND || (flags & SPF_SUNS) !== 0);
+  const notes = (flags & SPF_ROUTINE) !== 0 || habit;
   if (!notes || place.cr_hide[i] !== 0 || lv.ground === GROUND_CAVE) return 0;
   return seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 1 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
 }
@@ -274,4 +275,5 @@ export function keep_still(game, lv, places, i) {
   const noted = note_allowed(game, lv, i) === 1 ? note_take(game, lv, places, i) : 0;
   keep_say(game, keep_run(game, lv, places, i, OFFER_NONE));
   if (noted !== 0) game_note_add(game, { kind: MSG_HAB_NOTE, first: id, second: noted, pri: NOTE_PRI_DAY, age: 0 });
+  if (noted !== 0) game_note_top(game, MSG_HAB_NOTE);   // the note's line comes first: a wait line or a tell made in the hold gives way
 }

@@ -74,14 +74,15 @@ function tile_foot(play, x, y) {
   return BAR_H + (y + APRON + 1) * TILE - play.game.cam.y;
 }
 
-// The row of the animal he faces, when she stands on the tile in front of him, is not hiding or gone and is lower than he is, or -1.
+// The row of the animal he faces, when she stands on the tile in front of him, is not hiding (a bolted one is still drawn) and is
+// lower than he is, or -1.
 function faced_row(game) {
   const x = game.x + DIR_DX[game.facing];
   const y = game.y + DIR_DY[game.facing];
   if (y <= game.y) return -1;
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
-    if (pl.cr_x[i] === x && pl.cr_y[i] === y && !pl.cr_hide[i] && !pl.cr_gone[i]) return y;
+    if (pl.cr_x[i] === x && pl.cr_y[i] === y && !pl.cr_hide[i]) return y;
   }
   return -1;
 }

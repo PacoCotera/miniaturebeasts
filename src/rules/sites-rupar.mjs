@@ -170,6 +170,11 @@ export function sites_rupar_spread(level, id, rank, out) {
   return 1;
 }
 
+// Does Rupar `id` have a sunning spot of her own in this place (no stand-in): 1, else 0 (146 places in 8,883 have none).
+export function sites_rupar_sun_own(level) {
+  return sun_nth(level, -1, null) > 0 ? 1 : 0;
+}
+
 const NTH = [fruit_nth, sun_nth, den_nth, bank_nth];   // PLACE_FRUIT .. PLACE_BANK
 
 // Her own place `which`, one of its candidates by her draw into `out`; 0 when the place has none.
