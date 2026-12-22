@@ -38,7 +38,12 @@ export function with_walk(text, target, marks = []) {
   const record = codec_read(text).record;
   record.target_cell[0] = target;
   record.mark_count = marks.length;
-  marks.forEach((m, i) => { record.mark_cell[i] = m.cell; record.mark_x[i] = m.x; record.mark_y[i] = m.y; record.mark_shape[i] = m.shape; });
+  marks.forEach((mark, at) => {
+    record.mark_cell[at] = mark.cell;
+    record.mark_x[at] = mark.x;
+    record.mark_y[at] = mark.y;
+    record.mark_shape[at] = mark.shape;
+  });
   return codec_write(record);
 }
 
