@@ -33,12 +33,20 @@ export const AZKON_NAMES = [
   'Plinth', 'Ridge', 'Root', 'Rumble', 'Scarp', 'Sill', 'Stack', 'Stump', 'Tor', 'Tun', 'Yoke',
 ];
 
+// The Rupar's names, in the editor's order.
+export const RUPAR_NAMES = [
+  'Acorn', 'Barn', 'Bracket', 'Burrow', 'Chestnut', 'Clay', 'Cleat', 'Comfrey', 'Copper', 'Coulter', 'Crock',
+  'Dell', 'Delve', 'Dibble', 'Dock', 'Drift', 'Fallow', 'Furrow', 'Gully', 'Harrow', 'Haw', 'Hedge',
+  'Kern', 'Mallet', 'Marrow', 'Mattock', 'Mulch', 'Orchard', 'Paddock', 'Parsnip', 'Peat', 'Plough', 'Rake',
+  'Russet', 'Saffron', 'Shovel', 'Silt', 'Sod', 'Spade', 'Sprig', 'Tiller', 'Trowel', 'Turnip', 'Twine',
+];
+
 // The table of each kind by its number (null for a kind with no table), and the tag the realm's seeded order of that table is drawn with.
 export const NAMES_BY_KIND = [
-  LOIKA_NAMES, TUIKIS_NAMES, UNTUVA_NAMES, null, null, null, AZKON_NAMES, null, null, null, null, null, null, null, null, null,
+  LOIKA_NAMES, TUIKIS_NAMES, UNTUVA_NAMES, null, null, null, AZKON_NAMES, RUPAR_NAMES, null, null, null, null, null, null, null, null,
   null, null, null, null,
 ];
-export const NAME_TAGS = ['loika-names', 'tuikis-names', 'untuva-names', null, null, null, 'azkon-names'];
+export const NAME_TAGS = ['loika-names', 'tuikis-names', 'untuva-names', null, null, null, 'azkon-names', 'rupar-names'];
 
 // The name of a number (kind * 256 + place from 1), or 'a Loika' for 0 or a number with no table: the words read her so until she is
 // met (the reference's nameNow is undefined before first sight).

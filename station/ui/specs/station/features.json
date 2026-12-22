@@ -53,8 +53,7 @@
       "faces": [
         "S02",
         "S03",
-        "S07",
-        "S08"
+        "S07"
       ],
       "piece": "turf",
       "doing": {
@@ -89,15 +88,6 @@
             "chapter": "stamina",
             "written": "seen pushing on through the turf",
             "foot": "pushing on through the turf",
-            "mode": "along"
-          }
-        ],
-        "S08": [
-          {
-            "trait": "curiosity",
-            "chapter": "character",
-            "written": "seen nosing along the turf",
-            "foot": "nosing along the turf",
             "mode": "along"
           }
         ]
@@ -158,8 +148,7 @@
       "faces": [
         "S02",
         "S03",
-        "S07",
-        "S08"
+        "S07"
       ],
       "piece": "shingle",
       "doing": {
@@ -196,15 +185,6 @@
             "foot": "lumbering along the shingle",
             "mode": "along"
           }
-        ],
-        "S08": [
-          {
-            "trait": "strength",
-            "chapter": "stamina",
-            "written": "seen digging her way up the shingle bank",
-            "foot": "digging her way up the shingle bank",
-            "mode": "on"
-          }
         ]
       }
     },
@@ -239,8 +219,7 @@
       "faces": [
         "S02",
         "S03",
-        "S07",
-        "S08"
+        "S07"
       ],
       "piece": "path",
       "doing": {
@@ -289,15 +268,6 @@
             "chapter": "stamina",
             "written": "seen tramping down the path",
             "foot": "tramping down the path",
-            "mode": "along"
-          }
-        ],
-        "S08": [
-          {
-            "trait": "pace",
-            "chapter": "movement",
-            "written": "seen ambling down the worn path",
-            "foot": "ambling down the worn path",
             "mode": "along"
           }
         ]

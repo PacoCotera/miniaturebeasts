@@ -192,7 +192,6 @@ export const LIKES = {
   S02: ["g", "h", "p", "s"],   // Untuva: open grass, shore, path, then the shallows
   S03: ["r", "p", "g", "h"],   // Tuikis: rock ground (the rock field is home), the old path, grass, shore
   S07: ["r", "h", "p", "g", "s"],   // Azkon: rock ground first (the fells, 2-11, are her own ground), then shore, path, grass, the shallows
-  S08: ["g", "p", "h", "s"],   // Rupar: open grass, path, shore, then the shallows (a room with grass and a path is home to her)
 };
 // She stands on ground she can stand on: rock ground is stone; blocked ("x", "w") and deep water are not.
 const STAND = new Set(["g", "p", "r", "e", "s", "h"]);
