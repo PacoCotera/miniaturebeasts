@@ -215,7 +215,7 @@
   {
    "name": "words/prints-words",
    "file": "src/data/prints-words.mjs",
-   "sha256": "2b7e01ddef70eb884be3a8e6978b0fe5a8abc347d9d43f22c87cd5f9e9856dc5",
+   "sha256": "fe3b88643ca0e444b16a047b23799654d0bd19e3fef5d5155ab3742d9bf4686d",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",

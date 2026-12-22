@@ -8,7 +8,7 @@ import {
   PLACE_FRUIT, PLACE_SUN, PLACE_DEN, PLACE_BANK, FACE_ROWS, BANK_RUN_MIN, BANK_SITES_MAX,
 } from '../data/round.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
-import { sites_open, stones_site } from './sites.mjs';
+import { sites_open, sites_rock, stones_site } from './sites.mjs';
 import { stand_ground } from './stand.mjs';
 
 const NO_PLACE = -1;
@@ -184,9 +184,17 @@ function place_own(level, id, which, out) {
 // quiet site; 0 when the place has no site at all, so no day.
 export function sites_rupar_place(level, id, which, out) {
   for (let at = which; at !== NO_PLACE; at = FALL_BACK[at - PLACE_FRUIT]) if (place_own(level, id, at, out) === 1) return 1;
+  return sites_quiet(level, id, out);
+}
+
+// A quiet site of the place for creature `id`, as the last place that stands in for any (an outcrop or grove first) into `out`; 0 when the
+// place has no site at all. The Azkon's places stand in by it too (rules/sites-azkon.mjs); sites_rock is the outcrop test they share.
+export function sites_quiet(level, id, out) {
   const quiet = stones_site(level, id, PLACE_DEN, 1);
   if (quiet < 0) return 0;
   out.x[0] = level.cw.sites.x[quiet];
   out.y[0] = level.cw.sites.y[quiet];
   return 1;
 }
+
+export { sites_rock };

@@ -12,7 +12,7 @@ import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { ST_EAT, ST_IDLE, SITE_LAND, SITE_OUTCROP } from '../data/creatures.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { PART_FROM, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_NIGHT } from '../data/day.mjs';
-import { PLACE_AZ_FRUIT, PLACE_AZ_ROCK, PLACE_AZ_SHELTER, PLACE_DEN, ROUND_EAT_T, ROUND_STOPS } from '../data/round.mjs';
+import { PLACE_AZKON_FRUIT, PLACE_AZKON_ROCK, PLACE_AZKON_SHELTER, PLACE_DEN, ROUND_EAT_T, ROUND_STOPS } from '../data/round.mjs';
 import { HOW_NIGHT } from '../data/night.mjs';
 import { night_round_of, night_met_add } from '../state/night.mjs';
 import { game_set_pos, game_here } from '../state/game.mjs';
@@ -67,32 +67,32 @@ const at = (s) => [s.pl.cr_x[s.i], s.pl.cr_y[s.i]];
 
 test('a place with all three: a bush, an outcrop and a sheltered spot, the same for the same seed and id', () => {
   const s = day_scene();
-  const bush = place_of(s, PLACE_AZ_FRUIT);
-  assert.equal(bush[0], PLACE_AZ_FRUIT);
+  const bush = place_of(s, PLACE_AZKON_FRUIT);
+  assert.equal(bush[0], PLACE_AZKON_FRUIT);
   assert.ok(BUSHES.some((b) => b[0] === bush[1] && b[1] === bush[2]));
-  assert.deepEqual(place_of(s, PLACE_AZ_ROCK), [PLACE_AZ_ROCK, ...OUTCROP]);
-  const shelter = place_of(s, PLACE_AZ_SHELTER);
-  assert.equal(shelter[0], PLACE_AZ_SHELTER);
+  assert.deepEqual(place_of(s, PLACE_AZKON_ROCK), [PLACE_AZKON_ROCK, ...OUTCROP]);
+  const shelter = place_of(s, PLACE_AZKON_SHELTER);
+  assert.equal(shelter[0], PLACE_AZKON_SHELTER);
   assert.equal(shelter[1], SHELTER[0]);
-  for (const which of [PLACE_AZ_FRUIT, PLACE_AZ_ROCK, PLACE_AZ_SHELTER]) assert.deepEqual(place_of(s, which), place_of(s, which));
+  for (const which of [PLACE_AZKON_FRUIT, PLACE_AZKON_ROCK, PLACE_AZKON_SHELTER]) assert.deepEqual(place_of(s, which), place_of(s, which));
 });
 
 test('her bush is the first stop of her round', () => {
   const s = day_scene();
   const slot = round_bush(s.lv, ID, 0);
-  assert.deepEqual(place_of(s, PLACE_AZ_FRUIT).slice(1), [s.lv.feat_x[slot], s.lv.feat_y[slot]]);
+  assert.deepEqual(place_of(s, PLACE_AZKON_FRUIT).slice(1), [s.lv.feat_x[slot], s.lv.feat_y[slot]]);
 });
 
 test('where a place lacks one, the next stands in: no bush, her outcrop; no outcrop, her shelter; no shelter, her outcrop', () => {
-  assert.equal(place_of(day_scene({ bushes: 0 }), PLACE_AZ_FRUIT)[0], PLACE_AZ_ROCK);
-  assert.equal(place_of(day_scene({ bushes: 0, outcrop: 0 }), PLACE_AZ_FRUIT)[0], PLACE_AZ_SHELTER);
-  assert.equal(place_of(day_scene({ outcrop: 0 }), PLACE_AZ_ROCK)[0], PLACE_AZ_SHELTER);
-  assert.equal(place_of(day_scene({ shelter: 0 }), PLACE_AZ_SHELTER)[0], PLACE_AZ_ROCK);
+  assert.equal(place_of(day_scene({ bushes: 0 }), PLACE_AZKON_FRUIT)[0], PLACE_AZKON_ROCK);
+  assert.equal(place_of(day_scene({ bushes: 0, outcrop: 0 }), PLACE_AZKON_FRUIT)[0], PLACE_AZKON_SHELTER);
+  assert.equal(place_of(day_scene({ outcrop: 0 }), PLACE_AZKON_ROCK)[0], PLACE_AZKON_SHELTER);
+  assert.equal(place_of(day_scene({ shelter: 0 }), PLACE_AZKON_SHELTER)[0], PLACE_AZKON_ROCK);
 });
 
 test('no bush, outcrop or shelter: a quiet site; no site at all: no place and no day', () => {
   const s = day_scene({ bushes: 0, outcrop: 0, shelter: 0 });
-  assert.equal(place_of(s, PLACE_AZ_FRUIT), null);
+  assert.equal(place_of(s, PLACE_AZKON_FRUIT), null);
   const sites = s.lv.cw.sites;
   sites.kind[0] = SITE_LAND;
   sites.x[0] = 9;
@@ -100,7 +100,7 @@ test('no bush, outcrop or shelter: a quiet site; no site at all: no place and no
   sites.hollow[0] = 0;
   sites.id[0] = 0;
   sites.count = 1;
-  assert.deepEqual(place_of(s, PLACE_AZ_SHELTER), [PLACE_DEN, 9, 9]);
+  assert.deepEqual(place_of(s, PLACE_AZKON_SHELTER), [PLACE_DEN, 9, 9]);
 });
 
 test('in the morning she goes round three bushes, a tile every second action, eats at each, leaves the fruit and does not nap', () => {
@@ -164,7 +164,7 @@ test('her dawn is at her bush', () => {
   const s = day_scene();
   s.g.spent = PART_FROM[PART_DAWN] + 1;
   tick(s, 150);
-  const bush = place_of(s, PLACE_AZ_FRUIT);
+  const bush = place_of(s, PLACE_AZKON_FRUIT);
   assert.ok(cheb(...at(s), bush[1], bush[2]) <= 1);
 });
 
