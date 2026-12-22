@@ -18,15 +18,17 @@ const SIDE_BIT = [FIT_N, FIT_S, FIT_W, FIT_E];   // the manifest's side order N,
 export function fit_shut_sides(game, world, cell) {
   if (dock_on_exp(game) === 0 || world_slot(world, cell) < 0) return 0;
   const lv = world.lv[cell];
-  return fit_sides_of(cell, lv.cw ? lv.cw.sides : null, game.start_cell, game.range);
+  return fit_sides_of(cell, lv.cw ? lv.cw.sides : null, game.start_cell, game.range, world.beside);
 }
 
 // The same from the manifest's kinds of the four sides (`kinds` null: all open) for a cell of an expedition that starts at `start` with
-// `range`; the stones' warm choice asks it of places the game does not hold.
-export function fit_sides_of(cell, kinds, start, range) {
+// `range`; the stones' warm choice asks it of places the game does not hold. `beside` (the world's, state/world.mjs): a side past the
+// map's edge with the land beyond it in hand is shut by nothing: it opens as any side does.
+export function fit_sides_of(cell, kinds, start, range, beside = null) {
   let sides = 0;
   for (let k = 0; k < 4; k++) {
     const across = realm_neighbour(cell, k);
+    if (across < 0 && beside !== null && beside[k] !== null) continue;
     const kind = kinds ? kinds[k] : 0;
     if (kind !== 0 || across < 0 || realm_cheb(across, start) > range) sides |= SIDE_BIT[k];
   }

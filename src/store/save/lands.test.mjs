@@ -160,6 +160,7 @@ test('a land put away that cannot be read refuses only its own step: the save lo
 
 test('Meadows, Cliffs, back on one expedition keeps the Meadows\' reach, trodden rows and start', () => {
   const rec = walked();
+  rec.land_walked[0] = 0;   // what a save from format 50 holds: the put-away marks the land walked
   const before = plain(rec, SAVE_LAND_EXP);
   assert.equal(land_put_away(rec, 0), SAVE_OK);
   assert.equal(land_bring_in(rec, 1, CAUSE), SAVE_OK);

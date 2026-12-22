@@ -5,13 +5,13 @@
 // (the dig is not in the game), "N to take" (the count reads a place's lifted tiles one place at a time), the signs the sweep leaves
 // that the game does not keep (the deep "?"), a pin, the skull, a beacon and the burrow too narrow.
 import {
-  AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_RANGE, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND,
+  AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_RANGE, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, AHEAD_FAR_LAND,
   SIDE_OPEN, SIDE_CLIFF, SIDE_SCREE, SIDE_BANK, LAND_NONE, SIDE_CODE_SCREE, SIDE_CODE_BANK, SIGN_NAMED,
 } from '../data/map.mjs';
 import { LAND_CLIFF } from '../data/turn.mjs';
-import { realm_neighbour, realm_land_beside } from '../state/realm.mjs';
+import { realm_neighbour } from '../state/realm.mjs';
 import { game_place } from '../state/game.mjs';
-import { world_slot } from '../state/world.mjs';
+import { world_slot, world_land_beside } from '../state/world.mjs';
 import { edge_side_open } from '../state/edge.mjs';
 import { known_signs } from '../state/map-signs.mjs';
 import { map_in_range } from './map.mjs';
@@ -54,6 +54,8 @@ export function map_ahead_fill(out, game, world) {
 // The words for the side that leads off the land: a land beyond it (the realm's table, which every place has; the stones' table has a
 // row only for a place that holds stones), the cliff the border is on his own cell, else the shore.
 function off_land(out, game, world) {
-  if (realm_land_beside(world.realm, game.facing) !== LAND_NONE) out.ahead = AHEAD_MORE_LAND;
+  const far = world.beside[game.facing];
+  if (far !== null) { out.ahead = AHEAD_FAR_LAND; out.ahead_slot = far.slot; return; }   // the land is in hand: he can step there
+  if (world_land_beside(world, game.facing) !== LAND_NONE) out.ahead = AHEAD_MORE_LAND;
   else out.ahead = world.realm.land[game.cell] === LAND_CLIFF ? AHEAD_HIGH_CLIFFS : AHEAD_SHORE;
 }

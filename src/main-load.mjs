@@ -36,11 +36,12 @@ import {
 import {
   PROBE_ICON_PROBE, PROBE_ICON_HER, PROBE_ICON_MAP, PROBE_ICON_NEXT, PROBE_ICON_RIDING, PROBE_ICON_WORLD, PROBE_ICON_WAIT,
 } from './data/probe.mjs';
-import { POD_SHELL_COUNT } from './data/hold.mjs';
+import { POD_SHELL_COUNT, LAND_MEADOWS } from './data/hold.mjs';
 import { VIEW_W, VIEW_H, COVER_CLEAR } from './data/walk.mjs';
 import { MAPFILE_TILES_W, MAPFILE_TILES_H } from './data/mapfile.mjs';
 import { FACE_DAY_ONE, FACE_DAY_TWO, FACE_SKETCH, FACE_CUT } from './data/day.mjs';
 import { SET_LAND_DIR } from './data/sets.mjs';
+import { ATLAS_W } from './data/map.mjs';
 import { WORD_NOT_BAKED, WORD_NOT_HELD } from './data/save-words.mjs';
 import {
   LOAD_OK, LOAD_ERR_FILE, LOAD_ERR_WHOLE, LOAD_ERR_NOT_BAKED, LOAD_FILE_PARTS, LOAD_PART_PLACES, LOAD_PARTS,
@@ -337,8 +338,11 @@ export async function load_files(loaded, scene, prog) {
 // The land of a seed with no place in it yet: its realm and its manifest (which cell has which place, who lives there), as the rules
 // read them: { fail, set }, the set { err, world, places, has, dir } from store/set.mjs (null when the load failed). `has[cell]` is 1
 // where the manifest has a place, 0 for a cell the reference makes none of. The places come with land_fetch, as they are wanted.
-export async function set_fetch(loaded, seed) {
-  const dir = BAKED + SET_LAND_DIR + seed + '/';
+// A land other than the Meadows (`slot`, its place in the realm's atlas) is fetched from its own folder in the seed's:
+// lands/<across>-<down>/.
+export async function set_fetch(loaded, seed, slot = LAND_MEADOWS) {
+  const own = slot === LAND_MEADOWS ? '' : 'lands/' + (slot % ATLAS_W) + '-' + ((slot / ATLAS_W) | 0) + '/';
+  const dir = BAKED + SET_LAND_DIR + seed + '/' + own;
   let got = null;
   try {
     got = await Promise.all([
@@ -350,7 +354,16 @@ export async function set_fetch(loaded, seed) {
   const set = set_build({ realm, creatures, stones, roam, map, places: [], blocked: loaded.blocked, tiles: loaded.set });
   if (set.err !== SET_OK) return { fail: load_failure(LOAD_ERR_NOT_BAKED, LOAD_PART_PLACES, set.err, ''), set: null };
   set.dir = dir;
+  set.world.slot = slot;
   return { fail: LOAD_FINE, set };
+}
+
+// The Meadows' set and the set of the land `record` stands in (the same set when that is the Meadows): { fail, home, own }.
+export async function sets_fetch(loaded, seed, record) {
+  const home = await set_fetch(loaded, seed);
+  const slot = record.land_slot[record.land_now];
+  const own = slot === LAND_MEADOWS || home.fail.code !== LOAD_OK ? home : await set_fetch(loaded, seed, slot);
+  return { fail: own.fail, home: home.set, own: own.set };
 }
 
 // The places a game opened from `record` stands on (a new game's record names none): every place the record names, and the places a
@@ -380,5 +393,10 @@ export async function land_fetch(set, cells) {
 // The realm's cassettes (platform/cassettes.mjs: the Station's set, made from the seed and the realm's wild Loikas) handed to the game
 // that is opened on `set`; a build with no Station beside it hands in none.
 export async function cassettes_open(game, seed, set) {
-  cassette_set(game.cassette, await cassettes_make(seed, Array.from(new Set(set.creatures.loika))));
+  cassette_set(game.cassette, await cassettes_read(seed, set));
+}
+
+// The same cassettes, read ahead of a game that is made later.
+export function cassettes_read(seed, set) {
+  return cassettes_make(seed, Array.from(new Set(set.creatures.loika)));
 }

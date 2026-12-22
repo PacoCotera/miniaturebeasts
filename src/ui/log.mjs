@@ -253,12 +253,13 @@ function fits(game, k, top, mark) {
   return y <= ROOM;
 }
 
-// The wild one the marked entry is about, when she is met (the reference's logMarked): her id, else -1.
+// The wild one the marked entry is about, when she is met (the reference's logMarked): her id, else -1 (also for a row of another land).
 function marked_who(game) {
   const k = st.day;
   if (dv.count[k] === 0) return -1;
   const i = dv.first[k] + mark_at(k);
   const kind = game.book.kind[i];
+  if (game.book.atlas[i] !== game.trip.atlas) return -1;   // the Log is the realm's: her page opens only for a row of the land he is in
   return (kind === BOOK_MET && keeps_routine(game, i) === 1) || kind === BOOK_PRINTS ? game.book.who[i] : -1;
 }
 

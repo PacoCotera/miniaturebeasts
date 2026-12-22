@@ -51,6 +51,14 @@ export function strike_set_out(game) {
   for (let cell = 0; cell < PLACE_RECS; cell++) piece_struck_clear(game_place(game, cell).piece);
 }
 
+// He stepped across the map's edge: the strike that waited for him in the land he left is made none (the stray and the warning of the
+// map), what hit him stays. The places' own warnings are the land's, put away with it.
+export function strike_cross(game) {
+  strike_stray_clear(game.strike);
+  strike_ms_clear(game.strike);
+  strike_pass_set(game.strike, 0);
+}
+
 // A plate goes (the reference's shieldHit): the warning is spent, the hit is kept, the plate's fill blinks in the top bar (EV_PLATE_LOST;
 // the page stops a held walk and waits 250 ms on it). The first loss of
 // the expedition says the sign's own line and a later one "Struck again · a plate lost"; the last plate says nothing.

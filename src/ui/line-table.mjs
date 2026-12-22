@@ -11,7 +11,8 @@ import {
   CHECK_STILL, CHECK_FACE_POD, CHECK_LIFT, MSG_NOTHING_MOVING, MSG_WAIT_WORDS,
   MSG_SET_OUT_DAWN,
   MSG_SIGN_WARN, MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_PARTNER, MSG_RAIN_LULL,
-  MSG_COUNT, MSG_CALL_FRUIT, MSG_CALL_NONE, MSG_TOOK_FRUIT, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK,
+  MSG_COUNT,
+  MSG_LAND_NAMED, MSG_CALL_FRUIT, MSG_CALL_NONE, MSG_TOOK_FRUIT, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK,
   MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_LOIKA, MSG_BLOCK_CREATURE,
   MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_MOVED, MSG_TURN_STORM, MSG_TURN_YOUNG, MSG_TURN_QUIET, MSG_RANGE,
   MSG_NOT_ABOARD, MSG_CROSS_STEEP, MSG_PLACE_NAMED, MSG_SHORE, MSG_NEXT_DOOR,
@@ -56,7 +57,7 @@ import {
   walk_call_fruit, walk_call_none, walk_dusk, walk_night, walk_new_day, walk_turn_fruit, walk_turn_moved, walk_turn_storm, walk_turn_young,
   walk_block_creature,
 } from './walk-lines.mjs';
-import { lines_map_next_door, lines_map_place_named } from './lines-map.mjs';
+import { lines_map_next_door, lines_map_place_named, lines_map_land_named } from './lines-map.mjs';
 import { hold_call_left, hold_push_mat, hold_push_find, hold_full } from './hold-lines.mjs';
 import {
   night_fed, night_dusk_fed, night_night_fed, night_night_fed_more, night_night_woken, night_woke_set, night_took_her,
@@ -183,6 +184,7 @@ MSG_COMPOSE[MSG_TURN_MOVED] = walk_turn_moved;
 MSG_COMPOSE[MSG_TURN_STORM] = walk_turn_storm;
 MSG_COMPOSE[MSG_TURN_YOUNG] = walk_turn_young;
 MSG_COMPOSE[MSG_PLACE_NAMED] = lines_map_place_named;
+MSG_COMPOSE[MSG_LAND_NAMED] = lines_map_land_named;
 MSG_COMPOSE[MSG_NEXT_DOOR] = lines_map_next_door;
 MSG_COMPOSE[MSG_PUSH_MAT] = hold_push_mat;
 MSG_COMPOSE[MSG_PUSH_FIND] = hold_push_find;

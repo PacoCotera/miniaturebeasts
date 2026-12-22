@@ -12,7 +12,9 @@ import { dock_offer, dock_take, dock_seat, dock_lift } from '../rules/dock.mjs';
 import { game_new } from '../state/game.mjs';
 import { dock_out_new, dock_in_new } from '../state/dock.mjs';
 import { bay_seal, trip_set_seed, trip_met_add } from '../state/bay.mjs';
-import { hold_pod_put_her, hold_pod_set_id, hold_pod_set_got, hold_set_mat, hold_sample_put } from '../state/hold.mjs';
+import {
+  hold_pod_put_her, hold_pod_set_id, hold_pod_set_got, hold_set_mat, hold_sample_put,
+  hold_sample_set_whose } from '../state/hold.mjs';
 import { EV_CRATES_TAKEN, EV_MIBI_HOME, EV_CARRY_TOOK, EV_CARRY_REFUSED } from '../data/codes.mjs';
 import { IDK_SLAB, IDK_NIGHT, HOW_SLAB, MAT_E, MAT_D, MAT_S, ITEM_WHISKER } from '../data/hold.mjs';
 import { WEV_FRUIT, WEV_QUIET, WEV_MAX } from '../data/cargo.mjs';
@@ -62,7 +64,7 @@ function game_with_crates() {
   hold_pod_put_her(game.hold, 2, { ground: 3, how: 2, day: 1, loika: 95, bx: 7, by: 6 });
   hold_pod_set_id(game.hold, 2, { sp: TUIKIS_KIND, idk: IDK_NIGHT, ida: 95, idb: 0, cell: 196, name: TUIKIS_NAME, gs: 4000000002 });
   game.hold.pod_n = 3;
-  hold_sample_put(game.hold, ITEM_WHISKER, 94, 123456789);
+  hold_sample_set_whose(game.hold, hold_sample_put(game.hold, ITEM_WHISKER, 94, 123456789), TUIKIS_NAME, TUIKIS_KIND);
   trip_met_add(game.trip, LOIKA_KIND);
   const at = bay_seal(game.bay, game.hold, game.trip, { num: 1, day_end: 0, explored: 2, of: 3 });
   // The crate carries the events a converted save gives it: no rule seals any.
@@ -114,6 +116,7 @@ test('the document has the fields of the reference Companion and a Station that 
   assert.deepEqual(sv.bay.map((crate) => crate.id), ['x' + sv.wid + '-1', 'x' + sv.wid + '-2c1']);
   assert.deepEqual(sv.bay[0].pods[0].got, { d: 1, part: 'afternoon', place: 'pond edge' }, 'the crate carries the part of day and the place a pod was taken in');
   assert.deepEqual(sv.bay[0].pods[1].got, { d: 1 }, 'a pod with no part or place kept says only its expedition');
+  assert.deepEqual([sv.bay[0].samples[0].name, sv.bay[0].samples[0].sp], [TUIKIS_NAMES[2], TUIKIS_KIND]);
   assert.equal(pin.hasWorld(sv), true);
   const docked = station_acts(setup, (st, doc) => pin.dockKey(st, doc, undefined, NOW));
   assert.equal(docked.ok, true);

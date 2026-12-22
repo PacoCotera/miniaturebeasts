@@ -45,11 +45,12 @@ export function end_far(game) {
 function reach_counts(game, world, out) {
   const realm = world.realm;
   const at = realm_start_index(realm, game.start_cell);
-  out.found = 0;
-  out.total = 0;
+  out.found = game.away.found;   // the lands he left on this expedition count with it
+  out.total = game.away.total;
   if (at < 0) return;
-  out.total = realm.reach_n[at];
-  for (let k = 0; k < out.total; k++) {
+  const own = realm.reach_n[at];
+  out.total += own;
+  for (let k = 0; k < own; k++) {
     const cell = realm.reach[at * REACH_MAX + k];
     const slot = world_slot(world, cell);
     if (slot < 0 || !game.been[cell]) continue;
@@ -60,6 +61,9 @@ function reach_counts(game, world, out) {
 // The highest tier of the places he has been in on this expedition (the reference's walkTier: ex.placeTier, noted at each entry).
 function walk_tier(game, world) {
   let tier = 0;
+  for (let ground = 0; ground < GROUND_TIER.length; ground++) {
+    if ((game.away.grounds >> ground & 1) !== 0 && GROUND_TIER[ground] > tier) tier = GROUND_TIER[ground];
+  }
   for (let i = 0; i < MAP_CELLS; i++) {
     if (game.place[i].exp_in === 0) continue;
     const ground_tier = GROUND_TIER[world.lv[i].ground];
@@ -101,7 +105,8 @@ function leave_sleeper(game, world) {
 function sleeper_home(game) {
   const at = end_sleeper(game.hold);
   if (at < 0) return;
-  night_home_set(game.night, game.hold.pod_loika[at], game.exp_n);
+  // a pod of another land marks hers when that land is brought in (state/restore-bay.mjs)
+  if (game.hold.pod_atlas[at] === game.trip.atlas) night_home_set(game.night, game.hold.pod_loika[at], game.exp_n);
   her_seen_clear(game.her, game.hold.pod_loika[at]);   // the reference forgets where she was last seen when her pod goes home (:1828)
 }
 

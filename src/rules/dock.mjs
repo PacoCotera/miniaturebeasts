@@ -18,7 +18,6 @@ import {
   DOCK_SAY_START
 } from '../data/dock.mjs';
 import { game_emit, game_events_clear, game_msg_clear, game_set_msg, game_set_target } from '../state/game.mjs';
-import { roster_kinds } from '../state/roster.mjs';
 import { bay_take, report_set_sealed } from '../state/bay.mjs';
 import {
   dock_set_seated, dock_set_said, dock_set_dock_seen, dock_set_carry_seen, dock_set_probe, dock_set_out, dock_set_exp_shield, dock_set_lead,
@@ -116,13 +115,12 @@ export function dock_offer(game, out) {
   const own = dock_on_exp(game) && dock.exp_smax > 0;
   dock_out_fill(out, game, own ? dock.exp_shield : dock.shield);
   out.exp_out = dock_on_exp(game);
-  roster_kinds(game.roster, out.kinds);
 }
 
 // An expedition that explored has ended: it is a trip for the Station (the reference's tripRecord: its number, the grounds entered on this
 // expedition (tripPlace :2435), whether a storm was over the Probe, who was with him). w: the world.
 export function dock_trip_note(game, world, num) {
-  let places = 0;
+  let places = game.away.grounds;
   for (let i = 0; i < MAP_CELLS; i++) if (game.place[i].exp_in !== 0) places |= 1 << world.lv[i].ground;
   dock_trip_put(game.dock, num, places, game.weather.trip);
 }

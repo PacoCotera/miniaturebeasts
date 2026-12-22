@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { GAP_NONE, GAP_IN, GAP_BEHIND } from '../data/weather.mjs';
 import { PHASE_START, PHASE_MAP } from '../data/expedition.mjs';
 import {
-  AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, SIDE_OPEN, SIDE_SCREE, SIDE_BANK,
+  AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, AHEAD_FAR_LAND, SIDE_OPEN, SIDE_SCREE, SIDE_BANK,
   SIGN_BEAT, SIGN_POD, SIGN_BOLT, SIGN_TRACKS,
 } from '../data/map.mjs';
 import { status_new } from '../rules/status.mjs';
@@ -81,6 +81,18 @@ test('off the land and on the border ring the line says shore, high cliffs or mo
   assert.equal(lines_middle(st, 'meadow')[1], 'Ahead: high cliffs');
   st.ahead = AHEAD_MORE_LAND;
   assert.equal(lines_middle(st, 'meadow')[1], 'Ahead: more land');
+});
+
+test('facing out of the land, what lies ahead names the land in hand, and his own place\'s tracks never crowd it out', () => {
+  const st = status_new();
+  st.phase = PHASE_MAP;
+  st.ahead = AHEAD_FAR_LAND;
+  st.ahead_slot = 11;
+  assert.deepEqual(lines_middle(st, 'meadow'), ['meadow · Ahead: the Cliffs', 'Ahead: the Cliffs', 'meadow']);
+  st.ahead_slot = 12;
+  st.here_signs = SIGN_TRACKS;
+  assert.deepEqual(lines_middle(st, 'meadow').slice(0, 2), ['meadow · tracks · Ahead: the Meadows', 'meadow · Ahead: the Meadows']);
+  assert.ok(lines_middle(st, 'meadow').includes('Ahead: the Meadows'));
 });
 
 test('the start map\'s middle: the place and the storm, the storm alone, the place; the place alone on the reach view', () => {

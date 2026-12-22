@@ -5,7 +5,7 @@ import { DIR_UP, DIR_LEFT, DIR_RIGHT, WHY_EDGE } from '../data/walk.mjs';
 import {
   ACT_CALL, ACT_CONFIRM, ACT_REST, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
   CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH, MSG_TEACH_GO, MSG_TEACH_END, MSG_DOCKED,
-  MSG_SET_OUT_DAWN,
+  MSG_SET_OUT_DAWN, MSG_LAND_NAMED,
 } from '../data/codes.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
@@ -16,20 +16,21 @@ import {
   game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing, game_calls_clear, game_set_exp_in,
   game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear, game_press_start, game_set_cam,
 } from '../state/game.mjs';
+import { game_cross_ask, game_cross_clear } from '../state/cross.mjs';
 import { sweep_read } from './sweep.mjs';
 import { camera_arrive } from './camera.mjs';
 import { target_arrive, target_follow_arrive } from './target.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
-import { realm_neighbour, realm_start_index, realm_revealed_start, realm_first_cell } from '../state/realm.mjs';
+import { realm_neighbour, realm_cell_across, realm_start_index, realm_revealed_start, realm_first_cell } from '../state/realm.mjs';
 import { named_fill_start } from '../state/named.mjs';
 import { world_slot } from '../state/world.mjs';
 import { day_spend } from './day.mjs';
-import { weather_set_out, weather_start_gap } from './weather.mjs';
+import { weather_set_out, weather_start_gap, weather_cross } from './weather.mjs';
 import { GAP_NONE } from '../data/weather.mjs';
 import { map_ahead_fill } from './map-ahead.mjs';
 import { first_walk } from './first-walk.mjs';
-import { strike_set_out, strike_tick_map, strike_roll } from './strike.mjs';
+import { strike_set_out, strike_tick_map, strike_roll, strike_cross } from './strike.mjs';
 import { stones_set_out } from './stones.mjs';
 import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
 import { sight_call_reach, day_part } from '../state/night.mjs';
@@ -44,10 +45,10 @@ import { walk_arrive, walk_dir_of } from './walk.mjs';
 import { walk_check } from '../state/edge.mjs';
 import { edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { landing_of, landing_entry } from './landing.mjs';
-import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
+import { map_cross_finish, map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
 import { call_next_door } from './call-next.mjs';
 import { spawn_arrive } from './spawn.mjs';
-import { turn_arrive, turn_world_pass } from './turn.mjs';
+import { turn_arrive, turn_world_pass, turn_catch_up } from './turn.mjs';
 import { camp_find_dawn } from './prints.mjs';
 import { feed_name_sight } from './feed.mjs';
 import { follow_keep } from './follow.mjs';
@@ -66,7 +67,7 @@ export function expedition_start(game, world) {
   const realm = world.realm;
   trip_set_seed(game.trip, realm.seed);
   game_set_phase(game, PHASE_START);
-  let first = realm_first_cell(realm);
+  let first = realm_first_cell(realm, world.slot);
   if (world_slot(world, first) < 0) {
     first = realm.start_cell[0];
     for (let i = 0; i < realm.start_n; i++) if (world_slot(world, realm.start_cell[i]) >= 0) { first = realm.start_cell[i]; break; }
@@ -163,7 +164,7 @@ function set_out(game, world) {
   game_exp_in_clear(game);   // and the places entered (the reference's ex.entered is made new)
   game_rain_on_clear(game);   // and the rain each place last had (its live entry is made new)
   game_trod_clear(game);   // and the line he treads (not kept between expeditions: the proposal's 2.2)
-  weather_set_out(game, realm.seed, realm_first_cell(realm));   // the band and the bank of this expedition
+  weather_set_out(game, realm.seed, realm_first_cell(realm, world.slot));   // the band and the bank of this expedition
   strike_set_out(game);   // no strike waits, no hit, no stone struck
   stones_set_out(game, world);   // the warm stones of the places in reach (rules/stones.mjs)
   once_spend(game.once, ONCE_MET + TILE_FLAG);   // the flag joins the Probe (the reference's meet('flag') :1737)
@@ -186,21 +187,31 @@ function go_in(game, world) {
 
 // Why a step off the place's edge toward dir cannot cross, as the words' code, or 0 when it can; `land` takes the tile it would land on (y
 // * 256 + x) and `to` the cell across.
-const verdict = { why: 0, land: -1, to: -1, slot: -1 };
+const verdict = { why: 0, land: -1, to: -1, slot: -1, far: null };
 
+// The world the cell across lies in: this one, or the land in hand beyond the map's edge (verdict.far, the cell
+// across is then its facing edge's).
 function cross_verdict(game, world, dir) {
-  const realm = world.realm;
   const here = world.lv[game.slot];
   verdict.why = 0;
   verdict.land = -1;
   verdict.slot = -1;
+  verdict.far = null;
   verdict.to = realm_neighbour(game.cell, dir);
-  if (verdict.to < 0 || !realm.pass[verdict.to] || realm.island[verdict.to] || realm.water[verdict.to]) { verdict.why = MSG_SHORE; return; }
-  if (!map_in_range(game, verdict.to)) { verdict.why = MSG_RANGE; return; }
-  verdict.slot = world_slot(world, verdict.to);
+  let there = world;
+  if (verdict.to < 0) {
+    there = world.beside[dir];
+    if (there === null) { verdict.why = MSG_SHORE; return; }
+    verdict.far = there;
+    verdict.to = realm_cell_across(game.cell, dir);
+  }
+  const realm = there.realm;
+  if (!realm.pass[verdict.to] || realm.island[verdict.to] || realm.water[verdict.to]) { verdict.why = MSG_SHORE; return; }
+  if (verdict.far === null && !map_in_range(game, verdict.to)) { verdict.why = MSG_RANGE; return; }
+  verdict.slot = world_slot(there, verdict.to);
   if (verdict.slot < 0) { verdict.why = MSG_NOT_ABOARD; return; }
-  verdict.land = edge_landing(here, world.lv[verdict.slot], dir, game.x, game.y);
-  if (verdict.land < 0) verdict.why = edge_refusal_message(world.lv[verdict.slot], dir, game.x, game.y);
+  verdict.land = edge_landing(here, there.lv[verdict.slot], dir, game.x, game.y);
+  if (verdict.land < 0) verdict.why = edge_refusal_message(there.lv[verdict.slot], dir, game.x, game.y);
 }
 
 // Would the next step cross into the next place? (The bottom line says what it costs.) Facing the edge of a
@@ -213,37 +224,68 @@ export function expedition_edge_crosses(game, world) {
   return verdict.why === 0 ? 1 : 0;
 }
 
-// A step off the edge: the press of a direction that walk_check calls the place's edge. It crosses into the next place, or says why not.
+// A step off the edge: the press of a direction that walk_check calls the place's edge. It crosses into the next place, or
+// says why not. A step into the land in hand beyond the map's edge only asks for it (game.cross): main changes the land
+// and the step is finished by expedition_cross_finish.
 function cross_edge(game, world, dir) {
   game_press_start(game);
   game_set_facing(game, dir);
   game_set_why(game, WHY_EDGE);
   cross_verdict(game, world, dir);
   if (verdict.why !== 0) {
-    if (verdict.why !== MSG_RANGE && verdict.to >= 0) map_reveal_square(game, verdict.to, 0);
+    if (verdict.why !== MSG_RANGE && verdict.to >= 0 && verdict.far === null) map_reveal_square(game, verdict.to, 0);
     game_set_msg(game, verdict.why, 0, 0);
     game_emit(game, EV_REFUSED, WHY_EDGE, dir);
     return;
   }
   const from = game.cell;
-  const left = world.lv[game.slot];
-  const along = dir === DIR_LEFT || dir === DIR_RIGHT ? game.y : game.x;   // the row or column he leaves on: the reference's alongOf
-  game_count_crossing(game);
+  if (verdict.far === null) game_count_crossing(game);   // a step into another land is counted once it is made (cross_finish)
   sweep_read(game, from);   // the reference's recordSigns on leaving the place across its edge (:2787)
   game_set_last_dir(game, dir);
-  game_set_cell(game, verdict.to, game.slot);
-  game_map_been(game, verdict.to);
+  game_cross_ask(game, verdict.far === null ? world.slot : verdict.far.slot, verdict.to, verdict.land, from);
+  if (verdict.far !== null) return;   // main changes the land and the rule finishes the step (expedition_cross_finish)
+  cross_step(game, world, game.cross);
+  game_cross_clear(game);
+}
+
+// The rest of a step across the edge, in the world he steps into (`world`): the cost of the step in the light of the place he comes from,
+// the map's own turns and the arrival. `ask` is the request (state/cross.mjs): the cell across, the tile he lands on, the way, the row or
+// column he left on and the cell he left.
+function cross_step(game, world, ask) {
+  const left = world.lv[game.slot];
+  const slot = world_slot(world, ask.cell);
+  game_set_cell(game, ask.cell, slot);
+  game_map_been(game, ask.cell);
   target_arrive(game);
   day_spend(game, left, COST_MAP_STEP, 1);
   strike_tick_map(game);
-  map_sweep(game, verdict.to);
+  map_sweep(game, ask.cell);
   strike_roll(game, 0);
   // a crossing is a map action: the pods fall in the place across, before he comes down into it
-  dark_check(game, world.lv[verdict.slot], 1);
-  arrive(game, world, verdict.land, dir, along);
+  dark_check(game, world.lv[slot], 1);
+  arrive(game, world, ask.tile, ask.dir, ask.along);
   // the crossing returns before the press's own hold: the tile he crossed on is the one remembered
   status_hold_fruit(game, world.lv[game.slot]);
-  game_emit(game, EV_CROSSED, from, game.cell);
+  game_emit(game, EV_CROSSED, ask.from, game.cell);
+}
+
+// The land has been changed (main-change.mjs): `game` stands in the land beyond, in the cell across, its fields as the
+// save keeps them. The step is finished as any crossing, the cost in the light of the place he comes to. A land new to the
+// expedition (`fresh` 1) has its reach named from where he came in; one that joined the list of open lands (`opened` 1) is
+// named; the land was away for `missed` world turns (`made` is what land_change in main-change.mjs returned). `ask` is game.cross as the
+// rules made it, copied before the change.
+export function expedition_cross_finish(game, world, ask, made) {
+  const { fresh, opened, missed } = made;
+  game_cross_clear(game);
+  game_count_crossing(game);
+  if (missed > 0) turn_catch_up(game, missed);   // the world turns the land was away for, at most the last three, no lines
+  if (fresh === 1) named_fill_start(game, world.realm);
+  game_set_last_dir(game, ask.dir);
+  weather_cross(game, ask.dir);   // the rain over him is the rain over him on the far side
+  strike_cross(game);   // a strike that waited for him is made none
+  if (ask.tile < 0) map_cross_finish(game, world, ask);
+  else cross_step(game, world, ask);
+  if (opened === 1) game_set_msg(game, MSG_LAND_NAMED, world.slot, 0);   // the land is named the first time he stands in it
 }
 
 // What the screens say of the screen he is on: in a place the place's record plus whether the next step crosses; on the maps the
@@ -252,7 +294,8 @@ export function expedition_status(out, game, world) {
   out.phase = game.phase;
   out.cell = game.phase === PHASE_START ? game.cursor : game.cell;
   out.dark = game.phase === PHASE_MAP ? game.strike.dark : 0;   // the start map is before any expedition; a place's fill sets its own
-  out.storm = game.phase === PHASE_START ? weather_start_gap(game, world.realm.seed, realm_first_cell(world.realm), game.cursor) : GAP_NONE;
+  const first = realm_first_cell(world.realm, world.slot);
+  out.storm = game.phase === PHASE_START ? weather_start_gap(game, world.realm.seed, first, game.cursor) : GAP_NONE;
   if (game.phase === PHASE_PLACE) {
     status_fill(out, game, world.lv[game.slot], world);
     out.phase = game.phase;
@@ -291,8 +334,9 @@ export function expedition_press(game, world, action) {
   screen_press(game, world, action);
   // the press that fell into night closes the fed Loikas of the places he is not in, as it closed those of the place he stands in
   if (part !== PART_NIGHT && day_part(game.spent) === PART_NIGHT) night_fall_elsewhere(game, world);
-  // the one call where a press's results are made: what he has seen of the fruit in the place he stands in
-  if (game.phase === PHASE_PLACE) {
+  // the one call where a press's results are made: what he has seen of the fruit in the place he stands in (a step into another land waits
+  // for the change of land: its rule finishes the step)
+  if (game.phase === PHASE_PLACE && game.cross.slot < 0) {
     fruit_known_update(game, world.lv[game.slot]);
     target_follow_arrive(game);
   }

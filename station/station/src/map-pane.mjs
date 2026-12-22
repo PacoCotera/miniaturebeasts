@@ -26,7 +26,8 @@ import { target_place } from '../../../src/state/map-target.mjs';
 import { MAP_CELLS } from '../../../src/data/expedition.mjs';
 import { map_card_lines, place_name, place_title } from '../../../src/ui/map-card.mjs';
 import { own_marks_new, own_marks_put, own_marks_clear } from '../../../src/state/own-marks.mjs';
-import { MAPMARK_CLEAR } from '../../../src/data/map.mjs';
+import { MAPMARK_CLEAR, ATLAS_W } from '../../../src/data/map.mjs';
+import { LAND_MEADOWS } from '../../../src/data/hold.mjs';
 import {
   mappane_new, mappane_draw, mappane_seen_new, mappane_seen_take, mappane_trip, markrow_draw, MAPPANE_W, MAPPANE_H, MAPPANE_LEVEL,
   MAPPANE_LEVEL_WHOLE, MARKROW_W, MARKROW_H,
@@ -78,19 +79,24 @@ export async function map_pane_files(read) {
   };
 }
 
-// The seed's land with the places the record names: its realm, manifest, stones, roam and map, then each place the record has been to
-// that is not in yet. Read once for a seed; a later save of the seed adds only the places it names that are new.
+// The land the record is in (the Meadows, or the land at atlas slot rec.land_slot[rec.land_now], whose files are in lands/<across>-<down>/
+// of the seed's folder) with the places the record names: its realm, manifest, stones, roam and map, then each place the record has been to
+// that is not in yet. Read once for a land; a later save of it adds only the places it names that are new.
 async function land_get(files, rec) {
-  let land = files.lands.get(rec.seed);
+  const slot = rec.land_slot[rec.land_now];
+  const key = rec.seed + '/' + slot;
+  let land = files.lands.get(key);
   if (land === undefined) {
-    const dir = SET_LAND_DIR + rec.seed + '/';
+    const own = slot === LAND_MEADOWS ? '' : 'lands/' + (slot % ATLAS_W) + '-' + ((slot / ATLAS_W) | 0) + '/';
+    const dir = SET_LAND_DIR + rec.seed + '/' + own;
     const [realm, creatures, stones, roam, map] = await Promise.all(
       ['realm.bin', 'manifest.bin', 'stones.bin', 'roam.bin', 'map.bin'].map((name) => files.read(dir + name)),
     );
     land = set_build({ realm, creatures, stones, roam, map, places: [], blocked: files.loaded.blocked, tiles: files.loaded.set });
     if (land.err !== SET_OK) throw new Error('the land of seed ' + rec.seed + ' is not whole (code ' + land.err + ')');
     land.dir = dir;
-    files.lands.set(rec.seed, land);
+    land.world.slot = slot;
+    files.lands.set(key, land);
   }
   const want = land_missing(land.world, land_of_record(rec, land.has));
   const places = await Promise.all(want.map((cell) => files.read(land.dir + 'places/' + cell + '.bin')));

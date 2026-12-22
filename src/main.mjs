@@ -64,8 +64,9 @@ import {
 import { corner_build, corner_paint } from './main-corner.mjs';
 import { screen_press, PRESS_NEW_WORLD } from './main-keys.mjs';
 import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
+import { cross_begin, cross_ahead, cross_gaps, cross_run, cross_pressed } from './main-cross.mjs';
 import {
-  hud_images, day_images, cover_image, face_images, load_files, set_fetch, cassettes_open, land_first, build_read, cond_images, card_icons,
+  hud_images, day_images, cover_image, face_images, load_files, sets_fetch, cassettes_open, land_first, build_read, cond_images, card_icons,
   load_failure, load_why, load_stopped,
 } from './main-load.mjs';
 import { page_boot, page_dock, page_after } from './main-page.mjs';
@@ -131,8 +132,7 @@ function peek_redraw() {
   screen_peek(status);
 }
 
-// The walk or the map in the view, with the screen's words. The map is the start map and the reach view before a place, and
-// the menu's Map over a place.
+// The walk or the map in the view, with the screen's words. The map is the start map, the reach view and the menu's Map over a place.
 function world_redraw() {
   const over = screen_up();
   goal_fill_name(status, loaded, play.game);
@@ -221,6 +221,7 @@ function press_run(action) {
   fx_before_press(play.game, far, platform_now());
   wipe_before(play.game);
   if (screen_press(play.game, play.held, loaded.realm, action) === PRESS_NEW_WORLD) { menu_new_world(); return; }
+  if (play.game.cross.slot >= 0) { cross_run().then(game_changed); return; }   // a step into the land beyond the map's edge
   wipe_after(play.game, platform_now(), 1 - platform_reduced_motion());
   fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());
   const up = screen_up();
@@ -231,8 +232,8 @@ function press_run(action) {
 
 // The game changed: it is written, drawn, and the Dock control is set as it stands.
 function game_changed() {
-  game_save();
-  land_ahead();   // the places round the new one are fetched now, so the next step finds them
+  cross_pressed(play); game_save();   // the marks a set-out clears are cleared before the save is written
+  land_ahead(); cross_ahead(play);   // the places round the new one, and a land beyond the map's edge in range, are fetched now
   view_redraw();
   page_after(play.game);
 }
@@ -301,16 +302,16 @@ function pan_frame(now) {
 // LOAD_OK when it is on, else the failure that stopped it, and nothing has changed.
 async function game_begin(seed, record) {
   if (!loaded.seeds.includes(seed)) return load_failure(LOAD_ERR_NOT_BAKED, LOAD_PART_PLACES, 0, '');
-  const got = await set_fetch(loaded, seed);
+  const got = await sets_fetch(loaded, seed, record);   // the Meadows' set and the land in play's, the record's (main-cross.mjs)
   if (got.fail.code !== LOAD_OK) return got.fail;
-  const set = got.set;
+  const set = got.own;
   // the places the record names and the places a first start offers; the rest come as the walk wants them (main-land.mjs)
   const land = await land_first(set, record);
   if (land.code !== LOAD_OK) return land;
   const side = side_take(record, set.world.realm);   // a game saved before format 17 kept its Log and her met rows beside the save
   const next = game_new();
   if (resume_open(record, next, set.world) !== SAVE_OK) return load_failure(LOAD_ERR_NOT_HELD, LOAD_PART_PLACES, 0, '');
-  await cassettes_open(next, seed, set);
+  await cassettes_open(next, seed, got.home);   // the realm's cassettes are the Meadows' creatures', wherever he is
   play.game = next;
   scene.game = play.game;
   play.held = set.world;
@@ -319,7 +320,8 @@ async function game_begin(seed, record) {
   loaded.places = set.places;
   loaded.map = set.map;
   world_slot = -1;
-  land_begin(set, play, land_resume);
+  land_begin(set, play, land_resume, cross_gaps);
+  cross_begin([got.home, set], { play, scene, loaded, resume: land_resume });
   if (side === 1) {   // the record has them now: it is written before the two old keys go, so a reload loses nothing
     game_save();
     side_drop();

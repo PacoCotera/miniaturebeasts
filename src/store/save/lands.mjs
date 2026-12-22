@@ -61,6 +61,12 @@ function land_new_exp(rec, by) {
   rec.exp_start = by;
 }
 
+// Was the land of `row` walked on this expedition? The mark is its row's, and the expedition it was set on is this one (the expedition's
+// number moves on at its end, so a mark of an earlier expedition says no and no set-out has to clear it).
+export function land_walked_now(rec, row) {
+  return rec.land_walked[row] === 1 && rec.land_exp[row] === rec.exp_n ? 1 : 0;
+}
+
 // The land of row `row` of the list comes in, `by` the place he came in by. The land in play must be away already (put away first). Nothing
 // changes when a code comes back. The land comes in as it was kept, and then: not walked on this expedition, its expedition's fields are
 // new; the turn moved on since it was last played, its day's fields are new. It is now the land in play, walked on this expedition.
@@ -71,7 +77,7 @@ export function land_bring_in(rec, row, by) {
   if (err !== SAVE_OK) return err;
   rec.land_away[row] = '';
   rec.land_now = row;
-  if (rec.land_walked[row] === 0) land_new_exp(rec, by);
+  if (land_walked_now(rec, row) === 0) land_new_exp(rec, by);
   if (rec.land_played[row] < rec.turn) land_new_day(rec);
   rec.land_walked[row] = 1;
   rec.land_exp[row] = rec.exp_n;

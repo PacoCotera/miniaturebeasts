@@ -16,6 +16,7 @@ import {
 } from '../state/weather.mjs';
 import { weather_covers, weather_lull, weather_bank_active, weather_beat } from '../state/weather.mjs';
 import { EV_STORM_FLASH } from '../data/codes.mjs';
+import { DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import { game_emit } from '../state/game.mjs';
 import { sweep_show } from './sweep.mjs';
 import { dice_draw_isi, dice_draw_isii, dice_stream_new, dice_stream_below, dice_stream_share } from './dice.mjs';
@@ -145,8 +146,28 @@ export function weather_act(game, seed, light) {
     else flash(game, seed);
   }
   if (weather_bank_active(weather, game.acts)) {
-    const bank_x = clamp(weather.values[WD_BANK_X] + weather.values[WD_BANK_DX], BANK_EDGE, BANK_X_MAX);
-    const bank_y = clamp(weather.values[WD_BANK_Y] + weather.values[WD_BANK_DY], BANK_EDGE, BANK_Y_MAX);
+    const bank_x = drift(weather.values[WD_BANK_X], weather.values[WD_BANK_DX], BANK_EDGE, BANK_X_MAX);
+    const bank_y = drift(weather.values[WD_BANK_Y], weather.values[WD_BANK_DY], BANK_EDGE, BANK_Y_MAX);
     weather_bank_move(weather, bank_x, bank_y);
+  }
+}
+
+// The bank's centre after one drift, kept inside the map; one that came in across the map's edge (weather_cross) stands outside it and
+// drifts in by its own drift, it never jumps to the edge.
+function drift(at, by, lo, hi) {
+  return at < lo || at > hi ? at + by : clamp(at + by, lo, hi);
+}
+
+// He stepped across a side of the map into the land beyond, to `dir` (a place's side): the weather is the same rain over him there. The
+// band is counted in the map's columns and the bank in its cells, so across a west or east side both move by the map's width and across a
+// north or south side the bank moves by its height (a band is whole columns, it stays). The bank may stand outside the map then.
+export function weather_cross(game, dir) {
+  const weather = game.weather;
+  if (dir === DIR_LEFT || dir === DIR_RIGHT) {
+    const by = dir === DIR_LEFT ? MAP_W : -MAP_W;
+    if (weather.band_on !== 0) weather_band_move(weather, by, 0);
+    if (weather.bank_on !== 0) weather_bank_move(weather, weather.values[WD_BANK_X] + by, weather.values[WD_BANK_Y]);
+  } else if (weather.bank_on !== 0) {
+    weather_bank_move(weather, weather.values[WD_BANK_X], weather.values[WD_BANK_Y] + (dir === DIR_UP ? MAP_H : -MAP_H));
   }
 }

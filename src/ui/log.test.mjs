@@ -24,7 +24,7 @@ function game_with_book(days, per_day) {
   night_met_add(game.night, 4, 1);   // a Loika
   for (let day = 1; day <= days; day++) {
     for (let k = 0; k < per_day; k++) book_add(game.book, {
-      kind: k === 0 ? BOOK_MET : BOOK_FED, day, turn: day, part: 1, land: 0, from: FROM_FLAG, who: 4,
+      kind: k === 0 ? BOOK_MET : BOOK_FED, day, turn: day, part: 1, land: 0, atlas: game.trip.atlas, from: FROM_FLAG, who: 4,
     });
   }
   return game;
@@ -50,6 +50,14 @@ test('✓ opens the wild one a marked entry is about, and does nothing on an ent
   log_key(game, ACT_UP);
   log_key(game, ACT_DOWN);
   assert.equal(log_key(game, ACT_CONFIRM), 0, 'the second is a feeding, about no one in the page');
+});
+
+test('✓ opens no page for a row written in another land: the Log is the realm\'s, her page is the land\'s he is in', () => {
+  const game = game_with_book(1, 2);
+  game.trip.atlas = 11;   // he walked on into the Cliffs
+  log_open(game);
+  log_key(game, ACT_UP);
+  assert.equal(log_key(game, ACT_CONFIRM), 0, 'the Meadows\' met row stays in the Log, with no page');
 });
 
 test('a met Tuikis reads "You call this one <name>." and ✓ opens no page for her', () => {
