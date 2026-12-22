@@ -8,7 +8,8 @@ import {
   SIGN_BEAT, SIGN_POD, SIGN_BOLT, SIGN_TRACKS,
 } from '../data/map.mjs';
 import { status_new } from '../rules/status.mjs';
-import { lines_map_storm } from './lines-map.mjs';
+import { LAND_MEADOWS } from '../data/hold.mjs';
+import { lines_map_storm, lines_map_land_named } from './lines-map.mjs';
 import { lines_middle } from './lines.mjs';
 
 test('the storm words are the reference START_TEXT', () => {
@@ -105,4 +106,12 @@ test('the start map\'s middle: the place and the storm, the storm alone, the pla
   st.phase = PHASE_MAP;
   st.storm = 20;
   assert.deepEqual(lines_middle(st, 'meadow'), ['meadow']);
+});
+
+test('the first time he stands in a land, the line says he walks into it', () => {
+  const st = status_new();
+  st.msg_a = LAND_MEADOWS;
+  assert.equal(lines_map_land_named(st), 'You walk into the Meadows. It is all new ground here.');
+  st.msg_a = 11;
+  assert.equal(lines_map_land_named(st), 'You walk into the Cliffs. It is all new ground here.');
 });

@@ -158,6 +158,8 @@ export const PEEK_BIG_W = 18;
 export const PEEK_BIG_H = 22;
 // the reference's PLACE_NAME_MS: the place's name fills the message line this long, then the line is clear again
 export const PLACE_NAME_MS = 2000;
+// the line for a land he walks into the first time is a sentence: it stands long enough to read (editor 12-22)
+export const LAND_NAME_MS = 4000;
 
 // The entries of the walk art's pack (baked/pack/walk.pack, docs/art-format.md): the 256 colours as 0xRRGGBB, the nine pawn frames, the
 // bush four ways (full, bare, full mirrored, bare mirrored), which bush ids stand mirrored, the fruit carried.
