@@ -1,0 +1,156 @@
+// The Rupar's four places (data/round.mjs PLACE_OF_PART_RUPAR), drawn as the Tuikis's are from the realm's seed, her id and the place's own
+// bushes, sites and faces, so nothing is saved: a fruit bush, a sunning spot of open ground, her den at the foot of a whole face, and the
+// foot of her bank. Each is written into `out` as a one-site list (out.x[0], out.y[0]). Where the place lacks one, the next stands in
+// (PLACE_FRUIT and PLACE_BANK by the sunning spot, that by the den, that by a quiet site of the place).
+// sites_bank is the one bank site test: the dug way's builds call it too. Reads the level and the creature world; writes only `out`.
+import { FEAT_BUSH } from '../data/walk.mjs';
+import {
+  PLACE_FRUIT, PLACE_SUN, PLACE_DEN, PLACE_BANK, FACE_ROWS, BANK_RUN_MIN, BANK_SITES_MAX,
+} from '../data/round.mjs';
+import { dice_draw_isii, dice_pick_index } from './dice.mjs';
+import { sites_open, stones_site } from './sites.mjs';
+import { stand_ground } from './stand.mjs';
+
+const NO_PLACE = -1;
+const FALL_BACK = [PLACE_SUN, PLACE_DEN, NO_PLACE, PLACE_SUN];   // what stands in for PLACE_FRUIT .. PLACE_BANK
+
+// Is a set piece on tile (x, y).
+function piece_on(lv, x, y) {
+  for (let slot = 0; slot < lv.feat_n; slot++) if (lv.feat_x[slot] === x && lv.feat_y[slot] === y) return 1;
+  return 0;
+}
+
+// Can a creature stand on tile (x, y): ground that walks and is stood on, reached from the ways in, no set piece on it.
+function stands(lv, x, y) {
+  return stand_ground(lv, x, y) === 1 && lv.grid.reach[y * lv.grid.width + x] !== 0 && piece_on(lv, x, y) === 0 ? 1 : 0;
+}
+
+function steep_at(grid, x, y) {
+  return y >= 0 && y < grid.height ? grid.steep[y * grid.width + x] : 0;
+}
+
+// Does a raised lip lie over tile (x, y): ground of the top, itself not rock, on the row above.
+function lip_over(grid, x, y) {
+  return y > 0 && grid.raised[(y - 1) * grid.width + x] === 1 && steep_at(grid, x, y - 1) === 0 ? 1 : 0;
+}
+
+// Is tile (x, y) the first rock row of a whole face: FACE_ROWS rows of rock under a raised lip, with ground below, all inside the place.
+function face_top(lv, x, y) {
+  let rows = 0;
+  while (steep_at(lv.grid, x, y + rows) !== 0) rows += 1;
+  return lip_over(lv.grid, x, y) === 1 && rows === FACE_ROWS && y + rows < lv.grid.height ? 1 : 0;
+}
+
+// Can she stand on tile (x, row) of the top of a cut: raised ground, on the lip row or the row above it.
+function top_stands(lv, x, row) {
+  return row >= 0 && stands(lv, x, row) === 1 && lv.grid.raised[row * lv.grid.width + x] === 1 ? 1 : 0;
+}
+
+// Are the two top tiles of a cut at column x (the lip row and the row above it) and the two tiles at its foot standable, the top raised.
+function bank_ready(lv, x, lip) {
+  const foot = lip + FACE_ROWS + 1;
+  return stands(lv, x, foot) + stands(lv, x + 1, foot) + top_stands(lv, x, lip) + top_stands(lv, x + 1, lip)
+    + top_stands(lv, x, lip - 1) + top_stands(lv, x + 1, lip - 1) === 6 ? 1 : 0;
+}
+
+// The run of `run` whole faces from column `from` on the face row `top` ends: its site, if it has one, is added to `out`. Returns 0.
+function bank_run(lv, out, top, from, run) {
+  for (let left = from; left + BANK_RUN_MIN <= from + run && out.count < BANK_SITES_MAX; left++) {
+    if (bank_ready(lv, left + 2, top - 1) === 0) continue;
+    out.left[out.count] = left + 2;
+    out.lip[out.count] = top - 1;
+    out.count += 1;
+    break;
+  }
+  return 0;
+}
+
+// The face row `top`: the site of each run of whole faces on it.
+function bank_row(lv, out, top) {
+  let run = 0;
+  for (let x = 0; x <= lv.grid.width; x++) {
+    run = x < lv.grid.width && face_top(lv, x, top) === 1 ? run + 1 : bank_run(lv, out, top, x - run, run);
+  }
+}
+
+// The bank sites of the place: in each straight run of BANK_RUN_MIN or more whole faces on one lip row, the first window of that many
+// columns whose middle two can be stood on at the foot and on the top (reached today). At most BANK_SITES_MAX, by lip row then column.
+// `out` { count, left, lip }: left the left of the two middle columns, lip the lip row; the foot row is lip + FACE_ROWS + 1.
+export function sites_bank(lv, out) {
+  out.count = 0;
+  for (let top = 1; top < lv.grid.height && out.count < BANK_SITES_MAX; top++) bank_row(lv, out, top);
+  return out.count;
+}
+
+const BANKS = { count: 0, left: new Uint8Array(BANK_SITES_MAX), lip: new Uint8Array(BANK_SITES_MAX) };
+
+// The candidates of each place, one function each: with `pick` -1 they count, with a number they write candidate `pick` into `out`.
+function fruit_nth(level, pick, out) {
+  let seen = 0;
+  for (let slot = 0; slot < level.feat_n; slot++) {
+    if (level.feat_kind[slot] !== FEAT_BUSH) continue;
+    if (seen++ === pick) { out.x[0] = level.feat_x[slot]; out.y[0] = level.feat_y[slot]; }
+  }
+  return seen;
+}
+
+// Is site `site` open ground for a sunning spot: a plain, tall-grass or shore site no crown hangs over and no overhang shelters.
+function sun_site(level, site) {
+  const sites = level.cw.sites;
+  const at = sites.y[site] * level.grid.width + sites.x[site];
+  return sites_open(sites.kind[site]) === 1 && level.grid.clear[at] === 1 && level.grid.shelter[at] === 0 ? 1 : 0;
+}
+
+function sun_nth(level, pick, out) {
+  const sites = level.cw.sites;
+  let seen = 0;
+  for (let site = 0; site < sites.count; site++) {
+    if (sun_site(level, site) === 0) continue;
+    if (seen++ === pick) { out.x[0] = sites.x[site]; out.y[0] = sites.y[site]; }
+  }
+  return seen;
+}
+
+// Is (x, y) the foot of a whole face that she can stand on: the row under its last rock row.
+function den_foot(level, x, y) {
+  return face_top(level, x, y - FACE_ROWS) === 1 && stands(level, x, y) === 1 ? 1 : 0;
+}
+
+function den_nth(level, pick, out) {
+  let seen = 0;
+  for (let y = 0; y < level.grid.height; y++) {
+    for (let x = 0; x < level.grid.width; x++) {
+      if (den_foot(level, x, y) === 0) continue;
+      if (seen++ === pick) { out.x[0] = x; out.y[0] = y; }
+    }
+  }
+  return seen;
+}
+
+// Her bank is the foot of a bank site (the left of the cut's two middle columns).
+function bank_nth(level, pick, out) {
+  const count = sites_bank(level, BANKS);
+  if (pick >= 0) { out.x[0] = BANKS.left[pick]; out.y[0] = BANKS.lip[pick] + FACE_ROWS + 1; }
+  return count;
+}
+
+const NTH = [fruit_nth, sun_nth, den_nth, bank_nth];   // PLACE_FRUIT .. PLACE_BANK
+
+// Her own place `which`, one of its candidates by her draw into `out`; 0 when the place has none.
+function place_own(level, id, which, out) {
+  const count = NTH[which - PLACE_FRUIT](level, -1, out);
+  if (count === 0) return 0;
+  NTH[which - PLACE_FRUIT](level, dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, which), count), out);
+  return 1;
+}
+
+// The place Rupar `id` keeps for `which` (PLACE_FRUIT .. PLACE_BANK) into `out`: her own, else the one that stands in for it, at last a
+// quiet site; 0 when the place has no site at all, so no day.
+export function sites_rupar_place(level, id, which, out) {
+  for (let at = which; at !== NO_PLACE; at = FALL_BACK[at - PLACE_FRUIT]) if (place_own(level, id, at, out) === 1) return 1;
+  const quiet = stones_site(level, id, PLACE_DEN, 1);
+  if (quiet < 0) return 0;
+  out.x[0] = level.cw.sites.x[quiet];
+  out.y[0] = level.cw.sites.y[quiet];
+  return 1;
+}

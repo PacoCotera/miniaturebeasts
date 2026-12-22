@@ -26,3 +26,17 @@ export const PLACE_OF_PART = [PLACE_CUP, PLACE_CUP, PLACE_STONES, PLACE_STONES, 
 export const PLACE_CUP_REACH = 64;   // her cup is the nearest of the place, however far (a place is at most 64 tiles wide)
 export const PLACE_HOLE_REACH = 8;   // a hole is her burrow when it lies within this many tiles of her stones
 export const PLACE_NONE = -1;
+
+// The Rupar's day (rules/sites-rupar.mjs draws her four places by kind): a fruit bush in the morning, a sunning spot of open ground at
+// midday, the foot of a bank in the afternoon, and her den (the foot of a whole face) at dawn, dusk and night. Where the place lacks one,
+// the next stands in: the bank by the sunning spot, the fruit by the sunning spot, the sunning spot by the den, the den by a quiet site.
+export const PLACE_FRUIT = 3;
+export const PLACE_SUN = 4;
+export const PLACE_DEN = 5;
+export const PLACE_BANK = 6;
+export const PLACE_OF_PART_RUPAR = [PLACE_DEN, PLACE_FRUIT, PLACE_SUN, PLACE_BANK, PLACE_DEN, PLACE_DEN, PLACE_DEN];
+// The bank site test (rules/sites-rupar.mjs sites_bank): a straight run of this many face columns, each this many rock rows high, on one
+// lip row; the cut is the middle two. A place holds at most BANK_SITES_MAX sites.
+export const FACE_ROWS = 3;
+export const BANK_RUN_MIN = 6;
+export const BANK_SITES_MAX = 3;

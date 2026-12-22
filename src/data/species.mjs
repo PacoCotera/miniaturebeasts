@@ -26,10 +26,10 @@ export const SPF_DIVES = 16;
 export const SPF_NAMED = 32;
 // The kind keeps a round by the part of day (rules/round.mjs): the Untuva and the Tuikis.
 export const SPF_ROUND = 64;
-// The round of a kind that keeps one is three places of its own, not fruit bushes (rules/round.mjs): the Tuikis.
+// The day of a kind that keeps places is its own places by the part of day, not fruit bushes (rules/round.mjs): the Tuikis, the Rupar.
 export const SPF_PLACES = 128;
 // The flag bits of each kind.
-export const SP_FLAGS = Uint8Array.from([41, 246, 97, 1, 1, 1, 33, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 1]);
+export const SP_FLAGS = Uint8Array.from([41, 246, 97, 1, 1, 1, 33, 129, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 1]);
 // Where a quiet settle can happen (SPECIES[sp].settle): never, by a burrow, anywhere, in fog only.
 export const SETTLE_NONE = 0;
 export const SETTLE_BURROW = 1;
@@ -38,7 +38,7 @@ export const SETTLE_FOG = 3;
 // The settle of each kind.
 export const SP_SETTLE = Uint8Array.from([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 2, 0, 0, 0]);
 // Tiles an action it walks toward its haunt (routineBase(sp).pace); 0 for a kind without a routine.
-export const SP_PACE = Uint8Array.from([2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+export const SP_PACE = Uint8Array.from([2, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 // Tiles at which the kind notices his creeping step and his walking step (SPECIES[sp].notice).
 export const SP_NOTICE_CREEP = Uint8Array.from([2, 2, 1, 2, 2, 2, 2, 1, 2, 2, 2, 3, 2, 2, 2, 2, 1, 2, 2, 1]);
 export const SP_NOTICE_WALK = Uint8Array.from([5, 4, 3, 5, 5, 4, 4, 3, 4, 4, 4, 6, 4, 4, 4, 4, 3, 4, 4, 4]);

@@ -28,7 +28,7 @@ import { doings_new, haunts_apart, haunts_doings, haunts_on, haunts_slot, haunts
 import { sites_walkable } from './sites.mjs';
 import { stand_on, stand_ground, stand_haunt_free } from './stand.mjs';
 import { night_asleep } from './night.mjs';
-import { round_has_places, round_places_stand } from './round.mjs';
+import { round_has_places, round_places_stand, round_place_of } from './round.mjs';
 import { night_fed_of } from '../state/night.mjs';
 import { creatures_rt_part } from './creatures.mjs';
 
@@ -251,7 +251,8 @@ function haunt_stand_at(game, level, rt) {
 function part_stand(game, level, haunted, entry) {
   const part = creatures_rt_part(game.spent, 0);
   if (haunted === 1) return haunt_stand_at(game, level, part);
-  return round_has_places(WILD_SP[entry]) === 1 ? round_places_stand(game, level, WILD_ID[entry], -1, part) : -1;
+  if (round_has_places(WILD_SP[entry]) === 0) return -1;
+  return round_places_stand(game, level, WILD_ID[entry], -1, round_place_of(WILD_SP[entry], part));
 }
 
 // Where the creature `entry` of the list stands when the place is made, as y * TILE_KEY + x, or -1 when nowhere fits; its doings and haunts
