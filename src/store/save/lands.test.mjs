@@ -49,7 +49,7 @@ test('put the Meadows away and bring them back: every field equal', () => {
   assert.equal(land_put_away(rec, 0), SAVE_OK);
   assert.equal(land_bring_in(rec, 0, CAUSE), SAVE_OK);
   const after = plain(rec, Object.keys(rec));
-  for (const key of ['land_away', 'land_places', 'land_grounds', 'land_played', 'land_now']) { before[key] = after[key]; }
+  for (const key of ['land_away', 'land_places', 'land_grounds', 'land_played', 'land_now', 'land_walked', 'land_exp']) { before[key] = after[key]; }
   assert.deepEqual(after, before);
 });
 
@@ -140,14 +140,14 @@ test('a land put away is one text inside the save: the whole save writes and rea
   assert.equal(land_bring_in(back.record, 0, CAUSE), SAVE_OK);
 });
 
-test('a land put away that cannot be read is refused at the load, and a bad text changes nothing', () => {
+test('a land put away that cannot be read refuses only its own step: the save loads and nothing changes', () => {
   const rec = walked();
   assert.equal(land_put_away(rec, 0), SAVE_OK);
   const good = rec.land_away[0];
   const BAD = ['not json', '{"format":51,"turn":3}', '{"format":51,"tile_count":99999}', '{"format":2}', '{"format":51,"rev":[300]}'];
   for (const bad of BAD) {
     rec.land_away[0] = bad;
-    assert.notEqual(codec_read(codec_write(rec)).err, SAVE_OK, bad);
+    assert.equal(codec_read(codec_write(rec)).err, SAVE_OK, 'the save itself loads: ' + bad);
     const into = save_new();
     into.exp_start = 5;
     assert.notEqual(codec_unpack(bad, SAVE_LAND, into), SAVE_OK, bad);
@@ -156,6 +156,16 @@ test('a land put away that cannot be read is refused at the load, and a bad text
   rec.land_away[0] = good;
   assert.equal(codec_read(codec_write(rec)).err, SAVE_OK);
   assert.equal(codec_unpack('not json', SAVE_LAND, save_new()), SAVE_ERR_BROKEN);
+});
+
+test('Meadows, Cliffs, back on one expedition keeps the Meadows\' reach, trodden rows and start', () => {
+  const rec = walked();
+  const before = plain(rec, SAVE_LAND_EXP);
+  assert.equal(land_put_away(rec, 0), SAVE_OK);
+  assert.equal(land_bring_in(rec, 1, CAUSE), SAVE_OK);
+  assert.equal(land_put_away(rec, 0), SAVE_OK);
+  assert.equal(land_bring_in(rec, 0, CAUSE), SAVE_OK);
+  assert.deepEqual(plain(rec, SAVE_LAND_EXP), before);
 });
 
 test('a land cannot be put away twice, and none comes in while the land in play is still in the record', () => {

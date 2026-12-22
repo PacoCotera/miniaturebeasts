@@ -141,11 +141,6 @@ export function codec_read(text) {
   }
   if (!bounds_counts(rec)) { out.err = SAVE_ERR_SIZE; return out; }   // before the migration: its loops run to these counts
   if (!bounds_codes(rec)) { out.err = SAVE_ERR_FIELD; return out; }   // a code the game has no word for would index past its table
-  // a land put away is read whole now, so a bad one is refused at the load, not at a crossing
-  for (let row = 0; row < rec.land_n; row++) {
-      const away = rec.land_away[row];
-      if (away !== '' && codec_unpack(away, SAVE_LAND, save_new()) !== SAVE_OK) { out.err = SAVE_ERR_FIELD; return out; }
-  }
   migrate_up(doc.format, rec, old);   // an older record is brought up one format at a time (store/save/migrate.mjs)
   out.record = rec;
   return out;
