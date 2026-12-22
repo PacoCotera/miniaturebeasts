@@ -12,7 +12,7 @@
    ]
   },
   "cognitive": {
-   "count": 30,
+   "count": 29,
    "offenders": {
     "land/biome.mjs land_slot_biomes": "",
     "land/decor-decals.mjs ground_decals": "",
@@ -34,7 +34,6 @@
     "land/levels-sites.mjs site_fallback": "",
     "land/levels-sites.mjs site_room": "",
     "land/levels-window-pipe.mjs pipe_locks": "",
-    "land/life.mjs land_life_kinds": "",
     "land/passes-2.mjs bb_cut": "",
     "land/realm-shape.mjs shape_wind_rain": "",
     "land/reeds.mjs reed_clumps": "",
@@ -70,6 +69,10 @@
    "rules": {
     "size": 5,
     "mccabe": 2
+   },
+   "sound": {
+    "size": 5,
+    "mccabe": 4
    },
    "state": {
     "size": 4,
@@ -860,7 +863,7 @@
    "station": {
     "size": 2,
     "mccabe": 1,
-    "worst_mccabe": 27
+    "worst_mccabe": 26.3
    }
   }
  }

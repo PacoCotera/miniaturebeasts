@@ -8,14 +8,16 @@ import { notes_begin, notes_end } from './notes.mjs';
 import { game_new, game_note_add, game_msg_clear } from '../state/game.mjs';
 import { once_has } from '../state/once.mjs';
 import {
-  MSG_NONE, MSG_SIGN_WARN, MSG_SIGN_FOG, MSG_SIGN_SHELTER, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_DUSK, MSG_CALL_FRUIT, MSG_TOOK_FRUIT,
+  MSG_NONE, MSG_SIGN_WARN, MSG_SIGN_FOG, MSG_SIGN_SHELTER, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_GLOW_FOG, MSG_SIGN_GLOW_DARK,
+  MSG_DUSK, MSG_CALL_FRUIT, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
 import { SIGN_PRI_HAZARD, SIGN_PRI_NOTICE, sign_piece } from '../data/signs.mjs';
 import { HUD_SIGN_FIRST } from '../data/hud.mjs';
 import { ONCE_MET } from '../data/once.mjs';
 import { TILE_WARNED, TILE_FOGBANK, TILE_SHELTER, TILE_RING } from '../data/probe-tiles.mjs';
-import { MSG_TEXT } from '../ui/line-table.mjs';
+import { MSG_TEXT, MSG_COMPOSE } from '../ui/line-table.mjs';
+import { ONCE_GLOW_FOG, ONCE_GLOW_DARK } from '../data/partner.mjs';
 
 const ONCE_WARN = 4;
 const ONCE_FOG = 7;
@@ -102,4 +104,20 @@ test('warn, shelter and fog have a picture on their card (the muffled line the f
   assert.equal(sign_piece(MSG_SIGN_MUFFLED), HUD_SIGN_FIRST + 2);
   assert.equal(sign_piece(MSG_TOOK_FRUIT), -1);
   assert.equal(sign_piece(MSG_DUSK), -1);
+});
+
+test('the Tuikis\'s glow says its two lines once each, spends only its own flag and opens no Probe tile', () => {
+  const g = game_new();
+  home(g);
+  const says = (kind) => MSG_COMPOSE[kind]({ pt_name: 'Tita' });
+  assert.equal(says(MSG_SIGN_GLOW_FOG), "The tip of Tita's tail glows gold. Your Call reaches further in the fog.");
+  assert.equal(says(MSG_SIGN_GLOW_DARK), "The tip of Tita's tail glows gold. You see further in the dark.");
+  press_with(g, [sign(MSG_SIGN_GLOW_FOG, SIGN_PRI_NOTICE)]);
+  assert.equal(g.msg_kind, MSG_SIGN_GLOW_FOG);
+  assert.equal([ONCE_GLOW_FOG, ONCE_GLOW_DARK].map((code) => once_has(g.once, code)).join(), '1,0');
+  assert.equal(g.once.count, 1);
+  press_with(g, [sign(MSG_SIGN_GLOW_FOG, SIGN_PRI_NOTICE)]);
+  assert.equal(g.msg_kind, MSG_NONE);
+  press_with(g, [sign(MSG_SIGN_GLOW_DARK, SIGN_PRI_NOTICE)]);
+  assert.equal(g.msg_kind, MSG_SIGN_GLOW_DARK);
 });

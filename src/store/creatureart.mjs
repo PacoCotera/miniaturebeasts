@@ -17,6 +17,7 @@ import {
   CREATURE_ENTRY_TUIKIS_EMBER, CREATURE_EMBER_FRAMES, CREATURE_ENTRY_PEPLOS, CREATURE_PEPLOS_FRAMES, CREATURE_ENTRY_PEPLOS_MINI,
   CREATURE_ENTRY_PEPLOS_BOB, CREATURE_PEPLOS_BOB_FRAMES, CREATURE_ENTRY_PEPLOS_SETTLED, CREATURE_PEPLOS_SETTLED_FRAMES,
   CREATURE_ENTRY_PEPLOS_CURL, CREATURE_ENTRY_PEPLOS_DRINK, CREATURE_ENTRY_PEPLOS_SHADOW, CREATURE_PEPLOS_SHADOW_W, CREATURE_PEPLOS_SHADOW_H,
+  CREATURE_ENTRY_UNTUVA_SNIFF, CREATURE_SNIFF_FRAMES,
 } from '../data/creatures.mjs';
 import { PACK_CREATURE } from '../data/pack-file.mjs';
 import { SP_TUIKIS } from '../data/species.mjs';
@@ -38,6 +39,13 @@ function pictures_of(pack, first, count, size) {
   const pics = [];
   for (let i = 0; i < count; i++) pics.push(pack_pic_of(pack, first + i, size, size));
   return pics.includes(null) ? null : pics.map((pic) => pic.pixels);
+}
+
+// The Untuva's own frames: her flinch frame, then her sniff frame (null when one is not whole).
+function untuva_own(pack) {
+  const flinch = pictures_of(pack, CREATURE_ENTRY_UNTUVA_FLINCH, CREATURE_FLINCH_FRAMES, CREATURE_SIZE);
+  const sniff = pictures_of(pack, CREATURE_ENTRY_UNTUVA_SNIFF, CREATURE_SNIFF_FRAMES, CREATURE_SIZE);
+  return flinch === null || sniff === null ? null : flinch.concat(sniff);
 }
 
 // Do the rows keep to the pictures there are? The frames of the kinds with pictures are the file's frames in order, a kind with none has
@@ -89,7 +97,7 @@ function pictures_all(pack) {
     shake: pictures_of(pack, CREATURE_ENTRY_SHAKE, CREATURE_SHAKE_FRAMES, CREATURE_SIZE),
     flee: pictures_of(pack, CREATURE_ENTRY_FLEE, CREATURE_FLEE_FRAMES, CREATURE_SIZE),
     tuikis_flee: pictures_of(pack, CREATURE_ENTRY_TUIKIS_FLEE, CREATURE_FLEE_FRAMES, CREATURE_SIZE),
-    untuva_flinch: pictures_of(pack, CREATURE_ENTRY_UNTUVA_FLINCH, CREATURE_FLINCH_FRAMES, CREATURE_SIZE),
+    untuva_flinch: untuva_own(pack),
     azkon_planted: pictures_of(pack, CREATURE_ENTRY_AZKON_PLANTED, CREATURE_PLANTED_FRAMES, CREATURE_SIZE),
     rupar_ground: pictures_of(pack, CREATURE_ENTRY_RUPAR_GROUND, CREATURE_GROUND_FRAMES, CREATURE_SIZE),
     rupar_dig: pictures_of(pack, CREATURE_ENTRY_RUPAR_DIG, CREATURE_DIG_FRAMES, CREATURE_SIZE),
@@ -107,12 +115,15 @@ function pictures_all(pack) {
 }
 
 // The Tuikis's four ember pictures (idle 0, idle 1, curled 0, curled 1) paired with her frames: her idle frames 0 and 3 share the first,
-// 1 and 2 the second, and likewise her curled frames. The four come out of the art once paired.
+// 1 and 2 the second, and likewise her curled frames. Her six walk frames (the next six) carry the bulb on the same pixels as one of the
+// two idle poses (checked on the pack: 35 of 35), so they take the same pictures; the partner at his heel steps in them. The four come
+// out of the art once paired.
 function ember_pairs(art) {
   const first = art.rows[SP_TUIKIS * CREATURE_ROW_N + CREATURE_ROW_FIRST];
   const [idle_0, idle_1, curl_0, curl_1] = art.tuikis_ember;
   art.ember_idle = art.frames.map(() => null);
-  [idle_0, idle_1, idle_1, idle_0].forEach((picture, k) => { art.ember_idle[first + k] = picture; });
+  const poses = [idle_0, idle_1, idle_1, idle_0, idle_0, idle_1, idle_0, idle_0, idle_1, idle_0];
+  poses.forEach((picture, k) => { art.ember_idle[first + k] = picture; });
   art.ember_curl = [curl_0, curl_1, curl_1, curl_0];
   delete art.tuikis_ember;
 }
@@ -125,7 +136,7 @@ function ember_pairs(art) {
 // art.tuikis_eat and art.tuikis_curl the Tuikis's four eat and four curled frames, art.tuikis_drink her three drink frames,
 // art.azkon_eat the Azkon's four eat frames, art.rupar_eat and art.rupar_curl the Rupar's four eat and four curled,
 // art.eat her four eat frames, art.alert her two alert frames, art.shake her four shake frames, art.flee her four flee frames,
-// art.tuikis_flee the Tuikis's four flee frames, art.untuva_flinch the Untuva's one flinch frame,
+// art.tuikis_flee the Tuikis's four flee frames, art.untuva_flinch the Untuva's flinch frame and then her sniff frame,
 // art.azkon_planted the Azkon's two planted frames, art.rupar_ground her four go-to-ground pictures,
 // art.rupar_dig her three soils of a dig,
 // art.ember_idle a list by art.frames of her tail ember (null but for her four idle

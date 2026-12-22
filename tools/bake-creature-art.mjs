@@ -9,7 +9,7 @@
 //   node tools/bake-creature-art.mjs --ref <tree> --beats <folder> --frames <folder> --eat <folder> --poses <folder> --azkon <folder>
 //     --azkon-mini <folder> --untuva <folder> --tuikis <folder> --rupar <folder> --untuva-eat <folder> --untuva-sleep <folder>
 //     --tuikis-eat-sleep <folder> --rupar-eat <folder> --rupar-sleep <folder> --rupar-ground <folder> --rupar-mini <folder>
-//     --azkon-sleep <folder> --azkon-eat <folder> --azkon-planted <folder>
+//     --azkon-sleep <folder> --azkon-eat <folder> --azkon-planted <folder> --untuva-sniff <folder>
 //   write assets/creature/; add --check to bake again and compare with the files
 // <tree> is the reference's tree, the first <folder> the pixel desk's marks folder of the beats, then the Loika's game frames (idle-0..3,
 // walk-0..5, sleep-0..3 as signed by the art director; tools/credit-runner/runs/loika-game-frames-4/frames/), her eat frames (eat-0..3;
@@ -43,16 +43,16 @@ import {
 import { peplos_load } from './bake-peplos-frames.mjs';
 import {
   AZKON_FRAMES, AZKON_FOLDER, AZKON_MINI, AZKON_MINI_FOLDER, AZKON_SLEEP_FRAMES, AZKON_SLEEP_FOLDER, AZKON_EAT_FRAMES, AZKON_EAT_FOLDER,
-  UNTUVA_FRAMES, UNTUVA_FOLDER, UNTUVA_FLINCH_FRAMES, UNTUVA_FLINCH_FOLDER, UNTUVA_EAT_FRAMES, UNTUVA_SLEEP_FRAMES,
-  UNTUVA_EAT_FOLDER, UNTUVA_SLEEP_FOLDER, AZKON_PLANTED_FRAMES, AZKON_PLANTED_FOLDER,
+  UNTUVA_FRAMES, UNTUVA_FOLDER, UNTUVA_FLINCH_FRAMES, UNTUVA_FLINCH_FOLDER, UNTUVA_SNIFF_FRAMES, UNTUVA_SNIFF_FOLDER,
+  UNTUVA_EAT_FRAMES, UNTUVA_SLEEP_FRAMES, UNTUVA_EAT_FOLDER, UNTUVA_SLEEP_FOLDER, AZKON_PLANTED_FRAMES, AZKON_PLANTED_FOLDER,
 } from './bake-azkon-untuva-frames.mjs';
 
-const SIZE = 32;
-const MINI_SIZE = 12;
+const SIZE = 32, MINI_SIZE = 12;
 const options = {
   ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', azkon_mini: '', untuva: '', tuikis: '', tuikis_eat_sleep: '',
   tuikis_drink: '', tuikis_flee: '', flee: '', rupar: '', rupar_eat: '', rupar_sleep: '', rupar_ground: '', rupar_mini: '', peplos: '',
-  peplos_shadow: '', untuva_flinch: '', untuva_eat: '', untuva_sleep: '', azkon_sleep: '', azkon_eat: '', azkon_planted: '', check: false,
+  peplos_shadow: '', untuva_flinch: '', untuva_sniff: '', untuva_eat: '', untuva_sleep: '', azkon_sleep: '', azkon_eat: '',
+  azkon_planted: '', check: false,
 };
 for (let i = 2; i < process.argv.length; i++) {
   const name = process.argv[i].replace(/^--/, '').replace(/-/g, '_');   // --azkon-mini sets options.azkon_mini
@@ -68,7 +68,7 @@ if (Object.entries(options).some(([name, value]) => name !== 'check' && !value))
     + '--tuikis-flee <the Tuikis\'s flee frames folder> --rupar <the Rupar\'s game frames folder> '
     + '--rupar-eat <her eat folder> --rupar-sleep <her sleep folder> --rupar-ground <her ground folder> --rupar-mini <her mini folder> '
     + '--peplos <the Peplos\'s frames and mini folder> --peplos-shadow <her shadow folder> '
-    + '--untuva-flinch <her flinch frame folder> --untuva-eat <her eat frames folder> '
+    + '--untuva-flinch <her flinch frame folder> --untuva-sniff <her sniff frame folder> --untuva-eat <her eat frames folder> '
     + '--untuva-sleep <her sleep frames folder> --azkon-sleep <the Azkon\'s sleep frames folder> '
     + '--azkon-planted <her planted frames folder> and --azkon-eat <her eat frames folder> are needed');
 }
@@ -111,8 +111,7 @@ const kinds = [...new Set([...HOME_KINDS, SP_TUIKIS, SP_AZKON])].sort((lo, hi) =
 });
 // The Loika's game frames (the art director's signed ones, kept byte for byte): her idle (4, one a beat), her walk (6, one a half step),
 // her sleep (4, one a beat), her eat (4, one a beat, in --eat's folder), her alert (2) and her shake (4, in --poses' folder; shake-3 is
-// the file of shake-1).
-// They are 32 x 32 pictures of the 8 colours of her signed idle, not in the
+// the file of shake-1). They are 32 x 32 pictures of the 8 colours of her signed idle, not in the
 // reference's tree: the pixel desk's frames folder is given with --frames. Each file's sha256 is the one the art desk signed it by
 // (slot pixel/loika-game/<name>). The
 // page colour of each colour is the signed idle's own, so the dusk and night tables are the page's. They take the place of her idle and
@@ -199,6 +198,7 @@ const rupar_sleep_files = RUPAR_SLEEP_FRAMES.map((frame) => game_file(frame, opt
 const use = { game_file, packed, own: peplos_kind.frames[0], mini_size: MINI_SIZE, ext: EXT };
 const peplos = peplos_load(options.peplos, options.peplos_shadow, use);
 const untuva_flinch_files = UNTUVA_FLINCH_FRAMES.map((frame) => game_file(frame, options.untuva_flinch, untuva_kind.frames[0]));
+const untuva_sniff_files = UNTUVA_SNIFF_FRAMES.map((frame) => game_file(frame, options.untuva_sniff, untuva_kind.frames[0]));
 const untuva_eat_files = UNTUVA_EAT_FRAMES.map((frame) => game_file(frame, options.untuva_eat, untuva_kind.frames[0]));
 const untuva_sleep_files = UNTUVA_SLEEP_FRAMES.map((frame) => game_file(frame, options.untuva_sleep, untuva_kind.frames[0]));
 const azkon_files = AZKON_FRAMES.map((frame) => game_file(frame, options.azkon, azkon_kind.frames[0]));
@@ -358,7 +358,7 @@ const night_taken = new Set([...new Set(night_lacking)].sort((x, y) => y - x).sl
 // would send them to blue-grey and the curled frill is lost. Nothing new on the palette.
 // The Tuikis's lit tail ball (gold ffd441, only hers and her mini's) keeps one dim warm amber, an ember, instead of the slate (art 12-13):
 // b36f3c is on the palette already (number 63). Its shade d89b14 is the Azkon's too, so it keeps the night grade.
-const NIGHT_HELD = new Map([[0xff80c0, 0x6b1e33], [0xc3387e, 0x4b3023], [0xffd441, 0xb36f3c]]);
+const NIGHT_HELD = new Map([[0xff80c0, 0x6b1e33], [0xc3387e, 0x4b3023], [0xffd441, 0xb36f3c], [0x954625, 0x7b473c]]);
 function night_of(k) {
   if (NIGHT_HELD.has(k)) return NIGHT_HELD.get(k);
   const graded = night_graded(k);
@@ -463,6 +463,7 @@ const curl_made = [
   ...rupar_eat_files.map((frame, i) => game_row(frame, 'rupar_eat_' + i, RUPAR_EAT_FOLDER)),
   ...rupar_sleep_files.map((frame, i) => game_row(frame, 'rupar_curl_' + i, RUPAR_SLEEP_FOLDER)),
   ...ground_read(options.rupar_ground, EXT).map((frame, i) => game_row(frame, 'rupar_ground_' + i, GROUND_AT)),
+  ...untuva_sniff_files.map((frame, i) => game_row(frame, 'untuva_sniff_' + i, UNTUVA_SNIFF_FOLDER)),
 ];
 const tables_of = {
   'creature/rows': rows.flatMap((row) => [row.first, row.frames, row.mini, row.hop]),

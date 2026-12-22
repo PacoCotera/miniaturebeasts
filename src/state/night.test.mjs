@@ -3,8 +3,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game_new, game_set_cell, game_light_spend } from './game.mjs';
 import { weather_bank_set } from './weather.mjs';
+import { game_set_phase } from './game.mjs';
+import { game_set_partner, game_partner_stay } from './partner.mjs';
+import { partner_lights } from './partner-lights.mjs';
+import { dock_mibi_add } from './dock.mjs';
+import { PHASE_PLACE } from '../data/expedition.mjs';
+import { SP_TUIKIS, SP_LOIKA } from '../data/species.mjs';
+import { PARTNER_CALL_FOG, PARTNER_NIGHT_SQ, PARTNER_LAMP_R, PARTNER_HEEL, PARTNER_STAY } from '../data/partner.mjs';
+import { TILE } from '../data/walk.mjs';
 import {
-  sight_d2, sight_call_reach, night_is_named, night_met_add, night_fed_add, night_fed_of, night_sleep_set, night_sleep_of, night_calm_of,
+  sight_d2, sight_call_reach,
+  night_is_named, night_met_add, night_fed_add, night_fed_of, night_sleep_set, night_sleep_of, night_calm_of,
   night_calm_set, night_calm_came, night_calm_clear, night_has_page,
 } from './night.mjs';
 import { DAY_LOST, DAY_NONE, CW_NONE, CW_BUSY, CW_DRAWN, CW_CAME } from '../data/habit.mjs';
@@ -104,4 +113,44 @@ test('a named Untuva, a named Loika and a named Tuikis have a page', () => {
   const g = game_new();
   for (const [id, kind] of [[1, 0], [2, 2], [3, 1]]) { g.night.named[id] = 1; g.night.name_no[id] = kind * 256 + 1; }
   assert.deepEqual([1, 2, 3, 4].map((id) => night_has_page(g.night, id)), [1, 1, 1, 0]);
+});
+
+// A Tuikis (or another kind) walks with him in a made-up place.
+function with_partner(kind) {
+  const g = in_bank_game();
+  g.acts = 2;   // out of the bank until a test steps in
+  dock_mibi_add(g.dock, 1, kind, 0);
+  game_set_partner(g, 0);
+  game_set_phase(g, PHASE_PLACE);
+  game_partner_stay(g, PARTNER_HEEL);
+  return g;
+}
+
+test('a Tuikis at his heel: the Call reaches 6 in the bank, 4 at night outside it; the night lit is 5 tiles, 5 x 5 and 240 px', () => {
+  const g = with_partner(SP_TUIKIS);
+  assert.equal(partner_lights(g), 1);
+  assert.equal(PARTNER_LAMP_R, 5 * TILE);
+  assert.equal(PARTNER_NIGHT_SQ, 25);
+  assert.equal(sight_call_reach(g), CALL_R);
+  g.acts = 3;
+  assert.equal(sight_call_reach(g), PARTNER_CALL_FOG);
+  g.acts = 2;
+  game_light_spend(g, PART_FROM[PART_NIGHT]);
+  assert.equal(sight_call_reach(g), CALL_R_NIGHT);
+  assert.equal(sight_d2(g), PARTNER_NIGHT_SQ);
+  g.acts = 3;
+  assert.equal(sight_d2(g), SIGHT_FOG_SQ);   // at night in the bank the smaller of the two, as without her
+});
+
+test('told to stay, of another kind, or with none: nothing changes', () => {
+  const g = with_partner(SP_TUIKIS);
+  game_light_spend(g, PART_FROM[PART_NIGHT]);
+  game_partner_stay(g, PARTNER_STAY);
+  assert.deepEqual([partner_lights(g), sight_d2(g)], [0, SIGHT_NIGHT_SQ]);
+  const other = with_partner(SP_LOIKA);
+  game_light_spend(other, PART_FROM[PART_NIGHT]);
+  assert.deepEqual([partner_lights(other), sight_d2(other)], [0, SIGHT_NIGHT_SQ]);
+  const none = in_bank_game();
+  game_light_spend(none, PART_FROM[PART_NIGHT]);
+  assert.deepEqual([partner_lights(none), sight_d2(none)], [0, SIGHT_NIGHT_SQ]);
 });

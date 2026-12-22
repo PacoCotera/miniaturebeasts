@@ -263,4 +263,6 @@ export const MSG_ROUND_EAT = 107;   // a = the kind, b = her name's number x 2 w
 export const MSG_LAND_NAMED = 108;   // a = the land's slot in the atlas: its name, the first time he stands in it
 export const MSG_DUSK_KINDS = 109;   // a = id of the first bonded today, b = how many were: the day's bonded ones are of more than one kind
 export const MSG_NIGHT_KINDS = 110;   // a = id of the first closed, b = how many others: the same, at night
-export const MSG_COUNT = 111;
+export const MSG_SIGN_GLOW_FOG = 111;    // a sign: the Tuikis at his heel, a Call in a fog bank, first time
+export const MSG_SIGN_GLOW_DARK = 112;   // a sign: the same, first time at night
+export const MSG_COUNT = 113;

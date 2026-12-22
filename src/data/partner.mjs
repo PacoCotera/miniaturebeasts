@@ -7,3 +7,14 @@ export const PARTNER_WATCH_KIND = SP_LOIKA;   // the kind with alert frames: she
 export const PARTNER_ALERT_FRAME = 1;         // the held alert frame (head up)
 export const PARTNER_NAME_X = 106;
 export const PARTNER_NAME_Y = 9;
+
+// What the Tuikis at his heel lights (one place for the numbers; the rules ask state/partner-lights.mjs partner_lights). Her tail glows
+// gold in a fog bank, at dusk and at night: his Call reaches 6 tiles in a fog bank (4 without her), and at night the lit round about him
+// is 5 tiles (3 and a half without her). The lamp's radius in picture pixels is the same 5 tiles at 48 px, and the sight's square is
+// 5 x 5, so what he sees is what is lit.
+export const PARTNER_CALL_FOG = 6;
+export const PARTNER_NIGHT_SQ = 25;
+export const PARTNER_LAMP_R = 240;
+// The once-flags of the two first-time lines (the rewrite's own, after the reference's 89 of data/once.mjs): the fog's and the dark's.
+export const ONCE_GLOW_FOG = 90;
+export const ONCE_GLOW_DARK = 91;

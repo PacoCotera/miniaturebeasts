@@ -9,6 +9,8 @@ import { ROUND_EATING, ROUND_NAPPING } from '../data/round.mjs';
 import { ID_MAX, FED_MAX, MET_MAX, READ_MAX, SIGHT_NIGHT_SQ } from '../data/night.mjs';
 import { SIGHT_FOG_SQ } from '../data/weather.mjs';
 import { DAY_PART_N, PART_FROM, PART_MORNING, PART_DUSK, PART_NIGHT, CALL_R_NIGHT } from '../data/day.mjs';
+import { PARTNER_CALL_FOG, PARTNER_NIGHT_SQ } from '../data/partner.mjs';
+import { partner_lights } from './partner-lights.mjs';
 import { GONE_NIGHT_AT, GONE_NIGHT_MAX } from '../data/ease.mjs';
 import { CALL_R } from '../data/walk.mjs';
 import { weather_in_bank } from './weather.mjs';
@@ -265,7 +267,8 @@ export function gone_key(part, nights) {
   return part === PART_DUSK || part === PART_NIGHT ? GONE_NIGHT_AT + Math.min(nights, GONE_NIGHT_MAX) : part;
 }
 
-function at_night(game) {
+// Is it night now (the last of the light)?
+export function at_night(game) {
   return day_part(game.spent) === PART_NIGHT;
 }
 
@@ -273,15 +276,17 @@ function in_bank(game) {
   return weather_in_bank(game.weather, game.acts, game.cell);
 }
 
-// The squared sight in whole numbers: 0 for no limit (by day outside the bank), the night's 12, the bank's 20 by day; at night in the bank
-// the smaller, which is the night's. `turned`: 1 for the creatures' turn of an action that ended the day, which the reference takes before
-// the clock moves on, so in the night that ends.
+// The squared sight in whole numbers: 0 for no limit (by day outside the bank), the night's 12 (25 with a Tuikis at his heel), the bank's
+// 20 by day; at night in the bank the smaller. `turned`: 1 for the creatures' turn of an action that ended the day, which the
+// reference takes before the clock moves on, so in the night that ends.
 export function sight_d2(game, turned = 0) {
-  if (turned === 1 || at_night(game)) return SIGHT_NIGHT_SQ;
+  const night = partner_lights(game) === 1 ? PARTNER_NIGHT_SQ : SIGHT_NIGHT_SQ;
+  if (turned === 1 || at_night(game)) return in_bank(game) !== 0 ? Math.min(night, SIGHT_FOG_SQ) : night;
   return in_bank(game) !== 0 ? SIGHT_FOG_SQ : 0;
 }
 
-// The Call's reach in tiles: 4 at night or in the bank, else 7.
+// The Call's reach in tiles: 4 at night or in the bank, else 7; in the bank a Tuikis at his heel makes it 6.
 export function sight_call_reach(game) {
-  return at_night(game) || in_bank(game) !== 0 ? CALL_R_NIGHT : CALL_R;
+  if (in_bank(game) !== 0) return partner_lights(game) === 1 ? PARTNER_CALL_FOG : CALL_R_NIGHT;
+  return at_night(game) ? CALL_R_NIGHT : CALL_R;
 }

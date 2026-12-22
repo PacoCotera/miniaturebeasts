@@ -20,7 +20,7 @@
   "input": 0,
   "land": 1,
   "lvgl": 2,
-  "main": 17,
+  "main": 16,
   "platform": 10,
   "render": 8,
   "rules": 21,
@@ -31,7 +31,7 @@
  },
  "bags": {
   "render": 53,
-  "rules": 49,
+  "rules": 48,
   "state": 5
  }
 }
