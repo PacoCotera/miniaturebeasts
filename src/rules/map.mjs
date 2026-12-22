@@ -6,8 +6,8 @@ import { EV_MAP_STEP, EV_REFUSED, MSG_RANGE, MSG_NOT_ABOARD, MSG_CROSS_STEEP } f
 import { WHY_LINE, WHY_BLOCKED, DIR_DX, DIR_DY } from '../data/walk.mjs';
 import {
   game_set_msg, game_emit, game_set_facing, game_set_last_dir, game_set_cell, game_map_been, game_set_cursor, game_press_start,
-  game_cross_ask,
 } from '../state/game.mjs';
+import { game_cross_ask } from '../state/cross.mjs';
 import { sweep_show } from './sweep.mjs';
 import { target_arrive } from './target.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
@@ -70,59 +70,57 @@ export function map_cursor_move(game, realm, dir) {
   game_set_cursor(game, best);
 }
 
-// A step the map refuses with the cell he aimed at shown: the words say why and the pawn jitters.
+// A step the map refuses with the cell he aimed at shown (`to` is -1 for a cell of the land beyond): the words say why and the pawn jitters.
 function map_refuse(game, to, message, why, dir) {
-  sweep_show(game, to);
+  if (to >= 0) sweep_show(game, to);
   game_set_msg(game, message, 0, 0);
   game_emit(game, EV_REFUSED, why, dir);
 }
 
-// One arrow on the reach view: from cell to cell. A step off the land, past the Probe's reach, onto land the game does not hold, or across
-// a side that does not open is refused (the pawn jitters: EV_REFUSED as in a place, the reason from data/walk.mjs, the last three with
-// their words); a step that goes costs the map step's light, lifts the square round the new cell and marks it been.
+// The step ends: the cell he stands on at the map is the one the turn of a night reaches; it costs the map step's light (the light of
+// `left`, the place he steps from), lifts the square round the new cell and marks it been; the last plate lost on it leaves the Probe dark.
+function map_land(game, world, left, to, from) {
+  game_set_cell(game, to, world_slot(world, to));
+  game_map_been(game, to);
+  target_arrive(game);
+  day_spend(game, left, COST_MAP_STEP, 1);
+  strike_tick_map(game);
+  map_sweep(game, to);
+  strike_roll(game, 0);
+  dark_check(game, world.lv[world_slot(world, to)], 1);
+  game_emit(game, EV_MAP_STEP, from, to);
+}
+
+// One arrow on the reach view: from cell to cell, or off the map's edge into the land in hand beyond it (the rules ask for it, game.cross:
+// main changes the land and expedition_cross_finish ends the step). A step off the edge with no land in hand, past the Probe's reach, onto
+// a place the game does not hold or across a side that does not open is refused (the pawn jitters: EV_REFUSED as in a place, the reason
+// from data/walk.mjs, the last three with their words).
 export function map_step(game, world, dir) {
   game_press_start(game);
   game_set_facing(game, dir);
-  let to = realm_neighbour(game.cell, dir);
-  let there = world;
-  if (to < 0) {   // off the map: the land in hand beyond it, if any
-    there = world.beside[dir];
-    if (there === null) { game_emit(game, EV_REFUSED, WHY_BLOCKED, dir); return; }
-    to = realm_cell_across(game.cell, dir);
-  } else if (!map_in_range(game, to)) { game_set_msg(game, MSG_RANGE, 0, 0); game_emit(game, EV_REFUSED, WHY_LINE, dir); return; }
+  const near = realm_neighbour(game.cell, dir);
+  const there = near < 0 ? world.beside[dir] : world;   // off the map: the land in hand beyond it, if any
+  const to = near < 0 ? realm_cell_across(game.cell, dir) : near;
+  if (there === null) { game_emit(game, EV_REFUSED, WHY_BLOCKED, dir); return; }
+  if (there === world && !map_in_range(game, to)) {
+    game_set_msg(game, MSG_RANGE, 0, 0);
+    game_emit(game, EV_REFUSED, WHY_LINE, dir);
+    return;
+  }
   const slot = world_slot(there, to);
-  if (slot < 0) { map_refuse(game, to, MSG_NOT_ABOARD, WHY_BLOCKED, dir); return; }
+  if (slot < 0) { map_refuse(game, near, MSG_NOT_ABOARD, WHY_BLOCKED, dir); return; }
   const here = world_slot(world, game.cell);
   if (here < 0 || !edge_side_open(world.lv[here], there.lv[slot], dir)) {
-    if (there === world) map_refuse(game, to, MSG_CROSS_STEEP, WHY_LINE, dir);
-    else { game_set_msg(game, MSG_CROSS_STEEP, 0, 0); game_emit(game, EV_REFUSED, WHY_LINE, dir); }
+    map_refuse(game, near, MSG_CROSS_STEEP, WHY_LINE, dir);
     return;
   }
   const from = game.cell;
   game_set_last_dir(game, dir);
-  if (there !== world) { game_cross_ask(game, there.slot, to, -1, dir, -1, from); return; }   // main changes the land (main-cross.mjs)
-  game_set_cell(game, to, slot);   // the place he stands on at the map is the one the turn of a night reaches
-  game_map_been(game, to);
-  target_arrive(game);
-  day_spend(game, world.lv[here], COST_MAP_STEP, 1);
-  strike_tick_map(game);
-  map_sweep(game, to);
-  strike_roll(game, 0);
-  dark_check(game, world.lv[slot], 1);   // the last plate lost on this step: the Probe goes dark where he now stands
-  game_emit(game, EV_MAP_STEP, from, to);
+  if (there !== world) { game_cross_ask(game, there.slot, to, -1, from); return; }
+  map_land(game, world, world.lv[here], to, from);
 }
 
-// The land beyond has been brought in (main-cross.mjs, then expedition_cross_finish): the reach step ends where it began, in the world he
-// steps into.
-export function map_cross_finish(game, world, from, to, dir) {
-  const slot = world_slot(world, to);
-  game_set_cell(game, to, slot);
-  game_map_been(game, to);
-  target_arrive(game);
-  day_spend(game, world.lv[slot], COST_MAP_STEP, 1);
-  strike_tick_map(game);
-  map_sweep(game, to);
-  strike_roll(game, 0);
-  dark_check(game, world.lv[slot], 1);
-  game_emit(game, EV_MAP_STEP, from, to);
+// The land beyond has been brought in (main-change.mjs, then expedition_cross_finish): the reach step ends in the world he steps into.
+export function map_cross_finish(game, world, ask) {
+  map_land(game, world, world.lv[game.slot], ask.cell, ask.from);
 }

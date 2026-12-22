@@ -8,33 +8,34 @@ import { land_fetch } from './main-load.mjs';
 import { LOAD_OK } from './data/load.mjs';
 import { fit_added } from './rules/fit.mjs';
 import { far_hold_cells } from './rules/far-hold.mjs';
-import { cross_ahead, cross_gaps } from './main-cross.mjs';
 import { boot_land_wait, boot_land_done, boot_failed } from './main-boot.mjs';
 
-let set = null;          // the seed's set the game plays on (store/set.mjs, with `ids` and `dir` from main-load.mjs)
+// The game's own: set, the seed's set the game plays on (store/set.mjs, with `ids` and `dir` from main-load.mjs); play, main's record of
+// the game in play (main-scene.mjs); resume(key), the held key is pressed again and the picture drawn; beyond(play), the places of the
+// lands beyond the map's edge not in yet, [{ set, cells }] (main-cross.mjs).
+const held = { set: null, play: null, resume: null, beyond: null };
 let task = null;         // 1 while a fetch is in flight
 let waiting = 0;         // 1 while the wait is up over the game
 let held_key = 0;        // the key that found the place missing
-let play = null;         // main's record of the game in play (main-scene.mjs)
-let resume = null;       // resume(key): the held key is pressed again and the picture drawn
 
 // A game began on this set: nothing is in flight for it yet.
-export function land_begin(next, in_play, on_arrival) {
-  set = next;
-  play = in_play;
-  resume = on_arrival;
+export function land_begin(next, in_play, on_arrival, ahead) {
+  held.set = next;
+  held.play = in_play;
+  held.resume = on_arrival;
+  held.beyond = ahead;
   task = null;
   waiting = 0;
   held_key = 0;
 }
 
 function gap(sides) {
-  return land_missing(set.world, land_need(play.game, set.world.realm, set.has, sides));
+  return land_missing(held.set.world, land_need(held.play.game, held.set.world.realm, held.set.has, sides));
 }
 
 // The places of the lands beyond the map's edge he stands on that are not in yet (main-cross.mjs): [{ set, cells }].
 function far_gap() {
-  return cross_gaps(play);
+  return held.beyond(held.play);
 }
 
 function pull(mine) {
@@ -53,15 +54,15 @@ function pull(mine) {
 // The places just added to the world take the fit for the sides shut now (rules/fit.mjs): a place laid in the world during an expedition is
 // fitted before he comes to it, and takes what the storm did to its stones and cups while it was not held.
 function added(mine, cells) {
-  if (mine !== set) return;
-  fit_added(play.game, set.world, cells);
-  far_hold_cells(play.game, set.world, cells);
+  if (mine !== held.set) return;
+  fit_added(held.play.game, held.set.world, cells);
+  far_hold_cells(held.play.game, held.set.world, cells);
 }
 
 // A fetch ended. A fetch started ahead that failed is let go (the key that needs the place asks again); one the wait is up
 // for puts up the failure screen.
 function settle(mine, fail) {
-  if (mine !== set) return;
+  if (mine !== held.set) return;
   task = null;
   if (fail.code !== LOAD_OK) {
     if (waiting === 1) { waiting = 0; boot_failed(fail); }
@@ -73,24 +74,23 @@ function settle(mine, fail) {
   boot_land_done();
   const key = held_key;
   held_key = 0;
-  resume(key);
+  held.resume(key);
 }
 
 // The game changed: ask for the places round it, with no wait.
 export function land_ahead() {
-  if (set === null) return;
-  cross_ahead(play);   // a land beside the one in play is asked for, or linked when it is in hand
+  if (held.set === null) return;
   if (task !== null) return;
-  pull(set);
+  pull(held.set);
 }
 
 // A key is about to be pressed: 1 when it is an arrow (arrow = 1) and the place it may step into is not in yet (the key is held back and
 // pressed again when it is), else 0. Any key pressed while the wait is up is spent on it.
 export function land_key_held(key, arrow) {
-  if (set === null || waiting === 1 || arrow === 0 || (gap(1).length === 0 && far_gap().length === 0)) return waiting;
+  if (held.set === null || waiting === 1 || arrow === 0 || (gap(1).length === 0 && far_gap().length === 0)) return waiting;
   waiting = 1;
   held_key = key;
   boot_land_wait();
-  if (task === null) pull(set);
+  if (task === null) pull(held.set);
   return 1;
 }

@@ -1,8 +1,8 @@
 // The one game record: where the explorer stands and faces, what he carries, the day, and what the last press made (events and one
-// message); what each place keeps (its veil, bushes, slabs, pods and wild Loikas) is g.place[cell].
-// A note names the setter rules call; the file's own copy, clear and load functions and the save's load (restore.mjs) assign too.
-// Nothing outside state/ assigns to the record. Rules ask through the queries and change it through the setters. game_new spreads
-// five makers, each named for what it holds (the records, the press, the day, the expedition, the lead): one literal would pass 60 lines.
+// message); what each place keeps (its veil, bushes, slabs, pods and wild Loikas) is g.place[cell]. A note names the setter rules call;
+// the file's own copy, clear and load functions and the save's load (restore.mjs) assign too. Nothing outside state/ assigns to the
+// record. Rules ask through the queries and change it through the setters. game_new spreads five makers (the records, the press, the
+// day, the expedition, the lead): one literal would pass 60 lines.
 import { EVENT_MAX, DIR_DOWN } from '../data/walk.mjs';
 import { EV_NONE, MSG_NONE } from '../data/codes.mjs';
 import { MAP_CELLS, PLACE_RECS, PHASE_START, NAMED_MAX } from '../data/expedition.mjs';
@@ -28,6 +28,7 @@ import { beat_new } from './beat.mjs';
 import { own_marks_new } from './own-marks.mjs';
 import { cassette_new } from './cassette.mjs';
 import { haunt_new } from './haunt.mjs';
+import { cross_new } from './cross.mjs';
 
 // The records that have their own module, each with its writers there, and the place records.
 function parts_new() {
@@ -35,8 +36,8 @@ function parts_new() {
     once: once_new(),             // the one-time lines, signs and hints spent, in the order spent (state/once.mjs holds its writers)
     night: night_new(),           // who is named, who is fed, who stands eating (state/night.mjs holds its writers)
     bay: bay_new(),               // the crates sealed for home (state/bay.mjs holds its writers)
-    // the realm's seed and clock and the species met on the walk, which the crate and the pods' genome seeds carry (state/bay.mjs)
-    trip: trip_new(),
+    trip: trip_new(),             // the realm's seed and clock and the species met on the walk (state/bay.mjs)
+    cross: cross_new(),           // the step into the land beyond the map's edge, asked for (state/cross.mjs holds its writers)
     // the Station's side of the game: seated or not, the Probe's tier, the mibis, who is carried, the trips to hand over (state/dock.mjs)
     dock: dock_new(),
     // when and where each Loika was met and where she was last seen, for her page (state/her.mjs holds its writers);
@@ -49,8 +50,7 @@ function parts_new() {
     rest: rest_new(),             // the rest at camp, run-time only (state/rest.mjs holds its writers)
     roster: roster_new(),        // the realm's creatures, which cell each is in (state/roster.mjs holds its writers)
     moment: moment_new(),        // what the creatures did this expedition (state/moment.mjs holds its writers)
-    // writer: game_set_world. The seed's land, read-only (state/world.mjs): the world turn reads the realm's edges and the far stones from
-    // it. Null in a game made without one.
+    // writer: game_set_world. The seed's land, read-only (state/world.mjs): the world turn reads the realm's edges and the far stones.
     world: null,
     cam: null,                    // writer: game_set_cam. The page's camera of his place, run-time only (rules/camera.mjs camera_shown_has)
     book: book_new(),             // the Log's rows (state/book.mjs); the save record holds them (store/save/record-pages.mjs)
@@ -126,13 +126,6 @@ function expedition_new() {
     target_who: -1,               // writer: game_set_target(_who), restore. The Loika he is finding (format 28); -1 for none.
     haunt: haunt_new(),           // writer: state/haunt.mjs. The empty haunt card's read and the trail to a haunt; not saved.
     crossings: 0,                 // writer: game_count_crossing
-    // writer: game_cross_ask, game_cross_clear. A step across the edge of the land into the land in hand beyond it: the rules ask,
-    // main changes
-    // the land (main-cross.mjs) and the rule finishes the step (expedition_cross_finish). slot: that land's slot in the atlas (-1
-    // none); cell:
-    // the cell across; tile: the tile he lands on, y * 256 + x (-1: the reach view's step); dir the way he stepped; along the row or column
-    // he left on; from the cell he left. Run-time, not saved.
-    cross: { slot: -1, cell: -1, tile: -1, dir: 0, along: -1, from: -1 },
     told: new Set(),              // writer: game_told_put. The Loikas whose tell line was shown, habit not ended. Not saved.
     last_dir: -1,                 // writer: game_set_last_dir. The way he last stepped between cells (ex.lastDir); -1 before any.
     rev: new Uint8Array(MAP_CELLS),    // writer: game_map_reveal. 1 where the map shows the cell (the reference's seen.rev).
@@ -355,20 +348,6 @@ export function game_set_cursor(game, cell) {
 
 export function game_count_crossing(game) {
   game.crossings += 1;
-}
-
-export function game_cross_ask(game, slot, cell, tile, dir, along, from) {
-  const ask = game.cross;
-  ask.slot = slot;
-  ask.cell = cell;
-  ask.tile = tile;
-  ask.dir = dir;
-  ask.along = along;
-  ask.from = from;
-}
-
-export function game_cross_clear(game) {
-  game.cross.slot = -1;
 }
 
 export function game_set_last_dir(game, dir) {

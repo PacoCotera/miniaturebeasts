@@ -8,12 +8,14 @@ import { FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { LAND_NONE } from '../data/map.mjs';
+import { PHASE_PLACE } from '../data/expedition.mjs';
 import { PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W, PLACE_SIDE_E } from '../data/place-file.mjs';
 import { realm_neighbour } from '../state/realm.mjs';
 import { world_land_beside } from '../state/world.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { level_line_clear, level_line_add, level_feat_hold } from '../state/level.mjs';
 import { map_in_range } from './map.mjs';
+import { fit_enter } from './fit.mjs';
 import { slabs_x, slabs_y } from './stand.mjs';
 
 const LINE_DEPTH = 3;   // counted from the page's cell with its one tile apron: the apron is one of the three, so two tiles of the grid
@@ -70,4 +72,11 @@ export function lines_apply(game, world, slot) {
     line_cells(lv, i);
   }
   feats_hold(game, lv);
+}
+
+// A land came into hand beside the land in play (world.beside was set): the place he stands in is laid again for the sides open now.
+export function land_linked(game, world) {
+  if (game.phase !== PHASE_PLACE || game.slot < 0) return;
+  fit_enter(game, world, game.slot);
+  lines_apply(game, world, game.slot);
 }

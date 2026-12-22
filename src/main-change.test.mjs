@@ -1,25 +1,26 @@
-// Unit tests of the change of land at the map's edge (rules/land-change.mjs): a step west off the Meadows of seed 7 into the Cliffs
+// Unit tests of the change of land at the map's edge (main-change.mjs): a step west off the Meadows of seed 7 into the Cliffs
 // and back, on the
 // real baked files (baked/land, linked by tools/worktree-ready.sh; the tests are skipped where the folder is not there).
-// Run: node --test src/rules/land-change.test.mjs
+// Run: node --test src/main-change.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { set_build, set_add, SET_OK } from '../store/set.mjs';
-import { tile_set } from '../../parity/set-files.mjs';
-import { SET_LAND_DIR } from '../data/sets.mjs';
-import { expedition_press, expedition_start, expedition_cross_finish } from './expedition.mjs';
-import { resume_open } from './resume.mjs';
-import { land_change } from './land-change.mjs';
-import { restore_write } from '../state/restore.mjs';
-import { save_new } from '../store/save/record.mjs';
-import { game_new, game_set_pos, game_set_facing, game_cross_clear } from '../state/game.mjs';
-import { SAVE_OK } from '../data/save-limits.mjs';
-import { PHASE_PLACE, MAP_W } from '../data/expedition.mjs';
-import { ACT_LEFT, ACT_RIGHT, ACT_CONFIRM, MSG_LAND_NAMED } from '../data/codes.mjs';
-import { LAND_MEADOWS } from '../data/hold.mjs';
+import { set_build, set_add, SET_OK } from './store/set.mjs';
+import { tile_set } from '../parity/set-files.mjs';
+import { SET_LAND_DIR } from './data/sets.mjs';
+import { expedition_press, expedition_start, expedition_cross_finish } from './rules/expedition.mjs';
+import { resume_open } from './rules/resume.mjs';
+import { land_change } from './main-change.mjs';
+import { restore_write } from './state/restore.mjs';
+import { save_new } from './store/save/record.mjs';
+import { game_new, game_set_pos, game_set_facing } from './state/game.mjs';
+import { game_cross_clear } from './state/cross.mjs';
+import { SAVE_OK } from './data/save-limits.mjs';
+import { PHASE_PLACE, MAP_W } from './data/expedition.mjs';
+import { ACT_LEFT, ACT_RIGHT, ACT_CONFIRM, MSG_LAND_NAMED } from './data/codes.mjs';
+import { LAND_MEADOWS } from './data/hold.mjs';
 
-const BAKED = new URL('../../baked/', import.meta.url).pathname;
+const BAKED = new URL('../baked/', import.meta.url).pathname;
 const SEED = 7;
 const CLIFFS = 11;   // slot 1,2 (across 1 + 5 * down 2): the land west of the Meadows
 const HERE = 176;    // the Meadows' west border cell the second offered start stands on

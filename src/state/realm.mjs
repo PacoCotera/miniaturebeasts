@@ -59,9 +59,9 @@ export function realm_land_beside(realm, side) {
   return at >= 0 ? LAND_BESIDE[at * 4 + side] : LAND_NONE;
 }
 
-// The same for the land at atlas slot `slot` of this realm: the table for the Meadows; for another land the slot beside it on that side:
-// none off the atlas, the Meadows (always baked) when that is the slot, else a land not baked yet (only the lands beside the Meadows are
-// baked, tools/bake-land-beside.mjs).
+// The same for the land at atlas slot `slot` of this realm: the table for the Meadows; for another land the slot beside it
+// on that side: none off the atlas, the Meadows (always baked) when that is the slot, else a land not baked yet (only the
+// lands beside the Meadows are baked, tools/bake-land-beside.mjs).
 export function realm_land_at(realm, slot, side) {
   if (slot === LAND_MEADOWS) return realm_land_beside(realm, side);
   const across = (slot % ATLAS_W) + DIR_DX[side];

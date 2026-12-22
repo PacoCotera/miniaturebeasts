@@ -358,6 +358,14 @@ export async function set_fetch(loaded, seed, slot = LAND_MEADOWS) {
   return { fail: LOAD_FINE, set };
 }
 
+// The Meadows' set and the set of the land `record` stands in (the same set when that is the Meadows): { fail, home, own }.
+export async function sets_fetch(loaded, seed, record) {
+  const home = await set_fetch(loaded, seed);
+  const slot = record.land_slot[record.land_now];
+  const own = slot === LAND_MEADOWS || home.fail.code !== LOAD_OK ? home : await set_fetch(loaded, seed, slot);
+  return { fail: own.fail, home: home.set, own: own.set };
+}
+
 // The places a game opened from `record` stands on (a new game's record names none): every place the record names, and the places a
 // first start offers. Returns how the load ended.
 export async function land_first(set, record) {

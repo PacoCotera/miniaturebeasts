@@ -7,9 +7,9 @@ import { LAND_MEADOWS } from '../data/hold.mjs';
 import { stones_new } from './stones.mjs';
 import { realm_land_at } from './realm.mjs';
 
-// `slot` is the land's slot in the realm's atlas (the Meadows' unless said). `beside[side]` is the world of the land in hand beyond
-// that side (N, S, W, E), or null: put there by main when the land's files are in (the rules read only this; they import nothing of
-// main or src/land).
+// `slot` is the land's slot in the realm's atlas (the Meadows' unless said). `beside[side]` is the world of the land in
+// hand beyond that side (N, S, W, E), or null: put there by main when the land's files are in (the rules read only this;
+// they import nothing of main or src/land).
 export function world_new(realm, slot = LAND_MEADOWS) {
   const cell = new Int16Array(PLACES_MAX).fill(-1);
   // stones: every place's stones, the far ones too (state/stones.mjs)

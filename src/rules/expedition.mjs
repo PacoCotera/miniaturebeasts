@@ -14,9 +14,9 @@ import { night_fall_elsewhere } from './night.mjs';
 import {
   game_events_clear, game_msg_clear, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase, game_set_cell, game_set_out,
   game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing, game_calls_clear, game_set_exp_in,
-  game_cross_ask, game_cross_clear,
   game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear, game_press_start, game_set_cam,
 } from '../state/game.mjs';
+import { game_cross_ask, game_cross_clear } from '../state/cross.mjs';
 import { sweep_read } from './sweep.mjs';
 import { camera_arrive } from './camera.mjs';
 import { target_arrive, target_follow_arrive } from './target.mjs';
@@ -189,8 +189,8 @@ function go_in(game, world) {
 // * 256 + x) and `to` the cell across.
 const verdict = { why: 0, land: -1, to: -1, slot: -1, far: null };
 
-// The world the cell across lies in: this one, or the land in hand beyond the map's edge (verdict.far, the cell across is then its
-// facing edge's).
+// The world the cell across lies in: this one, or the land in hand beyond the map's edge (verdict.far, the cell
+// across is then its facing edge's).
 function cross_verdict(game, world, dir) {
   const here = world.lv[game.slot];
   verdict.why = 0;
@@ -224,9 +224,9 @@ export function expedition_edge_crosses(game, world) {
   return verdict.why === 0 ? 1 : 0;
 }
 
-// A step off the edge: the press of a direction that walk_check calls the place's edge. It crosses into the next place, or says why not.
-// A step into the land in hand beyond the map's edge only asks for it (game.cross): main changes the land and the step is finished by
-// expedition_cross_finish.
+// A step off the edge: the press of a direction that walk_check calls the place's edge. It crosses into the next place, or
+// says why not. A step into the land in hand beyond the map's edge only asks for it (game.cross): main changes the land
+// and the step is finished by expedition_cross_finish.
 function cross_edge(game, world, dir) {
   game_press_start(game);
   game_set_facing(game, dir);
@@ -239,49 +239,46 @@ function cross_edge(game, world, dir) {
     return;
   }
   const from = game.cell;
-  const left = world.lv[game.slot];
-  const along = dir === DIR_LEFT || dir === DIR_RIGHT ? game.y : game.x;   // the row or column he leaves on: the reference's alongOf
   game_count_crossing(game);
   sweep_read(game, from);   // the reference's recordSigns on leaving the place across its edge (:2787)
   game_set_last_dir(game, dir);
-  if (verdict.far !== null) { game_cross_ask(game, verdict.far.slot, verdict.to, verdict.land, dir, along, from); return; }
-  cross_step(game, world, from, left, dir, along, verdict.to, verdict.land);
+  game_cross_ask(game, verdict.far === null ? world.slot : verdict.far.slot, verdict.to, verdict.land, from);
+  if (verdict.far !== null) return;   // main changes the land and the rule finishes the step (expedition_cross_finish)
+  cross_step(game, world, game.cross);
+  game_cross_clear(game);
 }
 
-// The rest of a step across the edge, in the world he steps into (`world`): the cost of the step, the map's own turns and the arrival.
-function cross_step(game, world, from, left, dir, along, to, land) {
-  const slot = world_slot(world, to);
-  game_set_cell(game, to, slot);
-  game_map_been(game, to);
+// The rest of a step across the edge, in the world he steps into (`world`): the cost of the step in the light of the place he comes from,
+// the map's own turns and the arrival. `ask` is the request (state/cross.mjs): the cell across, the tile he lands on, the way, the row or
+// column he left on and the cell he left.
+function cross_step(game, world, ask) {
+  const left = world.lv[game.slot];
+  const slot = world_slot(world, ask.cell);
+  game_set_cell(game, ask.cell, slot);
+  game_map_been(game, ask.cell);
   target_arrive(game);
   day_spend(game, left, COST_MAP_STEP, 1);
   strike_tick_map(game);
-  map_sweep(game, to);
+  map_sweep(game, ask.cell);
   strike_roll(game, 0);
   // a crossing is a map action: the pods fall in the place across, before he comes down into it
   dark_check(game, world.lv[slot], 1);
-  arrive(game, world, land, dir, along);
+  arrive(game, world, ask.tile, ask.dir, ask.along);
   // the crossing returns before the press's own hold: the tile he crossed on is the one remembered
   status_hold_fruit(game, world.lv[game.slot]);
-  game_emit(game, EV_CROSSED, from, game.cell);
+  game_emit(game, EV_CROSSED, ask.from, game.cell);
 }
 
-// The land has been changed (main-cross.mjs): `game` stands in the land beyond, in the cell across, its fields as the save keeps them. The
-// step is finished as any crossing: a land new to the expedition has its reach named from where he came in, the step costs the light of
-// the place he comes to, and he arrives; a land that joined the list of open lands (`opened` 1) is named. `ask` is the request as the rules made it (game.cross, copied before the change); `fresh` 1
-// when the
-// land was not walked on this expedition.
+// The land has been changed (main-change.mjs): `game` stands in the land beyond, in the cell across, its fields as the
+// save keeps them. The step is finished as any crossing, the cost in the light of the place he comes to. A land new to the
+// expedition (`fresh` 1) has its reach named from where he came in; one that joined the list of open lands (`opened` 1) is
+// named. `ask` is game.cross as the rules made it, copied before the change.
 export function expedition_cross_finish(game, world, ask, fresh, opened) {
   game_cross_clear(game);
   if (fresh === 1) named_fill_start(game, world.realm);
-  const slot = world_slot(world, ask.cell);
   game_set_last_dir(game, ask.dir);
-  if (ask.tile < 0) {
-    map_cross_finish(game, world, ask.from, ask.cell, ask.dir);
-    if (opened === 1) game_set_msg(game, MSG_LAND_NAMED, world.slot, 0);
-    return;
-  }
-  cross_step(game, world, ask.from, world.lv[slot], ask.dir, ask.along, ask.cell, ask.tile);
+  if (ask.tile < 0) map_cross_finish(game, world, ask);
+  else cross_step(game, world, ask);
   if (opened === 1) game_set_msg(game, MSG_LAND_NAMED, world.slot, 0);   // the land is named the first time he stands in it
 }
 
