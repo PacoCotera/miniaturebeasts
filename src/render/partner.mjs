@@ -1,8 +1,8 @@
 // Does her partner stand on a tile of her own to be drawn: she walks with him, not under his feet? (Her picture is render/world.mjs's:
 // her kind's own frames, drawn where the rules put her, rules/partner.mjs; her own coat on the walk is a later art step.)
 import { game_here } from '../state/game.mjs';
-import { curl_own } from './creaturepose.mjs';
-import { PARTNER_STAY, PARTNER_WATCH_KIND } from '../data/partner.mjs';
+import { curl_own, curl_art } from './creaturepose.mjs';
+import { PARTNER_STAY, PARTNER_WATCH_KIND, PARTNER_ALERT_FRAME } from '../data/partner.mjs';
 import { WILD_PLANTED_MS } from '../data/effects.mjs';
 
 export const POSE_IDLE = 0;   // at his heel
@@ -32,12 +32,17 @@ export function partner_pose(game, night, lee) {
 
 // Her lee: the Azkon's setting frame for WILD_PLANTED_MS from when she planted herself, then her held frame (with less motion: the held
 // frame only), as the wild one's (wild-motion.mjs planted_pose). The clock is the render's own, restarted by his next step and by every
-// time she is not planted (`frames` null: she shows `other`), so each planting sets first.
+// time she is not planted, so each planting sets first.
 let planted_since = -1, planted_moves = -1;
-export function partner_planted(frames, other, now, motion, moves) {
-  if (frames === null) { planted_since = -1; return other; }
-  if (planted_since < 0 || planted_moves !== moves) { planted_since = now; planted_moves = moves; }
-  return frames[motion !== 0 && now - planted_since < WILD_PLANTED_MS ? 0 : 1];
+
+// The frame she is drawn in: planted, curled (waiting at night), her alert frame (waiting by day) or `idle` (at heel, or waiting without one).
+export function partner_frame(pose, art, kind, idle, sc) {
+  if (pose !== POSE_PLANTED) planted_since = -1;
+  if (pose === POSE_CURL) return curl_art(art, kind, false)[0];
+  if (pose === POSE_WATCH) return art.creature_alert[PARTNER_ALERT_FRAME];
+  if (pose !== POSE_PLANTED) return idle;
+  if (planted_since < 0 || planted_moves !== sc.game.moves) { planted_since = sc.now; planted_moves = sc.game.moves; }
+  return art.creature_azkon_planted[sc.motion !== 0 && sc.now - planted_since < WILD_PLANTED_MS ? 0 : 1];
 }
 
 // Is she drawn turned to him: she watches or is planted, and he is west of her?
