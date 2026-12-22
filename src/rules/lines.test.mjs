@@ -14,7 +14,7 @@ import { level_walks, level_feat_at, level_kind } from '../state/level.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_BLOCKED, T_ROCK, FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
-import { SIDE_CODE_MORE_LAND } from '../data/map.mjs';
+import { SET_SEEDS } from '../data/sets.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 
 const W = 8;
@@ -71,7 +71,7 @@ test('a side off the map is closed whatever the range, unless a region lies beyo
   const { g, w, lv } = make_world(EDGE, 0, [], 0);
   lines_apply(g, w, g.slot);
   assert.equal(level_walks(lv, 0), 0);
-  w.stones.sides[EDGE * 4 + DIR_LEFT] = SIDE_CODE_MORE_LAND;
+  w.realm.seed = SET_SEEDS[0];   // a seed of the set has a land beside every side; the place has no stones, so no row in their table
   lines_apply(g, w, g.slot);
   assert.equal(lv.line.reduce((a, b) => a + b, 0), 0);
 });
