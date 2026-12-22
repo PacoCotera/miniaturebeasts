@@ -1,8 +1,7 @@
 // The Station's map pane: the Companion's own map, drawn bigger for the map room, by the device that owns the room. The dock carries the
 // Companion's save into the shared file as its own codec text (`doc.save`); this module decodes it with the Companion's codec and restore,
-// applies this dock's plan (his marks and target, set at home on the Station: platform/station-old-plan.mjs) to the working copy, loads the
-// land's files through the Companion's store/ readers, and calls the one map drawer (render/mappane.mjs). The copy is never written back:
-// the Companion takes the plan at lift. The Station keeps no second idea of what is known.
+// loads the land's files through the Companion's store/ readers, and calls the one map drawer (render/mappane.mjs). The copy is never
+// written back. The Station keeps no second idea of what is known.
 // Files are read through `read(name)`, a function from a path under baked/ to the file's bytes (a Promise): a page fetches, the Pi reads
 // the disk. The Station's tree imports named files of src/ and src/ never imports the Station (docs/architecture.md).
 import { codec_read } from '../../../src/store/save/codec.mjs';
@@ -10,9 +9,6 @@ import { restore_load } from '../../../src/state/restore.mjs';
 import { game_new, game_set_out } from '../../../src/state/game.mjs';
 import { PHASE_PLACE, PHASE_MAP } from '../../../src/data/expedition.mjs';
 import { TIER_RANGE } from '../../../src/data/fit.mjs';
-import { station_in_read } from '../../../src/platform/station-old-in.mjs';
-import { dock_in_new } from '../../../src/state/dock.mjs';
-import { dock_plan_take } from '../../../src/rules/dock.mjs';
 import { tiles_load } from '../../../src/store/tiles.mjs';
 import { walkart_load } from '../../../src/store/walkart.mjs';
 import { creatureart_load } from '../../../src/store/creatureart.mjs';
@@ -25,12 +21,11 @@ import { known_place_seen } from '../../../src/state/map-known.mjs';
 import { target_place } from '../../../src/state/map-target.mjs';
 import { MAP_CELLS } from '../../../src/data/expedition.mjs';
 import { map_card_lines, place_name, place_title } from '../../../src/ui/map-card.mjs';
-import { own_marks_new, own_marks_put, own_marks_clear } from '../../../src/state/own-marks.mjs';
-import { MAPMARK_CLEAR, ATLAS_W } from '../../../src/data/map.mjs';
+import { ATLAS_W } from '../../../src/data/map.mjs';
 import { LAND_MEADOWS } from '../../../src/data/hold.mjs';
 import {
-  mappane_new, mappane_draw, mappane_seen_new, mappane_seen_take, mappane_trip, markrow_draw, MAPPANE_W, MAPPANE_H, MAPPANE_LEVEL,
-  MAPPANE_LEVEL_WHOLE, MARKROW_W, MARKROW_H,
+  mappane_new, mappane_draw, mappane_seen_new, mappane_seen_take, mappane_trip, MAPPANE_W, MAPPANE_H, MAPPANE_LEVEL,
+  MAPPANE_LEVEL_WHOLE,
 } from '../../../src/render/mappane.mjs';
 import { window_around } from './map-room.mjs';
 import { PACK_NAME, PACK_EXT, PACK_TILES, PACK_WALK, PACK_CREATURE, PACK_MAPMARKS } from '../../../src/data/pack-file.mjs';
@@ -122,16 +117,14 @@ async function land_way_add(files, land, game) {
   }
 }
 
-// The game of the docked save, as the Companion opens it, with this dock's plan on it: `doc` is the shared file's parsed document (the
-// save in `doc.save`, the Station's part with its plan). Returns { game, land } or throws when the save does not read.
+// The game of the docked save, as the Companion opens it: `doc` is the shared file's parsed document (the
+// save in `doc.save`). Returns { game, land } or throws when the save does not read.
 export async function map_pane_game(files, doc) {
   const decoded = codec_read(doc.save);
   if (decoded.err !== SAVE_OK) throw new Error('the docked save does not read (code ' + decoded.err + ')');
   const land = await land_get(files, decoded.record);
   const game = game_new();
   if (restore_load(decoded.record, game, land.world) !== SAVE_OK) throw new Error('the docked save does not stand on its land');
-  const inn = dock_in_new();
-  if (station_in_read(doc, doc.companionId, inn) === 1) dock_plan_take(game, inn);
   // with the trip ended the game has no start and no reach; the pane stands as the reach view does at the last set-out (its flag, the
   // Probe's reach, the place he stands in), so the card prices the way to the target from there. A trip still open (docked in the
   // middle of it) keeps its own place: the walk goes on from where he stands.
@@ -211,23 +204,6 @@ export function map_pane_place(files, made, cell) {
   return place_name(map_pane_loaded(files, made), made.game, cell);
 }
 
-// His marks as they stand at home, a list of its own to put a new one into (platform/station-old-plan.mjs station_plan_mark): this
-// dock's plan when it holds marks, else the marks of the docked save. Read from the document, not from the picture's copy, which can
-// be a press behind the plan.
-export function map_pane_marks(made, doc) {
-  const marks = own_marks_new();
-  const base = made.game.own_marks;
-  for (let i = 0; i < base.count; i++) own_marks_put(marks, base.cell[i], base.tile_x[i], base.tile_y[i], base.shape[i]);
-  const inn = dock_in_new();
-  if (station_in_read(doc, doc.companionId, inn) === 1 && inn.plan_marks) {
-    own_marks_clear(marks);
-    for (let i = 0; i < inn.plan_marks_n; i++) {
-      own_marks_put(marks, inn.plan_marks_cell[i], inn.plan_marks_x[i], inn.plan_marks_y[i], inn.plan_marks_shape[i]);
-    }
-  }
-  return marks;
-}
-
 // What the trip counts: { walked, fresh } as mappane_trip's, against the record kept at the lift (-1 fresh: none kept).
 export function map_pane_trip(made, doc) {
   return mappane_trip(made.game, map_pane_before(doc, made.game));
@@ -258,35 +234,16 @@ export function map_pane_picture(files, made, room) {
   return new PanePicture(rgba, performance.now() - start);
 }
 
-// The row of the four shapes, as a picture the face cuts its cards from: RGBA with the clear pixels clear.
-export function map_pane_markrow_picture(files) {
-  const start = performance.now();
-  const palette = files.loaded.art.palette;
-  const numbers = markrow_draw(files.loaded.mapart);
-  const rgba = new Uint8ClampedArray(numbers.length * 4);
-  for (let i = 0; i < numbers.length; i++) {
-    if (numbers[i] === MAPMARK_CLEAR) continue;
-    rgba.set([palette[numbers[i] * 3], palette[numbers[i] * 3 + 1], palette[numbers[i] * 3 + 2], 255], i * 4);
-  }
-  return new PanePicture(rgba, performance.now() - start, MARKROW_W, MARKROW_H);
-}
-
-// The request for the row's picture: one for every land, made once by the face when it first needs its pixels.
-export function map_pane_markrow(files) {
-  return { kind: 'markrow', id: 'mappane-markrow', size: [MARKROW_W, MARKROW_H], input: { files } };
-}
-
-// The id of a picture of the pane: the digest of what it draws, as the lineage picture's is, so a new cursor, window, plan or dock is a new
+// The id of a picture of the pane: the digest of what it draws, as the lineage picture's is, so a new cursor, window or dock is a new
 // picture and the same ask is the same one.
 function map_pane_id(doc, room) {
-  const text = JSON.stringify([room.level, room.col, room.row, room.cursor, room.from, doc.st.dockN, doc.st.plan]);
+  const text = JSON.stringify([room.level, room.col, room.row, room.cursor, room.from, doc.st.dockN]);
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193) >>> 0;
   return 'mappane-' + room.level + '-' + hash.toString(16).padStart(8, '0');
 }
 
-// The request for the pane's picture (pictures.mjs registers it by its id, and drops the one before): the docked save decoded with this
-// dock's plan on it, and the window `room` ({ level, col, row, cursor }) looks through; a window with no place (col -1) opens round the
+// The request for the pane's picture (pictures.mjs registers it by its id, and drops the one before): the docked save decoded, and the window `room` ({ level, col, row, cursor }) looks through; a window with no place (col -1) opens round the
 // last set-out. The way starts at the last set-out, and the land new since the Companion left is outlined against the record kept at the
 // lift (st.mapSeen; none: the first trip's land is all new, a later trip's has no outline).
 // The save is read off the open path: this is asked when the room opens, and the picture is drawn when the face first asks for its pixels.
@@ -302,7 +259,7 @@ export async function map_pane_request(files, doc, room) {
 // Returns that request, or null before the first one. A failure is told once and the room stays without its picture.
 export function map_pane_now(ui, doc) {
   const room = { level: ui.whole ? MAPPANE_LEVEL_WHOLE : MAPPANE_LEVEL, col: ui.col, row: ui.row, cursor: ui.cursor };
-  const asked = JSON.stringify([room, doc.st.dockN, doc.st.plan]);
+  const asked = JSON.stringify([room, doc.st.dockN]);
   if (ui.asked === asked) return ui.pane;
   ui.asked = asked;
   map_pane_open().then((files) => map_pane_request(files, doc, room)).then((pane) => {
@@ -310,7 +267,7 @@ export function map_pane_now(ui, doc) {
     ui.pane = pane;
     ui.col = pane.input.room.col;   // the window opened round the last set-out: the room keeps it
     ui.row = pane.input.room.row;
-    ui.asked = JSON.stringify([{ ...room, col: ui.col, row: ui.row }, doc.st.dockN, doc.st.plan]);
+    ui.asked = JSON.stringify([{ ...room, col: ui.col, row: ui.row }, doc.st.dockN]);
   }).catch((error) => console.warn("the map room's pane was not drawn: " + error.message));
   return ui.pane;
 }

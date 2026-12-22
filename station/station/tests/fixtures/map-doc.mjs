@@ -7,7 +7,7 @@ const { station_open, station_offer } = await import("../../../../src/platform/s
 const { dock_out_new } = await import("../../../../src/state/dock.mjs");
 const { record_new } = await import("../../../../src/main-seed.mjs");
 const { restore_write } = await import("../../../../src/state/restore.mjs");
-const { codec_write } = await import("../../../../src/store/save/codec.mjs");
+const { codec_write, codec_read } = await import("../../../../src/store/save/codec.mjs");
 
 export const SEED = 10;
 const baked = new URL("../../../../baked/", import.meta.url);
@@ -33,8 +33,17 @@ export async function save_made(blocks, exp_n = 3) {
   return { text: codec_write(rec), cells };
 }
 
+// The save text with the target and the marks the walk set already in it ({ cell, x, y, shape } each): the Companion's own record of them.
+export function with_walk(text, target, marks = []) {
+  const record = codec_read(text).record;
+  record.target_cell[0] = target;
+  record.mark_count = marks.length;
+  marks.forEach((m, i) => { record.mark_cell[i] = m.cell; record.mark_x[i] = m.x; record.mark_y[i] = m.y; record.mark_shape[i] = m.shape; });
+  return codec_write(record);
+}
+
 // The shared file as the dock writes it, parsed as the Station reads it: the save in it, the Station's part of this dock.
-export function dock_doc(text, plan) {
+export function dock_doc(text) {
   const map = new Map();
   const store = { getItem: (key) => (map.has(key) ? map.get(key) : null), setItem: (key, value) => { map.set(key, String(value)); } };
   const ad = station_open(store, "mbrw-", () => 1790000000000, () => 0.5);
@@ -43,7 +52,6 @@ export function dock_doc(text, plan) {
   assert.equal(station_offer(ad, out, text), 0);
   const doc = JSON.parse(store.getItem(ad.keys.save(ad.id)));
   doc.st = { wid: doc.wid, dockN: 1, dock: { docked: true }, mapSeen: null };
-  if (plan) doc.st.plan = plan;
   return doc;
 }
 
