@@ -3,6 +3,7 @@
 import { CARD_W, CARD_H } from './data/cards.mjs';
 import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_REST, ACT_DOCK, ACT_LIFT, MSG_NONE } from './data/codes.mjs';
 import { PHASE_PLACE } from './data/expedition.mjs';
+import { LAND_MEADOWS } from './data/hold.mjs';
 import { LOAD_OK, LOAD_ERR_NOT_BAKED, LOAD_ERR_NOT_HELD, LOAD_PART_PLACES } from './data/load.mjs';
 import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET } from './data/save-limits.mjs';
 import { SAVE_WORDS, WORD_NOT_JSON, WORD_STORED_UNREAD, WORD_OPENED } from './data/save-words.mjs';
@@ -331,14 +332,18 @@ async function game_begin(seed, record) {
   if (!loaded.seeds.includes(seed)) return load_failure(LOAD_ERR_NOT_BAKED, LOAD_PART_PLACES, 0, '');
   const got = await set_fetch(loaded, seed);
   if (got.fail.code !== LOAD_OK) return got.fail;
-  const set = got.set;
+  // a record kept in a land other than the Meadows opens in that land; the Meadows' set stays in hand beside it (main-cross.mjs)
+  const slot = record.land_slot[record.land_now];
+  const own = slot === LAND_MEADOWS ? got : await set_fetch(loaded, seed, slot);
+  if (own.fail.code !== LOAD_OK) return own.fail;
+  const set = own.set;
   // the places the record names and the places a first start offers; the rest come as the walk wants them (main-land.mjs)
   const land = await land_first(set, record);
   if (land.code !== LOAD_OK) return land;
   const side = side_take(record, set.world.realm);   // a game saved before format 17 kept its Log and her met rows beside the save
   const next = game_new();
   if (resume_open(record, next, set.world) !== SAVE_OK) return load_failure(LOAD_ERR_NOT_HELD, LOAD_PART_PLACES, 0, '');
-  await cassettes_open(next, seed, set);
+  await cassettes_open(next, seed, got.set);   // the realm's cassettes are the Meadows' creatures', wherever he is
   play.game = next;
   scene.game = play.game;
   play.held = set.world;
@@ -348,12 +353,12 @@ async function game_begin(seed, record) {
   loaded.map = set.map;
   world_slot = -1;
   land_begin(set, play, land_resume);
-  cross_begin(loaded, set, land_linked_view);
+  cross_begin(loaded, [got.set, set], land_linked_view);
   if (side === 1) {   // the record has them now: it is written before the two old keys go, so a reload loses nothing
     game_save();
     side_drop();
   }
-  return got.fail;
+  return own.fail;
 }
 
 function game_new_world() {

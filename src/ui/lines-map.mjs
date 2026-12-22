@@ -99,10 +99,18 @@ export function lines_map_reach(st, land) {
   const head = with_signs(here, st.here_signs);
   const plain = [here + MID + full, full, here + MID + short, short];
   const signed = [head + MID + full, head + MID + short, head, here + MID + full, full];
-  const forms = head === here ? plain : signed;
+  // facing out of the land, what lies ahead comes first: his own place's signs never crowd it out
+  const out_of_land = st.ahead === AHEAD_FAR_LAND || st.ahead === AHEAD_MORE_LAND;
+  const lead = [head + MID + full, here + MID + full, full, head + MID + short, here + MID + short, short, head];
+  const forms = head === here ? plain : out_of_land ? lead : signed;
   if (side !== '') forms.push(side);
   forms.push(here);
   return forms.filter((form, i) => forms.indexOf(form) === i);
+}
+
+// The land's name, the first time he stands in it (msg_a: its slot in the atlas).
+export function lines_map_land_named(st) {
+  return text_cap(st.msg_a === LAND_MEADOWS ? WORD_FAR_MEADOWS : WORD_FAR_CLIFFS);
 }
 
 // The place's name, the first time he is in it. land: the place's word, lower case.

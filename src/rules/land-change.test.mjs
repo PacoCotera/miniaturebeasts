@@ -16,7 +16,7 @@ import { save_new } from '../store/save/record.mjs';
 import { game_new, game_set_pos, game_set_facing, game_cross_clear } from '../state/game.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
 import { PHASE_PLACE, MAP_W } from '../data/expedition.mjs';
-import { ACT_LEFT, ACT_RIGHT, ACT_CONFIRM } from '../data/codes.mjs';
+import { ACT_LEFT, ACT_RIGHT, ACT_CONFIRM, MSG_LAND_NAMED } from '../data/codes.mjs';
 import { LAND_MEADOWS } from '../data/hold.mjs';
 
 const BAKED = new URL('../../baked/', import.meta.url).pathname;
@@ -77,8 +77,9 @@ test('west off the edge asks for the Cliffs, the change brings them in; back eas
   assert.equal(made.err, SAVE_OK);
   assert.equal(made.fresh, 1);
   game = made.game;
-  expedition_cross_finish(game, cliffs, ask, made.fresh);
+  expedition_cross_finish(game, cliffs, ask, made.fresh, made.opened);
   assert.equal(game.cell, ACROSS);
+  assert.equal(game.msg_kind, MSG_LAND_NAMED, 'the land is named the first time');
   assert.equal(game.world, cliffs);
   assert.equal(game.phase, PHASE_PLACE);
   assert.equal(game.start_cell, ACROSS, 'the flag of a land new to the expedition is the place he came in by');
@@ -97,8 +98,9 @@ test('west off the edge asks for the Cliffs, the change brings them in; back eas
   assert.equal(made.err, SAVE_OK);
   assert.equal(made.fresh, 0, 'the Meadows were walked on this expedition');
   game = made.game;
-  expedition_cross_finish(game, meadows, ask, made.fresh);
+  expedition_cross_finish(game, meadows, ask, made.fresh, made.opened);
   assert.equal(game.cell, HERE);
   assert.equal(game.start_cell, flag, 'the Meadows\' flag is where he set out');
   assert.equal(rec.land_now, 0);
+  assert.notEqual(game.msg_kind, MSG_LAND_NAMED, 'a land he has walked is not named again');
 });

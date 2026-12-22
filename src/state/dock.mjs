@@ -10,7 +10,6 @@
 // restore-dock.mjs write_*. A name is a run of letter codes ending in 0 (NAME_MAX letters and the end) in a list of MIBI_MAX of them: the
 // one text the dock carries is the player's own, typed at the Station.
 import { BAY } from '../data/cargo.mjs';
-import { ID_MAX } from '../data/night.mjs';
 import { MIBI_MAX, KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
 import { LAND_MEADOWS } from '../data/hold.mjs';
 import {
@@ -287,8 +286,6 @@ export function dock_out_new() {
   return {
     ver: DOCK_VER,                // hello: the version of the record
     seed: 0,                      // the realm's seed
-    names: new Uint16Array(ID_MAX),// the name number of each creature met, by id (the sample's `name` is hers)
-    kinds: new Uint8Array(ID_MAX),// the kind of each creature of the realm's list, by id (the sample's `sp` is hers)
     turn: 0,                      // the world turn
     exp_n: 0,                     // the expedition's number
     exp_out: 0,                   // 1 while an expedition is still out (the Station says where the carried finds are)
@@ -369,7 +366,6 @@ function dock_out_trips(out, dock) {
 export function dock_out_fill(out, game, shield) {
   const dock = game.dock;
   out.ver = DOCK_VER;
-  out.names.set(game.night.name_no);
   out.seed = game.trip.seed;
   out.turn = game.trip.turn;
   out.exp_n = game.exp_n;

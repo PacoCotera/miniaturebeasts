@@ -40,13 +40,14 @@ function land_ready(rec, slot) {
 }
 
 // The land in play (`game` over `world`, kept in `rec`) is put away and the land of `ask.slot` brought in, standing in the cell across,
-// `far` its world. Returns { err, game, fresh }: the game made again over `far` (null when err is not SAVE_OK, and nothing has changed in
-// the record), and fresh 1 when the land was not walked on this expedition.
+// `far` its world. Returns { err, game, fresh, opened }: the game made again over `far` (null when err is not SAVE_OK, and nothing has changed in
+// the record), fresh 1 when the land was not walked on this expedition and opened 1 when it is new to the realm.
 export function land_change(rec, game, world, ask, far) {
-  const out = { err: SAVE_ERR_FIELD, game: null, fresh: 0 };
+  const out = { err: SAVE_ERR_FIELD, game: null, fresh: 0, opened: 0 };
   const row = land_ready(rec, ask.slot);
   if (row < 0) return out;
   restore_write(rec, game, world);
+  out.opened = row === rec.land_n ? 1 : 0;
   if (row === rec.land_n) {   // a land new to the realm: it joins the list of open lands, with the world turn
     rec.land_n += 1;
     rec.land_slot[row] = ask.slot;

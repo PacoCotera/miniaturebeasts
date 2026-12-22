@@ -23,9 +23,10 @@ let pending = new Set();      // the slots being fetched
 let loaded_ref = null;
 let on_linked = null;         // main's callback when a land came into hand (a redraw, the next fetch)
 
-// A game began on `set` (the seed's own land): no other land is in hand yet.
-export function cross_begin(loaded, set, linked) {
-  sets = new Map([[LAND_MEADOWS, set]]);
+// A game began: `own` lists the sets in hand, the Meadows' and the land in play's (one set when they are the same).
+export function cross_begin(loaded, own, linked) {
+  sets = new Map(own.map((set) => [set.world.slot, set]));
+  for (const set of own) link(set.world);
   pending = new Set();
   loaded_ref = loaded;
   on_linked = linked;
@@ -105,6 +106,6 @@ export async function cross_run(play, show) {
   // the realm's cassettes are the Meadows' creatures', wherever he is
   await cassettes_open(made.game, play.rec.seed, sets.get(LAND_MEADOWS));
   show(set, made.game);
-  expedition_cross_finish(play.game, set.world, ask, made.fresh);
+  expedition_cross_finish(play.game, set.world, ask, made.fresh, made.opened);
   return 1;
 }

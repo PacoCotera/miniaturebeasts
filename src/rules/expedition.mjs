@@ -5,7 +5,7 @@ import { DIR_UP, DIR_LEFT, DIR_RIGHT, WHY_EDGE } from '../data/walk.mjs';
 import {
   ACT_CALL, ACT_CONFIRM, ACT_REST, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
   CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH, MSG_TEACH_GO, MSG_TEACH_END, MSG_DOCKED,
-  MSG_SET_OUT_DAWN,
+  MSG_SET_OUT_DAWN, MSG_LAND_NAMED,
 } from '../data/codes.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
@@ -268,16 +268,21 @@ function cross_step(game, world, from, left, dir, along, to, land) {
 
 // The land has been changed (main-cross.mjs): `game` stands in the land beyond, in the cell across, its fields as the save keeps them. The
 // step is finished as any crossing: a land new to the expedition has its reach named from where he came in, the step costs the light of
-// the place he comes to, and he arrives. `ask` is the request as the rules made it (game.cross, copied before the change); `fresh` 1
+// the place he comes to, and he arrives; a land that joined the list of open lands (`opened` 1) is named. `ask` is the request as the rules made it (game.cross, copied before the change); `fresh` 1
 // when the
 // land was not walked on this expedition.
-export function expedition_cross_finish(game, world, ask, fresh) {
+export function expedition_cross_finish(game, world, ask, fresh, opened) {
   game_cross_clear(game);
   if (fresh === 1) named_fill_start(game, world.realm);
   const slot = world_slot(world, ask.cell);
   game_set_last_dir(game, ask.dir);
-  if (ask.tile < 0) { map_cross_finish(game, world, ask.from, ask.cell, ask.dir); return; }
+  if (ask.tile < 0) {
+    map_cross_finish(game, world, ask.from, ask.cell, ask.dir);
+    if (opened === 1) game_set_msg(game, MSG_LAND_NAMED, world.slot, 0);
+    return;
+  }
   cross_step(game, world, ask.from, world.lv[slot], ask.dir, ask.along, ask.cell, ask.tile);
+  if (opened === 1) game_set_msg(game, MSG_LAND_NAMED, world.slot, 0);   // the land is named the first time he stands in it
 }
 
 // What the screens say of the screen he is on: in a place the place's record plus whether the next step crosses; on the maps the
