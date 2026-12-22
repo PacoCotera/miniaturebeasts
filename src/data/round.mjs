@@ -13,6 +13,7 @@ export const ROUND_OVER = 128;      // her round is over for today: a fruit he p
 export const ROUND_EAT_T = 4;       // actions she stands eating at a bush
 export const ROUND_SET_MIN = 5;     // she sets out this much light into the part, plus a draw below ROUND_SET_SPAN
 export const ROUND_SET_SPAN = 36;
+export const ROUND_STOPS = 3;       // the stops of a round: morning, midday, afternoon (an Azkon's morning round makes all three)
 export const ROUND_PACE_EVERY = 2;  // she walks one tile every second action
 
 // The Tuikis's round (rules/round.mjs): three places of her own, one for each part of day, instead of the Untuva's stops. Her stones come
@@ -48,3 +49,14 @@ export const PLACE_FLOWERS = 7;
 export const PLACE_DEW = 8;
 export const PLACE_ROOST = 9;
 export const PLACE_OF_PART_PEPLOS = [PLACE_DEW, PLACE_DEW, PLACE_FLOWERS, PLACE_FLOWERS, PLACE_ROOST, PLACE_ROOST, PLACE_ROOST];
+
+// The Azkon's day (rules/sites-azkon.mjs draws her places): a fruit bush at dawn and in the morning (the bush of her first stop, rules/round.mjs
+// round_bush; in the morning she goes round the bushes near it), a rock outcrop by day, and a sheltered spot under rock from dusk, where she
+// sleeps curled. Where the place lacks one, the next stands in: the bush by the outcrop, the outcrop by the sheltered spot, that by the
+// outcrop, at last a quiet site.
+export const PLACE_AZ_FRUIT = 10;
+export const PLACE_AZ_ROCK = 11;
+export const PLACE_AZ_SHELTER = 12;
+export const PLACE_OF_PART_AZKON = [
+  PLACE_AZ_FRUIT, PLACE_AZ_FRUIT, PLACE_AZ_ROCK, PLACE_AZ_ROCK, PLACE_AZ_SHELTER, PLACE_AZ_SHELTER, PLACE_AZ_SHELTER,
+];

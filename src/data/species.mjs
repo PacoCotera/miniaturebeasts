@@ -32,7 +32,7 @@ export const SPF_PLACES = 128;
 // The kind digs its own hole where it stands when startled on open ground and goes down it (rules/dig.mjs): the Rupar.
 export const SPF_DIGS = 256;
 // The flag bits of each kind.
-export const SP_FLAGS = Uint16Array.from([41, 246, 97, 1, 1, 1, 33, 417, 1, 1, 1, 226, 1, 1, 1, 1, 2, 1, 1, 1]);
+export const SP_FLAGS = Uint16Array.from([41, 246, 97, 1, 1, 1, 225, 417, 1, 1, 1, 226, 1, 1, 1, 1, 2, 1, 1, 1]);
 // Where a quiet settle can happen (SPECIES[sp].settle): never, by a burrow, anywhere, in fog only.
 export const SETTLE_NONE = 0;
 export const SETTLE_BURROW = 1;
@@ -41,7 +41,7 @@ export const SETTLE_FOG = 3;
 // The settle of each kind.
 export const SP_SETTLE = Uint8Array.from([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 2, 0, 0, 0]);
 // Tiles an action it walks toward its haunt (routineBase(sp).pace); 0 for a kind without a routine.
-export const SP_PACE = Uint8Array.from([2, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]);
+export const SP_PACE = Uint8Array.from([2, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]);
 // Tiles at which the kind notices his creeping step and his walking step (SPECIES[sp].notice).
 export const SP_NOTICE_CREEP = Uint8Array.from([2, 2, 1, 2, 2, 2, 2, 1, 2, 2, 2, 3, 2, 2, 2, 2, 1, 2, 2, 1]);
 export const SP_NOTICE_WALK = Uint8Array.from([5, 4, 3, 5, 5, 4, 4, 3, 4, 4, 4, 6, 4, 4, 4, 4, 3, 4, 4, 4]);
