@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
 // The Rupar's game frames for tools/bake-creature-art.mjs (signed the same way, slot pixel/rupar-game/<name>): her idle (4, one a
 // beat; idle-2 is the file of idle-1 and idle-3 the file of idle-0) and her walk (6, one a half step). Her other poses keep her
 // idle, what the game draws for her when she eats, is alert or shakes.
@@ -63,3 +66,9 @@ export const RUPAR_GROUND_FRAMES = [
 ];
 export const RUPAR_GROUND_FOLDER = 'art-jobs/2026-12-22-rupar-hole/';   // the art desk's own folder
 export const RUPAR_MINI_FOLDER = 'tools/credit-runner/runs/rupar-mini-3/';
+// The four files read by their signed sha alone: they are pictures of the ground, so her own colours do not apply to them.
+export const ground_read = (folder, ext) => RUPAR_GROUND_FRAMES.map((frame) => {
+  const bytes = readFileSync(join(folder, frame.name + ext));
+  if (createHash('sha256').update(bytes).digest('hex') !== frame.sha256) throw new Error(frame.name + ' is not its signed file');
+  return { ...frame, bytes };
+});
