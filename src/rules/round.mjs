@@ -11,6 +11,7 @@ import {
   ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
   PLACE_FRUIT, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS,
 } from '../data/round.mjs';
+import { HINT_NONE, HINT_FRUIT } from '../data/diet.mjs';
 import { game_here } from '../state/game.mjs';
 import { night_round_of, night_round_set } from '../state/night.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
@@ -55,6 +56,16 @@ function bush_nearest(level, from, skip_a, skip_b) {
     if (dist < best_dist) { best_dist = dist; best = slot; }
   }
   return best;
+}
+
+// The hint under an Untuva (data/diet.mjs): HINT_FRUIT while she stands beside the bush of the stop of the part of day `stop` (0 morning,
+// 1 midday, 2 afternoon; any other part has none), else none. A kind that keeps places has none.
+export function round_hint(game, level, i, stop) {
+  const place = game_here(game);
+  if ((SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) !== SPF_ROUND || place.cr_id[i] >= ID_MAX) return HINT_NONE;
+  if (stop < 0 || stop > 2) return HINT_NONE;
+  const slot = round_bush(level, place.cr_id[i], stop);
+  return slot >= 0 && round_beside(game, level, i, slot) === 1 ? HINT_FRUIT : HINT_NONE;
 }
 
 // The level's slot of the bush of stop `stop`, or -1 when the place has none: her first by her own draw, her second the bush nearest the

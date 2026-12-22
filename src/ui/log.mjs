@@ -181,7 +181,7 @@ export function row_text(game, i) {
 // The rows a note writes: a far or mid note, the crept-near row, the keepsake row.
 function note_row_text(game, i, name) {
   const kind = game.book.kind[i];
-  if (kind === BOOK_HABIT) return habit_log_line(name, game.book.when[i]);
+  if (kind === BOOK_HABIT) return habit_log_line(name, game.book.when[i], game.night.name_no[game.book.who[i]] >> 8);
   if (kind === BOOK_NEAR) return near_log_line(name);
   return kind === BOOK_FIND ? find_log_line(name, game.book.when[i]) : '';
 }

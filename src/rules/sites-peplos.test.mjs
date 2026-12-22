@@ -14,7 +14,6 @@ import { PLACE_FLOWERS, PLACE_DEW, PLACE_ROOST } from '../data/round.mjs';
 import { SP_FLAGS, SPF_NAMED, SPF_ROUND, SPF_PLACES } from '../data/species.mjs';
 import { game_set_pos } from '../state/game.mjs';
 import { cheb } from './cheb.mjs';
-import { stand_ground } from './stand.mjs';
 import { PEPLOS_NAMES, NAMES_BY_KIND } from '../data/loika-names.mjs';
 
 const PEPLOS = 11;
@@ -82,14 +81,11 @@ test('her cup is the dew cup nearest her flowers; where the place has none it is
   assert.deepEqual(place_of(bare, PLACE_DEW), place_of(bare, PLACE_FLOWERS));
 });
 
-test('no flower: any plant of the place stands in; no plant: an open tile of the place by her draw, the same every time', () => {
+test('no flower: any plant of the place stands in; no plant: no place, so no day', () => {
   const tufts = scene({ plants: [[TUFT_SPRITE, 12, 6]] });
   assert.deepEqual(place_of(tufts, PLACE_FLOWERS), [12, 6]);
   const none = scene({ plants: [] });
-  assert.equal(sites_peplos_place(none.lv, ID, PLACE_FLOWERS, AT), 1);
-  const tile = place_of(none, PLACE_FLOWERS);
-  assert.equal(stand_ground(none.lv, tile[0], tile[1]), 1);
-  assert.deepEqual(place_of(none, PLACE_FLOWERS), tile);
+  assert.equal(sites_peplos_place(none.lv, ID, PLACE_FLOWERS, AT), 0);
 });
 
 test('her day: the cup at dawn, the flowers at midday, her roost at dusk', () => {

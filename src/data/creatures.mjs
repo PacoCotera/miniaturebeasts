@@ -321,7 +321,11 @@ export const CREATURE_GROUND_FRAMES = 4;
 // Her three soils of a dig (signed: slots pixel/rupar-game/dig-soil-1 to -3), the earth heaps laid over her eat frames 1, 2 and 1.
 export const CREATURE_ENTRY_RUPAR_DIG = 175;
 export const CREATURE_DIG_FRAMES = 3;
-export const CREATURE_ENTRIES = 178;
+// The Untuva's sniff frame, after those (signed: slot pixel/untuva-game/sniff-0): her nose lifted, shown with her idle while she tells
+// that she sets out for fruit (render/wild-motion.mjs).
+export const CREATURE_ENTRY_UNTUVA_SNIFF = 178;
+export const CREATURE_SNIFF_FRAMES = 1;
+export const CREATURE_ENTRIES = 179;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops

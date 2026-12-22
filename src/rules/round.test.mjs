@@ -9,7 +9,7 @@ import { ST_IDLE, ST_EAT, ST_FULL, ST_WATCH, NAP_T } from '../data/creatures.mjs
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { PART_FROM, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK } from '../data/day.mjs';
 import { ROUND_MORNING, ROUND_AFTERNOON, ROUND_OVER, ROUND_EATING, ROUND_EAT_T } from '../data/round.mjs';
-import { night_round_of, night_calmed_clear } from '../state/night.mjs';
+import { night_round_of, night_calmed_clear, night_sleep_set } from '../state/night.mjs';
 import { game_set_pos } from '../state/game.mjs';
 import { fruit_add } from '../state/fruit.mjs';
 import { cheb } from './cheb.mjs';
@@ -17,13 +17,15 @@ import { cheb } from './cheb.mjs';
 const BUSH_X = 9;
 const BUSH_Y = 5;
 
-// A 24 x 11 place with a bush at (9, 5) and a second at (12, 5) when `two`, an Untuva (id 40) at (6, 3) and him at the left edge.
+// A 24 x 11 place with a bush at (9, 5) and a second at (12, 5) when `two`, an Untuva (id 40) at (6, 3) and him at the left edge. Her
+// trundle of each stop is made already (her day's record, night.sleep), so these tests are of her round alone (rules/trundle.test.mjs).
 function round_scene(bushes) {
   const p = place_hand(24, 11);
   for (let k = 0; k < bushes; k++) place_hand_piece(p, 0, FEAT_BUSH, 1 + k, BUSH_X + 3 * k, BUSH_Y);
   const s = scene_of(p);
   s.g.roster.count = 1;
   s.g.roster.id[0] = 40;
+  night_sleep_set(s.g.night, 40, 7);
   const i = wild(s, { id: 40, sp: 2, x: 6, y: 3 });
   return { ...s, i };
 }

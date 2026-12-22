@@ -6,7 +6,7 @@ import {
   HER_STATE_NONE, HER_STATE_FED, HER_STATE_ASLEEP,
   HER_STATE_CASE, HER_STATE_HOME, HER_PLACES_OF_KIND, HER_POD_NONE, HER_POD_BED, HER_POD_CASE, HER_POD_HOME, HER_HABIT_HELD,
 } from '../data/her.mjs';
-import { HAB_NONE, HAB_N, HAB_SAMPLE, REC_NOTED, REC_KEPT } from '../data/habit.mjs';
+import { HAB_NONE, HAB_N, habit_sample, REC_NOTED, REC_KEPT } from '../data/habit.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { her_met_put } from '../state/her.mjs';
@@ -52,7 +52,7 @@ function habits_fill(out, game, id) {
   for (let hab = HAB_NONE + 1; hab < HAB_N; hab++) {
     const bits = night_rec(game.night, id, hab);
     const noted = (bits & REC_NOTED) !== 0;
-    const held = noted && (bits & REC_KEPT) !== 0 && sample_held(game, id, HAB_SAMPLE[hab]) === 1;
+    const held = noted && (bits & REC_KEPT) !== 0 && sample_held(game, id, habit_sample(game.night.name_no[id] >> 8, hab)) === 1;
     out.habit[hab] = noted ? bits | (held ? HER_HABIT_HELD : 0) : 0;
   }
 }

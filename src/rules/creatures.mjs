@@ -48,6 +48,7 @@ import {
 } from './round.mjs';
 import { ROUND_PACE_EVERY, ROUND_EAT_T } from '../data/round.mjs';
 import { MSG_ROUND_EAT } from '../data/codes.mjs';
+import { trundle_tick, TRUNDLE_NOT } from './trundle.mjs';
 import { moment_finish } from './moment.mjs';
 import { shelter_huddle } from './shelter.mjs';
 import { settle_tick, settle_stays } from './settle.mjs';
@@ -297,20 +298,35 @@ function round_eat(game, level, i, rt, slot) {
 // tile every ROUND_PACE_EVERY actions, waiting where she is when every tile beside it is taken. Returns 1 when her action is taken, and 0
 // when she keeps no round at present.
 function creature_round(game, level, i, rt) {
-  const place = game_here(game);
   const bush = round_target(game, level, i, rt);
   if (bush < 0) return 0;
-  if (round_beside(game, level, i, bush) === 1) {
-    round_eat(game, level, i, rt, bush);
-    return 1;
-  }
-  const stand = game.acts % ROUND_PACE_EVERY === 0 ? round_stand(game, level, i, bush) : -1;
-  if (stand >= 0) {
-    const x = stand % level.grid.width;
-    path_step_toward(game, level, i, ((stand / level.grid.width) | 0) * TILE_KEY + x, 1);
-    if (x !== place.cr_x[i]) game_cr_face(game, i, Math.sign(x - place.cr_x[i]));
-  }
+  if (round_beside(game, level, i, bush) === 1) round_eat(game, level, i, rt, bush);
+  else round_walk(game, level, i, bush);
   return 1;
+}
+
+// The action of an Untuva whose habit has it (rules/trundle.mjs): her tell stands her still, her first beat turns her to her bush and the
+// others walk her toward it as her round does. Returns 1 when her habit has the action.
+function creature_trundle(game, level, i, rt) {
+  const place = game_here(game);
+  const bush = round_target(game, level, i, rt);
+  const due = place.cr_st[i] === ST_IDLE && bush >= 0 && round_beside(game, level, i, bush) === 0 ? 1 : 0;
+  const beat = trundle_tick(game, level, i, rt - RT_MORNING, due);
+  if (beat > 0 && bush >= 0) round_walk(game, level, i, bush);
+  if (beat === 0 && bush >= 0 && level.feat_x[bush] !== place.cr_x[i]) {
+    game_cr_face(game, i, Math.sign(level.feat_x[bush] - place.cr_x[i]));
+  }
+  return beat === TRUNDLE_NOT ? 0 : 1;
+}
+
+// One action of her walk to the tile beside bush `slot`: a tile every ROUND_PACE_EVERY actions, waiting where she is when none is free.
+function round_walk(game, level, i, slot) {
+  const place = game_here(game);
+  const stand = game.acts % ROUND_PACE_EVERY === 0 ? round_stand(game, level, i, slot) : -1;
+  if (stand < 0) return;
+  const x = stand % level.grid.width;
+  path_step_toward(game, level, i, ((stand / level.grid.width) | 0) * TILE_KEY + x, 1);
+  if (x !== place.cr_x[i]) game_cr_face(game, i, Math.sign(x - place.cr_x[i]));
 }
 
 // Is a Tuikis that keeps places on her way to the tile she is bound for (not there yet).
@@ -383,6 +399,8 @@ function creature_act(game, level, i, rt, step) {
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) !== 0) {
     creature_hears(game, level, i, rt, step);
     if (creature_action_taken(game, level, i, rt, step.turned)) return;
+  } else if ((SP_FLAGS[game_here(game).cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND && creature_trundle(game, level, i, rt) === 1) {
+    return;   // an Untuva trundles to her bush before each walk of her round
   }
   if (moment_finish(game, level, i) === 1 || notice_tick(game, level, i, WORLD, rt) === 1) return;
   if (shelter_huddle(game, level, i, WORLD) === 1) return;

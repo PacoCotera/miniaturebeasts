@@ -54,7 +54,8 @@
         "S02",
         "S03",
         "S07",
-        "S08"
+        "S08",
+        "S12"
       ],
       "piece": "turf",
       "doing": {
@@ -98,6 +99,15 @@
             "chapter": "character",
             "written": "seen nosing along the turf",
             "foot": "nosing along the turf",
+            "mode": "along"
+          }
+        ],
+        "S12": [
+          {
+            "trait": "turning",
+            "chapter": "movement",
+            "written": "seen bouncing about over the turf",
+            "foot": "bouncing about over the turf",
             "mode": "along"
           }
         ]
@@ -310,7 +320,8 @@
       "minutes": 15,
       "size": "small",
       "faces": [
-        "S03"
+        "S03",
+        "S12"
       ],
       "piece": "cup",
       "doing": {
@@ -320,6 +331,15 @@
             "chapter": "stamina",
             "written": "seen drinking at the dew cup",
             "foot": "drinking at the dew cup",
+            "mode": "on"
+          }
+        ],
+        "S12": [
+          {
+            "trait": "strength",
+            "chapter": "stamina",
+            "written": "seen finding dew at the dew cup",
+            "foot": "finding dew at the dew cup",
             "mode": "on"
           }
         ]

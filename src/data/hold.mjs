@@ -63,6 +63,9 @@ export const POD_DV = 2;       // the version of a pod's genome the reference wr
 // A sample's habit, by its item: the word the reference hashes into the sample's id (habits.mjs SAMPLE: a whisker is the calm habit's, a
 // claw the sleep habit's; a tuft is the shake habit's, which leaves none yet).
 export const ITEM_HABIT_WORD = ['', 'shake', 'calm', 'sleep'];
+// The same for an Untuva's keepsake: her whisker is her habit's, and the Station's own key for it is her 'sniff' (her frame's habits are
+// sniff, puff and sleep-curled), never the Loika's 'calm'.
+export const ITEM_HABIT_WORD_UNTUVA = ['', '', 'sniff', ''];
 
 // The tile kinds a slab is never pushed onto (the reference's NOSTAND: a step, a stair, an apron, a wade, loose scree, an earth bank), one
 // entry a tile kind of the walk table (baked/pack/tiles.pack).
