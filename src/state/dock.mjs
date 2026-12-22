@@ -11,7 +11,7 @@
 // one text the dock carries is the player's own, typed at the Station.
 import { BAY } from '../data/cargo.mjs';
 import { ID_MAX } from '../data/night.mjs';
-import { MIBI_MAX, KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
+import { MIBI_MAX, KNOWN_MAX, CARRY_MAX, LAND_MEADOWS } from '../data/save-limits.mjs';
 import {
   DOCK_VER, TRIP_MAX, REQ_MAX, RET_MAX, PEND_MAX, REFUSED_MAX, NAME_MAX, TIER_SHIELD, CARE_NO_GROWN, CARE_NO_MEM,
 } from '../data/dock.mjs';
@@ -43,6 +43,7 @@ export function dock_new() {
     pend_ground: new Uint8Array(PEND_MAX),             // writer: dock_pend_put, dock_pend_remove. The ground it lies on, its shell.
     pend_gs: new Uint32Array(PEND_MAX),                // writer: dock_pend_put, dock_pend_remove. The genome seed it comes back with.
     pend_cell: new Int16Array(PEND_MAX),               // writer: dock_pend_put, dock_pend_remove. The place it is buried in.
+    pend_atlas: new Uint8Array(PEND_MAX).fill(LAND_MEADOWS),   // writer: dock_pend_put, dock_pend_remove. The land of that place (its atlas slot).
     pend_shed: new Uint16Array(PEND_MAX),              // writer: dock_pend_put, dock_pend_remove. Its kept line (a released mibi), 0 none.
     // writer: dock_set_probe. The Probe's tier; a new one waits for the next set-out (dock_set_out).
     tier: 1,
@@ -106,6 +107,7 @@ export function dock_pend_put(dock, pend) {
   dock.pend_ground[at] = pend.ground;
   dock.pend_gs[at] = pend.gs;
   dock.pend_cell[at] = pend.cell;
+  dock.pend_atlas[at] = pend.atlas;
   dock.pend_shed[at] = pend.shed;
   dock.pend_n += 1;
   dock.ret_seen = pend.ret;
@@ -124,6 +126,7 @@ export function dock_pend_remove(dock, at) {
     dock.pend_ground[i] = dock.pend_ground[i + 1];
     dock.pend_gs[i] = dock.pend_gs[i + 1];
     dock.pend_cell[i] = dock.pend_cell[i + 1];
+    dock.pend_atlas[i] = dock.pend_atlas[i + 1];
     dock.pend_shed[i] = dock.pend_shed[i + 1];
   }
   dock.pend_n -= 1;

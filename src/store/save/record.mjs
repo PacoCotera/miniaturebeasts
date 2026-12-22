@@ -47,7 +47,10 @@ function realm_new() {
 }
 
 // The lands that are open, one row each: its slot in the atlas (down * 5 + across), the world turn it opened, the world turn it was last
-// played; and which row is the land in play. A new game has the Meadows only, opened at turn 0.
+// played; and which row is the land in play. A new game has the Meadows only, opened at turn 0. Format 51 adds for each land whether it was
+// walked on the expedition under way, the places and the grounds entered there on it (a bit a ground) and the expedition it was last walked
+// on; and land_away, the land put away: its own fields packed by the codec into one text (store/save/lands.mjs), '' for the land in play and
+// for a land never walked.
 function region_new() {
   const land_slot = new Uint8Array(LANDS_MAX);
   land_slot[0] = LAND_MEADOWS;
@@ -58,6 +61,11 @@ function region_new() {
     land_opened: new Int32Array(LANDS_MAX),
     land_played: new Int32Array(LANDS_MAX),
     land_now: 0,
+    land_walked: new Uint8Array(LANDS_MAX),
+    land_places: new Uint16Array(LANDS_MAX),
+    land_grounds: new Uint32Array(LANDS_MAX),
+    land_exp: new Int32Array(LANDS_MAX),
+    land_away: new Array(LANDS_MAX).fill(''),
   };
 }
 
@@ -218,6 +226,9 @@ export function case_new() {
     hold_sample_n: 0,
     hold_sample_item: new Uint8Array(SAMPLE_MAX),
     hold_sample_from: new Int16Array(SAMPLE_MAX),
+    hold_sample_atlas: new Uint8Array(SAMPLE_MAX).fill(LAND_MEADOWS),   // format 51: the land it was found in (the atlas slot)
+    hold_sample_name: new Uint16Array(SAMPLE_MAX),                       // format 51: her name's number (the kind in the high byte) at the find
+    hold_sample_sp: new Uint8Array(SAMPLE_MAX),                          // format 51: her kind at the find
     held_n: 0,                                         // the notes that wait for the next press
     held_kind: new Uint8Array(NOTE_MAX),
     held_a: new Int32Array(NOTE_MAX),
@@ -279,6 +290,9 @@ export function bay_new() {
     bay_sample_n: new Uint8Array(BAY),
     bay_sample_item: new Uint8Array(BAY * SAMPLE_MAX),
     bay_sample_from: new Int16Array(BAY * SAMPLE_MAX),
+    bay_sample_atlas: new Uint8Array(BAY * SAMPLE_MAX).fill(LAND_MEADOWS),
+    bay_sample_name: new Uint16Array(BAY * SAMPLE_MAX),
+    bay_sample_sp: new Uint8Array(BAY * SAMPLE_MAX),
   };
 }
 

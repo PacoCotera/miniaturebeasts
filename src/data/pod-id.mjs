@@ -2,6 +2,7 @@
 // hash needs no string made per call and the Station's old save gets the same text. The three numbers are the pod's (state/hold.mjs): ida
 // and idb as the kind says, which is the table below. Plain code with no state, so it has a C twin.
 import { IDK_SLAB, IDK_NIGHT, IDK_MEAL } from './hold.mjs';
+import { LAND_MEADOWS } from './save-limits.mjs';
 
 const LETTER = [0x73, 0x6e, 0x70, 0x62, 0x72, 0x6d];   // s n p b r m, by IDK_*
 const COLON = 0x3a;
@@ -23,8 +24,14 @@ export function pod_id_digits(buf, n, v) {
 //   IDK_NIGHT      n<ida>           ida is her id
 //   IDK_MEAL       m<ida>:<idb>   ida is her id, idb the expedition
 //   IDK_GROUND, IDK_LAID, IDK_RETURNED   p, b or r then <idb>   idb is the realm's count
-export function pod_id_spell(idk, ida, idb, buf) {
+// A pod of a land other than the Meadows has the land's atlas slot and a colon before all of it (7:n12): the same creature id or the same place
+// and slab in two lands is not the same id. The Meadows keep the spelling they always had, so no pod of a running realm changes.
+export function pod_id_spell(idk, ida, idb, buf, atlas = LAND_MEADOWS) {
   let n = 0;
+  if (atlas !== LAND_MEADOWS) {
+    n = pod_id_digits(buf, n, atlas);
+    buf[n++] = COLON;
+  }
   buf[n++] = LETTER[idk];
   if (idk === IDK_SLAB) {
     buf[n++] = COLON;
@@ -43,9 +50,9 @@ export function pod_id_spell(idk, ida, idb, buf) {
 }
 
 // The same spelling as text, for the adapter of the old save and for tests.
-export function pod_id_text(idk, ida, idb) {
+export function pod_id_text(idk, ida, idb, atlas = LAND_MEADOWS) {
   const buf = new Uint8Array(16);
-  const n = pod_id_spell(idk, ida, idb, buf);
+  const n = pod_id_spell(idk, ida, idb, buf, atlas);
   let s = '';
   for (let i = 0; i < n; i++) s += String.fromCharCode(buf[i]);
   return s;

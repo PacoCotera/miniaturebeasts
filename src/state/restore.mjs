@@ -10,7 +10,7 @@ import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
 import { AFOOT_NO, AFOOT_YES, CARRY_NONE, CARRY_FRUIT, SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { world_slot } from './world.mjs';
-import { game_set_world } from './game.mjs';
+import { game_set_world, game_set_atlas } from './game.mjs';
 import { once_spend, once_clear, once_at } from './once.mjs';
 import { named_fill, named_fill_start } from './named.mjs';
 import { load_crate, write_crate } from './restore-crate.mjs';
@@ -121,6 +121,7 @@ function write_sides(rec, game) {
 // rec into game (a new game record) over the places of world. Returns SAVE_OK, or SAVE_ERR_FIELD when the screen he was on is a
 // place the game does not hold.
 export function restore_load(rec, game, world) {
+  game_set_atlas(game, rec.land_slot[rec.land_now]);   // first: the loads below tell a row of this land from another's by it
   game.rev.set(rec.rev);
   game.been.set(rec.been);
   load_rows(rec, game);

@@ -1,6 +1,6 @@
 // The dock part of the save's record (format 4, and the returned pods waiting, added to it later). record.mjs spreads it into save_new.
 import { TRIP_MAX, REFUSED_MAX, PEND_MAX } from '../../data/dock.mjs';
-import { MIBI_MAX, CARRY_MAX } from '../../data/save-limits.mjs';
+import { MIBI_MAX, CARRY_MAX, LAND_MEADOWS } from '../../data/save-limits.mjs';
 
 // Format 4, the dock. The Probe's tier and Shield, the Station's numbers taken (probe_seen, carry_seen above), the mibis, the
 // carried set and the kinds known are the fields above; the dock adds whether the Companion sits in the cradle, the dock count taken, what
@@ -39,6 +39,7 @@ export function pending_new() {
     pend_ground: new Uint8Array(PEND_MAX),
     pend_gs: new Uint32Array(PEND_MAX),
     pend_cell: new Int16Array(PEND_MAX),
+    pend_atlas: new Uint8Array(PEND_MAX).fill(LAND_MEADOWS),   // format 51: the land of the place it is buried in
     pend_shed: new Uint16Array(PEND_MAX),
   };
 }

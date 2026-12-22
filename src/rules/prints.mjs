@@ -465,6 +465,8 @@ export function prints_confirm(game, land) {
     turn: game.days + 1,
     part: day_part(game.spent),
     land,
+    atlas: game.atlas,
+    name: game.night.name_no[id],
     from: book_from(game.start_cell, game.cell),
     who: id,
   });

@@ -9,9 +9,15 @@ import { book_add, book_when_put } from '../state/book.mjs';
 import { day_part } from '../state/night.mjs';
 import { book_from } from '../state/book.mjs';
 
+// Her name's number as the Log's row keeps it: a kind's row has no name (its `who` is the kind).
+function book_name_of(game, kind, id) {
+  return kind === BOOK_KIND ? 0 : game.night.name_no[id];
+}
+
 function book_row(game, land, kind, id) {
   book_add(game.book, {
-    kind, day: game.exp_n, turn: game.days + 1, part: day_part(game.spent), land, from: book_from(game.start_cell, game.cell), who: id,
+    kind, day: game.exp_n, turn: game.days + 1, part: day_part(game.spent), land, atlas: game.atlas, name: book_name_of(game, kind, id),
+    from: book_from(game.start_cell, game.cell), who: id,
   });
 }
 

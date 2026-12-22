@@ -49,9 +49,15 @@ function load_hold_ids(rec, game) {
     hold.pod_name[i] = rec.hold_pod_name[i];
     hold.pod_part[i] = rec.hold_pod_part[i];
     hold.pod_land[i] = rec.hold_pod_land[i];
+    hold.pod_atlas[i] = rec.hold_pod_atlas[i];
     hold.pod_bur[i] = rec.hold_pod_bur[i];
   }
-  for (let i = 0; i < SAMPLE_MAX; i++) hold.sample_id[i] = rec.hold_sample_id[i];
+  for (let i = 0; i < SAMPLE_MAX; i++) {
+    hold.sample_id[i] = rec.hold_sample_id[i];
+    hold.sample_atlas[i] = rec.hold_sample_atlas[i];
+    hold.sample_name[i] = rec.hold_sample_name[i];
+    hold.sample_sp[i] = rec.hold_sample_sp[i];
+  }
 }
 
 function load_bay_pods(rec, game) {
@@ -68,8 +74,14 @@ function load_bay_pods(rec, game) {
     bay.pod_name[i] = rec.bay_pod_name[i];
     bay.pod_part[i] = rec.bay_pod_part[i];
     bay.pod_land[i] = rec.bay_pod_land[i];
+    bay.pod_atlas[i] = rec.bay_pod_atlas[i];
   }
-  for (let i = 0; i < BAY * SAMPLE_MAX; i++) bay.sample_id[i] = rec.bay_sample_id[i];
+  for (let i = 0; i < BAY * SAMPLE_MAX; i++) {
+    bay.sample_id[i] = rec.bay_sample_id[i];
+    bay.sample_atlas[i] = rec.bay_sample_atlas[i];
+    bay.sample_name[i] = rec.bay_sample_name[i];
+    bay.sample_sp[i] = rec.bay_sample_sp[i];
+  }
 }
 
 function load_bay_world(rec, game) {
@@ -114,9 +126,15 @@ function write_hold_ids(rec, game) {
     rec.hold_pod_name[i] = hold.pod_name[i];
     rec.hold_pod_part[i] = hold.pod_part[i];
     rec.hold_pod_land[i] = hold.pod_land[i];
+    rec.hold_pod_atlas[i] = hold.pod_atlas[i];
     rec.hold_pod_bur[i] = hold.pod_bur[i];
   }
-  for (let i = 0; i < SAMPLE_MAX; i++) rec.hold_sample_id[i] = hold.sample_id[i];
+  for (let i = 0; i < SAMPLE_MAX; i++) {
+    rec.hold_sample_id[i] = hold.sample_id[i];
+    rec.hold_sample_atlas[i] = hold.sample_atlas[i];
+    rec.hold_sample_name[i] = hold.sample_name[i];
+    rec.hold_sample_sp[i] = hold.sample_sp[i];
+  }
 }
 
 function write_bay_pods(rec, game) {
@@ -133,8 +151,14 @@ function write_bay_pods(rec, game) {
     rec.bay_pod_name[i] = bay.pod_name[i];
     rec.bay_pod_part[i] = bay.pod_part[i];
     rec.bay_pod_land[i] = bay.pod_land[i];
+    rec.bay_pod_atlas[i] = bay.pod_atlas[i];
   }
-  for (let i = 0; i < BAY * SAMPLE_MAX; i++) rec.bay_sample_id[i] = bay.sample_id[i];
+  for (let i = 0; i < BAY * SAMPLE_MAX; i++) {
+    rec.bay_sample_id[i] = bay.sample_id[i];
+    rec.bay_sample_atlas[i] = bay.sample_atlas[i];
+    rec.bay_sample_name[i] = bay.sample_name[i];
+    rec.bay_sample_sp[i] = bay.sample_sp[i];
+  }
 }
 
 function write_bay_world(rec, game) {

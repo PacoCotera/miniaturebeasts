@@ -6,7 +6,8 @@ import { BAY } from '../data/cargo.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { night_home_set } from './night.mjs';
 
-// A Loika whose pod went home in a crate is never made again by the realm: she is marked home in the night's record.
+// A Loika whose pod went home in a crate is never made again by the realm: she is marked home in the night's record. Only a pod of the land
+// in play marks that land's table: a pod of another land marks hers when her land is brought in.
 function load_crate_pods(rec, game, crate) {
   const bay = game.bay;
   for (let k = 0; k < POD_MAX; k++) {
@@ -15,7 +16,7 @@ function load_crate_pods(rec, game, crate) {
     bay.pod_how[row] = rec.bay_pod_how[row];
     bay.pod_day[row] = rec.bay_pod_day[row];
     bay.pod_loika[row] = rec.bay_pod_loika[row];
-    if (k < bay.pod_n[crate] && bay.pod_loika[row] !== NO_LOIKA) night_home_set(game.night, bay.pod_loika[row], bay.num[crate]);
+    if (k < bay.pod_n[crate] && bay.pod_loika[row] !== NO_LOIKA && rec.bay_pod_atlas[row] === game.atlas) night_home_set(game.night, bay.pod_loika[row], bay.num[crate]);
   }
 }
 

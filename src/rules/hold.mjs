@@ -4,7 +4,9 @@
 import { CAP, HOLD_PODS, ITEM_HABIT_WORD, STACK, SATCHEL } from '../data/hold.mjs';
 import { HAB_SAMPLE } from '../data/habit.mjs';
 import { hold_set_mat, hold_sample_put, hold_stack_size, hold_stack_count } from '../state/hold.mjs';
-import { dice_draw_isis } from './dice.mjs';
+import { LAND_MEADOWS } from '../data/save-limits.mjs';
+import { roster_sp } from '../state/roster.mjs';
+import { dice_draw_isis, dice_draw_isisi } from './dice.mjs';
 
 // How much more of supply k fits.
 function hold_mat_room(game, k) {
@@ -31,12 +33,15 @@ export function hold_keepsake_add(game, id, hab) {
   const item = HAB_SAMPLE[hab];
   const stack = hold_stack_size(game.hold, item);
   if (stack > 0 ? stack >= STACK : hold_stack_count(game.hold) >= SATCHEL) return 0;
-  hold_sample_put(game.hold, item, id, hold_sample_id(game.trip.seed, id, item));
+  hold_sample_put(game.hold, item, id, hold_sample_id(game.trip.seed, id, item, game.atlas), game.atlas, game.night.name_no[id], roster_sp(game.roster, id));
   return 1;
 }
 
 // The id of the sample a Loika leaves for her habit: the reference's hash(seed, 'sample', her id, the habit), fixed at the find (habits.mjs
 // sampleId, before it is spelled in base 36).
-export function hold_sample_id(seed, from, item) {
+// A sample of a land other than the Meadows takes the land's slot into the hash, so two lands' samples of one creature id differ; the
+// Meadows' are what they always were.
+export function hold_sample_id(seed, from, item, atlas = LAND_MEADOWS) {
+  if (atlas !== LAND_MEADOWS) return dice_draw_isisi(seed, 'sample', from, ITEM_HABIT_WORD[item], atlas);
   return dice_draw_isis(seed, 'sample', from, ITEM_HABIT_WORD[item]);
 }
