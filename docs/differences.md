@@ -299,3 +299,5 @@ bug-35 40 to 62; bug-39 149 to 150; bug-43 36 to 53; bug-46 5 to 12; bug-50 57 t
 owner-02 57 to 140; the total 5066 against 4189. Presses with a Tuikis in the place (by day, light under 500): bug-08 150, bug-17 53, bug-18 53,
 bug-19 74, bug-25 150, bug-33 46, bug-34 62, bug-35 38, bug-39 59, bug-43 19, bug-46 14, bug-50 83, bug-51 6, loop-03 93, loop-42 1, owner-02 83.
 No replay fell.
+
+- **The Untuva sniffs and trundles to her bush (untuva-trundle-b3-1).** The reference's Untuva walks to a bush with no warning; the rewrite has her stop, sniff and then set off slowly, a habit of her own beside the Loika's. A Loika that moves near her shifts by a press. Ten replays rise by 12 presses in all (5198 to 5210): bug-01 128 to 130, bug-20 65 to 66, bug-28 55 to 56, bug-32 147 to 148, bug-50 140 to 142, loop-33 145 to 146, loop-39 100 to 101, loop-51 87 to 88, loop-54 1 to 2, owner-02 140 to 142. loop-40 and bug-47 already rise on main and are not recorded here.
