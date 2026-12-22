@@ -95,7 +95,7 @@ test('a border place faced from inside reads as what it is, never the shore', ()
   assert.equal(out.ahead, AHEAD_LAND);
 });
 
-test('facing out at the border: more land where the realm names a land beyond (a place with no stones too), high cliffs on a cliff cell, else the shore', () => {
+test('facing out at the border: more land where the realm names a land beyond (a place with no stones too), cliffs, else shore', () => {
   const { g, w } = set_up(0);
   const out = status_new();
   game_set_cell(g, MAP_W - 1, 2);

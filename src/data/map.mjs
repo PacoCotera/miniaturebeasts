@@ -66,7 +66,8 @@ export const SIDE_BANK = 3;
 // The manifest's side codes the reach view reads (docs/place-format.md, the table of `sides` codes).
 export const SIDE_CODE_SCREE = 7;
 export const SIDE_CODE_BANK = 8;
-// What data/land-beside.mjs holds for a side of the Meadows: no land, a land not baked, or (from LAND_BAKED) a baked land and its atlas slot.
+// What data/land-beside.mjs holds for a side of the Meadows: no land, a land not baked, or (from LAND_BAKED) a baked land and its
+// atlas slot.
 export const LAND_NONE = 0;
 export const LAND_UNBAKED = 1;
 export const LAND_BAKED = 2;
