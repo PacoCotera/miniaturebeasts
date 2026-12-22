@@ -91,11 +91,11 @@ export function night_dusk(game, until) {
   target_at_dusk(game, game.night.fed_id[0]);
 }
 
-// Whether the line of these `n` bonded ones (ids `ids`) cannot say "Loika": they are of more than one kind, or all of one kind from
+// Whether the line of these `count` bonded ones (ids `ids`) cannot say "Loika": they are of more than one kind, or all of one kind from
 // `from` up (a kind code: the name number's high byte; the Loika 0, the Tuikis 1) whose own line, if it has one, is kept.
-function kinds_say(game, ids, n, from) {
+function kinds_say(game, ids, count, from) {
   const first = game.night.name_no[ids[0]] >> 8;
-  for (let k = 1; k < n; k++) if (game.night.name_no[ids[k]] >> 8 !== first) return true;
+  for (let k = 1; k < count; k++) if (game.night.name_no[ids[k]] >> 8 !== first) return true;
   return first >= from;
 }
 
