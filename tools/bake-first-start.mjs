@@ -1,8 +1,9 @@
 // Picks, for each of the 48 seeds, which of the five start places a new game's start map stands on first (src/data/first-start.mjs).
 // The place is the one with the home kinds nearest, read from the baked land: for each offered start, the moves inside the first
-// Probe reach (data/fit.mjs TIER_RANGE[1]) to the nearest Loika, Tuikis, Untuva and Rupar (none reachable counts NONE); the best
-// start is, in order: (a) the smallest of the largest of the Loika, Tuikis and Untuva distances; (b) then the nearest Loika;
-// (c) then the smallest sum of the Tuikis and Untuva distances; (d) then the nearest Rupar; (e) then the lowest index.
+// Probe reach (data/fit.mjs TIER_RANGE[1]) to the nearest Loika, Untuva, Peplos and Rupar (none reachable counts NONE); the best
+// start is, in order: (a) the smaller of the larger of the Loika and Untuva distances; (b) then the nearest Loika;
+// (c) then the nearest Untuva; (d) then the nearest Peplos; (e) then the nearest Rupar; (f) then the lowest index. (The first hour is the
+// Loika's and the Untuva's: the Peplos and the Rupar keep off the start, so they only break a tie; the Tuikis lives in the Cliffs.)
 // usage: node tools/bake-first-start.mjs [land dir]     writes src/data/first-start.mjs; src/data/first-start.test.mjs reads its compute
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +18,7 @@ import { DIR_COUNT } from '../src/data/walk.mjs';
 import { TIER_RANGE } from '../src/data/fit.mjs';
 
 export const NONE = 9;
-const KIND_LOIKA = 0, KIND_TUIKIS = 1, KIND_UNTUVA = 2, KIND_RUPAR = 7;
+const KIND_LOIKA = 0, KIND_UNTUVA = 2, KIND_PEPLOS = 11, KIND_RUPAR = 7;
 const root = fileURLToPath(new URL('..', import.meta.url));
 const bin = (path) => new Uint8Array(readFileSync(path));
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
@@ -65,9 +66,9 @@ function standing_of(roam, kinds) {
   return at;
 }
 
-// The order: smaller is better in each of the four, compared one after the other; the lowest index wins a tie.
+// The order: smaller is better in each of the five, compared one after the other; the lowest index wins a tie.
 function order_key(pick) {
-  return [Math.max(pick.loika, pick.tuikis, pick.untuva), pick.loika, pick.tuikis + pick.untuva, pick.rupar];
+  return [Math.max(pick.loika, pick.untuva), pick.loika, pick.untuva, pick.peplos, pick.rupar];
 }
 
 function best_of(starts) {
@@ -80,12 +81,12 @@ function best_of(starts) {
   return best;
 }
 
-// One seed: every offered start with its distances { cell, loika, tuikis, untuva, rupar } and the index the order picks.
+// One seed: every offered start with its distances { cell, loika, untuva, peplos, rupar } and the index the order picks.
 export function first_start_of(land, seed, tiles) {
   const dir = `${land}/${SET_LAND_VERSION}/seeds/${seed}/`;
   const realm = json(dir + 'realm.json');
   const level = levels_of(dir, json(dir + 'creatures.json'), tiles);
-  const at = standing_of(json(dir + 'roam.json'), [KIND_LOIKA, KIND_TUIKIS, KIND_UNTUVA, KIND_RUPAR]);
+  const at = standing_of(json(dir + 'roam.json'), [KIND_LOIKA, KIND_UNTUVA, KIND_PEPLOS, KIND_RUPAR]);
   const starts = realm.start_places.map((cell) => {
     const dist = reach_from(level, cell, TIER_RANGE[1]);
     const near = (kind) => {
@@ -93,7 +94,7 @@ export function first_start_of(land, seed, tiles) {
       for (let here = 0; here < MAP_CELLS; here++) if (at[kind][here] > 0 && dist[here] >= 0 && dist[here] < nearest) nearest = dist[here];
       return nearest;
     };
-    return { cell, loika: near(KIND_LOIKA), tuikis: near(KIND_TUIKIS), untuva: near(KIND_UNTUVA), rupar: near(KIND_RUPAR) };
+    return { cell, loika: near(KIND_LOIKA), untuva: near(KIND_UNTUVA), peplos: near(KIND_PEPLOS), rupar: near(KIND_RUPAR) };
   });
   return { seed, best: best_of(starts), starts };
 }
@@ -118,7 +119,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(root + 'src/data/first-start.mjs', out.join('\n'));
   for (const row of all) {
     const pick = row.starts[row.best];
-    const dist = [pick.loika, pick.tuikis, pick.untuva, pick.rupar].join('/');
-    console.log(row.seed, 'old', row.starts[0].cell, 'new', pick.cell, 'L/T/U/A', dist);
+    const dist = [pick.loika, pick.untuva, pick.peplos, pick.rupar].join('/');
+    console.log(row.seed, 'old', row.starts[0].cell, 'new', pick.cell, 'L/U/P/R', dist);
   }
 }
