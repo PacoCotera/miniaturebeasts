@@ -164,7 +164,7 @@ test('the cell five steps from the trail is away from it', () => {
   assert.ok(MAP_W > 5);
 });
 
-test('a save made when the Meadows held Azkons: on a land that lists the Rupar instead, its Azkons stay on their cells through the turn', () => {
+test('a save made when the Meadows held Azkons: the Rupar-listing land keeps its Azkons on their cells through the turn', () => {
   const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [0, 1, 2, 7]);   // the land's own list: no Azkon
   roster_put(game, 10, 6, 120, 3);   // the save's Azkons, kept by restore as listed
   roster_put(game, 20, 6, 130, 2);
