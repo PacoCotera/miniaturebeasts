@@ -24,6 +24,19 @@ test('the nap words by kind: the verb is the kind\'s own, named or not', () => {
   assert.equal(nap_woken_line(named), 'Your step wakes ' + AZKON_NAMES[2] + '. She plods off, and leaves no pod.');
 });
 
+test('the verb follows her kind always: a kind the Station has not identified keeps its own verb, named or not', () => {
+  const unknown = (sp) => ({ msg_a: sp, msg_b: 0 });
+  assert.equal(nap_pod_line(unknown(SP_AZKON)), 'The creature wakes and plods on. Her pod lies where she slept.');
+  assert.equal(nap_woken_line(unknown(SP_AZKON)), 'Your step wakes the creature. She plods off, and leaves no pod.');
+  assert.equal(nap_pod_line(unknown(SP_RUPAR)), 'The creature wakes and ambles on. Her pod lies where she slept.');
+  assert.equal(nap_woken_line(unknown(SP_RUPAR)), 'Your step wakes the creature. She ambles off, and leaves no pod.');
+  assert.equal(nap_pod_line(unknown(SP_UNTUVA)), 'The creature wakes and trundles on. Her pod lies where she slept.');
+  assert.equal(nap_woken_line(unknown(SP_UNTUVA)), 'Your step wakes the creature. She trundles off, and leaves no pod.');
+  const named = { msg_a: SP_AZKON, msg_b: (6 * 256 + 3) << 1 };
+  assert.equal(nap_pod_line(named), AZKON_NAMES[2] + ' wakes and plods on. Her pod lies where she slept.');
+  assert.equal(nap_woken_line(named), 'Your step wakes ' + AZKON_NAMES[2] + '. She plods off, and leaves no pod.');
+});
+
 test('dusk and night with bonded ones of more than one kind: "others", never "Loika"', () => {
   const names = [];
   names[1] = 2 * 256 + 1;
