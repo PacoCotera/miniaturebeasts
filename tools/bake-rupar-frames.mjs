@@ -53,7 +53,7 @@ export const RUPAR_SLEEP_FOLDER = 'tools/credit-runner/runs/rupar-eat-sleep-fram
 export const RUPAR_MINI = {
   name: 'mini_rupar', sign: '6c4dae5c0d', sha256: 'e5a3429db5a215e669c0eb56e187c8c20d0df907cd5805c0cef66ba1f2840c55',
 };
-// Her go-to-ground pictures (slots pixel/rupar-game/ground-1-hole, ground-2-hole, ground-3-hole and ground-4): the first three are her going
+// Her go-to-ground pictures (slots pixel/rupar-game/ground-1-hole, -2-hole, -3-hole and ground-4): the first three are her going
 // down, the fourth is the hole that stays. The signs are the art ledger's ids (art's bus line f81384, 2026-12-22).
 export const RUPAR_GROUND_FRAMES = [
   { name: 'ground-1-hole', sign: 'b7ff73d53d', sha256: 'a7f7b0a0b8b862ad7da3f9d63da7c6a2c25a4a6b28e8324637fc6fc3395022b2' },
