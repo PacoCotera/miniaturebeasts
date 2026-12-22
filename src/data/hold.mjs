@@ -66,6 +66,8 @@ export const ITEM_HABIT_WORD = ['', 'shake', 'calm', 'sleep'];
 // The same for an Untuva's keepsake: her whisker is her habit's, and the Station's own key for it is her 'sniff' (her frame's habits are
 // sniff, puff and sleep-curled), never the Loika's 'calm'.
 export const ITEM_HABIT_WORD_UNTUVA = ['', '', 'sniff', ''];
+// And a Peplos's wisp of down (the tuft's code), which her habit leaves: the Station's own key for her habit is her 'dew-find'.
+export const ITEM_HABIT_WORD_PEPLOS = ['', 'dew-find', '', ''];
 
 // The tile kinds a slab is never pushed onto (the reference's NOSTAND: a step, a stair, an apron, a wade, loose scree, an earth bank), one
 // entry a tile kind of the walk table (baked/pack/tiles.pack).

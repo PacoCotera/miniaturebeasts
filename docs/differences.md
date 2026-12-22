@@ -310,3 +310,9 @@ set pieces are drawn again in the new land (three pieces, the first on [16,10], 
 beside the Loika's way is gone and she takes another step. Proof: land -8 with only that place's pieces of land -7 gives 0. The rules did not change: the same code on land f901589-7 gives 0.
 
 - **The Untuva sniffs and trundles to her bush (untuva-trundle-b3-1).** The reference's Untuva walks to a bush with no warning; the rewrite has her stop, sniff and then set off slowly, a habit of her own beside the Loika's. A Loika that moves near her shifts by a press. Ten replays rise by 12 presses in all; the total is 5210 against 5066 (5198 on main): bug-01 128 to 130, bug-20 65 to 66, bug-28 55 to 56, bug-32 147 to 148, bug-50 140 to 142, loop-33 145 to 146, loop-39 100 to 101, loop-51 87 to 88, loop-54 1 to 2, owner-02 140 to 142. loop-40 18 to 149 and bug-47 0 to 1 rose on main before this change (creature-line-1 explains them); the tool needs them said here to write the baseline.
+
+- **The Peplos finds dew, and long grass hides him a tile from her (peplos-dew-1).** The reference's Peplos only walks and drinks.
+  The rewrite has a named one land at her dew cup, or at her flowers where the place has no cup, and drink in four beats: a habit
+  of her own, once a day while the dew lies, noted at three ranges, her wisp of down home from near. It is her drink of the day;
+  his step that reaches her or rain loses it; in fog she settles and it waits. While he stands in long grass or reeds she notices
+  him one tile nearer. No replay has a Peplos in the place: none rises (5210 presses, as on main).

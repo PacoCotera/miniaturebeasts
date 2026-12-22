@@ -1,18 +1,33 @@
-// Unit tests of the Peplos's day: her three places by the part of day (sites-peplos.mjs, round.mjs, creatures.mjs creature_places), and
-// that two of a herd never wait for one tile.
+// Unit tests of the Peplos's day: her three places by the part of day (sites-peplos.mjs, round.mjs, creatures.mjs creature_places),
+// that two of a herd never wait for one tile, and her habit of finding dew (rules/habit.mjs dew_act) with the long grass that hides him
+// a tile.
 // Run: node --test src/rules/sites-peplos.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { creatures_tick } from './creatures.mjs';
 import { sites_peplos_place } from './sites-peplos.mjs';
-import { scene_of, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';
+import { notice_threat } from './notice.mjs';
+import { ease_env_fill } from './ease.mjs';
+import { note_take } from './note.mjs';
+import { her_fill, her_record_new } from './her.mjs';
+import { scene_of, wild, step_of, GAIT_CREEP, GAIT_WALK } from './wild-scene.test.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
-import { TILE, APRON } from '../data/walk.mjs';
+import { TILE, APRON, T_TALL, T_REEDS } from '../data/walk.mjs';
 import { PART_FROM, PART_DAWN, PART_MIDDAY, PART_DUSK } from '../data/day.mjs';
 import { PLACE_FLOWERS, PLACE_DEW, PLACE_ROOST } from '../data/round.mjs';
 import { SP_FLAGS, SPF_NAMED, SPF_ROUND, SPF_PLACES } from '../data/species.mjs';
-import { game_set_pos } from '../state/game.mjs';
+import { game_set_pos, game_notes_reset } from '../state/game.mjs';
+import { weather_band_set, weather_bank_set } from '../state/weather.mjs';
+import { night_met_add, night_sleep_of, night_sleep_clear, night_rec } from '../state/night.mjs';
+import { moment_acts_of } from '../state/moment.mjs';
+import { habit_tell_line, habit_beat_line } from '../ui/habit-lines.mjs';
+import { ST_HAB, ST_IDLE, MOMENT_ACT_EAT } from '../data/creatures.mjs';
+import { MAP_W } from '../data/expedition.mjs';
+import {
+  HAB_NONE, HAB_DEW, ROW_DEW, HAB_SAMPLE, REC_KEPT, GOT_COAT, GOT_FACE, GOT_PLACE, BEATS, DEW_BIT, habit_row,
+} from '../data/habit.mjs';
+import { ITEM_TUFT } from '../data/hold.mjs';
 import { cheb } from './cheb.mjs';
 import { PEPLOS_NAMES, NAMES_BY_KIND } from '../data/loika-names.mjs';
 
@@ -21,6 +36,7 @@ const ID = 60;
 const FLOWER_SPRITE = 100;   // a decal of the flowers' run (data/beat.mjs PLANT_RUNS)
 const TUFT_SPRITE = 125;
 const CUP = [18, 10];
+const NAME = (PEPLOS << 8) | 1;   // her kind in the high byte of her name's number
 
 // A 24 x 14 place of open ground with the given plants (each [sprite, x, y], a decal whose foot is on that tile) and cups.
 function scene({ plants = [[FLOWER_SPRITE, 6, 4], [FLOWER_SPRITE, 8, 9]], cups = [CUP], extra = [] } = {}) {
@@ -109,4 +125,185 @@ test('two of a herd do not wait for one tile: the second stands on the next free
   const mate = [s.pl.cr_x[b], s.pl.cr_y[b]];
   assert.notDeepEqual(spot, mate);
   assert.ok(cheb(spot[0], spot[1], mate[0], mate[1]) <= 2);
+});
+
+// The Peplos's habit of finding dew.
+// A 24 x 14 place of open ground with flowers at (6, 4) and (8, 9), and the given cups; a named Peplos (id 60) at (12, 6); him far off.
+function dew_scene({ cups = [], at = [12, 6], part = PART_DAWN } = {}) {
+  const p = place_hand(24, 14);
+  p.clear.fill(1);
+  const flowers = [[6, 4], [8, 9]];
+  p.decal_n = flowers.length;
+  p.decal_x = Int16Array.from(flowers.map((d) => (d[0] + APRON) * TILE));
+  p.decal_y = Int16Array.from(flowers.map((d) => (d[1] + APRON) * TILE));
+  p.decal_kind = Uint8Array.from(flowers.map(() => FLOWER_SPRITE));
+  cups.forEach((c, k) => { p.fit[0].feat_full[place_hand_piece(p, 0, FEAT_CUP, k + 1, c[0], c[1])] = 1; });
+  const s = scene_of(p);
+  s.g.roster.count = 1;
+  s.g.roster.id[0] = ID;
+  night_met_add(s.g.night, ID, NAME);
+  game_set_pos(s.g, 1, 12);
+  const i = wild(s, { id: ID, sp: PEPLOS, x: at[0], y: at[1] });
+  s.g.spent = PART_FROM[part] + 5;
+  game_notes_reset(s.g);
+  return { ...s, i };
+}
+
+function tick_as(s, times = 1, step = null) {
+  for (let k = 0; k < times; k++) {
+    s.g.acts += 1;
+    creatures_tick(s.g, s.lv, 0, step ?? step_of(0, GAIT_CREEP, { waiting: 1 }));
+  }
+}
+
+// Ticks until her habit has begun (at most `max` ticks).
+function dew_until(s, max = 120) {
+  for (let k = 0; k < max && s.pl.cr_hab[s.i] === HAB_NONE; k++) tick_as(s);
+  return s.pl.cr_hab[s.i];
+}
+
+const dew_place = (s) => {
+  assert.equal(sites_peplos_place(s.lv, ID, PLACE_DEW, AT), 1);
+  return [AT.x[0], AT.y[0]];
+};
+
+test('at her flowers, where the place has no cup, she lands for her tell, drinks four beats and has had her drink', () => {
+  const s = dew_scene();
+  assert.equal(dew_until(s), HAB_DEW);
+  const [dx, dy] = dew_place(s);
+  assert.ok(cheb(s.pl.cr_x[s.i], s.pl.cr_y[s.i], dx, dy) <= 1, 'she began at her flowers');
+  assert.equal(s.pl.cr_st[s.i], ST_HAB);
+  assert.equal(night_sleep_of(s.g.night, ID) & DEW_BIT, DEW_BIT);
+  const at = [s.pl.cr_x[s.i], s.pl.cr_y[s.i]];
+  tick_as(s, s.pl.cr_hab_tell[s.i]);
+  assert.deepEqual([s.pl.cr_x[s.i], s.pl.cr_y[s.i]], at, 'she stays where she landed');
+  assert.equal(moment_acts_of(s.g.moment, ID) & MOMENT_ACT_EAT, 0, 'no drink yet');
+  tick_as(s, BEATS - 1);
+  assert.notEqual(s.pl.cr_hab[s.i], HAB_NONE, 'three beats are not four');
+  tick_as(s, 2);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'the habit has played');
+  assert.equal(moment_acts_of(s.g.moment, ID) & MOMENT_ACT_EAT, MOMENT_ACT_EAT, 'it was her drink of the day');
+  tick_as(s, 60);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'once a day');
+  night_sleep_clear(s.g.night);
+  assert.equal(night_sleep_of(s.g.night, ID), 0, 'the day clears it');
+});
+
+test('at a cup she lands and drinks beside it, and the cup stays full', () => {
+  const s = dew_scene({ cups: [CUP] });
+  assert.equal(dew_until(s), HAB_DEW);
+  assert.ok(cheb(s.pl.cr_x[s.i], s.pl.cr_y[s.i], CUP[0], CUP[1]) <= 1, 'beside her cup');
+  tick_as(s, s.pl.cr_hab_tell[s.i] + BEATS + 1);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE);
+  assert.equal(moment_acts_of(s.g.moment, ID) & MOMENT_ACT_EAT, MOMENT_ACT_EAT);
+  assert.equal(s.pl.cr_st[s.i], ST_IDLE, 'she did not drink a second time');
+});
+
+test('one that is not named drinks as before, and none begins at midday or by night', () => {
+  const s = dew_scene({ cups: [CUP] });
+  s.g.night.name_no[ID] = 0;
+  night_sleep_clear(s.g.night);
+  tick_as(s, 80);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'no page, no habit');
+  const midday = dew_scene({ part: PART_MIDDAY });
+  tick_as(midday, 80);
+  assert.equal(midday.pl.cr_hab[midday.i], HAB_NONE, 'the dew has gone');
+});
+
+test('in rain she plays no habit, and rain that falls while she drinks loses it', () => {
+  const dry = dew_scene();
+  dew_until(dry);
+  tick_as(dry, dry.pl.cr_hab_tell[dry.i] + 1);
+  assert.notEqual(dry.pl.cr_hab[dry.i], HAB_NONE);
+  weather_band_set(dry.g.weather, (dry.g.cell % MAP_W) - 1, 1, 0);
+  tick_as(dry, 1);
+  assert.equal(dry.pl.cr_hab[dry.i], HAB_NONE, 'the habit is lost');
+  assert.equal(moment_acts_of(dry.g.moment, ID) & MOMENT_ACT_EAT, 0, 'and was not her drink');
+  const wet = dew_scene();
+  weather_band_set(wet.g.weather, (wet.g.cell % MAP_W) - 1, 1, 0);
+  tick_as(wet, 60);
+  assert.equal(night_sleep_of(wet.g.night, ID), 0, 'none begins under rain');
+});
+
+test('a step of his that reaches her at the second beat loses the habit, and she looks up', () => {
+  const s = dew_scene();
+  dew_until(s);
+  tick_as(s, s.pl.cr_hab_tell[s.i] + 2);
+  assert.ok(s.pl.cr_hab_n[s.i] - s.pl.cr_hab_tell[s.i] >= 1, 'in her beats');
+  game_set_pos(s.g, s.pl.cr_x[s.i] - 4, s.pl.cr_y[s.i]);
+  tick_as(s, 1, step_of(1, GAIT_WALK));
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'the habit is lost');
+  assert.equal(moment_acts_of(s.g.moment, ID) & MOMENT_ACT_EAT, 0, 'and was not her drink');
+  assert.notEqual(s.pl.cr_st[s.i], ST_HAB);
+  tick_as(s, 40);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'it does not begin again today');
+});
+
+test('in fog she settles and the habit waits until the fog lifts', () => {
+  const s = dew_scene();
+  weather_bank_set(s.g.weather, { x: (s.g.cell % MAP_W) + 0.5, y: ((s.g.cell / MAP_W) | 0) + 0.5, dx: 0, dy: 0, at: 0 });
+  tick_as(s, 60);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'no habit in fog');
+  assert.equal(night_sleep_of(s.g.night, ID), 0, 'none was begun');
+  assert.ok(s.pl.cr_calm[s.i] >= 1, 'she settles');
+  s.g.weather.bank_on = 0;
+  assert.equal(dew_until(s), HAB_DEW, 'the fog has lifted: the habit goes on');
+});
+
+test('the tell and four beats read as the editor wrote them, and her habit is named', () => {
+  const names = new Uint16Array(64);
+  names[ID] = NAME;
+  const named = habit_tell_line({ msg_a: 7 | ((ID + 1) << 3), msg_b: ROW_DEW, names, tell_away: 0 });
+  assert.ok(named.endsWith(' flutters down to a leaf · finding dew · keep still to note it'), named);
+  const plain = habit_tell_line({ msg_a: 0, msg_b: ROW_DEW, names, tell_away: 0 });
+  assert.equal(plain, 'she flutters down to a leaf · finding dew · learned');
+  const beats = [0, 1, 2, 3].map((k) => habit_beat_line({ msg_b: ROW_DEW, msg_a: k }));
+  assert.deepEqual(beats, ['she bends to the leaf', 'a drop, still round', 'she drinks', 'she is up and gone']);
+  assert.equal(habit_row(PEPLOS, HAB_DEW), ROW_DEW);
+});
+
+test('a note at each range: far her coat is not given, mid her coat, near her face and her wisp of down once', () => {
+  const s = dew_scene();
+  dew_until(s);
+  const [px, py] = [s.pl.cr_x[s.i], s.pl.cr_y[s.i]];
+  game_set_pos(s.g, px - 8, py);   // far
+  assert.notEqual(note_take(s.g, s.lv, null, s.i), 0);
+  assert.equal(night_rec(s.g.night, ID, HAB_DEW) & GOT_PLACE, GOT_PLACE);
+  game_set_pos(s.g, px - 4, py);   // mid
+  note_take(s.g, s.lv, null, s.i);
+  assert.equal(night_rec(s.g.night, ID, HAB_DEW) & GOT_COAT, GOT_COAT);
+  game_set_pos(s.g, px - 1, py);   // near
+  note_take(s.g, s.lv, null, s.i);
+  assert.equal(night_rec(s.g.night, ID, HAB_DEW) & (GOT_FACE | REC_KEPT), GOT_FACE | REC_KEPT);
+  assert.equal(s.g.hold.sample_n, 1);
+  assert.equal(s.g.hold.sample_item[0], ITEM_TUFT);
+  assert.equal(HAB_SAMPLE[ROW_DEW], ITEM_TUFT);
+  note_take(s.g, s.lv, null, s.i);
+  assert.equal(s.g.hold.sample_n, 1, 'one wisp only');
+  const rec = her_record_new();
+  her_fill(rec, s.g, { land: new Uint8Array(64) }, ID);
+  assert.ok(rec.habit[HAB_DEW] !== 0, 'her page holds the habit');
+});
+
+test('long grass and reeds: a Peplos notices him one tile nearer, in the open as before; the other kinds are as before', () => {
+  const s = dew_scene();
+  const WORLD = { moved: 1, walking: 1, fog: 0, raining: 0 };
+  const grass = (x) => { s.lv.grid.tiles[s.pl.cr_y[s.i] * 24 + x] = T_TALL; };
+  const x0 = s.pl.cr_x[s.i];
+  const him = (dist) => {
+    game_set_pos(s.g, x0 - dist, s.pl.cr_y[s.i]);
+    ease_env_fill(s.g, s.lv, 1);
+    return notice_threat(s.g, s.i, WORLD);
+  };
+  assert.equal(him(6), 1, 'in the open: noticed at 6 tiles');
+  assert.equal(him(7), 0, 'and not at 7');
+  grass(x0 - 6);
+  assert.equal(him(6), 0, 'in long grass, not at 6');
+  grass(x0 - 5);
+  assert.equal(him(5), 1, 'but at 5');
+  s.lv.grid.tiles[s.pl.cr_y[s.i] * 24 + x0 - 5] = T_REEDS;
+  assert.equal(him(5), 1, 'reeds the same');
+  s.pl.cr_sp[s.i] = 2;   // an Untuva (range 3) is not helped by the grass
+  s.lv.grid.tiles[s.pl.cr_y[s.i] * 24 + x0 - 3] = T_TALL;
+  assert.equal(him(3), 1, 'an Untuva notices as before');
 });

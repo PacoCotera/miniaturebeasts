@@ -3,25 +3,33 @@
 // A habit is its code in a creature's `cr_hab` (HAB_NONE when none plays); the tables of the habits' words and samples have a row for each.
 
 import { ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW } from './hold.mjs';
-import { SP_UNTUVA } from './species.mjs';
+import { SP_UNTUVA, SP_PEPLOS } from './species.mjs';
 
 export const HAB_NONE = 0;
 export const HAB_SLEEP = 1;
 export const HAB_CALM = 2;
 export const HAB_SHAKE = 3;
 export const HAB_N = 4;
-// A habit's code is the kind's own: an Untuva's 1 is her trundling to fruit and her 2 is kept for her nap. Every table of a habit's words,
-// sample or Log row is by habit ROW: a Loika's rows are her codes (0 to 3); the Untuva's follow them (HAB_ROW_OF).
+// A habit's code is the kind's own: an Untuva's 1 is her trundling to fruit and her 2 is kept for her nap; a Peplos's 1 is her finding dew.
+// Every table of a habit's words, sample or Log row is by habit ROW: a Loika's rows are her codes (0 to 3); the Untuva's two and the
+// Peplos's one follow them.
 export const HAB_TRUNDLE = 1;
 export const HAB_NAP = 2;
+export const HAB_DEW = 1;
 export const ROW_TRUNDLE = 4;
 export const ROW_NAP = 5;
-export const HAB_ROW_N = 6;
-export const HAB_ROW_UNTUVA = [HAB_NONE, ROW_TRUNDLE, ROW_NAP, HAB_NONE];
+export const ROW_DEW = 6;
+export const HAB_ROW_N = 7;
+const HAB_ROW_UNTUVA = [HAB_NONE, ROW_TRUNDLE, ROW_NAP, HAB_NONE];
+const HAB_ROW_PEPLOS = [HAB_NONE, ROW_DEW, HAB_NONE, HAB_NONE];
 // The row of habit code `hab` of a creature of kind `sp`.
-export const habit_row = (sp, hab) => (sp === SP_UNTUVA ? HAB_ROW_UNTUVA[hab] : hab);
+export const habit_row = (sp, hab) => (sp === SP_UNTUVA ? HAB_ROW_UNTUVA[hab] : sp === SP_PEPLOS ? HAB_ROW_PEPLOS[hab] : hab);
+// Does a kind of this number play a habit of its own that he notes (the Untuva's trundle, the Peplos's dew)? The Loika's are the routine's.
+export const habit_kind = (sp) => (sp === SP_UNTUVA || sp === SP_PEPLOS ? 1 : 0);
 // An Untuva's trundle for each stop of her round (0 morning, 1 midday, 2 afternoon) is a bit of her day's record (night.sleep).
 export const TRUNDLE_STOP_BIT = [1, 2, 4];
+// A Peplos's dew is one bit of the same record, set when it begins.
+export const DEW_BIT = 1;
 
 // The tell is a few actions before the beats: 2, a wary one (wary of a half or more) waits one more, a steady one (drive under 1) is
 // slower to start by one. Doings are whole percent.
@@ -112,7 +120,7 @@ export const NOTE_B_MADE = 14;   // always set: a note was made (every other par
 
 // What a habit leaves when she is watched from near, by habit code (the reference's SAMPLE): the keepsake's item, 0 for none. A plain sight
 // gives the first of these she has not yet given; the shake habit gives none.
-export const HAB_SAMPLE = [0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT];
+export const HAB_SAMPLE = [0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT];
 // The keepsake of the habit code `hab` of a creature of kind `sp`.
 export const habit_sample = (sp, hab) => HAB_SAMPLE[habit_row(sp, hab)];
 

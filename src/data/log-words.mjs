@@ -25,7 +25,7 @@ export const WORD_LOG_FED = ' took fruit from your hand.';   // after her name: 
 export const WORD_LOG_NOTE = [', ', ', ', ': ', '.'];
 export const WORD_LOG_NEAR = ['Crept to two steps from ', '.'];
 export const WORD_LOG_FIND = [' left a ', '. In the case.'];
-export const WORD_LOG_ITEM = ['', 'tuft', 'whisker', 'shed claw'];
+export const WORD_LOG_ITEM = ['', 'wisp of down', 'whisker', 'shed claw'];
 export const WORD_LOG_HER_PAGE = 'Her page';       // the check button on a marked entry about a wild one met
 export const WORD_RIDING_TITLE = 'Riding';
 // the Case's middle on its bottom line, the long form first

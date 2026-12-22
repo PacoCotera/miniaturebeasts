@@ -3,13 +3,15 @@
 // The Station's part (`st`) is carried through as it was stored and never read into the rest. Not C-shaped and never ported: the device has
 // a link driver in its place.
 import { WEV_NAME, WEV_MAX } from '../data/cargo.mjs';
-import { POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, POD_DV, ITEM_HABIT_WORD, ITEM_HABIT_WORD_UNTUVA, IDK_RETURNED } from '../data/hold.mjs';
+import {
+  POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, POD_DV, ITEM_HABIT_WORD, ITEM_HABIT_WORD_UNTUVA, ITEM_HABIT_WORD_PEPLOS, IDK_RETURNED,
+} from '../data/hold.mjs';
 import { ret_fields, ret_shed_find } from './station-old-ret.mjs';
 import { WORD_GROUND, WORD_LAND_OF_GROUND } from '../data/hold-words.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
 import { KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
-import { SP_UNTUVA } from '../data/species.mjs';
+import { SP_UNTUVA, SP_PEPLOS } from '../data/species.mjs';
 import { pod_id_text } from '../data/pod-id.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { CARE_NO_GROWN, CARE_NO_MEM, REFUSE_FULL, REFUSE_CARRIED, REFUSE_RELEASED, REFUSE_UNKNOWN } from '../data/dock.mjs';
@@ -74,7 +76,8 @@ function pod_row(bay, k, sheds) {
 function sample_row(out, k) {
   const bay = out.bay;
   const item = bay.sample_item[k];
-  const words = bay.sample_sp[k] === SP_UNTUVA ? ITEM_HABIT_WORD_UNTUVA : ITEM_HABIT_WORD;
+  const sp = bay.sample_sp[k];
+  const words = sp === SP_UNTUVA ? ITEM_HABIT_WORD_UNTUVA : sp === SP_PEPLOS ? ITEM_HABIT_WORD_PEPLOS : ITEM_HABIT_WORD;
   return {
     id: 's' + bay.sample_id[k].toString(36), lo: bay.sample_from[k], name: loika_name_of(bay.sample_name[k]),
     sp: bay.sample_sp[k], habit: words[item], item: ['', 'tuft', 'whisker', 'claw'][item],

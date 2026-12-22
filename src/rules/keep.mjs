@@ -15,8 +15,8 @@ import { CR_MAX, ST_TELLS } from '../data/creatures.mjs';
 import {
   KEEP_MAX, KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART, KEEP_WARN, KEEP_PLATE, KEEP_BEAT, KEEP_RESTING, OFFER_NONE,
 } from '../data/ease.mjs';
-import { HAB_NONE } from '../data/habit.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES } from '../data/species.mjs';
+import { HAB_NONE, habit_kind } from '../data/habit.mjs';
+import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { game_here, game_note_add, game_press_start } from '../state/game.mjs';
 import { game_note_top } from '../state/note-say.mjs';
@@ -255,12 +255,11 @@ export function keep_offer(game, lv, places, i) {
   day_spend(game, lv, COST_TAKE);
 }
 
-// A note is written first when she keeps a routine (an Untuva: only while her habit plays), is not hiding, the place is no cave, and her
-// tile is seen and in sight (whatever his hand holds: the fruit stays in it).
+// A note is written first when she keeps a routine (an Untuva or a Peplos: only while her habit plays), is not hiding, the place is no
+// cave, and her tile is seen and in sight (whatever his hand holds: the fruit stays in it).
 function note_allowed(game, lv, i) {
   const place = game_here(game);
-  const flags = SP_FLAGS[place.cr_sp[i]];
-  const notes = (flags & SPF_ROUTINE) !== 0 || ((flags & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND && place.cr_hab[i] !== HAB_NONE);
+  const notes = (SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) !== 0 || (habit_kind(place.cr_sp[i]) === 1 && place.cr_hab[i] !== HAB_NONE);
   if (!notes || place.cr_hide[i] !== 0 || lv.ground === GROUND_CAVE) return 0;
   return seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 1 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
 }

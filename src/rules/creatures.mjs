@@ -21,8 +21,8 @@ import {
   EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_SAY_STIRRED, EASE_SAY_SETTLED, EASE_PRI, EASE_PRI_GONE,
 } from '../data/ease.mjs';
 import { MSG_EASE_SAY } from '../data/codes.mjs';
-import { HAB_NONE } from '../data/habit.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR } from '../data/species.mjs';
+import { HAB_NONE, habit_kind } from '../data/habit.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_UNTUVA } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { game_note_say } from '../state/note-say.mjs';
@@ -33,9 +33,9 @@ import { sites_field } from './sites.mjs';
 import { stand_haunt_free } from './stand.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan } from './cr-step.mjs';
-import { habit_tick, habit_asleep } from './habit.mjs';
+import { habit_tick, habit_asleep, habit_lose, dew_act } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
-import { notice_world_new, notice_world, notice_tick, notice_heard } from './notice.mjs';
+import { notice_world_new, notice_world, notice_tick, notice_heard, notice_threat } from './notice.mjs';
 import { hide_tick } from './dive.mjs';
 import { stir_step } from './stir.mjs';
 import { beat_try, beat_ask_new } from './beat.mjs';
@@ -319,6 +319,18 @@ function creature_trundle(game, level, i, rt) {
   return beat === TRUNDLE_NOT ? 0 : 1;
 }
 
+// The action of a named Peplos whose habit has it (rules/dew.mjs): a step of his that reaches her loses the habit before it plays, and she
+// looks up as any other does. Returns 1 when her habit has the action.
+function creature_dew(game, level, i, rt) {
+  if (game_here(game).cr_hab[i] !== HAB_NONE && notice_threat(game, i, WORLD) === 1) habit_lose(game, i);
+  return dew_act(game, level, i, rt, WORLD);
+}
+
+// The action of a kind that plays a habit of its own: an Untuva's trundle before each walk of her round, a Peplos's dew at her place.
+function creature_habit(game, level, i, rt) {
+  return game_here(game).cr_sp[i] === SP_UNTUVA ? creature_trundle(game, level, i, rt) : creature_dew(game, level, i, rt);
+}
+
 // One action of her walk to the tile beside bush `slot`: a tile every ROUND_PACE_EVERY actions, waiting where she is when none is free.
 function round_walk(game, level, i, slot) {
   const place = game_here(game);
@@ -399,8 +411,8 @@ function creature_act(game, level, i, rt, step) {
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) !== 0) {
     creature_hears(game, level, i, rt, step);
     if (creature_action_taken(game, level, i, rt, step.turned)) return;
-  } else if ((SP_FLAGS[game_here(game).cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND && creature_trundle(game, level, i, rt) === 1) {
-    return;   // an Untuva trundles to her bush before each walk of her round
+  } else if (habit_kind(game_here(game).cr_sp[i]) === 1 && creature_habit(game, level, i, rt) === 1) {
+    return;
   }
   if (moment_finish(game, level, i) === 1 || notice_tick(game, level, i, WORLD, rt) === 1) return;
   if (shelter_huddle(game, level, i, WORLD) === 1) return;
