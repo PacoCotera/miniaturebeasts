@@ -1,8 +1,8 @@
 // A closed way in's line (parity D3). The reference's openingKind, lineCells, blockLine and applyLines (index.html:2630-2666 of the pinned
 // page), in whole numbers. A way in the bake calls closed (ways[i] 0) turns the tiles of its gap, LINE_DEPTH deep from the page's edge, to
 // rock; a way past the Probe's range blocks nothing (the step across is the refusal), and neither does a side that is off the map toward
-// a region; a side off the map with none beyond it is closed whatever the range (crossReason's order). A bush or slab under a line
-// tile waits out of the place's lists while the line stands. Done for the place he enters (rules/expedition.mjs arrive) and the place he stands in at load (rules/resume.mjs); the other
+// a region; a side off the map with none beyond it is closed whatever the range (crossReason's order). A bush or slab under a
+// line tile waits out of the place's lists while the line stands. Done for the place he enters (rules/expedition.mjs arrive) and the place he stands in at load (rules/resume.mjs); the other
 // places keep the line of their last visit, as the page's cached layouts do.
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
