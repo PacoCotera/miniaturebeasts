@@ -25,7 +25,6 @@ const row_at = (rec, cell, y) => {
   for (let i = 0; i < rec.tile_count; i++) if (rec.tile_cell[i] === cell) return rec.tile_rows[i * ROWS_MAX + y]; return -1;
 };
 const unlisted = (out) => out.dropped.filter((drop) => !drop.listed).map((drop) => drop.field);
-
 // ---- part 1: synthetic saves ----
 test('a v10 save between expeditions converts, with its seen rows and cell flags', () => {
   const out = conv(fix_v10_idle());
