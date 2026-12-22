@@ -120,7 +120,7 @@ export const CREATURE_ROW_HOP = 3;
 export const CREATURE_ROW_N = 4;
 // The kinds drawn from game frames, the idle's four and the walk's six at the start of the row: a bit of the mask for each kind number, the
 // Loika (0), the Tuikis (1), the Untuva (2), the Azkon (6) and the Rupar (7); the store's tests hold the mask to the pack's rows.
-export const CREATURE_GAME_KINDS = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 6) | (1 << 7) | (1 << 11);
+export const CREATURE_GAME_KINDS = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 6) | (1 << 7) | (1 << 11) | (1 << 16);
 // Where the fruit bubble sits for a kind drawn from game frames: the pixel of her mouth in her 32 x 32 picture facing right (mirrored
 // across 31 for one facing left); the bubble is centred on it. -1 for a kind with no mouth point: the bubble stays over her.
 export const CREATURE_MOUTH_X = Int8Array.from([27, -1, 26, -1, -1, -1, -1, -1]);
@@ -128,7 +128,7 @@ export const CREATURE_MOUTH_Y = Int8Array.from([20, -1, 22, -1, -1, -1, -1, -1])
 // The rows table has a row for each kind number up to the highest the pack holds (the Rupar's 7); a kind with no pictures has a row of
 // zeros (no frames, no mini). Every reader of the rows goes through creature_row_get: the number in column `column` of kind `kind`'s row,
 // and 0 for a kind past the table.
-export const CREATURE_ROWS = 12;
+export const CREATURE_ROWS = 17;
 export function creature_row_get(rows, kind, column) {
   return kind < CREATURE_ROWS ? rows[kind * CREATURE_ROW_N + column] : 0;
 }
@@ -229,11 +229,11 @@ export const STIR_KEPT = -1;   // the stir's anchor of a kind with no routine: t
 // one, CREATURE_MINIS), the tables the page draws them through at dusk and at night, the colours the
 // walk palette lacked (the palette numbers they go at, and the colours as 0xRRGGBB), the first row of the Loika that is drawn (a table
 // of one number), and the four frames of the Loika asleep (the art director's signed game frames, drawn in place of her idle).
-export const CREATURE_MINIS = 6;
+export const CREATURE_MINIS = 7;
 export const CREATURE_CURL_FRAMES = 4;
 export const CREATURE_IDLE_FRAMES = 4;   // the Loika's idle frames, one a beat (the first frames of her row)
 export const CREATURE_WALK_FRAMES = 6;   // and her walk frames after them, one a half step
-export const CREATURE_FRAMES = 60;
+export const CREATURE_FRAMES = 66;
 export const CREATURE_ENTRY_ROWS = 0;
 export const CREATURE_ENTRY_FRAME = 1;
 export const CREATURE_ENTRY_MINI = 51;
@@ -325,7 +325,7 @@ export const CREATURE_DIG_FRAMES = 3;
 // that she sets out for fruit (render/wild-motion.mjs).
 export const CREATURE_ENTRY_UNTUVA_SNIFF = 178;
 export const CREATURE_SNIFF_FRAMES = 1;
-export const CREATURE_ENTRIES = 179;
+export const CREATURE_ENTRIES = 194;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops

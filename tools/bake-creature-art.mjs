@@ -1,25 +1,17 @@
 // Bakes the pictures of the kinds a region holds (data/home-kinds.mjs: Loika, Tuikis, Untuva) and the Azkon's from the reference's own
-// signed tokens (the
-// art desk's: data/tokens.mjs SPECIES_ART idle and mini, STEP_ART step) and saves them as sources of assets/creature/: each frame and
-// mini as a picture in the token's own colours, and the tables as one table source (docs/assets.md, 'A kind comes in'). The pictures are
-// put on the 256-colour palette of assets/walk/palette.json by `tools/art-pack.mjs`: a colour the palette holds exactly keeps its number,
-// a colour it lacks (theirs, and the page's dusk-lit and night colours of them) takes a free number, and nothing is redrawn. One row a
-// kind says where its 32 x 32 frames start, how many it has (1: the idle; 2: the idle and the step), whether it has a 12 x 12 mini and
-// whether its step is drawn 1 px higher.
+// signed tokens (the art desk's: data/tokens.mjs SPECIES_ART idle and mini, STEP_ART step) and saves them as sources of assets/creature/:
+// each frame and mini as a picture in the token's own colours, and the tables as one table source (docs/assets.md, 'A kind comes in'). The
+// pictures are put on the 256-colour palette of assets/walk/palette.json by `tools/art-pack.mjs`: a colour the palette holds exactly keeps
+// its number, a colour it lacks (theirs, and the page's dusk-lit and night colours of them) takes a free number, and nothing is redrawn.
+// One row a kind says where its 32 x 32 frames start, how many it has (1: the idle; 2: the idle and the step), whether it has a 12 x 12
+// mini and whether its step is drawn 1 px higher.
 //   node tools/bake-creature-art.mjs --ref <tree> --beats <folder> --frames <folder> --eat <folder> --poses <folder> --azkon <folder>
 //     --azkon-mini <folder> --untuva <folder> --tuikis <folder> --rupar <folder> --untuva-eat <folder> --untuva-sleep <folder>
 //     --tuikis-eat-sleep <folder> --rupar-eat <folder> --rupar-sleep <folder> --rupar-ground <folder> --rupar-mini <folder>
 //     --azkon-sleep <folder> --azkon-eat <folder> --azkon-planted <folder> --untuva-sniff <folder>
 //   write assets/creature/; add --check to bake again and compare with the files
-// <tree> is the reference's tree, the first <folder> the pixel desk's marks folder of the beats, then the Loika's game frames (idle-0..3,
-// walk-0..5, sleep-0..3 as signed by the art director; tools/credit-runner/runs/loika-game-frames-4/frames/), her eat frames (eat-0..3;
-// loika-eat-frames-1/sel/), her alert (alert-0..1) and shake (shake-0..3) frames (loika-alert-shake-frames-2/sel/), the Azkon's game
-// frames (idle-0..3, walk-0..5; azkon-game-frames-3/frames/), the Untuva's (untuva-game-frames-1/sel/), her eat frames (eat-0..3;
-// untuva-eat-sleep-frames-1/frames/) and curled frames (untuva_curl_0..3; untuva-curl-frames-2/frames-d/), and the Azkon's sleep frames
-// (sleep-0..3; azkon-eat-sleep-frames-1/frames/) and the Tuikis's game frames (idle-0..3, walk-0..5;
-// tuikis-game-frames-3/sel/), her eat (eat-0..3) and sleep (sleep-0..3) frames (tuikis-eat-sleep-frames-1/sel/)
-// and the Rupar's game frames (idle-0..3, walk-0..5; rupar-game-frames-2/sel/), her eat (eat-1, eat-2; rupar-eat-frames-2/frames/),
-// sleep (sleep-0, sleep-1; rupar-eat-sleep-frames-1/frames/) and her mini (mini_rupar; rupar-mini-3/), all signed the same way.
+// <tree> is the reference's tree, the first <folder> the pixel desk's marks folder of the beats; each other <folder> holds one kind's
+// signed game frames, kept byte for byte (the Loika's are listed below, the others' in tools/bake-<kind>-frames.mjs).
 // It ends with a line when the numbers the colours take are not the `kinds` range of the palette's source: move them there.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -29,7 +21,7 @@ import { free_slots, range_numbers } from '../parity/palette-free.mjs';
 import { table_read, picture_read, sources_write } from './art-source.mjs';
 import { png_decode } from './png.mjs';
 import { HOME_KINDS } from '../src/data/home-kinds.mjs';
-import { SP_TUIKIS, SP_AZKON, SP_UNTUVA, SP_RUPAR, SP_PEPLOS } from '../src/data/species.mjs';
+import { SP_TUIKIS, SP_AZKON, SP_UNTUVA, SP_RUPAR, SP_PEPLOS, SP_WICKLE } from '../src/data/species.mjs';
 import { CREATURE_ROWS } from '../src/data/creatures.mjs';
 import { grade, GRADES } from '../parity/bake-day-light.mjs';
 import {
@@ -41,6 +33,7 @@ import {
   RUPAR_GROUND_FOLDER as GROUND_AT, ground_read,
 } from './bake-rupar-frames.mjs';
 import { peplos_load } from './bake-peplos-frames.mjs';
+import { wickle_load } from './bake-wickle-frames.mjs';
 import {
   AZKON_FRAMES, AZKON_FOLDER, AZKON_MINI, AZKON_MINI_FOLDER, AZKON_SLEEP_FRAMES, AZKON_SLEEP_FOLDER, AZKON_EAT_FRAMES, AZKON_EAT_FOLDER,
   UNTUVA_FRAMES, UNTUVA_FOLDER, UNTUVA_FLINCH_FRAMES, UNTUVA_FLINCH_FOLDER, UNTUVA_SNIFF_FRAMES, UNTUVA_SNIFF_FOLDER,
@@ -51,7 +44,7 @@ const SIZE = 32, MINI_SIZE = 12;
 const options = {
   ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', azkon_mini: '', untuva: '', tuikis: '', tuikis_eat_sleep: '',
   tuikis_drink: '', tuikis_flee: '', flee: '', rupar: '', rupar_eat: '', rupar_sleep: '', rupar_ground: '', rupar_mini: '', peplos: '',
-  peplos_shadow: '', untuva_flinch: '', untuva_sniff: '', untuva_eat: '', untuva_sleep: '', azkon_sleep: '', azkon_eat: '',
+  wickle: '', peplos_shadow: '', untuva_flinch: '', untuva_sniff: '', untuva_eat: '', untuva_sleep: '', azkon_sleep: '', azkon_eat: '',
   azkon_planted: '', check: false,
 };
 for (let i = 2; i < process.argv.length; i++) {
@@ -68,6 +61,7 @@ if (Object.entries(options).some(([name, value]) => name !== 'check' && !value))
     + '--tuikis-flee <the Tuikis\'s flee frames folder> --rupar <the Rupar\'s game frames folder> '
     + '--rupar-eat <her eat folder> --rupar-sleep <her sleep folder> --rupar-ground <her ground folder> --rupar-mini <her mini folder> '
     + '--peplos <the Peplos\'s frames and mini folder> --peplos-shadow <her shadow folder> '
+    + '--wickle <the Wickle\'s frames and mini folder> '
     + '--untuva-flinch <her flinch frame folder> --untuva-sniff <her sniff frame folder> --untuva-eat <her eat frames folder> '
     + '--untuva-sleep <her sleep frames folder> --azkon-sleep <the Azkon\'s sleep frames folder> '
     + '--azkon-planted <her planted frames folder> and --azkon-eat <her eat frames folder> are needed');
@@ -97,7 +91,7 @@ const rgb_of = (token) => token.rgb.map(packed);
 // idle picture itself (checked), so it is not kept.
 const hoppers = JSON.parse(page.run('JSON.stringify(HOPPER_SP)'));
 // The kinds the pack holds: every kind a baked land holds (the home region's, the Tuikis and the Azkon of the Cliffs), in the pack's order.
-const kinds = [...new Set([...HOME_KINDS, SP_TUIKIS, SP_AZKON])].sort((lo, hi) => lo - hi).map((sp) => {
+const kinds = [...new Set([...HOME_KINDS, SP_TUIKIS, SP_AZKON, SP_WICKLE])].sort((lo, hi) => lo - hi).map((sp) => {
   const idle = token(`creatureArt(${sp}, 'idle', 0, 1, false, false)`, SIZE);
   const steps = page.run(`!!stepFrames(STEP_ART[${sp}], false)`) === true;
   const frames = [idle];
@@ -162,7 +156,7 @@ const azkon_kind = kinds.find((k) => k.sp === SP_AZKON);
 const untuva_kind = kinds.find((k) => k.sp === SP_UNTUVA);
 const tuikis_kind = kinds.find((k) => k.sp === SP_TUIKIS);
 const rupar_kind = kinds.find((k) => k.sp === SP_RUPAR);
-const peplos_kind = kinds.find((k) => k.sp === SP_PEPLOS);
+const [peplos_kind, wickle_kind] = [SP_PEPLOS, SP_WICKLE].map((sp) => kinds.find((k) => k.sp === sp));
 // A signed frame as the pictures of the pack take it: the file read from `folder`, its sha256 the signed one, 32 x 32, whole pixels, and
 // every colour one of the kind's own token (`own`: the page's token of its idle, whose colours' page numbers the frame takes; the dusk
 // and night tables are the page's).
@@ -197,6 +191,7 @@ const rupar_sleep_files = RUPAR_SLEEP_FRAMES.map((frame) => game_file(frame, opt
 // The Peplos's pictures, mini and shadow (tools/bake-peplos-frames.mjs): her colours are her signed frames' own.
 const use = { game_file, packed, own: peplos_kind.frames[0], mini_size: MINI_SIZE, ext: EXT };
 const peplos = peplos_load(options.peplos, options.peplos_shadow, use);
+const wickle = wickle_load(options.wickle, { ...use, own: wickle_kind.frames[0] });
 const untuva_flinch_files = UNTUVA_FLINCH_FRAMES.map((frame) => game_file(frame, options.untuva_flinch, untuva_kind.frames[0]));
 const untuva_sniff_files = UNTUVA_SNIFF_FRAMES.map((frame) => game_file(frame, options.untuva_sniff, untuva_kind.frames[0]));
 const untuva_eat_files = UNTUVA_EAT_FRAMES.map((frame) => game_file(frame, options.untuva_eat, untuva_kind.frames[0]));
@@ -224,7 +219,7 @@ rupar_kind.mini = { ...rupar_kind.mini, rgb: Array.from({ length: MINI_SIZE * MI
   if (pixel[3] !== 255 || !rupar_own.has(packed(pixel))) throw new Error('her signed mini has a pixel that is not one of her own colours');
   return pixel.slice(0, 3);
 }) };
-peplos_kind.mini = { ...peplos_kind.mini, rgb: peplos.mini_rgb };
+peplos_kind.mini = { ...peplos_kind.mini, rgb: peplos.mini_rgb }; wickle_kind.mini = { ...wickle_kind.mini, rgb: wickle.mini_rgb };
 const game_of = (prefix) => game_files.filter((frame) => frame.name.startsWith(prefix));
 const azkon_of = (prefix) => azkon_files.filter((frame) => frame.name.startsWith(prefix));
 loika_kind.frames = [...game_of('idle-'), ...game_of('walk-')].map((frame) => frame.token);
@@ -232,6 +227,7 @@ untuva_kind.frames = untuva_files.map((frame) => frame.token);
 tuikis_kind.frames = tuikis_files.map((frame) => frame.token);
 rupar_kind.frames = rupar_files.map((frame) => frame.token);
 peplos_kind.frames = peplos.frames.map((frame) => frame.token);
+wickle_kind.frames = wickle.frames.map((frame) => frame.token);
 azkon_kind.frames = [...azkon_of('idle-'), ...azkon_of('walk-')].map((frame) => frame.token);
 const curls = game_of('sleep-').map((frame) => frame.token);
 const curl_files = game_of('sleep-');
@@ -306,7 +302,8 @@ const page_colours = JSON.parse(page.run('JSON.stringify({ rgb: RGB.map((c) => c
 // and take what is left, so no colour of a home kind moves when she comes in. Her day colours and her mini are the palette's exactly.
 const colours_of = (tokens) => new Set(tokens.flatMap((token) => rgb_of(token)).filter((k) => k >= 0));
 // The Peplos's day colours take numbers as the minis' do; her dusk and her night take the nearest the palette holds, as the Azkon's.
-const own = colours_of(walk_tokens.filter((token) => !azkon_kind.frames.includes(token) && !peplos_kind.frames.includes(token)));
+const own = colours_of(walk_tokens.filter((token) => !azkon_kind.frames.includes(token) && !peplos_kind.frames.includes(token)
+  && !wickle_kind.frames.includes(token)));
 const azkon_own = colours_of(azkon_kind.frames);
 // A colour of the reference's: the page's dusk-lit colour of it. The Peplos's own are the page's function of the colour (duskLitRgb).
 const amber_dark = JSON.parse(page.run('JSON.stringify(RGB[DARK[C.amber]])'));
@@ -324,7 +321,7 @@ const nearest_held = (k) => [...exact].reduce((best, entry) => (distance(k, entr
 const dusk_held = (k) => (exact.has(dusk_of(k)) ? dusk_of(k) : nearest_held(dusk_of(k)));
 const minied = kinds;
 const base = new Set([...own, ...[...own].map(dusk_of), ...minied.flatMap((k) => rgb_of(k.mini)).filter((packed) => packed >= 0),
-  ...peplos.colours.keys()]);
+  ...peplos.colours.keys(), ...wickle.colours.keys()]);
 // The colours of theirs the palette lacks go to palette numbers nothing can draw and the explorer has not taken (the palette source's
 // ranges `kinds` and `free`: free_slots), so they are the signed file's exactly, and the dusk is the page's exactly.
 // They are written with the pictures and put on the palette when it loads: { index, colour }.
@@ -356,9 +353,10 @@ const night_lacking = [...own].map(night_graded).filter((k) => !exact.has(k) && 
 const night_taken = new Set([...new Set(night_lacking)].sort((x, y) => y - x).slice(0, Math.max(room, 0)));
 // The Untuva's frill and its shade keep a rose and a brown at night: two colours the palette already holds (art 12-11), the night grade
 // would send them to blue-grey and the curled frill is lost. Nothing new on the palette.
+// The Wickle's plume tip (f2671b, only hers) keeps a dim warm 965340, on the palette already (art 12-22).
 // The Tuikis's lit tail ball (gold ffd441, only hers and her mini's) keeps one dim warm amber, an ember, instead of the slate (art 12-13):
 // b36f3c is on the palette already (number 63). Its shade d89b14 is the Azkon's too, so it keeps the night grade.
-const NIGHT_HELD = new Map([[0xff80c0, 0x6b1e33], [0xc3387e, 0x4b3023], [0xffd441, 0xb36f3c], [0x954625, 0x7b473c]]);
+const NIGHT_HELD = new Map([[0xff80c0, 0x6b1e33], [0xc3387e, 0x4b3023], [0xffd441, 0xb36f3c], [0x954625, 0x7b473c], [0xf2671b, 0x965340]]);
 function night_of(k) {
   if (NIGHT_HELD.has(k)) return NIGHT_HELD.get(k);
   const graded = night_graded(k);
@@ -389,7 +387,7 @@ let first = 0;
 const rows = Array.from({ length: CREATURE_ROWS }, (_, sp) => {
   const index = kinds.findIndex((k) => k.sp === sp);
   if (index < 0) return { first: 0, frames: 0, mini: 0, hop: 0 };
-  const hops = ![rupar_kind, peplos_kind].includes(kinds[index]);
+  const hops = ![rupar_kind, peplos_kind, wickle_kind].includes(kinds[index]);
   const row = { first, frames: kinds[index].frames.length, mini: index + 1, hop: hops ? kinds[index].hop : 0 };
   first += row.frames;
   return row;
@@ -415,9 +413,10 @@ function rgba_of(token) {
 
 // The frames, then the minis, in the order of the pack's entries: a kind's idle, its step where it has one; then each kind's mini.
 const kind_frames = (k) => k.frames.map((token, i) => ({ name: k.name + (i === 0 ? '_idle' : '_step'), token }));
-const own_frames = [loika_kind, untuva_kind, tuikis_kind, rupar_kind, peplos_kind, azkon_kind];
+const own_frames = [loika_kind, untuva_kind, tuikis_kind, rupar_kind, peplos_kind, wickle_kind, azkon_kind];
 const pictures = [...kinds.filter((k) => !own_frames.includes(k)).flatMap(kind_frames),
-  ...kinds.filter((k) => ![azkon_kind, rupar_kind, peplos_kind].includes(k)).map((k) => ({ name: 'mini_' + k.name, token: k.mini }))];
+  ...kinds.filter((k) => ![azkon_kind, rupar_kind, peplos_kind, wickle_kind].includes(k))
+    .map((k) => ({ name: 'mini_' + k.name, token: k.mini }))];
 const made = pictures.map(({ name, token }) => ({
   row: { name: 'creature/' + name, ...PICTURE_SOURCE }, picture: { width: token.w, height: token.h, data: rgba_of(token) },
 }));
@@ -440,6 +439,7 @@ const curl_made = [
   game_row({ ...AZKON_MINI, bytes: azkon_mini_bytes }, 'mini_azkon', AZKON_MINI_FOLDER),
   game_row({ ...RUPAR_MINI, bytes: rupar_mini_bytes }, 'mini_rupar', RUPAR_MINI_FOLDER),
   ...peplos.rows(game_row),
+  ...wickle.rows(game_row),
   ...curl_files.map((frame, i) => game_row(frame, 'loika_curl_' + i, GAME_FOLDER)),
   ...saddled_files.map((one) => ({ row: signed_row('loika_' + one.name, one.path, one.sign), bytes: one.bytes, file: one.file })),
   ...beat_files.map((one) => ({

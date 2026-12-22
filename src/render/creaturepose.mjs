@@ -1,7 +1,8 @@
 // Which baked picture a wild creature shows (world.mjs draws it): the Loika's, Untuva's, Tuikis's and Rupar's own eat and curled
 // frames, and the Azkon's curled frames.
-import { SP_LOIKA, SP_AZKON, SP_UNTUVA, SP_TUIKIS, SP_RUPAR, SP_PEPLOS } from '../data/species.mjs';
+import { SP_LOIKA, SP_AZKON, SP_UNTUVA, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_WICKLE } from '../data/species.mjs';
 import { eat_vector, near_dx, near_dy, WILD_EAT_FRUIT_DROP } from './eat-fruit.mjs';
+import { wickle_drop } from './wild-motion.mjs';
 import { game_here } from '../state/game.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 import { wl_sprite_table } from './weather.mjs';
@@ -17,8 +18,11 @@ function eat_art(art, kind) {
   return kind === SP_TUIKIS ? art.creature_tuikis_eat : art.creature_eat;
 }
 
-// The drink frames of a kind: the Peplos's or the Tuikis's.
-const drink_art = (art, kind) => (kind === SP_PEPLOS ? art.creature_peplos_drink : art.creature_tuikis_drink);
+// The drink frames of a kind: the Peplos's, the Wickle's or the Tuikis's.
+function drink_art(art, kind) {
+  if (kind === SP_WICKLE) return art.creature_wickle_drink;
+  return kind === SP_PEPLOS ? art.creature_peplos_drink : art.creature_tuikis_drink;
+}
 
 // The picture of a pose that is not the step frame: drink (the Tuikis's or the Peplos's at a dew cup), settled (the Peplos), eat,
 // alert, shake, else the frame itself.
@@ -36,7 +40,7 @@ export function pose_or(art, pose, frame, kind) {
 // Does the kind have curled frames of its own (the others fall to the Loika's in curl_art, which is wrong for a partner)?
 export function curl_own(kind) {
   return kind === SP_LOIKA || kind === SP_AZKON || kind === SP_TUIKIS || kind === SP_UNTUVA || kind === SP_RUPAR
-    || kind === SP_PEPLOS ? 1 : 0;
+    || kind === SP_PEPLOS || kind === SP_WICKLE ? 1 : 0;
 }
 
 // The curled frames of a sleeper: the saddled one's, the Untuva's, the Azkon's, the Tuikis's, the Rupar's or the Loika's.
@@ -46,17 +50,20 @@ export function curl_art(art, kind, saddled) {
   if (kind === SP_TUIKIS) return art.creature_tuikis_curl;
   if (kind === SP_RUPAR) return art.creature_rupar_curl;
   if (kind === SP_PEPLOS) return art.creature_peplos_curl;
+  if (kind === SP_WICKLE) return art.creature_wickle_curl;
   return kind === SP_UNTUVA ? art.creature_untuva_curl : art.creature_curl;
 }
 
-// Where a Tuikis drinking or an Azkon eating fruit is drawn from her tile. The drinker goes toward her cup (cr_fid keeps its place in
+// Where a Tuikis drinking or an Azkon eating fruit is drawn from her tile (and a Wickle in tall grass, lower: her drink frames stand
+// nearer the cup already, so she is not leaned). The drinker goes toward her cup (cr_fid keeps its place in
 // the level's list): her `lean` (0 to 1) of WILD_DRINK_LEAN_X pixels east or west, else of WILD_DRINK_LEAN_Y pixels north or south.
 // The eater goes by the vector from her mouth to her fruit (eat-fruit.mjs). Only what is drawn moves, never her
 // tile. Returns { x, y } (the same object each time).
 const leaned = { x: 0, y: 0 };
 export function drink_lean(lv, pl, i, pose) {
   leaned.x = 0;
-  leaned.y = 0;
+  leaned.y = wickle_drop(lv, pl, i, pose);
+  if (pl.cr_sp[i] === SP_WICKLE) return leaned;
   if (pose.eat >= 0 && pose.lean > 0) {   // an Azkon eating fruit beside her (eat-fruit.mjs)
     eat_vector(pose.face, pose.side, leaned);
     leaned.x = Math.round(leaned.x * pose.lean);

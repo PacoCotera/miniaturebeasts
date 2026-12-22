@@ -6,6 +6,7 @@ import { creatureart_load } from './creatureart.mjs';
 import { walkart_load } from './walkart.mjs';
 import { png_decode } from '../../tools/png.mjs';
 import { PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
+import { SP_WICKLE } from '../data/species.mjs';
 import { undrawn_slots } from '../../parity/palette-free.mjs';
 import {
   CREATURE_FRAMES, CREATURE_ROWS, CREATURE_MINIS, CREATURE_ROW_N, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_MINI,
@@ -93,12 +94,12 @@ test('the 17 beats are 17 different pictures', () => {
   assert.equal(seen.size, CREATURE_BEATS);
 });
 
-test('the rows: the Loika, the Tuikis, the Untuva, the Azkon, the Rupar and the Peplos have ten game frames; kinds 3 to 5 none', () => {
+test('the rows: the Loika, the Tuikis, the Untuva, the Azkon, the Rupar and the Peplos have ten game frames, the Wickle six; kinds 3 to 5 none', () => {
   const rows = Array.from(creatureart_load(pack, new Uint8Array(768)).art.rows);
   assert.equal(rows.length, CREATURE_ROWS * CREATURE_ROW_N);
   // first frame, frames, 1 + the mini's place (0: none), hop, by kind number
   assert.deepEqual(rows, [0, 10, 1, 1, 10, 10, 2, 1, 20, 10, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 10, 4, 0, 40, 10, 5, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50, 10, 6, 0]);
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50, 10, 6, 0, ...new Array(16).fill(0), 60, 6, 7, 0]);
 });
 
 test('a kind\'s row is found by its number: kinds 0, 1, 2, 6, 7 and 11 have their frames, kinds 3 to 5 and past the table none', () => {
@@ -110,10 +111,11 @@ test('a kind\'s row is found by its number: kinds 0, 1, 2, 6, 7 and 11 have thei
   for (const kind of [3, 4, 5, 8, 19]) assert.equal(creature_row_get(rows, kind, CREATURE_ROW_FRAMES), 0, 'kind ' + kind);
 });
 
-test('the kinds drawn from game frames are the kinds whose row holds idle four and walk six', () => {
+test('the kinds drawn from game frames are the kinds whose row holds idle four and walk six (the Wickle: walk two, her two feet)', () => {
   const rows = creatureart_load(pack, new Uint8Array(768)).art.rows;
   for (let kind = 0; kind < CREATURE_ROWS; kind++) {
-    const whole = creature_row_get(rows, kind, CREATURE_ROW_FRAMES) === CREATURE_IDLE_FRAMES + CREATURE_WALK_FRAMES;
+    const walk = kind === SP_WICKLE ? 2 : CREATURE_WALK_FRAMES;
+    const whole = creature_row_get(rows, kind, CREATURE_ROW_FRAMES) === CREATURE_IDLE_FRAMES + walk;
     assert.equal(((CREATURE_GAME_KINDS >> kind) & 1) === 1, whole, 'kind ' + kind);
   }
 });
@@ -147,9 +149,9 @@ test('the Rupar has four idle and six walk frames of her own (the idle a breath 
   assert.equal(key(mine[1]), key(mine[2]));
   assert.equal(new Set(mine.slice(CREATURE_IDLE_FRAMES).map(key)).size, CREATURE_WALK_FRAMES);
   assert.equal(creature_row_get(art.rows, 7, CREATURE_ROW_MINI), 5);
-  assert.equal(art.minis.length, 6);
+  assert.equal(art.minis.length, 7);
   assert.ok(art.minis[4].some((number) => number !== 0));
-  assert.equal(new Set(art.minis.map(key)).size, 6);
+  assert.equal(new Set(art.minis.map(key)).size, 7);
 });
 
 test('the Rupar eats in four frames (idle, eat, eat, eat) and sleeps in four (a loop of two), her own pictures', () => {
@@ -192,11 +194,26 @@ test('a row that does not meet the frames of the file is refused', () => {
   assert.equal(creatureart_load(bad, new Uint8Array(768)).err, PACK_ERR_PICTURE);
 });
 
-test('the Azkon mini is the fourth of five minis, a picture of her own that the rows table reaches', () => {
+test('the Azkon mini is the fourth of seven minis, a picture of her own that the rows table reaches', () => {
   const art = creatureart_load(pack, new Uint8Array(768)).art;
-  assert.equal(art.minis.length, 6);
+  assert.equal(art.minis.length, 7);
   assert.equal(creature_row_get(art.rows, 6, CREATURE_ROW_MINI), 4);
   const key = (pic) => Array.from(pic).join();
-  assert.equal(new Set(art.minis.map(key)).size, 6);
+  assert.equal(new Set(art.minis.map(key)).size, 7);
   assert.ok(art.minis[3].some((number) => number !== 0));
+});
+
+test('the Wickle has four idle frames and her two feet, a mini, a gaze, a drink and an asleep of her own', () => {
+  const art = creatureart_load(pack, new Uint8Array(768)).art;
+  const key = (pic) => Array.from(pic).join();
+  const mine = art.frames.slice(60, 66);
+  assert.equal(creature_row_get(art.rows, SP_WICKLE, CREATURE_ROW_MINI), 7);
+  assert.equal(new Set(mine.map(key)).size, 6);   // four idle beats and two feet, all different pictures
+  assert.ok(art.minis[6].some((number) => number !== 0));
+  assert.equal(art.wickle_drink.length, 3);
+  assert.equal(art.wickle_gaze.length, 3);
+  assert.equal(new Set([...mine, ...art.wickle_gaze, ...art.wickle_drink, ...art.wickle_curl].map(key)).size, 6 + 3 + 3 + 2);
+  assert.equal(key(art.wickle_curl[0]), key(art.wickle_curl[3]));   // asleep 0, 1, 1, 0: two pictures
+  assert.equal(key(art.wickle_curl[1]), key(art.wickle_curl[2]));
+  assert.notEqual(key(art.wickle_curl[0]), key(art.wickle_curl[1]));
 });

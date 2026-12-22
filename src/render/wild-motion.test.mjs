@@ -2,7 +2,7 @@
 // Run: node --test src/render/wild-motion.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { wild_motion, wild_steps, MOTION_STILL, MOTION_BOB, MOTION_SHAKE } from './wild-motion.mjs';
+import { wild_motion, wild_steps, wickle_drop, drinking_of, MOTION_STILL, MOTION_BOB, MOTION_SHAKE } from './wild-motion.mjs';
 import { fx_new, wild_sync, wild_pose, wild_beat } from './fx.mjs';
 import { game_new, game_here, game_set_cell } from '../state/game.mjs';
 import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
@@ -10,10 +10,11 @@ import { game_cr_state, game_cr_calm, game_cr_move } from '../state/creature-tur
 import { game_cr_hab_start } from '../state/creature-routine.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import {
-  ST_IDLE, ST_ALERT, ST_FLEE, ST_EAT, ST_FULL, ST_SHAKE, ST_GLOW, ST_WATCH, ST_HUDDLE, ST_CURL, ST_SEEK,
+  ST_IDLE, ST_ALERT, ST_FLEE, ST_EAT, ST_FULL, ST_SHAKE, ST_GLOW, ST_WATCH, ST_HUDDLE, ST_CURL, ST_SEEK, ST_HIDDEN, FAM_SWEEPS,
 } from '../data/creatures.mjs';
+import { TILE, APRON, T_TALL } from '../data/walk.mjs';
 import { HAB_SHAKE, HAB_CALM, HAB_SLEEP } from '../data/habit.mjs';
-import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON } from '../data/species.mjs';
+import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON, SP_WICKLE } from '../data/species.mjs';
 import { strike_ps_set, strike_ps_clear } from '../state/strike.mjs';
 import { WILD_FLINCH_MS, WILD_PLANTED_MS } from '../data/effects.mjs';
 
@@ -191,4 +192,21 @@ test('an Azkon planted in rain (huddle) shows her setting frame, then holds her 
   assert.equal(frame(1000 + WILD_PLANTED_MS), 1);
   assert.equal(frame(30000), 1);
   assert.equal(frame(1000, 0), 1);
+});
+
+test('a Wickle in tall grass (the ground or a grass prop) is drawn 4 px lower, 12 while she hides; elsewhere and any other kind, none', () => {
+  const lv = { grid: { width: 6, height: 6, tiles: new Uint8Array(36) }, cw: { prop_n: 1, prop_x: [3], prop_y: [2], prop_fam: [FAM_SWEEPS] } };
+  lv.grid.tiles[4 * 6 + 1] = T_TALL;
+  const at = (sp, x, y, st) => {
+    const { i, pl } = one(sp, st);
+    return wickle_drop(lv, pl, i, { x: (x + APRON) * TILE + 3, y: (y + APRON) * TILE });
+  };
+  assert.deepEqual([at(SP_WICKLE, 1, 4, ST_IDLE), at(SP_WICKLE, 3, 2, ST_IDLE), at(SP_WICKLE, 0, 0, ST_IDLE)], [4, 4, 0]);
+  assert.equal(at(SP_WICKLE, 1, 4, ST_HIDDEN), 12);
+  assert.equal(at(SP_LOIKA, 1, 4, ST_IDLE), 0);
+});
+
+test('a Wickle at a dew cup drinks, as the Tuikis and the Peplos do', () => {
+  assert.ok(drinking_of(one(SP_WICKLE, ST_EAT).pl, 0));
+  assert.ok(!drinking_of(one(SP_WICKLE, ST_IDLE).pl, 0));
 });
