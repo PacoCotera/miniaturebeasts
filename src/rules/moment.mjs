@@ -13,7 +13,9 @@ import {
   MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, MOMENT_DATA, SHED_MAX, SHED_BOND_BELOW, NAP_T, TILE_KEY,
 } from '../data/creatures.mjs';
 import { MAT_D, IDK_MEAL, HOW_GROUND, WORLD_POD_MAX, GS_NONE } from '../data/hold.mjs';
-import { SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, SPF_PLACES, SP_AZKON, MOMENT_CALM, MOMENT_WARM, sp_naps } from '../data/species.mjs';
+import {
+  SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, SPF_PLACES, SP_AZKON, MOMENT_CALM, MOMENT_WARM, sp_naps,
+} from '../data/species.mjs';
 import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED, MSG_NAP, MSG_NAP_POD, MSG_NAP_WOKEN, MSG_NAP_STRUCK } from '../data/codes.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
