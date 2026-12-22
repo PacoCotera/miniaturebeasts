@@ -16,7 +16,8 @@ import { piece_bgra } from './piece.mjs';
 // 4 bytes (blue, green, red, alpha) for each; icon[PROBE_ICON_*] the menus' icons, each { width, height, dx, dy, pixels } (the last three
 // are the sealed screen's menu rows); paw the paw of a row of "where she keeps", 18 x 18 in the same form; haunt the haunt card's six
 // place pictures, 52 x 52 as { width, height, bgra }, by the haunt's kind less 1;
-// her_untuva an Untuva's page picture, 96 x 88 in the same form; her_tuikis a Tuikis's; her_peplos a Peplos's; her_rupar a Rupar's; her_azkon an Azkon's.
+// her_untuva an Untuva's page picture, 96 x 88 in the same form; her_tuikis a Tuikis's; her_peplos a Peplos's;
+// her_rupar a Rupar's; her_azkon an Azkon's.
 export function probeart_load(bytes) {
   const out = {
     err: PACK_OK, widths: new Int32Array(PIECE_COUNT), heights: new Int32Array(PIECE_COUNT), bgra: [], icon: [], paw: null, haunt: [],

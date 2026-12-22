@@ -39,34 +39,44 @@ const NEST_LEAST = 3;
 const GATE_EXTRA = 2;
 const CAVE_CREATURES = 4;
 
-function kind_put(K, sp, hab, nest, apart, share) {
-  K.sp[K.n] = sp;
-  K.hab[K.n] = hab;
-  K.nest[K.n] = nest;
-  K.apart[K.n] = apart;
-  K.share[K.n] = share;
-  K.n++;
+// The home region's list: one place in it for each home kind (data/home-kinds.mjs).
+function home_kinds_put(kinds) {
+  for (let row = 0; row < HOME_KINDS.length; row++) {
+    const at = kinds.n++;
+    kinds.sp[at] = HOME_KINDS[row];
+    kinds.hab[at] = HOME_KIND_LANDS[row];
+    kinds.nest[at] = LIFE_NEST[HOME_KINDS[row]];
+    kinds.apart[at] = HOME_KIND_APART[row];
+    kinds.share[at] = HOME_KIND_SHARE[row];
+  }
+}
+
+// A biome's own list, from the version's table: every kind takes all of its places.
+function biome_kinds_put(biome, version, kinds) {
+  const rows = version >= LIFE_V3 ? LIFE_BIOME_KINDS_V3 : LIFE_BIOME_KINDS_OLD;
+  for (let row = 0; row < KPB; row++) {
+    const sp = rows[biome * KPB + row];
+    if (sp === LIFE_NONE) continue;
+    const at = kinds.n++;
+    kinds.sp[at] = sp;
+    kinds.hab[at] = sp === 0 && version >= LIFE_V3 ? LIFE_LOIKA_LANDS : LIFE_FAMILY_LANDS[sp];
+    kinds.nest[at] = LIFE_NEST[sp];
+    kinds.apart[at] = 0;
+    kinds.share[at] = 100;
+  }
 }
 
 export function land_life_kinds(biome, home, v, K) {
   K.n = 0;
-  if (home) {
-    for (let j = 0; j < HOME_KINDS.length; j++) {
-      kind_put(K, HOME_KINDS[j], HOME_KIND_LANDS[j], LIFE_NEST[HOME_KINDS[j]], HOME_KIND_APART[j], HOME_KIND_SHARE[j]);
-    }
-    return;
-  }
-  const rows = v >= LIFE_V3 ? LIFE_BIOME_KINDS_V3 : LIFE_BIOME_KINDS_OLD;
-  for (let j = 0; j < KPB; j++) {
-    const sp = rows[biome * KPB + j];
-    if (sp === LIFE_NONE) continue;
-    kind_put(K, sp, sp === 0 && v >= LIFE_V3 ? LIFE_LOIKA_LANDS : LIFE_FAMILY_LANDS[sp], LIFE_NEST[sp], 0, 100);
-  }
+  if (home) home_kinds_put(K);
+  else biome_kinds_put(biome, v, K);
 }
 
 // The record land_life_kinds writes, made once.
 export function land_kinds_new() {
-  return { n: 0, sp: new Int8Array(KPB), hab: new Uint8Array(KPB), nest: new Uint8Array(KPB), apart: new Uint8Array(KPB), share: new Uint8Array(KPB) };
+  return {
+    n: 0, sp: new Int8Array(KPB), hab: new Uint8Array(KPB), nest: new Uint8Array(KPB), apart: new Uint8Array(KPB), share: new Uint8Array(KPB),
+  };
 }
 
 export function land_life_new() {

@@ -89,7 +89,8 @@ test('the Rupar lives on meadow, pond and rock only, never on or beside a start 
   for (let cell = 0; cell < life.count.length / KPB; cell++) {
     const count = life.count[cell * KPB + 3];
     if (count === 0) continue;
-    assert.ok(home.land[cell] === L_MEADOW || home.land[cell] === L_POND || home.land[cell] === L_ROCK, 'cell ' + cell + ' is meadow, pond or rock');
+    const ground = home.land[cell];
+    assert.ok(ground === L_MEADOW || ground === L_POND || ground === L_ROCK, 'cell ' + cell + ' is meadow, pond or rock');
     for (let at = 0; at < home.nsp; at++) {
       const start = home.spawns[at];
       assert.ok(Math.abs((start % MW) - (cell % MW)) > 1 || Math.abs(((start / MW) | 0) - ((cell / MW) | 0)) > 1, 'cell ' + cell + ' is beside start ' + start);
