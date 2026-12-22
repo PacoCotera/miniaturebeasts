@@ -59,6 +59,9 @@ function look_slabs(game, held, here) {
 function look_loikas(game, here) {
   return {
     cr: Array.from({ length: here.cr_n }, (_, i) => [here.cr_id[i], here.cr_x[i], here.cr_y[i], here.cr_face[i]]),
+    hide: Array.from({ length: here.cr_n }, (_, i) => here.cr_hide[i]),   // the actions each has left in a hole
+    // what a Rupar left: [kind, cell, x, y] each
+    dug: Array.from({ length: game.dug.count }, (_, i) => [game.dug.kind[i], game.dug.cell[i], game.dug.x[i], game.dug.y[i]]),
     named: Array.from({ length: game.night.met_n }, (_, i) => game.night.met_id[i])
       .filter((id) => night_is_routine(game.night, id) === 1),
     fed: Array.from({ length: game.night.fed_n }, (_, i) => game.night.fed_id[i]),

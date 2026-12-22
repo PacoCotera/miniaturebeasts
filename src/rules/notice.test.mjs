@@ -10,7 +10,7 @@ import { ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_APPROACH, ST_EAT, ST_FULL,
   ALERT_T, APPROACH_T, WATCH_T, TILE_KEY } from '../data/creatures.mjs';
 
 const TUIKIS = 1;
-const SHY = 7;   // a kind that runs, with the Untuva's old row (walking range 3, creeping 1, flees 1)
+const SHY = 16;   // a kind that runs, with the Untuva's old row (walking range 3, creeping 1, flees 1; the Rupar's row too, and she digs)
 const HIM_X = 2;
 const HIM_Y = 5;
 

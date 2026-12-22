@@ -152,6 +152,8 @@ Whole words: `abs`, `act`, `add`, `age`, `aim`, `air`, `all`, `alt`, `an`, `and`
 | `fxs` | effects state: the one record of the main loop's effects (sound, input lock, floats; `fxs` in main-fx.mjs) | 46 |
 | `pr` | probe: the record of rules/probe.mjs read by the probe screen (`pr` in ui/probe.mjs) | 46 |
 | `tf` | tuft: a tuft of grass (`tf_cell`, `tf_id`) | 46 |
+| `dug` | dug: what a Rupar left in the places on this expedition, a hole she went down or a way she dug (`g.dug`, `dug_add`, `DUG_HOLE`) | 12 |
+| `dg` | dug, in the save's record (`dg_count`, `dg_cell`, `dg_kind`, `dg_x`, `dg_y`) | 12 |
 | `dsc` | descriptor: the LVGL image descriptor of the loaded picture (`image.dsc` in main-corner.mjs) | 45 |
 | `ids` | identifiers: a list of ids (`ids` in convert/convert_map.mjs and migrate.mjs, `ids_max` the largest id in a save) | 44 |
 | `nx` | next x | 44 |

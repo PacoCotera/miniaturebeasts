@@ -15,6 +15,7 @@ import { FEAT_MAX, PLACE_MAX_W, PLACE_MAX_H } from '../../data/walk.mjs';
 import { SP_N } from '../../data/species.mjs';
 import { SWEEP_ALL, MARK_SHAPES } from '../../data/map.mjs';
 import { TILE_KEY } from '../../data/creatures.mjs';
+import { DUG_WAY } from '../../data/dug.mjs';
 import { CASSETTE_HOME } from '../../data/cassette.mjs';
 
 const TRACKS_ALL = 2 ** SP_N - 1;   // one bit a kind number: the tracks read in a place, and the kinds seen in it
@@ -37,7 +38,7 @@ const COUNTS = [
   ['pend_count', 'pend_ret'], ['wx_kept_n', 'wx_kept'], ['pc_count', 'pc_cell'], ['pf_count', 'pf_cell'],
   ['fp_sk_count', 'fp_sk_cell'], ['mark_count', 'mark_cell'],
   ['tf_count', 'tf_cell'], ['wm_count', 'wm_cell'], ['sk_ps_count', 'sk_ps_cell'], ['ss_count', 'ss_cell'],
-  ['book_n', 'book_kind'], ['night_read_n', 'night_read_id'], ['land_n', 'land_slot'],
+  ['dg_count', 'dg_cell'], ['book_n', 'book_kind'], ['night_read_n', 'night_read_id'], ['land_n', 'land_slot'],
 ];
 
 // [list, the most a value of it may be, the count that bounds how many of its values are read (or 0: all of them)]: a code the game has
@@ -57,6 +58,8 @@ const CODES = [
   ['night_calm_win', CW_STATE | CW_CAME, 0],
   ['looks', LOOKS_SADDLE, 0], ['bed_seen', 1, 0],
   ['fp_sk_cell', MAP_CELLS - 1, 'fp_sk_count'],
+  ['dg_cell', MAP_CELLS - 1, 'dg_count'], ['dg_kind', DUG_WAY, 'dg_count'], ['dg_x', PLACE_MAX_W - 1, 'dg_count'],
+  ['dg_y', PLACE_MAX_H - 1, 'dg_count'],
   ['mark_cell', MAP_CELLS - 1, 'mark_count'], ['mark_x', PLACE_MAX_W - 1, 'mark_count'],
   ['mark_y', PLACE_MAX_H - 1, 'mark_count'], ['mark_shape', MARK_SHAPES - 1, 'mark_count'],
   ['pl_pt_x', PLACE_MAX_W - 1, 0], ['pl_pt_y', PLACE_MAX_H - 1, 0], ['pl_pt_stay', 1, 0],

@@ -9,7 +9,7 @@ import { NO_FLIGHT, ST_FLEE, ST_WATCH, WATCH_T } from '../data/creatures.mjs';
 import { SP_FLEE } from '../data/species.mjs';
 
 const TUIKIS = 1;
-const SHY = 7;   // a kind that runs, with the Untuva's old row (walking range 3, creeping 1, flees 1)
+const SHY = 16;   // a kind that runs, with the Untuva's old row (walking range 3, creeping 1, flees 1; the Rupar's row too, and she digs)
 const UNTUVA = 2;
 
 test('a creature runs its kind\'s distance, a tile more than the row, in actions of two tiles', () => {

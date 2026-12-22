@@ -32,6 +32,9 @@ export const WORD_CHECK_RAMBLER = 'Needs a rambler';
 export const WORD_CHECK_DIGGER = 'Needs a digger';
 export const WORD_CHECK_PUT_DOWN = 'Put down the fruit';
 export const WORD_CHECK_PRESS_DIM = 'Press on a stone or tree';
+// A hole a Rupar left (the editor's words): on rock field it is not in turf.
+export const WORD_CHECK_HOLE_TURF = 'a fresh hole in the turf';
+export const WORD_CHECK_HOLE_ROCK = 'a fresh hole';
 export const WORD_PRESS_BUMP = 'Press fruit on a stone or tree · or put it down';
 export const WORD_BLOCK_THING ='In the way';
 export const WORD_BLOCK_VEILED = 'Something is there under the veil · ))) Call to see';
