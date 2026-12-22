@@ -15,6 +15,11 @@
       "sample": "a lock of her coat", "the": "the lock", "glyph": "sample-lock-24",
       "line": "A lock of {Name}'s coat, left {where} while she tipped her slats"
     },
+    "S12": {
+      "habit": "plume-bob", "pose": "plume-bob", "what": "bobbing her plume", "look": "her coat", "chapter": "coat",
+      "sample": "a lock of her coat", "the": "the lock", "glyph": "sample-lock-24",
+      "line": "A lock of {Name}'s coat, left {where} while she bobbed her plume"
+    },
     "S07": { "habit": "plant", "pose": "plant", "what": "planting herself", "look": "her coat", "chapter": "coat", "sample": "a lock of plush", "the": "the lock", "line": "A lock of plush from {Name}, left where she planted herself {where}", "glyph": "sample-lock-24" }
   },
   "where": { "pool": "at the pool", "reedbed": "in the reeds", "turf": "on the turf", "path": "on the path", "shelf": "on the rock shelf", "shingle": "on the shingle", "cup": "at the dew cup" },
