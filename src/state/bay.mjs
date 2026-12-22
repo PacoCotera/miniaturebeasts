@@ -239,6 +239,12 @@ export function trip_met_add(trip, sp) {
   return 1;
 }
 
+// Has the walk met this species.
+export function trip_met_has(trip, sp) {
+  for (let i = 0; i < trip.met_n; i++) if (trip.met[i] === sp) return 1;
+  return 0;
+}
+
 // The walk is over: the next one meets its species afresh.
 export function trip_met_clear(trip) {
   trip.met_n = 0;

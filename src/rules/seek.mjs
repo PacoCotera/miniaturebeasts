@@ -14,7 +14,7 @@ import { SP_FLAGS, SPF_EATS, SPF_DRINKS, SPF_ROUND, SP_MOMENT, MOMENT_MEAL } fro
 import { MSG_MEAL_EATING, MSG_MEAL_AWAY, MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/codes.mjs';
 import { NOTE_PRI_QUIET, PART_NIGHT } from '../data/day.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
-import { dock_known_has } from '../state/dock.mjs';
+import { kind_told } from './told.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { sight_on_screen } from './sight.mjs';
@@ -108,7 +108,7 @@ function eat_fruit(game, level, i, at) {
   game_cr_state(game, i, ST_EAT, EAT_T);
   if (x !== place.cr_x[i]) game_cr_face(game, i, Math.sign(x - place.cr_x[i]));
   if (sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1) {
-    game_note_say(game, MSG_MEAL_EATING, place.cr_sp[i], dock_known_has(game.dock, place.cr_sp[i]), NOTE_PRI_QUIET);
+    game_note_say(game, MSG_MEAL_EATING, place.cr_sp[i], kind_told(game, place.cr_sp[i]), NOTE_PRI_QUIET);
   } else {
     game_note_say(game, MSG_MEAL_AWAY, where_of(level, place.cr_x[i], place.cr_y[i], game.x, game.y), 0, NOTE_PRI_QUIET);
   }
@@ -194,7 +194,7 @@ function drink_cup(game, level, i, slot) {
   game_cr_state(game, i, ST_EAT, EAT_T);
   if (x !== place.cr_x[i]) game_cr_face(game, i, Math.sign(x - place.cr_x[i]));
   if (sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1) {
-    game_note_say(game, MSG_DREW_EATING, place.cr_sp[i], dock_known_has(game.dock, place.cr_sp[i]), NOTE_PRI_QUIET);
+    game_note_say(game, MSG_DREW_EATING, place.cr_sp[i], kind_told(game, place.cr_sp[i]), NOTE_PRI_QUIET);
   } else {
     game_note_say(game, MSG_DREW_AWAY, where_of(level, place.cr_x[i], place.cr_y[i], game.x, game.y), 0, NOTE_PRI_QUIET);
   }

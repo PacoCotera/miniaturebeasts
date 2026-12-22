@@ -10,6 +10,7 @@ import { WAY_CLOSE } from '../data/walk.mjs';
 import { game_note_add } from '../state/game.mjs';
 import { weather_last_storm_set } from '../state/weather.mjs';
 import { dock_known_has } from '../state/dock.mjs';
+import { kind_told } from './told.mjs';
 import { idle_way_over } from './idle-way.mjs';
 import { turn_place_kind } from './turn-place.mjs';
 
@@ -90,7 +91,7 @@ function moved_say(game, news) {
   const sp = moved_kind(game, news);
   if (sp < 0) return 0;
   const way = idle_way_over(news.dx[sp], news.dy[sp], news.steps[sp]);
-  return say(game, MSG_TURN_MOVED, dock_known_has(game.dock, sp) === 1 ? sp : -1, way);
+  return say(game, MSG_TURN_MOVED, kind_told(game, sp) === 1 ? sp : -1, way);
 }
 
 // The storm's line, said once: where it charged stones, and again only when that place changed. What it said is kept (a turn that
@@ -109,7 +110,7 @@ function storm_say(game, news) {
 function young_say(game, news) {
   if (news.young_cell < 0) return 0;
   const place = turn_place_kind(game.world.realm, [news.young_cell], 1);
-  return say(game, MSG_TURN_YOUNG, dock_known_has(game.dock, news.young_kind) === 1 ? news.young_kind : -1, place);
+  return say(game, MSG_TURN_YOUNG, kind_told(game, news.young_kind) === 1 ? news.young_kind : -1, place);
 }
 
 // The notes of the night's turn: `borne` is how many bushes bear again. A turn with nothing to tell says so.
