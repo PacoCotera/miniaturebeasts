@@ -29,7 +29,7 @@ export const SPF_ROUND = 64;
 // The day of a kind that keeps places is its own places by the part of day, not fruit bushes (rules/round.mjs): the Tuikis, the Rupar.
 export const SPF_PLACES = 128;
 // The flag bits of each kind.
-export const SP_FLAGS = Uint8Array.from([41, 246, 97, 1, 1, 1, 33, 129, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 1]);
+export const SP_FLAGS = Uint8Array.from([41, 246, 97, 1, 1, 1, 33, 161, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 1]);
 // Where a quiet settle can happen (SPECIES[sp].settle): never, by a burrow, anywhere, in fog only.
 export const SETTLE_NONE = 0;
 export const SETTLE_BURROW = 1;

@@ -32,8 +32,8 @@ const FLAG_DIVES = 16;
 const FLAG_NAMED = 32;
 const FLAG_ROUND = 64;
 const FLAG_PLACES = 128;
-// The kinds named one by one at first sight (SPF_NAMED): the Loika, the Tuikis, the Untuva and the Azkon.
-const NAMED = [0, 1, 2, 6];
+// The kinds named one by one at first sight (SPF_NAMED): the Loika, the Tuikis, the Untuva, the Azkon and the Rupar.
+const NAMED = [0, 1, 2, 6, 7];
 // The kinds that keep a round (SPF_ROUND): the Untuva of the place's fruit bushes, the Tuikis of three places of her own (SPF_PLACES); the
 // Rupar keeps four places of her own (SPF_PLACES) and no round.
 // Ours, not the reference's (the reference's Untuva and Tuikis wander).
@@ -48,6 +48,8 @@ const MOMENT_DROPPED = [11];
 const PLACES_PACE = 1;
 // The reference keeps no row for it: hideOrFlee tests `c.sp === 1` (index.html f901589 :3607), the Tuikis, as it does for the wet's curl.
 const DIVER = 1;
+// The editor's plurals (12-22): every kind takes an s but the Tuikis, the Peplos and the Belatz, which stay as the reference has them.
+const PLURAL_S = (n) => (n.endsWith('s') || n === 'Belatz' ? n : n + 's');
 
 // A chance as the first draw that fails it: the reference's `rnd(...) < p` over a 32-bit draw is `draw < ceil(p * 2^32)` (data/turn.mjs keeps its shares the same way)
 const share_below = (chance) => Math.ceil(chance * 4294967296);
@@ -79,7 +81,7 @@ const rows = SPECIES.map((s, sp) => {
     moment,
     wet,
     name: s.name,
-    plural: s.plural,
+    plural: PLURAL_S(s.plural),
   };
 });
 
