@@ -8,7 +8,6 @@ import {
 import { save_new } from './record.mjs';
 import { migrate_up, migrate_lift } from './migrate.mjs';
 import { bounds_fit, bounds_counts, bounds_codes } from './bounds.mjs';
-import { SAVE_LAND } from '../../data/save-lands.mjs';
 
 const PART_FORMAT_MIN = 51;   // the first format that keeps a part of the record as text of its own
 
