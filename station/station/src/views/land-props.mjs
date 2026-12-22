@@ -5,7 +5,7 @@
 // of the `pairing` / `podpage` stage (nursery-pictures.mjs landPictures).
 import { frameOf } from "../genome.mjs";
 import { faceOf } from "./page-props.mjs";
-import { placedAt, MARKED_PICTURE, PLAIN_PICTURE } from "../stands.mjs";
+import { placedAt, plainStand, MARKED_PICTURE, PLAIN_PICTURE } from "../stands.mjs";
 import { drawnLooks } from "../looks.mjs";
 import { CROPS } from "../trait-crops.mjs";
 
@@ -18,7 +18,10 @@ export const looksOf = (frame, mibi) => drawnLooks(frame, { genome: mibi.genome,
 // the kind's own plain picture when it has one
 const plainOf = (coat) => (placedAt(`${coat}-${PLAIN_PICTURE}-48x48`, 48, 48) ? `${coat}-${PLAIN_PICTURE}-48x48` : `${coat}-48x48`);
 function markingCards(sp) {
-  const coat = "mibi-adult-" + sp + "-between-between", picture = (word) => `${coat}-${MARKED_PICTURE[word]}-48x48`;
+  const coat = "mibi-adult-" + sp + "-between-between", marked = (word) => `${coat}-${MARKED_PICTURE[word]}-48x48`;
+  // a kind with a plain stand whose spots are its painted picture (the Tuikis) has no lay-spots file: its card is her painted 48
+  const own = (word) => word === "spotted" && plainStand(sp) && !placedAt(marked(word), 48, 48);
+  const picture = (word) => (own(word) ? `mibi-adult-${sp}-48x48` : marked(word));
   const whole = ["plain", ...Object.keys(MARKED_PICTURE)]
     .map((word) => [word, word === "plain" ? plainOf(coat) : picture(word)]).filter(([, id]) => placedAt(id, 48, 48));
   const crops = CROPS[sp]?.cards?.markings;
