@@ -3,10 +3,12 @@
 import { game_here } from '../state/game.mjs';
 import { curl_own } from './creaturepose.mjs';
 import { PARTNER_STAY, PARTNER_WATCH_KIND } from '../data/partner.mjs';
+import { partner_lee } from '../rules/lee.mjs';
 
 export const POSE_IDLE = 0;   // at his heel
 export const POSE_CURL = 1;   // waiting at night
 export const POSE_WATCH = 2;  // waiting by day, in her kind's alert frame
+export const POSE_PLANTED = 4; // planted at his side in rain (her lee): the Azkon's setting frame, then her held frame
 export const POSE_WAIT = 3;   // waiting by day, a kind with no alert frame, or at night no curl of its own: her idle frame, held
 
 export function partner_drawn(game) {
@@ -21,6 +23,7 @@ export function partner_in_pack(frames) {
 
 // Which of her poses she shows on her tile.
 export function partner_pose(game, night) {
+  if (partner_lee(game) === 1) return POSE_PLANTED;
   if (game_here(game).pt_stay !== PARTNER_STAY) return POSE_IDLE;
   const kind = game.dock.mibi_sp[game.partner];
   if (night && curl_own(kind) === 1) return POSE_CURL;

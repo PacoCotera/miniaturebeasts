@@ -4,7 +4,7 @@
 // shows and spends it. The ring's sign is the rewrite's own: it says what the carry ring is when one is drawn; so is the partner's, the
 // first place she walks in.
 // Writes only through state/ (game_note_say).
-import { MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_PARTNER } from '../data/codes.mjs';
+import { MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_PARTNER, MSG_LEE } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { LEVEL_RAIN } from '../data/weather.mjs';
@@ -12,6 +12,8 @@ import { SIGN_PRI_HAZARD, SIGN_PRI_NOTICE } from '../data/signs.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { level_sheltered } from '../state/level.mjs';
 import { partner_heel } from './partner.mjs';
+import { partner_lee } from './lee.mjs';
+import { strike_lee_told } from '../state/strike.mjs';
 import { her_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { weather_level, weather_bank_near, weather_in_bank } from '../state/weather.mjs';
@@ -24,9 +26,9 @@ function ring_drawn(game, lv) {
   return ring_line.ring > 0;
 }
 
-// Open ground: an overhang or a cave shelters, trees do not.
+// Open ground: an overhang or a cave shelters, trees do not; so does her lee (rules/lee.mjs).
 function is_sheltered(lv, game) {
-  return lv.ground === GROUND_CAVE || level_sheltered(lv, game.y * lv.grid.width + game.x) === 1;
+  return lv.ground === GROUND_CAVE || level_sheltered(lv, game.y * lv.grid.width + game.x) === 1 || partner_lee(game) === 1;
 }
 
 // After an action that spent light in a place. `lv` is the place he is in.
@@ -34,6 +36,10 @@ export function signs_after_act(game, lv) {
   if (weather_bank_near(game.weather, game.acts, game.cell) === 1) game_note_say(game, MSG_SIGN_FOG, 0, 0, SIGN_PRI_NOTICE);
   if (weather_level(game.weather, game.cell % MAP_W) >= LEVEL_RAIN && !is_sheltered(lv, game)) {
     game_note_say(game, MSG_SIGN_SHELTER, 0, 0, SIGN_PRI_HAZARD);
+  }
+  if (partner_lee(game) === 1 && game.strike.lee_told === 0) {   // the first time her lee holds on this walk
+    strike_lee_told(game.strike);
+    game_note_say(game, MSG_LEE, 0, 0, SIGN_PRI_NOTICE);
   }
   if (ring_drawn(game, lv)) game_note_say(game, MSG_SIGN_RING, 0, 0, SIGN_PRI_NOTICE);
   if (partner_heel(game) === 1) game_note_say(game, MSG_SIGN_PARTNER, 0, 0, SIGN_PRI_NOTICE);   // her partner walks at his heel

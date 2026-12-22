@@ -36,7 +36,8 @@ import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
-import { partner_drawn, partner_in_pack, partner_pose, POSE_IDLE, POSE_CURL, POSE_WATCH } from './partner.mjs';
+import { partner_drawn, partner_in_pack, partner_pose, POSE_IDLE, POSE_CURL, POSE_WATCH, POSE_PLANTED } from './partner.mjs';
+import { WILD_PLANTED_MS } from '../data/effects.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 import { pose_or, curl_art, drink_lean, ghost_draw } from './creaturepose.mjs';
@@ -222,6 +223,14 @@ function creature_draw(port, art, sc, i) {
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX + lean.x, pose.y + PAWN_DY + lean.y);
 }
 
+// Her lee: the Azkon's setting frame for WILD_PLANTED_MS from when she planted herself, then her held frame (with less motion: the held
+// frame only), as the wild one's (wild-motion.mjs planted_pose). The clock is the render's own.
+let planted_since = -1, planted_moves = -1;   // she planted herself at this time, after his planted_moves-th step
+function planted_frame(art, sc) {
+  if (planted_since < 0 || planted_moves !== sc.game.moves) { planted_since = sc.now; planted_moves = sc.game.moves; }
+  return art.creature_azkon_planted[sc.motion !== 0 && sc.now - planted_since < WILD_PLANTED_MS ? 0 : 1];
+}
+
 // Her partner on her tile, never tweened: waiting, she curls at night and by day watches, turned to him; at heel she steps.
 function partner_draw(port, art, sc) {
   const place = game_here(sc.game), kind = sc.game.dock.mibi_sp[sc.game.partner];
@@ -232,9 +241,9 @@ function partner_draw(port, art, sc) {
   const walks = sliding && pose === POSE_IDLE && frames >= 2;
   const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + (walks ? CREATURE_IDLE_FRAMES : 0)];
   const alert = art.creature_alert[PARTNER_ALERT_FRAME];
-  const frame = pose === POSE_CURL ? curl_art(art, kind, false)[0] : pose === POSE_WATCH ? alert : idle;
+  const frame = pose === POSE_CURL ? curl_art(art, kind, false)[0] : pose === POSE_WATCH ? alert : pose === POSE_PLANTED ? planted_frame(art, sc) : idle;
   const at = { x: (place.pt_x + APRON) * TILE + PAWN_DX, y: (place.pt_y + APRON) * TILE + PAWN_DY };
-  const flip = pose === POSE_WATCH && sc.game.x < place.pt_x;
+  const flip = (pose === POSE_WATCH || pose === POSE_PLANTED) && sc.game.x < place.pt_x;
   port_blit(port, at.x, at.y, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), creature_lut(art, sc.light));
 }
 
