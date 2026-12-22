@@ -2,11 +2,10 @@
 // and the way she dug, a ground piece (art.dug_way) laid over the plain face once her last dig has shown. Each dig is one action of hers
 // and shows for WILD_DIG_MS at least, whatever the actions: a dig that came sooner waits for the one before, and her last stays its time
 // after she has stood up. Only one Rupar digs in a place at a time, so one set of clock values serves; the rules know nothing of it.
-import { TILE, APRON, PAWN_SIZE } from '../data/walk.mjs';
+import { TILE, APRON, PAWN_SIZE, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { DUG_WAY, DUG_BEATS, ST_DIG } from '../data/dug.mjs';
 import { FACE_ROWS } from '../data/round.mjs';
 import { WILD_DIG_MS } from '../data/effects.mjs';
-import { LEVEL_NIGHT, LEVEL_DUSK } from '../data/day.mjs';
 import { game_here } from '../state/game.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 import { wl_sprite_table } from './weather.mjs';
@@ -16,62 +15,63 @@ export const DIG_EAT = [1, 2, 1];   // her eat frame for each of the three digs
 const WAY_DX = -24;                 // the piece's left, from the cut's left column
 const WAY_PULL = 12;                // the pixels whoever is on the cut's rock rows is drawn toward its middle
 
-// The digger on show: her creature number (-1 for none), when (ms) her digs began, the last dig the rules showed (0 to 2), and the place
-// and the tile she dug on.
-let who = -1;
-let began = -1;
-let want = 0;
-let at_cell = 0;
-let at_x = 0;
-let at_y = 0;
+// The digger on show, in the clock's numbers: her creature number (-1 for none) and the last dig the rules showed (0 to 2) in `show`; when
+// (ms) her digs began and the place and tile she dug on (the cell, then the row and the column) in `clock`.
+const show = new Int8Array([-1, 0]);
+const clock = new Int32Array(2);
+const WHO = 0;
+const WANT = 1;
+const BEGAN = 0;
+const AT = 1;
 
 function dig_begin(game, i, now) {
   const pl = game_here(game);
-  who = i;
-  began = now;
-  want = 0;
-  at_cell = game.cell;
-  at_x = pl.cr_x[i];
-  at_y = pl.cr_y[i];
+  show[WHO] = i;
+  show[WANT] = 0;
+  clock[BEGAN] = now;
+  clock[AT] = (game.cell * PLACE_MAX_H + pl.cr_y[i]) * PLACE_MAX_W + pl.cr_x[i];
 }
 
-const leave = () => { who = -1; return -1; };
+const leave = () => { show[WHO] = -1; return -1; };
+
+const CELL_TILES = PLACE_MAX_W * PLACE_MAX_H;
 
 // Is a sequence of digs on show for creature i: she digs, or has dug and is not startled (the page shows it to its end where she
 // dug, however far her actions have taken her), in the place it began in.
 function track(game, i, digging, now) {
   const pl = game_here(game);
-  if (who >= 0 && at_cell !== game.cell) who = -1;
-  if (digging === 1 && who !== i && (who < 0 || pl.cr_st[who] !== ST_DIG)) dig_begin(game, i, now);
-  return who === i && (digging === 1 || pl.cr_st[i] === IDLE) ? 1 : 0;
+  if (show[WHO] >= 0 && Math.floor(clock[AT] / CELL_TILES) !== game.cell) show[WHO] = -1;
+  if (digging === 1 && show[WHO] !== i && (show[WHO] < 0 || pl.cr_st[show[WHO]] !== ST_DIG)) dig_begin(game, i, now);
+  return show[WHO] === i && (digging === 1 || pl.cr_st[i] === IDLE) ? 1 : 0;
 }
 
 // The dig that shows: the one the rules are at, never sooner than WILD_DIG_MS after the one before; once she stands, the last for its time.
 function shown(digging, motion, now) {
-  if (motion === 0) return digging === 1 ? want : leave();
-  const elapsed = Math.max(0, now - began);
-  if (digging === 0 && elapsed >= (want + 1) * WILD_DIG_MS) return leave();
-  return Math.min(want, Math.floor(elapsed / WILD_DIG_MS));
+  if (motion === 0) return digging === 1 ? show[WANT] : leave();
+  const elapsed = Math.max(0, now - clock[BEGAN]);
+  if (digging === 0 && elapsed >= (show[WANT] + 1) * WILD_DIG_MS) return leave();
+  return Math.min(show[WANT], Math.floor(elapsed / WILD_DIG_MS));
 }
 
 // Creature i's pose is drawn where she dug while her digs show.
 export function dig_stay(pose) {
-  pose.x = (at_x + APRON) * TILE;
-  pose.y = (at_y + APRON) * TILE;
+  const tile = clock[AT] % CELL_TILES;
+  pose.x = (tile % PLACE_MAX_W + APRON) * TILE;
+  pose.y = (Math.floor(tile / PLACE_MAX_W) + APRON) * TILE;
 }
 
 // The dig of creature i that shows now, 0 to 2, or -1 when she shows none. `motion` 0: the rules' dig, no waiting.
 export function dig_frame(game, i, motion, now) {
   const pl = game_here(game);
   const digging = pl.cr_st[i] === ST_DIG ? 1 : 0;
-  if (track(game, i, digging, now) === 0) return who === i ? leave() : -1;
-  if (digging === 1) want = DUG_BEATS - pl.cr_t[i];
+  if (track(game, i, digging, now) === 0) return show[WHO] === i ? leave() : -1;
+  if (digging === 1) show[WANT] = DUG_BEATS - pl.cr_t[i];
   return shown(digging, motion, now);
 }
 
 // 1 while a dig is on show or waiting to (the page keeps drawing).
 export function dig_going() {
-  return who >= 0 ? 1 : 0;
+  return show[WHO] >= 0 ? 1 : 0;
 }
 
 // The earth of her dig `pose.dig` over her eat frame: drawn as she is (the pawn's size), turned as she is, through her light table.
@@ -112,7 +112,7 @@ const cut_tables = new WeakMap();
 // changed: the table is the one the light gives.
 function cut_table(art, piece, light) {
   const base = light.ground;
-  if (base === null || (light.level !== LEVEL_DUSK && light.level !== LEVEL_NIGHT)) return base;
+  if (base !== light.tables.dusk && base !== light.tables.night) return base;
   let own = cut_tables.get(base);
   if (own === undefined) {
     own = base.slice();

@@ -183,8 +183,7 @@ function act_approach(game, level, i) {
 }
 
 // The states of a creature at a meal or a dig: it goes for fruit, eats it or digs.
-const MEAL_STATE = new Uint8Array(ST_DIG + 1);
-MEAL_STATE[ST_SEEK] = MEAL_STATE[ST_EAT] = MEAL_STATE[ST_DIG] = 1;
+const at_meal = (state) => (state === ST_SEEK || state === ST_EAT || state === ST_DIG ? 1 : 0);
 
 function act_meal(game, level, i, state, world) {
   if (state === ST_SEEK) seek_act(game, level, i, world);
@@ -200,7 +199,7 @@ function act(game, level, i, threat, world) {
   else if (state === ST_APPROACH) act_approach(game, level, i);
   else if (state === ST_FLEE) flight_act(game, level, i);
   else if (state === ST_DIVE) dive_act(game, level, i, world.raining);
-  else if (state < MEAL_STATE.length && MEAL_STATE[state] === 1) act_meal(game, level, i, state, world);
+  else if (at_meal(state) === 1) act_meal(game, level, i, state, world);
   else if (state === ST_SHELTER) shelter_act(game, level, i);
   else if (state === ST_HUDDLE) return 1;
   else return 0;
