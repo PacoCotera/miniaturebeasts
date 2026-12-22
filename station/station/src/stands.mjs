@@ -15,6 +15,11 @@ export const COAT_TRAITS = Object.fromEntries(["S01", "S02", "S03", "S04", "S05"
 // the cell of each kind's palette marked 'painted': that coat is the painted master (the desk's palette-SNN-v8.json), so a mibi with no read coat shows it
 export const PAINTED_COAT = { S01: "between-dark", S02: "between-between", S03: "between-between", S04: "between-between", S05: "between-between", S07: "between-between", S08: "between-between", S12: "between-between", S17: "between-between", S20: "between-between" };
 export const MARKED_PICTURE = { spotted: "lay-spots", saddle: "lay-saddle", shaded: "lay-gradient", bands: "lay-bands", patches: "lay-patches" };   // plain = the stand
+// A kind whose painted stand carries a marking has a plain stand of its own, placed as a sixth marking
+// (mibi-adult-S02-between-between-lay-plain-304x312); a mibi whose Markings are read and say plain takes it.
+// A kind with none (Loika and the rest) keeps the painted stand and its coat text as before.
+export const PLAIN_PICTURE = "lay-plain";
+const plainStand = (species) => placedAt(`mibi-adult-${species}-between-between-${PLAIN_PICTURE}-304x312`, 304, 312);
 // the marked pictures that face left (measured on the placed 304x312 pictures: the spotted Loika,
 // whose spots were baked from a picture that faces the other way); every other adult picture faces right
 export const LAYS_FACING_LEFT = { S01: ["lay-spots"] };
@@ -24,7 +29,8 @@ export const coatOf = (species, looks, table = COAT_TRAITS) => {
   const t = table[species], tint = looks?.[t?.tint], shade = looks?.[t?.shade];
   const far = REACH_MASTER[species] && looks?.[REACH_MASTER[species]] === "past big";
   if (!t || tint == null || shade == null) return far ? `${PAINTED_COAT[species]}+reach` : null;
-  const lay = MARKED_PICTURE[looks[t.marking]], coat = `${tint}-${shade}`;
+  const word = looks[t.marking], coat = `${tint}-${shade}`;
+  const lay = word === "plain" ? (plainStand(species) ? PLAIN_PICTURE : null) : MARKED_PICTURE[word];
   return `${coat}${lay ? "+" + lay : ""}${far ? "+reach" : ""}`;
 };
 // A mibi whose Signature size is past big (both copies far: the rare cassette's young) wears the signed crown.
@@ -55,6 +61,7 @@ function plainCoatMaster(id, species, coat) {
 // for it), or the pose has its marked picture placed (so a pose appears by itself the day art adds it).
 export function poseInMarking(species, stage, pose, coat) {
   const ms = stage === "juvenile" ? "juvenile" : "adult", stand = `mibi-${ms}-${species}-304x312`;
+  if (coat?.split("+")[1] === PLAIN_PICTURE) return true;   // a plain pose without its own plain picture is the painted pose, as before
   return !markedMaster(stand, species, coat) || !!markedMaster(`mibi-${ms}-${species}-${pose}-304x312`, species, coat);
 }
 export const coatMaster = (id, species, coat) => (coat?.endsWith("+reach")
