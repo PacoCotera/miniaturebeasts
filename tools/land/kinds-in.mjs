@@ -68,9 +68,11 @@ export async function tables_text(ref = ref_root()) {
   const RG = await import(pathToFileURL(src + 'regions.mjs').href);
   const world = await import(pathToFileURL(src + 'world.mjs').href);
   const now = lands_of(RG, world, 3);
-  now.starter.forEach(([sp, lands], place) => {
-    if (HOME_KINDS[place] !== sp || HOME_KIND_LANDS[place] !== lands) {
-      throw new Error('data/home-kinds.mjs does not begin with the reference\'s home kinds');
+  // The reference's home kinds the port keeps (the Loika, the Untuva) have the reference's lands; the others it dropped are not checked.
+  now.starter.forEach(([sp, lands]) => {
+    const row = HOME_KINDS.indexOf(sp);
+    if (row >= 0 && HOME_KIND_LANDS[row] !== lands) {
+      throw new Error('data/home-kinds.mjs lists a home kind of the reference on other lands');
     }
   });
   const nests = RG.KIND_INFO.map((k, sp) => (sp === 1 ? 1 : 0));

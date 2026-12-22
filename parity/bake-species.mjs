@@ -21,8 +21,8 @@ const here = (p) => new URL('../' + p, import.meta.url).pathname;
 
 const SETTLE = [null, 'burrow', 'any', 'fog'];
 const SETTLE_CONST = ['SETTLE_NONE', 'SETTLE_BURROW', 'SETTLE_ANY', 'SETTLE_FOG'];
-const MOMENT = [null, 'shake', 'calm', 'meal', 'grab', 'warm', 'dig', 'fog', 'still', 'air'];
-const MOMENT_CONST = ['MOMENT_NONE', 'MOMENT_SHAKE', 'MOMENT_CALM', 'MOMENT_MEAL', 'MOMENT_GRAB', 'MOMENT_WARM', 'MOMENT_DIG', 'MOMENT_FOG', 'MOMENT_STILL', 'MOMENT_AIR'];
+const MOMENT = [null, 'shake', 'calm', 'meal', 'grab', 'warm', 'still', 'air'];
+const MOMENT_CONST = ['MOMENT_NONE', 'MOMENT_SHAKE', 'MOMENT_CALM', 'MOMENT_MEAL', 'MOMENT_GRAB', 'MOMENT_WARM', 'MOMENT_STILL', 'MOMENT_AIR'];
 const FLAG_EATS = 1;
 const FLAG_DRINKS = 2;
 const FLAG_NEST = 4;
@@ -37,9 +37,11 @@ const NAMED = [0, 1, 2, 6];
 // Ours, not the reference's (the reference's Untuva and Tuikis wander).
 const ROUND = [1, 2];
 const PLACES = [1];
-// The kinds whose moment is a meal, beyond the reference's: the Azkon naps after a fruit she ate, as the Untuva does (rules/moment.mjs).
-// Ours, not the reference's (the reference's Azkon has no moment).
-const MEAL_ADDED = [6];
+// The kinds whose moment is a meal, beyond the reference's: the Azkon and the Rupar nap after a fruit they ate, as the Untuva does
+// (rules/moment.mjs). Ours, not the reference's (the reference's Azkon has no moment, its Rupar digs).
+const MEAL_ADDED = [6, 7];
+// The kinds whose reference moment is not played here: the Peplos's pod comes of a fog settle (rules/moment.mjs), not of a moment.
+const MOMENT_DROPPED = [11];
 // The tiles an action a round kind of places walks (the reference's Tuikis has no routine, so no pace).
 const PLACES_PACE = 1;
 // The reference keeps no row for it: hideOrFlee tests `c.sp === 1` (index.html f901589 :3607), the Tuikis, as it does for the wet's curl.
@@ -56,7 +58,7 @@ const rows = SPECIES.map((s, sp) => {
   // What a wet one does is not a row of the reference's table: creatureTick codes it by kind (the Loika shakes dry in shelter and after the
   // rain, the Tuikis curls up in shelter) and by moment (an aired scale shakes after the rain, as the Loika does).
   const wet = sp === 0 ? 1 : sp === 1 ? 2 : s.shed === 'air' ? 3 : 0;
-  const moment = MEAL_ADDED.includes(sp) ? MOMENT.indexOf('meal') : MOMENT.indexOf(s.shed ?? null);
+  const moment = MEAL_ADDED.includes(sp) ? MOMENT.indexOf('meal') : MOMENT_DROPPED.includes(sp) ? 0 : MOMENT.indexOf(s.shed ?? null);
   if (moment < 0) throw new Error('kind ' + sp + ': a moment this does not read: ' + s.shed);
   const nest = ROSTER[sp] && ROSTER[sp].nest ? FLAG_NEST : 0;
   const routine = routineBase(sp);
@@ -98,6 +100,7 @@ const table = [
   'export const SP_UNTUVA = 2;',
   'export const SP_AZKON = 6;',
   'export const SP_RUPAR = 7;',
+  'export const SP_PEPLOS = 11;',
   '// The land kinds the kind lives on: one bit for each land code of the reference\'s L (0 meadow .. 3 wood), from SPECIES[sp].hab.',
   'export const SP_HAB = Uint8Array.from(' + list('hab') + ');',
   '// The bits of SP_FLAGS: the kind takes the fruit (SPECIES[sp].eats).',
@@ -132,7 +135,7 @@ const table = [
   '// The chance of a random step in an action when nothing else has it (SPECIES[sp].wander), as the first draw that fails it: ceil(p * 2^32).',
   'export const SP_WANDER_BELOW = Uint32Array.from(' + list_wrapped('wander') + ');',
   '// The moment a kind sheds a pod at (SPECIES[sp].shed): never, a shake dry, a long calm, a meal, a grabbed fruit, a warm stone,',
-  '// a dig, fog, stillness, aired scales.',
+  '// stillness, aired scales.',
   ...MOMENT_CONST.map((c, i) => 'export const ' + c + ' = ' + i + ';'),
   '// The moment of each kind.',
   'export const SP_MOMENT = Uint8Array.from(' + list('moment') + ');',
