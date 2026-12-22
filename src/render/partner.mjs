@@ -31,16 +31,13 @@ export function partner_pose(game, night, lee) {
 }
 
 // Her lee: the Azkon's setting frame for WILD_PLANTED_MS from when she planted herself, then her held frame (with less motion: the held
-// frame only), as the wild one's (wild-motion.mjs planted_pose). The clock is the render's own, restarted by his next step.
+// frame only), as the wild one's (wild-motion.mjs planted_pose). The clock is the render's own, restarted by his next step and by every
+// time she is not planted (`frames` null: she shows `other`), so each planting sets first.
 let planted_since = -1, planted_moves = -1;
-export function partner_planted(frames, now, motion, moves) {
+export function partner_planted(frames, other, now, motion, moves) {
+  if (frames === null) { planted_since = -1; return other; }
   if (planted_since < 0 || planted_moves !== moves) { planted_since = now; planted_moves = moves; }
   return frames[motion !== 0 && now - planted_since < WILD_PLANTED_MS ? 0 : 1];
-}
-
-// She is not planted now: the next time she plants herself, the setting frame shows first (a step is not the only thing that stands her up).
-export function partner_unplanted() {
-  planted_since = -1;
 }
 
 // Is she drawn turned to him: she watches or is planted, and he is west of her?
