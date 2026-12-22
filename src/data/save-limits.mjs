@@ -50,7 +50,7 @@ import { PLACE_MAX_H } from './walk.mjs';
 // band and bank, the marked cells and the anchor, wx_*; 6: a creature keeps state, timer, hiding, facing and bolt; 5: a pod keeps
 // the part of day and the ground of the place it was taken in; 4: the dock's part, the mibis whole, the trips; 3: the crate
 // whole, pods with ids and genome seeds; 2: a place's part at its realm cell, no list of cells; 1 kept them by load order)
-export const SAVE_FORMAT = 50;
+export const SAVE_FORMAT = 51;
 // the oldest the reader takes up: format 2 is read and brought to the newest (store/save/migrate.mjs); format 1 kept the places by load
 // order and is refused as broken
 export const SAVE_FORMAT_MIN = 2;
@@ -74,7 +74,6 @@ export const GEN_PLAYED = 7;           // the one land generator the reference p
 
 // Fixed list sizes of the record.
 export const LANDS_MAX = 25;           // lands of the realm (the atlas is 5 by 5): the list of open lands holds at most one each
-export const LAND_MEADOWS = 12;        // the slot of the Meadows (down * 5 + across): the first open land of a new game
 export const CR_MAX = 1024;            // wild creatures of the region (the saves hold 647 to 676)
 export const MIBI_MAX = 64;
 export const KNOWN_MAX = 32;           // species ids the player knows, has found or has met: lists of species numbers

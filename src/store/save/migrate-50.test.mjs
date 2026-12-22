@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { save_new } from './record.mjs';
 import { codec_write, codec_read } from './codec.mjs';
-import { SAVE_OK, SAVE_FORMAT, SAVE_ERR_FIELD, LAND_MEADOWS } from '../../data/save-limits.mjs';
+import { SAVE_OK, SAVE_FORMAT, SAVE_ERR_FIELD } from '../../data/save-limits.mjs';
+import { LAND_MEADOWS } from '../../data/hold.mjs';
 
 function text_49(fields) {
   const doc = JSON.parse(codec_write(save_new()));

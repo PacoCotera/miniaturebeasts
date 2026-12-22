@@ -44,7 +44,8 @@ export function dock_take_returned(game, inn) {
     }
     if (dock.pend_n >= PEND_MAX) return;
     dock_pend_put(dock, {
-      ret: inn.ret_seq[next], sp: inn.ret_sp[next], ground: inn.ret_ground[next], gs: inn.ret_gs[next], cell, shed: inn.ret_shed[next],
+      ret: inn.ret_seq[next], sp: inn.ret_sp[next], ground: inn.ret_ground[next], gs: inn.ret_gs[next], cell,
+      atlas: game.trip.atlas, shed: inn.ret_shed[next],
     });
     game_emit(game, EV_POD_RETURNED, cell, 0);
   }

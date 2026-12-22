@@ -4,7 +4,7 @@
 // functions and the save's load (restore.mjs) assign too. Nothing outside state/ assigns to them. Plain numbers in fixed arrays (the
 // reference's S.bay, S.report, S.turn, S.day.camps and ex.met).
 import { BAY, WEV_MAX } from '../data/cargo.mjs';
-import { POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE } from '../data/hold.mjs';
+import { POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, LAND_MEADOWS } from '../data/hold.mjs';
 import { KNOWN_MAX } from '../data/save-limits.mjs';
 import { REP_NONE } from '../data/end.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
@@ -32,6 +32,7 @@ export function bay_new() {
     // writer: bay_seal. The part of day and the ground of the place it was taken in (state/hold.mjs), or GOT_NONE.
     pod_part: new Uint8Array(BAY * POD_MAX).fill(GOT_NONE),
     pod_land: new Uint8Array(BAY * POD_MAX).fill(GOT_NONE),   // writer: bay_seal
+    pod_atlas: new Uint8Array(BAY * POD_MAX).fill(LAND_MEADOWS),   // writer: bay_seal. The land it was taken in (the atlas slot).
     // writer: bay_seal. Whose pod it is (a Loika's id), or NO_LOIKA: the sleeper's pod travels in the crate.
     pod_loika: new Int16Array(BAY * POD_MAX).fill(NO_LOIKA),
     pod_bx: new Uint8Array(BAY * POD_MAX),              // writer: bay_seal. The tile of her bed.
@@ -49,6 +50,10 @@ export function bay_new() {
     sample_item: new Uint8Array(BAY * SAMPLE_MAX),      // writer: bay_seal
     sample_from: new Int16Array(BAY * SAMPLE_MAX),      // writer: bay_seal
     sample_id: new Uint32Array(BAY * SAMPLE_MAX),       // writer: bay_seal
+    // writer: bay_seal. The sample rows keep what the case's did (state/hold.mjs): the land, her name's number and her kind.
+    sample_atlas: new Uint8Array(BAY * SAMPLE_MAX).fill(LAND_MEADOWS),
+    sample_name: new Uint16Array(BAY * SAMPLE_MAX),
+    sample_sp: new Uint8Array(BAY * SAMPLE_MAX),
     met_n: new Uint8Array(BAY),                         // writer: bay_seal. The species met on the walk, in the order met.
     met: new Uint8Array(BAY * KNOWN_MAX),               // writer: bay_seal
     // The ev_* fields are written by state/restore-crate.mjs alone: a converted save's crates carry events, no rule seals any.
@@ -80,6 +85,9 @@ export function bay_seal(bay, hold, trip, crate) {
     bay.sample_item[at * SAMPLE_MAX + i] = hold.sample_item[i];
     bay.sample_from[at * SAMPLE_MAX + i] = hold.sample_from[i];
     bay.sample_id[at * SAMPLE_MAX + i] = hold.sample_id[i];
+    bay.sample_atlas[at * SAMPLE_MAX + i] = hold.sample_atlas[i];
+    bay.sample_name[at * SAMPLE_MAX + i] = hold.sample_name[i];
+    bay.sample_sp[at * SAMPLE_MAX + i] = hold.sample_sp[i];
   }
   bay.met_n[at] = trip.met_n;
   for (let i = 0; i < trip.met_n; i++) bay.met[at * KNOWN_MAX + i] = trip.met[i];
@@ -110,6 +118,7 @@ function crate_move(dst, to, src, from) {
   run_move(dst.pod_day, src.pod_day, POD_MAX, to, from);
   run_move(dst.pod_part, src.pod_part, POD_MAX, to, from);
   run_move(dst.pod_land, src.pod_land, POD_MAX, to, from);
+  run_move(dst.pod_atlas, src.pod_atlas, POD_MAX, to, from);
   run_move(dst.pod_loika, src.pod_loika, POD_MAX, to, from);
   run_move(dst.pod_bx, src.pod_bx, POD_MAX, to, from);
   run_move(dst.pod_by, src.pod_by, POD_MAX, to, from);
@@ -123,6 +132,9 @@ function crate_move(dst, to, src, from) {
   run_move(dst.sample_item, src.sample_item, SAMPLE_MAX, to, from);
   run_move(dst.sample_from, src.sample_from, SAMPLE_MAX, to, from);
   run_move(dst.sample_id, src.sample_id, SAMPLE_MAX, to, from);
+  run_move(dst.sample_atlas, src.sample_atlas, SAMPLE_MAX, to, from);
+  run_move(dst.sample_name, src.sample_name, SAMPLE_MAX, to, from);
+  run_move(dst.sample_sp, src.sample_sp, SAMPLE_MAX, to, from);
   run_move(dst.met, src.met, KNOWN_MAX, to, from);
   run_move(dst.ev_kind, src.ev_kind, WEV_MAX, to, from);
   run_move(dst.ev_place, src.ev_place, WEV_MAX, to, from);
@@ -155,6 +167,11 @@ export function bay_pod_set_name(bay, at, name) {
   bay.pod_name[at] = name;
 }
 
+export function bay_sample_set_whose(bay, at, name, sp) {
+  bay.sample_name[at] = name;
+  bay.sample_sp[at] = sp;
+}
+
 export function bay_sample_set_id(bay, at, id) {
   bay.sample_id[at] = id;
 }
@@ -166,6 +183,7 @@ function bay_seal_pod(bay, hold, to, from) {
   bay.pod_day[to] = hold.pod_day[from];
   bay.pod_part[to] = hold.pod_part[from];
   bay.pod_land[to] = hold.pod_land[from];
+  bay.pod_atlas[to] = hold.pod_atlas[from];
   bay.pod_loika[to] = hold.pod_loika[from];
   bay.pod_bx[to] = hold.pod_bx[from];
   bay.pod_by[to] = hold.pod_by[from];
@@ -185,6 +203,9 @@ export function trip_new() {
     seed: 0,
     // writer: trip_day_turn, restore-crate. The world turns the realm has made (the reference's S.turn).
     turn: 0,
+    // writer: restore. The land in play: its slot in the atlas (down * 5 + across). A
+    // pod, sample, returned pod and Log row take it when made.
+    atlas: LAND_MEADOWS,
     // writer: trip_day_turn, trip_camp, restore-crate. The ends made since the day began (the reference's S.day.camps).
     camps: 0,
     met_n: 0,                                           // writer: trip_met_add, trip_met_clear

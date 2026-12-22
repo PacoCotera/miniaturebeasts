@@ -73,6 +73,7 @@ function load_returned(rec, dock) {
     dock.pend_ground[i] = rec.pend_ground[i];
     dock.pend_gs[i] = rec.pend_gs[i];
     dock.pend_cell[i] = rec.pend_cell[i];
+    dock.pend_atlas[i] = rec.pend_atlas[i];
     dock.pend_shed[i] = rec.pend_shed[i];
   }
 }
@@ -86,6 +87,7 @@ function write_returned(rec, dock) {
     rec.pend_ground[i] = dock.pend_ground[i];
     rec.pend_gs[i] = dock.pend_gs[i];
     rec.pend_cell[i] = dock.pend_cell[i];
+    rec.pend_atlas[i] = dock.pend_atlas[i];
     rec.pend_shed[i] = dock.pend_shed[i];
   }
 }

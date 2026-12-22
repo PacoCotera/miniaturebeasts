@@ -121,6 +121,7 @@ function write_sides(rec, game) {
 // rec into game (a new game record) over the places of world. Returns SAVE_OK, or SAVE_ERR_FIELD when the screen he was on is a
 // place the game does not hold.
 export function restore_load(rec, game, world) {
+  game.trip.atlas = rec.land_slot[rec.land_now];   // first: the loads below tell a row of this land from another's by it
   game.rev.set(rec.rev);
   game.been.set(rec.been);
   load_rows(rec, game);

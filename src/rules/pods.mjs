@@ -3,7 +3,7 @@
 // and two numbers (data/pod-id.mjs), and a genome seed fixed at the take: the reference's hash(seed, 'gs', its id, its species,
 // the world turn; for a Loika's pod no turn: a wild Loika's young is settled from the start of the world). Writes only through state/.
 import { EV_TOOK_POD, MSG_TOOK_POD } from '../data/codes.mjs';
-import { HOW_SLAB, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX } from '../data/hold.mjs';
+import { HOW_SLAB, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX, LAND_MEADOWS } from '../data/hold.mjs';
 import { pod_id_spell, pod_id_digits } from '../data/pod-id.mjs';
 import { HOME_KINDS } from '../data/home-kinds.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
@@ -11,9 +11,10 @@ import { MAP_CELLS } from '../data/expedition.mjs';
 import { game_emit, game_set_msg, game_here, game_press_start } from '../state/game.mjs';
 import {
   podw_shown_at, podw_put, podw_set_id, podw_set_name, podw_remove, podw_set_out, hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs,
-  hold_pod_set_got, hold_pod_set_name, hold_pod_set_bur, hold_sample_set_id, podw_show
+  hold_pod_set_got, hold_pod_set_atlas, hold_pod_set_name, hold_pod_set_bur, hold_sample_set_id, hold_sample_set_whose, podw_show
 } from '../state/hold.mjs';
-import { bay_pod_set_gs, bay_pod_set_name, bay_sample_set_id } from '../state/bay.mjs';
+import { bay_pod_set_gs, bay_pod_set_name, bay_sample_set_id, bay_sample_set_whose } from '../state/bay.mjs';
+import { roster_sp } from '../state/roster.mjs';
 import { dice_start, dice_int, dice_str, dice_bytes, dice_end } from './dice.mjs';
 import { hold_pod_room, hold_sample_id } from './hold.mjs';
 import { seen_is_seen } from './seen.mjs';
@@ -35,8 +36,8 @@ function pod_named(sp, idk, ida, idb) {
 // The genome seed of a pod (`pod`: sp, idk, ida, idb): hash(seed, 'gs', its id, its species, the world turn), the reference's takePod; a
 // Loika's pod (`loika` not NO_LOIKA) leaves the turn out: hash(seed, 'gs', its id, its species), so her young is the same on every day and
 // data/young.mjs can hold it (tools/bake-young.mjs). A pod that has one keeps it.
-export function pods_gs(seed, turn, pod, loika) {
-  const spelled = pod_id_spell(pod.idk, pod.ida, pod.idb, id_text);
+export function pods_gs(seed, turn, pod, loika, atlas = LAND_MEADOWS) {
+  const spelled = pod_id_spell(pod.idk, pod.ida, pod.idb, id_text, atlas);
   let hash = dice_int(dice_start(), seed);
   hash = dice_str(hash, 'gs');
   hash = dice_bytes(hash, id_text, spelled);
@@ -46,18 +47,38 @@ export function pods_gs(seed, turn, pod, loika) {
 }
 
 // Her pod carries her name's number: the one the game's names give her now (an old record kept none, or the table of the first seed alone),
-// for every pod in the case, the crates and the places that is a Loika's.
-function pods_settle_names(game) {
+// for every pod in the case, the crates and the places that is a Loika's. The tables are those of the land in play: a pod or a sample of
+// another land keeps the number it has.
+function names_hold(game) {
   const hold = game.hold;
-  const bay = game.bay;
-  const no = game.night.name_no;
-  for (let i = 0; i < hold.pod_n; i++) if (hold.pod_loika[i] !== NO_LOIKA) hold_pod_set_name(hold, i, no[hold.pod_loika[i]]);
-  for (let crate = 0; crate < bay.count; crate++) {
-    for (let i = 0; i < bay.pod_n[crate]; i++) {
-      const at = crate * POD_MAX + i;
-      if (bay.pod_loika[at] !== NO_LOIKA) bay_pod_set_name(bay, at, no[bay.pod_loika[at]]);
-    }
+  for (let i = 0; i < hold.pod_n; i++) {
+    if (hold.pod_loika[i] === NO_LOIKA || hold.pod_atlas[i] !== game.trip.atlas) continue;
+    hold_pod_set_name(hold, i, game.night.name_no[hold.pod_loika[i]]);
   }
+  for (let i = 0; i < hold.sample_n; i++) {
+    if (hold.sample_atlas[i] !== game.trip.atlas) continue;
+    hold_sample_set_whose(hold, i, game.night.name_no[hold.sample_from[i]], roster_sp(game.roster, hold.sample_from[i]));
+  }
+}
+
+function names_crate(game, crate) {
+  const bay = game.bay;
+  for (let i = 0; i < bay.pod_n[crate]; i++) {
+    const at = crate * POD_MAX + i;
+    if (bay.pod_loika[at] === NO_LOIKA || bay.pod_atlas[at] !== game.trip.atlas) continue;
+    bay_pod_set_name(bay, at, game.night.name_no[bay.pod_loika[at]]);
+  }
+  for (let i = 0; i < bay.sample_n[crate]; i++) {
+    const at = crate * SAMPLE_MAX + i;
+    if (bay.sample_atlas[at] !== game.trip.atlas) continue;
+    bay_sample_set_whose(bay, at, game.night.name_no[bay.sample_from[at]], roster_sp(game.roster, bay.sample_from[at]));
+  }
+}
+
+function pods_settle_names(game) {
+  names_hold(game);
+  for (let crate = 0; crate < game.bay.count; crate++) names_crate(game, crate);
+  const no = game.night.name_no;
   for (let cell = 0; cell < MAP_CELLS; cell++) {
     const pods = game.place[cell].pod;
     for (let i = 0; i < pods.count; i++) if (pods.loika[i] !== NO_LOIKA) podw_set_name(pods, i, no[pods.loika[i]]);
@@ -70,10 +91,11 @@ function settle_hold(game, seed) {
   for (let i = 0; i < hold.pod_n; i++) {
     if (hold.pod_gs[i] !== GS_NONE) continue;
     const pod = pod_named(hold.pod_sp[i], hold.pod_idk[i], hold.pod_ida[i], hold.pod_idb[i]);
-    hold_pod_set_gs(hold, i, pods_gs(seed, game.trip.turn, pod, hold.pod_loika[i]));
+    hold_pod_set_gs(hold, i, pods_gs(seed, game.trip.turn, pod, hold.pod_loika[i], hold.pod_atlas[i]));
   }
   for (let i = 0; i < hold.sample_n; i++) {
-    if (hold.sample_id[i] === 0) hold_sample_set_id(hold, i, hold_sample_id(seed, hold.sample_from[i], hold.sample_item[i]));
+    if (hold.sample_id[i] !== 0) continue;
+    hold_sample_set_id(hold, i, hold_sample_id(seed, hold.sample_from[i], hold.sample_item[i], hold.sample_atlas[i]));
   }
 }
 
@@ -83,11 +105,12 @@ function settle_crate(bay, crate, seed) {
     const at = crate * POD_MAX + i;
     if (bay.pod_gs[at] !== GS_NONE) continue;
     const pod = pod_named(bay.pod_sp[at], bay.pod_idk[at], bay.pod_ida[at], bay.pod_idb[at]);
-    bay_pod_set_gs(bay, at, pods_gs(seed, bay.turn[crate], pod, bay.pod_loika[at]));
+    bay_pod_set_gs(bay, at, pods_gs(seed, bay.turn[crate], pod, bay.pod_loika[at], bay.pod_atlas[at]));
   }
   for (let i = 0; i < bay.sample_n[crate]; i++) {
     const at = crate * SAMPLE_MAX + i;
-    if (bay.sample_id[at] === 0) bay_sample_set_id(bay, at, hold_sample_id(seed, bay.sample_from[at], bay.sample_item[at]));
+    if (bay.sample_id[at] !== 0) continue;
+    bay_sample_set_id(bay, at, hold_sample_id(seed, bay.sample_from[at], bay.sample_item[at], bay.sample_atlas[at]));
   }
 }
 
@@ -166,12 +189,14 @@ export function pods_to_case(game, at) {
   });
   const gs = pods.gs[at] !== GS_NONE
     ? pods.gs[at]
-    : pods_gs(game.trip.seed, game.trip.turn, pod_named(pods.sp[at], pods.idk[at], pods.ida[at], pods.idb[at]), pods.loika[at]);
+    : pods_gs(game.trip.seed, game.trip.turn, pod_named(pods.sp[at], pods.idk[at], pods.ida[at], pods.idb[at]), pods.loika[at],
+      game.trip.atlas);
   hold_pod_set_id(game.hold, to, {
     sp: pods.sp[at], idk: pods.idk[at], ida: pods.ida[at], idb: pods.idb[at], cell: game.cell, name: pods.name[at], gs,
   });
   // the reference's gotNow(): the part of day now and the place's ground word
   hold_pod_set_got(game.hold, to, day_part(game.spent), pods.ground[at]);
+  hold_pod_set_atlas(game.hold, to, game.trip.atlas);
   hold_pod_set_bur(game.hold, to, pods.bur[at]);   // a dug pod keeps it: "from a hole"
   podw_remove(pods, at);
 }

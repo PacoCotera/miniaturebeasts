@@ -8,6 +8,7 @@
 import { BOOK_MAX } from '../../data/log.mjs';
 import { ID_MAX } from '../../data/night.mjs';
 import { DAY_PART_N } from '../../data/day.mjs';
+import { LAND_MEADOWS } from '../../data/hold.mjs';
 
 export function pages_new() {
   return {
@@ -17,6 +18,9 @@ export function pages_new() {
     book_turn: new Int16Array(BOOK_MAX),
     book_part: new Uint8Array(BOOK_MAX),
     book_land: new Uint8Array(BOOK_MAX),
+    book_atlas: new Uint8Array(BOOK_MAX).fill(LAND_MEADOWS),   // format 51: the land the row was written in (the atlas slot)
+    // format 51: her name's number (the kind in the high byte) when it was written
+    book_name: new Uint16Array(BOOK_MAX),
     book_from: new Uint8Array(BOOK_MAX),
     book_who: new Int16Array(BOOK_MAX),
     book_when: new Uint8Array(BOOK_MAX),

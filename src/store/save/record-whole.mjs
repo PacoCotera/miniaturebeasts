@@ -1,5 +1,5 @@
 // The crate whole and the places' pod ids of the save's record (format 3). record.mjs spreads them into save_new.
-import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, NO_CELL, GOT_NONE } from '../../data/hold.mjs';
+import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, NO_CELL, GOT_NONE, LAND_MEADOWS } from '../../data/hold.mjs';
 import { BAY, WEV_MAX } from '../../data/cargo.mjs';
 import { MAP_CELLS, KNOWN_MAX } from '../../data/save-limits.mjs';
 
@@ -21,6 +21,8 @@ export function whole_case_new() {
     hold_pod_name: new Uint16Array(POD_MAX),
     hold_pod_part: new Uint8Array(POD_MAX).fill(GOT_NONE),   // format 5: the part of day and the ground of the place a pod was taken in
     hold_pod_land: new Uint8Array(POD_MAX).fill(GOT_NONE),
+    // format 51: the land it was taken in (the atlas slot; land above is a ground)
+    hold_pod_atlas: new Uint8Array(POD_MAX).fill(LAND_MEADOWS),
     hold_sample_id: new Uint32Array(SAMPLE_MAX),
   };
 }
@@ -42,6 +44,7 @@ export function whole_bay_new() {
     bay_pod_name: new Uint16Array(pod_slots),
     bay_pod_part: new Uint8Array(pod_slots).fill(GOT_NONE),
     bay_pod_land: new Uint8Array(pod_slots).fill(GOT_NONE),
+    bay_pod_atlas: new Uint8Array(pod_slots).fill(LAND_MEADOWS),
     bay_sample_id: new Uint32Array(BAY * SAMPLE_MAX),
     bay_met_n: new Uint8Array(BAY),
     bay_met: new Uint8Array(BAY * KNOWN_MAX),

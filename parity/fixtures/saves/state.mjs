@@ -232,6 +232,7 @@ const ADDED = {
   48: [],
   49: [],
   50: [],   // the list of open lands starts at the Meadows, as the record of 49 held it
+  51: [],   // every land slot is the Meadows' (the start value), no land away
 };
 
 export function state_apply(rec, format, written) {

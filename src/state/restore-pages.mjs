@@ -12,6 +12,8 @@ function load_book(rec, book) {
     book.turn[i] = rec.book_turn[i];
     book.part[i] = rec.book_part[i];
     book.land[i] = rec.book_land[i];
+    book.atlas[i] = rec.book_atlas[i];
+    book.name[i] = rec.book_name[i];
     book.from[i] = rec.book_from[i];
     book.who[i] = rec.book_who[i];
     book.when[i] = rec.book_when[i];
@@ -54,6 +56,8 @@ function write_book(rec, book) {
     rec.book_turn[i] = book.turn[i];
     rec.book_part[i] = book.part[i];
     rec.book_land[i] = book.land[i];
+    rec.book_atlas[i] = book.atlas[i];
+    rec.book_name[i] = book.name[i];
     rec.book_from[i] = book.from[i];
     rec.book_who[i] = book.who[i];
     rec.book_when[i] = book.when[i];

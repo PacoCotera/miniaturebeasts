@@ -55,7 +55,7 @@ function got_row(bay, k) {
 function pod_row(bay, k, sheds) {
   const loika = bay.pod_loika[k];
   const row = {
-    id: pod_id_text(bay.pod_idk[k], bay.pod_ida[k], bay.pod_idb[k]), sp: bay.pod_sp[k], g: WORD_GROUND[bay.pod_ground[k]],
+    id: pod_id_text(bay.pod_idk[k], bay.pod_ida[k], bay.pod_idb[k], bay.pod_atlas[k]), sp: bay.pod_sp[k], g: WORD_GROUND[bay.pod_ground[k]],
     how: HOW_WORD[bay.pod_how[k]],
     gs: bay.pod_gs[k], dv: POD_DV, k: bay.pod_cell[k] === NO_CELL ? null : String(bay.pod_cell[k]), got: got_row(bay, k),
   };
