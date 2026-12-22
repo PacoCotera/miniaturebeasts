@@ -53,12 +53,13 @@ export const RUPAR_SLEEP_FOLDER = 'tools/credit-runner/runs/rupar-eat-sleep-fram
 export const RUPAR_MINI = {
   name: 'mini_rupar', sign: '6c4dae5c0d', sha256: 'e5a3429db5a215e669c0eb56e187c8c20d0df907cd5805c0cef66ba1f2840c55',
 };
-// Her go-to-ground pictures (3, with the hole in them; slots pixel/rupar-game/ground-1-hole, ground-2-hole and ground-3-hole): the third is
-// the fresh hole that stays. The signs are the art ledger's ids.
+// Her go-to-ground pictures (slots pixel/rupar-game/ground-1-hole, ground-2-hole, ground-3-hole and ground-4): the first three are her going
+// down, the fourth is the hole that stays. The signs are the art ledger's ids (art's bus line f81384, 2026-12-22).
 export const RUPAR_GROUND_FRAMES = [
-  { name: 'ground-1-hole', sign: 'e150034cf8', sha256: '2e97ef4148d5e4d8d4f4f87a5e071ea3ca91cf542c4bd7e26df8f3658237ed4a' },
-  { name: 'ground-2-hole', sign: 'b605045252', sha256: '10efb543a210ad55838b6d82a887726d123e7fb6e6fb2a7cae1277f5a134833f' },
-  { name: 'ground-3-hole', sign: 'd24124ae59', sha256: 'bdb5eb1f2176554d1847b297395c4a2250441978d250aa6de192850b4db2a919' },
+  { name: 'ground-1-hole', sign: 'b7ff73d53d', sha256: 'a7f7b0a0b8b862ad7da3f9d63da7c6a2c25a4a6b28e8324637fc6fc3395022b2' },
+  { name: 'ground-2-hole', sign: '4f02328817', sha256: '1f6fd07e530a0ed5416131f77e66499a872b449602cdc31d19f56db9796909da' },
+  { name: 'ground-3-hole', sign: 'bb17b9da19', sha256: 'c71d2cf9cd2db82d3cc992e9c4d4e84d08f9c67e94edefea9f5207fe057af90c' },
+  { name: 'ground-4', sign: 'd5d6f7fa0e', sha256: 'd67e7c1e3f2789122800376cfe55b32a1f86390ed2b4d2d0c0e317a17d185ff2' },
 ];
-export const RUPAR_GROUND_FOLDER = 'tools/credit-runner/runs/rupar-clips-3/frames/';
+export const RUPAR_GROUND_FOLDER = 'art-jobs/2026-12-22-rupar-hole/';   // the art desk's own folder
 export const RUPAR_MINI_FOLDER = 'tools/credit-runner/runs/rupar-mini-3/';

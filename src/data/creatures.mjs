@@ -313,11 +313,11 @@ export const CREATURE_ENTRY_PEPLOS_DRINK = 167;
 export const CREATURE_ENTRY_PEPLOS_SHADOW = 170;
 export const CREATURE_PEPLOS_SHADOW_W = 12;
 export const CREATURE_PEPLOS_SHADOW_H = 5;
-// The Rupar's three go-to-ground pictures, after those (signed: slots pixel/rupar-game/ground-1, ground-2 and ground-3): her going down a
-// hole she digs where she stands; the third is the fresh hole that stays, her last slats going down it.
+// The Rupar's four go-to-ground pictures, after those (signed: slots pixel/rupar-game/ground-1-hole, ground-2-hole, ground-3-hole and
+// ground-4): the first three are her going down a hole she digs where she stands; the fourth is the hole that stays, empty.
 export const CREATURE_ENTRY_RUPAR_GROUND = 171;
-export const CREATURE_GROUND_FRAMES = 3;
-export const CREATURE_ENTRIES = 174;
+export const CREATURE_GROUND_FRAMES = 4;
+export const CREATURE_ENTRIES = 175;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops

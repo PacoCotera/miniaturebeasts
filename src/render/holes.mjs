@@ -1,6 +1,7 @@
-// A Rupar's fresh holes, ground decals under every sprite (the picture is the third of her three go-to-ground pictures, her last slats
-// going down it). While she goes down the three play on the hole, one each WILD_GROUND_MS from when she went (hole_event keeps the time
-// per tile, from the event of the press), then the last is held. With less motion asked for the last shows at once. Fixed arrays.
+// A Rupar's fresh holes, ground decals under every sprite (the picture is the fourth of her go-to-ground pictures: the empty hole that
+// stays). While she goes down the first three play on the hole, one each WILD_GROUND_MS from when she went (hole_event keeps the time per
+// tile, from the event of the press), then the fourth is held: after a reload, after he comes back, and with less motion asked for it
+// shows at once. Fixed arrays.
 import { TILE, APRON, PAWN_DX, PAWN_DY, PAWN_SIZE } from '../data/walk.mjs';
 import { DUG_HOLE } from '../data/dug.mjs';
 import { EV_DUG } from '../data/codes.mjs';
