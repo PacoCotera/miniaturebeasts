@@ -3,7 +3,7 @@
 // of the day; the haunts she has moved on from leave prints at their stand tile until the end of the next morning, and the one she bolted
 // from leaves its prints at once. The explorer reads them from a tile away: it opens the empty haunt card (when she was there, where she
 // went), puts the haunt on her page and writes the Log's row; it gives no Data and spends one light. A print read already opens the card
-// again, and spends nothing. Writes only through state/ (night_read_set, night_rec_set, her_keep_put, book_add and the haunt card).
+// again, and spends nothing. Writes only through state/ (night_read_set, night_rec_set, her_keep_put, book_row and the haunt card).
 // The paw drawn on the print's tile is the pieces pack's (prints_marks gives the tiles and ages).
 import {
   PRINT_RT, PRINT_MAX, PRINT_AGE_FRESH, PRINT_AGE_OLDER, PRINT_AGE_FAINT, PRINT_MARK_RING, PRINT_NEAR, PRINT_STAY,
@@ -26,9 +26,9 @@ import {
 } from '../state/camp.mjs';
 import { night_read_has, night_read_add, night_rec_set, night_is_routine } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
-import { book_add, book_when_put } from '../state/book.mjs';
+import { book_when_put } from '../state/book.mjs';
+import { book_row } from './book.mjs';
 import { day_part, dew_lies } from '../state/night.mjs';
-import { book_from } from '../state/book.mjs';
 import { cheb } from './cheb.mjs';
 import { doings_new, haunts_slot, haunts_stand, way_nearest } from './haunts.mjs';
 import { stand_ground } from './stand.mjs';
@@ -459,17 +459,7 @@ export function prints_confirm(game, land) {
   if (j >= 0) camp_read_add(game.trip.camp, j);
   night_read_add(game.night, id, sites.x[PRINT_LIST.site[k]], sites.y[PRINT_LIST.site[k]]);
   page_put(game, k, sites);
-  book_add(game.book, {
-    kind: BOOK_PRINTS,
-    day: game.exp_n,
-    turn: game.days + 1,
-    part: day_part(game.spent),
-    land,
-    atlas: game.atlas,
-    name: game.night.name_no[id],
-    from: book_from(game.start_cell, game.cell),
-    who: id,
-  });
+  book_row(game, land, BOOK_PRINTS, id);
   book_when_put(game.book, PRINT_LIST.part[k] + 1 + (PRINT_LIST.yday[k] ? DAY_PART_N : 0));
   if (PRINT_LIST.to[k] !== NO_SITE && (PRINT_LIST.part[k] === PART_DUSK || PRINT_LIST.part[k] === PART_NIGHT) && PRINT_LIST.gone[k] === 0)
     night_rec_set(game.night, id, HAB_SLEEP, GOT_PLACE);

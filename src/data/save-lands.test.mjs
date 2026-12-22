@@ -26,9 +26,12 @@ test('the land\'s fields are the three land lists, in the record\'s order of kin
   assert.equal(SAVE_LAND.length, 231);
 });
 
-test('the fields that name a land are the realm\'s: the list of open lands and the slot beside each pod, sample, returned pod and Log row', () => {
-  for (const field of ['land_n', 'land_slot', 'land_walked', 'land_places', 'land_grounds', 'land_exp', 'land_away', 'pend_atlas', 'book_atlas']) {
+test('the fields that name a land are the realm\'s: the list of open lands and the slot beside each pod, sample, Log row', () => {
+  const LISTS_OF_LANDS = ['land_n', 'land_slot', 'land_walked', 'land_places', 'land_grounds', 'land_exp', 'land_away', 'pend_atlas'];
+  for (const field of [...LISTS_OF_LANDS, 'book_atlas']) {
     assert.ok(SAVE_REALM.includes(field), field);
   }
-  for (const field of ['hold_pod_atlas', 'hold_sample_atlas', 'hold_sample_name', 'hold_sample_sp']) assert.ok(SAVE_CROSSES.includes(field), field);
+  for (const field of ['hold_pod_atlas', 'hold_sample_atlas', 'hold_sample_name', 'hold_sample_sp']) {
+    assert.ok(SAVE_CROSSES.includes(field), field);
+  }
 });

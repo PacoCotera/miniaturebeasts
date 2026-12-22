@@ -1,7 +1,7 @@
 // The crate whole and the places' pod ids of the save's record (format 3). record.mjs spreads them into save_new.
-import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, NO_CELL, GOT_NONE } from '../../data/hold.mjs';
+import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, NO_CELL, GOT_NONE, LAND_MEADOWS } from '../../data/hold.mjs';
 import { BAY, WEV_MAX } from '../../data/cargo.mjs';
-import { MAP_CELLS, KNOWN_MAX, LAND_MEADOWS } from '../../data/save-limits.mjs';
+import { MAP_CELLS, KNOWN_MAX } from '../../data/save-limits.mjs';
 
 // Format 3, the crate whole. A pod row everywhere keeps its species, the kind and numbers of its id (data/pod-id.mjs), its genome
 // seed and, in the case and the crates, the place it was taken in; her pod keeps her name's number. A crate keeps which end of the day it
@@ -21,7 +21,8 @@ export function whole_case_new() {
     hold_pod_name: new Uint16Array(POD_MAX),
     hold_pod_part: new Uint8Array(POD_MAX).fill(GOT_NONE),   // format 5: the part of day and the ground of the place a pod was taken in
     hold_pod_land: new Uint8Array(POD_MAX).fill(GOT_NONE),
-    hold_pod_atlas: new Uint8Array(POD_MAX).fill(LAND_MEADOWS),   // format 51: the land it was taken in (the atlas slot; land above is a ground)
+    // format 51: the land it was taken in (the atlas slot; land above is a ground)
+    hold_pod_atlas: new Uint8Array(POD_MAX).fill(LAND_MEADOWS),
     hold_sample_id: new Uint32Array(SAMPLE_MAX),
   };
 }

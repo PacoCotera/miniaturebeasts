@@ -17,7 +17,9 @@ import { HAB_SLEEP, HAB_N, DAY_LOST, GOT_COAT, GOT_PLACE, CW_DRAWN, CW_CAME } fr
 import { ST_HAB } from '../data/creatures.mjs';
 import { names_free } from '../rules/loika-names.mjs';
 import { night_met_add, night_fed_add, night_eat_set, night_woke_set, night_set_confirm } from './night.mjs';
-import { podw_put_her, podw_set_id, podw_set_night, hold_pod_put_her, hold_pod_set_id, hold_set_mat, hold_sample_put } from './hold.mjs';
+import {
+  podw_put_her, podw_set_id, podw_set_night, hold_pod_put_her, hold_pod_set_id, hold_set_mat, hold_sample_put, hold_sample_set_whose,
+} from './hold.mjs';
 import { bay_seal, report_set, trip_met_add } from './bay.mjs';
 import { IDK_NIGHT, IDK_SLAB } from '../data/hold.mjs';
 import { WEV_FRUIT, WEV_QUIET, WEV_MAX } from '../data/cargo.mjs';
@@ -317,7 +319,8 @@ test('the expedition ended: the crate in the Bay, the report and the sealed scre
   hold_set_mat(g.hold, MAT_D, 5);
   hold_pod_put_her(g.hold, 0, { ground: 1, how: 1, day: 2, loika: NO_LOIKA, bx: 0, by: 0 });
   hold_pod_set_id(g.hold, 0, { sp: LOIKA_KIND, idk: IDK_SLAB, ida: 211, idb: 0, cell: 211, name: 0, gs: 960277674 });
-  hold_sample_put(g.hold, 2, 94, 123456789, g.atlas, g.night.name_no[94], roster_sp(g.roster, 94));
+  const sample = hold_sample_put(g.hold, 2, 94, 123456789);
+  hold_sample_set_whose(g.hold, sample, g.night.name_no[94], roster_sp(g.roster, 94));
   g.trip.turn = 7; g.trip.camps = 1;
   trip_met_add(g.trip, LOIKA_KIND);
   const at = bay_seal(g.bay, g.hold, g.trip, { num: 1, day_end: 1, explored: 2, of: 3 });

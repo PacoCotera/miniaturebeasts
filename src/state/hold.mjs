@@ -2,13 +2,12 @@
 // .pod): what the explorer carries, what has become of each slab, and the pods lying in the place. A note names the setter rules call; the
 // file's own copy, clear and load functions and the save's load (restore.mjs) assign too. Nothing outside state/ assigns to them. Plain
 // numbers in fixed arrays (the reference's cargo, fs() and S.pods).
-import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, ITEM_COUNT, NO_CELL, GOT_NONE } from '../data/hold.mjs';
+import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, ITEM_COUNT, NO_CELL, GOT_NONE, LAND_MEADOWS } from '../data/hold.mjs';
 import { FEAT_MAX } from '../data/walk.mjs';
 import { PHASE_MAP, PHASE_PLACE, MAP_CELLS } from '../data/expedition.mjs';
 import { BAY } from '../data/cargo.mjs';
 import { END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, END_BREAK, TALLY_N, TALLY_FROM, TALLY_TO } from '../data/end.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
-import { LAND_MEADOWS } from '../data/save-limits.mjs';
 
 // What is carried: the three supplies, the pods in the case, the satchel's samples (flat, like kinds kept together in the order each
 // kind first came: the reference's capStacks).
@@ -35,15 +34,16 @@ export function hold_new() {
     pod_part: new Uint8Array(POD_MAX).fill(GOT_NONE),
     // writer: hold_pod_put_her (none), hold_pod_set_got. The ground word of the place it was taken in (the ground's number), or GOT_NONE.
     pod_land: new Uint8Array(POD_MAX).fill(GOT_NONE),
-    // writer: hold_pod_put_her (the Meadows), hold_pod_set_atlas. The land it was taken in: its slot in the atlas (pod_land above is a ground).
+    // writer: hold_pod_put_her (the Meadows), hold_pod_set_atlas. The land it was
+    // taken in: its slot in the atlas (pod_land above is a ground).
     pod_atlas: new Uint8Array(POD_MAX).fill(LAND_MEADOWS),
     // writer: hold_pod_put_her (0), hold_pod_set_bur. 1 when it was dug up (the reference's `bur`): it says "from a hole".
     pod_bur: new Uint8Array(POD_MAX),
     sample_n: 0,                            // writer: hold_sample_put, hold_clear
     sample_item: new Uint8Array(SAMPLE_MAX),    // writer: hold_sample_put. ITEM_*.
     sample_from: new Int16Array(SAMPLE_MAX),    // writer: hold_sample_put. Who left it (a creature's id).
-    // writer: hold_sample_put. The land it was found in (its slot in the atlas), her name's number (the kind in the high byte) and her kind,
-    // as they were at the find: a sample of another land cannot read them from the tables of the land in play.
+    // writer: hold_sample_put. The land it was found in (its slot in the atlas), her name's number (the kind in the high byte) and her
+    // kind, as they were at the find: a sample of another land cannot read them from the tables of the land in play.
     sample_atlas: new Uint8Array(SAMPLE_MAX).fill(LAND_MEADOWS),
     sample_name: new Uint16Array(SAMPLE_MAX),
     sample_sp: new Uint8Array(SAMPLE_MAX),
@@ -133,6 +133,11 @@ export function hold_pod_set_gs(hold, at, gs) {
   hold.pod_gs[at] = gs;
 }
 
+// The land the sample at `at` was found in: its slot in the atlas.
+export function hold_sample_set_atlas(hold, at, atlas) {
+  hold.sample_atlas[at] = atlas;
+}
+
 // A sample taken up from a record has her name's number and her kind made again from the game's tables (rules/pods.mjs pods_settle).
 export function hold_sample_set_whose(hold, at, name, sp) {
   hold.sample_name[at] = name;
@@ -168,7 +173,7 @@ export function hold_lose(hold) {
 
 // A sample joins the end of its kind's run, or the end of the list when its kind is new. `id` is the reference's
 // sample id, fixed at the find.
-export function hold_sample_put(hold, item, from, id, atlas = LAND_MEADOWS, name = 0, sp = 0) {
+export function hold_sample_put(hold, item, from, id) {
   let at = hold.sample_n;
   for (let i = hold.sample_n - 1; i >= 0; i--) {
     if (hold.sample_item[i] === item) { at = i + 1; break; }
@@ -184,10 +189,11 @@ export function hold_sample_put(hold, item, from, id, atlas = LAND_MEADOWS, name
   hold.sample_item[at] = item;
   hold.sample_from[at] = from;
   hold.sample_id[at] = id;
-  hold.sample_atlas[at] = atlas;
-  hold.sample_name[at] = name;
-  hold.sample_sp[at] = sp;
+  hold.sample_atlas[at] = LAND_MEADOWS;
+  hold.sample_name[at] = 0;
+  hold.sample_sp[at] = 0;
   hold.sample_n += 1;
+  return at;
 }
 
 // What has become of each slab of the place, by its place in the level's list: whether it moved and where it lies, and what is still on its

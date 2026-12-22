@@ -5,7 +5,7 @@
 // A row says the day (the expedition's number), the world turn, the part of day, the land of the place it happened in, where from the
 // flag, the kind and the wild one it is about (her realm id, -1 for none).
 import { MAP_W } from '../data/expedition.mjs';
-import { LAND_MEADOWS } from '../data/save-limits.mjs';
+import { LAND_MEADOWS } from '../data/hold.mjs';
 import { BOOK_MAX, BOOK_DAYS, FROM_FLAG, FROM_NORTH, FROM_EAST, FROM_SOUTH, FROM_WEST } from '../data/log.mjs';
 
 export function book_new() {
@@ -35,11 +35,12 @@ function book_drop(book, i) {
 
 function book_copy(book, to, from) {
   book.kind[to] = book.kind[from]; book.day[to] = book.day[from]; book.turn[to] = book.turn[from]; book.part[to] = book.part[from];
-  book.land[to] = book.land[from]; book.atlas[to] = book.atlas[from]; book.name[to] = book.name[from]; book.from[to] = book.from[from]; book.who[to] = book.who[from]; book.when[to] = book.when[from];
+  book.land[to] = book.land[from]; book.atlas[to] = book.atlas[from]; book.name[to] = book.name[from];
+  book.from[to] = book.from[from]; book.who[to] = book.who[from]; book.when[to] = book.when[from];
 }
 
-// A row at the end: `entry` is { kind, day, turn, part, land, atlas, name, from, who }, the fields of the arrays above. Rows more than BOOK_DAYS - 1
-// days older than its day are dropped, and the oldest goes when the arrays are full.
+// A row at the end: `entry` is { kind, day, turn, part, land, atlas, name, from, who }, the fields of the arrays above. Rows more than
+// BOOK_DAYS - 1 days older than its day are dropped, and the oldest goes when the arrays are full.
 export function book_add(book, entry) {
   for (let i = book.count - 1; i >= 0; i--) if (book.day[i] < entry.day - (BOOK_DAYS - 1)) book_drop(book, i);
   if (book.count >= BOOK_MAX) book_drop(book, 0);

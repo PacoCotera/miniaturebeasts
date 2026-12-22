@@ -76,7 +76,7 @@ test('a second land comes in from the start values, then the first comes back: e
   assert.equal(rec.land_grounds[0], 0b11);
 });
 
-test('a land new to the expedition has its expedition\'s fields made new: his start is the place he came in by, his trail begins there', () => {
+test('a land new to the expedition has its expedition\'s fields made new: his start is where he came in, his trail begins there', () => {
   const rec = walked();
   rec.wx_trail[20] = TRAIL_THIS | TRAIL_KEPT;
   assert.equal(land_put_away(rec, 0), SAVE_OK);
@@ -85,7 +85,8 @@ test('a land new to the expedition has its expedition\'s fields made new: his st
   assert.equal(rec.wx_trail[CAUSE], TRAIL_THIS);
   assert.equal(rec.land_walked[1], 1);
   assert.equal(rec.land_exp[1], 4);
-  // the first land again, in a new expedition: its fields are made new, and what it had entered is what it had entered at the last walk's end
+  // the first land again, in a new expedition: its fields are made new, and what it
+  // had entered is what it had entered at the last walk's end
   rec.pl_exp_in[7] = 1;
   rec.wx_trail[7] = TRAIL_THIS | TRAIL_KEPT;
   assert.equal(land_put_away(rec, 0), SAVE_OK);
@@ -143,7 +144,8 @@ test('a land put away that cannot be read is refused at the load, and a bad text
   const rec = walked();
   assert.equal(land_put_away(rec, 0), SAVE_OK);
   const good = rec.land_away[0];
-  for (const bad of ['not json', '{"format":51,"turn":3}', '{"format":51,"tile_count":99999}', '{"format":2}', '{"format":51,"rev":[300]}']) {
+  const BAD = ['not json', '{"format":51,"turn":3}', '{"format":51,"tile_count":99999}', '{"format":2}', '{"format":51,"rev":[300]}'];
+  for (const bad of BAD) {
     rec.land_away[0] = bad;
     assert.notEqual(codec_read(codec_write(rec)).err, SAVE_OK, bad);
     const into = save_new();

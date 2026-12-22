@@ -74,7 +74,6 @@ export const GEN_PLAYED = 7;           // the one land generator the reference p
 
 // Fixed list sizes of the record.
 export const LANDS_MAX = 25;           // lands of the realm (the atlas is 5 by 5): the list of open lands holds at most one each
-export const LAND_MEADOWS = 12;        // the slot of the Meadows (down * 5 + across): the first open land of a new game
 export const CR_MAX = 1024;            // wild creatures of the region (the saves hold 647 to 676)
 export const MIBI_MAX = 64;
 export const KNOWN_MAX = 32;           // species ids the player knows, has found or has met: lists of species numbers

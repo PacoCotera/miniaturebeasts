@@ -1,10 +1,11 @@
 // The hold: what the explorer carries. Three supplies capped at CAP each, the pods in the case (HOLD_PODS on tier 1) and the satchel of
 // samples (state/hold.mjs holds its writers and queries; rules/note.mjs adds a keepsake through hold_keepsake_add). As the reference's
 // addMat (tuning.mjs CAP) and habits.mjs sampleId.
-import { CAP, HOLD_PODS, ITEM_HABIT_WORD, STACK, SATCHEL } from '../data/hold.mjs';
+import { CAP, HOLD_PODS, ITEM_HABIT_WORD, STACK, SATCHEL, LAND_MEADOWS } from '../data/hold.mjs';
 import { HAB_SAMPLE } from '../data/habit.mjs';
-import { hold_set_mat, hold_sample_put, hold_stack_size, hold_stack_count } from '../state/hold.mjs';
-import { LAND_MEADOWS } from '../data/save-limits.mjs';
+import {
+  hold_set_mat, hold_sample_put, hold_sample_set_atlas, hold_sample_set_whose, hold_stack_size, hold_stack_count,
+} from '../state/hold.mjs';
 import { roster_sp } from '../state/roster.mjs';
 import { dice_draw_isis, dice_draw_isisi } from './dice.mjs';
 
@@ -33,7 +34,9 @@ export function hold_keepsake_add(game, id, hab) {
   const item = HAB_SAMPLE[hab];
   const stack = hold_stack_size(game.hold, item);
   if (stack > 0 ? stack >= STACK : hold_stack_count(game.hold) >= SATCHEL) return 0;
-  hold_sample_put(game.hold, item, id, hold_sample_id(game.trip.seed, id, item, game.atlas), game.atlas, game.night.name_no[id], roster_sp(game.roster, id));
+  const at = hold_sample_put(game.hold, item, id, hold_sample_id(game.trip.seed, id, item, game.trip.atlas));
+  hold_sample_set_atlas(game.hold, at, game.trip.atlas);
+  hold_sample_set_whose(game.hold, at, game.night.name_no[id], roster_sp(game.roster, id));
   return 1;
 }
 

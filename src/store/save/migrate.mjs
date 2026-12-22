@@ -483,8 +483,7 @@ const STEPS = [
   [38, migrate_37_to_38],   // no place has a beat or a charge read yet
   [39, migrate_38_to_39],   // no Loika is seen at her bed yet
   [40, migrate_39_to_40],   // no strike mark waits for a place not held
-  // nothing to fill in 41 to 45 (start values): 41 idle beats, 42 his marks, 43 the last start, 44 cassettes found, 45 notes sharpened
-  ...[41, 42, 43, 44, 45].map((format) => [format, (rec) => { rec.format = format; }]),
+  ...[41, 42, 43, 44, 45].map((format) => [format, (rec) => { rec.format = format; }]),   // nothing to fill in: start values
   [46, migrate_45_to_46],   // a tell line waiting from older code is dropped (its first number changed meaning)
   [47, (rec) => { rec.format = 47; }],   // her partner has no tile and does not stay in any place: she is at his heel
   [48, migrate_47_to_48],   // the tables by creature id hold every id of the realm's list; a met list's repeats are dropped

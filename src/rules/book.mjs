@@ -14,9 +14,10 @@ function book_name_of(game, kind, id) {
   return kind === BOOK_KIND ? 0 : game.night.name_no[id];
 }
 
-function book_row(game, land, kind, id) {
+export function book_row(game, land, kind, id) {
   book_add(game.book, {
-    kind, day: game.exp_n, turn: game.days + 1, part: day_part(game.spent), land, atlas: game.atlas, name: book_name_of(game, kind, id),
+    kind, day: game.exp_n, turn: game.days + 1, part: day_part(game.spent), land, atlas: game.trip.atlas,
+    name: book_name_of(game, kind, id), from: book_from(game.start_cell, game.cell), who: id,
     from: book_from(game.start_cell, game.cell), who: id,
   });
 }

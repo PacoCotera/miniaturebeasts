@@ -53,6 +53,7 @@ export const POD_ID_MAX = 16;   // the longest spelling: `s:` + a cell of up to 
 // a pod's genome seed before it is taken (fixed at the take, as the reference's takePod); a hash that lands on 0 is
 // fixed again at the next take
 export const GS_NONE = 0;
+export const LAND_MEADOWS = 12;   // the Meadows' slot in the atlas: the land of every row written before format 51
 export const NO_CELL = -1;      // the place a pod was taken in, when the record does not know
 // a pod's part of day and place word (`got.part`, `got.place`) when the record does not know them: a pod of a
 // save from before they were kept

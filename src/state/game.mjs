@@ -8,7 +8,7 @@ import { EV_NONE, MSG_NONE } from '../data/codes.mjs';
 import { MAP_CELLS, PLACE_RECS, PHASE_START, NAMED_MAX } from '../data/expedition.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
 import { game_note_room } from './note-say.mjs';
-import { CALLS_MAX, LAND_MEADOWS } from '../data/save-limits.mjs';
+import { CALLS_MAX } from '../data/save-limits.mjs';
 import { hold_new } from './hold.mjs';
 import { place_new } from './place.mjs';
 import { night_new } from './night.mjs';
@@ -52,9 +52,6 @@ function parts_new() {
     // writer: game_set_world. The seed's land, read-only (state/world.mjs): the world turn reads the realm's edges and the far stones from
     // it. Null in a game made without one.
     world: null,
-    // writer: game_set_atlas, restore. The land in play: its slot in the atlas (down * 5 + across), the Meadows' 12 until a crossing says
-    // otherwise. A pod, a sample, a returned pod and a Log row take it when they are made (state/hold.mjs, state/book.mjs, state/dock.mjs).
-    atlas: LAND_MEADOWS,
     cam: null,                    // writer: game_set_cam. The page's camera of his place, run-time only (rules/camera.mjs camera_shown_has)
     book: book_new(),             // the Log's rows (state/book.mjs); the save record holds them (store/save/record-pages.mjs)
     hold: hold_new(),             // what is carried (state/hold.mjs holds its writers)
@@ -145,11 +142,6 @@ function expedition_new() {
     // writer: state/cassette.mjs (rules/cassette.mjs, platform/cassettes.mjs), restore. The realm's cassettes, where each is (format 44).
     cassette: cassette_new(),
   };
-}
-
-// The land in play (the save's list of open lands says which: restore.mjs).
-export function game_set_atlas(game, atlas) {
-  game.atlas = atlas;
 }
 
 // The seed's land the game is played on (never changed by the game).

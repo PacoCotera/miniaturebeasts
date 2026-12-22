@@ -1,7 +1,7 @@
 // The place's changing ground in the save's record: the weather (format 7), the pieces whose state is not as made (format 9) and the buried
 // pods (format 10). record.mjs spreads them into save_new.
 import { POD_MAX, WORLD_POD_MAX } from '../../data/hold.mjs';
-import { WD_N } from '../../data/weather.mjs';
+import { WD_N, TRAIL_THIS, TRAIL_KEPT } from '../../data/weather.mjs';
 import { PIECE_SAVE_MAX, FRESH_SAVE_MAX, TUFT_SAVE_MAX, WARM_MAX } from '../../data/pieces.mjs';
 import { FAR_CH_BYTES, FAR_CUP_BYTES, FAR_STRIKE_MAX } from '../../data/far.mjs';
 import { MAP_CELLS } from '../../data/save-limits.mjs';
@@ -95,4 +95,17 @@ export function buried_new() {
     pl_pod_bur: new Uint8Array(pod_slots),
     hold_pod_bur: new Uint8Array(POD_MAX),
   };
+}
+
+// The trail's two bits a cell (wx_trail): the walk's own and the day's. A land brought in clears the one that has passed (lands.mjs).
+export function trail_clear_this(trail) {
+  for (let cell = 0; cell < trail.length; cell++) trail[cell] &= TRAIL_KEPT;
+}
+
+export function trail_clear_day(trail) {
+  for (let cell = 0; cell < trail.length; cell++) trail[cell] &= TRAIL_THIS;
+}
+
+export function trail_set_this(trail, cell) {
+  trail[cell] |= TRAIL_THIS;
 }

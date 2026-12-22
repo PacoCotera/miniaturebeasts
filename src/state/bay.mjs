@@ -4,8 +4,8 @@
 // functions and the save's load (restore.mjs) assign too. Nothing outside state/ assigns to them. Plain numbers in fixed arrays (the
 // reference's S.bay, S.report, S.turn, S.day.camps and ex.met).
 import { BAY, WEV_MAX } from '../data/cargo.mjs';
-import { POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE } from '../data/hold.mjs';
-import { KNOWN_MAX, LAND_MEADOWS } from '../data/save-limits.mjs';
+import { POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, LAND_MEADOWS } from '../data/hold.mjs';
+import { KNOWN_MAX } from '../data/save-limits.mjs';
 import { REP_NONE } from '../data/end.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { camp_new } from './camp.mjs';
@@ -203,6 +203,9 @@ export function trip_new() {
     seed: 0,
     // writer: trip_day_turn, restore-crate. The world turns the realm has made (the reference's S.turn).
     turn: 0,
+    // writer: restore. The land in play: its slot in the atlas (down * 5 + across). A
+    // pod, sample, returned pod and Log row take it when made.
+    atlas: LAND_MEADOWS,
     // writer: trip_day_turn, trip_camp, restore-crate. The ends made since the day began (the reference's S.day.camps).
     camps: 0,
     met_n: 0,                                           // writer: trip_met_add, trip_met_clear

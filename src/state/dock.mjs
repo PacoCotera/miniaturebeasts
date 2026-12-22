@@ -11,7 +11,8 @@
 // one text the dock carries is the player's own, typed at the Station.
 import { BAY } from '../data/cargo.mjs';
 import { ID_MAX } from '../data/night.mjs';
-import { MIBI_MAX, KNOWN_MAX, CARRY_MAX, LAND_MEADOWS } from '../data/save-limits.mjs';
+import { MIBI_MAX, KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
+import { LAND_MEADOWS } from '../data/hold.mjs';
 import {
   DOCK_VER, TRIP_MAX, REQ_MAX, RET_MAX, PEND_MAX, REFUSED_MAX, NAME_MAX, TIER_SHIELD, CARE_NO_GROWN, CARE_NO_MEM,
 } from '../data/dock.mjs';
@@ -32,8 +33,7 @@ export function dock_new() {
     probe_seen: 0,                                    // writer: dock_set_probe. The Station's Probe number the Companion has taken.
     // writer: dock_set_carry_seen. The Station's last carry request the Companion has answered.
     carry_seen: 0,
-    // writer: dock_pend_put, dock_set_ret_seen. The number of the last pod the Station returned that the Companion has
-    // taken in (the adapter numbers them).
+    // writer: dock_pend_put, dock_set_ret_seen. The number of the last pod the Station returned that he has taken in.
     ret_seen: 0,
     // writer: dock_pend_put, dock_pend_remove. Pods returned and not yet buried: each waits for the first time he comes into
     // its place (the reference's x -1).
@@ -43,7 +43,7 @@ export function dock_new() {
     pend_ground: new Uint8Array(PEND_MAX),             // writer: dock_pend_put, dock_pend_remove. The ground it lies on, its shell.
     pend_gs: new Uint32Array(PEND_MAX),                // writer: dock_pend_put, dock_pend_remove. The genome seed it comes back with.
     pend_cell: new Int16Array(PEND_MAX),               // writer: dock_pend_put, dock_pend_remove. The place it is buried in.
-    pend_atlas: new Uint8Array(PEND_MAX).fill(LAND_MEADOWS),   // writer: dock_pend_put, dock_pend_remove. The land of that place (its atlas slot).
+    pend_atlas: new Uint8Array(PEND_MAX).fill(LAND_MEADOWS),   // writer: dock_pend_put, dock_pend_remove. Its place's land (atlas slot).
     pend_shed: new Uint16Array(PEND_MAX),              // writer: dock_pend_put, dock_pend_remove. Its kept line (a released mibi), 0 none.
     // writer: dock_set_probe. The Probe's tier; a new one waits for the next set-out (dock_set_out).
     tier: 1,
