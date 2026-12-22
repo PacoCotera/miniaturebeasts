@@ -60,7 +60,8 @@ function bush_nearest(level, from, skip_a, skip_b) {
 // 1 midday, 2 afternoon; any other part has none), else none. A kind that keeps places has none.
 export function round_hint(game, level, i, stop) {
   const place = game_here(game);
-  if ((SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) !== SPF_ROUND || place.cr_id[i] >= ID_MAX || stop < 0 || stop > 2) return HINT_NONE;
+  if ((SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) !== SPF_ROUND || place.cr_id[i] >= ID_MAX) return HINT_NONE;
+  if (stop < 0 || stop > 2) return HINT_NONE;
   const slot = round_bush(level, place.cr_id[i], stop);
   return slot >= 0 && round_beside(game, level, i, slot) === 1 ? HINT_FRUIT : HINT_NONE;
 }

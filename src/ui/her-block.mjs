@@ -4,7 +4,9 @@
 // picture that stands before a shake keepsake is not drawn: the rewrite gives no shake keepsake. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H } from '../data/walk.mjs';
-import { HAB_NONE, HAB_N, HAB_SAMPLE, habit_row, GOT_COAT, GOT_FACE, GOT_PLACE, REC_KEPT, REC_SHARP_COAT, REC_SHARP_FACE } from '../data/habit.mjs';
+import {
+  HAB_NONE, HAB_N, HAB_SAMPLE, habit_row, GOT_COAT, GOT_FACE, GOT_PLACE, REC_KEPT, REC_SHARP_COAT, REC_SHARP_FACE,
+} from '../data/habit.mjs';
 import {
   HER_BLOCK_MAX, HER_BLOCK_X, HER_BLOCK_RIGHT, HER_BLOCK_STEP, HER_BLOCK_SQUARE_X, HER_BLOCK_SQUARE_Y, HER_BLOCK_SQUARE, HER_BLOCK_WORD_DX,
   HER_BLOCK_WORD_DY, HER_BLOCK_GAP, HER_HABIT_HELD,

@@ -53,8 +53,8 @@ export const UNTUVA_SLEEP_FRAMES = [
 export const UNTUVA_FLINCH_FRAMES = [
   { name: 'flee-3', sign: 'e9ef8f8c09', sha256: '04da73cb1e2cbb75f0aafcb38099be28f50215175ed998aa2d5fdb078401d312' },
 ];
-// Her sniff (1, her nose lifted: shown with her idle while she tells that she sets out for fruit; slot pixel/untuva-game/sniff-0), signed
-// the same way.
+// Her sniff (1, her nose lifted, shown with her idle while she tells that she sets out for fruit), slot pixel/untuva-game/sniff-0,
+// signed the same way as her other frames.
 export const UNTUVA_SNIFF_FRAMES = [
   { name: 'sniff-0', sign: 'ce5c9b2dee86', sha256: 'ce5c9b2dee8606cc07f9756ac840de63aa41471d13afa55279717e74c59a503a' },
 ];

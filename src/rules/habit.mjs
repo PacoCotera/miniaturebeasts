@@ -139,8 +139,8 @@ function habit_at_bed(game, i, rt) {
   return pl.cr_hs[i * SLOT_N + SLOT_BED] !== NO_SITE && haunts_slot(DOINGS, rt) === SLOT_BED ? 1 : 0;
 }
 
-// His tell seen (the reference's tellSeen): in a place that is not a cave, she not hidden, named (a kind with a page), no more than ten tiles away by the
-// larger of the two distances: the tiles on the line from him to her are lifted.
+// His tell seen (the reference's tellSeen): in a place that is not a cave, she not hidden, named (a kind with a page), no more than ten
+// tiles away by the larger of the two distances: the tiles on the line from him to her are lifted.
 function tell_seen(game, lv, i) {
   const pl = game_here(game);
   if (lv.ground === GROUND_CAVE || pl.cr_hide[i] !== 0 || night_has_page(game.night, pl.cr_id[i]) === 0) return 0;
@@ -217,7 +217,8 @@ export function habit_play(game, lv, i) {
   if (beats < 0) return 1;
   habit_turn(game, lv, i, beats);
   if (visible(game, pl, i) === 1) {
-    game_note_add(game, { kind: MSG_HAB_BEAT, first: Math.min(BEATS - 1, beats), second: habit_row(pl.cr_sp[i], pl.cr_hab[i]), pri: PRI_BEAT, age: 0 });
+    const row = habit_row(pl.cr_sp[i], pl.cr_hab[i]);
+    game_note_add(game, { kind: MSG_HAB_BEAT, first: Math.min(BEATS - 1, beats), second: row, pri: PRI_BEAT, age: 0 });
   }
   return 1;
 }

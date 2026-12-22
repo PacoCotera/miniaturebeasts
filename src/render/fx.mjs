@@ -11,8 +11,8 @@ import {
   FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE,
 } from '../data/effects.mjs';
 import {
-  wild_motion, wild_walks, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, alert_note, watch_state, flinch_note, flinch_near, telling_of, sniff_note, sniff_since,
-  glow_note, MOTION_BOB, MOTION_SHAKE, walk_ms,
+  wild_motion, wild_walks, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, alert_note, watch_state, flinch_note, flinch_near,
+  glow_note, sniff_since, MOTION_BOB, MOTION_SHAKE, walk_ms,
 } from './wild-motion.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
@@ -49,10 +49,9 @@ export function fx_new() {
     pop_at: new Int32Array(MAT_COUNT).fill(-1),
     wild_n: 0, wild_id: new Int16Array(CR_MAX), wild_from_x: new Int16Array(CR_MAX), wild_from_y: new Int16Array(CR_MAX),
     wild_to_x: new Int16Array(CR_MAX), wild_to_y: new Int16Array(CR_MAX), wild_at: new Int32Array(CR_MAX),
-    wild_cell: -1,
+    wild_cell: -1, sniff_at: new Int32Array(CR_MAX).fill(-1), wild_sniffing: 0,   // an Untuva's tell: when it began; bit s: slot s tells
     wild_eating: 0,   // bit s is set while the creature of slot s eats: her wild_at is then when she began (she stands still)
     watch_at: new Int32Array(CR_MAX), watch_off: new Int32Array(CR_MAX).fill(-1), wild_watching: 0,   // an Azkon's watch (alert_note)
-    sniff_at: new Int32Array(CR_MAX).fill(-1), wild_sniffing: 0,   // an Untuva's tell (sniff_note): when it began, and bit s while slot s tells
     flinch_tile: -1, flinch_at: -1, glow_bits: 0,   // a warned strike's tile, when seen (flinch_note); glow_bits: bit s glows, s + 16 sinks
     wild_alerted: 0,   // bit s is set while the creature of slot s is alert: her wild_at is then when she stopped (she stands still)
     wild_fruit: [0, 0],   // the tile of the fruit the Azkon of slot s eats, a nibble a slot (wild-motion.mjs)
@@ -337,7 +336,7 @@ export function wild_slot(fx, id) {
 // creature); a new one stands where she is. With less motion she does not slide. Called after each press and before each draw.
 export function wild_sync(fx, game, now, motion) {
   const pl = game_here(game);
-  if (fx.wild_cell !== game.cell) { fx.wild_cell = game.cell; fx.wild_n = 0; fx.glow_bits = 0; }
+  if (fx.wild_cell !== game.cell) { fx.wild_cell = game.cell; fx.wild_n = 0; fx.glow_bits = 0; fx.wild_sniffing = 0; }
   flinch_note(fx, game, now);
   for (let i = 0; i < pl.cr_n; i++) {
     const tx = (pl.cr_x[i] + APRON) * TILE;
@@ -350,13 +349,11 @@ export function wild_sync(fx, game, now, motion) {
       fx.wild_id[slot] = pl.cr_id[i];
       fx.wild_from_x[slot] = tx; fx.wild_from_y[slot] = ty; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty;
       fx.wild_at[slot] = now - WILD_TWEEN_MS; fx.wild_watching &= ~(1 << slot); fx.watch_off[slot] = -1;
-      fx.wild_sniffing &= ~(1 << slot); fx.sniff_at[slot] = -1;
       fx.wild_alerted &= ~(0x10001 << slot); fx.wild_eating &= ~(0x10001 << slot); fruit_put(fx, slot, 0);   // and her up bit, her fruit
     } else if (fx.wild_to_x[slot] !== tx || fx.wild_to_y[slot] !== ty) {
       const was = wild_at(fx, slot, now, motion);
       fx.wild_from_x[slot] = was.x; fx.wild_from_y[slot] = was.y; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty; fx.wild_at[slot] = now;
     }
-    sniff_note(fx, slot, telling_of(pl, i) === 1, now);
     alert_note(fx, slot, watch_state(pl, i), now); glow_note(fx, slot, pl.cr_st[i] === ST_GLOW, now);
     eat_marks(fx, slot, game, i, now);
   }
@@ -382,8 +379,8 @@ function wild_at(fx, slot, now, motion) {
 // pixel (her frames take its place; the idle beat's sink stays).
 export const wild = {
   x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0,
-  eat: -1, eat_at: 0, alert: -1, shake: -1, flee: -1, flinch: -1, flinch_at: -1, sniff: -1, sniff_at: -1, planted: -1, watch_at: -1, watch_off: -1,
-  rest: 0, motion: 1, drink: -1, settled: -1, shadow: 0, lean: 0, up: 0, ghost: 0, side: 0, kept: 0,
+  eat: -1, eat_at: 0, alert: -1, shake: -1, flee: -1, flinch: -1, flinch_at: -1, planted: -1, watch_at: -1, watch_off: -1,
+  rest: 0, motion: 1, drink: -1, settled: -1, shadow: 0, lean: 0, up: 0, ghost: 0, side: 0, kept: 0, sniff: -1, sniff_at: -1,
 };
 
 // The count of the idle beats: each wild one has her own, moved on by her id. The bob is its low bit, the Loika's four frames its low two.
@@ -419,7 +416,7 @@ function eat_clock(pose, fx, game, i, now) {
   pose.eat_at = (bits & 1) === 1 ? fx.wild_at[slot] : now;
   pose.up = (bits >>> 16) & bits & 1; pose.side = pose.ghost = slot < 0 ? 0 : ghost_of(fx, slot); pose.kept = bits & 1;
   pose.watch_at = slot < 0 || ((fx.wild_watching >> slot) & 1) === 0 ? -1 : fx.watch_at[slot];   // an Azkon's watch began (-1: none)
-  pose.watch_off = slot < 0 ? -1 : fx.watch_off[slot];   // and ended
+  pose.watch_off = slot < 0 ? -1 : fx.watch_off[slot]; pose.sniff_at = sniff_since(fx, slot, now);   // and ended; an Untuva's sniff began
 }
 
 export function wild_pose(fx, game, i, now, motion) {
@@ -435,7 +432,6 @@ export function wild_pose(fx, game, i, now, motion) {
   pose.curl = pose.game === 1 ? pose.frame : pose.beat;
   eat_clock(pose, fx, game, i, now);
   pose.flinch_at = flinch_near(game, i) === 1 ? fx.flinch_at : -1;
-  pose.sniff_at = sniff_since(fx, wild_slot(fx, game_here(game).cr_id[i]), now);
   wild_acts(pose, game, i, since_alert(fx, game, i), now);
   pose.at = pose.idle;
   if (pose.step >= 0) pose.at = CREATURE_IDLE_FRAMES + (Math.floor(now / walk_ms(game_here(game), i)) % CREATURE_WALK_FRAMES);

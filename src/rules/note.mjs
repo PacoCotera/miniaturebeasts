@@ -10,10 +10,9 @@ import {
   habit_sample, REC_NOTED, REC_KEPT, NOTED_SLEEPER, NOTED_STILL, NOTED_SIGHT, NOTE_B_HAB, NOTE_B_ASLEEP, NOTE_B_RANGE, NOTE_B_GIVES,
   NOTE_B_FIRST, NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM, NOTE_B_MADE,
 } from '../data/habit.mjs';
-import { PART_DUSK } from '../data/day.mjs';
+import { PART_DUSK, PART_MORNING } from '../data/day.mjs';
 import { HINT_FRUIT } from '../data/diet.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SP_UNTUVA } from '../data/species.mjs';
-import { RT_MORNING } from '../data/creatures.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { EASE_UP } from '../data/ease.mjs';
 import { GROUND_CAVE, MAT_D } from '../data/hold.mjs';
@@ -64,7 +63,8 @@ function note_look(game, i) {
   const place = game_here(game);
   making.id = place.cr_id[i];
   making.kind = place.cr_sp[i];
-  making.asleep = place.cr_hab[i] === HAB_NONE && (SP_FLAGS[making.kind] & SPF_ROUTINE) !== 0 && habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1 ? 1 : 0;
+  const sleeps = place.cr_hab[i] === HAB_NONE && (SP_FLAGS[making.kind] & SPF_ROUTINE) !== 0;   // only a Loika sleeps at a bed
+  making.asleep = sleeps && habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1 ? 1 : 0;
   making.hab = making.asleep === 1 ? HAB_SLEEP : place.cr_hab[i];
   making.range = note_range(cheb(place.cr_x[i], place.cr_y[i], game.x, game.y));
   making.stirred = making.asleep === 1 && place.cr_ease[i] >= EASE_UP ? 1 : 0;
@@ -165,7 +165,7 @@ function note_keepsake(game, land) {
 // A far note of an Untuva's trundle says where she goes: her page keeps the bush of her stop at this part of day (the map's Mibis layer
 // marks it, rules/prints.mjs writes the Loika's haunts the same way).
 function note_bush(game, lv) {
-  const stop = creatures_rt_part(game.spent, 1) - RT_MORNING;
+  const stop = day_part(game.spent) - PART_MORNING;
   if (making.kind !== SP_UNTUVA || (making.gives & GOT_PLACE) === 0 || stop < 0 || stop > 2) return;
   const slot = round_bush(lv, making.id, stop);
   if (slot < 0) return;

@@ -76,8 +76,9 @@ function note_tail(parts) {
   return tail;
 }
 
-// The Log's row of a far or mid note (the reference's WORDS.book.habit; kind: the kind of the one it is about): "<name>, <what she did>, <range>: <what it said>." The row keeps
-// its detail (data/log.mjs LOG_NOTE_*); what it gave is what its range gives: where she goes from far, her coat from mid.
+// The Log's row of a far or mid note (the reference's WORDS.book.habit): "<name>, <what she did>, <range>: <what it said>." `kind` is the
+// kind of the one it is about, which names her habits. The row keeps its detail (data/log.mjs LOG_NOTE_*); what it gave is what its range
+// gives: where she goes from far, her coat from mid.
 export function habit_log_line(name, detail, kind) {
   const bits = detail - 1;
   const hab = habit_row(kind, log_note_habit(bits));

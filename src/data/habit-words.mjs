@@ -19,7 +19,8 @@ export const WORD_BEAT = [
 
 // The same tells when the one who tells has a name he knows: her name stands before these, in place of "she".
 export const WORD_TELL_NAMED = [
-  '', ' walks a small circle', ' stops · ears up, her head turns', '\'s nose lifts · the rain is thinning', ' sniffs the air · time for fruit', '',
+  '', ' walks a small circle', ' stops · ears up, her head turns', '\'s nose lifts · the rain is thinning',
+  ' sniffs the air · time for fruit', '',
 ];
 
 // The once-only words that end the tell's line and tell him what to do, joined by the card's ' · '.

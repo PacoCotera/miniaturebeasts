@@ -27,8 +27,7 @@ export function pose_or(art, pose, frame, kind) {
   if (pose.settled >= 0) return art.creature_peplos_settled[pose.settled];
   if (pose.eat >= 0) return eat_art(art, kind)[pose.eat];
   if (pose.alert >= 0) return art.creature_alert[pose.alert];
-  if (pose.flinch >= 0) return art.creature_untuva_flinch[0];
-  if (pose.sniff === 1) return art.creature_untuva_sniff[0];
+  if (pose.flinch >= 0) return art.creature_untuva_flinch[pose.flinch];   // 0 her flinch, 1 her sniff
   if (pose.planted >= 0) return art.creature_azkon_planted[pose.planted];
   if (pose.flee >= 0) return (kind === SP_TUIKIS ? art.creature_tuikis_flee : art.creature_flee)[pose.flee];
   return pose.shake >= 0 ? art.creature_shake[pose.shake] : frame;
