@@ -13,7 +13,7 @@ import {
 } from '../data/effects.mjs';
 import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
-import { dig_frame, DIG_EAT } from './dig.mjs';
+import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
 import { HAB_CALM, HAB_SHAKE } from '../data/habit.mjs';
 import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS } from '../data/species.mjs';
 
@@ -256,10 +256,11 @@ export function eat_marks(fx, slot, game, i, now) {
 const WILD_ACT_SPECIES = [SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS];
 
 // Her eat frame, and for an Azkon with a fruit beside her the lean toward it; her fruit shows from her first eat frame through the bite.
-function eat_pose(pose, sp, now, eating) {
-  if (pose.dig >= 0) {   // a Rupar digs: her eat frame of the dig, the soil over it (render/dig.mjs)
+function eat_pose(pose, sp, now, eating, i) {
+  if (pose.dig >= 0) {   // a Rupar digs: her eat frame of the dig, the soil over it (render/dig.mjs), where she dug
     pose.eat = DIG_EAT[pose.dig];
     pose.dx = 0;
+    dig_stay(pose, i);
     return;
   }
   pose.eat = eat_frame(pose, pose.eat_at, now);
@@ -347,7 +348,7 @@ export function wild_acts(pose, game, i, since, now) {
   if (flinches(pose, sp, now) === 1) return;
   if (drinking_of(pl, i)) drink_frame(pose, pose.eat_at, now);
   else if (sp === SP_PEPLOS) peplos_acts(pose, pl, i, now);   // she drinks and settles; she eats nothing, and flees by flutter (below)
-  else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now, eating_of(pl, game, i));
+  else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now, eating_of(pl, game, i), i);
   else if (pl.cr_st[i] === ST_FLEE) flee_pose(pose, sp, now);
   else if (sp === SP_AZKON) planted_pose(pose, pl, i, now);
   else if (sp === SP_LOIKA) loika_acts(pose, pl, i, since, now);   // the others have eat and sleep frames; their other poses keep their idle
