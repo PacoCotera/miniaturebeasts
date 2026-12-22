@@ -29,7 +29,7 @@ import { free_slots, range_numbers } from '../parity/palette-free.mjs';
 import { table_read, picture_read, sources_write } from './art-source.mjs';
 import { png_decode } from './png.mjs';
 import { HOME_KINDS } from '../src/data/home-kinds.mjs';
-import { SP_TUIKIS, SP_AZKON, SP_UNTUVA, SP_RUPAR } from '../src/data/species.mjs';
+import { SP_TUIKIS, SP_AZKON, SP_UNTUVA, SP_RUPAR, SP_PEPLOS } from '../src/data/species.mjs';
 import { CREATURE_ROWS } from '../src/data/creatures.mjs';
 import { grade, GRADES } from '../parity/bake-day-light.mjs';
 import {
@@ -39,6 +39,7 @@ import {
 import {
   RUPAR_FRAMES, RUPAR_FOLDER, RUPAR_EAT_FRAMES, RUPAR_SLEEP_FRAMES, RUPAR_EAT_FOLDER, RUPAR_SLEEP_FOLDER, RUPAR_MINI, RUPAR_MINI_FOLDER,
 } from './bake-rupar-frames.mjs';
+import { peplos_load } from './bake-peplos-frames.mjs';
 import {
   AZKON_FRAMES, AZKON_FOLDER, AZKON_MINI, AZKON_MINI_FOLDER, AZKON_SLEEP_FRAMES, AZKON_SLEEP_FOLDER, AZKON_EAT_FRAMES, AZKON_EAT_FOLDER,
   UNTUVA_FRAMES, UNTUVA_FOLDER, UNTUVA_FLINCH_FRAMES, UNTUVA_FLINCH_FOLDER, UNTUVA_EAT_FRAMES, UNTUVA_SLEEP_FRAMES,
@@ -50,34 +51,13 @@ const MINI_SIZE = 12;
 const options = {
   ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', azkon_mini: '', untuva: '', tuikis: '', tuikis_eat_sleep: '',
   tuikis_drink: '', tuikis_flee: '', flee: '', rupar: '', rupar_eat: '', rupar_sleep: '', rupar_mini: '',
+  peplos: '', peplos_shadow: '',
   untuva_flinch: '', untuva_eat: '', untuva_sleep: '', azkon_sleep: '', azkon_eat: '', azkon_planted: '', check: false,
 };
 for (let i = 2; i < process.argv.length; i++) {
-  if (process.argv[i] === '--check') options.check = true;
-  else if (process.argv[i] === '--ref') options.ref = process.argv[++i];
-  else if (process.argv[i] === '--beats') options.beats = process.argv[++i];
-  else if (process.argv[i] === '--frames') options.frames = process.argv[++i];
-  else if (process.argv[i] === '--eat') options.eat = process.argv[++i];
-  else if (process.argv[i] === '--poses') options.poses = process.argv[++i];
-  else if (process.argv[i] === '--azkon') options.azkon = process.argv[++i];
-  else if (process.argv[i] === '--azkon-mini') options.azkon_mini = process.argv[++i];
-  else if (process.argv[i] === '--untuva') options.untuva = process.argv[++i];
-  else if (process.argv[i] === '--tuikis') options.tuikis = process.argv[++i];
-  else if (process.argv[i] === '--tuikis-eat-sleep') options.tuikis_eat_sleep = process.argv[++i];
-  else if (process.argv[i] === '--flee') options.flee = process.argv[++i];
-  else if (process.argv[i] === '--tuikis-drink') options.tuikis_drink = process.argv[++i];
-  else if (process.argv[i] === '--tuikis-flee') options.tuikis_flee = process.argv[++i];
-  else if (process.argv[i] === '--rupar') options.rupar = process.argv[++i];
-  else if (process.argv[i] === '--rupar-eat') options.rupar_eat = process.argv[++i];
-  else if (process.argv[i] === '--rupar-sleep') options.rupar_sleep = process.argv[++i];
-  else if (process.argv[i] === '--rupar-mini') options.rupar_mini = process.argv[++i];
-  else if (process.argv[i] === '--azkon-planted') options.azkon_planted = process.argv[++i];
-  else if (process.argv[i] === '--untuva-flinch') options.untuva_flinch = process.argv[++i];
-  else if (process.argv[i] === '--untuva-eat') options.untuva_eat = process.argv[++i];
-  else if (process.argv[i] === '--untuva-sleep') options.untuva_sleep = process.argv[++i];
-  else if (process.argv[i] === '--azkon-sleep') options.azkon_sleep = process.argv[++i];
-  else if (process.argv[i] === '--azkon-eat') options.azkon_eat = process.argv[++i];
-  else throw new Error('unknown argument ' + process.argv[i]);
+  const name = process.argv[i].replace(/^--/, '').replace(/-/g, '_');   // --azkon-mini sets options.azkon_mini
+  if (!process.argv[i].startsWith('--') || !(name in options)) throw new Error('unknown argument ' + process.argv[i]);
+  options[name] = name === 'check' ? true : process.argv[++i];
 }
 if (Object.entries(options).some(([name, value]) => name !== 'check' && !value)) {
   throw new Error('--ref <reference tree>, --beats <the pixel desk\'s beat marks folder>, --frames <her game frames folder> '
@@ -87,6 +67,7 @@ if (Object.entries(options).some(([name, value]) => name !== 'check' && !value))
     + '--tuikis-drink <her drink frames folder> --flee <her flee frames folder> '
     + '--tuikis-flee <the Tuikis\'s flee frames folder> --rupar <the Rupar\'s game frames folder> '
     + '--rupar-eat <her eat frames folder> --rupar-sleep <her sleep frames folder> --rupar-mini <her mini\'s folder> '
+    + '--peplos <the Peplos\'s frames and mini folder> --peplos-shadow <her shadow folder> '
     + '--untuva-flinch <her flinch frame folder> --untuva-eat <her eat frames folder> '
     + '--untuva-sleep <her sleep frames folder> --azkon-sleep <the Azkon\'s sleep frames folder> '
     + '--azkon-planted <her planted frames folder> and --azkon-eat <her eat frames folder> are needed');
@@ -115,8 +96,8 @@ const rgb_of = (token) => token.rgb.map(packed);
 // The kinds' frames, as the page draws them: the idle, and the step's second frame for a kind that steps. The step's first frame is the
 // idle picture itself (checked), so it is not kept.
 const hoppers = JSON.parse(page.run('JSON.stringify(HOPPER_SP)'));
-// The kinds the pack holds: the home region's (the Azkon is one of them) and the Rupar.
-const kinds = [...HOME_KINDS, SP_RUPAR].map((sp) => {
+// The kinds the pack holds: the home region's (the Azkon is one of them), the Rupar and the Peplos.
+const kinds = [...HOME_KINDS, SP_RUPAR, SP_PEPLOS].map((sp) => {
   const idle = token(`creatureArt(${sp}, 'idle', 0, 1, false, false)`, SIZE);
   const steps = page.run(`!!stepFrames(STEP_ART[${sp}], false)`) === true;
   const frames = [idle];
@@ -182,6 +163,7 @@ const azkon_kind = kinds.find((k) => k.sp === SP_AZKON);
 const untuva_kind = kinds.find((k) => k.sp === SP_UNTUVA);
 const tuikis_kind = kinds.find((k) => k.sp === SP_TUIKIS);
 const rupar_kind = kinds.find((k) => k.sp === SP_RUPAR);
+const peplos_kind = kinds.find((k) => k.sp === SP_PEPLOS);
 // A signed frame as the pictures of the pack take it: the file read from `folder`, its sha256 the signed one, 32 x 32, whole pixels, and
 // every colour one of the kind's own token (`own`: the page's token of its idle, whose colours' page numbers the frame takes; the dusk
 // and night tables are the page's).
@@ -213,6 +195,9 @@ const tuikis_flee_files = TUIKIS_FLEE_FRAMES.map((frame) => game_file(frame, opt
 const rupar_files = RUPAR_FRAMES.map((frame) => game_file(frame, options.rupar, rupar_kind.frames[0]));
 const rupar_eat_files = RUPAR_EAT_FRAMES.map((frame) => game_file(frame, options.rupar_eat, rupar_kind.frames[0]));
 const rupar_sleep_files = RUPAR_SLEEP_FRAMES.map((frame) => game_file(frame, options.rupar_sleep, rupar_kind.frames[0]));
+// The Peplos's pictures, mini and shadow (tools/bake-peplos-frames.mjs): her colours are her signed frames' own.
+const use = { game_file, packed, own: peplos_kind.frames[0], mini_size: MINI_SIZE, ext: EXT };
+const peplos = peplos_load(options.peplos, options.peplos_shadow, use);
 const untuva_flinch_files = UNTUVA_FLINCH_FRAMES.map((frame) => game_file(frame, options.untuva_flinch, untuva_kind.frames[0]));
 const untuva_eat_files = UNTUVA_EAT_FRAMES.map((frame) => game_file(frame, options.untuva_eat, untuva_kind.frames[0]));
 const untuva_sleep_files = UNTUVA_SLEEP_FRAMES.map((frame) => game_file(frame, options.untuva_sleep, untuva_kind.frames[0]));
@@ -239,12 +224,14 @@ rupar_kind.mini = { ...rupar_kind.mini, rgb: Array.from({ length: MINI_SIZE * MI
   if (pixel[3] !== 255 || !rupar_own.has(packed(pixel))) throw new Error('her signed mini has a pixel that is not one of her own colours');
   return pixel.slice(0, 3);
 }) };
+peplos_kind.mini = { ...peplos_kind.mini, rgb: peplos.mini_rgb };
 const game_of = (prefix) => game_files.filter((frame) => frame.name.startsWith(prefix));
 const azkon_of = (prefix) => azkon_files.filter((frame) => frame.name.startsWith(prefix));
 loika_kind.frames = [...game_of('idle-'), ...game_of('walk-')].map((frame) => frame.token);
 untuva_kind.frames = untuva_files.map((frame) => frame.token);
 tuikis_kind.frames = tuikis_files.map((frame) => frame.token);
 rupar_kind.frames = rupar_files.map((frame) => frame.token);
+peplos_kind.frames = peplos.frames.map((frame) => frame.token);
 azkon_kind.frames = [...azkon_of('idle-'), ...azkon_of('walk-')].map((frame) => frame.token);
 const curls = game_of('sleep-').map((frame) => frame.token);
 const curl_files = game_of('sleep-');
@@ -305,7 +292,9 @@ const beat_files = BEAT_SIGNS.flatMap(({ beat, coat, signs }) => signs.map((sign
 const walk_tokens = [...kinds.flatMap((k) => k.frames), ...curls, ...saddled_files.map((one) => one.token),
   ...beat_files.map((one) => one.token)];
 // the page colour each of their colours is (two page colours can share one rgb: the token's own)
-walk_tokens.forEach((token) => token.rgb.forEach((colour, i) => { if (colour) page_index_of.set(packed(colour), token.page[i]); }));
+walk_tokens.forEach((token) => token.rgb.forEach((colour, i) => {
+  if (colour && token.page[i] >= 0) page_index_of.set(packed(colour), token.page[i]);
+}));
 
 // What the page draws a wild one in: by day its own colours; at dusk the exact dusk-lit colour of each (DUSKLIT_RGB, the colour the seen
 // land is drawn with, never snapped); at night the night grade of its colour (below).
@@ -316,19 +305,26 @@ const page_colours = JSON.parse(page.run('JSON.stringify({ rgb: RGB.map((c) => c
 // The numbers the palette has left are the home kinds' (their dusk colours, then their night colours): the Azkon's frames come after them
 // and take what is left, so no colour of a home kind moves when she comes in. Her day colours and her mini are the palette's exactly.
 const colours_of = (tokens) => new Set(tokens.flatMap((token) => rgb_of(token)).filter((k) => k >= 0));
-const own = colours_of(walk_tokens.filter((token) => !azkon_kind.frames.includes(token)));
+// The Peplos's day colours take numbers as the minis' do; her dusk and her night take the nearest the palette holds, as the Azkon's.
+const own = colours_of(walk_tokens.filter((token) => !azkon_kind.frames.includes(token) && !peplos_kind.frames.includes(token)));
 const azkon_own = colours_of(azkon_kind.frames);
-const dusk_of = (k) => page_colours.dusk_lit[page_index_of.get(k)];
+// A colour of the reference's: the page's dusk-lit colour of it. The Peplos's own are the page's function of the colour (duskLitRgb).
+const amber_dark = JSON.parse(page.run('JSON.stringify(RGB[DARK[C.amber]])'));
+const dusk_script = (k) => `JSON.stringify(duskLitRgb([${k >> 16}, ${(k >> 8) & 255}, ${k & 255}], ${JSON.stringify(amber_dark)}))`;
+const dusk_page = (k) => packed(JSON.parse(page.run(dusk_script(k))).map(Math.round));
+const dusk_of = (k) => (page_index_of.has(k) ? page_colours.dusk_lit[page_index_of.get(k)] : dusk_page(k));
 // At night the colours are the night grade of the day colours, the grade the ground is drawn with (parity/bake-day-light.mjs), kept exact:
 // the reference's own night table sent them to the page's darkest colours (luma 25 to 58), darker than the ground in the lamp (AD 12-07).
 const night_graded = (k) => packed(grade([k >> 16, (k >> 8) & 255, k & 255], GRADES.night).map(Math.round));
-const night_page = (k) => page_colours.rgb[page_colours.night[page_index_of.get(k)]];
+const night_page = (k) => (page_index_of.has(k) ? page_colours.rgb[page_colours.night[page_index_of.get(k)]]
+  : nearest_held(night_graded(k)));
 // Her dusk colour the palette has no number for: the nearest colour the palette holds (squared distance in rgb, the lower number first).
 const distance = (one, other) => [16, 8, 0].reduce((sum, shift) => sum + (((one >> shift) & 255) - ((other >> shift) & 255)) ** 2, 0);
 const nearest_held = (k) => [...exact].reduce((best, entry) => (distance(k, entry[0]) < distance(k, best[0]) ? entry : best))[0];
 const dusk_held = (k) => (exact.has(dusk_of(k)) ? dusk_of(k) : nearest_held(dusk_of(k)));
 const minied = kinds;
-const base = new Set([...own, ...[...own].map(dusk_of), ...minied.flatMap((k) => rgb_of(k.mini)).filter((packed) => packed >= 0)]);
+const base = new Set([...own, ...[...own].map(dusk_of), ...minied.flatMap((k) => rgb_of(k.mini)).filter((packed) => packed >= 0),
+  ...peplos.colours.keys()]);
 // The colours of theirs the palette lacks go to palette numbers nothing can draw and the explorer has not taken (the palette source's
 // ranges `kinds` and `free`: free_slots), so they are the signed file's exactly, and the dusk is the page's exactly.
 // They are written with the pictures and put on the palette when it loads: { index, colour }.
@@ -393,7 +389,8 @@ let first = 0;
 const rows = Array.from({ length: CREATURE_ROWS }, (_, sp) => {
   const index = kinds.findIndex((k) => k.sp === sp);
   if (index < 0) return { first: 0, frames: 0, mini: 0, hop: 0 };
-  const row = { first, frames: kinds[index].frames.length, mini: index + 1, hop: kinds[index] === rupar_kind ? 0 : kinds[index].hop };
+  const hops = ![rupar_kind, peplos_kind].includes(kinds[index]);
+  const row = { first, frames: kinds[index].frames.length, mini: index + 1, hop: hops ? kinds[index].hop : 0 };
   first += row.frames;
   return row;
 });
@@ -418,9 +415,9 @@ function rgba_of(token) {
 
 // The frames, then the minis, in the order of the pack's entries: a kind's idle, its step where it has one; then each kind's mini.
 const kind_frames = (k) => k.frames.map((token, i) => ({ name: k.name + (i === 0 ? '_idle' : '_step'), token }));
-const own_frames = [loika_kind, untuva_kind, tuikis_kind, rupar_kind, azkon_kind];
+const own_frames = [loika_kind, untuva_kind, tuikis_kind, rupar_kind, peplos_kind, azkon_kind];
 const pictures = [...kinds.filter((k) => !own_frames.includes(k)).flatMap(kind_frames),
-  ...kinds.filter((k) => k !== azkon_kind && k !== rupar_kind).map((k) => ({ name: 'mini_' + k.name, token: k.mini }))];
+  ...kinds.filter((k) => ![azkon_kind, rupar_kind, peplos_kind].includes(k)).map((k) => ({ name: 'mini_' + k.name, token: k.mini }))];
 const made = pictures.map(({ name, token }) => ({
   row: { name: 'creature/' + name, ...PICTURE_SOURCE }, picture: { width: token.w, height: token.h, data: rgba_of(token) },
 }));
@@ -442,6 +439,7 @@ const curl_made = [
   ...rupar_files.map((frame) => game_row(frame, 'rupar_' + frame.name.replace('-', '_'), RUPAR_FOLDER)),
   game_row({ ...AZKON_MINI, bytes: azkon_mini_bytes }, 'mini_azkon', AZKON_MINI_FOLDER),
   game_row({ ...RUPAR_MINI, bytes: rupar_mini_bytes }, 'mini_rupar', RUPAR_MINI_FOLDER),
+  ...peplos.rows(game_row),
   ...curl_files.map((frame, i) => game_row(frame, 'loika_curl_' + i, GAME_FOLDER)),
   ...saddled_files.map((one) => ({ row: signed_row('loika_' + one.name, one.path, one.sign), bytes: one.bytes, file: one.file })),
   ...beat_files.map((one) => ({

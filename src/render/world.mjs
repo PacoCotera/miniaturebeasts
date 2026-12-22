@@ -29,7 +29,7 @@ import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 import { wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
-import { piece_shown, piece_takeable, pawn_in_front, piece_draw, mark_draw, paw_draw, tuft_draw } from './pieces.mjs';
+import { piece_shown, piece_takeable, pawn_in_front, piece_draw, mark_draw, paw_draw, tuft_draw, peplos_shadow_draw } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
 import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
@@ -213,6 +213,7 @@ function creature_draw(port, art, sc, i) {
   const curled = ((sc.fx.curled >> i) & 1) === 1;
   const shown = curled ? curl_art(art, kind, saddled)[pose.curl] : pose_or(art, pose, frame, kind);
   const picture = pic_of(shown, CREATURE_SIZE, CREATURE_SIZE, pose.face < 0);
+  peplos_shadow_draw(port, art, sc, pose);
   const ember = ember_pick(art, sc, i, picture);   // a glowing Tuikis's tail ember, over her
   port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, picture, creature_lut(art, sc.light));
   ember_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, ember);

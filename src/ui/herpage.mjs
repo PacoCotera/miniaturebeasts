@@ -24,8 +24,8 @@ import {
   WORD_HER_HOME, WORD_HER_OTHERS, WORD_HER_BACK, WORD_HER_KEEPS,
 } from '../data/her-words.mjs';
 import { WORD_FIND_HER } from '../data/map-words.mjs';
-import { WORD_HER_KIND_UNTUVA, WORD_HER_KIND_TUIKIS } from '../data/ease-words.mjs';
-import { SP_LOIKA, SP_TUIKIS } from '../data/species.mjs';
+import { WORD_HER_KIND_UNTUVA, WORD_HER_KIND_TUIKIS, WORD_HER_KIND_PEPLOS } from '../data/ease-words.mjs';
+import { SP_LOIKA, SP_TUIKIS, SP_PEPLOS } from '../data/species.mjs';
 import { WORD_SHARP, WORD_SHARP_LEFT, WORD_SHARP_SAID, WORD_SHARP_LIKE, WORD_SHARP_PAID, WORD_SHARP_REFUSE, WORD_SHARP_SHORT } from '../data/young-words.mjs';
 import { screen_root, screen_hide_message, message_lines_show } from './screen.mjs';
 import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
@@ -125,7 +125,7 @@ export function herpage_build(art, hud) {
   ui.count = type_label_make(root, COL_BARK, TYPE_NORMAL);
   ui.kind = type_label_make(root, COL_BARK, TYPE_NORMAL);
   ui.rule = rect_make(root, { x: 16, y: HER_RULE_Y, w: 418, h: 2 }, COL_CLAY);
-  ui.cut = image_make(root, art.her.dsc, HER_CUT_X, HER_CUT_Y);   // art.her: a Loika's picture; art.her_untuva, art.her_tuikis: theirs
+  ui.cut = image_make(root, art.her.dsc, HER_CUT_X, HER_CUT_Y);   // art.her: a Loika's; art.her_untuva, her_tuikis, her_peplos: theirs
   for (let i = 0; i < HER_LINES_MAX; i++) ui.text.push(type_label_make(root, COL_BARK, TYPE_NORMAL));
   her_block_build(root);
   her_young_build(root);
@@ -227,17 +227,16 @@ function bar_show(part) {
   face_day_show(ui.day, part, type_clean(WORD_PARTS[part]));
 }
 
-// The words of her kind under her name: the Loika's, the Tuikis's, else the Untuva's.
-function kind_word(rec) {
-  const sp = rec.name_no >> 8;
-  return sp === SP_LOIKA ? WORD_HER_KIND : sp === SP_TUIKIS ? WORD_HER_KIND_TUIKIS : WORD_HER_KIND_UNTUVA;
-}
-
-// Her picture: the Loika's, the Tuikis's, else the Untuva's.
-function picture_of(rec) {
-  const sp = rec.name_no >> 8;
-  return (sp === SP_LOIKA ? ui.art.her : sp === SP_TUIKIS ? ui.art.her_tuikis : ui.art.her_untuva).dsc;
-}
+// What her page shows of her kind, by number: the words under her name and the key of her picture in `ui.art` (an Untuva's if none).
+const PAGE_KIND = new Map([
+  [SP_LOIKA, { word: WORD_HER_KIND, picture: 'her' }],
+  [SP_TUIKIS, { word: WORD_HER_KIND_TUIKIS, picture: 'her_tuikis' }],
+  [SP_PEPLOS, { word: WORD_HER_KIND_PEPLOS, picture: 'her_peplos' }],
+]);
+const PAGE_KIND_UNTUVA = { word: WORD_HER_KIND_UNTUVA, picture: 'her_untuva' };
+const page_kind = (rec) => PAGE_KIND.get(rec.name_no >> 8) ?? PAGE_KIND_UNTUVA;
+const kind_word = (rec) => page_kind(rec).word;
+const picture_of = (rec) => ui.art[page_kind(rec).picture].dsc;
 
 // Her kind beside her name, or under it where the name is long. Returns where the text column starts.
 function kind_show(rec, name, room) {

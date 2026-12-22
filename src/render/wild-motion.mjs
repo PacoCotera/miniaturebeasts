@@ -9,11 +9,12 @@ import {
 } from '../data/creatures.mjs';
 import {
   WILD_EMBER_MS, WILD_PLANTED_MS, WILD_FLINCH_MS, WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS, WILD_FLEE_MS, WILD_TWEEN_MS,
+  WILD_SETTLED_MS, WILD_FLUTTER_FLEE_MS, WILD_WALK_MS,
 } from '../data/effects.mjs';
 import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
 import { HAB_CALM, HAB_SHAKE } from '../data/habit.mjs';
-import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR } from '../data/species.mjs';
+import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS } from '../data/species.mjs';
 
 export const MOTION_STILL = 0;
 export const MOTION_BOB = 1;
@@ -69,8 +70,8 @@ const alert_of = (pose, since, now) => Number(pose.motion === 0 || now - since >
 const eat_frame = (pose, since, now) =>
   pose.motion === 0 ? CREATURE_EAT_HEAD_DOWN : Math.min(CREATURE_EAT_FRAMES - 1, Math.floor(Math.max(0, now - since) / WILD_EAT_MS));
 
-// A Tuikis at a dew cup (standing in ST_EAT: she eats no fruit) drinks in her own frames instead of the eat frames.
-export const drinking_of = (pl, i) => pl.cr_sp[i] === SP_TUIKIS && pl.cr_st[i] === ST_EAT;
+// A Tuikis or a Peplos at a dew cup (standing in ST_EAT: she eats no fruit) drinks in her own frames instead of the eat frames.
+export const drinking_of = (pl, i) => (pl.cr_sp[i] === SP_TUIKIS || pl.cr_sp[i] === SP_PEPLOS) && pl.cr_st[i] === ST_EAT;
 // Is she on her last action of the drink (the head comes up)? The Tuikis's drink lasts two actions.
 export const drink_up = (pl, i) => (drinking_of(pl, i) && pl.cr_t[i] <= 1 ? 1 : 0);
 
@@ -99,7 +100,7 @@ function drink_frame(pose, since, now) {
 // the same number as her idle frame then, would stay on the screen until the next act.
 const FLEE_STEP = 64;
 export const act_beat = (pose) => {
-  const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink, pose.flee);
+  const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink, pose.flee, pose.settled);
   if (pose.flinch >= 0) return 5 * FLEE_STEP;
   if (pose.planted >= 0) return 6 * FLEE_STEP + pose.planted;
   if (pose.flee >= 0) return frame + 4 * FLEE_STEP;
@@ -250,7 +251,7 @@ export function eat_marks(fx, slot, game, i, now) {
 }
 
 // The species whose eat, alert or shake poses show (the Untuva, the Tuikis, the Azkon and the Rupar only eat and sleep).
-const WILD_ACT_SPECIES = [SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR];
+const WILD_ACT_SPECIES = [SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS];
 
 // Her eat frame, and for an Azkon with a fruit beside her the lean toward it; her fruit shows from her first eat frame through the bite.
 function eat_pose(pose, sp, now, eating) {
@@ -305,12 +306,27 @@ function planted_pose(pose, pl, i, now) {
   if (pose.planted >= 0) pose.dx = 0;
 }
 
+// How long one of her walk frames lasts: the Peplos's flutter, played faster, is her flee.
+export const walk_ms = (pl, i) => (pl.cr_sp[i] === SP_PEPLOS && pl.cr_st[i] === ST_FLEE ? WILD_FLUTTER_FLEE_MS : WILD_WALK_MS);
+
+// A Peplos settled (calm for 3 actions on an idle state, as the Tuikis's rule) holds her two settled frames, one each
+// WILD_SETTLED_MS, still.
+// With less motion she holds the first.
+function peplos_acts(pose, pl, i, now) {
+  pose.shadow = pose.step >= 0 ? 1 : 0;   // her shadow, while she slides on her flutter frames (render/pieces.mjs)
+  if (pl.cr_st[i] === ST_CURL || pose.step >= 0 || tuikis_settled(pl, i) === 0) return;
+  pose.settled = pose.motion === 0 ? 0 : Math.floor(now / WILD_SETTLED_MS) % 2;
+  pose.dx = 0;
+}
+
 // Sets pose.eat, pose.alert and pose.shake (and takes the jiggle away from a shake) of creature i, whose pose.game, pose.frame and
 // pose.motion and pose.eat_at (when she began to eat) are set; `since` is when she became alert (-1 when she is not).
 export function wild_acts(pose, game, i, since, now) {
   const pl = game_here(game);
   pose.eat = -1;
   pose.drink = -1;
+  pose.settled = -1;
+  pose.shadow = 0;
   pose.lean = 0;
   pose.alert = -1;
   pose.shake = -1;
@@ -322,6 +338,7 @@ export function wild_acts(pose, game, i, since, now) {
   if (pose.game !== 1 || !WILD_ACT_SPECIES.includes(sp)) return;
   if (flinches(pose, sp, now) === 1) return;
   if (drinking_of(pl, i)) drink_frame(pose, pose.eat_at, now);
+  else if (sp === SP_PEPLOS) peplos_acts(pose, pl, i, now);   // she drinks and settles; she eats nothing, and flees by flutter (below)
   else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now, eating_of(pl, game, i));
   else if (pl.cr_st[i] === ST_FLEE) flee_pose(pose, sp, now);
   else if (sp === SP_AZKON) planted_pose(pose, pl, i, now);

@@ -5,11 +5,11 @@
 // before the sprites), a stone, a cup and a tuft stand among them by their tile's row. world.mjs says which tiles are in sight; each piece
 // takes the light table of its own tile (piece_lit). The cave's pieces are not drawn: the reference draws the cave's crystals and cups from
 // other files. Fixed arrays, whole numbers.
-import { TILE, APRON, VIEW_W, VIEW_H, FEAT_MAX, PAWN_SORT } from '../data/walk.mjs';
+import { TILE, APRON, VIEW_W, VIEW_H, FEAT_MAX, PAWN_SORT, PAWN_DX, PAWN_DY, PAWN_SIZE } from '../data/walk.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import {
-  PIECE_STONE_SORT, PIECE_SHADOW_DY, PIECE_CHARGED_MS,
+  PIECE_STONE_SORT, PIECE_SHADOW_DY, CREATURE_PEPLOS_SHADOW_X, PIECE_CHARGED_MS,
   PIECE_BLINK_PER_5S, PIECE_MARK_MS, PIECE_MARK_FLIP_TAG, PIECE_MARK_SHIFT_TAG, PIECE_MARK_SHIFT_MOD,
   PIECE_TUFT_DX, PIECE_TUFT_DY, PIECE_MARK_SHARD_DY, PIECE_BOX_DX, PIECE_BOX_DY, PIECE_BOX_SIDE,
 } from '../data/look.mjs';
@@ -17,6 +17,7 @@ import { game_here } from '../state/game.mjs';
 import { stone_charge, stone_warm, cup_full, mark_faded, mark_read } from '../state/pieces.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 import { wl_sprite_table } from './weather.mjs';
+import { creature_lut } from './ember.mjs';
 import { dice_start, dice_int, dice_str, dice_end } from '../data/dice-hash.mjs';
 
 const BODY_NONE = -1;
@@ -91,9 +92,26 @@ function pic_draw(port, at, pic, lut) {
 // (`lut` is not null) the shadow is the night green.
 function shadow_draw(port, art, at, lut) {
   const shadow = art.shadow;
+  shadow_lay(port, shadow, at.x + shadow.dx, at.y + shadow.dy + PIECE_SHADOW_DY, lut);
+}
+
+// The Peplos's ground shadow, on the ground in front of her (top row on her foot row, 31), on her flutter frames (pose.shadow): it
+// does not rise with her, and no other kind or pose has one. It is an ordinary picture with holes (her outline brown in a checker, the
+// ground showing through), drawn as her frames are, through her light table.
+export function peplos_shadow_draw(port, art, sc, pose) {
+  if (pose.shadow === 0) return;
+  const shadow = art.creature_peplos_shadow;
+  const at = pic_of(shadow.pixels, shadow.width, shadow.height, false);
+  const left = CREATURE_PEPLOS_SHADOW_X[pose.at];   // under her feet, facing right; the frame is mirrored facing left
+  const x = pose.face < 0 ? PAWN_SIZE - left - shadow.width : left;
+  port_blit(port, pose.x + PAWN_DX + x, pose.y + PAWN_DY + shadow.dy, at, creature_lut(art, sc.light));
+}
+
+// A ground shadow picture (with its `blend` tables) laid with its top left at (x, y) of the world: each pixel's strength (1 or 2) picks the
+// blend table, of the day or, when `lut` is not null, of the night; `lut` as in shadow_draw.
+function shadow_lay(port, shadow, x, y, lut) {
   const set = lut === null ? 0 : 2;
-  const left = at.x + shadow.dx - port.x;
-  const top = at.y + shadow.dy + PIECE_SHADOW_DY - port.y;
+  const left = x - port.x, top = y - port.y;
   for (let j = 0; j < shadow.height; j++) {
     for (let i = 0; i < shadow.width; i++) {
       const colour = shadow.pixels[j * shadow.width + i];
