@@ -69,7 +69,11 @@ const rows = SPECIES.map((s, sp) => {
   // What a wet one does is not a row of the reference's table: creatureTick codes it by kind (the Loika shakes dry in shelter and after the
   // rain, the Tuikis curls up in shelter) and by moment (an aired scale shakes after the rain, as the Loika does).
   const wet = sp === 0 ? 1 : sp === 1 ? 2 : s.shed === 'air' ? 3 : 0;
-  const moment = MEAL_ADDED.includes(sp) ? MOMENT.indexOf('meal') : CALM_ADDED.includes(sp) ? MOMENT.indexOf('calm') : MOMENT_DROPPED.includes(sp) ? 0 : MOMENT.indexOf(s.shed ?? null);
+  const moment_of = (word) => MOMENT.indexOf(word);
+  let moment = moment_of(s.shed ?? null);
+  if (MOMENT_DROPPED.includes(sp)) moment = 0;
+  if (CALM_ADDED.includes(sp)) moment = moment_of('calm');
+  if (MEAL_ADDED.includes(sp)) moment = moment_of('meal');
   if (moment < 0) throw new Error('kind ' + sp + ': a moment this does not read: ' + s.shed);
   const nest = ROSTER[sp] && ROSTER[sp].nest ? FLAG_NEST : 0;
   const routine = routineBase(sp);
@@ -147,8 +151,7 @@ const table = [
   'export const SP_FLEE = Uint8Array.from(' + list('flee') + ');',
   '// The chance of a random step in an action when nothing else has it (SPECIES[sp].wander), as the first draw that fails it: ceil(p * 2^32).',
   'export const SP_WANDER_BELOW = Uint32Array.from(' + list_wrapped('wander') + ');',
-  '// The moment a kind sheds a pod at (SPECIES[sp].shed): never, a shake dry, a long calm, a meal, a grabbed fruit,',
-  '// a warm stone, aired scales.',
+  '// The moment a kind sheds a pod at (SPECIES[sp].shed): never, a shake dry, a long calm, a meal, a grab, a warm stone, aired scales.',
   ...MOMENT_CONST.map((c, i) => 'export const ' + c + ' = ' + i + ';'),
   '// The moment of each kind.',
   'export const SP_MOMENT = Uint8Array.from(' + list('moment') + ');',

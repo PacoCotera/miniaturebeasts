@@ -14,7 +14,7 @@ export const HOME_KIND_LANDS = Uint8Array.of(3, 1, 11, 7, 3);
 export const HOME_KIND_APART = Uint8Array.of(0, 1, 0, 1, 1);
 export const HOME_KIND_SHARE = Uint8Array.of(100, 50, 100, 30, 100);
 export const HOME_KIND_SHARE_ROCK = Uint8Array.of(100, 50, 100, 100, 100);   // the share on the rock field
-// The kind whose draw on the meadow this kind takes the other half of: it lives on a meadow place where that kind's draw says no (-1: none).
+// The kind whose draw on the meadow this kind takes the other half of: it lives where that kind's draw says no (-1: none).
 export const HOME_KIND_HALF_OF = Int8Array.of(-1, -1, -1, -1, 11);
 // The home list may hold more kinds than a biome's four (LIFE_KINDS_PER_BIOME stays the row width of the book's tables): at most this many.
 export const HOME_KINDS_MAX = 5;

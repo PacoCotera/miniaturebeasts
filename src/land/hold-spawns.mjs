@@ -139,6 +139,7 @@ function spawn_weights(S, wet, shady) {
   }
 }
 
+// The spawn area of the kind j of the region on the free tile t of the place: its size by its herd, into F.
 function spawn_add(S, F, j, t) {
   const g = S.ground;
   const big = S.LF.count[(S.r * NC + S.c) * KPB + j] >= LIFE_HERD_SIZE;
