@@ -48,6 +48,8 @@ export function set_build(src) {
   creatures_ranks(manifest.manifest, realm.realm.loika_rank);
   out.world = world_new(realm.realm);
   if (stones_load(out.world.stones, src.stones) !== STONES_OK) { out.err = SET_ERR_STONES; return out; }
+  // the stones file holds a row only for places with stones; the manifest holds the four sides of every place (the same codes where both do)
+  out.world.stones.sides = manifest.manifest.sides;
   if (roam_load(realm.realm, src.roam) !== ROAM_OK) { out.err = SET_ERR_ROAM; return out; }
   if (map_load(out.map, src.map) !== MAPFILE_OK) { out.err = SET_ERR_MAP; return out; }
   for (let i = 0; i < src.places.length; i++) {
