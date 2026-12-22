@@ -5,7 +5,7 @@ import { PLACE_NAME_MS, LAND_NAME_MS } from '../data/walk.mjs';
 import { MSG_PLACE_NAMED, MSG_LAND_NAMED } from '../data/codes.mjs';
 
 export function name_timer_new() {
-  return { since: -1 };
+  return { since: -1, kind: 0 };
 }
 
 // kind: the game's message now. Returns 1 when the name has run its time: the caller clears the message and redraws.
@@ -14,7 +14,8 @@ export function name_timer_tick(timer, kind, now) {
     timer.since = -1;
     return 0;
   }
-  if (timer.since < 0) {
+  if (timer.since < 0 || timer.kind !== kind) {
+    timer.kind = kind;
     timer.since = now;
     return 0;
   }
