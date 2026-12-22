@@ -39,19 +39,28 @@ const NEST_LEAST = 3;
 const GATE_EXTRA = 2;
 const CAVE_CREATURES = 4;
 
+function kind_put(K, sp, hab, nest, apart, share) {
+  K.sp[K.n] = sp;
+  K.hab[K.n] = hab;
+  K.nest[K.n] = nest;
+  K.apart[K.n] = apart;
+  K.share[K.n] = share;
+  K.n++;
+}
+
 export function land_life_kinds(biome, home, v, K) {
-  const rows = v >= LIFE_V3 ? LIFE_BIOME_KINDS_V3 : LIFE_BIOME_KINDS_OLD;
   K.n = 0;
+  if (home) {
+    for (let j = 0; j < HOME_KINDS.length; j++) {
+      kind_put(K, HOME_KINDS[j], HOME_KIND_LANDS[j], LIFE_NEST[HOME_KINDS[j]], HOME_KIND_APART[j], HOME_KIND_SHARE[j]);
+    }
+    return;
+  }
+  const rows = v >= LIFE_V3 ? LIFE_BIOME_KINDS_V3 : LIFE_BIOME_KINDS_OLD;
   for (let j = 0; j < KPB; j++) {
-    const sp = home ? (j < HOME_KINDS.length ? HOME_KINDS[j] : LIFE_NONE) : rows[biome * KPB + j];
+    const sp = rows[biome * KPB + j];
     if (sp === LIFE_NONE) continue;
-    K.sp[K.n] = sp;
-    K.apart[K.n] = home ? HOME_KIND_APART[j] : 0;
-    K.share[K.n] = home ? HOME_KIND_SHARE[j] : 100;
-    if (home) K.hab[K.n] = HOME_KIND_LANDS[j];
-    else K.hab[K.n] = sp === 0 && v >= LIFE_V3 ? LIFE_LOIKA_LANDS : LIFE_FAMILY_LANDS[sp];
-    K.nest[K.n] = LIFE_NEST[sp];
-    K.n++;
+    kind_put(K, sp, sp === 0 && v >= LIFE_V3 ? LIFE_LOIKA_LANDS : LIFE_FAMILY_LANDS[sp], LIFE_NEST[sp], 0, 100);
   }
 }
 

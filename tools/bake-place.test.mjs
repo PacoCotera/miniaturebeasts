@@ -14,12 +14,18 @@ test('the place file has the keys of the kept one but the hash and the size of t
   assert.deepEqual(Object.keys(MADE), kept);
 });
 
-test('every key of the file but the grid is the kept one', () => {
-  for (const key of Object.keys(MADE).filter((name) => name !== 'grid')) assert.equal(canon(MADE[key]), canon(KEPT[key]), key);
+// The reference has three home kinds; the port's fourth is the Rupar, so the made place may hold one more spawn area, hers.
+const without_rupar = (place) => ({ ...place, spawns: place.spawns.filter((area) => !area.species.includes('rupar')) });
+
+test('every key of the file but the grid is the kept one (the Rupar\'s spawn area aside)', () => {
+  for (const key of Object.keys(MADE).filter((name) => name !== 'grid')) {
+    const made = key === 'place' ? without_rupar(MADE[key]) : MADE[key];
+    assert.equal(canon(made), canon(KEPT[key]), key);
+  }
 });
 
 test('the grid is the kept one, and adds the fits the kept file was made before', () => {
-  const { fits, ...grid } = MADE.grid;
+  const { fits, ...grid } = without_rupar(MADE.grid);
   assert.equal(canon(grid), canon(KEPT.grid));
   assert.equal(fits.by.length, 16);
 });
