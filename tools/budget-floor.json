@@ -1,5 +1,5 @@
 {
- "total": 2717946,
+ "total": 2720143,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -12,9 +12,9 @@
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the tables by creature id (the night's record and her pages)": 56495,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 35278
+  "the game record, without its places": 36602
  },
- "internal": 173035,
+ "internal": 175232,
  "raises": [
   {
    "before": 2496710,
@@ -579,6 +579,17 @@
    ],
    "why": "the planted pose needs its own clock in and out per creature slot (two Int32Array(CR_MAX) in the effects, 128 bytes)",
    "commit": "888ca1792"
+  },
+  {
+   "before": 2717946,
+   "after": 2720143,
+   "rows": [
+    "the total: 2717946 -> 2720143",
+    "the internal rows: 173035 -> 175232",
+    "the game record, without its places: 35278 -> 36602"
+   ],
+   "why": "PR 1260: the land of each pod, sample and Log row, a kept name's number on a sample row, and the list of open lands: total 2,717,946 to 2,720,143 (+2,197), internal 173,035 to 175,232; the game record 35,278 to 36,602. Lead's word, bus 562009, 2026-12-21 21:06: raise the memory budget to 2,720,143 for PR 1260, exactly that number; no packing.",
+   "commit": "81f4ed4e4"
   }
  ]
 }
