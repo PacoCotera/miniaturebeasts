@@ -29,8 +29,14 @@ export const WORD_MEAL_ATE = ['The ', ' ate your fruit'];
 // whereWord, logic/creatures.mjs :16-24). The nine sides name a side of him, "to the side" when it is none.
 // [copy: editor] bus 52faff, design's note 16:07 (the editor's words, exactly)
 export const WORD_NAP = ['The ', ' eats very well, and naps right here. Let her sleep.'];
-export const WORD_NAP_POD = ['The ', ' wakes and trundles on. Her pod lies where she slept.'];
-export const WORD_NAP_WOKEN = ['Your step wakes the ', '. She trundles off, and leaves no pod.'];
+// The verb of her going is her kind's own (the editor, design 12-22): by kind, "trundles" for the Untuva and the kinds with no word of
+// their own yet, "plods" for the Azkon, "ambles" for the Rupar. It follows her kind whether or not the Station knows it.
+export const WORD_NAP_POD = ['The ', ' wakes and ', ' on. Her pod lies where she slept.'];
+export const WORD_NAP_WOKEN = ['Your step wakes the ', '. She ', ' off, and leaves no pod.'];
+export const WORD_NAP_GAIT = [
+  'trundles', 'trundles', 'trundles', 'trundles', 'trundles', 'trundles', 'plods', 'ambles', 'trundles', 'trundles',
+  'trundles', 'trundles', 'trundles', 'trundles', 'trundles', 'trundles', 'trundles', 'trundles', 'trundles', 'trundles',
+];
 // The same line for a named napper: her name goes after it, then WORD_NAP_WOKEN[1].
 export const WORD_NAP_WOKEN_NAMED = 'Your step wakes ';
 // A strike wakes her: the editor's words. The kind's name (or her name) goes after the first, then the second.

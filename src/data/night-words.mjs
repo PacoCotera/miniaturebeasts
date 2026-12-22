@@ -39,10 +39,16 @@ export const WORD_DUSK_SETTLED = ['Dusk. ', ' settled for you today. She will sl
 export const WORD_DUSK_FED_MANY = [
   'Dusk. ', ' and ', ' other Loika', 's', ' ate from your hand today. They will sleep in their pods if you do not wake them.'
 ];
+// The same when the day's bonded ones are of more than one kind (the editor, design 12-22), or all of one kind that is not the Loika:
+// the first and how many others (an "s" from two).
+export const WORD_DUSK_KINDS = [
+  'Dusk. ', ' and ', ' other', 's', ' took to you today. They will sleep in their pods if you do not wake them.'
+];
 
 // Night on a fed day: her pod closed, or she was woken.
 export const WORD_NIGHT_FED = ['Night. ', ' sleeps in her pod'];
 export const WORD_NIGHT_FED_MANY = ['Night. ', ' and ', ' other Loika', 's', ' sleep in their pods'];
+export const WORD_NIGHT_KINDS = ['Night. ', ' and ', ' other', 's', ' sleep in their pods'];
 export const WORD_NIGHT_WOKEN = ['Night. ', ' was woken · no pod tonight'];
 
 // The Case's line for her pod in place of "picked up" (the reference's WORDS.pod.asleepPage).

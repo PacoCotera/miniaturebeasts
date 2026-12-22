@@ -41,6 +41,7 @@ import { DIR_RIGHT } from '../data/walk.mjs';
 import {
   ACT_LEFT, ACT_RIGHT, ACT_CONFIRM, MSG_POD_SHUT, MSG_BLOCK_POD, CHECK_NONE, CHECK_STILL, CHECK_OFFER, CHECK_KEEP,
   CHECK_TAKE_HER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT, MSG_WOKE_SET,
+  MSG_NIGHT_FED_MORE, MSG_NIGHT_KINDS,
 } from '../data/codes.mjs';
 import { HOW_NIGHT, NO_LOIKA, EAT_ACTIONS } from '../data/night.mjs';
 import { PART_FROM, PART_DUSK, PART_NIGHT, PART_MORNING, DAY_LIGHT } from '../data/day.mjs';
@@ -420,4 +421,17 @@ test('a step into a pod of hers in the day says the pod\'s plain line', () => {
   game_light_spend(g, PART_FROM[PART_MORNING]);
   press_action(g, lv, ACT_RIGHT);
   assert.equal(g.msg_kind, MSG_BLOCK_POD);
+});
+
+test('nightfall with two closed ones: the kinds line when they are not both Loika or not of one kind, else the Loika\'s', () => {
+  const night = (kinds) => {
+    const { g, lv } = world();
+    const pl = game_here(g);
+    kinds.forEach((k, n) => { fed(g, pl.cr_id[n]); g.night.name_no[pl.cr_id[n]] = k * 256 + 1 + n; game_cr_ease_set(g, n, 0); });
+    night_fall(g, lv, 50);
+    return g.note_kind[0];
+  };
+  assert.equal(night([0, 0]), MSG_NIGHT_FED_MORE);
+  assert.equal(night([0, 1]), MSG_NIGHT_KINDS);
+  assert.equal(night([1, 1]), MSG_NIGHT_KINDS);
 });
