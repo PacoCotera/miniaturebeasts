@@ -251,7 +251,7 @@ function haunt_stand_at(game, level, rt) {
 function part_stand(game, level, haunted, entry) {
   const part = creatures_rt_part(game.spent, 0);
   if (haunted === 1) return haunt_stand_at(game, level, part);
-  return round_has_places(WILD_SP[entry]) === 1 ? round_places_stand(game, level, WILD_ID[entry], -1, part) : -1;
+  return round_has_places(WILD_SP[entry]) === 1 ? round_places_stand(game, level, WILD_SP[entry], WILD_ID[entry], -1, part) : -1;
 }
 
 // Where the creature `entry` of the list stands when the place is made, as y * TILE_KEY + x, or -1 when nowhere fits; its doings and haunts

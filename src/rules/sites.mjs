@@ -422,25 +422,37 @@ function burrow_site(sites, site, stones) {
 }
 
 // How well site `site` serves as her stones: 0 an outcrop, 1 a hollow grove, 2 any other.
-function stones_rank(sites, site) {
+function stones_rank(sites, site, broad) {
   if (sites.kind[site] === SITE_OUTCROP) return 0;
+  if (broad) return sites.kind[site] === SITE_GROVE ? 0 : 2;   // the Rupar's quiet site: any grove or outcrop first
   return sites.kind[site] === SITE_GROVE && sites.hollow[site] > 0 ? 1 : 2;
 }
 
-// Her stones (a place in the list) by her own draw among the best-ranked sites, so no round is lost; -1 when the place has no site.
-function stones_site(level, id) {
+// Her stones (a place in the list) by her own draw (the stream `which`) among the best-ranked sites, so no round is lost; -1 when the place
+// has no site. `broad` ranks every grove with the outcrops (the Rupar's quiet site, which is not hers to rank by a hollow).
+function stones_site(level, id, which, broad) {
   const sites = level.cw.sites;
   let best = 3;
   let count = 0;
   for (let site = 0; site < sites.count; site++) {
-    const rank = stones_rank(sites, site);
+    const rank = stones_rank(sites, site, broad);
     if (rank < best) { best = rank; count = 0; }
     count += rank === best ? 1 : 0;
   }
   if (count === 0) return -1;
-  let pick = dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, PLACE_STONES), count);
-  for (let site = 0; site < sites.count; site++) if (stones_rank(sites, site) === best && pick-- === 0) return site;
+  let pick = dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, which), count);
+  for (let site = 0; site < sites.count; site++) if (stones_rank(sites, site, broad) === best && pick-- === 0) return site;
   return -1;
+}
+
+// A quiet site of the place for a Rupar whose own place is lacking, by her draw `which`, into `out`: a grove or an outcrop first, else any
+// site. 0 when the place has no site.
+export function sites_quiet(level, id, which, out) {
+  const site = stones_site(level, id, which, 1);
+  if (site < 0) return 0;
+  out.x[0] = level.cw.sites.x[site];
+  out.y[0] = level.cw.sites.y[site];
+  return 1;
 }
 
 // The feature of `kind` nearest her stones (the site `stones`) within `reach` tiles, the first of a tie, into `out`; 0 when none.
@@ -484,7 +496,7 @@ function hollow_burrow(level, id, stones, out) {
 // The place Tuikis `id` keeps for `which` (PLACE_STONES, PLACE_CUP or PLACE_BURROW) into `out`; 0 when the place has no site, so no round.
 // The cup and the burrow are her stones where the place has no cup, no hole and no hollow.
 export function sites_place(level, id, which, out) {
-  const stones = stones_site(level, id);
+  const stones = stones_site(level, id, PLACE_STONES, 0);
   if (stones < 0) return 0;
   let found = which === PLACE_CUP ? feature_nearest(level, FEAT_CUP, stones, PLACE_CUP_REACH, out) : 0;
   if (which === PLACE_BURROW) {

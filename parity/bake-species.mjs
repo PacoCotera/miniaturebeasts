@@ -33,10 +33,11 @@ const FLAG_ROUND = 64;
 const FLAG_PLACES = 128;
 // The kinds named one by one at first sight (SPF_NAMED): the Loika, the Tuikis, the Untuva and the Azkon.
 const NAMED = [0, 1, 2, 6];
-// The kinds that keep a round (SPF_ROUND): the Untuva of the place's fruit bushes, the Tuikis of three places of her own (SPF_PLACES).
+// The kinds that keep a round (SPF_ROUND): the Untuva of the place's fruit bushes, the Tuikis of three places of her own (SPF_PLACES); the
+// Rupar keeps four places of her own (SPF_PLACES) and no round.
 // Ours, not the reference's (the reference's Untuva and Tuikis wander).
 const ROUND = [1, 2];
-const PLACES = [1];
+const PLACES = [1, 7];
 // The kinds whose moment is a meal, beyond the reference's: the Azkon naps after a fruit she ate, as the Untuva does (rules/moment.mjs).
 // Ours, not the reference's (the reference's Azkon has no moment).
 const MEAL_ADDED = [6];
@@ -114,7 +115,7 @@ const table = [
   'export const SPF_NAMED = ' + FLAG_NAMED + ';',
   '// The kind keeps a round by the part of day (rules/round.mjs): the Untuva and the Tuikis.',
   'export const SPF_ROUND = ' + FLAG_ROUND + ';',
-  '// The round of a kind that keeps one is three places of its own, not fruit bushes (rules/round.mjs): the Tuikis.',
+  '// The day of a kind that keeps places is its own places by the part of day, not fruit bushes (rules/round.mjs): the Tuikis, the Rupar.',
   'export const SPF_PLACES = ' + FLAG_PLACES + ';',
   '// The flag bits of each kind.',
   'export const SP_FLAGS = Uint8Array.from(' + list('flags') + ');',

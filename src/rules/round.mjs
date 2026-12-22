@@ -6,15 +6,22 @@
 // Reads the level and the creature world; writes through state/ (night_round_set). A stop is 0 (morning), 1 (midday) or 2 (afternoon).
 import { ID_MAX } from '../data/night.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
-import { SP_FLAGS, SPF_ROUND, SPF_PLACES } from '../data/species.mjs';
-import { ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART } from '../data/round.mjs';
+import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR } from '../data/species.mjs';
+import { RT_MORNING, RT_AFTERNOON } from '../data/creatures.mjs';
+import { PART_MORNING, PART_FROM } from '../data/day.mjs';
+import {
+  ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
+  PLACE_FRUIT,
+} from '../data/round.mjs';
 import { game_here } from '../state/game.mjs';
+import { level_feat_at } from '../state/level.mjs';
 import { night_round_of, night_round_set } from '../state/night.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
 import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { haunts_stand } from './haunts.mjs';
 import { sites_place } from './sites.mjs';
+import { sites_rupar_place } from './sites-rupar.mjs';
 import { stand_haunt_free } from './stand.mjs';
 
 const NEIGHBOURS = 8;
@@ -145,12 +152,39 @@ export function round_burrow_near(game, level, i, reach) {
   return cheb(place.cr_x[i], place.cr_y[i], PLACE_AT.x[0], PLACE_AT.y[0]) <= reach ? 1 : 0;
 }
 
-// The tile creature `self` of the place (-1 for one not yet made) stands at for Tuikis `id`'s place of the part of day rt: the place's
+// The place of kind `kind` (a Tuikis or a Rupar) for the part of day rt, drawn into PLACE_AT; 0 when she has none.
+function place_drawn(level, kind, id, rt) {
+  if (id >= ID_MAX) return 0;
+  if (kind === SP_RUPAR) return sites_rupar_place(level, id, PLACE_OF_PART_RUPAR[rt], PLACE_AT);
+  return sites_place(level, id, PLACE_OF_PART[rt], PLACE_AT);
+}
+
+// The tile creature `self` (-1 for one not yet made) stands at for the place of kind `kind`, id `id`, in the part of day rt: the place's
 // own tile when it is free, else the nearest tile round it (haunts_stand); y * TILE_KEY + x, or -1 when she has no place or none is free.
-export function round_places_stand(game, level, id, self, rt) {
-  if (id >= ID_MAX || sites_place(level, id, PLACE_OF_PART[rt], PLACE_AT) === 0) return -1;
+export function round_places_stand(game, level, kind, id, self, rt) {
+  if (place_drawn(level, kind, id, rt) === 0) return -1;
   FREE_CTX.game = game;
   FREE_CTX.lv = level;
   FREE_CTX.self = self;
   return haunts_stand(PLACE_AT, 0, stand_haunt_free, FREE_CTX);
+}
+
+// Has creature i set out for the part of day rt: a Rupar goes to the place of a new morning, midday or afternoon a little into it
+// (round_set_out, her own moment); the Tuikis, and the Rupar at dawn, dusk and night, at once.
+export function round_places_ready(game, level, i, rt) {
+  const place = game_here(game);
+  if (place.cr_sp[i] !== SP_RUPAR || rt < RT_MORNING || rt > RT_AFTERNOON || place.cr_go_part[i] < 0) return 1;
+  const stop = rt - RT_MORNING;
+  return game.spent >= PART_FROM[PART_MORNING + stop] + round_set_out(level, place.cr_id[i], game.trip.turn, stop) ? 1 : 0;
+}
+
+// Does Rupar i stand beside her fruit bush in the morning with her meal there still to make today: her morning is the bush's, as the
+// Untuva's stop is, and the meal is the Untuva's (round_mark, seek_eat_act). The bush is the one she draws.
+export function round_places_eats(game, level, i, rt) {
+  const place = game_here(game);
+  if (rt !== RT_MORNING || place.cr_sp[i] !== SP_RUPAR || place.cr_id[i] >= ID_MAX) return 0;
+  if ((night_round_of(game.night, place.cr_id[i]) & (ROUND_MORNING | ROUND_EATING)) !== 0) return 0;
+  if (sites_rupar_place(level, place.cr_id[i], PLACE_FRUIT, PLACE_AT) === 0) return 0;
+  if (level_feat_at(level, PLACE_AT.x[0], PLACE_AT.y[0]) < 0) return 0;
+  return cheb(place.cr_x[i], place.cr_y[i], PLACE_AT.x[0], PLACE_AT.y[0]) <= 1 ? 1 : 0;
 }
