@@ -131,9 +131,9 @@ function is_spawn(G, c) {
 }
 
 // The share of the cells a kind lives on that it takes: its own on rock ground, else its share of the land (the draw is the same).
-function left_out(G, base, K, i, share, id, c) {
-  const part = G.land[c] === L_ROCK ? K.share_rock[i] : share;
-  return part < 100 && pct(base, 'share', id, c) >= part;
+function left_out(region, base, kinds, at, cell) {
+  const part = region.land[cell] === L_ROCK ? kinds.share_rock[at] : kinds.share[at];
+  return part < 100 && pct(base, 'share', LIFE_KIND_WORDS[kinds.sp[at]], cell) >= part;
 }
 
 // The first draw of the herds, cell by cell: a spawn cell holds four to six at 70 in
@@ -142,12 +142,11 @@ function populate(G, base, K, i, L) {
   const id = LIFE_KIND_WORDS[K.sp[i]];
   const hab = K.hab[i];
   const apart = K.apart[i];
-  const share = K.share[i];
   const cells = L.cells;
   const own = keeps_own(G, hab, apart);
   for (let c = 0; c < NC; c++) {
     if (!lives(G, hab, own, apart, c)) continue;
-    if (left_out(G, base, K, i, share, id, c)) continue;
+    if (left_out(G, base, K, i, c)) continue;
     if (is_spawn(G, c)) {
       if (pct(base, 'spawn5', id, c) < SPAWN_CHANCE) cells[c] = 4 + (pct(base, 'pn5', id, c) % 3);
       continue;
