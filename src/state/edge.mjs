@@ -6,7 +6,7 @@ import {
   WHY_RIM, WHY_BLOCKED,
 } from '../data/walk.mjs';
 import { grid_holds } from './grid.mjs';
-import { level_walks, level_kind, level_feat_at } from './level.mjs';
+import { level_walks, level_kind, level_feat_at, level_rim } from './level.mjs';
 import { MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP } from '../data/codes.mjs';
 
 function tiles_walk(la, from_tile, lb, to_tile) {
@@ -62,7 +62,7 @@ export function walk_check(lv, x, y, dir) {
   const grid = lv.grid;
   const tx = x + DIR_DX[dir];
   const ty = y + DIR_DY[dir];
-  const rim = (grid.rim[y * grid.width + x] >> dir) & 1;
+  const rim = level_rim(lv, x, y, dir);
   if (!grid_holds(grid, tx, ty)) return rim ? WHY_RIM : WHY_EDGE;
   if (rim) return WHY_RIM;
   return walk_stands(lv, tx, ty) ? WHY_OPEN : WHY_BLOCKED;
@@ -76,8 +76,7 @@ export function edge_landing(la, lb, dir, x, y) {
   const from_tile = y * la.grid.width + x;
   const to_tile = by * lb.grid.width + bx;
   if (!tiles_walk(la, from_tile, lb, to_tile)) return -1;
-  if ((la.grid.rim[from_tile] >> dir) & 1) return -1;
-  if ((lb.grid.rim[to_tile] >> (dir ^ 1)) & 1) return -1;
+  if (level_rim(la, x, y, dir) === 1 || level_rim(lb, bx, by, dir ^ 1) === 1) return -1;
   return by * 256 + bx;
 }
 

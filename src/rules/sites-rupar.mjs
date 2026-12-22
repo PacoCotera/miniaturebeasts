@@ -127,11 +127,47 @@ function den_nth(level, pick, out) {
   return seen;
 }
 
-// Her bank is the foot of a bank site (the left of the cut's two middle columns).
+// Is a way dug through the bank site (left, lip) of this place.
+function way_open(level, left, lip) {
+  for (let k = 0; k < level.way_n; k++) if (level.way_x[k] === left && level.way_y[k] === lip) return 1;
+  return 0;
+}
+
+// Her bank is the foot of a bank site (the left of the cut's two middle columns); once a way is dug there, the top, above the lip.
 function bank_nth(level, pick, out) {
   const count = sites_bank(level, BANKS);
-  if (pick >= 0) { out.x[0] = BANKS.left[pick]; out.y[0] = BANKS.lip[pick] + FACE_ROWS + 1; }
+  if (pick < 0) return count;
+  const up = way_open(level, BANKS.left[pick], BANKS.lip[pick]) === 1;
+  out.x[0] = BANKS.left[pick];
+  out.y[0] = BANKS.lip[pick] + (up ? -1 : FACE_ROWS + 1);
   return count;
+}
+
+// The bank site Rupar `id` draws: out.x[0] its left column, out.y[0] its lip row. 0 when the place has none.
+export function sites_rupar_bank(level, id, out) {
+  const count = sites_bank(level, BANKS);
+  if (count === 0) return 0;
+  const pick = dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, PLACE_BANK), count);
+  out.x[0] = BANKS.left[pick];
+  out.y[0] = BANKS.lip[pick];
+  return 1;
+}
+
+// Where the Rupars that are not the one at her bank stand round it: tiles from its left column and from its foot row (its top row once the
+// way is dug), none more than four away, none two next to each other in a row. A place's draw turns the list, so no two show the same.
+const SPREAD_DX = [-3, 4, 2, -1, -4, 1, -2];
+const SPREAD_DY = [1, 1, 2, 3, 3, 4, 0];
+const CUT = { x: [0], y: [0] };
+
+// The tile Rupar `id`, the `rank`th of those that keep this bank (rank 0 digs, and goes up first: her tile is the bank's own), stands on
+// round her bank into `out`; 0 (and `out` as it was) for the one of rank 0 and when the place has no bank.
+export function sites_rupar_spread(level, id, rank, out) {
+  if (rank <= 0 || sites_rupar_bank(level, id, CUT) === 0) return 0;
+  const turn = dice_pick_index(dice_draw_isii(level.cw.seed, 'spread', CUT.x[0], CUT.y[0]), SPREAD_DX.length);
+  const at = (rank - 1 + turn) % SPREAD_DX.length;
+  out.x[0] = CUT.x[0] + SPREAD_DX[at];
+  out.y[0] = way_open(level, CUT.x[0], CUT.y[0]) === 1 ? CUT.y[0] - 1 - SPREAD_DY[at] : CUT.y[0] + FACE_ROWS + 1 + SPREAD_DY[at];
+  return 1;
 }
 
 const NTH = [fruit_nth, sun_nth, den_nth, bank_nth];   // PLACE_FRUIT .. PLACE_BANK
