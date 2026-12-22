@@ -98,7 +98,7 @@ function notes_show_sign(game, row, plain_n, own_a, own_b) {
   const sign = SIGNS[row];
   game_set_msg(game, sign.kind, sign.kind === game.msg_kind ? own_a : 0, sign.kind === game.msg_kind ? own_b : 0);
   once_spend(game.once, sign.once);
-  once_spend(game.once, ONCE_MET + sign.tile);
+  if (sign.tile >= 0) once_spend(game.once, ONCE_MET + sign.tile);   // a sign with no Probe tile spends only its own flag
   for (let k = 0; k < plain_n; k++) note_hold(game, order[k]);
 }
 

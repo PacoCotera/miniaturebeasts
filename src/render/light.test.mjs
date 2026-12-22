@@ -6,6 +6,7 @@ import { lamp_hit, light_new, light_set, light_hero } from './light.mjs';
 import { walkart_load } from '../store/walkart.mjs';
 import { light_load } from '../store/light.mjs';
 import { PACK_OK } from '../store/pack.mjs';
+import { PARTNER_LAMP_R } from '../data/partner.mjs';
 import { LAMP_R, LAMP_BAND, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK } from '../data/day.mjs';
 import { PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { BAYER4 } from '../data/walk.mjs';
@@ -28,10 +29,20 @@ test('the lamp in whole numbers is the reference\'s lampHit for every pixel roun
     for (let px = e.cx - 230; px <= e.cx + 230; px++) {
       const want = reference_lamp_hit(px, py, e);
       if (want) hits += 1;
-      assert.equal(lamp_hit(px, py, e.cx, e.cy) === 1, want, `pixel ${px}, ${py}`);
+      assert.equal(lamp_hit(px, py, { cx: e.cx, cy: e.cy, radius: LAMP_R }) === 1, want, `pixel ${px}, ${py}`);
     }
   }
   assert.ok(hits > 10000);
+});
+
+test('the lamp of a Tuikis at his heel (240 px) is the same rule over a wider round', () => {
+  const e = { cx: 1000 + 24, cy: 1300 + 24, r: PARTNER_LAMP_R, band: LAMP_BAND };
+  for (let py = e.cy - 290; py <= e.cy + 290; py += 3) {
+    for (let px = e.cx - 290; px <= e.cx + 290; px++) {
+      const hit = lamp_hit(px, py, { cx: e.cx, cy: e.cy, radius: PARTNER_LAMP_R }) === 1;
+      assert.equal(hit, reference_lamp_hit(px, py, e), `pixel ${px}, ${py}`);
+    }
+  }
 });
 
 test('the levels pick the tables: nothing by day, the night\'s and the dusk\'s otherwise, and the lamp only at night', () => {

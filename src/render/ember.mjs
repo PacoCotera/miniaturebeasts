@@ -83,3 +83,11 @@ export function ember_pick(art, sc, i, picture) {
 export function ember_blit(port, x, y, ember) {
   if (ember.pic !== null) port_blit(port, x, y, ember.pic, ember.lut);
 }
+
+// The Tuikis that walks with him glows at dusk and at night, at heel or told to stay: the whole ember (she has no clock of a rise or a
+// sink), over the picture she is drawn with (a Tuikis's tail glows gold). Returns what ember_blit draws ungraded over her at the same
+// place: no picture for none (by day, another kind, a frame with no ember picture).
+export function ember_partner(art, light, kind, picture) {
+  const mask = kind === SP_TUIKIS && creature_lut(art, light) !== null ? ember_picture(art, picture.pixels) : null;
+  return { pic: mask === null ? null : pic_of(mask, picture.width, picture.height, picture.flip), lut: null };
+}

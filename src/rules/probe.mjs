@@ -69,7 +69,7 @@ function signs_fill(out, game) {
   out.sign_n = 0;
   for (let i = 0; i < game.once.count && out.sign_n < TILE_SHOWN; i++) {
     const tile = ONCE_TILE[once_at(game.once, i)];
-    if (tile < 0 || sign_listed(out, tile) === 1) continue;
+    if (!(tile >= 0) || sign_listed(out, tile) === 1) continue;
     out.sign[out.sign_n] = tile;
     out.sign_n += 1;
   }
