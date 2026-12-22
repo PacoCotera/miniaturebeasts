@@ -159,7 +159,7 @@ test('a flat v8 save goes through the v8 step: one region g1, the seen rows fold
   const out = conv(fix_v8_flat());
   assert.equal(out.err, SAVE_OK);
   const rec = out.record;
-  assert.equal(rec.seed, 777); assert.equal(rec.region_gen, 7); assert.equal(rec.region_slot_x, 2);
+  assert.equal(rec.seed, 777); assert.equal(rec.region_gen, 7); assert.equal(rec.land_slot[0], 12);
   assert.equal(rec.cr_count, 5); assert.equal(rec.began, 1790000500000);
   assert.equal(rec.rev[50], 1); assert.equal(row_at(rec, 50, 0), 1); assert.equal(row_at(rec, 50, 1), 3);
   const flat = fix_v8_flat(); delete flat.mibis[0].since;
@@ -424,6 +424,9 @@ for (const real of REAL) {
     const doc = JSON.parse(text_17);
     for (const k of Object.keys(pages_new())) delete doc[k];
     doc.format = 16;
+    // the land a text older than 50 held: three numbers, which the step of 49 to 50 makes the list of
+    for (const k of ['land_n', 'land_slot', 'land_opened', 'land_played', 'land_now']) delete doc[k];
+    doc.region_slot_x = rec.land_slot[0] % 5; doc.region_slot_y = Math.floor(rec.land_slot[0] / 5); doc.region_turn_seen = rec.land_played[0];
     const back_16 = codec_read(JSON.stringify(doc));
     assert.equal(back_16.err, SAVE_OK);
     assert.deepEqual(back_16.record, { ...rec, ...pages_new() });

@@ -23,3 +23,7 @@ The converter of the old save (`chain.mjs`, `convert.mjs`, `convert_map.mjs`, `c
 6. **Nothing is dropped silently.** Every old field the record has no place for comes back in `dropped` with its path, how many values it held and the plan step that takes it (0: dropped on purpose by the plan's part (a)). A field in no row of `dropped.mjs` comes back with `listed: 0` and the test fails on it; the test also checks each real save's top-level fields independently.
 7. **The owner's saves are never copied into this repo.** The test reads them from the handover pack (`MB_SAVES` overrides the folder) and prints no value.
 8. **A mibi's `since` and the Station's part (`st`) are not carried:** the Station keeps its own part of the shared save (step 9).
+
+## The lands that are open (format 50)
+
+The record holds a list of the lands of the realm that are open, flat like the rest: `land_n` (how many; at least 1, at most `LANDS_MAX` = 25), and for each row `land_slot` (its place in the atlas, down * 5 + across; the Meadows are 12), `land_opened` (the world turn it opened), `land_played` (the world turn it was last played); and `land_now`, the row of the land in play. A new game has one row: slot 12, opened at turn 0. `region_gen` stays. It replaces `region_slot_x`, `region_slot_y` and `region_turn_seen`: the step of 49 to 50 makes the one row of them (the turn seen is the turn last played; the old record did not keep when the land opened, so 0). The converter writes the same one row from `regions[0]`.

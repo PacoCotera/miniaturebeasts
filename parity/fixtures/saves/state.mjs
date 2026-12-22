@@ -231,6 +231,7 @@ const ADDED = {
   47: ['pl_pt_x', 'pl_pt_y', 'pl_pt_stay'],
   48: [],
   49: [],
+  50: [],   // the list of open lands starts at the Meadows, as the record of 49 held it
 };
 
 export function state_apply(rec, format, written) {

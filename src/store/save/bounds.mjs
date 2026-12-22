@@ -10,7 +10,7 @@ import { HINT_BED } from '../../data/diet.mjs';
 import { ID_MAX } from '../../data/night.mjs';
 import { LOOKS_SADDLE } from '../../data/her.mjs';
 import { WORD_LAND_NAME } from '../../data/words.mjs';
-import { MAP_CELLS, FRUIT_MAX } from '../../data/save-limits.mjs';
+import { MAP_CELLS, FRUIT_MAX, LANDS_MAX } from '../../data/save-limits.mjs';
 import { FEAT_MAX, PLACE_MAX_W, PLACE_MAX_H } from '../../data/walk.mjs';
 import { SP_N } from '../../data/species.mjs';
 import { SWEEP_ALL, MARK_SHAPES } from '../../data/map.mjs';
@@ -37,14 +37,14 @@ const COUNTS = [
   ['pend_count', 'pend_ret'], ['wx_kept_n', 'wx_kept'], ['pc_count', 'pc_cell'], ['pf_count', 'pf_cell'],
   ['fp_sk_count', 'fp_sk_cell'], ['mark_count', 'mark_cell'],
   ['tf_count', 'tf_cell'], ['wm_count', 'wm_cell'], ['sk_ps_count', 'sk_ps_cell'], ['ss_count', 'ss_cell'],
-  ['book_n', 'book_kind'], ['night_read_n', 'night_read_id'],
+  ['book_n', 'book_kind'], ['night_read_n', 'night_read_id'], ['land_n', 'land_slot'],
 ];
 
 // [list, the most a value of it may be, the count that bounds how many of its values are read (or 0: all of them)]: a code the game has
 // no word for
 // would index past its table, so a text that holds one is refused. Rows past their count are never read and so are not looked at.
 const CODES = [
-  ['book_kind', BOOK_LIES, 'book_n'], ['book_part', DAY_PART_N - 1, 'book_n'], ['book_land', WORD_LAND_NAME.length - 1, 'book_n'],
+  ['land_slot', LANDS_MAX - 1, 'land_n'], ['book_kind', BOOK_LIES, 'book_n'], ['book_part', DAY_PART_N - 1, 'book_n'], ['book_land', WORD_LAND_NAME.length - 1, 'book_n'],
   ['book_from', FROM_WEST, 'book_n'],
   ['her_part', DAY_PART_N - 1, 0], ['her_land', WORD_LAND_NAME.length - 1, 0], ['her_from', FROM_WEST, 0],
   ['book_when', Math.max(2 * DAY_PART_N, LOG_NOTE_MAX), 'book_n'], ['her_keep_k', HINT_BED, 0],
@@ -90,6 +90,7 @@ const LEAST = [
   ['seen_cell', -1], ['keep_cell', -1], ['target_cell', -1], ['last_start', -1], ['target_who', -1], ['seen_tile', -1], ['last_tile', -1],
   ['her_follow', -1], ['lc_gone_tile', -1], ['cassette_cell', -1],
   ['pl_pt_x', -1], ['pl_pt_y', -1], ['pl_seen_day', -1], ['pl_tracks_turn', 0],
+  ['land_opened', 0], ['land_played', 0],
 ];
 
 // Is every code of the record one the game has a word for, and every cell of a last sighting a cell of the map or -1?
@@ -107,5 +108,5 @@ export function bounds_codes(rec) {
 // Is every count of the record no more than the list it counts (and not below 0)?
 export function bounds_counts(rec) {
   for (const [count, list] of COUNTS) if (rec[count] < 0 || rec[count] > rec[list].length) return false;
-  return true;
+  return rec.land_n >= 1 && rec.land_now >= 0 && rec.land_now < rec.land_n;   // a game holds a land, and the land in play is one of them
 }

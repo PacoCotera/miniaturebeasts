@@ -432,8 +432,22 @@ function lift_once_flags(doc, old) {
   return errs.find((failure) => failure !== SAVE_OK) || SAVE_OK;
 }
 
+// The one land's three numbers of a text older than 50 (region_slot_x, region_slot_y, region_turn_seen), lifted out for the step of 49 to 50,
+// which makes the list of open lands of them. Each is a whole number of the range the old record held (a slot is across and down, 0 to 4).
+const LIFTED_49 = [['region_slot_x', 0, 4], ['region_slot_y', 0, 4], ['region_turn_seen', 0, 2 ** 31 - 1]];
+
+function lift_one_land(doc, old) {
+  let err = SAVE_OK;
+  for (const [key, least, most] of LIFTED_49) {
+    old[key] = doc[key];
+    delete doc[key];
+    if (old[key] !== undefined && !(Number.isInteger(old[key]) && old[key] >= least && old[key] <= most)) err = SAVE_ERR_FIELD;
+  }
+  return err;
+}
+
 // [the format a text must be older than, what is lifted from such a text]
-const LIFTS = [[13, lift_warned_strike], [16, lift_once_flags], [20, lift_sleep_got]];
+const LIFTS = [[13, lift_warned_strike], [16, lift_once_flags], [20, lift_sleep_got], [50, lift_one_land]];
 
 export function migrate_lift(doc, old) {
   for (const [newer, lift] of LIFTS) {
@@ -441,6 +455,17 @@ export function migrate_lift(doc, old) {
     if (err !== SAVE_OK) return err;
   }
   return SAVE_OK;
+}
+
+// A record of format 49 held one land as three numbers; now it holds a list of open lands. The three are the list's one row. Their start
+// values (slot 2 across, 2 down, turn 0) are what a new game's row holds, so a text that left them out reads the same.
+function migrate_49_to_50(rec, old) {
+  rec.land_n = 1;
+  rec.land_slot[0] = (old.region_slot_y === undefined ? 2 : old.region_slot_y) * 5 + (old.region_slot_x === undefined ? 2 : old.region_slot_x);
+  rec.land_opened[0] = 0;
+  rec.land_played[0] = old.region_turn_seen === undefined ? 0 : old.region_turn_seen;
+  rec.land_now = 0;
+  rec.format = 50;
 }
 
 // Brings a record of `format` up to the format in force, oldest step first, each named by what it adds. A row is keyed by the format its
@@ -490,6 +515,7 @@ const STEPS = [
   [47, (rec) => { rec.format = 47; }],   // her partner has no tile and does not stay in any place: she is at his heel
   [48, migrate_47_to_48],   // the tables by creature id hold every id of the realm's list; a met list's repeats are dropped
   [49, (rec) => { rec.format = 49; }],   // the met list may hold a creature of another kind than the Loika
+  [50, migrate_49_to_50],   // the one land's slot and turn seen are the list of open lands: one row, the land in play
 ];
 
 export function migrate_up(format, rec, old) {
