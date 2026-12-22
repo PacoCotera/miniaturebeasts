@@ -35,8 +35,7 @@ export function partner_pose(game, night, lee) {
 // time she is not planted, so each planting sets first.
 let planted_since = -1, planted_moves = -1;
 
-// The frame she is drawn in: planted, curled (waiting at night), her alert frame (waiting by day) or `idle` (at heel, or waiting
-// without one).
+// Her frame: planted, curled (waiting at night), her alert frame (waiting by day) or `idle` (at heel, or waiting without one).
 export function partner_frame(pose, art, idle, sc) {
   if (pose !== POSE_PLANTED) planted_since = -1;
   if (pose === POSE_CURL) return curl_art(art, sc.game.dock.mibi_sp[sc.game.partner], false)[0];
