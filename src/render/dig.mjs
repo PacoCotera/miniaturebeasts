@@ -31,8 +31,8 @@ function dig_begin(game, i, now) {
 
 const leave = (i) => { began[i] = -1; return -1; };
 
-// Is a sequence of digs on show for creature i: she digs, or has dug and is not startled (the page shows it to its end where she dug, however
-// far her actions have taken her), in the place it began in.
+// Is a sequence of digs on show for creature i: she digs, or has dug and is not startled (the page shows it to its end where she
+// dug, however far her actions have taken her), in the place it began in.
 function track(game, i, digging, now) {
   const pl = game_here(game);
   if (began[i] >= 0 && at_cell[i] !== game.cell) began[i] = -1;
