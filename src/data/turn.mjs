@@ -28,4 +28,4 @@ export const TURN_PLACE_CLIFF = 5;
 export const TURN_CLIFF_NEAR = 2;
 export const TURN_RIVER_NEAR = 1;
 export const EDGE_RAMP = 2;
-export const CATCH_UP_MAX = 3;   // the world turns a land that was away catches up on coming back: the last three (owner, decisions.md R4)
+export const CATCH_UP_MAX = 3;   // the world turns a land that was away catches up on coming back: the last three
