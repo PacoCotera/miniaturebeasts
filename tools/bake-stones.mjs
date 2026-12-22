@@ -5,10 +5,11 @@
 // say which sides are shut), the table that picks a fit from a set of shut sides (the record's fit_by), and for each
 // fit its stones as [number, x, y, made charge].
 // The places are read as the game reads them: places/<cell>.bin through place_view (docs/place-format-3.md).
-//   node tools/bake-stones.mjs [seed ...]     no seeds: all the set's seeds
+//   node tools/bake-stones.mjs [seed[:across,down] ...] [--slot across,down] [--ring1 <biome>]
+//   no seeds: all the set's seeds; the slots and the folder: tools/land-slot.mjs
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SET_SEEDS, SET_LAND_VERSION } from '../src/data/sets.mjs';
+import { land_dir, land_targets } from './land-slot.mjs';
 import { FEAT_STONE } from '../src/data/pieces.mjs';
 import { place_new, place_view, PLACE_VIEW_OK } from '../src/store/place.mjs';
 
@@ -23,8 +24,8 @@ function stones_of(fit) {
   return out;
 }
 
-export function bake_seed(seed) {
-  const dir = join(BAKED, 'land', SET_LAND_VERSION, 'seeds', String(seed));
+export function bake_seed(seed, slot) {
+  const dir = land_dir(BAKED, seed, slot);
   const man = JSON.parse(readFileSync(join(dir, 'creatures.json'), 'utf8'));
   const sides = {};
   for (const id of Object.keys(man.places)) sides[man.places[id].cell] = man.places[id].sides || [0, 0, 0, 0];
@@ -50,10 +51,10 @@ export function bake_seed(seed) {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const seeds = process.argv.length > 2 ? process.argv.slice(2).map(Number) : SET_SEEDS;
+  const { targets: seeds } = land_targets(process.argv.slice(2));
   let cells = 0, bytes = 0, stones = 0, fits = 0, most = 0;
-  for (const seed of seeds) {
-    const result = bake_seed(seed);
+  for (const { seed, slot } of seeds) {
+    const result = bake_seed(seed, slot);
     cells += result.cells;
     bytes += result.bytes;
     stones += result.stones;

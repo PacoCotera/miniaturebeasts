@@ -84,7 +84,8 @@ export function bakePlaceRef(ref, seed, cell) {
   const grid = gridOf(ref.w7.layout7(ref.ctx, world, seed, HOME_SLOT, String(chosen), () => false, BIOME_V, read));
   const made = gridOf(ref.w7.layout7(ref.ctx, world, seed, HOME_SLOT, String(chosen), () => false, BIOME_V, baked));
   grid.fits = fitsOf(ref, world, seed, chosen, mbplace, grid);
-  return { id: baked.place.id, seed, cell: chosen, grid, place: plain(ref.fmt.readPlace(mbplace)), origin: plain(read.ir.origin),
+  return { id: baked.place.id, seed, cell: chosen, slot: HOME_SLOT, grid, place: plain(ref.fmt.readPlace(mbplace)),
+    origin: plain(read.ir.origin),
     layoutDiffers: differing(made, grid) };
 }
 

@@ -2,7 +2,8 @@
 // its records handed to the writer, land/place-pack.mjs. The tool lives only while the JSON files do (docs/place-format-3.md, 'The order').
 // Three ways to run it:
 //   node tools/place-pack.mjs --out <folder> <place.json | folder of place files> ...    each place to <folder>/<cell>.bin
-//   node tools/place-pack.mjs --land                  every seed of the land in force: places/<id>.json to places/<cell>.bin beside it
+//   node tools/place-pack.mjs --land [seed[:across,down] ...] [--slot across,down] [--ring1 <biome>]   every seed of the land in force
+//   (or the lands named: tools/land-slot.mjs): places/<id>.json to places/<cell>.bin beside it
 //   node tools/place-pack.mjs --land --check          packs again and compares with the .bin there, byte for byte; exit 1 on a difference
 // Only --land writes into baked/land/. A place file made before the layouts were fitted has no `fits`: the bridge reads it as one fit, the
 // grid's own, with sixteen zeros in fit_by (fit 0 in force for every set of shut sides). A place file made before raised land has no
@@ -11,9 +12,10 @@ import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, existsSy
 import { join } from 'node:path';
 import { placepack_new, place_pack, PLACE_PACK_OK } from '../src/land/place-pack.mjs';
 import { PLACE_BY_N, PLACE_W, PLACE_H } from '../src/data/place-file.mjs';
-import { SET_SEEDS, SET_LAND_VERSION } from '../src/data/sets.mjs';
+import { land_word, land_dir, land_targets } from './land-slot.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
+const BAKED = process.env.MB_LAND_ROOT || join(ROOT, 'baked');
 
 // The place file's grid with its fits and its raised land as the writer needs them.
 export function grid_for_pack(grid) {
@@ -60,14 +62,15 @@ function out_run(out, inputs) {
   return refused === 0 ? 0 : 1;
 }
 
-// Each seed of the land in force: writes places/<cell>.bin beside the JSON, or with `check` compares with the file there.
-function land_run(check) {
+// Each seed of the land in force (or the targets the arguments name: tools/land-slot.mjs): writes places/<cell>.bin beside the JSON, or
+//   with `check` compares with the file there.
+function land_run(check, targets) {
   let done = 0;
   let refused = 0;
   let differ = 0;
   let missing = 0;
-  for (const seed of SET_SEEDS) {
-    const dir = join(ROOT, 'baked', 'land', SET_LAND_VERSION, 'seeds', String(seed), 'places');
+  for (const { seed, slot } of targets) {
+    const dir = join(land_dir(BAKED, seed, slot), 'places');
     let count = 0;
     for (const name of readdirSync(dir).filter((name) => name.endsWith('.json')).sort()) {
       const rec = JSON.parse(readFileSync(join(dir, name), 'utf8'));
@@ -80,7 +83,7 @@ function land_run(check) {
       count += 1;
     }
     done += count;
-    console.log('seed ' + seed + ': ' + count + ' places');
+    console.log('seed ' + seed + land_word(slot) + ': ' + count + ' places');
   }
   if (check) console.log('place-pack --land --check: ' + done + ' packed, ' + refused + ' refused, ' + differ + ' differ, ' + missing
     + ' missing');
@@ -89,7 +92,10 @@ function land_run(check) {
 }
 
 function main(args) {
-  if (args.includes('--land')) return land_run(args.includes('--check'));
+  if (args.includes('--land')) {
+    const { targets } = land_targets(args.filter((arg) => arg !== '--land' && arg !== '--check'));
+    return land_run(args.includes('--check'), targets);
+  }
   const at = args.indexOf('--out');
   if (at < 0 || at + 1 >= args.length) {
     console.error('usage: node tools/place-pack.mjs --out <folder> <place.json | folder> ... | --land [--check]');

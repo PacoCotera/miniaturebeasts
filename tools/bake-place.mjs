@@ -18,15 +18,15 @@ import { land_bake } from '../src/land/bake.mjs';
 import { land_ir_read } from '../src/land/placeir.mjs';
 import { land_layout, land_grid } from '../src/land/layout.mjs';
 import { land_fits } from '../src/land/layout-fit.mjs';
-import { MW, MH, ATLAS } from '../src/land/realm-k.mjs';
+import { MW, MH } from '../src/land/realm-k.mjs';
 import { CW, CH } from '../src/land/levels-k.mjs';
+import { HOME_SLOT, region_index } from './land-slot.mjs';
 
 const ROOT = new URL('../', import.meta.url).pathname;
 export const REF_COMMIT = 'f901589';
-export const HOME_SLOT = [2, 2];   // the home region's slot (logic/regions.mjs CENTER); the first world of a seed lives there
+export { HOME_SLOT };   // the home region's slot (tools/land-slot.mjs); the first world of a seed lives there
 export const BIOME_V = 3;   // the playtest seeds' kind version (data/playtest-seeds.mjs PLAYTEST_BIOME_V)
 export const FORMAT = 1;
-const HOME_REGION = HOME_SLOT[1] * ATLAS + HOME_SLOT[0];
 
 // The grid's keys, in the order the file lists them; `raised` and `fits` follow.
 export const GRID_KEYS = ['w', 'h', 'name', 'cave', 'shade', 'tiles', 'terr', 'reach', 'clear', 'shelter', 'press', 'steep', 'rimSteps',
@@ -54,10 +54,10 @@ export async function portOpen() {
 // The home region's first spawn cell: the cell a tool bakes when it is given none.
 export function homeCell(env, seed) {
   if (env.E.C.seed !== seed) env_ir_seed(env, seed);
-  return env.E.C.W.regions[HOME_REGION].spawns[0];
+  return env.E.C.W.regions[region_index(HOME_SLOT)].spawns[0];
 }
 
-// What land_layout asks of a cell of the home region: the region's own land, its spawn cells (the first `nsp` of the list:
+// What land_layout asks of a cell of a region: the region's own land, its spawn cells (the first `nsp` of the list:
 // the rest is padding), its gate and deep cells.
 function layoutOf(region, cell, seed) {
   return { key: String(cell), cell, land: region.land[cell], spawns: region.spawns.subarray(0, region.nsp), gate: region.gate, deep
@@ -99,26 +99,26 @@ function filePlace(place, read, seed, cell) {
     holdLandmark: lm ? { kind: lm.kind, name: lm.name, slot: lm.slot, x: lm.x, y: lm.y } : null });
 }
 
-// One place of the seed: { id, seed, cell, grid, place, origin }, plain data. The context and the records of the
-// seed are made once, by the first call for a seed.
-export function bakePlace(env, seed, cell) {
+// One place of the seed's land at `slot` (the Meadows when none is given): { id, seed, cell, slot, grid, place, origin }, plain data. The
+// context and the records of the seed are made once, by the first call for a seed.
+export function bakePlace(env, seed, cell, slot = HOME_SLOT) {
   if (env.E.C.seed !== seed) env_ir_seed(env, seed);
   const ctx = env.E.C;
-  const slot_x = HOME_SLOT[0] * MW + (cell % MW);
-  const slot_y = HOME_SLOT[1] * MH + Math.floor(cell / MW);
+  const slot_x = slot[0] * MW + (cell % MW);
+  const slot_y = slot[1] * MH + Math.floor(cell / MW);
   const ir = land_ir_words(land_ir(ctx, slot_x, slot_y, BIOME_V, env.O));
   const place = land_bake(ir, env.rules);
   const read = land_ir_read(ir, place);
-  const layout_in = layoutOf(ctx.W.regions[HOME_REGION], cell, seed);
+  const layout_in = layoutOf(ctx.W.regions[region_index(slot)], cell, seed);
   const raised = new Uint8Array(CW * CH);
   land_raised_grid(ctx, slot_x, slot_y, raised);
   const grid = gridOf(land_layout(place, read, env.lay, layout_in), raised, land_fits(place, read, env.lay, layout_in));
-  return { id: place.id, seed, cell, grid, place: plain(filePlace(place, read, seed, cell)), origin: plain(read.origin) };
+  return { id: place.id, seed, cell, slot, grid, place: plain(filePlace(place, read, seed, cell)), origin: plain(read.origin) };
 }
 
 // The file: a record, one top-level key to a line, so a change reads in a diff.
 export function placeFile(baked) {
-  const rec = { format: FORMAT, id: baked.id, seed: baked.seed, cell: baked.cell, slot: HOME_SLOT, biomeV: BIOME_V, reference: REF_COMMIT,
+  const rec = { format: FORMAT, id: baked.id, seed: baked.seed, cell: baked.cell, slot: baked.slot, biomeV: BIOME_V, reference: REF_COMMIT,
     origin: baked.origin, place: baked.place, grid: baked.grid };
   return '{\n' + Object.keys(rec).map((k) => JSON.stringify(k) + ':' + JSON.stringify(rec[k])).join(',\n') + '\n}\n';
 }

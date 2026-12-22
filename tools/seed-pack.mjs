@@ -2,7 +2,8 @@
 // 'The seed's other files'): each file is read and its record handed to the writer, land/seed-pack.mjs, which makes realm.bin,
 // manifest.bin, roam.bin and stones.bin beside it. The tool lives only while the JSON does: the job which makes the bakers hand their
 // records to land/seed-pack.mjs (docs/place-format-2.md, 'The order') deletes it with the four JSON files. Two ways to run it:
-//   node tools/seed-pack.mjs --land                  every seed of the land in force: the four packs beside the JSON of each
+//   node tools/seed-pack.mjs --land [seed[:across,down] ...] [--slot across,down] [--ring1 <biome>]   every seed of the land in force
+//   (or the lands named: tools/land-slot.mjs): the four packs beside the JSON of each
 //   node tools/seed-pack.mjs --land --check          packs again and compares with the .bin there, byte for byte; exit 1 on a difference
 // Only --land writes into baked/land/. A manifest made before the sides were baked (the tracked baked/creatures.json, land f901589-1's) has
 // no `sides`: the bridge reads it as all open, four zeros a place. The writer asks for them and has no such rule.
@@ -11,9 +12,10 @@ import { join } from 'node:path';
 import {
   seedpack_new, realm_pack, manifest_pack, roam_pack, stones_pack, SEED_PACK_OK,
 } from '../src/land/seed-pack.mjs';
-import { SET_SEEDS, SET_LAND_VERSION } from '../src/data/sets.mjs';
+import { land_word, land_dir, land_targets } from './land-slot.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
+const BAKED = process.env.MB_LAND_ROOT || join(ROOT, 'baked');
 const shared = seedpack_new();
 
 // The manifest as the writer asks for it: a place with no `sides` gets four open ones.
@@ -73,13 +75,13 @@ function seed_run(dir, check) {
   return count;
 }
 
-// Each seed of the land in force.
-function land_run(check) {
+// Each seed of the land in force (or the targets the arguments name: tools/land-slot.mjs).
+function land_run(check, targets) {
   const total = { done: 0, refused: 0, differ: 0, missing: 0 };
-  for (const seed of SET_SEEDS) {
-    const count = seed_run(join(ROOT, 'baked', 'land', SET_LAND_VERSION, 'seeds', String(seed)), check);
+  for (const { seed, slot } of targets) {
+    const count = seed_run(land_dir(BAKED, seed, slot), check);
     for (const key of Object.keys(total)) total[key] += count[key];
-    console.log('seed ' + seed + ': ' + count.done + ' files');
+    console.log('seed ' + seed + land_word(slot) + ': ' + count.done + ' files');
   }
   const head = check ? 'seed-pack --land --check: ' + total.done + ' packed, ' : 'seed-pack --land: ' + total.done + ' written, ';
   console.log(head + total.refused + ' refused' + (check ? ', ' + total.differ + ' differ, ' + total.missing + ' missing' : ''));
@@ -88,7 +90,7 @@ function land_run(check) {
 
 function main(args) {
   if (!args.includes('--land')) { console.error('usage: node tools/seed-pack.mjs --land [--check]'); return 2; }
-  return land_run(args.includes('--check'));
+  return land_run(args.includes('--check'), land_targets(args.filter((arg) => arg !== '--land' && arg !== '--check')).targets);
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) process.exitCode = main(process.argv.slice(2));
