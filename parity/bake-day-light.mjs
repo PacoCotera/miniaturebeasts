@@ -54,6 +54,7 @@ if (import.meta.url === 'file://' + process.argv[1]) {
   const root = new URL('../', import.meta.url).pathname;
   const { tables: { 'walk/palette': palette }, ranges } = JSON.parse(readFileSync(root + 'assets/walk/palette.json', 'utf8'));
   const made = tables_make(palette, ranges);
+  made.night[210] = 147; // the rock wall's pictures: their colour 210 keeps to rock at night (art's entry, not the grade's)
   const text = '{\n"format": 1,\n"tables": {\n'
     + Object.entries(made).map(([name, numbers]) => JSON.stringify('light/table_' + name) + ': ' + JSON.stringify(numbers)).join(',\n')
     + '\n}\n}\n';
