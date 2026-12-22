@@ -1,5 +1,5 @@
 {
- "total": 2717930,
+ "total": 2717994,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the creatures' walking-distance fields, 40 at most": 53760,
   "the game record, without its places": 37402
  },
- "internal": 173001,
+ "internal": 173065,
  "raises": [
   {
    "before": 2496710,
@@ -609,6 +609,16 @@
    ],
    "why": "the Rupar's dug way: the level's way fields and the digger's clock, +32 bytes in all (+14 internal)",
    "commit": "db0f9108e"
+  },
+  {
+   "before": 2717930,
+   "after": 2717994,
+   "rows": [
+    "the total: 2717930 -> 2717994",
+    "the internal rows: 173001 -> 173065"
+   ],
+   "why": "the Untuva's habit: two effect rows (her sniff and her trundle)",
+   "commit": "7447c09fa"
   }
  ]
 }
