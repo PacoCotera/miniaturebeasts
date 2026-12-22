@@ -255,7 +255,6 @@ test('every row of the dropped table is a field path with a step number and a re
 });
 
 // ---- part 2: the real saves of the pack ----
-
 const PACK = process.env.MB_SAVES || '/home/mb/mb/miniaturebeasts-internal/handover-pack-1/saves';
 const REAL = [];
 if (existsSync(PACK)) {
@@ -424,11 +423,8 @@ for (const real of REAL) {
     const doc = JSON.parse(text_17);
     for (const k of Object.keys(pages_new())) delete doc[k];
     doc.format = 16;
-    // the land a text older than 50 held: three numbers, which the step of 49 to 50 makes the list of
-    for (const k of ['land_n', 'land_slot', 'land_opened', 'land_played', 'land_now']) delete doc[k];
-    doc.region_slot_x = rec.land_slot[0] % 5;
-    doc.region_slot_y = Math.floor(rec.land_slot[0] / 5);
-    doc.region_turn_seen = rec.land_played[0];
+    const at = rec.land_slot[0];
+    Object.assign(doc, { region_slot_x: at % 5, region_slot_y: (at / 5) | 0, region_turn_seen: rec.land_played[0] });
     const back_16 = codec_read(JSON.stringify(doc));
     assert.equal(back_16.err, SAVE_OK);
     assert.deepEqual(back_16.record, { ...rec, ...pages_new() });

@@ -16,6 +16,7 @@ import { BAY } from '../../data/cargo.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT } from '../../data/codes.mjs';
 import { migrate_45_to_46 } from './migrate-46.mjs';
 import { migrate_47_to_48 } from './migrate-48.mjs';
+import { migrate_49_to_50, lift_one_land } from './migrate-50.mjs';
 import { MAP_CELLS, FOUND_MAX, SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../../data/save-limits.mjs';
 import { ONCE_KEY, ONCE_FRUIT, ONCE_MET } from '../../data/once.mjs';
 import { TILE_FRUIT } from '../../data/probe-tiles.mjs';
@@ -432,20 +433,6 @@ function lift_once_flags(doc, old) {
   return errs.find((failure) => failure !== SAVE_OK) || SAVE_OK;
 }
 
-// The one land's three numbers of a text older than 50 (region_slot_x, region_slot_y, region_turn_seen), lifted out for the step
-// of 49 to 50, which makes the list of open lands of them. Each is a whole number of the old range (a slot: across and down, 0 to 4).
-const LIFTED_49 = [['region_slot_x', 0, 4], ['region_slot_y', 0, 4], ['region_turn_seen', 0, 2 ** 31 - 1]];
-
-function lift_one_land(doc, old) {
-  let err = SAVE_OK;
-  for (const [key, least, most] of LIFTED_49) {
-    old[key] = doc[key];
-    delete doc[key];
-    if (old[key] !== undefined && !(Number.isInteger(old[key]) && old[key] >= least && old[key] <= most)) err = SAVE_ERR_FIELD;
-  }
-  return err;
-}
-
 // [the format a text must be older than, what is lifted from such a text]
 const LIFTS = [[13, lift_warned_strike], [16, lift_once_flags], [20, lift_sleep_got], [50, lift_one_land]];
 
@@ -457,21 +444,7 @@ export function migrate_lift(doc, old) {
   return SAVE_OK;
 }
 
-// A record of format 49 held one land as three numbers; now it holds a list of open lands. The three are the list's one row. Their start
-// values (slot 2 across, 2 down, turn 0) are what a new game's row holds, so a text that left them out reads the same.
-function migrate_49_to_50(rec, old) {
-  rec.land_n = 1;
-  const down = old.region_slot_y === undefined ? 2 : old.region_slot_y;
-  const across = old.region_slot_x === undefined ? 2 : old.region_slot_x;
-  rec.land_slot[0] = down * 5 + across;
-  rec.land_opened[0] = 0;
-  rec.land_played[0] = old.region_turn_seen === undefined ? 0 : old.region_turn_seen;
-  rec.land_now = 0;
-  rec.format = 50;
-}
-
-// Brings a record of `format` up to the format in force, oldest step first, each named by what it adds. A row is keyed by the format its
-// step ends at, never by SAVE_FORMAT, so the newest step does not run again later. `old` holds what migrate_lift took out of the text.
+// Brings a record up to the format in force, oldest step first; a row is keyed by the format its step ends at, never SAVE_FORMAT.
 const STEPS = [
   [3, migrate_2_to_3],   // a format 2 record's pods get their ids
   [4, migrate_3_to_4],   // the dock's part starts at its start values
