@@ -1,6 +1,6 @@
 // The Station's map pane (map-pane.mjs), on the real land of one seed: the dock carries the Companion's save through the shared file, the
-// Station decodes it with the Companion's codec and reads the target and marks the walk set, without writing anything back, keeps what the save
-// showed at the lift, and registers the pane's picture by id, dropping the one before. The draw time is printed.
+// Station decodes it with the Companion's codec and reads the target and marks the walk set, without writing anything back,
+// keeps what the save showed at the lift, and registers the pane's picture by id, dropping the one before. The draw time is printed.
 //   node --test station/station/tests/map-pane.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";

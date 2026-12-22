@@ -47,7 +47,8 @@ function host({ docked = true } = {}) {
   const st = S.freshSt("w1", 3, 1_000_000);
   S.normalize(st);
   st.dock.docked = docked;
-  const ui = { screen: "bench", answer: false, bench: { f: "switch", install: false }, home: { f: "room" }, map: { cursor: -1, whole: false, col: -1, row: -1, asked: "", pane: null } };
+  const map = { cursor: -1, whole: false, col: -1, row: -1, asked: "", pane: null };
+  const ui = { screen: "bench", answer: false, bench: { f: "switch", install: false }, home: { f: "room" }, map };
   const h = { st, sv: { v: 8, seed: 7, wid: "w1", turn: 0, bay: [], mibis: [], with: null, tier: 1, shield: 3 }, settings: { ...S.DEFAULT_SETTINGS }, ui, specs: { bench: J("bench.json") }, now: () => 0 };
   Object.assign(h, { say: () => {}, goto: (s) => { ui.screen = s; }, play: () => {}, at: () => {}, save: () => {}, motion: () => false });
   return h;
@@ -86,7 +87,8 @@ test("the door on the bench opens the room only while the Companion is docked", 
   const h = host();
   dispatch(h, { screen: "bench", target: "door", verb: "confirm" });
   assert.equal(h.ui.screen, "map");
-  assert.deepEqual(h.ui.map, { cursor: -1, whole: false, col: -1, row: -1, asked: "", pane: null }, "a fresh look: no cursor, no window yet");
+  const fresh = { cursor: -1, whole: false, col: -1, row: -1, asked: "", pane: null };
+  assert.deepEqual(h.ui.map, fresh, "a fresh look: no cursor, no window yet");
 });
 
 test("← returns to the bench with the ring on the door", () => {
