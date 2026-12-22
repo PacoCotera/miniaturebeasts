@@ -21,7 +21,7 @@ import {
   EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_SAY_STIRRED, EASE_SAY_SETTLED, EASE_PRI, EASE_PRI_GONE,
 } from '../data/ease.mjs';
 import { MSG_EASE_SAY } from '../data/codes.mjs';
-import { HAB_NONE, GLOW_IDLE, GLOW_DUSK } from '../data/habit.mjs';
+import { HAB_NONE, GLOW_IDLE, GLOW_DUSK, GLOW_NAMED, GLOW_DONE, GLOW_DAY_BIT } from '../data/habit.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
@@ -54,7 +54,7 @@ import { moment_finish } from './moment.mjs';
 import { shelter_huddle } from './shelter.mjs';
 import { settle_tick, settle_stays } from './settle.mjs';
 import { bolt_next_site } from './bolt.mjs';
-import { night_woke_take, night_eat_tick, night_fed_of, night_is_named } from '../state/night.mjs';
+import { night_woke_take, night_eat_tick, night_fed_of, night_is_named, night_sleep_of } from '../state/night.mjs';
 import { game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_state, game_cr_goes } from '../state/creature-turn.mjs';
 import { day_part } from '../state/night.mjs';
 import { night_close_settled_now } from './night.mjs';
@@ -324,7 +324,10 @@ function creature_trundle(game, level, i, rt) {
 // once a day), when her habit has it.
 function creature_habit(game, level, i, rt) {
   const place = game_here(game);
-  const ready = (place.cr_st[i] === ST_IDLE ? GLOW_IDLE : 0) | (rt === RT_DUSK || rt === RT_DUSK2 ? GLOW_DUSK : 0);
+  const id = place.cr_id[i];
+  const done = (night_sleep_of(game.night, id) & GLOW_DAY_BIT) !== 0 ? GLOW_DONE : 0;
+  const ready = (place.cr_st[i] === ST_IDLE ? GLOW_IDLE : 0) | (rt === RT_DUSK || rt === RT_DUSK2 ? GLOW_DUSK : 0) | done |
+    (night_is_named(game.night, id) === 1 ? GLOW_NAMED : 0);
   if (place.cr_sp[i] === SP_TUIKIS) return glow_tick(game, level, i, rt, ready);
   return (SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND ? creature_trundle(game, level, i, rt) : 0;
 }
