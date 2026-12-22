@@ -13,7 +13,7 @@ import {
   MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, MOMENT_DATA, SHED_MAX, SHED_BOND_BELOW, NAP_T, TILE_KEY,
 } from '../data/creatures.mjs';
 import { MAT_D, IDK_MEAL, HOW_GROUND, WORLD_POD_MAX, GS_NONE } from '../data/hold.mjs';
-import { SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, SPF_PLACES, MOMENT_CALM, MOMENT_WARM, sp_naps } from '../data/species.mjs';
+import { SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, SPF_PLACES, SP_AZKON, MOMENT_CALM, MOMENT_WARM, sp_naps } from '../data/species.mjs';
 import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED, MSG_NAP, MSG_NAP_POD, MSG_NAP_WOKEN, MSG_NAP_STRUCK } from '../data/codes.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
@@ -75,10 +75,12 @@ export function moment_award(game, i, act) {
 // A Loika is fed for the day as if from his hand, and gives no Data: the fed flag, the fruit teaching line spent, her line (which tells
 // where she sleeps, as the hand's does), and her bed on her page for tonight's pod. `level`: the level of the place.
 export function moment_ate(game, level, i) {
-  if (moment_award(game, i, MOMENT_ACT_EAT) === 0) return;
+  const first = moment_award(game, i, MOMENT_ACT_EAT);
   const place = game_here(game);
-  if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0) return;
   const id = place.cr_id[i];
+  // a named Azkon that ate his fruit is one of the day's bonded: at nightfall she is her pod at her spot (the Tuikis's settle earns it so)
+  if (place.cr_sp[i] === SP_AZKON && night_is_named(game.night, id) === 1) night_fed_add(game.night, id);
+  if (first === 0 || (SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0) return;
   const bed = bed_told(game, level, place, i);
   night_fed_add(game.night, id);
   once_spend(game.once, ONCE_TEACH_EATS);

@@ -21,7 +21,7 @@ function piece_on(lv, x, y) {
 }
 
 // Can a creature stand on tile (x, y): ground that walks and is stood on, reached from the ways in, no set piece on it.
-function stands(lv, x, y) {
+export function stands(lv, x, y) {
   return stand_ground(lv, x, y) === 1 && lv.grid.reach[y * lv.grid.width + x] !== 0 && piece_on(lv, x, y) === 0 ? 1 : 0;
 }
 
