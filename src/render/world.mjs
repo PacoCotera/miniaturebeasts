@@ -231,7 +231,7 @@ function partner_draw(port, art, sc) {
   const pose = partner_pose(sc.game, creature_lut(art, sc.light) === art.creature_night, sc.lee);
   const walks = (pawn_step_frame(sc.fx.pl, sc.now, sc.motion) === 1 || sc.fx.pl.settled === 0) && pose === POSE_IDLE && frames >= 2;
   const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + (walks ? CREATURE_IDLE_FRAMES : 0)];
-  const frame = partner_frame(pose, art, kind, idle, sc);
+  const frame = partner_frame(pose, art, idle, sc);
   const at = { x: (place.pt_x + APRON) * TILE, y: (place.pt_y + APRON) * TILE };
   const flip = partner_turned(pose, sc.game.x, place.pt_x);
   const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX;
