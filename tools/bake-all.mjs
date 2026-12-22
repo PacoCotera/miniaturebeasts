@@ -8,7 +8,8 @@
 // parity/bake-realm.mjs, tools/bake-creatures.mjs) and
 // <out>/stats.json. A cell the maker does not make as a place is listed in stats.json, never skipped silently. roam.json is made by
 // tools/bake-roam.mjs (tools/bake-all.sh calls it for every seed).
-// --ref names the reference's tree (parity/ref-unpack.sh): four answers of the two page files are still the page's, read behind it
+// --ref names the reference's tree (tools/land/ref-make.sh: the pin with the owner-bug-161 roads, as the port has them):
+// four answers of the two page files are still the page's, read behind it
 // (tools/bake-page-ref.mjs: reach, named and range of each
 // start place and the four sides of each cell, for which the rewrite has no rule yet). Everything else of the seed's folder comes from
 // the port; with --ref given, the baker needs the

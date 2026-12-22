@@ -5,8 +5,9 @@
 #    each seed's roam.json: tools/bake-roam.mjs; each place's
 # format 2 file first: tools/place-pack.mjs --land; the stones of each seed: tools/bake-stones.mjs, then the four packs of each seed's
 #    JSON: tools/seed-pack.mjs --land; each seed's map: tools/bake-map.mjs).
-# The reference's tree (parity/ref-unpack.sh) is needed for four answers of the seed's page files that the port does not make yet
-#    (tools/bake-page-ref.mjs); nothing else of the bake reads it.
+# The reference's tree is needed for four answers of the seed's page files that the port does not make yet (tools/bake-page-ref.mjs);
+#    nothing else of the bake reads it. It is the land's reference: the pin with the owner-bug-161 roads (tools/land/ref-make.sh makes it
+#    and is run here; the plain pin of parity/ref-unpack.sh has other trails, so other starts, for 6 of the 61 Cliffs lands).
 # usage: tools/bake-all.sh <reference tree> [parallel jobs]      (default 10; each seed's process peaks near 300 MB)
 #        tools/bake-all.sh <reference tree> [parallel jobs] --ring1 <biome>
 #   the lands of that biome beside each seed's Meadows instead of the Meadows: each into lands/<across>-<down>/ of the seed's folder
@@ -16,7 +17,8 @@
 #   for the map, the tile set: baked/pack/ stays the tree's own).
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
-ref="${1:?reference tree (parity/ref-unpack.sh)}"
+ref="${1:?reference tree (a folder of your own; tools/land/ref-make.sh fills it)}"
+bash "$here/tools/land/ref-make.sh" "$ref"
 jobs="${2:-10}"
 ring1="${4:-}"
 version="$(node -e "import('$here/src/data/sets.mjs').then((m) => console.log(m.SET_LAND_VERSION))")"

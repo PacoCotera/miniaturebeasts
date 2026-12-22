@@ -5,6 +5,7 @@ import {
   SEED_PACK_ERR_RANGE,
 } from './seed-pack.mjs';
 import { pack_new, pack_open, pack_table, PACK_OK } from '../store/pack.mjs';
+import { STONES_MAX } from '../data/stones.mjs';
 import { PACK_REALM, PACK_MANIFEST, PACK_ROAM, PACK_STONES } from '../data/pack-file.mjs';
 import {
   REALM_T_HEAD, REALM_T_BLOCKS, REALM_T_START, REALM_T_REACH_AT, REALM_T_REACH, REALM_T_NAMED_AT, REALM_T_NAMED, REALM_T_COLOURS,
@@ -155,7 +156,7 @@ test('stones: the lists of the record, a fit\'s first stone by cell, a cell with
 test('stones are refused: more than the game holds, a stone that is not four numbers, a cell twice', () => {
   const packer = seedpack_new();
   const full = stones_rec();
-  full.cells[1].fits = [new Array(1281).fill([0, 1, 1, 0])];
+  full.cells[1].fits = [new Array(STONES_MAX + 1).fill([0, 1, 1, 0])];
   assert.equal(stones_pack(packer, full), SEED_PACK_ERR_COUNT);
   assert.equal(packer.field, 'fits');
   const odd = stones_rec();
