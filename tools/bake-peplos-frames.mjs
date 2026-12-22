@@ -11,7 +11,7 @@ import { png_decode } from './png.mjs';
 
 export const PEPLOS_FOLDER = 'tools/credit-runner/runs/peplos-game-frames-7/frames/';   // every picture of hers but her shadow
 export const PEPLOS_FRAMES = [
-  { name: 'idle-0', sign: 'pending',
+  { name: 'idle-0', sign: '5a73418431',
     sha256: 'c8f05b8131d74451c2b527bc62be1abf799dc4adfa59e4c27a3556714ae8de0c' },
   { name: 'idle-1', sign: '798a4946e7',
     sha256: '4cc12e118c511a3517c56c7a9001ea5e9d3c48ed5927334999ce7cca5090b225' },
