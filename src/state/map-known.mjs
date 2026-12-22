@@ -9,9 +9,6 @@ import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H } fr
 
 const LAND_TILES_W = MAPFILE_CELLS_W * MAPFILE_TILES_W;
 const LAND_TILES_H = MAPFILE_CELLS_H * MAPFILE_TILES_H;
-const GATE_CODES = [7, 8, 9];                 // the side codes of a gate: loose scree, an earth bank, muddy water (docs/place-format.md)
-// The tiles along each side, north, south, west, east: the first one's x and y and the step to the next.
-const SIDE_TILES = [[0, 0, 1, 0], [0, MAPFILE_TILES_H - 1, 1, 0], [0, 0, 0, 1], [MAPFILE_TILES_W - 1, 0, 0, 1]];
 
 // Is tile (x, y) of the whole land seen on the map: in a place he has been in, or lifted? A tile off the land is not.
 export function known_tile_seen(game, x, y) {
@@ -45,18 +42,6 @@ export function known_landmark_found(game, map, cell) {
 // word once he has been in), '' for a place with no landmark, no name, or one he has not been in.
 export function known_entered_name(game, map, cell) {
   return game.place[cell].entered === 1 && known_has_landmark(map, cell) === 1 ? known_landmark_name(map, cell) : '';
-}
-
-// Is the gate of a side of the place at `cell` learned (the side's code is a gate's, and any tile of the place's row or column along that
-// side is seen)? `sides` holds the four codes of every place, north, south, west, east (state/stones.mjs); `side` is 0 to 3 in that order.
-export function known_gate_learned(game, sides, cell, side) {
-  if (!GATE_CODES.includes(sides[cell * 4 + side])) return 0;
-  const [first_x, first_y, step_x, step_y] = SIDE_TILES[side];
-  const along = step_x === 1 ? MAPFILE_TILES_W : MAPFILE_TILES_H;
-  for (let i = 0; i < along; i++) {
-    if (place_tile_seen(game, cell, first_x + i * step_x, first_y + i * step_y) === 1) return 1;
-  }
-  return 0;
 }
 
 // Is pod `i` of the place at `cell` known: it lies in the place, is not hidden, and the tile it lies on is seen? A Loika's pod lies at the

@@ -132,24 +132,13 @@ test('a place he has walked in has its landmark found, whatever is lifted', () =
   assert.equal(at(draw(game, MAP_SIZE_REACH), x, y), colour_of(MAPPIECE_LANDMARK_FOUND_20));
 });
 
-test('a gate stands on the middle of its side only once a tile along that side is lifted and the side\'s code is a gate\'s', () => {
+test('no gate mark is drawn, whatever the side code and however much of the side is lifted', () => {
   const game = game_make();
-  const east = 3;
-  game.world.stones.sides[FLAG * 4 + east] = 8;                       // an earth bank on the east side
-  const gate = (size) => count(draw(game, size), colour_of(size === MAP_SIZE_CLOSE ? MAPPIECE_GATE_40 : MAPPIECE_GATE_20));
-  assert.equal(gate(MAP_SIZE_REACH), 0, 'nothing lifted along the side');
-  lift(game, FLAG, 12, 14);
-  assert.equal(gate(MAP_SIZE_REACH), 0, 'a tile in the middle of the place is not along the side');
+  game.world.stones.sides[FLAG * 4 + 3] = 8;                          // an earth bank on the east side
   lift(game, FLAG, 23, 3);
-  const view = draw(game, MAP_SIZE_REACH);
-  const x = LEFT + place_width(MAP_SIZE_REACH);
-  const y = TOP + (place_height(MAP_SIZE_REACH) >> 1);
-  assert.equal(at(view, x, y), colour_of(MAPPIECE_GATE_20), 'the middle of the east side');
-  assert.equal(gate(MAP_SIZE_REACH), 400);
-  assert.equal(gate(MAP_SIZE_CLOSE), 1600, 'the 40 px piece at the close size');
-  assert.equal(gate(MAP_SIZE_WHOLE), 0, 'no gate at the whole land: its row does not name that size');
-  game.world.stones.sides[FLAG * 4 + east] = 5;                       // fast water: a closed side, not a gate
-  assert.equal(gate(MAP_SIZE_REACH), 0);
+  for (const size of [MAP_SIZE_REACH, MAP_SIZE_CLOSE]) {
+    assert.equal(count(draw(game, size), colour_of(size === MAP_SIZE_CLOSE ? MAPPIECE_GATE_40 : MAPPIECE_GATE_20)), 0);
+  }
 });
 
 test('a pod stands on its tile at the reach when it is in sight and lifted; a hidden pod is not drawn; no other size draws it', () => {

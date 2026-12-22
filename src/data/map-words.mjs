@@ -59,8 +59,6 @@ export const WORD_CARD_FRUIT_MORE = ' fruit · seen, not taken';  // after the c
 export const WORD_CARD_LANDMARK = ' · a landmark';              // after the landmark's name
 export const WORD_CARD_LANDMARK_NO_NAME = '? · a landmark, not named';
 export const WORD_CARD_LANDMARK_TOLD = '? · told by the Station';
-export const WORD_CARD_GATE_TO = 'Gate · to ';                  // before the place beyond
-export const WORD_CARD_GATE_UNKNOWN = 'Gate · where to, not known';
 export const WORD_CARD_TRAIL = 'Trail · the way you walked';
 // The two lines of names (the editor, bus edf8ca 2026-12-06): the Loikas that keep in the place, the kinds seen in it. The names run on
 // after the words, joined with ', '; names that run past the line's room are cut at the last that fits and end with the count left out.

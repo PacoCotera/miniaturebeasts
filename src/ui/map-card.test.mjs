@@ -139,7 +139,7 @@ test('the finder\'s card on a Loika: her name, when and the way to her first, th
   assert.equal(target_name(loaded, game), 'Mallow', 'the band names the Loika');
 });
 
-test('a pod, fruit (one, then more), tracks, a gate and the trail, in that order, after the place', () => {
+test('a pod, fruit (one, then more), tracks and the trail, in that order, after the place', () => {
   const game = game_new_on(3);
   game_set_entered(game, FLAG);
   podw_put(game.place[FLAG].pod, 2, 3, 0, 0);
@@ -147,12 +147,10 @@ test('a pod, fruit (one, then more), tracks, a gate and the trail, in that order
   game_fruit_known_put(game, FLAG, 1);
   game_sweep_put(game, FLAG, 1, 0, 3);
   game.place[FLAG].walked = 0;
-  game.world.stones.sides[FLAG * 4 + EAST] = 8;
-  lift(game, FLAG, MAPFILE_TILES_W - 1, 0);
   game_trod_put(game, FLAG, 2, 2);
   assert.deepEqual(card(game, FLAG), [
     'Meadow · seen today', 'Pod · found, not taken', 'Fruit · seen, not taken', 'Tracks · creatures here',
-    'Gate · where to, not known', 'Trail · the way you walked',
+    'Trail · the way you walked',
   ]);
   game_fruit_known_put(game, FLAG, 12);
   assert.equal(card(game, FLAG)[2], '12 fruit · seen, not taken');
@@ -245,21 +243,13 @@ test('the sign line and the landmark line stand on the map\'s own pieces', () =>
   assert.deepEqual(card_pieces, [[], [MAPPIECE_BEAT_20, MAPPIECE_BOLT_20]]);
 });
 
-test('a gate leads to the place beyond when that place is seen', () => {
+test('a side whose code is scree, an earth bank or muddy water has no gate line, seen or not, with the place beyond seen or not', () => {
   const game = game_new_on(3);
   game_set_entered(game, FLAG);
   game_set_entered(game, FLAG - 1);
-  game.world.stones.sides[FLAG * 4 + WEST] = 7;
+  for (const code of [7, 8, 9]) game.world.stones.sides[FLAG * 4 + WEST] = code;
   lift(game, FLAG, 0, 0);
-  assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'Gate · to Meadow']);
-});
-
-test('a gate on the land\'s edge does not lead anywhere known', () => {
-  const game = game_new_on(3);
-  game_set_entered(game, 15);
-  game.world.stones.sides[15 * 4 + EAST] = 7;
-  lift(game, 15, MAPFILE_TILES_W - 1, 0);
-  assert.deepEqual(card(game, 15), ['Meadow · seen today', 'Gate · where to, not known']);
+  assert.deepEqual(card(game, FLAG), ['Meadow · seen today']);
 });
 
 test('the card holds as many lines as it is asked for, the place first', () => {
@@ -303,12 +293,6 @@ test('the target\'s card says so when a side on the way is shut by water', () =>
   world_hold(game, [FLAG, FLAG + 1, FLAG + 2, FLAG + 3], [FLAG + 1]);
   game.target = FLAG + 3;
   assert.deepEqual(card(game, FLAG + 3), ['Surveyed · not seen yet', 'No way known yet']);
-});
-
-test('with no world (no game in play) a seen place has no gate line', () => {
-  const game = game_new();
-  game_set_entered(game, FLAG);
-  assert.deepEqual(card(game, FLAG), ['Meadow · seen today']);
 });
 
 test('Go there\'s line shows the walked way\'s crossings and light, not the shorter way over places only seen', () => {
