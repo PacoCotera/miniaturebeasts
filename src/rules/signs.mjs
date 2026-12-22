@@ -31,16 +31,20 @@ function is_sheltered(lv, game) {
   return lv.ground === GROUND_CAVE || level_sheltered(lv, game.y * lv.grid.width + game.x) === 1 || partner_lee(game) === 1;
 }
 
+// Her lee's line, the first time it holds on this walk.
+function lee_line(game) {
+  if (partner_lee(game) === 0 || game.strike.lee_told === 1) return;
+  strike_lee_told(game.strike);
+  game_note_say(game, MSG_LEE, 0, 0, SIGN_PRI_NOTICE);
+}
+
 // After an action that spent light in a place. `lv` is the place he is in.
 export function signs_after_act(game, lv) {
   if (weather_bank_near(game.weather, game.acts, game.cell) === 1) game_note_say(game, MSG_SIGN_FOG, 0, 0, SIGN_PRI_NOTICE);
   if (weather_level(game.weather, game.cell % MAP_W) >= LEVEL_RAIN && !is_sheltered(lv, game)) {
     game_note_say(game, MSG_SIGN_SHELTER, 0, 0, SIGN_PRI_HAZARD);
   }
-  if (partner_lee(game) === 1 && game.strike.lee_told === 0) {   // the first time her lee holds on this walk
-    strike_lee_told(game.strike);
-    game_note_say(game, MSG_LEE, 0, 0, SIGN_PRI_NOTICE);
-  }
+  lee_line(game);
   if (ring_drawn(game, lv)) game_note_say(game, MSG_SIGN_RING, 0, 0, SIGN_PRI_NOTICE);
   if (partner_heel(game) === 1) game_note_say(game, MSG_SIGN_PARTNER, 0, 0, SIGN_PRI_NOTICE);   // her partner walks at his heel
 }

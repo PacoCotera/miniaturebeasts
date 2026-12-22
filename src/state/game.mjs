@@ -68,8 +68,7 @@ function press_new() {
     facing: DIR_DOWN,             // writer: game_set_facing
     presses: 0,                   // writer: game_count_press
     moves: 0,                     // writer: game_step_to
-    // writer: game_press_start (1), game_step_to (0). 1 while his last press was not a step: he has stopped. Run-time, not saved.
-    still: 0,
+    still: 0,                     // writer: game_count_press (1), game_step_to (0). 1 while his last press was no step. Not saved.
     last_why: 0,                  // writer: game_set_why
     carry: 0,                     // writer: game_set_carry. 1 while a fruit is in the hand.
     // writer: game_set_gait. The next step's gait (data/ease.mjs GAIT_*): a tapped arrow creeps, a held one's repeat walks. Not saved.
@@ -219,9 +218,7 @@ export function game_set_why(game, why) {
   game.last_why = why;
 }
 
-export function game_count_press(game) {
-  game.presses += 1;
-}
+export function game_count_press(game) { game.presses += 1; game.still = 1; }   // a press that is no step leaves him still
 
 export function game_count_call(game) {
   game.calls += 1;
@@ -276,7 +273,6 @@ export function game_press_start(game) {
   game_events_clear(game);
   game_msg_clear(game);
   game_count_press(game);
-  game.still = 1;
 }
 
 // A full queue drops the new event: one press makes at most four.

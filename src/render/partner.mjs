@@ -3,7 +3,7 @@
 import { game_here } from '../state/game.mjs';
 import { curl_own } from './creaturepose.mjs';
 import { PARTNER_STAY, PARTNER_WATCH_KIND } from '../data/partner.mjs';
-import { partner_lee } from '../rules/lee.mjs';
+import { WILD_PLANTED_MS } from '../data/effects.mjs';
 
 export const POSE_IDLE = 0;   // at his heel
 export const POSE_CURL = 1;   // waiting at night
@@ -22,10 +22,18 @@ export function partner_in_pack(frames) {
 }
 
 // Which of her poses she shows on her tile.
-export function partner_pose(game, night) {
-  if (partner_lee(game) === 1) return POSE_PLANTED;
+export function partner_pose(game, night, lee) {
+  if (lee === 1) return POSE_PLANTED;
   if (game_here(game).pt_stay !== PARTNER_STAY) return POSE_IDLE;
   const kind = game.dock.mibi_sp[game.partner];
   if (night && curl_own(kind) === 1) return POSE_CURL;
   return kind === PARTNER_WATCH_KIND ? POSE_WATCH : POSE_WAIT;
+}
+
+// Her lee: the Azkon's setting frame for WILD_PLANTED_MS from when she planted herself, then her held frame (with less motion: the held
+// frame only), as the wild one's (wild-motion.mjs planted_pose). The clock is the render's own, restarted by his next step.
+let planted_since = -1, planted_moves = -1;
+export function partner_planted(frames, now, motion, moves) {
+  if (planted_since < 0 || planted_moves !== moves) { planted_since = now; planted_moves = moves; }
+  return frames[motion !== 0 && now - planted_since < WILD_PLANTED_MS ? 0 : 1];
 }
