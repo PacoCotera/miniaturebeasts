@@ -95,6 +95,7 @@ test('west off the edge asks for the Cliffs, the change brings them in; back eas
   assert.equal(game.world, cliffs);
   assert.equal(game.phase, PHASE_PLACE);
   assert.equal(game.start_cell, ACROSS, 'the flag of a land new to the expedition is the place he came in by');
+  assert.equal(game.last_start, ACROSS, 'the Map room opens on the place he came in by');
   assert.equal(rec.land_n, 2);
   assert.equal(rec.land_slot[1], CLIFFS);
   assert.equal(rec.land_now, 1);
@@ -113,6 +114,7 @@ test('west off the edge asks for the Cliffs, the change brings them in; back eas
   expedition_cross_finish(game, meadows, ask, made);
   assert.equal(game.cell, HERE);
   assert.equal(game.start_cell, flag, 'the Meadows\' flag is where he set out');
+  assert.equal(game.last_start, flag, 'the Meadows keep their own last start');
   assert.equal(rec.land_now, 0);
   assert.notEqual(game.msg_kind, MSG_LAND_NAMED, 'a land he has walked is not named again');
 });
