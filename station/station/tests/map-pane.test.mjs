@@ -214,3 +214,20 @@ test("the room's way and price to a target are the Companion's own, docked mid-t
   }
   assert.equal(checked, 4);
 });
+
+test("a save that stands in the Cliffs shows the Cliffs: the pane reads the land the record is in, not the seed's Meadows", async () => {
+  const { record_new } = await import("../../../src/main-seed.mjs");
+  const { codec_write, codec_pack } = await import("../../../src/store/save/codec.mjs");
+  const { SAVE_LAND } = await import("../../../src/data/save-lands.mjs");
+  const rec = record_new(7);
+  rec.land_n = 2;
+  rec.land_slot[1] = 11;
+  rec.land_away[0] = codec_pack(rec, SAVE_LAND);   // the Meadows are put away
+  rec.land_now = 1;
+  const { game, land } = await map_pane_game(files, { save: codec_write(rec) });
+  assert.equal(land.world.slot, 11, "the Cliffs' land");
+  assert.ok(land.dir.endsWith("/7/lands/1-2/"), "from the Cliffs' own folder: " + land.dir);
+  assert.equal(game.trip.atlas, 11);
+  const home = await map_pane_game(files, { save: codec_write(record_new(7)) });
+  assert.equal(home.land.world.slot, 12, "a save in the Meadows reads the seed's folder as before");
+});
