@@ -152,17 +152,18 @@ export const ST_HUDDLE = 12;
 export const ST_SHAKE = 13;
 export const ST_CURL = 14;
 export const ST_GLOW = 15;
+// state 16, ST_DIG, a Rupar digging her way up a bank, is data/dug.mjs's (this file is read by too many to grow)
 // The reference's word of each state, by code.
 export const ST_WORDS = [
   'idle', 'alert', 'watch', 'flee', 'approach', 'hab', 'shelter', 'eat', 'dive', 'hidden', 'seek', 'full', 'huddle', 'shake', 'curl',
-  'glow',
+  'glow', 'dig',
 ];
 // 1 for the states that show a tell or play a habit: a hold ends when the set of creatures in them changes (the reference's TELLING:
 // shake, glow, full, curl and hab).
-export const ST_TELLS = Uint8Array.from([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1]);
+export const ST_TELLS = Uint8Array.from([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 0]);
 // 1 for the states of a creature with nothing on its mind (idle, watch and seek): a threat makes one alert, and only one of them is
 // drawn to a calm Loika's haunt or walks to her.
-export const ST_QUIET = Uint8Array.from([1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]);
+export const ST_QUIET = Uint8Array.from([1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]);
 
 // How a creature meets him (the reference's creatureTick), in whole hundredths of a creature's bold and in tiles and actions.
 export const BOLD_CURIOUS = 55;       // above it a creature is curious: creeping does not alarm it, and it comes for fruit and a Call
@@ -317,11 +318,14 @@ export const CREATURE_PEPLOS_SHADOW_H = 5;
 // ground-4): the first three are her going down a hole she digs where she stands; the fourth is the hole that stays, empty.
 export const CREATURE_ENTRY_RUPAR_GROUND = 171;
 export const CREATURE_GROUND_FRAMES = 4;
+// Her three soils of a dig (signed: slots pixel/rupar-game/dig-soil-1 to -3), the earth heaps laid over her eat frames 1, 2 and 1.
+export const CREATURE_ENTRY_RUPAR_DIG = 175;
+export const CREATURE_DIG_FRAMES = 3;
 // The Untuva's sniff frame, after those (signed: slot pixel/untuva-game/sniff-0): her nose lifted, shown with her idle while she tells
 // that she sets out for fruit (render/wild-motion.mjs).
-export const CREATURE_ENTRY_UNTUVA_SNIFF = 175;
+export const CREATURE_ENTRY_UNTUVA_SNIFF = 178;
 export const CREATURE_SNIFF_FRAMES = 1;
-export const CREATURE_ENTRIES = 176;
+export const CREATURE_ENTRIES = 179;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops

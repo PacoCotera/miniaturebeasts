@@ -11,7 +11,7 @@ import {
 } from '../data/creatures.mjs';
 import { PLACE_MAX_W, PLACE_MAX_H, DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { grid_holds } from '../state/grid.mjs';
-import { level_walks, level_solid, level_piece_at, level_sheltered } from '../state/level.mjs';
+import { level_walks, level_solid, level_piece_at, level_sheltered, level_kind, level_rim } from '../state/level.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { FEAT_CUP, FEAT_HOLE } from '../data/pieces.mjs';
 import { PLACE_STONES, PLACE_CUP, PLACE_BURROW, PLACE_HOLE_REACH, PLACE_CUP_REACH } from '../data/round.mjs';
@@ -50,7 +50,7 @@ function tile_at(lv, x, y) {
 }
 function is_land(lv, x, y) {
   const tile = tile_at(lv, x, y);
-  return tile >= 0 && level_walks(lv, y * lv.grid.width + x) && !sites_no_stand(tile) ? 1 : 0;
+  return tile >= 0 && level_walks(lv, y * lv.grid.width + x) && !sites_no_stand(level_kind(lv, y * lv.grid.width + x)) ? 1 : 0;
 }
 function is_water(lv, x, y) {
   const tile = tile_at(lv, x, y);
@@ -221,7 +221,7 @@ export function sites_reach(cw, lv, reached) {
 // a direction (up, down, left, right).
 export function sites_rim_refuses(lv, fx, fy, tx, ty) {
   const dir = ty < fy ? 0 : ty > fy ? 1 : tx < fx ? 2 : 3;
-  return (lv.grid.rim[fy * lv.grid.width + fx] >> dir) & 1;
+  return level_rim(lv, fx, fy, dir);
 }
 
 // Whether the walk may go from the queued tile (`from`, an index into the grid) in direction `dir`: onto a tile of the place that the
@@ -234,7 +234,7 @@ function field_steps(lv, distance, shut, from, dir) {
   const ax = cx + DIR_DX[dir];
   const ay = cy + DIR_DY[dir];
   if (!grid_holds(lv.grid, ax, ay) || distance[ay * width + ax] >= 0) return 0;
-  if (sites_no_stand(lv.grid.tiles[ay * width + ax]) || sites_rim_refuses(lv, ax, ay, cx, cy)) return 0;
+  if (sites_no_stand(level_kind(lv, ay * width + ax)) || sites_rim_refuses(lv, ax, ay, cx, cy)) return 0;
   return level_solid(lv, ax, ay) || level_piece_at(lv, ax, ay, 1) >= 0 || (shut !== null && shut[ay * width + ax]) ? 0 : 1;
 }
 

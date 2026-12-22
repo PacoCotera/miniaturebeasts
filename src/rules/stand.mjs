@@ -8,7 +8,7 @@ import { slab_x_now, slab_y_now, podw_shown_at } from '../state/hold.mjs';
 import { fruit_at } from '../state/fruit.mjs';
 import { tuft_at } from '../state/pieces.mjs';
 import { grid_holds } from '../state/grid.mjs';
-import { level_feat_at, level_walks, level_piece_at } from '../state/level.mjs';
+import { level_feat_at, level_walks, level_piece_at, level_kind } from '../state/level.mjs';
 import { sites_no_stand, sites_rim_refuses } from './sites.mjs';
 
 export const STAND_PIECE = 1;       // a bush
@@ -99,7 +99,7 @@ export function stand_haunt_free(ctx, x, y) {
 export function stand_ground(lv, x, y) {
   const grid = lv.grid;
   if (!grid_holds(grid, x, y)) return 0;
-  return level_walks(lv, y * grid.width + x) && !sites_no_stand(grid.tiles[y * grid.width + x]) ? 1 : 0;
+  return level_walks(lv, y * grid.width + x) && !sites_no_stand(level_kind(lv, y * grid.width + x)) ? 1 : 0;
 }
 
 const NEXT_DX = [0, 1, -1, 0, 1, -1, 1, -1];   // the reference's freeAround order: south, east, west, north, then the corners

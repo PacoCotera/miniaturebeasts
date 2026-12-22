@@ -177,6 +177,7 @@ export const WILD_SNIFF_MS = 250;   // while an Untuva tells, her idle-0 and her
 export const WILD_SNIFF_HOLD_MS = 1200;   // and the swap runs at least this long from when her tell began, however fast he presses
 export const WILD_PLANTED_MS = 300;   // her setting frame shows this long as she plants herself and as she lets go; the held one between
 export const WILD_EMBER_MS = 600;   // a glowing Tuikis's tail ember rises to full, and sinks back, in this long (dusk, night)
+export const WILD_DIG_MS = 600;   // each of a Rupar's three digs shows at least this long, whatever the actions (render/dig.mjs)
 export const WILD_GROUND_MS = 150;   // a Rupar's first three go-to-ground pictures change every this many ms, then the hole that stays
 export const WILD_FLEE_MS = 100;   // her four flee frames change every this many ms, in a loop, while she dashes
 export const WILD_FLUTTER_FLEE_MS = 55;   // the Peplos's flutter frames change this fast, in a loop, while she flees (her walk's, faster)

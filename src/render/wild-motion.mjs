@@ -14,6 +14,7 @@ import {
 } from '../data/effects.mjs';
 import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
+import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
 import { HAB_NONE, HAB_CALM, HAB_SHAKE } from '../data/habit.mjs';
 import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS } from '../data/species.mjs';
 
@@ -103,9 +104,10 @@ function drink_frame(pose, since, now) {
 const FLEE_STEP = 64;
 export const act_beat = (pose) => {
   const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink, pose.flee, pose.settled);
-  if (pose.sniff >= 0) return 7 * FLEE_STEP + pose.sniff;
+  if (pose.sniff >= 0) return 8 * FLEE_STEP + pose.sniff;
   if (pose.flinch >= 0) return 5 * FLEE_STEP;
   if (pose.planted >= 0) return 6 * FLEE_STEP + pose.planted;
+  if (pose.dig >= 0) return 7 * FLEE_STEP + pose.dig;
   if (pose.flee >= 0) return frame + 4 * FLEE_STEP;
   return frame < 0 ? -1 : frame + (pose.lean > 0 ? 4 * Math.round(pose.lean * 12) : 0);
 };
@@ -259,6 +261,12 @@ const WILD_ACT_SPECIES = [SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP
 
 // Her eat frame, and for an Azkon with a fruit beside her the lean toward it; her fruit shows from her first eat frame through the bite.
 function eat_pose(pose, sp, now, eating) {
+  if (pose.dig >= 0) {   // a Rupar digs: her eat frame of the dig, the soil over it (render/dig.mjs), where she dug
+    pose.eat = DIG_EAT[pose.dig];
+    pose.dx = 0;
+    dig_stay(pose);
+    return;
+  }
   pose.eat = eat_frame(pose, pose.eat_at, now);
   if (!eating) pose.dx = 0;   // her kept clip, after her meal (full): no jiggle
   if (sp !== SP_AZKON || pose.side === 0) return;
@@ -267,7 +275,7 @@ function eat_pose(pose, sp, now, eating) {
 }
 
 // She eats in the rules, or (an Azkon, pose.kept) her clip goes on after the rules have ended her meal.
-const eats_now = (pl, game, i, pose) => eating_of(pl, game, i) || pose.kept === 1;
+const eats_now = (pl, game, i, pose) => eating_of(pl, game, i) || pose.kept === 1 || pose.dig >= 0;
 
 // Her dash: four flee frames in a loop, one each WILD_FLEE_MS, shown only while she slides in ST_FLEE (the leaner trunk is for a dash:
 // never held, never slowed). When she stops, or without motion, she shows her walk or idle as before.
@@ -375,6 +383,7 @@ export function wild_acts(pose, game, i, since, now) {
   pose.flinch = -1;
   pose.sniff = -1;
   pose.planted = -1;
+  pose.dig = dig_frame(game, i, pose.motion, now);
   const sp = pl.cr_sp[i];
   if (pose.game !== 1 || !WILD_ACT_SPECIES.includes(sp)) return;
   if (untuva_pose(pose, sp, now) === 1) return;
