@@ -1,5 +1,5 @@
-// Unit tests of the Rupar's day: her four places by the part of day (rules/sites-rupar.mjs, rules/round.mjs, rules/creatures.mjs creature_places).
-// Run: node --test src/rules/rupar-day.test.mjs
+// Unit tests of the Rupar's day: her four places by the part of day (sites-rupar.mjs, round.mjs, creatures.mjs creature_places).
+// Run: node --test src/rules/sites-rupar.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { creatures_tick } from './creatures.mjs';
@@ -82,10 +82,10 @@ test('a place with all four: her fruit, sun, den and bank, the same for the same
   for (const which of [PLACE_FRUIT, PLACE_SUN, PLACE_DEN, PLACE_BANK]) assert.deepEqual(place_of(s, which), place_of(s, which));
 });
 
-test('the bank test: a run of 6 whole faces with ground at the foot and on the top; 5 is no bank; no cut is made where the top is not raised', () => {
-  const out = { count: 0, x: new Uint8Array(BANK_SITES_MAX), lip: new Uint8Array(BANK_SITES_MAX) };
+test('the bank test: 6 whole faces with ground at the foot and on the top make a bank; 5 do not; a top that is not raised does not', () => {
+  const out = { count: 0, left: new Uint8Array(BANK_SITES_MAX), lip: new Uint8Array(BANK_SITES_MAX) };
   assert.equal(sites_bank(day_scene({ face: 6 }).lv, out), 1);
-  assert.deepEqual([out.x[0], out.lip[0]], [6, LIP]);
+  assert.deepEqual([out.left[0], out.lip[0]], [6, LIP]);
   assert.equal(sites_bank(day_scene({ face: 5 }).lv, out), 0);
   const low = day_scene();
   low.lv.grid.raised.fill(0);

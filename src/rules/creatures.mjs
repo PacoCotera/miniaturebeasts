@@ -22,7 +22,7 @@ import {
 } from '../data/ease.mjs';
 import { MSG_EASE_SAY } from '../data/codes.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { game_note_say } from '../state/note-say.mjs';
@@ -43,7 +43,7 @@ import { calm_world } from './calm.mjs';
 import { seek_start } from './seek.mjs';
 import {
   round_open, round_bush, round_set_out, round_beside, round_stand, round_mark, round_places_open, round_places_stand,
-  round_places_ready, round_places_eats,
+  round_place_of, round_places_eats,
 } from './round.mjs';
 import { ROUND_PACE_EVERY, ROUND_EAT_T } from '../data/round.mjs';
 import { MSG_ROUND_EAT } from '../data/codes.mjs';
@@ -320,24 +320,43 @@ function places_walking(game, i) {
   return place.cr_x[i] !== target % TILE_KEY || place.cr_y[i] !== ((target / TILE_KEY) | 0) ? 1 : 0;
 }
 
+// Has creature i set out for her new part of day: a Rupar goes to the place of a new part a little into it (round_set_out, her own moment
+// by the night), the Tuikis at once.
+function places_ready(game, level, i) {
+  const place = game_here(game);
+  const part = day_part(game.spent);
+  if (place.cr_sp[i] !== SP_RUPAR || place.cr_go_part[i] < 0) return 1;
+  return game.spent >= PART_FROM[part] + round_set_out(level, place.cr_id[i], game.trip.turn, part) ? 1 : 0;
+}
+
+// One step of a creature that keeps places toward the tile (y * TILE_KEY + x) she is bound for: 1 when she was not there yet.
+function places_walk(game, level, i, target) {
+  const place = game_here(game);
+  if (place.cr_x[i] === target % TILE_KEY && place.cr_y[i] === ((target / TILE_KEY) | 0)) return 0;
+  path_step_toward(game, level, i, target, SP_PACE[place.cr_sp[i]]);
+  if (target % TILE_KEY !== place.cr_x[i]) game_cr_face(game, i, Math.sign((target % TILE_KEY) - place.cr_x[i]));
+  return 1;
+}
+
+// A Rupar beside her morning bush with her meal still to make eats once: her stop is made, as the Untuva's is.
+function places_eat(game, level, i, rt) {
+  if (rt !== RT_MORNING || round_places_eats(game, level, i) === 0) return;
+  round_mark(game, i, 0);
+  game_cr_state(game, i, ST_EAT, ROUND_EAT_T);
+}
+
 // The action of a Tuikis or Rupar that keeps places: she walks SP_PACE tiles toward the stand of her place of the part of day (made once
 // for the part, as a routine's; a Rupar's a little into it), and keeps still there; a Rupar beside her morning bush eats once (the
 // Untuva's stop). Returns 1 when her action is taken, 0 when she keeps no places.
 function creature_places(game, level, i, rt) {
   const place = game_here(game);
   if (round_places_open(game, i) === 0) return 0;
-  if (place.cr_go_part[i] !== rt && round_places_ready(game, level, i, rt) === 1) {
-    game_cr_go(game, i, rt, round_places_stand(game, level, place.cr_sp[i], place.cr_id[i], i, rt));
+  if (place.cr_go_part[i] !== rt && places_ready(game, level, i) === 1) {
+    game_cr_go(game, i, rt, round_places_stand(game, level, place.cr_id[i], i, round_place_of(place.cr_sp[i], rt)));
   }
   const target = place.cr_go_tile[i];
   if (target < 0) return 0;
-  if (place.cr_x[i] !== target % TILE_KEY || place.cr_y[i] !== ((target / TILE_KEY) | 0)) {
-    path_step_toward(game, level, i, target, SP_PACE[place.cr_sp[i]]);
-    if (target % TILE_KEY !== place.cr_x[i]) game_cr_face(game, i, Math.sign((target % TILE_KEY) - place.cr_x[i]));
-  } else if (round_places_eats(game, level, i, rt) === 1) {
-    round_mark(game, i, 0);
-    game_cr_state(game, i, ST_EAT, ROUND_EAT_T);
-  }
+  if (places_walk(game, level, i, target) === 0) places_eat(game, level, i, rt);
   return 1;
 }
 

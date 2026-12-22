@@ -38,6 +38,7 @@ const REACH_DY = [0, 0, 1, -1];
 const NEAR_DX = [0, 1, -1, 0, 0];   // a tile and its four neighbours
 const NEAR_DY = [0, 0, 0, 1, -1];
 
+export const sites_open = (kind) => (kind === SITE_LAND || kind === SITE_SWEEP || kind === SITE_SHORE ? 1 : 0);   // open ground
 // The reference's NOSTAND: a tile kind that is walked over by the partner, never stood on.
 export function sites_no_stand(tile) {
   return tile === T_STEP || tile === T_STAIR || tile === T_APRON || tile === T_WADE || tile === T_SCREE || tile === T_BANK ? 1 : 0;
@@ -423,14 +424,12 @@ function burrow_site(sites, site, stones) {
 
 // How well site `site` serves as her stones: 0 an outcrop, 1 a hollow grove, 2 any other.
 function stones_rank(sites, site, broad) {
-  if (sites.kind[site] === SITE_OUTCROP) return 0;
-  if (broad) return sites.kind[site] === SITE_GROVE ? 0 : 2;   // the Rupar's quiet site: any grove or outcrop first
+  if (sites.kind[site] === SITE_OUTCROP || (broad && sites.kind[site] === SITE_GROVE)) return 0;
   return sites.kind[site] === SITE_GROVE && sites.hollow[site] > 0 ? 1 : 2;
 }
 
-// Her stones (a place in the list) by her own draw (the stream `which`) among the best-ranked sites, so no round is lost; -1 when the place
-// has no site. `broad` ranks every grove with the outcrops (the Rupar's quiet site, which is not hers to rank by a hollow).
-function stones_site(level, id, which, broad) {
+// Her stones by her own draw (stream `which`) among the best-ranked sites, -1 when none; `broad` ranks every grove with the outcrops.
+export function stones_site(level, id, which, broad) {
   const sites = level.cw.sites;
   let best = 3;
   let count = 0;
@@ -443,16 +442,6 @@ function stones_site(level, id, which, broad) {
   let pick = dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, which), count);
   for (let site = 0; site < sites.count; site++) if (stones_rank(sites, site, broad) === best && pick-- === 0) return site;
   return -1;
-}
-
-// A quiet site of the place for a Rupar whose own place is lacking, by her draw `which`, into `out`: a grove or an outcrop first, else any
-// site. 0 when the place has no site.
-export function sites_quiet(level, id, which, out) {
-  const site = stones_site(level, id, which, 1);
-  if (site < 0) return 0;
-  out.x[0] = level.cw.sites.x[site];
-  out.y[0] = level.cw.sites.y[site];
-  return 1;
 }
 
 // The feature of `kind` nearest her stones (the site `stones`) within `reach` tiles, the first of a tie, into `out`; 0 when none.

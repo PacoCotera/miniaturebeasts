@@ -5,21 +5,18 @@
 // stops are not saved: they follow from the level, so an old save's Untuva keeps hers. The walk and the meal are rules/creatures.mjs's.
 // Reads the level and the creature world; writes through state/ (night_round_set). A stop is 0 (morning), 1 (midday) or 2 (afternoon).
 import { ID_MAX } from '../data/night.mjs';
-import { TILE_KEY, RT_MORNING, RT_AFTERNOON } from '../data/creatures.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR } from '../data/species.mjs';
-import { PART_MORNING, PART_FROM } from '../data/day.mjs';
 import {
   ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
   PLACE_FRUIT,
 } from '../data/round.mjs';
 import { game_here } from '../state/game.mjs';
-import { level_feat_at } from '../state/level.mjs';
 import { night_round_of, night_round_set } from '../state/night.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
 import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
-import { haunts_stand } from './haunts.mjs';
+import { haunts_stand, haunts_beside } from './haunts.mjs';
 import { sites_place } from './sites.mjs';
 import { sites_rupar_place } from './sites-rupar.mjs';
 import { stand_haunt_free } from './stand.mjs';
@@ -89,25 +86,19 @@ export function round_beside(game, level, i, slot) {
   return cheb(place.cr_x[i], place.cr_y[i], level.feat_x[slot], level.feat_y[slot]) <= 1 ? 1 : 0;
 }
 
-// The tile beside (bx, by) that creature i (-1: none yet, the first free one) can stand on and is nearest her, as y * key + x, or -1 when
-// none is free.
-function stand_beside(game, level, i, bx, by, key) {
+// The tile beside bush `slot` that she can stand on and is nearest her, as y * the place's width + x, or -1 when none is free (she waits).
+export function round_stand(game, level, i, slot) {
   const place = game_here(game);
   let best = -1;
   let best_dist = Infinity;
   for (let k = 0; k < NEIGHBOURS; k++) {
-    const x = bx + NEAR_DX[k];
-    const y = by + NEAR_DY[k];
+    const x = level.feat_x[slot] + NEAR_DX[k];
+    const y = level.feat_y[slot] + NEAR_DY[k];
     if (cr_can_stand(game, level, i, x, y) === 0) continue;
-    const dist = i < 0 ? 0 : cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);
-    if (dist < best_dist) { best_dist = dist; best = y * key + x; }
+    const dist = cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);
+    if (dist < best_dist) { best_dist = dist; best = y * level.grid.width + x; }
   }
   return best;
-}
-
-// The tile beside bush `slot` that she can stand on and is nearest her, as y * the place's width + x, or -1 when none is free (she waits).
-export function round_stand(game, level, i, slot) {
-  return stand_beside(game, level, i, level.feat_x[slot], level.feat_y[slot], level.grid.width);
 }
 
 // Her stop `stop` is made: she stands eating at it.
@@ -158,19 +149,40 @@ export function round_burrow_near(game, level, i, reach) {
   return cheb(place.cr_x[i], place.cr_y[i], PLACE_AT.x[0], PLACE_AT.y[0]) <= reach ? 1 : 0;
 }
 
-// The place of kind `kind` (a Tuikis or a Rupar) for the part of day rt, drawn into PLACE_AT; 0 when she has none.
-function place_drawn(level, kind, id, rt) {
-  if (id >= ID_MAX) return 0;
-  if (kind === SP_RUPAR) return sites_rupar_place(level, id, PLACE_OF_PART_RUPAR[rt], PLACE_AT);
-  return sites_place(level, id, PLACE_OF_PART[rt], PLACE_AT);
+// Her place of the part of day rt: a Tuikis's PLACE_OF_PART, a Rupar's PLACE_OF_PART_RUPAR.
+export function round_place_of(kind, rt) {
+  return kind === SP_RUPAR ? PLACE_OF_PART_RUPAR[rt] : PLACE_OF_PART[rt];
 }
 
-// The tile creature `self` (-1 for one not yet made) stands at for the place of kind `kind`, id `id`, in the part of day rt: the place's
-// own tile when it is free, else the nearest tile round it (haunts_stand); y * TILE_KEY + x, or -1 when she has no place or none is free.
-export function round_places_stand(game, level, kind, id, self, rt) {
-  if (place_drawn(level, kind, id, rt) === 0) return -1;
-  if (kind === SP_RUPAR && level_feat_at(level, PLACE_AT.x[0], PLACE_AT.y[0]) >= 0) {   // her bush: beside it, as the Untuva's stop is
-    return stand_beside(game, level, self, PLACE_AT.x[0], PLACE_AT.y[0], TILE_KEY);
+const BUSH_CTX = { game: null, lv: null, self: -1, bx: 0, by: 0 };
+
+// Can creature `ctx.self` stand on (x, y), a tile beside the bush at (ctx.bx, ctx.by): the Untuva's stand at a bush (cr_can_stand).
+function bush_free(ctx, x, y) {
+  return cheb(x, y, ctx.bx, ctx.by) <= 1 ? cr_can_stand(ctx.game, ctx.lv, ctx.self, x, y) : 0;
+}
+
+// The place `which` (a PLACE_*) of Tuikis or Rupar `id` into PLACE_AT; 0 when she has none.
+function place_drawn(level, id, which) {
+  return which >= PLACE_FRUIT ? sites_rupar_place(level, id, which, PLACE_AT) : sites_place(level, id, which, PLACE_AT);
+}
+
+// Is PLACE_AT, as drawn, a fruit bush (the Rupar's morning place where the place has a bush)?
+function at_bush(level) {
+  return level.feat_at[PLACE_AT.y[0] * level.grid.width + PLACE_AT.x[0]] !== 0 ? 1 : 0;
+}
+
+// The tile creature `self` (-1 for one not yet made) stands at for the place `which` (a PLACE_*) of Tuikis or Rupar `id`: the place's
+// own tile when it is free, else the nearest tile round it (haunts_stand), a tile beside the bush for a Rupar's bush; y * TILE_KEY + x,
+// or -1 when she has no place or none is free.
+export function round_places_stand(game, level, id, self, which) {
+  if (id >= ID_MAX || place_drawn(level, id, which) === 0) return -1;
+  if (which >= PLACE_FRUIT && at_bush(level) === 1) {
+    BUSH_CTX.game = game;
+    BUSH_CTX.lv = level;
+    BUSH_CTX.self = self;
+    BUSH_CTX.bx = PLACE_AT.x[0];
+    BUSH_CTX.by = PLACE_AT.y[0];
+    return haunts_beside(BUSH_CTX.bx, BUSH_CTX.by, bush_free, BUSH_CTX);
   }
   FREE_CTX.game = game;
   FREE_CTX.lv = level;
@@ -178,22 +190,11 @@ export function round_places_stand(game, level, kind, id, self, rt) {
   return haunts_stand(PLACE_AT, 0, stand_haunt_free, FREE_CTX);
 }
 
-// Has creature i set out for the part of day rt: a Rupar goes to the place of a new morning, midday or afternoon a little into it
-// (round_set_out, her own moment); the Tuikis, and the Rupar at dawn, dusk and night, at once.
-export function round_places_ready(game, level, i, rt) {
+// Does Rupar i stand beside her fruit bush with her morning meal there still to make today: her morning is the bush's, as the Untuva's stop
+// is, and the meal is the Untuva's (round_mark, seek_eat_act). The bush is the one she draws.
+export function round_places_eats(game, level, i) {
   const place = game_here(game);
-  if (place.cr_sp[i] !== SP_RUPAR || rt < RT_MORNING || rt > RT_AFTERNOON || place.cr_go_part[i] < 0) return 1;
-  const stop = rt - RT_MORNING;
-  return game.spent >= PART_FROM[PART_MORNING + stop] + round_set_out(level, place.cr_id[i], game.trip.turn, stop) ? 1 : 0;
-}
-
-// Does Rupar i stand beside her fruit bush in the morning with her meal there still to make today: her morning is the bush's, as the
-// Untuva's stop is, and the meal is the Untuva's (round_mark, seek_eat_act). The bush is the one she draws.
-export function round_places_eats(game, level, i, rt) {
-  const place = game_here(game);
-  if (rt !== RT_MORNING || place.cr_sp[i] !== SP_RUPAR || place.cr_id[i] >= ID_MAX) return 0;
-  if ((night_round_of(game.night, place.cr_id[i]) & (ROUND_MORNING | ROUND_EATING)) !== 0) return 0;
-  if (sites_rupar_place(level, place.cr_id[i], PLACE_FRUIT, PLACE_AT) === 0) return 0;
-  if (level_feat_at(level, PLACE_AT.x[0], PLACE_AT.y[0]) < 0) return 0;
+  if (place.cr_sp[i] !== SP_RUPAR || (night_round_of(game.night, place.cr_id[i]) & (ROUND_MORNING | ROUND_EATING)) !== 0) return 0;
+  if (place_drawn(level, place.cr_id[i], PLACE_FRUIT) === 0 || at_bush(level) === 0) return 0;
   return cheb(place.cr_x[i], place.cr_y[i], PLACE_AT.x[0], PLACE_AT.y[0]) <= 1 ? 1 : 0;
 }
