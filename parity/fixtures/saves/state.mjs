@@ -233,6 +233,7 @@ const ADDED = {
   49: [],
   50: [],   // the list of open lands starts at the Meadows, as the record of 49 held it
   51: [],   // every land slot is the Meadows' (the start value), no land away
+  52: ['dg_count', 'dg_cell', 'dg_kind', 'dg_x', 'dg_y'],   // nothing left by a Rupar
 };
 
 export function state_apply(rec, format, written) {

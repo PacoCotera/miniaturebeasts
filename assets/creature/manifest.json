@@ -164,7 +164,10 @@
 {"name":"creature/peplos_drink_0","file":"peplos_drink_0.png","sha256":"e4b5a61308e0cdcaea8f21e3853905d6912f52f21ab10624b8f2df228788dedf","origin":"pixel-desk","path":"tools/credit-runner/runs/peplos-game-frames-7/frames/drink-0.png","made":"pixel","desk":"pixel","sign":"8bca921f7e","licence":"ours"},
 {"name":"creature/peplos_drink_1","file":"peplos_drink_1.png","sha256":"16eba90025f86cc846d68fec616b00bcb18bd2c08f80691cd896023734aaf215","origin":"pixel-desk","path":"tools/credit-runner/runs/peplos-game-frames-7/frames/drink-1.png","made":"pixel","desk":"pixel","sign":"f139ff570e","licence":"ours"},
 {"name":"creature/peplos_drink_2","file":"peplos_drink_2.png","sha256":"9ac70459f0b9b579a5782060444f0df09cc908a7ebfc3bba9faf3d7b836570e8","origin":"pixel-desk","path":"tools/credit-runner/runs/peplos-game-frames-7/frames/drink-2.png","made":"pixel","desk":"pixel","sign":"ca11c917d8","licence":"ours"},
-{"name":"creature/peplos_shadow","file":"peplos_shadow.png","sha256":"2501ecb78945fd22d6a553ff14cbfc2ac5b809ff13813b2d5d403061524d9bbf","origin":"pixel-desk","path":"art-jobs/2026-12-21-peplos-shadow/shadow_peplos.png","made":"pixel","desk":"pixel","sign":"26c81fde50","licence":"ours"}
+{"name":"creature/peplos_shadow","file":"peplos_shadow.png","sha256":"2501ecb78945fd22d6a553ff14cbfc2ac5b809ff13813b2d5d403061524d9bbf","origin":"pixel-desk","path":"art-jobs/2026-12-21-peplos-shadow/shadow_peplos.png","made":"pixel","desk":"pixel","sign":"26c81fde50","licence":"ours"},
+{"name":"creature/rupar_ground_0","file":"rupar_ground_0.png","sha256":"2e97ef4148d5e4d8d4f4f87a5e071ea3ca91cf542c4bd7e26df8f3658237ed4a","origin":"pixel-desk","path":"tools/credit-runner/runs/rupar-clips-3/frames/ground-1-hole.png","made":"pixel","desk":"pixel","sign":"e150034cf8","licence":"ours"},
+{"name":"creature/rupar_ground_1","file":"rupar_ground_1.png","sha256":"10efb543a210ad55838b6d82a887726d123e7fb6e6fb2a7cae1277f5a134833f","origin":"pixel-desk","path":"tools/credit-runner/runs/rupar-clips-3/frames/ground-2-hole.png","made":"pixel","desk":"pixel","sign":"b605045252","licence":"ours"},
+{"name":"creature/rupar_ground_2","file":"rupar_ground_2.png","sha256":"bdb5eb1f2176554d1847b297395c4a2250441978d250aa6de192850b4db2a919","origin":"pixel-desk","path":"tools/credit-runner/runs/rupar-clips-3/frames/ground-3-hole.png","made":"pixel","desk":"pixel","sign":"d24124ae59","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"creature/rows","kind":"table","from":"creature/tables"},
@@ -337,5 +340,8 @@
 {"entry":167,"name":"creature/peplos_drink_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/peplos_drink_0","colours":"exact"},
 {"entry":168,"name":"creature/peplos_drink_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/peplos_drink_1","colours":"exact"},
 {"entry":169,"name":"creature/peplos_drink_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/peplos_drink_2","colours":"exact"},
-{"entry":170,"name":"creature/peplos_shadow","kind":"picture","w":12,"h":5,"dx":10,"dy":31,"from":"creature/peplos_shadow","colours":"exact"}
+{"entry":170,"name":"creature/peplos_shadow","kind":"picture","w":12,"h":5,"dx":10,"dy":31,"from":"creature/peplos_shadow","colours":"exact"},
+{"entry":171,"name":"creature/rupar_ground_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/rupar_ground_0","colours":"exact"},
+{"entry":172,"name":"creature/rupar_ground_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/rupar_ground_1","colours":"exact"},
+{"entry":173,"name":"creature/rupar_ground_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/rupar_ground_2","colours":"exact"}
 ] }

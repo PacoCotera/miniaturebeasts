@@ -257,6 +257,7 @@ LOAD_TABLE[LOAD_PART_CREATURE_ART] = {
     loaded.art.creature_tuikis_flee = made.art.tuikis_flee;
     loaded.art.creature_untuva_flinch = made.art.untuva_flinch;
     loaded.art.creature_azkon_planted = made.art.azkon_planted;
+    loaded.art.creature_rupar_ground = made.art.rupar_ground;
     loaded.art.creature_ember_idle = made.art.ember_idle;
     loaded.art.creature_ember_curl = made.art.ember_curl;
     loaded.art.loika_top = made.art.loika_top;

@@ -19,6 +19,7 @@ import { load_pages, write_pages } from './restore-pages.mjs';
 import { load_map, write_map } from './restore-map.mjs';
 import { load_weather, write_weather } from './restore-weather.mjs';
 import { load_strike, write_strike } from './restore-strike.mjs';
+import { load_dug, write_dug } from './restore-dug.mjs';
 import { roster_set, roster_write, roster_from_realm } from './roster.mjs';
 import { load_fruit, write_fruit } from './restore-fruit.mjs';
 import { load_pieces, write_pieces } from './restore-pieces.mjs';
@@ -141,6 +142,7 @@ export function restore_load(rec, game, world) {
   load_fruit(rec, game);
   load_pieces(rec, game, world);
   load_strike(rec, game, world);
+  load_dug(rec, game);
   return load_screen(rec, game, world, phase_of(rec));
 }
 
@@ -180,4 +182,5 @@ export function restore_write(rec, game, world) {
   write_fruit(rec, game);
   write_pieces(rec, game, world);
   write_strike(rec, game, world);
+  write_dug(rec, game);
 }

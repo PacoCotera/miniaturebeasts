@@ -23,6 +23,7 @@ import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_step_random } from './cr-step.mjs';
 import { sites_shelter_field } from './sites.mjs';
 import { moment_shed_allowed, moment_shed } from './moment.mjs';
+import { dive_rain } from './dive.mjs';
 
 // The distance a tile has when no sheltered tile can be walked to from it.
 const FAR = 999;
@@ -103,7 +104,8 @@ function rain_falls(game, level, i) {
   const wet = SP_WET[place.cr_sp[i]];
   if (!is_sheltered(level, place, i)) {
     game_cr_wet(game, i, 1);
-    if (state !== ST_FLEE && state !== ST_DIVE && state !== ST_EAT) game_cr_state(game, i, ST_SHELTER, place.cr_t[i]);
+    const busy = state === ST_FLEE || state === ST_DIVE || state === ST_EAT;
+    if (!busy && dive_rain(game, level, i) === 0) game_cr_state(game, i, ST_SHELTER, place.cr_t[i]);
     return 0;
   }
   if (place.cr_wet[i] === 0 || state === ST_FLEE) return 0;

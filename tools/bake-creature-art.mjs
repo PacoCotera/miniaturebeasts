@@ -8,7 +8,7 @@
 // whether its step is drawn 1 px higher.
 //   node tools/bake-creature-art.mjs --ref <tree> --beats <folder> --frames <folder> --eat <folder> --poses <folder> --azkon <folder>
 //     --azkon-mini <folder> --untuva <folder> --tuikis <folder> --rupar <folder> --untuva-eat <folder> --untuva-sleep <folder>
-//     --tuikis-eat-sleep <folder> --rupar-eat <folder> --rupar-sleep <folder> --rupar-mini <folder>
+//     --tuikis-eat-sleep <folder> --rupar-eat <folder> --rupar-sleep <folder> --rupar-ground <folder> --rupar-mini <folder>
 //     --azkon-sleep <folder> --azkon-eat <folder> --azkon-planted <folder>
 //   write assets/creature/; add --check to bake again and compare with the files
 // <tree> is the reference's tree, the first <folder> the pixel desk's marks folder of the beats, then the Loika's game frames (idle-0..3,
@@ -38,6 +38,7 @@ import {
 } from './bake-tuikis-frames.mjs';
 import {
   RUPAR_FRAMES, RUPAR_FOLDER, RUPAR_EAT_FRAMES, RUPAR_SLEEP_FRAMES, RUPAR_EAT_FOLDER, RUPAR_SLEEP_FOLDER, RUPAR_MINI, RUPAR_MINI_FOLDER,
+  RUPAR_GROUND_FRAMES, RUPAR_GROUND_FOLDER as GROUND_AT,
 } from './bake-rupar-frames.mjs';
 import { peplos_load } from './bake-peplos-frames.mjs';
 import {
@@ -50,9 +51,8 @@ const SIZE = 32;
 const MINI_SIZE = 12;
 const options = {
   ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', azkon_mini: '', untuva: '', tuikis: '', tuikis_eat_sleep: '',
-  tuikis_drink: '', tuikis_flee: '', flee: '', rupar: '', rupar_eat: '', rupar_sleep: '', rupar_mini: '',
-  peplos: '', peplos_shadow: '',
-  untuva_flinch: '', untuva_eat: '', untuva_sleep: '', azkon_sleep: '', azkon_eat: '', azkon_planted: '', check: false,
+  tuikis_drink: '', tuikis_flee: '', flee: '', rupar: '', rupar_eat: '', rupar_sleep: '', rupar_ground: '', rupar_mini: '', peplos: '',
+  peplos_shadow: '', untuva_flinch: '', untuva_eat: '', untuva_sleep: '', azkon_sleep: '', azkon_eat: '', azkon_planted: '', check: false,
 };
 for (let i = 2; i < process.argv.length; i++) {
   const name = process.argv[i].replace(/^--/, '').replace(/-/g, '_');   // --azkon-mini sets options.azkon_mini
@@ -66,7 +66,7 @@ if (Object.entries(options).some(([name, value]) => name !== 'check' && !value))
     + '--tuikis-eat-sleep <the Tuikis\'s eat and sleep frames folder> '
     + '--tuikis-drink <her drink frames folder> --flee <her flee frames folder> '
     + '--tuikis-flee <the Tuikis\'s flee frames folder> --rupar <the Rupar\'s game frames folder> '
-    + '--rupar-eat <her eat frames folder> --rupar-sleep <her sleep frames folder> --rupar-mini <her mini\'s folder> '
+    + '--rupar-eat <her eat folder> --rupar-sleep <her sleep folder> --rupar-ground <her ground folder> --rupar-mini <her mini folder> '
     + '--peplos <the Peplos\'s frames and mini folder> --peplos-shadow <her shadow folder> '
     + '--untuva-flinch <her flinch frame folder> --untuva-eat <her eat frames folder> '
     + '--untuva-sleep <her sleep frames folder> --azkon-sleep <the Azkon\'s sleep frames folder> '
@@ -462,6 +462,8 @@ const curl_made = [
   ...azkon_eat_files.map((frame, i) => game_row(frame, 'azkon_eat_' + i, AZKON_EAT_FOLDER)),
   ...rupar_eat_files.map((frame, i) => game_row(frame, 'rupar_eat_' + i, RUPAR_EAT_FOLDER)),
   ...rupar_sleep_files.map((frame, i) => game_row(frame, 'rupar_curl_' + i, RUPAR_SLEEP_FOLDER)),
+  ...RUPAR_GROUND_FRAMES.map((frame, i) => game_row(game_file(frame, options.rupar_ground, rupar_kind.frames[0]), 'rupar_ground_' + i,
+    GROUND_AT)),
 ];
 const tables_of = {
   'creature/rows': rows.flatMap((row) => [row.first, row.frames, row.mini, row.hop]),

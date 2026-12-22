@@ -69,7 +69,8 @@ export const EV_STORM_FLASH = 41;     // a = the realm cell: the band's flash of
 export const EV_STRIKE_PLACE = 42;    // a, b = the tile: a strike landed on that tile of the place he is in (render/weather.mjs draws it)
 export const EV_HEARD = 43;           // a = the Loika's id: her ear took his step, or his staying (the carry ring shows it for a beat)
 export const EV_TELL = 44;            // a = the Loika's id, b = the habit: her tell was said (a habit is about to start)
-export const EV_COUNT = 45;
+export const EV_DUG = 45;             // a, b = the tile: a Rupar went to ground on a fresh hole there (render/holes.mjs shows her go down)
+export const EV_COUNT = 46;
 
 // ---- Check button labels: what the check button says in front of what he faces
 export const CHECK_NONE = 0;          // nothing: the label stays empty
@@ -122,7 +123,10 @@ export const CHECK_OFFER_HOLD = 38;     // "Offer fruit" to one not yet at ease:
 export const CHECK_LOOK_CASSETTE = 39;   // a cassette lying in front: "Look at it", opens its card; nothing is spent
 export const CHECK_TAKE_CASSETTE = 40;   // its card is open: "Take it", one satchel place
 export const CHECK_COME = 41;         // her partner stays on the tile in front: "<name>, come"; nothing is spent, she is at heel again
-export const CHECK_COUNT = 42;
+// A hole a Rupar left lies in front of him or under his feet: its words, nothing is spent (rules/idle.mjs)
+export const CHECK_HOLE_TURF = 42;   // "a fresh hole in the turf"
+export const CHECK_HOLE_ROCK = 43;   // "a fresh hole", on rock field
+export const CHECK_COUNT = 44;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
 export const GOAL_NONE = 0;

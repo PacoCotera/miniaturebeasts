@@ -31,6 +31,7 @@ const FLAG_DIVES = 16;
 const FLAG_NAMED = 32;
 const FLAG_ROUND = 64;
 const FLAG_PLACES = 128;
+const FLAG_DIGS = 256;
 // The kinds named one by one at first sight (SPF_NAMED): the Loika, the Tuikis, the Untuva and the Azkon.
 const NAMED = [0, 1, 2, 6];
 // The kinds that keep a round (SPF_ROUND): the Untuva of the place's fruit bushes, the Tuikis of three places of her own (SPF_PLACES); the
@@ -38,6 +39,8 @@ const NAMED = [0, 1, 2, 6];
 // Ours, not the reference's (the reference's Untuva and Tuikis wander).
 const ROUND = [1, 2];
 const PLACES = [1, 7];
+// The kinds that dig their own hole where they stand when startled (SPF_DIGS): the Rupar (ours, not the reference's).
+const DIGGERS = [7];
 // The kinds whose moment is a meal, beyond the reference's: the Azkon naps after a fruit she ate, as the Untuva does (rules/moment.mjs).
 // Ours, not the reference's (the reference's Azkon has no moment).
 const MEAL_ADDED = [6];
@@ -65,7 +68,7 @@ const rows = SPECIES.map((s, sp) => {
     hab: s.hab.reduce((m, h) => m | land_bit(h), 0),
     flags: (s.eats ? FLAG_EATS : 0) | (s.drinks ? FLAG_DRINKS : 0) | nest | (routine ? FLAG_ROUTINE : 0) | (sp === DIVER ? FLAG_DIVES : 0)
       | (NAMED.includes(sp) ? FLAG_NAMED : 0) | (ROUND.includes(sp) ? FLAG_ROUND : 0)
-      | (PLACES.includes(sp) ? FLAG_PLACES : 0),
+      | (PLACES.includes(sp) ? FLAG_PLACES : 0) | (DIGGERS.includes(sp) ? FLAG_DIGS : 0),
     pace: routine ? routine.pace : PLACES.includes(sp) ? PLACES_PACE : 0,
     creep: s.notice[0],
     walk: s.notice[1],
@@ -117,8 +120,10 @@ const table = [
   'export const SPF_ROUND = ' + FLAG_ROUND + ';',
   '// The day of a kind that keeps places is its own places by the part of day, not fruit bushes (rules/round.mjs): the Tuikis, the Rupar.',
   'export const SPF_PLACES = ' + FLAG_PLACES + ';',
+  '// The kind digs its own hole where it stands when startled on open ground and goes down it (rules/dig.mjs): the Rupar.',
+  'export const SPF_DIGS = ' + FLAG_DIGS + ';',
   '// The flag bits of each kind.',
-  'export const SP_FLAGS = Uint8Array.from(' + list('flags') + ');',
+  'export const SP_FLAGS = Uint16Array.from(' + list('flags') + ');',
   '// Where a quiet settle can happen (SPECIES[sp].settle): never, by a burrow, anywhere, in fog only.',
   ...SETTLE_CONST.map((c, i) => 'export const ' + c + ' = ' + i + ';'),
   '// The settle of each kind.',

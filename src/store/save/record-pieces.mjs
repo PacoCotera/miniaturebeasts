@@ -4,6 +4,7 @@ import { POD_MAX, WORLD_POD_MAX } from '../../data/hold.mjs';
 import { WD_N, TRAIL_THIS, TRAIL_KEPT } from '../../data/weather.mjs';
 import { PIECE_SAVE_MAX, FRESH_SAVE_MAX, TUFT_SAVE_MAX, WARM_MAX } from '../../data/pieces.mjs';
 import { FAR_CH_BYTES, FAR_CUP_BYTES, FAR_STRIKE_MAX } from '../../data/far.mjs';
+import { DUG_MAX } from '../../data/dug.mjs';
 import { MAP_CELLS } from '../../data/save-limits.mjs';
 
 // Added in format 7 (a record of format 6 reads them at their start values: no band, no bank, nothing marked, no anchor): the
@@ -108,4 +109,16 @@ export function trail_clear_day(trail) {
 
 export function trail_set_this(trail, cell) {
   trail[cell] |= TRAIL_THIS;
+}
+
+// Added in format 52 (a record of format 51 reads them at their start values: nothing left): what a Rupar left in the places on this
+// expedition (data/dug.mjs, state/dug.mjs): one entry each, by the place's realm cell, the kind (0 a hole, 1 a dug way) and the tile.
+export function dug_rec_new() {
+  return {
+    dg_count: 0,
+    dg_cell: new Int16Array(DUG_MAX),
+    dg_kind: new Uint8Array(DUG_MAX),
+    dg_x: new Uint8Array(DUG_MAX),
+    dg_y: new Uint8Array(DUG_MAX),
+  };
 }
