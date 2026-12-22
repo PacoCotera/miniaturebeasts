@@ -41,6 +41,7 @@ import { stir_step } from './stir.mjs';
 import { beat_try, beat_ask_new } from './beat.mjs';
 import { calm_world } from './calm.mjs';
 import { seek_start } from './seek.mjs';
+import { dig_start } from './dig.mjs';
 import {
   round_open, round_bush, round_set_out, round_beside, round_stand, round_mark, round_places_open, round_places_stand,
   round_place_of, round_places_eats,
@@ -356,7 +357,10 @@ function creature_places(game, level, i, rt) {
   }
   const target = place.cr_go_tile[i];
   if (target < 0) return 0;
-  if (places_walk(game, level, i, target) === 0) places_eat(game, level, i, rt);
+  if (places_walk(game, level, i, target) === 0) {
+    places_eat(game, level, i, rt);
+    dig_start(game, level, i, rt === RT_AFTERNOON ? 1 : 0, WORLD.raining);
+  }
   return 1;
 }
 
