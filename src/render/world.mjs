@@ -18,7 +18,7 @@ import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
 import { wild_marks_draw } from './wild-marks.mjs';
 import { holes_draw } from './holes.mjs';
-import { soil_of } from './dig.mjs';
+import { soil_of, way_pull } from './dig.mjs';
 import { ember_pick, ember_blit, creature_lut } from './ember.mjs';
 import { ground_draw } from './ground.mjs';
 import { world_ground_draw } from './world-ground.mjs';
@@ -180,7 +180,7 @@ function lit(sc, port, tx, ty, base) {
 // The pawn, and the fruit over its head while one is carried. The pawn has his own table (light_hero); the fruit keeps the light's.
 function pawn_draw(port, art, sc) {
   const game = sc.game;
-  const bx = sc.fx.pl.x + PAWN_DX + fx_bump_dx(sc.fx, sc.now);
+  const bx = sc.fx.pl.x + way_pull(game, sc.fx.pl.x, sc.fx.pl.y) + PAWN_DX + fx_bump_dx(sc.fx, sc.now);
   const by = sc.fx.pl.y + PAWN_DY;
   const pawn = art.pawn[pawn_frame(game.facing, sc.walk, pawn_step_frame(sc.fx.pl, sc.now, sc.motion))];
   port_blit(port, bx, by, pic_of(pawn, PAWN_SIZE, PAWN_SIZE, game.facing === DIR_RIGHT), light_hero(sc.light, art.palette));
@@ -230,14 +230,14 @@ function partner_draw(port, art, sc) {
   const frames = creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES);
   if (partner_in_pack(frames) === 0) return;
   const pose = partner_pose(sc.game, creature_lut(art, sc.light) === art.creature_night);
-  const sliding = pawn_step_frame(sc.fx.pl, sc.now, sc.motion) === 1 || sc.fx.pl.settled === 0;
-  const walks = sliding && pose === POSE_IDLE && frames >= 2;
+  const walks = (pawn_step_frame(sc.fx.pl, sc.now, sc.motion) === 1 || sc.fx.pl.settled === 0) && pose === POSE_IDLE && frames >= 2;
   const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + (walks ? CREATURE_IDLE_FRAMES : 0)];
   const alert = art.creature_alert[PARTNER_ALERT_FRAME];
   const frame = pose === POSE_CURL ? curl_art(art, kind, false)[0] : pose === POSE_WATCH ? alert : idle;
-  const at = { x: (place.pt_x + APRON) * TILE + PAWN_DX, y: (place.pt_y + APRON) * TILE + PAWN_DY };
+  const at = { x: (place.pt_x + APRON) * TILE, y: (place.pt_y + APRON) * TILE };
   const flip = pose === POSE_WATCH && sc.game.x < place.pt_x;
-  port_blit(port, at.x, at.y, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), creature_lut(art, sc.light));
+  const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX;
+  port_blit(port, shown, at.y + PAWN_DY, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), creature_lut(art, sc.light));
 }
 
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a

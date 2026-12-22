@@ -249,3 +249,36 @@ test('no dig at midday; a new set-out makes the face whole', () => {
   assert.equal(s.lv.way_n, 0);
   assert.equal(goes(s, 6, LIP, DIR_DOWN), false);
 });
+
+test('three Rupars at her bank: the lowest id digs at the foot, the others wait round it, then all use the way', () => {
+  const s = rimmed(day_scene());
+  const crew = [ID, ID + 1, ID + 2];
+  s.g.roster.count = 3;
+  crew.forEach((id, k) => { s.g.roster.id[k] = id; s.g.roster.sp[k] = 7; s.g.roster.cell[k] = s.lv.cw.cell; s.g.roster.cv[k] = 0; });
+  const rest = crew.slice(1).map((id, k) => wild(s, { id, sp: 7, x: 12 + k, y: 9 }));
+  const all = [s.i, ...rest];
+  s.g.spent = PART_FROM[PART_AFTERNOON] + 100;
+  let most = 0;
+  for (let k = 0; k < 90; k++) {
+    tick(s, 1);
+    most = Math.max(most, all.filter((i) => s.pl.cr_st[i] === ST_DIG).length);
+  }
+  assert.equal(most, 1, 'one digs at a time');
+  assert.equal(dug_count_ways(s), 1, 'the way is open');
+  for (const i of all) assert.ok(cheb(s.pl.cr_x[i], s.pl.cr_y[i], 6, LIP - 1) <= 1, 'all of them go up it');
+});
+
+test('before the way is dug the others stand apart within four tiles of the foot', () => {
+  const s = rimmed(day_scene());
+  const crew = [ID, ID + 1, ID + 2, ID + 3];
+  s.g.roster.count = 4;
+  crew.forEach((id, k) => { s.g.roster.id[k] = id; s.g.roster.sp[k] = 7; s.g.roster.cell[k] = s.lv.cw.cell; s.g.roster.cv[k] = 0; });
+  const rest = crew.slice(1).map((id, k) => wild(s, { id, sp: 7, x: 12 + k, y: 9 }));
+  const all = [s.i, ...rest];
+  s.g.spent = PART_FROM[PART_AFTERNOON] + 100;
+  tick(s, 2);   // the afternoon's places are drawn
+  for (let k = 0; k < 40 && dug_count_ways(s) === 0 && all.every((i) => s.pl.cr_st[i] !== ST_DIG); k++) tick(s, 1);
+  const stands = all.map((i) => [s.pl.cr_x[i], s.pl.cr_y[i]]);
+  for (const [x, y] of stands) assert.ok(cheb(x, y, 6, FOOT) <= 5, 'near the foot');
+  assert.equal(new Set(stands.map(([x, y]) => x + ',' + y)).size, 4, 'each on a tile of her own');
+});

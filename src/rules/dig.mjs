@@ -9,7 +9,6 @@
 // Writes only through state/ (dug_add, game_emit, game_cr_state, game_cr_go).
 import { DUG_HOLE, DUG_WAY, DUG_PLACE_HOLES, DUG_BEATS, DUG_WAIT, ST_DIG } from '../data/dug.mjs';
 import { FACE_ROWS } from '../data/round.mjs';
-const IDLE = 0;   // ST_IDLE of data/creatures.mjs
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { EV_DUG } from '../data/codes.mjs';
 import { SP_FLAGS, SPF_DIGS } from '../data/species.mjs';
@@ -19,6 +18,7 @@ import { game_cr_state, game_cr_go } from '../state/creature-turn.mjs';
 import { sites_rupar_bank } from './sites-rupar.mjs';
 import { stand_ground, stand_on, STAND_PIECE, STAND_SET, STAND_SLAB, STAND_LEFT, STAND_POD } from './stand.mjs';
 
+const IDLE = 0;   // ST_IDLE of data/creatures.mjs
 const BLOCKS = STAND_PIECE | STAND_SET | STAND_SLAB | STAND_LEFT | STAND_POD;
 
 // Does creature i dig? Its kind has the flag.
@@ -41,11 +41,13 @@ export function dig_hole(game, level, i) {
 // A way through the bank site of the place in play, `left` the left of its two columns and `lip` its lip row (the site test of
 // rules/sites-rupar.mjs sites_bank: the wild Rupar calls it with her own site, the partner will with the tile he faces). The list gets it,
 // the place knows it and the walking fields kept for the place are dropped, so paths use it. Returns 1 when it opens, 0 when it was
-// open already or the list is full.
+// open already or the list is full. Every Rupar of the place draws her place of the part again, so the ones that waited go up it.
 export function open_way(game, level, left, lip) {
   if (dug_at(game.dug, DUG_WAY, game.cell, left, lip) >= 0 || dug_add(game.dug, DUG_WAY, game.cell, left, lip) === 0) return 0;
   dug_ways_put(game.dug, game.cell, level);
   level.cw.field_n = 0;
+  const place = game_here(game);
+  for (let k = 0; k < place.cr_n; k++) if (digs(game, k) === 1) game_cr_go(game, k, -1, -1);   // those that waited: its top now
   return 1;
 }
 
@@ -59,11 +61,20 @@ function at_bank_foot(game, level, i) {
   return place.cr_x[i] >= SITE.x[0] - 1 && place.cr_x[i] <= SITE.x[0] + 2 && Math.abs(place.cr_y[i] - foot) <= 1 ? 1 : 0;
 }
 
+// Does some creature of the place dig now: one digs at a time, the others wait.
+function digging_here(game) {
+  const place = game_here(game);
+  for (let k = 0; k < place.cr_n; k++) if (place.cr_st[k] === ST_DIG) return 1;
+  return 0;
+}
+
 // Does Rupar i begin to dig: her kind digs, it is the afternoon and not raining, she is idle at the foot of her own bank, a moment after
-// she came (DUG_WAIT), and that site is not dug. Returns 1 when she bends to the first dig (her action is taken).
+// she came (DUG_WAIT), nobody else in the place is digging, and that site is not dug. Returns 1 when she bends to the first dig, which
+// is her action for that turn.
 export function dig_start(game, level, i, afternoon, raining) {
   const place = game_here(game);
   if (afternoon === 0 || raining === 1 || digs(game, i) === 0 || place.cr_st[i] !== IDLE || game.acts % DUG_WAIT !== 0) return 0;
+  if (digging_here(game) === 1) return 0;
   if (at_bank_foot(game, level, i) === 0 || dug_at(game.dug, DUG_WAY, game.cell, SITE.x[0], SITE.y[0]) >= 0) return 0;
   game_cr_state(game, i, ST_DIG, DUG_BEATS);
   return 1;
@@ -80,5 +91,4 @@ export function dig_act(game, level, i) {
     return;
   }
   game_cr_state(game, i, IDLE, 0);
-  game_cr_go(game, i, -1, -1);   // her place of the part is drawn again: with the way open, her bank is its top (sites_rupar_place)
 }

@@ -9,7 +9,7 @@ import { FEAT_BUSH } from '../data/walk.mjs';
 import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR } from '../data/species.mjs';
 import {
   ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
-  PLACE_FRUIT,
+  PLACE_FRUIT, PLACE_BANK,
 } from '../data/round.mjs';
 import { game_here } from '../state/game.mjs';
 import { night_round_of, night_round_set } from '../state/night.mjs';
@@ -18,7 +18,8 @@ import { cheb } from './cheb.mjs';
 import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { haunts_stand, haunts_beside } from './haunts.mjs';
 import { sites_place } from './sites.mjs';
-import { sites_rupar_place } from './sites-rupar.mjs';
+import { sites_rupar_place, sites_rupar_bank, sites_rupar_spread } from './sites-rupar.mjs';
+import { night_asleep } from './night.mjs';
 import { stand_haunt_free } from './stand.mjs';
 
 const NEIGHBOURS = 8;
@@ -154,6 +155,25 @@ export function round_place_of(kind, rt) {
   return kind === SP_RUPAR ? PLACE_OF_PART_RUPAR[rt] : PLACE_OF_PART[rt];
 }
 
+const BANK_MINE = { x: [0], y: [0] };
+const BANK_OTHER = { x: [0], y: [0] };
+
+// Does the Rupar of the realm's list at `k` keep the bank at BANK_MINE, is she up and in this place, with an id lower than `id`.
+function bank_mate(game, level, k, id) {
+  const roster = game.roster;
+  if (roster.cell[k] !== level.cw.cell || roster.cv[k] !== 0 || roster.sp[k] !== SP_RUPAR || roster.id[k] >= id) return 0;
+  if (night_asleep(game, roster.id[k]) || sites_rupar_bank(level, roster.id[k], BANK_OTHER) === 0) return 0;
+  return BANK_OTHER.x[0] === BANK_MINE.x[0] && BANK_OTHER.y[0] === BANK_MINE.y[0] ? 1 : 0;
+}
+
+// How many Rupars of this place with a lower id keep the same bank as Rupar `id` and are up: her rank among them, 0 for the one that digs.
+function bank_rank(game, level, id) {
+  if (sites_rupar_bank(level, id, BANK_MINE) === 0) return 0;
+  let rank = 0;
+  for (let k = 0; k < game.roster.count; k++) rank += bank_mate(game, level, k, id);
+  return rank;
+}
+
 const BUSH_CTX = { game: null, lv: null, self: -1, bx: 0, by: 0 };
 
 // Can creature `ctx.self` stand on (x, y), a tile beside the bush at (ctx.bx, ctx.by): the Untuva's stand at a bush (cr_can_stand).
@@ -176,6 +196,7 @@ function at_bush(level) {
 // or -1 when she has no place or none is free.
 export function round_places_stand(game, level, id, self, which) {
   if (id >= ID_MAX || place_drawn(level, id, which) === 0) return -1;
+  if (which === PLACE_BANK) sites_rupar_spread(level, id, bank_rank(game, level, id), PLACE_AT);   // the others wait round the digger
   if (which >= PLACE_FRUIT && at_bush(level) === 1) {
     BUSH_CTX.game = game;
     BUSH_CTX.lv = level;

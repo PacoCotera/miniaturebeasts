@@ -32,7 +32,7 @@
 {"name":"pieces/cassette_32px","file":"cassette_32px.png","sha256":"f46ed6c74356bae4ecbf91611f7ecbfd8bbefebc1ab8286781efb852aff80f2d","origin":"pixel-desk","path":"art-jobs/2026-12-11-cassette-field/cassette_32.png","made":"pixel","desk":"pixel","sign":"5532f7768c","licence":"ours"},
 {"name":"pieces/cassette-rare_32px","file":"cassette-rare_32px.png","sha256":"096c8f850d35e1b33298cfaa633e5ec19149138c2fd79ff9e066e8a64df64191","origin":"pixel-desk","path":"art-jobs/2026-12-11-cassette-field/cassette_rare_32.png","made":"pixel","desk":"pixel","sign":"dbf136eb46","licence":"ours"},
 {"name":"pieces/shadow-blend","file":"shadow-blend.json","sha256":"699c54fdcf2e3b01d2dd3522bde99c4abda372209f1de08cef580465765d8624","origin":"rewrite","path":"baked/pieces-art.json","made":"taken from the reference's code","by":"parity/bake-pieces-art.mjs at e0ab03fd6f8c (shadow.blend of baked/pieces-art.json), which took them from the reference's code at f901589","desk":"art","sign":"table","licence":"ours"},
-{"name":"pieces/dug_way","file":"dug_way.png","sha256":"81505f79e6ea3e5568c96b81f006dc77ffeee7f584a11598afff1d9a4c38a115","origin":"pixel-desk","path":"tools/credit-runner/runs/rupar-dug-way-6/out/piece-chosen.png","made":"pixel","desk":"pixel","sign":"147eaa02a7","licence":"ours"}
+{"name":"pieces/dug_way","file":"dug_way.png","sha256":"1b2c2b01eace6ff0a0bd594fc978134aa5e08012895099c8694a466bf6f65cbe","origin":"pixel-desk","path":"art-jobs/2026-12-22-rupar-dug-way/dug-way-piece.png","made":"pixel","desk":"pixel","sign":"686fe2dea7","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"pieces/stone-small_plain","kind":"picture","w":48,"h":48,"dx":-8,"dy":-16,"from":"pieces/stone-small_plain","colours":"nearest"},
