@@ -31,7 +31,9 @@ export function hole_event(kind, x, y, now, motion) {
 // a beat's is); 0 otherwise, and always 0 when nothing was started (less motion asked for).
 export function hole_going(now) {
   let live = 0;
-  for (let i = 0; i < PLAY_MAX; i++) if (play_at[i] >= 0 && now >= play_at[i] && now - play_at[i] < GOING_PICTURES * WILD_GROUND_MS) live = 1;
+  for (let i = 0; i < PLAY_MAX; i++) {
+    if (play_at[i] >= 0 && now >= play_at[i] && now - play_at[i] < GOING_PICTURES * WILD_GROUND_MS) live = 1;
+  }
   const moves = live === 1 || going_was === 1 ? 1 : 0;
   going_was = live;
   return moves;

@@ -167,6 +167,12 @@ const peplos_kind = kinds.find((k) => k.sp === SP_PEPLOS);
 // A signed frame as the pictures of the pack take it: the file read from `folder`, its sha256 the signed one, 32 x 32, whole pixels, and
 // every colour one of the kind's own token (`own`: the page's token of its idle, whose colours' page numbers the frame takes; the dusk
 // and night tables are the page's).
+// A picture read by its signed sha alone: the four ground files are pictures of the ground, not of her, so her colours do not apply.
+function signed_file(frame, folder) {
+  const bytes = readFileSync(join(folder, frame.name + EXT));
+  if (createHash('sha256').update(bytes).digest('hex') !== frame.sha256) throw new Error(frame.name + ' is not its signed file');
+  return { ...frame, bytes };
+}
 function game_file(frame, folder, own) {
   const page_of_rgb = new Map();
   own.rgb.forEach((colour, i) => { if (colour) page_of_rgb.set(packed(colour), own.page[i]); });
@@ -462,8 +468,7 @@ const curl_made = [
   ...azkon_eat_files.map((frame, i) => game_row(frame, 'azkon_eat_' + i, AZKON_EAT_FOLDER)),
   ...rupar_eat_files.map((frame, i) => game_row(frame, 'rupar_eat_' + i, RUPAR_EAT_FOLDER)),
   ...rupar_sleep_files.map((frame, i) => game_row(frame, 'rupar_curl_' + i, RUPAR_SLEEP_FOLDER)),
-  ...RUPAR_GROUND_FRAMES.map((frame, i) => game_row(game_file(frame, options.rupar_ground, rupar_kind.frames[0]), 'rupar_ground_' + i,
-    GROUND_AT)),
+  ...RUPAR_GROUND_FRAMES.map((frame, i) => game_row(signed_file(frame, options.rupar_ground), 'rupar_ground_' + i, GROUND_AT)),
 ];
 const tables_of = {
   'creature/rows': rows.flatMap((row) => [row.first, row.frames, row.mini, row.hop]),
