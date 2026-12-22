@@ -21,7 +21,7 @@ import { ATLAS } from './realm-k.mjs';
 import { L_WATER } from './realm-level-k.mjs';
 import { passable_in } from './edge.mjs';
 import { MW } from './realm-k.mjs';
-import { HOME_KINDS, HOME_KIND_LANDS, HOME_KIND_APART } from '../data/home-kinds.mjs';
+import { HOME_KINDS, HOME_KIND_LANDS, HOME_KIND_APART, HOME_KIND_SHARE } from '../data/home-kinds.mjs';
 import {
   LIFE_KIND_WORDS, LIFE_KINDS_PER_BIOME, LIFE_NONE, LIFE_HERD_SIZE, LIFE_HERD_FLOOR, LIFE_FAMILY_LANDS,
   LIFE_LOIKA_LANDS, LIFE_NEST, LIFE_V3, LIFE_BIOME_KINDS_OLD, LIFE_BIOME_KINDS_V3,
@@ -39,24 +39,44 @@ const NEST_LEAST = 3;
 const GATE_EXTRA = 2;
 const CAVE_CREATURES = 4;
 
-export function land_life_kinds(biome, home, v, K) {
-  const rows = v >= LIFE_V3 ? LIFE_BIOME_KINDS_V3 : LIFE_BIOME_KINDS_OLD;
-  K.n = 0;
-  for (let j = 0; j < KPB; j++) {
-    const sp = home ? (j < HOME_KINDS.length ? HOME_KINDS[j] : LIFE_NONE) : rows[biome * KPB + j];
-    if (sp === LIFE_NONE) continue;
-    K.sp[K.n] = sp;
-    K.apart[K.n] = home ? HOME_KIND_APART[j] : 0;
-    if (home) K.hab[K.n] = HOME_KIND_LANDS[j];
-    else K.hab[K.n] = sp === 0 && v >= LIFE_V3 ? LIFE_LOIKA_LANDS : LIFE_FAMILY_LANDS[sp];
-    K.nest[K.n] = LIFE_NEST[sp];
-    K.n++;
+// The home region's list: one place in it for each home kind (data/home-kinds.mjs).
+function home_kinds_put(kinds) {
+  for (let row = 0; row < HOME_KINDS.length; row++) {
+    const at = kinds.n++;
+    kinds.sp[at] = HOME_KINDS[row];
+    kinds.hab[at] = HOME_KIND_LANDS[row];
+    kinds.nest[at] = LIFE_NEST[HOME_KINDS[row]];
+    kinds.apart[at] = HOME_KIND_APART[row];
+    kinds.share[at] = HOME_KIND_SHARE[row];
   }
+}
+
+// A biome's own list, from the version's table: every kind takes all of its places.
+function biome_kinds_put(biome, version, kinds) {
+  const rows = version >= LIFE_V3 ? LIFE_BIOME_KINDS_V3 : LIFE_BIOME_KINDS_OLD;
+  for (let row = 0; row < KPB; row++) {
+    const sp = rows[biome * KPB + row];
+    if (sp === LIFE_NONE) continue;
+    const at = kinds.n++;
+    kinds.sp[at] = sp;
+    kinds.hab[at] = sp === 0 && version >= LIFE_V3 ? LIFE_LOIKA_LANDS : LIFE_FAMILY_LANDS[sp];
+    kinds.nest[at] = LIFE_NEST[sp];
+    kinds.apart[at] = 0;
+    kinds.share[at] = 100;
+  }
+}
+
+export function land_life_kinds(biome, home, v, K) {
+  K.n = 0;
+  if (home) home_kinds_put(K);
+  else biome_kinds_put(biome, v, K);
 }
 
 // The record land_life_kinds writes, made once.
 export function land_kinds_new() {
-  return { n: 0, sp: new Int8Array(KPB), hab: new Uint8Array(KPB), nest: new Uint8Array(KPB), apart: new Uint8Array(KPB) };
+  return {
+    n: 0, sp: new Int8Array(KPB), hab: new Uint8Array(KPB), nest: new Uint8Array(KPB), apart: new Uint8Array(KPB), share: new Uint8Array(KPB),
+  };
 }
 
 export function land_life_new() {
@@ -113,10 +133,12 @@ function populate(G, base, K, i, L) {
   const id = LIFE_KIND_WORDS[K.sp[i]];
   const hab = K.hab[i];
   const apart = K.apart[i];
+  const share = K.share[i];
   const cells = L.cells;
   const own = keeps_own(G, hab, apart);
   for (let c = 0; c < NC; c++) {
     if (!lives(G, hab, own, apart, c)) continue;
+    if (share < 100 && pct(base, 'share', id, c) >= share) continue;
     if (is_spawn(G, c)) {
       if (pct(base, 'spawn5', id, c) < SPAWN_CHANCE) cells[c] = 4 + (pct(base, 'pn5', id, c) % 3);
       continue;

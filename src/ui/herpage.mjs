@@ -24,8 +24,9 @@ import {
   WORD_HER_HOME, WORD_HER_OTHERS, WORD_HER_BACK, WORD_HER_KEEPS,
 } from '../data/her-words.mjs';
 import { WORD_FIND_HER } from '../data/map-words.mjs';
-import { WORD_HER_KIND_UNTUVA, WORD_HER_KIND_TUIKIS, WORD_HER_KIND_PEPLOS } from '../data/ease-words.mjs';
-import { SP_LOIKA, SP_TUIKIS, SP_PEPLOS } from '../data/species.mjs';
+import { WORD_HER_KIND_UNTUVA, WORD_HER_KIND_TUIKIS, WORD_HER_KIND_PEPLOS, WORD_HER_KIND_RUPAR,
+  WORD_HER_KIND_AZKON } from '../data/ease-words.mjs';
+import { SP_LOIKA, SP_TUIKIS, SP_PEPLOS, SP_RUPAR, SP_AZKON } from '../data/species.mjs';
 import { WORD_SHARP, WORD_SHARP_LEFT, WORD_SHARP_SAID, WORD_SHARP_LIKE, WORD_SHARP_PAID, WORD_SHARP_REFUSE, WORD_SHARP_SHORT } from '../data/young-words.mjs';
 import { screen_root, screen_hide_message, message_lines_show } from './screen.mjs';
 import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
@@ -125,7 +126,7 @@ export function herpage_build(art, hud) {
   ui.count = type_label_make(root, COL_BARK, TYPE_NORMAL);
   ui.kind = type_label_make(root, COL_BARK, TYPE_NORMAL);
   ui.rule = rect_make(root, { x: 16, y: HER_RULE_Y, w: 418, h: 2 }, COL_CLAY);
-  ui.cut = image_make(root, art.her.dsc, HER_CUT_X, HER_CUT_Y);   // art.her: a Loika's; art.her_untuva, her_tuikis, her_peplos: theirs
+  ui.cut = image_make(root, art.her.dsc, HER_CUT_X, HER_CUT_Y);   // art.her: a Loika's; art.her_<kind>: theirs
   for (let i = 0; i < HER_LINES_MAX; i++) ui.text.push(type_label_make(root, COL_BARK, TYPE_NORMAL));
   her_block_build(root);
   her_young_build(root);
@@ -232,6 +233,8 @@ const PAGE_KIND = new Map([
   [SP_LOIKA, { word: WORD_HER_KIND, picture: 'her' }],
   [SP_TUIKIS, { word: WORD_HER_KIND_TUIKIS, picture: 'her_tuikis' }],
   [SP_PEPLOS, { word: WORD_HER_KIND_PEPLOS, picture: 'her_peplos' }],
+  [SP_RUPAR, { word: WORD_HER_KIND_RUPAR, picture: 'her_rupar' }],
+  [SP_AZKON, { word: WORD_HER_KIND_AZKON, picture: 'her_azkon' }],
 ]);
 const PAGE_KIND_UNTUVA = { word: WORD_HER_KIND_UNTUVA, picture: 'her_untuva' };
 const page_kind = (rec) => PAGE_KIND.get(rec.name_no >> 8) ?? PAGE_KIND_UNTUVA;

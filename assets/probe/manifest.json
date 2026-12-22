@@ -63,7 +63,9 @@
 {"name":"probe/haunt_bed","file":"haunt_bed.png","sha256":"3aee1c1cd914427bd562b36600537459f69c15e2e6ef714e393e3a26f7d5fc4f","origin":"art-desk","path":"tools/credit-runner/runs/haunt-pictures-1/haunt-bed-52x52.png","made":"painted","desk":"art","sign":"48f611f671","licence":"ours"},
 {"name":"probe/her_untuva","file":"her_untuva.png","sha256":"b255155dc508a28861934f7bf371aacb0f21a561a99f490a2a85d8b53217c8d1","origin":"art-desk","path":"tools/credit-runner/runs/untuva-page-b2-2/her_untuva.png","made":"painted","desk":"art","sign":"4ae25b8675","licence":"ours"},
 {"name":"probe/her_tuikis","file":"her_tuikis.png","sha256":"d4ab1b053e1733101f15cb7cf5b17a416e0205e67ff1c3038691b685cb8fb040","origin":"art-desk","path":"tools/credit-runner/runs/tuikis-round-t2-1/her_tuikis.png","made":"painted","desk":"art","sign":"60c5f7ee92","licence":"ours"},
-{"name":"probe/her_peplos","file":"her_peplos.png","sha256":"69426013ee8bd3700f81b2beb839c0c9aab3bd4ec415363dd9ca0a05e4d35853","origin":"art-desk","path":"tools/credit-runner/runs/peplos-page-card-1/her_peplos.png","made":"painted","desk":"art","sign":"d9b34c804f","licence":"ours"}
+{"name":"probe/her_peplos","file":"her_peplos.png","sha256":"69426013ee8bd3700f81b2beb839c0c9aab3bd4ec415363dd9ca0a05e4d35853","origin":"art-desk","path":"tools/credit-runner/runs/peplos-page-card-1/her_peplos.png","made":"painted","desk":"art","sign":"d9b34c804f","licence":"ours"},
+{"name":"probe/her_rupar","file":"her_rupar.png","sha256":"9505e7733a928263f10cdd5deffeb627f6f234d119afec401f79b9a7d5e536c3","origin":"art-desk","path":"art-jobs/2026-12-22-page-cards/her_rupar.png","made":"painted","desk":"art","sign":"e3cc0b9f7d","licence":"ours"},
+{"name":"probe/her_azkon","file":"her_azkon.png","sha256":"c0e49aaab1a402c23c3a178913073e93c1dc29b83bbbbb5bf5228874c2b6347d","origin":"art-desk","path":"art-jobs/2026-12-22-page-cards/her_azkon.png","made":"painted","desk":"art","sign":"38772e8170","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"probe/tile_tracks","kind":"picture","w":40,"h":40,"dx":0,"dy":0,"from":"probe/tile_tracks","colours":"own"},
@@ -187,5 +189,9 @@
 {"entry":118,"name":"probe/her_tuikis","kind":"picture","w":96,"h":88,"dx":0,"dy":0,"from":"probe/her_tuikis","colours":"own"},
 {"entry":119,"name":"probe/her_tuikis_colours","kind":"table","from":"probe/her_tuikis","colours":"own"},
 {"entry":120,"name":"probe/her_peplos","kind":"picture","w":96,"h":88,"dx":0,"dy":0,"from":"probe/her_peplos","colours":"own"},
-{"entry":121,"name":"probe/her_peplos_colours","kind":"table","from":"probe/her_peplos","colours":"own"}
+{"entry":121,"name":"probe/her_peplos_colours","kind":"table","from":"probe/her_peplos","colours":"own"},
+{"entry":122,"name":"probe/her_rupar","kind":"picture","w":96,"h":88,"dx":0,"dy":0,"from":"probe/her_rupar","colours":"own"},
+{"entry":123,"name":"probe/her_rupar_colours","kind":"table","from":"probe/her_rupar","colours":"own"},
+{"entry":124,"name":"probe/her_azkon","kind":"picture","w":96,"h":88,"dx":0,"dy":0,"from":"probe/her_azkon","colours":"own"},
+{"entry":125,"name":"probe/her_azkon_colours","kind":"table","from":"probe/her_azkon","colours":"own"}
 ] }

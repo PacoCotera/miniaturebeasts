@@ -185,13 +185,13 @@ test('a slab pod of a cell that holds none takes a kind of the home region, pick
   assert.equal(pods_slab_kind(roster_new(), 4000000001, 5, 12), 0);   // no list at all: the first home kind
 });
 
-test('a slab pod of a cell that holds none is of a home kind the roster holds: an old save never finds an Azkon pod, a new one can', () => {
-  const old = roster_of(HERE_211);   // kinds 0, 1, 2: the save of a game before the Azkon entered
+test('a slab pod of a cell that holds none is of a home kind the roster holds: an old save never finds a Rupar pod, a new one can', () => {
+  const old = roster_of(HERE_211);   // kinds 0, 1, 2: the save of a game before the Rupar entered
   for (let seed = 1; seed <= 200; seed++) assert.ok([0, 1, 2].includes(pods_slab_kind(old, seed, 5, 3)), 'seed ' + seed);
-  const now = roster_of([...HERE_211, [96, 6, 0]]);
+  const now = roster_of([...HERE_211, [96, 7, 0]]);
   const found = new Set();
   for (let seed = 1; seed <= 200; seed++) found.add(pods_slab_kind(now, seed, 5, 3));
-  assert.deepEqual([...found].sort(), [0, 1, 2, 6]);
+  assert.deepEqual([...found].sort(), [0, 1, 2, 7]);
 });
 
 test('the slab pod\'s pick is the reference\'s own hash of the same values', { skip }, () => {

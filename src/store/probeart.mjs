@@ -5,7 +5,8 @@
 import { PIECE_COUNT } from '../data/probe-tiles.mjs';
 import {
   PROBE_ENTRY_ICON, PROBE_ICONS, PROBE_ICON_SIZE, PROBE_ENTRY_PAW, PROBE_PAW_SIZE, PROBE_ENTRY_HAUNT, PROBE_HAUNTS,
-  PROBE_HAUNT_SIZE, PROBE_ENTRY_HER_UNTUVA, PROBE_ENTRY_HER_TUIKIS, PROBE_ENTRY_HER_PEPLOS, PROBE_HER_W, PROBE_HER_H, PROBE_ENTRIES,
+  PROBE_HAUNT_SIZE, PROBE_ENTRY_HER_UNTUVA, PROBE_ENTRY_HER_TUIKIS, PROBE_ENTRY_HER_PEPLOS, PROBE_ENTRY_HER_RUPAR, PROBE_ENTRY_HER_AZKON,
+  PROBE_HER_W, PROBE_HER_H, PROBE_ENTRIES,
 } from '../data/probe.mjs';
 import { PACK_PROBE } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_pic_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
@@ -15,11 +16,12 @@ import { piece_bgra } from './piece.mjs';
 // 4 bytes (blue, green, red, alpha) for each; icon[PROBE_ICON_*] the menus' icons, each { width, height, dx, dy, pixels } (the last three
 // are the sealed screen's menu rows); paw the paw of a row of "where she keeps", 18 x 18 in the same form; haunt the haunt card's six
 // place pictures, 52 x 52 as { width, height, bgra }, by the haunt's kind less 1;
-// her_untuva an Untuva's page picture, 96 x 88 in the same form; her_tuikis a Tuikis's; her_peplos a Peplos's.
+// her_untuva an Untuva's page picture, 96 x 88 in the same form; her_tuikis a Tuikis's; her_peplos a Peplos's;
+// her_rupar a Rupar's; her_azkon an Azkon's.
 export function probeart_load(bytes) {
   const out = {
     err: PACK_OK, widths: new Int32Array(PIECE_COUNT), heights: new Int32Array(PIECE_COUNT), bgra: [], icon: [], paw: null, haunt: [],
-    her_untuva: null, her_tuikis: null, her_peplos: null,
+    her_untuva: null, her_tuikis: null, her_peplos: null, her_rupar: null, her_azkon: null,
   };
   const pack = pack_new();
   out.err = pack_open_n(bytes, PACK_PROBE, PROBE_ENTRIES, pack);
@@ -55,10 +57,12 @@ function paw_load(pack, out) {
   return out.paw === null ? PACK_ERR_PICTURE : PACK_OK;
 }
 
-// An Untuva's, a Tuikis's and a Peplos's page pictures into `out`; a code when one is no picture of its size.
+// An Untuva's, a Tuikis's, a Peplos's, a Rupar's and an Azkon's page pictures into `out`; a code when one is no picture of its size.
 function her_load(pack, out) {
   out.her_untuva = piece_bgra(pack, PROBE_ENTRY_HER_UNTUVA, PROBE_HER_W, PROBE_HER_H);
   out.her_tuikis = piece_bgra(pack, PROBE_ENTRY_HER_TUIKIS, PROBE_HER_W, PROBE_HER_H);
   out.her_peplos = piece_bgra(pack, PROBE_ENTRY_HER_PEPLOS, PROBE_HER_W, PROBE_HER_H);
-  return out.her_untuva === null || out.her_tuikis === null || out.her_peplos === null ? PACK_ERR_PICTURE : PACK_OK;
+  out.her_rupar = piece_bgra(pack, PROBE_ENTRY_HER_RUPAR, PROBE_HER_W, PROBE_HER_H);
+  out.her_azkon = piece_bgra(pack, PROBE_ENTRY_HER_AZKON, PROBE_HER_W, PROBE_HER_H);
+  return [out.her_untuva, out.her_tuikis, out.her_peplos, out.her_rupar, out.her_azkon].includes(null) ? PACK_ERR_PICTURE : PACK_OK;
 }

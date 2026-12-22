@@ -97,7 +97,7 @@
   {
    "name": "words/ease-words",
    "file": "src/data/ease-words.mjs",
-   "sha256": "09efa613140c3cfd93cc2d35d0244ab8dd6e058170a9adc92baf855e3a1d7b6d",
+   "sha256": "602df31656faeb3e599ffbccc460d87030eaf6127bd7abace975e941f05a7ee9",
    "origin": "game",
    "path": [
     "prototypes/exploration/index.html",

@@ -16,6 +16,7 @@ import { dock_known_add } from '../state/dock.mjs';
 
 const UNTUVA = 2;
 const AZKON = 6;   // her moment is a meal too (parity/bake-species.mjs)
+const RUPAR = 7;   // a meal too, since she takes the Meadows' fourth place
 const KIND_EATS_NO_NAP = 3;   // a kind that eats and does not nap
 
 // An Untuva in the realm's list, standing in the middle of an open place.
@@ -83,7 +84,7 @@ test('a creature the realm does not list does not shed', () => {
 
 test('a full creature of a kind with no nap sheds a tuft and is idle; any other state is left alone', () => {
   const play = listed();
-  play.pl.cr_sp[play.i] = 7;   // the digger: its moment is a dig, which sheds a tuft
+  play.pl.cr_sp[play.i] = 3;   // a kind whose moment is a grab, not a meal: no nap
   play.pl.cr_ready[play.i] = 1;
   assert.equal(moment_finish(play.g, play.lv, play.i), 0);
   play.pl.cr_st[play.i] = ST_FULL;
@@ -92,7 +93,7 @@ test('a full creature of a kind with no nap sheds a tuft and is idle; any other 
   assert.equal(play.pl.piece.tuft_n, 1);
 });
 
-for (const sp of [UNTUVA, AZKON]) {
+for (const sp of [UNTUVA, AZKON, RUPAR]) {
 test('a napper is not finished by moment_finish: she naps NAP_T actions, then her pod lies beside her (kind ' + sp + ')', () => {
   const play = listed(sp);
   moment_award(play.g, play.i, MOMENT_ACT_EAT);

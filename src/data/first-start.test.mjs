@@ -16,7 +16,7 @@ test('each seed starts on the offered place with the home kinds nearest', () => 
     assert.equal(FIRST_START[i], row.best, 'seed ' + row.seed);
     const start = row.starts[row.best];
     if (Math.max(start.loika, start.tuikis, start.untuva) <= 1) within++;
-    rows.push([row.seed, row.starts[0].cell, start.cell, start.loika, start.tuikis, start.untuva, start.azkon].join('\t'));
+    rows.push([row.seed, row.starts[0].cell, start.cell, start.loika, start.tuikis, start.untuva, start.rupar].join('\t'));
   });
   console.log('seed\told\tnew\tL\tT\tU\tA\n' + rows.join('\n'));
   assert.equal(within, 45);

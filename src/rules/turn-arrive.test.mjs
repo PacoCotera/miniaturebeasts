@@ -163,3 +163,20 @@ test('the cell five steps from the trail is away from it', () => {
   assert.equal(draws_of(game), 3);   // the bloom, the pods' and the young's counts
   assert.ok(MAP_W > 5);
 });
+
+test('a save made when the Meadows held Azkons: the Rupar-listing land keeps its Azkons on their cells through the turn', () => {
+  const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [0, 1, 2, 7]);   // the land's own list: no Azkon
+  roster_put(game, 10, 6, 120, 3);   // the save's Azkons, kept by restore as listed
+  roster_put(game, 20, 6, 130, 2);
+  for (let turn = 1; turn <= 6; turn++) {
+    game.trip.turn = turn;
+    turn_arrive(game, dice_stream_new(7 + turn), news_new());
+  }
+  let azkons = 0;
+  for (let i = 0; i < game.roster.count; i++) {
+    if (game.roster.sp[i] !== 6) continue;
+    azkons++;
+    assert.ok(game.roster.cell[i] === 120 || game.roster.cell[i] === 130, 'an Azkon of the save stays where it stood');
+  }
+  assert.equal(azkons, 5);
+});
