@@ -47,12 +47,12 @@ import {
   UNTUVA_EAT_FRAMES, UNTUVA_SLEEP_FRAMES, UNTUVA_EAT_FOLDER, UNTUVA_SLEEP_FOLDER, AZKON_PLANTED_FRAMES, AZKON_PLANTED_FOLDER,
 } from './bake-azkon-untuva-frames.mjs';
 
-const SIZE = 32;
-const MINI_SIZE = 12;
+const SIZE = 32, MINI_SIZE = 12;
 const options = {
   ref: '', beats: '', frames: '', eat: '', poses: '', azkon: '', azkon_mini: '', untuva: '', tuikis: '', tuikis_eat_sleep: '',
   tuikis_drink: '', tuikis_flee: '', flee: '', rupar: '', rupar_eat: '', rupar_sleep: '', rupar_ground: '', rupar_mini: '', peplos: '',
-  peplos_shadow: '', untuva_flinch: '', untuva_sniff: '', untuva_eat: '', untuva_sleep: '', azkon_sleep: '', azkon_eat: '', azkon_planted: '', check: false,
+  peplos_shadow: '', untuva_flinch: '', untuva_sniff: '', untuva_eat: '', untuva_sleep: '', azkon_sleep: '', azkon_eat: '',
+  azkon_planted: '', check: false,
 };
 for (let i = 2; i < process.argv.length; i++) {
   const name = process.argv[i].replace(/^--/, '').replace(/-/g, '_');   // --azkon-mini sets options.azkon_mini
@@ -111,8 +111,7 @@ const kinds = [...new Set([...HOME_KINDS, SP_TUIKIS, SP_AZKON])].sort((lo, hi) =
 });
 // The Loika's game frames (the art director's signed ones, kept byte for byte): her idle (4, one a beat), her walk (6, one a half step),
 // her sleep (4, one a beat), her eat (4, one a beat, in --eat's folder), her alert (2) and her shake (4, in --poses' folder; shake-3 is
-// the file of shake-1).
-// They are 32 x 32 pictures of the 8 colours of her signed idle, not in the
+// the file of shake-1). They are 32 x 32 pictures of the 8 colours of her signed idle, not in the
 // reference's tree: the pixel desk's frames folder is given with --frames. Each file's sha256 is the one the art desk signed it by
 // (slot pixel/loika-game/<name>). The
 // page colour of each colour is the signed idle's own, so the dusk and night tables are the page's. They take the place of her idle and
