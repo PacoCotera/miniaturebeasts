@@ -21,6 +21,11 @@ export function game_cross_clear(game) {
   game.cross.slot = -1;
 }
 
+// A land he walked into: the cell he came in by, where his flag stands, is its last start (the Map room opens on it).
+export function game_flag_is_start(game) {
+  game.last_start = game.start_cell;
+}
+
 // What the lands he walked on this expedition and left hold for the end: the places entered, the grounds entered (one bit a ground) and
 // the places of the reach explored and the reach has. The end counts these with the land in play's own. Run-time: main fills it from the
 // save's list of open lands after a change of land, a load and a set-out (main-change.mjs away_fill); the rules only read it.

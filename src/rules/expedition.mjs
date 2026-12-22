@@ -13,11 +13,10 @@ import { COST_MAP_STEP, PART_NIGHT } from '../data/day.mjs';
 import { night_fall_elsewhere } from './night.mjs';
 import {
   game_events_clear, game_msg_clear, game_set_facing, game_set_why, game_set_msg, game_emit, game_set_phase, game_set_cell, game_set_out,
-  game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir,
-  game_flag_is_start, game_count_crossing, game_calls_clear, game_set_exp_in,
+  game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing, game_calls_clear, game_set_exp_in,
   game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear, game_press_start, game_set_cam,
 } from '../state/game.mjs';
-import { game_cross_ask, game_cross_clear } from '../state/cross.mjs';
+import { game_cross_ask, game_cross_clear, game_flag_is_start } from '../state/cross.mjs';
 import { sweep_read } from './sweep.mjs';
 import { camera_arrive } from './camera.mjs';
 import { target_arrive, target_follow_arrive } from './target.mjs';
