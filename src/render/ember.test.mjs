@@ -4,14 +4,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ember_stage, ember_half_table, ember_picture, EMBER_NONE, EMBER_HALF, EMBER_FULL } from './ember.mjs';
+import { ember_stage, ember_half_table, ember_picture, creature_lut, EMBER_NONE, EMBER_HALF, EMBER_FULL } from './ember.mjs';
 import { glow_note, glow_of, alert_note, eat_note, EMBER_GLOWING, EMBER_SANK, EMBER_QUIET } from './wild-motion.mjs';
 import { fx_new } from './fx.mjs';
 import { creatureart_load } from '../store/creatureart.mjs';
 import { walkart_load } from '../store/walkart.mjs';
 import { WILD_EMBER_MS } from '../data/effects.mjs';
+import { LEVEL_CLEAR, LEVEL_NIGHT } from '../data/day.mjs';
 import { CREATURE_ROW_FIRST, creature_row_get, ST_ALERT } from '../data/creatures.mjs';
-import { SP_TUIKIS } from '../data/species.mjs';
+import { SP_TUIKIS, SP_AZKON, SP_RUPAR } from '../data/species.mjs';
 
 const D = new URL('../../baked/', import.meta.url);
 const walk = walkart_load(Uint8Array.from(readFileSync(new URL('pack/walk.pack', D))));
@@ -162,4 +163,15 @@ test('a new glow rises again, and one that stops as she steps off does not sink'
   fx.wild_from_x[0] = 4; fx.wild_at[0] = 15000;   // she steps off while glowing, and the glow ends
   glow_note(fx, 0, false, 15000);
   assert.equal(shows(fx, 0, 15100), EMBER_NONE);
+});
+
+test('at night an Azkon and a Rupar have a table of their own; the Tuikis and day keep the shared one', () => {
+  const night = { level: LEVEL_NIGHT };
+  const azkon = creature_lut(art, night, SP_AZKON);
+  assert.deepEqual([azkon[5], azkon[4], azkon[6], azkon[38], azkon[41]], [149, 158, 97, 166, 56]);
+  assert.equal(creature_lut(art, night, SP_RUPAR)[38], 166);
+  assert.equal(creature_lut(art, night, SP_RUPAR)[5], art.creature_night[5]);
+  assert.equal(creature_lut(art, night, SP_TUIKIS), art.creature_night);
+  assert.equal(creature_lut(art, night, SP_AZKON), azkon);   // made once
+  assert.equal(creature_lut(art, { level: LEVEL_CLEAR }, SP_AZKON), null);
 });
