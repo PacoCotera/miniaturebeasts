@@ -320,13 +320,12 @@ function creature_trundle(game, level, i, rt) {
   return beat === TRUNDLE_NOT ? 0 : 1;
 }
 
+const HABIT_ACTION = { [SP_PEPLOS]: notice_dew, [SP_RUPAR]: notice_sun, [SP_WICKLE]: notice_gaze };   // habits played by their own rules
 // The action of a kind whose habit is its own (an Untuva's trundle, a named Tuikis's glow, Peplos's dew or Rupar's slats), if she has it.
 function creature_habit(game, level, i, rt) {
   const place = game_here(game);
   const id = place.cr_id[i];
-  if (place.cr_sp[i] === SP_PEPLOS) return notice_dew(game, level, i, rt, WORLD);
-  if (place.cr_sp[i] === SP_RUPAR) return notice_sun(game, level, i, rt, WORLD);
-  if (place.cr_sp[i] === SP_WICKLE) return notice_gaze(game, level, i, rt, WORLD);
+  if (place.cr_sp[i] in HABIT_ACTION) return HABIT_ACTION[place.cr_sp[i]](game, level, i, rt, WORLD);
   const done = (night_sleep_of(game.night, id) & GLOW_DAY_BIT) !== 0 ? GLOW_DONE : 0;
   const ready = (place.cr_st[i] === ST_IDLE ? GLOW_IDLE : 0) | (rt === RT_DUSK || rt === RT_DUSK2 ? GLOW_DUSK : 0) | done |
     (night_is_named(game.night, id) === 1 ? GLOW_NAMED : 0);

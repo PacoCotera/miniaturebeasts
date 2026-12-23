@@ -246,7 +246,7 @@ test('a named Wickle drinks as the unnamed one does: no habit holds her at the c
   assert.ok(!seen.has(ST_HAB));
 });
 
-// ---------- her dusk gaze (rules/gaze.mjs) ----------
+// ---------- her dusk gaze (rules/habit.mjs gaze_tick) ----------
 const WNAME = (WICKLE << 8) | 1;   // her kind in the high byte of her name's number
 
 // A named Wickle at her edge at dusk, he beside her; `him` is where he stands (tiles from her edge, east).

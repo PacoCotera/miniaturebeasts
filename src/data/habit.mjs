@@ -55,7 +55,7 @@ export const GLOW_DAY_BIT = 1;
 export const DEW_BIT = 1;
 export const BOUNCE_BIT = 2;
 // A Wickle's gaze is once a day: its bit of her day's record (night.sleep) is set when it begins; the next says he walked, left her
-// sight or stirred her while it played, which takes her pod from her (rules/gaze.mjs).
+// sight or stirred her while it played, which takes her pod from her (rules/habit.mjs gaze_tick).
 export const GAZE_DAY_BIT = 1;
 export const GAZE_BROKEN_BIT = 2;
 // Her gaze picture (art.creature_wickle_gaze) by beat: the first beat stands, then her face tips up.

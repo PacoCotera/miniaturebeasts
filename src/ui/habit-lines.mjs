@@ -65,8 +65,8 @@ function note_said(gives, hab) {
   return WORD_NOTE_GAVE[gives === GOT_COAT ? 0 : gives === GOT_FACE ? 1 : 2];
 }
 
-// The tail of a note's line: the Data it gave, that she is stirring, the keepsake it left (in her habit's own noun when it has one) or
-// that the satchel was full.
+// The tail of a note's line: the Data it gave, that she is stirring, the keepsake it left (in her habit's own noun when it has one),
+// or that the satchel was full.
 function note_tail(parts, row) {
   const item = (parts >> NOTE_B_ITEM) & 7;
   let tail = '';

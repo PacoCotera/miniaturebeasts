@@ -118,9 +118,8 @@ function drink_frame(pose, since, now) {
 // the same number as her idle frame then, would stay on the screen until the next act.
 const FLEE_STEP = 64;
 export const act_beat = (pose) => {
-  const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink, pose.flee, pose.settled, pose.bounce);
+  const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink, pose.flee, pose.settled, pose.bounce, pose.gaze);
   if (pose.sniff >= 0) return 8 * FLEE_STEP + pose.sniff;
-  if (pose.gaze >= 0) return 10 * FLEE_STEP + pose.gaze;
   if (pose.slat >= 0) return 9 * FLEE_STEP + pose.slat;
   if (pose.flinch >= 0) return 5 * FLEE_STEP;
   if (pose.planted >= 0) return 6 * FLEE_STEP + pose.planted;
@@ -397,12 +396,9 @@ function slat_pose(pose, game, i) {
   return 1;
 }
 
-// A Wickle in her gaze (habit row ROW_GAZE): her tell and first beat stand still in her idle (her plume goes still), then her face tips
-// up in the gaze pictures. Returns 1 when she is in one.
-function gaze_pose(pose, pl, i) {
-  if (habit_row(pl.cr_sp[i], pl.cr_hab[i]) !== ROW_GAZE || pose.step >= 0) return 0;
-  pose.gaze = GAZE_FRAME[Math.max(0, Math.min(pl.cr_hab_n[i] - pl.cr_hab_tell[i], BEATS - 1))];
-  pose.dx = 0;
+function gaze_pose(pose, game, i) {
+  const pl = game_here(game), beat = pl.cr_hab_n[i] - pl.cr_hab_tell[i];
+  pose.gaze = habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_GAZE && pose.step < 0 ? GAZE_FRAME[Math.max(0, Math.min(beat, BEATS - 1))] : -1;
   return pose.gaze >= 0 ? 1 : 0;
 }
 
@@ -464,10 +460,9 @@ function bounce_acts(pose, pl, i) {
   pose.dy = beat === BOUNCE_HIGHER ? -BOUNCE_HIGHER_LIFT : 0;   // her higher hop is drawn two pixels up, her shadow not
 }
 
-// The pose of a kind whose habit is its own (an Untuva's, a Rupar's lying in the sun, a Wickle's gaze): 1 when it is drawn.
+// The pose of a kind whose habit is its own (an Untuva's, a Rupar's in the sun, a Wickle's gaze): 1 when it is drawn.
 function own_pose(pose, game, i, now) {
-  const pl = game_here(game);
-  return untuva_pose(pose, pl.cr_sp[i], now) === 1 || slat_pose(pose, game, i) === 1 || gaze_pose(pose, pl, i) === 1 ? 1 : 0;
+  return untuva_pose(pose, game_here(game).cr_sp[i], now) === 1 || slat_pose(pose, game, i) === 1 || gaze_pose(pose, game, i) === 1 ? 1 : 0;
 }
 
 // She drinks in her own frames, but not while she flutters off at the last beat of her dew.
@@ -489,8 +484,7 @@ export function wild_acts(pose, game, i, since, now) {
   pose.rest = 0;
   pose.flinch = -1;
   pose.sniff = -1;
-  pose.slat = -1;
-  pose.gaze = -1;
+  pose.slat = pose.gaze = -1;
   pose.planted = -1;
   pose.dig = dig_frame(game, i, pose.motion, now);
   const sp = pl.cr_sp[i];
