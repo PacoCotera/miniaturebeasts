@@ -10,19 +10,14 @@
 // Not here, later: the partner's calm (one tile closer), the words of a settle.
 // Writes only through state/ (game_cr_state, game_cr_calm, game_cr_warm).
 import {
-  ST_GLOW, RT_DUSK, NO_HOLE, SETTLE_NEAR, SETTLE_HOLE_REACH, SETTLE_STAYS_AT, SETTLE_GLOW_AT, WARM_STONE_REACH, WARM_WALK_NEAR,
+  ST_GLOW, NO_HOLE, SETTLE_NEAR, SETTLE_HOLE_REACH, SETTLE_STAYS_AT, SETTLE_GLOW_AT, WARM_STONE_REACH, WARM_WALK_NEAR,
   WARM_GLOW_AT, MOMENT_ACT_SETTLE,
 } from '../data/creatures.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { SP_SETTLE, SP_MOMENT, SETTLE_NONE, SETTLE_BURROW, SETTLE_ANY, SETTLE_FOG, MOMENT_WARM } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { night_has_page, night_sleep_of } from '../state/night.mjs';
-import { weather_rain } from '../state/weather.mjs';
-import { creatures_rt_part } from './night.mjs';
-import { MAP_W } from '../data/expedition.mjs';
-import { habit_row, ROW_GAZE, HAB_GAZE, GAZE_DAY_BIT } from '../data/habit.mjs';
-import { ease_in_fog } from './ease.mjs';
+import { gaze_to_come } from './night.mjs';
 import { stone_warm } from '../state/pieces.mjs';
 import { game_cr_state, game_cr_calm, game_cr_warm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
@@ -64,19 +59,6 @@ function can_burrow(game, level, i, code) {
   if (level.ground === GROUND_CAVE) return 1;
   if (code !== SETTLE_BURROW) return 0;
   return hole_nearest(game, level, i, SETTLE_HOLE_REACH) !== NO_HOLE || round_burrow_near(game, level, i, SETTLE_BURROW_NEAR) === 1 ? 1 : 0;
-}
-
-// Is her gaze still to come today (a Wickle's, data/habit.mjs HAB_GAZE): it is the dusk it may begin in (creatures_tick's rt, not the
-// last BED_LIGHT of it), she is named, her gaze not begun today, no rain, no fog, she not hiding and not stirred. Then she does not
-// settle: the count is not kept and does not hold her, so she goes to her edge and looks up (rules/habit.mjs gaze_due asks this too, so
-// the two cannot differ). Once it has ended or been lost, or the air or the hour forbids it, she settles as any other.
-export function gaze_to_come(game, i) {
-  const place = game_here(game);
-  const id = place.cr_id[i];
-  if (habit_row(place.cr_sp[i], HAB_GAZE) !== ROW_GAZE || creatures_rt_part(game.spent, 1) !== RT_DUSK) return 0;
-  if (night_has_page(game.night, id) === 0 || (night_sleep_of(game.night, id) & GAZE_DAY_BIT) !== 0) return 0;
-  if (weather_rain(game.weather, game.cell % MAP_W) || ease_in_fog() !== 0) return 0;
-  return place.cr_hide[i] === 0 && place.cr_ease[i] === 0 ? 1 : 0;
 }
 
 // One quiet action of a creature that settles: counted when he stands far enough off and is not walking, else the count starts over.

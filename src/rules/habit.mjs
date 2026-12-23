@@ -36,7 +36,8 @@ import { weather_off, weather_rain, weather_rain_ends_in, weather_in_bank } from
 import { SUN_DAY_BIT } from '../data/sun.mjs';
 import { cheb } from './cheb.mjs';
 import { moment_award } from './moment.mjs';
-import { settle_stays, gaze_to_come } from './settle.mjs';
+import { settle_stays } from './settle.mjs';
+import { gaze_to_come } from './night.mjs';
 import { ease_in_fog } from './ease.mjs';
 import { stand_loika_out } from './stand.mjs';
 import { sites_rupar_sun_own } from './sites-rupar.mjs';
