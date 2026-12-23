@@ -2,7 +2,7 @@
 // and "Your old Companion" (one that was set aside), and the step where a held ✓ gives the household to it. Pure. The hold is the frame's,
 // whether the Station is docked or not.
 //   model: { st, sv, copies (entries of copies.mjs listCopies, newest first), takeover: { kind, who, aside }, now }
-import * as S from "../state.mjs";
+import * as State from "../state.mjs";
 import { fill } from "./words.mjs";
 import { homeBlock, dockWhen, namesOf } from "./lost-props.mjs";
 
@@ -30,7 +30,7 @@ function newBlocks(model, spec, words) {
 // The old Companion: when it was set aside, who is home already (the mibis it carried), and what using it again does.
 function oldBlocks(model, spec, words) {
   const aside = model.takeover.aside, date = new Date(aside?.at ?? 0), when = lastDock(model, words);
-  const mibis = (aside?.carried ?? []).map((id) => S.mibiById(model.st, id)).filter((mibi) => mibi && !mibi.released);
+  const mibis = (aside?.carried ?? []).map((id) => State.mibiById(model.st, id)).filter((mibi) => mibi && !mibi.released);
   const names = mibis.map((mibi) => mibi.name), which = names.length === 1 ? "one" : "many";
   const blocks = [para(fill(words.old.was, { day: date.getDate() + " " + MONTHS[date.getMonth()] }))];
   if (names.length) blocks.push(para(fill(words.old.home[which], { names: namesOf(names, spec.strings.detail.companion.more) })));

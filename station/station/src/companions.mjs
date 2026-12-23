@@ -84,7 +84,7 @@ export function companionDocked(store, who, { now = Date.now } = {}) {
   const map = stationMap(store);
   if (!who || !ID_RE.test(who.id)) return { map, switched: false, pub: "none" };
   const keptHousehold = givePlaceholderHousehold(store, map, who, now);
-  const known = map.known.find((k) => k.id === who.id);
+  const known = map.known.find((one) => one.id === who.id);
   if (!known) map.known.push({ id: who.id, name: typeof who.name === "string" ? who.name.slice(0, 24) : null, at: now() });
   else if (typeof who.name === "string" && who.name && known.name !== who.name) known.name = who.name.slice(0, 24);
   const entry = known || map.known[map.known.length - 1], pub = trustPub(map, entry, who.pub, now);
@@ -129,7 +129,7 @@ export const knownCompanion = (store, id) => stationMap(store).known.find((k) =>
 // `wid`: the household's world. who.wid: the world the Companion plays now. A Station with no household yet gives itself to the first.
 export function meetCompanion(store, who, { kept, wid }) {
   if (!kept || !who || !ID_RE.test(who.id)) return null;
-  const map = stationMap(store), known = map.known.find((k) => k.id === who.id);
+  const map = stationMap(store), known = map.known.find((one) => one.id === who.id);
   if (known?.aside) return "old";
   if (!known) return "new";
   return who.id === map.active && who.wid && wid && who.wid !== wid ? "new" : null;
@@ -153,9 +153,9 @@ export function replaceCompanion(store, who, { now = Date.now, carried = [] } = 
     if (store.getItem(saveKeyOf(who.id)) !== text) return { ok: false };
     store.removeItem(saveKeyOf(from));
   } catch { return { ok: false }; }
-  const was = map.known.find((k) => k.id === from);
+  const was = map.known.find((one) => one.id === from);
   if (was) was.aside = { at: now(), carried: carried.slice() };
-  let entry = map.known.find((k) => k.id === who.id);
+  let entry = map.known.find((one) => one.id === who.id);
   if (!entry) {
     entry = { id: who.id, name: typeof who.name === "string" ? who.name.slice(0, 24) : null, at: now() };
     map.known.push(entry);

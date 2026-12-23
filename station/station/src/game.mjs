@@ -229,7 +229,7 @@ export function switchCompanion(who) {
 }
 // A Companion docked that the household is not for, and the hold that gives the household to it (takeover.mjs).
 const takeoverDeps = () => ({
-  G, UI, Snap, store: store(), key: saveKey(), save, freshSave, goScreen, changed, holds, companionSave, startAgain, refreshSleeping,
+  game: G, UI, Snap, store: store(), key: saveKey(), save, freshSave, goScreen, changed, holds, companionSave, startAgain, refreshSleeping,
   cancelWake: () => { if (inPage()) toPage("mb-wake-cancel"); },
 });
 export const meetCompanion = (who) => Takeover.meet(takeoverDeps(), who);
