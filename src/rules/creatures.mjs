@@ -321,8 +321,7 @@ function creature_trundle(game, level, i, rt) {
   return beat === TRUNDLE_NOT ? 0 : 1;
 }
 
-// The action of a kind whose habit is its own (an Untuva trundles, a named Tuikis lights her tail, a named Peplos finds dew, a named
-// Rupar tips her slats to the sun), when her habit has it.
+// The action of a kind whose habit is its own (an Untuva's trundle, a named Tuikis's glow, Peplos's dew or Rupar's slats), if she has it.
 function creature_habit(game, level, i, rt) {
   const place = game_here(game);
   const id = place.cr_id[i];

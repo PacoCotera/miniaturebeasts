@@ -349,7 +349,7 @@ test('noted at the tell, each Keep still shows one beat: its picture and its lin
     const at = note_kinds(s.g).indexOf(MSG_HAB_BEAT);
     if (at < 0) continue;   // the press after her habit ended is a plain hold
     assert.equal(note_kinds(s.g).includes(MSG_KEPT), false, 'no "Kept still" line over a beat');
-    seen.push(s.g.note_a[at]);
+    seen.push(s.g.note_a[at] & 7);   // the beat; her id is above its low three bits
   }
   assert.ok([0, 1, 2, 3].every((b) => seen.includes(b)), 'every beat had a press, the last one too: ' + seen);
 });
