@@ -454,12 +454,10 @@ export function sun_due(game, level, i, rt, world) {
     && sites_rupar_sun_own(level) === 1 && night_is_named(game.night, place.cr_id[i]) === 1 && habit_free(game, i) === 1 ? 1 : 0;
 }
 
-// A Wickle's gaze (data/habit.mjs HAB_GAZE): the Loika's habit shape (a tell, then four beats) once a day. At dusk, at the edge of her
-// grass, in clear air, her plume goes still and she looks up for as long as it takes. Its bit of her day's record (night.sleep) is set
-// when it begins, whether it plays to the end or not. THE BOND (hers alone): he stays within GAZE_NEAR tiles of her in clear sight, does
-// not step from the tell to the last beat, and she is not stirred; then she is one of the day's bonded and closes into her pod at her
-// grass that night (rules/night.mjs). A watch broken by one step, one tile too far, a lost sight or a stir marks her record
-// (GAZE_BROKEN_BIT) and bonds nothing; the gaze itself plays on. A settle alone bonds nothing (rules/moment.mjs).
+// A Wickle's gaze (data/habit.mjs HAB_GAZE): a tell, then four beats, once a day at dusk at the edge of her grass, in clear air. Its
+// bit of her day's record (night.sleep) is set when it begins. THE BOND (hers alone): he stays within GAZE_NEAR tiles in clear sight,
+// does not step from the tell to the last beat, and she is not stirred; then she is one of the day's bonded and closes into her pod
+// that night (rules/night.mjs). A step, a lost sight, a stir or a far stand marks her record (GAZE_BROKEN_BIT): no bond, the gaze plays on.
 
 // Is her gaze due: dusk, she named and idle and standing at her edge, no gaze begun today, no rain, no fog and she not settled.
 function gaze_due(game, i, rt, world) {
@@ -478,12 +476,6 @@ function gaze_watch(game, i, world) {
   night_sleep_set(game.night, place.cr_id[i], night_sleep_of(game.night, place.cr_id[i]) | GAZE_BROKEN_BIT);
 }
 
-// Is the action that plays now her last (the fourth beat is played and the gaze ends) and not lost.
-function gaze_last(game, level, i) {
-  const place = game_here(game);
-  return place.cr_hab_n[i] + 1 - place.cr_hab_tell[i] >= BEATS && habit_is_lost(game, level, i) === 0 ? 1 : 0;
-}
-
 // One action of a Wickle's gaze: it starts when it is due (her tell), plays once started, and a whole watch bonds her. Returns 1 when her
 // habit has the action, 0 when she has none to play (or it has just ended).
 export function gaze_tick(game, level, i, rt, world) {
@@ -497,8 +489,8 @@ export function gaze_tick(game, level, i, rt, world) {
     return 1;
   }
   gaze_watch(game, i, world);
-  const last = gaze_last(game, level, i);
+  const last = place.cr_hab_n[i] + 1 - place.cr_hab_tell[i] >= BEATS && habit_is_lost(game, level, i) === 0;   // the fourth beat, not lost
   const has = habit_play(game, level, i);
-  if (last === 1 && (night_sleep_of(game.night, id) & GAZE_BROKEN_BIT) === 0) night_fed_add(game.night, id);   // her pod tonight
+  if (last && (night_sleep_of(game.night, id) & GAZE_BROKEN_BIT) === 0) night_fed_add(game.night, id);   // her pod tonight
   return has;
 }
