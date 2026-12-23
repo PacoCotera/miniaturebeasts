@@ -79,3 +79,15 @@ test('a creature that came in over the edge keeps its id of 1000000 and a realm 
   game_cr_add(g, cr_spec({ id: 1000565, sp: 2, x: 4, y: 5, edge_in: 1 }));
   assert.equal(game_here(g).cr_id[0], 1000565);
 });
+
+test('a visitor written to the save\'s record and read back has the same id; a realm id is not changed', () => {
+  const g = game_new();
+  game_cr_add(g, cr_spec({ id: 1000565, sp: 2, x: 4, y: 5, edge_in: 1 }));
+  game_cr_add(g, cr_spec({ id: 1024, sp: 4, x: 3, y: 3 }));
+  const rec = save_new();
+  const p = game_here(g);
+  for (let i = 0; i < 2; i++) creature_write(p, i, rec, 0);
+  const back = creature_new();
+  for (let i = 0; i < 2; i++) creature_read(back, i, rec, 0);
+  assert.deepEqual([back.cr_id[0], back.cr_id[1]], [1000565, 1024]);
+});
