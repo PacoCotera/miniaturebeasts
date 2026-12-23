@@ -380,7 +380,7 @@ function wild_at(fx, slot, now, motion) {
 // A plain Loika is drawn from her game frames (game 1): at the place of her frame in her row (her idle's four, then her walk's six), curl
 // the frame of her sleep, eat, alert and shake the frame of what she does (wild-motion.mjs; -1 if not), bob 1 while dy is the bob's pixel.
 export const wild = {
-  x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0,
+  x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0, slat: -1,
   eat: -1, eat_at: 0, alert: -1, shake: -1, flee: -1, flinch: -1, flinch_at: -1, planted: -1, watch_at: -1, watch_off: -1,
   rest: 0, motion: 1, dig: -1, drink: -1, settled: -1, bounce: -1, shadow: 0, lean: 0, up: 0, ghost: 0, side: 0, kept: 0,
   sniff: -1, sniff_at: -1,

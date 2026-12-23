@@ -40,8 +40,9 @@ export function habit_tell_line(st) {
   return tell + WORD_CARD_JOIN + habit_card(missing, st.msg_b) + keep;
 }
 
+// msg_a: the beat (the low three bits) and who it is about (her id + 1, above them), as the tell's.
 export function habit_beat_line(st) {
-  return WORD_BEAT[st.msg_b][st.msg_a];
+  return WORD_BEAT[st.msg_b][st.msg_a & 7];
 }
 
 export function habit_lost_line() {

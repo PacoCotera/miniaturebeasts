@@ -384,20 +384,34 @@ export function haunts_slot(doings, rt_part) {
 
 // The stand tile of a haunt: the site's own tile if free, else the nearest of the ring round it. free(ctx, x, y) says whether a tile can be
 // stood on and is unoccupied. Returns the tile as y * TILE_KEY + x, or -1.
-export function haunts_stand(sites, site, free, ctx) {
+export function haunts_stand(sites, site, free, ctx, pick = 0) {
   if (site === NO_SITE) return -1;
   if (free(ctx, sites.x[site], sites.y[site])) return sites.y[site] * TILE_KEY + sites.x[site];
-  return haunts_beside(sites.x[site], sites.y[site], free, ctx);
+  return haunts_beside(sites.x[site], sites.y[site], free, ctx, pick);
 }
 
-// The first tile (y * TILE_KEY + x) `free` takes within STAND_RING tiles of (cx, cy), the nearest ring first, not (cx, cy); -1 when none.
-export function haunts_beside(cx, cy, free, ctx) {
-  for (let ring = 1; ring <= STAND_RING; ring++) {
-    for (let dy = -ring; dy <= ring; dy++) {
-      for (let dx = -ring; dx <= ring; dx++) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) === ring && free(ctx, cx + dx, cy + dy)) return (cy + dy) * TILE_KEY + (cx + dx);
-      }
+// The `nth` tile (from 0, row by row) `free` takes on the ring of tiles `ring` from the tile `centre`, as y * TILE_KEY + x,
+// or -1 when it has fewer.
+function ring_nth(centre, ring, free, ctx, nth) {
+  const cx = centre % TILE_KEY;
+  const cy = (centre / TILE_KEY) | 0;
+  let want = nth;
+  for (let dy = -ring; dy <= ring; dy++) {
+    for (let dx = -ring; dx <= ring; dx++) {
+      const on_ring = Math.max(Math.abs(dx), Math.abs(dy)) === ring;
+      if (on_ring && free(ctx, cx + dx, cy + dy) && want-- === 0) return (cy + dy) * TILE_KEY + (cx + dx);
     }
+  }
+  return -1;
+}
+
+// The tile (y * TILE_KEY + x) `free` takes within STAND_RING tiles of (cx, cy), the nearest ring that has one first, not (cx, cy): the
+// first of that ring, or with `pick` the `pick`th of its free tiles (round again to the first when the ring has fewer); -1 when none.
+export function haunts_beside(cx, cy, free, ctx, pick = 0) {
+  for (let ring = 1; ring <= STAND_RING; ring++) {
+    let count = 0;
+    while (ring_nth(cy * TILE_KEY + cx, ring, free, ctx, count) >= 0) count++;
+    if (count > 0) return ring_nth(cy * TILE_KEY + cx, ring, free, ctx, pick % count);
   }
   return -1;
 }

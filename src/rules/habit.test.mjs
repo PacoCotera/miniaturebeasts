@@ -191,7 +191,7 @@ test('after the tell, four beats: the first turns her round, each is said in sig
   }
   for (let b = 0; b < BEATS; b++) {
     assert.equal(tick(s), 1);
-    assert.deepEqual(notes(s.g), [[MSG_HAB_BEAT, b, PRI_BEAT]]);
+    assert.deepEqual(notes(s.g), [[MSG_HAB_BEAT, b | ((ID + 1) << 3), PRI_BEAT]]);
     assert.equal(game_here(s.g).cr_face[s.i], -face, 'turned at the first beat, and only then');
   }
   assert.equal(game_here(s.g).cr_hab[s.i], HAB_SLEEP);
@@ -374,7 +374,7 @@ test('four beats, the third turns her to her water; played, the day\'s shake is 
   tick(s);
   for (let b = 0; b < BEATS; b++) {
     assert.equal(tick(s), 1);
-    assert.deepEqual(notes(s.g), [[MSG_HAB_BEAT, b, PRI_BEAT]]);
+    assert.deepEqual(notes(s.g), [[MSG_HAB_BEAT, b | ((ID + 1) << 3), PRI_BEAT]]);
     assert.equal(game_here(s.g).cr_face[s.i], b < 2 ? face : -1, 'she turns to the water at the third beat: x 5 is west of her');
   }
   assert.equal(tick(s), 0);

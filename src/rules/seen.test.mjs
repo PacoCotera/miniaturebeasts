@@ -10,7 +10,7 @@ import { walk_press } from './walk.mjs';
 import { game_new, game_set_cell, game_here, game_cell_lift } from '../state/game.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
-import { CALL_R, EDGE_M, EXPLORED_PERCENT, T_ROCK } from '../data/walk.mjs';
+import { CALL_R, EDGE_M, EXPLORED_PERCENT, T_ROCK, T_WATER } from '../data/walk.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 
 const REPLAYS = new URL('../../parity/replays/', import.meta.url).pathname;
@@ -289,6 +289,40 @@ test('far fill: unseen columns with shown columns on both sides of one face are 
   seen_far_fill(g, lv, far);
   const at = (x, y) => far[(y + EDGE_M) * mw + x + EDGE_M];
   for (let y = 2; y <= 3; y++) assert.deepEqual([0, 1, 2, 3, 4, 5].map((x) => at(x, y)), [1, 0, 0, 0, 0, 1], 'row ' + y);
+});
+
+test('far fill: water right under rock is the last row of the face, so a hole with a water foot is shut too', () => {
+  const p = place_hand(6, 9);
+  for (let x = 0; x < 6; x++) for (let y = 2; y <= 3; y++) p.tiles[y * 6 + x] = T_ROCK, p.steep[y * 6 + x] = 1;
+  for (const x of [2, 3]) p.tiles[4 * 6 + x] = T_WATER;
+  for (const x of [0, 1, 4, 5]) p.tiles[4 * 6 + x] = T_ROCK, p.steep[4 * 6 + x] = 1;
+  for (let x = 0; x < 6; x++) p.raised[1 * 6 + x] = 1;
+  const lv = level_make(p, blocked);
+  const g = game_new();
+  game_set_cell(g, 40, 40);
+  game_cell_lift(g, 40, 1, 5);   // the foot of column 1
+  game_cell_lift(g, 40, 4, 5);   // the foot of column 4
+  const mw = 6 + 2 * EDGE_M;
+  const far = new Uint8Array(mw * (9 + 2 * EDGE_M));
+  seen_far_fill(g, lv, far);
+  const at = (x, y) => far[(y + EDGE_M) * mw + x + EDGE_M];
+  for (let y = 2; y <= 4; y++) assert.deepEqual([0, 1, 2, 3, 4, 5].map((x) => at(x, y)), [1, 0, 0, 0, 0, 1], 'row ' + y);
+});
+
+test('far fill: an open way up shares the answer of its lip and its foot over its rock rows, as a face column does', () => {
+  const p = place_hand(8, 9);
+  for (let x = 0; x < 8; x++) p.raised[1 * 8 + x] = 1;
+  for (let x = 0; x < 8; x++) for (let y = 2; y <= 4; y++) if (x !== 3 && x !== 4) p.tiles[y * 8 + x] = T_ROCK, p.steep[y * 8 + x] = 1;
+  const lv = level_make(p, blocked);
+  assert.equal(lv.gap_n, 1);
+  const g = game_new();
+  game_set_cell(g, 40, 40);
+  game_cell_lift(g, 40, 3, 5);   // the foot of the way's left column only
+  const mw = 8 + 2 * EDGE_M;
+  const far = new Uint8Array(mw * (9 + 2 * EDGE_M));
+  seen_far_fill(g, lv, far);
+  const at = (x, y) => far[(y + EDGE_M) * mw + x + EDGE_M];
+  for (let y = 2; y <= 4; y++) assert.deepEqual([3, 4].map((x) => at(x, y)), [0, 1], 'row ' + y);
 });
 
 // -- seen_check_walked -------------------------------------------------------------------------------------
