@@ -103,7 +103,7 @@ export const HER_FOCUS_EYES = 2;
 
 // Where a kind that keeps places of its own is, by part of day, on her page (rules/her.mjs keeps_fill): its row of WORD_HER_HAUNT for dawn,
 // morning, midday, afternoon, dusk and night. Drawn from the kind's table, so nothing is saved. The Peplos: where the dew is, her flowers,
-// and asleep at them (the editor's words, design 12-22: the shorter form, the longer one is cut off on her page). The Azkon: a fruit bush
+// and asleep at them (the editor's words, design 12-22: the shorter form, the longer one is cut off on her page). The Azkon:
 // out among the rocks at dawn and in the morning, by her rocks by day, and from dusk asleep at her rock (the editor's words, design 12-22).
 export const HAUNT_CUP = 8;
 export const HAUNT_FLOWERS = 9;
