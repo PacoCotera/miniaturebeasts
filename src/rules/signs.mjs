@@ -5,7 +5,7 @@
 // first place she walks in; so are the two first-time lines of the Tuikis's glow (a Call in the fog, a step in the night).
 // Writes only through state/ (game_note_say).
 import {
-  MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_PARTNER, MSG_SIGN_GLOW_FOG, MSG_SIGN_GLOW_DARK, MSG_LEE, MSG_NONE,
+  MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_PARTNER, MSG_SIGN_GLOW_FOG, MSG_SIGN_GLOW_DARK, MSG_LEE,
 } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -18,6 +18,7 @@ import { partner_lee } from './lee.mjs';
 import { strike_lee_told } from '../state/strike.mjs';
 import { her_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
+import { notes_lines_waiting } from './notes.mjs';
 import { at_night } from '../state/night.mjs';
 import { weather_level, weather_bank_near, weather_in_bank } from '../state/weather.mjs';
 
@@ -34,11 +35,12 @@ function is_sheltered(lv, game) {
   return lv.ground === GROUND_CAVE || level_sheltered(lv, game.y * lv.grid.width + game.x) === 1 || partner_lee(game) === 1;
 }
 
-// Her lee's line, the first time it holds on this walk, only on a press where no other line is said or waiting (the press's own message,
-// the notes made and the notes held over): else it stays unsaid and comes on the next quiet press in her lee. press_action asks last.
+// Her lee's line, the first time it holds on this walk, only on a press where no other line is made or held over (a warning, a day's line;
+// a sign already spent shows nothing): else it stays unsaid and comes on the next quiet press in her lee. The press's own message is
+// no hindrance: it ties her line at the plain priority and waits behind it. press_action asks last.
 export function signs_lee_line(game) {
   if (partner_lee(game) === 0 || game.strike.lee_told === 1) return;
-  if (game.msg_kind !== MSG_NONE || game.note_n !== 0) return;
+  if (notes_lines_waiting(game) !== 0) return;
   strike_lee_told(game.strike);
   game_note_say(game, MSG_LEE, 0, 0, SIGN_PRI_NOTICE);
 }
