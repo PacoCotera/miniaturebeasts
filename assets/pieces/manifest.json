@@ -35,7 +35,7 @@
 {"name":"pieces/dug_way","file":"dug_way.png","sha256":"64e57eac1e2c9c54896ee59e94c47bed9af637dfa0f998e02645510271b40127","origin":"pixel-desk","path":"art-jobs/2026-12-22-rupar-way-edges-1/out/dug_way.png","made":"pixel","desk":"pixel","sign":"3bfa07973a","licence":"ours"},
 {"name":"pieces/way-up","file":"way-up.png","sha256":"933aee631f1fb68d1d42a7bd0b5c5090ae95a4a4fb1848f76eb9c297d2a70854","origin":"pixel-desk","path":"art-jobs/2026-12-22-way-up-1/signed/way-up.png","made":"pixel","desk":"pixel","sign":"351b2bac09","licence":"ours"},
 {"name":"pieces/way-up_night","file":"way-up_night.png","sha256":"5b0b819cf332a6479b426e4ed77e734f4bbe22f08cf7a1abf80a6da38de7a6a8","origin":"pixel-desk","path":"art-jobs/2026-12-22-way-up-1/signed/way-up-night.png","made":"pixel","desk":"pixel","sign":"c177389832","licence":"ours"},
-{"name":"pieces/grass_clump","file":"grass_clump.png","sha256":"9d11e764fd4e17b24836589bfc53827d81d38e2394b3c975790df100c76b926b","origin":"pixel-desk","path":"art-jobs/2026-12-22-wickle-frames-1/out/grass-clump.png","made":"pixel","desk":"pixel","sign":"259c23e839","licence":"ours"}
+{"name":"pieces/grass_clump","file":"grass_clump.png","sha256":"37c5d4f18aa881e4cb8c71d489d70b4e33912893b6b00561c639f28f1cdf2462","origin":"art-desk","path":"art-jobs/2026-12-23-wickle-grass/grass-B.png","made":"pixel","desk":"art","sign":"c67cfee6b7","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"pieces/stone-small_plain","kind":"picture","w":48,"h":48,"dx":-8,"dy":-16,"from":"pieces/stone-small_plain","colours":"nearest"},
@@ -73,5 +73,5 @@
 {"entry":32,"name":"pieces/dug_way","kind":"picture","w":143,"h":189,"dx":0,"dy":0,"from":"pieces/dug_way","colours":"exact"},
 {"entry":33,"name":"pieces/way-up","kind":"picture","w":143,"h":189,"dx":0,"dy":0,"from":"pieces/way-up","colours":"exact"},
 {"entry":34,"name":"pieces/way-up_night","kind":"picture","w":143,"h":189,"dx":0,"dy":0,"from":"pieces/way-up_night","colours":"exact"},
-{"entry":35,"name":"pieces/grass_clump","kind":"picture","w":24,"h":12,"dx":0,"dy":0,"from":"pieces/grass_clump","colours":"exact"}
+{"entry":35,"name":"pieces/grass_clump","kind":"picture","w":30,"h":14,"dx":0,"dy":0,"from":"pieces/grass_clump","colours":"exact"}
 ] }

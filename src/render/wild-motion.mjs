@@ -22,7 +22,7 @@ import { SUN_SLAT } from '../data/sun.mjs';
 import {
   SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO, SP_FLAGS, SPF_SUNS,
 } from '../data/species.mjs';
-import { slide_ms, FOOT_WALKS, WICKLE_GRASS_DROP, WICKLE_HIDE_DROP, WICKLE_SLEEP_DROP } from './foot-walk.mjs';
+import { slide_ms, FOOT_WALKS, WICKLE_GRASS_DROP } from './foot-walk.mjs';
 
 export const MOTION_STILL = 0;
 export const MOTION_BOB = 1;
@@ -414,11 +414,10 @@ export function wickle_in_grass(lv, pl, i, pose) {
 }
 
 // How many px lower the Wickle i is drawn where she is drawn (the tile of pose.x, pose.y): in tall grass (the ground, or a tall grass prop
-// of the place's `lv`) WICKLE_HIDE_DROP while she keeps still there (the grass clump stands in front of her, render/pieces.mjs), and
-// WICKLE_GRASS_DROP while she moves (pose.step: she rocks on her picture's walk), WICKLE_SLEEP_DROP asleep curled (pose.asleep).
-// 0 for any other kind, and out of the grass.
+// of the place's `lv`) WICKLE_GRASS_DROP while she moves (pose.step: she rocks on her picture's walk); 0 while she keeps still there (the
+// grass clump stands in front of her, render/pieces.mjs) or sleeps curled (pose.asleep). 0 for any other kind, and out of the grass.
 export function wickle_drop(lv, pl, i, pose) {
-  return wickle_in_grass(lv, pl, i, pose) * (pose.asleep === 1 ? WICKLE_SLEEP_DROP : pose.step >= 0 ? WICKLE_GRASS_DROP : WICKLE_HIDE_DROP);
+  return wickle_in_grass(lv, pl, i, pose) * (pose.asleep !== 1 && pose.step >= 0 ? WICKLE_GRASS_DROP : 0);
 }
 
 // How long one of her walk frames lasts: the Peplos's flutter, played faster, is her flee, and her flutter off at the last beat of her dew.

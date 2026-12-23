@@ -102,14 +102,12 @@ export const TAG_TRY_DX = Int8Array.from([
 ]);
 // Where her feet are in each of the ten frames of her row (idle 4, flutter 6), facing right: the left edge of her 12 px shadow, so the
 // shadow lies centred under her feet (measured on the signed frames: idle feet at x 12 to 24, flutter at 14 to 26). Facing left: mirrored.
-// The Wickle's grass clump (signed, art 12-22): 24 x 12, its foot on row 31 of her 32 px picture, its left column on column 3 of it facing
-// right; mirrored with her, so on column 5 facing left.
-export const WICKLE_CLUMP_W = 24;
-export const WICKLE_CLUMP_H = 12;
-export const WICKLE_CLUMP_X = 3;
-export const WICKLE_CLUMP_FOOT = 31;
-// The clump's green is drawn in the day-lit number of the meadow's grass (133); the ground it stands on holds that grass as 125, which the
-// clock's table lights to 133 and the storm's to its dim green. The clump takes the ground's own number, so it takes the ground's light.
-export const WICKLE_CLUMP_GREEN = 133;
-export const WICKLE_CLUMP_GROUND = 125;
+// The Wickle's grass clump (signed, art 12-23): 30 x 14, its foot on row 34 of her 32 px picture (below its last row), its left column on
+// column 1 of it facing right; mirrored with her, so on column 1 facing left too. Asleep it stands WICKLE_CLUMP_SLEEP_DY px lower.
+// Its colours are the palette's own, so it takes every light by its own numbers, as any picture does.
+export const WICKLE_CLUMP_W = 30;
+export const WICKLE_CLUMP_H = 14;
+export const WICKLE_CLUMP_X = 1;
+export const WICKLE_CLUMP_FOOT = 34;
+export const WICKLE_CLUMP_SLEEP_DY = 3;
 export const CREATURE_PEPLOS_SHADOW_X = [12, 12, 12, 12, 14, 14, 14, 14, 14, 14];
