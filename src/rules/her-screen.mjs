@@ -8,6 +8,7 @@ import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND } from '../data/species.mjs';
 import { night_is_named } from '../state/night.mjs';
 import { sight_reaches } from './sight.mjs';
 import { seen_is_seen } from './seen.mjs';
+import { her_playing } from './check-her.mjs';
 
 // How far the nearest named one may stand, in tiles by the larger difference (the reference's indInSight): farther than the walk view's
 // window shows, so she is named while he cannot yet see her tile drawn.
@@ -81,13 +82,15 @@ export function her_page_screen(game, lv = null) {
   return her_screen(game, lv, paged);
 }
 
-// The one the label stands over: a named one of a kind that keeps no routine on the tile he faces, else the Loika the screen names
-// (`her`, 0 or more), else the nearest such named one in sight, else -1.
+// The one the label stands over: a named one of a kind that keeps no routine on the tile he faces, else the named one the brackets stand on
+// (check-her.mjs her_playing: one who plays a habit, else one asleep), else the Loika the screen names (`her`, 0 or more), else the nearest such named one in sight, else -1.
 export function tag_screen(game, lv, her) {
   if (game.phase !== PHASE_PLACE || game.slot < 0) return her;
   const here = game.place[game.slot];
   const faced = faced_her(game, here, game.x + DIR_DX[game.facing], game.y + DIR_DY[game.facing], tagged);
   if (faced >= 0) return faced;
+  const playing = lv ? her_playing(game, lv) : -1;
+  if (playing >= 0 && nameable(game, here, playing)) return here.cr_id[playing];
   return her >= 0 ? her : nearest_her(game, here, lv, tagged);
 }
 
