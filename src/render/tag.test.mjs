@@ -233,6 +233,28 @@ test('the faced creature keeps her tag when every place is shut: it may cover a 
   assert.equal(meets(out.x, out.y, out.w, out.h, 0, HER_Y + 70, 20, 10), false, 'not on the box');
 });
 
+test('the faced one in a herd, a neighbour on each side, the pawn below, her "!" up: the label meets no animal, its stem over her middle', () => {
+  const inp = scene();
+  inp.faced = 1;
+  game_set_pos(inp.sc.game, HER.x, HER.y + 1);
+  inp.sc.fx.pl.x = (HER.x + APRON) * TILE;
+  inp.sc.fx.pl.y = (HER.y + 1 + APRON) * TILE;
+  game_cr_add(inp.sc.game, cr_spec({ id: 8, x: HER.x - 1, y: HER.y }));
+  game_cr_add(inp.sc.game, cr_spec({ id: 9, x: HER.x + 1, y: HER.y }));
+  game_here(inp.sc.game).cr_st[0] = ST_ALERT;
+  const { found, out } = ask(inp);
+  assert.equal(found, 1);
+  const meets = (x, y, w, h, bx, by, bw, bh) => x < bx + bw && bx < x + w && y < by + bh && by < y + h;
+  for (const dx of [-1, 1]) {
+    const nx = HER_X + dx * TILE + PAWN_DX;
+    assert.equal(meets(out.x, out.y, out.w, out.h, nx, HER_Y + PAWN_DY, 32, 32), false, 'not on a neighbour');
+  }
+  const [x, y, w] = her_rect(9);
+  assert.equal(meets(out.x, out.y, out.w, out.h, x, y, w, 41), false, 'not on her');
+  assert.equal(out.px, x + (w >> 1) - 1, 'the stem is over her middle');
+  assert.ok(out.y + out.h <= out.py && out.py + out.ph <= y, 'above her "!", the stem pointing down at her');
+});
+
 // Does the faced label (panel and pointer) stay inside the view, off the pawn and off the box `msg`?
 function faced_kept(inp, out) {
   const meets = (x, y, w, h, bx, by, bw, bh) => x < bx + bw && bx < x + w && y < by + bh && by < y + h;
@@ -298,7 +320,7 @@ test('the faced one, the pawn above her and the box under her: the label is besi
   assert.equal(out.ph, 0, 'a plain box, no pointer');
 });
 
-test('the faced one showing her "!", beside her shut by the box: the label stands above her head, above the "!", no pointer', () => {
+test('the faced one showing her "!", beside her shut by the box: the label stands above her head, above the "!", its stem pointing down', () => {
   const inp = scene();
   inp.faced = 1;
   game_here(inp.sc.game).cr_st[0] = ST_ALERT;
@@ -311,11 +333,11 @@ test('the faced one showing her "!", beside her shut by the box: the label stand
   faced_kept(inp, out);
   const [x, y, w, h] = her_rect(9);
   assert.equal(out.x < x + w && x < out.x + out.w && out.y < y + h && y < out.y + out.h, false, 'not on her picture or her "!"');
-  assert.equal(out.ph, 0, 'a plain box, no pointer');
-  assert.ok(out.y + out.h <= y, 'above the "!"');
+  assert.ok(out.ph > 0 && out.px === x + (w >> 1) - 1 && out.py + out.ph <= y, 'its stem points down at her middle, above the "!"');
+  assert.ok(out.y + out.h <= out.py, 'above the "!"');
 });
 
-test('the faced napping Untuva, beside her shut by the box: the label stands above the sleep "z", ALERT_H higher, no pointer', () => {
+test('the faced napping Untuva, beside her shut by the box: the label stands above the sleep "z", ALERT_H higher, its stem pointing down', () => {
   const inp = scene();
   inp.faced = 1;
   const pl = game_here(inp.sc.game);
@@ -330,11 +352,9 @@ test('the faced napping Untuva, beside her shut by the box: the label stands abo
   faced_kept(inp, out);
   const [x, y, w, h] = her_rect(9);
   assert.equal(out.x < x + w && x < out.x + out.w && out.y < y + h && y < out.y + out.h, false, 'not on her picture or her "z"');
-  assert.equal(out.ph, 0, 'a plain box, no pointer');
-  assert.ok(out.y + out.h <= y, 'above the "z"');
-  pl.cr_sp[0] = 0;
-  const plain = ask(inp);
-  assert.equal(plain.out.y - out.y, 9, 'a kind that does not nap: the label stands ALERT_H lower');
+  assert.ok(out.ph > 0 && out.px === x + (w >> 1) - 1 && out.py + out.ph <= y, 'its stem points down at her middle, above the "z"');
+  assert.ok(out.y + out.h <= out.py, 'above the "z"');
+  assert.equal(out.py + out.ph, y - 2, 'the stem ends a GAP above the "z", the label stands ALERT_H higher than for a kind that does not nap');
 });
 
 test('the faced one low in the view, a one line box under her: the label is beside her, she and the box whole, inside the view', () => {
