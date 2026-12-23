@@ -228,13 +228,14 @@ function offerCare(host, state, mibi, feat) {
   state.care = moment; host.save();
   host.at(C.SPEC.showMs, () => { if (state.care === moment) state.care = null; });
 }
+// She is not in the room the face draws any more (it starts anew, or she left): out of the list and the call, no care moment.
+function wadeGone(host, id) {
+  const state = viv(host);
+  state.wading = state.wading.filter((one) => one.id !== String(id));
+  if (state.call && state.call.id === String(id)) state.call = null;
+}
 export function wade(host, id, on, doing = {}) {
-  if (!on && doing.gone) {   // she is not in the room the face draws any more (it starts anew, or she left): out of the list and the call, no care moment
-    const state = viv(host);
-    state.wading = state.wading.filter((one) => one.id !== String(id));
-    if (state.call && state.call.id === String(id)) state.call = null;
-    return;
-  }
+  if (!on && doing.gone) { wadeGone(host, id); return; }
   if (host.ui.screen !== "vivarium") return;
   const state = viv(host), mibi = S.mibiById(host.st, +id);
   if (!mibi) return;
