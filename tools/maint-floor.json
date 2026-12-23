@@ -68,7 +68,7 @@
    },
    "rules": {
     "size": 5,
-    "mccabe": 1
+    "mccabe": 2
    },
    "sound": {
     "size": 5,

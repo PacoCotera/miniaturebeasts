@@ -192,18 +192,24 @@ function cup_act(game, level, i, world) {
   if (!dew_open(game, place, i) || !cup_open(game, level, slot, keep)) {
     game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
   } else if (cheb(place.cr_x[i], place.cr_y[i], level.feat_x[slot], level.feat_y[slot]) <= 1) {
-    if (cup_drinkable(level, place, i, slot) === 0) {
-      game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
-      return;
-    }
-    // a named Peplos finds dew (dew_start, rules/habit.mjs), not on a tile a picture hides
-    if (place.cr_sp[i] === SP_PEPLOS && stand_hidden(level, place.cr_x[i], place.cr_y[i]) === 0 && dew_start(game, level, i, world) === 1) {
-      cup_face(game, level, i, slot);
-    }
-    else drink_cup(game, level, i, slot);
+    cup_arrived(game, level, i, world);
   } else {
     walk_to_cup(game, level, i, slot);
   }
+}
+
+// It is beside the cup it went for: it gives up when it may not drink there, else drinks. A named Peplos finds dew (dew_start,
+// rules/habit.mjs), not on a tile a picture hides.
+function cup_arrived(game, level, i, world) {
+  const place = game_here(game);
+  const slot = place.cr_fid[i];
+  if (cup_drinkable(level, place, i, slot) === 0) {
+    game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
+    return;
+  }
+  const clear = place.cr_sp[i] === SP_PEPLOS && stand_hidden(level, place.cr_x[i], place.cr_y[i]) === 0;
+  if (clear && dew_start(game, level, i, world) === 1) cup_face(game, level, i, slot);
+  else drink_cup(game, level, i, slot);
 }
 
 // It faces the cup it is beside.
