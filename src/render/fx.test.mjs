@@ -552,7 +552,7 @@ test('an Azkon who notices him inside her clip does not eat again; two fruits be
   assert.equal(ghost_of(fy, 0), 0, 'none of hers beside her: no lean');
 });
 
-test('a Wickle is set down by her sole: 12 frames of 220 ms a tile, the left edge -2 then +10 px (mirrored west), 4 px a step up and down', () => {
+test('a Wickle walks a tile in 8 pictures of 55 ms, 6 px each (walk-left, idle-0, walk-right, idle-0, twice); a held arrow', () => {
   const g = game_new();
   game_cr_clear(g);
   const i = game_cr_add(g, cr_spec({ id: 5, x: 4, y: 4, sp: SP_WICKLE }));
@@ -560,22 +560,36 @@ test('a Wickle is set down by her sole: 12 frames of 220 ms a tile, the left edg
   wild_sync(fx, g, 0, 1);
   const start = (4 + APRON) * TILE;
   let base = 10000;
-  const walk = (to_x, to_y) => {   // her x and y at the start of each of 12 frames, then on her tile
+  const walk = (to_x, to_y) => {   // her x, y, picture and step at the start of each of 8 pictures, then on her tile
     base += 20000;
     game_cr_move(g, i, to_x, to_y, 1);
     wild_sync(fx, g, base, 1);
-    return [...Array(13).keys()].map((k) => { const p = wild_pose(fx, g, i, base + k * 220, 1); return { x: p.x, y: p.y, at: p.at, step: p.step }; });
+    return [...Array(9).keys()].map((k) => {
+      const p = wild_pose(fx, g, i, base + k * 55, 1);
+      return { x: p.x, y: p.y, at: p.at, step: p.step };
+    });
   };
   const east = walk(5, 4);
-  assert.deepEqual(east.slice(0, 5).map((p) => p.x - start), [0, -2, 8, 6, 16]);
-  assert.deepEqual(east.slice(0, 4).map((p) => p.at), [4, 5, 4, 5]);   // walk-left, walk-right, in turn
-  assert.deepEqual([east[12].x - start, east[12].step], [TILE, -1]);   // exactly on her tile, standing
-  assert.equal(wild_sliding(fx, base + 11 * 220 + 219), 1);
-  assert.equal(wild_sliding(fx, base + 12 * 220), 0);
+  assert.deepEqual(east.slice(0, 8).map((p) => p.x - start), [6, 12, 18, 24, 30, 36, 42, 48]);   // each picture stands where it lands
+  assert.deepEqual(east.slice(0, 8).map((p) => p.at), [4, 0, 5, 0, 4, 0, 5, 0]);
+  assert.deepEqual([east[8].x - start, east[8].step], [TILE, -1]);   // exactly on her tile, standing
+  assert.equal(wild_sliding(fx, base + 439), 1);
+  assert.equal(wild_sliding(fx, base + 440), 0);
   const west = walk(4, 4);
-  assert.deepEqual(west.slice(0, 5).map((p) => p.x - start - TILE), [0, 2, -8, -6, -16]);
+  assert.deepEqual(west.slice(0, 3).map((p) => p.x - start - TILE), [-6, -12, -18]);
   const north = walk(4, 3);
-  assert.deepEqual(north.slice(0, 4).map((p) => [p.x - start, p.y - (4 + APRON) * TILE]), [[0, 0], [0, -4], [0, -8], [0, -12]]);
-  assert.deepEqual(north.slice(0, 4).map((p) => p.step), [0, 1, 0, 1]);
-  assert.equal(north[12].y, (3 + APRON) * TILE);
+  assert.deepEqual(north.slice(0, 3).map((p) => [p.x - start, p.y - (4 + APRON) * TILE]), [[0, -6], [0, -12], [0, -18]]);
+  assert.equal(north[8].y, (3 + APRON) * TILE);
+  // a held arrow: a move every 130 ms, five tiles east; she is never drawn more than a tile from her tile and ends on the last
+  let at = 100000, tile = 4;
+  game_cr_move(g, i, tile, 3, 1); wild_sync(fx, g, at - 50000, 1);
+  for (let step = 0; step < 5; step++) {
+    tile += 1; game_cr_move(g, i, tile, 3, 1); wild_sync(fx, g, at, 1);
+    for (let t = 0; t < 130; t += 10) {
+      const p = wild_pose(fx, g, i, at + t, 1);
+      assert.ok(Math.abs(p.x - (tile + APRON) * TILE) <= TILE, 'one tile from hers at most');
+    }
+    at += 130;
+  }
+  assert.equal(wild_pose(fx, g, i, at + 440, 1).x, (tile + APRON) * TILE);
 });

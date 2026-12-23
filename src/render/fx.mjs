@@ -20,9 +20,9 @@ import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { PSTRIKE_MS } from '../data/weather.mjs';
 import { RING_HEARD_MS } from '../data/ring.mjs';
-import { CR_MAX, CREATURE_IDLE_FRAMES, CREATURE_GAME_KINDS, ST_GLOW } from '../data/creatures.mjs';
+import { CR_MAX, CREATURE_GAME_KINDS, ST_GLOW } from '../data/creatures.mjs';
 import { SP_LOIKA, SP_WICKLE } from '../data/species.mjs';
-import { wickle_at, slide_ms, slide_step } from './wickle-walk.mjs';
+import { wickle_at, slide_ms, slide_step, walk_from } from './wickle-walk.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { pawn_slide_new } from './pawnslide.mjs';
@@ -353,7 +353,7 @@ export function wild_sync(fx, game, now, motion) {
       fx.wild_at[slot] = now - WILD_TWEEN_MS; fx.wild_watching &= ~(1 << slot); fx.watch_off[slot] = -1;
       fx.wild_alerted &= ~(0x10001 << slot); fx.wild_eating &= ~(0x10001 << slot); fruit_put(fx, slot, 0);   // and her up bit, her fruit
     } else if (fx.wild_to_x[slot] !== tx || fx.wild_to_y[slot] !== ty) {
-      const was = wild_at(fx, slot, now, motion);
+      const was = walk_from(fx, slot, wild_at(fx, slot, now, motion), tx, ty);
       fx.wild_from_x[slot] = was.x; fx.wild_from_y[slot] = was.y; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty; fx.wild_at[slot] = now;
     }
     alert_note(fx, slot, watch_state(pl, i), now); glow_note(fx, slot, pl.cr_st[i] === ST_GLOW, now);
@@ -436,7 +436,7 @@ export function wild_pose(fx, game, i, now, motion) {
   eat_clock(pose, fx, game, i, now);
   pose.flinch_at = flinch_near(game, i) === 1 ? fx.flinch_at : -1;
   wild_acts(pose, game, i, since_alert(fx, game, i), now);
-  pose.at = pose.step >= 0 ? CREATURE_IDLE_FRAMES + walk_frame(game, i, now, pose.step) : pose.idle;
+  pose.at = pose.step >= 0 ? walk_frame(game, i, now, pose.step) : pose.idle;
   pose.face = fx.beat_face[i] !== 0 ? fx.beat_face[i] : game_here(game).cr_face[i];
   return pose;
 }

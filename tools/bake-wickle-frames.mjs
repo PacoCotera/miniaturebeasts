@@ -47,7 +47,7 @@ export const WICKLE_MINI = {
   name: 'mini_wickle', sign: '61aa0443f0', sha256: '7da347a2c7680efefe3886672e03f854a0123966fe19ad04566b79499347bbd3',
 };
 export const WICKLE_PAGE = {
-  name: 'her_wickle', sign: '3dcbc703a2', sha256: 'f6fb7572910f7f421a8a6f26731c0a9407f2c73713baede93bea9ab6442240fd',
+  name: 'her_wickle', sign: '30255b3512', sha256: '4ca0cc3f918a1734ec4bac9d56931a0809f8a4321f0458dc024ccb2b2e914c85',
 };
 
 const WICKLE_LISTS = [WICKLE_FRAMES, WICKLE_GAZE_FRAMES, WICKLE_DRINK_FRAMES, WICKLE_ASLEEP_FRAMES];

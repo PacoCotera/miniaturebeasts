@@ -5,7 +5,7 @@
 import {
   ST_IDLE, ST_FLEE, ST_FULL, ST_APPROACH, ST_HAB, ST_SHELTER, ST_SEEK, ST_CURL, ST_WATCH, ST_HUDDLE, ST_EAT, ST_ALERT,
   CREATURE_SHAKE_FRAMES, TILE_KEY, STRIKE_STARTLE,
-  CREATURE_EAT_FRAMES, CREATURE_EAT_HEAD_DOWN, CREATURE_DRINK_LOW, CREATURE_DRINK_UP, CREATURE_FLEE_FRAMES, CREATURE_WALK_FRAMES,
+  CREATURE_EAT_FRAMES, CREATURE_EAT_HEAD_DOWN, CREATURE_DRINK_LOW, CREATURE_DRINK_UP, CREATURE_FLEE_FRAMES, CREATURE_WALK_FRAMES, CREATURE_IDLE_FRAMES,
   ST_HIDDEN, FAM_SWEEPS,
 } from '../data/creatures.mjs';
 import { TILE, APRON, T_TALL } from '../data/walk.mjs';
@@ -19,7 +19,7 @@ import { game_here } from '../state/game.mjs';
 import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
 import { HAB_NONE, HAB_CALM, HAB_SHAKE } from '../data/habit.mjs';
 import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE } from '../data/species.mjs';
-import { slide_ms, WICKLE_GRASS_DROP, WICKLE_HIDE_DROP } from './wickle-walk.mjs';
+import { slide_ms, WICKLE_GRASS_DROP, WICKLE_HIDE_DROP, WICKLE_PICS } from './wickle-walk.mjs';
 
 export const MOTION_STILL = 0;
 export const MOTION_BOB = 1;
@@ -373,10 +373,11 @@ export function wickle_drop(lv, pl, i, pose) {
 // How long one of her walk frames lasts: the Peplos's flutter, played faster, is her flee.
 const walk_ms = (pl, i) => (pl.cr_sp[i] === SP_PEPLOS && pl.cr_st[i] === ST_FLEE ? WILD_FLUTTER_FLEE_MS : WILD_WALK_MS);
 
-// Which of her walk frames she shows, by the clock; the Wickle's is the foot she stands on (`foot`, wickle-walk.mjs).
-export function walk_frame(game, i, now, foot) {
+// Which frame of her row she shows while she walks (her idle frames come first), by the clock; the Wickle's is the picture of her walk she
+// is in (`pic`, wickle-walk.mjs: walk-left, idle-0, walk-right, idle-0).
+export function walk_frame(game, i, now, pic) {
   const pl = game_here(game);
-  return pl.cr_sp[i] === SP_WICKLE ? foot : Math.floor(now / walk_ms(pl, i)) % CREATURE_WALK_FRAMES;
+  return pl.cr_sp[i] === SP_WICKLE ? WICKLE_PICS[pic] : CREATURE_IDLE_FRAMES + Math.floor(now / walk_ms(pl, i)) % CREATURE_WALK_FRAMES;
 }
 
 // A Peplos settled (calm for 3 actions on an idle state, as the Tuikis's rule) holds her two settled frames, one each

@@ -66,7 +66,7 @@
 {"name":"probe/her_peplos","file":"her_peplos.png","sha256":"69426013ee8bd3700f81b2beb839c0c9aab3bd4ec415363dd9ca0a05e4d35853","origin":"art-desk","path":"tools/credit-runner/runs/peplos-page-card-1/her_peplos.png","made":"painted","desk":"art","sign":"d9b34c804f","licence":"ours"},
 {"name":"probe/her_rupar","file":"her_rupar.png","sha256":"9505e7733a928263f10cdd5deffeb627f6f234d119afec401f79b9a7d5e536c3","origin":"art-desk","path":"art-jobs/2026-12-22-page-cards/her_rupar.png","made":"painted","desk":"art","sign":"e3cc0b9f7d","licence":"ours"},
 {"name":"probe/her_azkon","file":"her_azkon.png","sha256":"c0e49aaab1a402c23c3a178913073e93c1dc29b83bbbbb5bf5228874c2b6347d","origin":"art-desk","path":"art-jobs/2026-12-22-page-cards/her_azkon.png","made":"painted","desk":"art","sign":"38772e8170","licence":"ours"},
-{"name":"probe/her_wickle","file":"her_wickle.png","sha256":"f6fb7572910f7f421a8a6f26731c0a9407f2c73713baede93bea9ab6442240fd","origin":"pixel-desk","path":"tools/credit-runner/runs/wickle-frames-place-1/frames/her_wickle.png","made":"pixel","desk":"pixel","sign":"3dcbc703a2","licence":"ours"}
+{"name":"probe/her_wickle","file":"her_wickle.png","sha256":"4ca0cc3f918a1734ec4bac9d56931a0809f8a4321f0458dc024ccb2b2e914c85","origin":"pixel-desk","path":"art-jobs/2026-12-22-wickle-frames-1/out/her_wickle.png","made":"pixel","desk":"pixel","sign":"30255b3512","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"probe/tile_tracks","kind":"picture","w":40,"h":40,"dx":0,"dy":0,"from":"probe/tile_tracks","colours":"own"},
