@@ -125,7 +125,7 @@ function cut_table(art, piece, light) {
 
 const rain_tables = new WeakMap();
 
-// The storm's table with the dug way's own steps set (one copy kept for the storm table, not one a frame).
+// The storm's table with the dug way's own steps set (one copy is made, not one a frame).
 function rain_table(storm) {
   let own = rain_tables.get(storm);
   if (own === undefined) {
