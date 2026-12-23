@@ -17,7 +17,7 @@ Architect's decision, 2026-12-02 (rewrite-architect-2), for the lead's order "th
   - a band two tiles deep (`RING_DEPTH`) along every shut side that has a way in;
   - the ground walked from the ways in that are still open, outside that band;
   - every bush, cup, stone, material and pod slot, the first bush of a start place, the burrow and the deep stone, the slab and the strike marks are put on that ground: on their own tile, else the nearest that passes within 8 tiles, else not placed;
-  - in a land of the fells (the Cliffs), a place with no bush then gets one to three by the rock (`land/layout-cliff-bushes.mjs`, docs/differences.md 'Fruit grows in the Cliffs');
+  - in a land of the fells (the Cliffs), a place with no bush then gets one to three by the rock (`land/layout-spots.mjs`, docs/differences.md 'Fruit grows in the Cliffs');
   - decor within a find's gap is dropped.
 - **The only thing of play that goes in is which of the four sides are shut.** `layout7`'s other arguments are the seed, the cell and the baked bytes.
 - **A side is shut** (`crossReason` with `base`, `index.html:2618-2628`) when it is off the map or coast, a cliff or water side, past the Probe's range (`cheb(cell, ex.start) > ex.range`, `:1601`), or scree, a bank or mud with no mibi along that crosses it. The first two never change; the last two are fixed for one expedition.

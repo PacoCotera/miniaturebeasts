@@ -11,9 +11,10 @@ import {
 } from './layout-k.mjs';
 import { tiles_all } from './layout-tiles.mjs';
 import { reach_openings, reach_spawn, reach_comps, reach_ground, reach_sides, reach_ring, reach_live } from './layout-reach.mjs';
-import { spots_finds, spots_first_bush, spots_specials, spots_cups, spots_strikes, spots_decals } from './layout-spots.mjs';
+import {
+  spots_finds, spots_first_bush, spots_specials, spots_cups, spots_strikes, spots_cliff_bushes, spots_decals,
+} from './layout-spots.mjs';
 import { slab_place } from './layout-slab.mjs';
-import { spots_cliff_bushes } from './layout-cliff-bushes.mjs';
 
 // The tile tables the layout reads: sprites (the tile set's, as read), tile_of (the tile kind of a terrain byte, GRASS where the terrain
 // table names none) and cliff (the terrain byte of the cliff, -1 when there is none).
