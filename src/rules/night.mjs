@@ -87,10 +87,14 @@ export function night_dusk(game, until) {
     return;
   }
   const kinds = game.night.fed_n > 1 && kinds_say(game, game.night.fed_id, game.night.fed_n, 2);
-  // MSG_DUSK_FED with the count 0: a kind that settles (the Tuikis) settled for him; the composer says so
-  const settled = night_kind_settles(game.night.name_no[game.night.fed_id[0]] >> 8) === 1;
-  night_note(game, kinds ? MSG_DUSK_KINDS : MSG_DUSK_FED, game.night.fed_id[0], settled && !kinds ? 0 : game.night.fed_n);
+  night_note(game, kinds ? MSG_DUSK_KINDS : MSG_DUSK_FED, game.night.fed_id[0], dusk_count(game, kinds));
   target_at_dusk(game, game.night.fed_id[0]);
+}
+
+// The count the dusk line carries: how many were fed; 0 for a kind that settles (the Tuikis), whose line says she settled for him.
+function dusk_count(game, kinds) {
+  const settled = night_kind_settles(game.night.name_no[game.night.fed_id[0]] >> 8) === 1;
+  return settled && !kinds ? 0 : game.night.fed_n;
 }
 
 // Whether the line of these `count` bonded ones (ids `ids`) cannot say "Loika": they are of more than one kind, or all of one kind from

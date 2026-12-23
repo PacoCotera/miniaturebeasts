@@ -22,7 +22,9 @@ import {
 } from '../data/ease.mjs';
 import { MSG_EASE_SAY } from '../data/codes.mjs';
 import { HAB_NONE, GLOW_IDLE, GLOW_DUSK, GLOW_NAMED, GLOW_DONE, GLOW_DAY_BIT } from '../data/habit.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS, SP_AZKON } from '../data/species.mjs';
+import {
+  SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS, SP_AZKON,
+} from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { game_note_say } from '../state/note-say.mjs';

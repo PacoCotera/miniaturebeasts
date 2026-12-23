@@ -16,16 +16,20 @@ const FALL_BACK = [
   [PLACE_AZKON_SHELTER, PLACE_AZKON_ROCK],
 ];
 
-// The tiles under rock she can stand on and reach by a walk from the place's sites: the `pick`th lands in `out`; returns how many there are.
+// Is the tile `at` under rock, one she can stand on, and reached by the walk field `walk` (not -1)?
+function shelter_ok(level, walk, at) {
+  const width = level.grid.width;
+  return walk[at] >= 0 && level.grid.shelter[at] !== 0 && stands(level, at % width, (at / width) | 0) === 1 ? 1 : 0;
+}
+
+// The tiles under rock she can stand on and walk to from the place's sites: the `pick`th lands in `out`; returns how many there are.
 function shelter_nth(level, pick, out) {
   const walk = sites_walk_field(level);
   const grid = level.grid;
   let seen = 0;
   for (let at = 0; at < grid.width * grid.height; at++) {
-    const x = at % grid.width;
-    const y = (at / grid.width) | 0;
-    if (walk[at] < 0 || grid.shelter[at] === 0 || stands(level, x, y) === 0) continue;
-    if (seen++ === pick) { out.x[0] = x; out.y[0] = y; }
+    if (shelter_ok(level, walk, at) === 0) continue;
+    if (seen++ === pick) { out.x[0] = at % grid.width; out.y[0] = (at / grid.width) | 0; }
   }
   return seen;
 }
