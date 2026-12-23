@@ -48,7 +48,7 @@ function listed(lays, lay) {
 }
 
 function layout_shut(place, ir, rules, o, shut) {
-  return land_layout(place, ir, rules, { key: o.key, cell: o.cell, land: o.land, spawns: o.spawns, gate: o.gate, deep: o.deep, seed: o.seed, shut });
+  return land_layout(place, ir, rules, { key: o.key, cell: o.cell, land: o.land, spawns: o.spawns, gate: o.gate, deep: o.deep, seed: o.seed, cliffs: o.cliffs, shut });
 }
 
 // the sides with a way in, as bits

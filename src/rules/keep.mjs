@@ -41,7 +41,8 @@ let tell_count = 0;
 
 // What was true before the wait: her ease when the hold began, the rain over the place, the part of day, the plates held, and whether the
 // hold is the beat of a habit to watch. `bed` is the Loika at whose bed he stands when the hold began (-1: none; her tell playing keeps
-// it): then her events end the hold, not another creature's tell or the rain; `bed_ease` is her ease, `bed_told` 1 while her tell plays; `own` has a bit for each k of the tell list, set where that creature was in a habit of a kind's own (habit_kind): its end is not a new tell.
+// it): then her events end the hold, not another creature's tell or the rain; `bed_ease` is her ease, `bed_told` 1 while her tell plays;
+// `own` has a bit for each k of the tell list, set where that creature was in a habit of a kind's own (habit_kind): no new tell at its end.
 const before = { ease: 0, rain: 0, part: 0, plates: 0, watching: 0, tells: 0, own: 0, beats: 0, bed: -1, bed_ease: 0, bed_told: 0 };
 
 // Does the tell of creature `i` count for the hold: any in sight, or only the one whose bed line shows.
