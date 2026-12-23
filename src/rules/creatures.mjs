@@ -40,6 +40,7 @@ import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs'
 import { notice_world_new, notice_world, notice_tick, notice_heard, notice_dew } from './notice.mjs';
 import { hide_tick } from './dive.mjs';
 import { stir_step } from './stir.mjs';
+import { wild_curled } from './wild-curled.mjs';
 import { beat_try, beat_ask_new } from './beat.mjs';
 import { calm_world } from './calm.mjs';
 import { seek_start } from './seek.mjs';
@@ -87,6 +88,7 @@ export function creatures_rt_part(spent, late_dusk) {
 export function creature_rests_at_night(game, i) {
   const pl = game_here(game);
   const idle = pl.cr_st[i] === ST_IDLE && pl.cr_hab[i] === HAB_NONE && pl.cr_hide[i] === 0 && pl.cr_gone[i] === 0;
+  if (places_walking(game, i) === 1) return 0;   // on her way to her place she walks, and lies down there
   return idle && creatures_rt_part(game.spent, 0) === RT_NIGHT ? 1 : 0;
 }
 
@@ -244,7 +246,7 @@ function ease_say(game, place, i, event, moved) {
 // a random step (cr_step_random) by its kind's chance.
 function creature_wander(game, level, i) {
   const place = game_here(game);
-  if (place.cr_st[i] !== ST_IDLE || place.cr_hide[i] !== 0) return;
+  if (place.cr_st[i] !== ST_IDLE || place.cr_hide[i] !== 0 || wild_curled(game, i) === 1) return;   // one drawn curled stays where she lies
   if (dice_draw_iiis(level.cw.seed, place.cr_id[i], game.acts, 'w') >= SP_WANDER_BELOW[place.cr_sp[i]]) return;
   cr_step_random(game, level, i);
 }

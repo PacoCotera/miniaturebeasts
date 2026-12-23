@@ -3,6 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stir_step } from './stir.mjs';
+import { wild_curled } from './wild-curled.mjs';
+import { game_light_spend } from '../state/game.mjs';
 import { notice_world_new } from './notice.mjs';
 import { scene, wild } from './wild-scene.test.mjs';
 import { ST_IDLE, ST_ALERT, TILE_KEY, STIR_KEPT } from '../data/creatures.mjs';
@@ -72,4 +74,13 @@ test('a Loika who has heard him, or whose stay counts, holds her tile, and so do
   assert.equal(turns(stayed, 300, ST_IDLE, her_tile(stayed)).moved, 0);
   const off = far(1, LOIKA);
   assert.equal(turns(off, 300, ST_IDLE, her_tile(off) + 3).moved, 0);
+});
+
+test('at night a creature drawn curled takes no small step; by day the same one does', () => {
+  const day = far(1);
+  assert.ok(turns(day, 300).moved > 0, 'by day she stirs');
+  const night = far(1);
+  game_light_spend(night.g, 580);
+  assert.equal(wild_curled(night.g, night.i), 1, 'drawn curled');
+  assert.equal(turns(night, 300).moved, 0, 'and still');
 });

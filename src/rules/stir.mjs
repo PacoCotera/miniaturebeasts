@@ -17,6 +17,7 @@ import { ease_carry, ease_ear_new, ease_ear_of } from './ease.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { settle_begun } from './settle.mjs';
+import { wild_curled } from './wild-curled.mjs';
 
 // What the neighbours are judged by, made for each creature's step: the tile it keeps within one tile of, the range it would be heard in
 // (a tile it may not step into) and 1 while he walks.
@@ -46,7 +47,7 @@ function heard_him(place, i) {
 function may_stir(game, i, world) {
   const place = game_here(game);
   if (world.waiting === 1 || place.cr_hide[i] !== 0 || place.cr_st[i] !== ST_IDLE || place.cr_visit_id[i] !== NO_VISITOR) return 0;
-  if (settle_begun(game, i) === 1) return 0;
+  if (settle_begun(game, i) === 1 || wild_curled(game, i) === 1) return 0;   // one drawn curled takes no step
   if (Math.abs(place.cr_x[i] - game.x) > WINDOW_X || Math.abs(place.cr_y[i] - game.y) > WINDOW_Y) return 0;
   if (in_sight(game, place.cr_x[i], place.cr_y[i]) === 0) return 0;
   return 1 - heard_him(place, i);
