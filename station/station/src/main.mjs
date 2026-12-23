@@ -215,7 +215,7 @@ if (EMBED) window.addEventListener("message", (e) => {   // the play page's shel
     // (its storage event may come after this word)
     if (G.ready) storageChanged();
     if (m.want === true && m.companion) {
-      const c = m.companion, who = { id: c.id, name: c.name, pub: c.pub, wid: c.wid, played: c.played === true };
+      const at = m.companion, who = { id: at.id, name: at.name, pub: at.pub, wid: at.wid, played: at.played === true };
       if (meetCompanion(who)) { postCaddy(true); return; }   // not the household's Companion: it asks, and takes nothing until ✓ is held
       switchCompanion(who);   // who docked and the key it signs with (trust on first use, companions.mjs)
     }

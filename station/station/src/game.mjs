@@ -229,7 +229,7 @@ export function switchCompanion(who) {
 }
 // A Companion docked that the household is not for, and the hold that gives the household to it (takeover.mjs).
 const takeoverDeps = () => ({
-  G, UI, Snap, store: store(), key: saveKey(), save, goScreen, changed, holds, companionSave, startAgain, refreshSleeping,
+  G, UI, Snap, store: store(), key: saveKey(), save, freshSave, goScreen, changed, holds, companionSave, startAgain, refreshSleeping,
   cancelWake: () => { if (inPage()) toPage("mb-wake-cancel"); },
 });
 export const meetCompanion = (who) => Takeover.meet(takeoverDeps(), who);
@@ -239,7 +239,7 @@ export const takeOver = () => Takeover.give(takeoverDeps());
 // the key is kept as it is, read-only: nothing is written under it (G.lockedKey).
 // A save with a new world id and an empty Station.
 function freshSave(extra = {}) {
-  const wid = "w" + Date.now().toString(36);
+  const wid = extra.wid ?? "w" + Date.now().toString(36);
   return { v: S.SAVE_V, wid, ...extra, st: S.freshSt(wid, 0) };
 }
 function resetFound() {

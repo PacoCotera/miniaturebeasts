@@ -17,8 +17,8 @@ export function withLine(model, words) {
   return names.length ? fill(words.with, { ...counted(names.length), names: namesOf(names, words.more) }) : words.withNone;
 }
 
-// Who comes home: "Tita comes home now, to her own place." / several / "Your mibis are all home already." / nothing when there
-// are no mibis at all.
+// Who comes home: "Tita comes home now, to her own place.", several, "Your mibis are all home already.", or nothing when there
+// are no mibis at all in this realm.
 export function homeBlock(model, spec) {
   const words = spec.strings.lost, names = carriedNames(model), which = names.length === 1 ? "one" : "many";
   if (names.length) return { kind: "para", text: fill(words.home[which], { names: namesOf(names, spec.strings.detail.companion.more) }) };

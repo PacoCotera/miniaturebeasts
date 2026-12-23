@@ -63,7 +63,7 @@ test("the Station's game module passes the key through the dock: first seen, the
 });
 
 test("a Companion the household is not for: new, emptied, set aside; the hold moves the household and sets the old one aside", () => {
-  const st = memStore(), doc = (id) => JSON.stringify({ v: 10, wid: "w1", companionId: id, save: "text-" + id, st: { wid: "w1" } });
+  const st = memStore(), doc = (id) => JSON.stringify({ wid: "w1", companionId: id, save: "text-" + id, st: { wid: "w1" } });
   C.companionDocked(st, who(A, PUB1), { now: () => 1000 }); st.setItem(C.saveKeyOf(A), doc(A));
   const kept = { kept: true, wid: "w1" };
   assert.equal(C.meetCompanion(st, { ...who(A, PUB1), wid: "w1" }, kept), null, "the one the household is for");

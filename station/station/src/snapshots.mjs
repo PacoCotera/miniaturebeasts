@@ -279,6 +279,12 @@ function timed(host, db, run) {
   });
 }
 
+// The household moved to another Companion's key: its copies, the mirror's and the sleeping realms go with it (true when all moved).
+function moveKeyBoth(host, exclusive, done, from, to) {
+  done.delete(from); done.delete(to);
+  return eraseBoth(host, exclusive, (store) => store.moveKey(from, to));
+}
+
 export function makeSnapshots(host) {
   const db = host.db, done = new Map();
   const exclusive = oneAtATime();
@@ -297,10 +303,7 @@ export function makeSnapshots(host) {
     // a reset that erases several keys at once (the pages' own "Reset game" and "Start fresh"): the copies of every key `match` accepts go
     clearWhere: (match) => { done.clear(); return eraseBoth(host, exclusive, (store) => store.clearWhere(match)); },
     // the household moved to another Companion's key: its copies, the mirror's and the sleeping realms go with it (true when all moved)
-    moveKey: (from, to) => {
-      done.delete(from); done.delete(to);
-      return eraseBoth(host, exclusive, (store) => store.moveKey(from, to));
-    },
+    moveKey: (from, to) => moveKeyBoth(host, exclusive, done, from, to),
     // a committed sleep: the old world's copies go
     dropWorld: (key, wid) => {
       done.delete(key);

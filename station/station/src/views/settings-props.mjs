@@ -70,7 +70,8 @@ export function settingsBuild(m, spec) {
   return stepBuild(m, spec, realmFacts(m, spec)) || rowsBuild(m, spec);
 }
 // The companion row's detail.
-function companionDetail(detail, words, companion, state, model, turns) {
+function companionDetail(detail, words, ctx, model, turns) {
+  const { companion, state } = ctx;
   detail.title = words.title;
   const since = companion ? dayWords(companion.since) || words.sinceNone : "";
   const text = companion ? capLine(fill(words.facts, { name: companion.name, state, since })) : words.factsNone;
@@ -110,9 +111,9 @@ function realmDetail(detail, model, words, facts) {
 }
 // The focused row's detail.
 function rowDetail(cur, model, spec, ctx) {
-  const D = spec.strings.detail, { facts, block, companion, count, state } = ctx, detail = { key: cur, title: "", blocks: [], foot: "" };
+  const D = spec.strings.detail, { facts, block, count } = ctx, detail = { key: cur, title: "", blocks: [], foot: "" };
   if (cur === "realm") realmDetail(detail, model, D.realm, facts);
-  else if (cur === "companion") companionDetail(detail, D.companion, companion, state, model, spec.strings.lost.turns);
+  else if (cur === "companion") companionDetail(detail, D.companion, ctx, model, spec.strings.lost.turns);
   else if (cur === "copies") copiesDetail(model, spec, detail);
   else if (cur === "move") moveDetail(model, spec, detail);
   else if (cur === "sleeping") {
