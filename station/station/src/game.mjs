@@ -267,7 +267,7 @@ function claimWorld(st, wid) { if (st && st.wid == null && wid != null) st.wid =
 // A household of another world than the document's is never replaced by a fresh Station: the Station keeps showing the household it has,
 // and the document takes its world (a Companion with another world plays by itself; its mibis stay here).
 // A reset is the one way to begin again.
-const holds = (st) => !!st && Array.isArray(st.mibis) && st.mibis.length > 0;
+const holds = (st) => !!st && st.wid != null && S.kept(st);   // a household: a Station part of a realm that is more than brand new (mibis, pods, a bud, rooms, Energy)
 function keepRealm(sv, st) { sv.wid = st.wid; sv.st = st; }
 // The Station's part of a document: as stored when of its world; of another, the household it holds,
 // else (a new world on the Companion) a fresh one.
