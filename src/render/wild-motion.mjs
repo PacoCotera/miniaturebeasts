@@ -17,7 +17,7 @@ import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code, LEAN_AZKON, LEAN_TULIKO } f
 import { game_here } from '../state/game.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
 import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
-import { HAB_NONE, HAB_CALM, HAB_SHAKE, BEATS, ROW_SUN, habit_row } from '../data/habit.mjs';
+import { HAB_NONE, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, BEATS, ROW_SUN, habit_row } from '../data/habit.mjs';
 import { SUN_SLAT } from '../data/sun.mjs';
 import {
   SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO, SP_FLAGS, SPF_SUNS,
@@ -75,7 +75,7 @@ export function wild_steps(st) {
 // so no pixel jiggle is added. Without motion she holds the second alert frame and does not shake.
 
 // The beat of her dew habit that is playing now (0 to 3), or -1 while she lands or has no such habit (rules/habit.mjs).
-const dew_beat = (pl, i) => (pl.cr_sp[i] === SP_PEPLOS && pl.cr_hab[i] !== HAB_NONE ? pl.cr_hab_n[i] - pl.cr_hab_tell[i] : -1);
+const dew_beat = (pl, i) => (pl.cr_sp[i] === SP_PEPLOS && pl.cr_hab[i] === HAB_DEW ? pl.cr_hab_n[i] - pl.cr_hab_tell[i] : -1);
 export const eating_of = (pl, game, i) => pl.cr_st[i] === ST_EAT || dew_beat(pl, i) >= 0 || game.night.eat[pl.cr_id[i]] > 0;
 const alert_of = (pose, since, now) => Number(pose.motion === 0 || now - since >= WILD_ALERT_MS);
 
@@ -118,7 +118,7 @@ function drink_frame(pose, since, now) {
 // the same number as her idle frame then, would stay on the screen until the next act.
 const FLEE_STEP = 64;
 export const act_beat = (pose) => {
-  const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink, pose.flee, pose.settled);
+  const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink, pose.flee, pose.settled, pose.bounce);
   if (pose.sniff >= 0) return 8 * FLEE_STEP + pose.sniff;
   if (pose.slat >= 0) return 9 * FLEE_STEP + pose.slat;
   if (pose.flinch >= 0) return 5 * FLEE_STEP;
@@ -434,10 +434,24 @@ export function walk_frame(game, i, now, pic) {
 // WILD_SETTLED_MS, still.
 // With less motion she holds the first.
 function peplos_acts(pose, pl, i, now) {
+  if (pl.cr_hab[i] === HAB_BOUNCE) return bounce_acts(pose, pl, i);
   pose.shadow = pose.step >= 0 ? 1 : 0;   // her shadow, while she slides on her flutter frames (render/pieces.mjs)
   if (pl.cr_st[i] === ST_CURL || pose.step >= 0 || tuikis_settled(pl, i) === 0) return;
   pose.settled = pose.motion === 0 ? 0 : Math.floor(now / WILD_SETTLED_MS) % 2;
   pose.dx = 0;
+}
+
+// Her bounce's frame (her bob frames 0 to 3, art.creature_peplos_bob): landed, wings raised, for the tell and her last beat; her hop,
+// her higher hop and her hover over the grass on the first three beats. Her shadow stays on the ground while a hop lifts her.
+const BOUNCE_FRAMES = [1, 2, 3, 0];
+const BOUNCE_HIGHER = 1;        // the beat of her higher hop ("another, higher")
+const BOUNCE_HIGHER_LIFT = 2;
+function bounce_acts(pose, pl, i) {
+  const beat = pl.cr_hab_n[i] - pl.cr_hab_tell[i];
+  pose.bounce = beat < 0 ? 0 : BOUNCE_FRAMES[Math.min(beat, BEATS - 1)];
+  pose.shadow = pose.bounce > 0 ? 1 : 0;
+  pose.dx = 0;
+  pose.dy = beat === BOUNCE_HIGHER ? -BOUNCE_HIGHER_LIFT : 0;   // her higher hop is drawn two pixels up, her shadow not
 }
 
 // The pose of a kind whose habit is its own (an Untuva's, a Rupar's lying in the sun): 1 when it is drawn.
@@ -455,6 +469,7 @@ export function wild_acts(pose, game, i, since, now) {
   pose.eat = -1;
   pose.drink = -1;
   pose.settled = -1;
+  pose.bounce = -1;
   pose.shadow = 0;
   pose.lean = 0;
   pose.alert = -1;

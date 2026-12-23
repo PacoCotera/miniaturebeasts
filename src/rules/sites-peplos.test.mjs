@@ -15,7 +15,7 @@ import { scene_of, wild, step_of, GAIT_CREEP, GAIT_WALK } from './wild-scene.tes
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { TILE, APRON, T_TALL, T_REEDS } from '../data/walk.mjs';
-import { PART_FROM, PART_DAWN, PART_MIDDAY, PART_DUSK } from '../data/day.mjs';
+import { PART_FROM, PART_DAWN, PART_MIDDAY, PART_AFTERNOON, PART_DUSK } from '../data/day.mjs';
 import { PLACE_FLOWERS, PLACE_DEW, PLACE_ROOST } from '../data/round.mjs';
 import { SP_PEPLOS, SP_FLAGS, SPF_NAMED, SPF_ROUND, SPF_PLACES } from '../data/species.mjs';
 import { game_set_pos, game_set_phase, game_set_out, game_notes_reset } from '../state/game.mjs';
@@ -23,12 +23,14 @@ import { weather_band_set, weather_bank_set } from '../state/weather.mjs';
 import { night_met_add, night_sleep_of, night_sleep_clear, night_rec } from '../state/night.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
 import { MSG_HAB_BEAT, MSG_HAB_TELL, MSG_KEPT } from '../data/codes.mjs';
+import { KEEP_TELL } from '../data/ease.mjs';
 import { WORD_NOTE_NO_ROOM } from '../data/habit-words.mjs';
 import { habit_tell_line, habit_beat_line, habit_note_line } from '../ui/habit-lines.mjs';
 import { ST_HAB, ST_IDLE, MOMENT_ACT_EAT } from '../data/creatures.mjs';
 import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
 import {
-  HAB_NONE, HAB_DEW, ROW_DEW, HAB_SAMPLE, REC_KEPT, GOT_COAT, GOT_FACE, GOT_PLACE, BEATS, DEW_BIT, habit_row,
+  HAB_NONE, HAB_DEW, HAB_BOUNCE, ROW_DEW, ROW_BOUNCE, BOUNCE_BIT, HAB_SAMPLE, REC_KEPT, GOT_COAT, GOT_FACE, GOT_PLACE, BEATS, DEW_BIT,
+  habit_row,
 } from '../data/habit.mjs';
 import { ITEM_FEATHER } from '../data/hold.mjs';
 import { cheb } from './cheb.mjs';
@@ -419,4 +421,109 @@ test('with no free tile in his view she stays, and it is no fault', () => {
   tick_as(s, 2);
   assert.deepEqual([s.pl.cr_x[s.i], s.pl.cr_y[s.i]], [x, y]);
   assert.equal(moment_acts_of(s.g.moment, ID) & MOMENT_ACT_EAT, MOMENT_ACT_EAT, 'her drink was had');
+});
+
+// The Peplos's habit of bouncing about: by day at her flowers, in clear air.
+function bounce_scene() {
+  return dew_scene({ part: PART_MIDDAY });
+}
+
+// Ticks until her habit has begun (at most `max` ticks); returns its code.
+const bounce_until = (s, max = 120) => dew_until(s, max);
+
+test('at midday she lands at her flowers for her tell, bounces four beats and has bounced for the day', () => {
+  const s = bounce_scene();
+  assert.equal(bounce_until(s), HAB_BOUNCE);
+  assert.equal(night_sleep_of(s.g.night, ID) & BOUNCE_BIT, BOUNCE_BIT);
+  assert.equal(night_sleep_of(s.g.night, ID) & DEW_BIT, 0, 'it is not her dew');
+  const [fx, fy] = (() => { sites_peplos_place(s.lv, ID, PLACE_FLOWERS, AT); return [AT.x[0], AT.y[0]]; })();
+  assert.ok(cheb(s.pl.cr_x[s.i], s.pl.cr_y[s.i], fx, fy) <= 1, 'at her flowers');
+  const at = [s.pl.cr_x[s.i], s.pl.cr_y[s.i]];
+  tick_as(s, s.pl.cr_hab_tell[s.i] + BEATS - 1);
+  assert.notEqual(s.pl.cr_hab[s.i], HAB_NONE, 'three beats are not four');
+  tick_as(s, 2);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'it has played');
+  assert.deepEqual([s.pl.cr_x[s.i], s.pl.cr_y[s.i]], at, 'she lands where she bounced: she does not fly off');
+  assert.equal(moment_acts_of(s.g.moment, ID) & MOMENT_ACT_EAT, 0, 'and it is no drink');
+  tick_as(s, 60);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'once a day');
+});
+
+test('a bounce that has only ended is no new tell: the press after her last beat never says "something is starting"', () => {
+  const s = bounce_scene();
+  assert.equal(bounce_until(s), HAB_BOUNCE);
+  game_set_pos(s.g, s.pl.cr_x[s.i] - 4, s.pl.cr_y[s.i]);
+  note_take(s.g, s.lv, null, s.i);
+  const why = [];
+  for (let k = 0; k < BEATS + 3 && (k === 0 || s.pl.cr_hab[s.i] !== HAB_NONE); k++) {
+    game_notes_reset(s.g);
+    keep_still(s.g, s.lv, null, s.i);
+    const at = Array.from(s.g.note_kind.subarray(0, s.g.note_n)).indexOf(MSG_KEPT);
+    if (at >= 0) why.push(s.g.note_a[at]);
+  }
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'it has played');
+  assert.equal(why.includes(KEEP_TELL), false, 'no "something is starting" after an end');
+});
+
+test('she bounces in the afternoon too, but not at dawn, at dusk or by night', () => {
+  const pm = dew_scene({ part: PART_AFTERNOON });
+  assert.equal(bounce_until(pm), HAB_BOUNCE);
+  const dusk = dew_scene({ part: PART_DUSK });
+  tick_as(dusk, 80);
+  assert.equal(night_sleep_of(dusk.g.night, ID) & BOUNCE_BIT, 0);
+});
+
+test('rain, or a fog bank arriving at her second beat, loses the bounce, and no note is left', () => {
+  const rain = bounce_scene();
+  bounce_until(rain);
+  tick_as(rain, rain.pl.cr_hab_tell[rain.i] + 1);
+  weather_band_set(rain.g.weather, (rain.g.cell % MAP_W) - 1, 1, 0);
+  tick_as(rain, 1);
+  assert.equal(rain.pl.cr_hab[rain.i], HAB_NONE, 'lost to rain');
+  const fog = bounce_scene();
+  bounce_until(fog);
+  tick_as(fog, fog.pl.cr_hab_tell[fog.i] + 2);
+  assert.ok(fog.pl.cr_hab_n[fog.i] - fog.pl.cr_hab_tell[fog.i] >= 1, 'at her second beat');
+  weather_bank_set(fog.g.weather, { x: (fog.g.cell % MAP_W) + 0.5, y: ((fog.g.cell / MAP_W) | 0) + 0.5, dx: 0, dy: 0, at: 0 });
+  game_notes_reset(fog.g);
+  tick_as(fog, 1);
+  assert.equal(fog.pl.cr_hab[fog.i], HAB_NONE, 'lost to fog');
+  tick_as(fog, 40);
+  assert.equal(fog.pl.cr_hab[fog.i], HAB_NONE, 'it does not begin again in fog');
+  assert.ok(fog.pl.cr_calm[fog.i] >= 1, 'she settles');
+});
+
+test('a step of his that reaches her loses the bounce', () => {
+  const s = bounce_scene();
+  bounce_until(s);
+  tick_as(s, s.pl.cr_hab_tell[s.i] + 2);
+  game_set_pos(s.g, s.pl.cr_x[s.i] - 4, s.pl.cr_y[s.i]);
+  tick_as(s, 1, step_of(1, GAIT_WALK));
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE);
+  tick_as(s, 40);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'not again today');
+});
+
+test('the bounce reads as the editor wrote it, and a note at each range leaves her downy feather once', () => {
+  assert.equal(habit_row(PEPLOS, HAB_BOUNCE), ROW_BOUNCE);
+  const names = [(PEPLOS << 8) | 1];
+  assert.equal(habit_tell_line({ msg_a: 0, msg_b: ROW_BOUNCE, names, tell_away: 0 }).startsWith('she lands · her plume tips'), true);
+  assert.deepEqual([0, 1, 2, 3].map((k) => habit_beat_line({ msg_b: ROW_BOUNCE, msg_a: k })),
+    ['a hop, plume and all', 'another, higher', 'she hardly touches the grass', 'she lands, wings up']);
+  const s = bounce_scene();
+  bounce_until(s);
+  const [px, py] = [s.pl.cr_x[s.i], s.pl.cr_y[s.i]];
+  game_set_pos(s.g, px - 8, py);
+  assert.notEqual(note_take(s.g, s.lv, null, s.i), 0);
+  assert.equal(night_rec(s.g.night, ID, HAB_BOUNCE) & GOT_PLACE, GOT_PLACE);
+  game_set_pos(s.g, px - 4, py);
+  note_take(s.g, s.lv, null, s.i);
+  assert.equal(night_rec(s.g.night, ID, HAB_BOUNCE) & GOT_COAT, GOT_COAT);
+  game_set_pos(s.g, px - 1, py);
+  note_take(s.g, s.lv, null, s.i);
+  assert.equal(night_rec(s.g.night, ID, HAB_BOUNCE) & (GOT_FACE | REC_KEPT), GOT_FACE | REC_KEPT);
+  assert.equal(s.g.hold.sample_n, 1);
+  assert.equal(s.g.hold.sample_item[0], ITEM_FEATHER);
+  note_take(s.g, s.lv, null, s.i);
+  assert.equal(s.g.hold.sample_n, 1, 'one wisp only');
 });

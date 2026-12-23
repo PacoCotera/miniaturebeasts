@@ -15,7 +15,7 @@ import { CR_MAX, ST_TELLS } from '../data/creatures.mjs';
 import {
   KEEP_MAX, KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART, KEEP_WARN, KEEP_PLATE, KEEP_BEAT, KEEP_RESTING, KEEP_SHOWN, OFFER_NONE,
 } from '../data/ease.mjs';
-import { HAB_NONE, BEATS, habit_kind } from '../data/habit.mjs';
+import { HAB_NONE, HAB_DEW, BEATS, habit_kind } from '../data/habit.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SP_PEPLOS } from '../data/species.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { game_here, game_note_add, game_press_start } from '../state/game.mjs';
@@ -41,8 +41,8 @@ let tell_count = 0;
 
 // What was true before the wait: her ease when the hold began, the rain over the place, the part of day, the plates held, and whether the
 // hold is the beat of a habit to watch. `bed` is the Loika at whose bed he stands when the hold began (-1: none; her tell playing keeps
-// it): then her events end the hold, not another creature's tell or the rain; `bed_ease` is her ease, `bed_told` 1 while her tell plays.
-const before = { ease: 0, rain: 0, part: 0, plates: 0, watching: 0, tells: 0, beats: 0, bed: -1, bed_ease: 0, bed_told: 0 };
+// it): then her events end the hold, not another creature's tell or the rain; `bed_ease` is her ease, `bed_told` 1 while her tell plays; `own` has a bit for each k of the tell list, set where that creature was in a habit of a kind's own (habit_kind): its end is not a new tell.
+const before = { ease: 0, rain: 0, part: 0, plates: 0, watching: 0, tells: 0, own: 0, beats: 0, bed: -1, bed_ease: 0, bed_told: 0 };
 
 // Does the tell of creature `i` count for the hold: any in sight, or only the one whose bed line shows.
 function tell_counts(game, place, i) {
@@ -59,22 +59,38 @@ function slot_of(place, id) {
 function tells_take(game) {
   const place = game_here(game);
   tell_count = 0;
+  before.own = 0;
   for (let i = 0; i < place.cr_n; i++) {
     if (!tell_counts(game, place, i)) continue;
     tell_ids[tell_count] = place.cr_id[i];
+    if (habit_kind(place.cr_sp[i]) === 1 && place.cr_hab[i] !== HAB_NONE) before.own |= 1 << tell_count;
     tell_count += 1;
   }
 }
 
+// Is the creature `id` among those in a tell before the wait (-1 when not), by its place in that list.
+function tell_before_at(id) {
+  for (let k = 0; k < tell_count; k++) if (tell_ids[k] === id) return k;
+  return -1;
+}
+
+// Does the creature `id` count for the hold now.
+function tell_now(game, place, id) {
+  for (let i = 0; i < place.cr_n; i++) if (place.cr_id[i] === id && tell_counts(game, place, i)) return 1;
+  return 0;
+}
+
+// A tell is new: a creature is in one that was not before, or one that was is gone (a Loika's). A kind's own habit that has only ended
+// is not a new tell (nothing is starting): it never stops a hold nor gives its line.
 function tells_changed(game) {
   const place = game_here(game);
-  let at = 0;
   for (let i = 0; i < place.cr_n; i++) {
-    if (!tell_counts(game, place, i)) continue;
-    if (at >= tell_count || tell_ids[at] !== place.cr_id[i]) return 1;
-    at += 1;
+    if (tell_counts(game, place, i) && tell_before_at(place.cr_id[i]) < 0) return 1;
   }
-  return at !== tell_count ? 1 : 0;
+  for (let k = 0; k < tell_count; k++) {
+    if (((before.own >> k) & 1) === 0 && tell_now(game, place, tell_ids[k]) === 0) return 1;
+  }
+  return 0;
 }
 
 // Does it rain over the place's column (never in a cave).
@@ -266,7 +282,7 @@ export function keep_offer(game, lv, places, i) {
 
 // Has the Peplos flown on the last beat of her dew: her habit ends one action later, but it is no longer one she plays.
 function peplos_flown(place, i) {
-  return place.cr_sp[i] === SP_PEPLOS && place.cr_hab[i] !== HAB_NONE && place.cr_hab_n[i] - place.cr_hab_tell[i] >= BEATS - 1 ? 1 : 0;
+  return place.cr_sp[i] === SP_PEPLOS && place.cr_hab[i] === HAB_DEW && place.cr_hab_n[i] - place.cr_hab_tell[i] >= BEATS - 1 ? 1 : 0;
 }
 
 // A note is written first when she keeps a routine (an Untuva, a Tuikis or a Peplos: only while her habit plays), is not hiding, the
