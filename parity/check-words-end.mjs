@@ -34,8 +34,7 @@ check.same('goal, dock', [FIRST_TEXT.goal.dock, FIRST_TEXT.goal.dockFinds, FIRST
   [END.WORD_GOAL_DOCK, END.WORD_GOAL_DOCK_FINDS, END.WORD_TEACH_DOCK]);
 check.same('line: next, menu, open, close', [LINE_OK.next, LINE_BACK.menu, LINE_OK.open(''), LINE_BACK.close],
   [END.WORD_NEXT, END.WORD_MENU, END.WORD_OPEN, END.WORD_CLOSE]);
-check.same('menu: title, new world', [TITLE_TEXT.menu, LINE_OK.newWorld, LINE_OK.newWorldKeep, PRESS_TEXT.newWorld(null)],
-  [END.WORD_MENU_TITLE, END.WORD_NEW_WORLD, END.WORD_NEW_WORLD_KEEP, END.WORD_NEW_WORLD_NOTE]);
+check.same('menu: title', TITLE_TEXT.menu, END.WORD_MENU_TITLE);
 check.same('sealed: empty crate', FIRST_TEXT.empty.crate, END.WORD_EMPTY_CRATE);
 // drawSealed builds "One pod lies where it broke." from numWord, ' pod', ' lies' or 's lie' and ' where it broke.'.
 check.same('broke: pods', [' pod lies where it broke.', ' pods lie where it broke.'], END.WORD_BROKE_PODS);

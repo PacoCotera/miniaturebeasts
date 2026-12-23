@@ -1,11 +1,11 @@
 // One press by screen, kept out of main.mjs: the key is already an action, and whichever screen is open takes it (the Probe or her page,
 // the menu, Riding, the Log, the Case from End expedition, the Case, the field). main.mjs does what comes before (the wait, a card, a held
 // place) and after (effects, the card of the clock, the save and the redraw).
-import { ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_WAIT, ACT_REST, MSG_NEW_WORLD } from './data/codes.mjs';
+import { ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_WAIT, ACT_REST } from './data/codes.mjs';
 import {
-  PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WORLD, ROW_WAIT, ROW_STAY,
+  PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WAIT, ROW_STAY,
 } from './data/end.mjs';
-import { game_msg_clear, game_set_msg, game_events_clear } from './state/game.mjs';
+import { game_msg_clear } from './state/game.mjs';
 import { expedition_press, expedition_next } from './rules/expedition.mjs';
 import { her_page_screen } from './rules/her-screen.mjs';
 import { keep_wait_row } from './rules/keep.mjs';
@@ -18,8 +18,7 @@ import { cargo_open, cargo_open_end, cargo_close, cargo_key, CASE_LOG, CASE_RIDI
 import { log_open, log_close, log_key, log_her, LOG_BACK, LOG_CASE, LOG_HER } from './ui/log.mjs';
 import { tab_at, FACE_LOG, FACE_CASE, FACE_RIDING } from './ui/case-tabs.mjs';
 import { riding_open,riding_close, riding_key, RIDING_BACK, RIDING_CASE } from './ui/riding.mjs';
-import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_armed, menu_arm, menu_wait_set } from './ui/menu.mjs';
-import { NW_ARMED, new_world_after, new_world_go } from './rules/new-world.mjs';
+import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_wait_set } from './ui/menu.mjs';
 import { haunt_card_open, haunt_card_key } from './ui/haunt-card.mjs';
 import { watch_or_press, watch_press } from './main-watch.mjs';
 import {
@@ -39,28 +38,14 @@ import {
 import { platform_now, platform_reduced_motion } from './platform/browser.mjs';
 import { end_seals } from './state/hold.mjs';
 
-// What a screen's press asks of the page besides drawing: nothing, or a new world (the sealed menu's second ✓ on New world), which the page
-// makes (main.mjs) because it reads the places of a new seed.
-export const PRESS_DONE = 0;
-export const PRESS_NEW_WORLD = 1;
-
 // The menu's keys: the row on the check button is done, back shuts it. End expedition works where the expedition was set out from; away
-// from it the message says where the start lies and the menu stays open. New world takes two ✓: the first says what changes.
+// from it the message says where the start lies and the menu stays open.
 function menu_press(game, held, action) {
-  if (action === ACT_BACK || action === ACT_CASE) { menu_shut(game); return PRESS_DONE; }
-  if (action === ACT_REST) { menu_waited(game, held, action); return PRESS_DONE; }   // the rest at camp goes on under the open menu
+  if (action === ACT_BACK || action === ACT_CASE) { menu_shut(game); return; }
+  if (action === ACT_REST) { menu_waited(game, held, action); return; }   // the rest at camp goes on under the open menu
   const row = menu_key(action, action === ACT_CONFIRM);
-  world_arm_after(game, row, action);
-  if (row === ROW_WORLD) return world_press(game);
   if (ROW_ACTS[row] !== undefined) ROW_ACTS[row](game, held);
   else if (ROW_OPENS[row] !== undefined) { menu_shut(game); ROW_OPENS[row](game, held); }
-  return PRESS_DONE;
-}
-
-// New world is armed by ✓ on its row and disarmed by any other key; the message that said what it changes goes with the arm.
-function world_arm_after(game, row, action) {
-  menu_arm(new_world_after(menu_armed(), action === ACT_CONFIRM ? 1 : 0, row === ROW_WORLD ? 1 : 0));
-  if (menu_armed() === 0 && game.msg_kind === MSG_NEW_WORLD) game_msg_clear(game);
 }
 
 // The menu opens with her page's row when a Loika met is in sight and with the Wait row the place's rules give (keep_wait_row).
@@ -94,15 +79,6 @@ ROW_OPENS[ROW_HER] = () => faces_her_open(menu_her());
 ROW_OPENS[ROW_MAP] = (game) => map_open(game);
 ROW_OPENS[ROW_NEXT] = (game, held) => expedition_next(game, held);
 ROW_OPENS[ROW_RIDING] = () => riding_open();
-
-function world_press(game) {
-  const go = new_world_go(menu_armed());
-  menu_arm(NW_ARMED);
-  if (go === 1) { menu_shut(game); return PRESS_NEW_WORLD; }
-  game_events_clear(game);
-  game_set_msg(game, MSG_NEW_WORLD, 0, 0);
-  return PRESS_DONE;
-}
 
 function menu_shut(game) {
   menu_close();
@@ -239,7 +215,7 @@ export function screen_press(game, held, realm, action) {
   switch (screen_up()) {
     case SCREEN_FACES: faces_pressed(game, realm, action); break;
     case SCREEN_MAP: map_press(game, held, action); break;
-    case SCREEN_MENU: return menu_press(game, held, action);
+    case SCREEN_MENU: menu_press(game, held, action); break;
     case SCREEN_RIDING: riding_press(action); break;
     case SCREEN_LOG: log_press(game, action); break;
     case SCREEN_HAUNT: haunt_card_key(game, action); break;
@@ -248,5 +224,4 @@ export function screen_press(game, held, realm, action) {
     case SCREEN_CASE: case_press(game, action); break;
     default: field_press(game, held, action);
   }
-  return PRESS_DONE;
 }

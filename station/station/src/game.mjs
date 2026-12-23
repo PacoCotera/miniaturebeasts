@@ -264,9 +264,21 @@ function storedNewer() {
 // A Station made before any Companion had a world (wid null) belongs to the world the Companion starts first:
 // it takes the id and keeps its household and its one first pod.
 function claimWorld(st, wid) { if (st && st.wid == null && wid != null) st.wid = wid; return st; }
+// A household of another world than the document's is never replaced by a fresh Station: the Station keeps showing the household it has,
+// and the document takes its world (a Companion with another world plays by itself; its mibis stay here).
+// A reset is the one way to begin again.
+// a household: a Station part of a realm that is more than brand new (mibis, pods, a bud, rooms, Energy)
+const holds = (st) => !!st && st.wid != null && S.kept(st);
+function keepRealm(sv, st) { sv.wid = st.wid; sv.st = st; }
+// The Station's part of a document: as stored when of its world; of another, the household it holds,
+// else (a new world on the Companion) a fresh one.
+function partFor(sv) {
+  if (claimWorld(sv.st, sv.wid) && sv.st.wid === sv.wid) return sv.st;
+  if (holds(sv.st) && sv.st.wid != null) { keepRealm(sv, sv.st); return sv.st; }
+  return S.freshSt(sv.wid, sv.turn || 0);
+}
 function adopt(sv) {
-  // a new world on the Companion: a fresh Station
-  if (!claimWorld(sv.st, sv.wid) || sv.st.wid !== sv.wid) sv.st = S.freshSt(sv.wid, sv.turn || 0);
+  sv.st = partFor(sv);
   const migrated = sv.st.schema !== S.ST_SCHEMA;
   sv.st = S.normalize(S.migrate(sv.st, Date.now(), sv));
   G.sv = sv; G.st = sv.st;
@@ -292,6 +304,15 @@ export function load() {
 }
 // Whether a save can be written at all, asked once at boot: a blocked or full store sets G.saveFailed (the notice line) before the first dock; a working one leaves it as it is.
 export function probeStorage() { try { const k = saveKey() + ":probe"; localStorage.setItem(k, "1"); localStorage.removeItem(k); } catch { G.saveFailed = true; changed(); } }
+// The stored save is the document we write into: of our world, as it is; of another, the part it has (a fresh Station when it has none),
+// unless it has none and ours holds a household (a reset's own save starts fresh).
+function meetStored(cur) {
+  claimWorld(G.st, cur.wid);
+  G.sv = cur;
+  if (cur.wid === G.st.wid) return;
+  // a document with its own Station part is a real realm: take it
+  if (holds(G.st) && !cur.resetFrom && !cur.st) keepRealm(G.sv, G.st); else G.st = S.normalize(partFor(cur));
+}
 // Re-read before writing and keep the Companion's part as stored; only `st` is ours.
 export function save() {
   if (G.resetting) return;
@@ -299,9 +320,7 @@ export function save() {
   tendSitting();   // a moment earned by this change is paid before it is written
   try {
     const cur = readStored();
-    if (cur) claimWorld(G.st, cur.wid);
-    if (cur && cur.wid === G.st.wid) G.sv = cur;
-    else if (cur && cur.wid !== G.st.wid) { G.sv = cur; G.st = S.freshSt(cur.wid, cur.turn || 0); }
+    if (cur) meetStored(cur);
     G.sv.st = G.st; S.normalize(G.st); S.trimCarryReqs(G.st, G.sv); G.st.at = Date.now();
     const before = localStorage.getItem(saveKey());
     localStorage.setItem(saveKey(), JSON.stringify(G.sv)); G.saveFailed = false;
@@ -309,11 +328,14 @@ export function save() {
   } catch { G.saveFailed = true; /* storage full, blocked or private: keep playing in memory; the page says so until a save works again (views/words.mjs NOTICE_WORDS.saveFailed) */ }
   changed();
 }
+// The Companion's world is not ours and the document has no Station part of its own: ours stays (a reset's save is no such thing).
+const companionElsewhere = (cur) => cur.wid !== G.st.wid && holds(G.st) && !cur.st && !cur.resetFrom;
 // The other page wrote the save: take its part, keep ours. A new world or a reset starts a fresh Station.
 export function storageChanged() {
   const cur = readStored();
   if (!cur) { G.sv = { v: S.SAVE_V, wid: null, st: S.freshSt(null, 0) }; G.st = G.sv.st; UI.lib.pending = null; goScreen("home"); changed(); return; }   // a new world drops the Library's visit note unrecorded
   claimWorld(G.st, cur.wid);
+  if (companionElsewhere(cur)) { keepRealm(cur, G.st); G.sv = cur; save(); return; }   // the household stays
   if (cur.wid !== G.st.wid) { adopt(cur); UI.lib.pending = null; goScreen("home"); save(); return; }
   const mine = G.st; G.sv = cur; G.sv.st = mine;
   const mh = S.docked(mine) ? T.mergeHome(mine, cur) : null; if (mh) noteArrived(mh.back);
