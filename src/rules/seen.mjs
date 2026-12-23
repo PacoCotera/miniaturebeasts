@@ -185,6 +185,13 @@ export function seen_next_door(game, lv, x, y) {
   return (game.place[beside].seen[ny] >>> nx) & 1;
 }
 
+// The first row at or under top of column x that is not steep.
+function seen_steep_end(steep, width, height, x, top) {
+  let end = top;
+  while (end < height && steep[end * width + x] !== 0) end++;
+  return end;
+}
+
 // The rock rows of a wall as the picture reads their veil: each column's run of rock tiles under a raised lip, with ground below it, shares
 // one answer, under the veil only when both the lip tile above the run and the ground tile at its foot are. far is the fill of
 // seen_far_fill (mw numbers a row, EDGE_M tiles round the place). A dug way is cut in the wall, so it stands in it too.
@@ -194,8 +201,7 @@ function seen_walls_fill(game, lv, far) {
     if (steep[i] === 0 || steep[i - width] !== 0 || raised[i - width] !== 1) continue;
     const x = i % width;
     const top = (i / width) | 0;
-    let end = top;
-    while (end < height && steep[end * width + x] !== 0) end++;
+    const end = seen_steep_end(steep, width, height, x, top);
     if (end === height) continue;
     const veiled = (seen_is_seen(game, lv, x, top - 1) | seen_is_seen(game, lv, x, end)) ^ 1;
     for (let y = top; y < end; y++) far[(y + EDGE_M) * (width + 2 * EDGE_M) + x + EDGE_M] = veiled;
@@ -215,6 +221,13 @@ function seen_hole_shut(far, base, from, to) {
   for (let x = first; x < last; x++) far[base + x] = 0;
 }
 
+// The first column at or after x of the row starting at base that is not steep.
+function seen_steep_row_end(steep, base, width, x) {
+  let end = x;
+  while (end < width && steep[base + end] !== 0) end++;
+  return end;
+}
+
 // A face is a run of steep tiles along one row; far as in seen_walls_fill.
 function seen_walls_close(lv, far) {
   const { width, height, steep } = lv.grid;
@@ -222,8 +235,7 @@ function seen_walls_close(lv, far) {
   for (let y = 0; y < height; y++) {
     let x = 0;
     while (x < width) {
-      let end = x;
-      while (end < width && steep[y * width + end] !== 0) end++;
+      const end = seen_steep_row_end(steep, y * width, width, x);
       if (end > x) seen_hole_shut(far, (y + EDGE_M) * mw + EDGE_M, x, end);
       x = end + 1;
     }
