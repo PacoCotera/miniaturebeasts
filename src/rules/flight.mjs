@@ -81,16 +81,14 @@ export function flight_act(game, level, i) {
   else game_cr_state(game, i, ST_FLEE, place.cr_t[i] - 1);
 }
 
-// How far a Peplos's own flutter goes at the last beat of her dew: two or three tiles.
+// The offsets of a Peplos's own flutter at the last beat of her dew: two or three tiles from where she stands.
 const FLUTTER_OFF_MIN = 2;
 const FLUTTER_OFF_MAX = 3;
-
-// Can she flutter to tile (x, y): two or three tiles from where she stands, in his view, free to stand on.
-function flutter_reaches(game, level, i, x, y) {
-  const place = game_here(game);
-  const far = cheb(place.cr_x[i], place.cr_y[i], x, y);
-  if (far < FLUTTER_OFF_MIN || far > FLUTTER_OFF_MAX || Math.abs(x - game.x) > WINDOW_X || Math.abs(y - game.y) > WINDOW_Y) return 0;
-  return cr_can_stand(game, level, i, x, y);
+const FLUTTER_OFFSETS = [];
+for (let dy = -FLUTTER_OFF_MAX; dy <= FLUTTER_OFF_MAX; dy++) {
+  for (let dx = -FLUTTER_OFF_MAX; dx <= FLUTTER_OFF_MAX; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) >= FLUTTER_OFF_MIN) FLUTTER_OFFSETS.push([dx, dy]);
+  }
 }
 
 // A Peplos's flutter off at the last beat of her dew: her own flight of two or three tiles to a free tile of her place that is further from
@@ -101,16 +99,11 @@ export function flutter_off(game, level, i) {
   const x0 = place.cr_x[i];
   const y0 = place.cr_y[i];
   let best = away_key(x0, y0, game.x, game.y);
-  let to_x = x0;
-  let to_y = y0;
-  for (let dy = -FLUTTER_OFF_MAX; dy <= FLUTTER_OFF_MAX; dy++) {
-    for (let dx = -FLUTTER_OFF_MAX; dx <= FLUTTER_OFF_MAX; dx++) {
-      const x = x0 + dx;
-      const y = y0 + dy;
-      const key = away_key(x, y, game.x, game.y);
-      if (key > best && flutter_reaches(game, level, i, x, y) === 1) { best = key; to_x = x; to_y = y; }
-    }
+  let to = null;
+  for (const [dx, dy] of FLUTTER_OFFSETS) {
+    const key = away_key(x0 + dx, y0 + dy, game.x, game.y);
+    const in_view = Math.abs(x0 + dx - game.x) <= WINDOW_X && Math.abs(y0 + dy - game.y) <= WINDOW_Y;
+    if (key > best && in_view && cr_can_stand(game, level, i, x0 + dx, y0 + dy) === 1) { best = key; to = [dx, dy]; }
   }
-  if (to_x === x0 && to_y === y0) return;
-  game_cr_slide(game, i, to_x, to_y, Math.sign(to_x - x0));
+  if (to !== null) game_cr_slide(game, i, x0 + to[0], y0 + to[1], Math.sign(to[0]));
 }
