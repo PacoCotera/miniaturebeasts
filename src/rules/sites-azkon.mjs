@@ -8,8 +8,7 @@
 // nearer ones to her day rock first. Reads the level; writes only `out`.
 import { PLACE_AZKON_FRUIT, PLACE_AZKON_ROCK, PLACE_AZKON_SHELTER, PLACE_DEN } from '../data/round.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
-import { sites_field, SITE_FIELD } from './sites.mjs';
-import { stands, sites_quiet, sites_outcrop_nth } from './sites-rupar.mjs';
+import { stands, sites_quiet, sites_outcrop_nth, sites_walk_field } from './sites-rupar.mjs';
 
 const FALL_BACK = [
   [PLACE_AZKON_FRUIT, PLACE_AZKON_ROCK, PLACE_AZKON_SHELTER],
@@ -19,9 +18,7 @@ const FALL_BACK = [
 
 // The tiles under rock she can stand on and reach by a walk from the place's sites: the `pick`th lands in `out`; returns how many there are.
 function shelter_nth(level, pick, out) {
-  const sites = level.cw.sites;
-  const walk = SITE_FIELD;
-  if (sites.count > 0) sites_field(level, sites.x[0], sites.y[0], null, walk); else walk.fill(0);
+  const walk = sites_walk_field(level);
   const grid = level.grid;
   let seen = 0;
   for (let at = 0; at < grid.width * grid.height; at++) {

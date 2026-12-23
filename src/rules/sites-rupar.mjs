@@ -8,7 +8,7 @@ import {
   PLACE_FRUIT, PLACE_SUN, PLACE_DEN, PLACE_BANK, FACE_ROWS, BANK_RUN_MIN, BANK_SITES_MAX,
 } from '../data/round.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
-import { sites_open, sites_rock, stones_site } from './sites.mjs';
+import { sites_open, sites_rock, stones_site, sites_field, SITE_FIELD } from './sites.mjs';
 import { stand_ground } from './stand.mjs';
 
 const NO_PLACE = -1;
@@ -206,4 +206,12 @@ export function sites_outcrop_nth(level, pick, out) {
     if (seen++ === pick) { out.x[0] = sites.x[site]; out.y[0] = sites.y[site]; }
   }
   return seen;
+}
+
+// The walking distance from the place's first site to every tile (-1 for none), into a table the caller reads at once: a tile is reached by
+// a walk from the place's sites when it is not -1; where the place has no site, every tile is (0).
+export function sites_walk_field(level) {
+  const sites = level.cw.sites;
+  if (sites.count > 0) sites_field(level, sites.x[0], sites.y[0], null, SITE_FIELD); else SITE_FIELD.fill(0);
+  return SITE_FIELD;
 }
