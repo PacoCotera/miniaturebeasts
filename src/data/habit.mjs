@@ -28,8 +28,8 @@ const HAB_ROW_PEPLOS = [HAB_NONE, ROW_DEW, HAB_NONE, HAB_NONE];
 // The row of habit code `hab` of a creature of kind `sp`.
 export const habit_row = (sp, hab) => (sp === SP_UNTUVA ? HAB_ROW_UNTUVA[hab] : sp === SP_TUIKIS ? HAB_ROW_TUIKIS[hab]
   : sp === SP_PEPLOS ? HAB_ROW_PEPLOS[hab] : hab);
-// Does a kind of this number play a habit of its own that he notes (the Untuva's trundle, the Tuikis's glow, the Peplos's dew)?
-// The Loika's are the routine's.
+// Does this kind play a habit of its own that he notes (the Untuva's trundle, the Tuikis's glow, the Peplos's dew)?
+// A Loika's habits are her routine's.
 export const habit_kind = (sp) => (sp === SP_UNTUVA || sp === SP_TUIKIS || sp === SP_PEPLOS ? 1 : 0);
 // By habit row: the habit shows where she goes to a far note at dusk too (clear air), not only by day. Only the glow does: her light is
 // seen from far when the day's is not (rules/note.mjs note_place_seen).

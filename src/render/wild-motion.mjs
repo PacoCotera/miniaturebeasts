@@ -412,6 +412,9 @@ function peplos_acts(pose, pl, i, now) {
   pose.dx = 0;
 }
 
+// She drinks in her own frames, but not while she flutters off at the last beat of her dew.
+const drinks_now = (pose, pl, i) => drinking_of(pl, i) && !(pose.step >= 0 && dew_beat(pl, i) >= BEATS - 1);
+
 // Sets pose.eat, pose.alert and pose.shake (and takes the jiggle away from a shake) of creature i, whose pose.game, pose.frame and
 // pose.motion and pose.eat_at (when she began to eat) are set; `since` is when she became alert (-1 when she is not).
 export function wild_acts(pose, game, i, since, now) {
@@ -432,8 +435,7 @@ export function wild_acts(pose, game, i, since, now) {
   const sp = pl.cr_sp[i];
   if (pose.game !== 1 || !WILD_ACT_SPECIES.includes(sp)) return;
   if (untuva_pose(pose, sp, now) === 1) return;
-  // she drinks, but not while she flutters off at the last beat
-  if (drinking_of(pl, i) && !(pose.step >= 0 && dew_beat(pl, i) >= BEATS - 1)) drink_frame(pose, pose.eat_at, now);
+  if (drinks_now(pose, pl, i)) drink_frame(pose, pose.eat_at, now);
   else if (sp === SP_PEPLOS) peplos_acts(pose, pl, i, now);   // she drinks and settles; she eats nothing, and flees by flutter (below)
   else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now, eating_of(pl, game, i));
   else if (pl.cr_st[i] === ST_FLEE) flee_pose(pose, sp, now);

@@ -166,8 +166,7 @@ function habit_end(game, i, state) {
   const pl = game_here(game);
   game_told_put(game, pl.cr_id[i], 0);
   if (habit_kind(pl.cr_sp[i]) === 1) {
-    // her day's record (night.sleep) is the stops she trundled for, her glow or her dew, set when each began
-    // (rules/trundle.mjs, glow.mjs, dew_start below)
+    // her day's record (night.sleep) is the stops she trundled for, her glow or her dew, set when each began (trundle, glow, dew_start)
   } else if (pl.cr_hab[i] === HAB_SHAKE) {
     night_shake_set(game.night, pl.cr_id[i], state);
     game_cr_wet(game, i, 0);

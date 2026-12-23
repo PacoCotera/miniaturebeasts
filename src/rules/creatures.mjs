@@ -322,8 +322,7 @@ function creature_trundle(game, level, i, rt) {
   return beat === TRUNDLE_NOT ? 0 : 1;
 }
 
-// The action of a named Peplos whose habit has it (dew_act, rules/habit.mjs): a step of his that reaches her loses the habit before it
-// plays, and she looks up as any other does. Returns 1 when her habit has the action.
+// A named Peplos's habit (dew_act): a step of his that reaches her loses it before it plays, and she looks up.
 function creature_dew(game, level, i, rt) {
   if (game_here(game).cr_hab[i] !== HAB_NONE && notice_threat(game, i, WORLD) === 1) habit_lose(game, i);
   return dew_act(game, level, i, rt, WORLD);

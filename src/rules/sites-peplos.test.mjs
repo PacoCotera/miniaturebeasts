@@ -1,6 +1,6 @@
 // Unit tests of the Peplos's day: her three places by the part of day (sites-peplos.mjs, round.mjs, creatures.mjs creature_places),
-// that two of a herd never wait for one tile, and her habit of finding dew (rules/habit.mjs dew_act) with the long grass that hides him
-// a tile.
+// that two of a herd never wait for one tile, and her habit of finding dew (rules/habit.mjs dew_act) with the long grass that hides him a
+// tile from her.
 // Run: node --test src/rules/sites-peplos.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
