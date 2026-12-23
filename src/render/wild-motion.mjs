@@ -19,7 +19,9 @@ import { game_here } from '../state/game.mjs';
 import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
 import { HAB_NONE, HAB_CALM, HAB_SHAKE, BEATS, ROW_SUN, habit_row } from '../data/habit.mjs';
 import { SUN_SLAT } from '../data/sun.mjs';
-import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO, SP_FLAGS, SPF_SUNS } from '../data/species.mjs';
+import {
+  SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO, SP_FLAGS, SPF_SUNS,
+} from '../data/species.mjs';
 import { slide_ms, FOOT_WALKS, WICKLE_GRASS_DROP, WICKLE_HIDE_DROP } from './foot-walk.mjs';
 
 export const MOTION_STILL = 0;

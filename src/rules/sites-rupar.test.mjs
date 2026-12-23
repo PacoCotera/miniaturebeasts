@@ -20,7 +20,11 @@ import { HAB_NONE, HAB_SUN, ROW_SUN, BEATS } from '../data/habit.mjs';
 import { SUN_DAY_BIT } from '../data/sun.mjs';
 import { habit_tell_line, habit_beat_line, habit_note_line } from '../ui/habit-lines.mjs';
 import { note_take } from './note.mjs';
-import { game_set_pos } from '../state/game.mjs';
+import { game_set_pos, game_notes_reset } from '../state/game.mjs';
+import { keep_still } from './keep.mjs';
+import { her_foot } from '../main-scene.mjs';
+import { PHASE_PLACE } from '../data/expedition.mjs';
+import { MSG_HAB_BEAT } from '../data/codes.mjs';
 import { fruit_add } from '../state/fruit.mjs';
 import { cheb } from './cheb.mjs';
 import { walk_check } from '../state/edge.mjs';
@@ -35,10 +39,11 @@ const OUTCROP = [20, 3];
 const LIP = 3;          // the lip row of the face; its rock rows are 4 to 6 and its foot row 7
 const FOOT = LIP + FACE_ROWS + 1;
 const ID = 50;
+const NAME = (7 << 8) | 1;   // her name's number: the Rupar's kind and a first name
 
 // A 24 x 14 place, open ground with a wall of face across x 4 to 4 + `face` - 1 (rock rows 4 to 6 under a raised lip row 3 and row 2). The
-// bush, the sunning site and the outcrop come when asked. A Rupar (id 50) stands at (14, 8).
-function day_scene({ bush = 1, sun = 1, face = 8, outcrop = 0 } = {}) {
+// bush, the sunning site and the outcrop come when asked. A Rupar (id 50), named unless `named` is 0, stands at (14, 8).
+function day_scene({ bush = 1, sun = 1, face = 8, outcrop = 0, named = 1 } = {}) {
   const p = place_hand(24, 14);
   p.clear.fill(1);
   for (let x = 0; x < p.width; x++) for (let y = 0; y <= LIP; y++) p.raised[y * p.width + x] = 1;
@@ -59,6 +64,7 @@ function day_scene({ bush = 1, sun = 1, face = 8, outcrop = 0 } = {}) {
   s.g.roster.count = 1;
   s.g.roster.id[0] = ID;
   game_set_pos(s.g, 1, 12);
+  if (named === 1) night_met_add(s.g.night, ID, NAME);
   return { ...s, i: wild(s, { id: ID, sp: 7, x: 14, y: 8 }) };
 }
 
@@ -356,6 +362,47 @@ test('a strike near her at the third beat sends her off: the habit is lost, and 
   assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'no second try that day');
 });
 
+test('an unnamed Rupar neither lies down to the sun nor uses up her day; named, she does', () => {
+  const s = day_scene({ face: 0, named: 0 });
+  s.g.spent = PART_FROM[PART_MIDDAY] + 100;
+  assert.equal(until_sun(s, 60), HAB_NONE, 'no habit unnamed');
+  assert.equal(night_sleep_of(s.g.night, ID) & SUN_DAY_BIT, 0, 'her day is not used up');
+  night_met_add(s.g.night, ID, NAME);
+  assert.equal(until_sun(s, 30), HAB_SUN, 'named, the same day she plays it');
+});
+
+test('a beat names the Rupar it is about, and the box follows her, not the first one playing', () => {
+  const s = day_scene({ face: 0 });
+  const other = ID + 1;
+  s.g.roster.count = 2;
+  s.g.roster.id[1] = other;
+  const j = wild(s, { id: other, sp: 7, x: 10, y: 3 });   // above the first, so she comes first in the list of one playing the row
+  s.pl.cr_hab[j] = HAB_SUN;
+  s.pl.cr_hab[s.i] = HAB_SUN;
+  s.pl.cr_y[s.i] = 7;
+  s.g.phase = PHASE_PLACE;
+  s.g.cam = { x: 0, y: 0 };
+  const beat = (id) => ({ msg_kind: MSG_HAB_BEAT, msg_a: 1 | ((id + 1) << 3), msg_b: ROW_SUN });
+  const lower = her_foot({ game: s.g }, beat(ID));
+  const higher = her_foot({ game: s.g }, beat(other));
+  assert.ok(lower > higher && higher > 0, 'each beat finds its own Rupar: ' + lower + ' and ' + higher);
+  assert.equal(habit_beat_line(beat(ID)), 'she holds them there', 'the id above the beat does not change its words');
+});
+
+test('one Keep still press ends at a beat of her slats in his sight, as it does for the other kinds', () => {
+  const s = day_scene({ face: 0 });
+  s.g.spent = PART_FROM[PART_MIDDAY] + 100;
+  until_sun(s);
+  game_set_pos(s.g, SUN[0] - 4, SUN[1]);
+  tick(s, s.pl.cr_hab_tell[s.i]);
+  note_take(s.g, s.lv, null, s.i);
+  game_notes_reset(s.g);
+  const [from, beats] = [s.g.spent, s.g.beats_made];
+  keep_still(s.g, s.lv, null, s.i);
+  assert.ok(s.g.spent - from <= 3, 'the beat ended the press: ' + (s.g.spent - from));
+  assert.equal(s.g.beats_made, beats + 1, 'one beat was shown');
+});
+
 test('two of a herd who draw the same sunning spot: the second stands on a tile beside it, by her id', () => {
   const s = day_scene({ face: 0 });
   const other = ID + 1;
@@ -374,8 +421,7 @@ test('two of a herd who draw the same sunning spot: the second stands on a tile 
 test('her words: the tell and the four beats, the card, a far note says where in the sun, a near note leaves no keepsake', () => {
   const s = day_scene({ face: 0 });
   const names = new Uint16Array(256);
-  names[ID] = (7 << 8) | 1;
-  night_met_add(s.g.night, ID, names[ID]);
+  names[ID] = NAME;
   s.g.spent = PART_FROM[PART_MIDDAY] + 100;
   until_sun(s);
   const plain = habit_tell_line({ msg_a: 0, msg_b: ROW_SUN, names, tell_away: 0 });

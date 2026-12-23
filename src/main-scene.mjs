@@ -13,7 +13,6 @@ import { PHASE_START, PHASE_MAP, PHASE_PLACE } from './data/expedition.mjs';
 import { AHEAD_LAND } from './data/map.mjs';
 import { known_entered_name } from './state/map-known.mjs';
 import { GOAL_TARGET, GOAL_LAST, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_NOTE, MSG_BEAT_SAY, MSG_EASE_SAY } from './data/codes.mjs';
-import { HAB_NONE, habit_row } from './data/habit.mjs';
 import { target_name, place_where } from './ui/map-card.mjs';
 import { APRON, BAR_H, SCREEN_W, SCREEN_H, TILE, DIR_DX, DIR_DY } from './data/walk.mjs';
 import { TAG_H, TAG_PTR } from './data/look.mjs';
@@ -92,26 +91,20 @@ function faced_row(game) {
 // stands the box keeps that choice, so it does not jump when she walks on.
 const faced = { kind: -1, line_a: 0, line_b: 0, at_x: -1, at_y: -1, dir: -1, row: -1, her: -1 };
 
-// The id of the one creature a line is about, found from the line's own numbers (never her name), or -1: a tell, a note, a beat said and
-// an ease said carry it. A habit's beat does not: it carries the habit's row (see habit_row_of).
+// The id of the one creature a line is about, found from the line's own numbers (never her name), or -1: a tell and a beat carry it above
+// the low three bits of msg_a; a note, a beat said and an ease said carry it as msg_a.
 function line_id(st) {
-  if (st.msg_kind === MSG_HAB_TELL) return (st.msg_a >> 3) - 1;
+  if (st.msg_kind === MSG_HAB_TELL || st.msg_kind === MSG_HAB_BEAT) return (st.msg_a >> 3) - 1;
   return st.msg_kind === MSG_HAB_NOTE || st.msg_kind === MSG_BEAT_SAY || st.msg_kind === MSG_EASE_SAY ? st.msg_a : -1;
-}
-
-// Is the habit playing by creature `i` the row a habit's beat names.
-function habit_row_of(pl, i, row) {
-  return pl.cr_hab[i] !== HAB_NONE && habit_row(pl.cr_sp[i], pl.cr_hab[i]) === row;
 }
 
 // The row (the tile's y) of the one creature the line is about, or -1: she is not in this place, is hiding, or the line is not about one.
 function line_row(game, st) {
   const id = line_id(st);
-  const beat = st.msg_kind === MSG_HAB_BEAT;
-  if (id < 0 && !beat) return -1;
+  if (id < 0) return -1;
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
-    if (!pl.cr_hide[i] && (beat ? habit_row_of(pl, i, st.msg_b) : pl.cr_id[i] === id)) return pl.cr_y[i];
+    if (!pl.cr_hide[i] && pl.cr_id[i] === id) return pl.cr_y[i];
   }
   return -1;
 }

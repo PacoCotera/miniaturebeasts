@@ -6,7 +6,8 @@
 // reference's own working words ([copy] there: "editorial's wording to confirm"); the editor has given none.
 export const WORD_TELL = [
   '', 'she walks a small circle', 'she stops · ears up, her head turns', 'her nose lifts · the rain is thinning',
-  'she sniffs the air · time for fruit', '', 'she lifts her tail · the tip warms to gold', 'she flutters down to a leaf', 'she turns her side to the sun',
+  'she sniffs the air · time for fruit', '', 'she lifts her tail · the tip warms to gold', 'she flutters down to a leaf',
+  'she turns her side to the sun',
 ];
 export const WORD_BEAT = [
   [],
@@ -23,7 +24,8 @@ export const WORD_BEAT = [
 // The same tells when the one who tells has a name he knows: her name stands before these, in place of "she".
 export const WORD_TELL_NAMED = [
   '', ' walks a small circle', ' stops · ears up, her head turns', '\'s nose lifts · the rain is thinning',
-  ' sniffs the air · time for fruit', '', ' lifts her tail · the tip warms to gold', ' flutters down to a leaf', ' turns her side to the sun',
+  ' sniffs the air · time for fruit', '', ' lifts her tail · the tip warms to gold', ' flutters down to a leaf',
+  ' turns her side to the sun',
 ];
 
 // The once-only words that end the tell's line and tell him what to do, joined by the card's ' · '.
@@ -80,7 +82,9 @@ export const WORD_NAME = [
   WORD_NOTE_STILL, WORD_NAME_SLEEP, WORD_NAME_CALM, WORD_NAME_SHAKE, WORD_NAME_TRUNDLE, '', WORD_NAME_GLOW, WORD_NAME_DEW,
   WORD_NAME_SUN,
 ];
-export const WORD_WANT = [[], WORD_WANT_SLEEP, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, [], WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE];
+export const WORD_WANT = [
+  [], WORD_WANT_SLEEP, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, [], WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE,
+];
 // By habit row: where she goes, said as the habit's own place when a note gives it ('' says the plain "where she goes"): the sleep
 // card's own words; the glow's burrow.
 export const WORD_PLACE_SAID = [

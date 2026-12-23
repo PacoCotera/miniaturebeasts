@@ -27,7 +27,8 @@ import { game_here, game_note_add, game_count_page, game_emit } from '../state/g
 import { game_note_drop } from '../state/note-say.mjs';
 import { her_bed_seen_put } from '../state/her.mjs';
 import {
-  night_sleep_set, night_sleep_of, night_shake_set, night_calmed_set, night_rec, day_part, night_has_page, night_is_named, night_fed_of, dew_lies,
+  night_sleep_set, night_sleep_of, night_shake_set, night_calmed_set, night_rec, day_part, night_has_page, night_is_named, night_fed_of,
+  dew_lies,
 } from '../state/night.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
 import { weather_off, weather_rain, weather_rain_ends_in, weather_in_bank } from '../state/weather.mjs';
@@ -256,7 +257,8 @@ export function habit_play(game, lv, i) {
     const row = habit_row(pl.cr_sp[i], pl.cr_hab[i]);
     if (habit_kind(pl.cr_sp[i]) === 1) game.beats_made += 1;
     game_note_drop(game, MSG_HAB_BEAT);   // one press can play two beats: the newer line is the one the box shows
-    game_note_add(game, { kind: MSG_HAB_BEAT, first: Math.min(BEATS - 1, beats), second: row, pri: PRI_BEAT, age: 0 });
+    const first = Math.min(BEATS - 1, beats) | ((pl.cr_id[i] + 1) << TELL_WHO_SHIFT);   // the beat and who it is about, as the tell's
+    game_note_add(game, { kind: MSG_HAB_BEAT, first, second: row, pri: PRI_BEAT, age: 0 });
   }
   return 1;
 }
@@ -358,6 +360,7 @@ export function dew_act(game, lv, i, rt, world) {
   const has = habit_play(game, lv, i);
   if (last) moment_award(game, i, MOMENT_ACT_EAT);   // her drink of the day
   return has;
+}
 
 // A Rupar's slats to the sun (data/habit.mjs HAB_SUN): once a day at midday, lying at her sunning spot in clear air, she turns her side to
 // the sun (the tell), tips her slats to the light, holds them there, hardly moves, and lets them settle. Its bit of her day's record

@@ -121,7 +121,7 @@ function tell_line_shown(game) {
 function keep_stop(game, lv, i) {
   if (ease_changed(game, i)) return KEEP_EASE;
   if (tells_changed(game) === 1 || tell_line_shown(game)) return KEEP_TELL;   // a creature's tell, or a habit's tell line shown
-  if (before.bed < 0 && game.beats_made !== before.beats) return KEEP_SHOWN;   // a beat of an Untuva's or a Peplos's habit in his sight
+  if (before.bed < 0 && game.beats_made !== before.beats) return KEEP_SHOWN;   // a beat of a kind's own habit in his sight (habit_kind)
   if (before.bed < 0 && rain_now(game, lv) !== before.rain) return KEEP_WEATHER;
   if (day_part(game.spent) !== before.part) return KEEP_PART;
   return game.rest.on === 1 ? camp_stop(game, lv) : -1;
