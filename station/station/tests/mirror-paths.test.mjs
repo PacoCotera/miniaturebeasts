@@ -27,8 +27,8 @@ test("a dock by the Dock key (and by the page's control that runs it) saves once
 });
 test("the page's control finding the Station already docked mirrors once, and runs no second dock", () => {
   const src = readFileSync(new URL("../src/main.mjs", import.meta.url), "utf8");
-  const at = src.indexOf('if (m.t === "mb-dock")'), body = src.slice(at, src.indexOf('else if (m.t === "mb-dev")'));
+  const at = src.indexOf("function dockSaid(word)"), body = src.slice(at, src.indexOf("let dockWaits"));
   assert.equal((body.match(/act\("dock"\)/g) || []).length, 1);
   assert.equal((body.match(/mirrorDock\(\)/g) || []).length, 1);
-  assert.match(body, /else \{ dockElsewhere = false; if \(m\.want === true\) mirrorDock\(\); \}/);
+  assert.match(body, /else \{ dockElsewhere = false; if \(word\.want === true\) mirrorDock\(\); \}/);
 });

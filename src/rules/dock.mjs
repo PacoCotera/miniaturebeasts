@@ -286,11 +286,12 @@ export function dock_take(game, inn) {
   if (lifted) { dock_msg_gone(game); }
   take_crates(game, inn);
   if (!inn.docked && inn.dock_n <= dock.dock_seen) return;
-  if (inn.dock_n > dock.dock_seen) dock_set_dock_seen(dock, inn.dock_n);
+  const fresh = inn.dock_n > dock.dock_seen;
+  if (fresh) dock_set_dock_seen(dock, inn.dock_n);
   take_probe(game, inn);
   take_mibis(game, inn);
   take_known(dock, inn);
-  take_lost(game, inn);
+  if (fresh) take_lost(game, inn);   // only at the dock itself: a mibi asked along since is not sent home again
   if (dock_on_exp(game)) return;
   take_requests(game, inn);
   take_released(game, inn);

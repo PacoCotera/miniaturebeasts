@@ -17,23 +17,28 @@ export function withLine(model, words) {
   return names.length ? fill(words.with, { ...counted(names.length), names: namesOf(names, words.more) }) : words.withNone;
 }
 
+// Who comes home: "Tita comes home now, to her own place.", several, "Your mibis are all home already.", or nothing when there
+// are no mibis at all in this realm.
+export function homeBlock(model, spec) {
+  const words = spec.strings.lost, names = carriedNames(model), which = names.length === 1 ? "one" : "many";
+  if (names.length) return { kind: "para", text: fill(words.home[which], { names: namesOf(names, spec.strings.detail.companion.more) }) };
+  return model.st.mibis.some((mibi) => !mibi.released) ? { kind: "para", text: words.home.none } : null;
+}
+
 const pad2 = (num) => String(num).padStart(2, "0");
 const sameDay = (one, two) => new Date(one).toDateString() === new Date(two).toDateString();
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 // The last dock as words: "today at 04:28", or "on 21 Dec at 04:28".
-function dockWhen(at, now, words) {
+export function dockWhen(at, now, words) {
   const date = new Date(at), time = pad2(date.getHours()) + ":" + pad2(date.getMinutes());
   const day = date.getDate() + " " + MONTHS[date.getMonth()];
   return sameDay(at, now) ? fill(words.whenToday, { time }) : fill(words.whenDay, { day, time });
 }
 
 export function lostBuild(model, spec) {
-  const words = spec.strings.lost, names = carriedNames(model), now = model.now ?? Date.now();
+  const words = spec.strings.lost, now = model.now ?? Date.now();
   const dock = (model.copies ?? []).find((one) => one.kind === "dock");
-  const blocks = [];
-  const which = names.length === 1 ? "one" : "many", more = spec.strings.detail.companion.more;
-  if (names.length) blocks.push({ kind: "para", text: fill(words.home[which], { names: namesOf(names, more) }) });
-  else if (model.st.mibis.some((mibi) => !mibi.released)) blocks.push({ kind: "para", text: words.home.none });
+  const blocks = [homeBlock(model, spec)].filter(Boolean);
   if (dock) blocks.push({ kind: "para", text: fill(words.safe, { when: dockWhen(dock.at, now, words) }) });
   blocks.push({ kind: "para", text: words.walk }, { kind: "para", text: words.turns });
   const detail = { key: "bring", title: words.title, blocks, foot: words.foot };

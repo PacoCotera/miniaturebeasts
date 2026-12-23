@@ -282,7 +282,8 @@
   },
   "state": {
    "docked": "docked",
-   "away": "lifted"
+   "away": "lifted",
+   "lost": "lost"
   },
   "detail": {
    "realm": {
@@ -476,6 +477,34 @@
     "no key": "A recovery key could not be made, so nothing was saved.",
     "not saved": "The file could not be made, so nothing was saved.",
     "no sign": "Your Companion could not sign the file, so nothing was saved."
+   }
+  },
+  "takeover": {
+   "back": "Not now",
+   "ok": "Hold",
+   "foot": "Hold ✓ for 3 seconds. Back changes nothing.",
+   "whenToday": "today at {time}",
+   "whenDay": "{day} at {time}",
+   "failed": "That did not work. Nothing has changed. Hold to try again.",
+   "new": {
+    "title": "A new Companion",
+    "told": "It can take the place of your lost one.",
+    "notTold": "This is not the Companion you last docked. It can take that one's place.",
+    "starts": "It starts from your last dock, {when}: your land, your marks, the Log and the Probe as they were.",
+    "startsNone": "It starts from your last dock: your land, your marks, the Log and the Probe as they were.",
+    "sleeps": "The realm it holds now goes to sleep. You can wake it in Settings.",
+    "aside": "From then on your old Companion is set aside."
+   },
+   "old": {
+    "title": "Your old Companion",
+    "was": "It was set aside on {day}, when another took its place. Nothing here has changed.",
+    "home": {
+     "one": "{names} is home already.",
+     "many": "{names} are home already."
+    },
+    "use": "You can use it again. It starts from your last dock, {when}, and the other one is set aside.",
+    "useNone": "You can use it again. It starts from your last dock, and the other one is set aside.",
+    "walk": "Its own last walk does not come back."
    }
   },
   "lost": {
