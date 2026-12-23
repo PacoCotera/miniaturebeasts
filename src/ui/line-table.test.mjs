@@ -31,3 +31,9 @@ test('every message code but none has a line, a text or a composer, never both',
     assert.ok(MSG_TEXT[code] === '' || MSG_COMPOSE[code] === null, name + ' has both a text and a composer');
   }
 });
+
+// Saves hold the message numbers (held_kind): they stay as they were, and the retired 67 says nothing.
+test('the message numbers of saved games stay: 78 is still settled, the retired 67 says nothing', () => {
+  assert.deepEqual([codes.MSG_SETTLED, codes.MSG_LEE, codes.MSG_COUNT], [78, 113, 114]);
+  assert.equal(lines_message({ ...status_new(), msg_kind: 67, msg_a: 1, msg_b: 3 }, 'meadow'), '');
+});

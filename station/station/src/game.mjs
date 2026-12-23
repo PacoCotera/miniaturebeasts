@@ -303,13 +303,13 @@ export function load() {
 }
 // Whether a save can be written at all, asked once at boot: a blocked or full store sets G.saveFailed (the notice line) before the first dock; a working one leaves it as it is.
 export function probeStorage() { try { const k = saveKey() + ":probe"; localStorage.setItem(k, "1"); localStorage.removeItem(k); } catch { G.saveFailed = true; changed(); } }
-// The stored save is the document we write into: of our world, as it is; of another, a fresh Station,
-// unless ours holds a household (a reset's own save starts fresh).
+// The stored save is the document we write into: of our world, as it is; of another, the part it has (a fresh Station when it has none),
+// unless it has none and ours holds a household (a reset's own save starts fresh).
 function meetStored(cur) {
   claimWorld(G.st, cur.wid);
   G.sv = cur;
   if (cur.wid === G.st.wid) return;
-  if (holds(G.st) && !cur.resetFrom) keepRealm(G.sv, G.st); else G.st = S.freshSt(cur.wid, cur.turn || 0);
+  if (holds(G.st) && !cur.resetFrom && !cur.st) keepRealm(G.sv, G.st); else G.st = S.normalize(partFor(cur));   // a document with its own Station part is a real realm: take it
 }
 // Re-read before writing and keep the Companion's part as stored; only `st` is ours.
 export function save() {
@@ -326,8 +326,8 @@ export function save() {
   } catch { G.saveFailed = true; /* storage full, blocked or private: keep playing in memory; the page says so until a save works again (views/words.mjs NOTICE_WORDS.saveFailed) */ }
   changed();
 }
-// The Companion's world is not ours and the document holds no household of its own: ours stays (a reset's save is no such thing).
-const companionElsewhere = (cur) => cur.wid !== G.st.wid && holds(G.st) && !holds(cur.st) && !cur.resetFrom;
+// The Companion's world is not ours and the document has no Station part of its own: ours stays (a reset's save is no such thing).
+const companionElsewhere = (cur) => cur.wid !== G.st.wid && holds(G.st) && !cur.st && !cur.resetFrom;
 // The other page wrote the save: take its part, keep ours. A new world or a reset starts a fresh Station.
 export function storageChanged() {
   const cur = readStored();

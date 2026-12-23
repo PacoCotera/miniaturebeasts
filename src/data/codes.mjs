@@ -219,50 +219,51 @@ export const MSG_HAB_TELL = 63;
 export const MSG_HAB_BEAT = 64;       // a = the beat (0 to 3): "she goes round once"
 export const MSG_HAB_LOST = 65;       // "It heard you · the habit is lost"
 export const MSG_TEACH_FRUIT = 66;    // a = the Loika's id: "Mallow eats fruit · pick it from a bush"
-export const MSG_TEACH_GO = 67;       // on the reach view on the first walk, nothing else to say: "Press ✓ to go into this place"
-export const MSG_HAB_NOTE = 68;       // a = her id, b = the parts (data/habit.mjs NOTE_B_*): "Mallow · keeping still · from near"
-export const MSG_KEPT = 69;           // a = why the hold ended (data/ease.mjs KEEP_*): "Kept still · ten light gone"
-export const MSG_BRING_FRUIT = 70;    // a = the kind in front (data/species.mjs): "The Loika watches you · bring fruit, or Call"
-export const MSG_TEACH_STONE = 71;    // on the first walk, a charged stone on the screen: "A charged stone · ✓ takes its Energy"
-export const MSG_TEACH_STRIKE = 72;   // on the first walk, an unread strike mark on the screen: "Strike mark · Data"
-export const MSG_POD_SHUT = 73;       // a = her id: a step into her pod before morning, "Gale sleeps. Her pod stays shut till first light."
-export const MSG_EASE_SAY = 74;       // a = her id, b = what her ease did (data/ease.mjs EASE_SAY_*): "Hazel heard that · she is watching"
-export const MSG_MEAL_EATING = 75;    // a = the kind, b = 1 when the Station knows it: "The Untuva is eating the fruit"
-export const MSG_MEAL_ATE = 76;       // the same: "The Untuva ate your fruit" (a kind that keeps no routine; she is fed instead)
-export const MSG_SETTLED = 77;        // a = the kind, b = 1 if it paid Data, +2 if the kind is known: "+1 Data · the Tuikis settled"
-export const MSG_SET_OUT_DAWN = 78;   // a set-out in the night's light: the night passed first, "A new day · you set out at dawn"
-export const MSG_TURN_MOVED = 79;     // a = the kind (-1: unknown), b = its way (WAY_CLOSE: spread out): "The Loikas moved north."
-export const MSG_TURN_STORM = 80;     // a = the kind of place (TURN_PLACE_*), b = 1 if it moved: "A storm charged stones in the meadows."
-export const MSG_TURN_YOUNG = 81;     // a = the kind (-1: unknown), b = the place (TURN_PLACE_*): "Young Loikas appeared in the woods."
-export const MSG_SIGN_WARN = 82;      // a sign (data/signs.mjs): "Lightning strikes here next"
-export const MSG_SIGN_SHELTER = 83;   // a sign: "Overhangs and caves, not trees"
-export const MSG_SIGN_FOG = 84;       // a sign: "Fog · creatures calm, sight short"
-export const MSG_SIGN_MUFFLED = 85;   // a sign: "The fog muffles your Call"
-export const MSG_RAIN_LULL = 86;      // a lull in a place where it was raining: "The rain eases for a moment"
-export const MSG_TEACH_END = 87;     // on the reach view on the first walk, a pod in the Case at the start: "← End · ..."
-export const MSG_MEAL_AWAY = 88;     // a = where it stands (data/where.mjs): "Something ate the fruit by the water", a meal off the screen
-export const MSG_BEAT_SAY = 89;      // a = her id, b = what she does (data/beat.mjs BEAT_SAY_*): "Mallow grooms her tail"
-export const MSG_SIGN_RING = 90;     // a sign: "The ring · how far your steps carry. Inside it, she hears you."
-export const MSG_BLOCK_CREATURE = 91;   // a = the kind: a step into a wild creature that is not a Loika, "An Untuva is there"
-export const MSG_TAKE_ASK = 92;   // a = her id: the take-her-up confirm waits, "Take Mallow up? · ← Leave her asleep"
-export const MSG_CASSETTE_CARD = 93;   // a = the cassette (its number in the realm's set): the card of what it carries, before it is taken
-export const MSG_CASSETTE_FULL = 94;   // the satchel has no place: "The satchel is full · the cassette stays"
-export const MSG_TOOK_CASSETTE = 95;   // a = the cassette: "The cassette is in your satchel"
-export const MSG_NIGHT_CASSETTE = 96;   // a = the cassette: at nightfall, "Nightfall · Hazel's cassette rides home in the satchel"
-export const MSG_CASSETTE_LIES = 97;   // a = the cassette: it has come to lie, "Something lies by Gale's bed"
-export const MSG_MORNING_FIND = 98;   // the first line of a day that follows a night at the camp, when the night left prints round it
-export const MSG_DREW_EATING = 99;   // a = the kind, b = 1 when the Station knows it: "The Tuikis is drinking the dew"
-export const MSG_DREW_AWAY = 100;     // a = where it stands (data/where.mjs): "Something drank the dew by the water", off the screen
-export const MSG_SIGN_PARTNER = 101;   // a sign: "<name> walks at your heel"; the first place a partner walks in
-export const MSG_NAP = 102;         // a = the kind, b = known + name's number x 2 when named: "Fig eats very well, and naps right here."
-export const MSG_NAP_POD = 103;     // the same: "The Untuva wakes and trundles on. Her pod lies where she slept."
-export const MSG_NAP_WOKEN = 104;   // the same: "Your step wakes the Untuva. She trundles off, and leaves no pod."
-export const MSG_NAP_STRUCK = 105; // the same, for a strike: "The strike wakes the Untuva. She stays put, and leaves no pod."
-export const MSG_ROUND_EAT = 106;   // a = the kind, b = her name's number x 2 when named: "Fig noses under the bush and eats ..."
-export const MSG_LAND_NAMED = 107;   // a = the land's slot in the atlas: its name, the first time he stands in it
-export const MSG_DUSK_KINDS = 108;   // a = id of the first bonded today, b = how many were: the day's bonded ones are of more than one kind
-export const MSG_NIGHT_KINDS = 109;   // a = id of the first closed, b = how many others: the same, at night
-export const MSG_SIGN_GLOW_FOG = 110;    // a sign: the Tuikis at his heel, a Call in a fog bank, first time
-export const MSG_SIGN_GLOW_DARK = 111;   // a sign: the same, first time at night
-export const MSG_LEE = 112;          // her lee holds, the first time on a walk: "<name> plants herself beside you."
-export const MSG_COUNT = 113;
+// 67 was MSG_NEW_WORLD, retired with the menu row; saves may still hold it (held_kind), so the number is never used again and the later ones keep theirs.
+export const MSG_TEACH_GO = 68;       // on the reach view on the first walk, nothing else to say: "Press ✓ to go into this place"
+export const MSG_HAB_NOTE = 69;       // a = her id, b = the parts (data/habit.mjs NOTE_B_*): "Mallow · keeping still · from near"
+export const MSG_KEPT = 70;           // a = why the hold ended (data/ease.mjs KEEP_*): "Kept still · ten light gone"
+export const MSG_BRING_FRUIT = 71;    // a = the kind in front (data/species.mjs): "The Loika watches you · bring fruit, or Call"
+export const MSG_TEACH_STONE = 72;    // on the first walk, a charged stone on the screen: "A charged stone · ✓ takes its Energy"
+export const MSG_TEACH_STRIKE = 73;   // on the first walk, an unread strike mark on the screen: "Strike mark · Data"
+export const MSG_POD_SHUT = 74;       // a = her id: a step into her pod before morning, "Gale sleeps. Her pod stays shut till first light."
+export const MSG_EASE_SAY = 75;       // a = her id, b = what her ease did (data/ease.mjs EASE_SAY_*): "Hazel heard that · she is watching"
+export const MSG_MEAL_EATING = 76;    // a = the kind, b = 1 when the Station knows it: "The Untuva is eating the fruit"
+export const MSG_MEAL_ATE = 77;       // the same: "The Untuva ate your fruit" (a kind that keeps no routine; she is fed instead)
+export const MSG_SETTLED = 78;        // a = the kind, b = 1 if it paid Data, +2 if the kind is known: "+1 Data · the Tuikis settled"
+export const MSG_SET_OUT_DAWN = 79;   // a set-out in the night's light: the night passed first, "A new day · you set out at dawn"
+export const MSG_TURN_MOVED = 80;     // a = the kind (-1: unknown), b = its way (WAY_CLOSE: spread out): "The Loikas moved north."
+export const MSG_TURN_STORM = 81;     // a = the kind of place (TURN_PLACE_*), b = 1 if it moved: "A storm charged stones in the meadows."
+export const MSG_TURN_YOUNG = 82;     // a = the kind (-1: unknown), b = the place (TURN_PLACE_*): "Young Loikas appeared in the woods."
+export const MSG_SIGN_WARN = 83;      // a sign (data/signs.mjs): "Lightning strikes here next"
+export const MSG_SIGN_SHELTER = 84;   // a sign: "Overhangs and caves, not trees"
+export const MSG_SIGN_FOG = 85;       // a sign: "Fog · creatures calm, sight short"
+export const MSG_SIGN_MUFFLED = 86;   // a sign: "The fog muffles your Call"
+export const MSG_RAIN_LULL = 87;      // a lull in a place where it was raining: "The rain eases for a moment"
+export const MSG_TEACH_END = 88;     // on the reach view on the first walk, a pod in the Case at the start: "← End · ..."
+export const MSG_MEAL_AWAY = 89;     // a = where it stands (data/where.mjs): "Something ate the fruit by the water", a meal off the screen
+export const MSG_BEAT_SAY = 90;      // a = her id, b = what she does (data/beat.mjs BEAT_SAY_*): "Mallow grooms her tail"
+export const MSG_SIGN_RING = 91;     // a sign: "The ring · how far your steps carry. Inside it, she hears you."
+export const MSG_BLOCK_CREATURE = 92;   // a = the kind: a step into a wild creature that is not a Loika, "An Untuva is there"
+export const MSG_TAKE_ASK = 93;   // a = her id: the take-her-up confirm waits, "Take Mallow up? · ← Leave her asleep"
+export const MSG_CASSETTE_CARD = 94;   // a = the cassette (its number in the realm's set): the card of what it carries, before it is taken
+export const MSG_CASSETTE_FULL = 95;   // the satchel has no place: "The satchel is full · the cassette stays"
+export const MSG_TOOK_CASSETTE = 96;   // a = the cassette: "The cassette is in your satchel"
+export const MSG_NIGHT_CASSETTE = 97;   // a = the cassette: at nightfall, "Nightfall · Hazel's cassette rides home in the satchel"
+export const MSG_CASSETTE_LIES = 98;   // a = the cassette: it has come to lie, "Something lies by Gale's bed"
+export const MSG_MORNING_FIND = 99;   // the first line of a day that follows a night at the camp, when the night left prints round it
+export const MSG_DREW_EATING = 100;   // a = the kind, b = 1 when the Station knows it: "The Tuikis is drinking the dew"
+export const MSG_DREW_AWAY = 101;     // a = where it stands (data/where.mjs): "Something drank the dew by the water", off the screen
+export const MSG_SIGN_PARTNER = 102;   // a sign: "<name> walks at your heel"; the first place a partner walks in
+export const MSG_NAP = 103;         // a = the kind, b = known + name's number x 2 when named: "Fig eats very well, and naps right here."
+export const MSG_NAP_POD = 104;     // the same: "The Untuva wakes and trundles on. Her pod lies where she slept."
+export const MSG_NAP_WOKEN = 105;   // the same: "Your step wakes the Untuva. She trundles off, and leaves no pod."
+export const MSG_NAP_STRUCK = 106; // the same, for a strike: "The strike wakes the Untuva. She stays put, and leaves no pod."
+export const MSG_ROUND_EAT = 107;   // a = the kind, b = her name's number x 2 when named: "Fig noses under the bush and eats ..."
+export const MSG_LAND_NAMED = 108;   // a = the land's slot in the atlas: its name, the first time he stands in it
+export const MSG_DUSK_KINDS = 109;   // a = id of the first bonded today, b = how many were: the day's bonded ones are of more than one kind
+export const MSG_NIGHT_KINDS = 110;   // a = id of the first closed, b = how many others: the same, at night
+export const MSG_SIGN_GLOW_FOG = 111;    // a sign: the Tuikis at his heel, a Call in a fog bank, first time
+export const MSG_SIGN_GLOW_DARK = 112;   // a sign: the same, first time at night
+export const MSG_LEE = 113;          // her lee holds, the first time on a walk: "<name> plants herself beside you."
+export const MSG_COUNT = 114;
