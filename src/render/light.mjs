@@ -46,7 +46,7 @@ function hero_table(palette, dark) {
 }
 
 // The unseen rock of a wall keeps its own shade in the veil: the wall's five greys (the picture's own colour, then the step it takes
-// under the veil), by the afternoon's and the dusk's way; the water's answers at dusk and at night (data/day.mjs) are set the same way,
+// under the veil), by the afternoon's and the dusk's way; the water's answers at dusk and at night (data/light-steps.mjs) are set the same way,
 // after the veil is made. The rest of each veil is as it was.
 const WALL_AFTERNOON = [149, 153, 151, 50, 152, 50, 210, 191, 234, 207];
 const WALL_DUSK = [149, 153, 151, 153, 152, 153, 210, 51, 234, 180];
