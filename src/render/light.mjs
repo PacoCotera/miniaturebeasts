@@ -48,21 +48,30 @@ function hero_table(palette, dark) {
 // under the veil), by the afternoon's and the dusk's way. The rest of each veil is as it was.
 const WALL_AFTERNOON = [149, 153, 151, 50, 152, 50, 210, 191, 234, 207];
 const WALL_DUSK = [149, 153, 151, 153, 152, 153, 210, 51, 234, 180];
+// The warm stony ground (tiles 179 to 210, and four pixels of heather) keeps its warmth in the veil, as steps on the same table: it read as
+// water. Dawn, morning and midday take one set, the afternoon its own; dusk, night and rain are as they were.
+const STONY_AFTERNOON = [207, 180, 211, 180, 191, 51, 218, 116, 237, 116];
+const STONY_DAY = [207, 116, 211, 116, 191, 51, 218, 191, 237, 207];
+const VEIL_DAY = 100;   // the key of the dawn, morning and midday veil (the afternoon's is its part number, the dusk's its level)
 
 function wall_steps_set(table, steps) {
   for (let i = 0; i < steps.length; i += 2) table[steps[i]] = steps[i + 1];
 }
 
-// The one table the veil takes at dusk and in the afternoon, filled only when that light is not the one it holds.
+// The one table the veil takes by day and at dusk, filled only when that light is not the one it holds.
 function veil_wall_set(light, key) {
   if (light.veil_for === key) return;
   const wall = light.veil_wall;
   if (key === LEVEL_DUSK) {
     for (let colour = 0; colour < 256; colour++) wall[colour] = light.tables.dark[light.tables.dusk[colour]];
     wall_steps_set(wall, WALL_DUSK);
-  } else {
+  } else if (key === PART_AFTERNOON) {
     wall.set(light.tables.dark);
     wall_steps_set(wall, WALL_AFTERNOON);
+    wall_steps_set(wall, STONY_AFTERNOON);
+  } else {
+    wall.set(light.tables.dark);
+    wall_steps_set(wall, STONY_DAY);
   }
   light.veil_for = key;
 }
@@ -116,7 +125,8 @@ export function light_set(light, level, part) {
   } else {
     const graded = light_part_table(tables, part);
     light.ground = graded; light.prop = graded; light.trunk = graded; light.crown = graded;
-    if (part === PART_AFTERNOON) { light.veil = light.veil_wall; veil_wall_set(light, PART_AFTERNOON); }
+    const veil_key = part === PART_AFTERNOON ? PART_AFTERNOON : VEIL_DAY;
+    light.veil = light.veil_wall; veil_wall_set(light, veil_key);
   }
 }
 

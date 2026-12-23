@@ -85,7 +85,7 @@ test('the bank takes its own table and puff number at dusk and at night, the day
   const wl = wl_new(tables);
   const px = g.x + APRON;
   const py = g.y + APRON;
-  const cases = [[0, tables.fog, 7, 0], [LEVEL_DUSK, art.fog_dusk, 119, 1], [LEVEL_NIGHT, art.fog_night, 148, 2]];
+  const cases = [[0, tables.fog, 7, 0], [LEVEL_DUSK, art.fog_dusk, 207, 1], [LEVEL_NIGHT, art.fog_night, 148, 2]];
   for (const [level, fog, tone, step] of cases) {
     wl_set(wl, g, level, art);
     assert.equal(wl.fog, fog);
@@ -173,4 +173,18 @@ test('the world draws the bolt before the weather that falls over it', () => {
   assert.ok(src.indexOf('strike_over(port, sc);') < src.indexOf('weather_over(port, sc);'));
   const own = readFileSync(new URL('./weather.mjs', import.meta.url), 'utf8');
   assert.ok(own.indexOf('strike_outlines_draw(port.pixels') < own.indexOf('strike_bolts_draw(port.pixels'));
+});
+
+test('the storm has its own table at dusk, and by day the tufts stay green; the veil under it turns with the light', () => {
+  const g = game();
+  const wl = wl_new(tables);
+  wl_set(wl, g, 0, art);
+  assert.equal(wl.storm, tables.storm);
+  assert.equal(wl.storm[133], 193);
+  assert.equal(wl.veil_storm[122], 151);
+  wl_set(wl, g, LEVEL_DUSK, art);
+  assert.equal(wl.storm, art.storm_dusk);
+  assert.equal(wl.veil_storm[122], 148);
+  wl_set(wl, g, 0, art);
+  assert.equal(wl.veil_storm[122], 151);
 });
