@@ -9,10 +9,10 @@ import { SP_TUIKIS, SP_PEPLOS, SP_N, SP_FLAGS, SPF_EATS, SP_SETTLE, SETTLE_NONE,
 import { BUBBLE_NOTICE, BUBBLE_SETTLE, BUBBLE_FRUIT, BUBBLE_CURIOUS, BUBBLE_SLEEP } from '../data/effects.mjs';
 import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
-import { VIEW_W, VIEW_H } from '../data/walk.mjs';
+import { VIEW_W, VIEW_H, TILE, APRON } from '../data/walk.mjs';
 import { glint_blit } from './takemarks.mjs';
 import { glowing_of } from './wild-motion.mjs';
-import { HAB_DIG, ROW_GAZE, GAZE_FRAME, BEATS, habit_row } from '../data/habit.mjs';
+import { HAB_NONE, HAB_DIG, ROW_GAZE, GAZE_FRAME, BEATS, habit_row } from '../data/habit.mjs';
 
 const GLOW_DX = 20;
 const GLOW_DY = 2;
@@ -88,23 +88,35 @@ function gaze_frame_of(pl, i) {
 // Does creature i wear the settling bubble and not gaze? A gazing Wickle's own sign and squares step aside while she gazes.
 const settling = (game, pl, i) => bubble_of(game, pl, i) === BUBBLE_SETTLE && gaze_frame_of(pl, i) < 0;
 
-// The settling one nearest to him (the first of the list on a tie), or -1.
-function nearest_settling(game, pl) {
+// Does creature k stand in the picture where he can see her: her whole tile in the view, not hidden, inside the sight of the hour?
+function in_picture(port, sc, pl, k) {
+  const x = (pl.cr_x[k] + APRON) * TILE - port.x, y = (pl.cr_y[k] + APRON) * TILE - port.y;
+  if (pl.cr_hide[k] !== 0 || x < 0 || y < 0 || x + TILE > VIEW_W || y + TILE > VIEW_H) return false;
+  const reach = sc.wl === undefined ? 0 : sc.wl.d2;
+  const dx = pl.cr_x[k] - sc.game.x, dy = pl.cr_y[k] - sc.game.y;
+  return reach === 0 || dx * dx + dy * dy <= reach;
+}
+
+// The settling one in the picture nearest to him (the first of the list on a tie), or -1.
+function nearest_settling(port, sc, pl) {
+  const game = sc.game;
   let best = -1;
   let best_d = Infinity;
   for (let k = 0; k < pl.cr_n; k++) {
     const away = Math.max(Math.abs(pl.cr_x[k] - game.x), Math.abs(pl.cr_y[k] - game.y));
-    if (away < best_d && settling(game, pl, k)) { best_d = away; best = k; }
+    if (away < best_d && settling(game, pl, k) && in_picture(port, sc, pl, k)) { best_d = away; best = k; }
   }
   return best;
 }
 
-// Which settling one wears the four squares: the one whose name shows (sc.st.tag, a creature's id) when she settles and does not gaze,
-// else the nearest settling one to him. The others wear their bubble only.
-function pips_holder(sc, pl) {
+// Which settling one wears the four squares: the one whose name shows (sc.st.tag, a creature's id) when she settles, else the nearest
+// settling one in the picture. The others wear their bubble only. While the named one plays a habit nobody wears them (-1): he watches her.
+function pips_holder(port, sc, pl) {
   const tag = sc.st === undefined ? -1 : sc.st.tag;
   const named = pl.cr_id.indexOf(tag);
-  return named >= 0 && named < pl.cr_n && settling(sc.game, pl, named) ? named : nearest_settling(sc.game, pl);
+  const shown = named >= 0 && named < pl.cr_n;
+  if (shown && pl.cr_hab[named] !== HAB_NONE) return -1;
+  return shown && settling(sc.game, pl, named) ? named : nearest_settling(port, sc, pl);
 }
 
 // Her bubble over her picture (a gazing Wickle's steps aside), or the fruit bubble at her mouth.
@@ -122,7 +134,7 @@ function bubble_draw(port, sc, i, x, y) {
 function bubbles_draw(port, sc, i, x, y) {
   const pl = game_here(sc.game);
   bubble_draw(port, sc, i, x, y);
-  if (pips_holder(sc, pl) === i) {
+  if (pips_holder(port, sc, pl) === i) {
     const lit = Math.min(PIPS, Math.floor(pl.cr_calm[i] / CALM_PER_PIP));
     for (let k = 0; k < PIPS; k++) {
       glint_blit(port, k < lit ? sc.marks.pip_on : sc.marks.pip_off, x + PIP_DX + k * PIP_STEP, y - sc.sunk + PIP_DY, null);
