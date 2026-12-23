@@ -21,7 +21,7 @@ import { night_rec, night_rec_set, night_noted_add, night_noted_has, day_part } 
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { cheb } from './cheb.mjs';
 import { habit_asleep, habit_air_clear } from './habit.mjs';
-import { creatures_rt_part } from './creatures.mjs';
+import { creatures_rt_part } from './night.mjs';
 import { round_bush } from './round.mjs';
 import { hold_mat_add, hold_keepsake_add } from './hold.mjs';
 import { book_note, book_note_detail, book_near, book_find } from './book.mjs';

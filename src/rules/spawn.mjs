@@ -27,10 +27,9 @@ import { dice_draw_issi, dice_draw_isii, dice_stream_new, dice_stream_below } fr
 import { doings_new, haunts_apart, haunts_doings, haunts_on, haunts_slot, haunts_stand } from './haunts.mjs';
 import { sites_walkable } from './sites.mjs';
 import { stand_on, stand_ground, stand_haunt_free } from './stand.mjs';
-import { night_asleep } from './night.mjs';
+import { night_asleep, creatures_rt_part } from './night.mjs';
 import { round_has_places, round_places_stand, round_place_of } from './round.mjs';
 import { night_fed_of } from '../state/night.mjs';
-import { creatures_rt_part } from './creatures.mjs';
 
 const NO_AREA = -1;
 const TRIES = 200;                 // draws for one tile before the search gives up (the reference's freeSpot)
