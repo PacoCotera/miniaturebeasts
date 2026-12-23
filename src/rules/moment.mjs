@@ -183,7 +183,7 @@ export function moment_napping(game, i) {
   return place.cr_st[i] === ST_FULL && sp_naps(place.cr_sp[i]) === 1 ? 1 : 0;
 }
 
-// A creature that has eaten its meal lies down where it stopped: full for NAP_T actions (drawn curled, rules/wild-curled.mjs), and a line
+// A creature that has eaten its meal lies down where it stopped: full for NAP_T actions (drawn curled, rules/creatures.mjs wild_curled), and a line
 // says so. Called as its meal ends (rules/seek.mjs). `round` is 1 for the nap that ends an Untuva's round (rules/round.mjs): its line is
 // said only in his sight, and it leaves a pod only when he sees her wake.
 export function moment_nap_start(game, i, round) {

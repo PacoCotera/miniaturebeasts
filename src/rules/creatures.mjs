@@ -343,11 +343,12 @@ function round_walk(game, level, i, slot) {
   if (x !== place.cr_x[i]) game_cr_face(game, i, Math.sign(x - place.cr_x[i]));
 }
 
-// Is a Tuikis that keeps places on her way to the tile she is bound for (not there yet).
+// Is a creature that keeps places or a routine on her way to the tile she is bound for (not there yet).
 function places_walking(game, i) {
   const place = game_here(game);
   const target = place.cr_go_tile[i];
-  if (round_places_open(game, i) === 0 || place.cr_go_part[i] < 0 || target < 0) return 0;
+  const routine = (SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) !== 0;
+  if ((!routine && round_places_open(game, i) === 0) || place.cr_go_part[i] < 0 || target < 0) return 0;
   return place.cr_x[i] !== target % TILE_KEY || place.cr_y[i] !== ((target / TILE_KEY) | 0) ? 1 : 0;
 }
 
