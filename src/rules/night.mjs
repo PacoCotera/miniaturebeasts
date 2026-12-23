@@ -15,9 +15,7 @@ import {
   NOTE_PRI_DAY, PART_NIGHT, PART_MORNING, DAY_LIGHT, PART_LEN, PART_DAWN, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N,
 } from '../data/day.mjs';
 import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
-import {
-  ST_IDLE, SLOT_N, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT, BED_LIGHT,
-} from '../data/creatures.mjs';
+import { SLOT_N, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT, BED_LIGHT } from '../data/creatures.mjs';
 import { PLACE_RECS, MAP_W } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
@@ -26,7 +24,6 @@ import {
 } from '../state/night.mjs';
 import { weather_rain } from '../state/weather.mjs';
 import { habit_row, ROW_GAZE, HAB_GAZE, GAZE_DAY_BIT, SWAY_DAY_BIT } from '../data/habit.mjs';
-import { tall_grass_at } from '../state/sites.mjs';
 import { ease_in_fog } from './ease.mjs';
 import { doings_new, haunts_doings, haunts_on } from './haunts.mjs';
 import { pods_to_case } from './pods.mjs';
@@ -289,19 +286,10 @@ export function gaze_to_come(game, i) {
   return place.cr_hide[i] === 0 && place.cr_ease[i] === 0 ? 1 : 0;
 }
 
-// Is a Wickle's sway due (data/habit.mjs HAB_SWAY; rules/notice.mjs sway_tick starts it): at midday or in the afternoon, she is named,
-// idle, not hiding or stirred, with no rain over her, her sway not begun today, and she stands on a tile of long grass or reeds.
-export function sway_due(game, level, i, rt, world) {
-  const place = game_here(game);
-  const id = place.cr_id[i];
-  if (rt !== RT_MIDDAY && rt !== RT_AFTERNOON) return 0;
-  if (place.cr_st[i] !== ST_IDLE || place.cr_hide[i] !== 0 || place.cr_ease[i] !== 0 || world.raining !== 0) return 0;
-  if (night_has_page(game.night, id) === 0 || (night_sleep_of(game.night, id) & SWAY_DAY_BIT) !== 0) return 0;
-  return tall_grass_at(level, place.cr_x[i], place.cr_y[i]);
-}
-
-// Her sway begins: its bit of her day's record is set, whether it plays to the end or not.
-export function sway_mark(game, i) {
-  const id = game_here(game).cr_id[i];
-  night_sleep_set(game.night, id, night_sleep_of(game.night, id) | SWAY_DAY_BIT);
+// Her sway begins (rules/notice.mjs sway_tick): she is named and today's is not begun; its bit of her day's record is set.
+export function sway_begin(game, i) {
+  const id = game_here(game).cr_id[i], day = night_sleep_of(game.night, id);
+  if (night_has_page(game.night, id) === 0 || (day & SWAY_DAY_BIT) !== 0) return 0;
+  night_sleep_set(game.night, id, day | SWAY_DAY_BIT);
+  return 1;
 }
