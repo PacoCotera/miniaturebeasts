@@ -11,7 +11,7 @@ cd "$root"
 if [ -z "$new" ]; then echo "prune-lands: the new release names no land version: nothing removed"; exit 0; fi
 keep="$(ls -1v land | tail -n 1) $new"
 for r in $(ls -1dt releases/* 2>/dev/null | grep -v '\.part$' | head -n 4); do
-  v="$(sed -n "s/.*SET_LAND_VERSION *= *['\"\`]\([^'\"\`]*\)['\"\`].*/\1/p" "$r/src/data/sets.mjs" 2>/dev/null | head -n 1)"
+  v="$(sed -n "s/.*SET_LAND_VERSION *= *['\"\`]\([^'\"\`]*\)['\"\`].*/\1/p" "$r/src/data/sets.mjs" 2>/dev/null | head -n 1 || true)"
   if [ -z "$v" ]; then echo "prune-lands: $r gives no land version: nothing removed"; exit 0; fi
   keep="$keep $v"
 done

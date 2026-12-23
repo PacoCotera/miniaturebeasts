@@ -38,7 +38,7 @@ if [ -n "$release" ]; then name_field=",\"name\":\"$release\""; fi
 printf '{"build":"miniaturebeasts","commit":"%s","builtAt":"%s"%s,"subject":"%s"}\n' "$commit" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$name_field" "$subject" > "$stamp/build.json"
 
 # the land version this release reads (the only one uploaded) and the room on the host: versions no release that stays asks for go BEFORE anything is sent (tools/prune-lands.sh runs on the host)
-land_version="$(sed -n "s/.*SET_LAND_VERSION *= *['\"\`]\([^'\"\`]*\)['\"\`].*/\1/p" "$web/src/data/sets.mjs" 2>/dev/null | head -n 1)"
+land_version="$(sed -n "s/.*SET_LAND_VERSION *= *['\"\`]\([^'\"\`]*\)['\"\`].*/\1/p" "$web/src/data/sets.mjs" 2>/dev/null | head -n 1 || true)"
 if [ "$no_land" != 1 ] && { [ -z "$land_version" ] || [ ! -d "$here/baked/land/$land_version" ]; }; then echo "deploy: STOP: SET_LAND_VERSION in $web/src/data/sets.mjs ('$land_version') is not a folder in $here/baked/land" >&2; exit 1; fi
 ssh "$host" "sudo mkdir -p $root/releases && sudo chown -R \$(id -un) $root && rm -rf $root/releases/$commit.part"
 ssh "$host" "bash -s -- $root '$land_version'" < "$here/tools/prune-lands.sh"
