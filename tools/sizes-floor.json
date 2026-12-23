@@ -1,6 +1,6 @@
 {
  "src": {
-  "long_lines": 70,
+  "long_lines": 69,
   "params_over_5": 213,
   "comment_stale_names": 26,
   "comment_wrap_stumps": 0,
