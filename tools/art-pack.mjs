@@ -13,7 +13,7 @@ import { MAPMARK_CLEAR } from '../src/data/map.mjs';
 import { mapmark_tile_cleared } from './mapmark-tile.mjs';
 import { cover_table } from '../src/render/veil-cover.mjs';
 import { CARD_COLOURS } from '../src/data/cards.mjs';
-import { FAM_NONE, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, SPRITE_FLAG_CLIFF, SPRITE_FLAG_HOLLOW } from '../src/data/creatures.mjs';
+import { FAM_NONE, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, SPRITE_FLAG_CLIFF, SPRITE_FLAG_HOLLOW, SPRITE_FLAG_STAND } from '../src/data/creatures.mjs';
 import { SPRITE_NO_CROWN } from '../src/data/tileset.mjs';
 import { manifest_read, picture_read, table_read, bytes_read } from './art-source.mjs';
 import { kept_slots } from '../parity/palette-free.mjs';
@@ -152,7 +152,8 @@ function sprite_fam(kind) {
 
 function sprite_flag(kind) {
   const cliff = kind.startsWith('cliff-') || kind.startsWith('way-up') ? SPRITE_FLAG_CLIFF : 0;
-  return cliff | (kind === 'tree-hollow' ? SPRITE_FLAG_HOLLOW : 0);
+  const stand = /^(stump|boulder-brown|boulder-grey|rock-a|rock-b|rock-turf)(-m)?$/.test(kind) ? SPRITE_FLAG_STAND : 0;
+  return cliff | stand | (kind === 'tree-hollow' ? SPRITE_FLAG_HOLLOW : 0);
 }
 
 // The tile set's pack: its sources are the two atlases, `tiles/tileset` (the palette, the light tables, each tile and sprite by name),

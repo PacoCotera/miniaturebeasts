@@ -12,7 +12,7 @@ import {
 import { game_here } from '../state/game.mjs';
 import { pawn_step_frame } from './pawnslide.mjs';
 import {
-  CREATURE_SORT, CREATURE_SIZE, CREATURE_IDLE_FRAMES, creature_row_get, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_HOP, CR_MAX,
+  CREATURE_SORT, SPRITE_FLAG_STAND, CREATURE_SIZE, CREATURE_IDLE_FRAMES, creature_row_get, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_HOP, CR_MAX,
 } from '../data/creatures.mjs';
 import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
@@ -60,15 +60,21 @@ export function world_new() {
   };
 }
 
-// The place's props that stand on its grid, in the order of their feet's y, then the place's own order.
-function props_fill(world, place) {
+// The place's props that stand on its grid, in the order of their feet's y, then the place's own order. A hard thing one may stand on
+// (SPRITE_FLAG_STAND) sorts no later than the top of its own tile, so a creature or the pawn on that tile stands in front of it; the
+// things on the tiles round it keep their order.
+function props_fill(world, place, set) {
   world.prop_n = 0;
   for (let i = 0; i < place.prop_n; i++) {
     if (!pixel_inside(place, place.prop_x[i], place.prop_y[i]) || world.prop_n >= PROP_MAX) continue;
     world.prop_kind[world.prop_n] = place.prop_kind[i];
     world.prop_x[world.prop_n] = place.prop_x[i];
     world.prop_y[world.prop_n] = place.prop_y[i];
-    world.prop_sort[world.prop_n] = place.prop_sort[i] - APRON * TILE - PROP_SORT_BIAS;
+    let sort = place.prop_sort[i] - APRON * TILE - PROP_SORT_BIAS;
+    if ((set.sprite_flag[place.prop_kind[i]] & SPRITE_FLAG_STAND) !== 0) {
+      sort = Math.min(sort, (Math.floor(place.prop_y[i] / TILE) - APRON) * TILE + CREATURE_SORT - 1);
+    }
+    world.prop_sort[world.prop_n] = sort;
     world.prop_n += 1;
   }
   for (let i = 0; i < world.prop_n; i++) world.prop_order[i] = i;
@@ -105,7 +111,7 @@ export function world_fill(world, place, set) {
   world.pic_w = (place.width + 2 * place.apron) * TILE;
   world.pic_h = (place.height + 2 * place.apron) * TILE;
   world.dark = set.dark;
-  props_fill(world, place);
+  props_fill(world, place, set);
   crowns_fill(world, place, set);
 }
 
