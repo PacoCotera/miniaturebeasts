@@ -17,10 +17,10 @@ export const LIGHTS = Object.keys(GAIN);
 // Pale: the mean linear luminance of the picture's opaque pixels reaches PALE.
 export const PUSH = { dusk: 4 / 3, night: 4 / 3 };
 export const PALE = 0.35;
-// The room's blue at night (the art director's pick, 2026-12-18; rule 10): a resident takes 0.3 of the room's own night grade, fitted on
+// The room's blue at night (the art director's pick, 2026-12-18; rule 10): a resident takes 0.45 of the room's own night grade, fitted on
 // the room pictures (sRGB 0-255: out = G·x + O). It is folded into the night tables as ONE grade (the linear-light gain first, then this
 // step on its result, one rounding), never a second pass. A step between dusk and night takes it by its share of night; dusk and dawn none.
-export const ROOM_NIGHT = { share: 0.3, gain: [0.32, 0.34, 0.29], offset: [9, 25, 40] };
+export const ROOM_NIGHT = { share: 0.45, gain: [0.32, 0.34, 0.29], offset: [9, 25, 40] };
 const pushed = (gain, k) => gain.map((channel) => Math.max(0, 1 - (1 - channel) * k));
 
 const lin = (a) => { a = a / 255; return a <= 0.04045 ? a / 12.92 : ((a + 0.055) / 1.055) ** 2.4; };

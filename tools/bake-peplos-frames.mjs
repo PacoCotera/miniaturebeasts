@@ -78,9 +78,9 @@ export const PEPLOS_SHADOW_FOLDER = 'art-jobs/2026-12-21-peplos-shadow/'   // th
 const PEPLOS_LISTS = [PEPLOS_FRAMES, PEPLOS_BOB_FRAMES, PEPLOS_SETTLED_FRAMES, PEPLOS_ASLEEP_FRAMES, PEPLOS_DRINK_FRAMES];
 
 // The colours of her signed frames, all of them (packed number to rgb): her own colours, with no page colour of the reference's.
-function colours_of(folder, ext, packed) {
+export function colours_of(lists, folder, ext, packed) {
   const colours = new Map();
-  PEPLOS_LISTS.forEach((list) => list.forEach((frame) => {
+  lists.forEach((list) => list.forEach((frame) => {
     const file = png_decode(readFileSync(join(folder, frame.name + ext)));
     for (let i = 0; i < file.width * file.height; i++) {
       const pixel = Array.from(file.data.subarray(i * 4, i * 4 + 4));
@@ -91,7 +91,7 @@ function colours_of(folder, ext, packed) {
 }
 
 // A signed file kept byte for byte: its sha256 and its size checked. Returns { bytes, file }.
-function kept(dir, one, size, ext) {
+export function kept(dir, one, size, ext) {
   const bytes = readFileSync(join(dir, one.name + ext));
   if (createHash('sha256').update(bytes).digest('hex') !== one.sha256) throw new Error(one.name + ' is not its signed file');
   const file = png_decode(bytes);
@@ -100,7 +100,7 @@ function kept(dir, one, size, ext) {
 }
 
 // Her mini's pixels as rgb (null clear): whole pixels, her own colours only.
-function mini_pixels(file, colours, packed) {
+export function mini_pixels(file, colours, packed) {
   return Array.from({ length: file.width * file.height }, (_, i) => {
     const pixel = Array.from(file.data.subarray(i * 4, i * 4 + 4));
     if (pixel[3] === 0) return null;
@@ -115,7 +115,7 @@ function mini_pixels(file, colours, packed) {
 // Returns { colours, frames (idle, then flutter), mini_rgb, rows(game_row): her manifest rows, in the pack's order }.
 export function peplos_load(folder, shadow_folder, use) {
   const { game_file, packed, own, mini_size, ext } = use;
-  const colours = colours_of(folder, ext, packed);
+  const colours = colours_of(PEPLOS_LISTS, folder, ext, packed);
   const token = { ...own, page: [...colours.keys()].map(() => -1), rgb: [...colours.values()] };
   const files = (list) => list.map((frame) => game_file(frame, folder, token));
   const shadow = kept(shadow_folder, PEPLOS_SHADOW, [12, 5], ext), mini = kept(folder, PEPLOS_MINI, [mini_size, mini_size], ext);

@@ -7,6 +7,7 @@
 // others do not use: her doings, her haunts, her habit, her ease.
 import { CR_MAX, SLOT_N, NO_FLIGHT, NO_VISITOR, GO_BOLT } from '../data/creatures.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
+import { VISITOR_ID_BASE } from '../data/night.mjs';
 
 // What a creature is set with when it joins a place: the fields creature_set takes. The caller fills one (a scratch of its own, as
 // rules/creatures.mjs fills its doings) and hands it to the adder. The habit and ease fields are a save's: a creature made for the place
@@ -25,8 +26,7 @@ export function creature_new() {
     cr_made: 0,                      // writer: game_cr_made. 1 once the place's wild creatures have been made (the first time he is in it).
     // writer: game_cr_storm_shed, game_cr_storms_clear. Bit sp: a creature of kind sp shed in the rain here this expedition (not saved).
     cr_storm: 0,
-    // writer: game_cr_taken, game_cr_storms_clear. Bit sp: a creature of kind sp has had its settle moment (calm or
-    // warm) here this expedition (not saved).
+    // writer: game_cr_taken, game_cr_storms_clear. Bit sp: kind sp has had its settle moment (calm or warm) here this expedition.
     cr_taken: 0,
     cr_n: 0,                             // writer: game_cr_add, game_cr_clear, game_cr_remove_at. How many creatures the place holds.
     // writer: game_cr_add. The realm's id of each, or 1000000 + a realm id for one that came in over the place's edge (the reference's
@@ -81,8 +81,8 @@ export function creature_new() {
 // What a creature of any kind holds beyond that (the reference's token fields; writer: game_cr_add, game_cr_token). Its boldness in
 // whole hundredths, 1 when it is ready to shed a pod, 1 when its alert ends in hiding or flight (the reference's `go`, not her routine's
 // cr_go_*), the tiles of flight it has left, the id of the fruit it goes for, 1 while it is wet, the actions it has curled up in the rain
-// (-99 once it shed for it; not saved), the quiet actions it has settled for and stood by a warm stone (not saved), the creature drawn to
-// its haunt for the calm window and the light it may arrive by, and 1 for one that came in over the place's edge.
+// (-99 once it shed for it; not saved), the quiet actions it has settled for, the ones it has stood by a warm stone (not saved), the
+// creature drawn to its haunt for the calm window and the light it may arrive by, and 1 for one that came in over the place's edge.
 function others_new() {
   return {
     cr_bold: new Uint8Array(CR_MAX),
@@ -92,7 +92,7 @@ function others_new() {
     cr_fid: new Int16Array(CR_MAX),    // writer: game_cr_fid. What it goes for: a fruit's id (seek) or a hole's tile (dive).
     cr_wet: new Uint8Array(CR_MAX),    // writer: game_cr_wet
     cr_curl: new Int8Array(CR_MAX),    // writer: game_cr_curl
-    cr_calm: new Uint8Array(CR_MAX),   // writer: game_cr_calm. Quiet actions it has settled for (not saved).
+    cr_calm: new Uint8Array(CR_MAX),   // writer: game_cr_calm. Quiet actions it has settled for.
     cr_warm: new Uint8Array(CR_MAX),   // writer: game_cr_warm. Quiet actions it has stood by a warm stone (not saved).
     // writer: game_cr_visit. The creature drawn to her haunt for the calm window (a Loika's side), NO_VISITOR when none: the id of the one
     // whose cr_visit_id is hers. It stays after the visitor's walk ends, until her window is over.
@@ -207,6 +207,19 @@ function creature_copy(place, to, from) {
   for (let slot = 0; slot < SLOT_N; slot++) place.cr_hs[to * SLOT_N + slot] = place.cr_hs[from * SLOT_N + slot];
 }
 
+// A creature's quiet count stops here: nothing asks for more than the glow's eight, and the save keeps the count in four bits, two
+// creatures to a byte (`at` is where the creature is in the record's lists). Past 255 a byte would wrap and the creature would start over.
+export const CALM_MAX = 15;
+
+function calm_read(rec, at) {
+  return (rec.pl_cr_calm[at >> 1] >> ((at & 1) * 4)) & CALM_MAX;
+}
+
+function calm_write(rec, at, calm) {
+  const shift = (at & 1) * 4;
+  rec.pl_cr_calm[at >> 1] = (rec.pl_cr_calm[at >> 1] & ~(CALM_MAX << shift)) | (calm << shift);
+}
+
 // The others' record of slot i taken from the save's record at c.
 function others_read(place, i, rec, creature) {
   place.cr_bold[i] = rec.pl_cr_bold[creature + i];
@@ -216,7 +229,7 @@ function others_read(place, i, rec, creature) {
   place.cr_fid[i] = rec.pl_cr_fid[creature + i];
   place.cr_wet[i] = rec.pl_cr_wet[creature + i];
   place.cr_curl[i] = 0;
-  place.cr_calm[i] = 0;
+  place.cr_calm[i] = calm_read(rec, creature + i);
   place.cr_warm[i] = 0;
   place.cr_visitor[i] = rec.pl_cr_visitor[creature + i];
   place.cr_visit_id[i] = rec.pl_cr_visit_id[creature + i];
@@ -226,9 +239,17 @@ function others_read(place, i, rec, creature) {
   place.cr_stir[i] = -1;
 }
 
+// The save keeps a creature's id in 16 bits, so a visitor's id (VISITOR_ID_BASE + her realm id) is kept as the base cut to 16 bits plus the
+// realm id. No realm id reaches that cut (the base is 16960 and the realm's ids end at 1024), and it plus the greatest realm id is under
+// 32768, so an id from it up is a visitor's: give her the whole id back.
+const VISITOR_ID_CUT = VISITOR_ID_BASE & 0xffff;
+function id_read(saved) {
+  return saved >= VISITOR_ID_CUT ? VISITOR_ID_BASE + saved - VISITOR_ID_CUT : saved;
+}
+
 // Slot i of the place p taken from the save's record, where the place's creatures start at c (its cell * CR_MAX).
 export function creature_read(place, i, rec, creature) {
-  place.cr_id[i] = rec.pl_cr_id[creature + i];
+  place.cr_id[i] = id_read(rec.pl_cr_id[creature + i]);
   place.cr_sp[i] = rec.pl_cr_sp[creature + i];
   place.cr_x[i] = rec.pl_cr_x[creature + i];
   place.cr_y[i] = rec.pl_cr_y[creature + i];
@@ -266,6 +287,7 @@ function others_write(place, i, rec, creature) {
   rec.pl_cr_fl[creature + i] = place.cr_fl[i];
   rec.pl_cr_fid[creature + i] = place.cr_fid[i];
   rec.pl_cr_wet[creature + i] = place.cr_wet[i];
+  calm_write(rec, creature + i, place.cr_calm[i]);
   rec.pl_cr_visitor[creature + i] = place.cr_visitor[i];
   rec.pl_cr_visit_id[creature + i] = place.cr_visit_id[i];
   rec.pl_cr_visit_until[creature + i] = place.cr_visit_until[i];

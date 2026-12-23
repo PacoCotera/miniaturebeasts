@@ -2,34 +2,54 @@
 // f901589). Plain numbers, each with a C twin.
 // A habit is its code in a creature's `cr_hab` (HAB_NONE when none plays); the tables of the habits' words and samples have a row for each.
 
-import { ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW } from './hold.mjs';
-import { SP_UNTUVA, SP_RUPAR } from './species.mjs';
+import { ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, ITEM_FEATHER } from './hold.mjs';
+import { SP_UNTUVA, SP_TUIKIS, SP_PEPLOS, SP_RUPAR } from './species.mjs';
 
 export const HAB_NONE = 0;
 export const HAB_SLEEP = 1;
 export const HAB_CALM = 2;
 export const HAB_SHAKE = 3;
 export const HAB_N = 4;
-// A habit's code is the kind's own: an Untuva's 1 is her trundling to fruit and her 2 is kept for her nap;
+// A habit's code is the kind's own: an Untuva's 1 is her trundling to fruit and her 2 is kept for her nap; a Peplos's 1 is her finding dew;
 // a Rupar's 1 is her slats to the sun.
-// Every table of a habit's words, sample or Log row is by habit ROW: a Loika's rows are her codes (0 to 3); the Untuva's and the Rupar's
-// follow them (HAB_ROWS_OF, one row of the table for each kind that has habits of its own).
+// Every table of a habit's words, sample or Log row is by habit ROW: a Loika's rows are her codes (0 to 3); the Untuva's
+// two, the Tuikis's, the Peplos's and the Rupar's one are rows of their own after them.
 export const HAB_TRUNDLE = 1;
 export const HAB_NAP = 2;
+export const HAB_DEW = 1;
 export const HAB_SUN = 1;
 export const ROW_TRUNDLE = 4;
 export const ROW_NAP = 5;
-export const ROW_SUN = 6;
-export const HAB_ROW_N = 7;
+export const HAB_GLOW = 1;       // a Tuikis's one habit: her tail tip lights gold (her code 1, her row ROW_GLOW)
+export const ROW_GLOW = 6;
+export const ROW_DEW = 7;        // a Peplos's one habit: she finds dew (her code 1)
+export const ROW_SUN = 8;        // a Rupar's one habit: her slats to the sun (her code 1)
+export const HAB_ROW_N = 9;
 export const HAB_ROW_UNTUVA = [HAB_NONE, ROW_TRUNDLE, ROW_NAP, HAB_NONE];
-const HAB_ROWS_OF = { [SP_UNTUVA]: HAB_ROW_UNTUVA, [SP_RUPAR]: [HAB_NONE, ROW_SUN, HAB_NONE, HAB_NONE] };
+export const HAB_ROW_TUIKIS = [HAB_NONE, ROW_GLOW, HAB_NONE, HAB_NONE];
+const HAB_ROW_PEPLOS = [HAB_NONE, ROW_DEW, HAB_NONE, HAB_NONE];
+const HAB_ROW_RUPAR = [HAB_NONE, ROW_SUN, HAB_NONE, HAB_NONE];
 // The row of habit code `hab` of a creature of kind `sp`.
-export const habit_row = (sp, hab) => (HAB_ROWS_OF[sp] === undefined ? hab : HAB_ROWS_OF[sp][hab]);
-// A kind whose habit rows are its own plays its beats itself (rules/trundle.mjs, rules/habit.mjs): the Loika's
-// turns, her calm and her sleep record are not its.
-export const habit_own = (sp) => (HAB_ROWS_OF[sp] === undefined ? 0 : 1);
+export const habit_row = (sp, hab) => (sp === SP_UNTUVA ? HAB_ROW_UNTUVA[hab] : sp === SP_TUIKIS ? HAB_ROW_TUIKIS[hab]
+  : sp === SP_PEPLOS ? HAB_ROW_PEPLOS[hab] : sp === SP_RUPAR ? HAB_ROW_RUPAR[hab] : hab);
+// Does this kind play a habit of its own that he notes (the Untuva's trundle, the Tuikis's glow, the Peplos's dew, the Rupar's slats)?
+// A Loika's habits are her routine's.
+export const habit_kind = (sp) => (sp === SP_UNTUVA || sp === SP_TUIKIS || sp === SP_PEPLOS || sp === SP_RUPAR ? 1 : 0);
+// By habit row: the habit shows where she goes to a far note at dusk too (clear air), not only by day. Only the glow does: her light is
+// seen from far when the day's is not (rules/note.mjs note_place_seen).
+export const HAB_PLACE_AT_DUSK = [0, 0, 0, 0, 0, 0, 1, 0, 0];
 // An Untuva's trundle for each stop of her round (0 morning, 1 midday, 2 afternoon) is a bit of her day's record (night.sleep).
 export const TRUNDLE_STOP_BIT = [1, 2, 4];
+// A Tuikis's glow is once a day: its bit of her day's record (night.sleep).
+export const GLOW_DAY_BIT = 1;
+// A Peplos's dew is one bit of the same record, set when it begins.
+export const DEW_BIT = 1;
+// What the action says of her, as bits (rules/creatures.mjs says them to rules/glow.mjs): she is idle, the part of day is dusk, she is
+// named, and today's glow has begun.
+export const GLOW_IDLE = 1;
+export const GLOW_DUSK = 2;
+export const GLOW_NAMED = 4;
+export const GLOW_DONE = 8;
 
 // The tell is a few actions before the beats: 2, a wary one (wary of a half or more) waits one more, a steady one (drive under 1) is
 // slower to start by one. Doings are whole percent.
@@ -106,7 +126,7 @@ export const NOTED_SIGHT = 6;
 
 // The parts of a note's line packed in one number (MSG_HAB_NOTE's b), by the bit each starts at: what she does (HAB_*, 2 bits), asleep
 // at her bed (1), the range (RANGE_*, 2), what it gave (GOT_*, 3), the first note of the habit (1), the day's first sighting (1), she
-// is stirring (1), the keepsake's item (ITEM_*, 2: 0 none) and no room for it (1).
+// is stirring (1), no room for it (1), made (1) and, last, the keepsake's item (ITEM_*, 3: 0 none).
 export const NOTE_B_HAB = 0;
 export const NOTE_B_ASLEEP = 2;
 export const NOTE_B_RANGE = 3;
@@ -114,13 +134,13 @@ export const NOTE_B_GIVES = 5;
 export const NOTE_B_FIRST = 8;
 export const NOTE_B_SIGHTING = 9;
 export const NOTE_B_STIRRED = 10;
-export const NOTE_B_ITEM = 11;
+export const NOTE_B_ITEM = 15;
 export const NOTE_B_NO_ROOM = 13;
 export const NOTE_B_MADE = 14;   // always set: a note was made (every other part can be 0)
 
 // What a habit leaves when she is watched from near, by habit code (the reference's SAMPLE): the keepsake's item, 0 for none. A plain sight
 // gives the first of these she has not yet given; the shake habit gives none.
-export const HAB_SAMPLE = [0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, 0];
+export const HAB_SAMPLE = [0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0];
 // The keepsake of the habit code `hab` of a creature of kind `sp`.
 export const habit_sample = (sp, hab) => HAB_SAMPLE[habit_row(sp, hab)];
 

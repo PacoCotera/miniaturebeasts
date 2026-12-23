@@ -12,6 +12,9 @@ import { cheb } from './cheb.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { dive_start } from './dive.mjs';
+import { sight_on_screen } from './sight.mjs';
+import { stand_hidden } from './stand.mjs';
+import { camera_shown_has } from './camera.mjs';
 
 // The creature faces him.
 export function face_him(game, i) {
@@ -79,4 +82,36 @@ export function flight_act(game, level, i) {
   if (place.cr_fl[i] !== NO_FLIGHT) game_cr_flight(game, i, place.cr_fl[i] - tiles);
   if (place.cr_t[i] <= 1) game_cr_state(game, i, ST_WATCH, WATCH_T);
   else game_cr_state(game, i, ST_FLEE, place.cr_t[i] - 1);
+}
+
+// The offsets of a Peplos's own flutter at the last beat of her dew: two or three tiles from where she stands.
+const FLUTTER_OFF_MIN = 2;
+const FLUTTER_OFF_MAX = 3;
+const FLUTTER_OFFSETS = [];
+for (let dy = -FLUTTER_OFF_MAX; dy <= FLUTTER_OFF_MAX; dy++) {
+  for (let dx = -FLUTTER_OFF_MAX; dx <= FLUTTER_OFF_MAX; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) >= FLUTTER_OFF_MIN) FLUTTER_OFFSETS.push([dx, dy]);
+  }
+}
+
+// May her flutter off end on (x, y): a tile she can stand on, on his screen, no picture drawn over her there.
+function flutter_lands(game, level, i, x, y) {
+  const in_view = stand_hidden(level, x, y) === 0 && sight_on_screen(game, x, y) === 1 && camera_shown_has(game, x, y) === 1;
+  return in_view && cr_can_stand(game, level, i, x, y) === 1 ? 1 : 0;
+}
+
+// A Peplos's flutter off at the last beat of her dew: her own flight of two or three tiles to a free tile of her place that is further from
+// him, on his screen, on her flight pictures (the picture's rule, render/wild-motion.mjs). It is no flight from him: she keeps her state, it
+// stirs no ease and she does not stop to watch; the habit's end puts her idle. No free tile: she stays and it is no fault.
+export function flutter_off(game, level, i) {
+  const place = game_here(game);
+  const x0 = place.cr_x[i];
+  const y0 = place.cr_y[i];
+  let best = away_key(x0, y0, game.x, game.y);
+  let to = null;
+  for (const [dx, dy] of FLUTTER_OFFSETS) {
+    const key = away_key(x0 + dx, y0 + dy, game.x, game.y);
+    if (key > best && flutter_lands(game, level, i, x0 + dx, y0 + dy) === 1) { best = key; to = [dx, dy]; }
+  }
+  if (to !== null) game_cr_slide(game, i, x0 + to[0], y0 + to[1], Math.sign(to[0]));
 }

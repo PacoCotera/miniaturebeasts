@@ -6,7 +6,7 @@
 // Not carried (docs/differences.md): the card's `filled`, the counts of a record, the stats, the note's sparkle and `S.follow`.
 import {
   RANGE_FAR, RANGE_MID, RANGE_NEAR, RANGE_FAR_OVER, RANGE_MID_FROM, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_KEEPSAKE,
-  HAB_NONE, HAB_SLEEP, HAB_CALM,
+  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_PLACE_AT_DUSK, habit_row,
   habit_sample, REC_NOTED, REC_KEPT, NOTED_SLEEPER, NOTED_STILL, NOTED_SIGHT, NOTE_B_HAB, NOTE_B_ASLEEP, NOTE_B_RANGE, NOTE_B_GIVES,
   NOTE_B_FIRST, NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM, NOTE_B_MADE,
 } from '../data/habit.mjs';
@@ -35,10 +35,15 @@ export function note_range(distance) {
 }
 
 // What a note gives by range (the range rule 3A): far, where she goes, in clear air and by day; else the shape only (nothing). Mid her
-// coat, in any air; near her face. `clear`: no rain and no fog (weather only); `by_day`: false from dusk on, the hour is its own test.
+// coat, in any air; near her face. `clear`: no rain and no fog (weather only); `by_day`: the hour lets the place be seen (note_place_seen).
 export function note_gives(range, clear, by_day) {
   if (range === RANGE_FAR) return clear !== 0 && by_day !== 0 ? GOT_PLACE : 0;
   return range === RANGE_MID ? GOT_COAT : GOT_FACE;
+}
+
+// Is the place she goes seen at this part of day: by day, and at dusk for a habit whose row says so (data/habit.mjs HAB_PLACE_AT_DUSK).
+export function note_place_seen(part, row) {
+  return part < PART_DUSK || (part === PART_DUSK && HAB_PLACE_AT_DUSK[row] === 1) ? 1 : 0;
 }
 
 // What a note on a sleeper gives (curled at her bed, from dusk through the night): her coat from mid while it is still dusk, never her
@@ -49,8 +54,9 @@ export function note_sleeper(range, part, stirred) {
 }
 
 // What a note of this range would give her now, by the day's air and hour (the watch view's chip says it before the note is made).
-export function note_gives_now(game, lv, range) {
-  return note_gives(range, habit_air_clear(game, lv), day_part(game.spent) < PART_DUSK ? 1 : 0);
+// `row`: her habit's row (data/habit.mjs habit_row).
+export function note_gives_now(game, lv, range, row) {
+  return note_gives(range, habit_air_clear(game, lv), note_place_seen(day_part(game.spent), row));
 }
 
 // The note being made: what she does (HAB_NONE is the plain sight), whether she is a sleeper at her bed, the range, and what the steps
@@ -110,7 +116,7 @@ function note_gain(game, lv) {
     gives = note_sleeper(making.range, part, making.stirred);
     making.keep = (gives & NOTE_KEEPSAKE) !== 0 ? 1 : 0;
   } else {
-    gives = note_gives(making.range, habit_air_clear(game, lv), part < PART_DUSK ? 1 : 0);
+    gives = note_gives(making.range, habit_air_clear(game, lv), note_place_seen(part, habit_row(making.kind, making.hab)));
     making.keep = making.range === RANGE_NEAR ? 1 : 0;
   }
   making.gives = gives & ~NOTE_KEEPSAKE;

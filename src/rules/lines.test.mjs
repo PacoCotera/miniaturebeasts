@@ -12,6 +12,7 @@ import { level_make } from '../store/level.mjs';
 import { PLACE_SIDE_W } from '../data/place-file.mjs';
 import { level_walks, level_feat_at, level_kind } from '../state/level.mjs';
 import { world_new, world_add } from '../state/world.mjs';
+import { game_cr_made } from '../state/creature.mjs';
 import { DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_BLOCKED, T_ROCK, FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
 import { SET_SEEDS } from '../data/sets.mjs';
@@ -32,12 +33,13 @@ function make_world(cell, ways, feats, range) {
     if (f.under !== undefined) p.fit[0].feat_under[s] = f.under;
   }
   const lv = level_make(p, blocked);
-  lv.cw = { ways: Uint8Array.from([ways]) };
+  lv.cw = { ways: Uint8Array.from([ways]), sites: { count: 1 } };   // a place already made: resume_land makes no creatures here
   const w = world_new({});
   world_add(w, cell, lv);
   const g = game_new();
   game_set_out(g, cell, range);
   game_set_cell(g, cell, cell);
+  game_cr_made(g, g.slot);
   return { g: g, w: w, lv: lv };
 }
 

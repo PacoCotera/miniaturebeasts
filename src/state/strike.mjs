@@ -29,6 +29,7 @@ export function strike_new() {
     pass_warned: 0,         // writer: strike_pass_set. 1 once a warned strike has landed on this pass over him; a stray needs it.
     hit_at: HIT_NEVER,      // writer: strike_hit_set, strike_clear. The expedition action of the last hit.
     hits: 0,                // writer: strike_hit_set, strike_clear. The hits of this expedition.
+    lee_told: 0,            // writer: strike_lee_told, strike_clear. 1 once the lee's line was said on this walk. Run-time, not saved.
     // The Probe gone dark (the reference's ex.dark and ex.darkRep) and the skulls. They live here, with the hits, because the
     // last plate lost is what makes both; the weather's marks are the storm's
     // and the map's masks are what he has seen, and neither is where the Probe broke.
@@ -51,9 +52,15 @@ export function strike_clear(strike) {
   strike.pass_warned = 0;
   strike.hit_at = HIT_NEVER;
   strike.hits = 0;
+  strike.lee_told = 0;
   strike.dark = 0;
   strike.dark_pods = 0;
   strike.dark_mat.fill(0);
+}
+
+// The lee's line has been said on this walk.
+export function strike_lee_told(strike) {
+  strike.lee_told = 1;
 }
 
 // The Probe goes dark (1) or is lit again by the cradle (0). What the break cost stays, as the reference's

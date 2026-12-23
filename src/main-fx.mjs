@@ -25,6 +25,7 @@ import { HIT_LOCK_MS } from './data/strike.mjs';
 import { MAPSTRIKE_MS } from './data/map.mjs';
 import { sight_call_reach } from './state/night.mjs';
 import { wild_curled } from './rules/wild-curled.mjs';
+import { partner_lee } from './rules/lee.mjs';
 import { wild_saddled } from './rules/wild-coat.mjs';
 import { SP_LOIKA } from './data/species.mjs';
 import { BEAT_TICK_MS } from './data/beat.mjs';
@@ -190,6 +191,7 @@ export function fx_before_draw(game, scene, now, motion) {
   scene.fx = fxs.fx;
   scene.now = now;
   scene.motion = motion;
+  scene.lee = partner_lee(game);
   wild_sync(fxs.fx, game, now, motion);
   pawn_sync(fxs.fx.pl, game, now, motion, scene.walk);
   fxs.fx.curled = 0;

@@ -93,6 +93,20 @@ function sign_spent(game, sign) {
   return once_has(game.once, sign.once) === 1 || (sign.also !== 0 && once_has(game.once, sign.also) === 1) ? 1 : 0;
 }
 
+// How many of the press's notes are louder than a plain line: a note above NOTE_PRI_PLAIN, and a sign not yet spent (a spent sign shows
+// nothing). Weather lines, a wild one's line and the press's own plain line are not louder.
+export function notes_louder_waiting(game) {
+  const walking = first_walk(game) === 1;
+  let count = 0;
+  for (let i = 0; i < game.note_n; i++) {
+    const row = sign_row(game.note_kind[i]);
+    if (row < 0) {
+      if (game.note_pri[i] > NOTE_PRI_PLAIN) count += 1;
+    } else if (sign_spent(game, SIGNS[row]) === 0 && !(walking && SIGNS[row].walk === 0)) count += 1;
+  }
+  return count;
+}
+
 // A sign shows alone: its flag is spent as settleOnce does (:841-842), then the Probe tile it opens, and every plain note waits.
 function notes_show_sign(game, row, plain_n, own_a, own_b) {
   const sign = SIGNS[row];

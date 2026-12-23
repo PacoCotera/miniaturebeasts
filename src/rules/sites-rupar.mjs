@@ -8,8 +8,8 @@ import {
   PLACE_FRUIT, PLACE_SUN, PLACE_DEN, PLACE_BANK, FACE_ROWS, BANK_RUN_MIN, BANK_SITES_MAX,
 } from '../data/round.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
-import { sites_open, stones_site } from './sites.mjs';
-import { stand_ground } from './stand.mjs';
+import { sites_open, sites_rock, stones_site, sites_field, SITE_FIELD } from './sites.mjs';
+import { stand_ground, stand_hidden } from './stand.mjs';
 
 const NO_PLACE = -1;
 const FALL_BACK = [PLACE_SUN, PLACE_DEN, NO_PLACE, PLACE_SUN];   // what stands in for PLACE_FRUIT .. PLACE_BANK
@@ -21,7 +21,7 @@ function piece_on(lv, x, y) {
 }
 
 // Can a creature stand on tile (x, y): ground that walks and is stood on, reached from the ways in, no set piece on it.
-function stands(lv, x, y) {
+export function stands(lv, x, y) {
   return stand_ground(lv, x, y) === 1 && lv.grid.reach[y * lv.grid.width + x] !== 0 && piece_on(lv, x, y) === 0 ? 1 : 0;
 }
 
@@ -94,10 +94,12 @@ function fruit_nth(level, pick, out) {
   return seen;
 }
 
-// Is site `site` open ground for a sunning spot: a plain, tall-grass or shore site no crown hangs over and no overhang shelters.
+// Is site `site` open ground for a sunning spot: a plain, tall-grass or shore site no crown hangs over, no overhang shelters and no
+// picture drawn over her hides (she must be seen in the sun).
 function sun_site(level, site) {
   const sites = level.cw.sites;
   const at = sites.y[site] * level.grid.width + sites.x[site];
+  if (stand_hidden(level, sites.x[site], sites.y[site]) === 1) return 0;
   return sites_open(sites.kind[site]) === 1 && level.grid.clear[at] === 1 && level.grid.shelter[at] === 0 ? 1 : 0;
 }
 
@@ -189,9 +191,34 @@ function place_own(level, id, which, out) {
 // quiet site; 0 when the place has no site at all, so no day.
 export function sites_rupar_place(level, id, which, out) {
   for (let at = which; at !== NO_PLACE; at = FALL_BACK[at - PLACE_FRUIT]) if (place_own(level, id, at, out) === 1) return 1;
+  return sites_quiet(level, id, out);
+}
+
+// A quiet site of the place for creature `id`, as the last place that stands in for any (an outcrop or grove first) into `out`; 0 when the
+// place has no site at all. The Azkon's places stand in by it too (rules/sites-azkon.mjs).
+export function sites_quiet(level, id, out) {
   const quiet = stones_site(level, id, PLACE_DEN, 1);
   if (quiet < 0) return 0;
   out.x[0] = level.cw.sites.x[quiet];
   out.y[0] = level.cw.sites.y[quiet];
   return 1;
+}
+
+// The outcrop sites of the place: the `pick`th lands its tile in `out`; returns how many there are.
+export function sites_outcrop_nth(level, pick, out) {
+  const sites = level.cw.sites;
+  let seen = 0;
+  for (let site = 0; site < sites.count; site++) {
+    if (sites_rock(sites.kind[site]) === 0) continue;
+    if (seen++ === pick) { out.x[0] = sites.x[site]; out.y[0] = sites.y[site]; }
+  }
+  return seen;
+}
+
+// The walking distance from the place's first site to every tile (-1 for none), into a table the caller reads at once: a tile is reached by
+// a walk from the place's sites when it is not -1; where the place has no site, every tile is (0).
+export function sites_walk_field(level) {
+  const sites = level.cw.sites;
+  if (sites.count > 0) sites_field(level, sites.x[0], sites.y[0], null, SITE_FIELD); else SITE_FIELD.fill(0);
+  return SITE_FIELD;
 }

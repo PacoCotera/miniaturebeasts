@@ -34,11 +34,7 @@ export function walkart_load(bytes) {
   const fruit = pack_pic_of(pack, WALK_ENTRY_FRUIT, FRUIT_W, FRUIT_H);
   if (colours === null || pawn === null || bush === null || mirror === null || fruit === null) { out.err = PACK_ERR_PICTURE; return out; }
   const palette = new Uint8Array(768);
-  for (let i = 0; i < 256; i++) {
-    palette[i * 3] = (colours[i] >>> 16) & 255;
-    palette[i * 3 + 1] = (colours[i] >>> 8) & 255;
-    palette[i * 3 + 2] = colours[i] & 255;
-  }
+  for (let i = 0; i < 768; i++) palette[i] = (colours[Math.floor(i / 3)] >>> (16 - 8 * (i % 3))) & 255;   // red, green, blue of each
   // The wild creatures' pictures come from the creature pack (main-load.mjs puts them in the last six).
   out.art = {
     palette, pawn, bush_full: bush[0], bush_bare: bush[1], bush_full_m: bush[2], bush_bare_m: bush[3], bush_mirror: mirror,
@@ -50,6 +46,8 @@ export function walkart_load(bytes) {
     creature_alert: null, creature_shake: null, creature_flee: null, creature_tuikis_flee: null, creature_untuva_flinch: null,
     creature_azkon_planted: null, creature_rupar_ground: null, creature_ember_idle: null, creature_ember_curl: null, loika_top: 0,
     creature_rupar_dig: null, creature_rupar_slat: null, creature_dusk: null, creature_night: null,
+    creature_wickle_curl: null, creature_wickle_drink: null,
+    creature_tuliko_eat: null, creature_tuliko_hop: null, creature_tuliko_air: null, creature_tuliko_curl: null,
   };
   return out;
 }

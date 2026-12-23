@@ -7,16 +7,16 @@
 // others one a frame (keep_rest_next, while game.rest.on), the keys waiting; a strike waiting to land and a lost plate end it too.
 // The offer's hold (keep_offer) and the menu's Wait row (keep_menu_wait) are the hold's other two callers. The reference's "the day ends"
 // stop is not made: no wait can end the walk.
-import { MSG_KEPT, MSG_HAB_NOTE, MSG_HAB_TELL } from '../data/codes.mjs';
+import { MSG_KEPT, MSG_HAB_NOTE, MSG_HAB_TELL, MSG_HAB_BEAT } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, PART_DUSK, PART_FROM, COST_TAKE } from '../data/day.mjs';
 import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
 import { MENU_WAIT_NONE, MENU_WAIT_PLAIN } from '../data/end.mjs';
 import { CR_MAX, ST_TELLS } from '../data/creatures.mjs';
 import {
-  KEEP_MAX, KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART, KEEP_WARN, KEEP_PLATE, KEEP_BEAT, KEEP_RESTING, OFFER_NONE,
+  KEEP_MAX, KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART, KEEP_WARN, KEEP_PLATE, KEEP_BEAT, KEEP_RESTING, KEEP_SHOWN, OFFER_NONE,
 } from '../data/ease.mjs';
-import { HAB_NONE } from '../data/habit.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SPF_SUNS } from '../data/species.mjs';
+import { HAB_NONE, BEATS, habit_kind } from '../data/habit.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SP_PEPLOS } from '../data/species.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { game_here, game_note_add, game_press_start } from '../state/game.mjs';
 import { game_note_top } from '../state/note-say.mjs';
@@ -42,7 +42,7 @@ let tell_count = 0;
 // What was true before the wait: her ease when the hold began, the rain over the place, the part of day, the plates held, and whether the
 // hold is the beat of a habit to watch. `bed` is the Loika at whose bed he stands when the hold began (-1: none; her tell playing keeps
 // it): then her events end the hold, not another creature's tell or the rain; `bed_ease` is her ease, `bed_told` 1 while her tell plays.
-const before = { ease: 0, rain: 0, part: 0, plates: 0, watching: 0, tells: 0, bed: -1, bed_ease: 0, bed_told: 0 };
+const before = { ease: 0, rain: 0, part: 0, plates: 0, watching: 0, tells: 0, beats: 0, bed: -1, bed_ease: 0, bed_told: 0 };
 
 // Does the tell of creature `i` count for the hold: any in sight, or only the one whose bed line shows.
 function tell_counts(game, place, i) {
@@ -121,6 +121,7 @@ function tell_line_shown(game) {
 function keep_stop(game, lv, i) {
   if (ease_changed(game, i)) return KEEP_EASE;
   if (tells_changed(game) === 1 || tell_line_shown(game)) return KEEP_TELL;   // a creature's tell, or a habit's tell line shown
+  if (before.bed < 0 && game.beats_made !== before.beats) return KEEP_SHOWN;   // a beat of an Untuva's or a Peplos's habit in his sight
   if (before.bed < 0 && rain_now(game, lv) !== before.rain) return KEEP_WEATHER;
   if (day_part(game.spent) !== before.part) return KEEP_PART;
   return game.rest.on === 1 ? camp_stop(game, lv) : -1;
@@ -129,6 +130,12 @@ function keep_stop(game, lv, i) {
 // The light a rest at camp still has to run.
 function rest_left(game) {
   return game.rest.left - (game.spent - game.rest.from);
+}
+
+// The line the box shows after a wait: a tell line shown in it, else the beat's that stopped the hold.
+function wait_line_top(game, why) {
+  if (game.tells_made !== before.tells) game_note_top(game, MSG_HAB_TELL);
+  else if (game.beats_made !== before.beats) game_note_top(game, MSG_HAB_BEAT);
 }
 
 // Up to KEEP_MAX waits (fewer when a rest at camp has less light left), each read before and after, until one of the stops: why it ended
@@ -144,11 +151,12 @@ function keep_waits(game, lv, places, i, offered) {
     before.part = day_part(game.spent);
     before.plates = game.dock.exp_shield;
     before.tells = game.tells_made;
+    before.beats = game.beats_made;
     before.bed_told = before.bed >= 0 && game.told.has(before.bed) ? 1 : 0;
     tells_take(game);
     wait_light(game, lv, places, offered);
     const why = keep_stop(game, lv, i);
-    if (game.tells_made !== before.tells) game_note_top(game, MSG_HAB_TELL);   // a tell line shown in this wait is the line the box shows
+    wait_line_top(game, why);
     if (why >= 0) return why;
   }
   return KEEP_TEN;
@@ -200,9 +208,10 @@ function keep_run(game, lv, places, i, offered) {
   return keep_rest_slice(game, lv, places, offered);
 }
 
-// The hold's line, once it has ended: a beat says nothing, and a rest with slices to run says it when it ends.
+// The hold's line, once it has ended: a beat says nothing, nor does a hold a beat's line ended;
+// a rest with slices to run says it at its end.
 function keep_say(game, why) {
-  if (why === KEEP_BEAT || why === KEEP_RESTING) return;
+  if (why === KEEP_BEAT || why === KEEP_RESTING || why === KEEP_SHOWN) return;
   game_note_add(game, { kind: MSG_KEPT, first: why, second: 0, pri: NOTE_PRI_PLAIN, age: 0 });
 }
 
@@ -255,14 +264,18 @@ export function keep_offer(game, lv, places, i) {
   day_spend(game, lv, COST_TAKE);
 }
 
-// A note is written first when she keeps a routine (an Untuva or a Rupar: only while her habit plays), is not hiding, the place is no
-// cave, and her tile is seen and in sight (whatever his hand holds: the fruit stays in it).
+// Has the Peplos flown on the last beat of her dew: her habit ends one action later, but it is no longer one she plays.
+function peplos_flown(place, i) {
+  return place.cr_sp[i] === SP_PEPLOS && place.cr_hab[i] !== HAB_NONE && place.cr_hab_n[i] - place.cr_hab_tell[i] >= BEATS - 1 ? 1 : 0;
+}
+
+// A note is written first when she keeps a routine (an Untuva, a Tuikis or a Peplos: only while her habit plays), is not hiding, the
+// place is no cave, and her tile is seen and in sight (whatever his hand holds: the fruit stays in it).
 function note_allowed(game, lv, i) {
   const place = game_here(game);
-  const flags = SP_FLAGS[place.cr_sp[i]];
-  const habit = place.cr_hab[i] !== HAB_NONE && ((flags & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND || (flags & SPF_SUNS) !== 0);
-  const notes = (flags & SPF_ROUTINE) !== 0 || habit;
+  const notes = (SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) !== 0 || (habit_kind(place.cr_sp[i]) === 1 && place.cr_hab[i] !== HAB_NONE);
   if (!notes || place.cr_hide[i] !== 0 || lv.ground === GROUND_CAVE) return 0;
+  if (peplos_flown(place, i) === 1) return 0;
   return seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 1 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
 }
 
@@ -272,8 +285,10 @@ export function keep_still(game, lv, places, i) {
   const id = game_here(game).cr_id[i];
   game_press_start(game);
   before.watching = habit_to_watch(game, i);   // read before the note: a note made now is still the beat of this play
+  const beats = game.beats_made;
   const noted = note_allowed(game, lv, i) === 1 ? note_take(game, lv, places, i) : 0;
-  keep_say(game, keep_run(game, lv, places, i, OFFER_NONE));
+  // the note's own light showed a beat: that is this press's beat, the hold does not run another
+  if (game.beats_made === beats) keep_say(game, keep_run(game, lv, places, i, OFFER_NONE));
   if (noted !== 0) game_note_add(game, { kind: MSG_HAB_NOTE, first: id, second: noted, pri: NOTE_PRI_DAY, age: 0 });
   if (noted !== 0) game_note_top(game, MSG_HAB_NOTE);   // the note's line comes first: a wait line or a tell made in the hold gives way
 }

@@ -234,6 +234,7 @@ const ADDED = {
   50: [],   // the list of open lands starts at the Meadows, as the record of 49 held it
   51: [],   // every land slot is the Meadows' (the start value), no land away
   52: ['dg_count', 'dg_cell', 'dg_kind', 'dg_x', 'dg_y'],   // nothing left by a Rupar
+  53: [],   // nobody has settled: the quiet counts, the places' settle moments and the acts start at 0
 };
 
 export function state_apply(rec, format, written) {

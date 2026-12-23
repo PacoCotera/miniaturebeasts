@@ -127,12 +127,20 @@ function ret_row(inn, at, row, num) {
   inn.ret_shed[at] = Number.isInteger(row.shed) && row.shed > 0 && row.shed <= 65535 ? row.shed : 0;
 }
 
-// dock_in from the stored document, or 0 when the document is not this Companion's or holds no Station's part of its world.
-export function station_in_read(doc, id, inn) {
-  station_in_clear(inn);
-  if (!doc || typeof doc !== 'object' || doc.companionId !== id || typeof doc.wid !== 'string') return 0;
+// The Station's part of the stored document when it is this Companion's and of its world `wid` (null: any); else null. A document of
+// another world than the Companion's is read for nothing.
+function own_part(doc, id, wid) {
+  if (!doc || typeof doc !== 'object' || doc.companionId !== id || typeof doc.wid !== 'string') return null;
+  if (wid !== null && doc.wid !== wid) return null;
   const st = doc.st;
-  if (!st || typeof st !== 'object' || st.wid !== doc.wid) return 0;
+  return st && typeof st === 'object' && st.wid === doc.wid ? st : null;
+}
+
+// dock_in from the stored document, or 0 when the document is not this Companion's or holds no Station's part of its world.
+export function station_in_read(doc, id, inn, wid = null) {
+  station_in_clear(inn);
+  const st = own_part(doc, id, wid);
+  if (st === null) return 0;
   inn.dock_n = (st.dockN | 0) & 0xffff;
   inn.docked = st.dock && st.dock.docked ? 1 : 0;
   read_taken(doc, st, inn);
