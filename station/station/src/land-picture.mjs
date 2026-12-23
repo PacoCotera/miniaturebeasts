@@ -157,14 +157,15 @@ function setFace(canvas, art, { frame, flip, x, y, side }) {
 
 
 // What one output pixel of a figure shows: the picture's pixels it covers (a box [x0, x1, y0, y1] in picture pixels) averaged by their
-// alpha, as the colour and the share drawn; null where nothing is drawn.
+// alpha, as the colour and the share drawn; null where nothing is drawn. Only her ink counts (alpha 128 and up, as the ink box is
+// measured): the picture's own flat contact shadow is fainter, and its part inside the box would show cut off straight at her feet.
 function coverOf(pixels, src, [x0, x1, y0, y1]) {
   let red = 0, green = 0, blue = 0, alpha = 0, weight = 0;
   for (let sy = Math.floor(y0); sy < Math.ceil(y1); sy++) {
     for (let sx = Math.floor(x0); sx < Math.ceil(x1); sx++) {
       if (sx < 0 || sy < 0 || sx >= pixels.w || sy >= pixels.h) continue;
       const cover = (Math.min(x1, sx + 1) - Math.max(x0, sx)) * (Math.min(y1, sy + 1) - Math.max(y0, sy));
-      const at = (sy * pixels.w + sx) * 4, seen = (src[at + 3] / 255) * cover;
+      const at = (sy * pixels.w + sx) * 4, seen = src[at + 3] < 128 ? 0 : (src[at + 3] / 255) * cover;
       red += src[at] * seen; green += src[at + 1] * seen; blue += src[at + 2] * seen; alpha += seen; weight += cover;
     }
   }
