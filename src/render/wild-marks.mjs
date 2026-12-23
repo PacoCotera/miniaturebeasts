@@ -108,15 +108,20 @@ function flee_line(port, x, y) {
   }
 }
 
+// The glint over a Tuikis that glows: at her tail, and for her dig up beside the corner of the brackets, clear of her face.
+// sc.ember is 1 when her tail ember was just drawn over her (render/ember.mjs): it takes the glint's place.
+function glow_glint(port, sc, i, x, y) {
+  const pl = game_here(sc.game);
+  if (glowing_of(pl, i) === 0 || pl.cr_sp[i] !== SP_TUIKIS || sc.ember === 1 || sc.glint === null) return;
+  const dig = pl.cr_hab[i] === HAB_DIG;
+  glint_blit(port, sc.glint, x + (dig ? DIG_GLINT_DX : GLOW_DX), y + (dig ? DIG_GLINT_DY : GLOW_DY), null);
+}
+
 // (x, y): her drawn picture's place; sc.sunk: how far it is drawn down into grass (the settling pips hang from her tile's foot, not sunk).
 export function wild_marks_draw(port, sc, i, x, y) {
   const pl = game_here(sc.game);
   if (sc.marks !== null) bubbles_draw(port, sc, i, x, y);
-  // sc.ember is 1 when her tail ember was just drawn over her (render/ember.mjs): it takes the glint's place
-  if (glowing_of(pl, i) === 1 && pl.cr_sp[i] === SP_TUIKIS && sc.ember !== 1 && sc.glint !== null) {
-    const dig = pl.cr_hab[i] === HAB_DIG;
-    glint_blit(port, sc.glint, x + (dig ? DIG_GLINT_DX : GLOW_DX), y + (dig ? DIG_GLINT_DY : GLOW_DY), null);
-  }
+  glow_glint(port, sc, i, x, y);
   if (pl.cr_st[i] !== ST_FLEE || sc.rest === 1) return;
   const lines_x = pl.cr_face[i] < 0 ? x + FLEE_RIGHT_DX : x + FLEE_LEFT_DX;
   for (let k = 0; k < FLEE_LINES; k++) flee_line(port, lines_x, y + FLEE_FIRST_DY + k * FLEE_STEP_DY);
