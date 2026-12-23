@@ -40,8 +40,7 @@ function shadow_of(pack) {
   return pic;
 }
 
-// bytes: the file. Returns { err, art }. art.small and art.small_b are bodies { plain, charged, warm, still } (small_b has no charged: it
-// shows the small a's), art.tall is one with no still; art.shadow (with its blend tables), art.cup_full, art.cup_empty, art.mark_read,
+// bytes: the file. Returns { err, art }. art.small and art.small_b are bodies { plain, charged, warm, still }, art.tall is one with no still; art.shadow (with its blend tables), art.cup_full, art.cup_empty, art.mark_read,
 // art.mark_unread (a pair), art.shard, art.tuft, art.cassette, art.cassette_rare, art.paws (her prints: fresh, older, faint) and
 // art.dug_way (the Rupar's dug way through a step face), art.way_up and art.way_up_night (an open way up in a wall) and art.grass_clump
 // (over a Wickle who keeps still in tall grass).
@@ -55,7 +54,7 @@ export function piecesart_load(bytes) {
     mark_read: pack_pic_of(pack, PIECES_ENTRY_MARK_READ, 0, 0), mark_unread: pics_of(pack, PIECES_ENTRY_MARK_UNREAD, 2),
     shard: pack_pic_of(pack, PIECES_ENTRY_SHARD, 0, 0), tuft: pack_pic_of(pack, PIECES_ENTRY_TUFT, 0, 0),
     cassette: pack_pic_of(pack, PIECES_ENTRY_CASSETTE, 0, 0), cassette_rare: pack_pic_of(pack, PIECES_ENTRY_CASSETTE_RARE, 0, 0),
-    small: body_of(pack, PIECES_ENTRY_SMALL, true, true), small_b: body_of(pack, PIECES_ENTRY_SMALL_B, false, true),
+    small: body_of(pack, PIECES_ENTRY_SMALL, true, true), small_b: body_of(pack, PIECES_ENTRY_SMALL_B, true, true),
     tall: body_of(pack, PIECES_ENTRY_TALL, true, false), shadow: shadow_of(pack), paws: pics_of(pack, PIECES_ENTRY_PAWS, 3),
     dug_way: pack_pic_of(pack, PIECES_ENTRY_DUG_WAY, 0, 0), way_up: pack_pic_of(pack, PIECES_ENTRY_WAY_UP, 0, 0),
     way_up_night: pack_pic_of(pack, PIECES_ENTRY_WAY_UP_NIGHT, 0, 0), grass_clump: pack_pic_of(pack, PIECES_ENTRY_GRASS_CLUMP, 0, 0),

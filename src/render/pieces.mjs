@@ -74,16 +74,17 @@ function stone_pic(art, sc, feature_i) {
   const pieces = game_here(sc.game).piece;
   const turn = sc.game.trip.turn;
   const charged = stone_charge(sc.lv, pieces, feature_i) > 0;
-  const small = !charged && stone_body(sc.pz, sc.lv, sc.game.cell, feature_i) === 1 ? art.small_b : art.small;
+  const small = stone_body(sc.pz, sc.lv, sc.game.cell, feature_i) === 1 ? art.small_b : art.small;
   if (charged) return small.charged[sc.motion ? Math.floor(sc.now / PIECE_CHARGED_MS) % 2 : 0];
   if (stone_warm(sc.lv, pieces, { slot: feature_i, id: sc.lv.feat_id[feature_i], cave: 0 }, turn) === 0) return small.plain;
   if (!sc.motion) return small.still;
   return small.warm[pieces.wseen[feature_i] !== turn ? Math.floor((sc.now * PIECE_BLINK_PER_5S) / 5000) % 2 : 0];
 }
 
-// The table the piece at `feature_i` is drawn through: the layer's own unless the storm or the fog takes its tile (null by clear day).
-export function piece_lit(sc, port, feature_i) {
-  return wl_sprite_table(sc.wl, sc.lv.feat_x[feature_i] + APRON, sc.lv.feat_y[feature_i] + APRON, port.x, sc.light.art);
+// The table the piece at `feature_i` is drawn through: `table` (the layer's own: the stones take the field stones' one, `light.prop`, the
+// cups and marks the painted art's, `light.art`) unless the storm or the fog takes its tile.
+export function piece_lit(sc, port, feature_i, table) {
+  return wl_sprite_table(sc.wl, sc.lv.feat_x[feature_i] + APRON, sc.lv.feat_y[feature_i] + APRON, port.x, table);
 }
 
 // A picture with its corner at `at` ({ x, y }) of the world picture, through the light table (null: none).
@@ -91,9 +92,8 @@ function pic_draw(port, at, pic, lut) {
   port_blit(port, at.x + pic.dx, at.y + pic.dy, pic, lut);
 }
 
-// The ground shadow under a field stone at `at` ({ x, y }), before the stone: one colour laid over the ground at two strengths, as the
-// page's canvas lays it (the ground's number becomes the blend's nearest, art.shadow.blend); in any light that is not the clear day
-// (`lut` is not null) the shadow is the night green.
+// The ground shadow under a field stone at `at` ({ x, y }), before the stone: its own colour laid over the ground at two strengths (the
+// ground's number becomes the blend's nearest, art.shadow.blend); the day's tables and the night's are the same.
 function shadow_draw(port, art, at, lut) {
   const shadow = art.shadow;
   shadow_lay(port, shadow, at.x + shadow.dx, at.y + shadow.dy + PIECE_SHADOW_DY, lut);
@@ -145,7 +145,7 @@ export function wickle_clump_draw(port, sc, pose, lean) {
 }
 
 // A ground shadow picture (with its `blend` tables) laid with its top left at (x, y) of the world: each pixel's strength (1 or 2) picks the
-// blend table, of the day or, when `lut` is not null, of the night; `lut` as in shadow_draw.
+// blend table (the pack holds the day's pair and the night's pair, `lut` null picks the day's).
 function shadow_lay(port, shadow, x, y, lut) {
   const set = lut === null ? 0 : 2;
   const left = x - port.x, top = y - port.y;
@@ -162,11 +162,11 @@ function shadow_lay(port, shadow, x, y, lut) {
 // The stone or cup at `feature_i` on its tile, through its tile's light (piece_lit).
 export function piece_draw(port, art, sc, feature_i) {
   const at = { x: (sc.lv.feat_x[feature_i] + APRON) * TILE + PIECE_BOX_DX, y: (sc.lv.feat_y[feature_i] + APRON) * TILE + PIECE_BOX_DY };
-  const lut = piece_lit(sc, port, feature_i);
   if (sc.lv.feat_kind[feature_i] === FEAT_CUP) {
-    pic_draw(port, at, cup_full(sc.lv, game_here(sc.game).piece, feature_i) ? art.cup_full : art.cup_empty, lut);
+    pic_draw(port, at, cup_full(sc.lv, game_here(sc.game).piece, feature_i) ? art.cup_full : art.cup_empty, piece_lit(sc, port, feature_i, sc.light.art));
     return;
   }
+  const lut = piece_lit(sc, port, feature_i, sc.light.prop);
   shadow_draw(port, art, at, lut);
   pic_draw(port, at, stone_pic(art, sc, feature_i), lut);
 }
@@ -181,7 +181,7 @@ export function mark_mirrored(tx, ty) {
 // The strike mark at `feature_i` (a ground decal) in the middle of its tile; it lies one way or its mirror by its place, an unread one
 // shows its two frames, shifted by its place; glass lies in an unread mark.
 export function mark_draw(port, art, sc, feature_i) {
-  const lut = piece_lit(sc, port, feature_i);
+  const lut = piece_lit(sc, port, feature_i, sc.light.art);
   const pieces = game_here(sc.game).piece;
   const tx = sc.lv.feat_x[feature_i];
   const ty = sc.lv.feat_y[feature_i];
