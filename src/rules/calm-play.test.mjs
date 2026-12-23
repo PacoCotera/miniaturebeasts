@@ -115,12 +115,12 @@ test('the first beat turns her to the wary one; the last brings it a step closer
   for (let k = 0; k < 4; k++) assert.equal(tick(s), 1);
   assert.equal(pl.cr_face[s.her], -1, 'the tell turns nothing');
   assert.equal(tick(s), 1);
-  assert.deepEqual(notes(s.g), [[MSG_HAB_BEAT, 0, PRI_BEAT]]);
+  assert.deepEqual(notes(s.g), [[MSG_HAB_BEAT, 0 | ((ID + 1) << 3), PRI_BEAT]]);
   assert.equal(pl.cr_face[s.her], 1, 'turned to it, on her right');
   assert.equal(cheb(pl.cr_x[s.visitor], pl.cr_y[s.visitor], 5, 8), 3);
   for (let beat = 1; beat < BEATS - 1; beat++) tick(s);
   assert.equal(tick(s), 1);
-  assert.deepEqual(notes(s.g), [[MSG_HAB_BEAT, 3, PRI_BEAT]]);
+  assert.deepEqual(notes(s.g), [[MSG_HAB_BEAT, 3 | ((ID + 1) << 3), PRI_BEAT]]);
   assert.equal(cheb(pl.cr_x[s.visitor], pl.cr_y[s.visitor], 5, 8), 2, 'it came a step closer');
   assert.equal(tick(s), 0, 'the fourth beat is over: her routine has the action');
   const ended = [pl.cr_hab[s.her], pl.cr_st[s.her], s.g.night.calmed[ID], pl.cr_visitor[s.her]];

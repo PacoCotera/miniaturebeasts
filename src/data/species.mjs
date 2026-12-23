@@ -32,8 +32,10 @@ export const SPF_ROUND = 64;
 export const SPF_PLACES = 128;
 // The kind digs its own hole where it stands when startled on open ground and goes down it (rules/dig.mjs): the Rupar.
 export const SPF_DIGS = 256;
+// The kind lies in the sun at midday and tips its slats to it, a habit of its own (rules/sun.mjs): the Rupar.
+export const SPF_SUNS = 512;
 // The flag bits of each kind.
-export const SP_FLAGS = Uint16Array.from([41, 246, 97, 1, 1, 1, 225, 417, 1, 1, 1, 226, 1, 1, 1, 1, 2, 1, 1, 1]);
+export const SP_FLAGS = Uint16Array.from([41, 246, 97, 1, 1, 1, 225, 929, 1, 1, 1, 226, 1, 1, 1, 1, 2, 1, 1, 1]);
 // Where a quiet settle can happen (SPECIES[sp].settle): never, by a burrow, anywhere, in fog only.
 export const SETTLE_NONE = 0;
 export const SETTLE_BURROW = 1;
