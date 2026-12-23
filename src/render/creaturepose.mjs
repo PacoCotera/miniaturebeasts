@@ -25,15 +25,15 @@ function drink_art(art, kind) {
   return kind === SP_PEPLOS ? art.creature_peplos_drink : art.creature_tuikis_drink;
 }
 
-// The picture of a pose that lies or settles: the Rupar's in the sun, or the Peplos's settled.
-const settled_art = (art, pose) => (pose.slat >= 0 ? art.creature_rupar_slat[pose.slat] : art.creature_peplos_settled[pose.settled]);
+// The picture of a pose that lies or settles: the Rupar's in the sun, the Peplos's bob frame in her bounce, or her settled one.
+const settled_art = (art, pose) => (pose.slat >= 0 ? art.creature_rupar_slat[pose.slat]
+  : pose.bounce >= 0 ? art.creature_peplos_bob[pose.bounce] : art.creature_peplos_settled[pose.settled]);
 
-// The picture of a pose that is not the step frame: drink (the Tuikis's or the Peplos's at a dew cup), the Peplos's bounce, settled, eat,
+// The picture of a pose that is not the step frame: drink (the Tuikis's or the Peplos's at a dew cup), settled (the Peplos), eat,
 // alert, shake, else the frame itself.
 export function pose_or(art, pose, frame, kind) {
   if (pose.drink >= 0) return drink_art(art, kind)[pose.drink];
-  if (pose.bounce >= 0) return art.creature_peplos_bob[pose.bounce];   // the Peplos's bob frame in her bounce
-  if (Math.max(pose.settled, pose.slat) >= 0) return settled_art(art, pose);
+  if (Math.max(pose.settled, pose.slat, pose.bounce) >= 0) return settled_art(art, pose);
   if (pose.eat >= 0) return eat_art(art, kind)[pose.eat];
   if (pose.alert >= 0) return art.creature_alert[pose.alert];
   if (pose.flinch >= 0) return art.creature_untuva_flinch[pose.flinch];   // 0 her flinch, 1 her sniff

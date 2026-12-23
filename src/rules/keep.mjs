@@ -68,23 +68,27 @@ function tells_take(game) {
   }
 }
 
+// Is the creature `id` among those in a tell before the wait (-1 when not), by its place in that list.
+function tell_before_at(id) {
+  for (let k = 0; k < tell_count; k++) if (tell_ids[k] === id) return k;
+  return -1;
+}
+
+// Does the creature `id` count for the hold now.
+function tell_now(game, place, id) {
+  for (let i = 0; i < place.cr_n; i++) if (place.cr_id[i] === id && tell_counts(game, place, i)) return 1;
+  return 0;
+}
+
 // A tell is new: a creature is in one that was not before, or one that was is gone (a Loika's). A kind's own habit that has only ended
 // is not a new tell (nothing is starting): it never stops a hold nor gives its line.
 function tells_changed(game) {
   const place = game_here(game);
-  let seen = 0;
   for (let i = 0; i < place.cr_n; i++) {
-    if (!tell_counts(game, place, i)) continue;
-    let k = 0;
-    while (k < tell_count && tell_ids[k] !== place.cr_id[i]) k += 1;
-    if (k === tell_count) return 1;
-    seen += 1;
+    if (tell_counts(game, place, i) && tell_before_at(place.cr_id[i]) < 0) return 1;
   }
-  if (seen === tell_count) return 0;
   for (let k = 0; k < tell_count; k++) {
-    let here = 0;
-    for (let i = 0; i < place.cr_n && here === 0; i++) here = tell_counts(game, place, i) && tell_ids[k] === place.cr_id[i] ? 1 : 0;
-    if (here === 0 && tell_own[k] === 0) return 1;
+    if (tell_own[k] === 0 && tell_now(game, place, tell_ids[k]) === 0) return 1;
   }
   return 0;
 }

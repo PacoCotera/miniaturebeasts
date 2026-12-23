@@ -218,15 +218,19 @@ export function habit_air_clear(game, lv) {
   return !weather_rain(game.weather, game.cell % MAP_W) && !weather_in_bank(game.weather, game.acts, game.cell) ? 1 : 0;
 }
 
+// A Peplos's habit is lost to the air: rain turns it; a fog bank arriving ends her bounce, and she settles instead.
+function peplos_air_lost(game, pl, i) {
+  if (weather_rain(game.weather, game.cell % MAP_W)) return 1;
+  return pl.cr_hab[i] === HAB_BOUNCE && ease_in_fog() === 1 ? 1 : 0;
+}
+
 // Is the habit that plays lost: she is gone, her ease is 2 or more, (the calm habit) the one she is calming is startled or gone, or the air
 // turns (a Peplos's dew: rain; a Rupar's slats: rain or fog).
 export function habit_is_lost(game, lv, i) {
   const pl = game_here(game);
   if (pl.cr_gone[i] !== 0 || habit_ease(game, i) >= 2) return 1;
-  if (pl.cr_sp[i] === SP_PEPLOS && weather_rain(game.weather, game.cell % MAP_W)) return 1;   // the air turns to rain
+  if (pl.cr_sp[i] === SP_PEPLOS && peplos_air_lost(game, pl, i) === 1) return 1;
   if (habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_SUN) return habit_air_clear(game, lv) === 1 ? 0 : 1;
-  // a fog bank arrives: her bounce ends and she settles instead
-  if (pl.cr_sp[i] === SP_PEPLOS && pl.cr_hab[i] === HAB_BOUNCE && ease_in_fog() === 1) return 1;
   return pl.cr_hab[i] === HAB_CALM && habit_kind(pl.cr_sp[i]) === 0 ? calm_lost(game, i) : 0;
 }
 
