@@ -6,7 +6,7 @@
 // The rules are state.mjs's, the screens' state is game.mjs's UI, and the key's rule call is intents/*: nothing here decides a rule or a layout.
 import {
   G, FX, UI, SPECS, LAYER, msg, goScreen, save, saveSettings, need, docked, hasWorld, podById, mibiById, onScreenChange, stationDate,
-  activeCompanion, mirrorDock, Copies, bringCopyBack, Sleeping, wakeRealm, Move, bringRealmIn
+  activeCompanion, mirrorDock, Copies, bringCopyBack, Sleeping, wakeRealm, Move, bringRealmIn, takeOver
 } from "./game.mjs";
 import * as S from "./state.mjs";
 import { speciesStatus } from "./library.mjs";
@@ -203,7 +203,7 @@ export function settingsBody() {
   const companion = c ? { name: c.name ?? "Companion", since: c.at, keyed: !!c.pub && !c.pubMismatch } : null;
   const body = settingsBuild({
     st: G.st, sv: G.sv, settings: G.settings, docked: docked(), companion, sleeping: Sleeping.list, ui: UI.settings,
-    copies: Copies.list, move: Move.state, now: Date.now(),
+    copies: Copies.list, move: Move.state, takeover: UI.takeover, now: Date.now(),
   }, SPECS.settings);
   holdNow = keepSettings(UI.settings, body, docked(), SPECS.settings) ?? holdNow; return body;   // the list window, the ring, the hold
 }
@@ -405,7 +405,7 @@ export function createHost({ send, nowMs, light, time = null, afterSave = () => 
     keyUp: (k) => { if (k === "confirm") INTENTS.care.hold(h, false); if (downKeys.delete(k)) key(k, "up"); }, keyDown: (k) => { if (k === "confirm" && INTENTS.care.hold(h, true)) return true; if (!holdOn() || k !== "confirm") return false; downKeys.add(k); key(k, "down"); return true; },   // a held ✓ reaches the face as a press and, later, a release (anim/hold.c); only while the frame carries a hold
     flightPic: (sub) => flightRequest(sub)?.id ?? "",
     now: () => Date.now(), time: () => timeNow(), copies: { get list() { return Copies.list; }, bring: bringCopyBack },
-    move: Move, bringIn: bringRealmIn,
+    move: Move, bringIn: bringRealmIn, takeover: { get now() { return UI.takeover; }, give: takeOver, drop: () => { UI.takeover = null; } },
     sleeping: { get list() { return Sleeping.list; }, wake: wakeRealm },
     motion, say: msg, play, at, skip, showRoom: (i) => showRoom(h, i), save: (dock = false) => { if (G.st && UI.touchWall > 0) G.st.touchedAt = UI.touchWall; save(); afterSave(); if (dock) mirrorDock(); }, saveSettings, holding, arriving, light: () => shownLight ?? lightNow(), vivBuild: () => vivariumModel(shownLight ?? lightNow()), enterSitting: (m, o) => enterSitting(h, m, o),
     keepScenes: keepPortraitScenes,

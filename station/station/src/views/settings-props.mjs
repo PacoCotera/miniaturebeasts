@@ -11,6 +11,7 @@ import { fill, capLine, dayWords } from "./words.mjs";
 import { SLOTS, copiesRow, copiesDetail, copiesList, copiesBring } from "./copies-props.mjs";
 import { SLEEP_SLOTS, sleepingList, sleepingBring } from "./sleeping-props.mjs";
 import { withLine, lostBuild } from "./lost-props.mjs";
+import { takeoverBuild } from "./takeover-props.mjs";
 import { moveDetail, moveList, moveKey, moveIn } from "./move-props.mjs";
 
 export const TARGETS = ["realm", "copies", "move", "companion", "sleeping", "rest", "sleep"];
@@ -64,24 +65,25 @@ export function settingsBuild(m, spec) {
   if (mode === "move") return moveList(m, spec);
   if (mode === "key") return moveKey(m, spec);
   if (mode === "lost") return lostBuild(m, spec);
+  if (mode === "takeover" && m.takeover) return takeoverBuild(m, spec);
   if (mode === "in") return moveIn(m, spec, realmFacts(m, spec)) || rowsBuild(m, spec);
   return stepBuild(m, spec, realmFacts(m, spec)) || rowsBuild(m, spec);
 }
 // The companion row's detail.
-function companionDetail(detail, words, companion, state, model) {
+function companionDetail(detail, words, companion, state, model, turns) {
   detail.title = words.title;
   const since = companion ? dayWords(companion.since) || words.sinceNone : "";
   const text = companion ? capLine(fill(words.facts, { name: companion.name, state, since })) : words.factsNone;
   detail.blocks.push({ kind: "facts", text });
   if (!companion) return;
   detail.blocks.push({ kind: "facts", text: withLine(model, words) });
-  detail.foot = words.foot;
+  detail.foot = model.st.lost ? turns : words.foot;   // said lost: how it comes back
 }
 // The word the bottom line's ✓ carries on a row: change the rest, choose on Move your realm, see the copies or the sleeping realms (when any).
 function okWord(cur, model, Sg) {
   const words = {
     rest: Sg.change, move: Sg.detail.move.ok,
-    companion: model.companion && !model.docked ? Sg.rows.companion.ok : null,   // lost: only while it is lifted
+    companion: model.companion && !model.docked && !model.st.lost ? Sg.rows.companion.ok : null,   // lost: only while it is lifted, and not said yet
     copies: (model.copies ?? []).length ? Sg.detail.copies.see : null,
     sleeping: (model.sleeping ?? []).length ? Sg.detail.sleeping.see : null,
   };
@@ -110,7 +112,7 @@ function realmDetail(detail, model, words, facts) {
 function rowDetail(cur, model, spec, ctx) {
   const D = spec.strings.detail, { facts, block, companion, count, state } = ctx, detail = { key: cur, title: "", blocks: [], foot: "" };
   if (cur === "realm") realmDetail(detail, model, D.realm, facts);
-  else if (cur === "companion") companionDetail(detail, D.companion, companion, state, model);
+  else if (cur === "companion") companionDetail(detail, D.companion, companion, state, model, spec.strings.lost.turns);
   else if (cur === "copies") copiesDetail(model, spec, detail);
   else if (cur === "move") moveDetail(model, spec, detail);
   else if (cur === "sleeping") {
@@ -136,7 +138,7 @@ function rowWindow(shown, cur, first, lines, more) {
   return { win, seen, rows, extra: { row0: win, window: { up: win > 0 ? more : "", down: win < most ? more : "" } } };
 }
 function rowsBuild(model, spec) {
-  const Sg = spec.strings, state = model.docked ? Sg.state.docked : Sg.state.away;
+  const Sg = spec.strings, state = model.st.lost ? Sg.state.lost : model.docked ? Sg.state.docked : Sg.state.away;
   const count = (model.sleeping ?? []).length;
   const ctx = { facts: realmFacts(model, spec), block: sleepBlock(model), companion: model.companion, count, state };
   const shown = rowsOf(model.settings), cur = shown.includes(model.ui?.f) ? model.ui.f : spec.focus.initial, lines = rowLines(model, spec, ctx);

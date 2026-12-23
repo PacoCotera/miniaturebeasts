@@ -438,13 +438,16 @@ export function projectCarried(st, sv) {
 // until the old one docks and has put them home itself (rules/dock.mjs take_lost). Returns the ids that came home.
 export function markLost(st, sv, now = Date.now()) {
   const ids = carriedIds(st, sv);
-  st.lost = now; logEv(st, "Companion lost");
+  st.lost = now; st.lostWith = ids.slice(); logEv(st, "Companion lost");
+  (st.face ??= {}).carriedSeen = [];   // they are home already: not new arrivals when the old one docks
   return ids;
 }
-// The old Companion docked and its carried list is empty: it knows, and the mark goes.
+// Who the Companion carried when it was lost, or now when it is not (the words of the Companion set aside).
+export const carriedBeforeLost = (st, sv) => (st.lost ? (st.lostWith ?? []) : carriedIds(st, sv));
+// The old Companion docked and its carried list is empty, or it has taken this dock (a mibi asked along since is then its own): it knows, and the mark goes.
 function settleLost(st, sv) {
   const raw = sv && Array.isArray(sv.carried) ? sv.carried : sv && sv.with != null ? [sv.with] : [];
-  if (st.lost && docked(st) && raw.length === 0) delete st.lost;
+  if (st.lost && docked(st) && (raw.length === 0 || ((sv && sv.dockSeen) | 0) >= st.dockN)) { delete st.lost; delete st.lostWith; }
 }
 export function noteCarried(st, sv, now = Date.now()) {
   settleLost(st, sv);

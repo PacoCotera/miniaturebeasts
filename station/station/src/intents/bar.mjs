@@ -5,7 +5,7 @@
 // Not on Idle, under a panel, while a care moment runs (it ends when the ring is full), or on a screen with no bar (ui.barOn).
 export function enterBar(host, msgScreen, id) {
   if (host.ui.idle || host.ui.panel || !host.ui.barOn) return false;
-  const bring = host.ui.screen === "settings" && ["bring", "lost"].includes(host.ui.settings?.mode);   // a held ✓ step stays on the panel
+  const bring = host.ui.screen === "settings" && ["bring", "lost", "takeover"].includes(host.ui.settings?.mode);   // a held ✓ step stays on the panel
   if (bring) return false;
   const care = host.ui.hab?.care;
   if (host.ui.screen === "habitat" && care && !care.moment.done) return false;   // the moment runs: the ring stays on her

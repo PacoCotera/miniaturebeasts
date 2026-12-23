@@ -9,7 +9,7 @@
 //                        dated after the new one goes first).
 //   newest(key)          the newest whole copy (hash checked) or null;  whole(key) all whole copies, newest first
 //   list(key)            every record, as stored;  keys() the save keys that hold records
-//   clearKey(key) / clearWhere(match) / dropWorld(key, wid)   the deliberate reset / a committed sleep
+//   clearKey(key) / clearWhere(match) / dropWorld(key, wid)   the deliberate reset / a committed sleep;  moveKey(from, to)  the household moved to another Companion
 // The page hands in the db adapter (snapshots.mjs idbAdapter, with this database's name; the tests pass a Map that can break writes).
 // Nothing here throws: a failed write leaves the older copies as they were, and the next dock tries again.
 import { hashOf, headOf, newestFirst, newestFirstAt, idbAdapter, MIRROR_DB } from "./snapshots.mjs";
@@ -65,5 +65,6 @@ export function makeMirror(host) {
     clearKey: (key, keepSleeping) => (db ? one(() => db.clearKey(key, keepSleeping)) : Promise.resolve()),
     clearWhere: (match) => (db ? one(() => db.clearWhere(match)) : Promise.resolve()),
     dropWorld: (key, wid) => (db ? one(() => db.clearWorld(key, wid)) : Promise.resolve()),
+    moveKey: (from, to) => (db ? one(() => db.moveKey(from, to)) : Promise.resolve()),
   };
 }

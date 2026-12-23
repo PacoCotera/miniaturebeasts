@@ -84,6 +84,8 @@ export function idbAdapter(idb = globalThis.indexedDB, name = DB_NAME) {
     clearKey: (key, keepSleeping) => removeWhere(key, (rec) => !(keepSleeping && rec.kind === SLEEP_KIND)),
     // every copy whose key `match` accepts
     clearWhere: async (match) => idbDeleteWhere(write, await all(), (rec) => match(rec.key)),
+    // every record of `from` is now `to`'s (its id starts with the key: the new id does too)
+    moveKey: async (from, to) => { const recs = await list(from); await write((os) => { for (const rec of recs) { os.delete(rec.id); os.put({ ...rec, key: to, id: rec.id.startsWith(from) ? to + rec.id.slice(from.length) : rec.id }); } }); },
     clearWorld: (key, wid) => removeWhere(key, (rec) => rec.wid === wid),
   };
 }
@@ -286,6 +288,11 @@ export function makeSnapshots(host) {
     },
     // a reset that erases several keys at once (the pages' own "Reset game" and "Start fresh"): the copies of every key `match` accepts go
     clearWhere: (match) => { done.clear(); return eraseBoth(host, exclusive, (store) => store.clearWhere(match)); },
+    // the household moved to another Companion's key: its copies, the mirror's and the sleeping realms go with it (true when all moved)
+    moveKey: (from, to) => {
+      done.delete(from); done.delete(to);
+      return eraseBoth(host, exclusive, (store) => store.moveKey(from, to));
+    },
     // a committed sleep: the old world's copies go
     dropWorld: (key, wid) => {
       done.delete(key);

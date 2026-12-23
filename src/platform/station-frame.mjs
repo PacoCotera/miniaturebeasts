@@ -110,9 +110,9 @@ export function frame_open(frame, url, on) {
 }
 
 // The Dock control's word to the Station: docked (want 1) or lifted (want 0), and who docked. keys_elsewhere: the keys are not on the
-// Station while it docks (the page's own seat). pub: the Companion's signing key (station-sign.mjs), null until the browser has made it.
-export function frame_dock(want, keys_elsewhere, id, name, pub = null) {
-  post({ t: 'mb-dock', want: want === 1, keysElsewhere: keys_elsewhere === 1, companion: { id, name, pub } });
+// Station while it docks (the page's own seat). wid: the world the Companion plays; played: it has walked in it (the Station asks about a Companion that is not the household's). pub: the Companion's signing key (station-sign.mjs), null until the browser has made it.
+export function frame_dock(want, keys_elsewhere, id, name, pub = null, wid = null, played = 0) {
+  post({ t: 'mb-dock', want: want === 1, keysElsewhere: keys_elsewhere === 1, companion: { id, name, pub, wid, played: played === 1 } });
 }
 
 // A key of the Station's own tray: the keyboard's key going down or up on the Station's window, as the live page's tray fires it; the

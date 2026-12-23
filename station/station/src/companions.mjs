@@ -12,7 +12,9 @@
 // are not a v8 save a Companion can load stay where they are (the Companion page shows them read-only, as before). In the sandbox both devices share one origin's
 // storage, so either page may run the move; on devices the Companion moves its own save and the Station learns its id at the first dock.
 //
-// Not built: replacing a lost Companion (`replaceCompanion` is the seam: a new Companion takes over a known id's save and its place in the map).
+// A Companion that is not the one the Station holds the household for is never taken as the truth: `meetCompanion` says "new" (an id it has
+// not met, or the same id with another world: emptied) or "old" (one set aside, `aside` on its entry); the player holds ✓ and `replaceCompanion`
+// moves the household to it and sets the one it had aside. Nothing is read from a Companion set aside.
 export const LEGACY_KEY = "mbrw-save-v8", SAVE_PREFIX = "mbrw-save-v8@", ID_PREFIX = "mbrw-companion-", MAP_KEY = "mbrw-station-companions";
 export const SLOTS = ["A", "B"];
 export const saveKeyOf = (id) => SAVE_PREFIX + id;
@@ -122,5 +124,34 @@ function trustPub(map, entry, pub, now) {
 // The key the Station trusts for a Companion, or null: none seen yet, or the last dock offered a different one (a sleep stays dimmed).
 export const trustedPub = (store, id) => { const k = knownCompanion(store, id); return k && k.pub && !k.pubMismatch ? k.pub : null; };
 export const knownCompanion = (store, id) => stationMap(store).known.find((k) => k.id === id) ?? null;
-// The seam for a lost Companion: a new Companion would take over `lostId`'s save and its place in the map. Not built yet.
-export function replaceCompanion(store, lostId, newId) { throw new Error("replacing a lost Companion is not built yet (" + lostId + " → " + newId + ")"); }
+// A Companion docked that the household does not belong to, or null when it does. `kept`: the Station holds a household (state.mjs kept);
+// `wid`: the household's world. who.wid: the world the Companion plays now. A Station with no household yet gives itself to the first.
+export function meetCompanion(store, who, { kept, wid }) {
+  if (!kept || !who || !ID_RE.test(who.id)) return null;
+  const map = stationMap(store), known = map.known.find((k) => k.id === who.id);
+  if (known?.aside) return "old";
+  if (!known) return "new";
+  return who.id === map.active && who.wid && wid && who.wid !== wid ? "new" : null;
+}
+// The entry of a Companion set aside (when, and who it carried then), or null.
+export const asideOf = (store, id) => { const k = knownCompanion(store, id); return k?.aside ? k : null; };
+// The household moves to `who`: its document goes under the new id's key (read back), the old key is cleared, the Companion it had is set aside
+// (`aside: { at, carried }`, who carried what then) and `who` is the active one. The same id (an emptied Companion) changes nothing here.
+// Returns { ok, from, to } or { ok: false }.
+export function replaceCompanion(store, who, { now = Date.now, carried = [] } = {}) {
+  const map = stationMap(store), from = map.active;
+  if (!who || !ID_RE.test(who.id)) return { ok: false };
+  if (who.id === from) return { ok: true, from, to: from };
+  const raw = store.getItem(saveKeyOf(from));
+  let doc = null; try { doc = JSON.parse(raw); } catch { /* not a save */ }
+  if (!doc || typeof doc !== "object") return { ok: false };
+  const text = JSON.stringify({ ...doc, companionId: who.id });
+  try { store.setItem(saveKeyOf(who.id), text); if (store.getItem(saveKeyOf(who.id)) !== text) return { ok: false }; store.removeItem(saveKeyOf(from)); } catch { return { ok: false }; }
+  const was = map.known.find((k) => k.id === from);
+  if (was) was.aside = { at: now(), carried: carried.slice() };
+  let entry = map.known.find((k) => k.id === who.id);
+  if (!entry) { entry = { id: who.id, name: typeof who.name === "string" ? who.name.slice(0, 24) : null, at: now() }; map.known.push(entry); }
+  delete entry.aside; trustPub(map, entry, who.pub, now);
+  map.active = who.id; writeMap(store, map);
+  return { ok: true, from, to: who.id };
+}

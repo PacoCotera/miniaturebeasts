@@ -27,7 +27,7 @@ const NOTES = {
 };
 
 const link = {
-  ad: null, out: dock_out_new(), inn: dock_in_new(), posted: -1, note: '', save_text: null, key: null, keying: null, elsewhere: 1, waking: 0
+  ad: null, out: dock_out_new(), inn: dock_in_new(), posted: -1, note: '', save_text: null, key: null, keying: null, elsewhere: 1, waking: 0, wid: null, played: 0
 };
 
 // A sleeping realm is waking in the Station: until the page starts again the Dock control does nothing and nothing of the old realm
@@ -60,7 +60,13 @@ export function link_open(save_text) {
 // The word to the Station's frame: docked (want 1) or lifted (0), with the Companion's key once there is one.
 function tell(want, keys_elsewhere = link.elsewhere) {
   link.elsewhere = keys_elsewhere;
-  frame_dock(want, keys_elsewhere, link.ad.id, COMPANION_NAME, link.key === null ? null : link.key.pub);
+  frame_dock(want, keys_elsewhere, link.ad.id, COMPANION_NAME, link.key === null ? null : link.key.pub, link.wid, link.played);
+}
+
+// What the Station asks about a Companion that is not the household's: the world this one plays and whether it has walked in it.
+function world_note(game) {
+  link.wid = station_wid(game.trip.seed);
+  link.played = game.trip.turn > 0 ? 1 : 0;
 }
 
 // The Station asks the Companion to sign the realm file it took out (station-frame.mjs on.sleep): only while the Companion is docked.
@@ -98,6 +104,7 @@ function offer(game) {
 // Companion is in view). Returns 1 when the game changed.
 export function link_dock(game, keys_elsewhere) {
   if (link.waking === 1) return 0;
+  world_note(game);
   if (dock_seat(game) === 0) return 0;
   offer(game);
   tell(1, keys_elsewhere);
@@ -143,6 +150,7 @@ export function link_read(game) {
 // (once for each seat, so a Station that cannot dock is not asked in a loop).
 export function link_reconcile(game, station_docked) {
   const want = game.dock.seated;
+  world_note(game);
   if ((station_docked ? 1 : 0) === want) {
     // After a reload the Station already agrees: the word was not said in this visit, so count it as said (with the key, if there is one).
     if (want === 1 && link.posted !== 1) {
