@@ -83,11 +83,12 @@ const has_mouth = (sp) => sp < CREATURE_MOUTH_X.length && CREATURE_MOUTH_X[sp] >
 const settling = (game, pl, i) => bubble_of(game, pl, i) === BUBBLE_SETTLE && gaze_frame_of(pl, i) < 0;
 
 // Which settling one wears the four squares: the one whose name shows (the faced one, else the one the label picks: sc.st.tag, the
-// creature's id); when no name shows, the nearest settling one to him (the first of the list on a tie). The others wear their bubble only.
+// creature's id) when she settles and does not gaze; else the nearest settling one to him (the first of the list on a tie). The others
+// wear their bubble only.
 function pips_belong(sc, pl, i) {
   if (!settling(sc.game, pl, i)) return false;
   const tag = sc.st === undefined ? -1 : sc.st.tag;
-  if (tag >= 0) return pl.cr_id[i] === tag;
+  for (let k = 0; k < pl.cr_n; k++) if (pl.cr_id[k] === tag && settling(sc.game, pl, k)) return k === i;
   let best = -1;
   let best_d = Infinity;
   for (let k = 0; k < pl.cr_n; k++) {
