@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { creatures_tick } from './creatures.mjs';
 import { settle_can } from './settle.mjs';
+import { moment_mark } from '../state/moment.mjs';
 import { scene, wild, step_of, GAIT_CREEP, GAIT_WALK } from './wild-scene.test.mjs';
 import {
   ST_IDLE, ST_ALERT, ST_GLOW, SETTLE_STAYS_AT, SETTLE_GLOW_AT, WARM_GLOW_AT, MOMENT_ACT_SETTLE,
@@ -143,12 +144,18 @@ test('the Peplos does not settle out of the fog', () => {
   assert.equal(play.pl.cr_calm[play.i], 0);
 });
 
-test('a kind that has had its calm moment here does not glow again', () => {
+test('a creature that has itself settled here does not glow again, a later one of its kind does', () => {
   const play = quiet(TUIKIS);
   play.lv.ground = GROUND_CAVE;
   play.pl.cr_taken = 1 << TUIKIS;
+  moment_mark(play.g.moment, 40, MOMENT_ACT_SETTLE);
   wait(play, SETTLE_GLOW_AT + 1);
-  assert.equal(play.pl.cr_st[play.i], ST_IDLE);
+  assert.equal(play.g.moments, 0);
+  const later = quiet(TUIKIS);
+  later.lv.ground = GROUND_CAVE;
+  later.pl.cr_taken = 1 << TUIKIS;
+  wait(later, SETTLE_GLOW_AT + 1);
+  assert.equal(later.g.moments, 1);
 });
 
 test('the glowing creature that sheds spends its kind\'s moment in the place', () => {

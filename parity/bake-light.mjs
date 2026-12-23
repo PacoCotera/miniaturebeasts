@@ -26,7 +26,10 @@ const nearest = (c, n) => { let best = 0, bd = 1e9; for (let i = 1; i < n; i++) 
 const lit_near = Array.from({ length: 256 }, (_, i) => (i === 0 ? 0 : view_rgb[i] ? nearest(duskLitRgb(view_rgb[i], amber_dark), i < 48 ? 48 : 256) : i));
 
 const ROOT = new URL('../', import.meta.url).pathname;
-const tables = { 'lit-near': lit_near, dark, storm: table('storm'), fog: table('fog') };
+// Bare earth in rain (art's signed steps, 2026-12-22): sand takes a wet brown, not a pale slab; the grass tips at bare ground stay green.
+const storm = table('storm');
+for (const [colour, step] of [[136, 180], [141, 119], [129, 51], [117, 50], [130, 182]]) storm[colour] = step;
+const tables = { 'lit-near': lit_near, dark, storm, fog: table('fog') };
 const text = '{\n"format": 1,\n"tables": {\n'
   + Object.entries(tables).map(([name, numbers]) => JSON.stringify('light/table_' + name) + ': ' + JSON.stringify(Array.from(numbers))).join(',\n')
   + '\n}\n}\n';

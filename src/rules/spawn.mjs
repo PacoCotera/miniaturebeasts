@@ -418,7 +418,9 @@ function haunts_saved(place, sites, i) {
 // The explorer comes into a place: the first time, its wild creatures are made and placed, or taken up from the save's list; after that
 // they are where he left them (the reference keeps a place's creatures for the whole expedition).
 export function spawn_arrive(game, level) {
-  if (!level.cw || game_here(game).cr_made) return;
+  if (!level.cw) return;
+  // A resumed game has its creatures made but no list of sites: make the sites there.
+  if (game_here(game).cr_made) { if (level.cw.sites.count === 0) sites_walkable(level.cw, level); return; }
   if (game_here(game).cr_live) spawn_take_list(game, level);
   else spawn_enter(game, level);
   game_cr_made(game, game.slot);

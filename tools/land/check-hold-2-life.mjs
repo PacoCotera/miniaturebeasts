@@ -1,14 +1,14 @@
 // The life part of the hold-2 checker: the port's kinds, creatures and counts against the reference's
 // regionKinds, genLife5 (logic/world.mjs:629) and lifeOf (gen7/hold.mjs:37), for the 25 regions of the seed at the kind versions 1 and 3.
 // The creatures are compared by kind and cell in the reference's order, and whether they are the cave's; the counts by cell and kind.
-import { land_life_kinds, land_life, land_lifes } from '../../src/land/life.mjs';
-import { LIFE_KIND_WORDS, LIFE_KINDS_PER_BIOME } from '../../src/land/life-k.mjs';
+import { land_life_kinds, land_life, land_lifes, LIFE_LIST_MAX } from '../../src/land/life.mjs';
+import { LIFE_KIND_WORDS } from '../../src/land/life-k.mjs';
 import { BIOME_WORDS } from '../../src/land/biome.mjs';
 import { NC } from '../../src/land/edge.mjs';
 import { ATLAS } from '../../src/land/realm-k.mjs';
 import { fail } from './check-terrain-1-util.mjs';
 
-const KPB = LIFE_KINDS_PER_BIOME;
+const KPB = LIFE_LIST_MAX;
 const VERSIONS = [1, 3];
 
 function kinds_new() {
