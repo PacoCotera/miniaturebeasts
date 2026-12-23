@@ -17,7 +17,7 @@ import { SLOT_N } from '../data/creatures.mjs';
 import { PLACE_RECS } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
-import { night_woke_set, night_set_confirm, day_part } from '../state/night.mjs';
+import { night_woke_set, night_set_confirm, night_kind_settles, day_part } from '../state/night.mjs';
 import { doings_new, haunts_doings, haunts_on } from './haunts.mjs';
 import { pods_to_case } from './pods.mjs';
 import { hold_pod_room } from './hold.mjs';
@@ -87,8 +87,14 @@ export function night_dusk(game, until) {
     return;
   }
   const kinds = game.night.fed_n > 1 && kinds_say(game, game.night.fed_id, game.night.fed_n, 2);
-  night_note(game, kinds ? MSG_DUSK_KINDS : MSG_DUSK_FED, game.night.fed_id[0], game.night.fed_n);
+  night_note(game, kinds ? MSG_DUSK_KINDS : MSG_DUSK_FED, game.night.fed_id[0], dusk_count(game, kinds));
   target_at_dusk(game, game.night.fed_id[0]);
+}
+
+// The count the dusk line carries: how many were fed; 0 for a kind that settles (the Tuikis), whose line says she settled for him.
+function dusk_count(game, kinds) {
+  const settled = night_kind_settles(game.night.name_no[game.night.fed_id[0]] >> 8) === 1;
+  return settled && !kinds ? 0 : game.night.fed_n;
 }
 
 // Whether the line of these `count` bonded ones (ids `ids`) cannot say "Loika": they are of more than one kind, or all of one kind from

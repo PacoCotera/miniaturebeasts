@@ -6,10 +6,10 @@
 // Reads the level and the creature world; writes through state/ (night_round_set). A stop is 0 (morning), 1 (midday) or 2 (afternoon).
 import { ID_MAX } from '../data/night.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
-import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR, SP_PEPLOS } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR, SP_PEPLOS, SP_AZKON } from '../data/species.mjs';
 import {
   ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
-  PLACE_FRUIT, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS,
+  PLACE_FRUIT, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS, PLACE_AZKON_FRUIT, PLACE_OF_PART_AZKON, ROUND_STOPS,
 } from '../data/round.mjs';
 import { HINT_NONE, HINT_FRUIT } from '../data/diet.mjs';
 import { game_here } from '../state/game.mjs';
@@ -21,6 +21,7 @@ import { haunts_stand, haunts_beside } from './haunts.mjs';
 import { sites_place } from './sites.mjs';
 import { sites_rupar_place, sites_rupar_bank, sites_rupar_spread } from './sites-rupar.mjs';
 import { sites_peplos_place } from './sites-peplos.mjs';
+import { sites_azkon_place } from './sites-azkon.mjs';
 import { night_asleep } from './night.mjs';
 import { stand_haunt_free, stand_hidden } from './stand.mjs';
 
@@ -123,10 +124,12 @@ export function round_mark(game, i, stop) {
 // Her meal at a bush is over (she was eating it: ROUND_EATING): 1 when she naps now, after her afternoon stop; 0 for her other stops, when
 // she is idle again. Returns -1 when the meal was not a stop of her round.
 export function round_meal_end(game, i) {
-  const id = game_here(game).cr_id[i];
+  const place = game_here(game);
+  const id = place.cr_id[i];
   const record = night_round_of(game.night, id);
   if ((record & ROUND_EATING) === 0) return -1;
-  const afternoon = (record & ROUND_AFTERNOON) !== 0 ? 1 : 0;
+  const last = (record & ROUND_AFTERNOON) !== 0 ? 1 : 0;
+  const afternoon = last === 1 && round_has_places(place.cr_sp[i]) === 0 ? 1 : 0;   // an Azkon's last bush ends her round, with no nap
   night_round_set(game.night, id, (record & ~ROUND_EATING) | (afternoon ? ROUND_OVER : 0));
   return afternoon;
 }
@@ -162,8 +165,9 @@ export function round_burrow_near(game, level, i, reach) {
   return cheb(place.cr_x[i], place.cr_y[i], PLACE_AT.x[0], PLACE_AT.y[0]) <= reach ? 1 : 0;
 }
 
-// Her place of the part of day rt, by kind: a Tuikis's PLACE_OF_PART, a Rupar's PLACE_OF_PART_RUPAR, a Peplos's PLACE_OF_PART_PEPLOS.
-const PART_PLACES = { [SP_RUPAR]: PLACE_OF_PART_RUPAR, [SP_PEPLOS]: PLACE_OF_PART_PEPLOS };
+// Her place of the part of day rt, by kind: a Tuikis's PLACE_OF_PART, a Rupar's PLACE_OF_PART_RUPAR, a Peplos's PLACE_OF_PART_PEPLOS,
+// an Azkon's PLACE_OF_PART_AZKON, each a list by part of day.
+const PART_PLACES = { [SP_RUPAR]: PLACE_OF_PART_RUPAR, [SP_PEPLOS]: PLACE_OF_PART_PEPLOS, [SP_AZKON]: PLACE_OF_PART_AZKON };
 export function round_place_of(kind, rt) {
   return (PART_PLACES[kind] ?? PLACE_OF_PART)[rt];
 }
@@ -199,8 +203,14 @@ function rupar_place(which) {
   return which >= PLACE_FRUIT && which < PLACE_FLOWERS ? 1 : 0;
 }
 
-// The place `which` (a PLACE_*) of Tuikis, Rupar or Peplos `id` into PLACE_AT; 0 when she has none.
+// Is `which` one of the Azkon's places (PLACE_AZKON_FRUIT .. PLACE_AZKON_SHELTER).
+function azkon_place(which) {
+  return which >= PLACE_AZKON_FRUIT ? 1 : 0;
+}
+
+// The place `which` (a PLACE_*) of Tuikis, Rupar, Peplos or Azkon `id` into PLACE_AT; 0 when she has none.
 function place_drawn(level, id, which) {
+  if (azkon_place(which) === 1) return sites_azkon_place(level, id, which, round_bush(level, id, 0), PLACE_AT) >= 0 ? 1 : 0;
   if (which >= PLACE_FLOWERS) return sites_peplos_place(level, id, which, PLACE_AT);
   return rupar_place(which) === 1 ? sites_rupar_place(level, id, which, PLACE_AT) : sites_place(level, id, which, PLACE_AT);
 }
@@ -216,7 +226,7 @@ function at_bush(level) {
 export function round_places_stand(game, level, id, self, which) {
   if (id >= ID_MAX || place_drawn(level, id, which) === 0) return -1;
   if (which === PLACE_BANK) sites_rupar_spread(level, id, bank_rank(game, level, id), PLACE_AT);   // the others wait round the digger
-  if (rupar_place(which) === 1 && at_bush(level) === 1) {
+  if ((rupar_place(which) === 1 || which === PLACE_AZKON_FRUIT) && at_bush(level) === 1) {
     BUSH_CTX.game = game;
     BUSH_CTX.lv = level;
     BUSH_CTX.self = self;
@@ -227,7 +237,7 @@ export function round_places_stand(game, level, id, self, which) {
   FREE_CTX.game = game;
   FREE_CTX.lv = level;
   FREE_CTX.self = self;
-  return haunts_stand(PLACE_AT, 0, which >= PLACE_FLOWERS ? peplos_stand_free : stand_haunt_free, FREE_CTX);
+  return haunts_stand(PLACE_AT, 0, azkon_place(which) === 0 && which >= PLACE_FLOWERS ? peplos_stand_free : stand_haunt_free, FREE_CTX);
 }
 
 // Can creature `ctx.self` stand on (x, y) for a Peplos's place: free, and no picture drawn over her there hides her.
@@ -242,4 +252,16 @@ export function round_places_eats(game, level, i) {
   if (place.cr_sp[i] !== SP_RUPAR || (night_round_of(game.night, place.cr_id[i]) & (ROUND_MORNING | ROUND_EATING)) !== 0) return 0;
   if (place_drawn(level, place.cr_id[i], PLACE_FRUIT) === 0 || at_bush(level) === 0) return 0;
   return cheb(place.cr_x[i], place.cr_y[i], PLACE_AT.x[0], PLACE_AT.y[0]) <= 1 ? 1 : 0;
+}
+
+// The stop of the Azkon's morning round that creature i makes next: the first of the three she has not made today, -1 when she is no
+// Azkon or her round is over (a fruit he put down was her meal), ROUND_STOPS when the three are made. The bush of a stop is round_bush's;
+// the bush of her first stop is her own place of the morning.
+export function round_azkon_stop(game, i) {
+  const place = game_here(game);
+  if (place.cr_sp[i] !== SP_AZKON || place.cr_id[i] >= ID_MAX) return -1;
+  const record = night_round_of(game.night, place.cr_id[i]);
+  if ((record & ROUND_OVER) !== 0) return -1;
+  for (let stop = 0; stop < ROUND_STOPS; stop++) if ((record & (1 << stop)) === 0) return stop;
+  return ROUND_STOPS;
 }

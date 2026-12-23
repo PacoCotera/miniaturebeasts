@@ -21,6 +21,8 @@ import { cheb } from './cheb.mjs';
 import { ease_in_fog, ease_cover_at } from './ease.mjs';
 import { cr_step_toward } from './cr-step.mjs';
 import { calm_visit } from './calm.mjs';
+import { HAB_NONE } from '../data/habit.mjs';
+import { habit_lose, dew_act } from './habit.mjs';
 import { flight_start, flight_act, face_him, unhurried } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';
@@ -71,6 +73,12 @@ export function notice_threat(game, i, world) {
   const dist = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) + (sp === SP_PEPLOS ? ease_cover_at(game.x, game.y) : 0);
   if (world.walking === 1) return dist <= walk_range(sp, place.cr_bold[i], world.fog) ? 1 : 0;
   return world.fog === 0 && dist <= creep_range(sp) && place.cr_bold[i] <= BOLD_CURIOUS ? 1 : 0;
+}
+
+// A named Peplos's habit (dew_act): a step of his that reaches her loses it before it plays, and she looks up.
+export function notice_dew(game, level, i, rt, world) {
+  if (game_here(game).cr_hab[i] !== HAB_NONE && notice_threat(game, i, world) === 1) habit_lose(game, i);
+  return dew_act(game, level, i, rt, world);
 }
 
 // Did a strike land within STRIKE_STARTLE tiles of creature i?

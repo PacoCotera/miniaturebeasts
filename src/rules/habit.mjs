@@ -307,8 +307,13 @@ export function habit_tick(game, lv, i, rt, turned) {
 function dew_ready(game, i, world) {
   const place = game_here(game);
   const id = place.cr_id[i];
-  const part = day_part(game.spent);
   if (place.cr_hab[i] !== HAB_NONE || night_has_page(game.night, id) === 0 || (night_sleep_of(game.night, id) & DEW_BIT) !== 0) return 0;
+  return dew_air(game, i, world);
+}
+
+// Does the dew lie by day for her now: no rain, no fog, and she is not settled.
+function dew_air(game, i, world) {
+  const part = day_part(game.spent);
   if (dew_lies(part) === 0 || part === PART_NIGHT) return 0;
   return world.raining === 0 && world.fog === 0 && settle_stays(game, i) === 0 ? 1 : 0;
 }

@@ -117,7 +117,7 @@ test('the dusk line names her and says she settled', () => {
   s.g.spent = PART_FROM[PART_DUSK] + 1;
   night_dusk(s.g, 0);
   assert.equal(s.g.note_kind[s.g.note_n - 1], MSG_DUSK_FED);
-  const line = night_dusk_fed({ names: s.g.night.name_no, msg_a: ID, msg_b: 1 });
+  const line = night_dusk_fed({ names: s.g.night.name_no, msg_a: ID, msg_b: 0 });
   assert.equal(line.includes(loika_name(s.g.night.name_no, ID) + ' settled for you today'), true);
 });
 

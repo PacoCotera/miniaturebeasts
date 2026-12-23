@@ -3,7 +3,7 @@
 // the Loika's realm id (the reference's S.named, S.metIds, habDay()['fed:' + id], c.eat and S.ui.swap). A note names the setter rules call;
 // the file's own copy, clear and load functions and the save's load (restore.mjs) assign too. Nothing outside state/ assigns to them. Her
 // pod itself is a row of state/hold.mjs (the ground list or the case): one row, moved, never copied.
-import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SP_SETTLE } from '../data/species.mjs';
 import { HAB_N, DAY_NONE, CW_STATE, CW_CAME } from '../data/habit.mjs';
 import { ROUND_EATING, ROUND_NAPPING } from '../data/round.mjs';
 import { ID_MAX, FED_MAX, MET_MAX, READ_MAX, SIGHT_NIGHT_SQ } from '../data/night.mjs';
@@ -53,6 +53,11 @@ export function night_new() {
     // writer: night_set_confirm. The pod (place in the ground list) a "take her up" waits on, -1 when none.
     confirm: -1,
   };
+}
+
+// Does the kind (a name number's high byte) settle for him, as the Tuikis do: 1, else 0.
+export function night_kind_settles(kind) {
+  return SP_SETTLE[kind] !== 0 ? 1 : 0;
 }
 
 // Has the creature with this realm id been met and named. A visitor's id is outside the table: she is never named.
