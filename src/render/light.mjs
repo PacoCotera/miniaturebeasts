@@ -56,16 +56,9 @@ function wall_steps_set(table, steps) {
 // tables: store/light.mjs's. The record holds the table each layer takes now; light_set changes them when the clock's level changes.
 export function light_new(tables) {
   const veil_night = new Uint8Array(256);
-  const veil_dusk = new Uint8Array(256);
-  for (let colour = 0; colour < 256; colour++) {
-    veil_night[colour] = tables.dark[tables.night[colour]];
-    veil_dusk[colour] = tables.dark[tables.dusk[colour]];
-  }
-  wall_steps_set(veil_dusk, WALL_DUSK);
-  const veil_afternoon = Uint8Array.from(tables.dark);
-  wall_steps_set(veil_afternoon, WALL_AFTERNOON);
+  for (let colour = 0; colour < 256; colour++) veil_night[colour] = tables.dark[tables.night[colour]];
   return {
-    tables: tables, veil_night: veil_night, veil_dusk: veil_dusk, veil_afternoon: veil_afternoon, level: 0,
+    tables: tables, veil_night: veil_night, veil_wall: new Uint8Array(256), veil_for: -1, level: 0,
     ground: null, veil: tables.dark, dots: 1, prop: null, trunk: null, crown: null, pawn: null, art: null, lamp: 0,
     hero: null, hero_lit: 0, cx: 0, cy: 0, radius: LAMP_R,
   };
@@ -96,7 +89,12 @@ export function light_set(light, level, part) {
   light.ground = null; light.veil = tables.dark; light.dots = 1; light.prop = null; light.trunk = null; light.crown = null;
   light.pawn = null; light.art = null; light.lamp = 0;
   if (level === LEVEL_DUSK) {
-    light.ground = tables.dusk; light.veil = light.veil_dusk; light.dots = 0;
+    light.ground = tables.dusk; light.veil = light.veil_wall; light.dots = 0;
+    if (light.veil_for !== LEVEL_DUSK) {
+      for (let colour = 0; colour < 256; colour++) light.veil_wall[colour] = tables.dark[tables.dusk[colour]];
+      wall_steps_set(light.veil_wall, WALL_DUSK);
+      light.veil_for = LEVEL_DUSK;
+    }
     // the painted props (the bush, the pods) are the page's prop pieces: at dusk the tile set's dark table
     // over each colour's nearest palette number
     light.prop = tables.dusk; light.trunk = tables.dusk; light.crown = tables.dusk;
@@ -108,7 +106,14 @@ export function light_set(light, level, part) {
   } else {
     const graded = light_part_table(tables, part);
     light.ground = graded; light.prop = graded; light.trunk = graded; light.crown = graded;
-    if (part === PART_AFTERNOON) light.veil = light.veil_afternoon;
+    if (part === PART_AFTERNOON) {
+      light.veil = light.veil_wall;
+      if (light.veil_for !== PART_AFTERNOON + 100) {
+        light.veil_wall.set(tables.dark);
+        wall_steps_set(light.veil_wall, WALL_AFTERNOON);
+        light.veil_for = PART_AFTERNOON + 100;
+      }
+    }
   }
 }
 

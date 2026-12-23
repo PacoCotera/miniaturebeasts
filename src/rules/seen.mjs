@@ -6,7 +6,7 @@ import { cheb } from './cheb.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { level_walks } from '../state/level.mjs';
 import {
-  PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, WALK_D2_HIGH, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT, T_ROCK,
+  PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, WALK_D2_HIGH, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT,
 } from '../data/walk.mjs';
 import { realm_cell_by } from '../state/realm.mjs';
 import { game_seen_lift, game_seen_at, game_set_walked, game_here, game_place } from '../state/game.mjs';
@@ -189,19 +189,35 @@ export function seen_next_door(game, lv, x, y) {
 // one answer, under the veil only when both the lip tile above the run and the ground tile at its foot are. far is the fill of
 // seen_far_fill (mw numbers a row, EDGE_M tiles round the place). A dug way is cut in the wall, so it stands in it too.
 function seen_walls_fill(game, lv, far) {
-  const grid = lv.grid;
-  const mw = grid.width + 2 * EDGE_M;
-  for (let x = 0; x < grid.width; x++) {
-    for (let top = 1; top < grid.height; top++) {
-      if (grid.tiles[top * grid.width + x] !== T_ROCK) continue;
-      let end = top;
-      while (end < grid.height && grid.tiles[end * grid.width + x] === T_ROCK) end++;
-      const lip = (top - 1) * grid.width + x;
-      if (grid.raised[lip] === 1 && grid.tiles[lip] !== T_ROCK && end < grid.height) {
-        const veiled = seen_is_seen(game, lv, x, top - 1) === 0 && seen_is_seen(game, lv, x, end) === 0 ? 1 : 0;
-        for (let y = top; y < end; y++) far[(y + EDGE_M) * mw + x + EDGE_M] = veiled;
+  const { width, height, steep, raised } = lv.grid;
+  for (let i = width; i < width * height; i++) {
+    if (steep[i] === 0 || steep[i - width] !== 0 || raised[i - width] !== 1) continue;
+    const x = i % width;
+    const top = (i / width) | 0;
+    let end = top;
+    while (end < height && steep[end * width + x] !== 0) end++;
+    if (end === height) continue;
+    const veiled = (seen_is_seen(game, lv, x, top - 1) | seen_is_seen(game, lv, x, end)) ^ 1;
+    for (let y = top; y < end; y++) far[(y + EDGE_M) * (width + 2 * EDGE_M) + x + EDGE_M] = veiled;
+  }
+}
+
+// A hole in a face: unseen columns with shown columns on both sides of the same face are shown. Only the end of a face can lie under the
+// veil. A face is a run of steep tiles along one row; far as in seen_walls_fill.
+function seen_walls_close(lv, far) {
+  const { width, height, steep } = lv.grid;
+  const mw = width + 2 * EDGE_M;
+  for (let y = 0; y < height; y++) {
+    const row = (y + EDGE_M) * mw + EDGE_M;
+    let first = -1;
+    let last = -1;
+    for (let x = 0; x <= width; x++) {
+      if (x < width && steep[y * width + x] !== 0) {
+        if (far[row + x] === 0) { if (first < 0) first = x; last = x; }
+        continue;
       }
-      top = end;
+      for (let k = first; k >= 0 && k < last; k++) far[row + k] = 0;
+      first = -1;
     }
   }
 }
@@ -220,6 +236,7 @@ export function seen_far_fill(game, lv, far) {
     }
   }
   seen_walls_fill(game, lv, far);
+  seen_walls_close(lv, far);
 }
 
 // The place is explored once EXPLORED_PERCENT of its walkable ground is seen. Checked after every lift; once set it stays.

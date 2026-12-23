@@ -258,7 +258,7 @@ test('far fill: 1 where the veil lies, over the place and EDGE_M tiles round it;
 
 test('far fill: the rock rows of a wall column share one answer, shown when the ground at the foot or the lip above is seen', () => {
   const p = place_hand(4, 8);
-  for (let x = 0; x < 4; x++) for (let y = 2; y <= 4; y++) p.tiles[y * 4 + x] = T_ROCK;
+  for (let x = 0; x < 4; x++) for (let y = 2; y <= 4; y++) p.tiles[y * 4 + x] = T_ROCK, p.steep[y * 4 + x] = 1;
   for (let x = 0; x < 4; x++) p.raised[1 * 4 + x] = 1;
   const lv = level_make(p, blocked);
   const g = game_new();
@@ -273,6 +273,22 @@ test('far fill: the rock rows of a wall column share one answer, shown when the 
   for (let y = 2; y <= 4; y++) {
     assert.deepEqual([at(0, y), at(1, y), at(2, y), at(3, y)], [1, 0, 0, 1], 'row ' + y);
   }
+});
+
+test('far fill: unseen columns with shown columns on both sides of one face are shown; only the end of a face stays veiled', () => {
+  const p = place_hand(6, 8);
+  for (let x = 0; x < 6; x++) for (let y = 2; y <= 3; y++) p.tiles[y * 6 + x] = T_ROCK, p.steep[y * 6 + x] = 1;
+  for (let x = 0; x < 6; x++) p.raised[1 * 6 + x] = 1;
+  const lv = level_make(p, blocked);
+  const g = game_new();
+  game_set_cell(g, 40, 40);
+  game_cell_lift(g, 40, 1, 4);   // the foot of column 1
+  game_cell_lift(g, 40, 4, 4);   // the foot of column 4
+  const mw = 6 + 2 * EDGE_M;
+  const far = new Uint8Array(mw * (8 + 2 * EDGE_M));
+  seen_far_fill(g, lv, far);
+  const at = (x, y) => far[(y + EDGE_M) * mw + x + EDGE_M];
+  for (let y = 2; y <= 3; y++) assert.deepEqual([0, 1, 2, 3, 4, 5].map((x) => at(x, y)), [1, 0, 0, 0, 0, 1], 'row ' + y);
 });
 
 // -- seen_check_walked -------------------------------------------------------------------------------------
