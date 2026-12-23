@@ -11,6 +11,8 @@ export const count = (n) => (n === 1 ? "a" : spell(n));
 
 // plural(n, one, many): `one` when n is exactly 1, otherwise `many`. Both are the caller's finished words; nothing is added to either.
 export const plural = (n, one, many) => (n === 1 ? one : many);
+// A noun's plural form: -y after a consonant is -ies (efficiency), anything else takes -s (drive).
+export const pluralOf = (noun) => (/[^aeiou]y$/i.test(noun) ? noun.slice(0, -1) + "ies" : noun + "s");
 
 // fill(template, values): every `{name}` in the template becomes values[name], a name being anything between the braces (`{n in words}` and `{a/an}` included).
 // A name is looked up as an own key of `values` (Object.hasOwn), so `{constructor}` is never filled from the prototype.

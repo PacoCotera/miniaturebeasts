@@ -238,7 +238,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   // ---- the bottom line and the why line ----
   const p0 = plates.find((x) => x.id === cur);
   card.why = (p0 ? p0.why : null) ?? card.why ?? "";
-  const line = featLine ?? lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods, wading: m.wading, care: careOn });
+  const line = featLine ?? lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods, wading: m.wading, care: careOn, frame });
   const props = { state, view, regions, focus: { cur, targets: targets.map(({ id, group, index }) => ({ id, group, ...(index != null ? { index } : {}) })), resolve } };
   return { props, line, requests, top: {}, nav: { ...nav, cur, card: card.id != null ? +card.id : null } };
 }
@@ -278,8 +278,14 @@ const featTabFoot = (st) => {
 };
 // While she does a feature's behaviour: "<Name> · wading in the pool" where the line says what she is doing ("" for anyone else).
 const wadingFoot = (mibi, wading) => (mibi && wading && String(mibi.id) === String(wading.id) ? footOf(mibi, wading.kind, wading.idx) : "");
+// Ring on a mibi or her card, she doing nothing: a ready pod is said in the middle (as the rest view says it), not the aim.
+function readySaid(line, { st, sv, settings, frame }) {
+  if (!line.subject && S.needKey(st, sv, settings)?.key === "budReady") line.subject = frame.idle.strings.budReady;
+  return line;
+}
 // The bottom line (vivarium.json bottomLine): ✓ names its act with the name; no context line; no ← word: in the room ← does nothing
-function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading, care }) {
+function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading, care, frame }) {
+  const rules = { st, sv, settings, frame };
   const F = Sg.foot, line = { ok: null, subject: "", back: "", need: null };
   if (cur === "room.new") { const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings); line.ok = Sg.newRoom.action; line.price = S.priceText(p, 0, 0); if (block) { const icons = S.shortIcons(st, p, 0, 0); line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, p, 0, 0)], { icons }); } return line; }
   if (cur === "room.land") { line.ok = fill(F.open, { name: landWord(st, Sg.chip.tucked) }); return line; }
@@ -287,10 +293,10 @@ function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading, care })
   if (/^room\./.test(cur ?? "")) return line;
   if (cur === "plate.nursery") { line.ok = F.plate.nursery; return line; }
   const p = plates.find((x) => x.id === cur);
-  if (p) { if (p.held) return line; const key = { look: "look", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p.act]; line.ok = fill(F.plate[p.free ? key + "Free" : key], { name: card.name, p: priceFig(p.price) }); return line; }
+  if (p) { if (p.held) return line; const key = { look: "look", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p.act]; line.ok = fill(F.plate[p.free ? key + "Free" : key], { name: card.name, p: priceFig(p.price) }); return readySaid(line, rules); }
   const o = S.mibiById(st, idOf(cur)); if (o && !pickHeld(st, sv, o, settings, Sg, S.docked(st))) line.ok = fill(F.lookCloser, { name: o.name });   // held (a traveller): no ✓, the message plate
   line.subject = wadingFoot(o, wading);
   C.offerLine(line, o, care);   // the ring is on her: ✓ Be with her
-  return line;
+  return readySaid(line, rules);
 }
 const priceFig = (s) => String(s ?? "").replace(/[^0-9]/g, "");
