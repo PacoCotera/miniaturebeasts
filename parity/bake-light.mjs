@@ -28,7 +28,9 @@ const lit_near = Array.from({ length: 256 }, (_, i) => (i === 0 ? 0 : view_rgb[i
 const ROOT = new URL('../', import.meta.url).pathname;
 // Bare earth in rain (art's signed steps, 2026-12-22): sand takes a wet brown, not a pale slab; the grass tips at bare ground stay green.
 const storm = table('storm');
-for (const [colour, step] of [[136, 180], [141, 119], [129, 51], [117, 50], [130, 182]]) storm[colour] = step;
+// Stony ground in rain (art's signed steps, 2026-12-22 21:36): the pale stone takes a wet grey, so the way up in a wall reads as rock.
+const STORM_STEPS = [[136, 180], [141, 119], [129, 51], [117, 50], [130, 182], [207, 191], [211, 191], [191, 50], [218, 207], [237, 211]];
+for (const [colour, step] of STORM_STEPS) storm[colour] = step;
 const tables = { 'lit-near': lit_near, dark, storm, fog: table('fog') };
 const text = '{\n"format": 1,\n"tables": {\n'
   + Object.entries(tables).map(([name, numbers]) => JSON.stringify('light/table_' + name) + ': ' + JSON.stringify(Array.from(numbers))).join(',\n')

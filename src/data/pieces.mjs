@@ -60,7 +60,17 @@ export const PIECES_ENTRY_CASSETTE = 30;   // a cassette lying on the ground, 32
 export const PIECES_ENTRY_CASSETTE_RARE = 31;   // the realm's rare cassette on the ground, 32 x 32
 // The Rupar's dug way through a step face: 143 x 189, its left 24 px left of the cut's left column.
 export const PIECES_ENTRY_DUG_WAY = 32;
-export const PIECES_ENTRIES = 33;
+// The open way up in a wall: 143 x 189 as the dug way is (its left 24 px left of the gap's left column), by day and at night.
+export const PIECES_ENTRY_WAY_UP = 33;
+export const PIECES_ENTRY_WAY_UP_NIGHT = 34;
+export const PIECES_ENTRIES = 35;
+
+// The open way up's own steps by light (pairs: the day picture's palette number, the number it takes before the light's table is laid over
+// the ground), art's signed list of 2026-12-22 (pixel desk way-up-1): the afternoon's and the dusk's greys, and in rain the wet earth of
+// the way and the stone's own green. At night the way has a picture of its own.
+export const WAY_UP_AFTERNOON = [116, 65, 50, 147, 150, 147];
+export const WAY_UP_DUSK = [50, 151];
+export const WAY_UP_RAIN = [116, 209, 207, 122];
 
 // A turn kept in the place's record that has not happened: a stone never drawn, a ring never seen, a mark never read.
 export const TURN_NONE = -1;

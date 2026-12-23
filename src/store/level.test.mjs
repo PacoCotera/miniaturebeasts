@@ -19,3 +19,18 @@ test('a level keeps the place\'s spawn areas as kind numbers, in the record\'s o
 test('a place with no area keeps none', () => {
   assert.equal(level_make(place_hand(24, 28), new Uint8Array(32)).grid.area_n, 0);
 });
+
+// A 10 x 9 place: raised land on rows 0 and 1, rock on rows 2 to 4 but for the columns in `open`.
+function wall_place(open) {
+  const place = place_hand(10, 9);
+  for (let x = 0; x < 10; x++) place.raised[1 * 10 + x] = 1;
+  for (let x = 0; x < 10; x++) for (let y = 2; y <= 4; y++) if (!open.includes(x)) place.steep[y * 10 + x] = 1;
+  return place;
+}
+
+test('a level finds an open way up: two columns through the three rock rows, rock on both sides, raised land over them; no other shape', () => {
+  const level = level_make(wall_place([4, 5]), new Uint8Array(32));
+  assert.equal(level.gap_n, 1);
+  assert.deepEqual([level.gap_x[0], level.gap_y[0]], [4, 1]);
+  for (const open of [[], [4], [4, 5, 6], [0, 1]]) assert.equal(level_make(wall_place(open), new Uint8Array(32)).gap_n, 0, open.join());
+});

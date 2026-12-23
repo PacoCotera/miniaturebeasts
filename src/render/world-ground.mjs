@@ -3,6 +3,7 @@
 import { ground_draw } from './ground.mjs';
 import { veil_apply } from './veil.mjs';
 import { wl_new, wl_set } from './weather.mjs';
+import { wayups_draw } from './wayup.mjs';
 import { dither } from './cargo.mjs';
 import { rect } from './blit.mjs';
 import { BAR_H, VIEW_W, VIEW_H } from '../data/walk.mjs';
@@ -14,12 +15,14 @@ export function weather_light(sc) {
   return sc.wl;
 }
 
-// sc as in world_draw (render/world.mjs).
+// The open ways up are laid on the ground before the veil, so the veil and the light take them as they take the wall. sc as in world_draw
+// (render/world.mjs).
 export function world_ground_draw(port, world, set, sc) {
   const light = sc.light;
   const wl = weather_light(sc);
   const soft = wl.band !== 0 || wl.fog_on !== 0 ? wl : null;
   ground_draw(port, world.place, sc.lv, set);
+  wayups_draw(port, sc.lv, sc, wl);
   if (wl.overcast !== 0) veil_apply(port, world, sc.veil, { lut: wl.storm, dark: wl.veil_storm, dots: 1 }, { at_x: 0, at_y: 0, wl: soft });
   else veil_apply(port, world, sc.veil, { lut: light.ground, dark: light.veil, dots: light.dots }, { at_x: 0, at_y: 0, wl: soft });
 }
