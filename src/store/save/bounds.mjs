@@ -6,7 +6,7 @@
 // names carry no rule for them.
 import { BOOK_LIES, FROM_WEST, LOG_NOTE_MAX } from '../../data/log.mjs';
 import { DAY_PART_N } from '../../data/day.mjs';
-import { HINT_FRUIT } from '../../data/diet.mjs';
+import { HINT_STONES } from '../../data/diet.mjs';
 import { ID_MAX } from '../../data/night.mjs';
 import { LOOKS_SADDLE } from '../../data/her.mjs';
 import { WORD_LAND_NAME } from '../../data/words.mjs';
@@ -52,7 +52,7 @@ const CODES = [
   ['book_kind', BOOK_LIES, 'book_n'], ['book_part', DAY_PART_N - 1, 'book_n'], ['book_land', WORD_LAND_NAME.length - 1, 'book_n'],
   ['book_from', FROM_WEST, 'book_n'],
   ['her_part', DAY_PART_N - 1, 0], ['her_land', WORD_LAND_NAME.length - 1, 0], ['her_from', FROM_WEST, 0],
-  ['book_when', Math.max(2 * DAY_PART_N, LOG_NOTE_MAX), 'book_n'], ['her_keep_k', HINT_FRUIT, 0],
+  ['book_when', Math.max(2 * DAY_PART_N, LOG_NOTE_MAX), 'book_n'], ['her_keep_k', HINT_STONES, 0],
   ['night_read_id', ID_MAX - 1, 'night_read_n'],
   ['pl_cr_hab_notes', NOTES_ALL, 0], ['lc_hab_notes', NOTES_ALL, 0], ['night_hab_rec', REC_ALL, 0], ['night_noted', NOTED_ALL, 0],
   ['night_calm_win', CW_STATE | CW_CAME, 0],

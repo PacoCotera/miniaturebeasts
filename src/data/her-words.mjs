@@ -27,7 +27,8 @@ export const WORD_HER_KEEPS = 'Where she keeps';
 // by GOT_* bit order (where she goes, her coat, her face: the order they are drawn in), and the keepsake's item by ITEM_* (0 none).
 export const WORD_HER_HABIT = [
   '', 'curling up to sleep', 'calming a wary one', 'shaking dry', 'trundling to fruit', '', 'lighting her tail tip',
+  'digging in the stones',
 ];
 export const WORD_HER_ROOMS = ['where she goes', 'her coat', 'her face'];
-export const WORD_HER_SAMPLE = ['', 'gold fleck', 'whisker', 'shed claw'];
+export const WORD_HER_SAMPLE = ['', 'gold fleck', 'whisker', 'shed claw', 'shed scale'];   // by item_noun
 export const WORD_HER_SAMPLE_JOIN = ' · ';

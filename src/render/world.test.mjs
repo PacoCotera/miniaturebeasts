@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { world_new, world_fill, world_draw, find_seen } from './world.mjs';
+import { world_draw, find_seen } from './world.mjs';
+import { world_new, world_fill } from './world-fill.mjs';
 import { light_new, light_set } from './light.mjs';
 import { veil_new } from './veil.mjs';
 import { pieces_new } from './pieces.mjs';

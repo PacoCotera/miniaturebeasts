@@ -12,11 +12,12 @@ import { TILE, APRON, T_TALL } from '../data/walk.mjs';
 import {
   WILD_EMBER_MS, WILD_PLANTED_MS, WILD_FLINCH_MS, WILD_SNIFF_MS, WILD_SNIFF_HOLD_MS,
   WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS, WILD_FLEE_MS, WILD_TWEEN_MS,
-  WILD_SETTLED_MS, WILD_FLUTTER_FLEE_MS, WILD_WALK_MS,
+  WILD_SETTLED_MS, WILD_FLUTTER_FLEE_MS, WILD_WALK_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE,
 } from '../data/effects.mjs';
 import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code, LEAN_AZKON, LEAN_TULIKO } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
 import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
+import { tdig_eat, tdig_head } from './tuikis-dig.mjs';
 import { HAB_NONE, HAB_CALM, HAB_SHAKE } from '../data/habit.mjs';
 import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
 import { slide_ms, FOOT_WALKS, WICKLE_GRASS_DROP, WICKLE_HIDE_DROP } from './foot-walk.mjs';
@@ -24,6 +25,16 @@ import { slide_ms, FOOT_WALKS, WICKLE_GRASS_DROP, WICKLE_HIDE_DROP } from './foo
 export const MOTION_STILL = 0;
 export const MOTION_BOB = 1;
 export const MOTION_SHAKE = 2;
+
+// The count of the idle beats: each wild one has her own, moved on by her id. The bob is its low bit, the Loika's four frames its low two.
+export function wild_beats(id, now) {
+  return Math.floor(((now % WILD_BOB_MS) * WILD_BOB_RATE + id * WILD_BOB_ID) / WILD_BOB_MS);
+}
+
+// The jiggle's side, -1 or 1.
+export function wild_jiggle(now) {
+  return Math.floor((now * WILD_JIGGLE_RATE) / 1000) % 2 === 1 ? 1 : -1;
+}
 
 // The calm poses of a Tuikis ('settle' from 3 quiet actions, 'curl' from 6, or its own curl state) only follow an idle state.
 const SETTLE_CALM = 3;
@@ -112,6 +123,7 @@ export const act_beat = (pose) => {
   if (pose.flinch >= 0) return 5 * FLEE_STEP;
   if (pose.planted >= 0) return 6 * FLEE_STEP + pose.planted;
   if (pose.dig >= 0) return 7 * FLEE_STEP + pose.dig;
+  if (pose.tdig >= 0) return 9 * FLEE_STEP + pose.tdig;   // a Tuikis's dig shows one of five (render/tuikis-dig.mjs)
   if (pose.flee >= 0) return frame + 4 * FLEE_STEP;
   return frame < 0 ? -1 : frame + (pose.lean > 0 ? 4 * Math.round(pose.lean * 12) : 0);
 };
@@ -274,6 +286,11 @@ function eat_pose(pose, sp, now, eating) {
     dig_stay(pose);
     return;
   }
+  if (tdig_eat(pose.tdig) >= 0) {   // a Tuikis scrapes: her eat frame of the show, the grit under it (render/tuikis-dig.mjs), where she dug
+    pose.eat = tdig_eat(pose.tdig);
+    pose.dx = 0;
+    return;
+  }
   pose.eat = eat_frame(pose, pose.eat_at, now);
   if (!eating) pose.dx = 0;   // her kept clip, after her meal (full): no jiggle
   if (lean_of(sp) === null || pose.side === 0) return;
@@ -282,7 +299,7 @@ function eat_pose(pose, sp, now, eating) {
 }
 
 // She eats in the rules, or (an Azkon, pose.kept) her clip goes on after the rules have ended her meal.
-const eats_now = (pl, game, i, pose) => eating_of(pl, game, i) || pose.kept === 1 || pose.dig >= 0;
+const eats_now = (pl, game, i, pose) => eating_of(pl, game, i) || pose.kept === 1 || pose.dig >= 0 || tdig_eat(pose.tdig) >= 0;
 
 // Her dash: four flee frames in a loop, one each WILD_FLEE_MS, shown only while she slides in ST_FLEE (the leaner trunk is for a dash:
 // never held, never slowed). When she stops, or without motion, she shows her walk or idle as before.

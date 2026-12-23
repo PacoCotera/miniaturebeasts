@@ -5,7 +5,7 @@
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H } from '../data/walk.mjs';
 import {
-  HAB_NONE, HAB_N, HAB_SAMPLE, habit_row, GOT_COAT, GOT_FACE, GOT_PLACE, REC_KEPT, REC_SHARP_COAT, REC_SHARP_FACE,
+  HAB_NONE, HAB_N, HAB_SAMPLE, HAB_NOUN, habit_row, GOT_COAT, GOT_FACE, GOT_PLACE, REC_KEPT, REC_SHARP_COAT, REC_SHARP_FACE,
 } from '../data/habit.mjs';
 import {
   HER_BLOCK_MAX, HER_BLOCK_X, HER_BLOCK_RIGHT, HER_BLOCK_STEP, HER_BLOCK_SQUARE_X, HER_BLOCK_SQUARE_Y, HER_BLOCK_SQUARE, HER_BLOCK_WORD_DX,
@@ -42,7 +42,7 @@ export function her_block_build(root) {
 
 // Her keepsake of the habit `hab`: its word and where it is.
 function sample_words(row, bits) {
-  return WORD_HER_SAMPLE[HAB_SAMPLE[row]] + WORD_HER_SAMPLE_JOIN + ((bits & HER_HABIT_HELD) !== 0 ? WORD_HER_IN_CASE : WORD_HER_HOME);
+  return WORD_HER_SAMPLE[HAB_NOUN[row]] + WORD_HER_SAMPLE_JOIN + ((bits & HER_HABIT_HELD) !== 0 ? WORD_HER_IN_CASE : WORD_HER_HOME);
 }
 
 // The colour of square k of a habit's bits: teal when watched, the Data blue when sharpened and not yet

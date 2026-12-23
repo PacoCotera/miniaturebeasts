@@ -325,7 +325,7 @@ export const CREATURE_DIG_FRAMES = 3;
 // that she sets out for fruit (render/wild-motion.mjs).
 export const CREATURE_ENTRY_UNTUVA_SNIFF = 178;
 export const CREATURE_SNIFF_FRAMES = 1;
-export const CREATURE_ENTRIES = 216;
+export const CREATURE_ENTRIES = 222;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops

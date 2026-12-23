@@ -209,7 +209,13 @@
 {"name":"creature/tuliko_air_1","file":"tuliko_air_1.png","sha256":"ef703ef65417733888bde714797393c5f39560debfb3568ccba48525d94b8270","origin":"pixel-desk","path":"tools/credit-runner/runs/tuliko-frames-place-1/frames/air-1.png","made":"pixel","desk":"pixel","sign":"fec661c78c","licence":"ours"},
 {"name":"creature/tuliko_air_2","file":"tuliko_air_2.png","sha256":"25f4be8aa9bf4806b8def3f5166b47b6c98fcee33ed8412c04cb4cd4266d174f","origin":"pixel-desk","path":"tools/credit-runner/runs/tuliko-frames-place-1/frames/air-2.png","made":"pixel","desk":"pixel","sign":"5a3e011d0c","licence":"ours"},
 {"name":"creature/tuliko_curl_0","file":"tuliko_curl_0.png","sha256":"90ed541406f3c2d8dfac6d53c21b3f095259fdda5850144cd8f714bf3a1363b7","origin":"pixel-desk","path":"tools/credit-runner/runs/tuliko-frames-place-1/frames/asleep-0.png","made":"pixel","desk":"pixel","sign":"14e0f7f128","licence":"ours"},
-{"name":"creature/tuliko_curl_1","file":"tuliko_curl_1.png","sha256":"5daacb9b6a1f8c989eab43f12e5e3c8a90cc1e4c661c436383fe6f16ae697109","origin":"pixel-desk","path":"tools/credit-runner/runs/tuliko-frames-place-1/frames/asleep-1.png","made":"pixel","desk":"pixel","sign":"4ee534bb7d","licence":"ours"}
+{"name":"creature/tuliko_curl_1","file":"tuliko_curl_1.png","sha256":"5daacb9b6a1f8c989eab43f12e5e3c8a90cc1e4c661c436383fe6f16ae697109","origin":"pixel-desk","path":"tools/credit-runner/runs/tuliko-frames-place-1/frames/asleep-1.png","made":"pixel","desk":"pixel","sign":"4ee534bb7d","licence":"ours"},
+{"name":"creature/tuikis_dig-grit_0","file":"tuikis_dig-grit_0.png","sha256":"1454d01844adda33e9eefe85ac23141ba913baddce4f947202b8669cc43f885b","origin":"pixel-desk","path":"art-jobs/2026-12-22-tuikis-dig-1/out/grit-1.png","made":"pixel","desk":"pixel","sign":"1454d01844ad","licence":"ours"},
+{"name":"creature/tuikis_dig-grit_1","file":"tuikis_dig-grit_1.png","sha256":"ab329d936074e7cc035cb0478a5e623ca4ba99e228b2e4069e0d8efe5c859450","origin":"pixel-desk","path":"art-jobs/2026-12-22-tuikis-dig-1/out/grit-2.png","made":"pixel","desk":"pixel","sign":"ab329d936074","licence":"ours"},
+{"name":"creature/tuikis_dig-grit_2","file":"tuikis_dig-grit_2.png","sha256":"5e7df603d115a2a195b69c18e77b43673d9715be1faebe36c4fd8fe19778a930","origin":"pixel-desk","path":"art-jobs/2026-12-22-tuikis-dig-1/out/grit-3.png","made":"pixel","desk":"pixel","sign":"5e7df603d115","licence":"ours"},
+{"name":"creature/tuikis_dig-in","file":"tuikis_dig-in.png","sha256":"2643b0ed3f920534a409453b1ac9f737de0b7be65aff466e067e01cb63edf921","origin":"pixel-desk","path":"art-jobs/2026-12-22-tuikis-dig-1/out/dig-in.png","made":"pixel","desk":"pixel","sign":"2643b0ed3f92","licence":"ours"},
+{"name":"creature/tuikis_dig-gap-back","file":"tuikis_dig-gap-back.png","sha256":"15db94bc87400a7fe70a624b9aabb25daa24df4284f30e093bc76b382d71342c","origin":"pixel-desk","path":"art-jobs/2026-12-22-tuikis-dig-1/out/gap-back.png","made":"pixel","desk":"pixel","sign":"15db94bc8740","licence":"ours"},
+{"name":"creature/tuikis_dig-gap-front","file":"tuikis_dig-gap-front.png","sha256":"25a79b1d06d299eccd26de121152292ca61ab65eec985d6f1dad0d92bb67a20c","origin":"pixel-desk","path":"art-jobs/2026-12-22-tuikis-dig-1/out/gap-front.png","made":"pixel","desk":"pixel","sign":"25a79b1d06d2","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"creature/rows","kind":"table","from":"creature/tables"},
@@ -427,5 +433,11 @@
 {"entry":212,"name":"creature/tuliko_air_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuliko_air_1","colours":"exact"},
 {"entry":213,"name":"creature/tuliko_air_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuliko_air_2","colours":"exact"},
 {"entry":214,"name":"creature/tuliko_curl_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuliko_curl_0","colours":"exact"},
-{"entry":215,"name":"creature/tuliko_curl_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuliko_curl_1","colours":"exact"}
+{"entry":215,"name":"creature/tuliko_curl_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuliko_curl_1","colours":"exact"},
+{"entry":216,"name":"creature/tuikis_dig-grit_0","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_dig-grit_0","colours":"exact"},
+{"entry":217,"name":"creature/tuikis_dig-grit_1","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_dig-grit_1","colours":"exact"},
+{"entry":218,"name":"creature/tuikis_dig-grit_2","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_dig-grit_2","colours":"exact"},
+{"entry":219,"name":"creature/tuikis_dig-in","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_dig-in","colours":"exact"},
+{"entry":220,"name":"creature/tuikis_dig-gap-back","kind":"picture","w":44,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_dig-gap-back","colours":"exact"},
+{"entry":221,"name":"creature/tuikis_dig-gap-front","kind":"picture","w":44,"h":32,"dx":0,"dy":0,"from":"creature/tuikis_dig-gap-front","colours":"exact"}
 ] }

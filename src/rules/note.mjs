@@ -6,13 +6,13 @@
 // Not carried (docs/differences.md): the card's `filled`, the counts of a record, the stats, the note's sparkle and `S.follow`.
 import {
   RANGE_FAR, RANGE_MID, RANGE_NEAR, RANGE_FAR_OVER, RANGE_MID_FROM, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_KEEPSAKE,
-  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_PLACE_AT_DUSK, habit_row,
+  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_DIG, HAB_PLACE_AT_DUSK, habit_row,
   habit_sample, REC_NOTED, REC_KEPT, NOTED_SLEEPER, NOTED_STILL, NOTED_SIGHT, NOTE_B_HAB, NOTE_B_ASLEEP, NOTE_B_RANGE, NOTE_B_GIVES,
   NOTE_B_FIRST, NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM, NOTE_B_MADE,
 } from '../data/habit.mjs';
 import { PART_DUSK, PART_MORNING } from '../data/day.mjs';
-import { HINT_FRUIT } from '../data/diet.mjs';
-import { SP_UNTUVA } from '../data/species.mjs';
+import { HINT_FRUIT, HINT_STONES } from '../data/diet.mjs';
+import { SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { EASE_UP } from '../data/ease.mjs';
 import { GROUND_CAVE, MAT_D } from '../data/hold.mjs';
@@ -149,6 +149,8 @@ function note_data(game) {
 function note_keepsake_of(game) {
   const kept = (hab) => night_rec(game.night, making.id, hab) & REC_KEPT;
   if (making.hab !== HAB_NONE) return habit_sample(making.kind, making.hab) !== 0 && kept(making.hab) === 0 ? making.hab : -1;
+  // a kind with habits of her own leaves nothing of a plain sight: the list is the Loika's
+  if (habit_row(making.kind, HAB_CALM) !== HAB_CALM) return -1;
   if (kept(HAB_CALM) === 0) return HAB_CALM;
   return kept(HAB_SLEEP) === 0 ? HAB_SLEEP : -1;
 }
@@ -178,6 +180,13 @@ function note_bush(game, lv) {
   her_keep_place(game.her, making.id, game.cell);
 }
 
+// A far note of a Tuikis's dig says where she goes: her page keeps her stones (her spot) at this part of day, and the map marks them.
+function note_stones(game, lv, i) {
+  if (making.kind !== SP_TUIKIS || making.hab !== HAB_DIG || (making.gives & GOT_PLACE) === 0 || lv.gap_face[i] === 0) return;
+  her_keep_put(game.her, making.id, day_part(game.spent), lv.gap_y[i] * 256 + lv.gap_x[i], HINT_STONES);
+  her_keep_place(game.her, making.id, game.cell);
+}
+
 // The note's parts, packed for its line (data/habit.mjs NOTE_B_*). The bit NOTE_B_MADE says a note was made, whatever else is 0.
 function note_pack() {
   const stirred = making.range === RANGE_NEAR ? making.stirred : 0;
@@ -200,6 +209,7 @@ export function note_take(game, lv, places, i) {
   else book_near(game, land, making.id);
   note_data(game);
   note_bush(game, lv);
+  note_stones(game, lv, i);
   note_keepsake(game, land);
   const parts = note_pack();
   wait_light(game, lv, places);

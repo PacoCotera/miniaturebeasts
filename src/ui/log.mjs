@@ -183,7 +183,7 @@ function note_row_text(game, i, name) {
   const kind = game.book.kind[i];
   if (kind === BOOK_HABIT) return habit_log_line(name, game.book.when[i], game.night.name_no[game.book.who[i]] >> 8);
   if (kind === BOOK_NEAR) return near_log_line(name);
-  return kind === BOOK_FIND ? find_log_line(name, game.book.when[i]) : '';
+  return kind === BOOK_FIND ? find_log_line(name, game.book.when[i], game.night.name_no[game.book.who[i]] >> 8) : '';
 }
 
 // An entry's layout (the reference's logLay and logHead): a picture at the right narrows its lines to 288 px; the head stays on one line

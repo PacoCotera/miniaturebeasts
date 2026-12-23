@@ -11,7 +11,7 @@
 import {
   HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, BEATS, SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE, TELL_WARY_PLUS, TELL_WARY_AT,
   TELL_DRIVE_PLUS, TELL_DRIVE_UNDER, TELL_RANGE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE,
-  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, GLOW_DAY_BIT,
+  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, GLOW_DAY_BIT, DIG_DAY_BIT, HAB_DIG,
 } from '../data/habit.mjs';
 import { SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH } from '../data/creatures.mjs';
 import { PART_DUSK, PART_NIGHT } from '../data/day.mjs';
@@ -108,9 +108,9 @@ function shake_start_count(game, i) {
   return ends > 0 ? habit_tell(pl.cr_wary[i], pl.cr_drive[i]) - ends : 0;
 }
 
-// A Tuikis's glow is once a day: its bit of her day's record is set as it begins, whether it plays to the end or not.
-function glow_day_mark(game, id) {
-  night_sleep_set(game.night, id, night_sleep_of(game.night, id) | GLOW_DAY_BIT);
+// A Tuikis's glow and her dig are each once a day: the bit of her day's record is set as it begins, whether it plays to the end or not.
+function tuikis_day_mark(game, id, hab) {
+  night_sleep_set(game.night, id, night_sleep_of(game.night, id) | (hab === HAB_DIG ? DIG_DAY_BIT : GLOW_DAY_BIT));
 }
 
 // The habit that is due for her now, or HAB_NONE (the reference's habitDue). rt is the routine part she is read at. Never in a cave.
@@ -200,7 +200,8 @@ function habit_turn(game, lv, i, beat) {
 function habit_is_lost(game, i) {
   const pl = game_here(game);
   if (pl.cr_gone[i] !== 0 || habit_ease(game, i) >= 2) return 1;
-  return pl.cr_hab[i] === HAB_CALM && pl.cr_sp[i] !== SP_UNTUVA ? calm_lost(game, i) : 0;
+  // a kind with habits of her own has no calm
+  return pl.cr_hab[i] === HAB_CALM && habit_row(pl.cr_sp[i], HAB_CALM) === HAB_CALM ? calm_lost(game, i) : 0;
 }
 
 // She is playing: lost when habit_is_lost; else one more action, and after the tell the beats (one turns her,
@@ -244,7 +245,7 @@ const TELL_WHO_SHIFT = 3;
 export function habit_start(game, lv, i, hab) {
   const pl = game_here(game);
   game_told_put(game, pl.cr_id[i], 0);   // an old mark must not make the line hers when this habit has no tell line
-  if (pl.cr_sp[i] === SP_TUIKIS) glow_day_mark(game, pl.cr_id[i]);
+  if (pl.cr_sp[i] === SP_TUIKIS) tuikis_day_mark(game, pl.cr_id[i], hab);
   game_cr_hab_start(game, i, hab, hab === HAB_SHAKE ? shake_start_count(game, i) : 0, habit_tell(pl.cr_wary[i], pl.cr_drive[i]));
   const told = tell_seen(game, lv, i);
   if (told === 0 && visible(game, pl, i) === 0) return;

@@ -4,7 +4,8 @@
 // a link driver in its place.
 import { WEV_NAME, WEV_MAX } from '../data/cargo.mjs';
 import {
-  POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, POD_DV, ITEM_HABIT_WORD, ITEM_HABIT_WORD_UNTUVA, SAMPLE_WORDS_TUIKIS, ITEM_TUFT, IDK_RETURNED,
+  POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, POD_DV, ITEM_HABIT_WORD, ITEM_HABIT_WORD_UNTUVA, SAMPLE_WORDS_TUIKIS,
+  SAMPLE_WORDS_TUIKIS_SCALE, ITEM_TUFT, ITEM_CLAW, IDK_RETURNED,
 } from '../data/hold.mjs';
 import { ret_fields, ret_shed_find } from './station-old-ret.mjs';
 import { WORD_GROUND, WORD_LAND_OF_GROUND } from '../data/hold-words.mjs';
@@ -77,7 +78,9 @@ function sample_row(out, k) {
   const bay = out.bay;
   const item = bay.sample_item[k];
   const words = bay.sample_sp[k] === SP_UNTUVA ? ITEM_HABIT_WORD_UNTUVA : ITEM_HABIT_WORD;
-  const own = bay.sample_sp[k] === SP_TUIKIS && item === ITEM_TUFT ? SAMPLE_WORDS_TUIKIS : null;   // her gold fleck, not a Loika's tuft
+  const tuikis = bay.sample_sp[k] === SP_TUIKIS;
+  // her gold fleck and her shed scale, not a Loika's tuft and claw
+  const own = tuikis && item === ITEM_TUFT ? SAMPLE_WORDS_TUIKIS : tuikis && item === ITEM_CLAW ? SAMPLE_WORDS_TUIKIS_SCALE : null;
   return {
     id: 's' + bay.sample_id[k].toString(36), lo: bay.sample_from[k], name: loika_name_of(bay.sample_name[k]),
     sp: bay.sample_sp[k], habit: own?.habit ?? words[item], item: own?.item ?? ['', 'tuft', 'whisker', 'claw'][item],

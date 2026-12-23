@@ -21,7 +21,9 @@ import {
   EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_SAY_STIRRED, EASE_SAY_SETTLED, EASE_PRI, EASE_PRI_GONE,
 } from '../data/ease.mjs';
 import { MSG_EASE_SAY } from '../data/codes.mjs';
-import { HAB_NONE, GLOW_IDLE, GLOW_DUSK, GLOW_NAMED, GLOW_DONE, GLOW_DAY_BIT } from '../data/habit.mjs';
+import {
+  HAB_NONE, GLOW_IDLE, GLOW_DUSK, GLOW_NAMED, GLOW_DONE, GLOW_DAY_BIT, DIG_DAY_BIT, DIG_PART, DIG_DONE,
+} from '../data/habit.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
@@ -30,7 +32,7 @@ import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { dice_draw_isiii, dice_draw_iiis } from './dice.mjs';
 import { doings_new, haunts_slot, haunts_stand } from './haunts.mjs';
 import { sites_field } from './sites.mjs';
-import { stand_haunt_free } from './stand.mjs';
+import { stand_haunt_free, dig_spots_make } from './stand.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan } from './cr-step.mjs';
 import { habit_tick, habit_asleep } from './habit.mjs';
@@ -324,12 +326,18 @@ function creature_trundle(game, level, i, rt) {
 // once a day), when her habit has it.
 function creature_habit(game, level, i, rt) {
   const place = game_here(game);
-  const id = place.cr_id[i];
-  const done = (night_sleep_of(game.night, id) & GLOW_DAY_BIT) !== 0 ? GLOW_DONE : 0;
-  const ready = (place.cr_st[i] === ST_IDLE ? GLOW_IDLE : 0) | (rt === RT_DUSK || rt === RT_DUSK2 ? GLOW_DUSK : 0) | done |
-    (night_is_named(game.night, id) === 1 ? GLOW_NAMED : 0);
-  if (place.cr_sp[i] === SP_TUIKIS) return glow_tick(game, level, i, rt, ready);
+  if (place.cr_sp[i] === SP_TUIKIS) return glow_tick(game, level, i, rt, habit_ready(game, i, rt));
   return (SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND ? creature_trundle(game, level, i, rt) : 0;
+}
+
+// What is so of creature i for her habits of her own: the ready bits of rules/glow.mjs.
+function habit_ready(game, i, rt) {
+  const place = game_here(game);
+  const id = place.cr_id[i];
+  const day = night_sleep_of(game.night, id);
+  const done = ((day & GLOW_DAY_BIT) !== 0 ? GLOW_DONE : 0) | ((day & DIG_DAY_BIT) !== 0 ? DIG_DONE : 0);
+  const part = (rt === RT_DUSK || rt === RT_DUSK2 ? GLOW_DUSK : 0) | (rt === RT_MIDDAY || rt === RT_AFTERNOON ? DIG_PART : 0);
+  return (place.cr_st[i] === ST_IDLE ? GLOW_IDLE : 0) | part | done | (night_is_named(game.night, id) === 1 ? GLOW_NAMED : 0);
 }
 
 // One action of her walk to the tile beside bush `slot`: a tile every ROUND_PACE_EVERY actions, waiting where she is when none is free.
@@ -482,6 +490,7 @@ export function creatures_tick(game, lv, turned, step = NO_STEP) {
   const pl = game_here(game);
   const rt = turned ? RT_NIGHT : creatures_rt_part(game.spent, 1);
   step.turned = turned;
+  dig_spots_make(game, lv);   // the rocks of a named Tuikis's gap stand before her dig begins (rules/stand.mjs)
   ease_env_fill(game, lv, ease_part(game, turned));
   notice_world(game, lv, step, WORLD);
   calm_world(game, lv);

@@ -36,7 +36,8 @@ import { port_of } from './render/blit.mjs';
 import { peek_draw } from './render/peek.mjs';
 import { cues_over } from './render/cues.mjs';
 import { veil_make } from './render/veil.mjs';
-import { world_new, world_fill, world_draw } from './render/world.mjs';
+import { world_draw } from './render/world.mjs';
+import { world_new, world_fill } from './render/world-fill.mjs';
 import { card_build, card_show, card_is_up, card_note, card_pass } from './ui/card.mjs';
 import { cargo_build, cargo_is_end } from './ui/cargo.mjs';
 import { tabs_build } from './ui/case-tabs.mjs';
@@ -80,8 +81,7 @@ import {
 import { sheets_show, sheets_build } from './main-sheets.mjs';
 import { watch_face } from './ui/watch.mjs';
 import { world_watch_ground_draw } from './render/world-ground.mjs';
-const STORE_KEY = 'mbrw-companion-save-1';   // the rewrite's own keys: the game on the same site keeps its saves under others
-const NOTE_KEY = 'mbrw-companion-leftout-1';
+const STORE_KEY = 'mbrw-companion-save-1', NOTE_KEY = 'mbrw-companion-leftout-1';   // the rewrite's own keys (the site's game has others)
 const play = play_new(game_new());
 const status = status_new();
 const world = world_new();   // what the place in play is drawn from (render/world.mjs)

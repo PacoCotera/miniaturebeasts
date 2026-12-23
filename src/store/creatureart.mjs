@@ -28,6 +28,10 @@ import {
   CREATURE_ENTRY_TULIKO_HOP, CREATURE_TULIKO_HOP_FRAMES, CREATURE_ENTRY_TULIKO_AIR, CREATURE_TULIKO_AIR_FRAMES,
   CREATURE_ENTRY_TULIKO_CURL, CREATURE_TULIKO_CURL_FRAMES,
 } from '../data/creature-tuliko.mjs';
+import {
+  CREATURE_ENTRY_TUIKIS_DIG, CREATURE_TUIKIS_GRIT_FRAMES, CREATURE_ENTRY_TUIKIS_DIG_IN, CREATURE_ENTRY_TUIKIS_GAP_BACK,
+  CREATURE_ENTRY_TUIKIS_GAP_FRONT, CREATURE_GAP_W,
+} from '../data/creature-tuikis-dig.mjs';
 import { PACK_CREATURE } from '../data/pack-file.mjs';
 import { SP_TUIKIS } from '../data/species.mjs';
 import { pack_new, pack_open_n, pack_pic_of, pack_table, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
@@ -116,6 +120,16 @@ function tuliko_pictures(pack) {
   };
 }
 
+// The Tuikis's dig: the three grits, her head-in picture, and the two rocks (44 wide), each palette numbers; null if not whole.
+function tuikis_dig_pictures(pack) {
+  const grit = pictures_of(pack, CREATURE_ENTRY_TUIKIS_DIG, CREATURE_TUIKIS_GRIT_FRAMES, CREATURE_SIZE);
+  const head = pack_pic_of(pack, CREATURE_ENTRY_TUIKIS_DIG_IN, CREATURE_SIZE, CREATURE_SIZE);
+  const back = pack_pic_of(pack, CREATURE_ENTRY_TUIKIS_GAP_BACK, CREATURE_GAP_W, CREATURE_SIZE);
+  const front = pack_pic_of(pack, CREATURE_ENTRY_TUIKIS_GAP_FRONT, CREATURE_GAP_W, CREATURE_SIZE);
+  if (grit === null || head === null || back === null || front === null) return null;
+  return { grit, head: head.pixels, back: back.pixels, front: front.pixels };
+}
+
 function pictures_all(pack) {
   return {
     frames: joined(
@@ -141,6 +155,7 @@ function pictures_all(pack) {
     flee: pictures_of(pack, CREATURE_ENTRY_FLEE, CREATURE_FLEE_FRAMES, CREATURE_SIZE),
     tuikis_flee: pictures_of(pack, CREATURE_ENTRY_TUIKIS_FLEE, CREATURE_FLEE_FRAMES, CREATURE_SIZE),
     untuva_flinch: untuva_own(pack),
+    tuikis_dig: tuikis_dig_pictures(pack),
     azkon_planted: pictures_of(pack, CREATURE_ENTRY_AZKON_PLANTED, CREATURE_PLANTED_FRAMES, CREATURE_SIZE),
     rupar_ground: pictures_of(pack, CREATURE_ENTRY_RUPAR_GROUND, CREATURE_GROUND_FRAMES, CREATURE_SIZE),
     rupar_dig: pictures_of(pack, CREATURE_ENTRY_RUPAR_DIG, CREATURE_DIG_FRAMES, CREATURE_SIZE),
@@ -181,7 +196,8 @@ function ember_pairs(art) {
 // art.eat her four eat frames, art.alert her two alert frames, art.shake her four shake frames, art.flee her four flee frames,
 // art.tuikis_flee the Tuikis's four flee frames, art.untuva_flinch the Untuva's flinch frame and then her sniff frame,
 // art.azkon_planted the Azkon's two planted frames, art.rupar_ground her four go-to-ground pictures,
-// art.rupar_dig her three soils of a dig,
+// art.rupar_dig her three soils of a dig, art.tuikis_dig the Tuikis's { grit (three), head (her head-in picture), back and front
+// (the rocks) },
 // art.ember_idle a list by art.frames of her tail ember (null but for her four idle
 // frames) and art.ember_curl one for each of art.tuikis_curl (render/ember.mjs; the signed set's four pictures, paired with her frames),
 // art.saddled her saddled idle and step, art.saddled_curl her saddled curled frames; art.beats her 17 idle-beat pictures
