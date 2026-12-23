@@ -17,7 +17,7 @@ import { FEAT_STONE } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { SP_SETTLE, SP_MOMENT, SETTLE_NONE, SETTLE_BURROW, SETTLE_ANY, SETTLE_FOG, MOMENT_WARM } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { gaze_to_come } from './night.mjs';
+import { wickle_to_come } from './night.mjs';
 import { stone_warm } from '../state/pieces.mjs';
 import { game_cr_state, game_cr_calm, game_cr_warm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
@@ -66,7 +66,7 @@ function can_burrow(game, level, i, code) {
 function settle_count(game, level, i, world) {
   const place = game_here(game);
   const code = SP_SETTLE[place.cr_sp[i]];
-  if (code === SETTLE_NONE || gaze_to_come(game, i) === 1) return 0;
+  if (code === SETTLE_NONE || wickle_to_come(game, i) === 1) return 0;
   if (settle_can(code, can_burrow(game, level, i, code), world.fog) === 0) {
     game_cr_calm(game, i, 0);   // a count kept from her burrow would hold her still where the rain sent her
     return 0;
@@ -99,7 +99,7 @@ export function settle_tick(game, level, i, world) {
 // A settling creature (the Tuikis, the Wickle and the Peplos from SETTLE_STAYS_AT counts, the Tepor by its stone) stays where it is.
 export function settle_stays(game, i) {
   const place = game_here(game);
-  if (gaze_to_come(game, i) === 1) return 0;
+  if (wickle_to_come(game, i) === 1) return 0;
   if (SP_SETTLE[place.cr_sp[i]] !== SETTLE_NONE && place.cr_calm[i] >= SETTLE_STAYS_AT) return 1;
   return SP_MOMENT[place.cr_sp[i]] === MOMENT_WARM && place.cr_warm[i] >= 1 ? 1 : 0;
 }

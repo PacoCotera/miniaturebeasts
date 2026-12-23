@@ -432,7 +432,10 @@ test('her sway does not begin at dusk, out of her grass or in rain, is lost to r
   assert.equal(step.pl.cr_hab[step.i], HAB_NONE, 'a walk that reaches her loses it');
   const settled = sway_scene();
   game_cr_calm(settled.g, settled.i, SETTLE_STAYS_AT + 5);
+  assert.equal(settle_stays(settled.g, settled.i), 0, 'her sway comes before her settle: she is not held');
   assert.equal(sway_begin(settled), HAB_SWAY, 'a count she has does not stop it');
+  night_sleep_set(settled.g.night, WID, SWAY_DAY_BIT);   // her sway has been today
+  assert.equal(settle_stays(settled.g, settled.i), 1, 'after her sway she settles');
 });
 
 test('her sway reads as the editor wrote it', () => {

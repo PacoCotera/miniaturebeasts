@@ -8,7 +8,7 @@
 // rules/shelter.mjs, called after the strike and the Call.
 import {
   NO_FLIGHT, NO_VISITOR, ST_HAB, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_DIVE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE,
-  ST_FULL, RT_MIDDAY, RT_AFTERNOON,
+  ST_FULL,
   BOLD_CURIOUS, BOLD_NOTICE, ST_QUIET,
   NOTICE_FOG, ALERT_T, WATCH_T, APPROACH_T, APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, SETTLE_STAYS_AT, TILE_KEY,
 } from '../data/creatures.mjs';
@@ -17,7 +17,7 @@ import {
   SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK, SP_SETTLE, SETTLE_NONE, SP_PEPLOS, sp_naps, SPF_SUNS,
 } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { sway_begin } from './night.mjs';
+import { wickle_to_come, sway_mark } from './night.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
 import { game_cr_state, game_cr_goes, game_cr_flight, game_cr_calm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
@@ -100,21 +100,16 @@ export function notice_sun(game, level, i, rt, world) {
   return sun_tick(game, level, i, sun_due(game, level, i, rt, world)) !== SUN_NOT || playing === 1 ? 1 : 0;
 }
 
-// Is her sway's place and time right (data/habit.mjs HAB_SWAY): midday or afternoon, idle at her place on a tile of long grass or reeds,
-// not hiding or stirred, no rain over her, and no other scene of the place plays.
-function sway_place(game, level, i, rt, world) {
+// One action of a Wickle's sway (data/habit.mjs HAB_SWAY): it starts when it is to come (night.mjs wickle_to_come: the hour, the air, her
+// page and day) and she stands idle at her place on a tile of long grass or reeds with no other scene playing (her tell; sway_mark sets
+// today's bit), and plays once started. It is lost to rain (habit_is_lost), a strike, his Call or a step of his that reaches her
+// (notice_wickle below). Returns 1 when the sway has her action, 0 when she has none to play (or it has just ended).
+function sway_tick(game, level, i, rt) {
   const place = game_here(game);
-  const day = (rt === RT_MIDDAY || rt === RT_AFTERNOON) && world.raining === 0 && place.cr_hide[i] === 0 && place.cr_ease[i] === 0;
-  return day && place.cr_st[i] === ST_IDLE && tall_grass_at(level, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
-}
-
-// One action of a Wickle's sway: it starts when it is due (her tell, night.mjs sway_begin sets today's bit) and plays once started; it is
-// lost to rain (habit_is_lost), a strike, his Call or a step of his that reaches her (notice_wickle below). Returns 1 when the sway has
-// her action, 0 when she has none to play (or it has just ended). The pictures are render/wickle-pose.mjs's.
-function sway_tick(game, level, i, rt, world) {
-  if (game_here(game).cr_hab[i] !== HAB_NONE) return habit_play(game, level, i);
-  if (sway_place(game, level, i, rt, world) === 0 || habit_at_spot(game, i, rt) === 0 || habit_free(game, i) === 0) return 0;
-  if (sway_begin(game, i) === 0) return 0;
+  if (place.cr_hab[i] !== HAB_NONE) return habit_play(game, level, i);
+  if (place.cr_st[i] !== ST_IDLE || tall_grass_at(level, place.cr_x[i], place.cr_y[i]) === 0 || wickle_to_come(game, i) === 0) return 0;
+  if (habit_at_spot(game, i, rt) === 0 || habit_free(game, i) === 0) return 0;
+  sway_mark(game, i);
   habit_start(game, level, i, HAB_SWAY);
   return 1;
 }
@@ -133,8 +128,8 @@ export function notice_wickle(game, level, i, rt, world) {
     if (notice_threat(game, i, world) === 1) habit_lose(game, i);
   }
   const swaying = habit_row(place.cr_sp[i], place.cr_hab[i]) === ROW_SWAY;   // the habit that plays, if one does
-  if (place.cr_hab[i] !== HAB_NONE) return swaying ? sway_tick(game, level, i, rt, world) : gaze_tick(game, level, i, rt, world);
-  return gaze_tick(game, level, i, rt, world) === 1 || sway_tick(game, level, i, rt, world) === 1 ? 1 : 0;
+  if (place.cr_hab[i] !== HAB_NONE) return swaying ? sway_tick(game, level, i, rt) : gaze_tick(game, level, i, rt, world);
+  return gaze_tick(game, level, i, rt, world) === 1 || sway_tick(game, level, i, rt) === 1 ? 1 : 0;
 }
 
 // Did a strike land within STRIKE_STARTLE tiles of creature i?

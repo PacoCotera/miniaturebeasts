@@ -37,7 +37,7 @@ import { SUN_DAY_BIT } from '../data/sun.mjs';
 import { cheb } from './cheb.mjs';
 import { moment_award } from './moment.mjs';
 import { settle_stays } from './settle.mjs';
-import { gaze_to_come } from './night.mjs';
+import { wickle_to_come } from './night.mjs';
 import { ease_in_fog } from './ease.mjs';
 import { stand_loika_out } from './stand.mjs';
 import { sites_rupar_sun_own } from './sites-rupar.mjs';
@@ -463,11 +463,11 @@ export function sun_due(game, level, i, rt, world) {
 // does not step from the tell to the last beat, and she is not stirred; then she is one of the day's bonded and closes into her pod
 // that night (rules/night.mjs). A step, a lost sight, a stir or a far stand marks her record (GAZE_BROKEN_BIT): no bond, the gaze plays on.
 
-// Is her gaze due: her gaze is still to come (settle.mjs gaze_to_come), she is idle and at her edge, and no other scene of the place plays.
+// Is her gaze due: it is still to come (night.mjs wickle_to_come), she is idle and at her edge, and no other scene of the place plays.
 function gaze_due(game, i, rt) {
   const place = game_here(game);
   if (rt !== RT_DUSK || place.cr_st[i] !== ST_IDLE) return 0;
-  return gaze_to_come(game, i) === 1 && habit_at_spot(game, i, rt) === 1 && habit_free(game, i) === 1 ? 1 : 0;
+  return wickle_to_come(game, i) === 1 && habit_at_spot(game, i, rt) === 1 && habit_free(game, i) === 1 ? 1 : 0;
 }
 
 // The watch of this action: marks her record when he stepped, is more than GAZE_NEAR tiles off or out of her sight, or she is stirred.
