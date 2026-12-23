@@ -1,7 +1,6 @@
-// Unit tests of the Peplos's day: her three places by the part of day (sites-peplos.mjs,
-// round.mjs, creatures.mjs creature_places), and
-// that two of a herd never wait for one tile.
-// Run: node --test src/rules/sites-peplos.test.mjs
+// Unit tests of the Wickle's day: her three places by the part of day (sites-wickle.mjs, round.mjs, creatures.mjs creature_places), her
+// stand beside the cup, and a startled one's way to a grass tile another holds.
+// Run: node --test src/rules/sites-wickle.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { creatures_tick } from './creatures.mjs';
@@ -16,6 +15,8 @@ import { SP_FLAGS, SPF_NAMED, SPF_ROUND, SPF_PLACES } from '../data/species.mjs'
 import { game_set_pos } from '../state/game.mjs';
 import { cheb } from './cheb.mjs';
 import { sites_wickle_place } from './sites-wickle.mjs';
+import { round_places_stand } from './round.mjs';
+import { TILE_KEY } from '../data/creatures.mjs';
 import { T_TALL } from '../data/walk.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
 import { PLACE_GRASS, PLACE_GRASS_CUP, PLACE_GRASS_EDGE } from '../data/round.mjs';
@@ -128,6 +129,7 @@ test('her day: the cup at dawn, her grass at midday, her edge at dusk, her grass
 
 const WATCH = 2;   // data/creatures.mjs ST_WATCH
 const FLEE = 3;   // ST_FLEE
+const DIVE = 8;   // ST_DIVE
 
 test('startled, a Wickle rocks off to the nearest tall grass within 5 tiles and stands there', () => {
   const s = grass_scene({ long: [[14, 7], [10, 3]] });
@@ -159,4 +161,22 @@ test('asleep in her grass at last light and the night: she keeps her tile (a wai
       assert.deepEqual([s.pl.cr_x[i], s.pl.cr_y[i]], at);
     }
   }
+});
+
+test('her stand at the cup is a tile beside it, never the cup\'s own', () => {
+  const s = grass_scene({ clumps: [[5, 3]] });
+  const at = round_places_stand(s.g, s.lv, WID, -1, PLACE_GRASS_CUP);
+  assert.ok(at >= 0);
+  assert.equal(cheb(at % TILE_KEY, (at / TILE_KEY) | 0, CUP[0], CUP[1]), 1);
+});
+
+test('a startled one whose grass tile another holds ends her flight at once', () => {
+  const s = grass_scene({ long: [[14, 7]] });
+  const i = wild(s, { id: WID, sp: WICKLE, x: 11, y: 7 });
+  game_set_pos(s.g, 9, 7);
+  flight_start(s.g, s.lv, i);
+  assert.equal(s.pl.cr_st[i], DIVE);
+  wild(s, { id: WID + 1, sp: WICKLE, x: 14, y: 7 });   // another takes the tile after she set out
+  for (let k = 0; k < 12 && s.pl.cr_st[i] !== WATCH; k++) dive_act(s.g, s.lv, i, 0);
+  assert.equal(s.pl.cr_st[i], WATCH);
 });
