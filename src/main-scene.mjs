@@ -133,10 +133,10 @@ function faced_now(game, st) {
 export function pawn_foot(play, st) {
   const game = play.game;
   if (game.phase !== PHASE_PLACE || game.cam === null) return -1;
-  const f = faced_now(game, st);
+  const asked = faced_now(game, st);
   const own = tile_foot(play, game.x, game.y);
   // her name label stands under her feet
-  return f.row < 0 ? own : Math.max(own, tile_foot(play, 0, f.row) + TAG_PTR + TAG_H);
+  return asked.row < 0 ? own : Math.max(own, tile_foot(play, 0, asked.row) + TAG_PTR + TAG_H);
 }
 
 // The screen y of the foot of the creature the line is about, her name label included, when she is on the screen; else -1.
