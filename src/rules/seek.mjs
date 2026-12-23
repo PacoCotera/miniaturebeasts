@@ -26,7 +26,7 @@ import { game_cr_state, game_cr_fid, game_cr_face } from '../state/creature-turn
 import { cheb } from './cheb.mjs';
 import { cr_manhattan, cr_step_toward } from './cr-step.mjs';
 import { moment_ate, moment_award, moment_nap_start } from './moment.mjs';
-import { dew_start } from './habit.mjs';
+import { dew_start, dew_waits } from './habit.mjs';
 import { stand_hidden } from './stand.mjs';
 import { round_meal_end, round_over } from './round.mjs';
 import { where_of } from './where.mjs';
@@ -208,6 +208,7 @@ function cup_arrived(game, level, i, world) {
     return;
   }
   const clear = place.cr_sp[i] === SP_PEPLOS && stand_hidden(level, place.cr_x[i], place.cr_y[i]) === 0;
+  if (clear && dew_waits(game, i, world) === 1) return;   // another plays a habit: she waits beside the cup
   if (clear && dew_start(game, level, i, world) === 1) cup_face(game, level, i, slot);
   else drink_cup(game, level, i, slot);
 }

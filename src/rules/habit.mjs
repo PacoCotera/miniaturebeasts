@@ -269,6 +269,15 @@ export function habit_play(game, lv, i) {
   return 1;
 }
 
+// One scene at a time: a habit of the kinds with a habit row (habit_kind) starts only when no other creature of the place plays one,
+// a Loika's included. The second waits: her day's bit is set only when she starts, so her day is not used up. A Loika's own habits start
+// as they did and do not wait (habit_tick). Every start of those kinds asks this first (trundle, glow, dew, bounce, slats).
+export function habit_free(game, i) {
+  const pl = game_here(game);
+  for (let j = 0; j < pl.cr_n; j++) if (j !== i && pl.cr_hab[j] !== HAB_NONE) return 0;
+  return 1;
+}
+
 // Nothing starts while she is gone, her ease is 2 or more, or she is fleeing, alert, approaching or watching.
 function habit_may_start(game, i) {
   const st = game_here(game).cr_st[i];
@@ -341,7 +350,7 @@ function dew_air(game, i, world) {
 
 // Her tell begins (the day's bit is set whether it plays to the end or not). Returns 1 when it began, 0 when it may not.
 export function dew_start(game, lv, i, world) {
-  if (dew_ready(game, i, world) === 0) return 0;
+  if (dew_ready(game, i, world) === 0 || habit_free(game, i) === 0) return 0;
   const id = game_here(game).cr_id[i];
   night_sleep_set(game.night, id, night_sleep_of(game.night, id) | DEW_BIT);
   habit_start(game, lv, i, HAB_DEW);
@@ -360,9 +369,14 @@ function bounce_ready(game, i, world) {
   return world.raining === 0 && world.fog === 0 && settle_stays(game, i) === 0 ? 1 : 0;
 }
 
+// Her dew is ready but another creature plays a habit: she waits where she is (rules/seek.mjs), her drink not taken.
+export function dew_waits(game, i, world) {
+  return dew_ready(game, i, world) === 1 && habit_free(game, i) === 0 ? 1 : 0;
+}
+
 // Her bounce's tell begins (the day's bit is set whether it plays to the end or not). Returns 1 when it began, 0 when it may not.
 export function bounce_start(game, lv, i, world) {
-  if (bounce_ready(game, i, world) === 0) return 0;
+  if (bounce_ready(game, i, world) === 0 || habit_free(game, i) === 0) return 0;
   const id = game_here(game).cr_id[i];
   night_sleep_set(game.night, id, night_sleep_of(game.night, id) | BOUNCE_BIT);
   habit_start(game, lv, i, HAB_BOUNCE);
@@ -403,7 +417,7 @@ export function sun_tick(game, level, i, due) {
   if (place.cr_hab[i] === HAB_NONE) {
     const id = place.cr_id[i];
     const record = night_sleep_of(game.night, id);
-    if (due === 0 || (record & SUN_DAY_BIT) !== 0) return SUN_NOT;
+    if (due === 0 || (record & SUN_DAY_BIT) !== 0 || habit_free(game, i) === 0) return SUN_NOT;
     night_sleep_set(game.night, id, record | SUN_DAY_BIT);
     habit_start(game, level, i, HAB_SUN);
     return 1;
