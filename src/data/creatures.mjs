@@ -340,4 +340,3 @@ export const CREATURE_ENTRIES = 218;
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops
 export const SPRITE_FLAG_HOLLOW = 2;       // the hollow trunk, which makes a hiding place
-export const SPRITE_FLAG_STAND = 4;        // a hard thing one may stand on (a stump, a small rock): drawn before whoever stands on its tile

@@ -68,7 +68,7 @@ function props_fill(world, place, set) {
     world.prop_kind[world.prop_n] = place.prop_kind[i];
     world.prop_x[world.prop_n] = place.prop_x[i];
     world.prop_y[world.prop_n] = place.prop_y[i];
-    world.prop_sort[world.prop_n] = prop_sort_get(place, set, i);
+    world.prop_sort[world.prop_n] = prop_sort_get(place, set, i, CREATURE_SORT - 1);
     world.prop_n += 1;
   }
   for (let i = 0; i < world.prop_n; i++) world.prop_order[i] = i;
