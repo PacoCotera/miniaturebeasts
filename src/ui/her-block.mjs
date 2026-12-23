@@ -12,7 +12,7 @@ import {
   HER_BLOCK_WORD_DY, HER_BLOCK_GAP, HER_HABIT_HELD,
 } from '../data/her.mjs';
 import {
-  WORD_HER_HABIT, WORD_HER_ROOMS, WORD_HER_SAMPLE, WORD_HER_SAMPLE_JOIN, WORD_HER_IN_CASE, WORD_HER_HOME,
+  WORD_HER_HABIT, WORD_HER_ROOMS, WORD_HER_SAMPLE, WORD_HER_SAMPLE_OWN, WORD_HER_SAMPLE_JOIN, WORD_HER_IN_CASE, WORD_HER_HOME,
 } from '../data/her-words.mjs';
 import { rect_make, type_label_make, label_colour, TYPE_NORMAL, COL_PAPER, COL_CLAY, COL_BARK,
   COL_SOIL, COL_TEAL, COL_DATA } from './parts.mjs';
@@ -42,7 +42,8 @@ export function her_block_build(root) {
 
 // Her keepsake of the habit `hab`: its word and where it is.
 function sample_words(row, bits) {
-  return WORD_HER_SAMPLE[HAB_SAMPLE[row]] + WORD_HER_SAMPLE_JOIN + ((bits & HER_HABIT_HELD) !== 0 ? WORD_HER_IN_CASE : WORD_HER_HOME);
+  const noun = WORD_HER_SAMPLE_OWN[row] !== '' ? WORD_HER_SAMPLE_OWN[row] : WORD_HER_SAMPLE[HAB_SAMPLE[row]];
+  return noun + WORD_HER_SAMPLE_JOIN + ((bits & HER_HABIT_HELD) !== 0 ? WORD_HER_IN_CASE : WORD_HER_HOME);
 }
 
 // The colour of square k of a habit's bits: teal when watched, the Data blue when sharpened and not yet

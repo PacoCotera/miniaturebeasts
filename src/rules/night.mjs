@@ -16,10 +16,15 @@ import {
 } from '../data/day.mjs';
 import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
 import { SLOT_N, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT, BED_LIGHT } from '../data/creatures.mjs';
-import { PLACE_RECS } from '../data/expedition.mjs';
+import { PLACE_RECS, MAP_W } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
-import { night_woke_set, night_set_confirm, night_kind_settles, day_part } from '../state/night.mjs';
+import {
+  night_woke_set, night_set_confirm, night_kind_settles, day_part, night_has_page, night_sleep_of,
+} from '../state/night.mjs';
+import { weather_rain } from '../state/weather.mjs';
+import { habit_row, ROW_GAZE, HAB_GAZE, GAZE_DAY_BIT } from '../data/habit.mjs';
+import { ease_in_fog } from './ease.mjs';
 import { doings_new, haunts_doings, haunts_on } from './haunts.mjs';
 import { pods_to_case } from './pods.mjs';
 import { hold_pod_room } from './hold.mjs';
@@ -266,4 +271,17 @@ export function creatures_rt_part(spent, late_dusk) {
   if (part === PART_AFTERNOON) return RT_AFTERNOON;
   if (part === PART_DUSK) return late_dusk && spent >= DAY_LIGHT - PART_LEN[DAY_PART_N - 1] - BED_LIGHT ? RT_DUSK2 : RT_DUSK;
   return RT_NIGHT;
+}
+
+// Is her gaze still to come today (a Wickle's, data/habit.mjs HAB_GAZE): it is the dusk it may begin in (creatures_tick's rt, not the
+// last BED_LIGHT of it), she is named, her gaze not begun today, no rain, no fog, she not hiding and not stirred. Then she does not
+// settle: the count is not kept and does not hold her, so she goes to her edge and looks up (rules/habit.mjs gaze_due asks this too, so
+// the two cannot differ). Once it has ended or been lost, or the air or the hour forbids it, she settles as any other.
+export function gaze_to_come(game, i) {
+  const place = game_here(game);
+  const id = place.cr_id[i];
+  if (habit_row(place.cr_sp[i], HAB_GAZE) !== ROW_GAZE || creatures_rt_part(game.spent, 1) !== RT_DUSK) return 0;
+  if (night_has_page(game.night, id) === 0 || (night_sleep_of(game.night, id) & GAZE_DAY_BIT) !== 0) return 0;
+  if (weather_rain(game.weather, game.cell % MAP_W) || ease_in_fog() !== 0) return 0;
+  return place.cr_hide[i] === 0 && place.cr_ease[i] === 0 ? 1 : 0;
 }
