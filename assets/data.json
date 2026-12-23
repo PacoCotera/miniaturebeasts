@@ -40,6 +40,15 @@
    "check": "parity/check-words-own.mjs"
   },
   {
+   "name": "words/lee-words",
+   "file": "src/data/lee-words.mjs",
+   "sha256": "af271918853a2132fbcd719bb7705448f6491bbc36fb0d074c2f8078b005a08c",
+   "origin": "ours",
+   "given_by": "the editor's final lines for her lee (design 12-22, notes of azkon-lee-1): her name, then the two lines",
+   "made": "typed",
+   "check": "parity/check-words-own.mjs"
+  },
+  {
    "name": "words/beat-words",
    "file": "src/data/beat-words.mjs",
    "sha256": "f51358f0037bf0a55a9b46373c50f9b051deeb48a791d91fff15019e8d8c75f1",

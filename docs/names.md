@@ -98,6 +98,7 @@ Whole words: `abs`, `act`, `add`, `age`, `aim`, `air`, `all`, `alt`, `an`, `and`
 | `ty` | tile y | 192 |
 | `tx` | tile x | 183 |
 | `rt` | routine: a part of the day a creature keeps (`RT_DAWN`, `RT_MORNING`) | 146 |
+| `lee` | lee: the shelter a grown Azkon at his heel gives him from the storm when she plants herself at his side (`partner_lee`, `PARTNER_LEE_KINDS`) | 20 |
 | `nap` | nap: the actions a creature of a meal kind sleeps where it stopped after eating, before its pod lies beside it (`NAP_T`, `moment_nap_act`) | 3 |
 | `ret` | return: a station creature coming back (`ret_seen`, `RET_MAX`) | 144 |
 | `px` | pixels | 143 |

@@ -265,4 +265,5 @@ export const MSG_DUSK_KINDS = 109;   // a = id of the first bonded today, b = ho
 export const MSG_NIGHT_KINDS = 110;   // a = id of the first closed, b = how many others: the same, at night
 export const MSG_SIGN_GLOW_FOG = 111;    // a sign: the Tuikis at his heel, a Call in a fog bank, first time
 export const MSG_SIGN_GLOW_DARK = 112;   // a sign: the same, first time at night
-export const MSG_COUNT = 113;
+export const MSG_LEE = 113;          // her lee holds, the first time on a walk: "<name> plants herself beside you."
+export const MSG_COUNT = 114;

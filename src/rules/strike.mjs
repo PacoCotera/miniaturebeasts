@@ -36,6 +36,7 @@ import {
 } from '../state/strike.mjs';
 import { piece_set_ch, piece_set_struck, piece_struck_clear, piece_fresh_add } from '../state/pieces.mjs';
 import { weather_mark } from '../state/weather.mjs';
+import { partner_lee } from './lee.mjs';
 import { weather_rain, weather_peak, weather_level, weather_in_bank, weather_beat } from '../state/weather.mjs';
 import { LEVEL_PEAK } from '../data/weather.mjs';
 import { stone_charge } from '../state/pieces.mjs';
@@ -109,10 +110,10 @@ export function strike_stray_waits_on_him(game, lv) {
   return game.strike.stray_on !== 0 && stray_hits(game, lv, 0) !== 0 ? 1 : 0;
 }
 
-// He is not on the tile the stray was aimed at, or that tile is sheltered.
+// He is not on the tile the stray was aimed at, that tile is sheltered, or he is in her lee (rules/lee.mjs).
 function stray_tile_safe(game, lv) {
   const moved = game.strike.stray_x !== game.x || game.strike.stray_y !== game.y;
-  return moved || level_sheltered(lv, game.y * lv.grid.width + game.x) !== 0 ? 1 : 0;
+  return moved || level_sheltered(lv, game.y * lv.grid.width + game.x) !== 0 || partner_lee(game) === 1 ? 1 : 0;
 }
 
 // The cells round a cell that lie inside the map, in the reference's order (up, down, left, right): written to `out`, how many.

@@ -5,7 +5,7 @@
 // first place she walks in; so are the two first-time lines of the Tuikis's glow (a Call in the fog, a step in the night).
 // Writes only through state/ (game_note_say).
 import {
-  MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_PARTNER, MSG_SIGN_GLOW_FOG, MSG_SIGN_GLOW_DARK,
+  MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_PARTNER, MSG_SIGN_GLOW_FOG, MSG_SIGN_GLOW_DARK, MSG_LEE,
 } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -14,8 +14,11 @@ import { SIGN_PRI_HAZARD, SIGN_PRI_NOTICE } from '../data/signs.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { level_sheltered } from '../state/level.mjs';
 import { partner_heel, partner_lights } from '../state/partner-lights.mjs';
+import { partner_lee } from './lee.mjs';
+import { strike_lee_told } from '../state/strike.mjs';
 import { her_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
+import { notes_louder_waiting } from './notes.mjs';
 import { at_night } from '../state/night.mjs';
 import { weather_level, weather_bank_near, weather_in_bank } from '../state/weather.mjs';
 
@@ -27,9 +30,20 @@ function ring_drawn(game, lv) {
   return ring_line.ring > 0;
 }
 
-// Open ground: an overhang or a cave shelters, trees do not.
+// Open ground: an overhang or a cave shelters, trees do not; so does her lee (rules/lee.mjs).
 function is_sheltered(lv, game) {
-  return lv.ground === GROUND_CAVE || level_sheltered(lv, game.y * lv.grid.width + game.x) === 1;
+  return lv.ground === GROUND_CAVE || level_sheltered(lv, game.y * lv.grid.width + game.x) === 1 || partner_lee(game) === 1;
+}
+
+// Her lee's line, the first press in her lee in rain that has nothing louder to say (a warning, a sign not yet spent, a note above the
+// plain): it shows over the weather's lines, a wild one's line and the press's own. Never held over: when a louder line is there it is
+// not said, not spent, and the next press asks again. Nor in a rest (it runs on after the press and the rain may end in it: the line would
+// stand untrue). One priority above the plain so it is the line shown. press_action asks last.
+export function signs_lee_line(game) {
+  if (partner_lee(game) === 0 || game.strike.lee_told === 1) return;
+  if (game.rest.on === 1 || notes_louder_waiting(game) !== 0) return;
+  strike_lee_told(game.strike);
+  game_note_say(game, MSG_LEE, 0, 0, SIGN_PRI_HAZARD);   // one above the plain priority, so it is the line shown
 }
 
 // After an action that spent light in a place. `lv` is the place he is in.

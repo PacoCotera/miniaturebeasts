@@ -335,7 +335,7 @@ function card_icons_put(i, pieces, left) {
 // (the line alone: centred on its height; two lines: 7 from the top, 20 apart), the box 60 px wider than the longest line. text: clean
 // words; a line too wide for the screen goes on two. piece: the HUD piece of the picture (HUD_SIGN_FIRST on).
 export function message_sign_show(text, piece, foot, band) {
-  const one = type_w(text, 0) + SIGN_CARD_EXTRA <= SCREEN_W - SIGN_CARD_MARGIN;
+  const one = text.indexOf('\n') < 0 && type_w(text, 0) + SIGN_CARD_EXTRA <= SCREEN_W - SIGN_CARD_MARGIN;
   const lines = one ? [text] : type_wrap(text, SCREEN_W - SIGN_CARD_MARGIN - SIGN_CARD_EXTRA, 2);
   let room = 0;
   for (let i = 0; i < lines.length; i++) room = Math.max(room, type_w(lines[i], 0));
