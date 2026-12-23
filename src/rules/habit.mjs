@@ -12,8 +12,8 @@ import {
   HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, DEW_BIT, BOUNCE_BIT, BEATS,
   SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE, TELL_WARY_PLUS, TELL_WARY_AT,
   TELL_DRIVE_PLUS, TELL_DRIVE_UNDER, TELL_RANGE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE,
-  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, habit_kind, GLOW_DAY_BIT, DIG_DAY_BIT, HAB_DIG, ROW_SUN, HAB_SUN,
-  GLOW_IDLE, GLOW_DUSK, GLOW_NAMED, GLOW_DONE, DIG_PART, DIG_DONE,
+  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, habit_kind, GLOW_DAY_BIT, DIG_DAY_BIT, HAB_DIG, ROW_SUN, ROW_GAZE, HAB_SUN,
+  HAB_GAZE, GAZE_DAY_BIT, GAZE_BROKEN_BIT, GAZE_NEAR, GLOW_IDLE, GLOW_DUSK, GLOW_NAMED, GLOW_DONE, DIG_PART, DIG_DONE,
 } from '../data/habit.mjs';
 import {
   SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, ST_IDLE, ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH, MOMENT_ACT_EAT, RT_MIDDAY,
@@ -30,7 +30,7 @@ import { game_note_drop } from '../state/note-say.mjs';
 import { her_bed_seen_put } from '../state/her.mjs';
 import {
   night_sleep_set, night_sleep_of, night_shake_set, night_calmed_set, night_rec, day_part, night_has_page, night_is_named, night_fed_of,
-  dew_lies,
+  night_fed_add, dew_lies,
 } from '../state/night.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
 import { weather_off, weather_rain, weather_rain_ends_in, weather_in_bank } from '../state/weather.mjs';
@@ -38,6 +38,7 @@ import { SUN_DAY_BIT } from '../data/sun.mjs';
 import { cheb } from './cheb.mjs';
 import { moment_award } from './moment.mjs';
 import { settle_stays } from './settle.mjs';
+import { gaze_to_come } from './night.mjs';
 import { ease_in_fog } from './ease.mjs';
 import { stand_loika_out } from './stand.mjs';
 import { sites_rupar_sun_own } from './sites-rupar.mjs';
@@ -227,12 +228,13 @@ function peplos_air_lost(game, pl, i) {
 }
 
 // Is the habit that plays lost: she is gone, her ease is 2 or more, (the calm habit) the one she is calming is startled or gone, or the air
-// turns (a Peplos's dew: rain; a Rupar's slats: rain or fog).
+// turns (a Peplos's dew: rain; a Rupar's slats and a Wickle's gaze: rain or fog).
 export function habit_is_lost(game, lv, i) {
   const pl = game_here(game);
   if (pl.cr_gone[i] !== 0 || habit_ease(game, i) >= 2) return 1;
   if (pl.cr_sp[i] === SP_PEPLOS && peplos_air_lost(game, pl, i) === 1) return 1;
-  if (habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_SUN) return habit_air_clear(game, lv) === 1 ? 0 : 1;
+  const row = habit_row(pl.cr_sp[i], pl.cr_hab[i]);
+  if (row === ROW_SUN || row === ROW_GAZE) return habit_air_clear(game, lv) === 1 ? 0 : 1;
   return pl.cr_hab[i] === HAB_CALM && habit_kind(pl.cr_sp[i]) === 0 ? calm_lost(game, i) : 0;
 }
 
@@ -462,4 +464,43 @@ export function sun_due(game, level, i, rt, world) {
   const idle = place.cr_st[i] === ST_IDLE && place.cr_hide[i] === 0;
   return rt === RT_MIDDAY && idle && sun_at(place, i) && world.raining === 0 && habit_air_clear(game, level) === 1
     && sites_rupar_sun_own(level) === 1 && night_is_named(game.night, place.cr_id[i]) === 1 && habit_free(game, i) === 1 ? 1 : 0;
+}
+
+// A Wickle's gaze (data/habit.mjs HAB_GAZE): a tell, then four beats, once a day at dusk at the edge of her grass, in clear air. Its
+// bit of her day's record (night.sleep) is set when it begins. THE BOND (hers alone): he stays within GAZE_NEAR tiles in clear sight,
+// does not step from the tell to the last beat, and she is not stirred; then she is one of the day's bonded and closes into her pod
+// that night (rules/night.mjs). A step, a lost sight, a stir or a far stand marks her record (GAZE_BROKEN_BIT): no bond, the gaze plays on.
+
+// Is her gaze due: her gaze is still to come (settle.mjs gaze_to_come), she is idle and at her edge, and no other scene of the place plays.
+function gaze_due(game, i, rt) {
+  const place = game_here(game);
+  if (rt !== RT_DUSK || place.cr_st[i] !== ST_IDLE) return 0;
+  return gaze_to_come(game, i) === 1 && habit_at_spot(game, i, rt) === 1 && habit_free(game, i) === 1 ? 1 : 0;
+}
+
+// The watch of this action: marks her record when he stepped, is more than GAZE_NEAR tiles off or out of her sight, or she is stirred.
+function gaze_watch(game, i, world) {
+  const place = game_here(game);
+  const near = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) <= GAZE_NEAR && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1;
+  if (world.moved === 0 && near && habit_ease(game, i) === 0) return;
+  night_sleep_set(game.night, place.cr_id[i], night_sleep_of(game.night, place.cr_id[i]) | GAZE_BROKEN_BIT);
+}
+
+// One action of a Wickle's gaze: it starts when it is due (her tell), plays once started, and a whole watch bonds her. Returns 1 when her
+// habit has the action, 0 when she has none to play (or it has just ended).
+export function gaze_tick(game, level, i, rt, world) {
+  const place = game_here(game);
+  const id = place.cr_id[i];
+  if (place.cr_hab[i] === HAB_NONE) {
+    if (gaze_due(game, i, rt) === 0) return 0;
+    night_sleep_set(game.night, id, night_sleep_of(game.night, id) | GAZE_DAY_BIT);
+    habit_start(game, level, i, HAB_GAZE);
+    gaze_watch(game, i, world);
+    return 1;
+  }
+  gaze_watch(game, i, world);
+  const last = place.cr_hab_n[i] + 1 - place.cr_hab_tell[i] >= BEATS && habit_is_lost(game, level, i) === 0;   // the fourth beat, not lost
+  const has = habit_play(game, level, i);
+  if (last && (night_sleep_of(game.night, id) & GAZE_BROKEN_BIT) === 0) night_fed_add(game.night, id);   // her pod tonight
+  return has;
 }

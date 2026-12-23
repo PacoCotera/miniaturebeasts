@@ -340,7 +340,7 @@ test('her words: the tell by name, the four beats, her habit by its name, her ke
   assert.equal(item_noun(SP_TUIKIS, ITEM_CLAW), ITEM_SCALE);
   assert.equal(item_noun(0, ITEM_CLAW), ITEM_CLAW, 'a Loika\'s claw is still a claw');
   assert.equal(WORD_NOTE_SAMPLE[ITEM_SCALE], ' · a shed scale for the Station');
-  assert.equal(HINT_STONES, 11);
+  assert.equal(HINT_STONES, 20);
 });
 
 test('a note at each range: far by day says among the stones, mid her coat, near her face and her shed scale once', () => {

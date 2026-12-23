@@ -81,7 +81,7 @@
   {
    "name": "words/diet-words",
    "file": "src/data/diet-words.mjs",
-   "sha256": "28fad9bdc87f5887c8d26452af93177b0e0b892f8e8df69189d8ed4749dae9b2",
+   "sha256": "b64df06903852bb623b7a5af9e9b1956551db36b21f7220552e7f20a83bc3591",
    "origin": "game",
    "path": [
     "prototypes/exploration/index.html",
@@ -132,7 +132,7 @@
   {
    "name": "words/habit-words",
    "file": "src/data/habit-words.mjs",
-   "sha256": "76ebf96cbd7e0b5b7dc552c4efd1c9cb7fecf4de78bf3c331b99870b499ee18e",
+   "sha256": "c5820069ad3b6af67044aa71dc293244431edcc292be67ef023c7c8f9436c563",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -141,7 +141,7 @@
   {
    "name": "words/her-words",
    "file": "src/data/her-words.mjs",
-   "sha256": "430c9fd15a5c31eee3527a2520a32c46c924ef6e3d2d4a1e6b69c5444191a341",
+   "sha256": "ff2324145749dd05a160525d010e07afcda399eedd4baf9f0c186603100eb4df",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -150,7 +150,7 @@
   {
    "name": "words/hold-words",
    "file": "src/data/hold-words.mjs",
-   "sha256": "85c7ceaf31e8fb2454b0ad9f7634e3692810963e18e94a0100180e12c72a0d10",
+   "sha256": "3cc7def880c52b260bf2ceeb699f2bd4fc77cc6c061a6623a4bfb2207e58ed44",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",
@@ -163,7 +163,7 @@
   {
    "name": "words/loika-names",
    "file": "src/data/loika-names.mjs",
-   "sha256": "3170a0d28e8dc5c0007c87918ddd8b4b43ebc27822e20314cf8866506e2b8f23",
+   "sha256": "41019d662c49518404e926f1aa0ed1d53c8c672785a4ae601c166cab25c6c8b5",
    "origin": "game",
    "path": "prototypes/exploration/src/gen7/haunts.mjs",
    "made": "typed",
@@ -172,7 +172,7 @@
   {
    "name": "words/log-words",
    "file": "src/data/log-words.mjs",
-   "sha256": "6685c53f514d058c465da0d59421db879420644fb9f7b6fbc1c524f5897181b2",
+   "sha256": "56e4de5c6b9005f86bd61b67fdf879bb022b154d4783bb7d45cba44ba3527c94",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -224,7 +224,7 @@
   {
    "name": "words/prints-words",
    "file": "src/data/prints-words.mjs",
-   "sha256": "c19f552a5ca2ea671e01d3a3e67bfbc898bd1e37a20cfe1664646f6fc978ec41",
+   "sha256": "ac7fe1968c1167a4127901dcbde05af91a703c5dd7a5a692b4ac65c50dfec835",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",

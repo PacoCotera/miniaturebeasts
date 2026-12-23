@@ -33,15 +33,15 @@ const FLAG_ROUND = 64;
 const FLAG_PLACES = 128;
 const FLAG_DIGS = 256;
 const FLAG_SUNS = 512;
-// The kinds named one by one at first sight (SPF_NAMED): the Loika, the Tuikis, the Untuva, the Azkon, the Rupar, the Peplos and the
-// Wickle.
-const NAMED = [0, 1, 2, 6, 7, 11, 16];
+// The kinds named one by one at first sight (SPF_NAMED): the Loika, the Tuikis, the Untuva, the Azkon, the Rupar, the Peplos, the Wickle
+// and the Tuliko.
+const NAMED = [0, 1, 2, 6, 7, 11, 16, 19];
 // The kinds that keep a round (SPF_ROUND): the Untuva of the place's fruit bushes, the Tuikis of three places of her own (SPF_PLACES); the
-// Rupar keeps four places of her own (SPF_PLACES) and no round; the Peplos, the Azkon and the Wickle keep three places of their own and a
-// round, as the Tuikis does.
+// Rupar keeps four places of her own (SPF_PLACES) and no round; the Peplos, the Azkon, the Wickle and the Tuliko keep three places of their
+// own and a round, as the Tuikis does.
 // Ours, not the reference's (the reference's Untuva and Tuikis wander).
-const ROUND = [1, 2, 6, 11, 16];
-const PLACES = [1, 6, 7, 11, 16];
+const ROUND = [1, 2, 6, 11, 16, 19];
+const PLACES = [1, 6, 7, 11, 16, 19];
 // The kinds that dig their own hole where they stand when startled (SPF_DIGS): the Rupar (ours, not the reference's).
 const DIGGERS = [7];
 // The kinds that tip their slats to the sun at midday, a habit of their own (SPF_SUNS): the Rupar (ours, not the reference's).

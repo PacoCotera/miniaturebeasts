@@ -34,6 +34,6 @@ export const HINT_FRUIT = 7;   // an Untuva at a fruit bush of her round
 export const HINT_BURROW = 8;  // a Tuikis lighting her tail at her burrow (never kept on her page: a hint under her only)
 export const HINT_FOG = 9;     // a Tuikis lighting her tail in a fog bank
 // 10 is the Peplos's roost on her page (data/her.mjs HAUNT_ROOST), never a hint
-export const HINT_STONES = 11; // a Tuikis digging in among the stones: kept on her page and the map by a far note of it
+export const HINT_STONES = 20; // a Tuikis digging in among the stones: kept on her page and the map by a far note of it (11 to 19 are haunts of her page: data/her.mjs)
 // by SITE_*: plain land has no word
 export const HINT_OF_SITE = [HINT_REED, HINT_SHORE, HINT_SWEEP, HINT_GROVE, HINT_OUTCROP, HINT_NONE];
