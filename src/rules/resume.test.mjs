@@ -17,6 +17,7 @@ import { world_new, world_add } from '../state/world.mjs';
 import {
   game_new, game_here, game_set_out, game_set_cell, game_set_pos, game_set_phase, game_set_facing, game_place,
 } from '../state/game.mjs';
+import { game_cr_made } from '../state/creature.mjs';
 import { SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { ACT_UP, ACT_LEFT, ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
@@ -142,12 +143,13 @@ function make_world(cell, ways, feats, range) {
   place_hand_open(p, PLACE_SIDE_W, 1, 8);
   for (const f of feats || []) place_hand_piece(p, 0, f.kind, f.id, f.x, f.y);
   const lv = level_make(p, blocked);
-  lv.cw = { ways: Uint8Array.from([ways]) };
+  lv.cw = { ways: Uint8Array.from([ways]), sites: { count: 1 } };   // a place already made: resume_land makes no creatures here
   const w = world_new({});
   world_add(w, cell, lv);
   const g = game_new();
   game_set_out(g, cell, range);
   game_set_cell(g, cell, cell);
+  game_cr_made(g, g.slot);
   return { g: g, w: w, lv: lv };
 }
 function stand(g, x, y) {
