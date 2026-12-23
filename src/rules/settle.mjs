@@ -16,6 +16,12 @@ import { FEAT_STONE } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { SP_SETTLE, SP_MOMENT, SETTLE_NONE, SETTLE_BURROW, SETTLE_ANY, SETTLE_FOG, MOMENT_WARM } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
+import { night_has_page, night_sleep_of, day_part } from '../state/night.mjs';
+import { weather_rain } from '../state/weather.mjs';
+import { PART_DUSK } from '../data/day.mjs';
+import { MAP_W } from '../data/expedition.mjs';
+import { habit_row, ROW_GAZE, HAB_GAZE, GAZE_DAY_BIT } from '../data/habit.mjs';
+import { ease_in_fog } from './ease.mjs';
 import { stone_warm } from '../state/pieces.mjs';
 import { game_cr_state, game_cr_calm, game_cr_warm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
@@ -59,12 +65,25 @@ function can_burrow(game, level, i, code) {
   return hole_nearest(game, level, i, SETTLE_HOLE_REACH) !== NO_HOLE || round_burrow_near(game, level, i, SETTLE_BURROW_NEAR) === 1 ? 1 : 0;
 }
 
+// Is her gaze still to come today (a Wickle's, data/habit.mjs HAB_GAZE): it is dusk, she is named, her gaze not begun today, no rain, no
+// fog, she not hiding and not stirred. Then she does not settle: the count is not kept and does not hold her, so she goes to her edge and
+// looks up (rules/habit.mjs gaze_due asks this too, so the two cannot differ). Once it has ended or been lost, or the air or the hour
+// forbids it, she settles as any other.
+export function gaze_to_come(game, i) {
+  const place = game_here(game);
+  const id = place.cr_id[i];
+  if (habit_row(place.cr_sp[i], HAB_GAZE) !== ROW_GAZE || day_part(game.spent) !== PART_DUSK) return 0;
+  if (night_has_page(game.night, id) === 0 || (night_sleep_of(game.night, id) & GAZE_DAY_BIT) !== 0) return 0;
+  if (weather_rain(game.weather, game.cell % MAP_W) || ease_in_fog() !== 0) return 0;
+  return place.cr_hide[i] === 0 && place.cr_ease[i] === 0 ? 1 : 0;
+}
+
 // One quiet action of a creature that settles: counted when he stands far enough off and is not walking, else the count starts over.
 // Returns 1 when the creature has settled long enough to glow.
 function settle_count(game, level, i, world) {
   const place = game_here(game);
   const code = SP_SETTLE[place.cr_sp[i]];
-  if (code === SETTLE_NONE) return 0;
+  if (code === SETTLE_NONE || gaze_to_come(game, i) === 1) return 0;
   if (settle_can(code, can_burrow(game, level, i, code), world.fog) === 0) {
     game_cr_calm(game, i, 0);   // a count kept from her burrow would hold her still where the rain sent her
     return 0;
@@ -97,6 +116,7 @@ export function settle_tick(game, level, i, world) {
 // A settling creature (the Tuikis, the Wickle and the Peplos from SETTLE_STAYS_AT counts, the Tepor by its stone) stays where it is.
 export function settle_stays(game, i) {
   const place = game_here(game);
+  if (gaze_to_come(game, i) === 1) return 0;
   if (SP_SETTLE[place.cr_sp[i]] !== SETTLE_NONE && place.cr_calm[i] >= SETTLE_STAYS_AT) return 1;
   return SP_MOMENT[place.cr_sp[i]] === MOMENT_WARM && place.cr_warm[i] >= 1 ? 1 : 0;
 }

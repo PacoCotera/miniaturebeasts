@@ -67,6 +67,7 @@ export const WORD_NOTE_SHAPE_SHAKE = 'a small grey shape shivering';
 export const WORD_NOTE_SHAPE_TRUNDLE = 'a round shape, moving slowly';
 export const WORD_NOTE_SHAPE_GLOW = 'a small gold light, low down';
 export const WORD_NOTE_SHAPE_DEW = 'a small shape, low to the ground';
+export const WORD_NOTE_SHAPE_GAZE = 'a small shape, standing still';
 export const WORD_NOTE_SHAPE_BOUNCE = 'a small shape, up and down';
 // The tail: the first note of a habit, the day's first sighting of her (each adds 1 Data), a stirring sleeper, a keepsake by item
 // (data/hold.mjs ITEM_*, 0 is none), and a full satchel.
@@ -101,5 +102,5 @@ export const WORD_PLACE_SAID = [
 export const WORD_SHAPE = [
   WORD_NOTE_SHAPE_STILL, WORD_NOTE_SHAPE_SLEEP, WORD_NOTE_SHAPE_CALM, WORD_NOTE_SHAPE_SHAKE, WORD_NOTE_SHAPE_TRUNDLE, '',
   WORD_NOTE_SHAPE_GLOW, WORD_NOTE_SHAPE_DEW, WORD_NOTE_SHAPE_STILL,
-  WORD_NOTE_SHAPE_BOUNCE, WORD_NOTE_SHAPE_STILL,
+  WORD_NOTE_SHAPE_BOUNCE, WORD_NOTE_SHAPE_GAZE,
 ];

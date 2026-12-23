@@ -30,6 +30,10 @@ import { WICKLE_NAMES } from '../data/loika-names.mjs';
 import { PEPLOS_NAMES, NAMES_BY_KIND } from '../data/loika-names.mjs';
 import { HAB_NONE, HAB_GAZE, GAZE_DAY_BIT, GAZE_BROKEN_BIT, BEATS } from '../data/habit.mjs';
 import { game_notes_reset } from '../state/game.mjs';
+import { game_cr_calm } from '../state/creature-turn.mjs';
+import { settle_stays } from './settle.mjs';
+import { SETTLE_STAYS_AT } from '../data/creatures.mjs';
+import { night_sleep_set } from '../state/night.mjs';
 import { weather_band_set } from '../state/weather.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { habit_beat_line } from '../ui/habit-lines.mjs';
@@ -323,6 +327,33 @@ test('his step that reaches her loses the gaze; rain at dusk begins none and rai
   gaze_tick(dry, 1);
   assert.equal(dry.pl.cr_hab[dry.i], HAB_NONE, 'rain that falls loses it');
   assert.equal(night_fed_of(dry.g.night, WID), 0);
+});
+
+test('her gaze comes before her settle: a count she has does not hold her, rain at dusk lets her settle', () => {
+  const s = gaze_scene(3);
+  game_cr_calm(s.g, s.i, SETTLE_STAYS_AT + 5);   // settled all the afternoon, he waits on
+  assert.equal(gaze_begin(s), HAB_GAZE, 'she gets up, goes to her edge and looks up');
+  const wet = gaze_scene(3);
+  weather_band_set(wet.g.weather, (wet.g.cell % MAP_W) - 1, 1, 0);
+  game_cr_calm(wet.g, wet.i, SETTLE_STAYS_AT + 5);
+  assert.equal(settle_stays(wet.g, wet.i), 1, 'rain: she settles as today');
+  const done = gaze_scene(3);
+  night_sleep_set(done.g.night, WID, GAZE_DAY_BIT);   // her gaze has been today
+  game_cr_calm(done.g, done.i, SETTLE_STAYS_AT + 5);
+  assert.equal(settle_stays(done.g, done.i), 1, 'after her gaze she settles');
+});
+
+test('one scene at a time: two Wickles due at once, the second waits with her day unused', () => {
+  const s = gaze_scene(2);
+  const WID2 = WID + 1;
+  night_met_add(s.g.night, WID2, WNAME + 1);
+  const [ex, ey] = wickle_at(s, PLACE_GRASS_EDGE);
+  const j = wild(s, { id: WID2, sp: WICKLE, x: ex, y: ey });
+  assert.equal(gaze_begin(s), HAB_GAZE);
+  const first = s.pl.cr_hab[s.i] !== HAB_NONE ? s.i : j;
+  const other = first === s.i ? j : s.i;
+  assert.equal(s.pl.cr_hab[other], HAB_NONE, 'the other waits');
+  assert.equal(night_sleep_of(s.g.night, s.pl.cr_id[other]) & GAZE_DAY_BIT, 0, 'her day unused');
 });
 
 test('a settle alone bonds nothing, and her gaze reads as the editor wrote it', () => {

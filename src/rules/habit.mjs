@@ -36,7 +36,7 @@ import { weather_off, weather_rain, weather_rain_ends_in, weather_in_bank } from
 import { SUN_DAY_BIT } from '../data/sun.mjs';
 import { cheb } from './cheb.mjs';
 import { moment_award } from './moment.mjs';
-import { settle_stays } from './settle.mjs';
+import { settle_stays, gaze_to_come } from './settle.mjs';
 import { ease_in_fog } from './ease.mjs';
 import { stand_loika_out } from './stand.mjs';
 import { sites_rupar_sun_own } from './sites-rupar.mjs';
@@ -459,13 +459,11 @@ export function sun_due(game, level, i, rt, world) {
 // does not step from the tell to the last beat, and she is not stirred; then she is one of the day's bonded and closes into her pod
 // that night (rules/night.mjs). A step, a lost sight, a stir or a far stand marks her record (GAZE_BROKEN_BIT): no bond, the gaze plays on.
 
-// Is her gaze due: dusk, she named and idle and standing at her edge, no gaze begun today, no rain, no fog and she not settled.
-function gaze_due(game, i, rt, world) {
+// Is her gaze due: dusk, she named and idle and standing at her edge, no gaze begun today, no rain, no fog, not stirred (settle.mjs gaze_to_come), and no other scene of the place playing.
+function gaze_due(game, i, rt) {
   const place = game_here(game);
-  const id = place.cr_id[i];
-  if (rt !== RT_DUSK || place.cr_st[i] !== ST_IDLE || place.cr_hide[i] !== 0 || night_has_page(game.night, id) === 0) return 0;
-  if ((night_sleep_of(game.night, id) & GAZE_DAY_BIT) !== 0 || world.raining !== 0 || world.fog !== 0) return 0;
-  return settle_stays(game, i) === 0 && habit_at_spot(game, i, rt) === 1 ? 1 : 0;
+  if (rt !== RT_DUSK || place.cr_st[i] !== ST_IDLE) return 0;
+  return gaze_to_come(game, i) === 1 && habit_at_spot(game, i, rt) === 1 && habit_free(game, i) === 1 ? 1 : 0;
 }
 
 // The watch of this action: marks her record when he stepped, is more than GAZE_NEAR tiles off or out of her sight, or she is stirred.
@@ -482,7 +480,7 @@ export function gaze_tick(game, level, i, rt, world) {
   const place = game_here(game);
   const id = place.cr_id[i];
   if (place.cr_hab[i] === HAB_NONE) {
-    if (gaze_due(game, i, rt, world) === 0) return 0;
+    if (gaze_due(game, i, rt) === 0) return 0;
     night_sleep_set(game.night, id, night_sleep_of(game.night, id) | GAZE_DAY_BIT);
     habit_start(game, level, i, HAB_GAZE);
     gaze_watch(game, i, world);
