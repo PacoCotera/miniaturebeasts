@@ -61,3 +61,21 @@ test("the Station's game module passes the key through the dock: first seen, the
   try { game.switchCompanion({ id: b.id, name: b.name, pub: PUB2 }); } finally { console.warn = warn; }
   assert.equal(C.knownCompanion(st, b.id).pub, PUB1); assert.equal(C.trustedPub(st, b.id), null);
 });
+
+test("a Companion the household is not for: new, emptied, set aside; the hold moves the household and sets the old one aside; nothing is read from it", () => {
+  const st = memStore(), doc = (id, extra = {}) => JSON.stringify({ v: 10, wid: "w1", companionId: id, save: "text-" + id, st: { wid: "w1" }, ...extra });
+  C.companionDocked(st, who(A, PUB1), { now: () => 1000 }); st.setItem(C.saveKeyOf(A), doc(A));
+  const kept = { kept: true, wid: "w1" };
+  assert.equal(C.meetCompanion(st, { ...who(A, PUB1), wid: "w1" }, kept), null, "the one the household is for");
+  assert.equal(C.meetCompanion(st, { ...who(A, PUB1), wid: "w2" }, kept), "new", "the same id with another world: emptied");
+  assert.equal(C.meetCompanion(st, who(B, PUB2), kept), "new", "one never met");
+  assert.equal(C.meetCompanion(st, who(B, PUB2), { kept: false, wid: null }), null, "no household yet: the first one takes it");
+  const moved = C.replaceCompanion(st, { ...who(B, PUB2) }, { now: () => 2000, carried: [7, 8] });
+  assert.deepEqual([moved.ok, moved.from, moved.to, C.activeId(st)], [true, A, B, B]);
+  assert.equal(st.getItem(C.saveKeyOf(A)), null, "the household's document left the old key"); assert.equal(JSON.parse(st.getItem(C.saveKeyOf(B))).companionId, B);
+  assert.deepEqual(C.asideOf(st, A), { at: 2000, carried: [7, 8] }); assert.equal(C.asideOf(st, B), null);
+  assert.equal(C.meetCompanion(st, who(A, PUB1), kept), "old", "the one set aside docks: asked");
+  C.replaceCompanion(st, who(A, PUB1), { now: () => 3000 });
+  assert.deepEqual([C.activeId(st), C.asideOf(st, A), C.asideOf(st, B)?.at], [A, null, 3000], "the two swap");
+  assert.equal(C.replaceCompanion(memStore(), who(B, PUB2)).ok, false, "no household document: nothing moves");
+});

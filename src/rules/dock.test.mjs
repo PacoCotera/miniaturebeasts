@@ -391,6 +391,21 @@ test('a Companion the Station holds as lost puts everyone home at its dock, even
   assert.deepEqual(events(g), [[EV_CARRY_LEFT, 2, 0], [EV_CARRY_LEFT, 1, 0]]);
 });
 
+test('a mibi asked along while the Station holds the Companion as lost goes at its next read; only the dock itself sends the carried home', () => {
+  const g = with_mibis(3);
+  dock_carry_add(g.dock, 1);
+  dock_carry_add(g.dock, 2);
+  const inn = dock_in_new();
+  inn.docked = 1;
+  inn.dock_n = 2;
+  inn.lost = 1;
+  dock_take(g, inn);
+  assert.equal(g.dock.carried_n, 0, 'at the dock the two are home');
+  req(inn, 1, REQ_ADD, 3);
+  dock_take(g, inn);
+  assert.deepEqual(Array.from(g.dock.carried.subarray(0, g.dock.carried_n)), [3], 'the one asked along since is not sent home again');
+});
+
 test('mid-expedition the requests and the released wait; they are answered at the next dock between expeditions', () => {
   const g = with_mibis(2);
   dock_carry_add(g.dock, 1);
