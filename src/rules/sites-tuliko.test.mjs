@@ -10,7 +10,7 @@ import { FEAT_BUSH } from '../data/walk.mjs';
 import { PART_FROM, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_TRUNK, PLACE_OF_PART_TULIKO } from '../data/round.mjs';
 import { SP_FLAGS, SPF_NAMED, SPF_ROUND, SPF_PLACES, SPF_EATS, SP_SETTLE, SETTLE_NONE } from '../data/species.mjs';
-import { SITE_GROVE, SITE_LAND } from '../data/creatures.mjs';
+import { FAM_TREES, SITE_LAND } from '../data/creatures.mjs';
 import { game_set_pos } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
@@ -27,7 +27,8 @@ const ID = 62;
 const W = 24, H = 14;
 const DROP = [10, 11, 12, 13];   // the columns of the drop: rock on rows 6 to 8, the lip on row 5, the foot on row 9
 
-// An open place with the given bushes (each [x, y]), groves (each [x, y], a site) and, when `drop`, a drop of four columns.
+// An open place with the given bushes (each [x, y]), trees (each [x, y], a prop of the place) and, when `drop`, a drop of four columns;
+// `glade` adds open-ground sites.
 function scene({ bushes = [], groves = [], drop = false, glade = [] } = {}) {
   const p = place_hand(W, H);
   p.clear.fill(1);
@@ -37,9 +38,13 @@ function scene({ bushes = [], groves = [], drop = false, glade = [] } = {}) {
   const s = scene_of(p);
   if (drop) for (let y = 6; y < 9; y++) for (const x of DROP) s.lv.grid.tiles[y * W + x] = 1;   // the fixture's kind 1 is a wall
   const sites = s.lv.cw.sites;
-  groves.forEach((g, k) => { sites.kind[k] = SITE_GROVE; sites.x[k] = g[0]; sites.y[k] = g[1]; sites.hollow[k] = 0; });
-  glade.forEach((g, k) => { const at = groves.length + k; sites.kind[at] = SITE_LAND; sites.x[at] = g[0]; sites.y[at] = g[1]; });
-  sites.count = groves.length + glade.length;
+  const cw = s.lv.cw;
+  cw.prop_n = groves.length;
+  cw.prop_fam = Uint8Array.from(groves.map(() => FAM_TREES));
+  cw.prop_x = Int16Array.from(groves.map((g) => g[0]));
+  cw.prop_y = Int16Array.from(groves.map((g) => g[1]));
+  glade.forEach((g, k) => { sites.kind[k] = SITE_LAND; sites.x[k] = g[0]; sites.y[k] = g[1]; });
+  sites.count = glade.length;
   s.g.roster.count = 1;
   s.g.roster.id[0] = ID;
   game_set_pos(s.g, 1, 12);
@@ -77,7 +82,7 @@ test('the Tuliko is named, keeps a round and places, eats, and has her own table
   assert.ok(TULIKO_NAMES.every((name) => name.length <= 8));
 });
 
-test('her bush is a fruit bush of the place, her edge the lip of a drop, her trunk a grove', () => {
+test('her bush is a fruit bush of the place, her edge the lip of a drop, her trunk a tree', () => {
   const s = scene({ bushes: [[4, 3], [6, 10]], groves: [[18, 3], [20, 10]], drop: true });
   assert.ok(is_one_of(place_of(s, PLACE_TULIKO_BUSH), [[4, 3], [6, 10]]));
   const edge = place_of(s, PLACE_TULIKO_EDGE);

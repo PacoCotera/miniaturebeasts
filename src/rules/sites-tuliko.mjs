@@ -1,11 +1,11 @@
 // The Tuliko's three places (data/round.mjs PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_TRUNK), drawn as the Rupar's are from the
-// realm's seed, her id and the place's own bushes, groves and faces, so nothing is saved: her bush (a fruit bush of the place by her own
-// draw; where there is none, leaves at a trunk: another grove than her own where the place has two), her edge (the lip of a drop she
-// could hop down, FACE_ROWS rock rows high; where there is none, an open glade, the Rupar's sunning ground) and her trunk (a grove of the
-// place, her bed). Where the place has no grove, a quiet site stands in. Each is written into `out` as a one-site list (out.x[0],
+// realm's seed, her id and the place's own bushes, trees and faces, so nothing is saved: her bush (a fruit bush of the place by her own
+// draw; where there is none, leaves at a trunk: another tree than her own where the place has two), her edge (the lip of a drop she
+// could hop down, FACE_ROWS rock rows high; where there is none, an open glade, the Rupar's sunning ground) and her trunk (a tree of the
+// place, her bed). Where the place has no tree, a quiet site stands in. Each is written into `out` as a one-site list (out.x[0],
 // out.y[0]). Reads the level; writes only `out`.
 import { FEAT_BUSH } from '../data/walk.mjs';
-import { SITE_GROVE } from '../data/creatures.mjs';
+import { FAM_TREES } from '../data/creatures.mjs';
 import { PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_TRUNK, PLACE_SUN, FACE_ROWS } from '../data/round.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { sites_quiet, sites_rupar_place, stands } from './sites-rupar.mjs';
@@ -33,14 +33,16 @@ function lip_nth(level, pick, out) {
   return seen;
 }
 
-// The groves of the place: the `pick`th lands its tile in `out`; returns how many there are.
-function grove_nth(level, pick, out) {
-  const sites = level.cw.sites;
+// The trees on the place's grid (its outer ring too: she stands on the tile inside): the `pick`th lands its tile in `out`; returns how
+// many there are.
+function tree_nth(level, pick, out) {
+  const cw = level.cw, { width, height } = level.grid;
   let seen = 0;
-  for (let site = 0; site < sites.count; site++) {
-    if (sites.kind[site] !== SITE_GROVE || seen++ !== pick) continue;
-    out.x[0] = sites.x[site];
-    out.y[0] = sites.y[site];
+  for (let prop = 0; prop < cw.prop_n; prop++) {
+    const x = cw.prop_x[prop], y = cw.prop_y[prop];
+    if (cw.prop_fam[prop] !== FAM_TREES || x < 0 || y < 0 || x >= width || y >= height || seen++ !== pick) continue;
+    out.x[0] = x;
+    out.y[0] = y;
   }
   return seen;
 }
@@ -75,6 +77,6 @@ export function sites_tuliko_place(level, id, which, out) {
   if (which === PLACE_TULIKO_BUSH && sites_tuliko_bush(level, id, out) === 1) return 1;
   if (which === PLACE_TULIKO_EDGE) return drawn(level, id, which, lip_nth, 0, out) === 1 ? 1 : sites_rupar_place(level, id, PLACE_SUN, out);
   const leaves = which === PLACE_TULIKO_BUSH ? 1 : 0;   // no bush: the leaves of another trunk than her own
-  if (drawn(level, id, PLACE_TULIKO_TRUNK, grove_nth, leaves, out) === 1) return 1;
+  if (drawn(level, id, PLACE_TULIKO_TRUNK, tree_nth, leaves, out) === 1) return 1;
   return sites_quiet(level, id, out);
 }

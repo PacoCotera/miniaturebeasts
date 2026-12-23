@@ -11,7 +11,7 @@ import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR, SP_PEPLOS, SP_AZKON, SP_WICK
 import {
   ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
   PLACE_FRUIT, PLACE_SUN, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS, PLACE_AZKON_FRUIT, PLACE_OF_PART_AZKON, ROUND_STOPS, PLACE_GRASS,
-  PLACE_OF_PART_WICKLE, PLACE_GRASS_CUP, PLACE_TULIKO_BUSH, PLACE_OF_PART_TULIKO,
+  PLACE_OF_PART_WICKLE, PLACE_GRASS_CUP, PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_OF_PART_TULIKO,
 } from '../data/round.mjs';
 import { HINT_NONE, HINT_FRUIT } from '../data/diet.mjs';
 import { game_here } from '../state/game.mjs';
@@ -240,6 +240,12 @@ function at_bush(level) {
 export function round_places_stand(game, level, id, self, which) {
   if (id >= ID_MAX || place_drawn(level, id, which) === 0) return -1;
   if (which === PLACE_BANK) sites_rupar_spread(level, id, bank_rank(game, level, id), PLACE_AT);   // the others wait round the digger
+  if (tuliko_place(which) === 1 && which !== PLACE_TULIKO_EDGE && at_bush(level) === 0) {   // her trunk, or her leaves at one: beside it
+    FREE_CTX.game = game;
+    FREE_CTX.lv = level;
+    FREE_CTX.self = self;
+    return haunts_beside(PLACE_AT.x[0], PLACE_AT.y[0], peplos_stand_free, FREE_CTX);
+  }
   if ((rupar_place(which) === 1 || which === PLACE_AZKON_FRUIT || which === PLACE_TULIKO_BUSH) && at_bush(level) === 1) {
     BUSH_CTX.game = game;
     BUSH_CTX.lv = level;
