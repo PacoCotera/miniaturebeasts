@@ -7,7 +7,8 @@
 // meadow, pond edge and rock field, no nest, kept off
 // the start, 30 in 100 of her places on meadow and pond edge and all of them on the rock field, so that it does not stand empty
 // (the Azkon lives in the Cliffs). The fifth is the Wickle: meadow and pond edge, kept off the start; on the meadow she lives in the
-// places the Peplos's draw leaves out (HOME_KIND_HALF_OF: the Peplos), on the pond's edge in every place. The sixth is the Tuliko: the wood only, kept off the start, 80 in 100 of the wood places
+// places the Peplos's draw leaves out (HOME_KIND_HALF_OF: the Peplos), on the pond's edge in every place.
+// The sixth is the Tuliko: the wood only, kept off the start, 80 in 100 of the wood places
 // (the Untuva lives there too; no place holds more than four kinds).
 // land/life.mjs reads the kinds, lands, mark and share, rules/pods.mjs the kinds for a slab with no creature near it.
 export const HOME_KINDS = Uint8Array.of(0, 11, 2, 7, 16, 19);

@@ -20,7 +20,7 @@ function kinds_of(biome, home, v) {
   return K;
 }
 
-test('the home region lists the Loika, the Peplos, the Untuva, the Rupar, the Wickle and the Tuliko on the roster lands, whatever its biome', () => {
+test('the home region lists the Loika, Peplos, Untuva, Rupar, Wickle and Tuliko on the roster lands, whatever its biome', () => {
   const K = kinds_of(BIOME_FELLS, true, 3);
   assert.deepEqual(Array.from(K.sp.subarray(0, K.n)), [0, 11, 2, 7, 16, 19]);
   assert.equal(K.hab[0], (1 << L_MEADOW) | (1 << L_POND));

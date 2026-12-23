@@ -222,7 +222,7 @@ test('a save made when the Meadows held four kinds keeps its creatures where the
   assert.ok(herd >= 3 && herd <= 5, 'one herd of Wickles: ' + herd);
 });
 
-test('a save made when the Meadows held five kinds keeps its creatures where they stood and gains one herd of Tulikos, 3 to 5, in the wood', () => {
+test('a save made with five kinds keeps its creatures where they stood and gains one herd of Tulikos, 3 to 5, in the wood', () => {
   const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [0, 11, 2, 7, 16, 19]);   // the land's own list now holds the Tuliko
   game.world.realm.land.fill(3);   // wood: the one ground she lives on
   roster_put(game, 10, 16, 120, 3);   // the save's Wickle
