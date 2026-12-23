@@ -14,7 +14,7 @@ export const OLD_HELD_NEWER = 1;      // the stored save is a newer build's: kep
 export const OLD_HELD_BROKEN = 2;     // the stored bytes are not a save: kept as they are, nothing written
 export const OLD_FAILED = 3;          // the store refused the write (full, blocked or private): play goes on in memory
 export const OLD_BAD_OUT = 4;         // dock_out is a version this adapter does not know
-export const OLD_OTHER_REALM = 5;     // the stored save holds a household of another world than this Companion's: kept as it is, nothing written
+export const OLD_OTHER_REALM = 5;     // the stored save holds a household of another world: kept as it is, nothing written
 
 const ID_KEY = 'mbrw-companion-id-1';
 const ID_RE = /^c[0-9a-z]{12}$/;
@@ -79,7 +79,8 @@ function in_sig(inn) {
 
 // On the `storage` event of the Station's save key, and once after each `mb-dock` the page sent: dock_in, filled from the Station's part.
 // Returns 1 when `inn` holds something new, else 0 (the same words as the last read, no Station's part of this world yet, or a save that
-// cannot be read, or one that holds a world other than `wid`, the Companion's). `inn` is the record main hands over (state/dock.mjs dock_in_new).
+// cannot be read, or one that holds a world other than `wid`, the Companion's).
+// `inn` is the record main hands over (state/dock.mjs dock_in_new).
 export function station_poll(ad, inn, wid) {
   const had = stored_read(ad);
   if (had.held >= 0 || had.doc === null) return 0;

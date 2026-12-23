@@ -6,7 +6,10 @@ import { TUIKIS_NAMES } from '../data/loika-names.mjs';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { station_open, station_offer, station_poll, station_keys, OLD_WROTE, OLD_HELD_NEWER, OLD_HELD_BROKEN, OLD_FAILED, OLD_BAD_OUT, OLD_OTHER_REALM } from './station-old.mjs';
+import {
+  station_open, station_offer, station_poll, station_keys, OLD_WROTE, OLD_HELD_NEWER, OLD_HELD_BROKEN, OLD_FAILED,
+  OLD_BAD_OUT, OLD_OTHER_REALM
+} from './station-old.mjs';
 import { station_doc_make } from './station-old-out.mjs';
 import { dock_offer, dock_take, dock_seat, dock_lift } from '../rules/dock.mjs';
 import { game_new, game_set_target } from '../state/game.mjs';
@@ -370,7 +373,8 @@ test('the document tells the Station whether an expedition is still out', () => 
 test('a Companion with another world reads nothing from a household of the Station and writes nothing over it', () => {
   const out = dock_out_new();
   out.seed = 777;
-  const doc = { v: 10, wid: 'wold', seed: 5, companionId: 'cabcdefghijkl', st: { wid: 'wold', mibis: [{ id: '1' }], dock: { docked: true } } };
+  const st = { wid: 'wold', mibis: [{ id: '1' }], dock: { docked: true } };
+  const doc = { v: 10, wid: 'wold', seed: 5, companionId: 'cabcdefghijkl', st };
   const keys = station_keys('mbrw-');
   const store = store_new({ [keys.id]: 'cabcdefghijkl', [keys.save('cabcdefghijkl')]: JSON.stringify(doc) });
   const ad = station_open(store, 'mbrw-', () => NOW, () => 0.5);

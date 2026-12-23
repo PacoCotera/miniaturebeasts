@@ -24,8 +24,8 @@ test("a Station that has not read the Companion's new world cannot dock; reading
   assert.equal(game.hasWorld(), true, "after the read the Station has the world and can dock");
 });
 
-// household-kept-1: a Companion with another world never empties the Station. The household stays through the Companion's new world, in storage and on the next load, and the
-// Station's own reset still begins again.
+// household-kept-1: a Companion with another world never empties the Station. The household stays through the Companion's new world,
+// in storage and on the next load; the Station's own reset still begins again.
 test("a document of another world over a household: the Station keeps its household, on a storage event, a save and a load", () => {
   game.load();
   game.G.st.wid = "wold"; game.G.sv.wid = "wold"; game.G.st.mibis.push({ id: "1", name: "Tita" }, { id: "2", name: "Kenya" });

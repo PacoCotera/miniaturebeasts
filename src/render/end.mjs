@@ -55,8 +55,8 @@ export function haunt_card_draw(view, box) {
   panel(view, rect(box.x, box.y, box.w, box.h), NIGHT, ORANGE);
 }
 
-// The sealed screen's menu (the reference's drawMenu off the field): the screen behind it dimmed by the void's dither, the box large and
-// centred.
+// The sealed screen's menu (the reference's drawMenu off the field): the screen behind it dimmed by the void's dither,
+// the box large and centred on it.
 export function menu_big_draw(view, box, sel, icons) {
   dither(view, rect(0, BAR_H, VIEW_W, VIEW_H), VOID, 10);
   menu_draw(view, box, sel, icons);
