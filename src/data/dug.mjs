@@ -15,3 +15,10 @@ export const DUG_WAIT = 3;               // she begins on an action that is a mu
 export const ST_DIG = 16;
 export const DUG_SEATS = 16;             // the creatures a place keeps (CR_MAX of data/creatures.mjs): the page's dig clocks, one each
 export const DUG_PLACE_HOLES = 4;        // the holes one place holds: past that she flees
+
+// The dug way's own steps where the storm's table takes it (pairs: the piece's colour, the colour it goes to), art's signed list: its
+// browns stay earth in rain, not green and purple. The seam's and the grass's colours keep the storm table's own step.
+export const DUG_WAY_RAIN = [
+  12, 51, 13, 13, 52, 51, 53, 51, 57, 51, 61, 51, 62, 180, 68, 180, 70, 116,
+  104, 13, 109, 51, 111, 53, 117, 180, 166, 51, 172, 51, 179, 51, 185, 53,
+];
