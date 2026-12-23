@@ -185,6 +185,63 @@ export function seen_next_door(game, lv, x, y) {
   return (game.place[beside].seen[ny] >>> nx) & 1;
 }
 
+// The first row at or under top of column x that is not steep.
+function seen_steep_end(steep, width, height, x, top) {
+  let end = top;
+  while (end < height && steep[end * width + x] !== 0) end++;
+  return end;
+}
+
+// The rock rows of a wall as the picture reads their veil: each column's run of rock tiles under a raised lip, with ground below it, shares
+// one answer, under the veil only when both the lip tile above the run and the ground tile at its foot are. far is the fill of
+// seen_far_fill (mw numbers a row, EDGE_M tiles round the place). A dug way is cut in the wall, so it stands in it too.
+function seen_walls_fill(game, lv, far) {
+  const { width, height, steep, raised } = lv.grid;
+  for (let i = width; i < width * height; i++) {
+    if (steep[i] === 0 || steep[i - width] !== 0 || raised[i - width] !== 1) continue;
+    const x = i % width;
+    const top = (i / width) | 0;
+    const end = seen_steep_end(steep, width, height, x, top);
+    if (end === height) continue;
+    const veiled = (seen_is_seen(game, lv, x, top - 1) | seen_is_seen(game, lv, x, end)) ^ 1;
+    for (let y = top; y < end; y++) far[(y + EDGE_M) * (width + 2 * EDGE_M) + x + EDGE_M] = veiled;
+  }
+}
+
+// A hole in a face: unseen columns with shown columns on both sides of the same face are shown; only the end of a face can lie under the
+// veil. This shuts one run of face columns [from, to) of a row of far starting at base.
+function seen_hole_shut(far, base, from, to) {
+  let first = to;
+  let last = -1;
+  for (let x = from; x < to; x++) {
+    if (far[base + x] !== 0) continue;
+    if (first === to) first = x;
+    last = x;
+  }
+  for (let x = first; x < last; x++) far[base + x] = 0;
+}
+
+// The first column at or after x of the row starting at base that is not steep.
+function seen_steep_row_end(steep, base, width, x) {
+  let end = x;
+  while (end < width && steep[base + end] !== 0) end++;
+  return end;
+}
+
+// A face is a run of steep tiles along one row; far as in seen_walls_fill.
+function seen_walls_close(lv, far) {
+  const { width, height, steep } = lv.grid;
+  const mw = width + 2 * EDGE_M;
+  for (let y = 0; y < height; y++) {
+    let x = 0;
+    while (x < width) {
+      const end = seen_steep_row_end(steep, y * width, width, x);
+      if (end > x) seen_hole_shut(far, (y + EDGE_M) * mw + EDGE_M, x, end);
+      x = end + 1;
+    }
+  }
+}
+
 // The veil as the picture reads it: 1 where a tile is under the veil, over the place and EDGE_M tiles round it (off the place it is lifted
 // only where the place next door has that tile lifted). far is (w + 2 * EDGE_M) * (h + 2 * EDGE_M) numbers, row by row.
 export function seen_far_fill(game, lv, far) {
@@ -198,6 +255,8 @@ export function seen_far_fill(game, lv, far) {
       far[y * mw + x] = (off ? seen_next_door(game, lv, tx, ty) : seen_is_seen(game, lv, tx, ty)) ^ 1;
     }
   }
+  seen_walls_fill(game, lv, far);
+  seen_walls_close(lv, far);
 }
 
 // The place is explored once EXPLORED_PERCENT of its walkable ground is seen. Checked after every lift; once set it stays.
