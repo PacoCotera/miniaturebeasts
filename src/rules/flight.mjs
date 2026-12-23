@@ -13,6 +13,7 @@ import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { dive_start } from './dive.mjs';
 import { sight_on_screen } from './sight.mjs';
+import { stand_hidden } from './stand.mjs';
 import { camera_shown_has } from './camera.mjs';
 
 // The creature faces him.
@@ -104,7 +105,8 @@ export function flutter_off(game, level, i) {
   let to = null;
   for (const [dx, dy] of FLUTTER_OFFSETS) {
     const key = away_key(x0 + dx, y0 + dy, game.x, game.y);
-    const in_view = sight_on_screen(game, x0 + dx, y0 + dy) === 1 && camera_shown_has(game, x0 + dx, y0 + dy) === 1;
+    const in_view = stand_hidden(level, x0 + dx, y0 + dy) === 0 && sight_on_screen(game, x0 + dx, y0 + dy) === 1
+      && camera_shown_has(game, x0 + dx, y0 + dy) === 1;
     if (key > best && in_view && cr_can_stand(game, level, i, x0 + dx, y0 + dy) === 1) { best = key; to = [dx, dy]; }
   }
   if (to !== null) game_cr_slide(game, i, x0 + to[0], y0 + to[1], Math.sign(to[0]));

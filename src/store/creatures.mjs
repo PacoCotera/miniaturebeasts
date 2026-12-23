@@ -112,7 +112,7 @@ function props_fill(cw, place, tiles) {
 
 // What a picture drawn over a mibi on a tile hides: a crown (drawn over everything) or a prop whose feet lie below hers (drawn after her)
 // whose box holds the tile's middle. Tall grass and reeds are walked through and hide no one. Read from the place's own props and
-// crowns once, when the place is loaded, so nothing is saved or baked (state/level.mjs level_hidden_at asks).
+// crowns once, when the place is loaded, into bit 2 of the level's decal_on, so nothing is saved or baked (rules/stand.mjs stand_hidden asks).
 // The box [left, top, right, bottom] of sprite `kind` standing at (x, y) of the picture.
 function sprite_box(tiles, kind, x, y) {
   const left = x - tiles.sprite_ax[kind], top = y - tiles.sprite_ay[kind];
@@ -128,13 +128,12 @@ function box_mark(hidden, place, box, sort) {
     if (sort >= 0 && sort - APRON * TILE - PROP_SORT_BIAS <= ty * TILE + CREATURE_SORT) continue;   // her feet are in front of it
     for (let tx = 0; tx < place.width; tx++) {
       const cx = (tx + APRON) * TILE + 24;
-      if (cx > box[0] && cx < box[2]) hidden[ty * place.width + tx] = 1;
+      if (cx > box[0] && cx < box[2]) hidden[ty * place.width + tx] |= 2;
     }
   }
 }
 
-function hidden_fill(place, tiles) {
-  const hidden = new Uint8Array(place.width * place.height);
+export function hidden_fill(place, tiles, hidden) {
   for (let i = 0; i < place.prop_n; i++) {
     const kind = place.prop_kind[i], fam = kind < tiles.sprite_fam.length ? tiles.sprite_fam[kind] : FAM_NONE;
     const crown = tiles.sprite_crown[kind];
@@ -145,7 +144,6 @@ function hidden_fill(place, tiles) {
   for (let i = 0; i < place.crown_n; i++) {
     box_mark(hidden, place, sprite_box(tiles, place.crown_kind[i], place.crown_x[i], place.crown_y[i]), -1);
   }
-  return hidden;
 }
 
 // The tiles the ground is walked from: the spawn, and each way in that is open, lit along its whole run (from..to, one based).
@@ -170,7 +168,6 @@ export function creatures_load(place, tiles, manifest) {
   if (manifest.has[place.cell] !== 1) { out.err = CREATURES_ERR_PLACE; return out; }
   const cw = creatures_new(place, manifest);
   props_fill(cw, place, tiles);
-  cw.hidden = hidden_fill(place, tiles);
   starts_fill(cw, place);
   const loika = manifest.loika.subarray(manifest.loika_at[place.cell], manifest.loika_at[place.cell + 1]);
   cw.loika_n = Math.min(loika.length, CR_MAX);

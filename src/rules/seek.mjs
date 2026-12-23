@@ -27,6 +27,7 @@ import { cheb } from './cheb.mjs';
 import { cr_manhattan, cr_step_toward } from './cr-step.mjs';
 import { moment_ate, moment_award, moment_nap_start } from './moment.mjs';
 import { dew_start } from './habit.mjs';
+import { stand_hidden } from './stand.mjs';
 import { round_meal_end, round_over } from './round.mjs';
 import { where_of } from './where.mjs';
 
@@ -182,7 +183,8 @@ function cup_act(game, level, i, world) {
   if (!dew_open(game, place, i) || !cup_open(game, level, slot, keep)) {
     game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
   } else if (cheb(place.cr_x[i], place.cr_y[i], level.feat_x[slot], level.feat_y[slot]) <= 1) {
-    if (dew_start(game, level, i, world) === 1) cup_face(game, level, i, slot);   // a named Peplos finds dew (dew_start, rules/habit.mjs)
+    // a named Peplos finds dew (dew_start, rules/habit.mjs), not on a tile a picture hides
+    if (stand_hidden(level, place.cr_x[i], place.cr_y[i]) === 0 && dew_start(game, level, i, world) === 1) cup_face(game, level, i, slot);
     else drink_cup(game, level, i, slot);
   } else {
     walk_to_cup(game, level, i, slot);

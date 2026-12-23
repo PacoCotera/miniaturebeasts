@@ -268,14 +268,13 @@ test('the tell and four beats read as the editor wrote them, and her habit is na
 
 test('a flower or a cup a picture hides her under is not counted: the other one, else no dew place at all', () => {
   const s = dew_scene({ cups: [[7, 5]] });
-  s.lv.cw.hidden = new Uint8Array(24 * 14);
   const [fx, fy] = (sites_peplos_place(s.lv, ID, PLACE_FLOWERS, AT), [AT.x[0], AT.y[0]]);
-  s.lv.cw.hidden[5 * 24 + 7] = 1;   // the cup lies under a crown: the dew is at her flowers
+  s.lv.decal_on[5 * 24 + 7] = 2;   // the cup lies under a crown: the dew is at her flowers
   assert.deepEqual(dew_place(s), [fx, fy]);
-  s.lv.cw.hidden[fy * 24 + fx] = 1;   // that flower too: the other one of the place is drawn
+  s.lv.decal_on[fy * 24 + fx] = 2;   // that flower too: the other one of the place is drawn
   const [ox, oy] = dew_place(s);
   assert.ok(ox !== fx || oy !== fy);
-  s.lv.cw.hidden.fill(1);   // none left: she has no dew place and drinks as before
+  s.lv.decal_on.fill(2);   // none left: she has no dew place and drinks as before
   assert.equal(sites_peplos_place(s.lv, ID, PLACE_DEW, AT), 0);
 });
 

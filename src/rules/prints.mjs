@@ -87,7 +87,7 @@ export function print_free(lv, x, y) {
 export function mark_fits(lv, x, y) {
   if (!print_free(lv, x, y)) return 0;
   const at = y * lv.grid.width + x;
-  return lv.grid.clear[at] !== 0 && lv.decal_on[at] === 0 ? 1 : 0;
+  return lv.grid.clear[at] !== 0 && (lv.decal_on[at] & 1) === 0 ? 1 : 0;
 }
 
 // The tile the print is drawn on (the reference's printMark): the free tile nearest the stand, within PRINT_MARK_RING, with no crown over

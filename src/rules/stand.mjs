@@ -25,8 +25,7 @@ const STAND_TUFT = 512;      // a tuft lying on the ground (after the fruit)
 // 1 when a mibi on tile (x, y) is hidden by a picture drawn over her (a crown, or a prop drawn after her; store/creatures.mjs hidden_fill
 // reads it from the place's own props when it loads); 0 where the place holds no answer and off the grid.
 export function stand_hidden(lv, x, y) {
-  const hidden = lv.cw && lv.cw.hidden;
-  return hidden && grid_holds(lv.grid, x, y) && hidden[y * lv.grid.width + x] === 1 ? 1 : 0;
+  return lv.decal_on && grid_holds(lv.grid, x, y) && (lv.decal_on[y * lv.grid.width + x] & 2) !== 0 ? 1 : 0;
 }
 
 // Where slab `slot` lies now: its tile in the baked place, or the one it was pushed to.
