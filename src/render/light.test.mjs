@@ -61,7 +61,7 @@ test('the levels pick the tables: nothing by day, the night\'s and the dusk\'s o
   assert.equal(L.ground, loaded.tables.night);
   assert.equal(L.crown, loaded.tables.crown);
   assert.equal(L.lamp, 1);
-  const water = [122, 112, 108, 134, 144];   // out of his sight the water has art's own answers (data/day.mjs)
+  const water = [122, 112, 108, 134, 144];   // out of his sight the water has art's own answers (data/light-steps.mjs)
   for (let c = 1; c < 256; c++) if (!water.includes(c)) assert.equal(L.veil[c], loaded.tables.dark[loaded.tables.night[c]]);
   assert.deepEqual(water.map((c) => L.veil[c]), [250, 48, 48, 158, 151]);
   assert.equal(loaded.tables.night[0], 0);
