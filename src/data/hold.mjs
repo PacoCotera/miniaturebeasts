@@ -69,6 +69,8 @@ export const ITEM_HABIT_WORD = ['', 'shake', 'calm', 'sleep', 'dew-find'];
 export const ITEM_HABIT_WORD_UNTUVA = ['', '', 'sniff', ''];
 // A Tuikis's keepsake is the one ITEM_TUFT code, which says this to the Station: her glow's own key, the noun and the chapter of her tail.
 export const SAMPLE_WORDS_TUIKIS = { habit: 'glow', item: 'fleck', chapter: 'legs-tail' };
+// A Rupar's keepsake is the same ITEM_CLAW code as a Loika's: her bank habit's own key for the Station, never the Loika's 'sleep'.
+export const SAMPLE_WORDS_RUPAR = { habit: 'bank-dig', item: 'claw', chapter: 'legs-tail' };
 
 // The tile kinds a slab is never pushed onto (the reference's NOSTAND: a step, a stair, an apron, a wade, loose scree, an earth bank), one
 // entry a tile kind of the walk table (baked/pack/tiles.pack).

@@ -16,7 +16,7 @@ import {
 import { night_round_of, night_sleep_of, night_sleep_clear, night_met_add } from '../state/night.mjs';
 import { weather_band_set, weather_bank_set } from '../state/weather.mjs';
 import { MAP_W } from '../data/expedition.mjs';
-import { HAB_NONE, HAB_SUN, ROW_SUN, BEATS } from '../data/habit.mjs';
+import { HAB_NONE, HAB_SUN, HAB_BANK, ROW_SUN, BEATS } from '../data/habit.mjs';
 import { SUN_DAY_BIT } from '../data/sun.mjs';
 import { habit_tell_line, habit_beat_line, habit_note_line } from '../ui/habit-lines.mjs';
 import { note_take } from './note.mjs';
@@ -30,7 +30,7 @@ import { cheb } from './cheb.mjs';
 import { walk_check } from '../state/edge.mjs';
 import { dug_set_out, dug_day_turn, dug_ways_put } from '../state/dug.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../data/walk.mjs';
-import { DUG_WAY, DUG_BEATS, ST_DIG } from '../data/dug.mjs';
+import { DUG_WAY } from '../data/dug.mjs';
 import { level_walks, level_kind } from '../state/level.mjs';
 
 const BUSH = [16, 10];
@@ -192,10 +192,16 @@ function rimmed(s, face = 8) {
   return s;
 }
 
-// Ticks until her state is `st` (at most 120 ticks); 1 when it is.
-function until(s, st) {
-  for (let k = 0; k < 120 && s.pl.cr_st[s.i] !== st; k++) tick(s, 1);
-  return s.pl.cr_st[s.i] === st;
+// Ticks until her bank habit plays (at most 120 ticks); 1 when it does.
+function until_bank(s) {
+  for (let k = 0; k < 120 && s.pl.cr_hab[s.i] !== HAB_BANK; k++) tick(s, 1);
+  return s.pl.cr_hab[s.i] === HAB_BANK;
+}
+
+// Ticks until her habit is at beat `n` (the beats are counted from 0; her tell is before the first).
+function to_beat(s, n) {
+  for (let k = 0; k < 20 && s.pl.cr_hab_n[s.i] - s.pl.cr_hab_tell[s.i] < n; k++) tick(s, 1);
+  return s.pl.cr_hab_n[s.i] - s.pl.cr_hab_tell[s.i];
 }
 
 const goes = (s, x, y, dir) => walk_check(s.lv, x, y, dir) === WHY_OPEN;
@@ -204,12 +210,13 @@ test('at her bank she digs three times and the way opens whole; he walks it up a
   const s = rimmed(day_scene());
   assert.equal(goes(s, 6, LIP, DIR_DOWN), false, 'the face is whole');
   assert.ok(comes_to(s, PART_AFTERNOON, [6, FOOT], 1));
-  assert.ok(until(s, ST_DIG));
-  assert.equal(s.pl.cr_t[s.i], DUG_BEATS);
-  assert.equal(dug_count_ways(s), 0);
-  tick(s, 1);
+  assert.ok(until_bank(s));
+  assert.equal(dug_count_ways(s), 0, 'her tell');
+  assert.equal(to_beat(s, 0), 0);
+  assert.equal(dug_count_ways(s), 0, 'the first dig');
+  to_beat(s, 1);
   assert.equal(dug_count_ways(s), 0, 'the second dig');
-  tick(s, 1);
+  to_beat(s, 2);
   assert.equal(dug_count_ways(s), 1, 'the third dig opens it');
   assert.equal(s.lv.way_n, 1);
   for (let y = LIP + 1; y <= LIP + FACE_ROWS; y++) for (const x of [6, 7]) assert.equal(level_walks(s.lv, y * 24 + x), 1);
@@ -223,8 +230,9 @@ test('at her bank she digs three times and the way opens whole; he walks it up a
     assert.equal(walk_check(s.lv, x, FOOT, DIR_UP), WHY_BLOCKED);
   }
   assert.equal(walk_check(s.lv, 6, LIP + 2, DIR_LEFT), WHY_BLOCKED, 'the cut has rock beside it');
-  tick(s, 1);
-  assert.notEqual(s.pl.cr_st[s.i], ST_DIG);
+  to_beat(s, 3);
+  tick(s, 2);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'the fourth beat stands her up');
   assert.ok(comes_to(s, PART_AFTERNOON, [6, LIP - 1], 0), 'she goes up it to the top');
   tick(s, 30);
   assert.equal(dug_count_ways(s), 1, 'once a site');
@@ -236,25 +244,37 @@ function dug_count_ways(s) {
   return n;
 }
 
-test('his fruit before the third dig: nothing is dug, and she may try again', () => {
+test('startled at the second dig: the habit is lost and nothing is dug; startled after the third, the way stays', () => {
   const s = rimmed(day_scene());
   assert.ok(comes_to(s, PART_AFTERNOON, [6, FOOT], 1));
-  assert.ok(until(s, ST_DIG));
-  fruit_add(s.pl.fruit, 20, 12, 1);
-  tick(s, 3);
+  assert.ok(until_bank(s));
+  to_beat(s, 1);
+  s.g.acts += 1;
+  creatures_tick(s.g, s.lv, 0, step_of(0, GAIT_CREEP, { strike: (FOOT + 1) * TILE_KEY + 6 }));
+  tick(s, 2);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'lost');
   assert.equal(dug_count_ways(s), 0);
   assert.equal(s.lv.way_n, 0);
   assert.equal(goes(s, 6, LIP, DIR_DOWN), false);
+  const t = rimmed(day_scene());
+  assert.ok(comes_to(t, PART_AFTERNOON, [6, FOOT], 1));
+  assert.ok(until_bank(t));
+  to_beat(t, 2);
+  t.g.acts += 1;
+  creatures_tick(t.g, t.lv, 0, step_of(0, GAIT_CREEP, { strike: (FOOT + 1) * TILE_KEY + 6 }));
+  tick(t, 2);
+  assert.equal(t.pl.cr_hab[t.i], HAB_NONE, 'lost');
+  assert.equal(dug_count_ways(t), 1, 'the way stays');
 });
 
 test('no dig at midday; a new set-out makes the face whole', () => {
   const s = rimmed(day_scene());
   assert.ok(comes_to(s, PART_MIDDAY, SUN, 1));
   tick(s, 12);
-  assert.notEqual(s.pl.cr_st[s.i], ST_DIG);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE);
   assert.ok(comes_to(s, PART_AFTERNOON, [6, FOOT], 1));
-  assert.ok(until(s, ST_DIG));
-  tick(s, 2);
+  assert.ok(until_bank(s));
+  to_beat(s, 2);
   assert.equal(s.lv.way_n, 1);
   dug_set_out(s.g.dug);
   dug_ways_put(s.g.dug, s.g.cell, s.lv);
@@ -266,8 +286,8 @@ test('no dig at midday; a new set-out makes the face whole', () => {
   assert.equal(s.lv.way_n, 0);
   assert.equal(dug_count_ways(s), 0);
   dug_day_turn(s.g.dug);
-  assert.ok(until(s, ST_DIG));
-  tick(s, 3);
+  assert.ok(until_bank(s));
+  to_beat(s, 2);
   assert.equal(s.lv.way_n, 1);
 });
 
@@ -278,13 +298,17 @@ test('three Rupars at her bank: the lowest id digs at the foot, the others wait 
   crew.forEach((id, k) => { s.g.roster.id[k] = id; s.g.roster.sp[k] = 7; s.g.roster.cell[k] = s.lv.cw.cell; s.g.roster.cv[k] = 0; });
   const rest = crew.slice(1).map((id, k) => wild(s, { id, sp: 7, x: 12 + k, y: 9 }));
   const all = [s.i, ...rest];
+  for (const id of crew) night_met_add(s.g.night, id, NAME);
   s.g.spent = PART_FROM[PART_AFTERNOON] + 100;
   let most = 0;
+  const diggers = new Set();
   for (let k = 0; k < 90; k++) {
     tick(s, 1);
-    most = Math.max(most, all.filter((i) => s.pl.cr_st[i] === ST_DIG).length);
+    for (const i of all) if (s.pl.cr_hab[i] === HAB_BANK) diggers.add(s.pl.cr_id[i]);
+    most = Math.max(most, all.filter((i) => s.pl.cr_hab[i] === HAB_BANK).length);
   }
   assert.equal(most, 1, 'one digs at a time');
+  assert.equal(diggers.size, 1, 'only one of them plays it');
   assert.equal(dug_count_ways(s), 1, 'the way is open');
   for (const i of all) assert.ok(cheb(s.pl.cr_x[i], s.pl.cr_y[i], 6, LIP - 1) <= 1, 'all of them go up it');
 });
@@ -298,7 +322,7 @@ test('before the way is dug the others stand apart within four tiles of the foot
   const all = [s.i, ...rest];
   s.g.spent = PART_FROM[PART_AFTERNOON] + 100;
   tick(s, 2);   // the afternoon's places are drawn
-  for (let k = 0; k < 40 && dug_count_ways(s) === 0 && all.every((i) => s.pl.cr_st[i] !== ST_DIG); k++) tick(s, 1);
+  for (let k = 0; k < 40 && dug_count_ways(s) === 0 && all.every((i) => s.pl.cr_hab[i] !== HAB_BANK); k++) tick(s, 1);
   const stands = all.map((i) => [s.pl.cr_x[i], s.pl.cr_y[i]]);
   for (const [x, y] of stands) assert.ok(cheb(x, y, 6, FOOT) <= 5, 'near the foot');
   assert.equal(new Set(stands.map(([x, y]) => x + ',' + y)).size, 4, 'each on a tile of her own');

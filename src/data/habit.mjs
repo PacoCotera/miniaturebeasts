@@ -23,12 +23,14 @@ export const ROW_NAP = 5;
 export const HAB_GLOW = 1;       // a Tuikis's one habit: her tail tip lights gold (her code 1, her row ROW_GLOW)
 export const ROW_GLOW = 6;
 export const ROW_DEW = 7;        // a Peplos's one habit: she finds dew (her code 1)
-export const ROW_SUN = 8;        // a Rupar's one habit: her slats to the sun (her code 1)
-export const HAB_ROW_N = 9;
+export const ROW_SUN = 8;        // a Rupar's first habit: her slats to the sun (her code 1)
+export const HAB_BANK = 2;       // a Rupar's second habit: she digs up a bank (her code 2, her row ROW_BANK)
+export const ROW_BANK = 9;
+export const HAB_ROW_N = 10;
 export const HAB_ROW_UNTUVA = [HAB_NONE, ROW_TRUNDLE, ROW_NAP, HAB_NONE];
 export const HAB_ROW_TUIKIS = [HAB_NONE, ROW_GLOW, HAB_NONE, HAB_NONE];
 const HAB_ROW_PEPLOS = [HAB_NONE, ROW_DEW, HAB_NONE, HAB_NONE];
-const HAB_ROW_RUPAR = [HAB_NONE, ROW_SUN, HAB_NONE, HAB_NONE];
+const HAB_ROW_RUPAR = [HAB_NONE, ROW_SUN, ROW_BANK, HAB_NONE];
 // The row of habit code `hab` of a creature of kind `sp`.
 export const habit_row = (sp, hab) => (sp === SP_UNTUVA ? HAB_ROW_UNTUVA[hab] : sp === SP_TUIKIS ? HAB_ROW_TUIKIS[hab]
   : sp === SP_PEPLOS ? HAB_ROW_PEPLOS[hab] : sp === SP_RUPAR ? HAB_ROW_RUPAR[hab] : hab);
@@ -37,7 +39,7 @@ export const habit_row = (sp, hab) => (sp === SP_UNTUVA ? HAB_ROW_UNTUVA[hab] : 
 export const habit_kind = (sp) => (sp === SP_UNTUVA || sp === SP_TUIKIS || sp === SP_PEPLOS || sp === SP_RUPAR ? 1 : 0);
 // By habit row: the habit shows where she goes to a far note at dusk too (clear air), not only by day. Only the glow does: her light is
 // seen from far when the day's is not (rules/note.mjs note_place_seen).
-export const HAB_PLACE_AT_DUSK = [0, 0, 0, 0, 0, 0, 1, 0, 0];
+export const HAB_PLACE_AT_DUSK = [0, 0, 0, 0, 0, 0, 1, 0, 0, 0];
 // An Untuva's trundle for each stop of her round (0 morning, 1 midday, 2 afternoon) is a bit of her day's record (night.sleep).
 export const TRUNDLE_STOP_BIT = [1, 2, 4];
 // A Tuikis's glow is once a day: its bit of her day's record (night.sleep).
@@ -60,6 +62,9 @@ export const TELL_DRIVE_PLUS = 1;
 export const TELL_DRIVE_UNDER = 100;
 // Then four beats; after the fourth the habit has played.
 export const BEATS = 4;
+// A Rupar's bank habit: her three digs are the first three beats (the beat counted from 0), the way opens at the third, the fourth is her
+// step up.
+export const BANK_WAY_BEAT = 2;
 // The beat she turns on: the sleep habit's small circle turns her round on the first, the shake turns her to the water on the third.
 export const SLEEP_TURN_BEAT = 0;
 export const SHAKE_TURN_BEAT = 2;
@@ -140,7 +145,7 @@ export const NOTE_B_MADE = 14;   // always set: a note was made (every other par
 
 // What a habit leaves when she is watched from near, by habit code (the reference's SAMPLE): the keepsake's item, 0 for none. A plain sight
 // gives the first of these she has not yet given; the shake habit gives none.
-export const HAB_SAMPLE = [0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0];
+export const HAB_SAMPLE = [0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_CLAW];
 // The keepsake of the habit code `hab` of a creature of kind `sp`.
 export const habit_sample = (sp, hab) => HAB_SAMPLE[habit_row(sp, hab)];
 

@@ -12,7 +12,7 @@ import {
   HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_DEW, DEW_BIT, BEATS,
   SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE, TELL_WARY_PLUS, TELL_WARY_AT,
   TELL_DRIVE_PLUS, TELL_DRIVE_UNDER, TELL_RANGE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE,
-  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, habit_kind, GLOW_DAY_BIT, ROW_SUN, HAB_SUN,
+  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, habit_kind, GLOW_DAY_BIT, ROW_SUN, ROW_BANK, BANK_WAY_BEAT, HAB_SUN,
 } from '../data/habit.mjs';
 import {
   SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, ST_IDLE, ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH, MOMENT_ACT_EAT, RT_MIDDAY,
@@ -38,6 +38,7 @@ import { moment_award } from './moment.mjs';
 import { settle_stays } from './settle.mjs';
 import { stand_loika_out } from './stand.mjs';
 import { sites_rupar_sun_own } from './sites-rupar.mjs';
+import { bank_open } from './dig.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { seen_line_lift } from './seen.mjs';
@@ -171,7 +172,8 @@ function habit_end(game, i, state) {
   const pl = game_here(game);
   game_told_put(game, pl.cr_id[i], 0);
   if (habit_kind(pl.cr_sp[i]) === 1) {
-    // her day's record (night.sleep) is the stops, glow, dew or slats she began: set by trundle, glow_day_mark, dew_start, sun_tick
+    // her day's record (night.sleep) is the stops, glow, dew or slats she began: set by trundle, glow_day_mark, dew_start, sun_tick;
+    // her bank has none: the dug list says it
   } else if (pl.cr_hab[i] === HAB_SHAKE) {
     night_shake_set(game.night, pl.cr_id[i], state);
     game_cr_wet(game, i, 0);
@@ -203,6 +205,8 @@ function shake_turn(game, lv, i) {
 function habit_turn(game, lv, i, beat) {
   const pl = game_here(game);
   if (pl.cr_sp[i] === SP_PEPLOS && beat === BEATS - 1) flutter_off(game, lv, i);   // the last beat of her dew: she is up and gone
+  // her third dig opens the way (rules/dig.mjs); her fourth beat only stands her up: her day takes her up the way
+  if (habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_BANK && beat === BANK_WAY_BEAT) bank_open(game, lv, i);
   // an Untuva's beats move her (rules/creatures.mjs); a Tuikis and a Rupar stay, a Peplos's turn nothing else
   if (habit_kind(pl.cr_sp[i]) === 1) return;
   if (pl.cr_hab[i] === HAB_SLEEP && beat === SLEEP_TURN_BEAT) game_cr_face(game, i, -pl.cr_face[i]);

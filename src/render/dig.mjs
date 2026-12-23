@@ -1,9 +1,11 @@
-// What a Rupar's three digs show (the page's clock): her eat frames 1, 2 and 1 with the three soils over them (DIG_EAT, art.rupar_dig),
+// What a Rupar's bank habit shows (the page's clock): her tell (her eat frame 1, no soil) and her eat frames 1, 2 and 1 with the three
+// soils over them (DIG_EAT, art.rupar_dig),
 // and the way she dug, a ground piece (art.dug_way) laid over the plain face once her last dig has shown. Each dig is one action of hers
-// and shows for WILD_DIG_MS at least, whatever the actions: a dig that came sooner waits for the one before, and her last stays its time
+// and shows for WILD_DIG_MS at least, whatever the actions: a stage that came sooner waits for the one before, and her last stays its time
 // after she has stood up. Only one Rupar digs in a place at a time, so one set of clock values serves; the rules know nothing of it.
 import { TILE, APRON, PAWN_SIZE, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
-import { DUG_WAY, DUG_BEATS, ST_DIG, DUG_WAY_RAIN } from '../data/dug.mjs';
+import { DUG_WAY, DUG_WAY_RAIN } from '../data/dug.mjs';
+import { ROW_BANK, habit_row } from '../data/habit.mjs';
 import { FACE_ROWS } from '../data/round.mjs';
 import { WILD_DIG_MS } from '../data/effects.mjs';
 import { game_here } from '../state/game.mjs';
@@ -11,11 +13,13 @@ import { pic_of, port_blit } from './blit.mjs';
 import { wl_sprite_table } from './weather.mjs';
 
 const IDLE = 0;   // ST_IDLE of data/creatures.mjs
-export const DIG_EAT = [1, 2, 1];   // her eat frame for each of the three digs
+export const DIG_EAT = [1, 1, 2, 1];   // her eat frame for the tell (stage 0) and each of the three digs (stages 1 to 3)
+const STAGE_LAST = 3;
 const WAY_DX = -24;                 // the piece's left, from the cut's left column
 const WAY_PULL = 12;                // the pixels whoever is on the cut's rock rows is drawn toward its middle
 
-// The digger on show, in the clock's numbers: her creature number (-1 for none) and the last dig the rules showed (0 to 2) in `show`; when
+// The digger on show, in the clock's numbers: her creature number (-1 for none) and the last stage the rules showed (0 to 3) in `show`;
+// when
 // (ms) her digs began and the place and tile she dug on (the cell, then the row and the column) in `clock`.
 const show = new Int8Array([-1, 0]);
 const clock = new Int32Array(2);
@@ -34,6 +38,12 @@ function dig_begin(game, i, now) {
 
 const leave = () => { show[WHO] = -1; return -1; };
 
+// Does creature k play her bank habit now.
+const banking = (pl, k) => (habit_row(pl.cr_sp[k], pl.cr_hab[k]) === ROW_BANK ? 1 : 0);
+
+// The stage of her habit the rules are at: 0 her tell, 1 to 3 her three digs (the fourth beat keeps the last).
+const stage_of = (pl, i) => Math.max(0, Math.min(pl.cr_hab_n[i] - pl.cr_hab_tell[i] + 1, STAGE_LAST));
+
 const CELL_TILES = PLACE_MAX_W * PLACE_MAX_H;
 
 // Is a sequence of digs on show for creature i: she digs, or has dug and is not startled (the page shows it to its end where she
@@ -41,11 +51,12 @@ const CELL_TILES = PLACE_MAX_W * PLACE_MAX_H;
 function track(game, i, digging, now) {
   const pl = game_here(game);
   if (show[WHO] >= 0 && Math.floor(clock[AT] / CELL_TILES) !== game.cell) show[WHO] = -1;
-  if (digging === 1 && show[WHO] !== i && (show[WHO] < 0 || pl.cr_st[show[WHO]] !== ST_DIG)) dig_begin(game, i, now);
+  if (digging === 1 && show[WHO] !== i && (show[WHO] < 0 || banking(pl, show[WHO]) === 0)) dig_begin(game, i, now);
   return show[WHO] === i && (digging === 1 || pl.cr_st[i] === IDLE) ? 1 : 0;
 }
 
-// The dig that shows: the one the rules are at, never sooner than WILD_DIG_MS after the one before; once she stands, the last for its time.
+// The stage that shows: the one the rules are at, never sooner than WILD_DIG_MS after the one before; once she stands, the last for its
+// time.
 function shown(digging, motion, now) {
   if (motion === 0) return digging === 1 ? show[WANT] : leave();
   const elapsed = Math.max(0, now - clock[BEGAN]);
@@ -60,12 +71,13 @@ export function dig_stay(pose) {
   pose.y = (Math.floor(tile / PLACE_MAX_W) + APRON) * TILE;
 }
 
-// The dig of creature i that shows now, 0 to 2, or -1 when she shows none. `motion` 0: the rules' dig, no waiting.
+// The stage of creature i's bank habit that shows now (0 her tell, 1 to 3 her digs), or -1 when she shows none. `motion` 0: the rules'
+// stage, no waiting.
 export function dig_frame(game, i, motion, now) {
   const pl = game_here(game);
-  const digging = pl.cr_st[i] === ST_DIG ? 1 : 0;
+  const digging = banking(pl, i);
   if (track(game, i, digging, now) === 0) return show[WHO] === i ? leave() : -1;
-  if (digging === 1) show[WANT] = DUG_BEATS - pl.cr_t[i];
+  if (digging === 1) show[WANT] = stage_of(pl, i);
   return shown(digging, motion, now);
 }
 
@@ -74,9 +86,10 @@ export function dig_going() {
   return show[WHO] >= 0 ? 1 : 0;
 }
 
-// The earth of her dig `pose.dig` over her eat frame: drawn as she is (the pawn's size), turned as she is, through her light table.
+// The earth of her dig `pose.dig` (1 to 3) over her eat frame: drawn as she is (the pawn's size), turned as she is, through her light
+// table.
 export function soil_of(art, pose) {
-  return pic_of(art.creature_rupar_dig[pose.dig], PAWN_SIZE, PAWN_SIZE, pose.face < 0);
+  return pic_of(art.creature_rupar_dig[pose.dig - 1], PAWN_SIZE, PAWN_SIZE, pose.face < 0);
 }
 
 // The palette numbers the piece holds, each once.
