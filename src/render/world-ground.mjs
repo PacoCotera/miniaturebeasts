@@ -11,7 +11,7 @@ import { BAR_H, VIEW_W, VIEW_H } from '../data/walk.mjs';
 // The weather's record for this frame: made when the scene first needs it, set from the game and the clock's level.
 export function weather_light(sc) {
   if (sc.wl === undefined) sc.wl = wl_new(sc.light.tables);
-  wl_set(sc.wl, sc.game, sc.light.level);
+  wl_set(sc.wl, sc.game, sc.light.level, sc.wart);
   return sc.wl;
 }
 
