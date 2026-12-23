@@ -228,7 +228,7 @@ function at_midday(s, part = PART_MIDDAY) {
   s.pl.cr_go_tile[s.i] = STONES_Y * TILE_KEY + STONES_X + 1;
 }
 
-test('her gap: the rocks stand beside her spot as soon as she is named, on rock ground only, and nobody walks through', () => {
+test('her gap: the rocks stand beside her spot from the first, named or not, on rock ground only, and nobody walks through', () => {
   const s = dig_scene();
   dig_spots_make(s.g, s.lv);
   const k = s.i;   // her place in the creature list
@@ -248,7 +248,7 @@ test('her gap: the rocks stand beside her spot as soon as she is named, on rock 
   assert.equal(meadow.lv.dgap_n, 0, 'on a meadow she keeps no gap');
   const unnamed = dig_scene(0);
   dig_spots_make(unnamed.g, unnamed.lv);
-  assert.equal(unnamed.lv.dgap_n, 0, 'an unnamed one keeps none');
+  assert.equal(unnamed.lv.dgap_n, 1, 'an unnamed one has her rocks too: she is named at first sight, after the turn');
 });
 
 test('no gap where the tile she would face is a bush or the place has a one-tile way through it', () => {

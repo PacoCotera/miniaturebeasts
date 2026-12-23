@@ -130,10 +130,10 @@ export function free_around(game, lv, x, y) {
   return -1;
 }
 
-// ---------- a named Tuikis's gap among the stones (data/dig-spot.mjs; her dig is rules/glow.mjs dig_start) ----------
+// ---------- a Tuikis's gap among the stones (data/dig-spot.mjs; her dig is rules/glow.mjs dig_start) ----------
 // In a place of rock ground, where her stones stand (rules/sites.mjs stones_site), one spot of the ground nearest them, and a tile
 // beside it that she faces, where two rocks stand. The spot, the side and the rocks are drawn from the realm's seed, her id and the
-// place; nothing is saved. The rocks stand before her dig begins and after it, as long as she is named and in the place; the tile
+// place; nothing is saved. The rocks stand from the moment the place is seen, named or not (she is named at first sight, after the turn), and after her dig; the tile
 // they stand on is rock underfoot (the level's gaps: level_walks says no). A gap is made only where the ground is rock, her spot and
 // the tile she faces are plain ground inside the place's ring (no bush, no stone or cup), and the tile she faces is no way through
 // (a passage of one tile that the rocks would shut).
@@ -186,11 +186,11 @@ function gap_held(lv, x, y) {
   return 0;
 }
 
-// The gap of creature i into the level when she keeps one: a named Tuikis whose stones are in the place.
+// The gap of creature i into the level when she keeps one: a Tuikis whose stones are in the place (her dig asks that she be named).
 function gap_make(game, lv, i) {
   const place = game_here(game);
   const id = place.cr_id[i];
-  if (habit_row(place.cr_sp[i], HAB_DIG) !== ROW_DIG || id >= ID_MAX || game.night.named[id] === 0) return;   // a named Tuikis
+  if (habit_row(place.cr_sp[i], HAB_DIG) !== ROW_DIG || id >= ID_MAX) return;   // a Tuikis
   const stones = stones_site(lv, id, PLACE_STONES, 0);
   const at = stones < 0 ? -1 : gap_spot(lv, lv.cw.sites.x[stones], lv.cw.sites.y[stones]);
   const x = at % lv.grid.width, y = (at / lv.grid.width) | 0;
@@ -205,7 +205,7 @@ function gap_make(game, lv, i) {
   lv.dgap_n = k + 1;
 }
 
-// The gaps of the place's named Tuikis, made again: the lists and the tiles of the rocks. Called each action and when she arrives. None
+// The gaps of the place's Tuikis, made again: the lists and the tiles of the rocks. Called each action and when she arrives. None
 // on any ground but rock (a cave and a meadow have none).
 export function dig_spots_make(game, lv) {
   lv.dgap_n = 0;
