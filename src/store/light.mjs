@@ -16,7 +16,7 @@ export function light_load(bytes) {
   const tables = {};
   for (let i = 0; i < LIGHT_TABLE_NAMES.length; i++) tables[LIGHT_TABLE_NAMES[i]] = pack_table_of(pack, i, 256);
   if (Object.values(tables).includes(null)) { out.err = PACK_ERR_PICTURE; return out; }
-  tables.storm = Uint8Array.from(tables.storm);   // the pack's own bytes stay as made; the storm by day takes art's steps (data/weather.mjs)
+  // the storm by day takes art's steps (data/weather.mjs), set on the table as read: the same numbers each time
   for (let i = 0; i < STORM_DAY_STEPS.length; i += 2) tables.storm[STORM_DAY_STEPS[i]] = STORM_DAY_STEPS[i + 1];
   out.tables = tables;
   out.veil_cover = pack_table(pack, LIGHT_ENTRY_VEIL_COVER);

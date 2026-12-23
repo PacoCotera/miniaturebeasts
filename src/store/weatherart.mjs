@@ -27,9 +27,8 @@ export function weatherart_load(bytes) {
   }
   out.fog_dusk = pack_table_of(pack, WEATHER_ENTRY_FOG_DUSK, 256);
   out.fog_night = pack_table_of(pack, WEATHER_ENTRY_FOG_NIGHT, 256);
-  const storm_dusk = pack_table_of(pack, WEATHER_ENTRY_STORM_DUSK, 256);
-  if (storm_dusk !== null) {   // art's whole table, the deep sea's answers on it
-    out.storm_dusk = Uint8Array.from(storm_dusk);
+  out.storm_dusk = pack_table_of(pack, WEATHER_ENTRY_STORM_DUSK, 256);
+  if (out.storm_dusk !== null) {   // art's whole table, the deep sea's answers set on it as read
     for (let i = 0; i < STORM_DUSK_SEA.length; i += 2) out.storm_dusk[STORM_DUSK_SEA[i]] = STORM_DUSK_SEA[i + 1];
   }
   const pictures = [out.rain, out.bolt_yellow, out.bolt_cream, out.fog_mark];

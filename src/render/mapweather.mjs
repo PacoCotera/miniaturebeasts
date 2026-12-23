@@ -59,7 +59,10 @@ function place_shade(view, storm, win, col, row) {
   const x = win.x + (col - win.col) * width;
   const y = win.y + (row - win.row) * height;
   for (let j = Math.max(0, y); j < Math.min(VIEW_H, y + height); j++) {
-    for (let i = Math.max(0, x); i < Math.min(VIEW_W, x + width); i++) { const at = j * VIEW_W + i; if (view[at] !== KEEP_STONE) view[at] = storm[view[at]]; }
+    for (let i = Math.max(0, x); i < Math.min(VIEW_W, x + width); i++) {
+      const at = j * VIEW_W + i;
+      if (view[at] !== KEEP_STONE) view[at] = storm[view[at]];
+    }
   }
 }
 

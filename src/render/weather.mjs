@@ -7,7 +7,8 @@
 import { VIEW_W, VIEW_H, TILE, APRON, BAYER4 } from '../data/walk.mjs';
 import { LEVEL_NIGHT, LEVEL_DUSK } from '../data/day.mjs';
 import {
-  STORM_DAY_SEA_OUT, STORM_DUSK_SEA_OUT, BAND_W, WD_BAND_X, STRIKE_OUTLINE_W, STRIKE_BLINK_MS, COLOUR_YELLOW, COLOUR_WHITE, PSTRIKE_BOLT_MS, PSTRIKE_LEGS, PSTRIKE_LEG,
+  STORM_DAY_SEA_OUT, STORM_DUSK_SEA_OUT, BAND_W, WD_BAND_X,
+  STRIKE_OUTLINE_W, STRIKE_BLINK_MS, COLOUR_YELLOW, COLOUR_WHITE, PSTRIKE_BOLT_MS, PSTRIKE_LEGS, PSTRIKE_LEG,
   PSTRIKE_SWING, PSTRIKE_START, PSTRIKE_THICK, PSTRIKE_RING, PSTRIKE_GROW_MS, PSTRIKE_STILL,
 } from '../data/weather.mjs';
 import { COLOUR_CREAM } from '../data/hold.mjs';
@@ -30,11 +31,11 @@ const KEEP_EXTRA = 3;       // a puff keeps off the explorer by (sight + 1.5) ti
 
 // The record: the tables it reads (the light's), the veil's tables over the storm and fog tables, and what this frame needs of the weather.
 export function wl_new(tables) {
-  const veil_storm = veil_made(tables.dark, tables.storm, STORM_DAY_SEA_OUT);
+  const veil_storm = veil_made(tables.dark, tables.storm, STORM_DAY_SEA_OUT, new Uint8Array(256));
   return {
     storm: tables.storm, fog: tables.fog, veil_storm: veil_storm,
-    storm_day: tables.storm, veil_day: veil_storm,
-    tables_dark: tables.dark, storm_dusk: null, veil_dusk: new Uint8Array(256),   // the dusk's own, made once from the weather art's table (storm_pick)
+    storm_day: tables.storm, dark: tables.dark,
+    veil_dusk: 0,     // 1 while veil_storm is made over the dusk's table (storm_pick), 0 over the day's
     fog_day: tables.fog,
     fog_step: 0,      // 0 by day, 1 at dusk, 2 at night: the bank's table (weather art) and the puff's number go by it
     overcast: 0,      // 1 when the whole place takes the storm table (the band covers its column, by day or dusk)
@@ -47,7 +48,7 @@ export function wl_new(tables) {
 }
 
 // What a number looks like under the storm out of his sight: the dark table over the storm's, then the water's own answers (steps).
-function veil_made(dark, storm, steps, into = new Uint8Array(256)) {
+function veil_made(dark, storm, steps, into) {
   for (let colour = 0; colour < 256; colour++) into[colour] = dark[storm[colour]];
   for (let i = 0; i < steps.length; i += 2) into[steps[i]] = steps[i + 1];
   return into;
@@ -130,15 +131,13 @@ export function wl_set(wl, game, level, art) {
 }
 
 // The table the storm draws through by the light: at dusk the weather art's own whole table (the day's is never right for it), else the
-// light pack's, and the veil's over it (the dark table over it; the dusk's is made when the art first comes).
+// light pack's, and the veil's over it (the one table, made again only when the light turns between the two).
 function storm_pick(wl, level, art) {
   const dusk = level === LEVEL_DUSK && art !== null;
-  if (dusk && wl.storm_dusk !== art.storm_dusk) {
-    wl.storm_dusk = art.storm_dusk;
-    veil_made(wl.tables_dark, art.storm_dusk, STORM_DUSK_SEA_OUT, wl.veil_dusk);
-  }
-  wl.storm = dusk ? wl.storm_dusk : wl.storm_day;
-  wl.veil_storm = dusk ? wl.veil_dusk : wl.veil_day;
+  wl.storm = dusk ? art.storm_dusk : wl.storm_day;
+  const now = dusk ? 1 : 0;
+  if (wl.veil_dusk !== now) veil_made(wl.dark, wl.storm, dusk ? STORM_DUSK_SEA_OUT : STORM_DAY_SEA_OUT, wl.veil_storm);
+  wl.veil_dusk = now;
 }
 
 // The fog bank's table and its puff's number by the light: the day's, the dusk's or the night's (the weather art's, once it is loaded).

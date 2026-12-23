@@ -68,7 +68,7 @@ const place_at = (i, j) => ({ x: 45 + i * 72, y: 56 + j * 84, w: 72, h: 84 });
 
 const under = (colour) => (colour === 180 ? 180 : STORM[colour]);   // the path's number is the one the map's storm leaves be
 
-test('a told place in a column the band covers goes through the storm table (but for the path\'s 180), pixel by pixel; the others stay as the land drew them', () => {
+test('a told place under the band goes through the storm table but for the path\'s 180; the others stay as the land drew them', () => {
   const g = game_at(FLAG);
   const plain = draw(g, MAP_SIZE_REACH);
   const stormy = draw(g, MAP_SIZE_REACH, { on: 1, west: 7, dir: 1, heading: 0 });   // columns 7 to 9

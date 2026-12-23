@@ -175,15 +175,16 @@ test('the world draws the bolt before the weather that falls over it', () => {
   assert.ok(own.indexOf('strike_outlines_draw(port.pixels') < own.indexOf('strike_bolts_draw(port.pixels'));
 });
 
-test('the storm has its own table at dusk, and by day the tufts stay green', () => {
+test('the storm has its own table at dusk, and by day the tufts stay green; the veil under it turns with the light', () => {
   const g = game();
   const wl = wl_new(tables);
   wl_set(wl, g, 0, art);
   assert.equal(wl.storm, tables.storm);
   assert.equal(wl.storm[133], 193);
+  assert.equal(wl.veil_storm[122], 151);
   wl_set(wl, g, LEVEL_DUSK, art);
   assert.equal(wl.storm, art.storm_dusk);
   assert.equal(wl.veil_storm[122], 148);
-  assert.equal(art.storm_dusk[122], 151);
-  assert.notEqual(wl.veil_storm, wl_new(tables).veil_storm);
+  wl_set(wl, g, 0, art);
+  assert.equal(wl.veil_storm[122], 151);
 });

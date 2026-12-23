@@ -104,7 +104,7 @@ test('the explorer at dusk goes through the dark table by the nearest colour of 
   assert.equal(light_hero(L, pal), t);
 });
 
-test('out of his sight the warm stony ground keeps its warmth by day: its own steps in the veil, the dusk and the night as they were', () => {
+test('out of his sight the stony ground keeps its warmth by day: its steps in the veil; dusk and night as they were', () => {
   const loaded = light_load(pack('light'));
   const L = light_new(loaded.tables);
   const dark = loaded.tables.dark;
