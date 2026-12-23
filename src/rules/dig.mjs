@@ -9,7 +9,7 @@
 // fourth beat is her step up. A flight before the third leaves nothing dug; she may try again. A site already dug is not dug again.
 // Writes only through state/ (dug_add, game_emit, game_cr_go).
 import { DUG_HOLE, DUG_WAY, DUG_DONE, DUG_PLACE_HOLES, DUG_WAIT } from '../data/dug.mjs';
-import { HAB_NONE, HAB_BANK } from '../data/habit.mjs';
+import { HAB_NONE, HAB_BANK, ROW_BANK, BANK_WAY_BEAT, habit_row } from '../data/habit.mjs';
 import { FACE_ROWS } from '../data/round.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { EV_DUG } from '../data/codes.mjs';
@@ -83,19 +83,26 @@ function lower_at_foot(game, level, i) {
   return 0;
 }
 
-// Is Rupar i's habit of digging up a bank due now (`afternoon` the part of day, `raining` the weather): her kind digs, it is the afternoon
-// and not raining, she is idle at the foot of her own bank a moment after she came (DUG_WAIT), nobody in the place is digging, no named
-// Rupar with a lower id waits at the same foot, and that site is not dug today (the caller sees she is named). Leaves her bank in SITE.
-export function bank_due(game, level, i, afternoon, raining) {
+// Is Rupar i in a way to begin her bank habit (`afternoon` the part of day, `raining` the weather): her kind digs, it is the afternoon
+// and not raining, she is named and idle a moment after she came (DUG_WAIT), and nobody in the place is digging.
+function bank_ready(game, i, afternoon, raining) {
   const place = game_here(game);
   if (afternoon === 0 || raining === 1 || digs(game, i) === 0 || place.cr_st[i] !== IDLE || place.cr_hab[i] !== HAB_NONE) return 0;
-  if (game.acts % DUG_WAIT !== 0 || digging_here(game) === 1) return 0;
-  if (at_bank_foot(game, level, i, SITE) === 0 || lower_at_foot(game, level, i) === 1) return 0;
+  return game.acts % DUG_WAIT !== 0 || game.night.named[place.cr_id[i]] === 0 || digging_here(game) === 1 ? 0 : 1;
+}
+
+// Is Rupar i's habit of digging up a bank due now: she is ready (bank_ready), at the foot of her own bank, no named Rupar with a lower
+// id waits at the same foot, and that site is not dug today. Leaves her bank in SITE.
+export function bank_due(game, level, i, afternoon, raining) {
+  if (bank_ready(game, i, afternoon, raining) === 0 || at_bank_foot(game, level, i, SITE) === 0) return 0;
+  if (lower_at_foot(game, level, i) === 1) return 0;
   const open = dug_at(game.dug, DUG_WAY, game.cell, SITE.x[0], SITE.y[0]) >= 0;
   return open || dug_at(game.dug, DUG_DONE, game.cell, SITE.x[0], SITE.y[0]) >= 0 ? 0 : 1;
 }
 
-// The third beat of her habit: the way opens, if she still stands at the foot of her bank.
-export function bank_open(game, level, i) {
+// A beat of her habit: the third opens the way, if she still stands at the foot of her bank.
+export function bank_open(game, level, i, beat) {
+  const place = game_here(game);
+  if (habit_row(place.cr_sp[i], place.cr_hab[i]) !== ROW_BANK || beat !== BANK_WAY_BEAT) return;
   if (at_bank_foot(game, level, i, SITE) === 1) open_way(game, level, SITE.x[0], SITE.y[0]);
 }

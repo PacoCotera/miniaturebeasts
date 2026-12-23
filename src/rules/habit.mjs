@@ -12,7 +12,7 @@ import {
   HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_DEW, DEW_BIT, BEATS,
   SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE, TELL_WARY_PLUS, TELL_WARY_AT,
   TELL_DRIVE_PLUS, TELL_DRIVE_UNDER, TELL_RANGE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE,
-  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, habit_kind, GLOW_DAY_BIT, ROW_SUN, ROW_BANK, BANK_WAY_BEAT, HAB_SUN,
+  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, habit_kind, GLOW_DAY_BIT, ROW_SUN, HAB_SUN,
 } from '../data/habit.mjs';
 import {
   SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, ST_IDLE, ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH, MOMENT_ACT_EAT, RT_MIDDAY,
@@ -206,7 +206,7 @@ function habit_turn(game, lv, i, beat) {
   const pl = game_here(game);
   if (pl.cr_sp[i] === SP_PEPLOS && beat === BEATS - 1) flutter_off(game, lv, i);   // the last beat of her dew: she is up and gone
   // her third dig opens the way (rules/dig.mjs); her fourth beat only stands her up: her day takes her up the way
-  if (habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_BANK && beat === BANK_WAY_BEAT) bank_open(game, lv, i);
+  bank_open(game, lv, i, beat);
   // an Untuva's beats move her (rules/creatures.mjs); a Tuikis and a Rupar stay, a Peplos's turn nothing else
   if (habit_kind(pl.cr_sp[i]) === 1) return;
   if (pl.cr_hab[i] === HAB_SLEEP && beat === SLEEP_TURN_BEAT) game_cr_face(game, i, -pl.cr_face[i]);

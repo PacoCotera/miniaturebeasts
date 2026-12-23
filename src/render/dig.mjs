@@ -56,7 +56,7 @@ function track(game, i, digging, now) {
 }
 
 // The stage that shows: the one the rules are at, never sooner than WILD_DIG_MS after the one before; once she stands up, the last one
-// stays for its time.
+// stays on show for its own time.
 function shown(digging, motion, now) {
   if (motion === 0) return digging === 1 ? show[WANT] : leave();
   const elapsed = Math.max(0, now - clock[BEGAN]);
