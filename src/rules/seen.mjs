@@ -185,20 +185,25 @@ export function seen_next_door(game, lv, x, y) {
   return (game.place[beside].seen[ny] >>> nx) & 1;
 }
 
-// A step face of column x as the picture reads its veil: the run of rock tiles from row `top` down, under a raised lip, with ground
-// below it. The whole run is under the veil only when both the lip tile above it and the ground tile at its foot are; else it is shown. far is the
-// fill of seen_far_fill (mw numbers a row, EDGE_M tiles round the place). Returns the first row after the run.
-function face_run_fill(game, lv, far, x, top) {
+// The rock rows of a wall as the picture reads their veil: each column's run of rock tiles under a raised lip, with ground below it, shares
+// one answer, under the veil only when both the lip tile above the run and the ground tile at its foot are. far is the fill of
+// seen_far_fill (mw numbers a row, EDGE_M tiles round the place). A dug way is cut in the wall, so it stands in it too.
+function seen_walls_fill(game, lv, far) {
   const grid = lv.grid;
   const mw = grid.width + 2 * EDGE_M;
-  let end = top;
-  while (end < grid.height && grid.tiles[end * grid.width + x] === T_ROCK) end++;
-  const lip = top - 1;
-  const lip_ok = lip >= 0 && grid.raised[lip * grid.width + x] === 1 && grid.tiles[lip * grid.width + x] !== T_ROCK;
-  if (!lip_ok || end >= grid.height) return end;
-  const veiled = seen_is_seen(game, lv, x, lip) === 0 && seen_is_seen(game, lv, x, end) === 0 ? 1 : 0;
-  for (let y = top; y < end; y++) far[(y + EDGE_M) * mw + x + EDGE_M] = veiled;
-  return end;
+  for (let x = 0; x < grid.width; x++) {
+    for (let top = 1; top < grid.height; top++) {
+      if (grid.tiles[top * grid.width + x] !== T_ROCK) continue;
+      let end = top;
+      while (end < grid.height && grid.tiles[end * grid.width + x] === T_ROCK) end++;
+      const lip = (top - 1) * grid.width + x;
+      if (grid.raised[lip] === 1 && grid.tiles[lip] !== T_ROCK && end < grid.height) {
+        const veiled = seen_is_seen(game, lv, x, top - 1) === 0 && seen_is_seen(game, lv, x, end) === 0 ? 1 : 0;
+        for (let y = top; y < end; y++) far[(y + EDGE_M) * mw + x + EDGE_M] = veiled;
+      }
+      top = end;
+    }
+  }
 }
 
 // The veil as the picture reads it: 1 where a tile is under the veil, over the place and EDGE_M tiles round it (off the place it is lifted
@@ -214,12 +219,7 @@ export function seen_far_fill(game, lv, far) {
       far[y * mw + x] = (off ? seen_next_door(game, lv, tx, ty) : seen_is_seen(game, lv, tx, ty)) ^ 1;
     }
   }
-  // a wall's rock rows share one answer by column (a dug way is cut in the wall, so it stands in it too)
-  for (let x = 0; x < lv.grid.width; x++) {
-    for (let y = 1; y < lv.grid.height; y++) {
-      if (lv.grid.tiles[y * lv.grid.width + x] === T_ROCK) y = face_run_fill(game, lv, far, x, y);
-    }
-  }
+  seen_walls_fill(game, lv, far);
 }
 
 // The place is explored once EXPLORED_PERCENT of its walkable ground is seen. Checked after every lift; once set it stays.
