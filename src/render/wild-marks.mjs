@@ -93,8 +93,8 @@ function nearest_settling(game, pl) {
   let best = -1;
   let best_d = Infinity;
   for (let k = 0; k < pl.cr_n; k++) {
-    const d = Math.max(Math.abs(pl.cr_x[k] - game.x), Math.abs(pl.cr_y[k] - game.y));
-    if (d < best_d && settling(game, pl, k)) { best_d = d; best = k; }
+    const away = Math.max(Math.abs(pl.cr_x[k] - game.x), Math.abs(pl.cr_y[k] - game.y));
+    if (away < best_d && settling(game, pl, k)) { best_d = away; best = k; }
   }
   return best;
 }
@@ -107,17 +107,21 @@ function pips_holder(sc, pl) {
   return named >= 0 && named < pl.cr_n && settling(sc.game, pl, named) ? named : nearest_settling(sc.game, pl);
 }
 
-function bubbles_draw(port, sc, i, x, y) {
+// Her bubble over her picture (a gazing Wickle's steps aside), or the fruit bubble at her mouth.
+function bubble_draw(port, sc, i, x, y) {
   const pl = game_here(sc.game);
   const bubble = bubble_of(sc.game, pl, i);
-  const gazing = bubble === BUBBLE_SETTLE && gaze_frame_of(pl, i) >= 0;
-  if (bubble !== NO_BUBBLE && !gazing) {
-    const pic = sc.marks.bubble[bubble];
-    const fruit = bubble === BUBBLE_FRUIT && has_mouth(pl.cr_sp[i]);
-    const lift = Number(bubble === BUBBLE_NOTICE) * NOTICE_LIFT[pl.cr_sp[i]];
-    const at = fruit ? mouth_at(pl, i, pic, x, y) : { x: x + BUBBLE_DX, y: y + BUBBLE_DY - lift };
-    glint_blit(port, pic, at.x, at.y, null);
-  }
+  if (bubble === NO_BUBBLE || (bubble === BUBBLE_SETTLE && gaze_frame_of(pl, i) >= 0)) return;
+  const pic = sc.marks.bubble[bubble];
+  const fruit = bubble === BUBBLE_FRUIT && has_mouth(pl.cr_sp[i]);
+  const lift = Number(bubble === BUBBLE_NOTICE) * NOTICE_LIFT[pl.cr_sp[i]];
+  const at = fruit ? mouth_at(pl, i, pic, x, y) : { x: x + BUBBLE_DX, y: y + BUBBLE_DY - lift };
+  glint_blit(port, pic, at.x, at.y, null);
+}
+
+function bubbles_draw(port, sc, i, x, y) {
+  const pl = game_here(sc.game);
+  bubble_draw(port, sc, i, x, y);
   if (pips_holder(sc, pl) === i) {
     const lit = Math.min(PIPS, Math.floor(pl.cr_calm[i] / CALM_PER_PIP));
     for (let k = 0; k < PIPS; k++) {
