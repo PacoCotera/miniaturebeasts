@@ -1,4 +1,4 @@
-// Unit tests of when a wild Loika is drawn curled (wild_curled in rules/creatures.mjs): asleep at her bed with her ease at 0, and no other kind.
+// Unit tests of when a wild Loika is drawn curled (wild_curled, rules/creatures.mjs): asleep at her bed, ease 0, and no other kind.
 // Run: node --test src/rules/wild-curled.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';

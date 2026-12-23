@@ -347,8 +347,7 @@ function round_walk(game, level, i, slot) {
 function places_walking(game, i) {
   const place = game_here(game);
   const target = place.cr_go_tile[i];
-  const routine = (SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) !== 0;
-  if ((!routine && round_places_open(game, i) === 0) || place.cr_go_part[i] < 0 || target < 0) return 0;
+  if (((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0 && !round_places_open(game, i)) || place.cr_go_part[i] < 0 || target < 0) return 0;
   return place.cr_x[i] !== target % TILE_KEY || place.cr_y[i] !== ((target / TILE_KEY) | 0) ? 1 : 0;
 }
 
