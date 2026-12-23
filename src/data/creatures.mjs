@@ -208,6 +208,9 @@ export const SETTLE_NEAR = 3;
 export const SETTLE_HOLE_REACH = 2;
 export const SETTLE_STAYS_AT = 2;
 export const SETTLE_GLOW_AT = 8;
+// A quiet count stops at this: nothing asks for more than SETTLE_GLOW_AT, and the save keeps it in four bits. A count that went on past
+// 255 would wrap in its byte and the creature would start over.
+export const CALM_MAX = 15;
 export const WARM_STONE_REACH = 1;
 export const WARM_WALK_NEAR = 3;
 export const WARM_GLOW_AT = 3;

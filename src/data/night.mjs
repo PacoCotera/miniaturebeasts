@@ -13,6 +13,8 @@ export const ID_MAX = REALM_ID_N;
 // The table of what a creature did (state/moment.mjs) has a place for each of the realm's ids, then one for each visitor by its realm id.
 export const VISITOR_ID_BASE = 1000000;
 export const MOMENT_ID_N = 2 * REALM_ID_N;
+// The save keeps those acts two bits an id (the act bits are 1 and 2), four ids to a byte.
+export const MOMENT_ACTS_BYTES = (MOMENT_ID_N + 3) >> 2;
 export const READ_MAX = 24;     // prints read in one day (the haunt's tile and the Loika), as many as the day's record keeps
 export const FED_MAX = 12;      // Loikas fed in one day, in the order they were fed
 // Creatures named so far, in the order they were met. A creature is named once, so the table of the realm's ids is the most there can be: a
