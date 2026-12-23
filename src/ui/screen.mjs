@@ -359,8 +359,8 @@ export function message_cassette_show(lines, foot, band, rare) {
 }
 
 // Stands the box at its place, 8 px above the bottom line or at the view's top (under the goal band) when the explorer's tile would reach
-// it, and keeps the rect for what has to clear it. Returns the box's x. her: the foot of the creature the line is about, or -1: the low place
-// is kept only if her foot is above it, the high place only if she stands below it; if no place is clear of both, she comes first.
+// it, and keeps the rect for what has to clear it. Returns the box's x. her: the foot of the creature the line is about, or -1: the low
+// place is kept only if her foot is above it, the high only if she stands below it; if no place is clear of both, she comes first.
 function message_box_put(width, height, foot, band, her = -1) {
   cassette_card_park(ui.cassette);   // a cassette's card puts its parts again after this
   const low = SCREEN_H - LINE_H - height - MSG_EDGE;
@@ -379,8 +379,8 @@ function message_box_put(width, height, foot, band, her = -1) {
 }
 
 // Says what the status record (rules/status.mjs) holds, in the goal band, the bottom line and the message box. land: the place's word,
-// lower case. foot: the screen y of the foot of the explorer's tile, or a -1 when he is not in a place. her: see message_show. goal_on: 0 while a menu or the peek
-// covers the view. (The top bar is ui/daystrip.mjs's.)
+// lower case. foot: the screen y of the foot of the explorer's tile, or -1 when he is not in a place. her: see message_show.
+// goal_on: 0 while a menu or the peek covers the view. (The top bar is ui/daystrip.mjs's.)
 export function screen_show(st, land, foot, goal_on, her = -1) {
   daystrip_show(st);
   partner_bar_show(st, ui.pt_name);

@@ -139,7 +139,8 @@ function world_redraw() {
   if (play.game.phase !== PHASE_PLACE || over === SCREEN_MAP) {
     map_draw(view.pixels, loaded, play.game, map_ask(play.game, fx_map_look(platform_now(), 1 - platform_reduced_motion())));
   } else place_redraw();
-  screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(play, status), boxes_up(over) === 1 || over === SCREEN_MAP ? 0 : 1, pawn_her(play, status));
+  const goal_on = boxes_up(over) === 1 || over === SCREEN_MAP ? 0 : 1;
+  screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(play, status), goal_on, pawn_her(play, status));
   if (over === SCREEN_MAP) {
     map_line_show();
     map_card_show(loaded, play.game, map_finding() >= 0 ? way_to_cell(play.game, play.game.her.seen_cell[map_finding()]) : 0);

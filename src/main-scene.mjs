@@ -92,20 +92,26 @@ function faced_row(game) {
 // stands the box keeps that choice, so it does not jump when she walks on.
 const faced = { kind: -1, line_a: 0, line_b: 0, at_x: -1, at_y: -1, dir: -1, row: -1, her: -1 };
 
-// The row (the tile's y) of the one creature the line is about, found from the line's own numbers (never her name), or -1: she is not in
-// this place, is hiding, or the line is not about one creature. A tell says her id; a note, a beat said and an ease said say it; a habit's
-// beat says the habit's row, which is the one playing by her.
+// The id of the one creature a line is about, found from the line's own numbers (never her name), or -1: a tell, a note, a beat said and
+// an ease said carry it. A habit's beat does not: it carries the habit's row (see habit_row_of).
+function line_id(st) {
+  if (st.msg_kind === MSG_HAB_TELL) return (st.msg_a >> 3) - 1;
+  return st.msg_kind === MSG_HAB_NOTE || st.msg_kind === MSG_BEAT_SAY || st.msg_kind === MSG_EASE_SAY ? st.msg_a : -1;
+}
+
+// Is the habit playing by creature `i` the row a habit's beat names.
+function habit_row_of(pl, i, row) {
+  return pl.cr_hab[i] !== HAB_NONE && habit_row(pl.cr_sp[i], pl.cr_hab[i]) === row;
+}
+
+// The row (the tile's y) of the one creature the line is about, or -1: she is not in this place, is hiding, or the line is not about one.
 function line_row(game, st) {
-  const kind = st.msg_kind;
-  let id = -1;
-  if (kind === MSG_HAB_TELL) id = (st.msg_a >> 3) - 1;
-  else if (kind === MSG_HAB_NOTE || kind === MSG_BEAT_SAY || kind === MSG_EASE_SAY) id = st.msg_a;
-  else if (kind !== MSG_HAB_BEAT) return -1;
+  const id = line_id(st);
+  const beat = st.msg_kind === MSG_HAB_BEAT;
+  if (id < 0 && !beat) return -1;
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
-    if (pl.cr_hide[i]) continue;
-    const hers = kind === MSG_HAB_BEAT ? pl.cr_hab[i] !== HAB_NONE && habit_row(pl.cr_sp[i], pl.cr_hab[i]) === st.msg_b : pl.cr_id[i] === id;
-    if (hers) return pl.cr_y[i];
+    if (!pl.cr_hide[i] && (beat ? habit_row_of(pl, i, st.msg_b) : pl.cr_id[i] === id)) return pl.cr_y[i];
   }
   return -1;
 }
