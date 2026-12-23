@@ -20,7 +20,7 @@ import { land_layout, land_grid } from '../src/land/layout.mjs';
 import { land_fits } from '../src/land/layout-fit.mjs';
 import { MW, MH } from '../src/land/realm-k.mjs';
 import { CW, CH } from '../src/land/levels-k.mjs';
-import { HOME_SLOT, region_index } from './land-slot.mjs';
+import { HOME_SLOT, region_index, slot_biome_word } from './land-slot.mjs';
 
 const ROOT = new URL('../', import.meta.url).pathname;
 export const REF_COMMIT = 'f901589';
@@ -57,10 +57,17 @@ export function homeCell(env, seed) {
   return env.E.C.W.regions[region_index(HOME_SLOT)].spawns[0];
 }
 
+const fells_of = new Map();   // seed:slot -> whether the land is of the fells (the Cliffs), asked once a land
+function in_fells(seed, slot) {
+  const key = seed + ':' + slot;
+  if (!fells_of.has(key)) fells_of.set(key, slot_biome_word(seed, slot) === 'fells');
+  return fells_of.get(key);
+}
+
 // What land_layout asks of a cell of a region: the region's own land, its spawn cells (the first `nsp` of the list:
 // the rest is padding), its gate and deep cells.
-function layoutOf(region, cell, seed) {
-  return { key: String(cell), cell, land: region.land[cell], spawns: region.spawns.subarray(0, region.nsp), gate: region.gate, deep
+function layoutOf(region, cell, seed, cliffs) {
+  return { cliffs, key: String(cell), cell, land: region.land[cell], spawns: region.spawns.subarray(0, region.nsp), gate: region.gate, deep
     : region.deep, seed, shut: 0 };
 }
 
@@ -109,7 +116,7 @@ export function bakePlace(env, seed, cell, slot = HOME_SLOT) {
   const ir = land_ir_words(land_ir(ctx, slot_x, slot_y, BIOME_V, env.O));
   const place = land_bake(ir, env.rules);
   const read = land_ir_read(ir, place);
-  const layout_in = layoutOf(ctx.W.regions[region_index(slot)], cell, seed);
+  const layout_in = layoutOf(ctx.W.regions[region_index(slot)], cell, seed, in_fells(seed, slot));
   const raised = new Uint8Array(CW * CH);
   land_raised_grid(ctx, slot_x, slot_y, raised);
   const grid = gridOf(land_layout(place, read, env.lay, layout_in), raised, land_fits(place, read, env.lay, layout_in));
