@@ -6,8 +6,7 @@ import { scene, wild } from './wild-scene.test.mjs';
 import {
   moment_award, moment_taken, moment_shed_allowed, moment_shed, moment_finish, moment_nap_start, moment_nap_act,
 } from './moment.mjs';
-import { ST_IDLE, ST_FULL, NAP_T, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE } from '../data/creatures.mjs';
-import { game_cr_taken } from '../state/creature-turn.mjs';
+import { ST_IDLE, ST_FULL, ST_GLOW, NAP_T, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE } from '../data/creatures.mjs';
 
 import { MSG_MEAL_ATE, MSG_SETTLED } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN } from '../data/day.mjs';
@@ -95,13 +94,17 @@ test('a full creature of a kind with no nap sheds a tuft and is idle; any other 
   assert.equal(play.pl.piece.tuft_n, 1);
 });
 
-test('the Wickle\'s settle pays its one Data once, is taken for the place, and does not bond her', () => {
+test('a herd of Wickles that glow on one action pays its one Data once, takes the place, and bonds none of them', () => {
   const play = listed(WICKLE);
+  const herd = [play.i, wild(play, { id: 41, sp: WICKLE, x: 7, y: 4 }), wild(play, { id: 42, sp: WICKLE, x: 8, y: 4 })];
   assert.equal(moment_taken(play.pl, play.i), 0);
-  assert.equal(moment_award(play.g, play.i, MOMENT_ACT_SETTLE), 1);
+  for (const i of herd) {
+    play.pl.cr_st[i] = ST_GLOW;
+    assert.equal(moment_finish(play.g, play.lv, i), 1);
+    assert.equal(play.pl.cr_st[i], ST_IDLE);
+  }
   assert.equal(play.g.hold.mat[MAT_D], 1);
-  assert.equal(moment_award(play.g, play.i, MOMENT_ACT_SETTLE), 0);
-  game_cr_taken(play.g, WICKLE);
+  assert.equal(play.g.moments, 3, 'each still settles');
   assert.equal(moment_taken(play.pl, play.i), 1);
   assert.equal(play.g.night.fed_n, 0);
 });
