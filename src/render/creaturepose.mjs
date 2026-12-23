@@ -75,6 +75,15 @@ function sole_line(pixels, size) {
 // that fall below the line her soles stand on out of the grass are not, she sinks into it. All of them for the others.
 export const sunk_height = (pixels, size, lean) => (lean.sink === 1 ? Math.max(0, Math.min(size, sole_line(pixels, size) - lean.y)) : size);
 
+// Does creature i lean toward the cup at `slot`? At her flowers the Peplos's cr_fid is a default or stale slot, not a cup she walked to: she
+// leans only toward a cup beside her. The Wickle (her frames are drawn from the side) only toward one on the tile east or west of her.
+function leans_to(lv, pl, i, slot) {
+  const dx = Math.abs(lv.feat_x[slot] - pl.cr_x[i]);
+  const dy = Math.abs(lv.feat_y[slot] - pl.cr_y[i]);
+  if (pl.cr_sp[i] === SP_PEPLOS) return dx + dy === 1 ? 1 : 0;
+  return pl.cr_sp[i] !== SP_WICKLE || (dx === 1 && dy === 0) ? 1 : 0;
+}
+
 // Where a Tuikis or a Wickle drinking or an Azkon eating fruit is drawn from her tile (the Wickle also lower in tall grass: sink 1, the
 // rows below her soles' line are not drawn). The drinker goes toward her cup (cr_fid keeps its place in the level's list): her `lean`
 // (0 to 1) of WILD_DRINK_LEAN_X pixels east or west (the Wickle's frames stand 20 px from the cup, the signed look is 3:
@@ -97,14 +106,10 @@ export function drink_lean(lv, pl, i, pose) {
   }
   const slot = pl.cr_fid[i];
   if (pose.drink < 0 || slot < 0 || slot >= lv.feat_n || lv.feat_kind[slot] !== FEAT_CUP) return leaned;
-  const dx = lv.feat_x[slot] - pl.cr_x[i];
-  // At her flowers the Peplos's cr_fid is a default or stale slot, not a cup she walked to: she leans only toward a cup beside her, the
-  // Wickle (her frames are drawn from the side) only toward one on the tile east or west of her.
-  const dy = lv.feat_y[slot] - pl.cr_y[i];
-  if ((pl.cr_sp[i] === SP_PEPLOS || pl.cr_sp[i] === SP_WICKLE) && Math.abs(dx) + Math.abs(dy) !== 1) return leaned;
-  if (pl.cr_sp[i] === SP_WICKLE && dy !== 0) return leaned;
-  if (dx !== 0) leaned.x = Math.round(Math.sign(dx) * DRINK_LEAN_X[leaned.sink] * pose.lean);
-  else leaned.y += Math.round(Math.sign(dy) * WILD_DRINK_LEAN_Y * (1 - leaned.sink) * pose.lean);
+  if (leans_to(lv, pl, i, slot) === 0) return leaned;
+  const dx = Math.sign(lv.feat_x[slot] - pl.cr_x[i]);
+  if (dx !== 0) leaned.x = Math.round(dx * DRINK_LEAN_X[leaned.sink] * pose.lean);
+  else leaned.y += Math.round(Math.sign(lv.feat_y[slot] - pl.cr_y[i]) * WILD_DRINK_LEAN_Y * (1 - leaned.sink) * pose.lean);
   return leaned;
 }
 
