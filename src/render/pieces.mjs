@@ -116,7 +116,7 @@ export function peplos_shadow_draw(port, art, sc, pose) {
 function clump_pixel(port, sc, at, colour) {
   const view_x = at.x - port.x, view_y = at.y - port.y;
   if (colour === 0 || view_x < 0 || view_x >= VIEW_W || view_y < 0 || view_y >= VIEW_H) return;
-  const ground = colour === WICKLE_CLUMP_GREEN ? WICKLE_CLUMP_GROUND : colour;   // its green is the ground's grass: lit as the ground is, dot by dot
+  const ground = colour === WICKLE_CLUMP_GREEN ? WICKLE_CLUMP_GROUND : colour;   // its green is the ground's grass, lit as the ground is
   port.pixels[view_y * VIEW_W + view_x] = veil_pixel(sc.veil, at.look, at.x, at.y, ground);
 }
 

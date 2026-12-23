@@ -202,7 +202,6 @@ export function creature_seen(sc, x, y) {
 // A plain Loika is drawn from her game frames instead (idle four, walk six, sleep four, eat, alert, shake).
 function creature_draw(port, art, sc, i) {
   const pl = game_here(sc.game), pose = wild_pose(sc.fx, sc.game, i, sc.now, sc.motion);
-  pose.asleep = (sc.fx.curled >> i) & 1;
   const rows = art.creature_rows, kind = pl.cr_sp[i], lean = drink_lean(sc.lv, pl, i, pose);   // a drinker is drawn toward her cup
   ghost_draw(port, art, sc, i, pose);   // the fruit an Azkon eats stays drawn until her bite
   const saddled = ((sc.fx.saddled >> i) & 1) === 1;

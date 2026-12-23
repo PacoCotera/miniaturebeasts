@@ -14,8 +14,9 @@ import { PLACE_FLOWERS, PLACE_DEW, PLACE_ROOST } from '../data/round.mjs';
 import { SP_FLAGS, SPF_NAMED, SPF_ROUND, SPF_PLACES } from '../data/species.mjs';
 import { game_set_pos } from '../state/game.mjs';
 import { cheb } from './cheb.mjs';
-import { ST_EAT, MOMENT_ACT_EAT } from '../data/creatures.mjs';
+import { ST_EAT, ST_HAB, MOMENT_ACT_EAT } from '../data/creatures.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
+import { night_met_add } from '../state/night.mjs';
 import { seek_start } from './seek.mjs';
 import { sites_wickle_place } from './sites-wickle.mjs';
 import { round_places_stand } from './round.mjs';
@@ -179,7 +180,8 @@ test('her stand at the cup is the tile east of it, else west, before any other b
   wild(s, { id: WID + 1, sp: WICKLE, x: CUP[0] + 1, y: CUP[1] });   // another of the herd stands east
   assert.equal(round_places_stand(s.g, s.lv, WID, -1, PLACE_GRASS_CUP), CUP[1] * TILE_KEY + CUP[0] - 1);
   wild(s, { id: WID + 2, sp: WICKLE, x: CUP[0] - 1, y: CUP[1] });
-  assert.equal(cheb(...[round_places_stand(s.g, s.lv, WID, -1, PLACE_GRASS_CUP)].flatMap((at) => [at % TILE_KEY, (at / TILE_KEY) | 0]), CUP[0], CUP[1]), 1);
+  const last = round_places_stand(s.g, s.lv, WID, -1, PLACE_GRASS_CUP);
+  assert.equal(cheb(last % TILE_KEY, (last / TILE_KEY) | 0, CUP[0], CUP[1]), 1);
 });
 
 test('a startled one whose grass tile another holds ends her flight at once', () => {
@@ -193,7 +195,7 @@ test('a startled one whose grass tile another holds ends her flight at once', ()
   assert.equal(s.pl.cr_st[i], WATCH);
 });
 
-// Her frames are drawn from the side: a Wickle drinks only from a cup on the tile east or west of her, leans toward it, and her cr_fid names it.
+// Her frames are drawn from the side: a Wickle drinks only from a cup on the tile east or west of her, and her cr_fid names it.
 const NEAR = [CUP[0] + 3, CUP[1]];   // a second cup three tiles east of the first
 function drink_of(from, times = 4) {
   const s = grass_scene({ clumps: [[5, 3]], cups: [CUP, NEAR] });
@@ -222,4 +224,19 @@ test('one north of the cup, or at its corner, does not set out for it and drinks
     assert.notEqual(s.pl.cr_st[i], ST_EAT);
     assert.equal(moment_acts_of(s.g.moment, WID) & MOMENT_ACT_EAT, 0);
   }
+});
+
+test('a named Wickle drinks as the unnamed one does: no habit holds her at the cup', () => {
+  const s = grass_scene({ clumps: [[5, 3]], cups: [CUP, NEAR] });
+  s.lv.feat_full[0] = s.lv.feat_full[1] = 1;
+  const i = wild(s, { id: WID, sp: WICKLE, x: CUP[0] - 1, y: CUP[1] });
+  night_met_add(s.g.night, WID, (WICKLE << 8) | 1);
+  s.g.spent = PART_FROM[PART_DAWN] + 100;
+  const seen = new Set();
+  for (let k = 0; k < 12; k++) {
+    tick(s, 1, 0);
+    seen.add(s.pl.cr_st[i]);
+  }
+  assert.ok(seen.has(ST_EAT));
+  assert.ok(!seen.has(ST_HAB));
 });

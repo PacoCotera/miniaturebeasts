@@ -10,7 +10,7 @@ import {
   MOMENT_ACT_EAT,
 } from '../data/creatures.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
-import { SP_FLAGS, SPF_EATS, SPF_DRINKS, SPF_ROUND, SP_MOMENT, MOMENT_MEAL, SP_WICKLE } from '../data/species.mjs';
+import { SP_FLAGS, SPF_EATS, SPF_DRINKS, SPF_ROUND, SP_MOMENT, MOMENT_MEAL, SP_PEPLOS, SP_WICKLE } from '../data/species.mjs';
 import { MSG_MEAL_EATING, MSG_MEAL_AWAY, MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/codes.mjs';
 import { NOTE_PRI_QUIET, PART_NIGHT } from '../data/day.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
@@ -153,7 +153,8 @@ function cup_to_seek(game, level, i, keep) {
     const x = level.feat_x[slot];
     const y = level.feat_y[slot];
     if (!cup_open(game, level, slot, keep) || cheb(place.cr_x[i], place.cr_y[i], x, y) > SEEK_RANGE) continue;
-    if (cheb(place.cr_x[i], place.cr_y[i], x, y) <= 1 && cup_drinkable(level, place, i, slot) === 0) return NO_CUP;   // she stands, and drinks from none
+    // a Wickle beside a cup on her wrong side stands and drinks from none
+    if (cheb(place.cr_x[i], place.cr_y[i], x, y) <= 1 && cup_drinkable(level, place, i, slot) === 0) return NO_CUP;
     const dist = cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);
     if (dist < best_dist) {
       best_dist = dist;
@@ -196,7 +197,9 @@ function cup_act(game, level, i, world) {
       return;
     }
     // a named Peplos finds dew (dew_start, rules/habit.mjs), not on a tile a picture hides
-    if (stand_hidden(level, place.cr_x[i], place.cr_y[i]) === 0 && dew_start(game, level, i, world) === 1) cup_face(game, level, i, slot);
+    if (place.cr_sp[i] === SP_PEPLOS && stand_hidden(level, place.cr_x[i], place.cr_y[i]) === 0 && dew_start(game, level, i, world) === 1) {
+      cup_face(game, level, i, slot);
+    }
     else drink_cup(game, level, i, slot);
   } else {
     walk_to_cup(game, level, i, slot);
