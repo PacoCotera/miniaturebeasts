@@ -184,6 +184,11 @@ static void wk_seg(wk_t *k, int tx, int tf) { k->wx = tx; k->wy = tf; k->x0 = k-
 static int wk_len(const wk_t *k) { return iabs(k->wx - k->x0) > iabs(k->wy - k->y0) ? iabs(k->wx - k->x0) : iabs(k->wy - k->y0); }
 static int pool_taken(const void *self, int i);   /* the features' stands (below the moving residents' type) */
 static int pool_trip_w(wk_t *k);
+/* a call (props regions.room.call { id, spot, seq }: ✓ on a built feature in the room view): the one named takes the trip to that
+   feature's stand at once, with no draw of one in wade.oneIn */
+static struct { char id[24]; int spot, on, seq; long at; } g_call;
+static int call_mine(const char *id) { return g_call.on && !strcmp(g_call.id, id); }
+static int wk_call(wk_t *k);
 static int fb_here(const fb_t *b, int cx, int feet);
 static void fb_free(fb_t *b);
 static void wk_next(wk_t *k) {   /* the segment ended: the next of the three legs (a leg of no length is skipped), or the trip's end */
@@ -280,6 +285,7 @@ static void wk_return(wk_t *k) {
     if (hv > 20) { int x, f, l; if (pick_start(k, k->id, k->w, k->h, k->lv, &x, &f, &l) && heap_hide(k->id, x, f, k->w, k->h) < hv) { k->x = x; k->feet = f; k->lv = k->tlv = l; } } }
 }
 static void wk_step(wk_t *k) {   /* one step of this resident's own time */
+  if (k->sh && k->leg == 0 && call_mine(k->id) && wk_call(k)) return;   /* called over: she turns at once, whatever she was doing */
   if (!k->walking) {
     if (k->sh && k->fb.pool <= 0 && room_feat_hold(k->x + k->w / 2, k->feet)) k->idle = 0;   /* standing on a built feature: no idle there */
     if (k->idle > 0) { k->idle--; }
@@ -498,6 +504,31 @@ static int pool_trip_w(wk_t *k) {   /* the stills' trip to a feature (pool_trip)
   if (!fb_ground(k->w, k->x, k->feet, sx, sf, t.fe, t.ff)) return 0;
   k->fb = t; k->tlv = 0; k->jn = -1; k->tx = sx; k->tf = sf; k->leg = 0; k->walking = 1; wk_seg(k, sx, sf); return 1;
 }
+/* a call's trip to the stand of `spot`: the same bind and ground as pool_trip, with no draw of one in wade.oneIn;
+   1 with the trip in t and its first waypoint (box x sx, feet sf) */
+static int call_plan(const fb_t *b0, const void *self, int w, int x, int feet, unsigned q, int spot, fb_t *t, int *sx, int *sf) {
+  int i = -1, n = 0; for (int k = 0; k < g_nstand; k++) if (g_stand[k][2] == spot) i = k;
+  if (i < 0 || pool_taken(self, i) || (x + w / 2 == g_stand[i][0] && feet == g_stand[i][1])) return 0;
+  for (int k = 0; k < b0->n; k++) n += (b0->d[k] & 15) == g_stand[i][3];
+  if (!n) return 0;
+  int pick = (int)((q >> 4) % (unsigned)n), j = 0;
+  for (int k = 0; k < b0->n; k++) if ((b0->d[k] & 15) == g_stand[i][3] && pick-- == 0) { j = k; break; }
+  *t = *b0; fb_bind(t, i, j, q, sx, sf); *sx -= w / 2; fb_other_end(t, sx, sf, w, x, feet);
+  return fb_ground(w, x, feet, *sx, *sf, t->fe, t->ff);
+}
+/* no way open to the feature now: the host says so under the ring */
+static void call_fail(void) { g_call.on = 0; wire_emit("{\"t\":\"callfail\"}"); }
+static int mv_call(mv_t *m) {
+  fb_t t; int sx, sf;
+  if (m->lv != 0 || !call_plan(&m->fb, m, m->fw, m->x, m->feet, mr(m), g_call.spot, &t, &sx, &sf)) { call_fail(); return 0; }
+  g_call.on = 0; if (m->fb.pool > 0) m->leave = 1;   /* she leaves the feature she was at */
+  m->fb = t; m->tlv = 0; m->jn = -1; m->tx = sx; m->tf = sf; m->leg = 0; mv_seg(m, sx, sf); mv_clip_start(m); return 1;
+}
+static int wk_call(wk_t *k) {   /* the stills' call */
+  fb_t t; int sx, sf;
+  if (k->lv != 0 || !call_plan(&k->fb, k, k->w, k->x, k->feet, wr(k), g_call.spot, &t, &sx, &sf)) { call_fail(); return 0; }
+  g_call.on = 0; k->fb = t; k->tlv = 0; k->jn = -1; k->tx = sx; k->tf = sf; k->leg = 0; k->walking = 1; wk_seg(k, sx, sf); return 1;
+}
 /* the segment ended on its waypoint: the next of the three legs (a leg of no length is skipped), 1; or the trip is over, 0 (lv is the target's) */
 static int mv_legs(mv_t *m) {
   for (;;) {
@@ -598,6 +629,8 @@ static int mv_may_flip(const mv_t *m, long j) { return !m->focus || (m->flip_due
 static void mv_step(mv_t *m, long j, int air_ok) {
   const mv_stage_t *S = m->S; int cr = moving_walk_cell(S, "crouch"), cu = moving_walk_cell(S, "curl"), st = moving_walk_cell(S, "stand");
   if (m->focus) m->focus_t++;
+  int callable = m->clip == C_REST || (m->clip == C_WALK && !S->hopper);   /* called over: she turns at once, from her rest or her walk */
+  if (m->sh && call_mine(m->id) && m->leg == 0 && callable && !m->want && !m->wander && !m->focus && mv_call(m)) return;
   switch (m->clip) {
   case C_REST:
     if (m->want && !m->wander && mv_may_flip(m, j)) {   /* a settle flip: curl where it stands (after one trip off another sleeper's spot) */
@@ -1128,8 +1161,69 @@ static void res_load(void) {
     int ps[2] = { f[0] + f[2], f[1] + f[3] }; v_asset_size(r->pic, ps);
     r->box[0] = fx - f[2] / 2; r->box[1] = feet + 1 - f[3]; r->box[2] = f[2]; r->box[3] = f[3]; r->draw[0] = r->box[0] - f[0]; r->draw[1] = r->box[1] - f[1]; r->draw[2] = ps[0]; r->draw[3] = ps[1]; g_nres2++; }
 }
+/* a built feature's footprint on the ground, in the window's coordinates: its centre x, its foot row, the width of its foot
+   (features.json pieces.<piece>.<size>.w) and its picture's rectangle; 1 when it is built in this room */
+static int feat_ground(int spot, int *cx, int *foot, int *w, int pr[4], char *name, int cap, char *pic, int pcap) {
+  if (!spec_has("features")) return 0;   /* read between draws too (the pad, a finger): the pieces are the last draw's */
+  const rp_t *oc; int n = room_pieces(RP_OCCLUDER, &oc), found = -1; char want[16]; snprintf(want, sizeof want, "feat.%d", spot);
+  for (int k = 0; k < n; k++) if (!strcmp(oc[k].id, want)) found = k;
+  if (found < 0) return 0;
+  for (int q = 0, nf = v_plen("regions.room.features.items"); q < nf; q++) {
+    char b[64], size[8], kind[16], pc[16], pp[64]; snprintf(b, sizeof b, "regions.room.features.items.%d", q);
+    if (v_pint(v_fmt("%s.spot", b), -1) != spot || strcmp(v_pstr(v_fmt("%s.state", b)), "built")) continue;
+    snprintf(size, sizeof size, "%s", v_pstr(v_fmt("%s.size", b))); snprintf(kind, sizeof kind, "%s", v_pstr(v_fmt("%s.kind", b)));
+    if (spec_str("features", v_fmt("kinds.%s.piece", kind), pc, sizeof pc) <= 0) snprintf(pc, sizeof pc, "%s", kind);
+    const rp_t *o = &oc[found]; snprintf(pp, sizeof pp, "pieces.%s.%s", pc, size);
+    *cx = o->x + spec_int("features", v_fmt("%s.anchor.0", pp), 0); *foot = o->y + spec_int("features", v_fmt("%s.anchor.1", pp), 0);
+    *w = spec_int("features", v_fmt("%s.w", pp), o->w); pr[0] = o->x; pr[1] = o->y; pr[2] = o->w; pr[3] = o->h;
+    if (name && cap > 0) snprintf(name, (size_t)cap, "%s", v_pstr(v_fmt("%s.name", b)));
+    if (pic && pcap > 0) snprintf(pic, (size_t)pcap, "%s", o->pic);
+    return 1; }
+  return 0;
+}
+/* a resident or a still by id: its foot width, ground point, level and behaviours (who a call would bring); 0 when none is shown awake */
+static int call_rec(const char *id, int *w, int *x, int *feet, int *lv, const fb_t **fb, const void **self) {
+  for (int k = 0; k < g_nm; k++) if (g_m[k].sh && !strcmp(g_m[k].id, id)) { const mv_t *m = &g_m[k];
+    if (mv_in_asleep_form(m)) return 0;
+    *w = m->fw; *x = m->x; *feet = m->feet; *lv = m->lv; *fb = &m->fb; *self = m; return 1; }
+  for (int k = 0; k < g_nw; k++) if (g_w[k].sh && !strcmp(g_w[k].id, id)) { const wk_t *z = &g_w[k];
+    *w = z->w; *x = z->x; *feet = z->feet; *lv = z->lv; *fb = &z->fb; *self = z; return 1; }
+  return 0;
+}
+/* once per draw: a new call from the host, or the one nobody took up in 30 s (the host is told) */
+static void call_read(void) {
+  if (!g_viv || !FEAT) return;
+  int seq = v_pint("regions.room.call.seq", 0);
+  if (seq > 0 && seq != g_call.seq) {
+    g_call.seq = seq; snprintf(g_call.id, sizeof g_call.id, "%s", v_pstr("regions.room.call.id"));
+    g_call.spot = v_pint("regions.room.call.spot", -1); g_call.on = 1; g_call.at = g_wticks;
+  } else if (g_call.on && g_wticks - g_call.at > 750) call_fail();
+}
+/* the ring is on a built feature: who would come if she is called (a page-new one first, then the nearest with an open way);
+   told to the host when it changes */
+static void call_who(const char *cur) {
+  static int last_spot = -2; static char last_id[24];
+  if (!g_viv || !FEAT || strncmp(cur, "feature.", 8) != 0) { last_spot = -2; return; }
+  int spot = atoi(cur + 8), si = -1; for (int k = 0; k < g_nstand; k++) if (g_stand[k][2] == spot) si = k;
+  char best[24] = ""; int best_new = -1; long best_d = 0;
+  for (int q = 0, nf = v_plen("regions.room.features.items"); q < nf && si >= 0; q++) {
+    char b[64]; snprintf(b, sizeof b, "regions.room.features.items.%d", q); if (v_pint(v_fmt("%s.spot", b), -1) != spot) continue;
+    for (int c = 0, nc = v_plen(v_fmt("%s.callers", b)); c < nc; c++) {
+      char id[24], cb[96]; snprintf(cb, sizeof cb, "%s.callers.%d", b, c); snprintf(id, sizeof id, "%s", v_pstr(v_fmt("%s.id", cb)));
+      int fresh = v_pint(v_fmt("%s.new", cb), 0), w, x, f, lv, sx, sf; const fb_t *fb; const void *self; fb_t t;
+      if (!v_pint(v_fmt("%s.awake", cb), 0) || !call_rec(id, &w, &x, &f, &lv, &fb, &self) || lv != 0) continue;
+      if (!call_plan(fb, self, w, x, f, 0, spot, &t, &sx, &sf)) continue;
+      long d = labs((long)(x + w / 2 - g_stand[si][0])) + labs((long)(f - g_stand[si][1]));
+      if (fresh > best_new || (fresh == best_new && d < best_d)) { best_new = fresh; best_d = d; snprintf(best, sizeof best, "%s", id); }
+    } }
+  if (spot == last_spot && !strcmp(best, last_id)) return;
+  last_spot = spot; snprintf(last_id, sizeof last_id, "%s", best);
+  char msg[96]; snprintf(msg, sizeof msg, "{\"t\":\"callwho\",\"spot\":%d,\"id\":\"%s\"}", spot, best); wire_emit(msg);
+}
 /* a resident's whole figure as drawn (its picture's rectangle), for a finger: the ring's own box is its feet, a thin strip; 0 when it is not drawn */
 int home_viv_figure(const char *id, int r[4]) {
+  if (!strncmp(id, "feature.", 8)) {   /* a finger on a built feature's picture */
+    int cx, ft, w; return feat_ground(atoi(id + 8), &cx, &ft, &w, r, NULL, 0, NULL, 0) && r[2] > 0; }
   if (strncmp(id, "resident.", 9) != 0) return 0;
   for (int e = 0; e < g_ne; e++) if (!strcmp(g_e[e].id, id + 9) && !g_e[e].hidden) { memcpy(r, g_e[e].draw, sizeof(int) * 4); return r[2] > 0 && r[3] > 0; }
   return 0;
@@ -1143,6 +1237,9 @@ static int care_ring_box(const ent_t *e, int r[4]) {
 int home_viv_box(const char *id, int r[4]) {   /* a room-view target's box as the last draw put it: a resident (or a reserved silhouette) by its figure, a drop spot by its ellipse, a flip at the field's edge; 0 when there is none */
   int g[4]; v_srect("vivarium", "regions.window.rect", g);
   if (strncmp(id, "resident.", 9) == 0) { for (int e = 0; e < g_ne; e++) if (!strcmp(g_e[e].id, id + 9) && !g_e[e].hidden) { memcpy(r, g_e[e].box, sizeof(int) * 4); int rr[4]; if (care_ring_box(&g_e[e], rr)) { int x1 = r[0] + r[2] > rr[0] + rr[2] ? r[0] + r[2] : rr[0] + rr[2]; if (rr[0] < r[0]) r[0] = rr[0]; if (rr[1] < r[1]) r[1] = rr[1]; r[2] = x1 - r[0]; r[3] = (g_e[e].box[1] + g_e[e].box[3]) - r[1]; } return 1; }   /* her target covers her and her care ring */ for (int k = 0; k < g_nres2; k++) if (!strcmp(g_res[k].id, id + 9)) { memcpy(r, g_res[k].box, sizeof(int) * 4); return 1; } return 0; }
+  if (strncmp(id, "feature.", 8) == 0) {   /* a built feature: its ring's strip on the ground */
+    int cx, ft, w, pr[4]; if (!feat_ground(atoi(id + 8), &cx, &ft, &w, pr, NULL, 0, NULL, 0)) return 0;
+    r[0] = cx - w / 2 - 5; r[1] = ft - 6; r[2] = w + 10; r[3] = 12; return 1; }
   if (strncmp(id, "drop.", 5) == 0) { int fx, feet; if (room_drop(atoi(id + 5), &fx, &feet) != 0) return 0; r[0] = fx - 32; r[1] = feet - 5; r[2] = 64; r[3] = 10; return 1; }
   if (!strcmp(id, "flip.prev")) { r[0] = g[0]; r[1] = g[1]; r[2] = 1; r[3] = g[3]; return 1; }
   if (!strcmp(id, "flip.next")) { r[0] = g[0] + g[2] - 1; r[1] = g[1]; r[2] = 1; r[3] = g[3]; return 1; }
@@ -1169,7 +1266,7 @@ static void glass_group(const char *cur) {
   int glass[4], bed[4]; v_srect(sp(), hp("regions.glass.rect"), glass); v_srect(sp(), hp("regions.bed.rect"), bed);
   const rp_t *bk, *oc; int nbk = room_pieces(RP_BACK, &bk), noc = room_pieces(RP_OCCLUDER, &oc);
   item_t it[MAXR + 2 + 8 + MAXRES + 1]; int ni = 0, focused = -1;
-  res_load();
+  res_load(); call_read(); call_who(cur);
   hand_t hd = hand_of(cur); int ce = g_viv && *v_pstr("regions.carry.id") ? ent_index(v_pstr("regions.carry.id")) : -1;   /* the carried one, when it is in this room's residents (its own room) */
   const char *outline = v_pstr("regions.carry.outline"); char outl[96]; snprintf(outl, sizeof outl, "%s", outline);
   if (ce >= 0 && g_e[ce].hidden) ce = -1;
@@ -1199,6 +1296,9 @@ static void glass_group(const char *cur) {
   int count = 0, lift = v_si(sp(), hp("regions.resident.lift"), 4), cl = g_viv ? carry_lift() : 0;
   for (int k = 0; k < nbk; k++) count += piece_drawn(&bk[k], glass);
   count += nd;
+  int fcx = 0, fft = 0, fw = 0, fpr[4]; char fpic[96] = "";
+  int fr_ok = g_viv && !strncmp(cur, "feature.", 8) && feat_ground(atoi(cur + 8), &fcx, &fft, &fw, fpr, NULL, 0, fpic, sizeof fpic);
+  count += fr_ok;
   int bedPic = hasBed ? has(v_pstr("regions.bed.picture")) : 0, lampN = wire_has_asset(home_lamp_pic("waiting")) ? 1 : 0;   /* a waiting lamp is one node (its picture, or the same node with no size) when the host has sent the picture */
   const char *cpic = v_pstr("regions.carry.picture"); char cpicb[96]; snprintf(cpicb, sizeof cpicb, "%s", cpic); char cmark[64]; snprintf(cmark, sizeof cmark, "%s", v_pstr("regions.carry.mark"));
   for (int k = 0; k < ni; k++) {
@@ -1216,6 +1316,9 @@ static void glass_group(const char *cur) {
   v_clip_box("glass.clip", glass[0], glass[1], glass[2], glass[3], count);
   /* the room's back pieces, in data order, over the base and under every walker, never sorted: a stable node p.<pieceId> each */
   for (int k = 0; k < nbk; k++) if (piece_drawn(&bk[k], glass)) { v_name("room"); prim_sprite_opa(bk[k].opa); v_slot(v_fmt("p.%s", bk[k].id), bk[k].pic, NULL, bk[k].x, bk[k].y, bk[k].w, bk[k].h, 1); }
+  if (fr_ok) {   /* the ring on a built feature: on the ground under every animal and plant, the figure ring a little wider than its foot */
+    v_region("focus", LAYER_CHROME);
+    word_focusRingFigure("focus", sp(), "focus.targets.resident", fpic, fcx + g_vnudge[0], fft + g_vnudge[1], fw); }
   for (int q = 0; q < nd; q++) { int k = v_pint(v_fmt("regions.drops.items.%d", q), 0), fx = 0, feet = 0; room_drop(k, &fx, &feet); char ops[96]; snprintf(ops, sizeof ops, "[[\"oval\",0,0,64,10,\"%s\"]]", v_scol("vivarium", "colours.drop")); v_region("drops", LAYER_CHROME); v_composed(v_fmt("drop.%d", k), fx - 32, feet - 5, 64, 10, ops); }
   /* the nodes are named by the mibi (g.<id>, g.<id>.lamp, g.bed, g.bed.mark) and by the piece (p.<pieceId>): when two items change places in depth the objects change places in the order and only where they overlap is redrawn
      (prim.c move_to), an item that did not step is not redrawn */
@@ -1372,6 +1475,15 @@ void home_viv_room(const char *cur) {   /* the room view's field (screens/vivari
       t.box[0] = hd.fx - f[2] / 2; t.box[1] = hd.feet + 1 - f[3] - carry_lift(); t.box[2] = f[2]; t.box[3] = f[3]; t.hasfig = 1; ent_tag(&t, "regions.window"); } }
   else if (v_pbool("bare", 0)) viv_labels(cur);
   else for (int i = 0; i < g_ne; i++) if (ent_focused(&g_e[i], cur)) ent_tag(&g_e[i], "regions.window");
+  { int cx, ft, w, pr[4]; char name[40];   /* the ring is on a built feature: its name in a tag over it */
+    int named = !*v_pstr("regions.carry.id") && !strncmp(cur, "feature.", 8);
+    if (named && feat_ground(atoi(cur + 8), &cx, &ft, &w, pr, name, sizeof name, NULL, 0)) {
+      int gy = v_sk("vivarium", "regions.window.rect", 1), y = pr[1] - 4 - v_si("vivarium", "regions.nameTag.h", 24), anc[4], tag[4];
+      if (y < gy + 2) y = gy + 2;
+      anc[0] = cx - 1; anc[1] = y; anc[2] = 2; anc[3] = 2; nametag_idprefix("ft.");
+      kit_nameTag("vivarium", "regions.window", name, anc, y, y, KIT_TAG_OVER, 0,
+        v_scol("vivarium", "colours.nameTag.fill"), v_scol("vivarium", "colours.nameTag.edge"), NULL, tag);
+      nametag_idprefix(""); } }
   { int k = -1; for (int q = 0; q < g_nres2; q++) if (strncmp(cur, "resident.", 9) == 0 && !strcmp(g_res[q].id, cur + 9)) k = q;   /* the ring on a reserved silhouette: its box's ring and its tag */
     if (k >= 0) { v_region("focus", LAYER_CHROME); int rb[4]; memcpy(rb, g_res[k].box, sizeof rb); rb[0] += g_vnudge[0]; rb[1] += g_vnudge[1]; word_focusRingFigure("focus", "vivarium", "focus.targets.resident", g_res[k].pic, rb[0] + rb[2] / 2, rb[1] + rb[3] - 1, rb[2]);
       ent_t t; memset(&t, 0, sizeof t); snprintf(t.name, sizeof t.name, "%s", g_res[k].name); memcpy(t.box, g_res[k].box, sizeof t.box); t.hasfig = 1; ent_tag(&t, "regions.window"); } }
