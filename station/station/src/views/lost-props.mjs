@@ -1,20 +1,20 @@
-// Your Companion is lost (settings.json strings.lost): who is with the Companion, as the names the words use, and the step where a held ✓ tells the Station it is lost.
-// Pure. The hold is the frame's, also while the Companion is lifted: that is when it is lost.
-//   m: { st, sv, copies (entries of copies.mjs listCopies, newest first), ui, now }
+// Your Companion is lost (settings.json strings.lost): who is with it, and the step where a held ✓ tells the Station.
+// Pure. The hold is the frame's, also while lifted: that is when it is lost.
+//   model: { st, sv, copies (entries of copies.mjs listCopies, newest first), ui, now }
 import * as S from "../state.mjs";
-import { fill } from "./words.mjs";
+import { fill, counted } from "./words.mjs";
 
 // One name; two joined by "and"; three or more: the first two and the rest counted.
 export function namesOf(names, more) {
   if (names.length <= 2) return names.join(" and ");
-  return fill(more, { names: names.slice(0, 2).join(", "), n: names.length - 2 });
+  return fill(more, { ...counted(names.length - 2), names: names.slice(0, 2).join(", ") });
 }
-const carriedNames = (m) => S.carriedIds(m.st, m.sv).map((id) => S.mibiById(m.st, id)?.name).filter(Boolean);
+const carriedNames = (model) => S.carriedIds(model.st, model.sv).map((id) => S.mibiById(model.st, id)?.name).filter(Boolean);
 
 // The line under Your Companion: who is with it.
-export function withLine(m, words) {
-  const names = carriedNames(m);
-  return names.length ? fill(words.with, { names: namesOf(names, words.more), n: names.length }) : words.withNone;
+export function withLine(model, words) {
+  const names = carriedNames(model);
+  return names.length ? fill(words.with, { ...counted(names.length), names: namesOf(names, words.more) }) : words.withNone;
 }
 
 const pad2 = (num) => String(num).padStart(2, "0");
@@ -23,15 +23,17 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 // The last dock as words: "today at 04:28", or "on 21 Dec at 04:28".
 function dockWhen(at, now, words) {
   const date = new Date(at), time = pad2(date.getHours()) + ":" + pad2(date.getMinutes());
-  return sameDay(at, now) ? fill(words.whenToday, { time }) : fill(words.whenDay, { day: date.getDate() + " " + MONTHS[date.getMonth()], time });
+  const day = date.getDate() + " " + MONTHS[date.getMonth()];
+  return sameDay(at, now) ? fill(words.whenToday, { time }) : fill(words.whenDay, { day, time });
 }
 
-export function lostBuild(m, spec) {
-  const words = spec.strings.lost, names = carriedNames(m), now = m.now ?? Date.now();
-  const dock = (m.copies ?? []).find((one) => one.kind === "dock");
+export function lostBuild(model, spec) {
+  const words = spec.strings.lost, names = carriedNames(model), now = model.now ?? Date.now();
+  const dock = (model.copies ?? []).find((one) => one.kind === "dock");
   const blocks = [];
-  if (names.length) blocks.push({ kind: "para", text: fill(words.home[names.length === 1 ? "one" : "many"], { names: namesOf(names, spec.strings.detail.companion.more) }) });
-  else if (m.st.mibis.some((mibi) => !mibi.released)) blocks.push({ kind: "para", text: words.home.none });
+  const which = names.length === 1 ? "one" : "many", more = spec.strings.detail.companion.more;
+  if (names.length) blocks.push({ kind: "para", text: fill(words.home[which], { names: namesOf(names, more) }) });
+  else if (model.st.mibis.some((mibi) => !mibi.released)) blocks.push({ kind: "para", text: words.home.none });
   if (dock) blocks.push({ kind: "para", text: fill(words.safe, { when: dockWhen(dock.at, now, words) }) });
   blocks.push({ kind: "para", text: words.walk }, { kind: "para", text: words.turns });
   const detail = { key: "bring", title: words.title, blocks, foot: words.foot };

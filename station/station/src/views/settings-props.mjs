@@ -79,11 +79,13 @@ function companionDetail(detail, words, companion, state, model) {
 }
 // The word the bottom line's ✓ carries on a row: change the rest, choose on Move your realm, see the copies or the sleeping realms (when any).
 function okWord(cur, model, Sg) {
-  if (cur === "rest") return Sg.change;
-  if (cur === "move") return Sg.detail.move.ok;
-  if (cur === "companion") return model.companion && !model.docked ? Sg.rows.companion.ok : null;   // lost: only while it is lifted
-  if (cur === "copies") return (model.copies ?? []).length ? Sg.detail.copies.see : null;
-  return cur === "sleeping" && (model.sleeping ?? []).length ? Sg.detail.sleeping.see : null;
+  const words = {
+    rest: Sg.change, move: Sg.detail.move.ok,
+    companion: model.companion && !model.docked ? Sg.rows.companion.ok : null,   // lost: only while it is lifted
+    copies: (model.copies ?? []).length ? Sg.detail.copies.see : null,
+    sleeping: (model.sleeping ?? []).length ? Sg.detail.sleeping.see : null,
+  };
+  return words[cur] ?? null;
 }
 // The line each row shows under its title.
 function rowLines(model, spec, ctx) {

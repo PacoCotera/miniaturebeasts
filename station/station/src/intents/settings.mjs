@@ -96,7 +96,7 @@ function bringStep(host, ui, target, verb) {
   else if (verb === "confirm") refuseAway(host);
 }
 
-// Your Companion is lost: ✓ on its row opens the step while the Companion is lifted; ← goes back to the rows. A short ✓ in the step does nothing: only the held ✓ acts.
+// Your Companion is lost: ✓ on its row opens the step while it is lifted; ← goes back. A short ✓ does nothing: only the held ✓ acts.
 function lostStep(host, ui, target, verb) { if (verb === "back") go(ui, "rows", "companion"); }
 
 function listStep(host, ui, target, verb) {
@@ -192,7 +192,7 @@ async function inHeld(host, ui) {
   } finally { ui.busy = false; }
   return true;
 }
-// The hold ring is full on Your Companion is lost: the mibis it carried are home at once; the Station keeps the mark until the old one docks.
+// The hold ring is full on Your Companion is lost: its mibis are home at once; the mark stays until the old one docks.
 function lostHeld(host, ui) {
   if (S.docked(host.st)) return false;
   S.markLost(host.st, host.sv); host.save(); go(ui, "rows", "companion"); host.goto("home");

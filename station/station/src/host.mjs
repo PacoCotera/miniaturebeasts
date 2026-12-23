@@ -400,7 +400,8 @@ export function createHost({ send, nowMs, light, time = null, afterSave = () => 
   };
   const downKeys = new Set();
   const h = {
-    get st() { return G.st; }, get sv() { return G.sv; }, get settings() { return G.settings; }, get companion() { return activeCompanion(); }, ui: UI, specs: SPECS,
+    get st() { return G.st; }, get sv() { return G.sv; }, get settings() { return G.settings; }, ui: UI, specs: SPECS,
+    get companion() { return activeCompanion(); },
     keyUp: (k) => { if (k === "confirm") INTENTS.care.hold(h, false); if (downKeys.delete(k)) key(k, "up"); }, keyDown: (k) => { if (k === "confirm" && INTENTS.care.hold(h, true)) return true; if (!holdOn() || k !== "confirm") return false; downKeys.add(k); key(k, "down"); return true; },   // a held ✓ reaches the face as a press and, later, a release (anim/hold.c); only while the frame carries a hold
     flightPic: (sub) => flightRequest(sub)?.id ?? "",
     now: () => Date.now(), time: () => timeNow(), copies: { get list() { return Copies.list; }, bring: bringCopyBack },

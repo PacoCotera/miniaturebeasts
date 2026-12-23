@@ -434,8 +434,8 @@ export function projectCarried(st, sv) {
 }
 // R4b: the travellers' return. `st.face.carriedSeen` holds the ids the Companion carried when this was last read; each id in it that the carried set no longer holds has come home (the Companion applied its "home" at a dock): it walks in as a fresh arrival,
 // its roomSince = now (the clock must be good), and the ids now carried are written back. Read on every save read while docked (sitting.mjs mergeHome) and at the dock. Returns the ids that came home.
-// The Companion is lost (Settings, Your Companion): the mibis it carried are home at once, and `st.lost` (the time) holds it so, even in the middle of a walk, until the old one docks and
-// has put them home itself (it reads `st.lost` at the dock: rules/dock.mjs take_lost). Returns the ids that came home.
+// The Companion is lost (Settings, Your Companion): its carried mibis are home at once. `st.lost` (the time) holds it so, even in a walk,
+// until the old one docks and has put them home itself (rules/dock.mjs take_lost). Returns the ids that came home.
 export function markLost(st, sv, now = Date.now()) {
   const ids = carriedIds(st, sv);
   st.lost = now; logEv(st, "Companion lost");
