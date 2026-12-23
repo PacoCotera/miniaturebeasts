@@ -337,6 +337,10 @@ test('her gaze comes before her settle: a count she has does not hold her, rain 
   weather_band_set(wet.g.weather, (wet.g.cell % MAP_W) - 1, 1, 0);
   game_cr_calm(wet.g, wet.i, SETTLE_STAYS_AT + 5);
   assert.equal(settle_stays(wet.g, wet.i), 1, 'rain: she settles as today');
+  const late = gaze_scene(3);
+  late.g.spent = PART_FROM[PART_DUSK] + 40;   // the dusk's last light: her gaze can no longer begin, she settles
+  game_cr_calm(late.g, late.i, SETTLE_STAYS_AT + 5);
+  assert.equal(settle_stays(late.g, late.i), 1, 'her gaze cannot begin any more: she settles');
   const done = gaze_scene(3);
   night_sleep_set(done.g.night, WID, GAZE_DAY_BIT);   // her gaze has been today
   game_cr_calm(done.g, done.i, SETTLE_STAYS_AT + 5);
