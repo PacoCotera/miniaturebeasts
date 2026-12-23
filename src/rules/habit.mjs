@@ -15,7 +15,7 @@ import {
   WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, habit_kind, GLOW_DAY_BIT, ROW_SUN, HAB_SUN,
 } from '../data/habit.mjs';
 import {
-  SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, ST_IDLE, ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH, MOMENT_ACT_EAT, ST_HAB, RT_MIDDAY,
+  SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, ST_IDLE, ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH, MOMENT_ACT_EAT, RT_MIDDAY,
 } from '../data/creatures.mjs';
 import { PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { SP_PEPLOS, SP_TUIKIS } from '../data/species.mjs';
@@ -36,7 +36,6 @@ import { SUN_DAY_BIT } from '../data/sun.mjs';
 import { cheb } from './cheb.mjs';
 import { moment_award } from './moment.mjs';
 import { settle_stays } from './settle.mjs';
-import { notice_tick } from './notice.mjs';
 import { stand_loika_out } from './stand.mjs';
 import { sites_rupar_sun_own } from './sites-rupar.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
@@ -402,22 +401,9 @@ function sun_at(place, i) {
 }
 
 // Is a Rupar's slats to the sun due now (rt is the part of day): at her sunning spot, idle and not hiding, at midday, in clear air.
-function sun_due(game, level, i, rt, world) {
+export function sun_due(game, level, i, rt, world) {
   const place = game_here(game);
   const idle = place.cr_st[i] === ST_IDLE && place.cr_hide[i] === 0;
   return rt === RT_MIDDAY && idle && sun_at(place, i) && world.raining === 0 && habit_air_clear(game, level) === 1
     && sites_rupar_sun_own(level) === 1 && night_is_named(game.night, place.cr_id[i]) === 1 ? 1 : 0;
-}
-
-// The action of a Rupar's slats to the sun (sun_tick): at midday, lying at her sunning spot in clear air, idle, once a day. While it
-// plays his step, his Call and a strike still reach her: a fright, or rain or fog coming, takes her out of it and it is lost.
-// Returns 1 when her action is taken. `world` is the creatures' view of the action (rules/notice.mjs).
-export function creature_sun(game, level, i, rt, world) {
-  const place = game_here(game);
-  const playing = place.cr_hab[i] !== HAB_NONE ? 1 : 0;
-  if (playing === 1 && (notice_tick(game, level, i, world, rt) === 1 || place.cr_st[i] !== ST_HAB)) {
-    habit_lose(game, i);
-    return 1;
-  }
-  return sun_tick(game, level, i, sun_due(game, level, i, rt, world)) !== SUN_NOT || playing === 1 ? 1 : 0;
 }

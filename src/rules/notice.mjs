@@ -23,7 +23,7 @@ import { ease_in_fog, ease_cover_at } from './ease.mjs';
 import { cr_step_toward } from './cr-step.mjs';
 import { calm_visit } from './calm.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
-import { habit_lose, dew_act } from './habit.mjs';
+import { habit_lose, dew_act, sun_tick, sun_due, SUN_NOT } from './habit.mjs';
 import { flight_start, flight_act, face_him, unhurried } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';
@@ -80,6 +80,19 @@ export function notice_threat(game, i, world) {
 export function notice_dew(game, level, i, rt, world) {
   if (game_here(game).cr_hab[i] !== HAB_NONE && notice_threat(game, i, world) === 1) habit_lose(game, i);
   return dew_act(game, level, i, rt, world);
+}
+
+// The action of a Rupar's slats to the sun (habit.mjs sun_tick): at midday, lying at her sunning spot in clear air, idle, once a day. While it
+// plays his step, his Call and a strike still reach her: a fright, or rain or fog coming, takes her out of it and it is lost.
+// Returns 1 when her action is taken.
+export function notice_sun(game, level, i, rt, world) {
+  const place = game_here(game);
+  const playing = place.cr_hab[i] !== HAB_NONE ? 1 : 0;
+  if (playing === 1 && (notice_tick(game, level, i, world, rt) === 1 || place.cr_st[i] !== ST_HAB)) {
+    habit_lose(game, i);
+    return 1;
+  }
+  return sun_tick(game, level, i, sun_due(game, level, i, rt, world)) !== SUN_NOT || playing === 1 ? 1 : 0;
 }
 
 // Did a strike land within STRIKE_STARTLE tiles of creature i?
