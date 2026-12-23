@@ -16,7 +16,9 @@ import { level_make } from '../store/level.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
 import { SCOPE_PLACE } from '../data/strike.mjs';
-import { MSG_LEE, MSG_SIGN_SHELTER, MSG_SIGN_WARN } from '../data/codes.mjs';
+import { MSG_LEE, MSG_SIGN_SHELTER, MSG_SIGN_WARN, MSG_CASSETTE_LIES, MSG_PLATE_LOST_FIRST, MSG_DARK_REFUSE } from '../data/codes.mjs';
+import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
+import { notes_end } from './notes.mjs';
 import { SIGN_PRI_HAZARD } from '../data/signs.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { SP_AZKON, SP_LOIKA } from '../data/species.mjs';
@@ -76,8 +78,17 @@ test('a grown Azkon beside him in rain, he stopped: the lee holds; the strike ta
   assert.ok(!Array.from(g.note_kind.slice(0, g.note_n)).includes(MSG_LEE), 'not with the warning');
   assert.equal(g.strike.lee_told, 0, 'not spent');
   g.note_n = 0;
+  game_note_say(g, MSG_CASSETTE_LIES, 0, 0, NOTE_PRI_DAY);
   signs_lee_line(g);
-  assert.ok(Array.from(g.note_kind.slice(0, g.note_n)).includes(MSG_LEE), 'her line, on the quiet press');
+  assert.equal(g.strike.lee_told, 0, 'a note above the plain is louder: not said, not spent');
+  // weather's line and a wild one's line (plain notes) are not louder: her line is said, spent, and is the one shown
+  g.note_n = 0;
+  game_note_say(g, MSG_PLATE_LOST_FIRST, 0, 0, NOTE_PRI_PLAIN);
+  game_note_say(g, MSG_DARK_REFUSE, 0, 0, NOTE_PRI_PLAIN);
+  signs_lee_line(g);
+  assert.ok(Array.from(g.note_kind.slice(0, g.note_n)).includes(MSG_LEE), 'her line, over the plain ones');
+  notes_end(g);
+  assert.equal(g.msg_kind, MSG_LEE, 'and it is the line shown');
   assert.equal(g.strike.lee_told, 1);
 });
 

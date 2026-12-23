@@ -18,7 +18,8 @@ import { partner_lee } from './lee.mjs';
 import { strike_lee_told } from '../state/strike.mjs';
 import { her_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
-import { notes_lines_waiting } from './notes.mjs';
+import { NOTE_PRI_PLAIN } from '../data/day.mjs';
+import { notes_louder_waiting } from './notes.mjs';
 import { at_night } from '../state/night.mjs';
 import { weather_level, weather_bank_near, weather_in_bank } from '../state/weather.mjs';
 
@@ -35,14 +36,14 @@ function is_sheltered(lv, game) {
   return lv.ground === GROUND_CAVE || level_sheltered(lv, game.y * lv.grid.width + game.x) === 1 || partner_lee(game) === 1;
 }
 
-// Her lee's line, the first time it holds on this walk, only on a press where no other line is made or held over (a warning, a day's line;
-// a sign already spent shows nothing): else it stays unsaid and comes on the next quiet press in her lee. The press's own message is
-// no hindrance: it ties her line at the plain priority and waits behind it. press_action asks last.
+// Her lee's line, the first press in her lee in rain that has nothing louder to say (a warning, a sign not yet spent, a note above the
+// plain): it shows over the weather's lines, a wild one's line and the press's own. Never held over: when a louder line is there it is
+// not said, not spent, and the next press asks again. One priority above the plain so it is the line shown. press_action asks last.
 export function signs_lee_line(game) {
   if (partner_lee(game) === 0 || game.strike.lee_told === 1) return;
-  if (notes_lines_waiting(game) !== 0) return;
+  if (notes_louder_waiting(game) !== 0) return;
   strike_lee_told(game.strike);
-  game_note_say(game, MSG_LEE, 0, 0, SIGN_PRI_NOTICE);
+  game_note_say(game, MSG_LEE, 0, 0, NOTE_PRI_PLAIN + 1);
 }
 
 // After an action that spent light in a place. `lv` is the place he is in.
