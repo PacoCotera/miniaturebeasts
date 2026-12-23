@@ -21,7 +21,7 @@ import { holes_draw } from './holes.mjs';
 import { soil_of, way_pull } from './dig.mjs';
 import { ember_pick, ember_blit, ember_partner, creature_lut, light_is_night } from './ember.mjs';
 import { ground_draw } from './ground.mjs';
-import { world_ground_draw } from './world-ground.mjs';
+import { world_ground_draw, clump_ink } from './world-ground.mjs';
 import { wayups_draw } from './wayup.mjs';
 import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
@@ -125,7 +125,7 @@ function pawn_frame(facing, walk, step) {
 // the dither disc (or null) that drops the pixels it covers.
 function set_sprite_blit(port, set, kind, at, ink) {
   const spr = spr_of(set, kind);
-  blit_rle(canvas_new(port.pixels, VIEW_W, ink.lut, ink.cut), at.x - spr.ax - port.x, at.y - spr.ay - port.y, spr);
+  blit_rle(canvas_new(port.pixels, VIEW_W, ink.lut, ink.cut, ink.light), at.x - spr.ax - port.x, at.y - spr.ay - port.y, spr);
 }
 
 // The picture of bush `slot`: full or bare, plain or the mirrored copy the page chose for its id.
@@ -391,8 +391,8 @@ function prop_draw(port, world, set, sc, k) {
   const ty = Math.floor(world.prop_y[k] / TILE);
   if (!tile_seen(sc, tx, ty)) return;
   const base = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN ? sc.light.trunk : sc.light.prop;
-  const lut = lit(sc, port, tx, ty, base);
-  set_sprite_blit(port, set, world.prop_kind[k], { x: world.prop_x[k], y: world.prop_y[k] }, { lut, cut: null });
+  const ink = clump_ink(sc, port, world.prop_kind[k], lit(sc, port, tx, ty, base));
+  set_sprite_blit(port, set, world.prop_kind[k], { x: world.prop_x[k], y: world.prop_y[k] }, ink);
 }
 
 // The props, the bare bushes and the pawn in the order of their feet. Extra items (the pawn, each bare bush in sight) draw before a prop
