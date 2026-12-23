@@ -7,6 +7,7 @@
 // others do not use: her doings, her haunts, her habit, her ease.
 import { CR_MAX, SLOT_N, NO_FLIGHT, NO_VISITOR, GO_BOLT } from '../data/creatures.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
+import { VISITOR_ID_BASE } from '../data/night.mjs';
 
 // What a creature is set with when it joins a place: the fields creature_set takes. The caller fills one (a scratch of its own, as
 // rules/creatures.mjs fills its doings) and hands it to the adder. The habit and ease fields are a save's: a creature made for the place
@@ -226,9 +227,17 @@ function others_read(place, i, rec, creature) {
   place.cr_stir[i] = -1;
 }
 
+// The save keeps a creature's id in 16 bits, so a visitor's id (VISITOR_ID_BASE + her realm id) is kept as the base cut to 16 bits plus the
+// realm id. No realm id reaches that cut (the base is 16960 and the realm's ids end at 1024), and it plus the greatest realm id is under
+// 32768, so an id from it up is a visitor's: give her the whole id back.
+const VISITOR_ID_CUT = VISITOR_ID_BASE & 0xffff;
+function id_read(saved) {
+  return saved >= VISITOR_ID_CUT ? VISITOR_ID_BASE + saved - VISITOR_ID_CUT : saved;
+}
+
 // Slot i of the place p taken from the save's record, where the place's creatures start at c (its cell * CR_MAX).
 export function creature_read(place, i, rec, creature) {
-  place.cr_id[i] = rec.pl_cr_id[creature + i];
+  place.cr_id[i] = id_read(rec.pl_cr_id[creature + i]);
   place.cr_sp[i] = rec.pl_cr_sp[creature + i];
   place.cr_x[i] = rec.pl_cr_x[creature + i];
   place.cr_y[i] = rec.pl_cr_y[creature + i];
