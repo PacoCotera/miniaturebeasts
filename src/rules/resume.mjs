@@ -55,9 +55,9 @@ function nearest_stand(game, lv) {
 export function resume_land(game, world) {
   if (game.phase !== PHASE_PLACE || game.slot < 0 || world.lv[game.slot] === null) return;
   const lv = world.lv[game.slot];
-  spawn_arrive(game, lv);
   dug_sync(game);   // the level came up after the list was read
   lines_apply(game, world, game.slot);
+  spawn_arrive(game, lv);   // after the lines, as on a normal entry
   const i = game.y * lv.grid.width + game.x;
   if (level_reached(lv, i) && level_walks(lv, i)) return;
   const to = nearest_stand(game, lv);

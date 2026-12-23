@@ -20,7 +20,7 @@ import {
 import { game_cr_made } from '../state/creature.mjs';
 import { SAVE_OK, SAVE_ERR_FIELD } from '../data/save-limits.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
-import { ACT_UP, ACT_LEFT, ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
+import { ACT_UP, ACT_LEFT, ACT_CALL, ACT_CONFIRM, ACT_WAIT } from '../data/codes.mjs';
 import { DIR_LEFT, FEAT_BUSH } from '../data/walk.mjs';
 
 function made(seed) {
@@ -72,6 +72,28 @@ test('open: a game in a place goes through the bytes and stands where it stood, 
   assert.equal(back.g.phase, PHASE_PLACE);
   assert.deepEqual([back.g.cell, back.g.slot, back.g.x, back.g.y, back.g.facing], [g.cell, g.slot, g.x, g.y, g.facing]);
   assert.equal(back.g.spent, g.spent);
+});
+
+test('open: after a resume the next part of the day sends the creatures to the same tiles as without it', () => {
+  const w = made(1);
+  const g = game_new();
+  const rec = save_new();
+  rec.seed = 1;
+  resume_open(rec, g, w);
+  for (const k of [ACT_CONFIRM, ACT_CONFIRM, ACT_UP, ACT_UP, ACT_CALL, ACT_LEFT, ACT_LEFT]) expedition_press(g, w, k);
+  assert.equal(g.phase, PHASE_PLACE);
+  restore_write(rec, g, w);
+  const back = codec_read(codec_write(rec));
+  assert.equal(back.err, SAVE_OK);
+  const g2 = game_new();
+  const tiles = (x) => { const p = game_here(x); const r = []; for (let i = 0; i < p.cr_n; i++) r.push([p.cr_id[i], p.cr_x[i], p.cr_y[i]]); return r; };
+  const w2 = made(1);   // a world of its own: the reopened game makes its sites again
+  assert.equal(resume_open(back.record, g2, w2), SAVE_OK);
+  for (let n = 0; n < 60 && g.phase === PHASE_PLACE && g2.phase === PHASE_PLACE; n++) {
+    expedition_press(g, w, ACT_WAIT);
+    expedition_press(g2, w2, ACT_WAIT);
+    assert.deepEqual(tiles(g2), tiles(g), 'press ' + n);
+  }
 });
 
 test('open: the veil he lifted and the Calls he made are back (a record the page wrote has them)', () => {
