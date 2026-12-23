@@ -7,7 +7,8 @@
 import { partner_lights } from '../state/partner-lights.mjs';
 import { PARTNER_LAMP_R } from '../data/partner.mjs';
 import { VIEW_W, VIEW_H, BAYER4 } from '../data/walk.mjs';
-import { LEVEL_NIGHT, LEVEL_DUSK, LAMP_R, LAMP_BAND, PART_DAWN, PART_MORNING, PART_AFTERNOON } from '../data/day.mjs';
+import { LEVEL_NIGHT, LEVEL_DUSK, LAMP_R, LAMP_BAND, PART_DAWN, PART_MORNING, PART_AFTERNOON, SEA_OUT_DUSK, SEA_OUT_NIGHT } from '../data/day.mjs';
+import { steps_set } from '../data/steps.mjs';
 
 // The numbers parity/bake-art.mjs gave the pawn's colours that the page's palette lacks (the free numbers, from the top). The reference
 // sends every colour of a prop's file to its nearest colour of the page's own palette and that one through the tile set's dark table; these
@@ -45,7 +46,8 @@ function hero_table(palette, dark) {
 }
 
 // The unseen rock of a wall keeps its own shade in the veil: the wall's five greys (the picture's own colour, then the step it takes
-// under the veil), by the afternoon's and the dusk's way. The rest of each veil is as it was.
+// under the veil), by the afternoon's and the dusk's way; the water's answers at dusk and at night (data/day.mjs) are set the same way,
+// after the veil is made. The rest of each veil is as it was.
 const WALL_AFTERNOON = [149, 153, 151, 50, 152, 50, 210, 191, 234, 207];
 const WALL_DUSK = [149, 153, 151, 153, 152, 153, 210, 51, 234, 180];
 // The warm stony ground (tiles 179 to 210, and four pixels of heather) keeps its warmth in the veil, as steps on the same table: it read as
@@ -54,24 +56,21 @@ const STONY_AFTERNOON = [207, 180, 211, 180, 191, 51, 218, 116, 237, 116];
 const STONY_DAY = [207, 116, 211, 116, 191, 51, 218, 191, 237, 207];
 const VEIL_DAY = 100;   // the key of the dawn, morning and midday veil (the afternoon's is its part number, the dusk's its level)
 
-function wall_steps_set(table, steps) {
-  for (let i = 0; i < steps.length; i += 2) table[steps[i]] = steps[i + 1];
-}
-
 // The one table the veil takes by day and at dusk, filled only when that light is not the one it holds.
 function veil_wall_set(light, key) {
   if (light.veil_for === key) return;
   const wall = light.veil_wall;
   if (key === LEVEL_DUSK) {
     for (let colour = 0; colour < 256; colour++) wall[colour] = light.tables.dark[light.tables.dusk[colour]];
-    wall_steps_set(wall, WALL_DUSK);
+    steps_set(wall, WALL_DUSK);
+    steps_set(wall, SEA_OUT_DUSK);
   } else if (key === PART_AFTERNOON) {
     wall.set(light.tables.dark);
-    wall_steps_set(wall, WALL_AFTERNOON);
-    wall_steps_set(wall, STONY_AFTERNOON);
+    steps_set(wall, WALL_AFTERNOON);
+    steps_set(wall, STONY_AFTERNOON);
   } else {
     wall.set(light.tables.dark);
-    wall_steps_set(wall, STONY_DAY);
+    steps_set(wall, STONY_DAY);
   }
   light.veil_for = key;
 }
@@ -80,6 +79,7 @@ function veil_wall_set(light, key) {
 export function light_new(tables) {
   const veil_night = new Uint8Array(256);
   for (let colour = 0; colour < 256; colour++) veil_night[colour] = tables.dark[tables.night[colour]];
+  steps_set(veil_night, SEA_OUT_NIGHT);
   return {
     tables: tables, veil_night: veil_night, veil_wall: new Uint8Array(256), veil_for: -1, level: 0,
     ground: null, veil: tables.dark, dots: 1, prop: null, trunk: null, crown: null, pawn: null, art: null, lamp: 0,
