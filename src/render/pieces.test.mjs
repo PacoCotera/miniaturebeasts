@@ -10,7 +10,11 @@ import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { TILE, APRON, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { port_of } from './blit.mjs';
 import { wl_new } from './weather.mjs';
-import { pieces_new, piece_shown, piece_takeable, piece_draw, mark_draw, paw_draw, tuft_draw } from './pieces.mjs';
+import { pieces_new, piece_shown, piece_takeable, piece_draw, mark_draw, paw_draw, tuft_draw, wickle_clump_draw } from './pieces.mjs';
+import { WICKLE_GRASS_DROP } from './foot-walk.mjs';
+import { veil_new, veil_cover_load } from './veil.mjs';
+import { cover_table } from './veil-cover.mjs';
+import { WICKLE_CLUMP_W, WICKLE_CLUMP_H, WICKLE_CLUMP_SLEEP_DY } from '../data/look.mjs';
 import { dice_start, dice_int, dice_str, dice_end } from '../data/dice-hash.mjs';
 
 const art = piecesart_load(Uint8Array.from(readFileSync(new URL('../../baked/pack/pieces.pack', import.meta.url)))).art;
@@ -162,4 +166,24 @@ test('the shadow lays over the ground at two strengths, by day and in the night 
   assert.ok(seen(day).has(s[0][ground]) && seen(day).has(s[1][ground]));
   assert.ok(seen(night).has(s[2][ground]) && seen(night).has(s[3][ground]));
   assert.notEqual(s[0][ground], ground);
+});
+
+test('her grass clump is drawn whole over a Wickle who stands still in grass, 3 px lower asleep, and not while she walks or out of grass', () => {
+  veil_cover_load(cover_table());
+  const lit = new Uint8Array(256).map((_, c) => c);
+  const sc = { game: game_new(), veil: veil_new(), pieces_art: art, wart: null, light: { ground: lit, veil: lit, dots: 0, level: 0, tables: { storm: lit, fog: lit, dark: lit } } };
+  const clump = art.grass_clump;
+  assert.deepEqual([clump.width, clump.height], [WICKLE_CLUMP_W, WICKLE_CLUMP_H]);
+  const drawn = (lean, face = 1) => {
+    const view = fresh();
+    wickle_clump_draw(port_of(view, cam), sc, { x: 64, face, dx: 0 }, { sink: 1, grass: 1, asleep: 0, x: 0, y: 0, top: 40, ...lean });
+    return view;
+  };
+  const still = drawn({});
+  assert.equal(count(still), count(clump.pixels), 'every picture pixel is drawn, in its own colour');
+  assert.equal(count(drawn({ y: WICKLE_GRASS_DROP })), 0, 'walking in grass she is sunk, with no clump');
+  assert.equal(count(drawn({ grass: 0 })), 0, 'standing out of grass: none');
+  const asleep = drawn({ asleep: 1 });
+  assert.deepEqual(asleep.slice(WICKLE_CLUMP_SLEEP_DY * VIEW_W), still.slice(0, (VIEW_H - WICKLE_CLUMP_SLEEP_DY) * VIEW_W), 'asleep it is the same picture lower');
+  assert.equal(count(drawn({}, -1)), count(still), 'mirrored with her');
 });

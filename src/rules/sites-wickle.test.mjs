@@ -291,6 +291,16 @@ test('at dusk at her edge she stops for her tell and four beats, once a day, and
   assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'once a day');
 });
 
+test('once her last line is shown her pod is sure: his next press may be a step', () => {
+  const s = gaze_scene(2);
+  gaze_begin(s);
+  while (s.pl.cr_hab_n[s.i] + 1 - s.pl.cr_hab_tell[s.i] < BEATS) gaze_tick(s, 1);   // he stands still to her fourth beat: her last line is shown
+  assert.equal(s.pl.cr_hab[s.i], HAB_GAZE);
+  gaze_tick(s, 1, step_of(1, GAIT_CREEP));   // his very next press is a step
+  assert.equal(night_sleep_of(s.g.night, WID) & GAZE_BROKEN_BIT, 0, 'the gaze was seen to its end: nothing breaks it now');
+  assert.equal(night_fed_of(s.g.night, WID), 1, 'her pod is sure');
+});
+
 test('a step of his that does not reach her, one tile too far, or a stir: the gaze plays and bonds nothing', () => {
   const stepped = gaze_scene(4);
   gaze_begin(stepped);

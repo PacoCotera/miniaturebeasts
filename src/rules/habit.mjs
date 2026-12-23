@@ -487,8 +487,9 @@ export function gaze_tick(game, level, i, rt, world) {
     gaze_watch(game, i, world);
     return 1;
   }
-  gaze_watch(game, i, world);
-  const last = place.cr_hab_n[i] + 1 - place.cr_hab_tell[i] >= BEATS && habit_is_lost(game, level, i) === 0;   // the fourth beat, not lost
+  const final = place.cr_hab_n[i] + 1 - place.cr_hab_tell[i] >= BEATS;   // the press after her fourth beat: her last line is shown
+  if (final === false) gaze_watch(game, i, world);   // he has seen it all: this press may be anything
+  const last = final && habit_is_lost(game, level, i) === 0;
   const has = habit_play(game, level, i);
   if (last && (night_sleep_of(game.night, id) & GAZE_BROKEN_BIT) === 0) night_fed_add(game.night, id);   // her pod tonight
   return has;
