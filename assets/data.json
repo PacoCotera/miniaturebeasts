@@ -132,7 +132,7 @@
   {
    "name": "words/habit-words",
    "file": "src/data/habit-words.mjs",
-   "sha256": "528c87285ccf04b363f7ef88969745f35d9785c5db31ff5605079546b29d72fd",
+   "sha256": "361a8b59f1d1534867c2cbd50672794452c0020169f136880b7111aa5968686a",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -141,7 +141,7 @@
   {
    "name": "words/her-words",
    "file": "src/data/her-words.mjs",
-   "sha256": "9c0145ecca057a3f0345829c00a65b14d9f42c34b9e19b1af8c8d789f738645f",
+   "sha256": "d4c122dcd09af01353f9f017f2d90d6ef3fd03335982b26ecc8802c62ae5b942",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",

@@ -5,7 +5,7 @@
 // sees. Reads the weather through state/weather.mjs and state/night.mjs; whole numbers except the two soft edges' noise, which
 // the reference draws with floats (the edge is drawn once a frame, not a rule of the game). No LVGL call.
 import { VIEW_W, VIEW_H, TILE, APRON, BAYER4 } from '../data/walk.mjs';
-import { LEVEL_NIGHT } from '../data/day.mjs';
+import { LEVEL_NIGHT, LEVEL_DUSK } from '../data/day.mjs';
 import {
   BAND_W, WD_BAND_X, STRIKE_OUTLINE_W, STRIKE_BLINK_MS, COLOUR_YELLOW, COLOUR_WHITE, PSTRIKE_BOLT_MS, PSTRIKE_LEGS, PSTRIKE_LEG,
   PSTRIKE_SWING, PSTRIKE_START, PSTRIKE_THICK, PSTRIKE_RING, PSTRIKE_GROW_MS, PSTRIKE_STILL,
@@ -34,6 +34,8 @@ export function wl_new(tables) {
   for (let colour = 0; colour < 256; colour++) veil_storm[colour] = tables.dark[tables.storm[colour]];
   return {
     storm: tables.storm, fog: tables.fog, veil_storm: veil_storm,
+    fog_day: tables.fog,
+    fog_step: 0,      // 0 by day, 1 at dusk, 2 at night: the bank's table (weather art) and the puff's number go by it
     overcast: 0,      // 1 when the whole place takes the storm table (the band covers its column, by day or dusk)
     band: 0,          // 1 while the band's dark side is on screen (the soft edge is drawn per pixel)
     dark_w: 0, dark_left: 1, band_seed: 0,
@@ -97,19 +99,29 @@ function isqrt(value) {
 }
 
 // What this frame needs of the weather over the place he is in, from the game and the clock's level. game.weather is the band and the bank;
-// the place's column is its cell's column on the map.
-export function wl_set(wl, game, level) {
+// the place's column is its cell's column on the map. art: the weather art (null before it is loaded: the day's fog table then).
+export function wl_set(wl, game, level, art) {
   const weather = game.weather;
   const col = game.cell % MAP_W;
   const by_clock = level !== LEVEL_NIGHT;   // the storm's grade is never lighter than the night, so the night keeps its own table
   wl.overcast = 0; wl.band = 0; wl.fog_on = 0; wl.rain = 0; wl.puffs = 0;
   wl.d2 = sight_d2(game);
+  fog_pick(wl, level, art);
   if (weather.band_on !== 0) {
     if (weather_covers(weather, col)) wl.overcast = by_clock ? 1 : 0;
     else if (by_clock) band_set(wl, game, weather, col);
     if (weather_rain(weather, col)) wl.rain = 1;
   }
   if (weather_in_bank(weather, game.acts, game.cell) !== 0) fog_set(wl, game);
+}
+
+// The fog bank's table and its puff's number by the light: the day's, the dusk's or the night's (the weather art's, once it is loaded).
+function fog_pick(wl, level, art) {
+  wl.fog_step = level === LEVEL_NIGHT ? 2 : level === LEVEL_DUSK ? 1 : 0;
+  wl.fog = wl.fog_day;
+  if (art === null) return;
+  if (wl.fog_step === 1) wl.fog = art.fog_dusk;
+  if (wl.fog_step === 2) wl.fog = art.fog_night;
 }
 
 // The band's dark edge on a place beside the band's own columns, when it is within reach of its side.
@@ -314,9 +326,8 @@ export function rain_draw(view, art, t_ms, motion) {
   }
 }
 
-// One puff: its dots on the screen's Bayer grid at its origin's phase, the colour of the fog table's lightest tone.
-function puff_dots(view, art, i, px, py) {
-  const puff = art.puffs[i];
+// One puff: its dots on the screen's Bayer grid at its origin's phase, in the light's number `tone` (day, dusk or night).
+function puff_dots(view, puff, px, py, tone) {
   const ax = px & 3;
   const ay = (py + VIEW_Y) & 3;
   for (let y = 0; y < puff.height; y++) {
@@ -325,7 +336,7 @@ function puff_dots(view, art, i, px, py) {
     for (let x = 0; x < puff.width; x++) {
       const vx = px + x;
       if (vx < 0 || vx >= VIEW_W) continue;
-      if (BAYER4[((y + ay) & 3) * 4 + ((x + ax) & 3)] < puff.share[y * puff.width + x]) view[vy * VIEW_W + vx] = art.puff_tone;
+      if (BAYER4[((y + ay) & 3) * 4 + ((x + ax) & 3)] < puff.share[y * puff.width + x]) view[vy * VIEW_W + vx] = tone;
     }
   }
 }
@@ -344,6 +355,6 @@ export function puffs_draw(view, art, wl, him, clock) {
     const ex = Math.max(Math.abs(px + puff.width / 2 - him.x) - puff.width / 2, 0);
     const ey = Math.max(Math.abs(py + puff.height / 2 - him.y) - puff.height / 2, 0);
     if (ex * ex + ey * ey < keep * keep) continue;
-    puff_dots(view, art, i, px, py);
+    puff_dots(view, puff, px, py, art.puff_tones[wl.fog_step]);
   }
 }

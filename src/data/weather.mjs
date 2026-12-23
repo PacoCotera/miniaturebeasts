@@ -93,11 +93,14 @@ export const PSTRIKE_STILL = 18;
 export const COLOUR_WHITE = 8;
 
 // The weather art's pack (baked/pack/weather.pack): the rain streak, the bolt in yellow and in cream, the fog's mark (pictures of palette
-// numbers, 0 where nothing is drawn), the puffs' tone (a table of one number) and the PUFF_N puffs' share maps (sixteenths a pixel).
+// numbers, 0 where nothing is drawn), the puffs' tone (a table of three numbers: by day, at dusk, at night) and the PUFF_N puffs' share
+// maps (sixteenths a pixel), then the fog bank's whole table at dusk and at night (256 numbers each, in place of the day's light table).
 export const WEATHER_ENTRY_RAIN = 0;
 export const WEATHER_ENTRY_BOLT_YELLOW = 1;
 export const WEATHER_ENTRY_BOLT_CREAM = 2;
 export const WEATHER_ENTRY_FOG_MARK = 3;
 export const WEATHER_ENTRY_PUFF_TONE = 4;
 export const WEATHER_ENTRY_PUFF = 5;       // PUFF_N pictures from here
-export const WEATHER_ENTRIES = 11;
+export const WEATHER_ENTRY_FOG_DUSK = 11;
+export const WEATHER_ENTRY_FOG_NIGHT = 12;
+export const WEATHER_ENTRIES = 13;

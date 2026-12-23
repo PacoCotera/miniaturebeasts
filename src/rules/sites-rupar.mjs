@@ -9,7 +9,7 @@ import {
 } from '../data/round.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { sites_open, sites_rock, stones_site, sites_field, SITE_FIELD } from './sites.mjs';
-import { stand_ground } from './stand.mjs';
+import { stand_ground, stand_hidden } from './stand.mjs';
 
 const NO_PLACE = -1;
 const FALL_BACK = [PLACE_SUN, PLACE_DEN, NO_PLACE, PLACE_SUN];   // what stands in for PLACE_FRUIT .. PLACE_BANK
@@ -94,10 +94,12 @@ function fruit_nth(level, pick, out) {
   return seen;
 }
 
-// Is site `site` open ground for a sunning spot: a plain, tall-grass or shore site no crown hangs over and no overhang shelters.
+// Is site `site` open ground for a sunning spot: a plain, tall-grass or shore site no crown hangs over, no overhang shelters and no
+// picture drawn over her hides (she must be seen in the sun).
 function sun_site(level, site) {
   const sites = level.cw.sites;
   const at = sites.y[site] * level.grid.width + sites.x[site];
+  if (stand_hidden(level, sites.x[site], sites.y[site]) === 1) return 0;
   return sites_open(sites.kind[site]) === 1 && level.grid.clear[at] === 1 && level.grid.shelter[at] === 0 ? 1 : 0;
 }
 
@@ -168,6 +170,11 @@ export function sites_rupar_spread(level, id, rank, out) {
   out.x[0] = CUT.x[0] + SPREAD_DX[at];
   out.y[0] = way_open(level, CUT.x[0], CUT.y[0]) === 1 ? CUT.y[0] - 1 - SPREAD_DY[at] : CUT.y[0] + FACE_ROWS + 1 + SPREAD_DY[at];
   return 1;
+}
+
+// Does Rupar `id` have a sunning spot of her own in this place (no stand-in): 1, else 0 (146 places in 8,883 have none).
+export function sites_rupar_sun_own(level) {
+  return sun_nth(level, -1, null) > 0 ? 1 : 0;
 }
 
 const NTH = [fruit_nth, sun_nth, den_nth, bank_nth];   // PLACE_FRUIT .. PLACE_BANK

@@ -11,7 +11,7 @@
 // calm and shake habits, and the night's turn (her bed, the pod).
 import {
   SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, GO_BOLT, STIR_KEPT, ST_IDLE, ST_ALERT, ST_WATCH, ST_EAT, NO_VISITOR,
-  RT_MORNING, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
+  RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
 } from '../data/creatures.mjs';
 import { PART_FROM, NOTE_PRI_PLAIN, PART_MORNING } from '../data/day.mjs';
 import {
@@ -34,9 +34,9 @@ import { sites_field } from './sites.mjs';
 import { stand_haunt_free } from './stand.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan } from './cr-step.mjs';
-import { habit_tick, habit_asleep } from './habit.mjs';
+import { habit_tick, habit_asleep, sun_spot_taken } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
-import { notice_world_new, notice_world, notice_tick, notice_heard, notice_dew } from './notice.mjs';
+import { notice_world_new, notice_world, notice_tick, notice_heard, notice_dew, notice_sun } from './notice.mjs';
 import { hide_tick } from './dive.mjs';
 import { stir_step } from './stir.mjs';
 import { beat_try, beat_ask_new } from './beat.mjs';
@@ -320,12 +320,12 @@ function creature_trundle(game, level, i, rt) {
   return beat === TRUNDLE_NOT ? 0 : 1;
 }
 
-// The action of a kind whose habit is its own (an Untuva trundles to her bush before each walk of her round, a named Tuikis lights her tail
-// once a day, a named Peplos finds dew at her place), when her habit has it.
+// The action of a kind whose habit is its own (an Untuva's trundle, a named Tuikis's glow, Peplos's dew or Rupar's slats), if she has it.
 function creature_habit(game, level, i, rt) {
   const place = game_here(game);
   const id = place.cr_id[i];
   if (place.cr_sp[i] === SP_PEPLOS) return notice_dew(game, level, i, rt, WORLD);
+  if (place.cr_sp[i] === SP_RUPAR) return notice_sun(game, level, i, rt, WORLD);
   const done = (night_sleep_of(game.night, id) & GLOW_DAY_BIT) !== 0 ? GLOW_DONE : 0;
   const ready = (place.cr_st[i] === ST_IDLE ? GLOW_IDLE : 0) | (rt === RT_DUSK || rt === RT_DUSK2 ? GLOW_DUSK : 0) | done |
     (night_is_named(game.night, id) === 1 ? GLOW_NAMED : 0);
@@ -389,7 +389,7 @@ function creature_places(game, level, i, rt) {
   const place = game_here(game);
   if (round_places_open(game, i) === 0) return 0;
   if (places_round(game, level, i, rt) === 1) return 1;
-  if (place.cr_go_part[i] !== rt && places_ready(game, level, i) === 1) {
+  if ((place.cr_go_part[i] !== rt && places_ready(game, level, i) === 1) || (rt === RT_MIDDAY && sun_spot_taken(game, i) === 1)) {
     game_cr_go(game, i, rt, round_places_stand(game, level, place.cr_id[i], i, round_place_of(place.cr_sp[i], rt)));
   }
   const target = place.cr_go_tile[i];
