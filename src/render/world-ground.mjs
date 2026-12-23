@@ -15,8 +15,8 @@ export function weather_light(sc) {
   return sc.wl;
 }
 
-// The open ways up are laid on the ground before the veil, so the veil and the light take them as they take the wall. sc as in world_draw
-// (render/world.mjs).
+// The ground is the tiles and decals, then the open ways up (so the veil and the light take them as they take the wall), then the veil.
+// sc is the scene, as in world_draw (render/world.mjs).
 export function world_ground_draw(port, world, set, sc) {
   const light = sc.light;
   const wl = weather_light(sc);
