@@ -23,6 +23,7 @@ const ALERT_H = 9;                                           // the "!" or the s
 const SHIFT = Int8Array.from([0, -4, 4, -8, 8, -12, 12]);    // beside her, level with her body: the shifts to try, nearest first
 const ABOVE_NEAR = TILE >> 1;                               // above her, clear of the others: this far to a side at most
 const NEAR_MARGIN = 2;                                      // the room kept round a neighbour in that round (TAG_MARGIN in the first)
+const ROW_UP = ALERT_H + NEAR_MARGIN;                       // the higher row over her head: clear of the tiles beside her, their margin too
 const FOOT = Math.max(TILE - 1, PAWN_DY + 33) + TAG_MARGIN;   // the row below her feet and the ring round them
 // The creatures, the pawn, the stones, the fruit, the pods, the warned strike's tile, the stray's tile and the message box.
 const BLOCK_MAX = CR_MAX + 1 + FEAT_MAX + FRUIT_PLACE_MAX + WORLD_POD_MAX + 3;
@@ -45,7 +46,7 @@ export function tag_new() {
 // (filled by tag_spot). render/ may not read ui/, so the ui side that owns the box fills msg.
 export function tag_in_new() {
   const her = { x: 0, y: 0, w: CREATURE_SIZE, h: CREATURE_SIZE, mid_y: 0, pawn_x: 0 };
-  return { sc: null, art: null, cam: null, self: 0, faced: 0, name_w: 0, now: 0, motion: 0, msg: { x: 0, y: 0, w: 0, h: 0 }, her };
+  return { sc: null, art: null, cam: null, self: 0, faced: 0, clear_only: 0, name_w: 0, now: 0, motion: 0, msg: { x: 0, y: 0, w: 0, h: 0 }, her };
 }
 
 // A rectangle to keep clear as it is, with no margin.
@@ -249,7 +250,7 @@ function spot_above(out, her) {
 }
 
 // The faced label over her head with its stem pointing down at her middle (above her bubble when one is shown): at most half a tile to a
-// side (the stem stays over her middle, so inside the label), in `rows` rows, the second one bubble's height higher. 1 when one is clear.
+// side (the stem stays over her middle, so inside the label), in `rows` rows, the second ROW_UP higher. 1 when one is clear.
 function spot_over(out, her, rows) {
   const base_x = her.x + (her.w >> 1) - (out.w >> 1);
   const reach = Math.min(ABOVE_NEAR, (out.w >> 1) - POINTER_W - 1);
@@ -257,7 +258,7 @@ function spot_over(out, her, rows) {
   out.ph = TAG_PTR;
   out.px = her.x + (her.w >> 1) - 1;
   for (let row = 0; row < rows; row++) {
-    out.py = her.y - GAP - TAG_PTR - row * ALERT_H;
+    out.py = her.y - GAP - TAG_PTR - row * ROW_UP;
     out.y = out.py - TAG_H;
     for (let try_i = 0; try_i < 2 * (reach + 1); try_i++) {
       out.x = base_x + ((try_i & 1) === 0 ? -(try_i >> 1) : try_i >> 1);
@@ -275,13 +276,15 @@ function over_rows(out, inp) {
 }
 
 // The faced one, no place clear of everything: first one clear of every animal, the pawn, the box and her own picture (over her head,
-// then beside her; it may cover a stone, a fruit or a pod), then today's last resort. out.kept_relaxed tells which round it came from.
+// then beside her; it may cover a stone, a fruit or a pod), then today's last resort, not for one with inp.clear_only (she plays or sleeps
+// and he does not face her). out.kept_relaxed tells which round it came from.
 function pick_faced(out, inp, x0, y0) {
   const her = inp.her;
   her.pawn_x = screen_x(inp.sc.fx.pl.x, inp.cam) + (TILE >> 1);
   const rows = over_rows(out, inp);
   blocks_fill_animals(inp);
   if (spot_over(out, her, rows) === 1 || spot_beside(out, her) === 1) { out.kept_relaxed = 2; return 1; }
+  if (inp.clear_only === 1) return 0;
   out.kept_relaxed = 1;
   out.pw = POINTER_W;
   out.ph = TAG_PTR;

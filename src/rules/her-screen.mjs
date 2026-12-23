@@ -105,6 +105,14 @@ export function tag_screen(game, lv, her, corners = -1) {
   return her >= 0 ? her : nearest_her(game, here, lv, tagged);
 }
 
+// Does the label's creature `id` play a habit or sleep in view (check-her.mjs her_playing)? She stays where she is, so her label is placed
+// like the faced one's, wherever a side is free.
+export function tag_is_playing(game, lv, id) {
+  if (id < 0 || game.phase !== PHASE_PLACE || game.slot < 0) return 0;
+  const i = her_playing(game, lv);
+  return i >= 0 && game.place[game.slot].cr_id[i] === id ? 1 : 0;
+}
+
 // Is the label's creature `id` the one he faces (named, not hiding, on the tile in front of him and in sight)?
 export function tag_is_faced(game, id) {
   if (id < 0 || game.phase !== PHASE_PLACE || game.slot < 0) return 0;

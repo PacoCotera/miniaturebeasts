@@ -255,6 +255,33 @@ test('the faced one in a herd, a neighbour on each side, the pawn below, her "!"
   assert.ok(out.y + out.h <= out.py && out.py + out.ph <= y, 'above her "!", the stem pointing down at her');
 });
 
+test('the faced one with a neighbour on each side and one above to the right, no bubble: the label stands in the higher row, on nobody', () => {
+  const inp = scene();
+  inp.faced = 1;
+  inp.name_w = 60;
+  game_set_pos(inp.sc.game, HER.x, HER.y + 1);
+  inp.sc.fx.pl.x = (HER.x + APRON) * TILE;
+  inp.sc.fx.pl.y = (HER.y + 1 + APRON) * TILE;
+  for (const [dx, dy] of [[-1, 0], [1, 0], [1, -1]]) game_cr_add(inp.sc.game, cr_spec({ id: 20 + dx + 3 * dy, x: HER.x + dx, y: HER.y + dy }));
+  const { found, out } = ask(inp);
+  assert.deepEqual([found, out.kept_relaxed], [1, 2]);
+});
+
+test('one who plays and he does not face: a label over stones where no animal is met, none where only a neighbour\'s body is left', () => {
+  const inp = crowd();
+  inp.faced = 1;
+  inp.clear_only = 1;
+  const { found, out } = ask(inp);
+  assert.equal(found, 1);
+  assert.equal(out.kept_relaxed, 2, 'over a stone, clear of the herd mate');
+  for (const [dx, dy] of [[0, -1], [-1, 0], [1, 0], [-1, -1], [1, -1], [0, -2], [-1, -2], [1, -2]]) {
+    game_cr_add(inp.sc.game, cr_spec({ id: 20 + dx + 3 * dy + 9, x: HER.x + dx, y: HER.y + dy }));
+  }
+  assert.equal(ask(inp).found, 0, 'animals all round: hidden');
+  inp.clear_only = 0;
+  assert.equal(ask(inp).found, 1, 'the faced one there keeps hers');
+});
+
 // Does the faced label (panel and pointer) stay inside the view, off the pawn and off the box `msg`?
 function faced_kept(inp, out) {
   const meets = (x, y, w, h, bx, by, bw, bh) => x < bx + bw && bx < x + w && y < by + bh && by < y + h;
