@@ -9,11 +9,11 @@
 // fourth beat is her step up. A flight before the third leaves nothing dug; she may try again. A site already dug is not dug again.
 // Writes only through state/ (dug_add, game_emit, game_cr_go).
 import { DUG_HOLE, DUG_WAY, DUG_DONE, DUG_PLACE_HOLES, DUG_WAIT } from '../data/dug.mjs';
-import { HAB_NONE, HAB_BANK, ROW_BANK, BANK_WAY_BEAT, habit_row } from '../data/habit.mjs';
+import { HAB_NONE, ROW_BANK, BANK_WAY_BEAT, habit_row } from '../data/habit.mjs';
 import { FACE_ROWS } from '../data/round.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { EV_DUG } from '../data/codes.mjs';
-import { SP_FLAGS, SPF_DIGS, SP_RUPAR } from '../data/species.mjs';
+import { SP_FLAGS, SPF_DIGS } from '../data/species.mjs';
 import { game_here, game_emit } from '../state/game.mjs';
 import { dug_add, dug_at, dug_count, dug_ways_put } from '../state/dug.mjs';
 import { game_cr_go } from '../state/creature-turn.mjs';
@@ -64,10 +64,11 @@ function at_bank_foot(game, level, i, site) {
   return place.cr_x[i] >= site.x[0] - 1 && place.cr_x[i] <= site.x[0] + 2 && Math.abs(place.cr_y[i] - foot) <= 1 ? 1 : 0;
 }
 
-// Does some creature of the place dig now: one digs at a time, the others wait.
-function digging_here(game) {
+// Does some other creature of the place play a habit now: one scene at a time (the rule of habit_free in rules/habit.mjs, which asks it of
+// every start; this file is read by that one), so the digger waits, her day unused.
+function scene_on(game, i) {
   const place = game_here(game);
-  for (let k = 0; k < place.cr_n; k++) if (place.cr_hab[k] === HAB_BANK && place.cr_sp[k] === SP_RUPAR) return 1;
+  for (let k = 0; k < place.cr_n; k++) if (k !== i && place.cr_hab[k] !== HAB_NONE) return 1;
   return 0;
 }
 
@@ -84,11 +85,11 @@ function lower_at_foot(game, level, i) {
 }
 
 // Is Rupar i in a way to begin her bank habit (`afternoon` the part of day, `raining` the weather): her kind digs, it is the afternoon
-// and not raining, she is named and idle a moment after she came (DUG_WAIT), and nobody in the place is digging.
+// and not raining, she is named and idle a moment after she came (DUG_WAIT), and no other scene of the place is on.
 function bank_ready(game, i, afternoon, raining) {
   const place = game_here(game);
   if (afternoon === 0 || raining === 1 || digs(game, i) === 0 || place.cr_st[i] !== IDLE || place.cr_hab[i] !== HAB_NONE) return 0;
-  return game.acts % DUG_WAIT !== 0 || game.night.named[place.cr_id[i]] === 0 || digging_here(game) === 1 ? 0 : 1;
+  return game.acts % DUG_WAIT !== 0 || game.night.named[place.cr_id[i]] === 0 || scene_on(game, i) === 1 ? 0 : 1;
 }
 
 // Is Rupar i's habit of digging up a bank due now: she is ready (bank_ready), at the foot of her own bank, no named Rupar with a lower

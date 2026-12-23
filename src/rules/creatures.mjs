@@ -34,7 +34,7 @@ import { sites_field } from './sites.mjs';
 import { stand_haunt_free } from './stand.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan } from './cr-step.mjs';
-import { habit_tick, habit_asleep, sun_spot_taken, habit_start, habit_free } from './habit.mjs';
+import { habit_tick, habit_asleep, sun_spot_taken, habit_start } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
 import { notice_world_new, notice_world, notice_tick, notice_heard, notice_dew, notice_sun, notice_gaze } from './notice.mjs';
 import { hide_tick } from './dive.mjs';
@@ -393,10 +393,8 @@ function creature_places(game, level, i, rt) {
   }
   const target = place.cr_go_tile[i];
   if (target < 0) return 0;
-  // her action: one scene at a time (habit_free)
-  if (bank_due(game, level, i, Number(rt === RT_AFTERNOON), WORLD.raining) === 1 && habit_free(game, i) === 1) {
-    habit_start(game, level, i, HAB_BANK);
-  } else if (places_walk(game, level, i, target) === 0) moment_places_eat(game, level, i, rt);
+  if (bank_due(game, level, i, Number(rt === RT_AFTERNOON), WORLD.raining) === 1) habit_start(game, level, i, HAB_BANK);   // her action
+  else if (places_walk(game, level, i, target) === 0) moment_places_eat(game, level, i, rt);
   return 1;
 }
 

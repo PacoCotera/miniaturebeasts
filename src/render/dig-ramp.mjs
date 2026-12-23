@@ -28,10 +28,10 @@ function darkest_brown(piece, palette) {
   let best = 0;
   let low = 1 << 30;
   for (let at = 0; at < piece.pixels.length; at++) {
-    const c = piece.pixels[at];
-    if (c === 0 || palette[c * 3] <= palette[c * 3 + 2] + 8) continue;
-    const dark = palette[c * 3] + palette[c * 3 + 1] + palette[c * 3 + 2];
-    if (dark < low) { low = dark; best = c; }
+    const colour = piece.pixels[at];
+    if (colour === 0 || palette[colour * 3] <= palette[colour * 3 + 2] + 8) continue;
+    const dark = palette[colour * 3] + palette[colour * 3 + 1] + palette[colour * 3 + 2];
+    if (dark < low) { low = dark; best = colour; }
   }
   return best;
 }
@@ -52,8 +52,8 @@ function cut_pic(piece, palette, stage) {
     const top = edge_at(x, stage);
     const end = line_end(x, stage, width);
     for (let y = Math.max(0, top); y < height; y++) {
-      const c = piece.pixels[y * width + x];
-      pixels[y * width + x] = c !== 0 && y < end ? line : c;
+      const colour = piece.pixels[y * width + x];
+      pixels[y * width + x] = colour !== 0 && y < end ? line : colour;
     }
   }
   return pic_of(pixels, width, height, piece.flip);

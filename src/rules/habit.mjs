@@ -175,8 +175,7 @@ function habit_end(game, i, state) {
   const pl = game_here(game);
   game_told_put(game, pl.cr_id[i], 0);
   if (habit_kind(pl.cr_sp[i]) === 1) {
-    // her day's record (night.sleep) is the stops, glow, dew or slats she began: set by trundle, glow_day_mark, dew_start, sun_tick;
-    // her bank has none: the dug list says it
+    // her day's record (night.sleep) is the stops, glow, dew or slats she began: set by trundle, glow_day_mark, dew_start, sun_tick
   } else if (pl.cr_hab[i] === HAB_SHAKE) {
     night_shake_set(game.night, pl.cr_id[i], state);
     game_cr_wet(game, i, 0);
@@ -209,8 +208,7 @@ function habit_turn(game, lv, i, beat) {
   const pl = game_here(game);
   // the last beat of her dew: she is up and gone
   if (pl.cr_sp[i] === SP_PEPLOS && pl.cr_hab[i] === HAB_DEW && beat === BEATS - 1) flutter_off(game, lv, i);
-  // her third dig opens the way (rules/dig.mjs); her fourth beat only stands her up: her day takes her up the way
-  bank_open(game, lv, i, beat);
+  bank_open(game, lv, i, beat);   // her third dig opens the way (rules/dig.mjs)
   // an Untuva's beats move her (rules/creatures.mjs); a Tuikis and a Rupar stay, a Peplos's turn nothing else
   if (habit_kind(pl.cr_sp[i]) === 1) return;
   if (pl.cr_hab[i] === HAB_SLEEP && beat === SLEEP_TURN_BEAT) game_cr_face(game, i, -pl.cr_face[i]);
