@@ -37,16 +37,18 @@ name_field=""
 if [ -n "$release" ]; then name_field=",\"name\":\"$release\""; fi
 printf '{"build":"miniaturebeasts","commit":"%s","builtAt":"%s"%s,"subject":"%s"}\n' "$commit" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$name_field" "$subject" > "$stamp/build.json"
 
+# the land version this release reads (the only one uploaded) and the room on the host: versions no release that stays asks for go BEFORE anything is sent (tools/prune-lands.sh runs on the host)
+land_version="$(sed -n "s/.*SET_LAND_VERSION *= *['\"\`]\([^'\"\`]*\)['\"\`].*/\1/p" "$web/src/data/sets.mjs" 2>/dev/null | head -n 1)"
+if [ "$no_land" != 1 ] && { [ -z "$land_version" ] || [ ! -d "$here/baked/land/$land_version" ]; }; then echo "deploy: STOP: SET_LAND_VERSION in $web/src/data/sets.mjs ('$land_version') is not a folder in $here/baked/land" >&2; exit 1; fi
 ssh "$host" "sudo mkdir -p $root/releases && sudo chown -R \$(id -un) $root && rm -rf $root/releases/$commit.part"
+ssh "$host" "bash -s -- $root '$land_version'" < "$here/tools/prune-lands.sh"
 rsync -a --delete --exclude '/measure.*' --exclude '/dist32' "$web/" "$host:$root/releases/$commit.part/"
 rsync -a "$stamp/build.json" "$host:$root/releases/$commit.part/build.json"
 # The baked land (baked/land/<version>/seeds/<seed>/: every cell of every seed, about a gigabyte) is put on the host once, in $root/land/<version>/, outside the releases that are kept five at a time; each release's
-# baked/land is a link to it. The page fetches a place from it as a walk comes to one. A version folder is replaced whole, so a rebake never leaves a mix; the folders of other versions stay while a kept release reads them (tools/prune-lands.sh removes the rest at the end).
+# baked/land is a link to it. The page fetches a place from it as a walk comes to one. A version folder is replaced whole, so a rebake never leaves a mix; only the version this release reads is sent; the folders of other versions stay while a kept release reads them (tools/prune-lands.sh removes the rest before the upload).
 if [ -d "$here/baked/land" ]; then
   ssh "$host" "mkdir -p $root/land"
-  for dir in "$here"/baked/land/*/; do
-    rsync -az --delete --exclude '*.log' "$dir" "$host:$root/land/$(basename "$dir")/"
-  done
+  rsync -az --delete --exclude '*.log' "$here/baked/land/$land_version/" "$host:$root/land/$land_version/"
   ssh "$host" "chmod -R a+rX $root/land && ln -sfn $root/land $root/releases/$commit.part/baked/land"
 else
   echo "deploy: --no-land given: this release has NO LAND (baked/land is not there)" >&2
@@ -57,8 +59,6 @@ rsync -a "$here/tools/rewrite.caddy" "$host:$root/rewrite.caddy.new"
 ssh "$host" "sudo bash -s -- $root/rewrite.caddy.new" < "$here/tools/install-route.sh"
 
 ssh "$host" "ln -sfn $root/releases/$commit $root/current.new && mv -T $root/current.new $root/current && ls -1dt $root/releases/* | tail -n +6 | xargs -r rm -rf"
-# the land versions no kept release asks for go too (the highest version stays): tools/prune-lands.sh runs on the host
-ssh "$host" "bash -s -- $root" < "$here/tools/prune-lands.sh"
 
 echo "deployed $commit to $host:$root/releases/$commit"
 curl -fsS "${url}build.json"
