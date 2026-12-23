@@ -86,10 +86,10 @@ export function dig_going() {
   return show[WHO] >= 0 ? 1 : 0;
 }
 
-// The earth of her dig `pose.dig` (1 to 3) over her eat frame: drawn as she is (the pawn's size), turned as she is, through her light
-// table.
-export function soil_of(art, pose) {
-  return pic_of(art.creature_rupar_dig[pose.dig - 1], PAWN_SIZE, PAWN_SIZE, pose.face < 0);
+// The earth of her dig number `dig` (1 to 3) over her eat frame: drawn as she is (the pawn's size), turned as she is, through her light
+// table. Each dig shows its own soil and the soils of the digs before it.
+export function soil_of(art, pose, dig) {
+  return pic_of(art.creature_rupar_dig[dig - 1], PAWN_SIZE, PAWN_SIZE, pose.face < 0);
 }
 
 // The palette numbers the piece holds, each once.

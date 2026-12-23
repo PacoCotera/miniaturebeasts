@@ -218,7 +218,9 @@ function creature_draw(port, art, sc, i) {
   const ember = ember_pick(art, sc, i, picture);   // a glowing Tuikis's tail ember, over her
   port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, picture, creature_lut(art, sc.light, kind));
   ember_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, ember);
-  if (pose.dig > 0) port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, soil_of(art, pose), creature_lut(art, sc.light, kind));
+  for (let dig = 1; dig <= pose.dig; dig++) {   // each dig leaves its soil, and the ones before stay
+    port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, soil_of(art, pose, dig), creature_lut(art, sc.light, kind));
+  }
   sc.rest = pose.rest;   // her dash is over: no speed lines
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX + lean.x, pose.y + PAWN_DY + lean.y);
 }
