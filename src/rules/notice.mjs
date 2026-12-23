@@ -13,12 +13,12 @@ import {
 } from '../data/creatures.mjs';
 import { EASE_UP, EASE_WATCH, GAIT_WALK, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED } from '../data/ease.mjs';
 import {
-  SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK, SP_SETTLE, SETTLE_NONE, sp_naps,
+  SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK, SP_SETTLE, SETTLE_NONE, SP_PEPLOS, sp_naps,
 } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_cr_state, game_cr_goes, game_cr_flight, game_cr_calm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
-import { ease_in_fog } from './ease.mjs';
+import { ease_in_fog, ease_cover_at } from './ease.mjs';
 import { cr_step_toward } from './cr-step.mjs';
 import { calm_visit } from './calm.mjs';
 import { flight_start, flight_act, face_him, unhurried } from './flight.mjs';
@@ -63,12 +63,12 @@ function creep_range(sp) {
 
 // Does creature i take his step for a threat: a creature that keeps a routine never does (it hears by the carry), and one that eats
 // does not look up. A walking step is noticed within the walking range; a creeping step only within the creeping range, never in fog
-// and not by a curious creature.
-function is_threat(game, i, world) {
+// and not by a curious creature. In long grass or reeds a Peplos notices him one tile nearer.
+export function notice_threat(game, i, world) {
   const place = game_here(game);
   const sp = place.cr_sp[i];
   if (keeps_routine(place, i) || world.moved === 0 || place.cr_st[i] === ST_EAT) return 0;
-  const dist = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y);
+  const dist = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) + (sp === SP_PEPLOS ? ease_cover_at(game.x, game.y) : 0);
   if (world.walking === 1) return dist <= walk_range(sp, place.cr_bold[i], world.fog) ? 1 : 0;
   return world.fog === 0 && dist <= creep_range(sp) && place.cr_bold[i] <= BOLD_CURIOUS ? 1 : 0;
 }
@@ -256,7 +256,7 @@ function release(game, i, rt) {
 export function notice_tick(game, level, i, world, rt) {
   startle(game, level, i, world);
   if (shelter_weather(game, level, i, world) === 1) return 1;
-  const threat = is_threat(game, i, world);
+  const threat = notice_threat(game, i, world);
   if (threat === 0 && drawn_walk(game, level, i) === 1) return 1;
   if (threat === 1) react(game, level, i, world);
   release(game, i, rt);

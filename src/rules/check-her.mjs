@@ -15,9 +15,9 @@ import {
   CHECK_NONE, CHECK_STILL, CHECK_READ_PRINTS, CHECK_KEEP, CHECK_KEEP_TO, CHECK_OFFER, CHECK_OFFER_HOLD, CHECK_HER_NAME, CHECK_UNKNOWN,
   CHECK_BRING_FRUIT,
 } from '../data/codes.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_EATS, SPF_ROUND, SPF_PLACES } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_EATS } from '../data/species.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
-import { HAB_NONE } from '../data/habit.mjs';
+import { HAB_NONE, habit_kind } from '../data/habit.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
@@ -53,9 +53,9 @@ function routine(place, i) {
   return (SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) !== 0;
 }
 
-// A creature he keeps still on while she plays a habit: one that keeps a routine, or a round, or places (the Untuva, the Tuikis).
-function habit_kind(place, i) {
-  return routine(place, i) || (SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) !== 0 ? 1 : 0;
+// A creature he keeps still on while she plays a habit: one that keeps a routine, or a kind with a habit of its own.
+function habit_of_kind(place, i) {
+  return routine(place, i) || habit_kind(place.cr_sp[i]) === 1 ? 1 : 0;
 }
 
 // She is in view and not hiding.
@@ -93,7 +93,7 @@ function her_playing(game, lv) {
 
 // Creature `i` keeps a routine, is in view and at ease, plays a habit or sleeps, on a tile he sees and on the screen.
 function playing_in_view(game, lv, place, i) {
-  if (habit_kind(place, i) === 0 || !at_ease_in_sight(game, place, i) || !playing_or_asleep(game, place, i)) return 0;
+  if (habit_of_kind(place, i) === 0 || !at_ease_in_sight(game, place, i) || !playing_or_asleep(game, place, i)) return 0;
   return seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 1 && sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
 }
 
