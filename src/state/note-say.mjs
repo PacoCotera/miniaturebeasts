@@ -44,6 +44,21 @@ export function game_note_room(game, pri) {
   return 1;
 }
 
+// The notes of kind `kind` that wait are dropped: a newer one of the same kind replaces them.
+export function game_note_drop(game, kind) {
+  let to = 0;
+  for (let i = 0; i < game.note_n; i++) {
+    if (game.note_kind[i] === kind) continue;
+    game.note_kind[to] = game.note_kind[i];
+    game.note_a[to] = game.note_a[i];
+    game.note_b[to] = game.note_b[i];
+    game.note_pri[to] = game.note_pri[i];
+    game.note_age[to] = game.note_age[i];
+    to += 1;
+  }
+  game.note_n = to;
+}
+
 // The notes of kind `kind` become the loudest of the press's notes (one above the loudest other), so the box shows them.
 export function game_note_top(game, kind) {
   let loudest = 0;

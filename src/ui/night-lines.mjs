@@ -25,8 +25,8 @@ export function night_fed(st) {
 }
 
 export function night_dusk_fed(st) {
-  // a Tuikis settled for him (her name number holds her kind)
-  if (st.names[st.msg_a] >> 8 !== 0) return WORD_DUSK_SETTLED[0] + loika_name(st.names, st.msg_a) + WORD_DUSK_SETTLED[1];
+  // a kind that settles (the Tuikis) settled for him: rules/night.mjs sends the count 0 for it; any other ate his fruit, as a Loika does
+  if (st.msg_b === 0) return WORD_DUSK_SETTLED[0] + loika_name(st.names, st.msg_a) + WORD_DUSK_SETTLED[1];
   if (st.msg_b <= 1) return WORD_DUSK_FED_ONE[0] + loika_name(st.names, st.msg_a) + WORD_DUSK_FED_ONE[1];
   return WORD_DUSK_FED_MANY[0] + loika_name(st.names, st.msg_a) + WORD_DUSK_FED_MANY[1] + (st.msg_b - 1) + WORD_DUSK_FED_MANY[2] +
     (st.msg_b > 2 ? WORD_DUSK_FED_MANY[3] : '') + WORD_DUSK_FED_MANY[4];

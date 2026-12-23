@@ -7,27 +7,32 @@
 //   land_kinds_new()                    the record land_life_kinds writes
 //   land_life_new()                     the record of one region's creatures, made once: n creatures with sp, c (the cell) and cv (1:
 //                                       in the cave under the cliff); count, the creatures of each kind a cell (cell *
-//                                       LIFE_KINDS_PER_BIOME + the kind's index in K), cave ones left out; over (creatures that found no
+//                                       LIFE_LIST_MAX + the kind's index in K), cave ones left out; over (creatures that found no
 //                                       room)
 //   land_life(G, base, K, L)            genLife5: the creatures of the region G, base being hash(seed, 'gen7', 'life', ax, ay), into L
 //   land_lifes_new()                    the record of a realm's 25 regions, made once
 //   land_lifes(W, seed, v, LF)          the kinds and counts of every region of the seed (W: land_realm7's record) at the kind version v,
 //                                       kept for the next call with the same two
-// LF: seed, v, kn (kinds a region), ksp, khab, knest (a region * LIFE_KINDS_PER_BIOME + index), count (a region * NC *
-// LIFE_KINDS_PER_BIOME + cell * LIFE_KINDS_PER_BIOME + index).
+// LF: seed, v, kn (kinds a region), ksp, khab, knest (a region * LIFE_LIST_MAX + index), count (a region * NC *
+// LIFE_LIST_MAX + cell * LIFE_LIST_MAX + index).
 import { dice_start, dice_str, dice_int, dice_end, dice_stream_new, dice_stream_below } from '../rules/dice.mjs';
 import { NC } from './region-k.mjs';
 import { ATLAS } from './realm-k.mjs';
-import { L_WATER, L_ROCK } from './realm-level-k.mjs';
+import { L_WATER, L_ROCK, L_MEADOW } from './realm-level-k.mjs';
 import { passable_in } from './edge.mjs';
 import { MW } from './realm-k.mjs';
-import { HOME_KINDS, HOME_KIND_LANDS, HOME_KIND_APART, HOME_KIND_SHARE, HOME_KIND_SHARE_ROCK } from '../data/home-kinds.mjs';
+import {
+  HOME_KINDS, HOME_KIND_LANDS, HOME_KIND_APART, HOME_KIND_SHARE, HOME_KIND_SHARE_ROCK, HOME_KIND_HALF_OF, HOME_KINDS_MAX,
+} from '../data/home-kinds.mjs';
 import {
   LIFE_KIND_WORDS, LIFE_KINDS_PER_BIOME, LIFE_NONE, LIFE_HERD_SIZE, LIFE_HERD_FLOOR, LIFE_FAMILY_LANDS,
   LIFE_LOIKA_LANDS, LIFE_NEST, LIFE_V3, LIFE_BIOME_KINDS_OLD, LIFE_BIOME_KINDS_V3,
 } from './life-k.mjs';
 
 const KPB = LIFE_KINDS_PER_BIOME;
+// The kinds a region's list may hold, and the stride of its tables: a biome's own list is KPB, the home list may hold more.
+export const LIFE_LIST_MAX = Math.max(KPB, HOME_KINDS_MAX);
+const LK = LIFE_LIST_MAX;
 const REGIONS = ATLAS * ATLAS;
 const HOME_AX = 2;   // the home region: the centre slot of the atlas
 const HOME_AY = 2;
@@ -49,6 +54,8 @@ function home_kinds_put(kinds) {
     kinds.apart[at] = HOME_KIND_APART[row];
     kinds.share[at] = HOME_KIND_SHARE[row];
     kinds.share_rock[at] = HOME_KIND_SHARE_ROCK[row];
+    kinds.half_of[at] = HOME_KIND_HALF_OF[row];
+    kinds.half_share[at] = HOME_KIND_HALF_OF[row] < 0 ? 0 : HOME_KIND_SHARE[HOME_KINDS.indexOf(HOME_KIND_HALF_OF[row])];
   }
 }
 
@@ -65,6 +72,8 @@ function biome_kinds_put(biome, version, kinds) {
     kinds.apart[at] = 0;
     kinds.share[at] = 100;
     kinds.share_rock[at] = 100;
+    kinds.half_of[at] = -1;
+    kinds.half_share[at] = 0;
   }
 }
 
@@ -77,15 +86,15 @@ export function land_life_kinds(biome, home, v, K) {
 // The record land_life_kinds writes, made once.
 export function land_kinds_new() {
   return {
-    n: 0, sp: new Int8Array(KPB), hab: new Uint8Array(KPB), nest: new Uint8Array(KPB), apart: new Uint8Array(KPB),
-    share: new Uint8Array(KPB), share_rock: new Uint8Array(KPB),
+    n: 0, sp: new Int8Array(LK), hab: new Uint8Array(LK), nest: new Uint8Array(LK), apart: new Uint8Array(LK),
+    share: new Uint8Array(LK), share_rock: new Uint8Array(LK), half_of: new Int8Array(LK), half_share: new Uint8Array(LK),
   };
 }
 
 export function land_life_new() {
   return {
     n: 0, sp: new Uint8Array(LIFE_CAP), c: new Int16Array(LIFE_CAP), cv: new Uint8Array(LIFE_CAP), over: 0,
-    count: new Uint8Array(NC * KPB),
+    count: new Uint8Array(NC * LK),
     cells: new Uint8Array(NC), open: new Int32Array(NC), nopen: 0, rng: dice_stream_new(0),
   };
 }
@@ -130,8 +139,12 @@ function is_spawn(G, c) {
   return false;
 }
 
-// The share of the cells a kind lives on that it takes: its own on rock ground, else its share of the land (the draw is the same).
+// The share of the cells a kind lives on that it takes: its own on rock ground, else its share of the land (the draw is the same). A kind
+// that takes the other half of another's meadow (the Wickle, of the Peplos) lives there where that kind's draw says no.
 function left_out(region, base, kinds, at, cell) {
+  if (kinds.half_of[at] >= 0 && region.land[cell] === L_MEADOW) {
+    return pct(base, 'share', LIFE_KIND_WORDS[kinds.half_of[at]], cell) < kinds.half_share[at];
+  }
   const part = region.land[cell] === L_ROCK ? kinds.share_rock[at] : kinds.share[at];
   return part < 100 && pct(base, 'share', LIFE_KIND_WORDS[kinds.sp[at]], cell) >= part;
 }
@@ -208,7 +221,7 @@ function creatures_of(G, K, i, L) {
   const sp = K.sp[i];
   for (let c = 0; c < NC; c++) {
     for (let j = 0; j < L.cells[c]; j++) creature_add(L, sp, c, 0);
-    L.count[c * KPB + i] = L.cells[c];
+    L.count[c * LK + i] = L.cells[c];
   }
   if (K.nest[i] === 1 && G.gate >= 0) {
     for (let j = 0; j < CAVE_CREATURES; j++) creature_add(L, sp, G.gate, 1);
@@ -231,8 +244,8 @@ export function land_life(G, base, K, L) {
 
 export function land_lifes_new() {
   return {
-    seed: -1, v: -1, kn: new Uint8Array(REGIONS), ksp: new Int8Array(REGIONS * KPB), khab: new Uint8Array(REGIONS * KPB),
-    knest: new Uint8Array(REGIONS * KPB), count: new Uint8Array(REGIONS * NC * KPB),
+    seed: -1, v: -1, kn: new Uint8Array(REGIONS), ksp: new Int8Array(REGIONS * LK), khab: new Uint8Array(REGIONS * LK),
+    knest: new Uint8Array(REGIONS * LK), count: new Uint8Array(REGIONS * NC * LK),
     K: land_kinds_new(), L: land_life_new(),
   };
 }
@@ -246,12 +259,12 @@ function region_life(G, seed, v, LF, r) {
   land_life_kinds(G.biome, G.ax === HOME_AX && G.ay === HOME_AY, v, LF.K);
   land_life(G, life_base(seed, G.ax, G.ay), LF.K, LF.L);
   LF.kn[r] = LF.K.n;
-  for (let j = 0; j < KPB; j++) {
-    LF.ksp[r * KPB + j] = LF.K.sp[j];
-    LF.khab[r * KPB + j] = LF.K.hab[j];
-    LF.knest[r * KPB + j] = LF.K.nest[j];
+  for (let j = 0; j < LK; j++) {
+    LF.ksp[r * LK + j] = LF.K.sp[j];
+    LF.khab[r * LK + j] = LF.K.hab[j];
+    LF.knest[r * LK + j] = LF.K.nest[j];
   }
-  LF.count.set(LF.L.count, r * NC * KPB);
+  LF.count.set(LF.L.count, r * NC * LK);
 }
 
 export function land_lifes(W, seed, v, LF) {

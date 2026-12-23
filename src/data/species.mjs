@@ -13,7 +13,7 @@ export const SP_PEPLOS = 11;
 export const SP_WICKLE = 16;
 export const SP_TULIKO = 19;
 // The land kinds the kind lives on: one bit for each land code of the reference's L (0 meadow .. 3 wood), from SPECIES[sp].hab.
-export const SP_HAB = Uint8Array.from([3, 12, 11, 8, 9, 9, 4, 1, 8, 2, 8, 1, 6, 2, 1, 4, 1, 5, 2, 8]);
+export const SP_HAB = Uint8Array.from([3, 12, 11, 8, 9, 9, 4, 1, 8, 2, 8, 1, 6, 2, 1, 4, 3, 5, 2, 8]);
 // The bits of SP_FLAGS: the kind takes the fruit (SPECIES[sp].eats).
 export const SPF_EATS = 1;
 // The kind drinks dew (SPECIES[sp].drinks).
@@ -33,7 +33,7 @@ export const SPF_PLACES = 128;
 // The kind digs its own hole where it stands when startled on open ground and goes down it (rules/dig.mjs): the Rupar.
 export const SPF_DIGS = 256;
 // The flag bits of each kind.
-export const SP_FLAGS = Uint16Array.from([41, 246, 97, 1, 1, 1, 33, 417, 1, 1, 1, 226, 1, 1, 1, 1, 2, 1, 1, 1]);
+export const SP_FLAGS = Uint16Array.from([41, 246, 97, 1, 1, 1, 225, 417, 1, 1, 1, 226, 1, 1, 1, 1, 2, 1, 1, 1]);
 // Where a quiet settle can happen (SPECIES[sp].settle): never, by a burrow, anywhere, in fog only.
 export const SETTLE_NONE = 0;
 export const SETTLE_BURROW = 1;
@@ -42,7 +42,7 @@ export const SETTLE_FOG = 3;
 // The settle of each kind.
 export const SP_SETTLE = Uint8Array.from([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 2, 0, 0, 0]);
 // Tiles an action it walks toward its haunt (routineBase(sp).pace); 0 for a kind without a routine.
-export const SP_PACE = Uint8Array.from([2, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]);
+export const SP_PACE = Uint8Array.from([2, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]);
 // Tiles at which the kind notices his creeping step and his walking step (SPECIES[sp].notice).
 export const SP_NOTICE_CREEP = Uint8Array.from([2, 2, 1, 2, 2, 2, 2, 1, 2, 2, 2, 3, 2, 2, 2, 2, 1, 2, 2, 1]);
 export const SP_NOTICE_WALK = Uint8Array.from([5, 4, 3, 5, 5, 4, 4, 3, 4, 4, 4, 6, 4, 4, 4, 4, 3, 4, 4, 4]);
@@ -55,18 +55,16 @@ export const SP_WANDER_BELOW = Uint32Array.from([
   1717986919, 2147483648, 1717986919, 1717986919, 1717986919,
   1717986919, 858993460, 1717986919, 1717986919, 2147483648,
 ]);
-// The moment a kind sheds a pod at (SPECIES[sp].shed): never, a shake dry, a long calm, a meal, a grabbed fruit,
-// a warm stone, stillness, aired scales.
+// The moment a kind sheds a pod at (SPECIES[sp].shed): never, a shake dry, a long calm, a meal, a grab, a warm stone, aired scales.
 export const MOMENT_NONE = 0;
 export const MOMENT_SHAKE = 1;
 export const MOMENT_CALM = 2;
 export const MOMENT_MEAL = 3;
 export const MOMENT_GRAB = 4;
 export const MOMENT_WARM = 5;
-export const MOMENT_STILL = 6;
-export const MOMENT_AIR = 7;
+export const MOMENT_AIR = 6;
 // The moment of each kind.
-export const SP_MOMENT = Uint8Array.from([1, 2, 3, 4, 5, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 7]);
+export const SP_MOMENT = Uint8Array.from([1, 2, 3, 4, 5, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 6]);
 // A kind whose moment is a meal naps after it, where it stopped, and leaves its own pod (rules/moment.mjs).
 export const sp_naps = (sp) => (SP_MOMENT[sp] === MOMENT_MEAL ? 1 : 0);
 // What a wet one does (creatureTick :3697-3711): dries at once, shakes dry in shelter and after the rain, curls up

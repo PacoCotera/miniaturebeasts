@@ -202,3 +202,22 @@ test('a save made when the Meadows held Tuikis keeps them where they stood, and 
   assert.equal(tuikis, 5);
   assert.ok(herd >= 3 && herd <= 5, 'one herd of Peplos: ' + herd);
 });
+
+test('a save made when the Meadows held four kinds keeps its creatures where they stood and gains one herd of Wickles, 3 to 5', () => {
+  const game = game_make(new Uint8Array(MAP_CELLS).fill(1), [0, 11, 2, 7, 16]);   // the land's own list now holds the Wickle
+  roster_put(game, 10, 11, 120, 3);   // the save's Peplos
+  roster_put(game, 20, 11, 130, 2);
+  const wickles_in = () => { let n = 0; for (let i = 0; i < game.roster.count; i++) if (game.roster.sp[i] === 16) n++; return n; };
+  game.trip.turn = 1;
+  turn_arrive(game, dice_stream_new(8), news_new());
+  const herd = wickles_in();   // the first world turn: the herd of the kind the land lists and the save lacks
+  for (let turn = 2; turn <= 6; turn++) {
+    game.trip.turn = turn;
+    turn_arrive(game, dice_stream_new(7 + turn), news_new());
+  }
+  for (let i = 0; i < game.roster.count; i++) {
+    if (game.roster.sp[i] !== 11 || game.roster.id[i] > 25) continue;   // the save's own, not a young one that came after
+    assert.ok(game.roster.cell[i] === 120 || game.roster.cell[i] === 130, 'a Peplos of the save stays where she stood');
+  }
+  assert.ok(herd >= 3 && herd <= 5, 'one herd of Wickles: ' + herd);
+});

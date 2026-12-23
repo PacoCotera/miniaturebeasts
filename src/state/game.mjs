@@ -97,7 +97,7 @@ function day_new() {
     note_pri: new Uint8Array(NOTE_MAX),
     note_age: new Uint8Array(NOTE_MAX),
     note_n: 0,
-    tells_made: 0,                // writer: game_told_put. Every tell line shown: a wait reads the difference and stops at one. Run-time.
+    tells_made: 0, beats_made: 0, // writer: game_told_put, habit_play. Every tell and beat line shown: a hold stops at one. Run-time.
     note_made: 0,                 // writer: game_note_add. Every note made, kept or not: a wait reads the difference. Run-time.
     held_kind: new Uint8Array(NOTE_MAX),    // writer: game_held_set, game_held_clear
     held_a: new Int32Array(NOTE_MAX),

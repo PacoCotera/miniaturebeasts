@@ -71,9 +71,10 @@ function menu_up(game, sealed) {
 // A wait pressed from the menu, or the next slice of the rest it began: the rule runs, and the row says what a Wait is now (the part the
 // rest runs to moves on with the light).
 function menu_waited(game, held, action) {
-  const tells = game.tells_made;
+  const [tells, beats] = [game.tells_made, game.beats_made];
   expedition_press(game, held, action);
-  if (game.tells_made !== tells) { menu_close(); return; }   // a tell ends the wait: the field, with the tell's line as the field shows it
+  // a tell or a beat ends the wait: the field, with its line as the field shows it
+  if (game.tells_made !== tells || game.beats_made !== beats) { menu_close(); return; }
   menu_wait_set(keep_wait_row(game));
 }
 

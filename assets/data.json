@@ -132,7 +132,7 @@
   {
    "name": "words/habit-words",
    "file": "src/data/habit-words.mjs",
-   "sha256": "ca68ecfcc2156d2d270c46a989bba2a09c8f712119b7b82845d71306aab94b52",
+   "sha256": "528c87285ccf04b363f7ef88969745f35d9785c5db31ff5605079546b29d72fd",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -141,7 +141,7 @@
   {
    "name": "words/her-words",
    "file": "src/data/her-words.mjs",
-   "sha256": "6cc286a4ed038532083f1ef765293be2669c41a1c191d130609ab1257df877a2",
+   "sha256": "9c0145ecca057a3f0345829c00a65b14d9f42c34b9e19b1af8c8d789f738645f",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -150,7 +150,7 @@
   {
    "name": "words/hold-words",
    "file": "src/data/hold-words.mjs",
-   "sha256": "7e7db525576d145d38ab9b2f5cf8c4118d590088712a58e2ea26c26c6e7e55ef",
+   "sha256": "152c099e9c54c58d5fec8334f0d53a8bb14bd52e4e31dea40ba9919b5a42110a",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",
@@ -172,7 +172,7 @@
   {
    "name": "words/log-words",
    "file": "src/data/log-words.mjs",
-   "sha256": "d07e01ec3c2571548c40be860e00f086df5813df5aa73d66830b727cfa8a72e0",
+   "sha256": "0fc08d75492cf164983db85cff6cebf34f4da0985fb2befc5f19610dd832bc21",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -224,7 +224,7 @@
   {
    "name": "words/prints-words",
    "file": "src/data/prints-words.mjs",
-   "sha256": "2b7e01ddef70eb884be3a8e6978b0fe5a8abc347d9d43f22c87cd5f9e9856dc5",
+   "sha256": "39cd3a2378eb4a87d38b3603bafad9cfd51495ec518ebad18a3321acd2f8d4c8",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",

@@ -5,16 +5,46 @@
 // By day nothing is drawn here (her bulb is its day colour already: the glint over her stays). Idle and curled frames only.
 import { WILD_EMBER_MS } from '../data/effects.mjs';
 import { LEVEL_DUSK, LEVEL_NIGHT } from '../data/day.mjs';
-import { SP_TUIKIS } from '../data/species.mjs';
+import { SP_TUIKIS, SP_RUPAR, SP_AZKON } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 import { wild_slot } from './fx.mjs';
 import { glow_of, EMBER_GLOWING, EMBER_SANK } from './wild-motion.mjs';
 
-// The table a wild one is drawn through: the page's own dusk and night tables over its colours (baked with the pictures), none by day.
-export function creature_lut(art, light) {
+// A kind with a night table of its own (art signed 12-22): pairs of a palette number and the number the night shows it as, over the shared
+// night table. The Azkon's coat and the Rupar's would turn rust or a flat blue shape there; the Tuikis (38, 41) keep the shared one.
+const NIGHT_OF_KIND = new Map([[SP_AZKON, [5, 149, 4, 158, 6, 97, 38, 166, 41, 56]], [SP_RUPAR, [38, 166]]]);
+const night_kinds = new WeakMap();   // the shared night table -> its tables by kind, 256 bytes each, made once
+
+function night_of_kind(shared, kind) {
+  const changes = NIGHT_OF_KIND.get(kind);
+  if (changes === undefined || shared === null || shared === undefined) return shared;
+  let tables = night_kinds.get(shared);
+  if (tables === undefined) night_kinds.set(shared, tables = new Map());
+  let table = tables.get(kind);
+  if (table === undefined) {
+    table = Uint8Array.from(shared);
+    for (let k = 0; k < changes.length; k += 2) table[changes[k]] = changes[k + 1];
+    tables.set(kind, table);
+  }
+  return table;
+}
+
+// The table a wild one of `kind` (a species number; -1 for none) is drawn through: the page's own dusk and night tables over its colours
+// (baked with the pictures; the night table of a kind that has its own), none by day.
+export function creature_lut(art, light, kind) {
   if (light.level === LEVEL_DUSK) return art.creature_dusk;
-  return light.level === LEVEL_NIGHT ? art.creature_night : null;
+  return light.level === LEVEL_NIGHT ? night_of_kind(art.creature_night, kind) : null;
+}
+
+// Is it night (the partner at his heel curls then, whatever table each kind is drawn through).
+export function light_is_night(light) {
+  return light.level === LEVEL_NIGHT;
+}
+
+// The table a Rupar's hole is drawn through (her ground pictures, with her night table).
+export function creature_hole_lut(art, light) {
+  return creature_lut(art, light, SP_RUPAR);
 }
 
 export const EMBER_NONE = 0;   // the grade's own look
@@ -63,11 +93,11 @@ export function ember_picture(art, shown) {
 // same place, or pic null when she shows no ember. The same record each time. sc.ember is 1 when she shows one: it takes her glint's place.
 const picked = { pic: null, lut: null };
 export function ember_pick(art, sc, i, picture) {
-  const graded = creature_lut(art, sc.light);
+  const pl = game_here(sc.game);
+  const graded = creature_lut(art, sc.light, pl.cr_sp[i]);
   picked.pic = null;
   picked.lut = null;
   sc.ember = 0;
-  const pl = game_here(sc.game);
   const slot = graded !== null && pl.cr_sp[i] === SP_TUIKIS ? wild_slot(sc.fx, pl.cr_id[i]) : -1;
   if (slot < 0) return picked;
   const stage = ember_stage(graded, glow_of(sc.fx, slot), sc.fx.wild_at[slot], sc.now, sc.motion);
@@ -88,6 +118,6 @@ export function ember_blit(port, x, y, ember) {
 // sink), over the picture she is drawn with (a Tuikis's tail glows gold). Returns what ember_blit draws ungraded over her at the same
 // place: no picture for none (by day, another kind, a frame with no ember picture).
 export function ember_partner(art, light, kind, picture) {
-  const mask = kind === SP_TUIKIS && creature_lut(art, light) !== null ? ember_picture(art, picture.pixels) : null;
+  const mask = kind === SP_TUIKIS && creature_lut(art, light, kind) !== null ? ember_picture(art, picture.pixels) : null;
   return { pic: mask === null ? null : pic_of(mask, picture.width, picture.height, picture.flip), lut: null };
 }

@@ -40,6 +40,7 @@ const NEAR_DX = [0, 1, -1, 0, 0];   // a tile and its four neighbours
 const NEAR_DY = [0, 0, 0, 1, -1];
 
 export const sites_open = (kind) => (kind === SITE_LAND || kind === SITE_SWEEP || kind === SITE_SHORE ? 1 : 0);   // open ground
+export const sites_rock = (kind) => (kind === SITE_OUTCROP ? 1 : 0);   // an outcrop of rock
 // The reference's NOSTAND: a tile kind that is walked over by the partner, never stood on.
 export function sites_no_stand(tile) {
   return tile === T_STEP || tile === T_STAIR || tile === T_APRON || tile === T_WADE || tile === T_SCREE || tile === T_BANK ? 1 : 0;
