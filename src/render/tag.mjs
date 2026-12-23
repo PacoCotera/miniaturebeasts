@@ -324,16 +324,21 @@ function her_set(inp, cx, cy, lift) {
   her.pawn_x = screen_x(inp.sc.fx.pl.x, inp.cam) + (TILE >> 1);
 }
 
-// The kept spot, still good? The same creature, neither she nor he on another tile, the same lift above her head, and nothing in it:
-// her own picture (as her tile's, her pose and frames do not count), the pawn, the message box and, unless it was picked where they may be
-// covered, the other things the tag keeps clear of.
-function kept_holds(out, inp, cx, cy, lift) {
+// Is the kept spot still hers: the same creature and width, neither she nor he on another tile, the same lift above her head?
+function kept_same(out, inp, cx, cy, lift) {
   const pl = game_here(inp.sc.game);
   if (out.kept !== 1 || out.kept_id !== pl.cr_id[inp.self] || out.w !== inp.name_w + 10) return 0;
   if (out.kept_cx !== cx || out.kept_cy !== cy) return 0;
   const tx = Math.floor(inp.sc.fx.pl.x / TILE);
   const ty = Math.floor(inp.sc.fx.pl.y / TILE);
-  if (out.kept_tx !== tx || out.kept_ty !== ty || out.kept_lift !== lift) return 0;
+  return out.kept_tx === tx && out.kept_ty === ty && out.kept_lift === lift ? 1 : 0;
+}
+
+// The kept spot, still good? The same creature, neither she nor he on another tile, the same lift above her head, and nothing in it:
+// her own picture (as her tile's, her pose and frames do not count), the pawn, the message box and, unless it was picked where they may be
+// covered, the other things the tag keeps clear of.
+function kept_holds(out, inp, cx, cy, lift) {
+  if (kept_same(out, inp, cx, cy, lift) === 0) return 0;
   const dx = out.kept_cam_x - inp.cam.x;
   const dy = out.kept_cam_y - inp.cam.y;
   out.px += dx; out.x += dx; out.py += dy; out.y += dy;
