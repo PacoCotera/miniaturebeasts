@@ -333,7 +333,7 @@ export function dew_start(game, lv, i, world) {
 
 // Her habit of bouncing about (HAB_BOUNCE): by day at her flowers (midday and afternoon), once a day, in clear air (no rain, no fog, and
 // she has not settled), the same shape: a tell (she lands, her plume tips), four beats, no Data. Her day's record holds BOUNCE_BIT from
-// when it begins. It is lost to his step as her dew is, and to rain or a fog bank arriving (habit_is_lost): in fog she settles by her own rule.
+// when it begins. It is lost to his step as her dew is, and to rain or a fog bank arriving (habit_is_lost); in fog she settles.
 function bounce_ready(game, i, world) {
   const place = game_here(game);
   const id = place.cr_id[i];
