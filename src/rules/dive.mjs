@@ -202,15 +202,19 @@ function grass_walk(game, level, i, grass) {
   for (let k = 0; k < DIVE_PACE && grass_on(place, i, grass) === 0; k++) if (cr_step_toward(game, level, i, grass, k) === 0) return;
 }
 
+// How many tiles she stands from tile `grass` (y * TILE_KEY + x).
+function grass_dist(place, i, grass) {
+  return cr_manhattan(place.cr_x[i], place.cr_y[i], grass % TILE_KEY, (grass / TILE_KEY) | 0);
+}
+
 // One action of her way to the grass: she steps toward it; on it, or when the action brought her no nearer (the tile taken, or behind a
 // wall), she faces him and watches.
 export function grass_act(game, level, i) {
   const place = game_here(game);
   const grass = place.cr_fid[i] - GRASS_FLAG;
-  const gx = grass % TILE_KEY, gy = (grass / TILE_KEY) | 0;
-  const before = cr_manhattan(place.cr_x[i], place.cr_y[i], gx, gy);
+  const before = grass_dist(place, i, grass);
   grass_walk(game, level, i, grass);
-  if (grass_on(place, i, grass) === 0 && cr_manhattan(place.cr_x[i], place.cr_y[i], gx, gy) < before) return;   // still on her way
+  if (grass_on(place, i, grass) === 0 && grass_dist(place, i, grass) < before) return;   // still on her way
   game_cr_face(game, i, game.x === place.cr_x[i] ? place.cr_face[i] : Math.sign(game.x - place.cr_x[i]));
   game_cr_state(game, i, ST_WATCH, WATCH_T);
 }

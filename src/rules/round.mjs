@@ -6,6 +6,7 @@
 // Reads the level and the creature world; writes through state/ (night_round_set). A stop is 0 (morning), 1 (midday) or 2 (afternoon).
 import { ID_MAX } from '../data/night.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
+import { FEAT_CUP } from '../data/pieces.mjs';
 import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR, SP_PEPLOS, SP_AZKON, SP_WICKLE } from '../data/species.mjs';
 import {
   ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
@@ -14,7 +15,6 @@ import {
 } from '../data/round.mjs';
 import { HINT_NONE, HINT_FRUIT } from '../data/diet.mjs';
 import { game_here } from '../state/game.mjs';
-import { level_piece_at } from '../state/level.mjs';
 import { night_round_of, night_round_set } from '../state/night.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
@@ -242,11 +242,20 @@ export function round_places_stand(game, level, id, self, which) {
   FREE_CTX.game = game;
   FREE_CTX.lv = level;
   FREE_CTX.self = self;
-  if (which === PLACE_GRASS_CUP && level_piece_at(level, PLACE_AT.x[0], PLACE_AT.y[0], 0) >= 0) {   // the Wickle's cup: a tile beside it, never its own
-    const beside = haunts_beside(PLACE_AT.x[0], PLACE_AT.y[0], peplos_stand_free, FREE_CTX);
-    if (beside >= 0) return beside;
-  }
+  const beside = which === PLACE_GRASS_CUP ? cup_beside(level) : -1;
+  if (beside >= 0) return beside;
   return haunts_stand(PLACE_AT, 0, azkon_place(which) === 0 && which >= PLACE_FLOWERS ? peplos_stand_free : stand_haunt_free, FREE_CTX);
+}
+
+// The Wickle's stand at her cup (PLACE_AT, drawn): a tile beside it, never the cup's own, where no picture hides her; -1 when PLACE_AT is
+// her grass (no cup in reach) or no tile beside fits.
+function cup_beside(level) {
+  for (let slot = 0; slot < level.feat_n; slot++) {
+    if (level.feat_kind[slot] === FEAT_CUP && level.feat_x[slot] === PLACE_AT.x[0] && level.feat_y[slot] === PLACE_AT.y[0]) {
+      return haunts_beside(PLACE_AT.x[0], PLACE_AT.y[0], peplos_stand_free, FREE_CTX);
+    }
+  }
+  return -1;
 }
 
 // Can creature `ctx.self` stand on (x, y) for a Peplos's place: free, and no picture drawn over her there hides her.
