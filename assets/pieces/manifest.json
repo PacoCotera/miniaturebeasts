@@ -33,8 +33,8 @@
 {"name":"pieces/cassette-rare_32px","file":"cassette-rare_32px.png","sha256":"096c8f850d35e1b33298cfaa633e5ec19149138c2fd79ff9e066e8a64df64191","origin":"pixel-desk","path":"art-jobs/2026-12-11-cassette-field/cassette_rare_32.png","made":"pixel","desk":"pixel","sign":"dbf136eb46","licence":"ours"},
 {"name":"pieces/shadow-blend","file":"shadow-blend.json","sha256":"699c54fdcf2e3b01d2dd3522bde99c4abda372209f1de08cef580465765d8624","origin":"rewrite","path":"baked/pieces-art.json","made":"taken from the reference's code","by":"parity/bake-pieces-art.mjs at e0ab03fd6f8c (shadow.blend of baked/pieces-art.json), which took them from the reference's code at f901589","desk":"art","sign":"table","licence":"ours"},
 {"name":"pieces/dug_way","file":"dug_way.png","sha256":"64e57eac1e2c9c54896ee59e94c47bed9af637dfa0f998e02645510271b40127","origin":"pixel-desk","path":"art-jobs/2026-12-22-rupar-way-edges-1/out/dug_way.png","made":"pixel","desk":"pixel","sign":"3bfa07973a","licence":"ours"},
-{"name":"pieces/way_up","file":"way_up.png","sha256":"933aee631f1fb68d1d42a7bd0b5c5090ae95a4a4fb1848f76eb9c297d2a70854","origin":"pixel-desk","path":"art-jobs/2026-12-22-way-up-1/signed/way-up.png","made":"pixel","desk":"pixel","sign":"351b2bac09","licence":"ours"},
-{"name":"pieces/way_up_night","file":"way_up_night.png","sha256":"5b0b819cf332a6479b426e4ed77e734f4bbe22f08cf7a1abf80a6da38de7a6a8","origin":"pixel-desk","path":"art-jobs/2026-12-22-way-up-1/signed/way-up-night.png","made":"pixel","desk":"pixel","sign":"c177389832","licence":"ours"}
+{"name":"pieces/way-up","file":"way-up.png","sha256":"933aee631f1fb68d1d42a7bd0b5c5090ae95a4a4fb1848f76eb9c297d2a70854","origin":"pixel-desk","path":"art-jobs/2026-12-22-way-up-1/signed/way-up.png","made":"pixel","desk":"pixel","sign":"351b2bac09","licence":"ours"},
+{"name":"pieces/way-up_night","file":"way-up_night.png","sha256":"5b0b819cf332a6479b426e4ed77e734f4bbe22f08cf7a1abf80a6da38de7a6a8","origin":"pixel-desk","path":"art-jobs/2026-12-22-way-up-1/signed/way-up-night.png","made":"pixel","desk":"pixel","sign":"c177389832","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"pieces/stone-small_plain","kind":"picture","w":48,"h":48,"dx":-8,"dy":-16,"from":"pieces/stone-small_plain","colours":"nearest"},
@@ -70,6 +70,6 @@
 {"entry":30,"name":"pieces/cassette_32px","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"pieces/cassette_32px","colours":"nearest"},
 {"entry":31,"name":"pieces/cassette-rare_32px","kind":"picture","w":32,"h":32,"dx":0,"dy":0,"from":"pieces/cassette-rare_32px","colours":"nearest"},
 {"entry":32,"name":"pieces/dug_way","kind":"picture","w":143,"h":189,"dx":0,"dy":0,"from":"pieces/dug_way","colours":"exact"},
-{"entry":33,"name":"pieces/way_up","kind":"picture","w":143,"h":189,"dx":0,"dy":0,"from":"pieces/way_up","colours":"exact"},
-{"entry":34,"name":"pieces/way_up_night","kind":"picture","w":143,"h":189,"dx":0,"dy":0,"from":"pieces/way_up_night","colours":"exact"}
+{"entry":33,"name":"pieces/way-up","kind":"picture","w":143,"h":189,"dx":0,"dy":0,"from":"pieces/way-up","colours":"exact"},
+{"entry":34,"name":"pieces/way-up_night","kind":"picture","w":143,"h":189,"dx":0,"dy":0,"from":"pieces/way-up_night","colours":"exact"}
 ] }
