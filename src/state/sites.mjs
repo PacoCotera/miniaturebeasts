@@ -1,6 +1,6 @@
 // A site list: plain arrays, `id` the site's number before the walk filter (the reference's i; a draw's ties break on it).
 // rules/sites.mjs fills it; store/creatures.mjs holds one for each place.
-import { SITE_MAX, FAM_SWEEPS, FAM_REEDS } from '../data/creatures.mjs';
+import { SITE_MAX, FAM_SWEEPS, FAM_REEDS, FAM_TREES } from '../data/creatures.mjs';
 import { TILE, APRON, T_TALL } from '../data/walk.mjs';
 import { WICKLE_CLUMP_SPRITES } from '../data/round.mjs';
 import { grid_holds } from './grid.mjs';
@@ -51,4 +51,13 @@ export function grass_each(level, take) {
     if (cw.prop_fam[prop] === FAM_SWEEPS || cw.prop_fam[prop] === FAM_REEDS) take(cw.prop_x[prop], cw.prop_y[prop]);
   }
   for (let at = 0; at < grid.width * grid.height; at++) if (grid.tiles[at] === T_TALL) take(at % grid.width, (at / grid.width) | 0);
+}
+
+// Calls take(x, y) for each tree prop that stands on the place's grid (its outer ring too): the Tuliko's trunk (rules/sites-rupar.mjs).
+export function trees_each(level, take) {
+  const cw = level.cw, { width, height } = level.grid;
+  for (let prop = 0; prop < cw.prop_n; prop++) {
+    const x = cw.prop_x[prop], y = cw.prop_y[prop];
+    if (cw.prop_fam[prop] === FAM_TREES && x >= 0 && y >= 0 && x < width && y < height) take(x, y);
+  }
 }

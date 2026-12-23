@@ -115,8 +115,8 @@ export const HAUNT_AMONG_ROCKS = 13;
 export const HAUNT_GRASS = 14;
 export const HAUNT_EDGE = 15;
 export const HAUNT_GRASS_ROOST = 16;
-// The Tuliko (the editor's words, true wherever she lives): where the leaves are (her bush or her leaves), out in the open (her edge or her
-// glade), and asleep by her trunk.
+// The Tuliko (the editor's words, true wherever she lives): where the leaves are (her bush or her leaves), out in the open (her edge
+// or her glade), and asleep by her trunk.
 export const HAUNT_LEAVES = 17;
 export const HAUNT_OPEN = 18;
 export const HAUNT_TRUNK = 19;
