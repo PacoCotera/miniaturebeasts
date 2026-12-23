@@ -66,7 +66,9 @@ const none = () => false;
 // The window of the reach at range 2 on FLAG (column 8, row 10): 5 x 5 places of 72 x 84 pixels, the first (column 6, row 8) at (45, 56).
 const place_at = (i, j) => ({ x: 45 + i * 72, y: 56 + j * 84, w: 72, h: 84 });
 
-test('a told place in a column the band covers goes through the storm table, pixel by pixel; the others stay as the land drew them', () => {
+const under = (colour) => (colour === 180 ? 180 : STORM[colour]);   // the path's number is the one the map's storm leaves be
+
+test('a told place in a column the band covers goes through the storm table (but for the path\'s 180), pixel by pixel; the others stay as the land drew them', () => {
   const g = game_at(FLAG);
   const plain = draw(g, MAP_SIZE_REACH);
   const stormy = draw(g, MAP_SIZE_REACH, { on: 1, west: 7, dir: 1, heading: 0 });   // columns 7 to 9
@@ -74,7 +76,7 @@ test('a told place in a column the band covers goes through the storm table, pix
   const first = place_at(1, 0);                                                  // column 7, row 8: below the bolt, which stands at its top
   const covered = pixels_of({ ...first, y: BELOW, h: first.y + first.h - BELOW }, (x) => x === west);
   assert.ok(covered.length > 3000);
-  for (const [x, y] of covered) assert.equal(at(stormy, x, y), STORM[at(plain, x, y)], `(${x}, ${y})`);
+  for (const [x, y] of covered) assert.equal(at(stormy, x, y), under(at(plain, x, y)), `(${x}, ${y})`);
   for (const [x, y] of pixels_of(place_at(4, 0), none)) assert.equal(at(stormy, x, y), at(plain, x, y), 'column 10 is not covered');
 });
 
@@ -86,7 +88,7 @@ test('a place the map does not tell (no picture) stays the map\'s dark under the
   const low = { ...absent, y: BELOW, h: absent.h - (BELOW - absent.y) };
   for (const [x, y] of pixels_of(low, none)) assert.equal(at(stormy, x, y), at(plain, x, y));
   const told = pixels_of({ ...place_at(1, 1), h: 30 }, (x) => x === 188);        // column 7 is covered and told: it is shaded
-  for (const [x, y] of told) assert.equal(at(stormy, x, y), STORM[at(plain, x, y)]);
+  for (const [x, y] of told) assert.equal(at(stormy, x, y), under(at(plain, x, y)));
 });
 
 test('a place off the land is not shaded and nothing is read off the land; the first column of the land is', () => {

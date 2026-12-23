@@ -103,3 +103,20 @@ test('the explorer at dusk goes through the dark table by the nearest colour of 
   light_set(L, LEVEL_NIGHT, PART_NIGHT);
   assert.equal(light_hero(L, pal), t);
 });
+
+test('out of his sight the warm stony ground keeps its warmth by day: its own steps in the veil, the dusk and the night as they were', () => {
+  const loaded = light_load(pack('light'));
+  const L = light_new(loaded.tables);
+  const dark = loaded.tables.dark;
+  const cases = [[PART_DAWN, [[207, 116], [211, 116], [191, 51], [218, 191], [237, 207]]], [PART_MIDDAY, [[207, 116], [237, 207]]],
+    [PART_AFTERNOON, [[207, 180], [211, 180], [191, 51], [218, 116], [237, 116]]]];
+  for (const [part, steps] of cases) {
+    light_set(L, LEVEL_CLEAR, part);
+    for (const [from, to] of steps) assert.equal(L.veil[from], to);
+    assert.equal(L.veil[5], dark[5]);
+  }
+  light_set(L, LEVEL_DUSK, PART_DUSK);
+  assert.equal(L.veil[207], dark[loaded.tables.dusk[207]]);
+  light_set(L, LEVEL_NIGHT, PART_NIGHT);
+  assert.equal(L.veil[207], dark[loaded.tables.night[207]]);
+});
