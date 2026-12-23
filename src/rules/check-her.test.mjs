@@ -147,8 +147,8 @@ test('the Loika he follows, her habit playing in view, takes the button from ano
   assert.equal(check_label_slot(), 0);   // her habit over: the one in front again
 });
 
-// Dusk, nothing in front, the explorer at (5, 5): Loika 8 stands near at (6, 5) and Loika 9 far at (9, 5), each at her own bed with her sleep
-// recorded, so each sleeps until her habit is set to play.
+// Dusk, nothing in front, the explorer at (5, 5): Loika 8 stands near at (6, 5) and Loika 9 far at (9, 5), each at her own bed with her
+// sleep recorded, so each sleeps until her habit is set to play.
 function dusk() {
   const s = scene(1, 1);
   game_set_phase(s.game, PHASE_PLACE);

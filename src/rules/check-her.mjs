@@ -77,9 +77,16 @@ function playing_or_asleep(game, place, i) {
   return place.cr_hab[i] !== HAB_NONE || habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1;
 }
 
-// A creature that keeps a routine, in view and at ease, playing a habit or asleep, on a tile he sees and on the screen, or -1. One who plays a
-// habit always comes before one who sleeps. Among those who play: the one whose tell was shown (game.told), then the one he follows, then
-// the nearest. Among sleepers: the one he follows, then the nearest. Whatever he holds, no cave.
+// How early creature `i` comes among those in view who play or sleep: one who plays a habit before any who sleeps; among those who play,
+// the one whose tell was shown (game.told) first; then the one he follows.
+function playing_rank(game, place, i) {
+  const plays = place.cr_hab[i] !== HAB_NONE;
+  const told = plays && game.told.has(place.cr_id[i]);
+  return (plays ? 4 : 0) + (told ? 2 : 0) + (place.cr_id[i] === game.her.follow ? 1 : 0);
+}
+
+// A creature that keeps a routine, in view and at ease, playing a habit or asleep, on a tile he sees and on the screen, or -1: the first
+// by playing_rank, the nearest of equal ones. Whatever he holds, no cave.
 export function her_playing(game, lv) {
   const place = game_here(game);
   if (lv.ground === GROUND_CAVE) return -1;
@@ -88,8 +95,7 @@ export function her_playing(game, lv) {
   let best_distance = 0;
   for (let i = 0; i < place.cr_n; i++) {
     if (playing_in_view(game, lv, place, i) === 0) continue;
-    const plays = place.cr_hab[i] !== HAB_NONE;
-    const rank = (plays ? 4 : 0) + (plays && game.told.has(place.cr_id[i]) ? 2 : 0) + (place.cr_id[i] === game.her.follow ? 1 : 0);
+    const rank = playing_rank(game, place, i);
     const distance = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y);
     if (rank > best_rank || (rank === best_rank && distance < best_distance)) { best = i; best_rank = rank; best_distance = distance; }
   }
