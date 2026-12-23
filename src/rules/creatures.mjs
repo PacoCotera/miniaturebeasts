@@ -31,7 +31,7 @@ import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { dice_draw_isiii, dice_draw_iiis } from './dice.mjs';
 import { doings_new, haunts_slot, haunts_stand } from './haunts.mjs';
 import { sites_field } from './sites.mjs';
-import { stand_haunt_free, dig_spots_make } from './stand.mjs';
+import { stand_haunt_free } from './stand.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan } from './cr-step.mjs';
 import { habit_tick, habit_asleep, sun_spot_taken, habit_ready } from './habit.mjs';
@@ -50,6 +50,7 @@ import {
 import { ROUND_PACE_EVERY, ROUND_EAT_T, ROUND_STOPS } from '../data/round.mjs';
 import { trundle_tick, TRUNDLE_NOT } from './trundle.mjs';
 import { glow_tick } from './glow.mjs';
+import { dig_spots_make } from './stand.mjs';
 import { moment_finish, moment_places_eat, moment_napping } from './moment.mjs';
 import { shelter_huddle } from './shelter.mjs';
 import { settle_tick, settle_stays } from './settle.mjs';

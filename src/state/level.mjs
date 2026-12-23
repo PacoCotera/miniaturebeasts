@@ -84,12 +84,6 @@ function level_gap_at(lv, x, y) {
   return 0;
 }
 
-// The place in the gap list of the gap of the creature in place i of the creature list, -1 when she keeps none.
-export function level_dgap_of(lv, i) {
-  for (let k = 0; k < lv.dgap_n; k++) if (lv.dgap_who[k] === i) return k;
-  return -1;
-}
-
 // Does tile i of the grid walk? No for a kind that blocks, for a tile under a line and for one a gap's rocks stand on; a dug rock tile
 // walks as the ground at its foot. The one place the rules ask.
 export function level_walks(lv, i) {

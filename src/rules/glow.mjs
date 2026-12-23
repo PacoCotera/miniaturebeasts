@@ -14,7 +14,7 @@ import { HINT_NONE, HINT_BURROW, HINT_FOG, HINT_STONES } from '../data/diet.mjs'
 import { game_here } from '../state/game.mjs';
 import { game_cr_slide, game_cr_face } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
-import { level_dgap_of } from '../state/level.mjs';
+import { level_dgap_of } from '../state/level-dgap.mjs';
 import { weather_rain, weather_in_bank } from '../state/weather.mjs';
 import { habit_start, habit_play, habit_at_spot, habit_free } from './habit.mjs';
 import { settle_stays } from './settle.mjs';

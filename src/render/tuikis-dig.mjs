@@ -9,7 +9,7 @@ import { HAB_DIG, ROW_DIG, habit_row } from '../data/habit.mjs';
 import { DIG_SHOW_MS, DIG_SHOWS, GAP_REACH, GAP_W } from '../data/dig-spot.mjs';
 import { TUIKIS_DIG_EAT } from '../data/creature-tuikis-dig.mjs';
 import { game_here } from '../state/game.mjs';
-import { level_dgap_of } from '../state/level.mjs';
+import { level_dgap_of } from '../state/level-dgap.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 
 const LAST = DIG_SHOWS - 1;
