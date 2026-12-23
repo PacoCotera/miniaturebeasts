@@ -41,7 +41,7 @@ ssh "$host" "sudo mkdir -p $root/releases && sudo chown -R \$(id -un) $root && r
 rsync -a --delete --exclude '/measure.*' --exclude '/dist32' "$web/" "$host:$root/releases/$commit.part/"
 rsync -a "$stamp/build.json" "$host:$root/releases/$commit.part/build.json"
 # The baked land (baked/land/<version>/seeds/<seed>/: every cell of every seed, about a gigabyte) is put on the host once, in $root/land/<version>/, outside the releases that are kept five at a time; each release's
-# baked/land is a link to it. The page fetches a place from it as a walk comes to one. A version folder is replaced whole, so a rebake never leaves a mix; the folders of other versions stay for the releases that read them.
+# baked/land is a link to it. The page fetches a place from it as a walk comes to one. A version folder is replaced whole, so a rebake never leaves a mix; the folders of other versions stay while a kept release reads them (tools/prune-lands.sh removes the rest at the end).
 if [ -d "$here/baked/land" ]; then
   ssh "$host" "mkdir -p $root/land"
   for dir in "$here"/baked/land/*/; do
@@ -57,6 +57,8 @@ rsync -a "$here/tools/rewrite.caddy" "$host:$root/rewrite.caddy.new"
 ssh "$host" "sudo bash -s -- $root/rewrite.caddy.new" < "$here/tools/install-route.sh"
 
 ssh "$host" "ln -sfn $root/releases/$commit $root/current.new && mv -T $root/current.new $root/current && ls -1dt $root/releases/* | tail -n +6 | xargs -r rm -rf"
+# the land versions no kept release asks for go too (the highest version stays): tools/prune-lands.sh runs on the host
+ssh "$host" "bash -s -- $root" < "$here/tools/prune-lands.sh"
 
 echo "deployed $commit to $host:$root/releases/$commit"
 curl -fsS "${url}build.json"
