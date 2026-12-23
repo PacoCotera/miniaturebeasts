@@ -92,6 +92,8 @@ export function drink_lean(lv, pl, i, pose) {
   const slot = pl.cr_fid[i];
   if (pose.drink < 0 || slot < 0 || slot >= lv.feat_n || lv.feat_kind[slot] !== FEAT_CUP) return leaned;
   const dx = Math.sign(lv.feat_x[slot] - pl.cr_x[i]);
+  // The Peplos's cr_fid is only a cup when she walked to one; at her flowers it is the default or a stale slot: she leans only toward a cup on the tile beside her.
+  if (pl.cr_sp[i] === SP_PEPLOS && Math.abs(lv.feat_x[slot] - pl.cr_x[i]) + Math.abs(lv.feat_y[slot] - pl.cr_y[i]) !== 1) return leaned;
   if (dx !== 0) leaned.x = Math.round(dx * DRINK_LEAN_X[leaned.sink] * pose.lean);
   else leaned.y += Math.round(Math.sign(lv.feat_y[slot] - pl.cr_y[i]) * WILD_DRINK_LEAN_Y * (1 - leaned.sink) * pose.lean);
   return leaned;
