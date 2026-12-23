@@ -111,7 +111,7 @@ export const HAUNT_ROOST = 10;
 export const HAUNT_ROCKS = 11;
 export const HAUNT_SLEEP_ROCK = 12;
 export const HAUNT_AMONG_ROCKS = 13;
-// The Wickle: where the dew is, in her grass, at the edge of her grass at dusk, and asleep in her grass.
+// The Wickle: where the dew is, in her grass, where her grass ends at dusk, and asleep in her grass.
 export const HAUNT_GRASS = 14;
 export const HAUNT_EDGE = 15;
 export const HAUNT_GRASS_ROOST = 16;

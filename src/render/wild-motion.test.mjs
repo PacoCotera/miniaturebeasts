@@ -16,6 +16,7 @@ import { TILE, APRON, T_TALL } from '../data/walk.mjs';
 import { HAB_SHAKE, HAB_CALM, HAB_SLEEP } from '../data/habit.mjs';
 import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON, SP_WICKLE } from '../data/species.mjs';
 import { strike_ps_set, strike_ps_clear } from '../state/strike.mjs';
+import { WICKLE_SLEEP_DROP, WICKLE_HIDE_DROP } from './foot-walk.mjs';
 import { sunk_height, drink_lean } from './creaturepose.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { WILD_FLINCH_MS, WILD_PLANTED_MS } from '../data/effects.mjs';
@@ -207,6 +208,17 @@ test('a Wickle in tall grass (the ground or a grass prop) is drawn 12 px lower w
   assert.deepEqual([at(SP_WICKLE, 1, 4, -1), at(SP_WICKLE, 3, 2, -1), at(SP_WICKLE, 0, 0, -1)], [12, 12, 0]);
   assert.deepEqual([at(SP_WICKLE, 1, 4, 0), at(SP_WICKLE, 3, 2, 1), at(SP_WICKLE, 0, 0, 0)], [4, 4, 0]);
   assert.equal(at(SP_LOIKA, 1, 4, -1), 0);
+});
+
+test('a Wickle asleep curled in tall grass is drawn WICKLE_SLEEP_DROP lower, never sunk behind her clump; out of grass, none', () => {
+  const lv = { grid: { width: 6, height: 6, tiles: new Uint8Array(36) }, cw: { prop_n: 0, prop_x: [], prop_y: [], prop_fam: [] } };
+  lv.grid.tiles[4 * 6 + 1] = T_TALL;
+  const { i, pl } = one(SP_WICKLE, ST_IDLE);
+  const pose = (x, y, asleep) => ({ x: (x + APRON) * TILE + 3, y: (y + APRON) * TILE, step: -1, asleep });
+  assert.equal(wickle_drop(lv, pl, i, pose(1, 4, 1)), WICKLE_SLEEP_DROP);
+  assert.ok(WICKLE_SLEEP_DROP < WICKLE_HIDE_DROP);
+  assert.equal(wickle_drop(lv, pl, i, pose(0, 0, 1)), 0);
+  assert.equal(wickle_drop(lv, pl, i, pose(1, 4, 0)), WICKLE_HIDE_DROP);
 });
 
 test('a Wickle at a dew cup drinks, as the Tuikis and the Peplos do', () => {

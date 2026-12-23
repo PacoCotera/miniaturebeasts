@@ -2,7 +2,7 @@
 // frames, and the Azkon's curled frames.
 import { SP_LOIKA, SP_AZKON, SP_UNTUVA, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
 import { eat_vector, near_dx, near_dy } from './eat-fruit.mjs';
-import { wickle_drop, lean_of } from './wild-motion.mjs';
+import { wickle_drop, wickle_in_grass, lean_of } from './wild-motion.mjs';
 import { game_here } from '../state/game.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 import { wl_sprite_table } from './weather.mjs';
@@ -76,14 +76,16 @@ export const sunk_height = (pixels, size, lean) => (lean.sink === 1 ? Math.max(0
 // rows below her soles' line are not drawn). The drinker goes toward her cup (cr_fid keeps its place in the level's list): her `lean`
 // (0 to 1) of WILD_DRINK_LEAN_X pixels east or west (the Wickle's frames stand 20 px from the cup, the signed look is 3:
 // WICKLE_DRINK_LEAN_X), else of WILD_DRINK_LEAN_Y pixels north or south (not the Wickle). The eater goes by the vector from her mouth to
-// her fruit (eat-fruit.mjs). Only what is drawn moves, never her tile. Returns { x, y, sink, top }
+// her fruit (eat-fruit.mjs). Only what is drawn moves, never her tile. Returns { x, y, sink, top, asleep, grass }
 // (the same object each time; creature_draw sets top, the row her lowered picture is drawn from).
 const DRINK_LEAN_X = [WILD_DRINK_LEAN_X, WICKLE_DRINK_LEAN_X];   // by sink: the others', the Wickle's
-const leaned = { x: 0, y: 0, sink: 0, top: 0 };
+const leaned = { x: 0, y: 0, sink: 0, top: 0, asleep: 0, grass: 0 };
 export function drink_lean(lv, pl, i, pose) {
   leaned.x = 0;
   leaned.y = wickle_drop(lv, pl, i, pose);   // 0 for any but the Wickle
   leaned.sink = Number(pl.cr_sp[i] === SP_WICKLE);
+  leaned.asleep = pose.asleep;
+  leaned.grass = wickle_in_grass(lv, pl, i, pose);
   if (pose.eat >= 0 && pose.lean > 0) {   // an Azkon eating fruit beside her (eat-fruit.mjs)
     eat_vector(pose.face, pose.side, leaned, lean_of(pl.cr_sp[i]));
     leaned.x = Math.round(leaned.x * pose.lean);

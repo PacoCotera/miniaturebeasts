@@ -54,6 +54,10 @@ export const slide_ms = (fx, slot) => {
 // the grass clump (pieces art) is drawn after her, over her (wild-motion.mjs wickle_drop, render/pieces.mjs wickle_clump_draw).
 export const WICKLE_GRASS_DROP = 4;
 export const WICKLE_HIDE_DROP = 12;
+// Curled asleep in tall grass she is low already: she is drawn WICKLE_SLEEP_DROP px lower only, and the clump shows its lowest
+// WICKLE_SLEEP_CLUMP rows, over her feet as far as her back; her eye line and her plume stay in sight.
+export const WICKLE_SLEEP_DROP = 0;
+export const WICKLE_SLEEP_CLUMP = 8;
 
 // The picture of her walk a creature in slot `slot` is in (a place in her row's pics; the others': the half of the slide, 0 or 1), -1 when
 // she does not slide or, `walks` 0, does not walk.

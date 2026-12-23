@@ -255,6 +255,21 @@ export function veil_apply(port, world, mask, tint, read) {
   }
 }
 
+// The colour that `colour` (a palette number, not 0) takes lying on pixel (px, py) of the picture where the ground would: the very reading
+// veil_apply makes of the ground there, with the same tables in the same order (the clock's, the storm's, the fog's, the veil's). For what
+// is drawn over the ground and must be lit as it is (the Wickle's grass clump). `look` is the ground's tint as render/world-ground.mjs
+// ground_tint gives it, with the weather's soft edges (look.wl, or null) and the camera's left edge (look.cam_x); mask as in veil_apply.
+export function veil_pixel(mask, look, px, py, colour) {
+  const ex = Math.floor(px / EIGHTH), ey = Math.floor(py / EIGHTH);
+  const here = { ex, ey, mv: mask_at(mask, ex + 4 * TILE_OFF, ey + 4 * TILE_OFF) };
+  if (look.wl !== null) {
+    look.wob = look.wl.band !== 0 ? storm_wobble(py, look.wl.band_seed) : 0;
+    return pixel_wx(look, here, px, py, colour);
+  }
+  if (!pixel_far(here, px, py)) return look.lut ? look.lut[colour] : colour;
+  return look.dots === 1 && BAYER4[(py & 3) * 4 + (px & 3)] < 4 ? COLOUR_NIGHT : look.dark[colour];
+}
+
 // Whether pixel (pixel_x, pixel_y) of a picture drawn tile_size px a tile (tile_size a multiple of 4), whose
 // corner is the mask's tile (0, 0), lies under the veil: the walk's eighths read at the size shown (the reference's applyLight on a small
 // picture: an eighth is tile_size / 4 px and each of its pixels reads the cover table at the same share of the eighth).

@@ -89,7 +89,7 @@ function bubbles_draw(port, sc, i, x, y) {
   if (bubble === BUBBLE_SETTLE) {
     const lit = Math.min(PIPS, Math.floor(pl.cr_calm[i] / CALM_PER_PIP));
     for (let k = 0; k < PIPS; k++) {
-      glint_blit(port, k < lit ? sc.marks.pip_on : sc.marks.pip_off, x + PIP_DX + k * PIP_STEP, y + PIP_DY, null);
+      glint_blit(port, k < lit ? sc.marks.pip_on : sc.marks.pip_off, x + PIP_DX + k * PIP_STEP, y - sc.sunk + PIP_DY, null);
     }
   }
   if (pl.cr_wet[i] !== 0 && pl.cr_st[i] !== ST_SHAKE) glint_blit(port, sc.marks.drop, x + DROP_DX, y + DROP_DY, null);
@@ -105,6 +105,7 @@ function flee_line(port, x, y) {
   }
 }
 
+// (x, y): her drawn picture's place; sc.sunk: how far it is drawn down into grass (the settling pips hang from her tile's foot, not sunk).
 export function wild_marks_draw(port, sc, i, x, y) {
   const pl = game_here(sc.game);
   if (sc.marks !== null) bubbles_draw(port, sc, i, x, y);

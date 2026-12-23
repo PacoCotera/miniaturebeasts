@@ -14,14 +14,21 @@ export function weather_light(sc) {
   return sc.wl;
 }
 
+// What the ground takes this frame: the storm's tables when the whole place is under it, else the clock's; wl the weather's soft edges when
+// this frame has any (the band's or the fog's), else null; cam_x the port's left edge (what veil_pixel reads it with); wob scratch.
+export function ground_tint(sc, port) {
+  const wl = weather_light(sc), storm = wl.overcast !== 0;
+  return {
+    lut: storm ? wl.storm : sc.light.ground, dark: storm ? wl.veil_storm : sc.light.veil, dots: storm ? 1 : sc.light.dots,
+    wl: wl.band !== 0 || wl.fog_on !== 0 ? wl : null, cam_x: port.x, wob: 0,
+  };
+}
+
 // sc as in world_draw (render/world.mjs).
 export function world_ground_draw(port, world, set, sc) {
-  const light = sc.light;
-  const wl = weather_light(sc);
-  const soft = wl.band !== 0 || wl.fog_on !== 0 ? wl : null;
+  const tint = ground_tint(sc, port);
   ground_draw(port, world.place, sc.lv, set);
-  if (wl.overcast !== 0) veil_apply(port, world, sc.veil, { lut: wl.storm, dark: wl.veil_storm, dots: 1 }, { at_x: 0, at_y: 0, wl: soft });
-  else veil_apply(port, world, sc.veil, { lut: light.ground, dark: light.veil, dots: light.dots }, { at_x: 0, at_y: 0, wl: soft });
+  veil_apply(port, world, sc.veil, tint, { at_x: 0, at_y: 0, wl: tint.wl });
 }
 
 // The watch view's land is the place behind her, not a map to read: the view's panel colour (NIGHT) laid over the ground through a dither,

@@ -201,6 +201,7 @@ export function creature_seen(sc, x, y) {
 // A plain Loika is drawn from her game frames instead (idle four, walk six, sleep four, eat, alert, shake).
 function creature_draw(port, art, sc, i) {
   const pl = game_here(sc.game), pose = wild_pose(sc.fx, sc.game, i, sc.now, sc.motion);
+  pose.asleep = (sc.fx.curled >> i) & 1;
   const rows = art.creature_rows, kind = pl.cr_sp[i], lean = drink_lean(sc.lv, pl, i, pose);   // a drinker is drawn toward her cup
   ghost_draw(port, art, sc, i, pose);   // the fruit an Azkon eats stays drawn until her bite
   const saddled = ((sc.fx.saddled >> i) & 1) === 1;
@@ -211,8 +212,7 @@ function creature_draw(port, art, sc, i) {
   const at = creature_row_get(rows, kind, CREATURE_ROW_FIRST) + (pose.game === 1 ? pose.at : stepping);
   const idle = saddled ? art.creature_saddled[stepping] : art.creature_frames[at];
   const frame = pose.pic >= 0 ? art.creature_beats[pose.pic] : idle;
-  const curled = ((sc.fx.curled >> i) & 1) === 1;
-  const shown = curled ? curl_art(art, kind, saddled)[pose.curl] : pose_or(art, pose, frame, kind);
+  const shown = pose.asleep === 1 ? curl_art(art, kind, saddled)[pose.curl] : pose_or(art, pose, frame, kind);
   const picture = pic_of(shown, CREATURE_SIZE, sunk_height(shown, CREATURE_SIZE, lean), pose.face < 0);
   peplos_shadow_draw(port, art, sc, pose);
   const ember = ember_pick(art, sc, i, picture);   // a glowing Tuikis's tail ember, over her
@@ -220,7 +220,7 @@ function creature_draw(port, art, sc, i) {
   ember_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, ember);
   if (pose.dig >= 0) port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, soil_of(art, pose), creature_lut(art, sc.light, kind));
   lean.top = by; wickle_clump_draw(port, sc, pose, lean);   // over a Wickle who keeps still in tall grass
-  sc.rest = pose.rest;   // her dash is over: no speed lines
+  sc.rest = pose.rest; sc.sunk = lean.sink * lean.y;   // her dash is over: no speed lines; the pips hang from her tile's foot, not sunk
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX + lean.x, pose.y + PAWN_DY + lean.y);
 }
 
