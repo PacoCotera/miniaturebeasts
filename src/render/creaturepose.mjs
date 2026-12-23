@@ -1,13 +1,14 @@
 // Which baked picture a wild creature shows (world.mjs draws it): the Loika's, Untuva's, Tuikis's and Rupar's own eat and curled
 // frames, and the Azkon's curled frames.
-import { SP_LOIKA, SP_AZKON, SP_UNTUVA, SP_TUIKIS, SP_RUPAR, SP_PEPLOS } from '../data/species.mjs';
+import { SP_LOIKA, SP_AZKON, SP_UNTUVA, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_WICKLE } from '../data/species.mjs';
 import { eat_vector, near_dx, near_dy, WILD_EAT_FRUIT_DROP } from './eat-fruit.mjs';
+import { wickle_drop } from './wild-motion.mjs';
 import { game_here } from '../state/game.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 import { wl_sprite_table } from './weather.mjs';
 import { TILE, APRON, FRUIT_W, FRUIT_H, FRUIT_GROUND_DX, FRUIT_GROUND_DY } from '../data/walk.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
-import { WILD_DRINK_LEAN_X, WILD_DRINK_LEAN_Y } from '../data/effects.mjs';
+import { WILD_DRINK_LEAN_X, WILD_DRINK_LEAN_Y, WICKLE_DRINK_LEAN_X } from '../data/effects.mjs';
 
 // The eat frames of a kind: the Untuva's, the Tuikis's, the Azkon's, the Rupar's or the Loika's.
 function eat_art(art, kind) {
@@ -17,8 +18,11 @@ function eat_art(art, kind) {
   return kind === SP_TUIKIS ? art.creature_tuikis_eat : art.creature_eat;
 }
 
-// The drink frames of a kind: the Peplos's or the Tuikis's.
-const drink_art = (art, kind) => (kind === SP_PEPLOS ? art.creature_peplos_drink : art.creature_tuikis_drink);
+// The drink frames of a kind: the Peplos's, the Wickle's or the Tuikis's.
+function drink_art(art, kind) {
+  if (kind === SP_WICKLE) return art.creature_wickle_drink;
+  return kind === SP_PEPLOS ? art.creature_peplos_drink : art.creature_tuikis_drink;
+}
 
 // The picture of a pose that is not the step frame: drink (the Tuikis's or the Peplos's at a dew cup), settled (the Peplos), eat,
 // alert, shake, else the frame itself.
@@ -36,7 +40,7 @@ export function pose_or(art, pose, frame, kind) {
 // Does the kind have curled frames of its own (the others fall to the Loika's in curl_art, which is wrong for a partner)?
 export function curl_own(kind) {
   return kind === SP_LOIKA || kind === SP_AZKON || kind === SP_TUIKIS || kind === SP_UNTUVA || kind === SP_RUPAR
-    || kind === SP_PEPLOS ? 1 : 0;
+    || kind === SP_PEPLOS || kind === SP_WICKLE ? 1 : 0;
 }
 
 // The curled frames of a sleeper: the saddled one's, the Untuva's, the Azkon's, the Tuikis's, the Rupar's or the Loika's.
@@ -46,17 +50,37 @@ export function curl_art(art, kind, saddled) {
   if (kind === SP_TUIKIS) return art.creature_tuikis_curl;
   if (kind === SP_RUPAR) return art.creature_rupar_curl;
   if (kind === SP_PEPLOS) return art.creature_peplos_curl;
+  if (kind === SP_WICKLE) return art.creature_wickle_curl;
   return kind === SP_UNTUVA ? art.creature_untuva_curl : art.creature_curl;
 }
 
-// Where a Tuikis drinking or an Azkon eating fruit is drawn from her tile. The drinker goes toward her cup (cr_fid keeps its place in
-// the level's list): her `lean` (0 to 1) of WILD_DRINK_LEAN_X pixels east or west, else of WILD_DRINK_LEAN_Y pixels north or south.
-// The eater goes by the vector from her mouth to her fruit (eat-fruit.mjs). Only what is drawn moves, never her
-// tile. Returns { x, y } (the same object each time).
-const leaned = { x: 0, y: 0 };
+// The row under her lowest pixel in the picture `pixels` (size x size): her soles' line. Kept for each picture.
+const soles = new WeakMap();
+function sole_line(pixels, size) {
+  let line = soles.get(pixels);
+  if (line === undefined) {
+    line = size;
+    while (line > 0 && !pixels.subarray(size * (line - 1), size * line).some((pixel) => pixel !== 0)) line -= 1;
+    soles.set(pixels, line);
+  }
+  return line;
+}
+
+// How many rows of her picture `pixels` (size x size) are drawn when she is drawn lower (`lean`, drink_lean) in the grass: the rows
+// that fall below the line her soles stand on out of the grass are not, she sinks into it. All of them for the others.
+export const sunk_height = (pixels, size, lean) => (lean.sink === 1 ? Math.max(0, Math.min(size, sole_line(pixels, size) - lean.y)) : size);
+
+// Where a Tuikis or a Wickle drinking or an Azkon eating fruit is drawn from her tile (the Wickle also lower in tall grass: sink 1, the
+// rows below her soles' line are not drawn). The drinker goes toward her cup (cr_fid keeps its place in the level's list): her `lean`
+// (0 to 1) of WILD_DRINK_LEAN_X pixels east or west (the Wickle's frames stand 20 px from the cup, the signed look is 3:
+// WICKLE_DRINK_LEAN_X), else of WILD_DRINK_LEAN_Y pixels north or south (not the Wickle). The eater goes by the vector from her mouth to
+// her fruit (eat-fruit.mjs). Only what is drawn moves, never her tile. Returns { x, y, sink } (the same object each time).
+const DRINK_LEAN_X = [WILD_DRINK_LEAN_X, WICKLE_DRINK_LEAN_X];   // by sink: the others', the Wickle's
+const leaned = { x: 0, y: 0, sink: 0 };
 export function drink_lean(lv, pl, i, pose) {
   leaned.x = 0;
-  leaned.y = 0;
+  leaned.y = wickle_drop(lv, pl, i, pose);   // 0 for any but the Wickle
+  leaned.sink = Number(pl.cr_sp[i] === SP_WICKLE);
   if (pose.eat >= 0 && pose.lean > 0) {   // an Azkon eating fruit beside her (eat-fruit.mjs)
     eat_vector(pose.face, pose.side, leaned);
     leaned.x = Math.round(leaned.x * pose.lean);
@@ -66,8 +90,8 @@ export function drink_lean(lv, pl, i, pose) {
   const slot = pl.cr_fid[i];
   if (pose.drink < 0 || slot < 0 || slot >= lv.feat_n || lv.feat_kind[slot] !== FEAT_CUP) return leaned;
   const dx = Math.sign(lv.feat_x[slot] - pl.cr_x[i]);
-  if (dx !== 0) leaned.x = Math.round(dx * WILD_DRINK_LEAN_X * pose.lean);
-  else leaned.y = Math.round(Math.sign(lv.feat_y[slot] - pl.cr_y[i]) * WILD_DRINK_LEAN_Y * pose.lean);
+  if (dx !== 0) leaned.x = Math.round(dx * DRINK_LEAN_X[leaned.sink] * pose.lean);
+  else leaned.y += Math.round(Math.sign(lv.feat_y[slot] - pl.cr_y[i]) * WILD_DRINK_LEAN_Y * (1 - leaned.sink) * pose.lean);
   return leaned;
 }
 

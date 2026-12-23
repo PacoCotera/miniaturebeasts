@@ -39,7 +39,7 @@ import { brackets_draw } from './brackets.mjs';
 import { partner_drawn, partner_in_pack, partner_pose, partner_frame, partner_turned, POSE_IDLE } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
-import { pose_or, curl_art, drink_lean, ghost_draw } from './creaturepose.mjs';
+import { pose_or, curl_art, drink_lean, ghost_draw, sunk_height } from './creaturepose.mjs';
 
 // Whether the point (x, y) in picture pixels lies on the place's picture (its grid and the apron round it).
 function pixel_inside(place, x, y) {
@@ -212,7 +212,7 @@ function creature_draw(port, art, sc, i) {
   const frame = pose.pic >= 0 ? art.creature_beats[pose.pic] : idle;
   const curled = ((sc.fx.curled >> i) & 1) === 1;
   const shown = curled ? curl_art(art, kind, saddled)[pose.curl] : pose_or(art, pose, frame, kind);
-  const picture = pic_of(shown, CREATURE_SIZE, CREATURE_SIZE, pose.face < 0);
+  const picture = pic_of(shown, CREATURE_SIZE, sunk_height(shown, CREATURE_SIZE, lean), pose.face < 0);
   peplos_shadow_draw(port, art, sc, pose);
   const ember = ember_pick(art, sc, i, picture);   // a glowing Tuikis's tail ember, over her
   port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, picture, creature_lut(art, sc.light));

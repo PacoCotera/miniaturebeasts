@@ -19,6 +19,10 @@ import {
   CREATURE_ENTRY_PEPLOS_CURL, CREATURE_ENTRY_PEPLOS_DRINK, CREATURE_ENTRY_PEPLOS_SHADOW, CREATURE_PEPLOS_SHADOW_W, CREATURE_PEPLOS_SHADOW_H,
   CREATURE_ENTRY_UNTUVA_SNIFF, CREATURE_SNIFF_FRAMES,
 } from '../data/creatures.mjs';
+import {
+  CREATURE_ENTRY_WICKLE, CREATURE_WICKLE_FRAMES, CREATURE_ENTRY_WICKLE_MINI, CREATURE_ENTRY_WICKLE_GAZE, CREATURE_WICKLE_GAZE_FRAMES,
+  CREATURE_ENTRY_WICKLE_DRINK, CREATURE_ENTRY_WICKLE_CURL, CREATURE_WICKLE_CURL_FRAMES,
+} from '../data/creature-wickle.mjs';
 import { PACK_CREATURE } from '../data/pack-file.mjs';
 import { SP_TUIKIS } from '../data/species.mjs';
 import { pack_new, pack_open_n, pack_pic_of, pack_table, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
@@ -66,8 +70,8 @@ function rows_whole(rows) {
 // Every picture list the creature pack holds (the fields of art above that are lists of pictures).
 const ENTRY_AZKON_EAT = 119;   // the Azkon's four eat frames, after the Tuikis's drink (signed the same way): down, bite, bite held, up
 
-// The pictures of two runs of entries as one list (null when one run is not whole): the Peplos's come at the pack's end.
-const joined = (one, two) => (one === null || two === null ? null : [...one, ...two]);
+// The pictures of runs of entries as one list (null when a run is not whole): the Peplos's and the Wickle's come at the pack's end.
+const joined = (...runs) => (runs.includes(null) ? null : runs.flat());
 
 // The Peplos's pictures that are lists of their own (her frames and mini are joined to the others' in pictures_all): her bob, settled,
 // curled and drink frames, and her shadow (one picture, with holes, as her frames are).
@@ -81,13 +85,28 @@ function peplos_pictures(pack) {
   };
 }
 
+// The Wickle's pictures that are lists of their own (her frames and mini are joined to the others' in pictures_all): her gaze, her drink
+// and her asleep, two pictures played as the curled four (0, 1, 1, 0).
+function wickle_pictures(pack) {
+  const asleep = pictures_of(pack, CREATURE_ENTRY_WICKLE_CURL, CREATURE_WICKLE_CURL_FRAMES, CREATURE_SIZE);
+  return {
+    wickle_gaze: pictures_of(pack, CREATURE_ENTRY_WICKLE_GAZE, CREATURE_WICKLE_GAZE_FRAMES, CREATURE_SIZE),
+    wickle_drink: pictures_of(pack, CREATURE_ENTRY_WICKLE_DRINK, CREATURE_DRINK_FRAMES, CREATURE_SIZE),
+    wickle_curl: asleep === null ? null : [asleep[0], asleep[1], asleep[1], asleep[0]],
+  };
+}
+
 function pictures_all(pack) {
   return {
-    frames: joined(pictures_of(pack, CREATURE_ENTRY_FRAME, CREATURE_FRAMES - CREATURE_PEPLOS_FRAMES, CREATURE_SIZE),
-      pictures_of(pack, CREATURE_ENTRY_PEPLOS, CREATURE_PEPLOS_FRAMES, CREATURE_SIZE)),
-    minis: joined(pictures_of(pack, CREATURE_ENTRY_MINI, CREATURE_MINIS - 1, CREATURE_MINI_SIZE),
-      pictures_of(pack, CREATURE_ENTRY_PEPLOS_MINI, 1, CREATURE_MINI_SIZE)),
+    frames: joined(
+      pictures_of(pack, CREATURE_ENTRY_FRAME, CREATURE_FRAMES - CREATURE_PEPLOS_FRAMES - CREATURE_WICKLE_FRAMES, CREATURE_SIZE),
+      pictures_of(pack, CREATURE_ENTRY_PEPLOS, CREATURE_PEPLOS_FRAMES, CREATURE_SIZE),
+      pictures_of(pack, CREATURE_ENTRY_WICKLE, CREATURE_WICKLE_FRAMES, CREATURE_SIZE)),
+    minis: joined(pictures_of(pack, CREATURE_ENTRY_MINI, CREATURE_MINIS - 2, CREATURE_MINI_SIZE),
+      pictures_of(pack, CREATURE_ENTRY_PEPLOS_MINI, 1, CREATURE_MINI_SIZE),
+      pictures_of(pack, CREATURE_ENTRY_WICKLE_MINI, 1, CREATURE_MINI_SIZE)),
     ...peplos_pictures(pack),
+    ...wickle_pictures(pack),
     curl: pictures_of(pack, CREATURE_ENTRY_CURL, CREATURE_CURL_FRAMES, CREATURE_SIZE),
     saddled: pictures_of(pack, CREATURE_ENTRY_SADDLED, CREATURE_SADDLED_FRAMES, CREATURE_SIZE),
     saddled_curl: pictures_of(pack, CREATURE_ENTRY_SADDLED_CURL, CREATURE_SADDLED_CURL_FRAMES, CREATURE_SIZE),
