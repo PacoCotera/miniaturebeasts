@@ -13,12 +13,10 @@ import { HAB_NONE, HAB_BANK } from '../data/habit.mjs';
 import { FACE_ROWS } from '../data/round.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { EV_DUG } from '../data/codes.mjs';
-import { TILE_KEY } from '../data/creatures.mjs';
 import { SP_FLAGS, SPF_DIGS, SP_RUPAR } from '../data/species.mjs';
 import { game_here, game_emit } from '../state/game.mjs';
 import { dug_add, dug_at, dug_count, dug_ways_put } from '../state/dug.mjs';
 import { game_cr_go } from '../state/creature-turn.mjs';
-import { night_is_named } from '../state/night.mjs';
 import { sites_rupar_bank } from './sites-rupar.mjs';
 import { stand_ground, stand_on, STAND_PIECE, STAND_SET, STAND_SLAB, STAND_LEFT, STAND_POD } from './stand.mjs';
 
@@ -73,25 +71,25 @@ function digging_here(game) {
   return 0;
 }
 
-// Does a Rupar with a lower id stand idle on her place at the foot of the same bank as `SITE`: she digs it; the next one that stands on
-// hers digs only when she is away (one that is still on her way, or has not her tile, holds nobody back).
+// Does a named Rupar with a lower id stand idle at the foot of the same bank as `SITE`: she digs it; the next one at the foot digs only
+// when she is away.
 function lower_at_foot(game, level, i) {
   const place = game_here(game);
   for (let k = 0; k < place.cr_n; k++) {
     if (k === i || digs(game, k) === 0 || place.cr_st[k] !== IDLE || place.cr_id[k] > place.cr_id[i]) continue;
-    if (place.cr_go_tile[k] !== place.cr_y[k] * TILE_KEY + place.cr_x[k]) continue;
+    if (game.night.named[place.cr_id[k]] === 0) continue;
     if (at_bank_foot(game, level, k, OTHER) === 1 && OTHER.x[0] === SITE.x[0] && OTHER.y[0] === SITE.y[0]) return 1;
   }
   return 0;
 }
 
 // Is Rupar i's habit of digging up a bank due now (`afternoon` the part of day, `raining` the weather): her kind digs, it is the afternoon
-// and not raining, she is named, idle at the foot of her own bank a moment after she came (DUG_WAIT), nobody in the place is digging, no
-// Rupar with a lower id waits at the same foot, and that site is not dug today. Leaves her bank in SITE.
+// and not raining, she is idle at the foot of her own bank a moment after she came (DUG_WAIT), nobody in the place is digging, no named
+// Rupar with a lower id waits at the same foot, and that site is not dug today (the caller sees she is named). Leaves her bank in SITE.
 export function bank_due(game, level, i, afternoon, raining) {
   const place = game_here(game);
   if (afternoon === 0 || raining === 1 || digs(game, i) === 0 || place.cr_st[i] !== IDLE || place.cr_hab[i] !== HAB_NONE) return 0;
-  if (game.acts % DUG_WAIT !== 0 || night_is_named(game.night, place.cr_id[i]) === 0 || digging_here(game) === 1) return 0;
+  if (game.acts % DUG_WAIT !== 0 || digging_here(game) === 1) return 0;
   if (at_bank_foot(game, level, i, SITE) === 0 || lower_at_foot(game, level, i) === 1) return 0;
   const open = dug_at(game.dug, DUG_WAY, game.cell, SITE.x[0], SITE.y[0]) >= 0;
   return open || dug_at(game.dug, DUG_DONE, game.cell, SITE.x[0], SITE.y[0]) >= 0 ? 0 : 1;

@@ -395,10 +395,11 @@ function creature_places(game, level, i, rt) {
   }
   const target = place.cr_go_tile[i];
   if (target < 0) return 0;
-  if (places_walk(game, level, i, target) === 0) {
-    moment_places_eat(game, level, i, rt);
-    if (bank_due(game, level, i, rt === RT_AFTERNOON ? 1 : 0, WORLD.raining) === 1) habit_start(game, level, i, HAB_BANK);
+  if (night_is_named(game.night, place.cr_id[i]) === 1 && bank_due(game, level, i, rt === RT_AFTERNOON ? 1 : 0, WORLD.raining) === 1) {
+    habit_start(game, level, i, HAB_BANK);   // at the foot of her bank, her habit takes the action, whatever tile she stands on
+    return 1;
   }
+  if (places_walk(game, level, i, target) === 0) moment_places_eat(game, level, i, rt);
   return 1;
 }
 
