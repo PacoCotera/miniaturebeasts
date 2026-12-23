@@ -13,8 +13,9 @@ import {
 import { tdig_pose } from './tuikis-dig.mjs';
 import {
   wild_motion, wild_walks, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, alert_note, watch_state, flinch_note, flinch_near,
-  glow_note, glowing_of, sniff_since, MOTION_BOB, MOTION_SHAKE, walk_frame, foot_row, wild_beats, wild_jiggle,
+  glow_note, glowing_of, sniff_since, MOTION_BOB, MOTION_SHAKE, walk_frame, foot_row,
 } from './wild-motion.mjs';
+import { wild_beats, wild_jiggle } from './wild-beat.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';

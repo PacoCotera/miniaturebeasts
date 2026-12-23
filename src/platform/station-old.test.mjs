@@ -142,7 +142,8 @@ test('the document has the fields of the reference Companion and a Station that 
   assert.equal(st.samples.length, 2);
   assert.deepEqual([st.samples[0].item, st.samples[0].habit, st.samples[0].chapter, st.samples[0].lo, st.samples[0].id], ['whisker', 'calm', 'face', 94, 'x' + sv.wid + '-1:s' + (123456789).toString(36)]);
   const scale = st.samples[1];
-  assert.deepEqual([scale.item, scale.habit, scale.chapter, scale.lo], ['scale', 'dig', 'legs-tail', 95], 'a Tuikis\'s claw-coded keepsake is her shed scale');
+  assert.deepEqual([scale.item, scale.habit, scale.chapter, scale.lo], ['scale', 'dig', 'legs-tail', 95],
+    'a Tuikis\'s claw-coded keepsake is her shed scale');
   assert.deepEqual(st.metIds, ['S01']);
   assert.equal(st.turn, 7);
 });

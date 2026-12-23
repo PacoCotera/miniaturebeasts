@@ -13,8 +13,7 @@ import { ID_MAX } from '../data/night.mjs';
 import { HAB_DIG, ROW_DIG, habit_row } from '../data/habit.mjs';
 import { PLACE_STONES } from '../data/round.mjs';
 import { GAP_MAX, GAP_DRAW_KEY } from '../data/dig-spot.mjs';
-import { sites_no_stand, sites_rim_refuses, sites_walkable, stones_site } from './sites.mjs';
-import { dice_draw_isii } from './dice.mjs';
+import { sites_no_stand, sites_rim_refuses, sites_walkable, stones_site, stones_side } from './sites.mjs';
 
 export const STAND_PIECE = 1;       // a bush
 export const STAND_LOIKA = 2;       // a wild Loika, hiding or not, other than `self`
@@ -133,10 +132,10 @@ export function free_around(game, lv, x, y) {
 // ---------- a Tuikis's gap among the stones (data/dig-spot.mjs; her dig is rules/glow.mjs dig_start) ----------
 // In a place of rock ground, where her stones stand (rules/sites.mjs stones_site), one spot of the ground nearest them, and a tile
 // beside it that she faces, where two rocks stand. The spot, the side and the rocks are drawn from the realm's seed, her id and the
-// place; nothing is saved. The rocks stand from the moment the place is seen, named or not (she is named at first sight, after the turn), and after her dig; the tile
-// they stand on is rock underfoot (the level's gaps: level_walks says no). A gap is made only where the ground is rock, her spot and
-// the tile she faces are plain ground inside the place's ring (no bush, no stone or cup), and the tile she faces is no way through
-// (a passage of one tile that the rocks would shut).
+// place; nothing is saved. The rocks stand from the moment the place is seen, named or not (she is named at first sight, after the
+// turn), and after her dig; the tile they stand on is rock underfoot (the level's gaps: level_walks says no). A gap is made only
+// where the ground is rock, her spot and the tile she faces are plain ground inside the place's ring (no bush, no stone or cup), and
+// the tile she faces is no way through (a passage of one tile that the rocks would shut).
 // The gaps are the level's short list dgap_who (her place in the creature list), dgap_x, dgap_y, dgap_face (state/level.mjs level_dgap_of).
 const SPOT_RING = 3;   // the spot is the nearest plain ground to her stones within this many tiles
 
@@ -175,7 +174,7 @@ function gap_fits(lv, x, y, face) {
 
 // The side she faces: her own draw's, else the other when that tile does not fit; 0 when neither does.
 function gap_side(lv, id, x, y) {
-  const first = dice_draw_isii(lv.cw.seed, 'places', id, GAP_DRAW_KEY) % 2 === 0 ? 1 : -1;
+  const first = stones_side(lv, id, GAP_DRAW_KEY);
   if (gap_fits(lv, x, y, first) === 1) return first;
   return gap_fits(lv, x, y, -first) === 1 ? -first : 0;
 }

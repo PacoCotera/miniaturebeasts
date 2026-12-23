@@ -197,7 +197,8 @@ function ember_pairs(art) {
 // art.eat her four eat frames, art.alert her two alert frames, art.shake her four shake frames, art.flee her four flee frames,
 // art.tuikis_flee the Tuikis's four flee frames, art.untuva_flinch the Untuva's flinch frame and then her sniff frame,
 // art.azkon_planted the Azkon's two planted frames, art.rupar_ground her four go-to-ground pictures,
-// art.rupar_dig her three soils of a dig, art.rupar_slat her two slat pictures lying in the sun, art.tuikis_dig the Tuikis's { grit (three),
+// art.rupar_dig her three soils of a dig, art.rupar_slat her two slat pictures lying in the sun,
+// art.tuikis_dig the Tuikis's { grit (three),
 // head (her head-in picture), back and front (the rocks) },
 // art.ember_idle a list by art.frames of her tail ember (null but for her four idle
 // frames) and art.ember_curl one for each of art.tuikis_curl (render/ember.mjs; the signed set's four pictures, paired with her frames),

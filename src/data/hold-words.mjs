@@ -57,7 +57,8 @@ export const WORD_CASE_POD_HOW = 'picked up';
 export const WORD_CASE_POD_AT = 'goes to the nursery';
 export const WORD_CASE_TOOK = [' · the ', ' · day '];
 export const WORD_CASE_SLOT = ['', 'fleck', 'whisker', 'claw', 'downy feather', 'shed scale'];
-export const WORD_CASE_CELL = ['', 'fleck', 'whisker', 'claw', 'feather', 'scale'];   // on the slot's face: "downy feather" is wider than the slot
+// on the slot's face: "downy feather" is wider than the slot
+export const WORD_CASE_CELL = ['', 'fleck', 'whisker', 'claw', 'feather', 'scale'];
 export const WORD_CASE_STACK = ['', 'Flecks', 'Whiskers', 'Shed claws', 'Downy feathers', 'Shed scales'];
 export const WORD_GROUND = ['meadow', 'pond', 'rock', 'wood', 'cave'];
 // the same by the ground's number: where a pod was taken, in the Case's line

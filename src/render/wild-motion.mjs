@@ -11,13 +11,13 @@ import { TILE, APRON } from '../data/walk.mjs';
 import {
   WILD_EMBER_MS, WILD_PLANTED_MS, WILD_FLINCH_MS, WILD_SNIFF_MS, WILD_SNIFF_HOLD_MS,
   WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS, WILD_FLEE_MS, WILD_TWEEN_MS,
-  WILD_SETTLED_MS, WILD_FLUTTER_FLEE_MS, WILD_WALK_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE,
+  WILD_SETTLED_MS, WILD_FLUTTER_FLEE_MS, WILD_WALK_MS,
 } from '../data/effects.mjs';
 import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code, LEAN_AZKON, LEAN_TULIKO } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
 import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
-import { tdig_eat, tdig_head } from './tuikis-dig.mjs';
+import { tdig_eat } from './tuikis-dig.mjs';
 import { HAB_NONE, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, BEATS, ROW_SUN, habit_row } from '../data/habit.mjs';
 import { SUN_SLAT } from '../data/sun.mjs';
 import {
@@ -28,16 +28,6 @@ import { slide_ms, FOOT_WALKS, WICKLE_GRASS_DROP, WICKLE_HIDE_DROP, WICKLE_SLEEP
 export const MOTION_STILL = 0;
 export const MOTION_BOB = 1;
 export const MOTION_SHAKE = 2;
-
-// The count of the idle beats: each wild one has her own, moved on by her id. The bob is its low bit, the Loika's four frames its low two.
-export function wild_beats(id, now) {
-  return Math.floor(((now % WILD_BOB_MS) * WILD_BOB_RATE + id * WILD_BOB_ID) / WILD_BOB_MS);
-}
-
-// The jiggle's side, -1 or 1.
-export function wild_jiggle(now) {
-  return Math.floor((now * WILD_JIGGLE_RATE) / 1000) % 2 === 1 ? 1 : -1;
-}
 
 // The calm poses of a Tuikis ('settle' from 3 quiet actions, 'curl' from 6, or its own curl state) only follow an idle state.
 const SETTLE_CALM = 3;
@@ -298,11 +288,8 @@ function eat_pose(pose, sp, now, eating) {
     dig_stay(pose);
     return;
   }
-  if (tdig_eat(pose.tdig) >= 0) {   // a Tuikis scrapes: her eat frame of the show, the grit under it (render/tuikis-dig.mjs), where she dug
-    pose.eat = tdig_eat(pose.tdig);
-    pose.dx = 0;
-    return;
-  }
+  // a Tuikis scrapes: her eat frame of the show, the grit under it (render/tuikis-dig.mjs), where she dug
+  if (tdig_eat(pose.tdig) >= 0) { pose.eat = tdig_eat(pose.tdig); pose.dx = 0; return; }
   pose.eat = eat_frame(pose, pose.eat_at, now);
   if (!eating) pose.dx = 0;   // her kept clip, after her meal (full): no jiggle
   if (lean_of(sp) === null || pose.side === 0) return;

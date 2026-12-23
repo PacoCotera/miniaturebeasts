@@ -82,7 +82,7 @@ function dig_start(game, level, i, rt, ready) {
 export function glow_tick(game, level, i, rt, ready) {
   const place = game_here(game);
   if (place.cr_hab[i] === HAB_NONE) {
-    if (glow_due(game, level, i, rt, ready) === 0 || habit_free(game, i) === 0) return dig_start(game, level, i, rt, ready);   // her dig, if due
+    if (glow_due(game, level, i, rt, ready) === 0 || habit_free(game, i) === 0) return dig_start(game, level, i, rt, ready);
     habit_start(game, level, i, HAB_GLOW);
     return 1;
   }

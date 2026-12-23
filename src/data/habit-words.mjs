@@ -90,7 +90,8 @@ export const WORD_NAME = [
   WORD_NAME_SUN, WORD_NAME_BOUNCE, WORD_NAME_DIG,
 ];
 export const WORD_WANT = [
-  [], WORD_WANT_SLEEP, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, [], WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE,
+  [], WORD_WANT_SLEEP, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, [], WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE,
+  WORD_NOTE_GAVE,
 ];
 // By habit row: where she goes, said as the habit's own place when a note gives it ('' says the plain "where she goes"): the sleep
 // card's own words; the glow's burrow.
