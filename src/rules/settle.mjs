@@ -10,7 +10,8 @@
 // Not here, later: the partner's calm (one tile closer), the words of a settle.
 // Writes only through state/ (game_cr_state, game_cr_calm, game_cr_warm).
 import {
-  ST_GLOW, RT_DUSK, NO_HOLE, SETTLE_NEAR, SETTLE_HOLE_REACH, SETTLE_STAYS_AT, SETTLE_GLOW_AT, WARM_STONE_REACH, WARM_WALK_NEAR, WARM_GLOW_AT, MOMENT_ACT_SETTLE,
+  ST_GLOW, RT_DUSK, NO_HOLE, SETTLE_NEAR, SETTLE_HOLE_REACH, SETTLE_STAYS_AT, SETTLE_GLOW_AT, WARM_STONE_REACH, WARM_WALK_NEAR,
+  WARM_GLOW_AT, MOMENT_ACT_SETTLE,
 } from '../data/creatures.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -65,10 +66,10 @@ function can_burrow(game, level, i, code) {
   return hole_nearest(game, level, i, SETTLE_HOLE_REACH) !== NO_HOLE || round_burrow_near(game, level, i, SETTLE_BURROW_NEAR) === 1 ? 1 : 0;
 }
 
-// Is her gaze still to come today (a Wickle's, data/habit.mjs HAB_GAZE): it is the dusk her gaze may begin in (the clock's dusk before its last BED_LIGHT, as creatures_tick's rt), she is named, her gaze not begun today, no rain, no
-// fog, she not hiding and not stirred. Then she does not settle: the count is not kept and does not hold her, so she goes to her edge and
-// looks up (rules/habit.mjs gaze_due asks this too, so the two cannot differ). Once it has ended or been lost, or the air or the hour
-// forbids it, she settles as any other.
+// Is her gaze still to come today (a Wickle's, data/habit.mjs HAB_GAZE): it is the dusk it may begin in (creatures_tick's rt, not the
+// last BED_LIGHT of it), she is named, her gaze not begun today, no rain, no fog, she not hiding and not stirred. Then she does not
+// settle: the count is not kept and does not hold her, so she goes to her edge and looks up (rules/habit.mjs gaze_due asks this too, so
+// the two cannot differ). Once it has ended or been lost, or the air or the hour forbids it, she settles as any other.
 export function gaze_to_come(game, i) {
   const place = game_here(game);
   const id = place.cr_id[i];

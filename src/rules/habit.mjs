@@ -459,7 +459,7 @@ export function sun_due(game, level, i, rt, world) {
 // does not step from the tell to the last beat, and she is not stirred; then she is one of the day's bonded and closes into her pod
 // that night (rules/night.mjs). A step, a lost sight, a stir or a far stand marks her record (GAZE_BROKEN_BIT): no bond, the gaze plays on.
 
-// Is her gaze due: dusk, she named and idle and standing at her edge, no gaze begun today, no rain, no fog, not stirred (settle.mjs gaze_to_come), and no other scene of the place playing.
+// Is her gaze due: her gaze is still to come (settle.mjs gaze_to_come), she is idle and at her edge, and no other scene of the place plays.
 function gaze_due(game, i, rt) {
   const place = game_here(game);
   if (rt !== RT_DUSK || place.cr_st[i] !== ST_IDLE) return 0;
