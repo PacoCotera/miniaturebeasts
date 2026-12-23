@@ -16,11 +16,13 @@ const live = (call, spot, now) => call && call.spot === spot && now - call.at < 
 
 // The room's residents that have a doing at a feature of this kind (props residents.<i>.does), shown and at home: [{ id, new, awake }].
 // `awake` is 0 for one asleep (she cannot come); `new` is 1 when none of her doings there has a line on her page yet (she is called first).
-export function callersOf(st, residents, kind) {
+// One who is using a feature now is left out like one asleep: she is not offered for another.
+export function callersOf(st, residents, kind, wading = []) {
   const uses = (person) => person.shown !== false && (person.does ?? []).some((does) => does.kind === kind);
+  const busy = (person) => wading.some((one) => String(one.id) === String(person.id));
   return residents.filter(uses).map((person) => {
     const mibi = S.mibiById(st, +person.id);
-    return { id: String(person.id), awake: person.rest === "asleep" ? 0 : 1, new: mibi && unseen(mibi, kind) ? 1 : 0 };
+    return { id: String(person.id), awake: person.rest === "asleep" || busy(person) ? 0 : 1, new: mibi && unseen(mibi, kind) ? 1 : 0 };
   });
 }
 
@@ -36,9 +38,10 @@ export function wordsOf(st, mibi, kind) {
 }
 
 // What she does there already, or the one who is on her way.
+const doingAt = (wading, kind) => (wading ?? []).find((one) => one.kind === kind);
 function hereSaid(st, item, call, wading, now) {
-  const doer = wading && wading.kind === item.kind ? living(st, wading.id) : null;
-  if (doer) return { subject: F.footOf(doer, wading.kind, wading.idx) };
+  const at = doingAt(wading, item.kind), doer = at ? living(st, at.id) : null;
+  if (doer) return { subject: F.footOf(doer, at.kind, at.idx) };
   const coming = live(call, item.spot, now) ? living(st, call.id) : null;
   return coming ? { subject: wordsOf(st, coming, item.kind).coming } : null;
 }
@@ -47,10 +50,14 @@ function whySaid(item, cant) {
   if (!item.callers.length) return { subject: STR.noUse };
   return !item.callers.some((person) => person.awake) || cant === item.spot ? { subject: STR.cant } : null;
 }
-// The one the face says would come.
+// The one the face says would come, when she can: the one place that decides who the line offers and who the check calls.
+function comer(st, item, who) {
+  const awake = who && who.spot === item.spot && item.callers.some((person) => person.id === who.id && person.awake);
+  return awake ? living(st, who.id) : null;
+}
 function whoSaid(st, item, who) {
   if (!who || who.spot !== item.spot) return {};
-  const awake = item.callers.some((person) => person.id === who.id && person.awake), him = awake ? living(st, who.id) : null;
+  const him = comer(st, item, who);
   if (!him) return { subject: STR.cant };
   const words = wordsOf(st, him, item.kind);
   return { ok: words.call, subject: words.likes };
@@ -64,15 +71,13 @@ export function lineFor(line, st, spot, ring) {
   return Object.assign(line, here ?? whySaid(item, ring.cant) ?? whoSaid(st, item, ring.who));
 }
 
-// The one the face named for this feature, when nobody is there or coming already.
-const askable = (state, spot, now) => {
-  const who = state.who;
-  return who && who.spot === spot && who.id && !state.wading && !live(state.call, spot, now) ? who : null;
-};
-// ✓ on the feature: the one the face named is called. Returns the call ({ id, spot, seq, at }) or null.
-export function callOf(host, state, spot) {
-  const now = host.now(), who = askable(state, spot, now);
-  const mibi = who ? living(host.st, who.id) : null, feat = F.featureAt(host.st, host.st.face?.room ?? 0, spot);
+// ✓ on the ringed feature: the one the line offers is called. Refused only when the ringed feature is in use or somebody is on her way to it
+// (the line says so and shows no ✓). `items` = the room's features as the props carry them. Returns the call ({ id, spot, seq, at }) or null.
+// seq comes from state.callSeq, a counter that only goes up (the face ignores a number it had).
+export function callOf(host, state, spot, items) {
+  const now = host.now(), item = items.find((one) => one.spot === spot && one.state === "built");
+  if (!item || doingAt(state.wading, item.kind) || live(state.call, spot, now)) return null;
+  const mibi = comer(host.st, item, state.who), feat = F.featureAt(host.st, host.st.face?.room ?? 0, spot);
   const ready = mibi && feat && F.isDone(feat, now) && F.doingsOf(feat.kind, mibi).length;
-  return ready ? { id: who.id, spot, seq: (state.call?.seq | 0) + 1, at: now } : null;
+  return ready ? { id: String(mibi.id), spot, seq: (state.callSeq | 0) + 1, at: now } : null;
 }

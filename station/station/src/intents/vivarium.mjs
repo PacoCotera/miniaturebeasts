@@ -19,7 +19,7 @@ import { callOf } from "../call.mjs";
 
 export const newViv = () => ({ care: null, f: null, prev: null, view: "wall", page: 0, last: null, pin: null, sort: "room", filter: "all",
   pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0, pair: null, fromWall: false, feat: null,
-  call: null, who: null, cant: null });
+  call: null, who: null, cant: null, callSeq: 0, wading: [] });
 const viv = (h) => { const v = h.ui.viv; for (const [k, d] of Object.entries(newViv())) if (!(k in v)) v[k] = d; return v; };
 const Sg = (h) => h.specs.vivarium.strings;
 // the land's name stands where a line says your land
@@ -27,7 +27,7 @@ const say = (h, lines, vals = {}) => h.say(landWord(h.st, (Array.isArray(lines) 
 // the field as the props builder sees it now
 export const build = (h) => { const v = viv(h); if (h.vivBuild) return h.vivBuild();
   const m = { st: h.st, sv: h.sv, settings: h.settings, docked: S.docked(h.st), light: h.light ? h.light() : "day", focus: v.f,
-    feat: v.feat, call: v.call, who: v.who, cant: v.cant, now: h.now ? h.now() : Date.now() };
+    feat: v.feat, wading: v.wading, call: v.call, who: v.who, cant: v.cant, now: h.now ? h.now() : Date.now() };
   return v.view === "wall" ? wallBuild({ ...m, last: v.last ?? h.ui.hab.id, sort: v.sort, filter: v.filter, pick: v.pick, row0: v.row0, first: v.first, nudge: v.nudge, move: v.move, moveFirst: v.moveFirst, pair: v.pair }, h.specs.vivarium, h.specs.frame, h.specs.home, h.specs.pods)
     : vivariumBuild({ ...m, seen: h.ui.hab.id, last: v.last, view: "room", page: v.page }, h.specs.vivarium, h.specs.frame, h.specs.home, h.specs.pods); };
 const motion = (h) => (h.motion ? h.motion() : true);
@@ -233,12 +233,13 @@ export function wade(host, id, on, doing = {}) {
   const state = viv(host), mibi = S.mibiById(host.st, +id);
   if (!mibi) return;
   if (!on) {
-    const was = String(state.wading?.id) === String(id) ? state.wading : null;
-    if (was) { state.wading = null; state.call = null; offerCare(host, state, mibi, was.kind); }
+    const was = state.wading.find((one) => one.id === String(id));
+    if (was) { state.wading = state.wading.filter((one) => one !== was); offerCare(host, state, mibi, was.kind); }
     return;
   }
   const kind = doing.kind ?? "pool", idx = doing.idx | 0;
-  state.wading = { id: String(id), kind, idx };
+  state.wading = [...state.wading.filter((one) => one.id !== String(id)), { id: String(id), kind, idx }];
+  if (state.call && state.call.id === String(id)) state.call = null;   // she has arrived: the call is answered
   const seen = F.seeAtFeature(host.st, mibi, kind, idx, host.now());
   if (seen.ok) { host.say(seen.msg); host.save(); }
 }
@@ -277,7 +278,7 @@ export function intent(h, target, verb, first = false) {
   if (target === "room.new") { if (S.roomPrice(h.st, h.settings) !== null) openPanel(h, "vivarium", "addRoom"); return; }   // the panel opens short of Energy too, its Add card dimmed
   if (/^plate\./.test(target ?? "")) { plateDo(h, target, null, first); return; }
   const ringed = /^feature\.(\d+)$/.exec(target ?? "");   // a first tap only rings the feature; ✓ (or the next tap) calls her over
-  if (ringed) { if (!first) v.call = callOf(h, v, +ringed[1]) ?? v.call; v.cant = null; return; }
+  if (ringed) { if (!first) { const call = callOf(h, v, +ringed[1], build(h).props.regions.room.features.items); if (call) { v.call = call; v.callSeq = call.seq; } } v.cant = null; return; }
   if (stayWith(h, target)) return;
   const m = S.mibiById(h.st, idOf(target)); if (m) { const held = pickHeld(h.st, h.sv, m, h.settings, Sg(h), S.docked(h.st)); if (held) heldSay(h, held, m); else { h.ui.hab.id = m.id; h.ui.hab.f = "resident"; v.last = m.id; openPage(h, m, 0, "vivarium"); } }   // ✓ on a mibi in the room: look closer, her page (station step 2); ← comes back to the room with the ring on her. Take along, Tuck away, Breed and Return stay on the list's card (the green key)
 }

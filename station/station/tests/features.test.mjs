@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { setFrames } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
 import * as F from "../src/features.mjs";
+import { callOf, callersOf, lineFor } from "../src/call.mjs";
 S.useNameList("en-short-1");
 
 const here = path.dirname(fileURLToPath(import.meta.url)), fdir = path.resolve(here, "../../species/frames/language");
@@ -244,4 +245,21 @@ test("a room with every kind it offers built has nothing to add: Reeds with pool
   assert.match(F.SPEC.strings.all, /has all its features/);
   const full = world(); full.features = [0, 1, 2].map((spot) => ({ room: REEDS, spot, kind: "pool", start: T0, minutes: 3 }));
   assert.equal(F.roomClosed(full, REEDS), "full", "full comes first");
+});
+test("a call: a second call has a higher number than the first, and one in the pool is not offered for the reed bed, so the line and the check name the same mibi", () => {
+  const st = world(); st.face = { room: REEDS };
+  st.features = [{ room: REEDS, spot: 0, kind: "pool", start: T0 - 1e6, minutes: 3 }, { room: REEDS, spot: 1, kind: "reedbed", start: T0 - 1e6, minutes: 15 }];
+  const [a, b] = st.mibis, host = { st, now: () => T0 }, residents = st.mibis.map((m) => ({ id: String(m.id), does: [{ kind: "pool" }, { kind: "reedbed" }] }));
+  const items = (wading) => [{ spot: 0, kind: "pool", state: "built", callers: callersOf(st, residents, "pool", wading) }, { spot: 1, kind: "reedbed", state: "built", callers: callersOf(st, residents, "reedbed", wading) }];
+  // 1: the number comes from the counter, which a finished call does not reset
+  const state = { who: { spot: 0, id: String(a.id) }, call: null, wading: [], callSeq: 0 };
+  const first = callOf(host, state, 0, items([])); assert.equal(first.seq, 1); state.callSeq = first.seq; state.call = null;   // she came, did it and left
+  assert.equal(callOf(host, state, 0, items([])).seq, 2, "the second call is a new number");
+  // 2: a is in the pool; the reed bed offers b, and the check calls b; the pool itself is refused while she is in it
+  state.wading = [{ id: String(a.id), kind: "pool", idx: 0 }]; state.who = { spot: 1, id: String(b.id) };
+  const ring = (spot) => ({ items: items(state.wading), call: state.call, who: state.who, cant: null, wading: state.wading, now: T0 });
+  assert.equal(callOf(host, state, 1, items(state.wading)).id, String(b.id)); assert.match(lineFor({}, st, 1, ring(1)).ok, new RegExp(b.name));
+  state.who = { spot: 1, id: String(a.id) };
+  assert.equal(callOf(host, state, 1, items(state.wading)), null, "the one in the pool is not called"); assert.equal(lineFor({}, st, 1, ring(1)).ok, undefined, "and the line shows no check");
+  state.who = { spot: 0, id: String(b.id) }; assert.equal(callOf(host, state, 0, items(state.wading)), null, "the pool in use is refused"); assert.equal(lineFor({}, st, 0, ring(0)).ok, undefined);
 });
