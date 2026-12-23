@@ -28,7 +28,7 @@
     "S20": {
       "habit": "coin-ruffle", "pose": "coin-ruffle", "what": "airing her scales", "look": "her coat", "chapter": "coat",
       "sample": "a shed scale", "the": "the scale", "glyph": "sample-tuft-24",
-      "line": "A shed scale from {Name}, left {where} while she aired her scales"
+      "line": "A shed scale from {Name}, left {where} while she aired her coat"
     },
     "S07": { "habit": "plant", "pose": "plant", "what": "planting herself", "look": "her coat", "chapter": "coat", "sample": "a lock of plush", "the": "the lock", "line": "A lock of plush from {Name}, left where she planted herself {where}", "glyph": "sample-lock-24" }
   },
