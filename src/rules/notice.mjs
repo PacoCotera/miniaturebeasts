@@ -82,8 +82,8 @@ export function notice_dew(game, level, i, rt, world) {
   return dew_act(game, level, i, rt, world);
 }
 
-// The action of a Rupar's slats to the sun (habit.mjs sun_tick): at midday, lying at her sunning spot in clear air, idle, once a day. While it
-// plays his step, his Call and a strike still reach her: a fright, or rain or fog coming, takes her out of it and it is lost.
+// The action of a Rupar's slats to the sun (habit.mjs sun_tick): at midday, lying at her sunning spot in clear air, idle, once a day.
+// While it plays his step, his Call and a strike still reach her: a fright, or rain or fog coming, takes her out of it and it is lost.
 // Returns 1 when her action is taken.
 export function notice_sun(game, level, i, rt, world) {
   const place = game_here(game);
