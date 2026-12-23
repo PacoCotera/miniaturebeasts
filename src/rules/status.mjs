@@ -264,7 +264,7 @@ export function status_clock(out, game) {
 // label again for other things), or -1.
 function check_fill(out, game, lv, world) {
   out.check = finds_action(game, lv, world);
-  const creature = check_label_slot();
+  const creature = check_of_creature(out.check) === 1 ? check_label_slot() : -1;   // another check leaves the slot as it last was
   out.check_a = idle_way(out.check);
   if (out.check === CHECK_READ_MARK) {   // the Data the read would add, for the label's context forms
     front_find(game, lv, faced);
@@ -371,7 +371,7 @@ export function status_fill(out, game, lv, world = null) {
   // the one place this reads `known`: spName :1090
   out.wild = at >= 0 && !dock_known_has(game.dock, game_here(game).cr_sp[at]) ? her : -1;
   out.her = her;
-  out.tag = tag_screen(game, lv, her);
+  out.tag = tag_screen(game, lv, her, creature);
   wild_line_fill(out.wl, game, lv, her);
   teach_fill(out, game, lv);
 }

@@ -77,18 +77,29 @@ function playing_or_asleep(game, place, i) {
   return place.cr_hab[i] !== HAB_NONE || habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1;
 }
 
-// A creature that keeps a routine, in view and at ease, playing a habit or asleep, on a tile he sees and on the screen: the first, or -1.
-// Whatever he holds, no cave.
-function her_playing(game, lv) {
+// How early creature `i` comes among those in view who play or sleep: one who plays a habit before any who sleeps; among those who play,
+// the one whose tell was shown (game.told) first; then the one he follows.
+function playing_rank(game, place, i) {
+  const plays = place.cr_hab[i] !== HAB_NONE;
+  const told = plays && game.told.has(place.cr_id[i]);
+  return (plays ? 4 : 0) + (told ? 2 : 0) + (place.cr_id[i] === game.her.follow ? 1 : 0);
+}
+
+// A creature that keeps a routine, in view and at ease, playing a habit or asleep, on a tile he sees and on the screen, or -1: the first
+// by playing_rank, the nearest of equal ones. Whatever he holds, no cave.
+export function her_playing(game, lv) {
   const place = game_here(game);
   if (lv.ground === GROUND_CAVE) return -1;
-  let first = -1;
+  let best = -1;
+  let best_rank = -1;
+  let best_distance = 0;
   for (let i = 0; i < place.cr_n; i++) {
     if (playing_in_view(game, lv, place, i) === 0) continue;
-    if (place.cr_id[i] === game.her.follow) return i;   // the one he follows (note_take makes the noted one that) comes before the others
-    if (first < 0) first = i;
+    const rank = playing_rank(game, place, i);
+    const distance = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y);
+    if (rank > best_rank || (rank === best_rank && distance < best_distance)) { best = i; best_rank = rank; best_distance = distance; }
   }
-  return first;
+  return best;
 }
 
 // Creature `i` keeps a routine, is in view and at ease, plays a habit or sleeps, on a tile he sees and on the screen.
@@ -101,7 +112,7 @@ function playing_in_view(game, lv, place, i) {
 // check button from any other creature in front of him: its press makes her note.
 function her_followed_playing(game, lv) {
   const place = game_here(game);
-  const i = her_playing(game, lv);   // the one he follows comes first among those that play
+  const i = her_playing(game, lv);
   return i >= 0 && place.cr_id[i] === game.her.follow && place.cr_hab[i] !== HAB_NONE ? i : -1;
 }
 

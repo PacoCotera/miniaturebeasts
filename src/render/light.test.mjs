@@ -61,7 +61,9 @@ test('the levels pick the tables: nothing by day, the night\'s and the dusk\'s o
   assert.equal(L.ground, loaded.tables.night);
   assert.equal(L.crown, loaded.tables.crown);
   assert.equal(L.lamp, 1);
-  for (let c = 1; c < 256; c++) assert.equal(L.veil[c], loaded.tables.dark[loaded.tables.night[c]]);
+  const water = [122, 112, 108, 134, 144];   // out of his sight the water has art's own answers (data/day.mjs)
+  for (let c = 1; c < 256; c++) if (!water.includes(c)) assert.equal(L.veil[c], loaded.tables.dark[loaded.tables.night[c]]);
+  assert.deepEqual(water.map((c) => L.veil[c]), [250, 48, 48, 158, 151]);
   assert.equal(loaded.tables.night[0], 0);
   assert.equal(loaded.tables.dusk[0], 0);
 });
@@ -117,6 +119,7 @@ test('out of his sight the stony ground keeps its warmth by day: its steps in th
   }
   light_set(L, LEVEL_DUSK, PART_DUSK);
   assert.equal(L.veil[207], dark[loaded.tables.dusk[207]]);
+  assert.deepEqual([122, 112, 108, 134, 144].map((c) => L.veil[c]), [25, 250, 249, 108, 191]);
   light_set(L, LEVEL_NIGHT, PART_NIGHT);
   assert.equal(L.veil[207], dark[loaded.tables.night[207]]);
 });
