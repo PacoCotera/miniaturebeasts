@@ -23,7 +23,7 @@ import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { weather_rain, weather_in_bank } from '../state/weather.mjs';
 import { cheb } from './cheb.mjs';
 import { habit_asleep } from './habit.mjs';
-import { creatures_rt_part } from './creatures.mjs';
+import { creatures_rt_part } from './habit.mjs';
 import { round_bush } from './round.mjs';
 import { hold_mat_add, hold_keepsake_add } from './hold.mjs';
 import { book_note, book_note_detail, book_near, book_find } from './book.mjs';

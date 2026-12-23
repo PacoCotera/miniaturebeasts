@@ -41,6 +41,7 @@ import { notice_world_new, notice_world, notice_tick, notice_heard, notice_dew }
 import { hide_tick } from './dive.mjs';
 import { stir_step } from './stir.mjs';
 import { wild_curled } from './wild-curled.mjs';
+import { creatures_rt_part, places_walking } from './habit.mjs';
 import { beat_try, beat_ask_new } from './beat.mjs';
 import { calm_world } from './calm.mjs';
 import { seek_start } from './seek.mjs';
@@ -71,26 +72,6 @@ const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, turned: 0, strike: -1, reach:
 // What is said of each event, by EASE_EV_*; a heard step may instead be the stay's.
 const SAY_OF_EVENT = [0, EASE_SAY_HEARD, EASE_SAY_GONE, EASE_SAY_SETTLED, EASE_SAY_STIRRED];
 const WORLD = notice_world_new();   // what the action was, as the creatures meet it: made once a tick
-
-// The routine part of day for the clock's part: the dusk's last BED_LIGHT light is a part of its own when `late_dusk` is asked for (the
-// reference's routinePart; its placement at arrival reads the clock's part).
-export function creatures_rt_part(spent, late_dusk) {
-  const part = day_part(spent);
-  if (part === PART_DAWN) return RT_DAWN;
-  if (part === PART_MORNING) return RT_MORNING;
-  if (part === PART_MIDDAY) return RT_MIDDAY;
-  if (part === PART_AFTERNOON) return RT_AFTERNOON;
-  if (part === PART_DUSK) return late_dusk && spent >= DAY_LIGHT - PART_LEN[DAY_PART_N - 1] - BED_LIGHT ? RT_DUSK2 : RT_DUSK;
-  return RT_NIGHT;
-}
-
-// Whether she rests where she stands at night: idle, no habit playing, not hidden or gone (a wild Loika or Untuva then shows curled).
-export function creature_rests_at_night(game, i) {
-  const pl = game_here(game);
-  const idle = pl.cr_st[i] === ST_IDLE && pl.cr_hab[i] === HAB_NONE && pl.cr_hide[i] === 0 && pl.cr_gone[i] === 0;
-  if (places_walking(game, i) === 1) return 0;   // on her way to her place she walks, and lies down there
-  return idle && creatures_rt_part(game.spent, 0) === RT_NIGHT ? 1 : 0;
-}
 
 function doings_of(game, i, doings) {
   const pl = game_here(game);
@@ -344,14 +325,6 @@ function round_walk(game, level, i, slot) {
   const x = stand % level.grid.width;
   path_step_toward(game, level, i, ((stand / level.grid.width) | 0) * TILE_KEY + x, 1);
   if (x !== place.cr_x[i]) game_cr_face(game, i, Math.sign(x - place.cr_x[i]));
-}
-
-// Is a Tuikis that keeps places on her way to the tile she is bound for (not there yet).
-function places_walking(game, i) {
-  const place = game_here(game);
-  const target = place.cr_go_tile[i];
-  if (round_places_open(game, i) === 0 || place.cr_go_part[i] < 0 || target < 0) return 0;
-  return place.cr_x[i] !== target % TILE_KEY || place.cr_y[i] !== ((target / TILE_KEY) | 0) ? 1 : 0;
 }
 
 // Has creature i set out for her new part of day: a Rupar goes to the place of a new part a little into it (round_set_out, her own moment

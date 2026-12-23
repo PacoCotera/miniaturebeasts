@@ -15,9 +15,12 @@ import {
   WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, habit_kind, GLOW_DAY_BIT,
 } from '../data/habit.mjs';
 import {
+  RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT, BED_LIGHT,
   SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, ST_IDLE, ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH, MOMENT_ACT_EAT,
 } from '../data/creatures.mjs';
-import { PART_DUSK, PART_NIGHT } from '../data/day.mjs';
+import {
+  PART_DUSK, PART_NIGHT, DAY_LIGHT, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, DAY_PART_N,
+} from '../data/day.mjs';
 import { SP_PEPLOS, SP_TUIKIS } from '../data/species.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { RAIN_OFF } from '../data/weather.mjs';
@@ -32,6 +35,7 @@ import {
 import { moment_acts_of } from '../state/moment.mjs';
 import { weather_off, weather_rain, weather_rain_ends_in } from '../state/weather.mjs';
 import { cheb } from './cheb.mjs';
+import { round_places_open } from './round.mjs';
 import { moment_award } from './moment.mjs';
 import { settle_stays } from './settle.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
@@ -345,4 +349,32 @@ export function dew_act(game, lv, i, rt, world) {
   const has = habit_play(game, lv, i);
   if (last) moment_award(game, i, MOMENT_ACT_EAT);   // her drink of the day
   return has;
+}
+
+// The routine part of day for the clock's part: the dusk's last BED_LIGHT light is a part of its own when `late_dusk` is asked for (the
+// reference's routinePart; its placement at arrival reads the clock's part).
+export function creatures_rt_part(spent, late_dusk) {
+  const part = day_part(spent);
+  if (part === PART_DAWN) return RT_DAWN;
+  if (part === PART_MORNING) return RT_MORNING;
+  if (part === PART_MIDDAY) return RT_MIDDAY;
+  if (part === PART_AFTERNOON) return RT_AFTERNOON;
+  if (part === PART_DUSK) return late_dusk && spent >= DAY_LIGHT - PART_LEN[DAY_PART_N - 1] - BED_LIGHT ? RT_DUSK2 : RT_DUSK;
+  return RT_NIGHT;
+}
+
+// Is a Tuikis that keeps places on her way to the tile she is bound for (not there yet).
+export function places_walking(game, i) {
+  const place = game_here(game);
+  const target = place.cr_go_tile[i];
+  if (round_places_open(game, i) === 0 || place.cr_go_part[i] < 0 || target < 0) return 0;
+  return place.cr_x[i] !== target % TILE_KEY || place.cr_y[i] !== ((target / TILE_KEY) | 0) ? 1 : 0;
+}
+
+// Whether she rests where she stands at night: idle, no habit playing, not hidden or gone (a wild Loika or Untuva then shows curled).
+export function creature_rests_at_night(game, i) {
+  const pl = game_here(game);
+  const idle = pl.cr_st[i] === ST_IDLE && pl.cr_hab[i] === HAB_NONE && pl.cr_hide[i] === 0 && pl.cr_gone[i] === 0;
+  if (places_walking(game, i) === 1) return 0;   // on her way to her place she walks, and lies down there
+  return idle && creatures_rt_part(game.spent, 0) === RT_NIGHT ? 1 : 0;
 }

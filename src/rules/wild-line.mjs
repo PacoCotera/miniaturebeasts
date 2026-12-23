@@ -17,7 +17,7 @@ import { grid_holds } from '../state/grid.mjs';
 import { level_walks } from '../state/level.mjs';
 import { ease_env_fill, ease_heard, ease_carry, ease_part, ease_stay_left, ease_ear_new, ease_ear_of } from './ease.mjs';
 import { habit_asleep, habit_want } from './habit.mjs';
-import { creatures_rt_part } from './creatures.mjs';
+import { creatures_rt_part } from './habit.mjs';
 import { creature_of } from './night.mjs';
 import { front_new, front_at, FRONT_NONE } from './front.mjs';
 import { diet_code } from './diet.mjs';

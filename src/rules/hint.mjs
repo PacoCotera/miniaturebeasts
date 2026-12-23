@@ -6,7 +6,7 @@ import { HINT_NONE, HINT_BED, HINT_OF_SITE } from '../data/diet.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, RT_DUSK2, RT_MORNING } from '../data/creatures.mjs';
 import { game_here } from '../state/game.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
-import { creatures_rt_part } from './creatures.mjs';
+import { creatures_rt_part } from './habit.mjs';
 import { round_hint } from './round.mjs';
 import { glow_hint } from './glow.mjs';
 import { night_fed_of } from '../state/night.mjs';

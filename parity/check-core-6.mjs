@@ -9,7 +9,7 @@ import { feed_name_sight } from '../src/rules/feed.mjs';
 import { night_asleep } from '../src/rules/night.mjs';
 import { night_fed_of, night_is_routine } from '../src/state/night.mjs';
 import { RT_AFTERNOON, RT_DUSK } from '../src/data/creatures.mjs';
-import { creatures_rt_part } from '../src/rules/creatures.mjs';
+import { creatures_rt_part } from '../src/rules/habit.mjs';
 import { status_new, status_fill } from '../src/rules/status.mjs';
 import { lines_message } from '../src/ui/lines.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';

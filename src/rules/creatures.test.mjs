@@ -7,7 +7,8 @@ import { dice_draw_isisi, dice_draw_isis, dice_draw_isii, dice_draw_isiis, dice_
 import { doings_new, haunts_doings, haunts_on, haunts_slot, haunts_apart } from './haunts.mjs';
 import { sites_walkable } from './sites.mjs';
 import { stand_loika_out as creatures_stand_at } from './stand.mjs';
-import { creatures_tick, creatures_rt_part } from './creatures.mjs';
+import { creatures_tick } from './creatures.mjs';
+import { creatures_rt_part } from './habit.mjs';
 import { spawn_enter, spawn_arrive } from './spawn.mjs';
 import { walk_press } from './walk.mjs';
 import { walk_block_creature } from '../ui/walk-lines.mjs';

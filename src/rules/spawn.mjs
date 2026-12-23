@@ -30,7 +30,7 @@ import { stand_on, stand_ground, stand_haunt_free } from './stand.mjs';
 import { night_asleep } from './night.mjs';
 import { round_has_places, round_places_stand, round_place_of } from './round.mjs';
 import { night_fed_of } from '../state/night.mjs';
-import { creatures_rt_part } from './creatures.mjs';
+import { creatures_rt_part } from './habit.mjs';
 
 const NO_AREA = -1;
 const TRIES = 200;                 // draws for one tile before the search gives up (the reference's freeSpot)

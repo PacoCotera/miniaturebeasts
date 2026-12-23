@@ -6,8 +6,7 @@
 import { SP_LOIKA, SP_AZKON, SP_UNTUVA, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
 import { moment_napping } from './moment.mjs';
 import { game_here } from '../state/game.mjs';
-import { habit_asleep } from './habit.mjs';
-import { creatures_rt_part, creature_rests_at_night } from './creatures.mjs';
+import { habit_asleep, creatures_rt_part, creature_rests_at_night } from './habit.mjs';
 
 // the kinds that have curled frames
 const CURLERS = [SP_LOIKA, SP_UNTUVA, SP_AZKON, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO];
