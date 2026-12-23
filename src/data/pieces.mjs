@@ -66,7 +66,7 @@ export const PIECES_ENTRY_WAY_UP_NIGHT = 34;
 export const PIECES_ENTRIES = 35;
 
 // The open way up's own steps by light (pairs: the day picture's palette number, the number it takes before the light's table is laid over
-// the ground), art's signed list of 2026-12-22 (pixel desk way-up-1): the afternoon's and the dusk's greys, and in rain the wet earth of
+// the ground), art's signed list of 2026-12-22: the afternoon's and the dusk's greys, and in rain the wet earth of
 // the way and the stone's own green. At night the way has a picture of its own.
 export const WAY_UP_AFTERNOON = [116, 65, 50, 147, 150, 147];
 export const WAY_UP_DUSK = [50, 151];
