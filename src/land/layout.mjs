@@ -2,7 +2,7 @@
 // for the grid and its fits). Pure: no page state.
 // land_layout(place, ir, rules, o)   the layout of one place: place is the baked place (26 x 30 with its apron), ir the IR as land_ir_read
 // gives it, rules the tile tables (land_layout_rules),
-// o = { key, cell, land (the region's land kind of the cell), spawns (the region's spawn cells), gate, deep (the region's cells), seed,
+// o = { key, cell, land (the region's land kind of the cell), spawns (the region's spawn cells), gate, deep (the region's cells), seed, cliffs (a land of the fells),
 // shut (four bits: N 1, S 2, W 4, E 8) }.
 //   land_grid(lay)                     the keys of the place file's `grid` but `raised`, as plain data.
 //   land_fits(place, ir, rules, o)     the fits for every set of shut sides that has a way in: { by, list } (docs/layout-fit.md).
@@ -13,6 +13,7 @@ import { tiles_all } from './layout-tiles.mjs';
 import { reach_openings, reach_spawn, reach_comps, reach_ground, reach_sides, reach_ring, reach_live } from './layout-reach.mjs';
 import { spots_finds, spots_first_bush, spots_specials, spots_cups, spots_strikes, spots_decals } from './layout-spots.mjs';
 import { slab_place } from './layout-slab.mjs';
+import { spots_cliff_bushes } from './layout-cliff-bushes.mjs';
 
 // The tile tables the layout reads: sprites (the tile set's, as read), tile_of (the tile kind of a terrain byte, GRASS where the terrain
 // table names none) and cliff (the terrain byte of the cliff, -1 when there is none).
@@ -137,6 +138,7 @@ export function land_layout(place, ir, rules, o) {
   slab_place(c);
   spots_cups(c);
   spots_strikes(c);
+  spots_cliff_bushes(c);
   spots_decals(c);
   return lay_out(c);
 }
