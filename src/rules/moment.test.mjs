@@ -13,6 +13,7 @@ import { NOTE_PRI_PLAIN } from '../data/day.mjs';
 import { CAP, MAT_D, IDK_MEAL } from '../data/hold.mjs';
 import { hold_set_mat } from '../state/hold.mjs';
 import { dock_known_add } from '../state/dock.mjs';
+import { night_fed_of } from '../state/night.mjs';
 
 const UNTUVA = 2;
 const AZKON = 6;   // her moment is a meal too (parity/bake-species.mjs)
@@ -132,3 +133,21 @@ test('a napper is not finished by moment_finish: she naps NAP_T actions, then he
   assert.equal(moment_nap_act(play.g, play.lv, play.i), 0, 'awake');
 });
 }
+
+test('a Tuikis that settles later in a place still settles: no Data, a settled line, and a named one bonds', () => {
+  const TUIKIS = 1;
+  const play = listed(TUIKIS);
+  const second = wild(play, { id: 41, sp: TUIKIS, x: 8, y: 4 });
+  play.g.roster.count = 2;
+  play.g.roster.id[1] = 41;
+  play.g.night.name_no[41] = 1;
+  play.g.night.named[41] = 1;
+  moment_award(play.g, play.i, MOMENT_ACT_SETTLE);
+  play.pl.cr_taken = 1 << TUIKIS;
+  const data = play.g.hold.mat[MAT_D];
+  assert.equal(data > 0, true, 'the first of the place pays');
+  moment_award(play.g, second, MOMENT_ACT_SETTLE);
+  assert.equal(play.g.hold.mat[MAT_D], data, 'the second pays no Data');
+  assert.equal(play.g.note_b[play.g.note_n - 1] & 1, 0, 'its line says it paid none');
+  assert.equal(night_fed_of(play.g.night, 41), 1, 'a named one bonds');
+});
