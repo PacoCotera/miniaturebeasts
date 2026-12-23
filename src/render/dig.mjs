@@ -25,16 +25,14 @@ const WAY_PULL = 12;                // the pixels whoever is on the cut's rock r
 // The digger on show, in the clock's numbers: her creature number (-1 for none) and the last stage the rules showed (0 to 3) in `show`;
 // when
 // (ms) her digs began and the place and tile she dug on (the cell, then the row and the column) in `clock`.
-// SHOWN is the stage on show now (0 to 3) and SITE_X, SITE_Y the bank she digs (left column, lip row).
+// SHOWN is the stage on show now (0 to 3).
 const show = new Int8Array([-1, 0, 0]);
-const clock = new Int32Array(4);
+const clock = new Int32Array(2);
 const WHO = 0;
 const WANT = 1;
 const SHOWN = 2;
 const BEGAN = 0;
 const AT = 1;
-const SITE_X = 2;
-const SITE_Y = 3;
 
 function dig_begin(game, i, now) {
   const pl = game_here(game);
@@ -42,9 +40,6 @@ function dig_begin(game, i, now) {
   show[WANT] = 0;
   clock[BEGAN] = now;
   clock[AT] = (game.cell * PLACE_MAX_H + pl.cr_y[i]) * PLACE_MAX_W + pl.cr_x[i];
-  const lv = game.world !== null && game.slot >= 0 ? game.world.lv[game.slot] : null;
-  clock[SITE_X] = lv ? lv.bank_x : -1;
-  clock[SITE_Y] = lv ? lv.bank_y : -1;
 }
 
 const leave = () => { show[WHO] = -1; return -1; };
@@ -178,10 +173,14 @@ function rain_table(storm) {
   return own;
 }
 
+// The level that says which bank a Rupar began her habit at last (state/level.mjs bank_x, bank_y).
+const NO_BANK = { bank_x: -1, bank_y: -1 };
+const bank_lv = (game) => (game.world !== null && game.slot >= 0 && game.world.lv[game.slot]) || NO_BANK;
+
 // A way is shown whole, but while her digs show at its bank it is the stage she has dug to: 0 nothing, 1 and 2 the foot's third and two
 // thirds (RAMP_WHOLE: all). Nobody digs there when the page shows none.
-function ramp_stage(left, lip) {
-  return show[WHO] >= 0 && clock[SITE_X] === left && clock[SITE_Y] === lip ? show[SHOWN] : RAMP_WHOLE;
+function ramp_stage(lv, left, lip) {
+  return show[WHO] >= 0 && lv.bank_x === left && lv.bank_y === lip ? show[SHOWN] : RAMP_WHOLE;
 }
 
 // Is the cut of the way at `at` in sight (`seen` says it of a tile of the picture).
@@ -191,7 +190,7 @@ const way_piece = (sc) => (sc.pieces_art === null || sc.pieces_art === undefined
 
 function ramp_put(port, art, sc, seen, at) {
   const piece = way_piece(sc);
-  const stage = ramp_stage(at.x, at.y);
+  const stage = ramp_stage(bank_lv(sc.game), at.x, at.y);
   if (stage <= 0 || ramp_seen(sc, seen, at) === 0) return;
   const taken = wl_sprite_table(sc.wl, at.x + APRON, at.y + 1 + APRON, port.x, cut_table(art, piece, sc.light));
   const lut = taken === sc.wl.storm ? rain_table(taken) : taken;
@@ -216,8 +215,9 @@ export function ways_draw(port, art, sc, seen) {
   for (let i = 0; i < dug.count; i++) {
     if (dug.kind[i] === DUG_WAY && dug.cell[i] === sc.game.cell) ramp_put(port, art, sc, seen, spot_of(dug.x[i], dug.y[i]));
   }
-  if (digging_here(sc) === 1 && dug_at(dug, DUG_WAY, sc.game.cell, clock[SITE_X], clock[SITE_Y]) < 0) {
-    ramp_put(port, art, sc, seen, spot_of(clock[SITE_X], clock[SITE_Y]));
+  const lv = bank_lv(sc.game);
+  if (digging_here(sc) === 1 && dug_at(dug, DUG_WAY, sc.game.cell, lv.bank_x, lv.bank_y) < 0) {
+    ramp_put(port, art, sc, seen, spot_of(lv.bank_x, lv.bank_y));
   }
 }
 
