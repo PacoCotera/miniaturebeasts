@@ -485,7 +485,7 @@
    "foot": "Hold ✓ for 3 seconds. Back changes nothing.",
    "whenToday": "today at {time}",
    "whenDay": "{day} at {time}",
-   "failed": "That did not work. Nothing has changed.",
+   "failed": "That did not work. Nothing has changed. Hold to try again.",
    "new": {
     "title": "A new Companion",
     "told": "It can take the place of your lost one.",
