@@ -40,7 +40,8 @@ function shadow_of(pack) {
   return pic;
 }
 
-// bytes: the file. Returns { err, art }. art.small and art.small_b are bodies { plain, charged, warm, still }, art.tall is one with no still; art.shadow (with its blend tables), art.cup_full, art.cup_empty, art.mark_read,
+// bytes: the file. Returns { err, art }. art.small and art.small_b are bodies { plain, charged, warm, still }, art.tall is one with no
+// still; art.shadow (with its blend tables), art.cup_full, art.cup_empty, art.mark_read,
 // art.mark_unread (a pair), art.shard, art.tuft, art.cassette, art.cassette_rare, art.paws (her prints: fresh, older, faint) and
 // art.dug_way (the Rupar's dug way through a step face), art.way_up and art.way_up_night (an open way up in a wall) and art.grass_clump
 // (over a Wickle who keeps still in tall grass).

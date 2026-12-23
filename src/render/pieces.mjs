@@ -163,7 +163,8 @@ function shadow_lay(port, shadow, x, y, lut) {
 export function piece_draw(port, art, sc, feature_i) {
   const at = { x: (sc.lv.feat_x[feature_i] + APRON) * TILE + PIECE_BOX_DX, y: (sc.lv.feat_y[feature_i] + APRON) * TILE + PIECE_BOX_DY };
   if (sc.lv.feat_kind[feature_i] === FEAT_CUP) {
-    pic_draw(port, at, cup_full(sc.lv, game_here(sc.game).piece, feature_i) ? art.cup_full : art.cup_empty, piece_lit(sc, port, feature_i, sc.light.art));
+    const cup = cup_full(sc.lv, game_here(sc.game).piece, feature_i) ? art.cup_full : art.cup_empty;
+    pic_draw(port, at, cup, piece_lit(sc, port, feature_i, sc.light.art));
     return;
   }
   const lut = piece_lit(sc, port, feature_i, sc.light.prop);
