@@ -1181,6 +1181,13 @@ static int feat_ground(int spot, int *cx, int *foot, int *w, int pr[4], char *na
     return 1; }
   return 0;
 }
+/* the ring round a built feature's foot, from its own numbers: as wide as its foot (features.json pieces.<piece>.<size>.w) and 10 px, a third of that high, its front edge on the foot row; out = centre x, centre y, width, height */
+static void feat_ring(int cx, int foot, int w, int out[4]) {
+  int gx = v_sk("vivarium", "regions.window.rect", 0), gy = v_sk("vivarium", "regions.window.rect", 1), gw = v_sk("vivarium", "regions.window.rect", 2), gh = v_sk("vivarium", "regions.window.rect", 3);
+  out[2] = w + 10; out[3] = out[2] / 3; out[0] = cx; out[1] = foot - out[3] / 2;
+  if (out[2] <= gw) { if (out[0] - out[2] / 2 < gx) out[0] = gx + out[2] / 2; if (out[0] + out[2] - out[2] / 2 > gx + gw) out[0] = gx + gw - (out[2] - out[2] / 2); }   /* all of it inside the room picture */
+  if (out[1] - out[3] / 2 < gy) out[1] = gy + out[3] / 2; if (out[1] - out[3] / 2 + out[3] > gy + gh) out[1] = gy + gh - out[3] + out[3] / 2;
+}
 /* a resident or a still by id: its foot width, ground point, level and behaviours (who a call would bring); 0 when none is shown awake */
 static int call_rec(const char *id, int *w, int *x, int *feet, int *lv, const fb_t **fb, const void **self) {
   for (int k = 0; k < g_nm; k++) if (g_m[k].sh && !strcmp(g_m[k].id, id)) { const mv_t *m = &g_m[k];
@@ -1298,7 +1305,8 @@ static void glass_group(const char *cur) {
   count += nd;
   int fcx = 0, fft = 0, fw = 0, fpr[4]; char fpic[96] = "";
   int fr_ok = g_viv && !strncmp(cur, "feature.", 8) && feat_ground(atoi(cur + 8), &fcx, &fft, &fw, fpr, NULL, 0, fpic, sizeof fpic);
-  count += fr_ok;
+  count += 2 * fr_ok;   /* the ring's two halves */
+  int fring[4]; if (fr_ok) feat_ring(fcx, fft, fw, fring);
   int bedPic = hasBed ? has(v_pstr("regions.bed.picture")) : 0, lampN = wire_has_asset(home_lamp_pic("waiting")) ? 1 : 0;   /* a waiting lamp is one node (its picture, or the same node with no size) when the host has sent the picture */
   const char *cpic = v_pstr("regions.carry.picture"); char cpicb[96]; snprintf(cpicb, sizeof cpicb, "%s", cpic); char cmark[64]; snprintf(cmark, sizeof cmark, "%s", v_pstr("regions.carry.mark"));
   for (int k = 0; k < ni; k++) {
@@ -1316,14 +1324,15 @@ static void glass_group(const char *cur) {
   v_clip_box("glass.clip", glass[0], glass[1], glass[2], glass[3], count);
   /* the room's back pieces, in data order, over the base and under every walker, never sorted: a stable node p.<pieceId> each */
   for (int k = 0; k < nbk; k++) if (piece_drawn(&bk[k], glass)) { v_name("room"); prim_sprite_opa(bk[k].opa); v_slot(v_fmt("p.%s", bk[k].id), bk[k].pic, NULL, bk[k].x, bk[k].y, bk[k].w, bk[k].h, 1); }
-  if (fr_ok) {   /* the ring on a built feature: on the ground under every animal and plant, the figure ring a little wider than its foot */
-    v_region("focus", LAYER_CHROME);
-    word_focusRingFigure("focus", sp(), "focus.targets.resident", fpic, fcx + g_vnudge[0], fft + g_vnudge[1], fw); }
   for (int q = 0; q < nd; q++) { int k = v_pint(v_fmt("regions.drops.items.%d", q), 0), fx = 0, feet = 0; room_drop(k, &fx, &feet); char ops[96]; snprintf(ops, sizeof ops, "[[\"oval\",0,0,64,10,\"%s\"]]", v_scol("vivarium", "colours.drop")); v_region("drops", LAYER_CHROME); v_composed(v_fmt("drop.%d", k), fx - 32, feet - 5, 64, 10, ops); }
   /* the nodes are named by the mibi (g.<id>, g.<id>.lamp, g.bed, g.bed.mark) and by the piece (p.<pieceId>): when two items change places in depth the objects change places in the order and only where they overlap is redrawn
      (prim.c move_to), an item that did not step is not redrawn */
   for (int k = 0; k < ni; k++) {
-    if (it[k].kind == 3) { const rp_t *o = &oc[it[k].ent]; v_name("room"); v_slot(v_fmt("p.%s", o->id), o->pic, NULL, o->x, o->y, o->w, o->h, 1); continue; }
+    if (it[k].kind == 3) { const rp_t *o = &oc[it[k].ent]; int rg = fr_ok && !strcmp(o->id, v_fmt("feat.%d", atoi(cur + 8)));   /* the ringed feature: its ring's back half behind it, its front half before it */
+      if (rg) { v_region("focus", LAYER_CHROME); word_focusRingGround("focus.back", sp(), "focus.targets.resident", fpic, fring[0] + g_vnudge[0], fring[1] + g_vnudge[1], fring[2], fring[3], 1); }
+      v_name("room"); v_slot(v_fmt("p.%s", o->id), o->pic, NULL, o->x, o->y, o->w, o->h, 1);
+      if (rg) { v_region("focus", LAYER_CHROME); word_focusRingGround("focus.front", sp(), "focus.targets.resident", fpic, fring[0] + g_vnudge[0], fring[1] + g_vnudge[1], fring[2], fring[3], 2); }
+      continue; }
     if (it[k].kind == 4) { const res_t *r = &g_res[it[k].ent]; v_name("reserved"); if (has(r->pic)) v_slot(v_fmt("r.%s", r->id), r->pic, NULL, r->draw[0], r->draw[1], r->draw[2], r->draw[3], 1); disc_draw(v_fmt("r.%s", r->id), r->mark, r->box, glass); continue; }
     if (it[k].kind == 5) {   /* the hand: the carried one over the target, raised by the carry's lift, its ring with it */
       int f[4]; for (int q = 0; q < 4; q++) f[q] = v_pint(v_fmt("regions.carry.figure.%d", q), 0);
@@ -1439,6 +1448,28 @@ void home_window(void) {
 
 /* The room view in the upright phone window (props `bare`, the accepted pictures walk-1-idle and walk-2-pick): every mibi is labelled under its feet with its name; the one the ring is on is labelled over its head with its name and its kind. Each tag its own node ids. */
 static int box_hit(const int a[4], const int b[4]) { return a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3]; }
+/* a feature's name tag: over the feature's picture, centred on its foot. It never lies on a resident's face: when one stands there it moves up, else aside, the least that is free, whole inside the room picture.
+   It stays where it is until a face comes into it (the kept shift is the last frame's, for this feature). Returns the tag's top; anc[0] is moved to the shift's centre. */
+typedef struct { const char *name; int cx, y0, h, gy, gh, nf, f[40][4]; } ftag_t;
+static int ftag_free(const ftag_t *t, int dx, int dy, int *yy) {
+  int m[4], a[4] = { t->cx - 1 + dx, 0, 2, 2 }, y = t->y0 + dy; if (y < t->gy + 2) y = t->gy + 2; if (y + t->h > t->gy + t->gh - 8) y = t->gy + t->gh - 8 - t->h;
+  nametag_measure("vivarium", "regions.window", t->name, a, y, m); *yy = y;
+  for (int k = 0; k < t->nf; k++) if (box_hit(m, t->f[k])) return 0;
+  return 1;
+}
+static int feat_tag_top(int spot, const char *name, int cx, const int pr[4], int anc[4]) {
+  static int kspot = -1, kcx, kdx, kdy; ftag_t t; t.name = name; t.cx = cx; t.nf = 0;
+  t.h = v_si("vivarium", "regions.nameTag.h", 24); t.gy = v_sk("vivarium", "regions.window.rect", 1); t.gh = v_sk("vivarium", "regions.window.rect", 3); t.y0 = pr[1] - 4 - t.h;
+  for (int i = 0; i < g_ne && t.nf < 40; i++) { const ent_t *o = &g_e[i]; if (o->hidden) continue; int q[4]; ent_figrect(o, q); if (q[2] <= 0) continue;   /* a face: the upper half of the figure, inset an eighth each side */
+    t.f[t.nf][0] = q[0] + q[2] / 8; t.f[t.nf][1] = q[1]; t.f[t.nf][2] = q[2] - q[2] / 4; t.f[t.nf][3] = q[3] / 2; t.nf++; }
+  int ok = 0, dx = 0, dy = 0, y = 0;
+  if (kspot == spot && kcx == cx && ftag_free(&t, kdx, kdy, &y)) { dx = kdx; dy = kdy; ok = 1; }   /* where it was is still free: it stays */
+  for (int j = 0; !ok && t.y0 - j * 6 >= t.gy + 2; j++) if (ftag_free(&t, 0, -j * 6, &y)) { dy = -j * 6; ok = 1; }   /* up */
+  for (int a = 1; !ok && a <= 12; a++) for (int sg = -1; sg <= 1 && !ok; sg += 2) for (int j = 0; !ok && j < 6; j++) if (ftag_free(&t, sg * a * 24, -j * 6, &y)) { dx = sg * a * 24; dy = -j * 6; ok = 1; }   /* aside */
+  if (!ok) { dx = 0; dy = 0; }
+  kspot = spot; kcx = cx; kdx = dx; kdy = dy; ftag_free(&t, dx, dy, &y);
+  anc[0] = cx - 1 + dx; return y;
+}
 static void viv_labels(const char *cur) {
   const char *fill = v_scol("vivarium", "colours.nameTag.fill"), *edge = v_scol("vivarium", "colours.nameTag.edge"); int gy = v_sk("vivarium", "regions.window.rect", 1), gh = v_sk("vivarium", "regions.window.rect", 3);
   int obs[2 * MAXRES + 2][4], no = 0, pi = -1;   /* the others' figures and tags: the picked one's plate keeps clear of them */
@@ -1478,9 +1509,8 @@ void home_viv_room(const char *cur) {   /* the room view's field (screens/vivari
   { int cx, ft, w, pr[4]; char name[40];   /* the ring is on a built feature: its name in a tag over it */
     int named = !*v_pstr("regions.carry.id") && !strncmp(cur, "feature.", 8);
     if (named && feat_ground(atoi(cur + 8), &cx, &ft, &w, pr, name, sizeof name, NULL, 0)) {
-      int gy = v_sk("vivarium", "regions.window.rect", 1), y = pr[1] - 4 - v_si("vivarium", "regions.nameTag.h", 24), anc[4], tag[4];
-      if (y < gy + 2) y = gy + 2;
-      anc[0] = cx - 1; anc[1] = y; anc[2] = 2; anc[3] = 2; nametag_idprefix("ft.");
+      int anc[4] = { cx - 1, 0, 2, 2 }, tag[4], y = feat_tag_top(atoi(cur + 8), name, cx, pr, anc);
+      anc[1] = y; nametag_idprefix("ft.");
       kit_nameTag("vivarium", "regions.window", name, anc, y, y, KIT_TAG_OVER, 0,
         v_scol("vivarium", "colours.nameTag.fill"), v_scol("vivarium", "colours.nameTag.edge"), NULL, tag);
       nametag_idprefix(""); } }
