@@ -26,7 +26,6 @@ import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit
 import { order_sort } from './order.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
 import { light_lamp, light_hero } from './light.mjs';
-import { PARTNER_ALERT_FRAME } from '../data/partner.mjs';
 import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
@@ -37,10 +36,10 @@ import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
-import { partner_drawn, partner_in_pack, partner_pose, POSE_IDLE, POSE_CURL, POSE_WATCH } from './partner.mjs';
+import { partner_drawn, partner_in_pack, partner_pose, partner_frame, partner_turned, POSE_IDLE } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
-import { pose_or, curl_art, drink_lean, ghost_draw } from './creaturepose.mjs';
+import { pose_or, curl_art, drink_lean, ghost_draw, sunk_height } from './creaturepose.mjs';
 
 // Whether the point (x, y) in picture pixels lies on the place's picture (its grid and the apron round it).
 function pixel_inside(place, x, y) {
@@ -213,7 +212,7 @@ function creature_draw(port, art, sc, i) {
   const frame = pose.pic >= 0 ? art.creature_beats[pose.pic] : idle;
   const curled = ((sc.fx.curled >> i) & 1) === 1;
   const shown = curled ? curl_art(art, kind, saddled)[pose.curl] : pose_or(art, pose, frame, kind);
-  const picture = pic_of(shown, CREATURE_SIZE, CREATURE_SIZE, pose.face < 0);
+  const picture = pic_of(shown, CREATURE_SIZE, sunk_height(shown, CREATURE_SIZE, lean), pose.face < 0);
   peplos_shadow_draw(port, art, sc, pose);
   const ember = ember_pick(art, sc, i, picture);   // a glowing Tuikis's tail ember, over her
   port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, picture, creature_lut(art, sc.light));
@@ -228,13 +227,12 @@ function partner_draw(port, art, sc) {
   const place = game_here(sc.game), kind = sc.game.dock.mibi_sp[sc.game.partner];
   const frames = creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES);
   if (partner_in_pack(frames) === 0) return;
-  const pose = partner_pose(sc.game, creature_lut(art, sc.light) === art.creature_night);
+  const pose = partner_pose(sc.game, creature_lut(art, sc.light) === art.creature_night, sc.lee);
   const walks = (pawn_step_frame(sc.fx.pl, sc.now, sc.motion) === 1 || sc.fx.pl.settled === 0) && pose === POSE_IDLE && frames >= 2;
   const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + (walks ? CREATURE_IDLE_FRAMES : 0)];
-  const alert = art.creature_alert[PARTNER_ALERT_FRAME];
-  const frame = pose === POSE_CURL ? curl_art(art, kind, false)[0] : pose === POSE_WATCH ? alert : idle;
+  const frame = partner_frame(pose, art, idle, sc);
   const at = { x: (place.pt_x + APRON) * TILE, y: (place.pt_y + APRON) * TILE };
-  const flip = pose === POSE_WATCH && sc.game.x < place.pt_x;
+  const flip = partner_turned(pose, sc.game.x, place.pt_x);
   const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX;
   port_blit(port, shown, at.y + PAWN_DY, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), creature_lut(art, sc.light));
   ember_blit(port, shown, at.y + PAWN_DY, ember_partner(art, sc.light, kind, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip)));

@@ -13,8 +13,9 @@ function code_index(code) {
   return -1;
 }
 
-// The code the type shows for a character: its own, its stand-in, or "?".
+// The code the type shows for a character: its own, its stand-in, or "?". A new line ("\n") stays: type_wrap breaks the lines there.
 function code_shown(code) {
+  if (code === 10) return 10;
   if (code_index(code) >= 0) return code;
   for (let i = 0; i < TYPE_ALIAS.length; i++) if (TYPE_ALIAS[i][0] === code) return TYPE_ALIAS[i][1];
   return 63;
@@ -50,16 +51,18 @@ export function type_clip(text, room, scale) {
   return clipped + '…';
 }
 
-// The text broken at spaces into lines no wider than room, at most `max` of them (the rest is dropped); a word
+// The text broken at new lines, then at spaces, into lines no wider than room, at most `max` of them (the rest is dropped); a word
 // wider than the room stands alone.
 export function type_wrap(text, room, max) {
   const lines = [];
-  let cur = '';
-  for (const word of text.split(' ')) {
-    const joined = cur.length > 0 ? cur + ' ' + word : word;
-    if (cur.length === 0 || type_w(joined, false) <= room) cur = joined;
-    else { lines.push(cur); cur = word; }
+  for (const part of text.split('\n')) {
+    let cur = '';
+    for (const word of part.split(' ')) {
+      const joined = cur.length > 0 ? cur + ' ' + word : word;
+      if (cur.length === 0 || type_w(joined, false) <= room) cur = joined;
+      else { lines.push(cur); cur = word; }
+    }
+    if (cur.length > 0) lines.push(cur);
   }
-  if (cur.length > 0) lines.push(cur);
   return lines.slice(0, max);
 }
