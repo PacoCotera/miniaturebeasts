@@ -263,3 +263,11 @@ test("a call: a second call has a higher number than the first, and one in the p
   assert.equal(callOf(host, state, 1, items(state.wading)), null, "the one in the pool is not called"); assert.equal(lineFor({}, st, 1, ring(1)).ok, undefined, "and the line shows no check");
   state.who = { spot: 0, id: String(b.id) }; assert.equal(callOf(host, state, 0, items(state.wading)), null, "the pool in use is refused"); assert.equal(lineFor({}, st, 0, ring(0)).ok, undefined);
 });
+
+test("the face says she is gone (it started the room anew, or she left it): she goes from the list at a feature and from the call, with or without the screen up", async () => {
+  const { wade, newViv } = await import("../src/intents/vivarium.mjs");
+  const [a, b] = world().mibis, state = { ...newViv(), wading: [{ id: String(a.id), kind: "pool", idx: 0 }, { id: String(b.id), kind: "reedbed", idx: 1 }], call: { id: String(b.id), spot: 0, seq: 3 } };
+  const host = { st: world(), ui: { screen: "library", viv: state } };
+  wade(host, a.id, false, { gone: 1 }); assert.deepEqual(state.wading.map((o) => o.id), [String(b.id)], "gone from the list, the Library up");
+  wade(host, b.id, false, { gone: 1 }); assert.deepEqual(state.wading, []); assert.equal(state.call, null, "and the call she was called by");
+});

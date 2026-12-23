@@ -862,7 +862,7 @@ static int ent_load(const char *cur) {
   { int ctx = g_viv ? 2 : g_idle ? 1 : g_home ? 3 : 0; const char *rid = v_pstr("regions.room.id");   /* a new screen context or a new shown room: the walks start from their seeds on the room's own levels (R4c) */
     if (g_ctx != ctx || strcmp(g_room, rid)) { g_have_t0 = 0; g_ctx = ctx; snprintf(g_room, sizeof g_room, "%s", rid); } }
   int firstLoad = !g_have_t0;   /* the walk starts from the seeds on this frame: a traveller's walk-in (props enter) is for a walk that is already running (R4b) */
-  if (!g_have_t0) { g_nw = 0; g_nm = 0; g_nnap = 0; g_t0 = now; g_wticks = 0; g_have_t0 = 1; memset(&g_hh, 0, sizeof g_hh); g_hh.next_stir = -1; }   /* Home shown again (home_hidden ran in between): the walks start from their seeds */
+  if (!g_have_t0) { for (int i = 0; i < g_nw; i++) fb_gone(g_w[i].id); for (int i = 0; i < g_nm; i++) fb_gone(g_m[i].id); g_call.on = 0; g_nw = 0; g_nm = 0; g_nnap = 0; g_t0 = now; g_wticks = 0; g_have_t0 = 1; memset(&g_hh, 0, sizeof g_hh); g_hh.next_stir = -1; }   /* Home shown again (home_hidden ran in between): the walks start from their seeds */
   if (motion) walk_clock(now);
   int nres = v_plen("regions.residents"); if (nres > MAXR) nres = MAXR; g_nres = 0;
   for (int i = 0; i < nres; i++) g_nres += v_pbool(v_fmt("regions.residents.%d.shown", i), 1);   /* N for the raised cap and for G10 counts the shown only (R4b) */
@@ -940,6 +940,8 @@ static int ent_load(const char *cur) {
     g_ne++;
   }
   g_lw = g_lm = NULL; g_nlw = g_nlm = NULL;
+  for (int i = 0; i < g_nw; i++) { int here = 0; for (int j = 0; j < nk; j++) if (!strcmp(kept[j].id, g_w[i].id)) here = 1; for (int j = 0; j < nmk; j++) if (!strcmp(mk[j].id, g_w[i].id)) here = 1; if (!here) fb_gone(g_w[i].id); }   /* one who left the room (taken along, tucked away, moved, returned to the wild) */
+  for (int i = 0; i < g_nm; i++) { int here = 0; for (int j = 0; j < nk; j++) if (!strcmp(kept[j].id, g_m[i].id)) here = 1; for (int j = 0; j < nmk; j++) if (!strcmp(mk[j].id, g_m[i].id)) here = 1; if (!here) fb_gone(g_m[i].id); }
   memcpy(g_w, kept, sizeof(wk_t) * (size_t)nk); g_nw = nk;
   memcpy(g_m, mk, sizeof(mv_t) * (size_t)nmk); g_nm = nmk;
   if (motion && !library_swap_pending(now)) stills_step(rel);   /* not on the frame the Library's breathing swap lands on (build spec 4.2): they take their steps on the next */
@@ -1005,6 +1007,7 @@ static wk_t *still_of(const ent_t *e) { if (!FEAT || e->sleeper || !e->hasfig) r
 static int still_doing(const ent_t *e) { const wk_t *wk = still_of(e); return wk && fb_doing(&wk->fb, wk->x + wk->w / 2, wk->feet, !wk->walking); }
 static int still_wading(const ent_t *e) { const wk_t *wk = still_of(e); return still_doing(e) && wk->fb.mode == 0 && room_in_water(wk->x + wk->w / 2, wk->feet); }   /* standing in the water: her feet point inside the water outline */
 /* the host hears when she begins a behaviour (with the feature's kind and the behaviour's index) and when she leaves it: the foot line and her page (a face message, as the focus is) */
+static void fb_gone(const char *id) { char wb[96]; if (call_mine(id)) g_call.on = 0; snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":0,\"gone\":1}", id); wire_emit(wb); }   /* she is no longer in the room the face draws (it starts anew, or she left it): the host drops her from its list of those at a feature and from the call */
 static void fb_tell(const char *id, fb_t *b, int on) { char wb[160]; b->wsent = on; int kd = b->pool > 0 && b->pool <= g_nstand ? g_stand[b->pool - 1][3] : -1;
   if (on) snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":1,\"kind\":\"%s\",\"idx\":%d}", id, room_kind_name(kd), b->bi); else snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":0}", id);
   wire_emit(wb); }
