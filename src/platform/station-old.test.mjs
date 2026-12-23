@@ -6,8 +6,11 @@ import { TUIKIS_NAMES } from '../data/loika-names.mjs';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { station_open, station_offer, station_poll, station_keys, OLD_WROTE, OLD_HELD_NEWER, OLD_HELD_BROKEN, OLD_FAILED, OLD_BAD_OUT } from './station-old.mjs';
-import { station_doc_make } from './station-old-out.mjs';
+import {
+  station_open, station_offer, station_poll, station_keys, OLD_WROTE, OLD_HELD_NEWER, OLD_HELD_BROKEN, OLD_FAILED,
+  OLD_BAD_OUT, OLD_OTHER_REALM
+} from './station-old.mjs';
+import { station_doc_make, station_other_realm } from './station-old-out.mjs';
 import { dock_offer, dock_take, dock_seat, dock_lift } from '../rules/dock.mjs';
 import { game_new, game_set_target } from '../state/game.mjs';
 import { own_marks_put } from '../state/own-marks.mjs';
@@ -364,4 +367,34 @@ test('the document tells the Station whether an expedition is still out', () => 
   assert.equal(station_doc_make(out, null, 'c000000000000', NOW, 'S').expOut, false);
   out.exp_out = 1;
   assert.equal(station_doc_make(out, null, 'c000000000000', NOW, 'S').expOut, true);
+});
+
+// household-kept-1: a stored document that holds a household of another world is never written over, and nothing is read from it.
+test('a Companion with another world reads nothing from a household of the Station and writes nothing over it', () => {
+  const out = dock_out_new();
+  out.seed = 777;
+  const st = { wid: 'wold', mibis: [{ id: '1' }], dock: { docked: true } };
+  const doc = { v: 10, wid: 'wold', seed: 5, companionId: 'cabcdefghijkl', st };
+  const keys = station_keys('mbrw-');
+  const store = store_new({ [keys.id]: 'cabcdefghijkl', [keys.save('cabcdefghijkl')]: JSON.stringify(doc) });
+  const ad = station_open(store, 'mbrw-', () => NOW, () => 0.5);
+  const before = store.map.get(keys.save(ad.id));
+  assert.equal(station_offer(ad, out, SAVE), OLD_OTHER_REALM);
+  assert.equal(store.map.get(keys.save(ad.id)), before, 'nothing was written');
+  assert.equal(station_poll(ad, dock_in_new(), 'w' + (777).toString(36)), 0, 'nothing is read from it');
+  assert.equal(station_poll(ad, dock_in_new(), 'wold'), 1, 'its own world reads as before');
+});
+
+// household-kept-2: a household is not only mibis. A Station part of a realm with pods, a growing pod, rooms or changed Energy is kept;
+// a brand-new one, and one with no world yet, is taken by the first Companion.
+test('which Station parts a Companion with another world leaves alone', () => {
+  const fresh = { wid: 'wold', mibis: [], tray: [], waiting: [], caps: [null, null, null], rooms: 1, e: 4, d: 6, s: 6 };
+  const other = (st) => station_other_realm({ v: 10, wid: 'wold', st }, 'wnew');
+  assert.equal(other(fresh), false, 'brand new: taken by the first Companion');
+  assert.equal(other({ ...fresh, wid: null, mibis: [{ id: '1' }] }), false, 'no world yet: claimed by the first Companion');
+  assert.equal(other({ ...fresh, tray: [{ id: 'p' }] }), true, 'pods only');
+  assert.equal(other({ ...fresh, caps: [{ bud: 1 }, null, null] }), true, 'a growing pod');
+  assert.equal(other({ ...fresh, rooms: 2 }), true, 'a room built');
+  assert.equal(other({ ...fresh, e: 9 }), true, 'Energy');
+  assert.equal(station_other_realm({ v: 10, wid: 'wold', st: { ...fresh, tray: [{ id: 'p' }] } }, 'wold'), false, 'its own world');
 });

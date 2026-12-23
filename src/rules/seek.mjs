@@ -26,6 +26,8 @@ import { game_cr_state, game_cr_fid, game_cr_face } from '../state/creature-turn
 import { cheb } from './cheb.mjs';
 import { cr_manhattan, cr_step_toward } from './cr-step.mjs';
 import { moment_ate, moment_award, moment_nap_start } from './moment.mjs';
+import { dew_start } from './habit.mjs';
+import { stand_hidden } from './stand.mjs';
 import { round_meal_end, round_over } from './round.mjs';
 import { where_of } from './where.mjs';
 
@@ -181,18 +183,26 @@ function cup_act(game, level, i, world) {
   if (!dew_open(game, place, i) || !cup_open(game, level, slot, keep)) {
     game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
   } else if (cheb(place.cr_x[i], place.cr_y[i], level.feat_x[slot], level.feat_y[slot]) <= 1) {
-    drink_cup(game, level, i, slot);
+    // a named Peplos finds dew (dew_start, rules/habit.mjs), not on a tile a picture hides
+    if (stand_hidden(level, place.cr_x[i], place.cr_y[i]) === 0 && dew_start(game, level, i, world) === 1) cup_face(game, level, i, slot);
+    else drink_cup(game, level, i, slot);
   } else {
     walk_to_cup(game, level, i, slot);
   }
 }
 
+// It faces the cup it is beside.
+function cup_face(game, level, i, slot) {
+  const place = game_here(game);
+  const x = level.feat_x[slot];
+  if (x !== place.cr_x[i]) game_cr_face(game, i, Math.sign(x - place.cr_x[i]));
+}
+
 // It is beside the cup: it stands drinking, facing it. The cup stays full.
 function drink_cup(game, level, i, slot) {
   const place = game_here(game);
-  const x = level.feat_x[slot];
   game_cr_state(game, i, ST_EAT, EAT_T);
-  if (x !== place.cr_x[i]) game_cr_face(game, i, Math.sign(x - place.cr_x[i]));
+  cup_face(game, level, i, slot);
   if (sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1) {
     game_note_say(game, MSG_DREW_EATING, place.cr_sp[i], kind_told(game, place.cr_sp[i]), NOTE_PRI_QUIET);
   } else {
