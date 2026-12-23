@@ -234,16 +234,19 @@ function wadeGone(host, id) {
   state.wading = state.wading.filter((one) => one.id !== String(id));
   if (state.call && state.call.id === String(id)) state.call = null;
 }
+// She has finished at the feature: out of the list, and her kind's care moment if the rules offer one.
+function wadeOff(host, state, mibi) {
+  const was = state.wading.find((one) => one.id === String(mibi.id));
+  if (!was) return;
+  state.wading = state.wading.filter((one) => one !== was);
+  offerCare(host, state, mibi, was.kind);
+}
 export function wade(host, id, on, doing = {}) {
   if (!on && doing.gone) { wadeGone(host, id); return; }
   if (host.ui.screen !== "vivarium") return;
   const state = viv(host), mibi = S.mibiById(host.st, +id);
   if (!mibi) return;
-  if (!on) {
-    const was = state.wading.find((one) => one.id === String(id));
-    if (was) { state.wading = state.wading.filter((one) => one !== was); offerCare(host, state, mibi, was.kind); }
-    return;
-  }
+  if (!on) { wadeOff(host, state, mibi); return; }
   const kind = doing.kind ?? "pool", idx = doing.idx | 0;
   state.wading = [...state.wading.filter((one) => one.id !== String(id)), { id: String(id), kind, idx }];
   if (state.call && state.call.id === String(id)) state.call = null;   // she has arrived: the call is answered
