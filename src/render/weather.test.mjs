@@ -8,7 +8,7 @@ import { light_load } from '../store/light.mjs';
 import { weatherart_load } from '../store/weatherart.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { TILE, APRON, VIEW_W, VIEW_H } from '../data/walk.mjs';
-import { LEVEL_NIGHT } from '../data/day.mjs';
+import { LEVEL_NIGHT, LEVEL_DUSK } from '../data/day.mjs';
 import { wl_new, wl_set, wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_bolts_draw } from './weather.mjs';
 import { fx_new, fx_pstrike, fx_expire } from './fx.mjs';
 import { COLOUR_CREAM } from '../data/hold.mjs';
@@ -32,11 +32,11 @@ test('under the band by day the whole place takes the storm table; at night it k
   const g = game();
   weather_band_set(g.weather, 7.5, 1, 0);
   const wl = wl_new(tables);
-  wl_set(wl, g, 0);
+  wl_set(wl, g, 0, art);
   assert.equal(wl.overcast, 1);
   assert.equal(wl.band, 0);
   assert.equal(wl_sprite_table(wl, 12, 12, 0, null), tables.storm);
-  wl_set(wl, g, LEVEL_NIGHT);
+  wl_set(wl, g, LEVEL_NIGHT, art);
   assert.equal(wl.overcast, 0);
   assert.equal(wl_sprite_table(wl, 12, 12, 0, null), null);
 });
@@ -45,19 +45,19 @@ test('the band two columns away darkens the side it comes from, wider as it near
   const g = game();
   weather_band_set(g.weather, COL - 3 - 2, 1, 0);   // its east edge is two columns west of the place: a gap of 2
   const wl = wl_new(tables);
-  wl_set(wl, g, 0);
+  wl_set(wl, g, 0, art);
   assert.equal(wl.band, 1);
   assert.equal(wl.dark_left, 1);
   const far = wl.dark_w;
   weather_band_set(g.weather, COL - 3 - 0.5, 1, 0);
-  wl_set(wl, g, 0);
+  wl_set(wl, g, 0, art);
   assert.ok(wl.dark_w > far);
   assert.equal(wl_sprite_table(wl, 0, 5, 0, null), tables.storm);   // the far left, deep in the band
 });
 
 test('no band, no bank: nothing changes', () => {
   const wl = wl_new(tables);
-  wl_set(wl, game(), 0);
+  wl_set(wl, game(), 0, art);
   assert.equal(wl.overcast + wl.band + wl.fog_on + wl.rain + wl.puffs, 0);
   assert.equal(wl.d2, 0);
   assert.equal(wl_sees(wl, 0, 0), 1);
@@ -67,7 +67,7 @@ test('in the bank he sees 4 tiles; beyond them a tile takes the fog table', () =
   const g = game();
   weather_bank_set(g.weather, { x: COL + 0.5, y: 8.5, dx: 0, dy: 0, at: 0 });
   const wl = wl_new(tables);
-  wl_set(wl, g, 0);
+  wl_set(wl, g, 0, art);
   assert.equal(wl.fog_on, 1);
   assert.equal(wl.d2, 20);
   assert.equal(wl.sight, 4);
@@ -77,6 +77,22 @@ test('in the bank he sees 4 tiles; beyond them a tile takes the fog table', () =
   assert.equal(wl_sees(wl, px + 5, py), 0);
   assert.equal(wl_sprite_table(wl, px + 9, py, 0, null), tables.fog);
   assert.equal(wl_sprite_table(wl, px + 1, py, 0, null), null);
+});
+
+test('the bank takes its own table and puff number at dusk and at night, the day table otherwise', () => {
+  const g = game();
+  weather_bank_set(g.weather, { x: COL + 0.5, y: 8.5, dx: 0, dy: 0, at: 0 });
+  const wl = wl_new(tables);
+  const px = g.x + APRON;
+  const py = g.y + APRON;
+  const cases = [[0, tables.fog, 7, 0], [LEVEL_DUSK, art.fog_dusk, 119, 1], [LEVEL_NIGHT, art.fog_night, 148, 2]];
+  for (const [level, fog, tone, step] of cases) {
+    wl_set(wl, g, level, art);
+    assert.equal(wl.fog, fog);
+    assert.equal(wl_sprite_table(wl, px + 9, py, 0, null), fog);
+    assert.equal(art.puff_tones[step], tone);
+  }
+  assert.notEqual(art.fog_night[1], tables.fog[1]);
 });
 
 test('rain paints 110 streaks and stands still without motion; puffs keep off him', () => {
@@ -93,16 +109,16 @@ test('rain paints 110 streaks and stands still without motion; puffs keep off hi
   const g = game();
   weather_bank_set(g.weather, { x: COL + 0.5, y: 8.5, dx: 0, dy: 0, at: 0 });
   const wl = wl_new(tables);
-  wl_set(wl, g, 0);
+  wl_set(wl, g, 0, art);
   view.fill(0);
   const cx = (g.x + APRON) * TILE + 24;
   const cy = (g.y + APRON) * TILE + 24;
   puffs_draw(view, art, wl, { x: 9999, y: 9999 }, { now: 0, motion: 0 });   // he is far away: every puff that lies on the view is drawn
-  const far = view.filter((v) => v === art.puff_tone).length;
+  const far = view.filter((v) => v === art.puff_tones[0]).length;
   assert.ok(far > 0);
   view.fill(0);
   puffs_draw(view, art, wl, { x: 225, y: 266 }, { now: 0, motion: 0 });   // he stands in the middle: the puffs within 5.5 tiles of him are left out
-  assert.ok(view.filter((v) => v === art.puff_tone).length < far);
+  assert.ok(view.filter((v) => v === art.puff_tones[0]).length < far);
   assert.ok(cx > 0 && cy > 0);
 });
 
