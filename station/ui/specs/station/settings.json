@@ -262,7 +262,8 @@
    "companion": {
     "title": "Your Companion",
     "sub": "{name} · {state}",
-    "subNone": "None docked yet"
+    "subNone": "None docked yet",
+    "ok": "It is lost"
    },
    "sleeping": {
     "title": "Sleeping realms",
@@ -311,7 +312,11 @@
     "title": "Your Companion",
     "facts": "{name} · {state} · with this realm since {since}",
     "factsNone": "No Companion has docked at this Station yet",
-    "sinceNone": "its first dock"
+    "sinceNone": "its first dock",
+    "with": "{names} {is|are} with it.",
+    "withNone": "No mibi is with it.",
+    "more": "{names} and {n} more",
+    "foot": "Lost or broken? Press ✓."
    },
    "sleeping": {
     "title": "Sleeping realms",
@@ -472,6 +477,22 @@
     "not saved": "The file could not be made, so nothing was saved.",
     "no sign": "Your Companion could not sign the file, so nothing was saved."
    }
+  },
+  "lost": {
+   "title": "Your Companion is lost",
+   "back": "Settings",
+   "home": {
+    "one": "{names} comes home now, to her own place.",
+    "many": "{names} come home now, to their own places.",
+    "none": "Your mibis are all home already."
+   },
+   "safe": "Everything up to its last dock, {when}, is safe here.",
+   "whenToday": "today at {time}",
+   "whenDay": "on {day} at {time}",
+   "walk": "If you have walked since, that walk is lost. What you found on it lies out there again, where it was.",
+   "turns": "If it turns up, dock it. It goes on as before.",
+   "foot": "Hold ✓ for 3 seconds.",
+   "ok": "Hold"
   },
   "reasons": {
    "not docked": "Dock your Companion · it signs the realm",

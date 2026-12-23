@@ -10,6 +10,7 @@ import * as S from "../state.mjs";
 import { fill, capLine, dayWords } from "./words.mjs";
 import { SLOTS, copiesRow, copiesDetail, copiesList, copiesBring } from "./copies-props.mjs";
 import { SLEEP_SLOTS, sleepingList, sleepingBring } from "./sleeping-props.mjs";
+import { withLine, lostBuild } from "./lost-props.mjs";
 import { moveDetail, moveList, moveKey, moveIn } from "./move-props.mjs";
 
 export const TARGETS = ["realm", "copies", "move", "companion", "sleeping", "rest", "sleep"];
@@ -62,22 +63,29 @@ export function settingsBuild(m, spec) {
   const mode = m.ui?.mode;
   if (mode === "move") return moveList(m, spec);
   if (mode === "key") return moveKey(m, spec);
+  if (mode === "lost") return lostBuild(m, spec);
   if (mode === "in") return moveIn(m, spec, realmFacts(m, spec)) || rowsBuild(m, spec);
   return stepBuild(m, spec, realmFacts(m, spec)) || rowsBuild(m, spec);
 }
 // The companion row's detail.
-function companionDetail(detail, words, companion, state) {
+function companionDetail(detail, words, companion, state, model) {
   detail.title = words.title;
   const since = companion ? dayWords(companion.since) || words.sinceNone : "";
   const text = companion ? capLine(fill(words.facts, { name: companion.name, state, since })) : words.factsNone;
   detail.blocks.push({ kind: "facts", text });
+  if (!companion) return;
+  detail.blocks.push({ kind: "facts", text: withLine(model, words) });
+  detail.foot = words.foot;
 }
 // The word the bottom line's ✓ carries on a row: change the rest, choose on Move your realm, see the copies or the sleeping realms (when any).
 function okWord(cur, model, Sg) {
-  if (cur === "rest") return Sg.change;
-  if (cur === "move") return Sg.detail.move.ok;
-  if (cur === "copies") return (model.copies ?? []).length ? Sg.detail.copies.see : null;
-  return cur === "sleeping" && (model.sleeping ?? []).length ? Sg.detail.sleeping.see : null;
+  const words = {
+    rest: Sg.change, move: Sg.detail.move.ok,
+    companion: model.companion && !model.docked ? Sg.rows.companion.ok : null,   // lost: only while it is lifted
+    copies: (model.copies ?? []).length ? Sg.detail.copies.see : null,
+    sleeping: (model.sleeping ?? []).length ? Sg.detail.sleeping.see : null,
+  };
+  return words[cur] ?? null;
 }
 // The line each row shows under its title.
 function rowLines(model, spec, ctx) {
@@ -102,7 +110,7 @@ function realmDetail(detail, model, words, facts) {
 function rowDetail(cur, model, spec, ctx) {
   const D = spec.strings.detail, { facts, block, companion, count, state } = ctx, detail = { key: cur, title: "", blocks: [], foot: "" };
   if (cur === "realm") realmDetail(detail, model, D.realm, facts);
-  else if (cur === "companion") companionDetail(detail, D.companion, companion, state);
+  else if (cur === "companion") companionDetail(detail, D.companion, companion, state, model);
   else if (cur === "copies") copiesDetail(model, spec, detail);
   else if (cur === "move") moveDetail(model, spec, detail);
   else if (cur === "sleeping") {
@@ -149,5 +157,5 @@ export function keepSettings(ui, body, isDocked, spec) {
   if (body.nav.win != null) ui.win = body.nav.win;
   // after a refusal the frame stops sending the hold for one build: a full ring stays full until it does (anim/hold.c)
   if (ui.rearm > 0) { ui.rearm--; return null; }
-  return body.hold && isDocked ? { ms: 0, cx: spec.regions.wide.holdCx } : null;
+  return body.hold && (isDocked || body.holdLifted) ? { ms: 0, cx: spec.regions.wide.holdCx } : null;
 }

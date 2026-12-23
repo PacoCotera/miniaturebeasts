@@ -376,6 +376,21 @@ test('a mibi at home again: the request leaves it at home, lead cleared, and a r
   assert.deepEqual(events(g), [[EV_CARRY_LEFT, 2, 0]]);
 });
 
+test('a Companion the Station holds as lost puts everyone home at its dock, even in the middle of a walk', () => {
+  const g = with_mibis(2);
+  dock_carry_add(g.dock, 1);
+  dock_carry_add(g.dock, 2);
+  dock_set_lead(g.dock, 2);
+  game_set_phase(g, PHASE_PLACE);
+  const inn = dock_in_new();
+  inn.docked = 1;
+  inn.dock_n = 2;
+  inn.lost = 1;
+  dock_take(g, inn);
+  assert.deepEqual([g.dock.carried_n, g.dock.lead], [0, -1]);
+  assert.deepEqual(events(g), [[EV_CARRY_LEFT, 2, 0], [EV_CARRY_LEFT, 1, 0]]);
+});
+
 test('mid-expedition the requests and the released wait; they are answered at the next dock between expeditions', () => {
   const g = with_mibis(2);
   dock_carry_add(g.dock, 1);
