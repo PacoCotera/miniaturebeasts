@@ -143,6 +143,7 @@ export function station_in_read(doc, id, inn, wid = null) {
   if (st === null) return 0;
   inn.dock_n = (st.dockN | 0) & 0xffff;
   inn.docked = st.dock && st.dock.docked ? 1 : 0;
+  inn.lost = st.lost ? 1 : 0;
   read_taken(doc, st, inn);
   read_probe(st, inn);
   read_mibis(st, inn);
