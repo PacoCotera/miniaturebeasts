@@ -66,6 +66,6 @@ export function makeMirror(host) {
     clearKey: (key, keepSleeping) => (db ? one(() => db.clearKey(key, keepSleeping)) : Promise.resolve()),
     clearWhere: (match) => (db ? one(() => db.clearWhere(match)) : Promise.resolve()),
     dropWorld: (key, wid) => (db ? one(() => db.clearWorld(key, wid)) : Promise.resolve()),
-    moveKey: (from, to) => (db ? one(() => db.moveKey(from, to)) : Promise.resolve()),
+    moveKey: (from, to, comp) => (db ? one(() => db.moveKey(from, to, comp)) : Promise.resolve()),
   };
 }

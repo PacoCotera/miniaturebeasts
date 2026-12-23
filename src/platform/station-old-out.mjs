@@ -49,9 +49,20 @@ export function station_wid(seed) {
 const filled = (list) => Array.isArray(list) && list.some(Boolean);
 const changed = (st) => st.e !== 4 || st.d !== 6 || st.s !== 6;
 const touched = (st) => [st.mibis, st.tray, st.waiting, st.caps].some(filled) || st.rooms > 1 || changed(st);
-export function station_other_realm(doc, wid) {
+// `began` is when the Companion's realm began (0: not said): a realm of the same land begun at another time is another one too.
+export function station_other_realm(doc, wid, began = 0) {
   const st = doc && typeof doc === 'object' ? doc.st : null;
-  return !!st && typeof st === 'object' && st.wid != null && st.wid !== wid && touched(st);
+  if (!st || typeof st !== 'object' || st.wid == null) return false;
+  return (st.wid !== wid || station_other_began(doc, began)) && touched(st);
+}
+
+// Does the Companion's save in the document say its realm began at another time? There are 48 lands, so an emptied Companion can come
+// upon the same one. What either side does not say is no difference.
+export function station_other_began(doc, began) {
+  if (began === 0 || typeof doc.save !== 'string') return false;
+  let had = 0;
+  try { had = JSON.parse(doc.save).began || 0; } catch { return false; }
+  return had !== 0 && had !== began;
 }
 
 // A crate's id as the reference spells it: x<wid>-<n>, and c<trip> after a second end in one day.

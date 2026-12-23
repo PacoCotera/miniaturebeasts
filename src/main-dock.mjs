@@ -43,10 +43,10 @@ const store = {
 };
 
 // The adapter, with its Companion id made once and kept. save_text: the Companion's save as codec text, as it stands now, which the dock
-// carries. Returns the key of the Station's shared save, for the page to listen to.
-export function link_open(save_text) {
+// carries; began: when its realm began. Returns the key of the Station's shared save, for the page to listen to.
+export function link_open(save_text, began = () => 0) {
   link.save_text = save_text;
-  link.ad = station_open(store, STATION_KEY_PREFIX, platform_wall, platform_random);
+  link.ad = station_open(store, STATION_KEY_PREFIX, platform_wall, platform_random, began);
   // The Companion's signing key (station-sign.mjs): made once for this id. Its pub goes to the Station in the dock word; the first dock
   // may come before it is made, so it is said
   // again as soon as it is.
@@ -62,7 +62,13 @@ export function link_open(save_text) {
 function tell(want, keys_elsewhere = link.elsewhere) {
   link.elsewhere = keys_elsewhere;
   const pub = link.key === null ? null : link.key.pub;
-  frame_dock(want, keys_elsewhere, { id: link.ad.id, name: COMPANION_NAME, pub, wid: link.wid, played: link.played });
+  const who = { id: link.ad.id, name: COMPANION_NAME, pub, wid: link.wid, began: link.ad.began(), played: link.played };
+  frame_dock(want, keys_elsewhere, who);
+}
+
+// The Station's page has loaded: a word said before it could listen was lost, so the last one is said again.
+export function link_say_again() {
+  if (link.posted !== -1) tell(link.posted);
 }
 
 // What the Station asks about a Companion that is not the household's: the world this one plays and whether it has walked in it.

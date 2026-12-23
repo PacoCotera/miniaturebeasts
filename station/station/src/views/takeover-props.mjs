@@ -1,7 +1,7 @@
 // A Companion the household is not for (settings.json strings.takeover): "A new Companion" (one the Station has not met, or an emptied one)
 // and "Your old Companion" (one that was set aside), and the step where a held ✓ gives the household to it. Pure. The hold is the frame's,
 // whether the Station is docked or not.
-//   model: { st, sv, copies (entries of copies.mjs listCopies, newest first), takeover: { kind, who, aside }, now }
+//   model: { st, sv, copies (entries of copies.mjs listCopies, newest first), takeover: { kind, who, sleeps, aside }, now }
 import * as State from "../state.mjs";
 import { fill } from "./words.mjs";
 import { homeBlock, dockWhen, namesOf } from "./lost-props.mjs";
@@ -22,7 +22,7 @@ function newBlocks(model, spec, words) {
   const home = told ? null : homeBlock(model, spec);   // not told: the carried mibis come home here
   if (home) blocks.push(home);
   blocks.push(para(when ? fill(words.new.starts, { when }) : words.new.startsNone), para(spec.strings.lost.walk));
-  if (model.takeover.who.played) blocks.push(para(words.new.sleeps));
+  if (model.takeover.sleeps) blocks.push(para(words.new.sleeps));
   blocks.push(para(words.new.aside));
   return blocks;
 }

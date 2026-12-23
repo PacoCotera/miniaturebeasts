@@ -4,7 +4,7 @@
 // props in host.mjs.
 import { clock, motion } from "./pixels.mjs";
 import { G, FX, UI, SPECS, msg, save, load, loadSettings, storageChanged, need, docked, hasWorld, bayCrates, aboardCrates, onChange, podById, mibiById, saveKey, probeStorage, restoreSnapshot,
-  takeRestoredLine, switchCompanion, meetCompanion, activeCompanion, mirrorDock, Move } from "./game.mjs";
+  takeRestoredLine, switchCompanion, meetCompanion, withdrawCompanion, activeCompanion, mirrorDock, Move } from "./game.mjs";
 import * as S from "./state.mjs";
 import * as N from "./nursery.mjs";
 import { readOptions } from "../../play/src/options.mjs";
@@ -207,24 +207,29 @@ function updateCaddy() {
   dockDot.hidden = !(!d && c.canDock && c.crates > 0); dockCtl.classList.toggle("is-pressed", c.pending);
   caddyPaper.textContent = !hasWorld() ? "Dock · no Companion world yet" : d ? "Dock · Companion docked" + (bayCrates().length ? " · " + S.plural(bayCrates().length, "crate") + " sealed" : "") : "Dock · Companion lifted at " + hm(G.st.dock.at);
 }
+// The Caddy's seat or lift, handed over by the play page: `want` is the cradle's state (absent: a press); `companion` is who docked
+// ({ id, name, pub, wid, began, played }), the active player from now on.
+function dockSaid(word) {
+  dockElsewhere = !!word.keysElsewhere;
+  // the save the Companion wrote just before this word: read it first, or a first dock finds no world and is refused
+  // (its storage event may come after this word)
+  storageChanged();
+  if (word.want === false) withdrawCompanion();
+  if (word.want === true && word.companion) {
+    const at = word.companion, who = { id: at.id, name: at.name, pub: at.pub, wid: at.wid, began: at.began, played: at.played === true };
+    if (meetCompanion(who)) { postCaddy(true); return; }   // not the household's Companion: it asks, and takes nothing until ✓ is held
+    switchCompanion(who);   // who docked and the key it signs with (trust on first use, companions.mjs)
+  }
+  // a dock runs intents/frame.mjs dock: it saves and the mirror takes the copy.
+  // A Station already docked runs none, so the mirror takes the save the Companion's page wrote.
+  if (typeof word.want !== "boolean" || docked() !== word.want) act("dock");
+  else { dockElsewhere = false; if (word.want === true) mirrorDock(); }
+  postCaddy(true);
+}
+let dockWaits = null;   // the last such word that came while the Station was starting: the page says it once, so it is answered at ready
 if (EMBED) window.addEventListener("message", (e) => {   // the play page's shell: the dock by postMessage, the developer panel's visibility; both ends check the origin and the parent
   if (e.origin !== location.origin || e.source !== parent) return; const m = e.data || {};
-  if (m.t === "mb-dock") {   // the Caddy's seat or lift, handed over by the play page: `want` is the cradle's state (absent: a press); `companion` is who docked ({ id, name, pub }), the active player from now on
-    dockElsewhere = !!m.keysElsewhere;
-    // the save the Companion wrote just before this word: read it first, or a first dock finds no world and is refused
-    // (its storage event may come after this word)
-    if (G.ready) storageChanged();
-    if (m.want === true && m.companion) {
-      const at = m.companion, who = { id: at.id, name: at.name, pub: at.pub, wid: at.wid, played: at.played === true };
-      if (meetCompanion(who)) { postCaddy(true); return; }   // not the household's Companion: it asks, and takes nothing until ✓ is held
-      switchCompanion(who);   // who docked and the key it signs with (trust on first use, companions.mjs)
-    }
-    // a dock runs intents/frame.mjs dock: it saves and the mirror takes the copy.
-    // A Station already docked runs none, so the mirror takes the save the Companion's page wrote.
-    if (typeof m.want !== "boolean" || docked() !== m.want) act("dock");
-    else { dockElsewhere = false; if (m.want === true) mirrorDock(); }
-    postCaddy(true);
-  }
+  if (m.t === "mb-dock") { if (G.ready) dockSaid(m); else dockWaits = m; }
   else if (m.t === "mb-dev") showDev(!!m.on);
   else if (m.t === "mb-view") { UI.narrow = !!m.narrow; UI.window = !!m.window; UI.windowW = m.w | 0; UI.windowH = m.h | 0; document.documentElement.classList.toggle("smooth", !!m.smooth); }   // the phone held upright (a 530 lp window): Home's narrow form; the next frame sends the props again
   else if (m.t === "mb-note-ask") {   // a play note's details from this device: its screen and its store (answered to the page; no name, no address)
@@ -273,6 +278,7 @@ const ready = Promise.all([loadFrames(), bootAssets({ test: TEST, onProgress: (d
   buildDevPanel((inShell && parent.document.getElementById("devStation")) || $("devPanel"), { changed: refreshDev, motionProof: () => startScene(sceneHost(), clock.now), endMotionProof: () => endScene(sceneHost()) });
   caddy.startClient();
   setTimeout(() => startPackage(G.sv), 6000);   // the baked package (package-baker.mjs): once the first screen and its pictures are settled, in the places worker, when the Companion's world has no current package
+  if (dockWaits) dockSaid(dockWaits);
   if (EMBED) { caddyKey = ""; updateCaddy(); postCaddy(true); setInterval(() => postCaddy(true), 5000); }   // the shell hears the Caddy's state at ready, and again every 5 s: the Station's heartbeat for the Caddy's link
   if (OPT.dev) showDev(true);
   if (bootEl) bootEl.textContent = info.n + " species frames · catalogue " + info.catalogue.id + "@" + info.catalogue.version;

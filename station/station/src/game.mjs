@@ -199,6 +199,7 @@ const EMPTY_AT_START = storeEmpty();
 // The plate says so once the page is up. Never touches a save that is there.
 export async function restoreSnapshot() {
   try {
+    await Takeover.moveCopies(store(), Snap);   // the ones a swap could not move
     const back = await (EMPTY_AT_START ? Snap.restoreFromEmpty() : Snap.restoreIfAbsent(saveKey()));
     // the map the boot made is replaced, and the key is read again
     if (back && EMPTY_AT_START && C.restoreStationMap(store(), back.key, back.comp)) KEY = null;
@@ -233,6 +234,7 @@ const takeoverDeps = () => ({
   cancelWake: () => { if (inPage()) toPage("mb-wake-cancel"); },
 });
 export const meetCompanion = (who) => Takeover.meet(takeoverDeps(), who);
+export const withdrawCompanion = () => Takeover.withdraw(takeoverDeps());
 export const takeOver = () => Takeover.give(takeoverDeps());
 // The release's reset (the Companion does the same for its own page; whichever opens first does it): a v8 or v9 save is copied once, byte for byte, to <key>.pre10, then this key holds
 // { v: 10, wid: a new world, resetFrom: 9 (or 8), st: a fresh Station part }; the Companion then finds a save with no world and starts one under that world id. If the copy cannot be made

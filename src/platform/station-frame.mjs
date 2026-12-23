@@ -111,8 +111,8 @@ export function frame_open(frame, url, on) {
 
 // The Dock control's word to the Station: docked (want 1) or lifted (0), and who docked. keys_elsewhere: the keys are not on the Station
 // while it docks (the page's own seat). who: { id, name, pub (the Companion's signing key, station-sign.mjs, null until the browser
-// has made it), wid (the world it plays), played (1 once it has walked in it) }: the Station asks about a Companion that is not
-// the household's, so it takes the world and whether it was walked in.
+// has made it), wid (the world it plays), began (when its realm did), played (1 once it has walked in it) }: the Station asks about
+// a Companion that is not the household's, so it takes the realm and whether it was walked in.
 export function frame_dock(want, keys_elsewhere, who) {
   post({ t: 'mb-dock', want: want === 1, keysElsewhere: keys_elsewhere === 1, companion: { ...who, played: who.played === 1 } });
 }

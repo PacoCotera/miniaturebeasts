@@ -28,6 +28,7 @@ import { station_sound_view, station_sound_screen, station_sound_watch, station_
 import { tap_open } from './main-tap.mjs';
 import {
   link_open, link_ended, link_dock, link_lift, link_read, link_reconcile, link_note, link_sign, link_proof, link_waking_set, link_waking,
+  link_say_again,
 } from './main-dock.mjs';
 
 const page = { root: '', present: 0, play: null, changed: null, save_text: null, notice: '' };
@@ -159,7 +160,7 @@ function pad_dress(pad) {
 // The Station's frame, once its page answered.
 function station_attach(url) {
   frame_fit();
-  const key = link_open(page.save_text);
+  const key = link_open(page.save_text, () => page.play.rec.began);
   frame_open(
     platform_element('st-frame'), url,
     {
@@ -171,6 +172,7 @@ function station_attach(url) {
   const st_frame = platform_element('st-frame');
   platform_button_keys(() => bar_tab_get() === 1 && options_is_open() === 0, frame_key, frame_namer);
   st_frame.addEventListener('load', () => {
+    link_say_again();
     bar_frame_keys(st_frame.contentWindow);
     station_sound_key(st_frame.contentWindow);
     keys_to_view();

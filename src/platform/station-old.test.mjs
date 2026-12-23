@@ -389,6 +389,25 @@ test('a Companion with another world reads nothing from a household of the Stati
   assert.equal(station_poll(ad, dock_in_new(), 'wold'), 1, 'its own world reads as before');
 });
 
+// There are 48 lands: a Companion that was emptied can come upon the household's own land. When its realm began tells the two apart.
+test('a Companion emptied onto the same land reads nothing from the household and writes nothing over its last dock', () => {
+  const out = dock_out_new();
+  out.seed = 777;
+  const wid = 'w' + (777).toString(36);
+  const kept = '{"began":500}';
+  const st = { wid, mibis: [{ id: '1' }], dock: { docked: true } };
+  const doc = { v: 10, wid, seed: 777, companionId: 'cabcdefghijkl', save: kept, st };
+  const keys = station_keys('mbrw-');
+  const store = store_new({ [keys.id]: 'cabcdefghijkl', [keys.save('cabcdefghijkl')]: JSON.stringify(doc) });
+  const emptied = station_open(store, 'mbrw-', () => NOW, () => 0.5, () => 900);
+  assert.equal(station_offer(emptied, out, SAVE), OLD_OTHER_REALM);
+  assert.equal(station_poll(emptied, dock_in_new(), wid), 0);
+  assert.equal(JSON.parse(store.map.get(keys.save('cabcdefghijkl'))).save, kept, 'the last dock is still there');
+  const same = station_open(store, 'mbrw-', () => NOW, () => 0.5, () => 500);
+  assert.equal(station_poll(same, dock_in_new(), wid), 1);
+  assert.equal(station_offer(same, out, SAVE), OLD_WROTE, 'the one it is for goes on');
+});
+
 // household-kept-2: a household is not only mibis. A Station part of a realm with pods, a growing pod, rooms or changed Energy is kept;
 // a brand-new one, and one with no world yet, is taken by the first Companion.
 test('which Station parts a Companion with another world leaves alone', () => {

@@ -13,9 +13,8 @@
 // storage, so either page may run the move; on devices the Companion moves its own save and the Station learns its id at the first dock.
 //
 // A Companion that is not the one the Station holds the household for is never taken as the truth: `meetCompanion` says "new" (an id it has
-// not met, or the same id with another world: emptied) or "old" (one set aside, `aside` on its entry); the player holds ✓ and
-// `replaceCompanion`
-// moves the household to it and sets the one it had aside. Nothing is read from a Companion set aside.
+// not met or that is not the active one, or one that plays another realm: emptied) or "old" (one set aside, `aside` on its entry); the
+// player holds ✓ and `replaceCompanion` moves the household to it and sets the one it had aside. Nothing is read from a Companion set aside.
 export const LEGACY_KEY = "mbrw-save-v8", SAVE_PREFIX = "mbrw-save-v8@", ID_PREFIX = "mbrw-companion-", MAP_KEY = "mbrw-station-companions";
 export const SLOTS = ["A", "B"];
 export const saveKeyOf = (id) => SAVE_PREFIX + id;
@@ -62,7 +61,7 @@ export function stationMap(store, opts) {
 // the active one again. `comp` is what the copy kept of it ({ id, name, pub, at, slot }); without it the id is read from the key.
 // Only called when the storage was empty at the start of the page, so any map there is the one this boot made and is replaced.
 const mapOf = (entry) => ({ v: 1, active: entry.id, known: [entry] });
-const idOfKey = (key) => (key.startsWith(SAVE_PREFIX) ? key.slice(SAVE_PREFIX.length) : null);
+export const idOfKey = (key) => (key.startsWith(SAVE_PREFIX) ? key.slice(SAVE_PREFIX.length) : null);
 export const slotOfId = (store, id) => SLOTS.find((slot) => read(store, ID_PREFIX + slot)?.id === id) ?? null;
 export function restoreStationMap(store, key, comp) {
   const id = comp?.id ?? idOfKey(key);
@@ -79,13 +78,16 @@ export const readMap = (store) => { const map = read(store, MAP_KEY); return map
 function writeMap(store, map) { try { store.setItem(MAP_KEY, JSON.stringify(map)); } catch { /* in memory */ } }
 export const activeId = (store, opts) => stationMap(store, opts).active;
 export const activeSaveKey = (store, opts) => saveKeyOf(activeId(store, opts));
+// A Companion's entry on the map the first time it is seen.
+const entryOf = (who, now) => ({ id: who.id, name: typeof who.name === "string" ? who.name.slice(0, 24) : null, at: now() });
 // A Companion docked: it becomes the active one, and joins the known list the first time. Returns { map, switched }.
 export function companionDocked(store, who, { now = Date.now } = {}) {
   const map = stationMap(store);
   if (!who || !ID_RE.test(who.id)) return { map, switched: false, pub: "none" };
   const keptHousehold = givePlaceholderHousehold(store, map, who, now);
+  if (keptHousehold === null) return { map, switched: false, pub: "none" };   // it would not move: the Station keeps showing it
   const known = map.known.find((one) => one.id === who.id);
-  if (!known) map.known.push({ id: who.id, name: typeof who.name === "string" ? who.name.slice(0, 24) : null, at: now() });
+  if (!known) map.known.push(entryOf(who, now));
   else if (typeof who.name === "string" && who.name && known.name !== who.name) known.name = who.name.slice(0, 24);
   const entry = known || map.known[map.known.length - 1], pub = trustPub(map, entry, who.pub, now);
   const switched = keptHousehold || map.active !== who.id; map.active = who.id;
@@ -94,15 +96,17 @@ export function companionDocked(store, who, { now = Date.now } = {}) {
 // One player, one household: what he did in the Station before any Companion docked sits under the placeholder Companion the map made
 // (a save with no world yet, no key seen). The first Companion to dock takes that household over, so the dock does not start another:
 // it becomes the Station's part (`st`) of the Companion's save, which has none yet (one that has not played holds no save at all).
-// Returns whether it moved.
+// Returns whether it moved; null when a write failed and everything is as it was.
 function givePlaceholderHousehold(store, map, who, now) {
   const [first] = map.known;
   if (map.known.length !== 1 || first.id === who.id || first.pub != null) return false;
   const from = saveKeyOf(first.id), to = saveKeyOf(who.id), saved = read(store, from);
   if (!worldlessStation(saved) || !takesStation(store, to)) return false;
   const target = read(store, to);
-  try { store.setItem(to, JSON.stringify(target ? { ...target, st: saved.st } : saved)); store.removeItem(from); } catch { return false; }
-  map.known[0] = { id: who.id, name: typeof who.name === "string" ? who.name.slice(0, 24) : null, at: now() }; map.active = who.id;
+  const next = { ...map, active: who.id, known: [entryOf(who, now)] };
+  const text = JSON.stringify(target ? { ...target, st: saved.st } : saved);
+  if (!writeAll(store, [[to, text], [MAP_KEY, JSON.stringify(next)], [from, null]])) return null;
+  Object.assign(map, next);
   return true;
 }
 const worldlessStation = (save) => !!save && save.wid == null && !!save.st;
@@ -125,42 +129,72 @@ function trustPub(map, entry, pub, now) {
 // The key the Station trusts for a Companion, or null: none seen yet, or the last dock offered a different one (a sleep stays dimmed).
 export const trustedPub = (store, id) => { const k = knownCompanion(store, id); return k && k.pub && !k.pubMismatch ? k.pub : null; };
 export const knownCompanion = (store, id) => stationMap(store).known.find((k) => k.id === id) ?? null;
-// A Companion docked that the household does not belong to, or null when it does. `kept`: the Station holds a household (state.mjs kept);
-// `wid`: the household's world. who.wid: the world the Companion plays now. A Station with no household yet gives itself to the first.
-export function meetCompanion(store, who, { kept, wid }) {
-  if (!kept || !who || !ID_RE.test(who.id)) return null;
-  const map = stationMap(store), known = map.known.find((one) => one.id === who.id);
-  if (known?.aside) return "old";
-  if (!known) return "new";
-  return who.id === map.active && who.wid && wid && who.wid !== wid ? "new" : null;
+// When a realm began, as its Companion's save text says it (ms), or 0.
+export const beganIn = (text) => { try { return JSON.parse(text)?.began || 0; } catch { return 0; } };
+// The same realm: the same land, begun at the same time (there are 48 lands, so an emptied Companion can come upon the same one).
+// What either side does not say is no difference.
+const differ = (one, two) => !!one && !!two && one !== two;
+export const sameRealm = (one, two) => !differ(one.wid, two.wid) && !differ(one.began, two.began);
+// A Companion docked that the household does not belong to, or null when it does. `household`: { kept (state.mjs kept: the Station
+// holds one), wid, began }; who.wid, who.began: the realm the Companion plays now. A Station with no household yet gives itself to
+// the first. One set aside is "old" while it plays the realm it was set aside with; emptied and played in another it is "new":
+// that realm then goes to sleep first.
+export function meetCompanion(store, who, household) {
+  if (!household.kept || !who || !ID_RE.test(who.id)) return null;
+  const map = stationMap(store), aside = map.known.find((one) => one.id === who.id)?.aside;
+  if (aside) return sameRealm(who, aside) ? "old" : "new";
+  return who.id === map.active && sameRealm(who, household) ? null : "new";
 }
-// The entry of a Companion set aside (when, and who it carried then), or null.
+// The entry of a Companion set aside (when, who it carried then, and the realm it played), or null.
 export const asideOf = (store, id) => knownCompanion(store, id)?.aside ?? null;
-// The household moves to `who`: its document goes under the new id's key (read back), the old key is cleared, the Companion it
-// had is set aside
-// (`aside: { at, carried }`, who carried what then) and `who` is the active one. The same id (an emptied Companion) changes nothing here.
-// Returns { ok, from, to } or { ok: false }.
-export function replaceCompanion(store, who, { now = Date.now, carried = [] } = {}) {
-  const map = stationMap(store), from = map.active;
-  if (!who || !ID_RE.test(who.id)) return { ok: false };
-  if (who.id === from) return { ok: true, from, to: from };
-  const raw = store.getItem(saveKeyOf(from));
-  let doc = null; try { doc = JSON.parse(raw); } catch { /* not a save */ }
-  if (!doc || typeof doc !== "object") return { ok: false };
-  const text = JSON.stringify({ ...doc, companionId: who.id });
-  try {
-    store.setItem(saveKeyOf(who.id), text);
-    if (store.getItem(saveKeyOf(who.id)) !== text) return { ok: false };
-    store.removeItem(saveKeyOf(from));
-  } catch { return { ok: false }; }
-  const was = map.known.find((one) => one.id === from);
-  if (was) was.aside = { at: now(), carried: carried.slice() };
-  let entry = map.known.find((one) => one.id === who.id);
-  if (!entry) {
-    entry = { id: who.id, name: typeof who.name === "string" ? who.name.slice(0, 24) : null, at: now() };
-    map.known.push(entry);
+// The household moves to `who`: its document (`doc`, else as stored) goes under the new id's key, the map says who is active and who is
+// set aside (`aside`: when, who it carried, its realm) and whose copies are still to be moved, and only then the old key is cleared.
+// The same id (an emptied Companion) only gets the document. Returns { ok, from, to }, or { ok: false } with everything as it was.
+export function replaceCompanion(store, who, { now = Date.now, carried = [], doc = null } = {}) {
+  const map = stationMap(store), from = map.active, household = doc ?? read(store, saveKeyOf(from));
+  if (!who || !ID_RE.test(who.id) || !household || typeof household !== "object") return { ok: false };
+  const writes = [[saveKeyOf(who.id), JSON.stringify({ ...household, companionId: who.id })]];
+  if (who.id !== from) {
+    const aside = { at: now(), carried: carried.slice(), wid: household.wid ?? null, began: beganIn(household.save) };
+    giveMap(map, who, aside, now);
+    writes.push([MAP_KEY, JSON.stringify(map)], [saveKeyOf(from), null]);
   }
+  return writeAll(store, writes) ? { ok: true, from, to: who.id } : { ok: false };
+}
+// On the map: the active Companion is set aside, `who` is the active one, and the copies under the old id are owed to it.
+function giveMap(map, who, aside, now) {
+  const from = map.active, was = map.known.find((one) => one.id === from);
+  if (was) was.aside = aside;
+  let entry = map.known.find((one) => one.id === who.id);
+  if (!entry) { entry = entryOf(who, now); map.known.push(entry); }
   delete entry.aside; trustPub(map, entry, who.pub, now);
-  map.active = who.id; writeMap(store, map);
-  return { ok: true, from, to: who.id };
+  map.active = who.id;
+  map.copiesFrom = [...new Set([...(map.copiesFrom ?? []), from])].filter((id) => id !== who.id);
+}
+// The Companions whose copies and sleeping realms are not yet under the active one's key (takeover.mjs moveCopies), and one that is done.
+export const copiesOwed = (store) => readMap(store)?.copiesFrom ?? [];
+export function copiesMoved(store, id) {
+  const map = readMap(store); if (!map) return;
+  map.copiesFrom = (map.copiesFrom ?? []).filter((one) => one !== id);
+  if (!map.copiesFrom.length) delete map.copiesFrom;
+  writeMap(store, map);
+}
+// Writes [key, text] in order (text null: the key goes), each read back. One that fails puts back what was there, the last first, and
+// stops where that fails too: a document the map points at is never taken away. True when all are written.
+function writeAll(store, writes) {
+  const was = [];
+  for (const [key, text] of writes) {
+    was.unshift([key, store.getItem(key)]);
+    if (put(store, key, text)) continue;
+    was.every(([old, bytes]) => put(store, old, bytes));
+    return false;
+  }
+  return true;
+}
+function put(store, key, text) {
+  try {
+    if (store.getItem(key) === text) return true;
+    if (text === null) store.removeItem(key); else store.setItem(key, text);
+    return store.getItem(key) === text;
+  } catch { return false; }
 }
