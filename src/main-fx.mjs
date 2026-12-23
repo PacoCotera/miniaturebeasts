@@ -41,7 +41,7 @@ import { counters_show, counters_busy, counters_reset } from './ui/counters.mjs'
 import { plates_show } from './ui/plates.mjs';
 import { floats_build, floats_show } from './ui/fx-floats.mjs';
 import { nametag_show } from './ui/nametag.mjs';
-import { tag_is_faced } from './rules/her-screen.mjs';
+import { tag_is_faced, tag_is_playing } from './rules/her-screen.mjs';
 import { tag_in_new } from './render/tag.mjs';
 import { game_here } from './state/game.mjs';
 import { screen_root, message_rect } from './ui/screen.mjs';
@@ -230,6 +230,21 @@ export function fx_over(view, cam, art, now) {
   fx_draw(port_of(view, cam), fxs.fx, art, now);
 }
 
+// Fills what the name tag of creature `id` is asked from (render/tag.mjs tag_in_new): placed firmly for the one he faces and for one who
+// plays or sleeps; only the faced one's may cover a neighbour, when nothing else is left.
+function tag_ask(game, look, world, id) {
+  tag_in.sc = look.scene;
+  tag_in.art = look.art;
+  tag_in.cam = look.cam;
+  tag_in.self = world !== 0 ? creature_of(game, id) : -1;
+  const faced = world !== 0 ? tag_is_faced(game, id) : 0;
+  tag_in.faced = faced === 1 || world === 0 ? faced : tag_is_playing(game, look.scene.lv, id);
+  tag_in.clear_only = 1 - faced;
+  tag_in.now = look.now;
+  tag_in.motion = look.motion;
+  message_rect(tag_in.msg);
+}
+
 // The counters and chips for the screen. world: 1 the place alone, 2 the place with a menu over it (no chips; the tag stays), 0 any other.
 // look: { cam, now, motion, scene, art }, what this frame is drawn with.
 export function fx_screen(game, look, world, status) {
@@ -237,14 +252,7 @@ export function fx_screen(game, look, world, status) {
   counters_show(game.hold.mat, fxs.fx.pop_at, look.now, look.motion);
   plates_show({ have: game.dock.exp_shield, max: game.dock.exp_smax, lost: fxs.fx.plate_i, at: fxs.fx.plate_at }, look.now, look.motion);
   floats_show(fxs.fx, look.cam, look.now, look.motion, world === 1 ? 1 : 0);
-  tag_in.sc = look.scene;
-  tag_in.art = look.art;
-  tag_in.cam = look.cam;
-  tag_in.self = world !== 0 ? creature_of(game, status.tag) : -1;
-  tag_in.faced = world !== 0 ? tag_is_faced(game, status.tag) : 0;
-  tag_in.now = look.now;
-  tag_in.motion = look.motion;
-  message_rect(tag_in.msg);
+  tag_ask(game, look, world, status.tag);
   nametag_show(tag_in, status.names, status.tag, world !== 0 ? 1 : 0);
 }
 

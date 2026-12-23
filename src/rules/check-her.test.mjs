@@ -23,7 +23,7 @@ import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
 import { game_cr_go } from '../state/creature-turn.mjs';
 import { game_told_put } from '../state/creature-routine.mjs';
 import { night_sleep_set } from '../state/night.mjs';
-import { her_screen, tag_screen } from './her-screen.mjs';
+import { her_screen, tag_screen, tag_is_playing } from './her-screen.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_DUSK } from '../data/creatures.mjs';
 import { DAY_PLAYED } from '../data/habit.mjs';
 import { SP_WICKLE } from '../data/species.mjs';
@@ -231,4 +231,10 @@ test('he faces A: the brackets and the name are hers, whether she is awake or sl
   assert.equal(tag(), ID);   // B plays
   her_follow_put(s.game.her, 9);
   assert.equal(tag(), 9);    // B plays and he follows her: brackets and name are B's
+});
+
+test('tag_is_playing: true for the one who plays or sleeps in view, not for another', () => {
+  const s = dusk();
+  game_here(s.game).cr_hab[1] = 1;
+  assert.deepEqual([tag_is_playing(s.game, s.lv, 9), tag_is_playing(s.game, s.lv, ID), tag_is_playing(s.game, s.lv, -1)], [1, 0, 0]);
 });
