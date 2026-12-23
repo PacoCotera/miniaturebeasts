@@ -23,6 +23,7 @@ import { weather_band_set, weather_bank_set } from '../state/weather.mjs';
 import { night_met_add, night_sleep_of, night_sleep_clear, night_rec } from '../state/night.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
 import { MSG_HAB_BEAT, MSG_HAB_TELL, MSG_KEPT } from '../data/codes.mjs';
+import { KEEP_TELL } from '../data/ease.mjs';
 import { WORD_NOTE_NO_ROOM } from '../data/habit-words.mjs';
 import { habit_tell_line, habit_beat_line, habit_note_line } from '../ui/habit-lines.mjs';
 import { ST_HAB, ST_IDLE, MOMENT_ACT_EAT } from '../data/creatures.mjs';
@@ -445,6 +446,22 @@ test('at midday she lands at her flowers for her tell, bounces four beats and ha
   assert.equal(moment_acts_of(s.g.moment, ID) & MOMENT_ACT_EAT, 0, 'and it is no drink');
   tick_as(s, 60);
   assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'once a day');
+});
+
+test('a bounce that has only ended is no new tell: the press after her last beat never says "something is starting"', () => {
+  const s = bounce_scene();
+  assert.equal(bounce_until(s), HAB_BOUNCE);
+  game_set_pos(s.g, s.pl.cr_x[s.i] - 4, s.pl.cr_y[s.i]);
+  note_take(s.g, s.lv, null, s.i);
+  const why = [];
+  for (let k = 0; k < BEATS + 3 && (k === 0 || s.pl.cr_hab[s.i] !== HAB_NONE); k++) {
+    game_notes_reset(s.g);
+    keep_still(s.g, s.lv, null, s.i);
+    const at = Array.from(s.g.note_kind.subarray(0, s.g.note_n)).indexOf(MSG_KEPT);
+    if (at >= 0) why.push(s.g.note_a[at]);
+  }
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'it has played');
+  assert.equal(why.includes(KEEP_TELL), false, 'no "something is starting" after an end');
 });
 
 test('she bounces in the afternoon too, but not at dawn, at dusk or by night', () => {
