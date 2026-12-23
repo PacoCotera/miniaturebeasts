@@ -5,9 +5,13 @@
 // hiding or flight; fl, the tiles of flight she has left (-1 none); fid, the id of the fruit she goes for (0 none); wet, 1 while she is
 // wet; visit_id and visit_until, the creature that comes to her haunt for the calm window (-1 none) and the light it may arrive by; visitor
 // (format 24), the creature she drew for the calm window, on her side;
-// edge_in, 1 for one that came in over the place's edge.
+// edge_in, 1 for one that came in over the place's edge. Format 53, what a place keeps of who has settled: pl_cr_calm, a creature's quiet
+// count in four bits (two to a byte, in the order of pl_cr_*); pl_taken, a place's settle moments had on this expedition, one bit a kind
+// number; moment_acts, the acts each creature did on this expedition (state/moment.mjs moment_pack). A record of format 52 reads them at
+// their start values: nothing settled yet.
 import { CR_MAX, NO_FLIGHT, NO_VISITOR } from '../../data/creatures.mjs';
 import { MAP_CELLS, LIVE_CR_MAX } from '../../data/save-limits.mjs';
+import { MOMENT_ACTS_BYTES } from '../../data/night.mjs';
 
 export function others_rec_new() {
   const size = MAP_CELLS * CR_MAX;
@@ -22,6 +26,9 @@ export function others_rec_new() {
     pl_cr_visit_id: new Int32Array(size).fill(NO_VISITOR),
     pl_cr_visit_until: new Int16Array(size),
     pl_cr_edge_in: new Uint8Array(size),
+    pl_cr_calm: new Uint8Array(size / 2),
+    pl_taken: new Uint32Array(MAP_CELLS),
+    moment_acts: new Uint8Array(MOMENT_ACTS_BYTES),
     lc_bold: new Uint8Array(LIVE_CR_MAX),
     lc_ready: new Uint8Array(LIVE_CR_MAX),
     lc_go: new Uint8Array(LIVE_CR_MAX),

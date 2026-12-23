@@ -1,6 +1,6 @@
 // What the wild creatures did this expedition (the reference's ex.momented and ex.stats.sheds): the acts each did, by its id, and the
-// pods their moments dropped. Run-time like the notes: the save has no field for them, so a save made mid-expedition loses them. Kept in
-// g.moment, as the roster and the once-flags are.
+// pods their moments dropped. Kept in g.moment, as the roster and the once-flags are; the save keeps the acts
+// by moment_pack and moment_unpack, not the pods.
 import { MOMENT_ID_N, REALM_ID_N, VISITOR_ID_BASE } from '../data/night.mjs';
 
 export function moment_new() {
@@ -36,4 +36,15 @@ export function moment_count_shed(moment) {
 export function moment_clear(moment) {
   moment.acts.fill(0);
   moment.sheds = 0;
+}
+
+// The acts, two bits an id and four ids to a byte, written into `packed` (the save's list, MOMENT_ACTS_BYTES long).
+export function moment_pack(moment, packed) {
+  packed.fill(0);
+  for (let slot = 0; slot < MOMENT_ID_N; slot++) packed[slot >> 2] |= moment.acts[slot] << ((slot & 3) * 2);
+}
+
+// The acts as moment_pack wrote them.
+export function moment_unpack(moment, packed) {
+  for (let slot = 0; slot < MOMENT_ID_N; slot++) moment.acts[slot] = (packed[slot >> 2] >> ((slot & 3) * 2)) & 3;
 }

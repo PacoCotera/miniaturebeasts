@@ -66,6 +66,7 @@ const CODES = [
   ['cassette_state', CASSETTE_HOME, 0], ['cassette_cell', MAP_CELLS - 1, 0],
   ['seen_cell', MAP_CELLS - 1, 0], ['keep_cell', MAP_CELLS - 1, 0], ['target_cell', MAP_CELLS - 1, 0], ['last_start', MAP_CELLS - 1, 0],
   ['target_who', ID_MAX - 1, 0], ['pl_tracks', TRACKS_ALL, 0], ['pl_signs', SWEEP_ALL, 0],['pl_kinds', TRACKS_ALL, 0],
+  ['pl_taken', TRACKS_ALL, 0],
   ['pl_fruit', FEAT_MAX + FRUIT_MAX, 0],
   ['seen_tile', PLACE_MAX_H * 256 - 1, 0], ['last_tile', PLACE_MAX_H * 256 - 1, 0], ['her_follow', ID_MAX - 1, 0], ['her_sharp', 32767, 0],
   ['lc_gone_tile', PLACE_MAX_H * TILE_KEY - 1, 'lc_count'],
