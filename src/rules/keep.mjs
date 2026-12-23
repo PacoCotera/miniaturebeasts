@@ -37,6 +37,7 @@ import { day_spend } from './day.mjs';
 
 // The ids of the creatures in a tell or a habit before a wait, in the place's order (the reference joins them into a text and compares).
 const tell_ids = new Int16Array(CR_MAX);
+const tell_own = new Uint8Array(CR_MAX);   // 1 where that creature was in a habit of a kind's own (habit_kind): its end is not a new tell
 let tell_count = 0;
 
 // What was true before the wait: her ease when the hold began, the rain over the place, the part of day, the plates held, and whether the
@@ -62,19 +63,30 @@ function tells_take(game) {
   for (let i = 0; i < place.cr_n; i++) {
     if (!tell_counts(game, place, i)) continue;
     tell_ids[tell_count] = place.cr_id[i];
+    tell_own[tell_count] = habit_kind(place.cr_sp[i]) === 1 && place.cr_hab[i] !== HAB_NONE ? 1 : 0;
     tell_count += 1;
   }
 }
 
+// A tell is new: a creature is in one that was not before, or one that was is gone (a Loika's). A kind's own habit that has only ended
+// is not a new tell (nothing is starting): it never stops a hold nor gives its line.
 function tells_changed(game) {
   const place = game_here(game);
-  let at = 0;
+  let seen = 0;
   for (let i = 0; i < place.cr_n; i++) {
     if (!tell_counts(game, place, i)) continue;
-    if (at >= tell_count || tell_ids[at] !== place.cr_id[i]) return 1;
-    at += 1;
+    let k = 0;
+    while (k < tell_count && tell_ids[k] !== place.cr_id[i]) k += 1;
+    if (k === tell_count) return 1;
+    seen += 1;
   }
-  return at !== tell_count ? 1 : 0;
+  if (seen === tell_count) return 0;
+  for (let k = 0; k < tell_count; k++) {
+    let here = 0;
+    for (let i = 0; i < place.cr_n && here === 0; i++) here = tell_counts(game, place, i) && tell_ids[k] === place.cr_id[i] ? 1 : 0;
+    if (here === 0 && tell_own[k] === 0) return 1;
+  }
+  return 0;
 }
 
 // Does it rain over the place's column (never in a cave).

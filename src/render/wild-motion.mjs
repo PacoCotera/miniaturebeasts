@@ -442,11 +442,14 @@ function peplos_acts(pose, pl, i, now) {
 // Her bounce's frame (her bob frames 0 to 3, art.creature_peplos_bob): landed, wings raised, for the tell and her last beat; her hop,
 // her higher hop and her hover over the grass on the first three beats. Her shadow stays on the ground while a hop lifts her.
 const BOUNCE_FRAMES = [1, 2, 3, 0];
+const BOUNCE_HIGHER = 1;        // the beat of her higher hop ("another, higher")
+const BOUNCE_HIGHER_LIFT = 2;
 function bounce_acts(pose, pl, i) {
   const beat = pl.cr_hab_n[i] - pl.cr_hab_tell[i];
   pose.bounce = beat < 0 ? 0 : BOUNCE_FRAMES[Math.min(beat, BEATS - 1)];
   pose.shadow = pose.bounce > 0 ? 1 : 0;
   pose.dx = 0;
+  pose.dy = beat === BOUNCE_HIGHER ? -BOUNCE_HIGHER_LIFT : 0;   // her higher hop is drawn two pixels up, her shadow not
 }
 
 // The pose of a kind whose habit is its own (an Untuva's, a Rupar's lying in the sun): 1 when it is drawn.
