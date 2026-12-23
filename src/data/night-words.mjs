@@ -44,6 +44,8 @@ export const WORD_DUSK_FED_MANY = [
 export const WORD_DUSK_KINDS = [
   'Dusk. ', ' and ', ' other', 's', ' took to you today. They will sleep in their pods if you do not wake them.'
 ];
+// The same for one such creature alone (the Tuliko: she aired her scales while he stayed).
+export const WORD_DUSK_KIND_ONE = ['Dusk. ', ' took to you today. She will sleep in her pod if you do not wake her.'];
 
 // Night on a fed day: her pod closed, or she was woken.
 export const WORD_NIGHT_FED = ['Night. ', ' sleeps in her pod'];

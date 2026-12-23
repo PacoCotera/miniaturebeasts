@@ -227,7 +227,7 @@ function peplos_air_lost(game, pl, i) {
 }
 
 // Is the habit that plays lost: she is gone, her ease is 2 or more, (the calm habit) the one she is calming is startled or gone, or the air
-// turns (a Peplos's dew: rain; a Rupar's slats and a Wickle's gaze: rain or fog).
+// turns (a Peplos's dew: rain; a Rupar's slats and a Wickle's gaze: rain or fog; a Tuliko's airing is lost by air.mjs).
 export function habit_is_lost(game, lv, i) {
   const pl = game_here(game);
   if (pl.cr_gone[i] !== 0 || habit_ease(game, i) >= 2) return 1;
@@ -282,7 +282,7 @@ export function habit_free(game, i) {
 }
 
 // Nothing starts while she is gone, her ease is 2 or more, or she is fleeing, alert, approaching or watching.
-function habit_may_start(game, i) {
+export function habit_may_start(game, i) {
   const st = game_here(game).cr_st[i];
   if (game_here(game).cr_gone[i] !== 0 || habit_ease(game, i) >= 2) return 0;
   return st === ST_FLEE || st === ST_ALERT || st === ST_APPROACH || st === ST_WATCH ? 0 : 1;
