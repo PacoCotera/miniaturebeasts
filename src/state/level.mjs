@@ -45,10 +45,11 @@ export function level_new(grid, blocked, ground) {
     way_n: 0, way_x: new Uint8Array(BANK_SITES_MAX), way_y: new Uint8Array(BANK_SITES_MAX),
     // the open ways up the place's grid has, found once by store/level.mjs: the left of each one's two columns and its lip row
     gap_n: 0, gap_x: new Uint8Array(GAP_SITES_MAX), gap_y: new Uint8Array(GAP_SITES_MAX),
-    // the gap of each creature of this place that keeps one (a named Tuikis: rules/stand.mjs dig_spots_make is the one writer), by
-    // her place in the creature list (dgap_n of them are looked at): the tile she digs on, and the way she faces there (1 east, -1
-    // west; 0 for no gap). The tile she faces is where her two rocks stand: nobody walks through it. Made again each action.
-    dgap_n: 0, dgap_x: new Uint8Array(GAP_MAX), dgap_y: new Uint8Array(GAP_MAX), dgap_face: new Int8Array(GAP_MAX),
+    // the gaps of this place's creatures that keep one (a named Tuikis: rules/stand.mjs dig_spots_make is the one writer), dgap_n of
+    // them in a short list: her place in the creature list, the tile she digs on, and the way she faces there (1 east, -1 west). The
+    // tile she faces is where her two rocks stand: nobody walks through it. Made again each action.
+    dgap_n: 0, dgap_who: new Uint8Array(GAP_MAX), dgap_x: new Uint8Array(GAP_MAX), dgap_y: new Uint8Array(GAP_MAX),
+    dgap_face: new Int8Array(GAP_MAX),
   };
 }
 
@@ -79,8 +80,14 @@ export function level_way_at(lv, x, y) {
 
 // Do the two rocks of a gap stand on tile (x, y), the tile a creature at her spot faces?
 function level_gap_at(lv, x, y) {
-  for (let k = 0; k < lv.dgap_n; k++) if (lv.dgap_face[k] !== 0 && lv.dgap_y[k] === y && lv.dgap_x[k] + lv.dgap_face[k] === x) return 1;
+  for (let k = 0; k < lv.dgap_n; k++) if (lv.dgap_y[k] === y && lv.dgap_x[k] + lv.dgap_face[k] === x) return 1;
   return 0;
+}
+
+// The place in the gap list of the gap of the creature in place i of the creature list, -1 when she keeps none.
+export function level_dgap_of(lv, i) {
+  for (let k = 0; k < lv.dgap_n; k++) if (lv.dgap_who[k] === i) return k;
+  return -1;
 }
 
 // Does tile i of the grid walk? No for a kind that blocks, for a tile under a line and for one a gap's rocks stand on; a dug rock tile

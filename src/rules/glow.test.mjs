@@ -232,23 +232,23 @@ test('her gap: the rocks stand beside her spot as soon as she is named, on rock 
   const s = dig_scene();
   dig_spots_make(s.g, s.lv);
   const k = s.i;   // her place in the creature list
-  assert.notEqual(s.lv.dgap_face[k], 0);
+  assert.equal(s.lv.dgap_n, 1);
+  assert.equal(s.lv.dgap_who[0], k);
   const x = s.lv.dgap_x[k], y = s.lv.dgap_y[k], face = s.lv.dgap_face[k];
   assert.ok(Math.abs(x - STONES_X) <= 3 && Math.abs(y - STONES_Y) <= 3, 'her spot is by her stones');
   assert.ok(face === 1 || face === -1);
   assert.equal(level_walks(s.lv, y * 24 + x), 1, 'her spot walks');
   assert.equal(level_walks(s.lv, y * 24 + x + face), 0, 'the rocks\' tile does not');
-  assert.equal(s.lv.dgap_n, s.i + 1);
-  const again = dig_scene();
+    const again = dig_scene();
   dig_spots_make(again.g, again.lv);
   const same = [again.lv.dgap_x[k], again.lv.dgap_y[k], again.lv.dgap_face[k]];
   assert.deepEqual(same, [x, y, face], 'drawn from the seed, her id and the place: the same each time');
   const meadow = dig_scene(1, 0);
   dig_spots_make(meadow.g, meadow.lv);
-  assert.equal(meadow.lv.dgap_face[meadow.i], 0, 'on a meadow she keeps no gap');
+  assert.equal(meadow.lv.dgap_n, 0, 'on a meadow she keeps no gap');
   const unnamed = dig_scene(0);
   dig_spots_make(unnamed.g, unnamed.lv);
-  assert.equal(unnamed.lv.dgap_face[unnamed.i], 0, 'an unnamed one keeps none');
+  assert.equal(unnamed.lv.dgap_n, 0, 'an unnamed one keeps none');
 });
 
 test('no gap where the tile she would face is a bush or the place has a one-tile way through it', () => {
@@ -259,7 +259,7 @@ test('no gap where the tile she would face is a bush or the place has a one-tile
     for (const dy of [-1, 1]) s.lv.line[(y + dy) * 24 + x + face] = 1;
   }
   dig_spots_make(s.g, s.lv);
-  assert.equal(s.lv.dgap_face[s.i], 0, 'the rocks would shut a one-tile way');
+  assert.equal(s.lv.dgap_n, 0, 'the rocks would shut a one-tile way');
 });
 
 test('at midday at her stones she steps onto her spot, tells, plays four beats with the rocks standing, and is done for the day', () => {
@@ -275,7 +275,7 @@ test('at midday at her stones she steps onto her spot, tells, plays four beats w
   while (s.pl.cr_hab[s.i] !== HAB_NONE && s.pl.cr_hab_n[s.i] - s.pl.cr_hab_tell[s.i] < BEATS) tick(s);
   tick(s, 3);
   assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'the habit has played');
-  assert.notEqual(s.lv.dgap_face[s.i], 0, 'the rocks stay after she leaves');
+  assert.equal(s.lv.dgap_n, 1, 'the rocks stay after she leaves');
   tick(s, 30);
   assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'once a day');
   night_sleep_clear(s.g.night);

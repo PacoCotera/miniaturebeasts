@@ -6,9 +6,10 @@
 // land's light, her pictures through hers.
 import { TILE, APRON, PAWN_DX, PAWN_DY, PAWN_SIZE } from '../data/walk.mjs';
 import { HAB_DIG, ROW_DIG, habit_row } from '../data/habit.mjs';
-import { DIG_SHOW_MS, DIG_SHOWS, GAP_REACH, GAP_W, GAP_MAX } from '../data/dig-spot.mjs';
+import { DIG_SHOW_MS, DIG_SHOWS, GAP_REACH, GAP_W } from '../data/dig-spot.mjs';
 import { TUIKIS_DIG_EAT } from '../data/creature-tuikis-dig.mjs';
 import { game_here } from '../state/game.mjs';
+import { level_dgap_of } from '../state/level.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 
 const LAST = DIG_SHOWS - 1;
@@ -53,9 +54,10 @@ export function tdig_pose(pose, fx, game, i, now) {
   if (pose.tdig < 0) return;
   if (tdig_head(pose.tdig) === 1) { pose.dx = 0; pose.dy = 0; }   // her head is in: she stands still (her picture: creaturepose.mjs)
   const lv = game.world !== null && game.slot >= 0 ? game.world.lv[game.slot] : null;
-  if (lv === null || lv === undefined || lv.dgap_face[i] === 0) return;
-  pose.x = (lv.dgap_x[i] + APRON) * TILE;
-  pose.y = (lv.dgap_y[i] + APRON) * TILE;
+  const k = lv === null || lv === undefined ? -1 : level_dgap_of(lv, i);
+  if (k < 0) return;
+  pose.x = (lv.dgap_x[k] + APRON) * TILE;
+  pose.y = (lv.dgap_y[k] + APRON) * TILE;
 }
 
 // The eat frame (index) her show lays her pictures on, -1 when her show has none of it (her idle, or her head in).
@@ -81,8 +83,8 @@ export function tdig_grit_of(art, pose) {
 // between them whenever she is at her spot and they stand alone when she is not.
 export function gaps_add(sc, seen, add, slot0, sort0) {
   const lv = sc.lv;
-  for (let k = 0; k < GAP_MAX; k++) {
-    if (lv.dgap_face[k] === 0 || seen(sc, lv.dgap_x[k] + APRON, lv.dgap_y[k] + APRON) === 0) continue;
+  for (let k = 0; k < lv.dgap_n; k++) {
+    if (seen(sc, lv.dgap_x[k] + APRON, lv.dgap_y[k] + APRON) === 0) continue;
     add(lv.dgap_y[k] * TILE + sort0 - 1, slot0 - 2 * k);
     add(lv.dgap_y[k] * TILE + sort0 + 1, slot0 - 2 * k - 1);
   }

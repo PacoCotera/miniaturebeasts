@@ -419,7 +419,11 @@ function haunts_saved(place, sites, i) {
 export function spawn_arrive(game, level) {
   if (!level.cw) return;
   // A resumed game has its creatures made but no list of sites: make the sites there.
-  if (game_here(game).cr_made) { if (level.cw.sites.count === 0) sites_walkable(level.cw, level); return; }
+  if (game_here(game).cr_made) {
+    if (level.cw.sites.count === 0) sites_walkable(level.cw, level);
+    dig_spots_make(game, level);   // a place seen again has its rocks standing from the first picture
+    return;
+  }
   if (game_here(game).cr_live) spawn_take_list(game, level);
   else spawn_enter(game, level);
   dig_spots_make(game, level);

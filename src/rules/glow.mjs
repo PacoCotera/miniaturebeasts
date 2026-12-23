@@ -14,6 +14,7 @@ import { HINT_NONE, HINT_BURROW, HINT_FOG, HINT_STONES } from '../data/diet.mjs'
 import { game_here } from '../state/game.mjs';
 import { game_cr_slide, game_cr_face } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
+import { level_dgap_of } from '../state/level.mjs';
 import { weather_rain, weather_in_bank } from '../state/weather.mjs';
 import { habit_start, habit_play, habit_at_spot, habit_free } from './habit.mjs';
 import { settle_stays } from './settle.mjs';
@@ -56,19 +57,21 @@ function dig_taken(game, i, x, y) {
   return 0;
 }
 
+// The place in the level's gap list of the gap she digs at when her dig is due, else -1.
 function dig_due(game, level, i, rt, ready) {
   const place = game_here(game);
-  if (level.ground !== GROUND_ROCK || level.dgap_face[i] === 0) return 0;
-  if (dig_free(game, i, ready) === 0 || habit_free(game, i) === 0 || habit_at_spot(game, i, rt) === 0) return 0;
-  const x = level.dgap_x[i], y = level.dgap_y[i];
-  return cheb(place.cr_x[i], place.cr_y[i], x, y) <= 1 && dig_taken(game, i, x, y) === 0 ? 1 : 0;
+  const k = level.ground === GROUND_ROCK ? level_dgap_of(level, i) : -1;
+  if (k < 0 || dig_free(game, i, ready) === 0 || habit_free(game, i) === 0 || habit_at_spot(game, i, rt) === 0) return -1;
+  const x = level.dgap_x[k], y = level.dgap_y[k];
+  return cheb(place.cr_x[i], place.cr_y[i], x, y) <= 1 && dig_taken(game, i, x, y) === 0 ? k : -1;
 }
 
 // Starts her dig when it is due: she steps onto her spot, turns to her rocks and her tell begins. Returns 1 when it began.
 function dig_start(game, level, i, rt, ready) {
-  if (dig_due(game, level, i, rt, ready) === 0) return 0;
-  game_cr_slide(game, i, level.dgap_x[i], level.dgap_y[i], level.dgap_face[i]);
-  game_cr_face(game, i, level.dgap_face[i]);
+  const k = dig_due(game, level, i, rt, ready);
+  if (k < 0) return 0;
+  game_cr_slide(game, i, level.dgap_x[k], level.dgap_y[k], level.dgap_face[k]);
+  game_cr_face(game, i, level.dgap_face[k]);
   habit_start(game, level, i, HAB_DIG);
   return 1;
 }

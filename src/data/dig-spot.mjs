@@ -1,8 +1,8 @@
 // A named Tuikis's gap among the stones (rules/stand.mjs dig_spots_make): where she digs, and the numbers
 // of her dig's showing (render/tuikis-dig.mjs). Plain numbers only, so each line has a C twin.
 
-// The most gaps a place holds: one for each named Tuikis of the place (CR_MAX, data/creatures.mjs, is the most creatures).
-export const GAP_MAX = 16;
+// The most gaps a place holds: one for each named Tuikis of the place that keeps stones, the first four of the creature list.
+export const GAP_MAX = 4;
 // Her two rocks reach this many pixels past her 32 px frame, on the side she faces, into the tile she faces (a tile is 48 px, her frame
 // stands 8 px in): the tile she faces must be free of a bush and of a wall, and a rock stands on it.
 export const GAP_REACH = 12;

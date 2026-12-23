@@ -2,6 +2,7 @@
 // samples (state/hold.mjs holds its writers and queries; rules/note.mjs adds a keepsake through hold_keepsake_add). As the reference's
 // addMat (tuning.mjs CAP) and habits.mjs sampleId.
 import { CAP, HOLD_PODS, ITEM_HABIT_WORD, STACK, SATCHEL, LAND_MEADOWS } from '../data/hold.mjs';
+import { item_noun } from '../data/habit.mjs';
 import {
   hold_set_mat, hold_sample_put, hold_sample_set_atlas, hold_sample_set_whose, hold_stack_size, hold_stack_count,
 } from '../state/hold.mjs';
@@ -30,7 +31,7 @@ export function hold_pod_room(game) {
 // of its kind fits when its stack is under STACK, or a free slot is left for a new kind. Returns 1 when it went in, 0 when there was no
 // room (the keepsake then stays in the world).
 export function hold_keepsake_add(game, id, item) {
-  const stack = hold_stack_size(game.hold, item);
+  const stack = hold_stack_size(game.hold, item_noun(roster_sp(game.roster, id), item));
   if (stack > 0 ? stack >= STACK : hold_stack_count(game.hold) >= SATCHEL) return 0;
   const at = hold_sample_put(game.hold, item, id, hold_sample_id(game.trip.seed, id, item, game.trip.atlas));
   hold_sample_set_atlas(game.hold, at, game.trip.atlas);

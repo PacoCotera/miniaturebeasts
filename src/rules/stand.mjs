@@ -137,7 +137,7 @@ export function free_around(game, lv, x, y) {
 // they stand on is rock underfoot (the level's gaps: level_walks says no). A gap is made only where the ground is rock, her spot and
 // the tile she faces are plain ground inside the place's ring (no bush, no stone or cup), and the tile she faces is no way through
 // (a passage of one tile that the rocks would shut).
-// The gap of the creature in place i of the list is the level's dgap_x, dgap_y, dgap_face (0: none) at i.
+// The gaps are the level's short list dgap_who (her place in the creature list), dgap_x, dgap_y, dgap_face (state/level.mjs level_dgap_of).
 const SPOT_RING = 3;   // the spot is the nearest plain ground to her stones within this many tiles
 
 // Is (x, y) plain ground a gap may use: inside the place's ring, reached from the ways in, ground a creature may be on, with no
@@ -182,7 +182,7 @@ function gap_side(lv, id, x, y) {
 
 // Does a gap of an earlier creature of the list have this spot already (a second Tuikis with the same stones has none).
 function gap_held(lv, x, y) {
-  for (let k = 0; k < GAP_MAX; k++) if (lv.dgap_face[k] !== 0 && lv.dgap_x[k] === x && lv.dgap_y[k] === y) return 1;
+  for (let k = 0; k < lv.dgap_n; k++) if (lv.dgap_x[k] === x && lv.dgap_y[k] === y) return 1;
   return 0;
 }
 
@@ -197,18 +197,19 @@ function gap_make(game, lv, i) {
   if (at < 0 || gap_held(lv, x, y) === 1) return;
   const face = gap_side(lv, id, x, y);
   if (face === 0) return;
-  lv.dgap_x[i] = x;
-  lv.dgap_y[i] = y;
-  lv.dgap_face[i] = face;
-  lv.dgap_n = i + 1;
+  const k = lv.dgap_n;
+  lv.dgap_who[k] = i;
+  lv.dgap_x[k] = x;
+  lv.dgap_y[k] = y;
+  lv.dgap_face[k] = face;
+  lv.dgap_n = k + 1;
 }
 
 // The gaps of the place's named Tuikis, made again: the lists and the tiles of the rocks. Called each action and when she arrives. None
 // on any ground but rock (a cave and a meadow have none).
 export function dig_spots_make(game, lv) {
   lv.dgap_n = 0;
-  lv.dgap_face.fill(0);
   if (lv.ground !== GROUND_ROCK || !lv.cw) return;
   const place = game_here(game);
-  for (let i = 0; i < place.cr_n && i < GAP_MAX; i++) gap_make(game, lv, i);
+  for (let i = 0; i < place.cr_n && lv.dgap_n < GAP_MAX; i++) gap_make(game, lv, i);
 }

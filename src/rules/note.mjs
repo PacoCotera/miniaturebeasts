@@ -17,6 +17,7 @@ import { MAP_W } from '../data/expedition.mjs';
 import { EASE_UP } from '../data/ease.mjs';
 import { MAT_D } from '../data/hold.mjs';
 import { game_here } from '../state/game.mjs';
+import { level_dgap_of } from '../state/level.mjs';
 import { game_cr_hab_note } from '../state/creature-routine.mjs';
 import { night_rec, night_rec_set, night_noted_add, night_noted_has, day_part } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
@@ -175,8 +176,9 @@ function note_bush(game, lv) {
 
 // A far note of a Tuikis's dig says where she goes: her page keeps her stones (her spot) at this part of day, and the map marks them.
 function note_stones(game, lv, i) {
-  if (making.kind !== SP_TUIKIS || making.hab !== HAB_DIG || (making.gives & GOT_PLACE) === 0 || lv.dgap_face[i] === 0) return;
-  her_keep_put(game.her, making.id, day_part(game.spent), lv.dgap_y[i] * 256 + lv.dgap_x[i], HINT_STONES);
+  const k = level_dgap_of(lv, i);
+  if (making.kind !== SP_TUIKIS || making.hab !== HAB_DIG || (making.gives & GOT_PLACE) === 0 || k < 0) return;
+  her_keep_put(game.her, making.id, day_part(game.spent), lv.dgap_y[k] * 256 + lv.dgap_x[k], HINT_STONES);
   her_keep_place(game.her, making.id, game.cell);
 }
 
