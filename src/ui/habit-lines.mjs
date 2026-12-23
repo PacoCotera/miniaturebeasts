@@ -66,7 +66,7 @@ function note_said(gives, hab) {
 
 // The tail of a note's line: the Data it gave, that she is stirring, the keepsake it left or that the satchel was full.
 function note_tail(parts) {
-  const item = (parts >> NOTE_B_ITEM) & 3;
+  const item = (parts >> NOTE_B_ITEM) & 7;
   let tail = '';
   if (((parts >> NOTE_B_FIRST) & 1) === 1) tail += WORD_NOTE_FIRST;
   else if (((parts >> NOTE_B_SIGHTING) & 1) === 1) tail += WORD_NOTE_SIGHTING;

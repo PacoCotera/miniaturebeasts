@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { creatures_tick } from './creatures.mjs';
 import { note_take } from './note.mjs';
+import { keep_still } from './keep.mjs';
 import { scene_of, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { PART_FROM, PART_DUSK, PART_MIDDAY } from '../data/day.mjs';
@@ -183,4 +184,18 @@ test('✓ on a Tuikis at her glow notes it in the field and opens no watch view'
   watch_or_press(g, { lv: [lv], realm: { land: new Uint8Array(MAP_CELLS) } }, ACT_CONFIRM);
   assert.equal(watch_is_open(), 0);
   assert.notEqual(night_rec(g.night, WATCHED, HAB_GLOW), 0, 'the press noted her glow');
+});
+
+test('a beat of her glow in his sight ends a hold, as the Untuva\'s and the Peplos\'s do (data/habit.mjs habit_kind)', () => {
+  const s = glow_scene();
+  at_dusk(s);
+  until_habit(s, 60);
+  game_set_pos(s.g, AT_X - 4, AT_Y);
+  tick(s, s.pl.cr_hab_tell[s.i]);
+  note_take(s.g, s.lv, null, s.i);
+  game_notes_reset(s.g);
+  const [from, beats] = [s.g.spent, s.g.beats_made];
+  keep_still(s.g, s.lv, null, s.i);
+  assert.ok(s.g.spent - from <= 3, 'the beat ended the hold: ' + (s.g.spent - from));
+  assert.equal(s.g.beats_made, beats + 1, 'one beat was shown');
 });

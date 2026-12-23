@@ -96,6 +96,6 @@ export function watch_read(game, lv, i) {
 // What the note's card says of the sample, from the note's own record: taken when the note left one (its item part), to come for when the
 // habit gives one and the note was not from near, else nothing. A near note that left none (already kept, or no room) adds no line.
 export function watch_sample(hab, range, parts) {
-  if (((parts >> NOTE_B_ITEM) & 3) !== 0) return SAMPLE_TAKEN;
+  if (((parts >> NOTE_B_ITEM) & 7) !== 0) return SAMPLE_TAKEN;
   return hab !== HAB_NONE && HAB_SAMPLE[hab] !== 0 && range !== RANGE_NEAR ? SAMPLE_COME : SAMPLE_NONE;
 }

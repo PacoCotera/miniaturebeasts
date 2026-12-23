@@ -20,10 +20,10 @@ import {
   EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED, OFFER_NONE,
   EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_SAY_STIRRED, EASE_SAY_SETTLED, EASE_PRI, EASE_PRI_GONE,
 } from '../data/ease.mjs';
-import { MSG_EASE_SAY } from '../data/codes.mjs';
+import { MSG_EASE_SAY, MSG_ROUND_EAT } from '../data/codes.mjs';
 import { HAB_NONE, GLOW_IDLE, GLOW_DUSK, GLOW_NAMED, GLOW_DONE, GLOW_DAY_BIT } from '../data/habit.mjs';
 import {
-  SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS, SP_AZKON,
+  SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS, SP_PEPLOS, SP_AZKON,
 } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
@@ -37,7 +37,7 @@ import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan } from './cr-step.mjs';
 import { habit_tick, habit_asleep } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
-import { notice_world_new, notice_world, notice_tick, notice_heard } from './notice.mjs';
+import { notice_world_new, notice_world, notice_tick, notice_heard, notice_dew } from './notice.mjs';
 import { hide_tick } from './dive.mjs';
 import { stir_step } from './stir.mjs';
 import { beat_try, beat_ask_new } from './beat.mjs';
@@ -49,7 +49,6 @@ import {
   round_place_of, round_azkon_stop,
 } from './round.mjs';
 import { ROUND_PACE_EVERY, ROUND_EAT_T, ROUND_STOPS } from '../data/round.mjs';
-import { MSG_ROUND_EAT } from '../data/codes.mjs';
 import { trundle_tick, TRUNDLE_NOT } from './trundle.mjs';
 import { glow_tick } from './glow.mjs';
 import { moment_finish, moment_places_eat } from './moment.mjs';
@@ -323,10 +322,11 @@ function creature_trundle(game, level, i, rt) {
 }
 
 // The action of a kind whose habit is its own (an Untuva trundles to her bush before each walk of her round, a named Tuikis lights her tail
-// once a day), when her habit has it.
+// once a day, a named Peplos finds dew at her place), when her habit has it.
 function creature_habit(game, level, i, rt) {
   const place = game_here(game);
   const id = place.cr_id[i];
+  if (place.cr_sp[i] === SP_PEPLOS) return notice_dew(game, level, i, rt, WORLD);
   const done = (night_sleep_of(game.night, id) & GLOW_DAY_BIT) !== 0 ? GLOW_DONE : 0;
   const ready = (place.cr_st[i] === ST_IDLE ? GLOW_IDLE : 0) | (rt === RT_DUSK || rt === RT_DUSK2 ? GLOW_DUSK : 0) | done |
     (night_is_named(game.night, id) === 1 ? GLOW_NAMED : 0);

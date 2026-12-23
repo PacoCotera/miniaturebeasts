@@ -6,7 +6,7 @@ import { place_new, place_view, PLACE_VIEW_OK } from './place.mjs';
 import { level_make } from './level.mjs';
 import { realm_load, REALM_OK } from './realm.mjs';
 import { world_new, world_add } from '../state/world.mjs';
-import { creatures_load, creatures_ranks, manifest_load, CREATURES_OK } from './creatures.mjs';
+import { hidden_fill, creatures_load, creatures_ranks, manifest_load, CREATURES_OK } from './creatures.mjs';
 import { stones_load, STONES_OK } from './stones.mjs';
 import { roam_load, ROAM_OK } from './roam.mjs';
 import { mapfile_new, mapfile_load, MAPFILE_OK } from './mapfile.mjs';
@@ -72,5 +72,6 @@ export function set_add(set, bytes) {
   const cr = creatures_load(place, set.tiles, set.creatures);
   if (cr.err !== CREATURES_OK) { set.what = String(place.cell); return SET_ERR_CREATURES; }
   set.world.lv[slot].cw = cr.cw;
+  hidden_fill(place, set.tiles, set.world.lv[slot].decal_on);
   return SET_OK;
 }

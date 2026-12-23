@@ -19,7 +19,7 @@ import { CARE_NO_GROWN, CARE_NO_MEM, REFUSE_FULL, REFUSE_CARRIED, REFUSE_RELEASE
 export const OLD_SAVE_V = 10;                                  // the save version the Station reads (state.mjs SAVE_V)
 const HOW_WORD = ['ground', 'slab', 'night'];                  // how a pod was found, by data/hold.mjs HOW_*
 // the Station's chapter a sample answers, by ITEM_* (a tuft is the Coat's, a whisker the Face's, a claw the Legs & Tail's)
-const CHAPTER_WORD = ['', 'coat', 'face', 'legs-tail'];
+const CHAPTER_WORD = ['', 'coat', 'face', 'legs-tail', 'coat'];
 const WHY_WORD = [];
 WHY_WORD[REFUSE_FULL] = 'full';
 WHY_WORD[REFUSE_CARRIED] = 'carried';
@@ -80,7 +80,7 @@ function sample_row(out, k) {
   const own = bay.sample_sp[k] === SP_TUIKIS && item === ITEM_TUFT ? SAMPLE_WORDS_TUIKIS : null;   // her gold fleck, not a Loika's tuft
   return {
     id: 's' + bay.sample_id[k].toString(36), lo: bay.sample_from[k], name: loika_name_of(bay.sample_name[k]),
-    sp: bay.sample_sp[k], habit: own?.habit ?? words[item], item: own?.item ?? ['', 'tuft', 'whisker', 'claw'][item],
+    sp: bay.sample_sp[k], habit: own?.habit ?? words[item], item: own?.item ?? ['', 'tuft', 'whisker', 'claw', 'tuft'][item],
     chapter: own?.chapter ?? CHAPTER_WORD[item]
   };
 }
