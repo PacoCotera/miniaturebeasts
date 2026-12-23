@@ -40,31 +40,49 @@ function rock_far(level, site, from) {
   return (stands(level, sites.x[site], sites.y[site]) === 1 ? 0 : 1000) + dist;
 }
 
+// The `nth` outcrop site of the place (-1 for none); with nth -1 how many there are.
+function rock_nth(level, nth) {
+  const sites = level.cw.sites;
+  let seen = 0;
+  for (let site = 0; site < sites.count; site++) {
+    if (sites_rock(sites.kind[site]) === 0) continue;
+    if (seen++ === nth) return site;
+  }
+  return nth < 0 ? seen : -1;
+}
+
+// Is outcrop site `site` already in the pool, the day rock or the morning rock.
+function rock_taken(site, count, day, morning) {
+  for (let k = 0; k < count; k++) if (POOL_AT[k] === site) return 1;
+  return site === day || site === morning ? 1 : 0;
+}
+
+// The nearest outcrop to `day` that is not taken yet, -1 for none.
+function rock_nearest(level, count, day, morning) {
+  let best = -1;
+  for (let site = 0; site < level.cw.sites.count; site++) {
+    if (sites_rock(level.cw.sites.kind[site]) === 0 || rock_taken(site, count, day, morning) === 1) continue;
+    if (best < 0 || rock_far(level, site, day) < rock_far(level, best, day)) best = site;
+  }
+  return best;
+}
+
 // The outcrop site of the place that stands for `which` of Azkon `id`, -1 for none. Her day rock is her own draw among the outcrops. The
 // morning rock (no bush) and the night rock (no shelter) are others: of the nearer ones to her day rock she draws one, and her night
 // rock is not her morning rock where there are three outcrops or more.
 function rock_site(level, id, which, bush) {
-  const sites = level.cw.sites;
-  let total = 0;
-  for (let site = 0; site < sites.count; site++) total += sites_rock(sites.kind[site]);
+  const total = rock_nth(level, -1);
   if (total === 0) return -1;
-  let day = dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, PLACE_AZKON_ROCK), total);
-  for (let site = 0; site < sites.count; site++) if (sites_rock(sites.kind[site]) === 1 && day-- === 0) { day = site; break; }
+  const day = rock_nth(level, dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, PLACE_AZKON_ROCK), total));
   if (which === PLACE_AZKON_ROCK || total < 2) return day;
   const morning = which === PLACE_AZKON_SHELTER && bush < 0 && total >= 3 ? rock_site(level, id, PLACE_AZKON_FRUIT, bush) : -1;
-  let chosen = 0;
-  for (; chosen < POOL; chosen++) {
-    let best = -1;
-    for (let site = 0; site < sites.count; site++) {
-      if (sites_rock(sites.kind[site]) === 0 || site === day || site === morning) continue;
-      let taken = 0;
-      for (let k = 0; k < chosen; k++) taken += POOL_AT[k] === site ? 1 : 0;
-      if (taken === 0 && (best < 0 || rock_far(level, site, day) < rock_far(level, best, day))) best = site;
-    }
-    if (best < 0) break;
-    POOL_AT[chosen] = best;
+  let count = 0;
+  while (count < POOL) {
+    POOL_AT[count] = rock_nearest(level, count, day, morning);
+    if (POOL_AT[count] < 0) break;
+    count += 1;
   }
-  return POOL_AT[dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, which), chosen)];
+  return POOL_AT[dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, which), count)];
 }
 
 // Her own place `which` by her draw into `out`; `bush` is the level's slot of her bush (-1 for none). 0 when the place has none.
