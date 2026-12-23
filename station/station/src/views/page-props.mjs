@@ -11,7 +11,7 @@ import { ownLooks } from "../looks.mjs";
 import { shapeOf, scalePlace, shapeModel, openPlace, hasReach, reachPlace } from "../trait-shapes.mjs";
 import { roundOf, roundOfCoat, roundWindowOf, squareOf, kindCardOf, reachChipOf } from "../trait-crops.mjs";
 import { lookName } from "../nursery.mjs";
-import { fill } from "./words.mjs";
+import { fill, pluralOf } from "./words.mjs";
 import { writtenOf } from "../features.mjs";
 import { boardColumns } from "../nursery-board.mjs";
 import { spreadPins } from "./pin-spread.mjs";
@@ -93,7 +93,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   // the head: the chapter's ring (one petal a trait: the one in hand orange, the one the lens has been pointed at blue) and its name
   const read = S.pageRead(mibi).includes(ch.id), petals = ch.traits.map((tr, i) => (S.pageLensed(mibi, tr) ? "g" : i === ti ? "c" : (tr.nature === "doing" ? S.pageKnown(mibi, tr) >= 1 : read) ? "1" : "0")).join(",");
   text(S.cap(mibi.name), R.name.x, R.name.baseline, R.name.role, "l");
-  text(copies ? fill(Sg.scaleCopiesHead, { traits: t.name.toLowerCase() + "s" }) : hid ? fill(Sg.setHead, { look: (/s$/.test(hid.look) ? "" : "a ") + hid.look }) : ch.name, Hd.nameX, Hd.nameBase, Hd.nameRole, "l");
+  text(copies ? fill(Sg.scaleCopiesHead, { traits: pluralOf(t.name.toLowerCase()) }) : hid ? fill(Sg.setHead, { look: (/s$/.test(hid.look) ? "" : "a ") + hid.look }) : ch.name, Hd.nameX, Hd.nameBase, Hd.nameRole, "l");
   const chips = [];
   if (!dusk) cells.forEach((cell) => { chips.push({ x: cell.x, y: cell.y, w: cell.w, h: Bt.h, on: cell.i === ti, scale: shapeOf(fr, cell.tr) === "scale" }); areas.push({ id: "trait." + cell.i, rect: [cell.x, cell.y, cell.w, Bt.h] });
     text(cell.tr.name, cell.x + Bt.textX, cell.y + Bt.base, cell.i === ti ? Bt.onRole : Bt.role, "l"); });

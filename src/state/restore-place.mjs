@@ -45,6 +45,7 @@ export function load_place(rec, game, cell) {
   place.cr_n = rec.pl_cr_n[cell];
   place.cr_made = rec.pl_made[cell];
   place.cr_live = rec.pl_live[cell];
+  place.cr_taken = rec.pl_taken[cell];
   for (let i = 0; i < CR_MAX; i++) creature_read(place, i, rec, cell * CR_MAX);
   load_slabs(rec, place, cell);
   load_world_pods(rec, place, cell);
@@ -91,6 +92,7 @@ export function write_place(rec, game, cell) {
   rec.pl_turned[cell] = place.turned;
   rec.pl_made[cell] = place.cr_made;
   rec.pl_live[cell] = place.cr_live;
+  rec.pl_taken[cell] = place.cr_taken;
   rec.pl_cr_n[cell] = place.cr_n;
   for (let i = 0; i < CR_MAX; i++) creature_write(place, i, rec, cell * CR_MAX);
   write_slabs(rec, place, cell);

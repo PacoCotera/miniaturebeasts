@@ -3,7 +3,8 @@
 // refused with a code, never cut.
 import { PLACE_MAX_H } from './walk.mjs';
 
-// the rewrite's own save version: the record of record.mjs (48: no new field, the tables by creature id hold every id of the realm's list,
+// the rewrite's own save version: the record of record.mjs (53: who has settled, pl_cr_calm, pl_taken and moment_acts of
+// record-others.mjs; 48: no new field, the tables by creature id hold every id of the realm's list,
 // 1,025 places, were 320, and a met list's repeats are dropped, migrate-48.mjs; 47: where her partner stands in each place and whether
 // she stays there, pl_pt_x, pl_pt_y and pl_pt_stay of record.mjs; 46: no new field, an older save's waiting tell line is dropped,
 // migrate-46.mjs; 45: the game day notes were last sharpened with Data and how many that day had,
@@ -50,7 +51,7 @@ import { PLACE_MAX_H } from './walk.mjs';
 // band and bank, the marked cells and the anchor, wx_*; 6: a creature keeps state, timer, hiding, facing and bolt; 5: a pod keeps
 // the part of day and the ground of the place it was taken in; 4: the dock's part, the mibis whole, the trips; 3: the crate
 // whole, pods with ids and genome seeds; 2: a place's part at its realm cell, no list of cells; 1 kept them by load order)
-export const SAVE_FORMAT = 52;
+export const SAVE_FORMAT = 53;
 // the oldest the reader takes up: format 2 is read and brought to the newest (store/save/migrate.mjs); format 1 kept the places by load
 // order and is refused as broken
 export const SAVE_FORMAT_MIN = 2;
