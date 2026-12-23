@@ -3,7 +3,7 @@
 // Pure: strings in, strings out.
 import {
   WORD_TELL, WORD_TELL_NAMED, WORD_BEAT, WORD_LOST, WORD_NAME, WORD_SHAPE, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN,
-  WORD_TELL_KEEP, WORD_PLACE_SAID,
+  WORD_TELL_KEEP, WORD_PLACE_SAID, WORD_NOTE_SAMPLE_OWN,
   WORD_WANT_SLEEP, WORD_NOTE_ASLEEP, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_NOTE_FIRST,
   WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM,
 } from '../data/habit-words.mjs';
@@ -65,14 +65,15 @@ function note_said(gives, hab) {
   return WORD_NOTE_GAVE[gives === GOT_COAT ? 0 : gives === GOT_FACE ? 1 : 2];
 }
 
-// The tail of a note's line: the Data it gave, that she is stirring, the keepsake it left or that the satchel was full.
-function note_tail(parts) {
+// The tail of a note's line: the Data it gave, that she is stirring, the keepsake it left (in her habit's own noun when it has one),
+// or that the satchel was full.
+function note_tail(parts, row) {
   const item = (parts >> NOTE_B_ITEM) & 7;
   let tail = '';
   if (((parts >> NOTE_B_FIRST) & 1) === 1) tail += WORD_NOTE_FIRST;
   else if (((parts >> NOTE_B_SIGHTING) & 1) === 1) tail += WORD_NOTE_SIGHTING;
   if (((parts >> NOTE_B_STIRRED) & 1) === 1) tail += WORD_NOTE_STIRRED;
-  if (item !== 0) tail += WORD_NOTE_SAMPLE[item];
+  if (item !== 0) tail += WORD_NOTE_SAMPLE_OWN[row] !== '' ? WORD_NOTE_SAMPLE_OWN[row] : WORD_NOTE_SAMPLE[item];
   if (((parts >> NOTE_B_NO_ROOM) & 1) === 1) tail += WORD_CARD_JOIN + WORD_NOTE_NO_ROOM;
   return tail;
 }
@@ -111,5 +112,5 @@ export function habit_note_line(status) {
   const does = ((parts >> NOTE_B_ASLEEP) & 1) === 1 ? WORD_NOTE_ASLEEP : WORD_NAME[hab];
   const said = note_said((parts >> NOTE_B_GIVES) & 7, hab);
   return loika_name(status.names, status.msg_a) + WORD_CARD_JOIN + does + WORD_CARD_JOIN + WORD_NOTE_RANGE[(parts >> NOTE_B_RANGE) & 3] +
-    WORD_CARD_JOIN + said + note_tail(parts);
+    WORD_CARD_JOIN + said + note_tail(parts, hab);
 }

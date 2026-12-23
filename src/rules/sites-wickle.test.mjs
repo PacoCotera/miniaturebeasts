@@ -16,7 +16,7 @@ import { game_set_pos } from '../state/game.mjs';
 import { cheb } from './cheb.mjs';
 import { ST_EAT, ST_HAB, MOMENT_ACT_EAT } from '../data/creatures.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
-import { night_met_add } from '../state/night.mjs';
+import { night_met_add, night_fed_of, night_sleep_of } from '../state/night.mjs';
 import { seek_start } from './seek.mjs';
 import { sites_wickle_place } from './sites-wickle.mjs';
 import { round_places_stand } from './round.mjs';
@@ -28,6 +28,15 @@ import { flight_start, flight_act } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { WICKLE_NAMES } from '../data/loika-names.mjs';
 import { PEPLOS_NAMES, NAMES_BY_KIND } from '../data/loika-names.mjs';
+import { HAB_NONE, HAB_GAZE, GAZE_DAY_BIT, GAZE_BROKEN_BIT, BEATS } from '../data/habit.mjs';
+import { game_notes_reset } from '../state/game.mjs';
+import { game_cr_calm } from '../state/creature-turn.mjs';
+import { settle_stays } from './settle.mjs';
+import { SETTLE_STAYS_AT } from '../data/creatures.mjs';
+import { night_sleep_set } from '../state/night.mjs';
+import { weather_band_set } from '../state/weather.mjs';
+import { MAP_W } from '../data/expedition.mjs';
+import { habit_beat_line } from '../ui/habit-lines.mjs';
 
 const PEPLOS = 11;
 const ID = 60;
@@ -239,4 +248,123 @@ test('a named Wickle drinks as the unnamed one does: no habit holds her at the c
   }
   assert.ok(seen.has(ST_EAT));
   assert.ok(!seen.has(ST_HAB));
+});
+
+// ---------- her dusk gaze (rules/habit.mjs gaze_tick) ----------
+const WNAME = (WICKLE << 8) | 1;   // her kind in the high byte of her name's number
+
+// A named Wickle at her edge at dusk, he beside her; `him` is where he stands (tiles from her edge, east).
+function gaze_scene(him = 2) {
+  const s = grass_scene({ clumps: [[8, 9]] });
+  night_met_add(s.g.night, WID, WNAME);
+  const [ex, ey] = wickle_at(s, PLACE_GRASS_EDGE);
+  const i = wild(s, { id: WID, sp: WICKLE, x: ex, y: ey });
+  s.g.spent = PART_FROM[PART_DUSK] + 20;
+  game_notes_reset(s.g);
+  game_set_pos(s.g, Math.min(22, ex + him), ey);
+  return { ...s, i };
+}
+
+const still = () => step_of(0, GAIT_CREEP, { waiting: 1 });
+function gaze_tick(s, times, step = still()) {
+  for (let k = 0; k < times; k++) {
+    s.g.acts += 1;
+    creatures_tick(s.g, s.lv, 0, step);
+  }
+}
+function gaze_begin(s) {
+  for (let k = 0; k < 60 && s.pl.cr_hab[s.i] === HAB_NONE; k++) gaze_tick(s, 1);
+  return s.pl.cr_hab[s.i];
+}
+function gaze_through(s, step = still()) {
+  for (let k = 0; k < 40 && s.pl.cr_hab[s.i] !== HAB_NONE; k++) gaze_tick(s, 1, step);
+}
+
+test('at dusk at her edge she stops for her tell and four beats, once a day, and a whole watch bonds her for the night', () => {
+  const s = gaze_scene(2);
+  assert.equal(gaze_begin(s), HAB_GAZE);
+  assert.equal(night_sleep_of(s.g.night, WID) & GAZE_DAY_BIT, GAZE_DAY_BIT);
+  gaze_through(s);
+  assert.equal(night_fed_of(s.g.night, WID), 1, 'her pod comes of the gaze');
+  assert.equal(night_sleep_of(s.g.night, WID) & GAZE_BROKEN_BIT, 0);
+  gaze_tick(s, 40);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'once a day');
+});
+
+test('a step of his that does not reach her, one tile too far, or a stir: the gaze plays and bonds nothing', () => {
+  const stepped = gaze_scene(4);
+  gaze_begin(stepped);
+  gaze_tick(stepped, stepped.pl.cr_hab_tell[stepped.i] + 1);
+  gaze_tick(stepped, 1, step_of(1, GAIT_CREEP));
+  assert.equal(stepped.pl.cr_hab[stepped.i], HAB_GAZE, 'a creeping step four tiles off does not reach her');
+  gaze_through(stepped);
+  assert.equal(night_fed_of(stepped.g.night, WID), 0);
+  const far = gaze_scene(6);
+  gaze_begin(far);
+  gaze_through(far);
+  assert.equal(night_fed_of(far.g.night, WID), 0, 'from 6 tiles: none');
+  const stirred = gaze_scene(2);
+  gaze_begin(stirred);
+  stirred.pl.cr_ease[stirred.i] = 1;
+  gaze_through(stirred);
+  assert.equal(night_fed_of(stirred.g.night, WID), 0, 'stirred: none');
+});
+
+test('his step that reaches her loses the gaze; rain at dusk begins none and rain that falls loses it', () => {
+  const s = gaze_scene(2);
+  gaze_begin(s);
+  gaze_tick(s, s.pl.cr_hab_tell[s.i] + 1);
+  gaze_tick(s, 1, step_of(1, GAIT_WALK));
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'lost');
+  assert.equal(night_fed_of(s.g.night, WID), 0);
+  const wet = gaze_scene(2);
+  weather_band_set(wet.g.weather, (wet.g.cell % MAP_W) - 1, 1, 0);
+  gaze_tick(wet, 60);
+  assert.equal(night_sleep_of(wet.g.night, WID), 0, 'none begins under rain');
+  const dry = gaze_scene(2);
+  gaze_begin(dry);
+  weather_band_set(dry.g.weather, (dry.g.cell % MAP_W) - 1, 1, 0);
+  gaze_tick(dry, 1);
+  assert.equal(dry.pl.cr_hab[dry.i], HAB_NONE, 'rain that falls loses it');
+  assert.equal(night_fed_of(dry.g.night, WID), 0);
+});
+
+test('her gaze comes before her settle: a count she has does not hold her, rain at dusk lets her settle', () => {
+  const s = gaze_scene(3);
+  game_cr_calm(s.g, s.i, SETTLE_STAYS_AT + 5);   // settled all the afternoon, he waits on
+  assert.equal(gaze_begin(s), HAB_GAZE, 'she gets up, goes to her edge and looks up');
+  const wet = gaze_scene(3);
+  weather_band_set(wet.g.weather, (wet.g.cell % MAP_W) - 1, 1, 0);
+  game_cr_calm(wet.g, wet.i, SETTLE_STAYS_AT + 5);
+  assert.equal(settle_stays(wet.g, wet.i), 1, 'rain: she settles as today');
+  const late = gaze_scene(3);
+  late.g.spent = PART_FROM[PART_DUSK] + 40;   // the dusk's last light: her gaze can no longer begin, she settles
+  game_cr_calm(late.g, late.i, SETTLE_STAYS_AT + 5);
+  assert.equal(settle_stays(late.g, late.i), 1, 'her gaze cannot begin any more: she settles');
+  const done = gaze_scene(3);
+  night_sleep_set(done.g.night, WID, GAZE_DAY_BIT);   // her gaze has been today
+  game_cr_calm(done.g, done.i, SETTLE_STAYS_AT + 5);
+  assert.equal(settle_stays(done.g, done.i), 1, 'after her gaze she settles');
+});
+
+test('one scene at a time: two Wickles due at once, the second waits with her day unused', () => {
+  const s = gaze_scene(2);
+  const WID2 = WID + 1;
+  night_met_add(s.g.night, WID2, WNAME + 1);
+  const [ex, ey] = wickle_at(s, PLACE_GRASS_EDGE);
+  const j = wild(s, { id: WID2, sp: WICKLE, x: ex, y: ey });
+  assert.equal(gaze_begin(s), HAB_GAZE);
+  const first = s.pl.cr_hab[s.i] !== HAB_NONE ? s.i : j;
+  const other = first === s.i ? j : s.i;
+  assert.equal(s.pl.cr_hab[other], HAB_NONE, 'the other waits');
+  assert.equal(night_sleep_of(s.g.night, s.pl.cr_id[other]) & GAZE_DAY_BIT, 0, 'her day unused');
+});
+
+test('a settle alone bonds nothing, and her gaze reads as the editor wrote it', () => {
+  const s = gaze_scene(3);
+  s.g.spent = PART_FROM[PART_MIDDAY] + 20;   // not dusk: no gaze, she settles beside him
+  gaze_tick(s, 40);
+  assert.equal(night_fed_of(s.g.night, WID), 0);
+  const beats = ['she stops in the grass', 'her face tips up', 'still looking, no hurry', 'she gazes straight up'];
+  for (let k = 0; k < BEATS; k++) assert.equal(habit_beat_line({ msg_a: k, msg_b: 10 }), beats[k]);
 });
