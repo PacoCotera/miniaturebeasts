@@ -20,6 +20,16 @@
       "sample": "a downy feather", "the": "the feather", "glyph": "sample-puff-24",
       "line": "A downy feather from {Name}, left {where} while she bobbed her plume"
     },
+    "S17": {
+      "habit": "look-up", "pose": "look-up", "what": "gazing straight up", "look": "her coat", "chapter": "coat",
+      "sample": "a tuft of her plume", "the": "the tuft", "glyph": "sample-tuft-24",
+      "line": "A tuft of {Name}'s plume, left {where}"
+    },
+    "S20": {
+      "habit": "coin-ruffle", "pose": "coin-ruffle", "what": "airing her scales", "look": "her coat", "chapter": "coat",
+      "sample": "a shed scale", "the": "the scale", "glyph": "sample-tuft-24",
+      "line": "A shed scale from {Name}, left {where} while she aired her coat"
+    },
     "S07": { "habit": "plant", "pose": "plant", "what": "planting herself", "look": "her coat", "chapter": "coat", "sample": "a lock of plush", "the": "the lock", "line": "A lock of plush from {Name}, left where she planted herself {where}", "glyph": "sample-lock-24" }
   },
   "where": { "pool": "at the pool", "reedbed": "in the reeds", "turf": "on the turf", "path": "on the path", "shelf": "on the rock shelf", "shingle": "on the shingle", "cup": "at the dew cup" },

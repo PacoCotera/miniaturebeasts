@@ -137,3 +137,8 @@ test("a landmark for each joined home ground: pieces as signed, asked for the ol
     }
   }
 });
+
+test("the Wickle and the Tuliko have their own likes, in the editor's order (no fall through to the Loika)", () => {
+  assert.deepEqual(LIKES.S17, ["e", "p", "g", "h"], "Wickle: reeds, path, grass, shore");
+  assert.deepEqual(LIKES.S20, ["p", "h", "r", "g"], "Tuliko: path, shore, rock, grass");
+});
