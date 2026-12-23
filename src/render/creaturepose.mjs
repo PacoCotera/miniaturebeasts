@@ -75,8 +75,8 @@ function sole_line(pixels, size) {
 // that fall below the line her soles stand on out of the grass are not, she sinks into it. All of them for the others.
 export const sunk_height = (pixels, size, lean) => (lean.sink === 1 ? Math.max(0, Math.min(size, sole_line(pixels, size) - lean.y)) : size);
 
-// Does creature i lean toward the cup at `slot`? At her flowers the Peplos's cr_fid is a default or stale slot, not a cup she walked to: she
-// leans only toward a cup beside her. The Wickle (her frames are drawn from the side) only toward one on the tile east or west of her.
+// Does creature i lean toward the cup at `slot`? At her flowers the Peplos's cr_fid is a default or stale slot, not a cup she walked to:
+// she leans only toward a cup beside her. The Wickle (drawn from the side) only toward one east or west of her.
 function leans_to(lv, pl, i, slot) {
   const dx = Math.abs(lv.feat_x[slot] - pl.cr_x[i]);
   const dy = Math.abs(lv.feat_y[slot] - pl.cr_y[i]);

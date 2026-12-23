@@ -26,9 +26,9 @@ export function ground_tint(sc, port) {
   };
 }
 
-// The ink a prop is drawn with: `lut` (its tile's table), but a tall grass clump (data/round.mjs WICKLE_CLUMP_SPRITES) takes the light of the
-// ground it stands on, each pixel by the ground's own dots (veil_pixel), the storm band's edge included: a tile's table whole would lie
-// flat grey on a ground the band only dots.
+// The ink a prop is drawn with: `lut` (its tile's table), but a tall grass clump (data/round.mjs WICKLE_CLUMP_SPRITES) takes the light of
+// the ground it stands on, each pixel by the ground's own dots (veil_pixel), the storm band's edge included: a tile's table whole would
+// lie flat grey on a ground the band only dots.
 export function clump_ink(sc, port, kind, lut) {
   if (!WICKLE_CLUMP_SPRITES.includes(kind)) return { lut, cut: null, light: null };
   const look = ground_tint(sc, port);
