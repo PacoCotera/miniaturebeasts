@@ -264,9 +264,13 @@ function storedNewer() {
 // A Station made before any Companion had a world (wid null) belongs to the world the Companion starts first:
 // it takes the id and keeps its household and its one first pod.
 function claimWorld(st, wid) { if (st && st.wid == null && wid != null) st.wid = wid; return st; }
+// A household of another world than the document's is never replaced by a fresh Station: the Station keeps showing the household it has,
+// and the document takes its world (a Companion with another world plays by itself; its mibis stay here). A reset is the one way to begin again.
+const holds = (st) => !!st && Array.isArray(st.mibis) && st.mibis.length > 0;
+function keepRealm(sv, st) { sv.wid = st.wid; sv.st = st; }
 function adopt(sv) {
-  // a new world on the Companion: a fresh Station
-  if (!claimWorld(sv.st, sv.wid) || sv.st.wid !== sv.wid) sv.st = S.freshSt(sv.wid, sv.turn || 0);
+  // a new world on the Companion: a fresh Station, unless the one here holds a household
+  if (!claimWorld(sv.st, sv.wid) || sv.st.wid !== sv.wid) { if (holds(sv.st) && sv.st.wid != null) keepRealm(sv, sv.st); else sv.st = S.freshSt(sv.wid, sv.turn || 0); }
   const migrated = sv.st.schema !== S.ST_SCHEMA;
   sv.st = S.normalize(S.migrate(sv.st, Date.now(), sv));
   G.sv = sv; G.st = sv.st;
@@ -301,7 +305,10 @@ export function save() {
     const cur = readStored();
     if (cur) claimWorld(G.st, cur.wid);
     if (cur && cur.wid === G.st.wid) G.sv = cur;
-    else if (cur && cur.wid !== G.st.wid) { G.sv = cur; G.st = S.freshSt(cur.wid, cur.turn || 0); }
+    else if (cur && cur.wid !== G.st.wid) {
+      G.sv = cur;
+      if (holds(G.st) && !cur.resetFrom) keepRealm(G.sv, G.st); else G.st = S.freshSt(cur.wid, cur.turn || 0);
+    }
     G.sv.st = G.st; S.normalize(G.st); S.trimCarryReqs(G.st, G.sv); G.st.at = Date.now();
     const before = localStorage.getItem(saveKey());
     localStorage.setItem(saveKey(), JSON.stringify(G.sv)); G.saveFailed = false;
@@ -314,6 +321,7 @@ export function storageChanged() {
   const cur = readStored();
   if (!cur) { G.sv = { v: S.SAVE_V, wid: null, st: S.freshSt(null, 0) }; G.st = G.sv.st; UI.lib.pending = null; goScreen("home"); changed(); return; }   // a new world drops the Library's visit note unrecorded
   claimWorld(G.st, cur.wid);
+  if (cur.wid !== G.st.wid && holds(G.st) && !holds(cur.st) && !cur.resetFrom) { keepRealm(cur, G.st); G.sv = cur; save(); return; }   // the Companion has another world: the household stays
   if (cur.wid !== G.st.wid) { adopt(cur); UI.lib.pending = null; goScreen("home"); save(); return; }
   const mine = G.st; G.sv = cur; G.sv.st = mine;
   const mh = S.docked(mine) ? T.mergeHome(mine, cur) : null; if (mh) noteArrived(mh.back);

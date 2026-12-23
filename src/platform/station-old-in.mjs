@@ -128,9 +128,10 @@ function ret_row(inn, at, row, num) {
 }
 
 // dock_in from the stored document, or 0 when the document is not this Companion's or holds no Station's part of its world.
-export function station_in_read(doc, id, inn) {
+export function station_in_read(doc, id, inn, wid = null) {
   station_in_clear(inn);
   if (!doc || typeof doc !== 'object' || doc.companionId !== id || typeof doc.wid !== 'string') return 0;
+  if (wid !== null && doc.wid !== wid) return 0;   // another world than this Companion's: nothing is read from it
   const st = doc.st;
   if (!st || typeof st !== 'object' || st.wid !== doc.wid) return 0;
   inn.dock_n = (st.dockN | 0) & 0xffff;

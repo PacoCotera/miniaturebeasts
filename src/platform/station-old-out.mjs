@@ -39,6 +39,13 @@ export function station_wid(seed) {
   return 'w' + (seed >>> 0).toString(36);
 }
 
+// True when the stored document holds a household (mibis) of a world other than `wid`, the Companion's own: then the Companion reads
+// nothing from it and writes nothing over it (the Station's household is never replaced by a Companion with another world).
+export function station_other_realm(doc, wid) {
+  const st = doc && typeof doc === 'object' ? doc.st : null;
+  return !!st && typeof st === 'object' && st.wid !== wid && Array.isArray(st.mibis) && st.mibis.length > 0;
+}
+
 // A crate's id as the reference spells it: x<wid>-<n>, and c<trip> after a second end in one day.
 function crate_id(wid, num, trip) {
   return 'x' + wid + '-' + num + (trip > 0 ? 'c' + trip : '');

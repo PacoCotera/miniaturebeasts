@@ -23,3 +23,28 @@ test("a Station that has not read the Companion's new world cannot dock; reading
   game.storageChanged();
   assert.equal(game.hasWorld(), true, "after the read the Station has the world and can dock");
 });
+
+// household-kept-1: a Companion with another world never empties the Station. The household stays through the Companion's new world, in storage and on the next load, and the
+// Station's own reset still begins again.
+test("a document of another world over a household: the Station keeps its household, on a storage event, a save and a load", () => {
+  game.load();
+  game.G.st.wid = "wold"; game.G.sv.wid = "wold"; game.G.st.mibis.push({ id: "1", name: "Tita" }, { id: "2", name: "Kenya" });
+  game.save();
+  const sv = JSON.parse(m.get(game.saveKey())); sv.wid = "wnew"; sv.seed = 9; delete sv.st;   // what a Companion's new world leaves behind
+  m.set(game.saveKey(), JSON.stringify(sv));
+  game.storageChanged();
+  assert.equal(game.G.st.mibis.length, 2, "the household is still shown");
+  assert.equal(JSON.parse(m.get(game.saveKey())).st.mibis.length, 2, "and still stored");
+  game.save();
+  assert.equal(JSON.parse(m.get(game.saveKey())).st.mibis.length, 2, "a save of the Station does not start a fresh one");
+  const gone = JSON.parse(m.get(game.saveKey())); gone.wid = "wthird";
+  m.set(game.saveKey(), JSON.stringify(gone));
+  game.load();
+  assert.equal(game.G.st.mibis.length, 2, "a load over another world keeps the household too");
+});
+
+test("the Station's own reset still begins again", async () => {
+  await game.resetSave();
+  game.load();
+  assert.equal(game.G.st.mibis.length, 0, "after a reset there are no mibis");
+});

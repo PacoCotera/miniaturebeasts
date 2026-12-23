@@ -11,7 +11,7 @@ import { MID } from './text.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H } from '../data/walk.mjs';
 import { ACT_UP, ACT_DOWN } from '../data/codes.mjs';
 import {
-  ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WORLD, ROW_WAIT, ROW_STAY, MENU_ROWS_MAX,
+  ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WAIT, ROW_STAY, MENU_ROWS_MAX,
   MENU_WAIT_NONE,
   MENU_WAIT_PLAIN,
 } from '../data/end.mjs';
@@ -19,7 +19,7 @@ import { PHASE_PLACE, PHASE_MAP } from '../data/expedition.mjs';
 import { WORD_MAP_ROW } from '../data/map-words.mjs';
 import { WORD_LOG_TITLE, WORD_RIDING_TITLE } from '../data/log-words.mjs';
 import {
-  WORD_END, WORD_END_WHERE, WORD_OPEN, WORD_CLOSE, WORD_NEXT, WORD_NEW_WORLD, WORD_NEW_WORLD_KEEP, WORD_WAIT, WORD_WAIT_ONE,
+  WORD_END, WORD_END_WHERE, WORD_OPEN, WORD_CLOSE, WORD_NEXT, WORD_WAIT, WORD_WAIT_ONE,
 } from '../data/end-words.mjs';
 import { WORD_WAIT_TO } from '../data/ease-words.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
@@ -32,7 +32,7 @@ import { name_out } from '../state/restore-dock.mjs';
 import { end_can_send } from '../state/hold.mjs';
 import { cover_clear, menu_draw, menu_big_draw, MENU_ROW_H } from '../render/end.mjs';
 import { screen_cover, screen_cover_words, screen_line_set } from './screen.mjs';
-import { type_label_make, label_colour, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_STONE, COL_RUST } from './parts.mjs';
+import { type_label_make, label_colour, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_STONE } from './parts.mjs';
 import { type_w, type_wrap, type_clean } from './type.mjs';
 import { put } from './cargo.mjs';
 
@@ -47,7 +47,7 @@ const BIG = { x: 60, y: 116, w: 330, row_h: 62 };   // the sealed screen's box (
 const BIG_ROWS_Y = 10;        // the first row's top lies 10 px into the box; a row's words stand 11 px above its middle
 
 const st = {
-  open: 0, big: 0, arm: 0, rows: 0, sel: 0, her: -1, her_no: 0, pt_name: '', wait: MENU_WAIT_NONE,
+  open: 0, big: 0, rows: 0, sel: 0, her: -1, her_no: 0, pt_name: '', wait: MENU_WAIT_NONE,
   far_end: 0, far_wait: 0,    // the two rows that are dimmed where they do not work: End expedition away from the start, Wait while docked
   row: new Uint8Array(MENU_ROWS_MAX),
 };
@@ -76,7 +76,6 @@ export function menu_is_open() {
 export function menu_open(game, sealed, her, wait, stay) {
   st.open = 1;
   st.big = sealed;
-  st.arm = 0;
   st.sel = 0;
   st.rows = 0;
   st.her = her;
@@ -106,7 +105,6 @@ function sealed_rows(game) {
   row_add(ROW_CASE);
   if (game.dock.mibi_n === 0) row_add(ROW_RIDING);
   row_add(ROW_LOG);
-  row_add(ROW_WORLD);
 }
 
 function row_add(row) {
@@ -141,15 +139,6 @@ export function menu_key(action, confirm) {
   return -1;
 }
 
-// Whether New world is armed (the first ✓ was pressed and nothing since: rules/new-world.mjs, which main-keys.mjs asks), and its setter.
-export function menu_armed() {
-  return st.arm;
-}
-
-export function menu_arm(armed) {
-  st.arm = armed;
-}
-
 // 1 when the row is dimmed where it does not work: End expedition away from where it was set out from, Wait while the Companion is docked.
 export function menu_far(row) {
   if (row === ROW_END) return st.far_end;
@@ -172,7 +161,6 @@ const FIXED_WORDS = [];
 FIXED_WORDS[ROW_END] = WORD_END;
 FIXED_WORDS[ROW_NEXT] = WORD_NEXT;
 FIXED_WORDS[ROW_RIDING] = WORD_RIDING_TITLE;
-FIXED_WORDS[ROW_WORLD] = WORD_NEW_WORLD;
 FIXED_WORDS[ROW_MAP] = WORD_MAP_ROW;
 FIXED_WORDS[ROW_LOG] = WORD_LOG_TITLE;
 FIXED_WORDS[ROW_PROBE] = WORD_PROBE;
@@ -196,7 +184,6 @@ ICON_OF[ROW_STAY] = 'icon_her';   // her face; the partner's own mini on the row
 ICON_OF[ROW_LOG] = 'icon_log';
 ICON_OF[ROW_NEXT] = 'icon_next';
 ICON_OF[ROW_RIDING] = 'icon_riding';
-ICON_OF[ROW_WORLD] = 'icon_world';
 ICON_OF[ROW_PROBE] = 'icon_probe';
 ICON_OF[ROW_CASE] = 'icon_cargo';
 ICON_OF[ROW_WAIT] = 'icon_wait';
@@ -210,7 +197,6 @@ function row_ok(row) {
   if (row === ROW_WAIT) return WORD_WAIT_ONE;
   if (row === ROW_END) return WORD_END;   // the check button never carries the reason of the greyed row
   if (row === ROW_NEXT || row === ROW_STAY) return menu_row_words(row);
-  if (row === ROW_WORLD) return st.arm === 1 ? WORD_NEW_WORLD_KEEP : WORD_NEW_WORLD;
   return row === ROW_HER ? WORD_HER_OPEN : WORD_OPEN + menu_row_words(row);
 }
 
@@ -247,7 +233,7 @@ function big_show(hart) {
   for (let i = 0; i < st.rows; i++) {
     const obj = big_label[i];
     put(obj, menu_row_words(st.row[i]), BIG.x + TEXT_X, BIG.y + BIG_ROWS_Y + i * BIG.row_h + (BIG.row_h >> 1) - 11);
-    label_colour(obj, st.row[i] === ROW_WORLD ? COL_RUST : COL_INK);
+    label_colour(obj, COL_INK);
   }
 }
 

@@ -44,9 +44,8 @@ export const ROW_LOG = 2;
 export const ROW_PROBE = 3;   // the Probe, and her page (the first row, when a Loika is met in sight)
 export const ROW_HER = 4;
 export const ROW_MAP = 5;   // the map (rewrite-map-1): the first row of a place's menu after her page
-export const ROW_NEXT = 6;   // the sealed screen's menu (rewrite-screens-menus-2): Next expedition on top, Riding and New world
+export const ROW_NEXT = 6;   // the sealed screen's menu (rewrite-screens-menus-2): Next expedition on top, and Riding
 export const ROW_RIDING = 7;
-export const ROW_WORLD = 8;
 export const ROW_WAIT = 9;   // a place's menu: Wait, after End expedition (rules/keep.mjs keep_menu_wait)
 export const ROW_STAY = 10;   // a place's menu with a partner at heel: her row, "<name> \u00b7 stay here", after her page's row
 // What a menu says of its Wait row (rules/keep.mjs keep_wait_row): no row, the plain row, or (0 and up) the part of day
