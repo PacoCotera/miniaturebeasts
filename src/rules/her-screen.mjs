@@ -85,15 +85,16 @@ export function her_page_screen(game, lv = null) {
 // Either kind of named one counts for the label.
 const nameable_or_tagged = (world, here_i, cr) => nameable(world, here_i, cr) || tagged(world, here_i, cr);
 
-// The one the label stands over: a named one of a kind that keeps no routine on the tile he faces, else the named one the brackets stand
-// on (check-her.mjs her_playing: one who plays a habit, else one asleep), else the Loika the screen names (`her`, 0 or more), else the
-// nearest such named one in sight, else -1.
-export function tag_screen(game, lv, her) {
+// The one the label stands over: the named one the brackets stand on (`corners`, her place in the list, -1 for none), else a named one of
+// a kind that keeps no routine on the tile he faces, else one who plays a habit or sleeps in view (check-her.mjs her_playing), else the
+// Loika the screen names (`her`, 0 or more), else the nearest such named one in sight, else -1.
+export function tag_screen(game, lv, her, corners = -1) {
   if (game.phase !== PHASE_PLACE || game.slot < 0) return her;
   const here = game.place[game.slot];
+  if (corners >= 0 && nameable_or_tagged(game, here, corners)) return here.cr_id[corners];
   const faced = faced_her(game, here, game.x + DIR_DX[game.facing], game.y + DIR_DY[game.facing], tagged);
   if (faced >= 0) return faced;
-  const playing = lv ? her_playing(game, lv) : -1;
+  const playing = lv && corners < 0 ? her_playing(game, lv) : -1;
   if (playing >= 0 && nameable_or_tagged(game, here, playing)) return here.cr_id[playing];
   return her >= 0 ? her : nearest_her(game, here, lv, tagged);
 }

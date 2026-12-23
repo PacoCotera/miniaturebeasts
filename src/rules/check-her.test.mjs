@@ -216,3 +216,19 @@ test('the name tag stands on a named Wickle who plays, a kind with no routine, n
   assert.equal(keeps(s), 1);
   assert.equal(tag_screen(s.game, s.lv, ID), 9);
 });
+
+test('he faces A: the brackets and the name are hers, whether she is awake or sleeps, while B sleeps or plays elsewhere', () => {
+  const s = dusk();
+  night_met_add(s.game.night, ID, 1);
+  const place = game_here(s.game);
+  s.front.kind = FRONT_LOIKA;
+  s.front.slot = 0;
+  const tag = () => tag_screen(s.game, s.lv, her_screen(s.game, s.lv), keeps(s));
+  assert.equal(tag(), ID);   // both sleep
+  night_sleep_set(s.game.night, ID, 0);
+  assert.equal(tag(), ID);   // A awake, B asleep
+  place.cr_hab[1] = 1;
+  assert.equal(tag(), ID);   // B plays
+  her_follow_put(s.game.her, 9);
+  assert.equal(tag(), 9);    // B plays and he follows her: brackets and name are B's
+});
