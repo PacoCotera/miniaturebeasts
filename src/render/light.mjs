@@ -7,8 +7,8 @@
 import { partner_lights } from '../state/partner-lights.mjs';
 import { PARTNER_LAMP_R } from '../data/partner.mjs';
 import { VIEW_W, VIEW_H, BAYER4 } from '../data/walk.mjs';
-import { LEVEL_NIGHT, LEVEL_DUSK, LAMP_R, LAMP_BAND, PART_DAWN, PART_MORNING, PART_AFTERNOON, SEA_OUT_DUSK, SEA_OUT_NIGHT } from '../data/day.mjs';
-import { steps_set } from '../data/steps.mjs';
+import { LEVEL_NIGHT, LEVEL_DUSK, LAMP_R, LAMP_BAND, PART_DAWN, PART_MORNING, PART_AFTERNOON } from '../data/day.mjs';
+import { SEA_OUT_DUSK, SEA_OUT_NIGHT, steps_set } from '../data/light-steps.mjs';
 
 // The numbers parity/bake-art.mjs gave the pawn's colours that the page's palette lacks (the free numbers, from the top). The reference
 // sends every colour of a prop's file to its nearest colour of the page's own palette and that one through the tile set's dark table; these

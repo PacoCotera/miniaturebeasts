@@ -54,16 +54,6 @@ export const LIGHT_TABLE_NAMES = [   // an entry's place here
 ];
 export const LIGHT_ENTRY_VEIL_COVER = 10;
 export const LIGHT_ENTRIES = 11;
-// Art's signed steps of 2026-12-23 on those tables, as read: the water's five numbers (122 shallows, 112 deep, 108 deep rim, 134 and 144
-// the glints) in the afternoon, at dusk and at night, and the leaf ground's number (174) in the afternoon. The water's answers out of his
-// sight, set on the veil once it is made (render/light.mjs): none in the afternoon.
-export const LIGHT_STEPS = {
-  afternoon: [122, 122, 108, 108, 134, 134, 144, 144, 174, 178],
-  dusk: [122, 108, 112, 25, 108, 249, 134, 188, 144, 218],
-  night: [122, 158, 112, 249, 108, 250, 134, 151, 144, 188],
-};
-export const SEA_OUT_DUSK = [122, 25, 112, 250, 108, 249, 134, 108, 144, 191];
-export const SEA_OUT_NIGHT = [122, 250, 112, 48, 108, 48, 134, 158, 144, 151];
 
 // The day strip's pack (baked/pack/daystrip.pack): the frame and the overlay, then each strip, each a picture and its colours.
 export const DAYSTRIP_ENTRY_FRAME = 0;

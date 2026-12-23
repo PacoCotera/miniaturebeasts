@@ -6,7 +6,6 @@ import {
   WEATHER_ENTRY_PUFF, WEATHER_ENTRY_FOG_DUSK, WEATHER_ENTRY_FOG_NIGHT, WEATHER_ENTRY_STORM_DUSK, WEATHER_ENTRIES, STORM_DUSK_STEPS,
 } from '../data/weather.mjs';
 import { PACK_WEATHER } from '../data/pack-file.mjs';
-import { steps_set } from '../data/steps.mjs';
 import { pack_new, pack_open_n, pack_pic_of, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 
 // bytes: the file. Returns { err, rain, bolt_yellow, bolt_cream, fog_mark, puff_tones (the puff's number by day, at dusk, at night),
@@ -30,7 +29,7 @@ export function weatherart_load(bytes) {
   out.fog_night = pack_table_of(pack, WEATHER_ENTRY_FOG_NIGHT, 256);
   out.storm_dusk = pack_table_of(pack, WEATHER_ENTRY_STORM_DUSK, 256);
   if (out.storm_dusk !== null) {   // art's whole table, the deep sea's and the meadow's answers set on it as read
-    steps_set(out.storm_dusk, STORM_DUSK_STEPS);
+    for (let i = 0; i < STORM_DUSK_STEPS.length; i += 2) out.storm_dusk[STORM_DUSK_STEPS[i]] = STORM_DUSK_STEPS[i + 1];
   }
   const pictures = [out.rain, out.bolt_yellow, out.bolt_cream, out.fog_mark];
   const fogs = [tone, out.fog_dusk, out.fog_night, out.storm_dusk];

@@ -6,6 +6,7 @@
 // the reference draws with floats (the edge is drawn once a frame, not a rule of the game). No LVGL call.
 import { VIEW_W, VIEW_H, TILE, APRON, BAYER4 } from '../data/walk.mjs';
 import { LEVEL_NIGHT, LEVEL_DUSK } from '../data/day.mjs';
+import { steps_set } from '../data/light-steps.mjs';
 import {
   STORM_DAY_OUT, STORM_DUSK_OUT, BAND_W, WD_BAND_X,
   STRIKE_OUTLINE_W, STRIKE_BLINK_MS, COLOUR_YELLOW, COLOUR_WHITE, PSTRIKE_BOLT_MS, PSTRIKE_LEGS, PSTRIKE_LEG,
@@ -18,7 +19,6 @@ import { weather_covers, weather_rain, weather_in_bank } from '../state/weather.
 import { sight_d2 } from '../state/night.mjs';
 import { dice_start, dice_int, dice_end } from '../data/dice-hash.mjs';
 import { rect } from './blit.mjs';
-import { steps_set } from '../data/steps.mjs';
 
 const BAND_PX = 144;        // the storm band's soft edge, px (3 tiles)
 const FOG_BAND_PX = 120;    // the fog's soft edge, px (2.5 tiles)
@@ -48,7 +48,7 @@ export function wl_new(tables) {
   };
 }
 
-// What a number looks like under the storm out of his sight: the dark table over the storm's, then the answers of the water and the moss (steps).
+// What a number looks like under the storm out of his sight: the dark table over the storm's, then the water's and the moss's answers.
 function veil_made(dark, storm, steps, into) {
   for (let colour = 0; colour < 256; colour++) into[colour] = dark[storm[colour]];
   steps_set(into, steps);
