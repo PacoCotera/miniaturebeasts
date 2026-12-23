@@ -23,6 +23,9 @@ export const HAB_ROW_UNTUVA = [HAB_NONE, ROW_TRUNDLE, ROW_NAP, HAB_NONE];
 export const HAB_ROW_TUIKIS = [HAB_NONE, ROW_GLOW, HAB_NONE, HAB_NONE];
 // The row of habit code `hab` of a creature of kind `sp`.
 export const habit_row = (sp, hab) => (sp === SP_UNTUVA ? HAB_ROW_UNTUVA[hab] : sp === SP_TUIKIS ? HAB_ROW_TUIKIS[hab] : hab);
+// By habit row: the habit shows where she goes to a far note at dusk too (clear air), not only by day. Only the glow does: her light is
+// seen from far when the day's is not (rules/note.mjs note_place_seen).
+export const HAB_PLACE_AT_DUSK = [0, 0, 0, 0, 0, 0, 1];
 // An Untuva's trundle for each stop of her round (0 morning, 1 midday, 2 afternoon) is a bit of her day's record (night.sleep).
 export const TRUNDLE_STOP_BIT = [1, 2, 4];
 // A Tuikis's glow is once a day: its bit of her day's record (night.sleep).

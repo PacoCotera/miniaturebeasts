@@ -2,7 +2,7 @@
 // note gives now, the stay that is left, the beat). Reads only: the note, the stay and the heard step are the field's own rules, and the
 // view's keys go through them (main-watch.mjs).
 import { ACT_UP, ACT_RIGHT, ACT_DOWN, ACT_LEFT, CHECK_KEEP, CHECK_KEEP_TO } from '../data/codes.mjs';
-import { HAB_NONE, HAB_SAMPLE, RANGE_NEAR, RANGE_FAR, NOTE_B_ITEM } from '../data/habit.mjs';
+import { HAB_NONE, HAB_SAMPLE, RANGE_NEAR, RANGE_FAR, NOTE_B_ITEM, habit_row } from '../data/habit.mjs';
 import { SAMPLE_NONE, SAMPLE_TAKEN, SAMPLE_COME } from '../data/watch.mjs';
 import { game_here } from '../state/game.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
@@ -86,7 +86,7 @@ export function watch_read(game, lv, i) {
   out.id = place.cr_id[i];
   out.tiles = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y);
   out.range = note_range(out.tiles);
-  out.gives = note_gives_now(game, lv, out.range);
+  out.gives = note_gives_now(game, lv, out.range, habit_row(place.cr_sp[i], out.hab));
   out.noted = note_habit_made(game, i, out.range);
   out.stay = ease_stay_left(game, i, game.x, game.y);
   out.beat = place.cr_hab_n[i] - place.cr_hab_tell[i];

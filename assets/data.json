@@ -123,7 +123,7 @@
   {
    "name": "words/habit-words",
    "file": "src/data/habit-words.mjs",
-   "sha256": "2c74741ff61618a5858d8517e86ba17977a90cd3e5ec5e0dba7b012df887dfab",
+   "sha256": "ca68ecfcc2156d2d270c46a989bba2a09c8f712119b7b82845d71306aab94b52",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",

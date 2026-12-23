@@ -10,7 +10,7 @@ import { scene_of, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { PART_FROM, PART_DUSK, PART_MIDDAY } from '../data/day.mjs';
 import { TILE_KEY, RT_DUSK, ST_GLOW } from '../data/creatures.mjs';
-import { HAB_NONE, HAB_GLOW, ROW_GLOW, HAB_SAMPLE, GLOW_DAY_BIT, REC_KEPT, GOT_COAT, GOT_FACE, BEATS, habit_row } from '../data/habit.mjs';
+import { HAB_NONE, HAB_GLOW, ROW_GLOW, HAB_SAMPLE, GLOW_DAY_BIT, REC_KEPT, GOT_COAT, GOT_FACE, GOT_PLACE, BEATS, habit_row } from '../data/habit.mjs';
 import { HINT_BURROW, HINT_FOG } from '../data/diet.mjs';
 import { ITEM_TUFT } from '../data/hold.mjs';
 import { SP_TUIKIS } from '../data/species.mjs';
@@ -97,6 +97,7 @@ test('in a fog bank she does it by day, where she stands', () => {
   s.g.spent = PART_FROM[PART_MIDDAY] + 5;
   assert.equal(until_habit(s, 5), HAB_NONE, 'no fog, no dusk: nothing');
   fog_over(s);
+  assert.equal(glowing_of(s.pl, s.i), 0, 'standing in fog is no glow: the star shows only while the habit runs');
   assert.equal(until_habit(s, 5), HAB_GLOW);
   assert.equal(glow_hint(s.g, s.i), HINT_FOG);
 });
@@ -135,13 +136,13 @@ test('her words: the tell by name, the four beats, her habit by its name, her ke
   assert.equal(HAB_SAMPLE[row], ITEM_TUFT);
 });
 
-test('a note at each range: far says the small light, mid her coat, near her face and her gold fleck once', () => {
+test('a note at each range: far at dusk says her burrow, mid her coat, near her face and her gold fleck once', () => {
   const s = glow_scene();
   at_dusk(s);
   until_habit(s, 5);
-  game_set_pos(s.g, AT_X + 8, AT_Y);   // far: dusk gives no place, only the shape
+  game_set_pos(s.g, AT_X + 8, AT_Y);   // far, dusk, clear air: where she goes
   assert.notEqual(note_take(s.g, s.lv, null, s.i), 0);
-  assert.equal(night_rec(s.g.night, GLOWER, HAB_GLOW) & (GOT_COAT | GOT_FACE), 0);
+  assert.equal(night_rec(s.g.night, GLOWER, HAB_GLOW) & (GOT_COAT | GOT_FACE | GOT_PLACE), GOT_PLACE);
   game_set_pos(s.g, AT_X + 4, AT_Y);   // mid
   note_take(s.g, s.lv, null, s.i);
   assert.equal(night_rec(s.g.night, GLOWER, HAB_GLOW) & GOT_COAT, GOT_COAT);
@@ -150,6 +151,16 @@ test('a note at each range: far says the small light, mid her coat, near her fac
   assert.equal(night_rec(s.g.night, GLOWER, HAB_GLOW) & (GOT_FACE | REC_KEPT), GOT_FACE | REC_KEPT);
   assert.equal(s.g.hold.sample_n, 1);
   assert.equal(s.g.hold.sample_item[0], ITEM_TUFT);
+});
+
+test('a far note of her glow in a fog bank gives the shape only, not her burrow', () => {
+  const s = glow_scene();
+  s.g.spent = PART_FROM[PART_MIDDAY] + 5;
+  fog_over(s);
+  until_habit(s, 5);
+  game_set_pos(s.g, AT_X + 8, AT_Y);
+  assert.notEqual(note_take(s.g, s.lv, null, s.i), 0);
+  assert.equal(night_rec(s.g.night, GLOWER, HAB_GLOW) & (GOT_COAT | GOT_FACE | GOT_PLACE), 0);
 });
 
 const WATCHED = 8;

@@ -71,6 +71,11 @@ export const WORD_NOTE_NO_ROOM = ' · The satchel is full · the sample stays';
 // Then the Untuva's two (data/habit.mjs ROW_TRUNDLE, ROW_NAP): her nap has no words yet; then the Tuikis's glow (ROW_GLOW).
 export const WORD_NAME = [WORD_NOTE_STILL, WORD_NAME_SLEEP, WORD_NAME_CALM, WORD_NAME_SHAKE, WORD_NAME_TRUNDLE, '', WORD_NAME_GLOW];
 export const WORD_WANT = [[], WORD_WANT_SLEEP, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, [], WORD_NOTE_GAVE];
+// By habit row: where she goes, said as the habit's own place when a note gives it ('' says the plain "where she goes"): the sleep
+// card's own words; the glow's burrow.
+export const WORD_PLACE_SAID = [
+  '', WORD_WANT_SLEEP[2], '', '', '', '', 'at her burrow',
+];
 export const WORD_SHAPE = [
   WORD_NOTE_SHAPE_STILL, WORD_NOTE_SHAPE_SLEEP, WORD_NOTE_SHAPE_CALM, WORD_NOTE_SHAPE_SHAKE, WORD_NOTE_SHAPE_TRUNDLE, '',
   WORD_NOTE_SHAPE_GLOW,
