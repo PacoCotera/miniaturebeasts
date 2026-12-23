@@ -206,7 +206,7 @@ function lostHeld(host, ui) {
   return true;
 }
 // The hold ring is full on a Companion the household is not for: the household goes to it (takeover.mjs give), and the page
-// starts again from it.
+// starts again from the last dock's save.
 async function takeoverHeld(host, ui) {
   if (ui.busy || !host.takeover.now) return false;
   ui.busy = true; ui.rearm = 1;
