@@ -242,22 +242,22 @@ export function round_places_stand(game, level, id, self, which) {
   FREE_CTX.game = game;
   FREE_CTX.lv = level;
   FREE_CTX.self = self;
-  return place_stand(level, which);
+  return place_stand(level, which, FREE_CTX);
 }
 
 // The stand for PLACE_AT, drawn for `which`: beside the cup for the Wickle's cup, else the place's own tile when free, else the nearest.
-function place_stand(level, which) {
-  const beside = which === PLACE_GRASS_CUP ? cup_beside(level) : -1;
+function place_stand(level, which, ctx) {
+  const beside = which === PLACE_GRASS_CUP ? cup_beside(level, ctx) : -1;
   if (beside >= 0) return beside;
-  return haunts_stand(PLACE_AT, 0, azkon_place(which) === 0 && which >= PLACE_FLOWERS ? peplos_stand_free : stand_haunt_free, FREE_CTX);
+  return haunts_stand(PLACE_AT, 0, azkon_place(which) === 0 && which >= PLACE_FLOWERS ? peplos_stand_free : stand_haunt_free, ctx);
 }
 
 // The Wickle's stand at her cup (PLACE_AT, drawn): a tile beside it, never the cup's own, where no picture hides her; -1 when PLACE_AT is
 // her grass (no cup in reach) or no tile beside fits.
-function cup_beside(level) {
+function cup_beside(level, ctx) {
   for (let slot = 0; slot < level.feat_n; slot++) {
     if (level.feat_kind[slot] === FEAT_CUP && level.feat_x[slot] === PLACE_AT.x[0] && level.feat_y[slot] === PLACE_AT.y[0]) {
-      return haunts_beside(PLACE_AT.x[0], PLACE_AT.y[0], peplos_stand_free, FREE_CTX);
+      return haunts_beside(PLACE_AT.x[0], PLACE_AT.y[0], peplos_stand_free, ctx);
     }
   }
   return -1;
