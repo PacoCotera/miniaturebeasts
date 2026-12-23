@@ -1,5 +1,5 @@
 {
- "total": 2718014,
+ "total": 2718206,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the creatures' walking-distance fields, 40 at most": 53760,
   "the game record, without its places": 37402
  },
- "internal": 173061,
+ "internal": 173205,
  "raises": [
   {
    "before": 2496710,
@@ -628,6 +628,16 @@
    ],
    "why": "the open ways up: a level holds its gap list (gap_n, gap_x and gap_y of GAP_SITES_MAX, 9 bytes) for each place held",
    "commit": "86a22678e"
+  },
+  {
+   "before": 2718014,
+   "after": 2718206,
+   "rows": [
+    "the total: 2718014 -> 2718206",
+    "the internal rows: 173061 -> 173205"
+   ],
+   "why": "the Tuikis's dig: her gap list of four per level (+48 B x3 levels less than before), her show clocks, her rocks' draw entries; internal +144 B, total +192 B, under the 200 B / 2 KB a build may take",
+   "commit": "79300dcb0"
   }
  ]
 }

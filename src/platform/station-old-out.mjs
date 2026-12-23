@@ -4,14 +4,15 @@
 // a link driver in its place.
 import { WEV_NAME, WEV_MAX } from '../data/cargo.mjs';
 import {
-  POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, POD_DV, ITEM_HABIT_WORD, ITEM_HABIT_WORD_UNTUVA, SAMPLE_WORDS_TUIKIS, ITEM_TUFT, IDK_RETURNED,
+  POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, POD_DV, ITEM_HABIT_WORD, ITEM_HABIT_WORD_UNTUVA, SAMPLE_WORDS_TUIKIS, SAMPLE_WORDS_WICKLE,
+  SAMPLE_WORDS_TUIKIS_SCALE, ITEM_TUFT, ITEM_CLAW, IDK_RETURNED,
 } from '../data/hold.mjs';
 import { ret_fields, ret_shed_find } from './station-old-ret.mjs';
 import { WORD_GROUND, WORD_LAND_OF_GROUND } from '../data/hold-words.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
 import { KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
-import { SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
+import { SP_UNTUVA, SP_TUIKIS, SP_WICKLE } from '../data/species.mjs';
 import { pod_id_text } from '../data/pod-id.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { CARE_NO_GROWN, CARE_NO_MEM, REFUSE_FULL, REFUSE_CARRIED, REFUSE_RELEASED, REFUSE_UNKNOWN } from '../data/dock.mjs';
@@ -20,6 +21,8 @@ export const OLD_SAVE_V = 10;                                  // the save versi
 const HOW_WORD = ['ground', 'slab', 'night'];                  // how a pod was found, by data/hold.mjs HOW_*
 // the Station's chapter a sample answers, by ITEM_* (a tuft is the Coat's, a whisker the Face's, a claw the Legs & Tail's)
 const CHAPTER_WORD = ['', 'coat', 'face', 'legs-tail', 'coat'];
+const SAMPLE_OWN = { [SP_TUIKIS]: SAMPLE_WORDS_TUIKIS, [SP_WICKLE]: SAMPLE_WORDS_WICKLE };   // a tuft's words by kind
+const SAMPLE_OWN_CLAW = { [SP_TUIKIS]: SAMPLE_WORDS_TUIKIS_SCALE };   // a claw's words by kind
 const WHY_WORD = [];
 WHY_WORD[REFUSE_FULL] = 'full';
 WHY_WORD[REFUSE_CARRIED] = 'carried';
@@ -89,7 +92,8 @@ function sample_row(out, k) {
   const bay = out.bay;
   const item = bay.sample_item[k];
   const words = bay.sample_sp[k] === SP_UNTUVA ? ITEM_HABIT_WORD_UNTUVA : ITEM_HABIT_WORD;
-  const own = bay.sample_sp[k] === SP_TUIKIS && item === ITEM_TUFT ? SAMPLE_WORDS_TUIKIS : null;   // her gold fleck, not a Loika's tuft
+  // a Tuikis's fleck and shed scale, a Wickle's plume: not a Loika's tuft and claw
+  const own = item === ITEM_TUFT ? SAMPLE_OWN[bay.sample_sp[k]] : item === ITEM_CLAW ? SAMPLE_OWN_CLAW[bay.sample_sp[k]] : undefined;
   return {
     id: 's' + bay.sample_id[k].toString(36), lo: bay.sample_from[k], name: loika_name_of(bay.sample_name[k]),
     sp: bay.sample_sp[k], habit: own?.habit ?? words[item], item: own?.item ?? ['', 'tuft', 'whisker', 'claw', 'tuft'][item],

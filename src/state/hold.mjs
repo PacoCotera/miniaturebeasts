@@ -3,6 +3,7 @@
 // file's own copy, clear and load functions and the save's load (restore.mjs) assign too. Nothing outside state/ assigns to them. Plain
 // numbers in fixed arrays (the reference's cargo, fs() and S.pods).
 import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, ITEM_COUNT, NO_CELL, GOT_NONE, LAND_MEADOWS } from '../data/hold.mjs';
+import { item_noun } from '../data/habit.mjs';
 import { FEAT_MAX } from '../data/walk.mjs';
 import { PHASE_MAP, PHASE_PLACE, MAP_CELLS } from '../data/expedition.mjs';
 import { BAY } from '../data/cargo.mjs';
@@ -334,33 +335,34 @@ export function podw_set_out(pods, at) {
 // Queries: read-only. The satchel's stacks: the kinds in the order each first came (the flat list keeps a kind's samples together),
 // each with how many it holds.
 export function hold_stack_count(hold) {
-  const seen = new Uint8Array(ITEM_COUNT);
+  const seen = new Uint8Array(ITEM_COUNT + 1);
   let count = 0;
   for (let i = 0; i < hold.sample_n; i++) {
-    const item = hold.sample_item[i];
-    if (seen[item] === 0) { seen[item] = 1; count += 1; }
+    const noun = item_noun(hold.sample_sp[i], hold.sample_item[i]);
+    if (seen[noun] === 0) { seen[noun] = 1; count += 1; }
   }
   return count;
 }
 
-// The kind of the i-th stack, or 0 when there is none.
+// The noun (data/habit.mjs item_noun: a Tuikis's claw is her shed scale, a stack of its own) of the i-th stack, or 0 when there is none.
 export function hold_stack_item(hold, index) {
-  const seen = new Uint8Array(ITEM_COUNT);
+  const seen = new Uint8Array(ITEM_COUNT + 1);
   let count = 0;
   for (let i = 0; i < hold.sample_n; i++) {
-    const item = hold.sample_item[i];
-    if (seen[item] === 0) {
-      if (count === index) return item;
-      seen[item] = 1;
+    const noun = item_noun(hold.sample_sp[i], hold.sample_item[i]);
+    if (seen[noun] === 0) {
+      if (count === index) return noun;
+      seen[noun] = 1;
       count += 1;
     }
   }
   return 0;
 }
 
-export function hold_stack_size(hold, item) {
+// How many samples a stack of noun `noun` holds.
+export function hold_stack_size(hold, noun) {
   let count = 0;
-  for (let i = 0; i < hold.sample_n; i++) if (hold.sample_item[i] === item) count += 1;
+  for (let i = 0; i < hold.sample_n; i++) if (item_noun(hold.sample_sp[i], hold.sample_item[i]) === noun) count += 1;
   return count;
 }
 

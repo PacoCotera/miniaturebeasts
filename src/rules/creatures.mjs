@@ -11,7 +11,7 @@
 // calm and shake habits, and the night's turn (her bed, the pod).
 import {
   SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, GO_BOLT, STIR_KEPT, ST_IDLE, ST_ALERT, ST_WATCH, ST_EAT, NO_VISITOR,
-  RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
+  RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_NIGHT,
 } from '../data/creatures.mjs';
 import { PART_FROM, NOTE_PRI_PLAIN, PART_MORNING } from '../data/day.mjs';
 import {
@@ -19,7 +19,7 @@ import {
   EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_SAY_STIRRED, EASE_SAY_SETTLED, EASE_PRI, EASE_PRI_GONE,
 } from '../data/ease.mjs';
 import { MSG_EASE_SAY, MSG_ROUND_EAT } from '../data/codes.mjs';
-import { HAB_NONE, GLOW_IDLE, GLOW_DUSK, GLOW_NAMED, GLOW_DONE, GLOW_DAY_BIT } from '../data/habit.mjs';
+import { HAB_NONE, glow_ready } from '../data/habit.mjs';
 import {
   SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS, SP_PEPLOS, SP_AZKON,
   SP_UNTUVA, SP_WICKLE, SP_TULIKO,
@@ -36,7 +36,7 @@ import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan } from './cr-step.mjs';
 import { habit_tick, habit_asleep, sun_spot_taken } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
-import { notice_world_new, notice_world, notice_tick, notice_heard, notice_dew, notice_sun } from './notice.mjs';
+import { notice_world_new, notice_world, notice_tick, notice_heard, notice_dew, notice_sun, notice_gaze } from './notice.mjs';
 import { hide_tick } from './dive.mjs';
 import { stir_step } from './stir.mjs';
 import { beat_try, beat_ask_new } from './beat.mjs';
@@ -50,6 +50,7 @@ import {
 import { ROUND_PACE_EVERY, ROUND_EAT_T, ROUND_STOPS } from '../data/round.mjs';
 import { trundle_tick, TRUNDLE_NOT } from './trundle.mjs';
 import { glow_tick } from './glow.mjs';
+import { dig_spots_make } from './sites-rupar.mjs';
 import { moment_finish, moment_places_eat, moment_napping } from './moment.mjs';
 import { shelter_huddle } from './shelter.mjs';
 import { settle_tick, settle_stays } from './settle.mjs';
@@ -320,15 +321,13 @@ function creature_trundle(game, level, i, rt) {
   return beat === TRUNDLE_NOT ? 0 : 1;
 }
 
+const HABIT_ACTION = { [SP_PEPLOS]: notice_dew, [SP_RUPAR]: notice_sun, [SP_WICKLE]: notice_gaze };   // habits played by their own rules
 // The action of a kind whose habit is its own (an Untuva's trundle, a named Tuikis's glow, Peplos's dew or Rupar's slats), if she has it.
 function creature_habit(game, level, i, rt) {
   const place = game_here(game);
+  if (place.cr_sp[i] in HABIT_ACTION) return HABIT_ACTION[place.cr_sp[i]](game, level, i, rt, WORLD);
   const id = place.cr_id[i];
-  if (place.cr_sp[i] === SP_PEPLOS) return notice_dew(game, level, i, rt, WORLD);
-  if (place.cr_sp[i] === SP_RUPAR) return notice_sun(game, level, i, rt, WORLD);
-  const done = (night_sleep_of(game.night, id) & GLOW_DAY_BIT) !== 0 ? GLOW_DONE : 0;
-  const ready = (place.cr_st[i] === ST_IDLE ? GLOW_IDLE : 0) | (rt === RT_DUSK || rt === RT_DUSK2 ? GLOW_DUSK : 0) | done |
-    (night_is_named(game.night, id) === 1 ? GLOW_NAMED : 0);
+  const ready = glow_ready(place.cr_st[i] === ST_IDLE, rt, night_sleep_of(game.night, id), night_is_named(game.night, id) === 1);
   if (place.cr_sp[i] === SP_TUIKIS) return glow_tick(game, level, i, rt, ready);
   return (SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND ? creature_trundle(game, level, i, rt) : 0;
 }
@@ -491,6 +490,7 @@ export function creatures_tick(game, lv, turned, step = NO_STEP) {
   const pl = game_here(game);
   const rt = turned ? RT_NIGHT : creatures_rt_part(game.spent, 1);
   step.turned = turned;
+  dig_spots_make(game, lv);   // the rocks of a named Tuikis's gap stand before her dig begins (rules/stand.mjs)
   ease_env_fill(game, lv, ease_part(game, turned));
   notice_world(game, lv, step, WORLD);
   calm_world(game, lv);

@@ -1,6 +1,6 @@
 // Her page: where each piece stands (the reference's drawHer and faceFrame, commit f901589, on its 450 x 600 screen) and the codes of
 // what she says. Plain numbers only.
-import { SP_PEPLOS, SP_AZKON, SP_WICKLE } from './species.mjs';
+import { SP_PEPLOS, SP_AZKON, SP_WICKLE, SP_TULIKO } from './species.mjs';
 
 // The state line (the reference's herState): none, fed today, asleep in her pod, her pod in the Case.
 export const HER_STATE_NONE = 0;
@@ -115,8 +115,14 @@ export const HAUNT_AMONG_ROCKS = 13;
 export const HAUNT_GRASS = 14;
 export const HAUNT_EDGE = 15;
 export const HAUNT_GRASS_ROOST = 16;
+// The Tuliko (the editor's words, true wherever she lives): where the leaves are (her bush or her leaves), out in the open (her edge
+// or her glade), and asleep in the wood (by her trunk where a tree stands in the place, else a quiet spot).
+export const HAUNT_LEAVES = 17;
+export const HAUNT_OPEN = 18;
+export const HAUNT_TRUNK = 19;
 export const HER_PLACES_OF_KIND = new Map([
   [SP_PEPLOS, [HAUNT_CUP, HAUNT_CUP, HAUNT_FLOWERS, HAUNT_FLOWERS, HAUNT_ROOST, HAUNT_ROOST]],
   [SP_AZKON, [HAUNT_AMONG_ROCKS, HAUNT_AMONG_ROCKS, HAUNT_ROCKS, HAUNT_ROCKS, HAUNT_SLEEP_ROCK, HAUNT_SLEEP_ROCK]],
   [SP_WICKLE, [HAUNT_CUP, HAUNT_CUP, HAUNT_GRASS, HAUNT_GRASS, HAUNT_EDGE, HAUNT_GRASS_ROOST]],
+  [SP_TULIKO, [HAUNT_LEAVES, HAUNT_OPEN, HAUNT_LEAVES, HAUNT_OPEN, HAUNT_TRUNK, HAUNT_TRUNK]],
 ]);

@@ -7,11 +7,11 @@
 import { ID_MAX } from '../data/night.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
-import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR, SP_PEPLOS, SP_AZKON, SP_WICKLE } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR, SP_PEPLOS, SP_AZKON, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
 import {
   ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
   PLACE_FRUIT, PLACE_SUN, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS, PLACE_AZKON_FRUIT, PLACE_OF_PART_AZKON, ROUND_STOPS, PLACE_GRASS,
-  PLACE_OF_PART_WICKLE, PLACE_GRASS_CUP,
+  PLACE_OF_PART_WICKLE, PLACE_GRASS_CUP, PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_OF_PART_TULIKO,
 } from '../data/round.mjs';
 import { HINT_NONE, HINT_FRUIT } from '../data/diet.mjs';
 import { game_here } from '../state/game.mjs';
@@ -21,7 +21,7 @@ import { cheb } from './cheb.mjs';
 import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { haunts_stand, haunts_beside, haunts_side } from './haunts.mjs';
 import { sites_place } from './sites.mjs';
-import { sites_rupar_place, sites_rupar_bank, sites_rupar_spread } from './sites-rupar.mjs';
+import { sites_rupar_place, sites_rupar_bank, sites_rupar_spread, sites_tuliko_place } from './sites-rupar.mjs';
 import { sites_peplos_place } from './sites-peplos.mjs';
 import { sites_azkon_place } from './sites-azkon.mjs';
 import { sites_wickle_place } from './sites-wickle.mjs';
@@ -168,9 +168,10 @@ export function round_burrow_near(game, level, i, reach) {
   return cheb(place.cr_x[i], place.cr_y[i], PLACE_AT.x[0], PLACE_AT.y[0]) <= reach ? 1 : 0;
 }
 
-// Her place of the part of day rt, by kind: the Tuikis's, the Rupar's, the Peplos's, the Azkon's or the Wickle's table (data/round.mjs).
+// Her place of the part of day rt, by kind: the table of the Tuikis, Rupar, Peplos, Azkon, Wickle or Tuliko (data/round.mjs).
 const PART_PLACES = {
   [SP_RUPAR]: PLACE_OF_PART_RUPAR, [SP_PEPLOS]: PLACE_OF_PART_PEPLOS, [SP_AZKON]: PLACE_OF_PART_AZKON, [SP_WICKLE]: PLACE_OF_PART_WICKLE,
+  [SP_TULIKO]: PLACE_OF_PART_TULIKO,
 };
 export function round_place_of(kind, rt) {
   return (PART_PLACES[kind] ?? PLACE_OF_PART)[rt];
@@ -212,8 +213,14 @@ function azkon_place(which) {
   return which >= PLACE_AZKON_FRUIT && which < PLACE_GRASS ? 1 : 0;
 }
 
-// The place `which` (a PLACE_*) of Tuikis, Rupar, Peplos, Azkon or Wickle `id` into PLACE_AT; 0 when she has none.
+// Is `which` one of the Tuliko's places (PLACE_TULIKO_BUSH .. PLACE_TULIKO_TRUNK, after the Wickle's).
+function tuliko_place(which) {
+  return which >= PLACE_TULIKO_BUSH ? 1 : 0;
+}
+
+// The place `which` (a PLACE_*) of Tuikis, Rupar, Peplos, Azkon, Wickle or Tuliko `id` into PLACE_AT; 0 when she has none.
 function place_drawn(level, id, which) {
+  if (tuliko_place(which) === 1) return sites_tuliko_place(level, id, which, PLACE_AT);
   if (which >= PLACE_GRASS) return sites_wickle_place(level, id, which, PLACE_AT);
   if (azkon_place(which) === 1) return sites_azkon_place(level, id, which, round_bush(level, id, 0), PLACE_AT) >= 0 ? 1 : 0;
   if (which >= PLACE_FLOWERS) return sites_peplos_place(level, id, which, PLACE_AT);
@@ -231,18 +238,24 @@ function at_bush(level) {
 export function round_places_stand(game, level, id, self, which) {
   if (id >= ID_MAX || place_drawn(level, id, which) === 0) return -1;
   if (which === PLACE_BANK) sites_rupar_spread(level, id, bank_rank(game, level, id), PLACE_AT);   // the others wait round the digger
-  if ((rupar_place(which) === 1 || which === PLACE_AZKON_FRUIT) && at_bush(level) === 1) {
-    BUSH_CTX.game = game;
-    BUSH_CTX.lv = level;
-    BUSH_CTX.self = self;
-    BUSH_CTX.bx = PLACE_AT.x[0];
-    BUSH_CTX.by = PLACE_AT.y[0];
-    return haunts_beside(BUSH_CTX.bx, BUSH_CTX.by, bush_free, BUSH_CTX);
-  }
+  const bush = (rupar_place(which) === 1 || which === PLACE_AZKON_FRUIT) && at_bush(level) === 1;
+  if (bush || (tuliko_place(which) === 1 && which !== PLACE_TULIKO_EDGE)) return stand_beside(game, level, self, which);
   FREE_CTX.game = game;
   FREE_CTX.lv = level;
   FREE_CTX.self = self;
   return place_stand(level, which, id, FREE_CTX);
+}
+
+// The tile creature `self` stands at beside PLACE_AT, drawn for `which`: a tile beside the bush when it is free, else (her trunk, her
+// leaves, or her bush when every tile beside it is taken) a tile within the stand ring that no picture hides her on.
+function stand_beside(game, level, self, which) {
+  BUSH_CTX.game = game;
+  BUSH_CTX.lv = level;
+  BUSH_CTX.self = self;
+  BUSH_CTX.bx = PLACE_AT.x[0];
+  BUSH_CTX.by = PLACE_AT.y[0];
+  const near = haunts_beside(BUSH_CTX.bx, BUSH_CTX.by, at_bush(level) === 1 ? bush_free : peplos_stand_free, BUSH_CTX);
+  return near >= 0 || tuliko_place(which) === 0 ? near : haunts_beside(BUSH_CTX.bx, BUSH_CTX.by, peplos_stand_free, BUSH_CTX);
 }
 
 // The stand for PLACE_AT, drawn for `which`: beside the cup for the Wickle's cup, else the place's own tile when free, else the nearest (a

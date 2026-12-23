@@ -4,6 +4,7 @@ import { SP_LOIKA, SP_AZKON, SP_UNTUVA, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_WICKL
 import { eat_vector, near_dx, near_dy } from './eat-fruit.mjs';
 import { wickle_drop, wickle_in_grass, lean_of } from './wild-motion.mjs';
 import { game_here } from '../state/game.mjs';
+import { tdig_head } from './tuikis-dig.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 import { wl_sprite_table } from './weather.mjs';
 import { TILE, APRON, FRUIT_W, FRUIT_H, FRUIT_GROUND_DX, FRUIT_GROUND_DY } from '../data/walk.mjs';
@@ -25,20 +26,26 @@ function drink_art(art, kind) {
   return kind === SP_PEPLOS ? art.creature_peplos_drink : art.creature_tuikis_drink;
 }
 
-// The picture of a pose that lies or settles: the Rupar's in the sun, the Peplos's bob frame in her bounce, or her settled one.
-const settled_art = (art, pose) => (pose.slat >= 0 ? art.creature_rupar_slat[pose.slat]
+// The flee frames of a kind: the Tuikis's own, the Loika's for the others.
+function flee_art(art, kind) {
+  return kind === SP_TUIKIS ? art.creature_tuikis_flee : art.creature_flee;
+}
+// The picture of a pose that lies or settles: the Wickle's gaze, the Rupar's in the sun, the Peplos's bounce or settled frame.
+const settled_art = (art, pose) => (pose.gaze >= 0 ? art.creature_wickle_gaze[pose.gaze]
+  : pose.slat >= 0 ? art.creature_rupar_slat[pose.slat]
   : pose.bounce >= 0 ? art.creature_peplos_bob[pose.bounce] : art.creature_peplos_settled[pose.settled]);
 
 // The picture of a pose that is not the step frame: drink (the Tuikis's or the Peplos's at a dew cup), settled (the Peplos), eat,
 // alert, shake, else the frame itself.
 export function pose_or(art, pose, frame, kind) {
+  if (tdig_head(pose.tdig) === 1) return art.creature_tuikis_dig.head;   // a Tuikis's head is in (render/tuikis-dig.mjs)
   if (pose.drink >= 0) return drink_art(art, kind)[pose.drink];
-  if (Math.max(pose.settled, pose.slat, pose.bounce) >= 0) return settled_art(art, pose);
+  if (Math.max(pose.settled, pose.slat, pose.bounce, pose.gaze) >= 0) return settled_art(art, pose);
   if (pose.eat >= 0) return eat_art(art, kind)[pose.eat];
   if (pose.alert >= 0) return art.creature_alert[pose.alert];
   if (pose.flinch >= 0) return art.creature_untuva_flinch[pose.flinch];   // 0 her flinch, 1 her sniff
   if (pose.planted >= 0) return art.creature_azkon_planted[pose.planted];
-  if (pose.flee >= 0) return (kind === SP_TUIKIS ? art.creature_tuikis_flee : art.creature_flee)[pose.flee];
+  if (pose.flee >= 0) return flee_art(art, kind)[pose.flee];
   return pose.shake >= 0 ? art.creature_shake[pose.shake] : frame;
 }
 

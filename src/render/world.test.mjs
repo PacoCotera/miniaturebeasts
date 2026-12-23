@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { world_new, world_fill, world_draw, find_seen } from './world.mjs';
+import { world_draw, find_seen } from './world.mjs';
+import { world_new, world_fill } from './world-fill.mjs';
 import { light_new, light_set } from './light.mjs';
 import { veil_new } from './veil.mjs';
 import { pieces_new } from './pieces.mjs';
@@ -18,7 +19,8 @@ import { level_make } from '../store/level.mjs';
 import { game_new } from '../state/game.mjs';
 import { status_new } from '../rules/status.mjs';
 import { LEVEL_CLEAR, LEVEL_NIGHT } from '../data/day.mjs';
-import { TILE } from '../data/walk.mjs';
+import { TILE, APRON, PROP_SORT_BIAS } from '../data/walk.mjs';
+import { CREATURE_SORT } from '../data/creatures.mjs';
 
 const pack = (name) => Uint8Array.from(readFileSync(new URL('../../baked/pack/' + name + '.pack', import.meta.url)));
 const VIEW_W = 450;
@@ -75,4 +77,19 @@ test('night is drawn darker than day, by the light tables', () => {
 test('a find is seen where the level and the veil let him see it', () => {
   const { sc } = scene_make(LEVEL_CLEAR);
   assert.equal(typeof find_seen(sc, 5, 5), 'number');
+});
+
+test('a stump sorts before whoever stands on its tile; a boulder that blocks its tile keeps its order', () => {
+  const { world, set, place } = scene_make(LEVEL_CLEAR);
+  const stump = 9, boulder = 10;   // sprites of the tile set: 'stump' (hard, walked on), 'boulder-a' (blocks its tile)
+  const feet = (APRON + 3) * TILE + 40;
+  place.prop_n = 2;
+  place.prop_kind = Uint8Array.of(stump, boulder);
+  place.prop_x = Int16Array.of((APRON + 2) * TILE + 24, (APRON + 5) * TILE + 24);
+  place.prop_y = Int16Array.of(feet, feet);
+  place.prop_sort = Int16Array.of(feet + 3 + PROP_SORT_BIAS, feet + 3 + PROP_SORT_BIAS);
+  world_fill(world, place, set);
+  const top = 3 * TILE;
+  assert.ok(world.prop_sort[0] < top + CREATURE_SORT, 'the stump is drawn before her');
+  assert.ok(world.prop_sort[1] >= top + CREATURE_SORT, 'a boulder keeps its order');
 });
