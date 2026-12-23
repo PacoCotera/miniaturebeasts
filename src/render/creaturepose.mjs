@@ -1,8 +1,8 @@
 // Which baked picture a wild creature shows (world.mjs draws it): the Loika's, Untuva's, Tuikis's and Rupar's own eat and curled
 // frames, and the Azkon's curled frames.
-import { SP_LOIKA, SP_AZKON, SP_UNTUVA, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_WICKLE } from '../data/species.mjs';
-import { eat_vector, near_dx, near_dy, WILD_EAT_FRUIT_DROP } from './eat-fruit.mjs';
-import { wickle_drop } from './wild-motion.mjs';
+import { SP_LOIKA, SP_AZKON, SP_UNTUVA, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
+import { eat_vector, near_dx, near_dy } from './eat-fruit.mjs';
+import { wickle_drop, lean_of } from './wild-motion.mjs';
 import { game_here } from '../state/game.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 import { wl_sprite_table } from './weather.mjs';
@@ -10,8 +10,9 @@ import { TILE, APRON, FRUIT_W, FRUIT_H, FRUIT_GROUND_DX, FRUIT_GROUND_DY } from 
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { WILD_DRINK_LEAN_X, WILD_DRINK_LEAN_Y, WICKLE_DRINK_LEAN_X } from '../data/effects.mjs';
 
-// The eat frames of a kind: the Untuva's, the Tuikis's, the Azkon's, the Rupar's or the Loika's.
+// The eat frames of a kind: the Untuva's, the Tuikis's, the Azkon's, the Rupar's, the Tuliko's or the Loika's.
 function eat_art(art, kind) {
+  if (kind === SP_TULIKO) return art.creature_tuliko_eat;
   if (kind === SP_AZKON) return art.creature_azkon_eat;
   if (kind === SP_UNTUVA) return art.creature_untuva_eat;
   if (kind === SP_RUPAR) return art.creature_rupar_eat;
@@ -40,10 +41,10 @@ export function pose_or(art, pose, frame, kind) {
 // Does the kind have curled frames of its own (the others fall to the Loika's in curl_art, which is wrong for a partner)?
 export function curl_own(kind) {
   return kind === SP_LOIKA || kind === SP_AZKON || kind === SP_TUIKIS || kind === SP_UNTUVA || kind === SP_RUPAR
-    || kind === SP_PEPLOS || kind === SP_WICKLE ? 1 : 0;
+    || kind === SP_PEPLOS || kind === SP_WICKLE || kind === SP_TULIKO ? 1 : 0;
 }
 
-// The curled frames of a sleeper: the saddled one's, the Untuva's, the Azkon's, the Tuikis's, the Rupar's or the Loika's.
+// The curled frames of a sleeper: the saddled one's, the Untuva's, the Azkon's, the Tuikis's, the Rupar's, the Tuliko's or the Loika's.
 export function curl_art(art, kind, saddled) {
   if (saddled) return art.creature_saddled_curl;
   if (kind === SP_AZKON) return art.creature_azkon_curl;
@@ -51,6 +52,7 @@ export function curl_art(art, kind, saddled) {
   if (kind === SP_RUPAR) return art.creature_rupar_curl;
   if (kind === SP_PEPLOS) return art.creature_peplos_curl;
   if (kind === SP_WICKLE) return art.creature_wickle_curl;
+  if (kind === SP_TULIKO) return art.creature_tuliko_curl;
   return kind === SP_UNTUVA ? art.creature_untuva_curl : art.creature_curl;
 }
 
@@ -82,7 +84,7 @@ export function drink_lean(lv, pl, i, pose) {
   leaned.y = wickle_drop(lv, pl, i, pose);   // 0 for any but the Wickle
   leaned.sink = Number(pl.cr_sp[i] === SP_WICKLE);
   if (pose.eat >= 0 && pose.lean > 0) {   // an Azkon eating fruit beside her (eat-fruit.mjs)
-    eat_vector(pose.face, pose.side, leaned);
+    eat_vector(pose.face, pose.side, leaned, lean_of(pl.cr_sp[i]));
     leaned.x = Math.round(leaned.x * pose.lean);
     leaned.y = Math.round(leaned.y * pose.lean);
     return leaned;
@@ -95,13 +97,14 @@ export function drink_lean(lv, pl, i, pose) {
   return leaned;
 }
 
-// Draws the fruit an Azkon eats (pose.ghost, wild-motion.mjs), on the tile beside her that it lay on, through the light the fruit on the
-// ground has. It sinks WILD_EAT_FRUIT_DROP pixels as she leans in, so that at her bite it lies at her mouth's line and not above it.
+// Draws the fruit an Azkon or a Tuliko eats (pose.ghost, wild-motion.mjs), on the tile beside her that it lay on, through the light the
+// fruit on the ground has. It sinks (lean.drop) pixels as she leans in, so that at her bite it lies at her mouth's line and not above it.
 export function ghost_draw(port, art, sc, i, pose) {
   if (pose.ghost === 0 || pose.eat < 0) return;
   const pl = game_here(sc.game);
   const x = pl.cr_x[i] + near_dx(pose.ghost) + APRON, y = pl.cr_y[i] + near_dy(pose.ghost) + APRON;
   const picture = pic_of(art.fruit, FRUIT_W, FRUIT_H, false);
   const table = wl_sprite_table(sc.wl, x, y, port.x, sc.light.art);
-  port_blit(port, x * TILE + FRUIT_GROUND_DX, y * TILE + FRUIT_GROUND_DY + Math.round(WILD_EAT_FRUIT_DROP * pose.lean), picture, table);
+  const drop = Math.round(lean_of(pl.cr_sp[i]).drop * pose.lean);
+  port_blit(port, x * TILE + FRUIT_GROUND_DX, y * TILE + FRUIT_GROUND_DY + drop, picture, table);
 }

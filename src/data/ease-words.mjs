@@ -50,6 +50,7 @@ export const WORD_HER_KIND_PEPLOS = 'a wild Peplos';
 export const WORD_HER_KIND_RUPAR = 'a wild Rupar';
 export const WORD_HER_KIND_AZKON = 'a wild Azkon';
 export const WORD_HER_KIND_WICKLE = 'a wild Wickle';
+export const WORD_HER_KIND_TULIKO = 'a wild Tuliko';
 export const WORD_ROUND_EAT = ['An Untuva', ' noses under the bush and eats what lies there.'];
 export const WORD_MEAL_AWAY = 'Something ate the fruit ';
 // The same for a kind that drinks at a full dew cup (rules/seek.mjs): the editor's words (design 12-18).

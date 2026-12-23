@@ -23,9 +23,9 @@ import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
 import { game_cr_move, game_cr_state } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
-import { SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_WICKLE } from '../data/species.mjs';
+import { SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
 import { ST_EAT, ST_ALERT, ST_SHAKE, ST_SEEK, ST_IDLE } from '../data/creatures.mjs';
-import { eat_vector, near_code } from './eat-fruit.mjs';
+import { eat_vector, near_code, LEAN_TULIKO } from './eat-fruit.mjs';
 import { ghost_of } from './wild-motion.mjs';
 import { night_eat_set } from '../state/night.mjs';
 import { fruit_add, fruit_remove } from '../state/fruit.mjs';
@@ -550,6 +550,67 @@ test('an Azkon who notices him inside her clip does not eat again; two fruits be
   game_cr_fid(h, two, 99);
   wild_sync(fy, h, 200, 1);
   assert.equal(ghost_of(fy, 0), 0, 'none of hers beside her: no lean');
+});
+
+test('a Tuliko walks a tile in 6 pictures of 75 ms, 8 px each (walk-0 to walk-5), set down and held; a held arrow keeps up', () => {
+  const g = game_new();
+  game_cr_clear(g);
+  const i = game_cr_add(g, cr_spec({ id: 5, x: 4, y: 4, sp: SP_TULIKO }));
+  const fx = fx_new();
+  wild_sync(fx, g, 0, 1);
+  const start = (4 + APRON) * TILE;
+  let base = 10000;
+  const walk = (to_x, to_y) => {   // her x, y and picture at the start of each of 6 pictures, then on her tile
+    base += 20000;
+    game_cr_move(g, i, to_x, to_y, 1);
+    wild_sync(fx, g, base, 1);
+    return [...Array(7).keys()].map((k) => {
+      const p = wild_pose(fx, g, i, base + k * 75, 1);
+      return { x: p.x, y: p.y, at: p.at, step: p.step };
+    });
+  };
+  const east = walk(5, 4);
+  assert.deepEqual(east.slice(0, 6).map((p) => p.x - start), [8, 16, 24, 32, 40, 48]);   // each picture stands where it lands
+  assert.deepEqual(east.slice(0, 6).map((p) => p.at), [4, 5, 6, 7, 8, 9]);
+  assert.deepEqual([east[6].x - start, east[6].step], [TILE, -1]);   // exactly on her tile, standing
+  assert.equal(wild_sliding(fx, base + 449), 1);
+  assert.equal(wild_sliding(fx, base + 450), 0);
+  assert.deepEqual(walk(4, 4).slice(0, 3).map((p) => p.x - start - TILE), [-8, -16, -24]);
+  const north = walk(4, 3);
+  assert.deepEqual(north.slice(0, 2).map((p) => [p.x - start, p.y - (4 + APRON) * TILE]), [[0, -8], [0, -16]]);
+  assert.equal(north[6].y, (3 + APRON) * TILE);
+  let at = 100000, tile = 4;   // a move every 130 ms, five tiles east: never more than a tile from hers, and on the last at the end
+  game_cr_move(g, i, tile, 3, 1); wild_sync(fx, g, at - 50000, 1);
+  for (let step = 0; step < 5; step++) {
+    tile += 1; game_cr_move(g, i, tile, 3, 1); wild_sync(fx, g, at, 1);
+    for (let t = 0; t < 130; t += 10) assert.ok(Math.abs(wild_pose(fx, g, i, at + t, 1).x - (tile + APRON) * TILE) <= TILE);
+    at += 130;
+  }
+  assert.equal(wild_pose(fx, g, i, at + 450, 1).x, (tile + APRON) * TILE);
+});
+
+test('a Tuliko eating fruit beside her is leaned in, her face 3 px from it (not sideways for a fruit north or south), 0, 1, 2, 0', () => {
+  const lean = (face, code) => { const v = { x: 0, y: 0 }; eat_vector(face, code, v, LEAN_TULIKO); return [v.x, v.y]; };
+  assert.deepEqual([lean(1, near_code(1, 0)), lean(-1, near_code(-1, 0))], [[17, 0], [-34, 0]]);   // face edge 38 + 17 = 55; fruit at 58
+  assert.deepEqual([lean(1, near_code(0, 1)), lean(-1, near_code(0, -1)), lean(1, near_code(1, 1))], [[0, 48], [0, -48], [17, 48]]);
+  const g = game_new();
+  game_cr_clear(g);
+  const tuliko = game_cr_add(g, cr_spec({ id: 5, x: 5, y: 6, sp: SP_TULIKO, st: ST_IDLE }));
+  const fx = fx_new();
+  fruit_add(game_here(g).fruit, 6, 6, 0);
+  wild_sync(fx, g, 100, 1);
+  fruit_remove(game_here(g).fruit, 0);
+  game_cr_state(g, tuliko, ST_EAT, 2);
+  game_cr_face(g, tuliko, 1);
+  wild_sync(fx, g, 200, 1);
+  const frames = [];
+  for (let t = 200; t < 200 + 5 * 417; t += 40) {
+    wild_sync(fx, g, t, 1);
+    const pose = wild_pose(fx, g, tuliko, t, 1);
+    if (pose.eat >= 0) frames.push(pose.eat);
+    if (t === 700) assert.deepEqual([pose.ghost, pose.lean], [near_code(1, 0), 1], 'her fruit lies there, she is leaned in, at her bite');
+  }
+  assert.deepEqual([...new Set(frames)], [0, 1, 2, 3], 'the four places of her eat list (0, 1, 2, 0)');
 });
 
 test('a Wickle walks a tile in 8 pictures of 55 ms, 6 px each (walk-left, idle-0, walk-right, idle-0, twice); a held arrow', () => {

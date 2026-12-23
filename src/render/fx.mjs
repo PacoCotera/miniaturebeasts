@@ -12,7 +12,7 @@ import {
 } from '../data/effects.mjs';
 import {
   wild_motion, wild_walks, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, alert_note, watch_state, flinch_note, flinch_near,
-  glow_note, glowing_of, sniff_since, MOTION_BOB, MOTION_SHAKE, walk_frame,
+  glow_note, glowing_of, sniff_since, MOTION_BOB, MOTION_SHAKE, walk_frame, foot_row,
 } from './wild-motion.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
@@ -21,8 +21,8 @@ import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { PSTRIKE_MS } from '../data/weather.mjs';
 import { RING_HEARD_MS } from '../data/ring.mjs';
 import { CR_MAX, CREATURE_GAME_KINDS } from '../data/creatures.mjs';
-import { SP_LOIKA, SP_WICKLE } from '../data/species.mjs';
-import { wickle_at, slide_ms, slide_step, walk_from } from './wickle-walk.mjs';
+import { SP_LOIKA } from '../data/species.mjs';
+import { foot_at, slide_ms, slide_step, walk_from } from './foot-walk.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { pawn_slide_new } from './pawnslide.mjs';
@@ -48,7 +48,7 @@ export function fx_new() {
     // the band's flashes of the last beats on the map: how many, their realm cells and when (ms) (render/mapflash.mjs draws them)
     mapflash_n: 0, mapflash_cell: new Int16Array(FX_MAPFLASH_MAX), mapflash_at: new Int32Array(FX_MAPFLASH_MAX),
     plate_at: -1, plate_i: -1,   // a plate lost: when (ms) and its place in the bar (ui/plates.mjs blinks its fill)
-    pop_at: new Int32Array(MAT_COUNT).fill(-1), wild_foot: new Uint8Array(CR_MAX),   // wild_foot: 1 for a Wickle
+    pop_at: new Int32Array(MAT_COUNT).fill(-1), wild_foot: new Uint8Array(CR_MAX),   // wild_foot: foot_row of the kind
     wild_n: 0, wild_id: new Int16Array(CR_MAX), wild_from_x: new Int16Array(CR_MAX), wild_from_y: new Int16Array(CR_MAX),
     wild_to_x: new Int16Array(CR_MAX), wild_to_y: new Int16Array(CR_MAX), wild_at: new Int32Array(CR_MAX),
     wild_cell: -1, sniff_at: new Int32Array(CR_MAX).fill(-1), wild_sniffing: 0,   // an Untuva's tell: when it began; bit s: slot s tells
@@ -348,7 +348,7 @@ export function wild_sync(fx, game, now, motion) {
       if (fx.wild_n >= CR_MAX) continue;
       slot = fx.wild_n;
       fx.wild_n += 1;
-      fx.wild_id[slot] = pl.cr_id[i]; fx.wild_foot[slot] = Number(pl.cr_sp[i] === SP_WICKLE);   // she walks by her feet: wickle-walk.mjs
+      fx.wild_id[slot] = pl.cr_id[i]; fx.wild_foot[slot] = foot_row(pl.cr_sp[i]);   // she walks by her feet: foot-walk.mjs
       fx.wild_from_x[slot] = tx; fx.wild_from_y[slot] = ty; fx.wild_to_x[slot] = tx; fx.wild_to_y[slot] = ty;
       fx.wild_at[slot] = now - WILD_TWEEN_MS; fx.wild_watching &= ~(1 << slot); fx.watch_off[slot] = -1;
       fx.wild_alerted &= ~(0x10001 << slot); fx.wild_eating &= ~(0x10001 << slot); fruit_put(fx, slot, 0);   // and her up bit, her fruit
@@ -367,7 +367,7 @@ const at_pos = { x: 0, y: 0 };
 function wild_at(fx, slot, now, motion) {
   const elapsed = now - fx.wild_at[slot];
   if (motion === 0 || elapsed >= slide_ms(fx, slot)) { at_pos.x = fx.wild_to_x[slot]; at_pos.y = fx.wild_to_y[slot]; return at_pos; }
-  if (fx.wild_foot[slot] === 1) return wickle_at(fx, slot, now, at_pos);
+  if (fx.wild_foot[slot] > 0) return foot_at(fx, slot, now, at_pos);
   at_pos.x = fx.wild_from_x[slot] + Math.round(((fx.wild_to_x[slot] - fx.wild_from_x[slot]) * elapsed) / WILD_TWEEN_MS);
   at_pos.y = fx.wild_from_y[slot] + Math.round(((fx.wild_to_y[slot] - fx.wild_from_y[slot]) * elapsed) / WILD_TWEEN_MS);
   return at_pos;
