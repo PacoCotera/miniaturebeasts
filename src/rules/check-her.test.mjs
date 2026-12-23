@@ -26,6 +26,7 @@ import { night_sleep_set } from '../state/night.mjs';
 import { her_screen, tag_screen } from './her-screen.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_DUSK } from '../data/creatures.mjs';
 import { DAY_PLAYED } from '../data/habit.mjs';
+import { SP_WICKLE } from '../data/species.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { her_follow_put } from '../state/her.mjs';
 
@@ -203,5 +204,15 @@ test('the name tag stands on the one the brackets stand on, not on the nearer na
   night_met_add(s.game.night, ID, 1);
   game_here(s.game).cr_hab[1] = 1;
   assert.equal(her_screen(s.game, s.lv), ID);   // the nearest named one
+  assert.equal(tag_screen(s.game, s.lv, ID), 9);
+});
+
+test('the name tag stands on a named Wickle who plays, a kind with no routine, not on the nearer Loika', () => {
+  const s = dusk();
+  game_here(s.game).cr_sp[1] = SP_WICKLE;
+  s.game.night.named[9] = 1;
+  game_here(s.game).cr_hab[1] = 1;
+  dock_known_add(s.game.dock, SP_WICKLE);
+  assert.equal(keeps(s), 1);
   assert.equal(tag_screen(s.game, s.lv, ID), 9);
 });
