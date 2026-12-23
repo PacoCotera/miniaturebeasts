@@ -13,10 +13,13 @@ import { PART_FROM, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_NIGHT } from
 import {
   PLACE_FRUIT, PLACE_SUN, PLACE_DEN, PLACE_BANK, PLACE_STONES, ROUND_MORNING, ROUND_EAT_T, FACE_ROWS, BANK_SITES_MAX,
 } from '../data/round.mjs';
-import { night_round_of, night_sleep_of, night_sleep_clear, night_met_add } from '../state/night.mjs';
+import { night_round_of, night_sleep_of, night_sleep_clear, night_met_add, night_rec } from '../state/night.mjs';
 import { weather_band_set, weather_bank_set } from '../state/weather.mjs';
 import { MAP_W } from '../data/expedition.mjs';
-import { HAB_NONE, HAB_SUN, HAB_BANK, ROW_SUN, BEATS } from '../data/habit.mjs';
+import { HAB_NONE, HAB_SUN, HAB_BANK, ROW_SUN, ROW_BANK, BEATS, HAB_SAMPLE, GOT_COAT, GOT_FACE, GOT_PLACE, REC_KEPT, habit_row }
+  from '../data/habit.mjs';
+import { ITEM_CLAW } from '../data/hold.mjs';
+import { SP_RUPAR } from '../data/species.mjs';
 import { SUN_DAY_BIT } from '../data/sun.mjs';
 import { habit_tell_line, habit_beat_line, habit_note_line } from '../ui/habit-lines.mjs';
 import { note_take } from './note.mjs';
@@ -326,6 +329,33 @@ test('before the way is dug the others stand apart within four tiles of the foot
   const stands = all.map((i) => [s.pl.cr_x[i], s.pl.cr_y[i]]);
   for (const [x, y] of stands) assert.ok(cheb(x, y, 6, FOOT) <= 5, 'near the foot');
   assert.equal(new Set(stands.map(([x, y]) => x + ',' + y)).size, 4, 'each on a tile of her own');
+});
+
+test('her bank habit: its words, and a note at each range: far says her bank, mid her coat, near her face and her shed claw', () => {
+  const row = habit_row(SP_RUPAR, HAB_BANK);
+  assert.equal(row, ROW_BANK);
+  const names = new Uint16Array(64);
+  names[ID] = NAME;
+  const named = habit_tell_line({ msg_a: 7 | ((ID + 1) << 3), msg_b: row, names, tell_away: 0 });
+  assert.ok(named.endsWith(' scratches at the bank · digging up a bank · keep still to note it'), named);
+  const beats = [0, 1, 2, 3].map((k) => habit_beat_line({ msg_a: k, msg_b: row }));
+  assert.deepEqual(beats, ['the spade paws go', 'the soil slides down behind', 'she is half way up', 'up she goes']);
+  assert.equal(HAB_SAMPLE[row], ITEM_CLAW);
+  const s = rimmed(day_scene());
+  assert.ok(comes_to(s, PART_AFTERNOON, [6, FOOT], 1));
+  assert.ok(until_bank(s));
+  const rec = () => night_rec(s.g.night, ID, HAB_BANK);
+  game_set_pos(s.g, 6, FOOT + 6);   // far
+  assert.notEqual(note_take(s.g, s.lv, null, s.i), 0);
+  assert.equal(rec() & (GOT_COAT | GOT_FACE | GOT_PLACE), GOT_PLACE);
+  game_set_pos(s.g, 6, FOOT + 4);   // mid
+  note_take(s.g, s.lv, null, s.i);
+  assert.equal(rec() & GOT_COAT, GOT_COAT);
+  game_set_pos(s.g, 6, FOOT + 1);   // near
+  note_take(s.g, s.lv, null, s.i);
+  assert.equal(rec() & (GOT_FACE | REC_KEPT), GOT_FACE | REC_KEPT);
+  assert.equal(s.g.hold.sample_n, 1);
+  assert.equal(s.g.hold.sample_item[0], ITEM_CLAW);
 });
 
 // ---------- her slats to the sun (rules/sun.mjs): midday, at her sunning spot, in clear air, once a day ----------
