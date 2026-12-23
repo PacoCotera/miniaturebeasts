@@ -198,8 +198,19 @@ function cup_act(game, level, i, world) {
   }
 }
 
-// It is beside the cup it went for: it gives up when it may not drink there, else drinks. A named Peplos finds dew (dew_start,
-// rules/habit.mjs), not on a tile a picture hides.
+// What a named Peplos does beside her cup: DEW_WAIT while another creature plays a habit (she stays, her drink not taken), DEW_START when
+// her dew began (dew_start, rules/habit.mjs; not on a tile a picture hides), else DEW_NO and she drinks as one that is not named.
+const DEW_NO = 0;
+const DEW_START = 1;
+const DEW_WAIT = 2;
+function cup_dew(game, level, i, world) {
+  const place = game_here(game);
+  if (place.cr_sp[i] !== SP_PEPLOS || stand_hidden(level, place.cr_x[i], place.cr_y[i]) !== 0) return DEW_NO;
+  if (dew_waits(game, i, world) === 1) return DEW_WAIT;
+  return dew_start(game, level, i, world) === 1 ? DEW_START : DEW_NO;
+}
+
+// It is beside the cup it went for: it gives up when it may not drink there, else drinks, or finds dew (cup_dew).
 function cup_arrived(game, level, i, world) {
   const place = game_here(game);
   const slot = place.cr_fid[i];
@@ -207,9 +218,9 @@ function cup_arrived(game, level, i, world) {
     game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
     return;
   }
-  const clear = place.cr_sp[i] === SP_PEPLOS && stand_hidden(level, place.cr_x[i], place.cr_y[i]) === 0;
-  if (clear && dew_waits(game, i, world) === 1) return;   // another plays a habit: she waits beside the cup
-  if (clear && dew_start(game, level, i, world) === 1) cup_face(game, level, i, slot);
+  const dew = cup_dew(game, level, i, world);
+  if (dew === DEW_WAIT) return;
+  if (dew === DEW_START) cup_face(game, level, i, slot);
   else drink_cup(game, level, i, slot);
 }
 

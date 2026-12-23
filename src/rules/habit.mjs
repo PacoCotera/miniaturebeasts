@@ -417,7 +417,7 @@ export function sun_tick(game, level, i, due) {
   if (place.cr_hab[i] === HAB_NONE) {
     const id = place.cr_id[i];
     const record = night_sleep_of(game.night, id);
-    if (due === 0 || (record & SUN_DAY_BIT) !== 0 || habit_free(game, i) === 0) return SUN_NOT;
+    if (due === 0 || (record & SUN_DAY_BIT) !== 0) return SUN_NOT;
     night_sleep_set(game.night, id, record | SUN_DAY_BIT);
     habit_start(game, level, i, HAB_SUN);
     return 1;
@@ -443,10 +443,10 @@ function sun_at(place, i) {
   return there && place.cr_y[i] === ((target / TILE_KEY) | 0);
 }
 
-// Is a Rupar's slats to the sun due now (rt is the part of day): at her sunning spot, idle and not hiding, at midday, in clear air.
+// Is a Rupar's slats to the sun due now (rt is the part of day): at her sunning spot, idle and not hiding, at midday, in clear air, and no other creature of the place plays a habit.
 export function sun_due(game, level, i, rt, world) {
   const place = game_here(game);
   const idle = place.cr_st[i] === ST_IDLE && place.cr_hide[i] === 0;
   return rt === RT_MIDDAY && idle && sun_at(place, i) && world.raining === 0 && habit_air_clear(game, level) === 1
-    && sites_rupar_sun_own(level) === 1 && night_is_named(game.night, place.cr_id[i]) === 1 ? 1 : 0;
+    && sites_rupar_sun_own(level) === 1 && night_is_named(game.night, place.cr_id[i]) === 1 && habit_free(game, i) === 1 ? 1 : 0;
 }
