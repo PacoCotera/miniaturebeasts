@@ -29,8 +29,7 @@ function shelter_nth(level, pick, out) {
   return seen;
 }
 
-const POOL = 3;            // she draws among the nearest this many other outcrops
-const POOL_AT = new Int32Array(POOL);   // the tiles of the pool, y * KEY + x
+const POOL_AT = new Int32Array(3);   // the tiles (y * KEY + x) of the three nearest other outcrops she draws among
 const KEY = 256;           // wider than a place: a tile is y * KEY + x
 const ROCK_AT = { x: [0], y: [0] };
 
@@ -47,23 +46,22 @@ function rock_far(level, tile, from) {
   return (stands(level, x, y) === 1 ? 0 : 1000) + Math.abs(x - (from % KEY)) + Math.abs(y - ((from / KEY) | 0));
 }
 
-// The pool of outcrops she draws among, from slot `count` on: the nearest outcrop tile to `day` that is not in the pool, her day rock or
-// her morning rock, then the next. Returns how many the pool holds.
-function rock_pool(level, total, count, day, morning) {
+// The nearest outcrop tile to `day` that is not in the pool (the first `count` slots), her day rock or her morning rock; -1 for none.
+function rock_nearest(level, total, count, day, morning) {
   let best = -1;
+  let best_far = Infinity;
   for (let nth = 0; nth < total; nth++) {
     const tile = rock_tile(level, nth);
     let taken = tile === day || tile === morning ? 1 : 0;
     for (let k = 0; k < count; k++) taken += POOL_AT[k] === tile ? 1 : 0;
-    if (taken === 0 && (best < 0 || rock_far(level, tile, day) < rock_far(level, best, day))) best = tile;
+    const far = taken === 0 ? rock_far(level, tile, day) : Infinity;
+    if (far < best_far) { best = tile; best_far = far; }
   }
-  if (best < 0) return count;
-  POOL_AT[count] = best;
-  return count + 1 < POOL ? rock_pool(level, total, count + 1, day, morning) : POOL;
+  return best;
 }
 
 // The outcrop tile of the place that stands for `which` of Azkon `id`, -1 for none. Her day rock is her own draw among the outcrops. The
-// morning rock (no bush) and the night rock (no shelter) are others: of the nearer ones to her day rock she draws one, and her night
+// morning rock (no bush) and the night rock (no shelter) are others: of the three nearer to her day rock she draws one, and her night
 // rock is not her morning rock where there are three outcrops or more.
 function rock_site(level, id, which, bush) {
   const total = sites_outcrop_nth(level, -1, ROCK_AT);
@@ -71,7 +69,10 @@ function rock_site(level, id, which, bush) {
   const day = rock_tile(level, dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, PLACE_AZKON_ROCK), total));
   if (which === PLACE_AZKON_ROCK || total < 2) return day;
   const morning = which === PLACE_AZKON_SHELTER && bush < 0 && total >= 3 ? rock_site(level, id, PLACE_AZKON_FRUIT, bush) : -1;
-  const count = rock_pool(level, total, 0, day, morning);
+  POOL_AT[0] = rock_nearest(level, total, 0, day, morning);
+  POOL_AT[1] = rock_nearest(level, total, 1, day, morning);
+  POOL_AT[2] = rock_nearest(level, total, 2, day, morning);
+  const count = (POOL_AT[0] >= 0 ? 1 : 0) + (POOL_AT[1] >= 0 ? 1 : 0) + (POOL_AT[2] >= 0 ? 1 : 0);
   return POOL_AT[dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, which), count)];
 }
 
