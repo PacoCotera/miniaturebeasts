@@ -14,12 +14,12 @@ import {
   WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS, WILD_FLEE_MS, WILD_TWEEN_MS,
   WILD_SETTLED_MS, WILD_FLUTTER_FLEE_MS, WILD_WALK_MS,
 } from '../data/effects.mjs';
-import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code } from './eat-fruit.mjs';
+import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code, LEAN_AZKON, LEAN_TULIKO } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
 import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
 import { HAB_NONE, HAB_CALM, HAB_SHAKE } from '../data/habit.mjs';
-import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE } from '../data/species.mjs';
-import { slide_ms, WICKLE_GRASS_DROP, WICKLE_HIDE_DROP, WICKLE_PICS } from './wickle-walk.mjs';
+import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
+import { slide_ms, FOOT_WALKS, WICKLE_GRASS_DROP, WICKLE_HIDE_DROP } from './foot-walk.mjs';
 
 export const MOTION_STILL = 0;
 export const MOTION_BOB = 1;
@@ -139,6 +139,9 @@ export function eat_note(fx, slot, eating, now, up) {
   glow_end(fx, slot);
 }
 
+// The kinds that lean to their fruit while they eat (eat-fruit.mjs): the Azkon and the Tuliko; null for the others.
+export const lean_of = (sp) => (sp === SP_AZKON ? LEAN_AZKON : sp === SP_TULIKO ? LEAN_TULIKO : null);
+
 // Where the fruit lay that an Azkon eats, one of the eight tiles round her (eat-fruit.mjs near_code, 0 none), a nibble a slot in the two
 // plain numbers of fx.wild_fruit (slots 0 to 7, 8 to 15): no RAM is added. The rules take the fruit from the ground the moment she starts
 // to eat, so it is kept from the last draw before: any fruit beside her, her own (cr_fid) first. It stays while she eats and, her meal
@@ -250,7 +253,7 @@ export function eat_marks(fx, slot, game, i, now) {
   const pl = game_here(game);
   sniff_note(fx, slot, telling_of(pl, i) === 1, now);
   slide_over(fx, slot, now);
-  if (pl.cr_sp[i] !== SP_AZKON) {
+  if (lean_of(pl.cr_sp[i]) === null) {
     eat_note(fx, slot, eating_of(pl, game, i), now, drink_up(pl, i));
     fruit_put(fx, slot, 0);
     return;
@@ -261,7 +264,7 @@ export function eat_marks(fx, slot, game, i, now) {
 }
 
 // The species whose eat, alert or shake poses show (the Untuva, the Tuikis, the Azkon and the Rupar only eat and sleep).
-const WILD_ACT_SPECIES = [SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE];
+const WILD_ACT_SPECIES = [SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO];
 
 // Her eat frame, and for an Azkon with a fruit beside her the lean toward it; her fruit shows from her first eat frame through the bite.
 function eat_pose(pose, sp, now, eating) {
@@ -273,7 +276,7 @@ function eat_pose(pose, sp, now, eating) {
   }
   pose.eat = eat_frame(pose, pose.eat_at, now);
   if (!eating) pose.dx = 0;   // her kept clip, after her meal (full): no jiggle
-  if (sp !== SP_AZKON || pose.side === 0) return;
+  if (lean_of(sp) === null || pose.side === 0) return;
   eat_lean(pose, pose.eat_at, now);
   if (pose.eat > EAT_BITE) pose.ghost = 0;
 }
@@ -379,11 +382,15 @@ export function wickle_drop(lv, pl, i, pose) {
 // How long one of her walk frames lasts: the Peplos's flutter, played faster, is her flee.
 const walk_ms = (pl, i) => (pl.cr_sp[i] === SP_PEPLOS && pl.cr_st[i] === ST_FLEE ? WILD_FLUTTER_FLEE_MS : WILD_WALK_MS);
 
-// Which frame of her row she shows while she walks (her idle frames come first), by the clock; the Wickle's is the picture of her walk she
-// is in (`pic`, wickle-walk.mjs: walk-left, idle-0, walk-right, idle-0).
+// The kinds that walk by their pictures, in the order of the rows of FOOT_WALKS (foot-walk.mjs): fx.wild_foot is 1 + the place, 0 for none.
+const FOOT_KINDS = [SP_WICKLE, SP_TULIKO];
+export const foot_row = (sp) => FOOT_KINDS.indexOf(sp) + 1;
+
+// Which frame of her row she shows while she walks (her idle frames come first), by the clock; the Wickle's and the Tuliko's is the
+// picture of her walk she is in (`pic`, foot-walk.mjs: a place in the pics of her row).
 export function walk_frame(game, i, now, pic) {
-  const pl = game_here(game);
-  return pl.cr_sp[i] === SP_WICKLE ? WICKLE_PICS[pic] : CREATURE_IDLE_FRAMES + Math.floor(now / walk_ms(pl, i)) % CREATURE_WALK_FRAMES;
+  const pl = game_here(game), row = foot_row(pl.cr_sp[i]);
+  return row > 0 ? FOOT_WALKS[row - 1].pics[pic] : CREATURE_IDLE_FRAMES + Math.floor(now / walk_ms(pl, i)) % CREATURE_WALK_FRAMES;
 }
 
 // A Peplos settled (calm for 3 actions on an idle state, as the Tuikis's rule) holds her two settled frames, one each

@@ -1,6 +1,6 @@
 // The Wickle's game frames for tools/bake-creature-art.mjs (signed by the art desk, slots pixel/wickle-game/<name>; the signs are the art
 // ledger's ids): her idle (4, one a beat) and her walk (2: walk-left and walk-right, her two feet; the draw sets her down by her sole,
-// render/wickle-walk.mjs). Her gaze (3, her dusk habit) and her drink (3: down, low, up) are lists of their own, and her asleep (2: the
+// render/foot-walk.mjs). Her gaze (3, her dusk habit) and her drink (3: down, low, up) are lists of their own, and her asleep (2: the
 // curled four are asleep-0, asleep-1, asleep-1, asleep-0, made by the reader). Her mini is 12 x 12 (slot pixel/wickle-game/mini_wickle),
 // and her page picture 96 x 88 (slot pixel/wickle-game/page-card-96x88) is baked into the probe pack by tools/bake-probe.mjs.
 // Her colours are her signed frames' own, as the Peplos's are.
