@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { setFrames } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
 import * as F from "../src/features.mjs";
-import { callOf, callersOf, lineFor } from "../src/call.mjs";
+import { callOf, callersOf, lineFor, subjectOf } from "../src/call.mjs";
 S.useNameList("en-short-1");
 
 const here = path.dirname(fileURLToPath(import.meta.url)), fdir = path.resolve(here, "../../species/frames/language");
@@ -262,6 +262,17 @@ test("a call: a second call has a higher number than the first, and one in the p
   state.who = { spot: 1, id: String(a.id) };
   assert.equal(callOf(host, state, 1, items(state.wading)), null, "the one in the pool is not called"); assert.equal(lineFor({}, st, 1, ring(1)).ok, undefined, "and the line shows no check");
   state.who = { spot: 0, id: String(b.id) }; assert.equal(callOf(host, state, 0, items(state.wading)), null, "the pool in use is refused"); assert.equal(lineFor({}, st, 0, ring(0)).ok, undefined);
+});
+test("the card follows the line: with the ring on a built feature the mibi the line speaks of (who does it, who is coming, who is offered), else nobody", () => {
+  const st = world(); st.face = { room: REEDS };
+  st.features = [{ room: REEDS, spot: 0, kind: "pool", start: T0 - 1e6, minutes: 3 }];
+  const [a, b] = st.mibis, residents = st.mibis.map((m) => ({ id: String(m.id), does: [{ kind: "pool" }] }));
+  const ring = (o) => ({ items: [{ spot: 0, kind: "pool", state: "built", callers: callersOf(st, residents, "pool", o.wading ?? []) }], call: o.call ?? null, who: o.who ?? null, cant: null, wading: o.wading ?? [], now: T0 });
+  assert.equal(subjectOf(st, 0, ring({})), null, "nobody to speak of: the card stays as it is");
+  assert.equal(subjectOf(st, 0, ring({ who: { spot: 0, id: String(a.id) } })).id, a.id, "the one offered");
+  assert.equal(subjectOf(st, 0, ring({ who: { spot: 0, id: String(a.id) }, call: { id: String(b.id), spot: 0, seq: 1, at: T0 } })).id, b.id, "the one who is coming comes before the one offered");
+  assert.equal(subjectOf(st, 0, ring({ wading: [{ id: String(a.id), kind: "pool", idx: 0 }], who: { spot: 0, id: String(b.id) } })).id, a.id, "the one who does it comes first");
+  assert.equal(subjectOf(st, 5, ring({ who: { spot: 0, id: String(a.id) } })), null, "no feature there");
 });
 
 test("the face says she is gone (it started the room anew, or she left it): she goes from the list at a feature and from the call, with or without the screen up", async () => {

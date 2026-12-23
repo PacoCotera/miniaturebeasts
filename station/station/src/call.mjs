@@ -71,6 +71,18 @@ export function lineFor(line, st, spot, ring) {
   return Object.assign(line, here ?? whySaid(item, ring.cant) ?? whoSaid(st, item, ring.who));
 }
 
+// The mibi the bottom line speaks of at a built feature (the one who does it, who is coming, who is offered), or null when it speaks of nobody:
+// the room's card shows her while the ring is on the feature. The same order as lineFor.
+export function subjectOf(st, spot, ring) {
+  const item = ring.items.find((one) => one.spot === spot && one.state === "built");
+  if (!item) return null;
+  const at = doingAt(ring.wading, item.kind), doer = at ? living(st, at.id) : null;
+  if (doer) return doer;
+  const coming = live(ring.call, item.spot, ring.now) ? living(st, ring.call.id) : null;
+  if (coming) return coming;
+  return whySaid(item, ring.cant) ? null : comer(st, item, ring.who);
+}
+
 // ✓ on the ringed feature calls the one the line offers. Refused only when that feature is in use or somebody is on her way to it
 // (the line says so and shows no ✓). `items` = the room's features as the props carry them. Returns { id, spot, seq, at } or null.
 // seq comes from state.callSeq, a counter that only goes up (the face ignores a number it had).

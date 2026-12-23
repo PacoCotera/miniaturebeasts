@@ -15,7 +15,7 @@ import { growIn } from "../age-words.mjs";
 import * as F from "../features.mjs";
 import { footOf, spotsOf, roomClosed, SPEC as FEAT } from "../features.mjs";
 import * as C from "../care.mjs";
-import { callersOf, lineFor as callLine } from "../call.mjs";
+import { callersOf, lineFor as callLine, subjectOf as callSubject } from "../call.mjs";
 import { req as reqOf, slot as slotOf, ph as phOf } from "./requests.mjs";
 
 const sizeOf = (id) => id.match(/-(\d+)x(\d+)$/).slice(1).map(Number);
@@ -184,6 +184,8 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   const targetOf = (id) => (id != null && has("resident." + id) ? "resident." + id : null);
   const lit = "room." + String(shown);
   const firstMibi = targets.find((t) => idOf(t.id) != null)?.id ?? null;
+  const ring = { items: roomFeatures.items, call: m.call, who: m.who, cant: m.cant, wading: m.wading, now: m.now ?? Date.now() };
+  const ringedAt = /^feature\.(\d+)$/.exec(m.focus && has(m.focus) ? m.focus : "");   // the ring is on a built feature: the card shows the one its line speaks of
   const focusId = idOf(m.focus), cardFrom = (f) => idOf(f) ?? (/^plate\./.test(f ?? "") && m.last != null ? m.last : null);
   let cur = null;
   if (m.focus && (has(m.focus) || /^plate\./.test(m.focus))) cur = m.focus;
@@ -194,7 +196,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
 
   // ---- the card ----
   // the card keeps the last mibi seen: the one under the ring, else the last the card showed, else the one last seen up close, else the first of the house (the card is never blank while there is a mibi)
-  const cid = cardFrom(cur), entryMibi = idOf((m.seen != null ? targetOf(m.seen) : null) ?? firstMibi), byId = (id) => { const x = id != null ? S.mibiById(st, id) : null; return x && !x.released ? x : null; };
+  const cid = cardFrom(cur) ?? (ringedAt ? callSubject(st, +ringedAt[1], ring)?.id ?? null : null), entryMibi = idOf((m.seen != null ? targetOf(m.seen) : null) ?? firstMibi), byId = (id) => { const x = id != null ? S.mibiById(st, id) : null; return x && !x.released ? x : null; };
   const houseFirst = () => { for (let i = 0; i < nRooms; i++) { const r = S.inRoom(st, i).slice().sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0)); if (r.length) return r[0]; } return tuckedList[0] ?? all[0] ?? null; };
   // on a room's tab the card is of a mibi of that room only: one in it, else one tucked away from it, else none
   const inHere = (x) => x && (x.room === shown || (S.inStore(x) && x.tucked.from === shown)), onTab = /^room\./.test(cur ?? "");
@@ -242,7 +244,6 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   // ---- the bottom line and the why line ----
   const p0 = plates.find((x) => x.id === cur);
   card.why = (p0 ? p0.why : null) ?? card.why ?? "";
-  const ring = { items: roomFeatures.items, call: m.call, who: m.who, cant: m.cant, wading: m.wading, now: m.now ?? Date.now() };
   const ringed = /^feature\.(\d+)$/.exec(cur ?? "");   // the ring is on a built feature: its own line (call.mjs)
   const line = featLine ?? (ringed ? callLine({ ok: null, subject: "", back: "", need: null }, st, +ringed[1], ring)
     : lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods, wading: m.wading, care: careOn, frame }));
