@@ -12,9 +12,12 @@ import { dock_known_has } from '../state/dock.mjs';
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { glint_blit } from './takemarks.mjs';
 import { glowing_of } from './wild-motion.mjs';
+import { HAB_DIG } from '../data/habit.mjs';
 
 const GLOW_DX = 20;
 const GLOW_DY = 2;
+const DIG_GLINT_DX = 34;   // her dig's glint stands up beside the corner of the brackets, clear of her face
+const DIG_GLINT_DY = -8;
 const FLEE_COLOUR = 7;   // the page's bone, palette number 7
 const FLEE_W = 6;
 const FLEE_LEFT_DX = -4;    // the lines trail her: left of her picture when she faces right,
@@ -111,7 +114,8 @@ export function wild_marks_draw(port, sc, i, x, y) {
   if (sc.marks !== null) bubbles_draw(port, sc, i, x, y);
   // sc.ember is 1 when her tail ember was just drawn over her (render/ember.mjs): it takes the glint's place
   if (glowing_of(pl, i) === 1 && pl.cr_sp[i] === SP_TUIKIS && sc.ember !== 1 && sc.glint !== null) {
-    glint_blit(port, sc.glint, x + GLOW_DX, y + GLOW_DY, null);
+    const dig = pl.cr_hab[i] === HAB_DIG;
+    glint_blit(port, sc.glint, x + (dig ? DIG_GLINT_DX : GLOW_DX), y + (dig ? DIG_GLINT_DY : GLOW_DY), null);
   }
   if (pl.cr_st[i] !== ST_FLEE || sc.rest === 1) return;
   const lines_x = pl.cr_face[i] < 0 ? x + FLEE_RIGHT_DX : x + FLEE_LEFT_DX;
