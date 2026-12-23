@@ -90,7 +90,8 @@ function faced_row(game) {
 
 // What the box last asked: the line (kind, a, b) with where he stands and faces, and the row of the animal it found. While the same line
 // stands the box keeps that choice, so it does not jump when she walks on.
-const faced = { kind: -1, line_a: 0, line_b: 0, at_x: -1, at_y: -1, dir: -1, row: -1, her: -1 };
+const faced = { kind: -1, line_a: 0, line_b: 0, at_x: -1, at_y: -1, dir: -1, row: -1 };
+const feet = new Int32Array(2);   // [row of the creature the line is about, her screen foot], set by pawn_foot (-1: none)
 
 // The id of the one creature a line is about, found from the line's own numbers (never her name), or -1: a tell, a note, a beat said and
 // an ease said carry it. A habit's beat does not: it carries the habit's row (see habit_row_of).
@@ -120,24 +121,26 @@ function line_row(game, st) {
 // place: the box then keeps its place).
 export function pawn_foot(play, st) {
   const game = play.game;
+  feet[1] = -1;
   if (game.phase !== PHASE_PLACE || game.cam === null) return -1;
   const same = faced.kind === st.msg_kind && faced.line_a === st.msg_a && faced.line_b === st.msg_b;
   if (!same || faced.at_x !== game.x || faced.at_y !== game.y || faced.dir !== game.facing) {
     faced.kind = st.msg_kind; faced.line_a = st.msg_a; faced.line_b = st.msg_b;
     faced.at_x = game.x; faced.at_y = game.y; faced.dir = game.facing;
     faced.row = faced_row(game);
-    faced.her = line_row(game, st);
+    feet[0] = line_row(game, st);
   }
   const own = tile_foot(play, game.x, game.y);
+  const her = feet[0] < 0 ? -1 : tile_foot(play, 0, feet[0]) + TAG_PTR + TAG_H;
+  if (her > BAR_H && her - TILE < SCREEN_H) feet[1] = her;   // she is on the screen
   // her name label stands under her feet
   return faced.row < 0 ? own : Math.max(own, tile_foot(play, 0, faced.row) + TAG_PTR + TAG_H);
 }
 
-// The screen y of the foot of the creature the line is about, her name label included, when she is on the screen; else -1.
-export function pawn_her(play, st) {
-  if (pawn_foot(play, st) < 0 || faced.her < 0) return -1;   // pawn_foot settles faced for this line
-  const foot = tile_foot(play, 0, faced.her) + TAG_PTR + TAG_H;
-  return foot > BAR_H && foot - TILE < SCREEN_H ? foot : -1;
+// The screen y of the foot of the creature the line is about, her name label included, when she is on the screen; else -1. Read after
+// pawn_foot, which sets it for the line.
+export function her_foot() {
+  return feet[1];
 }
 
 // The game in play and what main keeps beside it, one record the page's bars and the played tests read where main changes it. game: the
