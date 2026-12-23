@@ -4,7 +4,7 @@
 // then a bush with fruit on top of them, and the marks round the faced bush. What stands on a veiled tile is not drawn. Index 0 in a
 // sprite is "nothing". Whole numbers only.
 import {
-  VIEW_W, VIEW_H, TILE, APRON, PROP_MAX, CROWN_MAX, PROP_SORT_BIAS, FEAT_MAX,
+  VIEW_W, VIEW_H, TILE, APRON, PROP_MAX, CROWN_MAX, FEAT_MAX,
   PAWN_DX, PAWN_DY, PAWN_SORT, PAWN_SIZE, PAWN_FRAME_CREEP_DOWN, PAWN_FRAME_CREEP_LEFT, PAWN_FRAME_CREEP_UP,
   PAWN_FRAME_STAND_DOWN, PAWN_FRAME_STAND_LEFT, PAWN_FRAME_STAND_UP, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT,
   BUSH_W, BUSH_H, BUSH_SORT, FRUIT_W, FRUIT_H, FRUIT_DX, FRUIT_DY, FRUIT_GROUND_DX, FRUIT_GROUND_DY, FRUIT_GROUND_SORT, FEAT_BUSH,
@@ -12,7 +12,7 @@ import {
 import { game_here } from '../state/game.mjs';
 import { pawn_step_frame } from './pawnslide.mjs';
 import {
-  CREATURE_SORT, SPRITE_FLAG_STAND, CREATURE_SIZE, CREATURE_IDLE_FRAMES, creature_row_get, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_HOP, CR_MAX,
+  CREATURE_SORT, CREATURE_SIZE, CREATURE_IDLE_FRAMES, creature_row_get, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_HOP, CR_MAX,
 } from '../data/creatures.mjs';
 import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
@@ -24,7 +24,7 @@ import { ground_draw } from './ground.mjs';
 import { world_ground_draw, clump_ink } from './world-ground.mjs';
 import { wayups_draw } from './wayup.mjs';
 import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
-import { order_sort } from './order.mjs';
+import { order_sort, prop_sort_get } from './order.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
 import { light_lamp, light_hero } from './light.mjs';
 import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
@@ -60,9 +60,7 @@ export function world_new() {
   };
 }
 
-// The place's props that stand on its grid, in the order of their feet's y, then the place's own order. A hard thing one may stand on
-// (SPRITE_FLAG_STAND) sorts no later than the top of its own tile, so a creature or the pawn on that tile stands in front of it; the
-// things on the tiles round it keep their order.
+// The place's props that stand on its grid, in the order of their feet's y (prop_sort_get), then the place's own order.
 function props_fill(world, place, set) {
   world.prop_n = 0;
   for (let i = 0; i < place.prop_n; i++) {
@@ -70,11 +68,7 @@ function props_fill(world, place, set) {
     world.prop_kind[world.prop_n] = place.prop_kind[i];
     world.prop_x[world.prop_n] = place.prop_x[i];
     world.prop_y[world.prop_n] = place.prop_y[i];
-    let sort = place.prop_sort[i] - APRON * TILE - PROP_SORT_BIAS;
-    if ((set.sprite_flag[place.prop_kind[i]] & SPRITE_FLAG_STAND) !== 0) {
-      sort = Math.min(sort, (Math.floor(place.prop_y[i] / TILE) - APRON) * TILE + CREATURE_SORT - 1);
-    }
-    world.prop_sort[world.prop_n] = sort;
+    world.prop_sort[world.prop_n] = prop_sort_get(place, set, i);
     world.prop_n += 1;
   }
   for (let i = 0; i < world.prop_n; i++) world.prop_order[i] = i;

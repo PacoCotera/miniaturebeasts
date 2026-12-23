@@ -1,4 +1,15 @@
 // An order of drawing by insertion: no list is made and no comparator is passed, so the same lines are the C twin's.
+import { TILE, APRON, PROP_SORT_BIAS } from '../data/walk.mjs';
+import { CREATURE_SORT, SPRITE_FLAG_STAND } from '../data/creatures.mjs';
+
+// Where prop i of the place sorts among the creatures and the pawn, in page rows: its baked feet less the apron and the bias. A hard thing
+// one may stand on (SPRITE_FLAG_STAND) sorts no later than the top of its own tile, so who stands on that tile is drawn in front of it; the
+// things on the tiles round it keep their order.
+export function prop_sort_get(place, set, i) {
+  const sort = place.prop_sort[i] - APRON * TILE - PROP_SORT_BIAS;
+  if ((set.sprite_flag[place.prop_kind[i]] & SPRITE_FLAG_STAND) === 0) return sort;
+  return Math.min(sort, (Math.floor(place.prop_y[i] / TILE) - APRON) * TILE + CREATURE_SORT - 1);
+}
 
 // Puts order[0..n) (indices into key) in the order of key, smallest first; indices with equal keys stand in index order, or in the reverse
 // of it when later_first is 1.
