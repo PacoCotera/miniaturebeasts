@@ -8,7 +8,7 @@ import { save_new } from './record.mjs';
 import { codec_write, codec_read } from './codec.mjs';
 import { SAVE_OK, SAVE_ERR_FIELD, SAVE_FORMAT } from '../../data/save-limits.mjs';
 import { DAY_PART_N } from '../../data/day.mjs';
-import { HINT_REED, HINT_BED, HINT_FRUIT } from '../../data/diet.mjs';
+import { HINT_REED, HINT_BED, HINT_STONES } from '../../data/diet.mjs';
 import { ID_MAX } from '../../data/night.mjs';
 import { BOOK_PRINTS, LOG_NOTE_MAX } from '../../data/log.mjs';
 
@@ -51,7 +51,7 @@ test('a format 18 text opens with nobody read keeping a haunt, no prints row tim
 });
 
 test('a haunt of no kind the game names, a prints time past the day\'s parts and a read by a Loika the table lacks are refused', () => {
-  for (const [key, at, value] of [['her_keep_k', 3, HINT_FRUIT + 1], ['night_read_id', 0, ID_MAX], ['book_when', 0, LOG_NOTE_MAX + 1]]) {
+  for (const [key, at, value] of [['her_keep_k', 3, HINT_STONES + 1], ['night_read_id', 0, ID_MAX], ['book_when', 0, LOG_NOTE_MAX + 1]]) {
     const doc = JSON.parse(codec_write(with_prints()));
     doc[key][at] = value;
     assert.equal(codec_read(JSON.stringify(doc)).err, SAVE_ERR_FIELD, key);

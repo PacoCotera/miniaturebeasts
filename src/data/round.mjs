@@ -77,7 +77,7 @@ export const PLACE_OF_PART_WICKLE = [
   PLACE_GRASS_CUP, PLACE_GRASS_CUP, PLACE_GRASS, PLACE_GRASS, PLACE_GRASS_EDGE, PLACE_GRASS, PLACE_GRASS,
 ];
 
-// The Tuliko's day (rules/sites-tuliko.mjs draws her places): her bush (a fruit bush of the place by her own draw; where there is none,
+// The Tuliko's day (rules/sites-rupar.mjs draws her places): her bush (a fruit bush of the place by her own draw; where there is none,
 // leaves at a trunk), her edge (the lip of a drop; where there is none, an open glade) and her trunk (a tree trunk of the place; her bed).
 // She goes round them by day, the bush at dawn and midday, the edge in the morning and the afternoon, and from dusk her trunk.
 export const PLACE_TULIKO_BUSH = 16;

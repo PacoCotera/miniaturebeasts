@@ -81,7 +81,7 @@
   {
    "name": "words/diet-words",
    "file": "src/data/diet-words.mjs",
-   "sha256": "5dc11cb465f6d40f829d4158b5c2e58532773af84131b828240ecc805c1ca896",
+   "sha256": "b64df06903852bb623b7a5af9e9b1956551db36b21f7220552e7f20a83bc3591",
    "origin": "game",
    "path": [
     "prototypes/exploration/index.html",
@@ -132,7 +132,7 @@
   {
    "name": "words/habit-words",
    "file": "src/data/habit-words.mjs",
-   "sha256": "9a89a050de73f135fa74e80df7b628de95236575259011891fa6cb5f6a26136a",
+   "sha256": "141eec9bf50adbf1126278d4f17de8186c5eb5cabb3eb148538cddad21e1809b",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -141,7 +141,7 @@
   {
    "name": "words/her-words",
    "file": "src/data/her-words.mjs",
-   "sha256": "abbb51b7ef6a8effdddcc78eedf45643921edf99fa22013c9b539e7a4ec55f1b",
+   "sha256": "ff2324145749dd05a160525d010e07afcda399eedd4baf9f0c186603100eb4df",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -150,7 +150,7 @@
   {
    "name": "words/hold-words",
    "file": "src/data/hold-words.mjs",
-   "sha256": "84e053221c5de35ca41c0793394e0047e751da9e321db30af87625475d1e00f6",
+   "sha256": "3cc7def880c52b260bf2ceeb699f2bd4fc77cc6c061a6623a4bfb2207e58ed44",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",
@@ -172,7 +172,7 @@
   {
    "name": "words/log-words",
    "file": "src/data/log-words.mjs",
-   "sha256": "cc7932302490f9e91247d0f5bcbcd25cd9f90434a8d446a6c6e57012405d6f37",
+   "sha256": "56e4de5c6b9005f86bd61b67fdf879bb022b154d4783bb7d45cba44ba3527c94",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -224,7 +224,7 @@
   {
    "name": "words/prints-words",
    "file": "src/data/prints-words.mjs",
-   "sha256": "427aebdb45582287a7149cd77f13d2903a99a3d4687029834b0739bd2f0354df",
+   "sha256": "ac7fe1968c1167a4127901dcbde05af91a703c5dd7a5a692b4ac65c50dfec835",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",

@@ -8,12 +8,14 @@ import {
   AT_PAWN, AT_FRONT,
   AT_BUSH, AT_SLAB, AT_LOIKA, AT_TILE,
   BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, FLASH_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX,
-  FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS, WILD_BOB_MS, WILD_BOB_RATE, WILD_BOB_ID, WILD_JIGGLE_RATE,
+  FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS,
 } from '../data/effects.mjs';
+import { tdig_pose } from './tuikis-dig.mjs';
 import {
   wild_motion, wild_walks, wild_acts, eat_marks, act_beat, ghost_of, fruit_put, alert_note, watch_state, flinch_note, flinch_near,
   glow_note, glowing_of, sniff_since, MOTION_BOB, MOTION_SHAKE, walk_frame, foot_row,
 } from './wild-motion.mjs';
+import { wild_beats, wild_jiggle } from './wild-beat.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
@@ -52,6 +54,7 @@ export function fx_new() {
     wild_n: 0, wild_id: new Int16Array(CR_MAX), wild_from_x: new Int16Array(CR_MAX), wild_from_y: new Int16Array(CR_MAX),
     wild_to_x: new Int16Array(CR_MAX), wild_to_y: new Int16Array(CR_MAX), wild_at: new Int32Array(CR_MAX),
     wild_cell: -1, sniff_at: new Int32Array(CR_MAX).fill(-1), wild_sniffing: 0,   // an Untuva's tell: when it began; bit s: slot s tells
+    tdig_stage: new Int8Array(CR_MAX).fill(-1), tdig_at: new Int32Array(CR_MAX),   // a Tuikis's dig: the show on screen and when it began
     wild_eating: 0,   // bit s is set while the creature of slot s eats: her wild_at is then when she began (she stands still)
     watch_at: new Int32Array(CR_MAX), watch_off: new Int32Array(CR_MAX).fill(-1), wild_watching: 0,   // an Azkon's watch (alert_note)
     flinch_tile: -1, flinch_at: -1, glow_bits: 0,   // a warned strike's tile, when seen (flinch_note); glow_bits: bit s glows, s + 16 sinks
@@ -338,7 +341,9 @@ export function wild_slot(fx, id) {
 // creature); a new one stands where she is. With less motion she does not slide. Called after each press and before each draw.
 export function wild_sync(fx, game, now, motion) {
   const pl = game_here(game);
-  if (fx.wild_cell !== game.cell) { fx.wild_cell = game.cell; fx.wild_n = 0; fx.glow_bits = 0; fx.wild_sniffing = 0; }
+  if (fx.wild_cell !== game.cell) {
+    fx.wild_cell = game.cell; fx.wild_n = 0; fx.glow_bits = 0; fx.wild_sniffing = 0; fx.tdig_stage.fill(-1);
+  }
   flinch_note(fx, game, now);
   for (let i = 0; i < pl.cr_n; i++) {
     const tx = (pl.cr_x[i] + APRON) * TILE;
@@ -381,19 +386,9 @@ function wild_at(fx, slot, now, motion) {
 export const wild = {
   x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0, slat: -1,
   eat: -1, eat_at: 0, alert: -1, shake: -1, flee: -1, flinch: -1, flinch_at: -1, planted: -1, watch_at: -1, watch_off: -1,
-  rest: 0, asleep: 0, motion: 1, dig: -1, drink: -1, settled: -1, bounce: -1, shadow: 0, lean: 0, up: 0, ghost: 0, side: 0, kept: 0,
-  sniff: -1, sniff_at: -1, gaze: -1,
+  rest: 0, asleep: 0, motion: 1, dig: -1, tdig: -1, drink: -1, settled: -1, bounce: -1, shadow: 0, lean: 0, up: 0, ghost: 0, side: 0,
+  kept: 0, sniff: -1, sniff_at: -1, slot: -1, gaze: -1,
 };
-
-// The count of the idle beats: each wild one has her own, moved on by her id. The bob is its low bit, the Loika's four frames its low two.
-function wild_beats(id, now) {
-  return Math.floor(((now % WILD_BOB_MS) * WILD_BOB_RATE + id * WILD_BOB_ID) / WILD_BOB_MS);
-}
-
-// The jiggle's side, -1 or 1.
-function wild_jiggle(now) {
-  return Math.floor((now * WILD_JIGGLE_RATE) / 1000) % 2 === 1 ? 1 : -1;
-}
 
 // Where and how creature i is drawn now: her slide, her step, her bob or jiggle, then her idle beat's own (the shift, the step picture, the
 // picture, the sink: the reference's bdx, bdy, beatTok and beatDip) and the way she faces.
@@ -434,6 +429,8 @@ export function wild_pose(fx, game, i, now, motion) {
   pose.curl = pose.game === 1 ? pose.frame : pose.beat;
   eat_clock(pose, fx, game, i, now);
   pose.flinch_at = flinch_near(game, i) === 1 ? fx.flinch_at : -1;
+  // a Tuikis's dig (render/tuikis-dig.mjs)
+  tdig_pose(pose, fx, game, i, now);
   wild_acts(pose, game, i, since_alert(fx, game, i), now);
   pose.at = pose.step >= 0 ? walk_frame(game, i, now, pose.step) : pose.idle;
   pose.face = fx.beat_face[i] !== 0 ? fx.beat_face[i] : game_here(game).cr_face[i];
@@ -453,6 +450,7 @@ function wild_moved(fx, game, i, now, motion) {
   wild.bob = 0;
   wild.dy = 0;
   wild.dx = 0;
+  wild.slot = slot;
   if (slot < 0 || motion === 0) return wild;
   const slid = wild_at(fx, slot, now, motion);
   wild.x = slid.x;

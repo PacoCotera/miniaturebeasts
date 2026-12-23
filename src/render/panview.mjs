@@ -5,7 +5,8 @@
 import { VIEW_W, VIEW_H, TILE, APRON, PAN_MARGIN, PAN_ONE, DIR_UP, DIR_DOWN, DIR_LEFT } from '../data/walk.mjs';
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { world_slot } from '../state/world.mjs';
-import { world_new, world_fill, world_draw, neighbour_draw } from './world.mjs';
+import { world_draw, neighbour_draw } from './world.mjs';
+import { world_new, world_fill } from './world-fill.mjs';
 import { fog_fill, cell_fits } from './peek.mjs';
 import { port_of } from './blit.mjs';
 import { scratch_ground as piece } from './scratch.mjs';

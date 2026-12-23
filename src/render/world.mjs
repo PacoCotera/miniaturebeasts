@@ -4,7 +4,7 @@
 // then a bush with fruit on top of them, and the marks round the faced bush. What stands on a veiled tile is not drawn. Index 0 in a
 // sprite is "nothing". Whole numbers only.
 import {
-  VIEW_W, VIEW_H, TILE, APRON, PROP_MAX, CROWN_MAX, FEAT_MAX,
+  VIEW_W, VIEW_H, TILE, APRON, FEAT_MAX,
   PAWN_DX, PAWN_DY, PAWN_SORT, PAWN_SIZE, PAWN_FRAME_CREEP_DOWN, PAWN_FRAME_CREEP_LEFT, PAWN_FRAME_CREEP_UP,
   PAWN_FRAME_STAND_DOWN, PAWN_FRAME_STAND_LEFT, PAWN_FRAME_STAND_UP, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT,
   BUSH_W, BUSH_H, BUSH_SORT, FRUIT_W, FRUIT_H, FRUIT_DX, FRUIT_DY, FRUIT_GROUND_DX, FRUIT_GROUND_DY, FRUIT_GROUND_SORT, FEAT_BUSH,
@@ -24,7 +24,7 @@ import { ground_draw } from './ground.mjs';
 import { world_ground_draw, clump_ink } from './world-ground.mjs';
 import { wayups_draw } from './wayup.mjs';
 import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
-import { order_sort, prop_sort_get } from './order.mjs';
+import { order_sort } from './order.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
 import { light_lamp, light_hero } from './light.mjs';
 import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
@@ -41,73 +41,9 @@ import { brackets_draw } from './brackets.mjs';
 import { partner_drawn, partner_in_pack, partner_pose, partner_frame, partner_turned, POSE_IDLE } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
+import { tdig_grit_of, gaps_add, gap_draw } from './tuikis-dig.mjs';
+import { GAP_MAX } from '../data/dig-spot.mjs';
 import { pose_or, curl_art, drink_lean, ghost_draw, sunk_height } from './creaturepose.mjs';
-
-// Whether the point (x, y) in picture pixels lies on the place's picture (its grid and the apron round it).
-function pixel_inside(place, x, y) {
-  const cx = Math.floor(x / TILE);
-  const cy = Math.floor(y / TILE);
-  return cx >= 0 && cy >= 0 && cx < place.width + 2 * place.apron && cy < place.height + 2 * place.apron;
-}
-
-// The record one place is drawn from, empty: the game holds one, whichever place he is in (world_fill).
-export function world_new() {
-  return {
-    place: null, pic_w: 0, pic_h: 0, dark: null,
-    prop_n: 0, prop_kind: new Int32Array(PROP_MAX), prop_x: new Int32Array(PROP_MAX), prop_y: new Int32Array(PROP_MAX),
-    prop_sort: new Int32Array(PROP_MAX), prop_order: new Int32Array(PROP_MAX),
-    crown_n: 0, crown_kind: new Int32Array(CROWN_MAX), crown_x: new Int32Array(CROWN_MAX), crown_y: new Int32Array(CROWN_MAX),
-  };
-}
-
-// The place's props that stand on its grid, in the order of their feet's y (prop_sort_get), then the place's own order.
-function props_fill(world, place, set) {
-  world.prop_n = 0;
-  for (let i = 0; i < place.prop_n; i++) {
-    if (!pixel_inside(place, place.prop_x[i], place.prop_y[i]) || world.prop_n >= PROP_MAX) continue;
-    world.prop_kind[world.prop_n] = place.prop_kind[i];
-    world.prop_x[world.prop_n] = place.prop_x[i];
-    world.prop_y[world.prop_n] = place.prop_y[i];
-    world.prop_sort[world.prop_n] = prop_sort_get(place, set, i, CREATURE_SORT - 1);
-    world.prop_n += 1;
-  }
-  for (let i = 0; i < world.prop_n; i++) world.prop_order[i] = i;
-  order_sort(world.prop_order, world.prop_n, world.prop_sort, 0);
-}
-
-// One crown of sprite `kind` at (x, y) of the picture, while the list has room.
-function crown_add(world, kind, x, y) {
-  if (world.crown_n >= CROWN_MAX) return;
-  world.crown_kind[world.crown_n] = kind;
-  world.crown_x[world.crown_n] = x;
-  world.crown_y[world.crown_n] = y;
-  world.crown_n += 1;
-}
-
-// The crowns: each prop's own (the sprite table names it), then the place's free ones.
-function crowns_fill(world, place, set) {
-  world.crown_n = 0;
-  for (let i = 0; i < place.prop_n; i++) {
-    const crown = set.sprite_crown[place.prop_kind[i]];
-    const x = place.prop_x[i];
-    const y = place.prop_y[i];
-    if (crown !== SPRITE_NO_CROWN && pixel_inside(place, x, y)) crown_add(world, crown, x, y);
-  }
-  for (let i = 0; i < place.crown_n; i++) {
-    if (pixel_inside(place, place.crown_x[i], place.crown_y[i])) crown_add(world, place.crown_kind[i], place.crown_x[i], place.crown_y[i]);
-  }
-}
-
-// What a place is drawn from, made when he comes into it: the place itself (its ground is drawn from its tiles at each frame), its "dark"
-// light table, and its props and crowns as lists (a kind of the tile set's sprite table, a place on the picture).
-export function world_fill(world, place, set) {
-  world.place = place;
-  world.pic_w = (place.width + 2 * place.apron) * TILE;
-  world.pic_h = (place.height + 2 * place.apron) * TILE;
-  world.dark = set.dark;
-  props_fill(world, place, set);
-  crowns_fill(world, place, set);
-}
 
 // The pawn's frame: down, left and up are baked, right is left turned round (pawn_mirror).
 // A tap (walk = 0) is answered with the creep frames, as in the reference; a step of a held arrow (walk = 1) is drawn standing, and
@@ -197,6 +133,15 @@ export function creature_seen(sc, x, y) {
   return dx * dx + dy * dy <= sc.wl.d2 ? 1 : 0;
 }
 
+const grit_at = { x: 0, y: 0 };   // where the grit of a dig is drawn
+
+// The grit under a Tuikis's dig at `at` (render/tuikis-dig.mjs), through the land's light where she stands.
+function grit_draw(port, art, sc, pose, at) {
+  const grit = tdig_grit_of(art, pose);
+  const tile = { x: Math.floor(pose.x / TILE), y: Math.floor(pose.y / TILE) };
+  if (grit !== null) port_blit(port, at.x, at.y, grit, lit(sc, port, tile.x, tile.y, sc.light.ground));
+}
+
 // A wild one as the reference draws it (render/fx.mjs wild_pose): step frame, bob, jiggle, the curled sleeper; marks: wild-marks.mjs.
 // A plain Loika is drawn from her game frames instead (idle four, walk six, sleep four, eat, alert, shake).
 function creature_draw(port, art, sc, i) {
@@ -214,6 +159,9 @@ function creature_draw(port, art, sc, i) {
   const shown = pose.asleep === 1 ? curl_art(art, kind, saddled)[pose.curl] : pose_or(art, pose, frame, kind);
   const picture = pic_of(shown, CREATURE_SIZE, sunk_height(shown, CREATURE_SIZE, lean), pose.face < 0);
   peplos_shadow_draw(port, art, sc, pose);
+  grit_at.x = pose.x + PAWN_DX + pose.dx + lean.x;
+  grit_at.y = by;
+  grit_draw(port, art, sc, pose, grit_at);
   const ember = ember_pick(art, sc, i, picture);   // a glowing Tuikis's tail ember, over her
   port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, picture, creature_lut(art, sc.light, kind));
   ember_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, ember);
@@ -246,13 +194,26 @@ const FRUIT_SLOT = -2 - CR_MAX;   // the extra list's code for fruit i on the gr
 const TUFT_SLOT = FRUIT_SLOT - FRUIT_PLACE_MAX;   // tuft i is TUFT_SLOT - i, below every fruit's
 const CASSETTE_SLOT = TUFT_SLOT - PIECE_TUFT_MAX;   // cassette k is CASSETTE_SLOT - k, below every tuft's
 const PARTNER_SLOT = CASSETTE_SLOT - CASSETTE_MAX;   // her partner, below every cassette's
-const EXTRA_MAX = 2 + CR_MAX + FEAT_MAX + FRUIT_PLACE_MAX + PIECE_TUFT_MAX + CASSETTE_MAX;
+const GAP_SLOT = PARTNER_SLOT - 1;   // the rocks of gap k: the back one GAP_SLOT - 2k, the front one GAP_SLOT - 2k - 1, below her partner's
+const EXTRA_MAX = 2 + CR_MAX + FEAT_MAX + FRUIT_PLACE_MAX + PIECE_TUFT_MAX + CASSETTE_MAX + 2 * GAP_MAX;
 const extra = { count: 0, next: 0, sort: new Int16Array(EXTRA_MAX), slot: new Int16Array(EXTRA_MAX), order: new Int16Array(EXTRA_MAX) };
 
 function extra_add(sort, slot) {
   extra.sort[extra.count] = sort;
   extra.slot[extra.count] = slot;
   extra.count += 1;
+}
+
+// The gap rock of the list's offset `code`, through the land's light at her spot (render/tuikis-dig.mjs).
+function gap_rock_draw(port, art, sc, code) {
+  const k = code >> 1;
+  gap_draw(port, art, sc.lv, code, lit(sc, port, sc.lv.dgap_x[k] + APRON, sc.lv.dgap_y[k] + APRON, sc.light.ground));
+}
+
+// What stands below the cassettes in the extra list: her partner, or a gap rock (codes from GAP_SLOT down).
+function below_draw(port, art, sc, slot) {
+  if (slot <= GAP_SLOT) gap_rock_draw(port, art, sc, GAP_SLOT - slot);
+  else partner_draw(port, art, sc);
 }
 
 // The bare bushes in sight, then the slabs where they lie now, after the bushes as the page pushes them.
@@ -340,6 +301,7 @@ function extra_fill(sc) {
   if (partner_drawn(sc.game) === 1 && creature_seen(sc, game_here(sc.game).pt_x, game_here(sc.game).pt_y) === 1) {
     extra_add(game_here(sc.game).pt_y * TILE + CREATURE_SORT, PARTNER_SLOT);   // beside the wild ones, by her feet
   }
+  gaps_add(sc, find_seen, extra_add, GAP_SLOT, CREATURE_SORT);
   extra_feats(sc);
   extra_pieces(sc);
   extra_fruit(sc);
@@ -350,7 +312,7 @@ function extra_fill(sc) {
 function extra_draw(port, art, sc, slot) {
   const lv = sc.lv;
   if (slot === -1) pawn_draw(port, art, sc);
-  else if (slot <= PARTNER_SLOT) partner_draw(port, art, sc);
+  else if (slot <= PARTNER_SLOT) below_draw(port, art, sc, slot);
   else if (slot <= CASSETTE_SLOT) cassette_draw(port, sc.pieces_art, sc, CASSETTE_SLOT - slot);
   else if (slot <= TUFT_SLOT) tuft_draw(port, sc.pieces_art, sc, TUFT_SLOT - slot);
   else if (slot <= FRUIT_SLOT) fruit_draw(port, art, sc, FRUIT_SLOT - slot);

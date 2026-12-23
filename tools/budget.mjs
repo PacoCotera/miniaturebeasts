@@ -42,7 +42,7 @@ import { sound_new } from '../src/sound/sound.mjs';
 import { sites_new } from '../src/state/sites.mjs';
 import { dock_out_new, dock_in_new } from '../src/state/dock.mjs';
 import { veil_new } from '../src/render/veil.mjs';
-import { world_new } from '../src/render/world.mjs';
+import { world_new } from '../src/render/world-fill.mjs';
 import { placepic_new } from '../src/render/placepic.mjs';
 import { mapland_new } from '../src/render/mapland.mjs';
 import { mapfile_new } from '../src/store/mapfile.mjs';

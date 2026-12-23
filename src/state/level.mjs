@@ -3,6 +3,7 @@
 // store/level.mjs fills it from a place record; rules/lines.mjs is the one writer of the line mask and of the held set pieces.
 import { PLACE_MAX_W, PLACE_MAX_H, FEAT_MAX, FEAT_BUSH, T_ROCK, DIR_UP, DIR_DOWN } from '../data/walk.mjs';
 import { FACE_ROWS, BANK_SITES_MAX, GAP_SITES_MAX } from '../data/round.mjs';
+import { GAP_MAX } from '../data/dig-spot.mjs';
 import { FIT_SETS } from '../data/fit.mjs';
 import { FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -44,6 +45,11 @@ export function level_new(grid, blocked, ground) {
     way_n: 0, way_x: new Uint8Array(BANK_SITES_MAX), way_y: new Uint8Array(BANK_SITES_MAX),
     // the open ways up the place's grid has, found once by store/level.mjs: the left of each one's two columns and its lip row
     gap_n: 0, gap_x: new Uint8Array(GAP_SITES_MAX), gap_y: new Uint8Array(GAP_SITES_MAX),
+    // the gaps of this place's creatures that keep one (a named Tuikis: rules/sites-rupar.mjs dig_spots_make is the one writer), dgap_n of
+    // them in a short list: her place in the creature list, the tile she digs on, and the way she faces there (1 east, -1 west). The
+    // tile she faces is where her two rocks stand: nobody walks through it. Made again each action.
+    dgap_n: 0, dgap_who: new Uint8Array(GAP_MAX), dgap_x: new Uint8Array(GAP_MAX), dgap_y: new Uint8Array(GAP_MAX),
+    dgap_face: new Int8Array(GAP_MAX),
   };
 }
 
@@ -72,10 +78,17 @@ export function level_way_at(lv, x, y) {
   return -1;
 }
 
-// Does tile i of the grid walk? No for a kind that blocks and no for a tile under a line; a dug rock tile walks as the ground at its foot.
-// The one place the rules ask.
+// Do the two rocks of a gap stand on tile (x, y), the tile a creature at her spot faces?
+function level_gap_at(lv, x, y) {
+  for (let k = 0; k < lv.dgap_n; k++) if (lv.dgap_y[k] === y && lv.dgap_x[k] + lv.dgap_face[k] === x) return 1;
+  return 0;
+}
+
+// Does tile i of the grid walk? No for a kind that blocks, for a tile under a line and for one a gap's rocks stand on; a dug rock tile
+// walks as the ground at its foot. The one place the rules ask.
 export function level_walks(lv, i) {
   if (lv.line[i] !== 0) return 0;
+  if (lv.dgap_n > 0 && level_gap_at(lv, i % lv.grid.width, (i / lv.grid.width) | 0) === 1) return 0;
   if (lv.blocked[lv.grid.tiles[i]] === 0) return 1;
   return lv.way_n > 0 && level_way_at(lv, i % lv.grid.width, (i / lv.grid.width) | 0) >= 0 ? 1 : 0;
 }
