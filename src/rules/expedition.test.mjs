@@ -26,6 +26,8 @@ import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
 import { SP_N } from '../data/species.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { night_met_add } from '../state/night.mjs';
+import { dug_add, dug_count } from '../state/dug.mjs';
+import { DUG_WAY, DUG_DONE } from '../data/dug.mjs';
 import { status_new } from './status.mjs';
 import { lines_middle, lines_message } from '../ui/lines.mjs';
 import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER, FEAT_BUSH, WAY_W, TILE, APRON } from '../data/walk.mjs';
@@ -464,6 +466,32 @@ test('a set-out in the night\'s light after an end of the day lets the night pas
   assert.equal(g.days, days + 1);
   assert.equal(g.msg_kind, MSG_SET_OUT_DAWN);
   assert.equal(g.phase, PHASE_MAP);
+});
+
+test('a way dug yesterday is not marked as dug today when the night passes at set-out', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = started(w);
+  dug_add(g.dug, DUG_WAY, 5, 3, 4);
+  game_light_spend(g, 560);
+  g.trip.camps = 1;
+  game_set_phase(g, PHASE_SEALED);
+  expedition_next(g, w);
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.equal(g.msg_kind, MSG_SET_OUT_DAWN);
+  assert.equal(dug_count(g.dug, DUG_DONE, -1), 0, 'a new day: she may dig it');
+  assert.equal(dug_count(g.dug, DUG_WAY, -1), 0);
+});
+
+test('a way dug today stays shut to her at a set-out by day', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = started(w);
+  dug_add(g.dug, DUG_WAY, 5, 3, 4);
+  game_light_spend(g, 300);
+  g.trip.camps = 1;
+  game_set_phase(g, PHASE_SEALED);
+  expedition_next(g, w);
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.equal(dug_count(g.dug, DUG_DONE, -1), 1);
 });
 
 test('a set-out by day, or with no end of the day before it, keeps the clock', () => {
