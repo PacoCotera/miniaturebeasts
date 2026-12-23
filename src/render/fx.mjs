@@ -430,8 +430,7 @@ export function wild_pose(fx, game, i, now, motion) {
   pose.pic = fx.beat_pic[i];
   if (pose.pic >= 0) { pose.dy = 0; pose.bob = 0; }
   else if (fx.beat_dip[i] > 0) { pose.dy = fx.beat_dip[i]; pose.bob = 0; }
-  pose.game = game_pictures(fx, game, i);
-  pose.asleep = (fx.curled >> i) & 1;   // a Loika asleep at her bed (main-fx.mjs sets curled)
+  pose.game = game_pictures(fx, game, i); pose.asleep = (fx.curled >> i) & 1;   // asleep at her bed (main-fx.mjs sets curled)
   if (pose.game === 1 && pose.bob === 1) pose.dy = 0;   // her idle frames move her, not a pixel of bob
   pose.curl = pose.game === 1 ? pose.frame : pose.beat;
   eat_clock(pose, fx, game, i, now);

@@ -121,8 +121,7 @@ function pawn_frame(facing, walk, step) {
   return PAWN_FRAME_CREEP_DOWN;
 }
 
-// A sprite of the tile set, its anchor on `at` ({ x, y }) of the world picture, through `ink` = { lut, cut }: the light table (or null) and
-// the dither disc (or null) that drops the pixels it covers.
+// A sprite of the tile set, its anchor on `at`, through `ink` = { lut, cut, light } (blit.mjs canvas_new; each may be null).
 function set_sprite_blit(port, set, kind, at, ink) {
   const spr = spr_of(set, kind);
   blit_rle(canvas_new(port.pixels, VIEW_W, ink.lut, ink.cut, ink.light), at.x - spr.ax - port.x, at.y - spr.ay - port.y, spr);
