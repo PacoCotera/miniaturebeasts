@@ -16,8 +16,9 @@ import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code, LEAN_AZKON, LEAN_TULIKO } f
 import { game_here } from '../state/game.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
 import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
+import { wickle_pose } from './wickle-pose.mjs';
 import { tdig_eat, tdig_eat_pose } from './tuikis-dig.mjs';
-import { HAB_NONE, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, BEATS, ROW_SUN, ROW_GAZE, GAZE_FRAME, habit_row } from '../data/habit.mjs';
+import { HAB_NONE, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, BEATS, ROW_SUN, SWAY_DROP, habit_row } from '../data/habit.mjs';
 import { SUN_SLAT } from '../data/sun.mjs';
 import {
   SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO, SP_FLAGS, SPF_SUNS,
@@ -396,12 +397,6 @@ function slat_pose(pose, game, i) {
   return 1;
 }
 
-function gaze_pose(pose, game, i) {
-  const pl = game_here(game), beat = pl.cr_hab_n[i] - pl.cr_hab_tell[i];
-  pose.gaze = habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_GAZE && pose.step < 0 ? GAZE_FRAME[Math.max(0, Math.min(beat, BEATS - 1))] : -1;
-  return pose.gaze >= 0 ? 1 : 0;
-}
-
 // An Untuva's own pose: her flinch, else her sniff. Returns 1 when she is in one.
 function untuva_pose(pose, sp, now) {
   return flinches(pose, sp, now) === 1 || sniffs(pose, sp, now) === 1 ? 1 : 0;
@@ -414,10 +409,12 @@ export function wickle_in_grass(lv, pl, i, pose) {
 }
 
 // How many px lower the Wickle i is drawn where she is drawn (the tile of pose.x, pose.y): in tall grass (the ground, or a tall grass prop
-// of the place's `lv`) WICKLE_GRASS_DROP while she moves (pose.step: she rocks on her picture's walk); 0 while she keeps still there (the
-// grass clump stands in front of her, render/pieces.mjs) or sleeps curled (pose.asleep). 0 for any other kind, and out of the grass.
+// of the place's `lv`) WICKLE_GRASS_DROP while she moves (pose.step: she rocks on her picture's walk), SWAY_DROP while she sways
+// (pose.sway); 0 while she keeps still there (the grass clump stands in front of her, render/pieces.mjs) or sleeps curled (pose.asleep).
+// 0 for any other kind, and out of the grass.
 export function wickle_drop(lv, pl, i, pose) {
-  return wickle_in_grass(lv, pl, i, pose) * (pose.asleep !== 1 && pose.step >= 0 ? WICKLE_GRASS_DROP : 0);
+  const lowered = pose.step >= 0 ? WICKLE_GRASS_DROP : pose.sway >= 0 ? SWAY_DROP : 0;
+  return wickle_in_grass(lv, pl, i, pose) * (pose.asleep !== 1 ? lowered : 0);
 }
 
 // How long one of her walk frames lasts: the Peplos's flutter, played faster, is her flee, and her flutter off at the last beat of her dew.
@@ -461,7 +458,8 @@ function bounce_acts(pose, pl, i) {
 
 // The pose of a kind whose habit is its own (an Untuva's, a Rupar's in the sun, a Wickle's gaze): 1 when it is drawn.
 function own_pose(pose, game, i, now) {
-  return untuva_pose(pose, game_here(game).cr_sp[i], now) === 1 || slat_pose(pose, game, i) === 1 || gaze_pose(pose, game, i) === 1 ? 1 : 0;
+  const sp = game_here(game).cr_sp[i];
+  return untuva_pose(pose, sp, now) === 1 || slat_pose(pose, game, i) === 1 || wickle_pose(pose, game, i) === 1 ? 1 : 0;
 }
 
 // She drinks in her own frames, but not while she flutters off at the last beat of her dew.
@@ -483,7 +481,7 @@ export function wild_acts(pose, game, i, since, now) {
   pose.rest = 0;
   pose.flinch = -1;
   pose.sniff = -1;
-  pose.slat = pose.gaze = -1;
+  pose.slat = pose.gaze = pose.sway = -1;
   pose.planted = -1;
   pose.dig = dig_frame(game, i, pose.motion, now);
   const sp = pl.cr_sp[i];

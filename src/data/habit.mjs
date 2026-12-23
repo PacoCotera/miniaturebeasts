@@ -30,12 +30,14 @@ export const ROW_BOUNCE = 9;     // a Peplos's second habit
 export const HAB_GAZE = 1;       // a Wickle's one habit: she gazes straight up at dusk (her code 1, her row ROW_GAZE)
 export const ROW_GAZE = 10;
 export const ROW_DIG = 11;       // a Tuikis's second habit
-export const HAB_ROW_N = 12;
+export const HAB_SWAY = 2;        // a Wickle's second habit: she sways with the stems (her code 2, her row ROW_SWAY)
+export const ROW_SWAY = 12;      // a Wickle's second habit
+export const HAB_ROW_N = 13;
 export const HAB_ROW_UNTUVA = [HAB_NONE, ROW_TRUNDLE, ROW_NAP, HAB_NONE];
 export const HAB_ROW_TUIKIS = [HAB_NONE, ROW_GLOW, ROW_DIG, HAB_NONE];
 const HAB_ROW_PEPLOS = [HAB_NONE, ROW_DEW, ROW_BOUNCE, HAB_NONE];
 const HAB_ROW_RUPAR = [HAB_NONE, ROW_SUN, HAB_NONE, HAB_NONE];
-const HAB_ROW_WICKLE = [HAB_NONE, ROW_GAZE, HAB_NONE, HAB_NONE];
+const HAB_ROW_WICKLE = [HAB_NONE, ROW_GAZE, ROW_SWAY, HAB_NONE];
 // The habit rows of each kind that has its own (the others' are their codes).
 const HAB_ROWS_OF = {
   [SP_UNTUVA]: HAB_ROW_UNTUVA, [SP_TUIKIS]: HAB_ROW_TUIKIS, [SP_PEPLOS]: HAB_ROW_PEPLOS, [SP_RUPAR]: HAB_ROW_RUPAR,
@@ -48,7 +50,7 @@ export const habit_row = (sp, hab) => (sp in HAB_ROWS_OF ? HAB_ROWS_OF[sp][hab] 
 export const habit_kind = (sp) => (sp in HAB_ROWS_OF ? 1 : 0);
 // By habit row: the habit shows where she goes to a far note at dusk too (clear air), not only by day. The glow does: her light is
 // seen from far when the day's is not, and the gaze, which is at dusk (rules/note.mjs note_place_seen).
-export const HAB_PLACE_AT_DUSK = [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0];
+export const HAB_PLACE_AT_DUSK = [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0];
 // An Untuva's trundle for each stop of her round (0 morning, 1 midday, 2 afternoon) is a bit of her day's record (night.sleep).
 export const TRUNDLE_STOP_BIT = [1, 2, 4];
 // A Tuikis's glow is once a day: its bit of her day's record (night.sleep); her dig has the next.
@@ -63,6 +65,13 @@ export const GAZE_DAY_BIT = 1;
 export const GAZE_BROKEN_BIT = 2;
 // Her gaze picture (art.creature_wickle_gaze) by beat: the first beat stands, then her face tips up.
 export const GAZE_FRAME = [-1, 0, 1, 2];
+// Her sway is once a day, by day: its bit of the same record, set when it begins whether it plays to the end or not.
+export const SWAY_DAY_BIT = 4;
+// Her sway's pictures by beat, as places in her row of art.frames (her four idles, then walk-left and walk-right): the tell stands
+// (idle 0), she leans one way, then back, her plume follows late (idle 1), and she stands in the stems again. In tall grass she is drawn
+// SWAY_DROP px lower (the clump stands in front of her).
+export const SWAY_FRAME = [4, 5, 1, 0];
+export const SWAY_DROP = 12;
 export const GAZE_NEAR = 5;   // the tiles within which he must stay to bond her
 // What the action says of her, as bits (rules/creatures.mjs says them to rules/glow.mjs): she is idle, the part of day is dusk, she is
 // named, and today's glow has begun.
@@ -170,11 +179,11 @@ export const NOTE_B_MADE = 14;   // always set: a note was made (every other par
 // What a habit leaves when she is watched from near, by habit code (the reference's SAMPLE): the keepsake's item, 0 for none. A plain sight
 // gives the first of these she has not yet given; the shake habit gives none.
 export const HAB_SAMPLE = [
-  0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_FEATHER, ITEM_TUFT, ITEM_CLAW,
+  0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_FEATHER, ITEM_TUFT, ITEM_CLAW, ITEM_TUFT,
 ];
 // The same as the row of the noun tables (data/hold.mjs item_noun): the word of the keepsake of each habit row.
 export const HAB_NOUN = [
-  0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_FEATHER, ITEM_TUFT, ITEM_SCALE,
+  0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_FEATHER, ITEM_TUFT, ITEM_SCALE, ITEM_TUFT,
 ];
 // The row of the noun tables (WORD_LOG_ITEM, WORD_HER_SAMPLE, WORD_NOTE_SAMPLE) of keepsake `item` of a creature of kind `sp`: a Tuikis's
 // claw-coded keepsake is her shed scale.
