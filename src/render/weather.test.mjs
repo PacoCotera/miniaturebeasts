@@ -85,7 +85,8 @@ test('the bank takes its own table and puff number at dusk and at night, the day
   const wl = wl_new(tables);
   const px = g.x + APRON;
   const py = g.y + APRON;
-  for (const [level, fog, tone, step] of [[0, tables.fog, 7, 0], [LEVEL_DUSK, art.fog_dusk, 119, 1], [LEVEL_NIGHT, art.fog_night, 148, 2]]) {
+  const cases = [[0, tables.fog, 7, 0], [LEVEL_DUSK, art.fog_dusk, 119, 1], [LEVEL_NIGHT, art.fog_night, 148, 2]];
+  for (const [level, fog, tone, step] of cases) {
     wl_set(wl, g, level, art);
     assert.equal(wl.fog, fog);
     assert.equal(wl_sprite_table(wl, px + 9, py, 0, null), fog);

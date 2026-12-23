@@ -8,9 +8,11 @@ import {
 import { PACK_WEATHER } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_pic_of, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 
-// bytes: the file. Returns { err, rain, bolt_yellow, bolt_cream, fog_mark, puff_tones (the puff's number by day, at dusk, at night), fog_dusk and fog_night (256 numbers each), puffs: [{ w, h, share }] x PUFF_N }.
+// bytes: the file. Returns { err, rain, bolt_yellow, bolt_cream, fog_mark, puff_tones (the puff's number by day, at dusk, at night),
+// fog_dusk and fog_night (256 numbers each), puffs: [{ w, h, share }] x PUFF_N }.
 export function weatherart_load(bytes) {
-  const out = { err: PACK_OK, rain: null, bolt_yellow: null, bolt_cream: null, fog_mark: null, puff_tones: null, fog_dusk: null, fog_night: null, puffs: [] };
+  const out = { err: PACK_OK, rain: null, bolt_yellow: null, bolt_cream: null, fog_mark: null,
+    puff_tones: null, fog_dusk: null, fog_night: null, puffs: [] };
   const pack = pack_new();
   out.err = pack_open_n(bytes, PACK_WEATHER, WEATHER_ENTRIES, pack);
   if (out.err !== PACK_OK) return out;
@@ -26,7 +28,8 @@ export function weatherart_load(bytes) {
   out.fog_dusk = pack_table_of(pack, WEATHER_ENTRY_FOG_DUSK, 256);
   out.fog_night = pack_table_of(pack, WEATHER_ENTRY_FOG_NIGHT, 256);
   const pictures = [out.rain, out.bolt_yellow, out.bolt_cream, out.fog_mark];
-  if (tone === null || out.fog_dusk === null || out.fog_night === null || out.puffs.includes(null) || pictures.includes(null)) out.err = PACK_ERR_PICTURE;
+  const fogs = [tone, out.fog_dusk, out.fog_night];
+  if (fogs.includes(null) || out.puffs.includes(null) || pictures.includes(null)) out.err = PACK_ERR_PICTURE;
   else out.puff_tones = tone;
   return out;
 }
