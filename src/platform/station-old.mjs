@@ -6,7 +6,7 @@
 // live store is read or written: the prefix is the staged Station's `mbrw-`. Not C-shaped and never ported (the stand-in for the wire; the
 // device has a link driver in its place, DECISIONS step 9c2). main hands it the two records.
 import { DOCK_VER } from '../data/dock.mjs';
-import { station_doc_make, station_wid, station_other_realm, OLD_SAVE_V } from './station-old-out.mjs';
+import { station_doc_make, station_wid, station_other_realm, station_other_began, OLD_SAVE_V } from './station-old-out.mjs';
 import { station_in_read } from './station-old-in.mjs';
 
 export const OLD_WROTE = 0;           // the document was written
@@ -32,9 +32,9 @@ function station_id_make(rand) {
   return id;
 }
 
-// The adapter: its store (getItem, setItem), the Station's key prefix, the clock and the random source, and its
-// Companion id, made once and kept.
-export function station_open(store, prefix, now, rand) {
+// The adapter: its store (getItem, setItem), the Station's key prefix, the clock and the random source, when the realm in play
+// began (a call, 0: not known), and its Companion id, made once and kept.
+export function station_open(store, prefix, now, rand, began = () => 0) {
   const keys = station_keys(prefix);
   let id = null;
   try { id = store.getItem(keys.id); } catch { id = null; }
@@ -42,7 +42,7 @@ export function station_open(store, prefix, now, rand) {
     id = station_id_make(rand);
     try { store.setItem(keys.id, id); } catch { /* no storage: this visit only */ }
   }
-  return { store, keys, id, now, last_sig: '' };
+  return { store, keys, id, now, began, last_sig: '' };
 }
 
 // What the stored save is: nothing, a save to build on, a newer build's, or bytes that are not a save (the reference's storedSave).
@@ -63,7 +63,7 @@ export function station_offer(ad, out, save, cassettes = []) {
   if (out.ver !== DOCK_VER) return OLD_BAD_OUT;
   const had = stored_read(ad);
   if (had.held >= 0) return had.held;
-  if (station_other_realm(had.doc, station_wid(out.seed))) return OLD_OTHER_REALM;
+  if (station_other_realm(had.doc, station_wid(out.seed), ad.began())) return OLD_OTHER_REALM;
   const doc = station_doc_make(out, had.doc, ad.id, ad.now(), save);
   doc.cassettes = cassettes;   // the cassettes the Companion has carried home (state/cassette.mjs cassette_dock_rows)
   try { ad.store.setItem(ad.keys.save(ad.id), JSON.stringify(doc)); } catch { return OLD_FAILED; }
@@ -79,11 +79,11 @@ function in_sig(inn) {
 
 // On the `storage` event of the Station's save key, and once after each `mb-dock` the page sent: dock_in, filled from the Station's part.
 // Returns 1 when `inn` holds something new, else 0 (the same words as the last read, no Station's part of this world yet, or a save that
-// cannot be read, or one that holds a world other than `wid`, the Companion's).
+// cannot be read, or one that holds a realm other than the Companion's: another world than `wid`, or one begun at another time).
 // `inn` is the record main hands over (state/dock.mjs dock_in_new).
 export function station_poll(ad, inn, wid) {
   const had = stored_read(ad);
-  if (had.held >= 0 || had.doc === null) return 0;
+  if (had.held >= 0 || had.doc === null || station_other_began(had.doc, ad.began())) return 0;
   if (station_in_read(had.doc, ad.id, inn, wid) === 0) return 0;
   const sig = in_sig(inn);
   if (sig === ad.last_sig) return 0;
