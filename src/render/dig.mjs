@@ -86,12 +86,26 @@ export function dig_going() {
   return show[WHO] >= 0 ? 1 : 0;
 }
 
-// The earth of her dig number `dig` (1 to 3) over her eat frame: drawn as she is (the pawn's size), turned as she is, through her light
-// table. Each dig shows its own soil and the soils of the digs before it.
-export function soil_draw(port, art, pose, x, y, lut) {
-  for (let dig = 1; dig <= pose.dig; dig++) {
-    port_blit(port, x, y, pic_of(art.creature_rupar_dig[dig - 1], PAWN_SIZE, PAWN_SIZE, pose.face < 0), lut);
+// The earth of her dig `pose.dig` (1 to 3) over her eat frame: drawn as she is (the pawn's size), turned as she is, through her light
+// table. A dig shows its own soil and the soils of the digs before it, one picture made once for each (the signed pieces are not changed).
+const soils = new WeakMap();
+
+function soils_of(art) {
+  let own = soils.get(art.creature_rupar_dig);
+  if (own === undefined) {
+    own = [];
+    const sum = new Uint8Array(PAWN_SIZE * PAWN_SIZE);
+    for (const piece of art.creature_rupar_dig) {
+      for (let at = 0; at < sum.length; at++) if (piece[at] !== 0) sum[at] = piece[at];
+      own.push(sum.slice());
+    }
+    soils.set(art.creature_rupar_dig, own);
   }
+  return own;
+}
+
+export function soil_of(art, pose) {
+  return pic_of(soils_of(art)[pose.dig - 1], PAWN_SIZE, PAWN_SIZE, pose.face < 0);
 }
 
 // The palette numbers the piece holds, each once.

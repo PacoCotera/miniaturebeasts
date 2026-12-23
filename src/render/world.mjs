@@ -18,7 +18,7 @@ import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
 import { wild_marks_draw } from './wild-marks.mjs';
 import { holes_draw } from './holes.mjs';
-import { soil_draw, way_pull } from './dig.mjs';
+import { soil_of, way_pull } from './dig.mjs';
 import { ember_pick, ember_blit, ember_partner, creature_lut, light_is_night } from './ember.mjs';
 import { ground_draw } from './ground.mjs';
 import { world_ground_draw } from './world-ground.mjs';
@@ -218,7 +218,7 @@ function creature_draw(port, art, sc, i) {
   const ember = ember_pick(art, sc, i, picture);   // a glowing Tuikis's tail ember, over her
   port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, picture, creature_lut(art, sc.light, kind));
   ember_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, ember);
-  if (pose.dig > 0) soil_draw(port, art, pose, pose.x + PAWN_DX + pose.dx + lean.x, by, creature_lut(art, sc.light, kind));
+  if (pose.dig > 0) port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, soil_of(art, pose), creature_lut(art, sc.light, kind));
   sc.rest = pose.rest;   // her dash is over: no speed lines
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX + lean.x, pose.y + PAWN_DY + lean.y);
 }
