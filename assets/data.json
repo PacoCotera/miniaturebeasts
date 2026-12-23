@@ -163,7 +163,7 @@
   {
    "name": "words/loika-names",
    "file": "src/data/loika-names.mjs",
-   "sha256": "3170a0d28e8dc5c0007c87918ddd8b4b43ebc27822e20314cf8866506e2b8f23",
+   "sha256": "41019d662c49518404e926f1aa0ed1d53c8c672785a4ae601c166cab25c6c8b5",
    "origin": "game",
    "path": "prototypes/exploration/src/gen7/haunts.mjs",
    "made": "typed",
@@ -224,7 +224,7 @@
   {
    "name": "words/prints-words",
    "file": "src/data/prints-words.mjs",
-   "sha256": "7c48e63d9208d01a67df6a0d4a90504a059e2cb485518bdb5619f4b2611ef3a9",
+   "sha256": "427aebdb45582287a7149cd77f13d2903a99a3d4687029834b0739bd2f0354df",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
