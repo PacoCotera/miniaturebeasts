@@ -8,7 +8,6 @@ import {
 import { WORD_TEACH_FRUIT_LONG, WORD_TEACH_FRUIT_SHORT, TEACH_LONG_MAX } from '../data/diet-words.mjs';
 import { MID } from './text.mjs';
 import { loika_name } from '../data/loika-names.mjs';
-import { SP_SETTLE } from '../data/species.mjs';
 
 // The fruit teaching line: the long form while it is at most TEACH_LONG_MAX letters, else the short one.
 export function night_teach_fruit(st) {
@@ -26,8 +25,8 @@ export function night_fed(st) {
 }
 
 export function night_dusk_fed(st) {
-  // a kind that settles (the Tuikis) settled for him (her name number holds her kind); any other ate his fruit, as a Loika does
-  if (SP_SETTLE[st.names[st.msg_a] >> 8] !== 0) return WORD_DUSK_SETTLED[0] + loika_name(st.names, st.msg_a) + WORD_DUSK_SETTLED[1];
+  // a kind that settles (the Tuikis) settled for him: rules/night.mjs sends the count 0 for it; any other ate his fruit, as a Loika does
+  if (st.msg_b === 0) return WORD_DUSK_SETTLED[0] + loika_name(st.names, st.msg_a) + WORD_DUSK_SETTLED[1];
   if (st.msg_b <= 1) return WORD_DUSK_FED_ONE[0] + loika_name(st.names, st.msg_a) + WORD_DUSK_FED_ONE[1];
   return WORD_DUSK_FED_MANY[0] + loika_name(st.names, st.msg_a) + WORD_DUSK_FED_MANY[1] + (st.msg_b - 1) + WORD_DUSK_FED_MANY[2] +
     (st.msg_b > 2 ? WORD_DUSK_FED_MANY[3] : '') + WORD_DUSK_FED_MANY[4];

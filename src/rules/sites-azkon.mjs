@@ -5,9 +5,10 @@
 // out.y[0]). Where the place lacks one, the next stands in (the bush by the outcrop, the outcrop by the sheltered spot, that by the
 // outcrop), at last a quiet site; sites_azkon_place returns which place stood for it. A stand-in outcrop is the place's own by the place it
 // stands in for: her morning rock, her day rock and her night rock are different outcrops wherever the place has two or three, the
-// nearer ones to her day rock first, those she can stand on before the rest. Reads the level; writes only `out`.
+// nearer ones to her day rock first. Reads the level; writes only `out`.
 import { PLACE_AZKON_FRUIT, PLACE_AZKON_ROCK, PLACE_AZKON_SHELTER, PLACE_DEN } from '../data/round.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
+import { sites_field, SITE_FIELD } from './sites.mjs';
 import { stands, sites_quiet, sites_outcrop_nth } from './sites-rupar.mjs';
 
 const FALL_BACK = [
@@ -16,14 +17,17 @@ const FALL_BACK = [
   [PLACE_AZKON_SHELTER, PLACE_AZKON_ROCK],
 ];
 
-// The tiles under rock she can stand on: the `pick`th lands in `out`; returns how many there are.
+// The tiles under rock she can stand on and reach by a walk from the place's sites: the `pick`th lands in `out`; returns how many there are.
 function shelter_nth(level, pick, out) {
+  const sites = level.cw.sites;
+  const walk = SITE_FIELD;
+  if (sites.count > 0) sites_field(level, sites.x[0], sites.y[0], null, walk); else walk.fill(0);
   const grid = level.grid;
   let seen = 0;
   for (let at = 0; at < grid.width * grid.height; at++) {
     const x = at % grid.width;
     const y = (at / grid.width) | 0;
-    if (grid.shelter[at] === 0 || stands(level, x, y) === 0) continue;
+    if (walk[at] < 0 || grid.shelter[at] === 0 || stands(level, x, y) === 0) continue;
     if (seen++ === pick) { out.x[0] = x; out.y[0] = y; }
   }
   return seen;
@@ -39,11 +43,11 @@ function rock_tile(level, nth) {
   return ROCK_AT.y[0] * KEY + ROCK_AT.x[0];
 }
 
-// How far outcrop tile `tile` is from tile `from` (those she can stand on come first).
-function rock_far(level, tile, from) {
+// How far outcrop tile `tile` is from tile `from`.
+function rock_far(tile, from) {
   const x = tile % KEY;
   const y = (tile / KEY) | 0;
-  return (stands(level, x, y) === 1 ? 0 : 1000) + Math.abs(x - (from % KEY)) + Math.abs(y - ((from / KEY) | 0));
+  return Math.abs(x - (from % KEY)) + Math.abs(y - ((from / KEY) | 0));
 }
 
 // The nearest outcrop tile to `day` that is not in the pool (the first `count` slots), her day rock or her morning rock; -1 for none.
@@ -54,7 +58,7 @@ function rock_nearest(level, total, count, day, morning) {
     const tile = rock_tile(level, nth);
     let taken = tile === day || tile === morning ? 1 : 0;
     for (let k = 0; k < count; k++) taken += POOL_AT[k] === tile ? 1 : 0;
-    const far = taken === 0 ? rock_far(level, tile, day) : Infinity;
+    const far = taken === 0 ? rock_far(tile, day) : Infinity;
     if (far < best_far) { best = tile; best_far = far; }
   }
   return best;

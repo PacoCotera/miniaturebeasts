@@ -9,7 +9,7 @@
 // Tepor by a warm stone) once a kind a place an expedition. Not here, later: the words and the Log's line of a moment, the glint of the
 // shed, and the other kinds' moments (the grab, the dig, the air).
 import {
-  ST_IDLE, ST_ALERT, ALERT_T, ST_FULL, ST_SHAKE, ST_CURL, ST_GLOW,
+  ST_IDLE, ST_ALERT, ST_EAT, RT_MORNING, ALERT_T, ST_FULL, ST_SHAKE, ST_CURL, ST_GLOW,
   MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, MOMENT_DATA, SHED_MAX, SHED_BOND_BELOW, NAP_T, TILE_KEY,
 } from '../data/creatures.mjs';
 import { MAT_D, IDK_MEAL, HOW_GROUND, WORLD_POD_MAX, GS_NONE } from '../data/hold.mjs';
@@ -19,7 +19,7 @@ import {
 import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED, MSG_NAP, MSG_NAP_POD, MSG_NAP_WOKEN, MSG_NAP_STRUCK } from '../data/codes.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
-import { ROUND_NAPPING } from '../data/round.mjs';
+import { ROUND_NAPPING, ROUND_EAT_T } from '../data/round.mjs';
 import { kind_told } from './told.mjs';
 import { game_here, game_count_moment, game_note_add } from '../state/game.mjs';
 import { night_fed_add, night_is_named, night_round_of, night_round_set } from '../state/night.mjs';
@@ -35,6 +35,7 @@ import { free_around } from './stand.mjs';
 import { sight_on_screen, sight_reaches } from './sight.mjs';
 import { hold_mat_add } from './hold.mjs';
 import { bed_told } from './bed.mjs';
+import { round_mark, round_places_eats } from './round.mjs';
 
 // The creature has eaten or settled this expedition.
 function bonded(game, id) {
@@ -257,4 +258,11 @@ export function moment_nap_wake_at(game, x, y) {
     }
   }
   return 0;
+}
+
+// A Rupar beside her morning bush with her meal still to make eats once: her stop is made, as the Untuva's is.
+export function moment_places_eat(game, level, i, rt) {
+  if (rt !== RT_MORNING || round_places_eats(game, level, i) === 0) return;
+  round_mark(game, i, 0);
+  game_cr_state(game, i, ST_EAT, ROUND_EAT_T);
 }

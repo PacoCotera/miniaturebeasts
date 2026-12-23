@@ -44,13 +44,13 @@ import { seek_start } from './seek.mjs';
 import { dig_start } from './dig.mjs';
 import {
   round_open, round_bush, round_set_out, round_beside, round_stand, round_mark, round_places_open, round_places_stand,
-  round_place_of, round_places_eats, round_azkon_stop,
+  round_place_of, round_azkon_stop,
 } from './round.mjs';
 import { ROUND_PACE_EVERY, ROUND_EAT_T, ROUND_STOPS } from '../data/round.mjs';
 import { MSG_ROUND_EAT } from '../data/codes.mjs';
 import { trundle_tick, TRUNDLE_NOT } from './trundle.mjs';
 import { glow_tick } from './glow.mjs';
-import { moment_finish } from './moment.mjs';
+import { moment_finish, moment_places_eat } from './moment.mjs';
 import { shelter_huddle } from './shelter.mjs';
 import { settle_tick, settle_stays } from './settle.mjs';
 import { bolt_next_site } from './bolt.mjs';
@@ -369,13 +369,6 @@ function places_walk(game, level, i, target) {
   return 1;
 }
 
-// A Rupar beside her morning bush with her meal still to make eats once: her stop is made, as the Untuva's is.
-function places_eat(game, level, i, rt) {
-  if (rt !== RT_MORNING || round_places_eats(game, level, i) === 0) return;
-  round_mark(game, i, 0);
-  game_cr_state(game, i, ST_EAT, ROUND_EAT_T);
-}
-
 // An Azkon's morning round: she goes round the bushes near her own, at each she stands and eats (the fruit stays on the bush), a tile
 // every second action. Returns 1 when her action is taken: on her way, eating, or standing at her last bush with the three made.
 function places_round(game, level, i, rt) {
@@ -401,7 +394,7 @@ function creature_places(game, level, i, rt) {
   const target = place.cr_go_tile[i];
   if (target < 0) return 0;
   if (places_walk(game, level, i, target) === 0) {
-    places_eat(game, level, i, rt);
+    moment_places_eat(game, level, i, rt);
     dig_start(game, level, i, rt === RT_AFTERNOON ? 1 : 0, WORLD.raining);
   }
   return 1;
