@@ -32,6 +32,7 @@ const settled_art = (art, pose) => (pose.slat >= 0 ? art.creature_rupar_slat[pos
 // The picture of a pose that is not the step frame: drink (the Tuikis's or the Peplos's at a dew cup), settled (the Peplos), eat,
 // alert, shake, else the frame itself.
 export function pose_or(art, pose, frame, kind) {
+  if (pose.gaze >= 0) return art.creature_wickle_gaze[pose.gaze];
   if (pose.drink >= 0) return drink_art(art, kind)[pose.drink];
   if (Math.max(pose.settled, pose.slat, pose.bounce) >= 0) return settled_art(art, pose);
   if (pose.eat >= 0) return eat_art(art, kind)[pose.eat];

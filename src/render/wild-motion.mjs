@@ -17,7 +17,7 @@ import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code, LEAN_AZKON, LEAN_TULIKO } f
 import { game_here } from '../state/game.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
 import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
-import { HAB_NONE, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, BEATS, ROW_SUN, habit_row } from '../data/habit.mjs';
+import { HAB_NONE, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, BEATS, ROW_SUN, ROW_GAZE, GAZE_FRAME, habit_row } from '../data/habit.mjs';
 import { SUN_SLAT } from '../data/sun.mjs';
 import {
   SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO, SP_FLAGS, SPF_SUNS,
@@ -36,7 +36,7 @@ const SETTLE_CALM = 3;
 function habit_motion(pl, i) {
   const beat = pl.cr_hab_n[i] - pl.cr_hab_tell[i];
   // a Tuikis keeps still through her glow, a Peplos does not bob while she lands or drinks
-  if (beat < 0 || pl.cr_sp[i] === SP_PEPLOS || pl.cr_sp[i] === SP_TUIKIS) return MOTION_STILL;
+  if (beat < 0 || pl.cr_sp[i] === SP_PEPLOS || pl.cr_sp[i] === SP_TUIKIS || pl.cr_sp[i] === SP_WICKLE) return MOTION_STILL;
   if (pl.cr_hab[i] === HAB_SHAKE && beat <= 2) return MOTION_SHAKE;
   if (pl.cr_hab[i] === HAB_CALM && beat < 2) return MOTION_STILL;
   return MOTION_BOB;
@@ -120,6 +120,7 @@ const FLEE_STEP = 64;
 export const act_beat = (pose) => {
   const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink, pose.flee, pose.settled, pose.bounce);
   if (pose.sniff >= 0) return 8 * FLEE_STEP + pose.sniff;
+  if (pose.gaze >= 0) return 10 * FLEE_STEP + pose.gaze;
   if (pose.slat >= 0) return 9 * FLEE_STEP + pose.slat;
   if (pose.flinch >= 0) return 5 * FLEE_STEP;
   if (pose.planted >= 0) return 6 * FLEE_STEP + pose.planted;
@@ -396,6 +397,15 @@ function slat_pose(pose, game, i) {
   return 1;
 }
 
+// A Wickle in her gaze (habit row ROW_GAZE): her tell and first beat stand still in her idle (her plume goes still), then her face tips
+// up in the gaze pictures. Returns 1 when she is in one.
+function gaze_pose(pose, pl, i) {
+  if (habit_row(pl.cr_sp[i], pl.cr_hab[i]) !== ROW_GAZE || pose.step >= 0) return 0;
+  pose.gaze = GAZE_FRAME[Math.max(0, Math.min(pl.cr_hab_n[i] - pl.cr_hab_tell[i], BEATS - 1))];
+  pose.dx = 0;
+  return pose.gaze >= 0 ? 1 : 0;
+}
+
 // An Untuva's own pose: her flinch, else her sniff. Returns 1 when she is in one.
 function untuva_pose(pose, sp, now) {
   return flinches(pose, sp, now) === 1 || sniffs(pose, sp, now) === 1 ? 1 : 0;
@@ -454,9 +464,10 @@ function bounce_acts(pose, pl, i) {
   pose.dy = beat === BOUNCE_HIGHER ? -BOUNCE_HIGHER_LIFT : 0;   // her higher hop is drawn two pixels up, her shadow not
 }
 
-// The pose of a kind whose habit is its own (an Untuva's, a Rupar's lying in the sun): 1 when it is drawn.
+// The pose of a kind whose habit is its own (an Untuva's, a Rupar's lying in the sun, a Wickle's gaze): 1 when it is drawn.
 function own_pose(pose, game, i, now) {
-  return untuva_pose(pose, game_here(game).cr_sp[i], now) === 1 || slat_pose(pose, game, i) === 1 ? 1 : 0;
+  const pl = game_here(game);
+  return untuva_pose(pose, pl.cr_sp[i], now) === 1 || slat_pose(pose, game, i) === 1 || gaze_pose(pose, pl, i) === 1 ? 1 : 0;
 }
 
 // She drinks in her own frames, but not while she flutters off at the last beat of her dew.
@@ -479,6 +490,7 @@ export function wild_acts(pose, game, i, since, now) {
   pose.flinch = -1;
   pose.sniff = -1;
   pose.slat = -1;
+  pose.gaze = -1;
   pose.planted = -1;
   pose.dig = dig_frame(game, i, pose.motion, now);
   const sp = pl.cr_sp[i];

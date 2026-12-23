@@ -254,6 +254,7 @@ LOAD_TABLE[LOAD_PART_CREATURE_ART] = {
     loaded.art.creature_peplos_shadow = made.art.peplos_shadow;
     loaded.art.creature_wickle_curl = made.art.wickle_curl;
     loaded.art.creature_wickle_drink = made.art.wickle_drink;
+    loaded.art.creature_wickle_gaze = made.art.wickle_gaze;
     loaded.art.creature_tuliko_eat = made.art.tuliko_eat;
     loaded.art.creature_tuliko_hop = made.art.tuliko_hop;
     loaded.art.creature_tuliko_air = made.art.tuliko_air;

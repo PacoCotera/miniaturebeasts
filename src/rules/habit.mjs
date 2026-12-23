@@ -12,7 +12,7 @@ import {
   HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, DEW_BIT, BOUNCE_BIT, BEATS,
   SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE, TELL_WARY_PLUS, TELL_WARY_AT,
   TELL_DRIVE_PLUS, TELL_DRIVE_UNDER, TELL_RANGE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE,
-  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, habit_kind, GLOW_DAY_BIT, ROW_SUN, HAB_SUN,
+  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, habit_kind, GLOW_DAY_BIT, ROW_SUN, ROW_GAZE, HAB_SUN,
 } from '../data/habit.mjs';
 import {
   SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, ST_IDLE, ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH, MOMENT_ACT_EAT, RT_MIDDAY,
@@ -225,12 +225,13 @@ function peplos_air_lost(game, pl, i) {
 }
 
 // Is the habit that plays lost: she is gone, her ease is 2 or more, (the calm habit) the one she is calming is startled or gone, or the air
-// turns (a Peplos's dew: rain; a Rupar's slats: rain or fog).
+// turns (a Peplos's dew: rain; a Rupar's slats and a Wickle's gaze: rain or fog).
 export function habit_is_lost(game, lv, i) {
   const pl = game_here(game);
   if (pl.cr_gone[i] !== 0 || habit_ease(game, i) >= 2) return 1;
   if (pl.cr_sp[i] === SP_PEPLOS && peplos_air_lost(game, pl, i) === 1) return 1;
-  if (habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_SUN) return habit_air_clear(game, lv) === 1 ? 0 : 1;
+  const row = habit_row(pl.cr_sp[i], pl.cr_hab[i]);
+  if (row === ROW_SUN || row === ROW_GAZE) return habit_air_clear(game, lv) === 1 ? 0 : 1;
   return pl.cr_hab[i] === HAB_CALM && habit_kind(pl.cr_sp[i]) === 0 ? calm_lost(game, i) : 0;
 }
 
