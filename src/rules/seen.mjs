@@ -202,22 +202,30 @@ function seen_walls_fill(game, lv, far) {
   }
 }
 
-// A hole in a face: unseen columns with shown columns on both sides of the same face are shown. Only the end of a face can lie under the
-// veil. A face is a run of steep tiles along one row; far as in seen_walls_fill.
+// A hole in a face: unseen columns with shown columns on both sides of the same face are shown; only the end of a face can lie under the
+// veil. This shuts one run of face columns [from, to) of a row of far starting at base.
+function seen_hole_shut(far, base, from, to) {
+  let first = to;
+  let last = -1;
+  for (let x = from; x < to; x++) {
+    if (far[base + x] !== 0) continue;
+    if (first === to) first = x;
+    last = x;
+  }
+  for (let x = first; x < last; x++) far[base + x] = 0;
+}
+
+// A face is a run of steep tiles along one row; far as in seen_walls_fill.
 function seen_walls_close(lv, far) {
   const { width, height, steep } = lv.grid;
   const mw = width + 2 * EDGE_M;
   for (let y = 0; y < height; y++) {
-    const row = (y + EDGE_M) * mw + EDGE_M;
-    let first = -1;
-    let last = -1;
-    for (let x = 0; x <= width; x++) {
-      if (x < width && steep[y * width + x] !== 0) {
-        if (far[row + x] === 0) { if (first < 0) first = x; last = x; }
-        continue;
-      }
-      for (let k = first; k >= 0 && k < last; k++) far[row + k] = 0;
-      first = -1;
+    let x = 0;
+    while (x < width) {
+      let end = x;
+      while (end < width && steep[y * width + end] !== 0) end++;
+      if (end > x) seen_hole_shut(far, (y + EDGE_M) * mw + EDGE_M, x, end);
+      x = end + 1;
     }
   }
 }

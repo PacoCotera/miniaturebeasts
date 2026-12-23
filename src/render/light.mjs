@@ -53,6 +53,20 @@ function wall_steps_set(table, steps) {
   for (let i = 0; i < steps.length; i += 2) table[steps[i]] = steps[i + 1];
 }
 
+// The one table the veil takes at dusk and in the afternoon, filled only when that light is not the one it holds.
+function veil_wall_set(light, key) {
+  if (light.veil_for === key) return;
+  const wall = light.veil_wall;
+  if (key === LEVEL_DUSK) {
+    for (let colour = 0; colour < 256; colour++) wall[colour] = light.tables.dark[light.tables.dusk[colour]];
+    wall_steps_set(wall, WALL_DUSK);
+  } else {
+    wall.set(light.tables.dark);
+    wall_steps_set(wall, WALL_AFTERNOON);
+  }
+  light.veil_for = key;
+}
+
 // tables: store/light.mjs's. The record holds the table each layer takes now; light_set changes them when the clock's level changes.
 export function light_new(tables) {
   const veil_night = new Uint8Array(256);
@@ -90,11 +104,7 @@ export function light_set(light, level, part) {
   light.pawn = null; light.art = null; light.lamp = 0;
   if (level === LEVEL_DUSK) {
     light.ground = tables.dusk; light.veil = light.veil_wall; light.dots = 0;
-    if (light.veil_for !== LEVEL_DUSK) {
-      for (let colour = 0; colour < 256; colour++) light.veil_wall[colour] = tables.dark[tables.dusk[colour]];
-      wall_steps_set(light.veil_wall, WALL_DUSK);
-      light.veil_for = LEVEL_DUSK;
-    }
+    veil_wall_set(light, LEVEL_DUSK);
     // the painted props (the bush, the pods) are the page's prop pieces: at dusk the tile set's dark table
     // over each colour's nearest palette number
     light.prop = tables.dusk; light.trunk = tables.dusk; light.crown = tables.dusk;
@@ -106,14 +116,7 @@ export function light_set(light, level, part) {
   } else {
     const graded = light_part_table(tables, part);
     light.ground = graded; light.prop = graded; light.trunk = graded; light.crown = graded;
-    if (part === PART_AFTERNOON) {
-      light.veil = light.veil_wall;
-      if (light.veil_for !== PART_AFTERNOON + 100) {
-        light.veil_wall.set(tables.dark);
-        wall_steps_set(light.veil_wall, WALL_AFTERNOON);
-        light.veil_for = PART_AFTERNOON + 100;
-      }
-    }
+    if (part === PART_AFTERNOON) { light.veil = light.veil_wall; veil_wall_set(light, PART_AFTERNOON); }
   }
 }
 
