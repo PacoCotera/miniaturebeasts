@@ -6,7 +6,7 @@ import { creatureart_load } from './creatureart.mjs';
 import { walkart_load } from './walkart.mjs';
 import { png_decode } from '../../tools/png.mjs';
 import { PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
-import { SP_WICKLE } from '../data/species.mjs';
+import { SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
 import { undrawn_slots } from '../../parity/palette-free.mjs';
 import {
   CREATURE_FRAMES, CREATURE_ROWS, CREATURE_MINIS, CREATURE_ROW_N, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_MINI,
@@ -94,21 +94,21 @@ test('the 17 beats are 17 different pictures', () => {
   assert.equal(seen.size, CREATURE_BEATS);
 });
 
-test('the rows: the Loika, the Tuikis, the Untuva, the Azkon, the Rupar and the Peplos have ten game frames, the Wickle six; kinds 3 to 5 none', () => {
+test('the rows: the Loika, the Tuikis, the Untuva, the Azkon, the Rupar and the Peplos and the Tuliko have ten game frames, the Wickle six; kinds 3 to 5 none', () => {
   const rows = Array.from(creatureart_load(pack, new Uint8Array(768)).art.rows);
   assert.equal(rows.length, CREATURE_ROWS * CREATURE_ROW_N);
   // first frame, frames, 1 + the mini's place (0: none), hop, by kind number
   assert.deepEqual(rows, [0, 10, 1, 1, 10, 10, 2, 1, 20, 10, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 10, 4, 0, 40, 10, 5, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50, 10, 6, 0, ...new Array(16).fill(0), 60, 6, 7, 0]);
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50, 10, 6, 0, ...new Array(16).fill(0), 60, 6, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 66, 10, 8, 0]);
 });
 
-test('a kind\'s row is found by its number: kinds 0, 1, 2, 6, 7 and 11 have their frames, kinds 3 to 5 and past the table none', () => {
+test('a kind\'s row is found by its number: kinds 0, 1, 2, 6, 7, 11 and 19 have their frames, kinds 3 to 5 and past the table none', () => {
   const rows = creatureart_load(pack, new Uint8Array(768)).art.rows;
-  const frames = [0, 1, 2, 6, 7, 11].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_FRAMES));
-  assert.deepEqual(frames, [10, 10, 10, 10, 10, 10]);
-  assert.deepEqual([0, 1, 2, 6, 7, 11].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_FIRST)), [0, 10, 20, 30, 40, 50]);
-  assert.deepEqual([0, 1, 2, 6, 7, 11].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_MINI)), [1, 2, 3, 4, 5, 6]);
-  for (const kind of [3, 4, 5, 8, 19]) assert.equal(creature_row_get(rows, kind, CREATURE_ROW_FRAMES), 0, 'kind ' + kind);
+  const frames = [0, 1, 2, 6, 7, 11, 19].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_FRAMES));
+  assert.deepEqual(frames, [10, 10, 10, 10, 10, 10, 10]);
+  assert.deepEqual([0, 1, 2, 6, 7, 11, 19].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_FIRST)), [0, 10, 20, 30, 40, 50, 66]);
+  assert.deepEqual([0, 1, 2, 6, 7, 11, 19].map((kind) => creature_row_get(rows, kind, CREATURE_ROW_MINI)), [1, 2, 3, 4, 5, 6, 8]);
+  for (const kind of [3, 4, 5, 8, 18]) assert.equal(creature_row_get(rows, kind, CREATURE_ROW_FRAMES), 0, 'kind ' + kind);
 });
 
 test('the kinds drawn from game frames are the kinds whose row holds idle four and walk six (the Wickle: walk two, her two feet)', () => {
@@ -149,9 +149,9 @@ test('the Rupar has four idle and six walk frames of her own (the idle a breath 
   assert.equal(key(mine[1]), key(mine[2]));
   assert.equal(new Set(mine.slice(CREATURE_IDLE_FRAMES).map(key)).size, CREATURE_WALK_FRAMES);
   assert.equal(creature_row_get(art.rows, 7, CREATURE_ROW_MINI), 5);
-  assert.equal(art.minis.length, 7);
+  assert.equal(art.minis.length, 8);
   assert.ok(art.minis[4].some((number) => number !== 0));
-  assert.equal(new Set(art.minis.map(key)).size, 7);
+  assert.equal(new Set(art.minis.map(key)).size, 8);
 });
 
 test('the Rupar eats in four frames (idle, eat, eat, eat) and sleeps in four (a loop of two), her own pictures', () => {
@@ -194,12 +194,12 @@ test('a row that does not meet the frames of the file is refused', () => {
   assert.equal(creatureart_load(bad, new Uint8Array(768)).err, PACK_ERR_PICTURE);
 });
 
-test('the Azkon mini is the fourth of seven minis, a picture of her own that the rows table reaches', () => {
+test('the Azkon mini is the fourth of eight minis, a picture of her own that the rows table reaches', () => {
   const art = creatureart_load(pack, new Uint8Array(768)).art;
-  assert.equal(art.minis.length, 7);
+  assert.equal(art.minis.length, 8);
   assert.equal(creature_row_get(art.rows, 6, CREATURE_ROW_MINI), 4);
   const key = (pic) => Array.from(pic).join();
-  assert.equal(new Set(art.minis.map(key)).size, 7);
+  assert.equal(new Set(art.minis.map(key)).size, 8);
   assert.ok(art.minis[3].some((number) => number !== 0));
 });
 
@@ -216,4 +216,35 @@ test('the Wickle has four idle frames and her two feet, a mini, a gaze, a drink 
   assert.equal(key(art.wickle_curl[0]), key(art.wickle_curl[3]));   // asleep 0, 1, 1, 0: two pictures
   assert.equal(key(art.wickle_curl[1]), key(art.wickle_curl[2]));
   assert.notEqual(key(art.wickle_curl[0]), key(art.wickle_curl[1]));
+});
+
+test('the Tuliko has four idle and six walk frames, a mini, an eat, a hop, an air and an asleep of her own', () => {
+  const art = creatureart_load(pack, new Uint8Array(768)).art;
+  const key = (pic) => Array.from(pic).join();
+  const mine = art.frames.slice(66, 76);
+  assert.equal(creature_row_get(art.rows, SP_TULIKO, CREATURE_ROW_MINI), 8);
+  assert.equal(new Set(mine.map(key)).size, 10);
+  assert.ok(art.minis[7].some((number) => number !== 0));
+  assert.deepEqual([art.tuliko_eat.length, art.tuliko_hop.length, art.tuliko_air.length, art.tuliko_curl.length], [4, 3, 3, 4]);
+  const eat = art.tuliko_eat.slice(0, 3), curl = art.tuliko_curl.slice(0, 2);
+  const own = [...mine, ...art.tuliko_hop, ...art.tuliko_air, ...eat, ...curl];
+  assert.equal(new Set(own.map(key)).size, 10 + 3 + 3 + 3 + 2);
+  assert.equal(key(art.tuliko_eat[0]), key(art.tuliko_eat[3]));   // eat 0, 1, 2, 0: down, bite, bite, up
+  assert.equal(key(art.tuliko_curl[0]), key(art.tuliko_curl[3]));   // asleep 0, 1, 1, 0
+  assert.equal(key(art.tuliko_curl[1]), key(art.tuliko_curl[2]));
+  assert.equal(art.rows.length, CREATURE_ROWS * CREATURE_ROW_N);
+});
+
+test('the Tuliko\'s nine colours go to the dusk and night colours art signed for her, through the palette the game loads', () => {
+  const palette = walkart_load(Uint8Array.from(readFileSync(new URL('pack/walk.pack', D)))).art.palette;
+  const art = creatureart_load(pack, palette).art;
+  const hex = (n) => Array.from(palette.subarray(n * 3, n * 3 + 3)).map((v) => v.toString(16).padStart(2, '0')).join('');
+  const rows = [  // day, dusk, night
+    ['343840', '36252c', '1d2531'], ['5e6e60', '584b46', '2b333f'], ['667b59', '54603e', '333b47'], ['8a937e', '8a7e72', '3e444e'],
+    ['adb5a6', 'b3957f', '4a5f78'], ['d0c9ba', 'c9b090', '627289'], ['dfd387', 'c3a56a', '878045'], ['c3b86e', 'a88a58', '555c64'],
+    ['242626', '36252c', '1a1725'],
+  ];
+  const used = new Set(art.frames.slice(66, 76).flatMap((pic) => Array.from(pic)).filter((n) => n !== 0));
+  const found = [...used].map((n) => [hex(n), hex(art.dusk[n]), hex(art.night[n])]);
+  for (const row of rows) assert.ok(found.some((one) => one.join() === row.join()), row.join());
 });
