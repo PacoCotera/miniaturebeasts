@@ -74,6 +74,14 @@ test('a creature that hides, or plays a habit, takes no routine step', () => {
   assert.deepEqual(at(playing), [5, 5]);
 });
 
+test('at night one drawn curled takes no routine step in a wait, and the wait says nothing is moving', () => {
+  const s = scene(9);
+  game_light_spend(s.g, 580);
+  wait_light(s.g, s.lv, null);
+  assert.deepEqual(at(s), [5, 5]);
+  assert.equal(s.g.note_kind[s.g.note_n - 1], MSG_NOTHING_MOVING);
+});
+
 test('a wait that made no note says nothing is moving, whatever waited from before; one that made a note does not', () => {
   const quiet = scene(9, 1);   // her creature hides: no step to say ("The creature wanders" says it otherwise)
   game_note_add(quiet.g, { kind: MSG_PRESS_BUMP, first: 0, second: 0, pri: NOTE_PRI_QUIET, age: 0 });   // a note from before the wait does not count

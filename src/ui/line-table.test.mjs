@@ -23,11 +23,19 @@ test('every check code but none has a label, and none has none', () => {
 });
 
 test('every message code but none has a line, a text or a composer, never both', () => {
-  for (const name of Object.keys(codes).filter((key) => key.startsWith('MSG_') && key !== 'MSG_COUNT')) {
+  const live = (key) => key.startsWith('MSG_') && key !== 'MSG_COUNT' && key !== 'MSG_RETIRED_67';   // 67 says nothing
+  const names = Object.keys(codes).filter(live);
+  for (const name of names) {
     const code = codes[name];
     const st = { ...status_new(), msg_kind: code, msg_a: 1, msg_b: 3 };   // one thing of the first kind in sight, the place explored: every line has a word to say
     if (code === codes.MSG_NONE) { assert.equal(lines_message(st, 'meadow'), '', name); continue; }
     assert.notEqual(lines_message(st, 'meadow'), '', name);
     assert.ok(MSG_TEXT[code] === '' || MSG_COMPOSE[code] === null, name + ' has both a text and a composer');
   }
+});
+
+// Saves hold the message numbers (held_kind): they stay as they were, and the retired 67 says nothing.
+test('the message numbers of saved games stay: 78 is still settled, the retired 67 says nothing', () => {
+  assert.deepEqual([codes.MSG_SETTLED, codes.MSG_LEE, codes.MSG_COUNT], [78, 113, 114]);
+  assert.equal(lines_message({ ...status_new(), msg_kind: codes.MSG_RETIRED_67, msg_a: 1, msg_b: 3 }, 'meadow'), '');
 });

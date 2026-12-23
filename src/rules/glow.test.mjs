@@ -7,6 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { creatures_tick } from './creatures.mjs';
 import { note_take } from './note.mjs';
+import { keep_still } from './keep.mjs';
 import { scene_of, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { PART_FROM, PART_DUSK, PART_MIDDAY } from '../data/day.mjs';
@@ -231,34 +232,34 @@ test('her gap: the rocks stand beside her spot as soon as she is named, on rock 
   const s = dig_scene();
   dig_spots_make(s.g, s.lv);
   const k = s.i;   // her place in the creature list
-  assert.notEqual(s.lv.gap_face[k], 0);
-  const x = s.lv.gap_x[k], y = s.lv.gap_y[k], face = s.lv.gap_face[k];
+  assert.notEqual(s.lv.dgap_face[k], 0);
+  const x = s.lv.dgap_x[k], y = s.lv.dgap_y[k], face = s.lv.dgap_face[k];
   assert.ok(Math.abs(x - STONES_X) <= 3 && Math.abs(y - STONES_Y) <= 3, 'her spot is by her stones');
   assert.ok(face === 1 || face === -1);
   assert.equal(level_walks(s.lv, y * 24 + x), 1, 'her spot walks');
   assert.equal(level_walks(s.lv, y * 24 + x + face), 0, 'the rocks\' tile does not');
-  assert.equal(s.lv.gap_n, s.i + 1);
+  assert.equal(s.lv.dgap_n, s.i + 1);
   const again = dig_scene();
   dig_spots_make(again.g, again.lv);
-  const same = [again.lv.gap_x[k], again.lv.gap_y[k], again.lv.gap_face[k]];
+  const same = [again.lv.dgap_x[k], again.lv.dgap_y[k], again.lv.dgap_face[k]];
   assert.deepEqual(same, [x, y, face], 'drawn from the seed, her id and the place: the same each time');
   const meadow = dig_scene(1, 0);
   dig_spots_make(meadow.g, meadow.lv);
-  assert.equal(meadow.lv.gap_face[meadow.i], 0, 'on a meadow she keeps no gap');
+  assert.equal(meadow.lv.dgap_face[meadow.i], 0, 'on a meadow she keeps no gap');
   const unnamed = dig_scene(0);
   dig_spots_make(unnamed.g, unnamed.lv);
-  assert.equal(unnamed.lv.gap_face[unnamed.i], 0, 'an unnamed one keeps none');
+  assert.equal(unnamed.lv.dgap_face[unnamed.i], 0, 'an unnamed one keeps none');
 });
 
 test('no gap where the tile she would face is a bush or the place has a one-tile way through it', () => {
   const s = dig_scene();
   dig_spots_make(s.g, s.lv);
-  const x = s.lv.gap_x[s.i], y = s.lv.gap_y[s.i];
+  const x = s.lv.dgap_x[s.i], y = s.lv.dgap_y[s.i];
   for (const face of [1, -1]) {   // wall off the row above and below both sides: a passage, so no gap
     for (const dy of [-1, 1]) s.lv.line[(y + dy) * 24 + x + face] = 1;
   }
   dig_spots_make(s.g, s.lv);
-  assert.equal(s.lv.gap_face[s.i], 0, 'the rocks would shut a one-tile way');
+  assert.equal(s.lv.dgap_face[s.i], 0, 'the rocks would shut a one-tile way');
 });
 
 test('at midday at her stones she steps onto her spot, tells, plays four beats with the rocks standing, and is done for the day', () => {
@@ -266,15 +267,15 @@ test('at midday at her stones she steps onto her spot, tells, plays four beats w
   at_midday(s);
   assert.equal(until_habit(s, 5), HAB_DIG);
   const k = s.i;
-  assert.deepEqual([s.pl.cr_x[s.i], s.pl.cr_y[s.i]], [s.lv.gap_x[k], s.lv.gap_y[k]], 'she stands on her spot');
-  assert.equal(s.pl.cr_face[s.i], s.lv.gap_face[k], 'she faces her rocks');
+  assert.deepEqual([s.pl.cr_x[s.i], s.pl.cr_y[s.i]], [s.lv.dgap_x[k], s.lv.dgap_y[k]], 'she stands on her spot');
+  assert.equal(s.pl.cr_face[s.i], s.lv.dgap_face[k], 'she faces her rocks');
   assert.equal(night_sleep_of(s.g.night, DIGGER), DIG_DAY_BIT);
   tick(s, 3);
-  assert.deepEqual([s.pl.cr_x[s.i], s.pl.cr_y[s.i]], [s.lv.gap_x[k], s.lv.gap_y[k]], 'she keeps still');
+  assert.deepEqual([s.pl.cr_x[s.i], s.pl.cr_y[s.i]], [s.lv.dgap_x[k], s.lv.dgap_y[k]], 'she keeps still');
   while (s.pl.cr_hab[s.i] !== HAB_NONE && s.pl.cr_hab_n[s.i] - s.pl.cr_hab_tell[s.i] < BEATS) tick(s);
   tick(s, 3);
   assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'the habit has played');
-  assert.notEqual(s.lv.gap_face[s.i], 0, 'the rocks stay after she leaves');
+  assert.notEqual(s.lv.dgap_face[s.i], 0, 'the rocks stay after she leaves');
   tick(s, 30);
   assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'once a day');
   night_sleep_clear(s.g.night);
@@ -399,4 +400,18 @@ test('the dig\'s five shows: each at least its time, never ahead of the rules, t
   pl.cr_hab[i] = HAB_NONE;
   pl.cr_st[i] = 3;   // flee
   assert.equal(show(10000 + DIG_SHOW_MS[0] + 5), -1, 'startled: it ends at once');
+});
+
+test('a beat of her glow in his sight ends a hold, as the Untuva\'s and the Peplos\'s do (data/habit.mjs habit_kind)', () => {
+  const s = glow_scene();
+  at_dusk(s);
+  until_habit(s, 60);
+  game_set_pos(s.g, AT_X - 4, AT_Y);
+  tick(s, s.pl.cr_hab_tell[s.i]);
+  note_take(s.g, s.lv, null, s.i);
+  game_notes_reset(s.g);
+  const [from, beats] = [s.g.spent, s.g.beats_made];
+  keep_still(s.g, s.lv, null, s.i);
+  assert.ok(s.g.spent - from <= 3, 'the beat ended the hold: ' + (s.g.spent - from));
+  assert.equal(s.g.beats_made, beats + 1, 'one beat was shown');
 });

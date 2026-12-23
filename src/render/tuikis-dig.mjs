@@ -53,9 +53,9 @@ export function tdig_pose(pose, fx, game, i, now) {
   if (pose.tdig < 0) return;
   if (tdig_head(pose.tdig) === 1) { pose.dx = 0; pose.dy = 0; }   // her head is in: she stands still (her picture: creaturepose.mjs)
   const lv = game.world !== null && game.slot >= 0 ? game.world.lv[game.slot] : null;
-  if (lv === null || lv === undefined || lv.gap_face[i] === 0) return;
-  pose.x = (lv.gap_x[i] + APRON) * TILE;
-  pose.y = (lv.gap_y[i] + APRON) * TILE;
+  if (lv === null || lv === undefined || lv.dgap_face[i] === 0) return;
+  pose.x = (lv.dgap_x[i] + APRON) * TILE;
+  pose.y = (lv.dgap_y[i] + APRON) * TILE;
 }
 
 // The eat frame (index) her show lays her pictures on, -1 when her show has none of it (her idle, or her head in).
@@ -82,9 +82,9 @@ export function tdig_grit_of(art, pose) {
 export function gaps_add(sc, seen, add, slot0, sort0) {
   const lv = sc.lv;
   for (let k = 0; k < GAP_MAX; k++) {
-    if (lv.gap_face[k] === 0 || seen(sc, lv.gap_x[k] + APRON, lv.gap_y[k] + APRON) === 0) continue;
-    add(lv.gap_y[k] * TILE + sort0 - 1, slot0 - 2 * k);
-    add(lv.gap_y[k] * TILE + sort0 + 1, slot0 - 2 * k - 1);
+    if (lv.dgap_face[k] === 0 || seen(sc, lv.dgap_x[k] + APRON, lv.dgap_y[k] + APRON) === 0) continue;
+    add(lv.dgap_y[k] * TILE + sort0 - 1, slot0 - 2 * k);
+    add(lv.dgap_y[k] * TILE + sort0 + 1, slot0 - 2 * k - 1);
   }
 }
 
@@ -92,9 +92,9 @@ export function gaps_add(sc, seen, add, slot0, sort0) {
 // turned about her frame to the west (the picture is GAP_W wide, GAP_REACH of it past the frame), through the land's table `lut`.
 export function gap_draw(port, art, lv, code, lut) {
   const k = code >> 1;
-  const west = lv.gap_face[k] < 0;
-  const x = (lv.gap_x[k] + APRON) * TILE + PAWN_DX - (west ? GAP_REACH : 0);
-  const y = (lv.gap_y[k] + APRON) * TILE + PAWN_DY;
+  const west = lv.dgap_face[k] < 0;
+  const x = (lv.dgap_x[k] + APRON) * TILE + PAWN_DX - (west ? GAP_REACH : 0);
+  const y = (lv.dgap_y[k] + APRON) * TILE + PAWN_DY;
   const pixels = (code & 1) === 1 ? art.creature_tuikis_dig.front : art.creature_tuikis_dig.back;
   port_blit(port, x, y, pic_of(pixels, GAP_W, PAWN_SIZE, west), lut);
 }

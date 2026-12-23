@@ -20,7 +20,7 @@ import { CARE_NO_GROWN, CARE_NO_MEM, REFUSE_FULL, REFUSE_CARRIED, REFUSE_RELEASE
 export const OLD_SAVE_V = 10;                                  // the save version the Station reads (state.mjs SAVE_V)
 const HOW_WORD = ['ground', 'slab', 'night'];                  // how a pod was found, by data/hold.mjs HOW_*
 // the Station's chapter a sample answers, by ITEM_* (a tuft is the Coat's, a whisker the Face's, a claw the Legs & Tail's)
-const CHAPTER_WORD = ['', 'coat', 'face', 'legs-tail'];
+const CHAPTER_WORD = ['', 'coat', 'face', 'legs-tail', 'coat'];
 const WHY_WORD = [];
 WHY_WORD[REFUSE_FULL] = 'full';
 WHY_WORD[REFUSE_CARRIED] = 'carried';
@@ -38,6 +38,18 @@ const TRIPS_KEPT = 40;                                         // the reference 
 // The world's id, as the reference makes it from the seed (index.html: 'w' and the seed in base 36).
 export function station_wid(seed) {
   return 'w' + (seed >>> 0).toString(36);
+}
+
+// True when the stored document holds a Station part of a world other than `wid`, the Companion's own, that is more than brand new:
+// mibis, pods, a growing pod (caps), rooms built, or Energy, Data or Samples changed. Then the Companion reads nothing from it and
+// writes nothing over it. A part with no world, or a brand-new one, is taken by the first Companion.
+// The same test as `kept` in station/station/src/state.mjs (its START is 4, 6, 6).
+const filled = (list) => Array.isArray(list) && list.some(Boolean);
+const changed = (st) => st.e !== 4 || st.d !== 6 || st.s !== 6;
+const touched = (st) => [st.mibis, st.tray, st.waiting, st.caps].some(filled) || st.rooms > 1 || changed(st);
+export function station_other_realm(doc, wid) {
+  const st = doc && typeof doc === 'object' ? doc.st : null;
+  return !!st && typeof st === 'object' && st.wid != null && st.wid !== wid && touched(st);
 }
 
 // A crate's id as the reference spells it: x<wid>-<n>, and c<trip> after a second end in one day.
@@ -83,7 +95,7 @@ function sample_row(out, k) {
   const own = tuikis && item === ITEM_TUFT ? SAMPLE_WORDS_TUIKIS : tuikis && item === ITEM_CLAW ? SAMPLE_WORDS_TUIKIS_SCALE : null;
   return {
     id: 's' + bay.sample_id[k].toString(36), lo: bay.sample_from[k], name: loika_name_of(bay.sample_name[k]),
-    sp: bay.sample_sp[k], habit: own?.habit ?? words[item], item: own?.item ?? ['', 'tuft', 'whisker', 'claw'][item],
+    sp: bay.sample_sp[k], habit: own?.habit ?? words[item], item: own?.item ?? ['', 'tuft', 'whisker', 'claw', 'tuft'][item],
     chapter: own?.chapter ?? CHAPTER_WORD[item]
   };
 }

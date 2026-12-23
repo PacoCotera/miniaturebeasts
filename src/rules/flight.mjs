@@ -5,13 +5,16 @@
 // A kind that dives (SPF_DIVES) goes into a hole near by when it can instead; a kind that digs (SPF_DIGS) digs its own (rules/dive.mjs).
 import { NO_FLIGHT, ST_FLEE, ST_WATCH, WATCH_T, FLEE_PACE } from '../data/creatures.mjs';
 import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
-import { SP_FLEE, SP_FLAGS, SPF_DIVES, SPF_DIGS, SP_AZKON, SP_UNTUVA } from '../data/species.mjs';
+import { SP_FLEE, SP_FLAGS, SPF_DIVES, SPF_DIGS, SP_AZKON, SP_UNTUVA, SP_WICKLE } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_cr_state, game_cr_flight, game_cr_slide, game_cr_face } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
-import { dive_start } from './dive.mjs';
+import { dive_start, grass_start } from './dive.mjs';
+import { sight_on_screen } from './sight.mjs';
+import { stand_hidden } from './stand.mjs';
+import { camera_shown_has } from './camera.mjs';
 
 // The creature faces him.
 export function face_him(game, i) {
@@ -27,6 +30,9 @@ export function unhurried(place, i) {
 // The Azkon and the Untuva never run: where a flight would start they stay on their tile, facing him, and watch for the watch time.
 const stands = (place, i) => (place.cr_sp[i] === SP_AZKON ? 1 : unhurried(place, i));
 
+// Does a startled creature of kind `sp` go to tall grass (the Wickle) instead of running or diving.
+export const grass_goes = (sp) => (sp === SP_WICKLE ? 1 : 0);
+
 // The creature dives if its kind does and a hole is free; else it runs: the row's distance, covered two tiles an action.
 export function flight_start(game, level, i) {
   if (stands(game_here(game), i) === 1) {
@@ -35,6 +41,7 @@ export function flight_start(game, level, i) {
     return;
   }
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & (SPF_DIVES | SPF_DIGS)) !== 0 && dive_start(game, level, i) === 1) return;
+  if (grass_goes(game_here(game).cr_sp[i]) === 1 && grass_start(game, level, i) === 1) return;   // the Wickle rocks off to tall grass
   const run = SP_FLEE[game_here(game).cr_sp[i]] + 1;
   game_cr_state(game, i, ST_FLEE, Math.ceil(run / 2));
   game_cr_flight(game, i, run);
@@ -79,4 +86,36 @@ export function flight_act(game, level, i) {
   if (place.cr_fl[i] !== NO_FLIGHT) game_cr_flight(game, i, place.cr_fl[i] - tiles);
   if (place.cr_t[i] <= 1) game_cr_state(game, i, ST_WATCH, WATCH_T);
   else game_cr_state(game, i, ST_FLEE, place.cr_t[i] - 1);
+}
+
+// The offsets of a Peplos's own flutter at the last beat of her dew: two or three tiles from where she stands.
+const FLUTTER_OFF_MIN = 2;
+const FLUTTER_OFF_MAX = 3;
+const FLUTTER_OFFSETS = [];
+for (let dy = -FLUTTER_OFF_MAX; dy <= FLUTTER_OFF_MAX; dy++) {
+  for (let dx = -FLUTTER_OFF_MAX; dx <= FLUTTER_OFF_MAX; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) >= FLUTTER_OFF_MIN) FLUTTER_OFFSETS.push([dx, dy]);
+  }
+}
+
+// May her flutter off end on (x, y): a tile she can stand on, on his screen, no picture drawn over her there.
+function flutter_lands(game, level, i, x, y) {
+  const in_view = stand_hidden(level, x, y) === 0 && sight_on_screen(game, x, y) === 1 && camera_shown_has(game, x, y) === 1;
+  return in_view && cr_can_stand(game, level, i, x, y) === 1 ? 1 : 0;
+}
+
+// A Peplos's flutter off at the last beat of her dew: her own flight of two or three tiles to a free tile of her place that is further from
+// him, on his screen, on her flight pictures (the picture's rule, render/wild-motion.mjs). It is no flight from him: she keeps her state, it
+// stirs no ease and she does not stop to watch; the habit's end puts her idle. No free tile: she stays and it is no fault.
+export function flutter_off(game, level, i) {
+  const place = game_here(game);
+  const x0 = place.cr_x[i];
+  const y0 = place.cr_y[i];
+  let best = away_key(x0, y0, game.x, game.y);
+  let to = null;
+  for (const [dx, dy] of FLUTTER_OFFSETS) {
+    const key = away_key(x0 + dx, y0 + dy, game.x, game.y);
+    if (key > best && flutter_lands(game, level, i, x0 + dx, y0 + dy) === 1) { best = key; to = [dx, dy]; }
+  }
+  if (to !== null) game_cr_slide(game, i, x0 + to[0], y0 + to[1], Math.sign(to[0]));
 }

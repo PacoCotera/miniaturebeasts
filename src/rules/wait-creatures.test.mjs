@@ -8,7 +8,7 @@ import { CREATURE_SHIFT } from '../data/wait-words.mjs';
 import { ST_IDLE, ST_EAT, ST_WATCH, ST_SEEK } from '../data/creatures.mjs';
 import { game_new, game_set_pos, game_set_cell, game_here } from '../state/game.mjs';
 import { game_cr_add } from '../state/creature.mjs';
-import { game_cr_state, game_cr_move } from '../state/creature-turn.mjs';
+import { game_cr_state, game_cr_move, game_cr_calm } from '../state/creature-turn.mjs';
 import { dock_known_add } from '../state/dock.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 
@@ -108,4 +108,13 @@ test('one that hides is "ducks into a hole"', () => {
   wait_creatures_before(g);
   game_here(g).cr_hide[hider] = 1;
   assert.equal(said(g), 'The Loika ducks into a hole');
+});
+
+test('one who stands at the top of the quiet count is still settling', () => {
+  const g = scene();
+  const i = add(g, 10, LOIKA, 5, 5);
+  game_cr_calm(g, i, 15);
+  wait_creatures_before(g);
+  game_cr_calm(g, i, 15);
+  assert.equal(said(g), 'The Loika settles a little more');
 });

@@ -10,21 +10,22 @@
 // (rules/shelter.mjs); a bolted Loika walks to her next haunt (rules/bolt.mjs). Not here, later steps': the dive, the other moments, her
 // calm and shake habits, and the night's turn (her bed, the pod).
 import {
-  SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT, GO_BOLT, STIR_KEPT, ST_IDLE, ST_ALERT, ST_WATCH, ST_EAT, NO_VISITOR,
-  RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
+  SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, GO_BOLT, STIR_KEPT, ST_IDLE, ST_ALERT, ST_WATCH, ST_EAT, NO_VISITOR,
+  RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
 } from '../data/creatures.mjs';
-import {
-  DAY_LIGHT, PART_FROM, NOTE_PRI_PLAIN, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N,
-} from '../data/day.mjs';
+import { PART_FROM, NOTE_PRI_PLAIN, PART_MORNING } from '../data/day.mjs';
 import {
   EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED, OFFER_NONE,
   EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_SAY_STIRRED, EASE_SAY_SETTLED, EASE_PRI, EASE_PRI_GONE,
 } from '../data/ease.mjs';
-import { MSG_EASE_SAY } from '../data/codes.mjs';
+import { MSG_EASE_SAY, MSG_ROUND_EAT } from '../data/codes.mjs';
 import {
   HAB_NONE, GLOW_IDLE, GLOW_DUSK, GLOW_NAMED, GLOW_DONE, GLOW_DAY_BIT, DIG_DAY_BIT, DIG_PART, DIG_DONE,
 } from '../data/habit.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS } from '../data/species.mjs';
+import {
+  SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS, SP_PEPLOS, SP_AZKON,
+  SP_UNTUVA, SP_WICKLE, SP_TULIKO,
+} from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { game_note_say } from '../state/note-say.mjs';
@@ -35,9 +36,9 @@ import { sites_field } from './sites.mjs';
 import { stand_haunt_free, dig_spots_make } from './stand.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan } from './cr-step.mjs';
-import { habit_tick, habit_asleep } from './habit.mjs';
+import { habit_tick, habit_asleep, sun_spot_taken } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
-import { notice_world_new, notice_world, notice_tick, notice_heard } from './notice.mjs';
+import { notice_world_new, notice_world, notice_tick, notice_heard, notice_dew, notice_sun } from './notice.mjs';
 import { hide_tick } from './dive.mjs';
 import { stir_step } from './stir.mjs';
 import { beat_try, beat_ask_new } from './beat.mjs';
@@ -46,20 +47,19 @@ import { seek_start } from './seek.mjs';
 import { dig_start } from './dig.mjs';
 import {
   round_open, round_bush, round_set_out, round_beside, round_stand, round_mark, round_places_open, round_places_stand,
-  round_place_of, round_places_eats,
+  round_place_of, round_azkon_stop,
 } from './round.mjs';
-import { ROUND_PACE_EVERY, ROUND_EAT_T } from '../data/round.mjs';
-import { MSG_ROUND_EAT } from '../data/codes.mjs';
+import { ROUND_PACE_EVERY, ROUND_EAT_T, ROUND_STOPS } from '../data/round.mjs';
 import { trundle_tick, TRUNDLE_NOT } from './trundle.mjs';
 import { glow_tick } from './glow.mjs';
-import { moment_finish } from './moment.mjs';
+import { moment_finish, moment_places_eat, moment_napping } from './moment.mjs';
 import { shelter_huddle } from './shelter.mjs';
 import { settle_tick, settle_stays } from './settle.mjs';
 import { bolt_next_site } from './bolt.mjs';
 import { night_woke_take, night_eat_tick, night_fed_of, night_is_named, night_sleep_of } from '../state/night.mjs';
 import { game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_state, game_cr_goes } from '../state/creature-turn.mjs';
 import { day_part } from '../state/night.mjs';
-import { night_close_settled_now } from './night.mjs';
+import { night_close_settled_now, creatures_rt_part } from './night.mjs';
 
 const DETOUR_MAX = 4;         // a way round the others is taken when it is at most this much longer
 
@@ -72,23 +72,23 @@ const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, turned: 0, strike: -1, reach:
 const SAY_OF_EVENT = [0, EASE_SAY_HEARD, EASE_SAY_GONE, EASE_SAY_SETTLED, EASE_SAY_STIRRED];
 const WORLD = notice_world_new();   // what the action was, as the creatures meet it: made once a tick
 
-// The routine part of day for the clock's part: the dusk's last BED_LIGHT light is a part of its own when `late_dusk` is asked for (the
-// reference's routinePart; its placement at arrival reads the clock's part).
-export function creatures_rt_part(spent, late_dusk) {
-  const part = day_part(spent);
-  if (part === PART_DAWN) return RT_DAWN;
-  if (part === PART_MORNING) return RT_MORNING;
-  if (part === PART_MIDDAY) return RT_MIDDAY;
-  if (part === PART_AFTERNOON) return RT_AFTERNOON;
-  if (part === PART_DUSK) return late_dusk && spent >= DAY_LIGHT - PART_LEN[DAY_PART_N - 1] - BED_LIGHT ? RT_DUSK2 : RT_DUSK;
-  return RT_NIGHT;
-}
-
 // Whether she rests where she stands at night: idle, no habit playing, not hidden or gone (a wild Loika or Untuva then shows curled).
 export function creature_rests_at_night(game, i) {
   const pl = game_here(game);
   const idle = pl.cr_st[i] === ST_IDLE && pl.cr_hab[i] === HAB_NONE && pl.cr_hide[i] === 0 && pl.cr_gone[i] === 0;
+  if (places_walking(game, i) === 1) return 0;   // on her way to her place she walks, and lies down there
   return idle && creatures_rt_part(game.spent, 0) === RT_NIGHT ? 1 : 0;
+}
+
+// Whether a wild Loika, Untuva, Azkon, Tuikis, Rupar, Peplos, Wickle or Tuliko is drawn curled: the reference's curledNow (index.html
+// f901589 :2103), a sleeper at her bed whose ease is 0, or at night one resting where she stands (idle, no habit playing): no bed is
+// needed. Stirred (ease 1) she shows her idle with ears up; any other state or the dawn wakes her. Main asks this before a draw.
+const CURLERS = [SP_LOIKA, SP_UNTUVA, SP_AZKON, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO];
+export function wild_curled(game, i) {
+  const pl = game_here(game);
+  if (!CURLERS.includes(pl.cr_sp[i]) || pl.cr_ease[i] !== 0) return 0;
+  if (moment_napping(game, i) === 1 || habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1) return 1;
+  return creature_rests_at_night(game, i);
 }
 
 function doings_of(game, i, doings) {
@@ -245,7 +245,7 @@ function ease_say(game, place, i, event, moved) {
 // a random step (cr_step_random) by its kind's chance.
 function creature_wander(game, level, i) {
   const place = game_here(game);
-  if (place.cr_st[i] !== ST_IDLE || place.cr_hide[i] !== 0) return;
+  if (place.cr_st[i] !== ST_IDLE || place.cr_hide[i] !== 0 || wild_curled(game, i) === 1) return;   // one drawn curled stays where she lies
   if (dice_draw_iiis(level.cw.seed, place.cr_id[i], game.acts, 'w') >= SP_WANDER_BELOW[place.cr_sp[i]]) return;
   cr_step_random(game, level, i);
 }
@@ -284,11 +284,11 @@ function round_target(game, level, i, rt) {
   return round_bush(level, place.cr_id[i], stop);
 }
 
-// She stands beside bush `slot` and eats: her stop is made, and a line says so when she is in his sight.
-function round_eat(game, level, i, rt, slot) {
+// She stands beside bush `slot` and eats: her stop `stop` is made, and a line says so when she is in his sight.
+function round_eat(game, level, i, stop, slot) {
   const place = game_here(game);
   const id = place.cr_id[i];
-  round_mark(game, i, rt - RT_MORNING);
+  round_mark(game, i, stop);
   game_cr_state(game, i, ST_EAT, ROUND_EAT_T);
   if (level.feat_x[slot] !== place.cr_x[i]) game_cr_face(game, i, Math.sign(level.feat_x[slot] - place.cr_x[i]));
   if (sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1) {
@@ -303,7 +303,7 @@ function round_eat(game, level, i, rt, slot) {
 function creature_round(game, level, i, rt) {
   const bush = round_target(game, level, i, rt);
   if (bush < 0) return 0;
-  if (round_beside(game, level, i, bush) === 1) round_eat(game, level, i, rt, bush);
+  if (round_beside(game, level, i, bush) === 1) round_eat(game, level, i, rt - RT_MORNING, bush);
   else round_walk(game, level, i, bush);
   return 1;
 }
@@ -322,10 +322,11 @@ function creature_trundle(game, level, i, rt) {
   return beat === TRUNDLE_NOT ? 0 : 1;
 }
 
-// The action of a kind whose habit is its own (an Untuva trundles to her bush before each walk of her round, a named Tuikis lights her tail
-// once a day), when her habit has it.
+// The action of a kind whose habit is its own (an Untuva's trundle, a named Tuikis's glow, Peplos's dew or Rupar's slats), if she has it.
 function creature_habit(game, level, i, rt) {
   const place = game_here(game);
+  if (place.cr_sp[i] === SP_PEPLOS) return notice_dew(game, level, i, rt, WORLD);
+  if (place.cr_sp[i] === SP_RUPAR) return notice_sun(game, level, i, rt, WORLD);
   if (place.cr_sp[i] === SP_TUIKIS) return glow_tick(game, level, i, rt, habit_ready(game, i, rt));
   return (SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND ? creature_trundle(game, level, i, rt) : 0;
 }
@@ -350,11 +351,11 @@ function round_walk(game, level, i, slot) {
   if (x !== place.cr_x[i]) game_cr_face(game, i, Math.sign(x - place.cr_x[i]));
 }
 
-// Is a Tuikis that keeps places on her way to the tile she is bound for (not there yet).
+// Is a creature that keeps places or a routine on her way to the tile she is bound for (not there yet).
 function places_walking(game, i) {
   const place = game_here(game);
   const target = place.cr_go_tile[i];
-  if (round_places_open(game, i) === 0 || place.cr_go_part[i] < 0 || target < 0) return 0;
+  if (((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0 && !round_places_open(game, i)) || place.cr_go_part[i] < 0 || target < 0) return 0;
   return place.cr_x[i] !== target % TILE_KEY || place.cr_y[i] !== ((target / TILE_KEY) | 0) ? 1 : 0;
 }
 
@@ -371,16 +372,22 @@ function places_ready(game, level, i) {
 function places_walk(game, level, i, target) {
   const place = game_here(game);
   if (place.cr_x[i] === target % TILE_KEY && place.cr_y[i] === ((target / TILE_KEY) | 0)) return 0;
+  if (place.cr_sp[i] === SP_AZKON && game.acts % ROUND_PACE_EVERY !== 0) return 1;   // she walks a tile every second action
   path_step_toward(game, level, i, target, SP_PACE[place.cr_sp[i]]);
   if (target % TILE_KEY !== place.cr_x[i]) game_cr_face(game, i, Math.sign((target % TILE_KEY) - place.cr_x[i]));
   return 1;
 }
 
-// A Rupar beside her morning bush with her meal still to make eats once: her stop is made, as the Untuva's is.
-function places_eat(game, level, i, rt) {
-  if (rt !== RT_MORNING || round_places_eats(game, level, i) === 0) return;
-  round_mark(game, i, 0);
-  game_cr_state(game, i, ST_EAT, ROUND_EAT_T);
+// An Azkon's morning round: she goes round the bushes near her own, at each she stands and eats (the fruit stays on the bush), a tile
+// every second action. Returns 1 when her action is taken: on her way, eating, or standing at her last bush with the three made.
+function places_round(game, level, i, rt) {
+  const stop = rt === RT_MORNING ? round_azkon_stop(game, i) : -1;
+  const bush = stop >= 0 && stop < ROUND_STOPS ? round_bush(level, game_here(game).cr_id[i], stop) : -1;
+  if (stop === ROUND_STOPS) return 1;
+  if (bush < 0) return 0;
+  if (round_beside(game, level, i, bush) === 1) round_eat(game, level, i, stop, bush);
+  else round_walk(game, level, i, bush);
+  return 1;
 }
 
 // The action of a Tuikis or Rupar that keeps places: she walks SP_PACE tiles toward the stand of her place of the part of day (made once
@@ -389,13 +396,14 @@ function places_eat(game, level, i, rt) {
 function creature_places(game, level, i, rt) {
   const place = game_here(game);
   if (round_places_open(game, i) === 0) return 0;
-  if (place.cr_go_part[i] !== rt && places_ready(game, level, i) === 1) {
+  if (places_round(game, level, i, rt) === 1) return 1;
+  if ((place.cr_go_part[i] !== rt && places_ready(game, level, i) === 1) || (rt === RT_MIDDAY && sun_spot_taken(game, i) === 1)) {
     game_cr_go(game, i, rt, round_places_stand(game, level, place.cr_id[i], i, round_place_of(place.cr_sp[i], rt)));
   }
   const target = place.cr_go_tile[i];
   if (target < 0) return 0;
   if (places_walk(game, level, i, target) === 0) {
-    places_eat(game, level, i, rt);
+    moment_places_eat(game, level, i, rt);
     dig_start(game, level, i, rt === RT_AFTERNOON ? 1 : 0, WORLD.raining);
   }
   return 1;
@@ -438,6 +446,7 @@ function stir_anchor(game, level, i, rt) {
 // The small step a creature that did not move may take: a kind that keeps no routine keeps the tile it stood on, and a Loika keeps the
 // tile her routine or her bolt gives her.
 function creature_stir(game, level, i, rt) {
+  if (wild_curled(game, i) === 1) return;   // one drawn curled takes no small step
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) === 0) {
     if (round_target(game, level, i, rt) >= 0 || places_walking(game, i)) return;   // she is on her way to a bush or to her place
     stir_step(game, level, i, WORLD, STIR_KEPT);

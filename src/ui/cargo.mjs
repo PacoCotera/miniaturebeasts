@@ -16,7 +16,7 @@ import {
   WORD_CASE_FRUIT_NONE, WORD_CASE_CRATE_FREE,
   WORD_CASE_CRATE_FREE_HOW, WORD_CASE_CRADLE_FREE, WORD_CASE_CRADLE_FREE_HOW, WORD_CASE_PLACE_FREE, WORD_CASE_PLACE_FREE_HOW, WORD_CASE_POD,
   WORD_CASE_POD_HOW, WORD_CASE_POD_AT, WORD_CASE_TOOK,
-  WORD_CASE_SLOT, WORD_CASE_STACK, WORD_CASE_BACK, WORD_LAND_OF_GROUND,
+  WORD_CASE_SLOT, WORD_CASE_CELL, WORD_CASE_STACK, WORD_CASE_BACK, WORD_LAND_OF_GROUND,
 } from '../data/hold-words.mjs';
 import { hold_stack_count, hold_stack_item, hold_stack_size } from '../state/hold.mjs';
 import { cassette_nth, cassette_carried } from '../state/cassette.mjs';
@@ -316,7 +316,7 @@ function cell_words(game, i) {
     lv.obj_set_pos(obj.sample_icon[idx], ...at);
     if (shown) lv.image_set_src(obj.sample_icon[idx], obj.cassette_dsc[game.cassette.rare[cassettes]]);
     const item = filled ? hold_stack_item(game.hold, idx) : 0;
-    put_centre(obj.sample_word[idx], filled ? WORD_CASE_SLOT[item] : '', x + (cv.w[i] >> 1), y + 8, 2);
+    put_centre(obj.sample_word[idx], filled ? WORD_CASE_CELL[item] : '', x + (cv.w[i] >> 1), y + 8, 2);
     put_right(obj.sample_count[idx], filled ? '' + hold_stack_size(game.hold, item) : '', x + cv.w[i] - 8, y + cv.h[i] - 20);
   } else if (cv.kind[i] === CELL_FRUIT) {
     put(obj.fruit_word, WORD_CASE_FRUIT, x + 10, y + 8);

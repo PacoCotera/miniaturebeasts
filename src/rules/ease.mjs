@@ -87,6 +87,11 @@ function ground_at(x, y) {
   return tile === T_SAND || tile === T_SCREE || tile === T_WADE ? GROUND_OPEN : GROUND_PLAIN;
 }
 
+// 1 when the tile (x, y) is cover (tall grass, reeds, a prop of either), as ease_env_fill left the place this action.
+export function ease_cover_at(x, y) {
+  return ground_at(x, y) === GROUND_COVER ? 1 : 0;
+}
+
 // Her wariness (whole percent) as its row of the carry table: -1 calm, 0 steady, 1 wary (the reference's wariness1).
 export function ease_wary_row(wary) {
   return wary >= WARY_HIGH ? 1 : wary < WARY_LOW ? -1 : 0;

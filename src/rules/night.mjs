@@ -11,13 +11,15 @@ import {
   EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_NONE, CHECK_TAKE_HER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
   MSG_NIGHT_FED_MORE, MSG_DUSK_KINDS, MSG_NIGHT_KINDS, MSG_WOKE_SET, MSG_TOOK_HER, MSG_NIGHT_CASSETTE,
 } from '../data/codes.mjs';
-import { NOTE_PRI_DAY, PART_NIGHT, PART_MORNING } from '../data/day.mjs';
+import {
+  NOTE_PRI_DAY, PART_NIGHT, PART_MORNING, DAY_LIGHT, PART_LEN, PART_DAWN, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N,
+} from '../data/day.mjs';
 import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
-import { SLOT_N } from '../data/creatures.mjs';
+import { SLOT_N, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT, BED_LIGHT } from '../data/creatures.mjs';
 import { PLACE_RECS } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
-import { night_woke_set, night_set_confirm, day_part } from '../state/night.mjs';
+import { night_woke_set, night_set_confirm, night_kind_settles, day_part } from '../state/night.mjs';
 import { doings_new, haunts_doings, haunts_on } from './haunts.mjs';
 import { pods_to_case } from './pods.mjs';
 import { hold_pod_room } from './hold.mjs';
@@ -87,8 +89,14 @@ export function night_dusk(game, until) {
     return;
   }
   const kinds = game.night.fed_n > 1 && kinds_say(game, game.night.fed_id, game.night.fed_n, 2);
-  night_note(game, kinds ? MSG_DUSK_KINDS : MSG_DUSK_FED, game.night.fed_id[0], game.night.fed_n);
+  night_note(game, kinds ? MSG_DUSK_KINDS : MSG_DUSK_FED, game.night.fed_id[0], dusk_count(game, kinds));
   target_at_dusk(game, game.night.fed_id[0]);
+}
+
+// The count the dusk line carries: how many were fed; 0 for a kind that settles (the Tuikis), whose line says she settled for him.
+function dusk_count(game, kinds) {
+  const settled = night_kind_settles(game.night.name_no[game.night.fed_id[0]] >> 8) === 1;
+  return settled && !kinds ? 0 : game.night.fed_n;
 }
 
 // Whether the line of these `count` bonded ones (ids `ids`) cannot say "Loika": they are of more than one kind, or all of one kind from
@@ -246,4 +254,16 @@ export function night_wake(game, lv, say) {
     wake_here(game, lv, WAKING);
     if (moved && say) night_note(game, MSG_WOKE_SET, id, 0);
   }
+}
+
+// The routine part of day for the clock's part: the dusk's last BED_LIGHT light is a part of its own when `late_dusk` is asked for (the
+// reference's routinePart; its placement at arrival reads the clock's part).
+export function creatures_rt_part(spent, late_dusk) {
+  const part = day_part(spent);
+  if (part === PART_DAWN) return RT_DAWN;
+  if (part === PART_MORNING) return RT_MORNING;
+  if (part === PART_MIDDAY) return RT_MIDDAY;
+  if (part === PART_AFTERNOON) return RT_AFTERNOON;
+  if (part === PART_DUSK) return late_dusk && spent >= DAY_LIGHT - PART_LEN[DAY_PART_N - 1] - BED_LIGHT ? RT_DUSK2 : RT_DUSK;
+  return RT_NIGHT;
 }

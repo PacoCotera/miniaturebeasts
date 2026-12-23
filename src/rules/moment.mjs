@@ -9,15 +9,17 @@
 // Tepor by a warm stone) once a kind a place an expedition. Not here, later: the words and the Log's line of a moment, the glint of the
 // shed, and the other kinds' moments (the grab, the dig, the air).
 import {
-  ST_IDLE, ST_ALERT, ALERT_T, ST_FULL, ST_SHAKE, ST_CURL, ST_GLOW,
+  ST_IDLE, ST_ALERT, ST_EAT, RT_MORNING, ALERT_T, ST_FULL, ST_SHAKE, ST_CURL, ST_GLOW,
   MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, MOMENT_DATA, SHED_MAX, SHED_BOND_BELOW, NAP_T, TILE_KEY,
 } from '../data/creatures.mjs';
 import { MAT_D, IDK_MEAL, HOW_GROUND, WORLD_POD_MAX, GS_NONE } from '../data/hold.mjs';
-import { SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, SPF_PLACES, MOMENT_CALM, MOMENT_WARM, sp_naps } from '../data/species.mjs';
+import {
+  SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, SPF_PLACES, SP_AZKON, SP_WICKLE, MOMENT_CALM, MOMENT_WARM, sp_naps,
+} from '../data/species.mjs';
 import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED, MSG_NAP, MSG_NAP_POD, MSG_NAP_WOKEN, MSG_NAP_STRUCK } from '../data/codes.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
-import { ROUND_NAPPING } from '../data/round.mjs';
+import { ROUND_NAPPING, ROUND_EAT_T } from '../data/round.mjs';
 import { kind_told } from './told.mjs';
 import { game_here, game_count_moment, game_note_add } from '../state/game.mjs';
 import { night_fed_add, night_is_named, night_round_of, night_round_set } from '../state/night.mjs';
@@ -33,6 +35,7 @@ import { free_around } from './stand.mjs';
 import { sight_on_screen, sight_reaches } from './sight.mjs';
 import { hold_mat_add } from './hold.mjs';
 import { bed_told } from './bed.mjs';
+import { round_mark, round_places_eats } from './round.mjs';
 
 // The creature has eaten or settled this expedition.
 function bonded(game, id) {
@@ -61,8 +64,10 @@ export function moment_award(game, i, act) {
     // the Data is the place's first settle of the kind, once a place an expedition; a herd's second settles with no Data (the line says so)
     const paid = moment_taken(place, i) === 0 && hold_mat_add(game, MAT_D, MOMENT_DATA) > 0 ? 1 : 0;
     game_note_say(game, MSG_SETTLED, place.cr_sp[i], paid | (known << 1), NOTE_PRI_PLAIN);
-    // a named Tuikis that settled for him is one of the day's bonded: at nightfall she is her pod (rules/night.mjs)
-    if ((SP_FLAGS[place.cr_sp[i]] & SPF_PLACES) !== 0 && night_is_named(game.night, id) === 1) night_fed_add(game.night, id);
+    // a named Tuikis that settled for him is one of the day's bonded: at nightfall she is her pod (rules/night.mjs); not a Wickle's:
+    // her pod comes of her dusk gaze
+    const bonds = (SP_FLAGS[place.cr_sp[i]] & SPF_PLACES) !== 0 && place.cr_sp[i] !== SP_WICKLE;
+    if (bonds && night_is_named(game.night, id) === 1) night_fed_add(game.night, id);
   } else if ((SP_FLAGS[place.cr_sp[i]] & (SPF_ROUTINE | SPF_EATS)) === SPF_EATS && sp_naps(place.cr_sp[i]) === 0) {
     // a Loika that eats is fed instead (her own line, rules/feed.mjs); a kind that naps after her meal says so in her nap line; any
     // other kind that eats ate your fruit (a drinker says its own)
@@ -75,10 +80,12 @@ export function moment_award(game, i, act) {
 // A Loika is fed for the day as if from his hand, and gives no Data: the fed flag, the fruit teaching line spent, her line (which tells
 // where she sleeps, as the hand's does), and her bed on her page for tonight's pod. `level`: the level of the place.
 export function moment_ate(game, level, i) {
-  if (moment_award(game, i, MOMENT_ACT_EAT) === 0) return;
+  const first = moment_award(game, i, MOMENT_ACT_EAT);
   const place = game_here(game);
-  if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0) return;
   const id = place.cr_id[i];
+  // a named Azkon that ate his fruit is one of the day's bonded: at nightfall she is her pod at her spot (the Tuikis's settle earns it so)
+  if (place.cr_sp[i] === SP_AZKON && night_is_named(game.night, id) === 1) night_fed_add(game.night, id);
+  if (first === 0 || (SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) === 0) return;
   const bed = bed_told(game, level, place, i);
   night_fed_add(game.night, id);
   once_spend(game.once, ONCE_TEACH_EATS);
@@ -178,7 +185,7 @@ export function moment_napping(game, i) {
   return place.cr_st[i] === ST_FULL && sp_naps(place.cr_sp[i]) === 1 ? 1 : 0;
 }
 
-// A creature that has eaten its meal lies down where it stopped: full for NAP_T actions (drawn curled, rules/wild-curled.mjs), and a line
+// A creature that has eaten its meal lies down where it stopped: full for NAP_T actions (drawn curled: wild_curled), and a line
 // says so. Called as its meal ends (rules/seek.mjs). `round` is 1 for the nap that ends an Untuva's round (rules/round.mjs): its line is
 // said only in his sight, and it leaves a pod only when he sees her wake.
 export function moment_nap_start(game, i, round) {
@@ -253,4 +260,11 @@ export function moment_nap_wake_at(game, x, y) {
     }
   }
   return 0;
+}
+
+// A Rupar beside her morning bush with her meal still to make eats once: her stop is made, as the Untuva's is.
+export function moment_places_eat(game, level, i, rt) {
+  if (rt !== RT_MORNING || round_places_eats(game, level, i) === 0) return;
+  round_mark(game, i, 0);
+  game_cr_state(game, i, ST_EAT, ROUND_EAT_T);
 }

@@ -2,7 +2,7 @@
 // ever reach (they are never under the veil), how many tiles can be walked, and the line mask. Plain records and typed arrays.
 // store/level.mjs fills it from a place record; rules/lines.mjs is the one writer of the line mask and of the held set pieces.
 import { PLACE_MAX_W, PLACE_MAX_H, FEAT_MAX, FEAT_BUSH, T_ROCK, DIR_UP, DIR_DOWN } from '../data/walk.mjs';
-import { FACE_ROWS, BANK_SITES_MAX } from '../data/round.mjs';
+import { FACE_ROWS, BANK_SITES_MAX, GAP_SITES_MAX } from '../data/round.mjs';
 import { GAP_MAX } from '../data/dig-spot.mjs';
 import { FIT_SETS } from '../data/fit.mjs';
 import { FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
@@ -43,10 +43,12 @@ export function level_new(grid, blocked, ground) {
     // the ways a Rupar dug through a step face of this place on this expedition (state/dug.mjs is the one writer): the left of each
     // one's two columns and its lip row
     way_n: 0, way_x: new Uint8Array(BANK_SITES_MAX), way_y: new Uint8Array(BANK_SITES_MAX),
+    // the open ways up the place's grid has, found once by store/level.mjs: the left of each one's two columns and its lip row
+    gap_n: 0, gap_x: new Uint8Array(GAP_SITES_MAX), gap_y: new Uint8Array(GAP_SITES_MAX),
     // the gap of each creature of this place that keeps one (a named Tuikis: rules/stand.mjs dig_spots_make is the one writer), by
-    // her place in the creature list (gap_n of them are looked at): the tile she digs on, and the way she faces there (1 east, -1
+    // her place in the creature list (dgap_n of them are looked at): the tile she digs on, and the way she faces there (1 east, -1
     // west; 0 for no gap). The tile she faces is where her two rocks stand: nobody walks through it. Made again each action.
-    gap_n: 0, gap_x: new Uint8Array(GAP_MAX), gap_y: new Uint8Array(GAP_MAX), gap_face: new Int8Array(GAP_MAX),
+    dgap_n: 0, dgap_x: new Uint8Array(GAP_MAX), dgap_y: new Uint8Array(GAP_MAX), dgap_face: new Int8Array(GAP_MAX),
   };
 }
 
@@ -77,7 +79,7 @@ export function level_way_at(lv, x, y) {
 
 // Do the two rocks of a gap stand on tile (x, y), the tile a creature at her spot faces?
 function level_gap_at(lv, x, y) {
-  for (let k = 0; k < lv.gap_n; k++) if (lv.gap_face[k] !== 0 && lv.gap_y[k] === y && lv.gap_x[k] + lv.gap_face[k] === x) return 1;
+  for (let k = 0; k < lv.dgap_n; k++) if (lv.dgap_face[k] !== 0 && lv.dgap_y[k] === y && lv.dgap_x[k] + lv.dgap_face[k] === x) return 1;
   return 0;
 }
 
@@ -85,7 +87,7 @@ function level_gap_at(lv, x, y) {
 // walks as the ground at its foot. The one place the rules ask.
 export function level_walks(lv, i) {
   if (lv.line[i] !== 0) return 0;
-  if (lv.gap_n > 0 && level_gap_at(lv, i % lv.grid.width, (i / lv.grid.width) | 0) === 1) return 0;
+  if (lv.dgap_n > 0 && level_gap_at(lv, i % lv.grid.width, (i / lv.grid.width) | 0) === 1) return 0;
   if (lv.blocked[lv.grid.tiles[i]] === 0) return 1;
   return lv.way_n > 0 && level_way_at(lv, i % lv.grid.width, (i / lv.grid.width) | 0) >= 0 ? 1 : 0;
 }

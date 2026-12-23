@@ -14,7 +14,7 @@ import { game_new, game_here, game_set_out } from './game.mjs';
 import { load_map, write_map } from './restore-map.mjs';
 import { night_sleep_set, night_calm_set, night_calm_came } from './night.mjs';
 import { HAB_SLEEP, HAB_N, DAY_LOST, GOT_COAT, GOT_PLACE, CW_DRAWN, CW_CAME } from '../data/habit.mjs';
-import { ST_HAB } from '../data/creatures.mjs';
+import { ST_HAB, MOMENT_ACT_SETTLE } from '../data/creatures.mjs';
 import { names_free } from '../rules/loika-names.mjs';
 import { night_met_add, night_fed_add, night_eat_set, night_woke_set, night_set_confirm } from './night.mjs';
 import {
@@ -37,6 +37,8 @@ import { TILE_FLAG } from '../data/probe-tiles.mjs';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { game_cr_add } from './creature.mjs';
+import { game_cr_taken, game_cr_calm } from './creature-turn.mjs';
+import { moment_award } from '../rules/moment.mjs';
 import { roster_sp } from './roster.mjs';
 import { game_cr_hab_start, game_cr_visit } from './creature-routine.mjs';
 import { cr_spec } from './creature-fixture.mjs';
@@ -49,7 +51,7 @@ const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test nam
 
 const TRANSIENT = new Set([
   'haunt', 'ev_kind', 'ev_a', 'ev_b', 'ev_count', 'msg_kind', 'msg_a', 'msg_b', 'note_kind', 'note_a', 'note_b', 'note_pri', 'note_age',
-  'note_n', 'last_why', 'turn_acts', 'waits', 'note_made', 'tells_made', 'partner', 'still',
+  'note_n', 'last_why', 'turn_acts', 'waits', 'note_made', 'tells_made', 'beats_made', 'partner', 'still',
 ]);
 
 // Everything the record is meant to hold of a game, in plain lists: the game record's own fields, then each place the game holds by its cell.
@@ -118,6 +120,31 @@ test('the Calls made in a place are saved: after a reload the lead of the check 
   const back = through_bytes(rec, g, w);
   assert.equal(back.g.place[back.g.cell].calls, 1);
   assert.equal(idle_lead(back.g, w, w.lv[back.g.slot]), lead);
+});
+
+test('a creature that has settled stays settled after a reload: no second Data, her quiet count and the place\'s moment kept', () => {
+  const w = made(1);
+  const g = game_new();
+  const rec = save_new();
+  rec.seed = 1;
+  resume_open(rec, g, w);
+  for (const k of [ACT_CONFIRM, ACT_CONFIRM]) expedition_press(g, w, k);
+  const place = game_here(g);
+  const settler = game_cr_add(g, cr_spec({ id: 40, sp: 1, x: g.x + 5, y: g.y }));
+  const odd = game_cr_add(g, cr_spec({ id: 41, sp: 1, x: g.x + 6, y: g.y }));
+  game_cr_calm(g, settler, 5);
+  game_cr_calm(g, odd, 200);
+  const data = g.hold.mat[MAT_D];
+  assert.equal(place.cr_calm[odd], 15, 'the control: a count stops at 15');
+  assert.equal(moment_award(g, settler, MOMENT_ACT_SETTLE), 1, 'the control: her first settle counts');
+  assert.equal(g.hold.mat[MAT_D], data + 1, 'and pays 1 Data');
+  game_cr_taken(g, place.cr_sp[settler]);
+  const back = through_bytes(rec, g, w);
+  const after = game_here(back.g);
+  assert.equal(after.cr_taken, 1 << 1, 'the place\'s settle moment of her kind is had');
+  assert.deepEqual([after.cr_calm[settler], after.cr_calm[odd]], [5, 15], 'quiet counts kept');
+  assert.equal(moment_award(back.g, settler, MOMENT_ACT_SETTLE), 0, 'she has settled: it does not count again');
+  assert.equal(back.g.hold.mat[MAT_D], data + 1, 'no second Data');
 });
 
 test('the written record keeps what the page does not model, as it was read', () => {

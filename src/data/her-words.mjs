@@ -23,12 +23,12 @@ export const WORD_HER_BACK = 'back';
 export const WORD_HER_ROW = ' · her page';                     // "<name> · her page", the field menu's first row
 export const WORD_HER_OPEN = 'Her page';
 export const WORD_HER_KEEPS = 'Where she keeps';
-// The habits' block (WORDS.habit.name, .rooms, .sampleName): a habit's name by row (data/habit.mjs HAB_ROW_UNTUVA), what she has given
+// The habits' block (WORDS.habit.name, .rooms, .sampleName): a habit's name by row (data/habit.mjs ROW_*), what she has given
 // by GOT_* bit order (where she goes, her coat, her face: the order they are drawn in), and the keepsake's item by ITEM_* (0 none).
 export const WORD_HER_HABIT = [
-  '', 'curling up to sleep', 'calming a wary one', 'shaking dry', 'trundling to fruit', '', 'lighting her tail tip',
-  'digging in the stones',
+  '', 'curling up to sleep', 'calming a wary one', 'shaking dry', 'trundling to fruit', '', 'lighting her tail tip', 'finding dew',
+  'slats to the sun', 'bouncing about', 'digging in the stones',
 ];
 export const WORD_HER_ROOMS = ['where she goes', 'her coat', 'her face'];
-export const WORD_HER_SAMPLE = ['', 'gold fleck', 'whisker', 'shed claw', 'shed scale'];   // by item_noun
+export const WORD_HER_SAMPLE = ['', 'gold fleck', 'whisker', 'shed claw', 'downy feather', 'shed scale'];   // by item_noun
 export const WORD_HER_SAMPLE_JOIN = ' · ';

@@ -24,7 +24,8 @@ export const SAMPLE_MAX = 72;   // SATCHEL * STACK
 export const ITEM_TUFT = 1;
 export const ITEM_WHISKER = 2;
 export const ITEM_CLAW = 3;
-export const ITEM_COUNT = 4;
+export const ITEM_FEATHER = 4;   // a Peplos's downy feather: her own item (the tuft's code is the Tuikis's fleck)
+export const ITEM_COUNT = 5;
 
 // A pod lies on the ground of a place or rides in the case. The ground of the place gives its shell (the reference's POD_SHELL);
 // how it came is a code.
@@ -62,7 +63,7 @@ export const POD_DV = 2;       // the version of a pod's genome the reference wr
 
 // A sample's habit, by its item: the word the reference hashes into the sample's id (habits.mjs SAMPLE: a whisker is the calm habit's, a
 // claw the sleep habit's; a tuft is the shake habit's, which leaves none yet).
-export const ITEM_HABIT_WORD = ['', 'shake', 'calm', 'sleep'];
+export const ITEM_HABIT_WORD = ['', 'shake', 'calm', 'sleep', 'dew-find'];
 // The same for an Untuva's keepsake: her whisker is her habit's, and the Station's own key for it is her 'sniff' (her frame's habits are
 // sniff, puff and sleep-curled), never the Loika's 'calm'.
 export const ITEM_HABIT_WORD_UNTUVA = ['', '', 'sniff', ''];
@@ -71,7 +72,7 @@ export const SAMPLE_WORDS_TUIKIS = { habit: 'glow', item: 'fleck', chapter: 'leg
 // Her dig's keepsake is the ITEM_CLAW code (the field is full): a Tuikis's claw is her shed scale, the Station's own key for it her 'dig'.
 export const SAMPLE_WORDS_TUIKIS_SCALE = { habit: 'dig', item: 'scale', chapter: 'legs-tail' };
 // The noun row of a Tuikis's claw-coded keepsake in WORD_LOG_ITEM, WORD_HER_SAMPLE and WORD_NOTE_SAMPLE (habit.mjs item_noun).
-export const ITEM_SCALE = 4;
+export const ITEM_SCALE = 5;
 
 // The tile kinds a slab is never pushed onto (the reference's NOSTAND: a step, a stair, an apron, a wade, loose scree, an earth bank), one
 // entry a tile kind of the walk table (baked/pack/tiles.pack).

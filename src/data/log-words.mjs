@@ -15,7 +15,7 @@ export const WORD_LOG_MET = ['A Loika keeps her own places. You call her ', '.']
 // A named one of a kind with no routine: its kind's line by species number (a kind not here has none), then the name line.
 export const WORD_LOG_MET_KIND = [
   '', 'A Tuikis keeps to her stones. ', 'An Untuva never hurries. ', '', '', '', 'An Azkon stays where she stands. ',
-  'A Rupar digs in soft ground. ', '', '', '', 'A Peplos is never still for long. ',
+  'A Rupar digs in soft ground. ', '', '', '', 'A Peplos is never still for long. ', '', '', '', '', 'A Wickle sways with the stems. ',
 ];
 export const WORD_LOG_CALL = ['You call this one ', '.'];
 export const WORD_LOG_KIND = ' move as a herd · you know them by kind';   // after the kind's plural
@@ -25,7 +25,7 @@ export const WORD_LOG_FED = ' took fruit from your hand.';   // after her name: 
 export const WORD_LOG_NOTE = [', ', ', ', ': ', '.'];
 export const WORD_LOG_NEAR = ['Crept to two steps from ', '.'];
 export const WORD_LOG_FIND = [' left a ', '. In the case.'];
-export const WORD_LOG_ITEM = ['', 'gold fleck', 'whisker', 'shed claw', 'shed scale'];   // by item_noun
+export const WORD_LOG_ITEM = ['', 'gold fleck', 'whisker', 'shed claw', 'downy feather', 'shed scale'];   // by item_noun
 export const WORD_LOG_HER_PAGE = 'Her page';       // the check button on a marked entry about a wild one met
 export const WORD_RIDING_TITLE = 'Riding';
 // the Case's middle on its bottom line, the long form first

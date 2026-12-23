@@ -10,7 +10,7 @@ import {
   MOMENT_ACT_EAT,
 } from '../data/creatures.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
-import { SP_FLAGS, SPF_EATS, SPF_DRINKS, SPF_ROUND, SP_MOMENT, MOMENT_MEAL } from '../data/species.mjs';
+import { SP_FLAGS, SPF_EATS, SPF_DRINKS, SPF_ROUND, SP_MOMENT, MOMENT_MEAL, SP_PEPLOS, SP_WICKLE } from '../data/species.mjs';
 import { MSG_MEAL_EATING, MSG_MEAL_AWAY, MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/codes.mjs';
 import { NOTE_PRI_QUIET, PART_NIGHT } from '../data/day.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
@@ -26,6 +26,8 @@ import { game_cr_state, game_cr_fid, game_cr_face } from '../state/creature-turn
 import { cheb } from './cheb.mjs';
 import { cr_manhattan, cr_step_toward } from './cr-step.mjs';
 import { moment_ate, moment_award, moment_nap_start } from './moment.mjs';
+import { dew_start, dew_waits } from './habit.mjs';
+import { stand_hidden } from './stand.mjs';
 import { round_meal_end, round_over } from './round.mjs';
 import { where_of } from './where.mjs';
 
@@ -135,6 +137,13 @@ function cup_open(game, level, slot, keep) {
   return cheb(game.x, game.y, level.feat_x[slot], level.feat_y[slot]) >= keep ? 1 : 0;
 }
 
+// May drinker i drink from the cup at `slot` now she is beside it: any kind may, but a Wickle only from a cup on the tile east or west of
+// her (her frames are drawn from the side, she leans toward it).
+function cup_drinkable(level, place, i, slot) {
+  if (place.cr_sp[i] !== SP_WICKLE) return 1;
+  return level.feat_y[slot] === place.cr_y[i] && Math.abs(level.feat_x[slot] - place.cr_x[i]) === 1 ? 1 : 0;
+}
+
 // The nearest full cup within SEEK_RANGE by walking distance (the first of a tie) that he stands `keep` tiles or more from, or NO_CUP.
 function cup_to_seek(game, level, i, keep) {
   const place = game_here(game);
@@ -144,6 +153,8 @@ function cup_to_seek(game, level, i, keep) {
     const x = level.feat_x[slot];
     const y = level.feat_y[slot];
     if (!cup_open(game, level, slot, keep) || cheb(place.cr_x[i], place.cr_y[i], x, y) > SEEK_RANGE) continue;
+    // a Wickle beside a cup on her wrong side stands and drinks from none
+    if (cheb(place.cr_x[i], place.cr_y[i], x, y) <= 1 && cup_drinkable(level, place, i, slot) === 0) return NO_CUP;
     const dist = cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);
     if (dist < best_dist) {
       best_dist = dist;
@@ -181,18 +192,50 @@ function cup_act(game, level, i, world) {
   if (!dew_open(game, place, i) || !cup_open(game, level, slot, keep)) {
     game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
   } else if (cheb(place.cr_x[i], place.cr_y[i], level.feat_x[slot], level.feat_y[slot]) <= 1) {
-    drink_cup(game, level, i, slot);
+    cup_arrived(game, level, i, world);
   } else {
     walk_to_cup(game, level, i, slot);
   }
 }
 
+// What a named Peplos does beside her cup: DEW_WAIT while another creature plays a habit (she stays, her drink not taken), DEW_START when
+// her dew began (dew_start, rules/habit.mjs; not on a tile a picture hides), else DEW_NO and she drinks as one that is not named.
+const DEW_NO = 0;
+const DEW_START = 1;
+const DEW_WAIT = 2;
+function cup_dew(game, level, i, world) {
+  const place = game_here(game);
+  if (place.cr_sp[i] !== SP_PEPLOS || stand_hidden(level, place.cr_x[i], place.cr_y[i]) !== 0) return DEW_NO;
+  if (dew_waits(game, i, world) === 1) return DEW_WAIT;
+  return dew_start(game, level, i, world) === 1 ? DEW_START : DEW_NO;
+}
+
+// It is beside the cup it went for: it gives up when it may not drink there, else drinks, or finds dew (cup_dew).
+function cup_arrived(game, level, i, world) {
+  const place = game_here(game);
+  const slot = place.cr_fid[i];
+  if (cup_drinkable(level, place, i, slot) === 0) {
+    game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
+    return;
+  }
+  const dew = cup_dew(game, level, i, world);
+  if (dew === DEW_WAIT) return;
+  if (dew === DEW_START) cup_face(game, level, i, slot);
+  else drink_cup(game, level, i, slot);
+}
+
+// It faces the cup it is beside.
+function cup_face(game, level, i, slot) {
+  const place = game_here(game);
+  const x = level.feat_x[slot];
+  if (x !== place.cr_x[i]) game_cr_face(game, i, Math.sign(x - place.cr_x[i]));
+}
+
 // It is beside the cup: it stands drinking, facing it. The cup stays full.
 function drink_cup(game, level, i, slot) {
   const place = game_here(game);
-  const x = level.feat_x[slot];
   game_cr_state(game, i, ST_EAT, EAT_T);
-  if (x !== place.cr_x[i]) game_cr_face(game, i, Math.sign(x - place.cr_x[i]));
+  cup_face(game, level, i, slot);
   if (sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1) {
     game_note_say(game, MSG_DREW_EATING, place.cr_sp[i], kind_told(game, place.cr_sp[i]), NOTE_PRI_QUIET);
   } else {

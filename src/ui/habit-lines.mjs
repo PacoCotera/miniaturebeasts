@@ -40,8 +40,9 @@ export function habit_tell_line(st) {
   return tell + WORD_CARD_JOIN + habit_card(missing, st.msg_b) + keep;
 }
 
+// msg_a: the beat (the low three bits) and who it is about (her id + 1, above them), as the tell's.
 export function habit_beat_line(st) {
-  return WORD_BEAT[st.msg_b][st.msg_a];
+  return WORD_BEAT[st.msg_b][st.msg_a & 7];
 }
 
 export function habit_lost_line() {
@@ -66,7 +67,7 @@ function note_said(gives, hab) {
 
 // The tail of a note's line: the Data it gave, that she is stirring, the keepsake it left or that the satchel was full.
 function note_tail(parts, kind) {
-  const item = (parts >> NOTE_B_ITEM) & 3;
+  const item = (parts >> NOTE_B_ITEM) & 7;
   let tail = '';
   if (((parts >> NOTE_B_FIRST) & 1) === 1) tail += WORD_NOTE_FIRST;
   else if (((parts >> NOTE_B_SIGHTING) & 1) === 1) tail += WORD_NOTE_SIGHTING;

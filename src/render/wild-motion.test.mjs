@@ -10,12 +10,13 @@ import { game_cr_state, game_cr_calm, game_cr_move } from '../state/creature-tur
 import { game_cr_hab_start } from '../state/creature-routine.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import {
-  ST_IDLE, ST_ALERT, ST_FLEE, ST_EAT, ST_FULL, ST_SHAKE, ST_GLOW, ST_WATCH, ST_HUDDLE, ST_CURL, ST_SEEK, ST_HIDDEN, FAM_SWEEPS,
+  ST_IDLE, ST_ALERT, ST_FLEE, ST_EAT, ST_FULL, ST_SHAKE, ST_GLOW, ST_WATCH, ST_HUDDLE, ST_CURL, ST_SEEK, FAM_SWEEPS,
 } from '../data/creatures.mjs';
 import { TILE, APRON, T_TALL } from '../data/walk.mjs';
 import { HAB_SHAKE, HAB_CALM, HAB_SLEEP } from '../data/habit.mjs';
-import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON, SP_WICKLE } from '../data/species.mjs';
+import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON, SP_WICKLE, SP_PEPLOS } from '../data/species.mjs';
 import { strike_ps_set, strike_ps_clear } from '../state/strike.mjs';
+import { WICKLE_SLEEP_DROP, WICKLE_HIDE_DROP } from './foot-walk.mjs';
 import { sunk_height, drink_lean } from './creaturepose.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { WILD_FLINCH_MS, WILD_PLANTED_MS } from '../data/effects.mjs';
@@ -196,16 +197,28 @@ test('an Azkon planted in rain (huddle) shows her setting frame, then holds her 
   assert.equal(frame(1000, 0), 1);
 });
 
-test('a Wickle in tall grass (the ground or a grass prop) is drawn 4 px lower, 12 while she hides; elsewhere and any other kind, none', () => {
+test('a Wickle in tall grass (the ground or a grass prop) is drawn 12 px lower while she'
+  + ' keeps still, 4 while she moves; elsewhere and any other kind, none', () => {
   const lv = { grid: { width: 6, height: 6, tiles: new Uint8Array(36) }, cw: { prop_n: 1, prop_x: [3], prop_y: [2], prop_fam: [FAM_SWEEPS] } };
   lv.grid.tiles[4 * 6 + 1] = T_TALL;
-  const at = (sp, x, y, st) => {
-    const { i, pl } = one(sp, st);
-    return wickle_drop(lv, pl, i, { x: (x + APRON) * TILE + 3, y: (y + APRON) * TILE });
+  const at = (sp, x, y, step) => {
+    const { i, pl } = one(sp, ST_IDLE);
+    return wickle_drop(lv, pl, i, { x: (x + APRON) * TILE + 3, y: (y + APRON) * TILE, step });
   };
-  assert.deepEqual([at(SP_WICKLE, 1, 4, ST_IDLE), at(SP_WICKLE, 3, 2, ST_IDLE), at(SP_WICKLE, 0, 0, ST_IDLE)], [4, 4, 0]);
-  assert.equal(at(SP_WICKLE, 1, 4, ST_HIDDEN), 12);
-  assert.equal(at(SP_LOIKA, 1, 4, ST_IDLE), 0);
+  assert.deepEqual([at(SP_WICKLE, 1, 4, -1), at(SP_WICKLE, 3, 2, -1), at(SP_WICKLE, 0, 0, -1)], [12, 12, 0]);
+  assert.deepEqual([at(SP_WICKLE, 1, 4, 0), at(SP_WICKLE, 3, 2, 1), at(SP_WICKLE, 0, 0, 0)], [4, 4, 0]);
+  assert.equal(at(SP_LOIKA, 1, 4, -1), 0);
+});
+
+test('a Wickle asleep curled in tall grass is drawn WICKLE_SLEEP_DROP lower, never sunk behind her clump; out of grass, none', () => {
+  const lv = { grid: { width: 6, height: 6, tiles: new Uint8Array(36) }, cw: { prop_n: 0, prop_x: [], prop_y: [], prop_fam: [] } };
+  lv.grid.tiles[4 * 6 + 1] = T_TALL;
+  const { i, pl } = one(SP_WICKLE, ST_IDLE);
+  const pose = (x, y, asleep) => ({ x: (x + APRON) * TILE + 3, y: (y + APRON) * TILE, step: -1, asleep });
+  assert.equal(wickle_drop(lv, pl, i, pose(1, 4, 1)), WICKLE_SLEEP_DROP);
+  assert.ok(WICKLE_SLEEP_DROP < WICKLE_HIDE_DROP);
+  assert.equal(wickle_drop(lv, pl, i, pose(0, 0, 1)), 0);
+  assert.equal(wickle_drop(lv, pl, i, pose(1, 4, 0)), WICKLE_HIDE_DROP);
 });
 
 test('a Wickle at a dew cup drinks, as the Tuikis and the Peplos do', () => {
@@ -224,4 +237,15 @@ test('a Wickle drawn lower in the grass loses the rows below her soles\' line; a
     assert.equal(drink_lean(lv, pl, i, { drink: 1, lean: 1, x: 0, y: 0 }).x, 16 * side);
     assert.equal(drink_lean(lv, pl, i, { drink: 1, lean: 0, x: 0, y: 0 }).x, 0 * side);
   }
+});
+
+test('a Peplos leans only toward a dew cup on the tile beside her, not one a corner away or far off', () => {
+  const { i, pl } = one(SP_PEPLOS, ST_EAT);
+  pl.cr_fid[i] = 0;
+  const pose = { drink: 1, lean: 1, x: 0, y: 0 };
+  const lv = (x, y) => ({ feat_n: 1, feat_kind: [FEAT_CUP], feat_x: [x], feat_y: [y], cw: null });
+  assert.equal(drink_lean(lv(5, 4), pl, i, pose).x, 20);
+  assert.equal(drink_lean(lv(3, 4), pl, i, pose).x, -20);
+  assert.equal(drink_lean(lv(5, 3), pl, i, pose).x, 0);
+  assert.equal(drink_lean(lv(9, 4), pl, i, pose).x, 0);
 });

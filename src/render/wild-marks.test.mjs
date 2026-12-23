@@ -26,7 +26,7 @@ const MARKS = {
   bubble: Array.from({ length: BUBBLE_N }, (_, k) => one(10 + k)), drop: one(20), pip_on: one(30), pip_off: one(31),
 };
 
-function draw(sp, st, face, edit, marks) {
+function draw(sp, st, face, edit, marks, sunk = 0) {   // sunk: px her picture is drawn lower in grass
   const g = game_new();
   game_cr_clear(g);
   const i = game_cr_add(g, cr_spec({ id: 1, x: 4, y: 4, sp }));
@@ -35,12 +35,12 @@ function draw(sp, st, face, edit, marks) {
   edit(g, i);
   const pixels = new Uint8Array(VIEW_W * VIEW_H);
   const glint = { width: 2, height: 1, pixels: Uint16Array.from([43, FX_NOTHING]) };
-  wild_marks_draw(port_of(pixels, { x: 0, y: 0 }), { game: g, glint, marks }, i, X, Y);
+  wild_marks_draw(port_of(pixels, { x: 0, y: 0 }), { game: g, glint, marks, sunk }, i, X, Y + sunk);
   return Array.from(pixels.keys()).filter((at) => pixels[at] !== 0).map((at) => [at % VIEW_W, Math.floor(at / VIEW_W), pixels[at]]);
 }
 const plain = () => {};
 const marks = (sp, st, face) => draw(sp, st, face, plain, null);
-const bubbles = (sp, st, edit) => draw(sp, st, 1, edit, MARKS);
+const bubbles = (sp, st, edit, sunk) => draw(sp, st, 1, edit, MARKS, sunk);
 
 test('a creature that flees trails three 6 px lines of bone on the side she runs from', () => {
   const right = marks(SP_LOIKA, ST_FLEE, 1);
@@ -104,4 +104,13 @@ test('asleep in the open wears the sleep bubble; alert, curious, fruit keep thei
   assert.deepEqual(bubbles(SP_TUIKIS, ST_CURL, plain), []);   // tucked in, not asleep
   assert.deepEqual(bubbles(SP_AZKON, ST_CURL, plain), []);
   assert.deepEqual(bubbles(SP_UNTUVA, ST_IDLE, plain), []);
+});
+
+test('a creature drawn sunk in grass has her four pips at her tile\'s foot, as for one not sunk, and her bubble over her picture', () => {
+  const calm = (g, i) => game_cr_calm(g, i, 12);
+  const sunk = bubbles(SP_TUIKIS, ST_IDLE, calm, 12), level = bubbles(SP_TUIKIS, ST_IDLE, calm, 0);
+  const pips = (all) => all.filter(([, , c]) => c >= 30).map(([x, y, c]) => [x, y, c]);
+  assert.deepEqual(pips(sunk), pips(level));
+  assert.equal(pips(sunk).length, 4);
+  assert.equal(sunk.filter(([, , c]) => c < 30)[0][1], level.filter(([, , c]) => c < 30)[0][1] + 12);
 });

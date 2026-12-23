@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { note_take, note_pending } from './note.mjs';
-import { creatures_rt_part } from './creatures.mjs';
+import { creatures_rt_part } from './night.mjs';
 import { game_new, game_set_pos, game_light_spend, game_notes_reset } from '../state/game.mjs';
 import { night_met_add, night_sleep_set, night_rec, night_noted_has } from '../state/night.mjs';
 import { hold_sample_put } from '../state/hold.mjs';
@@ -54,7 +54,7 @@ test('a first note from near gives 1 Data, her face, the record and the whisker,
   assert.equal(s.g.hold.mat[MAT_D], 1);
   assert.equal((b >> NOTE_B_GIVES) & 7, GOT_FACE);
   assert.equal(bit(b, NOTE_B_FIRST), 1);
-  assert.equal((b >> NOTE_B_ITEM) & 3, ITEM_WHISKER);
+  assert.equal((b >> NOTE_B_ITEM) & 7, ITEM_WHISKER);
   assert.equal(night_rec(s.g.night, ID, HAB_NONE), GOT_FACE | REC_NOTED);
   assert.equal(night_rec(s.g.night, ID, HAB_CALM) & REC_KEPT, REC_KEPT);
   assert.equal(s.g.hold.sample_n, 1);
@@ -93,13 +93,13 @@ test('a repeat of a range writes nothing, spends nothing and returns 0', () => {
 test('the plain sight leaves calm\'s whisker first, then sleep\'s claw, then nothing', () => {
   const s = scene(6);
   const first = note_take(s.g, s.lv, null, s.i);
-  assert.equal((first >> NOTE_B_ITEM) & 3, ITEM_WHISKER);
+  assert.equal((first >> NOTE_B_ITEM) & 7, ITEM_WHISKER);
   s.g.night.noted.fill(0);   // a new day: the range may be noted again
   const second = note_take(s.g, s.lv, null, s.i);
-  assert.equal((second >> NOTE_B_ITEM) & 3, ITEM_CLAW);
+  assert.equal((second >> NOTE_B_ITEM) & 7, ITEM_CLAW);
   s.g.night.noted.fill(0);
   const third = note_take(s.g, s.lv, null, s.i);
-  assert.equal((third >> NOTE_B_ITEM) & 3, 0);
+  assert.equal((third >> NOTE_B_ITEM) & 7, 0);
   assert.equal(night_rec(s.g.night, ID, HAB_SLEEP) & REC_KEPT, REC_KEPT);
   assert.equal(s.g.hold.sample_n, 2);
 });
@@ -109,7 +109,7 @@ test('a full stack leaves the keepsake in the world and says so: nothing is give
   for (let k = 0; k < STACK; k++) hold_sample_put(s.g.hold, ITEM_WHISKER, 40 + k, 1000 + k);
   const b = note_take(s.g, s.lv, null, s.i);
   assert.equal(bit(b, NOTE_B_NO_ROOM), 1);
-  assert.equal((b >> NOTE_B_ITEM) & 3, 0);
+  assert.equal((b >> NOTE_B_ITEM) & 7, 0);
   assert.equal(s.g.hold.sample_n, STACK);
   assert.equal(night_rec(s.g.night, ID, HAB_CALM) & REC_KEPT, 0);
   assert.deepEqual(row_kinds(s.g), [BOOK_NEAR]);
@@ -119,7 +119,7 @@ test('a kind already in the satchel does not stop a new kind: there are 8 slots 
   const s = scene(6);
   assert.ok(SATCHEL > 3);
   hold_sample_put(s.g.hold, ITEM_TUFT, 40, 1);
-  assert.equal((note_take(s.g, s.lv, null, s.i) >> NOTE_B_ITEM) & 3, ITEM_WHISKER);
+  assert.equal((note_take(s.g, s.lv, null, s.i) >> NOTE_B_ITEM) & 7, ITEM_WHISKER);
 });
 
 test('a sleeper at dusk: mid gives her coat and no keepsake; near, the claw and the day\'s sleeper bit', () => {
@@ -130,7 +130,7 @@ test('a sleeper at dusk: mid gives her coat and no keepsake; near, the claw and 
   assert.equal(night_rec(mid.g.night, ID, HAB_SLEEP), GOT_COAT | REC_NOTED);
   const near = scene(6, 520, 1);
   const n = note_take(near.g, near.lv, null, near.i);
-  assert.equal((n >> NOTE_B_ITEM) & 3, ITEM_CLAW);
+  assert.equal((n >> NOTE_B_ITEM) & 7, ITEM_CLAW);
   assert.equal(night_rec(near.g.night, ID, HAB_SLEEP) & REC_KEPT, REC_KEPT);
 });
 
@@ -147,7 +147,7 @@ test('a stirred sleeper\'s near note leaves no keepsake and does not use up the 
   game_cr_ease_set(s.g, s.i, EASE_UP, 0);
   const b = note_take(s.g, s.lv, null, s.i);
   assert.equal(bit(b, NOTE_B_STIRRED), 1);
-  assert.equal((b >> NOTE_B_ITEM) & 3, 0);
+  assert.equal((b >> NOTE_B_ITEM) & 7, 0);
   assert.equal(s.g.hold.sample_n, 0);
   assert.equal(night_noted_has(s.g.night, ID, NOTED_SLEEPER + RANGE_NEAR), 0);
   assert.notEqual(note_take(s.g, s.lv, null, s.i), 0);   // and she may be noted again from near

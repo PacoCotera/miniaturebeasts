@@ -28,7 +28,8 @@ export const WORD_LOG_PRINTS = ['Prints in the grass. ', '.'];
 // Her page's rows of where she keeps, by the haunt's kind (data/diet.mjs HINT_*: none, reeds, water, tall grass, shade, lookout, her bed).
 export const WORD_HER_HAUNT = [
   '', 'at the reeds', 'at the water', 'in the tall grass', 'in the shade', 'on the lookout', 'her bed', 'at a fruit bush',
-  'where the dew is', 'at her flowers', 'asleep at her flowers', 'among the stones',
+  'where the dew is', 'at her flowers', 'asleep at her flowers', 'by her rocks', 'asleep at her rock', 'out among the rocks',
+  'in her grass', 'where her grass ends', 'asleep in her grass', 'among the stones',
 ];
 // The morning find's words (working words; editorial's table, release-b-words-morning-find): her prints by the camp, in the night. Her
 // way at first light reads as the plain print's words.

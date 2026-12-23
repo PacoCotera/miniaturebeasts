@@ -15,7 +15,7 @@ import { game_here } from '../state/game.mjs';
 import { game_cr_slide, game_cr_face } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { weather_rain, weather_in_bank } from '../state/weather.mjs';
-import { habit_start, habit_play, habit_at_spot } from './habit.mjs';
+import { habit_start, habit_play, habit_at_spot, habit_free } from './habit.mjs';
 import { settle_stays } from './settle.mjs';
 
 // Does a fog bank lie over the place she is in now.
@@ -58,17 +58,17 @@ function dig_taken(game, i, x, y) {
 
 function dig_due(game, level, i, rt, ready) {
   const place = game_here(game);
-  if (level.ground !== GROUND_ROCK || level.gap_face[i] === 0) return 0;
-  if (dig_free(game, i, ready) === 0 || habit_at_spot(game, i, rt) === 0) return 0;
-  const x = level.gap_x[i], y = level.gap_y[i];
+  if (level.ground !== GROUND_ROCK || level.dgap_face[i] === 0) return 0;
+  if (dig_free(game, i, ready) === 0 || habit_free(game, i) === 0 || habit_at_spot(game, i, rt) === 0) return 0;
+  const x = level.dgap_x[i], y = level.dgap_y[i];
   return cheb(place.cr_x[i], place.cr_y[i], x, y) <= 1 && dig_taken(game, i, x, y) === 0 ? 1 : 0;
 }
 
 // Starts her dig when it is due: she steps onto her spot, turns to her rocks and her tell begins. Returns 1 when it began.
 function dig_start(game, level, i, rt, ready) {
   if (dig_due(game, level, i, rt, ready) === 0) return 0;
-  game_cr_slide(game, i, level.gap_x[i], level.gap_y[i], level.gap_face[i]);
-  game_cr_face(game, i, level.gap_face[i]);
+  game_cr_slide(game, i, level.dgap_x[i], level.dgap_y[i], level.dgap_face[i]);
+  game_cr_face(game, i, level.dgap_face[i]);
   habit_start(game, level, i, HAB_DIG);
   return 1;
 }
@@ -79,7 +79,7 @@ function dig_start(game, level, i, rt, ready) {
 export function glow_tick(game, level, i, rt, ready) {
   const place = game_here(game);
   if (place.cr_hab[i] === HAB_NONE) {
-    if (glow_due(game, level, i, rt, ready) === 0) return dig_start(game, level, i, rt, ready);   // her second habit, if it is due
+    if (glow_due(game, level, i, rt, ready) === 0 || habit_free(game, i) === 0) return dig_start(game, level, i, rt, ready);   // her dig, if due
     habit_start(game, level, i, HAB_GLOW);
     return 1;
   }

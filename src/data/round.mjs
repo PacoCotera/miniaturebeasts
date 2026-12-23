@@ -13,6 +13,7 @@ export const ROUND_OVER = 128;      // her round is over for today: a fruit he p
 export const ROUND_EAT_T = 4;       // actions she stands eating at a bush
 export const ROUND_SET_MIN = 5;     // she sets out this much light into the part, plus a draw below ROUND_SET_SPAN
 export const ROUND_SET_SPAN = 36;
+export const ROUND_STOPS = 3;       // the stops of a round: morning, midday, afternoon (an Azkon's morning round makes all three)
 export const ROUND_PACE_EVERY = 2;  // she walks one tile every second action
 
 // The Tuikis's round (rules/round.mjs): three places of her own, one for each part of day, instead of the Untuva's stops. Her stones come
@@ -40,6 +41,9 @@ export const PLACE_OF_PART_RUPAR = [PLACE_DEN, PLACE_FRUIT, PLACE_SUN, PLACE_BAN
 export const FACE_ROWS = 3;
 export const BANK_RUN_MIN = 6;
 export const BANK_SITES_MAX = 3;
+// The open ways up of a place (store/level.mjs gaps_make): a gap of two columns through FACE_ROWS rock rows. A place holds at most this
+// many; the most any baked place has is one.
+export const GAP_SITES_MAX = 4;
 
 // The Peplos's day (rules/sites-peplos.mjs draws her places): her flowers (a flower of the place, by her own draw), her cup (the dew cup
 // nearest her flowers; where the place has none, her flowers: dew sits in a leaf there) and her roost (her flowers). The cup at dawn and in
@@ -48,3 +52,27 @@ export const PLACE_FLOWERS = 7;
 export const PLACE_DEW = 8;
 export const PLACE_ROOST = 9;
 export const PLACE_OF_PART_PEPLOS = [PLACE_DEW, PLACE_DEW, PLACE_FLOWERS, PLACE_FLOWERS, PLACE_ROOST, PLACE_ROOST, PLACE_ROOST];
+
+// The Azkon's day (rules/sites-azkon.mjs draws her places): a fruit bush at dawn and in the morning (the bush of her first stop,
+// round_bush in rules/round.mjs; in the morning she goes round the bushes near it), a rock outcrop by day, and a sheltered spot under rock
+// from dusk, where she sleeps curled. Where the place lacks one, the next stands in: the bush by an outcrop, the outcrop by the sheltered
+// spot, that by an outcrop (another outcrop than her day rock where the place has two: she walks from rock to rock), at last a quiet site.
+export const PLACE_AZKON_FRUIT = 10;
+export const PLACE_AZKON_ROCK = 11;
+export const PLACE_AZKON_SHELTER = 12;
+export const PLACE_OF_PART_AZKON = [
+  PLACE_AZKON_FRUIT, PLACE_AZKON_FRUIT, PLACE_AZKON_ROCK, PLACE_AZKON_ROCK, PLACE_AZKON_SHELTER, PLACE_AZKON_SHELTER, PLACE_AZKON_SHELTER,
+];
+
+// The Wickle's day (rules/sites-wickle.mjs draws her places): her grass (a tall-grass tile of the place by her own draw), her cup (the dew
+// cup nearest her grass; where the place has none, her grass: she drinks the dew there) and her edge (a clear tile beside her grass). The
+// cup at dawn and in the morning, the grass at midday, in the afternoon, at last light and at night, the edge at dusk.
+// The decals of the tile set that are the tall grass clumps, 15 x 19 px (sprites 140 and 141, the first of the plant run PLANT_CLUMP): her
+// grass is one of them where the place has one.
+export const WICKLE_CLUMP_SPRITES = [140, 141];
+export const PLACE_GRASS = 13;
+export const PLACE_GRASS_CUP = 14;
+export const PLACE_GRASS_EDGE = 15;
+export const PLACE_OF_PART_WICKLE = [
+  PLACE_GRASS_CUP, PLACE_GRASS_CUP, PLACE_GRASS, PLACE_GRASS, PLACE_GRASS_EDGE, PLACE_GRASS, PLACE_GRASS,
+];

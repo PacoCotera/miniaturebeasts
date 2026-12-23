@@ -489,7 +489,7 @@ const STEPS = [
   [48, migrate_47_to_48],   // the tables by creature id hold every id of the realm's list; a met list's repeats are dropped
   [49, (rec) => { rec.format = 49; }],   // the met list may hold a creature of another kind than the Loika
   [50, migrate_49_to_50],   // the one land's slot and turn seen are the list of open lands: one row, the land in play
-  ...[51, 52].map((format) => [format, (rec) => { rec.format = format; }]),   // 51: the Meadows' slot everywhere; 52: nothing dug
+  ...[51, 52, 53].map((format) => [format, (rec) => { rec.format = format; }]),   // 51: all Meadows; 52: nothing dug; 53: none settled
 ];
 
 export function migrate_up(format, rec, old) {

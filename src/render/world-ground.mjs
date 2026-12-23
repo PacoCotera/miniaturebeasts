@@ -1,27 +1,47 @@
 // The ground of the world view as the walk shows it: the place's tiles and decals in the clock's light, the veil's dither over what is not
 // seen. The walk (world.mjs) draws everything else on it; the watch view lies on it alone. Our own blitter, no LVGL call.
 import { ground_draw } from './ground.mjs';
-import { veil_apply } from './veil.mjs';
+import { veil_apply, veil_pixel } from './veil.mjs';
 import { wl_new, wl_set } from './weather.mjs';
+import { wayups_draw } from './wayup.mjs';
 import { dither } from './cargo.mjs';
 import { rect } from './blit.mjs';
 import { BAR_H, VIEW_W, VIEW_H } from '../data/walk.mjs';
+import { WICKLE_CLUMP_SPRITES } from '../data/round.mjs';
 
 // The weather's record for this frame: made when the scene first needs it, set from the game and the clock's level.
 export function weather_light(sc) {
   if (sc.wl === undefined) sc.wl = wl_new(sc.light.tables);
-  wl_set(sc.wl, sc.game, sc.light.level);
+  wl_set(sc.wl, sc.game, sc.light.level, sc.wart);
   return sc.wl;
 }
 
-// sc as in world_draw (render/world.mjs).
+// What the ground takes this frame: the storm's tables when the whole place is under it, else the clock's; wl the weather's soft edges when
+// this frame has any (the band's or the fog's), else null; cam_x the port's left edge (what veil_pixel reads it with); wob scratch.
+export function ground_tint(sc, port) {
+  const wl = weather_light(sc), storm = wl.overcast !== 0;
+  return {
+    lut: storm ? wl.storm : sc.light.ground, dark: storm ? wl.veil_storm : sc.light.veil, dots: storm ? 1 : sc.light.dots,
+    wl: wl.band !== 0 || wl.fog_on !== 0 ? wl : null, cam_x: port.x, wob: 0,
+  };
+}
+
+// The ink a prop is drawn with: `lut` (its tile's table), but a tall grass clump (data/round.mjs WICKLE_CLUMP_SPRITES) takes the light of
+// the ground it stands on, each pixel by the ground's own dots (veil_pixel), the storm band's edge included: a tile's table whole would
+// lie flat grey on a ground the band only dots.
+export function clump_ink(sc, port, kind, lut) {
+  if (!WICKLE_CLUMP_SPRITES.includes(kind)) return { lut, cut: null, light: null };
+  const look = ground_tint(sc, port);
+  return { lut: null, cut: null, light: (x, y, colour) => veil_pixel(sc.veil, look, x + port.x, y + port.y, colour) };
+}
+
+// The ground is the tiles and decals, then the open ways up (so the veil and the light take them as they take the wall), then the veil.
+// sc is the scene, as in world_draw (render/world.mjs).
 export function world_ground_draw(port, world, set, sc) {
-  const light = sc.light;
-  const wl = weather_light(sc);
-  const soft = wl.band !== 0 || wl.fog_on !== 0 ? wl : null;
+  const tint = ground_tint(sc, port);
   ground_draw(port, world.place, sc.lv, set);
-  if (wl.overcast !== 0) veil_apply(port, world, sc.veil, { lut: wl.storm, dark: wl.veil_storm, dots: 1 }, { at_x: 0, at_y: 0, wl: soft });
-  else veil_apply(port, world, sc.veil, { lut: light.ground, dark: light.veil, dots: light.dots }, { at_x: 0, at_y: 0, wl: soft });
+  wayups_draw(port, sc.lv, sc, weather_light(sc));
+  veil_apply(port, world, sc.veil, tint, { at_x: 0, at_y: 0, wl: tint.wl });
 }
 
 // The watch view's land is the place behind her, not a map to read: the view's panel colour (NIGHT) laid over the ground through a dither,

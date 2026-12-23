@@ -17,7 +17,7 @@ import {
   CREATURE_ENTRY_TUIKIS_EMBER, CREATURE_EMBER_FRAMES, CREATURE_ENTRY_PEPLOS, CREATURE_PEPLOS_FRAMES, CREATURE_ENTRY_PEPLOS_MINI,
   CREATURE_ENTRY_PEPLOS_BOB, CREATURE_PEPLOS_BOB_FRAMES, CREATURE_ENTRY_PEPLOS_SETTLED, CREATURE_PEPLOS_SETTLED_FRAMES,
   CREATURE_ENTRY_PEPLOS_CURL, CREATURE_ENTRY_PEPLOS_DRINK, CREATURE_ENTRY_PEPLOS_SHADOW, CREATURE_PEPLOS_SHADOW_W, CREATURE_PEPLOS_SHADOW_H,
-  CREATURE_ENTRY_UNTUVA_SNIFF, CREATURE_SNIFF_FRAMES,
+  CREATURE_ENTRY_UNTUVA_SNIFF, CREATURE_SNIFF_FRAMES, CREATURE_ENTRY_RUPAR_SLAT, CREATURE_SLAT_FRAMES,
 } from '../data/creatures.mjs';
 import {
   CREATURE_ENTRY_WICKLE, CREATURE_WICKLE_FRAMES, CREATURE_ENTRY_WICKLE_MINI, CREATURE_ENTRY_WICKLE_GAZE, CREATURE_WICKLE_GAZE_FRAMES,
@@ -159,6 +159,7 @@ function pictures_all(pack) {
     azkon_planted: pictures_of(pack, CREATURE_ENTRY_AZKON_PLANTED, CREATURE_PLANTED_FRAMES, CREATURE_SIZE),
     rupar_ground: pictures_of(pack, CREATURE_ENTRY_RUPAR_GROUND, CREATURE_GROUND_FRAMES, CREATURE_SIZE),
     rupar_dig: pictures_of(pack, CREATURE_ENTRY_RUPAR_DIG, CREATURE_DIG_FRAMES, CREATURE_SIZE),
+    rupar_slat: pictures_of(pack, CREATURE_ENTRY_RUPAR_SLAT, CREATURE_SLAT_FRAMES, CREATURE_SIZE),
     tuikis_ember: pictures_of(pack, CREATURE_ENTRY_TUIKIS_EMBER, CREATURE_EMBER_FRAMES, CREATURE_SIZE),
     untuva_eat: pictures_of(pack, CREATURE_ENTRY_UNTUVA_EAT, CREATURE_EAT_FRAMES, CREATURE_SIZE),
     untuva_curl: pictures_of(pack, CREATURE_ENTRY_UNTUVA_CURL, CREATURE_CURL_FRAMES, CREATURE_SIZE),
@@ -196,8 +197,8 @@ function ember_pairs(art) {
 // art.eat her four eat frames, art.alert her two alert frames, art.shake her four shake frames, art.flee her four flee frames,
 // art.tuikis_flee the Tuikis's four flee frames, art.untuva_flinch the Untuva's flinch frame and then her sniff frame,
 // art.azkon_planted the Azkon's two planted frames, art.rupar_ground her four go-to-ground pictures,
-// art.rupar_dig her three soils of a dig, art.tuikis_dig the Tuikis's { grit (three), head (her head-in picture), back and front
-// (the rocks) },
+// art.rupar_dig her three soils of a dig, art.rupar_slat her two slat pictures lying in the sun, art.tuikis_dig the Tuikis's { grit (three),
+// head (her head-in picture), back and front (the rocks) },
 // art.ember_idle a list by art.frames of her tail ember (null but for her four idle
 // frames) and art.ember_curl one for each of art.tuikis_curl (render/ember.mjs; the signed set's four pictures, paired with her frames),
 // art.saddled her saddled idle and step, art.saddled_curl her saddled curled frames; art.beats her 17 idle-beat pictures

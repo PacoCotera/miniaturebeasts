@@ -181,6 +181,12 @@ export const FLEE_PACE = 2;           // tiles of flight in one action, at most
 export const DIVE_RANGE = 7;
 export const NO_HOLE = 0;   // a diver's hole (cr_fid) when it has none: no hole stands on the corner of a place's ring
 export const DIVE_PACE = 2;
+// The Wickle startled goes to the nearest tall grass within GRASS_RANGE tiles (walking distance), DIVE_PACE tiles an action, and
+// stands there
+// (rules/sites-wickle.mjs); with none near she runs her own two tiles.
+export const GRASS_RANGE = 5;
+// Added to the grass tile in cr_fid, so a diver's hole and her grass are told apart (a tile is under 4096).
+export const GRASS_FLAG = 8192;
 export const HIDE_T = 4;
 export const HIDE_T_RAIN = 6;
 // A Rupar goes down a hole of her own and stays under longer: DIG_HIDE_T actions, DIG_HIDE_T_RAIN while it rains; she does not come up
@@ -325,7 +331,11 @@ export const CREATURE_DIG_FRAMES = 3;
 // that she sets out for fruit (render/wild-motion.mjs).
 export const CREATURE_ENTRY_UNTUVA_SNIFF = 178;
 export const CREATURE_SNIFF_FRAMES = 1;
-export const CREATURE_ENTRIES = 222;
+// Her two slat pictures, after those (signed: slots pixel/rupar-game/slat-1 and slat-2): she lies flat in the sun at midday, her slats
+// tipping, and then held (rules/sun.mjs, render/wild-motion.mjs).
+export const CREATURE_ENTRY_RUPAR_SLAT = 216;
+export const CREATURE_SLAT_FRAMES = 2;
+export const CREATURE_ENTRIES = 224;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops

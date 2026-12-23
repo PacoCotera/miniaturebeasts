@@ -4,14 +4,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ACT_UP, ACT_DOWN } from '../data/codes.mjs';
 import {
-  ROW_NEXT, ROW_PROBE, ROW_CASE, ROW_RIDING, ROW_LOG, ROW_WORLD, ROW_HER, ROW_WAIT, MENU_WAIT_NONE, MENU_WAIT_PLAIN,
+  ROW_NEXT, ROW_PROBE, ROW_CASE, ROW_RIDING, ROW_LOG, ROW_HER, ROW_WAIT, MENU_WAIT_NONE, MENU_WAIT_PLAIN,
 } from '../data/end.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
-import { WORD_NEW_WORLD, WORD_NEW_WORLD_KEEP, WORD_WAIT_ONE } from '../data/end-words.mjs';
+import { WORD_WAIT_ONE } from '../data/end-words.mjs';
 import { game_new, game_set_phase } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
 import {
-  menu_build, menu_open, menu_close, menu_is_open, menu_key, menu_back, menu_her, menu_arm, menu_armed, menu_ok, menu_show, menu_hide,
+  menu_build, menu_open, menu_close, menu_is_open, menu_key, menu_back, menu_her, menu_ok, menu_show, menu_hide,
   menu_far, menu_wait_set,
 } from './menu.mjs';
 import { screens_fixture, said_since } from './screens-fixture.mjs';
@@ -43,13 +43,13 @@ test('the choice goes round: up from the first row is the last, down from the la
   assert.equal(menu_key(0, true), rows[0]);
 });
 
-test('the sealed screen offers Next expedition, the Probe, the Case, Riding while no mibi is held, the Log and New world', () => {
+test('the sealed screen offers Next expedition, the Probe, the Case, Riding while no mibi is held and the Log', () => {
   const game = game_new();
   menu_open(game, 1, -1, MENU_WAIT_NONE);
-  assert.deepEqual(rows_now(), [ROW_NEXT, ROW_PROBE, ROW_CASE, ROW_RIDING, ROW_LOG, ROW_WORLD]);
+  assert.deepEqual(rows_now(), [ROW_NEXT, ROW_PROBE, ROW_CASE, ROW_RIDING, ROW_LOG]);
   game.dock.mibi_n = 1;
   menu_open(game, 1, -1, MENU_WAIT_NONE);
-  assert.deepEqual(rows_now(), [ROW_NEXT, ROW_PROBE, ROW_CASE, ROW_LOG, ROW_WORLD]);
+  assert.deepEqual(rows_now(), [ROW_NEXT, ROW_PROBE, ROW_CASE, ROW_LOG]);
 });
 
 test('a Loika met in sight puts her page first, and the menu remembers whose', () => {
@@ -58,17 +58,6 @@ test('a Loika met in sight puts her page first, and the menu remembers whose', (
   menu_open(game, 0, 3, MENU_WAIT_NONE);
   assert.equal(rows_now()[0], ROW_HER);
   assert.equal(menu_her(), 3);
-});
-
-test('New world asks twice: its words change once armed, and the arm is the caller’s to clear', () => {
-  menu_open(game_new(), 1, -1, MENU_WAIT_NONE);
-  while (menu_key(0, true) !== ROW_WORLD) menu_key(ACT_DOWN, false);
-  assert.equal(menu_ok(), WORD_NEW_WORLD);
-  assert.equal(menu_armed(), 0);
-  menu_arm(1);
-  assert.equal(menu_ok(), WORD_NEW_WORLD_KEEP);
-  menu_open(game_new(), 1, -1, MENU_WAIT_NONE);
-  assert.equal(menu_armed(), 0, 'a menu opened again is not armed');
 });
 
 test('the menu closes, comes back as it was left, and hides', () => {
@@ -91,7 +80,7 @@ test('the box says its rows in the field and large on the sealed screen', () => 
   menu_open(game, 1, -1, MENU_WAIT_NONE);
   from = log.length;
   menu_show(false, icons);
-  assert.ok(said_since(log, from).some((words) => words.includes('New world')));
+  assert.ok(said_since(log, from).some((words) => words.includes('Log')));
 });
 
 test('the Wait row says "Wait", or the part of day a rest at camp runs to; ✓ on it says one action; docked it is dimmed', () => {

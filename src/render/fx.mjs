@@ -379,16 +379,14 @@ function wild_at(fx, slot, now, motion) {
 
 // A wild one's picture and place now: { x, y } the tile's corner in place pixels (sliding), step the half of the slide she is in (0 or 1)
 // or -1 when she is not stepping, beat her own beat (0 or 1: her bob's pixel, and the frame of her curled picture), dy the pixel her
-// state bobs her (the beat, or 0) and dx the pixel her shake jiggles her. Whether the bob stops for a step frame is the draw's: a kind
-// with none bobs while she slides.
+// state bobs her (the beat, or 0) and dx the pixel her shake jiggles her. The draw decides if the bob stops for a step frame (none: bobs).
 // A plain Loika is drawn from her game frames (game 1): at the place of her frame in her row (her idle's four, then her walk's six), curl
-// the frame of her sleep, eat, alert and shake the frame of what she does (wild-motion.mjs; -1 if not), and bob 1 while dy is the bob's
-// pixel (her frames take its place; the idle beat's sink stays).
+// the frame of her sleep, eat, alert and shake the frame of what she does (wild-motion.mjs; -1 if not), bob 1 while dy is the bob's pixel.
 export const wild = {
-  x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0,
+  x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0, slat: -1,
   eat: -1, eat_at: 0, alert: -1, shake: -1, flee: -1, flinch: -1, flinch_at: -1, planted: -1, watch_at: -1, watch_off: -1,
-  rest: 0, motion: 1, dig: -1, tdig: -1, drink: -1, settled: -1, shadow: 0, lean: 0, up: 0, ghost: 0, side: 0, kept: 0,
-  sniff: -1, sniff_at: -1, slot: -1,
+  rest: 0, asleep: 0, motion: 1, dig: -1, tdig: -1, drink: -1, settled: -1, bounce: -1, shadow: 0, lean: 0, up: 0, ghost: 0, side: 0,
+  kept: 0, sniff: -1, sniff_at: -1, slot: -1,
 };
 
 // Where and how creature i is drawn now: her slide, her step, her bob or jiggle, then her idle beat's own (the shift, the step picture, the
@@ -425,7 +423,7 @@ export function wild_pose(fx, game, i, now, motion) {
   pose.pic = fx.beat_pic[i];
   if (pose.pic >= 0) { pose.dy = 0; pose.bob = 0; }
   else if (fx.beat_dip[i] > 0) { pose.dy = fx.beat_dip[i]; pose.bob = 0; }
-  pose.game = game_pictures(fx, game, i);
+  pose.game = game_pictures(fx, game, i); pose.asleep = (fx.curled >> i) & 1;   // asleep at her bed (main-fx.mjs sets curled)
   if (pose.game === 1 && pose.bob === 1) pose.dy = 0;   // her idle frames move her, not a pixel of bob
   pose.curl = pose.game === 1 ? pose.frame : pose.beat;
   eat_clock(pose, fx, game, i, now);
