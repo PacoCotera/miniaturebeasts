@@ -518,6 +518,7 @@ static int call_plan(const fb_t *b0, const void *self, int w, int x, int feet, u
 }
 /* no way open to the feature now: the host says so under the ring */
 static void call_fail(void) { g_call.on = 0; wire_emit("{\"t\":\"callfail\"}"); }
+static void fb_gone(const char *id) { char wb[160]; if (call_mine(id)) g_call.on = 0; snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%.24s\",\"on\":0,\"gone\":1}", id); wire_emit(wb); }   /* she is no longer in the room the face draws (it starts anew, or she left it): the host drops her from its list of those at a feature and from the call */
 static int mv_call(mv_t *m) {
   fb_t t; int sx, sf;
   if (m->lv != 0 || !call_plan(&m->fb, m, m->fw, m->x, m->feet, mr(m), g_call.spot, &t, &sx, &sf)) { call_fail(); return 0; }
@@ -1007,7 +1008,6 @@ static wk_t *still_of(const ent_t *e) { if (!FEAT || e->sleeper || !e->hasfig) r
 static int still_doing(const ent_t *e) { const wk_t *wk = still_of(e); return wk && fb_doing(&wk->fb, wk->x + wk->w / 2, wk->feet, !wk->walking); }
 static int still_wading(const ent_t *e) { const wk_t *wk = still_of(e); return still_doing(e) && wk->fb.mode == 0 && room_in_water(wk->x + wk->w / 2, wk->feet); }   /* standing in the water: her feet point inside the water outline */
 /* the host hears when she begins a behaviour (with the feature's kind and the behaviour's index) and when she leaves it: the foot line and her page (a face message, as the focus is) */
-static void fb_gone(const char *id) { char wb[96]; if (call_mine(id)) g_call.on = 0; snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":0,\"gone\":1}", id); wire_emit(wb); }   /* she is no longer in the room the face draws (it starts anew, or she left it): the host drops her from its list of those at a feature and from the call */
 static void fb_tell(const char *id, fb_t *b, int on) { char wb[160]; b->wsent = on; int kd = b->pool > 0 && b->pool <= g_nstand ? g_stand[b->pool - 1][3] : -1;
   if (on) snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":1,\"kind\":\"%s\",\"idx\":%d}", id, room_kind_name(kd), b->bi); else snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":0}", id);
   wire_emit(wb); }
