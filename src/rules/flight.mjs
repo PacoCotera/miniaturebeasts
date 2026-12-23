@@ -12,6 +12,8 @@ import { cheb } from './cheb.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { dive_start } from './dive.mjs';
+import { sight_on_screen } from './sight.mjs';
+import { camera_shown_has } from './camera.mjs';
 
 // The creature faces him.
 export function face_him(game, i) {
@@ -92,7 +94,7 @@ for (let dy = -FLUTTER_OFF_MAX; dy <= FLUTTER_OFF_MAX; dy++) {
 }
 
 // A Peplos's flutter off at the last beat of her dew: her own flight of two or three tiles to a free tile of her place that is further from
-// him, in his view, on her flight pictures (the picture's rule, render/wild-motion.mjs). It is no flight from him: she keeps her state, it
+// him, on his screen, on her flight pictures (the picture's rule, render/wild-motion.mjs). It is no flight from him: she keeps her state, it
 // stirs no ease and she does not stop to watch; the habit's end puts her idle. No free tile: she stays and it is no fault.
 export function flutter_off(game, level, i) {
   const place = game_here(game);
@@ -102,7 +104,7 @@ export function flutter_off(game, level, i) {
   let to = null;
   for (const [dx, dy] of FLUTTER_OFFSETS) {
     const key = away_key(x0 + dx, y0 + dy, game.x, game.y);
-    const in_view = Math.abs(x0 + dx - game.x) <= WINDOW_X && Math.abs(y0 + dy - game.y) <= WINDOW_Y;
+    const in_view = sight_on_screen(game, x0 + dx, y0 + dy) === 1 && camera_shown_has(game, x0 + dx, y0 + dy) === 1;
     if (key > best && in_view && cr_can_stand(game, level, i, x0 + dx, y0 + dy) === 1) { best = key; to = [dx, dy]; }
   }
   if (to !== null) game_cr_slide(game, i, x0 + to[0], y0 + to[1], Math.sign(to[0]));
