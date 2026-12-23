@@ -97,7 +97,10 @@ export function bank_due(game, level, i, afternoon, raining) {
   if (bank_ready(game, i, afternoon, raining) === 0 || at_bank_foot(game, level, i, SITE) === 0) return 0;
   if (lower_at_foot(game, level, i) === 1) return 0;
   const open = dug_at(game.dug, DUG_WAY, game.cell, SITE.x[0], SITE.y[0]) >= 0;
-  return open || dug_at(game.dug, DUG_DONE, game.cell, SITE.x[0], SITE.y[0]) >= 0 ? 0 : 1;
+  if (open || dug_at(game.dug, DUG_DONE, game.cell, SITE.x[0], SITE.y[0]) >= 0) return 0;
+  level.bank_x = SITE.x[0];   // the page shows the ramp grow here (render/dig.mjs)
+  level.bank_y = SITE.y[0];
+  return 1;
 }
 
 // A beat of her habit: the third opens the way, if she still stands at the foot of her bank.

@@ -1,6 +1,7 @@
 // What a Rupar's bank habit shows (the page's clock): her tell (her eat frame 1, no soil) and her eat frames 1, 2 and 1 with the three
 // soils over them (DIG_EAT, art.rupar_dig),
-// and the way she dug, a ground piece (art.dug_way) laid over the plain face once her last dig has shown. Each dig is one action of hers
+// and the way she dug, a ground piece (art.dug_way) laid over the plain face: it grows from its foot, a third at her first dig, two
+// thirds at her second (render/dig-ramp.mjs), and stands whole once her last dig has shown. A flight before the third takes it away. Each dig is one action of hers
 // and shows for WILD_DIG_MS at least, whatever the actions: a stage that came sooner waits for the one before, and her last stays its time
 // after she has stood up. Only one Rupar digs in a place at a time, so one set of clock values serves; the rules know nothing of it.
 import { TILE, APRON, PAWN_SIZE, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
@@ -11,6 +12,7 @@ import { WILD_DIG_MS } from '../data/effects.mjs';
 import { game_here } from '../state/game.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 import { wl_sprite_table } from './weather.mjs';
+import { ramp_pic, RAMP_WHOLE } from './dig-ramp.mjs';
 
 const IDLE = 0;   // ST_IDLE of data/creatures.mjs
 export const DIG_EAT = [1, 1, 2, 1];   // her eat frame for the tell (stage 0) and each of the three digs (stages 1 to 3)
@@ -21,12 +23,16 @@ const WAY_PULL = 12;                // the pixels whoever is on the cut's rock r
 // The digger on show, in the clock's numbers: her creature number (-1 for none) and the last stage the rules showed (0 to 3) in `show`;
 // when
 // (ms) her digs began and the place and tile she dug on (the cell, then the row and the column) in `clock`.
-const show = new Int8Array([-1, 0]);
-const clock = new Int32Array(2);
+// SHOWN is the stage on show now (0 to 3) and SITE_X, SITE_Y the bank she digs (left column, lip row).
+const show = new Int8Array([-1, 0, 0]);
+const clock = new Int32Array(4);
 const WHO = 0;
 const WANT = 1;
+const SHOWN = 2;
 const BEGAN = 0;
 const AT = 1;
+const SITE_X = 2;
+const SITE_Y = 3;
 
 function dig_begin(game, i, now) {
   const pl = game_here(game);
@@ -34,6 +40,9 @@ function dig_begin(game, i, now) {
   show[WANT] = 0;
   clock[BEGAN] = now;
   clock[AT] = (game.cell * PLACE_MAX_H + pl.cr_y[i]) * PLACE_MAX_W + pl.cr_x[i];
+  const lv = game.world !== null && game.slot >= 0 ? game.world.lv[game.slot] : null;
+  clock[SITE_X] = lv ? lv.bank_x : -1;
+  clock[SITE_Y] = lv ? lv.bank_y : -1;
 }
 
 const leave = () => { show[WHO] = -1; return -1; };
@@ -78,7 +87,9 @@ export function dig_frame(game, i, motion, now) {
   const digging = banking(pl, i);
   if (track(game, i, digging, now) === 0) return show[WHO] === i ? leave() : -1;
   if (digging === 1) show[WANT] = stage_of(pl, i);
-  return shown(digging, motion, now);
+  const stage = shown(digging, motion, now);
+  show[SHOWN] = stage;
+  return stage;
 }
 
 // 1 while a dig is on show or waiting to (the page keeps drawing).
@@ -167,17 +178,38 @@ function rain_table(storm) {
 
 // The ways dug in this place that `seen` says are in sight, each a ground piece over its face: the cut's left column less WAY_DX, the first
 // rock row down, through the light of the ground at the cut. Under every sprite.
+// A way is shown whole, but while her digs show at its bank it is the stage she has dug to: 0 nothing, 1 and 2 the foot's third and two
+// thirds (RAMP_WHOLE: all). Nobody digs there when the page shows none.
+function ramp_stage(left, lip) {
+  return show[WHO] >= 0 && clock[SITE_X] === left && clock[SITE_Y] === lip ? show[SHOWN] : RAMP_WHOLE;
+}
+
+function ramp_put(port, art, sc, seen, piece, at) {
+  const stage = ramp_stage(at.x, at.y);
+  if (stage <= 0 || (seen(sc, at.x + APRON, at.y + 1 + APRON) === 0 && seen(sc, at.x + APRON, at.y + FACE_ROWS + APRON) === 0)) return;
+  const taken = wl_sprite_table(sc.wl, at.x + APRON, at.y + 1 + APRON, port.x, cut_table(art, piece, sc.light));
+  const lut = taken === sc.wl.storm ? rain_table(taken) : taken;
+  port_blit(port, (at.x + APRON) * TILE + WAY_DX, (at.y + 1 + APRON) * TILE, ramp_pic(piece, art.palette, stage), lut);
+}
+
+const SPOT = { x: 0, y: 0 };
+const spot_of = (x, y) => { SPOT.x = x; SPOT.y = y; return SPOT; };
+
+// The ways dug in this place that `seen` says are in sight, each a ground piece over its face: the cut's left column less WAY_DX, the first
+// rock row down, through the light of the ground at the cut. Under every sprite. The bank a Rupar is digging now is one too, once her
+// first dig has shown, though the list has not got it before her third.
 export function ways_draw(port, art, sc, seen) {
   const dug = sc.game.dug;
   const piece = sc.pieces_art === null || sc.pieces_art === undefined ? undefined : sc.pieces_art.dug_way;
   if (piece === undefined) return;
+  if (show[WHO] >= 0 && Math.floor(clock[AT] / CELL_TILES) !== sc.game.cell) show[WHO] = -1;   // she dug in another place
+  let digging = show[WHO] >= 0 ? 1 : 0;
   for (let i = 0; i < dug.count; i++) {
     if (dug.kind[i] !== DUG_WAY || dug.cell[i] !== sc.game.cell) continue;
-    if (seen(sc, dug.x[i] + APRON, dug.y[i] + 1 + APRON) === 0 && seen(sc, dug.x[i] + APRON, dug.y[i] + FACE_ROWS + APRON) === 0) continue;
-    const taken = wl_sprite_table(sc.wl, dug.x[i] + APRON, dug.y[i] + 1 + APRON, port.x, cut_table(art, piece, sc.light));
-    const lut = taken === sc.wl.storm ? rain_table(taken) : taken;
-    port_blit(port, (dug.x[i] + APRON) * TILE + WAY_DX, (dug.y[i] + 1 + APRON) * TILE, piece, lut);
+    if (dug.x[i] === clock[SITE_X] && dug.y[i] === clock[SITE_Y]) digging = 0;
+    ramp_put(port, art, sc, seen, piece, spot_of(dug.x[i], dug.y[i]));
   }
+  if (digging === 1 && clock[SITE_X] >= 0) ramp_put(port, art, sc, seen, piece, spot_of(clock[SITE_X], clock[SITE_Y]));
 }
 
 // How far, in pixels, whoever is drawn at picture pixel (px, py) (a tile's corner) is moved sideways: on the cut's three rock rows toward
