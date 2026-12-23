@@ -242,6 +242,11 @@ export function round_places_stand(game, level, id, self, which) {
   FREE_CTX.game = game;
   FREE_CTX.lv = level;
   FREE_CTX.self = self;
+  return place_stand(level, which);
+}
+
+// The stand for PLACE_AT, drawn for `which`: beside the cup for the Wickle's cup, else the place's own tile when free, else the nearest.
+function place_stand(level, which) {
   const beside = which === PLACE_GRASS_CUP ? cup_beside(level) : -1;
   if (beside >= 0) return beside;
   return haunts_stand(PLACE_AT, 0, azkon_place(which) === 0 && which >= PLACE_FLOWERS ? peplos_stand_free : stand_haunt_free, FREE_CTX);
