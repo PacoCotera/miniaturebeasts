@@ -70,6 +70,7 @@ test("an old save loads: no care, no samples, nothing changed", () => {
 test("every kind switched on has its pose picture placed in the masters", () => {
   const index = JSON.parse(readFileSync(path.resolve(here, "../../ui/assets/masters/index.json"), "utf8")).masters;
   for (const [sp, k] of Object.entries(C.SPEC.kinds)) assert.ok(index[`mibi-adult-${sp}-${k.pose}-304x312`], `${sp} ${k.pose}`);
+  for (const sp of ["S17", "S20"]) assert.ok(index[`mibi-juvenile-${sp}-${C.SPEC.kinds[sp].pose}-304x312`], `${sp} young`);
 });
 test("her page and the close view read the moment", () => {
   const st = world(), m = st.mibis[0], on = C.offer(st, m, { room: REEDS, feat: "pool", now: LATER });

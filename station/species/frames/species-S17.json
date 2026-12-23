@@ -6,7 +6,7 @@
   "name": "Wickle",
   "plural": "Wickle",
   "order": 17,
-  "summary": "A tall teardrop of fur standing upright on two tiny feet, a cream face, one plume rising from the top and curling forward to a glowing tip (the plume is its tail, rooted on the crown); no arms.",
+  "summary": "A tall teardrop of fur standing upright on two tiny feet, a cream face, one plume rising from the top and curling forward to a glowing tip (the plume is its tail, rooted on the crown); two small paws at her sides.",
   "draft": true,
   "borrows": [
    "anatomy.tail-curl-presence",
@@ -25,7 +25,7 @@
   "habitat": "Reeds",
   "gate": null,
   "diet": "dew",
-  "ability": "glows to light the way in fog",
+  "ability": "hides you both in long grass",
   "character": "calm, a little dreamy",
   "clanName": "Pyrsaga",
   "clanNumber": 17,
