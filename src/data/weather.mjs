@@ -107,9 +107,16 @@ export const WEATHER_ENTRY_FOG_NIGHT = 12;
 export const WEATHER_ENTRY_STORM_DUSK = 13;
 export const WEATHER_ENTRIES = 14;
 
-// Art's signed steps of 2026-12-23 for the storm at dusk, each a flat list of (number, the number it takes): the deep sea's five on
-// art's whole table (weatherart_load), and the sea out of his sight under the storm by day and at dusk (set on the veil's table once
-// it is made, as the wall's are, render/weather.mjs). The day's own steps are store/light.mjs's.
-export const STORM_DUSK_SEA = [122, 151, 112, 148, 108, 150, 134, 188, 144, 210];
-export const STORM_DAY_SEA_OUT = [122, 151, 112, 148, 108, 150, 134, 152, 144, 188];
-export const STORM_DUSK_SEA_OUT = [122, 148, 112, 158, 108, 249, 134, 151, 144, 152];
+// Art's signed steps of 2026-12-23 for the storm at dusk, each a flat list of (number, the number it takes): the deep sea's five and the
+// pale meadow's three on art's whole table (weatherart_load), and the answers of the veil out of his sight under the storm by day and at
+// dusk (the water's, and by day the moss's too; set on the veil's table once it is made, as the wall's are, render/weather.mjs).
+// The day's own steps are in store/light.mjs.
+export const STORM_DUSK_STEPS = [
+  122, 151, 112, 148, 108, 150, 134, 188, 144, 210,
+  227, 174, 217, 169, 240, 193,
+];
+export const STORM_DAY_OUT = [
+  122, 151, 112, 148, 108, 150, 134, 152, 144, 188,
+  125, 171, 123, 171, 120, 171, 118, 171, 115, 171, 126, 55, 130, 55, 131, 55, 133, 55,
+];
+export const STORM_DUSK_OUT = [122, 148, 112, 158, 108, 249, 134, 151, 144, 152];
