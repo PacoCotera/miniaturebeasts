@@ -405,6 +405,13 @@ function ring_nth(centre, ring, free, ctx, nth) {
   return -1;
 }
 
+// The tile east of (cx, cy) that `free` takes, else the one west of it, as y * TILE_KEY + x, or -1 when neither: a creature drawn from the
+// side stands there to face (cx, cy).
+export function haunts_side(cx, cy, free, ctx) {
+  for (let dx = 1; dx >= -1; dx -= 2) if (free(ctx, cx + dx, cy)) return cy * TILE_KEY + cx + dx;
+  return -1;
+}
+
 // The tile (y * TILE_KEY + x) `free` takes within STAND_RING tiles of (cx, cy), the nearest ring that has one first, not (cx, cy): the
 // first of that ring, or with `pick` the `pick`th of its free tiles (round again to the first when the ring has fewer); -1 when none.
 export function haunts_beside(cx, cy, free, ctx, pick = 0) {

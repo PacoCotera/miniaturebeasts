@@ -63,7 +63,9 @@ export const PIECES_ENTRY_DUG_WAY = 32;
 // The open way up in a wall: 143 x 189 as the dug way is (its left 24 px left of the gap's left column), by day and at night.
 export const PIECES_ENTRY_WAY_UP = 33;
 export const PIECES_ENTRY_WAY_UP_NIGHT = 34;
-export const PIECES_ENTRIES = 35;
+// The grass clump drawn over a Wickle who keeps still in tall grass: 24 x 12, in the land's two grass colours (render/pieces.mjs).
+export const PIECES_ENTRY_GRASS_CLUMP = 35;
+export const PIECES_ENTRIES = 36;
 
 // The open way up's own steps by light (pairs: the day picture's palette number, the number it takes before the light's table is laid over
 // the ground), art's signed list of 2026-12-22: the afternoon's and the dusk's greys, and in rain the wet earth of
