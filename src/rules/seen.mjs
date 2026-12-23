@@ -6,7 +6,7 @@ import { cheb } from './cheb.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { level_walks } from '../state/level.mjs';
 import {
-  PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, WALK_D2_HIGH, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT,
+  PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, WALK_D2_HIGH, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT, T_ROCK,
 } from '../data/walk.mjs';
 import { realm_cell_by } from '../state/realm.mjs';
 import { game_seen_lift, game_seen_at, game_set_walked, game_here, game_place } from '../state/game.mjs';
@@ -185,6 +185,22 @@ export function seen_next_door(game, lv, x, y) {
   return (game.place[beside].seen[ny] >>> nx) & 1;
 }
 
+// A step face of column x as the picture reads its veil: the run of rock tiles from row `top` down, under a raised lip, with ground
+// below it. The whole run is under the veil only when both the lip tile above it and the ground tile at its foot are; else it is shown. far is the
+// fill of seen_far_fill (mw numbers a row, EDGE_M tiles round the place). Returns the first row after the run.
+function face_run_fill(game, lv, far, x, top) {
+  const grid = lv.grid;
+  const mw = grid.width + 2 * EDGE_M;
+  let end = top;
+  while (end < grid.height && grid.tiles[end * grid.width + x] === T_ROCK) end++;
+  const lip = top - 1;
+  const lip_ok = lip >= 0 && grid.raised[lip * grid.width + x] === 1 && grid.tiles[lip * grid.width + x] !== T_ROCK;
+  if (!lip_ok || end >= grid.height) return end;
+  const veiled = seen_is_seen(game, lv, x, lip) === 0 && seen_is_seen(game, lv, x, end) === 0 ? 1 : 0;
+  for (let y = top; y < end; y++) far[(y + EDGE_M) * mw + x + EDGE_M] = veiled;
+  return end;
+}
+
 // The veil as the picture reads it: 1 where a tile is under the veil, over the place and EDGE_M tiles round it (off the place it is lifted
 // only where the place next door has that tile lifted). far is (w + 2 * EDGE_M) * (h + 2 * EDGE_M) numbers, row by row.
 export function seen_far_fill(game, lv, far) {
@@ -196,6 +212,12 @@ export function seen_far_fill(game, lv, far) {
       const ty = y - EDGE_M;
       const off = !grid_holds(lv.grid, tx, ty);
       far[y * mw + x] = (off ? seen_next_door(game, lv, tx, ty) : seen_is_seen(game, lv, tx, ty)) ^ 1;
+    }
+  }
+  // a wall's rock rows share one answer by column (a dug way is cut in the wall, so it stands in it too)
+  for (let x = 0; x < lv.grid.width; x++) {
+    for (let y = 1; y < lv.grid.height; y++) {
+      if (lv.grid.tiles[y * lv.grid.width + x] === T_ROCK) y = face_run_fill(game, lv, far, x, y);
     }
   }
 }

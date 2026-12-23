@@ -10,7 +10,7 @@ import { walk_press } from './walk.mjs';
 import { game_new, game_set_cell, game_here, game_cell_lift } from '../state/game.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
-import { CALL_R, EDGE_M, EXPLORED_PERCENT } from '../data/walk.mjs';
+import { CALL_R, EDGE_M, EXPLORED_PERCENT, T_ROCK } from '../data/walk.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 
 const REPLAYS = new URL('../../parity/replays/', import.meta.url).pathname;
@@ -254,6 +254,25 @@ test('far fill: 1 where the veil lies, over the place and EDGE_M tiles round it;
   let zeros = 0;
   for (let i = 0; i < far.length; i++) if (far[i] === 0) zeros += 1;
   assert.equal(zeros, 2);
+});
+
+test('far fill: the rock rows of a wall column share one answer, shown when the ground at the foot or the lip above is seen', () => {
+  const p = place_hand(4, 8);
+  for (let x = 0; x < 4; x++) for (let y = 2; y <= 4; y++) p.tiles[y * 4 + x] = T_ROCK;
+  for (let x = 0; x < 4; x++) p.raised[1 * 4 + x] = 1;
+  const lv = level_make(p, blocked);
+  const g = game_new();
+  game_set_cell(g, 40, 40);
+  game_cell_lift(g, 40, 1, 5);   // the foot of column 1
+  game_cell_lift(g, 40, 2, 1);   // the lip of column 2
+  game_cell_lift(g, 40, 3, 3);   // a rock tile of column 3 only
+  const mw = 4 + 2 * EDGE_M;
+  const far = new Uint8Array(mw * (8 + 2 * EDGE_M));
+  seen_far_fill(g, lv, far);
+  const at = (x, y) => far[(y + EDGE_M) * mw + x + EDGE_M];
+  for (let y = 2; y <= 4; y++) {
+    assert.deepEqual([at(0, y), at(1, y), at(2, y), at(3, y)], [1, 0, 0, 1], 'row ' + y);
+  }
 });
 
 // -- seen_check_walked -------------------------------------------------------------------------------------
