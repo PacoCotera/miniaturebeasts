@@ -138,6 +138,15 @@ export function moment_shed(game, level, i) {
   moment_count_shed(game.moment);
 }
 
+// A glowing settler has settled: its moment is counted. Returns 1 when it is the first of a calm or warm kind in this place (a herd glows
+// on one action): that one paid the Data and takes the place, whether it sheds or not; the rest settle for none.
+function moment_settled(game, i) {
+  const place = game_here(game);
+  const first = limited_by_place(place.cr_sp[i]) && moment_taken(place, i) === 0 ? 1 : 0;
+  if (SP_SETTLE[place.cr_sp[i]] !== 0) moment_award(game, i, MOMENT_ACT_SETTLE);
+  return first;
+}
+
 // A full, shaken or glowing creature has its moment: a settler that glows has settled, it sheds if it may, and it is idle, dry and no
 // longer settling again. Returns 1 when the state took the action.
 export function moment_finish(game, level, i) {
@@ -145,9 +154,7 @@ export function moment_finish(game, level, i) {
   const state = place.cr_st[i];
   if (state !== ST_FULL && state !== ST_SHAKE && state !== ST_GLOW) return 0;
   if (state === ST_FULL && sp_naps(place.cr_sp[i]) === 1) return 0;   // she naps (moment_nap_act), woken or not by notice.mjs
-  // a herd glows on the same action: the first of the kind in this place pays and takes the place, whether it sheds or not
-  const first = state === ST_GLOW && limited_by_place(place.cr_sp[i]) && moment_taken(place, i) === 0;
-  if (state === ST_GLOW && SP_SETTLE[place.cr_sp[i]] !== 0) moment_award(game, i, MOMENT_ACT_SETTLE);
+  const first = state === ST_GLOW && moment_settled(game, i) === 1;
   if (moment_shed_allowed(game, level, i) === 1) moment_shed(game, level, i);
   if (first) game_cr_taken(game, place.cr_sp[i]);
   game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
