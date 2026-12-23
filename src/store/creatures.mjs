@@ -112,7 +112,8 @@ function props_fill(cw, place, tiles) {
 
 // What a picture drawn over a mibi on a tile hides: a crown (drawn over everything) or a prop whose feet lie below hers (drawn after her)
 // whose box holds the tile's middle. Tall grass and reeds are walked through and hide no one. Read from the place's own props and
-// crowns once, when the place is loaded, into bit 2 of the level's decal_on, so nothing is saved or baked (rules/stand.mjs stand_hidden asks).
+// crowns once, when the place is loaded, into bit 2 of the level's decal_on, so nothing is saved or baked
+// (rules/stand.mjs stand_hidden asks).
 // The box [left, top, right, bottom] of sprite `kind` standing at (x, y) of the picture.
 function sprite_box(tiles, kind, x, y) {
   const left = x - tiles.sprite_ax[kind], top = y - tiles.sprite_ay[kind];
