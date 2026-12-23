@@ -10,7 +10,7 @@ import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import {
   PIECE_STONE_SORT, PIECE_SHADOW_DY, CREATURE_PEPLOS_SHADOW_X, PIECE_CHARGED_MS,
-  WICKLE_CLUMP_W, WICKLE_CLUMP_H, WICKLE_CLUMP_X, WICKLE_CLUMP_FOOT,
+  WICKLE_CLUMP_W, WICKLE_CLUMP_H, WICKLE_CLUMP_X, WICKLE_CLUMP_FOOT, WICKLE_CLUMP_GREEN, WICKLE_CLUMP_GROUND,
   PIECE_BLINK_PER_5S, PIECE_MARK_MS, PIECE_MARK_FLIP_TAG, PIECE_MARK_SHIFT_TAG, PIECE_MARK_SHIFT_MOD,
   PIECE_TUFT_DX, PIECE_TUFT_DY, PIECE_MARK_SHARD_DY, PIECE_BOX_DX, PIECE_BOX_DY, PIECE_BOX_SIDE,
 } from '../data/look.mjs';
@@ -116,7 +116,8 @@ export function peplos_shadow_draw(port, art, sc, pose) {
 function clump_pixel(port, sc, at, colour) {
   const view_x = at.x - port.x, view_y = at.y - port.y;
   if (colour === 0 || view_x < 0 || view_x >= VIEW_W || view_y < 0 || view_y >= VIEW_H) return;
-  port.pixels[view_y * VIEW_W + view_x] = veil_pixel(sc.veil, at.look, at.x, at.y, colour);
+  const ground = colour === WICKLE_CLUMP_GREEN ? WICKLE_CLUMP_GROUND : colour;   // its green is the ground's grass: lit as the ground is, dot by dot
+  port.pixels[view_y * VIEW_W + view_x] = veil_pixel(sc.veil, at.look, at.x, at.y, ground);
 }
 
 // How many rows of the grass clump are drawn over this creature: none unless she is a Wickle drawn in tall grass, still (sunk) or asleep.

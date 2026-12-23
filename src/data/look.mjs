@@ -108,4 +108,8 @@ export const WICKLE_CLUMP_W = 24;
 export const WICKLE_CLUMP_H = 12;
 export const WICKLE_CLUMP_X = 3;
 export const WICKLE_CLUMP_FOOT = 31;
+// The clump's green is drawn in the day-lit number of the meadow's grass (133); the ground it stands on holds that grass as 125, which the
+// clock's table lights to 133 and the storm's to its dim green. The clump takes the ground's own number, so it takes the ground's light.
+export const WICKLE_CLUMP_GREEN = 133;
+export const WICKLE_CLUMP_GROUND = 125;
 export const CREATURE_PEPLOS_SHADOW_X = [12, 12, 12, 12, 14, 14, 14, 14, 14, 14];

@@ -7,6 +7,7 @@
 import { ID_MAX } from '../data/night.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
+import { TILE_KEY } from '../data/creatures.mjs';
 import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR, SP_PEPLOS, SP_AZKON, SP_WICKLE } from '../data/species.mjs';
 import {
   ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
@@ -252,13 +253,15 @@ function place_stand(level, which, ctx) {
   return haunts_stand(PLACE_AT, 0, azkon_place(which) === 0 && which >= PLACE_FLOWERS ? peplos_stand_free : stand_haunt_free, ctx);
 }
 
-// The Wickle's stand at her cup (PLACE_AT, drawn): a tile beside it, never the cup's own, where no picture hides her; -1 when PLACE_AT is
-// her grass (no cup in reach) or no tile beside fits.
+// The Wickle's stand at her cup (PLACE_AT, drawn): the tile east of it, else west (she drinks only from a cup on one of those, drink_cup), else
+// a tile beside it, never the cup's own, where no picture hides her; -1 when PLACE_AT is her grass (no cup in reach) or no tile beside fits.
 function cup_beside(level, ctx) {
   for (let slot = 0; slot < level.feat_n; slot++) {
-    if (level.feat_kind[slot] === FEAT_CUP && level.feat_x[slot] === PLACE_AT.x[0] && level.feat_y[slot] === PLACE_AT.y[0]) {
-      return haunts_beside(PLACE_AT.x[0], PLACE_AT.y[0], peplos_stand_free, ctx);
+    if (level.feat_kind[slot] !== FEAT_CUP || level.feat_x[slot] !== PLACE_AT.x[0] || level.feat_y[slot] !== PLACE_AT.y[0]) continue;
+    for (let dx = 1; dx >= -1; dx -= 2) {
+      if (peplos_stand_free(ctx, PLACE_AT.x[0] + dx, PLACE_AT.y[0]) === 1) return PLACE_AT.y[0] * TILE_KEY + PLACE_AT.x[0] + dx;
     }
+    return haunts_beside(PLACE_AT.x[0], PLACE_AT.y[0], peplos_stand_free, ctx);
   }
   return -1;
 }

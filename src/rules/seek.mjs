@@ -10,7 +10,7 @@ import {
   MOMENT_ACT_EAT,
 } from '../data/creatures.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
-import { SP_FLAGS, SPF_EATS, SPF_DRINKS, SPF_ROUND, SP_MOMENT, MOMENT_MEAL } from '../data/species.mjs';
+import { SP_FLAGS, SPF_EATS, SPF_DRINKS, SPF_ROUND, SP_MOMENT, MOMENT_MEAL, SP_WICKLE } from '../data/species.mjs';
 import { MSG_MEAL_EATING, MSG_MEAL_AWAY, MSG_DREW_EATING, MSG_DREW_AWAY } from '../data/codes.mjs';
 import { NOTE_PRI_QUIET, PART_NIGHT } from '../data/day.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
@@ -137,6 +137,13 @@ function cup_open(game, level, slot, keep) {
   return cheb(game.x, game.y, level.feat_x[slot], level.feat_y[slot]) >= keep ? 1 : 0;
 }
 
+// May drinker i drink from the cup at `slot` now she is beside it: any kind may, but a Wickle only from a cup on the tile east or west of
+// her (her frames are drawn from the side, she leans toward it).
+function cup_drinkable(level, place, i, slot) {
+  if (place.cr_sp[i] !== SP_WICKLE) return 1;
+  return level.feat_y[slot] === place.cr_y[i] && Math.abs(level.feat_x[slot] - place.cr_x[i]) === 1 ? 1 : 0;
+}
+
 // The nearest full cup within SEEK_RANGE by walking distance (the first of a tie) that he stands `keep` tiles or more from, or NO_CUP.
 function cup_to_seek(game, level, i, keep) {
   const place = game_here(game);
@@ -146,6 +153,7 @@ function cup_to_seek(game, level, i, keep) {
     const x = level.feat_x[slot];
     const y = level.feat_y[slot];
     if (!cup_open(game, level, slot, keep) || cheb(place.cr_x[i], place.cr_y[i], x, y) > SEEK_RANGE) continue;
+    if (cheb(place.cr_x[i], place.cr_y[i], x, y) <= 1 && cup_drinkable(level, place, i, slot) === 0) return NO_CUP;   // she stands, and drinks from none
     const dist = cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);
     if (dist < best_dist) {
       best_dist = dist;
@@ -183,6 +191,10 @@ function cup_act(game, level, i, world) {
   if (!dew_open(game, place, i) || !cup_open(game, level, slot, keep)) {
     game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
   } else if (cheb(place.cr_x[i], place.cr_y[i], level.feat_x[slot], level.feat_y[slot]) <= 1) {
+    if (cup_drinkable(level, place, i, slot) === 0) {
+      game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
+      return;
+    }
     // a named Peplos finds dew (dew_start, rules/habit.mjs), not on a tile a picture hides
     if (stand_hidden(level, place.cr_x[i], place.cr_y[i]) === 0 && dew_start(game, level, i, world) === 1) cup_face(game, level, i, slot);
     else drink_cup(game, level, i, slot);
