@@ -60,7 +60,9 @@ export const PIECES_ENTRY_CASSETTE = 30;   // a cassette lying on the ground, 32
 export const PIECES_ENTRY_CASSETTE_RARE = 31;   // the realm's rare cassette on the ground, 32 x 32
 // The Rupar's dug way through a step face: 143 x 189, its left 24 px left of the cut's left column.
 export const PIECES_ENTRY_DUG_WAY = 32;
-export const PIECES_ENTRIES = 33;
+// The grass clump drawn over a Wickle who keeps still in tall grass: 24 x 12, in the land's two grass colours (render/pieces.mjs).
+export const PIECES_ENTRY_GRASS_CLUMP = 33;
+export const PIECES_ENTRIES = 34;
 
 // A turn kept in the place's record that has not happened: a stone never drawn, a ring never seen, a mark never read.
 export const TURN_NONE = -1;

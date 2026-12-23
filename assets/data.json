@@ -163,7 +163,7 @@
   {
    "name": "words/loika-names",
    "file": "src/data/loika-names.mjs",
-   "sha256": "a3f3219a5326ccf915e409088f578a280d1bf2ff1a467f56f1595290a94cc953",
+   "sha256": "3170a0d28e8dc5c0007c87918ddd8b4b43ebc27822e20314cf8866506e2b8f23",
    "origin": "game",
    "path": "prototypes/exploration/src/gen7/haunts.mjs",
    "made": "typed",
@@ -172,7 +172,7 @@
   {
    "name": "words/log-words",
    "file": "src/data/log-words.mjs",
-   "sha256": "d07e01ec3c2571548c40be860e00f086df5813df5aa73d66830b727cfa8a72e0",
+   "sha256": "00a6dfda41252f7f1a7555438b145bf556c7fce2f3832738b237c078cf4ddf10",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -224,7 +224,7 @@
   {
    "name": "words/prints-words",
    "file": "src/data/prints-words.mjs",
-   "sha256": "39cd3a2378eb4a87d38b3603bafad9cfd51495ec518ebad18a3321acd2f8d4c8",
+   "sha256": "25633fb01897d5dd95416669810c66c7b48c1bc42351614d6018ed11feb29c7e",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",

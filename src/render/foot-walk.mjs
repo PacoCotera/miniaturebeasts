@@ -49,9 +49,9 @@ export const slide_ms = (fx, slot) => {
   return foot_steps(walk, fx.wild_to_x[slot] - fx.wild_from_x[slot], fx.wild_to_y[slot] - fx.wild_from_y[slot]) * walk.ms;
 };
 
-// In tall grass the Wickle is drawn WICKLE_GRASS_DROP px lower, and WICKLE_HIDE_DROP px lower while she hides (ST_HIDDEN, set by a later
-// build); the rows of her picture below the line her soles stand on out of the grass are not drawn (she sinks into it), and the grass's
-// front tufts, drawn after her, stand over her (wild-motion.mjs wickle_drop, world.mjs creature_draw).
+// In tall grass the Wickle is drawn WICKLE_GRASS_DROP px lower while she moves, and WICKLE_HIDE_DROP px lower while she keeps still there;
+// the rows of her picture below the line her soles stand on out of the grass are not drawn (she sinks into it), and while she keeps still
+// the grass clump (pieces art) is drawn after her, over her (wild-motion.mjs wickle_drop, render/pieces.mjs wickle_clump_draw).
 export const WICKLE_GRASS_DROP = 4;
 export const WICKLE_HIDE_DROP = 12;
 

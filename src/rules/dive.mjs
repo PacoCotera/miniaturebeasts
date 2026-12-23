@@ -6,18 +6,20 @@
 // creature does one or the other. Writes only through state/ (game_cr_*).
 import {
   TILE_KEY, NO_HOLE, ST_FLEE, ST_IDLE, ST_DIVE, ST_HIDDEN, NO_FLIGHT, DIVE_RANGE, DIVE_PACE, HIDE_T, HIDE_T_RAIN, DIG_HIDE_T,
-  DIG_HIDE_T_RAIN, DIG_STAY_NEAR,
+  DIG_HIDE_T_RAIN, DIG_STAY_NEAR, GRASS_FLAG, GRASS_RANGE, ST_WATCH, WATCH_T,
 } from '../data/creatures.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { FEAT_HOLE } from '../data/pieces.mjs';
 import { DUG_HOLE } from '../data/dug.mjs';
 import { game_here } from '../state/game.mjs';
-import { game_cr_state, game_cr_fid, game_cr_flight, game_cr_slide, game_cr_hide, game_cr_wet } from '../state/creature-turn.mjs';
-import { cr_manhattan, cr_step_toward } from './cr-step.mjs';
+import { game_cr_state, game_cr_fid, game_cr_flight, game_cr_slide, game_cr_hide, game_cr_wet,
+  game_cr_face } from '../state/creature-turn.mjs';
+import { cr_can_stand, cr_manhattan, cr_step_toward } from './cr-step.mjs';
 import { cheb } from './cheb.mjs';
 import { digs, dig_hole } from './dig.mjs';
 import { free_around } from './stand.mjs';
 import { sites_rim_refuses } from './sites.mjs';
+import { tall_grass_at } from '../state/sites.mjs';
 
 // Is a creature hiding on tile (x, y)?
 function hole_held(place, x, y) {
@@ -107,6 +109,10 @@ function dive_runs(game, i) {
 export function dive_act(game, level, i, raining) {
   const place = game_here(game);
   const hole = place.cr_fid[i];
+  if (hole >= GRASS_FLAG) {   // the Wickle's goes to grass, not to a hole
+    grass_act(game, level, i);
+    return;
+  }
   if (hole === NO_HOLE) {
     dive_runs(game, i);
     return;
@@ -147,4 +153,61 @@ export function hide_tick(game, level, i, raining) {
   }
   game_cr_hide(game, i, left);
   return 1;
+}
+
+// ---------- the Wickle's flight to tall grass ----------
+// Startled, she rocks off to the nearest tall grass within GRASS_RANGE tiles and stands there (design 12-22: not hidden by rule, only hard
+// to see); with none near she runs her own two tiles (rules/flight.mjs). It rides the dive's state: ST_DIVE with the grass tile
+// (y * TILE_KEY + x, plus GRASS_FLAG) in cr_fid, as a diver's hole is.
+
+// Is tile (x, y) tall grass she can stand on (her own tile when she is on it).
+function grass_near(game, level, i, x, y) {
+  if (tall_grass_at(level, x, y) === 0) return 0;
+  const place = game_here(game);
+  return (x === place.cr_x[i] && y === place.cr_y[i]) || cr_can_stand(game, level, i, x, y) === 1 ? 1 : 0;
+}
+
+// The nearest tile of tall grass she can stand on within GRASS_RANGE tiles of her own, the first of a tie (reading rows from the top), as
+// a tile (y * TILE_KEY + x), or -1.
+function grass_nearest(game, level, i) {
+  const place = game_here(game);
+  const x0 = place.cr_x[i], y0 = place.cr_y[i];
+  let best = -1, best_dist = GRASS_RANGE + 1;
+  for (let y = y0 - GRASS_RANGE; y <= y0 + GRASS_RANGE; y++) {
+    for (let x = x0 - GRASS_RANGE; x <= x0 + GRASS_RANGE; x++) {
+      const dist = cr_manhattan(x0, y0, x, y);
+      if (dist < best_dist && grass_near(game, level, i, x, y) === 1) { best = y * TILE_KEY + x; best_dist = dist; }
+    }
+  }
+  return best;
+}
+
+// She goes for the nearest grass: returns 1 when she does, 0 when no tall grass is near and she runs.
+export function grass_start(game, level, i) {
+  const grass = grass_nearest(game, level, i);
+  if (grass < 0) return 0;
+  game_cr_state(game, i, ST_DIVE, game_here(game).cr_t[i]);
+  game_cr_fid(game, i, grass | GRASS_FLAG);
+  return 1;
+}
+
+// Is she on tile `grass` (y * TILE_KEY + x).
+function grass_on(place, i, grass) {
+  return place.cr_x[i] === grass % TILE_KEY && place.cr_y[i] === ((grass / TILE_KEY) | 0) ? 1 : 0;
+}
+
+// Up to DIVE_PACE steps toward tile `grass`.
+function grass_walk(game, level, i, grass) {
+  const place = game_here(game);
+  for (let k = 0; k < DIVE_PACE && grass_on(place, i, grass) === 0; k++) if (cr_step_toward(game, level, i, grass, k) === 0) return;
+}
+
+// One action of her way to the grass: she steps toward it; on it, or held up on the way, she faces him and watches.
+export function grass_act(game, level, i) {
+  const place = game_here(game);
+  const grass = place.cr_fid[i] - GRASS_FLAG;
+  grass_walk(game, level, i, grass);
+  if (grass_on(place, i, grass) === 0 && place.cr_held[i] === 0) return;   // still on her way
+  game_cr_face(game, i, game.x === place.cr_x[i] ? place.cr_face[i] : Math.sign(game.x - place.cr_x[i]));
+  game_cr_state(game, i, ST_WATCH, WATCH_T);
 }

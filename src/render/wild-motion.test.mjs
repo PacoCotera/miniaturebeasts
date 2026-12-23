@@ -10,7 +10,7 @@ import { game_cr_state, game_cr_calm, game_cr_move } from '../state/creature-tur
 import { game_cr_hab_start } from '../state/creature-routine.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import {
-  ST_IDLE, ST_ALERT, ST_FLEE, ST_EAT, ST_FULL, ST_SHAKE, ST_GLOW, ST_WATCH, ST_HUDDLE, ST_CURL, ST_SEEK, ST_HIDDEN, FAM_SWEEPS,
+  ST_IDLE, ST_ALERT, ST_FLEE, ST_EAT, ST_FULL, ST_SHAKE, ST_GLOW, ST_WATCH, ST_HUDDLE, ST_CURL, ST_SEEK, FAM_SWEEPS,
 } from '../data/creatures.mjs';
 import { TILE, APRON, T_TALL } from '../data/walk.mjs';
 import { HAB_SHAKE, HAB_CALM, HAB_SLEEP } from '../data/habit.mjs';
@@ -196,16 +196,17 @@ test('an Azkon planted in rain (huddle) shows her setting frame, then holds her 
   assert.equal(frame(1000, 0), 1);
 });
 
-test('a Wickle in tall grass (the ground or a grass prop) is drawn 4 px lower, 12 while she hides; elsewhere and any other kind, none', () => {
+test('a Wickle in tall grass (the ground or a grass prop) is drawn 12 px lower while she'
+  + ' keeps still, 4 while she moves; elsewhere and any other kind, none', () => {
   const lv = { grid: { width: 6, height: 6, tiles: new Uint8Array(36) }, cw: { prop_n: 1, prop_x: [3], prop_y: [2], prop_fam: [FAM_SWEEPS] } };
   lv.grid.tiles[4 * 6 + 1] = T_TALL;
-  const at = (sp, x, y, st) => {
-    const { i, pl } = one(sp, st);
-    return wickle_drop(lv, pl, i, { x: (x + APRON) * TILE + 3, y: (y + APRON) * TILE });
+  const at = (sp, x, y, step) => {
+    const { i, pl } = one(sp, ST_IDLE);
+    return wickle_drop(lv, pl, i, { x: (x + APRON) * TILE + 3, y: (y + APRON) * TILE, step });
   };
-  assert.deepEqual([at(SP_WICKLE, 1, 4, ST_IDLE), at(SP_WICKLE, 3, 2, ST_IDLE), at(SP_WICKLE, 0, 0, ST_IDLE)], [4, 4, 0]);
-  assert.equal(at(SP_WICKLE, 1, 4, ST_HIDDEN), 12);
-  assert.equal(at(SP_LOIKA, 1, 4, ST_IDLE), 0);
+  assert.deepEqual([at(SP_WICKLE, 1, 4, -1), at(SP_WICKLE, 3, 2, -1), at(SP_WICKLE, 0, 0, -1)], [12, 12, 0]);
+  assert.deepEqual([at(SP_WICKLE, 1, 4, 0), at(SP_WICKLE, 3, 2, 1), at(SP_WICKLE, 0, 0, 0)], [4, 4, 0]);
+  assert.equal(at(SP_LOIKA, 1, 4, -1), 0);
 });
 
 test('a Wickle at a dew cup drinks, as the Tuikis and the Peplos do', () => {

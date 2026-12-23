@@ -102,4 +102,10 @@ export const TAG_TRY_DX = Int8Array.from([
 ]);
 // Where her feet are in each of the ten frames of her row (idle 4, flutter 6), facing right: the left edge of her 12 px shadow, so the
 // shadow lies centred under her feet (measured on the signed frames: idle feet at x 12 to 24, flutter at 14 to 26). Facing left: mirrored.
+// The Wickle's grass clump (signed, art 12-22): 24 x 12, its foot on row 31 of her 32 px picture, its left column on column 3 of it facing
+// right; mirrored with her, so on column 5 facing left.
+export const WICKLE_CLUMP_W = 24;
+export const WICKLE_CLUMP_H = 12;
+export const WICKLE_CLUMP_X = 3;
+export const WICKLE_CLUMP_FOOT = 31;
 export const CREATURE_PEPLOS_SHADOW_X = [12, 12, 12, 12, 14, 14, 14, 14, 14, 14];

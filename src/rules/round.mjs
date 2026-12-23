@@ -6,10 +6,11 @@
 // Reads the level and the creature world; writes through state/ (night_round_set). A stop is 0 (morning), 1 (midday) or 2 (afternoon).
 import { ID_MAX } from '../data/night.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
-import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR, SP_PEPLOS, SP_AZKON } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR, SP_PEPLOS, SP_AZKON, SP_WICKLE } from '../data/species.mjs';
 import {
   ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
-  PLACE_FRUIT, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS, PLACE_AZKON_FRUIT, PLACE_OF_PART_AZKON, ROUND_STOPS,
+  PLACE_FRUIT, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS, PLACE_AZKON_FRUIT, PLACE_OF_PART_AZKON, ROUND_STOPS, PLACE_GRASS,
+  PLACE_OF_PART_WICKLE,
 } from '../data/round.mjs';
 import { HINT_NONE, HINT_FRUIT } from '../data/diet.mjs';
 import { game_here } from '../state/game.mjs';
@@ -22,6 +23,7 @@ import { sites_place } from './sites.mjs';
 import { sites_rupar_place, sites_rupar_bank, sites_rupar_spread } from './sites-rupar.mjs';
 import { sites_peplos_place } from './sites-peplos.mjs';
 import { sites_azkon_place } from './sites-azkon.mjs';
+import { sites_wickle_place } from './sites-wickle.mjs';
 import { night_asleep } from './night.mjs';
 import { stand_haunt_free } from './stand.mjs';
 
@@ -165,9 +167,10 @@ export function round_burrow_near(game, level, i, reach) {
   return cheb(place.cr_x[i], place.cr_y[i], PLACE_AT.x[0], PLACE_AT.y[0]) <= reach ? 1 : 0;
 }
 
-// Her place of the part of day rt, by kind: a Tuikis's PLACE_OF_PART, a Rupar's PLACE_OF_PART_RUPAR, a Peplos's PLACE_OF_PART_PEPLOS,
-// an Azkon's PLACE_OF_PART_AZKON, each a list by part of day.
-const PART_PLACES = { [SP_RUPAR]: PLACE_OF_PART_RUPAR, [SP_PEPLOS]: PLACE_OF_PART_PEPLOS, [SP_AZKON]: PLACE_OF_PART_AZKON };
+// Her place of the part of day rt, by kind: the Tuikis's, the Rupar's, the Peplos's, the Azkon's or the Wickle's table (data/round.mjs).
+const PART_PLACES = {
+  [SP_RUPAR]: PLACE_OF_PART_RUPAR, [SP_PEPLOS]: PLACE_OF_PART_PEPLOS, [SP_AZKON]: PLACE_OF_PART_AZKON, [SP_WICKLE]: PLACE_OF_PART_WICKLE,
+};
 export function round_place_of(kind, rt) {
   return (PART_PLACES[kind] ?? PLACE_OF_PART)[rt];
 }
@@ -205,11 +208,12 @@ function rupar_place(which) {
 
 // Is `which` one of the Azkon's places (PLACE_AZKON_FRUIT .. PLACE_AZKON_SHELTER).
 function azkon_place(which) {
-  return which >= PLACE_AZKON_FRUIT ? 1 : 0;
+  return which >= PLACE_AZKON_FRUIT && which < PLACE_GRASS ? 1 : 0;
 }
 
-// The place `which` (a PLACE_*) of Tuikis, Rupar, Peplos or Azkon `id` into PLACE_AT; 0 when she has none.
+// The place `which` (a PLACE_*) of Tuikis, Rupar, Peplos, Azkon or Wickle `id` into PLACE_AT; 0 when she has none.
 function place_drawn(level, id, which) {
+  if (which >= PLACE_GRASS) return sites_wickle_place(level, id, which, PLACE_AT);
   if (azkon_place(which) === 1) return sites_azkon_place(level, id, which, round_bush(level, id, 0), PLACE_AT) >= 0 ? 1 : 0;
   if (which >= PLACE_FLOWERS) return sites_peplos_place(level, id, which, PLACE_AT);
   return rupar_place(which) === 1 ? sites_rupar_place(level, id, which, PLACE_AT) : sites_place(level, id, which, PLACE_AT);

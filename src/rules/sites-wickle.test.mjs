@@ -1,0 +1,162 @@
+// Unit tests of the Peplos's day: her three places by the part of day (sites-peplos.mjs,
+// round.mjs, creatures.mjs creature_places), and
+// that two of a herd never wait for one tile.
+// Run: node --test src/rules/sites-peplos.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { creatures_tick } from './creatures.mjs';
+import { sites_peplos_place } from './sites-peplos.mjs';
+import { scene_of, wild, step_of, GAIT_CREEP, GAIT_WALK } from './wild-scene.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { FEAT_CUP } from '../data/pieces.mjs';
+import { TILE, APRON } from '../data/walk.mjs';
+import { PART_FROM, PART_DAWN, PART_MIDDAY, PART_DUSK } from '../data/day.mjs';
+import { PLACE_FLOWERS, PLACE_DEW, PLACE_ROOST } from '../data/round.mjs';
+import { SP_FLAGS, SPF_NAMED, SPF_ROUND, SPF_PLACES } from '../data/species.mjs';
+import { game_set_pos } from '../state/game.mjs';
+import { cheb } from './cheb.mjs';
+import { sites_wickle_place } from './sites-wickle.mjs';
+import { T_TALL } from '../data/walk.mjs';
+import { PART_NIGHT } from '../data/day.mjs';
+import { PLACE_GRASS, PLACE_GRASS_CUP, PLACE_GRASS_EDGE } from '../data/round.mjs';
+import { flight_start, flight_act } from './flight.mjs';
+import { dive_act } from './dive.mjs';
+import { WICKLE_NAMES } from '../data/loika-names.mjs';
+import { PEPLOS_NAMES, NAMES_BY_KIND } from '../data/loika-names.mjs';
+
+const PEPLOS = 11;
+const ID = 60;
+const FLOWER_SPRITE = 100;   // a decal of the flowers' run (data/beat.mjs PLANT_RUNS)
+const TUFT_SPRITE = 125;
+const CLUMP_SPRITE = 140;   // a tall clump, 15 x 19 px (data/round.mjs WICKLE_CLUMP_SPRITES)
+const CUP = [18, 10];
+
+// A 24 x 14 place of open ground with the given plants (each [sprite, x, y], a decal whose foot is on that tile) and cups.
+function scene({ plants = [[FLOWER_SPRITE, 6, 4], [FLOWER_SPRITE, 8, 9]], cups = [CUP], extra = [] } = {}) {
+  const p = place_hand(24, 14);
+  p.clear.fill(1);
+  const all = plants.concat(extra);
+  p.decal_n = all.length;
+  p.decal_x = Int16Array.from(all.map((d) => (d[1] + APRON) * TILE));
+  p.decal_y = Int16Array.from(all.map((d) => (d[2] + APRON) * TILE));
+  p.decal_kind = Uint8Array.from(all.map((d) => d[0]));
+  cups.forEach((c, k) => place_hand_piece(p, 0, FEAT_CUP, k + 1, c[0], c[1]));
+  const s = scene_of(p);
+  s.g.roster.count = 1;
+  s.g.roster.id[0] = ID;
+  game_set_pos(s.g, 1, 12);
+  return s;
+}
+
+const AT = { x: [0], y: [0] };
+const place_of = (s, which) => {
+  assert.equal(sites_peplos_place(s.lv, ID, which, AT), 1);
+  return [AT.x[0], AT.y[0]];
+};
+
+function tick(s, times, waiting = 1) {   // waiting 0: he walks (far off), so nothing settles
+  for (let k = 0; k < times; k++) {
+    s.g.acts += 1;
+    creatures_tick(s.g, s.lv, 0, waiting === 1 ? step_of(0, GAIT_CREEP, { waiting }) : step_of(1, GAIT_WALK));
+  }
+}
+
+// Ticks in the part until she stands within `reach` tiles of `at` (at most 120 ticks); returns how far she stands.
+function comes_to(s, i, part, at, reach, waiting = 1, into = 100) {   // `into`: light spent into the part
+  s.g.spent = PART_FROM[part] + into;
+  for (let k = 0; k < 120 && cheb(s.pl.cr_x[i], s.pl.cr_y[i], at[0], at[1]) > reach; k++) tick(s, 1, waiting);
+  return cheb(s.pl.cr_x[i], s.pl.cr_y[i], at[0], at[1]);
+}
+
+const WICKLE = 16;
+const WID = 61;
+
+// The Peplos's scene with the tall 19 px clumps (each [x, y], a decal of sprite 140) and long-grass tiles (each [x, y] of the ground).
+function grass_scene({ clumps = [], long = [], extra = [], ...rest } = {}) {
+  const s = scene({ extra: extra.concat(clumps.map((c) => [CLUMP_SPRITE, c[0], c[1]])), ...rest });
+  for (const [x, y] of long) s.lv.grid.tiles[y * s.lv.grid.width + x] = T_TALL;
+  s.lv.blocked = Uint8Array.from([0, 0]);   // tall grass is walked on (the fixture's kind 1 is a wall)
+  s.g.roster.id[0] = WID;
+  return s;
+}
+const wickle_at = (s, which) => {
+  assert.equal(sites_wickle_place(s.lv, WID, which, AT), 1);
+  return [AT.x[0], AT.y[0]];
+};
+
+test('the Wickle is named, keeps a round and places, and has her own table of 44', () => {
+  assert.equal(SP_FLAGS[WICKLE] & (SPF_NAMED | SPF_ROUND | SPF_PLACES), SPF_NAMED | SPF_ROUND | SPF_PLACES);
+  assert.equal(NAMES_BY_KIND[WICKLE], WICKLE_NAMES);
+  assert.equal(WICKLE_NAMES.length, 44);
+  assert.equal(new Set(WICKLE_NAMES).size, 44);
+  assert.ok(WICKLE_NAMES.every((name) => name.length <= 8));
+});
+
+test('her grass is a tall clump of the place before long grass, long grass'
+  + ' before a flower; her cup is the nearest cup, else her grass', () => {
+  const clumps = grass_scene({ clumps: [[5, 3], [9, 8]], long: [[2, 2]] });
+  assert.ok([[5, 3], [9, 8]].some((c) => c[0] === wickle_at(clumps, PLACE_GRASS)[0] && c[1] === wickle_at(clumps, PLACE_GRASS)[1]));
+  assert.deepEqual(wickle_at(clumps, PLACE_GRASS), wickle_at(clumps, PLACE_GRASS), 'the same every time');
+  assert.deepEqual(wickle_at(grass_scene({ long: [[2, 2]] }), PLACE_GRASS), [2, 2]);
+  const flowers = grass_scene({});
+  assert.ok([[6, 4], [8, 9]].some((f) => f[0] === wickle_at(flowers, PLACE_GRASS)[0] && f[1] === wickle_at(flowers, PLACE_GRASS)[1]));
+  assert.deepEqual(wickle_at(clumps, PLACE_GRASS_CUP), CUP);
+  const bare = grass_scene({ clumps: [[5, 3]], cups: [] });
+  assert.deepEqual(wickle_at(bare, PLACE_GRASS_CUP), [5, 3]);
+  const none = grass_scene({ plants: [] });
+  assert.equal(sites_wickle_place(none.lv, WID, PLACE_GRASS, AT), 0, 'no grass, no clump, no flower: no day');
+});
+
+test('her edge is a clear tile beside her grass, not in it', () => {
+  const s = grass_scene({ clumps: [[5, 3]], long: [[6, 3], [4, 3], [5, 4]] });
+  const [x, y] = wickle_at(s, PLACE_GRASS_EDGE);
+  assert.equal(cheb(x, y, 5, 3), 1);
+  assert.ok(![[6, 3], [4, 3], [5, 4], [5, 3]].some((t) => t[0] === x && t[1] === y));
+});
+
+// He does not wait here: a Wickle he waits beside settles where she is (rules/settle.mjs), as she may anywhere.
+test('her day: the cup at dawn, her grass at midday, her edge at dusk, her grass again at night', () => {
+  const s = grass_scene({ clumps: [[8, 9]] });
+  const i = wild(s, { id: WID, sp: WICKLE, x: 12, y: 7 });
+  assert.ok(comes_to(s, i, PART_DAWN, CUP, 1, 0) <= 1);
+  assert.equal(comes_to(s, i, PART_MIDDAY, [8, 9], 0, 0), 0);
+  const edge = wickle_at(s, PLACE_GRASS_EDGE);
+  assert.equal(comes_to(s, i, PART_DUSK, edge, 0, 0, 20), 0);
+  assert.equal(comes_to(s, i, PART_NIGHT, [8, 9], 0, 0), 0);
+});
+
+
+const WATCH = 2;   // data/creatures.mjs ST_WATCH
+const FLEE = 3;   // ST_FLEE
+
+test('startled, a Wickle rocks off to the nearest tall grass within 5 tiles and stands there', () => {
+  const s = grass_scene({ long: [[14, 7], [10, 3]] });
+  const i = wild(s, { id: WID, sp: WICKLE, x: 11, y: 7 });
+  game_set_pos(s.g, 9, 7);
+  flight_start(s.g, s.lv, i);
+  for (let k = 0; k < 6 && s.pl.cr_st[i] !== WATCH; k++) dive_act(s.g, s.lv, i, 0);
+  assert.deepEqual([s.pl.cr_x[i], s.pl.cr_y[i], s.pl.cr_st[i]], [14, 7, WATCH]);
+});
+
+test('with no tall grass within 5 tiles she runs her own two tiles', () => {
+  const s = grass_scene({ long: [[1, 1]] });
+  const i = wild(s, { id: WID, sp: WICKLE, x: 12, y: 7 });
+  game_set_pos(s.g, 10, 7);
+  flight_start(s.g, s.lv, i);
+  assert.equal(s.pl.cr_st[i], FLEE);
+  flight_act(s.g, s.lv, i);
+  assert.equal(cheb(s.pl.cr_x[i], s.pl.cr_y[i], 12, 7), 2);
+});
+
+test('asleep in her grass at last light and the night: she keeps her tile (a wait line says wander only for a moved tile)', () => {
+  const s = grass_scene({ clumps: [[8, 9]] });
+  const i = wild(s, { id: WID, sp: WICKLE, x: 12, y: 7 });
+  assert.equal(comes_to(s, i, PART_NIGHT, [8, 9], 0, 0), 0);
+  const at = [s.pl.cr_x[i], s.pl.cr_y[i]];
+  for (const waiting of [0, 1]) {
+    for (let k = 0; k < 80; k++) {
+      tick(s, 1, waiting);
+      assert.deepEqual([s.pl.cr_x[i], s.pl.cr_y[i]], at);
+    }
+  }
+});

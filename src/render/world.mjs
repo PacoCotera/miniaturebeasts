@@ -31,6 +31,7 @@ import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 import { wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
 import { piece_shown, piece_takeable, pawn_in_front, piece_draw, mark_draw, paw_draw, tuft_draw, peplos_shadow_draw } from './pieces.mjs';
+import { wickle_clump_draw } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
 import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
@@ -218,6 +219,7 @@ function creature_draw(port, art, sc, i) {
   port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, picture, creature_lut(art, sc.light, kind));
   ember_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, ember);
   if (pose.dig >= 0) port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, soil_of(art, pose), creature_lut(art, sc.light, kind));
+  lean.top = by; wickle_clump_draw(port, sc, pose, lean);   // over a Wickle who keeps still in tall grass
   sc.rest = pose.rest;   // her dash is over: no speed lines
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX + lean.x, pose.y + PAWN_DY + lean.y);
 }

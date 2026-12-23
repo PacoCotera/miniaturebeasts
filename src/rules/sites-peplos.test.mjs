@@ -1,11 +1,12 @@
-// Unit tests of the Peplos's day: her three places by the part of day (sites-peplos.mjs, round.mjs, creatures.mjs creature_places), and
+// Unit tests of the Peplos's day: her three places by the part of day (sites-peplos.mjs,
+// round.mjs, creatures.mjs creature_places), and
 // that two of a herd never wait for one tile.
 // Run: node --test src/rules/sites-peplos.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { creatures_tick } from './creatures.mjs';
 import { sites_peplos_place } from './sites-peplos.mjs';
-import { scene_of, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';
+import { scene_of, wild, step_of, GAIT_CREEP, GAIT_WALK } from './wild-scene.test.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { TILE, APRON } from '../data/walk.mjs';
@@ -20,6 +21,7 @@ const PEPLOS = 11;
 const ID = 60;
 const FLOWER_SPRITE = 100;   // a decal of the flowers' run (data/beat.mjs PLANT_RUNS)
 const TUFT_SPRITE = 125;
+const CLUMP_SPRITE = 140;   // a tall clump, 15 x 19 px (data/round.mjs WICKLE_CLUMP_SPRITES)
 const CUP = [18, 10];
 
 // A 24 x 14 place of open ground with the given plants (each [sprite, x, y], a decal whose foot is on that tile) and cups.
@@ -45,17 +47,17 @@ const place_of = (s, which) => {
   return [AT.x[0], AT.y[0]];
 };
 
-function tick(s, times) {
+function tick(s, times, waiting = 1) {   // waiting 0: he walks (far off), so nothing settles
   for (let k = 0; k < times; k++) {
     s.g.acts += 1;
-    creatures_tick(s.g, s.lv, 0, step_of(0, GAIT_CREEP, { waiting: 1 }));
+    creatures_tick(s.g, s.lv, 0, waiting === 1 ? step_of(0, GAIT_CREEP, { waiting }) : step_of(1, GAIT_WALK));
   }
 }
 
 // Ticks in the part until she stands within `reach` tiles of `at` (at most 120 ticks); returns how far she stands.
-function comes_to(s, i, part, at, reach) {
-  s.g.spent = PART_FROM[part] + 100;
-  for (let k = 0; k < 120 && cheb(s.pl.cr_x[i], s.pl.cr_y[i], at[0], at[1]) > reach; k++) tick(s, 1);
+function comes_to(s, i, part, at, reach, waiting = 1, into = 100) {   // `into`: light spent into the part
+  s.g.spent = PART_FROM[part] + into;
+  for (let k = 0; k < 120 && cheb(s.pl.cr_x[i], s.pl.cr_y[i], at[0], at[1]) > reach; k++) tick(s, 1, waiting);
   return cheb(s.pl.cr_x[i], s.pl.cr_y[i], at[0], at[1]);
 }
 

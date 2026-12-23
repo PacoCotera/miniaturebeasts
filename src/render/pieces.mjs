@@ -10,6 +10,7 @@ import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import {
   PIECE_STONE_SORT, PIECE_SHADOW_DY, CREATURE_PEPLOS_SHADOW_X, PIECE_CHARGED_MS,
+  WICKLE_CLUMP_W, WICKLE_CLUMP_H, WICKLE_CLUMP_X, WICKLE_CLUMP_FOOT,
   PIECE_BLINK_PER_5S, PIECE_MARK_MS, PIECE_MARK_FLIP_TAG, PIECE_MARK_SHIFT_TAG, PIECE_MARK_SHIFT_MOD,
   PIECE_TUFT_DX, PIECE_TUFT_DY, PIECE_MARK_SHARD_DY, PIECE_BOX_DX, PIECE_BOX_DY, PIECE_BOX_SIDE,
 } from '../data/look.mjs';
@@ -18,6 +19,7 @@ import { stone_charge, stone_warm, cup_full, mark_faded, mark_read } from '../st
 import { pic_of, port_blit } from './blit.mjs';
 import { wl_sprite_table } from './weather.mjs';
 import { creature_lut } from './ember.mjs';
+import { WICKLE_HIDE_DROP } from './foot-walk.mjs';
 import { dice_start, dice_int, dice_str, dice_end } from '../data/dice-hash.mjs';
 
 const BODY_NONE = -1;
@@ -105,6 +107,20 @@ export function peplos_shadow_draw(port, art, sc, pose) {
   const left = CREATURE_PEPLOS_SHADOW_X[pose.at];   // under her feet, facing right; the frame is mirrored facing left
   const x = pose.face < 0 ? PAWN_SIZE - left - shadow.width : left;
   port_blit(port, pose.x + PAWN_DX + x, pose.y + PAWN_DY + shadow.dy, at, creature_lut(art, sc.light, -1));
+}
+
+// The grass clump over a Wickle who keeps still in tall grass (drawn WICKLE_HIDE_DROP px lower: `lean.sink` is hers alone), after her:
+// its left column on column 3 of her 32 px picture, its foot on row 31 of it (where her picture stands undropped), mirrored with her;
+// through her tile's own light (the land's prop table). `lean.top` is where her lowered picture's top row is drawn. Nothing when the art has
+// no clump: she is drawn as she is.
+export function wickle_clump_draw(port, sc, pose, lean) {
+  const clump = sc.pieces_art === null || sc.pieces_art === undefined ? null : sc.pieces_art.grass_clump;
+  if (clump === null || clump === undefined || lean.sink === 0 || lean.y !== WICKLE_HIDE_DROP) return;
+  const flip = pose.face < 0;
+  const x = pose.x + PAWN_DX + pose.dx + lean.x + (flip ? PAWN_SIZE - WICKLE_CLUMP_X - WICKLE_CLUMP_W : WICKLE_CLUMP_X);
+  const y = lean.top - lean.y + WICKLE_CLUMP_FOOT + 1 - WICKLE_CLUMP_H;
+  const lut = wl_sprite_table(sc.wl, Math.round(pose.x / TILE), Math.round(pose.y / TILE), port.x, sc.light.prop);
+  port_blit(port, x, y, pic_of(clump.pixels, WICKLE_CLUMP_W, WICKLE_CLUMP_H, flip), lut);
 }
 
 // A ground shadow picture (with its `blend` tables) laid with its top left at (x, y) of the world: each pixel's strength (1 or 2) picks the

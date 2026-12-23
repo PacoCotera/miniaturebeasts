@@ -76,9 +76,10 @@ export const sunk_height = (pixels, size, lean) => (lean.sink === 1 ? Math.max(0
 // rows below her soles' line are not drawn). The drinker goes toward her cup (cr_fid keeps its place in the level's list): her `lean`
 // (0 to 1) of WILD_DRINK_LEAN_X pixels east or west (the Wickle's frames stand 20 px from the cup, the signed look is 3:
 // WICKLE_DRINK_LEAN_X), else of WILD_DRINK_LEAN_Y pixels north or south (not the Wickle). The eater goes by the vector from her mouth to
-// her fruit (eat-fruit.mjs). Only what is drawn moves, never her tile. Returns { x, y, sink } (the same object each time).
+// her fruit (eat-fruit.mjs). Only what is drawn moves, never her tile. Returns { x, y, sink, top }
+// (the same object each time; creature_draw sets top, the row her lowered picture is drawn from).
 const DRINK_LEAN_X = [WILD_DRINK_LEAN_X, WICKLE_DRINK_LEAN_X];   // by sink: the others', the Wickle's
-const leaned = { x: 0, y: 0, sink: 0 };
+const leaned = { x: 0, y: 0, sink: 0, top: 0 };
 export function drink_lean(lv, pl, i, pose) {
   leaned.x = 0;
   leaned.y = wickle_drop(lv, pl, i, pose);   // 0 for any but the Wickle
