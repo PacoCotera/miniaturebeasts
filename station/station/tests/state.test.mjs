@@ -241,6 +241,33 @@ test("Cross while away: a mibi out with the Companion cannot be crossed, as the 
   assert.deepEqual(S.crossPartners(st, sv, a, settings).map((m) => [m.id, !!m.away]), [[b.id, true], [c.id, false]], "docked, the carried partner is still marked");
   assert.equal(S.pairBlock(st, { carried: [] }, a, b, settings), "", "brought home, it crosses as any adult");
 });
+test("a Companion held as lost carries nobody; the mark goes when the old one has put them home", () => {
+  const { st } = readPod([crate(1, [loikaPod(1, 21)])]);
+  const [first, second] = S.seedAdults(st, "S01", 31, 2, { ...settings, rooms: 2 }).mibis, sv = { carried: [first.id, second.id] };
+  st.dock = { docked: false, at: 1 };
+  assert.deepEqual(S.markLost(st, sv, 5e12), [first.id, second.id], "the ids that come home");
+  assert.deepEqual(S.carriedIds(st, sv), [], "nobody is carried");
+  st.dock = { docked: true, at: 2 }; S.noteCarried(st, sv, 5e12 + 1);
+  assert.ok(st.lost, "docked, but the old one still lists them: the mark stays");
+  sv.carried = []; S.noteCarried(st, sv, 5e12 + 2);
+  assert.equal(st.lost, undefined, "its list is empty: the mark goes"); assert.deepEqual(S.carriedIds(st, sv), []);
+});
+test("lost: the two are home at the hold, not new arrivals at the dock; the mark goes once the old one has taken the dock", () => {
+  const { st } = readPod([crate(1, [loikaPod(1, 21)])]);
+  const [first, second] = S.seedAdults(st, "S01", 31, 2, { ...settings, rooms: 2 }).mibis, sv = { carried: [first.id, second.id] };
+  st.dock = { docked: false, at: 1 }; st.dockN = 4; S.noteCarried(st, sv, 5e12);
+  S.markLost(st, sv, 5e12 + 1);
+  assert.deepEqual(st.face.carriedSeen, [], "they are home: nobody walks in later");
+  assert.deepEqual(st.lostWith, [first.id, second.id], "who it carried, for the words of the Companion set aside");
+  assert.deepEqual(S.carriedBeforeLost(st, sv), [first.id, second.id]);
+  st.dock = { docked: true, at: 2 }; st.dockN = 5; sv.dockSeen = 4;
+  assert.deepEqual(S.noteCarried(st, sv, 5e12 + 2), [], "nobody came home again");
+  assert.ok(st.lost, "its list has the two still and it has not taken this dock: the mark stays");
+  sv.dockSeen = 5; sv.carried = [first.id];   // it took the dock, and one was asked along since
+  S.noteCarried(st, sv, 5e12 + 3);
+  assert.equal(st.lost, undefined, "it has taken this dock: the mark goes"); assert.equal(st.lostWith, undefined);
+  assert.deepEqual(S.carriedIds(st, sv), [first.id], "the one asked along goes with it");
+});
 test("R4b roomSince: written at the hatch and at a move (a good clock only); noteCarried stamps a traveller that left the carried set, and writes carriedSeen", () => {
   const { st } = readPod([crate(1, [loikaPod(1, 21)])]);
   const [a, b] = S.seedAdults(st, "S01", 31, 2, { ...settings, rooms: 2 }).mibis, sv = { carried: [a.id, b.id] };

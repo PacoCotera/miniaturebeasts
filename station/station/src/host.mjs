@@ -6,7 +6,7 @@
 // The rules are state.mjs's, the screens' state is game.mjs's UI, and the key's rule call is intents/*: nothing here decides a rule or a layout.
 import {
   G, FX, UI, SPECS, LAYER, msg, goScreen, save, saveSettings, need, docked, hasWorld, podById, mibiById, onScreenChange, stationDate,
-  activeCompanion, mirrorDock, Copies, bringCopyBack, Sleeping, wakeRealm, Move, bringRealmIn
+  activeCompanion, mirrorDock, Copies, bringCopyBack, Sleeping, wakeRealm, Move, bringRealmIn, takeOver
 } from "./game.mjs";
 import * as S from "./state.mjs";
 import { speciesStatus } from "./library.mjs";
@@ -137,7 +137,10 @@ const panelHold = (pb) => { const c = pb.cards?.find((x) => "card." + x.id === p
 // The Vivarium's props from the host's state (the collection v2 design): the view, the cold page, the carry and the pick of two are UI.viv's; the intents build the same (h.vivBuild)
 export const vivariumModel = (light = lightNow()) => { const V = UI.viv;
   if (V.view === "wall") return wallBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: V.f, last: V.last ?? UI.hab.id, sort: V.sort, filter: V.filter, pick: V.pick, row0: V.row0, first: V.first, nudge: V.nudge, move: V.move, moveFirst: V.moveFirst, pair: V.pair, ...living() }, SPECS.vivarium, SPECS.frame, SPECS.home, SPECS.pods);
-  return vivariumBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: V.f, seen: UI.hab.id, pin: V.pin, last: V.last, view: "room", page: 0, prev: V.prev, feat: V.feat, wading: V.wading, care: V.care, ...living() }, SPECS.vivarium, SPECS.frame, SPECS.home, SPECS.pods); };
+  const call = { call: V.call, who: V.who, cant: V.cant };
+  const base = { st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: V.f, seen: UI.hab.id, pin: V.pin, last: V.last };
+  return vivariumBuild({ ...base, view: "room", page: 0, prev: V.prev, feat: V.feat, wading: V.wading, care: V.care, ...call, ...living() },
+    SPECS.vivarium, SPECS.frame, SPECS.home, SPECS.pods); };
 // The room the whole shows changes (the ring on a room's chip, a room added): st.face.room is the rules' one home for it, set here, by seeing a mibi (state.seeRoom, from game.mjs goScreen and the hatch), by a move and by ?dev Room shown; the window and the places pane cross-dither from the room that was shown (vivarium.json events.swap:
 // habitat's swap event, the same dither), the old pictures kept on the face until the event ends; a cut with reduced motion. The chips, the crumb and the line are cuts on the frame of the key.
 export function showRoom(h, i) {
@@ -203,7 +206,7 @@ export function settingsBody() {
   const companion = c ? { name: c.name ?? "Companion", since: c.at, keyed: !!c.pub && !c.pubMismatch } : null;
   const body = settingsBuild({
     st: G.st, sv: G.sv, settings: G.settings, docked: docked(), companion, sleeping: Sleeping.list, ui: UI.settings,
-    copies: Copies.list, move: Move.state, now: Date.now(),
+    copies: Copies.list, move: Move.state, takeover: UI.takeover, now: Date.now(),
   }, SPECS.settings);
   holdNow = keepSettings(UI.settings, body, docked(), SPECS.settings) ?? holdNow; return body;   // the list window, the ring, the hold
 }
@@ -401,10 +404,11 @@ export function createHost({ send, nowMs, light, time = null, afterSave = () => 
   const downKeys = new Set();
   const h = {
     get st() { return G.st; }, get sv() { return G.sv; }, get settings() { return G.settings; }, ui: UI, specs: SPECS,
+    get companion() { return activeCompanion(); },
     keyUp: (k) => { if (k === "confirm") INTENTS.care.hold(h, false); if (downKeys.delete(k)) key(k, "up"); }, keyDown: (k) => { if (k === "confirm" && INTENTS.care.hold(h, true)) return true; if (!holdOn() || k !== "confirm") return false; downKeys.add(k); key(k, "down"); return true; },   // a held ✓ reaches the face as a press and, later, a release (anim/hold.c); only while the frame carries a hold
     flightPic: (sub) => flightRequest(sub)?.id ?? "",
     now: () => Date.now(), time: () => timeNow(), copies: { get list() { return Copies.list; }, bring: bringCopyBack },
-    move: Move, bringIn: bringRealmIn,
+    move: Move, bringIn: bringRealmIn, takeover: { get now() { return UI.takeover; }, give: takeOver, drop: () => { UI.takeover = null; } },
     sleeping: { get list() { return Sleeping.list; }, wake: wakeRealm },
     motion, say: msg, play, at, skip, showRoom: (i) => showRoom(h, i), save: (dock = false) => { if (G.st && UI.touchWall > 0) G.st.touchedAt = UI.touchWall; save(); afterSave(); if (dock) mirrorDock(); }, saveSettings, holding, arriving, light: () => shownLight ?? lightNow(), vivBuild: () => vivariumModel(shownLight ?? lightNow()), enterSitting: (m, o) => enterSitting(h, m, o),
     keepScenes: keepPortraitScenes,
@@ -439,6 +443,7 @@ function habitatFocus(h, target) {
 export let narrowPage = false;
 export function onFaceMessage(h, m) {  if (barMessage(h, m, onFaceMessage)) return;   // the top bar's cog (intents/bar.mjs)
   if (m.t === "focus" || (m.t === "intent" && m.verb !== "tap:line")) UI.lit = null;   // any other move or key puts the lit word out
+  if (m.t === "callwho" || m.t === "callfail") { INTENTS.vivarium.callSaid(h, m); return; }   // who would come, or none can
   if (m.t === "wade") { INTENTS.vivarium.wade(h, m.id, !!m.on, m); return; }   // a feature's behaviour begins (kind, idx) or ends
   if (m.t === "done") { if (m.kind === "hatch" && cuttingHatch(h) && !h.holding()) landHatch(h); return; }   // informative only, but for the hatch with a moving set: a key the face acted on after the hold ended it (its cut), and that key lands the meet
   if (UI.flight && (m.t === "intent" || m.t === "focus")) INTENTS.frame.landFlight(h);   // a press during the carry's flight lands it at once, and then acts on the room it opened

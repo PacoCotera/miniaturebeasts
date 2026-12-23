@@ -4,6 +4,7 @@
 // The routine step tests a tile as the reference's `occupant` does: a creature that is not hiding, a set piece, a pod, a fruit, a tuft, a
 // slab's leftover and him. Not covered: the partner (the rewrite has none), and the ground: stand_ground also refuses the kinds of tile
 // nobody stands on (a wade, scree, a bank, a step), which `occupant` lets a creature step onto.
+import { wild_curled } from './creatures.mjs';
 import { MSG_NOTHING_MOVING, MSG_WAIT_WORDS } from '../data/codes.mjs';
 import { COST_WAIT, NOTE_PRI_QUIET } from '../data/day.mjs';
 import { ST_IDLE } from '../data/creatures.mjs';
@@ -35,9 +36,9 @@ function seen_moved(game, place) {
   return 0;
 }
 
-// A creature a routine step may take: in sight before and now, not hiding, idle.
+// A creature a routine step may take: in sight before and now, not hiding, idle, and not drawn curled.
 function idle_one(game, place, i) {
-  if (place.cr_hide[i] !== 0 || place.cr_st[i] !== ST_IDLE || wait_seen_has(place.cr_id[i]) === 0) return 0;
+  if (place.cr_hide[i] !== 0 || place.cr_st[i] !== ST_IDLE || wild_curled(game, i) === 1 || wait_seen_has(place.cr_id[i]) === 0) return 0;
   return sight_reaches(game, place.cr_x[i], place.cr_y[i]);
 }
 

@@ -18,7 +18,8 @@ import { night_fed_of } from '../state/night.mjs';
 const UNTUVA = 2;
 const AZKON = 6;   // her moment is a meal too (parity/bake-species.mjs)
 const RUPAR = 7;   // a meal too, since she takes the Meadows' fourth place
-const WICKLE = 16;   // her settle is a calm: once a place an expedition, as the Tuikis's, and it never bonds her (she keeps no places yet)
+// her settle is a calm: once a place an expedition, as the Tuikis's, and it never bonds her, named or not (her pod comes of her dusk gaze)
+const WICKLE = 16;
 const KIND_EATS_NO_NAP = 3;   // a kind that eats and does not nap
 
 // An Untuva in the realm's list, standing in the middle of an open place.
@@ -98,6 +99,10 @@ test('a full creature of a kind with no nap sheds a tuft and is idle; any other 
 test('a herd of Wickles that glow on one action pays its one Data once, takes the place, and bonds none of them', () => {
   const play = listed(WICKLE);
   const herd = [play.i, wild(play, { id: 41, sp: WICKLE, x: 7, y: 4 }), wild(play, { id: 42, sp: WICKLE, x: 8, y: 4 })];
+  for (const id of [40, 41, 42]) {   // named, as the Tuikis's bond is (below)
+    play.g.night.name_no[id] = WICKLE * 256 + 1;
+    play.g.night.named[id] = 1;
+  }
   assert.equal(moment_taken(play.pl, play.i), 0);
   for (const i of herd) {
     play.pl.cr_st[i] = ST_GLOW;

@@ -96,6 +96,15 @@ function bringStep(host, ui, target, verb) {
   else if (verb === "confirm") refuseAway(host);
 }
 
+// The Companion can be told lost while it is lifted and not told yet.
+const canBeLost = (host) => host.companion && !S.docked(host.st) && !host.st.lost;
+// Your Companion is lost: ✓ on its row opens the step while it is lifted; ← goes back. A short ✓ does nothing: only the held ✓ acts.
+function lostStep(host, ui, target, verb) { if (verb === "back") go(ui, "rows", "companion"); }
+
+// A Companion the household is not for (A new Companion, Your old Companion): ← changes nothing and goes back to the rows.
+// A short ✓ does nothing: only the held ✓ acts.
+function takeoverStep(host, ui, target, verb) { if (verb === "back") { host.takeover.drop(); go(ui, "rows", "companion"); } }
+
 function listStep(host, ui, target, verb) {
   const list = listOf(host, ui.what);
   const pick = list[ui.row0 + slotOf(target)];
@@ -128,6 +137,7 @@ function rowsConfirm(host, ui, target) {
   if (target === "rest") host.saveSettings({ restOn: host.settings.restOn === "land" ? "room" : "land" });   // a room or your land
   else if ((target === "copies" || target === "sleeping") && listOf(host, target).length) { ui.what = target; go(ui, "list", "copy0"); ui.row0 = 0; }
   else if (target === "move") go(ui, "move", OUT);
+  else if (target === "companion" && canBeLost(host)) go(ui, "lost", "bring");
 }
 // ✓, the window's edges and ← on the rows.
 function rowsStep(host, ui, target, verb) {
@@ -137,7 +147,7 @@ function rowsStep(host, ui, target, verb) {
 }
 
 // Each step takes the host, the UI part, the target and the verb.
-const STEPS = { bring: bringStep, in: inStep, key: keyStep, move: moveStep, list: listStep };
+const STEPS = { takeover: takeoverStep, lost: lostStep, bring: bringStep, in: inStep, key: keyStep, move: moveStep, list: listStep };
 
 // `target`: realm | copies | move | companion | sleeping | rest | sleep, copy0 to copy9 in the list, bring.
 export function intent(host, target, verb) {
@@ -162,6 +172,8 @@ async function keyHeld(host, ui) {
 export function held(host) {
   const ui = host.ui.settings;
   if (ui.mode === "in") return inHeld(host, ui);
+  if (ui.mode === "lost") return lostHeld(host, ui);
+  if (ui.mode === "takeover") return takeoverHeld(host, ui);
   return ui.mode === "key" ? keyHeld(host, ui) : bringHeld(host, ui);
 }
 // The words of a refusal of the proof: the typed key's group is marked when there is one; nothing has changed.
@@ -184,6 +196,23 @@ async function inHeld(host, ui) {
     if (done.ok) { host.goto("home"); return true; }
     const same = host.move.state.incoming?.wid === host.sv?.wid;
     host.say(done.why === "not kept" ? words[same ? "copies" : "sleeping"].failed["not kept"] : words.move.in.failed["not written"]);
+  } finally { ui.busy = false; }
+  return true;
+}
+// The hold ring is full on Your Companion is lost: its mibis are home at once; the mark stays until the old one docks.
+function lostHeld(host, ui) {
+  if (S.docked(host.st)) return false;
+  S.markLost(host.st, host.sv); host.save(); go(ui, "rows", "companion"); host.goto("home");
+  return true;
+}
+// The hold ring is full on a Companion the household is not for: the household goes to it (takeover.mjs give), and the page
+// starts again from the last dock's save.
+async function takeoverHeld(host, ui) {
+  if (ui.busy || !host.takeover.now) return false;
+  ui.busy = true; ui.rearm = 1;
+  try {
+    const done = await host.takeover.give();
+    if (!done.ok) host.say(host.specs.settings.strings.takeover.failed);
   } finally { ui.busy = false; }
   return true;
 }

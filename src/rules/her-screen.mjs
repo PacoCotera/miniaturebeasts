@@ -8,6 +8,7 @@ import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND } from '../data/species.mjs';
 import { night_is_named } from '../state/night.mjs';
 import { sight_reaches } from './sight.mjs';
 import { seen_is_seen } from './seen.mjs';
+import { her_playing } from './check-her.mjs';
 
 // How far the nearest named one may stand, in tiles by the larger difference (the reference's indInSight): farther than the walk view's
 // window shows, so she is named while he cannot yet see her tile drawn.
@@ -81,18 +82,36 @@ export function her_page_screen(game, lv = null) {
   return her_screen(game, lv, paged);
 }
 
-// The one the label stands over: a named one of a kind that keeps no routine on the tile he faces, else the Loika the screen names
-// (`her`, 0 or more), else the nearest such named one in sight, else -1.
-export function tag_screen(game, lv, her) {
+// Either kind of named one counts for the label.
+const nameable_or_tagged = (world, here_i, cr) => nameable(world, here_i, cr) || tagged(world, here_i, cr);
+
+// The id of creature i of the place when she is a named one, else -1 (also for i -1).
+function named_id(game, here, i) {
+  return i >= 0 && nameable_or_tagged(game, here, i) ? here.cr_id[i] : -1;
+}
+
+// The one the label stands over: the named one the brackets stand on (`corners`, her place in the list, -1 for none), else a named one of
+// a kind that keeps no routine on the tile he faces, else one who plays a habit or sleeps in view (check-her.mjs her_playing), else the
+// Loika the screen names (`her`, 0 or more), else the nearest such named one in sight, else -1.
+export function tag_screen(game, lv, her, corners = -1) {
   if (game.phase !== PHASE_PLACE || game.slot < 0) return her;
   const here = game.place[game.slot];
+  const cornered = named_id(game, here, corners);
+  if (cornered >= 0) return cornered;
   const faced = faced_her(game, here, game.x + DIR_DX[game.facing], game.y + DIR_DY[game.facing], tagged);
   if (faced >= 0) return faced;
+  const playing = lv && corners < 0 ? named_id(game, here, her_playing(game, lv)) : -1;
+  if (playing >= 0) return playing;
   return her >= 0 ? her : nearest_her(game, here, lv, tagged);
 }
 
-// Either kind of named one counts for the label.
-const nameable_or_tagged = (world, here_i, cr) => nameable(world, here_i, cr) || tagged(world, here_i, cr);
+// Does the label's creature `id` play a habit or sleep in view (check-her.mjs her_playing)? She stays where she is, so her label is placed
+// like the faced one's, wherever a side is free.
+export function tag_is_playing(game, lv, id) {
+  if (id < 0 || game.phase !== PHASE_PLACE || game.slot < 0) return 0;
+  const i = her_playing(game, lv);
+  return i >= 0 && game.place[game.slot].cr_id[i] === id ? 1 : 0;
+}
 
 // Is the label's creature `id` the one he faces (named, not hiding, on the tile in front of him and in sight)?
 export function tag_is_faced(game, id) {

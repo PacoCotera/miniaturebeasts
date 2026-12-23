@@ -5,7 +5,7 @@
 // By day nothing is drawn here (her bulb is its day colour already: the glint over her stays). Idle and curled frames only.
 import { WILD_EMBER_MS } from '../data/effects.mjs';
 import { LEVEL_DUSK, LEVEL_NIGHT } from '../data/day.mjs';
-import { SP_TUIKIS, SP_RUPAR, SP_AZKON } from '../data/species.mjs';
+import { SP_TUIKIS, SP_RUPAR, SP_AZKON, SP_TULIKO } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 import { wild_slot } from './fx.mjs';
@@ -13,7 +13,10 @@ import { glow_of, EMBER_GLOWING, EMBER_SANK } from './wild-motion.mjs';
 
 // A kind with a night table of its own (art signed 12-22): pairs of a palette number and the number the night shows it as, over the shared
 // night table. The Azkon's coat and the Rupar's would turn rust or a flat blue shape there; the Tuikis (38, 41) keep the shared one.
-const NIGHT_OF_KIND = new Map([[SP_AZKON, [5, 149, 4, 158, 6, 97, 38, 166, 41, 56]], [SP_RUPAR, [38, 166]]]);
+// The Tuliko's face and chin go blue (226, 140; art signed 12-23).
+const NIGHT_OF_KIND = new Map([
+  [SP_AZKON, [5, 149, 4, 158, 6, 97, 38, 166, 41, 56]], [SP_RUPAR, [38, 166]], [SP_TULIKO, [226, 149, 140, 191]],
+]);
 const night_kinds = new WeakMap();   // the shared night table -> its tables by kind, 256 bytes each, made once
 
 function night_of_kind(shared, kind) {

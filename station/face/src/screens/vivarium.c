@@ -289,7 +289,7 @@ int vivarium_focus(focus_target_t *out, int cap) {
     focus_target_t *t = &out[i]; focus_fill(t, "focus.targets", i, NULL);
     int r[4] = { 0, 0, 0, 0 };
     if (wall_view()) wall_target_box(t->id, r);
-    else if (strncmp(t->id, "resident.", 9) == 0) home_viv_box(t->id, r);
+    else if (strncmp(t->id, "resident.", 9) == 0 || strncmp(t->id, "feature.", 8) == 0) home_viv_box(t->id, r);
     else if (strncmp(t->id, "room.", 5) == 0) { for (int k = 0, m = v_plen("regions.rooms.items"); k < m; k++) if (!strcmp(v_pstr(v_fmt("regions.rooms.items.%d.id", k)), t->id + 5)) chip_box(k, r); }
     else if (strncmp(t->id, "spot.", 5) == 0 || strncmp(t->id, "feat.", 5) == 0) feat_box_of(t->id, r);
     else if (strncmp(t->id, "plate.", 6) == 0) plate_box(!strcmp(t->id, "plate.incubator") ? 0 : atoi(t->id + 6), r);

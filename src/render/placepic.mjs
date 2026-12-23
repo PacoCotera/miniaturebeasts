@@ -7,7 +7,7 @@
 import { VIEW_W, VIEW_H, TILE, APRON } from '../data/walk.mjs';
 import { ground_draw } from './ground.mjs';
 import { canvas_new, spr_of, blit_rle, port_of } from './blit.mjs';
-import { world_new, world_fill } from './world.mjs';
+import { world_new, world_fill } from './world-fill.mjs';
 import { scratch_ground, scratch_sprites } from './scratch.mjs';
 
 // The record a place is cut from, made once: the ground and the sprite chunk (the shared scratch pictures, VIEW_W x VIEW_H palette numbers

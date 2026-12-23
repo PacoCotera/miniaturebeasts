@@ -1,4 +1,5 @@
-// Unit tests of the Rupar's day: her four places by the part of day (sites-rupar.mjs, round.mjs, creatures.mjs creature_places).
+// Unit tests of the Rupar's day: her four places by the part of day (sites-rupar.mjs, round.mjs, creatures.mjs creature_places), and of the
+// Tuliko's three places and her round of them.
 // Run: node --test src/rules/sites-rupar.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -35,6 +36,16 @@ import { dug_set_out, dug_day_turn, dug_ways_put } from '../state/dug.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../data/walk.mjs';
 import { DUG_WAY } from '../data/dug.mjs';
 import { level_walks, level_kind } from '../state/level.mjs';
+import { PART_DAWN, PART_DUSK } from '../data/day.mjs';
+import { PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_TRUNK, PLACE_OF_PART_TULIKO } from '../data/round.mjs';
+import { SP_FLAGS, SPF_NAMED, SPF_ROUND, SPF_PLACES, SPF_EATS, SP_SETTLE, SETTLE_NONE } from '../data/species.mjs';
+import { FAM_TREES } from '../data/creatures.mjs';
+import { sites_tuliko_place } from './sites-rupar.mjs';
+import { round_places_stand } from './round.mjs';
+import { moment_ate } from './moment.mjs';
+import { TULIKO_NAMES, NAMES_BY_KIND, NAME_TAGS } from '../data/loika-names.mjs';
+import { HER_PLACES_OF_KIND, HAUNT_LEAVES, HAUNT_OPEN, HAUNT_TRUNK } from '../data/her.mjs';
+import { WORD_HER_HAUNT } from '../data/prints-words.mjs';
 
 const BUSH = [16, 10];
 const SUN = [19, 11];
@@ -339,7 +350,7 @@ test('her bank habit: its words, and a note at each range: far says her bank, mi
   const named = habit_tell_line({ msg_a: 7 | ((ID + 1) << 3), msg_b: row, names, tell_away: 0 });
   assert.ok(named.endsWith(' scratches at the bank · digging up a bank · keep still to note it'), named);
   const beats = [0, 1, 2, 3].map((k) => habit_beat_line({ msg_a: k, msg_b: row }));
-  assert.deepEqual(beats, ['the spade paws go', 'the soil slides down behind', 'she is half way up', 'up she goes']);
+  assert.deepEqual(beats, ['the spade paws go', 'the earth slides down behind', 'the soil climbs the wall', 'there is a way up now']);
   assert.equal(HAB_SAMPLE[row], ITEM_CLAW);
   const s = rimmed(day_scene());
   assert.ok(comes_to(s, PART_AFTERNOON, [6, FOOT], 1));
@@ -489,4 +500,155 @@ test('her words: the tell and the four beats, the card, a far note says where in
   game_set_pos(s.g, SUN[0] + 1, SUN[1]);   // near
   note_take(s.g, s.lv, null, s.i);
   assert.equal(s.g.hold.sample_n, 0, 'no keepsake for this habit');
+});
+
+// ---------- the Tuliko's day (her places are drawn in sites-rupar.mjs) ----------
+const TULIKO = 19;
+const TUL_ID = 62;
+const TUL_W = 24, TUL_H = 14;
+const TUL_DROP = [10, 11, 12, 13];   // the columns of the drop: rock on rows 6 to 8, the lip on row 5, the foot on row 9
+
+// An open place with the given bushes, trees (props of the place) and open-ground sites (`glade`), each [x, y]; `drop` adds a drop of
+// four columns.
+function tul_scene({ bushes = [], groves = [], drop = false, glade = [] } = {}) {
+  const p = place_hand(TUL_W, TUL_H);
+  p.clear.fill(1);
+  bushes.forEach((b, k) => place_hand_piece(p, 0, FEAT_BUSH, k + 1, b[0], b[1]));
+  if (drop) for (let y = 0; y < 6; y++) for (const x of TUL_DROP) p.raised[y * TUL_W + x] = 1;
+  if (drop) for (let y = 6; y < 9; y++) for (const x of TUL_DROP) p.steep[y * TUL_W + x] = 1;
+  const s = scene_of(p);
+  if (drop) for (let y = 6; y < 9; y++) for (const x of TUL_DROP) s.lv.grid.tiles[y * TUL_W + x] = 1;   // the fixture's kind 1 is a wall
+  const sites = s.lv.cw.sites;
+  const cw = s.lv.cw;
+  cw.prop_n = groves.length;
+  cw.prop_fam = Uint8Array.from(groves.map(() => FAM_TREES));
+  cw.prop_x = Int16Array.from(groves.map((g) => g[0]));
+  cw.prop_y = Int16Array.from(groves.map((g) => g[1]));
+  glade.forEach((g, k) => { sites.kind[k] = SITE_LAND; sites.x[k] = g[0]; sites.y[k] = g[1]; });
+  sites.count = glade.length;
+  s.g.roster.count = 1;
+  s.g.roster.id[0] = TUL_ID;
+  game_set_pos(s.g, 1, 12);
+  return s;
+}
+
+const TUL_AT = { x: [0], y: [0] };
+const tul_place_of = (s, which, id = TUL_ID) => {
+  assert.equal(sites_tuliko_place(s.lv, id, which, TUL_AT), 1);
+  return [TUL_AT.x[0], TUL_AT.y[0]];
+};
+const tul_one_of = (tile, list) => list.some((t) => t[0] === tile[0] && t[1] === tile[1]);
+
+function tul_tick(s, times) {
+  for (let k = 0; k < times; k++) {
+    s.g.acts += 1;
+    creatures_tick(s.g, s.lv, 0, step_of(0, GAIT_CREEP, { waiting: 1 }));
+  }
+}
+
+test('the Tuliko is named, keeps a round and places, eats, and has her own table of 44', () => {
+  const bits = SPF_NAMED | SPF_ROUND | SPF_PLACES | SPF_EATS;
+  assert.equal(SP_FLAGS[TULIKO] & bits, bits);
+  assert.equal(NAMES_BY_KIND[TULIKO], TULIKO_NAMES);
+  assert.equal(NAME_TAGS[TULIKO], 'tuliko-names');
+  assert.equal(TULIKO_NAMES.length, 44);
+  assert.equal(new Set(TULIKO_NAMES).size, 44);
+  assert.ok(TULIKO_NAMES.every((name) => name.length <= 8));
+});
+
+test('her bush is a fruit bush of the place, her edge the lip of a drop, her trunk a tree', () => {
+  const s = tul_scene({ bushes: [[4, 3], [6, 10]], groves: [[18, 3], [20, 10]], drop: true });
+  assert.ok(tul_one_of(tul_place_of(s, PLACE_TULIKO_BUSH), [[4, 3], [6, 10]]));
+  const edge = tul_place_of(s, PLACE_TULIKO_EDGE);
+  assert.ok(TUL_DROP.includes(edge[0]) && edge[1] === 5, 'the lip, one row over the rock: ' + edge);
+  assert.ok(tul_one_of(tul_place_of(s, PLACE_TULIKO_TRUNK), [[18, 3], [20, 10]]));
+});
+
+test('with no bush her bush is the leaves of another trunk than her own; with one trunk, that one', () => {
+  const two = tul_scene({ groves: [[18, 3], [20, 10]] });
+  assert.notDeepEqual(tul_place_of(two, PLACE_TULIKO_BUSH), tul_place_of(two, PLACE_TULIKO_TRUNK));
+  const one = tul_scene({ groves: [[18, 3]] });
+  assert.deepEqual(tul_place_of(one, PLACE_TULIKO_BUSH), [18, 3]);
+});
+
+test('with no drop her edge is an open glade of the place', () => {
+  const s = tul_scene({ groves: [[18, 3]], glade: [[3, 8]] });
+  assert.deepEqual(tul_place_of(s, PLACE_TULIKO_EDGE), [3, 8]);
+});
+
+test('with no bush, no drop and no grove she keeps a quiet site; with no site at all, no day', () => {
+  const quiet = tul_scene({ glade: [[3, 8]] });
+  for (const which of [PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_TRUNK]) assert.deepEqual(tul_place_of(quiet, which), [3, 8]);
+  const none = tul_scene({});
+  assert.equal(sites_tuliko_place(none.lv, TUL_ID, PLACE_TULIKO_TRUNK, TUL_AT), 0);
+});
+
+test('two Tulikos of one place do not all keep the same bush, edge and trunk', () => {
+  const s = tul_scene({ bushes: [[2, 2], [5, 4], [3, 11], [8, 12]], groves: [[16, 2], [20, 5], [18, 11], [22, 8]], drop: true });
+  for (const which of [PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_TRUNK]) {
+    const seen = new Set();
+    for (let id = 40; id < 60; id++) seen.add(tul_place_of(s, which, id).join());
+    assert.ok(seen.size > 1, 'place ' + which);
+  }
+});
+
+test('her day is a loop: bush, edge, bush, edge, then her trunk from dusk; the way between them is walked twice', () => {
+  const s = tul_scene({ bushes: [[3, 3]], groves: [[19, 10]], drop: true });
+  const i = wild(s, { id: TUL_ID, sp: TULIKO, x: 19, y: 11 });
+  const bush = tul_place_of(s, PLACE_TULIKO_BUSH), edge = tul_place_of(s, PLACE_TULIKO_EDGE), trunk = tul_place_of(s, PLACE_TULIKO_TRUNK);
+  const seen = new Map();
+  const walk = (part, at, reach, into = 20) => {
+    s.g.spent = PART_FROM[part] + into;
+    for (let k = 0; k < 160 && cheb(s.pl.cr_x[i], s.pl.cr_y[i], at[0], at[1]) > reach; k++) {
+      tul_tick(s, 1);
+      const tile = s.pl.cr_x[i] + ',' + s.pl.cr_y[i];
+      seen.set(tile, (seen.get(tile) ?? 0) + 1);
+    }
+    return cheb(s.pl.cr_x[i], s.pl.cr_y[i], at[0], at[1]);
+  };
+  assert.ok(walk(PART_DAWN, bush, 1) <= 1);
+  assert.ok(walk(PART_MORNING, edge, 0) === 0);
+  assert.ok(walk(PART_MIDDAY, bush, 1) <= 1);
+  assert.ok(walk(PART_AFTERNOON, edge, 0) === 0);
+  assert.ok(walk(PART_DUSK, trunk, 1) <= 1);
+  assert.ok(walk(PART_NIGHT, trunk, 1) <= 1);
+  assert.ok([...seen.values()].some((n) => n >= 2), 'she passes some tile twice in the day');
+  assert.deepEqual(PLACE_OF_PART_TULIKO.slice(4), [PLACE_TULIKO_TRUNK, PLACE_TULIKO_TRUNK, PLACE_TULIKO_TRUNK]);
+});
+
+test('she stands beside her trunk and her bush, not on them', () => {
+  const s = tul_scene({ bushes: [[3, 3]], groves: [[19, 10]] });
+  s.lv.grid.tiles[10 * TUL_W + 19] = 1;   // a trunk is a wall (the fixture's kind 1)
+  for (const [which, tile] of [[PLACE_TULIKO_BUSH, [3, 3]], [PLACE_TULIKO_TRUNK, [19, 10]]]) {
+    const at = round_places_stand(s.g, s.lv, TUL_ID, -1, which);
+    assert.ok(at >= 0);
+    assert.equal(cheb(at % TILE_KEY, (at / TILE_KEY) | 0, tile[0], tile[1]), 1);
+  }
+});
+
+test('two Tulikos that keep one bush both have a tile to stand on: the second takes one no picture hides her on', () => {
+  const s = tul_scene({ bushes: [[3, 3]] });
+  const first = round_places_stand(s.g, s.lv, TUL_ID, -1, PLACE_TULIKO_BUSH);
+  wild(s, { id: TUL_ID, sp: TULIKO, x: first % TILE_KEY, y: (first / TILE_KEY) | 0 });
+  const second = round_places_stand(s.g, s.lv, TUL_ID + 1, -1, PLACE_TULIKO_BUSH);
+  assert.ok(second >= 0 && second !== first);
+});
+
+test('her page says three places in the editor\'s words, true where she has no bush or no drop', () => {
+  const rows = HER_PLACES_OF_KIND.get(TULIKO);
+  assert.equal(rows.length, 6);
+  assert.deepEqual(rows.map((r) => WORD_HER_HAUNT[r]),
+    ['where the leaves are', 'out in the open', 'where the leaves are', 'out in the open', 'asleep in the wood', 'asleep in the wood']);
+  assert.deepEqual([rows[0], rows[1], rows[4]], [HAUNT_LEAVES, HAUNT_OPEN, HAUNT_TRUNK]);
+});
+
+test('settling for him and eating his fruit do not bond her: no fed mark, so no pod at dusk', () => {
+  assert.equal(SP_SETTLE[TULIKO], SETTLE_NONE);
+  const s = tul_scene({ bushes: [[3, 3]], groves: [[19, 10]] });
+  const i = wild(s, { id: TUL_ID, sp: TULIKO, x: 12, y: 7 });
+  night_met_add(s.g.night, TUL_ID, (TULIKO << 8) | 1);
+  for (let k = 0; k < 40; k++) tul_tick(s, 1);   // he waits beside her
+  moment_ate(s.g, s.lv, i);
+  assert.equal(s.g.night.fed[TUL_ID], 0);
+  assert.equal(s.g.night.fed_n, 0);
 });

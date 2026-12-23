@@ -21,12 +21,13 @@ import { makeMove } from "./move.mjs";
 import { bringIn, saveOf, liftStNumbers } from "./bringin.mjs";
 import { MAX_BYTES } from "../../play/src/realm/sleepfile.mjs";
 import { makeShellAsk } from "./sleep.mjs";
+import * as Takeover from "./takeover.mjs";
 
 export const G = { sv: null, st: null, settings: { ...S.DEFAULT_SETTINGS }, ready: false, resetting: false, saveFailed: false };
 export const FX = { msg: "", msgAt: -1e9, arr: null, id: null, read: null, mend: null, moment: null, crateIn: -1e9, wake: 0, transAt: -1e9, restAt: 0, stamp: null, hatch: null, meetId: null };
 export const UI = { screen: "home", bar: null, prev: [], home: { f: "room" }, pods: { view: null, cur: null, ci: 0, cmp: null, sort: "use", chips: [], word: null, first: 0, recent: [], focus: createFocus({}, null), get f() { return this.focus.cur; }, set f(id) { this.focus.set(id); } },
   carry: null, flight: null, teach: null, answer: false, answerAt: 0, panel: null, arrival: null, inc: {}, lib: { l1: null, pending: null, l2: {}, species: null, state: "board", open: null, cur: null, l3: {}, l3last: null }, sit: null, hab: { id: null, f: "resident", namer: null, placer: null, hatchcard: null, prev: null, prevRoom: null }, viv: { f: null, prev: null, view: "wall", page: 0, last: null, pin: null, sort: "room", filter: "all", pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0 }, bench: { f: null, install: false }, settings: { f: null }, map: { cursor: -1, whole: false, col: -1, row: -1, asked: "", pane: null },
-  cargo: { arrival: null }, pendingArrival: null, homeSaid: null, arrived: [], meet: null, lastInput: 0, touchWall: 0, idleAt: 0, idle: false, landRest: null };
+  cargo: { arrival: null }, pendingArrival: null, homeSaid: null, arrived: [], meet: null, takeover: null, lastInput: 0, touchWall: 0, idleAt: 0, idle: false, landRest: null };
 // The timeline: presentation events on its own clock and the input holds of the screens on the layer.
 export const TL = createTimeline();
 // What the screen layer needs from the page's boot: the spec files, the components' context and the frame's presenter.
@@ -198,6 +199,7 @@ const EMPTY_AT_START = storeEmpty();
 // The plate says so once the page is up. Never touches a save that is there.
 export async function restoreSnapshot() {
   try {
+    await Takeover.moveCopies(store(), Snap);   // the ones a swap could not move
     const back = await (EMPTY_AT_START ? Snap.restoreFromEmpty() : Snap.restoreIfAbsent(saveKey()));
     // the map the boot made is replaced, and the key is read again
     if (back && EMPTY_AT_START && C.restoreStationMap(store(), back.key, back.comp)) KEY = null;
@@ -226,12 +228,20 @@ export function switchCompanion(who) {
   if (!r.switched) return false;
   KEY = null; load(); UI.lib.pending = null; goScreen("home"); save(); return true;
 }
+// A Companion docked that the household is not for, and the hold that gives the household to it (takeover.mjs).
+const takeoverDeps = () => ({
+  game: G, UI, Snap, store: store(), key: saveKey(), save, freshSave, goScreen, changed, holds, companionSave, startAgain, refreshSleeping,
+  cancelWake: () => { if (inPage()) toPage("mb-wake-cancel"); },
+});
+export const meetCompanion = (who) => Takeover.meet(takeoverDeps(), who);
+export const withdrawCompanion = () => Takeover.withdraw(takeoverDeps());
+export const takeOver = () => Takeover.give(takeoverDeps());
 // The release's reset (the Companion does the same for its own page; whichever opens first does it): a v8 or v9 save is copied once, byte for byte, to <key>.pre10, then this key holds
 // { v: 10, wid: a new world, resetFrom: 9 (or 8), st: a fresh Station part }; the Companion then finds a save with no world and starts one under that world id. If the copy cannot be made
 // the key is kept as it is, read-only: nothing is written under it (G.lockedKey).
 // A save with a new world id and an empty Station.
 function freshSave(extra = {}) {
-  const wid = "w" + Date.now().toString(36);
+  const wid = extra.wid ?? "w" + Date.now().toString(36);
   return { v: S.SAVE_V, wid, ...extra, st: S.freshSt(wid, 0) };
 }
 function resetFound() {

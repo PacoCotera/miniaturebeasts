@@ -10,6 +10,7 @@ import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import {
   PIECE_STONE_SORT, PIECE_SHADOW_DY, CREATURE_PEPLOS_SHADOW_X, PIECE_CHARGED_MS,
+  WICKLE_CLUMP_W, WICKLE_CLUMP_H, WICKLE_CLUMP_X, WICKLE_CLUMP_FOOT, WICKLE_CLUMP_SLEEP_DY,
   PIECE_BLINK_PER_5S, PIECE_MARK_MS, PIECE_MARK_FLIP_TAG, PIECE_MARK_SHIFT_TAG, PIECE_MARK_SHIFT_MOD,
   PIECE_TUFT_DX, PIECE_TUFT_DY, PIECE_MARK_SHARD_DY, PIECE_BOX_DX, PIECE_BOX_DY, PIECE_BOX_SIDE,
 } from '../data/look.mjs';
@@ -18,6 +19,9 @@ import { stone_charge, stone_warm, cup_full, mark_faded, mark_read } from '../st
 import { pic_of, port_blit } from './blit.mjs';
 import { wl_sprite_table } from './weather.mjs';
 import { creature_lut } from './ember.mjs';
+import { WICKLE_GRASS_DROP } from './foot-walk.mjs';
+import { veil_pixel } from './veil.mjs';
+import { ground_tint } from './world-ground.mjs';
 import { dice_start, dice_int, dice_str, dice_end } from '../data/dice-hash.mjs';
 
 const BODY_NONE = -1;
@@ -105,6 +109,39 @@ export function peplos_shadow_draw(port, art, sc, pose) {
   const left = CREATURE_PEPLOS_SHADOW_X[pose.at];   // under her feet, facing right; the frame is mirrored facing left
   const x = pose.face < 0 ? PAWN_SIZE - left - shadow.width : left;
   port_blit(port, pose.x + PAWN_DX + x, pose.y + PAWN_DY + shadow.dy, at, creature_lut(art, sc.light, -1));
+}
+
+// A pixel of the clump in the view as the ground would be lit there (veil.mjs veil_pixel): by day, at dusk, at night, then the
+// rain's and the veil's. `at` is the place pixel { x, y, look }, look the ground's tint (world-ground.mjs ground_tint).
+function clump_pixel(port, sc, at, colour) {
+  const view_x = at.x - port.x, view_y = at.y - port.y;
+  if (colour === 0 || view_x < 0 || view_x >= VIEW_W || view_y < 0 || view_y >= VIEW_H) return;
+  port.pixels[view_y * VIEW_W + view_x] = veil_pixel(sc.veil, at.look, at.x, at.y, colour);
+}
+
+// Is the grass clump drawn over this creature: only over a Wickle drawn in tall grass (`lean.sink` is hers alone, `lean.grass` her tile's
+// grass) who keeps still or sleeps there; while she walks in it (drawn WICKLE_GRASS_DROP lower) there is none.
+function clump_shown(sc, lean) {
+  const art = sc.pieces_art;
+  if (art === null || art === undefined || !art.grass_clump || lean.sink === 0 || lean.grass === 0) return false;
+  return lean.asleep === 1 || lean.y !== WICKLE_GRASS_DROP;
+}
+
+// The grass clump over a Wickle who keeps still or sleeps in tall grass, after her: its left column on column WICKLE_CLUMP_X of her 32 px
+// picture, its foot on row WICKLE_CLUMP_FOOT of it, WICKLE_CLUMP_SLEEP_DY lower when she sleeps, mirrored with her; every colour lit as
+// the ground under her is, by its own number. `lean.top` is where her picture's top row is drawn. Nothing when the art has no clump.
+export function wickle_clump_draw(port, sc, pose, lean) {
+  if (!clump_shown(sc, lean)) return;
+  const flip = pose.face < 0, clump = sc.pieces_art.grass_clump;
+  const left = pose.x + PAWN_DX + pose.dx + lean.x + (flip ? PAWN_SIZE - WICKLE_CLUMP_X - WICKLE_CLUMP_W : WICKLE_CLUMP_X);
+  const y = lean.top - lean.y + WICKLE_CLUMP_FOOT + 1 - WICKLE_CLUMP_H + lean.asleep * WICKLE_CLUMP_SLEEP_DY;
+  const at = { x: 0, y, look: ground_tint(sc, port) };
+  for (let j = 0; j < WICKLE_CLUMP_H; j++, at.y++) {
+    for (let i = 0; i < WICKLE_CLUMP_W; i++) {   // i: the column drawn; mirrored, it reads the picture's other end
+      at.x = left + i;
+      clump_pixel(port, sc, at, clump.pixels[j * WICKLE_CLUMP_W + (flip ? WICKLE_CLUMP_W - 1 - i : i)]);
+    }
+  }
 }
 
 // A ground shadow picture (with its `blend` tables) laid with its top left at (x, y) of the world: each pixel's strength (1 or 2) picks the

@@ -262,6 +262,18 @@ function take_released(game, inn) {
   }
 }
 
+// The Station holds this Companion as lost: every mibi it carried is home, even in the middle of a walk (the walk is lost with it).
+function take_lost(game, inn) {
+  const dock = game.dock;
+  if (!inn.lost || dock.carried_n === 0) return;
+  while (dock.carried_n > 0) {
+    const id = dock.carried[dock.carried_n - 1];
+    dock_carry_remove(dock, dock.carried_n - 1);
+    game_emit(game, EV_CARRY_LEFT, id, 0);
+  }
+  dock_set_lead(dock, -1);
+}
+
 // What the Station says back is applied, in the order of the design's table 2.2: the dock's state, the crates it took, the Probe, the
 // mibis, the kinds known, the requests, the released. The events of it are the game's events until the next press. A record applied twice
 // changes nothing the second time; one older than the dock the Companion has taken changes only the crates. The pods returned to the wild
@@ -274,10 +286,12 @@ export function dock_take(game, inn) {
   if (lifted) { dock_msg_gone(game); }
   take_crates(game, inn);
   if (!inn.docked && inn.dock_n <= dock.dock_seen) return;
-  if (inn.dock_n > dock.dock_seen) dock_set_dock_seen(dock, inn.dock_n);
+  const fresh = inn.dock_n > dock.dock_seen;
+  if (fresh) dock_set_dock_seen(dock, inn.dock_n);
   take_probe(game, inn);
   take_mibis(game, inn);
   take_known(dock, inn);
+  if (fresh) take_lost(game, inn);   // only at the dock itself: a mibi asked along since is not sent home again
   if (dock_on_exp(game)) return;
   take_requests(game, inn);
   take_released(game, inn);

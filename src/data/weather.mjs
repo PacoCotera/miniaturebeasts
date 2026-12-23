@@ -94,7 +94,8 @@ export const COLOUR_WHITE = 8;
 
 // The weather art's pack (baked/pack/weather.pack): the rain streak, the bolt in yellow and in cream, the fog's mark (pictures of palette
 // numbers, 0 where nothing is drawn), the puffs' tone (a table of three numbers: by day, at dusk, at night) and the PUFF_N puffs' share
-// maps (sixteenths a pixel), then the fog bank's whole table at dusk and at night (256 numbers each, in place of the day's light table).
+// maps (sixteenths a pixel), then the fog bank's whole table at dusk and at night and the storm's whole table at dusk (256 numbers each,
+// each in place of the day's own light table).
 export const WEATHER_ENTRY_RAIN = 0;
 export const WEATHER_ENTRY_BOLT_YELLOW = 1;
 export const WEATHER_ENTRY_BOLT_CREAM = 2;
@@ -103,4 +104,20 @@ export const WEATHER_ENTRY_PUFF_TONE = 4;
 export const WEATHER_ENTRY_PUFF = 5;       // PUFF_N pictures from here
 export const WEATHER_ENTRY_FOG_DUSK = 11;
 export const WEATHER_ENTRY_FOG_NIGHT = 12;
-export const WEATHER_ENTRIES = 13;
+export const WEATHER_ENTRY_STORM_DUSK = 13;
+export const WEATHER_ENTRIES = 14;
+
+// Art's signed steps of 2026-12-23 for the storm at dusk, each a flat list of (number, the number it takes): the deep sea's five and the
+// pale meadow's three on art's whole table (weatherart_load), and the answers of the veil out of his sight under the storm by day and at
+// dusk (the water's, and by day the moss's too; both hold the far earth and sand too: 136, 185 and 141; set on the veil's table once it is made, as the wall's are, render/weather.mjs).
+// The day's own steps are in store/light.mjs.
+export const STORM_DUSK_STEPS = [
+  122, 151, 112, 148, 108, 150, 134, 188, 144, 210,
+  227, 174, 217, 169, 240, 193,
+];
+export const STORM_DAY_OUT = [
+  122, 151, 112, 148, 108, 150, 134, 152, 144, 188,
+  125, 171, 123, 171, 120, 171, 118, 171, 115, 171, 126, 55, 130, 55, 131, 55, 133, 55,
+  136, 53, 185, 53, 141, 180,
+];
+export const STORM_DUSK_OUT = [122, 148, 112, 158, 108, 249, 134, 151, 144, 152, 136, 53, 185, 53, 141, 180];

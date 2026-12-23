@@ -17,6 +17,7 @@ import { dash_line } from './mapdash.mjs';
 import { mark_blit } from './mapmarks.mjs';
 import { maprain_draw } from './maprain.mjs';
 
+const KEEP_STONE = 180;   // the one number the map's storm leaves as it is: the walk's table makes the far path a river (the walk keeps it)
 const EDGE_DASH = { on: MAPSTORM_DASH_ON, off: MAPSTORM_DASH_OFF };
 const land = { x: 0, y: 0, w: 0, h: 0 };   // the land in view, found once a draw (land_rect)
 const rain_box = { x: 0, y: 0, w: 0, h: 0 };   // the band's part of it, where the rain falls
@@ -58,7 +59,10 @@ function place_shade(view, storm, win, col, row) {
   const x = win.x + (col - win.col) * width;
   const y = win.y + (row - win.row) * height;
   for (let j = Math.max(0, y); j < Math.min(VIEW_H, y + height); j++) {
-    for (let i = Math.max(0, x); i < Math.min(VIEW_W, x + width); i++) view[j * VIEW_W + i] = storm[view[j * VIEW_W + i]];
+    for (let i = Math.max(0, x); i < Math.min(VIEW_W, x + width); i++) {
+      const at = j * VIEW_W + i;
+      if (view[at] !== KEEP_STONE) view[at] = storm[view[at]];
+    }
   }
 }
 

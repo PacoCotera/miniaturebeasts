@@ -2,8 +2,8 @@
 // f901589). Plain numbers, each with a C twin.
 // A habit is its code in a creature's `cr_hab` (HAB_NONE when none plays); the tables of the habits' words and samples have a row for each.
 
-import { ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, ITEM_FEATHER } from './hold.mjs';
-import { SP_UNTUVA, SP_TUIKIS, SP_PEPLOS, SP_RUPAR } from './species.mjs';
+import { ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, ITEM_FEATHER, ITEM_SCALE } from './hold.mjs';
+import { SP_UNTUVA, SP_TUIKIS, SP_PEPLOS, SP_RUPAR, SP_WICKLE } from './species.mjs';
 
 export const HAB_NONE = 0;
 export const HAB_SLEEP = 1;
@@ -18,40 +18,69 @@ export const HAB_TRUNDLE = 1;
 export const HAB_NAP = 2;
 export const HAB_DEW = 1;
 export const HAB_SUN = 1;
+export const HAB_BOUNCE = 2;     // a Peplos's second habit: she bounces about (her code 2, her row ROW_BOUNCE)
 export const ROW_TRUNDLE = 4;
 export const ROW_NAP = 5;
-export const HAB_GLOW = 1;       // a Tuikis's one habit: her tail tip lights gold (her code 1, her row ROW_GLOW)
+export const HAB_GLOW = 1;       // a Tuikis's first habit: her tail tip lights gold (her code 1, her row ROW_GLOW)
+export const HAB_DIG = 2;        // her second: she digs in among the stones (her code 2, her row ROW_DIG)
 export const ROW_GLOW = 6;
-export const ROW_DEW = 7;        // a Peplos's one habit: she finds dew (her code 1)
+export const ROW_DEW = 7;        // a Peplos's first habit: she finds dew (her code 1)
 export const ROW_SUN = 8;        // a Rupar's first habit: her slats to the sun (her code 1)
+export const ROW_BOUNCE = 9;     // a Peplos's second habit
+export const HAB_GAZE = 1;       // a Wickle's one habit: she gazes straight up at dusk (her code 1, her row ROW_GAZE)
+export const ROW_GAZE = 10;
+export const ROW_DIG = 11;       // a Tuikis's second habit
 export const HAB_BANK = 2;       // a Rupar's second habit: she digs up a bank (her code 2, her row ROW_BANK)
-export const ROW_BANK = 9;
-export const HAB_ROW_N = 10;
+export const ROW_BANK = 12;
+export const HAB_ROW_N = 13;
 export const HAB_ROW_UNTUVA = [HAB_NONE, ROW_TRUNDLE, ROW_NAP, HAB_NONE];
-export const HAB_ROW_TUIKIS = [HAB_NONE, ROW_GLOW, HAB_NONE, HAB_NONE];
-const HAB_ROW_PEPLOS = [HAB_NONE, ROW_DEW, HAB_NONE, HAB_NONE];
+export const HAB_ROW_TUIKIS = [HAB_NONE, ROW_GLOW, ROW_DIG, HAB_NONE];
+const HAB_ROW_PEPLOS = [HAB_NONE, ROW_DEW, ROW_BOUNCE, HAB_NONE];
 const HAB_ROW_RUPAR = [HAB_NONE, ROW_SUN, ROW_BANK, HAB_NONE];
+const HAB_ROW_WICKLE = [HAB_NONE, ROW_GAZE, HAB_NONE, HAB_NONE];
+// The habit rows of each kind that has its own (the others' are their codes).
+const HAB_ROWS_OF = {
+  [SP_UNTUVA]: HAB_ROW_UNTUVA, [SP_TUIKIS]: HAB_ROW_TUIKIS, [SP_PEPLOS]: HAB_ROW_PEPLOS, [SP_RUPAR]: HAB_ROW_RUPAR,
+  [SP_WICKLE]: HAB_ROW_WICKLE,
+};
 // The row of habit code `hab` of a creature of kind `sp`.
-export const habit_row = (sp, hab) => (sp === SP_UNTUVA ? HAB_ROW_UNTUVA[hab] : sp === SP_TUIKIS ? HAB_ROW_TUIKIS[hab]
-  : sp === SP_PEPLOS ? HAB_ROW_PEPLOS[hab] : sp === SP_RUPAR ? HAB_ROW_RUPAR[hab] : hab);
-// Does this kind play a habit of its own that he notes (the Untuva's trundle, the Tuikis's glow, the Peplos's dew, the Rupar's slats)?
-// A Loika's habits are her routine's.
-export const habit_kind = (sp) => (sp === SP_UNTUVA || sp === SP_TUIKIS || sp === SP_PEPLOS || sp === SP_RUPAR ? 1 : 0);
-// By habit row: the habit shows where she goes to a far note at dusk too (clear air), not only by day. Only the glow does: her light is
-// seen from far when the day's is not (rules/note.mjs note_place_seen).
-export const HAB_PLACE_AT_DUSK = [0, 0, 0, 0, 0, 0, 1, 0, 0, 0];
+export const habit_row = (sp, hab) => (sp in HAB_ROWS_OF ? HAB_ROWS_OF[sp][hab] : hab);
+// Does this kind play a habit of its own that he notes (the Untuva's trundle, the Tuikis's glow, the Peplos's dew, the Rupar's slats, the
+// Wickle's gaze, the Tuikis's dig)? A Loika's habits are her routine's.
+export const habit_kind = (sp) => (sp in HAB_ROWS_OF ? 1 : 0);
+// By habit row: the habit shows where she goes to a far note at dusk too (clear air), not only by day. The glow does: her light is
+// seen from far when the day's is not, and the gaze, which is at dusk (rules/note.mjs note_place_seen).
+export const HAB_PLACE_AT_DUSK = [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0];
 // An Untuva's trundle for each stop of her round (0 morning, 1 midday, 2 afternoon) is a bit of her day's record (night.sleep).
 export const TRUNDLE_STOP_BIT = [1, 2, 4];
-// A Tuikis's glow is once a day: its bit of her day's record (night.sleep).
+// A Tuikis's glow is once a day: its bit of her day's record (night.sleep); her dig has the next.
 export const GLOW_DAY_BIT = 1;
-// A Peplos's dew is one bit of the same record, set when it begins.
+export const DIG_DAY_BIT = 2;
+// A Peplos's dew is one bit of the same record, set when it begins; her bounce is the next.
 export const DEW_BIT = 1;
+export const BOUNCE_BIT = 2;
+// A Wickle's gaze is once a day: its bit of her day's record (night.sleep) is set when it begins; the next says he walked, left her
+// sight or stirred her while it played, which takes her pod from her (rules/habit.mjs gaze_tick).
+export const GAZE_DAY_BIT = 1;
+export const GAZE_BROKEN_BIT = 2;
+// Her gaze picture (art.creature_wickle_gaze) by beat: the first beat stands, then her face tips up.
+export const GAZE_FRAME = [-1, 0, 1, 2];
+export const GAZE_NEAR = 5;   // the tiles within which he must stay to bond her
 // What the action says of her, as bits (rules/creatures.mjs says them to rules/glow.mjs): she is idle, the part of day is dusk, she is
 // named, and today's glow has begun.
 export const GLOW_IDLE = 1;
 export const GLOW_DUSK = 2;
 export const GLOW_NAMED = 4;
 export const GLOW_DONE = 8;
+// And for her dig: the part of day is midday or the afternoon, and today's dig has begun.
+export const DIG_PART = 16;
+export const DIG_DONE = 32;
+
+// The ready bits of a Tuikis for rules/glow.mjs, from the part of day (RT_*: the glow's dusk and the dig's midday and afternoon).
+const GLOW_PART = [0, 0, DIG_PART, DIG_PART, GLOW_DUSK, GLOW_DUSK, 0];
+// What is so of her for her habits of her own: idle, the part of day, today's glow and dig begun (her day's record `day`), named.
+export const glow_ready = (idle, rt, day, named) => (idle ? GLOW_IDLE : 0) | GLOW_PART[rt] | ((day & GLOW_DAY_BIT) !== 0 ? GLOW_DONE : 0)
+  | ((day & DIG_DAY_BIT) !== 0 ? DIG_DONE : 0) | (named ? GLOW_NAMED : 0);
 
 // The tell is a few actions before the beats: 2, a wary one (wary of a half or more) waits one more, a steady one (drive under 1) is
 // slower to start by one. Doings are whole percent.
@@ -144,7 +173,16 @@ export const NOTE_B_MADE = 14;   // always set: a note was made (every other par
 
 // What a habit leaves when she is watched from near, by habit code (the reference's SAMPLE): the keepsake's item, 0 for none. A plain sight
 // gives the first of these she has not yet given; the shake habit gives none.
-export const HAB_SAMPLE = [0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_CLAW];
+export const HAB_SAMPLE = [
+  0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_FEATHER, ITEM_TUFT, ITEM_CLAW, ITEM_CLAW,
+];
+// The same as the row of the noun tables (data/hold.mjs item_noun): the word of the keepsake of each habit row.
+export const HAB_NOUN = [
+  0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_FEATHER, ITEM_TUFT, ITEM_SCALE, ITEM_CLAW,
+];
+// The row of the noun tables (WORD_LOG_ITEM, WORD_HER_SAMPLE, WORD_NOTE_SAMPLE) of keepsake `item` of a creature of kind `sp`: a Tuikis's
+// claw-coded keepsake is her shed scale.
+export const item_noun = (sp, item) => (sp === SP_TUIKIS && item === ITEM_CLAW ? ITEM_SCALE : item);
 // The keepsake of the habit code `hab` of a creature of kind `sp`.
 export const habit_sample = (sp, hab) => HAB_SAMPLE[habit_row(sp, hab)];
 

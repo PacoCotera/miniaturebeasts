@@ -19,7 +19,14 @@ import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
 import {
   CHECK_NONE, CHECK_STILL, CHECK_KEEP, CHECK_KEEP_TO, CHECK_OFFER, CHECK_UNKNOWN, CHECK_HER_NAME, CHECK_BRING_FRUIT,
 } from '../data/codes.mjs';
-import { game_cr_add } from '../state/creature.mjs';
+import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
+import { game_cr_go } from '../state/creature-turn.mjs';
+import { game_told_put } from '../state/creature-routine.mjs';
+import { night_sleep_set } from '../state/night.mjs';
+import { her_screen, tag_screen, tag_is_playing } from './her-screen.mjs';
+import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_DUSK } from '../data/creatures.mjs';
+import { DAY_PLAYED } from '../data/habit.mjs';
+import { SP_WICKLE } from '../data/species.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { her_follow_put } from '../state/her.mjs';
 
@@ -138,4 +145,96 @@ test('the Loika he follows, her habit playing in view, takes the button from ano
   game_here(s.game).cr_hab[1] = 0;
   check_label(s.game, s.lv, s.front, CHECK_NONE);
   assert.equal(check_label_slot(), 0);   // her habit over: the one in front again
+});
+
+// Dusk, nothing in front, the explorer at (5, 5): Loika 8 stands near at (6, 5) and Loika 9 far at (9, 5), each at her own bed with her
+// sleep recorded, so each sleeps until her habit is set to play.
+function dusk() {
+  const s = scene(1, 1);
+  game_set_phase(s.game, PHASE_PLACE);
+  game_set_out(s.game, s.game.cell, 0);
+  game_light_spend(s.game, 500);
+  game_cr_add(s.game, cr_spec({ id: 9, x: 9, y: 5, wary: 50, drive: 60 }));
+  night_met_add(s.game.night, 9, 2);
+  for (let i = 0; i < 2; i++) {
+    for (let k = 0; k < SLOT_N; k++) game_cr_haunts(s.game, i, k, k === SLOT_BED ? 0 : NO_SITE);
+    game_cr_go(s.game, i, RT_DUSK, 5 * TILE_KEY + game_here(s.game).cr_x[i]);
+    night_sleep_set(s.game.night, [ID, 9][i], DAY_PLAYED);
+  }
+  s.front.kind = FRONT_NONE;
+  return s;
+}
+const keeps = (s) => { check_label(s.game, s.lv, s.front, CHECK_NONE); return check_label_slot(); };
+
+test('he follows A, who sleeps; B plays and her tell was shown: the brackets are B\'s', () => {
+  const s = dusk();
+  her_follow_put(s.game.her, ID);
+  assert.equal(keeps(s), 0);   // both sleep: the one he follows
+  game_here(s.game).cr_hab[1] = 1;
+  game_told_put(s.game, 9, 1);
+  assert.equal(keeps(s), 1);
+});
+
+test('a sleeper nearer than the one who plays: the one who plays', () => {
+  const s = dusk();
+  game_here(s.game).cr_hab[1] = 1;
+  assert.equal(keeps(s), 1);
+});
+
+test('nobody plays, two sleep: the one he follows, else the nearest', () => {
+  const s = dusk();
+  assert.equal(keeps(s), 0);
+  her_follow_put(s.game.her, 9);
+  assert.equal(keeps(s), 1);
+});
+
+test('two play: the one whose tell was shown, then the one he follows, then the nearest', () => {
+  const s = dusk();
+  game_here(s.game).cr_hab[0] = 1;
+  game_here(s.game).cr_hab[1] = 1;
+  assert.equal(keeps(s), 0);
+  her_follow_put(s.game.her, 9);
+  assert.equal(keeps(s), 1);
+  game_told_put(s.game, ID, 1);
+  assert.equal(keeps(s), 0);
+});
+
+test('the name tag stands on the one the brackets stand on, not on the nearer named one', () => {
+  const s = dusk();
+  night_met_add(s.game.night, ID, 1);
+  game_here(s.game).cr_hab[1] = 1;
+  assert.equal(her_screen(s.game, s.lv), ID);   // the nearest named one
+  assert.equal(tag_screen(s.game, s.lv, ID), 9);
+});
+
+test('the name tag stands on a named Wickle who plays, a kind with no routine, not on the nearer Loika', () => {
+  const s = dusk();
+  game_here(s.game).cr_sp[1] = SP_WICKLE;
+  s.game.night.named[9] = 1;
+  game_here(s.game).cr_hab[1] = 1;
+  dock_known_add(s.game.dock, SP_WICKLE);
+  assert.equal(keeps(s), 1);
+  assert.equal(tag_screen(s.game, s.lv, ID), 9);
+});
+
+test('he faces A: the brackets and the name are hers, whether she is awake or sleeps, while B sleeps or plays elsewhere', () => {
+  const s = dusk();
+  night_met_add(s.game.night, ID, 1);
+  const place = game_here(s.game);
+  s.front.kind = FRONT_LOIKA;
+  s.front.slot = 0;
+  const tag = () => tag_screen(s.game, s.lv, her_screen(s.game, s.lv), keeps(s));
+  assert.equal(tag(), ID);   // both sleep
+  night_sleep_set(s.game.night, ID, 0);
+  assert.equal(tag(), ID);   // A awake, B asleep
+  place.cr_hab[1] = 1;
+  assert.equal(tag(), ID);   // B plays
+  her_follow_put(s.game.her, 9);
+  assert.equal(tag(), 9);    // B plays and he follows her: brackets and name are B's
+});
+
+test('tag_is_playing: true for the one who plays or sleeps in view, not for another', () => {
+  const s = dusk();
+  game_here(s.game).cr_hab[1] = 1;
+  assert.deepEqual([tag_is_playing(s.game, s.lv, 9), tag_is_playing(s.game, s.lv, ID), tag_is_playing(s.game, s.lv, -1)], [1, 0, 0]);
 });

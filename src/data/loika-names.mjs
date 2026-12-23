@@ -49,13 +49,30 @@ export const PEPLOS_NAMES = [
   'Silk', 'Skip', 'Spangle', 'Swift', 'Tassel', 'Trill', 'Twirl', 'Veil', 'Waft', 'Whisk', 'Zephyr',
 ];
 
+// The Wickle's names, in the editor's order.
+export const WICKLE_NAMES = [
+  'Aurora', 'Bulrush', 'Catkin', 'Comet', 'Cosmos', 'Croon', 'Cygnet', 'Daydream', 'Eve', 'Flax', 'Gloam', 'Halo', 'Hush', 'Lullaby',
+  'Luna', 'Lyric', 'Marram', 'Meteor', 'Moon', 'Muse', 'Nimbus', 'Nod', 'Orbit', 'Pampas', 'Papyrus', 'Pennant', 'Plait', 'Reverie',
+  'Rush', 'Saturn', 'Sonnet', 'Spindle', 'Spire', 'Star', 'Steeple', 'Sway', 'Timothy', 'Tulip', 'Vesper', 'Vigil', 'Wisp', 'Wonder',
+  'Yonder', 'Zenith',
+];
+
+// The Tuliko's names, in the editor's order.
+export const TULIKO_NAMES = [
+  'Amble', 'Byway', 'Causeway', 'Clamber', 'Compass', 'Copse', 'Detour', 'Doubloon', 'Farthing', 'Fathom', 'Florin', 'Ford', 'Groat',
+  'Guinea', 'Hike', 'Jade', 'Jaunt', 'Journey', 'Lane', 'Laurel', 'League', 'Locket', 'Meander', 'Mile', 'Mosaic', 'Nomad', 'Pace',
+  'Penny', 'Pilgrim', 'Ramble', 'Ranger', 'Rover', 'Saunter', 'Scallop', 'Sequin', 'Sixpence', 'Stile', 'Stride', 'Stroll', 'Token',
+  'Trek', 'Verge', 'Wander', 'Wayfarer',
+];
+
 // The table of each kind by its number (null for a kind with no table), and the tag the realm's seeded order of that table is drawn with.
 export const NAMES_BY_KIND = [
   LOIKA_NAMES, TUIKIS_NAMES, UNTUVA_NAMES, null, null, null, AZKON_NAMES, RUPAR_NAMES, null, null, null, PEPLOS_NAMES, null, null, null,
-  null, null, null, null, null,
+  null, WICKLE_NAMES, null, null, TULIKO_NAMES,
 ];
 export const NAME_TAGS = [
   'loika-names', 'tuikis-names', 'untuva-names', null, null, null, 'azkon-names', 'rupar-names', null, null, null, 'peplos-names',
+  null, null, null, null, 'wickle-names', null, null, 'tuliko-names',
 ];
 
 // The name of a number (kind * 256 + place from 1), or 'a Loika' for 0 or a number with no table: the words read her so until she is

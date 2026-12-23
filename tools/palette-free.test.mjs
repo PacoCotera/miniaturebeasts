@@ -3,10 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { free_slots, undrawn_slots } from '../parity/palette-free.mjs';
 
-test('no number a kind\'s colour may take is drawn by a baked place', () => {
+test('no number a kind\'s colour may take is drawn by the tile set', () => {
   const undrawn = new Set(undrawn_slots());
   for (const number of free_slots()) {
-    assert.ok(undrawn.has(number), 'number ' + number + ' is drawn by a baked place: move it out of `free` and `kinds`');
+    assert.ok(undrawn.has(number), 'number ' + number + ' is drawn by the tile set: move it out of `free` and `kinds`');
   }
 });
 

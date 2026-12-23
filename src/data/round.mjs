@@ -63,3 +63,26 @@ export const PLACE_AZKON_SHELTER = 12;
 export const PLACE_OF_PART_AZKON = [
   PLACE_AZKON_FRUIT, PLACE_AZKON_FRUIT, PLACE_AZKON_ROCK, PLACE_AZKON_ROCK, PLACE_AZKON_SHELTER, PLACE_AZKON_SHELTER, PLACE_AZKON_SHELTER,
 ];
+
+// The Wickle's day (rules/sites-wickle.mjs draws her places): her grass (a tall-grass tile of the place by her own draw), her cup (the dew
+// cup nearest her grass; where the place has none, her grass: she drinks the dew there) and her edge (a clear tile beside her grass). The
+// cup at dawn and in the morning, the grass at midday, in the afternoon, at last light and at night, the edge at dusk.
+// The decals of the tile set that are the tall grass clumps, 15 x 19 px (sprites 140 and 141, the first of the plant run PLANT_CLUMP): her
+// grass is one of them where the place has one.
+export const WICKLE_CLUMP_SPRITES = [140, 141];
+export const PLACE_GRASS = 13;
+export const PLACE_GRASS_CUP = 14;
+export const PLACE_GRASS_EDGE = 15;
+export const PLACE_OF_PART_WICKLE = [
+  PLACE_GRASS_CUP, PLACE_GRASS_CUP, PLACE_GRASS, PLACE_GRASS, PLACE_GRASS_EDGE, PLACE_GRASS, PLACE_GRASS,
+];
+
+// The Tuliko's day (rules/sites-rupar.mjs draws her places): her bush (a fruit bush of the place by her own draw; where there is none,
+// leaves at a trunk), her edge (the lip of a drop; where there is none, an open glade) and her trunk (a tree trunk of the place; her bed).
+// She goes round them by day, the bush at dawn and midday, the edge in the morning and the afternoon, and from dusk her trunk.
+export const PLACE_TULIKO_BUSH = 16;
+export const PLACE_TULIKO_EDGE = 17;
+export const PLACE_TULIKO_TRUNK = 18;
+export const PLACE_OF_PART_TULIKO = [
+  PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_TRUNK, PLACE_TULIKO_TRUNK, PLACE_TULIKO_TRUNK,
+];

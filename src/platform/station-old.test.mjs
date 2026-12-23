@@ -20,7 +20,7 @@ import {
   hold_pod_put_her, hold_pod_set_id, hold_pod_set_got, hold_set_mat, hold_sample_put,
   hold_sample_set_whose } from '../state/hold.mjs';
 import { EV_CRATES_TAKEN, EV_MIBI_HOME, EV_CARRY_TOOK, EV_CARRY_REFUSED } from '../data/codes.mjs';
-import { IDK_SLAB, IDK_NIGHT, HOW_SLAB, MAT_E, MAT_D, MAT_S, ITEM_WHISKER } from '../data/hold.mjs';
+import { IDK_SLAB, IDK_NIGHT, HOW_SLAB, MAT_E, MAT_D, MAT_S, ITEM_WHISKER, ITEM_CLAW } from '../data/hold.mjs';
 import { WEV_FRUIT, WEV_QUIET, WEV_MAX } from '../data/cargo.mjs';
 import { REFUSE_FULL, NAME_MAX } from '../data/dock.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
@@ -69,6 +69,7 @@ function game_with_crates() {
   hold_pod_set_id(game.hold, 2, { sp: TUIKIS_KIND, idk: IDK_NIGHT, ida: 95, idb: 0, cell: 196, name: TUIKIS_NAME, gs: 4000000002 });
   game.hold.pod_n = 3;
   hold_sample_set_whose(game.hold, hold_sample_put(game.hold, ITEM_WHISKER, 94, 123456789), TUIKIS_NAME, TUIKIS_KIND);
+  hold_sample_set_whose(game.hold, hold_sample_put(game.hold, ITEM_CLAW, 95, 223456789), TUIKIS_NAME, TUIKIS_KIND);   // her shed scale
   trip_met_add(game.trip, LOIKA_KIND);
   const at = bay_seal(game.bay, game.hold, game.trip, { num: 1, day_end: 0, explored: 2, of: 3 });
   // The crate carries the events a converted save gives it: no rule seals any.
@@ -138,8 +139,11 @@ test('the document has the fields of the reference Companion and a Station that 
   const tuikis = st.tray.find((piece) => piece.id === 'x' + sv.wid + '-1:n95');
   assert.deepEqual([tuikis.gs, tuikis.how, tuikis.nm, tuikis.sp], [4000000002, 'night', TUIKIS_NAMES[2], 1],
     'her pod opens as a Tuikis with her name');
-  assert.equal(st.samples.length, 1);
+  assert.equal(st.samples.length, 2);
   assert.deepEqual([st.samples[0].item, st.samples[0].habit, st.samples[0].chapter, st.samples[0].lo, st.samples[0].id], ['whisker', 'calm', 'face', 94, 'x' + sv.wid + '-1:s' + (123456789).toString(36)]);
+  const scale = st.samples[1];
+  assert.deepEqual([scale.item, scale.habit, scale.chapter, scale.lo], ['scale', 'dig', 'legs-tail', 95],
+    'a Tuikis\'s claw-coded keepsake is her shed scale');
   assert.deepEqual(st.metIds, ['S01']);
   assert.equal(st.turn, 7);
 });
@@ -383,6 +387,25 @@ test('a Companion with another world reads nothing from a household of the Stati
   assert.equal(store.map.get(keys.save(ad.id)), before, 'nothing was written');
   assert.equal(station_poll(ad, dock_in_new(), 'w' + (777).toString(36)), 0, 'nothing is read from it');
   assert.equal(station_poll(ad, dock_in_new(), 'wold'), 1, 'its own world reads as before');
+});
+
+// There are 48 lands: a Companion that was emptied can come upon the household's own land. When its realm began tells the two apart.
+test('a Companion emptied onto the same land reads nothing from the household and writes nothing over its last dock', () => {
+  const out = dock_out_new();
+  out.seed = 777;
+  const wid = 'w' + (777).toString(36);
+  const kept = '{"began":500}';
+  const st = { wid, mibis: [{ id: '1' }], dock: { docked: true } };
+  const doc = { v: 10, wid, seed: 777, companionId: 'cabcdefghijkl', save: kept, st };
+  const keys = station_keys('mbrw-');
+  const store = store_new({ [keys.id]: 'cabcdefghijkl', [keys.save('cabcdefghijkl')]: JSON.stringify(doc) });
+  const emptied = station_open(store, 'mbrw-', () => NOW, () => 0.5, () => 900);
+  assert.equal(station_offer(emptied, out, SAVE), OLD_OTHER_REALM);
+  assert.equal(station_poll(emptied, dock_in_new(), wid), 0);
+  assert.equal(JSON.parse(store.map.get(keys.save('cabcdefghijkl'))).save, kept, 'the last dock is still there');
+  const same = station_open(store, 'mbrw-', () => NOW, () => 0.5, () => 500);
+  assert.equal(station_poll(same, dock_in_new(), wid), 1);
+  assert.equal(station_offer(same, out, SAVE), OLD_WROTE, 'the one it is for goes on');
 });
 
 // household-kept-2: a household is not only mibis. A Station part of a realm with pods, a growing pod, rooms or changed Energy is kept;

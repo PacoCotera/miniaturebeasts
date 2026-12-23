@@ -46,6 +46,7 @@ export const PAN_ONE = 1024;
 // A prop sorts against the pawn by its foot: the reference's page y of a prop is its baked sortY less the
 // apron and 43 px (places/src/page.mjs propItems).
 export const PROP_SORT_BIAS = 43;
+export const PROP_FRONT = 3;   // a thing one may stand on sorts at most this many rows below its tile's top (CREATURE_SORT less one)
 
 // Directions, in the order the baked rim bits are written.
 export const DIR_UP = 0;

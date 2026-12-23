@@ -7,7 +7,7 @@
   "lvgl": 0,
   "main": 0,
   "platform": 1,
-  "render": 10,
+  "render": 9,
   "rules": 5,
   "sound": 0,
   "state": 0,
@@ -30,7 +30,7 @@
   "ui": 33
  },
  "bags": {
-  "render": 53,
+  "render": 49,
   "rules": 48,
   "state": 5
  }

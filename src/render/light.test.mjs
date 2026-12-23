@@ -61,7 +61,9 @@ test('the levels pick the tables: nothing by day, the night\'s and the dusk\'s o
   assert.equal(L.ground, loaded.tables.night);
   assert.equal(L.crown, loaded.tables.crown);
   assert.equal(L.lamp, 1);
-  for (let c = 1; c < 256; c++) assert.equal(L.veil[c], loaded.tables.dark[loaded.tables.night[c]]);
+  const water = [122, 112, 108, 134, 144];   // out of his sight the water has art's own answers (data/light-steps.mjs)
+  for (let c = 1; c < 256; c++) if (!water.includes(c)) assert.equal(L.veil[c], loaded.tables.dark[loaded.tables.night[c]]);
+  assert.deepEqual(water.map((c) => L.veil[c]), [250, 48, 48, 158, 151]);
   assert.equal(loaded.tables.night[0], 0);
   assert.equal(loaded.tables.dusk[0], 0);
 });
@@ -102,4 +104,22 @@ test('the explorer at dusk goes through the dark table by the nearest colour of 
   assert.equal(hex(t[254]), '8e7c73');
   light_set(L, LEVEL_NIGHT, PART_NIGHT);
   assert.equal(light_hero(L, pal), t);
+});
+
+test('out of his sight the stony ground keeps its warmth by day: its steps in the veil; dusk and night as they were', () => {
+  const loaded = light_load(pack('light'));
+  const L = light_new(loaded.tables);
+  const dark = loaded.tables.dark;
+  const cases = [[PART_DAWN, [[207, 116], [211, 116], [191, 51], [218, 191], [237, 207]]], [PART_MIDDAY, [[207, 116], [237, 207]]],
+    [PART_AFTERNOON, [[207, 180], [211, 180], [191, 51], [218, 116], [237, 116]]]];
+  for (const [part, steps] of cases) {
+    light_set(L, LEVEL_CLEAR, part);
+    for (const [from, to] of steps) assert.equal(L.veil[from], to);
+    assert.equal(L.veil[5], dark[5]);
+  }
+  light_set(L, LEVEL_DUSK, PART_DUSK);
+  assert.equal(L.veil[207], dark[loaded.tables.dusk[207]]);
+  assert.deepEqual([122, 112, 108, 134, 144].map((c) => L.veil[c]), [25, 250, 249, 108, 191]);
+  light_set(L, LEVEL_NIGHT, PART_NIGHT);
+  assert.equal(L.veil[207], dark[loaded.tables.night[207]]);
 });

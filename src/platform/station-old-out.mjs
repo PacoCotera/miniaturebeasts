@@ -4,15 +4,15 @@
 // a link driver in its place.
 import { WEV_NAME, WEV_MAX } from '../data/cargo.mjs';
 import {
-  POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, POD_DV, ITEM_HABIT_WORD, ITEM_HABIT_WORD_UNTUVA, SAMPLE_WORDS_TUIKIS, SAMPLE_WORDS_RUPAR,
-  ITEM_TUFT, ITEM_CLAW, IDK_RETURNED,
+  POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, POD_DV, ITEM_HABIT_WORD, ITEM_HABIT_WORD_UNTUVA, SAMPLE_WORDS_TUIKIS, SAMPLE_WORDS_WICKLE,
+  SAMPLE_WORDS_TUIKIS_SCALE, SAMPLE_WORDS_RUPAR, ITEM_TUFT, ITEM_CLAW, IDK_RETURNED,
 } from '../data/hold.mjs';
 import { ret_fields, ret_shed_find } from './station-old-ret.mjs';
 import { WORD_GROUND, WORD_LAND_OF_GROUND } from '../data/hold-words.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
 import { KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
-import { SP_UNTUVA, SP_TUIKIS, SP_RUPAR } from '../data/species.mjs';
+import { SP_UNTUVA, SP_TUIKIS, SP_WICKLE, SP_RUPAR } from '../data/species.mjs';
 import { pod_id_text } from '../data/pod-id.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { CARE_NO_GROWN, CARE_NO_MEM, REFUSE_FULL, REFUSE_CARRIED, REFUSE_RELEASED, REFUSE_UNKNOWN } from '../data/dock.mjs';
@@ -21,6 +21,8 @@ export const OLD_SAVE_V = 10;                                  // the save versi
 const HOW_WORD = ['ground', 'slab', 'night'];                  // how a pod was found, by data/hold.mjs HOW_*
 // the Station's chapter a sample answers, by ITEM_* (a tuft is the Coat's, a whisker the Face's, a claw the Legs & Tail's)
 const CHAPTER_WORD = ['', 'coat', 'face', 'legs-tail', 'coat'];
+const SAMPLE_OWN = { [SP_TUIKIS]: SAMPLE_WORDS_TUIKIS, [SP_WICKLE]: SAMPLE_WORDS_WICKLE };   // a tuft's words by kind
+const SAMPLE_OWN_CLAW = { [SP_TUIKIS]: SAMPLE_WORDS_TUIKIS_SCALE, [SP_RUPAR]: SAMPLE_WORDS_RUPAR };   // a claw's words by kind
 const WHY_WORD = [];
 WHY_WORD[REFUSE_FULL] = 'full';
 WHY_WORD[REFUSE_CARRIED] = 'carried';
@@ -47,9 +49,20 @@ export function station_wid(seed) {
 const filled = (list) => Array.isArray(list) && list.some(Boolean);
 const changed = (st) => st.e !== 4 || st.d !== 6 || st.s !== 6;
 const touched = (st) => [st.mibis, st.tray, st.waiting, st.caps].some(filled) || st.rooms > 1 || changed(st);
-export function station_other_realm(doc, wid) {
+// `began` is when the Companion's realm began (0: not said): a realm of the same land begun at another time is another one too.
+export function station_other_realm(doc, wid, began = 0) {
   const st = doc && typeof doc === 'object' ? doc.st : null;
-  return !!st && typeof st === 'object' && st.wid != null && st.wid !== wid && touched(st);
+  if (!st || typeof st !== 'object' || st.wid == null) return false;
+  return (st.wid !== wid || station_other_began(doc, began)) && touched(st);
+}
+
+// Does the Companion's save in the document say its realm began at another time? There are 48 lands, so an emptied Companion can come
+// upon the same one. What either side does not say is no difference.
+export function station_other_began(doc, began) {
+  if (began === 0 || typeof doc.save !== 'string') return false;
+  let had = 0;
+  try { had = JSON.parse(doc.save).began || 0; } catch { return false; }
+  return had !== 0 && had !== began;
 }
 
 // A crate's id as the reference spells it: x<wid>-<n>, and c<trip> after a second end in one day.
@@ -86,17 +99,12 @@ function pod_row(bay, k, sheds) {
   return row;
 }
 
-// A kind's own words for a keepsake that shares an item code with a Loika's: the Tuikis's gold fleck (not a tuft), the Rupar's claw.
-function sample_words_own(sp, item) {
-  if (sp === SP_TUIKIS && item === ITEM_TUFT) return SAMPLE_WORDS_TUIKIS;
-  return sp === SP_RUPAR && item === ITEM_CLAW ? SAMPLE_WORDS_RUPAR : null;
-}
-
 function sample_row(out, k) {
   const bay = out.bay;
   const item = bay.sample_item[k];
   const words = bay.sample_sp[k] === SP_UNTUVA ? ITEM_HABIT_WORD_UNTUVA : ITEM_HABIT_WORD;
-  const own = sample_words_own(bay.sample_sp[k], item);
+  // a Tuikis's fleck and shed scale, a Wickle's plume, a Rupar's claw: not a Loika's tuft and claw
+  const own = item === ITEM_TUFT ? SAMPLE_OWN[bay.sample_sp[k]] : item === ITEM_CLAW ? SAMPLE_OWN_CLAW[bay.sample_sp[k]] : undefined;
   return {
     id: 's' + bay.sample_id[k].toString(36), lo: bay.sample_from[k], name: loika_name_of(bay.sample_name[k]),
     sp: bay.sample_sp[k], habit: own?.habit ?? words[item], item: own?.item ?? ['', 'tuft', 'whisker', 'claw', 'tuft'][item],

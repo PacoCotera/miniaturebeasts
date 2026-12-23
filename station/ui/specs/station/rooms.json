@@ -369,7 +369,7 @@
      "x": [16, 180, 460, 700, 1009],
      "top": [420, 380, 360, 455],
      "bottom": 551,
-     "keepOuts": [[36, 528, 59, 18], [746, 526, 52, 18]]
+     "keepOuts": [[36, 528, 59, 18], [746, 526, 52, 18], [535, 360, 89, 12]]
     },
     {
      "id": "shelf",
@@ -410,8 +410,8 @@
     {
      "id": "ferns-fogger",
      "kind": "back",
-     "rect": [556, 332, 46, 29],
-     "picture": "room-ferns-fogger-{light}-46x29"
+     "rect": [545, 342, 68, 40],
+     "picture": "room-ferns-fogger-{light}-68x40"
     },
     {
      "id": "ferns-copper-1",
@@ -428,7 +428,7 @@
     {
      "id": "ferns-mist-1",
      "kind": "back",
-     "rect": [530, 312, 104, 26],
+     "rect": [527, 328, 104, 26],
      "picture": "room-ferns-mist-1-{light}-104x26"
     },
     {

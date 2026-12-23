@@ -23,7 +23,7 @@ import { ease_in_fog, ease_cover_at } from './ease.mjs';
 import { cr_step_toward } from './cr-step.mjs';
 import { calm_visit } from './calm.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
-import { habit_lose, dew_act, sun_tick, sun_due, SUN_NOT } from './habit.mjs';
+import { habit_lose, dew_act, sun_tick, sun_due, SUN_NOT, gaze_tick } from './habit.mjs';
 import { flight_start, flight_act, face_him, unhurried } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';
@@ -91,6 +91,22 @@ export function notice_sun(game, level, i, rt, world) {
     return 1;
   }
   return sun_tick(game, level, i, sun_due(game, level, i, rt, world)) !== SUN_NOT || playing === 1 ? 1 : 0;
+}
+
+// The action of a Wickle's gaze (habit.mjs gaze_tick): at dusk, at the edge of her grass, once a day. While it plays a strike, his Call
+// or a step of his that reaches her loses it (as the Peplos's dew is lost), and she then looks up as the others do. Returns 1 when her
+// own action is taken, and 0 when she goes about the rest of hers.
+export function notice_gaze(game, level, i, rt, world) {
+  const place = game_here(game);
+  if (place.cr_hab[i] !== HAB_NONE) {
+    startle(game, level, i, world);
+    if (place.cr_st[i] !== ST_HAB) {
+      habit_lose(game, i);
+      return 1;
+    }
+    if (notice_threat(game, i, world) === 1) habit_lose(game, i);
+  }
+  return gaze_tick(game, level, i, rt, world);
 }
 
 // Did a strike land within STRIKE_STARTLE tiles of creature i?

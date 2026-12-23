@@ -412,6 +412,7 @@ export const podById = (st, id) => st.tray.find((p) => p.id === id) || null;
 // The carried set lives on the Companion (`sv.carried`); the Station reads it and asks for changes through the request queue `st.carryReqs`.
 // carriedIds is the one accessor: the Companion's carried list (or the old single `with` of a save the Companion has not migrated), as ids of the Station's mibis that are not released.
 export function carriedIds(st, sv) {
+  if (st.lost) return [];   // a Companion held as lost carries nobody: what it carried is home
   const raw = sv && Array.isArray(sv.carried) ? sv.carried : sv && sv.with != null ? [sv.with] : [];
   return raw.filter((id) => { const m = mibiById(st, id); return m && !m.released; });
 }
@@ -433,7 +434,24 @@ export function projectCarried(st, sv) {
 }
 // R4b: the travellers' return. `st.face.carriedSeen` holds the ids the Companion carried when this was last read; each id in it that the carried set no longer holds has come home (the Companion applied its "home" at a dock): it walks in as a fresh arrival,
 // its roomSince = now (the clock must be good), and the ids now carried are written back. Read on every save read while docked (sitting.mjs mergeHome) and at the dock. Returns the ids that came home.
+// The Companion is lost (Settings, Your Companion): its carried mibis are home at once. `st.lost` (the time) holds it so, even in a walk,
+// until the old one docks and has put them home itself (rules/dock.mjs take_lost). Returns the ids that came home.
+export function markLost(st, sv, now = Date.now()) {
+  const ids = carriedIds(st, sv);
+  st.lost = now; st.lostWith = ids.slice(); logEv(st, "Companion lost");
+  (st.face ??= {}).carriedSeen = [];   // they are home already: not new arrivals when the old one docks
+  return ids;
+}
+// Who the Companion carried when it was lost, or now when it is not (the words of the Companion set aside).
+export const carriedBeforeLost = (st, sv) => (st.lost ? (st.lostWith ?? []) : carriedIds(st, sv));
+// The old Companion docked and its carried list is empty, or it has taken this dock (a mibi asked along since is then its own):
+// it knows, and the mark goes.
+function settleLost(st, sv) {
+  const raw = sv && Array.isArray(sv.carried) ? sv.carried : sv && sv.with != null ? [sv.with] : [];
+  if (st.lost && docked(st) && (raw.length === 0 || ((sv && sv.dockSeen) | 0) >= st.dockN)) { delete st.lost; delete st.lostWith; }
+}
 export function noteCarried(st, sv, now = Date.now()) {
+  settleLost(st, sv);
   const f = (st.face ??= {}), was = Array.isArray(f.carriedSeen) ? f.carriedSeen : [], held = carriedIds(st, sv), back = was.filter((id) => !held.includes(id));
   for (const id of back) { const m = mibiById(st, id); if (m && !m.released && now >= GOOD_CLOCK) m.roomSince = now; }
   f.carriedSeen = held.slice(); return back;

@@ -6,7 +6,7 @@ import { EV_CRATES_TAKEN, EV_ENDED, MSG_STATION_HAS } from './data/codes.mjs';
 import { dock_out_new, dock_in_new, dock_trips_handed } from './state/dock.mjs';
 import { game_set_msg } from './state/game.mjs';
 import { cassette_home, cassette_dock_rows } from './state/cassette.mjs';
-import { dock_seat, dock_lift, dock_offer, dock_take } from './rules/dock.mjs';
+import { dock_seat, dock_lift, dock_offer, dock_take, dock_on_exp } from './rules/dock.mjs';
 import {
   station_open, station_offer, station_poll, OLD_WROTE, OLD_HELD_NEWER, OLD_HELD_BROKEN, OLD_FAILED, OLD_OTHER_REALM
 } from './platform/station-old.mjs';
@@ -27,7 +27,8 @@ const NOTES = {
 };
 
 const link = {
-  ad: null, out: dock_out_new(), inn: dock_in_new(), posted: -1, note: '', save_text: null, key: null, keying: null, elsewhere: 1, waking: 0
+  ad: null, out: dock_out_new(), inn: dock_in_new(), posted: -1, note: '', save_text: null, key: null, keying: null, elsewhere: 1,
+  waking: 0, wid: null, played: 0
 };
 
 // A sleeping realm is waking in the Station: until the page starts again the Dock control does nothing and nothing of the old realm
@@ -42,10 +43,10 @@ const store = {
 };
 
 // The adapter, with its Companion id made once and kept. save_text: the Companion's save as codec text, as it stands now, which the dock
-// carries. Returns the key of the Station's shared save, for the page to listen to.
-export function link_open(save_text) {
+// carries; began: when its realm began. Returns the key of the Station's shared save, for the page to listen to.
+export function link_open(save_text, began = () => 0) {
   link.save_text = save_text;
-  link.ad = station_open(store, STATION_KEY_PREFIX, platform_wall, platform_random);
+  link.ad = station_open(store, STATION_KEY_PREFIX, platform_wall, platform_random, began);
   // The Companion's signing key (station-sign.mjs): made once for this id. Its pub goes to the Station in the dock word; the first dock
   // may come before it is made, so it is said
   // again as soon as it is.
@@ -60,7 +61,20 @@ export function link_open(save_text) {
 // The word to the Station's frame: docked (want 1) or lifted (0), with the Companion's key once there is one.
 function tell(want, keys_elsewhere = link.elsewhere) {
   link.elsewhere = keys_elsewhere;
-  frame_dock(want, keys_elsewhere, link.ad.id, COMPANION_NAME, link.key === null ? null : link.key.pub);
+  const pub = link.key === null ? null : link.key.pub;
+  const who = { id: link.ad.id, name: COMPANION_NAME, pub, wid: link.wid, began: link.ad.began(), played: link.played };
+  frame_dock(want, keys_elsewhere, who);
+}
+
+// The Station's page has loaded: a word said before it could listen was lost, so the last one is said again.
+export function link_say_again() {
+  if (link.posted !== -1) tell(link.posted);
+}
+
+// What the Station asks about a Companion that is not the household's: the world this one plays and whether it has walked in it.
+function world_note(game) {
+  link.wid = station_wid(game.trip.seed);
+  link.played = game.trip.turn > 0 || game.dock.trip_n > 0 || dock_on_exp(game) === 1 ? 1 : 0;
 }
 
 // The Station asks the Companion to sign the realm file it took out (station-frame.mjs on.sleep): only while the Companion is docked.
@@ -98,6 +112,7 @@ function offer(game) {
 // Companion is in view). Returns 1 when the game changed.
 export function link_dock(game, keys_elsewhere) {
   if (link.waking === 1) return 0;
+  world_note(game);
   if (dock_seat(game) === 0) return 0;
   offer(game);
   tell(1, keys_elsewhere);
@@ -143,6 +158,7 @@ export function link_read(game) {
 // (once for each seat, so a Station that cannot dock is not asked in a loop).
 export function link_reconcile(game, station_docked) {
   const want = game.dock.seated;
+  world_note(game);
   if ((station_docked ? 1 : 0) === want) {
     // After a reload the Station already agrees: the word was not said in this visit, so count it as said (with the key, if there is one).
     if (want === 1 && link.posted !== 1) {

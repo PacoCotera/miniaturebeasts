@@ -13,6 +13,7 @@
 //                  read back, THEN it leaves the sleeping list. A step that fails stops there and the realm is as it was.
 import { hashOf, headOf, SLEEP_KIND } from "./snapshots.mjs";
 import { factsOf } from "./copies.mjs";
+import { idOfKey } from "./companions.mjs";
 
 const fail = (why) => ({ ok: false, why });
 // When the realm began (ms) or null: the shared save's own `began`, else the one in the Companion's save it carries (the web
@@ -73,10 +74,16 @@ export function putIn(host, key, bytes, before) {
 export const setCompanion = async (host, text) => { try { await host.companion.set(text); return true; } catch { return false; } };
 const whole = async (entry) => typeof entry.rec.bytes === "string" && entry.rec.sha === await hashOf(entry.rec.bytes);
 
+// The realm's bytes under this key's Companion: one put to sleep under another (set aside since) carries that one's id, and a Companion
+// reads only a document with its own.
+function bytesFor(key, bytes) {
+  const id = idOfKey(key), doc = JSON.parse(bytes);
+  return !id || doc.companionId == null || doc.companionId === id ? bytes : JSON.stringify({ ...doc, companionId: id });
+}
 // The chosen realm goes in: the Companion's part, the save key (read back), then it leaves the sleeping list. False at a failing step.
 async function swapIn(host, key, entry, theirs, before) {
   if (!await setCompanion(host, theirs) || host.companion.get() !== theirs) return false;
-  if (!putIn(host, key, entry.rec.bytes, before)) return false;
+  if (!putIn(host, key, bytesFor(key, entry.rec.bytes), before)) return false;
   return host.snap.dropSleeping([entry.rec.id]);   // still listed: the swap is taken back
 }
 // A failed swap: the key and the Companion's part as they were, and the realm made asleep for it gone again.

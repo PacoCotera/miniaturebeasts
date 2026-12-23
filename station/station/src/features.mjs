@@ -183,7 +183,8 @@ function itemOf(slot, feat, spot, at) {
   if (isDone(feat, at.now)) {
     const pic = pieceOf(feat.kind, spot.size).picture;
     const id = withLight(pictureTpl(at.theme, feat.kind, spot.size), at.light);
-    return { ...base, pic: slot(id, [pic.w, pic.h]), state: "built", plate: "" };
+    const name = kindOf(feat.kind).name;
+    return { ...base, pic: slot(id, [pic.w, pic.h]), state: "built", plate: "", name };
   }
   const plate = fill(FEATURES.strings.plate, { Name: kindOf(feat.kind).name, min: minLeft(feat, at.now) });
   return { ...base, pic: "", state: "building", plate };

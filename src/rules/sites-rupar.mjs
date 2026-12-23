@@ -3,13 +3,22 @@
 // foot of her bank. Each is written into `out` as a one-site list (out.x[0], out.y[0]). Where the place lacks one, the next stands in
 // (PLACE_FRUIT and PLACE_BANK by the sunning spot, that by the den, that by a quiet site of the place).
 // sites_bank is the one bank site test: the dug way's builds call it too. Reads the level and the creature world; writes only `out`.
+// The Tuliko's three places are drawn here too (her edge stands in by the Rupar's sunning ground, her trunk by the quiet site), and the
+// Tuikis's gap among the stones (dig_spots_make, at the end).
 import { FEAT_BUSH } from '../data/walk.mjs';
 import {
-  PLACE_FRUIT, PLACE_SUN, PLACE_DEN, PLACE_BANK, FACE_ROWS, BANK_RUN_MIN, BANK_SITES_MAX,
+  PLACE_FRUIT, PLACE_SUN, PLACE_DEN, PLACE_BANK, FACE_ROWS, BANK_RUN_MIN, BANK_SITES_MAX, PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE,
+  PLACE_TULIKO_TRUNK, PLACE_STONES,
 } from '../data/round.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
-import { sites_open, sites_rock, stones_site, sites_field, SITE_FIELD } from './sites.mjs';
-import { stand_ground, stand_hidden } from './stand.mjs';
+import { sites_open, sites_rock, stones_site, stones_side, sites_field, SITE_FIELD } from './sites.mjs';
+import { stand_ground, stand_hidden, stand_bare, stand_walks } from './stand.mjs';
+import { trees_each } from '../state/sites.mjs';
+import { game_here } from '../state/game.mjs';
+import { GROUND_ROCK } from '../data/hold.mjs';
+import { ID_MAX } from '../data/night.mjs';
+import { HAB_DIG, ROW_DIG, habit_row } from '../data/habit.mjs';
+import { GAP_MAX, GAP_DRAW_KEY } from '../data/dig-spot.mjs';
 
 const NO_PLACE = -1;
 const FALL_BACK = [PLACE_SUN, PLACE_DEN, NO_PLACE, PLACE_SUN];   // what stands in for PLACE_FRUIT .. PLACE_BANK
@@ -221,4 +230,166 @@ export function sites_walk_field(level) {
   const sites = level.cw.sites;
   if (sites.count > 0) sites_field(level, sites.x[0], sites.y[0], null, SITE_FIELD); else SITE_FIELD.fill(0);
   return SITE_FIELD;
+}
+
+// ---------- the Tuliko's places ----------
+// Is tile (x, y) the first rock row of a drop: raised top over FACE_ROWS rows of rock, ground at the foot, lip and foot both stood on.
+function lip_of_drop(level, x, y) {
+  const { width, steep, raised, reach } = level.grid;
+  const lip = (y - 1) * width + x, foot = (y + FACE_ROWS) * width + x;
+  if (raised[lip] !== 1 || steep[lip] !== 0 || steep[foot] !== 0 || reach[lip] === 0 || reach[foot] === 0) return 0;
+  return stands(level, x, y - 1) === 1 && stands(level, x, y + FACE_ROWS) === 1 && stand_hidden(level, x, y - 1) === 0 ? 1 : 0;
+}
+
+// Is the rock under the lip row of (x, y - 1) FACE_ROWS rows high.
+function rock_under(level, x, y) {
+  const { width, steep } = level.grid;
+  return steep[y * width + x] !== 0 && steep[(y + 1) * width + x] !== 0 && steep[(y + 2) * width + x] !== 0 ? 1 : 0;
+}
+
+// The lips of the place's drops, row by row: the `pick`th lands its tile in `out`; returns how many there are.
+function lip_nth(level, pick, out) {
+  let seen = 0;
+  for (let y = 1; y + FACE_ROWS < level.grid.height; y++) {
+    for (let x = 0; x < level.grid.width; x++) {
+      if (rock_under(level, x, y) === 0 || lip_of_drop(level, x, y) === 0 || seen++ !== pick) continue;
+      out.x[0] = x;
+      out.y[0] = y - 1;
+    }
+  }
+  return seen;
+}
+
+// The trees on the place's grid: the `pick`th lands its tile in `out`; returns how many there are.
+function tree_nth(level, pick, out) {
+  let seen = 0;
+  trees_each(level, (x, y) => {
+    if (seen++ !== pick) return;
+    out.x[0] = x;
+    out.y[0] = y;
+  });
+  return seen;
+}
+
+// The fruit bushes of the place: the `pick`th lands its tile in `out`; returns how many there are.
+function bush_nth(level, pick, out) {
+  let seen = 0;
+  for (let slot = 0; slot < level.feat_n; slot++) {
+    if (level.feat_kind[slot] !== FEAT_BUSH || seen++ !== pick) continue;
+    out.x[0] = level.feat_x[slot];
+    out.y[0] = level.feat_y[slot];
+  }
+  return seen;
+}
+
+// Her draw among `count` for `which`.
+const pick_of = (level, id, which, count) => dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, which), count);
+
+// Her own pick of the `nth` list for the draw `which` into `out`; 0 when the list is empty.
+function drawn(level, id, which, nth, out) {
+  const count = nth(level, -1, out);
+  if (count === 0) return 0;
+  nth(level, pick_of(level, id, which, count), out);
+  return 1;
+}
+
+// Her leaves where the place has no bush: the tree after her own trunk (the same one where the place has one tree); 0 when it has none.
+function leaves_place(level, id, out) {
+  const count = tree_nth(level, -1, out);
+  if (count === 0) return 0;
+  tree_nth(level, (pick_of(level, id, PLACE_TULIKO_TRUNK, count) + 1) % count, out);
+  return 1;
+}
+
+// Her edge: the lip of a drop, else an open glade (the sunning ground).
+function edge_place(level, id, out) {
+  return drawn(level, id, PLACE_TULIKO_EDGE, lip_nth, out) === 1 ? 1 : drawn(level, id, PLACE_SUN, sun_nth, out);
+}
+
+// Her bush: a fruit bush, else leaves at a trunk.
+function bush_place(level, id, out) {
+  return drawn(level, id, PLACE_TULIKO_BUSH, bush_nth, out) === 1 ? 1 : leaves_place(level, id, out);
+}
+
+// The place Tuliko `id` keeps for `which` (PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE or PLACE_TULIKO_TRUNK: a tree, her bed) into `out`, a quiet
+// site where the place has no tree; 0 when the place has no site at all, and then she has no day.
+export function sites_tuliko_place(level, id, which, out) {
+  let found = drawn(level, id, which, tree_nth, out);
+  if (which === PLACE_TULIKO_EDGE) found = edge_place(level, id, out);
+  if (which === PLACE_TULIKO_BUSH) found = bush_place(level, id, out);
+  return found === 1 ? 1 : sites_quiet(level, id, out);
+}
+
+// ---------- a Tuikis's gap among the stones (data/dig-spot.mjs; her dig is rules/glow.mjs dig_start) ----------
+// In a place of rock ground, where her stones stand (rules/sites.mjs stones_site), one spot of the ground nearest them, and a tile
+// beside it that she faces, where two rocks stand. The spot, the side and the rocks are drawn from the realm's seed, her id and the
+// place; nothing is saved. The rocks stand from the moment the place is seen, named or not (she is named at first sight, after the
+// turn), and after her dig; the tile they stand on is rock underfoot (the level's gaps: level_walks says no). A gap is made only
+// where the ground is rock, her spot and the tile she faces are plain ground inside the place's ring (no bush, no stone or cup), and
+// the tile she faces is no way through (a passage of one tile that the rocks would shut).
+// The gaps are the level's short list dgap_who (her place in the creature list), dgap_x, dgap_y, dgap_face (state/level.mjs level_dgap_of).
+const SPOT_RING = 3;   // the spot is the nearest plain ground to her stones within this many tiles
+
+// Her spot: the plain tile nearest her stones (the tile itself, then the rings round it, each from the top left), as its place
+// in the grid, or -1 for no tile at all.
+function gap_spot(lv, sx, sy) {
+  for (let ring = 0; ring <= SPOT_RING; ring++) {
+    for (let dy = -ring; dy <= ring; dy++) {
+      for (let dx = -ring; dx <= ring; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== ring || stand_bare(lv, sx + dx, sy + dy) === 0) continue;
+        return (sy + dy) * lv.grid.width + sx + dx;
+      }
+    }
+  }
+  return -1;
+}
+
+// May the rocks stand on the tile beside (x, y) toward `face` (1 east, -1 west): plain ground, and not a passage of one tile (the ground
+// above and below it walls, with ground beyond).
+function gap_fits(lv, x, y, face) {
+  const fx = x + face;
+  if (stand_bare(lv, fx, y) === 0) return 0;
+  const shut = stand_walks(lv, fx, y - 1) === 0 && stand_walks(lv, fx, y + 1) === 0;
+  return shut && stand_walks(lv, fx + face, y) === 1 ? 0 : 1;
+}
+
+// The side she faces: her own draw's, else the other when that tile does not fit; 0 when neither does.
+function gap_side(lv, id, x, y) {
+  const first = stones_side(lv, id, GAP_DRAW_KEY);
+  if (gap_fits(lv, x, y, first) === 1) return first;
+  return gap_fits(lv, x, y, -first) === 1 ? -first : 0;
+}
+
+// Does a gap of an earlier creature of the list have this spot already (a second Tuikis with the same stones has none).
+function gap_held(lv, x, y) {
+  for (let k = 0; k < lv.dgap_n; k++) if (lv.dgap_x[k] === x && lv.dgap_y[k] === y) return 1;
+  return 0;
+}
+
+// The gap of creature i into the level when she keeps one: a Tuikis whose stones are in the place (her dig asks that she be named).
+function gap_make(game, lv, i) {
+  const place = game_here(game);
+  const id = place.cr_id[i];
+  if (habit_row(place.cr_sp[i], HAB_DIG) !== ROW_DIG || id >= ID_MAX) return;   // a Tuikis
+  const stones = stones_site(lv, id, PLACE_STONES, 0);
+  const at = stones < 0 ? -1 : gap_spot(lv, lv.cw.sites.x[stones], lv.cw.sites.y[stones]);
+  const x = at % lv.grid.width, y = (at / lv.grid.width) | 0;
+  if (at < 0 || gap_held(lv, x, y) === 1) return;
+  const face = gap_side(lv, id, x, y);
+  if (face === 0) return;
+  const k = lv.dgap_n;
+  lv.dgap_who[k] = i;
+  lv.dgap_x[k] = x;
+  lv.dgap_y[k] = y;
+  lv.dgap_face[k] = face;
+  lv.dgap_n = k + 1;
+}
+
+// The gaps of the place's Tuikis, made again: the lists and the tiles of the rocks. Called each action and when she arrives. None
+// on any ground but rock (a cave and a meadow have none).
+export function dig_spots_make(game, lv) {
+  lv.dgap_n = 0;
+  if (lv.ground !== GROUND_ROCK || !lv.cw) return;
+  const place = game_here(game);
+  for (let i = 0; i < place.cr_n && lv.dgap_n < GAP_MAX; i++) gap_make(game, lv, i);
 }

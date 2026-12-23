@@ -27,3 +27,4 @@ export const TILES_BLOCKED_N = 22;
 export const TILES_ATLAS_BYTES = 792576;         // 344 frames of TILE x TILE
 export const TILES_SPRITE_ATLAS_BYTES = 170623;
 export const SPRITE_NO_CROWN = 65535;
+export const SPRITE_FLAG_STAND = 4;   // a bit of sprite_flag: a hard thing one may stand on

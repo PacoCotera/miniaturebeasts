@@ -12,9 +12,12 @@ import { dock_known_has } from '../state/dock.mjs';
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { glint_blit } from './takemarks.mjs';
 import { glowing_of } from './wild-motion.mjs';
+import { HAB_DIG } from '../data/habit.mjs';
 
 const GLOW_DX = 20;
 const GLOW_DY = 2;
+const DIG_GLINT_DX = 34;   // her dig's glint stands up beside the corner of the brackets, clear of her face
+const DIG_GLINT_DY = -8;
 const FLEE_COLOUR = 7;   // the page's bone, palette number 7
 const FLEE_W = 6;
 const FLEE_LEFT_DX = -4;    // the lines trail her: left of her picture when she faces right,
@@ -89,7 +92,7 @@ function bubbles_draw(port, sc, i, x, y) {
   if (bubble === BUBBLE_SETTLE) {
     const lit = Math.min(PIPS, Math.floor(pl.cr_calm[i] / CALM_PER_PIP));
     for (let k = 0; k < PIPS; k++) {
-      glint_blit(port, k < lit ? sc.marks.pip_on : sc.marks.pip_off, x + PIP_DX + k * PIP_STEP, y + PIP_DY, null);
+      glint_blit(port, k < lit ? sc.marks.pip_on : sc.marks.pip_off, x + PIP_DX + k * PIP_STEP, y - sc.sunk + PIP_DY, null);
     }
   }
   if (pl.cr_wet[i] !== 0 && pl.cr_st[i] !== ST_SHAKE) glint_blit(port, sc.marks.drop, x + DROP_DX, y + DROP_DY, null);
@@ -105,13 +108,20 @@ function flee_line(port, x, y) {
   }
 }
 
+// The glint over a Tuikis that glows: at her tail, and for her dig up beside the corner of the brackets, clear of her face.
+// sc.ember is 1 when her tail ember was just drawn over her (render/ember.mjs): it takes the glint's place.
+function glow_glint(port, sc, i, x, y) {
+  const pl = game_here(sc.game);
+  if (glowing_of(pl, i) === 0 || pl.cr_sp[i] !== SP_TUIKIS || sc.ember === 1 || sc.glint === null) return;
+  const dig = pl.cr_hab[i] === HAB_DIG;
+  glint_blit(port, sc.glint, x + (dig ? DIG_GLINT_DX : GLOW_DX), y + (dig ? DIG_GLINT_DY : GLOW_DY), null);
+}
+
+// (x, y): her drawn picture's place; sc.sunk: how far it is drawn down into grass (the settling pips hang from her tile's foot, not sunk).
 export function wild_marks_draw(port, sc, i, x, y) {
   const pl = game_here(sc.game);
   if (sc.marks !== null) bubbles_draw(port, sc, i, x, y);
-  // sc.ember is 1 when her tail ember was just drawn over her (render/ember.mjs): it takes the glint's place
-  if (glowing_of(pl, i) === 1 && pl.cr_sp[i] === SP_TUIKIS && sc.ember !== 1 && sc.glint !== null) {
-    glint_blit(port, sc.glint, x + GLOW_DX, y + GLOW_DY, null);
-  }
+  glow_glint(port, sc, i, x, y);
   if (pl.cr_st[i] !== ST_FLEE || sc.rest === 1) return;
   const lines_x = pl.cr_face[i] < 0 ? x + FLEE_RIGHT_DX : x + FLEE_LEFT_DX;
   for (let k = 0; k < FLEE_LINES; k++) flee_line(port, lines_x, y + FLEE_FIRST_DY + k * FLEE_STEP_DY);
