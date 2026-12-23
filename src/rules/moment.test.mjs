@@ -4,19 +4,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { scene, wild } from './wild-scene.test.mjs';
 import {
-  moment_award, moment_shed_allowed, moment_shed, moment_finish, moment_nap_start, moment_nap_act,
+  moment_award, moment_taken, moment_shed_allowed, moment_shed, moment_finish, moment_nap_start, moment_nap_act,
 } from './moment.mjs';
-import { ST_IDLE, ST_FULL, NAP_T, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE } from '../data/creatures.mjs';
+import { ST_IDLE, ST_FULL, ST_GLOW, NAP_T, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE } from '../data/creatures.mjs';
 
 import { MSG_MEAL_ATE, MSG_SETTLED } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN } from '../data/day.mjs';
 import { CAP, MAT_D, IDK_MEAL } from '../data/hold.mjs';
 import { hold_set_mat } from '../state/hold.mjs';
 import { dock_known_add } from '../state/dock.mjs';
+import { night_fed_of } from '../state/night.mjs';
 
 const UNTUVA = 2;
 const AZKON = 6;   // her moment is a meal too (parity/bake-species.mjs)
 const RUPAR = 7;   // a meal too, since she takes the Meadows' fourth place
+const WICKLE = 16;   // her settle is a calm: once a place an expedition, as the Tuikis's, and it never bonds her (she keeps no places yet)
 const KIND_EATS_NO_NAP = 3;   // a kind that eats and does not nap
 
 // An Untuva in the realm's list, standing in the middle of an open place.
@@ -93,6 +95,21 @@ test('a full creature of a kind with no nap sheds a tuft and is idle; any other 
   assert.equal(play.pl.piece.tuft_n, 1);
 });
 
+test('a herd of Wickles that glow on one action pays its one Data once, takes the place, and bonds none of them', () => {
+  const play = listed(WICKLE);
+  const herd = [play.i, wild(play, { id: 41, sp: WICKLE, x: 7, y: 4 }), wild(play, { id: 42, sp: WICKLE, x: 8, y: 4 })];
+  assert.equal(moment_taken(play.pl, play.i), 0);
+  for (const i of herd) {
+    play.pl.cr_st[i] = ST_GLOW;
+    assert.equal(moment_finish(play.g, play.lv, i), 1);
+    assert.equal(play.pl.cr_st[i], ST_IDLE);
+  }
+  assert.equal(play.g.hold.mat[MAT_D], 1);
+  assert.equal(play.g.moments, 3, 'each still settles');
+  assert.equal(moment_taken(play.pl, play.i), 1);
+  assert.equal(play.g.night.fed_n, 0);
+});
+
 for (const sp of [UNTUVA, AZKON, RUPAR]) {
 test('a napper is not finished by moment_finish: she naps NAP_T actions, then her pod lies beside her (kind ' + sp + ')', () => {
   const play = listed(sp);
@@ -116,3 +133,21 @@ test('a napper is not finished by moment_finish: she naps NAP_T actions, then he
   assert.equal(moment_nap_act(play.g, play.lv, play.i), 0, 'awake');
 });
 }
+
+test('a Tuikis that settles later in a place still settles: no Data, a settled line, and a named one bonds', () => {
+  const TUIKIS = 1;
+  const play = listed(TUIKIS);
+  const second = wild(play, { id: 41, sp: TUIKIS, x: 8, y: 4 });
+  play.g.roster.count = 2;
+  play.g.roster.id[1] = 41;
+  play.g.night.name_no[41] = 1;
+  play.g.night.named[41] = 1;
+  moment_award(play.g, play.i, MOMENT_ACT_SETTLE);
+  play.pl.cr_taken = 1 << TUIKIS;
+  const data = play.g.hold.mat[MAT_D];
+  assert.equal(data > 0, true, 'the first of the place pays');
+  moment_award(play.g, second, MOMENT_ACT_SETTLE);
+  assert.equal(play.g.hold.mat[MAT_D], data, 'the second pays no Data');
+  assert.equal(play.g.note_b[play.g.note_n - 1] & 1, 0, 'its line says it paid none');
+  assert.equal(night_fed_of(play.g.night, 41), 1, 'a named one bonds');
+});

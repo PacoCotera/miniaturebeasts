@@ -21,9 +21,8 @@ const here = (p) => new URL('../' + p, import.meta.url).pathname;
 
 const SETTLE = [null, 'burrow', 'any', 'fog'];
 const SETTLE_CONST = ['SETTLE_NONE', 'SETTLE_BURROW', 'SETTLE_ANY', 'SETTLE_FOG'];
-const MOMENT = [null, 'shake', 'calm', 'meal', 'grab', 'warm', 'still', 'air'];
-const MOMENT_CONST = ['MOMENT_NONE', 'MOMENT_SHAKE', 'MOMENT_CALM', 'MOMENT_MEAL', 'MOMENT_GRAB', 'MOMENT_WARM',
-  'MOMENT_STILL', 'MOMENT_AIR'];
+const MOMENT = [null, 'shake', 'calm', 'meal', 'grab', 'warm', 'air'];
+const MOMENT_CONST = ['MOMENT_NONE', 'MOMENT_SHAKE', 'MOMENT_CALM', 'MOMENT_MEAL', 'MOMENT_GRAB', 'MOMENT_WARM', 'MOMENT_AIR'];
 const FLAG_EATS = 1;
 const FLAG_DRINKS = 2;
 const FLAG_NEST = 4;
@@ -47,6 +46,11 @@ const DIGGERS = [7];
 const MEAL_ADDED = [6, 7];
 // The kinds whose reference moment is not played here: the Peplos's pod comes of a fog settle (rules/moment.mjs), not of a moment.
 const MOMENT_DROPPED = [11];
+// The kinds whose reference moment 'still' is a calm here: the Wickle's settle pays its one Data once a place an expedition, as the
+// Tuikis's does (rules/moment.mjs). It never bonds her: she keeps no places yet.
+const CALM_ADDED = [16];
+// The lands a kind lives on beyond the reference's: the Wickle lives on the pond's edge as well as the meadow (data/home-kinds.mjs).
+const HAB_ADDED = { 16: [0, 1] };
 // The tiles an action a round kind of places walks (the reference's Tuikis has no routine, so no pace).
 const PLACES_PACE = 1;
 // The reference keeps no row for it: hideOrFlee tests `c.sp === 1` (index.html f901589 :3607), the Tuikis, as it does for the wet's curl.
@@ -65,12 +69,16 @@ const rows = SPECIES.map((s, sp) => {
   // What a wet one does is not a row of the reference's table: creatureTick codes it by kind (the Loika shakes dry in shelter and after the
   // rain, the Tuikis curls up in shelter) and by moment (an aired scale shakes after the rain, as the Loika does).
   const wet = sp === 0 ? 1 : sp === 1 ? 2 : s.shed === 'air' ? 3 : 0;
-  const moment = MEAL_ADDED.includes(sp) ? MOMENT.indexOf('meal') : MOMENT_DROPPED.includes(sp) ? 0 : MOMENT.indexOf(s.shed ?? null);
+  const moment_of = (word) => MOMENT.indexOf(word);
+  let moment = moment_of(s.shed ?? null);
+  if (MOMENT_DROPPED.includes(sp)) moment = 0;
+  if (CALM_ADDED.includes(sp)) moment = moment_of('calm');
+  if (MEAL_ADDED.includes(sp)) moment = moment_of('meal');
   if (moment < 0) throw new Error('kind ' + sp + ': a moment this does not read: ' + s.shed);
   const nest = ROSTER[sp] && ROSTER[sp].nest ? FLAG_NEST : 0;
   const routine = routineBase(sp);
   return {
-    hab: s.hab.reduce((m, h) => m | land_bit(h), 0),
+    hab: (HAB_ADDED[sp] ?? s.hab).reduce((m, h) => m | land_bit(h), 0),
     flags: (s.eats ? FLAG_EATS : 0) | (s.drinks ? FLAG_DRINKS : 0) | nest | (routine ? FLAG_ROUTINE : 0) | (sp === DIVER ? FLAG_DIVES : 0)
       | (NAMED.includes(sp) ? FLAG_NAMED : 0) | (ROUND.includes(sp) ? FLAG_ROUND : 0)
       | (PLACES.includes(sp) ? FLAG_PLACES : 0) | (DIGGERS.includes(sp) ? FLAG_DIGS : 0),
@@ -143,8 +151,7 @@ const table = [
   'export const SP_FLEE = Uint8Array.from(' + list('flee') + ');',
   '// The chance of a random step in an action when nothing else has it (SPECIES[sp].wander), as the first draw that fails it: ceil(p * 2^32).',
   'export const SP_WANDER_BELOW = Uint32Array.from(' + list_wrapped('wander') + ');',
-  '// The moment a kind sheds a pod at (SPECIES[sp].shed): never, a shake dry, a long calm, a meal, a grabbed fruit,',
-  '// a warm stone, stillness, aired scales.',
+  '// The moment a kind sheds a pod at (SPECIES[sp].shed): never, a shake dry, a long calm, a meal, a grab, a warm stone, aired scales.',
   ...MOMENT_CONST.map((c, i) => 'export const ' + c + ' = ' + i + ';'),
   '// The moment of each kind.',
   'export const SP_MOMENT = Uint8Array.from(' + list('moment') + ');',

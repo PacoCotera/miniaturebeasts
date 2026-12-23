@@ -58,7 +58,8 @@ export function moment_award(game, i, act) {
   game_count_moment(game);
   const known = kind_told(game, place.cr_sp[i]);
   if (act === MOMENT_ACT_SETTLE) {
-    const paid = hold_mat_add(game, MAT_D, MOMENT_DATA) > 0 ? 1 : 0;
+    // the Data is the place's first settle of the kind, once a place an expedition; a herd's second settles with no Data (the line says so)
+    const paid = moment_taken(place, i) === 0 && hold_mat_add(game, MAT_D, MOMENT_DATA) > 0 ? 1 : 0;
     game_note_say(game, MSG_SETTLED, place.cr_sp[i], paid | (known << 1), NOTE_PRI_PLAIN);
     // a named Tuikis that settled for him is one of the day's bonded: at nightfall she is her pod (rules/night.mjs)
     if ((SP_FLAGS[place.cr_sp[i]] & SPF_PLACES) !== 0 && night_is_named(game.night, id) === 1) night_fed_add(game.night, id);
@@ -84,7 +85,7 @@ export function moment_ate(game, level, i) {
   game_note_add(game, { kind: MSG_FED, first: id, second: bed, pri: NOTE_PRI_DAY, age: 0 });
 }
 
-// A kind's calm and warm moments are had once a place an expedition (the Peplos' and the Wickle's settles have no such limit).
+// A kind's calm and warm moments are had once a place an expedition (the Peplos' settle has no such limit).
 function limited_by_place(sp) {
   return SP_MOMENT[sp] === MOMENT_CALM || SP_MOMENT[sp] === MOMENT_WARM;
 }
@@ -126,7 +127,6 @@ function pod_laid(game, level, i, x, y) {
 export function moment_shed(game, level, i) {
   const place = game_here(game);
   if (in_rain_moment(place, i)) game_cr_storm_shed(game, place.cr_sp[i]);
-  else if (place.cr_st[i] === ST_GLOW && limited_by_place(place.cr_sp[i])) game_cr_taken(game, place.cr_sp[i]);
   const free = free_around(game, level, place.cr_x[i], place.cr_y[i]);
   const tile = free < 0 ? place.cr_y[i] * TILE_KEY + place.cr_x[i] : free;
   const x = tile % TILE_KEY;
@@ -138,6 +138,15 @@ export function moment_shed(game, level, i) {
   moment_count_shed(game.moment);
 }
 
+// A glowing settler has settled: its moment is counted. Returns 1 when it is the first of a calm or warm kind in this place (a herd glows
+// on one action): that one paid the Data and takes the place, whether it sheds or not; the rest settle for none.
+function moment_settled(game, i) {
+  const place = game_here(game);
+  const first = limited_by_place(place.cr_sp[i]) && moment_taken(place, i) === 0 ? 1 : 0;
+  if (SP_SETTLE[place.cr_sp[i]] !== 0) moment_award(game, i, MOMENT_ACT_SETTLE);
+  return first;
+}
+
 // A full, shaken or glowing creature has its moment: a settler that glows has settled, it sheds if it may, and it is idle, dry and no
 // longer settling again. Returns 1 when the state took the action.
 export function moment_finish(game, level, i) {
@@ -145,8 +154,9 @@ export function moment_finish(game, level, i) {
   const state = place.cr_st[i];
   if (state !== ST_FULL && state !== ST_SHAKE && state !== ST_GLOW) return 0;
   if (state === ST_FULL && sp_naps(place.cr_sp[i]) === 1) return 0;   // she naps (moment_nap_act), woken or not by notice.mjs
-  if (state === ST_GLOW && SP_SETTLE[place.cr_sp[i]] !== 0) moment_award(game, i, MOMENT_ACT_SETTLE);
+  const first = state === ST_GLOW && moment_settled(game, i) === 1;
   if (moment_shed_allowed(game, level, i) === 1) moment_shed(game, level, i);
+  if (first) game_cr_taken(game, place.cr_sp[i]);
   game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
   game_cr_wet(game, i, 0);
   game_cr_calm(game, i, 0);
