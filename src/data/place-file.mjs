@@ -68,7 +68,7 @@ export const PLACE_OPEN_BYTES = 3;
 // The spawn areas follow the openings and have no start of their own in the header: they start where the openings' padded bytes end, and
 // the fits start where the areas' padded bytes end. An area is x, y, w, h and kind, a byte each, all the x first, then all the y, and so
 // on; the kind is the species' number (land/life-k.mjs LIFE_KIND_NAMES, the game's SP_ORDER). A place holds one area a kind it lives
-// with, and the land maker gives a place at most PLACE_AREA_MAX (4) kinds, though the home list holds up to five (HOME_KINDS_MAX).
+// with, and the land maker gives a place at most PLACE_AREA_MAX (4) kinds, though the home list holds up to six (HOME_KINDS_MAX).
 export const PLACE_AREA_BYTES = 5;
 export const PLACE_AREA_MAX = 4;
 

@@ -58,7 +58,7 @@ export const SAVE_LAND_KEEPS = [
   'pl_cr_bt', 'lc_ease', 'lc_quiet', 'lc_crowd', 'lc_gone_key', 'lc_gone_rest', 'lc_gone_tile', 'her_keep_x', 'her_keep_y',
   'her_keep_k', 'her_day', 'her_turn', 'her_part', 'her_land', 'her_from', 'seen_cell', 'seen_turn', 'seen_tile', 'keep_cell',
   'last_tile', 'her_follow', 'looks', 'bed_seen', 'pl_cr_bold', 'pl_cr_ready', 'pl_cr_go', 'pl_cr_fl', 'pl_cr_fid', 'pl_cr_wet',
-  'pl_cr_visitor', 'pl_cr_visit_id', 'pl_cr_visit_until', 'pl_cr_edge_in', 'lc_bold', 'lc_ready', 'lc_go', 'lc_fl', 'lc_fid',
+  'pl_cr_calm', 'pl_cr_visitor', 'pl_cr_visit_id', 'pl_cr_visit_until', 'pl_cr_edge_in', 'lc_bold', 'lc_ready', 'lc_go', 'lc_fl', 'lc_fid',
   'lc_wet', 'lc_visitor', 'lc_visit_id', 'lc_visit_until', 'lc_edge_in', 'pl_tracks', 'pl_tracks_turn', 'pl_signs', 'pl_kinds',
   'pl_seen_day', 'pl_fruit', 'last_start', 'mark_count', 'mark_cell', 'mark_x', 'mark_y', 'mark_shape',
 ];
@@ -70,7 +70,7 @@ export const SAVE_LAND_DAY = [
 // The land's, made new by a set-out for the land in play only.
 export const SAVE_LAND_EXP = [
   'pl_calls', 'pl_exp_in', 'pl_last_in', 'pl_rain_on', 'exp_start', 'reach_count', 'reach', 'wx_trail', 'sk_ms_on', 'sk_ms_cell',
-  'dg_count', 'dg_cell', 'dg_kind', 'dg_x', 'dg_y',
+  'dg_count', 'dg_cell', 'dg_kind', 'dg_x', 'dg_y', 'pl_taken', 'moment_acts',
   'sk_ms_at', 'sk_ps_count', 'sk_ps_cell', 'sk_ps_x', 'sk_ps_y', 'sk_ps_at', 'sk_ps_peak', 'ss_count', 'ss_cell', 'ss_n', 'wm_count',
   'wm_cell', 'wm_id', 'trod_rows', 'target_cell', 'target_who',
 ];
