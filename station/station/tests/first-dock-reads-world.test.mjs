@@ -56,7 +56,8 @@ test("a woken realm with pods and no mibi yet is not written over by a household
   assert.equal(JSON.parse(m.get(game.saveKey())).st.wid, "wwoke", "the woken realm's own part stays stored");
 });
 
-// household-kept-2: a household is not only mibis. A realm's Station with pods and no mibi is kept; a brand-new one takes the Companion's world.
+// household-kept-2: a household is not only mibis. A realm's Station with pods and no mibi is kept;
+// a brand-new one takes the Companion's world.
 test("pods only are kept over another world; a brand-new Station takes the first Companion", () => {
   m.clear(); game.load();
   game.G.st.wid = "wpods"; game.G.sv.wid = "wpods"; game.G.st.tray.push({ id: "p1" });

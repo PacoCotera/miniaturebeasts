@@ -267,7 +267,8 @@ function claimWorld(st, wid) { if (st && st.wid == null && wid != null) st.wid =
 // A household of another world than the document's is never replaced by a fresh Station: the Station keeps showing the household it has,
 // and the document takes its world (a Companion with another world plays by itself; its mibis stay here).
 // A reset is the one way to begin again.
-const holds = (st) => !!st && st.wid != null && S.kept(st);   // a household: a Station part of a realm that is more than brand new (mibis, pods, a bud, rooms, Energy)
+// a household: a Station part of a realm that is more than brand new (mibis, pods, a bud, rooms, Energy)
+const holds = (st) => !!st && st.wid != null && S.kept(st);
 function keepRealm(sv, st) { sv.wid = st.wid; sv.st = st; }
 // The Station's part of a document: as stored when of its world; of another, the household it holds,
 // else (a new world on the Companion) a fresh one.
@@ -309,7 +310,8 @@ function meetStored(cur) {
   claimWorld(G.st, cur.wid);
   G.sv = cur;
   if (cur.wid === G.st.wid) return;
-  if (holds(G.st) && !cur.resetFrom && !cur.st) keepRealm(G.sv, G.st); else G.st = S.normalize(partFor(cur));   // a document with its own Station part is a real realm: take it
+  // a document with its own Station part is a real realm: take it
+  if (holds(G.st) && !cur.resetFrom && !cur.st) keepRealm(G.sv, G.st); else G.st = S.normalize(partFor(cur));
 }
 // Re-read before writing and keep the Companion's part as stored; only `st` is ours.
 export function save() {

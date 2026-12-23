@@ -94,9 +94,11 @@ export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 // --- the record ------------------------------------------------------------------------------------
 export const START = { e: 4, d: 6, s: 6 };   // fresh-save-amounts-1 (greybox, the owner's to tune): the first pairing and growing; a brand-new save only
-// A Station part that is more than brand new: a mibi, a pod, a growing pod, a room built, or any change in its Energy, Data or Sample counts.
-// Such a part belongs to its realm and is never dropped or written over by a Companion with another world (household-kept-2; the same test is in src/platform/station-old-out.mjs).
-export const kept = (st) => !!st && ((st.mibis?.length | 0) > 0 || (st.tray?.length | 0) > 0 || (st.waiting?.length | 0) > 0 || !!st.bud || (st.caps || []).some(Boolean) || (st.rooms | 0) > 1
+// A Station part that is more than brand new: a mibi, a pod, a growing pod (caps), a room built, or a change in Energy, Data or Samples.
+// Such a part belongs to its realm and is never dropped or written over by a Companion with another world
+// (the same test is in src/platform/station-old-out.mjs).
+const filled = (list) => Array.isArray(list) && list.some(Boolean);
+export const kept = (st) => !!st && ([st.mibis, st.tray, st.waiting, st.caps].some(filled) || (st.rooms | 0) > 1
   || st.e !== START.e || st.d !== START.d || st.s !== START.s);
 // --- the nursery's capsules (station step 5; owner 2026-11-21 15:0x "3 capsules is ok") ------------------------
 // THE count of capsules: one number. A capsule holds nothing (null), a bud (growing, then ready), or a young that hatched and has not been moved yet ({ young: mibiId }: it waits in its capsule and the capsule grows no other pod; nothing makes one until step 7).

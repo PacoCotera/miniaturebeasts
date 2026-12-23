@@ -219,7 +219,8 @@ export const MSG_HAB_TELL = 63;
 export const MSG_HAB_BEAT = 64;       // a = the beat (0 to 3): "she goes round once"
 export const MSG_HAB_LOST = 65;       // "It heard you · the habit is lost"
 export const MSG_TEACH_FRUIT = 66;    // a = the Loika's id: "Mallow eats fruit · pick it from a bush"
-// 67 was MSG_NEW_WORLD, retired with the menu row; saves may still hold it (held_kind), so the number is never used again and the later ones keep theirs.
+// 67 was New world (menu row gone). Saves hold message numbers (held_kind): 67 is never used again and says nothing.
+export const MSG_RETIRED_67 = 67;
 export const MSG_TEACH_GO = 68;       // on the reach view on the first walk, nothing else to say: "Press ✓ to go into this place"
 export const MSG_HAB_NOTE = 69;       // a = her id, b = the parts (data/habit.mjs NOTE_B_*): "Mallow · keeping still · from near"
 export const MSG_KEPT = 70;           // a = why the hold ended (data/ease.mjs KEEP_*): "Kept still · ten light gone"
