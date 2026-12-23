@@ -218,6 +218,7 @@ if (EMBED) window.addEventListener("message", (e) => {   // the play page's shel
       const who = { id: m.companion.id, name: m.companion.name, pub: m.companion.pub, wid: m.companion.wid, played: m.companion.played === true };
       if (meetCompanion(who)) { postCaddy(true); return; }   // not the Companion the household is for: the Station asks, and takes nothing until ✓ is held
       switchCompanion(who);   // who docked and the key it signs with (trust on first use, companions.mjs)
+    }
     // a dock runs intents/frame.mjs dock: it saves and the mirror takes the copy.
     // A Station already docked runs none, so the mirror takes the save the Companion's page wrote.
     if (typeof m.want !== "boolean" || docked() !== m.want) act("dock");
