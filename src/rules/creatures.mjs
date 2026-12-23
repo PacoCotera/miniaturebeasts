@@ -22,7 +22,9 @@ import {
 } from '../data/ease.mjs';
 import { MSG_EASE_SAY } from '../data/codes.mjs';
 import { HAB_NONE, GLOW_IDLE, GLOW_DUSK, GLOW_NAMED, GLOW_DONE, GLOW_DAY_BIT } from '../data/habit.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS, SP_PEPLOS } from '../data/species.mjs';
+import {
+  SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS, SP_PEPLOS,
+} from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { game_note_say } from '../state/note-say.mjs';
@@ -320,8 +322,8 @@ function creature_trundle(game, level, i, rt) {
   return beat === TRUNDLE_NOT ? 0 : 1;
 }
 
-// The action of a named Peplos whose habit has it (rules/dew.mjs): a step of his that reaches her loses the habit before it plays, and she
-// looks up as any other does. Returns 1 when her habit has the action.
+// The action of a named Peplos whose habit has it (dew_act, rules/habit.mjs): a step of his that reaches her loses the habit before it
+// plays, and she looks up as any other does. Returns 1 when her habit has the action.
 function creature_dew(game, level, i, rt) {
   if (game_here(game).cr_hab[i] !== HAB_NONE && notice_threat(game, i, WORLD) === 1) habit_lose(game, i);
   return dew_act(game, level, i, rt, WORLD);

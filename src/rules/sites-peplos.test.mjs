@@ -31,6 +31,7 @@ import {
 } from '../data/habit.mjs';
 import { ITEM_FEATHER } from '../data/hold.mjs';
 import { cheb } from './cheb.mjs';
+import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
 import { PEPLOS_NAMES, NAMES_BY_KIND } from '../data/loika-names.mjs';
 
 const PEPLOS = 11;
@@ -335,7 +336,7 @@ test('noted at the tell, each Keep still shows one beat: its picture and its lin
     assert.equal(note_kinds(s.g).includes(MSG_KEPT), false, 'no "Kept still" line over a beat');
     seen.push(s.g.note_a[at]);
   }
-  assert.ok(seen.includes(0) && seen.includes(1) && seen.includes(2), 'beats 0, 1 and 2 each had a press: ' + seen);
+  assert.ok([0, 1, 2, 3].every((b) => seen.includes(b)), 'every beat had a press, the last one too: ' + seen);
 });
 
 test('the bar on another creature: her beat in his sight still ends the hold', () => {
@@ -377,4 +378,29 @@ test('the rest at camp is stopped by a beat in sight and goes on with the next p
     shown.push(note_kinds(s.g).includes(MSG_HAB_BEAT));
   }
   assert.ok(shown.some((x) => x), 'a beat was shown');
+});
+
+test('with the last beat she flutters off two or three tiles, further from him, and stirs nothing; the habit ends next', () => {
+  const s = drinking(-4, 0, 0);
+  const until = (n) => { while (s.pl.cr_hab_n[s.i] - s.pl.cr_hab_tell[s.i] < n) tick_as(s); };
+  until(BEATS - 2);
+  const [x, y, ease] = [s.pl.cr_x[s.i], s.pl.cr_y[s.i], s.pl.cr_ease[s.i]];
+  const far = cheb(x, y, s.g.x, s.g.y);
+  tick_as(s);
+  assert.ok(cheb(x, y, s.pl.cr_x[s.i], s.pl.cr_y[s.i]) >= 2 && cheb(x, y, s.pl.cr_x[s.i], s.pl.cr_y[s.i]) <= 3, 'two or three tiles');
+  assert.ok(cheb(s.pl.cr_x[s.i], s.pl.cr_y[s.i], s.g.x, s.g.y) > far, 'away from him');
+  assert.equal(s.pl.cr_ease[s.i], ease, 'her ease is as it was');
+  assert.equal(s.pl.cr_st[s.i], ST_HAB, 'no flight from him: she is not fleeing');
+  tick_as(s);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE);
+  assert.equal(s.pl.cr_st[s.i], ST_IDLE, 'her day goes on from there');
+});
+
+test('with no free tile in his view she stays, and it is no fault', () => {
+  const s = drinking(-WINDOW_X, -WINDOW_Y, 0);
+  while (s.pl.cr_hab_n[s.i] - s.pl.cr_hab_tell[s.i] < BEATS - 2) tick_as(s);
+  const [x, y] = [s.pl.cr_x[s.i], s.pl.cr_y[s.i]];
+  tick_as(s, 2);
+  assert.deepEqual([s.pl.cr_x[s.i], s.pl.cr_y[s.i]], [x, y]);
+  assert.equal(moment_acts_of(s.g.moment, ID) & MOMENT_ACT_EAT, MOMENT_ACT_EAT, 'her drink was had');
 });

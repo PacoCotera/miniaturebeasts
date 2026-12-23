@@ -80,3 +80,31 @@ export function flight_act(game, level, i) {
   if (place.cr_t[i] <= 1) game_cr_state(game, i, ST_WATCH, WATCH_T);
   else game_cr_state(game, i, ST_FLEE, place.cr_t[i] - 1);
 }
+
+// How far a Peplos's own flutter goes at the last beat of her dew: two or three tiles.
+const FLUTTER_OFF_MIN = 2;
+const FLUTTER_OFF_MAX = 3;
+
+// A Peplos's flutter off at the last beat of her dew: her own flight of two or three tiles to a free tile of her place that is further from
+// him, in his view, on her flight pictures (the picture's rule, render/wild-motion.mjs). It is no flight from him: she keeps her state, it
+// stirs no ease and she does not stop to watch; the habit's end puts her idle. No free tile: she stays and it is no fault.
+export function flutter_off(game, level, i) {
+  const place = game_here(game);
+  const x0 = place.cr_x[i];
+  const y0 = place.cr_y[i];
+  let best = away_key(x0, y0, game.x, game.y);
+  let to_x = x0;
+  let to_y = y0;
+  for (let dy = -FLUTTER_OFF_MAX; dy <= FLUTTER_OFF_MAX; dy++) {
+    for (let dx = -FLUTTER_OFF_MAX; dx <= FLUTTER_OFF_MAX; dx++) {
+      const x = x0 + dx;
+      const y = y0 + dy;
+      const far = cheb(x0, y0, x, y);
+      if (far < FLUTTER_OFF_MIN || far > FLUTTER_OFF_MAX || Math.abs(x - game.x) > WINDOW_X || Math.abs(y - game.y) > WINDOW_Y) continue;
+      const key = away_key(x, y, game.x, game.y);
+      if (key > best && cr_can_stand(game, level, i, x, y) === 1) { best = key; to_x = x; to_y = y; }
+    }
+  }
+  if (to_x === x0 && to_y === y0) return;
+  game_cr_slide(game, i, to_x, to_y, Math.sign(to_x - x0));
+}

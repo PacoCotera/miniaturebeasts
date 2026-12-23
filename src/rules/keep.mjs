@@ -208,7 +208,8 @@ function keep_run(game, lv, places, i, offered) {
   return keep_rest_slice(game, lv, places, offered);
 }
 
-// The hold's line, once it has ended: a beat says nothing, nor does a hold a beat's line ended; a rest with slices to run says it at its end.
+// The hold's line, once it has ended: a beat says nothing, nor does a hold a beat's line ended;
+// a rest with slices to run says it at its end.
 function keep_say(game, why) {
   if (why === KEEP_BEAT || why === KEEP_RESTING || why === KEEP_SHOWN) return;
   game_note_add(game, { kind: MSG_KEPT, first: why, second: 0, pri: NOTE_PRI_PLAIN, age: 0 });
@@ -263,8 +264,8 @@ export function keep_offer(game, lv, places, i) {
   day_spend(game, lv, COST_TAKE);
 }
 
-// A note is written first when she keeps a routine (an Untuva, a Tuikis or a Peplos: only while her habit plays), is not hiding, the place is no
-// cave, and her tile is seen and in sight (whatever his hand holds: the fruit stays in it).
+// A note is written first when she keeps a routine (an Untuva, a Tuikis or a Peplos: only while her habit plays), is not hiding, the
+// place is no cave, and her tile is seen and in sight (whatever his hand holds: the fruit stays in it).
 function note_allowed(game, lv, i) {
   const place = game_here(game);
   const notes = (SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) !== 0 || (habit_kind(place.cr_sp[i]) === 1 && place.cr_hab[i] !== HAB_NONE);

@@ -182,7 +182,7 @@ function cup_act(game, level, i, world) {
   if (!dew_open(game, place, i) || !cup_open(game, level, slot, keep)) {
     game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
   } else if (cheb(place.cr_x[i], place.cr_y[i], level.feat_x[slot], level.feat_y[slot]) <= 1) {
-    if (dew_start(game, level, i, world) === 1) cup_face(game, level, i, slot);   // a named Peplos finds dew (rules/dew.mjs)
+    if (dew_start(game, level, i, world) === 1) cup_face(game, level, i, slot);   // a named Peplos finds dew (dew_start, rules/habit.mjs)
     else drink_cup(game, level, i, slot);
   } else {
     walk_to_cup(game, level, i, slot);

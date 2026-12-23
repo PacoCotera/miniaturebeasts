@@ -72,7 +72,8 @@ export const WORD_NOTE_NO_ROOM = ' · The satchel is full · the sample stays';
 
 // By habit code (none, sleep, calm, shake): its name, what its card still asks by want (the sleep card's last is its own line; the
 // calm's and shake's are what a note gave), and the shape of her a note says when it gave nothing.
-// Then the Untuva's two (data/habit.mjs ROW_TRUNDLE, ROW_NAP): her nap has no words yet; then the Tuikis's glow (ROW_GLOW), the Peplos's dew (ROW_DEW).
+// Then the Untuva's two (data/habit.mjs ROW_TRUNDLE, ROW_NAP): her nap has no words yet;
+// then the Tuikis's glow (ROW_GLOW), the Peplos's dew (ROW_DEW).
 export const WORD_NAME = [
   WORD_NOTE_STILL, WORD_NAME_SLEEP, WORD_NAME_CALM, WORD_NAME_SHAKE, WORD_NAME_TRUNDLE, '', WORD_NAME_GLOW, WORD_NAME_DEW,
 ];

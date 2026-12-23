@@ -39,6 +39,7 @@ import { seen_line_lift } from './seen.mjs';
 import { game_cr_face, game_cr_wet } from '../state/creature-turn.mjs';
 import { game_cr_hab_start, game_cr_hab_step, game_cr_hab_end, game_cr_visitor_clear, game_told_put } from '../state/creature-routine.mjs';
 import { calm_due, calm_lost, calm_beat } from './calm.mjs';
+import { flutter_off } from './flight.mjs';
 
 const DOINGS = doings_new();
 
@@ -165,7 +166,8 @@ function habit_end(game, i, state) {
   const pl = game_here(game);
   game_told_put(game, pl.cr_id[i], 0);
   if (habit_kind(pl.cr_sp[i]) === 1) {
-    // her day's record (night.sleep) is the stops she trundled for, her glow or her dew, set when each began (rules/trundle.mjs, glow.mjs, dew.mjs)
+    // her day's record (night.sleep) is the stops she trundled for, her glow or her dew, set when each began
+    // (rules/trundle.mjs, glow.mjs, dew_start below)
   } else if (pl.cr_hab[i] === HAB_SHAKE) {
     night_shake_set(game.night, pl.cr_id[i], state);
     game_cr_wet(game, i, 0);
@@ -196,7 +198,9 @@ function shake_turn(game, lv, i) {
 // turns her to the wary one and brings it a step closer.
 function habit_turn(game, lv, i, beat) {
   const pl = game_here(game);
-  if (habit_kind(pl.cr_sp[i]) === 1) return;   // an Untuva's beats move her (rules/creatures.mjs); a Tuikis stays, a Peplos's turn nothing
+  if (pl.cr_sp[i] === SP_PEPLOS && beat === BEATS - 1) flutter_off(game, lv, i);   // the last beat of her dew: she is up and gone
+  // an Untuva's beats move her (rules/creatures.mjs); a Tuikis stays, a Peplos's turn nothing else
+  if (habit_kind(pl.cr_sp[i]) === 1) return;
   if (pl.cr_hab[i] === HAB_SLEEP && beat === SLEEP_TURN_BEAT) game_cr_face(game, i, -pl.cr_face[i]);
   if (pl.cr_hab[i] === HAB_SHAKE && beat === SHAKE_TURN_BEAT) shake_turn(game, lv, i);
   if (pl.cr_hab[i] === HAB_CALM) calm_beat(game, lv, i, beat);
@@ -233,8 +237,9 @@ export function habit_play(game, lv, i) {
     return 0;
   }
   if (beats < 0) return 1;
+  const seen = visible(game, pl, i);   // before the beat: the last one moves her
   habit_turn(game, lv, i, beats);
-  if (visible(game, pl, i) === 1) {
+  if (seen === 1) {
     const row = habit_row(pl.cr_sp[i], pl.cr_hab[i]);
     if (habit_kind(pl.cr_sp[i]) === 1) game.beats_made += 1;
     game_note_add(game, { kind: MSG_HAB_BEAT, first: Math.min(BEATS - 1, beats), second: row, pri: PRI_BEAT, age: 0 });

@@ -32,7 +32,8 @@ const SETTLE_CALM = 3;
 // beats the shake, the calm habit's first two the alert; else the idle.
 function habit_motion(pl, i) {
   const beat = pl.cr_hab_n[i] - pl.cr_hab_tell[i];
-  if (beat < 0 || pl.cr_sp[i] === SP_PEPLOS || pl.cr_sp[i] === SP_TUIKIS) return MOTION_STILL;   // a Tuikis keeps still through her glow, a Peplos does not bob while she lands or drinks
+  // a Tuikis keeps still through her glow, a Peplos does not bob while she lands or drinks
+  if (beat < 0 || pl.cr_sp[i] === SP_PEPLOS || pl.cr_sp[i] === SP_TUIKIS) return MOTION_STILL;
   if (pl.cr_hab[i] === HAB_SHAKE && beat <= 2) return MOTION_SHAKE;
   if (pl.cr_hab[i] === HAB_CALM && beat < 2) return MOTION_STILL;
   return MOTION_BOB;
@@ -70,7 +71,7 @@ export function wild_steps(st) {
 // Shaking: four frames in a loop, one each WILD_SHAKE_MS; they carry the sway,
 // so no pixel jiggle is added. Without motion she holds the second alert frame and does not shake.
 
-// The beat of her dew habit that is playing now (0 to 3), or -1 while she lands or has no such habit (rules/dew.mjs).
+// The beat of her dew habit that is playing now (0 to 3), or -1 while she lands or has no such habit (rules/habit.mjs).
 const dew_beat = (pl, i) => (pl.cr_sp[i] === SP_PEPLOS && pl.cr_hab[i] !== HAB_NONE ? pl.cr_hab_n[i] - pl.cr_hab_tell[i] : -1);
 export const eating_of = (pl, game, i) => pl.cr_st[i] === ST_EAT || dew_beat(pl, i) >= 0 || game.night.eat[pl.cr_id[i]] > 0;
 const alert_of = (pose, since, now) => Number(pose.motion === 0 || now - since >= WILD_ALERT_MS);
@@ -386,8 +387,9 @@ export function wickle_drop(lv, pl, i, pose) {
   return grass * (pl.cr_st[i] === ST_HIDDEN ? WICKLE_HIDE_DROP : WICKLE_GRASS_DROP);
 }
 
-// How long one of her walk frames lasts: the Peplos's flutter, played faster, is her flee.
-const walk_ms = (pl, i) => (pl.cr_sp[i] === SP_PEPLOS && pl.cr_st[i] === ST_FLEE ? WILD_FLUTTER_FLEE_MS : WILD_WALK_MS);
+// How long one of her walk frames lasts: the Peplos's flutter, played faster, is her flee, and her flutter off at the last beat of her dew.
+const flutters = (pl, i) => pl.cr_sp[i] === SP_PEPLOS && (pl.cr_st[i] === ST_FLEE || dew_beat(pl, i) >= BEATS - 1);
+const walk_ms = (pl, i) => (flutters(pl, i) ? WILD_FLUTTER_FLEE_MS : WILD_WALK_MS);
 
 // The kinds that walk by their pictures, in the order of the rows of FOOT_WALKS (foot-walk.mjs): fx.wild_foot is 1 + the place, 0 for none.
 const FOOT_KINDS = [SP_WICKLE, SP_TULIKO];
@@ -430,7 +432,8 @@ export function wild_acts(pose, game, i, since, now) {
   const sp = pl.cr_sp[i];
   if (pose.game !== 1 || !WILD_ACT_SPECIES.includes(sp)) return;
   if (untuva_pose(pose, sp, now) === 1) return;
-  if (drinking_of(pl, i)) drink_frame(pose, pose.eat_at, now);
+  // she drinks, but not while she flutters off at the last beat
+  if (drinking_of(pl, i) && !(pose.step >= 0 && dew_beat(pl, i) >= BEATS - 1)) drink_frame(pose, pose.eat_at, now);
   else if (sp === SP_PEPLOS) peplos_acts(pose, pl, i, now);   // she drinks and settles; she eats nothing, and flees by flutter (below)
   else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now, eating_of(pl, game, i));
   else if (pl.cr_st[i] === ST_FLEE) flee_pose(pose, sp, now);
