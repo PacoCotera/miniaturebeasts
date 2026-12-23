@@ -47,8 +47,9 @@ function rock_far(level, tile, from) {
   return (stands(level, x, y) === 1 ? 0 : 1000) + Math.abs(x - (from % KEY)) + Math.abs(y - ((from / KEY) | 0));
 }
 
-// The nearest outcrop tile to `day` that is not in the pool (the first `count`), her day rock or her morning rock; -1 for none.
-function rock_nearest(level, total, count, day, morning) {
+// The pool of outcrops she draws among, from slot `count` on: the nearest outcrop tile to `day` that is not in the pool, her day rock or
+// her morning rock, then the next. Returns how many the pool holds.
+function rock_pool(level, total, count, day, morning) {
   let best = -1;
   for (let nth = 0; nth < total; nth++) {
     const tile = rock_tile(level, nth);
@@ -56,7 +57,9 @@ function rock_nearest(level, total, count, day, morning) {
     for (let k = 0; k < count; k++) taken += POOL_AT[k] === tile ? 1 : 0;
     if (taken === 0 && (best < 0 || rock_far(level, tile, day) < rock_far(level, best, day))) best = tile;
   }
-  return best;
+  if (best < 0) return count;
+  POOL_AT[count] = best;
+  return count + 1 < POOL ? rock_pool(level, total, count + 1, day, morning) : POOL;
 }
 
 // The outcrop tile of the place that stands for `which` of Azkon `id`, -1 for none. Her day rock is her own draw among the outcrops. The
@@ -68,12 +71,7 @@ function rock_site(level, id, which, bush) {
   const day = rock_tile(level, dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, PLACE_AZKON_ROCK), total));
   if (which === PLACE_AZKON_ROCK || total < 2) return day;
   const morning = which === PLACE_AZKON_SHELTER && bush < 0 && total >= 3 ? rock_site(level, id, PLACE_AZKON_FRUIT, bush) : -1;
-  let count = 0;
-  while (count < POOL) {
-    POOL_AT[count] = rock_nearest(level, total, count, day, morning);
-    if (POOL_AT[count] < 0) break;
-    count += 1;
-  }
+  const count = rock_pool(level, total, 0, day, morning);
   return POOL_AT[dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, which), count)];
 }
 
