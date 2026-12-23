@@ -8,6 +8,7 @@ import { scene, wild, step_of, GAIT_CREEP, GAIT_WALK } from './wild-scene.test.m
 import { HAB_NONE, HAB_AIR, ROW_AIR, AIR_BROKEN_BIT, AIR_FRAME, BEATS, habit_row, habit_sample, item_noun } from '../data/habit.mjs';
 import { ITEM_CLAW, ITEM_SCALE } from '../data/hold.mjs';
 import { MAP_W } from '../data/expedition.mjs';
+import { night_fall } from './night.mjs';
 import { LULL_FROM } from '../data/weather.mjs';
 import { SP_TULIKO, SP_MOMENT, SP_WET, WET_AIRS } from '../data/species.mjs';
 import { game_set_pos, game_notes_reset } from '../state/game.mjs';
@@ -154,4 +155,19 @@ test('on a dry day, or in the rain itself, or one not named, she airs none', () 
 test('her keepsake is a shed scale, from the claw code', () => {
   assert.equal(habit_sample(SP_TULIKO, HAB_AIR), ITEM_CLAW);
   assert.equal(item_noun(SP_TULIKO, ITEM_CLAW), ITEM_SCALE);
+});
+
+test('that night the bonded Tuliko closes into her pod where she stands, and one whose watch was broken stays as she is', () => {
+  const bonded = aired(2);
+  begin(bonded);
+  through(bonded);
+  const [x, y] = [bonded.pl.cr_x[bonded.i], bonded.pl.cr_y[bonded.i]];
+  night_fall(bonded.g, bonded.lv, 0);
+  assert.equal(bonded.pl.pod.count, 1, 'her pod');
+  assert.deepEqual([bonded.pl.pod.x[0], bonded.pl.pod.y[0]], [x, y]);
+  const broken = aired(6);
+  begin(broken);
+  through(broken);
+  night_fall(broken.g, broken.lv, 0);
+  assert.equal(broken.pl.pod.count, 0, 'a watch broken: none');
 });
