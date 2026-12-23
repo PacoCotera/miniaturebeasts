@@ -104,7 +104,7 @@ export function peplos_shadow_draw(port, art, sc, pose) {
   const at = pic_of(shadow.pixels, shadow.width, shadow.height, false);
   const left = CREATURE_PEPLOS_SHADOW_X[pose.at];   // under her feet, facing right; the frame is mirrored facing left
   const x = pose.face < 0 ? PAWN_SIZE - left - shadow.width : left;
-  port_blit(port, pose.x + PAWN_DX + x, pose.y + PAWN_DY + shadow.dy, at, creature_lut(art, sc.light));
+  port_blit(port, pose.x + PAWN_DX + x, pose.y + PAWN_DY + shadow.dy, at, creature_lut(art, sc.light, -1));
 }
 
 // A ground shadow picture (with its `blend` tables) laid with its top left at (x, y) of the world: each pixel's strength (1 or 2) picks the

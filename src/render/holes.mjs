@@ -7,7 +7,7 @@ import { DUG_HOLE } from '../data/dug.mjs';
 import { EV_DUG } from '../data/codes.mjs';
 import { WILD_GROUND_MS } from '../data/effects.mjs';
 import { pic_of, port_blit } from './blit.mjs';
-import { creature_lut } from './ember.mjs';
+import { creature_hole_lut } from './ember.mjs';
 import { dig_going, ways_draw } from './dig.mjs';
 
 const PLAY_MAX = 4;   // the holes whose going-down is on show at once
@@ -59,6 +59,6 @@ export function holes_draw(port, art, sc, seen) {
   for (let i = 0; i < dug.count; i++) {
     if (dug.kind[i] !== DUG_HOLE || dug.cell[i] !== sc.game.cell || seen(sc, dug.x[i] + APRON, dug.y[i] + APRON) === 0) continue;
     const picture = pic_of(frames[hole_frame(frames.length, dug.x[i], dug.y[i], sc.now)], PAWN_SIZE, PAWN_SIZE, false);
-    port_blit(port, (dug.x[i] + APRON) * TILE + PAWN_DX, (dug.y[i] + APRON) * TILE + PAWN_DY, picture, creature_lut(art, sc.light));
+    port_blit(port, (dug.x[i] + APRON) * TILE + PAWN_DX, (dug.y[i] + APRON) * TILE + PAWN_DY, picture, creature_hole_lut(art, sc.light));
   }
 }
