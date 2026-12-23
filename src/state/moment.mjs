@@ -1,6 +1,6 @@
 // What the wild creatures did this expedition (the reference's ex.momented and ex.stats.sheds): the acts each did, by its id, and the
-// pods their moments dropped. Kept in g.moment, as the roster and the once-flags are; the save keeps the acts (moment_pack and
-// moment_unpack), not the pods.
+// pods their moments dropped. Kept in g.moment, as the roster and the once-flags are; the save keeps the acts
+// by moment_pack and moment_unpack, not the pods.
 import { MOMENT_ID_N, REALM_ID_N, VISITOR_ID_BASE } from '../data/night.mjs';
 
 export function moment_new() {

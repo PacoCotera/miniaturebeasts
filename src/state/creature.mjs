@@ -5,7 +5,7 @@
 // the place or take it out (the adders, the save's tokens, the remover); the writers of a turn are state/creature-turn.mjs, those of a
 // creature's habit, ease and bolt state/creature-routine.mjs. A kind that keeps a routine (data/species.mjs SPF_ROUTINE) has fields the
 // others do not use: her doings, her haunts, her habit, her ease.
-import { CR_MAX, SLOT_N, NO_FLIGHT, NO_VISITOR, GO_BOLT, CALM_MAX } from '../data/creatures.mjs';
+import { CR_MAX, SLOT_N, NO_FLIGHT, NO_VISITOR, GO_BOLT } from '../data/creatures.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { VISITOR_ID_BASE } from '../data/night.mjs';
 
@@ -26,8 +26,7 @@ export function creature_new() {
     cr_made: 0,                      // writer: game_cr_made. 1 once the place's wild creatures have been made (the first time he is in it).
     // writer: game_cr_storm_shed, game_cr_storms_clear. Bit sp: a creature of kind sp shed in the rain here this expedition (not saved).
     cr_storm: 0,
-    // writer: game_cr_taken, game_cr_storms_clear. Bit sp: a creature of kind sp has had its settle moment (calm or
-    // warm) here this expedition.
+    // writer: game_cr_taken, game_cr_storms_clear. Bit sp: kind sp has had its settle moment (calm or warm) here this expedition.
     cr_taken: 0,
     cr_n: 0,                             // writer: game_cr_add, game_cr_clear, game_cr_remove_at. How many creatures the place holds.
     // writer: game_cr_add. The realm's id of each, or 1000000 + a realm id for one that came in over the place's edge (the reference's
@@ -82,8 +81,8 @@ export function creature_new() {
 // What a creature of any kind holds beyond that (the reference's token fields; writer: game_cr_add, game_cr_token). Its boldness in
 // whole hundredths, 1 when it is ready to shed a pod, 1 when its alert ends in hiding or flight (the reference's `go`, not her routine's
 // cr_go_*), the tiles of flight it has left, the id of the fruit it goes for, 1 while it is wet, the actions it has curled up in the rain
-// (-99 once it shed for it; not saved), the quiet actions it has settled for (saved) and stood by a warm stone (not saved), the creature drawn to
-// its haunt for the calm window and the light it may arrive by, and 1 for one that came in over the place's edge.
+// (-99 once it shed for it; not saved), the quiet actions it has settled for, the ones it has stood by a warm stone (not saved), the
+// creature drawn to its haunt for the calm window and the light it may arrive by, and 1 for one that came in over the place's edge.
 function others_new() {
   return {
     cr_bold: new Uint8Array(CR_MAX),
@@ -208,8 +207,10 @@ function creature_copy(place, to, from) {
   for (let slot = 0; slot < SLOT_N; slot++) place.cr_hs[to * SLOT_N + slot] = place.cr_hs[from * SLOT_N + slot];
 }
 
-// The save keeps a creature's quiet count (at most CALM_MAX) in four bits, two creatures to a byte; `at` is the creature's place in the
-// record's list.
+// A creature's quiet count stops here: nothing asks for more than the glow's eight, and the save keeps the count in four bits, two
+// creatures to a byte (`at` is where the creature is in the record's lists). Past 255 a byte would wrap and the creature would start over.
+export const CALM_MAX = 15;
+
 function calm_read(rec, at) {
   return (rec.pl_cr_calm[at >> 1] >> ((at & 1) * 4)) & CALM_MAX;
 }

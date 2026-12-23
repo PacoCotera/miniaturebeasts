@@ -2,7 +2,7 @@
 // flight. The rules that take a creature's step (creatures, cr-step, flight, notice, stir, wait) import them from here; the record and
 // its adders are state/creature.mjs, the habit, ease and bolt writers of a creature with a routine state/creature-routine.mjs.
 import { game_here } from './game.mjs';
-import { CALM_MAX } from '../data/creatures.mjs';
+import { CALM_MAX } from './creature.mjs';
 
 // She takes a step: the tile she leaves is kept, and her waiting count starts again.
 export function game_cr_move(game, i, x, y, face) {
