@@ -17,13 +17,14 @@ import { FEAT_CUP } from '../data/pieces.mjs';
 import { TILE, APRON, T_TALL, T_REEDS } from '../data/walk.mjs';
 import { PART_FROM, PART_DAWN, PART_MIDDAY, PART_DUSK } from '../data/day.mjs';
 import { PLACE_FLOWERS, PLACE_DEW, PLACE_ROOST } from '../data/round.mjs';
-import { SP_FLAGS, SPF_NAMED, SPF_ROUND, SPF_PLACES } from '../data/species.mjs';
+import { SP_PEPLOS, SP_FLAGS, SPF_NAMED, SPF_ROUND, SPF_PLACES } from '../data/species.mjs';
 import { game_set_pos, game_set_phase, game_set_out, game_notes_reset } from '../state/game.mjs';
 import { weather_band_set, weather_bank_set } from '../state/weather.mjs';
 import { night_met_add, night_sleep_of, night_sleep_clear, night_rec } from '../state/night.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
 import { MSG_HAB_BEAT, MSG_HAB_TELL, MSG_KEPT } from '../data/codes.mjs';
-import { habit_tell_line, habit_beat_line } from '../ui/habit-lines.mjs';
+import { WORD_NOTE_NO_ROOM } from '../data/habit-words.mjs';
+import { habit_tell_line, habit_beat_line, habit_note_line } from '../ui/habit-lines.mjs';
 import { ST_HAB, ST_IDLE, MOMENT_ACT_EAT } from '../data/creatures.mjs';
 import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
 import {
@@ -265,6 +266,19 @@ test('the tell and four beats read as the editor wrote them, and her habit is na
   assert.equal(habit_row(PEPLOS, HAB_DEW), ROW_DEW);
 });
 
+test('a flower or a cup a picture hides her under is not counted: the other one, else no dew place at all', () => {
+  const s = dew_scene({ cups: [[7, 5]] });
+  s.lv.cw.hidden = new Uint8Array(24 * 14);
+  const [fx, fy] = (sites_peplos_place(s.lv, ID, PLACE_FLOWERS, AT), [AT.x[0], AT.y[0]]);
+  s.lv.cw.hidden[5 * 24 + 7] = 1;   // the cup lies under a crown: the dew is at her flowers
+  assert.deepEqual(dew_place(s), [fx, fy]);
+  s.lv.cw.hidden[fy * 24 + fx] = 1;   // that flower too: the other one of the place is drawn
+  const [ox, oy] = dew_place(s);
+  assert.ok(ox !== fx || oy !== fy);
+  s.lv.cw.hidden.fill(1);   // none left: she has no dew place and drinks as before
+  assert.equal(sites_peplos_place(s.lv, ID, PLACE_DEW, AT), 0);
+});
+
 test('a note at each range: far her coat is not given, mid her coat, near her face and her downy feather once', () => {
   const s = dew_scene();
   dew_until(s);
@@ -276,7 +290,9 @@ test('a note at each range: far her coat is not given, mid her coat, near her fa
   note_take(s.g, s.lv, null, s.i);
   assert.equal(night_rec(s.g.night, ID, HAB_DEW) & GOT_COAT, GOT_COAT);
   game_set_pos(s.g, px - 1, py);   // near
-  note_take(s.g, s.lv, null, s.i);
+  const near = note_take(s.g, s.lv, null, s.i);
+  const said = habit_note_line({ msg_a: 0, msg_b: near, names: [(SP_PEPLOS << 8) + 1] });
+  assert.ok(!said.includes(WORD_NOTE_NO_ROOM), 'the feather was taken, so the line must not say the satchel is full: ' + said);
   assert.equal(night_rec(s.g.night, ID, HAB_DEW) & (GOT_FACE | REC_KEPT), GOT_FACE | REC_KEPT);
   assert.equal(s.g.hold.sample_n, 1);
   assert.equal(s.g.hold.sample_item[0], ITEM_FEATHER);

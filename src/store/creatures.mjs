@@ -1,9 +1,12 @@
 // What the rules read of a place's wild Loikas, made once when the place is loaded: the props that make sites (by family, on the tile they
 // stand on), the tiles the ground is walked from, and who lives there (their ids in the realm's order, from the seed's manifest.bin). Plain
 // records and typed arrays; the haunt rules fill `sites` from them.
-import { PROP_FAM_MAX, CR_MAX, FIELD_CACHE_MAX, FAM_NONE, SPRITE_FLAG_HOLLOW } from '../data/creatures.mjs';
+import {
+  PROP_FAM_MAX, CR_MAX, FIELD_CACHE_MAX, FAM_NONE, FAM_SWEEPS, FAM_REEDS, CREATURE_SORT, SPRITE_FLAG_HOLLOW,
+} from '../data/creatures.mjs';
 import { PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W } from '../data/place-file.mjs';
-import { TILE, APRON } from '../data/walk.mjs';
+import { TILE, APRON, PROP_SORT_BIAS } from '../data/walk.mjs';
+import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { PACK_MANIFEST } from '../data/pack-file.mjs';
@@ -107,6 +110,44 @@ function props_fill(cw, place, tiles) {
   }
 }
 
+// What a picture drawn over a mibi on a tile hides: a crown (drawn over everything) or a prop whose feet lie below hers (drawn after her)
+// whose box holds the tile's middle. Tall grass and reeds are walked through and hide no one. Read from the place's own props and
+// crowns once, when the place is loaded, so nothing is saved or baked (state/level.mjs level_hidden_at asks).
+// The box [left, top, right, bottom] of sprite `kind` standing at (x, y) of the picture.
+function sprite_box(tiles, kind, x, y) {
+  const left = x - tiles.sprite_ax[kind], top = y - tiles.sprite_ay[kind];
+  return [left, top, left + tiles.sprite_w[kind], top + tiles.sprite_h[kind]];
+}
+
+// Marks each tile of the place whose middle lies in `box`. `sort` is the prop's own sort: the tile is marked only when the prop is drawn
+// after a mibi on it; -1 for a crown, which is drawn over everything.
+function box_mark(hidden, place, box, sort) {
+  for (let ty = 0; ty < place.height; ty++) {
+    const cy = (ty + APRON) * TILE + 28;
+    if (cy <= box[1] || cy >= box[3]) continue;
+    if (sort >= 0 && sort - APRON * TILE - PROP_SORT_BIAS <= ty * TILE + CREATURE_SORT) continue;   // her feet are in front of it
+    for (let tx = 0; tx < place.width; tx++) {
+      const cx = (tx + APRON) * TILE + 24;
+      if (cx > box[0] && cx < box[2]) hidden[ty * place.width + tx] = 1;
+    }
+  }
+}
+
+function hidden_fill(place, tiles) {
+  const hidden = new Uint8Array(place.width * place.height);
+  for (let i = 0; i < place.prop_n; i++) {
+    const kind = place.prop_kind[i], fam = kind < tiles.sprite_fam.length ? tiles.sprite_fam[kind] : FAM_NONE;
+    const crown = tiles.sprite_crown[kind];
+    if (crown !== SPRITE_NO_CROWN) box_mark(hidden, place, sprite_box(tiles, crown, place.prop_x[i], place.prop_y[i]), -1);
+    if (fam === FAM_SWEEPS || fam === FAM_REEDS) continue;
+    box_mark(hidden, place, sprite_box(tiles, kind, place.prop_x[i], place.prop_y[i]), place.prop_sort[i]);
+  }
+  for (let i = 0; i < place.crown_n; i++) {
+    box_mark(hidden, place, sprite_box(tiles, place.crown_kind[i], place.crown_x[i], place.crown_y[i]), -1);
+  }
+  return hidden;
+}
+
 // The tiles the ground is walked from: the spawn, and each way in that is open, lit along its whole run (from..to, one based).
 function starts_fill(cw, place) {
   start_add(cw, place.spawn_x, place.spawn_y);
@@ -129,6 +170,7 @@ export function creatures_load(place, tiles, manifest) {
   if (manifest.has[place.cell] !== 1) { out.err = CREATURES_ERR_PLACE; return out; }
   const cw = creatures_new(place, manifest);
   props_fill(cw, place, tiles);
+  cw.hidden = hidden_fill(place, tiles);
   starts_fill(cw, place);
   const loika = manifest.loika.subarray(manifest.loika_at[place.cell], manifest.loika_at[place.cell + 1]);
   cw.loika_n = Math.min(loika.length, CR_MAX);

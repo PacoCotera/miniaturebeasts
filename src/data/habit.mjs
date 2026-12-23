@@ -122,7 +122,7 @@ export const NOTED_SIGHT = 6;
 
 // The parts of a note's line packed in one number (MSG_HAB_NOTE's b), by the bit each starts at: what she does (HAB_*, 2 bits), asleep
 // at her bed (1), the range (RANGE_*, 2), what it gave (GOT_*, 3), the first note of the habit (1), the day's first sighting (1), she
-// is stirring (1), the keepsake's item (ITEM_*, 2: 0 none) and no room for it (1).
+// is stirring (1), no room for it (1), made (1) and, last, the keepsake's item (ITEM_*, 3: 0 none).
 export const NOTE_B_HAB = 0;
 export const NOTE_B_ASLEEP = 2;
 export const NOTE_B_RANGE = 3;
@@ -130,7 +130,7 @@ export const NOTE_B_GIVES = 5;
 export const NOTE_B_FIRST = 8;
 export const NOTE_B_SIGHTING = 9;
 export const NOTE_B_STIRRED = 10;
-export const NOTE_B_ITEM = 11;
+export const NOTE_B_ITEM = 15;
 export const NOTE_B_NO_ROOM = 13;
 export const NOTE_B_MADE = 14;   // always set: a note was made (every other part can be 0)
 

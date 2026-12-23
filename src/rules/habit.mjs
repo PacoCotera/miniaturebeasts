@@ -24,6 +24,7 @@ import { RAIN_OFF } from '../data/weather.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST, EV_TELL } from '../data/codes.mjs';
 import { game_here, game_note_add, game_count_page, game_emit } from '../state/game.mjs';
+import { game_note_drop } from '../state/note-say.mjs';
 import { her_bed_seen_put } from '../state/her.mjs';
 import {
   night_sleep_set, night_sleep_of, night_shake_set, night_calmed_set, night_rec, day_part, night_has_page, night_fed_of, dew_lies,
@@ -241,6 +242,7 @@ export function habit_play(game, lv, i) {
   if (seen === 1) {
     const row = habit_row(pl.cr_sp[i], pl.cr_hab[i]);
     if (habit_kind(pl.cr_sp[i]) === 1) game.beats_made += 1;
+    game_note_drop(game, MSG_HAB_BEAT);   // one press can play two beats: the newer line is the one the box shows
     game_note_add(game, { kind: MSG_HAB_BEAT, first: Math.min(BEATS - 1, beats), second: row, pri: PRI_BEAT, age: 0 });
   }
   return 1;

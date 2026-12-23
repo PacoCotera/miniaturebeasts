@@ -22,7 +22,7 @@ import { sites_place } from './sites.mjs';
 import { sites_rupar_place, sites_rupar_bank, sites_rupar_spread } from './sites-rupar.mjs';
 import { sites_peplos_place } from './sites-peplos.mjs';
 import { night_asleep } from './night.mjs';
-import { stand_haunt_free } from './stand.mjs';
+import { stand_haunt_free, stand_hidden } from './stand.mjs';
 
 const NEIGHBOURS = 8;
 const NEAR_DX = [0, 1, 1, 1, 0, -1, -1, -1];
@@ -227,7 +227,12 @@ export function round_places_stand(game, level, id, self, which) {
   FREE_CTX.game = game;
   FREE_CTX.lv = level;
   FREE_CTX.self = self;
-  return haunts_stand(PLACE_AT, 0, stand_haunt_free, FREE_CTX);
+  return haunts_stand(PLACE_AT, 0, which >= PLACE_FLOWERS ? peplos_stand_free : stand_haunt_free, FREE_CTX);
+}
+
+// Can creature `ctx.self` stand on (x, y) for a Peplos's place: free, and no picture drawn over her there hides her.
+function peplos_stand_free(ctx, x, y) {
+  return stand_hidden(ctx.lv, x, y) === 0 ? stand_haunt_free(ctx, x, y) : 0;
 }
 
 // Does Rupar i stand beside her fruit bush with her morning meal there still to make today: her morning is the bush's, as the Untuva's stop

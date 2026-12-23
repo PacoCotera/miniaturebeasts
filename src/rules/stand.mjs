@@ -22,6 +22,13 @@ export const STAND_FRUIT = 128;     // a fruit lying on the ground (the explorer
 export const STAND_SET = 256;       // a stone, a dew cup, an unfaded strike mark or the cave's piece (the reference's featAt)
 const STAND_TUFT = 512;      // a tuft lying on the ground (after the fruit)
 
+// 1 when a mibi on tile (x, y) is hidden by a picture drawn over her (a crown, or a prop drawn after her; store/creatures.mjs hidden_fill
+// reads it from the place's own props when it loads); 0 where the place holds no answer and off the grid.
+export function stand_hidden(lv, x, y) {
+  const hidden = lv.cw && lv.cw.hidden;
+  return hidden && grid_holds(lv.grid, x, y) && hidden[y * lv.grid.width + x] === 1 ? 1 : 0;
+}
+
 // Where slab `slot` lies now: its tile in the baked place, or the one it was pushed to.
 export function slabs_x(game, lv, slot) {
   return slab_x_now(game_here(game).slab, slot, lv.feat_x[slot]);
