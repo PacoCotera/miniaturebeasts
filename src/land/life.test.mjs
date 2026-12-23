@@ -20,19 +20,20 @@ function kinds_of(biome, home, v) {
   return K;
 }
 
-test('the home region lists the Loika, the Peplos, the Untuva, the Rupar and the Wickle on the roster lands, whatever its biome', () => {
+test('the home region lists the Loika, the Peplos, the Untuva, the Rupar, the Wickle and the Tuliko on the roster lands, whatever its biome', () => {
   const K = kinds_of(BIOME_FELLS, true, 3);
-  assert.deepEqual(Array.from(K.sp.subarray(0, K.n)), [0, 11, 2, 7, 16]);
+  assert.deepEqual(Array.from(K.sp.subarray(0, K.n)), [0, 11, 2, 7, 16, 19]);
   assert.equal(K.hab[0], (1 << L_MEADOW) | (1 << L_POND));
   assert.equal(K.hab[1], 1 << L_MEADOW);
   assert.equal(K.hab[2], (1 << L_WOOD) | (1 << L_MEADOW) | (1 << L_POND));
   assert.equal(K.hab[3], (1 << L_MEADOW) | (1 << L_POND) | (1 << L_ROCK));
   assert.equal(K.hab[4], (1 << L_MEADOW) | (1 << L_POND));
-  assert.deepEqual(Array.from(K.share.subarray(0, K.n)), [100, 50, 100, 30, 100]);
-  assert.deepEqual(Array.from(K.share_rock.subarray(0, K.n)), [100, 50, 100, 100, 100]);
-  assert.deepEqual(Array.from(K.nest.subarray(0, K.n)), [0, 0, 0, 0, 0]);
-  assert.deepEqual(Array.from(K.apart.subarray(0, K.n)), [0, 1, 0, 1, 1]);
-  assert.deepEqual(Array.from(K.half_of.subarray(0, K.n)), [-1, -1, -1, -1, 11]);
+  assert.equal(K.hab[5], 1 << L_WOOD);
+  assert.deepEqual(Array.from(K.share.subarray(0, K.n)), [100, 50, 100, 30, 100, 80]);
+  assert.deepEqual(Array.from(K.share_rock.subarray(0, K.n)), [100, 50, 100, 100, 100, 100]);
+  assert.deepEqual(Array.from(K.nest.subarray(0, K.n)), [0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(Array.from(K.apart.subarray(0, K.n)), [0, 1, 0, 1, 1, 1]);
+  assert.deepEqual(Array.from(K.half_of.subarray(0, K.n)), [-1, -1, -1, -1, 11, -1]);
 });
 
 test('from version 3 the Loika comes last in every land that has it, on the starter lands; before, the lists are the old ones', () => {
@@ -75,8 +76,8 @@ test('the realm table holds each region its kinds, and keeps the answer for the 
   const C = fixture();
   const LF = land_lifes_new();
   land_lifes(C.W, C.seed, 3, LF);
-  assert.equal(LF.kn[12], 5);
-  assert.ok(LK >= 5 && KPB === 4);
+  assert.equal(LF.kn[12], 6);
+  assert.ok(LK >= 6 && KPB === 4);
   assert.ok(LF.kn[0] >= 1);
   const was = LF.count.slice();
   LF.count.fill(7);
@@ -123,4 +124,21 @@ test('the Wickle lives on the meadow places the Peplos\'s draw leaves out and on
     if (ground === L_MEADOW && wickle > 0 && peplos > 0) assert.fail('cell ' + cell + ' holds both: the draw is one half each');
   }
   assert.ok(wickles > 0);
+});
+
+test('the Tuliko lives on wood places only, never beside a start, and no place holds the Untuva, her and more than four kinds', () => {
+  const home = fixture().W.regions[12];
+  const kinds = kinds_of(home.biome, true, 3);
+  const life = land_life_new();
+  land_life(home, 4242, kinds, life);
+  let tulikos = 0;
+  for (let cell = 0; cell < life.count.length / LK; cell++) {
+    const here = life.count.subarray(cell * LK, (cell + 1) * LK);
+    if (here[5] > 0) {
+      assert.equal(home.land[cell], L_WOOD, 'cell ' + cell + ' is wood');
+      tulikos += here[5];
+    }
+    assert.ok(here.filter((n) => n > 0).length <= 4, 'cell ' + cell + ' holds at most four kinds');
+  }
+  assert.ok(tulikos > 0);
 });

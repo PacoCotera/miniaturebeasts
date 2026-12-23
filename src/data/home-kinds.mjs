@@ -7,14 +7,15 @@
 // meadow, pond edge and rock field, no nest, kept off
 // the start, 30 in 100 of her places on meadow and pond edge and all of them on the rock field, so that it does not stand empty
 // (the Azkon lives in the Cliffs). The fifth is the Wickle: meadow and pond edge, kept off the start; on the meadow she lives in the
-// places the Peplos's draw leaves out (HOME_KIND_HALF_OF: the Peplos), on the pond's edge in every place.
+// places the Peplos's draw leaves out (HOME_KIND_HALF_OF: the Peplos), on the pond's edge in every place. The sixth is the Tuliko: the wood only, kept off the start, 80 in 100 of the wood places
+// (the Untuva lives there too; no place holds more than four kinds).
 // land/life.mjs reads the kinds, lands, mark and share, rules/pods.mjs the kinds for a slab with no creature near it.
-export const HOME_KINDS = Uint8Array.of(0, 11, 2, 7, 16);
-export const HOME_KIND_LANDS = Uint8Array.of(3, 1, 11, 7, 3);
-export const HOME_KIND_APART = Uint8Array.of(0, 1, 0, 1, 1);
-export const HOME_KIND_SHARE = Uint8Array.of(100, 50, 100, 30, 100);
-export const HOME_KIND_SHARE_ROCK = Uint8Array.of(100, 50, 100, 100, 100);   // the share on the rock field
+export const HOME_KINDS = Uint8Array.of(0, 11, 2, 7, 16, 19);
+export const HOME_KIND_LANDS = Uint8Array.of(3, 1, 11, 7, 3, 8);
+export const HOME_KIND_APART = Uint8Array.of(0, 1, 0, 1, 1, 1);
+export const HOME_KIND_SHARE = Uint8Array.of(100, 50, 100, 30, 100, 80);
+export const HOME_KIND_SHARE_ROCK = Uint8Array.of(100, 50, 100, 100, 100, 100);   // the share on the rock field
 // The kind whose draw on the meadow this kind takes the other half of: it lives where that kind's draw says no (-1: none).
-export const HOME_KIND_HALF_OF = Int8Array.of(-1, -1, -1, -1, 11);
+export const HOME_KIND_HALF_OF = Int8Array.of(-1, -1, -1, -1, 11, -1);
 // The home list may hold more kinds than a biome's four (LIFE_KINDS_PER_BIOME stays the row width of the book's tables): at most this many.
-export const HOME_KINDS_MAX = 5;
+export const HOME_KINDS_MAX = 6;
