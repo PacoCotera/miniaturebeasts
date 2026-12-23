@@ -269,6 +269,15 @@ export function habit_play(game, lv, i) {
   return 1;
 }
 
+// One scene at a time: a habit of the kinds with a habit row (habit_kind) starts only when no other creature of the place plays one,
+// a Loika's included. The second waits: her day's bit is set only when she starts, so her day is not used up. A Loika's own habits start
+// as they did and do not wait (habit_tick). Every start of those kinds asks this first (trundle, glow, dew, bounce, slats).
+export function habit_free(game, i) {
+  const pl = game_here(game);
+  for (let j = 0; j < pl.cr_n; j++) if (j !== i && pl.cr_hab[j] !== HAB_NONE) return 0;
+  return 1;
+}
+
 // Nothing starts while she is gone, her ease is 2 or more, or she is fleeing, alert, approaching or watching.
 function habit_may_start(game, i) {
   const st = game_here(game).cr_st[i];
@@ -341,7 +350,7 @@ function dew_air(game, i, world) {
 
 // Her tell begins (the day's bit is set whether it plays to the end or not). Returns 1 when it began, 0 when it may not.
 export function dew_start(game, lv, i, world) {
-  if (dew_ready(game, i, world) === 0) return 0;
+  if (dew_ready(game, i, world) === 0 || habit_free(game, i) === 0) return 0;
   const id = game_here(game).cr_id[i];
   night_sleep_set(game.night, id, night_sleep_of(game.night, id) | DEW_BIT);
   habit_start(game, lv, i, HAB_DEW);
@@ -360,9 +369,14 @@ function bounce_ready(game, i, world) {
   return world.raining === 0 && world.fog === 0 && settle_stays(game, i) === 0 ? 1 : 0;
 }
 
+// Her dew is ready but another creature plays a habit: she waits where she is (rules/seek.mjs), her drink not taken.
+export function dew_waits(game, i, world) {
+  return dew_ready(game, i, world) === 1 && habit_free(game, i) === 0 ? 1 : 0;
+}
+
 // Her bounce's tell begins (the day's bit is set whether it plays to the end or not). Returns 1 when it began, 0 when it may not.
 export function bounce_start(game, lv, i, world) {
-  if (bounce_ready(game, i, world) === 0) return 0;
+  if (bounce_ready(game, i, world) === 0 || habit_free(game, i) === 0) return 0;
   const id = game_here(game).cr_id[i];
   night_sleep_set(game.night, id, night_sleep_of(game.night, id) | BOUNCE_BIT);
   habit_start(game, lv, i, HAB_BOUNCE);
@@ -429,10 +443,11 @@ function sun_at(place, i) {
   return there && place.cr_y[i] === ((target / TILE_KEY) | 0);
 }
 
-// Is a Rupar's slats to the sun due now (rt is the part of day): at her sunning spot, idle and not hiding, at midday, in clear air.
+// Is a Rupar's slats to the sun due now (rt is the part of day): at her sunning spot, idle and not hiding, at midday, in clear air, and no
+// other creature of the place plays a habit.
 export function sun_due(game, level, i, rt, world) {
   const place = game_here(game);
   const idle = place.cr_st[i] === ST_IDLE && place.cr_hide[i] === 0;
   return rt === RT_MIDDAY && idle && sun_at(place, i) && world.raining === 0 && habit_air_clear(game, level) === 1
-    && sites_rupar_sun_own(level) === 1 && night_is_named(game.night, place.cr_id[i]) === 1 ? 1 : 0;
+    && sites_rupar_sun_own(level) === 1 && night_is_named(game.night, place.cr_id[i]) === 1 && habit_free(game, i) === 1 ? 1 : 0;
 }
