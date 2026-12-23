@@ -134,7 +134,8 @@ export function wickle_clump_draw(port, sc, pose, lean) {
   if (!clump_shown(sc, lean)) return;
   const flip = pose.face < 0, clump = sc.pieces_art.grass_clump;
   const left = pose.x + PAWN_DX + pose.dx + lean.x + (flip ? PAWN_SIZE - WICKLE_CLUMP_X - WICKLE_CLUMP_W : WICKLE_CLUMP_X);
-  const at = { x: 0, y: lean.top - lean.y + WICKLE_CLUMP_FOOT + 1 - WICKLE_CLUMP_H + lean.asleep * WICKLE_CLUMP_SLEEP_DY, look: ground_tint(sc, port) };
+  const y = lean.top - lean.y + WICKLE_CLUMP_FOOT + 1 - WICKLE_CLUMP_H + lean.asleep * WICKLE_CLUMP_SLEEP_DY;
+  const at = { x: 0, y, look: ground_tint(sc, port) };
   for (let j = 0; j < WICKLE_CLUMP_H; j++, at.y++) {
     for (let i = 0; i < WICKLE_CLUMP_W; i++) {   // i: the column drawn; mirrored, it reads the picture's other end
       at.x = left + i;
