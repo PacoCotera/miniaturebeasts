@@ -406,6 +406,7 @@ export function walk_frame(game, i, now, pic) {
 // WILD_SETTLED_MS, still.
 // With less motion she holds the first.
 function peplos_acts(pose, pl, i, now) {
+  if (pl.cr_hab[i] === HAB_BOUNCE) return bounce_acts(pose, pl, i);
   pose.shadow = pose.step >= 0 ? 1 : 0;   // her shadow, while she slides on her flutter frames (render/pieces.mjs)
   if (pl.cr_st[i] === ST_CURL || pose.step >= 0 || tuikis_settled(pl, i) === 0) return;
   pose.settled = pose.motion === 0 ? 0 : Math.floor(now / WILD_SETTLED_MS) % 2;
@@ -413,7 +414,7 @@ function peplos_acts(pose, pl, i, now) {
 }
 
 // Her bounce's frame (her bob frames 0 to 3, art.creature_peplos_bob): landed, wings raised, for the tell and her last beat; her hop,
-// her higher hop and her hover over the grass on the first three beats. Her shadow stays on the ground while a hop lifts her (frames 1 to 3).
+// her higher hop and her hover over the grass on the first three beats. Her shadow stays on the ground while a hop lifts her.
 const BOUNCE_FRAMES = [1, 2, 3, 0];
 function bounce_acts(pose, pl, i) {
   const beat = pl.cr_hab_n[i] - pl.cr_hab_tell[i];
@@ -446,8 +447,7 @@ export function wild_acts(pose, game, i, since, now) {
   const sp = pl.cr_sp[i];
   if (pose.game !== 1 || !WILD_ACT_SPECIES.includes(sp)) return;
   if (untuva_pose(pose, sp, now) === 1) return;
-  if (sp === SP_PEPLOS && pl.cr_hab[i] === HAB_BOUNCE) bounce_acts(pose, pl, i);
-  else if (drinks_now(pose, pl, i)) drink_frame(pose, pose.eat_at, now);
+  if (drinks_now(pose, pl, i)) drink_frame(pose, pose.eat_at, now);
   else if (sp === SP_PEPLOS) peplos_acts(pose, pl, i, now);   // she drinks and settles; she eats nothing, and flees by flutter (below)
   else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now, eating_of(pl, game, i));
   else if (pl.cr_st[i] === ST_FLEE) flee_pose(pose, sp, now);

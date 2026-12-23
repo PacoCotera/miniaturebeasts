@@ -25,12 +25,18 @@ function drink_art(art, kind) {
   return kind === SP_PEPLOS ? art.creature_peplos_drink : art.creature_tuikis_drink;
 }
 
-// The picture of a pose that is not the step frame: drink (the Tuikis's or the Peplos's at a dew cup), bounce and settled (the Peplos), eat,
+// The Peplos's own pose picture, her bob frame in her bounce or her settled frame; null when she shows neither.
+function peplos_pic(art, pose) {
+  if (pose.bounce >= 0) return art.creature_peplos_bob[pose.bounce];
+  return pose.settled >= 0 ? art.creature_peplos_settled[pose.settled] : null;
+}
+
+// The picture of a pose that is not the step frame: drink (the Tuikis's or the Peplos's at a dew cup), the Peplos's own, eat,
 // alert, shake, else the frame itself.
 export function pose_or(art, pose, frame, kind) {
   if (pose.drink >= 0) return drink_art(art, kind)[pose.drink];
-  if (pose.bounce >= 0) return art.creature_peplos_bob[pose.bounce];
-  if (pose.settled >= 0) return art.creature_peplos_settled[pose.settled];
+  const peplos = peplos_pic(art, pose);
+  if (peplos !== null) return peplos;
   if (pose.eat >= 0) return eat_art(art, kind)[pose.eat];
   if (pose.alert >= 0) return art.creature_alert[pose.alert];
   if (pose.flinch >= 0) return art.creature_untuva_flinch[pose.flinch];   // 0 her flinch, 1 her sniff

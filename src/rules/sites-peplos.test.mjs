@@ -28,7 +28,8 @@ import { habit_tell_line, habit_beat_line, habit_note_line } from '../ui/habit-l
 import { ST_HAB, ST_IDLE, MOMENT_ACT_EAT } from '../data/creatures.mjs';
 import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
 import {
-  HAB_NONE, HAB_DEW, HAB_BOUNCE, ROW_DEW, ROW_BOUNCE, BOUNCE_BIT, HAB_SAMPLE, REC_KEPT, GOT_COAT, GOT_FACE, GOT_PLACE, BEATS, DEW_BIT, habit_row,
+  HAB_NONE, HAB_DEW, HAB_BOUNCE, ROW_DEW, ROW_BOUNCE, BOUNCE_BIT, HAB_SAMPLE, REC_KEPT, GOT_COAT, GOT_FACE, GOT_PLACE, BEATS, DEW_BIT,
+  habit_row,
 } from '../data/habit.mjs';
 import { ITEM_FEATHER } from '../data/hold.mjs';
 import { cheb } from './cheb.mjs';

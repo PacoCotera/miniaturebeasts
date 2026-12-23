@@ -199,7 +199,8 @@ function shake_turn(game, lv, i) {
 // turns her to the wary one and brings it a step closer.
 function habit_turn(game, lv, i, beat) {
   const pl = game_here(game);
-  if (pl.cr_sp[i] === SP_PEPLOS && pl.cr_hab[i] === HAB_DEW && beat === BEATS - 1) flutter_off(game, lv, i);   // the last beat of her dew: she is up and gone
+  // the last beat of her dew: she is up and gone
+  if (pl.cr_sp[i] === SP_PEPLOS && pl.cr_hab[i] === HAB_DEW && beat === BEATS - 1) flutter_off(game, lv, i);
   // an Untuva's beats move her (rules/creatures.mjs); a Tuikis stays, a Peplos's turn nothing else
   if (habit_kind(pl.cr_sp[i]) === 1) return;
   if (pl.cr_hab[i] === HAB_SLEEP && beat === SLEEP_TURN_BEAT) game_cr_face(game, i, -pl.cr_face[i]);
@@ -212,7 +213,8 @@ export function habit_is_lost(game, i) {
   const pl = game_here(game);
   if (pl.cr_gone[i] !== 0 || habit_ease(game, i) >= 2) return 1;
   if (pl.cr_sp[i] === SP_PEPLOS && weather_rain(game.weather, game.cell % MAP_W)) return 1;   // the air turns to rain
-  if (pl.cr_sp[i] === SP_PEPLOS && pl.cr_hab[i] === HAB_BOUNCE && ease_in_fog() === 1) return 1;   // a fog bank arrives: she settles instead
+  // a fog bank arrives: she settles instead
+  if (pl.cr_sp[i] === SP_PEPLOS && pl.cr_hab[i] === HAB_BOUNCE && ease_in_fog() === 1) return 1;
   return pl.cr_hab[i] === HAB_CALM && habit_kind(pl.cr_sp[i]) === 0 ? calm_lost(game, i) : 0;
 }
 
@@ -329,9 +331,9 @@ export function dew_start(game, lv, i, world) {
   return 1;
 }
 
-// Her habit of bouncing about (HAB_BOUNCE): by day at her flowers (midday and afternoon), once a day, in clear air (no rain, no fog, and she
-// has not settled), the same shape: a tell (she lands, her plume tips), four beats, no Data. Her day's record holds BOUNCE_BIT from when it
-// begins. It is lost to his step as her dew is, and to rain or a fog bank arriving (habit_is_lost): in fog she settles by her own rule.
+// Her habit of bouncing about (HAB_BOUNCE): by day at her flowers (midday and afternoon), once a day, in clear air (no rain, no fog, and
+// she has not settled), the same shape: a tell (she lands, her plume tips), four beats, no Data. Her day's record holds BOUNCE_BIT from
+// when it begins. It is lost to his step as her dew is, and to rain or a fog bank arriving (habit_is_lost): in fog she settles by her own rule.
 function bounce_ready(game, i, world) {
   const place = game_here(game);
   const id = place.cr_id[i];
