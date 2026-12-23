@@ -2,7 +2,7 @@
 // ever reach (they are never under the veil), how many tiles can be walked, and the line mask. Plain records and typed arrays.
 // store/level.mjs fills it from a place record; rules/lines.mjs is the one writer of the line mask and of the held set pieces.
 import { PLACE_MAX_W, PLACE_MAX_H, FEAT_MAX, FEAT_BUSH, T_ROCK, DIR_UP, DIR_DOWN } from '../data/walk.mjs';
-import { FACE_ROWS, BANK_SITES_MAX } from '../data/round.mjs';
+import { FACE_ROWS, BANK_SITES_MAX, GAP_SITES_MAX } from '../data/round.mjs';
 import { FIT_SETS } from '../data/fit.mjs';
 import { FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -42,6 +42,8 @@ export function level_new(grid, blocked, ground) {
     // the ways a Rupar dug through a step face of this place on this expedition (state/dug.mjs is the one writer): the left of each
     // one's two columns and its lip row
     way_n: 0, way_x: new Uint8Array(BANK_SITES_MAX), way_y: new Uint8Array(BANK_SITES_MAX),
+    // the open ways up the place's grid has, found once by store/level.mjs: the left of each one's two columns and its lip row
+    gap_n: 0, gap_x: new Uint8Array(GAP_SITES_MAX), gap_y: new Uint8Array(GAP_SITES_MAX),
   };
 }
 

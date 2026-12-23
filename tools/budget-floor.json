@@ -1,5 +1,5 @@
 {
- "total": 2717994,
+ "total": 2718014,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the creatures' walking-distance fields, 40 at most": 53760,
   "the game record, without its places": 37402
  },
- "internal": 173065,
+ "internal": 173061,
  "raises": [
   {
    "before": 2496710,
@@ -619,6 +619,15 @@
    ],
    "why": "the Untuva's habit: two effect rows (her sniff and her trundle)",
    "commit": "7447c09fa"
+  },
+  {
+   "before": 2717994,
+   "after": 2718014,
+   "rows": [
+    "the total: 2717994 -> 2718014"
+   ],
+   "why": "the open ways up: a level holds its gap list (gap_n, gap_x and gap_y of GAP_SITES_MAX, 9 bytes) for each place held",
+   "commit": "86a22678e"
   }
  ]
 }
