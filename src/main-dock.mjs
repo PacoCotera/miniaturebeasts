@@ -6,7 +6,7 @@ import { EV_CRATES_TAKEN, EV_ENDED, MSG_STATION_HAS } from './data/codes.mjs';
 import { dock_out_new, dock_in_new, dock_trips_handed } from './state/dock.mjs';
 import { game_set_msg } from './state/game.mjs';
 import { cassette_home, cassette_dock_rows } from './state/cassette.mjs';
-import { dock_seat, dock_lift, dock_offer, dock_take } from './rules/dock.mjs';
+import { dock_seat, dock_lift, dock_offer, dock_take, dock_on_exp } from './rules/dock.mjs';
 import {
   station_open, station_offer, station_poll, OLD_WROTE, OLD_HELD_NEWER, OLD_HELD_BROKEN, OLD_FAILED, OLD_OTHER_REALM
 } from './platform/station-old.mjs';
@@ -66,7 +66,7 @@ function tell(want, keys_elsewhere = link.elsewhere) {
 // What the Station asks about a Companion that is not the household's: the world this one plays and whether it has walked in it.
 function world_note(game) {
   link.wid = station_wid(game.trip.seed);
-  link.played = game.trip.turn > 0 ? 1 : 0;
+  link.played = game.trip.turn > 0 || game.dock.trip_n > 0 || dock_on_exp(game) === 1 ? 1 : 0;
 }
 
 // The Station asks the Companion to sign the realm file it took out (station-frame.mjs on.sleep): only while the Companion is docked.
