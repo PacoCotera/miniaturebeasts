@@ -188,7 +188,7 @@ export function sites_rupar_place(level, id, which, out) {
 }
 
 // A quiet site of the place for creature `id`, as the last place that stands in for any (an outcrop or grove first) into `out`; 0 when the
-// place has no site at all. The Azkon's places stand in by it too (rules/sites-azkon.mjs); sites_rock is the outcrop test they share.
+// place has no site at all. The Azkon's places stand in by it too (rules/sites-azkon.mjs).
 export function sites_quiet(level, id, out) {
   const quiet = stones_site(level, id, PLACE_DEN, 1);
   if (quiet < 0) return 0;
@@ -197,4 +197,13 @@ export function sites_quiet(level, id, out) {
   return 1;
 }
 
-export { sites_rock };
+// The outcrop sites of the place: the `pick`th lands its tile in `out`; returns how many there are.
+export function sites_outcrop_nth(level, pick, out) {
+  const sites = level.cw.sites;
+  let seen = 0;
+  for (let site = 0; site < sites.count; site++) {
+    if (sites_rock(sites.kind[site]) === 0) continue;
+    if (seen++ === pick) { out.x[0] = sites.x[site]; out.y[0] = sites.y[site]; }
+  }
+  return seen;
+}
