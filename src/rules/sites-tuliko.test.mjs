@@ -152,6 +152,14 @@ test('she stands beside her trunk and her bush, not on them', () => {
   }
 });
 
+test('two Tulikos that keep one bush both have a tile to stand on: the second takes one no picture hides her on', () => {
+  const s = scene({ bushes: [[3, 3]] });
+  const first = round_places_stand(s.g, s.lv, ID, -1, PLACE_TULIKO_BUSH);
+  wild(s, { id: ID, sp: TULIKO, x: first % TILE_KEY, y: (first / TILE_KEY) | 0 });
+  const second = round_places_stand(s.g, s.lv, ID + 1, -1, PLACE_TULIKO_BUSH);
+  assert.ok(second >= 0 && second !== first);
+});
+
 test('her page says three places in the editor\'s words, true where she has no bush or no drop', () => {
   const rows = HER_PLACES_OF_KIND.get(TULIKO);
   assert.equal(rows.length, 6);

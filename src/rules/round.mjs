@@ -234,19 +234,26 @@ function at_bush(level) {
   return level.feat_at[PLACE_AT.y[0] * level.grid.width + PLACE_AT.x[0]] !== 0 ? 1 : 0;
 }
 
+// The tile creature `self` stands at beside PLACE_AT, her bush or her trunk: a tile beside the bush when it is free, else a tile no
+// picture hides her on, within STAND_RING of it (the bush may stand where one tile beside it is free; two of them keep one bush).
+function tuliko_beside(game, level, self) {
+  BUSH_CTX.game = game;
+  BUSH_CTX.lv = level;
+  BUSH_CTX.self = self;
+  BUSH_CTX.bx = PLACE_AT.x[0];
+  BUSH_CTX.by = PLACE_AT.y[0];
+  const near = at_bush(level) === 1 ? haunts_beside(BUSH_CTX.bx, BUSH_CTX.by, bush_free, BUSH_CTX) : -1;
+  return near >= 0 ? near : haunts_beside(BUSH_CTX.bx, BUSH_CTX.by, peplos_stand_free, BUSH_CTX);
+}
+
 // The tile creature `self` (-1 for one not yet made) stands at for the place `which` (a PLACE_*) of Tuikis or Rupar `id`: the place's
 // own tile when it is free, else the nearest tile round it (haunts_stand), a tile beside the bush for a Rupar's bush; y * TILE_KEY + x,
 // or -1 when she has no place or none is free.
 export function round_places_stand(game, level, id, self, which) {
   if (id >= ID_MAX || place_drawn(level, id, which) === 0) return -1;
   if (which === PLACE_BANK) sites_rupar_spread(level, id, bank_rank(game, level, id), PLACE_AT);   // the others wait round the digger
-  if (tuliko_place(which) === 1 && which !== PLACE_TULIKO_EDGE && at_bush(level) === 0) {   // her trunk, or her leaves at one: beside it
-    FREE_CTX.game = game;
-    FREE_CTX.lv = level;
-    FREE_CTX.self = self;
-    return haunts_beside(PLACE_AT.x[0], PLACE_AT.y[0], peplos_stand_free, FREE_CTX);
-  }
-  if ((rupar_place(which) === 1 || which === PLACE_AZKON_FRUIT || which === PLACE_TULIKO_BUSH) && at_bush(level) === 1) {
+  if (tuliko_place(which) === 1 && which !== PLACE_TULIKO_EDGE) return tuliko_beside(game, level, self);
+  if ((rupar_place(which) === 1 || which === PLACE_AZKON_FRUIT) && at_bush(level) === 1) {
     BUSH_CTX.game = game;
     BUSH_CTX.lv = level;
     BUSH_CTX.self = self;
