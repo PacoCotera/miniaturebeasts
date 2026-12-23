@@ -11,7 +11,7 @@ import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { glint_blit } from './takemarks.mjs';
-import { glowing_of } from './wild-motion.mjs';
+import { glowing_of, gaze_frame_of } from './wild-motion.mjs';
 import { HAB_DIG } from '../data/habit.mjs';
 
 const GLOW_DX = 20;
@@ -79,17 +79,37 @@ function mouth_at(pl, i, pic, x, y) {
 
 const has_mouth = (sp) => sp < CREATURE_MOUTH_X.length && CREATURE_MOUTH_X[sp] >= 0;
 
+// Is creature i wearing the settling bubble and not gazing (a gazing Wickle's own sign and squares step aside while she gazes)?
+const settling = (game, pl, i) => bubble_of(game, pl, i) === BUBBLE_SETTLE && gaze_frame_of(pl, i) < 0;
+
+// Which settling one wears the four squares: the one whose name shows (the faced one, else the one the label picks: sc.st.tag, the
+// creature's id); when no name shows, the nearest settling one to him (the first of the list on a tie). The others wear their bubble only.
+function pips_belong(sc, pl, i) {
+  if (!settling(sc.game, pl, i)) return false;
+  const tag = sc.st === undefined ? -1 : sc.st.tag;
+  if (tag >= 0) return pl.cr_id[i] === tag;
+  let best = -1;
+  let best_d = Infinity;
+  for (let k = 0; k < pl.cr_n; k++) {
+    if (!settling(sc.game, pl, k)) continue;
+    const d = Math.max(Math.abs(pl.cr_x[k] - sc.game.x), Math.abs(pl.cr_y[k] - sc.game.y));
+    if (d < best_d) { best_d = d; best = k; }
+  }
+  return best === i;
+}
+
 function bubbles_draw(port, sc, i, x, y) {
   const pl = game_here(sc.game);
   const bubble = bubble_of(sc.game, pl, i);
-  if (bubble !== NO_BUBBLE) {
+  const gazing = bubble === BUBBLE_SETTLE && gaze_frame_of(pl, i) >= 0;
+  if (bubble !== NO_BUBBLE && !gazing) {
     const pic = sc.marks.bubble[bubble];
     const fruit = bubble === BUBBLE_FRUIT && has_mouth(pl.cr_sp[i]);
     const lift = Number(bubble === BUBBLE_NOTICE) * NOTICE_LIFT[pl.cr_sp[i]];
     const at = fruit ? mouth_at(pl, i, pic, x, y) : { x: x + BUBBLE_DX, y: y + BUBBLE_DY - lift };
     glint_blit(port, pic, at.x, at.y, null);
   }
-  if (bubble === BUBBLE_SETTLE) {
+  if (pips_belong(sc, pl, i)) {
     const lit = Math.min(PIPS, Math.floor(pl.cr_calm[i] / CALM_PER_PIP));
     for (let k = 0; k < PIPS; k++) {
       glint_blit(port, k < lit ? sc.marks.pip_on : sc.marks.pip_off, x + PIP_DX + k * PIP_STEP, y - sc.sunk + PIP_DY, null);

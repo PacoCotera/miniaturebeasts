@@ -114,3 +114,19 @@ test('a creature drawn sunk in grass has her four pips at her tile\'s foot, as f
   assert.equal(pips(sunk).length, 4);
   assert.equal(sunk.filter(([, , c]) => c < 30)[0][1], level.filter(([, , c]) => c < 30)[0][1] + 12);
 });
+
+test('in a herd the four squares stand under the one whose name shows, else the nearest settling one; a gazing Wickle wears neither', () => {
+  const g = game_new();
+  game_cr_clear(g);
+  const near = game_cr_add(g, cr_spec({ id: 1, x: 3, y: 3, sp: SP_TUIKIS }));
+  const far = game_cr_add(g, cr_spec({ id: 2, x: 9, y: 9, sp: SP_TUIKIS }));
+  for (const k of [near, far]) { game_cr_state(g, k, ST_IDLE, 0); game_cr_calm(g, k, 12); }
+  const pips_of = (tag, k) => {
+    const pixels = new Uint8Array(VIEW_W * VIEW_H);
+    const sc = { game: g, glint: null, marks: MARKS, sunk: 0, st: { tag } };
+    wild_marks_draw(port_of(pixels, { x: 0, y: 0 }), sc, k, X, Y);
+    return pixels.filter((c) => c >= 30).length;
+  };
+  assert.deepEqual([pips_of(2, near), pips_of(2, far)], [0, 4]);   // the name shows on the far one
+  assert.deepEqual([pips_of(-1, near), pips_of(-1, far)], [4, 0]);   // no name shows: the nearest
+});
