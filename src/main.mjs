@@ -23,7 +23,6 @@ import { resume_open } from './rules/resume.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
 import { status_new, status_is_teach, way_to_cell } from './rules/status.mjs';
 import { codec_write, codec_read } from './store/save/codec.mjs';
-import { record_keep_player } from './store/save/new-world.mjs';
 import { side_take, side_drop } from './main-side.mjs';
 import { seed_pick, record_new } from './main-seed.mjs';
 import { open_read } from './convert/open.mjs';
@@ -62,7 +61,7 @@ import {
   fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil, fx_keys_wait, fx_map_look,
 } from './main-fx.mjs';
 import { corner_build, corner_paint } from './main-corner.mjs';
-import { screen_press, PRESS_NEW_WORLD } from './main-keys.mjs';
+import { screen_press } from './main-keys.mjs';
 import { land_begin, land_ahead, land_key_held } from './main-land.mjs';
 import { cross_begin, cross_ahead, cross_gaps, cross_run, cross_pressed } from './main-cross.mjs';
 import {
@@ -220,7 +219,7 @@ function press_run(action) {
   const { spent, days } = play.game;
   fx_before_press(play.game, far, platform_now());
   wipe_before(play.game);
-  if (screen_press(play.game, play.held, loaded.realm, action) === PRESS_NEW_WORLD) { menu_new_world(); return; }
+  screen_press(play.game, play.held, loaded.realm, action);
   if (play.game.cross.slot >= 0) { cross_run().then(game_changed); return; }   // a step into the land beyond the map's edge
   wipe_after(play.game, platform_now(), 1 - platform_reduced_motion());
   fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());
@@ -332,18 +331,6 @@ async function game_begin(seed, record) {
 function game_new_world() {
   const seed = seed_pick();
   return game_begin(seed, record_new(seed));
-}
-
-// The sealed menu's New world: the map is replaced and the game is not (store/save/new-world.mjs). The keys wait for the places of the new
-// seed; if they do not come nothing has changed and one line says so.
-async function menu_new_world() {
-  game_save();
-  const seed = seed_pick();
-  play.ready = 0;
-  const fail = await game_begin(seed, record_keep_player(record_new(seed), play.rec));
-  play.ready = 1;
-  if (fail.code !== LOAD_OK) platform_say('leftout', load_why(fail));
-  game_changed();
 }
 
 const OPEN_PLAY = 0;

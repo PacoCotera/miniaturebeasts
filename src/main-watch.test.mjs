@@ -20,6 +20,10 @@ import { MAP_W, MAP_CELLS, PHASE_PLACE } from './data/expedition.mjs';
 import { HAB_SLEEP, HAB_NONE } from './data/habit.mjs';
 import { BOOK_HABIT } from './data/log.mjs';
 import { DIR_RIGHT } from './data/walk.mjs';
+import { screen_press } from './main-keys.mjs';
+import { menu_open, menu_key, menu_is_open } from './ui/menu.mjs';
+import { ROW_WAIT, MENU_WAIT_PLAIN } from './data/end.mjs';
+import { SP_PEPLOS } from './data/species.mjs';
 
 const ID = 8;
 
@@ -183,4 +187,18 @@ test('a leap that another Loika on the way stops does nothing and costs nothing 
   watch_press(s.g, s.held, ACT_DOWN);
   assert.deepEqual([s.g.x, s.g.spent], [8, spent]);
   watch_close();
+});
+
+test('the menu\'s Wait ends on a beat of her dew in his sight as on a tell: the menu shuts', () => {
+  const s = scene(5);
+  watch_close();
+  const pl = game_here(s.g);
+  pl.cr_sp[s.i] = SP_PEPLOS;
+  pl.cr_hab_n[s.i] = 2;   // her tell is over: the next action is her first beat
+  menu_open(s.g, false, -1, MENU_WAIT_PLAIN, 0);
+  while (menu_key(0, true) !== ROW_WAIT) menu_key(ACT_DOWN, false);
+  const beats = s.g.beats_made;
+  screen_press(s.g, s.held, null, ACT_CONFIRM);
+  assert.equal(s.g.beats_made, beats + 1, 'a beat was shown');
+  assert.equal(menu_is_open(), 0, 'the menu shut on the beat');
 });

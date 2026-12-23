@@ -23,3 +23,59 @@ test("a Station that has not read the Companion's new world cannot dock; reading
   game.storageChanged();
   assert.equal(game.hasWorld(), true, "after the read the Station has the world and can dock");
 });
+
+// household-kept-1: a Companion with another world never empties the Station. The household stays through the Companion's new world,
+// in storage and on the next load; the Station's own reset still begins again.
+test("a document of another world over a household: the Station keeps its household, on a storage event, a save and a load", () => {
+  m.clear(); game.load();
+  game.G.st.wid = "wold"; game.G.sv.wid = "wold"; game.G.st.mibis.push({ id: "1", name: "Tita" }, { id: "2", name: "Kenya" });
+  game.save();
+  const sv = JSON.parse(m.get(game.saveKey())); sv.wid = "wnew"; sv.seed = 9; delete sv.st;   // what a Companion's new world leaves behind
+  m.set(game.saveKey(), JSON.stringify(sv));
+  game.storageChanged();
+  assert.equal(game.G.st.mibis.length, 2, "the household is still shown");
+  assert.equal(JSON.parse(m.get(game.saveKey())).st.mibis.length, 2, "and still stored");
+  game.save();
+  assert.equal(JSON.parse(m.get(game.saveKey())).st.mibis.length, 2, "a save of the Station does not start a fresh one");
+  const gone = JSON.parse(m.get(game.saveKey())); gone.wid = "wthird";
+  m.set(game.saveKey(), JSON.stringify(gone));
+  game.load();
+  assert.equal(game.G.st.mibis.length, 2, "a load over another world keeps the household too");
+});
+
+// household-kept-2 (review block 2): a document of another world with a Station part of its own is a real realm, even with no mibi yet;
+// a household shown in another tab is never written over it.
+test("a woken realm with pods and no mibi yet is not written over by a household shown in another tab", () => {
+  m.clear(); game.load();
+  game.G.st.wid = "wold"; game.G.sv.wid = "wold"; game.G.st.mibis.push({ id: "1", name: "Tita" });
+  game.save();
+  const woken = JSON.parse(m.get(game.saveKey())); woken.wid = "wwoke"; woken.seed = 5;
+  woken.st = { ...woken.st, wid: "wwoke", mibis: [] };
+  m.set(game.saveKey(), JSON.stringify(woken));
+  game.save();
+  assert.equal(JSON.parse(m.get(game.saveKey())).st.wid, "wwoke", "the woken realm's own part stays stored");
+});
+
+// household-kept-2: a household is not only mibis. A realm's Station with pods and no mibi is kept;
+// a brand-new one takes the Companion's world.
+test("pods only are kept over another world; a brand-new Station takes the first Companion", () => {
+  m.clear(); game.load();
+  game.G.st.wid = "wpods"; game.G.sv.wid = "wpods"; game.G.st.tray.push({ id: "p1" });
+  game.save();
+  const sv = JSON.parse(m.get(game.saveKey())); sv.wid = "wnew"; delete sv.st;
+  m.set(game.saveKey(), JSON.stringify(sv));
+  game.storageChanged();
+  assert.equal(game.G.st.tray.length, 1, "the pod stays shown");
+  assert.equal(game.G.st.wid, "wpods");
+  m.clear(); game.load();
+  const brand = JSON.parse(JSON.stringify(game.G.sv)); brand.wid = "wfirst2"; delete brand.st;
+  m.set(game.saveKey(), JSON.stringify(brand));
+  game.storageChanged();
+  assert.equal(game.G.st.wid, "wfirst2", "a brand-new Station takes the first Companion's world");
+});
+
+test("the Station's own reset still begins again", async () => {
+  await game.resetSave();
+  game.load();
+  assert.equal(game.G.st.mibis.length, 0, "after a reset there are no mibis");
+});

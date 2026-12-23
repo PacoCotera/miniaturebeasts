@@ -8,8 +8,9 @@ import { game_set_msg } from './state/game.mjs';
 import { cassette_home, cassette_dock_rows } from './state/cassette.mjs';
 import { dock_seat, dock_lift, dock_offer, dock_take } from './rules/dock.mjs';
 import {
-  station_open, station_offer, station_poll, OLD_WROTE, OLD_HELD_NEWER, OLD_HELD_BROKEN, OLD_FAILED
+  station_open, station_offer, station_poll, OLD_WROTE, OLD_HELD_NEWER, OLD_HELD_BROKEN, OLD_FAILED, OLD_OTHER_REALM
 } from './platform/station-old.mjs';
+import { station_wid } from './platform/station-old-out.mjs';
 import { frame_dock } from './platform/station-frame.mjs';
 import { sign_key, sign_file, sign_challenge } from './platform/station-sign.mjs';
 import { platform_store_get, platform_store_set, platform_wall, platform_random } from './platform/browser.mjs';
@@ -21,6 +22,7 @@ const COMPANION_NAME = 'Companion';
 const NOTES = {
   [OLD_HELD_NEWER]: 'The Station holds a newer save than this page reads: nothing was handed over.',
   [OLD_HELD_BROKEN]: 'The Station\'s save does not read: nothing was handed over.',
+  [OLD_OTHER_REALM]: 'This Companion holds another realm. Nothing here has changed.',
   [OLD_FAILED]: 'The browser would not keep the dock\'s save: the dock goes on in this visit only.',
 };
 
@@ -113,7 +115,7 @@ export function link_ended(game) {
 // The Dock control pressed while docked: lifted, the Station is told.
 export function link_lift(game, keys_elsewhere) {
   if (link.waking === 1) return 0;
-  if (link.ad !== null) station_poll(link.ad, link.inn);
+  if (link.ad !== null) station_poll(link.ad, link.inn, station_wid(game.trip.seed));
   if (dock_lift(game) === 0) return 0;
   tell(0, keys_elsewhere);
   link.posted = 0;
@@ -129,7 +131,7 @@ function crates_taken(game) {
 // The Station wrote (its `storage` event, or its word after a dock): what it says is read once and applied once. Returns 1 when the game
 // changed. The Bay changed means dock_out says something else now, so it is written again.
 export function link_read(game) {
-  if (link.ad === null || station_poll(link.ad, link.inn) === 0) return 0;
+  if (link.ad === null || station_poll(link.ad, link.inn, station_wid(game.trip.seed)) === 0) return 0;
   dock_take(game, link.inn);
   const pods = crates_taken(game);
   if (pods >= 0) game_set_msg(game, MSG_STATION_HAS, pods, 0);
