@@ -163,7 +163,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   const roomFeatures = F.regionOf(slot, st, shown, light, m.now ?? Date.now());
   const rings = m.feat ? { rings: F.ringsOf(st, shown, m.feat.spot) } : {};
   const built = roomFeatures.items.filter((item) => item.state === "built");
-  for (const item of built) item.callers = callersOf(st, residents, item.kind, m.wading);   // who could come if she is called (✓ on the feature)
+  for (const item of built) item.callers = callersOf(st, residents, item.kind, m.wading);   // who could come when called
   regions.room = { ...region, features: roomFeatures, ...rings, ...(m.call ? { call: m.call } : {}) };
   regions.residents = residents; if (lw.travel) regions.travel = lw.travel; if (lw.bed) regions.bed = lw.bed;
   regions.drops = { items: [] };
@@ -284,7 +284,10 @@ const featTabFoot = (st) => {
   return why ? { subject: FEAT.strings[why] } : { ok: FEAT.strings.title };
 };
 // While she does a feature's behaviour: "<Name> · wading in the pool" where the line says what she is doing ("" for anyone else).
-const wadingFoot = (mibi, wading) => { const at = mibi && (wading ?? []).find((one) => String(one.id) === String(mibi.id)); return at ? footOf(mibi, at.kind, at.idx) : ""; };
+const wadingFoot = (mibi, wading) => {
+  const at = mibi && (wading ?? []).find((one) => String(one.id) === String(mibi.id));
+  return at ? footOf(mibi, at.kind, at.idx) : "";
+};
 // Ring on a mibi or her card, she doing nothing: a ready pod is said in the middle (as the rest view says it), not the aim.
 function readySaid(line, { st, sv, settings, frame }) {
   if (!line.subject && S.needKey(st, sv, settings)?.key === "budReady") line.subject = frame.idle.strings.budReady;

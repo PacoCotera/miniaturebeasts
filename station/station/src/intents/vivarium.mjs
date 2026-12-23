@@ -278,7 +278,11 @@ export function intent(h, target, verb, first = false) {
   if (target === "room.new") { if (S.roomPrice(h.st, h.settings) !== null) openPanel(h, "vivarium", "addRoom"); return; }   // the panel opens short of Energy too, its Add card dimmed
   if (/^plate\./.test(target ?? "")) { plateDo(h, target, null, first); return; }
   const ringed = /^feature\.(\d+)$/.exec(target ?? "");   // a first tap only rings the feature; ✓ (or the next tap) calls her over
-  if (ringed) { if (!first) { const call = callOf(h, v, +ringed[1], build(h).props.regions.room.features.items); if (call) { v.call = call; v.callSeq = call.seq; } } v.cant = null; return; }
+  if (ringed) {
+    const items = first ? [] : build(h).props.regions.room.features.items, call = callOf(h, v, +ringed[1], items);
+    if (call) { v.call = call; v.callSeq = call.seq; }
+    v.cant = null; return;
+  }
   if (stayWith(h, target)) return;
   const m = S.mibiById(h.st, idOf(target)); if (m) { const held = pickHeld(h.st, h.sv, m, h.settings, Sg(h), S.docked(h.st)); if (held) heldSay(h, held, m); else { h.ui.hab.id = m.id; h.ui.hab.f = "resident"; v.last = m.id; openPage(h, m, 0, "vivarium"); } }   // ✓ on a mibi in the room: look closer, her page (station step 2); ← comes back to the room with the ring on her. Take along, Tuck away, Breed and Return stay on the list's card (the green key)
 }

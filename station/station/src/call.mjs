@@ -71,8 +71,8 @@ export function lineFor(line, st, spot, ring) {
   return Object.assign(line, here ?? whySaid(item, ring.cant) ?? whoSaid(st, item, ring.who));
 }
 
-// ✓ on the ringed feature: the one the line offers is called. Refused only when the ringed feature is in use or somebody is on her way to it
-// (the line says so and shows no ✓). `items` = the room's features as the props carry them. Returns the call ({ id, spot, seq, at }) or null.
+// ✓ on the ringed feature calls the one the line offers. Refused only when that feature is in use or somebody is on her way to it
+// (the line says so and shows no ✓). `items` = the room's features as the props carry them. Returns { id, spot, seq, at } or null.
 // seq comes from state.callSeq, a counter that only goes up (the face ignores a number it had).
 export function callOf(host, state, spot, items) {
   const now = host.now(), item = items.find((one) => one.spot === spot && one.state === "built");
