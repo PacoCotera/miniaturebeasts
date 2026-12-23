@@ -11,11 +11,11 @@
 import {
   HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, BEATS, SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE, TELL_WARY_PLUS, TELL_WARY_AT,
   TELL_DRIVE_PLUS, TELL_DRIVE_UNDER, TELL_RANGE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE,
-  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row,
+  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, GLOW_DAY_BIT,
 } from '../data/habit.mjs';
 import { SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH } from '../data/creatures.mjs';
 import { PART_DUSK, PART_NIGHT } from '../data/day.mjs';
-import { SP_UNTUVA } from '../data/species.mjs';
+import { SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { RAIN_OFF } from '../data/weather.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -108,6 +108,11 @@ function shake_start_count(game, i) {
   return ends > 0 ? habit_tell(pl.cr_wary[i], pl.cr_drive[i]) - ends : 0;
 }
 
+// A Tuikis's glow is once a day: its bit of her day's record is set as it begins, whether it plays to the end or not.
+function glow_day_mark(game, id) {
+  night_sleep_set(game.night, id, night_sleep_of(game.night, id) | GLOW_DAY_BIT);
+}
+
 // The habit that is due for her now, or HAB_NONE (the reference's habitDue). rt is the routine part she is read at. Never in a cave.
 // Shake: see shake_due.
 // Sleep: not recorded today, the clock at dusk or night, she within 1 of the tile her routine has her at for this part,
@@ -122,7 +127,7 @@ export function habit_due(game, lv, i, rt, turned) {
 }
 
 // Is she within 1 of the tile her routine has her at for the part `rt` (the reference's `here` of habitDue)?
-function habit_at_spot(game, i, rt) {
+export function habit_at_spot(game, i, rt) {
   const pl = game_here(game);
   const spot = pl.cr_go_part[i] === rt ? pl.cr_go_tile[i] : -1;
   return spot >= 0 && cheb(pl.cr_x[i], pl.cr_y[i], spot % TILE_KEY, (spot / TILE_KEY) | 0) <= 1 ? 1 : 0;
@@ -153,8 +158,8 @@ function tell_seen(game, lv, i) {
 function habit_end(game, i, state) {
   const pl = game_here(game);
   game_told_put(game, pl.cr_id[i], 0);
-  if (pl.cr_sp[i] === SP_UNTUVA) {
-    // her day's record (night.sleep) is the stops she trundled for, set when each began (rules/creatures.mjs creature_trundle)
+  if (pl.cr_sp[i] === SP_UNTUVA || pl.cr_sp[i] === SP_TUIKIS) {
+    // her day's record (night.sleep) is set when her habit begins (rules/trundle.mjs, rules/glow.mjs)
   } else if (pl.cr_hab[i] === HAB_SHAKE) {
     night_shake_set(game.night, pl.cr_id[i], state);
     game_cr_wet(game, i, 0);
@@ -185,7 +190,7 @@ function shake_turn(game, lv, i) {
 // turns her to the wary one and brings it a step closer.
 function habit_turn(game, lv, i, beat) {
   const pl = game_here(game);
-  if (pl.cr_sp[i] === SP_UNTUVA) return;   // her beats turn and step her in rules/creatures.mjs
+  if (pl.cr_sp[i] === SP_UNTUVA || pl.cr_sp[i] === SP_TUIKIS) return;   // an Untuva's beats move her (rules/creatures.mjs); a Tuikis stays
   if (pl.cr_hab[i] === HAB_SLEEP && beat === SLEEP_TURN_BEAT) game_cr_face(game, i, -pl.cr_face[i]);
   if (pl.cr_hab[i] === HAB_SHAKE && beat === SHAKE_TURN_BEAT) shake_turn(game, lv, i);
   if (pl.cr_hab[i] === HAB_CALM) calm_beat(game, lv, i, beat);
@@ -239,6 +244,7 @@ const TELL_WHO_SHIFT = 3;
 export function habit_start(game, lv, i, hab) {
   const pl = game_here(game);
   game_told_put(game, pl.cr_id[i], 0);   // an old mark must not make the line hers when this habit has no tell line
+  if (pl.cr_sp[i] === SP_TUIKIS) glow_day_mark(game, pl.cr_id[i]);
   game_cr_hab_start(game, i, hab, hab === HAB_SHAKE ? shake_start_count(game, i) : 0, habit_tell(pl.cr_wary[i], pl.cr_drive[i]));
   const told = tell_seen(game, lv, i);
   if (told === 0 && visible(game, pl, i) === 0) return;

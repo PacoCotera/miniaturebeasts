@@ -6,7 +6,7 @@
 // reference's own working words ([copy] there: "editorial's wording to confirm"); the editor has given none.
 export const WORD_TELL = [
   '', 'she walks a small circle', 'she stops · ears up, her head turns', 'her nose lifts · the rain is thinning',
-  'she sniffs the air · time for fruit', '',
+  'she sniffs the air · time for fruit', '', 'she lifts her tail · the tip warms to gold',
 ];
 export const WORD_BEAT = [
   [],
@@ -15,12 +15,13 @@ export const WORD_BEAT = [
   ['a shiver runs from her head back', 'the fur flies', 'she turns to the water and trots on', 'the drops settle where she stood'],
   ['she turns to her bush', 'one slow step, then a sniff', 'another step, no hurry', 'she trundles on'],
   [],
+  ['she lifts her tail', 'the tip warms to gold', 'the stones around her show', 'the light sinks back'],
 ];
 
 // The same tells when the one who tells has a name he knows: her name stands before these, in place of "she".
 export const WORD_TELL_NAMED = [
   '', ' walks a small circle', ' stops · ears up, her head turns', '\'s nose lifts · the rain is thinning',
-  ' sniffs the air · time for fruit', '',
+  ' sniffs the air · time for fruit', '', ' lifts her tail · the tip warms to gold',
 ];
 
 // The once-only words that end the tell's line and tell him what to do, joined by the card's ' · '.
@@ -34,6 +35,7 @@ export const WORD_NAME_SLEEP = 'curling up to sleep';
 export const WORD_NAME_CALM = 'calming a wary one';
 export const WORD_NAME_SHAKE = 'shaking dry';
 export const WORD_NAME_TRUNDLE = 'trundling to fruit';   // the Untuva's habit
+export const WORD_NAME_GLOW = 'lighting her tail tip';   // the Tuikis's habit
 export const WORD_CARD_JOIN = ' · ';
 export const WORD_CARD_STILL = 'still to learn: ';
 export const WORD_CARD_KNOWN = ' · learned';
@@ -53,19 +55,28 @@ export const WORD_NOTE_SHAPE_SLEEP = 'a round shape low in the grass';
 export const WORD_NOTE_SHAPE_CALM = 'she has stopped';
 export const WORD_NOTE_SHAPE_SHAKE = 'a small grey shape shivering';
 export const WORD_NOTE_SHAPE_TRUNDLE = 'a round shape, moving slowly';
+export const WORD_NOTE_SHAPE_GLOW = 'a small gold light, low down';
 // The tail: the first note of a habit, the day's first sighting of her (each adds 1 Data), a stirring sleeper, a keepsake by item
 // (data/hold.mjs ITEM_*, 0 is none), and a full satchel.
 export const WORD_NOTE_FIRST = ' · +1 Data';
 export const WORD_NOTE_SIGHTING = ' · a sighting · +1 Data';
 export const WORD_NOTE_STIRRED = ' · she is stirring · no keepsake until she settles';
-export const WORD_NOTE_SAMPLE = ['', '', ' · a whisker for the Station', ' · a shed claw for the Station'];
+export const WORD_NOTE_SAMPLE = [
+  '', ' · a gold fleck from her tail for the Station', ' · a whisker for the Station', ' · a shed claw for the Station',
+];
 export const WORD_NOTE_NO_ROOM = ' · The satchel is full · the sample stays';
 
 // By habit code (none, sleep, calm, shake): its name, what its card still asks by want (the sleep card's last is its own line; the
 // calm's and shake's are what a note gave), and the shape of her a note says when it gave nothing.
-// Then the Untuva's two (data/habit.mjs ROW_TRUNDLE, ROW_NAP): her nap has no words yet.
-export const WORD_NAME = [WORD_NOTE_STILL, WORD_NAME_SLEEP, WORD_NAME_CALM, WORD_NAME_SHAKE, WORD_NAME_TRUNDLE, ''];
-export const WORD_WANT = [[], WORD_WANT_SLEEP, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, []];
+// Then the Untuva's two (data/habit.mjs ROW_TRUNDLE, ROW_NAP): her nap has no words yet; then the Tuikis's glow (ROW_GLOW).
+export const WORD_NAME = [WORD_NOTE_STILL, WORD_NAME_SLEEP, WORD_NAME_CALM, WORD_NAME_SHAKE, WORD_NAME_TRUNDLE, '', WORD_NAME_GLOW];
+export const WORD_WANT = [[], WORD_WANT_SLEEP, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, [], WORD_NOTE_GAVE];
+// By habit row: where she goes, said as the habit's own place when a note gives it ('' says the plain "where she goes"): the sleep
+// card's own words; the glow's burrow.
+export const WORD_PLACE_SAID = [
+  '', WORD_WANT_SLEEP[2], '', '', '', '', 'at her burrow',
+];
 export const WORD_SHAPE = [
   WORD_NOTE_SHAPE_STILL, WORD_NOTE_SHAPE_SLEEP, WORD_NOTE_SHAPE_CALM, WORD_NOTE_SHAPE_SHAKE, WORD_NOTE_SHAPE_TRUNDLE, '',
+  WORD_NOTE_SHAPE_GLOW,
 ];

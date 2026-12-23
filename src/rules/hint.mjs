@@ -8,6 +8,7 @@ import { game_here } from '../state/game.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
 import { creatures_rt_part } from './creatures.mjs';
 import { round_hint } from './round.mjs';
+import { glow_hint } from './glow.mjs';
 import { night_fed_of } from '../state/night.mjs';
 
 const DOINGS = doings_new();
@@ -22,6 +23,8 @@ export function hint_code(game, lv, i) {
   const rt = creatures_rt_part(game.spent, 1);
   const fruit = round_hint(game, lv, i, rt - RT_MORNING);   // an Untuva at a bush of her round
   if (fruit !== HINT_NONE) return fruit;
+  const glow = glow_hint(game, i);   // a Tuikis lighting her tail
+  if (glow !== HINT_NONE) return glow;
   const slot = haunts_slot(DOINGS, rt);
   const site = pl.cr_hs[i * SLOT_N + slot];
   if (site === NO_SITE || !lv.cw) return HINT_NONE;

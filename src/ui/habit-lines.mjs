@@ -3,7 +3,7 @@
 // Pure: strings in, strings out.
 import {
   WORD_TELL, WORD_TELL_NAMED, WORD_BEAT, WORD_LOST, WORD_NAME, WORD_SHAPE, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN,
-  WORD_TELL_KEEP,
+  WORD_TELL_KEEP, WORD_PLACE_SAID,
   WORD_WANT_SLEEP, WORD_NOTE_ASLEEP, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_NOTE_FIRST,
   WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM,
 } from '../data/habit-words.mjs';
@@ -60,7 +60,7 @@ export function ease_say_line(st) {
 // "where she goes at first light"), else the shape of her, which a far note never claims more than.
 function note_said(gives, hab) {
   if (gives === 0) return WORD_SHAPE[hab];
-  if (gives === GOT_PLACE && hab === HAB_SLEEP) return WORD_WANT_SLEEP[2];
+  if (gives === GOT_PLACE && WORD_PLACE_SAID[hab] !== '') return WORD_PLACE_SAID[hab];
   return WORD_NOTE_GAVE[gives === GOT_COAT ? 0 : gives === GOT_FACE ? 1 : 2];
 }
 
