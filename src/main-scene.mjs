@@ -90,9 +90,7 @@ function faced_row(game) {
 
 // What the box last asked: the line (kind, a, b) with where he stands and faces, and the row of the animal it found. While the same line
 // stands the box keeps that choice, so it does not jump when she walks on.
-const faced = { kind: -1, line_a: 0, line_b: 0, at_x: -1, at_y: -1, dir: -1, row: -1 };
-let her_row = -1;    // the row of the creature the line is about (-1: none), found when the line or his place changes
-let her_at = -1;     // her screen foot, set by pawn_foot on every call (-1: not on the screen)
+const faced = { kind: -1, line_a: 0, line_b: 0, at_x: -1, at_y: -1, dir: -1, row: -1, her: -1 };
 
 // The id of the one creature a line is about, found from the line's own numbers (never her name), or -1: a tell, a note, a beat said and
 // an ease said carry it. A habit's beat does not: it carries the habit's row (see habit_row_of).
@@ -118,34 +116,35 @@ function line_row(game, st) {
   return -1;
 }
 
-// Finds again the faced animal's row and the row of the one the line is about when the line, or where he stands and faces, has changed.
-function faced_settle(game, st) {
+// What the box last asked, found again when the line, or where he stands and faces, has changed: the faced animal's row and the row of the
+// one the line is about (her).
+function faced_now(game, st) {
   const same = faced.kind === st.msg_kind && faced.line_a === st.msg_a && faced.line_b === st.msg_b;
-  if (same && faced.at_x === game.x && faced.at_y === game.y && faced.dir === game.facing) return;
+  if (same && faced.at_x === game.x && faced.at_y === game.y && faced.dir === game.facing) return faced;
   faced.kind = st.msg_kind; faced.line_a = st.msg_a; faced.line_b = st.msg_b;
   faced.at_x = game.x; faced.at_y = game.y; faced.dir = game.facing;
   faced.row = faced_row(game);
-  her_row = line_row(game, st);
+  faced.her = line_row(game, st);
+  return faced;
 }
 
 // The screen y of the foot the message box keeps clear of: his tile's, or the faced animal's when that is lower (-1 when he is not in a
 // place: the box then keeps its place).
 export function pawn_foot(play, st) {
   const game = play.game;
-  her_at = -1;
   if (game.phase !== PHASE_PLACE || game.cam === null) return -1;
-  faced_settle(game, st);
+  const f = faced_now(game, st);
   const own = tile_foot(play, game.x, game.y);
-  const her = her_row < 0 ? -1 : tile_foot(play, 0, her_row) + TAG_PTR + TAG_H;
-  if (her > BAR_H && her - TILE < SCREEN_H) her_at = her;   // she is on the screen
   // her name label stands under her feet
-  return faced.row < 0 ? own : Math.max(own, tile_foot(play, 0, faced.row) + TAG_PTR + TAG_H);
+  return f.row < 0 ? own : Math.max(own, tile_foot(play, 0, f.row) + TAG_PTR + TAG_H);
 }
 
-// The screen y of the foot of the creature the line is about, her name label included, when she is on the screen; else -1. Read after
-// pawn_foot, which sets it for the line.
-export function her_foot() {
-  return her_at;
+// The screen y of the foot of the creature the line is about, her name label included, when she is on the screen; else -1.
+export function her_foot(play, st) {
+  if (play.game.phase !== PHASE_PLACE || play.game.cam === null) return -1;
+  const row = faced_now(play.game, st).her;
+  const foot = row < 0 ? -1 : tile_foot(play, 0, row) + TAG_PTR + TAG_H;
+  return foot > BAR_H && foot - TILE < SCREEN_H ? foot : -1;
 }
 
 // The game in play and what main keeps beside it, one record the page's bars and the played tests read where main changes it. game: the
