@@ -62,8 +62,8 @@ export const TELL_DRIVE_PLUS = 1;
 export const TELL_DRIVE_UNDER = 100;
 // Then four beats; after the fourth the habit has played.
 export const BEATS = 4;
-// A Rupar's bank habit: her three digs are the first three beats (the beat counted from 0), the way opens at the third, the fourth is her
-// step up.
+// A Rupar's bank habit: her three digs are the first three beats (counted from 0) and the way opens at the third; the fourth is her step
+// up it.
 export const BANK_WAY_BEAT = 2;
 // The beat she turns on: the sleep habit's small circle turns her round on the first, the shake turns her to the water on the third.
 export const SLEEP_TURN_BEAT = 0;

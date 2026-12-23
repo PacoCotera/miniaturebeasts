@@ -55,8 +55,8 @@ function track(game, i, digging, now) {
   return show[WHO] === i && (digging === 1 || pl.cr_st[i] === IDLE) ? 1 : 0;
 }
 
-// The stage that shows: the one the rules are at, never sooner than WILD_DIG_MS after the one before; once she stands, the last for its
-// time.
+// The stage that shows: the one the rules are at, never sooner than WILD_DIG_MS after the one before; once she stands up, the last one
+// stays for its time.
 function shown(digging, motion, now) {
   if (motion === 0) return digging === 1 ? show[WANT] : leave();
   const elapsed = Math.max(0, now - clock[BEGAN]);
@@ -71,8 +71,8 @@ export function dig_stay(pose) {
   pose.y = (Math.floor(tile / PLACE_MAX_W) + APRON) * TILE;
 }
 
-// The stage of creature i's bank habit that shows now (0 her tell, 1 to 3 her digs), or -1 when she shows none. `motion` 0: the rules'
-// stage, no waiting.
+// The stage of creature i's bank habit that shows now (0 her tell, 1 to 3 her digs), or -1 when she shows none. `motion` 0: the stage
+// the rules are at, without waiting for the one before.
 export function dig_frame(game, i, motion, now) {
   const pl = game_here(game);
   const digging = banking(pl, i);

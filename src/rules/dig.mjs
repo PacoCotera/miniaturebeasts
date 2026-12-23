@@ -71,8 +71,8 @@ function digging_here(game) {
   return 0;
 }
 
-// Does a named Rupar with a lower id stand idle at the foot of the same bank as `SITE`: she digs it; the next one at the foot digs only
-// when she is away.
+// Does a named Rupar with a lower id stand idle at the foot of the same bank as `SITE`: she digs it, and the next one at the foot digs
+// only when she is away from it.
 function lower_at_foot(game, level, i) {
   const place = game_here(game);
   for (let k = 0; k < place.cr_n; k++) {
