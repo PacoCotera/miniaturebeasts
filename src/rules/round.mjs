@@ -10,10 +10,11 @@ import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR, SP_PEPLOS, SP_AZKON, SP_WICK
 import {
   ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
   PLACE_FRUIT, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS, PLACE_AZKON_FRUIT, PLACE_OF_PART_AZKON, ROUND_STOPS, PLACE_GRASS,
-  PLACE_OF_PART_WICKLE,
+  PLACE_OF_PART_WICKLE, PLACE_GRASS_CUP,
 } from '../data/round.mjs';
 import { HINT_NONE, HINT_FRUIT } from '../data/diet.mjs';
 import { game_here } from '../state/game.mjs';
+import { level_piece_at } from '../state/level.mjs';
 import { night_round_of, night_round_set } from '../state/night.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
@@ -241,6 +242,10 @@ export function round_places_stand(game, level, id, self, which) {
   FREE_CTX.game = game;
   FREE_CTX.lv = level;
   FREE_CTX.self = self;
+  if (which === PLACE_GRASS_CUP && level_piece_at(level, PLACE_AT.x[0], PLACE_AT.y[0], 0) >= 0) {   // the Wickle's cup: a tile beside it, never its own
+    const beside = haunts_beside(PLACE_AT.x[0], PLACE_AT.y[0], peplos_stand_free, FREE_CTX);
+    if (beside >= 0) return beside;
+  }
   return haunts_stand(PLACE_AT, 0, azkon_place(which) === 0 && which >= PLACE_FLOWERS ? peplos_stand_free : stand_haunt_free, FREE_CTX);
 }
 
