@@ -443,7 +443,8 @@ function sun_at(place, i) {
   return there && place.cr_y[i] === ((target / TILE_KEY) | 0);
 }
 
-// Is a Rupar's slats to the sun due now (rt is the part of day): at her sunning spot, idle and not hiding, at midday, in clear air, and no other creature of the place plays a habit.
+// Is a Rupar's slats to the sun due now (rt is the part of day): at her sunning spot, idle and not hiding, at midday, in clear air, and no
+// other creature of the place plays a habit.
 export function sun_due(game, level, i, rt, world) {
   const place = game_here(game);
   const idle = place.cr_st[i] === ST_IDLE && place.cr_hide[i] === 0;
