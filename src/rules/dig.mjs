@@ -7,7 +7,7 @@
 // and at the third the way is open whole through the step face (the list of what a Rupar left, and the place's walk fields dropped so
 // paths use it). A flight or his fruit before the third leaves nothing dug; she may try again. A site already dug is not dug again.
 // Writes only through state/ (dug_add, game_emit, game_cr_state, game_cr_go).
-import { DUG_HOLE, DUG_WAY, DUG_PLACE_HOLES, DUG_BEATS, DUG_WAIT, ST_DIG } from '../data/dug.mjs';
+import { DUG_HOLE, DUG_WAY, DUG_DONE, DUG_PLACE_HOLES, DUG_BEATS, DUG_WAIT, ST_DIG } from '../data/dug.mjs';
 import { FACE_ROWS } from '../data/round.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { EV_DUG } from '../data/codes.mjs';
@@ -75,7 +75,9 @@ export function dig_start(game, level, i, afternoon, raining) {
   const place = game_here(game);
   if (afternoon === 0 || raining === 1 || digs(game, i) === 0 || place.cr_st[i] !== IDLE || game.acts % DUG_WAIT !== 0) return 0;
   if (digging_here(game) === 1) return 0;
-  if (at_bank_foot(game, level, i) === 0 || dug_at(game.dug, DUG_WAY, game.cell, SITE.x[0], SITE.y[0]) >= 0) return 0;
+  if (at_bank_foot(game, level, i) === 0) return 0;
+  if (dug_at(game.dug, DUG_WAY, game.cell, SITE.x[0], SITE.y[0]) >= 0) return 0;
+  if (dug_at(game.dug, DUG_DONE, game.cell, SITE.x[0], SITE.y[0]) >= 0) return 0;
   game_cr_state(game, i, ST_DIG, DUG_BEATS);
   return 1;
 }
