@@ -15,7 +15,7 @@ import { FEAT_MAX, PLACE_MAX_W, PLACE_MAX_H } from '../../data/walk.mjs';
 import { SP_N } from '../../data/species.mjs';
 import { SWEEP_ALL, MARK_SHAPES } from '../../data/map.mjs';
 import { TILE_KEY } from '../../data/creatures.mjs';
-import { DUG_WAY } from '../../data/dug.mjs';
+import { DUG_DONE } from '../../data/dug.mjs';
 import { CASSETTE_HOME } from '../../data/cassette.mjs';
 
 const TRACKS_ALL = 2 ** SP_N - 1;   // one bit a kind number: the tracks read in a place, and the kinds seen in it
@@ -58,7 +58,7 @@ const CODES = [
   ['night_calm_win', CW_STATE | CW_CAME, 0],
   ['looks', LOOKS_SADDLE, 0], ['bed_seen', 1, 0],
   ['fp_sk_cell', MAP_CELLS - 1, 'fp_sk_count'],
-  ['dg_cell', MAP_CELLS - 1, 'dg_count'], ['dg_kind', DUG_WAY, 'dg_count'], ['dg_x', PLACE_MAX_W - 1, 'dg_count'],
+  ['dg_cell', MAP_CELLS - 1, 'dg_count'], ['dg_kind', DUG_DONE, 'dg_count'], ['dg_x', PLACE_MAX_W - 1, 'dg_count'],
   ['dg_y', PLACE_MAX_H - 1, 'dg_count'],
   ['mark_cell', MAP_CELLS - 1, 'mark_count'], ['mark_x', PLACE_MAX_W - 1, 'mark_count'],
   ['mark_y', PLACE_MAX_H - 1, 'mark_count'], ['mark_shape', MARK_SHAPES - 1, 'mark_count'],

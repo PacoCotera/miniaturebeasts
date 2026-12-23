@@ -18,7 +18,7 @@ import { game_set_pos } from '../state/game.mjs';
 import { fruit_add } from '../state/fruit.mjs';
 import { cheb } from './cheb.mjs';
 import { walk_check } from '../state/edge.mjs';
-import { dug_clear, dug_ways_put } from '../state/dug.mjs';
+import { dug_set_out, dug_day_turn, dug_ways_put } from '../state/dug.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, WHY_OPEN, WHY_RIM, WHY_BLOCKED } from '../data/walk.mjs';
 import { DUG_WAY, DUG_BEATS, ST_DIG } from '../data/dug.mjs';
 import { level_walks, level_kind } from '../state/level.mjs';
@@ -244,10 +244,19 @@ test('no dig at midday; a new set-out makes the face whole', () => {
   assert.ok(until(s, ST_DIG));
   tick(s, 2);
   assert.equal(s.lv.way_n, 1);
-  dug_clear(s.g.dug);
+  dug_set_out(s.g.dug);
   dug_ways_put(s.g.dug, s.g.cell, s.lv);
   assert.equal(s.lv.way_n, 0);
   assert.equal(goes(s, 6, LIP, DIR_DOWN), false);
+  // the same afternoon the face stays whole: a bank dug today is not dug again before the night
+  s.g.spent = PART_FROM[PART_AFTERNOON] + 100;
+  tick(s, 60);
+  assert.equal(s.lv.way_n, 0);
+  assert.equal(dug_count_ways(s), 0);
+  dug_day_turn(s.g.dug);
+  assert.ok(until(s, ST_DIG));
+  tick(s, 3);
+  assert.equal(s.lv.way_n, 1);
 });
 
 test('three Rupars at her bank: the lowest id digs at the foot, the others wait round it, then all use the way', () => {
