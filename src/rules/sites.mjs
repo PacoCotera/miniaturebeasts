@@ -430,6 +430,11 @@ function stones_rank(sites, site, broad) {
   return sites.kind[site] === SITE_GROVE && sites.hollow[site] > 0 ? 1 : 2;
 }
 
+// The side a Tuikis's gap faces first at her stones (1 east, -1 west), by her own draw `key`.
+export function stones_side(level, id, key) {
+  return dice_draw_isii(level.cw.seed, 'places', id, key) % 2 === 0 ? 1 : -1;
+}
+
 // Her stones by her own draw (stream `which`) among the best-ranked sites, -1 when none; `broad` ranks every grove with the outcrops.
 export function stones_site(level, id, which, broad) {
   const sites = level.cw.sites;

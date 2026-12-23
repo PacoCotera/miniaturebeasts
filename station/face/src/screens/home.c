@@ -481,7 +481,7 @@ static void fb_other_end(fb_t *b, int *sx, int *sf, int w, int x, int feet) {
   int cx = b->sx, cf = b->sf; b->sx = b->fe; b->sf = b->ff; b->fe = cx; b->ff = cf; *sx = b->sx - w / 2; *sf = b->sf;
 }
 static int mv_doing(const mv_t *m) { return fb_doing(&m->fb, m->x + m->fw / 2, m->feet, m->clip == C_REST || m->clip == C_ACK); }   /* doing her behaviour now */
-static int mv_wading(const mv_t *m) { return mv_doing(m) && m->fb.mode == 0 && room_in_water(m->x + m->fw / 2, m->feet); }   /* standing in the water of a feature: cut at the ankle */
+static int mv_wading(const mv_t *m) { return !(m->clip == C_HOP && m->lift > 0) && room_in_water(m->x + m->fw / 2, m->feet); }   /* her feet are in the water of a feature (at rest, walking in, out or across): cut at the ankle; not while a hop holds her above it */
 static int pool_taken(const void *self, int i) { for (int k = 0; k < g_nw; k++) if ((const void *)&g_w[k] != self && g_w[k].sh && g_w[k].fb.pool == i + 1) return 1; for (int k = 0; k < g_nm; k++) if ((const void *)&g_m[k] != self && g_m[k].sh && g_m[k].fb.pool == i + 1) return 1; return 0; }   /* a stand somebody is at or bound for */
 static void fb_remap_all(void) { for (int k = 0; k < g_nw; k++) fb_remap(&g_w[k].fb); for (int k = 0; k < g_nm; k++) fb_remap(&g_m[k].fb); }
 static int fb_ground(int w, int x0, int f0, int sx, int sf, int fe, int ff) {   /* the walk to the start waypoint (box x sx) is open, and along to the far end */
@@ -1006,7 +1006,7 @@ static void viv_circle(const int fig[4]) {
 }
 static wk_t *still_of(const ent_t *e) { if (!FEAT || e->sleeper || !e->hasfig) return NULL; for (int j = 0; j < g_nw; j++) if (!strcmp(g_w[j].id, e->id)) return &g_w[j]; return NULL; }
 static int still_doing(const ent_t *e) { const wk_t *wk = still_of(e); return wk && fb_doing(&wk->fb, wk->x + wk->w / 2, wk->feet, !wk->walking); }
-static int still_wading(const ent_t *e) { const wk_t *wk = still_of(e); return still_doing(e) && wk->fb.mode == 0 && room_in_water(wk->x + wk->w / 2, wk->feet); }   /* standing in the water: her feet point inside the water outline */
+static int still_wading(const ent_t *e) { const wk_t *wk = still_of(e); return wk && room_in_water(wk->x + wk->w / 2, wk->feet); }   /* her feet are inside the water outline, at rest or on the move */
 /* the host hears when she begins a behaviour (with the feature's kind and the behaviour's index) and when she leaves it: the foot line and her page (a face message, as the focus is) */
 static void fb_tell(const char *id, fb_t *b, int on) { char wb[160]; b->wsent = on; int kd = b->pool > 0 && b->pool <= g_nstand ? g_stand[b->pool - 1][3] : -1;
   if (on) snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":1,\"kind\":\"%s\",\"idx\":%d}", id, room_kind_name(kd), b->bi); else snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":0}", id);
@@ -1027,7 +1027,7 @@ static void mv_draw(const ent_t *e, int focused, int lift) {
     int cut = m->fh * g_wade_ankle / 100, h2 = m->fdy + cut + 1, fx = m->x + m->fw / 2, rw = m->fw * 11 / 20 > 12 ? m->fw * 11 / 20 : 12, rh = rw / 3 > 5 ? rw / 3 : 5;
     for (int k = 0; k < 2; k++) { int lx = fx + (k ? 1 : -1) * m->fw / 5 - rw / 2; char ops[110]; snprintf(ops, sizeof ops, "[[\"ring\",\"ellipse\",0,0,%d,%d,1,0,\"%s\"]]", rw, rh, g_wade_rip);
       v_composed(v_fmt("g.%s.r%d", e->id, k), lx, m->feet - rh / 2, rw, rh, ops); }
-    v_sprite_window(v_fmt("g.%s", e->id), m->walk, 1 + mv_shown_cell(m) * m->w, 0, b[0], b[1] + (m->fh - cut - 1), m->w, h2);   /* her ankle row lands on the pool's foot line */
+    v_sprite_window(v_fmt("g.%s", e->id), m->walk, 1 + mv_shown_cell(m) * m->w, 0, b[0], m->feet - m->bo + (m->fh - cut - 1), m->w, h2);   /* her ankle row lands on the pool's foot line */
   } else if (m->dl) {
     v_sprite_hidden(v_fmt("g.%s", e->id), m->walk, b[0], b[1]);
     int ca = moving_shown(S, m->dfrom, m->facing, m->native), cb = moving_shown(S, m->dto, m->facing, m->native), D = m->ddf > m->ddt ? m->ddf : m->ddt, hh = m->h - (m->ddf > m->ddt ? m->ddf - m->ddt : m->ddt - m->ddf);

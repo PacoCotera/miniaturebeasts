@@ -2,14 +2,14 @@
 // for a tile here, and the rules that ask (a Loika's step, a haunt's stand tile, a pod's free tile, a slab's push, the explorer's step)
 // keep the bits they care about. Whether the ground itself is stood on is stand_ground, a free tile beside one is free_around. Reads state/
 // and the level record, writes nothing.
-import { FEAT_SLAB } from '../data/hold.mjs';
 import { game_here } from '../state/game.mjs';
 import { slab_x_now, slab_y_now, podw_shown_at } from '../state/hold.mjs';
 import { fruit_at } from '../state/fruit.mjs';
 import { tuft_at } from '../state/pieces.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { level_feat_at, level_walks, level_piece_at, level_kind } from '../state/level.mjs';
-import { sites_no_stand, sites_rim_refuses } from './sites.mjs';
+import { FEAT_SLAB } from '../data/hold.mjs';
+import { sites_no_stand, sites_rim_refuses, sites_walkable } from './sites.mjs';
 
 export const STAND_PIECE = 1;       // a bush
 export const STAND_LOIKA = 2;       // a wild Loika, hiding or not, other than `self`
@@ -123,4 +123,17 @@ export function free_around(game, lv, x, y) {
     return ny * 64 + nx;
   }
   return -1;
+}
+
+// Is (x, y) plain ground: inside the place's ring, reached from the ways in, ground that is stood on, with no bush, stone or cup on it.
+export function stand_bare(lv, x, y) {
+  const grid = lv.grid;
+  if (x < 1 || y < 1 || x >= grid.width - 1 || y >= grid.height - 1) return 0;
+  if (!grid.reach[y * grid.width + x] || !stand_ground(lv, x, y)) return 0;
+  return level_feat_at(lv, x, y) < 0 && level_piece_at(lv, x, y, 1) < 0 ? 1 : 0;
+}
+
+// Can tile (x, y) be walked on (the level's own answer: a gap's rocks and the like say no).
+export function stand_walks(lv, x, y) {
+  return level_walks(lv, y * lv.grid.width + x);
 }
