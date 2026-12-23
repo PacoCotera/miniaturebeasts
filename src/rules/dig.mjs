@@ -75,7 +75,9 @@ export function dig_start(game, level, i, afternoon, raining) {
   const place = game_here(game);
   if (afternoon === 0 || raining === 1 || digs(game, i) === 0 || place.cr_st[i] !== IDLE || game.acts % DUG_WAIT !== 0) return 0;
   if (digging_here(game) === 1) return 0;
-  if (at_bank_foot(game, level, i) === 0 || dug_at(game.dug, DUG_WAY, game.cell, SITE.x[0], SITE.y[0]) >= 0 || dug_at(game.dug, DUG_DONE, game.cell, SITE.x[0], SITE.y[0]) >= 0) return 0;
+  if (at_bank_foot(game, level, i) === 0) return 0;
+  if (dug_at(game.dug, DUG_WAY, game.cell, SITE.x[0], SITE.y[0]) >= 0) return 0;
+  if (dug_at(game.dug, DUG_DONE, game.cell, SITE.x[0], SITE.y[0]) >= 0) return 0;
   game_cr_state(game, i, ST_DIG, DUG_BEATS);
   return 1;
 }

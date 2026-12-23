@@ -152,6 +152,7 @@ function set_out(game, world) {
   const cell = game.cursor;
   const offered = realm_start_index(realm, cell) >= 0 || realm_revealed_start(realm, game.rev, cell) === 1;
   if (!offered || world_slot(world, cell) < 0) { game_set_msg(game, MSG_NOT_ABOARD, 0, 0); return; }
+  dug_set_out(game.dug);   // what a Rupar left is gone; first, so the night below turns a way dug yesterday (not today's)
   night_before_set_out(game);
   dock_expedition_out(game);   // the Probe's plates and tier as they stand
   game_set_out(game, cell, TIER_RANGE[game.dock.tier]);   // the range is the tier's (the reference's startExpedition)
@@ -167,7 +168,6 @@ function set_out(game, world) {
   game_trod_clear(game);   // and the line he treads (not kept between expeditions: the proposal's 2.2)
   weather_set_out(game, realm.seed, realm_first_cell(realm, world.slot));   // the band and the bank of this expedition
   strike_set_out(game);   // no strike waits, no hit, no stone struck
-  dug_set_out(game.dug);   // and what a Rupar left is gone (a way dug today is not dug again before the night)
   dug_sync(game);   // the place in play with it
   stones_set_out(game, world);   // the warm stones of the places in reach (rules/stones.mjs)
   once_spend(game.once, ONCE_MET + TILE_FLAG);   // the flag joins the Probe (the reference's meet('flag') :1737)

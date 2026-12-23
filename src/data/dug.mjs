@@ -4,7 +4,8 @@
 // makes it empty. Plain numbers only, so each line has a C twin.
 export const DUG_HOLE = 0;
 export const DUG_WAY = 1;
-export const DUG_DONE = 2;               // a way dug today, kept after a set-out: the wall is whole again, but she does not dig it again before the night
+// A way dug today, kept after a set-out: the wall is whole again, but she does not dig it again before the night.
+export const DUG_DONE = 2;
 export const DUG_WAYS_MAX = 96;          // the dug ways the list holds
 export const DUG_HOLES_MAX = 64;         // the holes it holds: four a place, sixteen places
 export const DUG_MAX = 160;              // DUG_WAYS_MAX + DUG_HOLES_MAX: the save's room, whichever kind fills it
