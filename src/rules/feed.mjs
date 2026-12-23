@@ -23,7 +23,7 @@ import { her_met } from './her.mjs';
 import { names_free } from './loika-names.mjs';
 import { habit_asleep } from './habit.mjs';
 import { bed_told } from './bed.mjs';
-import { creatures_rt_part } from './creatures.mjs';
+import { creatures_rt_part } from './night.mjs';
 import { camera_shown_has } from './camera.mjs';
 import { ease_stay_left } from './ease.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
