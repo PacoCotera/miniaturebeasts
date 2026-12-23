@@ -18,7 +18,6 @@ import { partner_lee } from './lee.mjs';
 import { strike_lee_told } from '../state/strike.mjs';
 import { her_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
-import { NOTE_PRI_PLAIN } from '../data/day.mjs';
 import { notes_louder_waiting } from './notes.mjs';
 import { at_night } from '../state/night.mjs';
 import { weather_level, weather_bank_near, weather_in_bank } from '../state/weather.mjs';
@@ -38,12 +37,13 @@ function is_sheltered(lv, game) {
 
 // Her lee's line, the first press in her lee in rain that has nothing louder to say (a warning, a sign not yet spent, a note above the
 // plain): it shows over the weather's lines, a wild one's line and the press's own. Never held over: when a louder line is there it is
-// not said, not spent, and the next press asks again. One priority above the plain so it is the line shown. press_action asks last.
+// not said, not spent, and the next press asks again. Nor in a rest (it runs on after the press and the rain may end in it: the line would
+// stand untrue). One priority above the plain so it is the line shown. press_action asks last.
 export function signs_lee_line(game) {
   if (partner_lee(game) === 0 || game.strike.lee_told === 1) return;
-  if (notes_louder_waiting(game) !== 0) return;
+  if (game.rest.on === 1 || notes_louder_waiting(game) !== 0) return;
   strike_lee_told(game.strike);
-  game_note_say(game, MSG_LEE, 0, 0, NOTE_PRI_PLAIN + 1);
+  game_note_say(game, MSG_LEE, 0, 0, SIGN_PRI_HAZARD);   // one above the plain priority, so it is the line shown
 }
 
 // After an action that spent light in a place. `lv` is the place he is in.

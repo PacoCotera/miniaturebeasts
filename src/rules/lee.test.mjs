@@ -81,6 +81,11 @@ test('a grown Azkon beside him in rain, he stopped: the lee holds; the strike ta
   game_note_say(g, MSG_CASSETTE_LIES, 0, 0, NOTE_PRI_DAY);
   signs_lee_line(g);
   assert.equal(g.strike.lee_told, 0, 'a note above the plain is louder: not said, not spent');
+  g.note_n = 0;
+  g.rest.on = 1;
+  signs_lee_line(g);
+  assert.equal(g.strike.lee_told, 0, 'in a rest: not said, not spent');
+  g.rest.on = 0;
   // weather's line and a wild one's line (plain notes) are not louder: her line is said, spent, and is the one shown
   g.note_n = 0;
   game_note_say(g, MSG_PLATE_LOST_FIRST, 0, 0, NOTE_PRI_PLAIN);
