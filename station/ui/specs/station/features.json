@@ -495,7 +495,12 @@
     "done": "The {name} is ready.",
     "newLine": "{Name}'s page has a new line.",
     "written": "written: {what}",
-    "foot": "{Name} · {what}"
+    "foot": "{Name} · {what}",
+    "call": "Call {Name} over",
+    "coming": "{Name} is coming",
+    "likes": "{Name} likes the {like}",
+    "noUse": "Nobody here uses this yet",
+    "cant": "Nobody can come just now"
   },
   "wade": {
     "oneIn": 6,

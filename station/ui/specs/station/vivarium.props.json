@@ -695,9 +695,61 @@
            },
            "plate": {
             "type": "string"
+           },
+           "name": {
+            "type": "string",
+            "description": "a built feature: its name, for the tag over it while the ring is on it"
+           },
+           "callers": {
+            "type": "array",
+            "description": "a built feature: its residents with a doing there, who could be called over; awake 0: asleep; new 1: no line on her page yet",
+            "items": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "id",
+              "new",
+              "awake"
+             ],
+             "properties": {
+              "id": {
+               "type": "string"
+              },
+              "new": {
+               "type": "integer"
+              },
+              "awake": {
+               "type": "integer"
+              }
+             }
+            }
            }
           }
          }
+        }
+       }
+      },
+      "call": {
+       "type": "object",
+       "description": "✓ on a built feature calls a resident over: who, to which spot, and the call's number seq (up at each call)",
+       "required": [
+        "id",
+        "spot",
+        "seq"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "spot": {
+         "type": "integer"
+        },
+        "seq": {
+         "type": "integer"
+        },
+        "at": {
+         "type": "integer"
         }
        }
       },

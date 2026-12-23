@@ -1,7 +1,7 @@
 // What a place is drawn from (render/world.mjs draws it): the record, and its props and crowns as lists, made when he comes into the place.
-import { TILE, APRON, PROP_MAX, CROWN_MAX, PROP_SORT_BIAS } from '../data/walk.mjs';
+import { TILE, PROP_MAX, CROWN_MAX, PROP_FRONT } from '../data/walk.mjs';
 import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
-import { order_sort } from './order.mjs';
+import { order_sort, prop_sort_get } from './order.mjs';
 
 // Whether the point (x, y) in picture pixels lies on the place's picture (its grid and the apron round it).
 function pixel_inside(place, x, y) {
@@ -20,15 +20,15 @@ export function world_new() {
   };
 }
 
-// The place's props that stand on its grid, in the order of their feet's y, then the place's own order.
-function props_fill(world, place) {
+// The place's props that stand on its grid, in the order of their feet's y (prop_sort_get), then the place's own order.
+function props_fill(world, place, set) {
   world.prop_n = 0;
   for (let i = 0; i < place.prop_n; i++) {
     if (!pixel_inside(place, place.prop_x[i], place.prop_y[i]) || world.prop_n >= PROP_MAX) continue;
     world.prop_kind[world.prop_n] = place.prop_kind[i];
     world.prop_x[world.prop_n] = place.prop_x[i];
     world.prop_y[world.prop_n] = place.prop_y[i];
-    world.prop_sort[world.prop_n] = place.prop_sort[i] - APRON * TILE - PROP_SORT_BIAS;
+    world.prop_sort[world.prop_n] = prop_sort_get(place, set, i, PROP_FRONT);
     world.prop_n += 1;
   }
   for (let i = 0; i < world.prop_n; i++) world.prop_order[i] = i;
@@ -65,6 +65,6 @@ export function world_fill(world, place, set) {
   world.pic_w = (place.width + 2 * place.apron) * TILE;
   world.pic_h = (place.height + 2 * place.apron) * TILE;
   world.dark = set.dark;
-  props_fill(world, place);
+  props_fill(world, place, set);
   crowns_fill(world, place, set);
 }

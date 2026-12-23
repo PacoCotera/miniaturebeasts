@@ -26,7 +26,7 @@ static int read_bands(const char *ground, bands_t *b) {
   return 0;
 }
 /* the three bands as ops of one shape in a W x H picture, each band's ring at the inset of the bands inside it; the key bands are left out on a ground that has none */
-static int bands_ops(char *ops, int cap, const char *shape, int W, int H, int R, const bands_t *b, const int insets[3], const int widths[3]) {
+static int bands_ops(char *ops, int cap, const char *shape, int W, int H, int R, const bands_t *b, const int insets[3], const int widths[3], int cut) {
   int n = snprintf(ops, (size_t)cap, "["), first = 1;
   for (int k = 0; k < 3; k++) {
     int isKey = k != 1; if (isKey && !b->hasKey) continue;
@@ -34,6 +34,7 @@ static int bands_ops(char *ops, int cap, const char *shape, int W, int H, int R,
     n += snprintf(ops + n, (size_t)(cap - n), "%s[\"ring\",\"%s\",%d,%d,%d,%d,%d,%d,\"%s\"]", first ? "" : ",", shape, insets[k], insets[k], W - 2 * insets[k], H - 2 * insets[k], widths[k], rad, isKey ? b->key : b->core);
     first = 0;
   }
+  if (cut) { int top = H / 2; n += snprintf(ops + n, (size_t)(cap - n), ",[\"veil\",0,%d,%d,%d,0,\"%s\"]", cut == 1 ? top : 0, W, cut == 1 ? H - top : top, b->core); }   /* half of the ellipse: the other half's rows made clear (a veil of no alpha) */
   snprintf(ops + n, (size_t)(cap - n), "]"); return 0;
 }
 static void ground_of(const char *spec, const char *target, char *g, int cap) { (void)spec; (void)target; snprintf(g, (size_t)cap, "default"); }   /* one form on every ground: the paper ground is retired (specs/station-library-spec.md) */
@@ -60,7 +61,7 @@ static void ring_rect(const char *id, const int r[4], int rad, int chip, const b
   g_last[0] = r[0]; g_last[1] = r[1]; g_last[2] = r[2]; g_last[3] = r[3]; g_drawn = 1;
   int R = rad + b->reach, S = 2 * R + 4, x = r[0] - chip - b->reach, y = r[1] - b->reach, w = r[2] + 2 * chip + 2 * b->reach, h = r[3] + 2 * b->reach;
   if (w < 2 * R || h < 2 * R) { v_error("word focusRing: a ring box under 2R on an axis cannot be drawn"); return; }
-  int ins[3] = { 0, b->w[0], b->w[0] + b->w[1] }; char ops[400]; bands_ops(ops, sizeof ops, "round", S, S, R, b, ins, b->w);
+  int ins[3] = { 0, b->w[0], b->w[0] + b->w[1] }; char ops[400]; bands_ops(ops, sizeof ops, "round", S, S, R, b, ins, b->w, 0);
   int src = prim_source(ops, S, S);
   if (src < 0) { v_error("word focusRing: the ring's source picture is refused"); return; }
   prim_node(v_id(id), FN_NINE, x, y, w, h, ((uint32_t)R << 24) | ((uint32_t)R << 16) | ((uint32_t)R << 8) | (uint32_t)R, src, 0);
@@ -69,7 +70,7 @@ static void ring_rect(const char *id, const int r[4], int rad, int chip, const b
 static void ring_ellipse(const char *id, int x, int y, int W, int H, const bands_t *b, const int insets[3], const int widths[3]) {
   g_last[0] = x; g_last[1] = y; g_last[2] = W; g_last[3] = H; g_drawn = 1;
   if (W < 8 || H < 8) { v_error("word focusRing: an ellipse ring under 8 px on an axis cannot be drawn"); return; }
-  char ops[400]; bands_ops(ops, sizeof ops, "ellipse", W, H, 0, b, insets, widths); v_composed(id, x, y, W, H, ops);
+  char ops[400]; bands_ops(ops, sizeof ops, "ellipse", W, H, 0, b, insets, widths, 0); v_composed(id, x, y, W, H, ops);
 }
 static void ring_tab(const char *id, const int r[4], const bands_t *b) {
   char p[96]; int slant = v_si(F, RING ".shapes.tab.slant", 16), slantTo = v_si(F, RING ".shapes.tab.slantTo", 80), tabTop = v_si(F, "regions.rail.y", 40), out[3], top[3], bot[3], rad[3];
@@ -158,6 +159,20 @@ void word_focusRingFootprint(const char *id, const char *spec, const char *targe
 void word_focusRingFigure(const char *id, const char *spec, const char *target, const char *picture, int fx, int feetY, int W) {
   int foot[3] = { fx - W / 2, feetY, W }, r[4] = { 0, 0, 0, 0 };
   ring_of(id, spec, target, r, foot, picture, 0);
+}
+
+/* A feature's ring: the footprint form, the ellipse W x H whose centre is (cx, cy), its back half (half 1: the upper) or its front half (half 2: the lower) or the whole (0). The caller draws the back half before the feature's picture and the front half after it.
+   A half is its own node, the whole ellipse's box with the other half's rows made clear. `picture` names the light as a footprint's does. */
+void word_focusRingGround(const char *id, const char *spec, const char *target, const char *picture, int cx, int cy, int W, int H, int half) {
+  char p[176], g[12]; ground_of(spec, target, g, sizeof g);
+  bands_t b; if (read_bands(g, &b) < 0) return;
+  int ins[3] = { 0, b.w[0], b.w[0] + b.w[1] }, li[3], wd[3], lw = footprint_light(picture); if (lw < 0) { v_error("word focusRing: unknown light on a feature's ring"); return; }
+  if (W < 8 || H < 8) { v_error("word focusRing: an ellipse ring under 8 px on an axis cannot be drawn"); return; }
+  const int *in = ins, *wi = b.w;
+  if (lw) { for (int k = 0; k < 3; k++) { snprintf(p, sizeof p, RING ".shapes.footprint.light.insets.%d", k); li[k] = v_si(F, p, k + 1); snprintf(p, sizeof p, RING ".shapes.footprint.light.widths.%d", k); wd[k] = v_si(F, p, 1); } in = li; wi = wd; }
+  int x = cx - W / 2, y = cy - H / 2;
+  g_last[0] = x; g_last[1] = y; g_last[2] = W; g_last[3] = H; g_drawn = 1;
+  char ops[520]; bands_ops(ops, sizeof ops, "ellipse", W, H, 0, &b, in, wi, half); v_composed(id, x, y, W, H, ops);
 }
 
 /* kit_focusRingHold (common/): the hold mark, the held thing's own mark beside the one focus ring (the Library's compare holds one mibi while the ring walks another).
