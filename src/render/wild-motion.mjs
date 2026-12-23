@@ -396,14 +396,9 @@ function slat_pose(pose, game, i) {
   return 1;
 }
 
-// The frame of a Wickle's gaze she is in, or -1 (not gazing, or in the gaze's first beat).
-export function gaze_frame_of(pl, i) {
-  const beat = pl.cr_hab_n[i] - pl.cr_hab_tell[i];
-  return habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_GAZE ? GAZE_FRAME[Math.max(0, Math.min(beat, BEATS - 1))] : -1;
-}
-
 function gaze_pose(pose, game, i) {
-  pose.gaze = pose.step < 0 ? gaze_frame_of(game_here(game), i) : -1;
+  const pl = game_here(game), beat = pl.cr_hab_n[i] - pl.cr_hab_tell[i];
+  pose.gaze = habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_GAZE && pose.step < 0 ? GAZE_FRAME[Math.max(0, Math.min(beat, BEATS - 1))] : -1;
   return pose.gaze >= 0 ? 1 : 0;
 }
 

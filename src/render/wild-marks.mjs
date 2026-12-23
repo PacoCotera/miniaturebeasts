@@ -11,8 +11,8 @@ import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { glint_blit } from './takemarks.mjs';
-import { glowing_of, gaze_frame_of } from './wild-motion.mjs';
-import { HAB_DIG } from '../data/habit.mjs';
+import { glowing_of } from './wild-motion.mjs';
+import { HAB_DIG, ROW_GAZE, GAZE_FRAME, BEATS, habit_row } from '../data/habit.mjs';
 
 const GLOW_DX = 20;
 const GLOW_DY = 2;
@@ -79,24 +79,32 @@ function mouth_at(pl, i, pic, x, y) {
 
 const has_mouth = (sp) => sp < CREATURE_MOUTH_X.length && CREATURE_MOUTH_X[sp] >= 0;
 
-// Is creature i wearing the settling bubble and not gazing (a gazing Wickle's own sign and squares step aside while she gazes)?
+// The frame of the gaze creature i is in (the same as render/wild-motion.mjs gaze_pose draws), or -1 when she does not gaze.
+function gaze_frame_of(pl, i) {
+  const beat = pl.cr_hab_n[i] - pl.cr_hab_tell[i];
+  return habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_GAZE ? GAZE_FRAME[Math.max(0, Math.min(beat, BEATS - 1))] : -1;
+}
+
+// Does creature i wear the settling bubble and not gaze? A gazing Wickle's own sign and squares step aside while she gazes.
 const settling = (game, pl, i) => bubble_of(game, pl, i) === BUBBLE_SETTLE && gaze_frame_of(pl, i) < 0;
 
-// Which settling one wears the four squares: the one whose name shows (the faced one, else the one the label picks: sc.st.tag, the
-// creature's id) when she settles and does not gaze; else the nearest settling one to him (the first of the list on a tie). The others
-// wear their bubble only.
-function pips_belong(sc, pl, i) {
-  if (!settling(sc.game, pl, i)) return false;
-  const tag = sc.st === undefined ? -1 : sc.st.tag;
-  for (let k = 0; k < pl.cr_n; k++) if (pl.cr_id[k] === tag && settling(sc.game, pl, k)) return k === i;
+// The settling one nearest to him (the first of the list on a tie), or -1.
+function nearest_settling(game, pl) {
   let best = -1;
   let best_d = Infinity;
   for (let k = 0; k < pl.cr_n; k++) {
-    if (!settling(sc.game, pl, k)) continue;
-    const d = Math.max(Math.abs(pl.cr_x[k] - sc.game.x), Math.abs(pl.cr_y[k] - sc.game.y));
-    if (d < best_d) { best_d = d; best = k; }
+    const d = Math.max(Math.abs(pl.cr_x[k] - game.x), Math.abs(pl.cr_y[k] - game.y));
+    if (d < best_d && settling(game, pl, k)) { best_d = d; best = k; }
   }
-  return best === i;
+  return best;
+}
+
+// Which settling one wears the four squares: the one whose name shows (sc.st.tag, a creature's id) when she settles and does not gaze,
+// else the nearest settling one to him. The others wear their bubble only.
+function pips_holder(sc, pl) {
+  const tag = sc.st === undefined ? -1 : sc.st.tag;
+  const named = pl.cr_id.indexOf(tag);
+  return named >= 0 && named < pl.cr_n && settling(sc.game, pl, named) ? named : nearest_settling(sc.game, pl);
 }
 
 function bubbles_draw(port, sc, i, x, y) {
@@ -110,7 +118,7 @@ function bubbles_draw(port, sc, i, x, y) {
     const at = fruit ? mouth_at(pl, i, pic, x, y) : { x: x + BUBBLE_DX, y: y + BUBBLE_DY - lift };
     glint_blit(port, pic, at.x, at.y, null);
   }
-  if (pips_belong(sc, pl, i)) {
+  if (pips_holder(sc, pl) === i) {
     const lit = Math.min(PIPS, Math.floor(pl.cr_calm[i] / CALM_PER_PIP));
     for (let k = 0; k < PIPS; k++) {
       glint_blit(port, k < lit ? sc.marks.pip_on : sc.marks.pip_off, x + PIP_DX + k * PIP_STEP, y - sc.sunk + PIP_DY, null);
