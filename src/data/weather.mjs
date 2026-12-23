@@ -94,8 +94,8 @@ export const COLOUR_WHITE = 8;
 
 // The weather art's pack (baked/pack/weather.pack): the rain streak, the bolt in yellow and in cream, the fog's mark (pictures of palette
 // numbers, 0 where nothing is drawn), the puffs' tone (a table of three numbers: by day, at dusk, at night) and the PUFF_N puffs' share
-// maps (sixteenths a pixel), then the fog bank's whole table at dusk and at night and the storm's at dusk (256 numbers each, in place of
-// the day's light tables).
+// maps (sixteenths a pixel), then the fog bank's whole table at dusk and at night and the storm's whole table at dusk (256 numbers each,
+// each in place of the day's own light table).
 export const WEATHER_ENTRY_RAIN = 0;
 export const WEATHER_ENTRY_BOLT_YELLOW = 1;
 export const WEATHER_ENTRY_BOLT_CREAM = 2;
@@ -107,12 +107,9 @@ export const WEATHER_ENTRY_FOG_NIGHT = 12;
 export const WEATHER_ENTRY_STORM_DUSK = 13;
 export const WEATHER_ENTRIES = 14;
 
-// Art's signed steps of 2026-12-23 for the storm, each a flat list of (number, the number it takes): the day's table (the tufts and the
-// bushes, then the deep sea's five), the dusk's sea (on art's whole table, weatherart_load), and the sea out of his sight under each
-// (set on the veil's table once it is made, as the wall's are, render/weather.mjs).
-export const STORM_DAY_STEPS = [
-  133, 193, 131, 193, 225, 193, 110, 165, 192, 171, 206, 60, 222, 182, 122, 188, 112, 152, 108, 151, 134, 210, 144, 223,
-];
+// Art's signed steps of 2026-12-23 for the storm at dusk, each a flat list of (number, the number it takes): the deep sea's five on
+// art's whole table (weatherart_load), and the sea out of his sight under the storm by day and at dusk (set on the veil's table once
+// it is made, as the wall's are, render/weather.mjs). The day's own steps are store/light.mjs's.
 export const STORM_DUSK_SEA = [122, 151, 112, 148, 108, 150, 134, 188, 144, 210];
 export const STORM_DAY_SEA_OUT = [122, 151, 112, 148, 108, 150, 134, 152, 144, 188];
 export const STORM_DUSK_SEA_OUT = [122, 148, 112, 158, 108, 249, 134, 151, 144, 152];

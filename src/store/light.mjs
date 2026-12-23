@@ -3,8 +3,13 @@
 // as a code (store/pack.mjs), not a throw.
 import { LIGHT_TABLE_NAMES, LIGHT_ENTRY_VEIL_COVER, LIGHT_ENTRIES } from '../data/day.mjs';
 import { PACK_LIGHT } from '../data/pack-file.mjs';
-import { STORM_DAY_STEPS } from '../data/weather.mjs';
 import { pack_new, pack_open_n, pack_table, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
+
+// Art's signed steps of 2026-12-23 for the storm by day, a flat list of (number, the number it takes):
+// the tufts and the bushes, then the deep sea's five numbers.
+const STORM_DAY_STEPS = [
+  133, 193, 131, 193, 225, 193, 110, 165, 192, 171, 206, 60, 222, 182, 122, 188, 112, 152, 108, 151, 134, 210, 144, 223,
+];
 
 // bytes: the file. Returns { err, tables, veil_cover }: tables.lit_near, .dark, .storm, .fog, .dawn, .morning, .afternoon, .dusk, .night
 // and .crown (the night's trees) are 256 numbers each; veil_cover the bytes render/veil.mjs veil_cover_load takes (it checks their size).
