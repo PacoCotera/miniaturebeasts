@@ -39,6 +39,7 @@ const PEPLOS = 11;
 const ID = 60;
 const FLOWER_SPRITE = 100;   // a decal of the flowers' run (data/beat.mjs PLANT_RUNS)
 const TUFT_SPRITE = 125;
+const CLUMP_SPRITE = 140;   // a tall clump, 15 x 19 px (data/round.mjs WICKLE_CLUMP_SPRITES)
 const CUP = [18, 10];
 const NAME = (PEPLOS << 8) | 1;   // her kind in the high byte of her name's number
 
@@ -65,17 +66,17 @@ const place_of = (s, which) => {
   return [AT.x[0], AT.y[0]];
 };
 
-function tick(s, times) {
+function tick(s, times, waiting = 1) {   // waiting 0: he walks (far off), so nothing settles
   for (let k = 0; k < times; k++) {
     s.g.acts += 1;
-    creatures_tick(s.g, s.lv, 0, step_of(0, GAIT_CREEP, { waiting: 1 }));
+    creatures_tick(s.g, s.lv, 0, waiting === 1 ? step_of(0, GAIT_CREEP, { waiting }) : step_of(1, GAIT_WALK));
   }
 }
 
 // Ticks in the part until she stands within `reach` tiles of `at` (at most 120 ticks); returns how far she stands.
-function comes_to(s, i, part, at, reach) {
-  s.g.spent = PART_FROM[part] + 100;
-  for (let k = 0; k < 120 && cheb(s.pl.cr_x[i], s.pl.cr_y[i], at[0], at[1]) > reach; k++) tick(s, 1);
+function comes_to(s, i, part, at, reach, waiting = 1, into = 100) {   // `into`: light spent into the part
+  s.g.spent = PART_FROM[part] + into;
+  for (let k = 0; k < 120 && cheb(s.pl.cr_x[i], s.pl.cr_y[i], at[0], at[1]) > reach; k++) tick(s, 1, waiting);
   return cheb(s.pl.cr_x[i], s.pl.cr_y[i], at[0], at[1]);
 }
 

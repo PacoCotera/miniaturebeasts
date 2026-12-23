@@ -63,3 +63,16 @@ export const PLACE_AZKON_SHELTER = 12;
 export const PLACE_OF_PART_AZKON = [
   PLACE_AZKON_FRUIT, PLACE_AZKON_FRUIT, PLACE_AZKON_ROCK, PLACE_AZKON_ROCK, PLACE_AZKON_SHELTER, PLACE_AZKON_SHELTER, PLACE_AZKON_SHELTER,
 ];
+
+// The Wickle's day (rules/sites-wickle.mjs draws her places): her grass (a tall-grass tile of the place by her own draw), her cup (the dew
+// cup nearest her grass; where the place has none, her grass: she drinks the dew there) and her edge (a clear tile beside her grass). The
+// cup at dawn and in the morning, the grass at midday, in the afternoon, at last light and at night, the edge at dusk.
+// The decals of the tile set that are the tall grass clumps, 15 x 19 px (sprites 140 and 141, the first of the plant run PLANT_CLUMP): her
+// grass is one of them where the place has one.
+export const WICKLE_CLUMP_SPRITES = [140, 141];
+export const PLACE_GRASS = 13;
+export const PLACE_GRASS_CUP = 14;
+export const PLACE_GRASS_EDGE = 15;
+export const PLACE_OF_PART_WICKLE = [
+  PLACE_GRASS_CUP, PLACE_GRASS_CUP, PLACE_GRASS, PLACE_GRASS, PLACE_GRASS_EDGE, PLACE_GRASS, PLACE_GRASS,
+];

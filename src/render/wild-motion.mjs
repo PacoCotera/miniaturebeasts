@@ -6,9 +6,8 @@ import {
   RT_MIDDAY, ST_IDLE, ST_FLEE, ST_FULL, ST_GLOW, ST_APPROACH, ST_HAB, ST_SHELTER, ST_SEEK, ST_CURL, ST_WATCH, ST_HUDDLE, ST_EAT, ST_ALERT,
   CREATURE_SHAKE_FRAMES, TILE_KEY, STRIKE_STARTLE,
   CREATURE_EAT_FRAMES, CREATURE_EAT_HEAD_DOWN, CREATURE_DRINK_LOW, CREATURE_DRINK_UP, CREATURE_FLEE_FRAMES, CREATURE_WALK_FRAMES, CREATURE_IDLE_FRAMES,
-  ST_HIDDEN, FAM_SWEEPS,
 } from '../data/creatures.mjs';
-import { TILE, APRON, T_TALL } from '../data/walk.mjs';
+import { TILE, APRON } from '../data/walk.mjs';
 import {
   WILD_EMBER_MS, WILD_PLANTED_MS, WILD_FLINCH_MS, WILD_SNIFF_MS, WILD_SNIFF_HOLD_MS,
   WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS, WILD_FLEE_MS, WILD_TWEEN_MS,
@@ -16,13 +15,14 @@ import {
 } from '../data/effects.mjs';
 import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code, LEAN_AZKON, LEAN_TULIKO } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
+import { tall_grass_at } from '../state/sites.mjs';
 import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
 import { HAB_NONE, HAB_CALM, HAB_SHAKE, BEATS, ROW_SUN, habit_row } from '../data/habit.mjs';
 import { SUN_SLAT } from '../data/sun.mjs';
 import {
   SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO, SP_FLAGS, SPF_SUNS,
 } from '../data/species.mjs';
-import { slide_ms, FOOT_WALKS, WICKLE_GRASS_DROP, WICKLE_HIDE_DROP } from './foot-walk.mjs';
+import { slide_ms, FOOT_WALKS, WICKLE_GRASS_DROP, WICKLE_HIDE_DROP, WICKLE_SLEEP_DROP } from './foot-walk.mjs';
 
 export const MOTION_STILL = 0;
 export const MOTION_BOB = 1;
@@ -401,16 +401,18 @@ function untuva_pose(pose, sp, now) {
   return flinches(pose, sp, now) === 1 || sniffs(pose, sp, now) === 1 ? 1 : 0;
 }
 
-// How many px lower the Wickle i is drawn where she is drawn (the tile of pose.x, pose.y): in tall grass (the ground, or a tall grass prop
-// of the place's `lv`) WICKLE_GRASS_DROP, and WICKLE_HIDE_DROP while she hides. 0 for any other kind, and out of the grass.
-export function wickle_drop(lv, pl, i, pose) {
+// Is the Wickle i drawn in tall grass (the tile of pose.x, pose.y: its ground, or a tall grass prop of the level `lv`). 0 for other kinds.
+export function wickle_in_grass(lv, pl, i, pose) {
   if (pl.cr_sp[i] !== SP_WICKLE || !lv.cw) return 0;
-  const width = lv.grid.width, tile = (Math.round(pose.y / TILE) - APRON) * width + Math.round(pose.x / TILE) - APRON;
-  let grass = Number(lv.grid.tiles[tile] === T_TALL);
-  for (let prop = 0; prop < lv.cw.prop_n; prop++) {
-    if (lv.cw.prop_y[prop] * width + lv.cw.prop_x[prop] === tile && lv.cw.prop_fam[prop] === FAM_SWEEPS) grass = 1;
-  }
-  return grass * (pl.cr_st[i] === ST_HIDDEN ? WICKLE_HIDE_DROP : WICKLE_GRASS_DROP);
+  return tall_grass_at(lv, Math.round(pose.x / TILE) - APRON, Math.round(pose.y / TILE) - APRON);
+}
+
+// How many px lower the Wickle i is drawn where she is drawn (the tile of pose.x, pose.y): in tall grass (the ground, or a tall grass prop
+// of the place's `lv`) WICKLE_HIDE_DROP while she keeps still there (the grass clump stands in front of her, render/pieces.mjs), and
+// WICKLE_GRASS_DROP while she moves (pose.step: she rocks on her picture's walk), WICKLE_SLEEP_DROP asleep curled (pose.asleep).
+// 0 for any other kind, and out of the grass.
+export function wickle_drop(lv, pl, i, pose) {
+  return wickle_in_grass(lv, pl, i, pose) * (pose.asleep === 1 ? WICKLE_SLEEP_DROP : pose.step >= 0 ? WICKLE_GRASS_DROP : WICKLE_HIDE_DROP);
 }
 
 // How long one of her walk frames lasts: the Peplos's flutter, played faster, is her flee, and her flutter off at the last beat of her dew.

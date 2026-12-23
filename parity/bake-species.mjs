@@ -33,14 +33,15 @@ const FLAG_ROUND = 64;
 const FLAG_PLACES = 128;
 const FLAG_DIGS = 256;
 const FLAG_SUNS = 512;
-// The kinds named one by one at first sight (SPF_NAMED): the Loika, the Tuikis, the Untuva, the Azkon, the Rupar and the Peplos.
-const NAMED = [0, 1, 2, 6, 7, 11];
+// The kinds named one by one at first sight (SPF_NAMED): the Loika, the Tuikis, the Untuva, the Azkon, the Rupar, the Peplos and the
+// Wickle.
+const NAMED = [0, 1, 2, 6, 7, 11, 16];
 // The kinds that keep a round (SPF_ROUND): the Untuva of the place's fruit bushes, the Tuikis of three places of her own (SPF_PLACES); the
-// Rupar keeps four places of her own (SPF_PLACES) and no round; the Peplos and the Azkon keep three places of their own and a round, as the
-// Tuikis does.
+// Rupar keeps four places of her own (SPF_PLACES) and no round; the Peplos, the Azkon and the Wickle keep three places of their own and a
+// round, as the Tuikis does.
 // Ours, not the reference's (the reference's Untuva and Tuikis wander).
-const ROUND = [1, 2, 6, 11];
-const PLACES = [1, 6, 7, 11];
+const ROUND = [1, 2, 6, 11, 16];
+const PLACES = [1, 6, 7, 11, 16];
 // The kinds that dig their own hole where they stand when startled (SPF_DIGS): the Rupar (ours, not the reference's).
 const DIGGERS = [7];
 // The kinds that tip their slats to the sun at midday, a habit of their own (SPF_SUNS): the Rupar (ours, not the reference's).
@@ -51,7 +52,7 @@ const MEAL_ADDED = [6, 7];
 // The kinds whose reference moment is not played here: the Peplos's pod comes of a fog settle (rules/moment.mjs), not of a moment.
 const MOMENT_DROPPED = [11];
 // The kinds whose reference moment 'still' is a calm here: the Wickle's settle pays its one Data once a place an expedition, as the
-// Tuikis's does (rules/moment.mjs). It never bonds her: she keeps no places yet.
+// Tuikis's does (rules/moment.mjs). It never bonds her: her pod comes of her dusk gaze (rules/moment.mjs).
 const CALM_ADDED = [16];
 // The lands a kind lives on beyond the reference's: the Wickle lives on the pond's edge as well as the meadow (data/home-kinds.mjs).
 const HAB_ADDED = { 16: [0, 1] };

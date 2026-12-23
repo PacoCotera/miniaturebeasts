@@ -21,7 +21,7 @@ import { holes_draw } from './holes.mjs';
 import { soil_of, way_pull } from './dig.mjs';
 import { ember_pick, ember_blit, ember_partner, creature_lut, light_is_night } from './ember.mjs';
 import { ground_draw } from './ground.mjs';
-import { world_ground_draw } from './world-ground.mjs';
+import { world_ground_draw, clump_ink } from './world-ground.mjs';
 import { wayups_draw } from './wayup.mjs';
 import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
@@ -32,6 +32,7 @@ import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 import { wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
 import { piece_shown, piece_takeable, pawn_in_front, piece_draw, mark_draw, paw_draw, tuft_draw, peplos_shadow_draw } from './pieces.mjs';
+import { wickle_clump_draw } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
 import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
@@ -120,11 +121,10 @@ function pawn_frame(facing, walk, step) {
   return PAWN_FRAME_CREEP_DOWN;
 }
 
-// A sprite of the tile set, its anchor on `at` ({ x, y }) of the world picture, through `ink` = { lut, cut }: the light table (or null) and
-// the dither disc (or null) that drops the pixels it covers.
+// A sprite of the tile set, its anchor on `at`, through `ink` = { lut, cut, light } (blit.mjs canvas_new; each may be null).
 function set_sprite_blit(port, set, kind, at, ink) {
   const spr = spr_of(set, kind);
-  blit_rle(canvas_new(port.pixels, VIEW_W, ink.lut, ink.cut), at.x - spr.ax - port.x, at.y - spr.ay - port.y, spr);
+  blit_rle(canvas_new(port.pixels, VIEW_W, ink.lut, ink.cut, ink.light), at.x - spr.ax - port.x, at.y - spr.ay - port.y, spr);
 }
 
 // The picture of bush `slot`: full or bare, plain or the mirrored copy the page chose for its id.
@@ -211,15 +211,15 @@ function creature_draw(port, art, sc, i) {
   const at = creature_row_get(rows, kind, CREATURE_ROW_FIRST) + (pose.game === 1 ? pose.at : stepping);
   const idle = saddled ? art.creature_saddled[stepping] : art.creature_frames[at];
   const frame = pose.pic >= 0 ? art.creature_beats[pose.pic] : idle;
-  const curled = ((sc.fx.curled >> i) & 1) === 1;
-  const shown = curled ? curl_art(art, kind, saddled)[pose.curl] : pose_or(art, pose, frame, kind);
+  const shown = pose.asleep === 1 ? curl_art(art, kind, saddled)[pose.curl] : pose_or(art, pose, frame, kind);
   const picture = pic_of(shown, CREATURE_SIZE, sunk_height(shown, CREATURE_SIZE, lean), pose.face < 0);
   peplos_shadow_draw(port, art, sc, pose);
   const ember = ember_pick(art, sc, i, picture);   // a glowing Tuikis's tail ember, over her
   port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, picture, creature_lut(art, sc.light, kind));
   ember_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, ember);
   if (pose.dig >= 0) port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, soil_of(art, pose), creature_lut(art, sc.light, kind));
-  sc.rest = pose.rest;   // her dash is over: no speed lines
+  lean.top = by; wickle_clump_draw(port, sc, pose, lean);   // over a Wickle who keeps still in tall grass
+  sc.rest = pose.rest; sc.sunk = lean.sink * lean.y;   // her dash is over: no speed lines; the pips hang from her tile's foot, not sunk
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX + lean.x, pose.y + PAWN_DY + lean.y);
 }
 
@@ -390,8 +390,8 @@ function prop_draw(port, world, set, sc, k) {
   const ty = Math.floor(world.prop_y[k] / TILE);
   if (!tile_seen(sc, tx, ty)) return;
   const base = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN ? sc.light.trunk : sc.light.prop;
-  const lut = lit(sc, port, tx, ty, base);
-  set_sprite_blit(port, set, world.prop_kind[k], { x: world.prop_x[k], y: world.prop_y[k] }, { lut, cut: null });
+  const ink = clump_ink(sc, port, world.prop_kind[k], lit(sc, port, tx, ty, base));
+  set_sprite_blit(port, set, world.prop_kind[k], { x: world.prop_x[k], y: world.prop_y[k] }, ink);
 }
 
 // The props, the bare bushes and the pawn in the order of their feet. Extra items (the pawn, each bare bush in sight) draw before a prop
