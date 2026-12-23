@@ -40,6 +40,6 @@ export function lostBuild(model, spec) {
   return {
     props: { state: "settings", wide: true, regions: { detail }, focus: { cur: "bring", targets: [{ id: "bring", group: "bring" }] } },
     line: { ok: words.ok, subject: words.title, back: words.back, need: "" },
-    requests: [], top: words.title, nav: { cur: "bring" }, hold: true, holdLifted: true,
+    requests: [], top: spec.strings.title, nav: { cur: "bring" }, hold: true, holdLifted: true,
   };
 }
