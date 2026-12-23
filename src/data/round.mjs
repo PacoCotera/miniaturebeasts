@@ -50,10 +50,10 @@ export const PLACE_DEW = 8;
 export const PLACE_ROOST = 9;
 export const PLACE_OF_PART_PEPLOS = [PLACE_DEW, PLACE_DEW, PLACE_FLOWERS, PLACE_FLOWERS, PLACE_ROOST, PLACE_ROOST, PLACE_ROOST];
 
-// The Azkon's day (rules/sites-azkon.mjs draws her places): a fruit bush at dawn and in the morning (the bush of her first stop, round_bush in
-// rules/round.mjs; in the morning she goes round the bushes near it), a rock outcrop by day, and a sheltered spot under rock from dusk, where
-// she sleeps curled. Where the place lacks one, the next stands in: the bush by the outcrop, the outcrop by the sheltered spot, that by
-// the outcrop, at last a quiet site.
+// The Azkon's day (rules/sites-azkon.mjs draws her places): a fruit bush at dawn and in the morning (the bush of her first stop,
+// round_bush in rules/round.mjs; in the morning she goes round the bushes near it), a rock outcrop by day, and a sheltered spot under rock
+// from dusk, where she sleeps curled. Where the place lacks one, the next stands in: the bush by an outcrop, the outcrop by the sheltered
+// spot, that by an outcrop (another outcrop than her day rock where the place has two: she walks from rock to rock), at last a quiet site.
 export const PLACE_AZKON_FRUIT = 10;
 export const PLACE_AZKON_ROCK = 11;
 export const PLACE_AZKON_SHELTER = 12;
