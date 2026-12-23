@@ -9,7 +9,7 @@
 // Writes only through state/ (game_cr_hab_*, game_cr_face, game_cr_wet, game_cr_visitor_clear, game_note_add, night_sleep_set,
 // night_shake_set, night_calmed_set, her_bed_seen_put, game_count_page, game_seen_lift through rules/seen.mjs). Not here: her ease.
 import {
-  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_DEW, DEW_BIT, BEATS,
+  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, DEW_BIT, BOUNCE_BIT, BEATS,
   SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE, TELL_WARY_PLUS, TELL_WARY_AT,
   TELL_DRIVE_PLUS, TELL_DRIVE_UNDER, TELL_RANGE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE,
   WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, habit_kind, GLOW_DAY_BIT,
@@ -17,7 +17,7 @@ import {
 import {
   SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, ST_IDLE, ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH, MOMENT_ACT_EAT,
 } from '../data/creatures.mjs';
-import { PART_DUSK, PART_NIGHT } from '../data/day.mjs';
+import { PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { SP_PEPLOS, SP_TUIKIS } from '../data/species.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { RAIN_OFF } from '../data/weather.mjs';
@@ -34,6 +34,7 @@ import { weather_off, weather_rain, weather_rain_ends_in } from '../state/weathe
 import { cheb } from './cheb.mjs';
 import { moment_award } from './moment.mjs';
 import { settle_stays } from './settle.mjs';
+import { ease_in_fog } from './ease.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { seen_line_lift } from './seen.mjs';
@@ -198,7 +199,7 @@ function shake_turn(game, lv, i) {
 // turns her to the wary one and brings it a step closer.
 function habit_turn(game, lv, i, beat) {
   const pl = game_here(game);
-  if (pl.cr_sp[i] === SP_PEPLOS && beat === BEATS - 1) flutter_off(game, lv, i);   // the last beat of her dew: she is up and gone
+  if (pl.cr_sp[i] === SP_PEPLOS && pl.cr_hab[i] === HAB_DEW && beat === BEATS - 1) flutter_off(game, lv, i);   // the last beat of her dew: she is up and gone
   // an Untuva's beats move her (rules/creatures.mjs); a Tuikis stays, a Peplos's turn nothing else
   if (habit_kind(pl.cr_sp[i]) === 1) return;
   if (pl.cr_hab[i] === HAB_SLEEP && beat === SLEEP_TURN_BEAT) game_cr_face(game, i, -pl.cr_face[i]);
@@ -211,6 +212,7 @@ export function habit_is_lost(game, i) {
   const pl = game_here(game);
   if (pl.cr_gone[i] !== 0 || habit_ease(game, i) >= 2) return 1;
   if (pl.cr_sp[i] === SP_PEPLOS && weather_rain(game.weather, game.cell % MAP_W)) return 1;   // the air turns to rain
+  if (pl.cr_sp[i] === SP_PEPLOS && pl.cr_hab[i] === HAB_BOUNCE && ease_in_fog() === 1) return 1;   // a fog bank arrives: she settles instead
   return pl.cr_hab[i] === HAB_CALM && habit_kind(pl.cr_sp[i]) === 0 ? calm_lost(game, i) : 0;
 }
 
@@ -327,6 +329,27 @@ export function dew_start(game, lv, i, world) {
   return 1;
 }
 
+// Her habit of bouncing about (HAB_BOUNCE): by day at her flowers (midday and afternoon), once a day, in clear air (no rain, no fog, and she
+// has not settled), the same shape: a tell (she lands, her plume tips), four beats, no Data. Her day's record holds BOUNCE_BIT from when it
+// begins. It is lost to his step as her dew is, and to rain or a fog bank arriving (habit_is_lost): in fog she settles by her own rule.
+function bounce_ready(game, i, world) {
+  const place = game_here(game);
+  const id = place.cr_id[i];
+  const part = day_part(game.spent);
+  if (place.cr_hab[i] !== HAB_NONE || night_has_page(game.night, id) === 0 || (night_sleep_of(game.night, id) & BOUNCE_BIT) !== 0) return 0;
+  if (part !== PART_MIDDAY && part !== PART_AFTERNOON) return 0;
+  return world.raining === 0 && world.fog === 0 && settle_stays(game, i) === 0 ? 1 : 0;
+}
+
+// Her bounce's tell begins (the day's bit is set whether it plays to the end or not). Returns 1 when it began, 0 when it may not.
+export function bounce_start(game, lv, i, world) {
+  if (bounce_ready(game, i, world) === 0) return 0;
+  const id = game_here(game).cr_id[i];
+  night_sleep_set(game.night, id, night_sleep_of(game.night, id) | BOUNCE_BIT);
+  habit_start(game, lv, i, HAB_BOUNCE);
+  return 1;
+}
+
 // Is she on the tile she is bound for in the part `rt` (her dew place in the morning)?
 function dew_at_stand(game, i, rt) {
   const place = game_here(game);
@@ -339,9 +362,10 @@ function dew_at_stand(game, i, rt) {
 export function dew_act(game, lv, i, rt, world) {
   const place = game_here(game);
   if (place.cr_hab[i] === HAB_NONE) {
-    return place.cr_st[i] === ST_IDLE && dew_at_stand(game, i, rt) === 1 ? dew_start(game, lv, i, world) : 0;
+    if (place.cr_st[i] !== ST_IDLE || dew_at_stand(game, i, rt) === 0) return 0;
+    return dew_start(game, lv, i, world) === 1 || bounce_start(game, lv, i, world) === 1 ? 1 : 0;
   }
-  const last = place.cr_hab_n[i] + 1 - place.cr_hab_tell[i] >= BEATS && habit_is_lost(game, i) === 0;
+  const last = place.cr_hab[i] === HAB_DEW && place.cr_hab_n[i] + 1 - place.cr_hab_tell[i] >= BEATS && habit_is_lost(game, i) === 0;
   const has = habit_play(game, lv, i);
   if (last) moment_award(game, i, MOMENT_ACT_EAT);   // her drink of the day
   return has;

@@ -15,7 +15,7 @@ import { CR_MAX, ST_TELLS } from '../data/creatures.mjs';
 import {
   KEEP_MAX, KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART, KEEP_WARN, KEEP_PLATE, KEEP_BEAT, KEEP_RESTING, KEEP_SHOWN, OFFER_NONE,
 } from '../data/ease.mjs';
-import { HAB_NONE, BEATS, habit_kind } from '../data/habit.mjs';
+import { HAB_NONE, HAB_DEW, BEATS, habit_kind } from '../data/habit.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SP_PEPLOS } from '../data/species.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { game_here, game_note_add, game_press_start } from '../state/game.mjs';
@@ -266,7 +266,7 @@ export function keep_offer(game, lv, places, i) {
 
 // Has the Peplos flown on the last beat of her dew: her habit ends one action later, but it is no longer one she plays.
 function peplos_flown(place, i) {
-  return place.cr_sp[i] === SP_PEPLOS && place.cr_hab[i] !== HAB_NONE && place.cr_hab_n[i] - place.cr_hab_tell[i] >= BEATS - 1 ? 1 : 0;
+  return place.cr_sp[i] === SP_PEPLOS && place.cr_hab[i] === HAB_DEW && place.cr_hab_n[i] - place.cr_hab_tell[i] >= BEATS - 1 ? 1 : 0;
 }
 
 // A note is written first when she keeps a routine (an Untuva, a Tuikis or a Peplos: only while her habit plays), is not hiding, the

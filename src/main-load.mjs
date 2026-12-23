@@ -247,6 +247,7 @@ LOAD_TABLE[LOAD_PART_CREATURE_ART] = {
     loaded.art.creature_azkon_eat = made.art.azkon_eat;
     loaded.art.creature_rupar_eat = made.art.rupar_eat;
     loaded.art.creature_rupar_curl = made.art.rupar_curl;
+    loaded.art.creature_peplos_bob = made.art.peplos_bob;
     loaded.art.creature_peplos_settled = made.art.peplos_settled;
     loaded.art.creature_peplos_curl = made.art.peplos_curl;
     loaded.art.creature_peplos_drink = made.art.peplos_drink;

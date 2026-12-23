@@ -7,6 +7,7 @@
 export const WORD_TELL = [
   '', 'she walks a small circle', 'she stops · ears up, her head turns', 'her nose lifts · the rain is thinning',
   'she sniffs the air · time for fruit', '', 'she lifts her tail · the tip warms to gold', 'she flutters down to a leaf',
+  'she lands · her plume tips',
 ];
 export const WORD_BEAT = [
   [],
@@ -17,12 +18,14 @@ export const WORD_BEAT = [
   [],
   ['she lifts her tail', 'the tip warms to gold', 'the stones around her show', 'the light sinks back'],
   ['she bends to the leaf', 'a drop, still round', 'she drinks', 'she is up and gone'],
+  ['a hop, plume and all', 'another, higher', 'she hardly touches the grass', 'she lands, wings up'],
 ];
 
 // The same tells when the one who tells has a name he knows: her name stands before these, in place of "she".
 export const WORD_TELL_NAMED = [
   '', ' walks a small circle', ' stops · ears up, her head turns', '\'s nose lifts · the rain is thinning',
   ' sniffs the air · time for fruit', '', ' lifts her tail · the tip warms to gold', ' flutters down to a leaf',
+  ' lands · her plume tips',
 ];
 
 // The once-only words that end the tell's line and tell him what to do, joined by the card's ' · '.
@@ -38,6 +41,7 @@ export const WORD_NAME_SHAKE = 'shaking dry';
 export const WORD_NAME_TRUNDLE = 'trundling to fruit';   // the Untuva's habit
 export const WORD_NAME_GLOW = 'lighting her tail tip';   // the Tuikis's habit
 export const WORD_NAME_DEW = 'finding dew';   // the Peplos's habit
+export const WORD_NAME_BOUNCE = 'bouncing about';   // the Peplos's second habit
 export const WORD_CARD_JOIN = ' · ';
 export const WORD_CARD_STILL = 'still to learn: ';
 export const WORD_CARD_KNOWN = ' · learned';
@@ -73,17 +77,17 @@ export const WORD_NOTE_NO_ROOM = ' · The satchel is full · the sample stays';
 // By habit code (none, sleep, calm, shake): its name, what its card still asks by want (the sleep card's last is its own line; the
 // calm's and shake's are what a note gave), and the shape of her a note says when it gave nothing.
 // Then the Untuva's two (data/habit.mjs ROW_TRUNDLE, ROW_NAP): her nap has no words yet;
-// then the Tuikis's glow (ROW_GLOW), the Peplos's dew (ROW_DEW).
+// then the Tuikis's glow (ROW_GLOW), the Peplos's dew (ROW_DEW) and bounce (ROW_BOUNCE).
 export const WORD_NAME = [
-  WORD_NOTE_STILL, WORD_NAME_SLEEP, WORD_NAME_CALM, WORD_NAME_SHAKE, WORD_NAME_TRUNDLE, '', WORD_NAME_GLOW, WORD_NAME_DEW,
+  WORD_NOTE_STILL, WORD_NAME_SLEEP, WORD_NAME_CALM, WORD_NAME_SHAKE, WORD_NAME_TRUNDLE, '', WORD_NAME_GLOW, WORD_NAME_DEW, WORD_NAME_BOUNCE,
 ];
-export const WORD_WANT = [[], WORD_WANT_SLEEP, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, [], WORD_NOTE_GAVE, WORD_NOTE_GAVE];
+export const WORD_WANT = [[], WORD_WANT_SLEEP, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, [], WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE];
 // By habit row: where she goes, said as the habit's own place when a note gives it ('' says the plain "where she goes"): the sleep
 // card's own words; the glow's burrow.
 export const WORD_PLACE_SAID = [
-  '', WORD_WANT_SLEEP[2], '', '', '', '', 'at her burrow', '',
+  '', WORD_WANT_SLEEP[2], '', '', '', '', 'at her burrow', '', '',
 ];
 export const WORD_SHAPE = [
   WORD_NOTE_SHAPE_STILL, WORD_NOTE_SHAPE_SLEEP, WORD_NOTE_SHAPE_CALM, WORD_NOTE_SHAPE_SHAKE, WORD_NOTE_SHAPE_TRUNDLE, '',
-  WORD_NOTE_SHAPE_GLOW, WORD_NOTE_SHAPE_DEW,
+  WORD_NOTE_SHAPE_GLOW, WORD_NOTE_SHAPE_DEW, WORD_NOTE_SHAPE_DEW,
 ];
