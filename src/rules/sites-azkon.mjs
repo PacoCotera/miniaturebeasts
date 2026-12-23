@@ -7,9 +7,9 @@
 // stands in for: her morning rock, her day rock and her night rock are different outcrops wherever the place has two or three, the
 // nearer ones to her day rock first, those she can stand on before the rest. Reads the level; writes only `out`.
 import { PLACE_AZKON_FRUIT, PLACE_AZKON_ROCK, PLACE_AZKON_SHELTER, PLACE_DEN } from '../data/round.mjs';
+import { TILE_KEY } from '../data/creatures.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { stands, sites_quiet, sites_outcrop_nth } from './sites-rupar.mjs';
-import { sites_rock } from './sites.mjs';
 
 const FALL_BACK = [
   [PLACE_AZKON_FRUIT, PLACE_AZKON_ROCK, PLACE_AZKON_SHELTER],
@@ -31,54 +31,50 @@ function shelter_nth(level, pick, out) {
 }
 
 const POOL = 3;            // she draws among the nearest this many other outcrops
-const POOL_AT = new Int32Array(POOL);
+const POOL_AT = new Int32Array(POOL);   // the tiles of the pool, y * TILE_KEY + x
+const ROCK_AT = { x: [0], y: [0] };
 
-// How far outcrop site `site` is from site `from` (a step away is cheaper when she can stand on its tile: those come first).
-function rock_far(level, site, from) {
-  const sites = level.cw.sites;
-  const dist = Math.abs(sites.x[site] - sites.x[from]) + Math.abs(sites.y[site] - sites.y[from]);
-  return (stands(level, sites.x[site], sites.y[site]) === 1 ? 0 : 1000) + dist;
+// The tile key of the `nth` outcrop of the place.
+function rock_tile(level, nth) {
+  sites_outcrop_nth(level, nth, ROCK_AT);
+  return ROCK_AT.y[0] * TILE_KEY + ROCK_AT.x[0];
 }
 
-// The `nth` outcrop site of the place (-1 for none); with nth -1 how many there are.
-function rock_nth(level, nth) {
-  const sites = level.cw.sites;
-  let seen = 0;
-  for (let site = 0; site < sites.count; site++) {
-    if (sites_rock(sites.kind[site]) === 0) continue;
-    if (seen++ === nth) return site;
-  }
-  return nth < 0 ? seen : -1;
+// How far outcrop tile `tile` is from tile `from` (those she can stand on come first).
+function rock_far(level, tile, from) {
+  const x = tile % TILE_KEY;
+  const y = (tile / TILE_KEY) | 0;
+  return (stands(level, x, y) === 1 ? 0 : 1000) + Math.abs(x - (from % TILE_KEY)) + Math.abs(y - ((from / TILE_KEY) | 0));
 }
 
-// Is outcrop site `site` already in the pool, the day rock or the morning rock.
-function rock_taken(site, count, day, morning) {
-  for (let k = 0; k < count; k++) if (POOL_AT[k] === site) return 1;
-  return site === day || site === morning ? 1 : 0;
+// Is the outcrop tile already in the pool (the first `count`), her day rock or her morning rock.
+function rock_taken(tile, count, day, morning) {
+  for (let k = 0; k < count; k++) if (POOL_AT[k] === tile) return 1;
+  return tile === day || tile === morning ? 1 : 0;
 }
 
-// The nearest outcrop to `day` that is not taken yet, -1 for none.
-function rock_nearest(level, count, day, morning) {
+// The nearest outcrop tile to `day` that is not taken yet, -1 for none.
+function rock_nearest(level, total, count, day, morning) {
   let best = -1;
-  for (let site = 0; site < level.cw.sites.count; site++) {
-    if (sites_rock(level.cw.sites.kind[site]) === 0 || rock_taken(site, count, day, morning) === 1) continue;
-    if (best < 0 || rock_far(level, site, day) < rock_far(level, best, day)) best = site;
+  for (let nth = 0; nth < total; nth++) {
+    const tile = rock_tile(level, nth);
+    if (rock_taken(tile, count, day, morning) === 0 && (best < 0 || rock_far(level, tile, day) < rock_far(level, best, day))) best = tile;
   }
   return best;
 }
 
-// The outcrop site of the place that stands for `which` of Azkon `id`, -1 for none. Her day rock is her own draw among the outcrops. The
+// The outcrop tile of the place that stands for `which` of Azkon `id`, -1 for none. Her day rock is her own draw among the outcrops. The
 // morning rock (no bush) and the night rock (no shelter) are others: of the nearer ones to her day rock she draws one, and her night
 // rock is not her morning rock where there are three outcrops or more.
 function rock_site(level, id, which, bush) {
-  const total = rock_nth(level, -1);
+  const total = sites_outcrop_nth(level, -1, ROCK_AT);
   if (total === 0) return -1;
-  const day = rock_nth(level, dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, PLACE_AZKON_ROCK), total));
+  const day = rock_tile(level, dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, PLACE_AZKON_ROCK), total));
   if (which === PLACE_AZKON_ROCK || total < 2) return day;
   const morning = which === PLACE_AZKON_SHELTER && bush < 0 && total >= 3 ? rock_site(level, id, PLACE_AZKON_FRUIT, bush) : -1;
   let count = 0;
   while (count < POOL) {
-    POOL_AT[count] = rock_nearest(level, count, day, morning);
+    POOL_AT[count] = rock_nearest(level, total, count, day, morning);
     if (POOL_AT[count] < 0) break;
     count += 1;
   }
@@ -105,10 +101,10 @@ function place_own(level, id, which, bush, out) {
 export function sites_azkon_place(level, id, which, bush, out) {
   for (const own of FALL_BACK[which - PLACE_AZKON_FRUIT]) {
     if (own === PLACE_AZKON_ROCK && which !== own) {
-      const site = rock_site(level, id, which, bush);
-      if (site < 0) continue;
-      out.x[0] = level.cw.sites.x[site];
-      out.y[0] = level.cw.sites.y[site];
+      const tile = rock_site(level, id, which, bush);
+      if (tile < 0) continue;
+      out.x[0] = tile % TILE_KEY;
+      out.y[0] = (tile / TILE_KEY) | 0;
       return own;
     }
     if (place_own(level, id, own, bush, out) === 1) return own;
