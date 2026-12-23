@@ -392,6 +392,7 @@ export function dock_in_new() {
   return {
     dock_n: 0,                    // state: the Station's dock count
     docked: 0,
+    lost: 0,                      // state: 1 while the Station holds this Companion as lost: what it carried is home, even in the middle of a walk
     taken_n: 0,                   // taken: the crates that crossed, by their expedition number and which end of the day
     taken_num: new Uint16Array(BAY),
     taken_trip: new Uint8Array(BAY),

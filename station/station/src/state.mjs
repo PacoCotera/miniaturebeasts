@@ -412,6 +412,7 @@ export const podById = (st, id) => st.tray.find((p) => p.id === id) || null;
 // The carried set lives on the Companion (`sv.carried`); the Station reads it and asks for changes through the request queue `st.carryReqs`.
 // carriedIds is the one accessor: the Companion's carried list (or the old single `with` of a save the Companion has not migrated), as ids of the Station's mibis that are not released.
 export function carriedIds(st, sv) {
+  if (st.lost) return [];   // a Companion held as lost carries nobody: what it carried is home
   const raw = sv && Array.isArray(sv.carried) ? sv.carried : sv && sv.with != null ? [sv.with] : [];
   return raw.filter((id) => { const m = mibiById(st, id); return m && !m.released; });
 }
@@ -433,7 +434,20 @@ export function projectCarried(st, sv) {
 }
 // R4b: the travellers' return. `st.face.carriedSeen` holds the ids the Companion carried when this was last read; each id in it that the carried set no longer holds has come home (the Companion applied its "home" at a dock): it walks in as a fresh arrival,
 // its roomSince = now (the clock must be good), and the ids now carried are written back. Read on every save read while docked (sitting.mjs mergeHome) and at the dock. Returns the ids that came home.
+// The Companion is lost (Settings, Your Companion): the mibis it carried are home at once, and `st.lost` (the time) holds it so, even in the middle of a walk, until the old one docks and
+// has put them home itself (it reads `st.lost` at the dock: rules/dock.mjs take_lost). Returns the ids that came home.
+export function markLost(st, sv, now = Date.now()) {
+  const ids = carriedIds(st, sv);
+  st.lost = now; logEv(st, "Companion lost");
+  return ids;
+}
+// The old Companion docked and its carried list is empty: it knows, and the mark goes.
+function settleLost(st, sv) {
+  const raw = sv && Array.isArray(sv.carried) ? sv.carried : sv && sv.with != null ? [sv.with] : [];
+  if (st.lost && docked(st) && raw.length === 0) delete st.lost;
+}
 export function noteCarried(st, sv, now = Date.now()) {
+  settleLost(st, sv);
   const f = (st.face ??= {}), was = Array.isArray(f.carriedSeen) ? f.carriedSeen : [], held = carriedIds(st, sv), back = was.filter((id) => !held.includes(id));
   for (const id of back) { const m = mibiById(st, id); if (m && !m.released && now >= GOOD_CLOCK) m.roomSince = now; }
   f.carriedSeen = held.slice(); return back;
