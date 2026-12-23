@@ -43,6 +43,20 @@ test('it stands 8 px above the bottom line, and under the goal band when the exp
   assert.equal(rect_now().y > BAR_H + MSG_EDGE, true, 'the goal band takes the room at the top');
 });
 
+test('it keeps clear of the creature the line is about as of him: she low puts it high, she high keeps it low, both: she first', () => {
+  message_show('Low', -1, 0);
+  const low_y = rect_now().y;
+  const high_y = BAR_H + MSG_EDGE;
+  message_show('Her', 200, 0, SCREEN_H - 40);
+  assert.equal(rect_now().y, high_y, 'she stands where the low box would be: it goes high');
+  message_show('Her', SCREEN_H, 0, BAR_H + 10);
+  assert.equal(rect_now().y, low_y, 'he is low, she is under the high place: no place is clear of both, she comes first');
+  message_show('Her', 200, 0, 300);
+  assert.equal(rect_now().y, low_y, 'clear of both: the low place');
+  message_show('Her', 200, 0, -1);
+  assert.equal(rect_now().y, low_y, 'no creature: as before');
+});
+
 test('a long text wraps to three lines at most, and no text takes the box away', () => {
   message_show(Array(60).fill('word').join(' '), -1, 0);
   assert.equal(rect_now().h, 3 * MSG_LINE + 12);

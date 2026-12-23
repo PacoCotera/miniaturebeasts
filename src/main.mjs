@@ -70,7 +70,7 @@ import {
   load_failure, load_why, load_stopped,
 } from './main-load.mjs';
 import { page_boot, page_dock, page_after } from './main-page.mjs';
-import { loaded_new, scene_new, play_new, goal_fill_name, status_make, pawn_right, pawn_foot } from './main-scene.mjs';
+import { loaded_new, scene_new, play_new, goal_fill_name, status_make, pawn_right, pawn_foot, pawn_her } from './main-scene.mjs';
 import { wipe_build, wipe_before, wipe_after, wipe_paint } from './main-wipe.mjs';
 import { wipe_frame } from './ui/wipe.mjs';
 import {
@@ -139,7 +139,7 @@ function world_redraw() {
   if (play.game.phase !== PHASE_PLACE || over === SCREEN_MAP) {
     map_draw(view.pixels, loaded, play.game, map_ask(play.game, fx_map_look(platform_now(), 1 - platform_reduced_motion())));
   } else place_redraw();
-  screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(play, status), boxes_up(over) === 1 || over === SCREEN_MAP ? 0 : 1);
+  screen_show(status, WORD_LAND_NAME[loaded.realm.land[status.cell]], pawn_foot(play, status), boxes_up(over) === 1 || over === SCREEN_MAP ? 0 : 1, pawn_her(play, status));
   if (over === SCREEN_MAP) {
     map_line_show();
     map_card_show(loaded, play.game, map_finding() >= 0 ? way_to_cell(play.game, play.game.her.seen_cell[map_finding()]) : 0);

@@ -296,14 +296,15 @@ function band_show(st, on) {
 
 // The message box (the reference's msgGeom and drawMessage): up to three lines centred in a box 26 px wider than the longest, 20 px a line
 // and 12 over; it stands 8 px above the bottom line, or at the view's top (under the goal band) when the explorer's tile would reach it.
-// text: clean words.
-export function message_show(text, foot, band) {
-  message_lines_show(type_wrap(text, MSG_ROOM, MSG_MAX), foot, band);
+// text: clean words. her: the screen y of the foot of the creature the line is about (her name label included), or -1 for none: the box
+// keeps clear of her as of him, and if it cannot be clear of both she comes first.
+export function message_show(text, foot, band, her = -1) {
+  message_lines_show(type_wrap(text, MSG_ROOM, MSG_MAX), foot, band, null, her);
 }
 
 // The same box for lines already broken (the map's card: one fact a line, whatever its spaces). lines: clean words, MSG_LABELS at
 // most, each within the box's room. icons: for each line the map's pieces (MAPPIECE_* codes) before its words, [] for none; null for none.
-export function message_lines_show(lines, foot, band, icons = null) {
+export function message_lines_show(lines, foot, band, icons = null, her = -1) {
   if (lines.length === 0) {
     screen_hide_message();
     return;
@@ -313,7 +314,7 @@ export function message_lines_show(lines, foot, band, icons = null) {
   for (let i = 0; i < lines.length; i++) room = Math.max(room, type_w(lines[i], 0) + lead(i));
   const width = room + 26;
   const height = lines.length * MSG_LINE + 12;
-  const x = message_box_put(width, height, foot, band);
+  const x = message_box_put(width, height, foot, band, her);
   lv.obj_set_pos(ui.msg_pic, SCREEN_W, 0);
   for (let i = 0; i < MSG_LABELS; i++) {
     lv.label_set_text(ui.msg_line[i], i < lines.length ? lines[i] : '');
@@ -358,12 +359,16 @@ export function message_cassette_show(lines, foot, band, rare) {
 }
 
 // Stands the box at its place, 8 px above the bottom line or at the view's top (under the goal band) when the explorer's tile would reach
-// it, and keeps the rect for what has to clear it. Returns the box's x.
-function message_box_put(width, height, foot, band) {
+// it, and keeps the rect for what has to clear it. Returns the box's x. her: the foot of the creature the line is about, or -1: the low place
+// is kept only if her foot is above it, the high place only if she stands below it; if no place is clear of both, she comes first.
+function message_box_put(width, height, foot, band, her = -1) {
   cassette_card_park(ui.cassette);   // a cassette's card puts its parts again after this
   const low = SCREEN_H - LINE_H - height - MSG_EDGE;
   const x = Math.round((SCREEN_W - width) / 2);
-  const y = foot > low ? BAR_H + MSG_EDGE + (band === 1 ? GOAL_H : 0) : low;
+  const high = BAR_H + MSG_EDGE + (band === 1 ? GOAL_H : 0);
+  const low_free = her <= low;
+  const high_free = her < 0 || her > high + height;
+  const y = foot <= low && low_free ? low : high_free ? high : low;
   lv.obj_set_size(ui.msg_box, width, height);
   lv.obj_set_pos(ui.msg_box, x, y);
   ui.msg_rect.x = x;
@@ -374,9 +379,9 @@ function message_box_put(width, height, foot, band) {
 }
 
 // Says what the status record (rules/status.mjs) holds, in the goal band, the bottom line and the message box. land: the place's word,
-// lower case. foot: the screen y of the foot of the explorer's tile, or a -1 when he is not in a place. goal_on: 0 while a menu or the peek
+// lower case. foot: the screen y of the foot of the explorer's tile, or a -1 when he is not in a place. her: see message_show. goal_on: 0 while a menu or the peek
 // covers the view. (The top bar is ui/daystrip.mjs's.)
-export function screen_show(st, land, foot, goal_on) {
+export function screen_show(st, land, foot, goal_on, her = -1) {
   daystrip_show(st);
   partner_bar_show(st, ui.pt_name);
   title_show(st);
@@ -388,7 +393,7 @@ export function screen_show(st, land, foot, goal_on) {
     message_cassette_show(cassette_card_lines(st).map(type_clean), foot, band, st.cassettes.rare[st.msg_a] === 1);
   }
   else if (piece >= 0) message_sign_show(words, piece, foot, band);
-  else message_show(words, foot, band);
+  else message_show(words, foot, band, her);
 }
 
 // The screen while the peek is held (the reference's view over the place: no goal line, no message, a bottom line with only the
