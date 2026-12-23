@@ -7,13 +7,14 @@
 // partner's calm. The weather's shelter is
 // rules/shelter.mjs, called after the strike and the Call.
 import {
-  NO_FLIGHT, NO_VISITOR, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_DIVE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE, ST_FULL,
+  NO_FLIGHT, NO_VISITOR, ST_HAB, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_DIVE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE,
+  ST_FULL,
   BOLD_CURIOUS, BOLD_NOTICE, ST_QUIET,
   NOTICE_FOG, ALERT_T, WATCH_T, APPROACH_T, APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, SETTLE_STAYS_AT, TILE_KEY,
 } from '../data/creatures.mjs';
 import { EASE_UP, EASE_WATCH, GAIT_WALK, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED } from '../data/ease.mjs';
 import {
-  SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK, SP_SETTLE, SETTLE_NONE, SP_PEPLOS, sp_naps,
+  SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK, SP_SETTLE, SETTLE_NONE, SP_PEPLOS, sp_naps, SPF_SUNS,
 } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_cr_state, game_cr_goes, game_cr_flight, game_cr_calm } from '../state/creature-turn.mjs';
@@ -22,7 +23,7 @@ import { ease_in_fog, ease_cover_at } from './ease.mjs';
 import { cr_step_toward } from './cr-step.mjs';
 import { calm_visit } from './calm.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
-import { habit_lose, dew_act } from './habit.mjs';
+import { habit_lose, dew_act, sun_tick, sun_due, SUN_NOT } from './habit.mjs';
 import { flight_start, flight_act, face_him, unhurried } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';
@@ -79,6 +80,19 @@ export function notice_threat(game, i, world) {
 export function notice_dew(game, level, i, rt, world) {
   if (game_here(game).cr_hab[i] !== HAB_NONE && notice_threat(game, i, world) === 1) habit_lose(game, i);
   return dew_act(game, level, i, rt, world);
+}
+
+// The action of a Rupar's slats to the sun (habit.mjs sun_tick): at midday, lying at her sunning spot in clear air, idle, once a day.
+// While it plays his step, his Call and a strike still reach her: a fright, or rain or fog coming, takes her out of it and it is lost.
+// Returns 1 when her action is taken.
+export function notice_sun(game, level, i, rt, world) {
+  const place = game_here(game);
+  const playing = place.cr_hab[i] !== HAB_NONE ? 1 : 0;
+  if (playing === 1 && (notice_tick(game, level, i, world, rt) === 1 || place.cr_st[i] !== ST_HAB)) {
+    habit_lose(game, i);
+    return 1;
+  }
+  return sun_tick(game, level, i, sun_due(game, level, i, rt, world)) !== SUN_NOT || playing === 1 ? 1 : 0;
 }
 
 // Did a strike land within STRIKE_STARTLE tiles of creature i?
@@ -148,7 +162,9 @@ function react(game, level, i, world) {
   if (state === ST_ALERT) startled_again(game, level, i, world);
   else if (state === ST_FULL && sp_naps(place.cr_sp[i]) === 1) {
     moment_nap_woken(game, i);   // his step wakes a napper: "!", and no pod
-  } else if (ST_QUIET[state] === 1) looks_up(game, i);
+  } else if (ST_QUIET[state] === 1 || (state === ST_HAB && (SP_FLAGS[place.cr_sp[i]] & SPF_SUNS) !== 0)) {
+    looks_up(game, i);   // a sunning Rupar looks up too
+  }
   else if (state === ST_APPROACH && place.cr_bold[i] <= BOLD_CURIOUS) looks_up(game, i);
 }
 

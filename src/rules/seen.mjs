@@ -6,8 +6,9 @@ import { cheb } from './cheb.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { level_walks } from '../state/level.mjs';
 import {
-  PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, WALK_D2_HIGH, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT,
+  PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, WALK_D2_HIGH, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT, T_WATER,
 } from '../data/walk.mjs';
+import { FACE_ROWS } from '../data/round.mjs';
 import { realm_cell_by } from '../state/realm.mjs';
 import { game_seen_lift, game_seen_at, game_set_walked, game_here, game_place } from '../state/game.mjs';
 
@@ -185,10 +186,15 @@ export function seen_next_door(game, lv, x, y) {
   return (game.place[beside].seen[ny] >>> nx) & 1;
 }
 
-// The first row at or under top of column x that is not steep.
-function seen_steep_end(steep, width, height, x, top) {
+// Is tile i rock of a face: steep, or water right under steep rock, which the picture paints as the face's last row.
+function seen_is_face(grid, i) {
+  return grid.steep[i] !== 0 || (grid.tiles[i] === T_WATER && grid.steep[i - grid.width] > 0);
+}
+
+// The first row at or under top of column x that is no face.
+function seen_steep_end(grid, x, top) {
   let end = top;
-  while (end < height && steep[end * width + x] !== 0) end++;
+  while (end < grid.height && seen_is_face(grid, end * grid.width + x)) end++;
   return end;
 }
 
@@ -201,10 +207,25 @@ function seen_walls_fill(game, lv, far) {
     if (steep[i] === 0 || steep[i - width] !== 0 || raised[i - width] !== 1) continue;
     const x = i % width;
     const top = (i / width) | 0;
-    const end = seen_steep_end(steep, width, height, x, top);
+    const end = seen_steep_end(lv.grid, x, top);
     if (end === height) continue;
     const veiled = (seen_is_seen(game, lv, x, top - 1) | seen_is_seen(game, lv, x, end)) ^ 1;
     for (let y = top; y < end; y++) far[(y + EDGE_M) * (width + 2 * EDGE_M) + x + EDGE_M] = veiled;
+  }
+}
+
+// An open way up is part of the wall as the picture draws it: each of its two columns shares the answer of the rock beside it, the lip row
+// above and the ground at the foot, as a face column does (the way in it is no box).
+function seen_gaps_fill(game, lv, far) {
+  const { width } = lv.grid;
+  for (let k = 0; k < lv.gap_n; k++) {
+    const lip = lv.gap_y[k];
+    const foot = lip + FACE_ROWS + 1;
+    if (foot >= lv.grid.height) continue;
+    for (let x = lv.gap_x[k]; x < lv.gap_x[k] + 2; x++) {
+      const veiled = (seen_is_seen(game, lv, x, lip) | seen_is_seen(game, lv, x, foot)) ^ 1;
+      for (let y = lip + 1; y < foot; y++) far[(y + EDGE_M) * (width + 2 * EDGE_M) + x + EDGE_M] = veiled;
+    }
   }
 }
 
@@ -221,21 +242,21 @@ function seen_hole_shut(far, base, from, to) {
   for (let x = first; x < last; x++) far[base + x] = 0;
 }
 
-// The first column at or after x of the row starting at base that is not steep.
-function seen_steep_row_end(steep, base, width, x) {
+// The first column at or after x of the row starting at base that is no face.
+function seen_steep_row_end(grid, base, x) {
   let end = x;
-  while (end < width && steep[base + end] !== 0) end++;
+  while (end < grid.width && seen_is_face(grid, base + end)) end++;
   return end;
 }
 
 // A face is a run of steep tiles along one row; far as in seen_walls_fill.
 function seen_walls_close(lv, far) {
-  const { width, height, steep } = lv.grid;
+  const { width, height } = lv.grid;
   const mw = width + 2 * EDGE_M;
   for (let y = 0; y < height; y++) {
     let x = 0;
     while (x < width) {
-      const end = seen_steep_row_end(steep, y * width, width, x);
+      const end = seen_steep_row_end(lv.grid, y * width, x);
       if (end > x) seen_hole_shut(far, (y + EDGE_M) * mw + EDGE_M, x, end);
       x = end + 1;
     }
@@ -256,6 +277,7 @@ export function seen_far_fill(game, lv, far) {
     }
   }
   seen_walls_fill(game, lv, far);
+  seen_gaps_fill(game, lv, far);
   seen_walls_close(lv, far);
 }
 

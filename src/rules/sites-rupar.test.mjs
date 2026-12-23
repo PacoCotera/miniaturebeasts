@@ -7,14 +7,24 @@ import { sites_bank, sites_rupar_place } from './sites-rupar.mjs';
 import { sites_place } from './sites.mjs';
 import { scene_of, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
-import { ST_EAT, ST_IDLE, SITE_LAND, SITE_OUTCROP } from '../data/creatures.mjs';
+import { ST_EAT, ST_IDLE, ST_HAB, SITE_LAND, SITE_OUTCROP, TILE_KEY } from '../data/creatures.mjs';
 import { FEAT_BUSH, T_ROCK } from '../data/walk.mjs';
 import { PART_FROM, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_NIGHT } from '../data/day.mjs';
 import {
   PLACE_FRUIT, PLACE_SUN, PLACE_DEN, PLACE_BANK, PLACE_STONES, ROUND_MORNING, ROUND_EAT_T, FACE_ROWS, BANK_SITES_MAX,
 } from '../data/round.mjs';
-import { night_round_of } from '../state/night.mjs';
-import { game_set_pos } from '../state/game.mjs';
+import { night_round_of, night_sleep_of, night_sleep_clear, night_met_add } from '../state/night.mjs';
+import { weather_band_set, weather_bank_set } from '../state/weather.mjs';
+import { MAP_W } from '../data/expedition.mjs';
+import { HAB_NONE, HAB_SUN, ROW_SUN, BEATS } from '../data/habit.mjs';
+import { SUN_DAY_BIT } from '../data/sun.mjs';
+import { habit_tell_line, habit_beat_line, habit_note_line } from '../ui/habit-lines.mjs';
+import { note_take } from './note.mjs';
+import { game_set_pos, game_notes_reset } from '../state/game.mjs';
+import { keep_still } from './keep.mjs';
+import { her_foot } from '../main-scene.mjs';
+import { PHASE_PLACE } from '../data/expedition.mjs';
+import { MSG_HAB_BEAT } from '../data/codes.mjs';
 import { fruit_add } from '../state/fruit.mjs';
 import { cheb } from './cheb.mjs';
 import { walk_check } from '../state/edge.mjs';
@@ -29,10 +39,11 @@ const OUTCROP = [20, 3];
 const LIP = 3;          // the lip row of the face; its rock rows are 4 to 6 and its foot row 7
 const FOOT = LIP + FACE_ROWS + 1;
 const ID = 50;
+const NAME = (7 << 8) | 1;   // her name's number: the Rupar's kind and a first name
 
 // A 24 x 14 place, open ground with a wall of face across x 4 to 4 + `face` - 1 (rock rows 4 to 6 under a raised lip row 3 and row 2). The
-// bush, the sunning site and the outcrop come when asked. A Rupar (id 50) stands at (14, 8).
-function day_scene({ bush = 1, sun = 1, face = 8, outcrop = 0 } = {}) {
+// bush, the sunning site and the outcrop come when asked. A Rupar (id 50), named unless `named` is 0, stands at (14, 8).
+function day_scene({ bush = 1, sun = 1, face = 8, outcrop = 0, named = 1 } = {}) {
   const p = place_hand(24, 14);
   p.clear.fill(1);
   for (let x = 0; x < p.width; x++) for (let y = 0; y <= LIP; y++) p.raised[y * p.width + x] = 1;
@@ -53,6 +64,7 @@ function day_scene({ bush = 1, sun = 1, face = 8, outcrop = 0 } = {}) {
   s.g.roster.count = 1;
   s.g.roster.id[0] = ID;
   game_set_pos(s.g, 1, 12);
+  if (named === 1) night_met_add(s.g.night, ID, NAME);
   return { ...s, i: wild(s, { id: ID, sp: 7, x: 14, y: 8 }) };
 }
 
@@ -290,4 +302,137 @@ test('before the way is dug the others stand apart within four tiles of the foot
   const stands = all.map((i) => [s.pl.cr_x[i], s.pl.cr_y[i]]);
   for (const [x, y] of stands) assert.ok(cheb(x, y, 6, FOOT) <= 5, 'near the foot');
   assert.equal(new Set(stands.map(([x, y]) => x + ',' + y)).size, 4, 'each on a tile of her own');
+});
+
+// ---------- her slats to the sun (rules/sun.mjs): midday, at her sunning spot, in clear air, once a day ----------
+
+// Ticks until her habit plays (at most `max` ticks); returns the habit code.
+function until_sun(s, max = 90) {
+  for (let k = 0; k < max && s.pl.cr_hab[s.i] === HAB_NONE; k++) tick(s, 1);
+  return s.pl.cr_hab[s.i];
+}
+
+test('at midday she lies at her sunning spot, tells standing still, plays four beats and is done for the day', () => {
+  const s = day_scene({ face: 0 });
+  s.g.spent = PART_FROM[PART_MIDDAY] + 100;
+  assert.equal(until_sun(s), HAB_SUN);
+  assert.deepEqual([s.pl.cr_x[s.i], s.pl.cr_y[s.i]], SUN, 'at her spot');
+  assert.equal(s.pl.cr_st[s.i], ST_HAB);
+  tick(s, 1);
+  assert.deepEqual([s.pl.cr_x[s.i], s.pl.cr_y[s.i]], SUN, 'still in her tell');
+  tick(s, BEATS + 3);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'played');
+  assert.equal(night_sleep_of(s.g.night, ID) & SUN_DAY_BIT, SUN_DAY_BIT);
+  tick(s, 30);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'once a day');
+  night_sleep_clear(s.g.night);
+  s.g.spent = PART_FROM[PART_MIDDAY] + 100;
+  assert.equal(until_sun(s, 30), HAB_SUN, 'the next day it is due again');
+});
+
+test('none in the morning, none in rain, none in fog, and not where the place has no sunning spot', () => {
+  const morning = day_scene({ face: 0 });
+  morning.g.spent = PART_FROM[PART_MORNING] + 100;
+  assert.equal(until_sun(morning, 60), HAB_NONE);
+  const wet = day_scene({ face: 0 });
+  weather_band_set(wet.g.weather, (wet.g.cell % MAP_W) - 1, 1, 0);
+  wet.g.spent = PART_FROM[PART_MIDDAY] + 100;
+  assert.equal(until_sun(wet, 60), HAB_NONE);
+  const fog = day_scene({ face: 0 });
+  weather_bank_set(fog.g.weather, { x: (fog.g.cell % MAP_W) + 0.5, y: ((fog.g.cell / MAP_W) | 0) + 0.5, dx: 0, dy: 0, at: 0 });
+  fog.g.spent = PART_FROM[PART_MIDDAY] + 100;
+  assert.equal(until_sun(fog, 60), HAB_NONE);
+  const bare = day_scene({ sun: 0, face: 0, outcrop: 1 });
+  bare.g.spent = PART_FROM[PART_MIDDAY] + 100;
+  assert.equal(until_sun(bare, 60), HAB_NONE, 'her midday is at her den there');
+});
+
+test('a strike near her at the third beat sends her off: the habit is lost, and not tried again that day', () => {
+  const s = day_scene({ face: 0 });
+  s.g.spent = PART_FROM[PART_MIDDAY] + 100;
+  until_sun(s);
+  tick(s, 2 + 3);   // her tell and two beats
+  assert.equal(s.pl.cr_hab[s.i], HAB_SUN);
+  s.g.acts += 1;
+  creatures_tick(s.g, s.lv, 0, step_of(0, GAIT_CREEP, { strike: (SUN[1] + 1) * TILE_KEY + SUN[0] }));
+  tick(s, 2);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'lost');
+  assert.notEqual(s.pl.cr_st[s.i], ST_HAB);
+  tick(s, 30);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'no second try that day');
+});
+
+test('an unnamed Rupar neither lies down to the sun nor uses up her day; named, she does', () => {
+  const s = day_scene({ face: 0, named: 0 });
+  s.g.spent = PART_FROM[PART_MIDDAY] + 100;
+  assert.equal(until_sun(s, 60), HAB_NONE, 'no habit unnamed');
+  assert.equal(night_sleep_of(s.g.night, ID) & SUN_DAY_BIT, 0, 'her day is not used up');
+  night_met_add(s.g.night, ID, NAME);
+  assert.equal(until_sun(s, 30), HAB_SUN, 'named, the same day she plays it');
+});
+
+test('a beat names the Rupar it is about, and the box follows her, not the first one playing', () => {
+  const s = day_scene({ face: 0 });
+  const other = ID + 1;
+  s.g.roster.count = 2;
+  s.g.roster.id[1] = other;
+  const j = wild(s, { id: other, sp: 7, x: 10, y: 3 });   // above the first, so she comes first in the list of one playing the row
+  s.pl.cr_hab[j] = HAB_SUN;
+  s.pl.cr_hab[s.i] = HAB_SUN;
+  s.pl.cr_y[s.i] = 7;
+  s.g.phase = PHASE_PLACE;
+  s.g.cam = { x: 0, y: 0 };
+  const beat = (id) => ({ msg_kind: MSG_HAB_BEAT, msg_a: 1 | ((id + 1) << 3), msg_b: ROW_SUN });
+  const lower = her_foot({ game: s.g }, beat(ID));
+  const higher = her_foot({ game: s.g }, beat(other));
+  assert.ok(lower > higher && higher > 0, 'each beat finds its own Rupar: ' + lower + ' and ' + higher);
+  assert.equal(habit_beat_line(beat(ID)), 'she holds them there', 'the id above the beat does not change its words');
+});
+
+test('one Keep still press ends at a beat of her slats in his sight, as it does for the other kinds', () => {
+  const s = day_scene({ face: 0 });
+  s.g.spent = PART_FROM[PART_MIDDAY] + 100;
+  until_sun(s);
+  game_set_pos(s.g, SUN[0] - 4, SUN[1]);
+  tick(s, s.pl.cr_hab_tell[s.i]);
+  note_take(s.g, s.lv, null, s.i);
+  game_notes_reset(s.g);
+  const [from, beats] = [s.g.spent, s.g.beats_made];
+  keep_still(s.g, s.lv, null, s.i);
+  assert.ok(s.g.spent - from <= 3, 'the beat ended the press: ' + (s.g.spent - from));
+  assert.equal(s.g.beats_made, beats + 1, 'one beat was shown');
+});
+
+test('two of a herd who draw the same sunning spot: the second stands on a tile beside it, by her id', () => {
+  const s = day_scene({ face: 0 });
+  const other = ID + 1;
+  s.g.roster.count = 2;
+  s.g.roster.id[1] = other;
+  const j = wild(s, { id: other, sp: 7, x: 10, y: 8 });
+  s.g.spent = PART_FROM[PART_MIDDAY] + 100;
+  for (let k = 0; k < 90; k++) tick(s, 1);
+  const a = [s.pl.cr_x[s.i], s.pl.cr_y[s.i]];
+  const b = [s.pl.cr_x[j], s.pl.cr_y[j]];
+  assert.notDeepEqual(a, b, 'never on one tile');
+  assert.ok(cheb(a[0], a[1], SUN[0], SUN[1]) <= 1 && cheb(b[0], b[1], SUN[0], SUN[1]) <= 1, 'both at the spot');
+  assert.ok(s.pl.cr_hab[j] !== HAB_NONE || night_sleep_of(s.g.night, other) !== 0 || cheb(b[0], b[1], SUN[0], SUN[1]) === 1);
+});
+
+test('her words: the tell and the four beats, the card, a far note says where in the sun, a near note leaves no keepsake', () => {
+  const s = day_scene({ face: 0 });
+  const names = new Uint16Array(256);
+  names[ID] = NAME;
+  s.g.spent = PART_FROM[PART_MIDDAY] + 100;
+  until_sun(s);
+  const plain = habit_tell_line({ msg_a: 0, msg_b: ROW_SUN, names, tell_away: 0 });
+  assert.equal(plain, 'she turns her side to the sun · slats to the sun · learned');
+  const beats = [0, 1, 2, 3].map((k) => habit_beat_line({ msg_a: k, msg_b: ROW_SUN }));
+  assert.deepEqual(beats, ['her slats tip to the light', 'she holds them there', 'she hardly moves', 'her slats settle again']);
+  game_set_pos(s.g, SUN[0] + 8, SUN[1]);   // far
+  const far = note_take(s.g, s.lv, null, s.i);
+  assert.notEqual(far, 0);
+  assert.ok(habit_note_line({ msg_a: ID, msg_b: far, names }).includes(' · in the sun'), habit_note_line({ msg_a: ID, msg_b: far, names }));
+  game_set_pos(s.g, SUN[0] + 1, SUN[1]);   // near
+  note_take(s.g, s.lv, null, s.i);
+  assert.equal(s.g.hold.sample_n, 0, 'no keepsake for this habit');
 });

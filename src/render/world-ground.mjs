@@ -3,6 +3,7 @@
 import { ground_draw } from './ground.mjs';
 import { veil_apply } from './veil.mjs';
 import { wl_new, wl_set } from './weather.mjs';
+import { wayups_draw } from './wayup.mjs';
 import { dither } from './cargo.mjs';
 import { rect } from './blit.mjs';
 import { BAR_H, VIEW_W, VIEW_H } from '../data/walk.mjs';
@@ -24,10 +25,12 @@ export function ground_tint(sc, port) {
   };
 }
 
-// sc as in world_draw (render/world.mjs).
+// The ground is the tiles and decals, then the open ways up (so the veil and the light take them as they take the wall), then the veil.
+// sc is the scene, as in world_draw (render/world.mjs).
 export function world_ground_draw(port, world, set, sc) {
   const tint = ground_tint(sc, port);
   ground_draw(port, world.place, sc.lv, set);
+  wayups_draw(port, sc.lv, sc, weather_light(sc));
   veil_apply(port, world, sc.veil, tint, { at_x: 0, at_y: 0, wl: tint.wl });
 }
 

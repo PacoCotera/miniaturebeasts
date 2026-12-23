@@ -22,6 +22,7 @@ import { soil_of, way_pull } from './dig.mjs';
 import { ember_pick, ember_blit, ember_partner, creature_lut, light_is_night } from './ember.mjs';
 import { ground_draw } from './ground.mjs';
 import { world_ground_draw } from './world-ground.mjs';
+import { wayups_draw } from './wayup.mjs';
 import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
@@ -458,6 +459,7 @@ export function neighbour_draw(port, world, set, sc, next) {
   const light = sc.light;
   const { tx, ty } = next;
   ground_draw(port, world.place, next.lv, set);
+  wayups_draw(port, next.lv, sc, null);
   veil_apply(port, world, sc.veil, { lut: light.ground, dark: light.veil, dots: light.dots }, { at_x: tx, at_y: ty, wl: null });
   light_lamp(port, light, (sc.game.x + APRON - tx) * TILE + (TILE >> 1), (sc.game.y + APRON - ty) * TILE + (TILE >> 1), sc.game);
   for (let rank = 0; rank < world.prop_n; rank++) {

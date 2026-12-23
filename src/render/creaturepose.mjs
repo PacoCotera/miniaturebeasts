@@ -25,11 +25,14 @@ function drink_art(art, kind) {
   return kind === SP_PEPLOS ? art.creature_peplos_drink : art.creature_tuikis_drink;
 }
 
+// The picture of a pose that lies or settles: the Rupar's in the sun, or the Peplos's settled.
+const settled_art = (art, pose) => (pose.slat >= 0 ? art.creature_rupar_slat[pose.slat] : art.creature_peplos_settled[pose.settled]);
+
 // The picture of a pose that is not the step frame: drink (the Tuikis's or the Peplos's at a dew cup), settled (the Peplos), eat,
 // alert, shake, else the frame itself.
 export function pose_or(art, pose, frame, kind) {
   if (pose.drink >= 0) return drink_art(art, kind)[pose.drink];
-  if (pose.settled >= 0) return art.creature_peplos_settled[pose.settled];
+  if (Math.max(pose.settled, pose.slat) >= 0) return settled_art(art, pose);
   if (pose.eat >= 0) return eat_art(art, kind)[pose.eat];
   if (pose.alert >= 0) return art.creature_alert[pose.alert];
   if (pose.flinch >= 0) return art.creature_untuva_flinch[pose.flinch];   // 0 her flinch, 1 her sniff
@@ -94,9 +97,14 @@ export function drink_lean(lv, pl, i, pose) {
   }
   const slot = pl.cr_fid[i];
   if (pose.drink < 0 || slot < 0 || slot >= lv.feat_n || lv.feat_kind[slot] !== FEAT_CUP) return leaned;
-  const dx = Math.sign(lv.feat_x[slot] - pl.cr_x[i]);
-  if (dx !== 0) leaned.x = Math.round(dx * DRINK_LEAN_X[leaned.sink] * pose.lean);
-  else leaned.y += Math.round(Math.sign(lv.feat_y[slot] - pl.cr_y[i]) * WILD_DRINK_LEAN_Y * (1 - leaned.sink) * pose.lean);
+  const dx = lv.feat_x[slot] - pl.cr_x[i];
+  // At her flowers the Peplos's cr_fid is a default or stale slot, not a cup she walked to: she leans only toward a cup beside her, the
+  // Wickle (her frames are drawn from the side) only toward one on the tile east or west of her.
+  const dy = lv.feat_y[slot] - pl.cr_y[i];
+  if ((pl.cr_sp[i] === SP_PEPLOS || pl.cr_sp[i] === SP_WICKLE) && Math.abs(dx) + Math.abs(dy) !== 1) return leaned;
+  if (pl.cr_sp[i] === SP_WICKLE && dy !== 0) return leaned;
+  if (dx !== 0) leaned.x = Math.round(Math.sign(dx) * DRINK_LEAN_X[leaned.sink] * pose.lean);
+  else leaned.y += Math.round(Math.sign(dy) * WILD_DRINK_LEAN_Y * (1 - leaned.sink) * pose.lean);
   return leaned;
 }
 

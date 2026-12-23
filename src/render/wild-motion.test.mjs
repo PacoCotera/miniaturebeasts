@@ -14,7 +14,7 @@ import {
 } from '../data/creatures.mjs';
 import { TILE, APRON, T_TALL } from '../data/walk.mjs';
 import { HAB_SHAKE, HAB_CALM, HAB_SLEEP } from '../data/habit.mjs';
-import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON, SP_WICKLE } from '../data/species.mjs';
+import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON, SP_WICKLE, SP_PEPLOS } from '../data/species.mjs';
 import { strike_ps_set, strike_ps_clear } from '../state/strike.mjs';
 import { WICKLE_SLEEP_DROP, WICKLE_HIDE_DROP } from './foot-walk.mjs';
 import { sunk_height, drink_lean } from './creaturepose.mjs';
@@ -237,4 +237,15 @@ test('a Wickle drawn lower in the grass loses the rows below her soles\' line; a
     assert.equal(drink_lean(lv, pl, i, { drink: 1, lean: 1, x: 0, y: 0 }).x, 16 * side);
     assert.equal(drink_lean(lv, pl, i, { drink: 1, lean: 0, x: 0, y: 0 }).x, 0 * side);
   }
+});
+
+test('a Peplos leans only toward a dew cup on the tile beside her, not one a corner away or far off', () => {
+  const { i, pl } = one(SP_PEPLOS, ST_EAT);
+  pl.cr_fid[i] = 0;
+  const pose = { drink: 1, lean: 1, x: 0, y: 0 };
+  const lv = (x, y) => ({ feat_n: 1, feat_kind: [FEAT_CUP], feat_x: [x], feat_y: [y], cw: null });
+  assert.equal(drink_lean(lv(5, 4), pl, i, pose).x, 20);
+  assert.equal(drink_lean(lv(3, 4), pl, i, pose).x, -20);
+  assert.equal(drink_lean(lv(5, 3), pl, i, pose).x, 0);
+  assert.equal(drink_lean(lv(9, 4), pl, i, pose).x, 0);
 });

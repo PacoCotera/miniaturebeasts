@@ -12,10 +12,10 @@ import {
   HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_DEW, DEW_BIT, BEATS,
   SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE, TELL_WARY_PLUS, TELL_WARY_AT,
   TELL_DRIVE_PLUS, TELL_DRIVE_UNDER, TELL_RANGE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE,
-  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, habit_kind, GLOW_DAY_BIT,
+  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, habit_kind, GLOW_DAY_BIT, ROW_SUN, HAB_SUN,
 } from '../data/habit.mjs';
 import {
-  SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, ST_IDLE, ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH, MOMENT_ACT_EAT,
+  SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, ST_IDLE, ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH, MOMENT_ACT_EAT, RT_MIDDAY,
 } from '../data/creatures.mjs';
 import { PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { SP_PEPLOS, SP_TUIKIS } from '../data/species.mjs';
@@ -27,13 +27,17 @@ import { game_here, game_note_add, game_count_page, game_emit } from '../state/g
 import { game_note_drop } from '../state/note-say.mjs';
 import { her_bed_seen_put } from '../state/her.mjs';
 import {
-  night_sleep_set, night_sleep_of, night_shake_set, night_calmed_set, night_rec, day_part, night_has_page, night_fed_of, dew_lies,
+  night_sleep_set, night_sleep_of, night_shake_set, night_calmed_set, night_rec, day_part, night_has_page, night_is_named, night_fed_of,
+  dew_lies,
 } from '../state/night.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
-import { weather_off, weather_rain, weather_rain_ends_in } from '../state/weather.mjs';
+import { weather_off, weather_rain, weather_rain_ends_in, weather_in_bank } from '../state/weather.mjs';
+import { SUN_DAY_BIT } from '../data/sun.mjs';
 import { cheb } from './cheb.mjs';
 import { moment_award } from './moment.mjs';
 import { settle_stays } from './settle.mjs';
+import { stand_loika_out } from './stand.mjs';
+import { sites_rupar_sun_own } from './sites-rupar.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { seen_line_lift } from './seen.mjs';
@@ -167,7 +171,7 @@ function habit_end(game, i, state) {
   const pl = game_here(game);
   game_told_put(game, pl.cr_id[i], 0);
   if (habit_kind(pl.cr_sp[i]) === 1) {
-    // her day's record (night.sleep) is the stops she trundled for, her glow or her dew, set when each began (trundle, glow, dew_start)
+    // her day's record (night.sleep) is the stops, glow, dew or slats she began: set by trundle, glow_day_mark, dew_start, sun_tick
   } else if (pl.cr_hab[i] === HAB_SHAKE) {
     night_shake_set(game.night, pl.cr_id[i], state);
     game_cr_wet(game, i, 0);
@@ -199,18 +203,26 @@ function shake_turn(game, lv, i) {
 function habit_turn(game, lv, i, beat) {
   const pl = game_here(game);
   if (pl.cr_sp[i] === SP_PEPLOS && beat === BEATS - 1) flutter_off(game, lv, i);   // the last beat of her dew: she is up and gone
-  // an Untuva's beats move her (rules/creatures.mjs); a Tuikis stays, a Peplos's turn nothing else
+  // an Untuva's beats move her (rules/creatures.mjs); a Tuikis and a Rupar stay, a Peplos's turn nothing else
   if (habit_kind(pl.cr_sp[i]) === 1) return;
   if (pl.cr_hab[i] === HAB_SLEEP && beat === SLEEP_TURN_BEAT) game_cr_face(game, i, -pl.cr_face[i]);
   if (pl.cr_hab[i] === HAB_SHAKE && beat === SHAKE_TURN_BEAT) shake_turn(game, lv, i);
   if (pl.cr_hab[i] === HAB_CALM) calm_beat(game, lv, i, beat);
 }
 
-// Is the habit that plays lost: she is gone, her ease is 2 or more, or (the calm habit) the one she is calming is startled or gone.
-export function habit_is_lost(game, i) {
+// Clear air is weather only: no rain and no fog; a cave has neither.
+export function habit_air_clear(game, lv) {
+  if (lv.ground === GROUND_CAVE) return 1;
+  return !weather_rain(game.weather, game.cell % MAP_W) && !weather_in_bank(game.weather, game.acts, game.cell) ? 1 : 0;
+}
+
+// Is the habit that plays lost: she is gone, her ease is 2 or more, (the calm habit) the one she is calming is startled or gone, or the air
+// turns (a Peplos's dew: rain; a Rupar's slats: rain or fog).
+export function habit_is_lost(game, lv, i) {
   const pl = game_here(game);
   if (pl.cr_gone[i] !== 0 || habit_ease(game, i) >= 2) return 1;
-  if (pl.cr_sp[i] === SP_PEPLOS && weather_rain(game.weather, game.cell % MAP_W)) return 1;   // the air turns to rain
+  if (pl.cr_sp[i] === SP_PEPLOS && weather_rain(game.weather, game.cell % MAP_W)) return 1;
+  if (habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_SUN) return habit_air_clear(game, lv) === 1 ? 0 : 1;
   return pl.cr_hab[i] === HAB_CALM && habit_kind(pl.cr_sp[i]) === 0 ? calm_lost(game, i) : 0;
 }
 
@@ -226,7 +238,7 @@ export function habit_lose(game, i) {
 // Returns 1 while the habit has her action.
 export function habit_play(game, lv, i) {
   const pl = game_here(game);
-  if (habit_is_lost(game, i) === 1) {
+  if (habit_is_lost(game, lv, i) === 1) {
     habit_lose(game, i);
     return 0;
   }
@@ -243,7 +255,8 @@ export function habit_play(game, lv, i) {
     const row = habit_row(pl.cr_sp[i], pl.cr_hab[i]);
     if (habit_kind(pl.cr_sp[i]) === 1) game.beats_made += 1;
     game_note_drop(game, MSG_HAB_BEAT);   // one press can play two beats: the newer line is the one the box shows
-    game_note_add(game, { kind: MSG_HAB_BEAT, first: Math.min(BEATS - 1, beats), second: row, pri: PRI_BEAT, age: 0 });
+    const first = Math.min(BEATS - 1, beats) | ((pl.cr_id[i] + 1) << TELL_WHO_SHIFT);   // the beat and who it is about, as the tell's
+    game_note_add(game, { kind: MSG_HAB_BEAT, first, second: row, pri: PRI_BEAT, age: 0 });
   }
   return 1;
 }
@@ -341,8 +354,55 @@ export function dew_act(game, lv, i, rt, world) {
   if (place.cr_hab[i] === HAB_NONE) {
     return place.cr_st[i] === ST_IDLE && dew_at_stand(game, i, rt) === 1 ? dew_start(game, lv, i, world) : 0;
   }
-  const last = place.cr_hab_n[i] + 1 - place.cr_hab_tell[i] >= BEATS && habit_is_lost(game, i) === 0;
+  const last = place.cr_hab_n[i] + 1 - place.cr_hab_tell[i] >= BEATS && habit_is_lost(game, lv, i) === 0;
   const has = habit_play(game, lv, i);
   if (last) moment_award(game, i, MOMENT_ACT_EAT);   // her drink of the day
   return has;
+}
+
+// A Rupar's slats to the sun (data/habit.mjs HAB_SUN): once a day at midday, lying at her sunning spot in clear air, she turns her side to
+// the sun (the tell), tips her slats to the light, holds them there, hardly moves, and lets them settle. Its bit of her day's record
+// (night.sleep) is set when it begins, whether it plays to the end or not: a fright or the air turning loses it for the day.
+// The pictures are render/wild-motion.mjs's, drawn from her state.
+export const SUN_NOT = -2;    // her habit has not this action
+
+// One action of a Rupar's habit. `due` is 1 when it may start now (she is idle, lying at her sunning spot at midday in clear air). Returns
+// SUN_NOT when she has no habit to play, else 1 while it starts, she tells or a beat plays.
+export function sun_tick(game, level, i, due) {
+  const place = game_here(game);
+  if (place.cr_hab[i] === HAB_NONE) {
+    const id = place.cr_id[i];
+    const record = night_sleep_of(game.night, id);
+    if (due === 0 || (record & SUN_DAY_BIT) !== 0) return SUN_NOT;
+    night_sleep_set(game.night, id, record | SUN_DAY_BIT);
+    habit_start(game, level, i, HAB_SUN);
+    return 1;
+  }
+  return habit_play(game, level, i) === 0 ? SUN_NOT : 1;
+}
+
+// Does another stand on the tile a Rupar is bound for at midday, her sunning spot (two of a herd drew the same one): she draws again, and
+// the tile beside it is hers by her id (rules/round.mjs).
+export function sun_spot_taken(game, i) {
+  const place = game_here(game);
+  const target = place.cr_go_tile[i];
+  if (habit_row(place.cr_sp[i], HAB_SUN) !== ROW_SUN || place.cr_go_part[i] !== RT_MIDDAY || target < 0) return 0;
+  const x = target % TILE_KEY;
+  const y = (target / TILE_KEY) | 0;
+  return (x !== place.cr_x[i] || y !== place.cr_y[i]) && stand_loika_out(game, x, y) === 1 ? 1 : 0;
+}
+
+// Is she on the tile she is bound for (her sunning spot at midday)?
+function sun_at(place, i) {
+  const target = place.cr_go_tile[i];
+  const there = target >= 0 && place.cr_go_part[i] === RT_MIDDAY && place.cr_x[i] === target % TILE_KEY;
+  return there && place.cr_y[i] === ((target / TILE_KEY) | 0);
+}
+
+// Is a Rupar's slats to the sun due now (rt is the part of day): at her sunning spot, idle and not hiding, at midday, in clear air.
+export function sun_due(game, level, i, rt, world) {
+  const place = game_here(game);
+  const idle = place.cr_st[i] === ST_IDLE && place.cr_hide[i] === 0;
+  return rt === RT_MIDDAY && idle && sun_at(place, i) && world.raining === 0 && habit_air_clear(game, level) === 1
+    && sites_rupar_sun_own(level) === 1 && night_is_named(game.night, place.cr_id[i]) === 1 ? 1 : 0;
 }

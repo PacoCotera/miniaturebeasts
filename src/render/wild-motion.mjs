@@ -3,7 +3,7 @@
 // beat, shaking (the shake, a full belly, the glow, a habit's shake) she jiggles a pixel left and right, and in the others (alert, huddle,
 // flee, eat, a Tuikis settled) she stands still. Her picture is her idle in all of these but those the art desk painted (see wild_acts).
 import {
-  ST_IDLE, ST_FLEE, ST_FULL, ST_GLOW, ST_APPROACH, ST_HAB, ST_SHELTER, ST_SEEK, ST_CURL, ST_WATCH, ST_HUDDLE, ST_EAT, ST_ALERT,
+  RT_MIDDAY, ST_IDLE, ST_FLEE, ST_FULL, ST_GLOW, ST_APPROACH, ST_HAB, ST_SHELTER, ST_SEEK, ST_CURL, ST_WATCH, ST_HUDDLE, ST_EAT, ST_ALERT,
   CREATURE_SHAKE_FRAMES, TILE_KEY, STRIKE_STARTLE,
   CREATURE_EAT_FRAMES, CREATURE_EAT_HEAD_DOWN, CREATURE_DRINK_LOW, CREATURE_DRINK_UP, CREATURE_FLEE_FRAMES, CREATURE_WALK_FRAMES, CREATURE_IDLE_FRAMES,
 } from '../data/creatures.mjs';
@@ -17,8 +17,11 @@ import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code, LEAN_AZKON, LEAN_TULIKO } f
 import { game_here } from '../state/game.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
 import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
-import { HAB_NONE, HAB_CALM, HAB_SHAKE, BEATS } from '../data/habit.mjs';
-import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
+import { HAB_NONE, HAB_CALM, HAB_SHAKE, BEATS, ROW_SUN, habit_row } from '../data/habit.mjs';
+import { SUN_SLAT } from '../data/sun.mjs';
+import {
+  SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO, SP_FLAGS, SPF_SUNS,
+} from '../data/species.mjs';
 import { slide_ms, FOOT_WALKS, WICKLE_GRASS_DROP, WICKLE_HIDE_DROP, WICKLE_SLEEP_DROP } from './foot-walk.mjs';
 
 export const MOTION_STILL = 0;
@@ -117,6 +120,7 @@ const FLEE_STEP = 64;
 export const act_beat = (pose) => {
   const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink, pose.flee, pose.settled);
   if (pose.sniff >= 0) return 8 * FLEE_STEP + pose.sniff;
+  if (pose.slat >= 0) return 9 * FLEE_STEP + pose.slat;
   if (pose.flinch >= 0) return 5 * FLEE_STEP;
   if (pose.planted >= 0) return 6 * FLEE_STEP + pose.planted;
   if (pose.dig >= 0) return 7 * FLEE_STEP + pose.dig;
@@ -370,6 +374,28 @@ function planted_pose(pose, pl, i, now) {
   if (pose.planted >= 0) pose.dx = 0;
 }
 
+// Is she on the tile she is bound for at midday, her sunning spot?
+function at_sun_spot(pl, i) {
+  const target = pl.cr_go_tile[i];
+  const there = target >= 0 && pl.cr_go_part[i] === RT_MIDDAY && pl.cr_x[i] === target % TILE_KEY;
+  return there && pl.cr_y[i] === ((target / TILE_KEY) | 0);
+}
+
+// A Rupar lies flat in the sun at midday (SPF_SUNS): at her sunning spot, still, she lies in her first slat picture; while her habit
+// plays her tell and her first and last beats show it and her second and third show the second, her slats held. Returns 1 when she lies.
+function slat_pose(pose, game, i) {
+  const pl = game_here(game);
+  if ((SP_FLAGS[pl.cr_sp[i]] & SPF_SUNS) === 0 || pose.step >= 0 || pl.cr_hide[i] !== 0) return 0;
+  const playing = habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_SUN;
+  if (!playing && (!at_sun_spot(pl, i) || pl.cr_st[i] !== ST_IDLE)) return 0;
+  const beat = playing ? pl.cr_hab_n[i] - pl.cr_hab_tell[i] : -1;
+  pose.slat = SUN_SLAT[Math.max(0, Math.min(beat, SUN_SLAT.length - 1))];
+  pose.idle = 0;
+  pose.dx = 0;
+  pose.dy = 0;
+  return 1;
+}
+
 // An Untuva's own pose: her flinch, else her sniff. Returns 1 when she is in one.
 function untuva_pose(pose, sp, now) {
   return flinches(pose, sp, now) === 1 || sniffs(pose, sp, now) === 1 ? 1 : 0;
@@ -414,6 +440,11 @@ function peplos_acts(pose, pl, i, now) {
   pose.dx = 0;
 }
 
+// The pose of a kind whose habit is its own (an Untuva's, a Rupar's lying in the sun): 1 when it is drawn.
+function own_pose(pose, game, i, now) {
+  return untuva_pose(pose, game_here(game).cr_sp[i], now) === 1 || slat_pose(pose, game, i) === 1 ? 1 : 0;
+}
+
 // She drinks in her own frames, but not while she flutters off at the last beat of her dew.
 const drinks_now = (pose, pl, i) => drinking_of(pl, i) && !(pose.step >= 0 && dew_beat(pl, i) >= BEATS - 1);
 
@@ -432,11 +463,12 @@ export function wild_acts(pose, game, i, since, now) {
   pose.rest = 0;
   pose.flinch = -1;
   pose.sniff = -1;
+  pose.slat = -1;
   pose.planted = -1;
   pose.dig = dig_frame(game, i, pose.motion, now);
   const sp = pl.cr_sp[i];
   if (pose.game !== 1 || !WILD_ACT_SPECIES.includes(sp)) return;
-  if (untuva_pose(pose, sp, now) === 1) return;
+  if (own_pose(pose, game, i, now) === 1) return;
   if (drinks_now(pose, pl, i)) drink_frame(pose, pose.eat_at, now);
   else if (sp === SP_PEPLOS) peplos_acts(pose, pl, i, now);   // she drinks and settles; she eats nothing, and flees by flutter (below)
   else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now, eating_of(pl, game, i));
