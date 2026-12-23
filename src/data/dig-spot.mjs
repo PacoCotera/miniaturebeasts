@@ -1,4 +1,4 @@
-// A named Tuikis's gap among the stones (rules/stand.mjs dig_spots_make): where she digs, and the numbers
+// A named Tuikis's gap among the stones (rules/sites-rupar.mjs dig_spots_make): where she digs, and the numbers
 // of her dig's showing (render/tuikis-dig.mjs). Plain numbers only, so each line has a C twin.
 
 // The most gaps a place holds: one for each named Tuikis of the place that keeps stones, the first four of the creature list.

@@ -1,4 +1,4 @@
-// What a named Tuikis's dig shows (the page's clock) and the rocks of her gap (rules/stand.mjs dig_spots_make). Five shows, each at
+// What a named Tuikis's dig shows (the page's clock) and the rocks of her gap (rules/sites-rupar.mjs dig_spots_make). Five shows, each at
 // least its time (data/dig-spot.mjs DIG_SHOW_MS), in this order: her idle with her rocks (her tell), her eat frame 1 over the first
 // grit, her eat frame 2 over the second grit, her head in (the rocks, the third grit, her head-in picture, the rocks' front), and the
 // same, held longest. The rules' beat says how far the show may go: it never runs ahead of them and never waits for them to end its
@@ -63,6 +63,15 @@ export function tdig_pose(pose, fx, game, i, now) {
 // The eat frame (index) her show lays her pictures on, -1 when her show has none of it (her idle, or her head in).
 export function tdig_eat(show) {
   return show === 1 || show === 2 ? TUIKIS_DIG_EAT[show - 1] : -1;
+}
+
+// Her eat frame of the show on the pose, the grit under it: 1 when her show has one (she stays where she dug), else 0.
+export function tdig_eat_pose(pose) {
+  const eat = tdig_eat(pose.tdig);
+  if (eat < 0) return 0;
+  pose.eat = eat;
+  pose.dx = 0;
+  return 1;
 }
 
 // 1 when her head is in (the last two shows).

@@ -1,19 +1,15 @@
 // What stands on a tile: the one query. A set piece (a bush), a wild Loika, the explorer, a pod, a slab and what a slab left each answer
 // for a tile here, and the rules that ask (a Loika's step, a haunt's stand tile, a pod's free tile, a slab's push, the explorer's step)
 // keep the bits they care about. Whether the ground itself is stood on is stand_ground, a free tile beside one is free_around. Reads state/
-// and the level record, writes nothing but the level's gaps (dig_spots_make, at the end).
+// and the level record, writes nothing.
 import { game_here } from '../state/game.mjs';
 import { slab_x_now, slab_y_now, podw_shown_at } from '../state/hold.mjs';
 import { fruit_at } from '../state/fruit.mjs';
 import { tuft_at } from '../state/pieces.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { level_feat_at, level_walks, level_piece_at, level_kind } from '../state/level.mjs';
-import { FEAT_SLAB, GROUND_ROCK } from '../data/hold.mjs';
-import { ID_MAX } from '../data/night.mjs';
-import { HAB_DIG, ROW_DIG, habit_row } from '../data/habit.mjs';
-import { PLACE_STONES } from '../data/round.mjs';
-import { GAP_MAX, GAP_DRAW_KEY } from '../data/dig-spot.mjs';
-import { sites_no_stand, sites_rim_refuses, sites_walkable, stones_site, stones_side } from './sites.mjs';
+import { FEAT_SLAB } from '../data/hold.mjs';
+import { sites_no_stand, sites_rim_refuses, sites_walkable } from './sites.mjs';
 
 export const STAND_PIECE = 1;       // a bush
 export const STAND_LOIKA = 2;       // a wild Loika, hiding or not, other than `self`
@@ -129,86 +125,15 @@ export function free_around(game, lv, x, y) {
   return -1;
 }
 
-// ---------- a Tuikis's gap among the stones (data/dig-spot.mjs; her dig is rules/glow.mjs dig_start) ----------
-// In a place of rock ground, where her stones stand (rules/sites.mjs stones_site), one spot of the ground nearest them, and a tile
-// beside it that she faces, where two rocks stand. The spot, the side and the rocks are drawn from the realm's seed, her id and the
-// place; nothing is saved. The rocks stand from the moment the place is seen, named or not (she is named at first sight, after the
-// turn), and after her dig; the tile they stand on is rock underfoot (the level's gaps: level_walks says no). A gap is made only
-// where the ground is rock, her spot and the tile she faces are plain ground inside the place's ring (no bush, no stone or cup), and
-// the tile she faces is no way through (a passage of one tile that the rocks would shut).
-// The gaps are the level's short list dgap_who (her place in the creature list), dgap_x, dgap_y, dgap_face (state/level.mjs level_dgap_of).
-const SPOT_RING = 3;   // the spot is the nearest plain ground to her stones within this many tiles
-
-// Is (x, y) plain ground a gap may use: inside the place's ring, reached from the ways in, ground a creature may be on, with no
-// bush, stone or cup on it.
-function gap_plain(lv, x, y) {
+// Is (x, y) plain ground: inside the place's ring, reached from the ways in, ground that is stood on, with no bush, stone or cup on it.
+export function stand_bare(lv, x, y) {
   const grid = lv.grid;
   if (x < 1 || y < 1 || x >= grid.width - 1 || y >= grid.height - 1) return 0;
   if (!grid.reach[y * grid.width + x] || !stand_ground(lv, x, y)) return 0;
   return level_feat_at(lv, x, y) < 0 && level_piece_at(lv, x, y, 1) < 0 ? 1 : 0;
 }
 
-// Her spot: the plain tile nearest her stones (the tile itself, then the rings round it, each from the top left), as its place
-// in the grid, or -1 for no tile at all.
-function gap_spot(lv, sx, sy) {
-  for (let ring = 0; ring <= SPOT_RING; ring++) {
-    for (let dy = -ring; dy <= ring; dy++) {
-      for (let dx = -ring; dx <= ring; dx++) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) !== ring || gap_plain(lv, sx + dx, sy + dy) === 0) continue;
-        return (sy + dy) * lv.grid.width + sx + dx;
-      }
-    }
-  }
-  return -1;
-}
-
-// May the rocks stand on the tile beside (x, y) toward `face` (1 east, -1 west): plain ground, and not a passage of one tile (the ground
-// above and below it walls, with ground beyond).
-function gap_fits(lv, x, y, face) {
-  const fx = x + face;
-  if (gap_plain(lv, fx, y) === 0) return 0;
-  const width = lv.grid.width;
-  const shut = level_walks(lv, (y - 1) * width + fx) === 0 && level_walks(lv, (y + 1) * width + fx) === 0;
-  return shut && level_walks(lv, y * width + fx + face) === 1 ? 0 : 1;
-}
-
-// The side she faces: her own draw's, else the other when that tile does not fit; 0 when neither does.
-function gap_side(lv, id, x, y) {
-  const first = stones_side(lv, id, GAP_DRAW_KEY);
-  if (gap_fits(lv, x, y, first) === 1) return first;
-  return gap_fits(lv, x, y, -first) === 1 ? -first : 0;
-}
-
-// Does a gap of an earlier creature of the list have this spot already (a second Tuikis with the same stones has none).
-function gap_held(lv, x, y) {
-  for (let k = 0; k < lv.dgap_n; k++) if (lv.dgap_x[k] === x && lv.dgap_y[k] === y) return 1;
-  return 0;
-}
-
-// The gap of creature i into the level when she keeps one: a Tuikis whose stones are in the place (her dig asks that she be named).
-function gap_make(game, lv, i) {
-  const place = game_here(game);
-  const id = place.cr_id[i];
-  if (habit_row(place.cr_sp[i], HAB_DIG) !== ROW_DIG || id >= ID_MAX) return;   // a Tuikis
-  const stones = stones_site(lv, id, PLACE_STONES, 0);
-  const at = stones < 0 ? -1 : gap_spot(lv, lv.cw.sites.x[stones], lv.cw.sites.y[stones]);
-  const x = at % lv.grid.width, y = (at / lv.grid.width) | 0;
-  if (at < 0 || gap_held(lv, x, y) === 1) return;
-  const face = gap_side(lv, id, x, y);
-  if (face === 0) return;
-  const k = lv.dgap_n;
-  lv.dgap_who[k] = i;
-  lv.dgap_x[k] = x;
-  lv.dgap_y[k] = y;
-  lv.dgap_face[k] = face;
-  lv.dgap_n = k + 1;
-}
-
-// The gaps of the place's Tuikis, made again: the lists and the tiles of the rocks. Called each action and when she arrives. None
-// on any ground but rock (a cave and a meadow have none).
-export function dig_spots_make(game, lv) {
-  lv.dgap_n = 0;
-  if (lv.ground !== GROUND_ROCK || !lv.cw) return;
-  const place = game_here(game);
-  for (let i = 0; i < place.cr_n && lv.dgap_n < GAP_MAX; i++) gap_make(game, lv, i);
+// Can tile (x, y) be walked on (the level's own answer: a gap's rocks and the like say no).
+export function stand_walks(lv, x, y) {
+  return level_walks(lv, y * lv.grid.width + x);
 }

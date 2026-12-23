@@ -39,9 +39,8 @@ function glow_due(game, level, i, rt, ready) {
 }
 
 // Her dig (the page of her second habit, data/habit.mjs HAB_DIG): once a day, at midday or in the afternoon (DIG_PART of
-// `ready`), not in rain, a
-// named Tuikis that stands at her stones and within a tile of her spot (rules/stand.mjs dig_spots_make: the level's gap of her place in the
-// list) steps onto it, turns to her rocks and tells. Not in a cave, not on any ground but rock, not while she settles. Its bit of her day's
+// `ready`), not in rain, a named Tuikis that stands at her stones and within a tile of her spot (rules/sites-rupar.mjs dig_spots_make: the
+// level's gap of her place in the list) steps onto it, turns to her rocks and tells. Not in a cave, not on any ground but rock, not while she settles. Its bit of her day's
 // record is set as it begins (rules/habit.mjs habit_start).
 function dig_free(game, i, ready) {
   const place = game_here(game);

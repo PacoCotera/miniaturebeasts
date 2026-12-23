@@ -9,15 +9,14 @@
 // Writes only through state/ (game_cr_hab_*, game_cr_face, game_cr_wet, game_cr_visitor_clear, game_note_add, night_sleep_set,
 // night_shake_set, night_calmed_set, her_bed_seen_put, game_count_page, game_seen_lift through rules/seen.mjs). Not here: her ease.
 import {
-  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, DEW_BIT, BOUNCE_BIT, BEATS,
-  SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE, TELL_WARY_PLUS, TELL_WARY_AT,
-  TELL_DRIVE_PLUS, TELL_DRIVE_UNDER, TELL_RANGE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE, WANT_COAT, WANT_FACE, WANT_PLACE,
-  WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, habit_kind, GLOW_DAY_BIT, DIG_DAY_BIT, HAB_DIG, ROW_SUN, ROW_GAZE, HAB_SUN,
-  HAB_GAZE, GAZE_DAY_BIT, GAZE_BROKEN_BIT, GAZE_NEAR, GLOW_IDLE, GLOW_DUSK, GLOW_NAMED, GLOW_DONE, DIG_PART, DIG_DONE,
+  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, DEW_BIT, BOUNCE_BIT, BEATS, SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE,
+  TELL_WARY_PLUS, TELL_WARY_AT, TELL_DRIVE_PLUS, TELL_DRIVE_UNDER, TELL_RANGE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE,
+  WANT_COAT, WANT_FACE, WANT_PLACE, WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, habit_kind, GLOW_DAY_BIT, ROW_SUN,
+  ROW_GAZE, HAB_SUN, HAB_GAZE, GAZE_DAY_BIT, GAZE_BROKEN_BIT, GAZE_NEAR, DIG_DAY_BIT, HAB_DIG, GLOW_IDLE, GLOW_DUSK, GLOW_NAMED, GLOW_DONE,
+  DIG_PART, DIG_DONE,
 } from '../data/habit.mjs';
 import {
-  SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, ST_IDLE, ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH, MOMENT_ACT_EAT, RT_MIDDAY,
-  RT_AFTERNOON, RT_DUSK, RT_DUSK2,
+  SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, ST_IDLE, ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH, MOMENT_ACT_EAT, RT_MIDDAY, RT_DUSK,
 } from '../data/creatures.mjs';
 import { PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { SP_PEPLOS, SP_TUIKIS } from '../data/species.mjs';
@@ -280,16 +279,6 @@ export function habit_free(game, i) {
   const pl = game_here(game);
   for (let j = 0; j < pl.cr_n; j++) if (j !== i && pl.cr_hab[j] !== HAB_NONE) return 0;
   return 1;
-}
-
-// What is so of creature i for her habits of her own: the ready bits of rules/glow.mjs (idle, part of day, habits begun, named).
-export function habit_ready(game, i, rt) {
-  const place = game_here(game);
-  const id = place.cr_id[i];
-  const day = night_sleep_of(game.night, id);
-  const done = ((day & GLOW_DAY_BIT) !== 0 ? GLOW_DONE : 0) | ((day & DIG_DAY_BIT) !== 0 ? DIG_DONE : 0);
-  const part = (rt === RT_DUSK || rt === RT_DUSK2 ? GLOW_DUSK : 0) | (rt === RT_MIDDAY || rt === RT_AFTERNOON ? DIG_PART : 0);
-  return (place.cr_st[i] === ST_IDLE ? GLOW_IDLE : 0) | part | done | (night_is_named(game.night, id) === 1 ? GLOW_NAMED : 0);
 }
 
 // Nothing starts while she is gone, her ease is 2 or more, or she is fleeing, alert, approaching or watching.

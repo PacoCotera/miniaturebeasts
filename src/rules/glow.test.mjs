@@ -1,6 +1,6 @@
 // Unit tests of the Tuikis's glow (rules/glow.mjs): once a day a named one stops and lifts her tail, in a fog bank where she stands,
 // else at dusk at her burrow; not in rain, not while she is settled; noted at the three ranges (her gold fleck from near, once); the
-// watch view stays shut for her. Then her dig (rules/glow.mjs dig_start, rules/stand.mjs dig_spots_make, render/tuikis-dig.mjs):
+// watch view stays shut for her. Then her dig (rules/glow.mjs dig_start, rules/sites-rupar.mjs dig_spots_make, render/tuikis-dig.mjs):
 // the gap and its rocks, the day's one dig, its words and notes, the five shows' clock.
 // Run: node --test src/rules/glow.test.mjs
 import test from 'node:test';
@@ -31,7 +31,7 @@ import { MAP_W, MAP_CELLS, PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
 
 import { weather_band_set, weather_bank_set } from '../state/weather.mjs';
-import { dig_spots_make } from './stand.mjs';
+import { dig_spots_make } from './sites-rupar.mjs';
 import { RT_MIDDAY, SITE_OUTCROP } from '../data/creatures.mjs';
 import { PART_AFTERNOON, PART_MORNING } from '../data/day.mjs';
 import { HAB_DIG, ROW_DIG, HAB_NOUN, item_noun, DIG_DAY_BIT } from '../data/habit.mjs';
@@ -199,7 +199,7 @@ test('✓ on a Tuikis at her glow notes it in the field and opens no watch view'
   assert.notEqual(night_rec(g.night, WATCHED, HAB_GLOW), 0, 'the press noted her glow');
 });
 
-const DIGGER = 41;   // the tests of her dig (rules/stand.mjs dig_spots_make, rules/glow.mjs dig_start) follow
+const DIGGER = 41;   // the tests of her dig (rules/sites-rupar.mjs dig_spots_make, rules/glow.mjs dig_start) follow
 const STONES_X = 8;
 const STONES_Y = 4;
 

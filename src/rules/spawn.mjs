@@ -26,7 +26,8 @@ import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_made, game_cr_doing
 import { dice_draw_issi, dice_draw_isii, dice_stream_new, dice_stream_below } from './dice.mjs';
 import { doings_new, haunts_apart, haunts_doings, haunts_on, haunts_slot, haunts_stand } from './haunts.mjs';
 import { sites_walkable } from './sites.mjs';
-import { stand_on, stand_ground, stand_haunt_free, dig_spots_make } from './stand.mjs';
+import { stand_on, stand_ground, stand_haunt_free } from './stand.mjs';
+import { dig_spots_make } from './sites-rupar.mjs';
 import { night_asleep, creatures_rt_part } from './night.mjs';
 import { round_has_places, round_places_stand, round_place_of } from './round.mjs';
 import { night_fed_of } from '../state/night.mjs';

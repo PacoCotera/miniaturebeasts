@@ -74,6 +74,12 @@ export const GLOW_DONE = 8;
 export const DIG_PART = 16;
 export const DIG_DONE = 32;
 
+// The ready bits of a Tuikis for rules/glow.mjs, from the part of day (RT_*: the glow's dusk and the dig's midday and afternoon).
+const GLOW_PART = [0, 0, DIG_PART, DIG_PART, GLOW_DUSK, GLOW_DUSK, 0];
+// What is so of her for her habits of her own: idle, the part of day, today's glow and dig begun (her day's record `day`), named.
+export const glow_ready = (idle, rt, day, named) => (idle ? GLOW_IDLE : 0) | GLOW_PART[rt] | ((day & GLOW_DAY_BIT) !== 0 ? GLOW_DONE : 0)
+  | ((day & DIG_DAY_BIT) !== 0 ? DIG_DONE : 0) | (named ? GLOW_NAMED : 0);
+
 // The tell is a few actions before the beats: 2, a wary one (wary of a half or more) waits one more, a steady one (drive under 1) is
 // slower to start by one. Doings are whole percent.
 export const TELL_BASE = 2;
@@ -163,9 +169,13 @@ export const NOTE_B_MADE = 14;   // always set: a note was made (every other par
 
 // What a habit leaves when she is watched from near, by habit code (the reference's SAMPLE): the keepsake's item, 0 for none. A plain sight
 // gives the first of these she has not yet given; the shake habit gives none.
-export const HAB_SAMPLE = [0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_FEATHER, ITEM_TUFT, ITEM_CLAW];
+export const HAB_SAMPLE = [
+  0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_FEATHER, ITEM_TUFT, ITEM_CLAW,
+];
 // The same as the row of the noun tables (data/hold.mjs item_noun): the word of the keepsake of each habit row.
-export const HAB_NOUN = [0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_FEATHER, ITEM_TUFT, ITEM_SCALE];
+export const HAB_NOUN = [
+  0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_FEATHER, ITEM_TUFT, ITEM_SCALE,
+];
 // The row of the noun tables (WORD_LOG_ITEM, WORD_HER_SAMPLE, WORD_NOTE_SAMPLE) of keepsake `item` of a creature of kind `sp`: a Tuikis's
 // claw-coded keepsake is her shed scale.
 export const item_noun = (sp, item) => (sp === SP_TUIKIS && item === ITEM_CLAW ? ITEM_SCALE : item);

@@ -7,7 +7,8 @@
 export const WORD_TELL = [
   '', 'she walks a small circle', 'she stops · ears up, her head turns', 'her nose lifts · the rain is thinning',
   'she sniffs the air · time for fruit', '', 'she lifts her tail · the tip warms to gold', 'she flutters down to a leaf',
-  'she turns her side to the sun', 'she lands · her plume tips', 'her plume goes still · she looks up', 'she noses at a gap between two stones',
+  'she turns her side to the sun', 'she lands · her plume tips', 'her plume goes still · she looks up',
+  'she noses at a gap between two stones',
 ];
 export const WORD_BEAT = [
   [],
