@@ -12,7 +12,6 @@ const VOID = 0;
 const INK = 1;
 const NIGHT = 2;
 const SLATE = 3;
-const STONE = 4;
 const PAPER = 9;
 const CLAY = 11;
 const BARK = 12;
@@ -57,12 +56,10 @@ export function haunt_card_draw(view, box) {
 }
 
 // The sealed screen's menu (the reference's drawMenu off the field): the screen behind it dimmed by the void's dither, the box large and
-// centred, and a dotted rule above its last row (New world).
+// centred.
 export function menu_big_draw(view, box, sel, icons) {
   dither(view, rect(0, BAR_H, VIEW_W, VIEW_H), VOID, 10);
   menu_draw(view, box, sel, icons);
-  const rule_y = box.y + 10 + (icons.length - 1) * box.row_h - 1;
-  for (let k = box.x + 16; k < box.x + box.w - 16; k += 6) fill(view, rect(k, rule_y, 3, 2), STONE);
 }
 
 // The orange corners round a count that is rising in the tally: x the count's left, `width` its width.

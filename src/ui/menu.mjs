@@ -1,9 +1,8 @@
 // The menu (the reference's menu). Over a place or the reach view it is a small box on the side away from the explorer: her page, in a
 // place the Map, End expedition (dimmed where it does not work), on the reach view the Map after it, the Probe, the Case and the Log;
 // its other rows (Wait, Leave this place) are not rows here. On the sealed screen it is the large centred box of the reference: Next
-// expedition, Probe, Case, Riding (while no mibi is home), Log, and New world under a dotted rule, which takes two ✓
-// (rules/new-world.mjs). The screen's own state (open, which row,
-// whether New world is armed), the box painted on the cover (render/end.mjs) and the words on LVGL labels over it, set in the reference's
+// expedition, Probe, Case, Riding (while no mibi is home), and Log. The screen's own state (open, which row),
+// the box painted on the cover (render/end.mjs) and the words on LVGL labels over it, set in the reference's
 // type; the small box is as wide as its widest row (the reference's menuFieldW), and the bottom line names what ✓ does on the chosen
 // row. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
