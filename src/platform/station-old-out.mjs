@@ -44,7 +44,7 @@ export function station_wid(seed) {
 // writes nothing over it. A part with no world, or a brand-new one, is taken by the first Companion.
 // The same test as `kept` in station/station/src/state.mjs (its START is 4, 6, 6).
 const filled = (list) => Array.isArray(list) && list.some(Boolean);
-const changed = (st) => [st.e, st.d, st.s].some((n, i) => n !== [4, 6, 6][i]);
+const changed = (st) => st.e !== 4 || st.d !== 6 || st.s !== 6;
 const touched = (st) => [st.mibis, st.tray, st.waiting, st.caps].some(filled) || st.rooms > 1 || changed(st);
 export function station_other_realm(doc, wid) {
   const st = doc && typeof doc === 'object' ? doc.st : null;
