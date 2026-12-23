@@ -3,7 +3,7 @@
 // and shows for WILD_DIG_MS at least, whatever the actions: a dig that came sooner waits for the one before, and her last stays its time
 // after she has stood up. Only one Rupar digs in a place at a time, so one set of clock values serves; the rules know nothing of it.
 import { TILE, APRON, PAWN_SIZE, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
-import { DUG_WAY, DUG_BEATS, ST_DIG } from '../data/dug.mjs';
+import { DUG_WAY, DUG_BEATS, ST_DIG, DUG_WAY_RAIN } from '../data/dug.mjs';
 import { FACE_ROWS } from '../data/round.mjs';
 import { WILD_DIG_MS } from '../data/effects.mjs';
 import { game_here } from '../state/game.mjs';
@@ -123,6 +123,19 @@ function cut_table(art, piece, light) {
   return own;
 }
 
+const rain_tables = new WeakMap();
+
+// The storm's table with the dug way's own steps set (one copy kept for the storm table, not one a frame).
+function rain_table(storm) {
+  let own = rain_tables.get(storm);
+  if (own === undefined) {
+    own = storm.slice();
+    for (let i = 0; i < DUG_WAY_RAIN.length; i += 2) own[DUG_WAY_RAIN[i]] = DUG_WAY_RAIN[i + 1];
+    rain_tables.set(storm, own);
+  }
+  return own;
+}
+
 // The ways dug in this place that `seen` says are in sight, each a ground piece over its face: the cut's left column less WAY_DX, the first
 // rock row down, through the light of the ground at the cut. Under every sprite.
 export function ways_draw(port, art, sc, seen) {
@@ -132,7 +145,8 @@ export function ways_draw(port, art, sc, seen) {
   for (let i = 0; i < dug.count; i++) {
     if (dug.kind[i] !== DUG_WAY || dug.cell[i] !== sc.game.cell) continue;
     if (seen(sc, dug.x[i] + APRON, dug.y[i] + 1 + APRON) === 0 && seen(sc, dug.x[i] + APRON, dug.y[i] + FACE_ROWS + APRON) === 0) continue;
-    const lut = wl_sprite_table(sc.wl, dug.x[i] + APRON, dug.y[i] + 1 + APRON, port.x, cut_table(art, piece, sc.light));
+    const taken = wl_sprite_table(sc.wl, dug.x[i] + APRON, dug.y[i] + 1 + APRON, port.x, cut_table(art, piece, sc.light));
+    const lut = taken === sc.wl.storm ? rain_table(taken) : taken;
     port_blit(port, (dug.x[i] + APRON) * TILE + WAY_DX, (dug.y[i] + 1 + APRON) * TILE, piece, lut);
   }
 }
