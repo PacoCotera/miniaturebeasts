@@ -72,7 +72,7 @@ export function light_new(tables) {
   const veil_night = new Uint8Array(256);
   for (let colour = 0; colour < 256; colour++) veil_night[colour] = tables.dark[tables.night[colour]];
   return {
-    tables: tables, veil_night: veil_night, veil_wall: new Uint8Array(256), veil_for: -1, level: 0, part: 0,
+    tables: tables, veil_night: veil_night, veil_wall: new Uint8Array(256), veil_for: -1, level: 0,
     ground: null, veil: tables.dark, dots: 1, prop: null, trunk: null, crown: null, pawn: null, art: null, lamp: 0,
     hero: null, hero_lit: 0, cx: 0, cy: 0, radius: LAMP_R,
   };
@@ -99,7 +99,6 @@ function light_part_table(tables, part) {
 export function light_set(light, level, part) {
   const tables = light.tables;
   light.level = level;
-  light.part = part;
   light.hero_lit = level === LEVEL_DUSK || level === LEVEL_NIGHT ? 1 : 0;
   light.ground = null; light.veil = tables.dark; light.dots = 1; light.prop = null; light.trunk = null; light.crown = null;
   light.pawn = null; light.art = null; light.lamp = 0;

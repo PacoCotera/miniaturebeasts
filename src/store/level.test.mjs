@@ -28,7 +28,7 @@ function wall_place(open) {
   return place;
 }
 
-test('a level finds an open way up: two columns through the three rock rows, rock on both sides, raised land over them; no other shape', () => {
+test('a level finds an open way up (two columns through the rock rows, rock beside, raised land over) and no other shape', () => {
   const level = level_make(wall_place([4, 5]), new Uint8Array(32));
   assert.equal(level.gap_n, 1);
   assert.deepEqual([level.gap_x[0], level.gap_y[0]], [4, 1]);

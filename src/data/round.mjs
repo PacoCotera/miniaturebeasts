@@ -41,8 +41,8 @@ export const PLACE_OF_PART_RUPAR = [PLACE_DEN, PLACE_FRUIT, PLACE_SUN, PLACE_BAN
 export const FACE_ROWS = 3;
 export const BANK_RUN_MIN = 6;
 export const BANK_SITES_MAX = 3;
-// The open ways up of a place (store/level.mjs gaps_make): a gap of two columns through FACE_ROWS rock rows. A place holds at most this many;
-// the most any baked place has is one.
+// The open ways up of a place (store/level.mjs gaps_make): a gap of two columns through FACE_ROWS rock rows. A place holds at most this
+// many; the most any baked place has is one.
 export const GAP_SITES_MAX = 4;
 
 // The Peplos's day (rules/sites-peplos.mjs draws her places): her flowers (a flower of the place, by her own draw), her cup (the dew cup
