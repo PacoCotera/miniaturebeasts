@@ -21,6 +21,7 @@ import { makeMove } from "./move.mjs";
 import { bringIn, saveOf, liftStNumbers } from "./bringin.mjs";
 import { MAX_BYTES } from "../../play/src/realm/sleepfile.mjs";
 import { makeShellAsk } from "./sleep.mjs";
+import * as Takeover from "./takeover.mjs";
 
 export const G = { sv: null, st: null, settings: { ...S.DEFAULT_SETTINGS }, ready: false, resetting: false, saveFailed: false };
 export const FX = { msg: "", msgAt: -1e9, arr: null, id: null, read: null, mend: null, moment: null, crateIn: -1e9, wake: 0, transAt: -1e9, restAt: 0, stamp: null, hatch: null, meetId: null };
@@ -226,44 +227,13 @@ export function switchCompanion(who) {
   if (!r.switched) return false;
   KEY = null; load(); UI.lib.pending = null; goScreen("home"); save(); return true;
 }
-// A Companion docked that the household is not for (companions.mjs meetCompanion): the Station asks first, on the Settings step "takeover"
-// (views/takeover-props.mjs), and changes nothing until its ✓ is held. Returns true when it asked; the dock is then not taken.
-export function meetCompanion(who) {
-  if (!G.ready) return false;
-  const kind = C.meetCompanion(store(), who, { kept: holds(G.st), wid: G.st.wid ?? null });
-  if (!kind) return false;
-  UI.takeover = { kind, who, aside: kind === "old" ? C.asideOf(store(), who.id) : null };
-  goScreen("settings"); Object.assign(UI.settings, { mode: "takeover", f: "bring", pick: null });
-  changed(); return true;
-}
-// The hold on that step: the household goes to the Companion that docked and the Companion it had is set aside. In order, each step stopping
-// the whole where it fails: the realm it holds now goes to sleep (when it was played), the Companion's own save becomes the last dock's
-// (the page writes it, as a woken realm's), the loss is said when it was not (its carried mibis are home), the household's document and
-// its copies move to the new id, the map says who is active and who is set aside; the page then starts again from it.
-// { ok } or { ok: false, why }.
-export async function takeOver() {
-  const take = UI.takeover, text = G.sv?.save;
-  if (!take || typeof text !== "string" || !text || G.saveFailed || G.lockedKey === saveKey()) return { ok: false, why: "not written" };
-  const who = take.who, key = C.saveKeyOf(who.id), mine = companionSave.get(), own = take.kind === "new" && who.played ? realmOf(who, mine) : null;
-  save();
-  const asleep = own ? await Snap.sleepRealm(key, own, Date.now()) : "";
-  if (asleep === null) return { ok: false, why: "not kept" };
-  const carried = S.carriedBeforeLost(G.st, G.sv), told = !!G.st.lost, from = saveKey();
-  G.resetting = true;
-  const undo = async () => { G.resetting = false; if (inPage()) toPage("mb-wake-cancel"); if (asleep) await Snap.dropSleeping([asleep]); refreshSleeping(); return { ok: false, why: "not written" }; };
-  try { await companionSave.set(text); } catch { return undo(); }
-  G.resetting = false;
-  if (take.kind === "new" && !told) S.markLost(G.st, G.sv);
-  save(); G.resetting = true;
-  const moved = C.replaceCompanion(store(), who, { carried });
-  if (!moved.ok) { if (typeof mine === "string") { try { await companionSave.set(mine); } catch { /* the page keeps what it has */ } } if (take.kind === "new" && !told) { delete G.st.lost; delete G.st.lostWith; } return undo(); }
-  if (moved.to !== from) await Snap.moveKey(from, moved.to);
-  UI.takeover = null; KEY = null;
-  setTimeout(startAgain, 400);
-  return { ok: true };
-}
-// A Companion's own realm as a sleeping realm's bytes: its save as it stands under the world it plays, with a Station part of its own.
-const realmOf = (who, text) => (typeof text === "string" && text && who.wid ? JSON.stringify({ v: S.SAVE_V, wid: who.wid, companionId: who.id, save: text, st: S.freshSt(who.wid, 0) }) : null);
+// A Companion docked that the household is not for, and the hold that gives the household to it (takeover.mjs).
+const takeoverDeps = () => ({
+  G, UI, Snap, store: store(), key: saveKey(), save, goScreen, changed, holds, companionSave, startAgain, refreshSleeping,
+  cancelWake: () => { if (inPage()) toPage("mb-wake-cancel"); },
+});
+export const meetCompanion = (who) => Takeover.meet(takeoverDeps(), who);
+export const takeOver = () => Takeover.give(takeoverDeps());
 // The release's reset (the Companion does the same for its own page; whichever opens first does it): a v8 or v9 save is copied once, byte for byte, to <key>.pre10, then this key holds
 // { v: 10, wid: a new world, resetFrom: 9 (or 8), st: a fresh Station part }; the Companion then finds a save with no world and starts one under that world id. If the copy cannot be made
 // the key is kept as it is, read-only: nothing is written under it (G.lockedKey).

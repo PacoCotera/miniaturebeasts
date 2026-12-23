@@ -391,7 +391,7 @@ test('a Companion the Station holds as lost puts everyone home at its dock, even
   assert.deepEqual(events(g), [[EV_CARRY_LEFT, 2, 0], [EV_CARRY_LEFT, 1, 0]]);
 });
 
-test('a mibi asked along while the Station holds the Companion as lost goes at its next read; only the dock itself sends the carried home', () => {
+test('a mibi asked along while the Station holds the Companion as lost goes at its next read; the carried go home only at the dock', () => {
   const g = with_mibis(3);
   dock_carry_add(g.dock, 1);
   dock_carry_add(g.dock, 2);

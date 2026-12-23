@@ -30,9 +30,10 @@ function newBlocks(model, spec, words) {
 // The old Companion: when it was set aside, who is home already (the mibis it carried), and what using it again does.
 function oldBlocks(model, spec, words) {
   const aside = model.takeover.aside, date = new Date(aside?.at ?? 0), when = lastDock(model, words);
-  const names = (aside?.carried ?? []).map((id) => S.mibiById(model.st, id)).filter((mibi) => mibi && !mibi.released).map((mibi) => mibi.name);
+  const mibis = (aside?.carried ?? []).map((id) => S.mibiById(model.st, id)).filter((mibi) => mibi && !mibi.released);
+  const names = mibis.map((mibi) => mibi.name), which = names.length === 1 ? "one" : "many";
   const blocks = [para(fill(words.old.was, { day: date.getDate() + " " + MONTHS[date.getMonth()] }))];
-  if (names.length) blocks.push(para(fill(words.old.home[names.length === 1 ? "one" : "many"], { names: namesOf(names, spec.strings.detail.companion.more) })));
+  if (names.length) blocks.push(para(fill(words.old.home[which], { names: namesOf(names, spec.strings.detail.companion.more) })));
   blocks.push(para(when ? fill(words.old.use, { when }) : words.old.useNone), para(words.old.walk));
   return blocks.filter(Boolean);
 }

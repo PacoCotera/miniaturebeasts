@@ -99,7 +99,8 @@ function bringStep(host, ui, target, verb) {
 // Your Companion is lost: ✓ on its row opens the step while it is lifted; ← goes back. A short ✓ does nothing: only the held ✓ acts.
 function lostStep(host, ui, target, verb) { if (verb === "back") go(ui, "rows", "companion"); }
 
-// A Companion the household is not for (A new Companion, Your old Companion): ← changes nothing and goes back to the rows. A short ✓ does nothing.
+// A Companion the household is not for (A new Companion, Your old Companion): ← changes nothing and goes back to the rows. A
+// short ✓ does nothing.
 function takeoverStep(host, ui, target, verb) { if (verb === "back") { host.takeover.drop(); go(ui, "rows", "companion"); } }
 
 function listStep(host, ui, target, verb) {
@@ -202,7 +203,8 @@ function lostHeld(host, ui) {
   S.markLost(host.st, host.sv); host.save(); go(ui, "rows", "companion"); host.goto("home");
   return true;
 }
-// The hold ring is full on a Companion the household is not for: the household goes to it (game.mjs takeOver) and the page starts again from it.
+// The hold ring is full on a Companion the household is not for: the household goes to it (game.mjs takeOver) and the page starts
+// again from it.
 async function takeoverHeld(host, ui) {
   if (ui.busy || !host.takeover.now) return false;
   ui.busy = true; ui.rearm = 1;

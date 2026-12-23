@@ -13,7 +13,8 @@
 // storage, so either page may run the move; on devices the Companion moves its own save and the Station learns its id at the first dock.
 //
 // A Companion that is not the one the Station holds the household for is never taken as the truth: `meetCompanion` says "new" (an id it has
-// not met, or the same id with another world: emptied) or "old" (one set aside, `aside` on its entry); the player holds ✓ and `replaceCompanion`
+// not met, or the same id with another world: emptied) or "old" (one set aside, `aside` on its entry); the player holds ✓ and
+// `replaceCompanion`
 // moves the household to it and sets the one it had aside. Nothing is read from a Companion set aside.
 export const LEGACY_KEY = "mbrw-save-v8", SAVE_PREFIX = "mbrw-save-v8@", ID_PREFIX = "mbrw-companion-", MAP_KEY = "mbrw-station-companions";
 export const SLOTS = ["A", "B"];
@@ -135,7 +136,8 @@ export function meetCompanion(store, who, { kept, wid }) {
 }
 // The entry of a Companion set aside (when, and who it carried then), or null.
 export const asideOf = (store, id) => knownCompanion(store, id)?.aside ?? null;
-// The household moves to `who`: its document goes under the new id's key (read back), the old key is cleared, the Companion it had is set aside
+// The household moves to `who`: its document goes under the new id's key (read back), the old key is cleared, the Companion it
+// had is set aside
 // (`aside: { at, carried }`, who carried what then) and `who` is the active one. The same id (an emptied Companion) changes nothing here.
 // Returns { ok, from, to } or { ok: false }.
 export function replaceCompanion(store, who, { now = Date.now, carried = [] } = {}) {
@@ -146,11 +148,18 @@ export function replaceCompanion(store, who, { now = Date.now, carried = [] } = 
   let doc = null; try { doc = JSON.parse(raw); } catch { /* not a save */ }
   if (!doc || typeof doc !== "object") return { ok: false };
   const text = JSON.stringify({ ...doc, companionId: who.id });
-  try { store.setItem(saveKeyOf(who.id), text); if (store.getItem(saveKeyOf(who.id)) !== text) return { ok: false }; store.removeItem(saveKeyOf(from)); } catch { return { ok: false }; }
+  try {
+    store.setItem(saveKeyOf(who.id), text);
+    if (store.getItem(saveKeyOf(who.id)) !== text) return { ok: false };
+    store.removeItem(saveKeyOf(from));
+  } catch { return { ok: false }; }
   const was = map.known.find((k) => k.id === from);
   if (was) was.aside = { at: now(), carried: carried.slice() };
   let entry = map.known.find((k) => k.id === who.id);
-  if (!entry) { entry = { id: who.id, name: typeof who.name === "string" ? who.name.slice(0, 24) : null, at: now() }; map.known.push(entry); }
+  if (!entry) {
+    entry = { id: who.id, name: typeof who.name === "string" ? who.name.slice(0, 24) : null, at: now() };
+    map.known.push(entry);
+  }
   delete entry.aside; trustPub(map, entry, who.pub, now);
   map.active = who.id; writeMap(store, map);
   return { ok: true, from, to: who.id };

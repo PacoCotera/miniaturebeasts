@@ -85,7 +85,15 @@ export function idbAdapter(idb = globalThis.indexedDB, name = DB_NAME) {
     // every copy whose key `match` accepts
     clearWhere: async (match) => idbDeleteWhere(write, await all(), (rec) => match(rec.key)),
     // every record of `from` is now `to`'s (its id starts with the key: the new id does too)
-    moveKey: async (from, to) => { const recs = await list(from); await write((os) => { for (const rec of recs) { os.delete(rec.id); os.put({ ...rec, key: to, id: rec.id.startsWith(from) ? to + rec.id.slice(from.length) : rec.id }); } }); },
+    moveKey: async (from, to) => {
+      const recs = await list(from);
+      await write((os) => {
+        for (const rec of recs) {
+          os.delete(rec.id);
+          os.put({ ...rec, key: to, id: rec.id.startsWith(from) ? to + rec.id.slice(from.length) : rec.id });
+        }
+      });
+    },
     clearWorld: (key, wid) => removeWhere(key, (rec) => rec.wid === wid),
   };
 }

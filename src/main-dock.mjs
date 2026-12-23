@@ -27,7 +27,8 @@ const NOTES = {
 };
 
 const link = {
-  ad: null, out: dock_out_new(), inn: dock_in_new(), posted: -1, note: '', save_text: null, key: null, keying: null, elsewhere: 1, waking: 0, wid: null, played: 0
+  ad: null, out: dock_out_new(), inn: dock_in_new(), posted: -1, note: '', save_text: null, key: null, keying: null, elsewhere: 1,
+  waking: 0, wid: null, played: 0
 };
 
 // A sleeping realm is waking in the Station: until the page starts again the Dock control does nothing and nothing of the old realm
@@ -60,7 +61,8 @@ export function link_open(save_text) {
 // The word to the Station's frame: docked (want 1) or lifted (0), with the Companion's key once there is one.
 function tell(want, keys_elsewhere = link.elsewhere) {
   link.elsewhere = keys_elsewhere;
-  frame_dock(want, keys_elsewhere, link.ad.id, COMPANION_NAME, link.key === null ? null : link.key.pub, link.wid, link.played);
+  const pub = link.key === null ? null : link.key.pub;
+  frame_dock(want, keys_elsewhere, { id: link.ad.id, name: COMPANION_NAME, pub, wid: link.wid, played: link.played });
 }
 
 // What the Station asks about a Companion that is not the household's: the world this one plays and whether it has walked in it.

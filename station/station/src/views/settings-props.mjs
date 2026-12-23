@@ -83,7 +83,7 @@ function companionDetail(detail, words, companion, state, model, turns) {
 function okWord(cur, model, Sg) {
   const words = {
     rest: Sg.change, move: Sg.detail.move.ok,
-    companion: model.companion && !model.docked && !model.st.lost ? Sg.rows.companion.ok : null,   // lost: only while it is lifted, and not said yet
+    companion: model.companion && !model.docked && !model.st.lost ? Sg.rows.companion.ok : null,   // lost: lifted, and not said yet
     copies: (model.copies ?? []).length ? Sg.detail.copies.see : null,
     sleeping: (model.sleeping ?? []).length ? Sg.detail.sleeping.see : null,
   };
