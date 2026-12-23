@@ -134,7 +134,7 @@ export function meetCompanion(store, who, { kept, wid }) {
   return who.id === map.active && who.wid && wid && who.wid !== wid ? "new" : null;
 }
 // The entry of a Companion set aside (when, and who it carried then), or null.
-export const asideOf = (store, id) => { const k = knownCompanion(store, id); return k?.aside ? k : null; };
+export const asideOf = (store, id) => knownCompanion(store, id)?.aside ?? null;
 // The household moves to `who`: its document goes under the new id's key (read back), the old key is cleared, the Companion it had is set aside
 // (`aside: { at, carried }`, who carried what then) and `who` is the active one. The same id (an emptied Companion) changes nothing here.
 // Returns { ok, from, to } or { ok: false }.
