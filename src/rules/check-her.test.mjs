@@ -22,6 +22,7 @@ import {
 import { game_cr_add } from '../state/creature.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { her_follow_put } from '../state/her.mjs';
+import { follow_best } from './follow.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
 const ID = 8;
@@ -138,4 +139,24 @@ test('the Loika he follows, her habit playing in view, takes the button from ano
   game_here(s.game).cr_hab[1] = 0;
   check_label(s.game, s.lv, s.front, CHECK_NONE);
   assert.equal(check_label_slot(), 0);   // her habit over: the one in front again
+});
+
+test('two play a habit in sight: the brackets and the button take the one the line names, not the first of the list', () => {
+  const s = scene(1, 1);
+  game_set_phase(s.game, PHASE_PLACE);
+  s.front.kind = FRONT_NONE;
+  const place = game_here(s.game);
+  game_cr_add(s.game, cr_spec({ id: 9, x: 11, y: 5, wary: 50, drive: 60 }));
+  night_met_add(s.game.night, 9, 2);
+  place.cr_hab[0] = 1;
+  place.cr_hab[1] = 1;
+  const named = follow_best(s.game, s.lv);
+  assert.ok(named === 8 || named === 9);
+  check_label(s.game, s.lv, s.front, CHECK_NONE);
+  assert.equal(place.cr_id[check_label_slot()], named);
+  s.game.told.add(9);
+  place.cr_x[1] = 9;   // she plays farther than the first of the list, and her tell was shown: the line is hers
+  assert.equal(follow_best(s.game, s.lv), 9);
+  check_label(s.game, s.lv, s.front, CHECK_NONE);
+  assert.equal(check_label_slot(), 1);
 });

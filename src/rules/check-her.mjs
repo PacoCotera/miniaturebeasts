@@ -2,7 +2,7 @@
 // front :2881-2893, the idle hold :2936 and fruit in the hand :3135-3141).
 // One answer, one CHECK_ code: `finds_action` returns it, the status
 // record carries it to the words, and `finds_confirm` acts on the same code. The creature it is about is check_label_slot(): the amber
-// corners stand on her tile, not always the one in front. The order is the reference's: the one in front (but the Loika he follows, her
+// corners stand on her tile, not always the one in front. The order is the reference's: the one in front (but the Loika the line names, her
 // habit playing in view, takes it from another in front); else one playing a habit or
 // asleep on the screen when the front is ground; else one near when a print read already or a tuft is the button's other answer; else the
 // nearest known one within ten when the button would only wait.
@@ -24,7 +24,7 @@ import { dock_known_has } from '../state/dock.mjs';
 import { night_is_routine, night_fed_of } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
 import { keep_runs_to_part } from './keep.mjs';
-import { follow_bed_here } from './follow.mjs';
+import { follow_bed_here, follow_best } from './follow.mjs';
 import { feed_takes } from './feed.mjs';
 import { habit_asleep } from './habit.mjs';
 import { creatures_rt_part } from './night.mjs';
@@ -77,18 +77,21 @@ function playing_or_asleep(game, place, i) {
   return place.cr_hab[i] !== HAB_NONE || habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1;
 }
 
-// A creature that keeps a routine, in view and at ease, playing a habit or asleep, on a tile he sees and on the screen: the first, or -1.
-// Whatever he holds, no cave.
+// A creature that keeps a routine, in view and at ease, playing a habit or asleep, on a tile he sees and on the screen: the one the top
+// line names (follow_best) when she is one of them, else the nearest to him (the first of equal ones), or -1. Whatever he holds, no cave.
 function her_playing(game, lv) {
   const place = game_here(game);
   if (lv.ground === GROUND_CAVE) return -1;
-  let first = -1;
+  const named = follow_best(game, lv);
+  let best = -1;
+  let best_distance = Infinity;
   for (let i = 0; i < place.cr_n; i++) {
     if (playing_in_view(game, lv, place, i) === 0) continue;
-    if (place.cr_id[i] === game.her.follow) return i;   // the one he follows (note_take makes the noted one that) comes before the others
-    if (first < 0) first = i;
+    if (named >= 0 && place.cr_id[i] === named) return i;
+    const distance = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y);
+    if (distance < best_distance) { best = i; best_distance = distance; }
   }
-  return first;
+  return best;
 }
 
 // Creature `i` keeps a routine, is in view and at ease, plays a habit or sleeps, on a tile he sees and on the screen.
@@ -97,12 +100,12 @@ function playing_in_view(game, lv, place, i) {
   return seen_is_seen(game, lv, place.cr_x[i], place.cr_y[i]) === 1 && sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
 }
 
-// The Loika he follows, her habit playing (not asleep) and she in view and on the screen: her place in the list, else -1. She takes the
+// The Loika the line names, her habit playing (not asleep) and she in view and on the screen: her place in the list, else -1. She takes the
 // check button from any other creature in front of him: its press makes her note.
 function her_followed_playing(game, lv) {
   const place = game_here(game);
-  const i = her_playing(game, lv);   // the one he follows comes first among those that play
-  return i >= 0 && place.cr_id[i] === game.her.follow && place.cr_hab[i] !== HAB_NONE ? i : -1;
+  const i = her_playing(game, lv);   // the one the line names comes first among those that play
+  return i >= 0 && place.cr_id[i] === follow_best(game, lv) && place.cr_hab[i] !== HAB_NONE ? i : -1;
 }
 
 // The nearest creature of a known kind that keeps a routine, in view and at ease, within IDLE_RANGE tiles (the first of equal ones), or -1.
