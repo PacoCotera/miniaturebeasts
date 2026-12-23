@@ -181,7 +181,7 @@ export const MSG_CALL_LEFT = 30;
 export const MSG_END_FAR = 31;
 // a = the Loika's id: "Gale takes the fruit from your hand. Tonight she sleeps in her pod, if she is left in peace."
 export const MSG_FED = 32;
-export const MSG_DUSK_FED = 33;       // a = the first Loika fed (id), b = how many were fed
+export const MSG_DUSK_FED = 33;       // a = the first Loika fed (id), b = how many were fed (0: a kind that settles, the Tuikis)
 export const MSG_NIGHT_FED = 34;      // a = id: "Night. Gale sleeps in her pod"
 export const MSG_NIGHT_FED_MORE = 35; // a = id of the first, b = how many others
 export const MSG_NIGHT_WOKEN = 36;    // a = id: "Night. Gale was woken · no pod tonight"
