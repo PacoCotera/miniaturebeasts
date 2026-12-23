@@ -11,7 +11,7 @@ import { MAP_W } from '../data/expedition.mjs';
 import { HINT_NONE, HINT_BURROW, HINT_FOG } from '../data/diet.mjs';
 import { game_here } from '../state/game.mjs';
 import { weather_rain, weather_in_bank } from '../state/weather.mjs';
-import { habit_start, habit_play, habit_at_spot } from './habit.mjs';
+import { habit_start, habit_play, habit_at_spot, habit_free } from './habit.mjs';
 import { settle_stays } from './settle.mjs';
 
 // Does a fog bank lie over the place she is in now.
@@ -38,7 +38,7 @@ function glow_due(game, level, i, rt, ready) {
 export function glow_tick(game, level, i, rt, ready) {
   const place = game_here(game);
   if (place.cr_hab[i] === HAB_NONE) {
-    if (glow_due(game, level, i, rt, ready) === 0) return 0;
+    if (glow_due(game, level, i, rt, ready) === 0 || habit_free(game, i) === 0) return 0;
     habit_start(game, level, i, HAB_GLOW);
     return 1;
   }
