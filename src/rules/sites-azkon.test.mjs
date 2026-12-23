@@ -28,7 +28,7 @@ const NAME_NO = 6 * 256 + 2;
 
 // A 24 x 14 place of open ground; `bushes` fruit bushes, an outcrop site and a column of shelter at x 6 rows 4 to 5 when asked. An Azkon
 // (id 50) stands at (14, 8) and he stands far off.
-function day_scene({ bushes = 3, outcrop = 1, shelter = 1 } = {}) {
+function day_scene({ bushes = 3, outcrop = 1, shelter = 1, more = [] } = {}) {
   const p = place_hand(24, 14);
   p.clear.fill(1);
   for (let k = 0; k < bushes; k++) place_hand_piece(p, 0, FEAT_BUSH, 1, BUSHES[k][0], BUSHES[k][1]);
@@ -43,6 +43,7 @@ function day_scene({ bushes = 3, outcrop = 1, shelter = 1 } = {}) {
     sites.count += 1;
   };
   if (outcrop) add(SITE_OUTCROP, OUTCROP);
+  for (const rock of more) add(SITE_OUTCROP, rock);
   if (shelter) for (const y of [4, 5]) s.lv.grid.shelter[y * s.lv.grid.width + SHELTER[0]] = 1;
   s.g.roster.count = 1;
   s.g.roster.id[0] = ID;
@@ -88,6 +89,28 @@ test('where a place lacks one, the next stands in: no bush, her outcrop; no outc
   assert.equal(place_of(day_scene({ bushes: 0, outcrop: 0 }), PLACE_AZKON_FRUIT)[0], PLACE_AZKON_SHELTER);
   assert.equal(place_of(day_scene({ outcrop: 0 }), PLACE_AZKON_ROCK)[0], PLACE_AZKON_SHELTER);
   assert.equal(place_of(day_scene({ shelter: 0 }), PLACE_AZKON_SHELTER)[0], PLACE_AZKON_ROCK);
+});
+
+test('a stand-in outcrop is another one than her day rock: morning, day and night rock differ where the place has three', () => {
+  const rocks = { bushes: 0, shelter: 0, more: [[3, 11], [11, 12]] };
+  for (let id = 1; id < 40; id++) {
+    const s = day_scene(rocks);
+    const at = (which) => { const found = sites_azkon_place(s.lv, id, which, -1, AT); return `${found},${AT.x[0]},${AT.y[0]}`; };
+    const [morning, day, night] = [PLACE_AZKON_FRUIT, PLACE_AZKON_ROCK, PLACE_AZKON_SHELTER].map(at);
+    assert.equal(new Set([morning, day, night]).size, 3, 'id ' + id);
+  }
+  const two = day_scene({ bushes: 0, shelter: 0, more: [[3, 11]] });
+  const rock = (which) => { sites_azkon_place(two.lv, ID, which, -1, AT); return `${AT.x[0]},${AT.y[0]}`; };
+  assert.notEqual(rock(PLACE_AZKON_FRUIT), rock(PLACE_AZKON_ROCK));
+  assert.notEqual(rock(PLACE_AZKON_SHELTER), rock(PLACE_AZKON_ROCK));
+});
+
+test('where the bush and the shelter are there, nothing changes: her own places, her day rock by her own draw', () => {
+  const lone = place_of(day_scene(), PLACE_AZKON_ROCK);
+  const many = day_scene({ more: [[3, 11], [11, 12]] });
+  assert.equal(place_of(many, PLACE_AZKON_FRUIT)[0], PLACE_AZKON_FRUIT);
+  assert.equal(place_of(many, PLACE_AZKON_SHELTER)[0], PLACE_AZKON_SHELTER);
+  assert.equal(place_of(day_scene(), PLACE_AZKON_ROCK)[0], lone[0]);
 });
 
 test('no bush, outcrop or shelter: a quiet site; no site at all: no place and no day', () => {
