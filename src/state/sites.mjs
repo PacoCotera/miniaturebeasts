@@ -13,9 +13,10 @@ export function sites_new() {
 }
 
 // ---------- tall grass ----------
-// A tile of the place is tall grass when it is ground of the tall-grass kind, a low tuft (a FAM_SWEEPS prop) or a clump of
-// the tall kind (a decal, 19 px, data/round.mjs WICKLE_CLUMP_SPRITES). The Wickle's grass and her flight to it (rules/sites-wickle.mjs,
-// rules/dive.mjs) and how low she is drawn in it (render/wild-motion.mjs) read it. Reads the level; writes nothing.
+// A tile of the place is tall grass when it is ground of the tall-grass kind, a low tuft (a FAM_SWEEPS prop), a reed (a FAM_REEDS prop) or
+// a clump of the tall kind (a decal, 19 px, data/round.mjs WICKLE_CLUMP_SPRITES). The Wickle's grass and her flight to it
+// (rules/sites-wickle.mjs, rules/dive.mjs), her sway (rules/notice.mjs) and how low she is drawn in it (render/wild-motion.mjs) read it.
+// Reads the level; writes nothing.
 // The tile (y * width + x) of decal `decal` of the place by its foot, as the plants are read, or -1 when it lies off the place.
 export function decal_tile(grid, decal) {
   const x = Math.floor(grid.decal_x[decal] / TILE) - APRON;
@@ -26,11 +27,12 @@ export function decal_tile(grid, decal) {
 // Is decal `decal` one of the tall clumps.
 export const decal_is_clump = (grid, decal) => (WICKLE_CLUMP_SPRITES.includes(grid.decal_kind[decal]) ? 1 : 0);
 
-// Is there a tall-grass tuft (a prop) or a tall clump (a decal) on tile (x, y) of the place.
+// Is there a tall-grass tuft or reed (a prop) or a tall clump (a decal) on tile (x, y) of the place.
 function tuft_or_clump_at(level, x, y) {
   const cw = level.cw, grid = level.grid, tile = y * grid.width + x;
   for (let prop = 0; cw && prop < cw.prop_n; prop++) {
-    if (cw.prop_x[prop] === x && cw.prop_y[prop] === y && cw.prop_fam[prop] === FAM_SWEEPS) return 1;
+    const fam = cw.prop_fam[prop];
+    if (cw.prop_x[prop] === x && cw.prop_y[prop] === y && (fam === FAM_SWEEPS || fam === FAM_REEDS)) return 1;
   }
   for (let decal = 0; decal < grid.decal_n; decal++) {
     if (decal_is_clump(grid, decal) === 1 && decal_tile(grid, decal) === tile) return 1;
