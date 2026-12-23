@@ -165,8 +165,8 @@ export function round_burrow_near(game, level, i, reach) {
   return cheb(place.cr_x[i], place.cr_y[i], PLACE_AT.x[0], PLACE_AT.y[0]) <= reach ? 1 : 0;
 }
 
-// Her place of the part of day rt, by kind: a Tuikis's PLACE_OF_PART, a Rupar's PLACE_OF_PART_RUPAR, a Peplos's PLACE_OF_PART_PEPLOS, an
-// Azkon's PLACE_OF_PART_AZKON.
+// Her place of the part of day rt, by kind: a Tuikis's PLACE_OF_PART, a Rupar's PLACE_OF_PART_RUPAR, a Peplos's PLACE_OF_PART_PEPLOS,
+// an Azkon's PLACE_OF_PART_AZKON, each a list by part of day.
 const PART_PLACES = { [SP_RUPAR]: PLACE_OF_PART_RUPAR, [SP_PEPLOS]: PLACE_OF_PART_PEPLOS, [SP_AZKON]: PLACE_OF_PART_AZKON };
 export function round_place_of(kind, rt) {
   return (PART_PLACES[kind] ?? PLACE_OF_PART)[rt];
@@ -250,8 +250,8 @@ export function round_places_eats(game, level, i) {
 }
 
 // The stop of the Azkon's morning round that creature i makes next: the first of the three she has not made today, -1 when she is no
-// Azkon or her round is over (a fruit he put down was her meal), ROUND_STOPS when the three are made. The bush is round_bush's, her
-// first being her own place.
+// Azkon or her round is over (a fruit he put down was her meal), ROUND_STOPS when the three are made. The bush of a stop is round_bush's;
+// the bush of her first stop is her own place of the morning.
 export function round_azkon_stop(game, i) {
   const place = game_here(game);
   if (place.cr_sp[i] !== SP_AZKON || place.cr_id[i] >= ID_MAX) return -1;

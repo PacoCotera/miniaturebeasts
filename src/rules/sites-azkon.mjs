@@ -6,22 +6,13 @@
 // outcrop), at last a quiet site; sites_azkon_place returns which place stood for it. Reads the level; writes only `out`.
 import { PLACE_AZKON_FRUIT, PLACE_AZKON_ROCK, PLACE_AZKON_SHELTER, PLACE_DEN } from '../data/round.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
-import { stands, sites_quiet, sites_rock } from './sites-rupar.mjs';
+import { stands, sites_quiet, sites_outcrop_nth } from './sites-rupar.mjs';
 
 const FALL_BACK = [
-  [PLACE_AZKON_FRUIT, PLACE_AZKON_ROCK, PLACE_AZKON_SHELTER], [PLACE_AZKON_ROCK, PLACE_AZKON_SHELTER], [PLACE_AZKON_SHELTER, PLACE_AZKON_ROCK],
+  [PLACE_AZKON_FRUIT, PLACE_AZKON_ROCK, PLACE_AZKON_SHELTER],
+  [PLACE_AZKON_ROCK, PLACE_AZKON_SHELTER],
+  [PLACE_AZKON_SHELTER, PLACE_AZKON_ROCK],
 ];
-
-// The outcrop sites of the place: the `pick`th lands its tile in `out`; returns how many there are.
-function rock_nth(level, pick, out) {
-  const sites = level.cw.sites;
-  let seen = 0;
-  for (let site = 0; site < sites.count; site++) {
-    if (sites_rock(sites.kind[site]) === 0) continue;
-    if (seen++ === pick) { out.x[0] = sites.x[site]; out.y[0] = sites.y[site]; }
-  }
-  return seen;
-}
 
 // The tiles under rock she can stand on: the `pick`th lands in `out`; returns how many there are.
 function shelter_nth(level, pick, out) {
@@ -44,7 +35,7 @@ function place_own(level, id, which, bush, out) {
     out.y[0] = level.feat_y[bush];
     return 1;
   }
-  const nth = which === PLACE_AZKON_ROCK ? rock_nth : shelter_nth;
+  const nth = which === PLACE_AZKON_ROCK ? sites_outcrop_nth : shelter_nth;
   const count = nth(level, -1, out);
   if (count === 0) return 0;
   nth(level, dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, which), count), out);
