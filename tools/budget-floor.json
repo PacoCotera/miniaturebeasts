@@ -1,5 +1,5 @@
 {
- "total": 2718206,
+ "total": 2718227,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the creatures' walking-distance fields, 40 at most": 53760,
   "the game record, without its places": 37402
  },
- "internal": 173205,
+ "internal": 173226,
  "raises": [
   {
    "before": 2496710,
@@ -638,6 +638,16 @@
    ],
    "why": "the Tuikis's dig: her gap list of four per level (+48 B x3 levels less than before), her show clocks, her rocks' draw entries; internal +144 B, total +192 B, under the 200 B / 2 KB a build may take",
    "commit": "79300dcb0"
+  },
+  {
+   "before": 2718206,
+   "after": 2718227,
+   "rows": [
+    "the total: 2718206 -> 2718227",
+    "the internal rows: 173205 -> 173226"
+   ],
+   "why": "tuikis-pool-1: the pool's 21 bytes (four pools at most: a count, four centres, four steps); the brief allows 200 internal and 2 KB in all",
+   "commit": "c1da108bb"
   }
  ]
 }
