@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { note_take, note_pending } from './note.mjs';
-import { creatures_rt_part } from './habit.mjs';
+import { creatures_rt_part } from './night.mjs';
 import { game_new, game_set_pos, game_light_spend, game_notes_reset } from '../state/game.mjs';
 import { night_met_add, night_sleep_set, night_rec, night_noted_has } from '../state/night.mjs';
 import { hold_sample_put } from '../state/hold.mjs';

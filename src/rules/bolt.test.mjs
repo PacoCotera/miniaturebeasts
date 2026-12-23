@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { creatures_tick } from './creatures.mjs';
-import { creatures_rt_part } from './habit.mjs';
+import { creatures_rt_part } from './night.mjs';
 import { bolt_next_site } from './bolt.mjs';
 import { ease_gone_step } from './ease.mjs';
 import { scene, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';

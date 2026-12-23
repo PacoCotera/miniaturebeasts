@@ -4,7 +4,7 @@
 // The routine step tests a tile as the reference's `occupant` does: a creature that is not hiding, a set piece, a pod, a fruit, a tuft, a
 // slab's leftover and him. Not covered: the partner (the rewrite has none), and the ground: stand_ground also refuses the kinds of tile
 // nobody stands on (a wade, scree, a bank, a step), which `occupant` lets a creature step onto.
-import { wild_curled } from './wild-curled.mjs';
+import { wild_curled } from './creatures.mjs';
 import { MSG_NOTHING_MOVING, MSG_WAIT_WORDS } from '../data/codes.mjs';
 import { COST_WAIT, NOTE_PRI_QUIET } from '../data/day.mjs';
 import { ST_IDLE } from '../data/creatures.mjs';

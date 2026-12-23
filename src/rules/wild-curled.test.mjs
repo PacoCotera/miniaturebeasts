@@ -2,7 +2,7 @@
 // Run: node --test src/rules/wild-curled.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { wild_curled } from './wild-curled.mjs';
+import { wild_curled } from './creatures.mjs';
 import { game_new, game_set_pos, game_set_cell, game_light_spend } from '../state/game.mjs';
 import { night_met_add, night_sleep_set } from '../state/night.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_DUSK, ST_IDLE, ST_ALERT } from '../data/creatures.mjs';

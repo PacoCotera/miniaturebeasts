@@ -10,12 +10,10 @@
 // (rules/shelter.mjs); a bolted Loika walks to her next haunt (rules/bolt.mjs). Not here, later steps': the dive, the other moments, her
 // calm and shake habits, and the night's turn (her bed, the pod).
 import {
-  SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, BED_LIGHT, GO_BOLT, STIR_KEPT, ST_IDLE, ST_ALERT, ST_WATCH, ST_EAT, NO_VISITOR,
-  RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
+  SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, GO_BOLT, STIR_KEPT, ST_IDLE, ST_ALERT, ST_WATCH, ST_EAT, NO_VISITOR,
+  RT_MORNING, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT,
 } from '../data/creatures.mjs';
-import {
-  DAY_LIGHT, PART_FROM, NOTE_PRI_PLAIN, PART_LEN, PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N,
-} from '../data/day.mjs';
+import { PART_FROM, NOTE_PRI_PLAIN, PART_MORNING } from '../data/day.mjs';
 import {
   EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED, OFFER_NONE,
   EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_SAY_STIRRED, EASE_SAY_SETTLED, EASE_PRI, EASE_PRI_GONE,
@@ -23,7 +21,7 @@ import {
 import { MSG_EASE_SAY, MSG_ROUND_EAT } from '../data/codes.mjs';
 import { HAB_NONE, GLOW_IDLE, GLOW_DUSK, GLOW_NAMED, GLOW_DONE, GLOW_DAY_BIT } from '../data/habit.mjs';
 import {
-  SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS, SP_PEPLOS, SP_AZKON,
+  SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS, SP_PEPLOS, SP_AZKON, SP_UNTUVA, SP_WICKLE, SP_TULIKO,
 } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
@@ -40,8 +38,6 @@ import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs'
 import { notice_world_new, notice_world, notice_tick, notice_heard, notice_dew } from './notice.mjs';
 import { hide_tick } from './dive.mjs';
 import { stir_step } from './stir.mjs';
-import { wild_curled } from './wild-curled.mjs';
-import { creatures_rt_part, places_walking } from './habit.mjs';
 import { beat_try, beat_ask_new } from './beat.mjs';
 import { calm_world } from './calm.mjs';
 import { seek_start } from './seek.mjs';
@@ -53,14 +49,14 @@ import {
 import { ROUND_PACE_EVERY, ROUND_EAT_T, ROUND_STOPS } from '../data/round.mjs';
 import { trundle_tick, TRUNDLE_NOT } from './trundle.mjs';
 import { glow_tick } from './glow.mjs';
-import { moment_finish, moment_places_eat } from './moment.mjs';
+import { moment_finish, moment_places_eat, moment_napping } from './moment.mjs';
 import { shelter_huddle } from './shelter.mjs';
 import { settle_tick, settle_stays } from './settle.mjs';
 import { bolt_next_site } from './bolt.mjs';
 import { night_woke_take, night_eat_tick, night_fed_of, night_is_named, night_sleep_of } from '../state/night.mjs';
 import { game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_state, game_cr_goes } from '../state/creature-turn.mjs';
 import { day_part } from '../state/night.mjs';
-import { night_close_settled_now } from './night.mjs';
+import { night_close_settled_now, creatures_rt_part } from './night.mjs';
 
 const DETOUR_MAX = 4;         // a way round the others is taken when it is at most this much longer
 
@@ -72,6 +68,25 @@ const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, turned: 0, strike: -1, reach:
 // What is said of each event, by EASE_EV_*; a heard step may instead be the stay's.
 const SAY_OF_EVENT = [0, EASE_SAY_HEARD, EASE_SAY_GONE, EASE_SAY_SETTLED, EASE_SAY_STIRRED];
 const WORLD = notice_world_new();   // what the action was, as the creatures meet it: made once a tick
+
+// Whether she rests where she stands at night: idle, no habit playing, not hidden or gone (a wild Loika or Untuva then shows curled).
+export function creature_rests_at_night(game, i) {
+  const pl = game_here(game);
+  const idle = pl.cr_st[i] === ST_IDLE && pl.cr_hab[i] === HAB_NONE && pl.cr_hide[i] === 0 && pl.cr_gone[i] === 0;
+  if (places_walking(game, i) === 1) return 0;   // on her way to her place she walks, and lies down there
+  return idle && creatures_rt_part(game.spent, 0) === RT_NIGHT ? 1 : 0;
+}
+
+// Whether a wild Loika, Untuva, Azkon, Tuikis, Rupar, Peplos, Wickle or Tuliko is drawn curled: the reference's curledNow (index.html
+// f901589 :2103), a sleeper at her bed whose ease is 0, or at night one resting where she stands (idle, no habit playing): no bed is
+// needed. Stirred (ease 1) she shows her idle with ears up; any other state or the dawn wakes her. Main asks this before a draw.
+const CURLERS = [SP_LOIKA, SP_UNTUVA, SP_AZKON, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO];
+export function wild_curled(game, i) {
+  const pl = game_here(game);
+  if (!CURLERS.includes(pl.cr_sp[i]) || pl.cr_ease[i] !== 0) return 0;
+  if (moment_napping(game, i) === 1 || habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1) return 1;
+  return creature_rests_at_night(game, i);
+}
 
 function doings_of(game, i, doings) {
   const pl = game_here(game);
@@ -327,6 +342,14 @@ function round_walk(game, level, i, slot) {
   if (x !== place.cr_x[i]) game_cr_face(game, i, Math.sign(x - place.cr_x[i]));
 }
 
+// Is a Tuikis that keeps places on her way to the tile she is bound for (not there yet).
+function places_walking(game, i) {
+  const place = game_here(game);
+  const target = place.cr_go_tile[i];
+  if (round_places_open(game, i) === 0 || place.cr_go_part[i] < 0 || target < 0) return 0;
+  return place.cr_x[i] !== target % TILE_KEY || place.cr_y[i] !== ((target / TILE_KEY) | 0) ? 1 : 0;
+}
+
 // Has creature i set out for her new part of day: a Rupar goes to the place of a new part a little into it (round_set_out, her own moment
 // by the night), the Tuikis at once.
 function places_ready(game, level, i) {
@@ -414,6 +437,7 @@ function stir_anchor(game, level, i, rt) {
 // The small step a creature that did not move may take: a kind that keeps no routine keeps the tile it stood on, and a Loika keeps the
 // tile her routine or her bolt gives her.
 function creature_stir(game, level, i, rt) {
+  if (wild_curled(game, i) === 1) return;   // one drawn curled takes no small step
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) === 0) {
     if (round_target(game, level, i, rt) >= 0 || places_walking(game, i)) return;   // she is on her way to a bush or to her place
     stir_step(game, level, i, WORLD, STIR_KEPT);

@@ -27,7 +27,7 @@ import { keep_runs_to_part } from './keep.mjs';
 import { follow_bed_here } from './follow.mjs';
 import { feed_takes } from './feed.mjs';
 import { habit_asleep } from './habit.mjs';
-import { creatures_rt_part } from './habit.mjs';
+import { creatures_rt_part } from './night.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { prints_loika_near, prints_read_beside } from './prints.mjs';
