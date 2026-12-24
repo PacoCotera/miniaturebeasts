@@ -28,7 +28,7 @@ import { foot_at, slide_ms, slide_step, walk_from } from './foot-walk.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { pawn_slide_new } from './pawnslide.mjs';
-import { slab_slide_new, slab_slide_start } from './slabslide.mjs';
+import { slab_slide_new, slab_slide_start, slab_sliding } from './slabslide.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 import { way_pull } from './dig.mjs';
 
@@ -173,7 +173,7 @@ function event_fx(fx, game, lv, event, clock) {
   pos_of(EVENT_AT[kind], game, lv, first, second);
   if (pos.ok === 0) return;
   if (clock.motion === 1) motion_fx(fx, game, flags, clock);
-  if (kind === EV_PUSHED && clock.motion === 1) slab_slide_start(fx.glide, first, pos.x, pos.y, game.facing, clock.now);
+  if (kind === EV_PUSHED && clock.motion === 1) slab_slide_start(fx.glide, first, pos, game.facing, clock.now);
   if (flags & FXF_RING_HEARD) fx.ring_heard_at = clock.now;
   if (flags & FXF_GLINT) glint_add(fx, pos.x, pos.y, clock.now);
   if (flags & FXF_FLOAT) float_event(fx, kind, first, second, clock.now);
@@ -322,7 +322,7 @@ export function fx_mapflash(fx, cell, now) {
 
 // Whether anything shown is still moving (the page redraws each frame while it is).
 export function fx_live(fx, now) {
-  if (fx.burst_n + fx.float_n + fx.glint_n + fx.pstrike_n > 0) return 1;
+  if (fx.burst_n + fx.float_n + fx.glint_n + fx.pstrike_n > 0 || slab_sliding(fx.glide, fx.glide.slot, now) === 1) return 1;
   if (Math.max(fx.pulse_at, fx.bump_at, fx.plate_at, fx.flash_at, fx.ring_heard_at) >= 0) return 1;
   for (let k = 0; k < MAT_COUNT; k++) if (fx.pop_at[k] >= 0 && now - fx.pop_at[k] < POP_MS) return 1;
   return 0;

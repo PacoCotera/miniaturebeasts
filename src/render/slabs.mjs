@@ -8,10 +8,15 @@ import { POD_DX, POD_DY, COLOUR_CREAM } from '../data/hold.mjs';
 import { port_blit } from './blit.mjs';
 import { shadow_lay } from './pieces.mjs';
 
-// One slab with its ground shadow under it (drawn first, through the stones' shadow tables): its picture on the tile whose corner is at
-// (x, y) of the place's picture, the apron counted. `shadow` is the pieces art's slab shadow, null when the art has none.
-export function slab_draw(port, hart, shadow, x, y, lut) {
-  if (shadow !== null) shadow_lay(port, shadow, x + shadow.dx, y + shadow.dy, lut);
+// The slab's ground shadow, drawn first, through the stones' shadow tables: the slab's tile has its corner at (x, y) of the place's
+// picture, the apron counted. `art` is the pieces art (null, or with no slab shadow: nothing is drawn).
+export function slab_shadow_draw(port, art, x, y, lut) {
+  const shadow = art === null || art === undefined ? null : art.slab_shadow;
+  if (shadow) shadow_lay(port, shadow, x + shadow.dx, y + shadow.dy, lut);
+}
+
+// One slab: its picture on the tile whose corner is at (x, y) of the place's picture.
+export function slab_draw(port, hart, x, y, lut) {
   const slab = hart.slab;
   port_blit(port, x + slab.dx, y + slab.dy, slab, lut);
 }
