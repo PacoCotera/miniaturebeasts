@@ -43,7 +43,7 @@ test('on the map the cell he stands on is framed and a cell he walked a place in
   g.place[START].walked = 1;
   g.been[START + 1] = 1;   // been there, no place walked: not explored
   const out = probe_new();
-  probe_fill(out, g, realm_made());
+  probe_fill(out, g, realm_ring());
   assert.equal(out.ex, 1);
   assert.equal(out.total, 25);
   assert.equal(out.filled, 1);
@@ -85,6 +85,21 @@ test('a flag that opens no tile adds none', () => {
   once_spend(g.once, ONCE_TEACH_EATS);
   once_spend(g.once, ONCE_MET + TILE_FLAG);
   assert.deepEqual(signs_of(g), [TILE_FLAG]);
+});
+
+test('under way the first Probe\'s square shows every place that can be stood in, whether or not the baked reach lists it', () => {
+  const g = game_new();
+  g.phase = PHASE_MAP;
+  game_set_out(g, START, 2);
+  g.cell = START + MAP_W;   // just south of the flag: the baked list leaves it out
+  const r = realm_ring();
+  r.reach_n[0] = 1;
+  r.pass[START + MAP_W + 1] = 0;
+  const out = probe_new();
+  probe_fill(out, g, r);
+  assert.equal(out.total, 24);
+  assert.equal(out.dot[3 * 5 + 2], DOT_SHOWN | DOT_HERE);
+  assert.equal(out.dot[3 * 5 + 3], 0);
 });
 
 test('a start the realm does not list leaves the grid empty', () => {
