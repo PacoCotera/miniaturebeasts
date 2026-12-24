@@ -10,13 +10,13 @@ import { level_walks, level_kind, level_feat_at, level_rim } from './level.mjs';
 import { soft_lets } from './soft.mjs';
 import { MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP } from '../data/codes.mjs';
 
-// Does the tile walk, or let him on as soft ground (state/soft.mjs: `ask` null asks the level alone)? `slot` is the place's number.
-function tile_goes(ask, slot, lv, i) {
-  return level_walks(lv, i) === 1 || soft_lets(ask, slot, lv, i) === 1 ? 1 : 0;
+// Does the tile walk, or let him on as soft ground (state/soft.mjs)? `ask` null: the level alone. `across` 1: the place a step lands in.
+function tile_goes(ask, across, lv, i) {
+  return level_walks(lv, i) === 1 || soft_lets(ask, ask === null ? -1 : across === 1 ? ask.across : ask.here, lv, i) === 1 ? 1 : 0;
 }
 
 function tiles_walk(la, from_tile, lb, to_tile, ask = null) {
-  return tile_goes(ask, ask === null ? -1 : ask.here, la, from_tile) && tile_goes(ask, ask === null ? -1 : ask.across, lb, to_tile) ? 1 : 0;
+  return tile_goes(ask, 0, la, from_tile) && tile_goes(ask, 1, lb, to_tile) ? 1 : 0;
 }
 
 // The column and the row in `lb` that a step toward dir from column x, row y of the place beside it lands on:
@@ -57,10 +57,10 @@ export function edge_side_open(la, lb, dir) {
   return 0;
 }
 
-// Can he stand on tile (x, y) of the place `ask.here`? Ground that does not block (mud and scree count when the game says they let him on:
-// state/soft.mjs) and no bush on it: what a step onto the tile asks first. Without a game, the level alone.
+// Can he stand on tile (x, y) of the place? Ground that walks (mud and scree too where state/soft.mjs lets him on) and no bush on it: what
+// a step onto the tile asks first.
 export function walk_stands(lv, x, y, ask = null) {
-  return tile_goes(ask, ask === null ? -1 : ask.here, lv, y * lv.grid.width + x) === 1 && level_feat_at(lv, x, y) < 0;
+  return tile_goes(ask, 0, lv, y * lv.grid.width + x) === 1 && level_feat_at(lv, x, y) < 0;
 }
 
 // Why a step from (x, y) toward dir does not happen, or WHY_OPEN. A pure read of the level.

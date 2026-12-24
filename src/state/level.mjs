@@ -1,7 +1,7 @@
 // What the rules read of one place: the place's record and the blocking table, the bush list with its tile map, the tiles no Call could
 // ever reach (they are never under the veil), how many tiles can be walked, and the line mask. Plain records and typed arrays.
 // store/level.mjs fills it from a place record; rules/lines.mjs is the one writer of the line mask and of the held set pieces.
-import { PLACE_MAX_W, PLACE_MAX_H, FEAT_MAX, FEAT_BUSH, T_ROCK, T_WADE, T_SCREE, DIR_UP, DIR_DOWN } from '../data/walk.mjs';
+import { PLACE_MAX_W, PLACE_MAX_H, FEAT_MAX, FEAT_BUSH, T_ROCK, DIR_UP, DIR_DOWN } from '../data/walk.mjs';
 import { FACE_ROWS, BANK_SITES_MAX, GAP_SITES_MAX } from '../data/round.mjs';
 import { GAP_MAX } from '../data/dig-spot.mjs';
 import { FIT_SETS } from '../data/fit.mjs';
@@ -94,13 +94,6 @@ export function level_walks(lv, i) {
   if (lv.dgap_n > 0 && level_gap_at(lv, i % lv.grid.width, (i / lv.grid.width) | 0) === 1) return 0;
   if (lv.blocked[lv.grid.tiles[i]] === 0) return 1;
   return lv.way_n > 0 && level_way_at(lv, i % lv.grid.width, (i / lv.grid.width) | 0) >= 0 ? 1 : 0;
-}
-
-// Is tile i mud or scree that nothing else shuts: no line over it and no gap's rocks. Ground a Tuliko, or his own path, lets him onto.
-export function level_soft(lv, i) {
-  const kind = lv.grid.tiles[i];
-  if ((kind !== T_WADE && kind !== T_SCREE) || lv.line[i] !== 0) return 0;
-  return lv.dgap_n > 0 && level_gap_at(lv, i % lv.grid.width, (i / lv.grid.width) | 0) === 1 ? 0 : 1;
 }
 
 // Is tile i reached from the ways in: the baked reach, and the cut of a dug way (the bake knows nothing of it).

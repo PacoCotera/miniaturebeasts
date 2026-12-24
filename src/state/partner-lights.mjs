@@ -26,9 +26,3 @@ export function partner_calms(game, i) {
 export function partner_tulikos(game) {
   return game.partner >= 0 && game.dock.mibi_sp[game.partner] === SP_TULIKO ? 1 : 0;
 }
-
-// Does a Tuliko walk with him so that mud and scree let him on (state/soft.mjs)? In a place she is at his heel; on the map, or on the way
-// between places, she is along (told to stay is a place's own, and ends when he leaves it).
-export function partner_crosses(game) {
-  return partner_tulikos(game) === 1 && (game.phase !== PHASE_PLACE || partner_heel(game) === 1) ? 1 : 0;
-}
