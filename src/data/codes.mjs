@@ -33,7 +33,7 @@ export const EV_SET_OUT = 7;      // a = the start cell
 export const EV_ENTERED = 8;      // a = the cell, b = 1 the first time he is in it
 export const EV_CROSSED = 9;      // a = the cell he left, b = the cell he is in
 export const EV_MAP_STEP = 10;    // a = the cell he left, b = the cell he is in
-export const EV_PUSHED = 11;      // a = the slab's place in the list, b = what lay under it
+export const EV_PUSHED = 11;      // a = the slab's place in the list, b = what lay under it (UNDER_NONE after the first push)
 export const EV_TOOK_POD = 12;    // a = the pod's ground
 export const EV_TOOK_LEFT = 13;   // a = the supply, b = how much
 export const EV_ENDED = 14;       // a = the branch (END_*), b = the crate's place in the Bay, or -1
@@ -267,6 +267,10 @@ export const MSG_NIGHT_KINDS = 110;   // a = id of the first closed, b = how man
 export const MSG_SIGN_GLOW_FOG = 111;    // a sign: the Tuikis at his heel, a Call in a fog bank, first time
 export const MSG_SIGN_GLOW_DARK = 112;   // a sign: the same, first time at night
 export const MSG_LEE = 113;          // her lee holds, the first time on a walk: "<name> plants herself beside you."
-export const MSG_SIGN_NOSE_HERE = 114;   // a sign: the Untuva at his heel smells a buried pod, first time, he stands next to its tile
-export const MSG_SIGN_NOSE_NEAR = 115;   // the same, he is farther off
-export const MSG_COUNT = 116;
+export const MSG_TEACH_WARM = 114;   // on the first walk, a stone that is only warm on the screen: "A warm stone · ✓ takes its Energy"
+export const MSG_PT_SETTLES = 115;   // the partner Peplos settles: weather is coming
+export const MSG_PT_BOUNCES = 116;   // the partner Peplos bounces again: it will clear soon
+export const MSG_SIGN_RING_MORE = 117;   // a sign: the Tuliko along, the first time: "With <name> along, you can go one ring further."
+export const MSG_SIGN_NOSE_HERE = 118;   // a sign: the Untuva at his heel smells a buried pod, first time, he stands next to its tile
+export const MSG_SIGN_NOSE_NEAR = 119;   // the same, he is farther off
+export const MSG_COUNT = 120;

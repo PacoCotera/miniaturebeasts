@@ -51,3 +51,18 @@ export function with_partner(s, sp) {
   game_set_partner(s.g, 0);
   game_set_phase(s.g, PHASE_PLACE);
 }
+
+// A 24 x 14 place with a drop of four columns (10 to 13): raised ground on rows 0 to 5, rock on rows 6 to 8, the foot on row 9, the lip
+// on row 5. The fixture's kind 1 is a wall. He stands at (1, 12), far off.
+export const DROP_W = 24;
+export const DROP_COLS = [10, 11, 12, 13];
+export function drop_scene() {
+  const p = place_hand(DROP_W, 14);
+  p.clear.fill(1);
+  for (let y = 0; y < 6; y++) for (const x of DROP_COLS) p.raised[y * DROP_W + x] = 1;
+  for (let y = 6; y < 9; y++) for (const x of DROP_COLS) p.steep[y * DROP_W + x] = 1;
+  const s = scene_of(p);
+  for (let y = 6; y < 9; y++) for (const x of DROP_COLS) s.lv.grid.tiles[y * DROP_W + x] = 1;
+  game_set_pos(s.g, 1, 12);
+  return s;
+}

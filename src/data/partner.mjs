@@ -1,4 +1,4 @@
-import { SP_LOIKA, SP_AZKON, SP_UNTUVA } from './species.mjs';
+import { SP_LOIKA, SP_AZKON, SP_PEPLOS, SP_UNTUVA } from './species.mjs';
 // The partner on the walk: her states, and where her name sits in the top bar (the walk's 240-wide screen).
 export const PARTNER_NONE = -1;     // no partner carried; also her tile when she has none
 export const PARTNER_HEEL = 0;      // she walks one tile behind him
@@ -12,6 +12,15 @@ export const PARTNER_NAME_Y = 9;
 // and the Untuva's helps come later, each its own build.
 export const PARTNER_LEE_KINDS = [SP_AZKON];
 
+// The kinds whose grown partner at his heel reads the weather's turns for him (state/partner-weather.mjs): she settles when rain or a fog
+// bank will reach his place within PARTNER_WEATHER_LIGHT, and bounces when the rain will stop or pause, or the fog leave, within it. A
+// place costs a light an action, so the light is also the bank's actions.
+export const PARTNER_WEATHER_KINDS = [SP_PEPLOS];
+export const PARTNER_WEATHER_LIGHT = 12;
+export const PW_NONE = 0;     // nothing turns near
+export const PW_SETTLE = 1;   // weather is coming: her settled frames
+export const PW_BOUNCE = 2;   // it will clear soon: her bob frames
+
 // What the Tuikis at his heel lights (one place for the numbers; the rules ask state/partner-lights.mjs partner_lights). Her tail glows
 // gold in a fog bank, at dusk and at night: his Call reaches 6 tiles in a fog bank (4 without her), and at night the lit round about him
 // is 5 tiles (3 and a half without her). The lamp's radius in picture pixels is the same 5 tiles at 48 px, and the sight's square is
@@ -23,6 +32,8 @@ export const PARTNER_LAMP_R = 240;
 export const PARTNER_CALM_REACH = 4;
 // The once-flag of the calm's first line (the rewrite's own, after the glow's two).
 export const ONCE_CALM = 92;
+// The once-flag of the partner's ring line (the Tuliko along: one ring further).
+export const ONCE_RING_MORE = 93;
 // The once-flags of the two first-time lines (the rewrite's own, after the reference's 89 of data/once.mjs): the fog's and the dark's.
 export const ONCE_GLOW_FOG = 90;
 export const ONCE_GLOW_DARK = 91;
@@ -31,4 +42,4 @@ export const ONCE_GLOW_DARK = 91;
 export const PARTNER_NOSE_REACH = 3;
 export const PARTNER_NOSE_KIND = SP_UNTUVA;   // the kind that has the nose
 // The once-flag of the nose's first line (the rewrite's own, after the calm's), shared by its two readings.
-export const ONCE_NOSE = 93;
+export const ONCE_NOSE = 94;

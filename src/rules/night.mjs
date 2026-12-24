@@ -295,6 +295,11 @@ export function night_scene_named(game, id) {
   return night_has_page(game.night, id);
 }
 
+// Is the bit `bit` of her day's record (night.sleep) set.
+export function night_scene_marked(game, id, bit) {
+  return (night_sleep_of(game.night, id) & bit) !== 0 ? 1 : 0;
+}
+
 // A bit of her day's record (night.sleep): set when `on` is 1, else cleared.
 export function night_scene_mark(game, id, bit, on) {
   const record = night_sleep_of(game.night, id);

@@ -1,7 +1,7 @@
-// The pictures of a Tuliko's airing, which plays on the spot (the rules' beat says which): her scales lift one row, then every row,
-// ruffled and held, and settle. The tell stands, and a step is a walking frame. (A Wickle's own pictures: wickle-pose.mjs.)
-import { BEATS, ROW_AIR, habit_row } from '../data/habit.mjs';
-import { AIR_FRAME } from '../data/creature-tuliko.mjs';
+// The pictures of a Tuliko's airing and hop. Her airing plays on the spot (the rules' beat says which): her scales lift one row, then
+// every row, ruffled and held, and settle. The tell stands, and a step is a walking frame. (A Wickle's own pictures: wickle-pose.mjs.)
+import { BEATS, ROW_AIR, ROW_HOP, habit_row } from '../data/habit.mjs';
+import { AIR_FRAME, HOP_LEAN, HOP_AIR, HOP_LAND } from '../data/creature-tuliko.mjs';
 import { game_here } from '../state/game.mjs';
 
 // While every scale is up she ruffles: they fall and rise twice, one picture each RUFFLE_MS, her
@@ -28,4 +28,16 @@ export function air_pose(pose, game, i, now) {
   const pl = game_here(game), beat = pl.cr_hab_n[i] - pl.cr_hab_tell[i], row = habit_row(pl.cr_sp[i], pl.cr_hab[i]);
   pose.air = row === ROW_AIR && pose.step < 0 && beat >= 0 ? ruffled(pose, beat, now) : -1;
   return pose.air >= 0 ? 1 : 0;
+}
+
+// The picture of her hop by beat: she leans out at the lip (hop-0), is landed at the foot (hop-2) for the beat that takes her down and the
+// next; the tell and her last beat are her idle. While her tile moves down the face (pose.drop: a hop or a fright) she is drawn hop-1.
+const HOP_FRAME = [HOP_LEAN, HOP_LAND, HOP_LAND, -1];
+
+// Sets pose.hop (-1 for none) of creature i. Returns 1 when it is drawn.
+export function hop_pose(pose, game, i) {
+  const pl = game_here(game), beat = pl.cr_hab_n[i] - pl.cr_hab_tell[i];
+  const plays = habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_HOP && pose.step < 0 && beat >= 0;
+  pose.hop = pose.drop === 1 ? HOP_AIR : plays ? HOP_FRAME[Math.min(beat, BEATS - 1)] : -1;
+  return Number(pose.hop >= 0);
 }

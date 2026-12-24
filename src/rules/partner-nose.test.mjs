@@ -62,8 +62,10 @@ test('an Untuva at his heel smells a buried pod within 3 tiles, shows it, and wa
   walk_press(game, lv, DIR_RIGHT);
   assert.equal(Math.abs(place.pt_x - from_x) + Math.abs(place.pt_y - from_y), 1, 'she goes one tile for each step of his');
   assert.equal(at_him(), false);
-  for (const dir of [DIR_UP, DIR_UP, DIR_DOWN, DIR_DOWN, DIR_UP, DIR_UP]) walk_press(game, lv, dir);   // he paces up and down; she walks on
-  assert.deepEqual([place.pt_x, place.pt_y], [5, 2], `she is on the pod and waits there (${game.x},${game.y})`);
+  for (const dir of [DIR_DOWN, DIR_DOWN, DIR_UP, DIR_UP, DIR_DOWN, DIR_DOWN]) walk_press(game, lv, dir);   // he paces; she walks on
+  assert.equal(Math.abs(place.pt_x - 5) + Math.abs(place.pt_y - 2), 1, `she waits beside the pod (${place.pt_x},${place.pt_y})`);
+  assert.equal(place.pod.x[at] === place.pt_x && place.pod.y[at] === place.pt_y, false, 'never on its tile');
+  assert.equal(place.pod.hid[at], 0);
   assert.equal(game.spent, 9, 'only his steps cost a light');
 });
 
@@ -84,21 +86,44 @@ test('a pod farther off than the nose, an unburied one and a shown one are not s
   assert.equal(game_here(loika).pod.hid[pod], 1);
 });
 
-test('the check button digs the pod she waits on, and she is at his heel again; the line is "close by" when he is farther off', () => {
+test('the check button digs the pod she waits beside, and she is at his heel again; the line is "close by" when he is farther off', () => {
   const [game, lv] = setup(SP_UNTUVA);
   bury(game, 4, 2);
   walk_press(game, lv, DIR_LEFT);   // refused at the edge: nothing smelled yet
   game_set_pos(game, 1, 1);
   walk_press(game, lv, DIR_RIGHT);
   assert.equal(game.note_kind[game.note_n - 1], MSG_SIGN_NOSE_NEAR, 'he is two tiles from the pod');
-  while (game_here(game).pt_x !== 4) walk_press(game, lv, DIR_RIGHT);
   const place = game_here(game);
+  for (let i = 0; i < 4; i++) walk_press(game, lv, i % 2 === 0 ? DIR_UP : DIR_DOWN);   // he paces in rows 0 and 1, out of her way
+  assert.equal(Math.abs(place.pt_x - 4) + Math.abs(place.pt_y - 2), 1, 'she waits beside it');
   game_set_pos(game, 3, 2);
   game_set_facing(game, DIR_RIGHT);
-  assert.equal(finds_action(game, lv), CHECK_DIG_POD, 'she is on it and the pod is still the thing to dig');
+  assert.equal(finds_action(game, lv), CHECK_DIG_POD, 'the pod is in front of him in the ordinary way, with nobody on it');
   finds_confirm(game, lv);
   assert.equal(place.pod.count, 0);
   assert.deepEqual([partner_heel(game), partner_nosing(game)], [1, 0]);
+});
+
+// Where she ends when he comes at the pod (5, 2) along row `row` from the west, or down column 5 from the north.
+function beside_from(first, steps, dir) {
+  const [game, lv] = setup(SP_UNTUVA);
+  const at = bury(game, 5, 2);
+  game_set_pos(game, first[0], first[1]);
+  partner_arrive(game, first[0], first[1]);
+  for (let i = 0; i < steps; i++) walk_press(game, lv, dir);
+  const place = game_here(game);
+  for (let i = 0; i < 8; i++) walk_press(game, lv, i % 2 === 0 ? DIR_LEFT : DIR_RIGHT);
+  return [place, at, game];
+}
+
+test('she waits on a free side of the pod, never between him and it, and the south side last', () => {
+  const [west] = beside_from([2, 2], 1, DIR_RIGHT);   // along the row from the west: not the west side, which lies on his line
+  assert.equal(Math.abs(west.pt_x - 5) + Math.abs(west.pt_y - 2), 1);
+  assert.notDeepEqual([west.pt_x, west.pt_y], [4, 2]);
+  const [north] = beside_from([5, 0], 1, DIR_DOWN);   // down the column from the north: not the north side
+  assert.equal(Math.abs(north.pt_x - 5) + Math.abs(north.pt_y - 2), 1);
+  assert.notDeepEqual([north.pt_x, north.pt_y], [5, 1]);
+  assert.notDeepEqual([north.pt_x, north.pt_y], [5, 3], 'south is the last of the four sides');
 });
 
 test('"come" before the dig: she is at his heel and does not go back to the pod, which stays shown', () => {
@@ -122,4 +147,5 @@ test('a cliff between: she stops on the nearest tile and the pod still shows', (
   assert.equal(place.pod.hid[at], 0);
   assert.equal(place.pt_stay, PARTNER_NOSE);
   assert.equal(place.pt_x, 3, 'on the nearest tile this side of the wall');
+  assert.notEqual(place.pt_x + place.pt_y * 10, 5 + 2 * 10, 'never on the pod tile');
 });

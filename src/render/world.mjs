@@ -40,7 +40,7 @@ import { CASSETTE_MAX } from '../data/cassette.mjs';
 import { reeds_place, reed_sort_over, reed_touches, head_sort, picture_on } from './reeds-clear.mjs';
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
-import { partner_drawn, partner_in_pack, partner_pose, partner_frame, partner_turned, POSE_IDLE } from './partner.mjs';
+import { partner_drawn, partner_in_pack, partner_pose, partner_frame, partner_lift, partner_turned, partner_look_x, POSE_IDLE } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 import { tdig_grit_of, gaps_add, gap_draw } from './tuikis-dig.mjs';
@@ -142,10 +142,10 @@ function partner_draw(port, art, sc) {
   const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + (walks ? CREATURE_IDLE_FRAMES : 0)];
   const frame = partner_frame(pose, art, idle, sc);
   const at = { x: (place.pt_x + APRON) * TILE, y: (place.pt_y + APRON) * TILE };
-  const flip = partner_turned(pose, sc.game.x, place.pt_x);
-  const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX;
-  port_blit(port, shown, at.y + PAWN_DY, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), creature_lut(art, sc.light, kind));
-  ember_blit(port, shown, at.y + PAWN_DY, ember_partner(art, sc.light, kind, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip)));
+  const flip = partner_turned(pose, partner_look_x(sc.game, place, pose), place.pt_x);
+  const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX, top = at.y + PAWN_DY - partner_lift(pose, sc);
+  port_blit(port, shown, top, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), creature_lut(art, sc.light, kind));
+  ember_blit(port, shown, top, ember_partner(art, sc.light, kind, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip)));
 }
 
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a

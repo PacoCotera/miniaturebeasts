@@ -1,9 +1,10 @@
 // The Untuva's nose (her help at his heel): after a step of his, a buried pod within PARTNER_NOSE_REACH tiles of her that no Call has
-// shown shows as a Call shows it, with no light spent and nobody startled; she leaves his heel, walks to its tile one tile for each step
-// of his and waits there (PARTNER_NOSE: no help, no extra tile, the top bar says she stays) until he digs it up (she is at his heel
-// again) or tells her to come (the pod stays shown, so it is not found twice). Writes only through state/.
+// shown shows as a Call shows it, with no light spent and nobody startled; she leaves his heel, walks to a free side of its tile (never
+// its own tile, never between him and it), one tile for each step of his, and waits there, her face to it (PARTNER_NOSE: no help, no extra
+// tile, the top bar says she stays) until he digs it up (she is at his heel again) or tells her to come (the pod stays shown, so it is
+// not found twice). Writes only through state/.
 import { PHASE_PLACE } from '../data/expedition.mjs';
-import { DIR_DX, DIR_DY } from '../data/walk.mjs';
+import { DIR_DX, DIR_DY, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { PARTNER_NOSE, PARTNER_NOSE_REACH, PARTNER_NOSE_KIND } from '../data/partner.mjs';
 import { MSG_SIGN_NOSE_HERE, MSG_SIGN_NOSE_NEAR } from '../data/codes.mjs';
 import { SIGN_PRI_NOTICE } from '../data/signs.mjs';
@@ -20,29 +21,84 @@ function tiles_between(ax, ay, bx, by) {
   return Math.abs(ax - bx) + Math.abs(ay - by);
 }
 
-// The neighbour of her tile, direction `dir`: nearer the pod tile (tx, ty) than her own tile, or -1 when it is not.
-function nearer_dir(place, dir, tx, ty) {
-  const here = tiles_between(place.pt_x, place.pt_y, tx, ty);
-  return tiles_between(place.pt_x + DIR_DX[dir], place.pt_y + DIR_DY[dir], tx, ty) < here ? dir : -1;
+// May she step or wait on tile (x, y): ground a wild one can stand on, and never the pod's own tile (it stays empty, the pod shows whole).
+function free_for_her(game, lv, x, y, pod) {
+  return (x !== pod.x || y !== pod.y) && stand_wild(game, lv, -1, x, y) === 1 ? 1 : 0;
 }
 
-// One tile toward the pod `at` of the list: a free tile nearer it. When the nearer tile is his own she steps round him, to a free tile
-// across the way; when a cliff or a bush is in the way she stops on the nearest tile and the pod shows all the same.
+const REACH_MAX = PLACE_MAX_W * PLACE_MAX_H;
+// Of each tile she can walk to, the tile before it on the way from hers (-1 hers, -2 not reached):
+const PARENT = new Int16Array(REACH_MAX);
+const QUEUE = new Int16Array(REACH_MAX);    // the tiles reached, nearest first
+
+// Spreads out from her tile over the tiles she can walk to, not through the pod's tile, nor his, nor a bush or a cliff. Returns how many.
+function reach_fill(game, lv, place, pod) {
+  const width = lv.grid.width;
+  PARENT.fill(-2, 0, width * lv.grid.height);
+  QUEUE[0] = place.pt_y * width + place.pt_x;
+  PARENT[QUEUE[0]] = -1;
+  let tail = 1;
+  for (let head = 0; head < tail; head++) {
+    const [col, row] = [QUEUE[head] % width, Math.floor(QUEUE[head] / width)];
+    for (let dir = 0; dir < 4; dir++) {
+      const [nx, ny] = [col + DIR_DX[dir], row + DIR_DY[dir]];
+      if (free_for_her(game, lv, nx, ny, pod) === 0 || PARENT[ny * width + nx] !== -2) continue;
+      PARENT[ny * width + nx] = QUEUE[head];
+      QUEUE[tail++] = ny * width + nx;
+    }
+  }
+  return tail;
+}
+
+// One tile on her way to the tile `to`, or, when a cliff or a bush shuts the way, to the nearest tile she can reach: she stops there and
+// the pod shows all the same. She walks round him and round the pod.
+function nose_step(game, lv, place, to, pod) {
+  const [width, count] = [lv.grid.width, reach_fill(game, lv, place, pod)];
+  const far = (i) => tiles_between(QUEUE[i] % width, Math.floor(QUEUE[i] / width), to.x, to.y);
+  let best = 0;
+  for (let i = 1; i < count; i++) if (far(i) < far(best)) best = i;
+  let at = QUEUE[best];
+  if (PARENT[at] < 0) return;   // she is on the nearest tile already
+  while (PARENT[PARENT[at]] >= 0) at = PARENT[at];
+  place.pt_x = at % width;
+  place.pt_y = Math.floor(at / width);
+}
+
+// Where the tile (fx, fy) lies on the line through the pod and the tile (sx, sy) beside it: above 0 on the side of (sx, sy), below 0 across
+// the pod, 0 when the three are not in one line (or it is the pod's own).
+function line_dot(fx, fy, sx, sy, pod) {
+  const [dx, dy, hx, hy] = [sx - pod.x, sy - pod.y, fx - pod.x, fy - pod.y];
+  return hx * dy - hy * dx === 0 ? hx * dx + hy * dy : 0;
+}
+
+// The side of the pod she waits on is ranked: east and west first, then north, south last (her picture would stand over the pod's); the
+// tile nearer her way first. Rank -1: not free, or on his line to the pod (she would stand in front of it).
+const SIDE_TIER = [1, 2, 0, 0];   // by direction: up, down, left, right
+function side_rank(game, lv, place, dir, pod) {
+  const [sx, sy] = [pod.x + DIR_DX[dir], pod.y + DIR_DY[dir]];
+  if (line_dot(game.x, game.y, sx, sy, pod) > 0) return -1;
+  const own = sx === place.pt_x && sy === place.pt_y;
+  return own || free_for_her(game, lv, sx, sy, pod) === 1 ? SIDE_TIER[dir] * 100 + tiles_between(place.pt_x, place.pt_y, sx, sy) : -1;
+}
+
+// The direction from the pod of the side she waits on, or -1 when none of its four sides can be stood on.
+function side_pick(game, lv, place, pod) {
+  let best = -1;
+  let best_rank = -1;
+  for (let dir = 0; dir < 4; dir++) {
+    const rank = side_rank(game, lv, place, dir, pod);
+    if (rank >= 0 && (best < 0 || rank < best_rank)) { best = dir; best_rank = rank; }
+  }
+  return best;
+}
+
+// One tile toward a free side of the pod `at` of the list, and there she waits, her face to it (render/partner.mjs). Beside it already, and
+// not on his line to it, she stays. With no side to stand on she goes for the nearest tile she can reach.
 function nose_walk(game, lv, place, at) {
-  const [tx, ty] = [place.pod.x[at], place.pod.y[at]];
-  let round = -1;   // the direction of the tile nearer the pod that is his: she goes round it
-  for (let dir = 0; dir < 4; dir++) {
-    if (nearer_dir(place, dir, tx, ty) < 0) continue;
-    const [nx, ny] = [place.pt_x + DIR_DX[dir], place.pt_y + DIR_DY[dir]];
-    if (stand_wild(game, lv, -1, nx, ny) === 1) { place.pt_x = nx; place.pt_y = ny; return; }
-    if (nx === game.x && ny === game.y) round = dir;
-  }
-  if (round < 0) return;
-  for (let dir = 0; dir < 4; dir++) {
-    const [nx, ny] = [place.pt_x + DIR_DX[dir], place.pt_y + DIR_DY[dir]];
-    const across = DIR_DX[dir] * DIR_DX[round] + DIR_DY[dir] * DIR_DY[round] === 0;
-    if (across && stand_wild(game, lv, -1, nx, ny) === 1) { place.pt_x = nx; place.pt_y = ny; return; }
-  }
+  const pod = { x: place.pod.x[at], y: place.pod.y[at] };
+  if (tiles_between(place.pt_x, place.pt_y, pod.x, pod.y) === 1 && line_dot(game.x, game.y, place.pt_x, place.pt_y, pod) <= 0) return;
+  const side = side_pick(game, lv, place, pod);
+  nose_step(game, lv, place, side < 0 ? pod : { x: pod.x + DIR_DX[side], y: pod.y + DIR_DY[side] }, pod);
 }
 
 function untuva_partner(game) {
