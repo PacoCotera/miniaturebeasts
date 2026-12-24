@@ -271,14 +271,14 @@ export function seek_eat_act(game, level, i) {
   }
   const stop = round_meal_end(game, i);
   if (stop >= 0) {
-    if (stop === 1) moment_nap_start(game, i, 1);
+    if (stop === 1) moment_nap_start(game, level, i, 1);
     else game_cr_state(game, i, ST_IDLE, 0);
     return;
   }
   const moment = SP_MOMENT[place.cr_sp[i]];
   if (moment === MOMENT_MEAL) {
     if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUND) !== 0) round_over(game, i);
-    moment_nap_start(game, i, 0);
+    moment_nap_start(game, level, i, 0);
     return;
   }
   game_cr_state(game, i, ST_IDLE, 0);

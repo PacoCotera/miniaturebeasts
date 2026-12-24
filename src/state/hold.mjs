@@ -124,6 +124,14 @@ export function hold_pod_set_atlas(hold, at, atlas) {
   hold.pod_atlas[at] = atlas;
 }
 
+// The pod at `at` is her own, the sleeper `id`'s, her bed tile (bx, by): a meal pod of a record made before a nap was her pod, taken up
+// whole (rules/pods.mjs pods_one_mibi).
+export function hold_pod_set_loika(hold, at, id, bx, by) {
+  hold.pod_loika[at] = id;
+  hold.pod_bx[at] = bx;
+  hold.pod_by[at] = by;
+}
+
 // A pod taken up from a record has her name's number made again from the game's names (rules/pods.mjs pods_settle).
 export function hold_pod_set_name(hold, at, name) {
   hold.pod_name[at] = name;

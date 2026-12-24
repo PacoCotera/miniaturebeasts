@@ -5,7 +5,7 @@
 // one row (state/hold.mjs): it lies on the ground, then is taken into the case, and the same fields move. Writes only through state/;
 // events and notes out. Her ease (running or a Call in her hearing wakes her) is the record's own (rules/ease.mjs): a Loika with her ease
 // up at nightfall is not closed into her pod.
-import { HOW_NIGHT, NO_LOIKA } from '../data/night.mjs';
+import { HOW_NIGHT, NO_LOIKA, NAP_ASLEEP, ID_MAX } from '../data/night.mjs';
 import { CASSETTE_CARRIED } from '../data/cassette.mjs';
 import {
   EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_NONE, CHECK_TAKE_HER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
@@ -14,8 +14,8 @@ import {
 import {
   NOTE_PRI_DAY, PART_NIGHT, PART_MORNING, DAY_LIGHT, BED_LIGHT, PART_LEN, PART_DAWN, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N,
 } from '../data/day.mjs';
-import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
-import { SLOT_N, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT } from '../data/creatures.mjs';
+import { IDK_NIGHT, GS_NONE, WORLD_POD_MAX } from '../data/hold.mjs';
+import { SLOT_N, NAP_T, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT } from '../data/creatures.mjs';
 import { PLACE_RECS, MAP_W } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
@@ -133,11 +133,49 @@ function close_into_pod(game, cell, ground, i, id) {
     x = bed & 255;
     y = bed >> 8;
   }
+  lie_as_pod(game, cell, ground, i, id, x, y, game.days);
+}
+
+// Creature `i` (id `id`) of the place at `cell` is her pod on tile (x, y): her name's plate goes with it, and she is out of the place's
+// creatures. `night`: what the pod's row keeps to open by (a night's number, or NAP_ASLEEP and the actions of a nap left).
+function lie_as_pod(game, cell, ground, i, id, x, y, night) {
+  const pl = game_place(game, cell);
   podw_put_her(pl.pod, x, y, { ground, how: HOW_NIGHT, loika: id, bx: x, by: y });
   podw_set_id(pl.pod, pl.pod.count - 1, { sp: pl.cr_sp[i], idk: IDK_NIGHT, ida: id, idb: 0, name: game.night.name_no[id], gs: GS_NONE });
-  podw_set_night(pl.pod, pl.pod.count - 1, game.days);
+  podw_set_night(pl.pod, pl.pod.count - 1, night);
   game_cr_remove_at(game, cell, i);
   game_emit(game, EV_CLOSED, id, 0);
+}
+
+// A named one of a kind that naps after her meal (her nap begins) curls up where she stopped and is her pod, as the Loika is at night
+// (owner 2026-11-19: a pod is a mibi asleep in its shell, and nothing lays pods). Returns 1 when she is the pod; 0 (she naps standing) when
+// she has no name or the place has no room for a pod or one lies on her tile. `i`: her place in this place's creatures.
+export function night_nap_down(game, lv, i) {
+  const pl = game_here(game);
+  const id = pl.cr_id[i];
+  if (id >= ID_MAX || game.night.name_no[id] === 0 || pl.pod.count >= WORLD_POD_MAX || podw_at(pl.pod, pl.cr_x[i], pl.cr_y[i]) >= 0) return 0;
+  lie_as_pod(game, game.slot, lv.ground, i, id, pl.cr_x[i], pl.cr_y[i], NAP_ASLEEP + NAP_T + 1);
+  return 1;
+}
+
+// One action of the naps of this place: each nap pod has an action less to sleep; the one whose time is up opens and she stands on her
+// tile again. Returns her place in the creatures, or -1 when none woke (one wakes at a time: its caller asks again).
+export function night_nap_tick(game, lv) {
+  const pods = game_here(game).pod;
+  for (let i = 0; i < pods.count; i++) {
+    if (pods.loika[i] === NO_LOIKA || pods.night[i] <= NAP_ASLEEP) continue;
+    podw_set_night(pods, i, pods.night[i] - 1);
+    if (pods.night[i] > NAP_ASLEEP) continue;
+    WAKING.id = pods.loika[i];
+    WAKING.sp = pods.sp[i];
+    WAKING.x = pods.x[i];
+    WAKING.y = pods.y[i];
+    podw_remove(pods, i);
+    game_emit(game, EV_WOKE, WAKING.id, 0);
+    wake_here(game, lv, WAKING, 1);
+    return creature_of(game, WAKING.id);
+  }
+  return -1;
 }
 
 // Nightfall: every named Loika fed today that stands in this place becomes her pod at her bed. A fed Loika of another place is closed by
@@ -224,13 +262,13 @@ const WAKING = creature_spec_new();   // the one a pod wakes as: its id, kind an
 
 // She wakes on the tile her pod lay on, in this place, as the spec c says (id, kind, tile): her doings and her haunts for the new day as on
 // any arrival, her first step with the next action (the turn's own creatures' turn has gone by).
-function wake_here(game, lv, creature) {
+function wake_here(game, lv, creature, always) {
   const cw = lv.cw;
   if (!cw) return;
   const doings = doings_new();
   haunts_doings(cw.seed, creature.id, doings);
   const hs = new Int16Array(SLOT_N);
-  if (!haunts_on(doings, cw.sites, game.trip.turn, hs)) return;
+  if (!haunts_on(doings, cw.sites, game.trip.turn, hs) && always !== 1) return;
   creature.wary = doings.wary;
   creature.drive = doings.drive;
   creature.late = doings.late;

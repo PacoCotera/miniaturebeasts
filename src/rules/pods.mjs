@@ -3,15 +3,16 @@
 // and two numbers (data/pod-id.mjs), and a genome seed fixed at the take: the reference's hash(seed, 'gs', its id, its species,
 // the world turn; for a Loika's pod no turn: a wild Loika's young is settled from the start of the world). Writes only through state/.
 import { EV_TOOK_POD, MSG_TOOK_POD } from '../data/codes.mjs';
-import { HOW_SLAB, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX, LAND_MEADOWS } from '../data/hold.mjs';
+import { HOW_SLAB, IDK_SLAB, IDK_MEAL, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX, LAND_MEADOWS } from '../data/hold.mjs';
 import { pod_id_spell, pod_id_digits } from '../data/pod-id.mjs';
 import { HOME_KINDS } from '../data/home-kinds.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
-import { MAP_CELLS } from '../data/expedition.mjs';
+import { MAP_CELLS, PLACE_RECS } from '../data/expedition.mjs';
 import { game_emit, game_set_msg, game_here, game_press_start } from '../state/game.mjs';
+import { game_cr_remove_at } from '../state/creature.mjs';
 import {
   podw_shown_at, podw_put, podw_set_id, podw_set_name, podw_remove, podw_set_out, hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs,
-  hold_pod_set_got, hold_pod_set_atlas, hold_pod_set_name, hold_pod_set_bur, hold_sample_set_id, hold_sample_set_whose, podw_show
+  hold_pod_set_got, hold_pod_set_atlas, hold_pod_set_name, hold_pod_set_loika, hold_pod_set_bur, hold_sample_set_id, hold_sample_set_whose, podw_show
 } from '../state/hold.mjs';
 import { bay_pod_set_gs, bay_pod_set_name, bay_sample_set_id, bay_sample_set_whose } from '../state/bay.mjs';
 import { roster_sp } from '../state/roster.mjs';
@@ -114,10 +115,48 @@ function settle_crate(bay, crate, seed) {
   }
 }
 
+// The realm id of the mibi a pod is, or NO_LOIKA: a pod of hers (the sleeper's id), or a meal pod (her id is its first number).
+function pod_is(loika, idk, ida) {
+  return loika !== NO_LOIKA ? loika : idk === IDK_MEAL ? ida : NO_LOIKA;
+}
+
+// Where a standing creature of this id is: her place (a cell) and her place in its creatures, or -1 in cell.
+const STANDS = { cell: -1, i: -1 };
+function stands_find(game, id) {
+  STANDS.cell = -1;
+  for (let cell = 0; cell < PLACE_RECS && STANDS.cell < 0; cell++) {
+    const place = game.place[cell];
+    for (let i = 0; i < place.cr_n; i++) if (place.cr_id[i] === id) { STANDS.cell = cell; STANDS.i = i; break; }
+  }
+  return STANDS.cell >= 0;
+}
+
+// A pod is a mibi asleep in its shell, so one mibi is never two (owner 2026-11-19; a record of a game that laid a meal pod beside the
+// napper): a pod in the case whose mibi also stands makes her one: the pod stays, hers, and the standing one is gone; a meal pod on the
+// ground of a place whose mibi stands is gone and she stays. A pod the Station returned or the ground buried names no mibi: left alone.
+function pods_one_mibi(game) {
+  const hold = game.hold;
+  for (let i = 0; i < hold.pod_n; i++) {
+    const id = pod_is(hold.pod_loika[i], hold.pod_idk[i], hold.pod_ida[i]);
+    if (id === NO_LOIKA || !stands_find(game, id)) continue;
+    const place = game.place[STANDS.cell];
+    if (hold.pod_loika[i] === NO_LOIKA) hold_pod_set_loika(hold, i, id, place.cr_x[STANDS.i], place.cr_y[STANDS.i]);
+    game_cr_remove_at(game, STANDS.cell, STANDS.i);
+  }
+  for (let cell = 0; cell < PLACE_RECS; cell++) {
+    const pods = game.place[cell].pod;
+    for (let i = pods.count - 1; i >= 0; i--) {
+      if (pods.loika[i] !== NO_LOIKA || pods.idk[i] !== IDK_MEAL || !stands_find(game, pods.ida[i])) continue;
+      podw_remove(pods, i);
+    }
+  }
+}
+
 // A record taken up may hold pods without a genome seed and samples without an id (a format 2 save's: store/save/migrate.mjs): each in the
 // case and the crates gets the one the reference gives a crate sealed without one, from the world turn now. A pod or sample that has its
 // own is left as it is.
 export function pods_settle(game) {
+  pods_one_mibi(game);
   pods_settle_names(game);
   settle_hold(game, game.trip.seed);
   for (let crate = 0; crate < game.bay.count; crate++) settle_crate(game.bay, crate, game.trip.seed);
