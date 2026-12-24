@@ -18,7 +18,7 @@ export const PARTNER_LEE_KINDS = [SP_AZKON];
 export const PARTNER_CALL_FOG = 6;
 export const PARTNER_NIGHT_SQ = 25;
 export const PARTNER_LAMP_R = 240;
-// What the Loika at his heel calms: a wild one within this many tiles of him (rules/partner-calm.mjs; the one place of the number).
+// What the Loika at his heel calms: a wild one within this many tiles of him (state/partner-lights.mjs; the one place of the number).
 export const PARTNER_CALM_REACH = 4;
 // The once-flag of the calm's first line (the rewrite's own, after the glow's two).
 export const ONCE_CALM = 92;

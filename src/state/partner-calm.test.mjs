@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { partner_calms } from './partner-lights.mjs';
 import { ease_step, ease_env_fill } from '../rules/ease.mjs';
 import { creatures_tick } from '../rules/creatures.mjs';
+import { notice_threat } from '../rules/notice.mjs';
 import { scene, wild, step_of, with_partner, GAIT_WALK, GAIT_CREEP } from '../rules/wild-scene.test.mjs';
 import { game_set_pos, game_here } from './game.mjs';
 import { game_partner_stay } from './partner.mjs';
@@ -83,4 +84,15 @@ test('the other kinds notice his walking a tile later under her calm, never unde
     assert.equal(at(1, range - 1, GAIT_WALK), ST_ALERT);
     assert.equal(at(0, 1, GAIT_CREEP), at(1, 1, GAIT_CREEP));
   }
+});
+
+test('with no partner a bold one in fog, one tile off, does not notice his walking step (as before the calm)', () => {
+  const s = scene(20, 11);
+  const i = wild(s, { id: 40, sp: SHY, x: s.g.x + 1, y: s.g.y });
+  game_here(s.g).cr_bold[i] = 61;
+  const foggy = { moved: 1, walking: 1, fog: 1 };
+  assert.equal(notice_threat(s.g, i, foggy), 0);
+  with_partner(s, SP_LOIKA);
+  assert.equal(notice_threat(s.g, i, foggy), 0, 'nor under her calm');
+  assert.equal(notice_threat(s.g, i, { moved: 1, walking: 1, fog: 0 }), 1, 'in clear air she does');
 });

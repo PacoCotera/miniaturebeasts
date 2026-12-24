@@ -58,10 +58,11 @@ function keeps_routine(place, i) {
   return (SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) !== 0;
 }
 
-// How far off his walking step is noticed: the kind's range, a tile less for a bold one, two less in fog and one less under the
-// partner's calm (never under one tile).
+// How far off his walking step is noticed: the kind's range, a tile less for a bold one, two less in fog; under the partner's calm one
+// less again, but her calm never takes it under one tile. With no partner it is as it was.
 function walk_range(sp, bold, fog, calmed) {
-  return Math.max(1, SP_NOTICE_WALK[sp] - (bold > BOLD_NOTICE ? 1 : 0) - (fog === 1 ? NOTICE_FOG : 0) - calmed);
+  const range = SP_NOTICE_WALK[sp] - (bold > BOLD_NOTICE ? 1 : 0) - (fog === 1 ? NOTICE_FOG : 0);
+  return calmed === 1 && range > 1 ? range - 1 : range;
 }
 
 // How far off his creeping step is noticed: the kind's range less one, never under one tile.
