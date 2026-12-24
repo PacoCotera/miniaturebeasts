@@ -119,7 +119,7 @@ test('in a herd the four squares stand under the one whose name shows, else the 
   const g = game_new();
   game_cr_clear(g);
   const near = game_cr_add(g, cr_spec({ id: 1, x: 3, y: 3, sp: SP_TUIKIS }));
-  const far = game_cr_add(g, cr_spec({ id: 2, x: 9, y: 9, sp: SP_TUIKIS }));
+  const far = game_cr_add(g, cr_spec({ id: 2, x: 5, y: 9, sp: SP_TUIKIS }));
   for (const k of [near, far]) { game_cr_state(g, k, ST_IDLE, 0); game_cr_calm(g, k, 12); }
   const pips_of = (tag, k) => {
     const pixels = new Uint8Array(VIEW_W * VIEW_H);

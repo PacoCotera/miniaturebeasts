@@ -114,7 +114,7 @@ function nearest_settling(port, sc, pl) {
 function pips_holder(port, sc, pl) {
   const tag = sc.st === undefined ? -1 : sc.st.tag;
   const named = pl.cr_id.indexOf(tag);
-  const shown = named >= 0 && named < pl.cr_n;
+  const shown = named >= 0 && named < pl.cr_n && in_picture(port, sc, pl, named);
   if (shown && pl.cr_hab[named] !== HAB_NONE) return -1;
   return shown && settling(sc.game, pl, named) ? named : nearest_settling(port, sc, pl);
 }
