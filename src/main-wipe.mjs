@@ -13,6 +13,11 @@ import { boxes_up } from './main-boxes.mjs';
 let cover = null;            // the picture over the screens' words, which the menu's box is painted on too
 let shown = 0;               // 1 while a sweep is on the cover
 const was = { view: 0, waits: 0 };
+let quiet = 0;               // 1 while a held rest repeats: its repeats start no ripple
+
+export function wipe_quiet(on) {
+  quiet = on;
+}
 
 export function wipe_build(picture) {
   cover = picture;
@@ -36,7 +41,7 @@ export function wipe_before(game) {
 export function wipe_after(game, now, motion) {
   if (motion === 0) return;
   if (view_of(game) !== was.view) wipe_start(now);
-  if (game.waits !== was.waits && dock_on_exp(game) === 1) ripple_start(now);
+  if (game.waits !== was.waits && quiet === 0 && dock_on_exp(game) === 1) ripple_start(now);
 }
 
 // The sweeps on the cover at `now`, after the view and the menu are painted; the cover goes off again once they are over.

@@ -146,8 +146,8 @@ function call_up(on_key, on_hold, key) {
 // `every` ms (on_step(code, 1)) while the arrow is down. on_step answers 1 when the walk may go on and 0 when it stops (a refused step, a
 // screen that opens, a place left). The keyboard's own repeat is not used, so a pad button held by touch walks the same. A second arrow
 // stops the first. A direction is held from its key going down to its key coming up (held[code]); the game asks whether one still is.
-// The check button (confirm) is held the same way, with its own `arrows.rest` (delay, every(n): the gap before repeat n, on_step, on_up):
-// the game stops the repeat unless the button is a rest (main.mjs rest_step).
+// The check button (confirm) is held the same way, with its own `arrows.rest` (delay, every(count): the gap before a repeat, on_step,
+// on_up): the game stops the repeat unless the button is a rest (main-rest.mjs).
 const ARROWS = { up: 1, down: 1, left: 1, right: 1, confirm: 1 };
 const walk = { code: 0, timer: null, held: new Uint8Array(8) };
 
@@ -165,15 +165,15 @@ function arrow_down(code, arrows) {
   walk_stop();
   walk.held[code] = 1;
   walk.code = code;
-  let n = 0;
+  let count = 0;
   const loop = () => {
     walk.timer = null;
     if (walk.code !== code) return;
     const began = performance.now();
     if (arrows.on_step(code, 1) === 0) { walk_stop(); return; }
-    n++;
+    count++;
     // a gap that is a function of the repeat is the time from one press to the next, so the work of a press is part of it
-    const wait = typeof arrows.every === 'function' ? Math.max(0, arrows.every(n) - (performance.now() - began)) : arrows.every;
+    const wait = typeof arrows.every === 'function' ? Math.max(0, arrows.every(count) - (performance.now() - began)) : arrows.every;
     walk.timer = setTimeout(loop, wait);
   };
   if (arrows.on_step(code, 0) === 0) { if (walk.code === code) walk_stop(); return; }
@@ -195,7 +195,9 @@ function arrows_free(codes, arrows) {
 // A key goes down or comes up: only Call is a hold and the arrows repeat; every other key is a press at once.
 function key_down(name, on_key, codes, hold, arrows) {
   if (name === 'call') call_down(on_key, hold.on_hold, hold.can_hold, codes.call, hold.ms);
-  else if (name === 'confirm') { if (walk.code !== 0) on_key(codes.confirm); else arrow_down(codes.confirm, arrows.rest); }   // an arrow's walk goes on
+  else if (name === 'confirm') {   // the check button repeats as a rest; an arrow's walk goes on
+    if (walk.code !== 0) on_key(codes.confirm); else arrow_down(codes.confirm, arrows.rest);
+  }
   else if (ARROWS[name] === 1) arrow_down(codes[name], arrows);
   else on_key(codes[name]);
 }

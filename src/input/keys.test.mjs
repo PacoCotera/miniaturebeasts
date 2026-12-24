@@ -14,8 +14,8 @@ test('a code no key has is no action', () => {
   for (const key of [0, 7, 29, 34, 255, -1]) assert.equal(keys_action(key), ACT_NONE);
 });
 
-// The check button held while it is a rest (input/rest-hold.mjs, owner idea 232): the gaps shrink to about 12 a second, and the hold goes on
-// only while nothing is new; a tap is one press (the platform repeats only while the key is down).
+// The check button held while it is a rest (input/rest-hold.mjs, owner idea 232): the gaps shrink to about 12 a second, and the hold
+// goes on only while nothing is new; a tap is one press (the platform repeats only while the key is down).
 import { rest_gap, rest_is, rest_snap, rest_goes } from './rest-hold.mjs';
 import { CHECK_STILL, CHECK_KEEP_TO, CHECK_TAKE_FIND, MSG_NOTHING_MOVING, MSG_WAIT_WORDS } from '../data/codes.mjs';
 

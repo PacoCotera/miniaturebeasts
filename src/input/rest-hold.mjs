@@ -4,9 +4,9 @@
 import { CHECK_STILL, CHECK_KEEP, CHECK_KEEP_TO, MSG_NOTHING_MOVING } from '../data/codes.mjs';
 import { REST_GAPS_MS } from '../data/walk.mjs';
 
-// The gap before repeat n (1 is the second rest, after the delay's own): quicker each time down to the last of the list.
-export function rest_gap(n) {
-  return REST_GAPS_MS[Math.min(n, REST_GAPS_MS.length - 1)];
+// The gap before repeat `count` (1 is the second rest, after the delay's own): quicker each time down to the last of the list.
+export function rest_gap(count) {
+  return REST_GAPS_MS[Math.min(count, REST_GAPS_MS.length - 1)];
 }
 
 // Is the button, as drawn, a rest ("Keep still" in any of its forms)?
