@@ -216,7 +216,6 @@ export function light_lamp(port, light, cx, cy, game) {
 export const CROSS_SHARE = 96;   // of a hundred
 export const CROSS_LEVELS = 16;
 
-const found = { from: 0, to: 0, level: 0 };
 const mask = new Uint8Array(16);   // 1 where the matrix number is under the level: the pixel takes the incoming picture
 let scratch = null;
 
@@ -225,7 +224,7 @@ function level_of(part) {
   return part === PART_DUSK ? LEVEL_DUSK : LEVEL_CLEAR;
 }
 
-// Is `spent` inside a window of change? Fills `found` (the part left, the part reached, the level 1 to 15) and says 1, or says 0.
+// Is `spent` inside a window of change? Says the part reached times 16 plus the level (0 to 15), or -1 for none; the part left is the one before.
 export function cross_find(spent) {
   for (let to = 0; to < DAY_PART_N; to++) {
     const from = (to + DAY_PART_N - 1) % DAY_PART_N;
@@ -233,24 +232,20 @@ export function cross_find(spent) {
     const start = PART_FROM[to] - (wide >> 1);
     const off = (((spent - start) % DAY_LIGHT) + DAY_LIGHT) % DAY_LIGHT;
     if (off >= wide) continue;
-    found.from = from;
-    found.to = to;
-    found.level = Math.floor((off * CROSS_LEVELS) / wide);
-    return 1;
+    return to * CROSS_LEVELS + Math.floor((off * CROSS_LEVELS) / wide);
   }
-  return 0;
+  return -1;
 }
-
-export function cross_level() { return found.level; }
 
 // Draws the world with `draw(pixels)`: at once when no change is on, else through both parts and merged. The light record ends set to
 // the part the clock is in, as light_set of the caller left it.
 export function light_cross_draw(light, status, pixels, draw) {
-  if (cross_find(status.spent) === 0) { draw(pixels); return; }
+  const at = cross_find(status.spent);
+  if (at < 0) { draw(pixels); return; }
   if (scratch === null || scratch.length !== pixels.length) scratch = new Uint8Array(pixels.length);
-  const level = found.level;
-  const from = found.from;
-  const to = found.to;
+  const level = at % CROSS_LEVELS;
+  const to = Math.floor(at / CROSS_LEVELS);
+  const from = (to + DAY_PART_N - 1) % DAY_PART_N;
   scratch.set(pixels);
   light_set(light, level_of(from), from, level);
   draw(scratch);
