@@ -23,7 +23,7 @@ const REED_CLOSE = 3;   // a prop's reed site is dropped when another reed site 
 // Scratch, fixed in size as C statics would be (a place is at most PLACE_MAX_W x PLACE_MAX_H); each is made, used
 // and left behind within one call.
 const PLACE_N = PLACE_MAX_W * PLACE_MAX_H;
-export const SITE_QUEUE = new Int16Array(PLACE_N);   // the walks' queue of tiles
+const QUEUE = new Int16Array(PLACE_N);   // the walks' queue of tiles
 const REACHED = new Uint8Array(PLACE_N);   // sites_walkable: ground walked from the ways in
 export const SITE_FIELD = new Int16Array(PLACE_N);   // sites_walkable: the walking distance from one site (also left_feed_fruit's scratch)
 const SITES_ALL = sites_new();   // sites_walkable: the sites of the place, then the ones kept
@@ -199,7 +199,7 @@ export function sites_of(cw, lv, out) {
 function reach_push(lv, reached, queued, x, y) {
   if (!grid_holds(lv.grid, x, y) || reached[y * lv.grid.width + x] || level_solid(lv, x, y)) return queued;
   reached[y * lv.grid.width + x] = 1;
-  SITE_QUEUE[queued] = y * lv.grid.width + x;
+  QUEUE[queued] = y * lv.grid.width + x;
   return queued + 1;
 }
 
@@ -210,8 +210,8 @@ export function sites_reach(cw, lv, reached) {
   reached.fill(0);
   for (let i = 0; i < cw.start_n; i++) queued = reach_push(lv, reached, queued, cw.start_x[i], cw.start_y[i]);
   for (let at = 0; at < queued; at++) {
-    const cx = SITE_QUEUE[at] % width;
-    const cy = (SITE_QUEUE[at] / width) | 0;
+    const cx = QUEUE[at] % width;
+    const cy = (QUEUE[at] / width) | 0;
     for (let direction = 0; direction < 4; direction++) {
       queued = reach_push(lv, reached, queued, cx + REACH_DX[direction], cy + REACH_DY[direction]);
     }
@@ -247,14 +247,14 @@ export function sites_field(lv, tx, ty, shut, distance) {
   distance.fill(-1);
   if (!grid_holds(lv.grid, tx, ty)) return;
   let queued = 0;
-  SITE_QUEUE[queued++] = ty * width + tx;
+  QUEUE[queued++] = ty * width + tx;
   distance[ty * width + tx] = 0;
   for (let at = 0; at < queued; at++) {
     for (let dir = 0; dir < 4; dir++) {
-      if (field_steps(lv, distance, shut, SITE_QUEUE[at], dir) === 0) continue;
-      const to = SITE_QUEUE[at] + DIR_DX[dir] + DIR_DY[dir] * width;
-      distance[to] = distance[SITE_QUEUE[at]] + 1;
-      SITE_QUEUE[queued++] = to;
+      if (field_steps(lv, distance, shut, QUEUE[at], dir) === 0) continue;
+      const to = QUEUE[at] + DIR_DX[dir] + DIR_DY[dir] * width;
+      distance[to] = distance[QUEUE[at]] + 1;
+      QUEUE[queued++] = to;
     }
   }
 }
@@ -263,7 +263,7 @@ export function sites_field(lv, tx, ty, shut, distance) {
 // one over every tile the ground does not block, whatever stands on it and whatever line lies between. `covered` 0: from open tiles.
 export function sites_shelter_field(lv, distance, covered) {
   const width = lv.grid.width;
-  const queue = SITE_QUEUE;
+  const queue = QUEUE;
   let qn = 0;
   distance.fill(-1);
   for (let i = 0; i < width * lv.grid.height; i++) {

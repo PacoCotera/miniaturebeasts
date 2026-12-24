@@ -15,7 +15,6 @@ import { game_partner_put, game_partner_stay } from '../state/partner.mjs';
 import { partner_heel } from '../state/partner-lights.mjs';
 import { pods_nose_find, pods_shown_buried_near } from './pods.mjs';
 import { stand_wild } from './stand.mjs';
-import { SITE_FIELD, SITE_QUEUE } from './sites.mjs';
 
 // The tiles between two tiles, up and down and across.
 function tiles_between(ax, ay, bx, by) {
@@ -27,42 +26,46 @@ function free_for_her(game, lv, x, y, pod) {
   return (x !== pod.x || y !== pod.y) && stand_wild(game, lv, -1, x, y) === 1 ? 1 : 0;
 }
 
-// The scratch of rules/sites.mjs, as left_feed_fruit uses it: PARENT holds, of each tile she can walk to, the tile before it on the way from
-// hers (-1 hers, -2 not reached); QUEUE the tiles reached, nearest first.
-const PARENT = SITE_FIELD;
-const QUEUE = SITE_QUEUE;
-
-// Spreads out from her tile over the tiles she can walk to, not through the pod's tile, nor his, nor a bush or a cliff. Returns how many.
-function reach_fill(game, lv, place, pod) {
-  const width = lv.grid.width;
-  PARENT.fill(-2, 0, width * lv.grid.height);
-  QUEUE[0] = place.pt_y * width + place.pt_x;
-  PARENT[QUEUE[0]] = -1;
-  let tail = 1;
-  for (let head = 0; head < tail; head++) {
-    const [col, row] = [QUEUE[head] % width, Math.floor(QUEUE[head] / width)];
-    for (let dir = 0; dir < 4; dir++) {
-      const [nx, ny] = [col + DIR_DX[dir], row + DIR_DY[dir]];
-      if (free_for_her(game, lv, nx, ny, pod) === 0 || PARENT[ny * width + nx] !== -2) continue;
-      PARENT[ny * width + nx] = QUEUE[head];
-      QUEUE[tail++] = ny * width + nx;
-    }
-  }
-  return tail;
+// Does the step `dir` from her tile bring her nearer the tile `to`?
+function steps_nearer(place, dir, to) {
+  const [nx, ny] = [place.pt_x + DIR_DX[dir], place.pt_y + DIR_DY[dir]];
+  return tiles_between(nx, ny, to.x, to.y) < tiles_between(place.pt_x, place.pt_y, to.x, to.y) ? 1 : 0;
 }
 
-// One tile on her way to the tile `to`, or, when a cliff or a bush shuts the way, to the nearest tile she can reach: she stops there and
-// the pod shows all the same. She walks round him and round the pod.
+// Of the steps nearer the tile `to` onto a free tile, the one along the axis with the most left to go (so she rounds a corner late, not
+// early), or -1 when there is none.
+function nearer_free(game, lv, place, to, pod) {
+  let best = -1;
+  let most = -1;
+  for (let dir = 0; dir < 4; dir++) {
+    const along = DIR_DX[dir] !== 0 ? Math.abs(to.x - place.pt_x) : Math.abs(to.y - place.pt_y);
+    const free = free_for_her(game, lv, place.pt_x + DIR_DX[dir], place.pt_y + DIR_DY[dir], pod);
+    if (steps_nearer(place, dir, to) === 1 && free === 1 && along > most) { best = dir; most = along; }
+  }
+  return best;
+}
+
+// The step nearer `to` that the pod's tile or his is on, or -1: she goes round it, to a free tile across the way.
+function round_dir(game, lv, place, to, pod) {
+  for (let dir = 0; dir < 4; dir++) {
+    const [nx, ny] = [place.pt_x + DIR_DX[dir], place.pt_y + DIR_DY[dir]];
+    if (steps_nearer(place, dir, to) === 0 || ((nx !== pod.x || ny !== pod.y) && (nx !== game.x || ny !== game.y))) continue;
+    for (let across = 0; across < 4; across++) {
+      const crossing = DIR_DX[across] * DIR_DX[dir] + DIR_DY[across] * DIR_DY[dir] === 0;
+      if (crossing && free_for_her(game, lv, place.pt_x + DIR_DX[across], place.pt_y + DIR_DY[across], pod) === 1) return across;
+    }
+  }
+  return -1;
+}
+
+// One tile toward the tile `to`; round him or the pod when one is in her way. A cliff or a bush in the way stops her on the nearest tile
+// and the pod shows all the same.
 function nose_step(game, lv, place, to, pod) {
-  const [width, count] = [lv.grid.width, reach_fill(game, lv, place, pod)];
-  const far = (i) => tiles_between(QUEUE[i] % width, Math.floor(QUEUE[i] / width), to.x, to.y);
-  let best = 0;
-  for (let i = 1; i < count; i++) if (far(i) < far(best)) best = i;
-  let at = QUEUE[best];
-  if (PARENT[at] < 0) return;   // she is on the nearest tile already
-  while (PARENT[PARENT[at]] >= 0) at = PARENT[at];
-  place.pt_x = at % width;
-  place.pt_y = Math.floor(at / width);
+  let dir = nearer_free(game, lv, place, to, pod);
+  if (dir < 0) dir = round_dir(game, lv, place, to, pod);
+  if (dir < 0) return;
+  place.pt_x += DIR_DX[dir];
+  place.pt_y += DIR_DY[dir];
 }
 
 // Where the tile (fx, fy) lies on the line through the pod and the tile (sx, sy) beside it: above 0 on the side of (sx, sy), below 0 across
