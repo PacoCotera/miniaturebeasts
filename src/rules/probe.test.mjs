@@ -102,14 +102,38 @@ test('under way the first Probe\'s square shows every place that can be stood in
   assert.equal(out.dot[3 * 5 + 3], 0);
 });
 
-test('a start the realm does not list leaves the grid empty', () => {
+test('a start the realm does not offer still has its square (an outpost, or where the last expedition ended)', () => {
   const g = game_new();
   g.phase = PHASE_MAP;
-  g.start_cell = 0;
+  game_set_out(g, START + 1, 2);
+  g.cell = START + 1;
   const out = probe_new();
-  probe_fill(out, g, realm_made());
-  assert.equal(out.total, 0);
-  assert.equal(out.filled, 0);
+  probe_fill(out, g, realm_ring());
+  assert.equal(out.side, 5);
+  assert.equal(out.total, 25);
+  assert.equal(out.dot[2 * 5 + 2], DOT_SHOWN | DOT_HERE);
+});
+
+test('no dot on water or an island, and none behind them; the start place keeps its dot', () => {
+  const g = game_new();
+  g.phase = PHASE_MAP;
+  game_set_out(g, START, 2);
+  g.cell = START;
+  const r = realm_ring();
+  for (let j = -2; j <= 2; j++) {
+    r.water[START + j * MAP_W + 1] = 1;   // a stream right across the square, east of him
+    r.pass[START + j * MAP_W + 1] = 0;
+    r.island[START + j * MAP_W - 1] = 1;   // and a ridge of islands on his west
+  }
+  const out = probe_new();
+  probe_fill(out, g, r);
+  assert.equal(out.dot[2 * 5 + 2], DOT_SHOWN | DOT_HERE);
+  assert.equal(out.dot[2 * 5 + 1], 0);   // the island
+  assert.equal(out.dot[2 * 5 + 0], 0);   // behind the islands
+  assert.equal(out.dot[2 * 5 + 3], 0);   // the water
+  assert.equal(out.dot[2 * 5 + 4], 0);   // across the water
+  assert.equal(out.dot[1 * 5 + 2], DOT_SHOWN);
+  assert.equal(out.total, 5);   // the column he stands in
 });
 
 test('the hold\'s pods and the Energy are the game\'s', () => {
@@ -130,6 +154,8 @@ function with_tuliko(g) {
 function realm_ring() {
   const r = realm_made();
   r.pass = new Uint8Array(MAP_W * 20).fill(1);
+  r.island = new Uint8Array(MAP_W * 20);
+  r.water = new Uint8Array(MAP_W * 20);
   return r;
 }
 
