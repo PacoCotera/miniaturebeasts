@@ -128,6 +128,8 @@
   },
   "moves": "the residents and the sleepers, and the light, which follows the time of day; nothing blinks, nothing counts down, the line changes only when what it says changes (a cut). The waiting lamp may show on a resident, steady",
   "colours": { "strip": "ground", "rule": "void", "line": "mist", "back": "forest", "ground": "clay", "groundTop": "sand", "foot": "soil", "bed": { "rim": "bark", "hollow": "soil", "light": "sand", "mark": "mist", "note": "UI designer, 2026-10-10 02:29: the Vivarium's whole's bed roles (vivarium.json colours.bed), one bed in one painting" } },
+  "watchMs": 600000,
+  "watchNote": "ten minutes after his last touch the rest view says (foot words) and writes (her page, +1 Data once) a resident's doing; then nothing until he touches it; no care moment begins or is used up there",
   "enter": { "from": ["the rest knob's ✓ on Home (home.json events.rest)", "the idle timer: 60 s without a press on any screen, counted from the later of the last press and the end of a hold, an arrival or Cargo's report card; never during one"], "transition": { "kind": "dither", "ms": 180, "levels": 16 }, "hold": 180 },
   "keys": {
    "any": "the first press sends `wake` and nothing else: no ring moves, nothing opens, nothing is spent",
