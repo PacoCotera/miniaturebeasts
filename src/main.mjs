@@ -29,7 +29,7 @@ import { seed_pick, record_new } from './main-seed.mjs';
 import { open_read } from './convert/open.mjs';
 import { leftout_line } from './convert/leftout.mjs';
 import { camera_draw } from './rules/camera.mjs';
-import { light_set } from './render/light.mjs';
+import { light_set, light_cross_draw } from './render/light.mjs';
 import { map_draw } from './render/map.mjs';
 import { panview_draw } from './render/panview.mjs';
 import { port_of } from './render/blit.mjs';
@@ -119,10 +119,11 @@ function place_redraw() {
   fx_before_draw(play.game, scene, platform_now(), 1 - platform_reduced_motion());
   if (out === 0 && screen_up() === SCREEN_WATCH) world_watch_ground_draw(view.pixels, port_of(view.pixels, cam), world, loaded.set, scene);
   else if (out === 0) {
-    world_draw(port_of(view.pixels, cam), world, loaded.set, loaded.art, scene);
+    light_cross_draw(scene.light, status, view.pixels, (pixels) => world_draw(port_of(pixels, cam), world, loaded.set, loaded.art, scene));
     fx_over(view.pixels, cam, loaded.fxart, platform_now());
     cues_over(view.pixels, loaded, cam, play.game);
-  } else panview_draw(view.pixels, { world, cam, dir: pan.dir, frac: out }, loaded, scene, play.held);
+  } else light_cross_draw(scene.light, status, view.pixels,
+    (to) => panview_draw(to, { world, cam, dir: pan.dir, frac: out }, loaded, scene, play.held));
 }
 
 // The peek: the whole place and what is round it in the view, the wind alone on the bottom line.
