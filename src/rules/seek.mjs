@@ -153,8 +153,8 @@ function cup_to_seek(game, level, i, keep) {
     const x = level.feat_x[slot];
     const y = level.feat_y[slot];
     if (!cup_open(game, level, slot, keep) || cheb(place.cr_x[i], place.cr_y[i], x, y) > SEEK_RANGE) continue;
-    // a Wickle beside a cup on her wrong side stands and drinks from none
-    if (cheb(place.cr_x[i], place.cr_y[i], x, y) <= 1 && cup_drinkable(level, place, i, slot) === 0) return NO_CUP;
+    // a Wickle goes to drink only where her stand already puts her beside a cup (east or west of it)
+    if (cup_drinkable(level, place, i, slot) === 0) continue;
     const dist = cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);
     if (dist < best_dist) {
       best_dist = dist;
