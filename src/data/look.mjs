@@ -109,5 +109,4 @@ export const WICKLE_CLUMP_W = 30;
 export const WICKLE_CLUMP_H = 14;
 export const WICKLE_CLUMP_X = 1;
 export const WICKLE_CLUMP_FOOT = 34;
-export const WICKLE_CLUMP_SLEEP_DY = 3;
-export const CREATURE_PEPLOS_SHADOW_X = [12, 12, 12, 12, 14, 14, 14, 14, 14, 14];
+export const WICKLE_CLUMP_SLEEP_DY = 3;export const CREATURE_PEPLOS_SHADOW_X = [12, 12, 12, 12, 14, 14, 14, 14, 14, 14];
