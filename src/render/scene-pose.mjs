@@ -4,7 +4,8 @@
 import { BEATS, ROW_GAZE, ROW_AIR, GAZE_FRAME, AIR_FRAME, habit_row } from '../data/habit.mjs';
 import { game_here } from '../state/game.mjs';
 
-// While every scale is up she ruffles: they fall and rise twice, one picture each RUFFLE_MS, then stand until RUFFLE_EVERY_MS is over
+// While every scale is up she ruffles: they fall and rise twice, one picture each RUFFLE_MS, her
+// body a pixel to one side and then to the other, then stand until RUFFLE_EVERY_MS is over
 // and she ruffles again. With less motion they stand.
 const RUFFLE_BEAT = 2;
 const RUFFLE_MS = 120;
@@ -12,7 +13,14 @@ const RUFFLE_EVERY_MS = 1800;
 const AIR_DOWN = 2;
 function ruffled(pose, beat, now) {
   const part = Math.floor((now % RUFFLE_EVERY_MS) / RUFFLE_MS);
-  return beat === RUFFLE_BEAT && pose.motion !== 0 && (part === 1 || part === 3) ? AIR_DOWN : AIR_FRAME[Math.min(beat, BEATS - 1)];
+  const down = beat === RUFFLE_BEAT && pose.motion !== 0 && (part === 1 || part === 3);
+  pose.dx = down ? part - 2 : 0;
+  return down ? AIR_DOWN : AIR_FRAME[Math.min(beat, BEATS - 1)];
+}
+
+// Has creature i shaken her drop off: a Tuliko from the beat that ruffles her (the rules dry her, and the others, with the last beat).
+export function air_shaken(pl, i) {
+  return habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_AIR && pl.cr_hab_n[i] - pl.cr_hab_tell[i] >= RUFFLE_BEAT;
 }
 
 // Sets pose.gaze and pose.air (-1 for none) of creature i. Returns 1 when either is drawn.

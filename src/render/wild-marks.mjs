@@ -12,6 +12,7 @@ import { dock_known_has } from '../state/dock.mjs';
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { glint_blit } from './takemarks.mjs';
 import { glowing_of } from './wild-motion.mjs';
+import { air_shaken } from './scene-pose.mjs';
 import { HAB_DIG } from '../data/habit.mjs';
 
 const GLOW_DX = 20;
@@ -95,7 +96,7 @@ function bubbles_draw(port, sc, i, x, y) {
       glint_blit(port, k < lit ? sc.marks.pip_on : sc.marks.pip_off, x + PIP_DX + k * PIP_STEP, y - sc.sunk + PIP_DY, null);
     }
   }
-  if (pl.cr_wet[i] !== 0 && pl.cr_st[i] !== ST_SHAKE) glint_blit(port, sc.marks.drop, x + DROP_DX, y + DROP_DY, null);
+  if (pl.cr_wet[i] !== 0 && pl.cr_st[i] !== ST_SHAKE && !air_shaken(pl, i)) glint_blit(port, sc.marks.drop, x + DROP_DX, y + DROP_DY, null);
 }
 
 // One flee line: FLEE_W pixels of bone from the place pixel (x, y), inside the view.
