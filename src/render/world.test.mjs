@@ -18,14 +18,21 @@ import { port_of } from './blit.mjs';
 import { tiles_load } from '../store/tiles.mjs';
 import { light_load } from '../store/light.mjs';
 import { walkart_load } from '../store/walkart.mjs';
-import { weather_band_set } from '../state/weather.mjs';
+import { weather_band_set, weather_bank_set } from '../state/weather.mjs';
+import { creatureart_load } from '../store/creatureart.mjs';
+import { game_cr_add, game_cr_clear } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
+import { SP_TUIKIS } from '../data/species.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { PACK_OK } from '../store/pack.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
-import { game_new } from '../state/game.mjs';
+import { game_new, game_here } from '../state/game.mjs';
+import { day_part } from '../state/night.mjs';
 import { status_new } from '../rules/status.mjs';
-import { LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK, PART_AFTERNOON, PART_DUSK, PART_NIGHT, PART_DAWN, PART_MIDDAY } from '../data/day.mjs';
+import {
+  LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK, DAY_LIGHT, PART_FROM, PART_AFTERNOON, PART_DUSK, PART_NIGHT, PART_DAWN, PART_MIDDAY,
+} from '../data/day.mjs';
 import { TILE, APRON, PROP_SORT_BIAS, T_WATER, EDGE_M, BAYER4, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { CREATURE_SORT } from '../data/creatures.mjs';
 
@@ -251,8 +258,9 @@ test('the day changes over: whole at the ends, a matrix of the two inside', () =
   const { world, set, sc } = scene_make(LEVEL_CLEAR);
   const art = walkart_load(pack('walk')).art;
   const level_of = (part) => (part === PART_NIGHT ? LEVEL_NIGHT : part === PART_DUSK ? LEVEL_DUSK : LEVEL_CLEAR);
-  const pure = (part, cam) => {
+  const pure = (part, cam, hero = -1) => {
     light_set(sc.light, level_of(part), part);
+    sc.light.hero_by = hero;
     const pixels = new Uint8Array(VIEW_W * VIEW_H);
     world_draw(port_of(pixels, cam), world, set, art, sc);
     return pixels;
@@ -269,11 +277,14 @@ test('the day changes over: whole at the ends, a matrix of the two inside', () =
   assert.deepEqual(crossed(1427, PART_AFTERNOON, cam), pure(PART_AFTERNOON, cam), 'before the window: the afternoon\'s own frame');
   assert.deepEqual(crossed(1428, PART_AFTERNOON, cam), pure(PART_AFTERNOON, cam), 'level 0: the afternoon\'s own frame');
   assert.deepEqual(crossed(1572, PART_DUSK, cam), pure(PART_DUSK, cam), 'level 16: the dusk\'s own frame');
-  const before = pure(PART_AFTERNOON, cam);
-  const after = pure(PART_DUSK, cam);
+  const whole_before = pure(PART_AFTERNOON, cam);
+  const whole_after = pure(PART_DUSK, cam);
   let differ = 0;
   for (let spent = 1437; spent < 1572; spent += 9) {
     const level = (spent - 1428) / 9;
+    const hero = level < 8 ? 0 : 1;   // he is drawn whole: the table of the part he is nearer to, in both pictures
+    const before = pure(PART_AFTERNOON, cam, hero);
+    const after = pure(PART_DUSK, cam, hero);
     const mid = crossed(spent, spent < 1500 ? PART_AFTERNOON : PART_DUSK, cam);
     for (let at = 0; at < mid.length; at++) {
       const want = BAYER4[((Math.floor(at / VIEW_W) & 3) << 2) + ((at % VIEW_W) & 3)] < level ? after[at] : before[at];
@@ -281,10 +292,10 @@ test('the day changes over: whole at the ends, a matrix of the two inside', () =
     }
   }
   assert.equal(differ, 0, 'each pixel is the outgoing or the incoming one by the matrix');
-  // inside the window the frame is neither whole picture
+  // inside the window he is whole, in the table of the part he is nearer to (this scene holds nothing else that the two tables differ on)
   const mid = crossed(1500, PART_DUSK, { x: 0, y: 0 });
-  assert.notDeepEqual(mid, before);
-  assert.notDeepEqual(mid, after);
+  assert.notDeepEqual(mid, whole_before);
+  assert.deepEqual(mid, pure(PART_DUSK, cam, 1));
   assert.ok(cross_find(0) >= 0, 'the night to dawn crosses the day\'s turn');
   assert.deepEqual(crossed(72, PART_DAWN, cam), pure(PART_DAWN, cam));
 });
@@ -338,5 +349,51 @@ test('a bush two tiles off stays through the change; an animal past the lamp fad
       to.fill(0);
     });
     assert.deepEqual(pictures, [1, clock_d2 === 0 ? 1 : 0], 'the dusk picture keeps it; the night picture at ' + spent);
+  }
+});
+
+// The night's start and the day's turn, drawn whole through the cross-fade with a wild one 4 tiles off (past the night's lamp, inside the
+// bank's sight): its pixels change by the matrix a press at a time, never in one jump, in the clear and in a fog bank. The pictures
+// drawn by the clock's part must not ask the clock for their reach (weather.mjs wl_set).
+test('an animal 4 tiles off fades through the night\'s start and the day\'s turn, clear and in a fog bank: no pop', () => {
+  const { world, set, sc, place } = scene_make(LEVEL_CLEAR);
+  const walk = walkart_load(pack('walk')).art;
+  const made = creatureart_load(pack('creature'), walk.palette).art;
+  const art = Object.assign({}, walk, { loika_top: made.loika_top });
+  for (const key of Object.keys(made)) art['creature_' + key] = made[key];
+  const level_of = (part) => (part === PART_NIGHT ? LEVEL_NIGHT : part === PART_DUSK ? LEVEL_DUSK : LEVEL_CLEAR);
+  veil_make(sc.veil, new Uint8Array((24 + 2 * EDGE_M) * (28 + 2 * EDGE_M)), 24 + 2 * EDGE_M, 28 + 2 * EDGE_M);   // nothing under the veil
+  const g = sc.game;
+  g.x = 2; g.y = 2; g.cell = 0;
+  game_cr_clear(g);
+  const i = game_cr_add(g, cr_spec({ id: 1, x: 6, y: 2, sp: SP_TUIKIS }));
+  const cam = { x: 0, y: 0 };
+  const pixels_at = (spent, bank, animal) => {
+    weather_bank_set(g.weather, { x: 0.5, y: 0.5, dx: 0, dy: 0, at: bank === 1 ? 0 : 1e9 });
+    g.spent = spent % DAY_LIGHT;
+    game_here(g).cr_hide[i] = animal === 1 ? 0 : 1;
+    const part = day_part(g.spent);
+    light_set(sc.light, level_of(part), part);
+    const out = new Uint8Array(VIEW_W * VIEW_H);
+    light_cross_draw(sc.light, { spent: g.spent, part }, out, (to) => world_draw(port_of(to, cam), world, set, art, sc));
+    return out;
+  };
+  const animal = (spent, bank) => {
+    const bare = pixels_at(spent, bank, 0), shown = pixels_at(spent, bank, 1);
+    let n = 0;
+    for (let at = 0; at < bare.length; at++) if (bare[at] !== shown[at]) n++;
+    return n;
+  };
+  for (const bank of [0, 1]) {
+    for (const turn of [PART_FROM[PART_NIGHT], DAY_LIGHT]) {
+      const counts = [];
+      for (let k = -27; k <= 27; k += 3) counts.push(animal(turn + k + DAY_LIGHT, bank));
+      const top = Math.max(...counts);
+      assert.ok(top > 100, 'the animal is drawn somewhere (bank ' + bank + '): ' + counts);
+      for (let k = 1; k < counts.length; k++) {
+        const why = 'no jump at press ' + k + ' (bank ' + bank + ', turn ' + turn + '): ' + counts;
+        assert.ok(Math.abs(counts[k] - counts[k - 1]) <= top / 2, why);
+      }
+    }
   }
 });
