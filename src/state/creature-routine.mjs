@@ -25,6 +25,11 @@ export function game_cr_hab_step(game, i) {
   game_here(game).cr_hab_n[i] += 1;
 }
 
+// The habit waits one action: its tell is one longer (the count of its beats goes back by one).
+export function game_cr_hab_hold(game, i) {
+  game_here(game).cr_hab_tell[i] += 1;
+}
+
 // The habit is over (played or lost): she plays none, is idle again with no timer (the reference's end()).
 export function game_cr_hab_end(game, i) {
   const place = game_here(game);

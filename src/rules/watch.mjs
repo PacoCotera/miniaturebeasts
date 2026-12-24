@@ -11,7 +11,7 @@ import { night_is_routine } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
 import { finds_action } from './finds.mjs';
 import { check_label_slot } from './check-her.mjs';
-import { ease_stay_left } from './ease.mjs';
+import { ease_stay_left, ease_hidden } from './ease.mjs';
 import { note_range, note_gives_now, note_pending, note_habit_made } from './note.mjs';
 import { sight_reaches } from './sight.mjs';
 
@@ -88,7 +88,7 @@ export function watch_read(game, lv, i) {
   out.range = note_range(out.tiles);
   out.gives = note_gives_now(game, lv, out.range, habit_row(place.cr_sp[i], out.hab));
   out.noted = note_habit_made(game, i, out.range);
-  out.stay = ease_stay_left(game, i, game.x, game.y);
+  out.stay = ease_hidden(game.x, game.y) === 1 ? -1 : ease_stay_left(game, i, game.x, game.y);   // hidden, no stay runs
   out.beat = place.cr_hab_n[i] - place.cr_hab_tell[i];
   return out;
 }

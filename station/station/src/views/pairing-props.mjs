@@ -10,6 +10,9 @@ import { coatOf, coatMaster, placedAt } from "../stands.mjs";
 import { landView, looksOf } from "./land-props.mjs";
 import { readout } from "../pairing-model.mjs";
 import { fill } from "./words.mjs";
+import { wordText } from "../look-words.mjs";
+import { nameFirst } from "../new-to-you.mjs";
+import { measurer } from "./nursery-props.mjs";
 import { twoPods, sayShort } from "./two-pods-view.mjs";
 import { measureRole, wrapLines } from "../../../ui/specs/measure.mjs";
 
@@ -91,6 +94,7 @@ export function pairView(view, m, spec, req) {
       stands.push({ id: s1.id, disc: s1.disc, x: X0, y: Y0, w: Y.w, h: Y.h, tag: tagBox });
       if (tg) text(spec.strings.nursery.newToYou, tagBox[0], tagBox[1] + Y.tag.baseline, Y.tag.role, "c", Y.tag.w); });
     text(Sg.young, Y.head.x, Y.head.baseline, Y.head.role);
+    text(newLine(st, [a, b], Sg, Y.news, m), Y.news.x, Y.news.baseline, Y.news.role, "l", Y.news.w);
     text(Sg.land, Ld.head.x, Ld.head.baseline, Ld.head.role);
     const ends = (row) => text(Sg[row.label + "Ends"], B.endsX, row.cy + B.endsBase, B.endsRole);
     ({ bars, cards } = landView({ Ld, Sg, text, parents: [a, b], sp, land: R.land, markings: R.markings, ends, goalWord: R.goalWord }));
@@ -117,6 +121,18 @@ export function pairView(view, m, spec, req) {
   view.areas = areas;
   view.pairing = { aId: a.id, bId: b?.id ?? null, partners, can, two: !!two?.chosen, block, readout: R, W, noStand };
   return view;
+}
+// The line under the four examples that names what is new to you: the shelf's own list, in the shelf's words, whole looks only;
+// the looks it cannot name end it as a count ("and 1 more"); with all named, no ending.
+function newLine(st, pair, Sg, at, model) {
+  const [a, b] = pair, species = S.speciesOf(a), land = S.landAllOf(st, a, b), measure = measurer(model, at.role);
+  const names = land ? nameFirst(N.newInGreen(st, species, land)).map((look) => wordText(species, look)).filter(Boolean) : [];
+  const line = (count) => (count === names.length
+    ? fill(Sg.newLine, { words: names.join(", ") })
+    : fill(Sg.newLineMore, { words: names.slice(0, count).join(", "), more: names.length - count }));
+  let said = names.length;
+  while (said > 0 && measure(line(said)) > at.w) said--;
+  return said ? line(said) : "";
 }
 // an example young is "new to you" when one of its words shows on none of your mibis of the kind
 const N_know = (q, st) => N.knownWords(q, 4).some((w) => N.newToYou(st, q, w));

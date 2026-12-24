@@ -11,6 +11,7 @@ import { roomData, withLight } from "./room-props.mjs";
 import { req as reqOf, slot as slotOf } from "./requests.mjs";
 import { frameOf } from "../genome.mjs";
 import { ownLooks } from "../looks.mjs";
+import { signatureWords, SIGNATURE_COUNT, SIGNATURE_SIZE } from "../look-words.mjs";
 import { fill } from "./words.mjs";
 import { podPlateWords } from "./goal-words.mjs";
 import { platesOf, stateWords, restWords, youngWhen } from "./vivarium-props.mjs";
@@ -40,12 +41,14 @@ export function markOf(st, sv, m, settings, asleep = false) {
   if (S.mibiStage(st, m, settings) === "elder") return "elder";
   return null;
 }
-// The looks line (spec §5): the looks on which it differs from the player's other mibis of its species, in trait order; "your only {Species}" for a singleton; nothing for a twin
+// The looks line (spec §5): its signature ("1 big leaf") when that differs from the player's other mibis of its species; "your only {Species}" for a singleton; nothing for a twin
 export function looksOf(st, m, Sg) {
   const sp = S.speciesOf(m), fr = frameOf(sp), kin = living(st).filter((x) => S.speciesOf(x) === sp);
   if (kin.length < 2) return [fill(Sg.card.only, { Species: S.spName(m) })];
   const mine = ownLooks(fr, m), all = kin.map((x) => ownLooks(fr, x)), out = [];
-  for (const t of Object.keys(mine)) if (all.some((l) => l[t] !== mine[t])) out.push(String(mine[t]));
+  if (all.some((other) => other[SIGNATURE_COUNT] !== mine[SIGNATURE_COUNT] || other[SIGNATURE_SIZE] !== mine[SIGNATURE_SIZE])) {
+    const line = signatureWords(sp, mine[SIGNATURE_COUNT], mine[SIGNATURE_SIZE] ?? ""); if (line) out.push(line);
+  }
   return out;
 }
 // The partner pick (the Wall in a mode): why a mibi of A's species cannot be picked as B now, { key, text }, or null when it can. Family first (a reason that never changes: waiting will not help), then a traveller, one tucked away or coming out, one still young; a rest in minutes holds nothing back (pairing says it)
@@ -196,7 +199,7 @@ export function wallBuild(m, spec, frame, home, pods) {
     const mine = [...picked].map((id) => S.mibiById(st, +id)).filter(Boolean), homeN = S.homeMibis(st, sv).length, atHome = mine.filter((x) => S.presentAtHome(st, sv, x)).length, Wh = Sg.why;
     const out = ordered.filter((x) => picked.has(String(x.id))).length < picked.size ? picked.size - ordered.filter((x) => picked.has(String(x.id))).length : 0;
     const tuckHeld = atHome >= homeN ? { held: true, why: Wh.last, plate: "last" } : { held: false, why: "" };
-    plates = [{ act: "moveTo", verb: Sg.plate.moveTo, price: "", held: false, why: "" }, { act: "tuckAway", verb: Sg.plate.tuck, price: "", ...tuckHeld }, { act: "clearPicks", verb: Sg.plate.clearPicks, price: "", held: false, why: "" }].map((p, k) => ({ ...p, id: "plate." + k }));
+    plates = [{ act: "moveTo", verb: Sg.plate.moveTo, price: "", held: false, why: "" }, { act: "tuckAway", verb: landWord(st, Sg.plate.tuck), price: "", ...tuckHeld }, { act: "clearPicks", verb: Sg.plate.clearPicks, price: "", held: false, why: "" }].map((p, k) => ({ ...p, id: "plate." + k }));
     card = { state: "picks", name: out ? fill(Sg.card.pickedOut, { n: picked.size, m: out }) : fill(Sg.card.picked, { n: picked.size }), looks: [], faces: mine.slice(0, 4).map((x) => req(mibiRequest(st, x, [36, 37], settings, light, "vivariumFace36"))), more: Math.max(0, mine.length - 4), plates: plates.map((p) => ({ id: p.id, verb: p.verb, price: p.price, held: p.held })), why: "" };
   }
   if (pairing && cmb) {   // the pair card (the partner pick): "Cross {A} with…" and A's face, the ringed partner with its kinship, its state and the rests of both; the plate "See this pair"
@@ -227,7 +230,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   const onCell = idOfCell(cur), oc = onCell != null ? S.mibiById(st, onCell) : null;
   if (oc) line.ok = pick ? fill(picked.has(String(oc.id)) ? F.unpick : F.pick, { name: oc.name }) : fill(F.open, { name: oc.name });
   else if (p0 && p0.act === "nursery") line.ok = F.plate.nursery;
-  else if (p0 && !p0.held) { const kk = { look: "look", moveTo: "moveTo", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p0.act]; line.ok = fill(F.plate[kk] ?? p0.verb, { name }); }
+  else if (p0 && !p0.held) { const kk = { look: "look", moveTo: "moveTo", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p0.act]; line.ok = landWord(st, fill(F.plate[kk] ?? p0.verb, { name })); }
   else if (cur === "rail.add" && rows.find((r) => r.id === "add")?.live) line.ok = Sg.newRoom.action;
   else if (cur === "rail.all") line.ok = F.seeAll;   // ✓ goes into the wall of every room's mibis
   else if (/^rail\./.test(cur) || /^sort\./.test(cur) || cur === "pill") line.ok = cur === "pill" ? (pick ? F.pillOff : F.pillOn) : null;

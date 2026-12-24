@@ -95,9 +95,9 @@ The `sides` codes (`tools/bake-creatures.mjs` `SIDE_ANSWERS`; a bake stops on an
 | 4 | `Cliff · too steep ...` (a cliff edge the walk grids do not cross; the tail, stairs seen, is play state and not kept) | closed |
 | 5 | `Fast water · needs a swimmer` | closed |
 | 6 | `Wide water · too deep to cross` | closed |
-| 7 | `Loose scree · needs a rambler` | gate (scree) |
+| 7 | `Loose scree · a Tuliko could take you over` | gate (scree) |
 | 8 | `Earth bank · needs a digger` | gate (bank) |
-| 9 | `Muddy water · needs a rambler` | gate (mud) |
+| 9 | `Soft mud · a Tuliko could take you over` | gate (mud) |
 
 Past the Probe's range is not a code: the bake raises the range, and the rewrite adds the range itself. Found on seed 64: codes 0, 1, 6, 7; the totals over the 48 seeds are in `runs/rewrite-d2-bake-1/final.md`.
 

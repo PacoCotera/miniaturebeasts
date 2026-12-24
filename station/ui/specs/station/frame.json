@@ -97,7 +97,7 @@
  "goalWarn": { "rule": "The pre-spend warning (goalSpendWarn): one line in the notice zone, amber as needMore, before ✓ pays a price that would leave the goal's next price short. {icons} are what would then be short.", "grow": "Then the {species} pod needs {icons}", "cross": "Then the pair needs {icons}", "pair": "Leaves {left} · {name} and {name2} need {need}", "read": "Then the next read needs {icons}", "fit": "Then the upgrade needs {icons}" },
  "needs": { "rule": "The bottom line's notice (state.mjs need()): the first that holds, in need()'s order. {N} is a spelled count (two to three crates, two to six pods), dropped above what the picture holds; {A} {Species} the article and the species' name; {icons} the materials that are short, as 16 px icons after the words, no figure. need() fills a line and cases it with capLine.",
   "crates": { "notice": "{N} crates wait at the dock", "noticeOne": "A crate waits at the dock", "label": "Open the crates" },
-  "budReady": { "notice": "A mibi waits to come out", "label": "Open the pod" },
+  "budReady": { "notice": "A pod is ready to hatch", "label": "Open the pod" },
   "portrait": { "notice": "{name}'s portrait has come" },
   "meet": { "notice": "Meet {name}", "label": "Meet {name}" },
   "fresh": { "notice": "{N} new pods", "noticeOne": "A new pod", "label": "Look at the pods", "labelOne": "Look at the pod" },
@@ -199,7 +199,7 @@
    "home": {"parent": null, "back": null},
    "pods.inventory": {
     "parent": "home",
-    "back": "Home",
+    "back": "Vivarium",
     "states": ["inventory", "filter", "find"],
     "spec": "pods.json: the filter tray and Find close with one ←; in choosing mode ← goes back to the reading room"
    },
@@ -214,15 +214,15 @@
     "back": "Pods",
     "note": "← goes back to what opened it: the inventory's card or the reading room's kin"
    },
-   "incubator": {"parent": "home", "back": "Home"},
-   "probe": {"parent": "home", "back": "Home", "states": ["docked", "away"], "spec": "bench.json"},
+   "incubator": {"parent": "home", "back": "Vivarium"},
+   "probe": {"parent": "home", "back": "Vivarium", "states": ["docked", "away"], "spec": "bench.json"},
    "map": {"parent": "probe", "back": "Companion", "spec": "map.json", "note": "the Map room: opened from the Probe bench's door while the Companion is docked; ← goes back to the bench with the ring on the door"},
    "settings": {"parent": "home", "back": "Vivarium", "spec": "settings.json", "note": "opened from Home's Settings knob; ← goes Home with the ring on the knob"},
    "idle": {"parent": "home", "back": null, "wake": "the first press only wakes"},
-   "library": {"parent": "home", "back": "Home", "states": ["all"], "spec": "library.json"},
+   "library": {"parent": "home", "back": "Vivarium", "states": ["all"], "spec": "library.json"},
    "library.species": {"parent": "library", "back": "Library", "states": ["board", "open"], "spec": "library.json l2: Level 2, one kind; ← in open returns to the board with the ring on the row (the bottom line names the kind); ← on the board returns to Level 1 with the ring on that kind"},
    "library.family": {"parent": "library.species", "back": "{Species}", "states": ["close", "compare", "far"], "spec": "library.json l3: Level 3, one species' lineage; far is built, close and compare are drawn as notBuilt until built; ← from far returns to Level 2 of that species (from close to far while the tree exceeds the view: library.json l3.keys.back); {Species} is the species' name, a name wider than the way back's 68 px for its word reads \"Back\""},
-   "vivarium": {"parent": "home", "back": "Home", "spec": "vivarium.json"},
+   "vivarium": {"parent": "home", "back": "Vivarium", "spec": "vivarium.json"},
    "habitat": {"parent": "vivarium", "back": "Vivarium"},
    "sitting": {"parent": "habitat", "back": "{name}", "steps": "inside the sitting ← goes back a step (place to pose, look and confirm to place); from the pose step, and from the portrait, it goes to Habitat with the ring on Portrait (sitting.json keys.back)"}
   },

@@ -43,7 +43,7 @@ const unlensed = (model) => (model.shape === "scale" ? { ...model, copies: null 
 
 // The origin line under her name: her kind, and where she came from (`from.g`: the place she was found or her pod's, as the Vivarium and Let go say it) or, born at home, of whom (`from.of`).
 export function originOf(m, Sg) {
-  const kind = S.cap(S.spName(m)), parents = m.from?.of, where = S.PLACE_WORD[m.from?.g];
+  const kind = S.cap(S.spName(m)), parents = m.from?.of, where = S.PLACE_AT[m.from?.g];
   if (parents?.length === 2) return fill(Sg.originBred, { kind, first: S.cap(parents[0]), second: S.cap(parents[1]) });
   return kind + (where ? fill(Sg.originFrom, { where }) : "");
 }

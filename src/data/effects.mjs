@@ -119,7 +119,7 @@ const AT_NONE = 0;
 export const AT_PAWN = 1;           // his tile
 export const AT_FRONT = 2;          // the tile he faces
 export const AT_BUSH = 3;           // the bush of the place's list the event's b names
-export const AT_SLAB = 4;           // the slab of the place's list the event's a names, where it lies now
+export const AT_SLAB_LEFT = 4;      // the tile the pushed slab (a) just left, when something lay under it (b)
 export const AT_LOIKA = 5;          // the wild Loika the event's a names
 export const AT_TILE = 6;           // the tile (a, b) of the event
 
@@ -170,7 +170,7 @@ export const WILD_ALERT_MS = 417;   // her alert frames: the first for this long
 // A Tuikis drinking at a cup is drawn this many pixels toward it (her nose meets the rim): east or west, and north or south.
 export const WILD_DRINK_LEAN_X = 20;
 export const WILD_DRINK_LEAN_Y = 12;
-export const WICKLE_DRINK_LEAN_X = 16;   // the Wickle's drink frames stand 20 px from the cup; the signed look is 3 px (art 12-22)
+export const WICKLE_DRINK_LEAN_X = 20;   // the Wickle's drink frames stand 20 px from the cup: her face meets its rim (art 12-23)
 export const WILD_EAT_MS = 417;   // her eat frames play once through, one each this many ms from when she began to eat, the last held
 export const WILD_SHAKE_MS = 170;   // her four shake frames change every this many ms, in a loop
 export const WILD_FLINCH_MS = 500;   // her flinch frame is held this long from when a strike is warned near her, then her idle
@@ -208,7 +208,7 @@ export const EVENT_ROWS = [
   [EV_ENTERED, SND_NONE, 0, AT_NONE],         // a new place's picture
   [EV_CROSSED, SND_NONE, 0, AT_NONE],         // an edge crossed: the reference's slide is the camera's
   [EV_MAP_STEP, SND_NONE, 0, AT_NONE],        // the map's cursor
-  [EV_PUSHED, SND_SLAB, FXF_BURST | FXF_GLINT, AT_SLAB],   // a slab pushed: its burst and glint where it lies now
+  [EV_PUSHED, SND_SLAB, FXF_BURST | FXF_GLINT, AT_SLAB_LEFT],   // a slab pushed: the find's burst and glint on the ground it left
   [EV_TOOK_POD, SND_POD, FXF_BURST | FXF_FLOAT, AT_FRONT], // a pod into the case: the burst and the pod's chip
   // what a pushed slab left: the +N over the tile and the counter it feeds (the reference's addMat; its slab sound was the push's)
   [EV_TOOK_LEFT, SND_NONE, FXF_FLOAT, AT_FRONT],

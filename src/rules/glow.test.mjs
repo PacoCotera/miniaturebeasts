@@ -291,6 +291,63 @@ test('her gap: the named ones come first, so a named fifth Tuikis of the list ke
   assert.ok(s.lv.dgap_n <= 4, 'still four at most');
 });
 
+test('her rocks never stand on a tile an animal, his partner or he stands on: the other side, else no gap until it is free', () => {
+  const s = dig_scene();
+  dig_spots_make(s.g, s.lv);
+  const x = s.lv.dgap_x[s.i], y = s.lv.dgap_y[s.i], face = s.lv.dgap_face[s.i];
+  wild(s, { id: 42, sp: SP_TUIKIS, x: x + face, y });
+  dig_spots_make(s.g, s.lv);
+  assert.equal(s.lv.dgap_n, 0, 'one side holds an animal, she herself stands on the other');
+  s.pl.cr_x[s.i] = x + 3 * -face;
+  dig_spots_make(s.g, s.lv);
+  assert.equal(s.lv.dgap_face[0], -face, 'the rocks go to the free side');
+  s.g.partner = 0;
+  game_set_phase(s.g, PHASE_PLACE);
+  s.pl.pt_x = x - face;
+  s.pl.pt_y = y;
+  dig_spots_make(s.g, s.lv);
+  assert.equal(s.lv.dgap_n, 0, 'neither side is free');
+  s.g.partner = -1;
+  dig_spots_make(s.g, s.lv);
+  assert.equal(s.lv.dgap_face[0], -face, 'no partner now: her old tile refuses nothing');
+  s.pl.pt_x = -1;
+  s.g.x = x - face;
+  s.g.y = y;
+  dig_spots_make(s.g, s.lv);
+  assert.equal(s.lv.dgap_n, 0, 'he stands on the second side');
+  s.g.x = 0;
+  dig_spots_make(s.g, s.lv);
+  assert.equal(s.lv.dgap_face[0], -face, 'free again: she has her gap');
+});
+
+test('her rocks keep their side while she holds the spot: the animal that was on the first side walks off, the rocks stay', () => {
+  const s = dig_scene();
+  dig_spots_make(s.g, s.lv);
+  const x = s.lv.dgap_x[s.i], y = s.lv.dgap_y[s.i], face = s.lv.dgap_face[s.i];
+  const other = wild(s, { id: 42, sp: SP_TUIKIS, x: x + face, y });
+  s.pl.cr_x[s.i] = x + 3 * -face;
+  dig_spots_make(s.g, s.lv);
+  assert.equal(s.lv.dgap_face[0], -face, 'the animal stands on her first side: the rocks go to the other');
+  s.pl.cr_x[other] = x + 3 * face;
+  dig_spots_make(s.g, s.lv);
+  assert.equal(s.lv.dgap_face[0], -face, 'the animal left: the rocks stay on the side they have');
+});
+
+test('naming a Tuikis moves nobody\'s rocks where four or fewer share a place: two with the same stones keep the first one\'s gap', () => {
+  const s = dig_scene();
+  s.g.roster.count = 2;
+  s.g.roster.id[1] = 42;
+  const other = wild(s, { id: 42, sp: SP_TUIKIS, x: STONES_X + 3, y: STONES_Y });
+  dig_spots_make(s.g, s.lv);
+  assert.equal(s.lv.dgap_who[0], s.i, 'the first of the list holds the pair of stones');
+  const x = s.lv.dgap_x[0], y = s.lv.dgap_y[0], face = s.lv.dgap_face[0];
+  night_met_add(s.g.night, 42, TUIKIS_NAME);
+  dig_spots_make(s.g, s.lv);
+  assert.equal(s.lv.dgap_n, 1);
+  assert.deepEqual([s.lv.dgap_who[0], s.lv.dgap_x[0], s.lv.dgap_y[0], s.lv.dgap_face[0]], [s.i, x, y, face], 'the same gap after the naming');
+  assert.notEqual(other, s.i);
+});
+
 test('no gap where its rocks would cut off a pocket of tiles that could be walked to before', () => {
   const s = dig_scene();
   dig_spots_make(s.g, s.lv);

@@ -30,8 +30,9 @@ function drink_art(art, kind) {
 function flee_art(art, kind) {
   return kind === SP_TUIKIS ? art.creature_tuikis_flee : art.creature_flee;
 }
-// The picture of a pose that lies or settles: the Tuliko's air, the Wickle's gaze, the Rupar's sun, the Peplos's bounce or settled frame.
-const settled_art = (art, pose) => (pose.air >= 0 ? art.creature_tuliko_air[pose.air]
+// The picture of a pose that lies or settles: the Tuliko's hop or air, the Wickle's gaze, the Rupar's sun, the Peplos's frames.
+const settled_art = (art, pose) => (pose.hop >= 0 ? art.creature_tuliko_hop[pose.hop]
+  : pose.air >= 0 ? art.creature_tuliko_air[pose.air]
   : pose.gaze >= 0 ? art.creature_wickle_gaze[pose.gaze]
   : pose.slat >= 0 ? art.creature_rupar_slat[pose.slat]
   : pose.bounce >= 0 ? art.creature_peplos_bob[pose.bounce] : art.creature_peplos_settled[pose.settled]);
@@ -41,7 +42,7 @@ const settled_art = (art, pose) => (pose.air >= 0 ? art.creature_tuliko_air[pose
 export function pose_or(art, pose, frame, kind) {
   if (tdig_head(pose.tdig) === 1) return art.creature_tuikis_dig.head;   // a Tuikis's head is in (render/tuikis-dig.mjs)
   if (pose.drink >= 0) return drink_art(art, kind)[pose.drink];
-  if (Math.max(pose.settled, pose.slat, pose.bounce, pose.gaze, pose.air) >= 0) return settled_art(art, pose);
+  if (Math.max(pose.settled, pose.slat, pose.bounce, pose.gaze, pose.air, pose.hop) >= 0) return settled_art(art, pose);
   if (pose.eat >= 0) return eat_art(art, kind)[pose.eat];
   if (pose.alert >= 0) return art.creature_alert[pose.alert];
   if (pose.flinch >= 0) return art.creature_untuva_flinch[pose.flinch];   // 0 her flinch, 1 her sniff
@@ -82,7 +83,10 @@ function sole_line(pixels, size) {
 
 // How many rows of her picture `pixels` (size x size) are drawn when she is drawn lower (`lean`, drink_lean) in the grass: the rows
 // that fall below the line her soles stand on out of the grass are not, she sinks into it. All of them for the others.
-export const sunk_height = (pixels, size, lean) => (lean.sink === 1 ? Math.max(0, Math.min(size, sole_line(pixels, size) - lean.y)) : size);
+export const sunk_height = (pixels, size, lean) => (lean.sink === 1 ? sunk_by(pixels, size, lean.y) : size);
+
+// The same for a picture drawn `drop` pixels lower: the rows above the line its soles stand on, less the drop.
+export const sunk_by = (pixels, size, drop) => Math.max(0, Math.min(size, sole_line(pixels, size) - drop));
 
 // Does creature i lean toward the cup at `slot`? At her flowers the Peplos's cr_fid is a default or stale slot, not a cup she walked to:
 // she leans only toward a cup beside her. The Wickle (drawn from the side) only toward one east or west of her.

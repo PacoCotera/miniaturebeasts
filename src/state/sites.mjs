@@ -1,7 +1,7 @@
 // A site list: plain arrays, `id` the site's number before the walk filter (the reference's i; a draw's ties break on it).
 // rules/sites.mjs fills it; store/creatures.mjs holds one for each place.
 import { SITE_MAX, FAM_SWEEPS, FAM_REEDS, FAM_TREES } from '../data/creatures.mjs';
-import { TILE, APRON, T_TALL } from '../data/walk.mjs';
+import { TILE, APRON, T_TALL, T_REEDS } from '../data/walk.mjs';
 import { WICKLE_CLUMP_SPRITES } from '../data/round.mjs';
 import { grid_holds } from './grid.mjs';
 
@@ -42,6 +42,32 @@ function tuft_or_clump_at(level, x, y) {
 export function tall_grass_at(level, x, y) {
   if (!grid_holds(level.grid, x, y)) return 0;
   return level.grid.tiles[y * level.grid.width + x] === T_TALL || tuft_or_clump_at(level, x, y) === 1 ? 1 : 0;
+}
+
+// Is tile (x, y) of the place cover: tall grass or reeds as ground, or a prop of low grass or reeds on it. 0 off the place.
+// rules/ease.mjs asks it for the ground a step lands on and for "is he hidden", and the partner's drawing asks it too.
+export function cover_at(level, x, y) {
+  if (!grid_holds(level.grid, x, y)) return 0;
+  const tile = level.grid.tiles[y * level.grid.width + x];
+  if (tile === T_TALL || tile === T_REEDS) return 1;
+  const cw = level.cw;
+  for (let prop = 0; cw && prop < cw.prop_n; prop++) {
+    if (cw.prop_x[prop] === x && cw.prop_y[prop] === y && (cw.prop_fam[prop] === FAM_SWEEPS || cw.prop_fam[prop] === FAM_REEDS)) return 1;
+  }
+  return 0;
+}
+
+// Is tile (x, y) of the place reeds drawn over a creature's feet: reeds as ground, or a reed prop (its stems stand round the tile, and the
+// props are drawn in turn with him, so they cover his legs). Tall grass as ground, a tuft or a clump (low blades, drawn under his feet)
+// is not. The narrower question beside cover_at (which the carry table keeps): the Wickle at his heel hides him only here. 0 off the place.
+export function hiding_at(level, x, y) {
+  if (!grid_holds(level.grid, x, y)) return 0;
+  if (level.grid.tiles[y * level.grid.width + x] === T_REEDS) return 1;
+  const cw = level.cw;
+  for (let prop = 0; cw && prop < cw.prop_n; prop++) {
+    if (cw.prop_x[prop] === x && cw.prop_y[prop] === y && cw.prop_fam[prop] === FAM_REEDS) return 1;
+  }
+  return 0;
 }
 
 // Calls take(x, y) for each tuft or reed prop of the place, then each tile of long grass (the Wickle's grass of the second look).

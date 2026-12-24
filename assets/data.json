@@ -5,7 +5,7 @@
   {
    "name": "sound/table",
    "file": "src/data/effects.mjs",
-   "sha256": "859a01d176e2d29b041de5ac693b9033157685f1ef58afc69d371ca3d2a159c9",
+   "sha256": "8b81f0f0eafc1eb67448b71b020a30f44ce8fc6cc505069a9fc341149953ff95",
    "origin": "game",
    "path": "prototypes/exploration/src/sound/blips.mjs",
    "made": "typed",
@@ -33,7 +33,7 @@
   {
    "name": "words/partner-words",
    "file": "src/data/partner-words.mjs",
-   "sha256": "10113f45948ae8d24d100e8aec5ffca6d5f06f174942a2a582b095ff769e9b96",
+   "sha256": "31b01de43582f35d1fa426b27129ad47073c8516264a0450d256ddc26136f095",
    "origin": "ours",
    "given_by": "the editor's final strings for the partner at heel (bus db9e7c, w7-heel-1): the sign, the menu row, the top bar and the check button",
    "made": "typed",
@@ -132,7 +132,7 @@
   {
    "name": "words/habit-words",
    "file": "src/data/habit-words.mjs",
-   "sha256": "f5533acbbd5d57234fa71f35f53b778e13c97e4c2037faa8784f241739e5d515",
+   "sha256": "6e3e72290e8e15db59d7ba56c81401e696883009fec9f9d39b21cc74c178b4a0",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -141,7 +141,7 @@
   {
    "name": "words/her-words",
    "file": "src/data/her-words.mjs",
-   "sha256": "b6ec143f68cdc90eb11763073b477415008c09dbb4bc202f26fe52f3ec61ddd4",
+   "sha256": "37b38b2402932c6606c415d4bdd7f515e41ca92cb3e3912f7e991a1533ef8786",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -294,7 +294,7 @@
   {
    "name": "words/words",
    "file": "src/data/words.mjs",
-   "sha256": "7d17d0afec3a2080f041d03d75db38f1441fab2992dfc20a7808ffcc7a4624af",
+   "sha256": "7274f2991f5e47b8709f53730b5da6f43c42795d0700c2ae3141ebf4618b65c8",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",

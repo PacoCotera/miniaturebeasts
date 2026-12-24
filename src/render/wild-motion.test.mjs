@@ -14,7 +14,10 @@ import {
 } from '../data/creatures.mjs';
 import { TILE, APRON, T_TALL } from '../data/walk.mjs';
 import { HAB_SHAKE, HAB_CALM, HAB_SLEEP } from '../data/habit.mjs';
-import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON, SP_WICKLE, SP_PEPLOS } from '../data/species.mjs';
+import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON, SP_WICKLE, SP_PEPLOS, SP_TULIKO } from '../data/species.mjs';
+import { FACE_ROWS } from '../data/round.mjs';
+import { DROP_MS } from './foot-walk.mjs';
+import { HOP_AIR } from '../data/creature-tuliko.mjs';
 import { strike_ps_set, strike_ps_clear } from '../state/strike.mjs';
 import { sunk_height, drink_lean } from './creaturepose.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
@@ -224,7 +227,7 @@ test('a Wickle at a dew cup drinks, as the Tuikis and the Peplos do', () => {
   assert.ok(!drinking_of(one(SP_WICKLE, ST_IDLE).pl, 0));
 });
 
-test('a Wickle drawn lower in the grass loses the rows below her soles\' line; at a cup she is drawn 16 px nearer, both ways', () => {
+test('a Wickle drawn lower in the grass loses the rows below her soles\' line; at a cup she is drawn 20 px nearer, both ways', () => {
   const pic = new Uint8Array(48 * 48);
   pic[10 * 48 + 5] = 1; pic[39 * 48 + 7] = 2;   // her top at row 10 and her soles' line under row 39
   assert.deepEqual([0, 4, 12].map((d) => sunk_height(pic, 48, { sink: 1, y: d })), [40, 36, 28]);
@@ -232,7 +235,7 @@ test('a Wickle drawn lower in the grass loses the rows below her soles\' line; a
     const { i, pl } = one(SP_WICKLE, ST_EAT);
     const lv = { feat_n: 1, feat_kind: [FEAT_CUP], feat_x: [4 + side], feat_y: [4], cw: null };
     pl.cr_fid[i] = 0;
-    assert.equal(drink_lean(lv, pl, i, { drink: 1, lean: 1, x: 0, y: 0 }).x, 16 * side);
+    assert.equal(drink_lean(lv, pl, i, { drink: 1, lean: 1, x: 0, y: 0 }).x, 20 * side);
     assert.equal(drink_lean(lv, pl, i, { drink: 1, lean: 0, x: 0, y: 0 }).x, 0 * side);
   }
 });
@@ -246,4 +249,25 @@ test('a Peplos leans only toward a dew cup on the tile beside her, not one a cor
   assert.equal(drink_lean(lv(3, 4), pl, i, pose).x, -20);
   assert.equal(drink_lean(lv(5, 3), pl, i, pose).x, 0);
   assert.equal(drink_lean(lv(9, 4), pl, i, pose).x, 0);
+});
+
+test('a Tuliko whose tile goes down a face is drawn the whole way on her drop picture; a step of one tile is not a drop', () => {
+  const down = one(SP_TULIKO, ST_IDLE);
+  const fx = fx_new();
+  wild_sync(fx, down.g, 0, 1);
+  game_cr_move(down.g, 0, 4, 4 + FACE_ROWS + 1, 0);
+  wild_sync(fx, down.g, 1000, 1);
+  const mid = wild_pose(fx, down.g, 0, 1000 + DROP_MS / 2, 1);
+  assert.equal(mid.hop, HOP_AIR);
+  const lip = (4 + APRON) * TILE, foot = (4 + FACE_ROWS + 1 + APRON) * TILE;
+  assert.ok(mid.y > lip + TILE && mid.y < foot, 'she is between the lip and the foot: ' + mid.y);
+  const done = wild_pose(fx, down.g, 0, 1000 + DROP_MS + 10, 1);
+  assert.equal(done.hop, -1);
+  assert.equal(done.y, foot);
+  const step = one(SP_TULIKO, ST_IDLE);
+  const fx_step = fx_new();
+  wild_sync(fx_step, step.g, 0, 1);
+  game_cr_move(step.g, 0, 4, 5, 0);
+  wild_sync(fx_step, step.g, 1000, 1);
+  assert.equal(wild_pose(fx_step, step.g, 0, 1100, 1).hop, -1);
 });
