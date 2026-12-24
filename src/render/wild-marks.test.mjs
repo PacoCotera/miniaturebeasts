@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { wild_marks_draw } from './wild-marks.mjs';
 import { port_of } from './blit.mjs';
-import { game_new, game_set_carry } from '../state/game.mjs';
+import { game_new, game_here, game_set_carry } from '../state/game.mjs';
 import { dock_known_add } from '../state/dock.mjs';
 import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
 import { game_cr_state, game_cr_face, game_cr_calm, game_cr_wet } from '../state/creature-turn.mjs';
@@ -113,4 +113,25 @@ test('a creature drawn sunk in grass has her four pips at her tile\'s foot, as f
   assert.deepEqual(pips(sunk), pips(level));
   assert.equal(pips(sunk).length, 4);
   assert.equal(sunk.filter(([, , c]) => c < 30)[0][1], level.filter(([, , c]) => c < 30)[0][1] + 12);
+});
+
+test('in a herd the four squares stand under the one whose name shows, else the nearest settling one; a gazing Wickle wears neither', () => {
+  const g = game_new();
+  game_cr_clear(g);
+  const near = game_cr_add(g, cr_spec({ id: 1, x: 3, y: 3, sp: SP_TUIKIS }));
+  const far = game_cr_add(g, cr_spec({ id: 2, x: 5, y: 9, sp: SP_TUIKIS }));
+  for (const k of [near, far]) { game_cr_state(g, k, ST_IDLE, 0); game_cr_calm(g, k, 12); }
+  const pips_of = (tag, k) => {
+    const pixels = new Uint8Array(VIEW_W * VIEW_H);
+    const sc = { game: g, glint: null, marks: MARKS, sunk: 0, st: { tag } };
+    wild_marks_draw(port_of(pixels, { x: 0, y: 0 }), sc, k, X, Y);
+    return pixels.filter((c) => c >= 30).length;
+  };
+  assert.deepEqual([pips_of(2, near), pips_of(2, far)], [0, 4]);   // the name shows on the far one
+  assert.deepEqual([pips_of(-1, near), pips_of(-1, far)], [4, 0]);   // no name shows: the nearest
+  const pl = game_here(g);
+  pl.cr_x[near] = 9; pl.cr_x[far] = 6; g.x = 12;   // the nearest stands beside the picture: the nearest he sees
+  assert.deepEqual([pips_of(-1, near), pips_of(-1, far)], [0, 4]);
+  pl.cr_hab[far] = 1;   // the named one plays a habit: nobody wears them
+  assert.deepEqual([pips_of(2, near), pips_of(2, far)], [0, 0]);
 });
