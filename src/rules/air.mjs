@@ -82,8 +82,8 @@ function air_play(game, level, i, world) {
   return has;
 }
 
-// One action of a Tuliko's airing (by_day: 1 before dusk, which she is wet from): it starts when it is due, plays once started, and a whole watch bonds her. Rain over her column
-// loses it. Returns 1 when her habit has the action, 0 when she has none to play (or it has just ended).
+// One action of a Tuliko's airing (by_day: 1 before dusk): it starts when it is due, plays once started, and a whole watch bonds her.
+// Rain over her column loses it. Returns 1 when her habit has the action, 0 when she has none to play (or it has just ended).
 export function air_tick(game, level, i, world, by_day) {
   if (game_here(game).cr_hab[i] === HAB_NONE) return air_begin(game, level, i, world, by_day);
   if (weather_rain(game.weather, game.cell % MAP_W)) {
