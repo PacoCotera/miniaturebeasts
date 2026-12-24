@@ -3,6 +3,7 @@
 // and the map's card its side of the place ("a charged stone · north side"). Reads only: nothing is drawn and nothing changes.
 import { SWEEP_BEAT, SWEEP_BOLT } from '../data/map.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
+import { game_here } from './game.mjs';
 import { WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW, WAY_CLOSE } from '../data/walk.mjs';
 
 export const SWEEP_NONE = 0;
@@ -60,7 +61,7 @@ function pod_find(game, here, out) {
 // What the sweep read in his place (place.signs) and he cannot see: filled into out.
 export function sweep_find(game, lv, out) {
   out.stone_x = -1; out.stone_y = -1; out.pod_x = -1; out.pod_y = -1;
-  const here = game.place[game.slot];
+  const here = game_here(game);
   if ((here.signs & SWEEP_BOLT) !== 0) stone_find(game, lv, here, out);
   if ((here.signs & SWEEP_BEAT) !== 0) pod_find(game, here, out);
   return out;
