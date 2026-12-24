@@ -252,8 +252,7 @@ export function weather_bank_active(weather, acts) {
 }
 
 // The actions until the bank over the cell turns, 1 to `within`, else 0: it stands over the cell now and leaves, or it does not and comes
-// (it starts at its action, or drifts over). The same drift once an action as rules/weather.mjs weather_act, read ahead; nothing is
-// written.
+// (it starts at its action, or drifts over). It steps the drift once an action as weather_act does (rules/weather.mjs), and writes nothing.
 export function weather_bank_turns_in(weather, acts, cell, within) {
   if (weather.bank_on === 0) return 0;
   const cx = (cell % MAP_W) + 0.5, cy = Math.floor(cell / MAP_W) + 0.5;
