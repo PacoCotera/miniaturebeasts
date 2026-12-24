@@ -1,5 +1,5 @@
 // The pictures of two habits that play on the spot (the rules' beat says which): a Wickle's gaze (her face tips up) and a Tuliko's airing
-// (her scales lift one row, then every row, ruffled and held, and settle; her body stands still). The tell stands, and a step is a
+// (her scales lift one row, then every row, ruffled and held, and settle). The tell stands, and a step is a
 // walking frame.
 import { BEATS, ROW_GAZE, ROW_AIR, GAZE_FRAME, AIR_FRAME, habit_row } from '../data/habit.mjs';
 import { game_here } from '../state/game.mjs';

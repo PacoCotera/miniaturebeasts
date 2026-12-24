@@ -96,7 +96,8 @@ function bubbles_draw(port, sc, i, x, y) {
       glint_blit(port, k < lit ? sc.marks.pip_on : sc.marks.pip_off, x + PIP_DX + k * PIP_STEP, y - sc.sunk + PIP_DY, null);
     }
   }
-  if (pl.cr_wet[i] !== 0 && pl.cr_st[i] !== ST_SHAKE && !air_shaken(pl, i)) glint_blit(port, sc.marks.drop, x + DROP_DX, y + DROP_DY, null);
+  const wet = pl.cr_wet[i] !== 0 && pl.cr_st[i] !== ST_SHAKE && !air_shaken(pl, i);
+  if (wet) glint_blit(port, sc.marks.drop, x + DROP_DX, y + DROP_DY, null);
 }
 
 // One flee line: FLEE_W pixels of bone from the place pixel (x, y), inside the view.
