@@ -73,7 +73,7 @@ export function lookText(species, trait, word, isScale, traitName) {
   if (SIGNATURE[trait]) return SIGNATURE[trait](species, word);
   return FORM[trait] ? FORM[trait][word] ?? "" : partOf(word, traitName.toLowerCase());
 }
-// A mibi's looks in a text line, from ownLooks' { trait: look }: the room menu says its marking and eyes; the list says its signature.
+// A mibi's looks in a text line, from ownLooks' { trait: look }: the card says its marking and eyes.
 export const menuLooks = (species, looks, keep) => keep
   .filter((trait) => looks[trait] != null && !skipWord(looks[trait]))
   .map((trait) => lookText(species, trait, String(looks[trait]), false, ""));
