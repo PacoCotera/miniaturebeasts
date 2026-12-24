@@ -28,7 +28,7 @@ import { gone_key, day_part } from '../state/night.mjs';
 import { wind_at } from './wind.mjs';
 import { partner_heel, partner_calms, partner_hides } from '../state/partner-lights.mjs';
 import { cheb } from './cheb.mjs';
-import { cover_at } from '../state/sites.mjs';
+import { cover_at, hiding_at } from '../state/sites.mjs';
 import { once_spend, once_has } from '../state/once.mjs';
 import { ONCE_MET } from '../data/once.mjs';
 import { TILE_PARTNER } from '../data/probe-tiles.mjs';
@@ -105,10 +105,10 @@ export function ease_cover_at(x, y) {
   return ground_at(x, y) === GROUND_COVER ? 1 : 0;
 }
 
-// Is he hidden on tile (x, y): a grown Wickle walks at his heel and the tile is cover. The one question every reading of what would be
+// Is he hidden on tile (x, y): a grown Wickle walks at his heel and the tile is long growth (hiding_at, not the carry's cover). The one question every reading of what would be
 // heard asks (the carry, the hearing, the notice range, the stay), as ease_env_fill left the place this action.
 export function ease_hidden(x, y) {
-  return ENV.hides === 1 && ground_at(x, y) === GROUND_COVER ? 1 : 0;   // partner_hidden, on the place the carry reads
+  return ENV.hides === 1 && tile_at(x, y) >= 0 && hiding_at(ENV.lv, x, y) === 1 ? 1 : 0;   // partner_hidden, on the place the carry reads
 }
 
 // Her wariness (whole percent) as its row of the carry table: -1 calm, 0 steady, 1 wary (the reference's wariness1).

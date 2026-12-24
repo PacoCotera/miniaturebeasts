@@ -2,7 +2,7 @@
 // and the rules ask. Reads only the game record (in a place the slot is a cell: the place he is in); state/partner.mjs holds the writers.
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { PARTNER_HEEL, PARTNER_CALM_REACH } from '../data/partner.mjs';
-import { cover_at } from './sites.mjs';
+import { hiding_at } from './sites.mjs';
 import { SP_TUIKIS, SP_LOIKA, SP_WICKLE } from '../data/species.mjs';
 
 // Does she walk with him in the place he is in, at his heel (not told to stay)?
@@ -28,7 +28,7 @@ export function partner_hides(game) {
   return partner_heel(game) === 1 && game.dock.mibi_sp[game.partner] === SP_WICKLE ? 1 : 0;
 }
 
-// Is he hidden on tile (x, y) of the level `lv`: she hides him and the tile is cover. The one question the rules and the drawing ask.
+// Is he hidden on tile (x, y) of the level `lv`: she hides him and the tile is long growth (hiding_at). The one question the rules and the drawing ask.
 export function partner_hidden(game, lv, x, y) {
-  return partner_hides(game) === 1 && cover_at(lv, x, y) === 1 ? 1 : 0;
+  return partner_hides(game) === 1 && hiding_at(lv, x, y) === 1 ? 1 : 0;
 }

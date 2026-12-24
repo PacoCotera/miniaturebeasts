@@ -17,7 +17,7 @@ import { PARTNER_CALM_REACH, ONCE_CALM, PARTNER_STAY } from '../data/partner.mjs
 import {
   EASE_GRAZE, EASE_UP, EASE_WATCH, EASE_GONE, EASE_EV_CALMED, EASE_EV_HEARD, EASE_EV_GONE, EASE_SAY_CALMED_FIRST,
 } from '../data/ease.mjs';
-import { ST_IDLE, ST_ALERT } from '../data/creatures.mjs';
+import { ST_IDLE, ST_ALERT, FAM_SWEEPS, FAM_REEDS } from '../data/creatures.mjs';
 import { MSG_EASE_SAY, MSG_SIGN_HIDE } from '../data/codes.mjs';
 import { T_TALL, T_REEDS } from '../data/walk.mjs';
 import { signs_after_act } from '../rules/signs.mjs';
@@ -115,6 +115,10 @@ test('he is hidden only on long grass or reeds, with a grown Wickle at his heel 
   assert.equal(partner_hidden(s.g, s.lv, 4, 5), 0, 'plain ground');
   s.lv.grid.tiles[5 * s.lv.grid.width + 4] = T_REEDS;
   assert.equal(partner_hidden(s.g, s.lv, 4, 5), 1, 'reeds');
+  const cw = s.lv.cw;   // a prop on plain ground: a tuft (low grass) never hides him, a reed prop does
+  Object.assign(cw, { prop_n: 2, prop_x: [6, 7], prop_y: [5, 5], prop_fam: [FAM_SWEEPS, FAM_REEDS] });
+  assert.equal(partner_hidden(s.g, s.lv, 6, 5), 0, 'a tuft on open ground');
+  assert.equal(partner_hidden(s.g, s.lv, 7, 5), 1, 'a reed prop');
   game_partner_stay(s.g, PARTNER_STAY);
   assert.equal(partner_hidden(s.g, s.lv, 3, 5), 0, 'told to stay');
   assert.equal(partner_hidden(hidden_scene(SP_LOIKA, 1).g, s.lv, 3, 5), 0, 'a Loika does not hide him');
