@@ -37,17 +37,19 @@ export const PROBE_ENTRY_HER_WICKLE = PROBE_ENTRY_HER_AZKON + 2;
 export const PROBE_ENTRY_HER_TULIKO = PROBE_ENTRY_HER_WICKLE + 2;
 export const PROBE_ENTRIES = PROBE_ENTRY_HER_TULIKO + 2;
 
-// The Probe's reach grid at 2x: a dot is 6 px, the pitch 8; the grid stands at (160, 66); at most 9 cells a side (tier 2's reach, which the
-// rewrite does not play yet: its reach is the realm's).
+// The Probe's reach grid at 2x: a dot is 6 px, the pitch 8; the grid stands at (160, 66); at most 11 cells a side (tier 2's reach of 4,
+// 5 with the partner's ring), 88 px: it ends 3 px before the hold's first slot.
 export const GROUND_TILE = 64;   // the view's ground is one 64 px tile laid over the view (the reference's viewBg)
 export const GRID_X = 160;
 export const GRID_Y = 66;
 export const GRID_DOT = 6;
 export const GRID_PITCH = 8;
-export const GRID_MAX = 9;
+export const GRID_MAX = 11;
+export const DOT_MAX = GRID_MAX * GRID_MAX;
 export const DOT_HERE = 1;       // the cell he stands in (framed amber)
 export const DOT_EXPLORED = 2;   // explored: filled mint
 export const DOT_SHOWN = 4;      // the cell is in the reach and has a dot
+export const DOT_RING = 8;       // the cell is in the partner's outer ring: a gold dot
 
 // The Shield: a plate is 24 x 40 at x = 24 + 30 i, y = 66, with a one pixel outline.
 export const PLATE_X = 24;

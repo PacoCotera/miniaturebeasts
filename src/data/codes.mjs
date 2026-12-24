@@ -270,4 +270,5 @@ export const MSG_LEE = 113;          // her lee holds, the first time on a walk:
 export const MSG_TEACH_WARM = 114;   // on the first walk, a stone that is only warm on the screen: "A warm stone · ✓ takes its Energy"
 export const MSG_PT_SETTLES = 115;   // the partner Peplos settles: weather is coming
 export const MSG_PT_BOUNCES = 116;   // the partner Peplos bounces again: it will clear soon
-export const MSG_COUNT = 117;
+export const MSG_SIGN_RING_MORE = 117;   // a sign: the Tuliko along, the first time: "With <name> along, you can go one ring further."
+export const MSG_COUNT = 118;
