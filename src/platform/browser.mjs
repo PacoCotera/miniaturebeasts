@@ -146,7 +146,9 @@ function call_up(on_key, on_hold, key) {
 // `every` ms (on_step(code, 1)) while the arrow is down. on_step answers 1 when the walk may go on and 0 when it stops (a refused step, a
 // screen that opens, a place left). The keyboard's own repeat is not used, so a pad button held by touch walks the same. A second arrow
 // stops the first. A direction is held from its key going down to its key coming up (held[code]); the game asks whether one still is.
-const ARROWS = { up: 1, down: 1, left: 1, right: 1 };
+// The check button (confirm) is held the same way, with its own `arrows.rest` (delay, every(n): the gap before repeat n, on_step, on_up):
+// the game stops the repeat unless the button is a rest (main.mjs rest_step).
+const ARROWS = { up: 1, down: 1, left: 1, right: 1, confirm: 1 };
 const walk = { code: 0, timer: null, held: new Uint8Array(8) };
 
 function walk_stop() {
@@ -163,11 +165,13 @@ function arrow_down(code, arrows) {
   walk_stop();
   walk.held[code] = 1;
   walk.code = code;
+  let n = 0;
   const loop = () => {
     walk.timer = null;
     if (walk.code !== code) return;
     if (arrows.on_step(code, 1) === 0) { walk_stop(); return; }
-    walk.timer = setTimeout(loop, arrows.every);
+    n++;
+    walk.timer = setTimeout(loop, typeof arrows.every === 'function' ? arrows.every(n) : arrows.every);
   };
   if (arrows.on_step(code, 0) === 0) { if (walk.code === code) walk_stop(); return; }
   if (walk.code === code) walk.timer = setTimeout(loop, arrows.delay);
@@ -182,19 +186,20 @@ function arrow_up(code, arrows) {
 
 function arrows_free(codes, arrows) {
   walk_stop();
-  for (const name of Object.keys(ARROWS)) arrow_up(codes[name], arrows);
+  for (const name of Object.keys(ARROWS)) arrow_up(codes[name], name === 'confirm' ? arrows.rest : arrows);
 }
 
 // A key goes down or comes up: only Call is a hold and the arrows repeat; every other key is a press at once.
 function key_down(name, on_key, codes, hold, arrows) {
   if (name === 'call') call_down(on_key, hold.on_hold, hold.can_hold, codes.call, hold.ms);
+  else if (name === 'confirm') { if (walk.code !== 0) on_key(codes.confirm); else arrow_down(codes.confirm, arrows.rest); }   // an arrow's walk goes on
   else if (ARROWS[name] === 1) arrow_down(codes[name], arrows);
   else on_key(codes[name]);
 }
 
 function key_up(name, on_key, codes, hold, arrows) {
   if (name === 'call') call_up(on_key, hold.on_hold, codes.call);
-  else if (ARROWS[name] === 1) arrow_up(codes[name], arrows);
+  else if (ARROWS[name] === 1) arrow_up(codes[name], name === 'confirm' ? arrows.rest : arrows);
 }
 
 // The page shows one device at a time: while the Station is in view the Companion's keys are not the keyboard's. The gate answers 1

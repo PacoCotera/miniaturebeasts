@@ -35,6 +35,11 @@ export const PAWN_FRAME_STAND_UP = 4;
 export const REPEAT_DELAY_MS = 230;
 export const REPEAT_EVERY_MS = 150;
 
+// The check button held while it is a rest (the owner's idea 232): the second rest comes after REST_DELAY_MS, then each gap of the list is
+// shorter (quicker and quicker), the last one, about 12 rests a second, stays. Each repeat is the press he would have made.
+export const REST_DELAY_MS = 400;
+export const REST_GAPS_MS = [300, 220, 160, 120, 100, 83];
+
 // The edge peek (the reference's PANPEEK_WAIT, PANPEEK_MS and PAN_MARGIN): an arrow held 300 ms against a refused step slides the view that
 // way in 250 ms, holds while the arrow is down and eases back in 250 ms when it is let go. The pawn keeps 72 px of the view's far side.
 // PAN_ONE is the fraction 1 of the slide, in 1024ths.

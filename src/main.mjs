@@ -7,11 +7,12 @@ import { LOAD_OK, LOAD_ERR_NOT_BAKED, LOAD_ERR_NOT_HELD, LOAD_PART_PLACES } from
 import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET } from './data/save-limits.mjs';
 import { SAVE_WORDS, WORD_NOT_JSON, WORD_STORED_UNREAD, WORD_OPENED } from './data/save-words.mjs';
 import {
-  BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS,
+  BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS, REST_DELAY_MS,
 } from './data/walk.mjs';
 import { WORD_LAND_NAME } from './data/words.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
 import { name_timer_new, name_timer_tick } from './input/name-timer.mjs';
+import { rest_gap, rest_is, rest_snap, rest_goes } from './input/rest-hold.mjs';
 import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active } from './input/pan.mjs';
 import { game_new, game_msg_clear, game_set_gait } from './state/game.mjs';
 import { end_can_send } from './state/hold.mjs';
@@ -275,6 +276,18 @@ function arrow_step(key, mode) {
   return watch === 0 ? 1 : walk_after(key, start);
 }
 
+// The check button held (input/rest-hold.mjs): the press, or one of its repeats, is the press he would have made. Returns 1 when the hold may
+// go on: the press was a rest and nothing in it was new (a message, a part of day, the Shield, the Energy, the button changing, a card).
+// Any other press, and a tap, is as it was. A repeat while the keys wait is skipped, not made.
+const rest_was = { check: 0, part: 0, shield: 0, energy: 0 };
+function rest_step(key, mode) {
+  if (mode === 1 && fx_keys_wait(play.game, platform_now()) === 1) return 1;
+  const rest = play.ready && !play.peeking && boot_active() === 0 && card_is_up() === 0 && rest_is(status) === 1;
+  if (rest) rest_snap(status, play.game, rest_was);
+  on_key(key);
+  return rest && rest_goes(status, play.game, rest_was, card_is_up()) ? 1 : 0;
+}
+
 // A step ends a held walk when a card came up, keys wait, or the partner's calm was told for the first time (he reads it).
 function step_stops(start) {
   if (card_is_up() === 1 || fx_keys_wait(play.game, platform_now()) === 1) return 1;
@@ -481,7 +494,8 @@ async function boot() {
   boot_open(lvgl, { new_world });   // the wait is up before any file is read
   const frame = platform_screen(lvgl, platform_element('screen'), SCREEN_W, SCREEN_H);
   platform_keys(platform_element('pad'), on_key, PAD_KEYS, { ms: PEEK_MS, can_hold: hold_can, on_hold: hold_set },
-    { delay: REPEAT_DELAY_MS, every: REPEAT_EVERY_MS, on_step: arrow_step, on_up: arrow_up });
+    { delay: REPEAT_DELAY_MS, every: REPEAT_EVERY_MS, on_step: arrow_step, on_up: arrow_up,
+      rest: { delay: REST_DELAY_MS, every: rest_gap, on_step: rest_step, on_up: () => {} } });
   platform_file_text(platform_element('open-save'), open_old);
   // the wait's pips follow the files, the tally counts up on the clock, the edge peek slides on it
   platform_frames((now) => {
