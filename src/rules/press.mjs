@@ -6,7 +6,7 @@ import { call_press } from './call.mjs';
 import { finds_confirm, finds_action } from './finds.mjs';
 import { dark_refuses, dark_refuse } from './dark.mjs';
 import { notes_begin, notes_end } from './notes.mjs';
-import { signs_after_act, signs_after_call, signs_lee_line } from './signs.mjs';
+import { signs_after_act, signs_after_call, signs_lee_line, signs_partner_weather } from './signs.mjs';
 import { cassettes_after_act, cassettes_card_close } from './cassette.mjs';
 import { dock_refuses } from './dock.mjs';
 import { act_mark, act_turn } from './act-turn.mjs';
@@ -62,6 +62,7 @@ export function press_action(game, lv, action, world = null) {
 function after_act(game, lv, world) {
   signs_after_act(game, lv);
   cassettes_after_act(game, lv, world !== null ? world.realm.land[game.cell] : 0);
+  signs_partner_weather(game);
   signs_lee_line(game);   // last: her line is never put behind another
 }
 
