@@ -428,9 +428,9 @@ function gap_kept(note, id, x, y) {
   return 0;
 }
 
-// The side she faces: her own draw's, else the other when that tile does not fit; 0 when neither does.
-function gap_side(game, lv, id, x, y) {
-  const first = stones_side(lv, id, GAP_DRAW_KEY);
+// The side she faces at the spot `at`: `first` (kept, else her draw's), else the other when that tile does not fit; 0 when neither does.
+function gap_side(game, lv, first, at) {
+  const x = at % lv.grid.width, y = (at / lv.grid.width) | 0;
   if (gap_fits(game, lv, x, y, first) === 1) return first;
   return gap_fits(game, lv, x, y, -first) === 1 ? -first : 0;
 }
@@ -450,8 +450,8 @@ function gap_make(game, lv, note, i) {
   const at = stones < 0 ? -1 : gap_spot(lv, lv.cw.sites.x[stones], lv.cw.sites.y[stones]);
   const x = at % lv.grid.width, y = (at / lv.grid.width) | 0;
   if (at < 0 || gap_held(lv, x, y) === 1) return;
-  const kept = gap_kept(note, id, x, y);   // the side she had at this spot stays while it fits
-  const face = kept !== 0 && gap_fits(game, lv, x, y, kept) === 1 ? kept : gap_side(game, lv, id, x, y);
+  const kept = gap_kept(note, id, x, y);   // the side she had at this spot is tried first
+  const face = gap_side(game, lv, kept !== 0 ? kept : stones_side(lv, id, GAP_DRAW_KEY), at);
   if (face === 0) return;
   const k = lv.dgap_n;
   lv.dgap_who[k] = i;
