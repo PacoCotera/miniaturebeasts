@@ -8,6 +8,8 @@ import {
   MSG_SET_OUT_DAWN, MSG_LAND_NAMED,
 } from '../data/codes.mjs';
 import { CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE } from '../data/codes.mjs';
+import { check_is_idle } from './idle.mjs';
+import { finds_action } from './finds.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
 import { COST_MAP_STEP, PART_NIGHT } from '../data/day.mjs';
@@ -250,8 +252,10 @@ export function expedition_edge_crosses(game, world) {
 
 // Does mud or scree lie across the edge he faces, with no Tuliko to take him over? (0 where the step crosses, is no edge, or other words.)
 // The check button then says "Needs a Tuliko" and, pressed, the line a step gives.
-function edge_needs_tuliko(game, world) {
-  if (game.phase !== PHASE_PLACE || walk_check(world.lv[game.slot], game.x, game.y, game.facing) !== WHY_EDGE) return 0;
+// Only where the button would be empty or idle (`check`): a pick up, a creature's button or a print to read keeps its words.
+function edge_needs_tuliko(game, world, check) {
+  if (game.phase !== PHASE_PLACE || check_is_idle(check) === 0) return 0;
+  if (walk_check(world.lv[game.slot], game.x, game.y, game.facing) !== WHY_EDGE) return 0;
   cross_verdict(game, world, game.facing);
   return verdict.why === MSG_BLOCK_WADE || verdict.why === MSG_BLOCK_SCREE ? 1 : 0;
 }
@@ -335,7 +339,7 @@ export function expedition_status(out, game, world) {
     status_fill(out, game, world.lv[game.slot], world);
     out.phase = game.phase;
     out.edge = expedition_edge_crosses(game, world);
-    if (edge_needs_tuliko(game, world) === 1) out.check = CHECK_NEEDS_TULIKO;
+    if (edge_needs_tuliko(game, world, out.check) === 1) out.check = CHECK_NEEDS_TULIKO;
     return;
   }
   status_clock(out, game);
@@ -406,7 +410,8 @@ function place_press(game, world, action) {
   const dir = walk_dir_of(action);
   const lv = world.lv[game.slot];
   if (dir >= 0 && walk_check(lv, game.x, game.y, dir) === WHY_EDGE) { cross_edge(game, world, dir); return; }
-  if (action === ACT_CONFIRM && edge_needs_tuliko(game, world) === 1) {   // "Needs a Tuliko": the words of the step, nothing spent
+  const tuliko = action === ACT_CONFIRM && edge_needs_tuliko(game, world, finds_action(game, lv, world)) === 1;
+  if (tuliko) {   // "Needs a Tuliko": the words of the step, nothing spent
     game_press_start(game);
     game_set_msg(game, verdict.why, 0, 0);
     return;
