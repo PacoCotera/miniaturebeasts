@@ -115,7 +115,7 @@ test('mud, scree and an earth bank refuse the step with what they need, not as s
   walk_press(g, lv, DIR_UP);
   assert.equal(g.msg_kind, MSG_BLOCK_BANK);
   assert.equal(MSG_TEXT[MSG_BLOCK_SCREE], 'Loose scree · a Tuliko could take you over');
-  assert.equal(MSG_TEXT[MSG_BLOCK_WADE], 'Soft mud · a Tuliko could take you over');
+  assert.equal(MSG_TEXT[MSG_BLOCK_WADE], 'Shallow water · a Tuliko could take you over');
   assert.equal(MSG_TEXT[MSG_BLOCK_BANK], 'Earth bank · needs a digger');
 });
 

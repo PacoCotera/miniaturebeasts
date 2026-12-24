@@ -25,7 +25,7 @@ export const WORD_BLOCK_STONE = 'Stone · in the way';
 export const WORD_BLOCK_ROCK = 'Steep rock · no way over';
 // A mud, scree or earth-bank tile refuses the step until a partner who crosses it is along (the reference's WADE_BUMP, SCREE_BUMP,
 // BANK_BUMP; a Tuliko takes him over mud and scree); the check button says what is lacking.
-export const WORD_BLOCK_WADE = 'Soft mud · a Tuliko could take you over';
+export const WORD_BLOCK_WADE = 'Shallow water · a Tuliko could take you over';
 export const WORD_BLOCK_SCREE = 'Loose scree · a Tuliko could take you over';
 export const WORD_BLOCK_BANK = 'Earth bank · needs a digger';
 export const WORD_CHECK_TULIKO = 'Needs a Tuliko';
