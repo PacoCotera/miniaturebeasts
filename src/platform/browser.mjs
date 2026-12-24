@@ -169,9 +169,12 @@ function arrow_down(code, arrows) {
   const loop = () => {
     walk.timer = null;
     if (walk.code !== code) return;
+    const began = performance.now();
     if (arrows.on_step(code, 1) === 0) { walk_stop(); return; }
     n++;
-    walk.timer = setTimeout(loop, typeof arrows.every === 'function' ? arrows.every(n) : arrows.every);
+    // a gap that is a function of the repeat is the time from one press to the next, so the work of a press is part of it
+    const wait = typeof arrows.every === 'function' ? Math.max(0, arrows.every(n) - (performance.now() - began)) : arrows.every;
+    walk.timer = setTimeout(loop, wait);
   };
   if (arrows.on_step(code, 0) === 0) { if (walk.code === code) walk_stop(); return; }
   if (walk.code === code) walk.timer = setTimeout(loop, arrows.delay);
