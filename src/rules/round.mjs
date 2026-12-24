@@ -250,7 +250,7 @@ function place_kind(which) {
   if (which >= PLACE_GRASS) return SP_WICKLE;
   if (azkon_place(which) === 1) return SP_AZKON;
   if (which >= PLACE_FLOWERS) return SP_PEPLOS;
-  return rupar_place(which) === 1 ? SP_RUPAR : SP_TUIKIS;
+  return [SP_TUIKIS, SP_RUPAR][rupar_place(which)];
 }
 
 // The place `which` (a PLACE_*) of Tuikis, Rupar, Peplos, Azkon, Wickle or Tuliko `id` into PLACE_AT; 0 when she has none.
