@@ -11,6 +11,7 @@ import { roomData, withLight } from "./room-props.mjs";
 import { req as reqOf, slot as slotOf } from "./requests.mjs";
 import { frameOf } from "../genome.mjs";
 import { ownLooks } from "../looks.mjs";
+import { signatureWords, SIGNATURE_COUNT, SIGNATURE_SIZE } from "../look-words.mjs";
 import { fill } from "./words.mjs";
 import { podPlateWords } from "./goal-words.mjs";
 import { platesOf, stateWords, restWords, youngWhen } from "./vivarium-props.mjs";
@@ -40,12 +41,14 @@ export function markOf(st, sv, m, settings, asleep = false) {
   if (S.mibiStage(st, m, settings) === "elder") return "elder";
   return null;
 }
-// The looks line (spec §5): the looks on which it differs from the player's other mibis of its species, in trait order; "your only {Species}" for a singleton; nothing for a twin
+// The looks line (spec §5): its signature ("1 big leaf") when that differs from the player's other mibis of its species; "your only {Species}" for a singleton; nothing for a twin
 export function looksOf(st, m, Sg) {
   const sp = S.speciesOf(m), fr = frameOf(sp), kin = living(st).filter((x) => S.speciesOf(x) === sp);
   if (kin.length < 2) return [fill(Sg.card.only, { Species: S.spName(m) })];
   const mine = ownLooks(fr, m), all = kin.map((x) => ownLooks(fr, x)), out = [];
-  for (const t of Object.keys(mine)) if (all.some((l) => l[t] !== mine[t])) out.push(String(mine[t]));
+  if (all.some((other) => other[SIGNATURE_COUNT] !== mine[SIGNATURE_COUNT] || other[SIGNATURE_SIZE] !== mine[SIGNATURE_SIZE])) {
+    const line = signatureWords(sp, mine[SIGNATURE_COUNT], mine[SIGNATURE_SIZE] ?? ""); if (line) out.push(line);
+  }
   return out;
 }
 // The partner pick (the Wall in a mode): why a mibi of A's species cannot be picked as B now, { key, text }, or null when it can. Family first (a reason that never changes: waiting will not help), then a traveller, one tucked away or coming out, one still young; a rest in minutes holds nothing back (pairing says it)
