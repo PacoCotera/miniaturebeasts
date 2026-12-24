@@ -362,18 +362,18 @@ function pocket_walks(lv, tile) {
   return tile >= 0 && tile < wide * lv.grid.height ? stand_walks(lv, tile % wide, (tile / wide) | 0) : 0;
 }
 
-// Does the walk from tile `start`, with the rocks on tile `rocks`, end within POCKET_MAX tiles (it reached further before)?
+// Does the walk from tile `start`, with the rocks on tile `rocks`, end within POCKET_MAX tiles, itself too (it reached further before)?
 function pocket_closed(lv, start, rocks) {
   const seen = lv.cw.scratch;   // the walk's tiles (the creatures' scratch field: nothing else holds it here)
   seen[0] = start;
   let count = 1;
-  for (let next = 0; next < count && count < POCKET_MAX; next++) {
+  for (let next = 0; next < count && count <= POCKET_MAX; next++) {
     for (let side = 0; side < 4; side++) {
       const tile = seen[next] + POCKET_DX[side] + POCKET_DY[side] * lv.grid.width;
       if (tile !== rocks && pocket_walks(lv, tile) === 1 && pocket_seen(seen, count, tile) === 0) seen[count++] = tile;
     }
   }
-  return Number(count < POCKET_MAX);
+  return Number(count <= POCKET_MAX);
 }
 
 // Do rocks on tile `rocks` leave a walkable tile beside them in a pocket?
