@@ -1,6 +1,7 @@
 // A pushed slab's glide from its old tile to the new one, straight, no bounce (as the pawn's, render/pawnslide.mjs). The rule moves the slab
 // at once; only the drawing glides, one slab at a time. The positions are the tile's corner in place pixels, the apron counted (as the pawn's).
-import { SLAB_SLIDE_MS } from '../data/effects.mjs';
+
+const SLAB_SLIDE_MS = 150;   // a pushed slab glides to its new tile in this time (as a held arrow's step, PAWN_WALK_TWEEN_MS)
 
 export function slab_slide_new() {
   return { slot: -1, from_x: 0, from_y: 0, to_x: 0, to_y: 0, at: 0, x: 0, y: 0 };

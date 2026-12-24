@@ -185,7 +185,6 @@ export const WILD_FLUTTER_FLEE_MS = 55;   // the Peplos's flutter frames change 
 export const WILD_SETTLED_MS = 1200;   // her two settled frames change every this many ms, in a loop, while she is settled
 export const WILD_WALK_MS = 85;   // her walk frames change every this many ms: one a half of a step
 export const PAWN_TWEEN_MS = 110;       // the pawn slides to his new tile in this time after a tapped step (the reference's tween of RT.pl)
-export const SLAB_SLIDE_MS = 150;        // a pushed slab glides to its new tile in this time
 export const PAWN_WALK_TWEEN_MS = 150;  // and in this time for a step of a held arrow, drawn stand and step frame in turn
 export const PAWN_FRAME_MS = 75;        // the held arrow's frame changes every this many ms of the slide
 // her idle bob: a pixel down every 2 / 2.4 seconds, in cycles of this many ms (12 whole cycles, so the clock's wrap keeps the beat)
