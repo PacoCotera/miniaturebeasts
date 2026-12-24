@@ -78,7 +78,8 @@ function companionDetail(detail, words, ctx, model, turns) {
   detail.blocks.push({ kind: "facts", text });
   if (!companion) return;
   detail.blocks.push({ kind: "facts", text: withLine(model, words) });
-  detail.foot = model.st.lost ? turns : words.foot;   // said lost: how it comes back
+  // said lost: how it comes back; docked: where it is (✓ is for a lifted one)
+  detail.foot = model.st.lost ? turns : S.docked(model.st) ? words.footDocked : words.foot;
 }
 // The word the bottom line's ✓ carries on a row: change the rest, choose on Move your realm, see the copies or the sleeping realms (when any).
 function okWord(cur, model, Sg) {
