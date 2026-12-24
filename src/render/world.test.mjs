@@ -10,7 +10,7 @@ import { ground_tint } from './world-ground.mjs';
 import { head_sort, reed_sort_over, picture_on } from './reeds-clear.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { world_new, world_fill } from './world-fill.mjs';
-import { light_new, light_set } from './light.mjs';
+import { light_new, light_set, light_cross_draw, cross_find } from './light.mjs';
 import { veil_new } from './veil.mjs';
 import { pieces_new } from './pieces.mjs';
 import { fx_new } from './fx.mjs';
@@ -25,8 +25,8 @@ import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { game_new } from '../state/game.mjs';
 import { status_new } from '../rules/status.mjs';
-import { LEVEL_CLEAR, LEVEL_NIGHT, PART_NIGHT, PART_MIDDAY } from '../data/day.mjs';
-import { TILE, APRON, PROP_SORT_BIAS, T_WATER, EDGE_M } from '../data/walk.mjs';
+import { LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK, PART_AFTERNOON, PART_DUSK, PART_NIGHT, PART_DAWN, PART_MIDDAY } from '../data/day.mjs';
+import { TILE, APRON, PROP_SORT_BIAS, T_WATER, EDGE_M, BAYER4 } from '../data/walk.mjs';
 import { CREATURE_SORT } from '../data/creatures.mjs';
 
 const pack = (name) => Uint8Array.from(readFileSync(new URL('../../baked/pack/' + name + '.pack', import.meta.url)));
@@ -245,4 +245,48 @@ test('at night a reed in the lamp draws its ring as its own colours: no pixel ta
     assert.ok(!ring.includes(with_reed[at]), 'pixel ' + at + ' is ' + with_reed[at]);
   }
   assert.ok(drawn > 0, 'the reed is drawn: ' + drawn);
+});
+
+// The day's change (render/light.mjs): outside a window the frame is the part's own, at the window's first light it is the outgoing
+// part's, inside every pixel is the outgoing or the incoming picture by the matrix at the view's own pixel.
+test('the day changes over: whole at the ends, a matrix of the two inside', () => {
+  const { world, set, sc } = scene_make(LEVEL_CLEAR);
+  const art = walkart_load(pack('walk')).art;
+  const level_of = (part) => (part === PART_NIGHT ? LEVEL_NIGHT : part === PART_DUSK ? LEVEL_DUSK : LEVEL_CLEAR);
+  const pure = (part, cam) => {
+    light_set(sc.light, level_of(part), part);
+    const pixels = new Uint8Array(VIEW_W * VIEW_H);
+    world_draw(port_of(pixels, cam), world, set, art, sc);
+    return pixels;
+  };
+  const crossed = (spent, part, cam) => {
+    light_set(sc.light, level_of(part), part);
+    const pixels = new Uint8Array(VIEW_W * VIEW_H);
+    light_cross_draw(sc.light, { spent, part }, pixels, (to) => world_draw(port_of(to, cam), world, set, art, sc));
+    return pixels;
+  };
+  const cam = { x: 0, y: 0 };
+  assert.equal(cross_find(475), 0);
+  assert.equal(cross_find(476), 1);   // the window round the dusk's start: 24 light each side, 3 light a level
+  assert.deepEqual(crossed(475, PART_AFTERNOON, cam), pure(PART_AFTERNOON, cam), 'before the window: the afternoon\'s own frame');
+  assert.deepEqual(crossed(476, PART_AFTERNOON, cam), pure(PART_AFTERNOON, cam), 'level 0: the afternoon\'s own frame');
+  assert.deepEqual(crossed(524, PART_DUSK, cam), pure(PART_DUSK, cam), 'level 16: the dusk\'s own frame');
+  const before = pure(PART_AFTERNOON, cam);
+  const after = pure(PART_DUSK, cam);
+  let differ = 0;
+  for (let spent = 479; spent < 524; spent += 3) {
+    const level = (spent - 476) / 3;
+    const mid = crossed(spent, spent < 500 ? PART_AFTERNOON : PART_DUSK, cam);
+    for (let at = 0; at < mid.length; at++) {
+      const want = BAYER4[((Math.floor(at / VIEW_W) & 3) << 2) + ((at % VIEW_W) & 3)] < level ? after[at] : before[at];
+      if (mid[at] !== want) differ += 1;
+    }
+  }
+  assert.equal(differ, 0, 'each pixel is the outgoing or the incoming one by the matrix');
+  // inside the window the frame is neither whole picture
+  const mid = crossed(500, PART_DUSK, { x: 0, y: 0 });
+  assert.notDeepEqual(mid, before);
+  assert.notDeepEqual(mid, after);
+  assert.equal(cross_find(0), 1, 'the night to dawn crosses the day\'s turn');
+  assert.deepEqual(crossed(24, PART_DAWN, cam), pure(PART_DAWN, cam));
 });
