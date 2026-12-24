@@ -18,7 +18,7 @@ export function slab_slide_start(glide, slot, at, facing, now) {
 
 // Is slab `slot` still gliding at `now`?
 export function slab_sliding(glide, slot, now) {
-  return glide.slot === slot && now - glide.at < SLAB_SLIDE_MS ? 1 : 0;
+  return slot >= 0 && glide.slot === slot && now - glide.at < SLAB_SLIDE_MS ? 1 : 0;
 }
 
 // Does the gliding slab lie, at `now`, on the tile it has just left, the one a pod at (tx, ty) lies on?
