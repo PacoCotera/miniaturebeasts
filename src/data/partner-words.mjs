@@ -10,3 +10,7 @@ export const WORD_GLOW_FOG = 'Your Call reaches further in the fog.';
 export const WORD_GLOW_DARK = 'You see further in the dark.';
 // The first time a wild one hears him within the Loika's calm (design 12-22): her line (data/ease-words.mjs), then this.
 export const WORD_CALM_KEEPS = ' keeps her calm.';
+// The first time the Untuva at his heel smells a buried pod (design 12-22): the name goes before the first words, then one of the two.
+export const WORD_NOSE_FACE = ' puts her face to the ground. ';
+export const WORD_NOSE_HERE = 'Something is buried here.';
+export const WORD_NOSE_NEAR = 'Something is buried close by.';

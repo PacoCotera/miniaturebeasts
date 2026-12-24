@@ -267,4 +267,6 @@ export const MSG_NIGHT_KINDS = 110;   // a = id of the first closed, b = how man
 export const MSG_SIGN_GLOW_FOG = 111;    // a sign: the Tuikis at his heel, a Call in a fog bank, first time
 export const MSG_SIGN_GLOW_DARK = 112;   // a sign: the same, first time at night
 export const MSG_LEE = 113;          // her lee holds, the first time on a walk: "<name> plants herself beside you."
-export const MSG_COUNT = 114;
+export const MSG_SIGN_NOSE_HERE = 114;   // a sign: the Untuva at his heel smells a buried pod, first time, he stands next to its tile
+export const MSG_SIGN_NOSE_NEAR = 115;   // the same, he is farther off
+export const MSG_COUNT = 116;

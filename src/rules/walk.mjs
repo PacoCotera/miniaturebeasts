@@ -28,6 +28,7 @@ import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
 import { front_new, front_at, front_stops, FRONT_SLAB, FRONT_POD, FRONT_FRUIT, FRONT_STONE } from './front.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { partner_follow } from './partner.mjs';
+import { partner_nose_step } from './partner-nose.mjs';
 import { moment_nap_wake_at } from './moment.mjs';
 
 const front = front_new();
@@ -144,4 +145,5 @@ export function walk_press(game, lv, dir) {
   walk_arrive(game, lv);
   game_emit(game, EV_MOVED, game.x, game.y);
   day_spend(game, lv, COST_STEP);
+  partner_nose_step(game, lv);   // the Untuva at his heel smells a buried pod; one gone to a pod walks on
 }

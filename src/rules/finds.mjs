@@ -16,6 +16,7 @@ import { seen_is_seen } from './seen.mjs';
 import { front_new, front_find, FRONT_NONE, FRONT_SLAB, FRONT_POD, FRONT_SLAB_LEFT, FRONT_LOIKA, FRONT_FRUIT, FRONT_STONE, FRONT_CUP,
   FRONT_MARK, FRONT_PARTNER } from './front.mjs';
 import { partner_come } from './partner.mjs';
+import { partner_nose_dug } from './partner-nose.mjs';
 import { check_label, check_label_slot } from './check-her.mjs';
 import { keep_still, keep_offer, keep_menu_wait } from './keep.mjs';
 import { idle_way_pick } from './idle-way.mjs';
@@ -173,6 +174,7 @@ export function finds_confirm(game, lv, world = null) {
   if (idle_confirm(game, lv, action, world)) return;   // keep still, or turn to face a thing: rules/idle.mjs
   if (creature_confirm(game, lv, world, action) === 1) return;
   if (finds_take_there(game, lv, action) === 1 || finds_take_here(game, lv, action) === 1) day_spend(game, lv, COST_TAKE);
+  partner_nose_dug(game);   // the pod she went to is dug up: she is at his heel again
 }
 
 // The reference's reachableTile (rules/near.mjs, which the check button's lead reads too).

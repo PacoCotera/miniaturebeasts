@@ -222,19 +222,48 @@ export function pods_call_mark(game, lv) {
   }
 }
 
+// Does a tile (dx, dy) from the centre (cx, cy) lie within a Call's round of `radius` (the reference's inCall: the squared distance at most
+// r * r + r)? The Call and the Untuva's nose both ask it.
+function in_call_round(dx, dy, radius) {
+  return dx * dx + dy * dy <= radius * radius + radius ? 1 : 0;
+}
+
 // A Call finds the hidden pods of the place `pl` that lie within its round (the reference's inCall: the squared distance from (cx, cy), the
 // place's own tile coordinates, at most r * r + r): they show and stay outlined. Returns how many were found; reads no veil, a pod on a
 // tile not yet lifted is found as well.
 export function pods_call_find(pl, cx, cy, radius) {
-  const limit = radius * radius + radius;
   let found = 0;
   for (let i = 0; i < pl.pod.count; i++) {
-    if (pl.pod.hid[i] === 0) continue;
-    const dx = pl.pod.x[i] - cx;
-    const dy = pl.pod.y[i] - cy;
-    if (dx * dx + dy * dy > limit) continue;
+    if (pl.pod.hid[i] === 0 || in_call_round(pl.pod.x[i] - cx, pl.pod.y[i] - cy, radius) === 0) continue;
     podw_show(pl.pod, i);
     found += 1;
   }
   return found;
+}
+
+// The nearest hidden buried pod of the place `pl` within the Call's round of `radius` about (cx, cy), the first of equals: its place in the
+// list, or -1. The Untuva at his heel smells it (rules/partner-nose.mjs); nothing is shown here.
+export function pods_nose_find(pl, cx, cy, radius) {
+  let best = -1;
+  let best_d = 0;
+  for (let i = 0; i < pl.pod.count; i++) {
+    if (pl.pod.hid[i] === 0 || pl.pod.bur[i] === 0) continue;
+    const dx = pl.pod.x[i] - cx;
+    const dy = pl.pod.y[i] - cy;
+    const d = dx * dx + dy * dy;
+    if (in_call_round(dx, dy, radius) === 1 && (best < 0 || d < best_d)) { best = i; best_d = d; }
+  }
+  return best;
+}
+
+// The nearest buried pod that shows (a Call or her nose showed it) and is not dug up yet, by the tiles between it and (cx, cy), or -1.
+export function pods_shown_buried_near(pl, cx, cy) {
+  let best = -1;
+  let best_d = 0;
+  for (let i = 0; i < pl.pod.count; i++) {
+    if (pl.pod.hid[i] === 1 || pl.pod.bur[i] === 0) continue;
+    const d = Math.abs(pl.pod.x[i] - cx) + Math.abs(pl.pod.y[i] - cy);
+    if (best < 0 || d < best_d) { best = i; best_d = d; }
+  }
+  return best;
 }
