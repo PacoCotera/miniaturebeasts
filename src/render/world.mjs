@@ -12,7 +12,8 @@ import {
 import { game_here } from '../state/game.mjs';
 import { pawn_step_frame } from './pawnslide.mjs';
 import {
-  CREATURE_SORT, CREATURE_SIZE, CREATURE_IDLE_FRAMES, creature_row_get, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_HOP, CR_MAX,
+  CREATURE_SORT, CREATURE_SIZE, FAM_REEDS,
+  CREATURE_IDLE_FRAMES, creature_row_get, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_HOP, CR_MAX,
 } from '../data/creatures.mjs';
 import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
@@ -35,7 +36,8 @@ import { piece_shown, piece_takeable, pawn_in_front, piece_draw, mark_draw, paw_
 import { wickle_clump_draw } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
 import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
-import { CASSETTE_MAX, CASSETTE_GROUND } from '../data/cassette.mjs';
+import { CASSETTE_MAX } from '../data/cassette.mjs';
+import { reeds_place, reed_sort_over, reed_touches, head_sort } from './reeds-clear.mjs';
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
 import { partner_drawn, partner_in_pack, partner_pose, partner_frame, partner_turned, POSE_IDLE } from './partner.mjs';
@@ -255,44 +257,28 @@ function extra_pieces(sc) {
 }
 
 // The strike marks and her prints, ground decals: after the ground and its light, before every sprite.
-function marks_draw(port, art, sc) {
+function marks_draw(port, art, sc, world, set) {
   holes_draw(port, art, sc, find_seen);   // and the ways she dug
   if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
     if (piece_in_sight(sc, feature_i, 1) === 1) mark_draw(port, sc.pieces_art, sc, feature_i);
   }
+  paws_draw(port, sc, world, set, 0);
+}
+
+// Her prints, those where a reed's picture touches the tile (over 1) or the others (over 0): the first are drawn after the props, over the
+// reeds (world_draw), the others before every sprite (marks_draw).
+function paws_draw(port, sc, world, set, over) {
+  if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let k = 0; k < sc.st.paw_n; k++) {
-    if (find_seen(sc, sc.st.paw_x[k] + APRON, sc.st.paw_y[k] + APRON) === 1) paw_draw(port, sc.pieces_art, sc, k);
+    const x = sc.st.paw_x[k], y = sc.st.paw_y[k];
+    if (find_seen(sc, x + APRON, y + APRON) === 1 && reed_touches(world, set, x, y) === over) paw_draw(port, sc.pieces_art, sc, k);
   }
 }
 
-// Whether a reed's picture touches the cell (tx, ty) of the grid (render/reeds-clear.mjs).
-function under_reed(world, tx, ty) {
-  return world.reed_cell[(ty + APRON) * (world.place.width + 2 * APRON) + tx + APRON];
-}
-
-// What comes to lie among the reeds after the place was opened (a print, a dropped fruit, a tuft, a cassette) is drawn over them: once
-// more, where a reed's picture touches its cell.
-function reeds_over_draw(port, art, sc, world) {
-  if (world.reed_n === 0 || sc.pieces_art === null || sc.pieces_art === undefined) return;
-  const here = game_here(sc.game);
-  for (let k = 0; k < sc.st.paw_n; k++) {
-    if (under_reed(world, sc.st.paw_x[k], sc.st.paw_y[k]) === 1 && find_seen(sc, sc.st.paw_x[k] + APRON, sc.st.paw_y[k] + APRON) === 1)
-      paw_draw(port, sc.pieces_art, sc, k);
-  }
-  for (let i = 0; i < here.piece.tuft_n; i++) {
-    if (under_reed(world, here.piece.tuft_x[i], here.piece.tuft_y[i]) === 1 && find_seen(sc, here.piece.tuft_x[i] + APRON, here.piece.tuft_y[i] + APRON))
-      tuft_draw(port, sc.pieces_art, sc, i);
-  }
-  for (let i = 0; i < here.fruit.count; i++) {
-    if (under_reed(world, here.fruit.x[i], here.fruit.y[i]) === 1 && find_seen(sc, here.fruit.x[i] + APRON, here.fruit.y[i] + APRON))
-      fruit_draw(port, art, sc, i);
-  }
-  for (let k = 0; k < sc.game.cassette.count; k++) {
-    const cassette = sc.game.cassette;
-    if (cassette.state[k] === CASSETTE_GROUND && cassette.cell[k] === sc.game.cell && under_reed(world, cassette.x[k], cassette.y[k]) === 1
-        && find_seen(sc, cassette.x[k] + APRON, cassette.y[k] + APRON)) cassette_draw(port, sc.pieces_art, sc, k);
-  }
+// Called when the place in play is opened, after world_fill (render/reeds-clear.mjs).
+export function reeds_open(world, set, lv, game) {
+  reeds_place(world, set, lv, game, FAM_REEDS);
 }
 
 // The cups that are full and the stones that hold a storm charge, over the crowns with the bushes that have fruit.
@@ -306,56 +292,38 @@ function over_pieces(port, sc) {
 
 // The fruit lying on the ground, after the slabs: a fruit he put down is drawn under the veil too (lamp permitting), one that fell only on
 // a tile that is lifted. Its code is FRUIT_SLOT - its place in the list.
-function extra_fruit(sc) {
+function extra_fruit(sc, world, set) {
   const fruit = game_here(sc.game).fruit;
   for (let i = 0; i < fruit.count; i++) {
     const sees = fruit.put[i] === 1 ? put_seen(sc, fruit.x[i] + APRON, fruit.y[i] + APRON)
       : find_seen(sc, fruit.x[i] + APRON, fruit.y[i] + APRON);
-    if (sees) extra_add(fruit.y[i] * TILE + FRUIT_GROUND_SORT, FRUIT_SLOT - i);
+    if (sees) extra_add(reed_sort_over(world, set, fruit.x[i], fruit.y[i], fruit.y[i] * TILE + FRUIT_GROUND_SORT), FRUIT_SLOT - i);
   }
 }
 
-const head = { x: 0, y: 0 };   // the corner of the picture of the animal or the pawn being added to the extras
-
-// A reed whose picture would cover the head of a pawn, a wild one or her partner (the top half of its 32 px picture, its top left at
-// `at`) is drawn before her: her sort is the reed's and one more. Else her sort stays.
-export function head_sort(world, set, at, sort) {   // at: the corner of her picture
-  let out = sort;
-  for (let i = 0; i < world.reed_n; i++) {
-    const k = world.reed_k[i], kind = world.prop_kind[k];
-    if (world.prop_sort[k] < out) continue;
-    const left = world.prop_x[k] - set.sprite_ax[kind], top = world.prop_y[k] - set.sprite_ay[kind];
-    if (left < at.x + CREATURE_SIZE && left + set.sprite_w[kind] > at.x && top < at.y + (CREATURE_SIZE >> 1) && top + set.sprite_h[kind] > at.y)
-      out = world.prop_sort[k] + 1;
-  }
-  return out;
-}
-
-// The list of extras of this frame, in the order of their feet.
+// The list of extras of this frame, in the order of their feet. The pawn, a wild one or her partner whose head a reed drawn after her
+// would cover is drawn after that reed (reeds-clear.mjs head_sort); fruit lying where a reed touches is drawn over it.
 function extra_fill(sc, world, set) {
+  const here = game_here(sc.game);
   extra.count = 0;
   extra.next = 0;
-  head.x = sc.fx.pl.x + PAWN_DX;
-  head.y = sc.fx.pl.y + PAWN_DY;
-  extra_add(head_sort(world, set, head, sc.fx.pl.y - APRON * TILE + PAWN_SORT), -1);   // by his drawn feet while he slides
+  const pawn = sc.fx.pl;   // sorted by his drawn feet while he slides
+  extra_add(head_sort(world, set, pawn.x + PAWN_DX, pawn.y + PAWN_DY, pawn.y - APRON * TILE + PAWN_SORT), -1);
   // The wild Loikas, between the pawn and the bushes: on equal feet the page draws the bush, then her, then the pawn. Shown under
   // the veil too; at night only within the lamp. One in a hole (its hide counting down) is left out, as the page does.
-  for (let i = 0; i < game_here(sc.game).cr_n; i++) {
-    const here = game_here(sc.game);
+  for (let i = 0; i < here.cr_n; i++) {
     if (here.cr_hide[i] !== 0 || !creature_seen(sc, here.cr_x[i], here.cr_y[i])) continue;
-    head.x = (here.cr_x[i] + APRON) * TILE + PAWN_DX;
-    head.y = (here.cr_y[i] + APRON) * TILE + PAWN_DY;
-    extra_add(head_sort(world, set, head, here.cr_y[i] * TILE + CREATURE_SORT), CREATURE_SLOT - i);
+    const left = (here.cr_x[i] + APRON) * TILE + PAWN_DX, top = (here.cr_y[i] + APRON) * TILE + PAWN_DY;
+    extra_add(head_sort(world, set, left, top, here.cr_y[i] * TILE + CREATURE_SORT), CREATURE_SLOT - i);
   }
-  if (partner_drawn(sc.game) === 1 && creature_seen(sc, game_here(sc.game).pt_x, game_here(sc.game).pt_y) === 1) {
-    head.x = (game_here(sc.game).pt_x + APRON) * TILE + PAWN_DX;
-    head.y = (game_here(sc.game).pt_y + APRON) * TILE + PAWN_DY;
-    extra_add(head_sort(world, set, head, game_here(sc.game).pt_y * TILE + CREATURE_SORT), PARTNER_SLOT);   // beside the wild ones, by her feet
+  if (partner_drawn(sc.game) === 1 && creature_seen(sc, here.pt_x, here.pt_y) === 1) {   // beside the wild ones, by her feet
+    const left = (here.pt_x + APRON) * TILE + PAWN_DX, top = (here.pt_y + APRON) * TILE + PAWN_DY;
+    extra_add(head_sort(world, set, left, top, here.pt_y * TILE + CREATURE_SORT), PARTNER_SLOT);
   }
   gaps_add(sc, find_seen, extra_add, GAP_SLOT, CREATURE_SORT);
   extra_feats(sc);
   extra_pieces(sc);
-  extra_fruit(sc);
+  extra_fruit(sc, world, set);
   for (let i = 0; i < extra.count; i++) extra.order[i] = i;
   order_sort(extra.order, extra.count, extra.sort, 1);   // equal feet: the bush before the pawn, as the page pushes them
 }
@@ -496,9 +464,9 @@ export function world_draw(port, world, set, art, sc) {
   world_ground_draw(port, world, set, sc);
   light_lamp(port, light, cut.cx, cut.cy, sc.game);
   ring_draw(port, sc, cut.cx, cut.cy);
-  marks_draw(port, art, sc);
+  marks_draw(port, art, sc, world, set);
   sprites_draw(port, world, set, art, sc);
-  reeds_over_draw(port, art, sc, world);
+  paws_draw(port, sc, world, set, 1);
   crowns_draw(port, world, set, sc);
   over_draw(port, art, sc);
   strike_over(port, sc);

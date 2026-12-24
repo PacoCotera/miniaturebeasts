@@ -3,8 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { world_draw, find_seen, head_sort } from './world.mjs';
-import { reeds_place } from './reeds-clear.mjs';
+import { world_draw, find_seen, reeds_open } from './world.mjs';
+import { head_sort } from './reeds-clear.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { world_new, world_fill } from './world-fill.mjs';
 import { light_new, light_set } from './light.mjs';
@@ -122,27 +122,27 @@ function reed_scene(land) {   // land: the grid tiles [x, y] that are not water
 test('a reed that would cover a cup is moved along its row by the fewest pixels, onto the same ground, and then covers nothing', () => {
   const { world, set, sc } = reed_scene(shore_row);
   const was = world.prop_x[0];
-  reeds_place(world, set, sc.lv, sc.game);
+  reeds_open(world, set, sc.lv, sc.game);
   assert.equal(world.prop_n, 1);
   assert.ok(world.prop_x[0] !== was && Math.abs(world.prop_x[0] - was) <= TILE, 'moved at most one tile');
   const moved = world.prop_x[0];
-  reeds_place(world, set, sc.lv, sc.game);
+  reeds_open(world, set, sc.lv, sc.game);
   assert.equal(world.prop_x[0], moved, 'nothing left to clear');
 });
 
 test('a reed that cannot be moved onto the same ground without covering a cup is not drawn', () => {
   const { world, set, sc } = reed_scene([[5, 7]]);
-  reeds_place(world, set, sc.lv, sc.game);
+  reeds_open(world, set, sc.lv, sc.game);
   assert.equal(world.prop_n, 0);
 });
 
 test('an animal or the pawn whose head a reed would cover is drawn after the reed', () => {
   const { world, set, sc } = reed_scene(shore_row);
   const feet = world.prop_y[0];
-  reeds_place(world, set, sc.lv, sc.game);
+  reeds_open(world, set, sc.lv, sc.game);
   const at = { x: world.prop_x[0] - 16, y: feet - 40 };   // his picture's corner: the reed's picture reaches up over his head
   const sort = world.prop_sort[0] - 20;
-  assert.equal(head_sort(world, set, at, sort), world.prop_sort[0] + 1, 'drawn after the reed');
-  assert.equal(head_sort(world, set, { x: at.x, y: feet + 200 }, sort), sort, 'far below the reed: unchanged');
-  assert.equal(head_sort(world, set, at, world.prop_sort[0] + 5), world.prop_sort[0] + 5, 'a reed behind her: unchanged');
+  assert.equal(head_sort(world, set, at.x, at.y, sort), world.prop_sort[0] + 1, 'drawn after the reed');
+  assert.equal(head_sort(world, set, at.x, feet + 200, sort), sort, 'far below the reed: unchanged');
+  assert.equal(head_sort(world, set, at.x, at.y, world.prop_sort[0] + 5), world.prop_sort[0] + 5, 'a reed behind her: unchanged');
 });

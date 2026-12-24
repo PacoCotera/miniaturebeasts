@@ -1,6 +1,5 @@
 // What a place is drawn from (render/world.mjs draws it): the record, and its props and crowns as lists, made when he comes into the place.
-import { TILE, APRON, PROP_MAX, CROWN_MAX, PROP_FRONT } from '../data/walk.mjs';
-import { PLACE_W, PLACE_H } from '../data/place-file.mjs';
+import { TILE, PROP_MAX, CROWN_MAX, PROP_FRONT } from '../data/walk.mjs';
 import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { order_sort, prop_sort_get } from './order.mjs';
 
@@ -15,9 +14,9 @@ function pixel_inside(place, x, y) {
 export function world_new() {
   return {
     place: null, pic_w: 0, pic_h: 0, dark: null,
-    prop_n: 0, prop_kind: new Int32Array(PROP_MAX), prop_x: new Int32Array(PROP_MAX), prop_y: new Int32Array(PROP_MAX),
+    prop_n: 0, prop_kind: new Int16Array(PROP_MAX), prop_x: new Int32Array(PROP_MAX), prop_y: new Int32Array(PROP_MAX),
     prop_sort: new Int32Array(PROP_MAX), prop_order: new Int32Array(PROP_MAX),
-    reed_n: 0, reed_k: new Int32Array(PROP_MAX), reed_cell: new Uint8Array((PLACE_W + 2 * APRON) * (PLACE_H + 2 * APRON)),   // render/reeds-clear.mjs
+    reed_fam: -1,   // the family of the reeds once the place is opened (render/reeds-clear.mjs), else none
     crown_n: 0, crown_kind: new Int32Array(CROWN_MAX), crown_x: new Int32Array(CROWN_MAX), crown_y: new Int32Array(CROWN_MAX),
   };
 }
@@ -67,8 +66,7 @@ export function world_fill(world, place, set) {
   world.pic_w = (place.width + 2 * place.apron) * TILE;
   world.pic_h = (place.height + 2 * place.apron) * TILE;
   world.dark = set.dark;
-  world.reed_n = 0;
-  world.reed_cell.fill(0);
+  world.reed_fam = -1;
   props_fill(world, place, set);
   crowns_fill(world, place, set);
 }
