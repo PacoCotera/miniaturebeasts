@@ -206,3 +206,30 @@ test("asleep on shallow water in the whole view she lies on the nearest dry tile
     assert.ok(other.join() !== night.tile && wet[other[1]][other[0]] !== "s", "somebody lies there: the next dry one");
   } finally { setLandPatch(home, patch); }
 });
+
+test("on dry ground a tight dark shadow lies under her body's middle, mirrored with her; wading none (land-feet-shadow-1)", () => {
+  const zone = spec.regions.page.land, tag = zone.close, W = 40, H = 40, rgba = new Uint8Array(W * H * 4);
+  // wings across the top, a body (columns 22 to 33) below: her ink box is [0, 12, 40, 28], the lowest third holds the body only
+  for (let y = 12; y < H; y++) for (let x = 0; x < W; x++) if (y < 20 || (x >= 22 && x < 34)) rgba.set([90, 120, 80, 255], (y * W + x) * 4);
+  const white = new Uint8Array(1024 * 512 * 4).fill(255);
+  const hands = { placeOf: () => ({ w: 1024, h: 512, rgba: white }), pixelsOf: () => ({ w: W, h: H, rgba: () => rgba }) };
+  const draw = (flip, wade) => landPicture({
+    size: zone.rect.slice(2), at: zone.at, ground: zone.ground, place: "g", ripple: { ...tag.ripple, alpha: 0 }, shadow: tag.shadow,
+    figures: [{ id: "t", box: [0, 12, 40, 28], x: 500, y: zone.at[1] + 300, height: 28, flip, wade }],
+  }, null, null, hands).rgba();
+  const at = (px, x) => px[((zone.at[1] + 300) * zone.rect[2] + x) * 4];
+  const stand = draw(false, false), wade = draw(false, true), mirrored = draw(true, false);
+  assert.ok(at(stand, 508) < at(wade, 508) - 40, "dark under the middle of her body (column 28 of the box)");
+  assert.equal(at(stand, 498), at(wade, 498), "nothing of it under the wing side");
+  assert.ok(at(mirrored, 492) < at(wade, 492) - 40, "mirrored with her");
+  assert.equal(at(stand, 508 + 12), at(wade, 508 + 12), "its rim is soft and ends");
+});
+
+test("a sleeper is given a dry tile with no water straight north of it when one is as near (land-feet-shadow-1)", () => {
+  const rows = Array.from({ length: 9 }, () => "ggggggggg").map((row, y) => (y === 4 ? "ggggsgggg" : row));
+  const patch = { classes: rows }, got = dryNear(patch, "S01", [4, 4]);
+  assert.notDeepEqual(got, [4, 5], "not the tile just south of the water");
+  assert.equal(rows[got[1] - 1][got[0]], "g", "nothing wet north of her");
+  const narrow = rows.map((row, y) => (y === 4 ? "sssssssss" : y === 3 ? "sssssssss" : row));
+  assert.equal(dryNear({ classes: narrow }, "S01", [4, 4]).join(), "4,5", "when no other is as near, the one south of the water");
+});
