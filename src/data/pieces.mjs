@@ -64,7 +64,9 @@ export const PIECES_ENTRY_WAY_UP = 35;
 export const PIECES_ENTRY_WAY_UP_NIGHT = 36;
 // The grass clump drawn over a Wickle who keeps still in tall grass: 24 x 12, in the land's two grass colours (render/pieces.mjs).
 export const PIECES_ENTRY_GRASS_CLUMP = 37;
-export const PIECES_ENTRIES = 38;
+// The slab's own ground shadow, 32 x 8, two strengths, laid through the stones' shadow tables (its offset is from its tile's corner).
+export const PIECES_ENTRY_SLAB_SHADOW = 38;
+export const PIECES_ENTRIES = 39;
 
 // The open way up's own steps by light (pairs: the day picture's palette number, the number it takes before the light's table is laid over
 // the ground), art's signed list of 2026-12-22: the afternoon's and the dusk's greys, and in rain the wet earth of

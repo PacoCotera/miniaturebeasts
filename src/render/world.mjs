@@ -28,8 +28,9 @@ import { order_sort } from './order.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
 import { light_lamp, light_hero, lamp_for } from './light.mjs';
 import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
-import { slab_draw, pod_draw } from './slabs.mjs';
+import { slab_draw, slab_shadow_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
+import { slab_left_at, slab_slide_at } from './slabslide.mjs';
 import { wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
 import { piece_shown, piece_takeable, pawn_in_front, piece_draw, mark_draw, paw_draw, tuft_draw, peplos_shadow_draw } from './pieces.mjs';
 import { wickle_clump_draw } from './pieces.mjs';
@@ -229,7 +230,10 @@ function extra_feats(sc) {
     if (lv.feat_kind[feature_i] !== FEAT_SLAB) continue;
     const x = slab_x_now(game_here(sc.game).slab, feature_i, lv.feat_x[feature_i]);
     const y = slab_y_now(game_here(sc.game).slab, feature_i, lv.feat_y[feature_i]);
-    if (find_seen(sc, x + APRON, y + APRON)) extra_add(y * TILE + SLAB_SORT, feature_i);
+    if (!find_seen(sc, x + APRON, y + APRON)) continue;
+    const at = { x: 0, y: y * TILE + APRON * TILE };   // by its drawn foot while it glides
+    slab_slide_at(sc.fx.glide, feature_i, sc.now, at);
+    extra_add(at.y - APRON * TILE + SLAB_SORT, feature_i);
   }
 }
 
@@ -333,11 +337,26 @@ function fruit_draw(port, art, sc, i) {
   port_blit(port, x, y, pic_of(art.fruit, FRUIT_W, FRUIT_H, false), lit(sc, port, fruit.x[i] + APRON, fruit.y[i] + APRON, sc.light.art));
 }
 
-// Slab `slot` of the place's list, where it lies now.
+// Pod i of the place's list through the light of its tile, when it lies on the tile a gliding slab has just left (`left` 1: drawn with
+// the slab, under it) or not (`left` 0: over the crowns).
+function pod_here_draw(port, sc, i, left) {
+  const pod = game_here(sc.game).pod;
+  if (slab_left_at(sc.fx.glide, pod.x[i], pod.y[i], sc.now) !== left) return;
+  pod_draw(port, sc.hold_art, sc.game, i, lit(sc, port, pod.x[i] + APRON, pod.y[i] + APRON, sc.light.art));
+}
+
+// Slab `slot` of the place's list, where it lies now, or where it is drawn while it glides there, with its shadow. The pods on the tile it
+// has left are drawn under it.
 function slab_here_draw(port, sc, slot) {
   const x = slab_x_now(game_here(sc.game).slab, slot, sc.lv.feat_x[slot]);
   const y = slab_y_now(game_here(sc.game).slab, slot, sc.lv.feat_y[slot]);
-  slab_draw(port, sc.hold_art, x, y, lit(sc, port, x + APRON, y + APRON, sc.light.prop));
+  const at = { x: (x + APRON) * TILE, y: (y + APRON) * TILE }, pods = game_here(sc.game).pod;
+  if (slab_slide_at(sc.fx.glide, slot, sc.now, at) === 1) {
+    for (let i = 0; i < pods.count; i++) if (pods.hid[i] === 0) pod_here_draw(port, sc, i, 1);
+  }
+  const lut = lit(sc, port, x + APRON, y + APRON, sc.light.prop);
+  slab_shadow_draw(port, sc.pieces_art, at.x, at.y, lut);
+  slab_draw(port, sc.hold_art, at.x, at.y, lut);
 }
 
 // Draws the extras whose feet are at or above limit that are not yet drawn.
@@ -414,8 +433,7 @@ function over_draw(port, art, sc) {
   // the pods lie over the crowns, after the bushes with fruit, as the page draws them
   for (let i = 0; i < game_here(game).pod.count; i++) {
     if (game_here(game).pod.hid[i] === 0 && find_seen(sc, game_here(game).pod.x[i] + APRON, game_here(game).pod.y[i] + APRON))
-      pod_draw(port, sc.hold_art, game, i,
-        lit(sc, port, game_here(game).pod.x[i] + APRON, game_here(game).pod.y[i] + APRON, sc.light.art));
+      pod_here_draw(port, sc, i, 0);
   }
   takes_draw(port, art, sc);
   if (sc.st.front >= 0) brackets_draw(port, lv.feat_x[sc.st.front], lv.feat_y[sc.st.front]);
