@@ -32,8 +32,7 @@ import { HAB_NONE, HAB_GAZE, HAB_SWAY, GAZE_DAY_BIT, GAZE_BROKEN_BIT, SWAY_DAY_B
 import { game_notes_reset } from '../state/game.mjs';
 import { game_cr_calm } from '../state/creature-turn.mjs';
 import { settle_stays } from './settle.mjs';
-import { sway_to_come } from './night.mjs';
-import { round_grass_is_tall } from './round.mjs';
+import { sway_to_come, round_grass_is_tall } from './round.mjs';
 import { SETTLE_STAYS_AT } from '../data/creatures.mjs';
 import { night_sleep_set } from '../state/night.mjs';
 import { weather_band_set } from '../state/weather.mjs';

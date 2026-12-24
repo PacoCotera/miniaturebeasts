@@ -17,8 +17,7 @@ import {
   SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK, SP_SETTLE, SETTLE_NONE, SP_PEPLOS, sp_naps, SPF_SUNS,
 } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { sway_to_come, sway_mark } from './night.mjs';
-import { round_grass_is_tall } from './round.mjs';
+import { sway_to_come, sway_mark, round_grass_is_tall } from './round.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
 import { game_cr_state, game_cr_goes, game_cr_flight, game_cr_calm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
@@ -101,7 +100,7 @@ export function notice_sun(game, level, i, rt, world) {
   return sun_tick(game, level, i, sun_due(game, level, i, rt, world)) !== SUN_NOT || playing === 1 ? 1 : 0;
 }
 
-// One action of a Wickle's sway (data/habit.mjs HAB_SWAY): it starts when it is to come (night.mjs sway_to_come: the hour, the air, her
+// One action of a Wickle's sway (data/habit.mjs HAB_SWAY): it starts when it is to come (round.mjs sway_to_come: the hour, the air, her
 // page and day, the place) and she stands idle at her place on a tile of long grass with no other scene playing (her tell; sway_mark sets
 // today's bit), and plays once started. It is lost to rain (habit_is_lost), a strike, his Call or a step of his that reaches her
 // (notice_wickle below). Returns 1 when the sway has her action, 0 when she has none to play (or it has just ended).
