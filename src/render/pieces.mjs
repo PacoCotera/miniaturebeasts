@@ -21,8 +21,7 @@ import { wl_sprite_table } from './weather.mjs';
 import { creature_lut } from './ember.mjs';
 import { WICKLE_GRASS_DROP } from './foot-walk.mjs';
 import { veil_pixel, tile_seen, find_seen, creature_seen } from './veil.mjs';
-import { ST_EAT } from '../data/creatures.mjs';
-import { SP_FLAGS, SPF_EATS, SPF_DRINKS } from '../data/species.mjs';
+import { drinking_of } from './wild-motion.mjs';
 import { ground_tint } from './world-ground.mjs';
 import { dice_start, dice_int, dice_str, dice_end } from '../data/dice-hash.mjs';
 
@@ -59,13 +58,6 @@ export function piece_shown(sc, feature_i) {
   return k === FEAT_MARK && mark_faded(sc.lv, game_here(sc.game).piece, feature_i, sc.game.trip.turn) === 0 ? 1 : 0;
 }
 
-// Is the wild creature i a drinker drinking (not eating) on the tile east or west of (x, y), drawn?
-function drinker_beside(sc, here, i, x, y) {
-  const flags = SP_FLAGS[here.cr_sp[i]];
-  if (here.cr_st[i] !== ST_EAT || here.cr_hide[i] !== 0 || (flags & SPF_DRINKS) === 0 || (flags & SPF_EATS) !== 0) return 0;
-  return here.cr_y[i] === y && Math.abs(here.cr_x[i] - x) === 1 && creature_seen(sc, here.cr_x[i], here.cr_y[i]) !== 0 ? 1 : 0;
-}
-
 // Is the piece on a tile in sight, or a full cup with a wild drinker drinking on the tile east or west of it (rules/seek.mjs
 // cup_drinkable)? She is drawn by day under the veil, so her cup is drawn with her; only drawn: veil, seen tiles and finds stay.
 export function piece_seen(sc, feature_i) {
@@ -73,7 +65,10 @@ export function piece_seen(sc, feature_i) {
   if (find_seen(sc, x + APRON, y + APRON) === 1) return 1;
   if (sc.lv.feat_kind[feature_i] !== FEAT_CUP || piece_takeable(sc, feature_i) === 0) return 0;
   const here = game_here(sc.game);
-  for (let i = 0; i < here.cr_n; i++) if (drinker_beside(sc, here, i, x, y) === 1) return 1;
+  for (let i = 0; i < here.cr_n; i++) {
+    if (here.cr_hide[i] !== 0 || !drinking_of(here, i) || here.cr_y[i] !== y || Math.abs(here.cr_x[i] - x) !== 1) continue;
+    if (creature_seen(sc, here.cr_x[i], here.cr_y[i]) === 1) return 1;
+  }
   return 0;
 }
 
