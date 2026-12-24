@@ -32,7 +32,7 @@ import { doings_new, haunts_slot, haunts_stand } from './haunts.mjs';
 import { sites_field } from './sites.mjs';
 import { stand_haunt_free } from './stand.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
-import { cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan } from './cr-step.mjs';
+import { cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan, cr_face_own } from './cr-step.mjs';
 import { habit_tick, habit_asleep, sun_spot_taken, habit_start } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part, ease_say_code } from './ease.mjs';
 import {
@@ -60,7 +60,6 @@ import { night_woke_take, night_eat_tick, night_fed_of, night_is_named, night_sl
 import { game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_state, game_cr_goes } from '../state/creature-turn.mjs';
 import { day_part } from '../state/night.mjs';
 import { night_close_settled_now, creatures_rt_part } from './night.mjs';
-
 const DETOUR_MAX = 4;         // a way round the others is taken when it is at most this much longer
 
 // Scratch, fixed as C statics would be: her doings while she is sent, and the record haunts_stand hands to stand_haunt_free.
@@ -392,7 +391,7 @@ function creature_places(game, level, i, rt) {
   const target = place.cr_go_tile[i];
   if (target < 0) return 0;
   if (bank_due(game, level, i, Number(rt === RT_AFTERNOON), WORLD.raining) === 1) habit_start(game, level, i, HAB_BANK);   // her action
-  else if (places_walk(game, level, i, target) === 0) moment_places_eat(game, level, i, rt);
+  else if (places_walk(game, level, i, target) === 0) { cr_face_own(game, level, i); moment_places_eat(game, level, i, rt); }
   return 1;
 }
 

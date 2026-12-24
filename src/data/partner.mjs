@@ -37,9 +37,11 @@ export const ONCE_RING_MORE = 93;
 // The once-flags of the two first-time lines (the rewrite's own, after the reference's 89 of data/once.mjs): the fog's and the dark's.
 export const ONCE_GLOW_FOG = 90;
 export const ONCE_GLOW_DARK = 91;
+// The once-flag of the Wickle's hiding line (the rewrite's own, after the calm's 92).
+export const ONCE_HIDE = 94;
 // What the Untuva at his heel smells (rules/partner-nose.mjs; the one place of the number): a hidden buried pod within this many tiles of
 // her, by the Call's own round test.
 export const PARTNER_NOSE_REACH = 3;
 export const PARTNER_NOSE_KIND = SP_UNTUVA;   // the kind that has the nose
-// The once-flag of the nose's first line (the rewrite's own, after the calm's), shared by its two readings.
-export const ONCE_NOSE = 94;
+// The once-flag of the nose's first line (the rewrite's own, after the hiding's), shared by its two readings.
+export const ONCE_NOSE = 95;

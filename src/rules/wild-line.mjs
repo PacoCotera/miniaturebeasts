@@ -15,7 +15,7 @@ import { dock_known_has } from '../state/dock.mjs';
 import { night_fed_of } from '../state/night.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { level_walks } from '../state/level.mjs';
-import { ease_env_fill, ease_heard, ease_carry, ease_part, ease_stay_left, ease_ear_new, ease_ear_of } from './ease.mjs';
+import { ease_env_fill, ease_heard, ease_carry, ease_hidden, ease_part, ease_stay_left, ease_ear_new, ease_ear_of } from './ease.mjs';
 import { habit_asleep, habit_want } from './habit.mjs';
 import { creatures_rt_part } from './night.mjs';
 import { creature_of } from './night.mjs';
@@ -90,7 +90,7 @@ function hear_fill(out, game, lv, i) {
   out.ring = ease_carry(EAR, game.x, game.y, game.gait);
   out.hear_c = ease_heard(EAR, tile.x, tile.y, GAIT_CREEP);
   out.hear_w = ease_heard(EAR, tile.x, tile.y, GAIT_WALK);
-  if (night_fed_of(game.night, pl.cr_id[i]) === 0) out.stay = ease_stay_left(game, i, game.x, game.y);
+  if (night_fed_of(game.night, pl.cr_id[i]) === 0 && ease_hidden(game.x, game.y) === 0) out.stay = ease_stay_left(game, i, game.x, game.y);
 }
 
 // She stands on the tile he faces: her kind, its diet words (when the Station has identified it) and the haunt hint she gives at this

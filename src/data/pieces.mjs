@@ -66,7 +66,10 @@ export const PIECES_ENTRY_WAY_UP_NIGHT = 36;
 export const PIECES_ENTRY_GRASS_CLUMP = 37;
 // The slab's own ground shadow, 32 x 8, two strengths, laid through the stones' shadow tables (its offset is from its tile's corner).
 export const PIECES_ENTRY_SLAB_SHADOW = 38;
-export const PIECES_ENTRIES = 39;
+// The reed fringe drawn over him and her while she hides him: 48 x 10 (one tile wide), its last row the foot line, in palette numbers
+// (render/reeds-clear.mjs). The main tuft stands at columns 17 to 30, a small tuft each side.
+export const PIECES_ENTRY_REED_FRINGE = 39;
+export const PIECES_ENTRIES = 40;
 
 // The open way up's own steps by light (pairs: the day picture's palette number, the number it takes before the light's table is laid over
 // the ground), art's signed list of 2026-12-22: the afternoon's and the dusk's greys, and in rain the wet earth of

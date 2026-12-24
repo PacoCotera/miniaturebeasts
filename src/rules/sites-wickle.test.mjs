@@ -39,6 +39,8 @@ import { night_sleep_set } from '../state/night.mjs';
 import { weather_band_set } from '../state/weather.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { habit_beat_line, habit_tell_line } from '../ui/habit-lines.mjs';
+import { cr_face_own } from './cr-step.mjs';
+import { game_cr_face } from '../state/creature-turn.mjs';
 
 const PEPLOS = 11;
 const ID = 60;
@@ -141,6 +143,46 @@ test('her day: the cup at dawn, her grass at midday, her edge at dusk, her grass
   assert.equal(comes_to(s, i, PART_NIGHT, [8, 9], 0, 0), 0);
 });
 
+test('eight at one cup, a second cup two tiles off: two on its sides, the others farther out with a free tile between', () => {
+  const s = grass_scene({ clumps: [[8, 9]], cups: [CUP, [CUP[0] + 2, CUP[1] + 2]] });
+  const at = [];
+  const who = [];
+  for (let k = 0; k < 8; k++) {
+    const tile = round_places_stand(s.g, s.lv, WID, -1, PLACE_GRASS_CUP);
+    at.push([tile % TILE_KEY, (tile / TILE_KEY) | 0]);
+    who.push(wild(s, { id: WID + 10 * k, sp: WICKLE, x: at[k][0], y: at[k][1] }));
+  }
+  assert.equal(at.filter(([x, y]) => cheb(x, y, CUP[0], CUP[1]) <= 1).length, 2);
+  for (const [x, y] of at) assert.equal((x === CUP[0] && y === CUP[1]) || (x === CUP[0] + 2 && y === CUP[1] + 2), false, 'no stand is a cup tile');
+  for (let a = 2; a < 5; a++) for (let b = 0; b < a; b++) assert.ok(cheb(...at[a], ...at[b]) > 1, a + ' beside ' + b);
+  // 20 more actions at dawn with both cups full: the six who wait never move (0, under main's stir step: this open scene has none), the two on its sides drink and keep facing it
+  s.lv.feat_full[0] = 1;
+  s.lv.feat_full[1] = 1;
+  s.g.spent = PART_FROM[PART_DAWN] + 100;
+  tick(s, 60, 1);   // each settles to her stand with the whole herd about her (they were first placed one by one)
+  const moved = new Array(8).fill(0);
+  let last = who.map((a) => [s.pl.cr_x[a], s.pl.cr_y[a]].join());
+  for (let k = 0; k < 20; k++) {
+    tick(s, 1, 1);
+    for (let a = 0; a < 8; a++) {
+      const now = [s.pl.cr_x[who[a]], s.pl.cr_y[who[a]]].join();
+      if (now !== last[a]) moved[a] += 1;
+      last[a] = now;
+    }
+  }
+  for (let a = 0; a < 8; a++) if (cheb(s.pl.cr_x[who[a]], s.pl.cr_y[who[a]], CUP[0], CUP[1]) > 1) assert.equal(moved[a], 0, a + ' waits');
+  for (const a of who.slice(0, 2)) assert.equal(s.pl.cr_face[a], Math.sign(CUP[0] - s.pl.cr_x[a]), a + ' faces the cup');
+});
+
+test('beside a cup on either side she keeps facing it: her own way is for open ground', () => {
+  for (const side of [-1, 1]) {
+    const s = grass_scene({ clumps: [[8, 9]] });
+    const i = wild(s, { id: WID, sp: WICKLE, x: CUP[0] + side, y: CUP[1] });
+    game_cr_face(s.g, i, -side);
+    cr_face_own(s.g, s.lv, i);
+    assert.equal(s.pl.cr_face[i], -side, 'side ' + side);
+  }
+});
 
 const WATCH = 2;   // data/creatures.mjs ST_WATCH
 const FLEE = 3;   // ST_FLEE
@@ -185,14 +227,14 @@ test('her stand at the cup is a tile beside it, never the cup\'s own', () => {
   assert.equal(cheb(at % TILE_KEY, (at / TILE_KEY) | 0, CUP[0], CUP[1]), 1);
 });
 
-test('her stand at the cup is the tile east of it, else west, before any other beside it', () => {
+test('her stand at the cup is the tile east of it, else west, else one farther out with a free tile between', () => {
   const s = grass_scene({ clumps: [[5, 3]] });
   assert.equal(round_places_stand(s.g, s.lv, WID, -1, PLACE_GRASS_CUP), CUP[1] * TILE_KEY + CUP[0] + 1);
   wild(s, { id: WID + 1, sp: WICKLE, x: CUP[0] + 1, y: CUP[1] });   // another of the herd stands east
   assert.equal(round_places_stand(s.g, s.lv, WID, -1, PLACE_GRASS_CUP), CUP[1] * TILE_KEY + CUP[0] - 1);
   wild(s, { id: WID + 2, sp: WICKLE, x: CUP[0] - 1, y: CUP[1] });
   const last = round_places_stand(s.g, s.lv, WID, -1, PLACE_GRASS_CUP);
-  assert.equal(cheb(last % TILE_KEY, (last / TILE_KEY) | 0, CUP[0], CUP[1]), 1);
+  assert.equal(cheb(last % TILE_KEY, (last / TILE_KEY) | 0, CUP[0], CUP[1]), 2);
 });
 
 test('a startled one whose grass tile another holds ends her flight at once', () => {
@@ -370,7 +412,8 @@ test('one scene at a time: two Wickles due at once, the second waits with her da
   night_met_add(s.g.night, WID2, WNAME + 1);
   const [ex, ey] = wickle_at(s, PLACE_GRASS_EDGE);
   const j = wild(s, { id: WID2, sp: WICKLE, x: ex, y: ey });
-  assert.equal(gaze_begin(s), HAB_GAZE);
+  for (let k = 0; k < 60 && s.pl.cr_hab[s.i] === HAB_NONE && s.pl.cr_hab[j] === HAB_NONE; k++) gaze_tick(s, 1);   // who stands first
+  assert.ok(s.pl.cr_hab[s.i] === HAB_GAZE || s.pl.cr_hab[j] === HAB_GAZE);
   const first = s.pl.cr_hab[s.i] !== HAB_NONE ? s.i : j;
   const other = first === s.i ? j : s.i;
   assert.equal(s.pl.cr_hab[other], HAB_NONE, 'the other waits');

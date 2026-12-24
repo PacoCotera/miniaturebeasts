@@ -10,6 +10,7 @@ import { ST_GLOW, SITE_GROVE, SITE_OUTCROP } from '../data/creatures.mjs';
 import { FEAT_CUP, FEAT_HOLE } from '../data/pieces.mjs';
 import { PART_FROM, PART_MORNING, PART_MIDDAY, PART_DUSK } from '../data/day.mjs';
 import { PLACE_STONES, PLACE_CUP, PLACE_BURROW } from '../data/round.mjs';
+import { SP_AZKON } from '../data/species.mjs';
 import { game_set_pos } from '../state/game.mjs';
 import { cheb } from './cheb.mjs';
 
@@ -123,4 +124,23 @@ test('away from her burrow, and with no hole, she does not settle', () => {
   assert.ok(comes_to(s, PART_MIDDAY, STONES));
   game_set_pos(s.g, STONES[0] - 3, STONES[1]);
   assert.equal(glows_within(s, 20), false);
+});
+
+test('a herd at one place: a free tile between her and the next, each facing her own way, the same after more actions', () => {
+  const s = places_scene();
+  s.pl.cr_sp[s.i] = SP_AZKON;
+  const herd = [s.i];
+  for (const [id, x, y] of [[45, 5, 6], [46, 7, 6], [47, 6, 7]]) {
+    s.g.roster.id[s.g.roster.count++] = id;
+    herd.push(wild(s, { id, sp: SP_AZKON, x, y }));
+  }
+  s.g.spent = PART_FROM[PART_MIDDAY] + 1;
+  tick(s, 120);
+  for (const a of herd) for (const b of herd) {
+    if (a < b) assert.ok(cheb(s.pl.cr_x[a], s.pl.cr_y[a], s.pl.cr_x[b], s.pl.cr_y[b]) >= 2, 'a free tile between');
+  }
+  for (const a of herd) assert.ok(cheb(s.pl.cr_x[a], s.pl.cr_y[a], STONES[0], STONES[1]) <= 3, 'still at her stones');
+  const faces = herd.map((a) => s.pl.cr_face[a]);
+  tick(s, 20);
+  assert.deepEqual(herd.map((a) => s.pl.cr_face[a]), faces, 'her own way, fixed');
 });

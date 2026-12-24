@@ -116,7 +116,7 @@ test('two places open across a side only where both walk: a line shuts it', () =
   b.lv.cw.ways[0] = 0;
   lines_apply(b.g, b.w, b.g.slot);
   assert.equal(edge_side_open(b.lv, a.lv, DIR_LEFT), 0);
-  assert.equal(edge_landing(b.lv, a.lv, DIR_LEFT, 0, 3), -1);
+  assert.equal(edge_landing(b.lv, a.lv, DIR_LEFT, 3 * 256 + 0), -1);
 });
 
 // The move at load.
