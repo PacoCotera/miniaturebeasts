@@ -301,7 +301,7 @@ export function tile_seen(sc, tx, ty) {
 
 // The lamp alone, without the veil: by day every tile, at night the sight's tiles round the pawn (state/night.mjs sight_d2).
 function lamp_sees(sc, tx, ty) {
-  if (sc.light.lamp === 0) return 1;
+  if (sc.light.lamp === 0 || sc.wl.d2 === 0) return 1;   // (d2 0: a night picture drawn at dusk or dawn)
   const dx = tx - (sc.game.x + APRON);
   const dy = ty - (sc.game.y + APRON);
   return dx * dx + dy * dy <= sc.wl.d2 ? 1 : 0;
@@ -318,9 +318,11 @@ export function put_seen(sc, tx, ty) {
   return lamp_sees(sc, tx, ty) === 1 && wl_sees(sc.wl, tx, ty) === 1 ? 1 : 0;
 }
 
-// A wild creature is in the picture when the lamp reaches it (by day always: it shows under the veil too, as the page draws it).
+// A wild creature is in the picture when the lamp reaches it (by day always: it shows under the veil too, as the page draws it). It
+// follows the picture being drawn, not the clock: outside a fog bank, a picture drawn without the lamp has no limit, so while the day
+// changes over the animals fade with their ground by the matrix, as everything else does.
 export function creature_seen(sc, x, y) {
-  if (sc.wl.d2 === 0) return 1;
+  if (sc.wl.d2 === 0 || (sc.wl.fog_on === 0 && sc.light.lamp === 0)) return 1;
   const dx = x - sc.game.x;
   const dy = y - sc.game.y;
   return dx * dx + dy * dy <= sc.wl.d2 ? 1 : 0;

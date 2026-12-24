@@ -120,7 +120,7 @@ export function wl_set(wl, game, level, art) {
   const col = game.cell % MAP_W;
   const by_clock = level !== LEVEL_NIGHT;   // the storm's grade is never lighter than the night, so the night keeps its own table
   wl.overcast = 0; wl.band = 0; wl.fog_on = 0; wl.rain = 0; wl.puffs = 0;
-  wl.d2 = sight_d2(game);
+  wl.d2 = sight_d2(game, level === LEVEL_NIGHT ? 1 : 0);   // the night picture: the night reach whatever the clock
   fog_pick(wl, level, art);
   storm_pick(wl, level, art);
   if (weather.band_on !== 0) {

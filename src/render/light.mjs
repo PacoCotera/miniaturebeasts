@@ -7,7 +7,11 @@
 import { partner_lights } from '../state/partner-lights.mjs';
 import { PARTNER_LAMP_R } from '../data/partner.mjs';
 import { VIEW_W, VIEW_H, BAYER4 } from '../data/walk.mjs';
-import { LEVEL_NIGHT, LEVEL_DUSK, LAMP_R, LAMP_BAND, PART_DAWN, PART_MORNING, PART_AFTERNOON } from '../data/day.mjs';
+import { scratch_sprites as other } from './scratch.mjs';
+import {
+  LEVEL_NIGHT, LEVEL_DUSK, LEVEL_CLEAR, LAMP_R, LAMP_BAND, PART_DAWN, PART_MORNING, PART_AFTERNOON, PART_DUSK, PART_NIGHT,
+  DAY_LIGHT, DAY_PART_N, PART_LEN, PART_FROM,
+} from '../data/day.mjs';
 import { SEA_OUT_DUSK, SEA_OUT_NIGHT, steps_set } from '../data/light-steps.mjs';
 
 // The numbers parity/bake-art.mjs gave the pawn's colours that the page's palette lacks (the free numbers, from the top). The reference
@@ -83,7 +87,7 @@ export function light_new(tables) {
   return {
     tables: tables, veil_night: veil_night, veil_wall: new Uint8Array(256), veil_for: -1, level: 0,
     ground: null, veil: tables.dark, dots: 1, prop: null, trunk: null, crown: null, pawn: null, art: null, lamp: 0,
-    hero: null, hero_lit: 0, cx: 0, cy: 0, radius: LAMP_R,
+    hero: null, hero_lit: 0, cx: 0, cy: 0, radius: LAMP_R, lamp_far: 0,
   };
 }
 
@@ -104,10 +108,12 @@ function light_part_table(tables, part) {
   return null;
 }
 
-// level: the clock's light (clear, dusk, night); part: the part of day, which only the clear level reads.
-export function light_set(light, level, part) {
+// level: the clock's light (clear, dusk, night); part: the part of day, which only the clear level reads. lamp_far: how far the night's
+// lamp is open, 0 (its own radius) to 16 (the screen's far corner), while the day changes over (light_cross_draw below).
+export function light_set(light, level, part, lamp_far = 0) {
   const tables = light.tables;
   light.level = level;
+  light.lamp_far = lamp_far;
   light.hero_lit = level === LEVEL_DUSK || level === LEVEL_NIGHT ? 1 : 0;
   light.ground = null; light.veil = tables.dark; light.dots = 1; light.prop = null; light.trunk = null; light.crown = null;
   light.pawn = null; light.art = null; light.lamp = 0;
@@ -164,12 +170,30 @@ export function lamp_for(light, port, at, spr) {
   return lamp_at;
 }
 
+// The whole number at or under the square root of `square`.
+function isqrt(square) {
+  let root = 0;
+  while ((root + 1) * (root + 1) <= square) root += root < 64 ? 1 : 16;
+  while (root * root > square) root -= 1;
+  return root;
+}
+
+// The lit round now: the night's, or a Tuikis's at his heel, opened toward the view's far corner by lamp_far sixteenths.
+function lamp_radius(port, light, cx, cy, game) {
+  const own = partner_lights(game) === 1 ? PARTNER_LAMP_R : LAMP_R;
+  if (light.lamp_far === 0) return own;
+  const dx = Math.max(cx - port.x, port.x + VIEW_W - cx);
+  const dy = Math.max(cy - port.y, port.y + VIEW_H - cy);
+  const far = isqrt(dx * dx + dy * dy) + LAMP_BAND;
+  return far > own ? own + (((far - own) * light.lamp_far) >> 4) : own;
+}
+
 export function light_lamp(port, light, cx, cy, game) {
   const { pixels: view, x: cam_x, y: cam_y } = port;
   if (light.lamp === 0) return;
   light.cx = cx;
   light.cy = cy;
-  light.radius = partner_lights(game) === 1 ? PARTNER_LAMP_R : LAMP_R;   // the lit round: the night's, or a Tuikis's at his heel
+  light.radius = lamp_radius(port, light, cx, cy, game);
   for (let vy = 0; vy < VIEW_H; vy++) {
     const py = cam_y + vy;
     for (let vx = 0; vx < VIEW_W; vx++) {
@@ -181,4 +205,57 @@ export function light_lamp(port, light, cx, cy, game) {
       if (lamp_hit(px, py, light)) view[at] = 0;
     }
   }
+}
+
+// The change of the day's light from one part to the next, over many presses (owner 12-24: the day's changes pop). Round each crossing
+// (the start of a part) the world is drawn through BOTH parts' tables: each pixel of the view takes the outgoing or the incoming
+// picture by the page's own 4 x 4 matrix (BAYER4) at a level 0 to 16 that rises with the light spent. The matrix is read at the
+// view's own pixel, so the pattern stays on the screen when he walks. No colour is made: only the two signed tables are used.
+// The window is CROSS_SHARE hundredths of the shorter of the two parts, half before the crossing and half after (48 light on a 50 part,
+// 3 light a level); the night's lamp closes in (dusk to night) or opens (night to dawn) over the same span.
+
+export const CROSS_SHARE = 96;   // of a hundred
+export const CROSS_LEVELS = 16;
+
+function level_of(part) {
+  if (part === PART_NIGHT) return LEVEL_NIGHT;
+  return part === PART_DUSK ? LEVEL_DUSK : LEVEL_CLEAR;
+}
+
+// Is `spent` inside a window of change? Says the part reached times 16 plus the level (0 to 15), or -1 for none; the part left is the one before.
+export function cross_find(spent) {
+  for (let to = 0; to < DAY_PART_N; to++) {
+    const from = (to + DAY_PART_N - 1) % DAY_PART_N;
+    const wide = Math.floor((Math.min(PART_LEN[from], PART_LEN[to]) * CROSS_SHARE) / 100);
+    const start = PART_FROM[to] - (wide >> 1);
+    const off = (((spent - start) % DAY_LIGHT) + DAY_LIGHT) % DAY_LIGHT;
+    if (off >= wide) continue;
+    return to * CROSS_LEVELS + Math.floor((off * CROSS_LEVELS) / wide);
+  }
+  return -1;
+}
+
+// Draws the world with `draw(pixels)`: at once when no change is on, else through both parts and merged. The light record ends set to
+// the part the clock is in, as light_set of the caller left it. The first draw waits in the look-around's sprite picture (render/
+// scratch.mjs, view sized and already counted): the look-around never draws while the walk or the edge peek does.
+export function light_cross_draw(light, status, pixels, draw) {
+  const at = cross_find(status.spent);
+  if (at < 0) { draw(pixels); return; }
+  const level = at % CROSS_LEVELS;
+  const to = Math.floor(at / CROSS_LEVELS);
+  const from = (to + DAY_PART_N - 1) % DAY_PART_N;
+  other.set(pixels);
+  light_set(light, level_of(from), from, level);
+  draw(other);
+  light_set(light, level_of(to), to, to === PART_NIGHT ? CROSS_LEVELS - level : 0);
+  draw(pixels);
+  const rows = Math.floor(pixels.length / VIEW_W);
+  for (let vy = 0; vy < rows; vy++) {
+    const row = (vy & 3) << 2;
+    for (let vx = 0; vx < VIEW_W; vx++) {
+      const at = vy * VIEW_W + vx;
+      if (BAYER4[row + (vx & 3)] >= level) pixels[at] = other[at];   // under the level: the incoming picture stays
+    }
+  }
+  light_set(light, level_of(status.part), status.part);
 }
