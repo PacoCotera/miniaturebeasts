@@ -170,7 +170,7 @@ export const WILD_ALERT_MS = 417;   // her alert frames: the first for this long
 // A Tuikis drinking at a cup is drawn this many pixels toward it (her nose meets the rim): east or west, and north or south.
 export const WILD_DRINK_LEAN_X = 20;
 export const WILD_DRINK_LEAN_Y = 12;
-export const WICKLE_DRINK_LEAN_X = 16;   // the Wickle's drink frames stand 20 px from the cup; the signed look is 3 px (art 12-22)
+export const WICKLE_DRINK_LEAN_X = 20;   // the Wickle's drink frames stand 20 px from the cup: her face meets its rim (art 12-23)
 export const WILD_EAT_MS = 417;   // her eat frames play once through, one each this many ms from when she began to eat, the last held
 export const WILD_SHAKE_MS = 170;   // her four shake frames change every this many ms, in a loop
 export const WILD_FLINCH_MS = 500;   // her flinch frame is held this long from when a strike is warned near her, then her idle

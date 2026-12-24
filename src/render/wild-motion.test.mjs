@@ -224,7 +224,7 @@ test('a Wickle at a dew cup drinks, as the Tuikis and the Peplos do', () => {
   assert.ok(!drinking_of(one(SP_WICKLE, ST_IDLE).pl, 0));
 });
 
-test('a Wickle drawn lower in the grass loses the rows below her soles\' line; at a cup she is drawn 16 px nearer, both ways', () => {
+test('a Wickle drawn lower in the grass loses the rows below her soles\' line; at a cup she is drawn 20 px nearer, both ways', () => {
   const pic = new Uint8Array(48 * 48);
   pic[10 * 48 + 5] = 1; pic[39 * 48 + 7] = 2;   // her top at row 10 and her soles' line under row 39
   assert.deepEqual([0, 4, 12].map((d) => sunk_height(pic, 48, { sink: 1, y: d })), [40, 36, 28]);
@@ -232,7 +232,7 @@ test('a Wickle drawn lower in the grass loses the rows below her soles\' line; a
     const { i, pl } = one(SP_WICKLE, ST_EAT);
     const lv = { feat_n: 1, feat_kind: [FEAT_CUP], feat_x: [4 + side], feat_y: [4], cw: null };
     pl.cr_fid[i] = 0;
-    assert.equal(drink_lean(lv, pl, i, { drink: 1, lean: 1, x: 0, y: 0 }).x, 16 * side);
+    assert.equal(drink_lean(lv, pl, i, { drink: 1, lean: 1, x: 0, y: 0 }).x, 20 * side);
     assert.equal(drink_lean(lv, pl, i, { drink: 1, lean: 0, x: 0, y: 0 }).x, 0 * side);
   }
 });

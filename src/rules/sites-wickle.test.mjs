@@ -368,7 +368,8 @@ test('one scene at a time: two Wickles due at once, the second waits with her da
   night_met_add(s.g.night, WID2, WNAME + 1);
   const [ex, ey] = wickle_at(s, PLACE_GRASS_EDGE);
   const j = wild(s, { id: WID2, sp: WICKLE, x: ex, y: ey });
-  assert.equal(gaze_begin(s), HAB_GAZE);
+  for (let k = 0; k < 60 && s.pl.cr_hab[s.i] === HAB_NONE && s.pl.cr_hab[j] === HAB_NONE; k++) gaze_tick(s, 1);   // who stands first
+  assert.ok(s.pl.cr_hab[s.i] === HAB_GAZE || s.pl.cr_hab[j] === HAB_GAZE);
   const first = s.pl.cr_hab[s.i] !== HAB_NONE ? s.i : j;
   const other = first === s.i ? j : s.i;
   assert.equal(s.pl.cr_hab[other], HAB_NONE, 'the other waits');

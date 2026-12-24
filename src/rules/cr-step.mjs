@@ -1,13 +1,16 @@
 // One step of a wild creature, shared by the rules that move it: its routine and its idle wander (rules/creatures.mjs), its flight and its
 // approach (rules/flight.mjs, rules/notice.mjs). The tile it may stand on is the reference's canStand; the greedy step toward a tile is
 // stepToward. Writes only through state/ (game_cr_move, game_cr_held).
-import { HELD_GREEDY, TILE_KEY } from '../data/creatures.mjs';
+import { HELD_GREEDY, TILE_KEY, ST_IDLE } from '../data/creatures.mjs';
+import { HAB_NONE } from '../data/habit.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
-import { dice_draw_isii, dice_draw_isiii } from './dice.mjs';
+import { dice_draw_isii, dice_draw_isiii, dice_draw_iiis, dice_pick_index } from './dice.mjs';
+import { cheb } from './cheb.mjs';
+import { grid_holds } from '../state/grid.mjs';
 import { sites_rim_refuses } from './sites.mjs';
-import { stand_on, stand_ground, STAND_PIECE, STAND_SET, STAND_LOIKA, STAND_PAWN, STAND_FRUIT } from './stand.mjs';
-import { game_cr_move, game_cr_held } from '../state/creature-turn.mjs';
+import { stand_on, stand_ground, stand_sheltered, STAND_PIECE, STAND_SET, STAND_LOIKA, STAND_PAWN, STAND_FRUIT } from './stand.mjs';
+import { game_cr_move, game_cr_held, game_cr_face } from '../state/creature-turn.mjs';
 
 
 // The reference's canStand for a creature at place `self` (-1 for none yet): the tile is in the place, not blocked, no bush, stone, dew
@@ -92,4 +95,39 @@ export function cr_step_random(game, level, i) {
       return;
     }
   }
+}
+
+// Is (x, y) a tile with a free tile between it and every other creature of kind `kind` (`self` apart, -1 for one not yet made): none of
+// them stands on a tile beside it or is bound for one.
+export function cr_apart(game, self, kind, x, y) {
+  const place = game_here(game);
+  for (let k = 0; k < place.cr_n; k++) {
+    if (k === self || place.cr_sp[k] !== kind) continue;
+    const bound = place.cr_go_part[k] >= 0 ? place.cr_go_tile[k] : -1;
+    if (cheb(x, y, place.cr_x[k], place.cr_y[k]) <= 1) return 0;
+    if (bound >= 0 && cheb(x, y, bound % TILE_KEY, (bound / TILE_KEY) | 0) <= 1) return 0;
+  }
+  return 1;
+}
+
+// Where creature i has arrived and stands or lies, she faces her own way, fixed by her own number (a pure hash of the realm's seed and
+// her id: the same after a reload, nothing saved, none of the game's dice drawn), not where a habit or his nearness last turned her.
+// Beside a bush or a cup, which a feature tile says, she keeps facing it.
+export function cr_face_own(game, level, i) {
+  const place = game_here(game);
+  if (place.cr_st[i] !== ST_IDLE || place.cr_hab[i] !== HAB_NONE || place.cr_hide[i] !== 0) return;
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const x = place.cr_x[i] + dx;
+      const y = place.cr_y[i] + dy;
+      if (grid_holds(level.grid, x, y) && level.feat_at[y * level.grid.width + x] !== 0) return;
+    }
+  }
+  const face = dice_pick_index(dice_draw_iiis(level.cw.seed, place.cr_id[i], 0, 'herdface'), 2) === 0 ? -1 : 1;
+  if (place.cr_face[i] !== face) game_cr_face(game, i, face);
+}
+
+// Is the tile (y * TILE_KEY + x) under cover.
+export function cr_tile_sheltered(level, tile) {
+  return stand_sheltered(level, tile % TILE_KEY, (tile / TILE_KEY) | 0);
 }
