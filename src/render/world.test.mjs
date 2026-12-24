@@ -410,12 +410,15 @@ test('the place next door takes the storm\'s table as his own place does', () =>
     veil_make(sc.veil, new Uint8Array(wide * high), wide, high);   // all in sight
     const pixels = new Uint8Array(VIEW_W * VIEW_H);
     neighbour_draw(port_of(pixels, { x: 300, y: 400 }), world, set, sc, { tx: 3, ty: 0, lv: sc.lv });
-    const next = storm ? neighbour_tint(sc, port_of(pixels, { x: 300, y: 400 }), 0, 2).wl : null;   // a place below
-    return { pixels, wl: sc.wl, band_y: next === null ? 0 : next.band_y };
+    return { pixels, wl: sc.wl };
   };
   const clear = draw_next(0), storm = draw_next(1);
   assert.equal(storm.wl.overcast, 1);
-  assert.equal(storm.band_y, 2 * TILE, 'the band\'s wavy edge next door reads his own rows');
+  const { sc } = scene_make(LEVEL_CLEAR);   // the band's edge over his own place: its wavy edge next door reads his own rows
+  weather_band_set(sc.game.weather, (sc.game.cell % MAP_W) - 5, 1, 0);   // its east edge two columns west of the place
+  const below = neighbour_tint(sc, port_of(new Uint8Array(VIEW_W * VIEW_H), { x: 300, y: 400 }), 0, 2).wl;
+  assert.ok(below !== null, 'the band\'s edge is on screen');
+  assert.equal(below.band_y, 2 * TILE);
   let changed = 0;
   for (let i = 0; i < clear.pixels.length; i++) {
     assert.equal(storm.pixels[i], storm.wl.storm[clear.pixels[i]], 'pixel ' + i);
