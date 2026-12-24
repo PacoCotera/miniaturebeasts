@@ -7,6 +7,8 @@ export const WORD_PARTNER_COME = ', come';                  // the check button 
 export const WORD_GLOW_START = 'The tip of ';
 export const WORD_GLOW_AFTER = "'s tail glows gold. ";
 export const WORD_GLOW_FOG = 'Your Call reaches further in the fog.';
+export const WORD_HIDE_START = 'The stems close round you and ';
+export const WORD_HIDE_AFTER = '. No wild one notices you here.';
 export const WORD_GLOW_DARK = 'You see further in the dark.';
 // The Tuliko's ring (the editor, 12-22; "further", never "farther"): the card, and the first-time line round her name.
 export const WORD_RING_CARD = 'one ring further';

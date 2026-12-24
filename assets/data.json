@@ -33,7 +33,7 @@
   {
    "name": "words/partner-words",
    "file": "src/data/partner-words.mjs",
-   "sha256": "10113f45948ae8d24d100e8aec5ffca6d5f06f174942a2a582b095ff769e9b96",
+   "sha256": "31b01de43582f35d1fa426b27129ad47073c8516264a0450d256ddc26136f095",
    "origin": "ours",
    "given_by": "the editor's final strings for the partner at heel (bus db9e7c, w7-heel-1): the sign, the menu row, the top bar and the check button",
    "made": "typed",

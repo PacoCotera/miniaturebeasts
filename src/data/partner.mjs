@@ -36,3 +36,5 @@ export const ONCE_RING_MORE = 93;
 // The once-flags of the two first-time lines (the rewrite's own, after the reference's 89 of data/once.mjs): the fog's and the dark's.
 export const ONCE_GLOW_FOG = 90;
 export const ONCE_GLOW_DARK = 91;
+// The once-flag of the Wickle's hiding line (the rewrite's own, after the calm's 92).
+export const ONCE_HIDE = 94;

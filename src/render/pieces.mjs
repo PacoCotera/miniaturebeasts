@@ -20,7 +20,7 @@ import { pic_of, port_blit } from './blit.mjs';
 import { wl_sprite_table } from './weather.mjs';
 import { creature_lut } from './ember.mjs';
 import { WICKLE_GRASS_DROP } from './foot-walk.mjs';
-import { veil_pixel } from './veil.mjs';
+import { veil_pixel, tile_seen } from './veil.mjs';
 import { ground_tint } from './world-ground.mjs';
 import { dice_start, dice_int, dice_str, dice_end } from '../data/dice-hash.mjs';
 
@@ -221,4 +221,18 @@ export function tuft_draw(port, art, sc, i) {
   const x = (pieces.tuft_x[i] + APRON) * TILE + PIECE_BOX_DX + PIECE_TUFT_DX + art.tuft.dx;
   const y = (pieces.tuft_y[i] + APRON) * TILE + PIECE_BOX_DY + PIECE_TUFT_DY + art.tuft.dy;
   port_blit(port, x, y, art.tuft, null);
+}
+
+export const FRINGE_PAWN = 0;      // the fringe of the pawn, on his tile
+export const FRINGE_PARTNER = 1;   // the fringe of her partner, on her tile
+
+// The reed fringe over him or over her while she hides him (art's signed picture, assets/pieces/reed-fringe.png): `who` (FRINGE_PAWN or
+// FRINGE_PARTNER) has his or her 32 px picture's top left at (left, top). Its centre is under the picture, its last row one pixel below
+// the feet. It is drawn as a reed is, through the table of the tile they stand on (day, dusk, night, rain), where the lamp sees it.
+export function fringe_draw(port, sc, left, top, who) {
+  const fringe = sc.pieces_art ? sc.pieces_art.reed_fringe : null, place = game_here(sc.game);
+  const tx = (who === FRINGE_PAWN ? sc.game.x : place.pt_x) + APRON, ty = (who === FRINGE_PAWN ? sc.game.y : place.pt_y) + APRON;
+  if (!fringe || tile_seen(sc, tx, ty) === 0) return;
+  const lut = wl_sprite_table(sc.wl, tx, ty, port.x, sc.light.prop);
+  port_blit(port, left - ((fringe.width - PAWN_SIZE) >> 1), top + PAWN_SIZE + 1 - fringe.height, fringe, lut);
 }

@@ -1,6 +1,8 @@
 // Does her partner stand on a tile of her own to be drawn: she walks with him, not under his feet? (Her picture is render/world.mjs's:
 // her kind's own frames, drawn where the rules put her, rules/partner.mjs; her own coat on the walk is a later art step.)
 import { game_here } from '../state/game.mjs';
+import { partner_hidden } from '../state/partner-lights.mjs';
+import { WICKLE_GRASS_DROP } from './foot-walk.mjs';
 import { curl_own, curl_art } from './creaturepose.mjs';
 import { PARTNER_STAY, PARTNER_WATCH_KIND, PARTNER_ALERT_FRAME, PW_NONE, PW_SETTLE } from '../data/partner.mjs';
 import { WILD_PLANTED_MS, WILD_SETTLED_MS, PARTNER_BOB_MS } from '../data/effects.mjs';
@@ -17,6 +19,16 @@ export const POSE_WAIT = 3;   // waiting by day, a kind with no alert frame, or 
 export function partner_drawn(game) {
   const place = game_here(game);
   return game.partner >= 0 && place.pt_x >= 0 && (place.pt_x !== game.x || place.pt_y !== game.y) ? 1 : 0;
+}
+
+// How many pixels lower she is drawn: the Wickle's own drop in grass, while she hides him there.
+export function partner_drop(game, lv) {
+  return partner_hidden(game, lv, game.x, game.y) === 1 ? WICKLE_GRASS_DROP : 0;
+}
+
+// Does she hide him now: she is drawn and the Wickle's drop is on her? Then the reed fringe is drawn over each of them.
+export function pair_hidden(game, lv) {
+  return partner_drawn(game) === 1 && partner_drop(game, lv) !== 0 ? 1 : 0;
 }
 
 // Has her kind frames in the pack (a kind with no frames is not drawn, never another kind's)?
