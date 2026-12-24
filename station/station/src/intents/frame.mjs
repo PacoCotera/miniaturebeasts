@@ -13,6 +13,7 @@ import { frameOf } from "../genome.mjs";
 import { map_pane_open, map_pane_keep } from "../map-pane.mjs";
 import { seeHer } from "./land.mjs";
 import { openLandNamer } from "./namer.mjs";
+import * as C from "../care.mjs";
 import { carryPlan, snapshot, restore, subjectOf, cuesOf, ROOM_MARK } from "../carry.mjs";
 
 // What the controls have taught (saved: st.taught.carry.{research,habitat,library}, st.taught.call, st.taught.carries, the carries made so far); additive, never a schema bump.
@@ -144,10 +145,18 @@ export function sendOff(h) {
   if (lines.length) { h.say(lines[0], P.ms); lines.slice(1, 2).forEach((t) => h.at(P.ms, () => h.say(t, P.ms))); }
 }
 // The idle timer, once a frame: the 60 s count from the later of the last press and the end of a hold or an arrival; the screen goes idle after a minute without a press, never in a hold or an arrival.
+// The rest view takes it he is watching for frame.json idle.watchMs after his last touch (wall time; never touched: from the rest's start):
+// her doings are said and written there, then nothing until he touches it.
+export function watching(ui, frame, now) {
+  const from = ui.touchWall || ui.idleAt;
+  return !!ui.idle && from > 0 && now - from <= frame.idle.watchMs;
+}
+// A hold the idle timer waits for: the rest, the dither in, an arrival, a hold, or a care ring (it counts as a hold).
+const inHold = (host) => host.ui.resting || host.ui.entering || host.arriving() || host.holding() || C.isOn(host.ui.viv?.care, host.now());
 export function idleTick(h, t, idleMs) {
   const ui = h.ui; if (ui.idle) return;
   if (ui.answer && (h.arriving() || t - ui.answerAt > ANSWER_MS)) ui.answer = false;   // Call's answer fades 8 s after the last press, and an arrival ends it
-  if (ui.resting || ui.entering || h.arriving() || h.holding()) ui.lastInput = Math.max(ui.lastInput, t);
+  if (inHold(h)) ui.lastInput = Math.max(ui.lastInput, t);
   else if (t - ui.lastInput > idleMs) enterIdle(h);
 }
 // The idle timer's enter (frame.json idle.enter): the dither closes over the stage for 180 ms with input held, and Idle shows at its end; with reduced motion it is a cut, Idle on this frame, hold 0.
@@ -156,6 +165,7 @@ export function enterIdle(h) {
   const touched = h.ui.touchWall || h.st?.touchedAt;
   if (touched > 0) { h.st.touchedAt = touched; h.save(); }
   h.ui.idleAt = Date.now();
+  if (h.ui.viv) h.ui.viv.wading = [];   // the rest view's residents start anew: what the room view said they do is dropped
   h.ui.landRest = openRest(h);   // the choice in Settings: your land (somebody lives there) or a room, as today
   // the overlays close before Idle starts
   h.ui.hab.namer = null; h.ui.pods.namer = null; h.ui.hab.placer = null; h.ui.hab.hatchcard = null; h.ui.panel = null; h.ui.answer = false;
