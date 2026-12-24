@@ -341,7 +341,8 @@ function kept_same(out, inp, cx, cy, lift) {
 // her own picture (as her tile's, her pose and frames do not count), the pawn, the message box and, unless it was picked where they may be
 // covered, the other things the tag keeps clear of.
 function kept_holds(out, inp, cx, cy, lift) {
-  if (kept_same(out, inp, cx, cy, lift) === 0 || (inp.clear_only === 1 && out.kept_relaxed === 1)) return 0;   // a spot that may cover animals is not kept for one he does not face
+  if (kept_same(out, inp, cx, cy, lift) === 0) return 0;
+  if (inp.clear_only === 1 && out.kept_relaxed === 1) return 0;   // a spot that may cover animals is not kept for one he does not face
   const dx = out.kept_cam_x - inp.cam.x;
   const dy = out.kept_cam_y - inp.cam.y;
   out.px += dx; out.x += dx; out.py += dy; out.y += dy;

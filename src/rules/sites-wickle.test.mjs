@@ -32,7 +32,8 @@ import { HAB_NONE, HAB_GAZE, HAB_SWAY, GAZE_DAY_BIT, GAZE_BROKEN_BIT, SWAY_DAY_B
 import { game_notes_reset } from '../state/game.mjs';
 import { game_cr_calm } from '../state/creature-turn.mjs';
 import { settle_stays } from './settle.mjs';
-import { sway_to_come } from './wickle-day.mjs';
+import { sway_to_come } from './night.mjs';
+import { round_grass_is_tall } from './round.mjs';
 import { SETTLE_STAYS_AT } from '../data/creatures.mjs';
 import { night_sleep_set } from '../state/night.mjs';
 import { weather_band_set } from '../state/weather.mjs';
@@ -414,7 +415,7 @@ test('at midday or in the afternoon in her grass she sways for a tell and four b
   }
 });
 
-test('her sway does not begin at dusk, out of her grass or in rain, is lost to rain or a step, and a settle she has does not hold it off', () => {
+test('her sway does not begin at dusk, out of her grass or in rain, is lost to rain or a step, and a settle does not hold it', () => {
   assert.equal(sway_begin(sway_scene(PART_DAWN)) === HAB_SWAY, false);
   const open = sway_scene(PART_MIDDAY);
   open.lv.grid.decal_n = 0;   // her tile is open ground now
@@ -433,11 +434,41 @@ test('her sway does not begin at dusk, out of her grass or in rain, is lost to r
   assert.equal(step.pl.cr_hab[step.i], HAB_NONE, 'a walk that reaches her loses it');
   const settled = sway_scene();
   game_cr_calm(settled.g, settled.i, SETTLE_STAYS_AT + 5);
-  assert.equal(sway_to_come(settled.g, settled.lv, settled.i), 1, 'her sway comes before her settle: she is not held');
+  assert.equal(comes(settled), 1, 'her sway is to come: a settle does not hold it off');
   assert.equal(sway_begin(settled), HAB_SWAY, 'a count she has does not stop it');
   night_sleep_set(settled.g.night, WID, SWAY_DAY_BIT);   // her sway has been today
-  assert.equal(sway_to_come(settled.g, settled.lv, settled.i), 0, 'after her sway she settles');
-  assert.equal(settle_stays(settled.g, settled.i), 1);
+  assert.equal(comes(settled), 0, 'after her sway she settles');
+  game_cr_calm(settled.g, settled.i, SETTLE_STAYS_AT + 5);
+  assert.equal(settle_stays(settled.g, settled.i), 1, 'and stays');
+});
+
+const comes = (s, i = s.i) => sway_to_come(s.g, i, round_grass_is_tall(s.lv, s.pl.cr_id[i]));
+
+test('one sway a day in a place: when any Wickle of it has had hers, no other has hers to come, and she settles as on any day', () => {
+  const s = sway_scene();
+  const [gx, gy] = wickle_at(s, PLACE_GRASS);
+  night_met_add(s.g.night, WID2, WNAME);
+  const j = wild(s, { id: WID2, sp: WICKLE, x: gx + 1, y: gy });
+  assert.deepEqual([comes(s), comes(s, j)], [1, 1], 'both have it to come');
+  night_sleep_set(s.g.night, WID, SWAY_DAY_BIT);   // the first has swayed today
+  assert.deepEqual([comes(s), comes(s, j)], [0, 0], 'the other has none to come');
+  game_cr_calm(s.g, j, SETTLE_STAYS_AT + 5);
+  assert.equal(settle_stays(s.g, j), 1, 'she settles');
+  assert.equal(sway_begin({ ...s, i: j }), HAB_NONE, 'and does not sway');
+});
+
+test('her sway holds off her settle only where her grass for the day is tall grass: a flower is none', () => {
+  const s = sway_scene();
+  assert.equal(round_grass_is_tall(s.lv, WID), 1);
+  assert.equal(comes(s), 1);
+  const flowers = scene();   // flowers only
+  flowers.g.roster.id[0] = WID;
+  night_met_add(flowers.g.night, WID, WNAME);
+  const i = wild(flowers, { id: WID, sp: WICKLE, x: 6, y: 4 });
+  flowers.g.spent = PART_FROM[PART_MIDDAY] + 20;
+  assert.equal(round_grass_is_tall(flowers.lv, WID), 0);
+  assert.equal(comes({ ...flowers }, i), 0, 'no grass for her: she settles by day');
+  assert.equal(sway_begin({ ...flowers, i }), HAB_NONE);
 });
 
 test('her sway reads as the editor wrote it', () => {
@@ -445,7 +476,8 @@ test('her sway reads as the editor wrote it', () => {
   for (let k = 0; k < BEATS; k++) assert.equal(habit_beat_line({ msg_a: k, msg_b: 12 }), beats[k]);
   const tell = habit_tell_line({ msg_a: 0, msg_b: 12, names: [], tell_away: 0 });
   assert.equal(tell, 'the grass stirs · she leans · swaying with the stems · learned');
-  assert.equal(habit_tell_line({ msg_a: 1, msg_b: 12, names: [], tell_away: 0 }), 'the grass stirs · she leans · swaying with the stems · keep still to note it');
+  const unlearned = habit_tell_line({ msg_a: 1, msg_b: 12, names: [], tell_away: 0 });
+  assert.equal(unlearned, 'the grass stirs · she leans · swaying with the stems · keep still to note it');
   const named = habit_tell_line({ msg_a: (1 << 3) | 1, msg_b: 12, names: [WNAME], tell_away: 0 });
   assert.equal(named, 'the grass stirs · ' + WICKLE_NAMES[0] + ' leans · swaying with the stems · keep still to note it');
 });

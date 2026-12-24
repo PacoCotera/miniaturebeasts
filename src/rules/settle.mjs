@@ -17,15 +17,14 @@ import { FEAT_STONE } from '../data/pieces.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { SP_SETTLE, SP_MOMENT, SETTLE_NONE, SETTLE_BURROW, SETTLE_ANY, SETTLE_FOG, MOMENT_WARM } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { gaze_to_come } from './night.mjs';
-import { sway_to_come } from './wickle-day.mjs';
+import { gaze_to_come, sway_to_come } from './night.mjs';
 import { stone_warm } from '../state/pieces.mjs';
 import { game_cr_state, game_cr_calm, game_cr_warm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { moment_taken } from './moment.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
 import { hole_nearest } from './dive.mjs';
-import { round_burrow_near } from './round.mjs';
+import { round_burrow_near, round_grass_is_tall } from './round.mjs';
 
 // The stone asked about: its place in the place's list, its number and 1 in a cave (state/pieces.mjs stone_warm).
 const SETTLE_BURROW_NEAR = 1;   // a Tuikis settles within this many tiles of her own burrow
@@ -67,7 +66,11 @@ function can_burrow(game, level, i, code) {
 function settle_count(game, level, i, world) {
   const place = game_here(game);
   const code = SP_SETTLE[place.cr_sp[i]];
-  if (code === SETTLE_NONE || gaze_to_come(game, i) === 1 || sway_to_come(game, level, i) === 1) return 0;
+  if (code === SETTLE_NONE || gaze_to_come(game, i) === 1) return 0;
+  if (sway_to_come(game, i, round_grass_is_tall(level, place.cr_id[i])) === 1) {
+    game_cr_calm(game, i, 0);   // a count kept before it was midday would hold her still where she is
+    return 0;
+  }
   if (settle_can(code, can_burrow(game, level, i, code), world.fog) === 0) {
     game_cr_calm(game, i, 0);   // a count kept from her burrow would hold her still where the rain sent her
     return 0;

@@ -409,8 +409,8 @@ export function wickle_in_grass(lv, pl, i, pose) {
 }
 
 // How many px lower the Wickle i is drawn where she is drawn (the tile of pose.x, pose.y): in tall grass (the ground, or a tall grass prop
-// of the place's `lv`) WICKLE_GRASS_DROP while she moves (pose.step: she rocks on her picture's walk); 0 while she keeps still there, swaying too (the
-// grass clump stands in front of her, render/pieces.mjs) or sleeps curled (pose.asleep).
+// of the place's `lv`) WICKLE_GRASS_DROP while she moves (pose.step: she rocks on her picture's walk); 0 while she keeps still there,
+// swaying too (the grass clump stands in front of her, render/pieces.mjs) or sleeps curled (pose.asleep).
 // 0 for any other kind, and out of the grass.
 export function wickle_drop(lv, pl, i, pose) {
   return wickle_in_grass(lv, pl, i, pose) * (pose.asleep !== 1 && pose.step >= 0 ? WICKLE_GRASS_DROP : 0);

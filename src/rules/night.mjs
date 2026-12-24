@@ -20,10 +20,11 @@ import { PLACE_RECS, MAP_W } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
 import {
-  night_woke_set, night_set_confirm, night_kind_settles, day_part, night_has_page, night_sleep_of,
+  night_woke_set, night_set_confirm, night_kind_settles, day_part, night_has_page, night_sleep_of, night_sleep_set,
 } from '../state/night.mjs';
 import { weather_rain } from '../state/weather.mjs';
-import { habit_row, ROW_GAZE, HAB_GAZE, GAZE_DAY_BIT } from '../data/habit.mjs';
+import { habit_row, ROW_GAZE, HAB_GAZE, GAZE_DAY_BIT, HAB_SWAY, ROW_SWAY, SWAY_DAY_BIT } from '../data/habit.mjs';
+import { SP_WICKLE } from '../data/species.mjs';
 import { ease_in_fog } from './ease.mjs';
 import { doings_new, haunts_doings, haunts_on } from './haunts.mjs';
 import { pods_to_case } from './pods.mjs';
@@ -284,4 +285,32 @@ export function gaze_to_come(game, i) {
   if (night_has_page(game.night, id) === 0 || (night_sleep_of(game.night, id) & GAZE_DAY_BIT) !== 0) return 0;
   if (weather_rain(game.weather, game.cell % MAP_W) || ease_in_fog() !== 0) return 0;
   return place.cr_hide[i] === 0 && place.cr_ease[i] === 0 ? 1 : 0;
+}
+
+// Has a Wickle of this place begun her sway today? One is seen in a place a day.
+function sway_had_here(game) {
+  const place = game_here(game);
+  for (let j = 0; j < place.cr_n; j++) {
+    if (place.cr_sp[j] === SP_WICKLE && (night_sleep_of(game.night, place.cr_id[j]) & SWAY_DAY_BIT) !== 0) return 1;
+  }
+  return 0;
+}
+
+// Is a Wickle's sway still to come today (data/habit.mjs HAB_SWAY): it is midday or the afternoon (creatures_tick's rt), she is named and
+// it is not begun today, no rain, she not hiding and not stirred, no Wickle of the place has swayed today, and her place for the day is
+// tall grass (`tall`, rules/round.mjs round_grass_is_tall: a place that draws her only a flower has none, and there she settles by
+// day). Then she does not settle: her count starts over (rules/settle.mjs), so she goes to her grass and sways (rules/notice.mjs
+// sway_tick asks this too, so the two cannot differ).
+export function sway_to_come(game, i, tall) {
+  const place = game_here(game), id = place.cr_id[i], rt = creatures_rt_part(game.spent, 1);
+  if ((rt !== RT_MIDDAY && rt !== RT_AFTERNOON) || tall === 0 || habit_row(place.cr_sp[i], HAB_SWAY) !== ROW_SWAY) return 0;
+  if (night_has_page(game.night, id) === 0 || weather_rain(game.weather, game.cell % MAP_W)) return 0;
+  if (place.cr_hide[i] !== 0 || place.cr_ease[i] !== 0) return 0;
+  return sway_had_here(game) === 0 ? 1 : 0;
+}
+
+// Her sway begins (rules/notice.mjs sway_tick): its bit of her day's record is set.
+export function sway_mark(game, i) {
+  const id = game_here(game).cr_id[i];
+  night_sleep_set(game.night, id, night_sleep_of(game.night, id) | SWAY_DAY_BIT);
 }
