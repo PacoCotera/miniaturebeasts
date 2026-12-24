@@ -328,9 +328,9 @@ test('a bush two tiles off stays through the change; an animal past the lamp fad
   assert.equal(seen(1, 9, 0), 0, 'the night picture at night: past the lamp');
   assert.equal(seen(0, 9, 1), 0, 'in a fog bank the sight limits every picture');
   assert.equal(seen(0, 0, 0), 1, 'by day');
-  // through the dusk-to-night change (the clock's night begins at 550): the animal 5 tiles off is in the dusk's picture throughout, and in
-  // the night's picture only while the clock has not turned; so across the window its pixels change by the matrix, never all at once
-  for (const [spent, clock_d2] of [[538, 0], [550, 9], [562, 9]]) {
+  // through the dusk-to-night change: the animal 5 tiles off is in the dusk's picture throughout and never in the night's (weather.mjs
+  // gives the night picture the night reach whatever the clock), so its pixels go by the matrix's levels, a share a press
+  for (const [spent, clock_d2] of [[538, 9], [550, 9], [562, 9]]) {
     const pictures = [];
     sc.wl = { d2: clock_d2, fog_on: 0 };
     light_cross_draw(sc.light, { spent, part: PART_NIGHT }, new Uint8Array(VIEW_W * VIEW_H), (to) => {
