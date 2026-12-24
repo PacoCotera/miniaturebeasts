@@ -9,7 +9,7 @@ import { scene, wild, step_of, GAIT_CREEP, GAIT_WALK } from './wild-scene.test.m
 import { HAB_NONE, HAB_AIR, HAB_HOP, ROW_AIR, ROW_HOP, BEATS, habit_row, habit_sample, item_noun } from '../data/habit.mjs';
 import { AIR_BROKEN_BIT, AIR_FRAME, HOP_DAY_BIT, HOP_LEAN, HOP_AIR, HOP_LAND } from '../data/creature-tuliko.mjs';
 import { ITEM_CLAW, ITEM_SCALE } from '../data/hold.mjs';
-import { MAP_W } from '../data/expedition.mjs';
+import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
 import { night_fall } from './night.mjs';
 import { LULL_FROM } from '../data/weather.mjs';
 import { SP_TULIKO, SP_MOMENT, SP_WET, WET_AIRS } from '../data/species.mjs';
@@ -309,6 +309,19 @@ test('a tile back from the lip she steps onto it before she leans out: she leans
     if (s.pl.cr_hab_n[s.i] - s.pl.cr_hab_tell[s.i] === 0) lean.push(s.pl.cr_y[s.i]);   // as she leans
   }
   assert.ok(lean.length > 0 && lean[0] === s.edge[1], 'she leaned from the lip tile: ' + lean);
+});
+
+test('his partner on the lip: she never steps onto that tile', () => {
+  const s = hop_scene();
+  s.pl.cr_y[s.i] = s.edge[1] - 1;
+  s.pl.cr_x[s.i] = s.edge[0];
+  s.g.partner = 0;
+  s.g.phase = PHASE_PLACE;
+  s.pl.pt_x = s.edge[0];
+  s.pl.pt_y = s.edge[1];
+  const rows = hop_acts(s, 2);
+  for (let k = 0; k < 20 && s.pl.cr_hab[s.i] !== HAB_NONE; k++) for (const y of hop_acts(s, 1)) rows.add(y);
+  assert.ok(!rows.has(s.edge[1]), 'never on his partner\'s tile: ' + [...rows]);
 });
 
 test('the foot taken: she waits at the lip, and after three waits walks on without hopping; freed in time she hops', () => {

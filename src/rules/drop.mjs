@@ -18,10 +18,10 @@ import { partner_on } from './partner.mjs';
 export const DROP_ROWS = FACE_ROWS + 1;
 
 // The lip row of the drop creature i hops down: her own tile when it is a lip, else the tile south of her when that is a lip nobody stands
-// on (she stands a tile short of her edge when the lip is taken); -1 when she has none.
+// on, his partner neither (she stands a tile short of her edge when the lip is taken); -1 when she has none.
 export function drop_lip(game, level, i) {
   const place = game_here(game), x = place.cr_x[i], y = place.cr_y[i];
-  const south = sites_tuliko_drop(level, x, y + 1) * Number(stand_on(game, level, x, y + 1, i) === 0);
+  const south = sites_tuliko_drop(level, x, y + 1) * Number(stand_on(game, level, x, y + 1, i) + partner_on(game, x, y + 1) === 0);
   return sites_tuliko_drop(level, x, y) === 1 ? y : south === 1 ? y + 1 : -1;
 }
 
