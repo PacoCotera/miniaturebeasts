@@ -1,5 +1,5 @@
-// The played test of step 11b, on the real page: the Log gets its entry when a Loika is named and keeps it across a reload; its keys (▶ the Case, ◀ back to the Log, ← the field, ▲▼); a press that crosses the
-// clock into dusk, into night and over the night raises its card, the pad and ← do nothing under a card, and ✓ passes it. Exits 1 on the first failure.
+// The played test of step 11b, on the real page: the Log gets its entry when a Loika is named and keeps it across a reload; its keys (▶ the Case, ◀ back to the Log, ← the field, ▲▼); a walk across the
+// clock into dusk, into night and over the night raises no card; a card that is up spends the pad and ←, and ✓ passes it. Exits 1 on the first failure.
 // usage: node parity/play-11b.mjs [--url <page url>] [--stills <folder>]      PW_DIR names the folder with node_modules/playwright
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -71,7 +71,11 @@ try {
   await spendTo(498);
   await walk_to_light(500);
   s = await look();
-  ok(s.card_up === 1, 'a press into dusk raises a card (spent ' + s.spent + ')');
+  ok(s.card_up === 0 && s.spent >= 500, 'a walk into dusk raises no card (spent ' + s.spent + ')');
+  await page.evaluate(() => window.__mbw.card('dusk'));   // a rest at camp raises it (src/ui/card.test.mjs); the pad, ← and ✓ are played on it here
+  await wait(300);
+  s = await look();
+  ok(s.card_up === 1, 'the dusk card is up');
   await still('card-dusk');
   const before = s.spent;
   await press('ArrowUp'); await press('Escape'); await press('ArrowLeft');
@@ -83,17 +87,12 @@ try {
   await spendTo(548);
   await walk_to_light(550);
   s = await look();
-  ok(s.card_up === 1, 'a press into night raises a card (spent ' + s.spent + ')');
-  await press('Enter');
+  ok(s.card_up === 0 && s.spent >= 550, 'a walk into night raises no card (spent ' + s.spent + ')');
   await spendTo(598);
   const days = (await look()).days;
   await walk_to_light(600);
   s = await look();
-  ok(s.card_up === 1 && s.days === days + 1, 'a press over the night raises the dawn card (days ' + days + ' to ' + s.days + ')');
-  await still('card-dawn');
-  await press('Enter');
-  s = await look();
-  ok(s.card_up === 0, '✓ passes it');
+  ok(s.card_up === 0 && s.days === days + 1, 'a walk over the night raises no card (days ' + days + ' to ' + s.days + ')');
 } finally {
   await browser.close();
   if (server) server.close();
