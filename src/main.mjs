@@ -35,7 +35,7 @@ import { port_of } from './render/blit.mjs';
 import { peek_draw } from './render/peek.mjs';
 import { cues_over } from './render/cues.mjs';
 import { veil_make } from './render/veil.mjs';
-import { world_draw } from './render/world.mjs';
+import { world_draw, reeds_open } from './render/world.mjs';
 import { world_new, world_fill } from './render/world-fill.mjs';
 import { card_build, card_show, card_is_up, card_note, card_pass } from './ui/card.mjs';
 import { cargo_build, cargo_is_end } from './ui/cargo.mjs';
@@ -98,6 +98,7 @@ let view = null;
 function world_get(slot) {
   if (world_slot !== slot) {
     world_fill(world, loaded.places[slot], loaded.set);
+    reeds_open(world, loaded.set, play.held.lv[slot], play.game);   // the reeds clear of what he may take or read
     world_slot = slot;
   }
   return world;

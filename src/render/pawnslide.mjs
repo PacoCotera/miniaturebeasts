@@ -3,7 +3,10 @@
 // drawn). The rules move him at once; only the drawing slides. A held arrow draws the stand frame and the step frame in turn every 75 ms
 // of the slide (the reference's f2); a tap draws the one creep frame. Whole numbers only; time is handed in.
 import { PAWN_TWEEN_MS, PAWN_WALK_TWEEN_MS, PAWN_FRAME_MS } from '../data/effects.mjs';
-import { TILE, APRON } from '../data/walk.mjs';
+import {
+  TILE, APRON, PAWN_FRAME_CREEP_DOWN, PAWN_FRAME_CREEP_LEFT, PAWN_FRAME_CREEP_UP,
+  PAWN_FRAME_STAND_DOWN, PAWN_FRAME_STAND_LEFT, PAWN_FRAME_STAND_UP, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT,
+} from '../data/walk.mjs';
 
 export function pawn_slide_new() {
   return { cell: -1, from_x: 0, from_y: 0, to_x: 0, to_y: 0, at: 0, dur: PAWN_TWEEN_MS, x: 0, y: 0, settled: 1 };
@@ -44,3 +47,17 @@ export function pawn_step_frame(slide, now, motion) {
   if (motion === 0 || now - slide.at >= slide.dur) return 0;
   return Math.floor((now - slide.at) / PAWN_FRAME_MS) % 2;
 }
+
+// The pawn's frame: down, left and up are baked, right is left turned round (pawn_mirror).
+// A tap (walk = 0) is answered with the creep frames, as in the reference; a step of a held arrow (walk = 1) is drawn standing, and
+// stepping every 75 ms of its slide (foot 0 or 1), as the reference draws it.
+export function pawn_frame(facing, walk, step) {
+  if (walk === 1) {
+    return step + (facing === DIR_UP ? PAWN_FRAME_STAND_UP : facing === DIR_DOWN ? PAWN_FRAME_STAND_DOWN : PAWN_FRAME_STAND_LEFT);
+  }
+  if (facing === DIR_UP) return PAWN_FRAME_CREEP_UP;
+  if (facing === DIR_LEFT || facing === DIR_RIGHT) return PAWN_FRAME_CREEP_LEFT;
+  return PAWN_FRAME_CREEP_DOWN;
+}
+
+// A sprite of the tile set, its anchor on `at`, through `ink` = { lut, cut, light } (blit.mjs canvas_new; each may be null).
