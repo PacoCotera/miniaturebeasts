@@ -3,7 +3,7 @@
 // her haunt, the nearest one that is free; a place with no wary creature at all has one come in over its edge from the next cell. The drawn
 // one (her visitor) walks to within CALM_STAY tiles of her and stays while it is calm. The day's record says how each window went
 // (night.calm_win). The calm habit's own play (her tell and four beats with the visitor near, rules/habit.mjs) asks this module whether it
-// is due or lost and for its beats. Not here: the partner's calm (the reference's calmedBy).
+// is due or lost and for its beats. The Loika partner's calm (the reference's calmedBy) is state/partner-lights.mjs.
 // Writes only through state/ (game_cr_visit, game_cr_visit_end, game_cr_visitor_clear, game_cr_add, game_cr_face, night_calm_*); the
 // visitor's step is rules/cr-step.mjs's, which writes through state/ too.
 import {

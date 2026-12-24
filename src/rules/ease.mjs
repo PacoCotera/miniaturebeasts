@@ -10,7 +10,8 @@ import {
   CARRY_GAIT, CARRY_GROUND, CARRY_WIND, CARRY_RAIN, CARRY_FOG, CARRY_MIN, CARRY_HEEL,
   GROUND_PLAIN, GROUND_COVER, GROUND_OPEN, WROW_DOWN, WROW_ACROSS, WROW_UP,
   WARY_HIGH, WARY_LOW, STAY, STAY_NEAR, QUIET_UP, QUIET_WATCH, GAIT_CREEP, GAIT_WALK, HEARD, HEARD_NOT, HEARD_NO_STAY,
-  EASE_GRAZE, EASE_UP, EASE_WATCH, EASE_GONE, EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED,
+  EASE_GRAZE, EASE_UP, EASE_WATCH, EASE_GONE, EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED, EASE_EV_CALMED,
+  EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_SAY_STIRRED, EASE_SAY_SETTLED, EASE_SAY_CALMED, EASE_SAY_CALMED_FIRST,
   GONE_SAFE, GONE_REST, GONE_NONE, GONE_NIGHT_AT, GONE_NIGHT_MAX,
 } from '../data/ease.mjs';
 import { FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, ST_EAT } from '../data/creatures.mjs';
@@ -25,8 +26,12 @@ import { weather_rain, weather_in_bank } from '../state/weather.mjs';
 import { game_here, game_emit } from '../state/game.mjs';
 import { gone_key, day_part } from '../state/night.mjs';
 import { wind_at } from './wind.mjs';
-import { partner_heel } from '../state/partner-lights.mjs';
+import { partner_heel, partner_calms } from '../state/partner-lights.mjs';
 import { cheb } from './cheb.mjs';
+import { once_spend } from '../state/once.mjs';
+import { ONCE_MET } from '../data/once.mjs';
+import { TILE_PARTNER } from '../data/probe-tiles.mjs';
+import { ONCE_CALM } from '../data/partner.mjs';
 import { game_cr_ease_set, game_cr_crowd_set, game_cr_bolt, game_cr_bolt_rest, game_cr_back } from '../state/creature-routine.mjs';
 
 // The place as the carry reads it, made once an action: the tiles, what a prop makes of each (MARK_COVER, MARK_BLOCK), the wind, the rain,
@@ -169,23 +174,26 @@ const NEXT = { ease: 0, quiet: 0, ev: 0 };
 // One light goes by for her: `heard` is a heard step (or the stay running out). Two quiet actions in a row lower ears up to grazing, three
 // lower watching to ears up; a first heard step is watching, a second is a bolt. `asleep` (curled at her bed, grazing): the first heard
 // step only stirs her (ears up); after that she is heard as awake. Returns what happened (EV_*).
-export function ease_tick(game, i, heard, asleep) {
+export function ease_tick(game, i, heard, asleep, calmed) {
   const pl = game_here(game);
   NEXT.ease = pl.cr_ease[i];
   NEXT.quiet = pl.cr_quiet[i];
   NEXT.ev = EASE_EV_NONE;
   if (NEXT.ease >= EASE_GONE) return EASE_EV_NONE;
-  if (heard === 1) next_heard(asleep);
+  if (heard === 1) next_heard(asleep, calmed === 1);
   else next_quiet();
   game_cr_ease_set(game, i, NEXT.ease, NEXT.quiet);
   return NEXT.ev;
 }
 
-function next_heard(asleep) {
+function next_heard(asleep, calmed) {
   NEXT.quiet = 0;
   if (asleep === 1 && NEXT.ease < EASE_UP) {
     NEXT.ease = EASE_UP;
     NEXT.ev = EASE_EV_STIRRED;
+  } else if (calmed && NEXT.ease < EASE_UP) {   // the partner's calm: one more heard step, grazing to ears up before watching
+    NEXT.ease = EASE_UP;
+    NEXT.ev = EASE_EV_CALMED;
   } else if (NEXT.ease >= EASE_WATCH) {
     NEXT.ease = EASE_GONE;
     NEXT.ev = EASE_EV_GONE;
@@ -259,6 +267,18 @@ function hears(game, pl, i, habit, fed) {
   return habit === HEARD_NOT && fed === 0 ? stay_tick(game, i, game.x, game.y) : 0;
 }
 
+// What is said of each event, by EASE_EV_*; a heard step may instead be the stay's. The first time she only lifts her ears under the
+// partner's calm the partner's own words follow, and the Probe's tile "Partner · calms them" is met.
+const SAY_OF_EVENT = [0, EASE_SAY_HEARD, EASE_SAY_GONE, EASE_SAY_SETTLED, EASE_SAY_STIRRED, EASE_SAY_CALMED];
+export function ease_say_code(game, event, moved) {
+  if (event === EASE_EV_HEARD) return moved === 0 ? EASE_SAY_STAYED : EASE_SAY_HEARD;
+  if (event === EASE_EV_CALMED && once_spend(game.once, ONCE_CALM) === 1) {
+    once_spend(game.once, ONCE_MET + TILE_PARTNER);
+    return EASE_SAY_CALMED_FIRST;
+  }
+  return SAY_OF_EVENT[event];
+}
+
 // A bolt made now ends with the night (dusk and night) or with the part of day.
 function bolt_key(game, turned) {
   return gone_key(ease_part(game, turned), ease_night(game, turned));
@@ -269,8 +289,10 @@ function bolt_key(game, turned) {
 export function ease_step(game, i, x, asleep, fed) {
   const pl = game_here(game);
   if (pl.cr_ease[i] >= EASE_GONE) return EASE_EV_NONE;
-  const heard = hears(game, pl, i, step_heard(game, pl, i, x, fed), fed);
-  const ev = ease_tick(game, i, heard, asleep);
+  const habit = step_heard(game, pl, i, x, fed);
+  const heard = hears(game, pl, i, habit, fed);
+  const calmed = habit === HEARD ? partner_calms(game, i) : 0;   // only a heard step is softened; her stay running out is not
+  const ev = ease_tick(game, i, heard, asleep, calmed);
   if (ev === EASE_EV_GONE) game_cr_bolt(game, i, bolt_key(game, x.turned));
   if (heard === 1) game_emit(game, EV_HEARD, pl.cr_id[i], 0);
   return ev;

@@ -3,15 +3,17 @@
 // short lines trailing a creature that flees, on the side she runs from. (x, y) is the corner of her picture, before her bob or her
 // jiggle moves it, so the marks stay put while she bobs.
 import {
-  CREATURE_MOUTH_X, CREATURE_MOUTH_Y, CREATURE_SIZE, ST_ALERT, ST_APPROACH, ST_SEEK, ST_EAT, ST_FLEE, ST_GLOW, ST_SHAKE, ST_FULL,
+  CREATURE_MOUTH_X, CREATURE_MOUTH_Y, CREATURE_SIZE, ST_ALERT, ST_APPROACH, ST_SEEK, ST_EAT, ST_FLEE, ST_GLOW, ST_SHAKE, ST_FULL, ST_HIDDEN,
 } from '../data/creatures.mjs';
 import { SP_TUIKIS, SP_PEPLOS, SP_N, SP_FLAGS, SPF_EATS, SP_SETTLE, SETTLE_NONE, sp_naps } from '../data/species.mjs';
-import { BUBBLE_NOTICE, BUBBLE_SETTLE, BUBBLE_FRUIT, BUBBLE_CURIOUS, BUBBLE_SLEEP } from '../data/effects.mjs';
+import { BUBBLE_NOTICE, BUBBLE_SETTLE, BUBBLE_FRUIT, BUBBLE_CURIOUS, BUBBLE_SLEEP, BUBBLE_PARTNER } from '../data/effects.mjs';
+import { EASE_GONE } from '../data/ease.mjs';
 import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { glint_blit } from './takemarks.mjs';
 import { glowing_of } from './wild-motion.mjs';
+import { partner_calms } from '../state/partner-lights.mjs';
 import { HAB_DIG } from '../data/habit.mjs';
 
 const GLOW_DX = 20;
@@ -58,13 +60,19 @@ function takes_fruit_carried(game, pl, i) {
 export const asleep = (pl, i) => pl.cr_st[i] === ST_FULL && sp_naps(pl.cr_sp[i]) === 1;
 
 // Which bubble she wears, in the reference's order (bubbleOf, :3641), then the sleep bubble last: any other bubble of today wins.
-// The partner's cue (BUBBLE_PARTNER) has no rule here yet.
+// The partner's "~" stands over each wild one her calm reaches, last: any other bubble of today wins.
 function bubble_of(game, pl, i) {
   const by_state = state_bubble(pl.cr_st[i], pl.cr_sp[i]);
   if (by_state !== NO_BUBBLE) return by_state;
   if (takes_fruit_carried(game, pl, i)) return BUBBLE_FRUIT;
   if (SP_SETTLE[pl.cr_sp[i]] !== SETTLE_NONE && pl.cr_calm[i] >= 1 && pl.cr_st[i] !== ST_GLOW) return BUBBLE_SETTLE;
-  return asleep(pl, i) ? BUBBLE_SLEEP : NO_BUBBLE;
+  return asleep(pl, i) ? BUBBLE_SLEEP : partner_bubble(game, pl, i);
+}
+
+// The partner's "~" over a wild one her calm reaches (not one hiding, running or bolted).
+function partner_bubble(game, pl, i) {
+  const reached = pl.cr_st[i] !== ST_HIDDEN && pl.cr_st[i] !== ST_FLEE && pl.cr_ease[i] < EASE_GONE;
+  return reached && partner_calms(game, i) === 1 ? BUBBLE_PARTNER : NO_BUBBLE;
 }
 
 // Does she show a bubble now (the "!", the "...", the fruit, the sleep "z")? The faced label stands above it.

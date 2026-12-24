@@ -14,7 +14,8 @@ import {
 } from '../data/habit.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_EASE_SAY } from '../data/ease-words.mjs';
-import { EASE_SAY_STIRRED } from '../data/ease.mjs';
+import { EASE_SAY_STIRRED, EASE_SAY_CALMED_FIRST } from '../data/ease.mjs';
+import { WORD_CALM_KEEPS } from '../data/partner-words.mjs';
 import { LOG_NOTE_OF_HAB, LOG_NOTE_MID, LOG_NOTE_GAVE } from '../data/log.mjs';
 import { WORD_LOG_NOTE, WORD_LOG_NEAR, WORD_LOG_FIND, WORD_LOG_ITEM } from '../data/log-words.mjs';
 
@@ -53,8 +54,9 @@ export function habit_lost_line() {
 // EASE_SAY_ code). The sleeper's line says no name.
 export function ease_say_line(st) {
   const row = WORD_EASE_SAY[st.msg_b];
-  if (st.msg_b === EASE_SAY_STIRRED || st.names[st.msg_a] === 0) return row[1];
-  return loika_name(st.names, st.msg_a) + row[0];
+  if (st.msg_b === EASE_SAY_STIRRED) return row[1];
+  const line = st.names[st.msg_a] === 0 ? row[1] : loika_name(st.names, st.msg_a) + row[0];
+  return st.msg_b === EASE_SAY_CALMED_FIRST ? line + ' ' + st.pt_name + WORD_CALM_KEEPS : line;
 }
 
 // What a note says it gave: the word of the one thing given (the reference's roomWord: for the sleep habit where she goes is the card's

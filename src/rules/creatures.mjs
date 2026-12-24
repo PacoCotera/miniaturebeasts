@@ -15,8 +15,7 @@ import {
 } from '../data/creatures.mjs';
 import { PART_FROM, NOTE_PRI_PLAIN, PART_MORNING } from '../data/day.mjs';
 import {
-  EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED, OFFER_NONE,
-  EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_SAY_STIRRED, EASE_SAY_SETTLED, EASE_PRI, EASE_PRI_GONE,
+  EASE_EV_NONE, EASE_EV_GONE, OFFER_NONE, EASE_PRI, EASE_PRI_GONE,
 } from '../data/ease.mjs';
 import { MSG_EASE_SAY, MSG_ROUND_EAT } from '../data/codes.mjs';
 import { HAB_NONE, glow_ready } from '../data/habit.mjs';
@@ -35,7 +34,7 @@ import { stand_haunt_free } from './stand.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan } from './cr-step.mjs';
 import { habit_tick, habit_asleep, sun_spot_taken } from './habit.mjs';
-import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
+import { ease_env_fill, ease_step, ease_gone_step, ease_part, ease_say_code } from './ease.mjs';
 import { notice_world_new, notice_world, notice_tick, notice_heard, notice_dew, notice_sun, notice_gaze } from './notice.mjs';
 import { hide_tick } from './dive.mjs';
 import { stir_step } from './stir.mjs';
@@ -67,8 +66,6 @@ const DOINGS = doings_new();
 const FREE_CTX = { game: null, lv: null, self: -1 };
 // An action that was no step of his: a take
 const NO_STEP = { moved: 0, gait: 0, px: 0, py: 0, turned: 0, strike: -1, reach: 0, waiting: 0, offered: OFFER_NONE };
-// What is said of each event, by EASE_EV_*; a heard step may instead be the stay's.
-const SAY_OF_EVENT = [0, EASE_SAY_HEARD, EASE_SAY_GONE, EASE_SAY_SETTLED, EASE_SAY_STIRRED];
 const WORLD = notice_world_new();   // what the action was, as the creatures meet it: made once a tick
 
 // Whether she rests where she stands at night: idle, no habit playing, not hidden or gone (a wild Loika or Untuva then shows curled).
@@ -236,8 +233,7 @@ function creature_hears(game, level, i, rt, step) {
 // What her ease did, said in sight (the reference's easeLoika's fxMsg): a heard step that was only his staying has its own line.
 function ease_say(game, place, i, event, moved) {
   if (event === EASE_EV_NONE || sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 0) return;
-  const code = event === EASE_EV_HEARD ? (moved === 0 ? EASE_SAY_STAYED : EASE_SAY_HEARD) : SAY_OF_EVENT[event];
-  game_note_say(game, MSG_EASE_SAY, place.cr_id[i], code, event === EASE_EV_GONE ? EASE_PRI_GONE : EASE_PRI);
+  game_note_say(game, MSG_EASE_SAY, place.cr_id[i], ease_say_code(game, event, moved), event === EASE_EV_GONE ? EASE_PRI_GONE : EASE_PRI);
 }
 
 // The idle step (the reference's creatureTick's `rnd(seed, id, actions, 'w') < sp.wander`): a creature that is idle and not hiding takes
