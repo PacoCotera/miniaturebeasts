@@ -221,7 +221,7 @@ function dots_show(pr) {
     lv.obj_set_pos(ui.dot_notch[k], 0, SCREEN_H);
   }
   put(ui.count, pr.filled + WORD_EXPLORED[0] + pr.total + WORD_EXPLORED[1], GRID_X, GRID_Y + pr.side * GRID_PITCH + 4);
-  put(ui.ring, pr.ring === 1 ? WORD_RING_CARD : '', GRID_X, pr.ring === 1 ? GRID_Y + pr.side * GRID_PITCH + 18 : SCREEN_H);
+  put(ui.ring, pr.ring === 1 ? WORD_RING_CARD : '', GRID_X, pr.ring === 1 ? GRID_Y + pr.side * GRID_PITCH + 26 : SCREEN_H);
 }
 
 // The hold's places: a free one is the dashed slot, a pod in it is its shell's picture; the Energy held beside them.
