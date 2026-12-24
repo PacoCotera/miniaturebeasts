@@ -6,6 +6,8 @@
 
 // The first walk's teaching lines for what is on the screen (the reference's FIRST_TEXT.teach.stone and WORDS.strike.tile).
 export const WORD_TEACH_STONE = 'A charged stone · ✓ takes its Energy';
+// The same line for a stone that is warm and holds no storm charge.
+export const WORD_TEACH_WARM = 'A warm stone · ✓ takes its Energy';
 export const WORD_TEACH_STRIKE = 'Strike mark · Data';
 
 // The check button.

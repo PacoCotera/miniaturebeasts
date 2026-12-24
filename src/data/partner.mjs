@@ -11,7 +11,7 @@ export const PARTNER_NAME_Y = 9;
 // and the Untuva's helps come later, each its own build.
 export const PARTNER_LEE_KINDS = [SP_AZKON];
 
-// The kinds whose grown partner at his heel reads the weather's turns for him (rules/partner-weather.mjs): she settles when rain or a fog
+// The kinds whose grown partner at his heel reads the weather's turns for him (state/partner-weather.mjs): she settles when rain or a fog
 // bank will reach his place within PARTNER_WEATHER_LIGHT, and bounces when the rain will stop or pause, or the fog leave, within it. A
 // place costs a light an action, so the light is also the bank's actions.
 export const PARTNER_WEATHER_KINDS = [SP_PEPLOS];

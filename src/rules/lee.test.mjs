@@ -146,7 +146,7 @@ test('the line is said once on a walk; walking on, no rain, told to stay, a youn
   assert.equal(game_here(loika).pt_x >= 0, true);
 });
 
-// The Peplos at his heel reads the weather's turn (rules/partner-weather.mjs): the band or the bank is laid, then she is asked.
+// The Peplos at his heel reads the weather's turn (state/partner-weather.mjs): the band or the bank is laid, then she is asked.
 function weather_of(kind, band, bank) {
   const g = walk_with(kind);
   weather_band_gone(g.weather);
