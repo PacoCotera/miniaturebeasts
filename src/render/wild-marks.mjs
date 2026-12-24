@@ -3,19 +3,20 @@
 // short lines trailing a creature that flees, on the side she runs from. (x, y) is the corner of her picture, before her bob or her
 // jiggle moves it, so the marks stay put while she bobs.
 import {
-  CREATURE_MOUTH_X, CREATURE_MOUTH_Y, CREATURE_SIZE, ST_ALERT, ST_APPROACH, ST_SEEK, ST_EAT, ST_FLEE, ST_GLOW, ST_SHAKE, ST_FULL, ST_HIDDEN,
-  ST_CURL,
+  CREATURE_MOUTH_X, CREATURE_MOUTH_Y, CREATURE_SIZE, ST_ALERT, ST_APPROACH, ST_SEEK, ST_EAT, ST_FLEE, ST_GLOW, ST_SHAKE, ST_FULL,
+  CREATURE_IDLE_FRAMES, ST_HIDDEN, ST_CURL,
 } from '../data/creatures.mjs';
-import { SP_TUIKIS, SP_PEPLOS, SP_N, SP_FLAGS, SPF_EATS, SP_SETTLE, SETTLE_NONE, sp_naps } from '../data/species.mjs';
+import { SP_TUIKIS, SP_PEPLOS, SP_WICKLE, SP_N, SP_FLAGS, SPF_EATS, SP_SETTLE, SETTLE_NONE, sp_naps } from '../data/species.mjs';
 import { BUBBLE_NOTICE, BUBBLE_SETTLE, BUBBLE_FRUIT, BUBBLE_CURIOUS, BUBBLE_SLEEP, BUBBLE_PARTNER } from '../data/effects.mjs';
 import { EASE_GONE } from '../data/ease.mjs';
 import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { VIEW_W, VIEW_H, TILE, APRON } from '../data/walk.mjs';
 import { glint_blit } from './takemarks.mjs';
-import { glowing_of } from './wild-motion.mjs';
+import { glowing_of, drinking_of } from './wild-motion.mjs';
 import { partner_calms } from '../state/partner-lights.mjs';
-import { HAB_NONE, HAB_DIG, ROW_GAZE, GAZE_FRAME, BEATS, habit_row } from '../data/habit.mjs';
+import { HAB_NONE, HAB_DIG, ROW_GAZE, ROW_SWAY, GAZE_FRAME, BEATS, habit_row } from '../data/habit.mjs';
+import { SWAY_FRAME } from '../data/sway.mjs';
 
 const GLOW_DX = 20;
 const GLOW_DY = 2;
@@ -94,8 +95,16 @@ function gaze_frame_of(pl, i) {
   return habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_GAZE ? GAZE_FRAME[Math.max(0, Math.min(beat, BEATS - 1))] : -1;
 }
 
-// Does creature i wear the settling bubble and not gaze? A gazing Wickle's own sign and squares step aside while she gazes.
-const settling = (game, pl, i) => bubble_of(game, pl, i) === BUBBLE_SETTLE && gaze_frame_of(pl, i) < 0;
+// A Wickle's own sign and squares step aside while she gazes, in the two leaning beats of her sway, and while she drinks.
+function sign_aside(pl, i) {
+  const beat = pl.cr_hab_n[i] - pl.cr_hab_tell[i];
+  const sways = habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_SWAY && beat >= 0;
+  if (gaze_frame_of(pl, i) >= 0 || (sways && SWAY_FRAME[Math.min(beat, BEATS - 1)] >= CREATURE_IDLE_FRAMES)) return true;
+  return pl.cr_sp[i] === SP_WICKLE && drinking_of(pl, i);
+}
+
+// Does creature i wear the settling bubble, her sign not stepped aside?
+const settling = (game, pl, i) => bubble_of(game, pl, i) === BUBBLE_SETTLE && !sign_aside(pl, i);
 
 // Does creature k stand in the picture where he can see her: her whole tile in the view, not hidden, inside the sight of the hour?
 function in_picture(port, sc, pl, k) {
@@ -142,11 +151,11 @@ const settles = (sc, pl, k) => settling(sc.game, pl, k);
 const curled = (sc, pl, k) => pl.cr_st[k] === ST_CURL || (sc.fx !== undefined && ((sc.fx.curled >> k) & 1) === 1);
 const calmed = (sc, pl, k) => bubble_of(sc.game, pl, k) === BUBBLE_PARTNER && !curled(sc, pl, k);
 
-// Her bubble over her picture (a gazing Wickle's steps aside), or the fruit bubble at her mouth.
+// Her bubble over her picture (a Wickle's steps aside: sign_aside), or the fruit bubble at her mouth.
 function bubble_draw(port, sc, i, x, y) {
   const pl = game_here(sc.game);
   const bubble = bubble_of(sc.game, pl, i);
-  if (bubble === NO_BUBBLE || (bubble === BUBBLE_SETTLE && gaze_frame_of(pl, i) >= 0)) return;
+  if (bubble === NO_BUBBLE || (bubble === BUBBLE_SETTLE && sign_aside(pl, i))) return;
   if (bubble === BUBBLE_PARTNER && holder(port, sc, pl, calmed) !== i) return;   // one "~" in a herd
   const pic = sc.marks.bubble[bubble];
   const fruit = bubble === BUBBLE_FRUIT && has_mouth(pl.cr_sp[i]);

@@ -390,7 +390,7 @@ export const wild = {
   x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0, slat: -1,
   eat: -1, eat_at: 0, alert: -1, shake: -1, flee: -1, flinch: -1, flinch_at: -1, planted: -1, watch_at: -1, watch_off: -1,
   rest: 0, asleep: 0, motion: 1, dig: -1, tdig: -1, drink: -1, settled: -1, bounce: -1, shadow: 0, lean: 0, up: 0, ghost: 0, side: 0,
-  kept: 0, sniff: -1, sniff_at: -1, slot: -1, gaze: -1,
+  kept: 0, sniff: -1, sniff_at: -1, slot: -1, gaze: -1, sway: -1,
 };
 
 // Where and how creature i is drawn now: her slide, her step, her bob or jiggle, then her idle beat's own (the shift, the step picture, the
