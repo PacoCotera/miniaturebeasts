@@ -68,11 +68,17 @@ export const newTag = (Sg, Sh, row, measure) => {
   const { first, count } = newLooksOf(row);
   return newTagOf(Sg, Sh.tag, first, count, measure);
 };
-function rowGeometry(req, spec, Z, row, k, y, ring, fr, measure) {
-  const Sh = Z.shelf, P = Sh.pods, n = Math.min(P.max, row.count), pods = [];
+export function rowGeometry(req, spec, Z, row, k, y, ring, fr, measure) {
+  const Sh = Z.shelf, P = Sh.pods, pods = [];
+  const tag = row.isNew
+    ? ((t) => [Sh.tag.right - t.width, y + Sh.tag.dy, t.width, Sh.tag.h])(newTag(spec.strings.nursery, Sh, row, measure))
+    : null;
+  // A row with its pill draws only the pods that end left of the pill, a pod gap clear of it (at least one pod).
+  const room = tag ? Math.max(1, Math.floor((tag[0] - P.x) / P.pitch)) : P.max;
+  const n = Math.min(P.max, row.count, room);
   for (let j = 0; j < n; j++) pods.push({ id: podId(req, row.species), x: P.x + j * P.pitch, w: P.w, foot: y + P.foot });
   const faces = row.parents.map((q, j) => { const m = S.mibiById(fr.st, q.id); return m ? { id: faceOf(S.speciesOf(m), m, frameOf(S.speciesOf(m))), x: Sh.faces.x + j * (Sh.faces.d + Sh.faces.gap), y: y + 4, d: Sh.faces.d } : null; }).filter(Boolean);
-  return { x: Sh.x, y, w: Sh.w, h: Sh.h, radius: Sh.radius, ringBorder: Sh.ring.border, ring: ring.z === "shelf" && ring.i === k, wood: [Sh.wood.x, y + Sh.wood.y, Sh.wood.w], pods, faces, tag: row.isNew ? ((t) => [Sh.tag.right - t.width, y + Sh.tag.dy, t.width, Sh.tag.h])(newTag(spec.strings.nursery, Sh, row, measure)) : null };
+  return { x: Sh.x, y, w: Sh.w, h: Sh.h, radius: Sh.radius, ringBorder: Sh.ring.border, ring: ring.z === "shelf" && ring.i === k, wood: [Sh.wood.x, y + Sh.wood.y, Sh.wood.w], pods, faces, tag };
 }
 
 const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
