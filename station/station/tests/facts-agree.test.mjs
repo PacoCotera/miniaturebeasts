@@ -17,6 +17,7 @@ import { markingChoices } from "../src/pairing-model.mjs";
 import { pageBoardPicture } from "../src/reading-pictures.mjs";
 import { pairingPicture } from "../src/nursery-pictures.mjs";
 import { newTag } from "../src/views/nursery-props.mjs";
+import { lookText } from "../src/look-words.mjs";
 
 const here = import.meta.dirname, fdir = path.resolve(here, "../../species/frames/language"), specs = path.resolve(here, "../../ui/specs/station");
 setFrames(readdirSync(fdir).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.join(fdir, f), "utf8"))));
@@ -110,5 +111,11 @@ test("22: a shelf row names one new look: a set's look before a scale's end, and
   const row = N.shelfRows(st).find((one) => one.kind === "pair"), kinds = row.news.map((look) => look.kind);
   assert.deepEqual(kinds, [...kinds].sort((first, second) => (second === "set") - (first === "set")), "every set look comes before every scale end");
   const tag = newTag(pods.strings.nursery, pods.regions.page.nursery.shelf, row);
-  assert.equal(tag.text, "new: saddle coat +3", "Tita + Kenya: the marking first, then the count of the other three");
+  assert.equal(tag.text, "saddle coat +3", "Tita + Kenya: the marking first, then the count of the other three");
+  assert.equal(lookText("S01", "x", "short", true, "Leg length"), "short legs");
+  assert.equal(lookText("S01", "x", "stout", true, "Tail girth"), "stout tail");
+  assert.equal(lookText("S01", "x", "close", true, "Eye spacing"), "close-set eyes");
+  assert.equal(lookText("S01", "x", "curious", false, "Attitude"), "curious face");
+  assert.equal(lookText("S01", "x", "thin rings", true, "Eyes"), "thin rings");
+  assert.equal(lookText("S01", "x", "fast", true, "Pace"), "", "a part with no plain noun yet says nothing");
 });

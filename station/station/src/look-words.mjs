@@ -15,18 +15,34 @@ export const signatureWords = (species, count, size = "") => {
   const word = noun(species, count);
   return word ? [count, size, word].filter(Boolean).join(" ") : String(count);
 };
-// One look by trait: a set's look stands alone beyond its kind of word; a scale's end names its trait ("short leg length").
+// One look by trait. A scale's end is its end word and the body part, never the trait's title (editorial 12-24: "short legs", "slim tail",
+// "close-set eyes", "redder coat", "curious face"); a look that already names its part stands as it is ("thin rings", "small ears").
+// A trait whose part has no plain noun yet says nothing ("": the screens leave it out; the job report names them).
+const PART = {
+  "leg length": "legs", "leg girth": "legs", "tail length": "tail", "tail girth": "tail", head: "head", "torso girth": "body",
+  "eye spacing": "eyes", tint: "coat", shade: "coat", attitude: "face"
+};
+const NAMES_ITS_PART = ["eyes", "ears"];
 export function lookText(species, trait, word, isScale, traitName) {
   if (trait === "iris") return `${word} eyes`;
   if (trait === "markings") return `${word} coat`;
   if (trait === SIGNATURE_COUNT) return signatureWords(species, word);
-  return isScale ? `${word} ${traitName.toLowerCase()}` : word;
+  const name = traitName.toLowerCase();
+  if (NAMES_ITS_PART.includes(name)) return word;
+  return PART[name] ? `${word}${name === "eye spacing" ? "-set" : ""} ${PART[name]}` : "";
 }
 // A mibi's looks in a text line, from ownLooks' { trait: look }: the room menu says its marking and eyes; the list says its signature.
 export const menuLooks = (species, looks, keep) => keep
   .filter((trait) => looks[trait] != null && !skipWord(looks[trait]))
   .map((trait) => lookText(species, trait, String(looks[trait]), false, ""));
 // A pod's word ({ word, trait, kind }, as nursery.knownWords and newInGreen give it) as the screens say it.
+// The order a shelf line names looks in: her eyes, her signature, her coat, then the rest in the kind's own order.
+const COAT = ["markings", "body-hue", "body-value"];
+const RANK = (trait) => (trait === "iris" ? 0 : trait === SIGNATURE_COUNT ? 1 : COAT.includes(trait) ? 2 : 3);
+export const byShelfOrder = (looks) => looks
+  .map((look, at) => ({ look, at }))
+  .sort((one, other) => RANK(one.look.trait) - RANK(other.look.trait) || one.at - other.at)
+  .map((one) => one.look);
 export const wordText = (species, look) => {
   const trait = frameOf(species)?.chapters.flatMap((chapter) => chapter.traits).find((one) => one.id === look.trait);
   return lookText(species, look.trait, look.word, look.kind === "scale", trait?.name ?? "");

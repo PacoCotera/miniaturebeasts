@@ -15,6 +15,7 @@ import { createFocus } from "../../ui/focus.mjs";
 S.useNameList("en-short-1");
 
 const here = path.dirname(fileURLToPath(import.meta.url)), ui = (f) => JSON.parse(readFileSync(path.resolve(here, "../../ui/specs/station", f), "utf8"));
+import { newTag } from "../src/views/nursery-props.mjs";
 const spec = ui("pods.json"), frame = ui("frame.json"), Z = spec.regions.page.nursery, Sg = spec.strings.nursery;
 setFrames(readdirSync(path.resolve(here, "../../species/frames")).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.resolve(here, "../../species/frames", f), "utf8"))).filter((f) => !f.species.draft));
 const settings = { ...S.DEFAULT_SETTINGS }, T0 = Date.UTC(2026, 10, 22, 12), MIN = 60000;
@@ -69,7 +70,8 @@ test("forty pods are a few rows with counts, six on screen at most; the shelf sc
 
 test("a gold tag marks the rows that bring something new, and those rows come first", () => {
   const { st } = home([podOf(0, "pond", 1), podOf(1, "meadow", 2), podOf(2, "rock", 3)]); const rows = N.shelfRows(st);
-  const t = texts(props(st, base())); assert.equal(t.filter((x) => x === Sg.newToYou || x.startsWith("new: ")).length, rows.filter((r) => r.isNew).length);   // the tag names the look when the name fits (picture 9a)
+  const t = texts(props(st, base())); 
+  for (const row of rows.filter((r) => r.isNew)) assert.ok(t.includes(newTag(Sg, Z.shelf, row).text), "the tag of " + row.key);   // the tag names the look when the name fits (picture 9a)
   assert.ok(rows[0].isNew || rows.every((r) => !r.isNew));
 });
 

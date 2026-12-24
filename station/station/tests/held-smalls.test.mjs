@@ -89,7 +89,7 @@ test("item 6: the arrival card's look new to you is the gold pill of the shelf's
   const arrival = { at: 0, first: 0, count: 1, tally: {}, ids: shelf.ids, places: [], keys: [] }, texts = [];
   const shown = arrivalView(st, arrival, region, pods.strings.nursery, { text: (...a) => texts.push(a), podId: () => "pod", also: "" });
   assert.ok(shown.fresh, "a pill box [x, y, w, h]");
-  const [x, y, w, h] = shown.fresh, tag = region.shelf.tag, said = texts.find((t) => t[0] === "new to you" || t[0].startsWith("new: "));
+  const [x, y, w, h] = shown.fresh, tag = region.shelf.tag, said = texts.find((t) => t[3] === tag.role && t[4] === "c");
   assert.ok(said, "the pill's word: " + texts.map((t) => t[0]).join(" | "));
   assert.deepEqual([said[1], said[2], said[3], said[4], h], [x, region.arrival.fresh.baseline, tag.role, "c", tag.h]);
   assert.ok(!texts.some((t) => /new to you$/.test(t[0]) && t[0] !== "new to you"), "no more '<look>: new to you' text");

@@ -33,8 +33,8 @@ export function cardOf(st, pod) {
   if (!row) return null;
   const scale = row.words.find((word) => word.kind === "scale");
   const set = row.words.find((word) => word.kind === "set" && squareOf(row.species, word.trait, word.word));
-  const rest = row.words.filter((word) => word !== scale && word !== set).map((word) => wordText(row.species, word));
-  const fresh = freshOf(row.species, row.words.find((word) => word.isNew));
+  const rest = row.words.filter((word) => word !== scale && word !== set).map((word) => wordText(row.species, word)).filter(Boolean);
+  const fresh = row.words.filter((word) => word.isNew).map((word) => freshOf(row.species, word)).find(Boolean) ?? null;
   return { row, scale: scaleOf(row.species, scale), set: setOf(row.species, set), rest, fresh };
 }
 

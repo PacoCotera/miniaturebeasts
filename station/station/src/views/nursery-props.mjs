@@ -13,7 +13,8 @@ import { landView, looksOf } from "./land-props.mjs";
 import { coatOf, coatMaster, placedAt } from "../stands.mjs";
 import { arrivalView } from "./arrival-props.mjs";
 import { newTagOf } from "./new-tag.mjs";
-import { wordText } from "../look-words.mjs";
+import { wordText, byShelfOrder } from "../look-words.mjs";
+import { measureRole } from "../../../ui/specs/measure.mjs";
 import { dims, slots, firstFor } from "../shelf-layout.mjs";
 import { cassetteRows, leanModel } from "../cassette-shelf.mjs";
 import { podOfRow, rowRefusal, essenceOf } from "../cassette-use.mjs";
@@ -23,16 +24,17 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
 export const podId = (req, sp) => req({ kind: "pod", id: `pod:${sp}:s:144x176`, species: sp, state: "sealed", size: [144, 176] });
 const placeOf = (g) => S.PLACE_WORD[g] ?? "wild";
-// A pair's looks are whole strip names: those that fit, in order; when none fits, the first alone (a look is never cut).
-const named = (row) => row.words.map((look) => (
-  { ...look, word: wordText(row.species, look) }));
-// The looks a row's line can say before the pod picture. A pair's are whole strip names: those that fit, in order, else the first alone (a look is never cut);
-// a found row's words are trimmed from the end until the line fits.
+// The width of words in a role: the face's own metrics when the host has them, else seven px and a half a letter.
+export const measurer = (model, role) => (model?.metrics && model?.frameSpec
+  ? measureRole(model.metrics, model.frameSpec, role) : (line) => line.length * 7.6);
+// A row's looks as the screens say them; a look whose part has no plain noun yet says nothing and is left out.
+const named = (row) => row.words.map((look) => ({ ...look, word: wordText(row.species, look) })).filter((look) => look.word);
+// The looks a row's line says before the pod picture: whole looks only, in the shelf's order (eyes, signature, coat, then the kind's own),
+// up to the first that would not fit (a look is never cut).
 function fitLooks(row, lead, fits) {
-  const said = (list) => fits(fill(lead, { words: words(list) }));
-  if (row.kind !== "pair") { let list = named(row); while (list.length > 1 && !said(list)) list = list.slice(0, -1); return list; }
-  const kept = named(row).reduce((got, look) => (said([...got, look]) ? [...got, look] : got), []);
-  return kept.length ? kept : named(row).slice(0, 1);
+  const kept = [];
+  for (const look of byShelfOrder(named(row))) { if (!fits(fill(lead, { words: words([...kept, look]) }))) break; kept.push(look); }
+  return kept;
 }
 export const words = (ws) => ws.map((w) => w.word).join(", ");
 
@@ -54,19 +56,21 @@ export function okOf(st, ring, caps, arrival = null) {
   return ring.z === "shelf" ? "look" : caps[ring.i]?.state === "ready" ? "hatch" : "";
 }
 
-// The tag over a row that brings a look new to you names the first of them (new-to-you.mjs nameFirst) when the name fits left of the pods
-// ("new: copper"); when the pair brings more, the count of the others follows ("new: saddle +1"); else it says "new to you" as before.
-function newLookName(row) {
-  const [first, ...others] = row.news ?? []; if (!first) return "";
-  const look = wordText(row.species, first);
-  return others.length ? `${look} +${others.length}` : look;
+// The pill over a row that brings a look new to you names the first of them (new-to-you.mjs nameFirst) when it fits whole in the
+// pill's room ("saddle coat +3"); else it counts them ("4 new looks"); a look with no plain word yet is not counted (new-tag.mjs).
+function newLooksOf(row) {
+  const said = (row.news ?? []).map((look) => wordText(row.species, look)).filter(Boolean);
+  return { first: said[0] ?? "", count: said.length };
 }
-export const newTag = (Sg, Sh, row) => newTagOf(Sg, Sh.tag, newLookName(row));
-function rowGeometry(req, spec, Z, row, k, y, ring, fr) {
+export const newTag = (Sg, Sh, row, measure) => {
+  const { first, count } = newLooksOf(row);
+  return newTagOf(Sg, Sh.tag, first, count, measure);
+};
+function rowGeometry(req, spec, Z, row, k, y, ring, fr, measure) {
   const Sh = Z.shelf, P = Sh.pods, n = Math.min(P.max, row.count), pods = [];
   for (let j = 0; j < n; j++) pods.push({ id: podId(req, row.species), x: P.x + j * P.pitch, w: P.w, foot: y + P.foot });
   const faces = row.parents.map((q, j) => { const m = S.mibiById(fr.st, q.id); return m ? { id: faceOf(S.speciesOf(m), m, frameOf(S.speciesOf(m))), x: Sh.faces.x + j * (Sh.faces.d + Sh.faces.gap), y: y + 4, d: Sh.faces.d } : null; }).filter(Boolean);
-  return { x: Sh.x, y, w: Sh.w, h: Sh.h, radius: Sh.radius, ringBorder: Sh.ring.border, ring: ring.z === "shelf" && ring.i === k, wood: [Sh.wood.x, y + Sh.wood.y, Sh.wood.w], pods, faces, tag: row.isNew ? ((t) => [Sh.tag.right - t.width, y + Sh.tag.dy, t.width, Sh.tag.h])(newTag(spec.strings.nursery, Sh, row)) : null };
+  return { x: Sh.x, y, w: Sh.w, h: Sh.h, radius: Sh.radius, ringBorder: Sh.ring.border, ring: ring.z === "shelf" && ring.i === k, wood: [Sh.wood.x, y + Sh.wood.y, Sh.wood.w], pods, faces, tag: row.isNew ? ((t) => [Sh.tag.right - t.width, y + Sh.tag.dy, t.width, Sh.tag.h])(newTag(spec.strings.nursery, Sh, row, measure)) : null };
 }
 
 const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
@@ -144,20 +148,20 @@ function rowTitle(row, Sg) {
   return row.kind === "pair" ? row.parents.map((q) => S.cap(q.name)).join(" + ") : row.kind === "line" ? fill(Sg.lineOf, { name: S.cap(row.of ?? "a returned mibi") }) : row.nm ? fill(Sg.namedPod, { name: S.cap(row.nm) }) : fill(Sg.fromWild, { Kind: S.cap(kind), place: placeOf(row.place) });
 }
 // What a row knows, in a line that ends before the pod picture (`room` wide; station step 8-5; the "seen from afar" rows too).
-function knownLine(row, Sg, room) {
-  const pair = row.kind === "pair", fits = (line) => line.length * 7.6 <= room;
+function knownLine(row, Sg, room, measure) {
+  const pair = row.kind === "pair", fits = (line) => measure(line) <= room;
   const ws = words(fitLooks(row, pair ? Sg.canLand : Sg.seen, fits));
-  if (!pair) return ws ? fill(Sg.seen, { words: ws }) : Sg.seenNone;
-  if (row.words.length) return fill(Sg.canLand, { words: ws });
+  if (!pair) return ws ? fill(Sg.seen, { words: ws }) : row.words.length ? "" : Sg.seenNone;
+  if (ws) return fill(Sg.canLand, { words: ws });
   return !row.land ? "" : fits(Sg.canLandNear) ? Sg.canLandNear : Sg.canLandNearShort;
 }
 // With a cassette in hand a row is marked: dimmed when it cannot take it, lit when it can.
 const handState = (hand, dimmed, Hd) => ({ mark: hand ? (dimmed ? "dim" : "take") : null, dim: dimmed ? Hd.dim : 0 });
 // One pod row of the shelf: its frame, faces and pods (rowGeometry) and the words it says. scene: what the nursery view holds.
 function shelfRowPic(slot, row, scene) {
-  const { st, spec, req, Z, Sg, Sh, ring, hand, Hd, text } = scene;
+  const { st, spec, req, Z, Sg, Sh, ring, hand, Hd, text, measure } = scene;
   const k = slot.index,
-    g = rowGeometry(req, spec, Z, row, k, slot.y, ring, { st }),
+    g = rowGeometry(req, spec, Z, row, k, slot.y, ring, { st }, measure.tag),
     y = g.y,
     fx = g.faces.length ? Sh.faces.x + g.faces.length * (Sh.faces.d + Sh.faces.gap) + 2 : Sh.title.x;
   const title = rowTitle(row, Sg);
@@ -165,12 +169,12 @@ function shelfRowPic(slot, row, scene) {
   const dimmed = hand && rowRefusal(st, row, hand.row);
   Object.assign(g, handState(hand, dimmed, Hd));
   text(title, fx, y + Sh.title.baseline, dimmed ? Hd.dimRole : Sh.title.role, "l");
-  const line = knownLine(row, Sg, Sh.pods.x - fx - 6);
+  const line = knownLine(row, Sg, Sh.pods.x - fx - 6, measure.known);
   const role = dimmed ? Hd.dimRole : row.kind === "pair" ? Sh.known.greenRole : Sh.known.role;
   text(line, g.faces.length ? fx : Sh.known.x, y + Sh.known.baseline, role, "l");
   const goal = goalRowOf(st, spec, row, y, row.count === 1 ? Sg.pod1 : fill(Sg.podN, { n: row.count }));
   g.goal = goal.mark; text(goal.count, Sh.count.right, y + Sh.count.baseline, Sh.count.role, "r");
-  if (g.tag) text(newTag(Sg, Sh, row).text, g.tag[0], y + Sh.tag.baseline + Sh.tag.dy, Sh.tag.role, "c", g.tag[2]);
+  if (g.tag) text(newTag(Sg, Sh, row, measure.tag).text, g.tag[0], y + Sh.tag.baseline + Sh.tag.dy, Sh.tag.role, "c", g.tag[2]);
   return { k, ...g };
 }
 // One row of the Cassettes block: its heading when it is the first, the owner, what it carries, where it lay.
@@ -255,7 +259,8 @@ export function nurseryView(view, m, spec, req) {
   const ring = ringOf(st, ui, rows.length + cass.length), D = dims(Z.shelf, rows.length, cass.length);
   const first = firstFor(D, ring, ui.first), inView = slots(D, first);
   const text = textIn(texts), Sh = Z.shelf;
-  const scene = { st, spec, req, Z, Sg, Sh, ring, hand, Hd, text, arrival };
+  const measure = { tag: measurer(m, Sh.tag.role), known: measurer(m, Sh.known.role) };
+  const scene = { st, spec, req, Z, Sg, Sh, ring, hand, Hd, text, arrival, measure };
   const from = ui.only ? Sg.holds.crumb : ui.from && m.frameSpec?.strings?.titles?.[ui.from === "home" ? "vivarium" : ui.from] ? m.frameSpec.strings.titles[ui.from === "home" ? "vivarium" : ui.from] : Sg.crumbHome;   // after "Show the pods" ← returns to the board
   text(arrival ? Sg.homeAgain : Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
   // where from, and with how many pods; the way back is the foot's
