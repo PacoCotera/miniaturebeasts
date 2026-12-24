@@ -466,24 +466,24 @@
    "action": "✓ Choose a pod, always drawn; dimmed when it cannot act (the Vivarium full, no pods at home), and ✓ then never silent: full opens the full panel (panel.json full), no pods plays strings.noPodsPlate",
    "context": "strings.empty",
    "notice": "strings.full when no place is free (the Vivarium is full); strings.noPods when the rack is empty; else none",
-   "back": "Home"
+   "back": "Vivarium"
   },
   "growing": {
    "action": "Hatch now, then the price, icon before figure (state.instantGrowCost); dimmed while the Vivarium is full (the house rule), ✓ plays strings.fullPlate",
    "context": "strings.bud (strings.crossBud for a cross)",
    "notice": "strings.full while the Vivarium is full; else the frame's notice",
-   "back": "Home"
+   "back": "Vivarium"
   },
   "ready": {
    "action": "✓ Open, no price; dimmed while the Vivarium is full (the house rule), ✓ plays strings.fullPlate",
    "context": "strings.bud (strings.crossBud for a cross)",
    "notice": "strings.full (the amber lamp), a guard only; else the frame's notice",
-   "back": "Home"
+   "back": "Vivarium"
   },
   "hatch": {
    "action": "strings.skip while the hold runs (✓ Skip: a skippable hold, lvgl-switch.md §2.1, goes on to the hatch's end, the meet); none after it",
    "context": "strings.painting while the painting is on its way, strings.offline while offline, else none",
-   "back": "Home"
+   "back": "Vivarium"
   }
  },
  "colours": {
@@ -516,7 +516,7 @@
   "grow": "Open now",
   "open": "Open",
   "choose": "Choose a pod",
-  "back": "Home",
+  "back": "Vivarium",
   "bud": "{a/an} {Species}",
   "readyIn": "ready in about {n} min",
   "readyUnderMinute": "ready in under a minute",
