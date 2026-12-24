@@ -197,7 +197,7 @@ export function head_sort(world, set, left, top, sort) {
 }
 
 const OVER_ROWS = 6;   // how many of a reed picture's lowest rows are drawn over them
-const OVER_DOWN = 8;   // and how far lower than they stand in the picture: its stems' bases stand above their feet
+const OVER_DOWN = 9;   // and how far lower than they stand in the picture: its stems' bases stand above their feet
 
 // While she hides him: the lowest rows of the reeds that stand on his tile and on hers, the game's own pixels lowered onto their feet,
 // drawn over them. draw(port, world, set, sc, k) draws reed k from the row and the pixels lower that `lowest` holds.
