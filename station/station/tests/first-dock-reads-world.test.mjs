@@ -24,6 +24,16 @@ test("a Station that has not read the Companion's new world cannot dock; reading
   assert.equal(game.hasWorld(), true, "after the read the Station has the world and can dock");
 });
 
+// station-fix-bring-in-1: the first dock on a device finds the Station with no save of its own; the screen he is on (Bring in a realm) stays.
+test("the first dock on a device leaves the screen the player is on", () => {
+  m.clear(); game.load(); game.goScreen("settings");
+  game.storageChanged();
+  assert.equal(game.UI.screen, "settings", "a Station with no world yet is not a new world: nothing to leave");
+  m.clear(); game.load(); game.goScreen("settings");
+  assert.equal(game.switchCompanion({ id: "cnewcompanion", name: "Companion A", pub: "A".repeat(43) }), true, "the first Companion to dock is a switch");
+  assert.equal(game.UI.screen, "settings", "and it leaves the screen he is on");
+});
+
 // household-kept-1: a Companion with another world never empties the Station. The household stays through the Companion's new world,
 // in storage and on the next load; the Station's own reset still begins again.
 test("a document of another world over a household: the Station keeps its household, on a storage event, a save and a load", () => {

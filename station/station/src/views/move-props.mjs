@@ -93,7 +93,7 @@ export function moveIn(model, spec, here) {
     rows[last] += "|";
     blocks.push({ kind: "keyfield", text: rows.join("\n"), ...(Number.isInteger(model.ui?.mark) ? { mark: model.ui.mark } : {}) });
   }
-  const foot = !model.docked ? words.footAway : file.known ? words.footKnown : words.foot;
+  const foot = !model.docked ? (file.known ? words.footAway : words.footAwayKey) : file.known ? words.footKnown : words.foot;
   const detail = { key: "bring", title: words.title, blocks, foot };
   return {
     props: { state: "settings", wide: true, regions: { detail }, focus: { cur: "bring", targets: [{ id: "bring", group: "bring" }] } },
