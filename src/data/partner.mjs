@@ -3,7 +3,7 @@ import { SP_LOIKA, SP_AZKON, SP_PEPLOS, SP_UNTUVA } from './species.mjs';
 export const PARTNER_NONE = -1;     // no partner carried; also her tile when she has none
 export const PARTNER_HEEL = 0;      // she walks one tile behind him
 export const PARTNER_STAY = 1;      // she was told to stay and keeps her tile
-export const PARTNER_NOSE = 2;      // the Untuva went to a buried pod and waits on its tile: no help, the top bar says she stays
+export const PARTNER_NOSE = 2;      // the Untuva went to a buried pod and waits beside its tile: no help, the top bar says she stays
 export const PARTNER_WATCH_KIND = SP_LOIKA;   // the kind with alert frames: she watches in them while she stays by day
 export const PARTNER_ALERT_FRAME = 1;         // the held alert frame (head up)
 export const PARTNER_NAME_X = 106;

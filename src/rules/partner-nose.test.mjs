@@ -151,3 +151,30 @@ test('a cliff between: she stops on the nearest tile and the pod still shows', (
   assert.equal(place.pt_x, 3, 'on the nearest tile this side of the wall');
   assert.notEqual(place.pt_x + place.pt_y * 10, 5 + 2 * 10, 'never on the pod tile');
 });
+
+test('a cliff line between two open tiles stops her as a wall does', () => {
+  const [game, lv] = setup(SP_UNTUVA);
+  const at = bury(game, 5, 2);
+  for (let row = 0; row < 6; row++) lv.grid.rim[row * 10 + 3] |= 1 << DIR_RIGHT;   // a rim between columns 3 and 4, no tile blocked
+  const place = game_here(game);
+  for (let i = 0; i < 6; i++) walk_press(game, lv, i % 2 === 0 ? DIR_RIGHT : DIR_LEFT);
+  assert.equal(place.pod.hid[at], 0);
+  assert.equal(place.pt_x <= 3, true, `she never crosses the rim (${place.pt_x},${place.pt_y})`);
+});
+
+test('two pods shown: he digs the one she waits beside and she is at his heel, she does not walk off to the other', () => {
+  const [game, lv] = setup(SP_UNTUVA);
+  bury(game, 4, 2);
+  game_set_pos(game, 1, 1);
+  walk_press(game, lv, DIR_RIGHT);
+  const place = game_here(game);
+  for (let i = 0; i < 4; i++) walk_press(game, lv, i % 2 === 0 ? DIR_UP : DIR_DOWN);
+  const other = bury(game, 8, 4);
+  place.pod.hid[other] = 0;   // a second buried pod, already shown (by a Call, or left by "come")
+  game_set_pos(game, 4, 1);
+  game_set_facing(game, DIR_DOWN);
+  assert.equal(finds_action(game, lv), CHECK_DIG_POD);
+  finds_confirm(game, lv);
+  assert.equal(place.pod.count, 1);
+  assert.deepEqual([partner_heel(game), partner_nosing(game)], [1, 0], 'at his heel with another pod still shown');
+});

@@ -174,7 +174,7 @@ export function finds_confirm(game, lv, world = null) {
   if (idle_confirm(game, lv, action, world)) return;   // keep still, or turn to face a thing: rules/idle.mjs
   if (creature_confirm(game, lv, world, action) === 1) return;
   if (finds_take_there(game, lv, action) === 1 || finds_take_here(game, lv, action) === 1) day_spend(game, lv, COST_TAKE);
-  partner_nose_dug(game);   // the pod she went to is dug up: she is at his heel again
+  if (action === CHECK_DIG_POD) partner_nose_dug(game);   // a pod is dug up: she is at his heel again
 }
 
 // The reference's reachableTile (rules/near.mjs, which the check button's lead reads too).

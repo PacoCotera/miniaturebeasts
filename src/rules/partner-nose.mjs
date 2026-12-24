@@ -14,6 +14,7 @@ import { game_note_say } from '../state/note-say.mjs';
 import { game_partner_stay } from '../state/partner.mjs';
 import { partner_heel } from '../state/partner-lights.mjs';
 import { pods_nose_find, pods_shown_buried_near } from './pods.mjs';
+import { sites_rim_refuses } from './sites.mjs';
 import { stand_wild } from './stand.mjs';
 
 // The tiles between two tiles, up and down and across.
@@ -24,6 +25,12 @@ function tiles_between(ax, ay, bx, by) {
 // May she step or wait on tile (x, y): ground a wild one can stand on, and never the pod's own tile (it stays empty, the pod shows whole).
 function free_for_her(game, lv, x, y, pod) {
   return (x !== pod.x || y !== pod.y) && stand_wild(game, lv, -1, x, y) === 1 ? 1 : 0;
+}
+
+// May she take the step `dir` from her tile: a free tile, and no cliff line between the two.
+function step_free(game, lv, place, dir, pod) {
+  const [nx, ny] = [place.pt_x + DIR_DX[dir], place.pt_y + DIR_DY[dir]];
+  return sites_rim_refuses(lv, place.pt_x, place.pt_y, nx, ny) === 0 ? free_for_her(game, lv, nx, ny, pod) : 0;
 }
 
 // Does the step `dir` from her tile bring her nearer the tile `to`?
@@ -39,7 +46,7 @@ function nearer_free(game, lv, place, to, pod) {
   let most = -1;
   for (let dir = 0; dir < 4; dir++) {
     const along = DIR_DX[dir] !== 0 ? Math.abs(to.x - place.pt_x) : Math.abs(to.y - place.pt_y);
-    const free = free_for_her(game, lv, place.pt_x + DIR_DX[dir], place.pt_y + DIR_DY[dir], pod);
+    const free = step_free(game, lv, place, dir, pod);
     if (steps_nearer(place, dir, to) === 1 && free === 1 && along > most) { best = dir; most = along; }
   }
   return best;
@@ -52,7 +59,7 @@ function round_dir(game, lv, place, to, pod) {
     if (steps_nearer(place, dir, to) === 0 || ((nx !== pod.x || ny !== pod.y) && (nx !== game.x || ny !== game.y))) continue;
     for (let across = 0; across < 4; across++) {
       const crossing = DIR_DX[across] * DIR_DX[dir] + DIR_DY[across] * DIR_DY[dir] === 0;
-      if (crossing && free_for_her(game, lv, place.pt_x + DIR_DX[across], place.pt_y + DIR_DY[across], pod) === 1) return across;
+      if (crossing && step_free(game, lv, place, across, pod) === 1) return across;
     }
   }
   return -1;
@@ -131,9 +138,9 @@ export function partner_nose_step(game, lv) {
   nose_walk(game, lv, place, at);
 }
 
-// The check button was pressed: a pod dug up leaves her nothing to wait on. She keeps her tile, seen, and follows at his next step.
+// He dug a pod up: she is at his heel again, whatever other pod shows. She keeps her tile, seen, and follows at his next step.
 export function partner_nose_dug(game) {
   if (untuva_partner(game) === 0) return;
   const place = game_here(game);
-  if (place.pt_stay === PARTNER_NOSE && pods_shown_buried_near(place, place.pt_x, place.pt_y) < 0) game_partner_stay(game, PARTNER_HEEL);
+  if (place.pt_stay === PARTNER_NOSE) game_partner_stay(game, PARTNER_HEEL);
 }
