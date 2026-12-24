@@ -37,14 +37,14 @@ export const PROBE_ENTRY_HER_WICKLE = PROBE_ENTRY_HER_AZKON + 2;
 export const PROBE_ENTRY_HER_TULIKO = PROBE_ENTRY_HER_WICKLE + 2;
 export const PROBE_ENTRIES = PROBE_ENTRY_HER_TULIKO + 2;
 
-// The Probe's reach grid at 2x: a dot is 6 px, the pitch 8; the grid stands at (160, 66); at most 7 cells a side (tier 1's reach of 2, 3
-// with the partner's ring); tier 2's wider reach is not played yet and draws no grid.
+// The Probe's reach grid at 2x: a dot is 6 px, the pitch 8; the grid stands at (160, 66); at most 11 cells a side (tier 2's reach of 4,
+// 5 with the partner's ring), 88 px: it ends 3 px before the hold's first slot.
 export const GROUND_TILE = 64;   // the view's ground is one 64 px tile laid over the view (the reference's viewBg)
 export const GRID_X = 160;
 export const GRID_Y = 66;
 export const GRID_DOT = 6;
 export const GRID_PITCH = 8;
-export const GRID_MAX = 7;
+export const GRID_MAX = 11;
 export const DOT_MAX = GRID_MAX * GRID_MAX;
 export const DOT_HERE = 1;       // the cell he stands in (framed amber)
 export const DOT_EXPLORED = 2;   // explored: filled mint

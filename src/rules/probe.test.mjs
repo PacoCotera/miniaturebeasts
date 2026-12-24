@@ -142,10 +142,22 @@ test('a Loika along gives no ring', () => {
   with_tuliko(g);
   assert.equal(ring_range(g, 1), 3);
   assert.equal(ring_range(g, 2), 5);
+});
+
+test('the second Probe\'s page draws its grid: 9 across alone, 11 with her and the outer ring gold', () => {
+  const g = game_new();
   const out = probe_new();
   g.dock.tier = 2;
   probe_fill(out, g, realm_made());
-  assert.equal(out.side, 0, 'a reach wider than the page holds draws no grid');
+  assert.equal(out.side, 9);
+  assert.equal(out.total, 81);
+  assert.equal(out.dot[0], DOT_SHOWN);
+  with_tuliko(g);
+  probe_fill(out, g, realm_made());
+  assert.equal(out.side, 11);
+  assert.equal(out.total, 121);
+  assert.equal(out.dot[0], DOT_SHOWN | DOT_RING);
+  assert.equal(out.dot[5 * 11 + 5], DOT_SHOWN);
 });
 
 test('under way with the ring the ring cells show, at the map\'s edge only those that are land, whether or not she stays', () => {

@@ -41,7 +41,7 @@ const ui = {
   root: 0, title: 0, tier: 0, shield: 0, reach: 0, hold: 0, count: 0, ring: 0, energy_n: 0, energy: 0, price: 0, price_box: 0, signs: 0,
   signs_none: 0, sign_name: 0, guide: 0, guide_none: 0, line: 0, row: null, art: null,
   plate_out: [], plate_face: [], plate_edge: [],
-  dot_frame: 0, dot_face: [], dot_notch: [],
+  dot_frame: 0, dot_face: [],
   slot: [], slot_pod: [],
   tile: [], brackets: [],
   guide_name: [], guide_pic: [],
@@ -63,8 +63,9 @@ function plates_make(root) {
 function dots_make(root) {
   ui.dot_frame = rect_make(root, { x: 0, y: SCREEN_H, w: GRID_DOT + 2, h: GRID_DOT + 2 }, COL_AMBER);   // the one cell he stands in
   for (let k = 0; k < DOT_MAX; k++) {
-    ui.dot_face.push(rect_make(root, { x: 0, y: SCREEN_H, w: GRID_DOT, h: GRID_DOT }, COL_STONE));
-    ui.dot_notch.push(rect_make(root, { x: 0, y: SCREEN_H, w: 2, h: 2 }, COL_INK));
+    const dot = rect_make(root, { x: 0, y: SCREEN_H, w: GRID_DOT, h: GRID_DOT }, COL_INK);   // a hollow dot: an ink square, a 2 px rim
+    lv.obj_set_style_border_width(dot, 2, 0);
+    ui.dot_face.push(dot);
   }
 }
 
@@ -212,14 +213,11 @@ function dots_show(pr) {
     const done = (bits & DOT_EXPLORED) !== 0;
     if (here) lv.obj_set_pos(ui.dot_frame, px - 1, py - 1);
     lv.obj_set_pos(ui.dot_face[k], px, py);
-    bg_set(ui.dot_face[k], dot_colour(bits));
-    lv.obj_set_pos(ui.dot_notch[k], px + 2, done ? SCREEN_H : py + 2);
+    bg_set(ui.dot_face[k], done ? COL_MINT : COL_INK);
+    lv.obj_set_style_border_color(ui.dot_face[k], lv.color_hex(dot_colour(bits)), 0);
     k += 1;
   }
-  for (; k < DOT_MAX; k++) {
-    lv.obj_set_pos(ui.dot_face[k], 0, SCREEN_H);
-    lv.obj_set_pos(ui.dot_notch[k], 0, SCREEN_H);
-  }
+  for (; k < DOT_MAX; k++) lv.obj_set_pos(ui.dot_face[k], 0, SCREEN_H);
   put(ui.count, pr.filled + WORD_EXPLORED[0] + pr.total + WORD_EXPLORED[1], GRID_X, GRID_Y + pr.side * GRID_PITCH + 4);
   put(ui.ring, pr.ring === 1 ? WORD_RING_CARD : '', GRID_X, pr.ring === 1 ? GRID_Y + pr.side * GRID_PITCH + 26 : SCREEN_H);
 }
