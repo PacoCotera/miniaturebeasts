@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { watch_or_press, watch_press } from './main-watch.mjs';
 import { watch_open, watch_close, watch_is_open, watch_face, watch_card_close, watch_build, watch_show } from './ui/watch.mjs';
 import { screens_fixture, hud_pieces } from './ui/screens-fixture.mjs';
-import { WATCH_PIC, NOTE_RULE_Y } from './data/watch.mjs';
+import { WATCH_PIC, NOTE_RULE_Y, NOTE_CHIP_Y, NOTE_CHIP_H } from './data/watch.mjs';
 import { VIEW_W, VIEW_H, BAR_H } from './data/walk.mjs';
 import { game_new, game_set_pos, game_here, game_set_phase, game_set_cell, game_set_carry, game_set_facing } from './state/game.mjs';
 import { her_follow_put } from './state/her.mjs';
@@ -218,6 +218,11 @@ test('the note card shows her picture of the beat she was noted on, above the ru
   const feet = NOTE_RULE_Y - 6 - 292;
   const placed = log.filter((c) => c.name === 'obj_set_pos' && c.args[1] === WATCH_PIC.x && c.args[2] === feet);
   assert.equal(placed.length, 1, 'one picture stands on the card');
+  const plate = log.find((c) => c.name === 'obj_set_size' && c.args[2] === NOTE_CHIP_H);
+  const word = log.find((c) => c.name === 'label_set_text' && c.args[0] > plate.args[0]);
+  assert.ok(plate.args[0] > placed[0].args[0], 'the range chip plate is made after her picture: it stands over it');
+  assert.ok(word && word.args[0] > plate.args[0], 'the range chip word is made after its plate');
+  assert.ok(log.some((c) => c.name === 'obj_set_pos' && c.args[0] === plate.args[0] && c.args[2] === NOTE_CHIP_Y), 'the plate stands at the chip row');
   const edge = (NOTE_RULE_Y - 328 + 84 - BAR_H) * VIEW_W;   // the old slot's top edge: 84 under the card's top
   const top = view.slice(edge + 111, edge + 339);
   assert.equal(top.includes(11), false, 'no dashed clay slot where the box was');
