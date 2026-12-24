@@ -12,6 +12,7 @@ import {
 import { WORD_LAND_NAME } from './data/words.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
 import { name_timer_new, name_timer_tick } from './input/name-timer.mjs';
+import { rest_hold } from './main-rest.mjs';
 import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active } from './input/pan.mjs';
 import { game_new, game_msg_clear, game_set_gait } from './state/game.mjs';
 import { end_can_send } from './state/hold.mjs';
@@ -481,7 +482,7 @@ async function boot() {
   boot_open(lvgl, { new_world });   // the wait is up before any file is read
   const frame = platform_screen(lvgl, platform_element('screen'), SCREEN_W, SCREEN_H);
   platform_keys(platform_element('pad'), on_key, PAD_KEYS, { ms: PEEK_MS, can_hold: hold_can, on_hold: hold_set },
-    { delay: REPEAT_DELAY_MS, every: REPEAT_EVERY_MS, on_step: arrow_step, on_up: arrow_up });
+    { delay: REPEAT_DELAY_MS, every: REPEAT_EVERY_MS, on_step: arrow_step, on_up: arrow_up, rest: rest_hold(play, status, on_key) });
   platform_file_text(platform_element('open-save'), open_old);
   // the wait's pips follow the files, the tally counts up on the clock, the edge peek slides on it
   platform_frames((now) => {
