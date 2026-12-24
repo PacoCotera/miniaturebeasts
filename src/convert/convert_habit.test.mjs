@@ -130,6 +130,6 @@ test('a creature\'s visitor is carried, and the reference\'s 0 is none', () => {
     ]);
   });
   assert.deepEqual([0, 1, 2].map((t) => r.record.lc_visitor[t]), [1000565, NO_VISITOR, NO_VISITOR]);
-  assert.deepEqual([r.record.lc_visit_id[2], r.record.lc_visit_until[2]], [8, 300]);
+  assert.deepEqual([r.record.lc_visit_id[2], r.record.lc_visit_until[2]], [8, 900]);
   assert.equal(r.dropped.every((d) => d.listed === 1), true, 'nothing is dropped without a row');
 });

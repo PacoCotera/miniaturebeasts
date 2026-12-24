@@ -243,7 +243,7 @@ test('by day, at an empty last-seen spot the lead moves once toward where her pr
 test('by night the pod line rules: an empty spot does not move the lead', () => {
   const g = met_two();
   g.phase = PHASE_PLACE;
-  g.spent = 520;   // dusk
+  g.spent = 1560;   // dusk
   game_set_pos(g, 11, 10);
   her_seen_put(g.her, 40, CELL, 0, 10 * 256 + 12);
   game_cr_add(g, cr_spec({ id: 40, x: 28, y: 10, drive: 100 }));
@@ -275,7 +275,7 @@ test('"her prints lead" is the line only in her own place, by day, and not over 
   const out = status_new();
   const prints = () => { goal_fill(out, g, g.phase === PHASE_PLACE && g.cell === CELL ? lv : null); return out.goal_prints; };
   assert.equal(prints(), 1, 'in her place by day');
-  g.spent = 520;
+  g.spent = 1560;
   assert.equal(prints(), 0, 'from dusk: last seen');
   g.spent = 0;
   g.cell = CELL + 1;

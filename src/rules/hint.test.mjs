@@ -28,25 +28,25 @@ function scene(spent) {
 test('the hint is the word of the haunt she keeps at this part of day', () => {
   let s = scene(0);                          // dawn: her water, the reed
   assert.equal(hint_code(s.g, s.lv, s.i), HINT_REED);
-  s = scene(60);                             // morning: her grass, the sweep
+  s = scene(180);                            // morning: her grass, the sweep
   assert.equal(hint_code(s.g, s.lv, s.i), HINT_SWEEP);
-  s = scene(210);                            // midday: the third, the grove
+  s = scene(630);                            // midday: the third, the grove
   assert.equal(hint_code(s.g, s.lv, s.i), HINT_GROVE);
-  s = scene(360);                            // afternoon: the grass again
+  s = scene(1080);                           // afternoon: the grass again
   assert.equal(hint_code(s.g, s.lv, s.i), HINT_SWEEP);
 });
 
 test('at the dusk\'s last light at her bed the hint says her bed; before it and at night, the bed\'s own kind of site', () => {
-  let s = scene(510);
+  let s = scene(1530);
   assert.equal(hint_code(s.g, s.lv, s.i), HINT_OUTCROP);
-  s = scene(540);
+  s = scene(1620);
   assert.equal(hint_code(s.g, s.lv, s.i), HINT_BED);
-  s = scene(560);                            // night: the reference's routine part is night, not dusk2
+  s = scene(1680);                            // night: the reference's routine part is night, not dusk2
   assert.equal(hint_code(s.g, s.lv, s.i), HINT_OUTCROP);
 });
 
 test('a Loika he fed keeps her bed in the afternoon, so the hint names her bed\'s site, not her old haunt', () => {
-  const s = scene(360);
+  const s = scene(1080);
   night_fed_add(s.g.night, 8);
   assert.equal(hint_code(s.g, s.lv, s.i), HINT_OUTCROP);
 });

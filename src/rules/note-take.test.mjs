@@ -30,7 +30,7 @@ const ID = 8;
 
 // A named Loika at (5, 5) in an open place, him at (px, 5); `spent` the clock. At dusk or night she is curled at her bed and her sleep is
 // recorded as played, so she is a sleeper.
-function scene(px, spent = 100, sleeper = 0) {
+function scene(px, spent = 300, sleeper = 0) {
   const g = game_new();
   game_set_pos(g, px, 5);
   game_light_spend(g, spent);
@@ -59,7 +59,7 @@ test('a first note from near gives 1 Data, her face, the record and the whisker,
   assert.equal(night_rec(s.g.night, ID, HAB_CALM) & REC_KEPT, REC_KEPT);
   assert.equal(s.g.hold.sample_n, 1);
   assert.deepEqual(row_kinds(s.g), [BOOK_NEAR, BOOK_FIND]);
-  assert.equal(s.g.spent, 100 + COST_WAIT);
+  assert.equal(s.g.spent, 300 + COST_WAIT);
 });
 
 test('a later note gives the day\'s sighting once; the first note of the habit gave its Data', () => {
@@ -123,19 +123,19 @@ test('a kind already in the satchel does not stop a new kind: there are 8 slots 
 });
 
 test('a sleeper at dusk: mid gives her coat and no keepsake; near, the claw and the day\'s sleeper bit', () => {
-  const mid = scene(9, 520, 1);
+  const mid = scene(9, 1560, 1);
   const m = note_take(mid.g, mid.lv, null, mid.i);
   assert.equal((m >> NOTE_B_GIVES) & 7, GOT_COAT);
   assert.equal(night_noted_has(mid.g.night, ID, NOTED_SLEEPER + RANGE_MID), 1);
   assert.equal(night_rec(mid.g.night, ID, HAB_SLEEP), GOT_COAT | REC_NOTED);
-  const near = scene(6, 520, 1);
+  const near = scene(6, 1560, 1);
   const n = note_take(near.g, near.lv, null, near.i);
   assert.equal((n >> NOTE_B_ITEM) & 7, ITEM_CLAW);
   assert.equal(night_rec(near.g.night, ID, HAB_SLEEP) & REC_KEPT, REC_KEPT);
 });
 
 test('a sleeper by night gives no coat; far gives nothing and is not a sleeper note of the plain sight', () => {
-  const s = scene(9, 580, 1);
+  const s = scene(9, 1740, 1);
   const b = note_take(s.g, s.lv, null, s.i);
   assert.equal((b >> NOTE_B_GIVES) & 7, 0);
   assert.equal(night_rec(s.g.night, ID, HAB_SLEEP), REC_NOTED);
@@ -143,7 +143,7 @@ test('a sleeper by night gives no coat; far gives nothing and is not a sleeper n
 });
 
 test('a stirred sleeper\'s near note leaves no keepsake and does not use up the range', () => {
-  const s = scene(6, 580, 1);
+  const s = scene(6, 1740, 1);
   game_cr_ease_set(s.g, s.i, EASE_UP, 0);
   const b = note_take(s.g, s.lv, null, s.i);
   assert.equal(bit(b, NOTE_B_STIRRED), 1);
@@ -154,7 +154,7 @@ test('a stirred sleeper\'s near note leaves no keepsake and does not use up the 
 });
 
 test('a note during a habit\'s play marks the play\'s range and repeats are per play', () => {
-  const s = scene(6, 520, 1);
+  const s = scene(6, 1560, 1);
   game_cr_hab_start(s.g, s.i, HAB_SLEEP, 0, 2);
   assert.notEqual(note_take(s.g, s.lv, null, s.i), 0);
   assert.equal(note_take(s.g, s.lv, null, s.i), 0);

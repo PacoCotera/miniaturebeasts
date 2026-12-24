@@ -8,7 +8,7 @@ export const BAND_W = 3;                    // columns wide
 export const BAND_SPEED = 0.03;             // columns a light, away from the Probe: a crossing (10 light) moves it about as an action did
 export const BAND_CRAWL = 0.024;            // columns a light while it covers the Probe's column
 export const BAND_BEAT = 8;                 // the band's clock beats once in this many light: one flash and one strike roll a beat
-export const STORM_SHARE = 0.5;             // the share of expeditions that have a band (the first always does)
+export const STORM_SHARE = 0.17;            // the share of expeditions that have a band (the first always does); a third of 0.5 (day 1800)
 export const BAND_FROM_WEST = MAP_W / 2;    // an anchor column this far east or beyond has the band start in the west, moving east
 // a start from the west: the west edge is this many columns plus the width upwind of the anchor's column
 export const BAND_LEAD = 3;
@@ -40,7 +40,7 @@ export const FLASH_MARK = 4;                // one flash in this many marks the 
 export const FLASH_LIT = 7;                 // one in this many shows the cell on the map when it was not shown
 
 // The bank: one fog bank that drifts.
-export const BANK_SHARE = 0.45;             // the share of expeditions that have one
+export const BANK_SHARE = 0.15;             // the share of expeditions that have one; a third of 0.45
 export const BANK_X_FROM = 2.5;             // its centre x is this plus a draw below BANK_X_N
 export const BANK_X_N = 11;
 export const BANK_Y_FROM = 3.5;

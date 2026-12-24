@@ -211,8 +211,8 @@ export function light_lamp(port, light, cx, cy, game) {
 // (the start of a part) the world is drawn through BOTH parts' tables: each pixel of the view takes the outgoing or the incoming
 // picture by the page's own 4 x 4 matrix (BAYER4) at a level 0 to 16 that rises with the light spent. The matrix is read at the
 // view's own pixel, so the pattern stays on the screen when he walks. No colour is made: only the two signed tables are used.
-// The window is CROSS_SHARE hundredths of the shorter of the two parts, half before the crossing and half after (48 light on a 50 part,
-// 3 light a level); the night's lamp closes in (dusk to night) or opens (night to dawn) over the same span.
+// The window is CROSS_SHARE hundredths of the shorter of the two parts, half before the crossing and half after (144 light on a 150 part,
+// 9 light a level); the night's lamp closes in (dusk to night) or opens (night to dawn) over the same span.
 
 export const CROSS_SHARE = 96;   // of a hundred
 export const CROSS_LEVELS = 16;

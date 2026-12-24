@@ -13,6 +13,8 @@ import { game_cr_bolt } from '../state/creature-routine.mjs';
 import { night_calm_of } from '../state/night.mjs';
 import { NO_SITE, NO_VISITOR, SLOT_N, SLOT_BED, ST_IDLE } from '../data/creatures.mjs';
 import { VISITOR_ID_BASE } from '../data/night.mjs';
+import { DAY_LIGHT } from '../data/day.mjs';
+import { day_recorded, day_in_force } from '../../parity/start.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { HAB_SLEEP, CW_DRAWN, CW_BUSY, CW_ALONE, CW_OFF, CW_CAME, CALM_ARRIVE } from '../data/habit.mjs';
 
@@ -56,11 +58,13 @@ function walk_tick(play) {
   creatures_tick(play.g, play.lv, 0, step_of(0, GAIT_CREEP, { waiting: 1 }));
 }
 
-test('the window of the day is the reference\'s for 48 seeds, ids, days and routines', () => {
+test('the window of the day is the reference\'s for 48 seeds, ids, days and routines (on the day it was read off, 600 light)', () => {
+  day_recorded();
   for (const [seed, id, day, late, from, to] of REFERENCE) {
     assert.equal(calm_window(seed, id, day, doings_of(late), WINDOW), 1);
     assert.deepEqual([WINDOW.from, WINDOW.to], [from, to], `seed ${seed} id ${id} day ${day} late ${late}`);
   }
+  day_in_force();
 });
 
 test('the nearest free wary creature is drawn to her haunt for the window, and she keeps it as her visitor', () => {
@@ -126,7 +130,7 @@ test('with no wary creature in the place and none in the cells next to it the da
 test('outside her window nothing is drawn; a Loika who is hiding or gone draws no one', () => {
   const play = window_scene();
   const near = wild(play, { id: 50, sp: 2, x: 16, y: 6, bold: 40 });
-  game_light_spend(play.g, 600);
+  game_light_spend(play.g, DAY_LIGHT);
   calm_world(play.g, play.lv);
   assert.equal(play.pl.cr_visit_id[near], NO_VISITOR);
   const again = window_scene();

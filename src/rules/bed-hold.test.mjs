@@ -61,18 +61,18 @@ function scene(spent, rt_other) {
 const why_of = (game) => game.note_a[Array.from(game.note_kind.subarray(0, game.note_n)).indexOf(MSG_KEPT)];
 
 test('her bed line is shown within two tiles of her bed, and not from three', () => {
-  const s = scene(100, RT_MORNING);
+  const s = scene(300, RT_MORNING);
   assert.equal(follow_bed_here(s.game, s.lv), ID);
   game_set_pos(s.game, 8, 5);
   assert.equal(follow_bed_here(s.game, s.lv), -1);
 });
 
 test('at her bed line, rain starting does not stop the hold; elsewhere it does', () => {
-  const s = scene(100, RT_MORNING);
+  const s = scene(300, RT_MORNING);
   weather_band_set(s.game.weather, 5.5, 1, 0);
   keep_still(s.game, s.lv, null, -1);
   assert.notEqual(why_of(s.game), KEEP_WEATHER);
-  const far = scene(100, RT_MORNING);
+  const far = scene(300, RT_MORNING);
   game_set_pos(far.game, 12, 5);
   weather_band_set(far.game.weather, 5.5, 1, 0);
   keep_still(far.game, far.lv, null, -1);
@@ -80,17 +80,17 @@ test('at her bed line, rain starting does not stop the hold; elsewhere it does',
 });
 
 test('at her bed line, another Loika\'s tell does not stop the hold; elsewhere it does', () => {
-  const s = scene(515, RT_DUSK);
+  const s = scene(1545, RT_DUSK);
   keep_still(s.game, s.lv, null, -1);
   assert.notEqual(why_of(s.game), KEEP_TELL);
-  const far = scene(515, RT_DUSK);
+  const far = scene(1545, RT_DUSK);
   game_set_pos(far.game, 12, 5);
   keep_still(far.game, far.lv, null, -1);
   assert.equal(why_of(far.game), KEEP_TELL);
 });
 
 test('her bed line: Keep still comes before a new print (check_label)', () => {
-  const s = scene(100, RT_MORNING);
+  const s = scene(300, RT_MORNING);
   const front = front_new();
   front_find(s.game, s.lv, front);
   assert.equal(check_label(s.game, s.lv, front, CHECK_READ_PRINTS), CHECK_KEEP);
@@ -100,7 +100,7 @@ test('her bed line: Keep still comes before a new print (check_label)', () => {
 });
 
 test('her page: with none faced, the followed fed Loika in sight comes before the nearest', () => {
-  const s = scene(100, RT_MORNING);
+  const s = scene(300, RT_MORNING);
   game_set_pos(s.game, 8, 8);
   game_set_facing(s.game, 0);
   assert.equal(her_screen(s.game, s.lv), ID, 'the other stands nearer (9, 9), the followed fed one is hers');
@@ -124,13 +124,13 @@ function camp_scene(spent, rt_other) {
 }
 
 test('the rest at camp with her tell playing: another Loika\'s tell does not end it', () => {
-  const s = camp_scene(515, RT_DUSK);
+  const s = camp_scene(1545, RT_DUSK);
   keep_still(s.game, s.lv, null, -1);
   assert.notEqual(why_of(s.game), KEEP_TELL);
 });
 
 test('the rest at camp with her tell playing: the rain turning does not end it', () => {
-  const s = camp_scene(100, RT_MORNING);
+  const s = camp_scene(300, RT_MORNING);
   weather_band_set(s.game.weather, 5.5, 1, 0);
   keep_still(s.game, s.lv, null, -1);
   assert.notEqual(why_of(s.game), KEEP_WEATHER);

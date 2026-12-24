@@ -2,8 +2,9 @@
 // the day's events and messages carry. Plain numbers only, so each line has a C twin (#define or enum). The numbers are the reference's DAY
 // table (greybox, the owner's to tune).
 
-// The day's light: 600, counted in acts. Six parts, their lengths adding up to it.
-export const DAY_LIGHT = 600;
+// The day's light: 1800, counted in acts. Six parts, their lengths adding up to it. BED_LIGHT is the last light of the dusk a late one beds
+// down in. These lengths are read here and nowhere else: a replay recorded on the day of 600 plays on its own lengths (day_lengths_set).
+export let DAY_LIGHT = 1800;
 export const DAY_PART_N = 6;
 export const PART_DAWN = 0;
 export const PART_MORNING = 1;
@@ -11,8 +12,20 @@ export const PART_MIDDAY = 2;
 export const PART_AFTERNOON = 3;
 export const PART_DUSK = 4;
 export const PART_NIGHT = 5;
-export const PART_LEN = [50, 150, 150, 150, 50, 50];
-export const PART_FROM = [0, 50, 200, 350, 500, 550];   // the light spent when each part starts
+export const PART_LEN = [150, 450, 450, 450, 150, 150];
+export const PART_FROM = [0, 150, 600, 1050, 1500, 1650];   // the light spent when each part starts
+export let BED_LIGHT = 60;
+
+// Sets the day's lengths (only parity/start.mjs calls it: a replay is played on the day it was recorded with, and the unit tests that
+// state the day in force put it back).
+export function day_lengths_set(light, len, from, bed) {
+  DAY_LIGHT = light;
+  BED_LIGHT = bed;
+  for (let i = 0; i < DAY_PART_N; i++) {
+    PART_LEN[i] = len[i];
+    PART_FROM[i] = from[i];
+  }
+}
 
 // What an act costs. A step in a place, the Call and a take cost one; a step across the map costs ten.
 export const COST_STEP = 1;
@@ -44,7 +57,7 @@ export const NOTE_PRI_DAY = 3;       // dusk, night and the turn's lines
 export const NOTE_PRI_NEW_DAY = 4;   // "Night passed. A new day"
 export const NOTE_HOLD_PRESSES = 2;
 
-// The day strip in the top bar: a window of 64 px on a looping strip, one pixel for each three light (the reference's DB: K = 200 /
+// The day strip in the top bar: a window of 64 px on a looping strip, one pixel for each nine light (the reference's DB: K = 200 /
 // DAY_LIGHT). The strip's picture holds three loops of 200 px; the glass shows the middle one's light at its centre. Where the reference
 // lays them out in its top bar at the start of a walk: the frame's corner, the glass inside it, and the world turn's "T" and number beside
 // it. The light's pack (baked/pack/light.pack): the tables the day's parts draw the world through (256 numbers each, in the order of the
@@ -76,8 +89,10 @@ export const FACE_CUT = 300;
 export const STRIP_GLASS_W = 64;
 export const STRIP_GLASS_H = 15;
 export const STRIP_LOOP_PX = 200;
-// the reference rounds each part's edge from the exact light spent, so the strip is baked once for each of the three light a pixel covers
-export const STRIP_LIGHT_PER_PX = 3;
+// the reference rounds each part's edge from the exact light spent, so the strip is baked once for each third of a pixel (three light)
+export const STRIP_LIGHT_PER_PX = 9;
+export const STRIP_VARIANTS = 3;
+export const STRIP_LIGHT_PER_VARIANT = 3;
 export const STRIP_FRAME_X = 320;
 export const STRIP_FRAME_Y = 5;
 export const STRIP_GLASS_X = 321;

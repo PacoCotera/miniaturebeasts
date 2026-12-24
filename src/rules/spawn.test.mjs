@@ -138,7 +138,7 @@ test('a Loika he fed comes into her place in the afternoon already at her bed', 
   const level = level_of_place();
   const stood = (fed) => {
     const game = game_with(level, [LOIKA]);
-    game_light_spend(game, 360);   // the afternoon
+    game_light_spend(game, 1080);   // the afternoon
     if (fed) night_fed_add(game.night, 40);
     spawn_enter(game, level);
     const place = game_here(game);
