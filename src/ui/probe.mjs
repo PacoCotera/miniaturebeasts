@@ -6,16 +6,16 @@
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT } from '../data/codes.mjs';
-import { REACH_MAX } from '../data/expedition.mjs';
 import { POD_MAX } from '../data/hold.mjs';
 import { WORD_CLOSE } from '../data/end-words.mjs';
 import {
-  GRID_X, GRID_Y, GRID_DOT, GRID_PITCH, DOT_HERE, DOT_EXPLORED, DOT_SHOWN, PLATE_X, PLATE_STEP, PLATE_Y, PLATE_W, PLATE_H, SLOT_X,
-  SLOT_STEP, SLOT_Y, ENERGY_X, ENERGY_Y, ENERGY_N_X, ENERGY_N_Y,
+  GRID_X, GRID_Y, GRID_DOT, GRID_PITCH, DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, DOT_MAX, PLATE_X, PLATE_STEP, PLATE_Y, PLATE_W,
+  PLATE_H, SLOT_X, SLOT_STEP, SLOT_Y, ENERGY_X, ENERGY_Y, ENERGY_N_X, ENERGY_N_Y,
   TILE_X0, TILE_Y0, TILE_PITCH, TILE_COLS, TILE_SHOWN, TILE_SIZE, PRICE_TIER2_ENERGY, PRICE_TIER2_DATA, GUIDE_SHOWN, GUIDE_STEP,
   GUIDE_PIC_DX, GUIDE_PIC_DY,
   PROBE_BAR_RIGHT, GROUND_TILE, PRICE_X, PRICE_Y, PRICE_W, PRICE_H,
 } from '../data/probe.mjs';
+import { WORD_RING_CARD } from '../data/partner-words.mjs';
 import { TILE_NAME, TILE_SHORT } from '../data/probe-tiles.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import {
@@ -38,10 +38,10 @@ const GUIDE_Y = 420;
 
 const state = { open: 0, focus: 0 };
 const ui = {
-  root: 0, title: 0, tier: 0, shield: 0, reach: 0, hold: 0, count: 0, energy_n: 0, energy: 0, price: 0, price_box: 0, signs: 0,
+  root: 0, title: 0, tier: 0, shield: 0, reach: 0, hold: 0, count: 0, ring: 0, energy_n: 0, energy: 0, price: 0, price_box: 0, signs: 0,
   signs_none: 0, sign_name: 0, guide: 0, guide_none: 0, line: 0, row: null, art: null,
   plate_out: [], plate_face: [], plate_edge: [],
-  dot_frame: [], dot_face: [], dot_notch: [],
+  dot_frame: 0, dot_face: [],
   slot: [], slot_pod: [],
   tile: [], brackets: [],
   guide_name: [], guide_pic: [],
@@ -61,10 +61,11 @@ function plates_make(root) {
 }
 
 function dots_make(root) {
-  for (let k = 0; k < REACH_MAX; k++) {
-    ui.dot_frame.push(rect_make(root, { x: 0, y: SCREEN_H, w: GRID_DOT + 2, h: GRID_DOT + 2 }, COL_AMBER));
-    ui.dot_face.push(rect_make(root, { x: 0, y: SCREEN_H, w: GRID_DOT, h: GRID_DOT }, COL_STONE));
-    ui.dot_notch.push(rect_make(root, { x: 0, y: SCREEN_H, w: 2, h: 2 }, COL_INK));
+  ui.dot_frame = rect_make(root, { x: 0, y: SCREEN_H, w: GRID_DOT + 2, h: GRID_DOT + 2 }, COL_AMBER);   // the one cell he stands in
+  for (let k = 0; k < DOT_MAX; k++) {
+    const dot = rect_make(root, { x: 0, y: SCREEN_H, w: GRID_DOT, h: GRID_DOT }, COL_INK);   // a hollow dot: an ink square, a 2 px rim
+    lv.obj_set_style_border_width(dot, 2, 0);
+    ui.dot_face.push(dot);
   }
 }
 
@@ -95,6 +96,7 @@ export function probe_build(art) {
   plates_make(root);
   dots_make(root);
   ui.count = type_label_make(root, COL_FOG, TYPE_NORMAL);
+  ui.ring = type_label_make(root, COL_AMBER, TYPE_NORMAL);   // the partner's card under the count
   hold_make(root, art);
   signs_make(root, art);
   ui.line = bar_make(root, BAR_H + VIEW_H, LINE_H);
@@ -191,29 +193,33 @@ function plates_show(pr) {
   }
 }
 
-// The reach grid: a dot for each cell the Probe reaches, framed where he stands, mint where explored, a hollow stone square else;
-// the count of explored under it.
+// A dot's face: mint where explored, gold in the partner's outer ring, else a stone square.
+function dot_colour(bits) {
+  if ((bits & DOT_EXPLORED) !== 0) return COL_MINT;
+  return (bits & DOT_RING) !== 0 ? COL_AMBER : COL_STONE;
+}
+
+// The reach grid: a dot for each cell the Probe reaches, framed where he stands, mint where explored, a hollow stone square else
+// (gold in the partner's outer ring); the count of explored under it.
 function dots_show(pr) {
   let k = 0;
-  for (let cell = 0; cell < pr.side * pr.side && k < REACH_MAX; cell++) {
+  lv.obj_set_pos(ui.dot_frame, 0, SCREEN_H);
+  for (let cell = 0; cell < pr.side * pr.side && k < DOT_MAX; cell++) {
     const bits = pr.dot[cell];
     if ((bits & DOT_SHOWN) === 0) continue;
     const px = GRID_X + (cell % pr.side) * GRID_PITCH;
     const py = GRID_Y + ((cell / pr.side) | 0) * GRID_PITCH;
     const here = (bits & DOT_HERE) !== 0;
     const done = (bits & DOT_EXPLORED) !== 0;
-    lv.obj_set_pos(ui.dot_frame[k], here ? px - 1 : 0, here ? py - 1 : SCREEN_H);
+    if (here) lv.obj_set_pos(ui.dot_frame, px - 1, py - 1);
     lv.obj_set_pos(ui.dot_face[k], px, py);
-    bg_set(ui.dot_face[k], done ? COL_MINT : COL_STONE);
-    lv.obj_set_pos(ui.dot_notch[k], px + 2, done ? SCREEN_H : py + 2);
+    bg_set(ui.dot_face[k], done ? COL_MINT : COL_INK);
+    lv.obj_set_style_border_color(ui.dot_face[k], lv.color_hex(dot_colour(bits)), 0);
     k += 1;
   }
-  for (; k < REACH_MAX; k++) {
-    lv.obj_set_pos(ui.dot_frame[k], 0, SCREEN_H);
-    lv.obj_set_pos(ui.dot_face[k], 0, SCREEN_H);
-    lv.obj_set_pos(ui.dot_notch[k], 0, SCREEN_H);
-  }
+  for (; k < DOT_MAX; k++) lv.obj_set_pos(ui.dot_face[k], 0, SCREEN_H);
   put(ui.count, pr.filled + WORD_EXPLORED[0] + pr.total + WORD_EXPLORED[1], GRID_X, GRID_Y + pr.side * GRID_PITCH + 4);
+  put(ui.ring, pr.ring === 1 ? WORD_RING_CARD : '', GRID_X, pr.ring === 1 ? GRID_Y + pr.side * GRID_PITCH + 26 : SCREEN_H);
 }
 
 // The hold's places: a free one is the dashed slot, a pod in it is its shell's picture; the Energy held beside them.
