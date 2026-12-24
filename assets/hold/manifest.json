@@ -1,5 +1,5 @@
 { "format": 1, "pack": "hold", "sources": [
-{"name":"hold/slab","file":"slab.png","sha256":"806bf9a38169d89911c5284ac6a1a2d7adbecd392d1975b2b041a0555b85013a","origin":"game","path":"prototypes/exploration/art/props/prop-slab.png","made":"painted","desk":"art","sign":"5dc7a6493d","licence":"ours"},
+{"name":"hold/slab","file":"slab.png","sha256":"047876617d7d47fcfb6394c6f24d4e7615f78d867c72784276862752864dfc41","origin":"art-desk","path":"art-jobs/2026-12-23-slab-1/slab.png","made":"pixel","desk":"art","sign":"4013b67d97","licence":"ours"},
 {"name":"hold/pod_lime_12px","file":"pod_lime_12px.png","sha256":"77eac5f4e4c2926080093acfcc1478610239042ec6313dff9b53dbb2212345bf","origin":"game","path":"prototypes/exploration/art/props/pod-walk-lime.png","made":"painted","desk":"art","sign":"de7edb5a63","licence":"ours"},
 {"name":"hold/pod_ice_12px","file":"pod_ice_12px.png","sha256":"0a4648af65bb2fd825605678895c1ef1bf1c8ff19dd289a3c778bd3c3093b2b7","origin":"game","path":"prototypes/exploration/art/props/pod-walk-ice.png","made":"painted","desk":"art","sign":"42a2cf5fb4","licence":"ours"},
 {"name":"hold/pod_sand_12px","file":"pod_sand_12px.png","sha256":"e14217851d2010d90720608bccf873a39821028983a263bf9f29a4cb6fc9b4dc","origin":"game","path":"prototypes/exploration/art/props/pod-walk-sand.png","made":"painted","desk":"art","sign":"4310b5af7b","licence":"ours"},
@@ -13,7 +13,7 @@
 {"name":"hold/icon_log","file":"icon_log.png","sha256":"71b77d6610820181a0ffe30279d932c8a82d3c9b375c444732b04cc67b9906a8","origin":"rewrite","path":"baked/hold-art.json","made":"taken from the reference's drawing","by":"parity/bake-hold-art.mjs at 73ba7e7abf6a (baked/hold-art.json): the numbers of the reference's menuIcon, each the colour of the first 48 of the walk palette; 0 is clear","desk":"art","sign":"pending","licence":"ours"}
 ],
 "entries": [
-{"entry":0,"name":"hold/slab","kind":"picture","w":32,"h":32,"dx":0,"dy":-2,"from":"hold/slab","colours":"nearest"},
+{"entry":0,"name":"hold/slab","kind":"picture","w":32,"h":32,"dx":8,"dy":16,"from":"hold/slab","colours":"nearest"},
 {"entry":1,"name":"hold/pod_lime_12px","kind":"picture","w":12,"h":14,"dx":2,"dy":6,"from":"hold/pod_lime_12px","colours":"nearest"},
 {"entry":2,"name":"hold/pod_lime_24px","kind":"picture","w":24,"h":28,"dx":4,"dy":12,"from":"hold/pod_lime_12px","colours":"nearest","scale":2},
 {"entry":3,"name":"hold/pod_ice_12px","kind":"picture","w":12,"h":14,"dx":2,"dy":6,"from":"hold/pod_ice_12px","colours":"nearest"},

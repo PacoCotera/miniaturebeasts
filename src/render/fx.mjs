@@ -16,7 +16,7 @@ import {
   glow_note, glowing_of, sniff_since, MOTION_BOB, MOTION_SHAKE, walk_frame, foot_row,
 } from './wild-motion.mjs';
 import { wild_beats, wild_jiggle } from './wild-beat.mjs';
-import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST } from '../data/codes.mjs';
+import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST, EV_PUSHED } from '../data/codes.mjs';
 import { MAT_COUNT } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
@@ -28,6 +28,7 @@ import { foot_at, slide_ms, slide_step, walk_from } from './foot-walk.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { pawn_slide_new } from './pawnslide.mjs';
+import { slab_slide_new, slab_slide_start, slab_sliding } from './slabslide.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 import { way_pull } from './dig.mjs';
 
@@ -68,6 +69,7 @@ export function fx_new() {
     beat_pic: new Int8Array(CR_MAX).fill(-1), beat_dx: new Int16Array(CR_MAX), beat_dy: new Int16Array(CR_MAX),
     beat_step: new Int8Array(CR_MAX).fill(-1), beat_face: new Int8Array(CR_MAX), beat_dip: new Uint8Array(CR_MAX),
     pl: pawn_slide_new(),   // the pawn's slide (render/pawnslide.mjs)
+    glide: slab_slide_new(),   // the pushed slab's glide (render/slabslide.mjs)
     // the veil before the press (fx_snapshot)
     snap: new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M)), snap_slot: -1,
   };
@@ -171,6 +173,7 @@ function event_fx(fx, game, lv, event, clock) {
   pos_of(EVENT_AT[kind], game, lv, first, second);
   if (pos.ok === 0) return;
   if (clock.motion === 1) motion_fx(fx, game, flags, clock);
+  if (kind === EV_PUSHED && clock.motion === 1) slab_slide_start(fx.glide, first, pos, game.facing, clock.now);
   if (flags & FXF_RING_HEARD) fx.ring_heard_at = clock.now;
   if (flags & FXF_GLINT) glint_add(fx, pos.x, pos.y, clock.now);
   if (flags & FXF_FLOAT) float_event(fx, kind, first, second, clock.now);
@@ -319,7 +322,7 @@ export function fx_mapflash(fx, cell, now) {
 
 // Whether anything shown is still moving (the page redraws each frame while it is).
 export function fx_live(fx, now) {
-  if (fx.burst_n + fx.float_n + fx.glint_n + fx.pstrike_n > 0) return 1;
+  if (fx.burst_n + fx.float_n + fx.glint_n + fx.pstrike_n > 0 || slab_sliding(fx.glide, fx.glide.slot, now) === 1) return 1;
   if (Math.max(fx.pulse_at, fx.bump_at, fx.plate_at, fx.flash_at, fx.ring_heard_at) >= 0) return 1;
   for (let k = 0; k < MAT_COUNT; k++) if (fx.pop_at[k] >= 0 && now - fx.pop_at[k] < POP_MS) return 1;
   return 0;

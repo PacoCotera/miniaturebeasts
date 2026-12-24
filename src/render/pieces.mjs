@@ -146,7 +146,7 @@ export function wickle_clump_draw(port, sc, pose, lean) {
 
 // A ground shadow picture (with its `blend` tables) laid with its top left at (x, y) of the world: each pixel's strength (1 or 2) picks the
 // blend table (the pack holds the day's pair and the night's pair, `lut` null picks the day's).
-function shadow_lay(port, shadow, x, y, lut) {
+export function shadow_lay(port, shadow, x, y, lut) {
   const set = lut === null ? 0 : 2;
   const left = x - port.x, top = y - port.y;
   for (let j = 0; j < shadow.height; j++) {
