@@ -5,6 +5,7 @@
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND } from '../data/species.mjs';
+import { ROW_TRUNDLE, habit_row } from '../data/habit.mjs';
 import { night_is_named } from '../state/night.mjs';
 import { sight_reaches } from './sight.mjs';
 import { seen_is_seen } from './seen.mjs';
@@ -105,12 +106,12 @@ export function tag_screen(game, lv, her, corners = -1) {
   return her >= 0 ? her : nearest_her(game, here, lv, tagged);
 }
 
-// Does the label's creature `id` play a habit or sleep in view (check-her.mjs her_playing)? She stays where she is, so her label is placed
-// like the faced one's, wherever a side is free.
+// Does the label's creature `id` play a habit or sleep in view (check-her.mjs her_playing) and stay where she is? Her label is then placed
+// like the faced one's, wherever a side is free. Not one who walks while her habit plays (the Untuva's trundle): her name slides with her.
 export function tag_is_playing(game, lv, id) {
   if (id < 0 || game.phase !== PHASE_PLACE || game.slot < 0) return 0;
-  const i = her_playing(game, lv);
-  return i >= 0 && game.place[game.slot].cr_id[i] === id ? 1 : 0;
+  const i = her_playing(game, lv), here = game.place[game.slot];
+  return i >= 0 && here.cr_id[i] === id && habit_row(here.cr_sp[i], here.cr_hab[i]) !== ROW_TRUNDLE ? 1 : 0;
 }
 
 // Is the label's creature `id` the one he faces (named, not hiding, on the tile in front of him and in sight)?

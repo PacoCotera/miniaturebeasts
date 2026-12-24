@@ -2,7 +2,7 @@
 // (msg_a; msg_b is the habit). Joined to their codes by ui/line-table.mjs.
 // Pure: strings in, strings out.
 import {
-  WORD_TELL, WORD_TELL_NAMED, WORD_BEAT, WORD_LOST, WORD_NAME, WORD_SHAPE, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN,
+  WORD_TELL, WORD_TELL_NAMED, WORD_TELL_LEAD, WORD_BEAT, WORD_LOST, WORD_NAME, WORD_SHAPE, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN,
   WORD_TELL_KEEP, WORD_PLACE_SAID, WORD_NOTE_SAMPLE_OWN,
   WORD_WANT_SLEEP, WORD_NOTE_ASLEEP, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_NOTE_FIRST,
   WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM,
@@ -14,7 +14,8 @@ import {
 } from '../data/habit.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_EASE_SAY } from '../data/ease-words.mjs';
-import { EASE_SAY_STIRRED } from '../data/ease.mjs';
+import { EASE_SAY_STIRRED, EASE_SAY_CALMED_FIRST } from '../data/ease.mjs';
+import { WORD_CALM_KEEPS } from '../data/partner-words.mjs';
 import { LOG_NOTE_OF_HAB, LOG_NOTE_MID, LOG_NOTE_GAVE } from '../data/log.mjs';
 import { WORD_LOG_NOTE, WORD_LOG_NEAR, WORD_LOG_FIND, WORD_LOG_ITEM } from '../data/log-words.mjs';
 
@@ -36,7 +37,8 @@ export function habit_tell_line(st) {
   const who = (st.msg_a >> 3) - 1;
   // said once, with the tell, while there is still something to learn and she is in the picture (out of it the top line leads)
   const keep = missing !== 0 && st.tell_away !== 1 ? WORD_CARD_JOIN + WORD_TELL_KEEP : '';
-  const tell = who >= 0 && st.names[who] !== 0 ? loika_name(st.names, who) + WORD_TELL_NAMED[st.msg_b] : WORD_TELL[st.msg_b];
+  const named = who >= 0 && st.names[who] !== 0;
+  const tell = named ? WORD_TELL_LEAD[st.msg_b] + loika_name(st.names, who) + WORD_TELL_NAMED[st.msg_b] : WORD_TELL[st.msg_b];
   return tell + WORD_CARD_JOIN + habit_card(missing, st.msg_b) + keep;
 }
 
@@ -53,8 +55,9 @@ export function habit_lost_line() {
 // EASE_SAY_ code). The sleeper's line says no name.
 export function ease_say_line(st) {
   const row = WORD_EASE_SAY[st.msg_b];
-  if (st.msg_b === EASE_SAY_STIRRED || st.names[st.msg_a] === 0) return row[1];
-  return loika_name(st.names, st.msg_a) + row[0];
+  if (st.msg_b === EASE_SAY_STIRRED) return row[1];
+  const line = st.names[st.msg_a] === 0 ? row[1] : loika_name(st.names, st.msg_a) + row[0];
+  return st.msg_b === EASE_SAY_CALMED_FIRST ? line + ' ' + st.pt_name + WORD_CALM_KEEPS : line;
 }
 
 // What a note says it gave: the word of the one thing given (the reference's roomWord: for the sleep habit where she goes is the card's

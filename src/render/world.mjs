@@ -14,7 +14,7 @@ import {
   CREATURE_SORT, CREATURE_SIZE, FAM_REEDS,
   CREATURE_IDLE_FRAMES, creature_row_get, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_HOP, CR_MAX,
 } from '../data/creatures.mjs';
-import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
+import { SPRITE_NO_CROWN, SPRITE_FLAG_STAND } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
 import { wild_marks_draw } from './wild-marks.mjs';
 import { holes_draw } from './holes.mjs';
@@ -40,13 +40,15 @@ import { CASSETTE_MAX } from '../data/cassette.mjs';
 import { reeds_place, reed_sort_over, reed_touches, head_sort, picture_on } from './reeds-clear.mjs';
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
-import { partner_drawn, partner_in_pack, partner_pose, partner_frame, partner_turned, POSE_IDLE } from './partner.mjs';
+import { partner_drawn, partner_in_pack, partner_pose, partner_frame, partner_lift, partner_turned, POSE_IDLE } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 import { tdig_grit_of, gaps_add, gap_draw } from './tuikis-dig.mjs';
+import { pools_find, pool_draw, pool_rim } from './pool.mjs';
 import { GAP_MAX } from '../data/dig-spot.mjs';
 import { pose_or, curl_art, drink_lean, ghost_draw, sunk_height } from './creaturepose.mjs';
 
+// A sprite of the tile set, its anchor on `at`, through `ink` = { lut, cut, light } (blit.mjs canvas_new; each may be null).
 function set_sprite_blit(port, set, kind, at, ink) {
   const spr = spr_of(set, kind);
   const canvas = canvas_new(port.pixels, VIEW_W, ink.lut, ink.cut, ink.light);
@@ -141,9 +143,9 @@ function partner_draw(port, art, sc) {
   const frame = partner_frame(pose, art, idle, sc);
   const at = { x: (place.pt_x + APRON) * TILE, y: (place.pt_y + APRON) * TILE };
   const flip = partner_turned(pose, sc.game.x, place.pt_x);
-  const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX;
-  port_blit(port, shown, at.y + PAWN_DY, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), creature_lut(art, sc.light, kind));
-  ember_blit(port, shown, at.y + PAWN_DY, ember_partner(art, sc.light, kind, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip)));
+  const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX, top = at.y + PAWN_DY - partner_lift(pose, sc);
+  port_blit(port, shown, top, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), creature_lut(art, sc.light, kind));
+  ember_blit(port, shown, top, ember_partner(art, sc.light, kind, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip)));
 }
 
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a
@@ -166,7 +168,11 @@ function extra_add(sort, slot) {
 // The gap rock of the list's offset `code`, through the land's light at her spot (render/tuikis-dig.mjs).
 function gap_rock_draw(port, art, sc, code) {
   const k = code >> 1;
-  gap_draw(port, art, sc.lv, code, lit(sc, port, sc.lv.dgap_x[k] + APRON, sc.lv.dgap_y[k] + APRON, sc.light.ground));
+  const look = {
+    lut: lit(sc, port, sc.lv.dgap_x[k] + APRON, sc.lv.dgap_y[k] + APRON, sc.light.ground),
+    rim: pool_rim((sc.lv.dgap_x[k] + APRON) * TILE + (TILE >> 1), (sc.lv.dgap_y[k] + APRON + 1) * TILE),   // in her pool, once more
+  };
+  gap_draw(port, art, sc.lv, code, look);
 }
 
 // What stands below the cassettes in the extra list: her partner, or a gap rock (codes from GAP_SLOT down).
@@ -370,6 +376,8 @@ function prop_draw(port, world, set, sc, k) {
   if (!prop_shown(sc, tree, tx, ty)) return;
   const base = tree ? sc.light.trunk : sc.light.prop;
   const ink = clump_ink(sc, port, world.prop_kind[k], lit(sc, port, tx, ty, base));
+  const rim = (set.sprite_flag[world.prop_kind[k]] & SPRITE_FLAG_STAND) !== 0 ? pool_rim(world.prop_x[k], world.prop_y[k]) : null;
+  if (rim !== null) ink.light = (x, y, colour) => rim[ink.lut === null ? colour : ink.lut[colour]];   // a low stone in her pool, once more
   if (tree) ink.lamp = sc.light;
   set_sprite_blit(port, set, world.prop_kind[k], { x: world.prop_x[k], y: world.prop_y[k] }, ink);
 }
@@ -471,6 +479,8 @@ export function world_draw(port, world, set, art, sc) {
   light_lamp(port, light, cut.cx, cut.cy, sc.game);
   ring_draw(port, sc, cut.cx, cut.cy);
   marks_draw(port, art, sc, world, set);
+  pools_find(sc, creature_seen);
+  pool_draw(port);
   sprites_draw(port, world, set, art, sc);
   paws_draw(port, sc, world, set, 1);
   crowns_draw(port, world, set, sc);

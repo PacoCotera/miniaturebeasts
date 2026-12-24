@@ -7,6 +7,7 @@ import * as N from "./nursery.mjs";
 import { frameOf } from "./genome.mjs";
 import { END } from "./new-to-you.mjs";
 import { squareOf } from "./trait-crops.mjs";
+import { wordText } from "./look-words.mjs";
 
 // The stretch of a scale's bar the Companion saw: the first or the last END of it, roughly.
 export const seenRange = (end) => (end === 0 ? [0, END] : [1 - END, 1]);
@@ -23,7 +24,7 @@ function setOf(species, word) {
   const looks = (traitOf(species, word.trait)?.looks ?? []).map(String);
   return { name: nameOf(species, word), trait: word.trait, looks, word: word.word };
 }
-const freshOf = (species, word) => (word ? N.lookName(word.kind === "scale", word.word, nameOf(species, word)) : null);
+const freshOf = (species, word) => (word ? wordText(species, word) : null);
 
 // A pod's row says at most two words. A scale word is drawn as its bar; a set word as its cards when the kind has signed cards for it;
 // a word the pictures cannot draw (a second of a kind, a set with no cards) is said in `rest`.
@@ -32,8 +33,8 @@ export function cardOf(st, pod) {
   if (!row) return null;
   const scale = row.words.find((word) => word.kind === "scale");
   const set = row.words.find((word) => word.kind === "set" && squareOf(row.species, word.trait, word.word));
-  const rest = row.words.filter((word) => word !== scale && word !== set).map((word) => word.word);
-  const fresh = freshOf(row.species, row.words.find((word) => word.isNew));
+  const rest = row.words.filter((word) => word !== scale && word !== set).map((word) => wordText(row.species, word)).filter(Boolean);
+  const fresh = row.words.filter((word) => word.isNew).map((word) => freshOf(row.species, word)).find(Boolean) ?? null;
   return { row, scale: scaleOf(row.species, scale), set: setOf(row.species, set), rest, fresh };
 }
 

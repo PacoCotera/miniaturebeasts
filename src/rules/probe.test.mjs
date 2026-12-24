@@ -3,13 +3,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { probe_new, probe_fill } from './probe.mjs';
-import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN } from '../data/probe.mjs';
+import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING } from '../data/probe.mjs';
 import { TILE_FLAG, TILE_STORM, TILE_FRUIT } from '../data/probe-tiles.mjs';
 import { ONCE_MET, ONCE_FRUIT, ONCE_TEACH_EATS } from '../data/once.mjs';
 import { once_spend } from '../state/once.mjs';
 import { MAP_W, REACH_MAX, PHASE_MAP } from '../data/expedition.mjs';
 import { MAT_E } from '../data/hold.mjs';
 import { game_new, game_set_out } from '../state/game.mjs';
+import { SP_TULIKO, SP_LOIKA } from '../data/species.mjs';
+import { ring_range } from '../state/ring.mjs';
 
 const START = 5 * MAP_W + 5;
 
@@ -41,7 +43,7 @@ test('on the map the cell he stands on is framed and a cell he walked a place in
   g.place[START].walked = 1;
   g.been[START + 1] = 1;   // been there, no place walked: not explored
   const out = probe_new();
-  probe_fill(out, g, realm_made());
+  probe_fill(out, g, realm_ring());
   assert.equal(out.ex, 1);
   assert.equal(out.total, 25);
   assert.equal(out.filled, 1);
@@ -85,14 +87,53 @@ test('a flag that opens no tile adds none', () => {
   assert.deepEqual(signs_of(g), [TILE_FLAG]);
 });
 
-test('a start the realm does not list leaves the grid empty', () => {
+test('under way the first Probe\'s square shows every place that can be stood in, whether or not the baked reach lists it', () => {
   const g = game_new();
   g.phase = PHASE_MAP;
-  g.start_cell = 0;
+  game_set_out(g, START, 2);
+  g.cell = START + MAP_W;   // just south of the flag: the baked list leaves it out
+  const r = realm_ring();
+  r.reach_n[0] = 1;
+  r.pass[START + MAP_W + 1] = 0;
   const out = probe_new();
-  probe_fill(out, g, realm_made());
-  assert.equal(out.total, 0);
-  assert.equal(out.filled, 0);
+  probe_fill(out, g, r);
+  assert.equal(out.total, 24);
+  assert.equal(out.dot[3 * 5 + 2], DOT_SHOWN | DOT_HERE);
+  assert.equal(out.dot[3 * 5 + 3], 0);
+});
+
+test('a start the realm does not offer still has its square (an outpost, or where the last expedition ended)', () => {
+  const g = game_new();
+  g.phase = PHASE_MAP;
+  game_set_out(g, START + 1, 2);
+  g.cell = START + 1;
+  const out = probe_new();
+  probe_fill(out, g, realm_ring());
+  assert.equal(out.side, 5);
+  assert.equal(out.total, 25);
+  assert.equal(out.dot[2 * 5 + 2], DOT_SHOWN | DOT_HERE);
+});
+
+test('no dot on water or an island, and none behind them; the start place keeps its dot', () => {
+  const g = game_new();
+  g.phase = PHASE_MAP;
+  game_set_out(g, START, 2);
+  g.cell = START;
+  const r = realm_ring();
+  for (let j = -2; j <= 2; j++) {
+    r.water[START + j * MAP_W + 1] = 1;   // a stream right across the square, east of him
+    r.pass[START + j * MAP_W + 1] = 0;
+    r.island[START + j * MAP_W - 1] = 1;   // and a ridge of islands on his west
+  }
+  const out = probe_new();
+  probe_fill(out, g, r);
+  assert.equal(out.dot[2 * 5 + 2], DOT_SHOWN | DOT_HERE);
+  assert.equal(out.dot[2 * 5 + 1], 0);   // the island
+  assert.equal(out.dot[2 * 5 + 0], 0);   // behind the islands
+  assert.equal(out.dot[2 * 5 + 3], 0);   // the water
+  assert.equal(out.dot[2 * 5 + 4], 0);   // across the water
+  assert.equal(out.dot[1 * 5 + 2], DOT_SHOWN);
+  assert.equal(out.total, 5);   // the column he stands in
 });
 
 test('the hold\'s pods and the Energy are the game\'s', () => {
@@ -102,4 +143,102 @@ test('the hold\'s pods and the Energy are the game\'s', () => {
   probe_fill(out, g, realm_made());
   assert.equal(out.energy, 7);
   assert.equal(out.pod_n, g.hold.pod_n);
+});
+
+// The partner's ring (state/ring.mjs): a grown Tuliko along makes the square one place wider, its outer ring gold.
+function with_tuliko(g) {
+  g.dock.mibi_sp[0] = SP_TULIKO;
+  g.partner = 0;
+}
+
+function realm_ring() {
+  const r = realm_made();
+  r.pass = new Uint8Array(MAP_W * 20).fill(1);
+  r.island = new Uint8Array(MAP_W * 20);
+  r.water = new Uint8Array(MAP_W * 20);
+  return r;
+}
+
+test('with a Tuliko along the square is 7 wide and its outer ring is gold; without her it is 5', () => {
+  const g = game_new();
+  const out = probe_new();
+  with_tuliko(g);
+  probe_fill(out, g, realm_ring());
+  assert.equal(out.side, 7);
+  assert.equal(out.total, 49);
+  assert.equal(out.dot[0], DOT_SHOWN | DOT_RING);
+  assert.equal(out.dot[3 * 7 + 3], DOT_SHOWN);
+  assert.equal(out.dot[1 * 7 + 1], DOT_SHOWN);
+  g.partner = -1;
+  probe_fill(out, g, realm_ring());
+  assert.equal(out.side, 5);
+  assert.equal(out.total, 25);
+});
+
+test('a Loika along gives no ring', () => {
+  const g = game_new();
+  g.dock.mibi_sp[0] = SP_LOIKA;
+  g.partner = 0;
+  assert.equal(ring_range(g, 1), 2);
+  with_tuliko(g);
+  assert.equal(ring_range(g, 1), 3);
+  assert.equal(ring_range(g, 2), 5);
+});
+
+test('the second Probe\'s page draws its grid: 9 across alone, 11 with her and the outer ring gold', () => {
+  const g = game_new();
+  const out = probe_new();
+  g.dock.tier = 2;
+  probe_fill(out, g, realm_made());
+  assert.equal(out.side, 9);
+  assert.equal(out.total, 81);
+  assert.equal(out.dot[0], DOT_SHOWN);
+  with_tuliko(g);
+  probe_fill(out, g, realm_made());
+  assert.equal(out.side, 11);
+  assert.equal(out.total, 121);
+  assert.equal(out.dot[0], DOT_SHOWN | DOT_RING);
+  assert.equal(out.dot[5 * 11 + 5], DOT_SHOWN);
+});
+
+test('under way with the ring the ring cells show, at the map\'s edge only those that are land, whether or not she stays', () => {
+  const g = game_new();
+  g.phase = PHASE_MAP;
+  with_tuliko(g);
+  game_set_out(g, START, ring_range(g, 1));
+  g.partner = -1;   // she is told to stay or has gone: the range he set out with stands
+  g.cell = START;
+  const r = realm_ring();
+  r.pass[(START - 3 * MAP_W - 3)] = 0;   // a corner of the ring is not land
+  const out = probe_new();
+  probe_fill(out, g, r);
+  assert.equal(out.side, 7);
+  assert.equal(out.total, 48);
+  assert.equal(out.dot[0], 0);
+  assert.equal(out.dot[6], DOT_SHOWN | DOT_RING);
+  assert.equal(out.dot[3 * 7 + 3], DOT_SHOWN | DOT_HERE);
+});
+
+test('under way with the second Probe the grid has no hole: every place past the first square shows, he too, gold only on her rim', () => {
+  const g = game_new();
+  g.phase = PHASE_MAP;
+  g.dock.tier = 2;
+  game_set_out(g, START, ring_range(g, 2));
+  g.cell = START + 3;   // three places east of the flag: past the first Probe's square
+  const out = probe_new();
+  probe_fill(out, g, realm_ring());
+  assert.equal(out.side, 9);
+  assert.equal(out.dot[4 * 9 + 7], DOT_SHOWN | DOT_HERE);
+  assert.equal(out.dot[0], DOT_SHOWN);
+  const h = game_new();
+  h.phase = PHASE_MAP;
+  h.dock.tier = 2;
+  with_tuliko(h);
+  game_set_out(h, START, ring_range(h, 2));
+  h.cell = START + 3;
+  probe_fill(out, h, realm_ring());
+  assert.equal(out.side, 11);
+  assert.equal(out.dot[0], DOT_SHOWN | DOT_RING);
+  assert.equal(out.dot[1 * 11 + 1], DOT_SHOWN);
+  assert.equal(out.dot[5 * 11 + 8], DOT_SHOWN | DOT_HERE);
 });

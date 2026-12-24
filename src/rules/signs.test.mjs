@@ -9,7 +9,7 @@ import { game_new, game_note_add, game_msg_clear } from '../state/game.mjs';
 import { once_has } from '../state/once.mjs';
 import {
   MSG_NONE, MSG_SIGN_WARN, MSG_SIGN_FOG, MSG_SIGN_SHELTER, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_GLOW_FOG, MSG_SIGN_GLOW_DARK,
-  MSG_DUSK, MSG_CALL_FRUIT, MSG_TOOK_FRUIT,
+  MSG_SIGN_RING_MORE, MSG_DUSK, MSG_CALL_FRUIT, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
 import { SIGN_PRI_HAZARD, SIGN_PRI_NOTICE, sign_piece } from '../data/signs.mjs';
@@ -17,7 +17,7 @@ import { HUD_SIGN_FIRST } from '../data/hud.mjs';
 import { ONCE_MET } from '../data/once.mjs';
 import { TILE_WARNED, TILE_FOGBANK, TILE_SHELTER, TILE_RING } from '../data/probe-tiles.mjs';
 import { MSG_TEXT, MSG_COMPOSE } from '../ui/line-table.mjs';
-import { ONCE_GLOW_FOG, ONCE_GLOW_DARK } from '../data/partner.mjs';
+import { ONCE_GLOW_FOG, ONCE_GLOW_DARK, ONCE_RING_MORE } from '../data/partner.mjs';
 
 const ONCE_WARN = 4;
 const ONCE_FOG = 7;
@@ -120,4 +120,16 @@ test('the Tuikis\'s glow says its two lines once each, spends only its own flag 
   assert.equal(g.msg_kind, MSG_NONE);
   press_with(g, [sign(MSG_SIGN_GLOW_DARK, SIGN_PRI_NOTICE)]);
   assert.equal(g.msg_kind, MSG_SIGN_GLOW_DARK);
+});
+
+test('the Tuliko\'s ring line round her name, once, spends only its own flag', () => {
+  const g = game_new();
+  home(g);
+  assert.equal(MSG_COMPOSE[MSG_SIGN_RING_MORE]({ pt_name: 'Tika' }), 'With Tika along, \u00b7 you can go one ring further.');
+  press_with(g, [sign(MSG_SIGN_RING_MORE, SIGN_PRI_NOTICE)]);
+  assert.equal(g.msg_kind, MSG_SIGN_RING_MORE);
+  assert.equal(once_has(g.once, ONCE_RING_MORE), 1);
+  assert.equal(g.once.count, 1);
+  press_with(g, [sign(MSG_SIGN_RING_MORE, SIGN_PRI_NOTICE)]);
+  assert.equal(g.msg_kind, MSG_NONE);
 });

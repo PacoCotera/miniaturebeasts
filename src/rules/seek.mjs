@@ -144,22 +144,6 @@ function cup_drinkable(level, place, i, slot) {
   return level.feat_y[slot] === place.cr_y[i] && Math.abs(level.feat_x[slot] - place.cr_x[i]) === 1 ? 1 : 0;
 }
 
-// Does a creature other than i stand on (x, y).
-function tile_taken(place, i, x, y) {
-  for (let k = 0; k < place.cr_n; k++) {
-    if (k !== i && place.cr_x[k] === x && place.cr_y[k] === y) return 1;
-  }
-  return 0;
-}
-
-// Can a Wickle not drink at the cup at `slot`: others stand on both the tile east and the tile west of it, and she drinks from no other.
-function cup_sides_taken(level, place, i, slot) {
-  if (place.cr_sp[i] !== SP_WICKLE) return 0;
-  const x = level.feat_x[slot];
-  const y = level.feat_y[slot];
-  return tile_taken(place, i, x - 1, y) === 1 && tile_taken(place, i, x + 1, y) === 1 ? 1 : 0;
-}
-
 // The nearest full cup within SEEK_RANGE by walking distance (the first of a tie) that he stands `keep` tiles or more from, or NO_CUP.
 function cup_to_seek(game, level, i, keep) {
   const place = game_here(game);
@@ -169,9 +153,8 @@ function cup_to_seek(game, level, i, keep) {
     const x = level.feat_x[slot];
     const y = level.feat_y[slot];
     if (!cup_open(game, level, slot, keep) || cheb(place.cr_x[i], place.cr_y[i], x, y) > SEEK_RANGE) continue;
-    if (cup_sides_taken(level, place, i, slot) === 1) continue;
-    // a Wickle beside a cup on her wrong side stands and drinks from none
-    if (cheb(place.cr_x[i], place.cr_y[i], x, y) <= 1 && cup_drinkable(level, place, i, slot) === 0) return NO_CUP;
+    // a Wickle goes to drink only where her stand already puts her beside a cup (east or west of it)
+    if (cup_drinkable(level, place, i, slot) === 0) continue;
     const dist = cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);
     if (dist < best_dist) {
       best_dist = dist;
@@ -201,19 +184,12 @@ function cup_start(game, level, i, world) {
   return 1;
 }
 
-// Has drinker i no cause left to go for the cup at `slot`: the dew is gone, the cup is not open to him, or a Wickle finds both sides taken.
-function cup_given_up(game, level, i, slot, keep) {
-  const place = game_here(game);
-  if (!dew_open(game, place, i) || !cup_open(game, level, slot, keep)) return 1;
-  return cup_sides_taken(level, place, i, slot);
-}
-
-// A drinker going for a cup: it gives up (cup_given_up), drinks beside it, else walks on.
+// A drinker going for a cup: it gives up when the cup is not full, the dew is gone or he came too close, drinks beside it, else walks on.
 function cup_act(game, level, i, world) {
   const place = game_here(game);
   const slot = place.cr_fid[i];
   const keep = keep_of(place.cr_bold[i], world.fog) - 1;
-  if (cup_given_up(game, level, i, slot, keep) === 1) {
+  if (!dew_open(game, place, i) || !cup_open(game, level, slot, keep)) {
     game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
   } else if (cheb(place.cr_x[i], place.cr_y[i], level.feat_x[slot], level.feat_y[slot]) <= 1) {
     cup_arrived(game, level, i, world);

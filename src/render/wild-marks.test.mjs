@@ -4,8 +4,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { wild_marks_draw } from './wild-marks.mjs';
 import { port_of } from './blit.mjs';
-import { game_new, game_here, game_set_carry } from '../state/game.mjs';
-import { dock_known_add } from '../state/dock.mjs';
+import { game_new, game_here, game_set_carry, game_set_phase, game_set_pos, game_set_cell } from '../state/game.mjs';
+import { game_set_partner } from '../state/partner.mjs';
+import { PHASE_PLACE } from '../data/expedition.mjs';
+import { dock_known_add, dock_mibi_add } from '../state/dock.mjs';
 import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
 import { game_cr_state, game_cr_face, game_cr_calm, game_cr_wet } from '../state/creature-turn.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
@@ -26,8 +28,10 @@ const MARKS = {
   bubble: Array.from({ length: BUBBLE_N }, (_, k) => one(10 + k)), drop: one(20), pip_on: one(30), pip_off: one(31),
 };
 
-function draw(sp, st, face, edit, marks, sunk = 0) {   // sunk: px her picture is drawn lower in grass
+const plain = () => {};
+function draw(sp, st, face, edit, marks, sunk = 0, prep = plain) {   // sunk: px her picture is drawn lower in grass
   const g = game_new();
+  prep(g);
   game_cr_clear(g);
   const i = game_cr_add(g, cr_spec({ id: 1, x: 4, y: 4, sp }));
   game_cr_state(g, i, st, 0);
@@ -38,7 +42,6 @@ function draw(sp, st, face, edit, marks, sunk = 0) {   // sunk: px her picture i
   wild_marks_draw(port_of(pixels, { x: 0, y: 0 }), { game: g, glint, marks, sunk }, i, X, Y + sunk);
   return Array.from(pixels.keys()).filter((at) => pixels[at] !== 0).map((at) => [at % VIEW_W, Math.floor(at / VIEW_W), pixels[at]]);
 }
-const plain = () => {};
 const marks = (sp, st, face) => draw(sp, st, face, plain, null);
 const bubbles = (sp, st, edit, sunk) => draw(sp, st, 1, edit, MARKS, sunk);
 
@@ -113,6 +116,21 @@ test('a creature drawn sunk in grass has her four pips at her tile\'s foot, as f
   assert.deepEqual(pips(sunk), pips(level));
   assert.equal(pips(sunk).length, 4);
   assert.equal(sunk.filter(([, , c]) => c < 30)[0][1], level.filter(([, , c]) => c < 30)[0][1] + 12);
+});
+
+test('under the Loika\'s calm a wild one within 4 tiles wears the "~", after any other bubble', () => {
+  const prep = (g) => {
+    dock_mibi_add(g.dock, 1, SP_LOIKA, 0);
+    game_set_partner(g, 0);
+    game_set_cell(g, 40, 40);
+    game_set_phase(g, PHASE_PLACE);
+    game_set_pos(g, 6, 4);   // the creature stands at (4, 4)
+  };
+  const calm = (st, edit = plain) => draw(SP_UNTUVA, st, 1, edit, MARKS, 0, prep);
+  assert.deepEqual(calm(ST_IDLE), [[...BUBBLE_AT, 12]]);
+  assert.deepEqual(calm(ST_IDLE, (g) => game_set_pos(g, 9, 4)), [], 'five tiles off');
+  assert.deepEqual(calm(ST_ALERT), [[...BUBBLE_AT, 10]], 'the "!" comes before it');
+  assert.deepEqual(bubbles(SP_UNTUVA, ST_IDLE, plain), [], 'no partner');
 });
 
 test('in a herd the four squares stand under the one whose name shows, else the nearest settling one; a gazing Wickle wears neither', () => {

@@ -16,6 +16,7 @@ import { statusWords } from "../src/views/goal-words.mjs";
 import { startShow } from "../src/intents/arrival.mjs";
 import { nurseryIntent } from "../src/intents/nursery.mjs";
 import { createFocus } from "../../ui/focus.mjs";
+import { wordText } from "../src/look-words.mjs";
 S.useNameList("en-short-1");
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -149,7 +150,8 @@ test("the card is the pod page's own data for that pod: the same row, its words 
     const page = podsBuild({ st: h.st, settings, ui: { view: "pod", podKey: row.key, focus: null }, frameSpec: frame, now: T0 }, spec);
     assert.deepEqual(card.row, page.nursery.row, "the pod page's row");
     const said = [card.scale?.word, card.set?.word, ...card.rest].filter(Boolean);
-    assert.deepEqual(said.sort(), row.words.map((word) => word.word).sort(), "what the card draws is what the row says");
+    const withWords = row.words.filter((word) => wordText(row.species, word));
+    assert.equal(said.length, withWords.length, "what the card draws is what the row says (no plain word yet: nothing)");
     assert.equal(card.fresh !== null, row.isNew, "'new to you' is the row's");
   }
 });

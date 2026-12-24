@@ -22,6 +22,7 @@ import { camera_arrive } from './camera.mjs';
 import { target_arrive, target_follow_arrive } from './target.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
+import { realm_crossable } from '../state/realm.mjs';
 import { realm_neighbour, realm_cell_across, realm_start_index, realm_revealed_start, realm_first_cell } from '../state/realm.mjs';
 import { named_fill_start } from '../state/named.mjs';
 import { world_slot } from '../state/world.mjs';
@@ -55,7 +56,7 @@ import { feed_name_sight } from './feed.mjs';
 import { follow_keep } from './follow.mjs';
 import { lines_apply } from './lines.mjs';
 import { fit_enter } from './fit.mjs';
-import { TIER_RANGE } from '../data/fit.mjs';
+import { ring_range } from '../state/ring.mjs';
 import { ONCE_MET } from '../data/once.mjs';
 import { TILE_FLAG } from '../data/probe-tiles.mjs';
 import { once_spend } from '../state/once.mjs';
@@ -155,7 +156,7 @@ function set_out(game, world) {
   dug_set_out(game.dug);   // what a Rupar left is gone; first, so the night below turns a way dug yesterday (not today's)
   night_before_set_out(game);
   dock_expedition_out(game);   // the Probe's plates and tier as they stand
-  game_set_out(game, cell, TIER_RANGE[game.dock.tier]);   // the range is the tier's (the reference's startExpedition)
+  game_set_out(game, cell, ring_range(game, game.dock.tier));   // the tier's range, a ring more with a Tuliko
   named_fill_start(game, realm);   // the cells the reach names, for a Call's wave next door
   game_set_cell(game, cell, world_slot(world, cell));
   game_acts_clear(game);   // the expedition's action count starts at none
@@ -209,7 +210,7 @@ function cross_verdict(game, world, dir) {
     verdict.to = realm_cell_across(game.cell, dir);
   }
   const realm = there.realm;
-  if (!realm.pass[verdict.to] || realm.island[verdict.to] || realm.water[verdict.to]) { verdict.why = MSG_SHORE; return; }
+  if (!realm_crossable(realm, verdict.to)) { verdict.why = MSG_SHORE; return; }
   if (verdict.far === null && !map_in_range(game, verdict.to)) { verdict.why = MSG_RANGE; return; }
   verdict.slot = world_slot(there, verdict.to);
   if (verdict.slot < 0) { verdict.why = MSG_NOT_ABOARD; return; }

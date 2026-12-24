@@ -3,7 +3,7 @@
 // later. As the reference's pushSlab, takeSlabLeft and occupant (index.html, commit f901589). Writes only through state/
 // (state/hold.mjs, state/game.mjs); reads the level record.
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
-import { UNDER_POD, UNDER_MAT, UNDER_FIND, MAT_S, MAT_D, CAP } from '../data/hold.mjs';
+import { UNDER_NONE, UNDER_POD, UNDER_MAT, UNDER_FIND, MAT_S, MAT_D, CAP } from '../data/hold.mjs';
 import { EV_PUSHED, EV_TOOK_LEFT, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND, MSG_FULL } from '../data/codes.mjs';
 import {
   game_events_clear, game_msg_clear, game_count_press, game_set_msg, game_emit, game_here, game_press_start,
@@ -66,7 +66,7 @@ export function slabs_push(game, lv, slot) {
   }
   const first = pl.slab.moved[slot] === 0;
   slab_move(pl.slab, slot, tx, ty);
-  game_emit(game, EV_PUSHED, slot, lv.feat_under[slot]);
+  game_emit(game, EV_PUSHED, slot, first ? lv.feat_under[slot] : UNDER_NONE);
   if (first) slabs_reveal(game, lv, slot);
   return 1;
 }

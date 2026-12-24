@@ -233,6 +233,18 @@ test('the faced creature keeps her tag when every place is shut: it may cover a 
   assert.equal(meets(out.x, out.y, out.w, out.h, 0, HER_Y + 70, 20, 10), false, 'not on the box');
 });
 
+test('a kept spot that may cover animals is not kept once he no longer faces her (clear_only)', () => {
+  const inp = scene();
+  inp.faced = 1;
+  const { out } = ask(inp);
+  out.kept_relaxed = 1;   // picked where the other wild ones may be covered
+  tag_spot(out, inp);
+  assert.equal(out.kept_relaxed, 1, 'faced: kept');
+  inp.clear_only = 1;
+  tag_spot(out, inp);
+  assert.equal(out.kept_relaxed, 0, 'not faced: picked again, clear of the animals');
+});
+
 test('the faced one in a herd, a neighbour on each side, the pawn below, her "!" up: the label meets no animal, its stem over her middle', () => {
   const inp = scene();
   inp.faced = 1;

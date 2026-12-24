@@ -8,6 +8,7 @@ import { setFrames, frameOf } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
 import * as N from "../src/nursery.mjs";
 import * as B from "../src/nursery-board.mjs";
+import { wordText } from "../src/look-words.mjs";
 import { shapeOf, scaleAt } from "../src/trait-shapes.mjs";
 import { podsProps } from "../src/views/pods-props.mjs";
 import { researchKey, intent } from "../src/intents/pods.mjs";
@@ -95,7 +96,7 @@ test("the row's words, its new-to-you, the board's gold and the strip name the s
 
 test("a pair row's 'young can land' words are the strip's names for the same pod, a scale's end with its trait", () => {
   const st = world({ wild: 0, pairs: [[0, 1, 2]] }), board = B.boardOf(st, kindOf(st));
-  const names = board.strip.map((look) => N.lookName(look.shape === "scale", look.word, look.traitName));
+  const names = board.strip.map((look) => wordText(kindOf(st), { trait: look.trait, word: look.word, kind: look.shape === "scale" ? "scale" : "set" })).filter(Boolean);
   const line = texts(props(st, base())).find((text) => /^young can land: /.test(text)); assert.ok(line, "the row has its line");
   const said = line.replace(/^young can land: /, "").split(", "); assert.ok(said.length >= 1);
   for (const name of said) assert.ok(names.includes(name), `"${name}" is a strip name: ${names.join(" | ")}`);

@@ -11,42 +11,18 @@
    "placeholder": true
   },
   {
-   "file": "lab_fans.mp3",
+   "file": "lab_bed.mp3",
    "room": "lab",
    "role": "bed",
    "gain_db": 0,
-   "sources": [
-    {
-     "id": "637377",
-     "author": "kyles",
-     "title": "computer workstation fans server room.flac",
-     "licence": "CC0 1.0",
-     "url": "https://freesound.org/people/kyles/sounds/637377/"
-    }
-   ],
-   "placeholder": true
-  },
-  {
-   "file": "lab_drive.mp3",
-   "room": "lab",
-   "role": "bed",
-   "gain_db": 0,
-   "sources": [
-    {
-     "id": "570733",
-     "author": "martian",
-     "title": "computer hard drive access fan click.wav",
-     "licence": "CC0 1.0",
-     "url": "https://freesound.org/people/martian/sounds/570733/"
-    }
-   ],
+   "own": true,
    "placeholder": true
   },
   {
    "file": "lab_relay.mp3",
    "room": "lab",
    "role": "single",
-   "gain_db": 0,
+   "gain_db": -8,
    "gap_min_s": 150,
    "gap_max_s": 420,
    "sources": [
@@ -64,7 +40,7 @@
    "file": "lab_key_beep.mp3",
    "room": "lab",
    "role": "single",
-   "gain_db": 0,
+   "gain_db": -8,
    "gap_min_s": 240,
    "gap_max_s": 540,
    "sources": [
@@ -82,7 +58,7 @@
    "file": "lab_reading_done.mp3",
    "room": "lab",
    "role": "single",
-   "gain_db": 0,
+   "gain_db": -8,
    "gap_min_s": 300,
    "gap_max_s": 660,
    "sources": [
@@ -104,19 +80,11 @@
    "placeholder": true
   },
   {
-   "file": "cargo_hold.mp3",
+   "file": "cargo_bed.mp3",
    "room": "cargo",
    "role": "bed",
    "gain_db": 0,
-   "sources": [
-    {
-     "id": "635729",
-     "author": "kyles",
-     "title": "room tone large warehouse props scenery art department TV storage room heavy ventilation.flac",
-     "licence": "CC0 1.0",
-     "url": "https://freesound.org/people/kyles/sounds/635729/"
-    }
-   ],
+   "own": true,
    "placeholder": true
   },
   {
@@ -138,26 +106,18 @@
    "placeholder": true
   },
   {
-   "file": "library_rain.mp3",
+   "file": "library_bed.mp3",
    "room": "library",
    "role": "bed",
    "gain_db": 0,
-   "sources": [
-    {
-     "id": "81819",
-     "author": "Silencyo",
-     "title": "Silencyo_CC_Rain on Window_Reverberant room_Medium Perspective .aif",
-     "licence": "CC0 1.0",
-     "url": "https://freesound.org/people/Silencyo/sounds/81819/"
-    }
-   ],
+   "own": true,
    "placeholder": true
   },
   {
    "file": "library_page.mp3",
    "room": "library",
    "role": "single",
-   "gain_db": 0,
+   "gain_db": -8,
    "gap_min_s": 180,
    "gap_max_s": 480,
    "sources": [

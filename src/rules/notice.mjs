@@ -4,11 +4,11 @@
 // once. A kind that keeps a routine does not notice by its range: it hears by the carry table (rules/ease.mjs), and its events set the same
 // states (notice_heard, called from rules/creatures.mjs). Writes only through state/ (game_cr_*); the flight is rules/flight.mjs.
 // A creature drawn to a Loika's haunt for her calm window walks to her instead (rules/calm.mjs). Not here, later: the loud act's ring, the
-// partner's calm. The weather's shelter is
+// partner's calm of the Loika at his heel is state/partner-lights.mjs. The weather's shelter is
 // rules/shelter.mjs, called after the strike and the Call.
 import {
   NO_FLIGHT, NO_VISITOR, ST_HAB, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_DIVE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE,
-  ST_FULL,
+  ST_FULL, RT_DUSK,
   BOLD_CURIOUS, BOLD_NOTICE, ST_QUIET,
   NOTICE_FOG, ALERT_T, WATCH_T, APPROACH_T, APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, SETTLE_STAYS_AT, TILE_KEY,
 } from '../data/creatures.mjs';
@@ -17,13 +17,20 @@ import {
   SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK, SP_SETTLE, SETTLE_NONE, SP_PEPLOS, sp_naps, SPF_SUNS,
 } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
+import { sway_to_come, sway_mark, round_grass_is_tall } from './round.mjs';
+import { tall_grass_at } from '../state/sites.mjs';
 import { game_cr_state, game_cr_goes, game_cr_flight, game_cr_calm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
+import { partner_calms } from '../state/partner-lights.mjs';
 import { ease_in_fog, ease_cover_at } from './ease.mjs';
 import { cr_step_toward } from './cr-step.mjs';
 import { calm_visit } from './calm.mjs';
-import { HAB_NONE } from '../data/habit.mjs';
-import { habit_lose, dew_act, sun_tick, sun_due, SUN_NOT, gaze_tick } from './habit.mjs';
+import { HAB_NONE, HAB_SWAY, ROW_SWAY, habit_row } from '../data/habit.mjs';
+import {
+  habit_lose, dew_act, sun_tick, sun_due, SUN_NOT, gaze_tick, habit_start, habit_play, habit_free,
+  habit_at_spot,
+} from './habit.mjs';
+import { air_tick, hop_tick } from './air.mjs';
 import { flight_start, flight_act, face_him, unhurried } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';
@@ -52,9 +59,11 @@ function keeps_routine(place, i) {
   return (SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) !== 0;
 }
 
-// How far off his walking step is noticed: the kind's range, a tile less for a bold one and two less in fog.
-function walk_range(sp, bold, fog) {
-  return SP_NOTICE_WALK[sp] - (bold > BOLD_NOTICE ? 1 : 0) - (fog === 1 ? NOTICE_FOG : 0);
+// How far off his walking step is noticed: the kind's range, a tile less for a bold one, two less in fog; under the partner's calm one
+// less again, but her calm never takes it under one tile. With no partner it is as it was.
+function walk_range(sp, bold, fog, calmed) {
+  const range = SP_NOTICE_WALK[sp] - (bold > BOLD_NOTICE ? 1 : 0) - (fog === 1 ? NOTICE_FOG : 0);
+  return calmed === 1 && range > 1 ? range - 1 : range;
 }
 
 // How far off his creeping step is noticed: the kind's range less one, never under one tile.
@@ -70,7 +79,7 @@ export function notice_threat(game, i, world) {
   const sp = place.cr_sp[i];
   if (keeps_routine(place, i) || world.moved === 0 || place.cr_st[i] === ST_EAT) return 0;
   const dist = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) + (sp === SP_PEPLOS ? ease_cover_at(game.x, game.y) : 0);
-  if (world.walking === 1) return dist <= walk_range(sp, place.cr_bold[i], world.fog) ? 1 : 0;
+  if (world.walking === 1) return dist <= walk_range(sp, place.cr_bold[i], world.fog, partner_calms(game, i)) ? 1 : 0;
   return world.fog === 0 && dist <= creep_range(sp) && place.cr_bold[i] <= BOLD_CURIOUS ? 1 : 0;
 }
 
@@ -93,20 +102,61 @@ export function notice_sun(game, level, i, rt, world) {
   return sun_tick(game, level, i, sun_due(game, level, i, rt, world)) !== SUN_NOT || playing === 1 ? 1 : 0;
 }
 
-// The action of a Wickle's gaze (habit.mjs gaze_tick): at dusk, at the edge of her grass, once a day. While it plays a strike, his Call
-// or a step of his that reaches her loses it (as the Peplos's dew is lost), and she then looks up as the others do. Returns 1 when her
-// own action is taken, and 0 when she goes about the rest of hers.
-export function notice_gaze(game, level, i, rt, world) {
+// Does her sway start now: she stands idle on long grass, it is to come, she is at her place and no other scene plays.
+function sway_due(game, level, i, rt) {
   const place = game_here(game);
-  if (place.cr_hab[i] !== HAB_NONE) {
-    startle(game, level, i, world);
-    if (place.cr_st[i] !== ST_HAB) {
-      habit_lose(game, i);
-      return 1;
-    }
-    if (notice_threat(game, i, world) === 1) habit_lose(game, i);
+  if (place.cr_st[i] !== ST_IDLE || tall_grass_at(level, place.cr_x[i], place.cr_y[i]) === 0) return 0;
+  if (sway_to_come(game, i, round_grass_is_tall(level, place.cr_id[i])) === 0) return 0;
+  return Number(habit_at_spot(game, i, rt) === 1 && habit_free(game, i) === 1);
+}
+
+// One action of a Wickle's sway (data/habit.mjs HAB_SWAY): it starts when it is to come (round.mjs sway_to_come: the hour, the air, her
+// page and day, the place) and she stands idle at her place on a tile of long grass with no other scene playing (her tell; sway_mark sets
+// today's bit), and plays once started. It is lost to rain (habit_is_lost), a strike, his Call or a step of his that reaches her
+// (notice_wickle below). Returns 1 when the sway has her action, 0 when she has none to play (or it has just ended).
+function sway_tick(game, level, i, rt) {
+  const place = game_here(game);
+  if (place.cr_hab[i] !== HAB_NONE) return habit_play(game, level, i);
+  if (sway_due(game, level, i, rt) === 0) return 0;
+  sway_mark(game, i);
+  habit_start(game, level, i, HAB_SWAY);
+  return 1;
+}
+
+// While a habit of hers plays, what stirs her: she startles as the others do, and a startle that takes her out of it or a threat loses
+// the habit. Returns 1 when the startle has her action.
+function habit_startled(game, level, i, world) {
+  const place = game_here(game);
+  if (place.cr_hab[i] === HAB_NONE) return 0;
+  startle(game, level, i, world);
+  if (place.cr_st[i] !== ST_HAB) {
+    habit_lose(game, i);
+    return 1;
   }
-  return gaze_tick(game, level, i, rt, world);
+  if (notice_threat(game, i, world) === 1) habit_lose(game, i);
+  return 0;
+}
+
+// The action of a Wickle's habits: her gaze (habit.mjs gaze_tick: at dusk, at the edge of her grass) or her sway (sway.mjs: by day, in
+// her grass), each once a day. While one plays a strike, his Call or a step of his that reaches her loses it (as the Peplos's dew is
+// lost), and she then looks up as the others do. Returns 1 when her own action is taken, and 0 when she goes about the rest of hers.
+export function notice_wickle(game, level, i, rt, world) {
+  const place = game_here(game);
+  if (habit_startled(game, level, i, world) === 1) return 1;
+  if (place.cr_hab[i] === HAB_NONE) return Number(gaze_tick(game, level, i, rt, world) === 1 || sway_tick(game, level, i, rt) === 1);
+  const swaying = habit_row(place.cr_sp[i], place.cr_hab[i]) === ROW_SWAY;   // the habit that plays
+  return swaying ? sway_tick(game, level, i, rt) : gaze_tick(game, level, i, rt, world);
+}
+
+// The action of a Tuliko's habits: her airing (air.mjs air_tick: after rain) or her hop down a slope (hop.mjs hop_tick: by day at her
+// edge). While one plays she is stirred as a Wickle is (habit_startled); when a threat loses it she looks up, and begins again when she
+// is calm again, not on this action. Returns 1 when her own action is taken.
+export function notice_air(game, level, i, rt, world) {
+  const place = game_here(game), played = place.cr_hab[i] !== HAB_NONE;
+  if (habit_startled(game, level, i, world) === 1) return 1;
+  if (played && place.cr_hab[i] === HAB_NONE) return 0;
+  const by_day = rt < RT_DUSK ? 1 : 0;
+  return Number(air_tick(game, level, i, world, by_day) === 1 || hop_tick(game, level, i, rt, by_day) === 1);
 }
 
 // Did a strike land within STRIKE_STARTLE tiles of creature i?
