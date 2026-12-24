@@ -31,11 +31,25 @@ for (const row of rows) {
 const untuva = text.match(/\(\) => S\.known\.includes\(2\) \? '([^']*)' : '([^']*)'/);
 if (!untuva) throw new Error('the untuva row has changed');
 
+// The rewrite's own tiles, after the reference's (its pictures are composed from the map's pieces, not baked: src/ui/probe-marks.mjs). The
+// reference's tiles stay as they are, so the pack's pieces and the once codes of the first 36 do not move.
+const EXTRA = [
+  { id: 'landmark', name: 'Landmark \u00b7 a named place', short: 'Landmark' },
+  { id: 'landmarkq', name: 'Landmark ? \u00b7 not found yet', short: 'Landmark ?' },
+  { id: 'bed', name: 'Bed \u00b7 she sleeps here', short: 'Bed' },
+  { id: 'keeps', name: 'Dotted ring \u00b7 she keeps here', short: 'Dotted ring' },
+  { id: 'seen', name: 'Last seen \u00b7 she stood here', short: 'Last seen' },
+  { id: 'dots', name: 'Dots \u00b7 the way you walked', short: 'Dots' },
+];
+const ref_count = tiles.length;
+tiles.push(...EXTRA);
+
 const q = (s) => JSON.stringify(s);
 const lines = [];
 lines.push('// The Probe\'s sign tiles: the words as the reference writes them (its TILES table, commit f901589). Written by parity/bake-probe-words.mjs; never edited by hand.');
 lines.push('// A tile\'s name is the heading and the bottom line\'s first form, the short form its second.');
 lines.push('export const TILE_COUNT = ' + tiles.length + ';');
+lines.push('export const TILE_REF_COUNT = ' + ref_count + ';   // the reference\'s tiles come first, with pictures in the Probe\'s pack; the rest are the rewrite\'s, composed from the map\'s pieces');
 tiles.forEach((t, i) => lines.push('export const TILE_' + t.id.toUpperCase() + ' = ' + i + ';'));
 lines.push('export const TILE_ID = [' + tiles.map((t) => q(t.id)).join(', ') + '];');
 lines.push('export const TILE_NAME = [');
@@ -47,15 +61,15 @@ lines.push('];');
 // the pieces of baked/probe-art.json (parity/bake-probe-art.py), by number: the tiles, then her cut, then the six parts of the day
 const parts = ['dawn', 'morning', 'midday', 'afternoon', 'dusk', 'night'];
 lines.push('// The pieces of baked/probe-art.json in order: a picture for each tile, her cut on her page, the six pictures of the part of day (dawn first), the ground tile and the three free places.');
-lines.push('export const PIECE_HER = ' + tiles.length + ';');
-lines.push('export const PIECE_DAY = ' + (tiles.length + 1) + ';');
-lines.push('export const PIECE_BG = ' + (tiles.length + 1 + parts.length) + ';          // the view\'s ground tile, 64 x 64');
-lines.push('export const PIECE_SLOT = ' + (tiles.length + 2 + parts.length) + ';        // the three free places of the hold, on that ground');
-lines.push('export const PIECE_ENERGY = ' + (tiles.length + 5 + parts.length) + ';      // the Energy icon with the ground behind it, 16 x 16');
-lines.push('export const PIECE_COUNT = ' + (tiles.length + 6 + parts.length) + ';');
-lines.push('export const PIECE_NAME = [' + tiles.map((t) => q('tile_' + t.id)).concat([q('her')], parts.map((p) => q('day_' + p)), [q('bg'), q('slot_0'), q('slot_1'), q('slot_2'), q('energy')]).join(', ') + '];');
+lines.push('export const PIECE_HER = ' + ref_count + ';');
+lines.push('export const PIECE_DAY = ' + (ref_count + 1) + ';');
+lines.push('export const PIECE_BG = ' + (ref_count + 1 + parts.length) + ';          // the view\'s ground tile, 64 x 64');
+lines.push('export const PIECE_SLOT = ' + (ref_count + 2 + parts.length) + ';        // the three free places of the hold, on that ground');
+lines.push('export const PIECE_ENERGY = ' + (ref_count + 5 + parts.length) + ';      // the Energy icon with the ground behind it, 16 x 16');
+lines.push('export const PIECE_COUNT = ' + (ref_count + 6 + parts.length) + ';');
+lines.push('export const PIECE_NAME = [' + tiles.slice(0, ref_count).map((t) => q('tile_' + t.id)).concat([q('her')], parts.map((p) => q('day_' + p)), [q('bg'), q('slot_0'), q('slot_1'), q('slot_2'), q('energy')]).join(', ') + '];');
 lines.push('// The Fed tile\'s short form once the Station has identified an Untuva (kind 2), else its own (the plain one).');
 lines.push('export const WORD_FED_KNOWN = ' + q(untuva[1]) + ';');
 lines.push('export const SPECIES_COUNT = ' + SPECIES.length + ';');
 writeFileSync(out, lines.join('\n') + '\n');
-console.log('wrote', out, tiles.length, 'tiles', SPECIES.length, 'kinds');
+console.log('wrote', out, tiles.length, 'tiles (' + ref_count + ' of the reference)', SPECIES.length, 'kinds');

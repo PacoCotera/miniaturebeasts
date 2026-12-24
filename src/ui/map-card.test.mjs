@@ -9,7 +9,7 @@ import { MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile
 import { MAPCARD_LINES, SWEEP_BEAT, SWEEP_BOLT, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20 } from '../data/map.mjs';
 import {
   game_new, game_set_entered, game_cell_lift, game_sweep_put, game_kinds_put, game_fruit_known_put, game_trod_put, game_set_cell,
-  game_set_target_who,
+  game_set_target_who, game_set_pos,
 } from '../state/game.mjs';
 import { her_seen_put, her_keep_put, her_keep_place } from '../state/her.mjs';
 import { HINT_GROVE, HINT_REED, HINT_SHORE } from '../data/diet.mjs';
@@ -23,7 +23,7 @@ import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 import { WAY_N } from '../data/walk.mjs';
 import { world_hold } from '../state/map-world-fixture.test.mjs';
 import { PHASE_MAP } from '../data/expedition.mjs';
-import { map_card_lines, map_card_finder, target_name, card_pieces } from './map-card.mjs';
+import { map_card_lines, map_card_finder, target_name, card_pieces, peek_landmark_line } from './map-card.mjs';
 
 const loaded = { realm: { land: new Uint8Array(MAPFILE_CELLS) }, map: land_make() };
 const MANY = 20;
@@ -64,6 +64,22 @@ test('a landmark: told and not found, found and named; the place is then called 
   assert.deepEqual(card(game, LM_CELL), ['Surveyed · not seen yet', '? · told by the Station']);
   lift(game, LM_CELL, LM_TILE[0], LM_TILE[1]);
   assert.deepEqual(card(game, LM_CELL), ['Test Stone · seen today', 'Test Stone · a landmark']);
+});
+
+test('look around names a found landmark on his tile or within two tiles, and a landmark not found or farther off not at all', () => {
+  const game = game_new_on(1);
+  game_set_entered(game, LM_CELL - 1);
+  game_set_cell(game, LM_CELL);
+  game_set_pos(game, LM_TILE[0], LM_TILE[1]);
+  assert.equal(peek_landmark_line(loaded, game), '', 'not found: nothing');
+  lift(game, LM_CELL, LM_TILE[0], LM_TILE[1]);
+  assert.equal(peek_landmark_line(loaded, game), 'Test Stone · a landmark', 'on its tile');
+  game_set_pos(game, LM_TILE[0] + 2, LM_TILE[1] - 2);
+  assert.equal(peek_landmark_line(loaded, game), 'Test Stone · a landmark', 'two tiles off');
+  game_set_pos(game, LM_TILE[0] + 3, LM_TILE[1]);
+  assert.equal(peek_landmark_line(loaded, game), '', 'three tiles off');
+  game_set_cell(game, LM_CELL + 1);
+  assert.equal(peek_landmark_line(loaded, game), '', 'another place');
 });
 
 test('a landmark found that the Station has not named', () => {

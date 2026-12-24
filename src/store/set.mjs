@@ -47,6 +47,7 @@ export function set_build(src) {
   out.has = manifest.manifest.has;
   creatures_ranks(manifest.manifest, realm.realm.loika_rank);
   out.world = world_new(realm.realm);
+  out.world.map = out.map;   // the rules read the seed's landmarks through the world
   if (stones_load(out.world.stones, src.stones) !== STONES_OK) { out.err = SET_ERR_STONES; return out; }
   // the stones file holds a row only for places with stones; the manifest holds the four sides of every place (the same codes where both do)
   out.world.stones.sides = manifest.manifest.sides;

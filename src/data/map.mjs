@@ -1,5 +1,9 @@
 // What the map screen draws, in its own numbers (docs/map.md). The marks are the pixel desk's signed pieces, in assets/mapmarks/ and
 // made into baked/pack/mapmarks.pack by tools/art-pack.mjs; a step of the map adds a mark here when it draws one.
+import {
+  TILE_DOTS, TILE_SKULL, TILE_BEAT, TILE_BOLT, TILE_PIN, TILE_FLAG, TILE_LANDMARKQ, TILE_LANDMARK, TILE_POD, TILE_SEEN, TILE_KEEPS,
+  TILE_BED, TILE_TRACKS,
+} from './probe-tiles.mjs';
 export const MAPPIECE_FLAG_20 = 0;           // the pieces, by code: the entry of each in the pack (store/mapart.mjs)
 export const MAPPIECE_LANDMARK_Q_20 = 1;
 export const MAPPIECE_LANDMARK_Q_40 = 2;
@@ -47,6 +51,7 @@ export const MAPPIECE_NAME = [               // the piece's name in the parity s
   'mark_disc_20', 'mark_disc_40', 'mark_square_20', 'mark_square_40', 'mark_triangle_20', 'mark_triangle_40', 'mark_cross_20',
   'mark_cross_40',
 ];
+export const PEEK_LANDMARK_NEAR = 2;          // look around names a found landmark on his tile or this many tiles from it
 export const MAPMARK_CLEAR = 256;            // a clear pixel of a mark, as the other art files mark it
 
 // What lies in the cell the Probe faces on the reach view, for the bottom line's "Ahead" words (rules/map-ahead.mjs).
@@ -168,56 +173,83 @@ const REACH = 1 << MAP_SIZE_REACH;
 const WHOLE = 1 << MAP_SIZE_WHOLE;
 const CLOSE = 1 << MAP_SIZE_CLOSE;
 const EVERY = REACH | WHOLE | CLOSE;
+// tile: the Probe's sign tile that names the mark (data/probe-tiles.mjs): the marks' table and the Probe's signs agree (map.test.mjs).
 export const MAPMARK_ROWS = [
   {
-    mark: MAPMARK_TRODDEN, small: MAPPIECE_TRODDEN_20, big: MAPPIECE_TRODDEN_40, sizes: EVERY, stand: MAPSTAND_TILE, group: LAYER_TRAIL,
+    mark: MAPMARK_TRODDEN, tile: TILE_DOTS, small: MAPPIECE_TRODDEN_20, big: MAPPIECE_TRODDEN_40,
+    sizes: EVERY, stand: MAPSTAND_TILE, group: LAYER_TRAIL,
   },
-  { mark: MAPMARK_SKULL, small: MAPPIECE_SKULL_20, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_ROW, group: 0 },
+  {
+    mark: MAPMARK_SKULL, tile: TILE_SKULL, small: MAPPIECE_SKULL_20, big: MAPPIECE_NONE,
+    sizes: REACH | WHOLE, stand: MAPSTAND_ROW, group: 0,
+  },
   // The sweep's signs stand in the mark row in the reference's order, skull, beat, charge (SIGN_ORDER); the tracks are not drawn.
   // The beat and the charge are finds; they have a piece at the close size as well, and none at the whole land (a place is smaller).
-  { mark: MAPMARK_BEAT, small: MAPPIECE_BEAT_20, big: MAPPIECE_BEAT_40, sizes: REACH | CLOSE, stand: MAPSTAND_ROW, group: LAYER_FINDS },
-  { mark: MAPMARK_BOLT, small: MAPPIECE_BOLT_20, big: MAPPIECE_BOLT_40, sizes: REACH | CLOSE, stand: MAPSTAND_ROW, group: LAYER_FINDS },
+  {
+    mark: MAPMARK_BEAT, tile: TILE_BEAT, small: MAPPIECE_BEAT_20, big: MAPPIECE_BEAT_40,
+    sizes: REACH | CLOSE, stand: MAPSTAND_ROW, group: LAYER_FINDS,
+  },
+  {
+    mark: MAPMARK_BOLT, tile: TILE_BOLT, small: MAPPIECE_BOLT_20, big: MAPPIECE_BOLT_40,
+    sizes: REACH | CLOSE, stand: MAPSTAND_ROW, group: LAYER_FINDS,
+  },
   // His own marks stand under the flag and him: one row a shape, at every size, never switched off with a layer.
   {
-    mark: MAPMARK_OWN + MARK_DISC, small: MAPPIECE_MARK_20 + 2 * MARK_DISC, big: MAPPIECE_MARK_40 + 2 * MARK_DISC, sizes: EVERY,
-    stand: MAPSTAND_TILE, group: 0,
+    mark: MAPMARK_OWN + MARK_DISC, tile: TILE_PIN, small: MAPPIECE_MARK_20 + 2 * MARK_DISC, big: MAPPIECE_MARK_40 + 2 * MARK_DISC,
+    sizes: EVERY, stand: MAPSTAND_TILE, group: 0,
   },
   {
-    mark: MAPMARK_OWN + MARK_SQUARE, small: MAPPIECE_MARK_20 + 2 * MARK_SQUARE, big: MAPPIECE_MARK_40 + 2 * MARK_SQUARE, sizes: EVERY,
-    stand: MAPSTAND_TILE, group: 0,
+    mark: MAPMARK_OWN + MARK_SQUARE, tile: TILE_PIN, small: MAPPIECE_MARK_20 + 2 * MARK_SQUARE, big: MAPPIECE_MARK_40 + 2 * MARK_SQUARE,
+    sizes: EVERY, stand: MAPSTAND_TILE, group: 0,
   },
   {
-    mark: MAPMARK_OWN + MARK_TRIANGLE, small: MAPPIECE_MARK_20 + 2 * MARK_TRIANGLE, big: MAPPIECE_MARK_40 + 2 * MARK_TRIANGLE, sizes: EVERY,
-    stand: MAPSTAND_TILE, group: 0,
+    mark: MAPMARK_OWN + MARK_TRIANGLE, tile: TILE_PIN, small: MAPPIECE_MARK_20 + 2 * MARK_TRIANGLE,
+    big: MAPPIECE_MARK_40 + 2 * MARK_TRIANGLE,
+    sizes: EVERY, stand: MAPSTAND_TILE, group: 0,
   },
   {
-    mark: MAPMARK_OWN + MARK_CROSS, small: MAPPIECE_MARK_20 + 2 * MARK_CROSS, big: MAPPIECE_MARK_40 + 2 * MARK_CROSS, sizes: EVERY,
-    stand: MAPSTAND_TILE, group: 0,
-  },
-  { mark: MAPMARK_FLAG, small: MAPPIECE_FLAG_20, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_TILE, group: 0 },
-  {
-    mark: MAPMARK_LANDMARK_Q, small: MAPPIECE_LANDMARK_Q_20, big: MAPPIECE_LANDMARK_Q_40, sizes: EVERY, stand: MAPSTAND_TILE, group: 0,
+    mark: MAPMARK_OWN + MARK_CROSS, tile: TILE_PIN, small: MAPPIECE_MARK_20 + 2 * MARK_CROSS, big: MAPPIECE_MARK_40 + 2 * MARK_CROSS,
+    sizes: EVERY, stand: MAPSTAND_TILE, group: 0,
   },
   {
-    mark: MAPMARK_LANDMARK_FOUND, small: MAPPIECE_LANDMARK_FOUND_20, big: MAPPIECE_LANDMARK_FOUND_40, sizes: EVERY, stand: MAPSTAND_TILE,
-    group: 0,
-  },
-  { mark: MAPMARK_POD, small: MAPPIECE_POD_20, big: MAPPIECE_NONE, sizes: REACH, stand: MAPSTAND_TILE, group: LAYER_FINDS },
-  {
-    mark: MAPMARK_LOIKA_SEEN, small: MAPPIECE_LOIKA_SEEN_20, big: MAPPIECE_LOIKA_SEEN_40, sizes: EVERY, stand: MAPSTAND_TILE,
-    group: LAYER_MIBIS,
+    mark: MAPMARK_FLAG, tile: TILE_FLAG, small: MAPPIECE_FLAG_20, big: MAPPIECE_NONE,
+    sizes: REACH | WHOLE, stand: MAPSTAND_TILE, group: 0,
   },
   {
-    mark: MAPMARK_LOIKA_EARLIER, small: MAPPIECE_KIND_MINI, big: MAPPIECE_KIND_MINI, sizes: EVERY, stand: MAPSTAND_TILE,
-    group: LAYER_MIBIS,
+    mark: MAPMARK_LANDMARK_Q, tile: TILE_LANDMARKQ, small: MAPPIECE_LANDMARK_Q_20, big: MAPPIECE_LANDMARK_Q_40,
+    sizes: EVERY, stand: MAPSTAND_TILE, group: 0,
   },
   {
-    mark: MAPMARK_KEEPS, small: MAPPIECE_KEEPS_20, big: MAPPIECE_KEEPS_40, sizes: REACH | CLOSE, stand: MAPSTAND_TILE, group: LAYER_MIBIS,
+    mark: MAPMARK_LANDMARK_FOUND, tile: TILE_LANDMARK, small: MAPPIECE_LANDMARK_FOUND_20, big: MAPPIECE_LANDMARK_FOUND_40,
+    sizes: EVERY, stand: MAPSTAND_TILE, group: 0,
   },
-  { mark: MAPMARK_BED, small: MAPPIECE_BED_20, big: MAPPIECE_BED_40, sizes: REACH | CLOSE, stand: MAPSTAND_TILE, group: LAYER_MIBIS },
-  { mark: MAPMARK_BED_PIP, small: MAPPIECE_BED_PIP_6, big: MAPPIECE_NONE, sizes: WHOLE, stand: MAPSTAND_ROW, group: LAYER_MIBIS },
   {
-    mark: MAPMARK_KINDS, small: MAPPIECE_KIND_MINI, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_KINDS, group: LAYER_MIBIS,
+    mark: MAPMARK_POD, tile: TILE_POD, small: MAPPIECE_POD_20, big: MAPPIECE_NONE,
+    sizes: REACH, stand: MAPSTAND_TILE, group: LAYER_FINDS,
+  },
+  {
+    mark: MAPMARK_LOIKA_SEEN, tile: TILE_SEEN, small: MAPPIECE_LOIKA_SEEN_20, big: MAPPIECE_LOIKA_SEEN_40,
+    sizes: EVERY, stand: MAPSTAND_TILE, group: LAYER_MIBIS,
+  },
+  {
+    mark: MAPMARK_LOIKA_EARLIER, tile: TILE_SEEN, small: MAPPIECE_KIND_MINI, big: MAPPIECE_KIND_MINI,
+    sizes: EVERY, stand: MAPSTAND_TILE, group: LAYER_MIBIS,
+  },
+  {
+    mark: MAPMARK_KEEPS, tile: TILE_KEEPS, small: MAPPIECE_KEEPS_20, big: MAPPIECE_KEEPS_40,
+    sizes: REACH | CLOSE, stand: MAPSTAND_TILE, group: LAYER_MIBIS,
+  },
+  {
+    mark: MAPMARK_BED, tile: TILE_BED, small: MAPPIECE_BED_20, big: MAPPIECE_BED_40,
+    sizes: REACH | CLOSE, stand: MAPSTAND_TILE, group: LAYER_MIBIS,
+  },
+  {
+    mark: MAPMARK_BED_PIP, tile: TILE_BED, small: MAPPIECE_BED_PIP_6, big: MAPPIECE_NONE,
+    sizes: WHOLE, stand: MAPSTAND_ROW, group: LAYER_MIBIS,
+  },
+  {
+    mark: MAPMARK_KINDS, tile: TILE_TRACKS, small: MAPPIECE_KIND_MINI, big: MAPPIECE_NONE,
+    sizes: REACH | WHOLE, stand: MAPSTAND_KINDS, group: LAYER_MIBIS,
   },
 ];
 

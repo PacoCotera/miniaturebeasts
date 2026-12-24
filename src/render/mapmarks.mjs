@@ -26,7 +26,7 @@ import { known_signs } from '../state/map-signs.mjs';
 // the page has not loaded the creature art.
 const scene = {
   view: null, art: null, game: null, map: null, win: null, size: 0, creature: null, fade: null, signs: null,
-  hide: null, trod_colour: -1, own_scale: 1,
+  hide: null, trod_colour: -1, own_scale: 1, plate: 0,
 };
 // Where the mark being asked about stands: a tile of its place, or a side; and the mini a kind's mark draws.
 const spot = { x: 0, y: 0, mini: 0, faded: 0 };   // faded: 1 for a sign the sweep read a turn ago
@@ -223,11 +223,17 @@ function landmark_there(cell, found) {
   return 1;
 }
 
+// Is the row a landmark's, drawn as a plate: the scene asks for it (look around), where the large piece would lie under him?
+function plate_row(row) {
+  return scene.plate === 1 && (row.mark === MAPMARK_LANDMARK_Q || row.mark === MAPMARK_LANDMARK_FOUND);
+}
+
 // The view's x and y of the middle of the tile the row says, in the place whose corner is (left, top).
 function mark_middle(row, left, top, out) {
   const scale = scene.win.scale;
   out.x = left + spot.x * scale + (scale >> 1);
   out.y = top + spot.y * scale + (scale >> 1);
+  if (plate_row(row)) out.y -= scale;   // a landmark's plate stands on the tile above it
 }
 
 const middle = { x: 0, y: 0 };
@@ -290,7 +296,7 @@ function middle_blit(row, piece, left, top) {
 
 // The marks of one row in the place at `cell`, whose corner is (left, top) in the view.
 function row_draw(row, cell, left, top) {
-  const piece = scene.size === MAP_SIZE_CLOSE ? row.big : row.small;
+  const piece = scene.size === MAP_SIZE_CLOSE && !plate_row(row) ? row.big : row.small;
   if (piece === MAPPIECE_NONE || loikas_hidden(row, cell)) return;
   const ask = ASKS[row.mark];
   const instances = ask.count(cell);
@@ -326,6 +332,7 @@ function scene_take(view, loaded, game, win, show) {
   scene.hide = show.hide_loikas ?? null;
   scene.trod_colour = show.trod_colour ?? -1;
   scene.own_scale = show.own_scale ?? 1;
+  scene.plate = show.plate ?? 0;
   const minis_loaded = loaded.art && loaded.art.creature_minis && loaded.set;
   scene.creature = minis_loaded ? { rows: loaded.art.creature_rows, minis: loaded.art.creature_minis } : null;
   scene.fade = minis_loaded ? loaded.set.fade : null;
@@ -340,7 +347,8 @@ function scene_take(view, loaded, game, win, show) {
 // (the start map shows nothing else he has learned). The map room's three options (docs/map.md, 'The Station's map room'): own_on_top: 1
 // leaves his own marks out of the pass, for the caller's own_only pass after the rest; hide_loikas: a table by realm cell, 1 where the
 // Loikas' marks are left out (the way runs through); trod_colour: the palette number the trodden dot's one colour is drawn in, absent for
-// the game's own; own_scale: the size his own marks' pixels are drawn at (2: the pane's), absent for 1.
+// the game's own; own_scale: the size his own marks' pixels are drawn at (2: the pane's), absent for 1; plate: 1 draws a landmark's mark as
+// its small piece on the tile above its tile (look around, where the large piece would lie under him), absent for 0.
 // loaded: the page's files (the map file, the map art); game: the game in play.
 export function mapmarks_draw(view, loaded, game, win, show) {
   scene_take(view, loaded, game, win, show);

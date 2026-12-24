@@ -13,6 +13,7 @@ import { dock_known_add } from '../state/dock.mjs';
 import { stones_new } from '../state/stones.mjs';
 import { podw_put, podw_set_buried } from '../state/hold.mjs';
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
+import { MAPFILE_CELLS_W } from '../data/mapfile.mjs';
 import {
   MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE, MAPPIECES, MAPPIECE_FLAG_20, MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_Q_40,
   MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_FOUND_40, MAPPIECE_GATE_20, MAPPIECE_GATE_40, MAPPIECE_POD_20, MAPPIECE_SKULL_20,
@@ -21,6 +22,9 @@ import {
   MAPPIECE_BEAT_40, MAPPIECE_BOLT_40, SWEEP_ALL, SWEEP_BOLT,
 } from '../data/map.mjs';
 import { strike_skull_set } from '../state/strike.mjs';
+import { TILE_COUNT, TILE_REF_COUNT } from '../data/probe-tiles.mjs';
+import { SIGNS } from '../data/signs.mjs';
+import { ONCE_TILE } from '../data/once.mjs';
 
 // each piece's side, by code: the first fifteen, then 20 for those no test here draws, then the beat and the charge at 20 and 40
 const SIDE_SIZE = [20, 20, 40, 20, 40, 20, 40, 20, 20, 20, 20, 20, 40, 20, 40, ...new Array(31).fill(20), 20, 40, 20, 40];
@@ -320,4 +324,30 @@ test('the trodden line is drawn in the Trail state only', () => {
   game_trod_put(game, LM_CELL, 5, 27);
   const dots = (layers) => count(draw(game, MAP_SIZE_WHOLE, layers), colour_of(MAPPIECE_TRODDEN_20));
   assert.deepEqual(MAP_SHOW.map(dots), [0, 0, 0, 400, 0]);
+});
+
+test('every mark the map or look around draws has a tile in the Probe, and a new one a first-time line', () => {
+  for (const row of MAPMARK_ROWS) {
+    assert.ok(row.tile >= 0 && row.tile < TILE_COUNT, 'the mark ' + row.mark + ' names a tile of the Probe');
+    assert.ok(ONCE_TILE.includes(row.tile), 'a once code opens the tile of the mark ' + row.mark);
+    if (row.tile >= TILE_REF_COUNT) assert.ok(SIGNS.some((sign) => sign.tile === row.tile), 'a first-time line for ' + row.mark);
+  }
+});
+
+test('in look around a landmark\'s mark is its small piece on the tile above its tile; on the map it is as it was', () => {
+  const game = game_new();
+  game.days = 1;
+  const win = { x: 100, y: 100, scale: 12, col: LM_CELL % MAPFILE_CELLS_W, row: (LM_CELL / MAPFILE_CELLS_W) | 0, cols: 1, rows: 1 };
+  const draw = (extra) => {
+    const view = new Uint16Array(VIEW_W * VIEW_H);
+    mapmarks_draw(view, { map: land_make(), mapart }, game, win, Object.assign({ size: MAP_SIZE_CLOSE, layers: MAP_SHOW[0] }, extra));
+    return view;
+  };
+  const middle_x = 100 + LM_TILE[0] * 12 + 6;
+  const middle_y = 100 + LM_TILE[1] * 12 + 6;
+  const plate = draw({ plate: 1 });
+  assert.equal(plate[(middle_y - 12) * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_20), 'the small piece, a tile above');
+  assert.notEqual(plate[(middle_y + 12) * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_40), 'the large piece is not drawn');
+  const map = draw({});
+  assert.equal(map[(middle_y + 12) * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_40), 'the map draws the large piece on the tile');
 });

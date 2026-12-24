@@ -67,12 +67,14 @@ export const ENERGY_Y = 77;
 export const ENERGY_N_X = 350;
 export const ENERGY_N_Y = 77;
 
-// The signs met: 40 x 40 tiles, 46 apart, nine a row, four rows at most; the brackets stand 3 px outside the tile in focus.
+// The signs met: 40 x 40 tiles, 46 apart, nine a row; four rows stand in the band above the field guide and the list scrolls a row when
+// the brackets walk past them (more than 36 met); the brackets stand 3 px outside the tile in focus.
 export const TILE_X0 = 21;
 export const TILE_Y0 = 230;
 export const TILE_PITCH = 46;
 export const TILE_COLS = 9;
-export const TILE_SHOWN = 36;
+export const TILE_ROWS = 4;
+export const TILE_SHOWN = 42;   // the most the list holds: every tile of data/probe-tiles.mjs
 export const TILE_SIZE = 40;
 
 // What the Probe's own price for the next tier costs, the reference's PRICE (tuning.mjs).

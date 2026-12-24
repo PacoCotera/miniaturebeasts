@@ -410,7 +410,8 @@ export function screen_peek(st) {
   band_show(st, 0);
   ui.sep_a = cond_line_sep(st.wx, 1);
   ui.sep_b = cond_line_sep(st.wx, 0);
-  const word = line_show(ui.row, { ok: '', back: '', forms: [] }, { with_wind: ui.sep_a, without_wind: ui.sep_b });
+  const forms = st.peek_line === '' ? [] : [type_clean(st.peek_line)];   // a found landmark near him names itself
+  const word = line_show(ui.row, { ok: '', back: '', forms }, { with_wind: ui.sep_a, without_wind: ui.sep_b });
   message_show('', -1, 0);
   cond_line_show(st.wx, word);
 }

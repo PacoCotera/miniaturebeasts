@@ -206,6 +206,7 @@ export function status_new() {
     pt_kind: -1,                               // the kind of the mibi that walks with him (SP_*), -1 for none; her top-bar face
     pt_stays: 0,                               // 1 while she waits (told to stay, or on a pod she smelled): the top bar says so
     pt_name: '',                               // her name (main-scene.mjs partner_fill_name)
+    peek_line: '',                             // the peek's bottom line: a found landmark within two tiles (ui/map-card.mjs)
     goal_name: '',                             // the place the goal band names when it is the target (main-scene.mjs goal_fill_name)
     spent: 0, days: 0, part: 0, level: 0, exp_n: 1, edge: 0, phase: 2, cell: 0,
     near: LEFT_FRUIT,                          // the kind of the nearest thing in sight to take (pods, slab finds and fruit)

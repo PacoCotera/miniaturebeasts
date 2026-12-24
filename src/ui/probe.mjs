@@ -11,7 +11,7 @@ import { WORD_CLOSE } from '../data/end-words.mjs';
 import {
   GRID_X, GRID_Y, GRID_DOT, GRID_PITCH, DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, DOT_MAX, PLATE_X, PLATE_STEP, PLATE_Y, PLATE_W,
   PLATE_H, SLOT_X, SLOT_STEP, SLOT_Y, ENERGY_X, ENERGY_Y, ENERGY_N_X, ENERGY_N_Y,
-  TILE_X0, TILE_Y0, TILE_PITCH, TILE_COLS, TILE_SHOWN, TILE_SIZE, PRICE_TIER2_ENERGY, PRICE_TIER2_DATA, GUIDE_SHOWN, GUIDE_STEP,
+  TILE_X0, TILE_Y0, TILE_PITCH, TILE_COLS, TILE_ROWS, TILE_SIZE, PRICE_TIER2_ENERGY, PRICE_TIER2_DATA, GUIDE_SHOWN, GUIDE_STEP,
   GUIDE_PIC_DX, GUIDE_PIC_DY,
   PROBE_BAR_RIGHT, GROUND_TILE, PRICE_X, PRICE_Y, PRICE_W, PRICE_H,
 } from '../data/probe.mjs';
@@ -36,7 +36,7 @@ const COL_MINT = 0xadf6e0;       // an explored cell of the reach grid
 const PLATE_MAX = 4;
 const GUIDE_Y = 420;
 
-const state = { open: 0, focus: 0 };
+const state = { open: 0, focus: 0, top: 0 };   // top: the row of signs at the top of the band
 const ui = {
   root: 0, title: 0, tier: 0, shield: 0, reach: 0, hold: 0, count: 0, ring: 0, energy_n: 0, energy: 0, price: 0, price_box: 0, signs: 0,
   signs_none: 0, sign_name: 0, guide: 0, guide_none: 0, line: 0, row: null, art: null,
@@ -122,7 +122,7 @@ function hold_make(root, art) {
 function signs_make(root, art) {
   ui.signs = type_label_make(root, COL_MIST, TYPE_NORMAL);
   ui.signs_none = type_label_make(root, COL_STONE, TYPE_NORMAL);
-  for (let i = 0; i < TILE_SHOWN; i++) ui.tile.push(image_make(root, art.tile[0].dsc, 0, SCREEN_H));
+  for (let i = 0; i < TILE_COLS * TILE_ROWS; i++) ui.tile.push(image_make(root, art.tile[0].dsc, 0, SCREEN_H));
   ui.brackets = brackets_make(root, COL_AMBER);
   ui.sign_name = type_label_make(root, COL_BONE, TYPE_NORMAL);
   ui.guide = type_label_make(root, COL_MIST, TYPE_NORMAL);
@@ -140,6 +140,7 @@ export function probe_is_open() {
 export function probe_open() {
   state.open = 1;
   state.focus = 0;
+  state.top = 0;
 }
 
 export function probe_close() {
@@ -237,15 +238,19 @@ function hold_show(pr) {
   put(ui.energy_n, '' + pr.energy, ENERGY_N_X, ENERGY_N_Y);
 }
 
-// The signs met, nine to a row, the brackets on the one in focus and its name at the right of the heading. Returns the
-// sign in focus, -1 for none.
+// The signs met, nine to a row and four rows in view (a fifth scrolls in when the brackets reach it), the brackets on the one in focus
+// and its name at the right of the heading. Returns the sign in focus, -1 for none.
 function signs_show(pr) {
   put(ui.signs, WORD_SIGNS, 24, 208);
   put(ui.signs_none, pr.sign_n === 0 ? WORD_SIGNS_NONE : '', 24, pr.sign_n === 0 ? 236 : SCREEN_H);
-  for (let i = 0; i < TILE_SHOWN; i++) {
-    if (i >= pr.sign_n) { lv.obj_set_pos(ui.tile[i], 0, SCREEN_H); continue; }
-    lv.image_set_src(ui.tile[i], ui.art.tile[pr.sign[i]].dsc);
-    lv.obj_set_pos(ui.tile[i], TILE_X0 + TILE_PITCH * (i % TILE_COLS), TILE_Y0 + TILE_PITCH * ((i / TILE_COLS) | 0));
+  const focus_row = (state.focus / TILE_COLS) | 0;
+  if (focus_row < state.top) state.top = focus_row;
+  if (focus_row >= state.top + TILE_ROWS) state.top = focus_row - TILE_ROWS + 1;
+  for (let slot = 0; slot < TILE_COLS * TILE_ROWS; slot++) {
+    const sign = state.top * TILE_COLS + slot;
+    if (sign >= pr.sign_n) { lv.obj_set_pos(ui.tile[slot], 0, SCREEN_H); continue; }
+    lv.image_set_src(ui.tile[slot], ui.art.tile[pr.sign[sign]].dsc);
+    lv.obj_set_pos(ui.tile[slot], TILE_X0 + TILE_PITCH * (slot % TILE_COLS), TILE_Y0 + TILE_PITCH * ((slot / TILE_COLS) | 0));
   }
   if (pr.sign_n === 0) {
     brackets_put(ui.brackets, 0, SCREEN_H, TILE_SIZE + 6, TILE_SIZE + 6);
@@ -254,7 +259,7 @@ function signs_show(pr) {
   }
   const focus = state.focus;
   brackets_put(
-    ui.brackets, TILE_X0 + TILE_PITCH * (focus % TILE_COLS) - 3, TILE_Y0 + TILE_PITCH * ((focus / TILE_COLS) | 0) - 3,
+    ui.brackets, TILE_X0 + TILE_PITCH * (focus % TILE_COLS) - 3, TILE_Y0 + TILE_PITCH * (focus_row - state.top) - 3,
     TILE_SIZE + 6, TILE_SIZE + 6
   );
   put_right(ui.sign_name, TILE_NAME[pr.sign[focus]], 432, 208);

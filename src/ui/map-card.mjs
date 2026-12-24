@@ -21,7 +21,7 @@ import { way_drawn } from '../state/way-line.mjs';
 import { WORD_LAND_NAME, WORD_WAY } from '../data/words.mjs';
 import {
   MAPCARD_LINES, MAPCARD_ICON_STEP, SIGN_BEAT, SIGN_BOLT, SIGN_TRACKS, MAPPIECE_SKULL_20, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20,
-  MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_FOUND_20,
+  MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_FOUND_20, PEEK_LANDMARK_NEAR,
 } from '../data/map.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { finder_distance } from '../state/map-finder.mjs';
@@ -81,6 +81,15 @@ function landmark_line(loaded, game, cell) {
   if (known_landmark_found(game, loaded.map, cell) === 0) return WORD_CARD_LANDMARK_TOLD;
   const name = known_landmark_name(loaded.map, cell);
   return name === '' ? WORD_CARD_LANDMARK_NO_NAME : name + WORD_CARD_LANDMARK;
+}
+
+// The bottom line of look around: the name and what it is of a found landmark that stands on his tile or within PEEK_LANDMARK_NEAR tiles of
+// it in the place he is in; '' for none (a landmark not found is not named).
+export function peek_landmark_line(loaded, game) {
+  const cell = game.cell;
+  if (known_has_landmark(loaded.map, cell) === 0 || known_landmark_found(game, loaded.map, cell) === 0) return '';
+  if (Math.max(Math.abs(loaded.map.lm_x[cell] - game.x), Math.abs(loaded.map.lm_y[cell] - game.y)) > PEEK_LANDMARK_NEAR) return '';
+  return landmark_line(loaded, game, cell);
 }
 
 // The Loikas last seen in the place at `cell`, those of today first, then the latest turn first (insertion: a place holds few).

@@ -1,5 +1,5 @@
 // The codes of the reference's once-flags (the keys its `found` list can hold), written from the reference's own tables so none is retyped: src/data/once.mjs.
-// The keys come from the SIGN table (each key and each `also` spelling), the TILES table's own flags, APPROACH_ONCE and the literal keys the page spends. The 36 `met:` + tile keys come last, in the order of TILES.
+// The keys come from the SIGN table (each key and each `also` spelling), the TILES table's own flags, APPROACH_ONCE and the literal keys the page spends. The `met:` + tile keys come last (the reference's 36, then the rewrite's own), in the order of TILES.
 // usage: node parity/bake-once.mjs <reference tree> <out file>       node parity/bake-once.mjs --check <reference tree> <out file>   (exit 1 when the file is not what this writes)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -66,8 +66,10 @@ for (const l of lits) { if (!text.includes(l)) throw new Error('the reference no
 const appr = find(/const APPROACH_ONCE = \{([^}]*)\}/, 'APPROACH_ONCE')[1];
 for (const m of appr.matchAll(/'(teach:[a-z]+)'/g)) add(m[1]);
 
-if (tile_ids.join() !== TILE_ID.join()) throw new Error('the reference\'s TILES are not the order of data/probe-tiles.mjs: bake that first');
+if (tile_ids.join() !== TILE_ID.slice(0, tile_ids.length).join()) throw new Error('the reference\'s TILES are not the order of data/probe-tiles.mjs: bake that first');
 const met_base = keys.length + 1;
+// the rewrite's own tiles (data/probe-tiles.mjs, after the reference's) have a `met:` code each, after the reference's
+for (const id of TILE_ID) { if (!tile_ids.includes(id)) tile_ids.push(id); }
 for (const id of tile_ids) { add('met:' + id); name_tile('met:' + id, id); }
 const code_of = (k) => keys.indexOf(k) + 1;
 // the tile each code opens in the Probe's list, -1 for a code that opens none (a hint, a teaching line, an approach line)
@@ -82,7 +84,7 @@ lines.push('// A tile\'s `met:` code is ONCE_MET plus the tile\'s number (data/p
 lines.push('export const ONCE_N = ' + keys.length + ';');
 lines.push('export const ONCE_FRUIT = ' + code_of('fruithelp') + ';            // the fruit sign, key fruithelp');
 lines.push('export const ONCE_TEACH_EATS = ' + code_of('teach:eats') + ';      // key teach:eats: the teaching line for a Loika eating from his hand');
-lines.push('export const ONCE_MET = ' + met_base + ';              // met:tracks; the 36 `met:` codes follow in the order of the tiles');
+lines.push('export const ONCE_MET = ' + met_base + ';              // met:tracks; the ' + tile_ids.length + ' `met:` codes follow in the order of the tiles');
 lines.push('// The reference\'s spelling of each code, read only by the converter and the migration.');
 lines.push('export const ONCE_KEY = [');
 lines.push('  \'\',');

@@ -3,8 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ACT_LEFT, ACT_RIGHT, ACT_UP, ACT_DOWN, ACT_CONFIRM } from '../data/codes.mjs';
-import { TILE_COLS, DOT_SHOWN, DOT_HERE, DOT_EXPLORED, GUIDE_STEP, GUIDE_PIC_DX, GUIDE_PIC_DY } from '../data/probe.mjs';
-import { TILE_NAME } from '../data/probe-tiles.mjs';
+import {
+  TILE_COLS, TILE_ROWS, TILE_Y0, TILE_PITCH, DOT_SHOWN, DOT_HERE, DOT_EXPLORED, GUIDE_STEP, GUIDE_PIC_DX, GUIDE_PIC_DY,
+} from '../data/probe.mjs';
+import { TILE_NAME, TILE_COUNT } from '../data/probe-tiles.mjs';
 import { WORD_PROBE, WORD_TIER, WORD_SIGNS_NONE, WORD_GUIDE_NONE, WORD_EXPLORED, WORD_TIER_TWO } from '../data/probe-words.mjs';
 import { probe_new } from '../rules/probe.mjs';
 import { probe_build, probe_open, probe_close, probe_is_open, probe_key, probe_show } from './probe.mjs';
@@ -18,7 +20,7 @@ import { screen_show } from './screen.mjs';
 const log = screens_fixture();
 const picture = { dsc: 5, dx: 0, dy: 0 };
 probe_build({
-  tile: Array.from({ length: 40 }, () => picture), bg: picture, slot: [picture, picture, picture], energy: picture,
+  tile: Array.from({ length: TILE_COUNT }, () => picture), bg: picture, slot: [picture, picture, picture], energy: picture,
   pods: Array.from({ length: 8 }, () => picture), guide: [picture, picture, picture],
 });
 
@@ -133,4 +135,21 @@ test('opened from the start map the bar says the tier alone, and the map’s not
   from = log.length;
   screen_show(st, 'meadow', -1, 0);
   assert.ok(said_since(log, from).includes(note));
+});
+
+test('all tiles met wrap onto rows of the band; the list scrolls a row past the fourth, and every tile can be reached', () => {
+  const pr = record_with(TILE_COUNT);
+  probe_open();
+  // a row at a time down to the fifth row, which scrolls in: the band holds TILE_ROWS rows and the sign in focus is named
+  assert.equal(focused_after(pr, Array(TILE_ROWS).fill(ACT_DOWN)), type_clean(TILE_NAME[TILE_ROWS * TILE_COLS]));
+  const from = log.length;
+  probe_show(pr);
+  const spots = log.slice(from).filter(
+    (call) => call.name === 'obj_set_pos' && call.args[2] >= TILE_Y0 && call.args[2] < 400 && (call.args[1] - 21) % TILE_PITCH === 0
+  );
+  assert.ok(spots.length > 0);
+  for (const spot of spots) assert.ok(spot.args[2] <= TILE_Y0 + (TILE_ROWS - 1) * TILE_PITCH, 'no tile lies on the field guide');
+  // to the last tile, and back to the first
+  assert.equal(focused_after(pr, Array(TILE_COUNT).fill(ACT_RIGHT)), type_clean(TILE_NAME[TILE_COUNT - 1]));
+  assert.equal(focused_after(pr, Array(TILE_COUNT).fill(ACT_LEFT)), type_clean(TILE_NAME[0]));
 });
