@@ -155,11 +155,11 @@ test('eight at one cup: two on its sides, the others farther out with a free til
   // 20 more actions at dawn with the cup full: the six who wait never move, the two on its sides drink and keep facing it
   s.lv.feat_full[0] = 1;
   s.g.spent = PART_FROM[PART_DAWN] + 100;
-  tick(s, 60, 0);   // each settles to her stand with the whole herd about her (they were first placed one by one)
+  tick(s, 60, 1);   // each settles to her stand with the whole herd about her (they were first placed one by one)
   const moved = new Array(8).fill(0);
   let last = who.map((a) => [s.pl.cr_x[a], s.pl.cr_y[a]].join());
   for (let k = 0; k < 20; k++) {
-    tick(s, 1, 0);
+    tick(s, 1, 1);
     for (let a = 0; a < 8; a++) {
       const now = [s.pl.cr_x[who[a]], s.pl.cr_y[who[a]]].join();
       if (now !== last[a]) moved[a] += 1;

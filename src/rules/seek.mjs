@@ -201,12 +201,19 @@ function cup_start(game, level, i, world) {
   return 1;
 }
 
-// A drinker going for a cup: it gives up when the cup is not full, the dew is gone or he came too close, drinks beside it, else walks on.
+// Has drinker i no cause left to go for the cup at `slot`: the dew is gone, the cup is not open to him, or a Wickle finds both sides taken.
+function cup_given_up(game, level, i, slot, keep) {
+  const place = game_here(game);
+  if (!dew_open(game, place, i) || !cup_open(game, level, slot, keep)) return 1;
+  return cup_sides_taken(level, place, i, slot);
+}
+
+// A drinker going for a cup: it gives up (cup_given_up), drinks beside it, else walks on.
 function cup_act(game, level, i, world) {
   const place = game_here(game);
   const slot = place.cr_fid[i];
   const keep = keep_of(place.cr_bold[i], world.fog) - 1;
-  if (!dew_open(game, place, i) || !cup_open(game, level, slot, keep)) {
+  if (cup_given_up(game, level, i, slot, keep) === 1) {
     game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
   } else if (cheb(place.cr_x[i], place.cr_y[i], level.feat_x[slot], level.feat_y[slot]) <= 1) {
     cup_arrived(game, level, i, world);
