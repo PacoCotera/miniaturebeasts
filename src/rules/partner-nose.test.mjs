@@ -56,11 +56,15 @@ test('an Untuva at his heel smells a buried pod within 3 tiles, shows it, and wa
   assert.equal(place.pod.out[at], 1);
   assert.equal(partner_nosing(game), 1);
   assert.equal(partner_heel(game), 0, 'no help, no extra tile while she waits');
-  assert.deepEqual([place.pt_x, place.pt_y], [2, 2], 'his own tile is not free for her: she waits behind him');
   assert.equal(game.note_kind[game.note_n - 1], MSG_SIGN_NOSE_NEAR, 'he is two tiles from the pod: "close by"');
+  const at_him = () => place.pt_x === game.x && place.pt_y === game.y;
+  const [from_x, from_y] = [place.pt_x, place.pt_y];
   walk_press(game, lv, DIR_RIGHT);
-  assert.deepEqual([place.pt_x, place.pt_y], [3, 2], 'she goes on a tile for each step of his');
-  assert.equal(game.spent, 3, 'only his steps cost a light');
+  assert.equal(Math.abs(place.pt_x - from_x) + Math.abs(place.pt_y - from_y), 1, 'she goes one tile for each step of his');
+  assert.equal(at_him(), false);
+  for (let i = 0; i < 6; i++) walk_press(game, lv, i % 2 === 0 ? DIR_LEFT : DIR_RIGHT);   // he paces; she goes round him
+  assert.deepEqual([place.pt_x, place.pt_y], [5, 2], 'she is on the pod and waits there');
+  assert.equal(game.spent, 9, 'only his steps cost a light');
 });
 
 test('a pod farther off than the nose, an unburied one and a shown one are not smelled; a Loika has no nose', () => {
@@ -111,9 +115,11 @@ test('"come" before the dig: she is at his heel and does not go back to the pod,
 
 test('a cliff between: she stops on the nearest tile and the pod still shows', () => {
   const [game, lv] = setup(SP_UNTUVA);
-  const at = bury(game, 4, 2);
+  const at = bury(game, 5, 2);
+  for (let row = 0; row < 6; row++) lv.line[row * 10 + 4] = 1;   // a wall across the place at column 4
   const place = game_here(game);
-  walk_press(game, lv, DIR_RIGHT);
+  for (let i = 0; i < 4; i++) walk_press(game, lv, i % 2 === 0 ? DIR_RIGHT : DIR_LEFT);
   assert.equal(place.pod.hid[at], 0);
   assert.equal(place.pt_stay, PARTNER_NOSE);
+  assert.equal(place.pt_x, 3, 'on the nearest tile this side of the wall');
 });

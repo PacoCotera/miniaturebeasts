@@ -3,7 +3,7 @@
 // of his and waits there (PARTNER_NOSE: no help, no extra tile, the top bar says she stays) until he digs it up (she is at his heel
 // again) or tells her to come (the pod stays shown, so it is not found twice). Writes only through state/.
 import { PHASE_PLACE } from '../data/expedition.mjs';
-import { DIR_DX, DIR_DY } from '../data/walk.mjs';
+import { DIR_DX, DIR_DY, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { PARTNER_NOSE, PARTNER_NOSE_REACH, PARTNER_NOSE_KIND } from '../data/partner.mjs';
 import { MSG_SIGN_NOSE_HERE, MSG_SIGN_NOSE_NEAR } from '../data/codes.mjs';
 import { SIGN_PRI_NOTICE } from '../data/signs.mjs';
@@ -20,21 +20,58 @@ function tiles_between(ax, ay, bx, by) {
   return Math.abs(ax - bx) + Math.abs(ay - by);
 }
 
-// One tile toward the pod `at` of the list, on ground she can stand on and nearer than where she is; when no neighbour is nearer she stops
-// (a cliff between: the nearest tile, the pod still shows).
-function nose_walk(game, lv, place, at) {
-  const tx = place.pod.x[at];
-  const ty = place.pod.y[at];
-  let best_far = tiles_between(place.pt_x, place.pt_y, tx, ty);
-  let best_x = -1;
-  let best_y = -1;
+const SPAN = PLACE_MAX_W * PLACE_MAX_H;
+const came = new Int16Array(SPAN);   // for each tile reached by the search: the tile it was reached from, -1 for not reached
+const queue = new Int16Array(SPAN);
+
+// The tiles next to tile `at` of the search that she can stand on and the search has not reached: they join the queue. Returns the new tail.
+function reach_expand(game, lv, at, tail) {
+  const wide = lv.grid.width;
+  const ax = at % wide;
+  const ay = (at / wide) | 0;
+  let end = tail;
   for (let dir = 0; dir < 4; dir++) {
-    const nx = place.pt_x + DIR_DX[dir];
-    const ny = place.pt_y + DIR_DY[dir];
-    const far = tiles_between(nx, ny, tx, ty);
-    if (far < best_far && stand_wild(game, lv, -1, nx, ny) === 1) { best_far = far; best_x = nx; best_y = ny; }
+    const nx = ax + DIR_DX[dir];
+    const ny = ay + DIR_DY[dir];
+    if (nx < 0 || ny < 0 || nx >= wide || ny >= lv.grid.height || came[ny * wide + nx] >= 0) continue;
+    if (stand_wild(game, lv, -1, nx, ny) === 0) continue;
+    came[ny * wide + nx] = at;
+    queue[end] = ny * wide + nx;
+    end += 1;
   }
-  if (best_x >= 0) { place.pt_x = best_x; place.pt_y = best_y; }
+  return end;
+}
+
+// The tile she goes toward from tile `from`: the tile (tx, ty) when she can reach it over ground she can stand on, else the reached tile
+// nearest it (a cliff between: she stops there and the pod still shows). Her tile is `from` when she is nearest already.
+function reach_goal(game, lv, from, tx, ty) {
+  const wide = lv.grid.width;
+  came.fill(-1);
+  came[from] = from;
+  queue[0] = from;
+  let head = 0;
+  let tail = 1;
+  let best = from;
+  let best_far = tiles_between(from % wide, (from / wide) | 0, tx, ty);
+  while (head < tail && best_far > 0) {
+    const at = queue[head];
+    head += 1;
+    const far = tiles_between(at % wide, (at / wide) | 0, tx, ty);
+    if (far < best_far) { best = at; best_far = far; }
+    tail = reach_expand(game, lv, at, tail);
+  }
+  return best;
+}
+
+// One tile toward the pod `at` of the list along the shortest way over ground she can stand on, round whatever is in it.
+function nose_walk(game, lv, place, at) {
+  const wide = lv.grid.width;
+  const from = place.pt_y * wide + place.pt_x;
+  let goal = reach_goal(game, lv, from, place.pod.x[at], place.pod.y[at]);
+  if (goal === from) return;
+  while (came[goal] !== from) goal = came[goal];
+  place.pt_x = goal % wide;
+  place.pt_y = (goal / wide) | 0;
 }
 
 function untuva_partner(game) {
