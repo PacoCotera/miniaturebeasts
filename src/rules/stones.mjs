@@ -144,6 +144,7 @@ function stones_nearest(game, lv, out, on_screen) {
   out.x = lv.feat_x[best];
   out.y = lv.feat_y[best];
   out.distance = best_d;
+  out.charged = stone_charge(lv, game_here(game).piece, best) > 0 ? 1 : 0;
   return 1;
 }
 

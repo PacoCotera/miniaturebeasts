@@ -300,14 +300,14 @@ test('a step off the edge toward a cell the game does not hold, or past the rang
 test('a step across the edge onto a tile that does not walk is refused with that tile\'s words; a rim line across the side refuses it too', () => {
   const a = place(8, 8);
   const b = place(8, 8, [], [[0, 4]]);   // water at the first column of place 6, row 4
-  assert.equal(edge_landing(a, b, DIR_RIGHT, 7, 4), -1);
+  assert.equal(edge_landing(a, b, DIR_RIGHT, 4 * 256 + 7), -1);
   assert.equal(edge_refusal_message(b, DIR_RIGHT, 7, 4), MSG_BLOCK_WATER);
-  assert.equal(edge_landing(a, b, DIR_RIGHT, 7, 3), 3 * 256);
+  assert.equal(edge_landing(a, b, DIR_RIGHT, 3 * 256 + 7), 3 * 256);
   const c = place(8, 8, [], [], [[7, 2, DIR_RIGHT]]);   // a rim line leaving place c's right edge on row 2
-  assert.equal(edge_landing(c, a, DIR_RIGHT, 7, 2), -1);
+  assert.equal(edge_landing(c, a, DIR_RIGHT, 2 * 256 + 7), -1);
   assert.equal(edge_refusal_message(a, DIR_RIGHT, 7, 2), MSG_CROSS_STEEP);   // the tile across is open ground: the cliff's words
   const d = place(8, 8, [[0, 5]]);
-  assert.equal(edge_landing(a, d, DIR_RIGHT, 7, 5), -1);
+  assert.equal(edge_landing(a, d, DIR_RIGHT, 5 * 256 + 7), -1);
 });
 
 test('a side opens only where two or more neighbouring pairs of tiles walk on both sides', () => {

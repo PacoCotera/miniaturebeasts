@@ -9,6 +9,7 @@ import { livingOf, mibiReq, mibiRequest, mibiVariantReq, figureOf } from "./home
 import { roomRegion, roomData, roomName, withLight } from "./room-props.mjs";
 import { frameOf, restLowOf } from "../genome.mjs";
 import { ownLooks } from "../looks.mjs";
+import { menuLooks } from "../look-words.mjs";
 import { fill } from "./words.mjs";
 import { podPlateWords } from "./goal-words.mjs";
 import { growIn } from "../age-words.mjs";
@@ -47,12 +48,13 @@ export function likesLine(st, m, Sg, now) {
   const words = F.likesOf(st, m, now).map((like) => (F.CARD_WORD[like.word] ?? like.word) + (like.has ? Sg.card.tick : ""));
   return fill(Sg.card.likes, { list: words.join(" \u00b7 ") });
 }
+// The room menu names her marking and her eyes (editorial 12-24): "plain coat · amber eyes", always both.
+const MENU_TRAITS = ["markings", "iris"];
 export function looksLine(st, m, Sg) {
   const sp = S.speciesOf(m), fr = frameOf(sp), kin = living(st).filter((x) => S.speciesOf(x) === sp);
   if (kin.length < 2) return [fill(Sg.card.only, { Species: S.spName(m) })];
-  const mine = ownLooks(fr, m), all = kin.map((x) => ownLooks(fr, x)), out = [];
-  for (const t of Object.keys(mine)) if (all.some((l) => l[t] !== mine[t])) { out.push(String(mine[t])); if (out.length === 3) break; }
-  return out;
+  const mine = ownLooks(fr, m);
+  return menuLooks(sp, mine, MENU_TRAITS);
 }
 // The partners of `a` for the partner pick: every other mibi of the player with the reason one is not; the eligible ones ranked by kinship, furthest first
 export function partnersOf(st, sv, a, settings) {
@@ -98,7 +100,7 @@ export function platesOf(st, sv, m, settings, Sg, docked) {
   } else {
     const b = S.tuckBlock(st, sv, m);
     const h = !b ? null : b.key === "carried" ? onboard : b.key === "last" ? held(W.last, "last") : tucked;
-    out.push({ act: "tuckAway", verb: P.tuck, price: "", ...(h ?? { held: false, why: W.tuck }) });
+    out.push({ act: "tuckAway", verb: landWord(st, P.tuck), price: "", ...(h ?? { held: false, why: W.tuck }) });
   }
   { let h = null; const nY = youngWhen(st, m, settings);
     if (w === "carried") h = held(Sg.why.partnerOut, "onboard"); else if (w === "store") h = tucked;
@@ -304,7 +306,7 @@ function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading, care, f
   if (/^room\./.test(cur ?? "")) return line;
   if (cur === "plate.nursery") { line.ok = F.plate.nursery; return line; }
   const p = plates.find((x) => x.id === cur);
-  if (p) { if (p.held) return line; const key = { look: "look", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p.act]; line.ok = fill(F.plate[p.free ? key + "Free" : key], { name: card.name, p: priceFig(p.price) }); return readySaid(line, rules); }
+  if (p) { if (p.held) return line; const key = { look: "look", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p.act]; line.ok = landWord(st, fill(F.plate[p.free ? key + "Free" : key], { name: card.name, p: priceFig(p.price) })); return readySaid(line, rules); }
   const o = S.mibiById(st, idOf(cur)); if (o && !pickHeld(st, sv, o, settings, Sg, S.docked(st))) line.ok = fill(F.lookCloser, { name: o.name });   // held (a traveller): no ✓, the message plate
   line.subject = wadingFoot(o, wading);
   C.offerLine(line, o, care);   // the ring is on her: ✓ Be with her

@@ -4,11 +4,11 @@
 // once. A kind that keeps a routine does not notice by its range: it hears by the carry table (rules/ease.mjs), and its events set the same
 // states (notice_heard, called from rules/creatures.mjs). Writes only through state/ (game_cr_*); the flight is rules/flight.mjs.
 // A creature drawn to a Loika's haunt for her calm window walks to her instead (rules/calm.mjs). Not here, later: the loud act's ring, the
-// partner's calm. The weather's shelter is
+// partner's calm of the Loika at his heel is state/partner-lights.mjs. The weather's shelter is
 // rules/shelter.mjs, called after the strike and the Call.
 import {
   NO_FLIGHT, NO_VISITOR, ST_HAB, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_DIVE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE,
-  ST_FULL,
+  ST_FULL, RT_DUSK,
   BOLD_CURIOUS, BOLD_NOTICE, ST_QUIET,
   NOTICE_FOG, ALERT_T, WATCH_T, APPROACH_T, APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, SETTLE_STAYS_AT, TILE_KEY,
 } from '../data/creatures.mjs';
@@ -21,6 +21,7 @@ import { sway_to_come, sway_mark, round_grass_is_tall } from './round.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
 import { game_cr_state, game_cr_goes, game_cr_flight, game_cr_calm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
+import { partner_calms } from '../state/partner-lights.mjs';
 import { ease_in_fog, ease_cover_at } from './ease.mjs';
 import { cr_step_toward } from './cr-step.mjs';
 import { calm_visit } from './calm.mjs';
@@ -29,6 +30,7 @@ import {
   habit_lose, dew_act, sun_tick, sun_due, SUN_NOT, gaze_tick, habit_start, habit_play, habit_free,
   habit_at_spot,
 } from './habit.mjs';
+import { air_tick, hop_tick } from './air.mjs';
 import { flight_start, flight_act, face_him, unhurried } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';
@@ -57,9 +59,11 @@ function keeps_routine(place, i) {
   return (SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) !== 0;
 }
 
-// How far off his walking step is noticed: the kind's range, a tile less for a bold one and two less in fog.
-function walk_range(sp, bold, fog) {
-  return SP_NOTICE_WALK[sp] - (bold > BOLD_NOTICE ? 1 : 0) - (fog === 1 ? NOTICE_FOG : 0);
+// How far off his walking step is noticed: the kind's range, a tile less for a bold one, two less in fog; under the partner's calm one
+// less again, but her calm never takes it under one tile. With no partner it is as it was.
+function walk_range(sp, bold, fog, calmed) {
+  const range = SP_NOTICE_WALK[sp] - (bold > BOLD_NOTICE ? 1 : 0) - (fog === 1 ? NOTICE_FOG : 0);
+  return calmed === 1 && range > 1 ? range - 1 : range;
 }
 
 // How far off his creeping step is noticed: the kind's range less one, never under one tile.
@@ -75,7 +79,7 @@ export function notice_threat(game, i, world) {
   const sp = place.cr_sp[i];
   if (keeps_routine(place, i) || world.moved === 0 || place.cr_st[i] === ST_EAT) return 0;
   const dist = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y) + (sp === SP_PEPLOS ? ease_cover_at(game.x, game.y) : 0);
-  if (world.walking === 1) return dist <= walk_range(sp, place.cr_bold[i], world.fog) ? 1 : 0;
+  if (world.walking === 1) return dist <= walk_range(sp, place.cr_bold[i], world.fog, partner_calms(game, i)) ? 1 : 0;
   return world.fog === 0 && dist <= creep_range(sp) && place.cr_bold[i] <= BOLD_CURIOUS ? 1 : 0;
 }
 
@@ -142,6 +146,17 @@ export function notice_wickle(game, level, i, rt, world) {
   if (place.cr_hab[i] === HAB_NONE) return Number(gaze_tick(game, level, i, rt, world) === 1 || sway_tick(game, level, i, rt) === 1);
   const swaying = habit_row(place.cr_sp[i], place.cr_hab[i]) === ROW_SWAY;   // the habit that plays
   return swaying ? sway_tick(game, level, i, rt) : gaze_tick(game, level, i, rt, world);
+}
+
+// The action of a Tuliko's habits: her airing (air.mjs air_tick: after rain) or her hop down a slope (hop.mjs hop_tick: by day at her
+// edge). While one plays she is stirred as a Wickle is (habit_startled); when a threat loses it she looks up, and begins again when she
+// is calm again, not on this action. Returns 1 when her own action is taken.
+export function notice_air(game, level, i, rt, world) {
+  const place = game_here(game), played = place.cr_hab[i] !== HAB_NONE;
+  if (habit_startled(game, level, i, world) === 1) return 1;
+  if (played && place.cr_hab[i] === HAB_NONE) return 0;
+  const by_day = rt < RT_DUSK ? 1 : 0;
+  return Number(air_tick(game, level, i, world, by_day) === 1 || hop_tick(game, level, i, rt, by_day) === 1);
 }
 
 // Did a strike land within STRIKE_STARTLE tiles of creature i?

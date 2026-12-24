@@ -2,9 +2,11 @@
 // Run: node --test src/ui/habit-lines-log.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { habit_log_line, near_log_line, find_log_line } from './habit-lines.mjs';
+import { habit_log_line, near_log_line, find_log_line, ease_say_line } from './habit-lines.mjs';
 import { book_note_detail } from '../rules/book.mjs';
 import { HAB_NONE, HAB_SLEEP, RANGE_FAR, RANGE_MID } from '../data/habit.mjs';
+import { EASE_SAY_CALMED, EASE_SAY_CALMED_FIRST } from '../data/ease.mjs';
+import { loika_name_of } from '../data/loika-names.mjs';
 import { ITEM_WHISKER, ITEM_CLAW } from '../data/hold.mjs';
 
 test('a far note that gave nothing says the shape; a sleeper that gave where she goes says it as the card does', () => {
@@ -22,4 +24,13 @@ test('the crept-near row and the keepsake rows', () => {
   assert.equal(near_log_line('Pip'), 'Crept to two steps from Pip.');
   assert.equal(find_log_line('Pip', ITEM_WHISKER), 'Pip left a whisker. In the case.');
   assert.equal(find_log_line('Pip', ITEM_CLAW), 'Pip left a shed claw. In the case.');
+});
+
+test('under the partner\'s calm: the wild one only lifts her ears; the first time the partner keeps her calm; no name, her kind', () => {
+  const names = Uint16Array.from([0, 0, 0, 0, 0, 0, 0, 0, 5]);
+  const st = (id, b) => ({ names, msg_a: id, msg_b: b, pt_name: 'Tita' });
+  const wild = loika_name_of(5);
+  assert.equal(ease_say_line(st(8, EASE_SAY_CALMED)), wild + ' only lifts her ears.');
+  assert.equal(ease_say_line(st(8, EASE_SAY_CALMED_FIRST)), wild + ' only lifts her ears. Tita keeps her calm.');
+  assert.equal(ease_say_line(st(3, EASE_SAY_CALMED)), 'The Loika only lifts her ears.');
 });

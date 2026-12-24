@@ -92,7 +92,7 @@ function in_view(x, y, width, height) {
 const screen_x = (px, cam) => px - cam.x;
 const screen_y = (py, cam) => BAR_H + py - cam.y;
 
-// The pawn and the other wild ones that are not hiding and are within sight (the reference's `k.inS`: the distance, not the veil, for a
+// His partner and the other wild ones that are not hiding and are within sight (the reference's `k.inS`: the distance, not the veil, for a
 // wild one shows under the veil too, and creature_seen is that distance): each with the room its bubble, pips and flee lines take
 // (creature `self` is the tag's own).
 function actors_block(inp, margin) {
@@ -104,6 +104,9 @@ function actors_block(inp, margin) {
     const box = { left: PAWN_DX - 4, top: PAWN_DY - 9, right: PAWN_DX + 36, bottom: PAWN_DY + 36 };
     block_add({ x: screen_x(pose.x, cam), y: screen_y(pose.y, cam) }, box, margin);
   }
+  if (sc.game.partner < 0 || pl.pt_x < 0) return;   // his partner, where she stands in the place
+  const body = { left: PAWN_DX, top: PAWN_DY, right: PAWN_DX + 32, bottom: PAWN_DY + 32 };
+  block_add({ x: screen_x((pl.pt_x + APRON) * TILE, cam), y: screen_y((pl.pt_y + APRON) * TILE, cam) }, body, margin);
 }
 
 // The pawn, with the fruit he carries.

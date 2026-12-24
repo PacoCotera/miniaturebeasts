@@ -31,11 +31,11 @@ test("the pod sealed from Nut says Nut's pod on the shelf; a pod with no named m
   assert.ok(rows.some((r) => r.title === "Nut's pod") && rows.some((r) => /^Loika · /.test(r.title)), JSON.stringify(rows.map((r) => r.title)));
   const t = shelfTexts(st);
   assert.ok(t.includes("Nut's pod"), "the shelf row names her: " + t.join(" | "));
-  assert.ok(t.some((x) => /^Loika from the /.test(x)), "the plain pod keeps its words: " + t.join(" | "));
+  assert.ok(t.some((x) => /^Loika found /.test(x)), "the plain pod keeps its words: " + t.join(" | "));
 });
 
 test("a lone named pod: the row is her pod, not 'Loika from the meadow'", () => {
   const st = home([nightPod]), t = shelfTexts(st);
   assert.ok(t.includes("Nut's pod"), t.join(" | "));
-  assert.ok(!t.some((x) => /from the/.test(x)), t.join(" | "));
+  assert.ok(!t.some((x) => /found /.test(x)), t.join(" | "));
 });

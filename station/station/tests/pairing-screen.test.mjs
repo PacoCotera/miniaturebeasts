@@ -110,7 +110,7 @@ test("while the pair rests, ✓ makes no pod and sets no refusal, and ↓ leaves
 
 test("her page's line under her name does not carry the line's copies (they stay on the pairing screen's parent chips)", () => {
   const { st, a } = world(31), v = podsBuild(model(st, { page: a.id }), pods);
-  assert.equal(v.page.origin, S.cap(S.spName(a)) + (S.PLACE_WORD[a.from?.g] ? ` · from the ${S.PLACE_WORD[a.from.g]}` : ""));
+  assert.equal(v.page.origin, S.cap(S.spName(a)) + (S.PLACE_AT[a.from?.g] ? ` · found ${S.PLACE_AT[a.from.g]}` : ""));
   assert.doesNotMatch(v.page.origin, /\d of 2/);
 });
 

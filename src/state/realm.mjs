@@ -78,3 +78,9 @@ export function realm_start_index(realm, cell) {
   for (let i = 0; i < realm.start_n; i++) if (realm.start_cell[i] === cell) return i;
   return -1;
 }
+
+// Can a walk cross into `cell` by what the realm holds: land that passes, not water, not an island (-1, off the map, never). A crossing
+// also asks the side's own rule on the two places' levels (state/edge.mjs); the realm alone does not hold that.
+export function realm_crossable(realm, cell) {
+  return cell >= 0 && realm.pass[cell] !== 0 && realm.island[cell] === 0 && realm.water[cell] === 0 ? 1 : 0;
+}

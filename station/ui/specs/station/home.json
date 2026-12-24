@@ -370,7 +370,7 @@
     "action": "Open the crates",
     "rule": "the walk crates in the bay, while docked; the count is theirs, so the Cargo lamp, the notice and the room's ✓ agree (state.need()). A ready portrait is counted apart, docked or away (strings.line.needs.portrait); with walk crates too, the notice names both (strings.line.needs.crates.withPortrait). Cargo's own notice names neither: its bay shows them."
    },
-   "budReady": {"module":"incubator","notice":"a mibi waits to come out","action":"Open the pod"},
+   "budReady": {"module":"incubator","notice":"a pod is ready to hatch","action":"Open the pod"},
    "meet": {"module":null,"notice":"meet {name}","action":"Meet {name}"},
    "newPods": {
     "module": "pods",
@@ -396,7 +396,7 @@
    "order": ["crates","budReady","portrait","meet","pair","newPods","waitingPods","couldGrow"],
    "needs": {
     "crates": {"action":"Open the crates","notice":"{count} crates wait at the dock","noticeOne":"a crate waits at the dock","withPortrait":{"notice":"{count} crates and a portrait wait","noticeOne":"a crate and a portrait wait"}},
-    "budReady": {"action":"Open the pod","notice":"a mibi waits to come out"},
+    "budReady": {"action":"Open the pod","notice":"a pod is ready to hatch"},
     "portrait": {"action":"See the portrait","notice":"{name}'s portrait has come"},
     "meet": {"action":"Meet {name}","notice":"meet {name}"},
     "newPods": {"action":"Look at the pods","notice":"{count} new pods in the case","noticeOne":"a new pod in the case"},

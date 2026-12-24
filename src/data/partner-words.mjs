@@ -8,3 +8,12 @@ export const WORD_GLOW_START = 'The tip of ';
 export const WORD_GLOW_AFTER = "'s tail glows gold. ";
 export const WORD_GLOW_FOG = 'Your Call reaches further in the fog.';
 export const WORD_GLOW_DARK = 'You see further in the dark.';
+// The Tuliko's ring (the editor, 12-22; "further", never "farther"): the card, and the first-time line round her name.
+export const WORD_RING_CARD = 'one ring further';
+export const WORD_RING_START = 'With ';
+export const WORD_RING_AFTER = ' along, \u00b7 you can go one ring further.';
+// The first time a wild one hears him within the Loika's calm (design 12-22): her line (data/ease-words.mjs), then this.
+export const WORD_CALM_KEEPS = ' keeps her calm.';
+// The Peplos at his heel reads the weather's turn (design 12-22, the editor's words): her name comes first, then the tail. No number.
+export const WORD_PW_SETTLES = ' settles \u00b7 weather is coming';
+export const WORD_PW_BOUNCES = ' bounces again \u00b7 it will clear soon';

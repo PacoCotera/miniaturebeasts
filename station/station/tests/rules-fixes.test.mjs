@@ -204,7 +204,7 @@ test("need(): a ready portrait is counted apart from the walk crates and names h
   assert.equal(S.need(st, sv, settings, {}, "").text, "", "none: nothing needs the player"); assert.equal(S.need(st, sv, settings).text, "");
   for (const [n, want] of [[1, "A crate waits at the dock"], [2, "Two crates wait at the dock"], [4, "Crates wait at the dock"]]) { crates(n); assert.equal(S.need(st, sv, settings, {}, "Loika").text, want, "walk crates and a portrait: the crates first"); }
   crates(0); st.dock = { docked: false, at: 0 }; assert.equal(S.need(st, sv, settings, {}, "Loika").text, "Loika's portrait has come", "away: her portrait still says so");
-  st.dock = { docked: true, at: 0 }; st.bud = { kind: "founder", species: "S01", start: Date.now() - 1e8, minutes: 5 }; assert.equal(S.need(st, sv, settings, {}, "Loika").text, "A mibi waits to come out", "a ready bud before a portrait"); st.bud = null;
+  st.dock = { docked: true, at: 0 }; st.bud = { kind: "founder", species: "S01", start: Date.now() - 1e8, minutes: 5 }; assert.equal(S.need(st, sv, settings, {}, "Loika").text, "A pod is ready to hatch", "a ready bud before a portrait"); st.bud = null;
   const fake = (n) => Array.from({ length: n }, (_, i) => ({ id: "x" + i, idd: 0, read: [], g: "meadow" })); st.tray = fake(2); assert.equal(S.need(st, sv, settings, {}, "Loika").text, "Loika's portrait has come", "a portrait before the pods"); st.tray = [];
   assert.ok(P.notice.split(" ").length <= 8, P.notice);
 });

@@ -119,7 +119,7 @@ const AT_NONE = 0;
 export const AT_PAWN = 1;           // his tile
 export const AT_FRONT = 2;          // the tile he faces
 export const AT_BUSH = 3;           // the bush of the place's list the event's b names
-export const AT_SLAB = 4;           // the slab of the place's list the event's a names, where it lies now
+export const AT_SLAB_LEFT = 4;      // the tile the pushed slab (a) just left, when something lay under it (b)
 export const AT_LOIKA = 5;          // the wild Loika the event's a names
 export const AT_TILE = 6;           // the tile (a, b) of the event
 
@@ -148,7 +148,7 @@ export const FX_ENTRY_ICON = 1;
 // After the icons: the six bubbles (BUBBLE_*, in that order), the wet drop, the settle's pip lit and unlit.
 export const BUBBLE_NOTICE = 0;    // "!" over a creature that has noticed him
 export const BUBBLE_SETTLE = 1;    // the "..." of a creature settling
-export const BUBBLE_PARTNER = 2;   // "~", the partner's cue (no rule sets it yet: its picture is placed, not drawn)
+export const BUBBLE_PARTNER = 2;   // "~", the partner's cue: over each wild one her calm reaches (render/wild-marks.mjs)
 export const BUBBLE_FRUIT = 3;     // a creature that takes the fruit he carries, or goes for it
 export const BUBBLE_CURIOUS = 4;   // the two paws walking toward him over a curious creature
 export const BUBBLE_SLEEP = 5;     // the one "z" over a creature asleep in the open
@@ -183,6 +183,7 @@ export const WILD_GROUND_MS = 150;   // a Rupar's first three go-to-ground pictu
 export const WILD_FLEE_MS = 100;   // her four flee frames change every this many ms, in a loop, while she dashes
 export const WILD_FLUTTER_FLEE_MS = 55;   // the Peplos's flutter frames change this fast, in a loop, while she flees (her walk's, faster)
 export const WILD_SETTLED_MS = 1200;   // her two settled frames change every this many ms, in a loop, while she is settled
+export const PARTNER_BOB_MS = 300;   // the partner Peplos's bounce changes her bob frame every this many ms, in a loop, while she bounces
 export const WILD_WALK_MS = 85;   // her walk frames change every this many ms: one a half of a step
 export const PAWN_TWEEN_MS = 110;       // the pawn slides to his new tile in this time after a tapped step (the reference's tween of RT.pl)
 export const PAWN_WALK_TWEEN_MS = 150;  // and in this time for a step of a held arrow, drawn stand and step frame in turn
@@ -207,7 +208,7 @@ export const EVENT_ROWS = [
   [EV_ENTERED, SND_NONE, 0, AT_NONE],         // a new place's picture
   [EV_CROSSED, SND_NONE, 0, AT_NONE],         // an edge crossed: the reference's slide is the camera's
   [EV_MAP_STEP, SND_NONE, 0, AT_NONE],        // the map's cursor
-  [EV_PUSHED, SND_SLAB, FXF_BURST | FXF_GLINT, AT_SLAB],   // a slab pushed: its burst and glint where it lies now
+  [EV_PUSHED, SND_SLAB, FXF_BURST | FXF_GLINT, AT_SLAB_LEFT],   // a slab pushed: the find's burst and glint on the ground it left
   [EV_TOOK_POD, SND_POD, FXF_BURST | FXF_FLOAT, AT_FRONT], // a pod into the case: the burst and the pod's chip
   // what a pushed slab left: the +N over the tile and the counter it feeds (the reference's addMat; its slab sound was the push's)
   [EV_TOOK_LEFT, SND_NONE, FXF_FLOAT, AT_FRONT],
