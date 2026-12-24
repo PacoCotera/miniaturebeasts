@@ -21,7 +21,7 @@ import { holes_draw } from './holes.mjs';
 import { soil_of, way_pull } from './dig.mjs';
 import { ember_pick, ember_blit, ember_partner, creature_lut, light_is_night } from './ember.mjs';
 import { ground_draw } from './ground.mjs';
-import { world_ground_draw, clump_ink, reed_on_edge } from './world-ground.mjs';
+import { world_ground_draw, clump_ink, reed_on_edge, lamp_ink } from './world-ground.mjs';
 import { wayups_draw } from './wayup.mjs';
 import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
@@ -380,7 +380,7 @@ function prop_draw(port, world, set, sc, k) {
   const ink = clump_ink(sc, port, kind, lit(sc, port, tx, ty, base), reed && reed_on_edge(sc, set, kind, at));
   const rim = (set.sprite_flag[kind] & SPRITE_FLAG_STAND) !== 0 ? pool_rim(at.x, at.y) : null;
   if (rim !== null) ink.light = (x, y, colour) => rim[ink.lut === null ? colour : ink.lut[colour]];   // a low stone in her pool, once more
-  if (lamped) ink.lamp = sc.light;
+  if (lamped) lamp_ink(sc, ink, reed);
   set_sprite_blit(port, set, kind, at, ink);
 }
 

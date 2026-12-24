@@ -107,7 +107,7 @@ const sprite_named = (name) => tileset.sprites.findIndex((s) => s.name === name)
 
 const shore_row = Array.from({ length: 24 }, (_, x) => [x, 7]);   // a bank: the row below the cup's, water above and below it
 
-function reed_scene(land) {   // land: the grid tiles [x, y] that are not water
+function reed_scene(land, name = 'reed-shore-1') {   // land: the grid tiles [x, y] that are not water
   const { world, set, sc, place } = scene_make(LEVEL_CLEAR);
   const cup_x = 5, cup_y = 6;
   place_hand_piece(place, 0, FEAT_CUP, 0, cup_x, cup_y);
@@ -115,7 +115,7 @@ function reed_scene(land) {   // land: the grid tiles [x, y] that are not water
   for (const [x, y] of land) place.tiles[y * place.width + x] = 0;
   const feet = (APRON + cup_y + 1) * TILE + 20;   // a reed standing just below the cup's row, its picture reaching up over the cup
   place.prop_n = 1;
-  place.prop_kind = Uint8Array.of(sprite_named('reed-shore-1'));
+  place.prop_kind = Uint8Array.of(sprite_named(name));
   place.prop_x = Int16Array.of((APRON + cup_x) * TILE + 24);
   place.prop_y = Int16Array.of(feet);
   place.prop_sort = Int16Array.of(feet + 3 + PROP_SORT_BIAS);
@@ -168,8 +168,8 @@ test('a thing that comes to lie where a reed touches is drawn after the reed; a 
 // The reeds in the dark and at the veil's edge: the scene of reed_scene drawn through a veil mask of the place and EDGE_M tiles round it.
 veil_cover_load(cover_table());
 // lone: 1 the only tile in sight is the reed's foot, 0 the whole place; game_at: [x, y] of the pawn
-function reed_view(level, lone, game_at, storm = 0) {
-  const { world, set, sc } = reed_scene(shore_row);
+function reed_view(level, lone, game_at, storm = 0, name = undefined) {
+  const { world, set, sc } = reed_scene(shore_row, name);
   reeds_open(world, set, sc.lv, sc.game);
   light_set(sc.light, level, level === LEVEL_NIGHT ? PART_NIGHT : PART_MIDDAY);
   sc.game.x = game_at[0];
@@ -223,4 +223,16 @@ test('in rain a reed takes the storm table, as a bush does: each of its pixels i
     if (table[clear.with_reed[at]] !== clear.with_reed[at]) taken++;
   }
   assert.ok(taken > 0, 'the storm table changes the reed: ' + taken);
+});
+
+test('at night a reed in the lamp draws its ring as its own colours: no pixel takes the table answers of 134 or 144', () => {
+  const { sc, with_reed, without } = reed_view(LEVEL_NIGHT, 0, [5, 7], 0, 'reed-water-1');
+  const ring = [sc.light.prop[134], sc.light.prop[144]];
+  let drawn = 0;
+  for (let at = 0; at < with_reed.length; at++) {
+    if (with_reed[at] === without[at]) continue;
+    drawn++;
+    assert.ok(!ring.includes(with_reed[at]), 'pixel ' + at + ' is ' + with_reed[at]);
+  }
+  assert.ok(drawn > 0, 'the reed is drawn: ' + drawn);
 });
