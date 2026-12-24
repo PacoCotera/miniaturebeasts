@@ -6,7 +6,7 @@
 import {
   EVENT_FLAGS, EVENT_AT, EVENT_TAKES, FXF_BURST, FXF_FLOAT, FXF_GLINT, FXF_PULSE, FXF_BUMP, FXF_GLINT_PODS, FXF_FLASH, FXF_RING_HEARD,
   AT_PAWN, AT_FRONT,
-  AT_BUSH, AT_SLAB, AT_LOIKA, AT_TILE,
+  AT_BUSH, AT_SLAB_LEFT, AT_LOIKA, AT_TILE,
   BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, FLASH_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX,
   FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS,
 } from '../data/effects.mjs';
@@ -28,7 +28,7 @@ import { foot_at, slide_ms, slide_step, walk_from, dropping } from './foot-walk.
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { pawn_slide_new } from './pawnslide.mjs';
-import { slab_slide_new, slab_slide_start, slab_sliding } from './slabslide.mjs';
+import { slab_slide_new, slab_pushed, slab_sliding } from './slabslide.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 import { way_pull } from './dig.mjs';
 
@@ -85,7 +85,7 @@ function pos_of(at, game, lv, first, second) {
   if (at === AT_FRONT) { pos.x = game.x + DIR_DX[game.facing]; pos.y = game.y + DIR_DY[game.facing]; return; }
   if (at === AT_TILE) { pos.x = first; pos.y = second; return; }
   if (at === AT_BUSH) pos_of_piece(game, lv, second, 0);
-  else if (at === AT_SLAB) pos_of_piece(game, lv, first, 1);
+  else if (at === AT_SLAB_LEFT) pos_of_piece(game, lv, first, 1);
   else if (at === AT_LOIKA) pos_of_loika(game, first);
   else pos.ok = 0;
 }
@@ -172,8 +172,8 @@ function event_fx(fx, game, lv, event, clock) {
   const second = game.ev_b[event];
   pos_of(EVENT_AT[kind], game, lv, first, second);
   if (pos.ok === 0) return;
+  if (kind === EV_PUSHED && slab_pushed(fx.glide, game, event, pos, clock) === 0) return;
   if (clock.motion === 1) motion_fx(fx, game, flags, clock);
-  if (kind === EV_PUSHED && clock.motion === 1) slab_slide_start(fx.glide, first, pos, game.facing, clock.now);
   if (flags & FXF_RING_HEARD) fx.ring_heard_at = clock.now;
   if (flags & FXF_GLINT) glint_add(fx, pos.x, pos.y, clock.now);
   if (flags & FXF_FLOAT) float_event(fx, kind, first, second, clock.now);
