@@ -6,6 +6,7 @@ import { frameOf } from "../genome.mjs";
 import { pagePod, sealedShut } from "../page.mjs";
 import { youngOf } from "../copies-young.mjs";
 import * as N from "../nursery.mjs";
+import { gridChapters } from "../copies-grid.mjs";
 import { shelfRowsBy } from "../goal-rows.mjs";
 import { openNursery, nurseryIntent, podIntent, cassetteIntent } from "./nursery.mjs";
 import { pairIntent, pairVerb } from "./pairing.mjs";
@@ -70,14 +71,32 @@ function walkRing(state, mibi, verb) {   // the ring walks the trait rows, clamp
   const rows = mibi ? frameOf(S.speciesOf(mibi)).chapters.reduce((total, chapter) => total + chapter.traits.length, 0) : 1;
   state.row = clamp((state.row ?? 0) + (verb === "step:down" ? 1 : -1), 0, Math.max(0, rows - 1));
 }
+function openRingedTrait(host, mibi) {   // ✓ on the ringed row: that chapter's trait, opened as ✓ on her page opens it (same lens rules)
+  const state = pods(host), chapters = frameOf(S.speciesOf(mibi)).chapters;
+  let left = state.row ?? 0;
+  for (const chapter of gridChapters(chapters)) {
+    if (left >= chapter.traits.length) { left -= chapter.traits.length; continue; }
+    state.lane = chapters.indexOf(chapter); state.at = "rail";
+    readIntent(host, "rail." + state.lane, "confirm");
+    if (state.at === "scale") state.trait = left; else { state.at = "copies"; state.focus.set("copies"); }
+    return;
+  }
+}
+const rowOf = (target) => (target?.startsWith("row.") ? +target.slice(4) : null);
+const isArrow = (target) => !!target?.startsWith("partner.");
+function walkPairings(host, mibi, target, verb) {   // left and right (or a finger on an arrow) walk her pairings, shown only from two
+  const state = pods(host), pairings = mibi ? youngOf(host.st, mibi).length : 0;
+  if (pairings > 1) state.partner = clamp((state.partner ?? 0) + stepOf(target, verb), 0, pairings - 1);
+}
 function copiesIntent(host, target, verb) {
   const state = pods(host), mibi = S.mibiById(host.st, state.page);
   if (verb === "back") { state.at = "board"; state.partner = 0; state.row = 0; return state.focus.set("trait"); }
-  // a finger on a row puts the ring there; on the ringed row it is ✓, which does nothing
-  if (target?.startsWith("row.")) { state.row = +target.slice(4); return; }
+  const row = rowOf(target);
+  if (row !== null && row !== (state.row ?? 0)) { state.row = row; return; }   // a finger on a row puts the ring there
   if (verb === "step:up" || verb === "step:down") return walkRing(state, mibi, verb);
-  const pairings = mibi ? youngOf(host.st, mibi).length : 0;
-  if (pairings > 1) state.partner = clamp((state.partner ?? 0) + stepOf(target, verb), 0, pairings - 1);
+  // ✓, or a finger on the ringed row: that trait on her page
+  if (mibi && verb === "confirm" && !isArrow(target)) return openRingedTrait(host, mibi);
+  walkPairings(host, mibi, target, verb);
 }
 function boardIntent(h, target, verb, n) {
   const p = pods(h);

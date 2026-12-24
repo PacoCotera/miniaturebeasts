@@ -127,13 +127,17 @@ function clump_shown(sc, lean) {
   return lean.asleep === 1 || lean.y !== WICKLE_GRASS_DROP;
 }
 
+const WICKLE_LEAN_LEFT = 4;   // her picture's place in her row while her sway leans left (data/sway.mjs SWAY_FRAME); the next leans right
+
 // The grass clump over a Wickle who keeps still or sleeps in tall grass, after her: its left column on column WICKLE_CLUMP_X of her 32 px
 // picture, its foot on row WICKLE_CLUMP_FOOT of it, WICKLE_CLUMP_SLEEP_DY lower when she sleeps, mirrored with her; every colour lit as
 // the ground under her is, by its own number. `lean.top` is where her picture's top row is drawn. Nothing when the art has no clump.
+// In the two leaning beats of her sway (her walk-left picture, then her walk-right: pose.idle past her idles) it goes 1 px her way.
 export function wickle_clump_draw(port, sc, pose, lean) {
   if (!clump_shown(sc, lean)) return;
   const flip = pose.face < 0, clump = sc.pieces_art.grass_clump;
-  const left = pose.x + PAWN_DX + pose.dx + lean.x + (flip ? PAWN_SIZE - WICKLE_CLUMP_X - WICKLE_CLUMP_W : WICKLE_CLUMP_X);
+  const way = pose.idle < WICKLE_LEAN_LEFT ? 0 : pose.idle === WICKLE_LEAN_LEFT ? -1 : 1;
+  const left = pose.x + PAWN_DX + pose.dx + lean.x + (flip ? PAWN_SIZE - WICKLE_CLUMP_X - WICKLE_CLUMP_W - way : WICKLE_CLUMP_X + way);
   const y = lean.top - lean.y + WICKLE_CLUMP_FOOT + 1 - WICKLE_CLUMP_H + lean.asleep * WICKLE_CLUMP_SLEEP_DY;
   const at = { x: 0, y, look: ground_tint(sc, port) };
   for (let j = 0; j < WICKLE_CLUMP_H; j++, at.y++) {

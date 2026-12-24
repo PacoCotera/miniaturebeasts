@@ -15,7 +15,7 @@ import { strike_warned_tile, strike_stray_tile } from '../state/strike.mjs';
 import { wild_pose } from './fx.mjs';
 import { bubble_shown } from './wild-marks.mjs';
 import { rect } from './blit.mjs';
-import { creature_seen, find_seen, put_seen } from './world.mjs';
+import { creature_seen, find_seen, put_seen } from './veil.mjs';
 
 const POINTER_W = 2;
 const GAP = 2;                                              // the faced label beside or above her: this far from her picture
@@ -92,7 +92,7 @@ function in_view(x, y, width, height) {
 const screen_x = (px, cam) => px - cam.x;
 const screen_y = (py, cam) => BAR_H + py - cam.y;
 
-// The pawn and the other wild ones that are not hiding and are within sight (the reference's `k.inS`: the distance, not the veil, for a
+// His partner and the other wild ones that are not hiding and are within sight (the reference's `k.inS`: the distance, not the veil, for a
 // wild one shows under the veil too, and creature_seen is that distance): each with the room its bubble, pips and flee lines take
 // (creature `self` is the tag's own).
 function actors_block(inp, margin) {
@@ -104,6 +104,9 @@ function actors_block(inp, margin) {
     const box = { left: PAWN_DX - 4, top: PAWN_DY - 9, right: PAWN_DX + 36, bottom: PAWN_DY + 36 };
     block_add({ x: screen_x(pose.x, cam), y: screen_y(pose.y, cam) }, box, margin);
   }
+  if (sc.game.partner < 0 || pl.pt_x < 0) return;   // his partner, where she stands in the place
+  const body = { left: PAWN_DX, top: PAWN_DY, right: PAWN_DX + 32, bottom: PAWN_DY + 32 };
+  block_add({ x: screen_x((pl.pt_x + APRON) * TILE, cam), y: screen_y((pl.pt_y + APRON) * TILE, cam) }, body, margin);
 }
 
 // The pawn, with the fruit he carries.
@@ -342,6 +345,7 @@ function kept_same(out, inp, cx, cy, lift) {
 // covered, the other things the tag keeps clear of.
 function kept_holds(out, inp, cx, cy, lift) {
   if (kept_same(out, inp, cx, cy, lift) === 0) return 0;
+  if (inp.clear_only === 1 && out.kept_relaxed === 1) return 0;   // a spot that may cover animals is not kept for one he does not face
   const dx = out.kept_cam_x - inp.cam.x;
   const dy = out.kept_cam_y - inp.cam.y;
   out.px += dx; out.x += dx; out.py += dy; out.y += dy;

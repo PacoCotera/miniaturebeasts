@@ -5,11 +5,11 @@
 // it leaves nothing, and when it wakes undisturbed its own real pod lies on a free tile beside it (IDK_MEAL).
 // SP_MOMENT. Writes only through state/ (moment_mark, game_count_moment, moment_count_shed, roster_shed, piece_tuft_add, night_fed_add,
 // once_spend, game_note_add and bed_told's her_keep_put).
-// A shake or a curl in the rain is also a moment, once a kind a place an expedition, and so is a settle (the Tuikis by its burrow, the
+// A curl in the rain is also a moment, once a kind a place an expedition, and so is a settle (the Tuikis by its burrow, the
 // Tepor by a warm stone) once a kind a place an expedition. Not here, later: the words and the Log's line of a moment, the glint of the
 // shed, and the other kinds' moments (the grab, the dig, the air).
 import {
-  ST_IDLE, ST_ALERT, ST_EAT, RT_MORNING, ALERT_T, ST_FULL, ST_SHAKE, ST_CURL, ST_GLOW,
+  ST_IDLE, ST_ALERT, ST_EAT, RT_MORNING, ALERT_T, ST_FULL, ST_CURL, ST_GLOW,
   MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, MOMENT_DATA, SHED_MAX, SHED_BOND_BELOW, NAP_T, TILE_KEY,
 } from '../data/creatures.mjs';
 import { MAT_D, IDK_MEAL, HOW_GROUND, WORLD_POD_MAX, GS_NONE } from '../data/hold.mjs';
@@ -102,12 +102,12 @@ export function moment_taken(place, i) {
   return limited_by_place(place.cr_sp[i]) && (place.cr_taken & (1 << place.cr_sp[i])) !== 0 ? 1 : 0;
 }
 
-// A shake or a curl in the rain is a moment each kind has once a place an expedition.
+// A curl in the rain is a moment each kind has once a place an expedition.
 function in_rain_moment(place, i) {
-  return place.cr_st[i] === ST_SHAKE || place.cr_st[i] === ST_CURL;
+  return place.cr_st[i] === ST_CURL;
 }
 
-// May creature i shed a pod now: it is in the realm's list and has not shed this expedition, the expedition has pods left, a shake or a
+// May creature i shed a pod now: it is in the realm's list and has not shed this expedition, the expedition has pods left, a
 // curl is its kind's first in this place, a glow is its kind's first settle in this place, and it is ready.
 export function moment_shed_allowed(game, level, i) {
   const place = game_here(game);
@@ -154,12 +154,12 @@ function moment_settled(game, i) {
   return first;
 }
 
-// A full, shaken or glowing creature has its moment: a settler that glows has settled, it sheds if it may, and it is idle, dry and no
+// A full or glowing creature has its moment: a settler that glows has settled, it sheds if it may, and it is idle, dry and no
 // longer settling again. Returns 1 when the state took the action.
 export function moment_finish(game, level, i) {
   const place = game_here(game);
   const state = place.cr_st[i];
-  if (state !== ST_FULL && state !== ST_SHAKE && state !== ST_GLOW) return 0;
+  if (state !== ST_FULL && state !== ST_GLOW) return 0;
   if (state === ST_FULL && sp_naps(place.cr_sp[i]) === 1) return 0;   // she naps (moment_nap_act), woken or not by notice.mjs
   const first = state === ST_GLOW && moment_settled(game, i) === 1;
   if (moment_shed_allowed(game, level, i) === 1) moment_shed(game, level, i);

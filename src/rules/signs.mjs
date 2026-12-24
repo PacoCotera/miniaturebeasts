@@ -6,6 +6,7 @@
 // Writes only through state/ (game_note_say).
 import {
   MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_PARTNER, MSG_SIGN_GLOW_FOG, MSG_SIGN_GLOW_DARK, MSG_LEE,
+  MSG_PT_SETTLES, MSG_PT_BOUNCES, MSG_SIGN_RING_MORE,
 } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -15,6 +16,10 @@ import { game_note_say } from '../state/note-say.mjs';
 import { level_sheltered } from '../state/level.mjs';
 import { partner_heel, partner_lights } from '../state/partner-lights.mjs';
 import { partner_lee } from './lee.mjs';
+import { partner_weather } from '../state/partner-weather.mjs';
+import { PW_NONE, PW_SETTLE } from '../data/partner.mjs';
+import { weather_pt_told } from '../state/weather.mjs';
+import { ring_extra } from '../state/ring.mjs';
 import { strike_lee_told } from '../state/strike.mjs';
 import { her_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
@@ -46,6 +51,17 @@ export function signs_lee_line(game) {
   game_note_say(game, MSG_LEE, 0, 0, SIGN_PRI_HAZARD);   // one above the plain priority, so it is the line shown
 }
 
+// Her weather line (the Peplos at his heel): when she settles or bounces anew, the line of it, once for each turn of the weather and never
+// the same line twice in a row. Like her lee's line it is never held over: a louder line waiting, or a rest, and it is not said, not
+// spent, and the next press asks again.
+export function signs_partner_weather(game) {
+  const reading = partner_weather(game);
+  if (reading === PW_NONE || reading === game.weather.pt_told) return;
+  if (game.rest.on === 1 || notes_louder_waiting(game) !== 0) return;
+  weather_pt_told(game.weather, reading);
+  game_note_say(game, reading === PW_SETTLE ? MSG_PT_SETTLES : MSG_PT_BOUNCES, 0, 0, SIGN_PRI_HAZARD);
+}
+
 // After an action that spent light in a place. `lv` is the place he is in.
 export function signs_after_act(game, lv) {
   if (weather_bank_near(game.weather, game.acts, game.cell) === 1) game_note_say(game, MSG_SIGN_FOG, 0, 0, SIGN_PRI_NOTICE);
@@ -54,6 +70,7 @@ export function signs_after_act(game, lv) {
   }
   if (ring_drawn(game, lv)) game_note_say(game, MSG_SIGN_RING, 0, 0, SIGN_PRI_NOTICE);
   if (partner_heel(game) === 1) game_note_say(game, MSG_SIGN_PARTNER, 0, 0, SIGN_PRI_NOTICE);   // her partner walks at his heel
+  if (ring_extra(game) === 1) game_note_say(game, MSG_SIGN_RING_MORE, 0, 0, SIGN_PRI_NOTICE);   // a Tuliko along: the ring more
   // the Tuikis at his heel lights the night: his sight is five tiles, not three and a half
   if (partner_lights(game) === 1 && at_night(game)) game_note_say(game, MSG_SIGN_GLOW_DARK, 0, 0, SIGN_PRI_NOTICE);
 }

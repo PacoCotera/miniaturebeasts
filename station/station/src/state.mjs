@@ -78,7 +78,6 @@ export const PLACE_AT = {
 };
 export const placeAt = (place) => PLACE_AT[place] ?? "in the wild";
 // The origin line is one sentence: "Found <where>, <what happened>." Each half is at most 24 characters with its comma or full stop, so the sentence breaks after the comma (design/style-guide/station-layouts.md, Pods, Origin).
-export const FOUND_WORD = { meadow: "in the meadow", pond: "at the pond edge", rock: "on the rock field", wood: "in the wood", cave: "in the cave" };
 export const FIND_WORD = { shake: "as {who} shook dry", calm: "as {who} felt safe", curl: "as {who} curled up", meal: "as {who} ate well", grab: "after a grab for fruit", warm: "as {who} warmed up", dig: "in a fresh hole", fog: "in a fog bank", still: "as {who} settled", air: "as {who} aired out", slab: "it lay under a slab", ground: "it lay buried", deep: "it lay deep below", cave: "it lay buried", shed: "of {name}'s line" };   // shed: a returned mibi's pod; the words are a placeholder until the copywriter's C18 lands (owed)
 // Developer settings (their own key, never in the shared save). The economy is "decided" by default: the playtest runs on the decided prices with no free top-up on each crate (owner 2026-11-18 13:3x). "loose" stays as a developer choice; a saved "loose" the developer never chose (no economyChosen) is dropped on load (game.mjs loadSettings).
 export const DEFAULT_SETTINGS = { jump: "arrival", light: null, economy: "decided", topUp: { e: 2, d: 3, s: 4 }, sealedOpen: false, rooms: null, budScale: 1, firstBud: true, sittingWait: "hours", adultTurns: JUVENILE_TURNS, mockDelay: 20, growCap: 10, painter: "mock", instantGrowPreset: "rule", watchMs: 60000, realmSleep: false, restOn: "room" };
@@ -561,7 +560,7 @@ export const tierNow = (st, sv) => (st.probe && st.probe.tier) || (sv && sv.tier
 export const podName = (p) => (p.idd ? spName(p) + " pod" : "unknown pod");
 // The sentence in its two halves, which are the two lines under the pod; a pod with no find has one.
 export function podOriginLines(p) {
-  const where = "Found " + (FOUND_WORD[p.g] || "out in the wild"), find = FIND_WORD[p.how];
+  const where = "Found " + (PLACE_AT[p.g] || "out in the wild"), find = FIND_WORD[p.how];
   return find ? [where + ",", find.replace("{who}", p.idd ? aAn(spName(p)) : "a wild mibi").replace("{name}", p.of || "a returned mibi") + "."] : [where + "."];
 }
 export const podOrigin = (p) => podOriginLines(p).join(" ");

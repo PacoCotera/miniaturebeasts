@@ -121,7 +121,7 @@ test("the card (§2): the focused mibi's portrait at 144/304, its name, the look
   { const { w, sv } = scenes().empty, b = build(w, sv); assert.equal(b.props.regions.card.state, "empty"); assert.deepEqual(b.props.regions.card.plates.map((p) => p.id), ["plate.nursery"]); assert.equal(b.props.focus.cur, "plate.nursery", "the ring on it"); assert.equal(b.line.ok, "Go to the Nursery"); assert.equal(b.props.focus.resolve["card.of"], "plate.nursery", "down from a room chip reaches the plate"); }
   { const { w, sv } = scenes().one, b = build(w, sv), C = b.props.regions.card, m = w.st.mibis[0];
     assert.deepEqual([C.state, C.name, C.looks], ["mibi", m.name, ["your only Loika"]]);
-    assert.deepEqual(C.plates.map((p) => p.verb), ["Look", "Take along", "Tuck away", "Pair", "Return"]); assert.deepEqual(C.plates.map((p) => p.held), [false, false, true, true, true], "one mibi: Tuck away and Return held (the last at home), Breed held");
+    assert.deepEqual(C.plates.map((p) => p.verb), ["Look", "Take along", "Move to your land", "Pair", "Return"]); assert.deepEqual(C.plates.map((p) => p.held), [false, false, true, true, true], "one mibi: Tuck away and Return held (the last at home), Breed held");
     assert.equal(C.plates[2].price, "", "Tuck away is free"); assert.equal(C.plates[4].price, "", "Return has no price");
     assert.equal(build(w, sv, { focus: "plate.2" }).props.regions.card.why, "Your last mibi at home stays"); assert.equal(build(w, sv, { focus: "plate.3" }).props.regions.card.why, "none of her kind at home yet"); }
   { const w = roomsWorld(1), [a, b2] = inRoom(w, 0, 2); const looks = (m) => build(w, sv0(), { focus: "resident." + m.id }).props.regions.card.looks;
@@ -141,7 +141,7 @@ test("the focus at rest (§3): the room view's targets are the present mibis in 
   const r = b.props.focus.resolve; assert.deepEqual([r["plate.first"], r["room.lit"], r["card.of"]], ["plate.0", "room.0", "resident." + m[0].id], "Look is the first live plate");
   assert.equal(build(w, sv, { focus: "plate.2", last: m[2].id }).props.regions.card.name, m[2].name, "the ring on a plate keeps the card on its mibi");
   assert.equal(b.line.ok, "Look closer"); assert.equal(b.line.back, "", "← does nothing in the room: no word for it"); assert.equal(b.line.subject, "", "no context line");
-  assert.equal(build(w, sv, { focus: "plate.0" }).line.ok, "Look at " + m[0].name); assert.equal(build(w, sv, { focus: "plate.2" }).line.ok, "Tuck " + m[0].name + " away");
+  assert.equal(build(w, sv, { focus: "plate.0" }).line.ok, "Look at " + m[0].name); assert.equal(build(w, sv, { focus: "plate.2" }).line.ok, "Move " + m[0].name + " to your land");
   assert.equal(build(w, sv, { focus: "room.0" }).line.ok, null, "a room's tab in the Vivarium has no ✓ cap: the ring on the tab already shows that room");
   { const { w: e, sv: s2 } = scenes().twelve; e.st.face.room = 0; e.st.rooms = 2; const x = inRoom(e, 1, 0); void x; e.st.mibis.forEach((q) => { if (q.room === 1) q.room = 0; }); }
 });

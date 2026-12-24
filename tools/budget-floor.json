@@ -1,5 +1,5 @@
 {
- "total": 2718206,
+ "total": 2715523,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the creatures' walking-distance fields, 40 at most": 53760,
   "the game record, without its places": 37402
  },
- "internal": 173205,
+ "internal": 170522,
  "raises": [
   {
    "before": 2496710,
@@ -638,6 +638,26 @@
    ],
    "why": "the Tuikis's dig: her gap list of four per level (+48 B x3 levels less than before), her show clocks, her rocks' draw entries; internal +144 B, total +192 B, under the 200 B / 2 KB a build may take",
    "commit": "79300dcb0"
+  },
+  {
+   "before": 2715462,
+   "after": 2715483,
+   "rows": [
+    "the total: 2715462 -> 2715483",
+    "the internal rows: 170461 -> 170482"
+   ],
+   "why": "tuikis-pool-1: the pool's 21 bytes (four pools at most: a count, four centres, four steps); the brief allows 200 internal and 2 KB in all",
+   "commit": "c1da108bb"
+  },
+  {
+   "before": 2715483,
+   "after": 2715523,
+   "rows": [
+    "the total: 2715483 -> 2715523",
+    "the internal rows: 170482 -> 170522"
+   ],
+   "why": "design's grant for the Tuliko's ring, round 2 (internal job tuliko-partner-ring-2, up to +72 bytes): the second Probe's page draws its grid again, 11 across at most (121 dots, one object each instead of two): total 2,715,483 to 2,715,523 (+40)",
+   "commit": "ca4f0618d"
   }
  ]
 }

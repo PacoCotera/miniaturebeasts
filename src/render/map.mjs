@@ -20,9 +20,13 @@ import { mapfog_draw } from './mapfog.mjs';
 import { mapstrike_draw } from './mapstrike.mjs';
 import { mapflash_draw } from './mapflash.mjs';
 import { dash_line } from './mapdash.mjs';
+import { realm_start_index, realm_revealed_start } from '../state/realm.mjs';
+import { ring_extra } from '../state/ring.mjs';
+import { TIER_RANGE } from '../data/fit.mjs';
 
 const WHOLE_LEVEL = MAPFILE_LEVELS - 1;                 // the level that holds the whole land: one pixel a tile
 const LAND_H = MAPFILE_CELLS_H * MAPFILE_TILES_H;       // the whole land's height in pixels at that level
+const RING_DOT = 4;                                      // a gold dot of the partner's ring on the start map: this wide
 const HIM_SIDE = 8;                                      // him on the whole land: a square this wide, in the frame's colours
 const DASH_REACH = { on: MAPREACH_DASH_ON, off: MAPREACH_DASH_OFF };
 const DASH_WHOLE = { on: MAPWHOLE_DASH_ON, off: MAPWHOLE_DASH_OFF };
@@ -291,7 +295,31 @@ function start_draw(view, loaded, game) {
     brackets_draw(view, { x: place_x(cell), y: place_y(cell), w: MAPFILE_TILES_W, h: MAPFILE_TILES_H }, 6, realm.col_amber);
   }
   mapweather_over(view, loaded, win);
+  ring_dots_draw(view, realm, game);
   cursor_draw(view, realm, game.cursor);
+}
+
+// With a Tuliko along, the places one ring past the Probe's own square round the place the cursor is on, if he can set out from it: a gold
+// dot in each place where a place can be stood in (the old game's partner ring). The set-out's range is state/ring.mjs ring_range.
+function ring_dots_draw(view, realm, game) {
+  const cell = game.cursor;
+  if (ring_extra(game) === 0 || (realm_start_index(realm, cell) < 0 && realm_revealed_start(realm, game.rev, cell) === 0)) return;
+  const range = TIER_RANGE[game.dock.tier] + 1;
+  const col = cell % MAPFILE_CELLS_W;
+  const row = (cell / MAPFILE_CELLS_W) | 0;
+  for (let j = Math.max(0, row - range); j <= Math.min(MAPFILE_CELLS_H - 1, row + range); j++) {
+    for (let i = Math.max(0, col - range); i <= Math.min(MAPFILE_CELLS_W - 1, col + range); i++) {
+      const on_rim = Math.max(Math.abs(i - col), Math.abs(j - row)) === range;
+      if (on_rim && realm.pass[j * MAPFILE_CELLS_W + i] === 1) ring_dot(view, realm, j * MAPFILE_CELLS_W + i);
+    }
+  }
+}
+
+// One gold dot in the middle of the place of realm cell `cell` in the window drawn.
+function ring_dot(view, realm, cell) {
+  const x = place_x(cell) + ((MAPFILE_TILES_W * win.scale - RING_DOT) >> 1);
+  const y = place_y(cell) + ((MAPFILE_TILES_H * win.scale - RING_DOT) >> 1);
+  rect_fill(view, { x, y, w: RING_DOT, h: RING_DOT }, realm.col_amber);
 }
 
 // Draws the map the game is on into view: the start map before he sets out, else the reach or the whole land as `ask` says. loaded: the

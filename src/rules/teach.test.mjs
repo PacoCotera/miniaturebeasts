@@ -3,7 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { teach_fruit_due, teach_take_due } from './teach.mjs';
-import { MSG_NONE, MSG_TEACH_STONE, MSG_TEACH_STRIKE } from '../data/codes.mjs';
+import { status_is_teach } from './status.mjs';
+import { MSG_TEXT } from '../ui/line-table.mjs';
+import { piece_set_ch, piece_set_ws } from '../state/pieces.mjs';
+import { MSG_NONE, MSG_TEACH_STONE, MSG_TEACH_WARM, MSG_TEACH_STRIKE } from '../data/codes.mjs';
 import { FEAT_STONE, FEAT_MARK } from '../data/pieces.mjs';
 import { MAT_E } from '../data/hold.mjs';
 import { hold_set_mat } from '../state/hold.mjs';
@@ -105,6 +108,16 @@ test('the first walk teaches the charged stone on the screen, and the nearer str
   assert.equal(teach_take_due(g, lv), MSG_TEACH_STONE);
   g.x = 5;
   assert.equal(teach_take_due(g, lv), MSG_TEACH_STRIKE);
+});
+
+test('a stone that is only warm says so: the same line with "A warm stone"', () => {
+  const { g, lv } = take_field(false);
+  const here = game_here(g).piece;
+  piece_set_ch(here, 0, 0);
+  piece_set_ws(here, 0, g.trip.turn);   // lifted by the sun this turn, no storm charge
+  assert.equal(teach_take_due(g, lv), MSG_TEACH_WARM);
+  assert.equal(status_is_teach({ msg_kind: MSG_TEACH_WARM }), 1);
+  assert.equal(MSG_TEXT[MSG_TEACH_WARM], 'A warm stone · ✓ takes its Energy');
 });
 
 test('no line for a stone or a mark under the veil, nor once a pod is home, nor with Energy in the hold', () => {

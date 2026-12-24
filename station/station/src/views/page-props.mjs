@@ -43,7 +43,7 @@ const unlensed = (model) => (model.shape === "scale" ? { ...model, copies: null 
 
 // The origin line under her name: her kind, and where she came from (`from.g`: the place she was found or her pod's, as the Vivarium and Let go say it) or, born at home, of whom (`from.of`).
 export function originOf(m, Sg) {
-  const kind = S.cap(S.spName(m)), parents = m.from?.of, where = S.PLACE_WORD[m.from?.g];
+  const kind = S.cap(S.spName(m)), parents = m.from?.of, where = S.PLACE_AT[m.from?.g];
   if (parents?.length === 2) return fill(Sg.originBred, { kind, first: S.cap(parents[0]), second: S.cap(parents[1]) });
   return kind + (where ? fill(Sg.originFrom, { where }) : "");
 }
@@ -452,7 +452,7 @@ export function pageView(view, m, spec, req) {
   { const fr0 = frameOf(S.speciesOf(mibi)), chs0 = fr0 ? fr0.chapters : [], ch0 = chs0[clamp(ui.lane ?? 0, 0, Math.max(0, chs0.length - 1))];
     if (ui.at === "copies" && fr0) {
       const c = copiesScreen(m, spec, req, mibi, fr0); view.page = c.page; view.areas = c.areas;
-      view.line = { ok: null, back: Sg.board, subject: c.foot, need: "" };
+      view.line = { ok: Sg.pageHintLook, back: Sg.board, subject: c.foot, need: "" };
       view.targets = [{ id: "copies", group: "copies" }]; view.cur = "copies"; view.resolve = {}; return view; }
     if (ui.at === "board" && fr0) {
       const b = boardScreen(view, m, spec, req, mibi, fr0); view.page = b.page; view.areas = b.areas;

@@ -24,7 +24,7 @@ import { PSTRIKE_MS } from '../data/weather.mjs';
 import { RING_HEARD_MS } from '../data/ring.mjs';
 import { CR_MAX, CREATURE_GAME_KINDS } from '../data/creatures.mjs';
 import { SP_LOIKA } from '../data/species.mjs';
-import { foot_at, slide_ms, slide_step, walk_from } from './foot-walk.mjs';
+import { foot_at, slide_ms, slide_step, walk_from, dropping } from './foot-walk.mjs';
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { pawn_slide_new } from './pawnslide.mjs';
@@ -399,7 +399,7 @@ export const wild = {
   x: 0, y: 0, step: -1, beat: 0, dy: 0, dx: 0, pic: -1, face: 0, game: 0, at: 0, curl: 0, bob: 0, frame: 0, idle: 0, slat: -1,
   eat: -1, eat_at: 0, alert: -1, shake: -1, flee: -1, flinch: -1, flinch_at: -1, planted: -1, watch_at: -1, watch_off: -1,
   rest: 0, asleep: 0, motion: 1, dig: -1, tdig: -1, drink: -1, settled: -1, bounce: -1, shadow: 0, lean: 0, up: 0, ghost: 0, side: 0,
-  kept: 0, sniff: -1, sniff_at: -1, slot: -1, gaze: -1,
+  kept: 0, sniff: -1, sniff_at: -1, slot: -1, gaze: -1, sway: -1, air: -1, hop: -1, drop: 0,
 };
 
 // Where and how creature i is drawn now: her slide, her step, her bob or jiggle, then her idle beat's own (the shift, the step picture, the
@@ -459,7 +459,7 @@ function wild_moved(fx, game, i, now, motion) {
   wild.frame = 0;
   wild.idle = 0;
   wild.motion = motion;
-  wild.bob = 0;
+  wild.bob = wild.drop = 0;
   wild.dy = 0;
   wild.dx = 0;
   wild.slot = slot;
@@ -467,7 +467,7 @@ function wild_moved(fx, game, i, now, motion) {
   const slid = wild_at(fx, slot, now, motion);
   wild.x = slid.x;
   wild.y = slid.y;
-  wild.step = slide_step(fx, slot, now, wild_walks(pl, i));
+  wild.step = slide_step(fx, slot, now, wild_walks(pl, i)); wild.drop = wild.step >= 0 ? dropping(fx, slot) : 0;   // down a face
   const beats = wild_beats(pl.cr_id[i], now);
   wild.beat = beats & 1;
   wild.frame = beats & 3;

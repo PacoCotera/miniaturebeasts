@@ -15,17 +15,22 @@ import {
 } from '../data/round.mjs';
 import { HINT_NONE, HINT_FRUIT } from '../data/diet.mjs';
 import { game_here } from '../state/game.mjs';
-import { night_round_of, night_round_set } from '../state/night.mjs';
+import { night_round_of, night_round_set, night_has_page, night_sleep_of, night_sleep_set } from '../state/night.mjs';
+import { HAB_SWAY, ROW_SWAY, habit_row } from '../data/habit.mjs';
+import { SWAY_DAY_BIT, SWAY_RT } from '../data/sway.mjs';
+import { MAP_W } from '../data/expedition.mjs';
+import { weather_rain } from '../state/weather.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
 import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { haunts_stand, haunts_beside, haunts_side } from './haunts.mjs';
 import { sites_place } from './sites.mjs';
+import { tall_grass_at } from '../state/sites.mjs';
 import { sites_rupar_place, sites_rupar_bank, sites_rupar_spread, sites_tuliko_place } from './sites-rupar.mjs';
 import { sites_peplos_place } from './sites-peplos.mjs';
 import { sites_azkon_place } from './sites-azkon.mjs';
 import { sites_wickle_place } from './sites-wickle.mjs';
-import { night_asleep } from './night.mjs';
+import { night_asleep, creatures_rt_part } from './night.mjs';
 import { stand_haunt_free, stand_hidden } from './stand.mjs';
 
 const NEIGHBOURS = 8;
@@ -225,6 +230,44 @@ function place_drawn(level, id, which) {
   if (azkon_place(which) === 1) return sites_azkon_place(level, id, which, round_bush(level, id, 0), PLACE_AT) >= 0 ? 1 : 0;
   if (which >= PLACE_FLOWERS) return sites_peplos_place(level, id, which, PLACE_AT);
   return rupar_place(which) === 1 ? sites_rupar_place(level, id, which, PLACE_AT) : sites_place(level, id, which, PLACE_AT);
+}
+
+// Is the Wickle `id`'s grass (her place of midday and the afternoon, PLACE_GRASS) a tile of tall grass in this place: 0 when the place
+// has none to draw her from, or draws her a flower (her sway needs the grass; rules/wickle-day.mjs).
+export function round_grass_is_tall(level, id) {
+  return id < ID_MAX && sites_wickle_place(level, id, PLACE_GRASS, PLACE_AT) === 1 ? tall_grass_at(level, PLACE_AT.x[0], PLACE_AT.y[0]) : 0;
+}
+
+// Has a Wickle of this place begun her sway today? One is seen in a place a day.
+function sway_had_here(game) {
+  const place = game_here(game);
+  for (let j = 0; j < place.cr_n; j++) {
+    if (place.cr_sp[j] === SP_WICKLE && (night_sleep_of(game.night, place.cr_id[j]) & SWAY_DAY_BIT) !== 0) return 1;
+  }
+  return 0;
+}
+
+// Is a Wickle's sway still to come today (data/habit.mjs HAB_SWAY): it is midday or the afternoon (creatures_tick's rt), she is named
+// and it is not begun today, no rain, she not hiding and not stirred, no Wickle of the place has swayed today, and her place for the
+// day is tall grass (`tall`, round_grass_is_tall: a place that draws her only a flower has none, and there she settles by day). Then she
+// does not settle: her count starts over (rules/settle.mjs), so she goes to her grass and sways (rules/notice.mjs sway_tick asks this
+// too, so the two cannot differ).
+export function sway_to_come(game, i, tall) {
+  const place = game_here(game);
+  if (SWAY_RT[creatures_rt_part(game.spent, 1)] === 0 || tall === 0 || habit_row(place.cr_sp[i], HAB_SWAY) !== ROW_SWAY) return 0;
+  return Number(sway_free(game, place, i) === 1 && sway_had_here(game) === 0);
+}
+
+// Is she named, in no rain, not hiding and not stirred (the day's own part of her sway).
+function sway_free(game, place, i) {
+  if (night_has_page(game.night, place.cr_id[i]) === 0 || weather_rain(game.weather, game.cell % MAP_W)) return 0;
+  return place.cr_hide[i] === 0 && place.cr_ease[i] === 0 ? 1 : 0;
+}
+
+// Her sway begins (rules/notice.mjs sway_tick): its bit of her day's record is set.
+export function sway_mark(game, i) {
+  const id = game_here(game).cr_id[i];
+  night_sleep_set(game.night, id, night_sleep_of(game.night, id) | SWAY_DAY_BIT);
 }
 
 // Is PLACE_AT, as drawn, a fruit bush (the Rupar's morning place where the place has a bush)?

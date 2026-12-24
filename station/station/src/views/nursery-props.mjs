@@ -142,7 +142,7 @@ function capsuleMark(held, x, Z, text) {
 // The title of a pod row: the pair's parents, the line it comes from, the name it carries, or where it was found.
 function rowTitle(row, Sg) {
   const kind = frameOf(row.species)?.species.name ?? "";
-  return row.kind === "pair" ? row.parents.map((q) => S.cap(q.name)).join(" + ") : row.kind === "line" ? fill(Sg.lineOf, { name: S.cap(row.of ?? "a returned mibi") }) : row.nm ? fill(Sg.namedPod, { name: S.cap(row.nm) }) : fill(Sg.fromWild, { Kind: S.cap(kind), place: placeOf(row.place) });
+  return row.kind === "pair" ? row.parents.map((q) => S.cap(q.name)).join(" + ") : row.kind === "line" ? fill(Sg.lineOf, { name: S.cap(row.of ?? "a returned mibi") }) : row.nm ? fill(Sg.namedPod, { name: S.cap(row.nm) }) : fill(Sg.fromWild, { Kind: S.cap(kind), place: S.placeAt(row.place) });
 }
 // What a row knows, in a line that ends before the pod picture (`room` wide; station step 8-5; the "seen from afar" rows too).
 function knownLine(row, Sg, room) {

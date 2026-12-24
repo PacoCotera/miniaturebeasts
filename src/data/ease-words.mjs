@@ -17,6 +17,8 @@ export const WORD_EASE_SAY = [
   [' heard that again · she is going', 'It heard that again · it is going'],
   ['', 'She stirred · ears up, still curled'],
   [' settles again', 'It settles again'],
+  [' only lifts her ears.', 'The Loika only lifts her ears.'],
+  [' only lifts her ears.', 'The Loika only lifts her ears.'],
 ];
 
 // What the message box says of a creature's meal and its settle (the reference's seek case and awardMoment, index.html :3742 and

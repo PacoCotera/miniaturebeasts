@@ -247,6 +247,13 @@ function rock_under(level, x, y) {
   return steep[y * width + x] !== 0 && steep[(y + 1) * width + x] !== 0 && steep[(y + 2) * width + x] !== 0 ? 1 : 0;
 }
 
+// Does the lip tile (x, y) stand over a whole face: on the grid, FACE_ROWS rows of rock under it that nobody walks (a way a Rupar dug
+// through them is walked), and a foot she can stand on.
+export function sites_tuliko_drop(level, x, y) {
+  if ((x >>> 0) >= level.grid.width || (y >>> 0) + FACE_ROWS >= level.grid.height) return 0;
+  return rock_under(level, x, y + 1) * lip_of_drop(level, x, y + 1) * (stand_walks(level, x, y + 1) ? 0 : 1);
+}
+
 // The lips of the place's drops, row by row: the `pick`th lands its tile in `out`; returns how many there are.
 function lip_nth(level, pick, out) {
   let seen = 0;
@@ -344,13 +351,59 @@ function gap_spot(lv, sx, sy) {
   return -1;
 }
 
-// May the rocks stand on the tile beside (x, y) toward `face` (1 east, -1 west): plain ground, and not a passage of one tile (the ground
-// above and below it walls, with ground beyond).
+// Would rocks on a tile cut off a pocket: a walkable tile beside them whose walk, the rocks standing, ends within POCKET_MAX tiles (it
+// reached further before). Her own spot and the ground beyond the rocks are the two sides; each must stay open.
+const POCKET_MAX = 24;
+const POCKET_DX = [1, -1, 0, 0];
+const POCKET_DY = [0, 0, 1, -1];
+
+function pocket_seen(seen, count, tile) {
+  for (let k = 0; k < count; k++) if (seen[k] === tile) return 1;
+  return 0;
+}
+
+// Does tile (x, y) walk (a tile off the grid: no)?
+function pocket_walks(lv, x, y) {
+  return x >= 0 && y >= 0 && x < lv.grid.width && y < lv.grid.height ? stand_walks(lv, x, y) : 0;
+}
+
+// Does the walk from tile `start`, with the rocks on tile `rocks`, end within POCKET_MAX tiles, itself too (it reached further before)?
+function pocket_closed(lv, start, rocks) {
+  const wide = lv.grid.width;
+  const seen = lv.cw.scratch;   // the walk's tiles (the creatures' scratch field: nothing else holds it here)
+  seen[0] = start;
+  let count = 1;
+  for (let next = 0; next < count && count <= POCKET_MAX; next++) {
+    for (let side = 0; side < 4; side++) {
+      const to_x = seen[next] % wide + POCKET_DX[side], to_y = ((seen[next] / wide) | 0) + POCKET_DY[side];
+      const tile = to_y * wide + to_x;
+      if (tile !== rocks && pocket_walks(lv, to_x, to_y) === 1 && pocket_seen(seen, count, tile) === 0) seen[count++] = tile;
+    }
+  }
+  return Number(count <= POCKET_MAX);
+}
+
+// Do rocks on tile `rocks` leave a walkable tile beside them in a pocket?
+function gap_pocket(lv, rocks) {
+  for (let side = 0; side < 4; side++) {
+    const to_x = rocks % lv.grid.width + POCKET_DX[side], to_y = ((rocks / lv.grid.width) | 0) + POCKET_DY[side];
+    if (pocket_walks(lv, to_x, to_y) === 1 && pocket_closed(lv, to_y * lv.grid.width + to_x, rocks) === 1) return 1;
+  }
+  return 0;
+}
+
+// Would rocks on tile (x, y) shut a passage of one tile: the ground above and below it walls, with ground beyond toward `face`?
+function gap_passage(lv, x, y, face) {
+  const shut = stand_walks(lv, x, y - 1) === 0 && stand_walks(lv, x, y + 1) === 0;
+  return shut && stand_walks(lv, x + face, y) === 1 ? 1 : 0;
+}
+
+// May the rocks stand on the tile beside (x, y) toward `face` (1 east, -1 west): plain ground, not a passage of one tile, and no walkable
+// tile of the place left in a pocket the rocks close.
 function gap_fits(lv, x, y, face) {
   const fx = x + face;
-  if (stand_bare(lv, fx, y) === 0) return 0;
-  const shut = stand_walks(lv, fx, y - 1) === 0 && stand_walks(lv, fx, y + 1) === 0;
-  return shut && stand_walks(lv, fx + face, y) === 1 ? 0 : 1;
+  const refused = stand_bare(lv, fx, y) === 0 || gap_passage(lv, fx, y, face) === 1 || gap_pocket(lv, y * lv.grid.width + fx) === 1;
+  return refused ? 0 : 1;
 }
 
 // The side she faces: her own draw's, else the other when that tile does not fit; 0 when neither does.
@@ -391,5 +444,9 @@ export function dig_spots_make(game, lv) {
   lv.dgap_n = 0;
   if (lv.ground !== GROUND_ROCK || !lv.cw) return;
   const place = game_here(game);
-  for (let i = 0; i < place.cr_n && lv.dgap_n < GAP_MAX; i++) gap_make(game, lv, i);
+  for (const named of [1, 0]) {   // the named ones first: the gaps are few and only a named Tuikis digs
+    for (let i = 0; i < place.cr_n && lv.dgap_n < GAP_MAX; i++) {
+      if ((game.night.named[place.cr_id[i]] !== 0 ? 1 : 0) === named) gap_make(game, lv, i);
+    }
+  }
 }
