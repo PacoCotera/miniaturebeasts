@@ -24,7 +24,7 @@ const SPAN = PLACE_MAX_W * PLACE_MAX_H;
 const came = new Int16Array(SPAN);   // for each tile reached by the search: the tile it was reached from, -1 for not reached
 const queue = new Int16Array(SPAN);
 
-// The tiles next to tile `at` of the search that she can stand on and the search has not reached: they join the queue. Returns the new tail.
+// The tiles next to tile `at` that she can stand on and the search has not reached join the queue. Returns the new tail.
 function reach_expand(game, lv, at, tail) {
   const wide = lv.grid.width;
   const ax = at % wide;
