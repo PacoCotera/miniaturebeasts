@@ -37,10 +37,11 @@ import { wickle_clump_draw } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
 import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
-import { reeds_place, reed_sort_over, reed_touches, head_sort, picture_on } from './reeds-clear.mjs';
+import { reeds_place, reeds_over, lowest, reed_sort_over, reed_touches, head_sort, picture_on } from './reeds-clear.mjs';
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
-import { partner_drawn, partner_drop, partner_in_pack, partner_pose, partner_frame, partner_lift, partner_turned, POSE_IDLE } from './partner.mjs';
+import { partner_drawn, partner_drop, partner_in_pack, partner_pose, partner_frame, partner_lift } from './partner.mjs';
+import { partner_turned, POSE_IDLE } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 import { tdig_grit_of, gaps_add, gap_draw } from './tuikis-dig.mjs';
@@ -53,7 +54,7 @@ function set_sprite_blit(port, set, kind, at, ink) {
   const spr = spr_of(set, kind);
   const canvas = canvas_new(port.pixels, VIEW_W, ink.lut, ink.cut, ink.light);
   if (ink.lamp) canvas.lamp = lamp_for(ink.lamp, port, at, spr);
-  blit_rle(canvas, at.x - spr.ax - port.x, at.y - spr.ay - port.y, spr);
+  blit_rle(canvas, at.x - spr.ax - port.x, at.y - spr.ay - port.y + lowest.down, spr, lowest.first);
 }
 
 // The picture of bush `slot`: full or bare, plain or the mirrored copy the page chose for its id.
@@ -141,10 +142,9 @@ function partner_draw(port, art, sc) {
   const walks = (pawn_step_frame(sc.fx.pl, sc.now, sc.motion) === 1 || sc.fx.pl.settled === 0) && pose === POSE_IDLE && frames >= 2;
   const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + (walks ? CREATURE_IDLE_FRAMES : 0)];
   const frame = partner_frame(pose, art, idle, sc);
-  const at = { x: (place.pt_x + APRON) * TILE, y: (place.pt_y + APRON) * TILE };
-  const flip = partner_turned(pose, sc.game.x, place.pt_x);
-  const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX;
-  const drop = partner_drop(sc.game, sc.lv), top = at.y + PAWN_DY + drop - partner_lift(pose, sc);
+  const at = { x: (place.pt_x + APRON) * TILE, y: (place.pt_y + APRON) * TILE }, flip = partner_turned(pose, sc.game.x, place.pt_x);
+  const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX, drop = partner_drop(sc.game, sc.lv);
+  const top = at.y + PAWN_DY + drop - partner_lift(pose, sc);
   const picture = pic_of(frame, CREATURE_SIZE, drop === 0 ? CREATURE_SIZE : sunk_by(frame, CREATURE_SIZE, drop), flip);
   port_blit(port, shown, top, picture, creature_lut(art, sc.light, kind));
   ember_blit(port, shown, top, ember_partner(art, sc.light, kind, picture));
@@ -371,8 +371,7 @@ function prop_shown(sc, tree, tx, ty) {
 
 // Prop k of the list, when its tile is in sight. A tree's trunk and its crown are one object, one light.
 function prop_draw(port, world, set, sc, k) {
-  const tx = Math.floor(world.prop_x[k] / TILE);
-  const ty = Math.floor(world.prop_y[k] / TILE);
+  const tx = Math.floor(world.prop_x[k] / TILE), ty = Math.floor(world.prop_y[k] / TILE);
   const tree = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN;
   // a tree's trunk is drawn where any of its pixels lie in the lamp's round, and goes dark past it as the ground does (blit's lamp)
   if (!prop_shown(sc, tree, tx, ty)) return;
@@ -394,6 +393,7 @@ function sprites_draw(port, world, set, art, sc) {
     prop_draw(port, world, set, sc, k);
   }
   extra_flush(port, art, sc, 1 << 30);
+  if (partner_drawn(sc.game) === 1 && partner_drop(sc.game, sc.lv) !== 0) reeds_over(port, world, set, sc, prop_draw);   // she hides him
 }
 
 const cut = cut_new();   // the dither disc round the pawn, set for each frame

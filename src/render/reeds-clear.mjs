@@ -195,3 +195,25 @@ export function head_sort(world, set, left, top, sort) {
   }
   return out;
 }
+
+const OVER_ROWS = 6;   // how many of a reed picture's lowest rows are drawn over them
+const OVER_DOWN = 8;   // and how far lower than they stand in the picture: its stems' bases stand above their feet
+
+// While she hides him: the lowest rows of the reeds that stand on his tile and on hers, the game's own pixels lowered onto their feet,
+// drawn over them. draw(port, world, set, sc, k) draws reed k from the row and the pixels lower that `lowest` holds.
+export const lowest = { first: 0, down: 0 };
+export function reeds_over(port, world, set, sc, draw) {
+  const game = sc.game, here = game_here(game), tiles = [game.x, game.y, here.pt_x, here.pt_y];
+  for (let at = 0; at < tiles.length; at += 2) {
+    for (let k = 0; k < world.prop_n; k++) {
+      const kind = world.prop_kind[k];
+      const x = Math.floor(world.prop_x[k] / TILE) - APRON, y = Math.floor(world.prop_y[k] / TILE) - APRON;
+      if (set.sprite_fam[kind] !== world.reed_fam || x !== tiles[at] || y !== tiles[at + 1]) continue;
+      lowest.first = set.sprite_h[kind] - OVER_ROWS;
+      lowest.down = OVER_DOWN;
+      draw(port, world, set, sc, k);
+    }
+  }
+  lowest.first = 0;
+  lowest.down = 0;
+}

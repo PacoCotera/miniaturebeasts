@@ -95,8 +95,8 @@ function pixel_put(canvas, x, y, colour) {
 }
 
 // A picture stored as the tile set stores sprites: for each row, records [skip, run, run numbers] ended by [0, 0] (skip and run are 0..255;
-// trailing nothing is not stored).
-export function blit_rle(canvas, x, y, spr) {
+// trailing nothing is not stored). Only the rows from `first` down are drawn (0: all), each at its own place.
+export function blit_rle(canvas, x, y, spr, first = 0) {
   const { rle } = spr;
   const dh = canvas.dst.length / canvas.dw;
   let cursor = spr.at;
@@ -108,7 +108,7 @@ export function blit_rle(canvas, x, y, spr) {
       if (skip === 0 && run === 0) break;
       cx += skip;
       const k1 = Math.min(run, canvas.dw - cx);
-      if (y + row >= 0 && y + row < dh) {
+      if (row >= first && y + row >= 0 && y + row < dh) {
         for (let k = Math.max(0, -cx); k < k1; k++) pixel_put(canvas, cx + k, y + row, rle[cursor + k]);
       }
       cursor += run;
