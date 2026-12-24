@@ -41,7 +41,7 @@ export function wl_new(tables) {
     fog_step: 0,      // 0 by day, 1 at dusk, 2 at night: the bank's table (weather art) and the puff's number go by it
     overcast: 0,      // 1 when the whole place takes the storm table (the band covers its column, by day or dusk)
     band: 0,          // 1 while the band's dark side is on screen (the soft edge is drawn per pixel)
-    dark_w: 0, dark_left: 1, band_seed: 0,
+    dark_w: 0, dark_left: 1, band_seed: 0, band_y: 0,   // band_y: picture rows to his own (the place next door)
     fog_on: 0, fog_cx: 0, fog_cy: 0, fog_r: 0, fog_seed: 0, px: 0, py: 0,   // px, py: his tile (picture tiles)
     d2: 0,            // the squared sight in whole tiles (state/night.mjs sight_d2): 0 no limit
     rain: 0, puffs: 0, sight: 0,
