@@ -25,12 +25,13 @@ import { partner_calms } from '../state/partner-lights.mjs';
 import { ease_in_fog, ease_cover_at } from './ease.mjs';
 import { cr_step_toward } from './cr-step.mjs';
 import { calm_visit } from './calm.mjs';
-import { HAB_NONE, HAB_SWAY, ROW_SWAY, habit_row } from '../data/habit.mjs';
+import { HAB_NONE, HAB_SWAY, ROW_SWAY, ROW_HOP, habit_row } from '../data/habit.mjs';
 import {
   habit_lose, dew_act, sun_tick, sun_due, SUN_NOT, gaze_tick, habit_start, habit_play, habit_free,
   habit_at_spot,
 } from './habit.mjs';
 import { air_tick } from './air.mjs';
+import { hop_tick } from './hop.mjs';
 import { flight_start, flight_act, face_him, unhurried } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';
@@ -148,13 +149,18 @@ export function notice_wickle(game, level, i, rt, world) {
   return swaying ? sway_tick(game, level, i, rt) : gaze_tick(game, level, i, rt, world);
 }
 
-// The action of a Tuliko's airing (air.mjs air_tick: after rain). While it plays she is stirred as a Wickle is (habit_startled); when a
-// threat loses it she looks up, and airs when she is calm again, not on this action. Returns 1 when her own action is taken.
+// The action of a Tuliko's habits: her airing (air.mjs air_tick: after rain) or her hop down a slope (hop.mjs hop_tick: by day at her
+// edge). While one plays she is stirred as a Wickle is (habit_startled); when a threat loses it she looks up, and begins again when she
+// is calm again, not on this action. Returns 1 when her own action is taken.
 export function notice_air(game, level, i, rt, world) {
   const place = game_here(game), played = place.cr_hab[i] !== HAB_NONE;
   if (habit_startled(game, level, i, world) === 1) return 1;
   if (played && place.cr_hab[i] === HAB_NONE) return 0;
-  return air_tick(game, level, i, world, rt < RT_DUSK ? 1 : 0);
+  const by_day = rt < RT_DUSK ? 1 : 0;
+  const hops = habit_row(place.cr_sp[i], place.cr_hab[i]) === ROW_HOP;
+  const ready = by_day === 1 && place.cr_st[i] === ST_IDLE ? 1 : 0;
+  if (played) return hops ? hop_tick(game, level, i, rt, ready) : air_tick(game, level, i, world, by_day);
+  return Number(air_tick(game, level, i, world, by_day) === 1 || hop_tick(game, level, i, rt, ready) === 1);
 }
 
 // Did a strike land within STRIKE_STARTLE tiles of creature i?

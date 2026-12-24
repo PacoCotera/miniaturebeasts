@@ -17,3 +17,15 @@ export const CREATURE_TULIKO_CURL_FRAMES = 2;
 export const AIR_BROKEN_BIT = 1;
 // Her air picture (art.creature_tuliko_air) by beat: her top row lifts, then every row, held, then they settle; the tell stands.
 export const AIR_FRAME = [0, 1, 1, 2];
+// Her hop down a slope is once a day: bit 2 of her day's record (night.sleep), set when it begins.
+export const HOP_DAY_BIT = 2;
+// The beat of her hop that takes her from the lip to the foot ("down she hops"): the game moves her picture down the face.
+export const HOP_DROP_BEAT = 1;
+// A drop she hops down is within this many tiles when a fright sends her down it (rules/drop.mjs).
+export const HOP_FRIGHT_NEAR = 2;
+// How many actions she waits at the lip for a foot that is taken, before she walks on.
+export const HOP_WAITS = 3;
+// Her hop picture (art.creature_tuliko_hop): hop-0 on the upper ground (the lean), hop-1 only while she drops, hop-2 on the lower.
+export const HOP_LEAN = 0;
+export const HOP_AIR = 1;
+export const HOP_LAND = 2;
