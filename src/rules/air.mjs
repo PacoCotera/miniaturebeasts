@@ -12,7 +12,7 @@
 import { HAB_NONE, HAB_AIR, BEATS, GAZE_NEAR, AIR_BROKEN_BIT } from '../data/habit.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { game_here } from '../state/game.mjs';
-import { night_scene_named, night_scene_mark, night_scene_bond, night_scene_day } from './night.mjs';
+import { night_scene_named, night_scene_mark, night_scene_bond, creatures_rt_part } from './night.mjs';
 import { weather_rain } from '../state/weather.mjs';
 import { game_cr_wet } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
@@ -20,6 +20,7 @@ import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { shelter_step_out } from './shelter.mjs';
 import { habit_start, habit_play, habit_free, habit_ease, habit_lose, habit_may_start } from './habit.mjs';
 import { SP_TULIKO } from '../data/species.mjs';
+import { RT_DUSK } from '../data/creatures.mjs';
 
 // Is she before his eyes: not hiding, in clear sight and in the picture.
 function air_seen(game, i) {
@@ -28,7 +29,7 @@ function air_seen(game, i) {
   return sight_reaches(game, place.cr_x[i], place.cr_y[i]) & sight_on_screen(game, place.cr_x[i], place.cr_y[i]);
 }
 
-// Is her airing due: by day, she is wet (she was out in the rain) and named, it does not rain over her column (the rain has stopped, or
+// Is her airing due: she is wet (she was out in the rain) and named, it does not rain over her column (the rain has stopped, or
 // lulls), she is before his eyes (in clear sight and in the picture), she may start a habit, and no other scene of the place plays.
 function air_due(game, i, world) {
   const place = game_here(game);
@@ -48,7 +49,8 @@ function air_watch(game, i, world) {
 // The airing starts when it is due: her tell, which says the rain has stopped and she is wet. Returns 1 when it began.
 function air_begin(game, level, i, world) {
   const id = game_here(game).cr_id[i];
-  if (world.raining === 0 && night_scene_day(game) === 0) game_cr_wet(game, i, 0);   // from dusk a wet one out of the rain is dry at once
+  // from dusk a wet one out of the rain is dry at once
+  if (world.raining === 0 && creatures_rt_part(game.spent, 0) >= RT_DUSK) game_cr_wet(game, i, 0);
   if (air_due(game, i, world) === 0) return 0;
   night_scene_mark(game, id, AIR_BROKEN_BIT, 0);
   habit_start(game, level, i, HAB_AIR);

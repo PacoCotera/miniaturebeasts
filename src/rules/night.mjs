@@ -301,11 +301,6 @@ export function night_scene_mark(game, id, bit, on) {
   night_sleep_set(game.night, id, on === 1 ? record | bit : record & ~bit);
 }
 
-// Is it day: before dusk (a Tuliko's airing begins only then)?
-export function night_scene_day(game) {
-  return day_part(game.spent) < PART_DUSK ? 1 : 0;
-}
-
 // She is one of the day's bonded, unless the bit `bit` of her day's record says the watch was broken.
 export function night_scene_bond(game, id, bit) {
   if ((night_sleep_of(game.night, id) & bit) === 0) night_fed_add(game.night, id);
