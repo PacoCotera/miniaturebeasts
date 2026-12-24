@@ -75,7 +75,7 @@ import { loaded_new, scene_new, play_new, goal_fill_name, status_make, pawn_righ
 import { wipe_build, wipe_before, wipe_after, wipe_paint } from './main-wipe.mjs';
 import { wipe_frame } from './ui/wipe.mjs';
 import {
-  screen_up, screen_hold, HOLD_NONE, HOLD_PEEK, HOLD_MAP, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING,
+  screen_up, screen_hold, HOLD_NONE, HOLD_PEEK, HOLD_MAP, SCREEN_FIELD, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING,
   SCREEN_WATCH, SCREEN_HAUNT,
 } from './main-screen.mjs';
 import { sheets_show, sheets_build } from './main-sheets.mjs';
