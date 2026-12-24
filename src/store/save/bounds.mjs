@@ -17,6 +17,7 @@ import { SWEEP_ALL, MARK_SHAPES } from '../../data/map.mjs';
 import { TILE_KEY } from '../../data/creatures.mjs';
 import { DUG_DONE } from '../../data/dug.mjs';
 import { CASSETTE_HOME } from '../../data/cassette.mjs';
+import { PARTNER_NOSE } from '../../data/partner.mjs';
 
 const TRACKS_ALL = 2 ** SP_N - 1;   // one bit a kind number: the tracks read in a place, and the kinds seen in it
 import {
@@ -62,7 +63,7 @@ const CODES = [
   ['dg_y', PLACE_MAX_H - 1, 'dg_count'],
   ['mark_cell', MAP_CELLS - 1, 'mark_count'], ['mark_x', PLACE_MAX_W - 1, 'mark_count'],
   ['mark_y', PLACE_MAX_H - 1, 'mark_count'], ['mark_shape', MARK_SHAPES - 1, 'mark_count'],
-  ['pl_pt_x', PLACE_MAX_W - 1, 0], ['pl_pt_y', PLACE_MAX_H - 1, 0], ['pl_pt_stay', 1, 0],
+  ['pl_pt_x', PLACE_MAX_W - 1, 0], ['pl_pt_y', PLACE_MAX_H - 1, 0], ['pl_pt_stay', PARTNER_NOSE, 0],
   ['cassette_state', CASSETTE_HOME, 0], ['cassette_cell', MAP_CELLS - 1, 0],
   ['seen_cell', MAP_CELLS - 1, 0], ['keep_cell', MAP_CELLS - 1, 0], ['target_cell', MAP_CELLS - 1, 0], ['last_start', MAP_CELLS - 1, 0],
   ['target_who', ID_MAX - 1, 0], ['pl_tracks', TRACKS_ALL, 0], ['pl_signs', SWEEP_ALL, 0],['pl_kinds', TRACKS_ALL, 0],

@@ -11,7 +11,7 @@ import { cheb } from './cheb.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { partner_on } from './partner.mjs';
 import { sites_rim_refuses } from './sites.mjs';
-import { stand_on, stand_ground, stand_sheltered, STAND_PIECE, STAND_SET, STAND_LOIKA, STAND_PAWN, STAND_FRUIT } from './stand.mjs';
+import { stand_wild, stand_sheltered } from './stand.mjs';
 import { game_cr_move, game_cr_held, game_cr_face } from '../state/creature-turn.mjs';
 
 
@@ -20,10 +20,9 @@ import { game_cr_move, game_cr_held, game_cr_face } from '../state/creature-turn
 // is crossed from where it is.
 export function cr_can_stand(game, level, self, x, y) {
   const place = game_here(game);
-  if (!stand_ground(level, x, y)) return 0;
   if (partner_on(game, x, y)) return 0;
   if (self >= 0 && sites_rim_refuses(level, place.cr_x[self], place.cr_y[self], x, y)) return 0;
-  return stand_on(game, level, x, y, self) & (STAND_PIECE | STAND_SET | STAND_LOIKA | STAND_PAWN | STAND_FRUIT) ? 0 : 1;
+  return stand_wild(game, level, self, x, y);
 }
 
 export function cr_manhattan(ax, ay, bx, by) {

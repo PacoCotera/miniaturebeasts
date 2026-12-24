@@ -65,7 +65,8 @@ export function lines_check(st) {
   if (st.check === CHECK_WAY_BACK) return WORD_WAY_BACK_TO + WORD_WAY[st.check_a];
   if (st.check === CHECK_HER_NAME) return loika_name(st.names, st.check_a) + MID + WORD_WILD_KIND;
   if (st.check === CHECK_COME) return st.pt_name + WORD_PARTNER_COME;
-  if (st.check === CHECK_KEEP_TO) return CHECK_TEXT[st.check] + WORD_PARTS[st.part + 1];   // a hold at camp runs to the next part of day
+  // a hold at camp runs to the next part of day (dawn at night)
+  if (st.check === CHECK_KEEP_TO) return CHECK_TEXT[st.check] + WORD_PARTS[(st.part + 1) % WORD_PARTS.length];
   return CHECK_TEXT[st.check];
 }
 

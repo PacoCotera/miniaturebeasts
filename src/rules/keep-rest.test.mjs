@@ -66,16 +66,17 @@ function run_out(s) {
   return slices;
 }
 
-test('the light a hold at camp runs for: to the next part from dawn through dusk, none at night or away from the flag', () => {
+test('the light a hold at camp runs for: to the next part from dawn through dusk, to dawn at night, none away from the flag', () => {
   assert.equal(keep_rest_left(scene(0).game), 150);
   assert.equal(keep_rest_left(scene(300).game), 300);
   assert.equal(keep_rest_left(scene(1049).game), 1);
   assert.equal(keep_rest_left(scene(1499).game), 1);
   assert.equal(keep_rest_left(scene(1500).game), 150);
   assert.equal(keep_rest_left(scene(1649).game), 1);
-  assert.equal(keep_rest_left(scene(1650).game), 0);
-  assert.equal(keep_rest_left(scene(1680).game), 0);
+  assert.equal(keep_rest_left(scene(1650).game), 150);   // at night at camp: to the new day's first light
+  assert.equal(keep_rest_left(scene(1680).game), 120);
   assert.equal(keep_rest_left(scene(300, 0).game), 0);
+  assert.equal(keep_rest_left(scene(1680, 0).game), 0);   // away from camp at night: one plain wait
 });
 
 test('at camp by day the hold rests to the next part: a first slice in the press, the others a frame each, the line when it ends', () => {
@@ -91,7 +92,7 @@ test('at camp by day the hold rests to the next part: a first slice in the press
   assert.equal(s.game.presses, 1);   // one press, whatever its slices
 });
 
-test("the menu's Wait by day rests to the next part with no creature held, at camp or away from it; at night it is one wait", () => {
+test("the menu's Wait by day rests to the next part with no creature held, at camp or away from it; at night, at camp, it runs to dawn, away it is one wait", () => {
   const s = scene(300);
   keep_menu_wait(s.game, s.lv, null);
   assert.equal(s.game.rest.on, 1);
@@ -109,19 +110,27 @@ test("the menu's Wait by day rests to the next part with no creature held, at ca
   const dusk = scene(1560);
   keep_menu_wait(dusk.game, dusk.lv, null);
   assert.ok(dusk.game.spent > 1560 + COST_WAIT, 'dusk rests on past one light (a tell at her bed ended it at 1575 here)');
-  const night = scene(1680);
+  const night = scene(1680, 0);
   keep_menu_wait(night.game, night.lv, null);
   assert.equal(night.game.rest.on, 0);
   assert.equal(night.game.spent, 1680 + COST_WAIT, 'one light');
   assert.equal(kinds(night.game).includes(MSG_KEPT), false, 'a plain wait says no hold line');
+  const camp = scene(1680);
+  keep_menu_wait(camp.game, camp.lv, null);
+  assert.equal(camp.game.rest.on, 1, 'at camp at night it is a rest to dawn');
+  run_out(camp);
+  assert.equal(camp.game.days, 1, 'it ends in the new day');
+  assert.equal(day_part(camp.game.spent), 0);
+  assert.equal(why_of(camp.game), KEEP_PART);
 });
 
-test("the menu's Wait row: none outside a place, plain at night, else the part of day the rest runs to, at camp or away", () => {
+test("the menu's Wait row: none outside a place, plain at night away from camp, dawn at night at camp, else the part of day the rest runs to, at camp or away", () => {
   const camp = scene(900);
   assert.equal(keep_wait_row(camp.game), day_part(900) + 1);
   assert.equal(keep_wait_row(scene(300, 0).game), day_part(300) + 1);
   assert.equal(keep_wait_row(scene(1560).game), day_part(1560) + 1);
-  assert.equal(keep_wait_row(scene(1680).game), MENU_WAIT_PLAIN);
+  assert.equal(keep_wait_row(scene(1680, 0).game), MENU_WAIT_PLAIN);
+  assert.equal(keep_wait_row(scene(1680).game), 0);   // 'until dawn'
   const reach = scene(300);
   game_set_phase(reach.game, PHASE_MAP);
   assert.equal(keep_wait_row(reach.game), MENU_WAIT_NONE);

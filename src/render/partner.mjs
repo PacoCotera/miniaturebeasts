@@ -4,7 +4,7 @@ import { game_here } from '../state/game.mjs';
 import { partner_hidden } from '../state/partner-lights.mjs';
 import { WICKLE_GRASS_DROP } from './foot-walk.mjs';
 import { curl_own, curl_art } from './creaturepose.mjs';
-import { PARTNER_STAY, PARTNER_WATCH_KIND, PARTNER_ALERT_FRAME, PW_NONE, PW_SETTLE } from '../data/partner.mjs';
+import { PARTNER_STAY, PARTNER_NOSE, PARTNER_WATCH_KIND, PARTNER_ALERT_FRAME, PW_NONE, PW_SETTLE } from '../data/partner.mjs';
 import { WILD_PLANTED_MS, WILD_SETTLED_MS, PARTNER_BOB_MS } from '../data/effects.mjs';
 import { partner_weather } from '../state/partner-weather.mjs';
 
@@ -14,6 +14,7 @@ export const POSE_WATCH = 2;  // waiting by day, in her kind's alert frame
 export const POSE_PLANTED = 4; // planted at his side in rain (her lee): the Azkon's setting frame, then her held frame
 export const POSE_SETTLED = 5; // at his heel, weather is coming (the Peplos): her settled frames. From here the poses are the weather's
 export const POSE_BOB = 6;     // at his heel, it will clear soon (the Peplos): her bob frames
+export const POSE_NOSE = 7;    // the Untuva beside the pod she smelled: her sniff frame, turned to it
 export const POSE_WAIT = 3;   // waiting by day, a kind with no alert frame, or at night no curl of its own: her idle frame, held
 
 export function partner_drawn(game) {
@@ -39,7 +40,10 @@ export function partner_in_pack(frames) {
 // Which of her poses she shows on her tile.
 export function partner_pose(game, night, lee) {
   if (lee === 1) return POSE_PLANTED;
-  if (game_here(game).pt_stay !== PARTNER_STAY) {
+  const place = game_here(game);
+  // gone to a pod she smelled she has her face down toward it, on her way and where she waits
+  if (place.pt_stay === PARTNER_NOSE) return POSE_NOSE;
+  if (place.pt_stay !== PARTNER_STAY) {
     const reading = partner_weather(game);
     return reading === PW_NONE ? POSE_IDLE : reading === PW_SETTLE ? POSE_SETTLED : POSE_BOB;
   }
@@ -62,10 +66,17 @@ export function partner_lift(pose, sc) {
   return pose === POSE_BOB && sc.motion !== 0 && PARTNER_BOB_FRAMES[bob_beat(sc)] !== 0 ? PARTNER_BOB_LIFT : 0;
 }
 
-// Her frame as the Peplos reads the weather: her two settled frames or her four bob frames in a loop; with less motion the first of each.
-function weather_frame(pose, art, sc) {
+// Her frame as the Peplos reads the weather (her two settled frames or her four bob frames in a loop; with less motion the first of each),
+// or as the Untuva sniffs her pod (her sniff frame).
+function held_frame(pose, art, idle, sc) {
+  if (pose === POSE_NOSE) return sniff_frame(art, idle);
   if (pose === POSE_SETTLED) return art.creature_peplos_settled[sc.motion !== 0 ? Math.floor(sc.now / WILD_SETTLED_MS) % 2 : 0];
   return art.creature_peplos_bob[sc.motion !== 0 ? PARTNER_BOB_FRAMES[bob_beat(sc)] : 0];
+}
+
+// The Untuva's sniff frame (art.creature_untuva_flinch: 0 her flinch, 1 her sniff); her idle frame when the pack lacks it.
+function sniff_frame(art, idle) {
+  return art.creature_untuva_flinch === null ? idle : art.creature_untuva_flinch[1];
 }
 
 // Her frame: planted, curled (waiting at night), her alert frame (waiting by day) or `idle` (at heel, or waiting without one).
@@ -73,13 +84,24 @@ export function partner_frame(pose, art, idle, sc) {
   if (pose !== POSE_PLANTED) planted_since = -1;
   if (pose === POSE_CURL) return curl_art(art, sc.game.dock.mibi_sp[sc.game.partner], false)[0];
   if (pose === POSE_WATCH) return art.creature_alert[PARTNER_ALERT_FRAME];
-  if (pose >= POSE_SETTLED) return weather_frame(pose, art, sc);
+  if (pose >= POSE_SETTLED) return held_frame(pose, art, idle, sc);
   if (pose !== POSE_PLANTED) return idle;
   if (planted_since < 0 || planted_moves !== sc.game.moves) { planted_since = sc.now; planted_moves = sc.game.moves; }
   return art.creature_azkon_planted[sc.motion !== 0 && sc.now - planted_since < WILD_PLANTED_MS ? 0 : 1];
 }
 
-// Is she drawn turned to him: she watches or is planted, and he is west of her?
-export function partner_turned(pose, explorer_x, partner_x) {
-  return (pose === POSE_WATCH || pose === POSE_PLANTED) && explorer_x < partner_x;
+// The tile column she looks to: the nearest shown buried pod when she sniffs, else him.
+export function partner_look_x(game, place, pose) {
+  if (pose !== POSE_NOSE) return game.x;
+  let [best, best_far] = [place.pt_x, -1];
+  for (let i = 0; i < place.pod.count; i++) {
+    const far = Math.abs(place.pod.x[i] - place.pt_x) + Math.abs(place.pod.y[i] - place.pt_y);
+    if (place.pod.hid[i] === 0 && place.pod.bur[i] === 1 && (best_far < 0 || far < best_far)) { best = place.pod.x[i]; best_far = far; }
+  }
+  return best;
+}
+
+// Is she drawn turned to what she looks at (him; the pod when she sniffs it): she watches, is planted or sniffs, and it is west of her?
+export function partner_turned(pose, look_x, partner_x) {
+  return (pose === POSE_WATCH || pose === POSE_PLANTED || pose === POSE_NOSE) && look_x < partner_x;
 }

@@ -1,8 +1,9 @@
-import { SP_LOIKA, SP_AZKON, SP_PEPLOS } from './species.mjs';
+import { SP_LOIKA, SP_AZKON, SP_PEPLOS, SP_UNTUVA } from './species.mjs';
 // The partner on the walk: her states, and where her name sits in the top bar (the walk's 240-wide screen).
 export const PARTNER_NONE = -1;     // no partner carried; also her tile when she has none
 export const PARTNER_HEEL = 0;      // she walks one tile behind him
 export const PARTNER_STAY = 1;      // she was told to stay and keeps her tile
+export const PARTNER_NOSE = 2;      // the Untuva went to a buried pod and waits beside its tile: no help, the top bar says she stays
 export const PARTNER_WATCH_KIND = SP_LOIKA;   // the kind with alert frames: she watches in them while she stays by day
 export const PARTNER_ALERT_FRAME = 1;         // the held alert frame (head up)
 export const PARTNER_NAME_X = 106;
@@ -38,3 +39,9 @@ export const ONCE_GLOW_FOG = 90;
 export const ONCE_GLOW_DARK = 91;
 // The once-flag of the Wickle's hiding line (the rewrite's own, after the calm's 92).
 export const ONCE_HIDE = 94;
+// What the Untuva at his heel smells (rules/partner-nose.mjs; the one place of the number): a hidden buried pod within this many tiles of
+// her, by the Call's own round test.
+export const PARTNER_NOSE_REACH = 3;
+export const PARTNER_NOSE_KIND = SP_UNTUVA;   // the kind that has the nose
+// The once-flag of the nose's first line (the rewrite's own, after the hiding's), shared by its two readings.
+export const ONCE_NOSE = 95;
