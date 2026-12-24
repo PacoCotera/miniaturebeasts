@@ -14,7 +14,7 @@ import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
-import { DIR_RIGHT, DIR_LEFT } from '../data/walk.mjs';
+import { DIR_RIGHT, DIR_LEFT, DIR_UP, DIR_DOWN } from '../data/walk.mjs';
 import { CHECK_DIG_POD, MSG_SIGN_NOSE_HERE, MSG_SIGN_NOSE_NEAR } from '../data/codes.mjs';
 import { SP_LOIKA, SP_UNTUVA } from '../data/species.mjs';
 import { PARTNER_NOSE } from '../data/partner.mjs';
@@ -62,8 +62,8 @@ test('an Untuva at his heel smells a buried pod within 3 tiles, shows it, and wa
   walk_press(game, lv, DIR_RIGHT);
   assert.equal(Math.abs(place.pt_x - from_x) + Math.abs(place.pt_y - from_y), 1, 'she goes one tile for each step of his');
   assert.equal(at_him(), false);
-  for (let i = 0; i < 6; i++) walk_press(game, lv, i % 2 === 0 ? DIR_LEFT : DIR_RIGHT);   // he paces; she goes round him
-  assert.deepEqual([place.pt_x, place.pt_y], [5, 2], 'she is on the pod and waits there');
+  for (const dir of [DIR_UP, DIR_UP, DIR_DOWN, DIR_DOWN, DIR_UP, DIR_UP]) walk_press(game, lv, dir);   // he paces up and down; she walks on
+  assert.deepEqual([place.pt_x, place.pt_y], [5, 2], `she is on the pod and waits there (${game.x},${game.y})`);
   assert.equal(game.spent, 9, 'only his steps cost a light');
 });
 
