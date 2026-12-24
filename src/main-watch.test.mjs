@@ -222,7 +222,8 @@ test('the note card shows her picture of the beat she was noted on, above the ru
   const word = log.find((c) => c.name === 'label_set_text' && c.args[0] > plate.args[0]);
   assert.ok(plate.args[0] > placed[0].args[0], 'the range chip plate is made after her picture: it stands over it');
   assert.ok(word && word.args[0] > plate.args[0], 'the range chip word is made after its plate');
-  assert.ok(log.some((c) => c.name === 'obj_set_pos' && c.args[0] === plate.args[0] && c.args[2] === NOTE_CHIP_Y), 'the plate stands at the chip row');
+  const at = log.findLast((c) => c.name === 'obj_set_pos' && c.args[0] === plate.args[0]);
+  assert.equal(at.args[2], NOTE_CHIP_Y, 'the plate stands at the chip row');
   const edge = (NOTE_RULE_Y - 328 + 84 - BAR_H) * VIEW_W;   // the old slot's top edge: 84 under the card's top
   const top = view.slice(edge + 111, edge + 339);
   assert.equal(top.includes(11), false, 'no dashed clay slot where the box was');

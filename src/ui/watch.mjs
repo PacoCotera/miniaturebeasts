@@ -24,7 +24,8 @@ import { fill, panel, dashed, brackets } from '../render/cargo.mjs';
 import { rect } from '../render/blit.mjs';
 import { screen_hide_message, screen_root } from './screen.mjs';
 import {
-  bar_make, rect_make, mark_put, image_make, type_label_make, TYPE_NORMAL, COL_BONE, COL_MIST, COL_AMBER, COL_SOIL, COL_BARK, COL_SLATE, COL_SAND,
+  bar_make, rect_make, mark_put, image_make, type_label_make, TYPE_NORMAL, COL_BONE, COL_MIST, COL_AMBER, COL_SOIL, COL_BARK, COL_SLATE,
+  COL_SAND,
 } from './parts.mjs';
 import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
