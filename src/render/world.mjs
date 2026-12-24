@@ -26,7 +26,7 @@ import { wayups_draw } from './wayup.mjs';
 import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
-import { light_lamp, light_hero } from './light.mjs';
+import { light_lamp, light_hero, lamp_for } from './light.mjs';
 import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
@@ -60,7 +60,8 @@ function pawn_frame(facing, walk, step) {
 // A sprite of the tile set, its anchor on `at`, through `ink` = { lut, cut, light } (blit.mjs canvas_new; each may be null).
 function set_sprite_blit(port, set, kind, at, ink) {
   const spr = spr_of(set, kind);
-  blit_rle(canvas_new(port.pixels, VIEW_W, ink.lut, ink.cut, ink.light), at.x - spr.ax - port.x, at.y - spr.ay - port.y, spr);
+  const lamp = ink.lamp ? lamp_for(ink.lamp, port, at.x - spr.ax, at.y - spr.ay, at.x - spr.ax + spr.width, at.y - spr.ay + spr.height) : null;
+  blit_rle(canvas_new(port.pixels, VIEW_W, ink.lut, ink.cut, ink.light, lamp), at.x - spr.ax - port.x, at.y - spr.ay - port.y, spr);
 }
 
 // The picture of bush `slot`: full or bare, plain or the mirrored copy the page chose for its id.
@@ -350,9 +351,12 @@ function extra_flush(port, art, sc, limit) {
 function prop_draw(port, world, set, sc, k) {
   const tx = Math.floor(world.prop_x[k] / TILE);
   const ty = Math.floor(world.prop_y[k] / TILE);
-  if (!tile_seen(sc, tx, ty)) return;
-  const base = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN ? sc.light.trunk : sc.light.prop;
+  const tree = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN;
+  // a tree's trunk is drawn where any of its pixels lie in the lamp's round, and goes dark past it as the ground does (blit's lamp)
+  if (tree ? veil_hidden(sc.veil, tx, ty) : !tile_seen(sc, tx, ty)) return;
+  const base = tree ? sc.light.trunk : sc.light.prop;
   const ink = clump_ink(sc, port, world.prop_kind[k], lit(sc, port, tx, ty, base));
+  if (tree) ink.lamp = sc.light;
   set_sprite_blit(port, set, world.prop_kind[k], { x: world.prop_x[k], y: world.prop_y[k] }, ink);
 }
 
@@ -378,7 +382,7 @@ function crowns_draw(port, world, set, sc) {
     // the crowns, seen in the dark too: the reference tests the veil alone
     if (veil_hidden(sc.veil, tx, ty)) continue;
     const lut = lit(sc, port, tx, ty, sc.light.crown);
-    set_sprite_blit(port, set, world.crown_kind[i], { x: world.crown_x[i], y: world.crown_y[i] }, { lut, cut });
+    set_sprite_blit(port, set, world.crown_kind[i], { x: world.crown_x[i], y: world.crown_y[i] }, { lut, cut, lamp: sc.light });
   }
 }
 
@@ -424,13 +428,16 @@ export function neighbour_draw(port, world, set, sc, next) {
   light_lamp(port, light, (sc.game.x + APRON - tx) * TILE + (TILE >> 1), (sc.game.y + APRON - ty) * TILE + (TILE >> 1), sc.game);
   for (let rank = 0; rank < world.prop_n; rank++) {
     const k = world.prop_order[rank];
-    if (!tile_seen(sc, Math.floor(world.prop_x[k] / TILE) + tx, Math.floor(world.prop_y[k] / TILE) + ty)) continue;
-    const lut = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN ? light.trunk : light.prop;
-    set_sprite_blit(port, set, world.prop_kind[k], { x: world.prop_x[k], y: world.prop_y[k] }, { lut, cut: null });
+    const tree = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN;
+    const ptx = Math.floor(world.prop_x[k] / TILE) + tx;
+    const pty = Math.floor(world.prop_y[k] / TILE) + ty;
+    if (tree ? veil_hidden(sc.veil, ptx, pty) : !tile_seen(sc, ptx, pty)) continue;
+    set_sprite_blit(port, set, world.prop_kind[k], { x: world.prop_x[k], y: world.prop_y[k] },
+      { lut: tree ? light.trunk : light.prop, cut: null, lamp: tree ? light : null });
   }
   for (let i = 0; i < world.crown_n; i++) {
     if (veil_hidden(sc.veil, Math.floor(world.crown_x[i] / TILE) + tx, Math.floor(world.crown_y[i] / TILE) + ty)) continue;
-    set_sprite_blit(port, set, world.crown_kind[i], { x: world.crown_x[i], y: world.crown_y[i] }, { lut: light.crown, cut: null });
+    set_sprite_blit(port, set, world.crown_kind[i], { x: world.crown_x[i], y: world.crown_y[i] }, { lut: light.crown, cut: null, lamp: light });
   }
 }
 

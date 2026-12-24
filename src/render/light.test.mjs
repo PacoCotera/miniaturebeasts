@@ -2,14 +2,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { lamp_hit, light_new, light_set, light_hero } from './light.mjs';
+import { lamp_hit, lamp_for, light_new, light_set, light_hero } from './light.mjs';
 import { walkart_load } from '../store/walkart.mjs';
 import { light_load } from '../store/light.mjs';
 import { PACK_OK } from '../store/pack.mjs';
 import { PARTNER_LAMP_R } from '../data/partner.mjs';
 import { LAMP_R, LAMP_BAND, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK } from '../data/day.mjs';
 import { PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT } from '../data/day.mjs';
-import { BAYER4 } from '../data/walk.mjs';
+import { BAYER4, VIEW_W, VIEW_H } from '../data/walk.mjs';
+import { canvas_new, blit_rle } from './blit.mjs';
 
 const pack = (name) => Uint8Array.from(readFileSync(new URL('../../baked/pack/' + name + '.pack', import.meta.url)));
 
@@ -122,4 +123,29 @@ test('out of his sight the stony ground keeps its warmth by day: its steps in th
   assert.deepEqual([122, 112, 108, 134, 144].map((c) => L.veil[c]), [25, 250, 249, 108, 191]);
   light_set(L, LEVEL_NIGHT, PART_NIGHT);
   assert.equal(L.veil[207], dark[loaded.tables.night[207]]);
+});
+
+test('a sprite laid through the lamp goes dark past it as the ground does, and is whole inside it', () => {
+  const lamp = { cx: 300, cy: 200, radius: LAMP_R, lamp: 1 };
+  const port = { pixels: new Uint8Array(VIEW_W * VIEW_H), x: 300, y: 50 };
+  // a block 120 wide and 40 high of colour 7, one record a row: skip 0, run 120, then the row's end [0, 0]
+  const rows = [];
+  for (let r = 0; r < 40; r++) rows.push(0, 120, ...new Array(120).fill(7), 0, 0);
+  const spr = { rle: Uint8Array.from(rows), at: 0, width: 120, height: 40, ax: 0, ay: 0 };
+  // the block straddles the lamp's edge (the round ends 168 px right of the centre)
+  const wx = 300 - 60, wy = 200 - 20;
+  assert.equal(lamp_for(lamp, port, wx, wy, wx + 120, wy + 40), null, 'a box wholly inside the safe square needs no test');
+  const box = lamp_for(lamp, port, 420, 200, 540, 240);
+  assert.notEqual(box, null);
+  const x = 420 - port.x, y = 200 - port.y;
+  blit_rle(canvas_new(port.pixels, VIEW_W, null, null, null, box), x, y, spr);
+  let dark = 0, lit = 0;
+  for (let j = 0; j < 40; j++) {
+    for (let i = 0; i < 120; i++) {
+      const px = port.x + x + i, py = port.y + y + j;
+      const colour = port.pixels[(y + j) * VIEW_W + x + i];
+      if (lamp_hit(px, py, lamp) === 1) { assert.equal(colour, 0); dark++; } else { assert.equal(colour, 7); lit++; }
+    }
+  }
+  assert.ok(dark > 0 && lit > 0, 'dark ' + dark + ' lit ' + lit);
 });

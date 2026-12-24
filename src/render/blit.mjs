@@ -1,6 +1,7 @@
 // The two sprite blitters of the world view, over a picture of palette numbers. Index 0 is "nothing" and leaves what lies under it. A
 // sprite's top-left is at (x, y) in the destination's own pixels and the sprite is clipped to the picture; a caller with a camera
 // subtracts its corner first. lut, when given, is a light table: a number is written as lut[number].
+import { lamp_hit } from './light.mjs';
 import { VIEW_W, VIEW_H, CUT_RADIUS, CUT_THRESHOLD, BAYER4 } from '../data/walk.mjs';
 
 const CUT_R2 = CUT_RADIUS * CUT_RADIUS;
@@ -57,8 +58,9 @@ export function port_blit(port, x, y, pic, lut) {
 
 // The destination of an RLE sprite: the picture dst, dw wide, the light table lut (or null) and the dither disc cut (or null),
 // which drops the pixels it covers; light (or null) says each pixel's colour from its place in dst and its own, in the table's stead.
-export function canvas_new(dst, dw, lut, cut, light = null) {
-  return { dst, dw, lut, cut, light };
+// lamp (or null, light.mjs lamp_for) turns a pixel past the night's lamp dark, as the ground there is.
+export function canvas_new(dst, dw, lut, cut, light = null, lamp = null) {
+  return { dst, dw, lut, cut, light, lamp };
 }
 
 // Sprite `kind` of a tile set as the blitter reads it: its RLE bytes, where its record starts, its size and its anchor. Made
@@ -81,6 +83,10 @@ export function spr_of(set, kind) {
 
 function pixel_put(canvas, x, y, colour) {
   if (canvas.cut && cut_hit(canvas.cut, x, y)) return;
+  if (canvas.lamp && lamp_hit(x + canvas.lamp.ox, y + canvas.lamp.oy, canvas.lamp.light)) {
+    canvas.dst[y * canvas.dw + x] = 0;
+    return;
+  }
   canvas.dst[y * canvas.dw + x] = canvas.light ? canvas.light(x, y, colour) : canvas.lut ? canvas.lut[colour] : colour;
 }
 

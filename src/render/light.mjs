@@ -147,6 +147,19 @@ export function lamp_hit(px, py, lamp) {
 // in picture pixels, the port's corner the view's.
 const LAMP_SAFE = 84;   // 84 * 84 * 2 is under the inner radius (120) squared
 
+// The lamp as a sprite's blit reads it ({ light, ox, oy }: the lamp, and the camera's corner that turns the view's pixels into the lamp's),
+// or null when no pixel of the box (place pixels x0, y0 to x1, y1) can be past it: by day and at dusk, or wholly inside the square no
+// pixel of which is past the inner circle. `lamp` is one record, reused.
+const lamp_at = { light: null, ox: 0, oy: 0 };
+export function lamp_for(light, port, x0, y0, x1, y1) {
+  if (light.lamp === 0) return null;
+  if (x0 > light.cx - LAMP_SAFE && x1 < light.cx + LAMP_SAFE && y0 > light.cy - LAMP_SAFE && y1 < light.cy + LAMP_SAFE) return null;
+  lamp_at.light = light;
+  lamp_at.ox = port.x;
+  lamp_at.oy = port.y;
+  return lamp_at;
+}
+
 export function light_lamp(port, light, cx, cy, game) {
   const { pixels: view, x: cam_x, y: cam_y } = port;
   if (light.lamp === 0) return;
