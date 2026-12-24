@@ -205,7 +205,9 @@ test('by day a reed whose foot is in sight takes the shade of the ground out of 
     if (near.with_reed[at] === near.without[at]) continue;   // not a reed pixel
     const colour = near.with_reed[at];
     const px = edge.cam.x + (at % VIEW_W), py = edge.cam.y + Math.floor(at / VIEW_W);
-    assert.equal(edge.with_reed[at], veil_pixel(edge.sc.veil, look, px, py, colour), 'pixel ' + px + ', ' + py);
+    let want = veil_pixel(edge.sc.veil, look, px, py, colour);
+    if (colour === 103 && want !== 103) want = veil_pixel(edge.sc.veil, look, px, py, 106);   // out of sight: 106's answer
+    assert.equal(edge.with_reed[at], want, 'pixel ' + px + ', ' + py);
     if (edge.with_reed[at] === colour) kept++; else shaded++;
   }
   assert.ok(shaded > 0 && kept > 0, 'shaded ' + shaded + ' kept ' + kept);
@@ -219,10 +221,18 @@ test('in rain a reed takes the storm table, as a bush does: each of its pixels i
   let taken = 0;
   for (let at = 0; at < clear.with_reed.length; at++) {
     if (clear.with_reed[at] === clear.without[at]) continue;   // not a reed pixel
-    assert.equal(rain.with_reed[at], table[clear.with_reed[at]], 'pixel ' + at);
-    if (table[clear.with_reed[at]] !== clear.with_reed[at]) taken++;
+    const colour = clear.with_reed[at] === 103 ? 106 : clear.with_reed[at];   // a reed's green reads 106's answer
+    assert.equal(rain.with_reed[at], table[colour], 'pixel ' + at);
+    if (table[colour] !== clear.with_reed[at]) taken++;
   }
   assert.ok(taken > 0, 'the storm table changes the reed: ' + taken);
+});
+
+test('in rain the tables keep the bush two tones: 103 and 105 do not take one answer; only a reed reads 103 as 106', () => {
+  const { sc } = reed_view(LEVEL_CLEAR, 0, [5, 7], 1);
+  assert.notEqual(sc.wl.storm[103], sc.wl.storm[105], 'the storm table');
+  assert.notEqual(sc.wl.veil_storm[103], sc.wl.veil_storm[105], 'the storm table under the veil');
+  assert.notEqual(sc.light.tables.dark[103], sc.light.tables.dark[105], 'the dark table');
 });
 
 test('at night a reed in the lamp draws its ring as its own colours: no pixel takes the table answers of 134 or 144', () => {

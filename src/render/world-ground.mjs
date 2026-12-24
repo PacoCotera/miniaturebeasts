@@ -9,6 +9,8 @@ import { rect } from './blit.mjs';
 import { BAR_H, VIEW_W, VIEW_H, TILE } from '../data/walk.mjs';
 import { WICKLE_CLUMP_SPRITES } from '../data/round.mjs';
 
+const REED_GREEN = 103, REED_GREY = 106;   // the reed's dark green, and the colour whose answer it takes in the storm and in the dark
+
 // The weather's record for this frame: made when the scene first needs it, set from the game and the clock's level.
 export function weather_light(sc) {
   if (sc.wl === undefined) sc.wl = wl_new(sc.light.tables);
@@ -26,14 +28,34 @@ export function ground_tint(sc, port) {
   };
 }
 
+// A reed's dark green (103) reads where a storm table or the dark table applies what 106 does (the bush's grey: pixel desk 12-24); 103 is
+// in the bush's picture too, so the tables keep their own answer for it and only the reed's ink changes. A copy of the table, made as used.
+function reed_pick(table) {
+  const own = table.slice();
+  own[REED_GREEN] = table[REED_GREY];
+  return own;
+}
+
+// The ground's tint as a reed reads it: the storm tables and the dark one with the reed's green set (reed_pick); the clock's own as it is.
+function reed_tint(sc, look) {
+  const wl = look.wl, storm = sc.wl.storm;
+  if (look.lut === storm) look.lut = reed_pick(storm);
+  if (wl !== null) look.wl = { ...wl, storm: reed_pick(wl.storm), veil_storm: reed_pick(wl.veil_storm) };
+  look.dark = reed_pick(look.dark);
+  return look;
+}
+
 // The ink a prop is drawn with: `lut` (its tile's table), but a tall grass clump (data/round.mjs WICKLE_CLUMP_SPRITES) takes the light of
 // the ground it stands on, each pixel by the ground's own dots (veil_pixel), the storm band's edge included: a tile's table whole would
 // lie flat grey on a ground the band only dots.
 // A reed takes it too when its picture crosses the veil's edge (reed_on_edge), each pixel by the ground under it.
-export function clump_ink(sc, port, kind, lut, edge = false) {
-  if (!edge && !WICKLE_CLUMP_SPRITES.includes(kind)) return { lut, cut: null, light: null };
+export function clump_ink(sc, port, kind, lut, edge = false, reed = false) {
+  if (!edge && !WICKLE_CLUMP_SPRITES.includes(kind)) return {
+    lut: reed && lut === sc.wl.storm ? reed_pick(lut) : lut, cut: null, light: null,
+  };
   const look = ground_tint(sc, port);
-  return { lut: null, cut: null, light: (x, y, colour) => veil_pixel(sc.veil, look, x + port.x, y + port.y, colour) };
+  const tint = reed ? reed_tint(sc, look) : look;
+  return { lut: null, cut: null, light: (x, y, colour) => veil_pixel(sc.veil, tint, x + port.x, y + port.y, colour) };
 }
 
 // At night a reed's ring (134, 144) is drawn as the reed's own colours (110, 126), before the table and the veil, so it fades with its

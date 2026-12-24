@@ -7,11 +7,10 @@ import { PACK_LIGHT } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_table, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 
 // Art's signed steps of 2026-12-23 for the storm by day, a flat list of (number, the number it takes):
-// the tufts and the bushes, the deep sea's five numbers, then the pale meadow's three; and the reed's dark green (103, in the reed
-// pictures only) to the bush's grey (pixel desk 12-24).
+// the tufts and the bushes, the deep sea's five numbers, then the pale meadow's three.
 const STORM_DAY_STEPS = [
   133, 193, 131, 193, 225, 193, 110, 165, 192, 171, 206, 60, 222, 182, 122, 188, 112, 152, 108, 151, 134, 210, 144, 223,
-  227, 182, 217, 171, 240, 193, 103, 158,
+  227, 182, 217, 171, 240, 193,
 ];
 
 // bytes: the file. Returns { err, tables, veil_cover }: tables.lit_near, .dark, .storm, .fog, .dawn, .morning, .afternoon, .dusk, .night
