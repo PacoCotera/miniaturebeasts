@@ -6,11 +6,19 @@ import { TILE, APRON, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { POD_DX, POD_DY, COLOUR_CREAM } from '../data/hold.mjs';
 import { port_blit } from './blit.mjs';
+import { shadow_lay } from './pieces.mjs';
 
-// One slab: its picture on the tile it lies on now.
+// The slab's ground shadow, drawn first, through the stones' shadow tables: the slab's tile has its corner at (x, y) of the place's
+// picture, the apron counted. `art` is the pieces art (null, or with no slab shadow: nothing is drawn).
+export function slab_shadow_draw(port, art, x, y, lut) {
+  const shadow = art === null || art === undefined ? null : art.slab_shadow;
+  if (shadow) shadow_lay(port, shadow, x + shadow.dx, y + shadow.dy, lut);
+}
+
+// One slab: its picture on the tile whose corner is at (x, y) of the place's picture.
 export function slab_draw(port, hart, x, y, lut) {
   const slab = hart.slab;
-  port_blit(port, (x + APRON) * TILE + slab.dx, (y + APRON) * TILE + slab.dy, slab, lut);
+  port_blit(port, x + slab.dx, y + slab.dy, slab, lut);
 }
 
 // One 2 x 2 square of the outline with its top-left corner at (x, y) of the picture, where it lies in the view.

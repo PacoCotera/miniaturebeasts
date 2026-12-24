@@ -12,9 +12,11 @@ import { creatureart_load } from "../../../src/store/creatureart.mjs";
 import { PACK_WALK, PACK_CREATURE } from "../../../src/data/pack-file.mjs";
 import { baked_fetch, bakedPack } from "./map-pane.mjs";
 import { standingPatch } from "./land.mjs";
+import { curl_own, curl_art } from "../../../src/render/creaturepose.mjs";
+import { CREATURE_ROWS, CREATURE_ROW_FRAMES, creature_row_get } from "../../../src/data/creatures.mjs";
 
 const PATCHES = new Map();   // patch id -> { data (the class rows), w, h, rgba }
-let creatures = null;        // { palette, frames, rows } once read
+let creatures = null;        // { palette, frames, rows, curlAt } once read
 const MARKS = new Map();     // landmark file -> { width, height, rgba }: a signed piece (ui/assets/land/landmarks/<file>.png)
 const PLACES = new Map();    // place file letter -> { w, h, rgba }: the painted place of a ground class (the close view)
 
@@ -74,12 +76,26 @@ async function loadPatch(id) {
   const png = await decodePNGAsync(new Uint8Array(bytes));
   PATCHES.set(id, { ...data, w: png.width, h: png.height, rgba: canvasRound(png.rgba()) });
 }
+// The creature art of the land: the kinds' frames, and after them each kind's curled frames (the walk's own, creaturepose.mjs curl_art),
+// `curlAt[kind]` the number of the first. A kind without curled pictures (yet) has no entry: it stays as she is.
+export function landCreatureArt(palette, wild) {
+  const shim = {};
+  for (const name of Object.keys(wild)) if (name.endsWith("curl")) shim["creature_" + name] = wild[name];
+  const frames = [...wild.frames], curlAt = {};
+  for (let kind = 0; kind < CREATURE_ROWS; kind++) {
+    const curled = curl_own(kind) && creature_row_get(wild.rows, kind, CREATURE_ROW_FRAMES) ? curl_art(shim, kind, false) : null;
+    if (!curled?.length || !curled[0]) continue;
+    curlAt[kind] = frames.length;
+    frames.push(...curled);
+  }
+  return { palette, frames, rows: wild.rows, curlAt };
+}
 async function loadCreatures() {
   if (creatures) return;
   const [walk, pack] = await Promise.all([baked_fetch(bakedPack(PACK_WALK)), baked_fetch(bakedPack(PACK_CREATURE))]);
   const art = walkart_load(walk), wild = creatureart_load(pack, art.art.palette);
   if (art.err !== 0 || wild.err !== 0) throw new Error("the creature art is not whole");
-  creatures = { palette: art.art.palette, frames: wild.art.frames, rows: wild.art.rows };
+  creatures = landCreatureArt(art.art.palette, wild.art);
 }
 
 // Load what the land `id` needs; resolves when landPatch(id) will answer. One fetch for every frame that asks while it is on its

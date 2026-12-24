@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { wild_marks_draw } from './wild-marks.mjs';
 import { port_of } from './blit.mjs';
-import { game_new, game_set_carry, game_set_phase, game_set_pos, game_set_cell } from '../state/game.mjs';
+import { game_new, game_here, game_set_carry, game_set_phase, game_set_pos, game_set_cell } from '../state/game.mjs';
 import { game_set_partner } from '../state/partner.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { dock_known_add, dock_mibi_add } from '../state/dock.mjs';
@@ -131,4 +131,25 @@ test('under the Loika\'s calm a wild one within 4 tiles wears the "~", after any
   assert.deepEqual(calm(ST_IDLE, (g) => game_set_pos(g, 9, 4)), [], 'five tiles off');
   assert.deepEqual(calm(ST_ALERT), [[...BUBBLE_AT, 10]], 'the "!" comes before it');
   assert.deepEqual(bubbles(SP_UNTUVA, ST_IDLE, plain), [], 'no partner');
+});
+
+test('in a herd the four squares stand under the one whose name shows, else the nearest settling one; a gazing Wickle wears neither', () => {
+  const g = game_new();
+  game_cr_clear(g);
+  const near = game_cr_add(g, cr_spec({ id: 1, x: 3, y: 3, sp: SP_TUIKIS }));
+  const far = game_cr_add(g, cr_spec({ id: 2, x: 5, y: 9, sp: SP_TUIKIS }));
+  for (const k of [near, far]) { game_cr_state(g, k, ST_IDLE, 0); game_cr_calm(g, k, 12); }
+  const pips_of = (tag, k) => {
+    const pixels = new Uint8Array(VIEW_W * VIEW_H);
+    const sc = { game: g, glint: null, marks: MARKS, sunk: 0, st: { tag } };
+    wild_marks_draw(port_of(pixels, { x: 0, y: 0 }), sc, k, X, Y);
+    return pixels.filter((c) => c >= 30).length;
+  };
+  assert.deepEqual([pips_of(2, near), pips_of(2, far)], [0, 4]);   // the name shows on the far one
+  assert.deepEqual([pips_of(-1, near), pips_of(-1, far)], [4, 0]);   // no name shows: the nearest
+  const pl = game_here(g);
+  pl.cr_x[near] = 9; pl.cr_x[far] = 6; g.x = 12;   // the nearest stands beside the picture: the nearest he sees
+  assert.deepEqual([pips_of(-1, near), pips_of(-1, far)], [0, 4]);
+  pl.cr_hab[far] = 1;   // the named one plays a habit: nobody wears them
+  assert.deepEqual([pips_of(2, near), pips_of(2, far)], [0, 0]);
 });

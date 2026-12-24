@@ -43,7 +43,7 @@ function scene() {
   const p = g.place[0].piece;
   p.tuft_n = 1; p.tuft_x[0] = 5; p.tuft_y[0] = 2;
   const tables = { storm: new Uint8Array(256), fog: new Uint8Array(256), dark: new Uint8Array(256) };
-  return { lv, game: g, p, pz: pieces_new(), now: 0, motion: 0, wl: wl_new(tables), light: { art: null } };
+  return { lv, game: g, p, pz: pieces_new(), now: 0, motion: 0, wl: wl_new(tables), light: { art: null, prop: null } };
 }
 
 const cam = { x: 0, y: 0 };
@@ -153,19 +153,21 @@ test('her prints lie centred in their tile\'s box, and an older print has fewer 
   assert.ok(count(drawn[0]) > count(drawn[1]) && count(drawn[1]) > count(drawn[2]) && count(drawn[2]) > 0);
 });
 
-test('the shadow lays over the ground at two strengths, by day and in the night green when a light table is on', () => {
+test('the shadow lays over the ground at two strengths, in the stone\'s own colour, the same by day and with a light table on', () => {
   const sc = scene();
   const ground = 5;
   const day = new Uint8Array(VIEW_W * VIEW_H).fill(ground);
   piece_draw(port_of(day, cam), art, sc, 0);
   const night = new Uint8Array(VIEW_W * VIEW_H).fill(ground);
-  sc.light.art = new Uint8Array(256);
+  sc.light.prop = new Uint8Array(256);
   piece_draw(port_of(night, cam), art, sc, 0);
   const s = art.shadow.blend;
   const seen = (v) => new Set(Array.from(v).filter((c) => c !== ground));
   assert.ok(seen(day).has(s[0][ground]) && seen(day).has(s[1][ground]));
   assert.ok(seen(night).has(s[2][ground]) && seen(night).has(s[3][ground]));
   assert.notEqual(s[0][ground], ground);
+  assert.deepEqual(s[0], s[2]);
+  assert.deepEqual(s[1], s[3]);
 });
 
 test('her grass clump is drawn whole over a Wickle who stands still in grass, 3 px lower asleep, and not while she walks or out of grass', () => {

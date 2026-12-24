@@ -28,7 +28,7 @@ import { gone_key, day_part } from '../state/night.mjs';
 import { wind_at } from './wind.mjs';
 import { partner_heel, partner_calms } from '../state/partner-lights.mjs';
 import { cheb } from './cheb.mjs';
-import { once_spend } from '../state/once.mjs';
+import { once_spend, once_has } from '../state/once.mjs';
 import { ONCE_MET } from '../data/once.mjs';
 import { TILE_PARTNER } from '../data/probe-tiles.mjs';
 import { ONCE_CALM } from '../data/partner.mjs';
@@ -186,14 +186,16 @@ export function ease_tick(game, i, heard, asleep, calmed) {
   return NEXT.ev;
 }
 
+// What a heard step is below ears up when it only lifts them: a sleeper stirs; under the partner's calm it is one more heard step,
+// grazing to ears up before watching. Else none.
+const soft_event = (asleep, calmed) => (asleep === 1 ? EASE_EV_STIRRED : calmed ? EASE_EV_CALMED : EASE_EV_NONE);
+
 function next_heard(asleep, calmed) {
+  const soft = soft_event(asleep, calmed);
   NEXT.quiet = 0;
-  if (asleep === 1 && NEXT.ease < EASE_UP) {
+  if (soft !== EASE_EV_NONE && NEXT.ease < EASE_UP) {
     NEXT.ease = EASE_UP;
-    NEXT.ev = EASE_EV_STIRRED;
-  } else if (calmed && NEXT.ease < EASE_UP) {   // the partner's calm: one more heard step, grazing to ears up before watching
-    NEXT.ease = EASE_UP;
-    NEXT.ev = EASE_EV_CALMED;
+    NEXT.ev = soft;
   } else if (NEXT.ease >= EASE_WATCH) {
     NEXT.ease = EASE_GONE;
     NEXT.ev = EASE_EV_GONE;
@@ -278,6 +280,9 @@ export function ease_say_code(game, event, moved) {
   }
   return SAY_OF_EVENT[event];
 }
+
+// Has the partner's calm been told once (the first-time line above)? A held walk stops on it (main.mjs arrow_step).
+export const calm_told = (game) => once_has(game.once, ONCE_CALM);
 
 // A bolt made now ends with the night (dusk and night) or with the part of day.
 function bolt_key(game, turned) {
