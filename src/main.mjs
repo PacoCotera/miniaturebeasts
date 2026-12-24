@@ -75,7 +75,7 @@ import { loaded_new, scene_new, play_new, goal_fill_name, status_make, pawn_righ
 import { wipe_build, wipe_before, wipe_after, wipe_paint } from './main-wipe.mjs';
 import { wipe_frame } from './ui/wipe.mjs';
 import {
-  screen_up, screen_hold, HOLD_NONE, HOLD_PEEK, HOLD_MAP, SCREEN_FIELD, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING,
+  screen_up, screen_hold, HOLD_NONE, HOLD_PEEK, HOLD_MAP, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING,
   SCREEN_WATCH, SCREEN_HAUNT,
 } from './main-screen.mjs';
 import { sheets_show, sheets_build } from './main-sheets.mjs';
@@ -227,12 +227,10 @@ function press_run(action) {
   if (play.game.cross.slot >= 0) { cross_run().then(game_changed); return; }   // a step into the land beyond the map's edge
   wipe_after(play.game, platform_now(), 1 - platform_reduced_motion());
   fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());
-  const up = screen_up();
   // a rest at camp ended in this press: if the clock crossed into dusk or night, or the night passed, its painting (a walk or a wait
   // raises none; the day's line says it)
   const rested = play.game.rest.ends !== rests;
-  const on_screen = up === SCREEN_FIELD || up === SCREEN_MAP || up === SCREEN_FACES || up === SCREEN_WATCH;
-  if (rested && on_screen) card_note(play.game, play.game.rest.from, days);
+  if (rested) card_note(play.game, play.game.rest.from, days);
   game_changed();
 }
 
