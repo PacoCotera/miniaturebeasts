@@ -5,13 +5,13 @@
 // not found twice). Writes only through state/.
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
-import { PARTNER_NOSE, PARTNER_NOSE_REACH, PARTNER_NOSE_KIND } from '../data/partner.mjs';
+import { PARTNER_HEEL, PARTNER_NOSE, PARTNER_NOSE_REACH, PARTNER_NOSE_KIND } from '../data/partner.mjs';
 import { MSG_SIGN_NOSE_HERE, MSG_SIGN_NOSE_NEAR } from '../data/codes.mjs';
 import { SIGN_PRI_NOTICE } from '../data/signs.mjs';
 import { game_here } from '../state/game.mjs';
 import { podw_show } from '../state/hold.mjs';
 import { game_note_say } from '../state/note-say.mjs';
-import { game_partner_put, game_partner_stay } from '../state/partner.mjs';
+import { game_partner_stay } from '../state/partner.mjs';
 import { partner_heel } from '../state/partner-lights.mjs';
 import { pods_nose_find, pods_shown_buried_near } from './pods.mjs';
 import { stand_wild } from './stand.mjs';
@@ -116,7 +116,7 @@ export function partner_nose_step(game, lv) {
   if (place.pt_x < 0) return;
   if (place.pt_stay === PARTNER_NOSE) {
     const going = pods_shown_buried_near(place, place.pt_x, place.pt_y);
-    if (going < 0) game_partner_put(game, game.x, game.y);   // dug up by some other way: she is at his heel again
+    if (going < 0) game_partner_stay(game, PARTNER_HEEL);   // dug up by some other way: she is at his heel again
     else nose_walk(game, lv, place, going);
     return;
   }
@@ -131,9 +131,9 @@ export function partner_nose_step(game, lv) {
   nose_walk(game, lv, place, at);
 }
 
-// The check button was pressed: a pod dug up leaves her nothing to wait on, she comes to his heel.
+// The check button was pressed: a pod dug up leaves her nothing to wait on. She keeps her tile, seen, and follows at his next step.
 export function partner_nose_dug(game) {
   if (untuva_partner(game) === 0) return;
   const place = game_here(game);
-  if (place.pt_stay === PARTNER_NOSE && pods_shown_buried_near(place, place.pt_x, place.pt_y) < 0) game_partner_put(game, game.x, game.y);
+  if (place.pt_stay === PARTNER_NOSE && pods_shown_buried_near(place, place.pt_x, place.pt_y) < 0) game_partner_stay(game, PARTNER_HEEL);
 }

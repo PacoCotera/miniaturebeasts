@@ -99,9 +99,11 @@ test('the check button digs the pod she waits beside, and she is at his heel aga
   game_set_pos(game, 3, 2);
   game_set_facing(game, DIR_RIGHT);
   assert.equal(finds_action(game, lv), CHECK_DIG_POD, 'the pod is in front of him in the ordinary way, with nobody on it');
+  const hers = [place.pt_x, place.pt_y];
   finds_confirm(game, lv);
   assert.equal(place.pod.count, 0);
   assert.deepEqual([partner_heel(game), partner_nosing(game)], [1, 0]);
+  assert.deepEqual([place.pt_x, place.pt_y], hers, 'she keeps her tile, in sight, and follows at his next step');
 });
 
 // Where she ends when he comes at the pod (5, 2) along row `row` from the west, or down column 5 from the north.
