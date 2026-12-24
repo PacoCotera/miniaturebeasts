@@ -177,3 +177,27 @@ test('under way with the ring the ring cells show, at the map\'s edge only those
   assert.equal(out.dot[6], DOT_SHOWN | DOT_RING);
   assert.equal(out.dot[3 * 7 + 3], DOT_SHOWN | DOT_HERE);
 });
+
+test('under way with the second Probe the grid has no hole: every place past the first square shows, he too, gold only on her rim', () => {
+  const g = game_new();
+  g.phase = PHASE_MAP;
+  g.dock.tier = 2;
+  game_set_out(g, START, ring_range(g, 2));
+  g.cell = START + 3;   // three places east of the flag: past the first Probe's square
+  const out = probe_new();
+  probe_fill(out, g, realm_ring());
+  assert.equal(out.side, 9);
+  assert.equal(out.dot[4 * 9 + 7], DOT_SHOWN | DOT_HERE);
+  assert.equal(out.dot[0], DOT_SHOWN);
+  const h = game_new();
+  h.phase = PHASE_MAP;
+  h.dock.tier = 2;
+  with_tuliko(h);
+  game_set_out(h, START, ring_range(h, 2));
+  h.cell = START + 3;
+  probe_fill(out, h, realm_ring());
+  assert.equal(out.side, 11);
+  assert.equal(out.dot[0], DOT_SHOWN | DOT_RING);
+  assert.equal(out.dot[1 * 11 + 1], DOT_SHOWN);
+  assert.equal(out.dot[5 * 11 + 8], DOT_SHOWN | DOT_HERE);
+});

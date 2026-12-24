@@ -50,7 +50,7 @@ function grid_fill(out, game, realm, ex) {
   out.x0 = (game.start_cell % MAP_W) - range;
   out.y0 = ((game.start_cell / MAP_W) | 0) - range;
   for (let k = 0; k < realm.reach_n[at]; k++) dot_put(out, game, realm.reach[at * REACH_MAX + k], DOT_SHOWN);
-  if (ring === 1) ring_fill(out, game, realm);
+  if (range > TIER_RANGE[1]) ring_fill(out, game, realm, range);
 }
 
 // With no expedition: every dot of the square, the rim gold when the ring is on.
@@ -62,17 +62,25 @@ function hollow_fill(out, ring) {
   out.total = side * side;
 }
 
-// The outer ring: the places a baked reach does not list, where a place can be stood in.
-function ring_fill(out, game, realm) {
+// Past the first Probe's square: the places a baked reach does not list, where a place can be stood in; her ring, the rim, is gold.
+function ring_fill(out, game, realm, range) {
   const side = out.side;
   for (let j = 0; j < side; j++) {
     for (let i = 0; i < side; i++) {
-      const x = out.x0 + i, y = out.y0 + j;
-      if (ring_edge(i, j, side) === 1 && x >= 0 && x < MAP_W && y >= 0 && y < MAP_H && realm.pass[y * MAP_W + x] === 1) {
-        dot_put(out, game, y * MAP_W + x, DOT_SHOWN | DOT_RING);
-      }
+      if (ring_past(i, j, range) === 0 || ring_land(realm, out.x0 + i, out.y0 + j) === 0) continue;
+      dot_put(out, game, (out.y0 + j) * MAP_W + out.x0 + i, DOT_SHOWN | (out.ring === 1 && ring_edge(i, j, side) === 1 ? DOT_RING : 0));
     }
   }
+}
+
+// Is the dot (i, j) of the square round the start farther from it than the first Probe reaches?
+function ring_past(i, j, range) {
+  return Math.abs(i - range) > TIER_RANGE[1] || Math.abs(j - range) > TIER_RANGE[1] ? 1 : 0;
+}
+
+// Is (x, y) a place of the map that can be stood in?
+function ring_land(realm, x, y) {
+  return x >= 0 && x < MAP_W && y >= 0 && y < MAP_H && realm.pass[y * MAP_W + x] === 1 ? 1 : 0;
 }
 
 // Is the dot (i, j) of a grid `side` wide on its rim: the partner's ring?
