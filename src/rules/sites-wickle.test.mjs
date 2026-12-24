@@ -9,7 +9,7 @@ import { scene_of, wild, step_of, GAIT_CREEP, GAIT_WALK } from './wild-scene.tes
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { TILE, APRON } from '../data/walk.mjs';
-import { PART_FROM, PART_DAWN, PART_MIDDAY, PART_DUSK } from '../data/day.mjs';
+import { PART_FROM, PART_DAWN, PART_MIDDAY, PART_AFTERNOON, PART_DUSK } from '../data/day.mjs';
 import { PLACE_FLOWERS, PLACE_DEW, PLACE_ROOST } from '../data/round.mjs';
 import { SP_FLAGS, SPF_NAMED, SPF_ROUND, SPF_PLACES } from '../data/species.mjs';
 import { game_set_pos } from '../state/game.mjs';
@@ -28,15 +28,17 @@ import { flight_start, flight_act } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { WICKLE_NAMES } from '../data/loika-names.mjs';
 import { PEPLOS_NAMES, NAMES_BY_KIND } from '../data/loika-names.mjs';
-import { HAB_NONE, HAB_GAZE, GAZE_DAY_BIT, GAZE_BROKEN_BIT, BEATS } from '../data/habit.mjs';
+import { HAB_NONE, HAB_GAZE, HAB_SWAY, GAZE_DAY_BIT, GAZE_BROKEN_BIT, BEATS } from '../data/habit.mjs';
+import { SWAY_DAY_BIT } from '../data/sway.mjs';
 import { game_notes_reset } from '../state/game.mjs';
 import { game_cr_calm } from '../state/creature-turn.mjs';
 import { settle_stays } from './settle.mjs';
+import { sway_to_come, round_grass_is_tall } from './round.mjs';
 import { SETTLE_STAYS_AT } from '../data/creatures.mjs';
 import { night_sleep_set } from '../state/night.mjs';
 import { weather_band_set } from '../state/weather.mjs';
 import { MAP_W } from '../data/expedition.mjs';
-import { habit_beat_line } from '../ui/habit-lines.mjs';
+import { habit_beat_line, habit_tell_line } from '../ui/habit-lines.mjs';
 
 const PEPLOS = 11;
 const ID = 60;
@@ -252,6 +254,7 @@ test('a named Wickle drinks as the unnamed one does: no habit holds her at the c
 
 // ---------- her dusk gaze (rules/habit.mjs gaze_tick) ----------
 const WNAME = (WICKLE << 8) | 1;   // her kind in the high byte of her name's number
+const WID2 = WID + 1;
 
 // A named Wickle at her edge at dusk, he beside her; `him` is where he stands (tiles from her edge, east).
 function gaze_scene(him = 2) {
@@ -364,7 +367,6 @@ test('her gaze comes before her settle: a count she has does not hold her, rain 
 
 test('one scene at a time: two Wickles due at once, the second waits with her day unused', () => {
   const s = gaze_scene(2);
-  const WID2 = WID + 1;
   night_met_add(s.g.night, WID2, WNAME + 1);
   const [ex, ey] = wickle_at(s, PLACE_GRASS_EDGE);
   const j = wild(s, { id: WID2, sp: WICKLE, x: ex, y: ey });
@@ -382,4 +384,100 @@ test('a settle alone bonds nothing, and her gaze reads as the editor wrote it', 
   assert.equal(night_fed_of(s.g.night, WID), 0);
   const beats = ['she stops in the grass', 'her face tips up', 'still looking, no hurry', 'she gazes straight up'];
   for (let k = 0; k < BEATS; k++) assert.equal(habit_beat_line({ msg_a: k, msg_b: 10 }), beats[k]);
+});
+
+// ---------- her sway with the stems (rules/sway.mjs) ----------
+// A named Wickle at her grass (a tall clump) in `part`, he 3 tiles off and quiet.
+function sway_scene(part = PART_MIDDAY, clumps = [[8, 9]]) {
+  const s = grass_scene({ clumps });
+  night_met_add(s.g.night, WID, WNAME);
+  const [gx, gy] = wickle_at(s, PLACE_GRASS);
+  const i = wild(s, { id: WID, sp: WICKLE, x: gx, y: gy });
+  s.g.spent = PART_FROM[part] + 20;
+  game_notes_reset(s.g);
+  game_set_pos(s.g, Math.min(22, gx + 3), gy);
+  return { ...s, i };
+}
+const sway_begin = (s) => {
+  for (let k = 0; k < 60 && s.pl.cr_hab[s.i] === HAB_NONE; k++) gaze_tick(s, 1);
+  return s.pl.cr_hab[s.i];
+};
+
+test('at midday or in the afternoon in her grass she sways for a tell and four beats, once a day, and bonds nothing', () => {
+  for (const part of [PART_MIDDAY, PART_AFTERNOON]) {
+    const s = sway_scene(part);
+    assert.equal(sway_begin(s), HAB_SWAY);
+    assert.equal(night_sleep_of(s.g.night, WID) & SWAY_DAY_BIT, SWAY_DAY_BIT);
+    gaze_through(s);
+    assert.equal(night_fed_of(s.g.night, WID), 0, 'no pod of a sway');
+    gaze_tick(s, 40);
+    assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'once a day');
+  }
+});
+
+test('her sway does not begin at dusk, out of her grass or in rain, is lost to rain or a step, and a settle does not hold it', () => {
+  assert.equal(sway_begin(sway_scene(PART_DAWN)) === HAB_SWAY, false);
+  const open = sway_scene(PART_MIDDAY);
+  open.lv.grid.decal_n = 0;   // her tile is open ground now
+  assert.equal(sway_begin(open), HAB_NONE, 'only in tall grass or reeds');
+  const wet = sway_scene();
+  weather_band_set(wet.g.weather, (wet.g.cell % MAP_W) - 1, 1, 0);
+  assert.equal(sway_begin(wet), HAB_NONE, 'none begins under rain');
+  const dry = sway_scene();
+  sway_begin(dry);
+  weather_band_set(dry.g.weather, (dry.g.cell % MAP_W) - 1, 1, 0);
+  gaze_tick(dry, 1);
+  assert.equal(dry.pl.cr_hab[dry.i], HAB_NONE, 'rain that falls loses it');
+  const step = sway_scene();
+  sway_begin(step);
+  gaze_tick(step, 1, step_of(1, GAIT_WALK));
+  assert.equal(step.pl.cr_hab[step.i], HAB_NONE, 'a walk that reaches her loses it');
+  const settled = sway_scene();
+  game_cr_calm(settled.g, settled.i, SETTLE_STAYS_AT + 5);
+  assert.equal(comes(settled), 1, 'her sway is to come: a settle does not hold it off');
+  assert.equal(sway_begin(settled), HAB_SWAY, 'a count she has does not stop it');
+  night_sleep_set(settled.g.night, WID, SWAY_DAY_BIT);   // her sway has been today
+  assert.equal(comes(settled), 0, 'after her sway she settles');
+  game_cr_calm(settled.g, settled.i, SETTLE_STAYS_AT + 5);
+  assert.equal(settle_stays(settled.g, settled.i), 1, 'and stays');
+});
+
+const comes = (s, i = s.i) => sway_to_come(s.g, i, round_grass_is_tall(s.lv, s.pl.cr_id[i]));
+
+test('one sway a day in a place: when any Wickle of it has had hers, no other has hers to come, and she settles as on any day', () => {
+  const s = sway_scene();
+  const [gx, gy] = wickle_at(s, PLACE_GRASS);
+  night_met_add(s.g.night, WID2, WNAME);
+  const j = wild(s, { id: WID2, sp: WICKLE, x: gx + 1, y: gy });
+  assert.deepEqual([comes(s), comes(s, j)], [1, 1], 'both have it to come');
+  night_sleep_set(s.g.night, WID, SWAY_DAY_BIT);   // the first has swayed today
+  assert.deepEqual([comes(s), comes(s, j)], [0, 0], 'the other has none to come');
+  game_cr_calm(s.g, j, SETTLE_STAYS_AT + 5);
+  assert.equal(settle_stays(s.g, j), 1, 'she settles');
+  assert.equal(sway_begin({ ...s, i: j }), HAB_NONE, 'and does not sway');
+});
+
+test('her sway holds off her settle only where her grass for the day is tall grass: a flower is none', () => {
+  const s = sway_scene();
+  assert.equal(round_grass_is_tall(s.lv, WID), 1);
+  assert.equal(comes(s), 1);
+  const flowers = scene();   // flowers only
+  flowers.g.roster.id[0] = WID;
+  night_met_add(flowers.g.night, WID, WNAME);
+  const i = wild(flowers, { id: WID, sp: WICKLE, x: 6, y: 4 });
+  flowers.g.spent = PART_FROM[PART_MIDDAY] + 20;
+  assert.equal(round_grass_is_tall(flowers.lv, WID), 0);
+  assert.equal(comes({ ...flowers }, i), 0, 'no grass for her: she settles by day');
+  assert.equal(sway_begin({ ...flowers, i }), HAB_NONE);
+});
+
+test('her sway reads as the editor wrote it', () => {
+  const beats = ['she leans one way', 'then back, with the stems', 'her plume follows, late', 'still again in the grass'];
+  for (let k = 0; k < BEATS; k++) assert.equal(habit_beat_line({ msg_a: k, msg_b: 13 }), beats[k]);
+  const tell = habit_tell_line({ msg_a: 0, msg_b: 13, names: [], tell_away: 0 });
+  assert.equal(tell, 'the grass stirs · she leans · swaying with the stems · learned');
+  const unlearned = habit_tell_line({ msg_a: 1, msg_b: 13, names: [], tell_away: 0 });
+  assert.equal(unlearned, 'the grass stirs · she leans · swaying with the stems · keep still to note it');
+  const named = habit_tell_line({ msg_a: (1 << 3) | 1, msg_b: 13, names: [WNAME], tell_away: 0 });
+  assert.equal(named, 'the grass stirs · ' + WICKLE_NAMES[0] + ' leans · swaying with the stems · keep still to note it');
 });

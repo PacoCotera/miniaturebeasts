@@ -32,12 +32,14 @@ export const ROW_GAZE = 10;
 export const ROW_DIG = 11;       // a Tuikis's second habit
 export const HAB_BANK = 2;       // a Rupar's second habit: she digs up a bank (her code 2, her row ROW_BANK)
 export const ROW_BANK = 12;
-export const HAB_ROW_N = 13;
+export const HAB_SWAY = 2;        // a Wickle's second habit: she sways with the stems (her code 2, her row ROW_SWAY)
+export const ROW_SWAY = 13;      // a Wickle's second habit
+export const HAB_ROW_N = 14;
 export const HAB_ROW_UNTUVA = [HAB_NONE, ROW_TRUNDLE, ROW_NAP, HAB_NONE];
 export const HAB_ROW_TUIKIS = [HAB_NONE, ROW_GLOW, ROW_DIG, HAB_NONE];
 const HAB_ROW_PEPLOS = [HAB_NONE, ROW_DEW, ROW_BOUNCE, HAB_NONE];
 const HAB_ROW_RUPAR = [HAB_NONE, ROW_SUN, ROW_BANK, HAB_NONE];
-const HAB_ROW_WICKLE = [HAB_NONE, ROW_GAZE, HAB_NONE, HAB_NONE];
+const HAB_ROW_WICKLE = [HAB_NONE, ROW_GAZE, ROW_SWAY, HAB_NONE];
 // The habit rows of each kind that has its own (the others' are their codes).
 const HAB_ROWS_OF = {
   [SP_UNTUVA]: HAB_ROW_UNTUVA, [SP_TUIKIS]: HAB_ROW_TUIKIS, [SP_PEPLOS]: HAB_ROW_PEPLOS, [SP_RUPAR]: HAB_ROW_RUPAR,
@@ -50,7 +52,7 @@ export const habit_row = (sp, hab) => (sp in HAB_ROWS_OF ? HAB_ROWS_OF[sp][hab] 
 export const habit_kind = (sp) => (sp in HAB_ROWS_OF ? 1 : 0);
 // By habit row: the habit shows where she goes to a far note at dusk too (clear air), not only by day. The glow does: her light is
 // seen from far when the day's is not, and the gaze, which is at dusk (rules/note.mjs note_place_seen).
-export const HAB_PLACE_AT_DUSK = [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0];
+export const HAB_PLACE_AT_DUSK = [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
 // An Untuva's trundle for each stop of her round (0 morning, 1 midday, 2 afternoon) is a bit of her day's record (night.sleep).
 export const TRUNDLE_STOP_BIT = [1, 2, 4];
 // A Tuikis's glow is once a day: its bit of her day's record (night.sleep); her dig has the next.
@@ -175,10 +177,12 @@ export const NOTE_B_MADE = 14;   // always set: a note was made (every other par
 // gives the first of these she has not yet given; the shake habit gives none.
 export const HAB_SAMPLE = [
   0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_FEATHER, ITEM_TUFT, ITEM_CLAW, ITEM_CLAW,
+  ITEM_TUFT,
 ];
 // The same as the row of the noun tables (data/hold.mjs item_noun): the word of the keepsake of each habit row.
 export const HAB_NOUN = [
   0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_FEATHER, ITEM_TUFT, ITEM_SCALE, ITEM_CLAW,
+  ITEM_TUFT,
 ];
 // The row of the noun tables (WORD_LOG_ITEM, WORD_HER_SAMPLE, WORD_NOTE_SAMPLE) of keepsake `item` of a creature of kind `sp`: a Tuikis's
 // claw-coded keepsake is her shed scale.

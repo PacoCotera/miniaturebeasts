@@ -59,5 +59,3 @@ export function pawn_frame(facing, walk, step) {
   if (facing === DIR_LEFT || facing === DIR_RIGHT) return PAWN_FRAME_CREEP_LEFT;
   return PAWN_FRAME_CREEP_DOWN;
 }
-
-// A sprite of the tile set, its anchor on `at`, through `ink` = { lut, cut, light } (blit.mjs canvas_new; each may be null).

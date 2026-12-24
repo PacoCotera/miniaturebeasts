@@ -1,6 +1,7 @@
 // The two sprite blitters of the world view, over a picture of palette numbers. Index 0 is "nothing" and leaves what lies under it. A
 // sprite's top-left is at (x, y) in the destination's own pixels and the sprite is clipped to the picture; a caller with a camera
-// subtracts its corner first. lut, when given, is a light table: a number is written as lut[number].
+// subtracts its corner first. lut, when given, is a light table: a number is written as lut[number]; the picture's rim, when it has
+// one, is a second table a number goes through after it.
 import { lamp_hit } from './light.mjs';
 import { VIEW_W, VIEW_H, CUT_RADIUS, CUT_THRESHOLD, BAYER4 } from '../data/walk.mjs';
 
@@ -31,9 +32,10 @@ export function port_of(pixels, cam) {
   return { pixels, x: cam.x, y: cam.y };
 }
 
-// A picture stored plainly: width x height numbers. flip turns it round its middle.
+// A picture stored plainly: width x height numbers. flip turns it round its middle. rim is a second light table the picture goes through
+// after its own (the Tuikis's pool of light, render/pool.mjs) or null.
 export function pic_of(pixels, width, height, flip) {
-  return { pixels, width: width, height: height, flip };
+  return { pixels, width: width, height: height, flip, rim: null };
 }
 
 // A picture stored plainly, laid on the world view (VIEW_W wide), through the light table lut or null.
@@ -46,7 +48,9 @@ export function blit_raw(view, x, y, pic, lut) {
   for (let j = j0; j < j1; j++) {
     for (let i = i0; i < i1; i++) {
       const colour = pixels[j * width + (flip ? width - 1 - i : i)];
-      if (colour !== 0) view[(y + j) * VIEW_W + x + i] = lut ? lut[colour] : colour;
+      if (colour === 0) continue;
+      const shown = lut ? lut[colour] : colour;
+      view[(y + j) * VIEW_W + x + i] = pic.rim ? pic.rim[shown] : shown;
     }
   }
 }
