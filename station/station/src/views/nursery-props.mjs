@@ -70,7 +70,9 @@ export const newTag = (Sg, Sh, row, measure) => {
 };
 export function rowGeometry(req, spec, Z, row, k, y, ring, fr, measure) {
   const Sh = Z.shelf, P = Sh.pods, pods = [];
-  const tag = row.isNew ? ((t) => [Sh.tag.right - t.width, y + Sh.tag.dy, t.width, Sh.tag.h])(newTag(spec.strings.nursery, Sh, row, measure)) : null;
+  const tag = row.isNew
+    ? ((t) => [Sh.tag.right - t.width, y + Sh.tag.dy, t.width, Sh.tag.h])(newTag(spec.strings.nursery, Sh, row, measure))
+    : null;
   // A row with its pill draws only the pods that end left of the pill, a pod gap clear of it (at least one pod).
   const room = tag ? Math.max(1, Math.floor((tag[0] - P.x) / P.pitch)) : P.max;
   const n = Math.min(P.max, row.count, room);

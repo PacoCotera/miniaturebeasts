@@ -9,12 +9,9 @@ import * as S from "../state.mjs";
 import { mibiReq, mibiRequest, mibiVariantReq, figureOf, restOf, hash } from "./home-props.mjs";
 import { roomData, withLight } from "./room-props.mjs";
 import { req as reqOf, slot as slotOf } from "./requests.mjs";
-import { frameOf } from "../genome.mjs";
-import { ownLooks } from "../looks.mjs";
-import { signatureWords, SIGNATURE_COUNT, SIGNATURE_SIZE } from "../look-words.mjs";
 import { fill } from "./words.mjs";
 import { podPlateWords } from "./goal-words.mjs";
-import { platesOf, stateWords, restWords, youngWhen } from "./vivarium-props.mjs";
+import { platesOf, stateWords, restWords, youngWhen, looksLine } from "./vivarium-props.mjs";
 
 const living = (st) => st.mibis.filter((m) => !m.released);
 export const SORTS = ["room", "kind", "age"];
@@ -40,16 +37,6 @@ export function markOf(st, sv, m, settings, asleep = false) {
   if (m.bonded) return "bonded";
   if (S.mibiStage(st, m, settings) === "elder") return "elder";
   return null;
-}
-// The looks line (spec §5): its signature ("1 big leaf") when that differs from the player's other mibis of its species; "your only {Species}" for a singleton; nothing for a twin
-export function looksOf(st, m, Sg) {
-  const sp = S.speciesOf(m), fr = frameOf(sp), kin = living(st).filter((x) => S.speciesOf(x) === sp);
-  if (kin.length < 2) return [fill(Sg.card.only, { Species: S.spName(m) })];
-  const mine = ownLooks(fr, m), all = kin.map((x) => ownLooks(fr, x)), out = [];
-  if (all.some((other) => other[SIGNATURE_COUNT] !== mine[SIGNATURE_COUNT] || other[SIGNATURE_SIZE] !== mine[SIGNATURE_SIZE])) {
-    const line = signatureWords(sp, mine[SIGNATURE_COUNT], mine[SIGNATURE_SIZE] ?? ""); if (line) out.push(line);
-  }
-  return out;
 }
 // The partner pick (the Wall in a mode): why a mibi of A's species cannot be picked as B now, { key, text }, or null when it can. Family first (a reason that never changes: waiting will not help), then a traveller, one tucked away or coming out, one still young; a rest in minutes holds nothing back (pairing says it)
 export function pairWhy(st, sv, x, settings, Sg, a = null) {
@@ -192,7 +179,7 @@ export function wallBuild(m, spec, frame, home, pods) {
     const key = markOf(st, sv, cmb, settings, rest[String(cmb.id)] === "asleep"), tucked = S.inStore(cmb);
     const room = tucked ? { kind: "tucked", name: landWord(st, Sg.rail.tucked), opens: false } : { kind: "room", name: S.roomName(st, cmb.room), n: S.inRoom(st, cmb.room).length, of: S.ROOM, picture: (() => { const th = roomData(S.themeIndex(st, cmb.room)), id = th?.band ? withLight(th.band, light) : ""; return id ? slot(id, W.card.band.slice(2)) : ""; })(), opens: true };
     const st1 = stateLinesOf(st, sv, cmb, settings, Sg);
-    card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksOf(st, cmb, Sg), bredClose: S.bredClose(st, cmb) ? Sg.card.bredClose : "", stateLines: st1, wide: st1.length === 2 && st1[0] === Sg.state.elder, mark: markPic(tucked && st1[0] === Sg.state.elder ? "elder" : key), picture: req(mibiRequest(st, cmb, CS, settings, light, CV)), figure: figureOf(st, cmb, CS, settings, CV) ?? [0, 0, CS[0], CS[1]],
+    card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksLine(st, cmb, Sg), bredClose: S.bredClose(st, cmb) ? Sg.card.bredClose : "", stateLines: st1, wide: st1.length === 2 && st1[0] === Sg.state.elder, mark: markPic(tucked && st1[0] === Sg.state.elder ? "elder" : key), picture: req(mibiRequest(st, cmb, CS, settings, light, CV)), figure: figureOf(st, cmb, CS, settings, CV) ?? [0, 0, CS[0], CS[1]],
       plates: plates.map((p) => ({ id: p.id, verb: p.verb, price: p.price, held: p.held })), why: "", room };
   } else card = { state: "none", name: "", looks: [], plates: [], why: "" };
   if (pick && picked.size && !moving) {   // the pick pane (spec §7): "{n} picked", the faces strip and Move to · Tuck away · Clear picks

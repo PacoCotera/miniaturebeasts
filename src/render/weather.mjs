@@ -8,7 +8,7 @@ import { VIEW_W, VIEW_H, TILE, APRON, BAYER4 } from '../data/walk.mjs';
 import { LEVEL_NIGHT, LEVEL_DUSK } from '../data/day.mjs';
 import { steps_set } from '../data/light-steps.mjs';
 import {
-  STORM_DAY_OUT, STORM_DUSK_OUT, BAND_W, WD_BAND_X,
+  STORM_DAY_OUT, STORM_DUSK_OUT, BAND_W, WD_BAND_X, SIGHT_FOG_SQ,
   STRIKE_OUTLINE_W, STRIKE_BLINK_MS, COLOUR_YELLOW, COLOUR_WHITE, PSTRIKE_BOLT_MS, PSTRIKE_LEGS, PSTRIKE_LEG,
   PSTRIKE_SWING, PSTRIKE_START, PSTRIKE_THICK, PSTRIKE_RING, PSTRIKE_GROW_MS, PSTRIKE_STILL,
 } from '../data/weather.mjs';
@@ -120,7 +120,9 @@ export function wl_set(wl, game, level, art) {
   const col = game.cell % MAP_W;
   const by_clock = level !== LEVEL_NIGHT;   // the storm's grade is never lighter than the night, so the night keeps its own table
   wl.overcast = 0; wl.band = 0; wl.fog_on = 0; wl.rain = 0; wl.puffs = 0;
-  wl.d2 = sight_d2(game, level === LEVEL_NIGHT ? 1 : 0);   // the night picture: the night reach whatever the clock
+  const bank = weather_in_bank(weather, game.acts, game.cell);
+  // the night picture: the night reach whatever the clock; any other picture: the fog's reach in the bank, else none, whatever the clock
+  wl.d2 = level === LEVEL_NIGHT ? sight_d2(game, 1) : bank !== 0 ? SIGHT_FOG_SQ : 0;
   fog_pick(wl, level, art);
   storm_pick(wl, level, art);
   if (weather.band_on !== 0) {
@@ -128,7 +130,7 @@ export function wl_set(wl, game, level, art) {
     else if (by_clock) band_set(wl, game, weather, col);
     if (weather_rain(weather, col)) wl.rain = 1;
   }
-  if (weather_in_bank(weather, game.acts, game.cell) !== 0) fog_set(wl, game);
+  if (bank !== 0) fog_set(wl, game);
 }
 
 // The table the storm draws through by the light: at dusk the weather art's own whole table (the day's is never right for it), else the

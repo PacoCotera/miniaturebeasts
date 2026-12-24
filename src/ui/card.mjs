@@ -9,6 +9,7 @@ import { PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { CARD_NONE, CARD_DUSK, CARD_NIGHT, CARD_DAWN, CARD_W, CARD_H } from '../data/cards.mjs';
 import { day_part } from '../state/night.mjs';
 import { screen_top } from './screen.mjs';
+import { menu_close } from './menu.mjs';
 
 const st = { up: CARD_NONE, shown: CARD_NONE, image: 0 };   // image: the LVGL picture the card is written into
 
@@ -40,9 +41,11 @@ export function card_note(game, spent_before, days_before) {
   return 0;
 }
 
-// The check button passes the card.
+// The check button passes the card. A rest the menu's Wait began leaves the menu open under it: passing the card shuts the menu too (not
+// main-keys.mjs's menu_shut, which clears the box), so he is in the field with the day's line in the box.
 export function card_pass() {
   st.up = CARD_NONE;
+  menu_close();
 }
 
 // Puts the card up, or takes it away. pixels: the picture's bytes (blue, green, red, alpha a pixel); art: store/cardart.mjs's record. The
