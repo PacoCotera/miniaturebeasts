@@ -33,14 +33,17 @@ test('a card comes up when the clock crosses into dusk or night or the night pas
   assert.equal(card_note(game, PART_FROM[1], game.days), 0, 'morning to midday raises none');
 });
 
-test('passing a card shuts the menu a Wait left open: dusk, night and the new day', () => {
+test('a card raised after a Wait shuts the menu under it: dusk, night and the new day', () => {
   const game = game_new();
   game_set_phase(game, PHASE_PLACE);
-  for (const kind of [CARD_DUSK, CARD_NIGHT, CARD_DAWN]) {
+  const cases = [[CARD_DUSK, PART_FROM[4], 0], [CARD_NIGHT, PART_FROM[5], 0], [CARD_DAWN, PART_FROM[1], 1]];
+  for (const [kind, spent, new_day] of cases) {
     menu_open(game, 0, -1, MENU_WAIT_NONE);
-    card_raise(kind);
+    game.spent = spent;
+    assert.equal(card_note(game, spent - 1, game.days - new_day), 1);
+    assert.equal(menu_is_open(), 0, 'the menu is shut as the card comes up');
+    assert.equal(card_is_up(), 1);
     card_pass();
-    assert.equal(menu_is_open(), 0, 'the menu is shut with the card');
     assert.equal(card_is_up(), 0);
   }
 });

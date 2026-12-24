@@ -82,3 +82,10 @@ export const SP_SHED_BELOW = Uint32Array.from([
   429496730, 429496730, 429496730, 429496730, 429496730,
   429496730, 429496730, 429496730, 429496730, 429496730,
 ]);
+
+// May a creature of kind `sp` drink from a cup `dx` tiles east and `dy` south of her, beside it: any kind may, but a Wickle only from a
+// cup on the tile east or west of her (her frames are drawn from the side, she leans toward it).
+export function cup_drinkable(sp, dx, dy) {
+  if (sp !== SP_WICKLE) return 1;
+  return dy === 0 && Math.abs(dx) === 1 ? 1 : 0;
+}

@@ -21,7 +21,7 @@ import { wl_sprite_table } from './weather.mjs';
 import { creature_lut } from './ember.mjs';
 import { WICKLE_GRASS_DROP } from './foot-walk.mjs';
 import { veil_pixel, tile_seen, find_seen, creature_seen } from './veil.mjs';
-import { drinking_of } from './wild-motion.mjs';
+import { drinks_at } from './wild-motion.mjs';
 import { ground_tint } from './world-ground.mjs';
 import { dice_start, dice_int, dice_str, dice_end } from '../data/dice-hash.mjs';
 
@@ -58,15 +58,17 @@ export function piece_shown(sc, feature_i) {
   return k === FEAT_MARK && mark_faded(sc.lv, game_here(sc.game).piece, feature_i, sc.game.trip.turn) === 0 ? 1 : 0;
 }
 
-// Is the piece on a tile in sight, or a full cup with a wild drinker drinking on the tile east or west of it (rules/seek.mjs
-// cup_drinkable)? She is drawn by day under the veil, so her cup is drawn with her; only drawn: veil, seen tiles and finds stay.
+// Is the piece on a tile in sight, or a full cup with a wild drinker drinking beside it, from whichever tile the game lets her drink
+// (data/species.mjs cup_drinkable)? She is drawn by day under the veil, so her cup is drawn with her; only drawn: the veil, the seen
+// tiles and the finds stay as they are.
 export function piece_seen(sc, feature_i) {
   const x = sc.lv.feat_x[feature_i], y = sc.lv.feat_y[feature_i];
   if (find_seen(sc, x + APRON, y + APRON) === 1) return 1;
   if (sc.lv.feat_kind[feature_i] !== FEAT_CUP || piece_takeable(sc, feature_i) === 0) return 0;
   const here = game_here(sc.game);
   for (let i = 0; i < here.cr_n; i++) {
-    if (here.cr_hide[i] !== 0 || !drinking_of(here, i) || here.cr_y[i] !== y || Math.abs(here.cr_x[i] - x) !== 1) continue;
+    const dx = x - here.cr_x[i], dy = y - here.cr_y[i];
+    if (here.cr_hide[i] !== 0 || Math.abs(dx) > 1 || Math.abs(dy) > 1 || !drinks_at(here, i, dx, dy)) continue;
     if (creature_seen(sc, here.cr_x[i], here.cr_y[i]) === 1) return 1;
   }
   return 0;
