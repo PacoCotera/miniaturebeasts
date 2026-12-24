@@ -8,9 +8,11 @@ import { fill } from "./words.mjs";
 import { yoursLine } from "../age-words.mjs";
 import { WORD_SPECIES } from "../../../../src/data/species-words.mjs";
 import {
-  landSeed, landPatchOf, spotOf, landWord, patchesOf, patchFor, waitingKind, joinFor, withJoined, kindOfPatch, freePlaces, HOME_PATCHES,
+  landSeed, landPatchOf, spotOf, dryNear, landWord, patchesOf, patchFor, waitingKind, joinFor, withJoined, kindOfPatch, freePlaces,
+  HOME_PATCHES,
 } from "../land.mjs";
-import { mibiReq, mibiPictureOf, figureOf as roomBoxOf, restOf, hash as seedOf } from "./home-props.mjs";
+import { mibiReq, mibiPictureOf, figureOf as roomBoxOf } from "./home-props.mjs";
+import { asleepOf } from "./land-sleep.mjs";
 import { landPatch, landCreatures } from "../land-files.mjs";
 import { shownMarks, offerMarks, cardTexts, asking, askView } from "./yourland-mark.mjs";
 import { landGain, landLight } from "../light-grade.mjs";
@@ -43,15 +45,23 @@ function figureOf(rows, species, gs) {
 // Where each mibi on the land stands on the stage, in the order they went in (the earlier ones hold their tiles): one entry a mibi,
 // { id, name, species, patch, tile, where (the ground letter), frame, flip, x, y }, feet in stage pixels. Only the mibis whose kind's
 // patch is `patchId` (land.mjs patchFor): each patch holds its own tiles.
-export function mibisOf(st, patchId, spec) {
-  const patch = landPatch(patchId, st), art = landCreatures(), taken = new Set(), [ox, oy] = spec.at, out = [];
+// A sleeper (`asleep`, land-sleep.mjs) lies curled (her kind's first curled frame) on the nearest dry tile, as the close view lays her.
+export function mibisOf(st, patchId, spec, asleep = {}) {
+  const patch = landPatch(patchId, st), art = landCreatures(), taken = new Set(), [ox, oy] = spec.at, stands = [], out = [];
   const cell = patchesOf(st).find((one) => one.id === patchId)?.cell ?? [0, 0];
   for (const mibi of S.tuckedAway(st)) {
     const species = S.speciesOf(mibi);
     if (patchFor(st, species) !== patchId) continue;
     const seed = mibi.gs >>> 0, look = figureOf(art.rows, species, seed), spot = spotOf(patch, species, seed, taken);
     if (!look || !spot) continue;
-    taken.add(spot.x + "," + spot.y);
+    taken.add(spot.x + "," + spot.y); stands.push({ mibi, species, look, spot });
+  }
+  for (const { mibi, species, look, spot } of stands) {
+    if (asleep[String(mibi.id)]) {   // the nearest dry tile nobody is on (the shallows give way), curled where her kind has a curled frame
+      [spot.x, spot.y] = dryNear(patch, species, [spot.x, spot.y], taken); taken.add(spot.x + "," + spot.y);
+      spot.c = patch.classes[spot.y][spot.x];
+      look.frame = art.curlAt?.[KIND[species]] ?? look.frame;
+    }
     const feet = (offset, from, tile) => Math.round(offset + from + (tile + 0.5) * patch.tile);
     const where = { tile: spot.x + "," + spot.y, where: spot.c, x: feet(ox, patch.at[0], spot.x), y: feet(oy, patch.at[1], spot.y) };
     // where she stands over the whole land as laid out (land-places-1): her patch's place, one patch a step, then her feet on it
@@ -62,8 +72,8 @@ export function mibisOf(st, patchId, spec) {
 }
 
 // Every mibi on the land, patch by patch in the order they joined (`pi`: the patch's place in that order), each as mibisOf gives her.
-export function landMibis(st, spec) {
-  return patchesOf(st).flatMap((one, pi) => mibisOf(st, one.id, spec).map((mibi) => ({ ...mibi, pi })));
+export function landMibis(st, spec, asleep = {}) {
+  return patchesOf(st).flatMap((one, pi) => mibisOf(st, one.id, spec, asleep).map((mibi) => ({ ...mibi, pi })));
 }
 
 // The places they stand: one per tile, { ids (in the order they went in), x, y }, the order the pad walks.
@@ -199,10 +209,10 @@ export const groundAt = (patch, x, y) => patch.classes[Math.round(y)]?.[Math.rou
 
 // Who stands in her place and where: she at her point (hers moves; her rest spot is eased free of the others), the others where they
 // settled when the place opened (`follow.others`, settleOthers), so she passes them and they do not move. `first` is her.
-export function closeOf(st, patchId, zone, follow, ratio) {
-  const patch = landPatch(patchId, st), all = mibisOf(st, patchId, zone), mine = all.find((one) => one.id === follow.id), out = [];
+export function closeOf(st, patchId, zone, follow, asleep = {}) {
+  const patch = landPatch(patchId, st), all = mibisOf(st, patchId, zone, asleep), mine = all.find((one) => one.id === follow.id), out = [];
   if (mine) {
-    const hers = herPoint(zone, follow, ratio ?? follow.ratio);
+    const hers = herPoint(zone, follow, follow.ratio);
     out.push({ ...mine, x: hers.x, y: hers.y, depth: hers.depth, w: hers.w, h: hers.h, mine: true, ground: follow.cls });
   }
   for (const spot of follow.others ?? []) {
@@ -212,26 +222,16 @@ export function closeOf(st, patchId, zone, follow, ratio) {
   return { mibis: out, first: out.find((one) => one.mine) ?? null, patch };
 }
 
-// Who on the land is asleep by the Station time, the rule rooms use (restOf over everyone tucked away): { <id>: true } for each sleeper.
-// The counting of her followed minutes (intents/land.mjs asleepOnLand) and what is drawn read this one answer.
-export function asleepIds(st, settings, time, rules) {
-  if (!rules || time == null) return {};
-  const here = S.tuckedAway(st).map((one) => (
-    { id: String(one.id), seed: seedOf(one.id), species: S.speciesOf(one), stage: S.mibiStage(st, one, settings) }));
-  const out = {}, rest = restOf(here, time, rules);
-  for (const id of Object.keys(rest)) if (rest[id] === "asleep") out[id] = true;
-  return out;
-}
 
 // The ink box ratio (width over height) of each mibi as the rooms draw her, for the widths that keep figures apart.
 export const ratioOf = (st, settings) => (id) => { const [, , across, down] = boxOf(st, settings, id); return across / down; };
 
 // The place just opened at `follow` (enterPlace): she keeps her entry point, the others (same ground, near her, nearest first, at most
 // `others`) settle round her, none within the gap of another. follow.others and follow.ratio are kept for as long as the place stays.
-export function settleOthers(st, patchId, zone, follow, ratios) {
+export function settleOthers(st, patchId, zone, follow, { ratios, asleep = {} }) {
   const tag = zone.close, near = [];
   follow.ratio = ratios(follow.id);   // hers first: if an other's picture is not loaded (MasterPending) the throw leaves her placed
-  for (const one of mibisOf(st, patchId, zone)) {
+  for (const one of mibisOf(st, patchId, zone, asleep)) {   // a sleeper on the tile the whole view lays her on
     if (one.id === follow.id || one.where !== follow.cls) continue;
     const [tx, ty] = one.tile.split(",").map(Number), far = Math.hypot(tx - follow.x, ty - follow.y);
     if (far <= tag.near) near.push({ id: one.id, tx, ty, far, ratio: ratios(one.id) });
@@ -325,7 +325,7 @@ const fingersOf = (mibis, zone, diary) => mibis.filter((one) => !one.mine && (!d
 
 // Each one marked with `asleep`: whether the Station time puts her to sleep (the rule rooms use).
 function withSleep(model, list) {
-  const asleep = asleepIds(model.st, model.settings, model.time, model.restRules);
+  const asleep = asleepOf(model);
   return list.map((one) => ({ ...one, asleep: !!asleep[String(one.id)] }));
 }
 
@@ -343,7 +343,7 @@ function closeBars(view, model, spec, mibis, diary) {
 function closeView(view, model, spec, req) {
   const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [], follow = ui.follow;
   const id = follow.patch ?? landPatchOf(landSeed(st)), cam = camOf(ui);
-  const closed = closeOf(st, id, zone, follow), tag = zone.close, [width, height] = zone.rect.slice(2);
+  const closed = closeOf(st, id, zone, follow, asleepOf(model)), tag = zone.close, [width, height] = zone.rect.slice(2);
   const mibis = withSleep(model, closed.mibis).map((one) => carried(one, cam)), first = mibis.find((one) => one.mine);
   const figures = mibis.map((one) => closeFigure(model, req, tag, follow, one));
   const marks = ui.bare ? { ring: null, label: null } : closeMarks(mibis, first, zone, texts);   // no ring or name at rest
@@ -375,7 +375,7 @@ const followed = (model, zone) => {
 
 // The foot's words for the ringed one: where she stands, or that she is asleep.
 function ringedWords(model, Sg, ringed) {
-  const asleep = asleepIds(model.st, model.settings, model.time, model.restRules)[String(ringed.id)];
+  const asleep = asleepOf(model)[String(ringed.id)];
   const where = (HOME_PATCHES.includes(ringed.patch) && Sg.whereHome[ringed.where]) || Sg.where[ringed.where] || "";
   return fill(asleep ? Sg.ringedAsleep : Sg.ringed, { name: S.cap(ringed.name), where });
 }
@@ -403,7 +403,7 @@ function askOf(view, model, spec, ask, req) {
   const { st } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land;
   return askView(view, model, spec, ask, {
     req, Sg, ground: groundOf(st, Sg, ask.patch), head: headOf(st, Sg, ask.patch), hash,
-    figures: (land) => placesOf(landMibis(land, zone).filter((one) => one.patch === ask.patch), null, zone).figures,
+    figures: (land) => placesOf(landMibis(land, zone, asleepOf(model, land)).filter((one) => one.patch === ask.patch), null, zone).figures,
   });
 }
 
@@ -413,7 +413,7 @@ export function landView(view, model, spec, req) {
   if (ui?.offer && waitingOf(st) === ui.offer) return offerView(view, model, spec, req);
   const ask = asking(st, ui);
   if (ask) return askOf(view, model, spec, ask, req);
-  const all = landMibis(st, zone), none = !all.length && !S.tuckedAway(st).length, ringed = ringedOf(all, ui?.landRing);
+  const all = landMibis(st, zone, asleepOf(model)), none = !all.length && !S.tuckedAway(st).length, ringed = ringedOf(all, ui?.landRing);
   const id = ringed?.patch ?? landPatchOf(landSeed(st)), mibis = all.filter((one) => one.patch === id);
   const { figures, badges, areas } = placesOf(mibis, ringed, zone);
   const marks = ringed ? ringAndLabel(ringed, zone, texts) : { ring: null, label: null };
@@ -438,8 +438,8 @@ export function landView(view, model, spec, req) {
 // is home, in place, with its mibis on it, framed. ✓ is "Join here", ← is "Not yet", the pad's left and right ring another place
 // (intents/land.mjs). Figures stay the Companion's frames at 1x; only the paintings are drawn smaller. offerFigures: the mibis of one
 // patch at its place, with their feet scaled to the paintings.
-function offerFigures(st, place, zone) {
-  return mibisOf(st, place.id, zone).map((one) => {
+function offerFigures(st, place, zone, asleep) {
+  return mibisOf(st, place.id, zone, asleep).map((one) => {
     const [across, down] = [one.x - zone.at[0], one.y - zone.at[1]].map((px) => Math.round(px * zone.offer.scale));
     return { id: one.id, frame: one.frame, flip: one.flip, x: place.x + across, y: place.y + down,
       within: [place.x, place.y, place.x + zone.offer.across, place.y + zone.offer.down] };
@@ -475,7 +475,7 @@ function offerView(view, model, spec, req) {
   const lay = offerLayout([...patchesOf(st).map((one) => one.cell), ...free.map((one) => one.cell)], zone);
   const scaled = { ...zone, offer: { ...tag, scale: lay.scale, across: lay.across, down: lay.down } };
   const places = patchesOf(after).map((one) => { const [left, top] = lay.at(one.cell); return { id: one.id, x: left, y: top }; });
-  const figures = places.flatMap((place) => offerFigures(after, place, scaled));
+  const figures = places.flatMap((place) => offerFigures(after, place, scaled, asleepOf(model, after)));
   const marks = offerMarks(after, zone, places, lay.scale);   // the landmarks picked, drawn back with their patches
   const rectOf = (cell) => [...lay.at(cell), lay.across, lay.down];
   const outlines = free.flatMap((one, index) => (index === at ? [] : [rectOf(one.cell)]));

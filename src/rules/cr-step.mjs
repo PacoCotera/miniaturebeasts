@@ -8,17 +8,19 @@ import { game_here } from '../state/game.mjs';
 import { dice_draw_isii, dice_draw_isiii, dice_draw_iiis, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
 import { grid_holds } from '../state/grid.mjs';
+import { partner_on } from './partner.mjs';
 import { sites_rim_refuses } from './sites.mjs';
 import { stand_on, stand_ground, stand_sheltered, STAND_PIECE, STAND_SET, STAND_LOIKA, STAND_PAWN, STAND_FRUIT } from './stand.mjs';
 import { game_cr_move, game_cr_held, game_cr_face } from '../state/creature-turn.mjs';
 
 
 // The reference's canStand for a creature at place `self` (-1 for none yet): the tile is in the place, not blocked, no bush, stone, dew
-// cup, strike mark or cave piece (a hole too), no creature, not the pawn's tile, not a tile only the partner stands on, and no rim line
+// cup, strike mark or cave piece (a hole too), no creature, not the pawn's tile, not the partner's tile, and no rim line
 // is crossed from where it is.
 export function cr_can_stand(game, level, self, x, y) {
   const place = game_here(game);
   if (!stand_ground(level, x, y)) return 0;
+  if (partner_on(game, x, y)) return 0;
   if (self >= 0 && sites_rim_refuses(level, place.cr_x[self], place.cr_y[self], x, y)) return 0;
   return stand_on(game, level, x, y, self) & (STAND_PIECE | STAND_SET | STAND_LOIKA | STAND_PAWN | STAND_FRUIT) ? 0 : 1;
 }
