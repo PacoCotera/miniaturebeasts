@@ -1,15 +1,15 @@
 // What the rain does to a creature that keeps no routine, and what a wet one does (the reference's creatureTick, index.html f901589
 // :3697-3711 for the weather and :3686-3689 for the curl, stepShelter :3594-3598, and the huddle of its idle branch :3727). In rain a
 // creature out of cover is wet and runs for the nearest sheltered tile; under cover it huddles, and a wet one
-// curls up if its kind does (the Tuikis) and may shed after three actions of it. When the rain stops it is dry and idle again, or shakes if
-// its kind airs (the Tuliko).
+// curls up if its kind does (the Tuikis) and may shed after three actions of it. When the rain stops it is dry and idle again; one of a
+// kind that airs (the Tuliko, named at first sight) stays wet until she has aired her scales (rules/air.mjs).
 // A creature that keeps a routine (the Loika, whose SP_WET shakes) is wet in rain wherever she keeps and never runs for shelter; her shake
 // is her habit, not built.
 // The Azkon takes no step in rain: she plants herself where she is (ST_HUDDLE, her held frame) and stays until it ends.
 // Writes only through state/ (game_cr_*).
 import {
-  ST_IDLE, ST_ALERT, ST_WATCH, ST_APPROACH, ST_SEEK, ST_FLEE, ST_DIVE, ST_EAT, ST_SHELTER, ST_HUDDLE, ST_SHAKE, ST_CURL, CURL_SHED_AT,
-  CURL_DONE,
+  ST_IDLE, ST_ALERT, ST_WATCH, ST_APPROACH, ST_SEEK, ST_FLEE, ST_DIVE, ST_EAT, ST_SHELTER, ST_HUDDLE, ST_CURL, CURL_SHED_AT,
+  CURL_DONE, ST_SHAKE,
 } from '../data/creatures.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -61,13 +61,31 @@ function nearer_shelter(game, level, i, distance) {
   return best;
 }
 
+// One step to the neighbour nearer the nearest tile of the field `covered` (1 sheltered, 0 open); -1 when none is nearer.
+function field_dir(game, level, i, covered) {
+  sites_shelter_field(level, level.cw.scratch, covered);
+  return nearer_shelter(game, level, i, level.cw.scratch);
+}
+
+function slide_dir(game, i, dir) {
+  const place = game_here(game);
+  game_cr_slide(game, i, place.cr_x[i] + DIR_DX[dir], place.cr_y[i] + DIR_DY[dir], DIR_DX[dir]);
+}
+
 // One step to the neighbour nearer the nearest sheltered tile; a random step when none is nearer.
 function step_to_shelter(game, level, i) {
-  const place = game_here(game);
-  sites_shelter_field(level, level.cw.scratch);
-  const dir = nearer_shelter(game, level, i, level.cw.scratch);
+  const dir = field_dir(game, level, i, 1);
   if (dir < 0) cr_step_random(game, level, i);
-  else game_cr_slide(game, i, place.cr_x[i] + DIR_DX[dir], place.cr_y[i] + DIR_DY[dir], DIR_DX[dir]);
+  else slide_dir(game, i, dir);
+}
+
+// One step from under cover toward the nearest open tile (a Tuliko's airing, rules/air.mjs). Returns 1 when it stepped: 0 when it stands in
+// the open already or no open tile can be walked to.
+export function shelter_step_out(game, level, i) {
+  if (!is_sheltered(level, game_here(game), i)) return 0;
+  const dir = field_dir(game, level, i, 0);
+  if (dir >= 0) slide_dir(game, i, dir);
+  return dir >= 0 ? 1 : 0;
 }
 
 // A creature that runs for shelter: a step, and under cover it huddles.
@@ -96,8 +114,8 @@ function curl_up(game, level, i) {
   }
 }
 
-// In rain: out of cover it is wet and runs for shelter (unless it flees, dives or eats); under cover a wet one shakes or curls up, if its
-// kind does. Returns 1 when that took the action.
+// In rain: out of cover it is wet and runs for shelter (unless it flees, dives or eats); under cover a wet one
+// curls up, if its kind does. Returns 1 when that took the action.
 function rain_falls(game, level, i) {
   const place = game_here(game);
   const state = place.cr_st[i];
@@ -114,25 +132,20 @@ function rain_falls(game, level, i) {
   return 1;
 }
 
-// Dry weather and a wet creature: one that airs shakes dry (unless it flees or dives), any other is dry at once.
+// Dry weather and a wet creature: one that airs stays wet until her airing (rules/air.mjs) dries her, any other is dry at once.
 function rain_over(game, i) {
   const place = game_here(game);
-  const wet = SP_WET[place.cr_sp[i]];
-  const state = place.cr_st[i];
-  if (wet === WET_AIRS && state !== ST_FLEE && state !== ST_DIVE) {
-    game_cr_state(game, i, ST_SHAKE, place.cr_t[i]);
-    return 1;
-  }
-  if (wet !== WET_AIRS) game_cr_wet(game, i, 0);
-  return 0;
+  if (SP_WET[place.cr_sp[i]] !== WET_AIRS) game_cr_wet(game, i, 0);
 }
 
-// After the rain it is no longer hiding from it: a curled, sheltering or huddling creature is idle again.
+// After the rain it is no longer hiding from it: a curled, sheltering or huddling creature is idle again, and so is one an older save
+// left in the one-action shake no kind takes now.
+const RAIN_STATES = (1 << ST_CURL) | (1 << ST_SHELTER) | (1 << ST_HUDDLE) | (1 << ST_SHAKE);
 function rain_stopped(game, i) {
   const place = game_here(game);
   const state = place.cr_st[i];
   if (state === ST_CURL) game_cr_curl(game, i, 0);
-  if (state === ST_CURL || state === ST_SHELTER || state === ST_HUDDLE) game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
+  if (((RAIN_STATES >> state) & 1) !== 0) game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
 }
 
 // The states an Azkon leaves for her stance when the rain comes: idle, alert, watching, coming to a fruit or the Call, running for cover.
@@ -146,7 +159,7 @@ function rain_plants(game, level, i) {
   if (((PLANTS_FROM >> place.cr_st[i]) & 1) === 1) game_cr_state(game, i, ST_HUDDLE, place.cr_t[i]);
 }
 
-// The weather's turn with creature i. Returns 1 when its state took the action (a shake or a curl).
+// The weather's turn with creature i. Returns 1 when its state took the action (a curl).
 export function shelter_weather(game, level, i, world) {
   const place = game_here(game);
   if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUTINE) !== 0) {
@@ -158,7 +171,7 @@ export function shelter_weather(game, level, i, world) {
     return 0;
   }
   if (world.raining === 1) return rain_falls(game, level, i);
-  const shook = place.cr_wet[i] !== 0 ? rain_over(game, i) : 0;
-  if (shook === 0) rain_stopped(game, i);
-  return shook;
+  if (place.cr_wet[i] !== 0) rain_over(game, i);
+  rain_stopped(game, i);
+  return 0;
 }

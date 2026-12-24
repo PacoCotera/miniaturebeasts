@@ -35,7 +35,9 @@ import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan } from './cr-step.mjs';
 import { habit_tick, habit_asleep, sun_spot_taken, habit_start } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part, ease_say_code } from './ease.mjs';
-import { notice_world_new, notice_world, notice_tick, notice_heard, notice_dew, notice_sun, notice_wickle } from './notice.mjs';
+import {
+  notice_world_new, notice_world, notice_tick, notice_heard, notice_dew, notice_sun, notice_wickle, notice_air,
+} from './notice.mjs';
 import { hide_tick } from './dive.mjs';
 import { stir_step } from './stir.mjs';
 import { beat_try, beat_ask_new } from './beat.mjs';
@@ -317,8 +319,8 @@ function creature_trundle(game, level, i, rt) {
   return beat === TRUNDLE_NOT ? 0 : 1;
 }
 
-const HABIT_ACTION = { [SP_PEPLOS]: notice_dew, [SP_RUPAR]: notice_sun, [SP_WICKLE]: notice_wickle };   // habits played by their own rules
-// The action of a kind whose habit is its own (an Untuva's trundle, a named Tuikis's glow, Peplos's dew or Rupar's slats), if she has it.
+const HABIT_ACTION = { [SP_PEPLOS]: notice_dew, [SP_RUPAR]: notice_sun, [SP_WICKLE]: notice_wickle, [SP_TULIKO]: notice_air };
+// The action of a kind whose habit is its own (an Untuva's trundle, a named Tuikis's glow, the others' in HABIT_ACTION), if she has it.
 function creature_habit(game, level, i, rt) {
   const place = game_here(game);
   if (place.cr_sp[i] in HABIT_ACTION) return HABIT_ACTION[place.cr_sp[i]](game, level, i, rt, WORLD);

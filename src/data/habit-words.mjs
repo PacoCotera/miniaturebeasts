@@ -9,6 +9,7 @@ export const WORD_TELL = [
   'she sniffs the air · time for fruit', '', 'she lifts her tail · the tip warms to gold', 'she flutters down to a leaf',
   'she turns her side to the sun', 'she lands · her plume tips', 'her plume goes still · she looks up',
   'she noses at a gap between two stones', 'she scratches at the bank', 'the grass stirs · she leans',
+  'the rain has stopped · she is wet',
 ];
 export const WORD_BEAT = [
   [],
@@ -25,6 +26,7 @@ export const WORD_BEAT = [
   ['she scrapes at the grit', 'the grit flies behind her', 'her head and shoulders go in', 'only her tail shows'],
   ['the spade paws go', 'the earth slides down behind', 'the soil climbs the wall', 'there is a way up now'],
   ['she leans one way', 'then back, with the stems', 'her plume follows, late', 'still again in the grass'],
+  ['her scales lift, one row', 'then the next', 'she stands, every scale up', 'they settle, dry'],
 ];
 
 // The same tells when the one who tells has a name he knows: her name stands before these, in place of "she".
@@ -32,10 +34,11 @@ export const WORD_TELL_NAMED = [
   '', ' walks a small circle', ' stops · ears up, her head turns', '\'s nose lifts · the rain is thinning',
   ' sniffs the air · time for fruit', '', ' lifts her tail · the tip warms to gold', ' flutters down to a leaf',
   ' turns her side to the sun', ' lands · her plume tips', '\'s plume goes still · she looks up',
-  ' noses at a gap between two stones', ' scratches at the bank', ' leans',
+  ' noses at a gap between two stones', ' scratches at the bank', ' leans', ' is wet',
 ];
-// What stands before her name in her tell, by habit row ('' for none): the sway's tell opens on the grass.
-export const WORD_TELL_LEAD = ['', '', '', '', '', '', '', '', '', '', '', '', '', 'the grass stirs · '];
+// What stands before her name in her tell, by habit row ('' for none): the sway's tell opens on the grass, the airing's on the rain
+// (editorial's: "the rain has stopped · <Name> is wet").
+export const WORD_TELL_LEAD = ['', '', '', '', '', '', '', '', '', '', '', '', '', 'the grass stirs · ', 'the rain has stopped · '];
 
 // The once-only words that end the tell's line and tell him what to do, joined by the card's ' · '.
 export const WORD_TELL_KEEP = 'keep still to note it';
@@ -56,6 +59,7 @@ export const WORD_NAME_GAZE = 'gazing straight up';   // the Wickle's habit
 export const WORD_NAME_DIG = 'digging in among the stones';   // the Tuikis's second
 export const WORD_NAME_BANK = 'digging up a bank';   // the Rupar's second habit
 export const WORD_NAME_SWAY = 'swaying with the stems';   // the Wickle's second
+export const WORD_NAME_AIR = 'airing her scales';   // the Tuliko's habit
 export const WORD_CARD_JOIN = ' · ';
 export const WORD_CARD_STILL = 'still to learn: ';
 export const WORD_CARD_KNOWN = ' · learned';
@@ -93,7 +97,7 @@ export const WORD_NOTE_SAMPLE = [
 // A keepsake whose noun is its kind's own, by habit row ('' says the item's): the Wickle's tuft of her plume.
 export const WORD_NOTE_SAMPLE_OWN = [
   '', '', '', '', '', '', '', '', '', '', ' · a tuft of her plume for the Station', '', '',
-  ' · a tuft of her plume for the Station',
+  ' · a tuft of her plume for the Station', '',
 ];
 export const WORD_NOTE_NO_ROOM = ' · The satchel is full · the sample stays';
 
@@ -101,22 +105,24 @@ export const WORD_NOTE_NO_ROOM = ' · The satchel is full · the sample stays';
 // calm's and shake's are what a note gave), and the shape of her a note says when it gave nothing.
 // Then the Untuva's two (data/habit.mjs ROW_TRUNDLE, ROW_NAP): her nap has no words yet;
 // then the Tuikis's glow (ROW_GLOW), the Peplos's dew (ROW_DEW), the Rupar's slats (ROW_SUN), the Peplos's bounce (ROW_BOUNCE), the
-// Wickle's gaze, the Tuikis's dig, the Rupar's bank (ROW_BANK).
+// Wickle's gaze, the Tuikis's dig, the Rupar's bank (ROW_BANK), the Wickle's sway and the Tuliko's airing
+// (her shape is the gaze's: she stands still).
 export const WORD_NAME = [
   WORD_NOTE_STILL, WORD_NAME_SLEEP, WORD_NAME_CALM, WORD_NAME_SHAKE, WORD_NAME_TRUNDLE, '', WORD_NAME_GLOW, WORD_NAME_DEW,
-  WORD_NAME_SUN, WORD_NAME_BOUNCE, WORD_NAME_GAZE, WORD_NAME_DIG, WORD_NAME_BANK, WORD_NAME_SWAY,
+  WORD_NAME_SUN, WORD_NAME_BOUNCE, WORD_NAME_GAZE, WORD_NAME_DIG, WORD_NAME_BANK, WORD_NAME_SWAY, WORD_NAME_AIR,
 ];
 export const WORD_WANT = [
   [], WORD_WANT_SLEEP, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, [], WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE,
-  WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE,
+  WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE, WORD_NOTE_GAVE,
 ];
 // By habit row: where she goes, said as the habit's own place when a note gives it ('' says the plain "where she goes"): the sleep
 // card's own words; the glow's burrow.
 export const WORD_PLACE_SAID = [
-  '', WORD_WANT_SLEEP[2], '', '', '', '', 'at her burrow', '', 'in the sun', '', '', 'among the stones', 'at her bank', '',
+  '', WORD_WANT_SLEEP[2], '', '', '', '', 'at her burrow', '', 'in the sun', '', '', 'among the stones', 'at her bank', '', '',
 ];
 export const WORD_SHAPE = [
   WORD_NOTE_SHAPE_STILL, WORD_NOTE_SHAPE_SLEEP, WORD_NOTE_SHAPE_CALM, WORD_NOTE_SHAPE_SHAKE, WORD_NOTE_SHAPE_TRUNDLE, '',
   WORD_NOTE_SHAPE_GLOW, WORD_NOTE_SHAPE_DEW, WORD_NOTE_SHAPE_STILL,
   WORD_NOTE_SHAPE_BOUNCE, WORD_NOTE_SHAPE_GAZE, WORD_NOTE_SHAPE_DIG, WORD_NOTE_SHAPE_STILL, WORD_NOTE_SHAPE_STILL,
+  WORD_NOTE_SHAPE_GAZE,
 ];

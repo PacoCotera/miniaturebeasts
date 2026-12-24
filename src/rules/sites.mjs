@@ -260,14 +260,14 @@ export function sites_field(lv, tx, ty, shut, distance) {
 }
 
 // The walking distance from the nearest sheltered tile (the reference's lay.sdist), into distance (Int16Array, -1 for none): one step costs
-// one over every tile the ground does not block, whatever stands on it and whatever line lies between.
-export function sites_shelter_field(lv, distance) {
+// one over every tile the ground does not block, whatever stands on it and whatever line lies between. `covered` 0: from open tiles.
+export function sites_shelter_field(lv, distance, covered) {
   const width = lv.grid.width;
   const queue = QUEUE;
   let qn = 0;
   distance.fill(-1);
   for (let i = 0; i < width * lv.grid.height; i++) {
-    if (level_sheltered(lv, i) === 1 && lv.blocked[lv.grid.tiles[i]] === 0) {
+    if (level_sheltered(lv, i) === covered && lv.blocked[lv.grid.tiles[i]] === 0) {
       distance[i] = 0;
       queue[qn++] = i;
     }

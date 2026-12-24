@@ -8,7 +8,7 @@
 // rules/shelter.mjs, called after the strike and the Call.
 import {
   NO_FLIGHT, NO_VISITOR, ST_HAB, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_DIVE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE,
-  ST_FULL,
+  ST_FULL, RT_DUSK,
   BOLD_CURIOUS, BOLD_NOTICE, ST_QUIET,
   NOTICE_FOG, ALERT_T, WATCH_T, APPROACH_T, APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, SETTLE_STAYS_AT, TILE_KEY,
 } from '../data/creatures.mjs';
@@ -30,6 +30,7 @@ import {
   habit_lose, dew_act, sun_tick, sun_due, SUN_NOT, gaze_tick, habit_start, habit_play, habit_free,
   habit_at_spot,
 } from './habit.mjs';
+import { air_tick } from './air.mjs';
 import { flight_start, flight_act, face_him, unhurried } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';
@@ -145,6 +146,15 @@ export function notice_wickle(game, level, i, rt, world) {
   if (place.cr_hab[i] === HAB_NONE) return Number(gaze_tick(game, level, i, rt, world) === 1 || sway_tick(game, level, i, rt) === 1);
   const swaying = habit_row(place.cr_sp[i], place.cr_hab[i]) === ROW_SWAY;   // the habit that plays
   return swaying ? sway_tick(game, level, i, rt) : gaze_tick(game, level, i, rt, world);
+}
+
+// The action of a Tuliko's airing (air.mjs air_tick: after rain). While it plays she is stirred as a Wickle is (habit_startled); when a
+// threat loses it she looks up, and airs when she is calm again, not on this action. Returns 1 when her own action is taken.
+export function notice_air(game, level, i, rt, world) {
+  const place = game_here(game), played = place.cr_hab[i] !== HAB_NONE;
+  if (habit_startled(game, level, i, world) === 1) return 1;
+  if (played && place.cr_hab[i] === HAB_NONE) return 0;
+  return air_tick(game, level, i, world, rt < RT_DUSK ? 1 : 0);
 }
 
 // Did a strike land within STRIKE_STARTLE tiles of creature i?
