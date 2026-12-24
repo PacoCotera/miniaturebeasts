@@ -4,7 +4,7 @@
 // tile, the top bar says she stays) until he digs it up (she is at his heel again) or tells her to come (the pod stays shown, so it is
 // not found twice). Writes only through state/.
 import { PHASE_PLACE } from '../data/expedition.mjs';
-import { DIR_DX, DIR_DY, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
+import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { PARTNER_NOSE, PARTNER_NOSE_REACH, PARTNER_NOSE_KIND } from '../data/partner.mjs';
 import { MSG_SIGN_NOSE_HERE, MSG_SIGN_NOSE_NEAR } from '../data/codes.mjs';
 import { SIGN_PRI_NOTICE } from '../data/signs.mjs';
@@ -15,6 +15,7 @@ import { game_partner_put, game_partner_stay } from '../state/partner.mjs';
 import { partner_heel } from '../state/partner-lights.mjs';
 import { pods_nose_find, pods_shown_buried_near } from './pods.mjs';
 import { stand_wild } from './stand.mjs';
+import { SITE_FIELD, SITE_QUEUE } from './sites.mjs';
 
 // The tiles between two tiles, up and down and across.
 function tiles_between(ax, ay, bx, by) {
@@ -26,10 +27,10 @@ function free_for_her(game, lv, x, y, pod) {
   return (x !== pod.x || y !== pod.y) && stand_wild(game, lv, -1, x, y) === 1 ? 1 : 0;
 }
 
-const REACH_MAX = PLACE_MAX_W * PLACE_MAX_H;
-// Of each tile she can walk to, the tile before it on the way from hers (-1 hers, -2 not reached):
-const PARENT = new Int16Array(REACH_MAX);
-const QUEUE = new Int16Array(REACH_MAX);    // the tiles reached, nearest first
+// The scratch of rules/sites.mjs, as left_feed_fruit uses it: PARENT holds, of each tile she can walk to, the tile before it on the way from
+// hers (-1 hers, -2 not reached); QUEUE the tiles reached, nearest first.
+const PARENT = SITE_FIELD;
+const QUEUE = SITE_QUEUE;
 
 // Spreads out from her tile over the tiles she can walk to, not through the pod's tile, nor his, nor a bush or a cliff. Returns how many.
 function reach_fill(game, lv, place, pod) {
