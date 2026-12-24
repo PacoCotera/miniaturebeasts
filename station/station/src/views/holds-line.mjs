@@ -1,5 +1,5 @@
 // The foot of What the pods hold, for the ring's place: the line it says and what its ✓ does, and the ring round a strip card.
-import * as N from "../nursery.mjs";
+import { stripName } from "../look-words.mjs";
 import { fill } from "./words.mjs";
 import { goalLook } from "./goal-block-view.mjs";
 
@@ -11,7 +11,7 @@ export function ringLine({ board, block, place, row }, spec, whichPods) {
   if (place.zone === "block") return { left: fill(goal.block, { look: goalLook(goal, block.word) }), ok: goal.clear };
   if (place.zone === "strip") {
     const look = place.cards[place.card];
-    const name = N.lookName(false, look.word, look.traitName);
+    const name = stripName(look);
     return { left: `${name}: ${whichPods(holds, look)}`, ok: fill(goal.set, { look: goalLook(goal, look.word) }) };
   }
   if (!row) return { left: "", ok: null };

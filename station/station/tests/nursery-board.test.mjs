@@ -8,7 +8,8 @@ import { setFrames, frameOf } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
 import * as N from "../src/nursery.mjs";
 import * as B from "../src/nursery-board.mjs";
-import { wordText } from "../src/look-words.mjs";
+import { wordText, stripName } from "../src/look-words.mjs";
+import { ringLine } from "../src/views/holds-line.mjs";
 import { shapeOf, scaleAt } from "../src/trait-shapes.mjs";
 import { podsProps } from "../src/views/pods-props.mjs";
 import { researchKey, intent } from "../src/intents/pods.mjs";
@@ -149,4 +150,18 @@ test("with no pods the board says so in one line; with no mibi and no pod it say
   const st = world({ wild: 0, pairs: [] }); assert.equal(st.tray.length, 0);
   const t = texts(props(st, { ...base(), view: "holds" })); assert.ok(t.includes(Sg.none), t.join(" | "));
   const e = S.freshSt("w1", 3, T0); S.normalize(e, T0); assert.ok(texts(props(e, { ...base(), view: "holds" })).includes(Sg.noKind));
+});
+
+test("a look with no plain word (a Drapet's half tassels) is left out of the strip and the ring line, never a blank name", () => {
+  let blanks = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const st = S.freshSt("w1", 3, T0); S.normalize(st, T0); st.e = 999; st.s = 999; st.d = 999; st.firstMibi = false;
+    S.seedAdults(st, "S18", seed, 2, settings); if (st.mibis.length < 2) continue;
+    const g = rng("drapet" + seed); for (let i = 0; i < 4; i++) S.pairPod(st, sv, st.mibis[0], st.mibis[1], settings, T0 + 864e5 * i, g);
+    if (!st.tray.length) continue;
+    const kind = kindOf(st), b = B.boardOf(st, kind);
+    blanks += b.chapters.flatMap((c) => c.traits).flatMap((r) => r.news.map((n) => ({ species: kind, trait: r.id, traitName: r.name, shape: r.shape, word: n.word }))).filter((l) => !stripName(l)).length;
+    for (const look of b.strip) { assert.ok(stripName(look), "a strip name is never empty: " + look.trait + " " + look.word); assert.ok(!ringLine({ board: b, place: { zone: "strip", cards: b.strip, card: b.strip.indexOf(look) } }, spec, () => "x").left.startsWith(":")); }
+  }
+  assert.ok(blanks > 0, "some Drapet pair brings a look with no word, so the leave-out is tried");
 });

@@ -15,6 +15,7 @@ import { HAB_N, HAB_SLEEP } from '../../data/habit.mjs';
 import { ONCE_KEY, ONCE_FRUIT, ONCE_MET } from '../../data/once.mjs';
 import { TILE_FRUIT } from '../../data/probe-tiles.mjs';
 import { CR_MAX } from '../../data/creatures.mjs';
+import { day_part } from '../../state/night.mjs';
 import { FROZEN_FORMATS, frozen_read, frozen_diff } from '../../../parity/fixtures/saves/frozen.mjs';
 import { CODES } from '../../../parity/fixtures/saves/state.mjs';
 
@@ -41,6 +42,18 @@ for (const format of FROZEN_FORMATS) {
     assert.equal(read.err, SAVE_OK);
     assert.equal(read.record.format, SAVE_FORMAT);
     assert.deepEqual(frozen_diff(format), []);
+  });
+}
+
+// Format 54 made the day 1800 light, from 600 (parts from 0, 50, 200, 350, 500, 550). A frozen record of an older format was in the morning
+// (60 light spent on the old day): read, it is in the morning of the new day, and its light is the old count times three.
+const OLD_PART_FROM = [0, 50, 200, 350, 500, 550];
+for (const format of FROZEN_FORMATS.filter((one) => one < 54)) {   // a record of format 54 or later already counts the new day
+  test(`the frozen record of format ${format} lands in the part of day it was in on the day of 600`, () => {
+    const { read } = frozen_read(format);
+    const old_part = OLD_PART_FROM.filter((from) => from <= 60).length - 1;
+    assert.equal(read.record.day_spent, 180);
+    assert.equal(day_part(read.record.day_spent), old_part);
   });
 }
 

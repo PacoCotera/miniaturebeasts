@@ -35,15 +35,15 @@ function field(w, h) {
   return lv;
 }
 
-// `spent` light gone: 60 is the morning, 560 the night (her bed's part).
-function scene(spent = 60, facing = DIR_RIGHT) {
+// `spent` light gone: 180 is the morning, 1680 the night (her bed's part).
+function scene(spent = 180, facing = DIR_RIGHT) {
   const g = game_new();
   game_set_cell(g, 40, 40);
   game_set_pos(g, 7, 5);
   game_set_facing(g, facing);
   game_light_spend(g, spent);
   const i = game_cr_add(g, cr_spec({ id: ID, x: 5, y: 5, wary: 50, drive: 60 }));
-  game_cr_go(g, i, spent === 60 ? RT_MORNING : RT_NIGHT, 5 * TILE_KEY + 5);
+  game_cr_go(g, i, spent === 180 ? RT_MORNING : RT_NIGHT, 5 * TILE_KEY + 5);
   night_met_add(g.night, ID, 1);
   return { g, lv: field(20, 16), i, out: wild_line_new() };
 }
@@ -61,7 +61,7 @@ test('the stage word is her ease; a bolted one in view reads "ears up" and has n
 });
 
 test('the step in front is heard creeping when it lands within 2 tiles of her and walking within 4', () => {
-  const s = scene(60, DIR_RIGHT);               // the tile in front is (8, 5): 3 tiles from her
+  const s = scene(180, DIR_RIGHT);               // the tile in front is (8, 5): 3 tiles from her
   wild_line_fill(s.out, s.g, s.lv, ID);
   assert.deepEqual([s.out.hear_c, s.out.hear_w], [0, 1]);
   game_set_facing(s.g, DIR_LEFT);               // (6, 5): beside her
@@ -70,7 +70,7 @@ test('the step in front is heard creeping when it lands within 2 tiles of her an
 });
 
 test('a tile in front he cannot step onto is not the one spoken of: his own tile is', () => {
-  const s = scene(60, DIR_RIGHT);
+  const s = scene(180, DIR_RIGHT);
   s.lv.grid.tiles[5 * 20 + 8] = 1;              // a blocking tile at (8, 5), the tile in front: 3 tiles from her, where a creep is not heard
   wild_line_fill(s.out, s.g, s.lv, ID);
   assert.deepEqual([s.out.hear_c, s.out.hear_w], [1, 1], 'his own tile (7, 5) is 2 tiles from her: a creep is heard there');
@@ -97,7 +97,7 @@ test('grazing and fed today reads "fed"; a sleeper at her bed reads "asleep"', (
   night_fed_add(s.g.night, ID);
   wild_line_fill(s.out, s.g, s.lv, ID);
   assert.equal(s.out.ear, EASE_WORD_FED);
-  s = scene(560);
+  s = scene(1680);
   night_sleep_set(s.g.night, ID, DAY_PLAYED);
   wild_line_fill(s.out, s.g, s.lv, ID);
   assert.equal(s.out.ear, EASE_WORD_ASLEEP);
@@ -107,7 +107,7 @@ test('grazing and fed today reads "fed"; a sleeper at her bed reads "asleep"', (
 });
 
 test('the one he faces has her kind\'s diet words once the kind is identified; the one only in sight has none', () => {
-  const s = scene(60, DIR_LEFT);
+  const s = scene(180, DIR_LEFT);
   game_here(s.g).cr_x[s.i] = 6;                 // she stands on the tile in front
   wild_line_fill(s.out, s.g, s.lv, ID);
   assert.deepEqual([s.out.faced, s.out.diet_short, s.out.diet_long], [1, DIET_UNKNOWN, DIET_UNKNOWN]);

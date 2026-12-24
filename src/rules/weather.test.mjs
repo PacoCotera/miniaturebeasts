@@ -6,8 +6,8 @@ import { game_new, game_set_cell, game_events_clear } from '../state/game.mjs';
 import { EV_STORM_FLASH } from '../data/codes.mjs';
 import { weather_set_out, weather_act, weather_band_lay, weather_start_gap, weather_band_preview, weather_flash_cell } from './weather.mjs';
 import { weather_band_covers } from '../state/weather.mjs';
-import { GAP_IN, GAP_BEHIND, GAP_NONE } from '../data/weather.mjs';
-import { dice_stream_new, dice_stream_next, dice_stream_below, dice_stream_share } from './dice.mjs';
+import { GAP_IN, GAP_BEHIND, GAP_NONE, BANK_SHARE } from '../data/weather.mjs';
+import { dice_stream_new, dice_stream_next, dice_stream_below, dice_stream_share, dice_draw_isi } from './dice.mjs';
 import { day_spend } from './day.mjs';
 import { weather_covers } from '../state/weather.mjs';
 import { weather_band_set, weather_bank_set } from '../state/weather.mjs';
@@ -47,14 +47,19 @@ test('set-out: the band three columns upwind of the anchor, the first expedition
 test('set-out: the bank comes from the expedition stream in the reference order, and the anchor wins over the first start', () => {
   const g = game_new();
   g.weather.anchor = 3 * 16 + 2;
-  weather_set_out(g, 7, 99);
+  weather_set_out(g, 1, 99);
   assert.equal(g.weather.band_dir, -1);    // the anchor's column 2
-  assert.equal(g.weather.bank_on, 1);      // seed 7, expedition 1: the first draw 0.4425 is under 0.45 (the recorded draws above)
-  assert.equal(g.weather.values[1], 2.5);
-  assert.equal(g.weather.values[2], 12.5);
-  assert.equal(g.weather.values[3], (0.3568523288704455 - 0.5) * 0.16);
-  assert.equal(g.weather.values[4], (0.08095014747232199 - 0.5) * 0.16);
-  assert.equal(g.weather.bank_at, 25);
+  assert.equal(g.weather.bank_on, 1);      // seed 1, expedition 1: the first draw is under BANK_SHARE
+  const st = dice_stream_new(dice_draw_isi(1, 'exp', 1));   // the same stream, read in the reference's order
+  assert.ok(dice_stream_share(st) < BANK_SHARE);
+  assert.equal(g.weather.values[1], 2.5 + dice_stream_below(st, 11));
+  assert.equal(g.weather.values[2], 3.5 + dice_stream_below(st, 13));
+  assert.equal(g.weather.values[3], (dice_stream_share(st) - 0.5) * 0.16);
+  assert.equal(g.weather.values[4], (dice_stream_share(st) - 0.5) * 0.16);
+  assert.equal(g.weather.bank_at, 14 + dice_stream_below(st, 16));
+  const none = game_new();                 // seed 7, expedition 1: the first draw 0.4425 is over BANK_SHARE: no bank
+  weather_set_out(none, 7, 99);
+  assert.equal(none.weather.bank_on, 0);
 });
 
 test('one action: a crawl while the band covers the Probe, the trip flag, the clock', () => {
@@ -108,7 +113,7 @@ test('each beat of the band tells the map the cell it flashes on, the one weathe
   assert.ok(told > 0);
 });
 
-test('a storm comes on one expedition in two, the first always', () => {
+test('a storm comes on about one expedition in six, the first always', () => {
   let storms = 0;
   for (let exp_n = 1; exp_n <= 40; exp_n++) {
     const g = game_new();
@@ -117,7 +122,7 @@ test('a storm comes on one expedition in two, the first always', () => {
     storms += g.weather.band_on;
     if (exp_n === 1) assert.equal(g.weather.band_on, 1);
   }
-  assert.ok(storms >= 15 && storms <= 25, 'storms in 40 expeditions: ' + storms);
+  assert.ok(storms >= 3 && storms <= 12, 'storms in 40 expeditions: ' + storms);
   const quiet = game_new();
   quiet.exp_n = 2;
   weather_set_out(quiet, 2, 5 * 16 + 5);       // seed 2, expedition 2: the draw is for no storm
@@ -166,16 +171,16 @@ test('the start map says how far the storm is from the cell: the reference storm
   const g = game_new();
   g.exp_n = 1;
   const first = 12 * 16 + 4;               // the reference's first place on seed 1: column 4, so the band comes from the east, west edge at 10
-  assert.equal(weather_start_gap(g, 1, first, first), 167);    // 10 - 5 = 5 columns to go at 0.03 a light
-  assert.equal(weather_start_gap(g, 1, first, first + 1), 134);
-  assert.equal(weather_start_gap(g, 1, first, 12 * 16 + 10), GAP_IN);
-  assert.equal(weather_start_gap(g, 1, first, 12 * 16 + 13), GAP_BEHIND);
+  assert.equal(weather_start_gap(g, 14, first, first), 167);    // 10 - 5 = 5 columns to go at 0.03 a light
+  assert.equal(weather_start_gap(g, 14, first, first + 1), 134);
+  assert.equal(weather_start_gap(g, 14, first, 12 * 16 + 10), GAP_IN);
+  assert.equal(weather_start_gap(g, 14, first, 12 * 16 + 13), GAP_BEHIND);
   g.exp_n = 2;                             // from the second expedition the band stands two columns nearer
-  assert.equal(weather_start_gap(g, 1, first, first), 100);
+  assert.equal(weather_start_gap(g, 14, first, first), 100);
   g.weather.anchor = 5 * 16 + 10;          // an anchor wins over the first place: column 10, the band comes from the west over columns 4 to 6
-  assert.equal(weather_start_gap(g, 1, first, 5 * 16 + 5), GAP_IN);
-  assert.equal(weather_start_gap(g, 1, first, 5 * 16 + 3), GAP_BEHIND);
-  assert.equal(weather_start_gap(g, 1, first, 5 * 16 + 10), 100);
+  assert.equal(weather_start_gap(g, 14, first, 5 * 16 + 5), GAP_IN);
+  assert.equal(weather_start_gap(g, 14, first, 5 * 16 + 3), GAP_BEHIND);
+  assert.equal(weather_start_gap(g, 14, first, 5 * 16 + 10), 100);
 });
 
 test('the start map\'s picture lies where its words say: the preview band covers the GAP_IN columns, on any expedition', () => {
@@ -184,17 +189,17 @@ test('the start map\'s picture lies where its words say: the preview band covers
   const band = { on: 0, west: 0, dir: 0, heading: 9 };
   for (const exp_n of [1, 2, 3]) {
     g.exp_n = exp_n;
-    weather_band_preview(g, 1, first, band);
+    weather_band_preview(g, 14, first, band);
     assert.equal(band.on, 1);
     assert.equal(band.heading, 0);
     for (let col = 0; col < 16; col++) {
-      const under = weather_start_gap(g, 1, first, 12 * 16 + col) === GAP_IN;
+      const under = weather_start_gap(g, 14, first, 12 * 16 + col) === GAP_IN;
       assert.equal(weather_band_covers(band.on, band.west, col), under, 'expedition ' + exp_n + ' column ' + col);
     }
   }
   g.exp_n = 2;
   g.weather.anchor = 5 * 16 + 10;
-  weather_band_preview(g, 1, first, band);
+  weather_band_preview(g, 14, first, band);
   weather_band_lay(g, g.weather.anchor);   // what set-out lays from the same anchor
   assert.equal(band.west, g.weather.values[0]);
   assert.equal(band.dir, g.weather.band_dir);

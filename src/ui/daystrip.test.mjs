@@ -1,10 +1,10 @@
-// The top bar's day strip and the wild one's name tag when there is none to show. The strip moves a pixel for each 3 light spent, swaps the
-// picture its remainder asks for, writes the world turn only when the day changes, and does nothing when nothing changed.
+// The top bar's day strip and the wild one's name tag when there is none to show. The strip moves a pixel for each 9 light spent, swaps the
+// picture its remainder (in thirds of a pixel) asks for, writes the world turn only when the day changes, and else does nothing.
 // Run: node --test src/ui/daystrip.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SCREEN_H } from '../data/walk.mjs';
-import { STRIP_LIGHT_PER_PX } from '../data/day.mjs';
+import { STRIP_LIGHT_PER_PX, STRIP_LIGHT_PER_VARIANT } from '../data/day.mjs';
 import { status_new } from '../rules/status.mjs';
 import { daystrip_show } from './daystrip.mjs';
 import { nametag_show } from './nametag.mjs';
@@ -31,9 +31,9 @@ test('the strip moves a pixel for each STRIP_LIGHT_PER_PX light spent', () => {
   assert.equal(before[0].args[1] - after[0].args[1], 10);
 });
 
-test('the light left over inside a pixel picks the strip baked for it', () => {
+test('the light left over inside a pixel (a third of it) picks the strip baked for it', () => {
   calls_of(at(0, 0, 0));
-  const swaps = calls_of(at(1, 0, 0)).filter((call) => call.name === 'image_set_src');
+  const swaps = calls_of(at(STRIP_LIGHT_PER_VARIANT, 0, 0)).filter((call) => call.name === 'image_set_src');
   assert.equal(swaps.length, 1);
 });
 

@@ -48,7 +48,7 @@ export function likesLine(st, m, Sg, now) {
   const words = F.likesOf(st, m, now).map((like) => (F.CARD_WORD[like.word] ?? like.word) + (like.has ? Sg.card.tick : ""));
   return fill(Sg.card.likes, { list: words.join(" \u00b7 ") });
 }
-// The room menu names her marking and her eyes (editorial 12-24): "plain coat · amber eyes", always both.
+// The card under her name, in the room and in the all-mibis list, names her marking and her eyes (editorial 12-24): "plain coat · amber eyes", always both.
 const MENU_TRAITS = ["markings", "iris"];
 export function looksLine(st, m, Sg) {
   const sp = S.speciesOf(m), fr = frameOf(sp), kin = living(st).filter((x) => S.speciesOf(x) === sp);

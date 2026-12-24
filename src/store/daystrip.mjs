@@ -2,16 +2,16 @@
 // 32-bit pictures (blue, green, red, alpha a byte each, the order LVGL's ARGB8888 reads them in). The bytes come in from the caller. A bad
 // file comes back as a code (store/pack.mjs), not a throw.
 import {
-  DAY_PART_N, STRIP_LIGHT_PER_PX, DAYSTRIP_ENTRY_FRAME, DAYSTRIP_ENTRY_OVERLAY, DAYSTRIP_ENTRY_STRIP,
+  DAY_PART_N, STRIP_VARIANTS, DAYSTRIP_ENTRY_FRAME, DAYSTRIP_ENTRY_OVERLAY, DAYSTRIP_ENTRY_STRIP,
 } from '../data/day.mjs';
 import { PACK_DAYSTRIP } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
 import { piece_bgra } from './piece.mjs';
 
-const STRIP_N = DAY_PART_N * STRIP_LIGHT_PER_PX;
+const STRIP_N = DAY_PART_N * STRIP_VARIANTS;
 
 // bytes: the file. Returns { err, frame, overlay, strips }: each { width, height, bgra }; strips has one for each part of day and light of
-// its pixel (part * 3 + light spent mod 3).
+// a third of its pixel (part * 3 + the third).
 export function daystrip_load(bytes) {
   const out = { err: PACK_OK, frame: null, overlay: null, strips: [] };
   const pack = pack_new();
