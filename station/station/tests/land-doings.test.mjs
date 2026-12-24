@@ -15,8 +15,10 @@ import { makeCassette } from "../../species/framework/cassette.mjs";
 import { podsBuild } from "../src/views/pods-props.mjs";
 import { diaryRows, wrap, diaryWindow, diaryMaxFirst } from "../src/views/diary-lines.mjs";
 import { landPicture } from "../src/land-picture.mjs";
-import { setLandPatch, setLandCreatures, landPatch } from "../src/land-files.mjs";
-import { LAND_PATCHES } from "../src/land.mjs";
+import { setLandPatch, setLandCreatures, landPatch, landCreatureArt, landCreatures } from "../src/land-files.mjs";
+import { landMibis } from "../src/views/yourland-props.mjs";
+import { SP_LOIKA } from "../../../src/data/species.mjs";
+import { LAND_PATCHES, dryNear } from "../src/land.mjs";
 import { landIntent, followTick, asleepOnLand } from "../src/intents/land.mjs";
 import { carryPlan, cuesOf } from "../src/carry.mjs";
 import { decodePNG } from "../../ui/png.mjs";
@@ -34,7 +36,7 @@ const words = { watchHabits: habitat.strings.watchHabits, hatch: hatchcard.strin
 const settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 3 };
 const walk = walkart_load(new Uint8Array(readFileSync(path.join(root, "baked/pack/walk.pack"))));
 const wild = creatureart_load(new Uint8Array(readFileSync(path.join(root, "baked/pack/creature.pack"))), walk.art.palette);
-setLandCreatures({ palette: walk.art.palette, frames: wild.art.frames, rows: wild.art.rows });
+setLandCreatures(landCreatureArt(walk.art.palette, wild.art));
 for (const id of LAND_PATCHES) {
   const png = decodePNG(readFileSync(path.join(ui, `assets/land/land-${id}.png`)));
   const data = JSON.parse(readFileSync(path.join(ui, `assets/land/land-${id}.json`), "utf8"));
@@ -175,4 +177,59 @@ test("the whole view's foot names the ringed mibi: where she stands by day, asle
   const foot = (time) => podsBuild({ st, ui: host.pods, settings, focus: null, now: host.clock.at, time, restRules: rules.rest, diaryWords: words }, spec).line.subject;
   host.clock.hour = 12; assert.match(foot(12 * 3600), new RegExp(`^${name} · (?!asleep)\\S`));
   assert.equal(foot(night), `${name} · asleep`);
+});
+
+test("the whole view draws a sleeper curled, her kind's curled frame, and awake as she stands (land-asleep-wide-1)", () => {
+  const st = landWorld(1), zone = spec.regions.page.land, her = S.tuckedAway(st)[0], art = landCreatures();
+  const [day] = landMibis(st, zone), [night] = landMibis(st, zone, { [String(her.id)]: true });
+  assert.ok(art.curlAt[SP_LOIKA] >= wild.art.frames.length, "the curled frames follow the standing ones");
+  assert.ok(day.frame < wild.art.frames.length, "awake she is a standing frame");
+  assert.equal(night.frame, art.curlAt[SP_LOIKA], "asleep she is the curled frame");
+  assert.ok(art.frames[night.frame].some((number) => number), "the curled frame has a picture");
+  assert.deepEqual([night.x, night.y, night.flip], [day.x, day.y, day.flip], "dry ground: her feet line as it was");
+});
+
+test("asleep on shallow water in the whole view she lies on the nearest dry tile, as the close view lays her (land-asleep-wide-1)", () => {
+  const st = landWorld(1), zone = spec.regions.page.land, her = S.tuckedAway(st)[0], asleep = { [String(her.id)]: true };
+  const home = landMibis(st, zone)[0].patch, patch = landPatch(home);
+  // her likes (reeds, shallows, shore, grass) all shallow water: she stands in it by day
+  const wet = patch.classes.map((row) => row.replace(/[ehg]/g, "s"));
+  setLandPatch(home, { ...patch, classes: wet });
+  try {
+    const [wake] = landMibis(st, zone), [night] = landMibis(st, zone, asleep);
+    assert.equal(wake.where, "s", "awake she stands in the water");
+    assert.notEqual(night.where, "s", "asleep she is on dry ground");
+    assert.notEqual(night.tile, wake.tile, "on another tile");
+    assert.ok(Math.hypot(night.x - wake.x, night.y - wake.y) <= patch.tile * 12, "the nearest dry one");
+    const at = wake.tile.split(",").map(Number), here = { ...patch, classes: wet };
+    const other = dryNear(here, "S01", at, new Set([night.tile]));
+    assert.ok(other.join() !== night.tile && wet[other[1]][other[0]] !== "s", "somebody lies there: the next dry one");
+  } finally { setLandPatch(home, patch); }
+});
+
+test("on dry ground a tight dark shadow lies under her body's middle, mirrored with her; wading none (land-feet-shadow-1)", () => {
+  const zone = spec.regions.page.land, tag = zone.close, W = 40, H = 40, rgba = new Uint8Array(W * H * 4);
+  // wings across the top, a body (columns 22 to 33) below: her ink box is [0, 12, 40, 28], the lowest third holds the body only
+  for (let y = 12; y < H; y++) for (let x = 0; x < W; x++) if (y < 20 || (x >= 22 && x < 34)) rgba.set([90, 120, 80, 255], (y * W + x) * 4);
+  const white = new Uint8Array(1024 * 512 * 4).fill(255);
+  const hands = { placeOf: () => ({ w: 1024, h: 512, rgba: white }), pixelsOf: () => ({ w: W, h: H, rgba: () => rgba }) };
+  const draw = (flip, wade) => landPicture({
+    size: zone.rect.slice(2), at: zone.at, ground: zone.ground, place: "g", ripple: { ...tag.ripple, alpha: 0 }, shadow: tag.shadow,
+    figures: [{ id: "t", box: [0, 12, 40, 28], x: 500, y: zone.at[1] + 300, height: 28, flip, wade }],
+  }, null, null, hands).rgba();
+  const at = (px, x) => px[((zone.at[1] + 300) * zone.rect[2] + x) * 4];
+  const stand = draw(false, false), wade = draw(false, true), mirrored = draw(true, false);
+  assert.ok(at(stand, 508) < at(wade, 508) - 40, "dark under the middle of her body (column 28 of the box)");
+  assert.equal(at(stand, 498), at(wade, 498), "nothing of it under the wing side");
+  assert.ok(at(mirrored, 492) < at(wade, 492) - 40, "mirrored with her");
+  assert.equal(at(stand, 508 + 12), at(wade, 508 + 12), "its rim is soft and ends");
+});
+
+test("a sleeper is given a dry tile with no water straight north of it when one is as near (land-feet-shadow-1)", () => {
+  const rows = Array.from({ length: 9 }, () => "ggggggggg").map((row, y) => (y === 4 ? "ggggsgggg" : row));
+  const patch = { classes: rows }, got = dryNear(patch, "S01", [4, 4]);
+  assert.notDeepEqual(got, [4, 5], "not the tile just south of the water");
+  assert.equal(rows[got[1] - 1][got[0]], "g", "nothing wet north of her");
+  const narrow = rows.map((row, y) => (y === 4 ? "sssssssss" : y === 3 ? "sssssssss" : row));
+  assert.equal(dryNear({ classes: narrow }, "S01", [4, 4]).join(), "4,5", "when no other is as near, the one south of the water");
 });

@@ -9,7 +9,8 @@
 // stirred; then she is one of the day's bonded and closes into her pod that night (rules/night.mjs). A step, a lost sight, a stir or a far
 // stand marks her record (AIR_BROKEN_BIT of night.sleep): no bond, the airing plays on.
 // Writes only through state/ and rules/night.mjs (game_cr_wet, night_scene_*, shelter_step_out and what habit.mjs writes).
-import { HAB_NONE, HAB_AIR, BEATS, GAZE_NEAR, AIR_BROKEN_BIT } from '../data/habit.mjs';
+import { HAB_NONE, HAB_AIR, BEATS, GAZE_NEAR } from '../data/habit.mjs';
+import { AIR_BROKEN_BIT } from '../data/creature-tuliko.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { game_here } from '../state/game.mjs';
 import { night_scene_named, night_scene_mark, night_scene_bond } from './night.mjs';

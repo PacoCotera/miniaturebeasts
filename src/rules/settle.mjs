@@ -24,7 +24,7 @@ import { cheb } from './cheb.mjs';
 import { moment_taken } from './moment.mjs';
 import { moment_acts_of } from '../state/moment.mjs';
 import { hole_nearest } from './dive.mjs';
-import { round_burrow_near } from './round.mjs';
+import { round_burrow_near, round_grass_is_tall, sway_to_come } from './round.mjs';
 
 // The stone asked about: its place in the place's list, its number and 1 in a cave (state/pieces.mjs stone_warm).
 const SETTLE_BURROW_NEAR = 1;   // a Tuikis settles within this many tiles of her own burrow
@@ -67,6 +67,10 @@ function settle_count(game, level, i, world) {
   const place = game_here(game);
   const code = SP_SETTLE[place.cr_sp[i]];
   if (code === SETTLE_NONE || gaze_to_come(game, i) === 1) return 0;
+  if (sway_to_come(game, i, round_grass_is_tall(level, place.cr_id[i])) === 1) {
+    game_cr_calm(game, i, 0);   // a count kept before it was midday would hold her still where she is
+    return 0;
+  }
   if (settle_can(code, can_burrow(game, level, i, code), world.fog) === 0) {
     game_cr_calm(game, i, 0);   // a count kept from her burrow would hold her still where the rain sent her
     return 0;

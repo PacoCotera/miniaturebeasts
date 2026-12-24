@@ -12,8 +12,8 @@ import {
   HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, DEW_BIT, BOUNCE_BIT, BEATS, SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE,
   TELL_WARY_PLUS, TELL_WARY_AT, TELL_DRIVE_PLUS, TELL_DRIVE_UNDER, TELL_RANGE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE,
   WANT_COAT, WANT_FACE, WANT_PLACE, WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, habit_kind, GLOW_DAY_BIT, ROW_SUN,
-  ROW_GAZE, HAB_SUN, HAB_GAZE, GAZE_DAY_BIT, GAZE_BROKEN_BIT, GAZE_NEAR, DIG_DAY_BIT, HAB_DIG, GLOW_IDLE, GLOW_DUSK, GLOW_NAMED, GLOW_DONE,
-  DIG_PART, DIG_DONE,
+  ROW_GAZE, ROW_SWAY, HAB_SUN, HAB_GAZE, GAZE_DAY_BIT, GAZE_BROKEN_BIT, GAZE_NEAR, DIG_DAY_BIT, HAB_DIG, GLOW_IDLE, GLOW_DUSK,
+  GLOW_NAMED, GLOW_DONE, DIG_PART, DIG_DONE,
 } from '../data/habit.mjs';
 import {
   SLOT_BED, SLOT_WATER, SLOT_N, NO_SITE, TILE_KEY, ST_IDLE, ST_FLEE, ST_ALERT, ST_APPROACH, ST_WATCH, MOMENT_ACT_EAT, RT_MIDDAY, RT_DUSK,
@@ -41,6 +41,7 @@ import { gaze_to_come } from './night.mjs';
 import { ease_in_fog } from './ease.mjs';
 import { stand_loika_out } from './stand.mjs';
 import { sites_rupar_sun_own } from './sites-rupar.mjs';
+import { bank_open } from './dig.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { seen_line_lift } from './seen.mjs';
@@ -207,6 +208,7 @@ function habit_turn(game, lv, i, beat) {
   const pl = game_here(game);
   // the last beat of her dew: she is up and gone
   if (pl.cr_sp[i] === SP_PEPLOS && pl.cr_hab[i] === HAB_DEW && beat === BEATS - 1) flutter_off(game, lv, i);
+  bank_open(game, lv, i, beat);   // her third dig opens the way (rules/dig.mjs)
   // an Untuva's beats move her (rules/creatures.mjs); a Tuikis and a Rupar stay, a Peplos's turn nothing else
   if (habit_kind(pl.cr_sp[i]) === 1) return;
   if (pl.cr_hab[i] === HAB_SLEEP && beat === SLEEP_TURN_BEAT) game_cr_face(game, i, -pl.cr_face[i]);
@@ -225,15 +227,16 @@ function peplos_air_lost(game, pl, i) {
   if (weather_rain(game.weather, game.cell % MAP_W)) return 1;
   return pl.cr_hab[i] === HAB_BOUNCE && ease_in_fog() === 1 ? 1 : 0;
 }
-
-// Is the habit that plays lost: she is gone, her ease is 2 or more, (the calm habit) the one she is calming is startled or gone, or the air
-// turns (a Peplos's dew: rain; a Rupar's slats and a Wickle's gaze: rain or fog; a Tuliko's airing is lost by air.mjs).
+const habit_air_lost = (game, lv, row) => (row === ROW_SWAY ? Number(weather_rain(game.weather, game.cell % MAP_W))
+  : 1 - habit_air_clear(game, lv));
+// Is the habit that plays lost: she is gone, her ease is 2 or more, (calm) the one she calms is startled or gone, or the air turns
+// (a Peplos's dew, a Wickle's sway: rain; a Rupar's slats, a Wickle's gaze: rain or fog; a Tuliko's airing is lost by air.mjs).
 export function habit_is_lost(game, lv, i) {
   const pl = game_here(game);
   if (pl.cr_gone[i] !== 0 || habit_ease(game, i) >= 2) return 1;
   if (pl.cr_sp[i] === SP_PEPLOS && peplos_air_lost(game, pl, i) === 1) return 1;
   const row = habit_row(pl.cr_sp[i], pl.cr_hab[i]);
-  if (row === ROW_SUN || row === ROW_GAZE) return habit_air_clear(game, lv) === 1 ? 0 : 1;
+  if (row === ROW_SUN || row === ROW_GAZE || row === ROW_SWAY) return habit_air_lost(game, lv, row);
   return pl.cr_hab[i] === HAB_CALM && habit_kind(pl.cr_sp[i]) === 0 ? calm_lost(game, i) : 0;
 }
 
@@ -460,7 +463,7 @@ export function sun_due(game, level, i, rt, world) {
 // does not step from the tell to the last beat, and she is not stirred; then she is one of the day's bonded and closes into her pod
 // that night (rules/night.mjs). A step, a lost sight, a stir or a far stand marks her record (GAZE_BROKEN_BIT): no bond, the gaze plays on.
 
-// Is her gaze due: her gaze is still to come (settle.mjs gaze_to_come), she is idle and at her edge, and no other scene of the place plays.
+// Is her gaze due: her gaze is still to come (night.mjs gaze_to_come), she is idle and at her edge, and no other scene of the place plays.
 function gaze_due(game, i, rt) {
   const place = game_here(game);
   if (rt !== RT_DUSK || place.cr_st[i] !== ST_IDLE) return 0;

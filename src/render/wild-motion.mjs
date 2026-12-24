@@ -16,8 +16,9 @@ import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code, LEAN_AZKON, LEAN_TULIKO } f
 import { game_here } from '../state/game.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
 import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
+import { wickle_pose } from './wickle-pose.mjs';
 import { tdig_eat, tdig_eat_pose } from './tuikis-dig.mjs';
-import { scene_pose } from './scene-pose.mjs';
+import { air_pose } from './scene-pose.mjs';
 import { HAB_NONE, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, BEATS, ROW_SUN, habit_row } from '../data/habit.mjs';
 import { SUN_SLAT } from '../data/sun.mjs';
 import {
@@ -409,8 +410,9 @@ export function wickle_in_grass(lv, pl, i, pose) {
 }
 
 // How many px lower the Wickle i is drawn where she is drawn (the tile of pose.x, pose.y): in tall grass (the ground, or a tall grass prop
-// of the place's `lv`) WICKLE_GRASS_DROP while she moves (pose.step: she rocks on her picture's walk); 0 while she keeps still there (the
-// grass clump stands in front of her, render/pieces.mjs) or sleeps curled (pose.asleep). 0 for any other kind, and out of the grass.
+// of the place's `lv`) WICKLE_GRASS_DROP while she moves (pose.step: she rocks on her picture's walk); 0 while she keeps still there,
+// swaying too (the grass clump stands in front of her, render/pieces.mjs) or sleeps curled (pose.asleep).
+// 0 for any other kind, and out of the grass.
 export function wickle_drop(lv, pl, i, pose) {
   return wickle_in_grass(lv, pl, i, pose) * (pose.asleep !== 1 && pose.step >= 0 ? WICKLE_GRASS_DROP : 0);
 }
@@ -457,7 +459,7 @@ function bounce_acts(pose, pl, i) {
 // The pose of a kind whose habit is its own (an Untuva's, a Rupar's in the sun, a Wickle's gaze, a Tuliko's airing): 1 when it is drawn.
 function own_pose(pose, game, i, now) {
   const own = untuva_pose(pose, game_here(game).cr_sp[i], now) === 1 || slat_pose(pose, game, i) === 1;
-  return own || scene_pose(pose, game, i, now) === 1 ? 1 : 0;
+  return own || wickle_pose(pose, game, i) === 1 || air_pose(pose, game, i, now) === 1 ? 1 : 0;
 }
 
 // She drinks in her own frames, but not while she flutters off at the last beat of her dew.

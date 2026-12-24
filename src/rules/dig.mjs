@@ -3,18 +3,20 @@
 // ground of meadow, pond edge, wood and rock field; in a cave, on a tile that holds a set piece, a slab, a pod or a hole already, and
 // on a step or a stair she runs as any kind does. A place holds DUG_PLACE_HOLES of her holes at most and the list DUG_HOLES_MAX: past
 // that she runs.
-// A Rupar's way up a bank (open_way, dig_start, dig_act): at her own bank in the afternoon she digs three times, each one action of hers,
-// and at the third the way is open whole through the step face (the list of what a Rupar left, and the place's walk fields dropped so
-// paths use it). A flight or his fruit before the third leaves nothing dug; she may try again. A site already dug is not dug again.
-// Writes only through state/ (dug_add, game_emit, game_cr_state, game_cr_go).
-import { DUG_HOLE, DUG_WAY, DUG_DONE, DUG_PLACE_HOLES, DUG_BEATS, DUG_WAIT, ST_DIG } from '../data/dug.mjs';
+// A Rupar's way up a bank (open_way, bank_due, bank_open): her habit of digging up a bank (data/habit.mjs HAB_BANK, played by
+// rules/habit.mjs): at her own bank in the afternoon her three digs are the first three beats, each one action of hers, and at the third
+// the way is open whole through the step face (the list of what a Rupar left, and the place's walk fields dropped so paths use it); the
+// fourth beat is her step up. A flight before the third leaves nothing dug; she may try again. A site already dug is not dug again.
+// Writes only through state/ (dug_add, game_emit, game_cr_go).
+import { DUG_HOLE, DUG_WAY, DUG_DONE, DUG_PLACE_HOLES, DUG_WAIT } from '../data/dug.mjs';
+import { HAB_NONE, ROW_BANK, BANK_WAY_BEAT, habit_row } from '../data/habit.mjs';
 import { FACE_ROWS } from '../data/round.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { EV_DUG } from '../data/codes.mjs';
 import { SP_FLAGS, SPF_DIGS } from '../data/species.mjs';
 import { game_here, game_emit } from '../state/game.mjs';
 import { dug_add, dug_at, dug_count, dug_ways_put } from '../state/dug.mjs';
-import { game_cr_state, game_cr_go } from '../state/creature-turn.mjs';
+import { game_cr_go } from '../state/creature-turn.mjs';
 import { sites_rupar_bank } from './sites-rupar.mjs';
 import { stand_ground, stand_on, STAND_PIECE, STAND_SET, STAND_SLAB, STAND_LEFT, STAND_POD } from './stand.mjs';
 
@@ -52,45 +54,59 @@ export function open_way(game, level, left, lip) {
 }
 
 const SITE = { x: [0], y: [0] };
+const OTHER = { x: [0], y: [0] };
 
-// Rupar i's own bank site, `SITE` { x: left, y: lip }, when she stands at its foot, within one tile: 1, else 0.
-function at_bank_foot(game, level, i) {
+// Rupar i's own bank site, `site` { x: left, y: lip }, when she stands at its foot, within one tile: 1, else 0.
+function at_bank_foot(game, level, i, site) {
   const place = game_here(game);
-  if (sites_rupar_bank(level, place.cr_id[i], SITE) === 0) return 0;
-  const foot = SITE.y[0] + FACE_ROWS + 1;
-  return place.cr_x[i] >= SITE.x[0] - 1 && place.cr_x[i] <= SITE.x[0] + 2 && Math.abs(place.cr_y[i] - foot) <= 1 ? 1 : 0;
+  if (sites_rupar_bank(level, place.cr_id[i], site) === 0) return 0;
+  const foot = site.y[0] + FACE_ROWS + 1;
+  return place.cr_x[i] >= site.x[0] - 1 && place.cr_x[i] <= site.x[0] + 2 && Math.abs(place.cr_y[i] - foot) <= 1 ? 1 : 0;
 }
 
-// Does some creature of the place dig now: one digs at a time, the others wait.
-function digging_here(game) {
+// Does some other creature of the place play a habit now: one scene at a time (the rule of habit_free in rules/habit.mjs, which asks it of
+// every start; this file is read by that one), so the digger waits, her day unused.
+function scene_on(game, i) {
   const place = game_here(game);
-  for (let k = 0; k < place.cr_n; k++) if (place.cr_st[k] === ST_DIG) return 1;
+  for (let k = 0; k < place.cr_n; k++) if (k !== i && place.cr_hab[k] !== HAB_NONE) return 1;
   return 0;
 }
 
-// Does Rupar i begin to dig: her kind digs, it is the afternoon and not raining, she is idle at the foot of her own bank, a moment after
-// she came (DUG_WAIT), nobody else in the place is digging, and that site is not dug. Returns 1 when she bends to the first dig, which
-// is her action for that turn.
-export function dig_start(game, level, i, afternoon, raining) {
+// Does a named Rupar with a lower id stand idle at the foot of the same bank as `SITE`: she digs it, and the next one at the foot digs
+// only when she is away from it.
+function lower_at_foot(game, level, i) {
   const place = game_here(game);
-  if (afternoon === 0 || raining === 1 || digs(game, i) === 0 || place.cr_st[i] !== IDLE || game.acts % DUG_WAIT !== 0) return 0;
-  if (digging_here(game) === 1) return 0;
-  if (at_bank_foot(game, level, i) === 0) return 0;
-  if (dug_at(game.dug, DUG_WAY, game.cell, SITE.x[0], SITE.y[0]) >= 0) return 0;
-  if (dug_at(game.dug, DUG_DONE, game.cell, SITE.x[0], SITE.y[0]) >= 0) return 0;
-  game_cr_state(game, i, ST_DIG, DUG_BEATS);
+  for (let k = 0; k < place.cr_n; k++) {
+    if (k === i || digs(game, k) === 0 || place.cr_st[k] !== IDLE || place.cr_id[k] > place.cr_id[i]) continue;
+    if (game.night.named[place.cr_id[k]] === 0) continue;
+    if (at_bank_foot(game, level, k, OTHER) === 1 && OTHER.x[0] === SITE.x[0] && OTHER.y[0] === SITE.y[0]) return 1;
+  }
+  return 0;
+}
+
+// Is Rupar i in a way to begin her bank habit (`afternoon` the part of day, `raining` the weather): her kind digs, it is the afternoon
+// and not raining, she is named and idle a moment after she came (DUG_WAIT), and no other scene of the place is on.
+function bank_ready(game, i, afternoon, raining) {
+  const place = game_here(game);
+  if (afternoon === 0 || raining === 1 || digs(game, i) === 0 || place.cr_st[i] !== IDLE || place.cr_hab[i] !== HAB_NONE) return 0;
+  return game.acts % DUG_WAIT !== 0 || game.night.named[place.cr_id[i]] === 0 || scene_on(game, i) === 1 ? 0 : 1;
+}
+
+// Is Rupar i's habit of digging up a bank due now: she is ready (bank_ready), at the foot of her own bank, no named Rupar with a lower
+// id waits at the same foot, and that site is not dug today. Leaves her bank in SITE.
+export function bank_due(game, level, i, afternoon, raining) {
+  if (bank_ready(game, i, afternoon, raining) === 0 || at_bank_foot(game, level, i, SITE) === 0) return 0;
+  if (lower_at_foot(game, level, i) === 1) return 0;
+  const open = dug_at(game.dug, DUG_WAY, game.cell, SITE.x[0], SITE.y[0]) >= 0;
+  if (open || dug_at(game.dug, DUG_DONE, game.cell, SITE.x[0], SITE.y[0]) >= 0) return 0;
+  level.bank_x = SITE.x[0];   // the page shows the ramp grow here (render/dig.mjs)
+  level.bank_y = SITE.y[0];
   return 1;
 }
 
-// One action of a digging Rupar: the next dig (cr_t counts what is left, and shows which soil), the third opens the way, and the action
-// after it she stands up and goes up it. His fruit on the ground ends it at once: nothing is dug.
-export function dig_act(game, level, i) {
+// A beat of her habit: the third opens the way, if she still stands at the foot of her bank.
+export function bank_open(game, level, i, beat) {
   const place = game_here(game);
-  const left = place.cr_t[i] - 1;
-  if (left > 0 && place.fruit.count === 0) {
-    game_cr_state(game, i, ST_DIG, left);
-    if (left === 1 && at_bank_foot(game, level, i) === 1) open_way(game, level, SITE.x[0], SITE.y[0]);
-    return;
-  }
-  game_cr_state(game, i, IDLE, 0);
+  if (habit_row(place.cr_sp[i], place.cr_hab[i]) !== ROW_BANK || beat !== BANK_WAY_BEAT) return;
+  if (at_bank_foot(game, level, i, SITE) === 1) open_way(game, level, SITE.x[0], SITE.y[0]);
 }

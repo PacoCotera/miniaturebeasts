@@ -19,7 +19,7 @@ import {
   EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_SAY_STIRRED, EASE_SAY_SETTLED, EASE_PRI, EASE_PRI_GONE,
 } from '../data/ease.mjs';
 import { MSG_EASE_SAY, MSG_ROUND_EAT } from '../data/codes.mjs';
-import { HAB_NONE, glow_ready } from '../data/habit.mjs';
+import { HAB_NONE, HAB_BANK, glow_ready } from '../data/habit.mjs';
 import {
   SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS, SP_PEPLOS, SP_AZKON,
   SP_UNTUVA, SP_WICKLE, SP_TULIKO,
@@ -34,15 +34,17 @@ import { sites_field } from './sites.mjs';
 import { stand_haunt_free } from './stand.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan } from './cr-step.mjs';
-import { habit_tick, habit_asleep, sun_spot_taken } from './habit.mjs';
+import { habit_tick, habit_asleep, sun_spot_taken, habit_start } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part } from './ease.mjs';
-import { notice_world_new, notice_world, notice_tick, notice_heard, notice_dew, notice_sun, notice_scene } from './notice.mjs';
+import {
+  notice_world_new, notice_world, notice_tick, notice_heard, notice_dew, notice_sun, notice_wickle, notice_air,
+} from './notice.mjs';
 import { hide_tick } from './dive.mjs';
 import { stir_step } from './stir.mjs';
 import { beat_try, beat_ask_new } from './beat.mjs';
 import { calm_world } from './calm.mjs';
 import { seek_start } from './seek.mjs';
-import { dig_start } from './dig.mjs';
+import { bank_due } from './dig.mjs';
 import {
   round_open, round_bush, round_set_out, round_beside, round_stand, round_mark, round_places_open, round_places_stand,
   round_place_of, round_azkon_stop,
@@ -154,8 +156,7 @@ function path_next(game, lv, i, field) {
   return best;
 }
 
-// The tiles that shut the way round: every creature, and the explorer, except her own tile and the target (`target` as y * TILE_KEY + x),
-// into the place's shut map. Returns how many tiles are shut.
+// Fills the place's shut map for the way round: every creature, him and the partner, not her own tile or the target. Returns the count.
 function shut_fill(game, lv, i, target) {
   const pl = game_here(game);
   const width = lv.grid.width;
@@ -163,6 +164,7 @@ function shut_fill(game, lv, i, target) {
   shut.fill(0);
   for (let j = 0; j < pl.cr_n; j++) shut[pl.cr_y[j] * width + pl.cr_x[j]] = 1;
   shut[game.y * width + game.x] = 1;
+  if (game.partner >= 0 && pl.pt_x >= 0) shut[pl.pt_y * width + pl.pt_x] = 1;
   shut[pl.cr_y[i] * width + pl.cr_x[i]] = 0;
   shut[((target / TILE_KEY) | 0) * width + (target % TILE_KEY)] = 0;
   let count = 0;
@@ -321,7 +323,7 @@ function creature_trundle(game, level, i, rt) {
   return beat === TRUNDLE_NOT ? 0 : 1;
 }
 
-const HABIT_ACTION = { [SP_PEPLOS]: notice_dew, [SP_RUPAR]: notice_sun, [SP_WICKLE]: notice_scene, [SP_TULIKO]: notice_scene };
+const HABIT_ACTION = { [SP_PEPLOS]: notice_dew, [SP_RUPAR]: notice_sun, [SP_WICKLE]: notice_wickle, [SP_TULIKO]: notice_air };
 // The action of a kind whose habit is its own (an Untuva's trundle, a named Tuikis's glow, the others' in HABIT_ACTION), if she has it.
 function creature_habit(game, level, i, rt) {
   const place = game_here(game);
@@ -393,10 +395,8 @@ function creature_places(game, level, i, rt) {
   }
   const target = place.cr_go_tile[i];
   if (target < 0) return 0;
-  if (places_walk(game, level, i, target) === 0) {
-    moment_places_eat(game, level, i, rt);
-    dig_start(game, level, i, rt === RT_AFTERNOON ? 1 : 0, WORLD.raining);
-  }
+  if (bank_due(game, level, i, Number(rt === RT_AFTERNOON), WORLD.raining) === 1) habit_start(game, level, i, HAB_BANK);   // her action
+  else if (places_walk(game, level, i, target) === 0) moment_places_eat(game, level, i, rt);
   return 1;
 }
 

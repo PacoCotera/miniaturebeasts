@@ -152,7 +152,6 @@ export const ST_HUDDLE = 12;
 export const ST_SHAKE = 13;
 export const ST_CURL = 14;
 export const ST_GLOW = 15;
-// state 16, ST_DIG, a Rupar digging her way up a bank, is data/dug.mjs's (this file is read by too many to grow)
 // The reference's word of each state, by code.
 export const ST_WORDS = [
   'idle', 'alert', 'watch', 'flee', 'approach', 'hab', 'shelter', 'eat', 'dive', 'hidden', 'seek', 'full', 'huddle', 'shake', 'curl',

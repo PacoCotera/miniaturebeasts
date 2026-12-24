@@ -15,6 +15,7 @@ import { wallBuild } from "../views/wall-props.mjs";
 import * as F from "../features.mjs";
 import * as C from "../care.mjs";
 import { openCare } from "./care.mjs";
+import { watching } from "./frame.mjs";
 import { callOf } from "../call.mjs";
 
 export const newViv = () => ({ care: null, f: null, prev: null, view: "wall", page: 0, last: null, pin: null, sort: "room", filter: "all",
@@ -235,23 +236,28 @@ function wadeGone(host, id) {
   if (state.call && state.call.id === String(id)) state.call = null;
 }
 // She has finished at the feature: out of the list, and her kind's care moment if the rules offer one.
-function wadeOff(host, state, mibi) {
+function wadeOff(host, state, mibi, rest) {
   const was = state.wading.find((one) => one.id === String(mibi.id));
   if (!was) return;
   state.wading = state.wading.filter((one) => one !== was);
-  offerCare(host, state, mibi, was.kind);
+  if (!rest) offerCare(host, state, mibi, was.kind);   // none at rest, no turn marked: her next doing with him awake offers it
+}
+// She begins her behaviour at a feature: in the list, the call answered, and the first time her page's line and 1 Data.
+function wadeOn(host, state, mibi, doing, rest) {
+  const kind = doing.kind ?? "pool", idx = doing.idx | 0, id = String(mibi.id);
+  state.wading = [...state.wading.filter((one) => one.id !== id), { id, kind, idx }];
+  if (state.call && state.call.id === id) state.call = null;   // she has arrived: the call is answered
+  const seen = F.seeAtFeature(host.st, mibi, kind, idx, host.now());
+  if (seen.ok) { if (!rest) host.say(seen.msg); host.save(); }   // in the rest view her page and the Data, no message plate
 }
 export function wade(host, id, on, doing = {}) {
   if (!on && doing.gone) { wadeGone(host, id); return; }
-  if (host.ui.screen !== "vivarium") return;
+  const rest = !!host.ui.idle;   // the rest view tells the host too, for the ten minutes he is watching (frame.json idle.watchMs)
+  if (!rest && host.ui.screen !== "vivarium") return;
   const state = viv(host), mibi = S.mibiById(host.st, +id);
   if (!mibi) return;
-  if (!on) { wadeOff(host, state, mibi); return; }
-  const kind = doing.kind ?? "pool", idx = doing.idx | 0;
-  state.wading = [...state.wading.filter((one) => one.id !== String(id)), { id: String(id), kind, idx }];
-  if (state.call && state.call.id === String(id)) state.call = null;   // she has arrived: the call is answered
-  const seen = F.seeAtFeature(host.st, mibi, kind, idx, host.now());
-  if (seen.ok) { host.say(seen.msg); host.save(); }
+  if (!on) wadeOff(host, state, mibi, rest);
+  else if (!rest || watching(host.ui, host.specs.frame, host.now())) wadeOn(host, state, mibi, doing, rest);
 }
 // The face says who would come to the feature under the ring ({ t: callwho, spot, id }: id "" when none has a way), or that the one called
 // could not go ({ t: callfail }: no way open now). ✓ on the feature calls her over (call.mjs): the props carry { id, spot, seq, at }.

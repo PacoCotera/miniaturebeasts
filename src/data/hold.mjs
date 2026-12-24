@@ -71,6 +71,8 @@ export const ITEM_HABIT_WORD_UNTUVA = ['', '', 'sniff', ''];
 export const SAMPLE_WORDS_TUIKIS = { habit: 'glow', item: 'fleck', chapter: 'legs-tail' };
 // A Wickle's keepsake is the same code: her gaze's own key (her frame's 'look-up'), a tuft of her plume (her tail).
 export const SAMPLE_WORDS_WICKLE = { habit: 'look-up', item: 'tuft', chapter: 'legs-tail' };
+// A Rupar's keepsake is the same ITEM_CLAW code as a Loika's: her bank habit's own key for the Station, never the Loika's 'sleep'.
+export const SAMPLE_WORDS_RUPAR = { habit: 'bank-dig', item: 'claw', chapter: 'legs-tail' };
 // Her dig's keepsake is the ITEM_CLAW code (the field is full): a Tuikis's claw is her shed scale, the Station's own key for it her 'dig'.
 export const SAMPLE_WORDS_TUIKIS_SCALE = { habit: 'dig', item: 'scale', chapter: 'legs-tail' };
 // A Tuliko's keepsake is the claw code too (the field is full): the Station's own key for her airing and the shed scale, her coat's.

@@ -36,8 +36,9 @@ export function habit_tell_line(st) {
   const who = (st.msg_a >> 3) - 1;
   // said once, with the tell, while there is still something to learn and she is in the picture (out of it the top line leads)
   const keep = missing !== 0 && st.tell_away !== 1 ? WORD_CARD_JOIN + WORD_TELL_KEEP : '';
-  const tell = who >= 0 && st.names[who] !== 0 ? loika_name(st.names, who) + WORD_TELL_NAMED[st.msg_b] : WORD_TELL[st.msg_b];
-  return WORD_TELL_LEAD[st.msg_b] + tell + WORD_CARD_JOIN + habit_card(missing, st.msg_b) + keep;
+  const named = who >= 0 && st.names[who] !== 0;
+  const tell = named ? WORD_TELL_LEAD[st.msg_b] + loika_name(st.names, who) + WORD_TELL_NAMED[st.msg_b] : WORD_TELL[st.msg_b];
+  return tell + WORD_CARD_JOIN + habit_card(missing, st.msg_b) + keep;
 }
 
 // msg_a: the beat (the low three bits) and who it is about (her id + 1, above them), as the tell's.

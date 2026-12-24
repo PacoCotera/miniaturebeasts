@@ -36,7 +36,7 @@ static int g_stand[8][8], g_nstand, g_wade_in, g_wade_idle[2], g_wade_ankle, g_w
 static int g_lx;   /* the window's left edge (the clip): a rester walks off past it (R4b) */
 static int g_stw;   /* regions.resident.walk.startWiden (Home's home.json, Idle's frame.json idle and the Vivarium's vivarium.json): a start whose ink box meets a shown resident's ink box widened this many px each side is drawn again (up to eight draws); R4b-1b */
 static int g_trmax, g_rdiv, g_lvin, g_restmore, g_spd[3][2], g_nres;   /* vivarium.json rules.travel.max, rules.walk.raisedDiv and .levelOneIn and .speed[stage] = [px, ticks]; the residents shown (the raised cap's N) */
-#define FEAT (g_viv || g_idle)   /* residents use the built features in the room view and on Idle; only the room view tells the host */
+#define FEAT (g_viv || g_idle)   /* residents use the built features in the room view and on Idle; both tell the host */
 #define NARROW_W 530   /* the upright phone's window, lp (play/src/layout.mjs NARROW_W) */
 static void fb_remap_all(void);   /* (below the residents' types) */
 static void walk_load(void) {
@@ -1011,12 +1011,22 @@ static int still_wading(const ent_t *e) { const wk_t *wk = still_of(e); return w
 static void fb_tell(const char *id, fb_t *b, int on) { char wb[160]; b->wsent = on; int kd = b->pool > 0 && b->pool <= g_nstand ? g_stand[b->pool - 1][3] : -1;
   if (on) snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":1,\"kind\":\"%s\",\"idx\":%d}", id, room_kind_name(kd), b->bi); else snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":0}", id);
   wire_emit(wb); }
+/* the water takes her softly: her last rows at the waterline go from full to clear (a cut is a ruler's edge);
+   one-row windows of the picture at (sx, sy), drawn at (x, y), w wide */
+#define WATER_SOFT 3
+static void water_soft(const char *id, const char *pic, int sx, int sy, int x, int y, int w) {
+  char base[48]; snprintf(base, sizeof base, "%s", id);   /* v_fmt's buffer is shared */
+  for (int k = 0; k < WATER_SOFT; k++) {
+    prim_sprite_opa(255 * (WATER_SOFT - k) / (WATER_SOFT + 1));
+    v_sprite_window(v_fmt("%s.w%d", base, k), pic, sx, sy + k, x, y + k, w, 1);
+  }
+}
 static void mv_draw(const ent_t *e, int focused, int lift) {
   const mv_t *m = &g_m[e->mv]; const mv_stage_t *S = m->S; int asleep = mv_in_asleep_form(m);
   int up = focused && !asleep && m->clip != C_HOP && m->clip != C_WALK ? lift : 0;
   int b[4]; mv_box(m, b); b[1] -= up;
   int wade = FEAT && mv_wading(m);   /* in the pool: no shadow, her feet are in the water */
-  { mv_t *mw = &g_m[e->mv]; int dng = g_viv && mv_doing(mw); if (dng != mw->fb.wsent) fb_tell(e->id, &mw->fb, dng); }
+  { mv_t *mw = &g_m[e->mv]; int dng = FEAT && mv_doing(mw); if (dng != mw->fb.wsent) fb_tell(e->id, &mw->fb, dng); }
   if (!wade && has(m->shadow)) { v_name("resident.shadow"); v_sprite_window(v_fmt("g.%s.s", e->id), m->shadow, 1 + (m->sh75 ? 1 : 0) * S->sww, 0, m->x - m->fdx, m->feet - m->bo + m->h - S->swh, S->sww, S->swh); }
   if (focused && !mv_doing(m) && !e->care) { int rb[4] = { m->x - m->fdx, m->feet - m->bo, m->w, m->h }; v_region("focus", LAYER_CHROME);   /* using a feature: no ring, her tag marks her */
     if (g_viv && v_pbool("bare", 0)) { int fg[4] = { m->x, m->feet - m->bo, m->fw, m->h }; viv_circle(fg); }
@@ -1025,9 +1035,11 @@ static void mv_draw(const ent_t *e, int focused, int lift) {
   v_name("resident");
   if (wade) {   /* standing in the pool: cut at the ankle by the water line, two thin ripples round the legs, drawn first so her legs break their far side */
     int cut = m->fh * g_wade_ankle / 100, h2 = m->fdy + cut + 1, fx = m->x + m->fw / 2, rw = m->fw * 11 / 20 > 12 ? m->fw * 11 / 20 : 12, rh = rw / 3 > 5 ? rw / 3 : 5;
-    for (int k = 0; k < 2; k++) { int lx = fx + (k ? 1 : -1) * m->fw / 5 - rw / 2; char ops[110]; snprintf(ops, sizeof ops, "[[\"ring\",\"ellipse\",0,0,%d,%d,1,0,\"%s\"]]", rw, rh, g_wade_rip);
+    for (int k = 0; k < 2; k++) { int lx = fx + (k ? 1 : -1) * rw / 3 - rw / 2;   /* the two rings overlap by a third */ char ops[110]; snprintf(ops, sizeof ops, "[[\"ring\",\"ellipse\",0,0,%d,%d,1,0,\"%s\"]]", rw, rh, g_wade_rip);
       v_composed(v_fmt("g.%s.r%d", e->id, k), lx, m->feet - rh / 2, rw, rh, ops); }
-    v_sprite_window(v_fmt("g.%s", e->id), m->walk, 1 + mv_shown_cell(m) * m->w, 0, b[0], m->feet - m->bo + (m->fh - cut - 1), m->w, h2);   /* her ankle row lands on the pool's foot line */
+    { int y0 = m->feet - m->bo + (m->fh - cut - 1), sx = 1 + mv_shown_cell(m) * m->w;
+      v_sprite_window(v_fmt("g.%s", e->id), m->walk, sx, 0, b[0], y0, m->w, h2 - WATER_SOFT);   /* her ankle row: the pool's foot line */
+      water_soft(v_fmt("g.%s", e->id), m->walk, sx, h2 - WATER_SOFT, b[0], y0 + h2 - WATER_SOFT, m->w); }
   } else if (m->dl) {
     v_sprite_hidden(v_fmt("g.%s", e->id), m->walk, b[0], b[1]);
     int ca = moving_shown(S, m->dfrom, m->facing, m->native), cb = moving_shown(S, m->dto, m->facing, m->native), D = m->ddf > m->ddt ? m->ddf : m->ddt, hh = m->h - (m->ddf > m->ddt ? m->ddf - m->ddt : m->ddt - m->ddf);
@@ -1317,9 +1329,9 @@ static void glass_group(const char *cur) {
     else if (it[k].kind == 4) count += has(g_res[it[k].ent].pic) + disc_nodes(g_res[it[k].ent].mark);
     else if (it[k].kind == 5) count += 1 + has(cpicb) + disc_nodes(cmark);
     else if (it[k].kind != 1) { const ent_t *e = &g_e[it[k].ent]; int sil = it[k].ent == ce && it[k].kind == 0;
-      if (e->mv >= 0) { const mv_t *m = &g_m[e->mv]; count += 1 + (has(m->shadow) && !(FEAT && mv_wading(m)) ? 1 : 0) + (m->dl && !(FEAT && mv_wading(m)) ? 1 : 0) + (FEAT && mv_wading(m) ? 2 : 0) + lampN + (it[k].kind == 2 ? 1 : 0); }   /* a moving resident: its shadow, the picture (hidden while it dithers), the dither node, the lamp */
+      if (e->mv >= 0) { const mv_t *m = &g_m[e->mv]; count += 1 + (has(m->shadow) && !(FEAT && mv_wading(m)) ? 1 : 0) + (m->dl && !(FEAT && mv_wading(m)) ? 1 : 0) + (FEAT && mv_wading(m) ? 2 + WATER_SOFT : 0) + lampN + (it[k].kind == 2 ? 1 : 0); }   /* a moving resident: its shadow, the picture (hidden while it dithers), the dither node, the lamp */
       else if (e->nap >= 0) count += 1 + lampN + (it[k].kind == 2 ? 1 : 0);
-      else count += (sil ? has(outl) : has(e->pic)) + lampN + (it[k].kind == 2 ? 1 : 0) + (!sil && still_wading(e) ? 2 : 0);   /* the two ripples of a wader */
+      else count += (sil ? has(outl) : has(e->pic)) + lampN + (it[k].kind == 2 ? 1 : 0) + (!sil && still_wading(e) ? 2 + WATER_SOFT : 0);   /* the two ripples of a wader */
       if (!sil && g_viv) count += disc_nodes(e->mark) + pick_nodes(e); }
     else { count += bedPic; for (int i = 0; i < g_ne; i++) if (g_e[i].sleeper && !g_e[i].hidden && i != focused) count += sleeper_nodes(&g_e[i]) + lampN + (g_viv ? disc_nodes(g_e[i].mark) + pick_nodes(&g_e[i]) : 0); }
   }
@@ -1355,11 +1367,11 @@ static void glass_group(const char *cur) {
         else if (e->hasfig) word_focusRingFigure("focus", sp(), "focus.targets.resident", e->pic, e->box[0] + e->box[2] / 2 + g_vnudge[0], e->box[1] + e->box[3] - 1 - (it[k].ent == ce ? cl : 0) + g_vnudge[1], e->box[2]);   /* the ring on the figure's feet, never lifted (raised with a carried one) */
         else { int rb[4]; memcpy(rb, e->draw, sizeof rb); rb[0] += g_vnudge[0]; rb[1] += g_vnudge[1]; word_focusRingFootprint("focus", sp(), "focus.targets.resident", e->pic, "", rb); } }
       { wk_t *wk = sil ? NULL : still_of(e); int wade = wk && still_wading(e);
-        if (g_viv && wk && still_doing(e) != wk->fb.wsent) fb_tell(e->id, &wk->fb, still_doing(e));
+        if (FEAT && wk && still_doing(e) != wk->fb.wsent) fb_tell(e->id, &wk->fb, still_doing(e));
         if (wade) {   /* cut at the ankle by the water line (the figure's rows), her ankle row on the pool's foot line; small ripples round the legs */
           int fh = e->box[3], cut = fh * g_wade_ankle / 100, top = e->box[1] - e->draw[1], fx = e->box[0] + e->box[2] / 2, rw = e->box[2] * 11 / 20 > 12 ? e->box[2] * 11 / 20 : 12, rh = rw / 3 > 5 ? rw / 3 : 5, feet = e->box[1] + fh - 1;
-          for (int r = 0; r < 2; r++) { char ops[110]; snprintf(ops, sizeof ops, "[[\"ring\",\"ellipse\",0,0,%d,%d,1,0,\"%s\"]]", rw, rh, g_wade_rip); v_composed(v_fmt("g.%s.r%d", e->id, r), fx + (r ? 1 : -1) * e->box[2] / 5 - rw / 2, feet - rh / 2, rw, rh, ops); }   /* thin ripples first: her legs break their far side */
-          v_name("resident"); v_sprite_window(v_fmt("g.%s", e->id), e->pic, 1, 0, e->draw[0] + 1, y + (fh - cut - 1), e->draw[2] - 1, top + cut + 1);   /* source (1, 0): a window at the origin would be a stretch (vocab v_sprite_window); the picture's first column is clear */
+          for (int r = 0; r < 2; r++) { char ops[110]; snprintf(ops, sizeof ops, "[[\"ring\",\"ellipse\",0,0,%d,%d,1,0,\"%s\"]]", rw, rh, g_wade_rip); v_composed(v_fmt("g.%s.r%d", e->id, r), fx + (r ? 1 : -1) * rw / 3 - rw / 2, feet - rh / 2, rw, rh, ops); }   /* thin ripples first: her legs break their far side */
+          v_name("resident"); int wh = top + cut + 1; v_sprite_window(v_fmt("g.%s", e->id), e->pic, 1, 0, e->draw[0] + 1, y + (fh - cut - 1), e->draw[2] - 1, wh - WATER_SOFT); water_soft(v_fmt("g.%s", e->id), e->pic, 1, wh - WATER_SOFT, e->draw[0] + 1, y + (fh - cut - 1) + wh - WATER_SOFT, e->draw[2] - 1);   /* source (1, 0): a window at the origin would be a stretch (vocab v_sprite_window); the picture's first column is clear */
           v_name("resident.lamp"); build_waitingLamp(v_fmt("g.%s.lamp", e->id), e->box[0] + e->box[2] - 12, ly, e->waiting);
           if (g_viv) { int ink[4] = { e->box[0], e->box[1] - up, e->box[2], e->box[3] }; disc_draw(v_fmt("g.%s", e->id), e->mark, ink, glass); pick_draw(e, up); }
           continue; } }
@@ -1509,6 +1521,11 @@ void home_viv_room(const char *cur) {   /* the room view's field (screens/vivari
       t.box[0] = hd.fx - f[2] / 2; t.box[1] = hd.feet + 1 - f[3] - carry_lift(); t.box[2] = f[2]; t.box[3] = f[3]; t.hasfig = 1; ent_tag(&t, "regions.window"); } }
   else if (v_pbool("bare", 0)) viv_labels(cur);
   else for (int i = 0; i < g_ne; i++) if (ent_focused(&g_e[i], cur)) ent_tag(&g_e[i], "regions.window");
+  /* the ring is on the card's buttons: her name tag under her, as from the picture, so the picture says whom they are about */
+  if (!*v_pstr("regions.carry.id") && !v_pbool("bare", 0) && !strncmp(cur, "plate.", 6) && !strcmp(v_pstr("regions.card.state"), "mibi")) {
+    const char *cid = v_pstr("regions.card.id");
+    for (int i = 0; i < g_ne; i++) if (!g_e[i].hidden && !strcmp(g_e[i].id, cid)) ent_tag(&g_e[i], "regions.window");
+  }
   { int cx, ft, w, pr[4]; char name[40];   /* the ring is on a built feature: its name in a tag over it */
     int named = !*v_pstr("regions.carry.id") && !strncmp(cur, "feature.", 8);
     if (named && feat_ground(atoi(cur + 8), &cx, &ft, &w, pr, name, sizeof name, NULL, 0)) {

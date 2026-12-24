@@ -5,7 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { creatures_tick } from './creatures.mjs';
 import { scene, wild, step_of, GAIT_CREEP, GAIT_WALK } from './wild-scene.test.mjs';
-import { HAB_NONE, HAB_AIR, ROW_AIR, AIR_BROKEN_BIT, AIR_FRAME, BEATS, habit_row, habit_sample, item_noun } from '../data/habit.mjs';
+import { HAB_NONE, HAB_AIR, ROW_AIR, BEATS, habit_row, habit_sample, item_noun } from '../data/habit.mjs';
+import { AIR_BROKEN_BIT, AIR_FRAME } from '../data/creature-tuliko.mjs';
 import { ITEM_CLAW, ITEM_SCALE } from '../data/hold.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { night_fall } from './night.mjs';
@@ -78,7 +79,8 @@ test('when the rain has stopped she steps out of the cover, tells, plays four be
 });
 
 test('the editor\'s tell and beats are the row\'s', () => {
-  assert.equal(WORD_TELL_LEAD[ROW_AIR] + WORD_TELL[ROW_AIR], 'the rain has stopped · she is wet');
+  assert.equal(WORD_TELL[ROW_AIR], 'the rain has stopped · she is wet');
+  assert.equal(WORD_TELL_LEAD[ROW_AIR], 'the rain has stopped · ');
   assert.deepEqual(WORD_BEAT[ROW_AIR], ['her scales lift, one row', 'then the next', 'she stands, every scale up', 'they settle, dry']);
 });
 
