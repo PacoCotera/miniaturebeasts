@@ -113,7 +113,7 @@ export const WEATHER_ENTRIES = 14;
 // The day's own steps are in store/light.mjs.
 export const STORM_DUSK_STEPS = [
   122, 151, 112, 148, 108, 150, 134, 188, 144, 210,
-  227, 174, 217, 169, 240, 193,
+  227, 174, 217, 169, 240, 193, 103, 147,
 ];
 export const STORM_DAY_OUT = [
   122, 151, 112, 148, 108, 150, 134, 152, 144, 188,
