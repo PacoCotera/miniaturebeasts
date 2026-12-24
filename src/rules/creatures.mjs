@@ -154,8 +154,7 @@ function path_next(game, lv, i, field) {
   return best;
 }
 
-// The tiles that shut the way round: every creature, and the explorer, except her own tile and the target (`target` as y * TILE_KEY + x),
-// into the place's shut map. Returns how many tiles are shut.
+// Fills the place's shut map for the way round: every creature, him and the partner, not her own tile or the target. Returns the count.
 function shut_fill(game, lv, i, target) {
   const pl = game_here(game);
   const width = lv.grid.width;
@@ -163,6 +162,7 @@ function shut_fill(game, lv, i, target) {
   shut.fill(0);
   for (let j = 0; j < pl.cr_n; j++) shut[pl.cr_y[j] * width + pl.cr_x[j]] = 1;
   shut[game.y * width + game.x] = 1;
+  if (game.partner >= 0 && pl.pt_x >= 0) shut[pl.pt_y * width + pl.pt_x] = 1;
   shut[pl.cr_y[i] * width + pl.cr_x[i]] = 0;
   shut[((target / TILE_KEY) | 0) * width + (target % TILE_KEY)] = 0;
   let count = 0;
