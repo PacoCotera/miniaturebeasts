@@ -214,15 +214,15 @@
     "back": "Pods",
     "note": "← goes back to what opened it: the inventory's card or the reading room's kin"
    },
-   "incubator": {"parent": "home", "back": "Home"},
+   "incubator": {"parent": "home", "back": "Vivarium"},
    "probe": {"parent": "home", "back": "Vivarium", "states": ["docked", "away"], "spec": "bench.json"},
    "map": {"parent": "probe", "back": "Companion", "spec": "map.json", "note": "the Map room: opened from the Probe bench's door while the Companion is docked; ← goes back to the bench with the ring on the door"},
    "settings": {"parent": "home", "back": "Vivarium", "spec": "settings.json", "note": "opened from Home's Settings knob; ← goes Home with the ring on the knob"},
    "idle": {"parent": "home", "back": null, "wake": "the first press only wakes"},
-   "library": {"parent": "home", "back": "Home", "states": ["all"], "spec": "library.json"},
+   "library": {"parent": "home", "back": "Vivarium", "states": ["all"], "spec": "library.json"},
    "library.species": {"parent": "library", "back": "Library", "states": ["board", "open"], "spec": "library.json l2: Level 2, one kind; ← in open returns to the board with the ring on the row (the bottom line names the kind); ← on the board returns to Level 1 with the ring on that kind"},
    "library.family": {"parent": "library.species", "back": "{Species}", "states": ["close", "compare", "far"], "spec": "library.json l3: Level 3, one species' lineage; far is built, close and compare are drawn as notBuilt until built; ← from far returns to Level 2 of that species (from close to far while the tree exceeds the view: library.json l3.keys.back); {Species} is the species' name, a name wider than the way back's 68 px for its word reads \"Back\""},
-   "vivarium": {"parent": "home", "back": "Home", "spec": "vivarium.json"},
+   "vivarium": {"parent": "home", "back": "Vivarium", "spec": "vivarium.json"},
    "habitat": {"parent": "vivarium", "back": "Vivarium"},
    "sitting": {"parent": "habitat", "back": "{name}", "steps": "inside the sitting ← goes back a step (place to pose, look and confirm to place); from the pose step, and from the portrait, it goes to Habitat with the ring on Portrait (sitting.json keys.back)"}
   },

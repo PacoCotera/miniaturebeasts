@@ -1391,7 +1391,7 @@
     "look": "Look at {name}",
     "takealong": "Take {name} along",
     "bringhome": "Bring {name} home",
-    "tuck": "Tuck {name} away",
+    "tuck": "Move {name} to your land",
     "out": "Bring {name} back",
     "breed": "Pair {name} with…",
     "return": "Return {name}",
@@ -1495,7 +1495,7 @@
   "msg": {
    "moved": "{name} moves to the {Room} room",
    "swapped": "{name} and {name2} swap places",
-   "tucked": "{name} is tucked away on your land.",
+   "tucked": "{name} is on your land now.",
    "back": "{name} is back",
    "held": {
     "take": [
@@ -1572,7 +1572,7 @@
    "movedTo": "{name} is in {Room}",
    "moveFull": "{Room} is full",
    "movedMany": "{n} are in {Room}",
-   "tuckedMany": "{n} are tucked away on your land.",
+   "tuckedMany": "{n} are on your land now.",
    "moveTight": "{Room} has {f} free · swap {k}",
    "swapChosen": "{name} is chosen"
   },
