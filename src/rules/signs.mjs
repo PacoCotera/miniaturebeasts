@@ -16,7 +16,7 @@ import { game_note_say } from '../state/note-say.mjs';
 import { level_sheltered } from '../state/level.mjs';
 import { partner_heel, partner_lights } from '../state/partner-lights.mjs';
 import { partner_lee } from './lee.mjs';
-import { ring_extra } from './ring.mjs';
+import { ring_extra } from '../state/ring.mjs';
 import { strike_lee_told } from '../state/strike.mjs';
 import { her_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';

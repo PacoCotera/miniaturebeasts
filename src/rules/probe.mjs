@@ -6,14 +6,14 @@
 import { MAP_W, MAP_H, REACH_MAX } from '../data/expedition.mjs';
 import { TIER_SHIELD, TIER_MAX } from '../data/dock.mjs';
 import { HOLD_PODS, MAT_E, POD_MAX } from '../data/hold.mjs';
-import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, DOT_MAX, GUIDE_SHOWN, TILE_SHOWN } from '../data/probe.mjs';
+import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, DOT_MAX, GRID_MAX, GUIDE_SHOWN, TILE_SHOWN } from '../data/probe.mjs';
 import { TILE_COUNT } from '../data/probe-tiles.mjs';
 import { ONCE_TILE } from '../data/once.mjs';
 import { once_at } from '../state/once.mjs';
 import { dock_on_exp } from './dock.mjs';
 import { realm_start_index } from '../state/realm.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
-import { ring_extra, ring_held } from './ring.mjs';
+import { ring_extra, ring_held } from '../state/ring.mjs';
 
 export function probe_new() {
   return {
@@ -33,16 +33,17 @@ function tier_of(game) {
 }
 
 // The reach grid: one cell of the square round the start for each cell the Probe reaches; framed where he stands, filled where he has
-// explored (been there and walked a place there). With no expedition the whole square is hollow. With a Tuliko along (rules/ring.mjs) the
+// explored (been there and walked a place there). With no expedition the whole square is hollow. With a Tuliko along (state/ring.mjs) the
 // square is one place wider and its outer ring is gold.
 function grid_fill(out, game, realm, ex) {
   const ring = ex ? ring_held(game, out.tier) : ring_extra(game);   // under way, the ring he set out with: the range says so
   const range = ex ? game.range : TIER_RANGE[out.tier] + ring;   // under way, the range he set out with; else the Probe's tier's
-  out.side = range * 2 + 1;
+  out.side = range * 2 + 1 > GRID_MAX ? 0 : range * 2 + 1;   // a wider square than the page holds draws no grid
   out.ring = ring;
   out.dot.fill(0);
   out.total = 0;
   out.filled = 0;
+  if (out.side === 0) return;
   if (!ex) { hollow_fill(out, ring); return; }
   const at = realm_start_index(realm, game.start_cell);
   if (at < 0) return;

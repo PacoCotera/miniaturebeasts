@@ -55,7 +55,7 @@ import { feed_name_sight } from './feed.mjs';
 import { follow_keep } from './follow.mjs';
 import { lines_apply } from './lines.mjs';
 import { fit_enter } from './fit.mjs';
-import { ring_range } from './ring.mjs';
+import { ring_range } from '../state/ring.mjs';
 import { ONCE_MET } from '../data/once.mjs';
 import { TILE_FLAG } from '../data/probe-tiles.mjs';
 import { once_spend } from '../state/once.mjs';

@@ -21,7 +21,7 @@ import { mapstrike_draw } from './mapstrike.mjs';
 import { mapflash_draw } from './mapflash.mjs';
 import { dash_line } from './mapdash.mjs';
 import { realm_start_index, realm_revealed_start } from '../state/realm.mjs';
-import { ring_extra } from '../rules/ring.mjs';
+import { ring_extra } from '../state/ring.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
 
 const WHOLE_LEVEL = MAPFILE_LEVELS - 1;                 // the level that holds the whole land: one pixel a tile
@@ -300,7 +300,7 @@ function start_draw(view, loaded, game) {
 }
 
 // With a Tuliko along, the places one ring past the Probe's own square round the place the cursor is on, if he can set out from it: a gold
-// dot in each place where a place can be stood in (the old game's partner ring). The set-out's range is rules/ring.mjs ring_range.
+// dot in each place where a place can be stood in (the old game's partner ring). The set-out's range is state/ring.mjs ring_range.
 function ring_dots_draw(view, realm, game) {
   const cell = game.cursor;
   if (ring_extra(game) === 0 || (realm_start_index(realm, cell) < 0 && realm_revealed_start(realm, game.rev, cell) === 0)) return;

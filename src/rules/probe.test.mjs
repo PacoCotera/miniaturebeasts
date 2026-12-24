@@ -11,7 +11,7 @@ import { MAP_W, REACH_MAX, PHASE_MAP } from '../data/expedition.mjs';
 import { MAT_E } from '../data/hold.mjs';
 import { game_new, game_set_out } from '../state/game.mjs';
 import { SP_TULIKO, SP_LOIKA } from '../data/species.mjs';
-import { ring_range } from './ring.mjs';
+import { ring_range } from '../state/ring.mjs';
 
 const START = 5 * MAP_W + 5;
 
@@ -106,7 +106,7 @@ test('the hold\'s pods and the Energy are the game\'s', () => {
   assert.equal(out.pod_n, g.hold.pod_n);
 });
 
-// The partner's ring (rules/ring.mjs): a grown Tuliko along makes the square one place wider, its outer ring gold.
+// The partner's ring (state/ring.mjs): a grown Tuliko along makes the square one place wider, its outer ring gold.
 function with_tuliko(g) {
   g.dock.mibi_sp[0] = SP_TULIKO;
   g.partner = 0;
@@ -142,6 +142,10 @@ test('a Loika along gives no ring', () => {
   with_tuliko(g);
   assert.equal(ring_range(g, 1), 3);
   assert.equal(ring_range(g, 2), 5);
+  const out = probe_new();
+  g.dock.tier = 2;
+  probe_fill(out, g, realm_made());
+  assert.equal(out.side, 0, 'a reach wider than the page holds draws no grid');
 });
 
 test('under way with the ring the ring cells show, at the map\'s edge only those that are land, whether or not she stays', () => {
