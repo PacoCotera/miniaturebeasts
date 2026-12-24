@@ -247,6 +247,12 @@ function title_show(st) {
   topbar_title(ui.title, type_clean(WORD_EXPEDITION + st.exp_n), [WORD_START_NOTE], st.days + 1);
 }
 
+// A face laid over the screen (the Probe) puts its own words at the bar's right: the screen's note there is taken off, and screen_show
+// puts it back when the face closes.
+export function screen_note_hide() {
+  lv.label_set_text(ui.title.right, '');
+}
+
 // The way the band's arrow points (a WAY_* code, WAY_CLOSE for "here"), or LAST_NO_WAY when the goal has no arrow.
 function band_way(st) {
   if (st.goal === GOAL_TARGET) return st.goal_id;
