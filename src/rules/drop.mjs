@@ -41,7 +41,7 @@ export function drop_fright(game, level, i) {
   if (raised[place.cr_y[i] * width + place.cr_x[i]] !== 1) return 0;
   let best = -1, best_x = 0, best_y = 0;
   for (let y = place.cr_y[i] - HOP_FRIGHT_NEAR; y <= place.cr_y[i] + HOP_FRIGHT_NEAR; y++) {
-    for (let x = place.cr_x[i] - HOP_FRIGHT_NEAR; x <= place.cr_x[i] + HOP_FRIGHT_NEAR; x++) {
+    for (let x = Math.max(0, place.cr_x[i] - HOP_FRIGHT_NEAR); x <= Math.min(width - 1, place.cr_x[i] + HOP_FRIGHT_NEAR); x++) {
       const key = cheb(place.cr_x[i], place.cr_y[i], x, y) * 10 + Math.abs(place.cr_x[i] - x) + Math.abs(place.cr_y[i] - y);
       if (sites_tuliko_drop(level, x, y) === 0 || drop_foot_free(game, level, i, x, y) === 0 || (best >= 0 && key >= best)) continue;
       best = key;
