@@ -65,15 +65,15 @@ function hollow_fill(out, ring) {
 // place cut off by the ground inside a place keeps its dot. Her ring, the rim, is gold.
 function square_fill(out, game, realm, range) {
   const queue = out.queue;
-  let n = 0;
+  let queued = 0;
   dot_shown(out, game, game.start_cell);
-  queue[n++] = game.start_cell;
-  for (let h = 0; h < n; h++) {
+  queue[queued++] = game.start_cell;
+  for (let head = 0; head < queued; head++) {
     for (let dir = 0; dir < 4; dir++) {
-      const to = realm_neighbour(queue[h], dir);
+      const to = realm_neighbour(queue[head], dir);
       if (realm_crossable(realm, to) === 0 || realm_cheb(to, game.start_cell) > range || out.dot[dot_at(out, to)] !== 0) continue;
       dot_shown(out, game, to);
-      queue[n++] = to;
+      queue[queued++] = to;
     }
   }
 }
