@@ -60,8 +60,9 @@ function pawn_frame(facing, walk, step) {
 // A sprite of the tile set, its anchor on `at`, through `ink` = { lut, cut, light } (blit.mjs canvas_new; each may be null).
 function set_sprite_blit(port, set, kind, at, ink) {
   const spr = spr_of(set, kind);
-  const lamp = ink.lamp ? lamp_for(ink.lamp, port, at.x - spr.ax, at.y - spr.ay, at.x - spr.ax + spr.width, at.y - spr.ay + spr.height) : null;
-  blit_rle(canvas_new(port.pixels, VIEW_W, ink.lut, ink.cut, ink.light, lamp), at.x - spr.ax - port.x, at.y - spr.ay - port.y, spr);
+  const canvas = canvas_new(port.pixels, VIEW_W, ink.lut, ink.cut, ink.light);
+  if (ink.lamp) canvas.lamp = lamp_for(ink.lamp, port, at, spr);
+  blit_rle(canvas, at.x - spr.ax - port.x, at.y - spr.ay - port.y, spr);
 }
 
 // The picture of bush `slot`: full or bare, plain or the mirrored copy the page chose for its id.
@@ -347,13 +348,19 @@ function extra_flush(port, art, sc, limit) {
   }
 }
 
+// Whether a prop on tile (tx, ty) is drawn: a tree's trunk wherever the veil leaves its tile (the lamp cuts its pixels dark past it),
+// any other prop only on a tile in the lamp's sight.
+function prop_shown(sc, tree, tx, ty) {
+  return (tree ? veil_hidden(sc.veil, tx, ty) : !tile_seen(sc, tx, ty)) ? 0 : 1;
+}
+
 // Prop k of the list, when its tile is in sight. A tree's trunk and its crown are one object, one light.
 function prop_draw(port, world, set, sc, k) {
   const tx = Math.floor(world.prop_x[k] / TILE);
   const ty = Math.floor(world.prop_y[k] / TILE);
   const tree = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN;
   // a tree's trunk is drawn where any of its pixels lie in the lamp's round, and goes dark past it as the ground does (blit's lamp)
-  if (tree ? veil_hidden(sc.veil, tx, ty) : !tile_seen(sc, tx, ty)) return;
+  if (!prop_shown(sc, tree, tx, ty)) return;
   const base = tree ? sc.light.trunk : sc.light.prop;
   const ink = clump_ink(sc, port, world.prop_kind[k], lit(sc, port, tx, ty, base));
   if (tree) ink.lamp = sc.light;
@@ -382,7 +389,8 @@ function crowns_draw(port, world, set, sc) {
     // the crowns, seen in the dark too: the reference tests the veil alone
     if (veil_hidden(sc.veil, tx, ty)) continue;
     const lut = lit(sc, port, tx, ty, sc.light.crown);
-    set_sprite_blit(port, set, world.crown_kind[i], { x: world.crown_x[i], y: world.crown_y[i] }, { lut, cut, lamp: sc.light });
+    const at = { x: world.crown_x[i], y: world.crown_y[i] };
+    set_sprite_blit(port, set, world.crown_kind[i], at, { lut, cut, lamp: sc.light });
   }
 }
 
@@ -415,6 +423,11 @@ function over_draw(port, art, sc) {
   if (sc.st.mark_x >= 0) brackets_draw(port, sc.st.mark_x, sc.st.mark_y);
 }
 
+// The ink of a prop of the place next door: a tree's trunk through the trunk's table and the lamp, any other prop through the prop's.
+function neighbour_ink(light, tree) {
+  return tree ? { lut: light.trunk, cut: null, lamp: light } : { lut: light.prop, cut: null, lamp: null };
+}
+
 // A place next door in the edge peek, its picture lying at (next.tx, next.ty) tiles from the explorer's place's picture and
 // `next.lv` its level, seen by the port's camera of its own picture: the ground, the place's veil mask read there, the lamp, and
 // its props and crowns on the tiles that are lifted. No bush, creature or mark is drawn (the reference's window draws the ground
@@ -429,15 +442,14 @@ export function neighbour_draw(port, world, set, sc, next) {
   for (let rank = 0; rank < world.prop_n; rank++) {
     const k = world.prop_order[rank];
     const tree = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN;
-    const ptx = Math.floor(world.prop_x[k] / TILE) + tx;
-    const pty = Math.floor(world.prop_y[k] / TILE) + ty;
-    if (tree ? veil_hidden(sc.veil, ptx, pty) : !tile_seen(sc, ptx, pty)) continue;
-    set_sprite_blit(port, set, world.prop_kind[k], { x: world.prop_x[k], y: world.prop_y[k] },
-      { lut: tree ? light.trunk : light.prop, cut: null, lamp: tree ? light : null });
+    if (!prop_shown(sc, tree, Math.floor(world.prop_x[k] / TILE) + tx, Math.floor(world.prop_y[k] / TILE) + ty)) continue;
+    const at = { x: world.prop_x[k], y: world.prop_y[k] };
+    set_sprite_blit(port, set, world.prop_kind[k], at, neighbour_ink(light, tree));
   }
   for (let i = 0; i < world.crown_n; i++) {
     if (veil_hidden(sc.veil, Math.floor(world.crown_x[i] / TILE) + tx, Math.floor(world.crown_y[i] / TILE) + ty)) continue;
-    set_sprite_blit(port, set, world.crown_kind[i], { x: world.crown_x[i], y: world.crown_y[i] }, { lut: light.crown, cut: null, lamp: light });
+    const at = { x: world.crown_x[i], y: world.crown_y[i] };
+    set_sprite_blit(port, set, world.crown_kind[i], at, { lut: light.crown, cut: null, lamp: light });
   }
 }
 

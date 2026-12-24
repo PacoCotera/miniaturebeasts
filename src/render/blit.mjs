@@ -58,9 +58,9 @@ export function port_blit(port, x, y, pic, lut) {
 
 // The destination of an RLE sprite: the picture dst, dw wide, the light table lut (or null) and the dither disc cut (or null),
 // which drops the pixels it covers; light (or null) says each pixel's colour from its place in dst and its own, in the table's stead.
-// lamp (or null, light.mjs lamp_for) turns a pixel past the night's lamp dark, as the ground there is.
-export function canvas_new(dst, dw, lut, cut, light = null, lamp = null) {
-  return { dst, dw, lut, cut, light, lamp };
+// The canvas's `lamp` (light.mjs lamp_for, or null) turns a pixel past the night's lamp dark, as the ground there is.
+export function canvas_new(dst, dw, lut, cut, light = null) {
+  return { dst, dw, lut, cut, light, lamp: null };
 }
 
 // Sprite `kind` of a tile set as the blitter reads it: its RLE bytes, where its record starts, its size and its anchor. Made

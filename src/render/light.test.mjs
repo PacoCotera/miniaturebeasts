@@ -134,11 +134,15 @@ test('a sprite laid through the lamp goes dark past it as the ground does, and i
   const spr = { rle: Uint8Array.from(rows), at: 0, width: 120, height: 40, ax: 0, ay: 0 };
   // the block straddles the lamp's edge (the round ends 168 px right of the centre)
   const wx = 300 - 60, wy = 200 - 20;
-  assert.equal(lamp_for(lamp, port, wx, wy, wx + 120, wy + 40), null, 'a box wholly inside the safe square needs no test');
-  const box = lamp_for(lamp, port, 420, 200, 540, 240);
+  const wx_wy = { x: wx, y: wy };
+  assert.equal(lamp_for(lamp, port, wx_wy, spr), null, 'a box wholly inside the safe square needs no test');
+  const edge = { x: 420, y: 200 };
+  const box = lamp_for(lamp, port, edge, spr);
   assert.notEqual(box, null);
   const x = 420 - port.x, y = 200 - port.y;
-  blit_rle(canvas_new(port.pixels, VIEW_W, null, null, null, box), x, y, spr);
+  const canvas = canvas_new(port.pixels, VIEW_W, null, null);
+  canvas.lamp = box;
+  blit_rle(canvas, x, y, spr);
   let dark = 0, lit = 0;
   for (let j = 0; j < 40; j++) {
     for (let i = 0; i < 120; i++) {
