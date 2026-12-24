@@ -69,6 +69,11 @@ export function signs_partner_weather(game) {
   game_note_say(game, reading === PW_SETTLE ? MSG_PT_SETTLES : MSG_PT_BOUNCES, 0, 0, SIGN_PRI_HAZARD);
 }
 
+// The Wickle at his heel hides him: he stands in reeds with her.
+function hide_sign(game, lv) {
+  if (partner_hides(game) === 1 && hidden_here(game, lv)) game_note_say(game, MSG_SIGN_HIDE, 0, 0, SIGN_PRI_NOTICE);
+}
+
 // After an action that spent light in a place. `lv` is the place he is in.
 export function signs_after_act(game, lv) {
   if (weather_bank_near(game.weather, game.acts, game.cell) === 1) game_note_say(game, MSG_SIGN_FOG, 0, 0, SIGN_PRI_NOTICE);
@@ -78,8 +83,7 @@ export function signs_after_act(game, lv) {
   if (ring_drawn(game, lv)) game_note_say(game, MSG_SIGN_RING, 0, 0, SIGN_PRI_NOTICE);
   if (partner_heel(game) === 1) game_note_say(game, MSG_SIGN_PARTNER, 0, 0, SIGN_PRI_NOTICE);   // her partner walks at his heel
   if (ring_extra(game) === 1) game_note_say(game, MSG_SIGN_RING_MORE, 0, 0, SIGN_PRI_NOTICE);   // a Tuliko along: the ring more
-  // the Wickle at his heel hides him: he stands in reeds with her
-  if (partner_hides(game) === 1 && hidden_here(game, lv)) game_note_say(game, MSG_SIGN_HIDE, 0, 0, SIGN_PRI_NOTICE);
+  hide_sign(game, lv);
   // the Tuikis at his heel lights the night: his sight is five tiles, not three and a half
   if (partner_lights(game) === 1 && at_night(game)) game_note_say(game, MSG_SIGN_GLOW_DARK, 0, 0, SIGN_PRI_NOTICE);
 }
