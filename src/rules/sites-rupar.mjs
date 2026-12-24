@@ -250,7 +250,8 @@ function rock_under(level, x, y) {
 // Does the lip tile (x, y) of a drop stand over a whole face: FACE_ROWS rows of rock under it, a foot she can stand on, and no way a
 // Rupar dug through those rock rows.
 export function sites_tuliko_drop(level, x, y) {
-  if (y < 0 || y + FACE_ROWS >= level.grid.height || rock_under(level, x, y + 1) === 0 || lip_of_drop(level, x, y + 1) === 0) return 0;
+  if (x < 0 || x >= level.grid.width || y < 0 || y + FACE_ROWS >= level.grid.height) return 0;
+  if (rock_under(level, x, y + 1) === 0 || lip_of_drop(level, x, y + 1) === 0) return 0;
   for (let k = 0; k < level.way_n; k++) if (level.way_y[k] === y && (x === level.way_x[k] || x === level.way_x[k] + 1)) return 0;
   return 1;
 }

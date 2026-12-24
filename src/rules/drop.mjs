@@ -34,24 +34,16 @@ export function drop_go(game, i, x, y, face) {
   game_cr_move(game, i, x, y + DROP_ROWS, face);
 }
 
-// How far the lip (x, y) is from creature i, by the larger of the two distances and then the sum; -1 when it is no way down: not a whole
-// drop, or its foot is taken.
-function lip_key(game, level, i, x, y) {
-  const place = game_here(game);
-  if (x < 0 || x >= level.grid.width || sites_tuliko_drop(level, x, y) === 0 || drop_foot_free(game, level, i, x, y) === 0) return -1;
-  return cheb(place.cr_x[i], place.cr_y[i], x, y) * 10 + Math.abs(place.cr_x[i] - x) + Math.abs(place.cr_y[i] - y);
-}
-
-// A fright: she stands on raised ground and a lip with a free foot lies within HOP_FRIGHT_NEAR tiles (the nearest by lip_key, then the
-// first by row): she goes down it. Returns 1 when she went.
+// A fright: she stands on raised ground and a lip with a free foot lies within HOP_FRIGHT_NEAR tiles (the nearest by the larger of the two
+// distances, then by the sum, then the first by row): she goes down it. Returns 1 when she went.
 export function drop_fright(game, level, i) {
   const place = game_here(game), { width, raised } = level.grid;
   if (raised[place.cr_y[i] * width + place.cr_x[i]] !== 1) return 0;
   let best = -1, best_x = 0, best_y = 0;
   for (let y = place.cr_y[i] - HOP_FRIGHT_NEAR; y <= place.cr_y[i] + HOP_FRIGHT_NEAR; y++) {
     for (let x = place.cr_x[i] - HOP_FRIGHT_NEAR; x <= place.cr_x[i] + HOP_FRIGHT_NEAR; x++) {
-      const key = lip_key(game, level, i, x, y);
-      if (key < 0 || (best >= 0 && key >= best)) continue;
+      const key = cheb(place.cr_x[i], place.cr_y[i], x, y) * 10 + Math.abs(place.cr_x[i] - x) + Math.abs(place.cr_y[i] - y);
+      if (sites_tuliko_drop(level, x, y) === 0 || drop_foot_free(game, level, i, x, y) === 0 || (best >= 0 && key >= best)) continue;
       best = key;
       best_x = x;
       best_y = y;
