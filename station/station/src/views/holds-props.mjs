@@ -9,6 +9,7 @@ import { ringPlace } from "../holds-ring.mjs";
 import { goalBlockView } from "./goal-block-view.mjs";
 import { ringLine, stripRing } from "./holds-line.mjs";
 import * as N from "../nursery.mjs";
+import { stripName } from "../look-words.mjs";
 import { ringOf, podId } from "./nursery-props.mjs";
 import { fill } from "./words.mjs";
 
@@ -58,7 +59,7 @@ function stripPart({ board, block, pic, text }, spec, kindName) {
       const top = strip.top + at * strip.pitch, master = look.card?.master ?? look.round ?? null, textX = strip.x + strip.d + strip.gap;
       const kind = look.shape === "scale" ? "scale" : "shows";
       pic.alone.push({ kind, x: strip.x, y: top, d: strip.d, master, window: look.card?.window ?? null, rim: stripRim(look) });
-      text(N.lookName(look.shape === "scale", look.word, look.traitName), textX, top + strip.nameBase, strip.nameRole, "l");
+      text(stripName(look), textX, top + strip.nameBase, strip.nameRole, "l");
       text(whichPods(Sw, look), textX, top + strip.podsBase, strip.podsRole, "l");
     });
     const more = board.strip.length - strip.max;

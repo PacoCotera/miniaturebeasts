@@ -10,6 +10,7 @@ import { frameOf, traitState } from "./genome.mjs";
 import { shapeOf, scalePlace, scaleAt, scaleEnds } from "./trait-shapes.mjs";
 import { roundOfCoat, squareOf } from "./trait-crops.mjs";
 import * as N from "./nursery.mjs";
+import { stripName } from "./look-words.mjs";
 
 export const END = N.END;
 const isDoings = (ch) => ch.traits.every((t) => t.nature === "doing");
@@ -90,7 +91,9 @@ export function boardOf(st, species, order = "newest") {
   // the strip: each new look a pod can bring, with its picture and which pods (the rows that hit it)
   for (const g of out.chapters) for (const row of g.traits) for (const n of row.news) {
     const card = row.shape === "set" ? squareOf(species, row.id, n.word) : null, round = row.shape === "scale" ? roundOfCoat(species, row.id)?.[n.end ? 2 : 0] ?? null : null;
-    out.strip.push({ trait: row.id, traitName: row.name, shape: row.shape, word: n.word, green: n.hits.some((r) => r.kind === "pair"),
+    const look = { species, trait: row.id, traitName: row.name, shape: row.shape, word: n.word };
+    if (!stripName(look)) continue;   // a look with no plain word yet is left out, as the shelf pill leaves it out
+    out.strip.push({ ...look, green: n.hits.some((r) => r.kind === "pair"),
       ...podsOf(n.hits), card, round, keys: n.hits.map((r) => r.key) });
   }
   out.strip.sort((p, q) => (p.shape === "set" ? 0 : 1) - (q.shape === "set" ? 0 : 1));   // the looks with a card first (the strip's two cells), then the coat ends
