@@ -41,7 +41,7 @@ import { reeds_place, reed_sort_over, reed_touches, head_sort, picture_on } from
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
 import { partner_drawn, partner_drop, pair_hidden, partner_in_pack, partner_pose, partner_frame, partner_lift } from './partner.mjs';
-import { partner_turned, POSE_IDLE } from './partner.mjs';
+import { partner_turned, partner_look_x, POSE_IDLE } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 import { tdig_grit_of, gaps_add, gap_draw } from './tuikis-dig.mjs';
@@ -141,9 +141,9 @@ function partner_draw(port, art, sc) {
   const walks = (pawn_step_frame(sc.fx.pl, sc.now, sc.motion) === 1 || sc.fx.pl.settled === 0) && pose === POSE_IDLE && frames >= 2;
   const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + (walks ? CREATURE_IDLE_FRAMES : 0)];
   const frame = partner_frame(pose, art, idle, sc);
-  const at = { x: (place.pt_x + APRON) * TILE, y: (place.pt_y + APRON) * TILE }, flip = partner_turned(pose, sc.game.x, place.pt_x);
+  const at = { x: (place.pt_x + APRON) * TILE, y: (place.pt_y + APRON) * TILE };
   const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX, drop = partner_drop(sc.game, sc.lv);
-  const top = at.y + PAWN_DY + drop - partner_lift(pose, sc);
+  const top = at.y + PAWN_DY + drop - partner_lift(pose, sc), flip = partner_turned(pose, partner_look_x(sc.game, place, pose), place.pt_x);
   const picture = pic_of(frame, CREATURE_SIZE, drop === 0 ? CREATURE_SIZE : sunk_by(frame, CREATURE_SIZE, drop), flip);
   port_blit(port, shown, top, picture, creature_lut(art, sc.light, kind));
   ember_blit(port, shown, top, ember_partner(art, sc.light, kind, picture));

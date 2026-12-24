@@ -113,8 +113,20 @@ export function stand_ground(lv, x, y) {
   return level_walks(lv, y * grid.width + x) && !sites_no_stand(level_kind(lv, y * grid.width + x)) ? 1 : 0;
 }
 
+// Can a wild creature or her partner (`self`: its place in the creature list, -1 for the partner) stand on tile (x, y): ground to stand on,
+// no bush, stone, dew cup, strike mark or cave piece, no creature, not the pawn's tile, no fruit.
+export function stand_wild(game, lv, self, x, y) {
+  if (stand_ground(lv, x, y) === 0) return 0;
+  return stand_on(game, lv, x, y, self) & (STAND_PIECE | STAND_SET | STAND_LOIKA | STAND_PAWN | STAND_FRUIT) ? 0 : 1;
+}
+
 const NEXT_DX = [0, 1, -1, 0, 1, -1, 1, -1];   // the reference's freeAround order: south, east, west, north, then the corners
 const NEXT_DY = [1, 0, 0, -1, 1, 1, -1, -1];
+
+// May a walker on wild feet step from tile `at` (y * 64 + x) to its neighbour (nx, ny): ground to stand on, nothing on it, no rim.
+export function stand_step(game, lv, at, nx, ny) {
+  return stand_wild(game, lv, -1, nx, ny) === 1 && sites_rim_refuses(lv, at % 64, (at / 64) | 0, nx, ny) === 0 ? 1 : 0;
+}
 
 // A free tile beside (x, y) for a second pod, or for a creature coming out of its hole (the reference's freeAround): reachable ground that
 // can be stood on, nothing on it, no rim line between. Returns y * 64 + x, or -1.
