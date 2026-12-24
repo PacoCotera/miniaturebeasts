@@ -294,7 +294,7 @@
   {
    "name": "words/words",
    "file": "src/data/words.mjs",
-   "sha256": "7274f2991f5e47b8709f53730b5da6f43c42795d0700c2ae3141ebf4618b65c8",
+   "sha256": "a10befdb490b184efb2d53febf0cdc24941a60fc8d134da65322366f89f841ea",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",
