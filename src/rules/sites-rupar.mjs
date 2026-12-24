@@ -19,6 +19,7 @@ import { GROUND_ROCK } from '../data/hold.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { HAB_DIG, ROW_DIG, habit_row } from '../data/habit.mjs';
 import { GAP_MAX, GAP_DRAW_KEY } from '../data/dig-spot.mjs';
+import { night_is_named } from '../state/night.mjs';
 
 const NO_PLACE = -1;
 const FALL_BACK = [PLACE_SUN, PLACE_DEN, NO_PLACE, PLACE_SUN];   // what stands in for PLACE_FRUIT .. PLACE_BANK
@@ -344,13 +345,55 @@ function gap_spot(lv, sx, sy) {
   return -1;
 }
 
-// May the rocks stand on the tile beside (x, y) toward `face` (1 east, -1 west): plain ground, and not a passage of one tile (the ground
-// above and below it walls, with ground beyond).
+// Would the rocks on tile (fx, y) cut off a pocket: a walkable tile beside them whose walk, the rocks standing, ends within POCKET_MAX
+// tiles (it reached further before). Her own spot and the ground beyond the rocks are the two sides; each must stay open.
+const POCKET_MAX = 24;
+const POCKET_SEEN = new Int32Array(POCKET_MAX);
+const POCKET_DX = [1, -1, 0, 0];
+const POCKET_DY = [0, 0, 1, -1];
+
+function pocket_seen(n, tile) {
+  for (let k = 0; k < n; k++) if (POCKET_SEEN[k] === tile) return 1;
+  return 0;
+}
+
+function pocket_open(lv, x, y) {
+  return x >= 0 && y >= 0 && x < lv.grid.width && y < lv.grid.height ? stand_walks(lv, x, y) : 0;
+}
+
+// Does the walk from tile (x, y) with the rocks on (rx, ry) end within POCKET_MAX tiles?
+function pocket_closed(lv, x, y, rx, ry) {
+  const w = lv.grid.width;
+  POCKET_SEEN[0] = y * w + x;
+  let n = 1;
+  for (let h = 0; h < n; h++) {
+    const cx = POCKET_SEEN[h] % w, cy = (POCKET_SEEN[h] / w) | 0;
+    for (let d = 0; d < 4; d++) {
+      const nx = cx + POCKET_DX[d], ny = cy + POCKET_DY[d];
+      if ((nx === rx && ny === ry) || pocket_open(lv, nx, ny) === 0 || pocket_seen(n, ny * w + nx) === 1) continue;
+      if (n === POCKET_MAX) return 0;
+      POCKET_SEEN[n++] = ny * w + nx;
+    }
+  }
+  return 1;
+}
+
+function gap_pocket(lv, rx, ry) {
+  for (let d = 0; d < 4; d++) {
+    const nx = rx + POCKET_DX[d], ny = ry + POCKET_DY[d];
+    if (pocket_open(lv, nx, ny) === 1 && pocket_closed(lv, nx, ny, rx, ry) === 1) return 1;
+  }
+  return 0;
+}
+
+// May the rocks stand on the tile beside (x, y) toward `face` (1 east, -1 west): plain ground, not a passage of one tile (the ground
+// above and below it walls, with ground beyond), and no walkable tile of the place left in a pocket the rocks close.
 function gap_fits(lv, x, y, face) {
   const fx = x + face;
   if (stand_bare(lv, fx, y) === 0) return 0;
   const shut = stand_walks(lv, fx, y - 1) === 0 && stand_walks(lv, fx, y + 1) === 0;
-  return shut && stand_walks(lv, fx + face, y) === 1 ? 0 : 1;
+  if (shut && stand_walks(lv, fx + face, y) === 1) return 0;
+  return gap_pocket(lv, fx, y) === 1 ? 0 : 1;
 }
 
 // The side she faces: her own draw's, else the other when that tile does not fit; 0 when neither does.
@@ -391,5 +434,9 @@ export function dig_spots_make(game, lv) {
   lv.dgap_n = 0;
   if (lv.ground !== GROUND_ROCK || !lv.cw) return;
   const place = game_here(game);
-  for (let i = 0; i < place.cr_n && lv.dgap_n < GAP_MAX; i++) gap_make(game, lv, i);
+  for (const named of [1, 0]) {   // the named ones first: the gaps are few and only a named Tuikis digs
+    for (let i = 0; i < place.cr_n && lv.dgap_n < GAP_MAX; i++) {
+      if (night_is_named(game.night, place.cr_id[i]) === named) gap_make(game, lv, i);
+    }
+  }
 }

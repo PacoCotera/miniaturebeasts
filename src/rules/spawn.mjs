@@ -16,7 +16,7 @@ import { game_here } from '../state/game.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { podw_at } from '../state/hold.mjs';
-import { game_cr_slide } from '../state/creature-turn.mjs';
+import { game_cr_slide, game_cr_move } from '../state/creature-turn.mjs';
 import { roster_move } from '../state/roster.mjs';
 import { realm_cheb } from '../state/realm.mjs';
 import { sight_on_screen, sight_reaches } from './sight.mjs';
@@ -26,7 +26,7 @@ import { game_cr_clear, game_cr_add, game_cr_haunts, game_cr_made, game_cr_doing
 import { dice_draw_issi, dice_draw_isii, dice_stream_new, dice_stream_below } from './dice.mjs';
 import { doings_new, haunts_apart, haunts_doings, haunts_on, haunts_slot, haunts_stand } from './haunts.mjs';
 import { sites_walkable } from './sites.mjs';
-import { stand_on, stand_ground, stand_haunt_free } from './stand.mjs';
+import { stand_on, stand_ground, stand_haunt_free, stand_walks } from './stand.mjs';
 import { dig_spots_make } from './sites-rupar.mjs';
 import { night_asleep, creatures_rt_part } from './night.mjs';
 import { round_has_places, round_places_stand, round_place_of } from './round.mjs';
@@ -415,6 +415,32 @@ function haunts_saved(place, sites, i) {
   return on_ground && haunts_apart(sites, HAUNTS) ? SAVED_HOLD : SAVED_BROKEN;
 }
 
+// The nearest free tile to (x, y), within OFF_RING tiles, as y * TILE_KEY + x; -1 for none. Each ring from the top left.
+const OFF_RING = 3;
+function free_beside(game, level, x, y) {
+  for (let ring = 1; ring <= OFF_RING; ring++) {
+    for (let dy = -ring; dy <= ring; dy++) {
+      for (let dx = -ring; dx <= ring; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) === ring && spot_free(game, level, x + dx, y + dy) === 1) return (y + dy) * TILE_KEY + x + dx;
+      }
+    }
+  }
+  return -1;
+}
+
+// The rocks of a Tuikis's gap stand after the creatures are placed: one that was put on a rock tile starts on the nearest free tile beside.
+export function spawn_off_rocks(game, level) {
+  const place = game_here(game);
+  for (let i = 0; i < place.cr_n; i++) {
+    if (stand_walks(level, place.cr_x[i], place.cr_y[i]) === 1) continue;
+    const to = free_beside(game, level, place.cr_x[i], place.cr_y[i]);
+    if (to < 0) continue;
+    game_cr_move(game, i, to % TILE_KEY, (to / TILE_KEY) | 0, 0);
+    place.cr_px[i] = place.cr_x[i];
+    place.cr_py[i] = place.cr_y[i];
+  }
+}
+
 // The explorer comes into a place: the first time, its wild creatures are made and placed, or taken up from the save's list; after that
 // they are where he left them (the reference keeps a place's creatures for the whole expedition).
 export function spawn_arrive(game, level) {
@@ -425,8 +451,10 @@ export function spawn_arrive(game, level) {
     dig_spots_make(game, level);   // a place seen again has its rocks standing from the first picture
     return;
   }
-  if (game_here(game).cr_live) spawn_take_list(game, level);
+  const taken = game_here(game).cr_live;   // a save's list stands as the save has it
+  if (taken) spawn_take_list(game, level);
   else spawn_enter(game, level);
   dig_spots_make(game, level);
+  if (!taken && level.dgap_n > 0) spawn_off_rocks(game, level);
   game_cr_made(game, game.slot);
 }
