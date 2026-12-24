@@ -8,7 +8,7 @@
 // rules/shelter.mjs, called after the strike and the Call.
 import {
   NO_FLIGHT, NO_VISITOR, ST_HAB, ST_IDLE, ST_ALERT, ST_WATCH, ST_FLEE, ST_DIVE, ST_APPROACH, ST_EAT, ST_SEEK, ST_SHELTER, ST_HUDDLE,
-  ST_FULL,
+  ST_FULL, RT_DUSK,
   BOLD_CURIOUS, BOLD_NOTICE, ST_QUIET,
   NOTICE_FOG, ALERT_T, WATCH_T, APPROACH_T, APPROACH_FRUIT_T, APPROACH_STOP, STRIKE_STARTLE, SETTLE_STAYS_AT, TILE_KEY,
 } from '../data/creatures.mjs';
@@ -112,7 +112,7 @@ export function notice_scene(game, level, i, rt, world) {
       return 0;   // she looks up; a Tuliko that is still wet airs when she is calm again, not on this action
     }
   }
-  return place.cr_sp[i] === SP_TULIKO ? air_tick(game, level, i, world) : gaze_tick(game, level, i, rt, world);
+  return place.cr_sp[i] === SP_TULIKO ? air_tick(game, level, i, world, rt < RT_DUSK ? 1 : 0) : gaze_tick(game, level, i, rt, world);
 }
 
 // Did a strike land within STRIKE_STARTLE tiles of creature i?
