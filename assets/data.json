@@ -5,7 +5,7 @@
   {
    "name": "sound/table",
    "file": "src/data/effects.mjs",
-   "sha256": "7621125a4f91b6c4aab32854dc3728f779b30f7b4cf256a95e7d6ed358e9452c",
+   "sha256": "859a01d176e2d29b041de5ac693b9033157685f1ef58afc69d371ca3d2a159c9",
    "origin": "game",
    "path": "prototypes/exploration/src/sound/blips.mjs",
    "made": "typed",
@@ -33,7 +33,7 @@
   {
    "name": "words/partner-words",
    "file": "src/data/partner-words.mjs",
-   "sha256": "128239f4c8eda0c3dfa6a703a3dc134421286c8b6a000753de9efbd1e55a47bb",
+   "sha256": "c18158373598126f90084d8163562f76eba6083ff0681cda152a36a7ed4eb873",
    "origin": "ours",
    "given_by": "the editor's final strings for the partner at heel (bus db9e7c, w7-heel-1): the sign, the menu row, the top bar and the check button",
    "made": "typed",
@@ -211,7 +211,7 @@
   {
    "name": "words/pieces-words",
    "file": "src/data/pieces-words.mjs",
-   "sha256": "b6c76ef6e5f58ebc3e124700457caca87b4352da8e1e6f43e853b1e65cd4f482",
+   "sha256": "c5ccb070dcf58e00577dea66733dc8bc6ab9a10d4ed010941f9d532200814109",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",

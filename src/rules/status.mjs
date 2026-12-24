@@ -19,7 +19,7 @@ import {
   GOAL_FRUIT, LAST_NO_WAY, BED_HERE,
 } from '../data/codes.mjs';
 import { MSG_NONE, MSG_TAKE_ASK, MSG_CASSETTE_CARD, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE,
-  MSG_TEACH_STRIKE } from '../data/codes.mjs';
+  MSG_TEACH_STRIKE, MSG_TEACH_WARM } from '../data/codes.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
 import { prints_tile, prints_marks } from './prints.mjs';
@@ -59,7 +59,7 @@ function teach_fill(out, game, lv) {
 export function status_is_teach(out) {
   const kind = out.msg_kind;
   return kind === MSG_TEACH_FRUIT || kind === MSG_TEACH_GO || kind === MSG_TEACH_END || kind === MSG_TEACH_STONE ||
-    kind === MSG_TEACH_STRIKE ? 1 : 0;
+    kind === MSG_TEACH_WARM || kind === MSG_TEACH_STRIKE ? 1 : 0;
 }
 
 // The compass way (a WAY_* code) from the place he is in to the place at realm cell `cell`, by the places across and down.

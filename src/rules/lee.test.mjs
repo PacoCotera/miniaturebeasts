@@ -4,7 +4,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game_new, game_set_cell, game_set_phase, game_set_pos, game_here, game_press_start } from '../state/game.mjs';
 import { dock_mibi_add, dock_mibi_set, dock_carry_add, dock_set_out } from '../state/dock.mjs';
-import { weather_band_set } from '../state/weather.mjs';
+import { weather_band_set, weather_bank_set, weather_band_gone } from '../state/weather.mjs';
+import { partner_weather } from '../state/partner-weather.mjs';
+import { signs_partner_weather } from './signs.mjs';
+import { PW_NONE, PW_SETTLE, PW_BOUNCE } from '../data/partner.mjs';
+import { MSG_PT_SETTLES, MSG_PT_BOUNCES } from '../data/codes.mjs';
+import { SP_PEPLOS } from '../data/species.mjs';
 import { strike_set_out, strike_land_stray } from './strike.mjs';
 import { strike_pass_set, strike_stray_set } from '../state/strike.mjs';
 import { signs_after_act, signs_lee_line } from './signs.mjs';
@@ -139,4 +144,45 @@ test('the line is said once on a walk; walking on, no rain, told to stay, a youn
   stopped(loika, lv);
   assert.equal(loika.partner >= 0 && partner_lee(loika), 0, 'no other kind');
   assert.equal(game_here(loika).pt_x >= 0, true);
+});
+
+// The Peplos at his heel reads the weather's turn (state/partner-weather.mjs): the band or the bank is laid, then she is asked.
+function weather_of(kind, band, bank) {
+  const g = walk_with(kind);
+  weather_band_gone(g.weather);
+  if (band !== null) weather_band_set(g.weather, band.x, 1, band.t);
+  if (bank !== null) weather_bank_set(g.weather, { ...bank, at: 0 });
+  return g;
+}
+
+test('a Peplos at his heel settles for rain or a fog bank within 12 light and bounces when it will clear; never twice in a row', () => {
+  assert.equal(partner_weather(weather_of(SP_PEPLOS, { x: 2.3, t: 0 }, null)), PW_SETTLE, 'rain comes in 9');
+  assert.equal(partner_weather(weather_of(SP_PEPLOS, { x: 1.9, t: 0 }, null)), PW_NONE, 'in 21: not yet');
+  assert.equal(partner_weather(weather_of(SP_PEPLOS, { x: 4, t: 0 }, null)), PW_NONE, 'it rains and goes on');
+  assert.equal(partner_weather(weather_of(SP_PEPLOS, { x: 5.3, t: 0 }, null)), PW_BOUNCE, 'the rain stops in 9');
+  assert.equal(partner_weather(weather_of(SP_PEPLOS, { x: 4, t: 85 }, null)), PW_BOUNCE, 'a lull begins in 5');
+  assert.equal(partner_weather(weather_of(SP_PEPLOS, null, { x: 8, y: 5.5, dx: -0.08, dy: 0 })), PW_SETTLE, 'the bank comes in 2');
+  assert.equal(partner_weather(weather_of(SP_PEPLOS, null, { x: 7.7, y: 5.5, dx: 0.08, dy: 0 })), PW_BOUNCE, 'the bank leaves in 3');
+  assert.equal(partner_weather(weather_of(SP_PEPLOS, null, { x: 6, y: 5.5, dx: 0.08, dy: 0 })), PW_NONE, 'it stays');
+  const both = weather_of(SP_PEPLOS, { x: 5.3, t: 0 }, { x: 8, y: 5.5, dx: -0.08, dy: 0 });
+  assert.equal(partner_weather(both), PW_SETTLE, 'the nearer turn wins: the bank in 2, the rain stops in 9');
+  const g = weather_of(SP_PEPLOS, { x: 2.3, t: 0 }, null);
+  signs_partner_weather(g);
+  assert.deepEqual(Array.from(g.note_kind.slice(0, g.note_n)), [MSG_PT_SETTLES]);
+  g.note_n = 0;
+  signs_partner_weather(g);
+  assert.equal(g.note_n, 0, 'the same line is not said again');
+  weather_band_set(g.weather, 5.3, 1, 0);
+  signs_partner_weather(g);
+  assert.deepEqual(Array.from(g.note_kind.slice(0, g.note_n)), [MSG_PT_BOUNCES]);
+});
+
+test('no help from a Loika, from a Peplos told to stay, or with no partner', () => {
+  assert.equal(partner_weather(weather_of(SP_LOIKA, { x: 2.3, t: 0 }, null)), PW_NONE);
+  const g = weather_of(SP_PEPLOS, { x: 2.3, t: 0 }, null);
+  partner_stay(g);
+  assert.equal(partner_weather(g), PW_NONE);
+  signs_partner_weather(g);
+  assert.equal(g.note_n, 0);
+  assert.equal(partner_weather(game_new()), PW_NONE);
 });

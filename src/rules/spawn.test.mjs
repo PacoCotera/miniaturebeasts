@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { spawn_enter, spawn_arrive } from './spawn.mjs';
+import { spawn_enter, spawn_arrive, spawn_off_rocks } from './spawn.mjs';
 import { creatures_tick } from './creatures.mjs';
 import { dice_draw_isii, dice_draw_iiis } from './dice.mjs';
 import { game_new, game_set_pos, game_set_cell, game_here, game_light_spend } from '../state/game.mjs';
@@ -19,7 +19,7 @@ import { manifest_record } from '../store/seed-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { SP_WANDER_BELOW, SP_SHED_BELOW } from '../data/species.mjs';
 import { ST_IDLE, ST_HAB, NO_SITE, SLOT_N, SLOT_BED } from '../data/creatures.mjs';
-import { stand_ground } from './stand.mjs';
+import { stand_ground, stand_walks } from './stand.mjs';
 import { night_fed_add } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
 
@@ -210,4 +210,21 @@ test('a step is one tile, to ground it can stand on, with the facing of its side
       if (dx !== 0) assert.equal(place.cr_face[i], dx);
     }
   }
+});
+
+test('a creature put on a tile where a gap\'s rocks stand starts on the nearest free tile beside', () => {
+  const level = level_of_place();
+  const game = game_with(level, KINDS);
+  spawn_enter(game, level);
+  const place = game_here(game);
+  const [x, y] = [place.cr_x[0], place.cr_y[0]];
+  level.dgap_n = 1;   // rocks on her tile (a spot to the west of it, facing east)
+  level.dgap_x[0] = x - 1;
+  level.dgap_y[0] = y;
+  level.dgap_face[0] = 1;
+  assert.equal(stand_walks(level, x, y), 0);
+  spawn_off_rocks(game, level);
+  assert.equal(stand_walks(level, place.cr_x[0], place.cr_y[0]), 1, 'she stands on ground that walks');
+  assert.ok(cheb(x, y, place.cr_x[0], place.cr_y[0]) <= 3 && cheb(x, y, place.cr_x[0], place.cr_y[0]) >= 1, 'beside');
+  assert.equal(place.cr_px[0], place.cr_x[0]);
 });

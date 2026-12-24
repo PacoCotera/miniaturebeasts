@@ -183,6 +183,7 @@ export const WILD_GROUND_MS = 150;   // a Rupar's first three go-to-ground pictu
 export const WILD_FLEE_MS = 100;   // her four flee frames change every this many ms, in a loop, while she dashes
 export const WILD_FLUTTER_FLEE_MS = 55;   // the Peplos's flutter frames change this fast, in a loop, while she flees (her walk's, faster)
 export const WILD_SETTLED_MS = 1200;   // her two settled frames change every this many ms, in a loop, while she is settled
+export const PARTNER_BOB_MS = 300;   // the partner Peplos's bounce changes her bob frame every this many ms, in a loop, while she bounces
 export const WILD_WALK_MS = 85;   // her walk frames change every this many ms: one a half of a step
 export const PAWN_TWEEN_MS = 110;       // the pawn slides to his new tile in this time after a tapped step (the reference's tween of RT.pl)
 export const PAWN_WALK_TWEEN_MS = 150;  // and in this time for a step of a held arrow, drawn stand and step frame in turn
