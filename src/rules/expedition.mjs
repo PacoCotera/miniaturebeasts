@@ -7,6 +7,7 @@ import {
   CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH, MSG_TEACH_GO, MSG_TEACH_END, MSG_DOCKED,
   MSG_SET_OUT_DAWN, MSG_LAND_NAMED,
 } from '../data/codes.mjs';
+import { CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE } from '../data/codes.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
 import { COST_MAP_STEP, PART_NIGHT } from '../data/day.mjs';
@@ -247,13 +248,12 @@ export function expedition_edge_crosses(game, world) {
   return verdict.why === 0 ? 1 : 0;
 }
 
-// The words the step across the edge he faces is refused with (0 where it crosses or is no edge): the check button reads them to say
-// "Needs a Tuliko" where mud or scree lies across.
-export function expedition_edge_why(game, world) {
-  if (game.phase !== PHASE_PLACE) return 0;
-  if (walk_check(world.lv[game.slot], game.x, game.y, game.facing) !== WHY_EDGE) return 0;
+// Does mud or scree lie across the edge he faces, with no Tuliko to take him over? (0 where the step crosses, is no edge, or other words.)
+// The check button then says "Needs a Tuliko" and, pressed, the line a step gives.
+function edge_needs_tuliko(game, world) {
+  if (game.phase !== PHASE_PLACE || walk_check(world.lv[game.slot], game.x, game.y, game.facing) !== WHY_EDGE) return 0;
   cross_verdict(game, world, game.facing);
-  return verdict.why;
+  return verdict.why === MSG_BLOCK_WADE || verdict.why === MSG_BLOCK_SCREE ? 1 : 0;
 }
 
 // A step off the edge: the press of a direction that walk_check calls the place's edge. It crosses into the next place, or
@@ -335,6 +335,7 @@ export function expedition_status(out, game, world) {
     status_fill(out, game, world.lv[game.slot], world);
     out.phase = game.phase;
     out.edge = expedition_edge_crosses(game, world);
+    if (edge_needs_tuliko(game, world) === 1) out.check = CHECK_NEEDS_TULIKO;
     return;
   }
   status_clock(out, game);
@@ -397,9 +398,19 @@ function screen_press(game, world, action) {
     else map_other(game, world, action);
     return;
   }
+  place_press(game, world, action);
+}
+
+// A press in a place: a step off the edge crosses or says why not; the check button at an edge with scree or mud across says what lacks.
+function place_press(game, world, action) {
   const dir = walk_dir_of(action);
   const lv = world.lv[game.slot];
   if (dir >= 0 && walk_check(lv, game.x, game.y, dir) === WHY_EDGE) { cross_edge(game, world, dir); return; }
+  if (action === ACT_CONFIRM && edge_needs_tuliko(game, world) === 1) {   // "Needs a Tuliko": the words of the step, nothing spent
+    game_press_start(game);
+    game_set_msg(game, verdict.why, 0, 0);
+    return;
+  }
   const reach = sight_call_reach(game);
   if (action === ACT_REST) press_rest_slice(game, lv, world);   // the next slice of a rest at camp: the press that began it goes on
   else press_action(game, lv, action, world);
