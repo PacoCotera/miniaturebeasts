@@ -30,8 +30,7 @@ function drink_art(art, kind) {
 function flee_art(art, kind) {
   return kind === SP_TUIKIS ? art.creature_tuikis_flee : art.creature_flee;
 }
-// The picture of a pose that lies or settles: the Tuliko's hop or air, the Wickle's gaze, the Rupar's sun, the Peplos's bounce or
-// settled frame.
+// The picture of a pose that lies or settles: the Tuliko's hop or air, the Wickle's gaze, the Rupar's sun, the Peplos's frames.
 const settled_art = (art, pose) => (pose.hop >= 0 ? art.creature_tuliko_hop[pose.hop]
   : pose.air >= 0 ? art.creature_tuliko_air[pose.air]
   : pose.gaze >= 0 ? art.creature_wickle_gaze[pose.gaze]

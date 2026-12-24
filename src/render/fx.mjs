@@ -458,8 +458,7 @@ function wild_moved(fx, game, i, now, motion) {
   const slid = wild_at(fx, slot, now, motion);
   wild.x = slid.x;
   wild.y = slid.y;
-  wild.step = slide_step(fx, slot, now, wild_walks(pl, i));
-  wild.drop = wild.step >= 0 ? dropping(fx, slot) : 0;   // she is going down a face now
+  wild.step = slide_step(fx, slot, now, wild_walks(pl, i)); wild.drop = wild.step >= 0 ? dropping(fx, slot) : 0;   // down a face
   const beats = wild_beats(pl.cr_id[i], now);
   wild.beat = beats & 1;
   wild.frame = beats & 3;

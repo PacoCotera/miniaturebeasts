@@ -30,8 +30,7 @@ import {
   habit_lose, dew_act, sun_tick, sun_due, SUN_NOT, gaze_tick, habit_start, habit_play, habit_free,
   habit_at_spot,
 } from './habit.mjs';
-import { air_tick } from './air.mjs';
-import { hop_tick } from './hop.mjs';
+import { air_tick, hop_tick } from './air.mjs';
 import { flight_start, flight_act, face_him, unhurried } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';

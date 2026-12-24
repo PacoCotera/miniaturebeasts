@@ -14,7 +14,6 @@ import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { sites_open, sites_rock, stones_site, stones_side, sites_field, SITE_FIELD } from './sites.mjs';
 import { stand_ground, stand_hidden, stand_bare, stand_walks } from './stand.mjs';
 import { trees_each } from '../state/sites.mjs';
-import { level_way_at } from '../state/level.mjs';
 import { game_here } from '../state/game.mjs';
 import { GROUND_ROCK } from '../data/hold.mjs';
 import { ID_MAX } from '../data/night.mjs';
@@ -252,7 +251,8 @@ function rock_under(level, x, y) {
 // Rupar dug through those rock rows.
 export function sites_tuliko_drop(level, x, y) {
   if (y < 0 || y + FACE_ROWS >= level.grid.height || rock_under(level, x, y + 1) === 0 || lip_of_drop(level, x, y + 1) === 0) return 0;
-  return level_way_at(level, x, y + 1) < 0 ? 1 : 0;
+  for (let k = 0; k < level.way_n; k++) if (level.way_y[k] === y && (x === level.way_x[k] || x === level.way_x[k] + 1)) return 0;
+  return 1;
 }
 
 // The lips of the place's drops, row by row: the `pick`th lands its tile in `out`; returns how many there are.
