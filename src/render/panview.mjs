@@ -45,22 +45,26 @@ export function next_slot(game, held, places, dx, dy) {
   return cell_fits(game, places, game.slot, neighbour) ? neighbour : -1;
 }
 
-// Copies the picture src into out where it is not nothing; the pixels inside the place's picture (the view's corner `corner` in that
-// picture's pixels, `world` holding its size pic_w x pic_h) only when `inside` is 1.
-function put(out, src, corner, world, inside) {
+// Copies the picture src into out. The place's own pass (`near` null): every pixel inside its picture (the view's corner `corner` in
+// that picture's pixels, `world` holding its size pic_w x pic_h), outside it only where not nothing (the rain). A neighbour's pass
+// (`near` = { x, y, w, h }, its picture's corner in the view's and its size): every pixel inside the neighbour's picture and outside
+// the place's, nothing else; past the night's reach a pixel is 0 and still hides the fog's ink.
+function put(out, src, corner, world, near) {
   for (let vy = 0; vy < VIEW_H; vy++) {
     const row_in = corner.y + vy >= 0 && corner.y + vy < world.pic_h;
     for (let vx = 0; vx < VIEW_W; vx++) {
       const at = vy * VIEW_W + vx;
-      const in_pic = row_in && corner.x + vx >= 0 && corner.x + vx < world.pic_w ? 1 : 0;
-      if (in_pic === 1 ? inside === 1 : src[at] !== 0) out[at] = src[at];
+      const in_pic = row_in && corner.x + vx >= 0 && corner.x + vx < world.pic_w;
+      if (near === null) {
+        if (in_pic || src[at] !== 0) out[at] = src[at];
+      } else if (!in_pic && near.x + vx >= 0 && near.x + vx < near.w && near.y + vy >= 0 && near.y + vy < near.h) out[at] = src[at];
     }
   }
 }
 
 // The place next door at the cell step `step` ([dx, dy]), drawn where it lies beside the place (`frame`: the world, the tile
 // set, the scene, the view's corner `at` in the place's picture, the baked places, the place's tiles and the held world) and put
-// in out outside the place's picture.
+// in out outside the place's picture, inside its own.
 function next_draw(out, frame, neighbour, step) {
   const { world, set, sc, at, places, tiles, held } = frame;
   const tx = step[0] * tiles.width;
@@ -73,7 +77,7 @@ function next_draw(out, frame, neighbour, step) {
   world_fill(scratch, places[neighbour], set);
   // the neighbour's own lists in force drop its decor
   neighbour_draw(port_of(piece, { x: cx, y: cy }), scratch, set, sc, { tx, ty, lv: held.lv[neighbour] });
-  put(out, piece, at, world, 0);
+  put(out, piece, at, world, { x: cx, y: cy, w: pic_w, h: pic_h });
 }
 
 // Draws the view slid into out (VIEW_W x VIEW_H palette numbers): `slid` = { world, cam, dir, frac } the place's world record, its camera,
@@ -97,5 +101,5 @@ export function panview_draw(out, slid, loaded, sc, held) {
   }
   // the place is drawn last: the neighbours put only outside its picture and it only inside, so the one picture serves both
   world_draw(port_of(piece, at), world, loaded.set, loaded.art, sc);
-  put(out, piece, at, world, 1);
+  put(out, piece, at, world, null);
 }

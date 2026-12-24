@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { world_draw, reeds_open } from './world.mjs';
+import { world_draw, reeds_open, neighbour_draw } from './world.mjs';
 import { find_seen, creature_seen, veil_make, veil_pixel, veil_cover_load } from './veil.mjs';
 import { cover_table } from './veil-cover.mjs';
 import { ground_tint } from './world-ground.mjs';
@@ -396,4 +396,28 @@ test('an animal 4 tiles off fades through the night\'s start and the day\'s turn
       }
     }
   }
+});
+
+// The place next door in the edge peek is lit as his own place would be at that spot: in the storm every ground pixel of it takes the storm's
+// table, as the ground of his own place does (the band lies over the place).
+test('the place next door takes the storm\'s table as his own place does', () => {
+  const draw_next = (storm) => {
+    const { world, set, sc, place } = scene_make(LEVEL_CLEAR);
+    place.layer_n = 1;   // a ground of one tile everywhere
+    place.layer = new Uint16Array((place.width + 2 * place.apron + 1) * (place.height + 2 * place.apron + 1)).fill(3);
+    if (storm) weather_band_set(sc.game.weather, (sc.game.cell % MAP_W) - 1, 1, 0);
+    const wide = 24 + 2 * EDGE_M, high = 28 + 2 * EDGE_M;
+    veil_make(sc.veil, new Uint8Array(wide * high), wide, high);   // all in sight
+    const pixels = new Uint8Array(VIEW_W * VIEW_H);
+    neighbour_draw(port_of(pixels, { x: 300, y: 400 }), world, set, sc, { tx: 3, ty: 0, lv: sc.lv });
+    return { pixels, wl: sc.wl };
+  };
+  const clear = draw_next(0), storm = draw_next(1);
+  assert.equal(storm.wl.overcast, 1);
+  let changed = 0;
+  for (let i = 0; i < clear.pixels.length; i++) {
+    assert.equal(storm.pixels[i], storm.wl.storm[clear.pixels[i]], 'pixel ' + i);
+    if (storm.pixels[i] !== clear.pixels[i]) changed++;
+  }
+  assert.ok(changed > 0, 'the storm changes the place next door: ' + changed);
 });

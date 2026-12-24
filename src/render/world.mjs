@@ -21,7 +21,7 @@ import { holes_draw } from './holes.mjs';
 import { soil_of, way_pull } from './dig.mjs';
 import { ember_pick, ember_blit, ember_partner, creature_lut, light_is_night } from './ember.mjs';
 import { ground_draw } from './ground.mjs';
-import { world_ground_draw, clump_ink, reed_on_edge, lamp_ink } from './world-ground.mjs';
+import { world_ground_draw, neighbour_tint, clump_ink, reed_on_edge, lamp_ink } from './world-ground.mjs';
 import { wayups_draw } from './wayup.mjs';
 import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
@@ -439,33 +439,33 @@ function over_draw(port, art, sc) {
   if (sc.st.mark_x >= 0) brackets_draw(port, sc.st.mark_x, sc.st.mark_y);
 }
 
-// The ink of a prop of the place next door: a tree's trunk through the trunk's table and the lamp, any other prop through the prop's.
-function neighbour_ink(light, tree) {
-  return tree ? { lut: light.trunk, cut: null, lamp: light } : { lut: light.prop, cut: null, lamp: null };
-}
-
 // A place next door in the edge peek, its picture lying at (next.tx, next.ty) tiles from the explorer's place's picture and
 // `next.lv` its level, seen by the port's camera of its own picture: the ground, the place's veil mask read there, the lamp, and
-// its props and crowns on the tiles that are lifted. No bush, creature or mark is drawn (the reference's window draws the ground
-// and the props of a neighbour alone).
+// its props and crowns on the tiles that are lifted, all lit as his own place is at that spot (the storm, the night, the fog's reach).
+// No bush, creature or mark is drawn (the reference's window draws the ground and the props of a neighbour alone).
 export function neighbour_draw(port, world, set, sc, next) {
   const light = sc.light;
   const { tx, ty } = next;
+  const own = { x: port.x + tx * TILE, y: port.y + ty * TILE };   // the camera in his picture's pixels
   ground_draw(port, world.place, next.lv, set);
   wayups_draw(port, next.lv, sc, null);
-  veil_apply(port, world, sc.veil, { lut: light.ground, dark: light.veil, dots: light.dots }, { at_x: tx, at_y: ty, wl: null });
+  const look = neighbour_tint(sc, port, tx, ty);
+  veil_apply(port, world, sc.veil, look, { at_x: tx, at_y: ty, wl: look.wl });
   light_lamp(port, light, (sc.game.x + APRON - tx) * TILE + (TILE >> 1), (sc.game.y + APRON - ty) * TILE + (TILE >> 1), sc.game);
   for (let rank = 0; rank < world.prop_n; rank++) {
     const k = world.prop_order[rank];
     const tree = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN;
-    if (!prop_shown(sc, tree, Math.floor(world.prop_x[k] / TILE) + tx, Math.floor(world.prop_y[k] / TILE) + ty)) continue;
+    const px = Math.floor(world.prop_x[k] / TILE) + tx, py = Math.floor(world.prop_y[k] / TILE) + ty;
+    if (!prop_shown(sc, tree, px, py)) continue;
+    const lut = lit(sc, own, px, py, tree ? light.trunk : light.prop);
     const at = { x: world.prop_x[k], y: world.prop_y[k] };
-    set_sprite_blit(port, set, world.prop_kind[k], at, neighbour_ink(light, tree));
+    set_sprite_blit(port, set, world.prop_kind[k], at, { lut, cut: null, lamp: tree ? light : null });
   }
   for (let i = 0; i < world.crown_n; i++) {
-    if (veil_hidden(sc.veil, Math.floor(world.crown_x[i] / TILE) + tx, Math.floor(world.crown_y[i] / TILE) + ty)) continue;
+    const px = Math.floor(world.crown_x[i] / TILE) + tx, py = Math.floor(world.crown_y[i] / TILE) + ty;
+    if (veil_hidden(sc.veil, px, py)) continue;
     const at = { x: world.crown_x[i], y: world.crown_y[i] };
-    set_sprite_blit(port, set, world.crown_kind[i], at, { lut: light.crown, cut: null, lamp: light });
+    set_sprite_blit(port, set, world.crown_kind[i], at, { lut: lit(sc, own, px, py, light.crown), cut: null, lamp: light });
   }
 }
 

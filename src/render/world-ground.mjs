@@ -28,6 +28,14 @@ export function ground_tint(sc, port) {
   };
 }
 
+// The ground's tint for the place next door, whose picture lies (tx, ty) tiles from the explorer's: the same tables as his own place (the
+// storm, the night, the band), the fog's centre moved by the same tiles so the bank reaches on across the seam.
+export function neighbour_tint(sc, port, tx, ty) {
+  const look = ground_tint(sc, port);
+  if (look.wl !== null) look.wl = { ...look.wl, fog_cx: look.wl.fog_cx - tx * TILE, fog_cy: look.wl.fog_cy - ty * TILE };
+  return look;
+}
+
 // A reed's dark green (103) reads where a storm table or the dark table applies what 106 does (the bush's grey: pixel desk 12-24); 103 is
 // in the bush's picture too, so the tables keep their own answer for it and only the reed's ink changes. A copy of the table, made as used.
 function reed_pick(table) {
