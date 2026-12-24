@@ -7,6 +7,7 @@
 import { partner_lights } from '../state/partner-lights.mjs';
 import { PARTNER_LAMP_R } from '../data/partner.mjs';
 import { VIEW_W, VIEW_H, BAYER4 } from '../data/walk.mjs';
+import { scratch_sprites as other } from './scratch.mjs';
 import {
   LEVEL_NIGHT, LEVEL_DUSK, LEVEL_CLEAR, LAMP_R, LAMP_BAND, PART_DAWN, PART_MORNING, PART_AFTERNOON, PART_DUSK, PART_NIGHT,
   DAY_LIGHT, DAY_PART_N, PART_LEN, PART_FROM,
@@ -108,7 +109,7 @@ function light_part_table(tables, part) {
 }
 
 // level: the clock's light (clear, dusk, night); part: the part of day, which only the clear level reads. lamp_far: how far the night's
-// lamp is open, 0 (its own radius) to 16 (the screen's far corner), while the day changes over (render/light-cross.mjs).
+// lamp is open, 0 (its own radius) to 16 (the screen's far corner), while the day changes over (light_cross_draw below).
 export function light_set(light, level, part, lamp_far = 0) {
   const tables = light.tables;
   light.level = level;
@@ -216,8 +217,6 @@ export function light_lamp(port, light, cx, cy, game) {
 export const CROSS_SHARE = 96;   // of a hundred
 export const CROSS_LEVELS = 16;
 
-let scratch = null;
-
 function level_of(part) {
   if (part === PART_NIGHT) return LEVEL_NIGHT;
   return part === PART_DUSK ? LEVEL_DUSK : LEVEL_CLEAR;
@@ -237,17 +236,17 @@ export function cross_find(spent) {
 }
 
 // Draws the world with `draw(pixels)`: at once when no change is on, else through both parts and merged. The light record ends set to
-// the part the clock is in, as light_set of the caller left it.
+// the part the clock is in, as light_set of the caller left it. The first draw waits in the look-around's sprite picture (render/
+// scratch.mjs, view sized and already counted): the look-around never draws while the walk or the edge peek does.
 export function light_cross_draw(light, status, pixels, draw) {
   const at = cross_find(status.spent);
   if (at < 0) { draw(pixels); return; }
-  if (scratch === null || scratch.length !== pixels.length) scratch = new Uint8Array(pixels.length);
   const level = at % CROSS_LEVELS;
   const to = Math.floor(at / CROSS_LEVELS);
   const from = (to + DAY_PART_N - 1) % DAY_PART_N;
-  scratch.set(pixels);
+  other.set(pixels);
   light_set(light, level_of(from), from, level);
-  draw(scratch);
+  draw(other);
   light_set(light, level_of(to), to, to === PART_NIGHT ? CROSS_LEVELS - level : 0);
   draw(pixels);
   const rows = Math.floor(pixels.length / VIEW_W);
@@ -255,7 +254,7 @@ export function light_cross_draw(light, status, pixels, draw) {
     const row = (vy & 3) << 2;
     for (let vx = 0; vx < VIEW_W; vx++) {
       const at = vy * VIEW_W + vx;
-      if (BAYER4[row + (vx & 3)] >= level) pixels[at] = scratch[at];   // under the level: the incoming picture stays
+      if (BAYER4[row + (vx & 3)] >= level) pixels[at] = other[at];   // under the level: the incoming picture stays
     }
   }
   light_set(light, level_of(status.part), status.part);

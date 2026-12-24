@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { world_draw, reeds_open } from './world.mjs';
-import { find_seen, veil_make, veil_pixel, veil_cover_load } from './veil.mjs';
+import { find_seen, creature_seen, veil_make, veil_pixel, veil_cover_load } from './veil.mjs';
 import { cover_table } from './veil-cover.mjs';
 import { ground_tint } from './world-ground.mjs';
 import { head_sort, reed_sort_over, picture_on } from './reeds-clear.mjs';
@@ -26,12 +26,10 @@ import { level_make } from '../store/level.mjs';
 import { game_new } from '../state/game.mjs';
 import { status_new } from '../rules/status.mjs';
 import { LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK, PART_AFTERNOON, PART_DUSK, PART_NIGHT, PART_DAWN, PART_MIDDAY } from '../data/day.mjs';
-import { TILE, APRON, PROP_SORT_BIAS, T_WATER, EDGE_M, BAYER4 } from '../data/walk.mjs';
+import { TILE, APRON, PROP_SORT_BIAS, T_WATER, EDGE_M, BAYER4, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { CREATURE_SORT } from '../data/creatures.mjs';
 
 const pack = (name) => Uint8Array.from(readFileSync(new URL('../../baked/pack/' + name + '.pack', import.meta.url)));
-const VIEW_W = 450;
-const VIEW_H = 600;
 
 function scene_make(level) {
   const tiles = tiles_load(pack('tiles'));
@@ -289,4 +287,56 @@ test('the day changes over: whole at the ends, a matrix of the two inside', () =
   assert.notDeepEqual(mid, after);
   assert.ok(cross_find(0) >= 0, 'the night to dawn crosses the day\'s turn');
   assert.deepEqual(crossed(24, PART_DAWN, cam), pure(PART_DAWN, cam));
+});
+
+// What stands near him does not drop out of the night's picture drawn while the clock is still at dusk or already at dawn (the sight's
+// reach is 0 then), and the animals change with their ground: they follow the picture drawn, not the clock.
+test('a bush two tiles off stays through the change; an animal past the lamp fades with its ground', () => {
+  const { world, set, sc, place } = scene_make(LEVEL_CLEAR);
+  const art = walkart_load(pack('walk')).art;
+  const feet = (APRON + 1) * TILE + 20;
+  const standing = (on) => {
+    place.prop_n = on;
+    place.prop_kind = Uint8Array.of(sprite_named('bush-big'));
+    place.prop_x = Int16Array.of((APRON + 2) * TILE + 24);
+    place.prop_y = Int16Array.of(feet);
+    place.prop_sort = Int16Array.of(feet + 3 + PROP_SORT_BIAS);
+    world_fill(world, place, set);
+  };
+  const cam = { x: 0, y: 0 };
+  veil_make(sc.veil, new Uint8Array((24 + 2 * EDGE_M) * (28 + 2 * EDGE_M)), 24 + 2 * EDGE_M, 28 + 2 * EDGE_M);   // nothing under the veil
+  const night = () => {
+    light_set(sc.light, LEVEL_NIGHT, PART_NIGHT);
+    const pixels = new Uint8Array(VIEW_W * VIEW_H);
+    world_draw(port_of(pixels, cam), world, set, art, sc);
+    return pixels;
+  };
+  standing(0);
+  const bare = night();
+  standing(1);
+  const bush = night();
+  let drawn = 0;
+  for (let at = 0; at < bush.length; at++) if (bush[at] !== bare[at]) drawn++;
+  assert.ok(drawn > 100, 'the bush is in the night picture drawn at dusk, 2 tiles from him: ' + drawn);
+  // the animal: a picture drawn without the lamp has no reach; the night's picture limits it; a fog bank limits both
+  const seen = (lamp, d2, fog) => {
+    const fake = { game: { x: 0, y: 0 }, light: { lamp }, wl: { d2, fog_on: fog } };
+    return creature_seen(fake, 5, 0);
+  };
+  assert.equal(seen(0, 9, 0), 1, 'the day picture while the clock is at night: no reach');
+  assert.equal(seen(1, 0, 0), 1, 'the night picture while the clock is at dusk: no limit yet');
+  assert.equal(seen(1, 9, 0), 0, 'the night picture at night: past the lamp');
+  assert.equal(seen(0, 9, 1), 0, 'in a fog bank the sight limits every picture');
+  assert.equal(seen(0, 0, 0), 1, 'by day');
+  // through the dusk-to-night change (the clock's night begins at 550): the animal 5 tiles off is in the dusk's picture throughout, and in
+  // the night's picture only while the clock has not turned; so across the window its pixels change by the matrix, never all at once
+  for (const [spent, clock_d2] of [[538, 0], [550, 9], [562, 9]]) {
+    const pictures = [];
+    sc.wl = { d2: clock_d2, fog_on: 0 };
+    light_cross_draw(sc.light, { spent, part: PART_NIGHT }, new Uint8Array(VIEW_W * VIEW_H), (to) => {
+      pictures.push(creature_seen(sc, 5, 0));
+      to.fill(0);
+    });
+    assert.deepEqual(pictures, [1, clock_d2 === 0 ? 1 : 0], 'the dusk picture keeps it; the night picture at ' + spent);
+  }
 });

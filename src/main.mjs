@@ -122,7 +122,8 @@ function place_redraw() {
     light_cross_draw(scene.light, status, view.pixels, (pixels) => world_draw(port_of(pixels, cam), world, loaded.set, loaded.art, scene));
     fx_over(view.pixels, cam, loaded.fxart, platform_now());
     cues_over(view.pixels, loaded, cam, play.game);
-  } else panview_draw(view.pixels, { world, cam, dir: pan.dir, frac: out }, loaded, scene, play.held);
+  } else light_cross_draw(scene.light, status, view.pixels,
+    (to) => panview_draw(to, { world, cam, dir: pan.dir, frac: out }, loaded, scene, play.held));
 }
 
 // The peek: the whole place and what is round it in the view, the wind alone on the bottom line.
