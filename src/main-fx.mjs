@@ -2,6 +2,7 @@
 // (data/effects.mjs) to what is seen (render/fx.mjs) and what is heard (sound/sound.mjs); no rule calls either. The record of the effects
 // lives here, the page's clock comes from main.
 import { pawn_sync, pawn_sliding } from './render/pawnslide.mjs';
+import { slab_sliding } from './render/slabslide.mjs';
 import {
   fx_new, fx_events, fx_expire, fx_live, fx_bump_dx, wild_sync, wild_beat, wild_sliding, fx_snapshot, fx_sweep, fx_strike, fx_mapflash,
   fx_pstrike,
@@ -322,7 +323,7 @@ function world_moves(game, now, motion, gone) {
   const fx = fxs.fx;
   const beat = beat_key(game, now, motion);
   const beating = beat_any(game.beat) === 1 || fxs.beat_was === 1 ? 1 : 0;   // a beat moves her every frame; last frame drawn once more
-  const sliding = fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1;
+  const sliding = fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1 || slab_sliding(fx.sl, fx.sl.slot, now) === 1;
   const moves = sliding || beat !== fxs.beat || gone || beating === 1 || hole_going(now) === 1 ? 1 : 0;
   fxs.beat = beat;
   fxs.beat_was = beat_any(game.beat);

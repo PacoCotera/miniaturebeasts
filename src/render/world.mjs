@@ -30,6 +30,7 @@ import { light_lamp, light_hero, lamp_for } from './light.mjs';
 import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
+import { slab_sliding, slab_slide_pos } from './slabslide.mjs';
 import { wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
 import { piece_shown, piece_takeable, pawn_in_front, piece_draw, mark_draw, paw_draw, tuft_draw, peplos_shadow_draw } from './pieces.mjs';
 import { wickle_clump_draw } from './pieces.mjs';
@@ -229,7 +230,11 @@ function extra_feats(sc) {
     if (lv.feat_kind[feature_i] !== FEAT_SLAB) continue;
     const x = slab_x_now(game_here(sc.game).slab, feature_i, lv.feat_x[feature_i]);
     const y = slab_y_now(game_here(sc.game).slab, feature_i, lv.feat_y[feature_i]);
-    if (find_seen(sc, x + APRON, y + APRON)) extra_add(y * TILE + SLAB_SORT, feature_i);
+    if (!find_seen(sc, x + APRON, y + APRON)) continue;
+    if (slab_sliding(sc.fx.sl, feature_i, sc.now) === 1) {   // by its drawn foot while it glides
+      slab_slide_pos(sc.fx.sl, sc.now);
+      extra_add(sc.fx.sl.y - APRON * TILE + SLAB_SORT, feature_i);
+    } else extra_add(y * TILE + SLAB_SORT, feature_i);
   }
 }
 
@@ -333,11 +338,31 @@ function fruit_draw(port, art, sc, i) {
   port_blit(port, x, y, pic_of(art.fruit, FRUIT_W, FRUIT_H, false), lit(sc, port, fruit.x[i] + APRON, fruit.y[i] + APRON, sc.light.art));
 }
 
-// Slab `slot` of the place's list, where it lies now.
+// Pod i lies on the tile the gliding slab has just left: it is drawn with the slab, under it (the slab's old tile shows what lay there).
+function pod_under_glide(sc, i) {
+  const pod = game_here(sc.game).pod, sl = sc.fx.sl;
+  return sl.slot >= 0 && slab_sliding(sl, sl.slot, sc.now) === 1 && (pod.x[i] + APRON) * TILE === sl.from_x && (pod.y[i] + APRON) * TILE === sl.from_y;
+}
+
+// Pod i of the place's list through the light of its tile.
+function pod_here_draw(port, sc, i) {
+  const pod = game_here(sc.game).pod;
+  pod_draw(port, sc.hold_art, sc.game, i, lit(sc, port, pod.x[i] + APRON, pod.y[i] + APRON, sc.light.art));
+}
+
+// Slab `slot` of the place's list, where it lies now, or where it is drawn while it glides there, with its shadow.
 function slab_here_draw(port, sc, slot) {
   const x = slab_x_now(game_here(sc.game).slab, slot, sc.lv.feat_x[slot]);
   const y = slab_y_now(game_here(sc.game).slab, slot, sc.lv.feat_y[slot]);
-  slab_draw(port, sc.hold_art, x, y, lit(sc, port, x + APRON, y + APRON, sc.light.prop));
+  const shadow = sc.pieces_art === null || sc.pieces_art === undefined ? null : sc.pieces_art.slab_shadow;
+  let px = (x + APRON) * TILE, py = (y + APRON) * TILE;
+  if (slab_sliding(sc.fx.sl, slot, sc.now) === 1) {
+    slab_slide_pos(sc.fx.sl, sc.now);
+    px = sc.fx.sl.x; py = sc.fx.sl.y;
+    const pods = game_here(sc.game).pod;
+    for (let i = 0; i < pods.count; i++) if (pods.hid[i] === 0 && pod_under_glide(sc, i)) pod_here_draw(port, sc, i);
+  }
+  slab_draw(port, sc.hold_art, shadow === undefined ? null : shadow, px, py, lit(sc, port, x + APRON, y + APRON, sc.light.prop));
 }
 
 // Draws the extras whose feet are at or above limit that are not yet drawn.
@@ -413,9 +438,8 @@ function over_draw(port, art, sc) {
   over_pieces(port, sc);
   // the pods lie over the crowns, after the bushes with fruit, as the page draws them
   for (let i = 0; i < game_here(game).pod.count; i++) {
-    if (game_here(game).pod.hid[i] === 0 && find_seen(sc, game_here(game).pod.x[i] + APRON, game_here(game).pod.y[i] + APRON))
-      pod_draw(port, sc.hold_art, game, i,
-        lit(sc, port, game_here(game).pod.x[i] + APRON, game_here(game).pod.y[i] + APRON, sc.light.art));
+    if (game_here(game).pod.hid[i] === 0 && find_seen(sc, game_here(game).pod.x[i] + APRON, game_here(game).pod.y[i] + APRON) &&
+      !pod_under_glide(sc, i)) pod_here_draw(port, sc, i);
   }
   takes_draw(port, art, sc);
   if (sc.st.front >= 0) brackets_draw(port, lv.feat_x[sc.st.front], lv.feat_y[sc.st.front]);
