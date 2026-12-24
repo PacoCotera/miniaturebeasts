@@ -5,7 +5,8 @@
 import { grid_holds } from '../state/grid.mjs';
 import { level_walks } from '../state/level.mjs';
 import {
-  PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, WALK_D2_HIGH, TELL_D2, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT, T_WATER,
+  PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, WALK_D2_HIGH, TELL_D2, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT,
+  T_WATER,
 } from '../data/walk.mjs';
 import { FACE_ROWS } from '../data/round.mjs';
 import { realm_cell_by } from '../state/realm.mjs';

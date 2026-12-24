@@ -351,7 +351,9 @@ test('explored: a place with no walkable ground is never explored', () => {
 test('tell lift: her tile and the eight round it lift, and nothing between him and her', () => {
   const { g, lv } = open(20, 20);
   assert.equal(seen_tell_lift(g, lv, 10, 10), 9);
-  for (let y = 0; y < 20; y++) for (let x = 0; x < 20; x++) assert.equal(lit(g, x, y), Math.abs(x - 10) <= 1 && Math.abs(y - 10) <= 1 ? 1 : 0, x + ',' + y);
+  for (let y = 0; y < 20; y++) {
+    for (let x = 0; x < 20; x++) assert.equal(lit(g, x, y), Math.abs(x - 10) <= 1 && Math.abs(y - 10) <= 1 ? 1 : 0, x + ',' + y);
+  }
   assert.equal(seen_tell_lift(g, lv, 10, 10), 0, 'a tile already lifted is not counted again');
 });
 
