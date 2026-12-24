@@ -37,6 +37,8 @@ import { night_sleep_set } from '../state/night.mjs';
 import { weather_band_set } from '../state/weather.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { habit_beat_line } from '../ui/habit-lines.mjs';
+import { cr_face_own } from './cr-step.mjs';
+import { game_cr_face } from '../state/creature-turn.mjs';
 
 const PEPLOS = 11;
 const ID = 60;
@@ -142,13 +144,40 @@ test('her day: the cup at dawn, her grass at midday, her edge at dusk, her grass
 test('eight at one cup: two on its sides, the others farther out with a free tile between', () => {
   const s = grass_scene({ clumps: [[8, 9]] });
   const at = [];
+  const who = [];
   for (let k = 0; k < 8; k++) {
     const tile = round_places_stand(s.g, s.lv, WID, -1, PLACE_GRASS_CUP);
     at.push([tile % TILE_KEY, (tile / TILE_KEY) | 0]);
-    wild(s, { id: WID + 10 * k, sp: WICKLE, x: at[k][0], y: at[k][1] });
+    who.push(wild(s, { id: WID + 10 * k, sp: WICKLE, x: at[k][0], y: at[k][1] }));
   }
   assert.equal(at.filter(([x, y]) => cheb(x, y, CUP[0], CUP[1]) <= 1).length, 2);
   for (let a = 2; a < 5; a++) for (let b = 0; b < a; b++) assert.ok(cheb(...at[a], ...at[b]) > 1, a + ' beside ' + b);
+  // 20 more actions at dawn with the cup full: the six who wait never move, the two on its sides drink and keep facing it
+  s.lv.feat_full[0] = 1;
+  s.g.spent = PART_FROM[PART_DAWN] + 100;
+  tick(s, 60, 0);   // each settles to her stand with the whole herd about her (they were first placed one by one)
+  const moved = new Array(8).fill(0);
+  let last = who.map((a) => [s.pl.cr_x[a], s.pl.cr_y[a]].join());
+  for (let k = 0; k < 20; k++) {
+    tick(s, 1, 0);
+    for (let a = 0; a < 8; a++) {
+      const now = [s.pl.cr_x[who[a]], s.pl.cr_y[who[a]]].join();
+      if (now !== last[a]) moved[a] += 1;
+      last[a] = now;
+    }
+  }
+  for (let a = 0; a < 8; a++) if (cheb(s.pl.cr_x[who[a]], s.pl.cr_y[who[a]], CUP[0], CUP[1]) > 1) assert.equal(moved[a], 0, a + ' waits');
+  for (const a of who.slice(0, 2)) assert.equal(s.pl.cr_face[a], Math.sign(CUP[0] - s.pl.cr_x[a]), a + ' faces the cup');
+});
+
+test('beside a cup on either side she keeps facing it: her own way is for open ground', () => {
+  for (const side of [-1, 1]) {
+    const s = grass_scene({ clumps: [[8, 9]] });
+    const i = wild(s, { id: WID, sp: WICKLE, x: CUP[0] + side, y: CUP[1] });
+    game_cr_face(s.g, i, -side);
+    cr_face_own(s.g, s.lv, i);
+    assert.equal(s.pl.cr_face[i], -side, 'side ' + side);
+  }
 });
 
 const WATCH = 2;   // data/creatures.mjs ST_WATCH

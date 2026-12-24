@@ -144,6 +144,22 @@ function cup_drinkable(level, place, i, slot) {
   return level.feat_y[slot] === place.cr_y[i] && Math.abs(level.feat_x[slot] - place.cr_x[i]) === 1 ? 1 : 0;
 }
 
+// Does a creature other than i stand on (x, y).
+function tile_taken(place, i, x, y) {
+  for (let k = 0; k < place.cr_n; k++) {
+    if (k !== i && place.cr_x[k] === x && place.cr_y[k] === y) return 1;
+  }
+  return 0;
+}
+
+// Can a Wickle not drink at the cup at `slot`: others stand on both the tile east and the tile west of it, and she drinks from no other.
+function cup_sides_taken(level, place, i, slot) {
+  if (place.cr_sp[i] !== SP_WICKLE) return 0;
+  const x = level.feat_x[slot];
+  const y = level.feat_y[slot];
+  return tile_taken(place, i, x - 1, y) === 1 && tile_taken(place, i, x + 1, y) === 1 ? 1 : 0;
+}
+
 // The nearest full cup within SEEK_RANGE by walking distance (the first of a tie) that he stands `keep` tiles or more from, or NO_CUP.
 function cup_to_seek(game, level, i, keep) {
   const place = game_here(game);
@@ -153,6 +169,7 @@ function cup_to_seek(game, level, i, keep) {
     const x = level.feat_x[slot];
     const y = level.feat_y[slot];
     if (!cup_open(game, level, slot, keep) || cheb(place.cr_x[i], place.cr_y[i], x, y) > SEEK_RANGE) continue;
+    if (cup_sides_taken(level, place, i, slot) === 1) continue;
     // a Wickle beside a cup on her wrong side stands and drinks from none
     if (cheb(place.cr_x[i], place.cr_y[i], x, y) <= 1 && cup_drinkable(level, place, i, slot) === 0) return NO_CUP;
     const dist = cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);

@@ -3,6 +3,7 @@
 // stepToward. Writes only through state/ (game_cr_move, game_cr_held).
 import { HELD_GREEDY, TILE_KEY, ST_IDLE } from '../data/creatures.mjs';
 import { HAB_NONE } from '../data/habit.mjs';
+import { FEAT_CUP } from '../data/pieces.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { dice_draw_isii, dice_draw_isiii, dice_draw_iiis, dice_pick_index } from './dice.mjs';
@@ -112,19 +113,31 @@ export function cr_apart(game, self, kind, x, y) {
   return 1;
 }
 
+// Does a cup stand on a tile beside (x, y).
+function cup_beside(level, x, y) {
+  for (let slot = 0; slot < level.feat_n; slot++) {
+    if (level.feat_kind[slot] === FEAT_CUP && cheb(x, y, level.feat_x[slot], level.feat_y[slot]) <= 1) return 1;
+  }
+  return 0;
+}
+
+// Does a bush (a feature tile) stand on a tile beside (x, y).
+function bush_beside(level, x, y) {
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if (grid_holds(level.grid, x + dx, y + dy) && level.feat_at[(y + dy) * level.grid.width + x + dx] !== 0) return 1;
+    }
+  }
+  return 0;
+}
+
 // Where creature i has arrived and stands or lies, she faces her own way, fixed by her own number (a pure hash of the realm's seed and
 // her id: the same after a reload, nothing saved, none of the game's dice drawn), not where a habit or his nearness last turned her.
-// Beside a bush or a cup, which a feature tile says, she keeps facing it.
+// Beside a bush or a cup she keeps facing it.
 export function cr_face_own(game, level, i) {
   const place = game_here(game);
   if (place.cr_st[i] !== ST_IDLE || place.cr_hab[i] !== HAB_NONE || place.cr_hide[i] !== 0) return;
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      const x = place.cr_x[i] + dx;
-      const y = place.cr_y[i] + dy;
-      if (grid_holds(level.grid, x, y) && level.feat_at[y * level.grid.width + x] !== 0) return;
-    }
-  }
+  if (bush_beside(level, place.cr_x[i], place.cr_y[i]) + cup_beside(level, place.cr_x[i], place.cr_y[i]) > 0) return;
   const face = dice_pick_index(dice_draw_iiis(level.cw.seed, place.cr_id[i], 0, 'herdface'), 2) === 0 ? -1 : 1;
   if (place.cr_face[i] !== face) game_cr_face(game, i, face);
 }
