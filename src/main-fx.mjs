@@ -323,7 +323,8 @@ function world_moves(game, now, motion, gone) {
   const fx = fxs.fx;
   const beat = beat_key(game, now, motion);
   const beating = beat_any(game.beat) === 1 || fxs.beat_was === 1 ? 1 : 0;   // a beat moves her every frame; last frame drawn once more
-  const sliding = fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1 || slab_sliding(fx.sl, fx.sl.slot, now) === 1;
+  const sliding = fx_live(fx, now) === 1 || wild_sliding(fx, now) === 1 || pawn_sliding(fx.pl, now) === 1 ||
+    slab_sliding(fx.glide, fx.glide.slot, now) === 1;
   const moves = sliding || beat !== fxs.beat || gone || beating === 1 || hole_going(now) === 1 ? 1 : 0;
   fxs.beat = beat;
   fxs.beat_was = beat_any(game.beat);

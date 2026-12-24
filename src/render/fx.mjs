@@ -69,7 +69,7 @@ export function fx_new() {
     beat_pic: new Int8Array(CR_MAX).fill(-1), beat_dx: new Int16Array(CR_MAX), beat_dy: new Int16Array(CR_MAX),
     beat_step: new Int8Array(CR_MAX).fill(-1), beat_face: new Int8Array(CR_MAX), beat_dip: new Uint8Array(CR_MAX),
     pl: pawn_slide_new(),   // the pawn's slide (render/pawnslide.mjs)
-    sl: slab_slide_new(),   // the pushed slab's glide (render/slabslide.mjs)
+    glide: slab_slide_new(),   // the pushed slab's glide (render/slabslide.mjs)
     // the veil before the press (fx_snapshot)
     snap: new Uint8Array((PLACE_MAX_W + 2 * EDGE_M) * (PLACE_MAX_H + 2 * EDGE_M)), snap_slot: -1,
   };
@@ -173,9 +173,7 @@ function event_fx(fx, game, lv, event, clock) {
   pos_of(EVENT_AT[kind], game, lv, first, second);
   if (pos.ok === 0) return;
   if (clock.motion === 1) motion_fx(fx, game, flags, clock);
-  if (kind === EV_PUSHED && clock.motion === 1) {   // the slab glides from the tile it left (the way he faces) to the one it lies on
-    slab_slide_start(fx.sl, first, (pos.x + APRON) * TILE, (pos.y + APRON) * TILE, DIR_DX[game.facing] * TILE, DIR_DY[game.facing] * TILE, clock.now);
-  }
+  if (kind === EV_PUSHED && clock.motion === 1) slab_slide_start(fx.glide, first, pos.x, pos.y, game.facing, clock.now);
   if (flags & FXF_RING_HEARD) fx.ring_heard_at = clock.now;
   if (flags & FXF_GLINT) glint_add(fx, pos.x, pos.y, clock.now);
   if (flags & FXF_FLOAT) float_event(fx, kind, first, second, clock.now);

@@ -6,7 +6,8 @@ import {
   PIECES_ENTRY_SMALL, PIECES_ENTRY_SMALL_B, PIECES_ENTRY_TALL, PIECES_ENTRY_SHADOW, PIECES_ENTRY_CUP_FULL, PIECES_ENTRY_CUP_EMPTY,
   PIECES_ENTRY_MARK_READ, PIECES_ENTRY_MARK_UNREAD, PIECES_ENTRY_SHARD, PIECES_ENTRY_TUFT, PIECES_ENTRY_CASSETTE,
   PIECES_ENTRY_CASSETTE_RARE, PIECES_ENTRY_BLEND,
-  PIECES_ENTRY_PAWS, PIECES_ENTRY_DUG_WAY, PIECES_ENTRY_WAY_UP, PIECES_ENTRY_WAY_UP_NIGHT, PIECES_ENTRY_GRASS_CLUMP, PIECES_ENTRY_SLAB_SHADOW, PIECES_ENTRIES,
+  PIECES_ENTRY_PAWS, PIECES_ENTRY_DUG_WAY, PIECES_ENTRY_WAY_UP, PIECES_ENTRY_WAY_UP_NIGHT, PIECES_ENTRY_GRASS_CLUMP,
+  PIECES_ENTRY_SLAB_SHADOW, PIECES_ENTRIES,
 } from '../data/pieces.mjs';
 import { PACK_PIECES } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_pic_of, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
@@ -56,7 +57,8 @@ export function piecesart_load(bytes) {
     shard: pack_pic_of(pack, PIECES_ENTRY_SHARD, 0, 0), tuft: pack_pic_of(pack, PIECES_ENTRY_TUFT, 0, 0),
     cassette: pack_pic_of(pack, PIECES_ENTRY_CASSETTE, 0, 0), cassette_rare: pack_pic_of(pack, PIECES_ENTRY_CASSETTE_RARE, 0, 0),
     small: body_of(pack, PIECES_ENTRY_SMALL, true, true), small_b: body_of(pack, PIECES_ENTRY_SMALL_B, true, true),
-    tall: body_of(pack, PIECES_ENTRY_TALL, true, false), shadow: shadow_of(pack, PIECES_ENTRY_SHADOW), slab_shadow: shadow_of(pack, PIECES_ENTRY_SLAB_SHADOW), paws: pics_of(pack, PIECES_ENTRY_PAWS, 3),
+    tall: body_of(pack, PIECES_ENTRY_TALL, true, false), shadow: shadow_of(pack, PIECES_ENTRY_SHADOW),
+    slab_shadow: shadow_of(pack, PIECES_ENTRY_SLAB_SHADOW), paws: pics_of(pack, PIECES_ENTRY_PAWS, 3),
     dug_way: pack_pic_of(pack, PIECES_ENTRY_DUG_WAY, 0, 0), way_up: pack_pic_of(pack, PIECES_ENTRY_WAY_UP, 0, 0),
     way_up_night: pack_pic_of(pack, PIECES_ENTRY_WAY_UP_NIGHT, 0, 0), grass_clump: pack_pic_of(pack, PIECES_ENTRY_GRASS_CLUMP, 0, 0),
   };
