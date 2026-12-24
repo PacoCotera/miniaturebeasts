@@ -202,6 +202,35 @@ function setShadow(canvas, figure, { width, ratio, alpha }) {
   }
 }
 
+// Her body's width: the span [from, to) of her ink (alpha 128 and up, as the ink box is measured) in the lowest third of her ink box,
+// in the box's own pixels: not her wings, tail or fin. Measured from her own picture, once for each picture.
+const bodies = new Map();
+function bodySpan(id, pixels, [dx, dy, boxW, boxH]) {
+  const key = `${id}|${dx},${dy},${boxW},${boxH}`;
+  if (!bodies.has(key)) {
+    const src = pixels.rgba(); let from = boxW, to = 0;
+    for (let row = dy + Math.floor((boxH * 2) / 3); row < dy + boxH; row++) for (let col = dx; col < dx + boxW; col++) {
+      if (src[(row * pixels.w + col) * 4 + 3] < 128) continue;
+      from = Math.min(from, col - dx); to = Math.max(to, col - dx + 1);
+    }
+    bodies.set(key, to > from ? [from, to] : [0, boxW]);
+  }
+  return bodies.get(key);
+}
+
+// The tight dark shadow on her foot line: an ellipse `width` of her body's width across and `ratio` of its own width tall, black at
+// `alpha`, full until `solid` of the way out, then fading to nothing at the rim; centred on her body's span (mirrored with her).
+function setTight(canvas, figure, pixels, { width, ratio, alpha, solid }) {
+  const [from, to] = bodySpan(figure.id, pixels, figure.box), [, , boxW, boxH] = figure.box, scale = figure.height / boxH;
+  const across = Math.max(1, Math.round(boxW * scale)), middle = (from + to) / 2, along = (figure.flip ? boxW - middle : middle) * scale;
+  const x = Math.round(figure.x - across / 2) + along, y = Math.round(figure.y);
+  const rx = ((to - from) * scale * width) / 2, ry = Math.max(1.5, rx * ratio);
+  for (let row = Math.floor(y - ry); row <= Math.ceil(y + ry); row++) for (let col = Math.floor(x - rx); col <= Math.ceil(x + rx); col++) {
+    const reach = Math.hypot((col + 0.5 - x) / rx, (row + 0.5 - y) / ry);
+    if (reach < 1) put(canvas, col, row, [0, 0, 0], (alpha / 255) * Math.min(1, (1 - reach) / (1 - solid)));
+  }
+}
+
 // The ring of a mibi in the shallows: centred on her body at her fade line, `width` of her width, a soft pale line (a diagram mark, drawn).
 function setRipple(canvas, figure, { width, hidden, alpha }) {
   const rx = Math.round((widthOf(figure) * width) / 2), ry = Math.max(3, Math.round(rx * 0.22)), x = Math.round(figure.x);
@@ -212,10 +241,11 @@ function setRipple(canvas, figure, { width, hidden, alpha }) {
   }
 }
 
-// One standing figure of the close view: her shadow, her ring when she wades, then she.
+// One standing figure of the close view: her soft shadow and (on dry ground) the tight dark one, her ring when she wades, then she.
 function setStanding(canvas, figure, request, pixels) {
   setShadow(canvas, figure, request.shadow);
   if (figure.wade) setRipple(canvas, figure, request.ripple);
+  else setTight(canvas, figure, pixels, request.shadow.tight);
   setPainted(canvas, { ...figure, pixels }, figure.wade ? Math.round(figure.height * request.ripple.hidden) : 0);
 }
 

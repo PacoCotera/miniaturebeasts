@@ -312,9 +312,16 @@ export function walkNext(patch, species, gs, from, count) {
   return { path, c: rows[y][x] };
 }
 
-// Where she lies down (land-asleep-1): the tile she stands on, or when it is shallow water the nearest dry standing tile, one of ground her
-// kind likes before any other at the same distance. `from` is [x, y]; the same tile when it is dry (or when no dry one is near). A tile in
-// `taken` ("x,y") has another mibi on it: she passes it by while a free dry one is near.
+// The tile to lie on among the dry tiles of one ring: one with no water straight north of it (a curl just south of the water is drawn up
+// over the bank), then ground her kind likes, then the first.
+function lieOn(rows, likes, tiles) {
+  const clear = tiles.filter(([x, y]) => !"sw".includes(rows[y - 1]?.[x] ?? "g")), pool = clear.length ? clear : tiles;
+  return pool.find(([x, y]) => likes.includes(rows[y][x])) ?? pool[0];
+}
+
+// Where she lies down (land-asleep-1): the tile she stands on, or when it is shallow water the nearest dry standing tile, by `lieOn` among
+// those as near. `from` is [x, y]; the same tile when it is dry (or when no dry one is near). A tile in `taken` ("x,y") has another mibi
+// on it: she passes it by while a free dry one is near.
 export function dryNear(patch, species, from, taken = new Set()) {
   const rows = patch.classes, likes = LIKES[species] ?? LIKES.S01;
   if (rows[from[1]]?.[from[0]] !== "s") return from;
@@ -323,9 +330,8 @@ export function dryNear(patch, species, from, taken = new Set()) {
   for (let ring = [from], steps = 1; steps <= MAX_WALK && ring.length; steps++) {
     ring = widen(rows, ring, seen);
     const dry = ring.filter(([x, y]) => rows[y][x] !== "s"), free = dry.filter(([x, y]) => !taken.has(x + "," + y));
-    const liked = (tiles) => tiles.find(([x, y]) => likes.includes(rows[y][x])) ?? tiles[0];
-    if (free.length) return liked(free);
-    shared ??= liked(dry) ?? null;
+    if (free.length) return lieOn(rows, likes, free);
+    shared ??= dry.length ? lieOn(rows, likes, dry) : null;
   }
   return shared ?? from;
 }
