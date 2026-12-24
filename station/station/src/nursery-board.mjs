@@ -90,7 +90,7 @@ export function boardOf(st, species, order = "newest") {
   // the strip: each new look a pod can bring, with its picture and which pods (the rows that hit it)
   for (const g of out.chapters) for (const row of g.traits) for (const n of row.news) {
     const card = row.shape === "set" ? squareOf(species, row.id, n.word) : null, round = row.shape === "scale" ? roundOfCoat(species, row.id)?.[n.end ? 2 : 0] ?? null : null;
-    out.strip.push({ trait: row.id, traitName: row.name, shape: row.shape, word: n.word, green: n.hits.some((r) => r.kind === "pair"),
+    out.strip.push({ species, trait: row.id, traitName: row.name, shape: row.shape, word: n.word, green: n.hits.some((r) => r.kind === "pair"),
       ...podsOf(n.hits), card, round, keys: n.hits.map((r) => r.key) });
   }
   out.strip.sort((p, q) => (p.shape === "set" ? 0 : 1) - (q.shape === "set" ? 0 : 1));   // the looks with a card first (the strip's two cells), then the coat ends

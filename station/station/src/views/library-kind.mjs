@@ -7,7 +7,7 @@ import * as S from "../state.mjs";
 import * as Lib from "../library.mjs";
 import { frameOf } from "../genome.mjs";
 import { keyToken } from "../looks.mjs";
-import { lookName } from "../nursery.mjs";
+import { stripName } from "../look-words.mjs";
 import { boardOf, boardColumns, stripRim, stripGroups } from "../nursery-board.mjs";
 import { scalePlace, shapeOf } from "../trait-shapes.mjs";
 import { faceOf } from "./page-props.mjs";
@@ -128,7 +128,7 @@ function stripOf(kind, writer, strip, top, out) {
   strip.forEach((s, k) => {
     const y = top + T.top + k * T.pitch;
     out.strip.push({ kind: s.shape === "scale" ? "scale" : "shows", x: T.x, y, d: T.d, master: s.card?.master ?? s.round ?? null, window: s.card?.window ?? null, flip: !!s.card?.flip, rim: stripRim(s) });
-    writer.text(lookName(s.shape === "scale", s.word, s.traitName), T.x + T.textDx, y + T.nameDy, T.nameRole);
+    writer.text(stripName(s), T.x + T.textDx, y + T.nameDy, T.nameRole);
     writer.text(whichPods(Hs, s), T.x + T.textDx, y + T.podsDy, T.podsRole);
   });
 }
