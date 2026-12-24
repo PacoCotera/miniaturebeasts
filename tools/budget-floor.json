@@ -1,5 +1,5 @@
 {
- "total": 2715483,
+ "total": 2715523,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the creatures' walking-distance fields, 40 at most": 53760,
   "the game record, without its places": 37402
  },
- "internal": 170482,
+ "internal": 170522,
  "raises": [
   {
    "before": 2496710,
@@ -648,6 +648,16 @@
    ],
    "why": "tuikis-pool-1: the pool's 21 bytes (four pools at most: a count, four centres, four steps); the brief allows 200 internal and 2 KB in all",
    "commit": "c1da108bb"
+  },
+  {
+   "before": 2715483,
+   "after": 2715523,
+   "rows": [
+    "the total: 2715483 -> 2715523",
+    "the internal rows: 170482 -> 170522"
+   ],
+   "why": "design's grant for the Tuliko's ring, round 2 (internal job tuliko-partner-ring-2, up to +72 bytes): the second Probe's page draws its grid again, 11 across at most (121 dots, one object each instead of two): total 2,715,483 to 2,715,523 (+40)",
+   "commit": "ca4f0618d"
   }
  ]
 }
