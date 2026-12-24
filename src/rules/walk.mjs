@@ -118,7 +118,7 @@ function walk_refused(game, lv, why, dir) {
 
 // Why the step from (x, y) toward `dir` does not go (the level's walk_check, then what stands on the tile ahead), WHY_OPEN when it goes.
 function walk_why(game, lv, x, y, dir) {
-  const why = walk_check(lv, x, y, dir);
+  const why = walk_check(lv, x, y, dir, game, game.slot);
   return why === WHY_OPEN && thing_stops(game, lv, x + DIR_DX[dir], y + DIR_DY[dir]) === 1 ? WHY_BLOCKED : why;
 }
 

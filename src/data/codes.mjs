@@ -92,7 +92,7 @@ export const CHECK_TURN = 14;
 export const CHECK_WAY_BACK = 15;     // "Way back: north": toward the start, when he is away from it (check_a is the way); nothing is spent
 // "Lift to explore": the start map while docked, where the set-out is refused until the Companion is lifted
 export const CHECK_LIFT = 16;
-export const CHECK_NEEDS_RAMBLER = 17; // a mud or scree tile in front: "Needs a rambler", nothing is spent (no partner crosses it yet)
+export const CHECK_NEEDS_TULIKO = 17; // a mud or scree tile in front, no Tuliko at his heel and not his own path: "Needs a Tuliko", nothing is spent
 export const CHECK_NEEDS_DIGGER = 18;  // an earth bank in front: "Needs a digger", nothing is spent
 // fruit in the hand, open ground in front: "Put down the fruit" (rules/fruit.mjs puts it on the tile in front)
 export const CHECK_PUT_DOWN = 19;
@@ -126,7 +126,8 @@ export const CHECK_COME = 41;         // her partner stays on the tile in front:
 // A hole a Rupar left lies in front of him or under his feet: its words, nothing is spent (rules/idle.mjs)
 export const CHECK_HOLE_TURF = 42;   // "a fresh hole in the turf"
 export const CHECK_HOLE_ROCK = 43;   // "a fresh hole", on rock field
-export const CHECK_COUNT = 44;
+export const CHECK_GO_ACROSS = 44;    // a mud or scree tile in front that a Tuliko at his heel (or his own path) lets him onto: "Go across", one step as the arrow
+export const CHECK_COUNT = 45;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
 export const GOAL_NONE = 0;
@@ -192,8 +193,8 @@ export const MSG_DOCKED = 40;         // a field press while docked, refused: a 
 // the Station took crates at the dock: a = the pods in them (0: the supplies alone) — "The Station has them · 2 pods"
 export const MSG_STATION_HAS = 41;
 export const MSG_DOCK_TEACH = 42;     // on the start map with a crate in the Bay and nothing else to say: "Dock: the key below"
-export const MSG_BLOCK_WADE = 43;     // "Muddy water · needs a rambler"
-export const MSG_BLOCK_SCREE = 44;    // "Loose scree · needs a rambler"
+export const MSG_BLOCK_WADE = 43;     // "Soft mud · a Tuliko could take you over"
+export const MSG_BLOCK_SCREE = 44;    // "Loose scree · a Tuliko could take you over"
 export const MSG_BLOCK_BANK = 45;     // "Earth bank · needs a digger"
 export const MSG_PRESS_BUMP = 46;     // "Press fruit on a stone or tree · or put it down"
 export const MSG_WAIT_WORDS = 47;    // a wait that changed the weather: a and b hold the parts (rules/wait-words.mjs, data/wait-words.mjs)

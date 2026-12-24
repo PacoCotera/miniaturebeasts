@@ -213,7 +213,7 @@ function cross_verdict(game, world, dir) {
   if (verdict.far === null && !map_in_range(game, verdict.to)) { verdict.why = MSG_RANGE; return; }
   verdict.slot = world_slot(there, verdict.to);
   if (verdict.slot < 0) { verdict.why = MSG_NOT_ABOARD; return; }
-  verdict.land = edge_landing(here, there.lv[verdict.slot], dir, game.x, game.y);
+  verdict.land = edge_landing(here, there.lv[verdict.slot], dir, game.x, game.y, game, game.slot, verdict.slot);
   if (verdict.land < 0) verdict.why = edge_refusal_message(there.lv[verdict.slot], dir, game.x, game.y);
 }
 

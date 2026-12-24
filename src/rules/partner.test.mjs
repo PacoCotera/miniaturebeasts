@@ -14,10 +14,14 @@ import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_RIGHT, DIR_LEFT } from '../data/walk.mjs';
-import { CHECK_COME } from '../data/codes.mjs';
-import { SP_LOIKA, SP_UNTUVA } from '../data/species.mjs';
+import { CHECK_COME, CHECK_NEEDS_TULIKO, CHECK_GO_ACROSS, MSG_BLOCK_WADE } from '../data/codes.mjs';
+import { idle_check } from './idle.mjs';
+import { walk_check } from '../state/edge.mjs';
+import { WHY_OPEN, WHY_BLOCKED } from '../data/walk.mjs';
+import { SP_LOIKA, SP_UNTUVA, SP_TULIKO } from '../data/species.mjs';
 import { GAIT_CREEP, CARRY_HEEL } from '../data/ease.mjs';
 import { sites_new } from '../state/sites.mjs';
+import { game_partner_put } from '../state/partner.mjs';
 
 const NOW = 5000;   // the wall clock in seconds
 const says = (grow_at) => ({ born: 0, grow_at, since: 0, since_floor: 0, bonded: 0, name: new Uint8Array(16), name_at: 0 });
@@ -166,4 +170,63 @@ test('told to stay before she has a tile (a save loaded inside a place): she is 
   assert.equal(game_here(game).pt_x, -1);
   partner_stay(game);
   assert.deepEqual([game_here(game).pt_x, game_here(game).pt_y, partner_heel(game), partner_stands(game, 4, 3)], [4, 3, 0, 1]);
+});
+
+// A ford: a column of mud at x 4 and of scree at x 6 (both block), the rest open ground.
+function ford() {
+  const p = place_hand(10, 6);
+  for (let y = 0; y < 6; y++) { p.tiles[y * 10 + 4] = 19; p.tiles[y * 10 + 6] = 20; }
+  const block = new Uint8Array(22);
+  block[19] = 1; block[20] = 1;
+  const lv = level_make(p, block);
+  lv.veilable.fill(1);
+  lv.cw = { sites: sites_new(), seed: 7, prop_n: 0, prop_x: [], prop_y: [], prop_fam: [] };
+  return lv;
+}
+function with_tuliko() {
+  const game = game_new();
+  dock_mibi_add(game.dock, 3, SP_TULIKO, 0);
+  dock_mibi_set(game.dock, 0, says(NOW - 9));
+  dock_carry_add(game.dock, 3);
+  partner_pick(game, NOW);
+  return game;
+}
+
+test('mud and scree let him on with a grown Tuliko at his heel, and the button says Go across and takes one step', () => {
+  const lv = ford();
+  const game = with_tuliko();
+  in_place(game, 3, 2);
+  game_set_facing(game, DIR_RIGHT);
+  assert.equal(idle_check(game, null, lv, 4, 2), CHECK_GO_ACROSS);
+  finds_confirm(game, lv);
+  assert.deepEqual([game.x, game_here(game).pt_x], [4, 3], 'one step onto the mud, she in the tile he left');
+  walk_press(game, lv, DIR_RIGHT);
+  walk_press(game, lv, DIR_RIGHT);
+  assert.equal(game.x, 6, 'over the mud and onto the scree');
+  const alone = game_new();
+  in_place(alone, 3, 2);
+  assert.equal(walk_check(lv, 3, 2, DIR_RIGHT, alone, alone.slot), WHY_BLOCKED, 'nobody carried: as before');
+  game_set_facing(alone, DIR_RIGHT);
+  assert.equal(idle_check(alone, null, lv, 4, 2), CHECK_NEEDS_TULIKO);
+  walk_press(alone, lv, DIR_RIGHT);
+  assert.deepEqual([alone.x, alone.msg_kind], [3, MSG_BLOCK_WADE]);
+});
+
+test('told to stay on the far bank he walks back over his own path alone, and not over the tile beside it', () => {
+  const lv = ford();
+  const game = with_tuliko();
+  in_place(game, 3, 2);
+  walk_press(game, lv, DIR_RIGHT);   // onto the mud (4, 2), trodden
+  walk_press(game, lv, DIR_RIGHT);   // off it
+  assert.equal(game.x, 5);
+  game_partner_put(game, 8, 4);   // she waits on the far bank, off his path, and is told to stay
+  partner_stay(game);
+  assert.equal(partner_heel(game), 0);
+  walk_press(game, lv, DIR_LEFT);
+  assert.equal(game.x, 4, 'back onto his own mud tile');
+  walk_press(game, lv, DIR_LEFT);
+  assert.equal(game.x, 3, 'and off it, alone');
+  game_set_pos(game, 5, 3);
+  assert.equal(walk_check(lv, 5, 3, DIR_LEFT, game, game.slot), WHY_BLOCKED, 'the tile beside the path still stops him');
+  assert.equal(walk_check(lv, 5, 2, DIR_LEFT, game, game.slot), WHY_OPEN);
 });

@@ -7,7 +7,7 @@ import { game_new, game_set_pos, game_here, game_set_facing } from '../state/gam
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED, FEAT_BUSH } from '../data/walk.mjs';
-import { EV_MOVED, EV_REFUSED, MSG_NONE, MSG_BLOCK_WATER, MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK, CHECK_NEEDS_RAMBLER, CHECK_NEEDS_DIGGER } from '../data/codes.mjs';
+import { EV_MOVED, EV_REFUSED, MSG_NONE, MSG_BLOCK_WATER, MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK, CHECK_NEEDS_TULIKO, CHECK_NEEDS_DIGGER } from '../data/codes.mjs';
 import { idle_check, idle_confirm } from './idle.mjs';
 import { CHECK_TEXT, MSG_TEXT } from '../ui/line-table.mjs';
 
@@ -114,8 +114,8 @@ test('mud, scree and an earth bank refuse the step with what they need, not as s
   game_set_pos(g, 2, 1);
   walk_press(g, lv, DIR_UP);
   assert.equal(g.msg_kind, MSG_BLOCK_BANK);
-  assert.equal(MSG_TEXT[MSG_BLOCK_SCREE], 'Loose scree · needs a rambler');
-  assert.equal(MSG_TEXT[MSG_BLOCK_WADE], 'Muddy water · needs a rambler');
+  assert.equal(MSG_TEXT[MSG_BLOCK_SCREE], 'Loose scree · a Tuliko could take you over');
+  assert.equal(MSG_TEXT[MSG_BLOCK_WADE], 'Soft mud · a Tuliko could take you over');
   assert.equal(MSG_TEXT[MSG_BLOCK_BANK], 'Earth bank · needs a digger');
 });
 
@@ -124,11 +124,11 @@ test('the check button in front of mud, scree or a bank says what is lacking and
   const g = game_new();
   game_set_pos(g, 1, 1);
   game_set_facing(g, DIR_UP);
-  assert.equal(idle_check(g, null, lv, 1, 0), CHECK_NEEDS_RAMBLER);
+  assert.equal(idle_check(g, null, lv, 1, 0), CHECK_NEEDS_TULIKO);
   assert.equal(idle_check(g, null, lv, 2, 0), CHECK_NEEDS_DIGGER);
-  assert.equal(CHECK_TEXT[CHECK_NEEDS_RAMBLER], 'Needs a rambler');
+  assert.equal(CHECK_TEXT[CHECK_NEEDS_TULIKO], 'Needs a Tuliko');
   assert.equal(CHECK_TEXT[CHECK_NEEDS_DIGGER], 'Needs a digger');
-  assert.equal(idle_confirm(g, lv, CHECK_NEEDS_RAMBLER), 1);
+  assert.equal(idle_confirm(g, lv, CHECK_NEEDS_TULIKO), 1);
   assert.equal(g.msg_kind, MSG_BLOCK_SCREE);
   assert.deepEqual([g.x, g.y], [1, 1]);
 });

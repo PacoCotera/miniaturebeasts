@@ -24,11 +24,12 @@ export const WORD_BLOCK_TREE = 'Tree · in the way';
 export const WORD_BLOCK_STONE = 'Stone · in the way';
 export const WORD_BLOCK_ROCK = 'Steep rock · no way over';
 // A mud, scree or earth-bank tile refuses the step until a partner who crosses it is along (the reference's WADE_BUMP, SCREE_BUMP,
-// BANK_BUMP); the check button says what is lacking.
-export const WORD_BLOCK_WADE = 'Muddy water · needs a rambler';
-export const WORD_BLOCK_SCREE = 'Loose scree · needs a rambler';
+// BANK_BUMP; a Tuliko takes him over mud and scree); the check button says what is lacking.
+export const WORD_BLOCK_WADE = 'Soft mud · a Tuliko could take you over';
+export const WORD_BLOCK_SCREE = 'Loose scree · a Tuliko could take you over';
 export const WORD_BLOCK_BANK = 'Earth bank · needs a digger';
-export const WORD_CHECK_RAMBLER = 'Needs a rambler';
+export const WORD_CHECK_TULIKO = 'Needs a Tuliko';
+export const WORD_CHECK_GO_ACROSS = 'Go across';
 export const WORD_CHECK_DIGGER = 'Needs a digger';
 export const WORD_CHECK_PUT_DOWN = 'Put down the fruit';
 export const WORD_CHECK_PRESS_DIM = 'Press on a stone or tree';
