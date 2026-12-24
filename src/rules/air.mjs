@@ -9,17 +9,22 @@
 // stirred; then she is one of the day's bonded and closes into her pod that night (rules/night.mjs). A step, a lost sight, a stir or a far
 // stand marks her record (AIR_BROKEN_BIT of night.sleep): no bond, the airing plays on.
 // Writes only through state/ and rules/night.mjs (game_cr_wet, night_scene_*, shelter_step_out and what habit.mjs writes).
-import { HAB_NONE, HAB_AIR, BEATS, GAZE_NEAR } from '../data/habit.mjs';
-import { AIR_BROKEN_BIT } from '../data/creature-tuliko.mjs';
+// HER HOP down a slope is in this file too (hop_tick, below): her second habit, which moves her down a drop (rules/drop.mjs).
+import { HAB_NONE, HAB_AIR, HAB_HOP, ROW_AIR, ROW_HOP, DAY_LOST, BEATS, GAZE_NEAR, habit_row } from '../data/habit.mjs';
+import { AIR_BROKEN_BIT, HOP_DAY_BIT, HOP_DROP_BEAT, HOP_STEP_BEAT, HOP_WAITS } from '../data/creature-tuliko.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { game_here } from '../state/game.mjs';
-import { night_scene_named, night_scene_mark, night_scene_bond } from './night.mjs';
+import { night_scene_named, night_scene_marked, night_scene_mark, night_scene_bond } from './night.mjs';
 import { weather_rain } from '../state/weather.mjs';
 import { game_cr_wet } from '../state/creature-turn.mjs';
+import { game_cr_hab_hold } from '../state/creature-routine.mjs';
 import { cheb } from './cheb.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { shelter_step_out } from './shelter.mjs';
-import { habit_start, habit_play, habit_free, habit_ease, habit_lose, habit_may_start } from './habit.mjs';
+import { drop_lip, drop_foot_free, drop_go, drop_step } from './drop.mjs';
+import {
+  habit_tell, habit_start, habit_play, habit_free, habit_ease, habit_lose, habit_may_start, habit_at_spot, habit_end,
+} from './habit.mjs';
 
 // Is she before his eyes: not hiding, in clear sight and in the picture.
 function air_seen(game, i) {
@@ -85,10 +90,71 @@ function air_play(game, level, i, world) {
 // One action of a Tuliko's airing (by_day: 1 before dusk): it starts when it is due, plays once started, and a whole watch bonds her.
 // Rain over her column loses it. Returns 1 when her habit has the action, 0 when she has none to play (or it has just ended).
 export function air_tick(game, level, i, world, by_day) {
-  if (game_here(game).cr_hab[i] === HAB_NONE) return air_begin(game, level, i, world, by_day);
+  const place = game_here(game);
+  if (place.cr_hab[i] === HAB_NONE) return air_begin(game, level, i, world, by_day);
+  if (habit_row(place.cr_sp[i], place.cr_hab[i]) !== ROW_AIR) return 0;   // her hop plays
   if (weather_rain(game.weather, game.cell % MAP_W)) {
     habit_lose(game, i);
     return 0;
   }
   return air_play(game, level, i, world);
+}
+
+// ---------- her hop down a slope ----------
+// A Tuliko's hop down a slope (data/habit.mjs HAB_HOP, her habit row ROW_HOP): by day, when her round brings her to her edge and the edge
+// is the lip of a drop, with no rain over her column, once a day, she stops and looks down (her tell), leans out, hops down (her second
+// beat takes her to the foot: rules/drop.mjs), lands and walks on. It gives no bond and no pod. If the foot is taken when she should hop
+// she waits at the lip (her tell lengthens by one each action), and after HOP_WAITS actions she walks on, the habit over. A drop a Rupar
+// has dug through, or one whose lip she no longer stands on, she walks on from too. Rain over her column loses it, and a fright
+// (rules/notice.mjs habit_startled) takes her down the drop at once (rules/flight.mjs). Her day's record (night.sleep) holds
+// HOP_DAY_BIT from when her hop begins, so it is once a day.
+const hop_rain = (game) => Number(weather_rain(game.weather, game.cell % MAP_W));
+
+// Is her hop due, as the product of what must be so (each 1 or 0): by day, dry, named, her hop not begun today, she stands on the lip
+// of a drop (or a tile north of it) at her edge, she may start a habit and no other scene of the place plays.
+function hop_due(game, level, i, rt, by_day) {
+  const id = game_here(game).cr_id[i];
+  const fit = by_day * (1 - hop_rain(game)) * night_scene_named(game, id) * (1 - night_scene_marked(game, id, HOP_DAY_BIT));
+  return fit * Number(drop_lip(game, level, i) >= 0) * habit_at_spot(game, i, rt) * habit_may_start(game, i) * habit_free(game, i);
+}
+
+// One action of a hop that plays: at the moment of the drop she needs her lip whole and her foot free; a taken foot holds her (a wait
+// lengthens her tell), and the third wait is the last: she walks on, as she does at once from a lip that is no drop. The beat that takes
+// her down moves her after it is said.
+function hop_play(game, level, i) {
+  const place = game_here(game), x = place.cr_x[i];
+  const beat = place.cr_hab_n[i] + 1 - place.cr_hab_tell[i];
+  if (beat !== HOP_DROP_BEAT) {
+    const has = habit_play(game, level, i);
+    drop_step(game, level, i, has * Number(beat === HOP_STEP_BEAT));   // the last action of her tell, silent: she steps up to the lip
+    return has;
+  }
+  const lip = drop_lip(game, level, i), whole = Number(lip >= 0), free = whole * drop_foot_free(game, level, i, x, lip);
+  if (free === 1) {
+    const has = habit_play(game, level, i);
+    if (has === 1) drop_go(game, i, x, lip, 0);
+    return has;
+  }
+  if (place.cr_hab_tell[i] - habit_tell(place.cr_wary[i], place.cr_drive[i]) + (1 - whole) * HOP_WAITS < HOP_WAITS) {
+    game_cr_hab_hold(game, i);
+    return 1;
+  }
+  habit_end(game, i, DAY_LOST);
+  return 0;
+}
+
+// One action of a Tuliko's hop (`by_day` 1 before dusk): it starts when it is due (her tell) and plays once started. Returns 1 when her
+// habit has the action, 0 when she has none to play (or it has just ended, or another of hers plays).
+export function hop_tick(game, level, i, rt, by_day) {
+  const place = game_here(game);
+  if (place.cr_hab[i] !== HAB_NONE && habit_row(place.cr_sp[i], place.cr_hab[i]) !== ROW_HOP) return 0;
+  if (place.cr_hab[i] !== HAB_NONE) {
+    if (hop_rain(game) === 0) return hop_play(game, level, i);
+    habit_lose(game, i);
+    return 0;
+  }
+  if (hop_due(game, level, i, rt, by_day) === 0) return 0;
+  night_scene_mark(game, place.cr_id[i], HOP_DAY_BIT, 1);
+  habit_start(game, level, i, HAB_HOP);
+  return 1;
 }

@@ -147,7 +147,7 @@
   "switch": { "off": { "action": "strings.switchOn", "context": "strings.offContext" }, "on": { "action": "strings.switchOff", "context": "strings.onContext", "contextFree": "strings.onContextFree when price(PRICE.mend) is 0", "figure": "the ⚡ figure in onContext from state.PRICE.mend, icon before figure" } },
   "slot": { "ready": { "action": "strings.fit", "price": "⚡ 12 ◆ 4 (state.PRICE.tier2E, tier2D), icon before figure", "context": "strings.adds" }, "short": { "action": "strings.fit", "price": "the frame's dimmed cap, the short figure `amber`", "context": "strings.adds" }, "away": { "action": null, "context": "strings.dockFirst" }, "fitted": { "action": null, "context": "strings.fitted" } },
   "notice": "the frame's notice only; nothing on the bench sets one",
-  "back": "Home"
+  "back": "Vivarium"
  },
  "colours": {
   "module": { "word": "metal" },
@@ -159,7 +159,7 @@
  },
  "strings": {
   "title": "Companion",
-  "back": "Home",
+  "back": "Vivarium",
   "modules": { "switch": "Mend", "slot": "Upgrade" },
   "door": "Map room",
   "mend": "Mend a plate",
