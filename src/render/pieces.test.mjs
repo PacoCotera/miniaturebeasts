@@ -16,7 +16,7 @@ import { veil_new, veil_cover_load } from './veil.mjs';
 import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { ST_EAT, ST_IDLE } from '../data/creatures.mjs';
-import { SP_WICKLE } from '../data/species.mjs';
+import { SP_WICKLE, SP_TUIKIS } from '../data/species.mjs';
 import { game_cr_state } from '../state/creature-turn.mjs';
 import { cover_table } from './veil-cover.mjs';
 import { WICKLE_CLUMP_W, WICKLE_CLUMP_H, WICKLE_CLUMP_SLEEP_DY } from '../data/look.mjs';
@@ -195,7 +195,7 @@ test('her grass clump is drawn whole over a Wickle who stands still in grass, 3 
   assert.equal(count(drawn({}, -1)), count(still), 'mirrored with her');
 });
 
-test('a full cup under the veil is drawn while a drinker drinks on the tile east or west of it, and not otherwise', () => {
+test('a full cup under the veil is drawn while a drinker drinks beside it where the game lets her, and not otherwise', () => {
   const sc = scene();   // the cup at (3, 2); the veil's mask is empty (no width), so every tile is under it
   sc.veil = veil_new();
   piece_set_full(sc.p, 1, 1);
@@ -206,7 +206,13 @@ test('a full cup under the veil is drawn while a drinker drinks on the tile east
   assert.equal(piece_seen(sc, 1), 1, 'she drinks on the tile east of it');
   assert.equal(piece_seen(sc, 0), 0, 'a stone beside her is not drawn');
   sc.game.place[0].cr_y[i] = 3;
-  assert.equal(piece_seen(sc, 1), 0, 'a drinker on another row does not show it');
+  assert.equal(piece_seen(sc, 1), 0, 'a Wickle on another row does not show it');
+  sc.game.place[0].cr_sp[i] = SP_TUIKIS;
+  assert.equal(piece_seen(sc, 1), 1, 'a Tuikis drinks from the south (or north, or a corner) and shows it');
+  sc.game.place[0].cr_x[i] = 5;
+  assert.equal(piece_seen(sc, 1), 0, 'two tiles off is not beside it');
+  sc.game.place[0].cr_x[i] = 4;
+  sc.game.place[0].cr_sp[i] = SP_WICKLE;
   sc.game.place[0].cr_y[i] = 2;
   piece_set_full(sc.p, 1, 0);
   assert.equal(piece_seen(sc, 1), 0, 'an empty cup stays hidden');

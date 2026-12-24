@@ -22,7 +22,7 @@ import { air_pose, hop_pose } from './scene-pose.mjs';
 import { HAB_NONE, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, BEATS, ROW_SUN, habit_row } from '../data/habit.mjs';
 import { SUN_SLAT } from '../data/sun.mjs';
 import {
-  SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO, SP_FLAGS, SPF_SUNS,
+  SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO, SP_FLAGS, SPF_SUNS, cup_drinkable,
 } from '../data/species.mjs';
 import { slide_ms, FOOT_WALKS, WICKLE_GRASS_DROP } from './foot-walk.mjs';
 
@@ -88,6 +88,8 @@ const eat_frame = (pose, since, now) =>
 const DRINKERS = [SP_TUIKIS, SP_PEPLOS, SP_WICKLE];
 const at_cup = (pl, i) => DRINKERS.includes(pl.cr_sp[i]) && pl.cr_st[i] === ST_EAT;
 export const drinking_of = (pl, i) => at_cup(pl, i) || dew_beat(pl, i) >= 0;
+// Does she drink at the cup `dx` east and `dy` south of her, as the game lets her (data/species.mjs cup_drinkable)?
+export const drinks_at = (pl, i, dx, dy) => drinking_of(pl, i) && cup_drinkable(pl.cr_sp[i], dx, dy) === 1;
 // Is she on her last action of the drink (the head comes up)? The Tuikis's drink lasts two actions, the Peplos's habit four beats.
 export const drink_up = (pl, i) => {
   if (at_cup(pl, i)) return pl.cr_t[i] <= 1 ? 1 : 0;

@@ -29,23 +29,28 @@ export function card_raise(kind) {
   st.up = kind;
 }
 
+// A rest the menu's Wait began leaves the menu open under the card, and the day's line box is hidden while a menu is up (main-boxes.mjs):
+// the menu is shut as the card comes up (not main-keys.mjs's menu_shut, which clears the box), so the line is on the painting.
+function raise_shutting_menu(kind) {
+  menu_close();
+  st.up = kind;
+}
+
 // After a press: the clock crossed into dusk or night, or the night passed (a new day). The reference raises one card per press, the last
 // part reached. Returns 1 when a card is up.
 export function card_note(game, spent_before, days_before) {
-  if (game.days !== days_before) { st.up = CARD_DAWN; return 1; }
+  if (game.days !== days_before) { raise_shutting_menu(CARD_DAWN); return 1; }
   const before = day_part(spent_before);
   const after = day_part(game.spent);
   if (after === before) return 0;
-  if (after === PART_DUSK) { st.up = CARD_DUSK; return 1; }
-  if (after === PART_NIGHT) { st.up = CARD_NIGHT; return 1; }
+  if (after === PART_DUSK) { raise_shutting_menu(CARD_DUSK); return 1; }
+  if (after === PART_NIGHT) { raise_shutting_menu(CARD_NIGHT); return 1; }
   return 0;
 }
 
-// The check button passes the card. A rest the menu's Wait began leaves the menu open under it: passing the card shuts the menu too (not
-// main-keys.mjs's menu_shut, which clears the box), so he is in the field with the day's line in the box.
+// The check button passes the card.
 export function card_pass() {
   st.up = CARD_NONE;
-  menu_close();
 }
 
 // Puts the card up, or takes it away. pixels: the picture's bytes (blue, green, red, alpha a pixel); art: store/cardart.mjs's record. The
