@@ -165,14 +165,16 @@ test('a thing that comes to lie where a reed touches is drawn after the reed; a 
 
 // The reeds in the dark and at the veil's edge: the scene of reed_scene drawn through a veil mask of the place and EDGE_M tiles round it.
 veil_cover_load(cover_table());
-function reed_view(level, lone, game_at) {   // lone: 1 the only tile in sight is the reed's foot, 0 the whole place; game_at: [x, y] of the pawn
+// lone: 1 the only tile in sight is the reed's foot, 0 the whole place; game_at: [x, y] of the pawn
+function reed_view(level, lone, game_at) {
   const { world, set, sc } = reed_scene(shore_row);
   reeds_open(world, set, sc.lv, sc.game);
   light_set(sc.light, level, level === LEVEL_NIGHT ? PART_NIGHT : PART_MIDDAY);
   sc.game.x = game_at[0];
   sc.game.y = game_at[1];
   const width = 24 + 2 * EDGE_M, height = 28 + 2 * EDGE_M, far = new Uint8Array(width * height).fill(lone);
-  if (lone === 1) far[(Math.floor(world.prop_y[0] / TILE) - APRON + EDGE_M) * width + Math.floor(world.prop_x[0] / TILE) - APRON + EDGE_M] = 0;
+  const foot_x = Math.floor(world.prop_x[0] / TILE) - APRON + EDGE_M, foot_y = Math.floor(world.prop_y[0] / TILE) - APRON + EDGE_M;
+  if (lone === 1) far[foot_y * width + foot_x] = 0;
   veil_make(sc.veil, far, width, height);
   const cam = { x: (APRON + 5) * TILE - 150, y: (APRON + 7) * TILE - 400 };
   const view = (reeds) => {
@@ -191,7 +193,7 @@ test('at night a reed past the lamp is still drawn, as a faint shape', () => {
   assert.ok(differ > 0, 'the reed 15 tiles from the lamp leaves pixels');
 });
 
-test('by day a reed whose foot is in sight takes the shade of the ground it stands over out of sight, and keeps its colour over ground in sight', () => {
+test('by day a reed whose foot is in sight takes the shade of the ground out of sight under it, its colour over ground in sight', () => {
   const near = reed_view(LEVEL_CLEAR, 0, [5, 7]);
   const edge = reed_view(LEVEL_CLEAR, 1, [5, 7]);
   const look = ground_tint(edge.sc, { x: edge.cam.x, y: edge.cam.y });

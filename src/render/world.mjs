@@ -368,10 +368,11 @@ function prop_draw(port, world, set, sc, k) {
   const kind = world.prop_kind[k];
   const tree = set.sprite_crown[kind] !== SPRITE_NO_CROWN;
   const reed = world.reed_fam >= 0 && set.sprite_fam[kind] === world.reed_fam;
-  // a tree's trunk or a reed is drawn where any of its pixels lie in the lamp's round, and goes dark past it as the ground does (blit's lamp)
+  // a tree's trunk or a reed is drawn where any of its pixels lie in the lamp's round, and goes dark past it as the ground does
   if (!prop_shown(sc, tree || reed, tx, ty)) return;
   const at = { x: world.prop_x[k], y: world.prop_y[k] };
-  const ink = clump_ink(sc, port, kind, lit(sc, port, tx, ty, tree ? sc.light.trunk : sc.light.prop), reed && reed_on_edge(sc, set, kind, at));
+  const base = tree ? sc.light.trunk : sc.light.prop;
+  const ink = clump_ink(sc, port, kind, lit(sc, port, tx, ty, base), reed && reed_on_edge(sc, set, kind, at));
   if (tree || reed) ink.lamp = sc.light;
   set_sprite_blit(port, set, kind, at, ink);
 }
