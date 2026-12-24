@@ -51,6 +51,7 @@ export const MAPPIECE_NAME = [               // the piece's name in the parity s
   'mark_disc_20', 'mark_disc_40', 'mark_square_20', 'mark_square_40', 'mark_triangle_20', 'mark_triangle_40', 'mark_cross_20',
   'mark_cross_40',
 ];
+export const MAPPLATE_LIFT = 8;               // look around: a landmark's plate rests this far above the top of the tile above its tile
 export const PEEK_LANDMARK_NEAR = 2;          // look around names a found landmark on his tile or this many tiles from it
 export const MAPMARK_CLEAR = 256;            // a clear pixel of a mark, as the other art files mark it
 

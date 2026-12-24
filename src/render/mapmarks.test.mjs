@@ -19,7 +19,7 @@ import {
   MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_FOUND_40, MAPPIECE_GATE_20, MAPPIECE_GATE_40, MAPPIECE_POD_20, MAPPIECE_SKULL_20,
   MAPMARK_ROWS, MAPMARK_SKULL, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_LOIKA_SEEN_20, MAPPIECE_LOIKA_SEEN_40,
   MAPPIECE_TRODDEN_20, MAPPIECE_TRODDEN_40, MAP_SHOW, LAYER_MIBIS, LAYER_FINDS, LAYER_TRAIL, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20,
-  MAPPIECE_BEAT_40, MAPPIECE_BOLT_40, SWEEP_ALL, SWEEP_BOLT,
+  MAPPIECE_BEAT_40, MAPPIECE_BOLT_40, SWEEP_ALL, SWEEP_BOLT, MAPPLATE_LIFT,
 } from '../data/map.mjs';
 import { strike_skull_set } from '../state/strike.mjs';
 import { TILE_COUNT, TILE_REF_COUNT } from '../data/probe-tiles.mjs';
@@ -346,7 +346,7 @@ test('in look around a landmark\'s mark is its small piece on the tile above its
   const middle_x = 100 + LM_TILE[0] * 12 + 6;
   const top_y = 100 + LM_TILE[1] * 12;   // the top of the landmark's tile
   const plate = draw({ plate: 1 });
-  assert.equal(plate[(top_y - 12 - 1) * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_20), 'the small piece rests on the tile above');
+  assert.equal(plate[(top_y - 12 - MAPPLATE_LIFT - 1) * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_20), 'the small piece rests on the tile above');
   assert.notEqual(plate[top_y * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_20), 'and does not lie on the landmark\'s tile');
   assert.notEqual(plate[(top_y + 18) * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_40), 'the large piece is not drawn');
   const map = draw({});

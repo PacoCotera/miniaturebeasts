@@ -9,7 +9,7 @@ import {
   MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_BED, MAPMARK_TRODDEN, MAPTROD_STEP, MAPTROD_STEP_CLOSE,
   MAPMARK_BED_PIP, MAPMARK_KEEPS, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAPPIECE_KIND_MINI, MAP_SIZE_CLOSE,
   MAPMARK_KINDS, MAPSTAND_KINDS, MAPMARK_BEAT, MAPMARK_BOLT, SIGN_BEAT, SIGN_BOLT, SIGN_OLD, MAPMARK_OWN, MARK_SHAPES,
-  MARKS_MAX, MAPTROD_WHITE,
+  MARKS_MAX, MAPTROD_WHITE, MAPPLATE_LIFT,
 } from '../data/map.mjs';
 import { SP_N, SP_LOIKA } from '../data/species.mjs';
 import { creature_row_get, CREATURE_ROW_MINI, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
@@ -233,8 +233,9 @@ function mark_middle(row, left, top, out) {
   const scale = scene.win.scale;
   out.x = left + spot.x * scale + (scale >> 1);
   out.y = top + spot.y * scale + (scale >> 1);
-  // a landmark's plate rests on the top of the tile above its tile: clear of the tile, and of him where he stands on it
-  if (plate_row(row)) out.y = top + (spot.y - 1) * scale - (scene.art.heights[row.small] >> 1);
+  // a landmark's plate rests on the top of the tile above its tile, MAPPLATE_LIFT higher: clear of the tile, of him where he stands on it
+  // and of the pointer over his head
+  if (plate_row(row)) out.y = top + (spot.y - 1) * scale - MAPPLATE_LIFT - (scene.art.heights[row.small] >> 1);
 }
 
 const middle = { x: 0, y: 0 };
