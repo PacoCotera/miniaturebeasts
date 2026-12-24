@@ -16,7 +16,7 @@ test('a code no key has is no action', () => {
 
 // The check button held while it is a rest (input/rest-hold.mjs, owner idea 232): the gaps shrink to about 12 a second, and the hold
 // goes on only while nothing is new; a tap is one press (the platform repeats only while the key is down).
-import { rest_gap, rest_is, rest_snap, rest_goes } from './rest-hold.mjs';
+import { rest_gap, rest_sig } from './rest-hold.mjs';
 import { CHECK_STILL, CHECK_KEEP_TO, CHECK_TAKE_FIND, MSG_NOTHING_MOVING, MSG_WAIT_WORDS } from '../data/codes.mjs';
 
 const rest_fixture = () => ({
@@ -32,14 +32,14 @@ test('a held rest repeats quicker and quicker down to about 12 a second', () => 
 
 test('a held rest goes on while the press changes nothing but the clock', () => {
   const { status, game } = rest_fixture();
-  const was = rest_snap(status, game, {});
-  assert.equal(rest_is(status), 1);
-  assert.equal(rest_goes(status, game, was, 0), 1);
+  const was = rest_sig(status, game, 0);
+  assert.ok(was >= 0);
+  assert.equal(rest_sig(status, game, 1), was);
   status.check = CHECK_KEEP_TO;
-  assert.equal(rest_is(status), 1);
+  assert.ok(rest_sig(status, game, 0) >= 0, 'Keep still until a part is a rest too');
 });
 
-test('a held rest stops on a new message, a part turning, a card, a changed button, the Shield or the Energy', () => {
+test('a held rest stops on a new message, a part turning, a changed button, the Shield, the Energy or a rest at camp', () => {
   const stops = [
     (f) => { f.status.msg_kind = MSG_WAIT_WORDS; },
     (f) => { f.status.part = 5; },
@@ -50,14 +50,12 @@ test('a held rest stops on a new message, a part turning, a card, a changed butt
   ];
   for (const change of stops) {
     const f = rest_fixture();
-    const was = rest_snap(f.status, f.game, {});
+    const was = rest_sig(f.status, f.game, 0);
     change(f);
-    assert.equal(rest_goes(f.status, f.game, was, 0), 0);
+    assert.notEqual(rest_sig(f.status, f.game, 1), was);
   }
-  const f = rest_fixture();
-  assert.equal(rest_goes(f.status, f.game, rest_snap(f.status, f.game, {}), 1), 0, 'a card is up');
 });
 
 test('a button that is not a rest is no rest to hold', () => {
-  assert.equal(rest_is({ check: CHECK_TAKE_FIND }), 0);
+  assert.equal(rest_sig({ check: CHECK_TAKE_FIND, part: 0, msg_kind: 0 }, rest_fixture().game, 0), -1);
 });

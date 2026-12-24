@@ -4,22 +4,19 @@
 // repeat starts no Wait ripple (the first rest's, if still running, finishes).
 import { platform_now } from './platform/browser.mjs';
 import { fx_keys_wait } from './main-fx.mjs';
-import { card_is_up } from './ui/card.mjs';
-import { boot_active } from './main-boot.mjs';
+import { screen_hold, HOLD_PEEK } from './main-screen.mjs';
 import { wipe_quiet } from './main-wipe.mjs';
-import { rest_gap, rest_is, rest_snap, rest_goes } from './input/rest-hold.mjs';
+import { rest_gap, rest_sig } from './input/rest-hold.mjs';
 import { REST_DELAY_MS } from './data/walk.mjs';
 
-const was = { check: 0, part: 0, shield: 0, energy: 0 };
-
+// The field is the screen, no boot screen or card is up (screen_hold says so): then the press is looked at before and after.
 function rest_press(play, status, key, mode, on_key) {
   if (mode === 1 && fx_keys_wait(play.game, platform_now()) === 1) return 1;
-  const rest = play.ready && !play.peeking && boot_active() === 0 && card_is_up() === 0 && rest_is(status) === 1;
-  if (rest) rest_snap(status, play.game, was);
+  const sig = screen_hold(play) === HOLD_PEEK ? rest_sig(status, play.game, 0) : -1;
   wipe_quiet(mode);
   on_key(key);
   wipe_quiet(0);
-  return rest && rest_goes(status, play.game, was, card_is_up()) ? 1 : 0;
+  return sig >= 0 && screen_hold(play) === HOLD_PEEK && rest_sig(status, play.game, 1) === sig ? 1 : 0;
 }
 
 // What the platform's held check button repeats with (platform_keys' arrows.rest): the delay, the gap before each repeat, the step.
