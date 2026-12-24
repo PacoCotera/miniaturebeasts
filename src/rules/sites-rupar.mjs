@@ -391,19 +391,26 @@ function gap_passage(lv, x, y, face) {
   return shut && stand_walks(lv, x + face, y) === 1 ? 1 : 0;
 }
 
-// May the rocks stand on the tile beside (x, y) toward `face` (1 east, -1 west): plain ground, not a passage of one tile, and no walkable
-// tile of the place left in a pocket the rocks close.
-function gap_fits(lv, x, y, face) {
+// Does an animal of the place (any kind, his partner too) or he himself stand on tile (x, y)?
+function gap_occupied(game, x, y) {
+  const place = game_here(game);
+  for (let i = 0; i < place.cr_n; i++) if (place.cr_x[i] === x && place.cr_y[i] === y) return 1;
+  return (game.x === x && game.y === y) || (place.pt_x === x && place.pt_y === y) ? 1 : 0;
+}
+
+// May the rocks stand on the tile beside (x, y) toward `face` (1 east, -1 west): plain ground, not a passage of one tile, no walkable
+// tile of the place left in a pocket the rocks close, and nobody standing there.
+function gap_fits(game, lv, x, y, face) {
   const fx = x + face;
   const refused = stand_bare(lv, fx, y) === 0 || gap_passage(lv, fx, y, face) === 1 || gap_pocket(lv, y * lv.grid.width + fx) === 1;
-  return refused ? 0 : 1;
+  return refused || gap_occupied(game, fx, y) === 1 ? 0 : 1;
 }
 
 // The side she faces: her own draw's, else the other when that tile does not fit; 0 when neither does.
-function gap_side(lv, id, x, y) {
+function gap_side(game, lv, id, x, y) {
   const first = stones_side(lv, id, GAP_DRAW_KEY);
-  if (gap_fits(lv, x, y, first) === 1) return first;
-  return gap_fits(lv, x, y, -first) === 1 ? -first : 0;
+  if (gap_fits(game, lv, x, y, first) === 1) return first;
+  return gap_fits(game, lv, x, y, -first) === 1 ? -first : 0;
 }
 
 // Does a gap of an earlier creature of the list have this spot already (a second Tuikis with the same stones has none).
@@ -421,7 +428,7 @@ function gap_make(game, lv, i) {
   const at = stones < 0 ? -1 : gap_spot(lv, lv.cw.sites.x[stones], lv.cw.sites.y[stones]);
   const x = at % lv.grid.width, y = (at / lv.grid.width) | 0;
   if (at < 0 || gap_held(lv, x, y) === 1) return;
-  const face = gap_side(lv, id, x, y);
+  const face = gap_side(game, lv, id, x, y);
   if (face === 0) return;
   const k = lv.dgap_n;
   lv.dgap_who[k] = i;
@@ -431,15 +438,26 @@ function gap_make(game, lv, i) {
   lv.dgap_n = k + 1;
 }
 
+// How many Tuikis (a kind that digs, not a gift) the place holds.
+function gap_tuikis(game) {
+  const place = game_here(game);
+  let count = 0;
+  for (let i = 0; i < place.cr_n; i++) if (habit_row(place.cr_sp[i], HAB_DIG) === ROW_DIG && place.cr_id[i] < ID_MAX) count++;
+  return count;
+}
+
 // The gaps of the place's Tuikis, made again: the lists and the tiles of the rocks. Called each action and when she arrives. None
 // on any ground but rock (a cave and a meadow have none).
 export function dig_spots_make(game, lv) {
   lv.dgap_n = 0;
   if (lv.ground !== GROUND_ROCK || !lv.cw) return;
   const place = game_here(game);
-  for (const named of [1, 0]) {   // the named ones first: the gaps are few and only a named Tuikis digs
+  // The named ones first only where there are more Tuikis than gaps (the fifth named takes an unnamed one's pair); with GAP_MAX or fewer
+  // every one keeps her gap whoever is named: the passes must not change who holds a pair of stones two of them share.
+  const passes = gap_tuikis(game) > GAP_MAX ? [1, 0] : [-1];
+  for (const named of passes) {
     for (let i = 0; i < place.cr_n && lv.dgap_n < GAP_MAX; i++) {
-      if ((game.night.named[place.cr_id[i]] !== 0 ? 1 : 0) === named) gap_make(game, lv, i);
+      if (named < 0 || (game.night.named[place.cr_id[i]] !== 0 ? 1 : 0) === named) gap_make(game, lv, i);
     }
   }
 }
