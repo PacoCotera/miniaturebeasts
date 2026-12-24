@@ -13,7 +13,6 @@ import { game_cr_move } from '../state/creature-turn.mjs';
 import { sites_tuliko_drop } from './sites-rupar.mjs';
 import { stand_on } from './stand.mjs';
 import { partner_on } from './partner.mjs';
-import { cheb } from './cheb.mjs';
 
 // The rows from a lip to its foot.
 export const DROP_ROWS = FACE_ROWS + 1;
@@ -34,22 +33,22 @@ export function drop_go(game, i, x, y, face) {
   game_cr_move(game, i, x, y + DROP_ROWS, face);
 }
 
-// A fright: she stands on raised ground and a lip with a free foot lies within HOP_FRIGHT_NEAR tiles (the nearest by the larger of the two
-// distances, then by the sum, then the first by row): she goes down it. Returns 1 when she went.
+// The tiles within HOP_FRIGHT_NEAR of her, nearest first: by the larger of the two distances, then by the sum, then by row.
+const NEAR = [];
+for (let dy = -HOP_FRIGHT_NEAR; dy <= HOP_FRIGHT_NEAR; dy++) for (let dx = -HOP_FRIGHT_NEAR; dx <= HOP_FRIGHT_NEAR; dx++) NEAR.push([dx, dy]);
+const near_key = ([dx, dy]) => Math.max(Math.abs(dx), Math.abs(dy)) * 10 + Math.abs(dx) + Math.abs(dy);
+NEAR.sort((left, right) => near_key(left) - near_key(right));
+
+// A fright: she stands on raised ground and a lip with a free foot lies within HOP_FRIGHT_NEAR tiles (the nearest of them): she goes down
+// it. Returns 1 when she went.
 export function drop_fright(game, level, i) {
   const place = game_here(game), { width, raised } = level.grid;
   if (raised[place.cr_y[i] * width + place.cr_x[i]] !== 1) return 0;
-  let best = -1, best_x = 0, best_y = 0;
-  for (let y = place.cr_y[i] - HOP_FRIGHT_NEAR; y <= place.cr_y[i] + HOP_FRIGHT_NEAR; y++) {
-    for (let x = Math.max(0, place.cr_x[i] - HOP_FRIGHT_NEAR); x <= Math.min(width - 1, place.cr_x[i] + HOP_FRIGHT_NEAR); x++) {
-      const key = cheb(place.cr_x[i], place.cr_y[i], x, y) * 10 + Math.abs(place.cr_x[i] - x) + Math.abs(place.cr_y[i] - y);
-      if (sites_tuliko_drop(level, x, y) === 0 || drop_foot_free(game, level, i, x, y) === 0 || (best >= 0 && key >= best)) continue;
-      best = key;
-      best_x = x;
-      best_y = y;
-    }
+  for (const [dx, dy] of NEAR) {
+    const x = place.cr_x[i] + dx, y = place.cr_y[i] + dy;
+    if (sites_tuliko_drop(level, x, y) === 0 || drop_foot_free(game, level, i, x, y) === 0) continue;
+    drop_go(game, i, x, y, Math.sign(dx));
+    return 1;
   }
-  if (best < 0) return 0;
-  drop_go(game, i, best_x, best_y, Math.sign(best_x - place.cr_x[i]));
-  return 1;
+  return 0;
 }

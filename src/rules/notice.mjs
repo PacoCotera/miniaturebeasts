@@ -25,7 +25,7 @@ import { partner_calms } from '../state/partner-lights.mjs';
 import { ease_in_fog, ease_cover_at } from './ease.mjs';
 import { cr_step_toward } from './cr-step.mjs';
 import { calm_visit } from './calm.mjs';
-import { HAB_NONE, HAB_SWAY, ROW_SWAY, ROW_HOP, habit_row } from '../data/habit.mjs';
+import { HAB_NONE, HAB_SWAY, ROW_SWAY, habit_row } from '../data/habit.mjs';
 import {
   habit_lose, dew_act, sun_tick, sun_due, SUN_NOT, gaze_tick, habit_start, habit_play, habit_free,
   habit_at_spot,
@@ -156,10 +156,7 @@ export function notice_air(game, level, i, rt, world) {
   if (habit_startled(game, level, i, world) === 1) return 1;
   if (played && place.cr_hab[i] === HAB_NONE) return 0;
   const by_day = rt < RT_DUSK ? 1 : 0;
-  const hops = habit_row(place.cr_sp[i], place.cr_hab[i]) === ROW_HOP;
-  const ready = by_day === 1 && place.cr_st[i] === ST_IDLE ? 1 : 0;
-  if (played) return hops ? hop_tick(game, level, i, rt, ready) : air_tick(game, level, i, world, by_day);
-  return Number(air_tick(game, level, i, world, by_day) === 1 || hop_tick(game, level, i, rt, ready) === 1);
+  return Number(air_tick(game, level, i, world, by_day) === 1 || hop_tick(game, level, i, rt, by_day) === 1);
 }
 
 // Did a strike land within STRIKE_STARTLE tiles of creature i?

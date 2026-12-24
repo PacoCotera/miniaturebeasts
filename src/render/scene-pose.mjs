@@ -39,5 +39,5 @@ export function hop_pose(pose, game, i) {
   const pl = game_here(game), beat = pl.cr_hab_n[i] - pl.cr_hab_tell[i];
   const plays = habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_HOP && pose.step < 0 && beat >= 0;
   pose.hop = pose.drop === 1 ? HOP_AIR : plays ? HOP_FRAME[Math.min(beat, BEATS - 1)] : -1;
-  return pose.hop >= 0 ? 1 : 0;
+  return Number(pose.hop >= 0);
 }

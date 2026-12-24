@@ -247,12 +247,11 @@ function rock_under(level, x, y) {
   return steep[y * width + x] !== 0 && steep[(y + 1) * width + x] !== 0 && steep[(y + 2) * width + x] !== 0 ? 1 : 0;
 }
 
-// Does the lip tile (x, y) of a drop (a tile of the grid) stand over a whole face: FACE_ROWS rows of rock under it, a foot she can stand
-// on, and no way a Rupar dug through those rock rows.
+// Does the lip tile (x, y) stand over a whole face: on the grid, FACE_ROWS rows of rock under it that nobody walks (a way a Rupar dug
+// through them is walked), and a foot she can stand on.
 export function sites_tuliko_drop(level, x, y) {
-  if (y < 0 || y + FACE_ROWS >= level.grid.height || rock_under(level, x, y + 1) === 0 || lip_of_drop(level, x, y + 1) === 0) return 0;
-  for (let k = 0; k < level.way_n; k++) if (level.way_y[k] === y && (x === level.way_x[k] || x === level.way_x[k] + 1)) return 0;
-  return 1;
+  if ((x >>> 0) >= level.grid.width || (y >>> 0) + FACE_ROWS >= level.grid.height) return 0;
+  return rock_under(level, x, y + 1) * lip_of_drop(level, x, y + 1) * (stand_walks(level, x, y + 1) ? 0 : 1);
 }
 
 // The lips of the place's drops, row by row: the `pick`th lands its tile in `out`; returns how many there are.
