@@ -13,15 +13,18 @@ import * as S from "../state.mjs";
 import { openLandCard } from "./vivarium.mjs";
 import { openLandNamer } from "./namer.mjs";
 import {
-  landMibis, waitingOf, byLand, standsOf, ringedOf, ringStep, ringAround, ringTap, groundAt, ratioOf, settleOthers, asleepIds,
+  landMibis, waitingOf, byLand, standsOf, ringedOf, ringStep, ringAround, ringTap, groundAt, ratioOf, settleOthers,
 } from "../views/yourland-props.mjs";
+import { asleepIds } from "../views/land-sleep.mjs";
 import { watchSaid } from "./habitat.mjs";
 import { filledLine } from "../views/diary-lines.mjs";
 import { enterPlace, placeAt, restShift, herPoint } from "../land-stand.mjs";
 import { MasterPending } from "../../../ui/assets.mjs";
 const podsOf = (host) => host.ui.pods;
 const zoneOf = (host) => host.specs.pods.regions.page.land;
-export const mibisHere = (host) => landMibis(host.st, host.specs.pods.regions.page.land);   // every mibi on the land, patch by patch
+// Who is asleep now by the Station time (views/yourland-props.mjs asleepIds): { <id>: true }; nobody while there is no clock.
+const asleepNow = (host) => (host.time ? asleepIds(host.st, host.settings, host.time(), host.specs.vivarium?.rules?.rest) : {});
+export const mibisHere = (host) => landMibis(host.st, zoneOf(host), asleepNow(host));   // every mibi on the land, patch by patch
 const patchOf = (host, follow) => follow.patch ?? landPatchOf(landSeed(host.st));
 
 export function openLand(host, back = null) {
@@ -169,8 +172,7 @@ export const closeHolds = (host) => host.ui.screen === "pods" && host.ui.pods?.v
 // Watching her counts as watching her in a room (land-doings-1): the same clock, the same rule, the day's one paid watch shared.
 // She is asleep by the Station time as in a room (restOf over the land's mibis) and then nothing is watched;
 // a habit that needs a room's bed is not given here (S.ROOM_ONLY_HABITS).
-export const asleepOnLand = (host, mibi) => (
-  !!host.time && !!asleepIds(host.st, host.settings, host.time(), host.specs.vivarium?.rules?.rest)[String(mibi.id)]);
+export const asleepOnLand = (host, mibi) => !!asleepNow(host)[String(mibi.id)];
 // Each full minute followed awake is one sighting, what one Greet in her room gives (S.pageSight): a chapter it fills is said in her line's
 // place in the diary's own words, after the habit plate if both fall on the same minute (follow.then waits its turn).
 function say(host, follow, text) {
