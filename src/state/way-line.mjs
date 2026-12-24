@@ -7,6 +7,7 @@ import { MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 import { grid_holds } from './grid.mjs';
 import { realm_neighbour } from './realm.mjs';
 import { walk_check, walk_stands, edge_landing } from './edge.mjs';
+import { soft_ask } from './soft.mjs';
 import { map_way_places, shut_new, shut_add, SHUT_NONE } from './map-way.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 
@@ -48,7 +49,7 @@ function middle_nearest(search, at, by_reach) {
       const dx = 2 * x + 1 - lv.grid.width;
       const dy = 2 * y + 1 - lv.grid.height;
       const tile = y * MAPFILE_TILES_W + x;
-      const fits = by_reach === 1 ? reached_bit(at, tile) === 1 : walk_stands(lv, x, y, search.game, search.way[at]);
+      const fits = by_reach === 1 ? reached_bit(at, tile) === 1 : walk_stands(lv, x, y, soft_ask(search.game, search.way[at]));
       if (!fits || (best >= 0 && dx * dx + dy * dy >= best_d)) continue;
       best = tile;
       best_d = dx * dx + dy * dy;
@@ -62,7 +63,8 @@ function step_inside(search, at, tile, dir) {
   const lv = place_lv(search, at);
   const x = tile_x(tile) + DIR_DX[dir];
   const y = tile_y(tile) + DIR_DY[dir];
-  return grid_holds(lv.grid, x, y) && walk_check(lv, tile_x(tile), tile_y(tile), dir, search.game, search.way[at]) === WHY_OPEN ? y * MAPFILE_TILES_W + x : -1;
+  const ask = soft_ask(search.game, search.way[at]);
+  return grid_holds(lv.grid, x, y) && walk_check(lv, tile_x(tile), tile_y(tile), dir, ask) === WHY_OPEN ? y * MAPFILE_TILES_W + x : -1;
 }
 
 // The tile of the place after `at` a step from `tile` of the place `at` toward `dir` lands on across the edge by the side's landing, or -1.
@@ -72,8 +74,11 @@ function step_across(search, at, tile, dir) {
   const y = tile_y(tile) + DIR_DY[dir];
   if (grid_holds(lv.grid, x, y) || realm_neighbour(search.way[at], dir) !== search.way[at + 1]) return -1;
   const other = place_lv(search, at + 1);
-  const landing = edge_landing(lv, other, dir, tile_x(tile), tile_y(tile), search.game, search.way[at], search.way[at + 1]);
-  return landing < 0 || !walk_stands(other, landing & 255, landing >> 8, search.game, search.way[at + 1]) ? -1 : (landing >> 8) * MAPFILE_TILES_W + (landing & 255);
+  const ask = soft_ask(search.game, search.way[at], search.way[at + 1]);
+  const landing = edge_landing(lv, other, dir, tile_y(tile) * 256 + tile_x(tile), ask);
+  if (landing < 0) return -1;
+  ask.here = ask.across;   // the landing tile is asked in the place after
+  return walk_stands(other, landing & 255, landing >> 8, ask) ? (landing >> 8) * MAPFILE_TILES_W + (landing & 255) : -1;
 }
 
 // Whether the search reached `tile` of the place `at`, a tile inside that place.

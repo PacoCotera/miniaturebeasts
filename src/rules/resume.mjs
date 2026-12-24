@@ -8,7 +8,7 @@ import { restore_load } from '../state/restore.mjs';
 import { game_set_cell, game_set_pos } from '../state/game.mjs';
 import { level_walks, level_reached } from '../state/level.mjs';
 import { dug_sync } from '../state/dug.mjs';
-import { soft_lets } from '../state/soft.mjs';
+import { soft_ask, soft_lets } from '../state/soft.mjs';
 import { known_trodden } from '../state/map-known.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
 import { expedition_start } from './expedition.mjs';
@@ -62,7 +62,7 @@ export function resume_land(game, world) {
   spawn_arrive(game, lv);   // after the lines, as on a normal entry
   const i = game.y * lv.grid.width + game.x;
   if (level_walks(lv, i) && (level_reached(lv, i) || known_trodden(game, game.slot, game.x, game.y))) return;   // ground he stood on holds
-  if (soft_lets(game, game.slot, lv, i)) return;   // mud or scree he stood on, or has her along
+  if (soft_lets(soft_ask(game, game.slot), game.slot, lv, i)) return;   // mud or scree he stood on, or has her along
   const to = nearest_stand(game, lv);
   if (to >= 0) game_set_pos(game, to & 255, to >> 8);
 }

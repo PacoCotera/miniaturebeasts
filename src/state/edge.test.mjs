@@ -92,19 +92,19 @@ test('side open: up and down read the bottom row of the north place against the 
 test('landing: a step across lands on the same row (east or west) or column (north or south) at the far edge, as y * 256 + x', () => {
   const a = level(open_rows(6, 5));
   const b = level(open_rows(4, 7));
-  assert.equal(edge_landing(a, b, DIR_RIGHT, 5, 2), 2 * 256 + 0);
-  assert.equal(edge_landing(a, b, DIR_LEFT, 0, 3), 3 * 256 + 3, 'the east column of b, width 4');
-  assert.equal(edge_landing(a, b, DIR_DOWN, 4, 4), 0 * 256 + 4);
-  assert.equal(edge_landing(a, b, DIR_UP, 1, 0), 6 * 256 + 1, 'the bottom row of b, height 7');
+  assert.equal(edge_landing(a, b, DIR_RIGHT, 2 * 256 + 5), 2 * 256 + 0);
+  assert.equal(edge_landing(a, b, DIR_LEFT, 3 * 256 + 0), 3 * 256 + 3, 'the east column of b, width 4');
+  assert.equal(edge_landing(a, b, DIR_DOWN, 4 * 256 + 4), 0 * 256 + 4);
+  assert.equal(edge_landing(a, b, DIR_UP, 0 * 256 + 1), 6 * 256 + 1, 'the bottom row of b, height 7');
 });
 
 test('landing: a tile that does not walk across the side refuses (-1), and so does a tile that does not walk here', () => {
   const a = level(open_rows(5, 5));
   const b = level(['r....', '.....', '.....', '.....', '.....']);
-  assert.equal(edge_landing(a, b, DIR_RIGHT, 4, 0), -1);
-  assert.equal(edge_landing(a, b, DIR_RIGHT, 4, 1), 1 * 256);
+  assert.equal(edge_landing(a, b, DIR_RIGHT, 0 * 256 + 4), -1);
+  assert.equal(edge_landing(a, b, DIR_RIGHT, 1 * 256 + 4), 1 * 256);
   const c = level(['....w', '.....', '.....', '.....', '.....']);
-  assert.equal(edge_landing(c, a, DIR_RIGHT, 4, 0), -1);
+  assert.equal(edge_landing(c, a, DIR_RIGHT, 0 * 256 + 4), -1);
 });
 
 test('landing: a rim line on the step\'s own tile, or on the tile across, refuses it', () => {
@@ -113,11 +113,11 @@ test('landing: a rim line on the step\'s own tile, or on the tile across, refuse
   pa.rim[2 * 5 + 4] = 1 << DIR_RIGHT;   // a rim line right of (4, 2)
   const a = level_make(pa, WALK.blocked);
   const b = level_make(pb, WALK.blocked);
-  assert.equal(edge_landing(a, b, DIR_RIGHT, 4, 2), -1);
-  assert.equal(edge_landing(a, b, DIR_RIGHT, 4, 1), 256);
+  assert.equal(edge_landing(a, b, DIR_RIGHT, 2 * 256 + 4), -1);
+  assert.equal(edge_landing(a, b, DIR_RIGHT, 1 * 256 + 4), 256);
   pb.rim[3 * 5] = 1 << (DIR_RIGHT ^ 1);   // a rim line left of (0, 3) in b: the opposite direction
-  assert.equal(edge_landing(a, b, DIR_RIGHT, 4, 3), -1);
-  assert.equal(edge_landing(a, b, DIR_RIGHT, 4, 4), 4 * 256);
+  assert.equal(edge_landing(a, b, DIR_RIGHT, 3 * 256 + 4), -1);
+  assert.equal(edge_landing(a, b, DIR_RIGHT, 4 * 256 + 4), 4 * 256);
 });
 
 test('landing: a rim bit of another direction on the tile does not refuse the step', () => {
@@ -125,7 +125,7 @@ test('landing: a rim bit of another direction on the tile does not refuse the st
   pa.rim[2 * 5 + 4] = (1 << DIR_UP) | (1 << DIR_DOWN) | (1 << DIR_LEFT);
   const a = level_make(pa, WALK.blocked);
   const b = level(open_rows(5, 5));
-  assert.equal(edge_landing(a, b, DIR_RIGHT, 4, 2), 2 * 256);
+  assert.equal(edge_landing(a, b, DIR_RIGHT, 2 * 256 + 4), 2 * 256);
 });
 
 // -- edge_refusal_message ----------------------------------------------------------------------------------

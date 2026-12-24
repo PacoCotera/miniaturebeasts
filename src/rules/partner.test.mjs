@@ -17,6 +17,7 @@ import { DIR_RIGHT, DIR_LEFT } from '../data/walk.mjs';
 import { CHECK_COME, CHECK_NEEDS_TULIKO, CHECK_GO_ACROSS, MSG_BLOCK_WADE } from '../data/codes.mjs';
 import { idle_check } from './idle.mjs';
 import { walk_check } from '../state/edge.mjs';
+import { soft_ask } from '../state/soft.mjs';
 import { WHY_OPEN, WHY_BLOCKED } from '../data/walk.mjs';
 import { SP_LOIKA, SP_UNTUVA, SP_TULIKO } from '../data/species.mjs';
 import { GAIT_CREEP, CARRY_HEEL } from '../data/ease.mjs';
@@ -205,7 +206,7 @@ test('mud and scree let him on with a grown Tuliko at his heel, and the button s
   assert.equal(game.x, 6, 'over the mud and onto the scree');
   const alone = game_new();
   in_place(alone, 3, 2);
-  assert.equal(walk_check(lv, 3, 2, DIR_RIGHT, alone, alone.slot), WHY_BLOCKED, 'nobody carried: as before');
+  assert.equal(walk_check(lv, 3, 2, DIR_RIGHT, soft_ask(alone, alone.slot)), WHY_BLOCKED, 'nobody carried: as before');
   game_set_facing(alone, DIR_RIGHT);
   assert.equal(idle_check(alone, null, lv, 4, 2), CHECK_NEEDS_TULIKO);
   walk_press(alone, lv, DIR_RIGHT);
@@ -227,6 +228,6 @@ test('told to stay on the far bank he walks back over his own path alone, and no
   walk_press(game, lv, DIR_LEFT);
   assert.equal(game.x, 3, 'and off it, alone');
   game_set_pos(game, 5, 3);
-  assert.equal(walk_check(lv, 5, 3, DIR_LEFT, game, game.slot), WHY_BLOCKED, 'the tile beside the path still stops him');
-  assert.equal(walk_check(lv, 5, 2, DIR_LEFT, game, game.slot), WHY_OPEN);
+  assert.equal(walk_check(lv, 5, 3, DIR_LEFT, soft_ask(game, game.slot)), WHY_BLOCKED, 'the tile beside the path still stops him');
+  assert.equal(walk_check(lv, 5, 2, DIR_LEFT, soft_ask(game, game.slot)), WHY_OPEN);
 });

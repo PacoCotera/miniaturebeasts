@@ -92,7 +92,7 @@ export const CHECK_TURN = 14;
 export const CHECK_WAY_BACK = 15;     // "Way back: north": toward the start, when he is away from it (check_a is the way); nothing is spent
 // "Lift to explore": the start map while docked, where the set-out is refused until the Companion is lifted
 export const CHECK_LIFT = 16;
-export const CHECK_NEEDS_TULIKO = 17; // a mud or scree tile in front, no Tuliko at his heel and not his own path: "Needs a Tuliko", nothing is spent
+export const CHECK_NEEDS_TULIKO = 17; // mud or scree in front, no Tuliko at his heel, not his own path: "Needs a Tuliko"; nothing is spent
 export const CHECK_NEEDS_DIGGER = 18;  // an earth bank in front: "Needs a digger", nothing is spent
 // fruit in the hand, open ground in front: "Put down the fruit" (rules/fruit.mjs puts it on the tile in front)
 export const CHECK_PUT_DOWN = 19;
@@ -126,7 +126,7 @@ export const CHECK_COME = 41;         // her partner stays on the tile in front:
 // A hole a Rupar left lies in front of him or under his feet: its words, nothing is spent (rules/idle.mjs)
 export const CHECK_HOLE_TURF = 42;   // "a fresh hole in the turf"
 export const CHECK_HOLE_ROCK = 43;   // "a fresh hole", on rock field
-export const CHECK_GO_ACROSS = 44;    // a mud or scree tile in front that a Tuliko at his heel (or his own path) lets him onto: "Go across", one step as the arrow
+export const CHECK_GO_ACROSS = 44;    // mud or scree in front that a Tuliko at his heel or his own path lets him onto: "Go across"
 export const CHECK_COUNT = 45;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)

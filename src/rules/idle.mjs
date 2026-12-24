@@ -7,7 +7,8 @@
 // Loikas never notice (no ease or hearing), so a Loika in sight does not change the word, as it does not in the reference until she has.
 import {
   CHECK_NONE, CHECK_STILL, CHECK_FACE_POD, CHECK_FACE_STONE, CHECK_FACE_MARK, CHECK_FACE_BEAT, CHECK_TURN, CHECK_WAY_BACK,
-  CHECK_HOLE_TURF, CHECK_HOLE_ROCK, CHECK_NEEDS_TULIKO, CHECK_GO_ACROSS, CHECK_NEEDS_DIGGER, CHECK_PUT_DOWN, CHECK_PRESS_DIM, MSG_PRESS_BUMP,
+  CHECK_HOLE_TURF, CHECK_HOLE_ROCK, CHECK_NEEDS_TULIKO, CHECK_GO_ACROSS, CHECK_NEEDS_DIGGER, CHECK_PUT_DOWN, CHECK_PRESS_DIM,
+  MSG_PRESS_BUMP,
   MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
 } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
@@ -134,14 +135,14 @@ function front_plain(game, lv, x, y) {
   return kind === T_DEEP || kind === T_WADE || kind === T_SCREE || kind === T_BANK ? 0 : 1;
 }
 
-// The reference's occupant 'tile' for ground that needs a partner: mud and scree a Tuliko, an earth bank a digger. Where she is at his heel,
-// or he has stepped on the tile already, the button is "Go across" (walk_goes: nothing else shuts the step); otherwise it says what lacks.
+// The reference's occupant 'tile' for ground that needs a partner: mud and scree a Tuliko, an earth bank a digger. Where she is at his
+// heel, or he has stepped on the tile already, the button is "Go across" (walk_goes: nothing else shuts the step); else it says what lacks.
 function soft_check(game, lv, fx, fy) {
   const grid = lv.grid;
   if (!grid_holds(grid, fx, fy)) return CHECK_NONE;
   const kind = level_kind(lv, fy * grid.width + fx);
-  if (kind === T_WADE || kind === T_SCREE) return walk_goes(game, lv, game.x, game.y, game.facing) === 1 ? CHECK_GO_ACROSS : CHECK_NEEDS_TULIKO;
-  return kind === T_BANK ? CHECK_NEEDS_DIGGER : CHECK_NONE;
+  if (kind !== T_WADE && kind !== T_SCREE) return kind === T_BANK ? CHECK_NEEDS_DIGGER : CHECK_NONE;
+  return walk_goes(game, lv, game.x, game.y, game.facing) === 1 ? CHECK_GO_ACROSS : CHECK_NEEDS_TULIKO;
 }
 
 // Fruit in the hand and nothing of its own in front (the reference's patchAction, last block): open ground is "Put down the fruit";

@@ -44,6 +44,7 @@ import { dock_pods_place } from './dock-return.mjs';
 import { status_fill, status_clock, goal_fill, status_hold_fruit } from './status.mjs';
 import { walk_arrive, walk_dir_of } from './walk.mjs';
 import { walk_check } from '../state/edge.mjs';
+import { soft_ask } from '../state/soft.mjs';
 import { edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { landing_of, landing_entry } from './landing.mjs';
 import { map_cross_finish, map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
@@ -213,7 +214,7 @@ function cross_verdict(game, world, dir) {
   if (verdict.far === null && !map_in_range(game, verdict.to)) { verdict.why = MSG_RANGE; return; }
   verdict.slot = world_slot(there, verdict.to);
   if (verdict.slot < 0) { verdict.why = MSG_NOT_ABOARD; return; }
-  verdict.land = edge_landing(here, there.lv[verdict.slot], dir, game.x, game.y, game, game.slot, verdict.slot);
+  verdict.land = edge_landing(here, there.lv[verdict.slot], dir, game.y * 256 + game.x, soft_ask(game, game.slot, verdict.slot));
   if (verdict.land < 0) verdict.why = edge_refusal_message(there.lv[verdict.slot], dir, game.x, game.y);
 }
 

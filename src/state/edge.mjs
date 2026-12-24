@@ -10,13 +10,13 @@ import { level_walks, level_kind, level_feat_at, level_rim } from './level.mjs';
 import { soft_lets } from './soft.mjs';
 import { MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP } from '../data/codes.mjs';
 
-// Does the tile walk, or let him on as soft ground (state/soft.mjs: `game` null asks the level alone)? `slot` is the place's number.
-function tile_goes(game, slot, lv, i) {
-  return level_walks(lv, i) === 1 || soft_lets(game, slot, lv, i) === 1 ? 1 : 0;
+// Does the tile walk, or let him on as soft ground (state/soft.mjs: `ask` null asks the level alone)? `slot` is the place's number.
+function tile_goes(ask, slot, lv, i) {
+  return level_walks(lv, i) === 1 || soft_lets(ask, slot, lv, i) === 1 ? 1 : 0;
 }
 
-function tiles_walk(la, from_tile, lb, to_tile, game = null, slot_a = -1, slot_b = -1) {
-  return tile_goes(game, slot_a, la, from_tile) && tile_goes(game, slot_b, lb, to_tile) ? 1 : 0;
+function tiles_walk(la, from_tile, lb, to_tile, ask = null) {
+  return tile_goes(ask, ask === null ? -1 : ask.here, la, from_tile) && tile_goes(ask, ask === null ? -1 : ask.across, lb, to_tile) ? 1 : 0;
 }
 
 // The column and the row in `lb` that a step toward dir from column x, row y of the place beside it lands on:
@@ -57,32 +57,34 @@ export function edge_side_open(la, lb, dir) {
   return 0;
 }
 
-// Can he stand on tile (x, y) of the place `slot`? Ground that does not block (mud and scree count when the game says they let him on:
+// Can he stand on tile (x, y) of the place `ask.here`? Ground that does not block (mud and scree count when the game says they let him on:
 // state/soft.mjs) and no bush on it: what a step onto the tile asks first. Without a game, the level alone.
-export function walk_stands(lv, x, y, game = null, slot = -1) {
-  return tile_goes(game, slot, lv, y * lv.grid.width + x) === 1 && level_feat_at(lv, x, y) < 0;
+export function walk_stands(lv, x, y, ask = null) {
+  return tile_goes(ask, ask === null ? -1 : ask.here, lv, y * lv.grid.width + x) === 1 && level_feat_at(lv, x, y) < 0;
 }
 
 // Why a step from (x, y) toward dir does not happen, or WHY_OPEN. A pure read of the level.
 // No range line is read here: a step past the Probe's reach is answered by the map rules (rules/map.mjs, rules/expedition.mjs).
-export function walk_check(lv, x, y, dir, game = null, slot = -1) {
+export function walk_check(lv, x, y, dir, ask = null) {
   const grid = lv.grid;
   const tx = x + DIR_DX[dir];
   const ty = y + DIR_DY[dir];
   const rim = level_rim(lv, x, y, dir);
   if (!grid_holds(grid, tx, ty)) return rim ? WHY_RIM : WHY_EDGE;
   if (rim) return WHY_RIM;
-  return walk_stands(lv, tx, ty, game, slot) ? WHY_OPEN : WHY_BLOCKED;
+  return walk_stands(lv, tx, ty, ask) ? WHY_OPEN : WHY_BLOCKED;
 }
 
 // The tile a step from (x, y) of `la` toward dir lands on in `lb`, as y * 256 + x, or -1 where the grids refuse it: a tile that does not
 // walk, or a rim line drawn across the side in either place.
-export function edge_landing(la, lb, dir, x, y, game = null, slot_a = -1, slot_b = -1) {
+export function edge_landing(la, lb, dir, at, ask = null) {
+  const x = at & 255;
+  const y = at >> 8;
   const bx = across_x(lb, dir, x);
   const by = across_y(lb, dir, y);
   const from_tile = y * la.grid.width + x;
   const to_tile = by * lb.grid.width + bx;
-  if (!tiles_walk(la, from_tile, lb, to_tile, game, slot_a, slot_b)) return -1;
+  if (!tiles_walk(la, from_tile, lb, to_tile, ask)) return -1;
   if (level_rim(la, x, y, dir) === 1 || level_rim(lb, bx, by, dir ^ 1) === 1) return -1;
   return by * 256 + bx;
 }
