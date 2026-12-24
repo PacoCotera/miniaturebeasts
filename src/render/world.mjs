@@ -361,8 +361,7 @@ function extra_flush(port, art, sc, limit) {
   }
 }
 
-// Whether a prop on tile (tx, ty) is drawn: a tree's trunk or a reed (`lamped`) wherever the veil leaves its tile (the lamp cuts its
-// pixels dark past it), any other prop only on a tile in the lamp's sight.
+// Whether a prop on tile (tx, ty) is drawn: a tree's trunk or a reed (`lamped`) wherever the veil leaves its tile, any other only in sight.
 function prop_shown(sc, lamped, tx, ty) {
   return (lamped ? veil_hidden(sc.veil, tx, ty) : !tile_seen(sc, tx, ty)) ? 0 : 1;
 }
@@ -374,14 +373,14 @@ function prop_draw(port, world, set, sc, k) {
   const kind = world.prop_kind[k];
   const tree = set.sprite_crown[kind] !== SPRITE_NO_CROWN;
   const reed = world.reed_fam >= 0 && set.sprite_fam[kind] === world.reed_fam;
-  // a tree's trunk or a reed is drawn where any of its pixels lie in the lamp's round, and goes dark past it as the ground does
-  if (!prop_shown(sc, tree || reed, tx, ty)) return;
+  const lamped = tree || reed;   // drawn where any of its pixels lie in the lamp's round, and dark past it as the ground is
+  if (!prop_shown(sc, lamped, tx, ty)) return;
   const at = { x: world.prop_x[k], y: world.prop_y[k] };
   const base = tree ? sc.light.trunk : sc.light.prop;
   const ink = clump_ink(sc, port, kind, lit(sc, port, tx, ty, base), reed && reed_on_edge(sc, set, kind, at));
   const rim = (set.sprite_flag[kind] & SPRITE_FLAG_STAND) !== 0 ? pool_rim(at.x, at.y) : null;
   if (rim !== null) ink.light = (x, y, colour) => rim[ink.lut === null ? colour : ink.lut[colour]];   // a low stone in her pool, once more
-  if (tree || reed) ink.lamp = sc.light;
+  if (lamped) ink.lamp = sc.light;
   set_sprite_blit(port, set, kind, at, ink);
 }
 

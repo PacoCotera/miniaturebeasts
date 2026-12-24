@@ -18,6 +18,8 @@ import { port_of } from './blit.mjs';
 import { tiles_load } from '../store/tiles.mjs';
 import { light_load } from '../store/light.mjs';
 import { walkart_load } from '../store/walkart.mjs';
+import { weather_band_set } from '../state/weather.mjs';
+import { MAP_W } from '../data/expedition.mjs';
 import { PACK_OK } from '../store/pack.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
@@ -166,12 +168,13 @@ test('a thing that comes to lie where a reed touches is drawn after the reed; a 
 // The reeds in the dark and at the veil's edge: the scene of reed_scene drawn through a veil mask of the place and EDGE_M tiles round it.
 veil_cover_load(cover_table());
 // lone: 1 the only tile in sight is the reed's foot, 0 the whole place; game_at: [x, y] of the pawn
-function reed_view(level, lone, game_at) {
+function reed_view(level, lone, game_at, storm = 0) {
   const { world, set, sc } = reed_scene(shore_row);
   reeds_open(world, set, sc.lv, sc.game);
   light_set(sc.light, level, level === LEVEL_NIGHT ? PART_NIGHT : PART_MIDDAY);
   sc.game.x = game_at[0];
   sc.game.y = game_at[1];
+  if (storm) weather_band_set(sc.game.weather, (sc.game.cell % MAP_W) - 1, 1, 0);   // the band lies over the place: the storm's tables
   const width = 24 + 2 * EDGE_M, height = 28 + 2 * EDGE_M, far = new Uint8Array(width * height).fill(lone);
   const foot_x = Math.floor(world.prop_x[0] / TILE) - APRON + EDGE_M, foot_y = Math.floor(world.prop_y[0] / TILE) - APRON + EDGE_M;
   if (lone === 1) far[foot_y * width + foot_x] = 0;
@@ -206,4 +209,18 @@ test('by day a reed whose foot is in sight takes the shade of the ground out of 
     if (edge.with_reed[at] === colour) kept++; else shaded++;
   }
   assert.ok(shaded > 0 && kept > 0, 'shaded ' + shaded + ' kept ' + kept);
+});
+
+test('in rain a reed takes the storm table, as a bush does: each of its pixels is the storm table of its colour', () => {
+  const clear = reed_view(LEVEL_CLEAR, 0, [5, 7]);
+  const rain = reed_view(LEVEL_CLEAR, 0, [5, 7], 1);
+  const table = rain.sc.wl.storm;
+  assert.equal(rain.sc.wl.overcast, 1);
+  let taken = 0;
+  for (let at = 0; at < clear.with_reed.length; at++) {
+    if (clear.with_reed[at] === clear.without[at]) continue;   // not a reed pixel
+    assert.equal(rain.with_reed[at], table[clear.with_reed[at]], 'pixel ' + at);
+    if (table[clear.with_reed[at]] !== clear.with_reed[at]) taken++;
+  }
+  assert.ok(taken > 0, 'the storm table changes the reed: ' + taken);
 });
