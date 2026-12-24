@@ -1,7 +1,7 @@
 // The expedition as rules: the start map's set-out, the way into a place from the reach view, and a step across a place's edge into the
 // next one and back. One press goes to one of them by the screen the explorer is on. The reference's startExpedition, enterPatch,
 // entryPoint and crossEdge, in whole numbers. Writes only through state/; events out: EV_SET_OUT, EV_ENTERED, EV_CROSSED.
-import { DIR_UP, DIR_LEFT, DIR_RIGHT, WHY_EDGE } from '../data/walk.mjs';
+import { DIR_UP, DIR_LEFT, DIR_RIGHT, DIR_COUNT, DIR_DX, DIR_DY, WHY_EDGE } from '../data/walk.mjs';
 import {
   ACT_CALL, ACT_CONFIRM, ACT_REST, EV_REFUSED, EV_SET_OUT, EV_ENTERED, EV_CROSSED, CHECK_SET_OUT, CHECK_LIFT,
   CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH, MSG_TEACH_GO, MSG_TEACH_END, MSG_DOCKED,
@@ -42,7 +42,7 @@ import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { DOCK_SAY_BROKEN } from '../data/dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
 import { status_fill, status_clock, goal_fill, status_hold_fruit } from './status.mjs';
-import { walk_arrive, walk_dir_of } from './walk.mjs';
+import { walk_arrive, walk_dir_of, walk_goes } from './walk.mjs';
 import { walk_check } from '../state/edge.mjs';
 import { edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { landing_of, landing_entry } from './landing.mjs';
@@ -102,6 +102,18 @@ function sight_arrive(game, realm) {
   follow_keep(game);
 }
 
+// She comes in beside him: the tile behind him when he can step there, else the first free one round him (the tiles his own step takes),
+// never his own tile (she would not be drawn) and never one a rock, water or a creature holds. None free: his own tile, as before.
+export function partner_heel_in(game, lv) {
+  let x = game.x, y = game.y;
+  const back = game.facing ^ 1;
+  for (let k = 0; k < DIR_COUNT; k++) {
+    const dir = k === 0 ? back : (back + k) % DIR_COUNT;
+    if (walk_goes(game, lv, game.x, game.y, dir) === 1) { x = game.x + DIR_DX[dir]; y = game.y + DIR_DY[dir]; break; }
+  }
+  partner_arrive(game, x, y);
+}
+
 // He is in the place of the cell he stands in, at its way in (`entry`, as y * 256 + x): its veil is as he left it, the veil lifts round
 // him, and the first time the place is named.
 function arrive(game, world, entry, dir, along) {
@@ -120,7 +132,7 @@ function arrive(game, world, entry, dir, along) {
   }
   game_set_pos(game, at & 255, at >> 8);
   game_set_facing(game, dir);
-  partner_arrive(game, game.x, game.y);   // her partner comes in at his heel, whatever she was told in another place
+  partner_heel_in(game, world.lv[slot]);   // her partner comes in at his heel, whatever she was told in another place
   game_map_been(game, game.cell);
   const first = game.place[slot].exp_in === 0 ? 1 : 0;   // the reference's firstIn (:2435): the first time on this expedition
   game_set_entered(game, slot);

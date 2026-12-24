@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { partner_heel } from '../state/partner-lights.mjs';
 import { partner_pick, partner_stands, partner_arrive, partner_follow, partner_stay, partner_come } from './partner.mjs';
 import { walk_press } from './walk.mjs';
+import { partner_heel_in } from './expedition.mjs';
+import { partner_drawn } from '../render/partner.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { ease_env_fill, ease_carry } from './ease.mjs';
 import { front_new, front_find, front_stops, FRONT_PARTNER } from './front.mjs';
@@ -128,6 +130,22 @@ test('coming into a place, or into a new one, puts her at his heel whatever she 
   partner_stay(game);
   partner_arrive(game, 6, 4);
   assert.deepEqual([partner_heel(game), game_here(game).pt_x, game_here(game).pt_y], [1, 6, 4]);
+});
+
+test('coming in she is drawn in the first picture: on the free tile behind him, else another beside him, never on his own', () => {
+  const game = dock_of([3]);
+  partner_pick(game, NOW);
+  const lv = field();
+  game_set_cell(game, 40, 40);
+  game_set_phase(game, PHASE_PLACE);
+  game_set_pos(game, 5, 3);
+  game_set_facing(game, DIR_RIGHT);
+  partner_heel_in(game, lv);
+  assert.deepEqual([game_here(game).pt_x, game_here(game).pt_y, partner_drawn(game)], [4, 3, 1]);
+  game_set_pos(game, 0, 3);   // the left edge: behind him is outside the place
+  partner_heel_in(game, lv);
+  assert.equal(partner_drawn(game), 1);
+  assert.notDeepEqual([game_here(game).pt_x, game_here(game).pt_y], [0, 3]);
 });
 
 test('an older save has her on no tile: the first step puts her on the tile he left', () => {
