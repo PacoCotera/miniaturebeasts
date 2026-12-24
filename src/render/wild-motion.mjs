@@ -457,7 +457,7 @@ function bounce_acts(pose, pl, i) {
 // The pose of a kind whose habit is its own (an Untuva's, a Rupar's in the sun, a Wickle's gaze, a Tuliko's airing): 1 when it is drawn.
 function own_pose(pose, game, i, now) {
   const own = untuva_pose(pose, game_here(game).cr_sp[i], now) === 1 || slat_pose(pose, game, i) === 1;
-  return own || scene_pose(pose, game, i) === 1 ? 1 : 0;
+  return own || scene_pose(pose, game, i, now) === 1 ? 1 : 0;
 }
 
 // She drinks in her own frames, but not while she flutters off at the last beat of her dew.
