@@ -85,24 +85,16 @@ function pos_of(at, game, lv, first, second) {
   if (at === AT_FRONT) { pos.x = game.x + DIR_DX[game.facing]; pos.y = game.y + DIR_DY[game.facing]; return; }
   if (at === AT_TILE) { pos.x = first; pos.y = second; return; }
   if (at === AT_BUSH) pos_of_piece(game, lv, second, 0);
-  else if (at === AT_SLAB_LEFT) pos_of_slab_left(game, lv, first, second);
+  else if (at === AT_SLAB_LEFT && second !== UNDER_NONE) pos_of_piece(game, lv, first, 1);
   else if (at === AT_LOIKA) pos_of_loika(game, first);
   else pos.ok = 0;
 }
 
-// The bush or slab (`moves` 1) at place `piece` of the level's pieces: a slab is where it stands now, mid-slide.
+// The bush or slab (`moves` 1) at place `piece` of the level's pieces: a slab's is the tile it has just left, one back the way he faces.
 function pos_of_piece(game, lv, piece, moves) {
   if (piece < 0 || piece >= lv.feat_n) { pos.ok = 0; return; }
-  pos.x = moves === 1 ? slab_x_now(game_here(game).slab, piece, lv.feat_x[piece]) : lv.feat_x[piece];
-  pos.y = moves === 1 ? slab_y_now(game_here(game).slab, piece, lv.feat_y[piece]) : lv.feat_y[piece];
-}
-
-// The tile a pushed slab has just left, when something lay under it: the slab now lies one tile on, the way he faces.
-function pos_of_slab_left(game, lv, piece, under) {
-  pos_of_piece(game, lv, piece, 1);
-  if (under === UNDER_NONE) pos.ok = 0;
-  pos.x -= DIR_DX[game.facing];
-  pos.y -= DIR_DY[game.facing];
+  pos.x = moves === 1 ? slab_x_now(game_here(game).slab, piece, lv.feat_x[piece]) - DIR_DX[game.facing] : lv.feat_x[piece];
+  pos.y = moves === 1 ? slab_y_now(game_here(game).slab, piece, lv.feat_y[piece]) - DIR_DY[game.facing] : lv.feat_y[piece];
 }
 
 // The wild one whose id is `id`, where she stands in this place.
