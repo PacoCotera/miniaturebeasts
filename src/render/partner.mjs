@@ -14,7 +14,7 @@ export const POSE_WATCH = 2;  // waiting by day, in her kind's alert frame
 export const POSE_PLANTED = 4; // planted at his side in rain (her lee): the Azkon's setting frame, then her held frame
 export const POSE_SETTLED = 5; // at his heel, weather is coming (the Peplos): her settled frames. From here the poses are the weather's
 export const POSE_BOB = 6;     // at his heel, it will clear soon (the Peplos): her bob frames
-export const POSE_NOSE = 7;    // the Untuva beside the pod she smelled: her sniff frame, turned to it
+export const POSE_NOSE = 7;    // the Untuva beside the pod she smelled: her head-down frame (eat 2), turned to it
 export const POSE_WAIT = 3;   // waiting by day, a kind with no alert frame, or at night no curl of its own: her idle frame, held
 
 export function partner_drawn(game) {
@@ -67,16 +67,18 @@ export function partner_lift(pose, sc) {
 }
 
 // Her frame as the Peplos reads the weather (her two settled frames or her four bob frames in a loop; with less motion the first of each),
-// or as the Untuva sniffs her pod (her sniff frame).
+// or as the Untuva sniffs her pod (her head-down frame).
 function held_frame(pose, art, idle, sc) {
   if (pose === POSE_NOSE) return sniff_frame(art, idle);
   if (pose === POSE_SETTLED) return art.creature_peplos_settled[sc.motion !== 0 ? Math.floor(sc.now / WILD_SETTLED_MS) % 2 : 0];
   return art.creature_peplos_bob[sc.motion !== 0 ? PARTNER_BOB_FRAMES[bob_beat(sc)] : 0];
 }
 
-// The Untuva's sniff frame (art.creature_untuva_flinch: 0 her flinch, 1 her sniff); her idle frame when the pack lacks it.
+// The Untuva's head-down frame, held still: the third of her four eat frames (art.creature_untuva_eat[2], pack entry 98, untuva_eat_2),
+// never cycled (cycling the four is eating); her idle frame when the pack lacks it.
+const NOSE_EAT_FRAME = 2;
 function sniff_frame(art, idle) {
-  return art.creature_untuva_flinch === null ? idle : art.creature_untuva_flinch[1];
+  return art.creature_untuva_eat === null ? idle : art.creature_untuva_eat[NOSE_EAT_FRAME];
 }
 
 // Her frame: planted, curled (waiting at night), her alert frame (waiting by day) or `idle` (at heel, or waiting without one).
