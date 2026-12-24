@@ -439,7 +439,7 @@
      "foot": "Type your key, then hold ✓ for 3 seconds.",
      "footKnown": "Hold ✓ for 3 seconds.",
      "footAway": "Your Companion must be docked.",
-     "footAwayKey": "Your Companion must be docked. Press the Dock key. Shift+D types a letter here.",
+     "footAwayKey": "Dock the Companion first, with the button below. Here, Shift+D only types a D.",
      "ok": "Hold"
     },
     "refuse": {
