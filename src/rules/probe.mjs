@@ -3,7 +3,7 @@
 // probe_new, filled again each time). The ui never calls a rule: main fills this and the ui reads it. Mid-expedition the Probe is as it set
 // out (a docked upgrade applies from the next expedition). The rewrite's reach and hold are tier 1's whatever the tier (the range is the
 // tier's, set at set-out: g.range; the hold has two places): the screen shows what the rewrite plays, and the tier word is the Station's.
-import { MAP_W, MAP_H } from '../data/expedition.mjs';
+import { MAP_W } from '../data/expedition.mjs';
 import { TIER_SHIELD, TIER_MAX } from '../data/dock.mjs';
 import { HOLD_PODS, MAT_E, POD_MAX } from '../data/hold.mjs';
 import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, DOT_MAX, GRID_MAX, GUIDE_SHOWN, TILE_SHOWN } from '../data/probe.mjs';
@@ -11,14 +11,14 @@ import { TILE_COUNT } from '../data/probe-tiles.mjs';
 import { ONCE_TILE } from '../data/once.mjs';
 import { once_at } from '../state/once.mjs';
 import { dock_on_exp } from './dock.mjs';
-import { realm_start_index } from '../state/realm.mjs';
+import { realm_neighbour, realm_crossable, realm_cheb } from '../state/realm.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
 import { ring_extra, ring_held } from '../state/ring.mjs';
 
 export function probe_new() {
   return {
     ex: 0, tier: 1, shield_max: 0, shield: 0, hold: 0, pod_n: 0, pod_shell: new Uint8Array(POD_MAX), energy: 0,
-    side: 0, ring: 0, x0: 0, y0: 0, dot: new Uint8Array(DOT_MAX), total: 0, filled: 0,
+    side: 0, ring: 0, x0: 0, y0: 0, dot: new Uint8Array(DOT_MAX), queue: new Int16Array(DOT_MAX), total: 0, filled: 0,
     sign_n: 0, sign: new Uint8Array(TILE_COUNT),
     known_n: 0, known: new Uint8Array(GUIDE_SHOWN),
     tier_two: 0,
@@ -45,11 +45,9 @@ function grid_fill(out, game, realm, ex) {
   out.filled = 0;
   if (out.side === 0) return;
   if (!ex) { hollow_fill(out, ring); return; }
-  const at = realm_start_index(realm, game.start_cell);
-  if (at < 0) return;
   out.x0 = (game.start_cell % MAP_W) - range;
   out.y0 = ((game.start_cell / MAP_W) | 0) - range;
-  square_fill(out, game, realm);
+  square_fill(out, game, realm, range);
 }
 
 // With no expedition: every dot of the square, the rim gold when the ring is on.
@@ -61,20 +59,35 @@ function hollow_fill(out, ring) {
   out.total = side * side;
 }
 
-// Every dot of the square where a place can be stood in (the baked reach lists fewer than the walk allows); her ring, the rim, is gold.
-function square_fill(out, game, realm) {
-  const side = out.side;
-  for (let j = 0; j < side; j++) {
-    for (let i = 0; i < side; i++) {
-      if (ring_land(realm, out.x0 + i, out.y0 + j) === 0) continue;
-      dot_put(out, game, (out.y0 + j) * MAP_W + out.x0 + i, DOT_SHOWN | (out.ring === 1 && ring_edge(i, j, side) === 1 ? DOT_RING : 0));
+// The dots of the square, from the start of the walk, whichever place it is: his start's own place, then each place the map's own
+// crossing reaches from it inside the reach (breadth first, a step to a neighbour that realm_crossable allows: the rule cross_verdict
+// asks of the realm). The side rule of a crossing needs the places' levels, which the page does not hold, so it is not asked here: a
+// place cut off by the ground inside a place keeps its dot. Her ring, the rim, is gold.
+function square_fill(out, game, realm, range) {
+  const queue = out.queue;
+  let n = 0;
+  dot_shown(out, game, game.start_cell);
+  queue[n++] = game.start_cell;
+  for (let h = 0; h < n; h++) {
+    for (let dir = 0; dir < 4; dir++) {
+      const to = realm_neighbour(queue[h], dir);
+      if (realm_crossable(realm, to) === 0 || realm_cheb(to, game.start_cell) > range || out.dot[dot_at(out, to)] !== 0) continue;
+      dot_shown(out, game, to);
+      queue[n++] = to;
     }
   }
 }
 
-// Is (x, y) a place of the map that can be stood in?
-function ring_land(realm, x, y) {
-  return x >= 0 && x < MAP_W && y >= 0 && y < MAP_H && realm.pass[y * MAP_W + x] === 1 ? 1 : 0;
+// The index in the grid of realm cell `cell`.
+function dot_at(out, cell) {
+  return (((cell / MAP_W) | 0) - out.y0) * out.side + (cell % MAP_W) - out.x0;
+}
+
+// The shown dot of realm cell `cell`, gold on her rim.
+function dot_shown(out, game, cell) {
+  const i = (cell % MAP_W) - out.x0;
+  const j = ((cell / MAP_W) | 0) - out.y0;
+  dot_put(out, game, cell, DOT_SHOWN | (out.ring === 1 && ring_edge(i, j, out.side) === 1 ? DOT_RING : 0));
 }
 
 // Is the dot (i, j) of a grid `side` wide on its rim: the partner's ring?
@@ -87,7 +100,7 @@ function dot_put(out, game, cell, shown) {
   let bits = shown;
   if (cell === game.cell) bits |= DOT_HERE;
   if (game.been[cell] !== 0 && game.place[cell].walked !== 0) { bits |= DOT_EXPLORED; out.filled += 1; }
-  out.dot[(((cell / MAP_W) | 0) - out.y0) * out.side + (cell % MAP_W) - out.x0] = bits;
+  out.dot[dot_at(out, cell)] = bits;
   out.total += 1;
 }
 
