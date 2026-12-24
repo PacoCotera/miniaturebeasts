@@ -15,8 +15,10 @@ import { makeCassette } from "../../species/framework/cassette.mjs";
 import { podsBuild } from "../src/views/pods-props.mjs";
 import { diaryRows, wrap, diaryWindow, diaryMaxFirst } from "../src/views/diary-lines.mjs";
 import { landPicture } from "../src/land-picture.mjs";
-import { setLandPatch, setLandCreatures, landPatch } from "../src/land-files.mjs";
-import { LAND_PATCHES } from "../src/land.mjs";
+import { setLandPatch, setLandCreatures, landPatch, landCreatureArt, landCreatures } from "../src/land-files.mjs";
+import { landMibis } from "../src/views/yourland-props.mjs";
+import { SP_LOIKA } from "../../../src/data/species.mjs";
+import { LAND_PATCHES, dryNear } from "../src/land.mjs";
 import { landIntent, followTick, asleepOnLand } from "../src/intents/land.mjs";
 import { carryPlan, cuesOf } from "../src/carry.mjs";
 import { decodePNG } from "../../ui/png.mjs";
@@ -34,7 +36,7 @@ const words = { watchHabits: habitat.strings.watchHabits, hatch: hatchcard.strin
 const settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 3 };
 const walk = walkart_load(new Uint8Array(readFileSync(path.join(root, "baked/pack/walk.pack"))));
 const wild = creatureart_load(new Uint8Array(readFileSync(path.join(root, "baked/pack/creature.pack"))), walk.art.palette);
-setLandCreatures({ palette: walk.art.palette, frames: wild.art.frames, rows: wild.art.rows });
+setLandCreatures(landCreatureArt(walk.art.palette, wild.art));
 for (const id of LAND_PATCHES) {
   const png = decodePNG(readFileSync(path.join(ui, `assets/land/land-${id}.png`)));
   const data = JSON.parse(readFileSync(path.join(ui, `assets/land/land-${id}.json`), "utf8"));
@@ -175,4 +177,32 @@ test("the whole view's foot names the ringed mibi: where she stands by day, asle
   const foot = (time) => podsBuild({ st, ui: host.pods, settings, focus: null, now: host.clock.at, time, restRules: rules.rest, diaryWords: words }, spec).line.subject;
   host.clock.hour = 12; assert.match(foot(12 * 3600), new RegExp(`^${name} · (?!asleep)\\S`));
   assert.equal(foot(night), `${name} · asleep`);
+});
+
+test("the whole view draws a sleeper curled, her kind's curled frame, and awake as she stands (land-asleep-wide-1)", () => {
+  const st = landWorld(1), zone = spec.regions.page.land, her = S.tuckedAway(st)[0], art = landCreatures();
+  const [day] = landMibis(st, zone), [night] = landMibis(st, zone, { [String(her.id)]: true });
+  assert.ok(art.curlAt[SP_LOIKA] >= wild.art.frames.length, "the curled frames follow the standing ones");
+  assert.ok(day.frame < wild.art.frames.length, "awake she is a standing frame");
+  assert.equal(night.frame, art.curlAt[SP_LOIKA], "asleep she is the curled frame");
+  assert.ok(art.frames[night.frame].some((number) => number), "the curled frame has a picture");
+  assert.deepEqual([night.x, night.y, night.flip], [day.x, day.y, day.flip], "dry ground: her feet line as it was");
+});
+
+test("asleep on shallow water in the whole view she lies on the nearest dry tile, as the close view lays her (land-asleep-wide-1)", () => {
+  const st = landWorld(1), zone = spec.regions.page.land, her = S.tuckedAway(st)[0], asleep = { [String(her.id)]: true };
+  const home = landMibis(st, zone)[0].patch, patch = landPatch(home);
+  // her likes (reeds, shallows, shore, grass) all shallow water: she stands in it by day
+  const wet = patch.classes.map((row) => row.replace(/[ehg]/g, "s"));
+  setLandPatch(home, { ...patch, classes: wet });
+  try {
+    const [wake] = landMibis(st, zone), [night] = landMibis(st, zone, asleep);
+    assert.equal(wake.where, "s", "awake she stands in the water");
+    assert.notEqual(night.where, "s", "asleep she is on dry ground");
+    assert.notEqual(night.tile, wake.tile, "on another tile");
+    assert.ok(Math.hypot(night.x - wake.x, night.y - wake.y) <= patch.tile * 12, "the nearest dry one");
+    const at = wake.tile.split(",").map(Number), here = { ...patch, classes: wet };
+    const other = dryNear(here, "S01", at, new Set([night.tile]));
+    assert.ok(other.join() !== night.tile && wet[other[1]][other[0]] !== "s", "somebody lies there: the next dry one");
+  } finally { setLandPatch(home, patch); }
 });
