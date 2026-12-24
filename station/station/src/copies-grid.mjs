@@ -99,6 +99,11 @@ function chapterRows(ctx, chapter, others) {
     return { chapter, trait, shows, carries, foot: footOf(ctx, chapter, trait, shows, carries) };
   });
 }
+// The chapters in the grid's own order: the left half, then the right.
+export function gridChapters(chapters) {
+  const colOf = boardColumns(chapters);
+  return [0, 1].flatMap((col) => chapters.filter((one) => colOf.get(one.id) === col));
+}
 // The rows, the left half then the right in the board's own order, and the chapter heads between them:
 // { rows: [{ chapter, trait, col, line, span, shows, carries, foot }], heads: [{ chapter, col, line }], lines }.
 // `modelOf(trait, others, shut)` is her page's pageModel (views/page-props.mjs).
@@ -110,7 +115,7 @@ export function gridRows(st, spec, mibi, frame, modelOf) {
   const rows = [], heads = [];
   const readers = (chapter) => st.mibis.filter((one) => !one.released && one.id !== mibi.id && S.speciesOf(one) === sid && one.genome
     && S.pageRead(one).includes(chapter.id)).map((one) => one.genome);
-  for (const chapter of [0, 1].flatMap((col) => frame.chapters.filter((one) => colOf.get(one.id) === col))) {
+  for (const chapter of gridChapters(frame.chapters)) {
     const col = colOf.get(chapter.id);
     heads.push({ chapter, col, line: 0, order: heads.length + rows.length });
     for (const row of chapterRows(ctx, chapter, readers(chapter))) {

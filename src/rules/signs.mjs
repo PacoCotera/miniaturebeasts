@@ -5,8 +5,8 @@
 // first place she walks in; so are the two first-time lines of the Tuikis's glow (a Call in the fog, a step in the night).
 // Writes only through state/ (game_note_say).
 import {
-  MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_PARTNER, MSG_SIGN_GLOW_FOG, MSG_SIGN_GLOW_DARK,
-  MSG_SIGN_HIDE, MSG_LEE,
+  MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_PARTNER, MSG_SIGN_GLOW_FOG, MSG_SIGN_GLOW_DARK, MSG_LEE,
+  MSG_PT_SETTLES, MSG_PT_BOUNCES, MSG_SIGN_HIDE,
 } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -16,6 +16,9 @@ import { game_note_say } from '../state/note-say.mjs';
 import { level_sheltered } from '../state/level.mjs';
 import { partner_heel, partner_lights, partner_hides } from '../state/partner-lights.mjs';
 import { partner_lee } from './lee.mjs';
+import { partner_weather } from '../state/partner-weather.mjs';
+import { PW_NONE, PW_SETTLE } from '../data/partner.mjs';
+import { weather_pt_told } from '../state/weather.mjs';
 import { strike_lee_told } from '../state/strike.mjs';
 import { her_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
@@ -52,6 +55,17 @@ export function signs_lee_line(game) {
   if (game.rest.on === 1 || notes_louder_waiting(game) !== 0) return;
   strike_lee_told(game.strike);
   game_note_say(game, MSG_LEE, 0, 0, SIGN_PRI_HAZARD);   // one above the plain priority, so it is the line shown
+}
+
+// Her weather line (the Peplos at his heel): when she settles or bounces anew, the line of it, once for each turn of the weather and never
+// the same line twice in a row. Like her lee's line it is never held over: a louder line waiting, or a rest, and it is not said, not
+// spent, and the next press asks again.
+export function signs_partner_weather(game) {
+  const reading = partner_weather(game);
+  if (reading === PW_NONE || reading === game.weather.pt_told) return;
+  if (game.rest.on === 1 || notes_louder_waiting(game) !== 0) return;
+  weather_pt_told(game.weather, reading);
+  game_note_say(game, reading === PW_SETTLE ? MSG_PT_SETTLES : MSG_PT_BOUNCES, 0, 0, SIGN_PRI_HAZARD);
 }
 
 // After an action that spent light in a place. `lv` is the place he is in.

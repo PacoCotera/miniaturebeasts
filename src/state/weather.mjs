@@ -9,7 +9,7 @@ import { realm_cell_by } from './realm.mjs';
 import {
   WD_N, WD_BAND_X, WD_BANK_X, WD_BANK_Y, WD_BANK_DX, WD_BANK_DY,
   BAND_W, BAND_SPEED, BAND_CRAWL, BAND_BEAT, RAIN_OFF, PEAK_OFF, LULL_CLOCK, LULL_FROM, LEVEL_NEAR, LEVEL_PEAK, LEVEL_RAIN, LEVEL_COVERED,
-  BANK_RADIUS, BANK_NEAR, TRAIL_THIS, TRAIL_KEPT,
+  BANK_RADIUS, BANK_NEAR, BANK_EDGE, BANK_X_MAX, BANK_Y_MAX, TRAIL_THIS, TRAIL_KEPT,
 } from '../data/weather.mjs';
 
 export function weather_new() {
@@ -22,6 +22,9 @@ export function weather_new() {
     // writer: weather_band_move, weather_band_gone, weather_clear. 1 when the action just taken was a beat of the band's clock. Not saved:
     // it is read within the action that set it.
     beat: 0,
+    // writer: weather_pt_told, weather_clear. What the partner's weather line said last on this walk (data/partner.mjs PW_*): the same line
+    // is never said twice in a row. Not saved.
+    pt_told: 0,
     bank_on: 0,                     // writer: weather_bank_set, weather_clear. 1 when this expedition has a bank.
     bank_at: 0,                     // writer: weather_bank_set. The action it starts at.
     marks: new Uint8Array(MAP_CELLS),   // writer: weather_mark, weather_marks_clear. 1 where a flash marked the cell for the turn.
@@ -49,6 +52,7 @@ export function weather_clear(weather) {
   weather.band_dir = 0;
   weather.band_t = 0;
   weather.beat = 0;
+  weather.pt_told = 0;
   weather.bank_on = 0;
   weather.bank_at = 0;
   weather.trip = 0;
@@ -195,6 +199,26 @@ export function weather_rain_ends_in(weather, col, within) {
   return 0;
 }
 
+// The light until the rain over the column turns, 1 to `within`, else 0: it rains now and stops or pauses (the core passes, or the lull
+// begins), or it is dry now and begins (the band comes over, or the lull ends). The same steps and the same clock as the band's own
+// (rules/weather.mjs weather_act, a light an action in a place), read ahead; nothing is written.
+export function weather_rain_turns_in(weather, col, within) {
+  if (weather.band_on === 0) return 0;
+  const now = weather_rain(weather, col);
+  let x = weather.values[WD_BAND_X];
+  for (let step = 1; step <= within; step++) {
+    x += (weather_band_covers(1, x, col) ? BAND_CRAWL : BAND_SPEED) * weather.band_dir;
+    const rain = off_at(x, col) < RAIN_OFF && (weather.band_t + step) % LULL_CLOCK < LULL_FROM;
+    if (rain !== now) return step;
+  }
+  return 0;
+}
+
+// The partner's weather line was said: `told` is PW_SETTLE or PW_BOUNCE.
+export function weather_pt_told(weather, told) {
+  weather.pt_told = told;
+}
+
 export function weather_rain(weather, col) {
   return weather_off(weather, col) < RAIN_OFF && !weather_lull(weather);
 }
@@ -214,9 +238,35 @@ export function weather_level(weather, col) {
   return gap < LEVEL_NEAR ? LEVEL_COVERED : 0;
 }
 
+// The bank's centre after one drift, kept inside the map; one that came in across the map's edge (rules/weather.mjs weather_cross) stands
+// outside it and drifts in by its own drift, it never jumps to the edge.
+export function weather_bank_drift(at, by, lo, hi) {
+  if (at < lo || at > hi) return at + by;
+  const next = at + by;
+  return next < lo ? lo : next > hi ? hi : next;
+}
+
 // The bank has started: this expedition has one and its action is reached.
 export function weather_bank_active(weather, acts) {
   return weather.bank_on !== 0 && acts >= weather.bank_at;
+}
+
+// The actions until the bank over the cell turns, 1 to `within`, else 0: it stands over the cell now and leaves, or it does not and comes
+// (it starts at its action, or drifts over). It steps the drift once an action as weather_act does (rules/weather.mjs), and writes nothing.
+export function weather_bank_turns_in(weather, acts, cell, within) {
+  if (weather.bank_on === 0) return 0;
+  const cx = (cell % MAP_W) + 0.5, cy = Math.floor(cell / MAP_W) + 0.5;
+  const now = weather_in_bank(weather, acts, cell);
+  let x = weather.values[WD_BANK_X], y = weather.values[WD_BANK_Y];
+  for (let step = 1; step <= within; step++) {
+    const active = acts + step >= weather.bank_at;
+    if (active) {
+      x = weather_bank_drift(x, weather.values[WD_BANK_DX], BANK_EDGE, BANK_X_MAX);
+      y = weather_bank_drift(y, weather.values[WD_BANK_DY], BANK_EDGE, BANK_Y_MAX);
+    }
+    if ((active && Math.hypot(cx - x, cy - y) < BANK_RADIUS ? 1 : 0) !== now) return step;
+  }
+  return 0;
 }
 
 // The cell's centre is nearer the bank's centre than its radius.

@@ -4,13 +4,16 @@ import { game_here } from '../state/game.mjs';
 import { partner_hidden } from '../state/partner-lights.mjs';
 import { WICKLE_GRASS_DROP } from './foot-walk.mjs';
 import { curl_own, curl_art } from './creaturepose.mjs';
-import { PARTNER_STAY, PARTNER_WATCH_KIND, PARTNER_ALERT_FRAME } from '../data/partner.mjs';
-import { WILD_PLANTED_MS } from '../data/effects.mjs';
+import { PARTNER_STAY, PARTNER_WATCH_KIND, PARTNER_ALERT_FRAME, PW_NONE, PW_SETTLE } from '../data/partner.mjs';
+import { WILD_PLANTED_MS, WILD_SETTLED_MS, PARTNER_BOB_MS } from '../data/effects.mjs';
+import { partner_weather } from '../state/partner-weather.mjs';
 
 export const POSE_IDLE = 0;   // at his heel
 export const POSE_CURL = 1;   // waiting at night
 export const POSE_WATCH = 2;  // waiting by day, in her kind's alert frame
 export const POSE_PLANTED = 4; // planted at his side in rain (her lee): the Azkon's setting frame, then her held frame
+export const POSE_SETTLED = 5; // at his heel, weather is coming (the Peplos): her settled frames. From here the poses are the weather's
+export const POSE_BOB = 6;     // at his heel, it will clear soon (the Peplos): her bob frames
 export const POSE_WAIT = 3;   // waiting by day, a kind with no alert frame, or at night no curl of its own: her idle frame, held
 
 export function partner_drawn(game) {
@@ -31,7 +34,10 @@ export function partner_in_pack(frames) {
 // Which of her poses she shows on her tile.
 export function partner_pose(game, night, lee) {
   if (lee === 1) return POSE_PLANTED;
-  if (game_here(game).pt_stay !== PARTNER_STAY) return POSE_IDLE;
+  if (game_here(game).pt_stay !== PARTNER_STAY) {
+    const reading = partner_weather(game);
+    return reading === PW_NONE ? POSE_IDLE : reading === PW_SETTLE ? POSE_SETTLED : POSE_BOB;
+  }
   const kind = game.dock.mibi_sp[game.partner];
   if (night && curl_own(kind) === 1) return POSE_CURL;
   return kind === PARTNER_WATCH_KIND ? POSE_WATCH : POSE_WAIT;
@@ -40,13 +46,21 @@ export function partner_pose(game, night, lee) {
 // Her lee: the Azkon's setting frame for WILD_PLANTED_MS from when she planted herself, then her held frame (with less motion: the held
 // frame only), as the wild one's (wild-motion.mjs planted_pose). The clock is the render's own, restarted by his next step and by every
 // time she is not planted, so each planting sets first.
+const PARTNER_BOB_FRAMES = [1, 2, 3, 0];   // her bob frames in the order of her bounce (render/wild-motion.mjs): hops, then landed
 let planted_since = -1, planted_moves = -1;
+
+// Her frame as the Peplos reads the weather: her two settled frames or her four bob frames in a loop; with less motion the first of each.
+function weather_frame(pose, art, sc) {
+  if (pose === POSE_SETTLED) return art.creature_peplos_settled[sc.motion !== 0 ? Math.floor(sc.now / WILD_SETTLED_MS) % 2 : 0];
+  return art.creature_peplos_bob[sc.motion !== 0 ? PARTNER_BOB_FRAMES[Math.floor(sc.now / PARTNER_BOB_MS) % 4] : 0];
+}
 
 // Her frame: planted, curled (waiting at night), her alert frame (waiting by day) or `idle` (at heel, or waiting without one).
 export function partner_frame(pose, art, idle, sc) {
   if (pose !== POSE_PLANTED) planted_since = -1;
   if (pose === POSE_CURL) return curl_art(art, sc.game.dock.mibi_sp[sc.game.partner], false)[0];
   if (pose === POSE_WATCH) return art.creature_alert[PARTNER_ALERT_FRAME];
+  if (pose >= POSE_SETTLED) return weather_frame(pose, art, sc);
   if (pose !== POSE_PLANTED) return idle;
   if (planted_since < 0 || planted_moves !== sc.game.moves) { planted_since = sc.now; planted_moves = sc.game.moves; }
   return art.creature_azkon_planted[sc.motion !== 0 && sc.now - planted_since < WILD_PLANTED_MS ? 0 : 1];
