@@ -26,6 +26,11 @@ export function partner_drop(game, lv) {
   return partner_hidden(game, lv, game.x, game.y) === 1 ? WICKLE_GRASS_DROP : 0;
 }
 
+// Does she hide him now: she is drawn and the Wickle's drop is on her? Then the reed fringe is drawn over each of them.
+export function pair_hidden(game, lv) {
+  return partner_drawn(game) === 1 && partner_drop(game, lv) !== 0 ? 1 : 0;
+}
+
 // Has her kind frames in the pack (a kind with no frames is not drawn, never another kind's)?
 export function partner_in_pack(frames) {
   return frames > 0 ? 1 : 0;

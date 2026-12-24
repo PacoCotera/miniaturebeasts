@@ -37,10 +37,11 @@ import { wickle_clump_draw } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
 import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
-import { reeds_place, reeds_over, lowest, reed_sort_over, reed_touches, head_sort, picture_on } from './reeds-clear.mjs';
+import { reeds_place, reed_sort_over, reed_touches, head_sort, picture_on } from './reeds-clear.mjs';
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
-import { partner_drawn, partner_drop, partner_in_pack, partner_pose, partner_frame, partner_lift } from './partner.mjs';
+import { fringe_draw, FRINGE_PAWN, FRINGE_PARTNER } from './reed-fringe.mjs';
+import { partner_drawn, partner_drop, pair_hidden, partner_in_pack, partner_pose, partner_frame, partner_lift } from './partner.mjs';
 import { partner_turned, POSE_IDLE } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
@@ -54,7 +55,7 @@ function set_sprite_blit(port, set, kind, at, ink) {
   const spr = spr_of(set, kind);
   const canvas = canvas_new(port.pixels, VIEW_W, ink.lut, ink.cut, ink.light);
   if (ink.lamp) canvas.lamp = lamp_for(ink.lamp, port, at, spr);
-  blit_rle(canvas, at.x - spr.ax - port.x, at.y - spr.ay - port.y + lowest.down, spr, lowest.first);
+  blit_rle(canvas, at.x - spr.ax - port.x, at.y - spr.ay - port.y, spr);
 }
 
 // The picture of bush `slot`: full or bare, plain or the mirrored copy the page chose for its id.
@@ -89,12 +90,11 @@ function pawn_draw(port, art, sc) {
   const pawn = art.pawn[pawn_frame(game.facing, sc.walk, pawn_step_frame(sc.fx.pl, sc.now, sc.motion))];
   port_blit(port, bx, by, pic_of(pawn, PAWN_SIZE, PAWN_SIZE, game.facing === DIR_RIGHT), light_hero(sc.light, art.palette));
   if (game.carry) port_blit(port, bx + FRUIT_DX, by + FRUIT_DY, pic_of(art.fruit, FRUIT_W, FRUIT_H, false), sc.light.pawn);
+  if (pair_hidden(game, sc.lv) === 1) fringe_draw(port, sc, bx, by, FRINGE_PAWN);   // she hides him
 }
 
-// A wild creature is in the picture when the lamp reaches it (by day always: it shows under the veil too, as the page draws it),
-// drawn like the pawn, centred on its tile, turned to the left when it faces left.
+// A wild creature is drawn like the pawn when the lamp reaches it (by day always), centred on its tile, turned left if it faces left.
 const CREATURE_SLOT = -2;   // the extra list's code for creature i is CREATURE_SLOT - i (-1 is the pawn)
-
 const grit_at = { x: 0, y: 0 };   // where the grit of a dig is drawn
 
 // The grit under a Tuikis's dig at `at` (render/tuikis-dig.mjs), through the land's light where she stands.
@@ -148,6 +148,7 @@ function partner_draw(port, art, sc) {
   const picture = pic_of(frame, CREATURE_SIZE, drop === 0 ? CREATURE_SIZE : sunk_by(frame, CREATURE_SIZE, drop), flip);
   port_blit(port, shown, top, picture, creature_lut(art, sc.light, kind));
   ember_blit(port, shown, top, ember_partner(art, sc.light, kind, picture));
+  if (drop !== 0) fringe_draw(port, sc, shown, at.y + PAWN_DY, FRINGE_PARTNER);   // and her too
 }
 
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a
@@ -393,7 +394,6 @@ function sprites_draw(port, world, set, art, sc) {
     prop_draw(port, world, set, sc, k);
   }
   extra_flush(port, art, sc, 1 << 30);
-  if (partner_drawn(sc.game) === 1 && partner_drop(sc.game, sc.lv) !== 0) reeds_over(port, world, set, sc, prop_draw);   // she hides him
 }
 
 const cut = cut_new();   // the dither disc round the pawn, set for each frame
