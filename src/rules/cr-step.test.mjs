@@ -4,6 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TILE_KEY } from '../data/creatures.mjs';
 import { cr_can_stand, cr_manhattan, cr_step_toward } from './cr-step.mjs';
+import { game_set_phase } from '../state/game.mjs';
+import { PHASE_PLACE } from '../data/expedition.mjs';
 import { scene, wild } from './wild-scene.test.mjs';
 
 const UNTUVA = 2;
@@ -22,6 +24,18 @@ test('a creature stands on open ground, not outside the place, not on him and no
   assert.equal(cr_can_stand(s.g, s.lv, i, -1, 2), 0, 'outside the place');
   assert.equal(cr_can_stand(s.g, s.lv, i, s.g.x, s.g.y), 0, 'his tile');
   assert.equal(cr_can_stand(s.g, s.lv, i, 6, 2), 0, 'another creature\'s tile');
+});
+
+test('a creature does not stand on the partner\'s tile, at his heel or staying; with none it is free', () => {
+  const s = scene(10, 5);
+  const i = wild(s, { id: 40, sp: UNTUVA, x: 5, y: 2 });
+  assert.equal(cr_can_stand(s.g, s.lv, i, 5, 3), 1, 'no partner');
+  game_set_phase(s.g, PHASE_PLACE);
+  s.g.partner = 0;
+  s.pl.pt_x = 5;
+  s.pl.pt_y = 3;
+  assert.equal(cr_can_stand(s.g, s.lv, i, 5, 3), 0, 'her tile');
+  assert.equal(cr_can_stand(s.g, s.lv, i, 4, 3), 1, 'the tile beside her');
 });
 
 test('a step toward a tile is one tile nearer to it', () => {
