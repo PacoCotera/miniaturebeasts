@@ -100,12 +100,15 @@ export function gaps_add(sc, seen, add, slot0, sort0) {
 }
 
 // The rock of the list's offset `code` (2k the back rock of gap k, 2k + 1 the front), from the top left of her frame at her spot, east;
-// turned about her frame to the west (the picture is GAP_W wide, GAP_REACH of it past the frame), through the land's table `lut`.
-export function gap_draw(port, art, lv, code, lut) {
+// turned about her frame to the west (the picture is GAP_W wide, GAP_REACH of it past the frame), through the land's table `look.lut` and
+// then the pool's `look.rim` (null for none).
+export function gap_draw(port, art, lv, code, look) {
   const k = code >> 1;
   const west = lv.dgap_face[k] < 0;
   const x = (lv.dgap_x[k] + APRON) * TILE + PAWN_DX - (west ? GAP_REACH : 0);
   const y = (lv.dgap_y[k] + APRON) * TILE + PAWN_DY;
   const pixels = (code & 1) === 1 ? art.creature_tuikis_dig.front : art.creature_tuikis_dig.back;
-  port_blit(port, x, y, pic_of(pixels, GAP_W, PAWN_SIZE, west), lut);
+  const pic = pic_of(pixels, GAP_W, PAWN_SIZE, west);
+  pic.rim = look.rim;
+  port_blit(port, x, y, pic, look.lut);
 }
