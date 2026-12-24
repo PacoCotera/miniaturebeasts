@@ -5,7 +5,8 @@
 // first place she walks in; so are the two first-time lines of the Tuikis's glow (a Call in the fog, a step in the night).
 // Writes only through state/ (game_note_say).
 import {
-  MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_PARTNER, MSG_SIGN_GLOW_FOG, MSG_SIGN_GLOW_DARK, MSG_LEE,
+  MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_PARTNER, MSG_SIGN_GLOW_FOG, MSG_SIGN_GLOW_DARK,
+  MSG_SIGN_RING_MORE, MSG_LEE,
 } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -15,6 +16,7 @@ import { game_note_say } from '../state/note-say.mjs';
 import { level_sheltered } from '../state/level.mjs';
 import { partner_heel, partner_lights } from '../state/partner-lights.mjs';
 import { partner_lee } from './lee.mjs';
+import { ring_extra } from './ring.mjs';
 import { strike_lee_told } from '../state/strike.mjs';
 import { her_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
@@ -54,6 +56,7 @@ export function signs_after_act(game, lv) {
   }
   if (ring_drawn(game, lv)) game_note_say(game, MSG_SIGN_RING, 0, 0, SIGN_PRI_NOTICE);
   if (partner_heel(game) === 1) game_note_say(game, MSG_SIGN_PARTNER, 0, 0, SIGN_PRI_NOTICE);   // her partner walks at his heel
+  if (ring_extra(game) === 1) game_note_say(game, MSG_SIGN_RING_MORE, 0, 0, SIGN_PRI_NOTICE);   // a Tuliko along: the ring more
   // the Tuikis at his heel lights the night: his sight is five tiles, not three and a half
   if (partner_lights(game) === 1 && at_night(game)) game_note_say(game, MSG_SIGN_GLOW_DARK, 0, 0, SIGN_PRI_NOTICE);
 }

@@ -1,6 +1,7 @@
 // The words of the maps and the edge for the bars and the message box: the line that says what the next step across an edge costs, and the
 // messages of the map that need numbers or the place's word. Pure: strings in, strings out, no LVGL call. The sentences are the editor's,
 // by code (data/words.mjs). Joined to their codes by ui/line-table.mjs.
+import { WORD_RING_CARD } from '../data/partner-words.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { WORD_EDGE_COST, WORD_NEXT_DOOR, WORD_LAND_NAME, WORD_EXPLORED } from '../data/words.mjs';
 import {
@@ -38,7 +39,10 @@ export function lines_map_storm(gap) {
 // The start map's middle: the place and the storm's words (the reference's first-placement forms), the storm alone, then the place.
 export function lines_map_start(st, land) {
   const storm = lines_map_storm(st.storm);
-  return storm === '' ? [land] : [land + MID + storm, storm, land];
+  const forms = storm === '' ? [land] : [land + MID + storm, storm, land];
+  if (st.ring_more !== 1) return forms;
+  const card = land + MID + WORD_RING_CARD;   // a Tuliko along
+  return storm === '' ? [card, ...forms] : [land + MID + storm + MID + WORD_RING_CARD, card, ...forms];
 }
 
 // The words for a cell the map shows no land for, by status.ahead.

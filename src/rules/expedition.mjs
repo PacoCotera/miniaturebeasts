@@ -55,7 +55,7 @@ import { feed_name_sight } from './feed.mjs';
 import { follow_keep } from './follow.mjs';
 import { lines_apply } from './lines.mjs';
 import { fit_enter } from './fit.mjs';
-import { TIER_RANGE } from '../data/fit.mjs';
+import { ring_range } from './ring.mjs';
 import { ONCE_MET } from '../data/once.mjs';
 import { TILE_FLAG } from '../data/probe-tiles.mjs';
 import { once_spend } from '../state/once.mjs';
@@ -155,7 +155,7 @@ function set_out(game, world) {
   dug_set_out(game.dug);   // what a Rupar left is gone; first, so the night below turns a way dug yesterday (not today's)
   night_before_set_out(game);
   dock_expedition_out(game);   // the Probe's plates and tier as they stand
-  game_set_out(game, cell, TIER_RANGE[game.dock.tier]);   // the range is the tier's (the reference's startExpedition)
+  game_set_out(game, cell, ring_range(game, game.dock.tier));   // the tier's range, a ring more with a Tuliko
   named_fill_start(game, realm);   // the cells the reach names, for a Call's wave next door
   game_set_cell(game, cell, world_slot(world, cell));
   game_acts_clear(game);   // the expedition's action count starts at none

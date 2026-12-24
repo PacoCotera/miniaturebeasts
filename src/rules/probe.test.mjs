@@ -3,13 +3,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { probe_new, probe_fill } from './probe.mjs';
-import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN } from '../data/probe.mjs';
+import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING } from '../data/probe.mjs';
 import { TILE_FLAG, TILE_STORM, TILE_FRUIT } from '../data/probe-tiles.mjs';
 import { ONCE_MET, ONCE_FRUIT, ONCE_TEACH_EATS } from '../data/once.mjs';
 import { once_spend } from '../state/once.mjs';
 import { MAP_W, REACH_MAX, PHASE_MAP } from '../data/expedition.mjs';
 import { MAT_E } from '../data/hold.mjs';
 import { game_new, game_set_out } from '../state/game.mjs';
+import { SP_TULIKO, SP_LOIKA } from '../data/species.mjs';
+import { ring_range } from './ring.mjs';
 
 const START = 5 * MAP_W + 5;
 
@@ -102,4 +104,60 @@ test('the hold\'s pods and the Energy are the game\'s', () => {
   probe_fill(out, g, realm_made());
   assert.equal(out.energy, 7);
   assert.equal(out.pod_n, g.hold.pod_n);
+});
+
+// The partner's ring (rules/ring.mjs): a grown Tuliko along makes the square one place wider, its outer ring gold.
+function with_tuliko(g) {
+  g.dock.mibi_sp[0] = SP_TULIKO;
+  g.partner = 0;
+}
+
+function realm_ring() {
+  const r = realm_made();
+  r.pass = new Uint8Array(MAP_W * 20).fill(1);
+  return r;
+}
+
+test('with a Tuliko along the square is 7 wide and its outer ring is gold; without her it is 5', () => {
+  const g = game_new();
+  const out = probe_new();
+  with_tuliko(g);
+  probe_fill(out, g, realm_ring());
+  assert.equal(out.side, 7);
+  assert.equal(out.total, 49);
+  assert.equal(out.dot[0], DOT_SHOWN | DOT_RING);
+  assert.equal(out.dot[3 * 7 + 3], DOT_SHOWN);
+  assert.equal(out.dot[1 * 7 + 1], DOT_SHOWN);
+  g.partner = -1;
+  probe_fill(out, g, realm_ring());
+  assert.equal(out.side, 5);
+  assert.equal(out.total, 25);
+});
+
+test('a Loika along gives no ring', () => {
+  const g = game_new();
+  g.dock.mibi_sp[0] = SP_LOIKA;
+  g.partner = 0;
+  assert.equal(ring_range(g, 1), 2);
+  with_tuliko(g);
+  assert.equal(ring_range(g, 1), 3);
+  assert.equal(ring_range(g, 2), 5);
+});
+
+test('under way with the ring the ring cells show, at the map\'s edge only those that are land, whether or not she stays', () => {
+  const g = game_new();
+  g.phase = PHASE_MAP;
+  with_tuliko(g);
+  game_set_out(g, START, ring_range(g, 1));
+  g.partner = -1;   // she is told to stay or has gone: the range he set out with stands
+  g.cell = START;
+  const r = realm_ring();
+  r.pass[(START - 3 * MAP_W - 3)] = 0;   // a corner of the ring is not land
+  const out = probe_new();
+  probe_fill(out, g, r);
+  assert.equal(out.side, 7);
+  assert.equal(out.total, 48);
+  assert.equal(out.dot[0], 0);
+  assert.equal(out.dot[6], DOT_SHOWN | DOT_RING);
+  assert.equal(out.dot[3 * 7 + 3], DOT_SHOWN | DOT_HERE);
 });
