@@ -9,7 +9,7 @@ import { game_here } from '../state/game.mjs';
 // and she ruffles again. With less motion they stand.
 const RUFFLE_BEAT = 2;
 const RUFFLE_MS = 120;
-const RUFFLE_EVERY_MS = 1800;
+const RUFFLE_EVERY_MS = 2400;
 const AIR_DOWN = 2;
 function ruffled(pose, beat, now) {
   const part = Math.floor((now % RUFFLE_EVERY_MS) / RUFFLE_MS);
