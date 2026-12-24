@@ -220,6 +220,7 @@ function on_key(key) {
 // The action goes to its rule and what it made to the view. A rest at camp's next slice is such an action too, one a frame (ACT_REST).
 function press_run(action) {
   const { spent, days } = play.game;
+  const rests = play.game.rest.ends;
   fx_before_press(play.game, far, platform_now());
   wipe_before(play.game);
   screen_press(play.game, play.held, loaded.realm, action);
@@ -227,8 +228,11 @@ function press_run(action) {
   wipe_after(play.game, platform_now(), 1 - platform_reduced_motion());
   fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());
   const up = screen_up();
-  // the clock crossed into dusk or night, or the night passed: its card
-  if (up === SCREEN_FIELD || up === SCREEN_MAP || up === SCREEN_FACES || up === SCREEN_WATCH) card_note(play.game, spent, days);
+  // a rest at camp ended in this press: if the clock crossed into dusk or night, or the night passed, its painting (a walk or a wait
+  // raises none; the day's line says it)
+  const rested = play.game.rest.ends !== rests;
+  const on_screen = up === SCREEN_FIELD || up === SCREEN_MAP || up === SCREEN_FACES || up === SCREEN_WATCH;
+  if (rested && on_screen) card_note(play.game, play.game.rest.from, days);
   game_changed();
 }
 
