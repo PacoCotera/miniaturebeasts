@@ -86,14 +86,14 @@ export function light_new(tables) {
   return {
     tables: tables, veil_night: veil_night, veil_wall: new Uint8Array(256), veil_for: -1, level: 0,
     ground: null, veil: tables.dark, dots: 1, prop: null, trunk: null, crown: null, pawn: null, art: null, lamp: 0,
-    hero: null, hero_lit: 0, cx: 0, cy: 0, radius: LAMP_R, lamp_far: 0,
+    hero: null, hero_lit: 0, hero_by: -1, cx: 0, cy: 0, radius: LAMP_R, lamp_far: 0,
   };
 }
 
 // The table the explorer is drawn through now: none by day; at dusk and at night the table of hero_table,
 // made once from the page's palette.
 export function light_hero(light, palette) {
-  if (light.hero_lit === 0) return null;
+  if ((light.hero_by < 0 ? light.hero_lit : light.hero_by) === 0) return null;
   if (light.hero === null) light.hero = hero_table(palette, light.tables.dark);
   return light.hero;
 }
@@ -115,7 +115,7 @@ export function light_set(light, level, part, lamp_far = 0) {
   light.lamp_far = lamp_far;
   light.hero_lit = level === LEVEL_DUSK || level === LEVEL_NIGHT ? 1 : 0;
   light.ground = null; light.veil = tables.dark; light.dots = 1; light.prop = null; light.trunk = null; light.crown = null;
-  light.pawn = null; light.art = null; light.lamp = 0;
+  light.pawn = null; light.art = null; light.lamp = 0; light.hero_by = -1;
   if (level === LEVEL_DUSK) {
     light.ground = tables.dusk; light.veil = light.veil_wall; light.dots = 0;
     veil_wall_set(light, LEVEL_DUSK);
@@ -210,8 +210,8 @@ export function light_lamp(port, light, cx, cy, game) {
 // (the start of a part) the world is drawn through BOTH parts' tables: each pixel of the view takes the outgoing or the incoming
 // picture by the page's own 4 x 4 matrix (BAYER4) at a level 0 to 16 that rises with the light spent. The matrix is read at the
 // view's own pixel, so the pattern stays on the screen when he walks. No colour is made: only the two signed tables are used.
-// The window is CROSS_SHARE hundredths of the shorter of the two parts, half before the crossing and half after (48 light on a 50 part,
-// 3 light a level); the night's lamp closes in (dusk to night) or opens (night to dawn) over the same span.
+// The window is CROSS_SHARE hundredths of the shorter of the two parts, half before the crossing and half after (144 light on a 150 part,
+// 9 light a level); the night's lamp closes in (dusk to night) or opens (night to dawn) over the same span.
 
 export const CROSS_SHARE = 96;   // of a hundred
 export const CROSS_LEVELS = 16;
@@ -243,10 +243,14 @@ export function light_cross_draw(light, status, pixels, draw) {
   const level = at % CROSS_LEVELS;
   const to = Math.floor(at / CROSS_LEVELS);
   const from = (to + DAY_PART_N - 1) % DAY_PART_N;
+  // he is drawn whole through the change: the table of the part he is nearer to, in both pictures, so the matrix has nothing to speckle
+  const hero = (level < CROSS_LEVELS / 2 ? level_of(from) : level_of(to)) === LEVEL_CLEAR ? 0 : 1;
   other.set(pixels);
   light_set(light, level_of(from), from, level);
+  light.hero_by = hero;
   draw(other);
   light_set(light, level_of(to), to, to === PART_NIGHT ? CROSS_LEVELS - level : 0);
+  light.hero_by = hero;
   draw(pixels);
   const rows = Math.floor(pixels.length / VIEW_W);
   for (let vy = 0; vy < rows; vy++) {
