@@ -8,6 +8,7 @@
 // picture; if her planted foot slides at 8 px, art is shown 4 px at 12 pictures of 40 ms (pics twice over) and says which reads better.
 import { WILD_TWEEN_MS } from '../data/effects.mjs';
 import { TILE } from '../data/walk.mjs';
+import { FACE_ROWS } from '../data/round.mjs';
 
 // The numbers of the walks, together (art's eye changes them here), one row a kind in the order of FOOT_KINDS (wild-motion.mjs: the Wickle,
 // the Tuliko): how many px each picture is on from the one before, how long it shows, and its pictures in turn as places in the kind's
@@ -24,10 +25,22 @@ const foot_steps = (walk, dx, dy) => Math.max(1, Math.round(Math.max(Math.abs(dx
 // How many pictures of a walk of `steps` have shown `elapsed` ms after it began (the first at once).
 const shown = (walk, elapsed, steps) => Math.min(steps, Math.max(0, Math.floor(elapsed / walk.ms)) + 1);
 
+// A Tuliko's drop (rules/drop.mjs): her tile moves down a face, FACE_ROWS + 1 rows or more at once. She is drawn the whole way from the
+// lip to the foot in DROP_MS, on her hop picture. No other walk of hers is a tile and a half long, so the walk's own start says it is one.
+export const DROP_PX = (FACE_ROWS + 1) * TILE;
+export const DROP_MS = 300;
+export const dropping = (fx, slot) => (fx.wild_foot[slot] > 0 && fx.wild_to_y[slot] - fx.wild_from_y[slot] >= DROP_PX ? 1 : 0);
+
 // The walk of slot `slot` at `now` (ms) while it lasts: `out` is where the tile's corner she is drawn at is (out.x, out.y), and returned.
 export function foot_at(fx, slot, now, out) {
   const walk = walk_of(fx, slot);
   const dx = fx.wild_to_x[slot] - fx.wild_from_x[slot], dy = fx.wild_to_y[slot] - fx.wild_from_y[slot], steps = foot_steps(walk, dx, dy);
+  if (dropping(fx, slot) === 1) {
+    const part = Math.min(1, (now - fx.wild_at[slot]) / DROP_MS);
+    out.x = fx.wild_from_x[slot] + Math.round(dx * part);
+    out.y = fx.wild_from_y[slot] + Math.round(dy * part);
+    return out;
+  }
   const done = shown(walk, now - fx.wild_at[slot], steps);
   out.x = fx.wild_from_x[slot] + Math.round((dx * done) / steps);
   out.y = fx.wild_from_y[slot] + Math.round((dy * done) / steps);
@@ -38,13 +51,17 @@ export function foot_at(fx, slot, now, out) {
 // tile (a held arrow moves her tile faster than she walks). The others start where they are.
 const near_tile = (at, to) => Math.min(to + TILE, Math.max(to - TILE, at));
 export function walk_from(fx, slot, at, tx, ty) {
-  if (fx.wild_foot[slot] > 0) { at.x = near_tile(at.x, tx); at.y = near_tile(at.y, ty); }
+  if (fx.wild_foot[slot] === 0) return at;
+  const drop = ty - fx.wild_to_y[slot] >= DROP_PX;   // a drop starts at the lip, where her last tile was
+  at.x = drop ? fx.wild_to_x[slot] : near_tile(at.x, tx);
+  at.y = drop ? fx.wild_to_y[slot] : near_tile(at.y, ty);
   return at;
 }
 
 // How long the slide of slot `slot` lasts (fx.wild_foot says she walks by her pictures): hers by her pictures, the others' WILD_TWEEN_MS.
 export const slide_ms = (fx, slot) => {
   if (fx.wild_foot[slot] === 0) return WILD_TWEEN_MS;
+  if (dropping(fx, slot) === 1) return DROP_MS;
   const walk = walk_of(fx, slot);
   return foot_steps(walk, fx.wild_to_x[slot] - fx.wild_from_x[slot], fx.wild_to_y[slot] - fx.wild_from_y[slot]) * walk.ms;
 };
@@ -61,6 +78,7 @@ export function slide_step(fx, slot, now, walks) {
   const moves = fx.wild_from_x[slot] !== fx.wild_to_x[slot] || fx.wild_from_y[slot] !== fx.wild_to_y[slot];
   if (elapsed >= slide_ms(fx, slot) || !moves) return -1;
   if (fx.wild_foot[slot] > 0) {
+    if (dropping(fx, slot) === 1) return 0;
     const walk = walk_of(fx, slot);
     const steps = foot_steps(walk, fx.wild_to_x[slot] - fx.wild_from_x[slot], fx.wild_to_y[slot] - fx.wild_from_y[slot]);
     return (shown(walk, elapsed, steps) - 1) % walk.pics.length;

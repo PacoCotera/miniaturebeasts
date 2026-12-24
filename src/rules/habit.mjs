@@ -171,7 +171,7 @@ function tell_seen(game, lv, i) {
 }
 
 // The habit ends: the day's record of it says how; a shake leaves her dry, and a calm leaves her with no visitor, played or lost.
-function habit_end(game, i, state) {
+export function habit_end(game, i, state) {
   const pl = game_here(game);
   game_told_put(game, pl.cr_id[i], 0);
   if (habit_kind(pl.cr_sp[i]) === 1) {

@@ -3,15 +3,16 @@
 // watches. Each step goes to the neighbour that is further from him, by the larger of the two differences first and the walking distance
 // second, and never leaves the view round him. Writes only through state/ (game_cr_*).
 // A kind that dives (SPF_DIVES) goes into a hole near by when it can instead; a kind that digs (SPF_DIGS) digs its own (rules/dive.mjs).
-import { NO_FLIGHT, ST_FLEE, ST_WATCH, WATCH_T, FLEE_PACE } from '../data/creatures.mjs';
+import { NO_FLIGHT, ST_IDLE, ST_FLEE, ST_WATCH, WATCH_T, FLEE_PACE } from '../data/creatures.mjs';
 import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
-import { SP_FLEE, SP_FLAGS, SPF_DIVES, SPF_DIGS, SP_AZKON, SP_UNTUVA, SP_WICKLE } from '../data/species.mjs';
+import { SP_FLEE, SP_FLAGS, SPF_DIVES, SPF_DIGS, SP_AZKON, SP_UNTUVA, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_cr_state, game_cr_flight, game_cr_slide, game_cr_face } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { dive_start, grass_start } from './dive.mjs';
+import { drop_fright } from './drop.mjs';
 import { sight_on_screen } from './sight.mjs';
 import { stand_hidden } from './stand.mjs';
 import { camera_shown_has } from './camera.mjs';
@@ -33,6 +34,14 @@ const stands = (place, i) => (place.cr_sp[i] === SP_AZKON ? 1 : unhurried(place,
 // Does a startled creature of kind `sp` go to tall grass (the Wickle) instead of running or diving.
 export const grass_goes = (sp) => (sp === SP_WICKLE ? 1 : 0);
 
+// A frightened Tuliko with a drop within two tiles goes down it (rules/drop.mjs) and walks on: she is idle again at its foot.
+function hops_down(game, level, i) {
+  const place = game_here(game);
+  if (place.cr_sp[i] !== SP_TULIKO || drop_fright(game, level, i) === 0) return 0;
+  game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
+  return 1;
+}
+
 // The creature dives if its kind does and a hole is free; else it runs: the row's distance, covered two tiles an action.
 export function flight_start(game, level, i) {
   if (stands(game_here(game), i) === 1) {
@@ -42,6 +51,7 @@ export function flight_start(game, level, i) {
   }
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & (SPF_DIVES | SPF_DIGS)) !== 0 && dive_start(game, level, i) === 1) return;
   if (grass_goes(game_here(game).cr_sp[i]) === 1 && grass_start(game, level, i) === 1) return;   // the Wickle rocks off to tall grass
+  if (hops_down(game, level, i) === 1) return;   // the Tuliko goes down a drop near her and walks on
   const run = SP_FLEE[game_here(game).cr_sp[i]] + 1;
   game_cr_state(game, i, ST_FLEE, Math.ceil(run / 2));
   game_cr_flight(game, i, run);

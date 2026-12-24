@@ -31,6 +31,8 @@ export const PARTNER_LAMP_R = 240;
 export const PARTNER_CALM_REACH = 4;
 // The once-flag of the calm's first line (the rewrite's own, after the glow's two).
 export const ONCE_CALM = 92;
+// The once-flag of the partner's ring line (the Tuliko along: one ring further).
+export const ONCE_RING_MORE = 93;
 // The once-flags of the two first-time lines (the rewrite's own, after the reference's 89 of data/once.mjs): the fog's and the dark's.
 export const ONCE_GLOW_FOG = 90;
 export const ONCE_GLOW_DARK = 91;
