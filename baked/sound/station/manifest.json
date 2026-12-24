@@ -22,7 +22,7 @@
    "file": "lab_relay.mp3",
    "room": "lab",
    "role": "single",
-   "gain_db": 0,
+   "gain_db": -8,
    "gap_min_s": 150,
    "gap_max_s": 420,
    "sources": [
@@ -40,7 +40,7 @@
    "file": "lab_key_beep.mp3",
    "room": "lab",
    "role": "single",
-   "gain_db": 0,
+   "gain_db": -8,
    "gap_min_s": 240,
    "gap_max_s": 540,
    "sources": [
@@ -58,7 +58,7 @@
    "file": "lab_reading_done.mp3",
    "room": "lab",
    "role": "single",
-   "gain_db": 0,
+   "gain_db": -8,
    "gap_min_s": 300,
    "gap_max_s": 660,
    "sources": [
@@ -91,7 +91,7 @@
    "file": "cargo_latch.mp3",
    "room": "cargo",
    "role": "single",
-   "gain_db": 0,
+   "gain_db": -8,
    "gap_min_s": 240,
    "gap_max_s": 600,
    "sources": [
@@ -117,7 +117,7 @@
    "file": "library_page.mp3",
    "room": "library",
    "role": "single",
-   "gain_db": 0,
+   "gain_db": -8,
    "gap_min_s": 180,
    "gap_max_s": 480,
    "sources": [
