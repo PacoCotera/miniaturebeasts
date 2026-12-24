@@ -22,7 +22,7 @@ export function partner_calms(game, i) {
   return Math.max(Math.abs(place.cr_x[i] - game.x), Math.abs(place.cr_y[i] - game.y)) <= PARTNER_CALM_REACH ? 1 : 0;
 }
 
-// Is the one at his heel's side a grown Tuliko, whose ring makes the Probe's square one place wider (state/ring.mjs)? Walking or told to stay.
+// Is the one who walks with him a Tuliko, whose ring makes the Probe's square one place wider (state/ring.mjs)? At heel or told to stay.
 export function partner_tulikos(game) {
   return game.partner >= 0 && game.dock.mibi_sp[game.partner] === SP_TULIKO ? 1 : 0;
 }
