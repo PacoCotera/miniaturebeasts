@@ -59,7 +59,7 @@ test('in front, hands free: keep still, and the amber corners belong to her plac
   assert.equal(check_label_slot(), 0);
 });
 
-test('at camp by day the hold and the idle button read "until <part>"; at night, or while a habit plays, never', () => {
+test('at camp by day the hold and the idle button read "until <part>"; at night too (to dawn); away from camp at night, or while a habit plays, never', () => {
   const s = scene(1, 1);
   game_set_phase(s.game, PHASE_PLACE);
   game_set_out(s.game, s.game.cell, 0);
@@ -68,7 +68,7 @@ test('at camp by day the hold and the idle button read "until <part>"; at night,
   game_light_spend(s.game, 520);
   assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP_TO);   // dusk: until night
   game_light_spend(s.game, 40);
-  assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP);
+  assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP_TO);   // night: until dawn
   const lone = scene(1, 0);
   game_set_phase(lone.game, PHASE_PLACE);
   game_set_out(lone.game, lone.game.cell, 0);
@@ -79,9 +79,9 @@ test('at camp by day the hold and the idle button read "until <part>"; at night,
   assert.equal(check_label(lone.game, lone.lv, idle, CHECK_STILL), CHECK_STILL);   // the reference's one wait, as the parity players set it
   rest_idle_set(lone.game.rest, 1);
   game_light_spend(lone.game, 560);
-  assert.equal(check_label(lone.game, lone.lv, idle, CHECK_STILL), CHECK_STILL);   // night: one wait
+  assert.equal(check_label(lone.game, lone.lv, idle, CHECK_STILL), CHECK_KEEP_TO);   // night at camp: until dawn
   game_set_out(lone.game, lone.game.cell + 1, 0);
-  assert.equal(check_label(lone.game, lone.lv, idle, CHECK_STILL), CHECK_STILL);   // away from camp: one wait
+  assert.equal(check_label(lone.game, lone.lv, idle, CHECK_STILL), CHECK_STILL);   // away from camp at night: one wait
 });
 
 test('a habit playing in the place makes Keep still one beat: the plain words, not "until <part>"', () => {
