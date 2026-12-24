@@ -119,9 +119,7 @@ function registerLayered(r) {
 }
 // Register what a view asked for. `env`: { podById, frameOf }. Returns nothing; the ids are in the requests.
 // A kind the art desk has baked no small faces for (Untuva, Azkon) still shows her face: each coat's face id (page-props faceOf) is made from the painted stand of that coat through the kind's face window, as the Library's own faces are.
-let FALLBACK_FACES = false;
-function registerFallbackFaces() {
-  if (FALLBACK_FACES) return; FALLBACK_FACES = true;
+function registerFallbackFaces() {   // asked on every registration: the masters are placed after the first one, and a made face is skipped by hasAsset
   const spec = SPECS.library.faces, rgb = (n) => RGB[C[n]], stand = (k, coat) => `mibi-adult-${k}-${coat}-304x312`;
   for (const k of Object.keys(PAINTED_COAT)) for (const tint of ["redder", "between", "yellower", "bluer", "pinker"]) for (const shade of ["light", "between", "dark"]) {
     const id = `mibi-face-${k}-${tint}-${shade}-64x64`, coat = `${tint}-${shade}`, art = coat === PAINTED_COAT[k] ? `mibi-adult-${k}-304x312` : stand(k, coat);
