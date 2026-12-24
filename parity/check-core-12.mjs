@@ -32,6 +32,7 @@ import { message_split, message_columns } from './teach-split.mjs';
 import { creatures_reference, creatures_rewrite, creatures_column, CREATURE_COLUMNS } from './creatures-set.mjs';
 import { game_cr_move, game_cr_face, game_cr_held } from '../src/state/creature-turn.mjs';
 import { notes_rewrite, notes_ids } from './notes-column.mjs';
+import { day_recorded } from './start.mjs';
 
 const DIRS = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
@@ -41,6 +42,9 @@ const doc = json(replay_file);
 
 const converted = save_convert(json(save_file), Date.UTC(2026, 11, 1));
 if (converted.err !== SAVE_OK) { console.log(JSON.stringify({ replay: replay_file.split('/').pop(), error: 'convert ' + converted.err })); process.exit(2); }
+day_recorded();   // the recording's day: its old save's light and visit times are that day's own
+converted.record.day_spent /= 3;
+for (let i = 0; i < converted.record.lc_visit_until.length; i++) converted.record.lc_visit_until[i] /= 3;
 const built = set_build(set_files_at(doc.seed, root, cells_of_save(converted.record)));
 if (built.err !== SET_OK) { console.log(JSON.stringify({ replay: replay_file.split('/').pop(), error: 'set ' + built.err + ' ' + built.what })); process.exit(2); }
 const w = built.world;
