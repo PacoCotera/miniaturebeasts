@@ -20,10 +20,10 @@ import { PLACE_RECS, MAP_W } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
 import {
-  night_woke_set, night_set_confirm, night_kind_settles, day_part, night_has_page, night_sleep_of, night_sleep_set,
+  night_woke_set, night_set_confirm, night_kind_settles, day_part, night_has_page, night_sleep_of,
 } from '../state/night.mjs';
 import { weather_rain } from '../state/weather.mjs';
-import { habit_row, ROW_GAZE, HAB_GAZE, GAZE_DAY_BIT, SWAY_DAY_BIT, WICKLE_DAY_BIT } from '../data/habit.mjs';
+import { habit_row, ROW_GAZE, HAB_GAZE, GAZE_DAY_BIT } from '../data/habit.mjs';
 import { ease_in_fog } from './ease.mjs';
 import { doings_new, haunts_doings, haunts_on } from './haunts.mjs';
 import { pods_to_case } from './pods.mjs';
@@ -273,20 +273,15 @@ export function creatures_rt_part(spent, late_dusk) {
   return RT_NIGHT;
 }
 
-// Is a Wickle's habit of the day still to come (data/habit.mjs HAB_GAZE at dusk, HAB_SWAY at midday and in the afternoon: creatures_tick's
-// rt, not the last BED_LIGHT of dusk): she is named, it is not begun today, no rain (no fog either, for the gaze), she not hiding and not
-// stirred. Then she does not settle: the count is not kept and does not hold her, so she goes to her place and does it (rules/habit.mjs
-// gaze_due asks this too, so the two cannot differ). Once it has ended or been lost, or the air or the hour forbids it, she settles.
-export function wickle_to_come(game, i) {
-  const place = game_here(game), id = place.cr_id[i], bit = WICKLE_DAY_BIT[creatures_rt_part(game.spent, 1)];
-  if (bit === 0 || habit_row(place.cr_sp[i], HAB_GAZE) !== ROW_GAZE) return 0;
-  if (night_has_page(game.night, id) === 0 || (night_sleep_of(game.night, id) & bit) !== 0) return 0;
-  if (weather_rain(game.weather, game.cell % MAP_W) || (bit === GAZE_DAY_BIT && ease_in_fog() !== 0)) return 0;
+// Is her gaze still to come today (a Wickle's, data/habit.mjs HAB_GAZE): it is the dusk it may begin in (creatures_tick's rt, not the
+// last BED_LIGHT of it), she is named, her gaze not begun today, no rain, no fog, she not hiding and not stirred. Then she does not
+// settle: the count is not kept and does not hold her, so she goes to her edge and looks up (rules/habit.mjs gaze_due asks this too, so
+// the two cannot differ). Once it has ended or been lost, or the air or the hour forbids it, she settles as any other.
+export function gaze_to_come(game, i) {
+  const place = game_here(game);
+  const id = place.cr_id[i];
+  if (habit_row(place.cr_sp[i], HAB_GAZE) !== ROW_GAZE || creatures_rt_part(game.spent, 1) !== RT_DUSK) return 0;
+  if (night_has_page(game.night, id) === 0 || (night_sleep_of(game.night, id) & GAZE_DAY_BIT) !== 0) return 0;
+  if (weather_rain(game.weather, game.cell % MAP_W) || ease_in_fog() !== 0) return 0;
   return place.cr_hide[i] === 0 && place.cr_ease[i] === 0 ? 1 : 0;
-}
-
-// Her sway begins (rules/notice.mjs sway_tick): its bit of her day's record is set.
-export function sway_mark(game, i) {
-  const id = game_here(game).cr_id[i];
-  night_sleep_set(game.night, id, night_sleep_of(game.night, id) | SWAY_DAY_BIT);
 }

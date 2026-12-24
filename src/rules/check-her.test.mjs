@@ -26,7 +26,7 @@ import { night_sleep_set } from '../state/night.mjs';
 import { her_screen, tag_screen, tag_is_playing } from './her-screen.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_DUSK } from '../data/creatures.mjs';
 import { DAY_PLAYED } from '../data/habit.mjs';
-import { SP_WICKLE } from '../data/species.mjs';
+import { SP_WICKLE, SP_UNTUVA } from '../data/species.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { her_follow_put } from '../state/her.mjs';
 
@@ -237,4 +237,6 @@ test('tag_is_playing: true for the one who plays or sleeps in view, not for anot
   const s = dusk();
   game_here(s.game).cr_hab[1] = 1;
   assert.deepEqual([tag_is_playing(s.game, s.lv, 9), tag_is_playing(s.game, s.lv, ID), tag_is_playing(s.game, s.lv, -1)], [1, 0, 0]);
+  game_here(s.game).cr_sp[1] = SP_UNTUVA;   // her trundle walks her: her name slides with her
+  assert.equal(tag_is_playing(s.game, s.lv, 9), 0);
 });

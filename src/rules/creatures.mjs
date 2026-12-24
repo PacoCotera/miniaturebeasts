@@ -54,6 +54,7 @@ import { dig_spots_make } from './sites-rupar.mjs';
 import { moment_finish, moment_places_eat, moment_napping } from './moment.mjs';
 import { shelter_huddle } from './shelter.mjs';
 import { settle_tick, settle_stays } from './settle.mjs';
+import { sway_to_come } from './wickle-day.mjs';
 import { bolt_next_site } from './bolt.mjs';
 import { night_woke_take, night_eat_tick, night_fed_of, night_is_named, night_sleep_of } from '../state/night.mjs';
 import { game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_state, game_cr_goes } from '../state/creature-turn.mjs';
@@ -404,7 +405,7 @@ function creature_places(game, level, i, rt) {
 // and, when it does neither and is not settling, goes about its own: a routine kind by its haunts, any other by the idle step.
 function creature_idle(game, level, i, rt, step) {
   if (game_here(game).cr_st[i] === ST_IDLE && (settle_tick(game, level, i, WORLD) === 1 || seek_start(game, level, i, WORLD) === 1)) return;
-  if (settle_stays(game, i) === 1) return;
+  if (settle_stays(game, i) === 1 && sway_to_come(game, level, i) === 0) return;   // her sway to come: she does not stay
   if (creature_places(game, level, i, rt) === 1) return;
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND && creature_round(game, level, i, rt) === 1) return;
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) !== 0) creature_routine(game, level, i, rt, step);

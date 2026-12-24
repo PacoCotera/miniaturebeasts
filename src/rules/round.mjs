@@ -21,6 +21,7 @@ import { cheb } from './cheb.mjs';
 import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
 import { haunts_stand, haunts_beside, haunts_side } from './haunts.mjs';
 import { sites_place } from './sites.mjs';
+import { tall_grass_at } from '../state/sites.mjs';
 import { sites_rupar_place, sites_rupar_bank, sites_rupar_spread, sites_tuliko_place } from './sites-rupar.mjs';
 import { sites_peplos_place } from './sites-peplos.mjs';
 import { sites_azkon_place } from './sites-azkon.mjs';
@@ -225,6 +226,12 @@ function place_drawn(level, id, which) {
   if (azkon_place(which) === 1) return sites_azkon_place(level, id, which, round_bush(level, id, 0), PLACE_AT) >= 0 ? 1 : 0;
   if (which >= PLACE_FLOWERS) return sites_peplos_place(level, id, which, PLACE_AT);
   return rupar_place(which) === 1 ? sites_rupar_place(level, id, which, PLACE_AT) : sites_place(level, id, which, PLACE_AT);
+}
+
+// Is the Wickle `id`'s grass (her place of midday and the afternoon, PLACE_GRASS) a tile of tall grass in this place: 0 when the place
+// has none to draw her from, or draws her a flower (her sway needs the grass; rules/wickle-day.mjs).
+export function round_grass_is_tall(level, id) {
+  return id < ID_MAX && sites_wickle_place(level, id, PLACE_GRASS, PLACE_AT) === 1 ? tall_grass_at(level, PLACE_AT.x[0], PLACE_AT.y[0]) : 0;
 }
 
 // Is PLACE_AT, as drawn, a fruit bush (the Rupar's morning place where the place has a bush)?

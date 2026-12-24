@@ -17,7 +17,7 @@ import {
   SP_FLAGS, SPF_ROUTINE, SPF_EATS, SP_NOTICE_CREEP, SP_NOTICE_WALK, SP_SETTLE, SETTLE_NONE, SP_PEPLOS, sp_naps, SPF_SUNS,
 } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { wickle_to_come, sway_mark } from './night.mjs';
+import { sway_to_come, sway_mark } from './wickle-day.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
 import { game_cr_state, game_cr_goes, game_cr_flight, game_cr_calm } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
@@ -100,14 +100,14 @@ export function notice_sun(game, level, i, rt, world) {
   return sun_tick(game, level, i, sun_due(game, level, i, rt, world)) !== SUN_NOT || playing === 1 ? 1 : 0;
 }
 
-// One action of a Wickle's sway (data/habit.mjs HAB_SWAY): it starts when it is to come (night.mjs wickle_to_come: the hour, the air, her
-// page and day) and she stands idle at her place on a tile of long grass or reeds with no other scene playing (her tell; sway_mark sets
+// One action of a Wickle's sway (data/habit.mjs HAB_SWAY): it starts when it is to come (wickle-day.mjs sway_to_come: the hour, the air, her
+// page and day, the place) and she stands idle at her place on a tile of long grass with no other scene playing (her tell; sway_mark sets
 // today's bit), and plays once started. It is lost to rain (habit_is_lost), a strike, his Call or a step of his that reaches her
 // (notice_wickle below). Returns 1 when the sway has her action, 0 when she has none to play (or it has just ended).
 function sway_tick(game, level, i, rt) {
   const place = game_here(game);
   if (place.cr_hab[i] !== HAB_NONE) return habit_play(game, level, i);
-  if (place.cr_st[i] !== ST_IDLE || tall_grass_at(level, place.cr_x[i], place.cr_y[i]) === 0 || wickle_to_come(game, i) === 0) return 0;
+  if (place.cr_st[i] !== ST_IDLE || tall_grass_at(level, place.cr_x[i], place.cr_y[i]) === 0 || sway_to_come(game, level, i) === 0) return 0;
   if (habit_at_spot(game, i, rt) === 0 || habit_free(game, i) === 0) return 0;
   sway_mark(game, i);
   habit_start(game, level, i, HAB_SWAY);

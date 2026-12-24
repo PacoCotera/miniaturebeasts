@@ -18,7 +18,7 @@ import { tall_grass_at } from '../state/sites.mjs';
 import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
 import { wickle_pose } from './wickle-pose.mjs';
 import { tdig_eat, tdig_eat_pose } from './tuikis-dig.mjs';
-import { HAB_NONE, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, BEATS, ROW_SUN, SWAY_DROP, habit_row } from '../data/habit.mjs';
+import { HAB_NONE, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, BEATS, ROW_SUN, habit_row } from '../data/habit.mjs';
 import { SUN_SLAT } from '../data/sun.mjs';
 import {
   SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO, SP_FLAGS, SPF_SUNS,
@@ -409,12 +409,11 @@ export function wickle_in_grass(lv, pl, i, pose) {
 }
 
 // How many px lower the Wickle i is drawn where she is drawn (the tile of pose.x, pose.y): in tall grass (the ground, or a tall grass prop
-// of the place's `lv`) WICKLE_GRASS_DROP while she moves (pose.step: she rocks on her picture's walk), SWAY_DROP while she sways
-// (pose.sway); 0 while she keeps still there (the grass clump stands in front of her, render/pieces.mjs) or sleeps curled (pose.asleep).
+// of the place's `lv`) WICKLE_GRASS_DROP while she moves (pose.step: she rocks on her picture's walk); 0 while she keeps still there, swaying too (the
+// grass clump stands in front of her, render/pieces.mjs) or sleeps curled (pose.asleep).
 // 0 for any other kind, and out of the grass.
 export function wickle_drop(lv, pl, i, pose) {
-  const lowered = pose.step >= 0 ? WICKLE_GRASS_DROP : pose.sway >= 0 ? SWAY_DROP : 0;
-  return wickle_in_grass(lv, pl, i, pose) * (pose.asleep !== 1 ? lowered : 0);
+  return wickle_in_grass(lv, pl, i, pose) * (pose.asleep !== 1 && pose.step >= 0 ? WICKLE_GRASS_DROP : 0);
 }
 
 // How long one of her walk frames lasts: the Peplos's flutter, played faster, is her flee, and her flutter off at the last beat of her dew.
@@ -481,7 +480,7 @@ export function wild_acts(pose, game, i, since, now) {
   pose.rest = 0;
   pose.flinch = -1;
   pose.sniff = -1;
-  pose.slat = pose.gaze = pose.sway = -1;
+  pose.slat = pose.gaze = -1;
   pose.planted = -1;
   pose.dig = dig_frame(game, i, pose.motion, now);
   const sp = pl.cr_sp[i];

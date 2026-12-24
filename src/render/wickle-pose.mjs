@@ -9,10 +9,9 @@ function gaze_pose(pose, pl, i, beat) {
   return pose.gaze >= 0 ? 1 : 0;
 }
 
-// pose.sway (1 while she sways, else -1): her idle picture of the beat sets pose.idle, upright for the tell; she stands where she is.
+// While she sways: her idle picture of the beat sets pose.idle, upright for the tell; she stands where she is. Returns 1 when she does.
 function sway_pose(pose, pl, i, beat) {
-  pose.sway = habit_row(pl.cr_sp[i], pl.cr_hab[i]) === ROW_SWAY && pose.step < 0 ? 1 : -1;
-  if (pose.sway < 0) return 0;
+  if (habit_row(pl.cr_sp[i], pl.cr_hab[i]) !== ROW_SWAY || pose.step >= 0) return 0;
   pose.idle = beat < 0 ? 0 : SWAY_FRAME[Math.min(beat, BEATS - 1)];
   pose.dx = pose.dy = 0;
   return 1;

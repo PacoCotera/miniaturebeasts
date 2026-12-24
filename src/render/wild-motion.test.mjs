@@ -207,9 +207,6 @@ test('a Wickle in tall grass (the ground or a grass prop) is drawn 4 px lower wh
   assert.deepEqual([at(SP_WICKLE, 1, 4, -1), at(SP_WICKLE, 3, 2, -1), at(SP_WICKLE, 0, 0, -1)], [0, 0, 0]);
   assert.deepEqual([at(SP_WICKLE, 1, 4, 0), at(SP_WICKLE, 3, 2, 1), at(SP_WICKLE, 0, 0, 0)], [4, 4, 0]);
   assert.equal(at(SP_LOIKA, 1, 4, -1), 0);
-  const { pl } = one(SP_WICKLE, ST_IDLE);
-  const swaying = (x, y) => wickle_drop(lv, pl, 0, { x: (x + APRON) * TILE + 3, y: (y + APRON) * TILE, step: -1, sway: 1 });
-  assert.deepEqual([swaying(1, 4), swaying(0, 0)], [12, 0], 'swaying in grass she is drawn 12 px lower (SWAY_DROP), out of grass not');
 });
 
 test('a Wickle asleep curled in tall grass is not lowered, never sunk behind her clump; out of grass, none', () => {

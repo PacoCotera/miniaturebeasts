@@ -8,7 +8,7 @@ export const WORD_TELL = [
   '', 'she walks a small circle', 'she stops · ears up, her head turns', 'her nose lifts · the rain is thinning',
   'she sniffs the air · time for fruit', '', 'she lifts her tail · the tip warms to gold', 'she flutters down to a leaf',
   'she turns her side to the sun', 'she lands · her plume tips', 'her plume goes still · she looks up',
-  'she noses at a gap between two stones', 'the grass stirs · she leans with it',
+  'she noses at a gap between two stones', 'the grass stirs · she leans',
 ];
 export const WORD_BEAT = [
   [],
@@ -23,7 +23,7 @@ export const WORD_BEAT = [
   ['a hop, plume and all', 'another, higher', 'she hardly touches the grass', 'she lands, wings up'],
   ['she stops in the grass', 'her face tips up', 'still looking, no hurry', 'she gazes straight up'],
   ['she scrapes at the grit', 'the grit flies behind her', 'her head and shoulders go in', 'only her tail shows'],
-  ['she leans one way', 'then back, with the stems', 'her plume follows, late', 'you can hardly pick her out'],
+  ['she leans one way', 'then back, with the stems', 'her plume follows, late', 'still again in the grass'],
 ];
 
 // The same tells when the one who tells has a name he knows: her name stands before these, in place of "she".
@@ -31,7 +31,7 @@ export const WORD_TELL_NAMED = [
   '', ' walks a small circle', ' stops · ears up, her head turns', '\'s nose lifts · the rain is thinning',
   ' sniffs the air · time for fruit', '', ' lifts her tail · the tip warms to gold', ' flutters down to a leaf',
   ' turns her side to the sun', ' lands · her plume tips', '\'s plume goes still · she looks up', ' noses at a gap between two stones',
-  ' leans with it',
+  ' leans',
 ];
 // What stands before her name in her tell, by habit row ('' for none): the sway's tell opens on the grass.
 export const WORD_TELL_LEAD = ['', '', '', '', '', '', '', '', '', '', '', '', 'the grass stirs · '];
