@@ -8,7 +8,7 @@ import { DAY_OLD_TO_NEW } from '../../../src/store/save/migrate-54.mjs';
 
 export const FROZEN_FORMATS = Array.from({ length: SAVE_FORMAT - SAVE_FORMAT_MIN }, (_, i) => SAVE_FORMAT_MIN + i);
 
-// Every frozen state counts its day's light on the old day of 600 (format 54 made the day 1800): the direct build holds the same place in the day.
+// Every frozen state counts its day's light on the old day of 600 (format 54: 1800): the direct build holds the same place in it.
 function triple_light(rec) {
   rec.day_spent *= DAY_OLD_TO_NEW;
   for (const key of ['pl_cr_visit_until', 'lc_visit_until']) for (let i = 0; i < rec[key].length; i++) rec[key][i] *= DAY_OLD_TO_NEW;

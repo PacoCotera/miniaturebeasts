@@ -1,5 +1,5 @@
 // The top bar's day strip and the wild one's name tag when there is none to show. The strip moves a pixel for each 9 light spent, swaps the
-// picture its remainder (in thirds of a pixel) asks for, writes the world turn only when the day changes, and does nothing when nothing changed.
+// picture its remainder (in thirds of a pixel) asks for, writes the world turn only when the day changes, and else does nothing.
 // Run: node --test src/ui/daystrip.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';

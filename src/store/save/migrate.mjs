@@ -1,12 +1,9 @@
-// The one version step of the rewrite's own save: a record of format 2 (before the crate whole) brought to format 3 (the crate whole).
-// Format 2 kept no id, genome seed, species or place for a pod, no id for a sample, and nothing of a crate's day, world turn, species met
-// or events. Each field a format 3 record has and format 2 lacks starts at the record's start value (the reader has filled them), so what
-// this step does is give the pods and samples that exist their identity:
-//  - her night pod (a Loika's id on it) is `n<her id>`, the id the reference gave it; her name's number is made when the record is taken up
-// (it needs the seed's names);
-//  - any other pod's origin was not kept (which slab, which place): it takes the next count of the realm as a pod laid back on the ground
-// (`b<n>`), counted from next_id;
-//  - a crate's world turn was not kept: it is the record's turn;
+// The version steps of the rewrite's own save, oldest first: a record of format 2 (before the crate whole) is brought to format 3 (the
+// crate whole), and so on to the format in force. Format 2 kept no id, genome seed, species or place for a pod, no id for a sample, and
+// nothing of a crate's day, world turn, species met or events. Each field a format 3 record has and format 2 lacks starts at the record's
+// start value (the reader has filled them), so the first step only gives the pods and samples that exist their identity:
+//  - her night pod (a Loika's id on it) is `n<her id>`, the id the reference gave it; any other pod's origin was not kept: it takes the
+// next count of the realm as a pod laid back on the ground (`b<n>`), counted from next_id; a crate's world turn is the record's turn;
 //  - a pod's genome seed and a sample's id are left unset: the game fills them at take-up (rules/pods.mjs pods_settle). Pure: no clock.
 import { POD_MAX, WORLD_POD_MAX, IDK_NIGHT, IDK_LAID, IDK_RETURNED } from '../../data/hold.mjs';
 import { NO_LOIKA, ID_MAX } from '../../data/night.mjs';
@@ -172,7 +169,7 @@ function migrate_13_to_14(rec) {
 // A Loika it holds gone had her bolt kept as a flag only: it ends as the converter's own check of a save's bolt said, by the record's clock
 // (a day's bolt at the next part of day, a night's at the next night).
 function migrate_14_to_15(rec) {
-  const key = gone_key(day_part(rec.day_spent * DAY_OLD_TO_NEW), rec.exp_nights);   // the record is on the old day: its light is made new's
+  const key = gone_key(day_part(rec.day_spent * DAY_OLD_TO_NEW), rec.exp_nights);   // an old day's light, made new's
   for (let i = 0; i < rec.pl_cr_gone.length; i++) if (rec.pl_cr_gone[i] !== 0) rec.pl_cr_gone_key[i] = key;
   for (let i = 0; i < rec.lc_gone.length; i++) if (rec.lc_gone[i] !== 0) rec.lc_gone_key[i] = key;
   rec.format = 15;
@@ -491,7 +488,7 @@ const STEPS = [
   [49, (rec) => { rec.format = 49; }],   // the met list may hold a creature of another kind than the Loika
   [50, migrate_49_to_50],   // the one land's slot and turn seen are the list of open lands: one row, the land in play
   ...[51, 52, 53].map((format) => [format, (rec) => { rec.format = format; }]),   // 51: all Meadows; 52: nothing dug; 53: none settled
-  [54, migrate_53_to_54],   // the day is 1800 light: a stored count of the day's light, times three
+  [54, migrate_53_to_54],   // the day is 1800 light: a stored count of its light, times three
 ];
 
 export function migrate_up(format, rec, old) {

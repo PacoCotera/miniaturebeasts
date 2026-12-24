@@ -50,7 +50,8 @@ function conv_realm(sc, rec, save) {
   rec.carry_seen = scan_int(sc, save.carrySeen, 0, I32_MAX, 0);
   rec.lead_id = scan_int(sc, save.lead, I32_MIN, I32_MAX, -1);
   if (save.day && typeof save.day === 'object') {
-    rec.day_spent = DAY_OLD_TO_NEW * scan_int(sc, save.day.spent, 0, Math.floor(I32_MAX / DAY_OLD_TO_NEW), 0);   // the old game's day is 600 light
+    // the old game's day is 600 light
+    rec.day_spent = DAY_OLD_TO_NEW * scan_int(sc, save.day.spent, 0, Math.floor(I32_MAX / DAY_OLD_TO_NEW), 0);
     rec.day_camps = scan_int(sc, save.day.camps, 0, I32_MAX, 0);
     conv_day_hab(sc, rec, save.day.hab);
     // pend: its storm cells are conv_weather's, the rest of it is counted there

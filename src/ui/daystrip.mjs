@@ -50,7 +50,7 @@ function turn_set(turn) {
 
 // Where the strip lies in its glass for `spent` light: the glass shows the light spent at its centre, in the strip's middle loop (the loop
 // is DAY_LIGHT light, STRIP_LOOP_PX px). The whole pixels move the
-// strip; the light left over (in thirds of a pixel) picks the strip baked for it, where the part edges are rounded as the reference rounds them.
+// strip; the light left over (in thirds of a pixel) picks the strip baked for it, the part edges rounded as the reference rounds them.
 function strip_x(spent) {
   return STRIP_GLASS_W / 2 - (STRIP_LOOP_PX + Math.floor(spent / STRIP_LIGHT_PER_PX));
 }

@@ -95,7 +95,7 @@ export function press_named(g, lv, action) {
   if (lv.cw && (g.spent !== spent || g.days !== days)) feed_name_sight(g, START_NAMES);
 }
 
-// The day the replays were recorded with (the reference's: 600 light, parts from 0, 50, 200, 350, 500, 550; a late one beds down in the last
+// The day the replays were recorded with (the reference's: 600 light, parts from 0, 50, 200, 350, 500, 550; a late one beds in the last
 // 20 light of the dusk) and the day in force (src/data/day.mjs when it was last written, 1800). A replay's presses and its recorded light
 // only mean the same on its own day; the rules read the lengths from one place, so no replay and no baseline is changed.
 export function day_recorded() {
