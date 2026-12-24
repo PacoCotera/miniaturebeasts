@@ -3,7 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { world_draw, find_seen } from './world.mjs';
+import { world_draw, reeds_open } from './world.mjs';
+import { find_seen } from './veil.mjs';
+import { head_sort, reed_sort_over, picture_on } from './reeds-clear.mjs';
+import { FEAT_CUP } from '../data/pieces.mjs';
 import { world_new, world_fill } from './world-fill.mjs';
 import { light_new, light_set } from './light.mjs';
 import { veil_new } from './veil.mjs';
@@ -14,12 +17,12 @@ import { tiles_load } from '../store/tiles.mjs';
 import { light_load } from '../store/light.mjs';
 import { walkart_load } from '../store/walkart.mjs';
 import { PACK_OK } from '../store/pack.mjs';
-import { place_hand } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { game_new } from '../state/game.mjs';
 import { status_new } from '../rules/status.mjs';
 import { LEVEL_CLEAR, LEVEL_NIGHT } from '../data/day.mjs';
-import { TILE, APRON, PROP_SORT_BIAS } from '../data/walk.mjs';
+import { TILE, APRON, PROP_SORT_BIAS, T_WATER } from '../data/walk.mjs';
 import { CREATURE_SORT } from '../data/creatures.mjs';
 
 const pack = (name) => Uint8Array.from(readFileSync(new URL('../../baked/pack/' + name + '.pack', import.meta.url)));
@@ -92,4 +95,68 @@ test('a stump sorts before whoever stands on its tile; a boulder that blocks its
   const top = 3 * TILE;
   assert.ok(world.prop_sort[0] < top + CREATURE_SORT, 'the stump is drawn before her');
   assert.ok(world.prop_sort[1] >= top + CREATURE_SORT, 'a boulder keeps its order');
+});
+
+// The reeds: sprite numbers of the tile set (by name), one standing at (tx, ty)'s foot.
+const tileset = JSON.parse(readFileSync(new URL('../../assets/tiles/tileset.json', import.meta.url), 'utf8'));
+const sprite_named = (name) => tileset.sprites.findIndex((s) => s.name === name);
+
+const shore_row = Array.from({ length: 24 }, (_, x) => [x, 7]);   // a bank: the row below the cup's, water above and below it
+
+function reed_scene(land) {   // land: the grid tiles [x, y] that are not water
+  const { world, set, sc, place } = scene_make(LEVEL_CLEAR);
+  const cup_x = 5, cup_y = 6;
+  place_hand_piece(place, 0, FEAT_CUP, 0, cup_x, cup_y);
+  place.tiles.fill(T_WATER);
+  for (const [x, y] of land) place.tiles[y * place.width + x] = 0;
+  const feet = (APRON + cup_y + 1) * TILE + 20;   // a reed standing just below the cup's row, its picture reaching up over the cup
+  place.prop_n = 1;
+  place.prop_kind = Uint8Array.of(sprite_named('reed-shore-1'));
+  place.prop_x = Int16Array.of((APRON + cup_x) * TILE + 24);
+  place.prop_y = Int16Array.of(feet);
+  place.prop_sort = Int16Array.of(feet + 3 + PROP_SORT_BIAS);
+  world_fill(world, place, set);
+  sc.lv = level_make(place, set.blocked);
+  return { world, set, sc, cup_x };
+}
+
+test('a reed that would cover a cup is moved along its row by the fewest pixels, onto the same ground, and then covers nothing', () => {
+  const { world, set, sc } = reed_scene(shore_row);
+  const was = world.prop_x[0];
+  reeds_open(world, set, sc.lv, sc.game);
+  assert.equal(world.prop_n, 1);
+  assert.ok(world.prop_x[0] !== was && Math.abs(world.prop_x[0] - was) <= TILE, 'moved at most one tile');
+  const moved = world.prop_x[0];
+  reeds_open(world, set, sc.lv, sc.game);
+  assert.equal(world.prop_x[0], moved, 'nothing left to clear');
+});
+
+test('a reed that cannot be moved onto the same ground without covering a cup is not drawn', () => {
+  const { world, set, sc } = reed_scene([[5, 7]]);
+  reeds_open(world, set, sc.lv, sc.game);
+  assert.equal(world.prop_n, 0);
+});
+
+test('an animal or the pawn whose head a reed would cover is drawn after the reed', () => {
+  const { world, set, sc } = reed_scene(shore_row);
+  const feet = world.prop_y[0];
+  reeds_open(world, set, sc.lv, sc.game);
+  const at = { x: world.prop_x[0] - 16, y: feet - 40 };   // his picture's corner: the reed's picture reaches up over his head
+  const sort = world.prop_sort[0] - 20;
+  assert.equal(head_sort(world, set, at.x, at.y, sort), world.prop_sort[0] + 1, 'drawn after the reed');
+  assert.equal(head_sort(world, set, at.x, feet + 200, sort), sort, 'far below the reed: unchanged');
+  assert.equal(head_sort(world, set, at.x, at.y, world.prop_sort[0] + 5), world.prop_sort[0] + 5, 'a reed behind her: unchanged');
+});
+
+test('a thing that comes to lie where a reed touches is drawn after the reed; a print under his picture is not lifted', () => {
+  const { world, set, sc, cup_x } = reed_scene(shore_row);
+  reeds_open(world, set, sc.lv, sc.game);
+  const tx = Math.floor(world.prop_x[0] / TILE) - APRON, ty = 6;   // the tile above the reed's feet: its picture reaches up over it
+  const tuft = ty * TILE + 10;
+  assert.equal(reed_sort_over(world, set, tx, ty, tuft), world.prop_sort[0] + 1, 'a tuft shed there is drawn after the reed');
+  assert.equal(reed_sort_over(world, set, cup_x + 12, ty, tuft), tuft, 'far from every reed: unchanged');
+  const left = (tx + APRON) * TILE + 8, top = (ty + APRON) * TILE + 16;   // his picture, standing on that tile
+  assert.equal(picture_on(left, top, tx, ty), 1, 'the print on his tile is under him');
+  assert.equal(picture_on(left, top, tx + 1, ty), 0, 'the next tile is not');
+  assert.equal(picture_on(left + 24, top, tx + 1, ty), 1, 'half a step on, his picture lies over both');
 });

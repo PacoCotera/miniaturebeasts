@@ -22,7 +22,7 @@ import { enterPlace, placeAt, restShift, herPoint } from "../land-stand.mjs";
 import { MasterPending } from "../../../ui/assets.mjs";
 const podsOf = (host) => host.ui.pods;
 const zoneOf = (host) => host.specs.pods.regions.page.land;
-// Who is asleep now by the Station time (views/yourland-props.mjs asleepIds): { <id>: true }; nobody while there is no clock.
+// Who is asleep now by the Station time (views/land-sleep.mjs asleepIds): { <id>: true }; nobody while there is no clock.
 const asleepNow = (host) => (host.time ? asleepIds(host.st, host.settings, host.time(), host.specs.vivarium?.rules?.rest) : {});
 export const mibisHere = (host) => landMibis(host.st, zoneOf(host), asleepNow(host));   // every mibi on the land, patch by patch
 const patchOf = (host, follow) => follow.patch ?? landPatchOf(landSeed(host.st));
@@ -94,7 +94,8 @@ function arrive(host, follow, from = null, depth = 0.5) {
 // follow.waiting holds the throw: followTick passes it to the loop, which fetches the file, and settles again each frame until it is in.
 function settle(host, follow) {
   follow.others = []; follow.waiting = null;
-  try { settleOthers(host.st, patchOf(host, follow), zoneOf(host), follow, ratioOf(host.st, host.settings)); }
+  const who = { ratios: ratioOf(host.st, host.settings), asleep: asleepNow(host) };
+  try { settleOthers(host.st, patchOf(host, follow), zoneOf(host), follow, who); }
   catch (pending) { if (!(pending instanceof MasterPending)) throw pending; follow.waiting = pending; }
 }
 

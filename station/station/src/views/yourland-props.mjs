@@ -209,10 +209,10 @@ export const groundAt = (patch, x, y) => patch.classes[Math.round(y)]?.[Math.rou
 
 // Who stands in her place and where: she at her point (hers moves; her rest spot is eased free of the others), the others where they
 // settled when the place opened (`follow.others`, settleOthers), so she passes them and they do not move. `first` is her.
-export function closeOf(st, patchId, zone, follow, ratio) {
-  const patch = landPatch(patchId, st), all = mibisOf(st, patchId, zone), mine = all.find((one) => one.id === follow.id), out = [];
+export function closeOf(st, patchId, zone, follow, asleep = {}) {
+  const patch = landPatch(patchId, st), all = mibisOf(st, patchId, zone, asleep), mine = all.find((one) => one.id === follow.id), out = [];
   if (mine) {
-    const hers = herPoint(zone, follow, ratio ?? follow.ratio);
+    const hers = herPoint(zone, follow, follow.ratio);
     out.push({ ...mine, x: hers.x, y: hers.y, depth: hers.depth, w: hers.w, h: hers.h, mine: true, ground: follow.cls });
   }
   for (const spot of follow.others ?? []) {
@@ -228,10 +228,10 @@ export const ratioOf = (st, settings) => (id) => { const [, , across, down] = bo
 
 // The place just opened at `follow` (enterPlace): she keeps her entry point, the others (same ground, near her, nearest first, at most
 // `others`) settle round her, none within the gap of another. follow.others and follow.ratio are kept for as long as the place stays.
-export function settleOthers(st, patchId, zone, follow, ratios) {
+export function settleOthers(st, patchId, zone, follow, { ratios, asleep = {} }) {
   const tag = zone.close, near = [];
   follow.ratio = ratios(follow.id);   // hers first: if an other's picture is not loaded (MasterPending) the throw leaves her placed
-  for (const one of mibisOf(st, patchId, zone)) {
+  for (const one of mibisOf(st, patchId, zone, asleep)) {   // a sleeper on the tile the whole view lays her on
     if (one.id === follow.id || one.where !== follow.cls) continue;
     const [tx, ty] = one.tile.split(",").map(Number), far = Math.hypot(tx - follow.x, ty - follow.y);
     if (far <= tag.near) near.push({ id: one.id, tx, ty, far, ratio: ratios(one.id) });
@@ -343,7 +343,7 @@ function closeBars(view, model, spec, mibis, diary) {
 function closeView(view, model, spec, req) {
   const { st, ui } = model, zone = spec.regions.page.land, Sg = spec.strings.nursery.land, texts = [], follow = ui.follow;
   const id = follow.patch ?? landPatchOf(landSeed(st)), cam = camOf(ui);
-  const closed = closeOf(st, id, zone, follow), tag = zone.close, [width, height] = zone.rect.slice(2);
+  const closed = closeOf(st, id, zone, follow, asleepOf(model)), tag = zone.close, [width, height] = zone.rect.slice(2);
   const mibis = withSleep(model, closed.mibis).map((one) => carried(one, cam)), first = mibis.find((one) => one.mine);
   const figures = mibis.map((one) => closeFigure(model, req, tag, follow, one));
   const marks = ui.bare ? { ring: null, label: null } : closeMarks(mibis, first, zone, texts);   // no ring or name at rest
@@ -438,8 +438,8 @@ export function landView(view, model, spec, req) {
 // is home, in place, with its mibis on it, framed. ✓ is "Join here", ← is "Not yet", the pad's left and right ring another place
 // (intents/land.mjs). Figures stay the Companion's frames at 1x; only the paintings are drawn smaller. offerFigures: the mibis of one
 // patch at its place, with their feet scaled to the paintings.
-function offerFigures(st, place, zone) {
-  return mibisOf(st, place.id, zone).map((one) => {
+function offerFigures(st, place, zone, asleep) {
+  return mibisOf(st, place.id, zone, asleep).map((one) => {
     const [across, down] = [one.x - zone.at[0], one.y - zone.at[1]].map((px) => Math.round(px * zone.offer.scale));
     return { id: one.id, frame: one.frame, flip: one.flip, x: place.x + across, y: place.y + down,
       within: [place.x, place.y, place.x + zone.offer.across, place.y + zone.offer.down] };
@@ -475,7 +475,7 @@ function offerView(view, model, spec, req) {
   const lay = offerLayout([...patchesOf(st).map((one) => one.cell), ...free.map((one) => one.cell)], zone);
   const scaled = { ...zone, offer: { ...tag, scale: lay.scale, across: lay.across, down: lay.down } };
   const places = patchesOf(after).map((one) => { const [left, top] = lay.at(one.cell); return { id: one.id, x: left, y: top }; });
-  const figures = places.flatMap((place) => offerFigures(after, place, scaled));
+  const figures = places.flatMap((place) => offerFigures(after, place, scaled, asleepOf(model, after)));
   const marks = offerMarks(after, zone, places, lay.scale);   // the landmarks picked, drawn back with their patches
   const rectOf = (cell) => [...lay.at(cell), lay.across, lay.down];
   const outlines = free.flatMap((one, index) => (index === at ? [] : [rectOf(one.cell)]));

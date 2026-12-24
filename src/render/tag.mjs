@@ -15,7 +15,7 @@ import { strike_warned_tile, strike_stray_tile } from '../state/strike.mjs';
 import { wild_pose } from './fx.mjs';
 import { bubble_shown } from './wild-marks.mjs';
 import { rect } from './blit.mjs';
-import { creature_seen, find_seen, put_seen } from './world.mjs';
+import { creature_seen, find_seen, put_seen } from './veil.mjs';
 
 const POINTER_W = 2;
 const GAP = 2;                                              // the faced label beside or above her: this far from her picture

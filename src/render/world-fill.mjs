@@ -14,8 +14,9 @@ function pixel_inside(place, x, y) {
 export function world_new() {
   return {
     place: null, pic_w: 0, pic_h: 0, dark: null,
-    prop_n: 0, prop_kind: new Int32Array(PROP_MAX), prop_x: new Int32Array(PROP_MAX), prop_y: new Int32Array(PROP_MAX),
+    prop_n: 0, prop_kind: new Int16Array(PROP_MAX), prop_x: new Int32Array(PROP_MAX), prop_y: new Int32Array(PROP_MAX),
     prop_sort: new Int32Array(PROP_MAX), prop_order: new Int32Array(PROP_MAX),
+    reed_fam: -1,   // the family of the reeds once the place is opened (render/reeds-clear.mjs), else none
     crown_n: 0, crown_kind: new Int32Array(CROWN_MAX), crown_x: new Int32Array(CROWN_MAX), crown_y: new Int32Array(CROWN_MAX),
   };
 }
@@ -65,6 +66,7 @@ export function world_fill(world, place, set) {
   world.pic_w = (place.width + 2 * place.apron) * TILE;
   world.pic_h = (place.height + 2 * place.apron) * TILE;
   world.dark = set.dark;
+  world.reed_fam = -1;
   props_fill(world, place, set);
   crowns_fill(world, place, set);
 }

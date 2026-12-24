@@ -5,7 +5,7 @@
 // The dither of an eighth is a table read from the light's pack (baked/pack/light.pack; render/veil-cover.mjs makes it for the baker).
 import { VIEW_W, VIEW_H, APRON, EDGE_M, BAYER4, COLOUR_NIGHT, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { EIGHTH, COVER_BYTES, NB_X, NB_Y } from './veil-cover.mjs';
-import { storm_wobble, band_hit, fog_hit } from './weather.mjs';
+import { storm_wobble, band_hit, fog_hit, wl_sees } from './weather.mjs';
 
 export const VEIL_OK = 0;
 export const VEIL_ERR_COVER = 1;   // the cover table is not the size the baker writes
@@ -290,4 +290,38 @@ export function veil_hidden(mask, cx, cy) {
   const y = cy + TILE_OFF;   // (for a place next door, cx and cy are in the place's own picture tiles, the neighbour's offset added)
   if (x < 0 || y < 0 || x >= mask.width || y >= mask.height) return 1;
   return mask.far[y * mask.width + x];
+}
+
+// ---------- what is in sight: the veil, the lamp at night and the weather's reach (asked by the world's picture and the tags) ----------
+// What the explorer sees of a tile (picture tile coordinates): not under the veil and, at night, within the lamp (sight_d2).
+export function tile_seen(sc, tx, ty) {
+  if (veil_hidden(sc.veil, tx, ty)) return 0;
+  return lamp_sees(sc, tx, ty);
+}
+
+// The lamp alone, without the veil: by day every tile, at night the sight's tiles round the pawn (state/night.mjs sight_d2).
+function lamp_sees(sc, tx, ty) {
+  if (sc.light.lamp === 0) return 1;
+  const dx = tx - (sc.game.x + APRON);
+  const dy = ty - (sc.game.y + APRON);
+  return dx * dx + dy * dy <= sc.wl.d2 ? 1 : 0;
+}
+
+// What stands on a tile to act on (a find, a Loika, a pod, fruit) is drawn only within the sight, the fog's four tiles too (the
+// veil and the lamp as tile_seen).
+export function find_seen(sc, tx, ty) {
+  return tile_seen(sc, tx, ty) === 1 && wl_sees(sc.wl, tx, ty) === 1 ? 1 : 0;
+}
+
+// Fruit he put down is drawn under the veil too, as far as the lamp and the fog's sight reach (the reference's `f.put && inS`).
+export function put_seen(sc, tx, ty) {
+  return lamp_sees(sc, tx, ty) === 1 && wl_sees(sc.wl, tx, ty) === 1 ? 1 : 0;
+}
+
+// A wild creature is in the picture when the lamp reaches it (by day always: it shows under the veil too, as the page draws it).
+export function creature_seen(sc, x, y) {
+  if (sc.wl.d2 === 0) return 1;
+  const dx = x - sc.game.x;
+  const dy = y - sc.game.y;
+  return dx * dx + dy * dy <= sc.wl.d2 ? 1 : 0;
 }

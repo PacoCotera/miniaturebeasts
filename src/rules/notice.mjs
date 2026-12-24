@@ -27,8 +27,6 @@ import { habit_lose, dew_act, sun_tick, sun_due, SUN_NOT, gaze_tick } from './ha
 import { flight_start, flight_act, face_him, unhurried } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';
-import { dig_act } from './dig.mjs';
-import { ST_DIG } from '../data/dug.mjs';
 import { moment_nap_act, moment_nap_struck, moment_nap_woken, moment_napping } from './moment.mjs';
 import { shelter_raining, shelter_weather, shelter_act } from './shelter.mjs';
 
@@ -222,13 +220,12 @@ function act_approach(game, level, i) {
   if (timer_out(game, i) === 1) game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
 }
 
-// The states of a creature at a meal or a dig: it goes for fruit, eats it or digs.
-const at_meal = (state) => (state === ST_SEEK || state === ST_EAT || state === ST_DIG ? 1 : 0);
+// The states of a creature at a meal: it goes for fruit or eats it.
+const at_meal = (state) => (state === ST_SEEK || state === ST_EAT ? 1 : 0);
 
 function act_meal(game, level, i, state, world) {
   if (state === ST_SEEK) seek_act(game, level, i, world);
-  else if (state === ST_EAT) seek_eat_act(game, level, i);
-  else dig_act(game, level, i);
+  else seek_eat_act(game, level, i);
 }
 
 // It acts on its state. Returns 1 when the state took the action, 0 for an idle creature (and for the states other rules have).

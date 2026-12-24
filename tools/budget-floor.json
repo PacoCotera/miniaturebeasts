@@ -1,5 +1,5 @@
 {
- "total": 2718227,
+ "total": 2715483,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the creatures' walking-distance fields, 40 at most": 53760,
   "the game record, without its places": 37402
  },
- "internal": 173226,
+ "internal": 170482,
  "raises": [
   {
    "before": 2496710,
@@ -640,11 +640,11 @@
    "commit": "79300dcb0"
   },
   {
-   "before": 2718206,
-   "after": 2718227,
+   "before": 2715462,
+   "after": 2715483,
    "rows": [
-    "the total: 2718206 -> 2718227",
-    "the internal rows: 173205 -> 173226"
+    "the total: 2715462 -> 2715483",
+    "the internal rows: 170461 -> 170482"
    ],
    "why": "tuikis-pool-1: the pool's 21 bytes (four pools at most: a count, four centres, four steps); the brief allows 200 internal and 2 KB in all",
    "commit": "c1da108bb"

@@ -41,6 +41,7 @@ import { gaze_to_come } from './night.mjs';
 import { ease_in_fog } from './ease.mjs';
 import { stand_loika_out } from './stand.mjs';
 import { sites_rupar_sun_own } from './sites-rupar.mjs';
+import { bank_open } from './dig.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { seen_line_lift } from './seen.mjs';
@@ -207,6 +208,7 @@ function habit_turn(game, lv, i, beat) {
   const pl = game_here(game);
   // the last beat of her dew: she is up and gone
   if (pl.cr_sp[i] === SP_PEPLOS && pl.cr_hab[i] === HAB_DEW && beat === BEATS - 1) flutter_off(game, lv, i);
+  bank_open(game, lv, i, beat);   // her third dig opens the way (rules/dig.mjs)
   // an Untuva's beats move her (rules/creatures.mjs); a Tuikis and a Rupar stay, a Peplos's turn nothing else
   if (habit_kind(pl.cr_sp[i]) === 1) return;
   if (pl.cr_hab[i] === HAB_SLEEP && beat === SLEEP_TURN_BEAT) game_cr_face(game, i, -pl.cr_face[i]);

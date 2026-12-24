@@ -29,6 +29,13 @@ export function partner_stands(game, x, y) {
   return place.pt_stay === PARTNER_STAY && place.pt_x === x && place.pt_y === y ? 1 : 0;
 }
 
+// Is she on tile (x, y), at his heel or waiting? A wild creature does not step onto it.
+export function partner_on(game, x, y) {
+  if (game.partner < 0 || game.phase !== PHASE_PLACE) return 0;
+  const place = game_here(game);
+  return place.pt_x === x && place.pt_y === y ? 1 : 0;
+}
+
 // He comes into a place at (x, y): she is with him, at his heel.
 export function partner_arrive(game, x, y) {
   if (game.partner >= 0) game_partner_put(game, x, y);
