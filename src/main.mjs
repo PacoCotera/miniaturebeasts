@@ -229,7 +229,7 @@ function press_run(action) {
   fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());
   // a rest at camp ended in this press: if the clock crossed into dusk or night, or the night passed, its painting (a walk or a wait
   // raises none; the day's line says it)
-  const rested = play.game.rest.ends !== rests;
+  const rested = play.game.rest.ends !== rests && end_can_send(play.game) === 1;   // at camp only: a wait away from it raises none
   if (rested) card_note(play.game, play.game.rest.from, days);
   game_changed();
 }
