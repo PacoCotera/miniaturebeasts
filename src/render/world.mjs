@@ -168,7 +168,7 @@ function creature_draw(port, art, sc, i) {
   const ember = ember_pick(art, sc, i, picture);   // a glowing Tuikis's tail ember, over her
   port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, picture, creature_lut(art, sc.light, kind));
   ember_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, ember);
-  if (pose.dig >= 0) port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, soil_of(art, pose), creature_lut(art, sc.light, kind));
+  if (pose.dig > 0) port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, soil_of(art, pose), creature_lut(art, sc.light, kind));
   lean.top = by; wickle_clump_draw(port, sc, pose, lean);   // over a Wickle who keeps still in tall grass
   sc.rest = pose.rest; sc.sunk = lean.sink * lean.y;   // her dash is over: no speed lines; the pips hang from her tile's foot, not sunk
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX + lean.x, pose.y + PAWN_DY + lean.y);
