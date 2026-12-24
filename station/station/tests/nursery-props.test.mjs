@@ -15,7 +15,7 @@ import { createFocus } from "../../ui/focus.mjs";
 S.useNameList("en-short-1");
 
 const here = path.dirname(fileURLToPath(import.meta.url)), ui = (f) => JSON.parse(readFileSync(path.resolve(here, "../../ui/specs/station", f), "utf8"));
-import { newTag } from "../src/views/nursery-props.mjs";
+import { newTag, rowGeometry } from "../src/views/nursery-props.mjs";
 const spec = ui("pods.json"), frame = ui("frame.json"), Z = spec.regions.page.nursery, Sg = spec.strings.nursery;
 setFrames(readdirSync(path.resolve(here, "../../species/frames")).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.resolve(here, "../../species/frames", f), "utf8"))).filter((f) => !f.species.draft));
 const settings = { ...S.DEFAULT_SETTINGS }, T0 = Date.UTC(2026, 10, 22, 12), MIN = 60000;
@@ -73,6 +73,15 @@ test("a gold tag marks the rows that bring something new, and those rows come fi
   const t = texts(props(st, base())); 
   for (const row of rows.filter((r) => r.isNew)) assert.ok(t.includes(newTag(Sg, Z.shelf, row).text), "the tag of " + row.key);   // the tag names the look when the name fits (picture 9a)
   assert.ok(rows[0].isNew || rows.every((r) => !r.isNew));
+});
+
+test("a row's new-look pill never covers its pods: only the pods left of the pill are drawn, one at least", () => {
+  const { st } = home([podOf(0, "pond", 1), podOf(1, "meadow", 2)]), row = N.shelfRows(st)[0];
+  const req = (r) => r.id, geo = (r) => rowGeometry(req, spec, Z, { ...r, count: 3 }, 0, 0, { z: "caps", i: 0 }, { st }, undefined);
+  const plain = geo({ ...row, isNew: false }), pilled = geo({ ...row, isNew: true });
+  assert.equal(plain.pods.length, 3, "no pill: three pods as before"); assert.equal(plain.tag, null);
+  assert.ok(pilled.pods.length >= 1 && pilled.pods.length < 3, "pill: fewer pods, " + pilled.pods.length);
+  for (const pod of pilled.pods) assert.ok(pod.x + pod.w <= pilled.tag[0], "pod " + pod.x + " clears the pill at " + pilled.tag[0]);
 });
 
 test("the way back is named on every page: where she is and how she came", () => {

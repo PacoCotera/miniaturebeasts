@@ -1,6 +1,6 @@
 {
  "src": {
-  "long_lines": 70,
+  "long_lines": 74,
   "params_over_5": 213,
   "comment_stale_names": 26,
   "comment_wrap_stumps": 0,
@@ -149,7 +149,7 @@
   }
  },
  "station": {
-  "long_lines": 10203,
+  "long_lines": 10199,
   "params_over_5": 191,
   "comment_stale_names": 6,
   "comment_wrap_stumps": 24,
