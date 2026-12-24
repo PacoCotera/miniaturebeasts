@@ -233,7 +233,8 @@ function mark_middle(row, left, top, out) {
   const scale = scene.win.scale;
   out.x = left + spot.x * scale + (scale >> 1);
   out.y = top + spot.y * scale + (scale >> 1);
-  if (plate_row(row)) out.y -= scale;   // a landmark's plate stands on the tile above it
+  // a landmark's plate rests on the top of the tile above its tile: clear of the tile, and of him where he stands on it
+  if (plate_row(row)) out.y = top + (spot.y - 1) * scale - (scene.art.heights[row.small] >> 1);
 }
 
 const middle = { x: 0, y: 0 };

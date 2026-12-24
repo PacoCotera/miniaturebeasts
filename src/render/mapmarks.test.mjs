@@ -344,10 +344,11 @@ test('in look around a landmark\'s mark is its small piece on the tile above its
     return view;
   };
   const middle_x = 100 + LM_TILE[0] * 12 + 6;
-  const middle_y = 100 + LM_TILE[1] * 12 + 6;
+  const top_y = 100 + LM_TILE[1] * 12;   // the top of the landmark's tile
   const plate = draw({ plate: 1 });
-  assert.equal(plate[(middle_y - 12) * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_20), 'the small piece, a tile above');
-  assert.notEqual(plate[(middle_y + 12) * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_40), 'the large piece is not drawn');
+  assert.equal(plate[(top_y - 12 - 1) * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_20), 'the small piece rests on the tile above');
+  assert.notEqual(plate[top_y * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_20), 'and does not lie on the landmark\'s tile');
+  assert.notEqual(plate[(top_y + 18) * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_40), 'the large piece is not drawn');
   const map = draw({});
-  assert.equal(map[(middle_y + 12) * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_40), 'the map draws the large piece on the tile');
+  assert.equal(map[(top_y + 6) * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_40), 'the map draws the large piece on the tile');
 });
