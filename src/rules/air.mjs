@@ -104,8 +104,8 @@ export function air_tick(game, level, i, world, by_day) {
 // beat takes her to the foot: rules/drop.mjs), lands and walks on. It gives no bond and no pod. If the foot is taken when she should hop
 // she waits at the lip (her tell lengthens by one each action), and after HOP_WAITS actions she walks on, the habit over. A drop a Rupar
 // has dug through, or one whose lip she no longer stands on, she walks on from too. Rain over her column loses it, and a fright
-// (rules/notice.mjs habit_startled) takes her down the drop at once (rules/flight.mjs). Her day's record (night.sleep) holds HOP_DAY_BIT
-// from when it begins.
+// (rules/notice.mjs habit_startled) takes her down the drop at once (rules/flight.mjs). Her day's record (night.sleep) holds
+// HOP_DAY_BIT from when her hop begins, so it is once a day.
 const hop_rain = (game) => Number(weather_rain(game.weather, game.cell % MAP_W));
 
 // Is her hop due: `ready` (by day, and she is idle), dry and not wet, named, on the lip of a drop at her edge, her hop not begun today,
