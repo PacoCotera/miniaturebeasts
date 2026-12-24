@@ -10,9 +10,14 @@ import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { TILE, APRON, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { port_of } from './blit.mjs';
 import { wl_new } from './weather.mjs';
-import { pieces_new, piece_shown, piece_takeable, piece_draw, mark_draw, paw_draw, tuft_draw, wickle_clump_draw } from './pieces.mjs';
+import { pieces_new, piece_seen, piece_shown, piece_takeable, piece_draw, mark_draw, paw_draw, tuft_draw, wickle_clump_draw } from './pieces.mjs';
 import { WICKLE_GRASS_DROP } from './foot-walk.mjs';
 import { veil_new, veil_cover_load } from './veil.mjs';
+import { game_cr_clear, game_cr_add } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
+import { ST_EAT, ST_IDLE } from '../data/creatures.mjs';
+import { SP_WICKLE } from '../data/species.mjs';
+import { game_cr_state } from '../state/creature-turn.mjs';
 import { cover_table } from './veil-cover.mjs';
 import { WICKLE_CLUMP_W, WICKLE_CLUMP_H, WICKLE_CLUMP_SLEEP_DY } from '../data/look.mjs';
 import { dice_start, dice_int, dice_str, dice_end } from '../data/dice-hash.mjs';
@@ -188,4 +193,24 @@ test('her grass clump is drawn whole over a Wickle who stands still in grass, 3 
   const asleep = drawn({ asleep: 1 });
   assert.deepEqual(asleep.slice(WICKLE_CLUMP_SLEEP_DY * VIEW_W), still.slice(0, (VIEW_H - WICKLE_CLUMP_SLEEP_DY) * VIEW_W), 'asleep it is the same picture lower');
   assert.equal(count(drawn({}, -1)), count(still), 'mirrored with her');
+});
+
+test('a full cup under the veil is drawn while a drinker drinks on the tile east or west of it, and not otherwise', () => {
+  const sc = scene();   // the cup at (3, 2); the veil's mask is empty (no width), so every tile is under it
+  sc.veil = veil_new();
+  piece_set_full(sc.p, 1, 1);
+  game_cr_clear(sc.game);
+  const i = game_cr_add(sc.game, cr_spec({ id: 0, x: 4, y: 2, sp: SP_WICKLE, st: ST_IDLE }));
+  assert.equal(piece_seen(sc, 1), 0, 'nobody drinks: hidden until a Call');
+  game_cr_state(sc.game, i, ST_EAT, 2);
+  assert.equal(piece_seen(sc, 1), 1, 'she drinks on the tile east of it');
+  assert.equal(piece_seen(sc, 0), 0, 'a stone beside her is not drawn');
+  sc.game.place[0].cr_y[i] = 3;
+  assert.equal(piece_seen(sc, 1), 0, 'a drinker on another row does not show it');
+  sc.game.place[0].cr_y[i] = 2;
+  piece_set_full(sc.p, 1, 0);
+  assert.equal(piece_seen(sc, 1), 0, 'an empty cup stays hidden');
+  piece_set_full(sc.p, 1, 1);
+  game_cr_state(sc.game, i, ST_IDLE, 0);
+  assert.equal(piece_seen(sc, 1), 0, 'when she stops drinking the cup is hidden again');
 });
