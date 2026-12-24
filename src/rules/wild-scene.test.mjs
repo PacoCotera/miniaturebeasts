@@ -1,7 +1,10 @@
 // A made-up open place and the creatures in it, for the tests of what a wild creature does when he walks, calls or a strike lands: a file of
 // exports with no test in it (as store/place-hand.test.mjs). scene(w, h) is open ground of w x h tiles with him at the middle of the
 // left edge; wild(scene, fields) puts a creature on it; step_of(...) is what his action was, as rules/creatures.mjs reads it.
-import { game_new, game_set_pos, game_set_cell, game_here } from '../state/game.mjs';
+import { game_new, game_set_pos, game_set_cell, game_set_phase, game_here } from '../state/game.mjs';
+import { dock_mibi_add } from '../state/dock.mjs';
+import { game_set_partner } from '../state/partner.mjs';
+import { PHASE_PLACE } from '../data/expedition.mjs';
 import { game_cr_add } from '../state/creature.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import { sites_new } from '../state/sites.mjs';
@@ -40,4 +43,11 @@ export function wild(s, fields) {
 // reach or a wait.
 export function step_of(moved, gait, extra = {}) {
   return { moved, gait, px: 0, py: 0, turned: 0, strike: -1, reach: 0, waiting: 0, ...extra };
+}
+
+// A grown partner of kind `sp` at his heel in the scene (the record the rules ask: the first mibi of the dock, in a place).
+export function with_partner(s, sp) {
+  dock_mibi_add(s.g.dock, 1, sp, 0);
+  game_set_partner(s.g, 0);
+  game_set_phase(s.g, PHASE_PLACE);
 }

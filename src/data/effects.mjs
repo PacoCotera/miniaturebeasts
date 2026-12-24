@@ -148,7 +148,7 @@ export const FX_ENTRY_ICON = 1;
 // After the icons: the six bubbles (BUBBLE_*, in that order), the wet drop, the settle's pip lit and unlit.
 export const BUBBLE_NOTICE = 0;    // "!" over a creature that has noticed him
 export const BUBBLE_SETTLE = 1;    // the "..." of a creature settling
-export const BUBBLE_PARTNER = 2;   // "~", the partner's cue (no rule sets it yet: its picture is placed, not drawn)
+export const BUBBLE_PARTNER = 2;   // "~", the partner's cue: over each wild one her calm reaches (render/wild-marks.mjs)
 export const BUBBLE_FRUIT = 3;     // a creature that takes the fruit he carries, or goes for it
 export const BUBBLE_CURIOUS = 4;   // the two paws walking toward him over a curious creature
 export const BUBBLE_SLEEP = 5;     // the one "z" over a creature asleep in the open

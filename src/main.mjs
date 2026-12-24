@@ -18,6 +18,7 @@ import { end_can_send } from './state/hold.mjs';
 import { restore_write } from './state/restore.mjs';
 import { conditions_fill } from './rules/conditions.mjs';
 import { dock_frozen } from './rules/dock.mjs';
+import { calm_told } from './rules/ease.mjs';
 import { peek_new, peek_fill } from './rules/peek.mjs';
 import { resume_open } from './rules/resume.mjs';
 import { seen_far_fill } from './rules/seen.mjs';
@@ -263,12 +264,18 @@ function arrow_step(key, mode) {
   if (boot_active() === 1) { on_key(key); return 0; }   // a screen of main-boot.mjs is up: the arrow is a press it refuses
   if (!play.ready || play.peeking || fx_keys_wait(play.game, platform_now()) === 1) return 0;  
   const watch = screen_hold(play) === HOLD_PEEK ? 1 : 0;
-  const start = { cell: play.game.cell, x: play.game.x, y: play.game.y };
+  const start = { cell: play.game.cell, x: play.game.x, y: play.game.y, told: calm_told(play.game) };
   if (watch === 1) scene.walk = mode;
   game_set_gait(play.game, mode);   // a tapped arrow creeps, a held arrow's repeat walks: the louder step (rules/ease.mjs)
   on_key(key);
-  if (card_is_up() === 1 || fx_keys_wait(play.game, platform_now()) === 1) return 0;   // a card came up or keys wait: it stops
+  if (step_stops(start) === 1) return 0;
   return watch === 0 ? 1 : walk_after(key, start);
+}
+
+// A step ends a held walk when a card came up, keys wait, or the partner's calm was told for the first time (he reads it).
+function step_stops(start) {
+  if (card_is_up() === 1 || fx_keys_wait(play.game, platform_now()) === 1) return 1;
+  return calm_told(play.game) !== start.told ? 1 : 0;
 }
 
 // A held walk after its step goes on while the step moved her; a step that did not is refused, and the held arrow arms the edge peek.
