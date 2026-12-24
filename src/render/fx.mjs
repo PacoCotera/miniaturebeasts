@@ -17,7 +17,7 @@ import {
 } from './wild-motion.mjs';
 import { wild_beats, wild_jiggle } from './wild-beat.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST, EV_PUSHED } from '../data/codes.mjs';
-import { MAT_COUNT, UNDER_NONE } from '../data/hold.mjs';
+import { MAT_COUNT } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { PSTRIKE_MS } from '../data/weather.mjs';
@@ -28,7 +28,7 @@ import { foot_at, slide_ms, slide_step, walk_from, dropping } from './foot-walk.
 import { DIR_DX, DIR_DY, TILE, APRON, EDGE_M, PLACE_MAX_W, PLACE_MAX_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
 import { pawn_slide_new } from './pawnslide.mjs';
-import { slab_slide_new, slab_slide_start, slab_sliding } from './slabslide.mjs';
+import { slab_slide_new, slab_pushed, slab_sliding } from './slabslide.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 import { way_pull } from './dig.mjs';
 
@@ -78,7 +78,7 @@ export function fx_new() {
 // ---------- what an event makes ----------
 const pos = { x: 0, y: 0, ok: 0 };
 
-// Where an event's effect stands, in place tiles: pos.ok is 0 when the thing is not found; a slab's (`moves` 1) is where it stands now.
+// Where an event's effect stands, in place tiles: pos.ok is 0 when the thing is not found.
 function pos_of(at, game, lv, first, second) {
   pos.ok = 1;
   if (at === AT_PAWN) { pos.x = game.x; pos.y = game.y; return; }
@@ -163,15 +163,6 @@ function motion_fx(fx, game, flags, clock) {
   if (flags & FXF_FLASH) fx.flash_at = clock.now;
 }
 
-// A slab pushed, standing now where it slid to: it slides from the tile it left; its star shows on that tile, and only when something lay
-// under it (0 when not). `pos` moves to the tile it left.
-function slab_pushed(fx, game, slot, under, clock) {
-  if (clock.motion === 1) slab_slide_start(fx.glide, slot, pos, game.facing, clock.now);
-  pos.x -= DIR_DX[game.facing];
-  pos.y -= DIR_DY[game.facing];
-  return under === UNDER_NONE ? 0 : 1;
-}
-
 // One event's row (event `event` of the press).
 function event_fx(fx, game, lv, event, clock) {
   const kind = game.ev_kind[event];
@@ -181,7 +172,7 @@ function event_fx(fx, game, lv, event, clock) {
   const second = game.ev_b[event];
   pos_of(EVENT_AT[kind], game, lv, first, second);
   if (pos.ok === 0) return;
-  if (kind === EV_PUSHED && slab_pushed(fx, game, first, second, clock) === 0) return;
+  if (kind === EV_PUSHED && slab_pushed(fx.glide, game, event, pos, clock) === 0) return;
   if (clock.motion === 1) motion_fx(fx, game, flags, clock);
   if (flags & FXF_RING_HEARD) fx.ring_heard_at = clock.now;
   if (flags & FXF_GLINT) glint_add(fx, pos.x, pos.y, clock.now);
