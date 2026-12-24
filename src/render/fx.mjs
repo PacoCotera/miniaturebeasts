@@ -90,10 +90,10 @@ function pos_of(at, game, lv, first, second) {
   else pos.ok = 0;
 }
 
-// The bush or slab (`moves` 1) at place `piece` of the level's pieces: a slab's is the tile it has just left, one back the way he faces.
+// The bush or slab (`moves` 1) at `piece`; a slab's is the tile it just left.
 function pos_of_piece(game, lv, piece, moves) {
-  if (piece < 0 || piece >= lv.feat_n) { pos.ok = 0; return; }
   const slab = game_here(game).slab;
+  if (piece < 0 || piece >= lv.feat_n) { pos.ok = 0; return; }
   pos.x = moves === 1 ? slab_x_now(slab, piece, lv.feat_x[piece]) - DIR_DX[game.facing] : lv.feat_x[piece];
   pos.y = moves === 1 ? slab_y_now(slab, piece, lv.feat_y[piece]) - DIR_DY[game.facing] : lv.feat_y[piece];
 }

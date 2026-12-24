@@ -119,7 +119,7 @@ const AT_NONE = 0;
 export const AT_PAWN = 1;           // his tile
 export const AT_FRONT = 2;          // the tile he faces
 export const AT_BUSH = 3;           // the bush of the place's list the event's b names
-export const AT_SLAB_LEFT = 4;      // the tile the slab of the place's list the event's a names has just left, when something lay under it (b)
+export const AT_SLAB_LEFT = 4;      // the tile the pushed slab (a) just left, when something lay under it (b)
 export const AT_LOIKA = 5;          // the wild Loika the event's a names
 export const AT_TILE = 6;           // the tile (a, b) of the event
 
@@ -207,7 +207,7 @@ export const EVENT_ROWS = [
   [EV_ENTERED, SND_NONE, 0, AT_NONE],         // a new place's picture
   [EV_CROSSED, SND_NONE, 0, AT_NONE],         // an edge crossed: the reference's slide is the camera's
   [EV_MAP_STEP, SND_NONE, 0, AT_NONE],        // the map's cursor
-  [EV_PUSHED, SND_SLAB, FXF_BURST | FXF_GLINT, AT_SLAB_LEFT],   // a slab pushed: the burst and glint of what lay under it, on the ground it left
+  [EV_PUSHED, SND_SLAB, FXF_BURST | FXF_GLINT, AT_SLAB_LEFT],   // a slab pushed: the find's burst and glint on the ground it left
   [EV_TOOK_POD, SND_POD, FXF_BURST | FXF_FLOAT, AT_FRONT], // a pod into the case: the burst and the pod's chip
   // what a pushed slab left: the +N over the tile and the counter it feeds (the reference's addMat; its slab sound was the push's)
   [EV_TOOK_LEFT, SND_NONE, FXF_FLOAT, AT_FRONT],
