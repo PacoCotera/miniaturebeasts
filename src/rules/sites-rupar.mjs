@@ -355,22 +355,22 @@ function pocket_seen(seen, count, tile) {
   return 0;
 }
 
-// Does tile `tile` of the grid walk (a tile off the grid's list: no)? A walk's step off an edge may read the tile of the next row; that
-// only ever leaves a pocket open, never shuts one.
-function pocket_walks(lv, tile) {
-  const wide = lv.grid.width;
-  return tile >= 0 && tile < wide * lv.grid.height ? stand_walks(lv, tile % wide, (tile / wide) | 0) : 0;
+// Does tile (x, y) walk (a tile off the grid: no)?
+function pocket_walks(lv, x, y) {
+  return x >= 0 && y >= 0 && x < lv.grid.width && y < lv.grid.height ? stand_walks(lv, x, y) : 0;
 }
 
 // Does the walk from tile `start`, with the rocks on tile `rocks`, end within POCKET_MAX tiles, itself too (it reached further before)?
 function pocket_closed(lv, start, rocks) {
+  const wide = lv.grid.width;
   const seen = lv.cw.scratch;   // the walk's tiles (the creatures' scratch field: nothing else holds it here)
   seen[0] = start;
   let count = 1;
   for (let next = 0; next < count && count <= POCKET_MAX; next++) {
     for (let side = 0; side < 4; side++) {
-      const tile = seen[next] + POCKET_DX[side] + POCKET_DY[side] * lv.grid.width;
-      if (tile !== rocks && pocket_walks(lv, tile) === 1 && pocket_seen(seen, count, tile) === 0) seen[count++] = tile;
+      const to_x = seen[next] % wide + POCKET_DX[side], to_y = ((seen[next] / wide) | 0) + POCKET_DY[side];
+      const tile = to_y * wide + to_x;
+      if (tile !== rocks && pocket_walks(lv, to_x, to_y) === 1 && pocket_seen(seen, count, tile) === 0) seen[count++] = tile;
     }
   }
   return Number(count <= POCKET_MAX);
@@ -379,8 +379,8 @@ function pocket_closed(lv, start, rocks) {
 // Do rocks on tile `rocks` leave a walkable tile beside them in a pocket?
 function gap_pocket(lv, rocks) {
   for (let side = 0; side < 4; side++) {
-    const beside = rocks + POCKET_DX[side] + POCKET_DY[side] * lv.grid.width;
-    if (pocket_walks(lv, beside) === 1 && pocket_closed(lv, beside, rocks) === 1) return 1;
+    const to_x = rocks % lv.grid.width + POCKET_DX[side], to_y = ((rocks / lv.grid.width) | 0) + POCKET_DY[side];
+    if (pocket_walks(lv, to_x, to_y) === 1 && pocket_closed(lv, to_y * lv.grid.width + to_x, rocks) === 1) return 1;
   }
   return 0;
 }
