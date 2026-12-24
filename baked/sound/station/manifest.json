@@ -91,7 +91,7 @@
    "file": "cargo_latch.mp3",
    "room": "cargo",
    "role": "single",
-   "gain_db": -8,
+   "gain_db": 0,
    "gap_min_s": 240,
    "gap_max_s": 600,
    "sources": [
