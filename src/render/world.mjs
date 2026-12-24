@@ -21,7 +21,7 @@ import { holes_draw } from './holes.mjs';
 import { soil_of, way_pull } from './dig.mjs';
 import { ember_pick, ember_blit, ember_partner, creature_lut, light_is_night } from './ember.mjs';
 import { ground_draw } from './ground.mjs';
-import { world_ground_draw, clump_ink } from './world-ground.mjs';
+import { world_ground_draw, clump_ink, reed_on_edge } from './world-ground.mjs';
 import { wayups_draw } from './wayup.mjs';
 import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
@@ -355,23 +355,25 @@ function extra_flush(port, art, sc, limit) {
   }
 }
 
-// Whether a prop on tile (tx, ty) is drawn: a tree's trunk wherever the veil leaves its tile (the lamp cuts its pixels dark past it),
-// any other prop only on a tile in the lamp's sight.
-function prop_shown(sc, tree, tx, ty) {
-  return (tree ? veil_hidden(sc.veil, tx, ty) : !tile_seen(sc, tx, ty)) ? 0 : 1;
+// Whether a prop on tile (tx, ty) is drawn: a tree's trunk or a reed (`lamped`) wherever the veil leaves its tile (the lamp cuts its
+// pixels dark past it), any other prop only on a tile in the lamp's sight.
+function prop_shown(sc, lamped, tx, ty) {
+  return (lamped ? veil_hidden(sc.veil, tx, ty) : !tile_seen(sc, tx, ty)) ? 0 : 1;
 }
 
 // Prop k of the list, when its tile is in sight. A tree's trunk and its crown are one object, one light.
 function prop_draw(port, world, set, sc, k) {
   const tx = Math.floor(world.prop_x[k] / TILE);
   const ty = Math.floor(world.prop_y[k] / TILE);
-  const tree = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN;
-  // a tree's trunk is drawn where any of its pixels lie in the lamp's round, and goes dark past it as the ground does (blit's lamp)
-  if (!prop_shown(sc, tree, tx, ty)) return;
-  const base = tree ? sc.light.trunk : sc.light.prop;
-  const ink = clump_ink(sc, port, world.prop_kind[k], lit(sc, port, tx, ty, base));
-  if (tree) ink.lamp = sc.light;
-  set_sprite_blit(port, set, world.prop_kind[k], { x: world.prop_x[k], y: world.prop_y[k] }, ink);
+  const kind = world.prop_kind[k];
+  const tree = set.sprite_crown[kind] !== SPRITE_NO_CROWN;
+  const reed = world.reed_fam >= 0 && set.sprite_fam[kind] === world.reed_fam;
+  // a tree's trunk or a reed is drawn where any of its pixels lie in the lamp's round, and goes dark past it as the ground does (blit's lamp)
+  if (!prop_shown(sc, tree || reed, tx, ty)) return;
+  const at = { x: world.prop_x[k], y: world.prop_y[k] };
+  const ink = clump_ink(sc, port, kind, lit(sc, port, tx, ty, tree ? sc.light.trunk : sc.light.prop), reed && reed_on_edge(sc, set, kind, at));
+  if (tree || reed) ink.lamp = sc.light;
+  set_sprite_blit(port, set, kind, at, ink);
 }
 
 // The props, the bare bushes and the pawn in the order of their feet. Extra items (the pawn, each bare bush in sight) draw before a prop

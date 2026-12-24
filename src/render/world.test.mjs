@@ -4,7 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { world_draw, reeds_open } from './world.mjs';
-import { find_seen } from './veil.mjs';
+import { find_seen, veil_make, veil_pixel, veil_cover_load } from './veil.mjs';
+import { cover_table } from './veil-cover.mjs';
+import { ground_tint } from './world-ground.mjs';
 import { head_sort, reed_sort_over, picture_on } from './reeds-clear.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { world_new, world_fill } from './world-fill.mjs';
@@ -21,8 +23,8 @@ import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { game_new } from '../state/game.mjs';
 import { status_new } from '../rules/status.mjs';
-import { LEVEL_CLEAR, LEVEL_NIGHT } from '../data/day.mjs';
-import { TILE, APRON, PROP_SORT_BIAS, T_WATER } from '../data/walk.mjs';
+import { LEVEL_CLEAR, LEVEL_NIGHT, PART_NIGHT, PART_MIDDAY } from '../data/day.mjs';
+import { TILE, APRON, PROP_SORT_BIAS, T_WATER, EDGE_M } from '../data/walk.mjs';
 import { CREATURE_SORT } from '../data/creatures.mjs';
 
 const pack = (name) => Uint8Array.from(readFileSync(new URL('../../baked/pack/' + name + '.pack', import.meta.url)));
@@ -159,4 +161,47 @@ test('a thing that comes to lie where a reed touches is drawn after the reed; a 
   assert.equal(picture_on(left, top, tx, ty), 1, 'the print on his tile is under him');
   assert.equal(picture_on(left, top, tx + 1, ty), 0, 'the next tile is not');
   assert.equal(picture_on(left + 24, top, tx + 1, ty), 1, 'half a step on, his picture lies over both');
+});
+
+// The reeds in the dark and at the veil's edge: the scene of reed_scene drawn through a veil mask of the place and EDGE_M tiles round it.
+veil_cover_load(cover_table());
+function reed_view(level, lone, game_at) {   // lone: 1 the only tile in sight is the reed's foot, 0 the whole place; game_at: [x, y] of the pawn
+  const { world, set, sc } = reed_scene(shore_row);
+  reeds_open(world, set, sc.lv, sc.game);
+  light_set(sc.light, level, level === LEVEL_NIGHT ? PART_NIGHT : PART_MIDDAY);
+  sc.game.x = game_at[0];
+  sc.game.y = game_at[1];
+  const width = 24 + 2 * EDGE_M, height = 28 + 2 * EDGE_M, far = new Uint8Array(width * height).fill(lone);
+  if (lone === 1) far[(Math.floor(world.prop_y[0] / TILE) - APRON + EDGE_M) * width + Math.floor(world.prop_x[0] / TILE) - APRON + EDGE_M] = 0;
+  veil_make(sc.veil, far, width, height);
+  const cam = { x: (APRON + 5) * TILE - 150, y: (APRON + 7) * TILE - 400 };
+  const view = (reeds) => {
+    const pixels = new Uint8Array(VIEW_W * VIEW_H);
+    if (!reeds) world.prop_n = 0;
+    world_draw(port_of(pixels, cam), world, set, walkart_load(pack('walk')).art, sc);
+    return pixels;
+  };
+  return { world, sc, cam, with_reed: view(true), without: view(false) };
+}
+
+test('at night a reed past the lamp is still drawn, as a faint shape', () => {
+  const { with_reed, without } = reed_view(LEVEL_NIGHT, 0, [20, 24]);
+  let differ = 0;
+  for (let i = 0; i < with_reed.length; i++) if (with_reed[i] !== without[i]) differ++;
+  assert.ok(differ > 0, 'the reed 15 tiles from the lamp leaves pixels');
+});
+
+test('by day a reed whose foot is in sight takes the shade of the ground it stands over out of sight, and keeps its colour over ground in sight', () => {
+  const near = reed_view(LEVEL_CLEAR, 0, [5, 7]);
+  const edge = reed_view(LEVEL_CLEAR, 1, [5, 7]);
+  const look = ground_tint(edge.sc, { x: edge.cam.x, y: edge.cam.y });
+  let shaded = 0, kept = 0;
+  for (let at = 0; at < near.with_reed.length; at++) {
+    if (near.with_reed[at] === near.without[at]) continue;   // not a reed pixel
+    const colour = near.with_reed[at];
+    const px = edge.cam.x + (at % VIEW_W), py = edge.cam.y + Math.floor(at / VIEW_W);
+    assert.equal(edge.with_reed[at], veil_pixel(edge.sc.veil, look, px, py, colour), 'pixel ' + px + ', ' + py);
+    if (edge.with_reed[at] === colour) kept++; else shaded++;
+  }
+  assert.ok(shaded > 0 && kept > 0, 'shaded ' + shaded + ' kept ' + kept);
 });
