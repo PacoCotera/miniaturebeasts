@@ -93,6 +93,8 @@ test("the card: the ringed mibi's name, looks, plates in their order (Look, Move
   assert.deepEqual([C.room.kind, C.room.name, C.room.n, C.room.of, C.room.opens], ["room", "Roots", 3, 8, true]); assert.match(C.picture, /:120x124(:|$)/);
   assert.equal(b.line.ok, "Open " + ms[1].name); assert.equal(b.line.subject, ms[1].name + " · Roots 3 of 8"); assert.equal(b.line.back, "Vivarium");
   assert.equal(build(st, { focus: "plate.0" , last: ms[1].id }).line.ok, "Look at " + ms[1].name);
+  assert.equal(build(st, { focus: "plate.3", last: ms[1].id }).line.ok, "Move " + ms[1].name + " to your land");
+  st.landName = "Fern Hill"; assert.equal(build(st, { focus: "plate.3", last: ms[1].id }).line.ok, "Move " + ms[1].name + " to Fern Hill", "the foot names the land"); delete st.landName;
   const t = ms[0]; t.tucked = { turn: 5, seq: 1, from: 0 }; t.room = t.slot = t.bay = null; const tb = build(st, { focus: "cell." + t.id });
   assert.equal(tb.line.subject, t.name + " · Your land"); assert.deepEqual(tb.props.regions.card.plates.filter((p) => !p.held).map((p) => p.verb), ["Look", "Bring back"]); assert.equal(tb.props.regions.card.room.kind, "tucked");
 });
