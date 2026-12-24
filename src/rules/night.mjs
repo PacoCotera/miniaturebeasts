@@ -20,7 +20,8 @@ import { PLACE_RECS, MAP_W } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
 import {
-  night_woke_set, night_set_confirm, night_kind_settles, day_part, night_has_page, night_sleep_of,
+  night_woke_set, night_set_confirm, night_kind_settles, night_kind_airs, day_part, night_has_page, night_sleep_of, night_sleep_set,
+  night_fed_add,
 } from '../state/night.mjs';
 import { weather_rain } from '../state/weather.mjs';
 import { habit_row, ROW_GAZE, HAB_GAZE, GAZE_DAY_BIT } from '../data/habit.mjs';
@@ -93,7 +94,9 @@ export function night_dusk(game, until) {
     night_note(game, MSG_DUSK, until, 0);
     return;
   }
-  const kinds = game.night.fed_n > 1 && kinds_say(game, game.night.fed_id, game.night.fed_n, 2);
+  // bonded ones not all of the Loika's kind, or one that airs her scales (she ate nothing from his hand): no "Loika" in the line
+  const kinds = (game.night.fed_n > 1 && kinds_say(game, game.night.fed_id, game.night.fed_n, 2))
+    || night_kind_airs(game.night.name_no[game.night.fed_id[0]] >> 8) === 1;
   night_note(game, kinds ? MSG_DUSK_KINDS : MSG_DUSK_FED, game.night.fed_id[0], dusk_count(game, kinds));
   target_at_dusk(game, game.night.fed_id[0]);
 }
@@ -284,4 +287,21 @@ export function gaze_to_come(game, i) {
   if (night_has_page(game.night, id) === 0 || (night_sleep_of(game.night, id) & GAZE_DAY_BIT) !== 0) return 0;
   if (weather_rain(game.weather, game.cell % MAP_W) || ease_in_fog() !== 0) return 0;
   return place.cr_hide[i] === 0 && place.cr_ease[i] === 0 ? 1 : 0;
+}
+
+// ---------- a bond kept by a scene that plays on the spot (a Tuliko's airing, rules/air.mjs) ----------
+// Is she named, one of the kinds that has a page?
+export function night_scene_named(game, id) {
+  return night_has_page(game.night, id);
+}
+
+// A bit of her day's record (night.sleep): set when `on` is 1, else cleared.
+export function night_scene_mark(game, id, bit, on) {
+  const record = night_sleep_of(game.night, id);
+  night_sleep_set(game.night, id, on === 1 ? record | bit : record & ~bit);
+}
+
+// She is one of the day's bonded, unless the bit `bit` of her day's record says the watch was broken.
+export function night_scene_bond(game, id, bit) {
+  if ((night_sleep_of(game.night, id) & bit) === 0) night_fed_add(game.night, id);
 }

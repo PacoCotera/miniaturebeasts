@@ -18,6 +18,7 @@ import { tall_grass_at } from '../state/sites.mjs';
 import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
 import { wickle_pose } from './wickle-pose.mjs';
 import { tdig_eat, tdig_eat_pose } from './tuikis-dig.mjs';
+import { air_pose } from './scene-pose.mjs';
 import { HAB_NONE, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, BEATS, ROW_SUN, habit_row } from '../data/habit.mjs';
 import { SUN_SLAT } from '../data/sun.mjs';
 import {
@@ -117,7 +118,7 @@ function drink_frame(pose, since, now) {
 // the same number as her idle frame then, would stay on the screen until the next act.
 const FLEE_STEP = 64;
 export const act_beat = (pose) => {
-  const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink, pose.flee, pose.settled, pose.bounce, pose.gaze);
+  const frame = Math.max(pose.shake, pose.alert, pose.eat, pose.drink, pose.flee, pose.settled, pose.bounce, pose.gaze, pose.air);
   if (pose.sniff >= 0) return 8 * FLEE_STEP + pose.sniff;
   if (pose.slat >= 0) return 9 * FLEE_STEP + pose.slat;
   if (pose.flinch >= 0) return 5 * FLEE_STEP;
@@ -455,10 +456,10 @@ function bounce_acts(pose, pl, i) {
   pose.dy = beat === BOUNCE_HIGHER ? -BOUNCE_HIGHER_LIFT : 0;   // her higher hop is drawn two pixels up, her shadow not
 }
 
-// The pose of a kind whose habit is its own (an Untuva's, a Rupar's in the sun, a Wickle's gaze): 1 when it is drawn.
+// The pose of a kind whose habit is its own (an Untuva's, a Rupar's in the sun, a Wickle's gaze, a Tuliko's airing): 1 when it is drawn.
 function own_pose(pose, game, i, now) {
-  const sp = game_here(game).cr_sp[i];
-  return untuva_pose(pose, sp, now) === 1 || slat_pose(pose, game, i) === 1 || wickle_pose(pose, game, i) === 1 ? 1 : 0;
+  const own = untuva_pose(pose, game_here(game).cr_sp[i], now) === 1 || slat_pose(pose, game, i) === 1;
+  return own || wickle_pose(pose, game, i) === 1 || air_pose(pose, game, i, now) === 1 ? 1 : 0;
 }
 
 // She drinks in her own frames, but not while she flutters off at the last beat of her dew.
@@ -480,7 +481,7 @@ export function wild_acts(pose, game, i, since, now) {
   pose.rest = 0;
   pose.flinch = -1;
   pose.sniff = -1;
-  pose.slat = pose.gaze = -1;
+  pose.slat = pose.gaze = pose.air = -1;
   pose.planted = -1;
   pose.dig = dig_frame(game, i, pose.motion, now);
   const sp = pl.cr_sp[i];

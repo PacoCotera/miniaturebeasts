@@ -12,3 +12,8 @@ export const CREATURE_ENTRY_TULIKO_AIR = 211;
 export const CREATURE_TULIKO_AIR_FRAMES = 3;
 export const CREATURE_ENTRY_TULIKO_CURL = 214;
 export const CREATURE_TULIKO_CURL_FRAMES = 2;
+// A Tuliko's airing is due each time she is wet and the rain ends or lulls, so it has no day bit: bit 1 of her day's record (night.sleep)
+// says he walked, left her sight or stirred her while it played, which takes her pod from her (rules/air.mjs). The same near as the gaze.
+export const AIR_BROKEN_BIT = 1;
+// Her air picture (art.creature_tuliko_air) by beat: her top row lifts, then every row, held, then they settle; the tell stands.
+export const AIR_FRAME = [0, 1, 1, 2];

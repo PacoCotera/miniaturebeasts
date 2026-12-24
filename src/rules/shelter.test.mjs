@@ -1,6 +1,6 @@
-// Unit tests of what rain does to a creature (rules/shelter.mjs): it runs for cover, huddles, and a wet one shakes or curls; after the rain
-// all of them are idle and dry again. Kinds used: Untuva (row 2: dries at once), Loika (row 0: keeps a routine), Tuikis (row 1: curls)
-// and Tuliko (row 19: airs).
+// Unit tests of what rain does to a creature (rules/shelter.mjs): it runs for cover, huddles, and a wet one curls; after the rain
+// all of them are idle and dry again, but one that airs stays wet until she has aired (rules/air.mjs). 
+// Kinds used: Untuva (row 2: dries at once), Loika (row 0: keeps a routine), Tuikis (row 1: curls) and Tuliko (row 19: airs).
 // The place is open ground 20 x 11 with cover on its right edge tile column 18. Run: node --test src/rules/shelter.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -90,14 +90,13 @@ test('when the rain stops a huddling or curled creature is idle again and a wet 
   assert.equal(curled.pl.cr_curl[curled.i], 0);
 });
 
-test('after the rain a wet creature that airs shakes, then it is dry and idle', () => {
+test('after the rain a wet one of a kind that airs stays wet for her airing (rules/air.mjs) and is idle: no one-action shake', () => {
   const play = weather(TULIKO, 10, 0);
   play.pl.cr_wet[play.i] = 1;
+  play.pl.cr_st[play.i] = ST_HUDDLE;
   wait(play);
-  assert.equal(play.pl.cr_st[play.i], ST_SHAKE);
-  wait(play);
+  assert.equal(play.pl.cr_wet[play.i], 1);
   assert.equal(play.pl.cr_st[play.i], ST_IDLE);
-  assert.equal(play.pl.cr_wet[play.i], 0);
 });
 
 test('a creature under cover in the rain huddles when it is idle', () => {
