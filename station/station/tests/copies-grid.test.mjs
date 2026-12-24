@@ -8,7 +8,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames, frameOf } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
-import { gridRows } from "../src/copies-grid.mjs";
+import { gridRows, gridChapters } from "../src/copies-grid.mjs";
+import { intent } from "../src/intents/pods.mjs";
 import { podsProps } from "../src/views/pods-props.mjs";
 S.useNameList("en-short-1");
 
@@ -94,4 +95,22 @@ test("the grid's scale words are the engine's, for every pool pair", async () =>
     }
   }
   assert.ok(pairs > 100, `${pairs} pairs`);
+});
+
+test("✓ on the ringed row opens that trait on her page, as ✓ on its chapter does; the foot names the act", () => {
+  const { st, mibi } = world(ids[0]), chapters = frameOf(S.speciesOf(mibi)).chapters;
+  const order = gridChapters(chapters).flatMap((ch) => ch.traits.map((trait) => ({ ch, trait })));
+  const pods = { page: mibi.id, view: "room", at: "copies", row: 0, focus: { set() {} } };
+  const host = { st, settings, now: () => 5000, save() {}, play() {}, goto() {}, ui: { pods } };
+  const foot = JSON.stringify(view(st, mibi, 0));
+  assert.equal(foot.includes(JSON.stringify(words.pageHintLook)), true, "the foot shows her page's word for ✓");
+  const row = order.length - 1, want = order[row];
+  S.pageRead(mibi).push(want.ch.id);   // a chapter already looked at: ✓ opens it without a look
+  intent(host, "row." + row, "confirm");
+  assert.equal(pods.row, row, "a finger on another row puts the ring there");
+  assert.equal(pods.at, "copies");
+  intent(host, "copies", "confirm");
+  assert.equal(pods.at, "scale");
+  assert.equal(pods.lane, chapters.indexOf(want.ch));
+  assert.equal(pods.trait, want.ch.traits.indexOf(want.trait));
 });
