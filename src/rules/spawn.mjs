@@ -415,17 +415,20 @@ function haunts_saved(place, sites, i) {
   return on_ground && haunts_apart(sites, HAUNTS) ? SAVED_HOLD : SAVED_BROKEN;
 }
 
-// The nearest free tile to (x, y), within OFF_RING tiles, as y * TILE_KEY + x; -1 for none. Each ring from the top left.
+// The nearest free tile to (x, y), within OFF_RING tiles, as y * TILE_KEY + x; -1 for none. Of one ring the first from the top left.
 const OFF_RING = 3;
 function free_beside(game, level, x, y) {
-  for (let ring = 1; ring <= OFF_RING; ring++) {
-    for (let dy = -ring; dy <= ring; dy++) {
-      for (let dx = -ring; dx <= ring; dx++) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) === ring && spot_free(game, level, x + dx, y + dy) === 1) return (y + dy) * TILE_KEY + x + dx;
-      }
+  let best = -1;
+  let best_ring = OFF_RING + 1;
+  for (let dy = -OFF_RING; dy <= OFF_RING; dy++) {
+    for (let dx = -OFF_RING; dx <= OFF_RING; dx++) {
+      const ring = Math.max(Math.abs(dx), Math.abs(dy));
+      if (ring === 0 || ring >= best_ring || spot_free(game, level, x + dx, y + dy) === 0) continue;
+      best = (y + dy) * TILE_KEY + x + dx;
+      best_ring = ring;
     }
   }
-  return -1;
+  return best;
 }
 
 // The rocks of a Tuikis's gap stand after the creatures are placed: one that was put on a rock tile starts on the nearest free tile beside.

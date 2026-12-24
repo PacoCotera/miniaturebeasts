@@ -12,16 +12,14 @@ import { first_walk } from './first-walk.mjs';
 import { MSG_NONE, MSG_TEACH_STONE, MSG_TEACH_WARM, MSG_TEACH_STRIKE } from '../data/codes.mjs';
 import { marks_near } from './marks.mjs';
 import { stones_near_on_screen } from './stones.mjs';
-import { stone_charge } from '../state/pieces.mjs';
-import { level_piece_at } from '../state/level.mjs';
-import { game_here } from '../state/game.mjs';
 import { front_new, front_find, FRONT_STONE } from './front.mjs';
 
-const near = { x: 0, y: 0, distance: 0 };   // what the module asked fills (its tile, its distance from him); only the distance is read here
+const near = { x: 0, y: 0, distance: 0, charged: 0 };   // what the module asked fills (tile, distance, charge)
 const faced = front_new();
 
 // The line for what is on the screen on the first walk (the reference's teachStep, its strike mark and stone lines): the nearer of an
-// unread strike mark and a stone with something to take, the mark winning a tie; a stone with a storm charge says so (MSG_TEACH_STONE), one that is only warm says warm (MSG_TEACH_WARM); a stone only while the hold has no Energy and not while
+// unread strike mark and a stone with something to take, the mark winning a tie; a stone with a storm charge says so
+// (MSG_TEACH_STONE), one only warm says warm (MSG_TEACH_WARM); a stone only while the hold has no Energy and not while
 // the check button is the fruit's (fruit in the hand and a tile in front that is no stone). MSG_NONE when neither is on the screen.
 export function teach_take_due(game, lv) {
   if (first_walk(game) === 0) return MSG_NONE;
@@ -31,7 +29,7 @@ export function teach_take_due(game, lv) {
   const fruit_is_check = game.carry !== 0 && faced.kind !== FRONT_STONE;
   if (mark_d >= 0 && (stone === 0 || mark_d <= near.distance)) return MSG_TEACH_STRIKE;
   if (stone === 0 || fruit_is_check) return MSG_NONE;
-  return stone_charge(lv, game_here(game).piece, level_piece_at(lv, near.x, near.y, 0)) > 0 ? MSG_TEACH_STONE : MSG_TEACH_WARM;
+  return near.charged === 1 ? MSG_TEACH_STONE : MSG_TEACH_WARM;
 }
 
 // 1 when the line is due for `her`, the named Loika the screen names in the place where he stands (rules/her-screen.mjs, -1 for none).
