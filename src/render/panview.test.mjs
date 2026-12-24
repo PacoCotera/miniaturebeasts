@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pan_offset } from './panview.mjs';
+import { pan_offset, next_slot } from './panview.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, PAN_ONE } from '../data/walk.mjs';
 
 const out = { x: 0, y: 0 };
@@ -24,4 +24,16 @@ test('the slide ends half a view past the place, and stops short of carrying the
 test('a place edge already in the near half needs no slide, and a part of the slide is that part of the way, to whole pixels', () => {
   assert.deepEqual(slide(DIR_DOWN, PAN_ONE, 0, 1100, 200, 200), [0, 0]);
   assert.deepEqual(slide(DIR_UP, PAN_ONE >> 1, 0, 0, 200, 100), [0, -133]);
+});
+
+test('the edge peek draws the place next door once something is lifted in it, and not before', () => {
+  const size = { width: 24, height: 28 };
+  const places = []; const rev = []; const place = [];
+  for (let c = 0; c < 22; c++) { places.push(size); rev.push(1); place.push({ seen: new Array(32).fill(0) }); }
+  const game = { cell: 20, slot: 20, rev, place };
+  const held = { lv: new Array(256).fill(null) };
+  held.lv[21] = {};
+  assert.equal(next_slot(game, held, places, 1, 0), -1);
+  place[21].seen[3] = 4;
+  assert.equal(next_slot(game, held, places, 1, 0), 21);
 });

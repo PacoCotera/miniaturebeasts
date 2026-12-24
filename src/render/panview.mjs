@@ -8,6 +8,7 @@ import { world_slot } from '../state/world.mjs';
 import { world_draw, neighbour_draw } from './world.mjs';
 import { world_new, world_fill } from './world-fill.mjs';
 import { fog_fill, cell_fits } from './peek.mjs';
+import { weather_light } from './world-ground.mjs';
 import { port_of } from './blit.mjs';
 import { scratch_ground as piece } from './scratch.mjs';
 
@@ -36,12 +37,12 @@ export function pan_offset(out, slide, cam, grid, hero) {
 }
 
 // A place next door at (dx, dy) cells, if the game draws it beside this one: the world slot, or -1.
-function next_slot(game, held, places, dx, dy) {
+export function next_slot(game, held, places, dx, dy) {
   const x = game.cell % MAP_W + dx;
   const y = ((game.cell / MAP_W) | 0) + dy;
   if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return -1;
   const neighbour = world_slot(held, y * MAP_W + x);
-  return cell_fits(game, places, game.slot, neighbour) === 1 ? neighbour : -1;
+  return cell_fits(game, places, game.slot, neighbour) ? neighbour : -1;
 }
 
 // Copies the picture src into out where it is not nothing; the pixels inside the place's picture (the view's corner `corner` in that
@@ -88,6 +89,7 @@ export function panview_draw(out, slid, loaded, sc, held) {
   );
   const at = { x: cam.x + off.x, y: cam.y + off.y };
   fog_fill(out, loaded.realm);
+  weather_light(sc);
   const frame = { world, set: loaded.set, sc, at, places: loaded.places, tiles, held };
   for (let k = 0; k < ring.length; k++) {
     const neighbour = next_slot(game, held, loaded.places, ring[k][0], ring[k][1]);
