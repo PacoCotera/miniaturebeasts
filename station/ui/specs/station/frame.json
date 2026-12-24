@@ -199,7 +199,7 @@
    "home": {"parent": null, "back": null},
    "pods.inventory": {
     "parent": "home",
-    "back": "Home",
+    "back": "Vivarium",
     "states": ["inventory", "filter", "find"],
     "spec": "pods.json: the filter tray and Find close with one ←; in choosing mode ← goes back to the reading room"
    },
