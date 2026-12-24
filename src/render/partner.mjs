@@ -42,10 +42,18 @@ export function partner_pose(game, night, lee) {
 const PARTNER_BOB_FRAMES = [1, 2, 3, 0];   // her bob frames in the order of her bounce (render/wild-motion.mjs): hops, then landed
 let planted_since = -1, planted_moves = -1;
 
+const PARTNER_BOB_LIFT = 2;   // her hop on the bob's up frames, in pixels (the wild bounce's own lift, render/wild-motion.mjs)
+function bob_beat(sc) { return Math.floor(sc.now / PARTNER_BOB_MS) % 4; }
+
+// Her lift while she bobs: two pixels up on the hop frames of her bounce, her own height on the landed one; with less motion none.
+export function partner_lift(pose, sc) {
+  return pose === POSE_BOB && sc.motion !== 0 && PARTNER_BOB_FRAMES[bob_beat(sc)] !== 0 ? PARTNER_BOB_LIFT : 0;
+}
+
 // Her frame as the Peplos reads the weather: her two settled frames or her four bob frames in a loop; with less motion the first of each.
 function weather_frame(pose, art, sc) {
   if (pose === POSE_SETTLED) return art.creature_peplos_settled[sc.motion !== 0 ? Math.floor(sc.now / WILD_SETTLED_MS) % 2 : 0];
-  return art.creature_peplos_bob[sc.motion !== 0 ? PARTNER_BOB_FRAMES[Math.floor(sc.now / PARTNER_BOB_MS) % 4] : 0];
+  return art.creature_peplos_bob[sc.motion !== 0 ? PARTNER_BOB_FRAMES[bob_beat(sc)] : 0];
 }
 
 // Her frame: planted, curled (waiting at night), her alert frame (waiting by day) or `idle` (at heel, or waiting without one).
