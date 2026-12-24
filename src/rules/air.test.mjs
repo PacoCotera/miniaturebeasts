@@ -288,6 +288,16 @@ test('by day at her edge she stops, looks down, hops to the foot, lands and walk
   assert.equal(s.g.night.fed[HOP_ID], 0, 'no bond from it');
 });
 
+test('a tile short of the lip (her edge is taken or she stands beside it) she hops from there to the lip\'s foot: still only two rows', () => {
+  const s = hop_scene();
+  s.pl.cr_y[s.i] = s.edge[1] - 1;
+  s.pl.cr_x[s.i] = s.edge[0];
+  const rows = hop_acts(s, 2);
+  for (let k = 0; k < 20 && s.pl.cr_hab[s.i] !== HAB_NONE; k++) for (const y of hop_acts(s, 1)) rows.add(y);
+  assert.ok(rows.has(s.edge[1] + FOOT), 'she went down to the foot');
+  assert.ok([...rows].every((y) => y <= s.edge[1] || y >= s.edge[1] + FOOT), 'never in the rock rows: ' + [...rows]);
+});
+
 test('the foot taken: she waits at the lip, and after three waits walks on without hopping; freed in time she hops', () => {
   const taken = hop_scene();
   game_set_pos(taken.g, taken.edge[0], taken.edge[1] + FOOT);

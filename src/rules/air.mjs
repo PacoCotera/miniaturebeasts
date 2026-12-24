@@ -21,7 +21,7 @@ import { game_cr_hab_hold } from '../state/creature-routine.mjs';
 import { cheb } from './cheb.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { shelter_step_out } from './shelter.mjs';
-import { drop_here, drop_foot_free, drop_go } from './drop.mjs';
+import { drop_lip, drop_foot_free, drop_go } from './drop.mjs';
 import {
   habit_tell, habit_start, habit_play, habit_free, habit_ease, habit_lose, habit_may_start, habit_at_spot, habit_end,
 } from './habit.mjs';
@@ -111,23 +111,23 @@ export function air_tick(game, level, i, world, by_day) {
 const hop_rain = (game) => Number(weather_rain(game.weather, game.cell % MAP_W));
 
 // Is her hop due, as the product of what must be so (each 1 or 0): by day, dry, named, her hop not begun today, she stands on the lip
-// of a drop at her edge, she may start a habit and no other scene of the place plays.
+// of a drop (or a tile north of it) at her edge, she may start a habit and no other scene of the place plays.
 function hop_due(game, level, i, rt, by_day) {
   const id = game_here(game).cr_id[i];
   const fit = by_day * (1 - hop_rain(game)) * night_scene_named(game, id) * (1 - night_scene_marked(game, id, HOP_DAY_BIT));
-  return fit * drop_here(game, level, i) * habit_at_spot(game, i, rt) * habit_may_start(game, i) * habit_free(game, i);
+  return fit * Number(drop_lip(game, level, i) >= 0) * habit_at_spot(game, i, rt) * habit_may_start(game, i) * habit_free(game, i);
 }
 
 // One action of a hop that plays: at the moment of the drop she needs her lip whole and her foot free; a taken foot holds her (a wait
 // lengthens her tell), and the third wait is the last: she walks on, as she does at once from a lip that is no drop. The beat that takes
 // her down moves her after it is said.
 function hop_play(game, level, i) {
-  const place = game_here(game), x = place.cr_x[i], y = place.cr_y[i];
+  const place = game_here(game), x = place.cr_x[i];
   if (place.cr_hab_n[i] + 1 - place.cr_hab_tell[i] !== HOP_DROP_BEAT) return habit_play(game, level, i);
-  const whole = drop_here(game, level, i), free = whole * drop_foot_free(game, level, i, x, y);
+  const lip = drop_lip(game, level, i), whole = Number(lip >= 0), free = whole * drop_foot_free(game, level, i, x, lip);
   if (free === 1) {
     const has = habit_play(game, level, i);
-    if (has === 1) drop_go(game, i, x, y, 0);
+    if (has === 1) drop_go(game, i, x, lip, 0);
     return has;
   }
   if (place.cr_hab_tell[i] - habit_tell(place.cr_wary[i], place.cr_drive[i]) + (1 - whole) * HOP_WAITS < HOP_WAITS) {

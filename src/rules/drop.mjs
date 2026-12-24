@@ -17,10 +17,12 @@ import { partner_on } from './partner.mjs';
 // The rows from a lip to its foot.
 export const DROP_ROWS = FACE_ROWS + 1;
 
-// Does creature i stand on the lip of a whole drop.
-export function drop_here(game, level, i) {
-  const place = game_here(game);
-  return sites_tuliko_drop(level, place.cr_x[i], place.cr_y[i]);
+// The lip row of the drop creature i hops down: her own tile when it is a lip, else the tile south of her when that is a lip nobody stands
+// on (she stands a tile short of her edge when the lip is taken); -1 when she has none.
+export function drop_lip(game, level, i) {
+  const place = game_here(game), x = place.cr_x[i], y = place.cr_y[i];
+  const south = sites_tuliko_drop(level, x, y + 1) * Number(stand_on(game, level, x, y + 1, i) === 0);
+  return sites_tuliko_drop(level, x, y) === 1 ? y : south === 1 ? y + 1 : -1;
 }
 
 // Is the foot of the drop whose lip is (x, y) free for creature i: nobody and nothing on it.
