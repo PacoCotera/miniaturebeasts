@@ -15,6 +15,7 @@ import { sites_open, sites_rock, stones_site, stones_side, sites_field, SITE_FIE
 import { stand_ground, stand_hidden, stand_bare, stand_walks } from './stand.mjs';
 import { trees_each } from '../state/sites.mjs';
 import { game_here } from '../state/game.mjs';
+import { partner_on } from './partner.mjs';
 import { GROUND_ROCK } from '../data/hold.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { HAB_DIG, ROW_DIG, habit_row } from '../data/habit.mjs';
@@ -395,7 +396,7 @@ function gap_passage(lv, x, y, face) {
 function gap_occupied(game, x, y) {
   const place = game_here(game);
   for (let i = 0; i < place.cr_n; i++) if (place.cr_x[i] === x && place.cr_y[i] === y) return 1;
-  return (game.x === x && game.y === y) || (place.pt_x === x && place.pt_y === y) ? 1 : 0;
+  return (game.x === x && game.y === y) || (partner_on(game, x, y) === 1) ? 1 : 0;
 }
 
 // May the rocks stand on the tile beside (x, y) toward `face` (1 east, -1 west): plain ground, not a passage of one tile, no walkable
@@ -404,6 +405,20 @@ function gap_fits(game, lv, x, y, face) {
   const fx = x + face;
   const refused = stand_bare(lv, fx, y) === 0 || gap_passage(lv, fx, y, face) === 1 || gap_pocket(lv, y * lv.grid.width + fx) === 1;
   return refused || gap_occupied(game, fx, y) === 1 ? 0 : 1;
+}
+
+// The gaps of the last action, noted before the list is made again: her id, spot and face (a gap keeps its side while she holds the spot).
+function gap_note(game, lv) {
+  const place = game_here(game);
+  const note = [];
+  for (let k = 0; k < lv.dgap_n; k++) note.push([place.cr_id[lv.dgap_who[k]], lv.dgap_x[k], lv.dgap_y[k], lv.dgap_face[k]]);
+  return note;
+}
+
+// The side she faced at this spot in the last action, 0 when she had none there.
+function gap_kept(note, id, x, y) {
+  for (const row of note) if (row[0] === id && row[1] === x && row[2] === y) return row[3];
+  return 0;
 }
 
 // The side she faces: her own draw's, else the other when that tile does not fit; 0 when neither does.
@@ -420,7 +435,7 @@ function gap_held(lv, x, y) {
 }
 
 // The gap of creature i into the level when she keeps one: a Tuikis whose stones are in the place (her dig asks that she be named).
-function gap_make(game, lv, i) {
+function gap_make(game, lv, note, i) {
   const place = game_here(game);
   const id = place.cr_id[i];
   if (habit_row(place.cr_sp[i], HAB_DIG) !== ROW_DIG || id >= ID_MAX) return;   // a Tuikis
@@ -428,7 +443,8 @@ function gap_make(game, lv, i) {
   const at = stones < 0 ? -1 : gap_spot(lv, lv.cw.sites.x[stones], lv.cw.sites.y[stones]);
   const x = at % lv.grid.width, y = (at / lv.grid.width) | 0;
   if (at < 0 || gap_held(lv, x, y) === 1) return;
-  const face = gap_side(game, lv, id, x, y);
+  const kept = gap_kept(note, id, x, y);   // the side she had at this spot stays while it fits
+  const face = kept !== 0 && gap_fits(game, lv, x, y, kept) === 1 ? kept : gap_side(game, lv, id, x, y);
   if (face === 0) return;
   const k = lv.dgap_n;
   lv.dgap_who[k] = i;
@@ -449,6 +465,7 @@ function gap_tuikis(game) {
 // The gaps of the place's Tuikis, made again: the lists and the tiles of the rocks. Called each action and when she arrives. None
 // on any ground but rock (a cave and a meadow have none).
 export function dig_spots_make(game, lv) {
+  const note = gap_note(game, lv);
   lv.dgap_n = 0;
   if (lv.ground !== GROUND_ROCK || !lv.cw) return;
   const place = game_here(game);
@@ -457,7 +474,7 @@ export function dig_spots_make(game, lv) {
   const passes = gap_tuikis(game) > GAP_MAX ? [1, 0] : [-1];
   for (const named of passes) {
     for (let i = 0; i < place.cr_n && lv.dgap_n < GAP_MAX; i++) {
-      if (named < 0 || (game.night.named[place.cr_id[i]] !== 0 ? 1 : 0) === named) gap_make(game, lv, i);
+      if (named < 0 || (game.night.named[place.cr_id[i]] !== 0 ? 1 : 0) === named) gap_make(game, lv, note, i);
     }
   }
 }

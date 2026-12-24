@@ -301,10 +301,15 @@ test('her rocks never stand on a tile an animal, his partner or he stands on: th
   s.pl.cr_x[s.i] = x + 3 * -face;
   dig_spots_make(s.g, s.lv);
   assert.equal(s.lv.dgap_face[0], -face, 'the rocks go to the free side');
+  s.g.partner = 0;
+  game_set_phase(s.g, PHASE_PLACE);
   s.pl.pt_x = x - face;
   s.pl.pt_y = y;
   dig_spots_make(s.g, s.lv);
   assert.equal(s.lv.dgap_n, 0, 'neither side is free');
+  s.g.partner = -1;
+  dig_spots_make(s.g, s.lv);
+  assert.equal(s.lv.dgap_face[0], -face, 'no partner now: her old tile refuses nothing');
   s.pl.pt_x = -1;
   s.g.x = x - face;
   s.g.y = y;
@@ -313,6 +318,19 @@ test('her rocks never stand on a tile an animal, his partner or he stands on: th
   s.g.x = 0;
   dig_spots_make(s.g, s.lv);
   assert.equal(s.lv.dgap_face[0], -face, 'free again: she has her gap');
+});
+
+test('her rocks keep their side while she holds the spot: the animal that was on the first side walks off, the rocks stay', () => {
+  const s = dig_scene();
+  dig_spots_make(s.g, s.lv);
+  const x = s.lv.dgap_x[s.i], y = s.lv.dgap_y[s.i], face = s.lv.dgap_face[s.i];
+  const other = wild(s, { id: 42, sp: SP_TUIKIS, x: x + face, y });
+  s.pl.cr_x[s.i] = x + 3 * -face;
+  dig_spots_make(s.g, s.lv);
+  assert.equal(s.lv.dgap_face[0], -face, 'the animal stands on her first side: the rocks go to the other');
+  s.pl.cr_x[other] = x + 3 * face;
+  dig_spots_make(s.g, s.lv);
+  assert.equal(s.lv.dgap_face[0], -face, 'the animal left: the rocks stay on the side they have');
 });
 
 test('naming a Tuikis moves nobody\'s rocks where four or fewer share a place: two with the same stones keep the first one\'s gap', () => {
