@@ -37,7 +37,7 @@ import { wickle_clump_draw } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
 import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
-import { reeds_place, reed_sort_over, reed_touches, head_sort } from './reeds-clear.mjs';
+import { reeds_place, reed_sort_over, reed_touches, head_sort, picture_on } from './reeds-clear.mjs';
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
 import { partner_drawn, partner_in_pack, partner_pose, partner_frame, partner_turned, POSE_IDLE } from './partner.mjs';
@@ -241,8 +241,9 @@ function piece_in_sight(sc, feature_i, marks) {
   return piece_shown(sc, feature_i) === 1 && find_seen(sc, sc.lv.feat_x[feature_i] + APRON, sc.lv.feat_y[feature_i] + APRON) === 1 ? 1 : 0;
 }
 
-// Stones and cups with nothing to take, or with the pawn in front, stand among the props (the rest over the crowns); then the tufts.
-function extra_pieces(sc) {
+// Stones and cups with nothing to take, or with the pawn in front, stand among the props (the rest over the crowns); then the tufts and
+// the cassettes, each over the reeds that touch its tile.
+function extra_pieces(sc, world, set) {
   if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
     if (piece_in_sight(sc, feature_i, 0) === 1 && (piece_takeable(sc, feature_i) === 0 || pawn_in_front(sc, feature_i) === 1))
@@ -250,10 +251,15 @@ function extra_pieces(sc) {
   }
   const pieces = game_here(sc.game).piece;
   for (let i = 0; i < pieces.tuft_n; i++) {
-    if (find_seen(sc, pieces.tuft_x[i] + APRON, pieces.tuft_y[i] + APRON))
-      extra_add(pieces.tuft_y[i] * TILE + PIECE_TUFT_SORT, TUFT_SLOT - i);
+    const x = pieces.tuft_x[i], y = pieces.tuft_y[i], sort = reed_sort_over(world, set, x, y, y * TILE + PIECE_TUFT_SORT);
+    if (find_seen(sc, x + APRON, y + APRON)) extra_add(sort, TUFT_SLOT - i);
   }
+  const first = extra.count, cassettes = sc.game.cassette;
   cassette_extra(sc, CASSETTE_SLOT, extra_add, find_seen);
+  for (let i = first; i < extra.count; i++) {
+    const k = CASSETTE_SLOT - extra.slot[i];
+    extra.sort[i] = reed_sort_over(world, set, cassettes.x[k], cassettes.y[k], extra.sort[i]);
+  }
 }
 
 // The strike marks and her prints, ground decals: after the ground and its light, before every sprite.
@@ -266,13 +272,22 @@ function marks_draw(port, art, sc, world, set) {
   paws_draw(port, sc, world, set, 0);
 }
 
+// Is the print on tile (x, y) under the drawn picture of the pawn, of a wild one or of her partner?
+function paw_under(sc, x, y) {
+  const here = game_here(sc.game), pawn = sc.fx.pl;
+  if (picture_on(pawn.x + PAWN_DX, pawn.y + PAWN_DY, x, y) === 1) return 1;
+  for (let i = 0; i < here.cr_n; i++) if (here.cr_hide[i] === 0 && here.cr_x[i] === x && here.cr_y[i] === y) return 1;
+  return partner_drawn(sc.game) === 1 && here.pt_x === x && here.pt_y === y ? 1 : 0;
+}
+
 // Her prints, those where a reed's picture touches the tile (over 1) or the others (over 0): the first are drawn after the props, over the
-// reeds (world_draw), the others before every sprite (marks_draw).
+// reeds (world_draw), the others before every sprite (marks_draw). A print under him, a wild one or her partner is always of the others.
 function paws_draw(port, sc, world, set, over) {
   if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let k = 0; k < sc.st.paw_n; k++) {
     const x = sc.st.paw_x[k], y = sc.st.paw_y[k];
-    if (find_seen(sc, x + APRON, y + APRON) === 1 && reed_touches(world, set, x, y) === over) paw_draw(port, sc.pieces_art, sc, k);
+    const lifted = reed_touches(world, set, x, y) === 1 && paw_under(sc, x, y) === 0 ? 1 : 0;
+    if (find_seen(sc, x + APRON, y + APRON) === 1 && lifted === over) paw_draw(port, sc.pieces_art, sc, k);
   }
 }
 
@@ -322,7 +337,7 @@ function extra_fill(sc, world, set) {
   }
   gaps_add(sc, find_seen, extra_add, GAP_SLOT, CREATURE_SORT);
   extra_feats(sc);
-  extra_pieces(sc);
+  extra_pieces(sc, world, set);
   extra_fruit(sc, world, set);
   for (let i = 0; i < extra.count; i++) extra.order[i] = i;
   order_sort(extra.order, extra.count, extra.sort, 1);   // equal feet: the bush before the pawn, as the page pushes them

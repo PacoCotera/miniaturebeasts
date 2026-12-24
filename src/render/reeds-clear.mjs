@@ -176,6 +176,12 @@ export function reed_touches(world, set, tx, ty) {
   return reed_latest(world, set, tx, ty) > NO_REED ? 1 : 0;
 }
 
+// Does the 32 px picture with its top left at (left, top) lie over the grid tile (tx, ty)?
+export function picture_on(left, top, tx, ty) {
+  const x = (tx + APRON) * TILE, y = (ty + APRON) * TILE;
+  return left < x + TILE && left + PAWN_SIZE > x && top < y + TILE && top + PAWN_SIZE > y ? 1 : 0;
+}
+
 // The sort of the pawn or an animal whose 32 px picture has its top left at (left, top) and whose feet sort `sort`: a reed drawn after
 // her whose picture would cover her head (the top half) is drawn before her, so her sort is the reed's and one more; else it stays.
 export function head_sort(world, set, left, top, sort) {

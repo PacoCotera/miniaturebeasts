@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { world_draw, find_seen, reeds_open } from './world.mjs';
-import { head_sort } from './reeds-clear.mjs';
+import { head_sort, reed_sort_over, picture_on } from './reeds-clear.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { world_new, world_fill } from './world-fill.mjs';
 import { light_new, light_set } from './light.mjs';
@@ -145,4 +145,17 @@ test('an animal or the pawn whose head a reed would cover is drawn after the ree
   assert.equal(head_sort(world, set, at.x, at.y, sort), world.prop_sort[0] + 1, 'drawn after the reed');
   assert.equal(head_sort(world, set, at.x, feet + 200, sort), sort, 'far below the reed: unchanged');
   assert.equal(head_sort(world, set, at.x, at.y, world.prop_sort[0] + 5), world.prop_sort[0] + 5, 'a reed behind her: unchanged');
+});
+
+test('a thing that comes to lie where a reed touches is drawn after the reed; a print under his picture is not lifted', () => {
+  const { world, set, sc, cup_x } = reed_scene(shore_row);
+  reeds_open(world, set, sc.lv, sc.game);
+  const tx = Math.floor(world.prop_x[0] / TILE) - APRON, ty = 6;   // the tile above the reed's feet: its picture reaches up over it
+  const tuft = ty * TILE + 10;
+  assert.equal(reed_sort_over(world, set, tx, ty, tuft), world.prop_sort[0] + 1, 'a tuft shed there is drawn after the reed');
+  assert.equal(reed_sort_over(world, set, cup_x + 12, ty, tuft), tuft, 'far from every reed: unchanged');
+  const left = (tx + APRON) * TILE + 8, top = (ty + APRON) * TILE + 16;   // his picture, standing on that tile
+  assert.equal(picture_on(left, top, tx, ty), 1, 'the print on his tile is under him');
+  assert.equal(picture_on(left, top, tx + 1, ty), 0, 'the next tile is not');
+  assert.equal(picture_on(left + 24, top, tx + 1, ty), 1, 'half a step on, his picture lies over both');
 });
