@@ -166,6 +166,6 @@ test('by night a tell takes the line as before, an unfed Loika in the picture or
   follow_set(g, 40);
   game_here(g).cr_hab[1] = 1;
   game_told_put(g, 41, 1);
-  g.spent = 599;   // night
+  g.spent = 1799;   // night
   assert.equal(follow_best(g), 41);
 });

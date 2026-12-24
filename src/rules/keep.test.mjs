@@ -51,68 +51,68 @@ const kinds = (game) => Array.from(game.note_kind.subarray(0, game.note_n));
 const why_of = (game) => game.note_a[kinds(game).indexOf(MSG_KEPT)];
 
 test('far from her and nothing turning, the hold runs ten light and says so', () => {
-  const s = scene(11, 100, RT_MORNING);
+  const s = scene(11, 300, RT_MORNING);
   keep_still(s.game, s.lv, null, s.i);
-  assert.equal(s.game.spent, 110);
+  assert.equal(s.game.spent, 310);
   assert.equal(why_of(s.game), KEEP_TEN);
   assert.equal(keep_line({ msg_a: KEEP_TEN }), 'Kept still · ten light gone');
 });
 
 test('within two tiles her stay runs out and her ease changes: the hold stops there', () => {
-  const s = scene(6, 100, RT_MORNING);
+  const s = scene(6, 300, RT_MORNING);
   keep_still(s.game, s.lv, null, s.i);
-  assert.ok(s.game.spent < 110);   // she looks up before the tenth light: the stay ran out
+  assert.ok(s.game.spent < 310);   // she looks up before the tenth light: the stay ran out
   assert.equal(why_of(s.game), KEEP_EASE);
 });
 
 test('a tell that starts in the place stops the hold', () => {
-  const s = scene(11, 515, RT_DUSK);
+  const s = scene(11, 1545, RT_DUSK);
   keep_still(s.game, s.lv, null, s.i);
   assert.equal(why_of(s.game), KEEP_TELL);
-  assert.ok(s.game.spent < 520);
+  assert.ok(s.game.spent < 1560);
 });
 
 test('a fed late Loika is at her bed when the dusk begins: one keep still near it, and her tell is what comes', () => {
-  const s = scene(7, 500, RT_DUSK);
-  game_here(s.game).cr_late[s.i] = 100;   // a late one keeps her water haunt in the dusk, her bed in its last 20 light
+  const s = scene(7, 1500, RT_DUSK);
+  game_here(s.game).cr_late[s.i] = 100;   // a late one keeps her water haunt in the dusk, her bed in its last 60 light
   night_fed_add(s.game.night, ID);
   keep_still(s.game, s.lv, null, s.i);
   assert.equal(why_of(s.game), KEEP_TELL);
   assert.ok(kinds(s.game).includes(MSG_HAB_TELL));
-  assert.ok(s.game.spent <= 502);
-  const late = scene(7, 500, RT_DUSK);
+  assert.ok(s.game.spent <= 1502);
+  const late = scene(7, 1500, RT_DUSK);
   game_here(late.game).cr_late[late.i] = 100;   // not fed: her bed still waits for the dusk's last light
   keep_still(late.game, late.lv, null, late.i);
   assert.equal(kinds(late.game).includes(MSG_HAB_TELL), false);
 });
 
 test('the part of day turning stops the hold', () => {
-  const s = scene(11, 198, RT_MORNING);
+  const s = scene(11, 598, RT_MORNING);
   keep_still(s.game, s.lv, null, s.i);
-  assert.equal(s.game.spent, 200);
+  assert.equal(s.game.spent, 600);
   assert.equal(why_of(s.game), KEEP_PART);
 });
 
 test('rain that starts over the column stops the hold', () => {
-  const s = scene(11, 100, RT_MORNING);
+  const s = scene(11, 300, RT_MORNING);
   weather_band_set(s.game.weather, 5.5, 1, 0);   // one wait puts the rain over column 8
   keep_still(s.game, s.lv, null, s.i);
   assert.equal(why_of(s.game), KEEP_WEATHER);
-  assert.ok(s.game.spent <= 103);
+  assert.ok(s.game.spent <= 303);
 });
 
 test('while a habit plays in the place keeping still is one beat and says nothing of its own', () => {
-  const s = scene(11, 515, RT_DUSK);
+  const s = scene(11, 1545, RT_DUSK);
   game_cr_hab_start(s.game, s.i, HAB_SLEEP, 0, 2);
   keep_still(s.game, s.lv, null, s.i);
-  assert.equal(s.game.spent, 516);
+  assert.equal(s.game.spent, 1546);
   assert.equal(kinds(s.game).includes(MSG_KEPT), false);
 });
 
 test('the note comes first, its light and the hold\'s are spent, and its line is made last so it stands over the hold\'s', () => {
-  const s = scene(11, 100, RT_MORNING, 1);
+  const s = scene(11, 300, RT_MORNING, 1);
   keep_still(s.game, s.lv, null, s.i);
-  assert.equal(s.game.spent, 111);   // one light of the note, ten of the hold
+  assert.equal(s.game.spent, 311);   // one light of the note, ten of the hold
   const last = kinds(s.game);
   assert.equal(last[last.length - 1], MSG_HAB_NOTE);
   assert.equal(last[last.length - 2], MSG_KEPT);
@@ -120,12 +120,12 @@ test('the note comes first, its light and the hold\'s are spent, and its line is
 });
 
 test('a repeat of the same range writes no note and the hold still runs', () => {
-  const s = scene(11, 100, RT_MORNING, 1);
+  const s = scene(11, 300, RT_MORNING, 1);
   keep_still(s.game, s.lv, null, s.i);
   game_notes_reset(s.game);
   game_cr_move(s.game, s.i, 5, 5, 0);   // her routine steps moved her in the hold: back where she was, the same range
   keep_still(s.game, s.lv, null, s.i);
-  assert.equal(s.game.spent, 121);   // 111 and then ten more
+  assert.equal(s.game.spent, 321);   // 311 and then ten more
   assert.equal(kinds(s.game).includes(MSG_HAB_NOTE), false);
   assert.equal(s.game.presses, 2);
 });

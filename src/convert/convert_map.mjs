@@ -8,6 +8,7 @@ import { EASE_GONE, GONE_NONE } from '../data/ease.mjs';
 import { day_part, gone_key } from '../state/night.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
 import { SP_N } from '../data/species.mjs';
+import { DAY_OLD_TO_NEW } from '../store/save/migrate-54.mjs';
 import { PLACE_MAX_H } from '../data/walk.mjs';
 import { SWEEP_BEAT, SWEEP_BOLT } from '../data/map.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
@@ -163,7 +164,7 @@ function token_others(sc, rec, i, token) {
   const visit = scan_record(sc, token.visit);
   if (visit === null) return;
   rec.lc_visit_id[i] = scan_int(sc, visit.id, 0, I32_MAX, NO_VISITOR);
-  rec.lc_visit_until[i] = scan_int(sc, visit.until, 0, 32767, 0);
+  rec.lc_visit_until[i] = DAY_OLD_TO_NEW * scan_int(sc, visit.until, 0, Math.floor(32767 / DAY_OLD_TO_NEW), 0);   // an old day's light
   scan_keys(sc, 'exp.live{}.cr[].visit', visit, ['id', 'until']);
 }
 

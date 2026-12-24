@@ -1,5 +1,5 @@
 // The day's light as rules: what a count of light spent since dawn means (the part of day, the light a place takes from the clock, how far
-// the next change is), and spending it. An act spends its cost through day_spend: crossing into dusk or night says so once, and the 600th
+// the next change is), and spending it. An act spends its cost through day_spend: crossing into dusk or night says so once, and the last
 // light ends the day (the night passes, a new day starts at dawn, every picked bush bears again). Writes only through state/; events out:
 // EV_PART, EV_DAY_TURNED; its notes join the press's (rules/notes.mjs makes the line): the day's outrank the Call's and a take's.
 import {
@@ -28,7 +28,7 @@ export function day_level(spent) {
   return LEVEL_CLEAR;
 }
 
-// An act spends n light. The day's own notes are the loudest line of the press. The 600th light turns the world (rules/turn.mjs); dusk and
+// An act spends n light. The day's own notes are the loudest line of the press. The last light turns the world (rules/turn.mjs); dusk and
 // night say so, and on a fed day name her (rules/night.mjs).
 // on_map 1: a step of the map or a crossing (the reference's advance('map')), though `lv` is the place he left
 export function day_spend(game, lv, light, on_map = 0) {

@@ -456,7 +456,7 @@ test('a broken Probe sets out no more: the sealed screen stays and says so, unti
 test('a set-out in the night\'s light after an end of the day lets the night pass first and starts at dawn', () => {
   const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
   const g = started(w);
-  game_light_spend(g, 560);
+  game_light_spend(g, 1680);
   g.trip.camps = 1;
   game_set_phase(g, PHASE_SEALED);
   expedition_next(g, w);
@@ -472,7 +472,7 @@ test('a way dug yesterday is not marked as dug today when the night passes at se
   const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
   const g = started(w);
   dug_add(g.dug, DUG_WAY, 5, 3, 4);
-  game_light_spend(g, 560);
+  game_light_spend(g, 1680);
   g.trip.camps = 1;
   game_set_phase(g, PHASE_SEALED);
   expedition_next(g, w);
@@ -486,7 +486,7 @@ test('a way dug today stays shut to her at a set-out by day', () => {
   const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
   const g = started(w);
   dug_add(g.dug, DUG_WAY, 5, 3, 4);
-  game_light_spend(g, 300);
+  game_light_spend(g, 900);
   g.trip.camps = 1;
   game_set_phase(g, PHASE_SEALED);
   expedition_next(g, w);
@@ -497,12 +497,12 @@ test('a way dug today stays shut to her at a set-out by day', () => {
 test('a set-out by day, or with no end of the day before it, keeps the clock', () => {
   const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
   const g = started(w);
-  game_light_spend(g, 300);
+  game_light_spend(g, 900);
   g.trip.camps = 1;
   game_set_phase(g, PHASE_SEALED);
   expedition_next(g, w);
   expedition_press(g, w, ACT_CONFIRM);
-  assert.equal(g.spent, 300);
+  assert.equal(g.spent, 900);
   assert.notEqual(g.msg_kind, MSG_SET_OUT_DAWN);
 });
 

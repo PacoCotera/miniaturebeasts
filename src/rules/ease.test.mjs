@@ -42,8 +42,8 @@ function field(w, h, tiles) {
 }
 const ID = 8;
 
-// A Loika (wary w) at (5, 5), the explorer at (px, 5), the clock at `spent` (the morning).
-function scene(px, wary = 50, spent = 60, lv = field(20, 16), rt = RT_MORNING) {
+// A Loika (wary w) at (5, 5), the explorer at (px, 5), the clock at `spent` (the morning: 180).
+function scene(px, wary = 50, spent = 180, lv = field(20, 16), rt = RT_MORNING) {
   const g = game_new();
   game_set_cell(g, 40, 40);
   game_set_pos(g, px, 5);
@@ -73,7 +73,7 @@ test('the ground the step lands on: tall grass takes a tile off, sand adds one, 
   const tiles = new Uint8Array(20 * 16);
   tiles[5 * 20 + 8] = 1;   // tall grass
   tiles[5 * 20 + 9] = 4;   // sand
-  const s = scene(9, 50, 60, field(20, 16, tiles));
+  const s = scene(9, 50, 180, field(20, 16, tiles));
   s.lv.cw = { sites: sites_new(), seed: north_seed(), prop_n: 1, prop_x: [10], prop_y: [5], prop_fam: [FAM_SWEEPS] };
   ease_env_fill(s.g, s.lv, 1);
   assert.equal(ease_carry({ x: 5, y: 5, wary: 0 }, 8, 5, GAIT_WALK), 3);
@@ -117,7 +117,7 @@ test('rain takes a tile off the carry and a fog bank two; a cave has neither', (
 test('sight is blocked by a prop or a rock on a tile between, never by the two ends', () => {
   const tiles = new Uint8Array(20 * 16);
   tiles[5 * 20 + 7] = 7;   // a rock
-  const s = scene(9, 50, 60, field(20, 16, tiles));
+  const s = scene(9, 50, 180, field(20, 16, tiles));
   ease_env_fill(s.g, s.lv, 1);
   assert.equal(ease_los(9, 5, 5, 5), 0);
   assert.equal(ease_los(7, 5, 5, 5), 1, 'the rock is the end of the line');
@@ -198,7 +198,7 @@ test('her ease changing in sight is said: a heard step, a heard stay, and the se
   const stay = scene(6);
   for (let k = 0; k < 7; k++) creatures_tick(stay.g, stay.lv, 0, step(0, 0, 6, 5));
   assert.deepEqual(said(stay.g), [[MSG_EASE_SAY, ID, EASE_SAY_STAYED, EASE_PRI]]);
-  const dark = scene(9, 50, 560);
+  const dark = scene(9, 50, 1680);
   creatures_tick(dark.g, dark.lv, 0, step(1, GAIT_WALK, 9, 5));
   assert.equal(ease(dark), EASE_WATCH, 'a walking step 4 tiles off is heard');
   assert.deepEqual(said(dark.g).filter((n) => n[0] === MSG_EASE_SAY), [], 'a night, outside the lamp: not in sight');
@@ -251,12 +251,12 @@ test('a bolt is kept with its end: a day\'s ends at the next part of day, a nigh
   assert.equal(pl.cr_gone_key[day.i], 1, 'made in the morning');
   ease_gone_step(day.g, day.i, 0);
   assert.equal(pl.cr_gone[day.i], 1, 'the same part of day: still gone');
-  game_light_spend(day.g, 140);   // midday
+  game_light_spend(day.g, 420);   // midday
   ease_gone_step(day.g, day.i, 0);
   assert.equal(pl.cr_gone[day.i], 0);
   assert.equal(pl.cr_ease[day.i], EASE_GRAZE);
   assert.equal(pl.cr_gone_key[day.i], GONE_NONE);
-  const night = scene(7, 50, 560, field(20, 16), RT_NIGHT);
+  const night = scene(7, 50, 1680, field(20, 16), RT_NIGHT);
   bolt_now(night);
   assert.equal(game_here(night.g).cr_gone_key[night.i], GONE_NIGHT_AT + night.g.days);
   night.g.days += 1;
@@ -265,7 +265,7 @@ test('a bolt is kept with its end: a day\'s ends at the next part of day, a nigh
 });
 
 test('a night\'s bolt is still hers in the action that turns the day, and ends in the next', () => {
-  const s = scene(7, 50, 590, field(20, 16), RT_NIGHT);
+  const s = scene(7, 50, 1770, field(20, 16), RT_NIGHT);
   bolt_now(s);
   const pl = game_here(s.g);
   s.g.days += 1;   // the action's light ended the day
@@ -293,7 +293,7 @@ test('a day\'s bolt ends once he has stayed more than 4 tiles off for six action
 });
 
 test('a sleeper at her bed whose sleep is recorded is stirred by a first heard step, not watching', () => {
-  const s = scene(7, 50, 560);
+  const s = scene(7, 50, 1680);
   const pl = game_here(s.g);
   night_met_add(s.g.night, ID, 1);
   night_sleep_set(s.g.night, ID, DAY_PLAYED);
@@ -324,7 +324,7 @@ function bolt_now(s) {
 test('the carry is never under 1, with cover, the wind, rain and a calm Loika all taking from it', () => {
   const tiles = new Uint8Array(20 * 16);
   tiles[4 * 20 + 5] = 1;   // tall grass, north of her
-  const s = scene(9, 50, 60, field(20, 16, tiles));
+  const s = scene(9, 50, 180, field(20, 16, tiles));
   s.lv.cw = { seed: north_seed(), prop_n: 0, prop_x: [], prop_y: [], prop_fam: [] };
   s.g.weather.band_on = 1;
   s.g.weather.values[WD_BAND_X] = 7;   // rain over the column of cell 40
@@ -353,11 +353,11 @@ test('a heard step starts her quiet count again', () => {
 });
 
 test('a bolt made at dusk ends with the night, not with the dusk', () => {
-  const s = scene(7, 50, 500, field(20, 16), RT_DUSK);
+  const s = scene(7, 50, 1500, field(20, 16), RT_DUSK);
   bolt_now(s);
   const pl = game_here(s.g);
   assert.equal(pl.cr_gone_key[s.i], GONE_NIGHT_AT + s.g.days);
-  game_light_spend(s.g, 60);   // the night begins
+  game_light_spend(s.g, 180);   // the night begins
   ease_gone_step(s.g, s.i, 0);
   assert.equal(pl.cr_gone[s.i], 1, 'the night has begun and the bolt is still on');
 });
@@ -382,7 +382,7 @@ test('at ease again, her stay count is none; a new bolt starts its far count at 
   bolt_now(s);
   const pl = game_here(s.g);
   pl.cr_crowd[s.i] = 4;
-  game_light_spend(s.g, 140);   // the next part of day
+  game_light_spend(s.g, 420);   // the next part of day
   ease_gone_step(s.g, s.i, 0);
   assert.equal(pl.cr_gone[s.i], 0);
   assert.equal(pl.cr_crowd[s.i], 0);
@@ -412,7 +412,7 @@ test('she eating hears no step, but his stay still counts', () => {
 test('creatures_tick fills the place for each action: a rock left in the picture by the last place does not stop her hearing', () => {
   const tiles = new Uint8Array(20 * 16);
   tiles[5 * 20 + 7] = 7;   // a rock between (9, 5) and (5, 5)
-  const last = scene(9, 50, 60, field(20, 16, tiles));
+  const last = scene(9, 50, 180, field(20, 16, tiles));
   ease_env_fill(last.g, last.lv, 1);
   const s = scene(9);
   creatures_tick(s.g, s.lv, 0, step(1, GAIT_WALK, 10, 5));

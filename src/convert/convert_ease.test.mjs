@@ -8,6 +8,7 @@ import { fix_v10_afoot } from '../../tools/rigs/convert-fixtures.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
 import { EASE_WATCH, GONE_NONE, GONE_NIGHT_AT } from '../data/ease.mjs';
 import { PART_FROM } from '../data/day.mjs';
+import { DAY_OLD_TO_NEW } from '../store/save/migrate-54.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
 
@@ -34,15 +35,16 @@ test('a creature\'s ease, quiet count and stay count are carried; the rows are n
 });
 
 // The save's clock decides which part of day it is: a day's bolt made in part p stands from the light spent where p starts
-// (PART_FROM[p]) and not one unit before.
+// (PART_FROM[p]) and not one unit before. The old game's save counts the old day of 600 light: a third of the numbers of the day in force.
 test('a day\'s bolt stands exactly from the light its part of day starts at', () => {
   for (let p = 1; p < PART_FROM.length; p++) {
-    for (const [spent, key] of [[PART_FROM[p], p], [PART_FROM[p] - 1, GONE_NONE]]) {
+    const from = PART_FROM[p] / DAY_OLD_TO_NEW;
+    for (const [spent, key] of [[from, p], [from - 1, GONE_NONE]]) {
       const r = converted((old) => {
         old.day.spent = spent;
         cr(old, [{ id: 5, sp: 0, x: 3, y: 4, st: 'flee', ease: 3, gone: { t: null, night: null, part: WORD_PARTS[p] } }]);
       });
-      assert.equal(r.record.lc_gone_key[0], key, 'spent ' + spent + ', bolt made in ' + WORD_PARTS[p]);
+      assert.equal(r.record.lc_gone_key[0], key, 'old spent ' + spent + ', bolt made in ' + WORD_PARTS[p]);
     }
   }
 });

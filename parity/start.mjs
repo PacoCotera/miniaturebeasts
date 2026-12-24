@@ -18,6 +18,7 @@ import { names_order } from '../src/rules/loika-names.mjs';
 import { press_action } from '../src/rules/press.mjs';
 import { feed_name_sight } from '../src/rules/feed.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT } from '../src/data/walk.mjs';
+import { day_lengths_set } from '../src/data/day.mjs';
 import { ID_MAX } from '../src/data/night.mjs';
 import { MAP_CELLS } from '../src/data/expedition.mjs';
 import { LOIKA_NAME_COUNT } from '../src/data/loika-names.mjs';
@@ -94,8 +95,20 @@ export function press_named(g, lv, action) {
   if (lv.cw && (g.spent !== spent || g.days !== days)) feed_name_sight(g, START_NAMES);
 }
 
-// A new game for `doc`: the seed the genomes of a pod are made from; START_NAMES is set for its seed.
+// The day the replays were recorded with (the reference's: 600 light, parts from 0, 50, 200, 350, 500, 550; a late one beds in the last
+// 20 light of the dusk) and the day in force (src/data/day.mjs when it was last written, 1800). A replay's presses and its recorded light
+// only mean the same on its own day; the rules read the lengths from one place, so no replay and no baseline is changed.
+export function day_recorded() {
+  day_lengths_set(600, [50, 150, 150, 150, 50, 50], [0, 50, 200, 350, 500, 550], 20);
+}
+export function day_in_force() {
+  day_lengths_set(1800, [150, 450, 450, 450, 150, 150], [0, 150, 600, 1050, 1500, 1650], 60);
+}
+
+// A new game for `doc`: the seed the genomes of a pod are made from; START_NAMES is set for its seed. It is played on the recorded day;
+// a unit test that then states the day in force puts it back with day_in_force().
 export function start_game(doc) {
+  day_recorded();
   const g = game_new();
   start_names(START_NAMES, doc.seed);
   trip_set_seed(g.trip, doc.seed);

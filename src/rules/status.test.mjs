@@ -537,7 +537,7 @@ test('status_fill: the fruit line is not made by night, and at the bush it says 
   status_fill(out, g, lv);
   assert.equal(out.goal, GOAL_FRUIT);
   assert.equal(lines_goal(out), 'Fruit here · press ✓ on the bush');
-  game_light_spend(g, 590);
+  game_light_spend(g, 1770);
   status_fill(out, g, lv);
   assert.equal(out.goal, GOAL_FEED);
 });
@@ -560,7 +560,7 @@ test('status_hold_fruit: the hold starts at the nearest bush when the fruit line
   assert.equal(out.way, WAY_W);
   assert.equal(g.her.fruit_bush, 1, 'B is held');
   // dusk: the line is gone and the hold lets go
-  game_light_spend(g, 510);
+  game_light_spend(g, 1530);
   status_hold_fruit(g, lv);
   assert.equal(g.her.fruit_bush, -1, 'dusk: no hold');
   status_fill(out, g, lv);

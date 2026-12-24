@@ -15,7 +15,7 @@ import { game_cr_ease_set } from '../state/creature-routine.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 
 const ID = 8;
-const DUSK_SPENT = 500;
+const DUSK_SPENT = 1500;
 
 // A named creature of kind sp at her bed (5, 5) at dusk, her sleep played today, the explorer far off.
 function sleeper(sp) {
@@ -81,7 +81,7 @@ test('at night a wild Loika or Untuva idle where she stands is curled with no be
     game_set_pos(g, 9, 5);
     const i = game_cr_add(g, cr_spec({ id: 3, x: 5, y: 5, sp }));
     assert.equal(wild_curled(g, i), 0, 'by day');
-    game_light_spend(g, 560);
+    game_light_spend(g, 1680);
     assert.equal(wild_curled(g, i), 1, 'at night');
     game_cr_state(g, i, ST_ALERT, 0);
     assert.equal(wild_curled(g, i), 0, 'alert');
@@ -96,7 +96,7 @@ test('at night a Loika on her way to her bed walks awake, and is curled once she
   game_set_cell(g, 40, 40);
   game_set_pos(g, 9, 5);
   const i = game_cr_add(g, cr_spec({ id: 3, x: 5, y: 5, sp: SP_LOIKA }));
-  game_light_spend(g, 560);
+  game_light_spend(g, 1680);
   game_cr_go(g, i, RT_NIGHT, 5 * TILE_KEY + 9);
   assert.equal(wild_curled(g, i), 0, 'on her way');
   game_cr_go(g, i, RT_NIGHT, 5 * TILE_KEY + 5);

@@ -2,7 +2,7 @@
 // The start is parity/start.mjs's (the way every checker starts). The replays are the reference's recordings (parity/replays/*.json); their words are the reference's.
 import { hold_set_mat } from '../src/state/hold.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM } from '../src/input/keys.mjs';
-import { json, start_place, start_game, press_named, start_walk } from './start.mjs';
+import { json, start_place, start_game, press_named, start_walk, day_in_force } from './start.mjs';
 
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
 const HERE = new URL('./', import.meta.url).pathname;
@@ -20,6 +20,7 @@ export function replay_play(place_file, replay_file, each) {
     press_named(g, lv, keys_action(KEYS[s.key]));
     each(s, g, lv, i);
   });
+  day_in_force();   // the replay was played on the day it was recorded with
   return doc.steps.length;
 }
 
