@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { world_draw, reeds_open, neighbour_draw } from './world.mjs';
 import { find_seen, creature_seen, veil_make, veil_pixel, veil_cover_load } from './veil.mjs';
 import { cover_table } from './veil-cover.mjs';
-import { ground_tint } from './world-ground.mjs';
+import { ground_tint, neighbour_tint } from './world-ground.mjs';
 import { head_sort, reed_sort_over, picture_on } from './reeds-clear.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { world_new, world_fill } from './world-fill.mjs';
@@ -410,10 +410,12 @@ test('the place next door takes the storm\'s table as his own place does', () =>
     veil_make(sc.veil, new Uint8Array(wide * high), wide, high);   // all in sight
     const pixels = new Uint8Array(VIEW_W * VIEW_H);
     neighbour_draw(port_of(pixels, { x: 300, y: 400 }), world, set, sc, { tx: 3, ty: 0, lv: sc.lv });
-    return { pixels, wl: sc.wl };
+    const next = storm ? neighbour_tint(sc, port_of(pixels, { x: 300, y: 400 }), 0, 2).wl : null;   // a place below
+    return { pixels, wl: sc.wl, band_y: next === null ? 0 : next.band_y };
   };
   const clear = draw_next(0), storm = draw_next(1);
   assert.equal(storm.wl.overcast, 1);
+  assert.equal(storm.band_y, 2 * TILE, 'the band\'s wavy edge next door reads his own rows');
   let changed = 0;
   for (let i = 0; i < clear.pixels.length; i++) {
     assert.equal(storm.pixels[i], storm.wl.storm[clear.pixels[i]], 'pixel ' + i);

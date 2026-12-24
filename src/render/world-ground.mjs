@@ -32,7 +32,9 @@ export function ground_tint(sc, port) {
 // storm, the night, the band), the fog's centre moved by the same tiles so the bank reaches on across the seam.
 export function neighbour_tint(sc, port, tx, ty) {
   const look = ground_tint(sc, port);
-  if (look.wl !== null) look.wl = { ...look.wl, fog_cx: look.wl.fog_cx - tx * TILE, fog_cy: look.wl.fog_cy - ty * TILE };
+  if (look.wl === null) return look;
+  const fog_cx = look.wl.fog_cx - tx * TILE, fog_cy = look.wl.fog_cy - ty * TILE;
+  look.wl = { ...look.wl, fog_cx, fog_cy, band_y: ty * TILE };   // band_y: the band's wavy edge reads his rows, no step at the seam
   return look;
 }
 

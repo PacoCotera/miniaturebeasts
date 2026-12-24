@@ -208,7 +208,7 @@ function pixel_wx(look, drawn, px, py, colour) {
 function eighth_apply_wx(look, drawn) {
   const { view, wl } = look;
   for (let py = drawn.y0; py < drawn.y1; py++) {
-    look.wob = wl.band !== 0 ? storm_wobble(py, wl.band_seed) : 0;
+    look.wob = wl.band !== 0 ? storm_wobble(py + wl.band_y, wl.band_seed) : 0;
     for (let px = drawn.x0; px < drawn.x1; px++) {
       const at = (py - look.cam_y) * VIEW_W + (px - look.cam_x);
       if (view[at] !== 0) view[at] = pixel_wx(look, drawn, px, py, view[at]);
