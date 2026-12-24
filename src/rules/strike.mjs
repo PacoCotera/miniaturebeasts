@@ -41,6 +41,7 @@ import { weather_rain, weather_peak, weather_level, weather_in_bank, weather_bea
 import { LEVEL_PEAK } from '../data/weather.mjs';
 import { stone_charge } from '../state/pieces.mjs';
 import { grid_holds } from '../state/grid.mjs';
+import { soft_aimed } from '../state/soft.mjs';
 import { level_sheltered, level_walks, level_mark_add } from '../state/level.mjs';
 import { seen_is_seen, seen_square_lift } from './seen.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
@@ -191,11 +192,12 @@ export function strike_land_place(game, lv) {
   return y * TILE_KEY + x;
 }
 
-// Can a strike be aimed at tile (x, y): inside the place, not sheltered, not a tile that blocks.
-function aim_open(lv, x, y) {
+// Can a strike be aimed at tile (x, y): inside the place, not sheltered, not a tile that blocks; mud and scree too while he stands on
+// mud or scree himself (tile `his`).
+function aim_open(lv, x, y, his) {
   if (!grid_holds(lv.grid, x, y)) return 0;
   const i = y * lv.grid.width + x;
-  return level_sheltered(lv, i) === 0 && level_walks(lv, i) !== 0 ? 1 : 0;
+  return level_sheltered(lv, i) === 0 && level_walks(lv, i) + soft_aimed(lv, i, his) !== 0 ? 1 : 0;
 }
 
 // The stones within PLACE_STONE_RANGE of him that no warned strike has charged on this expedition, as their places in the list, into `out`;
@@ -231,7 +233,7 @@ function pick_tile(game, lv, piece) {
   for (let k = 0; k < PLACE_TRIES; k++) {
     const x = game.x + dice_pick_index(dice_draw_isii(seed, 'zx', game.acts, k), PLACE_TRY_SPAN) - PLACE_TRY_FROM;
     const y = game.y + dice_pick_index(dice_draw_isii(seed, 'zy', game.acts, k), PLACE_TRY_SPAN) - PLACE_TRY_FROM;
-    if (aim_open(lv, x, y) !== 0 && cheb(x, y, game.x, game.y) >= PLACE_TRY_MIN) {
+    if (aim_open(lv, x, y, game.y * lv.grid.width + game.x) !== 0 && cheb(x, y, game.x, game.y) >= PLACE_TRY_MIN) {
       aim.x = x;
       aim.y = y;
       return 1;
