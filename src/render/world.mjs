@@ -40,7 +40,7 @@ import { CASSETTE_MAX } from '../data/cassette.mjs';
 import { reeds_place, reed_sort_over, reed_touches, head_sort, picture_on } from './reeds-clear.mjs';
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
-import { partner_drawn, partner_drop, partner_in_pack, partner_pose, partner_frame, partner_turned, POSE_IDLE } from './partner.mjs';
+import { partner_drawn, partner_drop, partner_in_pack, partner_pose, partner_frame, partner_lift, partner_turned, POSE_IDLE } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 import { tdig_grit_of, gaps_add, gap_draw } from './tuikis-dig.mjs';
@@ -144,10 +144,10 @@ function partner_draw(port, art, sc) {
   const at = { x: (place.pt_x + APRON) * TILE, y: (place.pt_y + APRON) * TILE };
   const flip = partner_turned(pose, sc.game.x, place.pt_x);
   const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX;
-  const drop = partner_drop(sc.game, sc.lv);
+  const drop = partner_drop(sc.game, sc.lv), top = at.y + PAWN_DY + drop - partner_lift(pose, sc);
   const picture = pic_of(frame, CREATURE_SIZE, drop === 0 ? CREATURE_SIZE : sunk_by(frame, CREATURE_SIZE, drop), flip);
-  port_blit(port, shown, at.y + PAWN_DY + drop, picture, creature_lut(art, sc.light, kind));
-  ember_blit(port, shown, at.y + PAWN_DY + drop, ember_partner(art, sc.light, kind, picture));
+  port_blit(port, shown, top, picture, creature_lut(art, sc.light, kind));
+  ember_blit(port, shown, top, ember_partner(art, sc.light, kind, picture));
 }
 
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a

@@ -2,7 +2,7 @@
 // a kind with curl frames of its own. Run: node --test src/render/partner.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { partner_in_pack, partner_pose, POSE_CURL, POSE_WAIT, POSE_WATCH } from './partner.mjs';
+import { partner_in_pack, partner_pose, partner_lift, POSE_BOB, POSE_IDLE, POSE_CURL, POSE_WAIT, POSE_WATCH } from './partner.mjs';
 import { game_new, game_set_cell, game_set_phase, game_here } from '../state/game.mjs';
 import { dock_mibi_add } from '../state/dock.mjs';
 import { game_set_partner, game_partner_put, game_partner_stay } from '../state/partner.mjs';
@@ -32,4 +32,11 @@ test('at night she curls only if her kind has curl frames of its own, else she k
   assert.equal(partner_pose(staying(SP_UNTUVA), true), POSE_CURL);
   assert.equal(partner_pose(staying(3), true), POSE_WAIT);   // kind 3 has no frames in the pack
   assert.equal(partner_pose(staying(SP_LOIKA), false), POSE_WATCH);
+});
+
+test('her bob hops two pixels on the up frames of her bounce, none on the landed one or with less motion', () => {
+  const lifts = [0, 300, 600, 900].map((now) => partner_lift(POSE_BOB, { now, motion: 1 }));
+  assert.deepEqual(lifts, [2, 2, 2, 0]);
+  assert.equal(partner_lift(POSE_BOB, { now: 0, motion: 0 }), 0);
+  assert.equal(partner_lift(POSE_IDLE, { now: 0, motion: 1 }), 0);
 });
