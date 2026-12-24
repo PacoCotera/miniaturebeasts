@@ -100,11 +100,11 @@ test('with no partner a bold one in fog, one tile off, does not notice his walki
   assert.equal(notice_threat(s.g, i, { moved: 1, walking: 1, fog: 0 }), 1, 'in clear air she does');
 });
 
-// He stands on (x, y) with `partner` at his heel; (x, y) is reeds when `cover` (so is the tile (2, 5) she stands on), else the plain ground of the made-up place.
+// He stands on (x, y) with `partner` at his heel; (x, y) is reeds when `cover`, and so is (2, 5), where she stands; else plain ground.
 function hidden_scene(partner, cover) {
   const s = scene(20, 11);
   game_set_pos(s.g, 3, 5);
-  if (cover) { s.lv.grid.tiles[5 * s.lv.grid.width + 3] = T_REEDS; s.lv.grid.tiles[5 * s.lv.grid.width + 2] = T_REEDS; }   // and hers, the tile he left
+  if (cover) for (const x of [2, 3]) s.lv.grid.tiles[5 * s.lv.grid.width + x] = T_REEDS;
   if (partner !== null) { with_partner(s, partner); game_partner_put(s.g, 2, 5); }
   return s;
 }

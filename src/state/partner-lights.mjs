@@ -1,6 +1,5 @@
 // Does the partner walk at his heel, and does she light his way: the questions state/night.mjs (his sight, the Call's reach, the lamp)
 // and the rules ask. Reads only the game record (in a place the slot is a cell: the place he is in); state/partner.mjs holds the writers.
-import { game_here } from './game.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { PARTNER_HEEL, PARTNER_CALM_REACH } from '../data/partner.mjs';
 import { hiding_at } from './sites.mjs';
@@ -24,7 +23,8 @@ export function partner_calms(game, i) {
   return Math.max(Math.abs(place.cr_x[i] - game.x), Math.abs(place.cr_y[i] - game.y)) <= PARTNER_CALM_REACH ? 1 : 0;
 }
 
-// Does she hide him where the reeds stand round him: she is at his heel and her kind is the Wickle (a partner is always grown); told to stay, no.
+// Does she hide him where the reeds stand round him: she is at his heel and her kind is the Wickle (a partner is always grown);
+// told to stay, she does not.
 export function partner_hides(game) {
   return partner_heel(game) === 1 && game.dock.mibi_sp[game.partner] === SP_WICKLE ? 1 : 0;
 }
@@ -32,11 +32,12 @@ export function partner_hides(game) {
 // Does she stand in reeds too, where she stands (the tile he left: she steps into it at his press): both are cut by the stems, or he is not
 // hidden. 0 when she does not hide him.
 export function partner_in_reeds(game, lv) {
-  const place = game_here(game);
+  const place = game.place[game.slot];   // partner_hides says the slot is a cell
   return partner_hides(game) === 1 && hiding_at(lv, place.pt_x, place.pt_y) === 1 ? 1 : 0;
 }
 
-// Is he hidden on tile (x, y) of the level `lv`: she hides him, he and she both stand in reeds. The one question the rules and the drawing ask.
+// Is he hidden on tile (x, y) of the level `lv`: she hides him, he and she both stand in reeds (she stands on the tile he left, as
+// she is drawn). The one question the rules and the drawing ask.
 export function partner_hidden(game, lv, x, y) {
   return partner_in_reeds(game, lv) === 1 && hiding_at(lv, x, y) === 1 ? 1 : 0;
 }

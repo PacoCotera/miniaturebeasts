@@ -105,7 +105,8 @@ export function ease_cover_at(x, y) {
   return ground_at(x, y) === GROUND_COVER ? 1 : 0;
 }
 
-// Is he hidden on tile (x, y): a grown Wickle walks at his heel and the tile is reeds (hiding_at, not the carry's cover). The one question every reading of what would be
+// Is he hidden on tile (x, y): a grown Wickle walks at his heel, and he and she stand in reeds (hiding_at, not the carry's cover). The one
+// question every reading of what would be
 // heard asks (the carry, the hearing, the notice range, the stay), as ease_env_fill left the place this action.
 export function ease_hidden(x, y) {
   return ENV.hides === 1 && tile_at(x, y) >= 0 && hiding_at(ENV.lv, x, y) === 1 ? 1 : 0;   // partner_hidden, on the place the carry reads
