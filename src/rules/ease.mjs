@@ -14,11 +14,11 @@ import {
   EASE_SAY_HEARD, EASE_SAY_STAYED, EASE_SAY_GONE, EASE_SAY_STIRRED, EASE_SAY_SETTLED, EASE_SAY_CALMED, EASE_SAY_CALMED_FIRST,
   GONE_SAFE, GONE_REST, GONE_NONE, GONE_NIGHT_AT, GONE_NIGHT_MAX,
 } from '../data/ease.mjs';
-import { FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, ST_EAT } from '../data/creatures.mjs';
+import { FAM_TREES, FAM_ROCKS, ST_EAT } from '../data/creatures.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
 import { EV_HEARD } from '../data/codes.mjs';
 import {
-  PLACE_MAX_W, PLACE_MAX_H, T_TALL, T_SAND, T_REEDS, T_ROCK, T_TRUNK, T_CLIFF, T_CWALL, T_FACE, T_LIP, T_WADE, T_SCREE,
+  PLACE_MAX_W, PLACE_MAX_H, T_SAND, T_ROCK, T_TRUNK, T_CLIFF, T_CWALL, T_FACE, T_LIP, T_WADE, T_SCREE,
 } from '../data/walk.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { MAP_W } from '../data/expedition.mjs';
@@ -26,8 +26,9 @@ import { weather_rain, weather_in_bank } from '../state/weather.mjs';
 import { game_here, game_emit } from '../state/game.mjs';
 import { gone_key, day_part } from '../state/night.mjs';
 import { wind_at } from './wind.mjs';
-import { partner_heel, partner_calms } from '../state/partner-lights.mjs';
+import { partner_heel, partner_calms, partner_hides } from '../state/partner-lights.mjs';
 import { cheb } from './cheb.mjs';
+import { cover_at } from '../state/sites.mjs';
 import { once_spend, once_has } from '../state/once.mjs';
 import { ONCE_MET } from '../data/once.mjs';
 import { TILE_PARTNER } from '../data/probe-tiles.mjs';
@@ -35,26 +36,33 @@ import { ONCE_CALM } from '../data/partner.mjs';
 import { game_cr_ease_set, game_cr_crowd_set, game_cr_bolt, game_cr_bolt_rest, game_cr_back } from '../state/creature-routine.mjs';
 
 // The place as the carry reads it, made once an action: the tiles, what a prop makes of each (MARK_COVER, MARK_BLOCK), the wind, the rain,
-// the fog and whether her partner walks at his heel. A view over the place, never part of it.
-const MARK_COVER = 1;
+// the fog, whether her partner walks at his heel and whether she hides him. A view over the place, never part of it.
 const MARK_BLOCK = 2;
-const ENV = { width: 0, height: 0, tiles: null, mark: new Uint8Array(PLACE_MAX_W * PLACE_MAX_H), wind: -1, rain: 0, fog: 0, heel: 0 };
+const ENV = {
+  lv: null, width: 0, height: 0, tiles: null, mark: new Uint8Array(PLACE_MAX_W * PLACE_MAX_H), wind: -1, rain: 0, fog: 0, heel: 0, hides: 0,
+};
 
-// The props of the place, marked on the cleared marks: grass and reeds are cover, a tree and a boulder block sight.
+// The props of the place, marked on the cleared marks: a tree and a boulder block sight.
 function env_marks(cw) {
   for (let prop = 0; prop < cw.prop_n; prop++) {
     const at = cw.prop_y[prop] * ENV.width + cw.prop_x[prop];
     const fam = cw.prop_fam[prop];
-    if (fam === FAM_SWEEPS || fam === FAM_REEDS) ENV.mark[at] |= MARK_COVER;
-    else if (fam === FAM_TREES || fam === FAM_ROCKS) ENV.mark[at] |= MARK_BLOCK;
+    if (fam === FAM_TREES || fam === FAM_ROCKS) ENV.mark[at] |= MARK_BLOCK;
   }
 }
 
 // `rt_part`: the part of day the clock is in (the wind is steady through a part). A cave has no props, wind, rain or fog.
 export function ease_env_fill(game, lv, rt_part) {
   ENV.heel = partner_heel(game);
-  if (game_here(game).cr_n === 0) return;   // nobody to hear
+  ENV.hides = partner_hides(game);
+  if (game_here(game).cr_n === 0) {   // nobody to hear: and no tile of the view to read
+    ENV.lv = null;
+    ENV.width = 0;
+    ENV.height = 0;
+    return;
+  }
   const out = lv.ground === GROUND_CAVE ? 0 : 1;
+  ENV.lv = lv;
   ENV.width = lv.grid.width;
   ENV.height = lv.grid.height;
   ENV.tiles = lv.grid.tiles;
@@ -88,13 +96,19 @@ function blocks(x, y) {
 // The ground under a step: tall grass, reeds and a prop of grass or reeds are cover; sand, scree and a wade are open.
 function ground_at(x, y) {
   const tile = tile_at(x, y);
-  if (tile === T_TALL || tile === T_REEDS || (tile >= 0 && (ENV.mark[y * ENV.width + x] & MARK_COVER) !== 0)) return GROUND_COVER;
+  if (tile >= 0 && cover_at(ENV.lv, x, y) === 1) return GROUND_COVER;
   return tile === T_SAND || tile === T_SCREE || tile === T_WADE ? GROUND_OPEN : GROUND_PLAIN;
 }
 
 // 1 when the tile (x, y) is cover (tall grass, reeds, a prop of either), as ease_env_fill left the place this action.
 export function ease_cover_at(x, y) {
   return ground_at(x, y) === GROUND_COVER ? 1 : 0;
+}
+
+// Is he hidden on tile (x, y): a grown Wickle walks at his heel and the tile is cover. The one question every reading of what would be
+// heard asks (the carry, the hearing, the notice range, the stay), as ease_env_fill left the place this action.
+export function ease_hidden(x, y) {
+  return ENV.hides === 1 && ground_at(x, y) === GROUND_COVER ? 1 : 0;   // partner_hidden, on the place the carry reads
 }
 
 // Her wariness (whole percent) as its row of the carry table: -1 calm, 0 steady, 1 wary (the reference's wariness1).
@@ -128,8 +142,9 @@ export function ease_ear_of(ear, place, i) {
 
 const EAR = ease_ear_new();
 
-// What a step at (x, y) carries to the ear, in tiles (never under CARRY_MIN).
+// What a step at (x, y) carries to the ear, in tiles (never under CARRY_MIN; none while he is hidden there).
 export function ease_carry(ear, x, y, gait) {
+  if (ease_hidden(x, y) === 1) return 0;
   const steps = CARRY_GAIT[gait] + CARRY_GROUND[ground_at(x, y)] + CARRY_WIND[wind_row(ear, x, y)];
   const weather = (ENV.rain === 1 ? CARRY_RAIN : 0) + (ENV.fog === 1 ? CARRY_FOG : 0);
   return Math.max(CARRY_MIN, steps + weather + ear.wary + ENV.heel * CARRY_HEEL);
@@ -149,6 +164,7 @@ export function ease_los(ax, ay, bx, by) {
 
 // Does the ear hear a step at (x, y)? Round, like the drawn carry ring: within the carry's radius from the tile's centre, and in sight.
 export function ease_heard(ear, x, y, gait) {
+  if (ease_hidden(x, y) === 1) return 0;
   const carry = ease_carry(ear, x, y, gait);
   const dx = x - ear.x;
   const dy = y - ear.y;
@@ -250,6 +266,10 @@ function ease_night(game, turned) {
 // The reference's exceptions: holding fruit, his creeping steps toward her are not heard; a fed Loika is not woken by his creeping steps,
 // near or far; she eating hears no step; while he offers her fruit (x.offered) his keeping still counts no stay: it never crowds her.
 function step_heard(game, pl, i, x, fed) {
+  return ease_hidden(game.x, game.y) === 1 ? HEARD_NO_STAY : step_heard_open(game, pl, i, x, fed);   // hidden: neither step nor staying
+}
+
+function step_heard_open(game, pl, i, x, fed) {
   if (x.moved === 0) return x.offered === pl.cr_id[i] ? HEARD_NO_STAY : HEARD_NOT;
   const creep = x.gait === GAIT_CREEP;
   const near = cheb(game.x, game.y, pl.cr_x[i], pl.cr_y[i]) <= cheb(x.px, x.py, pl.cr_x[i], pl.cr_y[i]);

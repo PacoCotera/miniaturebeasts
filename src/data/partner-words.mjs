@@ -7,6 +7,8 @@ export const WORD_PARTNER_COME = ', come';                  // the check button 
 export const WORD_GLOW_START = 'The tip of ';
 export const WORD_GLOW_AFTER = "'s tail glows gold. ";
 export const WORD_GLOW_FOG = 'Your Call reaches further in the fog.';
+export const WORD_HIDE_START = 'The stems close round you and ';
+export const WORD_HIDE_AFTER = '. No wild one notices you here.';
 export const WORD_GLOW_DARK = 'You see further in the dark.';
 // The first time a wild one hears him within the Loika's calm (design 12-22): her line (data/ease-words.mjs), then this.
 export const WORD_CALM_KEEPS = ' keeps her calm.';

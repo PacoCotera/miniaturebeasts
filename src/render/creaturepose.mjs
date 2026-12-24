@@ -82,7 +82,10 @@ function sole_line(pixels, size) {
 
 // How many rows of her picture `pixels` (size x size) are drawn when she is drawn lower (`lean`, drink_lean) in the grass: the rows
 // that fall below the line her soles stand on out of the grass are not, she sinks into it. All of them for the others.
-export const sunk_height = (pixels, size, lean) => (lean.sink === 1 ? Math.max(0, Math.min(size, sole_line(pixels, size) - lean.y)) : size);
+export const sunk_height = (pixels, size, lean) => (lean.sink === 1 ? sunk_by(pixels, size, lean.y) : size);
+
+// The same for a picture drawn `drop` pixels lower: the rows above the line its soles stand on, less the drop.
+export const sunk_by = (pixels, size, drop) => Math.max(0, Math.min(size, sole_line(pixels, size) - drop));
 
 // Does creature i lean toward the cup at `slot`? At her flowers the Peplos's cr_fid is a default or stale slot, not a cup she walked to:
 // she leans only toward a cup beside her. The Wickle (drawn from the side) only toward one east or west of her.

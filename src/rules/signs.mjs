@@ -5,7 +5,8 @@
 // first place she walks in; so are the two first-time lines of the Tuikis's glow (a Call in the fog, a step in the night).
 // Writes only through state/ (game_note_say).
 import {
-  MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_PARTNER, MSG_SIGN_GLOW_FOG, MSG_SIGN_GLOW_DARK, MSG_LEE,
+  MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_PARTNER, MSG_SIGN_GLOW_FOG, MSG_SIGN_GLOW_DARK,
+  MSG_SIGN_HIDE, MSG_LEE,
 } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -13,11 +14,12 @@ import { LEVEL_RAIN } from '../data/weather.mjs';
 import { SIGN_PRI_HAZARD, SIGN_PRI_NOTICE } from '../data/signs.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { level_sheltered } from '../state/level.mjs';
-import { partner_heel, partner_lights } from '../state/partner-lights.mjs';
+import { partner_heel, partner_lights, partner_hides } from '../state/partner-lights.mjs';
 import { partner_lee } from './lee.mjs';
 import { strike_lee_told } from '../state/strike.mjs';
 import { her_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
+import { ease_env_fill, ease_hidden, ease_part } from './ease.mjs';
 import { notes_louder_waiting } from './notes.mjs';
 import { at_night } from '../state/night.mjs';
 import { weather_level, weather_bank_near, weather_in_bank } from '../state/weather.mjs';
@@ -28,6 +30,12 @@ const ring_line = wild_line_new();   // what the status record will hold of the 
 function ring_drawn(game, lv) {
   wild_line_fill(ring_line, game, lv, her_screen(game, lv));
   return ring_line.ring > 0;
+}
+
+// Is he hidden on his tile (rules/ease.mjs ease_hidden), read on the place as it stands now.
+function hidden_here(game, lv) {
+  ease_env_fill(game, lv, ease_part(game, 0));
+  return ease_hidden(game.x, game.y) === 1;
 }
 
 // Open ground: an overhang or a cave shelters, trees do not; so does her lee (rules/lee.mjs).
@@ -54,6 +62,8 @@ export function signs_after_act(game, lv) {
   }
   if (ring_drawn(game, lv)) game_note_say(game, MSG_SIGN_RING, 0, 0, SIGN_PRI_NOTICE);
   if (partner_heel(game) === 1) game_note_say(game, MSG_SIGN_PARTNER, 0, 0, SIGN_PRI_NOTICE);   // her partner walks at his heel
+  // the Wickle at his heel hides him: he stands in long grass or reeds with her
+  if (partner_hides(game) === 1 && hidden_here(game, lv)) game_note_say(game, MSG_SIGN_HIDE, 0, 0, SIGN_PRI_NOTICE);
   // the Tuikis at his heel lights the night: his sight is five tiles, not three and a half
   if (partner_lights(game) === 1 && at_night(game)) game_note_say(game, MSG_SIGN_GLOW_DARK, 0, 0, SIGN_PRI_NOTICE);
 }

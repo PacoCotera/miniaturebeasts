@@ -267,4 +267,5 @@ export const MSG_NIGHT_KINDS = 110;   // a = id of the first closed, b = how man
 export const MSG_SIGN_GLOW_FOG = 111;    // a sign: the Tuikis at his heel, a Call in a fog bank, first time
 export const MSG_SIGN_GLOW_DARK = 112;   // a sign: the same, first time at night
 export const MSG_LEE = 113;          // her lee holds, the first time on a walk: "<name> plants herself beside you."
-export const MSG_COUNT = 114;
+export const MSG_SIGN_HIDE = 114;   // a sign: the Wickle at his heel hides him in long grass, first time: "The stems close round you..."
+export const MSG_COUNT = 115;
