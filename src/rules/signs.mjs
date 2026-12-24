@@ -16,7 +16,7 @@ import { game_note_say } from '../state/note-say.mjs';
 import { level_sheltered } from '../state/level.mjs';
 import { partner_heel, partner_lights } from '../state/partner-lights.mjs';
 import { partner_lee } from './lee.mjs';
-import { partner_weather } from './partner-weather.mjs';
+import { partner_weather } from '../state/partner-weather.mjs';
 import { PW_NONE, PW_SETTLE } from '../data/partner.mjs';
 import { weather_pt_told } from '../state/weather.mjs';
 import { strike_lee_told } from '../state/strike.mjs';

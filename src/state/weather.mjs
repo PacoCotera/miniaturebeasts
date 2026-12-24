@@ -9,7 +9,7 @@ import { realm_cell_by } from './realm.mjs';
 import {
   WD_N, WD_BAND_X, WD_BANK_X, WD_BANK_Y, WD_BANK_DX, WD_BANK_DY,
   BAND_W, BAND_SPEED, BAND_CRAWL, BAND_BEAT, RAIN_OFF, PEAK_OFF, LULL_CLOCK, LULL_FROM, LEVEL_NEAR, LEVEL_PEAK, LEVEL_RAIN, LEVEL_COVERED,
-  BANK_RADIUS, BANK_NEAR, TRAIL_THIS, TRAIL_KEPT,
+  BANK_RADIUS, BANK_NEAR, BANK_EDGE, BANK_X_MAX, BANK_Y_MAX, TRAIL_THIS, TRAIL_KEPT,
 } from '../data/weather.mjs';
 
 export function weather_new() {
@@ -238,9 +238,36 @@ export function weather_level(weather, col) {
   return gap < LEVEL_NEAR ? LEVEL_COVERED : 0;
 }
 
+// The bank's centre after one drift, kept inside the map; one that came in across the map's edge (rules/weather.mjs weather_cross) stands
+// outside it and drifts in by its own drift, it never jumps to the edge.
+export function weather_bank_drift(at, by, lo, hi) {
+  if (at < lo || at > hi) return at + by;
+  const next = at + by;
+  return next < lo ? lo : next > hi ? hi : next;
+}
+
 // The bank has started: this expedition has one and its action is reached.
 export function weather_bank_active(weather, acts) {
   return weather.bank_on !== 0 && acts >= weather.bank_at;
+}
+
+// The actions until the bank over the cell turns, 1 to `within`, else 0: it stands over the cell now and leaves, or it does not and comes
+// (it starts at its action, or drifts over). The same drift once an action as rules/weather.mjs weather_act, read ahead; nothing is
+// written.
+export function weather_bank_turns_in(weather, acts, cell, within) {
+  if (weather.bank_on === 0) return 0;
+  const cx = (cell % MAP_W) + 0.5, cy = Math.floor(cell / MAP_W) + 0.5;
+  const now = weather_in_bank(weather, acts, cell);
+  let x = weather.values[WD_BANK_X], y = weather.values[WD_BANK_Y];
+  for (let step = 1; step <= within; step++) {
+    const active = acts + step >= weather.bank_at;
+    if (active) {
+      x = weather_bank_drift(x, weather.values[WD_BANK_DX], BANK_EDGE, BANK_X_MAX);
+      y = weather_bank_drift(y, weather.values[WD_BANK_DY], BANK_EDGE, BANK_Y_MAX);
+    }
+    if ((active && Math.hypot(cx - x, cy - y) < BANK_RADIUS ? 1 : 0) !== now) return step;
+  }
+  return 0;
 }
 
 // The cell's centre is nearer the bank's centre than its radius.

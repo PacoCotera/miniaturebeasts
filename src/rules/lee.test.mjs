@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { game_new, game_set_cell, game_set_phase, game_set_pos, game_here, game_press_start } from '../state/game.mjs';
 import { dock_mibi_add, dock_mibi_set, dock_carry_add, dock_set_out } from '../state/dock.mjs';
 import { weather_band_set, weather_bank_set, weather_band_gone } from '../state/weather.mjs';
-import { partner_weather } from './partner-weather.mjs';
+import { partner_weather } from '../state/partner-weather.mjs';
 import { signs_partner_weather } from './signs.mjs';
 import { PW_NONE, PW_SETTLE, PW_BOUNCE } from '../data/partner.mjs';
 import { MSG_PT_SETTLES, MSG_PT_BOUNCES } from '../data/codes.mjs';

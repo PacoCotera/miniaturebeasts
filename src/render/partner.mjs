@@ -4,7 +4,7 @@ import { game_here } from '../state/game.mjs';
 import { curl_own, curl_art } from './creaturepose.mjs';
 import { PARTNER_STAY, PARTNER_WATCH_KIND, PARTNER_ALERT_FRAME, PW_NONE, PW_SETTLE } from '../data/partner.mjs';
 import { WILD_PLANTED_MS, WILD_SETTLED_MS, PARTNER_BOB_MS } from '../data/effects.mjs';
-import { partner_weather } from '../rules/partner-weather.mjs';
+import { partner_weather } from '../state/partner-weather.mjs';
 
 export const POSE_IDLE = 0;   // at his heel
 export const POSE_CURL = 1;   // waiting at night
