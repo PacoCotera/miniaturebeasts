@@ -85,9 +85,9 @@ function dot_at(out, cell) {
 
 // The shown dot of realm cell `cell`, gold on her rim.
 function dot_shown(out, game, cell) {
-  const i = (cell % MAP_W) - out.x0;
-  const j = ((cell / MAP_W) | 0) - out.y0;
-  dot_put(out, game, cell, DOT_SHOWN | (out.ring === 1 && ring_edge(i, j, out.side) === 1 ? DOT_RING : 0));
+  const col = (cell % MAP_W) - out.x0;
+  const row = ((cell / MAP_W) | 0) - out.y0;
+  dot_put(out, game, cell, DOT_SHOWN | (out.ring === 1 && ring_edge(col, row, out.side) === 1 ? DOT_RING : 0));
 }
 
 // Is the dot (i, j) of a grid `side` wide on its rim: the partner's ring?
