@@ -185,8 +185,8 @@ export function keep_rest_left(game) {
   return end_can_send(game) === 1 ? keep_part_left(game) : 0;
 }
 
-// Whether a Keep still press on creature `i` (-1: on none) runs to the next part of day (the bar says "until <part>"): at camp (by day or at night), and
-// her habit is not playing (it makes the press one beat, and the bar keeps its plain words then).
+// Whether a Keep still press on creature `i` (-1: on none) runs to the next part of day (the bar says "until <part>"): at camp, day or
+// night, and her habit is not playing (it makes the press one beat, and the bar keeps its plain words then).
 export function keep_runs_to_part(game, i) {
   return keep_rest_left(game) > 0 && habit_to_watch(game, i) === 0 ? 1 : 0;
 }
