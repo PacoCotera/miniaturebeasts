@@ -48,13 +48,15 @@ function reed_tint(sc, look) {
 // The ink a prop is drawn with: `lut` (its tile's table), but a tall grass clump (data/round.mjs WICKLE_CLUMP_SPRITES) takes the light of
 // the ground it stands on, each pixel by the ground's own dots (veil_pixel), the storm band's edge included: a tile's table whole would
 // lie flat grey on a ground the band only dots.
-// A reed takes it too when its picture crosses the veil's edge (reed_on_edge), each pixel by the ground under it.
-export function clump_ink(sc, port, kind, lut, edge = false, reed = false) {
-  if (!edge && !WICKLE_CLUMP_SPRITES.includes(kind)) return {
-    lut: reed && lut === sc.wl.storm ? reed_pick(lut) : lut, cut: null, light: null,
-  };
+// A reed takes it too when its picture crosses the veil's edge (reed_on_edge), each pixel by the ground under it. `reed`: null for what is
+// not a reed, else whether the reed's picture crosses that edge; a reed's green reads as 106 in the storm and in the dark (reed_pick).
+export function clump_ink(sc, port, kind, lut, reed = null) {
+  const own = reed !== null;
+  if (reed !== true && !WICKLE_CLUMP_SPRITES.includes(kind)) {
+    return { lut: own && lut === sc.wl.storm ? reed_pick(lut) : lut, cut: null, light: null };
+  }
   const look = ground_tint(sc, port);
-  const tint = reed ? reed_tint(sc, look) : look;
+  const tint = own ? reed_tint(sc, look) : look;
   return { lut: null, cut: null, light: (x, y, colour) => veil_pixel(sc.veil, tint, x + port.x, y + port.y, colour) };
 }
 

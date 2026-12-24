@@ -377,7 +377,7 @@ function prop_draw(port, world, set, sc, k) {
   if (!prop_shown(sc, lamped, tx, ty)) return;
   const at = { x: world.prop_x[k], y: world.prop_y[k] };
   const base = tree ? sc.light.trunk : sc.light.prop;
-  const ink = clump_ink(sc, port, kind, lit(sc, port, tx, ty, base), reed && reed_on_edge(sc, set, kind, at), reed);
+  const ink = clump_ink(sc, port, kind, lit(sc, port, tx, ty, base), reed ? reed_on_edge(sc, set, kind, at) : null);
   const rim = (set.sprite_flag[kind] & SPRITE_FLAG_STAND) !== 0 ? pool_rim(at.x, at.y) : null;
   if (rim !== null) ink.light = (x, y, colour) => rim[ink.lut === null ? colour : ink.lut[colour]];   // a low stone in her pool, once more
   if (lamped) lamp_ink(sc, ink, reed);
