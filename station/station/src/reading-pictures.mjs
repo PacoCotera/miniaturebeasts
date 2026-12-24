@@ -243,7 +243,8 @@ function discRim(out, cx, cy, rad, wid, col, alpha, glow) {   // a ring (wid wid
 const FACE_BG = hex("#141922").map((v) => v / 255);
 // A round face: the mibi's 64 px picture clipped to a disc on a dark ground, in a ring of width `wr` (disc { cx, cy, R, wr }; ring { rim, alpha }).
 function faceDisc(out, face, disc, ring) {
-  const { cx, cy, R, wr } = disc, f = face ? pixels(face) : null, at = (x, y) => Math.hypot(x - cx, y - cy);
+  const { cx, cy, R, wr } = disc, at = (x, y) => Math.hypot(x - cx, y - cy), e = face ? assetEntry(face) : null;
+  const f = e && e.status !== "empty" ? assetOf(face).rgba() : null;   // a baked face, or one made from the kind's stand (pictures.mjs)
   const draw = (paint) => paintPage(out, cx - R - 2, cy - R - 2, cx + R + 2, cy + R + 2, (x, y) => paint(at(x, y)));
   draw((d) => (d <= R - wr + 0.5 ? [FACE_BG, clamp01(R - wr + 0.5 - d)] : null));
   if (f) sprite(out, f, 64, 64, cx - R, cy - R, 2 * R, { clip: discClip(cx, cy, R - wr) });

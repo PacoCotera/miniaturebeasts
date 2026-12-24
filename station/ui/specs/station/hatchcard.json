@@ -80,7 +80,7 @@
   "markingsLike": "Markings: {look}, like {names}",
   "markingsNew": "Markings: {look}, new",
   "foot": "The rest of her page fills at the first look.",
-  "goal": {"wears": "Your aim: she wears {look}.", "wearsFirst": "Your aim: she wears {look}, the first of your {kind}s.", "missCarries": "Your aim: not this time. She carries {look}.", "miss": "Your aim: not this time."},
+  "goal": {"wears": "Your aim: she wears {look}.", "wearsFirst": "Your aim: she wears {look}, the first of your {kinds}.", "missCarries": "Your aim: not this time. She carries {look}.", "miss": "Your aim: not this time."},
   "cassette": {"line": "From {Name}'s cassette: {words}", "first": "one copy of {look}", "next": "one of {look}"},
   "name": "Name her",
   "subject": "{kind}",

@@ -21,7 +21,7 @@ import { holes_draw } from './holes.mjs';
 import { soil_of, way_pull } from './dig.mjs';
 import { ember_pick, ember_blit, ember_partner, creature_lut, light_is_night } from './ember.mjs';
 import { ground_draw } from './ground.mjs';
-import { world_ground_draw, clump_ink } from './world-ground.mjs';
+import { world_ground_draw, clump_ink, reed_on_edge, lamp_ink } from './world-ground.mjs';
 import { wayups_draw } from './wayup.mjs';
 import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
@@ -33,20 +33,21 @@ import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 import { slab_left_at, slab_slide_at } from './slabslide.mjs';
 import { wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
 import { piece_shown, piece_takeable, pawn_in_front, piece_draw, mark_draw, paw_draw, tuft_draw, peplos_shadow_draw } from './pieces.mjs';
-import { wickle_clump_draw } from './pieces.mjs';
+import { wickle_clump_draw, fringe_draw, FRINGE_PAWN, FRINGE_PARTNER } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
 import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
 import { reeds_place, reed_sort_over, reed_touches, head_sort, picture_on } from './reeds-clear.mjs';
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
-import { partner_drawn, partner_in_pack, partner_pose, partner_frame, partner_lift, partner_turned, POSE_IDLE } from './partner.mjs';
+import { partner_drawn, partner_drop, pair_hidden, partner_in_pack, partner_pose, partner_frame, partner_lift } from './partner.mjs';
+import { partner_turned, partner_look_x, POSE_IDLE } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 import { tdig_grit_of, gaps_add, gap_draw } from './tuikis-dig.mjs';
 import { pools_find, pool_draw, pool_rim } from './pool.mjs';
 import { GAP_MAX } from '../data/dig-spot.mjs';
-import { pose_or, curl_art, drink_lean, ghost_draw, sunk_height } from './creaturepose.mjs';
+import { pose_or, curl_art, drink_lean, ghost_draw, sunk_height, sunk_by } from './creaturepose.mjs';
 
 // A sprite of the tile set, its anchor on `at`, through `ink` = { lut, cut, light } (blit.mjs canvas_new; each may be null).
 function set_sprite_blit(port, set, kind, at, ink) {
@@ -88,12 +89,11 @@ function pawn_draw(port, art, sc) {
   const pawn = art.pawn[pawn_frame(game.facing, sc.walk, pawn_step_frame(sc.fx.pl, sc.now, sc.motion))];
   port_blit(port, bx, by, pic_of(pawn, PAWN_SIZE, PAWN_SIZE, game.facing === DIR_RIGHT), light_hero(sc.light, art.palette));
   if (game.carry) port_blit(port, bx + FRUIT_DX, by + FRUIT_DY, pic_of(art.fruit, FRUIT_W, FRUIT_H, false), sc.light.pawn);
+  if (pair_hidden(game, sc.lv) === 1) fringe_draw(port, sc, bx, by, FRINGE_PAWN);   // she hides him
 }
 
-// A wild creature is in the picture when the lamp reaches it (by day always: it shows under the veil too, as the page draws it),
-// drawn like the pawn, centred on its tile, turned to the left when it faces left.
+// A wild creature is drawn like the pawn when the lamp reaches it (by day always), centred on its tile, turned left if it faces left.
 const CREATURE_SLOT = -2;   // the extra list's code for creature i is CREATURE_SLOT - i (-1 is the pawn)
-
 const grit_at = { x: 0, y: 0 };   // where the grit of a dig is drawn
 
 // The grit under a Tuikis's dig at `at` (render/tuikis-dig.mjs), through the land's light where she stands.
@@ -142,10 +142,12 @@ function partner_draw(port, art, sc) {
   const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + (walks ? CREATURE_IDLE_FRAMES : 0)];
   const frame = partner_frame(pose, art, idle, sc);
   const at = { x: (place.pt_x + APRON) * TILE, y: (place.pt_y + APRON) * TILE };
-  const flip = partner_turned(pose, sc.game.x, place.pt_x);
-  const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX, top = at.y + PAWN_DY - partner_lift(pose, sc);
-  port_blit(port, shown, top, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip), creature_lut(art, sc.light, kind));
-  ember_blit(port, shown, top, ember_partner(art, sc.light, kind, pic_of(frame, CREATURE_SIZE, CREATURE_SIZE, flip)));
+  const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX, drop = partner_drop(sc.game, sc.lv);
+  const top = at.y + PAWN_DY + drop - partner_lift(pose, sc), flip = partner_turned(pose, partner_look_x(sc.game, place, pose), place.pt_x);
+  const picture = pic_of(frame, CREATURE_SIZE, drop === 0 ? CREATURE_SIZE : sunk_by(frame, CREATURE_SIZE, drop), flip);
+  port_blit(port, shown, top, picture, creature_lut(art, sc.light, kind));
+  ember_blit(port, shown, top, ember_partner(art, sc.light, kind, picture));
+  if (drop !== 0) fringe_draw(port, sc, shown, at.y + PAWN_DY, FRINGE_PARTNER);   // and her too
 }
 
 // The extra items drawn among the props: the pawn, the wild Loikas in sight, the bare bushes in sight, the slabs. A slot is a bush's or a
@@ -361,25 +363,25 @@ function extra_flush(port, art, sc, limit) {
   }
 }
 
-// Whether a prop on tile (tx, ty) is drawn: a tree's trunk wherever the veil leaves its tile (the lamp cuts its pixels dark past it),
-// any other prop only on a tile in the lamp's sight.
-function prop_shown(sc, tree, tx, ty) {
-  return (tree ? veil_hidden(sc.veil, tx, ty) : !tile_seen(sc, tx, ty)) ? 0 : 1;
+// Whether a prop on tile (tx, ty) is drawn: a tree's trunk or a reed (`lamped`) wherever the veil leaves its tile, any other only in sight.
+function prop_shown(sc, lamped, tx, ty) {
+  return (lamped ? veil_hidden(sc.veil, tx, ty) : !tile_seen(sc, tx, ty)) ? 0 : 1;
 }
 
 // Prop k of the list, when its tile is in sight. A tree's trunk and its crown are one object, one light.
 function prop_draw(port, world, set, sc, k) {
-  const tx = Math.floor(world.prop_x[k] / TILE);
-  const ty = Math.floor(world.prop_y[k] / TILE);
-  const tree = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN;
-  // a tree's trunk is drawn where any of its pixels lie in the lamp's round, and goes dark past it as the ground does (blit's lamp)
-  if (!prop_shown(sc, tree, tx, ty)) return;
+  const tx = Math.floor(world.prop_x[k] / TILE), ty = Math.floor(world.prop_y[k] / TILE);
+  const kind = world.prop_kind[k], tree = set.sprite_crown[kind] !== SPRITE_NO_CROWN;
+  const reed = world.reed_fam >= 0 && set.sprite_fam[kind] === world.reed_fam;
+  const lamped = tree || reed;   // drawn where any of its pixels lie in the lamp's round, and dark past it as the ground is
+  if (!prop_shown(sc, lamped, tx, ty)) return;
+  const at = { x: world.prop_x[k], y: world.prop_y[k] };
   const base = tree ? sc.light.trunk : sc.light.prop;
-  const ink = clump_ink(sc, port, world.prop_kind[k], lit(sc, port, tx, ty, base));
-  const rim = (set.sprite_flag[world.prop_kind[k]] & SPRITE_FLAG_STAND) !== 0 ? pool_rim(world.prop_x[k], world.prop_y[k]) : null;
+  const ink = clump_ink(sc, port, kind, lit(sc, port, tx, ty, base), reed ? reed_on_edge(sc, set, kind, at) : null);
+  const rim = (set.sprite_flag[kind] & SPRITE_FLAG_STAND) !== 0 ? pool_rim(at.x, at.y) : null;
   if (rim !== null) ink.light = (x, y, colour) => rim[ink.lut === null ? colour : ink.lut[colour]];   // a low stone in her pool, once more
-  if (tree) ink.lamp = sc.light;
-  set_sprite_blit(port, set, world.prop_kind[k], { x: world.prop_x[k], y: world.prop_y[k] }, ink);
+  if (lamped) lamp_ink(sc, ink, reed);
+  set_sprite_blit(port, set, kind, at, ink);
 }
 
 // The props, the bare bushes and the pawn in the order of their feet. Extra items (the pawn, each bare bush in sight) draw before a prop

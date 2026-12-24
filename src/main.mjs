@@ -29,7 +29,7 @@ import { seed_pick, record_new } from './main-seed.mjs';
 import { open_read } from './convert/open.mjs';
 import { leftout_line } from './convert/leftout.mjs';
 import { camera_draw } from './rules/camera.mjs';
-import { light_set } from './render/light.mjs';
+import { light_set, light_cross_draw } from './render/light.mjs';
 import { map_draw } from './render/map.mjs';
 import { panview_draw } from './render/panview.mjs';
 import { port_of } from './render/blit.mjs';
@@ -75,7 +75,7 @@ import { loaded_new, scene_new, play_new, goal_fill_name, status_make, pawn_righ
 import { wipe_build, wipe_before, wipe_after, wipe_paint } from './main-wipe.mjs';
 import { wipe_frame } from './ui/wipe.mjs';
 import {
-  screen_up, screen_hold, HOLD_NONE, HOLD_PEEK, HOLD_MAP, SCREEN_FIELD, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING,
+  screen_up, screen_hold, HOLD_NONE, HOLD_PEEK, HOLD_MAP, SCREEN_FIELD, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING,
   SCREEN_WATCH, SCREEN_HAUNT,
 } from './main-screen.mjs';
 import { sheets_show, sheets_build } from './main-sheets.mjs';
@@ -119,10 +119,11 @@ function place_redraw() {
   fx_before_draw(play.game, scene, platform_now(), 1 - platform_reduced_motion());
   if (out === 0 && screen_up() === SCREEN_WATCH) world_watch_ground_draw(view.pixels, port_of(view.pixels, cam), world, loaded.set, scene);
   else if (out === 0) {
-    world_draw(port_of(view.pixels, cam), world, loaded.set, loaded.art, scene);
+    light_cross_draw(scene.light, status, view.pixels, (pixels) => world_draw(port_of(pixels, cam), world, loaded.set, loaded.art, scene));
     fx_over(view.pixels, cam, loaded.fxart, platform_now());
     cues_over(view.pixels, loaded, cam, play.game);
-  } else panview_draw(view.pixels, { world, cam, dir: pan.dir, frac: out }, loaded, scene, play.held);
+  } else light_cross_draw(scene.light, status, view.pixels,
+    (to) => panview_draw(to, { world, cam, dir: pan.dir, frac: out }, loaded, scene, play.held));
 }
 
 // The peek: the whole place and what is round it in the view, the wind alone on the bottom line.
@@ -220,15 +221,17 @@ function on_key(key) {
 // The action goes to its rule and what it made to the view. A rest at camp's next slice is such an action too, one a frame (ACT_REST).
 function press_run(action) {
   const { spent, days } = play.game;
+  const rests = play.game.rest.ends;
   fx_before_press(play.game, far, platform_now());
   wipe_before(play.game);
   screen_press(play.game, play.held, loaded.realm, action);
   if (play.game.cross.slot >= 0) { cross_run().then(game_changed); return; }   // a step into the land beyond the map's edge
   wipe_after(play.game, platform_now(), 1 - platform_reduced_motion());
   fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());
-  const up = screen_up();
-  // the clock crossed into dusk or night, or the night passed: its card
-  if (up === SCREEN_FIELD || up === SCREEN_MAP || up === SCREEN_FACES || up === SCREEN_WATCH) card_note(play.game, spent, days);
+  // a rest at camp ended in this press: if the clock crossed into dusk or night, or the night passed, its painting (a walk or a wait
+  // raises none; the day's line says it)
+  const rested = play.game.rest.ends !== rests && end_can_send(play.game) === 1;   // at camp only: a wait away from it raises none
+  if (rested) card_note(play.game, play.game.rest.from, days);
   game_changed();
 }
 

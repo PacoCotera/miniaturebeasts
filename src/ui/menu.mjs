@@ -26,7 +26,7 @@ import { WORD_CASE_TITLE } from '../data/hold-words.mjs';
 import { WORD_PROBE } from '../data/probe-words.mjs';
 import { WORD_HER_ROW, WORD_HER_OPEN } from '../data/her-words.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
-import { WORD_PARTNER_ROW } from '../data/partner-words.mjs';
+import { WORD_PARTNER_ROW, WORD_PARTNER_COME } from '../data/partner-words.mjs';
 import { name_out } from '../state/restore-dock.mjs';
 import { end_can_send } from '../state/hold.mjs';
 import { cover_clear, menu_draw, menu_big_draw, MENU_ROW_H } from '../render/end.mjs';
@@ -46,7 +46,7 @@ const BIG = { x: 60, y: 116, w: 330, row_h: 62 };   // the sealed screen's box (
 const BIG_ROWS_Y = 10;        // the first row's top lies 10 px into the box; a row's words stand 11 px above its middle
 
 const st = {
-  open: 0, big: 0, rows: 0, sel: 0, her: -1, her_no: 0, pt_name: '', wait: MENU_WAIT_NONE,
+  open: 0, big: 0, rows: 0, sel: 0, her: -1, her_no: 0, pt_name: '', pt_come: 0, wait: MENU_WAIT_NONE,
   far_end: 0, far_wait: 0,    // the two rows that are dimmed where they do not work: End expedition away from the start, Wait while docked
   row: new Uint8Array(MENU_ROWS_MAX),
 };
@@ -68,7 +68,7 @@ export function menu_is_open() {
 }
 
 // Opens the menu. In the field: her page first when a Loika met is in sight (her id, else -1), then her partner's row when she walks at
-// his heel (stay: 1), then in a place the Map, End expedition
+// his heel (stay: 1, or 2 on a pod she smelled), then in a place the Map, End expedition
 // (dimmed away from the start), Wait (dimmed while the Companion is docked; wait: MENU_WAIT_*, rules/keep.mjs keep_wait_row), on the reach
 // view the Map (it opens the whole land; the start map is the whole land already), the Probe, the Case and the Log. On the sealed screen:
 // Next expedition, the Probe, the Case, Riding while the Station holds no mibi, the Log and New world.
@@ -85,10 +85,7 @@ export function menu_open(game, sealed, her, wait, stay) {
   st.far_wait = game.dock.seated !== 0 ? 1 : 0;
   if (her >= 0) row_add(ROW_HER);
   st.pt_name = '';
-  if (stay === 1) {   // her partner walks at his heel: the row that tells her to stay
-    st.pt_name = name_out(game.dock.mibi_name, game.partner);
-    row_add(ROW_STAY);
-  }
+  partner_row(game, stay);
   if (game.phase === PHASE_PLACE) row_add(ROW_MAP);
   row_add(ROW_END);
   if (wait !== MENU_WAIT_NONE) row_add(ROW_WAIT);
@@ -96,6 +93,14 @@ export function menu_open(game, sealed, her, wait, stay) {
   row_add(ROW_PROBE);
   row_add(ROW_CASE);
   row_add(ROW_LOG);
+}
+
+// Her partner's row: at his heel (stay: 1) it tells her to stay, on the pod she smelled (stay: 2) it says come.
+function partner_row(game, stay) {
+  st.pt_come = stay === 2 ? 1 : 0;
+  if (stay !== 1 && stay !== 2) return;
+  st.pt_name = name_out(game.dock.mibi_name, game.partner);
+  row_add(ROW_STAY);
 }
 
 function sealed_rows(game) {
@@ -169,7 +174,7 @@ FIXED_WORDS[ROW_CASE] = WORD_CASE_TITLE;
 export function menu_row_words(row) {
   if (row === ROW_END && st.far_end === 1) return WORD_END + MID + WORD_END_WHERE;
   if (row === ROW_HER) return loika_name_of(st.her_no) + WORD_HER_ROW;
-  if (row === ROW_STAY) return st.pt_name + WORD_PARTNER_ROW;
+  if (row === ROW_STAY) return st.pt_name + (st.pt_come === 1 ? WORD_PARTNER_COME : WORD_PARTNER_ROW);
   if (row === ROW_WAIT) return st.wait === MENU_WAIT_PLAIN ? WORD_WAIT : WORD_WAIT_TO + WORD_PARTS[st.wait];
   return FIXED_WORDS[row];
 }

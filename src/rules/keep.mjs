@@ -8,7 +8,7 @@
 // The offer's hold (keep_offer) and the menu's Wait row (keep_menu_wait) are the hold's other two callers. The reference's "the day ends"
 // stop is not made: no wait can end the walk.
 import { MSG_KEPT, MSG_HAB_NOTE, MSG_HAB_TELL, MSG_HAB_BEAT } from '../data/codes.mjs';
-import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, PART_DUSK, PART_FROM, COST_TAKE } from '../data/day.mjs';
+import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, PART_DUSK, PART_FROM, DAY_PART_N, DAY_LIGHT, COST_TAKE } from '../data/day.mjs';
 import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
 import { MENU_WAIT_NONE, MENU_WAIT_PLAIN } from '../data/end.mjs';
 import { CR_MAX, ST_TELLS } from '../data/creatures.mjs';
@@ -179,7 +179,7 @@ function keep_waits(game, lv, places, i, offered) {
   return KEEP_TEN;
 }
 
-// The light a hold at camp runs for: from dawn through dusk, to the next part of day's first light; 0 anywhere else and at night, where a
+// The light a hold at camp runs for: to the next part of day's first light (at night, the new day's dawn); 0 anywhere else, where a
 // hold is KEEP_MAX at most. (The reference stopped the rest at dusk; a dusk of 50 light was 50 presses of one light.)
 export function keep_rest_left(game) {
   return end_can_send(game) === 1 ? keep_part_left(game) : 0;
@@ -191,17 +191,19 @@ export function keep_runs_to_part(game, i) {
   return keep_rest_left(game) > 0 && habit_to_watch(game, i) === 0 ? 1 : 0;
 }
 
-// The light to the next part's first light, from dawn through dusk; 0 at night, where no part follows.
+// The light to the next part's first light, from dawn through dusk; at night, at camp, to the new day's first light (dawn); 0 at night
+// away from camp, where one plain wait is all.
 function keep_part_left(game) {
   const part = day_part(game.spent);
-  return part <= PART_DUSK ? PART_FROM[part + 1] - game.spent : 0;
+  if (part <= PART_DUSK) return PART_FROM[part + 1] - game.spent;
+  return end_can_send(game) === 1 ? DAY_LIGHT - game.spent : 0;
 }
 
 // What the menu's Wait row is (MENU_WAIT_*): in a place only; by day the part of day the wait runs to, anywhere in the place;
-// from dusk on, the plain row.
+// at night away from camp, the plain row (at camp it runs to dawn).
 export function keep_wait_row(game) {
   if (game.phase !== PHASE_PLACE) return MENU_WAIT_NONE;
-  return keep_part_left(game) > 0 ? day_part(game.spent) + 1 : MENU_WAIT_PLAIN;
+  return keep_part_left(game) > 0 ? (day_part(game.spent) + 1) % DAY_PART_N : MENU_WAIT_PLAIN;
 }
 
 // One slice of the rest at camp: up to KEEP_MAX waits of what is left. KEEP_RESTING while light is left and no stop came, else why the
@@ -239,7 +241,7 @@ export function keep_rest_next(game, lv, places) {
 
 // The menu's Wait row (the reference's menuWait :2074, away from camp the rewrite's own): by day, anywhere in a place, it is a rest to the
 // next part's first light with no creature to hold on and no habit's beat (the slices go on as keep_rest_next), stopped at the first of the
-// hold's stops; at night it is one plain wait.
+// hold's stops; at night away from camp it is one plain wait.
 export function keep_menu_wait(game, lv, places) {
   game_press_start(game);
   const left = keep_part_left(game);

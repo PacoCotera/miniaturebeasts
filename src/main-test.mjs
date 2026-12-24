@@ -253,7 +253,7 @@ function test_tools(ctx) {
   return {
     // the tally began ms ago and runs on the clock from there (-1: leave it)
     tally: (ms) => { if (ms >= 0) end_tally_open(platform_now() - ms, 0); ctx.redraw(); },
-    // the dusk, night or dawn card is up, as a press that crosses into it raises it
+    // the dusk, night or dawn card is up, as a rest at camp that ends in it raises it
     card: (name) => { card_raise(CARD_NAMES.indexOf(name)); ctx.redraw(); },
     // a cassette's card is up (the realm's one cassette is set to Hazel's looks), as ✓ on a cassette at a bed raises it
     cassette_card: (words, rare = false) => {

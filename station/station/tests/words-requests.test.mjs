@@ -3,6 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fill, spell, plural, count } from "../src/views/words.mjs";
+import { resolveOf } from "../src/lineage.mjs";
 import { req, slot, ph, plateDevice, slotAt } from "../src/views/requests.mjs";
 
 test("spell: one table, 0 to 12, the digits beyond", () => {
@@ -126,4 +127,20 @@ test("slotAt: a master placed at a rect, its id the master and the size drawn, i
     { kind: "slot", id: "frame:48x40", master: "frame", size: [48, 40], until: "its master" },
   ]);
   assert.deepEqual(Object.keys(requests[0]), ["kind", "id", "master", "size", "until"]);
+});
+
+test("a kind's name that ends in s is its own plural: your Tuikis, none of your Peplos", () => {
+  assert.equal(fill("your {kinds}", { kind: "Tuikis" }), "your Tuikis");
+  assert.equal(fill("none of your {kinds}", { kind: "peplos" }), "none of your peplos");
+  assert.equal(fill("your {kinds}", { kind: "Loika" }), "your Loikas");
+});
+
+test("the family tree's ring reaches every mibi by the arrows: reading order across blocks, ▲ only leaves from the top row", () => {
+  const nd = (id, row, u, block, parents = []) => ({ id, kind: "mibi", row, u, block, parents, children: [] });
+  const lin = { nodes: [nd("node.a", 0, 0, 0), nd("node.b", 0, 2, 1), nd("node.c", 1, 0, 2)] };
+  assert.equal(resolveOf(lin, "node.a", "close")["node.right"], "node.b", "▶ crosses to a mibi that shares no parents");
+  assert.equal(resolveOf(lin, "node.b", "close")["node.right"], "node.c", "▶ at a row's end goes on to the next row");
+  assert.equal(resolveOf(lin, "node.c", "close")["node.left"], "node.b");
+  assert.equal(resolveOf(lin, "node.c", "close")["node.parent"], "node.a", "▲ with no recorded parent goes to the nearest above");
+  assert.equal(resolveOf(lin, "node.a", "close")["node.parent"], undefined, "▲ from the top row leaves to the top bar");
 });
