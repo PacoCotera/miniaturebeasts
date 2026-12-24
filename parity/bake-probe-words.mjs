@@ -40,6 +40,10 @@ const EXTRA = [
   { id: 'keeps', name: 'Dotted ring \u00b7 she keeps here', short: 'Dotted ring' },
   { id: 'seen', name: 'Last seen \u00b7 she stood here', short: 'Last seen' },
   { id: 'dots', name: 'Dots \u00b7 the way you walked', short: 'Dots' },
+  { id: 'way', name: 'Way \u00b7 to your target', short: 'Way' },
+  { id: 'target', name: 'Target \u00b7 the place you chose', short: 'Target' },
+  { id: 'reach', name: 'Reach \u00b7 how far you can go', short: 'Reach' },
+  { id: 'cursor', name: 'Cursor \u00b7 where you look', short: 'Cursor' },
 ];
 const ref_count = tiles.length;
 tiles.push(...EXTRA);

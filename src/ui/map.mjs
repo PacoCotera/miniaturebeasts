@@ -19,6 +19,9 @@ import { screen_line_set, message_lines_show } from './screen.mjs';
 import { map_card_lines, map_card_finder, card_pieces } from './map-card.mjs';
 export { peek_landmark_line } from './map-card.mjs';   // look around's bottom line shares the card's words
 import { type_clean } from './type.mjs';
+import { once_spend } from '../state/once.mjs';
+import { ONCE_MET } from '../data/once.mjs';
+import { TILE_REACH, TILE_CURSOR } from '../data/probe-tiles.mjs';
 import { map_layers, map_layers_forms } from './map-layers.mjs';
 
 // open, the size shown, the cursor: the realm cell of the place the pad has chosen, and who: the Loika the finder is on, -1 for none;
@@ -64,6 +67,9 @@ export function map_ask(game, bump) {
 
 // Opens the map with the cursor on his place: at the reach from a place, at the whole land from the reach view (the reach already).
 export function map_open(game) {
+  // the reach's square and the cursor's frame join the Probe's signs on the map's first sight
+  once_spend(game.once, ONCE_MET + TILE_REACH);
+  once_spend(game.once, ONCE_MET + TILE_CURSOR);
   st.open = 1;
   st.size = game.phase === PHASE_MAP ? MAP_SIZE_WHOLE : MAP_SIZE_REACH;
   st.cursor = game.cell;

@@ -1,6 +1,6 @@
 // The Probe's sign tiles: the words as the reference writes them (its TILES table, commit f901589). Written by parity/bake-probe-words.mjs;
 // never edited by hand. A tile's name is the heading and the bottom line's first form, the short form its second.
-export const TILE_COUNT = 42;
+export const TILE_COUNT = 46;
 export const TILE_REF_COUNT = 36;   // the reference's tiles, with pictures in the Probe's pack; the rest are composed from the map's pieces
 export const TILE_TRACKS = 0;
 export const TILE_BEAT = 1;
@@ -44,10 +44,14 @@ export const TILE_BED = 38;
 export const TILE_KEEPS = 39;
 export const TILE_SEEN = 40;
 export const TILE_DOTS = 41;
+export const TILE_WAY = 42;
+export const TILE_TARGET = 43;
+export const TILE_REACH = 44;
+export const TILE_CURSOR = 45;
 export const TILE_ID = [
   "tracks", "beat", "strike", "bolt", "hollow", "storm", "pin", "beacon", "flag", "skull", "gate", "fogbank", "pod", "ring", "trail",
   "wpod", "tab", "stone", "warm", "charged", "warned", "call", "shield", "shelter", "full", "bank", "fruit", "bubN", "bubQ", "bubF", "bubS",
-  "tuft", "press", "dew", "untuva", "partner", "landmark", "landmarkq", "bed", "keeps", "seen", "dots"
+  "tuft", "press", "dew", "untuva", "partner", "landmark", "landmarkq", "bed", "keeps", "seen", "dots", "way", "target", "reach", "cursor"
 ];
 export const TILE_NAME = [
   "Tracks · creatures here",
@@ -92,6 +96,10 @@ export const TILE_NAME = [
   "Dotted ring · she keeps here",
   "Last seen · she stood here",
   "Dots · the way you walked",
+  "Way · to your target",
+  "Target · the place you chose",
+  "Reach · how far you can go",
+  "Cursor · where you look",
 ];
 export const TILE_SHORT = [
   "Tracks",
@@ -136,6 +144,10 @@ export const TILE_SHORT = [
   "Dotted ring",
   "Last seen",
   "Dots",
+  "Way",
+  "Target",
+  "Reach",
+  "Cursor",
 ];
 // The pieces of baked/probe-art.json in order: a picture for each tile, her cut on her page, the six pictures of the part of day (dawn
 // first), the ground tile and the three free places.

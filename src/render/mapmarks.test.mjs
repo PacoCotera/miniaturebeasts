@@ -24,6 +24,7 @@ import {
 import { strike_skull_set } from '../state/strike.mjs';
 import { TILE_COUNT, TILE_REF_COUNT } from '../data/probe-tiles.mjs';
 import { SIGNS } from '../data/signs.mjs';
+import { MAP_MARKS_OTHER } from '../data/map.mjs';
 import { ONCE_TILE } from '../data/once.mjs';
 
 // each piece's side, by code: the first fifteen, then 20 for those no test here draws, then the beat and the charge at 20 and 40
@@ -334,6 +335,13 @@ test('every mark the map or look around draws has a tile in the Probe, and a new
   }
 });
 
+test('every other mark of the map, the reach view and look around names a Probe tile too', () => {
+  for (const mark of MAP_MARKS_OTHER) {
+    assert.ok(mark.tile >= 0 && mark.tile < TILE_COUNT, mark.name);
+    assert.ok(ONCE_TILE.includes(mark.tile), 'a once code opens the tile of ' + mark.name);
+  }
+});
+
 test('in look around a landmark\'s mark is its small piece on the tile above its tile; on the map it is as it was', () => {
   const game = game_new();
   game.days = 1;
@@ -346,7 +354,8 @@ test('in look around a landmark\'s mark is its small piece on the tile above its
   const middle_x = 100 + LM_TILE[0] * 12 + 6;
   const top_y = 100 + LM_TILE[1] * 12;   // the top of the landmark's tile
   const plate = draw({ plate: 1 });
-  assert.equal(plate[(top_y - 12 - MAPPLATE_LIFT - 1) * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_20), 'the small piece rests on the tile above');
+  const above = top_y - 12 - MAPPLATE_LIFT - 1;
+  assert.equal(plate[above * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_20), 'the small piece rests on the tile above');
   assert.notEqual(plate[top_y * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_20), 'and does not lie on the landmark\'s tile');
   assert.notEqual(plate[(top_y + 18) * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_40), 'the large piece is not drawn');
   const map = draw({});
