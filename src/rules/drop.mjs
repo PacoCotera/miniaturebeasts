@@ -35,7 +35,9 @@ export function drop_go(game, i, x, y, face) {
 
 // The tiles within HOP_FRIGHT_NEAR of her, nearest first: by the larger of the two distances, then by the sum, then by row.
 const NEAR = [];
-for (let dy = -HOP_FRIGHT_NEAR; dy <= HOP_FRIGHT_NEAR; dy++) for (let dx = -HOP_FRIGHT_NEAR; dx <= HOP_FRIGHT_NEAR; dx++) NEAR.push([dx, dy]);
+for (let dy = -HOP_FRIGHT_NEAR; dy <= HOP_FRIGHT_NEAR; dy++) {
+  for (let dx = -HOP_FRIGHT_NEAR; dx <= HOP_FRIGHT_NEAR; dx++) NEAR.push([dx, dy]);
+}
 const near_key = ([dx, dy]) => Math.max(Math.abs(dx), Math.abs(dy)) * 10 + Math.abs(dx) + Math.abs(dy);
 NEAR.sort((left, right) => near_key(left) - near_key(right));
 
