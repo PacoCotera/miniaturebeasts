@@ -87,9 +87,11 @@ test('a pushed slab bursts and glints on the ground it left when something lay u
   const fx = fx_new();
   press(g, lv, fx, 100, 1, (gg) => game_emit(gg, EV_PUSHED, 0, UNDER_MAT));
   assert.deepEqual([fx.burst_x[0], fx.burst_y[0], fx.glint_x[0], fx.glint_y[0]], [6, 5, 6, 5]);
+  assert.deepEqual([fx.glide.from_x, fx.glide.to_x, fx.glide.from_y, fx.glide.to_y], [(6 + APRON) * TILE, (7 + APRON) * TILE, (5 + APRON) * TILE, (5 + APRON) * TILE]);
   const bare = fx_new();
   press(g, lv, bare, 100, 1, (gg) => game_emit(gg, EV_PUSHED, 0, UNDER_NONE));
   assert.deepEqual([bare.burst_n, bare.glint_n], [0, 0]);
+  assert.deepEqual([bare.glide.from_x, bare.glide.to_x], [(6 + APRON) * TILE, (7 + APRON) * TILE]);
 });
 
 test('a step, a feeding without her in the place and the other events make nothing; a refusal bumps and the Call rings', () => {

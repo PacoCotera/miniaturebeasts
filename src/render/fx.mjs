@@ -78,23 +78,23 @@ export function fx_new() {
 // ---------- what an event makes ----------
 const pos = { x: 0, y: 0, ok: 0 };
 
-// Where an event's effect stands, in place tiles: pos.ok is 0 when the thing is not found; a slab's (`moves` 1) is the tile it just left.
+// Where an event's effect stands, in place tiles: pos.ok is 0 when the thing is not found; a slab's (`moves` 1) is where it stands now.
 function pos_of(at, game, lv, first, second) {
   pos.ok = 1;
   if (at === AT_PAWN) { pos.x = game.x; pos.y = game.y; return; }
   if (at === AT_FRONT) { pos.x = game.x + DIR_DX[game.facing]; pos.y = game.y + DIR_DY[game.facing]; return; }
   if (at === AT_TILE) { pos.x = first; pos.y = second; return; }
   if (at === AT_BUSH) pos_of_piece(game, lv, second, 0);
-  else if (at === AT_SLAB_LEFT && second !== UNDER_NONE) pos_of_piece(game, lv, first, 1);
+  else if (at === AT_SLAB_LEFT) pos_of_piece(game, lv, first, 1);
   else if (at === AT_LOIKA) pos_of_loika(game, first);
   else pos.ok = 0;
 }
 
+// The bush or slab (`moves` 1) at place `piece` of the level's pieces: a slab is where it stands now, mid-slide.
 function pos_of_piece(game, lv, piece, moves) {
-  const slab = game_here(game).slab;
   if (piece < 0 || piece >= lv.feat_n) { pos.ok = 0; return; }
-  pos.x = moves === 1 ? slab_x_now(slab, piece, lv.feat_x[piece]) - DIR_DX[game.facing] : lv.feat_x[piece];
-  pos.y = moves === 1 ? slab_y_now(slab, piece, lv.feat_y[piece]) - DIR_DY[game.facing] : lv.feat_y[piece];
+  pos.x = moves === 1 ? slab_x_now(game_here(game).slab, piece, lv.feat_x[piece]) : lv.feat_x[piece];
+  pos.y = moves === 1 ? slab_y_now(game_here(game).slab, piece, lv.feat_y[piece]) : lv.feat_y[piece];
 }
 
 // The wild one whose id is `id`, where she stands in this place.
@@ -163,6 +163,15 @@ function motion_fx(fx, game, flags, clock) {
   if (flags & FXF_FLASH) fx.flash_at = clock.now;
 }
 
+// A slab pushed, standing now where it slid to: it slides from the tile it left; its star shows on that tile, and only when something lay
+// under it (0 when not). `pos` moves to the tile it left.
+function slab_pushed(fx, game, slot, under, clock) {
+  if (clock.motion === 1) slab_slide_start(fx.glide, slot, pos, game.facing, clock.now);
+  pos.x -= DIR_DX[game.facing];
+  pos.y -= DIR_DY[game.facing];
+  return under === UNDER_NONE ? 0 : 1;
+}
+
 // One event's row (event `event` of the press).
 function event_fx(fx, game, lv, event, clock) {
   const kind = game.ev_kind[event];
@@ -172,8 +181,8 @@ function event_fx(fx, game, lv, event, clock) {
   const second = game.ev_b[event];
   pos_of(EVENT_AT[kind], game, lv, first, second);
   if (pos.ok === 0) return;
+  if (kind === EV_PUSHED && slab_pushed(fx, game, first, second, clock) === 0) return;
   if (clock.motion === 1) motion_fx(fx, game, flags, clock);
-  if (kind === EV_PUSHED && clock.motion === 1) slab_slide_start(fx.glide, first, pos, game.facing, clock.now);
   if (flags & FXF_RING_HEARD) fx.ring_heard_at = clock.now;
   if (flags & FXF_GLINT) glint_add(fx, pos.x, pos.y, clock.now);
   if (flags & FXF_FLOAT) float_event(fx, kind, first, second, clock.now);

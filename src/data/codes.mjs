@@ -33,7 +33,7 @@ export const EV_SET_OUT = 7;      // a = the start cell
 export const EV_ENTERED = 8;      // a = the cell, b = 1 the first time he is in it
 export const EV_CROSSED = 9;      // a = the cell he left, b = the cell he is in
 export const EV_MAP_STEP = 10;    // a = the cell he left, b = the cell he is in
-export const EV_PUSHED = 11;      // a = the slab's place in the list, b = what lay under it
+export const EV_PUSHED = 11;      // a = the slab's place in the list, b = what lay under it (UNDER_NONE after the first push)
 export const EV_TOOK_POD = 12;    // a = the pod's ground
 export const EV_TOOK_LEFT = 13;   // a = the supply, b = how much
 export const EV_ENDED = 14;       // a = the branch (END_*), b = the crate's place in the Bay, or -1

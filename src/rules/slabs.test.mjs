@@ -10,7 +10,7 @@ import { hold_set_mat, podw_put, slab_move, slab_set_left } from '../state/hold.
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
-import { CAP, MAT_S, MAT_D, HOW_SLAB, FEAT_SLAB, UNDER_MAT, UNDER_FIND, UNDER_POD } from '../data/hold.mjs';
+import { CAP, MAT_S, MAT_D, HOW_SLAB, FEAT_SLAB, UNDER_MAT, UNDER_FIND, UNDER_POD, UNDER_NONE } from '../data/hold.mjs';
 import {
   EV_PUSHED, EV_TOOK_LEFT, MSG_NONE, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND, MSG_FULL,
 } from '../data/codes.mjs';
@@ -79,6 +79,9 @@ test('slabs_push: the slab moves one tile the way he faces (each of the four way
     assert.equal(g.presses, 1);
     assert.deepEqual(events(g), [EV_PUSHED]);
     assert.deepEqual([g.ev_a[0], g.ev_b[0]], [0, lv.feat_under[0]]);
+    game_set_pos(g, 4, 4);   // a second push of the same slab: nothing lay under it now
+    assert.equal(slabs_push(g, lv, 0), 1);
+    assert.deepEqual([g.ev_a[0], g.ev_b[0]], [0, UNDER_NONE]);
   }
 });
 
