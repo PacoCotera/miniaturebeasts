@@ -10,7 +10,7 @@ import {
   WORD_CARD_POD, WORD_CARD_FRUIT_ONE, WORD_CARD_FRUIT_MORE, WORD_CARD_LANDMARK, WORD_CARD_LANDMARK_NO_NAME, WORD_CARD_LANDMARK_TOLD,
   WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
   WORD_WAY_TO_FLAG, WORD_WAY_NONE, WORD_GO_THERE, WORD_WAY_BACK, WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE, WORD_CARD_KEEPS,
-  WORD_CARD_KINDS, WORD_CARD_MORE, WORD_CARD_SKULL, WORD_CARD_BEAT, WORD_CARD_BOLT,
+  WORD_CARD_KINDS, WORD_CARD_MORE, WORD_CARD_SKULL, WORD_CARD_BEAT, WORD_CARD_BOLT, WORD_CARD_SIDE, WORD_CARD_MIDDLE,
 } from '../data/map-words.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import { SP_N } from '../data/species.mjs';
@@ -35,6 +35,8 @@ import {
 import { known_signs } from '../state/map-signs.mjs';
 import { strike_skull_at } from '../state/strike.mjs';
 import { text_cap, MID } from './text.mjs';
+import { sweep_find, sweep_find_new, sweep_side } from '../rules/sweep-find.mjs';
+import { WAY_CLOSE } from '../data/walk.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 
 const who = [];      // the Loikas seen in the place being asked about
@@ -112,6 +114,15 @@ function fruit_line(game, cell) {
   return count === 1 ? WORD_CARD_FRUIT_ONE : count + WORD_CARD_FRUIT_MORE;
 }
 
+const SWEEP_AT = sweep_find_new();
+
+// " · north side" (" · in the middle"): the side of the place the tile lies in; nothing for no tile.
+function side_words(lv, x, y) {
+  if (x < 0) return '';
+  const side = sweep_side(lv, x, y);
+  return MID + (side === WAY_CLOSE ? WORD_CARD_MIDDLE : WORD_WAY[side] + WORD_CARD_SIDE);
+}
+
 // What the skull, the slow beat and the bolt the map marks the place with mean, one line, joined "x, y". The pod and the tracks have lines
 // of their own, said later in the card. Whole meanings only: the last ones that would crowd the line out of its room are left out.
 // `pieces` (emptied first): the map's piece of each meaning said, in the same order; they stand before the words.
@@ -120,8 +131,16 @@ function sign_line(game, cell, pieces) {
   const meanings = [];
   pieces.length = 0;
   if (strike_skull_at(game.strike, cell) === 1) { meanings.push(WORD_CARD_SKULL); pieces.push(MAPPIECE_SKULL_20); }
-  if ((signs & SIGN_BEAT) !== 0) { meanings.push(WORD_CARD_BEAT); pieces.push(MAPPIECE_BEAT_20); }
-  if ((signs & SIGN_BOLT) !== 0) { meanings.push(WORD_CARD_BOLT); pieces.push(MAPPIECE_BOLT_20); }
+  const lv = cell === game.cell && game.world !== null ? game.world.lv[cell] : null;   // the place he stands in says where, out of sight
+  const at = lv === null ? null : sweep_find(game, lv, SWEEP_AT);
+  if ((signs & SIGN_BEAT) !== 0) {
+    meanings.push(WORD_CARD_BEAT + (at === null ? '' : side_words(lv, at.pod_x, at.pod_y)));
+    pieces.push(MAPPIECE_BEAT_20);
+  }
+  if ((signs & SIGN_BOLT) !== 0) {
+    meanings.push(WORD_CARD_BOLT + (at === null ? '' : side_words(lv, at.stone_x, at.stone_y)));
+    pieces.push(MAPPIECE_BOLT_20);
+  }
   while (meanings.length > 1 && type_w(type_clean(meanings.join(', ')), 0) + pieces.length * MAPCARD_ICON_STEP > MSG_ROOM) {
     meanings.pop();
     pieces.pop();

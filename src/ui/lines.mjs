@@ -2,7 +2,8 @@
 // (ui/line-table.mjs). Pure: strings in, strings out, no LVGL call, so the parity check reads the same words the screen shows. The forms of
 // the bottom line's middle are the reference's lineBase: the place and what is to take, shortening to the count, then the state alone.
 import {
-  WORD_NOTHING_SEEN, WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_TO_TAKE, WORD_MORE_TO_TAKE, WORD_WILD_KIND, WORD_PARTS,
+  WORD_NOTHING_SEEN, WORD_SWEEP, WORD_CLOSE_BY, WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_TO_TAKE, WORD_MORE_TO_TAKE, WORD_WILD_KIND,
+  WORD_PARTS,
 } from '../data/words.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { CHECK_TEXT, MSG_TEXT, MSG_COMPOSE } from './line-table.mjs';
@@ -77,10 +78,16 @@ function fruit_nearest(st) {
   return st.left > 1 ? near + MID + (st.left - 1) + WORD_MORE_TO_TAKE : near;
 }
 
+// "nothing in sight to take", or what the sweep read out of sight and the way to it ("charged stone north").
+function nothing_seen(st) {
+  if (st.sweep === 0) return WORD_NOTHING_SEEN;
+  return WORD_SWEEP[st.sweep] + ' ' + (st.sweep_way === WAY_CLOSE ? WORD_CLOSE_BY : WORD_WAY[st.sweep_way]);
+}
+
 // The place's part of the bottom line (the reference's placeLine): what is to take, "explored" first once it is.
 function place_line(st, short) {
   const take = short ? st.left + WORD_TO_TAKE : fruit_nearest(st);
-  if (st.left === 0) return st.walked ? WORD_EXPLORED + MID + WORD_NOTHING_LEFT : WORD_NOTHING_SEEN;
+  if (st.left === 0) return st.walked ? WORD_EXPLORED + MID + WORD_NOTHING_LEFT : nothing_seen(st);
   return st.walked ? WORD_EXPLORED + MID + take : take;
 }
 
@@ -99,7 +106,7 @@ function middle_forms(st, land) {
   if (st.phase === PHASE_MAP) return lines_map_reach(st, land);
   if (st.phase !== PHASE_PLACE) return [land];
   if (st.edge) return [lines_map_edge(st)];
-  const state = st.walked ? WORD_EXPLORED : WORD_NOTHING_SEEN;
+  const state = st.walked ? WORD_EXPLORED : nothing_seen(st);
   const forms = [land + MID + place_line(st, 0), land + MID + place_line(st, 1), place_line(st, 1), state];
   // a strike mark says what its read adds, before the place
   if (st.check === CHECK_READ_MARK) forms.unshift(...pieces_mark_ctx(st.check_a));

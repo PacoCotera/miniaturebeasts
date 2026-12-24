@@ -34,7 +34,7 @@ export function left_new() {
 }
 
 // The way to something at (x, y) from the explorer: within 2 tiles it is close by, else the compass word.
-function way_to(game, x, y) {
+export function way_to(game, x, y) {
   if (cheb(x, y, game.x, game.y) <= 2) return WAY_CLOSE;
   return finds_way_of(x - game.x, y - game.y);
 }

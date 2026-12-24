@@ -52,6 +52,9 @@ export const WORD_CARD_WHO_TODAY = ' · seen T';                 // after a Loik
 export const WORD_CARD_SKULL = 'your lost pods lie here';
 export const WORD_CARD_BEAT = 'a pod not found yet';
 export const WORD_CARD_BOLT = 'a charged stone';
+// After a sign's words, the side of the place it lies in: "a charged stone · north side", the middle "· in the middle".
+export const WORD_CARD_SIDE = ' side';
+export const WORD_CARD_MIDDLE = 'in the middle';
 export const WORD_CARD_TRACKS ='Tracks · creatures here';
 export const WORD_CARD_POD = 'Pod · found, not taken';
 export const WORD_CARD_FRUIT_ONE = 'Fruit · seen, not taken';

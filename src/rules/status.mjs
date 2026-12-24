@@ -21,6 +21,7 @@ import {
 import { MSG_NONE, MSG_TAKE_ASK, MSG_CASSETTE_CARD, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE,
   MSG_TEACH_STRIKE, MSG_TEACH_WARM } from '../data/codes.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
+import { cheb } from './cheb.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
 import { prints_tile, prints_marks } from './prints.mjs';
 import { PRINT_MAX } from '../data/prints.mjs';
@@ -37,7 +38,8 @@ import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PARTNER_HEEL } from '../data/partner.mjs';
 import { marks_check_a } from './marks.mjs';
 import { day_level } from './day.mjs';
-import { left_new, left_fill, left_feed_fruit, left_way_round, left_hold_fruit } from './left.mjs';
+import { left_new, left_fill, left_feed_fruit, left_way_round, left_hold_fruit, way_to } from './left.mjs';
+import { sweep_find, sweep_find_new, SWEEP_NONE, SWEEP_STONE, SWEEP_POD } from './sweep-find.mjs';
 import { front_new, front_find } from './front.mjs';
 import { conditions_new } from './conditions.mjs';
 import { GAP_NONE } from '../data/weather.mjs';
@@ -209,6 +211,7 @@ export function status_new() {
     goal_name: '',                             // the place the goal band names when it is the target (main-scene.mjs goal_fill_name)
     spent: 0, days: 0, part: 0, level: 0, exp_n: 1, edge: 0, phase: 2, cell: 0,
     near: LEFT_FRUIT,                          // the kind of the nearest thing in sight to take (pods, slab finds and fruit)
+    sweep: 0, sweep_way: 0,                   // the sweep's stone or beat out of sight (SWEEP_* kind, 0 for none) and the way to it
     lcount: new Uint8Array(LEFT_KINDS),        // how many of each kind are in sight, and the way to the nearest of each
     lway: new Uint8Array(LEFT_KINDS),
     wild: -1,                                  // the named one while her kind is unidentified, else -1: "a wild Loika" (spName :1090)
@@ -286,6 +289,22 @@ function left_bar_fill(out, game, lv) {
   out.lway.set(scan.way);
 }
 
+// What the sweep read in the place and he cannot see yet: the nearer of a charged stone and a pod not found, and the way to it. Said only
+// where the bar has nothing in sight to take (ui/lines.mjs place_line).
+const SWEEP_AT = sweep_find_new();
+function sweep_fill(out, game, lv) {
+  out.sweep = SWEEP_NONE;
+  out.sweep_way = WAY_CLOSE;
+  if (out.left !== 0 || game_here(game).walked === 1) return;
+  sweep_find(game, lv, SWEEP_AT);
+  const stone = SWEEP_AT.stone_x < 0 ? -1 : cheb(SWEEP_AT.stone_x, SWEEP_AT.stone_y, game.x, game.y);
+  const pod = SWEEP_AT.pod_x < 0 ? -1 : cheb(SWEEP_AT.pod_x, SWEEP_AT.pod_y, game.x, game.y);
+  if (stone < 0 && pod < 0) return;
+  const stone_first = pod < 0 || (stone >= 0 && stone <= pod);
+  out.sweep = stone_first ? SWEEP_STONE : SWEEP_POD;
+  out.sweep_way = stone_first ? way_to(game, SWEEP_AT.stone_x, SWEEP_AT.stone_y) : way_to(game, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
+}
+
 // The tile the check button marks with the amber corners: the one in front, the creature's (its id is what the label says), or the
 // print it reads; -1 for none.
 function check_mark_fill(out, game, lv, creature) {
@@ -349,6 +368,7 @@ export function status_fill(out, game, lv, world = null) {
   out.dark = game.strike.dark;
   const creature = check_fill(out, game, lv, world);
   left_bar_fill(out, game, lv);
+  sweep_fill(out, game, lv);
   check_mark_fill(out, game, lv, creature);
   prints_marks(out, game, lv);
   takemarks_fill(out.take, game, lv);
