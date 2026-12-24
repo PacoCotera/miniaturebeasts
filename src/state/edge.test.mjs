@@ -12,8 +12,10 @@ import { PACK_OK } from '../store/pack.mjs';
 import { level_make } from '../store/level.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_walks } from '../state/level.mjs';
-import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_WATER, T_ROCK, T_TRUNK, T_DEEP, T_WADE, T_SCREE, PRESS_STONE, PRESS_TREE } from '../data/walk.mjs';
-import { MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP } from '../data/codes.mjs';
+import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_WATER, T_ROCK, T_TRUNK, T_DEEP, T_WADE, T_SCREE,
+  PRESS_STONE, PRESS_TREE } from '../data/walk.mjs';
+import { MSG_BLOCK_WADE, MSG_BLOCK_SCREE } from '../data/codes.mjs';
+import { MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP } from '../data/codes.mjs';
 
 const here = (rel) => new URL(rel, import.meta.url).pathname;
 const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));
