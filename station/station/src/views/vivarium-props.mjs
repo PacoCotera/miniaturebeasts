@@ -123,7 +123,8 @@ function elderWords(st, mibi, settings, words) {
 }
 // A mibi of lower vigour at home says so in the card's head, under the state words (the plates stay where they are); one away, carried or tucked is as active as today and says nothing
 const vigourLine = (st, sv, m, Sg) => !!Sg.state.vigourLower && whereOf(st, sv, m) === "room" && restLowOf(m) > 0;
-// The Loika, the Tuikis and the Untuva help when they walk with him, and a lower vigour weakens that help; the card says so for them (owner 2026-12-22 12:27). The other kinds keep the plain line.
+// The Loika, the Tuikis and the Untuva help when they walk with him, and a lower vigour weakens that help (owner 2026-12-22 12:27);
+// the card says so for them. The other kinds keep the plain line.
 const HELPING_SP = [0, 1, 2];
 const vigourWords = (mibi, Sg) => (HELPING_SP.includes(mibi.sp) && Sg.state.vigourLowerHelp) || Sg.state.vigourLower;
 export function stateWords(st, sv, m, settings, Sg) {

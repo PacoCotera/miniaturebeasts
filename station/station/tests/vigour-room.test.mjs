@@ -49,6 +49,6 @@ test("vigour in the room view (S5): the share below full goes to the walker as r
   b2.sp = 6;   // the Azkon's shelter does not weaken: it keeps the plain line
   assert.equal(V(b2).vigour, "Vigour: lower.\nShe rests more.");
   S.normalize(w.st);
-  assert.deepEqual([a.vigour, b2.vigour, c.vigour], [60, 50, 100], "the Station writes each mibi's vigour in percent for the Companion to read at the dock");
+  assert.deepEqual([a.vigour, b2.vigour, c.vigour], [60, 50, 100], "the Station writes each vigour in percent for the dock");
   tuck(w, a); assert.equal(build(w, sv0(), { last: a.id, focus: "plate.0" }).props.regions.card.vigour, undefined, "a mibi tucked away says nothing: she is not at home");
 });
