@@ -14,8 +14,7 @@ import { game_note_say } from '../state/note-say.mjs';
 import { game_partner_stay } from '../state/partner.mjs';
 import { partner_heel } from '../state/partner-lights.mjs';
 import { pods_nose_find, pods_shown_buried_near } from './pods.mjs';
-import { sites_rim_refuses } from './sites.mjs';
-import { stand_wild } from './stand.mjs';
+import { stand_wild, stand_step } from './stand.mjs';
 
 // The tiles between two tiles, up and down and across.
 function tiles_between(ax, ay, bx, by) {
@@ -30,7 +29,7 @@ function free_for_her(game, lv, x, y, pod) {
 // May she take the step `dir` from her tile: a free tile, and no cliff line between the two.
 function step_free(game, lv, place, dir, pod) {
   const [nx, ny] = [place.pt_x + DIR_DX[dir], place.pt_y + DIR_DY[dir]];
-  return sites_rim_refuses(lv, place.pt_x, place.pt_y, nx, ny) === 0 ? free_for_her(game, lv, nx, ny, pod) : 0;
+  return (nx !== pod.x || ny !== pod.y) && stand_step(game, lv, place.pt_y * 64 + place.pt_x, nx, ny) === 1 ? 1 : 0;
 }
 
 // Does the step `dir` from her tile bring her nearer the tile `to`?

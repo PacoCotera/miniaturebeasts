@@ -118,6 +118,11 @@ export function stand_wild(game, lv, self, x, y) {
 const NEXT_DX = [0, 1, -1, 0, 1, -1, 1, -1];   // the reference's freeAround order: south, east, west, north, then the corners
 const NEXT_DY = [1, 0, 0, -1, 1, 1, -1, -1];
 
+// May a walker on wild feet step from tile `at` (y * 64 + x) to its neighbour (nx, ny): ground to stand on, nothing on it, no rim.
+export function stand_step(game, lv, at, nx, ny) {
+  return stand_wild(game, lv, -1, nx, ny) === 1 && sites_rim_refuses(lv, at % 64, (at / 64) | 0, nx, ny) === 0 ? 1 : 0;
+}
+
 // A free tile beside (x, y) for a second pod, or for a creature coming out of its hole (the reference's freeAround): reachable ground that
 // can be stood on, nothing on it, no rim line between. Returns y * 64 + x, or -1.
 export function free_around(game, lv, x, y) {
