@@ -43,7 +43,7 @@ export function check_label_slot() {
   return slot;
 }
 
-// Keep still on creature `i`: at camp by day the hold runs to the next part of day, and the label says so.
+// Keep still on creature `i`: at camp the hold runs to the next part of day, and the label says so.
 function keep(game, i) {
   slot = i;
   return keep_runs_to_part(game, i) === 1 ? CHECK_KEEP_TO : CHECK_KEEP;

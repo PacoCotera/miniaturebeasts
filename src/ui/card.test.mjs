@@ -4,8 +4,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CARD_DUSK, CARD_NIGHT, CARD_DAWN, CARD_NONE, CARD_W, CARD_H } from '../data/cards.mjs';
 import { PART_FROM } from '../data/day.mjs';
-import { game_new } from '../state/game.mjs';
+import { game_new, game_set_phase } from '../state/game.mjs';
 import { card_build, card_is_up, card_raise, card_note, card_pass, card_show } from './card.mjs';
+import { MENU_WAIT_NONE } from '../data/end.mjs';
+import { PHASE_PLACE } from '../data/expedition.mjs';
+import { menu_open, menu_is_open } from './menu.mjs';
 import { screens_fixture } from './screens-fixture.mjs';
 
 const log = screens_fixture();
@@ -28,6 +31,18 @@ test('a card comes up when the clock crosses into dusk or night or the night pas
   card_pass();
   game.spent = PART_FROM[2];
   assert.equal(card_note(game, PART_FROM[1], game.days), 0, 'morning to midday raises none');
+});
+
+test('passing a card shuts the menu a Wait left open: dusk, night and the new day', () => {
+  const game = game_new();
+  game_set_phase(game, PHASE_PLACE);
+  for (const kind of [CARD_DUSK, CARD_NIGHT, CARD_DAWN]) {
+    menu_open(game, 0, -1, MENU_WAIT_NONE);
+    card_raise(kind);
+    card_pass();
+    assert.equal(menu_is_open(), 0, 'the menu is shut with the card');
+    assert.equal(card_is_up(), 0);
+  }
 });
 
 test('a card is painted from its colour numbers and table once, and shown or taken away', () => {

@@ -3,7 +3,7 @@
 // The hold is one beat while the habit of the one he is on plays; else waits until a stop, KEEP_MAX at most, the stops tested after each
 // wait in this order: her ease is not what it was when the hold began, a tell started or ended in his sight, the rain over the place
 // started or stopped, the part of day changed. The plain hold is a loop inside one press: nothing of it is kept in the game.
-// At camp by day (keep_rest_left) the hold is a rest to the next part's first light, run in slices of KEEP_MAX: the first in the press, the
+// At camp (keep_rest_left) the hold is a rest to the next part's first light, run in slices of KEEP_MAX: the first in the press, the
 // others one a frame (keep_rest_next, while game.rest.on), the keys waiting; a strike waiting to land and a lost plate end it too.
 // The offer's hold (keep_offer) and the menu's Wait row (keep_menu_wait) are the hold's other two callers. The reference's "the day ends"
 // stop is not made: no wait can end the walk.
@@ -185,8 +185,8 @@ export function keep_rest_left(game) {
   return end_can_send(game) === 1 ? keep_part_left(game) : 0;
 }
 
-// Whether a Keep still press on creature `i` (-1: on none) runs to the next part of day (the bar says "until <part>"): at camp by day, and
-// her habit is not playing (it makes the press one beat, and the bar keeps its plain words then).
+// Whether a Keep still press on creature `i` (-1: on none) runs to the next part of day (the bar says "until <part>"): at camp, day or
+// night, and her habit is not playing (it makes the press one beat, and the bar keeps its plain words then).
 export function keep_runs_to_part(game, i) {
   return keep_rest_left(game) > 0 && habit_to_watch(game, i) === 0 ? 1 : 0;
 }
