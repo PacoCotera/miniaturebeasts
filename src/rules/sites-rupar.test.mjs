@@ -363,10 +363,10 @@ test('her bank habit: its words, and a note at each range: far says her bank, mi
   note_take(s.g, s.lv, null, s.i);
   assert.equal(rec() & GOT_COAT, GOT_COAT);
   game_set_pos(s.g, 6, FOOT + 1);   // near
-  note_take(s.g, s.lv, null, s.i);
+  const near = habit_note_line({ msg_a: ID, msg_b: note_take(s.g, s.lv, null, s.i), names });
+  assert.ok(near.endsWith(' · her face · a shed claw for the Station'), near);
   assert.equal(rec() & (GOT_FACE | REC_KEPT), GOT_FACE | REC_KEPT);
-  assert.equal(s.g.hold.sample_n, 1);
-  assert.equal(s.g.hold.sample_item[0], ITEM_CLAW);
+  assert.deepEqual([s.g.hold.sample_n, s.g.hold.sample_item[0]], [1, ITEM_CLAW]);
 });
 
 // ---------- her slats to the sun (rules/sun.mjs): midday, at her sunning spot, in clear air, once a day ----------

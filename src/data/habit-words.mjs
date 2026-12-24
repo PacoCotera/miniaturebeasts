@@ -87,7 +87,7 @@ export const WORD_NOTE_SAMPLE = [
   ' · a shed scale for the Station',   // a Tuikis's claw-coded keepsake (data/hold.mjs item_noun)
 ];
 // A keepsake whose noun is its kind's own, by habit row ('' says the item's): the Wickle's tuft of her plume.
-export const WORD_NOTE_SAMPLE_OWN = ['', '', '', '', '', '', '', '', '', '', ' · a tuft of her plume for the Station', ''];
+export const WORD_NOTE_SAMPLE_OWN = ['', '', '', '', '', '', '', '', '', '', ' · a tuft of her plume for the Station', '', ''];
 export const WORD_NOTE_NO_ROOM = ' · The satchel is full · the sample stays';
 
 // By habit code (none, sleep, calm, shake): its name, what its card still asks by want (the sleep card's last is its own line; the
