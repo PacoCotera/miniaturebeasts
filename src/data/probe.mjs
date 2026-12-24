@@ -1,6 +1,6 @@
 // The Probe screen and her page: where each piece stands (the reference's drawProbe and drawHer, commit f901589, on its 450 x 600 screen)
 // and the numbers they are built from. Plain numbers only.
-import { PIECE_COUNT } from './probe-tiles.mjs';
+import { PIECE_COUNT, TILE_COUNT } from './probe-tiles.mjs';
 
 // The Probe's pack (baked/pack/probe.pack): two entries a piece in the order of PIECE_NAME (the picture at 2 * i, its colours after it),
 // then the menus' seven icons: the field menu's probe, her page, the map and Wait, and the sealed screen's next, riding and world rows.
@@ -74,7 +74,7 @@ export const TILE_Y0 = 230;
 export const TILE_PITCH = 46;
 export const TILE_COLS = 9;
 export const TILE_ROWS = 4;
-export const TILE_SHOWN = 42;   // the most the list holds: every tile of data/probe-tiles.mjs
+export const TILE_SHOWN = TILE_COUNT;   // the most the list holds: every tile of data/probe-tiles.mjs
 export const TILE_SIZE = 40;
 
 // What the Probe's own price for the next tier costs, the reference's PRICE (tuning.mjs).
