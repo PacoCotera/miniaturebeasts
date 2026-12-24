@@ -235,6 +235,8 @@ const ADDED = {
   51: [],   // every land slot is the Meadows' (the start value), no land away
   52: ['dg_count', 'dg_cell', 'dg_kind', 'dg_x', 'dg_y'],   // nothing left by a Rupar
   53: [],   // nobody has settled: the quiet counts, the places' settle moments and the acts start at 0
+  54: [],   // the day is 1800 light: no new field
+  55: ['mibi_vigour'],   // none handed over: full vigour, no elder
 };
 
 export function state_apply(rec, format, written) {

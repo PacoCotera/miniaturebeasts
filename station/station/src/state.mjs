@@ -2,7 +2,7 @@
 // function over it. No drawing, no DOM: the tests run this in Node. Screens call these and read
 // the results; presentation events come back as return values, never as side effects on a renderer.
 // The Companion page owns every top-level field of the save and reads these fields of `st`:
-// accepted, dockN, known, probe, carryReqs, returned (with species, gs, and rg, the region it goes back to; none means region 1), and each mibi's id, name, sp, species, spName, born, since, sinceFloor, from, bonded.
+// accepted, dockN, known, probe, carryReqs, returned (with species, gs, and rg, the region it goes back to; none means region 1), and each mibi's id, name, sp, species, spName, born, since, sinceFloor, vigour (percent, written by normalize), elder (set once her family is seven generations deep), from, bonded.
 // The care fields of a mibi (plays, grownTurn, notches, outings, bonded) are the Companion's; the Station mirrors them at the dock (mergeCare) and never writes one, except normalize's additive defaults and the one-time back-fill of plays from tends.
 // Those keep their shape.
 // mapSeen is the Station's own: what the docked save showed of the land at the last lift, so the map room can outline what the next
@@ -271,7 +271,7 @@ export function normalize(st, now = Date.now()) {
     if (!Number.isInteger(m.since) || m.since <= 0) { delete m.since; delete m.sinceFloor; if (now >= GOOD_CLOCK) { m.since = now; m.sinceFloor = true; } }   /* an older save holds no clock for the mibi: it has been yours for at least this long, written once and never again (additive, no schema bump); an unset clock writes nothing and the first good one does */
     if (!(m.growAt > 0) && m.grownTurn == null && (st.turn | 0) - (m.born || 0) < JUVENILE_TURNS && now >= GOOD_CLOCK) m.growAt = now + GROW_UP_MS;   /* a young mibi in a save with no hatch clock counts its two hours from this load (additive, no schema bump) */
     m.plays = m.plays > 0 ? m.plays | 0 : m.tends > 0 ? m.tends | 0 : 0; if (m.grownTurn === undefined) m.grownTurn = null;   /* plays: the Companion's Play together count; an older save back-fills it once from its tends, which stay unread (additive, no schema bump) */ }
-  keepOldElders(st); for (const m of st.mibis) pageOf(m);   /* her page's state: an older mibi keeps what it had read (looked, doings fully sighted); additive, no schema bump */
+  keepOldElders(st); for (const m of st.mibis) { pageOf(m); m.vigour = Math.round(100 * vigourOf(m)); }   /* her page's state: an older mibi keeps what it had read (looked, doings fully sighted); additive, no schema bump */
   normalizeFeatures(st); if (!Array.isArray(st.roomMeta)) st.roomMeta = []; if (!Array.isArray(st.finds)) st.finds = [];   /* each room's theme, and the themed finds held at home (rooms-rules.json; additive, no schema bump): a room with no entry is the i-th theme, settled */
   if (!Array.isArray(st.carryReqs)) st.carryReqs = []; if (!(st.carrySeq >= 0)) st.carrySeq = 0; if (!(st.carryRefusedSeen >= 0)) st.carryRefusedSeen = 0;
   delete st.bench;   /* the bench's day ledger is gone (2026-11-03): an older save's copy is dropped, nothing else changes */
@@ -1308,7 +1308,7 @@ export function seedAdults(st, species, seed, n = 2, settings = DEFAULT_SETTINGS
 }
 
 // --- The cross (decided; M4): two adults of one species make one child --------
-import { cross as crossGenomes, forecast as crossForecast, kinship as pedigreeKinship, directKin, vigourOfF, podMinutes, rest as restOfPairings, restLeft } from "./genome.mjs";
+import { cross as crossGenomes, forecast as crossForecast, kinship as pedigreeKinship, directKin, vigourOf, vigourOfF, podMinutes, rest as restOfPairings, restLeft } from "./genome.mjs";
 export const crossCost = (settings = DEFAULT_SETTINGS, pods = 1) => ({ e: price(PRICE.crossE, settings), d: 0,
   s: price(PRICE.crossS, settings) + (pods > 1 ? price(PRICE.secondS, settings) : 0) });
 // The pedigree by id, never by digest (two mibis with equal genomes are two mibis): an id names a mibi's record in the vivarium, else the

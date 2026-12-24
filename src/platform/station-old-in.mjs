@@ -3,7 +3,7 @@
 // C-shaped and never ported (the device has a link driver in its place).
 import { BAY } from '../data/cargo.mjs';
 import { MIBI_MAX, KNOWN_MAX } from '../data/save-limits.mjs';
-import { REQ_MAX, REQ_ADD, REQ_HOME, NAME_MAX, RET_MAX } from '../data/dock.mjs';
+import { REQ_MAX, REQ_ADD, REQ_HOME, NAME_MAX, RET_MAX, MIBI_ELDER_BIT } from '../data/dock.mjs';
 import { WORD_GROUND } from '../data/hold-words.mjs';
 import { ret_assign } from './station-old-ret.mjs';
 
@@ -56,6 +56,12 @@ function read_name(name, inn, at) {
   for (let k = 0; k < length; k++) inn.mibi_name[at * NAME_ROW + k] = bytes[k];
 }
 
+// What weakens or doubles her help on the walk, in one byte: her vigour in percent (none counts as full: 0) and the elder bit.
+function read_help(mibi, inn, at) {
+  const percent = Number.isFinite(mibi.vigour) ? Math.min(100, Math.max(0, Math.round(mibi.vigour))) : 0;
+  inn.mibi_vigour[at] = percent | (mibi.elder ? MIBI_ELDER_BIT : 0);
+}
+
 function read_mibis(st, inn) {
   const list = Array.isArray(st.mibis) ? st.mibis : [];
   for (let i = 0; i < list.length && inn.mibi_n < MIBI_MAX; i++) {
@@ -67,7 +73,7 @@ function read_mibis(st, inn) {
     inn.mibi_born[at] = mibi.born | 0;
     inn.mibi_grow_at[at] = seconds(mibi.growAt);
     inn.mibi_since[at] = seconds(mibi.since);
-    inn.mibi_since_floor[at] = mibi.sinceFloor ? 1 : 0;
+    read_help(mibi, inn, at);
     inn.mibi_released[at] = mibi.released ? 1 : 0;
     inn.mibi_bonded[at] = mibi.bonded ? 1 : 0;
     inn.mibi_from[at] = mibi.from ? mibi.from.n | 0 : 0;

@@ -9,6 +9,10 @@ export const REQ_MAX = 8;             // the Station's carry requests in one rea
 export const RET_MAX = 8;             // pods the Station returns in one reading
 export const PEND_MAX = 64;           // pods returned and waiting for their first visit to the place (an old save holds up to 28)
 export const REFUSED_MAX = 3;         // the last refusals kept, so the Station can say "stayed home"
+// One byte of a mibi's help (state/dock.mjs mibi_vigour): her vigour in percent in the low seven bits, 0 none (counts as full), and
+// MIBI_ELDER_BIT when the Station says she is an elder.
+export const MIBI_VIGOUR_MASK = 127;
+export const MIBI_ELDER_BIT = 128;
 export const NAME_MAX = 24;           // letters of a mibi's name (a name is stored with one more, the end)
 
 // Why the Companion refused a request to take a mibi along (the order the Station's words use).

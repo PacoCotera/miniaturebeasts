@@ -57,7 +57,7 @@ function mibi_row(inn, id, name, released, bonded) {
   inn.mibi_born[at] = 5;
   inn.mibi_grow_at[at] = 7000;
   inn.mibi_since[at] = 6000;
-  inn.mibi_since_floor[at] = 0;
+  inn.mibi_vigour[at] = 0;
   inn.mibi_released[at] = released;
   inn.mibi_bonded[at] = bonded;
   inn.mibi_from[at] = 3;
@@ -443,7 +443,7 @@ test('what the Companion says at a dock: its numbers, its crates as they stand, 
   g.exp_n = 4;
   const d = g.dock;
   dock_mibi_add(d, 12, 0, 3);
-  dock_mibi_set(d, 0, { born: 5, grow_at: 7000, since: 6000, since_floor: 0, bonded: 1, name: new Uint8Array(ROW), name_at: 0 });
+  dock_mibi_set(d, 0, { born: 5, grow_at: 7000, since: 6000, vigour: 0, bonded: 1, name: new Uint8Array(ROW), name_at: 0 });
   dock_carry_add(d, 12);
   d.refused_n = 1;
   d.refused_seq[0] = 2;

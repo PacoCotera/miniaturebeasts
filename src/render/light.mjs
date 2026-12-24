@@ -4,9 +4,8 @@
 // and every crown the crown grade, the veil keeps its dither over the dark step of the night table, and the land past the lamp goes dark.
 // The explorer (and what he carries) is drawn through the dusk's own colour at dusk and at night, so he does not vanish. Every grade is
 // parity/bake-day-light.mjs's. Whole numbers only; writes palette numbers into the view picture; no LVGL call.
-import { partner_lights } from '../state/partner-lights.mjs';
-import { PARTNER_LAMP_R } from '../data/partner.mjs';
-import { VIEW_W, VIEW_H, BAYER4 } from '../data/walk.mjs';
+import { partner_lights, partner_glow_reach } from '../state/partner-lights.mjs';
+import { VIEW_W, VIEW_H, BAYER4, TILE } from '../data/walk.mjs';
 import { scratch_sprites as other } from './scratch.mjs';
 import {
   LEVEL_NIGHT, LEVEL_DUSK, LEVEL_CLEAR, LAMP_R, LAMP_BAND, PART_DAWN, PART_MORNING, PART_AFTERNOON, PART_DUSK, PART_NIGHT,
@@ -180,7 +179,7 @@ function isqrt(square) {
 
 // The lit round now: the night's, or a Tuikis's at his heel, opened toward the view's far corner by lamp_far sixteenths.
 function lamp_radius(port, light, cx, cy, game) {
-  const own = partner_lights(game) === 1 ? PARTNER_LAMP_R : LAMP_R;
+  const own = partner_lights(game) === 1 ? partner_glow_reach(game) * TILE : LAMP_R;
   if (light.lamp_far === 0) return own;
   const dx = Math.max(cx - port.x, port.x + VIEW_W - cx);
   const dy = Math.max(cy - port.y, port.y + VIEW_H - cy);

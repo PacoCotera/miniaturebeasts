@@ -6,7 +6,7 @@ import { lamp_hit, lamp_for, light_new, light_set, light_hero } from './light.mj
 import { walkart_load } from '../store/walkart.mjs';
 import { light_load } from '../store/light.mjs';
 import { PACK_OK } from '../store/pack.mjs';
-import { PARTNER_LAMP_R } from '../data/partner.mjs';
+const PARTNER_LAMP_R = 240;   // a Tuikis of full vigour: 5 tiles of 48 px
 import { LAMP_R, LAMP_BAND, LEVEL_CLEAR, LEVEL_NIGHT, LEVEL_DUSK } from '../data/day.mjs';
 import { PART_DAWN, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, PART_NIGHT } from '../data/day.mjs';
 import { BAYER4, VIEW_W, VIEW_H } from '../data/walk.mjs';

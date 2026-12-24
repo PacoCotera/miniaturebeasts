@@ -185,7 +185,7 @@ function take_mibis(game, inn) {
       born: inn.mibi_born[i],
       grow_at: inn.mibi_grow_at[i],
       since: inn.mibi_since[i],
-      since_floor: inn.mibi_since_floor[i],
+      vigour: inn.mibi_vigour[i],
       bonded: inn.mibi_bonded[i],
       name: inn.mibi_name,
       name_at: i,

@@ -1,18 +1,18 @@
-// The Untuva's nose (her help at his heel): after a step of his, a buried pod within PARTNER_NOSE_REACH tiles of her that no Call has
-// shown shows as a Call shows it, with no light spent and nobody startled; she leaves his heel, walks to a free side of its tile (never
-// its own tile, never between him and it), one tile for each step of his, and waits there, her face to it (PARTNER_NOSE: no help, no extra
-// tile, the top bar says she stays) until he digs it up (she is at his heel again) or tells her to come (the pod stays shown, so it is
-// not found twice). Writes only through state/.
+// The Untuva's nose (her help at his heel): after a step of his, a buried pod within her nose's reach (partner_nose_reach) of her that
+// no Call has shown shows as a Call shows it, with no light spent and nobody startled; she leaves his heel, walks to a free side of its
+// tile (never its own tile, never between him and it), one tile for each step of his, and waits there, her face to it (PARTNER_NOSE: no
+// help, no extra tile, the top bar says she stays) until he digs it up (she is at his heel again) or tells her to come (the pod stays
+// shown, so it is not found twice). Writes only through state/.
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
-import { PARTNER_HEEL, PARTNER_NOSE, PARTNER_NOSE_REACH, PARTNER_NOSE_KIND } from '../data/partner.mjs';
+import { PARTNER_HEEL, PARTNER_NOSE, PARTNER_NOSE_KIND } from '../data/partner.mjs';
 import { MSG_SIGN_NOSE_HERE, MSG_SIGN_NOSE_NEAR } from '../data/codes.mjs';
 import { SIGN_PRI_NOTICE } from '../data/signs.mjs';
 import { game_here } from '../state/game.mjs';
 import { podw_show } from '../state/hold.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { game_partner_stay } from '../state/partner.mjs';
-import { partner_heel } from '../state/partner-lights.mjs';
+import { partner_heel, partner_nose_reach } from '../state/partner-lights.mjs';
 import { pods_nose_find, pods_shown_buried_near } from './pods.mjs';
 import { stand_wild, stand_step } from './stand.mjs';
 
@@ -127,7 +127,7 @@ export function partner_nose_step(game, lv) {
     return;
   }
   if (partner_heel(game) === 0) return;
-  const at = pods_nose_find(place, place.pt_x, place.pt_y, PARTNER_NOSE_REACH);
+  const at = pods_nose_find(place, place.pt_x, place.pt_y, partner_nose_reach(game));
   if (at < 0) return;
   podw_show(place.pod, at);
   game_partner_stay(game, PARTNER_NOSE);

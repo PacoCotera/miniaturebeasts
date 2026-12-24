@@ -22,7 +22,7 @@ import {
 import { EV_CRATES_TAKEN, EV_MIBI_HOME, EV_CARRY_TOOK, EV_CARRY_REFUSED } from '../data/codes.mjs';
 import { IDK_SLAB, IDK_NIGHT, HOW_SLAB, MAT_E, MAT_D, MAT_S, ITEM_WHISKER, ITEM_CLAW } from '../data/hold.mjs';
 import { WEV_FRUIT, WEV_QUIET, WEV_MAX } from '../data/cargo.mjs';
-import { REFUSE_FULL, NAME_MAX } from '../data/dock.mjs';
+import { REFUSE_FULL, NAME_MAX, MIBI_ELDER_BIT } from '../data/dock.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 const TUIKIS_KIND = 1;
 const TUIKIS_NAME = 256 + 3;   // a night pod of a named Tuikis: her name number holds her kind (the Tuikis table's third name)
@@ -226,13 +226,19 @@ test('a mibi hatched at the Station comes home with its name, and a request to t
     st.carryReqs.push({ seq: 3, op: 'add', id: 3 });
     st.carryReqs.push({ seq: 4, op: 'add', id: 4 });
     st.carrySeq = 4;
+    st.mibis[1].vigour = 60;   // the Station's vigour in percent; the second is an elder
+    st.mibis[1].elder = { turn: 5, through: null, throughName: null };
   });
   assert.equal(station_poll(setup.ad, setup.inn), 1);
   assert.equal(setup.inn.mibi_n, 4);
+  const bytes = setup.inn.mibi_vigour;
+  assert.deepEqual([bytes[0], bytes[1]], [0, 60 | MIBI_ELDER_BIT], 'a mibi with none counts as full (0); an elder has the bit');
   assert.equal(setup.inn.req_n, 4);
   assert.equal(setup.inn.mibi_grow_at[0], Math.floor((NOW + 7200000) / 1000));
   dock_take(setup.g, setup.inn);
   assert.equal(setup.g.dock.mibi_n, 4);
+  const kept = setup.g.dock;
+  assert.deepEqual([kept.mibi_vigour[1], kept.mibi_vigour[0]], [60 | MIBI_ELDER_BIT, 0], 'the Companion keeps them with her');
   assert.equal(String.fromCharCode(...setup.g.dock.mibi_name.slice(0, 6)), 'Pippin');
   assert.equal(setup.g.dock.mibi_name[6], 0);
   assert.deepEqual(Array.from(setup.g.dock.carried.slice(0, 3)), [1, 2, 3]);

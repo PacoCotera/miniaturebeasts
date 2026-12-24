@@ -34,7 +34,7 @@ function load_mibis(rec, dock) {
     dock.mibi_bonded[i] = rec.mibi_bonded[i];
     dock.mibi_grow_at[i] = rec.mibi_grow_at[i];
     dock.mibi_since[i] = rec.mibi_since[i];
-    dock.mibi_since_floor[i] = rec.mibi_since_floor[i];
+    dock.mibi_vigour[i] = rec.mibi_vigour[i];
     dock.mibi_from[i] = rec.mibi_from[i];
     dock.mibi_released[i] = rec.mibi_released[i];
     name_in(dock.mibi_name, i, rec.mibi_name[i]);
@@ -118,7 +118,7 @@ function write_mibis(rec, dock) {
     rec.mibi_bonded[i] = dock.mibi_bonded[i];
     rec.mibi_grow_at[i] = dock.mibi_grow_at[i];
     rec.mibi_since[i] = dock.mibi_since[i];
-    rec.mibi_since_floor[i] = dock.mibi_since_floor[i];
+    rec.mibi_vigour[i] = dock.mibi_vigour[i];
     rec.mibi_from[i] = dock.mibi_from[i];
     rec.mibi_released[i] = dock.mibi_released[i];
     rec.mibi_name[i] = name_out(dock.mibi_name, i);
