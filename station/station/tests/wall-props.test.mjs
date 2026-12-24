@@ -89,7 +89,7 @@ test("the marks: one a portrait, the first that applies (companion, asleep, bond
 
 test("the card: the ringed mibi's name, looks, plates in their order (Look, Move to, Take along, Tuck away, Cross, Return), its room band; the footer names the act and where it lives", () => {
   const st = world(2); const ms = fillRooms(st, [3, 2]); const b = build(st, { focus: "cell." + ms[1].id }), C = b.props.regions.card;
-  assert.deepEqual([C.state, C.name, C.id], ["mibi", ms[1].name, String(ms[1].id)]); assert.deepEqual(C.plates.map((p) => p.verb), ["Look", "Move to", "Take along", "Tuck away", "Pair", "Return"]); assert.equal(C.plates[3].price, "", "Tuck away is free");
+  assert.deepEqual([C.state, C.name, C.id], ["mibi", ms[1].name, String(ms[1].id)]); assert.deepEqual(C.plates.map((p) => p.verb), ["Look", "Move to", "Take along", "Move to your land", "Pair", "Return"]); assert.equal(C.plates[3].price, "", "Tuck away is free");
   assert.deepEqual([C.room.kind, C.room.name, C.room.n, C.room.of, C.room.opens], ["room", "Roots", 3, 8, true]); assert.match(C.picture, /:120x124(:|$)/);
   assert.equal(b.line.ok, "Open " + ms[1].name); assert.equal(b.line.subject, ms[1].name + " · Roots 3 of 8"); assert.equal(b.line.back, "Vivarium");
   assert.equal(build(st, { focus: "plate.0" , last: ms[1].id }).line.ok, "Look at " + ms[1].name);
@@ -170,7 +170,7 @@ test("Pick several: the pill reads Picking · n, the card becomes the pick pane 
   const st = world(2); const ms = fillRooms(st, [4, 3]); const ids = [ms[0].id, ms[1].id, ms[5].id];
   const b = build(st, { pick: { on: true, ids }, focus: "cell." + ms[2].id }), C = b.props.regions.card;
   assert.equal(b.props.regions.toolbar.pill.text, "Picking · 3"); assert.deepEqual(b.props.regions.wall.cells.filter((c) => c.picked).map((c) => c.id).sort(), ids.map(String).sort()); assert.equal(b.line.back, "Cancel");
-  assert.deepEqual([C.state, C.name, C.faces.length, C.more], ["picks", "3 picked", 3, 0]); assert.deepEqual(C.plates.map((p) => p.verb), ["Move to", "Tuck away", "Clear picks"]); assert.equal(C.plates[1].price, "", "Tuck away is free"); assert.deepEqual(C.plates.map((p) => p.held), [false, false, false]);
+  assert.deepEqual([C.state, C.name, C.faces.length, C.more], ["picks", "3 picked", 3, 0]); assert.deepEqual(C.plates.map((p) => p.verb), ["Move to", "Move to your land", "Clear picks"]); assert.equal(C.plates[1].price, "", "Tuck away is free"); assert.deepEqual(C.plates.map((p) => p.held), [false, false, false]);
   assert.equal(b.line.ok, "Pick " + ms[2].name, "on a portrait: Pick {name}"); assert.equal(build(st, { pick: { on: true, ids }, focus: "cell." + ms[0].id }).line.ok, "Unpick " + ms[0].name);
   const view = build(st, { pick: { on: true, ids }, filter: "0" }); assert.equal(view.props.regions.card.name, "3 picked (1 out of view)");
   const allB = build(st, { pick: { on: true, ids: ms.map((x) => x.id) } }), all = allB.props.regions.card; assert.deepEqual([all.plates[1].held, allB.nav.plates[1].why], [true, "Your last mibi at home stays"], "all of them picked: the last at home stays");

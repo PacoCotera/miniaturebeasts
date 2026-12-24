@@ -98,7 +98,7 @@ export function platesOf(st, sv, m, settings, Sg, docked) {
   } else {
     const b = S.tuckBlock(st, sv, m);
     const h = !b ? null : b.key === "carried" ? onboard : b.key === "last" ? held(W.last, "last") : tucked;
-    out.push({ act: "tuckAway", verb: P.tuck, price: "", ...(h ?? { held: false, why: W.tuck }) });
+    out.push({ act: "tuckAway", verb: landWord(st, P.tuck), price: "", ...(h ?? { held: false, why: W.tuck }) });
   }
   { let h = null; const nY = youngWhen(st, m, settings);
     if (w === "carried") h = held(Sg.why.partnerOut, "onboard"); else if (w === "store") h = tucked;
