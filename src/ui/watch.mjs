@@ -12,7 +12,7 @@ import { loika_name } from '../data/loika-names.mjs';
 import {
   WATCH_PIC, WATCH_POSES, WATCH_MASK,
   WATCH_CHIP_Y, WATCH_CHIP_H, WATCH_CHIP_PAD, WATCH_CHIP_GAP, WATCH_STAY_Y, WATCH_NOTED_Y, WATCH_STRIP, WATCH_STRIP_TEXT_Y, WATCH_CELL,
-  NOTE_CARD, NOTE_HEAD_Y, NOTE_CHIP_Y, NOTE_CHIP_H, NOTE_PIC, NOTE_RULE_Y, NOTE_TEXT_Y, NOTE_LINE_H, NOTE_LINES_MAX, NOTE_TEXT_X,
+  NOTE_CARD, NOTE_HEAD_Y, NOTE_CHIP_Y, NOTE_CHIP_H, NOTE_RULE_Y, NOTE_TEXT_Y, NOTE_LINE_H, NOTE_LINES_MAX, NOTE_TEXT_X,
   NOTE_TEXT_W, NOTE_LINES_PER_ROW, NOTE_FRAME, NOTE_SAMPLE, SAMPLE_NONE,
 } from '../data/watch.mjs';
 import {
@@ -56,7 +56,8 @@ const ST_DATA = 6;
 const ST_FROM = 7;
 const ST_TO = 8;
 const ST_SAMPLE = 9;
-const st = [0, 0, -1, -1, 0, 0, 0, 0, 0, 0];
+const ST_BEAT = 10;   // the beat she was on at the note: her picture on the card
+const st = [0, 0, -1, -1, 0, 0, 0, 0, 0, 0, 0];
 
 // The screen's objects by the index each has: the first ones stand off the screen until it is up (watch_hide), then the lines of the
 // card's entry; the top bar's record and the keys' line row are last.
@@ -142,6 +143,7 @@ export function watch_card_open(game, who, from, parts, sample) {
   st[ST_CARD] = 1;
   st[ST_HAB] = who.hab;
   st[ST_RANGE] = who.range;
+  st[ST_BEAT] = who.beat;
   st[ST_DATA] = ((parts >> NOTE_B_FIRST) & 1) | ((parts >> NOTE_B_SIGHTING) & 1);
   st[ST_SAMPLE] = sample;
   st[ST_FROM] = from;
@@ -242,12 +244,11 @@ function note_chip(view, label, text, left) {
   put(label, clean, left + WATCH_CHIP_PAD, NOTE_CHIP_Y + 4);
 }
 
-// The note card: the paper over the whole view, her name and what she did, the range, the Data, her picture's slot and the entry.
+// The note card: the paper over the whole view, her name and what she did, the range, the Data, her picture and the entry.
 function card_show(view, game) {
   fill(view, rect(0, BAR_H, VIEW_W, VIEW_H), INK);
   panel(view, rect(NOTE_FRAME.x, NOTE_FRAME.y, NOTE_FRAME.w, NOTE_FRAME.h), NIGHT, SLATE);
   panel(view, rect(NOTE_CARD.x, NOTE_CARD.y, NOTE_CARD.w, NOTE_CARD.h), PAPER, INK);
-  dashed(view, rect(NOTE_PIC.x, NOTE_PIC.y, NOTE_PIC.w, NOTE_PIC.h), CLAY);
   fill(view, rect(NOTE_TEXT_X, NOTE_RULE_Y, NOTE_TEXT_W, 1), SAND);
   topbar_title(labels[L_TOP], WORD_FIELD_TITLE, [], game.days + 1);
   put(labels[L_HEAD], loika_name(game.night.name_no, st[ST_ID]) + WORD_CARD_JOIN + WORD_NAME[st[ST_HAB]], NOTE_TEXT_X, NOTE_HEAD_Y);
@@ -256,6 +257,8 @@ function card_show(view, game) {
     const data_width = type_w(type_clean(WORD_FIELD_DATA), 0) + 2 * WATCH_CHIP_PAD;
     note_chip(view, labels[L_NOTE_DATA], WORD_FIELD_DATA, NOTE_CARD.x + NOTE_CARD.w - 16 - data_width);
   }
+  // her picture as in the view, standing just above the rule (the cut's feet are on its row 292)
+  lv.obj_set_pos(pics[WATCH_POSES[st[ST_HAB]][Math.max(st[ST_BEAT] + 1, 0)]], WATCH_PIC.x, NOTE_RULE_Y - 6 - 292);
   const lines = entry_lines(game);
   for (let i = 0; i < lines.length; i++) put(labels[L_NOTE_LINE + i], lines[i], NOTE_TEXT_X, NOTE_TEXT_Y + i * NOTE_LINE_H);
   if (st[ST_SAMPLE] !== SAMPLE_NONE) {
