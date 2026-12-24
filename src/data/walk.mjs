@@ -142,7 +142,7 @@ export const T_DEEP = 13;
 export const T_FACE = 15;
 export const T_LIP = 16;
 // a wade, loose scree and an earth bank block until a partner crosses them; each has its own check word
-// ("Needs a rambler", "Needs a digger").
+// ("Needs a Tuliko", "Needs a digger").
 export const T_WADE = 19;
 export const T_SCREE = 20;
 export const T_BANK = 21;

@@ -21,6 +21,7 @@ import { NO_LOIKA } from '../data/night.mjs';
 import { day_part } from '../state/night.mjs';
 import { level_kind } from '../state/level.mjs';
 import { walk_check } from '../state/edge.mjs';
+import { soft_ask } from '../state/soft.mjs';
 import { day_spend } from './day.mjs';
 import { stand_loika_out, stand_out_kind } from './stand.mjs';
 import { SP_LOIKA } from '../data/species.mjs';
@@ -118,7 +119,7 @@ function walk_refused(game, lv, why, dir) {
 
 // Why the step from (x, y) toward `dir` does not go (the level's walk_check, then what stands on the tile ahead), WHY_OPEN when it goes.
 function walk_why(game, lv, x, y, dir) {
-  const why = walk_check(lv, x, y, dir);
+  const why = walk_check(lv, x, y, dir, soft_ask(game, game.slot));
   return why === WHY_OPEN && thing_stops(game, lv, x + DIR_DX[dir], y + DIR_DY[dir]) === 1 ? WHY_BLOCKED : why;
 }
 

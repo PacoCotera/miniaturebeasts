@@ -10,6 +10,7 @@ import { strike_land_stray, strike_tick_map, strike_land_place, strike_draw_plac
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
+import { T_WADE } from '../data/walk.mjs';
 import { EV_PLATE_LOST, EV_STRIKE_LANDED, EV_STRIKE_PLACE, MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN } from '../data/codes.mjs';
 import { SCOPE_MAP, SCOPE_PLACE, HIT_NEVER } from '../data/strike.mjs';
 import { piece_set_struck, stone_charge } from '../state/pieces.mjs';
@@ -262,6 +263,20 @@ test('a place\'s drawn strike aims at a stone within 8 not struck yet, else an o
     if (g.strike.ps_on[CELL] !== 0 && g.strike.ps_x[CELL] === 12 && g.strike.ps_y[CELL] === 10) again += 1;
   }
   assert.ok(again * 4 < stone);
+});
+
+test('in the middle of a ford a strike is still drawn: mud all round him is no safe spot', () => {
+  const g = stormy();
+  const lv = field();
+  lv.grid.tiles.fill(T_WADE);
+  let drawn = 0;
+  for (let n = 0; n < 300; n++) {
+    game_act(g);
+    g.strike.ps_on[CELL] = 0;
+    strike_draw_place(g, lv);
+    drawn += g.strike.ps_on[CELL];
+  }
+  assert.ok(drawn > 0);
 });
 
 test('a place\'s warned strike is dropped when it no longer rains, and none is drawn while one waits here', () => {
