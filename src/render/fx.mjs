@@ -78,7 +78,7 @@ export function fx_new() {
 // ---------- what an event makes ----------
 const pos = { x: 0, y: 0, ok: 0 };
 
-// Where an event's effect stands, in place tiles: pos.ok is 0 when the thing is not found.
+// Where an event's effect stands, in place tiles: pos.ok is 0 when the thing is not found; a slab's (`moves` 1) is the tile it just left.
 function pos_of(at, game, lv, first, second) {
   pos.ok = 1;
   if (at === AT_PAWN) { pos.x = game.x; pos.y = game.y; return; }
@@ -90,7 +90,6 @@ function pos_of(at, game, lv, first, second) {
   else pos.ok = 0;
 }
 
-// The bush or slab (`moves` 1) at `piece`; a slab's is the tile it just left.
 function pos_of_piece(game, lv, piece, moves) {
   const slab = game_here(game).slab;
   if (piece < 0 || piece >= lv.feat_n) { pos.ok = 0; return; }
