@@ -23,12 +23,12 @@ export function partner_calms(game, i) {
   return Math.max(Math.abs(place.cr_x[i] - game.x), Math.abs(place.cr_y[i] - game.y)) <= PARTNER_CALM_REACH ? 1 : 0;
 }
 
-// Does she hide him where the grass is long: she is at his heel and her kind is the Wickle (a partner is always grown); told to stay, no.
+// Does she hide him where the reeds stand round him: she is at his heel and her kind is the Wickle (a partner is always grown); told to stay, no.
 export function partner_hides(game) {
   return partner_heel(game) === 1 && game.dock.mibi_sp[game.partner] === SP_WICKLE ? 1 : 0;
 }
 
-// Is he hidden on tile (x, y) of the level `lv`: she hides him and the tile is long growth (hiding_at). The one question the rules and the drawing ask.
+// Is he hidden on tile (x, y) of the level `lv`: she hides him and the tile is reeds (hiding_at). The one question the rules and the drawing ask.
 export function partner_hidden(game, lv, x, y) {
   return partner_hides(game) === 1 && hiding_at(lv, x, y) === 1 ? 1 : 0;
 }

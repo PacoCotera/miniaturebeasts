@@ -57,19 +57,15 @@ export function cover_at(level, x, y) {
   return 0;
 }
 
-// Is tile (x, y) of the place long growth drawn over a creature's feet: tall grass or reeds as ground, a reed prop, or a tall clump (a
-// decal). A low tuft never is, nor any other low prop. The narrower question beside cover_at (which the carry table keeps): the Wickle at
-// his heel hides him only on these tiles. 0 off the place.
+// Is tile (x, y) of the place reeds drawn over a creature's feet: reeds as ground, or a reed prop (its stems stand round the tile, and the
+// props are drawn in turn with him, so they cover his legs). Tall grass as ground, a tuft or a clump (low blades, drawn under his feet)
+// is not. The narrower question beside cover_at (which the carry table keeps): the Wickle at his heel hides him only here. 0 off the place.
 export function hiding_at(level, x, y) {
   if (!grid_holds(level.grid, x, y)) return 0;
-  const grid = level.grid, tile = y * grid.width + x;
-  if (grid.tiles[tile] === T_TALL || grid.tiles[tile] === T_REEDS) return 1;
+  if (level.grid.tiles[y * level.grid.width + x] === T_REEDS) return 1;
   const cw = level.cw;
   for (let prop = 0; cw && prop < cw.prop_n; prop++) {
     if (cw.prop_x[prop] === x && cw.prop_y[prop] === y && cw.prop_fam[prop] === FAM_REEDS) return 1;
-  }
-  for (let decal = 0; decal < grid.decal_n; decal++) {
-    if (decal_is_clump(grid, decal) === 1 && decal_tile(grid, decal) === tile) return 1;
   }
   return 0;
 }

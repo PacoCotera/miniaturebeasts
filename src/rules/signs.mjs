@@ -76,7 +76,7 @@ export function signs_after_act(game, lv) {
   }
   if (ring_drawn(game, lv)) game_note_say(game, MSG_SIGN_RING, 0, 0, SIGN_PRI_NOTICE);
   if (partner_heel(game) === 1) game_note_say(game, MSG_SIGN_PARTNER, 0, 0, SIGN_PRI_NOTICE);   // her partner walks at his heel
-  // the Wickle at his heel hides him: he stands in long grass or reeds with her
+  // the Wickle at his heel hides him: he stands in reeds with her
   if (partner_hides(game) === 1 && hidden_here(game, lv)) game_note_say(game, MSG_SIGN_HIDE, 0, 0, SIGN_PRI_NOTICE);
   // the Tuikis at his heel lights the night: his sight is five tiles, not three and a half
   if (partner_lights(game) === 1 && at_night(game)) game_note_say(game, MSG_SIGN_GLOW_DARK, 0, 0, SIGN_PRI_NOTICE);

@@ -1,5 +1,5 @@
 // Unit tests of the Loika's calm at his heel (state/partner-lights.mjs partner_calms) and what it does: one more heard step on the
-// ladder, a tile less in a wild one's walking range; and of the Wickle's hiding (partner_hidden): on a tile of long grass no wild one
+// ladder, a tile less in a wild one's walking range; and of the Wickle's hiding (partner_hidden): on a tile of reeds no wild one
 // notices him. Run: node --test src/state/partner-calm.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -100,21 +100,21 @@ test('with no partner a bold one in fog, one tile off, does not notice his walki
   assert.equal(notice_threat(s.g, i, { moved: 1, walking: 1, fog: 0 }), 1, 'in clear air she does');
 });
 
-// He stands on (x, y) with `partner` at his heel; (x, y) is long grass when `cover`, else the plain ground of the made-up place.
+// He stands on (x, y) with `partner` at his heel; (x, y) is reeds when `cover`, else the plain ground of the made-up place.
 function hidden_scene(partner, cover) {
   const s = scene(20, 11);
   game_set_pos(s.g, 3, 5);
-  if (cover) s.lv.grid.tiles[5 * s.lv.grid.width + 3] = T_TALL;
+  if (cover) s.lv.grid.tiles[5 * s.lv.grid.width + 3] = T_REEDS;
   if (partner !== null) with_partner(s, partner);
   return s;
 }
 
-test('he is hidden only on long grass or reeds, with a grown Wickle at his heel and not told to stay', () => {
+test('he is hidden only in reeds, with a grown Wickle at his heel and not told to stay', () => {
   const s = hidden_scene(SP_WICKLE, 1);
   assert.equal(partner_hidden(s.g, s.lv, 3, 5), 1);
   assert.equal(partner_hidden(s.g, s.lv, 4, 5), 0, 'plain ground');
-  s.lv.grid.tiles[5 * s.lv.grid.width + 4] = T_REEDS;
-  assert.equal(partner_hidden(s.g, s.lv, 4, 5), 1, 'reeds');
+  s.lv.grid.tiles[5 * s.lv.grid.width + 4] = T_TALL;
+  assert.equal(partner_hidden(s.g, s.lv, 4, 5), 0, 'tall grass as ground: no stems over his feet');
   const cw = s.lv.cw;   // a prop on plain ground: a tuft (low grass) never hides him, a reed prop does
   Object.assign(cw, { prop_n: 2, prop_x: [6, 7], prop_y: [5, 5], prop_fam: [FAM_SWEEPS, FAM_REEDS] });
   assert.equal(partner_hidden(s.g, s.lv, 6, 5), 0, 'a tuft on open ground');
@@ -155,7 +155,7 @@ test('a hidden step and a hidden stay are not heard by a wild Loika, and the rin
   assert.equal(heard(SP_LOIKA, 1, 1)[0], EASE_EV_CALMED, 'a Loika at his heel hides nothing');
 });
 
-test('the hiding line comes with the first long grass, with her name, and not out of it', () => {
+test('the hiding line comes with the first reeds, with her name, and not out of it', () => {
   const s = hidden_scene(SP_WICKLE, 1);
   wild(s, { id: 8, sp: SP_LOIKA, x: 9, y: 5 });
   signs_after_act(s.g, s.lv);
