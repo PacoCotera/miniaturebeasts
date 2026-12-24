@@ -4,16 +4,18 @@
 // jiggle moves it, so the marks stay put while she bobs.
 import {
   CREATURE_MOUTH_X, CREATURE_MOUTH_Y, CREATURE_SIZE, ST_ALERT, ST_APPROACH, ST_SEEK, ST_EAT, ST_FLEE, ST_GLOW, ST_SHAKE, ST_FULL,
-  CREATURE_IDLE_FRAMES,
+  CREATURE_IDLE_FRAMES, ST_HIDDEN, ST_CURL,
 } from '../data/creatures.mjs';
 import { SP_TUIKIS, SP_PEPLOS, SP_WICKLE, SP_N, SP_FLAGS, SPF_EATS, SP_SETTLE, SETTLE_NONE, sp_naps } from '../data/species.mjs';
-import { BUBBLE_NOTICE, BUBBLE_SETTLE, BUBBLE_FRUIT, BUBBLE_CURIOUS, BUBBLE_SLEEP } from '../data/effects.mjs';
+import { BUBBLE_NOTICE, BUBBLE_SETTLE, BUBBLE_FRUIT, BUBBLE_CURIOUS, BUBBLE_SLEEP, BUBBLE_PARTNER } from '../data/effects.mjs';
+import { EASE_GONE } from '../data/ease.mjs';
 import { game_here } from '../state/game.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { VIEW_W, VIEW_H, TILE, APRON } from '../data/walk.mjs';
 import { glint_blit } from './takemarks.mjs';
 import { glowing_of, drinking_of } from './wild-motion.mjs';
 import { air_shaken } from './scene-pose.mjs';
+import { partner_calms } from '../state/partner-lights.mjs';
 import { HAB_NONE, HAB_DIG, ROW_GAZE, ROW_SWAY, GAZE_FRAME, BEATS, habit_row } from '../data/habit.mjs';
 import { SWAY_FRAME } from '../data/sway.mjs';
 
@@ -61,13 +63,19 @@ function takes_fruit_carried(game, pl, i) {
 export const asleep = (pl, i) => pl.cr_st[i] === ST_FULL && sp_naps(pl.cr_sp[i]) === 1;
 
 // Which bubble she wears, in the reference's order (bubbleOf, :3641), then the sleep bubble last: any other bubble of today wins.
-// The partner's cue (BUBBLE_PARTNER) has no rule here yet.
+// The partner's "~" is for a wild one her calm reaches, last: any other bubble of today wins; of a herd one wears it (bubble_draw).
 function bubble_of(game, pl, i) {
   const by_state = state_bubble(pl.cr_st[i], pl.cr_sp[i]);
   if (by_state !== NO_BUBBLE) return by_state;
   if (takes_fruit_carried(game, pl, i)) return BUBBLE_FRUIT;
   if (SP_SETTLE[pl.cr_sp[i]] !== SETTLE_NONE && pl.cr_calm[i] >= 1 && pl.cr_st[i] !== ST_GLOW) return BUBBLE_SETTLE;
-  return asleep(pl, i) ? BUBBLE_SLEEP : NO_BUBBLE;
+  return asleep(pl, i) ? BUBBLE_SLEEP : partner_bubble(game, pl, i);
+}
+
+// The partner's "~" over a wild one her calm reaches (not one hiding, running or bolted).
+function partner_bubble(game, pl, i) {
+  const reached = pl.cr_st[i] !== ST_HIDDEN && pl.cr_st[i] !== ST_FLEE && pl.cr_ease[i] < EASE_GONE;
+  return reached && partner_calms(game, i) === 1 ? BUBBLE_PARTNER : NO_BUBBLE;
 }
 
 // Does she show a bubble now (the "!", the "...", the fruit, the sleep "z")? The faced label stands above it.
@@ -108,14 +116,14 @@ function in_picture(port, sc, pl, k) {
   return reach === 0 || dx * dx + dy * dy <= reach;
 }
 
-// The settling one in the picture nearest to him (the first of the list on a tie), or -1.
-function nearest_settling(port, sc, pl) {
+// The one in the picture nearest to him that `wears` a mark (the first of the list on a tie), or -1.
+function nearest_of(port, sc, pl, wears) {
   const game = sc.game;
   let best = -1;
   let best_d = Infinity;
   for (let k = 0; k < pl.cr_n; k++) {
     const away = Math.max(Math.abs(pl.cr_x[k] - game.x), Math.abs(pl.cr_y[k] - game.y));
-    if (away < best_d && settling(game, pl, k) && in_picture(port, sc, pl, k)) { best_d = away; best = k; }
+    if (away < best_d && wears(sc, pl, k) && in_picture(port, sc, pl, k)) { best_d = away; best = k; }
   }
   return best;
 }
@@ -123,18 +131,33 @@ function nearest_settling(port, sc, pl) {
 // Which settling one wears the four squares: the one whose name shows (sc.st.tag, a creature's id) when she settles, else the nearest
 // settling one in the picture. The others wear their bubble only. While the named one plays a habit nobody wears them (-1): he watches her.
 function pips_holder(port, sc, pl) {
-  const tag = sc.st === undefined ? -1 : sc.st.tag;
-  const named = pl.cr_id.indexOf(tag);
-  const shown = named >= 0 && named < pl.cr_n && in_picture(port, sc, pl, named);
-  if (shown && pl.cr_hab[named] !== HAB_NONE) return -1;
-  return shown && settling(sc.game, pl, named) ? named : nearest_settling(port, sc, pl);
+  const named = named_shown(port, sc, pl);
+  return named >= 0 && pl.cr_hab[named] !== HAB_NONE ? -1 : holder(port, sc, pl, settles);
 }
+
+// The one whose name shows (sc.st.tag, a creature's id), when she stands in the picture; else -1.
+function named_shown(port, sc, pl) {
+  const named = pl.cr_id.indexOf(sc.st === undefined ? -1 : sc.st.tag);
+  return named >= 0 && named < pl.cr_n && in_picture(port, sc, pl, named) ? named : -1;
+}
+
+// Who wears a mark only one wears: the one whose name shows when she `wears` it, else the nearest in the picture who does.
+function holder(port, sc, pl, wears) {
+  const named = named_shown(port, sc, pl);
+  return named >= 0 && wears(sc, pl, named) ? named : nearest_of(port, sc, pl, wears);
+}
+
+const settles = (sc, pl, k) => settling(sc.game, pl, k);
+// The partner's "~" is for one her calm reaches who is not drawn curled (her curl state, or asleep at her bed: fx.curled).
+const curled = (sc, pl, k) => pl.cr_st[k] === ST_CURL || (sc.fx !== undefined && ((sc.fx.curled >> k) & 1) === 1);
+const calmed = (sc, pl, k) => bubble_of(sc.game, pl, k) === BUBBLE_PARTNER && !curled(sc, pl, k);
 
 // Her bubble over her picture (a Wickle's steps aside: sign_aside), or the fruit bubble at her mouth.
 function bubble_draw(port, sc, i, x, y) {
   const pl = game_here(sc.game);
   const bubble = bubble_of(sc.game, pl, i);
   if (bubble === NO_BUBBLE || (bubble === BUBBLE_SETTLE && sign_aside(pl, i))) return;
+  if (bubble === BUBBLE_PARTNER && holder(port, sc, pl, calmed) !== i) return;   // one "~" in a herd
   const pic = sc.marks.bubble[bubble];
   const fruit = bubble === BUBBLE_FRUIT && has_mouth(pl.cr_sp[i]);
   const lift = Number(bubble === BUBBLE_NOTICE) * NOTICE_LIFT[pl.cr_sp[i]];

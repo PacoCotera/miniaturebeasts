@@ -9,7 +9,7 @@
 // Writes only through state/ (game_cr_*).
 import {
   ST_IDLE, ST_ALERT, ST_WATCH, ST_APPROACH, ST_SEEK, ST_FLEE, ST_DIVE, ST_EAT, ST_SHELTER, ST_HUDDLE, ST_CURL, CURL_SHED_AT,
-  CURL_DONE,
+  CURL_DONE, ST_SHAKE,
 } from '../data/creatures.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
@@ -138,12 +138,14 @@ function rain_over(game, i) {
   if (SP_WET[place.cr_sp[i]] !== WET_AIRS) game_cr_wet(game, i, 0);
 }
 
-// After the rain it is no longer hiding from it: a curled, sheltering or huddling creature is idle again.
+// After the rain it is no longer hiding from it: a curled, sheltering or huddling creature is idle again, and so is one an older save
+// left in the one-action shake no kind takes now.
+const RAIN_STATES = (1 << ST_CURL) | (1 << ST_SHELTER) | (1 << ST_HUDDLE) | (1 << ST_SHAKE);
 function rain_stopped(game, i) {
   const place = game_here(game);
   const state = place.cr_st[i];
   if (state === ST_CURL) game_cr_curl(game, i, 0);
-  if (state === ST_CURL || state === ST_SHELTER || state === ST_HUDDLE) game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
+  if (((RAIN_STATES >> state) & 1) !== 0) game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
 }
 
 // The states an Azkon leaves for her stance when the rain comes: idle, alert, watching, coming to a fruit or the Call, running for cover.
