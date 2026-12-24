@@ -12,14 +12,14 @@ export const count = (n) => (n === 1 ? "a" : spell(n));
 // plural(n, one, many): `one` when n is exactly 1, otherwise `many`. Both are the caller's finished words; nothing is added to either.
 export const plural = (n, one, many) => (n === 1 ? one : many);
 // A noun's plural form: -y after a consonant is -ies (efficiency), anything else takes -s (drive).
-export const pluralOf = (noun) => (/[^aeiou]y$/i.test(noun) ? noun.slice(0, -1) + "ies" : noun + "s");
+export const pluralOf = (noun) => (/[^aeiou]y$/i.test(noun) ? noun.slice(0, -1) + "ies" : /s$/i.test(noun) ? noun : noun + "s");   // a name ending in s is its own plural (one Tuikis, two Tuikis)
 
 // fill(template, values): every `{name}` in the template becomes values[name], a name being anything between the braces (`{n in words}` and `{a/an}` included).
 // A name is looked up as an own key of `values` (Object.hasOwn), so `{constructor}` is never filled from the prototype.
 // A name the values do not hold, of the form `one|many` (exactly one `|`, both sides non-empty), becomes plural(values.n, one, many): `one` when values.n is exactly 1, otherwise `many`.
 // Any other name the values do not hold stays as written, braces and all (`{a|b|c}` too). Returns a string.
 const ONE_MANY = /^([^|]+)\|([^|]+)$/;
-export const fill = (template, values) => template.replace(/\{([^{}]+)\}/g, (_, k) => { if (Object.hasOwn(values, k)) return values[k]; const p = k.match(ONE_MANY); return p ? plural(values.n, p[1], p[2]) : "{" + k + "}"; });
+export const fill = (template, values) => template.replace(/\{([^{}]+)\}/g, (_, k) => { if (Object.hasOwn(values, k)) return values[k]; if (k === "kinds" && Object.hasOwn(values, "kind")) return pluralOf(values.kind); const p = k.match(ONE_MANY); return p ? plural(values.n, p[1], p[2]) : "{" + k + "}"; });
 export const counted = (num) => Object.fromEntries([["n", num]]);   // the values a plural word reads (fill)
 
 // capLine(s): the case of a drawn line (sentence case: one capital at the start of every line). The first letter after any leading run of spaces, glyphs and icons (✕ ⚡ ◆ ❀ ✓ "…" and

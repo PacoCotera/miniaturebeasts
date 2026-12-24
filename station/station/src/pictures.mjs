@@ -118,7 +118,19 @@ function registerLayered(r) {
   if (r.id !== day && !hasAsset(r.id)) registerAsset({ id: r.id, w, h, status: "placeholder", until: LAYER_UNTIL, build: () => grade(assetOf(day), r.light ?? "day") });
 }
 // Register what a view asked for. `env`: { podById, frameOf }. Returns nothing; the ids are in the requests.
+// A kind the art desk has baked no small faces for (Untuva, Azkon) still shows her face: each coat's face id (page-props faceOf) is made from the painted stand of that coat through the kind's face window, as the Library's own faces are.
+let FALLBACK_FACES = false;
+function registerFallbackFaces() {
+  if (FALLBACK_FACES) return; FALLBACK_FACES = true;
+  const spec = SPECS.library.faces, rgb = (n) => RGB[C[n]], stand = (k, coat) => `mibi-adult-${k}-${coat}-304x312`;
+  for (const k of Object.keys(PAINTED_COAT)) for (const tint of ["redder", "between", "yellower", "bluer", "pinker"]) for (const shade of ["light", "between", "dark"]) {
+    const id = `mibi-face-${k}-${tint}-${shade}-64x64`, coat = `${tint}-${shade}`, art = coat === PAINTED_COAT[k] ? `mibi-adult-${k}-304x312` : stand(k, coat);
+    if (placedAt(id, 64, 64) || hasAsset(id) || !placedAt(art, 304, 312) || !spec.windows?.crop?.[k]) continue;
+    registerAsset({ id, w: 64, h: 64, status: "derived", until: null, build: () => { let data = null; return { w: 64, h: 64, rgba: () => data ??= facePicture({ species: k, stage: "adult", size: 64, art: assetOf(art).rgba(), window: windowOf(k, "adult", spec, null, null, true) }, spec, rgb).rgba }; } });
+  }
+}
 export function registerPictures(reqs, env) {
+  registerFallbackFaces();
   for (const r of reqs) {
     const until = r.until || "the Pods masters (station-layouts.md, Placeholders on Pods)";
     switch (r.kind) {
