@@ -114,6 +114,12 @@ export function partner_heel_in(game, lv) {
   partner_arrive(game, x, y);
 }
 
+// The place's wild creatures, made the first time; then she takes her tile at his heel, once they stand: never on one.
+function wild_arrive(game, lv) {
+  spawn_arrive(game, lv);
+  partner_heel_in(game, lv);
+}
+
 // He is in the place of the cell he stands in, at its way in (`entry`, as y * 256 + x): its veil is as he left it, the veil lifts round
 // him, and the first time the place is named.
 function arrive(game, world, entry, dir, along) {
@@ -139,8 +145,7 @@ function arrive(game, world, entry, dir, along) {
   game_set_exp_in(game, slot);
   dark_arrive(game);   // the place that holds the skull: it is cleared, "The pods you lost lie here"
   walk_arrive(game, world.lv[slot]);
-  spawn_arrive(game, world.lv[slot]);   // the place's wild creatures, made the first time
-  partner_heel_in(game, world.lv[slot]);   // at his heel, once the wild ones stand: never on one
+  wild_arrive(game, world.lv[slot]);
   // a place that lay through a night without him is turned now: its bushes bear, a pod of hers opens
   turn_arrive(game, world.lv[slot], slot);
   dock_pods_place(game, world.lv[slot], game.x, game.y);   // a pod the Station returned to this place is buried now, near where he came in
