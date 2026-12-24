@@ -128,12 +128,12 @@ function close_into_pod(game, cell, ground, i, id) {
   const pl = game_place(game, cell);
   const bed = bed_kept(game, id);
   const free = bed >= 0 && podw_at(pl.pod, bed & 255, bed >> 8) < 0;
-  lie_as_pod(game, cell, ground, i, free ? (bed >> 8) * TILE_KEY + (bed & 255) : pl.cr_y[i] * TILE_KEY + pl.cr_x[i]);
+  pod_made(game, cell, ground, i, free ? (bed >> 8) * TILE_KEY + (bed & 255) : pl.cr_y[i] * TILE_KEY + pl.cr_x[i]);
 }
 
 // Creature `i` of the place at `cell` is her pod on `tile` (y * TILE_KEY + x), closed this night: her name's plate goes with it, and she
 // is out of the place's list of creatures.
-export function lie_as_pod(game, cell, ground, i, tile) {
+export function pod_made(game, cell, ground, i, tile) {
   const pl = game_place(game, cell);
   const id = pl.cr_id[i];
   const x = tile % TILE_KEY;

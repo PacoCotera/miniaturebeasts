@@ -1,4 +1,4 @@
-// A creature that eats comes for fruit lying on the ground, eats it where it lies and may drop a pod for the meal (the reference's
+// A creature that eats comes for fruit lying on the ground, eats it where it lies and naps after the meal (the reference's
 // creatureTick, index.html f901589 :3738-3745 for the seek and the eat, :3763-3769 for the choice, seekPace in logic/creatures.mjs). It
 // goes for the nearest fruit he stands far enough from; it gives up when he comes too close, and it stops for none of its own routine.
 // Writes only through state/ (game_cr_*, fruit_remove, game_moment_mark).

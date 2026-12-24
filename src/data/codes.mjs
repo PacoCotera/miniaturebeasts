@@ -258,7 +258,7 @@ export const MSG_DREW_EATING = 100;   // a = the kind, b = 1 when the Station kn
 export const MSG_DREW_AWAY = 101;     // a = where it stands (data/where.mjs): "Something drank the dew by the water", off the screen
 export const MSG_SIGN_PARTNER = 102;   // a sign: "<name> walks at your heel"; the first place a partner walks in
 export const MSG_NAP = 103;         // a = the kind, b = known + name's number x 2 when named: "Fig eats very well, and naps right here."
-export const MSG_NAP_POD = 104;     // the same: "The Untuva wakes and trundles on. Her pod lies where she slept."
+export const MSG_NAP_POD = 104;     // the same: "The Untuva wakes and trundles on."
 export const MSG_NAP_WOKEN = 105;   // the same: "Your step wakes the Untuva. She trundles off, and leaves no pod."
 export const MSG_NAP_STRUCK = 106; // the same, for a strike: "The strike wakes the Untuva. She stays put, and leaves no pod."
 export const MSG_ROUND_EAT = 107;   // a = the kind, b = her name's number x 2 when named: "Fig noses under the bush and eats ..."

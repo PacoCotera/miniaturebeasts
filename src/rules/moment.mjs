@@ -1,7 +1,7 @@
 // A creature's moment: what it has done this expedition and the pod it may drop for it (the reference's awardMoment, shedReady, shedAllowed
-// and shedPod, index.html f901589 :3113-3131 and :3610-3637). A creature that has eaten or settled may drop a pod, once an expedition
-// and no more than SHED_MAX in all; the pod is a tuft on a free tile beside it. A kind whose moment is a meal (the Untuva) is certain to
-// have one and does not shed at once: after its meal it naps where it stopped (NAP_T actions); his step within its notice wakes it and
+// and shedPod, index.html f901589 :3113-3131 and :3610-3637). A creature that has eaten or settled may drop a tuft, once an expedition
+// and no more than SHED_MAX in all; the pod is a tuft on a free tile beside it. A kind whose moment is a meal (the Untuva) sheds nothing:
+// after its meal it naps where it stopped (NAP_T actions); his step within its notice wakes it and
 // it leaves nothing; a named one is her pod while she naps, as the Loika's at night (rules/night.mjs), and wakes herself on her tile.
 // SP_MOMENT. Writes only through state/ (moment_mark, game_count_moment, moment_count_shed, roster_shed, piece_tuft_add, night_fed_add,
 // once_spend, game_note_add and bed_told's her_keep_put).

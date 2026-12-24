@@ -7,7 +7,7 @@ import { PLACE_RECS } from '../data/expedition.mjs';
 import { game_here } from '../state/game.mjs';
 import { podw_at, podw_remove, podw_set_night } from '../state/hold.mjs';
 import { hold_pod_set_loika } from '../state/hold-her.mjs';
-import { lie_as_pod, pod_opens, creature_of, creature_gone } from './night.mjs';
+import { pod_made, pod_opens, creature_of, creature_gone } from './night.mjs';
 
 // A named one of a kind that naps after her meal (her nap begins) curls up where she stopped and is her pod, as the Loika is at night
 // (owner 2026-11-19: a pod is a mibi asleep in its shell, and nothing lays pods). Its row keeps NAP_ASLEEP and the actions left. Returns 1
@@ -17,7 +17,7 @@ export function nap_down(game, lv, i, tile, left) {
   const id = pl.cr_id[i];
   const full = pl.pod.count >= WORLD_POD_MAX || podw_at(pl.pod, pl.cr_x[i], pl.cr_y[i]) >= 0;
   if (id >= ID_MAX || game.night.name_no[id] === 0 || full) return 0;
-  lie_as_pod(game, game.slot, lv.ground, i, tile);
+  pod_made(game, game.slot, lv.ground, i, tile);
   podw_set_night(pl.pod, pl.pod.count - 1, NAP_ASLEEP + left);
   return 1;
 }
@@ -37,9 +37,9 @@ export function nap_tick(game, lv) {
   return -1;
 }
 
-// The realm id of the mibi a pod is, or NO_LOIKA: a pod of hers (the sleeper's id), or a meal pod (her id is its first number).
-function pod_is(loika, idk, ida) {
-  return loika !== NO_LOIKA ? loika : idk === IDK_MEAL ? ida : NO_LOIKA;
+// The realm id of the mibi a meal pod is (her id is its first number), or NO_LOIKA for any other pod.
+function pod_is(idk, ida) {
+  return idk === IDK_MEAL ? ida : NO_LOIKA;
 }
 
 // The place (a cell) of the standing creature of this id, or -1; and her place in that place's creatures.
@@ -59,7 +59,7 @@ function stands_at(place, id) {
 export function nap_one_mibi(game) {
   const hold = game.hold;
   for (let i = 0; i < hold.pod_n; i++) {
-    const id = pod_is(hold.pod_loika[i], hold.pod_idk[i], hold.pod_ida[i]);
+    const id = pod_is(hold.pod_idk[i], hold.pod_ida[i]);
     const cell = id === NO_LOIKA ? -1 : stands_cell(game, id);
     if (cell < 0) continue;
     const place = game.place[cell];

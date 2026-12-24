@@ -73,7 +73,7 @@ test('she walks one tile every second action', () => {
   assert.ok(moved >= 1);
 });
 
-test('after her afternoon stop she naps and her round is over; a round nap he sees end lays her pod, once', () => {
+test('after her afternoon stop she naps and her round is over; a round nap he sees end is her wake, and lays no pod', () => {
   const s = round_scene(2);
   s.g.spent = PART_FROM[PART_AFTERNOON] + 60;
   assert.ok(until(s, ST_EAT, 100) > 0);
@@ -83,11 +83,10 @@ test('after her afternoon stop she naps and her round is over; a round nap he se
   assert.equal(night_round_of(s.g.night, 40) & ROUND_AFTERNOON, ROUND_AFTERNOON);
   tick(s, NAP_T);
   assert.equal(s.pl.cr_st[s.i], ST_IDLE);
-  assert.equal(s.pl.pod.count, 1, 'he saw her wake: her pod');
-  assert.equal(s.g.moment.sheds, 1);
+  assert.equal(s.pl.pod.count, 0, 'nothing lays a pod: a named one would have been her pod while she slept');
 });
 
-test('a round nap he does not see lays no pod and counts for nothing', () => {
+test('a round nap he does not see counts for nothing', () => {
   const s = round_scene(1);
   s.g.spent = PART_FROM[PART_AFTERNOON] + 60;
   assert.ok(until(s, ST_EAT, 100) > 0);
