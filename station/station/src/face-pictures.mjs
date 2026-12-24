@@ -13,8 +13,8 @@ export function figureBoxOf({ w, h, rgba }) {
 }
 // A kind's face window [x, y, side] in the 304 x 312 painted stand of its stage as it is drawn: the art desk's crop of the adult (spec.windows.crop, centre x, centre y, side, as painted), moved with the picture when the kind
 // is placed mirrored (spec.windows.flipped), and for a young carried over by the figure boxes (the young is 0.8 of the adult, on the same ground; `same` is whether both face the same way on screen).
-export function windowOf(species, stage, spec, adult, young, same) {
-  const c = spec.windows?.crop?.[species]; if (!c) return null; const side = c[2], cx = spec.windows.flipped?.includes(species) ? ART[0] - c[0] : c[0], cy = c[1];
+export function windowOf(species, stage, spec, adult, young, same, table = "crop") {
+  const c = spec.windows?.[table]?.[species] ?? spec.windows?.crop?.[species]; if (!c) return null; const side = c[2], cx = spec.windows.flipped?.includes(species) ? ART[0] - c[0] : c[0], cy = c[1];
   if (stage !== "juvenile") return [Math.round(cx - side / 2), Math.round(cy - side / 2), side];
   const A = figureBoxOf(adult), J = figureBoxOf(young); if (!A || !J) return null;
   const s = (J[3] - J[1] + 1) / (A[3] - A[1] + 1); let fx = (cx - A[0]) / (A[2] - A[0] + 1); if (!same) fx = 1 - fx;

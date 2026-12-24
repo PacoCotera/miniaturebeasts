@@ -129,7 +129,7 @@ function registerFallbackFaces() {   // asked on every registration: the masters
     const art = coat === PAINTED_COAT[k] ? `mibi-adult-${k}-304x312` : `mibi-adult-${k}-${coat}-304x312`;
     if (placedAt(id, 64, 64) || hasAsset(id) || !placedAt(art, 304, 312) || !spec?.windows?.crop?.[k]) continue;
     const face = () => facePicture({ species: k, stage: "adult", size: 64, art: assetOf(art).rgba(),
-      window: windowOf(k, "adult", spec, null, null, true) }, spec, rgb).rgba;
+      window: windowOf(k, "adult", spec, null, null, true, "small") }, spec, rgb).rgba;
     registerAsset({ id, ...FACE_SIZE, status: "derived", until: null, build: () => { let data = null; return { ...FACE_SIZE, rgba: () => data ??= face() }; } });
   }
 }
