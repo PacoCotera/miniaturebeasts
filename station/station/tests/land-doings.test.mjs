@@ -18,7 +18,7 @@ import { landPicture } from "../src/land-picture.mjs";
 import { setLandPatch, setLandCreatures, landPatch, landCreatureArt, landCreatures } from "../src/land-files.mjs";
 import { landMibis } from "../src/views/yourland-props.mjs";
 import { SP_LOIKA } from "../../../src/data/species.mjs";
-import { LAND_PATCHES } from "../src/land.mjs";
+import { LAND_PATCHES, dryNear } from "../src/land.mjs";
 import { landIntent, followTick, asleepOnLand } from "../src/intents/land.mjs";
 import { carryPlan, cuesOf } from "../src/carry.mjs";
 import { decodePNG } from "../../ui/png.mjs";
@@ -201,5 +201,8 @@ test("asleep on shallow water in the whole view she lies on the nearest dry tile
     assert.notEqual(night.where, "s", "asleep she is on dry ground");
     assert.notEqual(night.tile, wake.tile, "on another tile");
     assert.ok(Math.hypot(night.x - wake.x, night.y - wake.y) <= patch.tile * 12, "the nearest dry one");
+    const at = wake.tile.split(",").map(Number), here = { ...patch, classes: wet };
+    const other = dryNear(here, "S01", at, new Set([night.tile]));
+    assert.ok(other.join() !== night.tile && wet[other[1]][other[0]] !== "s", "somebody lies there: the next dry one");
   } finally { setLandPatch(home, patch); }
 });

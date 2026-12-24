@@ -47,16 +47,19 @@ function figureOf(rows, species, gs) {
 // patch is `patchId` (land.mjs patchFor): each patch holds its own tiles.
 // A sleeper (`asleep`, land-sleep.mjs) lies curled (her kind's first curled frame) on the nearest dry tile, as the close view lays her.
 export function mibisOf(st, patchId, spec, asleep = {}) {
-  const patch = landPatch(patchId, st), art = landCreatures(), taken = new Set(), [ox, oy] = spec.at, out = [];
+  const patch = landPatch(patchId, st), art = landCreatures(), taken = new Set(), [ox, oy] = spec.at, stands = [], out = [];
   const cell = patchesOf(st).find((one) => one.id === patchId)?.cell ?? [0, 0];
   for (const mibi of S.tuckedAway(st)) {
     const species = S.speciesOf(mibi);
     if (patchFor(st, species) !== patchId) continue;
     const seed = mibi.gs >>> 0, look = figureOf(art.rows, species, seed), spot = spotOf(patch, species, seed, taken);
     if (!look || !spot) continue;
-    taken.add(spot.x + "," + spot.y);
-    if (asleep[String(mibi.id)]) {   // she lies on the nearest dry tile (the shallows give way), curled where her kind has a curled frame
-      [spot.x, spot.y] = dryNear(patch, species, [spot.x, spot.y]); spot.c = patch.classes[spot.y][spot.x];
+    taken.add(spot.x + "," + spot.y); stands.push({ mibi, species, look, spot });
+  }
+  for (const { mibi, species, look, spot } of stands) {
+    if (asleep[String(mibi.id)]) {   // the nearest dry tile nobody is on (the shallows give way), curled where her kind has a curled frame
+      [spot.x, spot.y] = dryNear(patch, species, [spot.x, spot.y], taken); taken.add(spot.x + "," + spot.y);
+      spot.c = patch.classes[spot.y][spot.x];
       look.frame = art.curlAt?.[KIND[species]] ?? look.frame;
     }
     const feet = (offset, from, tile) => Math.round(offset + from + (tile + 0.5) * patch.tile);
