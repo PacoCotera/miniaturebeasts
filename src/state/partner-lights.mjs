@@ -3,7 +3,7 @@
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { PARTNER_HEEL, PARTNER_CALM_REACH } from '../data/partner.mjs';
 import { hiding_at } from './sites.mjs';
-import { SP_TUIKIS, SP_LOIKA, SP_WICKLE } from '../data/species.mjs';
+import { SP_TUIKIS, SP_LOIKA, SP_TULIKO, SP_WICKLE } from '../data/species.mjs';
 
 // Does she walk with him in the place he is in, at his heel (not told to stay)?
 export function partner_heel(game) {
@@ -40,4 +40,9 @@ export function partner_in_reeds(game, lv) {
 // she is drawn). The one question the rules and the drawing ask.
 export function partner_hidden(game, lv, x, y) {
   return partner_in_reeds(game, lv) === 1 && hiding_at(lv, x, y) === 1 ? 1 : 0;
+}
+
+// Is the one who walks with him a Tuliko, whose ring makes the Probe's square one place wider (state/ring.mjs)? At heel or told to stay.
+export function partner_tulikos(game) {
+  return game.partner >= 0 && game.dock.mibi_sp[game.partner] === SP_TULIKO ? 1 : 0;
 }
