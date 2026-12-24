@@ -22,6 +22,9 @@ export function weather_new() {
     // writer: weather_band_move, weather_band_gone, weather_clear. 1 when the action just taken was a beat of the band's clock. Not saved:
     // it is read within the action that set it.
     beat: 0,
+    // writer: weather_pt_told, weather_clear. What the partner's weather line said last on this walk (data/partner.mjs PW_*): the same line
+    // is never said twice in a row. Not saved.
+    pt_told: 0,
     bank_on: 0,                     // writer: weather_bank_set, weather_clear. 1 when this expedition has a bank.
     bank_at: 0,                     // writer: weather_bank_set. The action it starts at.
     marks: new Uint8Array(MAP_CELLS),   // writer: weather_mark, weather_marks_clear. 1 where a flash marked the cell for the turn.
@@ -49,6 +52,7 @@ export function weather_clear(weather) {
   weather.band_dir = 0;
   weather.band_t = 0;
   weather.beat = 0;
+  weather.pt_told = 0;
   weather.bank_on = 0;
   weather.bank_at = 0;
   weather.trip = 0;
@@ -193,6 +197,26 @@ export function weather_rain_ends_in(weather, col, within) {
     if (off_at(x, col) >= RAIN_OFF) return step;
   }
   return 0;
+}
+
+// The light until the rain over the column turns, 1 to `within`, else 0: it rains now and stops or pauses (the core passes, or the lull
+// begins), or it is dry now and begins (the band comes over, or the lull ends). The same steps and the same clock as the band's own
+// (rules/weather.mjs weather_act, a light an action in a place), read ahead; nothing is written.
+export function weather_rain_turns_in(weather, col, within) {
+  if (weather.band_on === 0) return 0;
+  const now = weather_rain(weather, col);
+  let x = weather.values[WD_BAND_X];
+  for (let step = 1; step <= within; step++) {
+    x += (weather_band_covers(1, x, col) ? BAND_CRAWL : BAND_SPEED) * weather.band_dir;
+    const rain = off_at(x, col) < RAIN_OFF && (weather.band_t + step) % LULL_CLOCK < LULL_FROM;
+    if (rain !== now) return step;
+  }
+  return 0;
+}
+
+// The partner's weather line was said: `told` is PW_SETTLE or PW_BOUNCE.
+export function weather_pt_told(weather, told) {
+  weather.pt_told = told;
 }
 
 export function weather_rain(weather, col) {

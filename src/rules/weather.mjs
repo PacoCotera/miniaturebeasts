@@ -7,14 +7,14 @@ import {
   BAND_W, BAND_SPEED, BAND_CRAWL, BAND_FROM_WEST, BAND_LEAD, BAND_LEAD_EAST, BAND_FIRST_LATE, BAND_GONE_EAST, BAND_GONE_WEST, DIR_EAST,
   DIR_WEST, GAP_IN, GAP_BEHIND,
   FLASH_MARK, FLASH_LIT, BANK_SHARE, BANK_X_FROM, BANK_X_N, BANK_Y_FROM, BANK_Y_N, BANK_DRIFT, BANK_AT_FROM, BANK_AT_N, BANK_X_MAX,
-  BANK_Y_MAX, BANK_EDGE, STORM_SHARE, GAP_NONE,
+  BANK_Y_MAX, BANK_EDGE, BANK_RADIUS, STORM_SHARE, GAP_NONE,
   WD_BAND_X, WD_BANK_X, WD_BANK_Y, WD_BANK_DX, WD_BANK_DY,
 } from '../data/weather.mjs';
 import {
   weather_clear, weather_band_set, weather_band_move, weather_band_gone, weather_bank_set, weather_bank_move, weather_mark,
   weather_trip_set,
 } from '../state/weather.mjs';
-import { weather_covers, weather_lull, weather_bank_active, weather_beat } from '../state/weather.mjs';
+import { weather_covers, weather_lull, weather_bank_active, weather_beat, weather_in_bank } from '../state/weather.mjs';
 import { EV_STORM_FLASH } from '../data/codes.mjs';
 import { DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import { game_emit } from '../state/game.mjs';
@@ -156,6 +156,24 @@ export function weather_act(game, seed, light) {
 // drifts in by its own drift, it never jumps to the edge.
 function drift(at, by, lo, hi) {
   return at < lo || at > hi ? at + by : clamp(at + by, lo, hi);
+}
+
+// The actions until the bank over the cell turns, 1 to `within`, else 0: it stands over the cell now and leaves, or it does not and comes
+// (it starts at its action, or drifts over). The same drift once an action as weather_act, read ahead; nothing is written.
+export function weather_bank_turns_in(weather, acts, cell, within) {
+  if (weather.bank_on === 0) return 0;
+  const cx = (cell % MAP_W) + 0.5, cy = Math.floor(cell / MAP_W) + 0.5;
+  const now = weather_in_bank(weather, acts, cell);
+  let x = weather.values[WD_BANK_X], y = weather.values[WD_BANK_Y];
+  for (let step = 1; step <= within; step++) {
+    const active = acts + step >= weather.bank_at;
+    if (active) {
+      x = drift(x, weather.values[WD_BANK_DX], BANK_EDGE, BANK_X_MAX);
+      y = drift(y, weather.values[WD_BANK_DY], BANK_EDGE, BANK_Y_MAX);
+    }
+    if ((active && Math.hypot(cx - x, cy - y) < BANK_RADIUS ? 1 : 0) !== now) return step;
+  }
+  return 0;
 }
 
 // He stepped across a side of the map into the land beyond, to `dir` (a place's side): the weather is the same rain over him there. The

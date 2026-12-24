@@ -1,4 +1,4 @@
-import { SP_LOIKA, SP_AZKON } from './species.mjs';
+import { SP_LOIKA, SP_AZKON, SP_PEPLOS } from './species.mjs';
 // The partner on the walk: her states, and where her name sits in the top bar (the walk's 240-wide screen).
 export const PARTNER_NONE = -1;     // no partner carried; also her tile when she has none
 export const PARTNER_HEEL = 0;      // she walks one tile behind him
@@ -10,6 +10,15 @@ export const PARTNER_NAME_Y = 9;
 // The kinds whose grown partner shelters him from the storm when she plants herself at his side (rules/lee.mjs). The Peplos's, the Rupar's
 // and the Untuva's helps come later, each its own build.
 export const PARTNER_LEE_KINDS = [SP_AZKON];
+
+// The kinds whose grown partner at his heel reads the weather's turns for him (rules/partner-weather.mjs): she settles when rain or a fog
+// bank will reach his place within PARTNER_WEATHER_LIGHT, and bounces when the rain will stop or pause, or the fog leave, within it. A
+// place costs a light an action, so the light is also the bank's actions.
+export const PARTNER_WEATHER_KINDS = [SP_PEPLOS];
+export const PARTNER_WEATHER_LIGHT = 12;
+export const PW_NONE = 0;     // nothing turns near
+export const PW_SETTLE = 1;   // weather is coming: her settled frames
+export const PW_BOUNCE = 2;   // it will clear soon: her bob frames
 
 // What the Tuikis at his heel lights (one place for the numbers; the rules ask state/partner-lights.mjs partner_lights). Her tail glows
 // gold in a fog bank, at dusk and at night: his Call reaches 6 tiles in a fog bank (4 without her), and at night the lit round about him
