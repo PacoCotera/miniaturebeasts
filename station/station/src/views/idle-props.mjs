@@ -9,13 +9,17 @@ import { measureRole } from "../../../ui/specs/measure.mjs";
 import * as N from "../nursery.mjs";
 import { awayNews, roundLine } from "../away.mjs";
 import { req as reqOf, ph as phOf } from "./requests.mjs";
+import { footOf } from "../features.mjs";
 import { roomRegion, shownRoom } from "./room-props.mjs";
 
 
 // The line (frame.json idle.strings): the words of the one fact the rule gives (S.idleKey); none, empty. More than three crates read without a count; one mibi out is named, two or three are counted.
 // While you were away (away.mjs): after today's line, the news since the last touch, one at a time, round again.
 // m.idleAt is when Idle began; with none, today's line alone as before.
+// While a resident does something at a feature in the ten minutes he is watching (m.wading): "{Name} · threading the reeds".
 export function idleLine(model, spec) {
+  const doing = (model.wading ?? []).map((one) => footOf(S.mibiById(model.st, +one.id), one.kind, one.idx)).find(Boolean);
+  if (doing) return doing;
   const today = todayLine(model, spec), away = spec.strings.away, now = model.now ?? Date.now();
   // the foot line's rect: a news line wider than it is left out
   const line = model.metrics && model.frameSpec ? model.frameSpec.idle.regions.line : null;

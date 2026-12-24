@@ -313,15 +313,19 @@ export function walkNext(patch, species, gs, from, count) {
 }
 
 // Where she lies down (land-asleep-1): the tile she stands on, or when it is shallow water the nearest dry standing tile, one of ground her
-// kind likes before any other at the same distance. `from` is [x, y]; the same tile when it is dry (or when no dry one is near).
-export function dryNear(patch, species, from) {
+// kind likes before any other at the same distance. `from` is [x, y]; the same tile when it is dry (or when no dry one is near). A tile in
+// `taken` ("x,y") has another mibi on it: she passes it by while a free dry one is near.
+export function dryNear(patch, species, from, taken = new Set()) {
   const rows = patch.classes, likes = LIKES[species] ?? LIKES.S01;
   if (rows[from[1]]?.[from[0]] !== "s") return from;
   const seen = new Map([[from[0] + "," + from[1], null]]);
+  let shared = null;   // the nearest dry one, somebody on it or not
   for (let ring = [from], steps = 1; steps <= MAX_WALK && ring.length; steps++) {
     ring = widen(rows, ring, seen);
-    const dry = ring.filter(([x, y]) => rows[y][x] !== "s");
-    if (dry.length) return dry.find(([x, y]) => likes.includes(rows[y][x])) ?? dry[0];
+    const dry = ring.filter(([x, y]) => rows[y][x] !== "s"), free = dry.filter(([x, y]) => !taken.has(x + "," + y));
+    const liked = (tiles) => tiles.find(([x, y]) => likes.includes(rows[y][x])) ?? tiles[0];
+    if (free.length) return liked(free);
+    shared ??= liked(dry) ?? null;
   }
-  return from;
+  return shared ?? from;
 }
