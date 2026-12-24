@@ -6,7 +6,7 @@
 import {
   EVENT_FLAGS, EVENT_AT, EVENT_TAKES, FXF_BURST, FXF_FLOAT, FXF_GLINT, FXF_PULSE, FXF_BUMP, FXF_GLINT_PODS, FXF_FLASH, FXF_RING_HEARD,
   AT_PAWN, AT_FRONT,
-  AT_BUSH, AT_SLAB, AT_LOIKA, AT_TILE,
+  AT_BUSH, AT_SLAB_LEFT, AT_LOIKA, AT_TILE,
   BURST_MS, FLOAT_MS, GLINT_MS, GLINT_CALL_DELAY_MS, PULSE_MS, FLASH_MS, BUMP_MS, BUMP_STEP_MS, POP_MS, FX_BURST_MAX, FX_FLOAT_MAX,
   FX_GLINT_MAX, FX_MAPFLASH_MAX, FX_PSTRIKE_MAX, WILD_TWEEN_MS,
 } from '../data/effects.mjs';
@@ -17,7 +17,7 @@ import {
 } from './wild-motion.mjs';
 import { wild_beats, wild_jiggle } from './wild-beat.mjs';
 import { EV_TOOK_POD, EV_TOOK_HER, EV_PLATE_LOST, EV_PUSHED } from '../data/codes.mjs';
-import { MAT_COUNT } from '../data/hold.mjs';
+import { MAT_COUNT, UNDER_NONE } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { MAPSTRIKE_MS, MAPFLASH_MS } from '../data/map.mjs';
 import { PSTRIKE_MS } from '../data/weather.mjs';
@@ -85,7 +85,7 @@ function pos_of(at, game, lv, first, second) {
   if (at === AT_FRONT) { pos.x = game.x + DIR_DX[game.facing]; pos.y = game.y + DIR_DY[game.facing]; return; }
   if (at === AT_TILE) { pos.x = first; pos.y = second; return; }
   if (at === AT_BUSH) pos_of_piece(game, lv, second, 0);
-  else if (at === AT_SLAB) pos_of_piece(game, lv, first, 1);
+  else if (at === AT_SLAB_LEFT) pos_of_slab_left(game, lv, first, second);
   else if (at === AT_LOIKA) pos_of_loika(game, first);
   else pos.ok = 0;
 }
@@ -95,6 +95,14 @@ function pos_of_piece(game, lv, piece, moves) {
   if (piece < 0 || piece >= lv.feat_n) { pos.ok = 0; return; }
   pos.x = moves === 1 ? slab_x_now(game_here(game).slab, piece, lv.feat_x[piece]) : lv.feat_x[piece];
   pos.y = moves === 1 ? slab_y_now(game_here(game).slab, piece, lv.feat_y[piece]) : lv.feat_y[piece];
+}
+
+// The tile a pushed slab has just left, when something lay under it: the slab now lies one tile on, the way he faces.
+function pos_of_slab_left(game, lv, piece, under) {
+  pos_of_piece(game, lv, piece, 1);
+  if (under === UNDER_NONE) pos.ok = 0;
+  pos.x -= DIR_DX[game.facing];
+  pos.y -= DIR_DY[game.facing];
 }
 
 // The wild one whose id is `id`, where she stands in this place.

@@ -8,7 +8,7 @@ import {
   SND_SLAB, SND_FEED,
   SND_TELL, SND_THEME_OUT, SND_THEME_HOME,
   SND_STEP, SND_STEP_ALT, SND_STRIKE_LAND, SND_TICK, SND_DROP, SND_TALLY_POD, SND_TALLY_SETTLE, SND_PRINTS,
-  FXF_BURST, FXF_FLOAT, AT_BUSH, AT_SLAB, AT_FRONT, AT_LOIKA, AT_TILE,
+  FXF_BURST, FXF_FLOAT, AT_BUSH, AT_SLAB_LEFT, AT_FRONT, AT_LOIKA, AT_TILE,
 } from '../data/effects.mjs';
 import {
   sound_new, sound_event, sound_play, sound_drop, sound_notes, sound_samples, sound_take, sound_tally, sound_tally_open, sound_set_on,
@@ -45,7 +45,7 @@ test('the takes, the push and the feeding have the reference rows', () => {
   assert.equal(EVENT_SOUND[EV_TELL], SND_TELL);
   assert.equal(EVENT_SOUND[EV_STRIKE_LANDED], SND_STRIKE_LAND);
   assert.equal(EVENT_AT[EV_TOOK], AT_BUSH);
-  assert.equal(EVENT_AT[EV_PUSHED], AT_SLAB);
+  assert.equal(EVENT_AT[EV_PUSHED], AT_SLAB_LEFT);
   assert.equal(EVENT_AT[EV_TOOK_POD], AT_FRONT);
   assert.equal(EVENT_AT[EV_FED], AT_LOIKA);
   assert.ok(EVENT_FLAGS[EV_TOOK_POD] & FXF_BURST);

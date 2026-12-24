@@ -10,10 +10,10 @@ import { port_of } from './blit.mjs';
 import { game_new, game_set_pos, game_set_facing, game_emit, game_events_clear, game_here } from '../state/game.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
-import { EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_TOOK_POD, EV_TOOK_LEFT, EV_FED, EV_TOOK_HER, EV_PLATE_LOST,
+import { EV_MOVED, EV_REFUSED, EV_CALLED, EV_TOOK, EV_TOOK_POD, EV_PUSHED, EV_TOOK_LEFT, EV_FED, EV_TOOK_HER, EV_PLATE_LOST,
   EV_HEARD } from '../data/codes.mjs';
 import { RING_HEARD_MS } from '../data/ring.mjs';
-import { MAT_S, MAT_D } from '../data/hold.mjs';
+import { MAT_S, MAT_D, FEAT_SLAB, UNDER_MAT, UNDER_NONE } from '../data/hold.mjs';
 import { PLATE_BLINK_MS } from '../data/strike.mjs';
 import { DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import { VIEW_W, VIEW_H, TILE, APRON, PAWN_DX, EDGE_M } from '../data/walk.mjs';
@@ -75,6 +75,21 @@ test('a pod taken bursts and floats a pod over the tile he faces; what a slab le
   assert.equal(fx.float_n, 2, 'nothing taken, nothing floats');
   press(g, lv, fx, 800, 1, (gg) => game_emit(gg, EV_TOOK_HER, 4, 0));
   assert.equal(fx.float_n, 3);
+});
+
+test('a pushed slab bursts and glints on the ground it left when something lay under it, and not at all when nothing did', () => {
+  const lv = field(20, 20, [{ kind: FEAT_SLAB, id: 0, x: 6, y: 5 }]);
+  const g = game_new();
+  game_set_pos(g, 5, 5);
+  game_set_facing(g, DIR_RIGHT);
+  const here = game_here(g);
+  here.slab.moved[0] = 1; here.slab.x[0] = 7; here.slab.y[0] = 5;
+  const fx = fx_new();
+  press(g, lv, fx, 100, 1, (gg) => game_emit(gg, EV_PUSHED, 0, UNDER_MAT));
+  assert.deepEqual([fx.burst_x[0], fx.burst_y[0], fx.glint_x[0], fx.glint_y[0]], [6, 5, 6, 5]);
+  const bare = fx_new();
+  press(g, lv, bare, 100, 1, (gg) => game_emit(gg, EV_PUSHED, 0, UNDER_NONE));
+  assert.deepEqual([bare.burst_n, bare.glint_n], [0, 0]);
 });
 
 test('a step, a feeding without her in the place and the other events make nothing; a refusal bumps and the Call rings', () => {
