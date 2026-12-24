@@ -252,11 +252,15 @@ function sway_had_here(game) {
 // does not settle: her count starts over (rules/settle.mjs), so she goes to her grass and sways (rules/notice.mjs sway_tick asks this
 // too, so the two cannot differ).
 export function sway_to_come(game, i, tall) {
-  const place = game_here(game), id = place.cr_id[i];
+  const place = game_here(game);
   if (SWAY_RT[creatures_rt_part(game.spent, 1)] === 0 || tall === 0 || habit_row(place.cr_sp[i], HAB_SWAY) !== ROW_SWAY) return 0;
-  if (night_has_page(game.night, id) === 0 || weather_rain(game.weather, game.cell % MAP_W)) return 0;
-  if (place.cr_hide[i] !== 0 || place.cr_ease[i] !== 0) return 0;
-  return sway_had_here(game) === 0 ? 1 : 0;
+  return sway_free(game, place, i) === 1 && sway_had_here(game) === 0 ? 1 : 0;
+}
+
+// Is she named, in no rain, not hiding and not stirred (the day's own part of her sway).
+function sway_free(game, place, i) {
+  if (night_has_page(game.night, place.cr_id[i]) === 0 || weather_rain(game.weather, game.cell % MAP_W)) return 0;
+  return place.cr_hide[i] === 0 && place.cr_ease[i] === 0 ? 1 : 0;
 }
 
 // Her sway begins (rules/notice.mjs sway_tick): its bit of her day's record is set.
