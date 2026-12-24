@@ -2,11 +2,10 @@
 // first blocking tile); a Call lifts a round of CALL_R tiles and the thin gaps just outside it. Whatever is lifted stays lifted. As the
 // reference's logic/seen.mjs, in whole numbers: a squared distance against a limit, no square roots. Writes only through state/
 // (game_seen_lift, game_set_walked); reads the level record of state/level.mjs.
-import { cheb } from './cheb.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { level_walks } from '../state/level.mjs';
 import {
-  PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, WALK_D2_HIGH, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT, T_WATER,
+  PLACE_MAX_W, PLACE_MAX_H, CALL_R, CALL_GAP_DEEP, WALK_D2, WALK_D2_HIGH, TELL_D2, EXPLORED_PERCENT, EDGE_M, DIR_DX, DIR_DY, DIR_COUNT, T_WATER,
 } from '../data/walk.mjs';
 import { FACE_ROWS } from '../data/round.mjs';
 import { realm_cell_by } from '../state/realm.mjs';
@@ -47,15 +46,14 @@ function walk_expand(lv, x, y) {
   }
 }
 
-// The flood: from (px, py) through tiles within WALK_D2, lifting each; a blocking tile is lifted but nothing behind it (the start tile
-// expands whatever it is). Returns the tiles newly lifted.
-export function seen_walk_lift(game, lv, px, py) {
+// The flood: from (px, py) through tiles within `limit` (a squared distance), lifting each; a blocking tile is lifted but nothing behind it
+// (the start tile expands whatever it is). Returns the tiles newly lifted.
+function flood_lift(game, lv, px, py, limit) {
   const grid = lv.grid;
   marked.fill(0);
   FLOOD.px = px;
   FLOOD.py = py;
-  // height lets you see further: raised land lifts six tiles round (the reference's WALK_R_HIGH)
-  FLOOD.limit = grid.raised[py * grid.width + px] ? WALK_D2_HIGH : WALK_D2;
+  FLOOD.limit = limit;
   queue_x[0] = px;
   queue_y[0] = py;
   FLOOD.tail = 1;
@@ -68,6 +66,16 @@ export function seen_walk_lift(game, lv, px, py) {
     if (head === 0 || level_walks(lv, y * grid.width + x)) walk_expand(lv, x, y);
   }
   return lifted;
+}
+
+// The walk's flood round (px, py). Height lets you see further: raised land lifts six tiles round (the reference's WALK_R_HIGH).
+export function seen_walk_lift(game, lv, px, py) {
+  return flood_lift(game, lv, px, py, lv.grid.raised[py * lv.grid.width + px] ? WALK_D2_HIGH : WALK_D2);
+}
+
+// A tell's small round: the walk's own flood, kept to her tile and the tiles touching it (TELL_D2).
+export function seen_tell_lift(game, lv, px, py) {
+  return flood_lift(game, lv, px, py, TELL_D2);
 }
 
 // Whether the doubled numerator `doubled` is at least (2 * root - 1) * sqrt(d2), by comparing squares (`odd` is 2 * root - 1).
@@ -147,22 +155,6 @@ export function seen_square_lift(game, lv, cx, cy, radius) {
   let lifted = 0;
   for (let y = Math.max(0, cy - radius); y <= Math.min(grid.height - 1, cy + radius); y++) {
     for (let x = Math.max(0, cx - radius); x <= Math.min(grid.width - 1, cx + radius); x++) lifted += game_seen_lift(game, x, y);
-  }
-  return lifted;
-}
-
-// A named Loika's tell: the tiles on the line from (ax, ay) to (bx, by) are lifted (the reference's liftLine). n is the larger of the two
-// distances; the tile at step i is each end's share rounded to the
-// nearest, a half upward: floor((2 * (a * n + (b - a) * i) + n) / (2 * n)) on each axis, the same tiles as the reference's Math.round for
-// every pair. Both ends are tiles of the place. Returns the tiles newly lifted.
-export function seen_line_lift(game, ax, ay, bx, by) {
-  const span = cheb(ax, ay, bx, by);
-  if (span === 0) return game_seen_lift(game, ax, ay);
-  let lifted = 0;
-  for (let i = 0; i <= span; i++) {
-    const x = Math.floor((2 * (ax * span + (bx - ax) * i) + span) / (2 * span));
-    const y = Math.floor((2 * (ay * span + (by - ay) * i) + span) / (2 * span));
-    lifted += game_seen_lift(game, x, y);
   }
   return lifted;
 }
