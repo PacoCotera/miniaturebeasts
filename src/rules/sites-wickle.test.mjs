@@ -153,6 +153,7 @@ test('eight at one cup, a second cup two tiles off: two on its sides, the others
     who.push(wild(s, { id: WID + 10 * k, sp: WICKLE, x: at[k][0], y: at[k][1] }));
   }
   assert.equal(at.filter(([x, y]) => cheb(x, y, CUP[0], CUP[1]) <= 1).length, 2);
+  for (const [x, y] of at) assert.equal((x === CUP[0] && y === CUP[1]) || (x === CUP[0] + 2 && y === CUP[1] + 2), false, 'no stand is a cup tile');
   for (let a = 2; a < 5; a++) for (let b = 0; b < a; b++) assert.ok(cheb(...at[a], ...at[b]) > 1, a + ' beside ' + b);
   // 20 more actions at dawn with both cups full: the six who wait never move (0, under main's stir step: this open scene has none), the two on its sides drink and keep facing it
   s.lv.feat_full[0] = 1;

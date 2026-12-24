@@ -31,7 +31,7 @@ import { sites_peplos_place } from './sites-peplos.mjs';
 import { sites_azkon_place } from './sites-azkon.mjs';
 import { sites_wickle_place } from './sites-wickle.mjs';
 import { night_asleep, creatures_rt_part } from './night.mjs';
-import { stand_haunt_free, stand_hidden, stand_sheltered } from './stand.mjs';
+import { stand_haunt_free, stand_hidden, stand_sheltered, stand_on, STAND_SET } from './stand.mjs';
 
 const NEIGHBOURS = 8;
 const NEAR_DX = [0, 1, 1, 1, 0, -1, -1, -1];
@@ -206,6 +206,7 @@ const GAP_CTX = { game: null, self: -1, sheltered: 0, free: null, inner: null };
 
 // Is (x, y) a stand `GAP_CTX.free` takes with a free tile between it and the next of her kind, and sheltered where her plain stand is.
 function gap_free(ctx, x, y) {
+  if ((stand_on(ctx.game, ctx.inner.lv, x, y, ctx.self) & STAND_SET) !== 0) return 0;   // never a cup's own tile: she could not reach it
   if (ctx.free(ctx.inner, x, y) === 0 || (ctx.sheltered === 1 && stand_sheltered(ctx.inner.lv, x, y) === 0)) return 0;
   return cr_apart(ctx.game, ctx.self, ctx.inner.kind, x, y);
 }
