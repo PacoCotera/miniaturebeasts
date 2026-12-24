@@ -9,6 +9,7 @@ import { livingOf, mibiReq, mibiRequest, mibiVariantReq, figureOf } from "./home
 import { roomRegion, roomData, roomName, withLight } from "./room-props.mjs";
 import { frameOf, restLowOf } from "../genome.mjs";
 import { ownLooks } from "../looks.mjs";
+import { menuLooks } from "../look-words.mjs";
 import { fill } from "./words.mjs";
 import { podPlateWords } from "./goal-words.mjs";
 import { growIn } from "../age-words.mjs";
@@ -47,12 +48,14 @@ export function likesLine(st, m, Sg, now) {
   const words = F.likesOf(st, m, now).map((like) => (F.CARD_WORD[like.word] ?? like.word) + (like.has ? Sg.card.tick : ""));
   return fill(Sg.card.likes, { list: words.join(" \u00b7 ") });
 }
+// The room menu names her marking and her eyes (editorial 12-24): "plain coat · amber eyes"; no tint or shade word.
+const MENU_TRAITS = ["markings", "iris"];
 export function looksLine(st, m, Sg) {
   const sp = S.speciesOf(m), fr = frameOf(sp), kin = living(st).filter((x) => S.speciesOf(x) === sp);
   if (kin.length < 2) return [fill(Sg.card.only, { Species: S.spName(m) })];
   const mine = ownLooks(fr, m), all = kin.map((x) => ownLooks(fr, x)), out = [];
-  for (const t of Object.keys(mine)) if (all.some((l) => l[t] !== mine[t])) { out.push(String(mine[t])); if (out.length === 3) break; }
-  return out;
+  for (const trait of MENU_TRAITS) if (all.some((other) => other[trait] !== mine[trait])) out.push(...menuLooks(sp, mine, [trait]));
+  return out.slice(0, 3);
 }
 // The partners of `a` for the partner pick: every other mibi of the player with the reason one is not; the eligible ones ranked by kinship, furthest first
 export function partnersOf(st, sv, a, settings) {

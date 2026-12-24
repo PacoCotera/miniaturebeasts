@@ -13,6 +13,7 @@ import { landView, looksOf } from "./land-props.mjs";
 import { coatOf, coatMaster, placedAt } from "../stands.mjs";
 import { arrivalView } from "./arrival-props.mjs";
 import { newTagOf } from "./new-tag.mjs";
+import { wordText } from "../look-words.mjs";
 import { dims, slots, firstFor } from "../shelf-layout.mjs";
 import { cassetteRows, leanModel } from "../cassette-shelf.mjs";
 import { podOfRow, rowRefusal, essenceOf } from "../cassette-use.mjs";
@@ -22,16 +23,14 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
 export const podId = (req, sp) => req({ kind: "pod", id: `pod:${sp}:s:144x176`, species: sp, state: "sealed", size: [144, 176] });
 const placeOf = (g) => S.PLACE_WORD[g] ?? "wild";
-const traitName = (species, id) =>
-  (frameOf(species)?.chapters.flatMap((chapter) => chapter.traits).find((trait) => trait.id === id)?.name ?? "");
 // A pair's looks are whole strip names: those that fit, in order; when none fits, the first alone (a look is never cut).
 const named = (row) => row.words.map((look) => (
-  { ...look, word: N.lookName(look.kind === "scale", look.word, traitName(row.species, look.trait)) }));
+  { ...look, word: wordText(row.species, look) }));
 // The looks a row's line can say before the pod picture. A pair's are whole strip names: those that fit, in order, else the first alone (a look is never cut);
 // a found row's words are trimmed from the end until the line fits.
 function fitLooks(row, lead, fits) {
   const said = (list) => fits(fill(lead, { words: words(list) }));
-  if (row.kind !== "pair") { let list = row.words; while (list.length > 1 && !said(list)) list = list.slice(0, -1); return list; }
+  if (row.kind !== "pair") { let list = named(row); while (list.length > 1 && !said(list)) list = list.slice(0, -1); return list; }
   const kept = named(row).reduce((got, look) => (said([...got, look]) ? [...got, look] : got), []);
   return kept.length ? kept : named(row).slice(0, 1);
 }
@@ -59,7 +58,7 @@ export function okOf(st, ring, caps, arrival = null) {
 // ("new: copper"); when the pair brings more, the count of the others follows ("new: saddle +1"); else it says "new to you" as before.
 function newLookName(row) {
   const [first, ...others] = row.news ?? []; if (!first) return "";
-  const look = N.lookName(first.kind === "scale", first.word, traitName(row.species, first.trait));
+  const look = wordText(row.species, first);
   return others.length ? `${look} +${others.length}` : look;
 }
 export const newTag = (Sg, Sh, row) => newTagOf(Sg, Sh.tag, newLookName(row));
@@ -408,7 +407,7 @@ export function podView(view, m, spec, req) {
   const lean = pair && held ? leanModel(st, pod) : null;
   // the lines the lean adds (a look with no bar) push the page's two buttons down by as much
   const { zone: Zb, Cz } = buttonsDown(Z, lean ? lean.lines.length * G.own.lineGap : 0);
-  const land = pair ? pairKnown(st, spec, row, { page: G, text, lean }) : foundKnown(text, Z, Sg, row.words);
+  const land = pair ? pairKnown(st, spec, row, { page: G, text, lean }) : foundKnown(text, Z, Sg, named(row));
   // a cassette in the slot (a found pod's; picture 5): what it makes certain, and the slot that takes it out
   const put = { text, Cz, page: G, Sg, Sw, free, when, cname: held ? S.cap(held.name) : "" };
   let arrows = null;
