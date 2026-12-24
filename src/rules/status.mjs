@@ -39,7 +39,7 @@ import { PARTNER_HEEL } from '../data/partner.mjs';
 import { marks_check_a } from './marks.mjs';
 import { day_level } from './day.mjs';
 import { left_new, left_fill, left_feed_fruit, left_way_round, left_hold_fruit, way_to } from './left.mjs';
-import { sweep_find, sweep_find_new, SWEEP_NONE, SWEEP_STONE, SWEEP_POD } from './sweep-find.mjs';
+import { sweep_find, sweep_find_new, SWEEP_NONE, SWEEP_STONE, SWEEP_POD } from '../state/sweep-find.mjs';
 import { front_new, front_find } from './front.mjs';
 import { conditions_new } from './conditions.mjs';
 import { GAP_NONE } from '../data/weather.mjs';
@@ -299,10 +299,13 @@ function sweep_fill(out, game, lv) {
   sweep_find(game, lv, SWEEP_AT);
   const stone = SWEEP_AT.stone_x < 0 ? -1 : cheb(SWEEP_AT.stone_x, SWEEP_AT.stone_y, game.x, game.y);
   const pod = SWEEP_AT.pod_x < 0 ? -1 : cheb(SWEEP_AT.pod_x, SWEEP_AT.pod_y, game.x, game.y);
-  if (stone < 0 && pod < 0) return;
-  const stone_first = pod < 0 || (stone >= 0 && stone <= pod);
-  out.sweep = stone_first ? SWEEP_STONE : SWEEP_POD;
-  out.sweep_way = stone_first ? way_to(game, SWEEP_AT.stone_x, SWEEP_AT.stone_y) : way_to(game, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
+  if (stone >= 0 && (pod < 0 || stone <= pod)) sweep_say(out, game, SWEEP_STONE, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
+  else if (pod >= 0) sweep_say(out, game, SWEEP_POD, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
+}
+
+function sweep_say(out, game, kind, x, y) {
+  out.sweep = kind;
+  out.sweep_way = way_to(game, x, y);
 }
 
 // The tile the check button marks with the amber corners: the one in front, the creature's (its id is what the label says), or the

@@ -1,12 +1,12 @@
-// Unit tests of rules/sweep-find.mjs: where the sweep's charged stone and slow beat lie while out of sight, the side of the place, and the
+// Unit tests of state/sweep-find.mjs: where the sweep's charged stone and slow beat lie while out of sight, the side of the place, and the
 // bottom line's words for them.
-// Run: node --test src/rules/sweep-find.test.mjs
+// Run: node --test src/state/sweep-find.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sweep_find, sweep_find_new, sweep_side } from './sweep-find.mjs';
-import { game_new, game_here } from '../state/game.mjs';
-import { podw_put } from '../state/hold.mjs';
-import { status_new } from './status.mjs';
+import { game_new, game_here } from './game.mjs';
+import { podw_put } from './hold.mjs';
+import { status_new } from '../rules/status.mjs';
 import { lines_middle } from '../ui/lines.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
@@ -25,6 +25,7 @@ function level() {
 
 test('a charged stone on an unseen tile is found, a seen one is not', () => {
   const game = game_new();
+  game.slot = 0;
   game.x = 3; game.y = 26;
   const here = game_here(game);
   here.signs = SWEEP_BOLT;
@@ -36,11 +37,13 @@ test('a charged stone on an unseen tile is found, a seen one is not', () => {
 
 test('nothing is found where the sweep read nothing', () => {
   const game = game_new();
+  game.slot = 0;
   assert.equal(sweep_find(game, level(), sweep_find_new()).stone_x, -1);
 });
 
 test('a pod not found yet is found by its tile', () => {
   const game = game_new();
+  game.slot = 0;
   const here = game_here(game);
   here.signs = SWEEP_BEAT;
   podw_put(here.pod, 20, 5, 0, 0);

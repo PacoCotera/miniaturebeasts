@@ -2,7 +2,7 @@
 // (ui/line-table.mjs). Pure: strings in, strings out, no LVGL call, so the parity check reads the same words the screen shows. The forms of
 // the bottom line's middle are the reference's lineBase: the place and what is to take, shortening to the count, then the state alone.
 import {
-  WORD_NOTHING_SEEN, WORD_SWEEP, WORD_CLOSE_BY, WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_TO_TAKE, WORD_MORE_TO_TAKE, WORD_WILD_KIND,
+  WORD_NOTHING_SEEN, WORD_CLOSE_BY, WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_TO_TAKE, WORD_MORE_TO_TAKE, WORD_WILD_KIND,
   WORD_PARTS,
 } from '../data/words.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -11,6 +11,7 @@ import { lines_map_edge, lines_map_start, lines_map_reach } from './lines-map.mj
 import { hold_left_phrase } from './hold-lines.mjs';
 import { MID } from './text.mjs';
 import { WAY_CLOSE } from '../data/walk.mjs';
+import { WORD_SWEEP } from '../data/map-words.mjs';
 import {
   GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, LAST_NO_WAY, BED_HERE, GOAL_TARGET, GOAL_LAST, CHECK_TURN, CHECK_WAY_BACK,
   CHECK_READ_MARK, CHECK_READ_PRINTS,

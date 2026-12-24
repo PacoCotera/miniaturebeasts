@@ -35,7 +35,7 @@ import {
 import { known_signs } from '../state/map-signs.mjs';
 import { strike_skull_at } from '../state/strike.mjs';
 import { text_cap, MID } from './text.mjs';
-import { sweep_find, sweep_find_new, sweep_side } from '../rules/sweep-find.mjs';
+import { sweep_find, sweep_find_new, sweep_side } from '../state/sweep-find.mjs';
 import { WAY_CLOSE } from '../data/walk.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 
@@ -115,11 +115,18 @@ function fruit_line(game, cell) {
 }
 
 const SWEEP_AT = sweep_find_new();
+const NOT_FOUND = sweep_find_new();
+
+// What the sweep read in the place he stands in and he cannot see: its tiles (none found in any other place).
+function found_at(game, cell) {
+  if (cell !== game.cell || game.slot < 0 || game.world === null) return NOT_FOUND;
+  return sweep_find(game, game.world.lv[game.slot], SWEEP_AT);
+}
 
 // " · north side" (" · in the middle"): the side of the place the tile lies in; nothing for no tile.
-function side_words(lv, x, y) {
+function side_words(game, x, y) {
   if (x < 0) return '';
-  const side = sweep_side(lv, x, y);
+  const side = sweep_side(game.world.lv[game.slot], x, y);
   return MID + (side === WAY_CLOSE ? WORD_CARD_MIDDLE : WORD_WAY[side] + WORD_CARD_SIDE);
 }
 
@@ -131,14 +138,13 @@ function sign_line(game, cell, pieces) {
   const meanings = [];
   pieces.length = 0;
   if (strike_skull_at(game.strike, cell) === 1) { meanings.push(WORD_CARD_SKULL); pieces.push(MAPPIECE_SKULL_20); }
-  const lv = cell === game.cell && game.world !== null ? game.world.lv[cell] : null;   // the place he stands in says where, out of sight
-  const at = lv === null ? null : sweep_find(game, lv, SWEEP_AT);
+  const at = found_at(game, cell);   // the place he stands in says where, out of sight
   if ((signs & SIGN_BEAT) !== 0) {
-    meanings.push(WORD_CARD_BEAT + (at === null ? '' : side_words(lv, at.pod_x, at.pod_y)));
+    meanings.push(WORD_CARD_BEAT + side_words(game, at.pod_x, at.pod_y));
     pieces.push(MAPPIECE_BEAT_20);
   }
   if ((signs & SIGN_BOLT) !== 0) {
-    meanings.push(WORD_CARD_BOLT + (at === null ? '' : side_words(lv, at.stone_x, at.stone_y)));
+    meanings.push(WORD_CARD_BOLT + side_words(game, at.stone_x, at.stone_y));
     pieces.push(MAPPIECE_BOLT_20);
   }
   while (meanings.length > 1 && type_w(type_clean(meanings.join(', ')), 0) + pieces.length * MAPCARD_ICON_STEP > MSG_ROOM) {

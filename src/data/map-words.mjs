@@ -53,6 +53,8 @@ export const WORD_CARD_SKULL = 'your lost pods lie here';
 export const WORD_CARD_BEAT = 'a pod not found yet';
 export const WORD_CARD_BOLT = 'a charged stone';
 // After a sign's words, the side of the place it lies in: "a charged stone · north side", the middle "· in the middle".
+// What the sweep read and he cannot see, in the bottom line, said with the way as the fruit is ("charged stone north"), by SWEEP_* kind.
+export const WORD_SWEEP = ['', 'charged stone', 'slow beat'];
 export const WORD_CARD_SIDE = ' side';
 export const WORD_CARD_MIDDLE = 'in the middle';
 export const WORD_CARD_TRACKS ='Tracks · creatures here';
