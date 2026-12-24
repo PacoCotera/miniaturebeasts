@@ -38,12 +38,12 @@ export function clump_ink(sc, port, kind, lut, edge = false) {
 
 // At night a reed's ring (134, 144) is drawn as the reed's own colours (110, 126), before the table and the veil, so it fades with its
 // reed (pixel desk 12-24). The water's glints keep 134 and 144. `ink` is the reed's, changed in place; lut copies are made once each.
-const RING_AS_REED = Uint8Array.from({ length: 256 }, (_, colour) => (colour === 134 ? 110 : colour === 144 ? 126 : colour));
+const RING_OWN = Uint8Array.from({ length: 256 }, (_, colour) => (colour === 134 ? 110 : colour === 144 ? 126 : colour));
 const ring_luts = new WeakMap();
 function reed_ring_ink(sc, ink) {
   if (sc.light.veil !== sc.light.veil_night) return;
   const was = ink.light;
-  if (was !== null) { ink.light = (x, y, colour) => was(x, y, RING_AS_REED[colour]); return; }
+  if (was !== null) { ink.light = (x, y, colour) => was(x, y, RING_OWN[colour]); return; }
   let lut = ring_luts.get(ink.lut);
   if (lut === undefined) {
     lut = ink.lut.slice();
