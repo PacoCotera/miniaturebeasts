@@ -224,9 +224,12 @@ export const activeCompanion = () => { try { const m = C.stationMap(store(), { r
 // A Companion docked: if it is not the one the Station shows, its save becomes the Station's (made fresh for a new Companion's world); returns whether it switched.
 export function switchCompanion(who) {
   if (!who || !who.id) return false;
+  const shown = holds(G.st);
   let r; try { r = C.companionDocked(store(), who); } catch { return false; }
   if (!r.switched) return false;
-  KEY = null; load(); UI.lib.pending = null; goScreen("home"); save(); return true;
+  KEY = null; load(); UI.lib.pending = null;
+  if (shown) goScreen("home");   // a Station with no world of its own yet (the first dock on a device) shows him the same after the switch: the screen he is on stays
+  save(); return true;
 }
 // A Companion docked that the household is not for, and the hold that gives the household to it (takeover.mjs).
 const takeoverDeps = () => ({
@@ -343,7 +346,7 @@ const companionElsewhere = (cur) => cur.wid !== G.st.wid && holds(G.st) && !cur.
 // The other page wrote the save: take its part, keep ours. A new world or a reset starts a fresh Station.
 export function storageChanged() {
   const cur = readStored();
-  if (!cur) { G.sv = { v: S.SAVE_V, wid: null, st: S.freshSt(null, 0) }; G.st = G.sv.st; UI.lib.pending = null; goScreen("home"); changed(); return; }   // a new world drops the Library's visit note unrecorded
+  if (!cur) { const had = G.sv?.wid != null; G.sv = { v: S.SAVE_V, wid: null, st: S.freshSt(null, 0) }; G.st = G.sv.st; UI.lib.pending = null; if (had) goScreen("home"); changed(); return; }   // a new world drops the Library's visit note unrecorded
   claimWorld(G.st, cur.wid);
   if (companionElsewhere(cur)) { keepRealm(cur, G.st); G.sv = cur; save(); return; }   // the household stays
   if (cur.wid !== G.st.wid) { adopt(cur); UI.lib.pending = null; goScreen("home"); save(); return; }
