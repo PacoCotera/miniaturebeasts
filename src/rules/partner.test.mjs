@@ -20,6 +20,8 @@ import { CHECK_COME } from '../data/codes.mjs';
 import { SP_LOIKA, SP_UNTUVA } from '../data/species.mjs';
 import { GAIT_CREEP, CARRY_HEEL } from '../data/ease.mjs';
 import { sites_new } from '../state/sites.mjs';
+import { game_cr_add } from '../state/creature.mjs';
+import { cr_spec } from '../state/creature-fixture.mjs';
 
 const NOW = 5000;   // the wall clock in seconds
 const says = (grow_at) => ({ born: 0, grow_at, since: 0, since_floor: 0, bonded: 0, name: new Uint8Array(16), name_at: 0 });
@@ -146,6 +148,11 @@ test('coming in she is drawn in the first picture: on the free tile behind him, 
   partner_heel_in(game, lv);
   assert.equal(partner_drawn(game), 1);
   assert.notDeepEqual([game_here(game).pt_x, game_here(game).pt_y], [0, 3]);
+  game_set_pos(game, 5, 3);   // a wild one on the tile behind him: she takes another
+  game_cr_add(game, cr_spec({ id: 9, x: 4, y: 3, wary: 50, drive: 60 }));
+  partner_heel_in(game, lv);
+  assert.equal(partner_drawn(game), 1);
+  assert.notDeepEqual([game_here(game).pt_x, game_here(game).pt_y], [4, 3], 'never on a wild one');
 });
 
 test('an older save has her on no tile: the first step puts her on the tile he left', () => {

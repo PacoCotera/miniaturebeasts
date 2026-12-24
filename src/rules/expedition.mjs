@@ -132,7 +132,7 @@ function arrive(game, world, entry, dir, along) {
   }
   game_set_pos(game, at & 255, at >> 8);
   game_set_facing(game, dir);
-  partner_heel_in(game, world.lv[slot]);   // her partner comes in at his heel, whatever she was told in another place
+  partner_arrive(game, game.x, game.y);   // her partner comes in with him, whatever she was told in another place
   game_map_been(game, game.cell);
   const first = game.place[slot].exp_in === 0 ? 1 : 0;   // the reference's firstIn (:2435): the first time on this expedition
   game_set_entered(game, slot);
@@ -140,6 +140,7 @@ function arrive(game, world, entry, dir, along) {
   dark_arrive(game);   // the place that holds the skull: it is cleared, "The pods you lost lie here"
   walk_arrive(game, world.lv[slot]);
   spawn_arrive(game, world.lv[slot]);   // the place's wild creatures, made the first time
+  partner_heel_in(game, world.lv[slot]);   // at his heel, once the wild ones stand: never on one
   // a place that lay through a night without him is turned now: its bushes bear, a pod of hers opens
   turn_arrive(game, world.lv[slot], slot);
   dock_pods_place(game, world.lv[slot], game.x, game.y);   // a pod the Station returned to this place is buried now, near where he came in
