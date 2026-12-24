@@ -26,7 +26,7 @@ import { weather_rain, weather_in_bank } from '../state/weather.mjs';
 import { game_here, game_emit } from '../state/game.mjs';
 import { gone_key, day_part } from '../state/night.mjs';
 import { wind_at } from './wind.mjs';
-import { partner_heel, partner_calms, partner_hides } from '../state/partner-lights.mjs';
+import { partner_heel, partner_calms, partner_in_reeds } from '../state/partner-lights.mjs';
 import { cheb } from './cheb.mjs';
 import { cover_at, hiding_at } from '../state/sites.mjs';
 import { once_spend, once_has } from '../state/once.mjs';
@@ -54,7 +54,7 @@ function env_marks(cw) {
 // `rt_part`: the part of day the clock is in (the wind is steady through a part). A cave has no props, wind, rain or fog.
 export function ease_env_fill(game, lv, rt_part) {
   ENV.heel = partner_heel(game);
-  ENV.hides = partner_hides(game);
+  ENV.hides = partner_in_reeds(game, lv);
   if (game_here(game).cr_n === 0) {   // nobody to hear: and no tile of the view to read
     ENV.lv = null;
     ENV.width = 0;

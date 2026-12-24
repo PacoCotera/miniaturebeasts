@@ -9,7 +9,7 @@ import { creatures_tick } from '../rules/creatures.mjs';
 import { notice_threat } from '../rules/notice.mjs';
 import { scene, wild, step_of, with_partner, GAIT_WALK, GAIT_CREEP } from '../rules/wild-scene.test.mjs';
 import { game_set_pos, game_here } from './game.mjs';
-import { game_partner_stay } from './partner.mjs';
+import { game_partner_stay, game_partner_put } from './partner.mjs';
 import { once_has } from './once.mjs';
 import { game_cr_ease_set } from './creature-routine.mjs';
 import { SP_LOIKA, SP_UNTUVA, SP_WICKLE } from '../data/species.mjs';
@@ -100,12 +100,12 @@ test('with no partner a bold one in fog, one tile off, does not notice his walki
   assert.equal(notice_threat(s.g, i, { moved: 1, walking: 1, fog: 0 }), 1, 'in clear air she does');
 });
 
-// He stands on (x, y) with `partner` at his heel; (x, y) is reeds when `cover`, else the plain ground of the made-up place.
+// He stands on (x, y) with `partner` at his heel; (x, y) is reeds when `cover` (so is the tile (2, 5) she stands on), else the plain ground of the made-up place.
 function hidden_scene(partner, cover) {
   const s = scene(20, 11);
   game_set_pos(s.g, 3, 5);
-  if (cover) s.lv.grid.tiles[5 * s.lv.grid.width + 3] = T_REEDS;
-  if (partner !== null) with_partner(s, partner);
+  if (cover) { s.lv.grid.tiles[5 * s.lv.grid.width + 3] = T_REEDS; s.lv.grid.tiles[5 * s.lv.grid.width + 2] = T_REEDS; }   // and hers, the tile he left
+  if (partner !== null) { with_partner(s, partner); game_partner_put(s.g, 2, 5); }
   return s;
 }
 
@@ -115,6 +115,9 @@ test('he is hidden only in reeds, with a grown Wickle at his heel and not told t
   assert.equal(partner_hidden(s.g, s.lv, 4, 5), 0, 'plain ground');
   s.lv.grid.tiles[5 * s.lv.grid.width + 4] = T_TALL;
   assert.equal(partner_hidden(s.g, s.lv, 4, 5), 0, 'tall grass as ground: no stems over his feet');
+  game_partner_put(s.g, 1, 5);
+  assert.equal(partner_hidden(s.g, s.lv, 3, 5), 0, 'she stands on open ground: the stems cover only him');
+  game_partner_put(s.g, 2, 5);
   const cw = s.lv.cw;   // a prop on plain ground: a tuft (low grass) never hides him, a reed prop does
   Object.assign(cw, { prop_n: 2, prop_x: [6, 7], prop_y: [5, 5], prop_fam: [FAM_SWEEPS, FAM_REEDS] });
   assert.equal(partner_hidden(s.g, s.lv, 6, 5), 0, 'a tuft on open ground');
