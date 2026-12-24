@@ -25,7 +25,7 @@ import { SP_TULIKO } from '../data/species.mjs';
 // lulls), she is before his eyes (in clear sight and in the picture), she may start a habit, and no other scene of the place plays.
 function air_due(game, i, world) {
   const place = game_here(game);
-  if (world.raining === 1 || place.cr_wet[i] === 0 || night_scene_named(game, place.cr_id[i]) === 0 || sight_by_day(game) === 0) return 0;
+  if (world.raining === 1 || place.cr_wet[i] === 0 || night_scene_named(game, place.cr_id[i]) === 0 ) return 0;
   if (sight_before_eyes(game, i) === 0) return 0;
   return habit_may_start(game, i) === 1 && habit_free(game, i) === 1 ? 1 : 0;
 }
@@ -41,6 +41,7 @@ function air_watch(game, i, world) {
 // The airing starts when it is due: her tell, which says the rain has stopped and she is wet. Returns 1 when it began.
 function air_begin(game, level, i, world) {
   const id = game_here(game).cr_id[i];
+  if (world.raining === 0 && sight_by_day(game) === 0) game_cr_wet(game, i, 0);   // from dusk a wet one out of the rain is dry at once
   if (air_due(game, i, world) === 0) return 0;
   night_scene_mark(game, id, AIR_BROKEN_BIT, 0);
   habit_start(game, level, i, HAB_AIR);

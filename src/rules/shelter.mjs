@@ -18,8 +18,6 @@ import { game_here } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { level_sheltered } from '../state/level.mjs';
 import { weather_rain } from '../state/weather.mjs';
-import { HAB_NONE } from '../data/habit.mjs';
-import { sight_by_day } from './sight.mjs';
 import { game_cr_state, game_cr_slide, game_cr_wet, game_cr_curl } from '../state/creature-turn.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { cr_can_stand, cr_step_random } from './cr-step.mjs';
@@ -134,12 +132,10 @@ function rain_falls(game, level, i) {
   return 1;
 }
 
-// Dry weather and a wet creature: one that airs stays wet by day until an airing (rules/air.mjs) dries her; at dusk or night, unless her
-// airing plays, and any other kind, she is dry at once.
+// Dry weather and a wet creature: one that airs stays wet until her airing (rules/air.mjs) dries her, any other is dry at once.
 function rain_over(game, i) {
   const place = game_here(game);
-  const airs = SP_WET[place.cr_sp[i]] === WET_AIRS && (sight_by_day(game) === 1 || place.cr_hab[i] !== HAB_NONE);
-  if (!airs) game_cr_wet(game, i, 0);
+  if (SP_WET[place.cr_sp[i]] !== WET_AIRS) game_cr_wet(game, i, 0);
 }
 
 // After the rain it is no longer hiding from it: a curled, sheltering or huddling creature is idle again.
