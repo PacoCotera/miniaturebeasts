@@ -43,6 +43,9 @@ export function level_new(grid, blocked, ground) {
     // the ways a Rupar dug through a step face of this place on this expedition (state/dug.mjs is the one writer): the left of each
     // one's two columns and its lip row
     way_n: 0, way_x: new Uint8Array(BANK_SITES_MAX), way_y: new Uint8Array(BANK_SITES_MAX),
+    // the bank a Rupar's habit of digging it up began at last (rules/dig.mjs bank_due): its left column and lip row, -1 for none; the
+    // page shows the ramp growing there (render/dig.mjs)
+    bank_x: -1, bank_y: -1,
     // the open ways up the place's grid has, found once by store/level.mjs: the left of each one's two columns and its lip row
     gap_n: 0, gap_x: new Uint8Array(GAP_SITES_MAX), gap_y: new Uint8Array(GAP_SITES_MAX),
     // the gaps of this place's creatures that keep one (a named Tuikis: rules/sites-rupar.mjs dig_spots_make is the one writer), dgap_n of

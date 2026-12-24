@@ -312,16 +312,26 @@ export function walkNext(patch, species, gs, from, count) {
   return { path, c: rows[y][x] };
 }
 
-// Where she lies down (land-asleep-1): the tile she stands on, or when it is shallow water the nearest dry standing tile, one of ground her
-// kind likes before any other at the same distance. `from` is [x, y]; the same tile when it is dry (or when no dry one is near).
-export function dryNear(patch, species, from) {
+// The tile to lie on among the dry tiles of one ring: one with no water straight north of it (a curl just south of the water is drawn up
+// over the bank), then ground her kind likes, then the first.
+function lieOn(rows, likes, tiles) {
+  const clear = tiles.filter(([x, y]) => !"sw".includes(rows[y - 1]?.[x] ?? "g")), pool = clear.length ? clear : tiles;
+  return pool.find(([x, y]) => likes.includes(rows[y][x])) ?? pool[0];
+}
+
+// Where she lies down (land-asleep-1): the tile she stands on, or when it is shallow water the nearest dry standing tile, by `lieOn` among
+// those as near. `from` is [x, y]; the same tile when it is dry (or when no dry one is near). A tile in `taken` ("x,y") has another mibi
+// on it: she passes it by while a free dry one is near.
+export function dryNear(patch, species, from, taken = new Set()) {
   const rows = patch.classes, likes = LIKES[species] ?? LIKES.S01;
   if (rows[from[1]]?.[from[0]] !== "s") return from;
   const seen = new Map([[from[0] + "," + from[1], null]]);
+  let shared = null;   // the nearest dry one, somebody on it or not
   for (let ring = [from], steps = 1; steps <= MAX_WALK && ring.length; steps++) {
     ring = widen(rows, ring, seen);
-    const dry = ring.filter(([x, y]) => rows[y][x] !== "s");
-    if (dry.length) return dry.find(([x, y]) => likes.includes(rows[y][x])) ?? dry[0];
+    const dry = ring.filter(([x, y]) => rows[y][x] !== "s"), free = dry.filter(([x, y]) => !taken.has(x + "," + y));
+    if (free.length) return lieOn(rows, likes, free);
+    shared ??= dry.length ? lieOn(rows, likes, dry) : null;
   }
-  return from;
+  return shared ?? from;
 }

@@ -42,30 +42,31 @@ export const PK_FRESH = 115;
 
 // The pieces art's pack (baked/pack/pieces.pack), 23 pictures, four tables, then her three prints and the cassette.
 // A stone's body is plain, charged (a
-// pair), warm (a pair) and still: the small stone a and the tall one have a charged pair, the small stone b has not
-// (it shows a's), the tall one no still.
+// pair), warm (a pair) and still: the two small stones have all of them, the tall one has no still.
 export const PIECES_ENTRY_SMALL = 0;       // plain, charged 1 and 2, warm 1 and 2, still
-export const PIECES_ENTRY_SMALL_B = 6;     // plain, warm 1 and 2, still
-export const PIECES_ENTRY_TALL = 10;       // plain, charged 1 and 2, warm 1 and 2
-export const PIECES_ENTRY_SHADOW = 15;
-export const PIECES_ENTRY_CUP_FULL = 16;
-export const PIECES_ENTRY_CUP_EMPTY = 17;
-export const PIECES_ENTRY_MARK_READ = 18;
-export const PIECES_ENTRY_MARK_UNREAD = 19;   // a pair
-export const PIECES_ENTRY_SHARD = 21;
-export const PIECES_ENTRY_TUFT = 22;
-export const PIECES_ENTRY_BLEND = 23;      // the shadow's four tables: day strength 1, day 2, night 1, night 2
-export const PIECES_ENTRY_PAWS = 27;       // her prints on a tile: fresh, older, faint
-export const PIECES_ENTRY_CASSETTE = 30;   // a cassette lying on the ground, 32 x 32 on its tile
-export const PIECES_ENTRY_CASSETTE_RARE = 31;   // the realm's rare cassette on the ground, 32 x 32
+export const PIECES_ENTRY_SMALL_B = 6;     // plain, charged 1 and 2, warm 1 and 2, still
+export const PIECES_ENTRY_TALL = 12;       // plain, charged 1 and 2, warm 1 and 2
+export const PIECES_ENTRY_SHADOW = 17;
+export const PIECES_ENTRY_CUP_FULL = 18;
+export const PIECES_ENTRY_CUP_EMPTY = 19;
+export const PIECES_ENTRY_MARK_READ = 20;
+export const PIECES_ENTRY_MARK_UNREAD = 21;   // a pair
+export const PIECES_ENTRY_SHARD = 23;
+export const PIECES_ENTRY_TUFT = 24;
+export const PIECES_ENTRY_BLEND = 25;      // the shadow's four tables: day strength 1, day 2, night 1, night 2
+export const PIECES_ENTRY_PAWS = 29;       // her prints on a tile: fresh, older, faint
+export const PIECES_ENTRY_CASSETTE = 32;   // a cassette lying on the ground, 32 x 32 on its tile
+export const PIECES_ENTRY_CASSETTE_RARE = 33;   // the realm's rare cassette on the ground, 32 x 32
 // The Rupar's dug way through a step face: 143 x 189, its left 24 px left of the cut's left column.
-export const PIECES_ENTRY_DUG_WAY = 32;
+export const PIECES_ENTRY_DUG_WAY = 34;
 // The open way up in a wall: 143 x 189 as the dug way is (its left 24 px left of the gap's left column), by day and at night.
-export const PIECES_ENTRY_WAY_UP = 33;
-export const PIECES_ENTRY_WAY_UP_NIGHT = 34;
+export const PIECES_ENTRY_WAY_UP = 35;
+export const PIECES_ENTRY_WAY_UP_NIGHT = 36;
 // The grass clump drawn over a Wickle who keeps still in tall grass: 24 x 12, in the land's two grass colours (render/pieces.mjs).
-export const PIECES_ENTRY_GRASS_CLUMP = 35;
-export const PIECES_ENTRIES = 36;
+export const PIECES_ENTRY_GRASS_CLUMP = 37;
+// The slab's own ground shadow, 32 x 8, two strengths, laid through the stones' shadow tables (its offset is from its tile's corner).
+export const PIECES_ENTRY_SLAB_SHADOW = 38;
+export const PIECES_ENTRIES = 39;
 
 // The open way up's own steps by light (pairs: the day picture's palette number, the number it takes before the light's table is laid over
 // the ground), art's signed list of 2026-12-22: the afternoon's and the dusk's greys, and in rain the wet earth of

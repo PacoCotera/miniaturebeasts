@@ -32,8 +32,6 @@ import {
 import { flight_start, flight_act, face_him, unhurried } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { seek_act, seek_eat_act } from './seek.mjs';
-import { dig_act } from './dig.mjs';
-import { ST_DIG } from '../data/dug.mjs';
 import { moment_nap_act, moment_nap_struck, moment_nap_woken, moment_napping } from './moment.mjs';
 import { shelter_raining, shelter_weather, shelter_act } from './shelter.mjs';
 
@@ -100,6 +98,14 @@ export function notice_sun(game, level, i, rt, world) {
   return sun_tick(game, level, i, sun_due(game, level, i, rt, world)) !== SUN_NOT || playing === 1 ? 1 : 0;
 }
 
+// Does her sway start now: she stands idle on long grass, it is to come, she is at her place and no other scene plays.
+function sway_due(game, level, i, rt) {
+  const place = game_here(game);
+  if (place.cr_st[i] !== ST_IDLE || tall_grass_at(level, place.cr_x[i], place.cr_y[i]) === 0) return 0;
+  if (sway_to_come(game, i, round_grass_is_tall(level, place.cr_id[i])) === 0) return 0;
+  return Number(habit_at_spot(game, i, rt) === 1 && habit_free(game, i) === 1);
+}
+
 // One action of a Wickle's sway (data/habit.mjs HAB_SWAY): it starts when it is to come (round.mjs sway_to_come: the hour, the air, her
 // page and day, the place) and she stands idle at her place on a tile of long grass with no other scene playing (her tell; sway_mark sets
 // today's bit), and plays once started. It is lost to rain (habit_is_lost), a strike, his Call or a step of his that reaches her
@@ -107,12 +113,24 @@ export function notice_sun(game, level, i, rt, world) {
 function sway_tick(game, level, i, rt) {
   const place = game_here(game);
   if (place.cr_hab[i] !== HAB_NONE) return habit_play(game, level, i);
-  if (place.cr_st[i] !== ST_IDLE || tall_grass_at(level, place.cr_x[i], place.cr_y[i]) === 0) return 0;
-  if (sway_to_come(game, i, round_grass_is_tall(level, place.cr_id[i])) === 0) return 0;
-  if (habit_at_spot(game, i, rt) === 0 || habit_free(game, i) === 0) return 0;
+  if (sway_due(game, level, i, rt) === 0) return 0;
   sway_mark(game, i);
   habit_start(game, level, i, HAB_SWAY);
   return 1;
+}
+
+// While a habit of hers plays, what stirs her: she startles as the others do, and a startle that takes her out of it or a threat loses
+// the habit. Returns 1 when the startle has her action.
+function habit_startled(game, level, i, world) {
+  const place = game_here(game);
+  if (place.cr_hab[i] === HAB_NONE) return 0;
+  startle(game, level, i, world);
+  if (place.cr_st[i] !== ST_HAB) {
+    habit_lose(game, i);
+    return 1;
+  }
+  if (notice_threat(game, i, world) === 1) habit_lose(game, i);
+  return 0;
 }
 
 // The action of a Wickle's habits: her gaze (habit.mjs gaze_tick: at dusk, at the edge of her grass) or her sway (sway.mjs: by day, in
@@ -120,17 +138,10 @@ function sway_tick(game, level, i, rt) {
 // lost), and she then looks up as the others do. Returns 1 when her own action is taken, and 0 when she goes about the rest of hers.
 export function notice_wickle(game, level, i, rt, world) {
   const place = game_here(game);
-  if (place.cr_hab[i] !== HAB_NONE) {
-    startle(game, level, i, world);
-    if (place.cr_st[i] !== ST_HAB) {
-      habit_lose(game, i);
-      return 1;
-    }
-    if (notice_threat(game, i, world) === 1) habit_lose(game, i);
-  }
-  const swaying = habit_row(place.cr_sp[i], place.cr_hab[i]) === ROW_SWAY;   // the habit that plays, if one does
-  if (place.cr_hab[i] !== HAB_NONE) return swaying ? sway_tick(game, level, i, rt) : gaze_tick(game, level, i, rt, world);
-  return gaze_tick(game, level, i, rt, world) === 1 || sway_tick(game, level, i, rt) === 1 ? 1 : 0;
+  if (habit_startled(game, level, i, world) === 1) return 1;
+  if (place.cr_hab[i] === HAB_NONE) return Number(gaze_tick(game, level, i, rt, world) === 1 || sway_tick(game, level, i, rt) === 1);
+  const swaying = habit_row(place.cr_sp[i], place.cr_hab[i]) === ROW_SWAY;   // the habit that plays
+  return swaying ? sway_tick(game, level, i, rt) : gaze_tick(game, level, i, rt, world);
 }
 
 // Did a strike land within STRIKE_STARTLE tiles of creature i?
@@ -244,13 +255,12 @@ function act_approach(game, level, i) {
   if (timer_out(game, i) === 1) game_cr_state(game, i, ST_IDLE, place.cr_t[i]);
 }
 
-// The states of a creature at a meal or a dig: it goes for fruit, eats it or digs.
-const at_meal = (state) => (state === ST_SEEK || state === ST_EAT || state === ST_DIG ? 1 : 0);
+// The states of a creature at a meal: it goes for fruit or eats it.
+const at_meal = (state) => (state === ST_SEEK || state === ST_EAT ? 1 : 0);
 
 function act_meal(game, level, i, state, world) {
   if (state === ST_SEEK) seek_act(game, level, i, world);
-  else if (state === ST_EAT) seek_eat_act(game, level, i);
-  else dig_act(game, level, i);
+  else seek_eat_act(game, level, i);
 }
 
 // It acts on its state. Returns 1 when the state took the action, 0 for an idle creature (and for the states other rules have).

@@ -152,7 +152,7 @@
       "figure": {"back": 75, "front": 105, "widest": 1.05},
       "gap": {"overlap": 0.15},
       "ring": {"k": 0.55, "ratio": 0.22, "dy": 2},
-      "shadow": {"width": 0.8, "ratio": 0.25, "alpha": 89},
+      "shadow": {"width": 0.8, "ratio": 0.25, "alpha": 89, "tight": {"width": 0.8, "ratio": 0.19, "alpha": 140, "solid": 0.45}},
       "grade": {
         "night": {"colour": [36, 52, 92], "amount": 0.62, "desat": 0.25},
         "dusk": {"colour": [217, 162, 122], "amount": 0.3, "desat": 0}

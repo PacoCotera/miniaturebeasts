@@ -28,7 +28,8 @@ import { flight_start, flight_act } from './flight.mjs';
 import { dive_act } from './dive.mjs';
 import { WICKLE_NAMES } from '../data/loika-names.mjs';
 import { PEPLOS_NAMES, NAMES_BY_KIND } from '../data/loika-names.mjs';
-import { HAB_NONE, HAB_GAZE, HAB_SWAY, GAZE_DAY_BIT, GAZE_BROKEN_BIT, SWAY_DAY_BIT, BEATS } from '../data/habit.mjs';
+import { HAB_NONE, HAB_GAZE, HAB_SWAY, GAZE_DAY_BIT, GAZE_BROKEN_BIT, BEATS } from '../data/habit.mjs';
+import { SWAY_DAY_BIT } from '../data/sway.mjs';
 import { game_notes_reset } from '../state/game.mjs';
 import { game_cr_calm } from '../state/creature-turn.mjs';
 import { settle_stays } from './settle.mjs';
@@ -472,11 +473,11 @@ test('her sway holds off her settle only where her grass for the day is tall gra
 
 test('her sway reads as the editor wrote it', () => {
   const beats = ['she leans one way', 'then back, with the stems', 'her plume follows, late', 'still again in the grass'];
-  for (let k = 0; k < BEATS; k++) assert.equal(habit_beat_line({ msg_a: k, msg_b: 12 }), beats[k]);
-  const tell = habit_tell_line({ msg_a: 0, msg_b: 12, names: [], tell_away: 0 });
+  for (let k = 0; k < BEATS; k++) assert.equal(habit_beat_line({ msg_a: k, msg_b: 13 }), beats[k]);
+  const tell = habit_tell_line({ msg_a: 0, msg_b: 13, names: [], tell_away: 0 });
   assert.equal(tell, 'the grass stirs · she leans · swaying with the stems · learned');
-  const unlearned = habit_tell_line({ msg_a: 1, msg_b: 12, names: [], tell_away: 0 });
+  const unlearned = habit_tell_line({ msg_a: 1, msg_b: 13, names: [], tell_away: 0 });
   assert.equal(unlearned, 'the grass stirs · she leans · swaying with the stems · keep still to note it');
-  const named = habit_tell_line({ msg_a: (1 << 3) | 1, msg_b: 12, names: [WNAME], tell_away: 0 });
+  const named = habit_tell_line({ msg_a: (1 << 3) | 1, msg_b: 13, names: [WNAME], tell_away: 0 });
   assert.equal(named, 'the grass stirs · ' + WICKLE_NAMES[0] + ' leans · swaying with the stems · keep still to note it');
 });

@@ -1,6 +1,7 @@
 // A Wickle's own pictures while a habit of hers plays (rules/notice.mjs notice_wickle): her gaze (art.creature_wickle_gaze, drawn by
-// creaturepose.mjs) and her sway (her idle frame of the beat, data/habit.mjs SWAY_FRAME). Each sets its field of the pose and says so.
-import { BEATS, ROW_GAZE, ROW_SWAY, GAZE_FRAME, SWAY_FRAME, habit_row } from '../data/habit.mjs';
+// creaturepose.mjs) and her sway (her idle frame of the beat, data/sway.mjs SWAY_FRAME). Each sets its field of the pose and says so.
+import { BEATS, ROW_GAZE, ROW_SWAY, GAZE_FRAME, habit_row } from '../data/habit.mjs';
+import { SWAY_FRAME } from '../data/sway.mjs';
 import { game_here } from '../state/game.mjs';
 
 // pose.gaze: her gaze picture of the beat (-1 when she does not gaze, or slides).

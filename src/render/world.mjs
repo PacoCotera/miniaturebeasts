@@ -26,10 +26,11 @@ import { wayups_draw } from './wayup.mjs';
 import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
 import { veil_apply, veil_hidden } from './veil.mjs';
-import { light_lamp, light_hero } from './light.mjs';
+import { light_lamp, light_hero, lamp_for } from './light.mjs';
 import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
-import { slab_draw, pod_draw } from './slabs.mjs';
+import { slab_draw, slab_shadow_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
+import { slab_left_at, slab_slide_at } from './slabslide.mjs';
 import { wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
 import { piece_shown, piece_takeable, pawn_in_front, piece_draw, mark_draw, paw_draw, tuft_draw, peplos_shadow_draw } from './pieces.mjs';
 import { wickle_clump_draw } from './pieces.mjs';
@@ -60,7 +61,9 @@ function pawn_frame(facing, walk, step) {
 // A sprite of the tile set, its anchor on `at`, through `ink` = { lut, cut, light } (blit.mjs canvas_new; each may be null).
 function set_sprite_blit(port, set, kind, at, ink) {
   const spr = spr_of(set, kind);
-  blit_rle(canvas_new(port.pixels, VIEW_W, ink.lut, ink.cut, ink.light), at.x - spr.ax - port.x, at.y - spr.ay - port.y, spr);
+  const canvas = canvas_new(port.pixels, VIEW_W, ink.lut, ink.cut, ink.light);
+  if (ink.lamp) canvas.lamp = lamp_for(ink.lamp, port, at, spr);
+  blit_rle(canvas, at.x - spr.ax - port.x, at.y - spr.ay - port.y, spr);
 }
 
 // The picture of bush `slot`: full or bare, plain or the mirrored copy the page chose for its id.
@@ -165,7 +168,7 @@ function creature_draw(port, art, sc, i) {
   const ember = ember_pick(art, sc, i, picture);   // a glowing Tuikis's tail ember, over her
   port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, picture, creature_lut(art, sc.light, kind));
   ember_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, ember);
-  if (pose.dig >= 0) port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, soil_of(art, pose), creature_lut(art, sc.light, kind));
+  if (pose.dig > 0) port_blit(port, pose.x + PAWN_DX + pose.dx + lean.x, by, soil_of(art, pose), creature_lut(art, sc.light, kind));
   lean.top = by; wickle_clump_draw(port, sc, pose, lean);   // over a Wickle who keeps still in tall grass
   sc.rest = pose.rest; sc.sunk = lean.sink * lean.y;   // her dash is over: no speed lines; the pips hang from her tile's foot, not sunk
   wild_marks_draw(port, sc, i, pose.x + PAWN_DX + lean.x, pose.y + PAWN_DY + lean.y);
@@ -227,7 +230,10 @@ function extra_feats(sc) {
     if (lv.feat_kind[feature_i] !== FEAT_SLAB) continue;
     const x = slab_x_now(game_here(sc.game).slab, feature_i, lv.feat_x[feature_i]);
     const y = slab_y_now(game_here(sc.game).slab, feature_i, lv.feat_y[feature_i]);
-    if (find_seen(sc, x + APRON, y + APRON)) extra_add(y * TILE + SLAB_SORT, feature_i);
+    if (!find_seen(sc, x + APRON, y + APRON)) continue;
+    const at = { x: 0, y: y * TILE + APRON * TILE };   // by its drawn foot while it glides
+    slab_slide_at(sc.fx.glide, feature_i, sc.now, at);
+    extra_add(at.y - APRON * TILE + SLAB_SORT, feature_i);
   }
 }
 
@@ -331,11 +337,26 @@ function fruit_draw(port, art, sc, i) {
   port_blit(port, x, y, pic_of(art.fruit, FRUIT_W, FRUIT_H, false), lit(sc, port, fruit.x[i] + APRON, fruit.y[i] + APRON, sc.light.art));
 }
 
-// Slab `slot` of the place's list, where it lies now.
+// Pod i of the place's list through the light of its tile, when it lies on the tile a gliding slab has just left (`left` 1: drawn with
+// the slab, under it) or not (`left` 0: over the crowns).
+function pod_here_draw(port, sc, i, left) {
+  const pod = game_here(sc.game).pod;
+  if (slab_left_at(sc.fx.glide, pod.x[i], pod.y[i], sc.now) !== left) return;
+  pod_draw(port, sc.hold_art, sc.game, i, lit(sc, port, pod.x[i] + APRON, pod.y[i] + APRON, sc.light.art));
+}
+
+// Slab `slot` of the place's list, where it lies now, or where it is drawn while it glides there, with its shadow. The pods on the tile it
+// has left are drawn under it.
 function slab_here_draw(port, sc, slot) {
   const x = slab_x_now(game_here(sc.game).slab, slot, sc.lv.feat_x[slot]);
   const y = slab_y_now(game_here(sc.game).slab, slot, sc.lv.feat_y[slot]);
-  slab_draw(port, sc.hold_art, x, y, lit(sc, port, x + APRON, y + APRON, sc.light.prop));
+  const at = { x: (x + APRON) * TILE, y: (y + APRON) * TILE }, pods = game_here(sc.game).pod;
+  if (slab_slide_at(sc.fx.glide, slot, sc.now, at) === 1) {
+    for (let i = 0; i < pods.count; i++) if (pods.hid[i] === 0) pod_here_draw(port, sc, i, 1);
+  }
+  const lut = lit(sc, port, x + APRON, y + APRON, sc.light.prop);
+  slab_shadow_draw(port, sc.pieces_art, at.x, at.y, lut);
+  slab_draw(port, sc.hold_art, at.x, at.y, lut);
 }
 
 // Draws the extras whose feet are at or above limit that are not yet drawn.
@@ -346,13 +367,22 @@ function extra_flush(port, art, sc, limit) {
   }
 }
 
+// Whether a prop on tile (tx, ty) is drawn: a tree's trunk wherever the veil leaves its tile (the lamp cuts its pixels dark past it),
+// any other prop only on a tile in the lamp's sight.
+function prop_shown(sc, tree, tx, ty) {
+  return (tree ? veil_hidden(sc.veil, tx, ty) : !tile_seen(sc, tx, ty)) ? 0 : 1;
+}
+
 // Prop k of the list, when its tile is in sight. A tree's trunk and its crown are one object, one light.
 function prop_draw(port, world, set, sc, k) {
   const tx = Math.floor(world.prop_x[k] / TILE);
   const ty = Math.floor(world.prop_y[k] / TILE);
-  if (!tile_seen(sc, tx, ty)) return;
-  const base = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN ? sc.light.trunk : sc.light.prop;
+  const tree = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN;
+  // a tree's trunk is drawn where any of its pixels lie in the lamp's round, and goes dark past it as the ground does (blit's lamp)
+  if (!prop_shown(sc, tree, tx, ty)) return;
+  const base = tree ? sc.light.trunk : sc.light.prop;
   const ink = clump_ink(sc, port, world.prop_kind[k], lit(sc, port, tx, ty, base));
+  if (tree) ink.lamp = sc.light;
   set_sprite_blit(port, set, world.prop_kind[k], { x: world.prop_x[k], y: world.prop_y[k] }, ink);
 }
 
@@ -378,7 +408,8 @@ function crowns_draw(port, world, set, sc) {
     // the crowns, seen in the dark too: the reference tests the veil alone
     if (veil_hidden(sc.veil, tx, ty)) continue;
     const lut = lit(sc, port, tx, ty, sc.light.crown);
-    set_sprite_blit(port, set, world.crown_kind[i], { x: world.crown_x[i], y: world.crown_y[i] }, { lut, cut });
+    const at = { x: world.crown_x[i], y: world.crown_y[i] };
+    set_sprite_blit(port, set, world.crown_kind[i], at, { lut, cut, lamp: sc.light });
   }
 }
 
@@ -402,13 +433,17 @@ function over_draw(port, art, sc) {
   // the pods lie over the crowns, after the bushes with fruit, as the page draws them
   for (let i = 0; i < game_here(game).pod.count; i++) {
     if (game_here(game).pod.hid[i] === 0 && find_seen(sc, game_here(game).pod.x[i] + APRON, game_here(game).pod.y[i] + APRON))
-      pod_draw(port, sc.hold_art, game, i,
-        lit(sc, port, game_here(game).pod.x[i] + APRON, game_here(game).pod.y[i] + APRON, sc.light.art));
+      pod_here_draw(port, sc, i, 0);
   }
   takes_draw(port, art, sc);
   if (sc.st.front >= 0) brackets_draw(port, lv.feat_x[sc.st.front], lv.feat_y[sc.st.front]);
   // a slab, a pod or a slab's leftovers the check button acts on
   if (sc.st.mark_x >= 0) brackets_draw(port, sc.st.mark_x, sc.st.mark_y);
+}
+
+// The ink of a prop of the place next door: a tree's trunk through the trunk's table and the lamp, any other prop through the prop's.
+function neighbour_ink(light, tree) {
+  return tree ? { lut: light.trunk, cut: null, lamp: light } : { lut: light.prop, cut: null, lamp: null };
 }
 
 // A place next door in the edge peek, its picture lying at (next.tx, next.ty) tiles from the explorer's place's picture and
@@ -424,13 +459,15 @@ export function neighbour_draw(port, world, set, sc, next) {
   light_lamp(port, light, (sc.game.x + APRON - tx) * TILE + (TILE >> 1), (sc.game.y + APRON - ty) * TILE + (TILE >> 1), sc.game);
   for (let rank = 0; rank < world.prop_n; rank++) {
     const k = world.prop_order[rank];
-    if (!tile_seen(sc, Math.floor(world.prop_x[k] / TILE) + tx, Math.floor(world.prop_y[k] / TILE) + ty)) continue;
-    const lut = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN ? light.trunk : light.prop;
-    set_sprite_blit(port, set, world.prop_kind[k], { x: world.prop_x[k], y: world.prop_y[k] }, { lut, cut: null });
+    const tree = set.sprite_crown[world.prop_kind[k]] !== SPRITE_NO_CROWN;
+    if (!prop_shown(sc, tree, Math.floor(world.prop_x[k] / TILE) + tx, Math.floor(world.prop_y[k] / TILE) + ty)) continue;
+    const at = { x: world.prop_x[k], y: world.prop_y[k] };
+    set_sprite_blit(port, set, world.prop_kind[k], at, neighbour_ink(light, tree));
   }
   for (let i = 0; i < world.crown_n; i++) {
     if (veil_hidden(sc.veil, Math.floor(world.crown_x[i] / TILE) + tx, Math.floor(world.crown_y[i] / TILE) + ty)) continue;
-    set_sprite_blit(port, set, world.crown_kind[i], { x: world.crown_x[i], y: world.crown_y[i] }, { lut: light.crown, cut: null });
+    const at = { x: world.crown_x[i], y: world.crown_y[i] };
+    set_sprite_blit(port, set, world.crown_kind[i], at, { lut: light.crown, cut: null, lamp: light });
   }
 }
 

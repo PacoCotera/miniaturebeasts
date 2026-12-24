@@ -16,7 +16,8 @@ import {
 import { HINT_NONE, HINT_FRUIT } from '../data/diet.mjs';
 import { game_here } from '../state/game.mjs';
 import { night_round_of, night_round_set, night_has_page, night_sleep_of, night_sleep_set } from '../state/night.mjs';
-import { HAB_SWAY, ROW_SWAY, SWAY_DAY_BIT, SWAY_RT, habit_row } from '../data/habit.mjs';
+import { HAB_SWAY, ROW_SWAY, habit_row } from '../data/habit.mjs';
+import { SWAY_DAY_BIT, SWAY_RT } from '../data/sway.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { weather_rain } from '../state/weather.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
@@ -254,7 +255,7 @@ function sway_had_here(game) {
 export function sway_to_come(game, i, tall) {
   const place = game_here(game);
   if (SWAY_RT[creatures_rt_part(game.spent, 1)] === 0 || tall === 0 || habit_row(place.cr_sp[i], HAB_SWAY) !== ROW_SWAY) return 0;
-  return sway_free(game, place, i) === 1 && sway_had_here(game) === 0 ? 1 : 0;
+  return Number(sway_free(game, place, i) === 1 && sway_had_here(game) === 0);
 }
 
 // Is she named, in no rain, not hiding and not stirred (the day's own part of her sway).
