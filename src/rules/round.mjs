@@ -7,11 +7,11 @@
 import { ID_MAX } from '../data/night.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
-import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_RUPAR, SP_PEPLOS, SP_AZKON, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_AZKON, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
 import {
   ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
   PLACE_FRUIT, PLACE_SUN, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS, PLACE_AZKON_FRUIT, PLACE_OF_PART_AZKON, ROUND_STOPS, PLACE_GRASS,
-  PLACE_OF_PART_WICKLE, PLACE_GRASS_CUP, PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_OF_PART_TULIKO,
+  PLACE_OF_PART_WICKLE, PLACE_GRASS_CUP, PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_TRUNK, PLACE_OF_PART_TULIKO,
 } from '../data/round.mjs';
 import { HINT_NONE, HINT_FRUIT } from '../data/diet.mjs';
 import { game_here } from '../state/game.mjs';
@@ -22,7 +22,7 @@ import { MAP_W } from '../data/expedition.mjs';
 import { weather_rain } from '../state/weather.mjs';
 import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
-import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
+import { cr_can_stand, cr_manhattan, cr_apart, cr_tile_sheltered } from './cr-step.mjs';
 import { haunts_stand, haunts_beside, haunts_side } from './haunts.mjs';
 import { sites_place } from './sites.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
@@ -31,7 +31,7 @@ import { sites_peplos_place } from './sites-peplos.mjs';
 import { sites_azkon_place } from './sites-azkon.mjs';
 import { sites_wickle_place } from './sites-wickle.mjs';
 import { night_asleep, creatures_rt_part } from './night.mjs';
-import { stand_haunt_free, stand_hidden } from './stand.mjs';
+import { stand_haunt_free, stand_hidden, stand_sheltered, stand_on, STAND_SET } from './stand.mjs';
 
 const NEIGHBOURS = 8;
 const NEAR_DX = [0, 1, 1, 1, 0, -1, -1, -1];
@@ -162,7 +162,7 @@ export function round_places_open(game, i) {
 }
 
 const PLACE_AT = { x: [0], y: [0] };   // one place of hers as a one-site list, which haunts_stand takes
-const FREE_CTX = { game: null, lv: null, self: -1 };
+const FREE_CTX = { game: null, lv: null, self: -1, kind: SP_TUIKIS };
 
 // Does the burrow of Tuikis i lie within `reach` tiles of where she stands: that is where she may settle and
 // glow outside a cave, as rules/settle.mjs asks of her.
@@ -201,7 +201,34 @@ function bank_rank(game, level, id) {
   return rank;
 }
 
-const BUSH_CTX = { game: null, lv: null, self: -1, bx: 0, by: 0 };
+const BUSH_CTX = { game: null, lv: null, self: -1, kind: SP_TUIKIS, bx: 0, by: 0 };
+const GAP_CTX = { game: null, self: -1, sheltered: 0, free: null, inner: null };   // the stand with a free tile between (stand_spaced)
+
+// Is (x, y) a stand `GAP_CTX.free` takes with a free tile between it and the next of her kind, and sheltered where her plain stand is.
+function gap_free(ctx, x, y) {
+  if ((stand_on(ctx.game, ctx.inner.lv, x, y, ctx.self) & STAND_SET) !== 0) return 0;   // never a cup's own tile: she could not reach it
+  if (ctx.free(ctx.inner, x, y) === 0 || (ctx.sheltered === 1 && stand_sheltered(ctx.inner.lv, x, y) === 0)) return 0;
+  return cr_apart(ctx.game, ctx.self, ctx.inner.kind, x, y);
+}
+
+// The stand `find` makes from the free test it is handed, as it is (find(free, ctx): the tile y * TILE_KEY + x, or -1).
+function stand_plain(game, self, free, ctx, find) {
+  return find(free, ctx);
+}
+
+// The stand `find` makes where she has room: one with a free tile between her and the next of her kind, never out of a shelter her plain
+// stand has; else the plain stand, as it was.
+function stand_spaced(game, self, free, ctx, find) {
+  const plain = find(free, ctx);
+  if (plain < 0) return plain;
+  GAP_CTX.game = game;
+  GAP_CTX.self = self;
+  GAP_CTX.free = free;
+  GAP_CTX.inner = ctx;
+  GAP_CTX.sheltered = cr_tile_sheltered(ctx.lv, plain);
+  const spaced = find(gap_free, GAP_CTX);
+  return spaced >= 0 ? spaced : plain;
+}
 
 // Can creature `ctx.self` stand on (x, y), a tile beside the bush at (ctx.bx, ctx.by): the Untuva's stand at a bush (cr_can_stand).
 function bush_free(ctx, x, y) {
@@ -221,6 +248,15 @@ function azkon_place(which) {
 // Is `which` one of the Tuliko's places (PLACE_TULIKO_BUSH .. PLACE_TULIKO_TRUNK, after the Wickle's).
 function tuliko_place(which) {
   return which >= PLACE_TULIKO_BUSH ? 1 : 0;
+}
+
+// The kind of creature that keeps the place `which`.
+function place_kind(which) {
+  if (tuliko_place(which) === 1) return SP_TULIKO;
+  if (which >= PLACE_GRASS) return SP_WICKLE;
+  if (azkon_place(which) === 1) return SP_AZKON;
+  if (which >= PLACE_FLOWERS) return SP_PEPLOS;
+  return [SP_TUIKIS, SP_RUPAR][rupar_place(which)];
 }
 
 // The place `which` (a PLACE_*) of Tuikis, Rupar, Peplos, Azkon, Wickle or Tuliko `id` into PLACE_AT; 0 when she has none.
@@ -286,6 +322,7 @@ export function round_places_stand(game, level, id, self, which) {
   FREE_CTX.game = game;
   FREE_CTX.lv = level;
   FREE_CTX.self = self;
+  FREE_CTX.kind = place_kind(which);
   return place_stand(level, which, id, FREE_CTX);
 }
 
@@ -295,28 +332,35 @@ function stand_beside(game, level, self, which) {
   BUSH_CTX.game = game;
   BUSH_CTX.lv = level;
   BUSH_CTX.self = self;
+  BUSH_CTX.kind = place_kind(which);
   BUSH_CTX.bx = PLACE_AT.x[0];
   BUSH_CTX.by = PLACE_AT.y[0];
-  const near = haunts_beside(BUSH_CTX.bx, BUSH_CTX.by, at_bush(level) === 1 ? bush_free : peplos_stand_free, BUSH_CTX);
-  return near >= 0 || tuliko_place(which) === 0 ? near : haunts_beside(BUSH_CTX.bx, BUSH_CTX.by, peplos_stand_free, BUSH_CTX);
+  const apart = which === PLACE_TULIKO_TRUNK ? stand_plain : stand_spaced;   // a Tuliko sleeps on a tile beside her trunk where one is free
+  const beside = (free, ctx) => haunts_beside(BUSH_CTX.bx, BUSH_CTX.by, free, ctx);
+  const near = apart(game, self, at_bush(level) === 1 ? bush_free : peplos_stand_free, BUSH_CTX, beside);
+  return near >= 0 || tuliko_place(which) === 0 ? near : apart(game, self, peplos_stand_free, BUSH_CTX, beside);
 }
 
 // The stand for PLACE_AT, drawn for `which`: beside the cup for the Wickle's cup, else the place's own tile when free, else the nearest (a
 // sunning spot another stands on: the tile beside it, one of those round it by her id).
 function place_stand(level, which, id, ctx) {
-  const beside = which === PLACE_GRASS_CUP ? cup_beside(level, ctx) : -1;
+  const beside = which === PLACE_GRASS_CUP ? cup_beside(level, id, ctx) : -1;
   if (beside >= 0) return beside;
   const free = azkon_place(which) === 0 && which >= PLACE_FLOWERS ? peplos_stand_free : stand_haunt_free;
-  return haunts_stand(PLACE_AT, 0, free, ctx, which === PLACE_SUN ? id : 0);
+  const find = (free_at, at) => haunts_stand(PLACE_AT, 0, free_at, at, which === PLACE_SUN ? id : 0);
+  // the sun spot and the bank are shared on purpose: the herd sits round the one that sits or digs there
+  return which === PLACE_SUN || which === PLACE_BANK ? find(free, ctx) : stand_spaced(ctx.game, ctx.self, free, ctx, find);
 }
 
-// The Wickle's stand at her cup (PLACE_AT, drawn): the tile east of it, else west (she drinks only from a cup on one of those), else a
-// tile beside it, never the cup's own, where no picture hides her; -1 when PLACE_AT is her grass (no cup in reach) or no tile beside fits.
-function cup_beside(level, ctx) {
+// The Wickle's stand at her cup (PLACE_AT, drawn): the tile east of it, else west (she drinks only from a cup on one of those), else one
+// near it with a free tile to the next, picked by her own number, so that a herd stands loosely round it and not in a square; never the
+// cup's own, nor where a picture hides her. -1 when PLACE_AT is her grass (no cup in reach) or no tile near fits.
+function cup_beside(level, id, ctx) {
   for (let slot = 0; slot < level.feat_n; slot++) {
     if (level.feat_kind[slot] !== FEAT_CUP || level.feat_x[slot] !== PLACE_AT.x[0] || level.feat_y[slot] !== PLACE_AT.y[0]) continue;
     const side = haunts_side(PLACE_AT.x[0], PLACE_AT.y[0], peplos_stand_free, ctx);
-    return side >= 0 ? side : haunts_beside(PLACE_AT.x[0], PLACE_AT.y[0], peplos_stand_free, ctx);
+    const near = (free, at) => haunts_beside(PLACE_AT.x[0], PLACE_AT.y[0], free, at, id);
+    return side >= 0 ? side : stand_spaced(ctx.game, ctx.self, peplos_stand_free, ctx, near);
   }
   return -1;
 }

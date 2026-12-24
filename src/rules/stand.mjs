@@ -7,7 +7,7 @@ import { slab_x_now, slab_y_now, podw_shown_at } from '../state/hold.mjs';
 import { fruit_at } from '../state/fruit.mjs';
 import { tuft_at } from '../state/pieces.mjs';
 import { grid_holds } from '../state/grid.mjs';
-import { level_feat_at, level_walks, level_piece_at, level_kind } from '../state/level.mjs';
+import { level_feat_at, level_walks, level_piece_at, level_kind, level_sheltered } from '../state/level.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
 import { sites_no_stand, sites_rim_refuses, sites_walkable } from './sites.mjs';
 
@@ -98,6 +98,11 @@ export function stand_haunt_free(ctx, x, y) {
   if (x < 1 || y < 1 || x >= grid.width - 1 || y >= grid.height - 1) return 0;
   if (!grid.reach[y * grid.width + x] || !stand_ground(ctx.lv, x, y)) return 0;
   return stand_on(ctx.game, ctx.lv, x, y, ctx.self) & (STAND_PIECE | STAND_LOIKA | STAND_PAWN | STAND_FRUIT) ? 0 : 1;
+}
+
+// Is tile (x, y) under cover (a cave, or under rock): the walls she must stay in the lee of.
+export function stand_sheltered(lv, x, y) {
+  return level_sheltered(lv, y * lv.grid.width + x);
 }
 
 // Ground a creature or a pod may be on: on the grid, not blocked, not a kind nobody stands on (a step, a stair, an
