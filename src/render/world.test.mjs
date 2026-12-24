@@ -4,7 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { world_draw, reeds_open } from './world.mjs';
-import { find_seen } from './veil.mjs';
+import { find_seen, veil_make, veil_pixel, veil_cover_load } from './veil.mjs';
+import { cover_table } from './veil-cover.mjs';
+import { ground_tint } from './world-ground.mjs';
 import { head_sort, reed_sort_over, picture_on } from './reeds-clear.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { world_new, world_fill } from './world-fill.mjs';
@@ -16,13 +18,15 @@ import { port_of } from './blit.mjs';
 import { tiles_load } from '../store/tiles.mjs';
 import { light_load } from '../store/light.mjs';
 import { walkart_load } from '../store/walkart.mjs';
+import { weather_band_set } from '../state/weather.mjs';
+import { MAP_W } from '../data/expedition.mjs';
 import { PACK_OK } from '../store/pack.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { game_new } from '../state/game.mjs';
 import { status_new } from '../rules/status.mjs';
-import { LEVEL_CLEAR, LEVEL_NIGHT } from '../data/day.mjs';
-import { TILE, APRON, PROP_SORT_BIAS, T_WATER } from '../data/walk.mjs';
+import { LEVEL_CLEAR, LEVEL_NIGHT, PART_NIGHT, PART_MIDDAY } from '../data/day.mjs';
+import { TILE, APRON, PROP_SORT_BIAS, T_WATER, EDGE_M } from '../data/walk.mjs';
 import { CREATURE_SORT } from '../data/creatures.mjs';
 
 const pack = (name) => Uint8Array.from(readFileSync(new URL('../../baked/pack/' + name + '.pack', import.meta.url)));
@@ -103,7 +107,7 @@ const sprite_named = (name) => tileset.sprites.findIndex((s) => s.name === name)
 
 const shore_row = Array.from({ length: 24 }, (_, x) => [x, 7]);   // a bank: the row below the cup's, water above and below it
 
-function reed_scene(land) {   // land: the grid tiles [x, y] that are not water
+function reed_scene(land, name = 'reed-shore-1') {   // land: the grid tiles [x, y] that are not water
   const { world, set, sc, place } = scene_make(LEVEL_CLEAR);
   const cup_x = 5, cup_y = 6;
   place_hand_piece(place, 0, FEAT_CUP, 0, cup_x, cup_y);
@@ -111,7 +115,7 @@ function reed_scene(land) {   // land: the grid tiles [x, y] that are not water
   for (const [x, y] of land) place.tiles[y * place.width + x] = 0;
   const feet = (APRON + cup_y + 1) * TILE + 20;   // a reed standing just below the cup's row, its picture reaching up over the cup
   place.prop_n = 1;
-  place.prop_kind = Uint8Array.of(sprite_named('reed-shore-1'));
+  place.prop_kind = Uint8Array.of(sprite_named(name));
   place.prop_x = Int16Array.of((APRON + cup_x) * TILE + 24);
   place.prop_y = Int16Array.of(feet);
   place.prop_sort = Int16Array.of(feet + 3 + PROP_SORT_BIAS);
@@ -159,4 +163,86 @@ test('a thing that comes to lie where a reed touches is drawn after the reed; a 
   assert.equal(picture_on(left, top, tx, ty), 1, 'the print on his tile is under him');
   assert.equal(picture_on(left, top, tx + 1, ty), 0, 'the next tile is not');
   assert.equal(picture_on(left + 24, top, tx + 1, ty), 1, 'half a step on, his picture lies over both');
+});
+
+// The reeds in the dark and at the veil's edge: the scene of reed_scene drawn through a veil mask of the place and EDGE_M tiles round it.
+veil_cover_load(cover_table());
+// lone: 1 the only tile in sight is the reed's foot, 0 the whole place; game_at: [x, y] of the pawn
+function reed_view(level, lone, game_at, storm = 0, name = undefined) {
+  const { world, set, sc } = reed_scene(shore_row, name);
+  reeds_open(world, set, sc.lv, sc.game);
+  light_set(sc.light, level, level === LEVEL_NIGHT ? PART_NIGHT : PART_MIDDAY);
+  sc.game.x = game_at[0];
+  sc.game.y = game_at[1];
+  if (storm) weather_band_set(sc.game.weather, (sc.game.cell % MAP_W) - 1, 1, 0);   // the band lies over the place: the storm's tables
+  const width = 24 + 2 * EDGE_M, height = 28 + 2 * EDGE_M, far = new Uint8Array(width * height).fill(lone);
+  const foot_x = Math.floor(world.prop_x[0] / TILE) - APRON + EDGE_M, foot_y = Math.floor(world.prop_y[0] / TILE) - APRON + EDGE_M;
+  if (lone === 1) far[foot_y * width + foot_x] = 0;
+  veil_make(sc.veil, far, width, height);
+  const cam = { x: (APRON + 5) * TILE - 150, y: (APRON + 7) * TILE - 400 };
+  const view = (reeds) => {
+    const pixels = new Uint8Array(VIEW_W * VIEW_H);
+    if (!reeds) world.prop_n = 0;
+    world_draw(port_of(pixels, cam), world, set, walkart_load(pack('walk')).art, sc);
+    return pixels;
+  };
+  return { world, sc, cam, with_reed: view(true), without: view(false) };
+}
+
+test('at night a reed past the lamp is still drawn, as a faint shape', () => {
+  const { with_reed, without } = reed_view(LEVEL_NIGHT, 0, [20, 24]);
+  let differ = 0;
+  for (let i = 0; i < with_reed.length; i++) if (with_reed[i] !== without[i]) differ++;
+  assert.ok(differ > 0, 'the reed 15 tiles from the lamp leaves pixels');
+});
+
+test('by day a reed whose foot is in sight takes the shade of the ground out of sight under it, its colour over ground in sight', () => {
+  const near = reed_view(LEVEL_CLEAR, 0, [5, 7]);
+  const edge = reed_view(LEVEL_CLEAR, 1, [5, 7]);
+  const look = ground_tint(edge.sc, { x: edge.cam.x, y: edge.cam.y });
+  let shaded = 0, kept = 0;
+  for (let at = 0; at < near.with_reed.length; at++) {
+    if (near.with_reed[at] === near.without[at]) continue;   // not a reed pixel
+    const colour = near.with_reed[at];
+    const px = edge.cam.x + (at % VIEW_W), py = edge.cam.y + Math.floor(at / VIEW_W);
+    let want = veil_pixel(edge.sc.veil, look, px, py, colour);
+    if (colour === 103 && want !== 103) want = veil_pixel(edge.sc.veil, look, px, py, 106);   // out of sight: 106's answer
+    assert.equal(edge.with_reed[at], want, 'pixel ' + px + ', ' + py);
+    if (edge.with_reed[at] === colour) kept++; else shaded++;
+  }
+  assert.ok(shaded > 0 && kept > 0, 'shaded ' + shaded + ' kept ' + kept);
+});
+
+test('in rain a reed takes the storm table, as a bush does: each of its pixels is the storm table of its colour', () => {
+  const clear = reed_view(LEVEL_CLEAR, 0, [5, 7]);
+  const rain = reed_view(LEVEL_CLEAR, 0, [5, 7], 1);
+  const table = rain.sc.wl.storm;
+  assert.equal(rain.sc.wl.overcast, 1);
+  let taken = 0;
+  for (let at = 0; at < clear.with_reed.length; at++) {
+    if (clear.with_reed[at] === clear.without[at]) continue;   // not a reed pixel
+    const colour = clear.with_reed[at] === 103 ? 106 : clear.with_reed[at];   // a reed's green reads 106's answer
+    assert.equal(rain.with_reed[at], table[colour], 'pixel ' + at);
+    if (table[colour] !== clear.with_reed[at]) taken++;
+  }
+  assert.ok(taken > 0, 'the storm table changes the reed: ' + taken);
+});
+
+test('in rain the tables keep the bush two tones: 103 and 105 do not take one answer; only a reed reads 103 as 106', () => {
+  const { sc } = reed_view(LEVEL_CLEAR, 0, [5, 7], 1);
+  assert.notEqual(sc.wl.storm[103], sc.wl.storm[105], 'the storm table');
+  assert.notEqual(sc.wl.veil_storm[103], sc.wl.veil_storm[105], 'the storm table under the veil');
+  assert.notEqual(sc.light.tables.dark[103], sc.light.tables.dark[105], 'the dark table');
+});
+
+test('at night a reed in the lamp draws its ring as its own colours: no pixel takes the table answers of 134 or 144', () => {
+  const { sc, with_reed, without } = reed_view(LEVEL_NIGHT, 0, [5, 7], 0, 'reed-water-1');
+  const ring = [sc.light.prop[134], sc.light.prop[144]];
+  let drawn = 0;
+  for (let at = 0; at < with_reed.length; at++) {
+    if (with_reed[at] === without[at]) continue;
+    drawn++;
+    assert.ok(!ring.includes(with_reed[at]), 'pixel ' + at + ' is ' + with_reed[at]);
+  }
+  assert.ok(drawn > 0, 'the reed is drawn: ' + drawn);
 });
