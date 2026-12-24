@@ -55,7 +55,7 @@ import { feed_name_sight } from './feed.mjs';
 import { follow_keep } from './follow.mjs';
 import { lines_apply } from './lines.mjs';
 import { fit_enter } from './fit.mjs';
-import { ring_range, ring_extra } from './ring.mjs';
+import { ring_range } from './ring.mjs';
 import { ONCE_MET } from '../data/once.mjs';
 import { TILE_FLAG } from '../data/probe-tiles.mjs';
 import { once_spend } from '../state/once.mjs';
@@ -301,7 +301,6 @@ export function expedition_status(out, game, world) {
   out.cell = game.phase === PHASE_START ? game.cursor : game.cell;
   out.dark = game.phase === PHASE_MAP ? game.strike.dark : 0;   // the start map is before any expedition; a place's fill sets its own
   const first = realm_first_cell(world.realm, world.slot);
-  out.ring_more = game.phase === PHASE_START ? ring_extra(game) : 0;   // the start map's line says what the Tuliko gives
   out.storm = game.phase === PHASE_START ? weather_start_gap(game, world.realm.seed, first, game.cursor) : GAP_NONE;
   if (game.phase === PHASE_PLACE) {
     status_fill(out, game, world.lv[game.slot], world);

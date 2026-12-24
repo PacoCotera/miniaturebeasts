@@ -202,7 +202,6 @@ export function status_new() {
     goal_kind: 0,                              // her kind (GOAL_LAST), whose mini stands on the band's chip
     send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
     tell_away: 0,                              // 1: the tell line's one is out of the picture; it says no "keep still"
-    ring_more: 0,                              // 1 on the start map with a Tuliko along: a ring more (rules/ring.mjs)
     pt_kind: -1,                               // the kind of the mibi that walks with him (SP_*), -1 for none; her top-bar face
     pt_stays: 0,                               // 1 while she waits where he told her to stay: the top bar says so
     pt_name: '',                               // her name (main-scene.mjs partner_fill_name)

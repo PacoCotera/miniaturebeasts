@@ -18,7 +18,7 @@ import { ring_extra, ring_held } from './ring.mjs';
 export function probe_new() {
   return {
     ex: 0, tier: 1, shield_max: 0, shield: 0, hold: 0, pod_n: 0, pod_shell: new Uint8Array(POD_MAX), energy: 0,
-    side: 0, x0: 0, y0: 0, dot: new Uint8Array(DOT_MAX), total: 0, filled: 0,
+    side: 0, ring: 0, x0: 0, y0: 0, dot: new Uint8Array(DOT_MAX), total: 0, filled: 0,
     sign_n: 0, sign: new Uint8Array(TILE_COUNT),
     known_n: 0, known: new Uint8Array(GUIDE_SHOWN),
     tier_two: 0,
@@ -39,6 +39,7 @@ function grid_fill(out, game, realm, ex) {
   const ring = ex ? ring_held(game, out.tier) : ring_extra(game);   // under way, the ring he set out with: the range says so
   const range = ex ? game.range : TIER_RANGE[out.tier] + ring;   // under way, the range he set out with; else the Probe's tier's
   out.side = range * 2 + 1;
+  out.ring = ring;
   out.dot.fill(0);
   out.total = 0;
   out.filled = 0;

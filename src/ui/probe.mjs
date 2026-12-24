@@ -15,6 +15,7 @@ import {
   GUIDE_PIC_DX, GUIDE_PIC_DY,
   PROBE_BAR_RIGHT, GROUND_TILE, PRICE_X, PRICE_Y, PRICE_W, PRICE_H,
 } from '../data/probe.mjs';
+import { WORD_RING_CARD } from '../data/partner-words.mjs';
 import { TILE_NAME, TILE_SHORT } from '../data/probe-tiles.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import {
@@ -37,7 +38,7 @@ const GUIDE_Y = 420;
 
 const state = { open: 0, focus: 0 };
 const ui = {
-  root: 0, title: 0, tier: 0, shield: 0, reach: 0, hold: 0, count: 0, energy_n: 0, energy: 0, price: 0, price_box: 0, signs: 0,
+  root: 0, title: 0, tier: 0, shield: 0, reach: 0, hold: 0, count: 0, ring: 0, energy_n: 0, energy: 0, price: 0, price_box: 0, signs: 0,
   signs_none: 0, sign_name: 0, guide: 0, guide_none: 0, line: 0, row: null, art: null,
   plate_out: [], plate_face: [], plate_edge: [],
   dot_frame: 0, dot_face: [], dot_notch: [],
@@ -94,6 +95,7 @@ export function probe_build(art) {
   plates_make(root);
   dots_make(root);
   ui.count = type_label_make(root, COL_FOG, TYPE_NORMAL);
+  ui.ring = type_label_make(root, COL_AMBER, TYPE_NORMAL);   // the partner's card under the count
   hold_make(root, art);
   signs_make(root, art);
   ui.line = bar_make(root, BAR_H + VIEW_H, LINE_H);
@@ -190,6 +192,12 @@ function plates_show(pr) {
   }
 }
 
+// A dot's face: mint where explored, gold in the partner's outer ring, else a stone square.
+function dot_colour(bits) {
+  if ((bits & DOT_EXPLORED) !== 0) return COL_MINT;
+  return (bits & DOT_RING) !== 0 ? COL_AMBER : COL_STONE;
+}
+
 // The reach grid: a dot for each cell the Probe reaches, framed where he stands, mint where explored, a hollow stone square else
 // (gold in the partner's outer ring); the count of explored under it.
 function dots_show(pr) {
@@ -204,7 +212,7 @@ function dots_show(pr) {
     const done = (bits & DOT_EXPLORED) !== 0;
     if (here) lv.obj_set_pos(ui.dot_frame, px - 1, py - 1);
     lv.obj_set_pos(ui.dot_face[k], px, py);
-    bg_set(ui.dot_face[k], done ? COL_MINT : (bits & DOT_RING) !== 0 ? COL_AMBER : COL_STONE);
+    bg_set(ui.dot_face[k], dot_colour(bits));
     lv.obj_set_pos(ui.dot_notch[k], px + 2, done ? SCREEN_H : py + 2);
     k += 1;
   }
@@ -213,6 +221,7 @@ function dots_show(pr) {
     lv.obj_set_pos(ui.dot_notch[k], 0, SCREEN_H);
   }
   put(ui.count, pr.filled + WORD_EXPLORED[0] + pr.total + WORD_EXPLORED[1], GRID_X, GRID_Y + pr.side * GRID_PITCH + 4);
+  put(ui.ring, pr.ring === 1 ? WORD_RING_CARD : '', GRID_X, pr.ring === 1 ? GRID_Y + pr.side * GRID_PITCH + 18 : SCREEN_H);
 }
 
 // The hold's places: a free one is the dashed slot, a pod in it is its shell's picture; the Energy held beside them.
