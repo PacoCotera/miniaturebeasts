@@ -18,7 +18,7 @@ import { ring_extra, ring_held } from '../state/ring.mjs';
 export function probe_new() {
   return {
     ex: 0, tier: 1, shield_max: 0, shield: 0, hold: 0, pod_n: 0, pod_shell: new Uint8Array(POD_MAX), energy: 0,
-    side: 0, ring: 0, x0: 0, y0: 0, dot: new Uint8Array(DOT_MAX), queue: new Int16Array(DOT_MAX), total: 0, filled: 0,
+    side: 0, ring: 0, x0: 0, y0: 0, dot: new Uint8Array(DOT_MAX), total: 0, filled: 0,
     sign_n: 0, sign: new Uint8Array(TILE_COUNT),
     known_n: 0, known: new Uint8Array(GUIDE_SHOWN),
     tier_two: 0,
@@ -60,22 +60,32 @@ function hollow_fill(out, ring) {
 }
 
 // The dots of the square, from the start of the walk, whichever place it is: his start's own place, then each place the map's own
-// crossing reaches from it inside the reach (breadth first, a step to a neighbour that realm_crossable allows: the rule cross_verdict
+// crossing reaches from it inside the reach (spread dot by dot, a step to a neighbour that realm_crossable allows: the rule cross_verdict
 // asks of the realm). The side rule of a crossing needs the places' levels, which the page does not hold, so it is not asked here: a
 // place cut off by the ground inside a place keeps its dot. Her ring, the rim, is gold.
 function square_fill(out, game, realm, range) {
-  const queue = out.queue;
-  let queued = 0;
   dot_shown(out, game, game.start_cell);
-  queue[queued++] = game.start_cell;
-  for (let head = 0; head < queued; head++) {
-    for (let dir = 0; dir < 4; dir++) {
-      const to = realm_neighbour(queue[head], dir);
-      if (realm_crossable(realm, to) === 0 || realm_cheb(to, game.start_cell) > range || out.dot[dot_at(out, to)] !== 0) continue;
-      dot_shown(out, game, to);
-      queue[queued++] = to;
+  let grew = 1;
+  while (grew === 1) {   // sweep the square until no dot adds a neighbour: the square is at most 11 wide, so a few sweeps
+    grew = 0;
+    for (let row = 0; row < out.side; row++) {
+      for (let col = 0; col < out.side; col++) {
+        if (out.dot[row * out.side + col] !== 0) grew |= dot_spread(out, game, realm, range, (out.y0 + row) * MAP_W + out.x0 + col);
+      }
     }
   }
+}
+
+// Give the neighbours of the dotted place `cell` their dots where the crossing reaches them; 1 when one was added.
+function dot_spread(out, game, realm, range, cell) {
+  let added = 0;
+  for (let dir = 0; dir < 4; dir++) {
+    const to = realm_neighbour(cell, dir);
+    if (realm_crossable(realm, to) === 0 || realm_cheb(to, game.start_cell) > range || out.dot[dot_at(out, to)] !== 0) continue;
+    dot_shown(out, game, to);
+    added = 1;
+  }
+  return added;
 }
 
 // The index in the grid of realm cell `cell`.
