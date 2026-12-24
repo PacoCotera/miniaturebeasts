@@ -5,12 +5,11 @@
 // sprite is "nothing". Whole numbers only.
 import {
   VIEW_W, VIEW_H, TILE, APRON, FEAT_MAX,
-  PAWN_DX, PAWN_DY, PAWN_SORT, PAWN_SIZE, PAWN_FRAME_CREEP_DOWN, PAWN_FRAME_CREEP_LEFT, PAWN_FRAME_CREEP_UP,
-  PAWN_FRAME_STAND_DOWN, PAWN_FRAME_STAND_LEFT, PAWN_FRAME_STAND_UP, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT,
+  PAWN_DX, PAWN_DY, PAWN_SORT, PAWN_SIZE, DIR_RIGHT,
   BUSH_W, BUSH_H, BUSH_SORT, FRUIT_W, FRUIT_H, FRUIT_DX, FRUIT_DY, FRUIT_GROUND_DX, FRUIT_GROUND_DY, FRUIT_GROUND_SORT, FEAT_BUSH,
 } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
-import { pawn_step_frame } from './pawnslide.mjs';
+import { pawn_step_frame, pawn_frame } from './pawnslide.mjs';
 import {
   CREATURE_SORT, CREATURE_SIZE, FAM_REEDS,
   CREATURE_IDLE_FRAMES, creature_row_get, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_HOP, CR_MAX,
@@ -26,12 +25,12 @@ import { world_ground_draw, clump_ink } from './world-ground.mjs';
 import { wayups_draw } from './wayup.mjs';
 import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
-import { veil_apply, veil_hidden } from './veil.mjs';
+import { veil_apply, veil_hidden, tile_seen, find_seen, put_seen, creature_seen } from './veil.mjs';
 import { light_lamp, light_hero, lamp_for } from './light.mjs';
 import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
-import { wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
+import { wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
 import { piece_shown, piece_takeable, pawn_in_front, piece_draw, mark_draw, paw_draw, tuft_draw, peplos_shadow_draw } from './pieces.mjs';
 import { wickle_clump_draw } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
@@ -47,19 +46,6 @@ import { tdig_grit_of, gaps_add, gap_draw } from './tuikis-dig.mjs';
 import { GAP_MAX } from '../data/dig-spot.mjs';
 import { pose_or, curl_art, drink_lean, ghost_draw, sunk_height } from './creaturepose.mjs';
 
-// The pawn's frame: down, left and up are baked, right is left turned round (pawn_mirror).
-// A tap (walk = 0) is answered with the creep frames, as in the reference; a step of a held arrow (walk = 1) is drawn standing, and
-// stepping every 75 ms of its slide (foot 0 or 1), as the reference draws it.
-function pawn_frame(facing, walk, step) {
-  if (walk === 1) {
-    return step + (facing === DIR_UP ? PAWN_FRAME_STAND_UP : facing === DIR_DOWN ? PAWN_FRAME_STAND_DOWN : PAWN_FRAME_STAND_LEFT);
-  }
-  if (facing === DIR_UP) return PAWN_FRAME_CREEP_UP;
-  if (facing === DIR_LEFT || facing === DIR_RIGHT) return PAWN_FRAME_CREEP_LEFT;
-  return PAWN_FRAME_CREEP_DOWN;
-}
-
-// A sprite of the tile set, its anchor on `at`, through `ink` = { lut, cut, light } (blit.mjs canvas_new; each may be null).
 function set_sprite_blit(port, set, kind, at, ink) {
   const spr = spr_of(set, kind);
   const canvas = canvas_new(port.pixels, VIEW_W, ink.lut, ink.cut, ink.light);
@@ -80,31 +66,6 @@ function bush_draw(port, art, sc, slot, lut) {
   const x = (sc.lv.feat_x[slot] + APRON) * TILE + (TILE >> 1) - (BUSH_W >> 1);
   const y = (sc.lv.feat_y[slot] + APRON) * TILE + (TILE - BUSH_H);
   port_blit(port, x, y, pic_of(bush_picture(art, sc.lv, sc.game, slot), BUSH_W, BUSH_H, false), lut);
-}
-
-// What the explorer sees of a tile (picture tile coordinates): not under the veil and, at night, within the lamp (sight_d2).
-function tile_seen(sc, tx, ty) {
-  if (veil_hidden(sc.veil, tx, ty)) return 0;
-  return lamp_sees(sc, tx, ty);
-}
-
-// The lamp alone, without the veil: by day every tile, at night the sight's tiles round the pawn (state/night.mjs sight_d2).
-function lamp_sees(sc, tx, ty) {
-  if (sc.light.lamp === 0) return 1;
-  const dx = tx - (sc.game.x + APRON);
-  const dy = ty - (sc.game.y + APRON);
-  return dx * dx + dy * dy <= sc.wl.d2 ? 1 : 0;
-}
-
-// What stands on a tile to act on (a find, a Loika, a pod, fruit) is drawn only within the sight, the fog's four tiles too (the
-// veil and the lamp as tile_seen).
-export function find_seen(sc, tx, ty) {
-  return tile_seen(sc, tx, ty) === 1 && wl_sees(sc.wl, tx, ty) === 1 ? 1 : 0;
-}
-
-// Fruit he put down is drawn under the veil too, as far as the lamp and the fog's sight reach (the reference's `f.put && inS`).
-export function put_seen(sc, tx, ty) {
-  return lamp_sees(sc, tx, ty) === 1 && wl_sees(sc.wl, tx, ty) === 1 ? 1 : 0;
 }
 
 function bush_seen(sc, slot) {
@@ -129,13 +90,6 @@ function pawn_draw(port, art, sc) {
 // A wild creature is in the picture when the lamp reaches it (by day always: it shows under the veil too, as the page draws it),
 // drawn like the pawn, centred on its tile, turned to the left when it faces left.
 const CREATURE_SLOT = -2;   // the extra list's code for creature i is CREATURE_SLOT - i (-1 is the pawn)
-
-export function creature_seen(sc, x, y) {
-  if (sc.wl.d2 === 0) return 1;
-  const dx = x - sc.game.x;
-  const dy = y - sc.game.y;
-  return dx * dx + dy * dy <= sc.wl.d2 ? 1 : 0;
-}
 
 const grit_at = { x: 0, y: 0 };   // where the grit of a dig is drawn
 

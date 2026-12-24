@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { world_draw, find_seen, reeds_open } from './world.mjs';
+import { world_draw, reeds_open } from './world.mjs';
+import { find_seen } from './veil.mjs';
 import { head_sort, reed_sort_over, picture_on } from './reeds-clear.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { world_new, world_fill } from './world-fill.mjs';
