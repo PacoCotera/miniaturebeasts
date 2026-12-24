@@ -268,4 +268,6 @@ export const MSG_SIGN_GLOW_FOG = 111;    // a sign: the Tuikis at his heel, a Ca
 export const MSG_SIGN_GLOW_DARK = 112;   // a sign: the same, first time at night
 export const MSG_LEE = 113;          // her lee holds, the first time on a walk: "<name> plants herself beside you."
 export const MSG_TEACH_WARM = 114;   // on the first walk, a stone that is only warm on the screen: "A warm stone · ✓ takes its Energy"
-export const MSG_COUNT = 115;
+export const MSG_PT_SETTLES = 115;   // the partner Peplos settles: weather is coming
+export const MSG_PT_BOUNCES = 116;   // the partner Peplos bounces again: it will clear soon
+export const MSG_COUNT = 117;
