@@ -298,6 +298,19 @@ test('a tile short of the lip (her edge is taken or she stands beside it) she ho
   assert.ok([...rows].every((y) => y <= s.edge[1] || y >= s.edge[1] + FOOT), 'never in the rock rows: ' + [...rows]);
 });
 
+test('a tile back from the lip she steps onto it before she leans out: she leans on the last tile before the drop', () => {
+  const s = hop_scene();
+  s.pl.cr_y[s.i] = s.edge[1] - 1;
+  s.pl.cr_x[s.i] = s.edge[0];
+  hop_acts(s, 2);
+  const lean = [];
+  for (let k = 0; k < 20 && s.pl.cr_hab[s.i] !== HAB_NONE && s.pl.cr_y[s.i] < s.edge[1] + 1; k++) {
+    hop_acts(s, 1);
+    if (s.pl.cr_hab_n[s.i] - s.pl.cr_hab_tell[s.i] === 0) lean.push(s.pl.cr_y[s.i]);   // as she leans
+  }
+  assert.ok(lean.length > 0 && lean[0] === s.edge[1], 'she leaned from the lip tile: ' + lean);
+});
+
 test('the foot taken: she waits at the lip, and after three waits walks on without hopping; freed in time she hops', () => {
   const taken = hop_scene();
   game_set_pos(taken.g, taken.edge[0], taken.edge[1] + FOOT);

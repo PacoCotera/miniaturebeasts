@@ -30,6 +30,13 @@ export function drop_foot_free(game, level, i, x, y) {
   return partner_on(game, x, y + DROP_ROWS) === 0 && stand_on(game, level, x, y + DROP_ROWS, i) === 0 ? 1 : 0;
 }
 
+// She steps onto the lip when she stands a tile short of it: the last tile before the drop, where she leans out (nothing bars the lip: it
+// is a tile she stands on, sites-rupar.mjs lip_of_drop; her round only brings her within one tile of her edge). `on` 0 does nothing.
+export function drop_step(game, level, i, on) {
+  const place = game_here(game), lip = drop_lip(game, level, i);
+  if (on === 1 && lip > place.cr_y[i]) game_cr_move(game, i, place.cr_x[i], lip, 0);
+}
+
 // She goes down the drop whose lip is (x, y): her tile is its foot.
 export function drop_go(game, i, x, y, face) {
   game_cr_move(game, i, x, y + DROP_ROWS, face);

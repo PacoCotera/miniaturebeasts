@@ -21,6 +21,8 @@ export const AIR_FRAME = [0, 1, 1, 2];
 export const HOP_DAY_BIT = 2;
 // The beat of her hop that takes her from the lip to the foot ("down she hops"): the game moves her picture down the face.
 export const HOP_DROP_BEAT = 1;
+// The beat of her hop (the last action of her tell, no line) on which a Tuliko a tile short of the lip steps onto it, before she leans.
+export const HOP_STEP_BEAT = -1;
 // A drop she hops down is within this many tiles when a fright sends her down it (rules/drop.mjs).
 export const HOP_FRIGHT_NEAR = 2;
 // How many actions she waits at the lip for a foot that is taken, before she walks on.

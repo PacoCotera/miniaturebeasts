@@ -11,7 +11,7 @@
 // Writes only through state/ and rules/night.mjs (game_cr_wet, night_scene_*, shelter_step_out and what habit.mjs writes).
 // HER HOP down a slope is in this file too (hop_tick, below): her second habit, which moves her down a drop (rules/drop.mjs).
 import { HAB_NONE, HAB_AIR, HAB_HOP, ROW_AIR, ROW_HOP, DAY_LOST, BEATS, GAZE_NEAR, habit_row } from '../data/habit.mjs';
-import { AIR_BROKEN_BIT, HOP_DAY_BIT, HOP_DROP_BEAT, HOP_WAITS } from '../data/creature-tuliko.mjs';
+import { AIR_BROKEN_BIT, HOP_DAY_BIT, HOP_DROP_BEAT, HOP_STEP_BEAT, HOP_WAITS } from '../data/creature-tuliko.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { game_here } from '../state/game.mjs';
 import { night_scene_named, night_scene_marked, night_scene_mark, night_scene_bond } from './night.mjs';
@@ -21,7 +21,7 @@ import { game_cr_hab_hold } from '../state/creature-routine.mjs';
 import { cheb } from './cheb.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { shelter_step_out } from './shelter.mjs';
-import { drop_lip, drop_foot_free, drop_go } from './drop.mjs';
+import { drop_lip, drop_foot_free, drop_go, drop_step } from './drop.mjs';
 import {
   habit_tell, habit_start, habit_play, habit_free, habit_ease, habit_lose, habit_may_start, habit_at_spot, habit_end,
 } from './habit.mjs';
@@ -123,7 +123,12 @@ function hop_due(game, level, i, rt, by_day) {
 // her down moves her after it is said.
 function hop_play(game, level, i) {
   const place = game_here(game), x = place.cr_x[i];
-  if (place.cr_hab_n[i] + 1 - place.cr_hab_tell[i] !== HOP_DROP_BEAT) return habit_play(game, level, i);
+  const beat = place.cr_hab_n[i] + 1 - place.cr_hab_tell[i];
+  if (beat !== HOP_DROP_BEAT) {
+    const has = habit_play(game, level, i);
+    drop_step(game, level, i, has * Number(beat === HOP_STEP_BEAT));   // the last action of her tell, silent: she steps up to the lip
+    return has;
+  }
   const lip = drop_lip(game, level, i), whole = Number(lip >= 0), free = whole * drop_foot_free(game, level, i, x, lip);
   if (free === 1) {
     const has = habit_play(game, level, i);
