@@ -5,14 +5,14 @@
 // sprite is "nothing". Whole numbers only.
 import {
   VIEW_W, VIEW_H, TILE, APRON, FEAT_MAX,
-  PAWN_DX, PAWN_DY, PAWN_SORT, PAWN_SIZE, PAWN_FRAME_CREEP_DOWN, PAWN_FRAME_CREEP_LEFT, PAWN_FRAME_CREEP_UP,
-  PAWN_FRAME_STAND_DOWN, PAWN_FRAME_STAND_LEFT, PAWN_FRAME_STAND_UP, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT,
+  PAWN_DX, PAWN_DY, PAWN_SORT, PAWN_SIZE, DIR_RIGHT,
   BUSH_W, BUSH_H, BUSH_SORT, FRUIT_W, FRUIT_H, FRUIT_DX, FRUIT_DY, FRUIT_GROUND_DX, FRUIT_GROUND_DY, FRUIT_GROUND_SORT, FEAT_BUSH,
 } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
-import { pawn_step_frame } from './pawnslide.mjs';
+import { pawn_step_frame, pawn_frame } from './pawnslide.mjs';
 import {
-  CREATURE_SORT, CREATURE_SIZE, CREATURE_IDLE_FRAMES, creature_row_get, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_HOP, CR_MAX,
+  CREATURE_SORT, CREATURE_SIZE, FAM_REEDS,
+  CREATURE_IDLE_FRAMES, creature_row_get, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_HOP, CR_MAX,
 } from '../data/creatures.mjs';
 import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { wild_pose, fx_bump_dx } from './fx.mjs';
@@ -25,18 +25,19 @@ import { world_ground_draw, clump_ink } from './world-ground.mjs';
 import { wayups_draw } from './wayup.mjs';
 import { pic_of, port_blit, canvas_new, spr_of, blit_rle, cut_new } from './blit.mjs';
 import { order_sort } from './order.mjs';
-import { veil_apply, veil_hidden } from './veil.mjs';
+import { veil_apply, veil_hidden, tile_seen, find_seen, put_seen, creature_seen } from './veil.mjs';
 import { light_lamp, light_hero, lamp_for } from './light.mjs';
 import { FEAT_SLAB, SLAB_SORT, FRUIT_PLACE_MAX } from '../data/hold.mjs';
 import { slab_draw, slab_shadow_draw, pod_draw } from './slabs.mjs';
 import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 import { slab_left_at, slab_slide_at } from './slabslide.mjs';
-import { wl_sees, wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
+import { wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
 import { piece_shown, piece_takeable, pawn_in_front, piece_draw, mark_draw, paw_draw, tuft_draw, peplos_shadow_draw } from './pieces.mjs';
 import { wickle_clump_draw } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
 import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
+import { reeds_place, reed_sort_over, reed_touches, head_sort, picture_on } from './reeds-clear.mjs';
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
 import { partner_drawn, partner_in_pack, partner_pose, partner_frame, partner_turned, POSE_IDLE } from './partner.mjs';
@@ -46,19 +47,6 @@ import { tdig_grit_of, gaps_add, gap_draw } from './tuikis-dig.mjs';
 import { GAP_MAX } from '../data/dig-spot.mjs';
 import { pose_or, curl_art, drink_lean, ghost_draw, sunk_height } from './creaturepose.mjs';
 
-// The pawn's frame: down, left and up are baked, right is left turned round (pawn_mirror).
-// A tap (walk = 0) is answered with the creep frames, as in the reference; a step of a held arrow (walk = 1) is drawn standing, and
-// stepping every 75 ms of its slide (foot 0 or 1), as the reference draws it.
-function pawn_frame(facing, walk, step) {
-  if (walk === 1) {
-    return step + (facing === DIR_UP ? PAWN_FRAME_STAND_UP : facing === DIR_DOWN ? PAWN_FRAME_STAND_DOWN : PAWN_FRAME_STAND_LEFT);
-  }
-  if (facing === DIR_UP) return PAWN_FRAME_CREEP_UP;
-  if (facing === DIR_LEFT || facing === DIR_RIGHT) return PAWN_FRAME_CREEP_LEFT;
-  return PAWN_FRAME_CREEP_DOWN;
-}
-
-// A sprite of the tile set, its anchor on `at`, through `ink` = { lut, cut, light } (blit.mjs canvas_new; each may be null).
 function set_sprite_blit(port, set, kind, at, ink) {
   const spr = spr_of(set, kind);
   const canvas = canvas_new(port.pixels, VIEW_W, ink.lut, ink.cut, ink.light);
@@ -79,31 +67,6 @@ function bush_draw(port, art, sc, slot, lut) {
   const x = (sc.lv.feat_x[slot] + APRON) * TILE + (TILE >> 1) - (BUSH_W >> 1);
   const y = (sc.lv.feat_y[slot] + APRON) * TILE + (TILE - BUSH_H);
   port_blit(port, x, y, pic_of(bush_picture(art, sc.lv, sc.game, slot), BUSH_W, BUSH_H, false), lut);
-}
-
-// What the explorer sees of a tile (picture tile coordinates): not under the veil and, at night, within the lamp (sight_d2).
-function tile_seen(sc, tx, ty) {
-  if (veil_hidden(sc.veil, tx, ty)) return 0;
-  return lamp_sees(sc, tx, ty);
-}
-
-// The lamp alone, without the veil: by day every tile, at night the sight's tiles round the pawn (state/night.mjs sight_d2).
-function lamp_sees(sc, tx, ty) {
-  if (sc.light.lamp === 0) return 1;
-  const dx = tx - (sc.game.x + APRON);
-  const dy = ty - (sc.game.y + APRON);
-  return dx * dx + dy * dy <= sc.wl.d2 ? 1 : 0;
-}
-
-// What stands on a tile to act on (a find, a Loika, a pod, fruit) is drawn only within the sight, the fog's four tiles too (the
-// veil and the lamp as tile_seen).
-export function find_seen(sc, tx, ty) {
-  return tile_seen(sc, tx, ty) === 1 && wl_sees(sc.wl, tx, ty) === 1 ? 1 : 0;
-}
-
-// Fruit he put down is drawn under the veil too, as far as the lamp and the fog's sight reach (the reference's `f.put && inS`).
-export function put_seen(sc, tx, ty) {
-  return lamp_sees(sc, tx, ty) === 1 && wl_sees(sc.wl, tx, ty) === 1 ? 1 : 0;
 }
 
 function bush_seen(sc, slot) {
@@ -128,13 +91,6 @@ function pawn_draw(port, art, sc) {
 // A wild creature is in the picture when the lamp reaches it (by day always: it shows under the veil too, as the page draws it),
 // drawn like the pawn, centred on its tile, turned to the left when it faces left.
 const CREATURE_SLOT = -2;   // the extra list's code for creature i is CREATURE_SLOT - i (-1 is the pawn)
-
-export function creature_seen(sc, x, y) {
-  if (sc.wl.d2 === 0) return 1;
-  const dx = x - sc.game.x;
-  const dy = y - sc.game.y;
-  return dx * dx + dy * dy <= sc.wl.d2 ? 1 : 0;
-}
 
 const grit_at = { x: 0, y: 0 };   // where the grit of a dig is drawn
 
@@ -245,8 +201,9 @@ function piece_in_sight(sc, feature_i, marks) {
   return piece_shown(sc, feature_i) === 1 && find_seen(sc, sc.lv.feat_x[feature_i] + APRON, sc.lv.feat_y[feature_i] + APRON) === 1 ? 1 : 0;
 }
 
-// Stones and cups with nothing to take, or with the pawn in front, stand among the props (the rest over the crowns); then the tufts.
-function extra_pieces(sc) {
+// Stones and cups with nothing to take, or with the pawn in front, stand among the props (the rest over the crowns); then the tufts and
+// the cassettes, each over the reeds that touch its tile.
+function extra_pieces(sc, world, set) {
   if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
     if (piece_in_sight(sc, feature_i, 0) === 1 && (piece_takeable(sc, feature_i) === 0 || pawn_in_front(sc, feature_i) === 1))
@@ -254,22 +211,49 @@ function extra_pieces(sc) {
   }
   const pieces = game_here(sc.game).piece;
   for (let i = 0; i < pieces.tuft_n; i++) {
-    if (find_seen(sc, pieces.tuft_x[i] + APRON, pieces.tuft_y[i] + APRON))
-      extra_add(pieces.tuft_y[i] * TILE + PIECE_TUFT_SORT, TUFT_SLOT - i);
+    const x = pieces.tuft_x[i], y = pieces.tuft_y[i], sort = reed_sort_over(world, set, x, y, y * TILE + PIECE_TUFT_SORT);
+    if (find_seen(sc, x + APRON, y + APRON)) extra_add(sort, TUFT_SLOT - i);
   }
+  const first = extra.count, cassettes = sc.game.cassette;
   cassette_extra(sc, CASSETTE_SLOT, extra_add, find_seen);
+  for (let i = first; i < extra.count; i++) {
+    const k = CASSETTE_SLOT - extra.slot[i];
+    extra.sort[i] = reed_sort_over(world, set, cassettes.x[k], cassettes.y[k], extra.sort[i]);
+  }
 }
 
 // The strike marks and her prints, ground decals: after the ground and its light, before every sprite.
-function marks_draw(port, art, sc) {
+function marks_draw(port, art, sc, world, set) {
   holes_draw(port, art, sc, find_seen);   // and the ways she dug
   if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let feature_i = 0; feature_i < sc.lv.feat_n; feature_i++) {
     if (piece_in_sight(sc, feature_i, 1) === 1) mark_draw(port, sc.pieces_art, sc, feature_i);
   }
+  paws_draw(port, sc, world, set, 0);
+}
+
+// Is the print on tile (x, y) under the drawn picture of the pawn, of a wild one or of her partner?
+function paw_under(sc, x, y) {
+  const here = game_here(sc.game), pawn = sc.fx.pl;
+  if (picture_on(pawn.x + PAWN_DX, pawn.y + PAWN_DY, x, y) === 1) return 1;
+  for (let i = 0; i < here.cr_n; i++) if (here.cr_hide[i] === 0 && here.cr_x[i] === x && here.cr_y[i] === y) return 1;
+  return partner_drawn(sc.game) === 1 && here.pt_x === x && here.pt_y === y ? 1 : 0;
+}
+
+// Her prints, those where a reed's picture touches the tile (over 1) or the others (over 0): the first are drawn after the props, over the
+// reeds (world_draw), the others before every sprite (marks_draw). A print under him, a wild one or her partner is always of the others.
+function paws_draw(port, sc, world, set, over) {
+  if (sc.pieces_art === null || sc.pieces_art === undefined) return;
   for (let k = 0; k < sc.st.paw_n; k++) {
-    if (find_seen(sc, sc.st.paw_x[k] + APRON, sc.st.paw_y[k] + APRON) === 1) paw_draw(port, sc.pieces_art, sc, k);
+    const x = sc.st.paw_x[k], y = sc.st.paw_y[k];
+    const lifted = reed_touches(world, set, x, y) === 1 && paw_under(sc, x, y) === 0 ? 1 : 0;
+    if (find_seen(sc, x + APRON, y + APRON) === 1 && lifted === over) paw_draw(port, sc.pieces_art, sc, k);
   }
+}
+
+// Called when the place in play is opened, after world_fill (render/reeds-clear.mjs).
+export function reeds_open(world, set, lv, game) {
+  reeds_place(world, set, lv, game, FAM_REEDS);
 }
 
 // The cups that are full and the stones that hold a storm charge, over the crowns with the bushes that have fruit.
@@ -283,34 +267,38 @@ function over_pieces(port, sc) {
 
 // The fruit lying on the ground, after the slabs: a fruit he put down is drawn under the veil too (lamp permitting), one that fell only on
 // a tile that is lifted. Its code is FRUIT_SLOT - its place in the list.
-function extra_fruit(sc) {
+function extra_fruit(sc, world, set) {
   const fruit = game_here(sc.game).fruit;
   for (let i = 0; i < fruit.count; i++) {
     const sees = fruit.put[i] === 1 ? put_seen(sc, fruit.x[i] + APRON, fruit.y[i] + APRON)
       : find_seen(sc, fruit.x[i] + APRON, fruit.y[i] + APRON);
-    if (sees) extra_add(fruit.y[i] * TILE + FRUIT_GROUND_SORT, FRUIT_SLOT - i);
+    if (sees) extra_add(reed_sort_over(world, set, fruit.x[i], fruit.y[i], fruit.y[i] * TILE + FRUIT_GROUND_SORT), FRUIT_SLOT - i);
   }
 }
 
-// The list of extras of this frame, in the order of their feet.
-function extra_fill(sc) {
+// The list of extras of this frame, in the order of their feet. The pawn, a wild one or her partner whose head a reed drawn after her
+// would cover is drawn after that reed (reeds-clear.mjs head_sort); fruit lying where a reed touches is drawn over it.
+function extra_fill(sc, world, set) {
+  const here = game_here(sc.game);
   extra.count = 0;
   extra.next = 0;
-  extra_add(sc.fx.pl.y - APRON * TILE + PAWN_SORT, -1);   // by his drawn feet while he slides
+  const pawn = sc.fx.pl;   // sorted by his drawn feet while he slides
+  extra_add(head_sort(world, set, pawn.x + PAWN_DX, pawn.y + PAWN_DY, pawn.y - APRON * TILE + PAWN_SORT), -1);
   // The wild Loikas, between the pawn and the bushes: on equal feet the page draws the bush, then her, then the pawn. Shown under
   // the veil too; at night only within the lamp. One in a hole (its hide counting down) is left out, as the page does.
-  for (let i = 0; i < game_here(sc.game).cr_n; i++) {
-    const here = game_here(sc.game);
+  for (let i = 0; i < here.cr_n; i++) {
     if (here.cr_hide[i] !== 0 || !creature_seen(sc, here.cr_x[i], here.cr_y[i])) continue;
-    extra_add(here.cr_y[i] * TILE + CREATURE_SORT, CREATURE_SLOT - i);
+    const left = (here.cr_x[i] + APRON) * TILE + PAWN_DX, top = (here.cr_y[i] + APRON) * TILE + PAWN_DY;
+    extra_add(head_sort(world, set, left, top, here.cr_y[i] * TILE + CREATURE_SORT), CREATURE_SLOT - i);
   }
-  if (partner_drawn(sc.game) === 1 && creature_seen(sc, game_here(sc.game).pt_x, game_here(sc.game).pt_y) === 1) {
-    extra_add(game_here(sc.game).pt_y * TILE + CREATURE_SORT, PARTNER_SLOT);   // beside the wild ones, by her feet
+  if (partner_drawn(sc.game) === 1 && creature_seen(sc, here.pt_x, here.pt_y) === 1) {   // beside the wild ones, by her feet
+    const left = (here.pt_x + APRON) * TILE + PAWN_DX, top = (here.pt_y + APRON) * TILE + PAWN_DY;
+    extra_add(head_sort(world, set, left, top, here.pt_y * TILE + CREATURE_SORT), PARTNER_SLOT);
   }
   gaps_add(sc, find_seen, extra_add, GAP_SLOT, CREATURE_SORT);
   extra_feats(sc);
-  extra_pieces(sc);
-  extra_fruit(sc);
+  extra_pieces(sc, world, set);
+  extra_fruit(sc, world, set);
   for (let i = 0; i < extra.count; i++) extra.order[i] = i;
   order_sort(extra.order, extra.count, extra.sort, 1);   // equal feet: the bush before the pawn, as the page pushes them
 }
@@ -389,7 +377,7 @@ function prop_draw(port, world, set, sc, k) {
 // The props, the bare bushes and the pawn in the order of their feet. Extra items (the pawn, each bare bush in sight) draw before a prop
 // whose foot is at or below theirs.
 function sprites_draw(port, world, set, art, sc) {
-  extra_fill(sc);
+  extra_fill(sc, world, set);
   for (let rank = 0; rank < world.prop_n; rank++) {
     const k = world.prop_order[rank];
     extra_flush(port, art, sc, world.prop_sort[k]);
@@ -482,8 +470,9 @@ export function world_draw(port, world, set, art, sc) {
   world_ground_draw(port, world, set, sc);
   light_lamp(port, light, cut.cx, cut.cy, sc.game);
   ring_draw(port, sc, cut.cx, cut.cy);
-  marks_draw(port, art, sc);
+  marks_draw(port, art, sc, world, set);
   sprites_draw(port, world, set, art, sc);
+  paws_draw(port, sc, world, set, 1);
   crowns_draw(port, world, set, sc);
   over_draw(port, art, sc);
   strike_over(port, sc);
