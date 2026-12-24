@@ -12,7 +12,7 @@ import { loika_name } from '../data/loika-names.mjs';
 import {
   WATCH_PIC, WATCH_POSES, WATCH_MASK,
   WATCH_CHIP_Y, WATCH_CHIP_H, WATCH_CHIP_PAD, WATCH_CHIP_GAP, WATCH_STAY_Y, WATCH_NOTED_Y, WATCH_STRIP, WATCH_STRIP_TEXT_Y, WATCH_CELL,
-  NOTE_CARD, NOTE_HEAD_Y, NOTE_CHIP_Y, NOTE_CHIP_H, NOTE_PIC, NOTE_RULE_Y, NOTE_TEXT_Y, NOTE_LINE_H, NOTE_LINES_MAX, NOTE_TEXT_X,
+  NOTE_CARD, NOTE_HEAD_Y, NOTE_CHIP_Y, NOTE_CHIP_H, NOTE_RULE_Y, NOTE_TEXT_Y, NOTE_LINE_H, NOTE_LINES_MAX, NOTE_TEXT_X,
   NOTE_TEXT_W, NOTE_LINES_PER_ROW, NOTE_FRAME, NOTE_SAMPLE, SAMPLE_NONE,
 } from '../data/watch.mjs';
 import {
@@ -25,6 +25,7 @@ import { rect } from '../render/blit.mjs';
 import { screen_hide_message, screen_root } from './screen.mjs';
 import {
   bar_make, rect_make, mark_put, image_make, type_label_make, TYPE_NORMAL, COL_BONE, COL_MIST, COL_AMBER, COL_SOIL, COL_BARK, COL_SLATE,
+  COL_SAND,
 } from './parts.mjs';
 import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
@@ -56,7 +57,8 @@ const ST_DATA = 6;
 const ST_FROM = 7;
 const ST_TO = 8;
 const ST_SAMPLE = 9;
-const st = [0, 0, -1, -1, 0, 0, 0, 0, 0, 0];
+const ST_BEAT = 10;   // the beat she was on at the note: her picture on the card
+const st = [0, 0, -1, -1, 0, 0, 0, 0, 0, 0, 0];
 
 // The screen's objects by the index each has: the first ones stand off the screen until it is up (watch_hide), then the lines of the
 // card's entry; the top bar's record and the keys' line row are last.
@@ -77,7 +79,9 @@ const L_TOP = L_PARKED;
 const L_ROW = L_PARKED + 1;
 const PLATES = 2;   // the noted line's and the stay line's
 const WATCH_PLATE_H = 24;
+const NOTE_PLATES = 2;
 const labels = [];
+const note_plates = [];   // the sand plates under the note card's range and Data chips
 const plates = [];   // the dark plates under the noted line and the stay line: objects, as they stand over her picture
 const pics = [];   // the signed cut of each pose, in the pack's order
 let pose_masks = [];   // the mask of each pose, the strip's silhouettes
@@ -94,13 +98,14 @@ export function watch_build(hud, cuts, masks) {
   labels[L_HABIT] = type_label_make(root, COL_BONE, TYPE_NORMAL);
   labels[L_BEAT] = type_label_make(root, COL_MIST, TYPE_NORMAL);
   labels[L_HEAD] = type_label_make(root, COL_SOIL, TYPE_NORMAL);
-  labels[L_NOTE_RANGE] = type_label_make(root, COL_BARK, TYPE_NORMAL);
-  labels[L_NOTE_DATA] = type_label_make(root, COL_BARK, TYPE_NORMAL);
   labels[L_SAMPLE] = type_label_make(root, COL_BARK, TYPE_NORMAL);
   for (let i = 0; i < NOTE_LINES_MAX; i++) labels[L_NOTE_LINE + i] = type_label_make(root, COL_SOIL, TYPE_NORMAL);
   for (let pose = 0; pose < cuts.length; pose++) pics[pose] = image_make(root, cuts[pose], 0, SCREEN_H);
   // after her picture: the plates stand over it
   for (let i = 0; i < PLATES; i++) plates[i] = rect_make(root, { x: 0, y: SCREEN_H, w: 1, h: WATCH_PLATE_H }, COL_SLATE);
+  for (let i = 0; i < NOTE_PLATES; i++) note_plates[i] = rect_make(root, { x: 0, y: SCREEN_H, w: 1, h: NOTE_CHIP_H }, COL_SAND);
+  labels[L_NOTE_RANGE] = type_label_make(root, COL_BARK, TYPE_NORMAL);   // the card's chips stand over her picture too
+  labels[L_NOTE_DATA] = type_label_make(root, COL_BARK, TYPE_NORMAL);
   labels[L_STAY] = type_label_make(root, COL_AMBER, TYPE_NORMAL);   // made after the plates: the words stand over them
   labels[L_NOTED] = type_label_make(root, COL_AMBER, TYPE_NORMAL);
   watch_hide();
@@ -142,6 +147,7 @@ export function watch_card_open(game, who, from, parts, sample) {
   st[ST_CARD] = 1;
   st[ST_HAB] = who.hab;
   st[ST_RANGE] = who.range;
+  st[ST_BEAT] = who.beat;
   st[ST_DATA] = ((parts >> NOTE_B_FIRST) & 1) | ((parts >> NOTE_B_SIGHTING) & 1);
   st[ST_SAMPLE] = sample;
   st[ST_FROM] = from;
@@ -157,6 +163,7 @@ export function watch_hide() {
   for (let i = 0; i < L_PARKED; i++) lv.obj_set_pos(labels[i], 0, SCREEN_H);
   for (let pose = 0; pose < pics.length; pose++) lv.obj_set_pos(pics[pose], 0, SCREEN_H);
   for (let i = 0; i < PLATES; i++) lv.obj_set_pos(plates[i], 0, SCREEN_H);
+  for (let i = 0; i < NOTE_PLATES; i++) lv.obj_set_pos(note_plates[i], 0, SCREEN_H);
   topbar_put(labels[L_TOP], SCREEN_H);
 }
 
@@ -236,26 +243,27 @@ function entry_lines(game) {
 }
 
 // A chip of paper sand with its word on it.
-function note_chip(view, label, text, left) {
+function note_chip(plate, label, text, left) {
   const clean = type_clean(text);
-  panel(view, rect(left, NOTE_CHIP_Y, type_w(clean, 0) + 2 * WATCH_CHIP_PAD, NOTE_CHIP_H), SAND, -1);
+  mark_put(plate, left, NOTE_CHIP_Y, type_w(clean, 0) + 2 * WATCH_CHIP_PAD, NOTE_CHIP_H);
   put(label, clean, left + WATCH_CHIP_PAD, NOTE_CHIP_Y + 4);
 }
 
-// The note card: the paper over the whole view, her name and what she did, the range, the Data, her picture's slot and the entry.
+// The note card: the paper over the whole view, her name and what she did, the range, the Data, her picture and the entry.
 function card_show(view, game) {
   fill(view, rect(0, BAR_H, VIEW_W, VIEW_H), INK);
   panel(view, rect(NOTE_FRAME.x, NOTE_FRAME.y, NOTE_FRAME.w, NOTE_FRAME.h), NIGHT, SLATE);
   panel(view, rect(NOTE_CARD.x, NOTE_CARD.y, NOTE_CARD.w, NOTE_CARD.h), PAPER, INK);
-  dashed(view, rect(NOTE_PIC.x, NOTE_PIC.y, NOTE_PIC.w, NOTE_PIC.h), CLAY);
   fill(view, rect(NOTE_TEXT_X, NOTE_RULE_Y, NOTE_TEXT_W, 1), SAND);
   topbar_title(labels[L_TOP], WORD_FIELD_TITLE, [], game.days + 1);
   put(labels[L_HEAD], loika_name(game.night.name_no, st[ST_ID]) + WORD_CARD_JOIN + WORD_NAME[st[ST_HAB]], NOTE_TEXT_X, NOTE_HEAD_Y);
-  note_chip(view, labels[L_NOTE_RANGE], WORD_NOTE_RANGE[st[ST_RANGE]], NOTE_TEXT_X);
+  note_chip(note_plates[0], labels[L_NOTE_RANGE], WORD_NOTE_RANGE[st[ST_RANGE]], NOTE_TEXT_X);
   if (st[ST_DATA] === 1) {
     const data_width = type_w(type_clean(WORD_FIELD_DATA), 0) + 2 * WATCH_CHIP_PAD;
-    note_chip(view, labels[L_NOTE_DATA], WORD_FIELD_DATA, NOTE_CARD.x + NOTE_CARD.w - 16 - data_width);
+    note_chip(note_plates[1], labels[L_NOTE_DATA], WORD_FIELD_DATA, NOTE_CARD.x + NOTE_CARD.w - 16 - data_width);
   }
+  // her picture as in the view, standing just above the rule (the cut's feet are on its row 292)
+  lv.obj_set_pos(pics[WATCH_POSES[st[ST_HAB]][Math.max(st[ST_BEAT] + 1, 0)]], WATCH_PIC.x, NOTE_RULE_Y - 6 - 292);
   const lines = entry_lines(game);
   for (let i = 0; i < lines.length; i++) put(labels[L_NOTE_LINE + i], lines[i], NOTE_TEXT_X, NOTE_TEXT_Y + i * NOTE_LINE_H);
   if (st[ST_SAMPLE] !== SAMPLE_NONE) {
