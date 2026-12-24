@@ -139,6 +139,17 @@ test('her day: the cup at dawn, her grass at midday, her edge at dusk, her grass
   assert.equal(comes_to(s, i, PART_NIGHT, [8, 9], 0, 0), 0);
 });
 
+test('eight at one cup: two on its sides, the others farther out with a free tile between', () => {
+  const s = grass_scene({ clumps: [[8, 9]] });
+  const at = [];
+  for (let k = 0; k < 8; k++) {
+    const tile = round_places_stand(s.g, s.lv, WID, -1, PLACE_GRASS_CUP);
+    at.push([tile % TILE_KEY, (tile / TILE_KEY) | 0]);
+    wild(s, { id: WID + 10 * k, sp: WICKLE, x: at[k][0], y: at[k][1] });
+  }
+  assert.equal(at.filter(([x, y]) => cheb(x, y, CUP[0], CUP[1]) <= 1).length, 2);
+  for (let a = 2; a < 5; a++) for (let b = 0; b < a; b++) assert.ok(cheb(...at[a], ...at[b]) > 1, a + ' beside ' + b);
+});
 
 const WATCH = 2;   // data/creatures.mjs ST_WATCH
 const FLEE = 3;   // ST_FLEE
@@ -183,14 +194,14 @@ test('her stand at the cup is a tile beside it, never the cup\'s own', () => {
   assert.equal(cheb(at % TILE_KEY, (at / TILE_KEY) | 0, CUP[0], CUP[1]), 1);
 });
 
-test('her stand at the cup is the tile east of it, else west, before any other beside it', () => {
+test('her stand at the cup is the tile east of it, else west, else one farther out with a free tile between', () => {
   const s = grass_scene({ clumps: [[5, 3]] });
   assert.equal(round_places_stand(s.g, s.lv, WID, -1, PLACE_GRASS_CUP), CUP[1] * TILE_KEY + CUP[0] + 1);
   wild(s, { id: WID + 1, sp: WICKLE, x: CUP[0] + 1, y: CUP[1] });   // another of the herd stands east
   assert.equal(round_places_stand(s.g, s.lv, WID, -1, PLACE_GRASS_CUP), CUP[1] * TILE_KEY + CUP[0] - 1);
   wild(s, { id: WID + 2, sp: WICKLE, x: CUP[0] - 1, y: CUP[1] });
   const last = round_places_stand(s.g, s.lv, WID, -1, PLACE_GRASS_CUP);
-  assert.equal(cheb(last % TILE_KEY, (last / TILE_KEY) | 0, CUP[0], CUP[1]), 1);
+  assert.equal(cheb(last % TILE_KEY, (last / TILE_KEY) | 0, CUP[0], CUP[1]), 2);
 });
 
 test('a startled one whose grass tile another holds ends her flight at once', () => {
