@@ -20,7 +20,7 @@ export const SAVE_REALM = [
   'bay_pod_n', 'bay_pod_ground', 'bay_pod_how', 'bay_pod_day', 'bay_pod_loika', 'bay_sample_n', 'bay_sample_item', 'bay_sample_from',
   'bay_trip', 'bay_turn', 'bay_pod_bx', 'bay_pod_by', 'bay_pod_sp', 'bay_pod_idk', 'bay_pod_ida', 'bay_pod_idb', 'bay_pod_gs',
   'bay_pod_cell', 'bay_pod_name', 'bay_pod_part', 'bay_pod_land', 'bay_sample_id', 'bay_met_n', 'bay_met', 'bay_ev_n', 'bay_ev_kind',
-  'bay_ev_place', 'bay_ev_who', 'bay_ev_amt', 'dock_seated', 'dock_seen', 'mibi_grow_at', 'mibi_since', 'mibi_since_floor',
+  'bay_ev_place', 'bay_ev_who', 'bay_ev_amt', 'dock_seated', 'dock_seen', 'mibi_grow_at', 'mibi_since', 'mibi_vigour',
   'mibi_from', 'mibi_released', 'refused_count', 'refused_seq', 'refused_id', 'refused_why', 'trip_count', 'trip_num', 'trip_partner',
   'trip_places', 'trip_storm', 'trip_carried_n', 'trip_carried', 'ret_seen', 'pend_count', 'pend_ret', 'pend_sp', 'pend_ground',
   'pend_gs', 'pend_cell', 'pend_shed', 'book_n', 'book_kind', 'book_day', 'book_turn', 'book_part', 'book_land', 'book_from',

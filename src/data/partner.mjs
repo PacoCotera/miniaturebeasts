@@ -23,13 +23,17 @@ export const PW_BOUNCE = 2;   // it will clear soon: her bob frames
 
 // What the Tuikis at his heel lights (one place for the numbers; the rules ask state/partner-lights.mjs partner_lights). Her tail glows
 // gold in a fog bank, at dusk and at night: his Call reaches 6 tiles in a fog bank (4 without her), and at night the lit round about him
-// is 5 tiles (3 and a half without her). The lamp's radius in picture pixels is the same 5 tiles at 48 px, and the sight's square is
-// 5 x 5, so what he sees is what is lit.
+// is 3.5 + 1.5 x her vigour tiles, to the whole tile: 5 at full vigour, 4 at the lowest (3 and a half without her). The lamp's radius in
+// picture pixels is the same tiles at 48 px, and the sight's square the same tiles squared, so what he sees is what is lit
+// (state/partner-lights.mjs partner_glow_reach). The fog Call stays 6: vigour does not weaken it.
 export const PARTNER_CALL_FOG = 6;
-export const PARTNER_NIGHT_SQ = 25;
-export const PARTNER_LAMP_R = 240;
-// What the Loika at his heel calms: a wild one within this many tiles of him (state/partner-lights.mjs; the one place of the number).
+export const PARTNER_GLOW_BASE = 3.5;
+export const PARTNER_GLOW_VIGOUR = 1.5;
+// What the Loika at his heel calms: a wild one within this many tiles of him at full vigour; at lower vigour 4 x her vigour to the whole
+// tile, never under PARTNER_CALM_MIN; an elder's reach is PARTNER_ELDER_TIMES times that, after vigour (state/partner-lights.mjs).
 export const PARTNER_CALM_REACH = 4;
+export const PARTNER_CALM_MIN = 2;
+export const PARTNER_ELDER_TIMES = 2;
 // The once-flag of the calm's first line (the rewrite's own, after the glow's two).
 export const ONCE_CALM = 92;
 // The once-flag of the partner's ring line (the Tuliko along: one ring further).
@@ -39,9 +43,10 @@ export const ONCE_GLOW_FOG = 90;
 export const ONCE_GLOW_DARK = 91;
 // The once-flag of the Wickle's hiding line (the rewrite's own, after the calm's 92).
 export const ONCE_HIDE = 94;
-// What the Untuva at his heel smells (rules/partner-nose.mjs; the one place of the number): a hidden buried pod within this many tiles of
-// her, by the Call's own round test.
-export const PARTNER_NOSE_REACH = 3;
+// What the Untuva at his heel smells (rules/partner-nose.mjs; the one place of the number): a hidden buried pod within 1 + 2 x her vigour
+// tiles of her to the whole tile (3 at full vigour, 2 at the lowest), by the Call's own round test.
+export const PARTNER_NOSE_BASE = 1;
+export const PARTNER_NOSE_VIGOUR = 2;
 export const PARTNER_NOSE_KIND = SP_UNTUVA;   // the kind that has the nose
 // The once-flag of the nose's first line (the rewrite's own, after the hiding's), shared by its two readings.
 export const ONCE_NOSE = 95;

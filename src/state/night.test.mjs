@@ -5,11 +5,11 @@ import { game_new, game_set_cell, game_light_spend } from './game.mjs';
 import { weather_bank_set } from './weather.mjs';
 import { game_set_phase } from './game.mjs';
 import { game_set_partner, game_partner_stay } from './partner.mjs';
-import { partner_lights } from './partner-lights.mjs';
+import { partner_lights, partner_glow_reach } from './partner-lights.mjs';
 import { dock_mibi_add } from './dock.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { SP_TUIKIS, SP_LOIKA } from '../data/species.mjs';
-import { PARTNER_CALL_FOG, PARTNER_NIGHT_SQ, PARTNER_LAMP_R, PARTNER_HEEL, PARTNER_STAY } from '../data/partner.mjs';
+import { PARTNER_CALL_FOG, PARTNER_HEEL, PARTNER_STAY } from '../data/partner.mjs';
 import { TILE } from '../data/walk.mjs';
 import {
   sight_d2, sight_call_reach,
@@ -129,17 +129,21 @@ function with_partner(kind) {
 test('a Tuikis at his heel: the Call reaches 6 in the bank, 4 at night outside it; the night lit is 5 tiles, 5 x 5 and 240 px', () => {
   const g = with_partner(SP_TUIKIS);
   assert.equal(partner_lights(g), 1);
-  assert.equal(PARTNER_LAMP_R, 5 * TILE);
-  assert.equal(PARTNER_NIGHT_SQ, 25);
+  assert.equal(partner_glow_reach(g), 5);
   assert.equal(sight_call_reach(g), CALL_R);
   g.acts = 3;
   assert.equal(sight_call_reach(g), PARTNER_CALL_FOG);
   g.acts = 2;
   game_light_spend(g, PART_FROM[PART_NIGHT]);
   assert.equal(sight_call_reach(g), CALL_R_NIGHT);
-  assert.equal(sight_d2(g), PARTNER_NIGHT_SQ);
+  assert.equal(sight_d2(g), 25);
   g.acts = 3;
   assert.equal(sight_d2(g), SIGHT_FOG_SQ);   // at night in the bank the smaller of the two, as without her
+  g.dock.mibi_vigour[0] = 50;   // the lowest vigour: the glow lights 4 tiles, the Call in a bank stays 6
+  assert.equal(sight_call_reach(g), PARTNER_CALL_FOG);
+  g.acts = 2;
+  assert.equal(partner_glow_reach(g), 4);
+  assert.equal(sight_d2(g), 16);
 });
 
 test('told to stay, of another kind, or with none: nothing changes', () => {

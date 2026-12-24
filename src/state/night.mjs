@@ -9,8 +9,8 @@ import { ROUND_EATING, ROUND_NAPPING } from '../data/round.mjs';
 import { ID_MAX, FED_MAX, MET_MAX, READ_MAX, SIGHT_NIGHT_SQ } from '../data/night.mjs';
 import { SIGHT_FOG_SQ } from '../data/weather.mjs';
 import { DAY_PART_N, PART_FROM, PART_MORNING, PART_DUSK, PART_NIGHT, CALL_R_NIGHT } from '../data/day.mjs';
-import { PARTNER_CALL_FOG, PARTNER_NIGHT_SQ } from '../data/partner.mjs';
-import { partner_lights } from './partner-lights.mjs';
+import { PARTNER_CALL_FOG } from '../data/partner.mjs';
+import { partner_lights, partner_glow_reach } from './partner-lights.mjs';
 import { GONE_NIGHT_AT, GONE_NIGHT_MAX } from '../data/ease.mjs';
 import { CALL_R } from '../data/walk.mjs';
 import { weather_in_bank } from './weather.mjs';
@@ -290,7 +290,7 @@ function in_bank(game) {
 // 20 by day; at night in the bank the smaller. `turned`: 1 for the creatures' turn of an action that ended the day, which the
 // reference takes before the clock moves on, so in the night that ends.
 export function sight_d2(game, turned = 0) {
-  const night = partner_lights(game) === 1 ? PARTNER_NIGHT_SQ : SIGHT_NIGHT_SQ;
+  const night = partner_lights(game) === 1 ? partner_glow_reach(game) ** 2 : SIGHT_NIGHT_SQ;
   if (turned === 1 || at_night(game)) return in_bank(game) !== 0 ? Math.min(night, SIGHT_FOG_SQ) : night;
   return in_bank(game) !== 0 ? SIGHT_FOG_SQ : 0;
 }

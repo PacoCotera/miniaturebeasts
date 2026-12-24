@@ -31,7 +31,7 @@ import { sites_new } from '../state/sites.mjs';
 
 const NOW = 5000;
 const CELL = 5 * 16 + 5;   // column 5, under the band
-const says = (grow_at) => ({ born: 0, grow_at, since: 0, since_floor: 0, bonded: 0, name: new Uint8Array(16), name_at: 0 });
+const says = (grow_at) => ({ born: 0, grow_at, since: 0, vigour: 0, bonded: 0, name: new Uint8Array(16), name_at: 0 });
 
 function field() {
   const lv = level_make(place_hand(24, 28), Uint8Array.from([0, 1]));

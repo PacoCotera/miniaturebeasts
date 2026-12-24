@@ -3,7 +3,7 @@
 // notices him. Run: node --test src/state/partner-calm.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { partner_calms, partner_hidden } from './partner-lights.mjs';
+import { partner_calms, partner_hidden, partner_calm_reach, partner_glow_reach, partner_nose_reach } from './partner-lights.mjs';
 import { ease_step, ease_env_fill, ease_carry, ease_heard, ease_ear_new, ease_ear_of } from '../rules/ease.mjs';
 import { creatures_tick } from '../rules/creatures.mjs';
 import { notice_threat } from '../rules/notice.mjs';
@@ -14,6 +14,7 @@ import { once_has } from './once.mjs';
 import { game_cr_ease_set } from './creature-routine.mjs';
 import { SP_LOIKA, SP_UNTUVA, SP_WICKLE } from '../data/species.mjs';
 import { PARTNER_CALM_REACH, ONCE_CALM, PARTNER_STAY } from '../data/partner.mjs';
+import { MIBI_ELDER_BIT } from '../data/dock.mjs';
 import {
   EASE_GRAZE, EASE_UP, EASE_WATCH, EASE_GONE, EASE_EV_CALMED, EASE_EV_HEARD, EASE_EV_GONE, EASE_SAY_CALMED_FIRST,
 } from '../data/ease.mjs';
@@ -36,6 +37,26 @@ test('her calm reaches a creature within 4 tiles of him, and only with a Loika a
   assert.deepEqual([partner_calms(s.g, near), partner_calms(s.g, far)], [1, 0]);
   game_partner_stay(s.g, PARTNER_STAY);
   assert.equal(partner_calms(s.g, near), 0, 'told to stay, none');
+});
+
+test('her help reaches less far at lower vigour and an elder Loika calms twice as far, after vigour (owner 2026-12-22)', () => {
+  const s = scene(20, 11);
+  with_partner(s, SP_LOIKA);
+  const dock = s.g.dock;
+  const reach = (vigour, elder) => { dock.mibi_vigour[0] = vigour | (elder ? MIBI_ELDER_BIT : 0); return partner_calm_reach(s.g); };
+  const full = [reach(0, 0), reach(100, 0), reach(80, 0), reach(60, 0), reach(50, 0)];
+  assert.deepEqual(full, [4, 4, 3, 2, 2], 'none counts as full; never under 2');
+  assert.deepEqual([reach(0, 1), reach(100, 1), reach(50, 1)], [8, 8, 4], 'an elder: 8 tiles, 4 at the lowest');
+  dock.mibi_vigour[0] = 100 | MIBI_ELDER_BIT;
+  const six = wild(s, { id: 50, sp: SP_LOIKA, x: s.g.x + 8, y: s.g.y });
+  const nine = wild(s, { id: 51, sp: SP_LOIKA, x: s.g.x + 9, y: s.g.y });
+  assert.deepEqual([partner_calms(s.g, six), partner_calms(s.g, nine)], [1, 0], 'the elder calms at 8 tiles, not 9');
+  dock.mibi_vigour[0] = 50;
+  const two = wild(s, { id: 52, sp: SP_LOIKA, x: s.g.x + 2, y: s.g.y });
+  const three = wild(s, { id: 53, sp: SP_LOIKA, x: s.g.x + 3, y: s.g.y });
+  assert.deepEqual([partner_calms(s.g, two), partner_calms(s.g, three)], [1, 0], 'vigour 0.5: 2 tiles, not 3');
+  const at = (vigour) => { dock.mibi_vigour[0] = vigour; return [partner_glow_reach(s.g), partner_nose_reach(s.g)]; };
+  assert.deepEqual([at(0), at(100), at(80), at(50)], [[5, 3], [5, 3], [5, 3], [4, 2]], 'glow 3.5 + 1.5 x vigour, nose 1 + 2 x vigour');
 });
 
 // A Loika grazing at (5, 5), he at (7, 5) walking: the ladder with and without her calm
