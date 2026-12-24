@@ -216,7 +216,6 @@ export function light_lamp(port, light, cx, cy, game) {
 export const CROSS_SHARE = 96;   // of a hundred
 export const CROSS_LEVELS = 16;
 
-const mask = new Uint8Array(16);   // 1 where the matrix number is under the level: the pixel takes the incoming picture
 let scratch = null;
 
 function level_of(part) {
@@ -251,13 +250,12 @@ export function light_cross_draw(light, status, pixels, draw) {
   draw(scratch);
   light_set(light, level_of(to), to, to === PART_NIGHT ? CROSS_LEVELS - level : 0);
   draw(pixels);
-  for (let cell = 0; cell < 16; cell++) mask[cell] = BAYER4[cell] < level ? 0 : 1;   // 1: keep the outgoing picture
   const rows = Math.floor(pixels.length / VIEW_W);
   for (let vy = 0; vy < rows; vy++) {
     const row = (vy & 3) << 2;
     for (let vx = 0; vx < VIEW_W; vx++) {
       const at = vy * VIEW_W + vx;
-      if (mask[row + (vx & 3)] === 1) pixels[at] = scratch[at];
+      if (BAYER4[row + (vx & 3)] >= level) pixels[at] = scratch[at];   // under the level: the incoming picture stays
     }
   }
   light_set(light, level_of(status.part), status.part);
