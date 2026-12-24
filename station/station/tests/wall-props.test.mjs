@@ -181,7 +181,7 @@ test("Pick several: the pill reads Picking · n, the card becomes the pick pane 
 test("Pick several on the host: Tuck away tucks every pick, Clear picks empties them, Move to takes every pick at home to a room with space (the count change on the row), a room with too little space reads its free places", () => {
   const st = world(3); const ms = fillRooms(st, [4, 6, 1]); S.addRoom(st, { ...settings, rooms: 3 }); st.turn += 5; st.rooms = 4; st.e = 99; const h = hostFor(st), v = h.ui.viv; h.settings.rooms = 4;
   v.pick = { on: true, ids: [ms[0].id, ms[1].id, ms[2].id] }; v.f = "plate.1"; v.last = ms[0].id; const e0 = st.e; INTENTS.vivarium.intent(h, "plate.1", "confirm");
-  assert.deepEqual([ms[0], ms[1], ms[2]].map((x) => S.inStore(x)), [true, true, true]); assert.equal(st.e, e0, "free"); assert.equal(v.pick, null); assert.match(h.said.at(-1), /3 are tucked away on your land/);
+  assert.deepEqual([ms[0], ms[1], ms[2]].map((x) => S.inStore(x)), [true, true, true]); assert.equal(st.e, e0, "free"); assert.equal(v.pick, null); assert.match(h.said.at(-1), /3 are on your land now/);
   const b = fillRooms(st, [0, 0, 0, 2]).length; void b; st.e = 99; const live = st.mibis.filter((x) => !S.inStore(x)); v.pick = { on: true, ids: [live[0].id, live[1].id] }; v.f = "plate.2"; INTENTS.vivarium.intent(h, "plate.2", "confirm");
   assert.deepEqual(v.pick, { on: true, ids: [] }, "Clear picks");
   v.pick = { on: true, ids: [live[0].id, live[1].id, live[2].id] }; v.f = "plate.0"; INTENTS.vivarium.intent(h, "plate.0", "confirm"); assert.deepEqual(v.move.ids, v.pick.ids);
@@ -207,7 +207,7 @@ test("no mibis at all: No mibis yet, the card's one plate (the nursery waits for
 
 test("the card's plates act by their act, not their place: Tuck away on the Wall (plate 3) tucks the mibi, Take along (plate 2) sends it with the Companion, Look (plate 0) looks", () => {
   const st = world(1); const ms = fillRooms(st, [4]); st.e = 99; const h = hostFor(st), v = h.ui.viv, m = ms[1]; v.last = m.id;
-  v.f = "plate.3"; INTENTS.vivarium.intent(h, "plate.3", "confirm"); assert.ok(S.inStore(m), "Tuck away"); assert.match(h.said.at(-1), /is tucked away/);
+  v.f = "plate.3"; INTENTS.vivarium.intent(h, "plate.3", "confirm"); assert.ok(S.inStore(m), "Tuck away"); assert.match(h.said.at(-1), /is on your land now/);
   const m2 = ms[2]; v.last = m2.id; v.f = "plate.2"; INTENTS.vivarium.intent(h, "plate.2", "confirm"); assert.ok(st.carryReqs.some((x) => x.id === m2.id), "Take along queues the request");
   const m3 = ms[3]; v.last = m3.id; v.f = "plate.0"; INTENTS.vivarium.intent(h, "plate.0", "confirm"); assert.deepEqual([h.ui.pods.page, h.went.at(-1)], [m3.id, "pods"], "Look opens her page (PR 470)");
 });

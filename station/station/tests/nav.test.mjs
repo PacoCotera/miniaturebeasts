@@ -25,7 +25,7 @@ test("the tree: every screen's parent is in the tree, Home alone has none, and â
 
 test("the back words: Home none, the titles, the mibi's label, and Back when the name will not fit", () => {
   assert.equal(N.backWord(nav, "home"), null, "no â† cap on Home");
-  for (const [p, w] of [["pods.inventory", "Home"], ["pods.room", "Pods"], ["pods.compare", "Pods"], ["incubator", "Home"], ["probe", "Vivarium"], ["library", "Home"], ["library.species", "Library"], ["vivarium", "Home"], ["habitat", "Vivarium"]]) assert.equal(N.backWord(nav, p), w, p);
+  for (const [p, w] of [["pods.inventory", "Home"], ["pods.room", "Pods"], ["pods.compare", "Pods"], ["incubator", "Vivarium"], ["probe", "Vivarium"], ["library", "Vivarium"], ["library.species", "Library"], ["vivarium", "Vivarium"], ["habitat", "Vivarium"]]) assert.equal(N.backWord(nav, p), w, p);
   assert.equal(N.backWord(nav, "sitting", "Bean"), "Bean"); assert.equal(N.backWord(nav, "sitting", "", () => true), "Back"); assert.equal(N.backWord(nav, "sitting", "Bean Bean Bean", () => false), "Back", "a name that does not fit reads Back");
   assert.equal(N.backWord(nav, "sitting", "Wideishname", () => false), "Back", "wider than the room reads Back");
 });
