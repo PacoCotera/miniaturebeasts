@@ -153,7 +153,7 @@ function knownLine(row, Sg, room, measure) {
   const ws = words(fitLooks(row, pair ? Sg.canLand : Sg.seen, fits));
   if (!pair) return ws ? fill(Sg.seen, { words: ws }) : row.words.length ? "" : Sg.seenNone;
   if (ws) return fill(Sg.canLand, { words: ws });
-  return !row.land ? "" : fits(Sg.canLandNear) ? Sg.canLandNear : Sg.canLandNearShort;
+  return !row.land ? "" : [Sg.canLandNear, Sg.canLandNearShort].find(fits) ?? "";
 }
 // With a cassette in hand a row is marked: dimmed when it cannot take it, lit when it can.
 const handState = (hand, dimmed, Hd) => ({ mark: hand ? (dimmed ? "dim" : "take") : null, dim: dimmed ? Hd.dim : 0 });
@@ -169,7 +169,7 @@ function shelfRowPic(slot, row, scene) {
   const dimmed = hand && rowRefusal(st, row, hand.row);
   Object.assign(g, handState(hand, dimmed, Hd));
   text(title, fx, y + Sh.title.baseline, dimmed ? Hd.dimRole : Sh.title.role, "l");
-  const line = knownLine(row, Sg, Sh.pods.x - fx - 6, measure.known);
+  const line = knownLine(row, Sg, Sh.pods.x - fx - 2, measure.known);
   const role = dimmed ? Hd.dimRole : row.kind === "pair" ? Sh.known.greenRole : Sh.known.role;
   text(line, g.faces.length ? fx : Sh.known.x, y + Sh.known.baseline, role, "l");
   const goal = goalRowOf(st, spec, row, y, row.count === 1 ? Sg.pod1 : fill(Sg.podN, { n: row.count }));
