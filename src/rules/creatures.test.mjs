@@ -15,8 +15,9 @@ import { walk_block_creature } from '../ui/walk-lines.mjs';
 import { press_action } from './press.mjs';
 import { wait_light } from './wait.mjs';
 import {
-  game_new, game_set_pos, game_light_spend, game_set_cell, game_here, game_set_gait,
+  game_new, game_set_pos, game_light_spend, game_set_cell, game_here, game_set_gait, game_set_phase,
 } from '../state/game.mjs';
+import { PHASE_PLACE } from '../data/expedition.mjs';
 import { night_met_add } from '../state/night.mjs';
 import { place_new, place_view, PLACE_VIEW_OK } from '../store/place.mjs';
 import { place_json_bytes } from '../../tools/place-pack.mjs';
@@ -217,6 +218,37 @@ test('a Loika walks round another that stands in her way, and waits when there i
   assert.equal(game_here(g).cr_x[b], 10, 'the one ahead is at the haunt');
   assert.equal(game_here(g).cr_x[a], 9, 'and the one behind has the nearest free tile, beside her');
   assert.equal(game_here(g).cr_y[a], 2);
+});
+
+test('a Loika walks round the partner who stays in her way, in an open meadow', () => {
+  const w = 12;
+  const h = 5;
+  const p = place_hand(w, h);
+  p.tiles.fill(0);
+  p.spawn_y = 2;
+  const lv = level_make(p, Uint8Array.from([0, 1]));
+  lv.cw = {
+    seed: 1, sites: sites_new(), field_n: 0, field_key: new Int16Array(40), field: [], shut: new Uint8Array(w * h),
+    scratch: new Int16Array(w * h), loika_n: 0, loika_id: new Int16Array(12),
+  };
+  lv.cw.sites.count = 1;
+  lv.cw.sites.kind[0] = SITE_REED;
+  lv.cw.sites.x[0] = 10;
+  lv.cw.sites.y[0] = 2;
+  const g = game_new();
+  game_set_cell(g, 40, 40);
+  game_set_pos(g, 0, 0);
+  game_set_phase(g, PHASE_PLACE);
+  g.partner = 0;
+  game_here(g).pt_x = 5;
+  game_here(g).pt_y = 2;
+  const a = game_cr_add(g, cr_spec({ id: 1, x: 1, y: 2, drive: 100 }));
+  for (let i = 0; i < 4; i++) game_cr_haunts(g, a, i, 0);
+  for (let i = 0; i < 14; i++) {
+    creatures_tick(g, lv, 0);
+    assert.ok(game_here(g).cr_x[a] !== 5 || game_here(g).cr_y[a] !== 2, 'never on her tile: tick ' + i);
+  }
+  assert.deepEqual([game_here(g).cr_x[a], game_here(g).cr_y[a]], [10, 2], 'she is at the haunt');
 });
 
 test('a place an old save lists holds exactly its list: none made, none left out, state kept, doings and haunts drawn on the first entry; a hiding Loika does not stop a step', () => {
