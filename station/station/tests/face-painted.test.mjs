@@ -37,13 +37,18 @@ test("a kind with no window and no stand still gets the labelled stand-in, so a 
 });
 
 test("Untuva and Azkon, with no baked small face, still show their own: the face id is made from their painted stand", async () => {
-  const { registerPictures } = await import("../src/pictures.mjs"), { SPECS } = await import("../src/game.mjs"), A = await import("../../ui/assets.mjs");
+  const { registerPictures } = await import("../src/pictures.mjs"), { SPECS } = await import("../src/game.mjs");
+  const A = await import("../../ui/assets.mjs");
   SPECS.library = { faces: lib };
-  for (const k of ["S02", "S07"]) { const id = `mibi-adult-${k}-304x312`, m = load(id); A.placeMaster({ id, w: m.w, h: m.h, file: id + ".png", hash: "t", signed: "test", status: "master" }, { w: m.w, h: m.h, rgba: () => m.rgba }); }
+  for (const k of ["S02", "S07"]) {
+    const id = `mibi-adult-${k}-304x312`, m = load(id);
+    A.placeMaster({ ...m, id, file: id + ".png", hash: "t", signed: "test", status: "master" }, { ...m, rgba: () => m.rgba });
+  }
   registerPictures([], {});
   for (const id of ["mibi-face-S02-between-between-64x64", "mibi-face-S07-between-between-64x64"]) {
     assert.ok(A.hasAsset(id), `${id} is made`);
-    const px = A.asset(id).rgba(), g = rgb(lib.ground); let figure = 0; for (let i = 0; i < 64 * 64; i++) if (px[i * 4] !== g[0] || px[i * 4 + 1] !== g[1]) figure++;
+    const px = A.asset(id).rgba(), g = rgb(lib.ground); let figure = 0;
+    for (let i = 0; i < 64 * 64; i++) if (px[i * 4] !== g[0] || px[i * 4 + 1] !== g[1]) figure++;
     assert.ok(figure > 64 * 64 * 0.4, `${id} is drawn, not flat ground`);
   }
 });

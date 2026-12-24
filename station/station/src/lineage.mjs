@@ -104,18 +104,25 @@ export const targetsOf = (lin) => lin.nodes.filter((n) => n.kind !== "pod").map(
 
 // The host's answers to l3.focus.graph's selectors for the ring on `cur` (library.json l3.focus.selectors), in zoom `zoom` ("far" | "close"), after `last` (the move that brought the ring to cur:
 // { up: <the child the ring came up from> } straight after a ▲, else null). Returns { "node.parent", "node.child", "node.left", "node.right" }, each a node id, a selector with no answer left out (the graph's "none").
-//   node.parent: the first recorded parent that is a target (a founder's pod is not), else the nearest target in the row above; none only on the top row;
-//   node.left / node.right: straight after a ▲, the other parent of the child just left (the parents may sit on different rows); otherwise the previous or next target in reading order (row by row, across blocks);
+//   node.parent: the first recorded parent that is a target (a founder's pod is not), else the nearest target in the row above;
+//     none only on the top row;
+//   node.left / node.right: straight after a ▲, the other parent of the child just left (the parents may sit on different rows);
+//     otherwise the previous or next target in reading order (row by row, across blocks);
 //   node.child: the child just come up from, straight after a ▲; otherwise the first child.
 export function resolveOf(lin, cur, zoom, last = null) {
   const node = new Map(lin.nodes.map((n) => [n.id, n])), n = node.get(cur), out = {}; if (!n || n.kind === "pod") return out;
   const target = (id) => node.get(id) && node.get(id).kind !== "pod";
-  const order = lin.nodes.filter((q) => q.kind !== "pod"), at = order.findIndex((q) => q.id === cur);   // the targets in reading order: row by row, left to right, across blocks
-  const p = n.parents.find(target), above = order.filter((q) => q.row < n.row), nearest = above.length ? above.reduce((a, b) => (b.row > a.row || (b.row === a.row && Math.abs(b.u - n.u) < Math.abs(a.u - n.u)) ? b : a)) : null;
-  if (p || nearest) out["node.parent"] = p ?? nearest.id;   // no recorded parent in a lower row: ▲ goes to the nearest node in the row above, and leaves to the top bar only from the top row
+  const order = lin.nodes.filter((o) => o.kind !== "pod"), at = order.findIndex((o) => o.id === cur);   // reading order, across blocks
+  const above = order.filter((o) => o.row < n.row), gap = (o) => (n.row - o.row) * 1e6 + Math.abs(o.u - n.u);
+  const nearest = above.reduce((best, o) => (!best || gap(o) < gap(best) ? o : best), null);
+  const parent = n.parents.find(target) ?? nearest?.id;
+  if (parent) out["node.parent"] = parent;   // no recorded parent below the top row: ▲ goes to the nearest node above; the top bar only from the top row
   const from = last?.up && node.get(last.up), other = from && from.parents.includes(cur) ? from.parents.find((q) => q !== cur && target(q)) : null;
   if (other) { out["node.left"] = other; out["node.right"] = other; }
-  else { if (at > 0) out["node.left"] = order[at - 1].id; if (at >= 0 && at < order.length - 1) out["node.right"] = order[at + 1].id; }
+  else {
+    if (at > 0) out["node.left"] = order[at - 1].id;
+    if (at >= 0 && at < order.length - 1) out["node.right"] = order[at + 1].id;
+  }
   const child = from && from.parents.includes(cur) ? from.id : n.children.find(target); if (child) out["node.child"] = child;
   return out;
 }
