@@ -10,10 +10,10 @@ function level_soft(lv, i) {
   return (kind === T_WADE || kind === T_SCREE) && lv.line[i] === 0 ? 1 : 0;
 }
 
-// Can a strike be aimed at soft ground i while he stands on tile `his`: only when he is on mud or scree himself, so the middle of a ford
+// Can a strike be aimed at soft ground i while he stands on tile `at`: only when he is on mud or scree himself, so the middle of a ford
 // is no safe spot in a storm (aimed strikes take open ground only: rules/strike.mjs).
-export function soft_aimed(lv, i, his) {
-  return level_soft(lv, i) * level_soft(lv, his);
+export function soft_aimed(lv, i, at) {
+  return level_soft(lv, i) * level_soft(lv, at);
 }
 
 // Does a Tuliko walk with him so that mud and scree let him on? In a place she is at his heel; on the map, or on the way between places,

@@ -193,11 +193,11 @@ export function strike_land_place(game, lv) {
 }
 
 // Can a strike be aimed at tile (x, y): inside the place, not sheltered, not a tile that blocks; mud and scree too while he stands on
-// mud or scree himself (tile `his`).
-function aim_open(lv, x, y, his) {
+// mud or scree himself (tile `at`).
+function aim_open(lv, x, y, at) {
   if (!grid_holds(lv.grid, x, y)) return 0;
   const i = y * lv.grid.width + x;
-  return level_sheltered(lv, i) === 0 && level_walks(lv, i) + soft_aimed(lv, i, his) !== 0 ? 1 : 0;
+  return level_sheltered(lv, i) === 0 && level_walks(lv, i) + soft_aimed(lv, i, at) !== 0 ? 1 : 0;
 }
 
 // The stones within PLACE_STONE_RANGE of him that no warned strike has charged on this expedition, as their places in the list, into `out`;
