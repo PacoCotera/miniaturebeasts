@@ -33,7 +33,7 @@ import { slab_x_now, slab_y_now } from '../state/hold.mjs';
 import { slab_left_at, slab_slide_at } from './slabslide.mjs';
 import { wl_sprite_table, rain_draw, puffs_draw, strike_over } from './weather.mjs';
 import { piece_shown, piece_takeable, pawn_in_front, piece_draw, mark_draw, paw_draw, tuft_draw, peplos_shadow_draw } from './pieces.mjs';
-import { wickle_clump_draw, fringe_draw, FRINGE_PAWN, FRINGE_PARTNER } from './pieces.mjs';
+import { piece_seen, wickle_clump_draw, fringe_draw, FRINGE_PAWN, FRINGE_PARTNER } from './pieces.mjs';
 import { take_draw } from './takemarks.mjs';
 import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
@@ -206,7 +206,7 @@ function extra_feats(sc) {
 function piece_in_sight(sc, feature_i, marks) {
   const k = sc.lv.feat_kind[feature_i];
   if (marks === 1 ? k !== FEAT_MARK : k !== FEAT_STONE && k !== FEAT_CUP) return 0;
-  return piece_shown(sc, feature_i) === 1 && find_seen(sc, sc.lv.feat_x[feature_i] + APRON, sc.lv.feat_y[feature_i] + APRON) === 1 ? 1 : 0;
+  return piece_shown(sc, feature_i) === 1 && piece_seen(sc, feature_i) === 1 ? 1 : 0;
 }
 
 // Stones and cups with nothing to take, or with the pawn in front, stand among the props (the rest over the crowns); then the tufts and
