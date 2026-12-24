@@ -12,7 +12,7 @@ export function dock_new() {
     dock_seen: 0,
     mibi_grow_at: new Uint32Array(MIBI_MAX),           // real seconds, 0 none
     mibi_since: new Uint32Array(MIBI_MAX),             // real seconds, 0 none
-    mibi_since_floor: new Uint8Array(MIBI_MAX),
+    mibi_vigour: new Uint8Array(MIBI_MAX),             // format 54: her vigour in percent and the elder bit (data/dock.mjs), 0 none
     mibi_from: new Uint16Array(MIBI_MAX),
     mibi_released: new Uint8Array(MIBI_MAX),
     refused_count: 0,

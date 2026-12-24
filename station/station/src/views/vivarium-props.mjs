@@ -123,6 +123,10 @@ function elderWords(st, mibi, settings, words) {
 }
 // A mibi of lower vigour at home says so in the card's head, under the state words (the plates stay where they are); one away, carried or tucked is as active as today and says nothing
 const vigourLine = (st, sv, m, Sg) => !!Sg.state.vigourLower && whereOf(st, sv, m) === "room" && restLowOf(m) > 0;
+// The Loika, the Tuikis and the Untuva help when they walk with him, and a lower vigour weakens that help (owner 2026-12-22 12:27);
+// the card says so for them. The other kinds keep the plain line.
+const HELPING_SP = [0, 1, 2];
+const vigourWords = (mibi, Sg) => (HELPING_SP.includes(mibi.sp) && Sg.state.vigourLowerHelp) || Sg.state.vigourLower;
 export function stateWords(st, sv, m, settings, Sg) {
   const key = markOf(st, sv, m, settings, true), T = Sg.state;
   // the turn as the top bar counts it (the rules count from 0)
@@ -214,7 +218,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   } else if (cmb) {
     plates = platesOf(st, sv, cmb, settings, Sg, docked);
     const mk = S.inStore(cmb) ? (S.mibiStage(st, cmb, settings) === "elder" ? "elder" : "tucked") : markOf(st, sv, cmb, settings, true);
-    card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksLine(st, cmb, Sg), likes: likesLine(st, cmb, Sg, m.now ?? Date.now()), mark: markPic(mk), words: stateWords(st, sv, cmb, settings, Sg), ...(vigourLine(st, sv, cmb, Sg) ? { vigour: Sg.state.vigourLower } : {}), picture: pic(cmb, C144, "vivariumCard"), figure: figureOf(st, cmb, C144, settings, "vivariumCard") ?? [0, 0, C144[0], C144[1]],
+    card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksLine(st, cmb, Sg), likes: likesLine(st, cmb, Sg, m.now ?? Date.now()), mark: markPic(mk), words: stateWords(st, sv, cmb, settings, Sg), ...(vigourLine(st, sv, cmb, Sg) ? { vigour: vigourWords(cmb, Sg) } : {}), picture: pic(cmb, C144, "vivariumCard"), figure: figureOf(st, cmb, C144, settings, "vivariumCard") ?? [0, 0, C144[0], C144[1]],
       plates: plates.map((p) => ({ id: p.id, verb: p.verb, price: p.price, held: p.held })), why: "" };
   } else card = { state: "none", name: "", looks: [], mark: "", words: "", picture: "", plates: [], why: "" };
   regions.card = card;

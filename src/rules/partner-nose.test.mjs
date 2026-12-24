@@ -20,7 +20,7 @@ import { SP_LOIKA, SP_UNTUVA } from '../data/species.mjs';
 import { PARTNER_NOSE } from '../data/partner.mjs';
 
 const NOW = 5000;
-const says = { born: 0, grow_at: NOW - 1, since: 0, since_floor: 0, bonded: 0, name: new Uint8Array(16), name_at: 0 };
+const says = { born: 0, grow_at: NOW - 1, since: 0, vigour: 0, bonded: 0, name: new Uint8Array(16), name_at: 0 };
 
 function setup(kind) {
   const game = game_new();
@@ -67,6 +67,17 @@ test('an Untuva at his heel smells a buried pod within 3 tiles, shows it, and wa
   assert.equal(place.pod.x[at] === place.pt_x && place.pod.y[at] === place.pt_y, false, 'never on its tile');
   assert.equal(place.pod.hid[at], 0);
   assert.equal(game.spent, 9, 'only his steps cost a light');
+});
+
+test('at the lowest vigour her nose smells 2 tiles, not 3: the pod 3 tiles off stays hidden until she is 2 off', () => {
+  const [game, lv] = setup(SP_UNTUVA);
+  game.dock.mibi_vigour[0] = 50;
+  const at = bury(game, 5, 2);
+  walk_press(game, lv, DIR_RIGHT);
+  walk_press(game, lv, DIR_RIGHT);   // she is on 2: 3 tiles from the pod, a full-vigour nose has it here
+  assert.equal(game_here(game).pod.hid[at], 1);
+  walk_press(game, lv, DIR_RIGHT);   // she is on 3: 2 tiles
+  assert.equal(game_here(game).pod.hid[at], 0);
 });
 
 test('a pod farther off than the nose, an unburied one and a shown one are not smelled; a Loika has no nose', () => {

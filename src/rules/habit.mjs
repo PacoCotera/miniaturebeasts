@@ -44,7 +44,7 @@ import { sites_rupar_sun_own } from './sites-rupar.mjs';
 import { bank_open } from './dig.mjs';
 import { doings_new, haunts_slot } from './haunts.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
-import { seen_line_lift } from './seen.mjs';
+import { seen_tell_lift } from './seen.mjs';
 import { game_cr_face, game_cr_wet } from '../state/creature-turn.mjs';
 import { game_cr_hab_start, game_cr_hab_step, game_cr_hab_end, game_cr_visitor_clear, game_told_put } from '../state/creature-routine.mjs';
 import { calm_due, calm_lost, calm_beat } from './calm.mjs';
@@ -161,12 +161,12 @@ function habit_at_bed(game, i, rt) {
 }
 
 // His tell seen (the reference's tellSeen): in a place that is not a cave, she not hidden, named (a kind with a page), no more than ten
-// tiles away by the larger of the two distances: the tiles on the line from him to her are lifted.
+// tiles away by the larger of the two distances: the veil lifts on her tile and the tiles round it, and nowhere between.
 function tell_seen(game, lv, i) {
   const pl = game_here(game);
   if (lv.ground === GROUND_CAVE || pl.cr_hide[i] !== 0 || night_has_page(game.night, pl.cr_id[i]) === 0) return 0;
   if (cheb(pl.cr_x[i], pl.cr_y[i], game.x, game.y) > TELL_RANGE) return 0;
-  seen_line_lift(game, game.x, game.y, pl.cr_x[i], pl.cr_y[i]);
+  seen_tell_lift(game, lv, pl.cr_x[i], pl.cr_y[i]);
   return 1;
 }
 

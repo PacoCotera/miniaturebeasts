@@ -29,7 +29,7 @@ import { cr_spec } from '../state/creature-fixture.mjs';
 import { game_partner_put } from '../state/partner.mjs';
 
 const NOW = 5000;   // the wall clock in seconds
-const says = (grow_at) => ({ born: 0, grow_at, since: 0, since_floor: 0, bonded: 0, name: new Uint8Array(16), name_at: 0 });
+const says = (grow_at) => ({ born: 0, grow_at, since: 0, vigour: 0, bonded: 0, name: new Uint8Array(16), name_at: 0 });
 
 // Three mibis at home: a young Loika (id 1, grows after NOW), a grown Untuva (id 2) and a grown Loika (id 3); the first two are carried.
 function dock_of(carried) {

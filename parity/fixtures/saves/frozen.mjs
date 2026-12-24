@@ -20,7 +20,7 @@ export function frozen_read(format) {
   const expected = save_new();
   state_apply(expected, format, false);
   expected.format = SAVE_FORMAT;
-  triple_light(expected);
+  if (format < 54) triple_light(expected);   // a record of format 54 or later already counts the new day
   return { read: codec_read(bytes), expected };
 }
 

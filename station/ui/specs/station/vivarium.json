@@ -1441,6 +1441,7 @@
    "below": "{count} generations below",
    "belowOne": "1 generation below",
    "vigourLower": "Vigour: lower.\nShe rests more.",
+   "vigourLowerHelp": "Vigour: lower.\nShe rests more, and her help is weaker.",
    "tucked": "since turn {n}"
   },
   "why": {

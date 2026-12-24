@@ -141,16 +141,16 @@ test('not due: a cave, her sleep in the day\'s record, 2 tiles from her spot, he
   assert.equal(habit_due(water.g, water.lv, water.i, RT_DUSK2, 0), HAB_NONE, 'her target is for the dusk');
 });
 
-test('the tell starts it: she stands still on the count 0 with a tell of 4; the line between him and her is lifted; the box says the tell and her card at priority 4', () => {
+test('the tell starts it: she stands still on the count 0 with a tell of 4; her tile and the eight round it are lifted; the box says the tell and her card at priority 4', () => {
   const s = scene(1500, RT_DUSK);
   assert.equal(tick(s), 1);
   const p = game_here(s.g);
   assert.deepEqual([p.cr_hab[s.i], p.cr_hab_n[s.i], p.cr_hab_tell[s.i], p.cr_st[s.i]], [HAB_SLEEP, 0, 4, ST_HAB]);
   assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, ALL_MISSING | ((ID + 1) << 3), PRI_TOLD]]);
   assert.deepEqual(Array.from(s.g.ev_kind.subarray(0, s.g.ev_count)), [EV_TELL], 'the tell sounds once, with her line');
-  const row = lifted(s.g)[5];
-  assert.equal(row, 5, 'x 5 to 9 of the row of both');
-  assert.equal(lifted(s.g).reduce((a, b) => a + b, 0), 5);
+  assert.deepEqual(lifted(s.g).slice(3, 8), [0, 3, 3, 3, 0], 'x 4 to 6 of rows 4 to 6: nothing between him and her');
+  assert.equal(game_here(s.g).seen[5], 0x70);
+  assert.equal(lifted(s.g).reduce((a, b) => a + b, 0), 9);
 });
 
 test('a Loika he has not met is not told by the veil: her tell is said at priority 2 when she is in sight, and nothing is lifted', () => {
@@ -169,11 +169,11 @@ test('an old told mark does not make a later habit\'s line hers when that habit 
   assert.equal(s.g.told.has(ID), false);
 });
 
-test('ten tiles off, past the view\'s window: named and within ten, the line is lifted and the tell is said at priority 4; eleven off: nothing lifted, nothing said', () => {
+test('ten tiles off, past the view\'s window: named and within ten, her round is lifted and the tell is said at priority 4; eleven off: nothing lifted, nothing said', () => {
   const s = scene(1500, RT_DUSK, 15);
   assert.equal(tick(s), 1);
   assert.deepEqual(notes(s.g), [[MSG_HAB_TELL, ALL_MISSING | ((ID + 1) << 3), PRI_TOLD]]);
-  assert.equal(lifted(s.g).reduce((a, b) => a + b, 0), 11);
+  assert.equal(lifted(s.g).reduce((a, b) => a + b, 0), 9);
   const far = scene(1500, RT_DUSK, 16);
   assert.equal(tick(far), 1, 'the habit starts all the same');
   assert.equal(lifted(far.g).reduce((a, b) => a + b, 0), 0);

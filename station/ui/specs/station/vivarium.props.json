@@ -307,7 +307,7 @@
     },
     "vigour": {
      "type": "string",
-     "description": "S5: the lower-vigour line (strings.state.vigourLower), two short lines joined by a newline, in the card head under the look words; absent otherwise"
+     "description": "S5: the lower-vigour line (strings.state.vigourLower; vigourLowerHelp for the kinds whose partner help it weakens), two short lines joined by a newline, in the card head under the look words; absent otherwise"
     },
     "picture": {
      "type": "string"

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { save_new } from '../store/save/record.mjs';
 import { codec_write, codec_read } from '../store/save/codec.mjs';
 import { SAVE_OK, SAVE_FORMAT } from '../data/save-limits.mjs';
-import { NAME_MAX, REFUSE_FULL } from '../data/dock.mjs';
+import { NAME_MAX, REFUSE_FULL, MIBI_ELDER_BIT } from '../data/dock.mjs';
 import { set_build, SET_OK } from '../store/set.mjs';
 import { set_files } from '../../parity/set-files.mjs';
 import { game_new } from './game.mjs';
@@ -39,9 +39,10 @@ function docked_game() {
   d.dock_seen = 3;
   d.carry_seen = 9;
   dock_mibi_add(d, 12, 0, 5);
-  dock_mibi_set(d, 0, { born: 2, grow_at: 7200, since: 6000, since_floor: 1, bonded: 1, name: name_bytes('Pípa'), name_at: 0 });
+  dock_mibi_set(d, 0, { born: 2, grow_at: 7200, since: 6000, vigour: 55 | MIBI_ELDER_BIT, bonded: 1,
+    name: name_bytes('Pípa'), name_at: 0 });
   dock_mibi_add(d, 14, 0, 6);
-  dock_mibi_set(d, 1, { born: 3, grow_at: 0, since: 6100, since_floor: 0, bonded: 0, name: name_bytes('Roo'), name_at: 0 });
+  dock_mibi_set(d, 1, { born: 3, grow_at: 0, since: 6100, vigour: 0, bonded: 0, name: name_bytes('Roo'), name_at: 0 });
   d.mibi_released[1] = 1;
   dock_carry_add(d, 12);
   dock_set_lead(d, 12);
@@ -65,6 +66,7 @@ test('the dock\'s part of a game is written, put through the bytes and read back
   assert.equal(resume_open(back.record, g2, w), SAVE_OK);
   assert.deepEqual(plain(g2.dock), plain(g.dock));
   assert.equal(back.record.mibi_name[0], 'Pípa');
+  assert.deepEqual([g2.dock.mibi_vigour[0], g2.dock.mibi_vigour[1]], [55 | MIBI_ELDER_BIT, 0], 'vigour and elder bit kept');
 });
 
 test('a record of format 3 is read as format 4: nothing docked, nothing waiting, and what format 3 kept is kept', () => {
@@ -78,7 +80,7 @@ test('a record of format 3 is read as format 4: nothing docked, nothing waiting,
   rec.carried_count = 1;
   rec.carried_id[0] = 7;
   const doc = JSON.parse(codec_write(rec));
-  for (const k of Object.keys(doc)) if (/^(dock_|refused_|trip_|mibi_(grow_at|since|since_floor|from|released))/.test(k)) delete doc[k];
+  for (const k of Object.keys(doc)) if (/^(dock_|refused_|trip_|mibi_(grow_at|since|vigour|from|released))/.test(k)) delete doc[k];
   doc.format = 3;
   const back = codec_read(JSON.stringify(doc));
   assert.equal(back.err, SAVE_OK);

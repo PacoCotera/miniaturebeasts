@@ -20,6 +20,7 @@ import { bay_new, bay_copy } from './bay.mjs';
 const NAME_ROW = NAME_MAX + 1;
 
 // ---------------------------------------------------------------- the dock's part of the game record
+// mibi_vigour (writer: dock_mibi_add, dock_mibi_set): her vigour and elder bit as the Station handed them over (MIBI_ELDER_BIT).
 export function dock_new() {
   return {
     // writer: dock_set_seated. 1 while the Companion sits in the Station's cradle (the Station's own flag, as it was last read or pressed).
@@ -57,7 +58,7 @@ export function dock_new() {
     mibi_born: new Int32Array(MIBI_MAX),              // writer: dock_mibi_add, dock_mibi_set. The world turn it was born in.
     mibi_grow_at: new Uint32Array(MIBI_MAX),          // writer: dock_mibi_add, dock_mibi_set. The real time (seconds) it is grown, 0 none.
     mibi_since: new Uint32Array(MIBI_MAX),            // writer: dock_mibi_add, dock_mibi_set. Seconds as the player's, 0 none.
-    mibi_since_floor: new Uint8Array(MIBI_MAX),       // writer: dock_mibi_add, dock_mibi_set
+    mibi_vigour: new Uint8Array(MIBI_MAX),
     mibi_from: new Uint16Array(MIBI_MAX),             // writer: dock_mibi_add. The number of the pod it came from.
     mibi_bonded: new Uint8Array(MIBI_MAX),            // writer: dock_mibi_add, dock_mibi_set. Never goes back.
     mibi_released: new Uint8Array(MIBI_MAX),          // writer: dock_mibi_add, dock_mibi_release
@@ -179,7 +180,7 @@ export function dock_mibi_add(dock, id, sp, from) {
   dock.mibi_born[at] = 0;
   dock.mibi_grow_at[at] = 0;
   dock.mibi_since[at] = 0;
-  dock.mibi_since_floor[at] = 0;
+  dock.mibi_vigour[at] = 0;
   dock.mibi_bonded[at] = 0;
   dock.mibi_released[at] = 0;
   dock.mibi_name.fill(0, at * NAME_ROW, at * NAME_ROW + NAME_ROW);
@@ -188,13 +189,14 @@ export function dock_mibi_add(dock, id, sp, from) {
 }
 
 // What the Station says of a mibi at each dock: its name, its birth, its growing time, since when it is the player's, and a bond (a bond is
-// for good: it is only ever set). `says` is { born, grow_at, since, since_floor, bonded, name, name_at }: `name` is a list of name rows
+// for good: it is only ever set). `says` is { born, grow_at, since, vigour, bonded, name, name_at }: `name` is
+// a list of name rows
 // and `name_at` the row it takes.
 export function dock_mibi_set(dock, at, says) {
   dock.mibi_born[at] = says.born;
   if (says.grow_at > 0) dock.mibi_grow_at[at] = says.grow_at;
   dock.mibi_since[at] = says.since;
-  dock.mibi_since_floor[at] = says.since_floor;
+  dock.mibi_vigour[at] = says.vigour;
   if (says.bonded) dock.mibi_bonded[at] = 1;
   const row = at * NAME_ROW;
   for (let k = 0; k < NAME_MAX; k++) dock.mibi_name[row + k] = says.name[says.name_at * NAME_ROW + k];
@@ -406,7 +408,7 @@ export function dock_in_new() {
     mibi_born: new Int32Array(MIBI_MAX),
     mibi_grow_at: new Uint32Array(MIBI_MAX),
     mibi_since: new Uint32Array(MIBI_MAX),
-    mibi_since_floor: new Uint8Array(MIBI_MAX),
+    mibi_vigour: new Uint8Array(MIBI_MAX),
     mibi_released: new Uint8Array(MIBI_MAX),
     mibi_bonded: new Uint8Array(MIBI_MAX),
     mibi_from: new Uint16Array(MIBI_MAX),
