@@ -2,13 +2,13 @@
 // more tile pairs that both walk) and where a step across it lands (the same row or column continued). Pure reads of two level records,
 // the reference's logic/tile-sides.mjs sideOf and landingOf in whole numbers. The same answer from either place.
 import {
-  DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, DIR_DX, DIR_DY, T_WATER, T_ROCK, T_TRUNK, T_DEEP, PRESS_STONE, PRESS_TREE, WHY_OPEN, WHY_EDGE,
+  DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, DIR_DX, DIR_DY, T_WATER, T_ROCK, T_TRUNK, T_DEEP, T_WADE, T_SCREE, PRESS_STONE, PRESS_TREE, WHY_OPEN, WHY_EDGE,
   WHY_RIM, WHY_BLOCKED,
 } from '../data/walk.mjs';
 import { grid_holds } from './grid.mjs';
 import { level_walks, level_kind, level_feat_at, level_rim } from './level.mjs';
-import { soft_lets } from './soft.mjs';
-import { MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP } from '../data/codes.mjs';
+import { soft_lets, level_soft } from './soft.mjs';
+import { MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP } from '../data/codes.mjs';
 
 // Does the tile walk, or let him on as soft ground (state/soft.mjs)? `ask` null: the level alone. `across` 1: the place a step lands in.
 function tile_goes(ask, across, lv, i) {
@@ -90,11 +90,12 @@ export function edge_landing(la, lb, dir, at, ask = null) {
 }
 
 // The words for a step across the side that the grids refuse (the reference's crossBlockWords): the tile across, when it is one
-// a word names, else the cliff's.
+// a word names (mud and scree: a Tuliko could take him over), else the cliff's.
 export function edge_refusal_message(lb, dir, x, y) {
   const i = across_y(lb, dir, y) * lb.grid.width + across_x(lb, dir, x);
-  if (level_walks(lb, i) || lb.grid.steep[i]) return MSG_CROSS_STEEP;
   const kind = level_kind(lb, i);
+  if (level_soft(lb, i) === 1) return kind === T_WADE ? MSG_BLOCK_WADE : MSG_BLOCK_SCREE;   // a Tuliko could take him over
+  if (level_walks(lb, i) || lb.grid.steep[i]) return MSG_CROSS_STEEP;
   const press = lb.grid.press[i];
   if (kind === T_WATER || kind === T_DEEP) return MSG_BLOCK_WATER;
   if (kind === T_TRUNK || (kind === T_ROCK && press === PRESS_TREE)) return MSG_BLOCK_TREE;

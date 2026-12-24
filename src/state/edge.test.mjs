@@ -12,8 +12,8 @@ import { PACK_OK } from '../store/pack.mjs';
 import { level_make } from '../store/level.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_walks } from '../state/level.mjs';
-import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_WATER, T_ROCK, T_TRUNK, T_DEEP, PRESS_STONE, PRESS_TREE } from '../data/walk.mjs';
-import { MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP } from '../data/codes.mjs';
+import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, T_WATER, T_ROCK, T_TRUNK, T_DEEP, T_WADE, T_SCREE, PRESS_STONE, PRESS_TREE } from '../data/walk.mjs';
+import { MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP } from '../data/codes.mjs';
 
 const here = (rel) => new URL(rel, import.meta.url).pathname;
 const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));
@@ -22,7 +22,7 @@ assert.equal(TILES.err, PACK_OK);
 const WALK = { blocked: TILES.set.blocked };
 
 // A place of w x h from rows of digits: each digit is a tile kind (0 meadow walks; 5 water, 7 rock, 8 trunk, 13 deep: use letters w, r, t, d); '.' is meadow.
-const KIND = { '.': 0, w: T_WATER, r: T_ROCK, t: T_TRUNK, d: T_DEEP };
+const KIND = { '.': 0, w: T_WATER, r: T_ROCK, t: T_TRUNK, d: T_DEEP, m: T_WADE, s: T_SCREE };
 function place_of(rows) {
   const h = rows.length;
   const w = rows[0].length;
@@ -151,6 +151,13 @@ test('refusal words: ground that walks (the refusal came from a rim or the near 
   assert.equal(edge_refusal_message(b, DIR_RIGHT, 0, 0), MSG_CROSS_STEEP, 'a walking tile across');
   b.grid.steep[5] = 1;
   assert.equal(edge_refusal_message(b, DIR_RIGHT, 0, 1), MSG_CROSS_STEEP, 'steep wins over water');
+});
+
+test('refusal words: scree and mud across say a Tuliko could take him over', () => {
+  const b = level(['s....', 'm....', 's....']);
+  assert.equal(edge_refusal_message(b, DIR_RIGHT, 0, 0), MSG_BLOCK_SCREE);
+  assert.equal(edge_refusal_message(b, DIR_RIGHT, 0, 1), MSG_BLOCK_WADE);
+  assert.equal(edge_refusal_message(b, DIR_RIGHT, 0, 2), MSG_BLOCK_SCREE);
 });
 
 test('refusal words: the tile across is the one the direction names (the far edge of b), not the one he left', () => {

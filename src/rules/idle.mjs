@@ -12,6 +12,7 @@ import {
   MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
 } from '../data/codes.mjs';
 import { MAP_W } from '../data/expedition.mjs';
+import { expedition_edge_why } from './expedition.mjs';
 import { FRUIT_PLACE_MAX, GROUND_ROCK } from '../data/hold.mjs';
 import { DUG_HOLE } from '../data/dug.mjs';
 import { DIR_DX, DIR_DY, T_DEEP, T_WADE, T_SCREE, T_BANK, T_TRUNK } from '../data/walk.mjs';
@@ -137,9 +138,12 @@ function front_plain(game, lv, x, y) {
 
 // The reference's occupant 'tile' for ground that needs a partner: mud and scree a Tuliko, an earth bank a digger. Where she is at his
 // heel, or he has stepped on the tile already, the button is "Go across" (walk_goes: nothing else shuts the step); else it says what lacks.
-function soft_check(game, lv, fx, fy) {
+function soft_check(game, world, lv, fx, fy) {
   const grid = lv.grid;
-  if (!grid_holds(grid, fx, fy)) return CHECK_NONE;
+  if (!grid_holds(grid, fx, fy)) {   // past the place's edge: mud or scree across says what lacks, as it does inside the place
+    const why = world === null ? 0 : expedition_edge_why(game, world);
+    return why === MSG_BLOCK_WADE || why === MSG_BLOCK_SCREE ? CHECK_NEEDS_TULIKO : CHECK_NONE;
+  }
   const kind = level_kind(lv, fy * grid.width + fx);
   if (kind !== T_WADE && kind !== T_SCREE) return kind === T_BANK ? CHECK_NEEDS_DIGGER : CHECK_NONE;
   return walk_goes(game, lv, game.x, game.y, game.facing) === 1 ? CHECK_GO_ACROSS : CHECK_NEEDS_TULIKO;
@@ -190,7 +194,7 @@ function creature_faced(game, fx, fy) {
 // with no words of its own): a CHECK_ code, CHECK_NONE where the reference's word is another step's. With fruit in the hand it is the
 // fruit's ("Put down the fruit"), which is not built.
 export function idle_check(game, world, lv, fx, fy) {
-  const soft = soft_check(game, lv, fx, fy);
+  const soft = soft_check(game, world, lv, fx, fy);
   if (soft !== CHECK_NONE) return soft;   // mud, scree and a bank say what they need whatever is in the hand
   if (game.carry) return fruit_check(game, lv, fx, fy);
   if (hole_left(game, game.x, game.y) === 1 || hole_left(game, fx, fy) === 1) {
@@ -246,7 +250,7 @@ export function idle_confirm(game, lv, action, places = null) {
   if (action === CHECK_STILL) idle_still(game, lv, places);
   else if (is_face_action(action)) idle_face(game);
   else if (action === CHECK_GO_ACROSS) walk_press(game, lv, game.facing);   // the same one step as the arrow
-  else if (action === CHECK_NEEDS_TULIKO || action === CHECK_NEEDS_DIGGER) idle_soft_say(game, lv);
+  else if (action === CHECK_NEEDS_TULIKO || action === CHECK_NEEDS_DIGGER) idle_soft_say(game, lv, places);
   else if (action === CHECK_PRESS_DIM) idle_press_bump(game);
   else if (action === CHECK_HOLE_TURF || action === CHECK_HOLE_ROCK) game_press_start(game);   // the label's words; nothing is spent
   else return 0;
@@ -260,8 +264,15 @@ function idle_press_bump(game) {
 }
 
 // The check button on mud, scree or a bank says why the step is refused (the reference's softBump); no light is spent.
-function idle_soft_say(game, lv) {
-  const kind = level_kind(lv, (game.y + DIR_DY[game.facing]) * lv.grid.width + game.x + DIR_DX[game.facing]);
+function idle_soft_say(game, lv, places) {
+  const fx = game.x + DIR_DX[game.facing];
+  const fy = game.y + DIR_DY[game.facing];
+  if (!grid_holds(lv.grid, fx, fy)) {   // across the place's edge: the words the step is refused with
+    game_press_start(game);
+    game_set_msg(game, expedition_edge_why(game, places), 0, 0);
+    return;
+  }
+  const kind = level_kind(lv, fy * lv.grid.width + fx);
   game_press_start(game);
   game_set_msg(game, kind === T_WADE ? MSG_BLOCK_WADE : kind === T_SCREE ? MSG_BLOCK_SCREE : MSG_BLOCK_BANK, 0, 0);
 }

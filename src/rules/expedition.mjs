@@ -247,6 +247,15 @@ export function expedition_edge_crosses(game, world) {
   return verdict.why === 0 ? 1 : 0;
 }
 
+// The words the step across the edge he faces is refused with (0 where it crosses or is no edge): the check button reads them to say
+// "Needs a Tuliko" where mud or scree lies across.
+export function expedition_edge_why(game, world) {
+  if (game.phase !== PHASE_PLACE) return 0;
+  if (walk_check(world.lv[game.slot], game.x, game.y, game.facing) !== WHY_EDGE) return 0;
+  cross_verdict(game, world, game.facing);
+  return verdict.why;
+}
+
 // A step off the edge: the press of a direction that walk_check calls the place's edge. It crosses into the next place, or
 // says why not. A step into the land in hand beyond the map's edge only asks for it (game.cross): main changes the land
 // and the step is finished by expedition_cross_finish.
