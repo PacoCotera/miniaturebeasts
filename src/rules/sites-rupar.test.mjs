@@ -584,7 +584,7 @@ test('her page says three places in the editor\'s words, true where she has no b
   const rows = HER_PLACES_OF_KIND.get(TULIKO);
   assert.equal(rows.length, 6);
   assert.deepEqual(rows.map((r) => WORD_HER_HAUNT[r]),
-    ['where the leaves are', 'out in the open', 'where the leaves are', 'out in the open', 'asleep in the wood', 'asleep in the wood']);
+    ['out in the wood', 'out in the open', 'out in the wood', 'out in the open', 'asleep in the wood', 'asleep in the wood']);
   assert.deepEqual([rows[0], rows[1], rows[4]], [HAUNT_LEAVES, HAUNT_OPEN, HAUNT_TRUNK]);
 });
 

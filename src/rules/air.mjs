@@ -1,7 +1,9 @@
 // A Tuliko's airing of her scales (data/habit.mjs HAB_AIR, her habit row ROW_AIR): wet from the rain, she waits under cover; when the rain
-// has stopped or lulls over her column she steps out to the nearest open tile (the tell), lifts her scales one row after another until
-// every one is up, holds them, and lets them settle (four beats), and she is dry. It replaces the one-action shake the kinds that air
-// took (rules/shelter.mjs). Due each time she is wet and named, with no other scene of the place playing; it pays no Data of its own.
+// has stopped or lulls over her column, by day and before his eyes, she steps out to the nearest open tile (the tell), lifts her scales
+// one row after another until every one is up, holds them, and lets them settle (four beats), and she is dry, and so is every other wet
+// Tuliko of the place (one airing for one end of the rain; a lost one dries nobody). At dusk or night none begins: a wet one out of the
+// rain is dry at once. It replaces the one-action shake the kinds that air took (rules/shelter.mjs). Due each time she is wet and named,
+// with no other scene of the place playing; it pays no Data of its own.
 // Rain coming back over her column loses the airing: she is out in it, wet, and runs for cover again.
 // THE BOND (hers alone): he stays within GAZE_NEAR tiles in clear sight, does not walk from the tell to the last beat, and she is not
 // stirred; then she is one of the day's bonded and closes into her pod that night (rules/night.mjs). A step, a lost sight, a stir or a far
@@ -14,15 +16,17 @@ import { night_scene_named, night_scene_mark, night_scene_bond } from './night.m
 import { weather_rain } from '../state/weather.mjs';
 import { game_cr_wet } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
-import { sight_reaches } from './sight.mjs';
+import { sight_reaches, sight_before_eyes, sight_by_day } from './sight.mjs';
 import { shelter_step_out } from './shelter.mjs';
 import { habit_start, habit_play, habit_free, habit_ease, habit_lose, habit_may_start } from './habit.mjs';
+import { SP_TULIKO } from '../data/species.mjs';
 
-// Is her airing due: she is wet (she was out in the rain) and named, it does not rain over her column (the rain has stopped, or lulls),
-// she may start a habit, and no other scene of the place plays.
+// Is her airing due: by day, she is wet (she was out in the rain) and named, it does not rain over her column (the rain has stopped, or
+// lulls), she is before his eyes (in clear sight and in the picture), she may start a habit, and no other scene of the place plays.
 function air_due(game, i, world) {
   const place = game_here(game);
-  if (world.raining === 1 || place.cr_wet[i] === 0 || night_scene_named(game, place.cr_id[i]) === 0) return 0;
+  if (world.raining === 1 || place.cr_wet[i] === 0 || night_scene_named(game, place.cr_id[i]) === 0 || sight_by_day(game) === 0) return 0;
+  if (sight_before_eyes(game, i) === 0) return 0;
   return habit_may_start(game, i) === 1 && habit_free(game, i) === 1 ? 1 : 0;
 }
 
@@ -34,7 +38,7 @@ function air_watch(game, i, world) {
   night_scene_mark(game, place.cr_id[i], AIR_BROKEN_BIT, 1);
 }
 
-// The airing starts when it is due: her tell, which says she steps out. Returns 1 when it began.
+// The airing starts when it is due: her tell, which says the rain has stopped and she is wet. Returns 1 when it began.
 function air_begin(game, level, i, world) {
   const id = game_here(game).cr_id[i];
   if (air_due(game, i, world) === 0) return 0;
@@ -44,12 +48,18 @@ function air_begin(game, level, i, world) {
   return 1;
 }
 
-// The end of an action of the airing: her pod is his when it showed her last line to a watch nothing broke, and that line dries her (so
-// does the habit ending some other way, as a stir).
-function air_end(game, i, has, shown) {
-  const id = game_here(game).cr_id[i];
-  if (shown) night_scene_bond(game, id, AIR_BROKEN_BIT);
-  if (has === 0 || shown) game_cr_wet(game, i, 0);
+// One airing is the place's one end of the rain: every wet Tuliko of the place is dry with the last beat, with no scene of her own.
+function air_none_wet(game) {
+  const place = game_here(game);
+  for (let j = 0; j < place.cr_n; j++) if (place.cr_sp[j] === SP_TULIKO && place.cr_wet[j] !== 0) game_cr_wet(game, j, 0);
+}
+
+// The end of an action of the airing: her pod is his when it showed her last line to a watch nothing broke, and that line dries her and
+// every other wet Tuliko of the place. A lost airing dries nobody.
+function air_end(game, i, shown) {
+  if (!shown) return;
+  night_scene_bond(game, game_here(game).cr_id[i], AIR_BROKEN_BIT);
+  air_none_wet(game);
 }
 
 // One action of an airing that plays: she steps out to open ground while the tell lasts (its count held), then the beats play.
@@ -59,7 +69,7 @@ function air_play(game, level, i, world) {
   if (next_beat() < BEATS) air_watch(game, i, world);   // once he has seen it all, a press may be anything
   if (next_beat() <= 0 && shelter_step_out(game, level, i) === 1) return 1;
   const has = habit_play(game, level, i);
-  air_end(game, i, has, has === 1 && next_beat() >= BEATS);   // the press that shows her last line
+  air_end(game, i, has === 1 && next_beat() >= BEATS);   // the press that shows her last line
   return has;
 }
 

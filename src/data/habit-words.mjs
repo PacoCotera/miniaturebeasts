@@ -8,7 +8,7 @@ export const WORD_TELL = [
   '', 'she walks a small circle', 'she stops · ears up, her head turns', 'her nose lifts · the rain is thinning',
   'she sniffs the air · time for fruit', '', 'she lifts her tail · the tip warms to gold', 'she flutters down to a leaf',
   'she turns her side to the sun', 'she lands · her plume tips', 'her plume goes still · she looks up',
-  'she noses at a gap between two stones', 'the rain has stopped · she steps out',
+  'she noses at a gap between two stones', 'she is wet',
 ];
 export const WORD_BEAT = [
   [],
@@ -31,7 +31,13 @@ export const WORD_TELL_NAMED = [
   '', ' walks a small circle', ' stops · ears up, her head turns', '\'s nose lifts · the rain is thinning',
   ' sniffs the air · time for fruit', '', ' lifts her tail · the tip warms to gold', ' flutters down to a leaf',
   ' turns her side to the sun', ' lands · her plume tips', '\'s plume goes still · she looks up', ' noses at a gap between two stones',
-  ' steps out · the rain has stopped',
+  ' is wet',
+];
+
+// The words that open a tell's line before her name by habit row ('' for most;
+// editorial's: "the rain has stopped · <Name> is wet").
+export const WORD_TELL_LEAD = [
+  '', '', '', '', '', '', '', '', '', '', '', '', 'the rain has stopped · ',
 ];
 
 // The once-only words that end the tell's line and tell him what to do, joined by the card's ' · '.

@@ -13,7 +13,7 @@ import { LULL_FROM } from '../data/weather.mjs';
 import { SP_TULIKO, SP_MOMENT, SP_WET, WET_AIRS } from '../data/species.mjs';
 import { game_set_pos, game_notes_reset } from '../state/game.mjs';
 import { weather_band_set } from '../state/weather.mjs';
-import { WORD_TELL, WORD_BEAT } from '../data/habit-words.mjs';
+import { WORD_TELL, WORD_TELL_LEAD, WORD_BEAT } from '../data/habit-words.mjs';
 import { game_here } from '../state/game.mjs';
 
 const ID = 40;
@@ -78,7 +78,7 @@ test('when the rain has stopped she steps out of the cover, tells, plays four be
 });
 
 test('the editor\'s tell and beats are the row\'s', () => {
-  assert.equal(WORD_TELL[ROW_AIR], 'the rain has stopped · she steps out');
+  assert.equal(WORD_TELL_LEAD[ROW_AIR] + WORD_TELL[ROW_AIR], 'the rain has stopped · she is wet');
   assert.deepEqual(WORD_BEAT[ROW_AIR], ['her scales lift, one row', 'then the next', 'she stands, every scale up', 'they settle, dry']);
 });
 
@@ -170,4 +170,63 @@ test('that night the bonded Tuliko closes into her pod where she stands, and one
   through(broken);
   night_fall(broken.g, broken.lv, 0);
   assert.equal(broken.pl.pod.count, 0, 'a watch broken: none');
+});
+
+// ---------- tuliko-air-2: one airing for one end of the rain in a place, before his eyes, by day ----------
+function with_herd(s) {   // a second named wet Tuliko of the place, by the cover
+  const id = 41;
+  s.g.night.named[id] = 1;
+  s.g.night.name_no[id] = (SP_TULIKO << 8) | 2;
+  const j = wild(s, { id, sp: SP_TULIKO, x: COVER_X, y: ROW + 3 });
+  s.g.roster.count = 2;
+  s.g.roster.id[1] = id;
+  s.pl.cr_wet[j] = 1;
+  return j;
+}
+
+test('one airing dries every wet Tuliko of the place; a lost airing dries nobody', () => {
+  const s = aired(2);
+  const j = with_herd(s);
+  begin(s);
+  const lost = s.pl.cr_hab.findIndex((h) => h !== HAB_NONE);
+  assert.notEqual(lost, -1);
+  tick(s, s.pl.cr_hab_tell[lost] + 1);
+  tick(s, 1, step_of(1, GAIT_WALK));   // his step reaches her: lost
+  assert.equal(s.pl.cr_wet[s.i], 1, 'lost: not dry');
+  assert.equal(s.pl.cr_wet[j], 1, 'lost: the other is not dry either');
+  const t = aired(2);
+  const k = with_herd(t);
+  begin(t);
+  through(t);
+  assert.equal(t.pl.cr_wet[t.i], 0);
+  assert.equal(t.pl.cr_wet[k], 0, 'played to its last beat: the other is dry with no scene');
+  assert.equal(t.pl.cr_hab[k], HAB_NONE);
+  tick(t, 30);
+  assert.equal(t.pl.cr_hab[k], HAB_NONE, 'and no second airing');
+});
+
+test('it begins only before his eyes: out of the picture she stays wet until he walks in and meets her wet', () => {
+  const off = aired(2);
+  game_set_pos(off.g, 0, ROW);   // 18 tiles off: past the picture
+  tick(off, 20);
+  assert.equal(off.pl.cr_hab[off.i], HAB_NONE);
+  assert.equal(off.pl.cr_wet[off.i], 1, 'still wet');
+  game_set_pos(off.g, COVER_X - 3, ROW);
+  assert.equal(begin(off), HAB_AIR, 'he walks in and meets her wet');
+});
+
+test('by day only: at night a wet Tuliko out of the rain is dry at once; one that plays when night falls plays on', () => {
+  const night = aired(2);
+  night.g.spent = 1e6;   // far past dusk: night
+  tick(night, 3);
+  assert.equal(night.pl.cr_hab[night.i], HAB_NONE, 'no airing at night');
+  assert.equal(night.pl.cr_wet[night.i], 0, 'dry at once');
+  const falls = aired(2);
+  begin(falls);
+  falls.g.spent = 1e6;
+  tick(falls, 2);
+  assert.equal(falls.pl.cr_hab[falls.i], HAB_AIR, 'it plays on');
+  assert.equal(falls.pl.cr_wet[falls.i], 1);
+  through(falls);
+  assert.equal(falls.pl.cr_wet[falls.i], 0);
 });
