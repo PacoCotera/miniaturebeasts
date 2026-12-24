@@ -65,9 +65,9 @@ test('at camp by day the hold and the idle button read "until <part>"; at night,
   game_set_out(s.game, s.game.cell, 0);
   assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP_TO);
   assert.equal(check_label(s.game, s.lv, { ...s.front, kind: FRONT_NONE }, CHECK_STILL), CHECK_KEEP_TO);   // the nearest known one at camp
-  game_light_spend(s.game, 520);
+  game_light_spend(s.game, 1560);
   assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP_TO);   // dusk: until night
-  game_light_spend(s.game, 40);
+  game_light_spend(s.game, 120);
   assert.equal(check_label(s.game, s.lv, s.front, CHECK_NONE), CHECK_KEEP);
   const lone = scene(1, 0);
   game_set_phase(lone.game, PHASE_PLACE);
@@ -78,7 +78,7 @@ test('at camp by day the hold and the idle button read "until <part>"; at night,
   rest_idle_set(lone.game.rest, 0);
   assert.equal(check_label(lone.game, lone.lv, idle, CHECK_STILL), CHECK_STILL);   // the reference's one wait, as the parity players set it
   rest_idle_set(lone.game.rest, 1);
-  game_light_spend(lone.game, 560);
+  game_light_spend(lone.game, 1680);
   assert.equal(check_label(lone.game, lone.lv, idle, CHECK_STILL), CHECK_STILL);   // night: one wait
   game_set_out(lone.game, lone.game.cell + 1, 0);
   assert.equal(check_label(lone.game, lone.lv, idle, CHECK_STILL), CHECK_STILL);   // away from camp: one wait
@@ -153,7 +153,7 @@ function dusk() {
   const s = scene(1, 1);
   game_set_phase(s.game, PHASE_PLACE);
   game_set_out(s.game, s.game.cell, 0);
-  game_light_spend(s.game, 500);
+  game_light_spend(s.game, 1500);
   game_cr_add(s.game, cr_spec({ id: 9, x: 9, y: 5, wary: 50, drive: 60 }));
   night_met_add(s.game.night, 9, 2);
   for (let i = 0; i < 2; i++) {

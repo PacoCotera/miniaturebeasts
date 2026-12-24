@@ -12,10 +12,10 @@ import {
   MSG_NIGHT_FED_MORE, MSG_DUSK_KINDS, MSG_NIGHT_KINDS, MSG_WOKE_SET, MSG_TOOK_HER, MSG_NIGHT_CASSETTE,
 } from '../data/codes.mjs';
 import {
-  NOTE_PRI_DAY, PART_NIGHT, PART_MORNING, DAY_LIGHT, PART_LEN, PART_DAWN, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N,
+  NOTE_PRI_DAY, PART_NIGHT, PART_MORNING, DAY_LIGHT, BED_LIGHT, PART_LEN, PART_DAWN, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N,
 } from '../data/day.mjs';
 import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
-import { SLOT_N, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT, BED_LIGHT } from '../data/creatures.mjs';
+import { SLOT_N, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT } from '../data/creatures.mjs';
 import { PLACE_RECS, MAP_W } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';

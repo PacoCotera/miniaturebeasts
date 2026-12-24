@@ -89,7 +89,7 @@ function press_new() {
 // note_*: the notes of this press (those that waited, then the day's); held_*: the ones that wait.
 function day_new() {
   return {
-    spent: 0,                     // writer: game_light_spend, game_day_turn. The light spent since dawn, 0 to 599.
+    spent: 0,                     // writer: game_light_spend, game_day_turn. The light spent since dawn, 0 to DAY_LIGHT - 1.
     days: 0,                      // writer: game_day_turn. The nights that have passed.
     note_kind: new Uint8Array(NOTE_MAX),    // writer: game_note_add, game_notes_reset
     note_a: new Int32Array(NOTE_MAX),

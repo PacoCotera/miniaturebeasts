@@ -14,7 +14,7 @@ import { ITEM_WHISKER } from '../src/data/hold.mjs';
 import { json, start_game, start_world } from './start.mjs';
 
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
-const PIN = PART_FROM[1] + 1;   // the recorder puts the day back to the start of the morning before each press
+const pin = () => PART_FROM[1] + 1;   // the recorder puts the day back to the start of the morning before each press
 let failed = 0;
 for (const path of process.argv.slice(2)) {
   const doc = json(path);
@@ -27,10 +27,10 @@ for (const path of process.argv.slice(2)) {
   expedition_start(g, w);
   bay_fill(g, doc.options.bay || 0);
   game_set_cursor(g, doc.start);
-  g.spent = PIN;
+  g.spent = pin();
   expedition_press(g, w, keys_action(KEY_CONFIRM));
   doc.steps.forEach((s, i) => {
-    g.spent = PIN;
+    g.spent = pin();
     expedition_press(g, w, keys_action(KEYS[s.key]));
     check('walk', [s.phase === 'map' ? PHASE_MAP : PHASE_PLACE, s.pos], [g.phase, g.cell]);
   });
@@ -42,7 +42,7 @@ for (const path of process.argv.slice(2)) {
   if (doc.end2) {   // a second expedition from the same start, in the same morning, ended at once: the crate says it was the day's second end
     expedition_start(g, w);
     game_set_cursor(g, doc.start);
-    g.spent = PIN;
+    g.spent = pin();
     expedition_press(g, w, keys_action(KEY_CONFIRM));
     if (doc.end2.from === 'patch') expedition_press(g, w, keys_action(KEY_CONFIRM));   // the recorded end was made in the place: the walk went in (the reference's ex.entered is made new by the set-out)
     hold_set_mat(g.hold, 0, g.hold.mat[0] + doc.end2.inject.e);

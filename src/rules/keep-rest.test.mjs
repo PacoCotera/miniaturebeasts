@@ -67,101 +67,101 @@ function run_out(s) {
 }
 
 test('the light a hold at camp runs for: to the next part from dawn through dusk, none at night or away from the flag', () => {
-  assert.equal(keep_rest_left(scene(0).game), 50);
-  assert.equal(keep_rest_left(scene(100).game), 100);
-  assert.equal(keep_rest_left(scene(349).game), 1);
-  assert.equal(keep_rest_left(scene(499).game), 1);
-  assert.equal(keep_rest_left(scene(500).game), 50);
-  assert.equal(keep_rest_left(scene(549).game), 1);
-  assert.equal(keep_rest_left(scene(550).game), 0);
-  assert.equal(keep_rest_left(scene(560).game), 0);
-  assert.equal(keep_rest_left(scene(100, 0).game), 0);
+  assert.equal(keep_rest_left(scene(0).game), 150);
+  assert.equal(keep_rest_left(scene(300).game), 300);
+  assert.equal(keep_rest_left(scene(1049).game), 1);
+  assert.equal(keep_rest_left(scene(1499).game), 1);
+  assert.equal(keep_rest_left(scene(1500).game), 150);
+  assert.equal(keep_rest_left(scene(1649).game), 1);
+  assert.equal(keep_rest_left(scene(1650).game), 0);
+  assert.equal(keep_rest_left(scene(1680).game), 0);
+  assert.equal(keep_rest_left(scene(300, 0).game), 0);
 });
 
 test('at camp by day the hold rests to the next part: a first slice in the press, the others a frame each, the line when it ends', () => {
-  const s = scene(100);
+  const s = scene(300);
   keep_still(s.game, s.lv, null, s.i);
-  assert.equal(s.game.spent, 100 + KEEP_MAX);
+  assert.equal(s.game.spent, 300 + KEEP_MAX);
   assert.equal(s.game.rest.on, 1);
   assert.equal(kinds(s.game).includes(MSG_KEPT), false);   // it says so when it ends
-  assert.equal(run_out(s), 9);
-  assert.equal(s.game.spent, 200);   // the next part's first light
+  assert.equal(run_out(s), 29);
+  assert.equal(s.game.spent, 600);   // the next part's first light (600)
   assert.equal(why_of(s.game), KEEP_PART);
   assert.equal(keep_line({ msg_a: KEEP_PART }), 'Kept still · the day turned');
   assert.equal(s.game.presses, 1);   // one press, whatever its slices
 });
 
 test("the menu's Wait by day rests to the next part with no creature held, at camp or away from it; at night it is one wait", () => {
-  const s = scene(100);
+  const s = scene(300);
   keep_menu_wait(s.game, s.lv, null);
   assert.equal(s.game.rest.on, 1);
   assert.equal(s.game.rest.slot, -1, 'no creature to hold on');
-  assert.equal(run_out(s), 9);
-  assert.equal(s.game.spent, 200);
+  assert.equal(run_out(s), 29);
+  assert.equal(s.game.spent, 600);
   assert.equal(why_of(s.game), KEEP_PART);
   assert.equal(s.game.presses, 1);
-  const away = scene(100, 0);
+  const away = scene(300, 0);
   keep_menu_wait(away.game, away.lv, null);
   assert.equal(away.game.rest.on, 1, 'away from camp it is a rest too');
-  assert.equal(run_out(away), 9);
-  assert.equal(away.game.spent, 200);
+  assert.equal(run_out(away), 29);
+  assert.equal(away.game.spent, 600);
   assert.equal(why_of(away.game), KEEP_PART, 'and it says why it stopped');
-  const dusk = scene(520);
+  const dusk = scene(1560);
   keep_menu_wait(dusk.game, dusk.lv, null);
-  assert.ok(dusk.game.spent > 520 + COST_WAIT, 'dusk rests on past one light (a tell at her bed ended it at 525 here)');
-  const night = scene(560);
+  assert.ok(dusk.game.spent > 1560 + COST_WAIT, 'dusk rests on past one light (a tell at her bed ended it at 1575 here)');
+  const night = scene(1680);
   keep_menu_wait(night.game, night.lv, null);
   assert.equal(night.game.rest.on, 0);
-  assert.equal(night.game.spent, 560 + COST_WAIT, 'one light');
+  assert.equal(night.game.spent, 1680 + COST_WAIT, 'one light');
   assert.equal(kinds(night.game).includes(MSG_KEPT), false, 'a plain wait says no hold line');
 });
 
 test("the menu's Wait row: none outside a place, plain at night, else the part of day the rest runs to, at camp or away", () => {
-  const camp = scene(300);
-  assert.equal(keep_wait_row(camp.game), day_part(300) + 1);
-  assert.equal(keep_wait_row(scene(100, 0).game), day_part(100) + 1);
-  assert.equal(keep_wait_row(scene(520).game), day_part(520) + 1);
-  assert.equal(keep_wait_row(scene(560).game), MENU_WAIT_PLAIN);
-  const reach = scene(100);
+  const camp = scene(900);
+  assert.equal(keep_wait_row(camp.game), day_part(900) + 1);
+  assert.equal(keep_wait_row(scene(300, 0).game), day_part(300) + 1);
+  assert.equal(keep_wait_row(scene(1560).game), day_part(1560) + 1);
+  assert.equal(keep_wait_row(scene(1680).game), MENU_WAIT_PLAIN);
+  const reach = scene(300);
   game_set_phase(reach.game, PHASE_MAP);
   assert.equal(keep_wait_row(reach.game), MENU_WAIT_NONE);
 });
 
 test('a rest of ten light or less is one slice and is over in the press', () => {
-  const s = scene(192);
+  const s = scene(592);
   keep_still(s.game, s.lv, null, s.i);
-  assert.equal(s.game.spent, 200);
+  assert.equal(s.game.spent, 600);
   assert.equal(s.game.rest.on, 0);
   assert.equal(why_of(s.game), KEEP_PART);
 });
 
 test('a warned strike ends the rest at its first slice', () => {
-  const s = scene(100);
+  const s = scene(300);
   strike_ms_set(s.game.strike, CELL, 99999);
   keep_still(s.game, s.lv, null, s.i);
   assert.equal(s.game.rest.on, 0);
-  assert.equal(s.game.spent, 101);
+  assert.equal(s.game.spent, 301);
   assert.equal(why_of(s.game), KEEP_WARN);
   assert.equal(keep_line({ msg_a: why_of(s.game) }), 'Kept still · lightning is warned');
 });
 
 test('away from the flag a hold is ten light as before', () => {
-  const s = scene(100, 0);
+  const s = scene(300, 0);
   keep_still(s.game, s.lv, null, s.i);
   assert.equal(s.game.rest.on, 0);
-  assert.equal(s.game.spent, 100 + KEEP_MAX);
+  assert.equal(s.game.spent, 300 + KEEP_MAX);
   assert.equal(why_of(s.game), KEEP_TEN);
 });
 
 test('from dusk on a hold is no rest: at most ten light, over in the press', () => {
-  const s = scene(505);
+  const s = scene(1505);
   keep_still(s.game, s.lv, null, s.i);
   assert.equal(s.game.rest.on, 0);
-  assert.ok(s.game.spent <= 505 + KEEP_MAX);
+  assert.ok(s.game.spent <= 1505 + KEEP_MAX);
 });
 
 test('each slice settles the box: the hold\'s line is the message when the rest ends', () => {
-  const s = scene(100);
+  const s = scene(300);
   keep_still(s.game, s.lv, null, s.i);
   while (s.game.rest.on === 1) press_rest_slice(s.game, s.lv, null);
   assert.equal(s.game.msg_kind, MSG_KEPT);

@@ -116,18 +116,18 @@ test('the routine: an early one is at water, grass, the third haunt, grass, then
   assert.deepEqual([RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT].map((p) => haunts_slot(late, p)), [SLOT_BED, SLOT_WATER, SLOT_BED, SLOT_THIRD, SLOT_WATER, SLOT_BED, SLOT_BED]);
 });
 
-test('the clock\'s part and the routine\'s: the last 20 light of the dusk is the late one\'s bed time', () => {
+test('the clock\'s part and the routine\'s: the last 60 light of the dusk is the late one\'s bed time', () => {
   assert.equal(creatures_rt_part(0, 1), RT_DAWN);
-  assert.equal(creatures_rt_part(49, 1), RT_DAWN);
-  assert.equal(creatures_rt_part(50, 1), RT_MORNING);
-  assert.equal(creatures_rt_part(200, 1), RT_MIDDAY);
-  assert.equal(creatures_rt_part(350, 1), RT_AFTERNOON);
-  assert.equal(creatures_rt_part(500, 1), RT_DUSK);
-  assert.equal(creatures_rt_part(529, 1), RT_DUSK);
-  assert.equal(creatures_rt_part(530, 1), RT_DUSK2);
-  assert.equal(creatures_rt_part(530, 0), RT_DUSK);   // arriving reads the clock's part, not the routine's
-  assert.equal(creatures_rt_part(550, 1), RT_NIGHT);
-  assert.equal(creatures_rt_part(599, 1), RT_NIGHT);
+  assert.equal(creatures_rt_part(149, 1), RT_DAWN);
+  assert.equal(creatures_rt_part(150, 1), RT_MORNING);
+  assert.equal(creatures_rt_part(600, 1), RT_MIDDAY);
+  assert.equal(creatures_rt_part(1050, 1), RT_AFTERNOON);
+  assert.equal(creatures_rt_part(1500, 1), RT_DUSK);
+  assert.equal(creatures_rt_part(1589, 1), RT_DUSK);
+  assert.equal(creatures_rt_part(1590, 1), RT_DUSK2);
+  assert.equal(creatures_rt_part(1590, 0), RT_DUSK);   // arriving reads the clock's part, not the routine's
+  assert.equal(creatures_rt_part(1650, 1), RT_NIGHT);
+  assert.equal(creatures_rt_part(1799, 1), RT_NIGHT);
 });
 
 test('arriving, each Loika stands where the reference puts her at dawn; the next morning she walks two tiles an action to her new haunt and stops there', () => {
@@ -137,7 +137,7 @@ test('arriving, each Loika stands where the reference puts her at dawn; the next
   spawn_enter(g, lv);
   assert.equal(game_here(g).cr_n, 4);
   assert.deepEqual([0, 1, 2, 3].map((i) => [game_here(g).cr_id[i], game_here(g).cr_x[i], game_here(g).cr_y[i]]), [[8, 19, 24], [9, 3, 5], [10, 13, 23], [11, 12, 1]]);
-  game_light_spend(g, 50);   // the morning
+  game_light_spend(g, 150);   // the morning
   const before = [game_here(g).cr_x[0], game_here(g).cr_y[0]];
   creatures_tick(g, lv, 0);
   assert.ok(Math.abs(game_here(g).cr_x[0] - before[0]) + Math.abs(game_here(g).cr_y[0] - before[1]) <= 2 && (game_here(g).cr_x[0] !== before[0] || game_here(g).cr_y[0] !== before[1]), 'she took up to two steps');
@@ -345,7 +345,7 @@ function press_scene(px, spent, bed) {
 }
 
 test('played: a Loika bolted at dusk stays gone through the night and is at ease again once the day has turned', () => {
-  const s = press_scene(7, 500, false);
+  const s = press_scene(7, 1500, false);
   const pl = game_here(s.g);
   press_action(s.g, s.lv, ACT_RIGHT);   // a walking step to 8: she hears it
   assert.equal(pl.cr_ease[s.i], EASE_WATCH);
@@ -361,7 +361,7 @@ test('played: a Loika bolted at dusk stays gone through the night and is at ease
 });
 
 test('played: a step she hears while her sleep habit plays ends it, and the day\'s record says lost', () => {
-  const s = press_scene(9, 500, true);
+  const s = press_scene(9, 1500, true);
   const pl = game_here(s.g);
   wait_light(s.g, s.lv, null);   // the first action of the dusk makes her routine's target
   wait_light(s.g, s.lv, null);
@@ -375,10 +375,10 @@ test('played: a step she hears while her sleep habit plays ends it, and the day\
 });
 
 test('played: a step she hears says so in the press\'s events, with her id; one she does not hear says nothing', () => {
-  const far = press_scene(12, 60, false);
+  const far = press_scene(12, 180, false);
   press_action(far.g, far.lv, ACT_RIGHT);   // a walking step to 13: 8 tiles from her
   assert.ok(!Array.from(far.g.ev_kind).includes(EV_HEARD), 'out of her ear');
-  const near = press_scene(7, 60, false);
+  const near = press_scene(7, 180, false);
   press_action(near.g, near.lv, ACT_RIGHT);   // a walking step to 8: 3 tiles
   const at = Array.from(near.g.ev_kind).indexOf(EV_HEARD);
   assert.ok(at >= 0, 'in her ear');

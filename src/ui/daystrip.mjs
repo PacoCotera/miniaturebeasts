@@ -6,8 +6,8 @@
 import { lv, font_get } from '../lvgl/lv.mjs';
 import { FONT_REF } from '../lvgl/gen/consts.mjs';
 import {
-  STRIP_GLASS_W, STRIP_GLASS_H, STRIP_LOOP_PX, STRIP_LIGHT_PER_PX, STRIP_FRAME_X, STRIP_FRAME_Y, STRIP_GLASS_X, STRIP_GLASS_Y, STRIP_TURN_X,
-  STRIP_TURN_COLOUR,
+  STRIP_GLASS_W, STRIP_GLASS_H, STRIP_LOOP_PX, STRIP_LIGHT_PER_PX, STRIP_VARIANTS, STRIP_LIGHT_PER_VARIANT, STRIP_FRAME_X, STRIP_FRAME_Y,
+  STRIP_GLASS_X, STRIP_GLASS_Y, STRIP_TURN_X, STRIP_TURN_COLOUR,
 } from '../data/day.mjs';
 import { type_w } from './type.mjs';
 
@@ -50,14 +50,14 @@ function turn_set(turn) {
 
 // Where the strip lies in its glass for `spent` light: the glass shows the light spent at its centre, in the strip's middle loop (the loop
 // is DAY_LIGHT light, STRIP_LOOP_PX px). The whole pixels move the
-// strip; the light left over (spent mod 3) picks the strip baked for it, where the part edges are rounded as the reference rounds them.
+// strip; the light left over (in thirds of a pixel) picks the strip baked for it, where the part edges are rounded as the reference rounds them.
 function strip_x(spent) {
   return STRIP_GLASS_W / 2 - (STRIP_LOOP_PX + Math.floor(spent / STRIP_LIGHT_PER_PX));
 }
 
 // st: the status record (rules/status.mjs): the light spent, the part of day and the days passed.
 export function daystrip_show(st) {
-  const picture = st.part * STRIP_LIGHT_PER_PX + (st.spent % STRIP_LIGHT_PER_PX);
+  const picture = st.part * STRIP_VARIANTS + Math.floor((st.spent % STRIP_LIGHT_PER_PX) / STRIP_LIGHT_PER_VARIANT);
   if (picture !== strip.shown_picture) {
     lv.image_set_src(strip.img, strip.dsc[picture]);
     strip.shown_picture = picture;

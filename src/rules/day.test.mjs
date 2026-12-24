@@ -31,33 +31,33 @@ const light = (g, n) => { for (let i = 0; i < n; i++) day_spend(g, { feat_n: 0 }
 
 test('the six parts start where the reference\'s DAY table puts them', () => {
   assert.equal(day_part(0), PART_DAWN);
-  assert.equal(day_part(49), PART_DAWN);
-  assert.equal(day_part(50), PART_MORNING);
-  assert.equal(day_part(199), PART_MORNING);
-  assert.equal(day_part(200), PART_MIDDAY);
-  assert.equal(day_part(350), PART_AFTERNOON);
-  assert.equal(day_part(499), PART_AFTERNOON);
-  assert.equal(day_part(500), PART_DUSK);
-  assert.equal(day_part(550), PART_NIGHT);
-  assert.equal(day_part(599), PART_NIGHT);
+  assert.equal(day_part(149), PART_DAWN);
+  assert.equal(day_part(150), PART_MORNING);
+  assert.equal(day_part(599), PART_MORNING);
+  assert.equal(day_part(600), PART_MIDDAY);
+  assert.equal(day_part(1050), PART_AFTERNOON);
+  assert.equal(day_part(1499), PART_AFTERNOON);
+  assert.equal(day_part(1500), PART_DUSK);
+  assert.equal(day_part(1650), PART_NIGHT);
+  assert.equal(day_part(1799), PART_NIGHT);
 });
 
 test('how far the next change is: the night before it starts, the dawn after', () => {
-  assert.equal(day_to_next(0), 550);
-  assert.equal(day_to_next(500), 50);
-  assert.equal(day_to_next(549), 1);
-  assert.equal(day_to_next(550), 50);
-  assert.equal(day_to_next(599), 1);
+  assert.equal(day_to_next(0), 1650);
+  assert.equal(day_to_next(1500), 150);
+  assert.equal(day_to_next(1649), 1);
+  assert.equal(day_to_next(1650), 150);
+  assert.equal(day_to_next(1799), 1);
 });
 
 test('the clock gives night and dusk their levels, and the dawn is clear', () => {
   assert.equal(day_level(0), LEVEL_CLEAR);
-  assert.equal(day_level(49), LEVEL_CLEAR);
-  assert.equal(day_level(300), LEVEL_CLEAR);
-  assert.equal(day_level(499), LEVEL_CLEAR);
-  assert.equal(day_level(500), LEVEL_DUSK);
-  assert.equal(day_level(549), LEVEL_DUSK);
-  assert.equal(day_level(550), LEVEL_NIGHT);
+  assert.equal(day_level(149), LEVEL_CLEAR);
+  assert.equal(day_level(900), LEVEL_CLEAR);
+  assert.equal(day_level(1499), LEVEL_CLEAR);
+  assert.equal(day_level(1500), LEVEL_DUSK);
+  assert.equal(day_level(1649), LEVEL_DUSK);
+  assert.equal(day_level(1650), LEVEL_NIGHT);
 });
 
 test('a step, the Call and a take cost one light each; a refused step costs none', () => {
@@ -84,31 +84,31 @@ test('crossing into dusk says so once, with the light to the night; so does the 
   const lv = field(5, 5);
   const g = game_new();
   game_set_pos(g, 2, 2);
-  light(g, 498);
+  light(g, 1498);
   press_action(g, lv, ACT_RIGHT);
-  assert.equal(g.spent, 499);
+  assert.equal(g.spent, 1499);
   assert.equal(g.msg_kind, MSG_NONE);
   press_action(g, lv, ACT_LEFT);
-  assert.equal(g.spent, 500);
+  assert.equal(g.spent, 1500);
   assert.equal(g.msg_kind, MSG_DUSK);
-  assert.equal(g.msg_a, 50);
+  assert.equal(g.msg_a, 150);
   assert.ok(events(g).includes(EV_PART));
   press_action(g, lv, ACT_RIGHT);
   assert.equal(g.msg_kind, MSG_NONE);
-  light(g, 548 - g.spent);
+  light(g, 1648 - g.spent);
   press_action(g, lv, ACT_LEFT);
-  assert.equal(g.spent, 550 - 1);
+  assert.equal(g.spent, 1650 - 1);
   press_action(g, lv, ACT_LEFT);
-  assert.equal(g.spent, 550);
+  assert.equal(g.spent, 1650);
   assert.equal(g.msg_kind, MSG_NIGHT);
-  assert.equal(g.msg_a, 50);
+  assert.equal(g.msg_a, 150);
 });
 
 test('a note of the day outranks the Call\'s report, which waits and is said at the next press', () => {
   const lv = field(9, 9, [], [{ kind: FEAT_BUSH, id: 0, x: 6, y: 4 }]);
   const g = game_new();
   game_set_pos(g, 4, 4);
-  light(g, 499);
+  light(g, 1499);
   press_action(g, lv, ACT_CALL);
   assert.equal(g.msg_kind, MSG_DUSK);
   press_action(g, lv, ACT_UP);
@@ -121,7 +121,7 @@ test('a check on nothing is a wait (Keep still), a press that says what waits', 
   const lv = field(9, 9, [], [{ kind: FEAT_BUSH, id: 0, x: 6, y: 4 }]);
   const g = game_new();
   game_set_pos(g, 4, 4);
-  light(g, 499);
+  light(g, 1499);
   press_action(g, lv, ACT_CALL);
   const presses = g.presses;
   press_action(g, lv, ACT_CONFIRM);
@@ -137,8 +137,8 @@ test('the fruit line is said once ever; a louder note keeps it unspent', () => {
   game_set_pos(g, 4, 4);
   game_set_facing(g, DIR_UP);
   press_action(g, lv, ACT_CALL);
-  light(g, 498);
-  press_action(g, lv, ACT_CONFIRM);       // the pick at the 500th light: dusk is louder than the fruit line
+  light(g, 1498);
+  press_action(g, lv, ACT_CONFIRM);       // the pick at the dusk's first light: dusk is louder than the fruit line
   assert.equal(g.msg_kind, MSG_DUSK);
   assert.equal(once_has(g.once, ONCE_FRUIT), 0);
   press_action(g, lv, ACT_UP);            // a held Call report comes first, then nothing more
@@ -149,7 +149,7 @@ test('the fruit line is said once ever; a louder note keeps it unspent', () => {
   assert.equal(g.carry, 1);
 });
 
-test('the 600th light ends the day: a new day at dawn, every picked bush bears again, and the turn says so', () => {
+test('the last light ends the day: a new day at dawn, every picked bush bears again, and the turn says so', () => {
   const lv = field(9, 9, [], [{ kind: FEAT_BUSH, id: 0, x: 4, y: 3 }]);
   const g = game_new();
   game_set_pos(g, 4, 4);
@@ -191,7 +191,7 @@ test('at night a Call reaches four tiles, not seven', () => {
   const night = game_new();
   game_set_pos(day, 15, 15);
   game_set_pos(night, 15, 15);
-  light(night, 560);
+  light(night, 1680);
   press_action(day, lv, ACT_CALL);
   press_action(night, lv, ACT_CALL);
   const count = (g) => game_here(g).seen.reduce((n, row) => n + row.toString(2).split('1').length - 1, 0);

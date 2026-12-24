@@ -81,7 +81,6 @@ export const RT_NIGHT = 6;
 export const GO_BOLT = -2;
 export const ROUTINE_EARLY = [SLOT_WATER, SLOT_GRASS, SLOT_THIRD, SLOT_GRASS, SLOT_BED, SLOT_BED, SLOT_BED];
 export const ROUTINE_LATE = [SLOT_BED, SLOT_WATER, SLOT_BED, SLOT_THIRD, SLOT_WATER, SLOT_BED, SLOT_BED];
-export const BED_LIGHT = 20;    // the last light of the dusk a late one beds down in
 
 // After this many waits behind another creature the greedy step takes over.
 export const HELD_GREEDY = 3;

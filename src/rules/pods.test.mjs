@@ -82,7 +82,7 @@ test('a slab shows its pod with the id of its cell and feature; taking it fixes 
 
 test('taking a pod keeps the part of day it was taken in and the ground of its place', () => {
   const { g, lv } = slab_world();
-  g.spent = 360;   // the afternoon
+  g.spent = 1080;   // the afternoon
   finds_confirm(g, lv);
   assert.equal(pods_take(g, 0), 1);
   assert.deepEqual([g.hold.pod_part[0], g.hold.pod_land[0]], [3, lv.ground]);

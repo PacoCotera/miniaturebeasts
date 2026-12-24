@@ -27,7 +27,7 @@ test('a Loika met and named writes one row: the expedition, the turn, the part o
   const g = game_new();
   g.exp_n = 2;
   g.days = 3;
-  g.spent = 400;
+  g.spent = 1200;
   g.start_cell = at(4, 4);
   g.cell = at(4, 3);
   book_met(g, realm, 94);

@@ -30,7 +30,7 @@ import { book_note_detail } from './book.mjs';
 
 const ID = 8;
 const VISITOR = 50;
-const MORNING = 100;
+const MORNING = 300;
 
 // A named Loika (wary 50, drive 60: a tell of 4) at (5, 8), her routine's target for the morning her own tile, the explorer at (2, 8), and
 // a wary creature (id 50) drawn to her `apart` tiles to her right. Returns the scene with her and its places in the list.
@@ -42,7 +42,7 @@ function calm_scene(apart = 3) {
   game_cr_go(s.g, her, RT_MORNING, 8 * TILE_KEY + 5);
   night_met_add(s.g.night, ID, 1);
   const visitor = wild(s, { id: VISITOR, sp: 2, x: 5 + apart, y: 8, bold: 40 });
-  game_cr_visit(s.g, visitor, her, 500);
+  game_cr_visit(s.g, visitor, her, 1500);
   return { ...s, her, visitor };
 }
 
@@ -88,7 +88,7 @@ test('it is not due: the visitor hides or is gone, calm is recorded today, she i
 
 test('at her bed at dusk the sleep habit comes before the calm one', () => {
   const s = calm_scene();
-  game_light_spend(s.g, 500 - MORNING);
+  game_light_spend(s.g, 1500 - MORNING);
   game_cr_go(s.g, s.her, RT_DUSK, 8 * TILE_KEY + 5);
   assert.equal(habit_due(s.g, s.lv, s.her, RT_DUSK, 0), HAB_SLEEP);
 });

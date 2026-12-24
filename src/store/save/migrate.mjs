@@ -16,6 +16,7 @@ import { MSG_HAB_TELL, MSG_HAB_BEAT } from '../../data/codes.mjs';
 import { migrate_45_to_46 } from './migrate-46.mjs';
 import { migrate_47_to_48 } from './migrate-48.mjs';
 import { migrate_49_to_50, lift_one_land } from './migrate-50.mjs';
+import { migrate_53_to_54, DAY_OLD_TO_NEW } from './migrate-54.mjs';
 import { MAP_CELLS, FOUND_MAX, SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../../data/save-limits.mjs';
 import { ONCE_KEY, ONCE_FRUIT, ONCE_MET } from '../../data/once.mjs';
 import { TILE_FRUIT } from '../../data/probe-tiles.mjs';
@@ -171,7 +172,7 @@ function migrate_13_to_14(rec) {
 // A Loika it holds gone had her bolt kept as a flag only: it ends as the converter's own check of a save's bolt said, by the record's clock
 // (a day's bolt at the next part of day, a night's at the next night).
 function migrate_14_to_15(rec) {
-  const key = gone_key(day_part(rec.day_spent), rec.exp_nights);
+  const key = gone_key(day_part(rec.day_spent * DAY_OLD_TO_NEW), rec.exp_nights);   // the record is on the old day: its light is made new's
   for (let i = 0; i < rec.pl_cr_gone.length; i++) if (rec.pl_cr_gone[i] !== 0) rec.pl_cr_gone_key[i] = key;
   for (let i = 0; i < rec.lc_gone.length; i++) if (rec.lc_gone[i] !== 0) rec.lc_gone_key[i] = key;
   rec.format = 15;
@@ -490,6 +491,7 @@ const STEPS = [
   [49, (rec) => { rec.format = 49; }],   // the met list may hold a creature of another kind than the Loika
   [50, migrate_49_to_50],   // the one land's slot and turn seen are the list of open lands: one row, the land in play
   ...[51, 52, 53].map((format) => [format, (rec) => { rec.format = format; }]),   // 51: all Meadows; 52: nothing dug; 53: none settled
+  [54, migrate_53_to_54],   // the day is 1800 light: a stored count of the day's light, times three
 ];
 
 export function migrate_up(format, rec, old) {

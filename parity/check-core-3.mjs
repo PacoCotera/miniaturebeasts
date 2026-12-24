@@ -31,7 +31,7 @@ const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, cal
 const FACING = { up: DIR_UP, down: DIR_DOWN, left: DIR_LEFT, right: DIR_RIGHT };
 // Presses (1 based) of the older replays where cell 196's warm stone at (5,10) points the reference's lead; the acts replays (record-ref-acts.mjs) clear the warm stones, so none is listed there.
 const WARM_STONE = { 'expedition-s1-c196-map.json': [5] };
-const PIN = PART_FROM[1] + 1;  // the recorder puts the day back to the start of the morning before each press
+const pin = () => PART_FROM[1] + 1;  // the recorder puts the day back to the start of the morning before each press
 
 function why_code(word) {
   if (word === 'open') return WHY_OPEN;
@@ -56,7 +56,7 @@ for (const path of process.argv.slice(2)) {
   const st = status_new();
   expedition_start(g, w);
   game_set_cursor(g, doc.start);
-  g.spent = PIN;
+  g.spent = pin();
   if (realm_start_index(w.realm, doc.start) >= 0) expedition_press(g, w, keys_action(KEY_CONFIRM));
   else set_out_anywhere(g, doc.start);   // a replay set out from a cell that is no start place (the reference allows it): the range line needs a held cell three from the start, and only 195 gives it
   start_no_weather(g);   // the recordings were made with the reference's weather taken out
@@ -67,7 +67,7 @@ for (const path of process.argv.slice(2)) {
   const start_ok = first.phase === 'map' && g.phase === PHASE_MAP && g.cell === first.pos && first.revCells.join() === cells_of(g.rev).join();
   if (!start_ok) said('set out', -1, 'start', [first.phase, first.pos, first.revCells], [g.phase, g.cell, cells_of(g.rev)]);
   doc.steps.forEach((s, i) => {
-    g.spent = s.pre === undefined ? PIN : s.pre;   // a step recorded with `pre` begins one light short of the day's end: the press lets the night pass
+    g.spent = s.pre === undefined ? pin() : s.pre;   // a step recorded with `pre` begins one light short of the day's end: the press lets the night pass
     for (const at of s.inject || []) podw_put(game_place(g, at.cell).pod, at.x, at.y, w.lv[at.cell].ground, HOW_SLAB);   // a pod the recorder laid on the page before this press (record-ref-acts.mjs)
     expedition_press(g, w, keys_action(KEYS[s.key]));
     expedition_status(st, g, w);
@@ -79,7 +79,7 @@ for (const path of process.argv.slice(2)) {
     const before_place = s.before.phase === 'patch';
     const tile_ok = !in_place || (g.x === s.x && g.y === s.y && (!walking || !before_place || g.last_why === why_code(s.why)));
     if (tile_ok) tally.tile += 1; else said('tile', i, s.key, [s.x, s.y, s.why], [g.x, g.y, g.last_why]);
-    if (s.pre !== undefined || g.spent - PIN === s.cost) tally.light += 1; else said('light', i, s.key, s.cost, g.spent - PIN);   // the night's step ends in a new day: its light is the day's, compared by `nights`
+    if (s.pre !== undefined || g.spent - pin() === s.cost) tally.light += 1; else said('light', i, s.key, s.cost, g.spent - pin());   // the night's step ends in a new day: its light is the day's, compared by `nights`
     if (s.nights === undefined || g.days === s.nights) tally.nights += 1; else said('nights passed', i, s.key, s.nights, g.days);
     const rows_ok = !in_place || s.rows.every((r, y) => (r >>> 0) === game_here(g).seen[y]);
     if (rows_ok) tally.seen += 1; else said('seen rows', i, s.key, s.rows, Array.from(game_here(g).seen));

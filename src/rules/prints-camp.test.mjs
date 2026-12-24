@@ -42,7 +42,7 @@ function started(named) {
 // The expedition ends where he stands at the end of the day, the next set-out lets the night pass
 // and he goes in: the morning after, in the place.
 function camped(g) {
-  game_light_spend(g, 560);
+  game_light_spend(g, 1680);
   end_run(g, world);
   expedition_next(g, world);
   expedition_press(g, world, ACT_CONFIRM);   // set out: the night passes first
@@ -72,7 +72,7 @@ test('a camp on her way: prints lie within the ring, a line says so, and a print
   assert.ok(before > paws(g), 'the find draws its paws');
   // in the morning part the yesterday's haunts and her night haunt print as before: the find adds its own paws and takes none
   g.trip.camp.count = found;
-  game_light_spend(g, 50);
+  game_light_spend(g, 150);
   assert.equal(day_part(g.spent), PART_MORNING);
   const morning = paws(g);
   g.trip.camp.count = 0;
@@ -163,7 +163,7 @@ test('a night that passed where he stood leaves none: the find lies on its own m
 
 test('entering the camp\'s place after the morning leaves no find and no line', () => {
   const g = started(true);
-  game_light_spend(g, 560);
+  game_light_spend(g, 1680);
   end_run(g, world);
   expedition_next(g, world);
   expedition_press(g, world, ACT_CONFIRM);   // set out: the night passes
