@@ -10,6 +10,10 @@ import { probe_new } from '../rules/probe.mjs';
 import { probe_build, probe_open, probe_close, probe_is_open, probe_key, probe_show } from './probe.mjs';
 import { type_clean } from './type.mjs';
 import { screens_fixture, said_since } from './screens-fixture.mjs';
+import { PHASE_START } from '../data/expedition.mjs';
+import { WORD_START_NOTE } from '../data/map-words.mjs';
+import { status_new } from '../rules/status.mjs';
+import { screen_show } from './screen.mjs';
 
 const log = screens_fixture();
 const picture = { dsc: 5, dx: 0, dy: 0 };
@@ -108,4 +112,25 @@ test('the price of the next tier is told only while there is one', () => {
   from = log.length;
   probe_show(pr);
   assert.equal(said_since(log, from).some((words) => words.startsWith(WORD_TIER_TWO[0])), false);
+});
+
+test('opened from the start map the bar says the tier alone, and the map’s note is back when the Probe closes', () => {
+  const st = { ...status_new(), phase: PHASE_START, exp_n: 1 };
+  const note = type_clean(WORD_START_NOTE);
+  let from = log.length;
+  screen_show(st, 'meadow', -1, 0);
+  assert.ok(said_since(log, from).includes(note), 'the start map shows its note');
+  probe_open();
+  from = log.length;
+  const pr = record_with(0);
+  pr.tier = 1;
+  probe_show(pr);
+  const over = said_since(log, from);
+  assert.ok(over.includes(type_clean(WORD_TIER + 1)));
+  assert.ok(over.includes(''), 'the note is taken off');
+  assert.ok(!over.includes(note));
+  probe_close();
+  from = log.length;
+  screen_show(st, 'meadow', -1, 0);
+  assert.ok(said_since(log, from).includes(note));
 });
