@@ -318,7 +318,7 @@
     "withNone": "No mibi is with it.",
     "more": "{names} and {n} more",
     "foot": "Lost or broken? Press ✓.",
-    "footDocked": "It is here, docked. If it is lost, say so when it is lifted."
+    "footDocked": "It is here, docked. You can report it lost only while it is away."
    },
    "sleeping": {
     "title": "Sleeping realms",
