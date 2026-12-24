@@ -12,11 +12,11 @@ import { MSG_MEAL_ATE, MSG_SETTLED } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN } from '../data/day.mjs';
 import { CAP, MAT_D, IDK_MEAL, HOW_GROUND, GS_NONE, NO_CELL } from '../data/hold.mjs';
 import { hold_set_mat, hold_pod_put_her, hold_pod_set_id, podw_put, podw_set_id } from '../state/hold.mjs';
-import { pods_settle } from './pods.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { dock_known_add } from '../state/dock.mjs';
 import { night_fed_of } from '../state/night.mjs';
 import { night_asleep } from './night.mjs';
+import { nap_one_mibi } from './nap.mjs';
 
 const UNTUVA = 2;
 const AZKON = 6;   // her moment is a meal too (parity/bake-species.mjs)
@@ -192,7 +192,7 @@ test('a record whose case holds her meal pod while she stands: the pod stays, he
   const play = listed();
   hold_pod_put_her(play.g.hold, 0, { ground: 0, how: HOW_GROUND, day: 0, loika: NO_LOIKA, bx: 0, by: 0 });
   hold_pod_set_id(play.g.hold, 0, meal_id(40));
-  pods_settle(play.g);
+  nap_one_mibi(play.g);
   assert.equal(play.pl.cr_n, 0);
   assert.equal(play.g.hold.pod_n, 1);
   assert.equal(play.g.hold.pod_loika[0], 40);
@@ -203,7 +203,7 @@ test('a record whose ground holds her meal pod while she stands: the pod is gone
   const play = listed();
   podw_put(play.pl.pod, 7, 4, play.lv.ground, HOW_GROUND);
   podw_set_id(play.pl.pod, 0, meal_id(40));
-  pods_settle(play.g);
+  nap_one_mibi(play.g);
   assert.equal(play.pl.pod.count, 0);
   assert.equal(play.pl.cr_n, 1);
 });

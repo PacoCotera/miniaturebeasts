@@ -5,7 +5,7 @@
 // one row (state/hold.mjs): it lies on the ground, then is taken into the case, and the same fields move. Writes only through state/;
 // events and notes out. Her ease (running or a Call in her hearing wakes her) is the record's own (rules/ease.mjs): a Loika with her ease
 // up at nightfall is not closed into her pod.
-import { HOW_NIGHT, NO_LOIKA, NAP_ASLEEP, ID_MAX } from '../data/night.mjs';
+import { HOW_NIGHT, NO_LOIKA } from '../data/night.mjs';
 import { CASSETTE_CARRIED } from '../data/cassette.mjs';
 import {
   EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_NONE, CHECK_TAKE_HER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
@@ -14,8 +14,8 @@ import {
 import {
   NOTE_PRI_DAY, PART_NIGHT, PART_MORNING, DAY_LIGHT, BED_LIGHT, PART_LEN, PART_DAWN, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N,
 } from '../data/day.mjs';
-import { IDK_NIGHT, GS_NONE, WORLD_POD_MAX } from '../data/hold.mjs';
-import { SLOT_N, NAP_T, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT } from '../data/creatures.mjs';
+import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
+import { SLOT_N, TILE_KEY, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT } from '../data/creatures.mjs';
 import { PLACE_RECS, MAP_W } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
@@ -127,55 +127,22 @@ function fed_counts(game, id) {
 function close_into_pod(game, cell, ground, i, id) {
   const pl = game_place(game, cell);
   const bed = bed_kept(game, id);
-  let x = pl.cr_x[i];
-  let y = pl.cr_y[i];
-  if (bed >= 0 && podw_at(pl.pod, bed & 255, bed >> 8) < 0) {
-    x = bed & 255;
-    y = bed >> 8;
-  }
-  lie_as_pod(game, cell, ground, i, id, x, y, game.days);
+  const free = bed >= 0 && podw_at(pl.pod, bed & 255, bed >> 8) < 0;
+  lie_as_pod(game, cell, ground, i, free ? (bed >> 8) * TILE_KEY + (bed & 255) : pl.cr_y[i] * TILE_KEY + pl.cr_x[i]);
 }
 
-// Creature `i` (id `id`) of the place at `cell` is her pod on tile (x, y): her name's plate goes with it, and she is out of the place's
-// creatures. `night`: what the pod's row keeps to open by (a night's number, or NAP_ASLEEP and the actions of a nap left).
-function lie_as_pod(game, cell, ground, i, id, x, y, night) {
+// Creature `i` of the place at `cell` is her pod on `tile` (y * TILE_KEY + x), closed this night: her name's plate goes with it, and she
+// is out of the place's list of creatures.
+export function lie_as_pod(game, cell, ground, i, tile) {
   const pl = game_place(game, cell);
+  const id = pl.cr_id[i];
+  const x = tile % TILE_KEY;
+  const y = (tile / TILE_KEY) | 0;
   podw_put_her(pl.pod, x, y, { ground, how: HOW_NIGHT, loika: id, bx: x, by: y });
   podw_set_id(pl.pod, pl.pod.count - 1, { sp: pl.cr_sp[i], idk: IDK_NIGHT, ida: id, idb: 0, name: game.night.name_no[id], gs: GS_NONE });
-  podw_set_night(pl.pod, pl.pod.count - 1, night);
+  podw_set_night(pl.pod, pl.pod.count - 1, game.days);
   game_cr_remove_at(game, cell, i);
   game_emit(game, EV_CLOSED, id, 0);
-}
-
-// A named one of a kind that naps after her meal (her nap begins) curls up where she stopped and is her pod, as the Loika is at night
-// (owner 2026-11-19: a pod is a mibi asleep in its shell, and nothing lays pods). Returns 1 when she is the pod; 0 (she naps standing) when
-// she has no name or the place has no room for a pod or one lies on her tile. `i`: her place in this place's creatures.
-export function night_nap_down(game, lv, i) {
-  const pl = game_here(game);
-  const id = pl.cr_id[i];
-  if (id >= ID_MAX || game.night.name_no[id] === 0 || pl.pod.count >= WORLD_POD_MAX || podw_at(pl.pod, pl.cr_x[i], pl.cr_y[i]) >= 0) return 0;
-  lie_as_pod(game, game.slot, lv.ground, i, id, pl.cr_x[i], pl.cr_y[i], NAP_ASLEEP + NAP_T + 1);
-  return 1;
-}
-
-// One action of the naps of this place: each nap pod has an action less to sleep; the one whose time is up opens and she stands on her
-// tile again. Returns her place in the creatures, or -1 when none woke (one wakes at a time: its caller asks again).
-export function night_nap_tick(game, lv) {
-  const pods = game_here(game).pod;
-  for (let i = 0; i < pods.count; i++) {
-    if (pods.loika[i] === NO_LOIKA || pods.night[i] <= NAP_ASLEEP) continue;
-    podw_set_night(pods, i, pods.night[i] - 1);
-    if (pods.night[i] > NAP_ASLEEP) continue;
-    WAKING.id = pods.loika[i];
-    WAKING.sp = pods.sp[i];
-    WAKING.x = pods.x[i];
-    WAKING.y = pods.y[i];
-    podw_remove(pods, i);
-    game_emit(game, EV_WOKE, WAKING.id, 0);
-    wake_here(game, lv, WAKING, 1);
-    return creature_of(game, WAKING.id);
-  }
-  return -1;
 }
 
 // Nightfall: every named Loika fed today that stands in this place becomes her pod at her bed. A fed Loika of another place is closed by
@@ -278,6 +245,23 @@ function wake_here(game, lv, creature, always) {
   night_woke_set(game.night, creature.id);
 }
 
+// Creature `i` of the place at `cell` is gone from its creatures: her pod is her (a record that kept both: rules/nap.mjs).
+export function creature_gone(game, cell, i) {
+  game_cr_remove_at(game, cell, i);
+}
+
+// The pod at `i` of the place he stands in opens: she stands on its tile (`always`: she stands even where her haunts find no place).
+export function pod_opens(game, lv, i, always) {
+  const pods = game_here(game).pod;
+  WAKING.id = pods.loika[i];
+  WAKING.sp = pods.sp[i];
+  WAKING.x = pods.x[i];
+  WAKING.y = pods.y[i];
+  podw_remove(pods, i);
+  game_emit(game, EV_WOKE, WAKING.id, 0);
+  wake_here(game, lv, WAKING, always);
+}
+
 // The start of morning, or his coming into a place after it (rules/turn.mjs): the pods of hers on the ground of the place he stands in
 // open and she stands on its tile. Before morning they stay shut: her pod holds through the night and the dawn (issue 202). `say` adds the
 // message box's line when that is not her bed (said at the morning, not on the later arrival).
@@ -287,17 +271,8 @@ export function night_wake(game, lv, say) {
   for (let i = 0; i < pods.count;) {
     if (pods.loika[i] === NO_LOIKA || pods.night[i] >= game.days) { i += 1; continue; }
     const id = pods.loika[i];
-    const x = pods.x[i];
-    const y = pods.y[i];
-    const moved = x !== pods.bx[i] || y !== pods.by[i];
-    const sp = pods.sp[i];
-    podw_remove(pods, i);
-    game_emit(game, EV_WOKE, id, 0);
-    WAKING.id = id;
-    WAKING.sp = sp;
-    WAKING.x = x;
-    WAKING.y = y;
-    wake_here(game, lv, WAKING);
+    const moved = pods.x[i] !== pods.bx[i] || pods.y[i] !== pods.by[i];
+    pod_opens(game, lv, i, 0);
     if (moved && say) night_note(game, MSG_WOKE_SET, id, 0);
   }
 }

@@ -33,7 +33,7 @@ import { dice_draw_isii } from './dice.mjs';
 import { free_around } from './stand.mjs';
 import { sight_on_screen, sight_reaches } from './sight.mjs';
 import { hold_mat_add } from './hold.mjs';
-import { night_nap_down, night_nap_tick } from './night.mjs';
+import { nap_down, nap_tick } from './nap.mjs';
 import { bed_told } from './bed.mjs';
 import { round_mark, round_places_eats } from './round.mjs';
 
@@ -173,8 +173,8 @@ export function moment_napping(game, i) {
 }
 
 // A creature that has eaten its meal lies down where it stopped: full for NAP_T actions (drawn curled: wild_curled), and a line
-// says so; a named one then is her pod where she lies (rules/night.mjs night_nap_down). Called as its meal ends (rules/seek.mjs). `round` is
-// 1 for the nap that ends an Untuva's round (rules/round.mjs): its line is said only in his sight.
+// says so; a named one then is her pod where she lies (rules/nap.mjs nap_down). Called as its meal ends (rules/seek.mjs).
+// `round` is 1 for the nap that ends an Untuva's round (rules/round.mjs): its line is said only in his sight.
 export function moment_nap_start(game, level, i, round) {
   const place = game_here(game);
   const id = place.cr_id[i];
@@ -182,7 +182,7 @@ export function moment_nap_start(game, level, i, round) {
   night_round_set(game.night, id, round === 1 ? record | ROUND_NAPPING : record);
   game_cr_state(game, i, ST_FULL, NAP_T);
   if (round !== 1 || in_sight_on_screen(game, i) === 1) nap_say(game, MSG_NAP, i);
-  night_nap_down(game, level, i);
+  nap_down(game, level, i, place.cr_y[i] * TILE_KEY + place.cr_x[i], NAP_T + 1);
 }
 
 // Is the creature on the walk view's screen and in his sight.
@@ -210,9 +210,9 @@ function nap_wakes(game, i) {
   game_cr_wet(game, i, 0);
 }
 
-// The naps of this place go on one action: a pod whose sleeper's time is up opens and she wakes (nap_wakes). Called after the creatures' turn.
+// The naps of this place go on one action: a pod whose sleeper's time is up opens and she wakes (nap_wakes). After the creatures' turn.
 export function moment_naps_tick(game, level) {
-  const i = night_nap_tick(game, level);
+  const i = nap_tick(game, level);
   if (i >= 0) nap_wakes(game, i);
 }
 

@@ -490,9 +490,9 @@ export function creatures_tick(game, lv, turned, step = NO_STEP) {
   notice_world(game, lv, step, WORLD);
   calm_world(game, lv);
   for (let i = 0; i < pl.cr_n; i++) {
-    const n = pl.cr_n;
+    const before = pl.cr_n;
     creature_turn(game, lv, i, rt, step);
-    if (pl.cr_n < n) i -= 1;   // she curled up into her pod (a nap): the next stands in her place
+    if (pl.cr_n < before) i -= 1;   // she curled up into her pod (a nap): the next stands in her place
   }
   night_close_settled_now(game, lv);
   moment_naps_tick(game, lv);

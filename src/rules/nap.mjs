@@ -1,0 +1,78 @@
+// A nap is the sleeper's pod (owner 2026-11-19: a pod is a mibi asleep in its shell, and nothing lays pods): a named one of a kind that
+// naps after her meal curls up where she stopped and IS her pod, as the Loika is at night (rules/night.mjs), and wakes herself on her tile
+// when the nap is up. A record of a game that laid a meal pod beside the napper is made one mibi on load. Writes only through state/.
+import { NO_LOIKA, NAP_ASLEEP, ID_MAX } from '../data/night.mjs';
+import { IDK_MEAL, WORLD_POD_MAX } from '../data/hold.mjs';
+import { PLACE_RECS } from '../data/expedition.mjs';
+import { game_here } from '../state/game.mjs';
+import { podw_at, podw_remove, podw_set_night } from '../state/hold.mjs';
+import { hold_pod_set_loika } from '../state/hold-her.mjs';
+import { lie_as_pod, pod_opens, creature_of, creature_gone } from './night.mjs';
+
+// A named one of a kind that naps after her meal (her nap begins) curls up where she stopped and is her pod, as the Loika is at night
+// (owner 2026-11-19: a pod is a mibi asleep in its shell, and nothing lays pods). Its row keeps NAP_ASLEEP and the actions left. Returns 1
+// when she is the pod; 0 (she naps standing) when she has no name, the place holds no room for a pod or one lies on her tile.
+export function nap_down(game, lv, i, tile, left) {
+  const pl = game_here(game);
+  const id = pl.cr_id[i];
+  const full = pl.pod.count >= WORLD_POD_MAX || podw_at(pl.pod, pl.cr_x[i], pl.cr_y[i]) >= 0;
+  if (id >= ID_MAX || game.night.name_no[id] === 0 || full) return 0;
+  lie_as_pod(game, game.slot, lv.ground, i, tile);
+  podw_set_night(pl.pod, pl.pod.count - 1, NAP_ASLEEP + left);
+  return 1;
+}
+
+// One action of the naps of this place: each nap pod has an action less to sleep; the one whose time is up opens and she stands on her
+// tile again. Returns her place in the creatures, or -1 when no sleeper of the place woke now.
+export function nap_tick(game, lv) {
+  const pods = game_here(game).pod;
+  for (let i = 0; i < pods.count; i++) {
+    if (pods.loika[i] === NO_LOIKA || pods.night[i] <= NAP_ASLEEP) continue;
+    podw_set_night(pods, i, pods.night[i] - 1);
+    if (pods.night[i] > NAP_ASLEEP) continue;
+    const id = pods.loika[i];
+    pod_opens(game, lv, i, 1);
+    return creature_of(game, id);
+  }
+  return -1;
+}
+
+// The realm id of the mibi a pod is, or NO_LOIKA: a pod of hers (the sleeper's id), or a meal pod (her id is its first number).
+function pod_is(loika, idk, ida) {
+  return loika !== NO_LOIKA ? loika : idk === IDK_MEAL ? ida : NO_LOIKA;
+}
+
+// The place (a cell) of the standing creature of this id, or -1; and her place in that place's creatures.
+function stands_cell(game, id) {
+  for (let cell = 0; cell < PLACE_RECS; cell++) if (stands_at(game.place[cell], id) >= 0) return cell;
+  return -1;
+}
+
+function stands_at(place, id) {
+  for (let i = 0; i < place.cr_n; i++) if (place.cr_id[i] === id) return i;
+  return -1;
+}
+
+// A pod is a mibi asleep in its shell, so one mibi is never two (owner 2026-11-19; a record of a game that laid a meal pod beside the
+// napper): a pod in the case whose mibi also stands makes her one: the pod stays, hers, and the standing one is gone; a meal pod on the
+// ground of a place whose mibi stands is gone and she stays. A pod the Station returned or the ground buried names no mibi: left alone.
+export function nap_one_mibi(game) {
+  const hold = game.hold;
+  for (let i = 0; i < hold.pod_n; i++) {
+    const id = pod_is(hold.pod_loika[i], hold.pod_idk[i], hold.pod_ida[i]);
+    const cell = id === NO_LOIKA ? -1 : stands_cell(game, id);
+    if (cell < 0) continue;
+    const place = game.place[cell];
+    const at = stands_at(place, id);
+    if (hold.pod_loika[i] === NO_LOIKA) hold_pod_set_loika(hold, i, id, place.cr_x[at], place.cr_y[at]);
+    creature_gone(game, cell, at);
+  }
+  for (let cell = 0; cell < PLACE_RECS; cell++) {
+    const pods = game.place[cell].pod;
+    for (let i = pods.count - 1; i >= 0; i--) {
+      if (pods.loika[i] !== NO_LOIKA || pods.idk[i] !== IDK_MEAL || stands_cell(game, pods.ida[i]) < 0) continue;
+      podw_remove(pods, i);
+    }
+  }
+}
+
