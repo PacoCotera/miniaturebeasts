@@ -29,11 +29,13 @@ export const measurer = (model, role) => (model?.metrics && model?.frameSpec
   ? measureRole(model.metrics, model.frameSpec, role) : (line) => line.length * 7.6);
 // A row's looks as the screens say them; a look whose part has no plain noun yet says nothing and is left out.
 const named = (row) => row.words.map((look) => ({ ...look, word: wordText(row.species, look) })).filter((look) => look.word);
-// The looks a row's line says before the pod picture: whole looks only, in the shelf's order (eyes, signature, coat, then the kind's own),
-// up to the first that would not fit (a look is never cut).
+// The looks a row's line says before the pod picture: whole looks only, in the shelf's order (eyes, signature, coat, then the kind's own).
+// A pair's line takes all of its new looks; a look that does not fit whole is skipped and the next is tried (a look is never cut).
 function fitLooks(row, lead, fits) {
   const kept = [];
-  for (const look of byShelfOrder(named(row))) { if (!fits(fill(lead, { words: words([...kept, look]) }))) break; kept.push(look); }
+  for (const look of byShelfOrder(row.kind === "pair" ? named({ species: row.species, words: row.news ?? [] }) : named(row))) {
+    if (fits(fill(lead, { words: words([...kept, look]) }))) kept.push(look);
+  }
   return kept;
 }
 export const words = (ws) => ws.map((w) => w.word).join(", ");
