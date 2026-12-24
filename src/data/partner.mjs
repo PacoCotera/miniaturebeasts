@@ -1,4 +1,4 @@
-import { SP_LOIKA, SP_AZKON } from './species.mjs';
+import { SP_LOIKA, SP_AZKON, SP_UNTUVA } from './species.mjs';
 // The partner on the walk: her states, and where her name sits in the top bar (the walk's 240-wide screen).
 export const PARTNER_NONE = -1;     // no partner carried; also her tile when she has none
 export const PARTNER_HEEL = 0;      // she walks one tile behind him
@@ -29,5 +29,6 @@ export const ONCE_GLOW_DARK = 91;
 // What the Untuva at his heel smells (rules/partner-nose.mjs; the one place of the number): a hidden buried pod within this many tiles of
 // her, by the Call's own round test.
 export const PARTNER_NOSE_REACH = 3;
+export const PARTNER_NOSE_KIND = SP_UNTUVA;   // the kind that has the nose
 // The once-flag of the nose's first line (the rewrite's own, after the calm's), shared by its two readings.
 export const ONCE_NOSE = 93;

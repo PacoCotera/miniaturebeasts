@@ -1,5 +1,6 @@
-// Unit tests of the Untuva's nose (rules/partner-nose.mjs): she smells a buried pod within her reach, goes to it, waits, comes to heel when
-// it is dug up or when he says come, and never goes back to a pod already shown. Made-up open places. Run: node --test src/rules/partner-nose.test.mjs
+// Unit tests of the Untuva's nose (rules/partner-nose.mjs): she smells a buried pod within her reach, goes to it, waits, comes to heel
+// when it is dug up or when he says come, and never goes back to a pod already shown. Made-up open places.
+// Run: node --test src/rules/partner-nose.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { partner_pick, partner_arrive, partner_come } from './partner.mjs';

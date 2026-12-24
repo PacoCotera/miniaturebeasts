@@ -85,11 +85,7 @@ export function menu_open(game, sealed, her, wait, stay) {
   st.far_wait = game.dock.seated !== 0 ? 1 : 0;
   if (her >= 0) row_add(ROW_HER);
   st.pt_name = '';
-  st.pt_come = stay === 2 ? 1 : 0;
-  if (stay !== 0) {   // her partner walks at his heel (stay: 1): the row that tells her to stay; on a pod she smelled (2): "come"
-    st.pt_name = name_out(game.dock.mibi_name, game.partner);
-    row_add(ROW_STAY);
-  }
+  partner_row(game, stay);
   if (game.phase === PHASE_PLACE) row_add(ROW_MAP);
   row_add(ROW_END);
   if (wait !== MENU_WAIT_NONE) row_add(ROW_WAIT);
@@ -97,6 +93,14 @@ export function menu_open(game, sealed, her, wait, stay) {
   row_add(ROW_PROBE);
   row_add(ROW_CASE);
   row_add(ROW_LOG);
+}
+
+// Her partner's row: at his heel (stay: 1) it tells her to stay, on the pod she smelled (stay: 2) it says come.
+function partner_row(game, stay) {
+  st.pt_come = stay === 2 ? 1 : 0;
+  if (stay !== 1 && stay !== 2) return;
+  st.pt_name = name_out(game.dock.mibi_name, game.partner);
+  row_add(ROW_STAY);
 }
 
 function sealed_rows(game) {

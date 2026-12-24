@@ -40,12 +40,17 @@ export function partner_pose(game, night, lee) {
 // time she is not planted, so each planting sets first.
 let planted_since = -1, planted_moves = -1;
 
+// The Untuva's sniff frame, her head down (art.creature_untuva_flinch: 0 her flinch, 1 her sniff); her idle frame when not in the pack.
+function sniff_frame(art, idle) {
+  return art.creature_untuva_flinch === null ? idle : art.creature_untuva_flinch[1];
+}
+
 // Her frame: planted, curled (waiting at night), her alert frame (waiting by day) or `idle` (at heel, or waiting without one).
 export function partner_frame(pose, art, idle, sc) {
   if (pose !== POSE_PLANTED) planted_since = -1;
   if (pose === POSE_CURL) return curl_art(art, sc.game.dock.mibi_sp[sc.game.partner], false)[0];
   if (pose === POSE_WATCH) return art.creature_alert[PARTNER_ALERT_FRAME];
-  if (pose === POSE_NOSE) return art.creature_untuva_flinch !== null ? art.creature_untuva_flinch[1] : idle;   // 0 her flinch, 1 her sniff
+  if (pose === POSE_NOSE) return sniff_frame(art, idle);
   if (pose !== POSE_PLANTED) return idle;
   if (planted_since < 0 || planted_moves !== sc.game.moves) { planted_since = sc.now; planted_moves = sc.game.moves; }
   return art.creature_azkon_planted[sc.motion !== 0 && sc.now - planted_since < WILD_PLANTED_MS ? 0 : 1];

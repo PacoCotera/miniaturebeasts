@@ -245,13 +245,13 @@ export function pods_call_find(pl, cx, cy, radius) {
 // list, or -1. The Untuva at his heel smells it (rules/partner-nose.mjs); nothing is shown here.
 export function pods_nose_find(pl, cx, cy, radius) {
   let best = -1;
-  let best_d = 0;
+  let best_sq = 0;
   for (let i = 0; i < pl.pod.count; i++) {
     if (pl.pod.hid[i] === 0 || pl.pod.bur[i] === 0) continue;
     const dx = pl.pod.x[i] - cx;
     const dy = pl.pod.y[i] - cy;
-    const d = dx * dx + dy * dy;
-    if (in_call_round(dx, dy, radius) === 1 && (best < 0 || d < best_d)) { best = i; best_d = d; }
+    const sq = dx * dx + dy * dy;
+    if (in_call_round(dx, dy, radius) === 1 && (best < 0 || sq < best_sq)) { best = i; best_sq = sq; }
   }
   return best;
 }
@@ -259,11 +259,11 @@ export function pods_nose_find(pl, cx, cy, radius) {
 // The nearest buried pod that shows (a Call or her nose showed it) and is not dug up yet, by the tiles between it and (cx, cy), or -1.
 export function pods_shown_buried_near(pl, cx, cy) {
   let best = -1;
-  let best_d = 0;
+  let best_far = 0;
   for (let i = 0; i < pl.pod.count; i++) {
     if (pl.pod.hid[i] === 1 || pl.pod.bur[i] === 0) continue;
-    const d = Math.abs(pl.pod.x[i] - cx) + Math.abs(pl.pod.y[i] - cy);
-    if (best < 0 || d < best_d) { best = i; best_d = d; }
+    const far = Math.abs(pl.pod.x[i] - cx) + Math.abs(pl.pod.y[i] - cy);
+    if (best < 0 || far < best_far) { best = i; best_far = far; }
   }
   return best;
 }
