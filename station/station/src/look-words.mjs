@@ -12,7 +12,10 @@ const NOUN = {
   S17: ["curl"], S18: ["curtain"], S19: ["tail"], S20: ["coin", "coins"]
 };
 // With a count the noun agrees with it; with none the kind's plural stands (a kind with one form has only it).
-const noun = (species, count) => { const forms = NOUN[species]; return forms ? (count != null && Number(count) === 1 ? forms[0] : forms[1] ?? forms[0]) : ""; };
+const noun = (species, count) => {
+  const forms = NOUN[species];
+  return forms ? (count != null && Number(count) === 1 ? forms[0] : forms[1] ?? forms[0]) : "";
+};
 export const SIGNATURE_COUNT = "signature-count", SIGNATURE_SIZE = "signature-size", SIGNATURE_CURL = "signature-curl";
 // Words that are never shown: the middle of a scale, an ordinary efficiency and the off/on of a trait with no middle.
 export const skipWord = (word) => word === "between" || word === "ordinary" || word === "off/on";
@@ -24,7 +27,7 @@ export const signatureWords = (species, count, size = "", curl = "") => {
   const word = noun(species, has ? count : null);
   return word ? [has ? count : "", size, curl, word].filter(Boolean).join(" ") : has ? String(count) : "";
 };
-// A trait's look as one phrase: the words a screen shows for the traits with no part of their own (editorial 12-24). By trait id, then the look.
+// A trait's look as one phrase: what a screen shows for the traits with no part of their own (editorial 12-24). By trait id, then look.
 const FORM = {
   "eye-size": { small: "small eyes", large: "large eyes" },
   stride: { "short steps": "short steps", "long steps": "long steps" },
@@ -53,17 +56,22 @@ const PART = {
   "eye spacing": "eyes", tint: "coat", shade: "coat", attitude: "face"
 };
 const NAMES_ITS_PART = ["eyes", "ears"];
-export function lookText(species, trait, word, isScale, traitName) {
-  if (skipWord(word)) return "";
-  if (trait === "iris") return `${word} eyes`;
-  if (trait === "markings") return `${word} coat`;
-  if (trait === SIGNATURE_COUNT) return signatureWords(species, word);
-  if (trait === SIGNATURE_SIZE) return signatureWords(species, null, word);
-  if (trait === SIGNATURE_CURL) return signatureWords(species, null, "", word);
-  if (FORM[trait]) return FORM[trait][word] ?? "";
-  const name = traitName.toLowerCase();
+// A signature trait's look, by trait id: the count, the size and the curl each take the kind's noun.
+const SIGNATURE = {
+  [SIGNATURE_COUNT]: (species, word) => signatureWords(species, word),
+  [SIGNATURE_SIZE]: (species, word) => signatureWords(species, null, word),
+  [SIGNATURE_CURL]: (species, word) => signatureWords(species, null, "", word)
+};
+const BY_NAME = { iris: (word) => `${word} eyes`, markings: (word) => `${word} coat` };
+const partOf = (word, name) => {
   if (NAMES_ITS_PART.includes(name)) return word;
   return PART[name] ? `${word}${name === "eye spacing" ? "-set" : ""} ${PART[name]}` : "";
+};
+export function lookText(species, trait, word, isScale, traitName) {
+  if (skipWord(word)) return "";
+  if (BY_NAME[trait]) return BY_NAME[trait](word);
+  if (SIGNATURE[trait]) return SIGNATURE[trait](species, word);
+  return FORM[trait] ? FORM[trait][word] ?? "" : partOf(word, traitName.toLowerCase());
 }
 // A mibi's looks in a text line, from ownLooks' { trait: look }: the room menu says its marking and eyes; the list says its signature.
 export const menuLooks = (species, looks, keep) => keep
@@ -77,7 +85,7 @@ export const byShelfOrder = (looks) => looks
   .map((look, at) => ({ look, at }))
   .sort((one, other) => RANK(one.look.trait) - RANK(other.look.trait) || one.at - other.at)
   .map((one) => one.look);
-// A strip look ({ species, trait, traitName, shape, word }, as nursery-board.boardOf gives it) as the board's strip and the Library's page say it.
+// A strip look ({ species, trait, traitName, shape, word }, as boardOf gives it) as the board's strip and the Library say it.
 export const stripName = (look) => lookText(look.species, look.trait, look.word, look.shape === "scale", look.traitName);
 export const wordText = (species, look) => {
   const trait = frameOf(species)?.chapters.flatMap((chapter) => chapter.traits).find((one) => one.id === look.trait);

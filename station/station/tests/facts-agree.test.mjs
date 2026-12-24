@@ -119,12 +119,15 @@ test("22: a shelf row names one new look: a set's look before a scale's end, and
   assert.equal(lookText("S01", "x", "thin rings", true, "Eyes"), "thin rings");
   assert.equal(lookText("S01", "x", "fast", true, "Pace"), "", "a trait with no form says nothing");
   const said = (species, trait, word) => lookText(species, trait, word, true, trait);
-  assert.deepEqual([["eye-size", "large"], ["pace", "quick"], ["curiosity", "seeking"], ["strength", "light"], ["flap", "slow beat"], ["phase", "faint"], ["drive", "bursts"], ["brow-tassels", "off"]].map(([trait, word]) => said("S03", trait, word)),
+  const looks = [["eye-size", "large"], ["pace", "quick"], ["curiosity", "seeking"], ["strength", "light"], ["flap", "slow beat"]];
+  looks.push(["phase", "faint"], ["drive", "bursts"], ["brow-tassels", "off"]);
+  assert.deepEqual(looks.map(([trait, word]) => said("S03", trait, word)),
     ["large eyes", "quick pace", "always seeking", "little strength", "slow wingbeat", "faint body", "goes in bursts", "no tassels"]);
   assert.equal(said("S04", "weave", "straight"), "runs straight");
   for (const word of ["between", "ordinary", "off/on"]) assert.equal(said("S03", "thrift", word), "", `${word} is never shown`);
   assert.equal(said("S03", "thrift", "thrifty"), "thrifty");
-  assert.deepEqual([signatureWords("S20", 3, "small"), signatureWords("S01", 1, "big"), signatureWords("S20", null, "big"), signatureWords("S11", null, "", "coiled"), signatureWords("S03", null, "small", "coiled")],
-    ["3 small coins", "1 big leaf", "big coins", "coiled antennae", "small coiled tail tip"]);
+  const signs = [signatureWords("S20", 3, "small"), signatureWords("S01", 1, "big"), signatureWords("S20", null, "big")];
+  signs.push(signatureWords("S11", null, "", "coiled"), signatureWords("S03", null, "small", "coiled"));
+  assert.deepEqual(signs, ["3 small coins", "1 big leaf", "big coins", "coiled antennae", "small coiled tail tip"]);
   assert.equal(lookText("S16", "signature-size", "big", true, "Signature size"), "big sparks");
 });

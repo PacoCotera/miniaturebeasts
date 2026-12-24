@@ -46,7 +46,8 @@ export function looksOf(st, m, Sg) {
   const sp = S.speciesOf(m), fr = frameOf(sp), kin = living(st).filter((x) => S.speciesOf(x) === sp);
   if (kin.length < 2) return [fill(Sg.card.only, { Species: S.spName(m) })];
   const mine = ownLooks(fr, m), all = kin.map((x) => ownLooks(fr, x)), out = [];
-  if (all.some((other) => other[SIGNATURE_COUNT] !== mine[SIGNATURE_COUNT] || other[SIGNATURE_SIZE] !== mine[SIGNATURE_SIZE] || other[SIGNATURE_CURL] !== mine[SIGNATURE_CURL])) {
+  const same = (other) => [SIGNATURE_COUNT, SIGNATURE_SIZE, SIGNATURE_CURL].every((trait) => other[trait] === mine[trait]);
+  if (!all.every(same)) {
     const line = signatureWords(sp, mine[SIGNATURE_COUNT], mine[SIGNATURE_SIZE] ?? "", mine[SIGNATURE_CURL] ?? ""); if (line) out.push(line);
   }
   return out;
