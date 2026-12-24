@@ -31,7 +31,8 @@ test('the two bodies and the charged and warm frames differ, and every picture h
   assert.notDeepEqual(Array.from(a.small.plain.pixels), Array.from(a.small_b.plain.pixels));
   assert.notDeepEqual(Array.from(a.small.charged[0].pixels), Array.from(a.small.charged[1].pixels));
   assert.notDeepEqual(Array.from(a.small.warm[0].pixels), Array.from(a.small.warm[1].pixels));
-  assert.equal(a.small_b.charged, null);
+  assert.notDeepEqual(Array.from(a.small_b.charged[0].pixels), Array.from(a.small_b.charged[1].pixels));
+  assert.notDeepEqual(Array.from(a.small_b.charged[0].pixels), Array.from(a.small.charged[0].pixels));
   assert.equal(a.tall.still, a.tall.plain);
   assert.ok(sum(a.tuft) > 20 && sum(a.shard) > 10 && sum(a.cup_full) > 100);
 });

@@ -45,6 +45,7 @@ import { incubatorTick } from "./intents/incubator.mjs";
 import { enter as enterHabitat, endMeet } from "./intents/habitat.mjs";
 import { cuttingHatch, landHatch } from "./intents/incubator.mjs";
 import { arrivePending } from "./intents/arrival.mjs";
+import { watching } from "./intents/frame.mjs";
 import { registerPictures, iconRequests, movingSource, libraryMade, wantLibrary, droppedPictures } from "./pictures.mjs";
 import { setMovingSource } from "./moving.mjs";
 import { dispatch, INTENTS, heldKey, barMessage, barLine } from "./intents/index.mjs";
@@ -298,7 +299,8 @@ export function screenProps(plate, plateUp = false) {
   if (shownLight !== light) { if (shownLight) { dropLight(shownLight); for (const id of roomPictureIds(shownRoomNow(), shownLight)) if (STEP_ID.test(id)) dropAsset(id); } shownLight = light; }   // a step's room pictures are derived: the last step's are dropped (the paintings stay)   // one light's graded residents in the manifest (fix 7): re-derived from the cached master if a light returns
   if (UI.idle) {   // Idle: the whole screen, no frame but its line (frame.json idle): the living window's people, the painting's slot and the one line
     const rest = UI.landRest, idleAt = UI.idleAt, now = Date.now();   // idleAt, now: the rest line's news (away.mjs)
-    const idle = { st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, meet: UI.meet, idleAt, now, ...living() };
+    const wading = watching(UI, SPECS.frame, now) ? UI.viv.wading : [];   // the doings the rest line may say, while he is watching
+    const idle = { st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, meet: UI.meet, idleAt, now, wading, ...living() };
     const body = rest ? podsBody(rest.pods) : idleBuild(idle, SPECS.frame, METRICS);   // resting on your land: the close view alone
     registerPictures(body.requests, { podById, frameOf, mibiGenome: (id) => mibiById(id)?.genome });
     const ids = new Set(body.requests.map((r) => r.id)); walk(body.props, ids);
