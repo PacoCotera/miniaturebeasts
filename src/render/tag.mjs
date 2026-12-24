@@ -21,6 +21,9 @@ const POINTER_W = 2;
 const GAP = 2;                                              // the faced label beside or above her: this far from her picture
 const ALERT_H = 9;                                           // the "!" or the sleep "z" above her head, when she shows it
 const SHIFT = Int8Array.from([0, -4, 4, -8, 8, -12, 12]);    // beside her, level with her body: the shifts to try, nearest first
+const ABOVE_NEAR = TILE >> 1;                               // above her, clear of the others: this far to a side at most
+const NEAR_MARGIN = 2;                                      // the room kept round a neighbour in that round (TAG_MARGIN in the first)
+const ROW_UP = ALERT_H + NEAR_MARGIN;                       // the higher row over her head: clear of the tiles beside her, their margin too
 const FOOT = Math.max(TILE - 1, PAWN_DY + 33) + TAG_MARGIN;   // the row below her feet and the ring round them
 // The creatures, the pawn, the stones, the fruit, the pods, the warned strike's tile, the stray's tile and the message box.
 const BLOCK_MAX = CR_MAX + 1 + FEAT_MAX + FRUIT_PLACE_MAX + WORLD_POD_MAX + 3;
@@ -43,7 +46,7 @@ export function tag_new() {
 // (filled by tag_spot). render/ may not read ui/, so the ui side that owns the box fills msg.
 export function tag_in_new() {
   const her = { x: 0, y: 0, w: CREATURE_SIZE, h: CREATURE_SIZE, mid_y: 0, pawn_x: 0 };
-  return { sc: null, art: null, cam: null, self: 0, faced: 0, name_w: 0, now: 0, motion: 0, msg: { x: 0, y: 0, w: 0, h: 0 }, her };
+  return { sc: null, art: null, cam: null, self: 0, faced: 0, clear_only: 0, name_w: 0, now: 0, motion: 0, msg: { x: 0, y: 0, w: 0, h: 0 }, her };
 }
 
 // A rectangle to keep clear as it is, with no margin.
@@ -58,12 +61,12 @@ function block_put(x, y, width, height) {
 
 // A thing's box ({ left, top, right, bottom }) relative to its tile's corner `corner` ({ x, y }, screen pixels), never smaller than the
 // tile, and the margin round it.
-function block_add(corner, box) {
+function block_add(corner, box, margin) {
   const left = Math.min(0, box.left);
   const top = Math.min(0, box.top);
   block_put(
-    corner.x + left - TAG_MARGIN, corner.y + top - TAG_MARGIN, Math.max(TILE, box.right) - left + 2 * TAG_MARGIN,
-    Math.max(TILE, box.bottom) - top + 2 * TAG_MARGIN
+    corner.x + left - margin, corner.y + top - margin, Math.max(TILE, box.right) - left + 2 * margin,
+    Math.max(TILE, box.bottom) - top + 2 * margin
   );
 }
 
@@ -92,14 +95,14 @@ const screen_y = (py, cam) => BAR_H + py - cam.y;
 // The pawn and the other wild ones that are not hiding and are within sight (the reference's `k.inS`: the distance, not the veil, for a
 // wild one shows under the veil too, and creature_seen is that distance): each with the room its bubble, pips and flee lines take
 // (creature `self` is the tag's own).
-function actors_block(inp) {
+function actors_block(inp, margin) {
   const { sc, cam } = inp;
   const pl = game_here(sc.game);
   for (let i = 0; i < pl.cr_n; i++) {
     if (i === inp.self || pl.cr_hide[i] !== 0 || creature_seen(sc, pl.cr_x[i], pl.cr_y[i]) !== 1) continue;
     const pose = wild_pose(sc.fx, sc.game, i, inp.now, inp.motion);
     const box = { left: PAWN_DX - 4, top: PAWN_DY - 9, right: PAWN_DX + 36, bottom: PAWN_DY + 36 };
-    block_add({ x: screen_x(pose.x, cam), y: screen_y(pose.y, cam) }, box);
+    block_add({ x: screen_x(pose.x, cam), y: screen_y(pose.y, cam) }, box, margin);
   }
 }
 
@@ -107,12 +110,13 @@ function actors_block(inp) {
 function pawn_block(sc, cam) {
   const pawn = sc.fx.pl;
   const with_fruit = { left: PAWN_DX, top: PAWN_DY - 6, right: PAWN_DX + 32, bottom: PAWN_DY + 32 };
-  block_add({ x: screen_x(pawn.x, cam), y: screen_y(pawn.y, cam) }, with_fruit);
+  block_add({ x: screen_x(pawn.x, cam), y: screen_y(pawn.y, cam) }, with_fruit, TAG_MARGIN);
 }
 
 // The tile (tx, ty) of the picture, apron counted, with its margin: what stands on it is drawn.
 function tile_zone(cam, tx, ty) {
-  block_add({ x: screen_x(tx * TILE, cam), y: screen_y(ty * TILE, cam) }, { left: 0, top: 0, right: TILE, bottom: TILE });
+  const whole = { left: 0, top: 0, right: TILE, bottom: TILE };
+  block_add({ x: screen_x(tx * TILE, cam), y: screen_y(ty * TILE, cam) }, whole, TAG_MARGIN);
 }
 
 // The same when the explorer sees what stands there.
@@ -159,7 +163,7 @@ function message_block(msg) {
 // Everything the tag keeps clear of, but the wild one it belongs to (creature `self`).
 function blocks_fill(inp) {
   block_n = 0;
-  actors_block(inp);
+  actors_block(inp, TAG_MARGIN);
   pawn_block(inp.sc, inp.cam);
   finds_block(inp.sc, inp.cam);
   strikes_block(inp.sc, inp.cam);
@@ -173,6 +177,13 @@ function blocks_fill_faced(inp) {
   pawn_block(inp.sc, inp.cam);
   message_block(inp.msg);
   block_put(inp.her.x, inp.her.y, inp.her.w, inp.her.h);
+}
+
+// What the faced one's tag keeps clear of next: every animal (a neighbour's bubble may be touched by the 2 px margin, not covered),
+// the pawn, the message box and her own picture; it may cover a stone, a fruit or a pod.
+function blocks_fill_animals(inp) {
+  blocks_fill_faced(inp);
+  actors_block(inp, NEAR_MARGIN);
 }
 
 // The pointer and the panel both inside the view and clear of every block.
@@ -238,6 +249,51 @@ function spot_above(out, her) {
   return 0;
 }
 
+// The faced label over her head with its stem pointing down at her middle (above her bubble when one is shown): at most half a tile to a
+// side (the stem stays over her middle, so inside the label), in `rows` rows, the second ROW_UP higher. 1 when one is clear.
+function spot_over(out, her, rows) {
+  const base_x = her.x + (her.w >> 1) - (out.w >> 1);
+  const reach = Math.min(ABOVE_NEAR, (out.w >> 1) - POINTER_W - 1);
+  out.pw = POINTER_W;
+  out.ph = TAG_PTR;
+  out.px = her.x + (her.w >> 1) - 1;
+  for (let row = 0; row < rows; row++) {
+    out.py = her.y - GAP - TAG_PTR - row * ROW_UP;
+    out.y = out.py - TAG_H;
+    for (let try_i = 0; try_i < 2 * (reach + 1); try_i++) {
+      out.x = base_x + ((try_i & 1) === 0 ? -(try_i >> 1) : try_i >> 1);
+      if (spot_clear(out) === 1) return 1;
+    }
+  }
+  return 0;
+}
+
+// How many rows over her head the label may try: the second, one bubble higher, only when the animals themselves take the first.
+function over_rows(out, inp) {
+  block_n = 0;
+  actors_block(inp, NEAR_MARGIN);
+  return spot_over(out, inp.her, 1) === 1 ? 1 : 2;
+}
+
+// The faced one, no place clear of everything: first one clear of every animal, the pawn, the box and her own picture (over her head,
+// then beside her; it may cover a stone, a fruit or a pod), then today's last resort, not for one with inp.clear_only (she plays or sleeps
+// and he does not face her). out.kept_relaxed tells which round it came from.
+function pick_faced(out, inp, x0, y0) {
+  const her = inp.her;
+  her.pawn_x = screen_x(inp.sc.fx.pl.x, inp.cam) + (TILE >> 1);
+  const rows = over_rows(out, inp);
+  blocks_fill_animals(inp);
+  if (spot_over(out, her, rows) === 1 || spot_beside(out, her) === 1) { out.kept_relaxed = 2; return 1; }
+  if (inp.clear_only === 1) return 0;
+  out.kept_relaxed = 1;
+  out.pw = POINTER_W;
+  out.ph = TAG_PTR;
+  out.px = x0 + (TILE >> 1) - 1;
+  blocks_fill_faced(inp);
+  if (spot_below(out, x0, y0) === 1) return 1;
+  return spot_beside(out, her) === 1 ? 1 : spot_above(out, her);
+}
+
 // Picks the tag of creature inp.self: the places below her in turn, then above her; for the faced one it hardly gives up (see tag_spot).
 function tag_pick(out, inp, lift) {
   const pose = wild_pose(inp.sc.fx, inp.sc.game, inp.self, inp.now, inp.motion);
@@ -245,10 +301,9 @@ function tag_pick(out, inp, lift) {
   // the faced one's spot is kept, so it is taken from her tile, not from her sliding pose
   const x0 = screen_x(inp.faced === 1 ? (here.cr_x[inp.self] + APRON) * TILE : pose.x, inp.cam);
   const y0 = screen_y(inp.faced === 1 ? (here.cr_y[inp.self] + APRON) * TILE : pose.y, inp.cam);
-  const width = inp.name_w + 10;
   out.pw = POINTER_W;
   out.ph = TAG_PTR;
-  out.w = width;
+  out.w = inp.name_w + 10;
   out.h = TAG_H;
   out.px = x0 + (TILE >> 1) - 1;
   const her = inp.her;
@@ -256,47 +311,55 @@ function tag_pick(out, inp, lift) {
   her.y = y0 + PAWN_DY - lift;
   her.h = CREATURE_SIZE + lift;
   her.mid_y = y0 + PAWN_DY + (CREATURE_SIZE >> 1);
-  out.kept_relaxed = 0;   // 1 when the place found may cover the other wild ones, stones, fruit, pods and the strike mark
+  out.kept_relaxed = 0;   // 1 when the place found may cover the other wild ones and more; 2 when only stones, fruit and pods
   blocks_fill(inp);
   if (spot_find(out, inp, x0, y0) === 1) return 1;
-  if (inp.faced !== 1) return 0;
-  out.kept_relaxed = 1;
-  her.pawn_x = screen_x(inp.sc.fx.pl.x, inp.cam) + (TILE >> 1);
-  blocks_fill_faced(inp);
-  if (spot_below(out, x0, y0) === 1) return 1;
-  return spot_beside(out, inp.her) === 1 ? 1 : spot_above(out, inp.her);
+  return inp.faced === 1 ? pick_faced(out, inp, x0, y0) : 0;
 }
 
-// The kept spot, still good? The same creature, neither she nor he on another tile, the same lift above her head, and nothing in it:
-// her own picture (as her tile's, her pose and frames do not count), the pawn, the message box and, unless it was picked where they may be
-// covered, the other things the tag keeps clear of.
-function kept_holds(out, inp, cx, cy, lift) {
-  const pl = game_here(inp.sc.game);
-  if (out.kept !== 1 || out.kept_id !== pl.cr_id[inp.self] || out.w !== inp.name_w + 10) return 0;
-  if (out.kept_cx !== cx || out.kept_cy !== cy) return 0;
-  const tx = Math.floor(inp.sc.fx.pl.x / TILE);
-  const ty = Math.floor(inp.sc.fx.pl.y / TILE);
-  if (out.kept_tx !== tx || out.kept_ty !== ty || out.kept_lift !== lift) return 0;
-  const dx = out.kept_cam_x - inp.cam.x;
-  const dy = out.kept_cam_y - inp.cam.y;
-  out.px += dx; out.x += dx; out.py += dy; out.y += dy;
-  out.kept_cam_x = inp.cam.x;
-  out.kept_cam_y = inp.cam.y;
+// Her rectangle, as her tile's: the picture and the lift above her head.
+function her_set(inp, cx, cy, lift) {
   const her = inp.her;
   her.x = screen_x((cx + APRON) * TILE, inp.cam) + PAWN_DX;
   her.y = screen_y((cy + APRON) * TILE, inp.cam) + PAWN_DY - lift;
   her.h = CREATURE_SIZE + lift;
   her.mid_y = her.y + lift + (CREATURE_SIZE >> 1);
   her.pawn_x = screen_x(inp.sc.fx.pl.x, inp.cam) + (TILE >> 1);
+}
+
+// Is the kept spot still hers: the same creature and width, neither she nor he on another tile, the same lift above her head?
+function kept_same(out, inp, cx, cy, lift) {
+  const pl = game_here(inp.sc.game);
+  if (out.kept !== 1 || out.kept_id !== pl.cr_id[inp.self] || out.w !== inp.name_w + 10) return 0;
+  if (out.kept_cx !== cx || out.kept_cy !== cy) return 0;
+  const tx = Math.floor(inp.sc.fx.pl.x / TILE);
+  const ty = Math.floor(inp.sc.fx.pl.y / TILE);
+  return out.kept_tx === tx && out.kept_ty === ty && out.kept_lift === lift ? 1 : 0;
+}
+
+// The kept spot, still good? The same creature, neither she nor he on another tile, the same lift above her head, and nothing in it:
+// her own picture (as her tile's, her pose and frames do not count), the pawn, the message box and, unless it was picked where they may be
+// covered, the other things the tag keeps clear of.
+function kept_holds(out, inp, cx, cy, lift) {
+  if (kept_same(out, inp, cx, cy, lift) === 0) return 0;
+  const dx = out.kept_cam_x - inp.cam.x;
+  const dy = out.kept_cam_y - inp.cam.y;
+  out.px += dx; out.x += dx; out.py += dy; out.y += dy;
+  out.kept_cam_x = inp.cam.x;
+  out.kept_cam_y = inp.cam.y;
+  her_set(inp, cx, cy, lift);
   if (out.kept_relaxed === 1) blocks_fill_faced(inp);
+  else if (out.kept_relaxed === 2) blocks_fill_animals(inp);
   else blocks_fill(inp);
   return spot_clear(out);
 }
 
 // Sets out to the tag of creature inp.self and returns 1, or returns 0 when no place is clear. The pointer is out.p*, the panel
 // out.x, y, w, h; screen pixels. For the creature he faces (inp.faced 1) it hardly gives up: no clear place, then one that may cover
-// the other wild ones, stones, fruit, pods and the strike mark; then (a plain box, no pointer) beside her on the side away from the pawn,
-// then the other side, then above her head. Never on her own picture, the pawn or the message box, and inside the view; else hidden.
+// the other wild ones, stones, fruit, pods and the strike mark, but clear of every animal: over her head (a stem pointing down at her,
+// at most half a tile aside), then beside her; then one that may cover the other wild ones: beside her on the side away from the pawn,
+// then the other side, then above her head (plain boxes, no pointer). Never on her own picture, the pawn or the message box, and inside
+// the view; else hidden.
 // The faced one's spot is picked once and kept while he faces her and neither moves to another tile; picked again when something comes
 // into it or her bubble comes or goes. The lift above her head is her bubble's (the "!", the "...", the sleep "z"): the label clears it.
 export function tag_spot(out, inp) {
