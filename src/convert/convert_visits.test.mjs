@@ -7,7 +7,8 @@ import { save_convert } from './convert.mjs';
 import { DROPPED } from './dropped.mjs';
 import { fix_v10_afoot } from '../../tools/rigs/convert-fixtures.mjs';
 import { SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE, FOUND_MAX } from '../data/save-limits.mjs';
-import { ONCE_KEY, ONCE_TEACH_EATS, ONCE_MET } from '../data/once.mjs';
+import { ONCE_KEY, ONCE_TEACH_EATS } from '../data/once.mjs';
+import { once_met } from '../data/once-met.mjs';
 import { TILE_FLAG } from '../data/probe-tiles.mjs';
 
 const NOW = Date.UTC(2026, 11, 1);
@@ -20,7 +21,7 @@ test('found: each key is its code, in the order spent; a key with no code is cou
   const out = conv(old);
   assert.equal(out.err, SAVE_OK);
   assert.equal(out.record.found_count, 3);
-  assert.deepEqual(Array.from(out.record.found.slice(0, 4)), [ONCE_MET + TILE_FLAG, ONCE_TEACH_EATS, ONCE_KEY.indexOf('shield'), 0]);
+  assert.deepEqual(Array.from(out.record.found.slice(0, 4)), [once_met(TILE_FLAG), ONCE_TEACH_EATS, ONCE_KEY.indexOf('shield'), 0]);
   const row = dropped_of(out, 'found[] (a key with no code)');
   assert.deepEqual([row.count, row.listed], [1, 1]);
 });

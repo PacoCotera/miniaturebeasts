@@ -83,6 +83,12 @@ function landmark_line(loaded, game, cell) {
   return name === '' ? WORD_CARD_LANDMARK_NO_NAME : name + WORD_CARD_LANDMARK;
 }
 
+// The same for a landmark found only: '' when the place has none or it is not found.
+export function landmark_found_line(loaded, game, cell) {
+  if (known_has_landmark(loaded.map, cell) === 0 || known_landmark_found(game, loaded.map, cell) === 0) return '';
+  return landmark_line(loaded, game, cell);
+}
+
 // The Loikas last seen in the place at `cell`, those of today first, then the latest turn first (insertion: a place holds few).
 function who_gather(game, cell) {
   who.length = 0;

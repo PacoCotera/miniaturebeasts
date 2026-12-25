@@ -189,3 +189,4 @@ test('with a target set the draw is asked for the way to it, his place first; wi
   assert.equal(map_ask(game, 0).way_n, 0, 'no way over what he has seen');
   map_key(game, ACT_BACK);
 });
+

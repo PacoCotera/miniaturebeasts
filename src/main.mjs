@@ -45,7 +45,7 @@ import { tabs_build } from './ui/case-tabs.mjs';
 import { cond_line_build, cond_line_blink } from './ui/cond-line.mjs';
 import { end_build, end_tally_running } from './ui/end.mjs';
 import { log_build } from './ui/log.mjs';
-import { map_ask, map_line_show, map_card_show, map_finding } from './ui/map.mjs';
+import { map_ask, map_line_show, map_card_show, map_finding, peek_landmark_line } from './ui/map.mjs';
 import { map_hold } from './ui/map-layers.mjs';
 import { screen_build, card_icons_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip,
   screen_hide_band } from './ui/screen.mjs';
@@ -132,7 +132,7 @@ function peek_redraw() {
   peek_fill(peek_items, play.game, play.held.lv[play.game.slot]);
   peek_draw(view.pixels, play, loaded, peek_items, scene.pieces_art);
   conditions_fill(status.wx, play.game, play.rec.seed, status.part);
-  screen_peek(status);
+  screen_peek(status, peek_landmark_line(loaded, play.game));
 }
 
 // The walk or the map in the view, with the screen's words. The map is the start map, the reach view and the menu's Map over a place.
