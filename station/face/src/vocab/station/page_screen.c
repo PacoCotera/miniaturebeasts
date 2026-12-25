@@ -46,14 +46,31 @@ void word_mibiPage(void) {
       if (*a) { v_name("page.sampleGlyph"); v_slot("page.sampleGlyph", a, NULL, v_si(S, W_ ".sample.glyph.x", 0), v_si(S, W_ ".sample.glyph.y", 0), 24, 24, 1); }
     }
     snprintf(t, sizeof t, "%s", v_pstr(R ".tag")); snprintf(rr, sizeof rr, "%s", v_sstr(S, W_ ".tag.role")); if (*t) { int tx = v_si(S, W_ ".tag.textX", tg[0]); v_say_in("page.tag", t, tx, tg[0] + tg[2] - tx, v_si(S, W_ ".tag.baseline", 0), V_ANCHOR_BASE, rr, "glass"); }
-    /* what she can spend (props regions.page.hand): a count each, its figure after the picture the stage holds; the places are the spec's sums, the same as views/page-props.mjs handOf */
-    { int hn = v_plen(R ".hand.items"); if (hn > 0) {
-        int pad = v_si(S, W_ ".hand.pad", 0), ig = v_si(S, W_ ".hand.iconGap", 0), numW = v_si(S, W_ ".hand.numW", 0), between = v_si(S, W_ ".hand.between", 0), total = 2 * pad + between * (hn - 1), pxs[8];
-        char hr[32], hd[32]; snprintf(hr, sizeof hr, "%s", v_sstr(S, W_ ".hand.role")); snprintf(hd, sizeof hd, "%s", v_sstr(S, W_ ".hand.dimRole")); if (hn > 8) hn = 8;
-        for (int i = 0; i < hn; i++) { pxs[i] = v_pbool(v_fmt(R ".hand.items.%d.glyph", i), 0) ? v_si(S, W_ ".hand.glyph", 0) : v_si(S, W_ ".hand.icon", 0); total += pxs[i] + ig + numW; }
-        int hx = v_si(S, W_ ".hand.right", 0) - total + pad; v_region("page.hand", LAYER_TYPE);
-        for (int i = 0; i < hn; i++) { char id[40]; snprintf(t, sizeof t, "%s", v_pstr(v_fmt(R ".hand.items.%d.text", i))); snprintf(id, sizeof id, "page.hand.%d", i);
-          say(id, t, hx + pxs[i] + ig, v_si(S, W_ ".hand.y", 0) + v_si(S, W_ ".hand.baseline", 0), v_pbool(v_fmt(R ".hand.items.%d.dim", i), 0) ? hd : hr, V_ALIGN_LEFT); hx += pxs[i] + ig + numW + between; } } }
+    /* what she can spend (props regions.page.hand): a count each, its figure after the picture the stage holds; the places are the spec's
+       sums, the same as views/page-head.mjs */
+    int hn = v_plen(R ".hand.items");
+    if (hn > 8) hn = 8;
+    if (hn > 0) {
+      int pad = v_si(S, W_ ".hand.pad", 0), gap = v_si(S, W_ ".hand.iconGap", 0), numW = v_si(S, W_ ".hand.numW", 0);
+      int between = v_si(S, W_ ".hand.between", 0), total = 2 * pad + between * (hn - 1), size[8], boxTop = v_si(S, W_ ".hand.y", 0);
+      char role[32], dim[32];
+      snprintf(role, sizeof role, "%s", v_sstr(S, W_ ".hand.role"));
+      snprintf(dim, sizeof dim, "%s", v_sstr(S, W_ ".hand.dimRole"));
+      for (int i = 0; i < hn; i++) {
+        size[i] = v_pbool(v_fmt(R ".hand.items.%d.glyph", i), 0) ? v_si(S, W_ ".hand.glyph", 0) : v_si(S, W_ ".hand.icon", 0);
+        total += size[i] + gap + numW;
+      }
+      int left = v_si(S, W_ ".hand.right", 0) - total + pad;
+      v_region("page.hand", LAYER_TYPE);
+      for (int i = 0; i < hn; i++) {
+        char id[40];
+        snprintf(t, sizeof t, "%s", v_pstr(v_fmt(R ".hand.items.%d.text", i)));
+        snprintf(id, sizeof id, "page.hand.%d", i);
+        const char *use = v_pbool(v_fmt(R ".hand.items.%d.dim", i), 0) ? dim : role;
+        say(id, t, left + size[i] + gap, boxTop + v_si(S, W_ ".hand.baseline", 0), use, V_ALIGN_LEFT);
+        left += size[i] + gap + numW + between;
+      }
+    }
     /* the rows fill from `top`; a kind with more chapters than fit starts higher, never below the foot (views/page-props.mjs, the same rule for the picture) */
     int n = v_plen(R ".rail.cells"), h = v_si(S, W_ ".rows.h", 56), gap = v_si(S, W_ ".rows.gap", 8), top = v_si(S, W_ ".rows.top", 0), x = v_si(S, W_ ".rows.x", 0);
     int lowest = rect[3] - 12 - (n * (h + gap) - gap); if (lowest < top) top = lowest;

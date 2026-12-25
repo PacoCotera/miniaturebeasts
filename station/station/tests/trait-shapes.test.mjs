@@ -86,7 +86,10 @@ test("crops of the seven kinds after the Loika: masters placed and signed, windo
   }
   assert.equal(CROPS.S02.ends["body-hue"], undefined);   // no redder or yellower coat is signed for the Untuva
   assert.equal(CROPS.S20.round["body-hue"][0], null);   // nor a redder one for the Tuliko
-  assert.equal(CROPS.S17.cards.markings.masters.plain, undefined);
+  const looks = (kind) => CROPS[kind].cards.markings.masters;
+  assert.equal(looks("S17").plain, "mibi-adult-S17-304x312", "the Wickle's plain card is the painted stand, which shows no marking");
+  for (const kind of ["S03", "S08", "S12"]) assert.equal(looks(kind).spotted, `mibi-adult-${kind}-304x312`, kind + "'s spotted card is the painted stand");
+  assert.equal(looks("S20").saddle, undefined, "the Tuliko has no saddle card until its look is painted");
 });
 
 test("crops of signed art (build 2): Tint, Shade and Markings of the Loika have them, named from signed masters; the pictured size lays them in and nothing else has art", async () => {
