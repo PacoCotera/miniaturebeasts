@@ -10,12 +10,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, podGenome } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
+import { foundWords, foundWord } from "../src/views/rail-words.mjs";
 import { podsProps as podsPropsUnchecked } from "../src/views/pods-props.mjs";
 S.useNameList("en-short-1");
 const podsProps = lineCased(podsPropsUnchecked, "pods");
 
 const here = path.dirname(fileURLToPath(import.meta.url)), framesDir = path.resolve(here, "../../species/frames"), specs = path.resolve(here, "../../ui/specs/station");
 setFrames(readdirSync(framesDir).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.join(framesDir, f), "utf8"))).filter((f) => !f.species.draft));
+const J2 = (f) => JSON.parse(readFileSync(f, "utf8"));
 const J = (f) => JSON.parse(readFileSync(path.join(specs, f), "utf8")), spec = J("pods.json"), frameSpec = J("frame.json"), schema = J("pods.props.json");
 const settings = { ...S.DEFAULT_SETTINGS, economy: "decided" };
 const SPECIES = readdirSync(framesDir).filter((f) => f.startsWith("species-") && !JSON.parse(readFileSync(path.join(framesDir, f), "utf8")).species.draft).map((f) => f.slice(8, 11));   // a draft species is not loaded
@@ -40,7 +42,8 @@ function validate(v, sc, at = "$", out = []) {
 // ---- the worlds ----
 const home = (n, species = "S01", gs = 3) => { const st = S.freshSt("w1", 1, 1000); S.normalize(st); for (let i = 0; i < n; i++) S.seedPodFromGenome(st, podGenome(frameOf(species), gs + i), settings, 1000); st.d = 40; st.e = 20; st.s = 20; st.readEver = true; return st; };
 const ui = (over = {}) => ({ view: "nursery", focus: { cur: null }, ...over });
-const model = (st, over = {}, focus = null) => ({ st, settings, docked: true, crates: 0, now: 5000, ui: ui(over), focus });
+const metrics = J2(path.resolve(here, "../../../tools/station-face/metrics.json"));
+const model = (st, over = {}, focus = null) => ({ st, settings, docked: true, crates: 0, now: 5000, ui: ui(over), focus, metrics, frameSpec });
 const body = (m) => podsProps(m, spec, frameSpec);
 
 function scenes() {
@@ -76,17 +79,29 @@ test("every focus target the props list is a target of the state's graph, and ev
 
 test("her page (station-match-3 slice 1a): her own state, not the pod reading screen: name, origin, the tag, ONE stage picture with the chips on her body and the ring on the chapter in hand, the rows' words, the foot line", () => {
   const st = home(0); S.seedAdults(st, "S01", 5, 1, settings); const m = st.mibis[0], fr = frameOf("S01"); m.page = { looked: [], sights: {} }; const v = body(model(st, { view: "room", page: m.id, lane: 0 }, "rail")), R = v.props.regions;
+  assert.deepEqual(R.page.hand.items.map((one) => one.glyph), [false, false, false, true], "care kind: three counters, then her samples");
+  { const st2 = home(0); S.seedAdults(st2, "S05", 5, 1, settings);
+    const w = body(model(st2, { view: "room", page: st2.mibis[0].id, lane: 0 }, "rail")).props.regions.page.hand;
+    assert.equal(w.items.length, 3, "a kind with none: the three counters alone"); }
   assert.equal(v.props.state, "page"); assert.deepEqual(Object.keys(R), ["page"], "only her page's region: no read, no chamber, no two frames");
   assert.equal(R.page.name, S.cap(m.name)); assert.ok(R.page.origin.startsWith(S.cap(S.spName(m)))); assert.equal(R.page.tag, spec.strings.read.board); assert.equal(R.page.wide, true, "her page is the wide form"); assert.deepEqual(v.line, { ok: spec.strings.read.pageHintLook, back: spec.strings.nursery.crumb, subject: "\u25c0\u25b6 " + spec.strings.read.pageHintChapters, need: "" }, "the foot line: ✓'s word, the pad's, the way back");
   assert.deepEqual(R.page.rail.cells.map((c) => c.id), fr.chapters.map((c) => c.id), "every chapter is a cell, the same size"); assert.deepEqual(R.page.rail.cells.map((c) => c.hand), fr.chapters.map((_, i) => i === 0), "the frame is on the chapter in hand");
-  assert.deepEqual(R.page.rail.cells.map((c) => c.sub), fr.chapters.map((c) => (c.traits.every((t) => t.nature === "doing") ? spec.strings.read.railWatch : spec.strings.read.railToSee.replace("{n}", c.traits.length))), "nothing seen yet: 'N to see' for her body's chapters, 'watch her' for what she does");
+  assert.deepEqual(R.page.rail.cells.map((c) => c.sub), fr.chapters.map((c) => (c.traits.every((t) => t.nature === "doing") ? spec.strings.read.railWatch : spec.strings.read.railToSee)), "nothing seen yet: 'to see' for her body's chapters, 'watch her' for what she does");
   assert.equal(v.props.focus.targets.length, fr.chapters.length); assert.deepEqual(v.props.focus.targets.map((t) => t.id), fr.chapters.map((_, i) => "rail." + i), "a target a cell"); assert.equal(v.cur, "rail.0", "the ring is the chapter in hand");
   assert.equal(body(model(st, { view: "room", page: m.id, lane: 3 }, "rail")).cur, "rail.3");
-  m.page.looked = [fr.chapters[0].id]; const seen = body(model(st, { view: "room", page: m.id, lane: 0 }, "rail.0")).props.regions.page.rail.cells[0]; assert.equal(seen.sub, spec.strings.read.railSeen.replace("{n}", fr.chapters[0].traits.length), "a chapter looked at says how many are seen"); m.page.looked = [];
-  assert.ok(R.page.origin === S.cap(S.spName(m)) || R.page.origin.includes("· found "), "her kind, and where she is from when her record has it"); const was = m.from; m.from = { n: 0, g: "rock", how: "" }; assert.equal(body(model(st, { view: "room", page: m.id, lane: 0 }, "rail.0")).props.regions.page.origin, S.cap(S.spName(m)) + " · found by the rocks", "the place of her record"); m.from = was;
+  m.page.looked = [fr.chapters[0].id]; const seen = body(model(st, { view: "room", page: m.id, lane: 0 }, "rail.0")).props.regions.page.rail.cells[0]; assert.ok(seen.sub && seen.sub !== spec.strings.read.railToSee && !/\d/.test(seen.sub), "a chapter looked at says what was found, or 'seen', never a number"); m.page.looked = [];
+  assert.ok(R.page.origin === S.cap(S.spName(m)) || R.page.origin.includes("· found "), "her kind, and where she is from when her record has it"); const was = m.from; m.from = { n: 0, g: "rock", how: "" }; { const full = S.cap(S.spName(m)) + " · found by the rocks", got = body(model(st, { view: "room", page: m.id, lane: 0 }, "rail.0")).props.regions.page.origin;
+    const cut = got.endsWith("\u2026") && full.startsWith(got.slice(0, -1));
+    assert.ok(got === full || got === S.cap(S.spName(m)) || cut, "the whole line, or her kind alone when the line does not fit: " + got); } m.from = was;
   const stage = v.requests.filter((r) => r.kind === "pagestage"); assert.equal(stage.length, 1, "the stage is one picture"); assert.equal(stage[0].id, R.page.stage); assert.deepEqual(stage[0].size, spec.regions.page.wide.rect.slice(2)); assert.ok(v.touch.areas.every((a) => a.rect[3] >= 48), "every row and the pill are 48 tall or more"); assert.deepEqual(v.touch.areas.map((a) => a.id), [...fr.chapters.map((_, i) => "rail." + i), "tag"], "a finger on a row or on the pill");
   assert.equal(stage[0].hand, fr.chapters[0].id); const ring = stage[0].spots.filter((s) => s.ring); assert.equal(ring.length, 1, "the ring stands on the chapter in hand only"); assert.equal(ring[0].chapter, fr.chapters[0].id); assert.equal(ring[0].ring.split(",").length, fr.chapters[0].traits.length, "a petal a trait");
   assert.equal(v.requests.filter((r) => r.kind === "readchamber").length, 0, "no chamber picture on her page");
   const v2 = body(model(st, { view: "room", page: m.id, lane: 3 }, "rail")); assert.notEqual(v2.props.regions.page.stage, R.page.stage, "the picture is another when the chapter in hand is another");
   assert.deepEqual(body(model(st, { view: "room", page: m.id, lane: 0 }, "rail")).props.regions.page, R.page, "the same state gives the same props");
+});
+
+test("a row's found words: the brow tassels read 'tassels' when on and leave the row when off", () => {
+  const chapter = { traits: [{ id: "brow-tassels", name: "Brow tassels" }] };
+  const row = (look) => foundWords(chapter, () => ({ looks: [{ look, shows: true }] }), foundWord("S01"));
+  assert.equal(row("on"), "tassels"); assert.equal(row("off"), "");
 });

@@ -16,6 +16,7 @@ const noun = (species, count) => {
   const forms = NOUN[species];
   return forms ? (count != null && Number(count) === 1 ? forms[0] : forms[1] ?? forms[0]) : "";
 };
+export const BROW_TASSELS = "brow-tassels";
 export const SIGNATURE_COUNT = "signature-count", SIGNATURE_SIZE = "signature-size", SIGNATURE_CURL = "signature-curl";
 // Words that are never shown: the middle of a scale, an ordinary efficiency and the off/on of a trait with no middle.
 export const skipWord = (word) => word === "between" || word === "ordinary" || word === "off/on";
@@ -46,7 +47,7 @@ const FORM = {
   phase: { solid: "solid body", faint: "faint body" },
   drive: { steady: "steady going", bursts: "goes in bursts" },
   charge: { "a spark": "a spark", "a bolt": "a bolt" },
-  "brow-tassels": { on: "tassels", off: "no tassels" }
+  [BROW_TASSELS]: { on: "tassels", off: "no tassels" }
 };
 // One look by trait. A scale's end is its end word and the body part, never the trait's title (editorial 12-24: "short legs", "slim tail",
 // "close-set eyes", "redder coat", "curious face"); a look that already names its part stands as it is ("thin rings", "small ears").

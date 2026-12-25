@@ -24,7 +24,8 @@ const settings = { ...S.DEFAULT_SETTINGS, economy: "decided" };
 const SPECIES = readdirSync(framesDir).filter((f) => f.startsWith("species-")).map((f) => f.slice(8, 11)).filter((id) => frameOf(id));   // a draft species is not loaded (genome.mjs setFrames)
 
 function stock(ids, gs = 3) { const st = S.freshSt("w1", 1, 1000); S.normalize(st); for (const id of ids) S.seedPodFromGenome(st, podGenome(frameOf(id), gs), settings, 1000); return st; }
-const model = (st, over = {}) => ({ st, settings, docked: true, crates: 0, present: {}, focus: null, now: 1000, ...over, ui: { view: "nursery", cur: null, first: 0, focus: { cur: null }, ...(over.ui || {}) } });
+const metrics = JSON.parse(readFileSync(path.resolve(here, "../../../tools/station-face/metrics.json"), "utf8"));
+const model = (st, over = {}) => ({ st, settings, docked: true, crates: 0, present: {}, focus: null, now: 1000, metrics, frameSpec, ...over, ui: { view: "nursery", cur: null, first: 0, focus: { cur: null }, ...(over.ui || {}) } });
 function scenes() {
   const out = [["an empty nursery", model(S.freshSt("w1", 1, 1000))]];
   for (const id of SPECIES) {
