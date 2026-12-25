@@ -26,8 +26,8 @@ export function pieces_landmark_paid(st) {
   return (st.lm_name === '' ? WORD_LM_NO_NAME : st.lm_name) + WORD_LM_PAID + LANDMARK_DATA + WORD_READ_MARK[1];
 }
 
-// A found landmark that finds no room: "<Name> · found · 3 Data when there is room" (none: "A landmark"), or for several
-// "3 landmarks found · 9 Data when there is room".
+// A found landmark that finds no room: "<Name> · found" and, on a second line, "3 Data when there is room" (none: "A landmark"),
+// or for several "3 landmarks found" and "9 Data when there is room".
 export function pieces_landmark_waits(st) {
   if (st.msg_a > 1) return st.msg_a + WORD_LM_MORE_WAITS + st.msg_a * LANDMARK_DATA + WORD_LM_WAITS_END;
   return (st.lm_name === '' ? WORD_LM_NO_NAME : st.lm_name) + WORD_LM_WAITS + LANDMARK_DATA + WORD_LM_WAITS_END;

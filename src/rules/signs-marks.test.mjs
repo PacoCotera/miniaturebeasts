@@ -144,9 +144,9 @@ test('full Data pays nothing, says once that the landmark waits, and pays with i
   assert.equal(game.hold.mat[MAT_D], CAP - 2, 'nothing paid');
   assert.equal(landmark_pay(game, 0, null), 0, 'not told again');
   const st = { ...status_new(), msg_kind: MSG_LANDMARK_WAITS, msg_a: 1, msg_b: LM_CELL, lm_name: 'Test Stone' };
-  assert.equal(MSG_COMPOSE[MSG_LANDMARK_WAITS](st), 'Test Stone · found · 3 Data when there is room');
-  assert.equal(MSG_COMPOSE[MSG_LANDMARK_WAITS]({ ...st, lm_name: '' }), 'A landmark · found · 3 Data when there is room');
-  assert.equal(MSG_COMPOSE[MSG_LANDMARK_WAITS]({ ...st, msg_a: 3 }), '3 landmarks found · 9 Data when there is room');
+  assert.equal(MSG_COMPOSE[MSG_LANDMARK_WAITS](st), 'Test Stone · found\n3 Data when there is room');
+  assert.equal(MSG_COMPOSE[MSG_LANDMARK_WAITS]({ ...st, lm_name: '' }), 'A landmark · found\n3 Data when there is room');
+  assert.equal(MSG_COMPOSE[MSG_LANDMARK_WAITS]({ ...st, msg_a: 3 }), '3 landmarks found\n9 Data when there is room');
   const rec = save_new();
   write_rows(rec, game);
   const back = field_on(1);
