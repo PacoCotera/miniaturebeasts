@@ -23,6 +23,7 @@ function game_with_tita() {
 test('her row is "<name> · stay here", right after her page, and ✓ on it says the same words', () => {
   const game = game_with_tita();
   menu_open(game, 0, 2, MENU_WAIT_NONE, 1);
+  for (let i = 0; i < 4; i++) menu_key(ACT_DOWN, false);   // the Map, the Probe, the Case, the Log come first
   assert.equal(menu_key(0, true), ROW_HER);
   menu_key(ACT_DOWN, false);
   assert.equal(menu_key(0, true), ROW_STAY);
