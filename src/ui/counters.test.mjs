@@ -61,6 +61,16 @@ test('the plate just lost shows its red fill while it blinks, and not once the b
   assert.notEqual(plates_put(lost, 1000, 1), plates_put(lost, 1000 + 100000, 1));
 });
 
+test('the pod slots after the bars are full for the pods held: 0, 1 and 2 pods give 0, 1 and 2 full slots', () => {
+  // A full slot is a rect put on the bar (y 8); the empty slot's picture stays at y 6 whatever is held.
+  const full_slots = (pods) => {
+    const from = log.length;
+    plates_show({ have: 3, max: 3, lost: -1, at: -1, pods }, 5000, 1);
+    return log.slice(from).filter((call) => call.name === 'obj_set_pos' && call.args[2] === 8 && call.args[1] >= 62).length;
+  };
+  assert.deepEqual([0, 1, 2].map(full_slots), [0, 1, 2]);
+});
+
 test('before an expedition there are no bars: every plate and pod slot is put below the screen', () => {
   const from = log.length;
   plates_show({ have: 0, max: 0, lost: -1, at: -1 }, 5000, 1);
