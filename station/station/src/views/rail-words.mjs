@@ -2,7 +2,7 @@
 // What was found is cut by whole words from the end, never in the middle of one, and keeps a gap before the row's edge;
 // anything else is cut the usual way (clipTo).
 import { clipTo } from "../../../ui/specs/measure.mjs";
-import { skipWord } from "../look-words.mjs";
+import { skipWord, lookText, SIGNATURE_COUNT } from "../look-words.mjs";
 
 function wholeWords(measure, found, tail, room) {
   const words = found.split(", "), text = () => words.join(", ") + tail;
@@ -26,3 +26,9 @@ export const foundWords = (chapter, shownOf, wordOf) => chapter.traits.flatMap((
   const word = wordOf(String(look), trait);
   return word ? [word] : [];
 }).join(", ");
+
+// A look as a row's found word: the signature count in its noun ("3 leaves"); any other bare number has no word and is left out.
+export const foundWord = (species) => (look, trait) => {
+  if (trait.id === SIGNATURE_COUNT) return lookText(species, trait.id, look, false, trait.name);
+  return /^\d+$/.test(look) ? "" : look;
+};

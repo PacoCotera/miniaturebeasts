@@ -21,9 +21,7 @@ import { youngBlocks } from "../copies-young.mjs";
 import { gridRows, gridLines } from "../copies-grid.mjs";
 import { chanceWords } from "../chance-words.mjs";
 import { handOf } from "./page-head.mjs";
-import { railSub, foundWords } from "./rail-words.mjs";
-import { lookText, SIGNATURE_COUNT } from "../look-words.mjs";
-
+import { railSub, foundWords, foundWord } from "./rail-words.mjs";
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
 // A look on her board's "hers alone" by the name her card gives it, never a bare number: the trait's name stands before one ("signature count 2"); and its small picture, the page's square card or the kind's card ({ master, window, flip }) or none
@@ -416,7 +414,6 @@ function copiesScreen(model, spec, req, mibi, frame) {
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints, rail: { cells: [] }, scale: { texts } };
   return { page, areas, foot: grid.foot };
 }
-
 // Her chapter marks, kept in the old window's coordinates (page.mjs PAGE_SPOTS), stand on her body at the wide form's size: the body box maps one to the other
 function markSpots(sid, chs, ch, mibi, body) {
   const k = body.w / PAGE_BODY_BOX.w, mapX = (x) => Math.round(body.x + (x - PAGE_BODY_BOX.x) * k), mapY = (y) => Math.round(body.y + (y - PAGE_BODY_BOX.y) * k);
@@ -424,8 +421,6 @@ function markSpots(sid, chs, ch, mibi, body) {
     chapter: s.chapter, at: [mapX(s.at[0]), mapY(s.at[1])], line: [mapX(s.line[0]), mapY(s.line[1]), mapX(s.line[2]), mapY(s.line[3])],
     ring: ch && s.chapter === ch.id ? petalsOf(mibi, ch) : "" }));
 }
-// A look as a row's found word: the signature count in the kind's noun ("3 leaves", look-words); any other bare number has no plain word and is left out.
-const foundWord = (species) => (look, trait) => (trait.id === SIGNATURE_COUNT ? lookText(species, trait.id, look, false, trait.name) : /^\d+$/.test(look) ? "" : look);
 // A row a chapter: its petals, the line at the right, where it stands (rows fill from `top`, higher for a kind with more chapters than fit:
 // the face places the words by the same rule). Still to see: "to see" (a look costs nothing); seen: what was found, cut to the room, or "seen".
 function railCells(model, mibi, chs, Sg, Wd) {
@@ -443,10 +438,11 @@ function railCells(model, mibi, chs, Sg, Wd) {
   });
 }
 // The line under her name shares the head with the chip: the whole line when it fits, else her kind alone (never a place cut short)
-function shownOrigin(model, Wd, mibi, Sg, chipLeft) {
-  const measure = measureRole(model.metrics, model.frameSpec, Wd.origin.role), room = chipLeft - Wd.hand.between - Wd.origin.x, whole = originOf(mibi, Sg);
+const shownOrigin = (model, Wd, mibi, Sg, chipLeft) => {
+  const whole = originOf(mibi, Sg), measure = measureRole(model.metrics, model.frameSpec, Wd.origin.role);
+  const room = chipLeft - Wd.hand.between - Wd.origin.x;
   return measure(whole) <= room ? whole : clipTo(measure, S.cap(S.spName(mibi)), room);
-}
+};
 // Her page's rows and its stage picture: the one `pagestage` picture (pods.json regions.page.wide)
 function railStage(model, spec, req, mibi, lane) {
   const Wd = spec.regions.page.wide, Rw = Wd.rows, sid = S.speciesOf(mibi), fr = frameOf(sid), chs = fr ? fr.chapters : [];
