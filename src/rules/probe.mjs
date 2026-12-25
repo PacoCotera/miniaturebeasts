@@ -6,7 +6,8 @@
 import { MAP_W } from '../data/expedition.mjs';
 import { TIER_SHIELD, TIER_MAX } from '../data/dock.mjs';
 import { HOLD_PODS, MAT_E, POD_MAX } from '../data/hold.mjs';
-import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, DOT_MAX, GRID_MAX, GUIDE_SHOWN, TILE_SHOWN, MARK_TILES } from '../data/probe.mjs';
+import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, DOT_MAX, GRID_MAX, GUIDE_SHOWN, TILE_SHOWN, MARK_TILES,
+  TILE_HIDDEN } from '../data/probe.mjs';
 import { ONCE_TILE } from '../data/once.mjs';
 import { once_at } from '../state/once.mjs';
 import { dock_on_exp } from './dock.mjs';
@@ -123,7 +124,7 @@ function signs_fill(out, game) {
   out.sign_n = 0;
   for (let i = 0; i < game.once.count && out.sign_n < TILE_SHOWN; i++) {
     const tile = ONCE_TILE[once_at(game.once, i)];
-    if (!(tile >= 0) || MARK_TILES.includes(tile) || sign_listed(out, tile) === 1) continue;
+    if (!(tile >= 0) || MARK_TILES.includes(tile) || TILE_HIDDEN.includes(tile) || sign_listed(out, tile) === 1) continue;
     out.sign[out.sign_n] = tile;
     out.sign_n += 1;
   }

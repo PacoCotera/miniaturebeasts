@@ -45,6 +45,13 @@ const EXTRA = [
   { id: 'reach', name: 'Reach \u00b7 how far you can go', short: 'Reach' },
   { id: 'cursor', name: 'Cursor \u00b7 where you look', short: 'Cursor' },
 ];
+// The rewrite's own words for rows of the reference's tiles (the picture and the once code stay): the ring that exists is the one the game's
+// own sign explains; the fed tile says what the game's sign says (PR 1405).
+const OWN_WORDS = {
+  ring: { name: 'Ring \u00b7 how far your steps carry' },
+  untuva: { name: 'Fed \u00b7 she curls into a pod' },
+};
+for (const t of tiles) Object.assign(t, OWN_WORDS[t.id] || {});
 const ref_count = tiles.length;
 tiles.push(...EXTRA);
 
@@ -83,9 +90,11 @@ lines.push('export const PIECE_DAY = ' + (ref_count + 1) + ';');
 lines.push('export const PIECE_BG = ' + (ref_count + 1 + parts.length) + ';          // the view\'s ground tile, 64 x 64');
 lines.push('export const PIECE_SLOT = ' + (ref_count + 2 + parts.length) + ';        // the three free places of the hold, on that ground');
 lines.push('export const PIECE_ENERGY = ' + (ref_count + 5 + parts.length) + ';      // the Energy icon with the ground behind it, 16 x 16');
-lines.push('export const PIECE_COUNT = ' + (ref_count + 6 + parts.length) + ';');
+lines.push('export const PIECE_KEEPS = ' + (ref_count + 6 + parts.length) + ';        // the dotted ring\'s tile, 40 x 40');
+lines.push('export const PIECE_COUNT = ' + (ref_count + 7 + parts.length) + ';');
 const piece_names = tiles.slice(0, ref_count).map((t) => q('tile_' + t.id));
-piece_names.push(q('her'), ...parts.map((p) => q('day_' + p)), q('bg'), q('slot_0'), q('slot_1'), q('slot_2'), q('energy'));
+piece_names.push(q('her'), ...parts.map((p) => q('day_' + p)), q('bg'), q('slot_0'), q('slot_1'), q('slot_2'), q('energy'),
+  q('tile_keeps'));
 lines.push(...wrap('export const PIECE_NAME', piece_names));
 lines.push('// The Fed tile\'s short form once the Station has identified an Untuva (kind 2), else its own (the plain one).');
 lines.push('export const WORD_FED_KNOWN = ' + q(untuva[1]) + ';');

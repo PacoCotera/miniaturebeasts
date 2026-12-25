@@ -41,7 +41,7 @@ import { marks_check_a } from './marks.mjs';
 import { stones_check_a } from './stones.mjs';
 import { day_level } from './day.mjs';
 import { left_new, left_fill, left_feed_fruit, left_way_round, left_hold_fruit, way_to } from './left.mjs';
-import { sweep_find, sweep_find_new, SWEEP_NONE, SWEEP_STONE, SWEEP_POD } from '../state/sweep-find.mjs';
+import { sweep_find, sweep_find_new, SWEEP_NONE, SWEEP_POD, SWEEP_WARMTH } from '../state/sweep-find.mjs';
 import { front_new, front_find } from './front.mjs';
 import { conditions_new } from './conditions.mjs';
 import { GAP_NONE } from '../data/weather.mjs';
@@ -305,6 +305,12 @@ const SWEEP_AT = sweep_find_new();
 function sweep_far(game, x, y) {
   return x < 0 ? -1 : cheb(x, y, game.x, game.y);
 }
+// The stone is said before the pod's beat when it is the nearer; a warm stone is the least, said only when no beat is read.
+function sweep_stone_first(stone, pod, kind) {
+  if (stone < 0) return false;
+  if (pod < 0) return true;
+  return kind !== SWEEP_WARMTH && stone <= pod;
+}
 function sweep_fill(out, game, lv) {
   out.sweep = SWEEP_NONE;
   out.sweep_way = WAY_CLOSE;
@@ -312,7 +318,7 @@ function sweep_fill(out, game, lv) {
   sweep_find(game, lv, SWEEP_AT);
   const stone = sweep_far(game, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
   const pod = sweep_far(game, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
-  if (stone >= 0 && (pod < 0 || stone <= pod)) sweep_say(out, game, SWEEP_STONE, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
+  if (sweep_stone_first(stone, pod, SWEEP_AT.stone_kind)) sweep_say(out, game, SWEEP_AT.stone_kind, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
   else if (pod >= 0) sweep_say(out, game, SWEEP_POD, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
 }
 
@@ -329,9 +335,10 @@ export function sweep_arrival_fill(out, game, lv) {
   const stone = sweep_far(game, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
   const pod = sweep_far(game, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
   if (stone < 0 && pod < 0) return;
-  const stone_say = sweep_part(game, stone, SWEEP_STONE, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
+  const warm_least = SWEEP_AT.stone_kind === SWEEP_WARMTH && pod >= 0;  // a warm stone is said only where no beat is read
+  const stone_say = warm_least ? 0 : sweep_part(game, stone, SWEEP_AT.stone_kind, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
   const pod_say = sweep_part(game, pod, SWEEP_POD, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
-  const stone_first = stone >= 0 && (pod < 0 || stone <= pod);
+  const stone_first = sweep_stone_first(stone, pod, SWEEP_AT.stone_kind);
   out.msg_kind = MSG_SWEEP_SAYS;
   out.msg_a = stone_first ? stone_say : pod_say;
   out.msg_b = stone_first ? pod_say : stone_say;

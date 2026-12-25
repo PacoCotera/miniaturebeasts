@@ -1,7 +1,8 @@
 // What the Probe's sweep reads in a cell (the reference's cellSigns and recordSigns, the `tr`, `b` and `k` parts of a sign; the deep read,
 // the pod and the gate are not the map's). Tracks: three or more of the realm's creatures in a cell, none of them in its cave, leave
 // tracks of each of their kinds there. A slow beat: a pod of the cell not found yet, hidden or still waiting to be buried. A charged
-// stone: a stone of the cell's place holds a storm charge, whether the game holds the place or not (a warm stone gives no sign). The
+// stone: a stone of the cell's place holds a storm charge, whether the game holds the place or not; a warm stone, in a place with none
+// charged, is a sign of its own (docs/differences.md). The
 // reading is kept with the world turn it was made on; an empty reading clears the one before. The map reads it back (state/map-known.mjs
 // known_signs). Writes only through state/ (game_sweep_put).
 // Callers, by the reference's six callers of recordSigns: the sweep that shows a cell (sweep_show, below, every place the rules show a
@@ -9,8 +10,8 @@
 // view, crossing a region, reading the deep) have nothing in the rewrite to be called from: no place leads back to the reach view, there is
 // one region, and the deep is not built.
 import { game_map_reveal, game_sweep_put, game_place } from '../state/game.mjs';
-import { SWEEP_BEAT, SWEEP_BOLT } from '../data/map.mjs';
-import { stones_charged } from './stones-warm.mjs';
+import { SWEEP_BEAT, SWEEP_BOLT, SWEEP_WARM } from '../data/map.mjs';
+import { stones_charged, stones_warm } from './stones-warm.mjs';
 import { game_set_sweep_told } from '../state/sweep-find.mjs';
 
 export const TRACKS_MIN = 3;   // creatures in a cell that leave tracks
@@ -36,10 +37,11 @@ function sweep_beat(game, cell) {
   return 0;
 }
 
-// The SWEEP_* bits of the cell: its slow beat and its charged stone.
+// The SWEEP_* bits of the cell: its slow beat, its charged stone, or (none charged) its warm stone: the bolt wins where a place has both.
 function sweep_signs(game, cell) {
   const charged = game.world !== null && stones_charged(game, game.world, cell) === 1;
-  return (sweep_beat(game, cell) === 1 ? SWEEP_BEAT : 0) | (charged ? SWEEP_BOLT : 0);
+  const warm = !charged && game.world !== null && stones_warm(game, game.world, cell) === 1;
+  return (sweep_beat(game, cell) === 1 ? SWEEP_BEAT : 0) | (charged ? SWEEP_BOLT : 0) | (warm ? SWEEP_WARM : 0);
 }
 
 // The Probe reads the cell's signs now.
