@@ -15,7 +15,7 @@ import { night_her_cancel } from './rules/night.mjs';
 import { cassettes_card_close } from './rules/cassette.mjs';
 import { end_far, end_run } from './rules/end.mjs';
 import {
-  cargo_open, cargo_open_end, cargo_close, cargo_key, cargo_pod_sel, cargo_asking, cargo_ask_set, CASE_LOG, CASE_RIDING,
+  cargo_open, cargo_return, cargo_open_end, cargo_close, cargo_key, cargo_pod_sel, cargo_asking, cargo_ask_set, CASE_LOG, CASE_RIDING,
 } from './ui/cargo.mjs';
 import { log_open, log_close, log_key, log_her, LOG_BACK, LOG_CASE, LOG_HER } from './ui/log.mjs';
 import { tab_at, FACE_LOG, FACE_CASE, FACE_RIDING } from './ui/case-tabs.mjs';
@@ -103,24 +103,21 @@ TAB_OF_SCREEN[SCREEN_LOG] = FACE_LOG;
 TAB_OF_SCREEN[SCREEN_CASE] = FACE_CASE;
 TAB_OF_SCREEN[SCREEN_RIDING] = FACE_RIDING;
 const TAB_SHUT = [log_close, cargo_close, riding_close];
-const TAB_OPEN = [(game) => log_open(game), () => cargo_open(), () => riding_open()];
+const TAB_OPEN = [(game) => log_open(game), () => cargo_return(), () => riding_open()];
 
-// The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log, off the right edge on to Riding (the
-// reference's caseMove). Only the Riding page of no mibi is built, so while the Station holds one the Case stays where it is.
+// The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log, off the right edge on to Riding.
 function case_pad(game, action) {
   const out = cargo_key(game, action);
   if (out === CASE_LOG) { cargo_close(); log_open(game); }
-  else if (out === CASE_RIDING && game.dock.mibi_n === 0) { cargo_close(); riding_open(); }
+  else if (out === CASE_RIDING) { cargo_close(); riding_open(); }
 }
 
 // A tap at the screen point (x, y) on a tab of the Log, the Case or Riding opens that page in place of the one that is up, as the pad does
-// at the pages' edges. The Case opened from End expedition has no tabs to tap; Riding is not built while the Station holds a mibi (see
-// case_pad). Returns 1 when a page changed.
+// at the pages' edges. The Case opened from End expedition has no tabs to tap. Returns 1 when a page changed.
 export function tab_press(game, x, y) {
   const from = TAB_OF_SCREEN[screen_up()];
   const face = tab_at(x, y);
   if (from === undefined || face < 0 || from === face) return 0;
-  if (face === FACE_RIDING && game.dock.mibi_n !== 0) return 0;
   TAB_SHUT[from]();
   TAB_OPEN[face](game);
   return 1;
@@ -130,7 +127,7 @@ export function tab_press(game, x, y) {
 function riding_press(action) {
   const out = riding_key(action);
   if (out === RIDING_BACK) riding_close();
-  else if (out === RIDING_CASE) { riding_close(); cargo_open(); }
+  else if (out === RIDING_CASE) { riding_close(); cargo_return(); }
 }
 
 // The Case opened from End expedition: the check button skips the count-up while it counts, then ends the expedition;
@@ -193,7 +190,7 @@ function pick_press(game, action) {
 function log_press(game, action) {
   const out = log_key(game, action);
   if (out === LOG_BACK) log_close();
-  else if (out === LOG_CASE) { log_close(); cargo_open(); }
+  else if (out === LOG_CASE) { log_close(); cargo_return(); }
   else if (out === LOG_HER) faces_her_open(log_her());
 }
 

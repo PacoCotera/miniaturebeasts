@@ -107,6 +107,17 @@ test('off the left edge the pad turns to the Log, off the right edge to Riding',
   cargo_hide();
 });
 
+test('◀ ▶ stay in their row: at its end the page turns at once; coming back keeps the brackets', () => {
+  const game = game_new();
+  cargo_open();
+  cargo_key(game, ACT_DOWN);
+  cargo_key(game, ACT_DOWN);
+  for (let k = 0; k < 12; k++) cargo_key(game, ACT_RIGHT);
+  assert.equal(cargo_key(game, ACT_RIGHT), CASE_RIDING);
+  assert.equal(cargo_key(game, ACT_LEFT), 0, 'the bracket stays in the row, the first left press moves along it');
+  cargo_hide();
+});
+
 // The places an on-screen picture is put at while the Case is shown for `game`.
 function shown_at(game) {
   const from = log.length;

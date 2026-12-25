@@ -106,8 +106,8 @@ function move_score(action, dx, dy) {
   return along <= MOVE_MIN ? -1 : along + across * 2;
 }
 
-// Moves the brackets to the nearest place the way the pad points; false when no place lies that way (the reference then turns to its Log or
-// Riding: cargo_key returns CASE_LOG or CASE_RIDING).
+// Moves the brackets to the nearest place the way the pad points; false when no place lies that way (cargo_key then returns CASE_LOG or
+// CASE_RIDING). ◀ ▶ stay in the brackets' row (the places that share their middle line); ▲ ▼ look at every place.
 function sel_move(action) {
   const cx = cv.x[cv.sel] + (cv.w[cv.sel] >> 1);
   const cy = cv.y[cv.sel] + (cv.h[cv.sel] >> 1);
@@ -115,6 +115,7 @@ function sel_move(action) {
   let best_score = 1 << 30;
   for (let i = 0; i < cv.cells; i++) {
     if (i === cv.sel) continue;
+    if ((action === ACT_LEFT || action === ACT_RIGHT) && cv.y[i] + (cv.h[i] >> 1) !== cy) continue;
     const score = move_score(action, cv.x[i] + (cv.w[i] >> 1) - cx, cv.y[i] + (cv.h[i] >> 1) - cy);
     if (score >= 0 && score < best_score) { best_score = score; best = i; }
   }
@@ -126,8 +127,8 @@ function sel_move(action) {
 
 // The words of the Case's bottom line: what ✓ does ('' for nothing), the way back, "field", and the pages either side ("◀ Log, her pages ·
 // ▶ Riding", the shorter form when the long one does not fit).
-export function cargo_line_set(ok, back = WORD_CASE_BACK) {
-  line_show(obj.row, { ok: type_clean(ok), back: type_clean(back), forms: WORD_CASE_PAGES.map(type_clean) });
+export function cargo_line_set(ok, back = WORD_CASE_BACK, pages = 1) {
+  line_show(obj.row, { ok: type_clean(ok), back: type_clean(back), forms: pages ? WORD_CASE_PAGES.map(type_clean) : [] });
 }
 
 export function cargo_is_open() {
@@ -145,11 +146,16 @@ export function cargo_open_end() {
 }
 
 export function cargo_open() {
+  cargo_return();
+  state.sel_kind = -1;
+  state.sel_idx = -1;
+}
+
+// The Case again from the page beside it (the Log or Riding): the brackets stay where they were left.
+export function cargo_return() {
   state.open = 1;
   state.end = 0;
   state.ask = 0;
-  state.sel_kind = -1;
-  state.sel_idx = -1;
 }
 
 export function cargo_close() {
@@ -338,7 +344,7 @@ function put_words(game, down) {
   if (!asking) { cargo_line_set(WORD_PUT_DOWN); return; }
   thing.how = put_ask(game, pod, down === PUT_BESIDE ? 2 : 1);
   thing.took = WORD_PUT_KEEP;
-  cargo_line_set(WORD_PUT_DOWN, WORD_PUT_KEEP_BACK);
+  cargo_line_set(WORD_PUT_DOWN, WORD_PUT_KEEP_BACK, 0);   // ◀ ▶ answer the ask: no pages in the foot
 }
 
 // The ask for the pod at cradle `pod`: `where` 1 is the tile in front ('... down here?'), 2 a tile beside him ('... down beside you?').
