@@ -65,7 +65,7 @@ test('a landmark: told and not found, found and named; the place is then called 
   game_set_entered(game, LM_CELL - 1);
   assert.deepEqual(card(game, LM_CELL), ['Surveyed · not seen yet', '? · a landmark', 'rest here once found']);
   lift(game, LM_CELL, LM_TILE[0], LM_TILE[1]);
-  assert.deepEqual(card(game, LM_CELL), ['Test Stone · seen today', 'Test Stone · a landmark', 'rest here at night']);
+  assert.deepEqual(card(game, LM_CELL), ['Test Stone · seen today', 'a landmark · rest here at night', 'charged by every storm']);
 });
 
 test('look around names a found landmark on his tile or within two tiles, and a landmark not found or farther off not at all', () => {
@@ -96,7 +96,9 @@ test('a landmark found that the Station has not named', () => {
   mapfile_load(map, Uint8Array.from(mappack_bytes(pack)));
   const game = game_new_on(1);
   lift(game, 0, 1, 1);
-  assert.deepEqual(card(game, 0, { ...loaded, map }), ['Meadow · seen today', '? · a landmark, not named', 'rest here at night']);
+  const lines = card(game, 0, { ...loaded, map });
+  assert.deepEqual(lines, ['Meadow · seen today', '? · a landmark, not named', 'rest here at night', 'charged by every storm'],
+    'the two promises do not fit one line beside the piece, so as before they stand on two');
 });
 
 test('a name too wide for the line stands alone', () => {
@@ -116,7 +118,7 @@ test('a name too wide for the line stands alone', () => {
   assert.ok(type_w(type_clean(name + ' · seen today'), 0) > MSG_ROOM);
 });
 
-test('the longest landmark name: its line and the promise under it both stand inside the card\'s width', () => {
+test('the longest landmark name: the place line, the landmark line and the gift stand inside the card\'s width', () => {
   const name = 'Stone at the Crossing';
   const pack = mappack_new();
   mappack_start(pack, 61);
@@ -129,7 +131,7 @@ test('the longest landmark name: its line and the promise under it both stand in
   const game = game_new_on(1);
   lift(game, 0, 1, 1);
   const lines = card(game, 0, { ...loaded, map });
-  assert.deepEqual(lines.slice(1), [name + ' · a landmark', 'rest here at night']);
+  assert.deepEqual(lines, [name + ' · seen today', 'a landmark · rest here at night', 'charged by every storm']);
   // the line stands after a piece of the map: its room is the card's less the piece's step
   for (const line of lines.slice(1)) assert.ok(type_w(type_clean(line), 0) + MAPCARD_ICON_STEP <= MSG_ROOM, line);
 });

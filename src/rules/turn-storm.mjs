@@ -5,7 +5,9 @@
 // place it does not hold are the seed's baked ones (state/stones.mjs). A held place keeps the charge on its stone and the cups full; a
 // place not held keeps them, and the strike mark's draw, in the far-place record (state/far.mjs) until it is first held.
 import { MAP_CELLS } from '../data/expedition.mjs';
+import { MAPFILE_CELLS } from '../data/mapfile.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
+import { LANDMARK_SPLIT, LANDMARK_REEDPOOL, LANDMARK_STONE_NEAR } from '../data/marks.mjs';
 import { TURN_STONE_CHARGES, TURN_STONE_MIN } from '../data/turn.mjs';
 import { game_place } from '../state/game.mjs';
 import { far_ch, far_ch_set, far_cup_set } from '../state/far.mjs';
@@ -15,6 +17,7 @@ import { piece_set_ch, piece_set_full, stone_charge } from '../state/pieces.mjs'
 import { dice_stream_chance, dice_stream_next } from './dice.mjs';
 import { held_slot, stones_fit_range } from './stones-warm.mjs';
 import { news_charged } from './turn-news.mjs';
+import { landmark_found_kind } from './signs-marks.mjs';
 
 const ORDER = new Int16Array(MAP_CELLS);   // the cells to visit, in order
 const RANGE = { from: 0, to: 0 };
@@ -63,12 +66,58 @@ function storm_stones(game, world, cell, st) {
   return hit;
 }
 
-// The cups of the place of `cell` fill, with no draw: a held place's at once, a place not held's when it is first held.
-function storm_cups(game, world, cell) {
+// What a found landmark gives at the world turn, things the game does elsewhere, tied to the landmark's place: the Reedpool's dew cups are
+// full at every dawn, and a storm that passes over a Split Stone's place leaves its own stone charged. A landmark not found gives nothing.
+// No draw is made, so the turn's stream moves nothing.
+// The cups of the place of `cell` fill: a held place's at once, a place not held's when it is first held (state/far.mjs).
+function cups_fill(game, world, cell) {
   const lv = world.lv[cell];
   if (lv === null) { far_cup_set(game.far, cell, 1); return; }
   const piece = game_place(game, cell).piece;
   for (let slot = 0; slot < lv.feat_n; slot++) if (lv.feat_kind[slot] === FEAT_CUP) piece_set_full(piece, slot, 1);
+}
+
+// At dawn every found Reedpool's cups are full, whatever the weather was.
+export function gifts_dawn(game, world) {
+  for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
+    if (landmark_found_kind(game, cell) === LANDMARK_REEDPOOL && world.realm.pass[cell] !== 0) cups_fill(game, world, cell);
+  }
+}
+
+// The stone of the place of `cell` nearest the landmark's tile, within LANDMARK_STONE_NEAR tiles of it (the baked record's index), or -1.
+function split_stone(game, world, cell) {
+  const stones = world.stones;
+  if (stones.has[cell] === 0) return -1;
+  stones_fit_range(game, world, cell, RANGE);
+  let best = -1;
+  let near = LANDMARK_STONE_NEAR + 1;
+  for (let i = RANGE.from; i < RANGE.to; i++) {
+    const away = Math.max(Math.abs(stones.x[i] - game.world.map.lm_x[cell]), Math.abs(stones.y[i] - game.world.map.lm_y[cell]));
+    if (away < near) { near = away; best = i; }
+  }
+  return best;
+}
+
+// A storm passed over the place of `cell`: a found Split Stone's own stone holds a charge, as one a storm draws it holds, to be taken as
+// any charged stone. Returns 1 when it was charged.
+export function gift_split(game, world, cell) {
+  if (landmark_found_kind(game, cell) !== LANDMARK_SPLIT) return 0;
+  const i = split_stone(game, world, cell);
+  if (i < 0) return 0;
+  const lv = world.lv[cell];
+  const id = world.stones.id[i];
+  if (lv === null) {
+    const kept = far_ch(game.far, cell, id);
+    const now = kept >= 0 ? kept : world.stones.ch[i];
+    far_ch_set(game.far, cell, id, now > TURN_STONE_MIN ? now : TURN_STONE_MIN);
+    return 1;
+  }
+  const slot = held_slot(lv, id);
+  if (slot < 0) return 0;
+  const piece = game_place(game, cell).piece;
+  const now = stone_charge(lv, piece, slot);
+  piece_set_ch(piece, slot, now > TURN_STONE_MIN ? now : TURN_STONE_MIN);
+  return 1;
 }
 
 // The strike mark of the cell (freshStrike): one draw picks its tile. A held place lands it at once and makes no draw when it has no tile
@@ -91,9 +140,11 @@ export function turn_storm(game, st, news) {
     const cell = ORDER[k];
     if (world.realm.pass[cell] === 0 || world.realm.water[cell] !== 0) continue;
     if (storm_stones(game, world, cell, st) === 1) news_charged(news, cell);
-    storm_cups(game, world, cell);
+    cups_fill(game, world, cell);
+    gift_split(game, world, cell);
     storm_mark(game, world, cell, st);
     visited += 1;
   }
+  gifts_dawn(game, world);
   return visited;
 }

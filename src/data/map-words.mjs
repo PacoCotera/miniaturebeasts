@@ -76,6 +76,9 @@ export const WORD_CARD_LANDMARK_NO_NAME = '? · a landmark, not named';
 export const WORD_CARD_LANDMARK_TOLD = '? · a landmark';
 export const WORD_CARD_REST = 'rest here at night';             // the card's promise, a line of its own under a found landmark's line
 export const WORD_CARD_REST_TOLD = 'rest here once found';      // the same under a landmark not found
+export const WORD_CARD_LANDMARK_REST = 'a landmark · rest here at night';   // a found, named landmark's line
+// A found landmark's gift, a line of its own, by the landmark's kind (land/landmarks-k.mjs LM_*): '' where the kind keeps none to say.
+export const WORD_CARD_GIFT = ['', '', 'charged by every storm', 'full cups every dawn'];
 // The line a landmark's first finding pays with (state of rules/signs-marks.mjs): "<Name> · found · +3 Data", or the count of them.
 export const WORD_LM_NO_NAME = 'A landmark';
 export const WORD_LM_PAID = ' · found · +';
