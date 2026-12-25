@@ -5,6 +5,8 @@ import { WORD_MATS } from '../data/hold-words.mjs';
 import {
   WORD_TOOK_CHARGE, WORD_TOOK_ESSENCE, WORD_READ_MARK, WORD_PRESS_NO_ROOM, WORD_STONE_KEEPS, WORD_MARK_CTX, WORD_MARK_CTX_SHORT,
 } from '../data/pieces-words.mjs';
+import { WORD_LM_NO_NAME, WORD_LM_PAID, WORD_LM_MORE } from '../data/map-words.mjs';
+import { LANDMARK_DATA } from '../data/marks.mjs';
 
 export function pieces_took_charge(st) {
   return WORD_TOOK_CHARGE[0] + st.msg_a + WORD_TOOK_CHARGE[1];
@@ -16,6 +18,12 @@ export function pieces_took_essence(st) {
 
 export function pieces_read_mark(st) {
   return WORD_READ_MARK[0] + st.msg_a + WORD_READ_MARK[1];
+}
+
+// A landmark paid: "<Name> · found · +3 Data" (the name is st.lm_name; none: "A landmark"), or "3 landmarks found · +9 Data".
+export function pieces_landmark_paid(st) {
+  if (st.msg_a > 1) return st.msg_a + WORD_LM_MORE[0] + st.msg_a * LANDMARK_DATA + WORD_LM_MORE[1];
+  return (st.lm_name === '' ? WORD_LM_NO_NAME : st.lm_name) + WORD_LM_PAID + LANDMARK_DATA + WORD_READ_MARK[1];
 }
 
 export function pieces_press_no_room(st) {

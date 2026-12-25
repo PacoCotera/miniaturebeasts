@@ -19,7 +19,7 @@ import { WORD_RING_CARD } from '../data/partner-words.mjs';
 import { TILE_NAME, TILE_SHORT } from '../data/probe-tiles.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import {
-  WORD_PROBE, WORD_TIER, WORD_SHIELD, WORD_REACH, WORD_HOLD, WORD_EXPLORED, WORD_TIER_TWO, WORD_MARKS, WORD_SIGNS,
+  WORD_PROBE, WORD_TIER, WORD_SHIELD, WORD_REACH, WORD_HOLD, WORD_EXPLORED, WORD_LANDMARKS, WORD_TIER_TWO, WORD_MARKS, WORD_SIGNS,
   WORD_SIGNS_NONE, WORD_GUIDE,
   WORD_GUIDE_NONE,
 } from '../data/probe-words.mjs';
@@ -45,7 +45,8 @@ const MARK_ROWS = Math.ceil(MARK_N / TILE_COLS);
 // top: the line of the list at the top of the band; at_y: where the focus' line stands
 const state = { open: 0, focus: 0, top: 0, at_y: 0 };
 const ui = {
-  root: 0, title: 0, tier: 0, shield: 0, reach: 0, hold: 0, count: 0, ring: 0, energy_n: 0, energy: 0, price: 0, price_box: 0, signs: 0,
+  root: 0, title: 0, tier: 0, shield: 0, reach: 0, hold: 0, count: 0, lm: 0,
+  ring: 0, energy_n: 0, energy: 0, price: 0, price_box: 0, signs: 0,
   signs_head: 0, signs_none: 0, sign_name: 0, guide: 0, guide_none: 0, line: 0, row: null, art: null,
   plate_out: [], plate_face: [], plate_edge: [],
   dot_frame: 0, dot_face: [],
@@ -103,6 +104,7 @@ export function probe_build(art) {
   plates_make(root);
   dots_make(root);
   ui.count = type_label_make(root, COL_FOG, TYPE_NORMAL);
+  ui.lm = type_label_make(root, COL_FOG, TYPE_NORMAL);   // the landmarks' count under the explored count
   ui.ring = type_label_make(root, COL_AMBER, TYPE_NORMAL);   // the partner's card under the count
   hold_make(root, art);
   signs_make(root, art);
@@ -249,8 +251,17 @@ function dots_show(pr) {
     k += 1;
   }
   for (; k < DOT_MAX; k++) lv.obj_set_pos(ui.dot_face[k], 0, SCREEN_H);
-  put(ui.count, pr.filled + WORD_EXPLORED[0] + pr.total + WORD_EXPLORED[1], GRID_X, GRID_Y + pr.side * GRID_PITCH + 4);
-  put(ui.ring, pr.ring === 1 ? WORD_RING_CARD : '', GRID_X, pr.ring === 1 ? GRID_Y + pr.side * GRID_PITCH + 26 : SCREEN_H);
+  counts_show(pr);
+}
+
+// The words under the grid: the explored count, the landmarks found of the land's (no line for a land with none), the partner's card.
+function counts_show(pr) {
+  const under = GRID_Y + pr.side * GRID_PITCH;
+  const lm = pr.lm_total > 0;
+  put(ui.count, pr.filled + WORD_EXPLORED[0] + pr.total + WORD_EXPLORED[1], GRID_X, under + 4);
+  const words = WORD_LANDMARKS[0] + pr.lm_found + WORD_LANDMARKS[1] + pr.lm_total + WORD_LANDMARKS[2];
+  put(ui.lm, lm ? words : '', GRID_X, lm ? under + 24 : SCREEN_H);
+  put(ui.ring, pr.ring === 1 ? WORD_RING_CARD : '', GRID_X, pr.ring === 1 ? under + (lm ? 44 : 26) : SCREEN_H);
 }
 
 // The hold's places: a free one is the dashed slot, a pod in it is its shell's picture; the Energy held beside them.

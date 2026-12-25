@@ -6,6 +6,7 @@ export const WORD_SHIELD = 'Shield';
 export const WORD_REACH = 'Reach';
 export const WORD_HOLD = 'Hold';
 export const WORD_EXPLORED = [' of ', ' explored'];                       // "<filled> of <total> explored"
+export const WORD_LANDMARKS = ['Landmarks · ', ' of ', ' found'];   // "Landmarks · <found> of <total> found"
 export const WORD_TIER_TWO = ['Tier 2 at the Station: ', ' Energy + ', ' Data'];   // with the two prices between
 export const WORD_MARKS = 'Map marks';
 export const WORD_SIGNS = 'Signs you’ve met';
