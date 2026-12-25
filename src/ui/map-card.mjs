@@ -8,8 +8,7 @@
 import {
   WORD_CARD_SEEN_TODAY, WORD_CARD_SEEN_BEFORE, WORD_CARD_SURVEYED, WORD_CARD_NOT_KNOWN, WORD_CARD_WHO_TODAY, WORD_CARD_TRACKS,
   WORD_CARD_POD, WORD_CARD_FRUIT_ONE, WORD_CARD_FRUIT_MORE, WORD_CARD_LANDMARK, WORD_CARD_LANDMARK_NO_NAME, WORD_CARD_LANDMARK_TOLD,
-  WORD_CARD_REST, WORD_CARD_REST_TOLD, WORD_CARD_WAITS, WORD_LM_WAITS_END,
-  WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
+  WORD_CARD_REST, WORD_CARD_REST_TOLD, WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
   WORD_WAY_TO_FLAG, WORD_WAY_NONE, WORD_GO_THERE, WORD_WAY_BACK, WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE, WORD_CARD_KEEPS,
   WORD_CARD_KINDS, WORD_CARD_MORE, WORD_CARD_SKULL, WORD_CARD_BEAT, WORD_CARD_BOLT, WORD_CARD_SIDE, WORD_CARD_MIDDLE,
 } from '../data/map-words.mjs';
@@ -39,7 +38,6 @@ import { text_cap, MID } from './text.mjs';
 import { sweep_find, sweep_find_new, sweep_side } from '../state/sweep-find.mjs';
 import { WAY_CLOSE } from '../data/walk.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
-import { LANDMARK_DATA } from '../data/marks.mjs';
 
 const who = [];      // the Loikas seen in the place being asked about
 
@@ -90,9 +88,7 @@ function landmark_line(loaded, game, cell) {
 // The landmark's promise, a line of its own under its first line (a name never crowds it: it is the same words for every name).
 function landmark_rest_line(loaded, game, cell) {
   if (known_has_landmark(loaded.map, cell) === 0) return '';
-  if (known_landmark_found(game, loaded.map, cell) === 0) return WORD_CARD_REST_TOLD;
-  const waits = WORD_CARD_REST + WORD_CARD_WAITS + LANDMARK_DATA + WORD_LM_WAITS_END;   // only where the card has the line free
-  return game.place[cell].paid === 2 && type_w(type_clean(waits), 0) <= MSG_ROOM ? waits : WORD_CARD_REST;
+  return known_landmark_found(game, loaded.map, cell) === 1 ? WORD_CARD_REST : WORD_CARD_REST_TOLD;
 }
 
 // The same for a landmark found only: '' when the place has none or it is not found.
