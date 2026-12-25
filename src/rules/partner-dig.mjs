@@ -6,7 +6,7 @@
 import { DIR_UP, DIR_DOWN } from '../data/walk.mjs';
 import { CHECK_NONE, CHECK_DIG_UP, CHECK_DIG_DOWN, EV_DIG_HELP, MSG_DIG_LINE } from '../data/codes.mjs';
 import { DUG_WAY, DUG_DONE, DUG_MAX } from '../data/dug.mjs';
-import { SIGN_PRI_NOTICE } from '../data/signs.mjs';
+import { NOTE_PRI_DAY } from '../data/day.mjs';
 import { PARTNER_HEEL, PARTNER_AWAY } from '../data/partner.mjs';
 import { game_emit, game_press_start } from '../state/game.mjs';
 import { game_note_say, game_note_top } from '../state/note-say.mjs';
@@ -74,8 +74,9 @@ export function partner_dig_press(game, lv, places) {
   } else {
     game_partner_stay(game, PARTNER_HEEL);   // nothing dug: she is at his heel, he may press again
   }
-  game_note_say(game, MSG_DIG_LINE, way, made + opened - 1, SIGN_PRI_NOTICE);
-  game_note_top(game, MSG_DIG_LINE);   // over a sign that came with the press
+  // louder than a notice sign (a first-time sign waits for its own turn), and than the press's other plain lines
+  game_note_say(game, MSG_DIG_LINE, way, made + opened - 1, NOTE_PRI_DAY);
+  game_note_top(game, MSG_DIG_LINE);
 }
 
 // He takes a step: the Rupar who dug waits no more, she is at his heel again (and steps into the tile he leaves).
