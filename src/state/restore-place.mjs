@@ -59,7 +59,6 @@ export function load_place(rec, game, cell) {
   place.pt_y = rec.pl_pt_y[cell];
   place.pt_stay = rec.pl_pt_stay[cell];
   place.walked = rec.walked[cell];
-  place.paid = rec.pl_paid[cell];
 }
 
 function write_slabs(rec, place, cell) {
@@ -108,7 +107,6 @@ export function write_place(rec, game, cell) {
   rec.pl_pt_y[cell] = place.pt_y;
   rec.pl_pt_stay[cell] = place.pt_stay;
   rec.walked[cell] = place.walked;
-  rec.pl_paid[cell] = place.paid;
 }
 
 // The bushes emptied: the entry's cell and number say which bush of the place's level.
@@ -147,8 +145,10 @@ export function write_bare(rec, game, world) {
   rec.bare_count = kept;
 }
 
-// The veil's rows of each place the record holds, by its cell.
+// The veil's rows of each place the record holds, by its cell, and the landmark's `paid` of every place: a Call sees a landmark in a place not
+// entered, so the bit is not held with the places in memory.
 export function load_rows(rec, game) {
+  for (let cell = 0; cell < MAP_CELLS; cell++) game.place[cell].paid = rec.pl_paid[cell];
   for (let entry = 0; entry < rec.tile_count; entry++) {
     const cell = rec.tile_cell[entry];
     if (cell < 0 || cell >= MAP_CELLS) continue;
@@ -156,8 +156,9 @@ export function load_rows(rec, game) {
   }
 }
 
-// The veil's rows of every place with a lifted tile, in the order of the cells.
+// The veil's rows of every place with a lifted tile, in the order of the cells, and the `paid` bit of every place.
 export function write_rows(rec, game) {
+  for (let cell = 0; cell < MAP_CELLS; cell++) rec.pl_paid[cell] = game.place[cell].paid;
   let entry = 0;
   rec.tile_rows.fill(0);
   rec.tile_cell.fill(0);

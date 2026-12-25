@@ -9,7 +9,7 @@ import {
 } from '../state/game.mjs';
 import { stones_new } from '../state/stones.mjs';
 import { hold_set_mat } from '../state/hold.mjs';
-import { write_place } from '../state/restore-place.mjs';
+import { write_rows, load_rows } from '../state/restore-place.mjs';
 import { save_new } from '../store/save/record.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { MAT_D, CAP } from '../data/hold.mjs';
@@ -124,11 +124,12 @@ test('an old save pays what it found: the paid bits are 0, so one pay, and a sec
   assert.equal(landmark_pay(game, 0, null), 1);
   assert.equal([game.msg_kind, game.msg_a, game.msg_b].join(), [MSG_LANDMARK_PAID, 1, LM_CELL].join(), 'the load says it as the box line');
   const rec = save_new();
-  write_place(rec, game, LM_CELL);
+  assert.equal(game.place[LM_CELL].entered, 0, 'seen by a Call from next door: the place itself is not entered, so not held with the places in memory');
+  write_rows(rec, game);
   assert.equal(rec.pl_paid[LM_CELL], 1);
   const back = field_on(1);
-  game_cell_lift(back, LM_CELL, LM_TILE[0], LM_TILE[1]);
-  back.place[LM_CELL].paid = rec.pl_paid[LM_CELL];
+  load_rows(rec, back);
+  assert.equal(back.place[LM_CELL].paid, 1, 'the bit comes back for a place not entered');
   assert.equal(landmark_pay(back, 0, null), 0);
   assert.equal(back.hold.mat[MAT_D], 0);
 });
