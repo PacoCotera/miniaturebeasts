@@ -1,7 +1,6 @@
 // What the screens say, as plain numbers: the rule queries gathered into one record that main hands to the ui after each press. The ui
 // never calls a rule; it reads this. Writes nothing in the game; the record is the caller's own (made once, filled again each time).
-import { LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
-import { hold_pod_room } from './hold.mjs';
+import { HOLD_PODS, LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
 import { WAY_CLOSE } from '../data/walk.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { dock_known_has } from '../state/dock.mjs';
@@ -132,7 +131,7 @@ function home_way(game) {
 // free for it: the line stays hers until then.
 function home_first(game, id) {
   if (game.hold.pod_n === 0) return false;
-  return !(id >= 0 && hold_pod_room(game) === 1 && fed_keeps(game, id));
+  return !(id >= 0 && game.hold.pod_n < HOLD_PODS && fed_keeps(game, id));
 }
 
 export function goal_fill(out, game, lv = null) {
