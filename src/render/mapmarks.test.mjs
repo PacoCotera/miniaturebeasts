@@ -200,6 +200,23 @@ test('the flag is drawn over every other mark, and a mark that would lie under i
   assert.equal(at(view, x, y), colour_of(MAPPIECE_FLAG_20), 'the flag lies over the middle of its tile');
 });
 
+test('a mark under the flag with a sighting close on each side goes to the nearest clear spot of the place: flag, pod and both whole', () => {
+  const game = game_make();
+  game.days = 7;
+  loaded.map.flag_x[FLAG] = 12;                                       // a flag mid place, with room for a neighbour on each side
+  loaded.map.flag_y[FLAG] = 10;
+  try {
+    podw_put(game.place[FLAG].pod, 12, 10, 0, 0);
+    lift(game, FLAG, 12, 10);
+    her_seen_put(game.her, 40, FLAG, 7, 10 * 256 + 8);
+    her_seen_put(game.her, 41, FLAG, 7, 10 * 256 + 16);
+    const view = draw(game, MAP_SIZE_REACH);
+    assert.equal(count(view, colour_of(MAPPIECE_FLAG_20)), 400, 'the flag whole');
+    assert.equal(count(view, colour_of(MAPPIECE_POD_20)), 400, 'the pod whole, off the flag and clear of both sightings');
+    assert.equal(count(view, colour_of(MAPPIECE_LOIKA_SEEN_20)), 800, 'both sightings whole');
+  } finally { loaded.map.flag_x[FLAG] = FLAG_TILE[0]; loaded.map.flag_y[FLAG] = FLAG_TILE[1]; }
+});
+
 test('flag, three kinds seen and an earlier sighting in one place: no two marks on one spot, every mini whole beside the flag', () => {
   const game = game_make();
   game.days = 8;

@@ -21,13 +21,15 @@ import {
 } from '../state/map-known.mjs';
 import { strike_skull_at } from '../state/strike.mjs';
 import { known_signs } from '../state/map-signs.mjs';
-import { flag, flag_place, flag_clear, note_kept, taken, aside, stand } from './mapflag.mjs';
+import { flag_place, flag_clear, note_kept, taken, aside, stand } from './mapflag.mjs';
 
 // What a draw is made from. `creature` is the walk art's creature rows and minis and `fade` the set's soft-edge table: both null where
 // the page has not loaded the creature art.
 const scene = {
   view: null, art: null, game: null, map: null, win: null, size: 0, creature: null, fade: null, signs: null,
   hide: null, trod_colour: -1, own_scale: 1, plate: 0,
+  place_left: 0, place_right: 0, place_top: 0, place_bottom: 0,   // the place being drawn and the flag in it (flag_place)
+  flag_left: 0, flag_top: 0, flag_wide: 0, flag_high: 0,
   noting: 0,   // 1 while the flag's place's marks are only noted (note_start_place), not drawn
 };
 // Where the mark being asked about stands: a tile of its place, or a side; and the mini a kind's mark draws.
@@ -266,9 +268,9 @@ function row_blit(piece, cell, left, top) {
   const y = top + MAPFILE_TILES_H * scene.win.scale - MAPROW_INSET - high;
   const slot_x = (slot) => left + MAPROW_INSET + slot * wide;
   let slot = row_used[cell];
-  while (slot_x(slot) + wide <= flag.place_right && taken(slot_x(slot), y, wide, high)) slot += 1;
-  if (slot_x(slot) + wide > flag.place_right) slot = row_used[cell];
-  if (scene.noting === 1) note_kept(slot_x(slot), y, wide, high);
+  while (slot_x(slot) + wide <= scene.place_right && taken(scene, slot_x(slot), y, wide, high)) slot += 1;
+  if (slot_x(slot) + wide > scene.place_right) slot = row_used[cell];
+  if (scene.noting === 1) note_kept(scene, slot_x(slot), y, wide, high);
   else if (spot.faded === 1) mark_blit_faded(piece, slot_x(slot), y);
   else mark_blit(scene.view, art, piece, slot_x(slot), y);
   row_used[cell] = slot + 1;
@@ -284,9 +286,9 @@ function kinds_blit(cell, left, top) {
   const slot_x = (slot) => left + (slot % across) * size;
   const first = kinds_used[cell];
   let slot = first;
-  while (slot_y(slot) + size <= bottom && taken(slot_x(slot), slot_y(slot), size, size)) slot += 1;
+  while (slot_y(slot) + size <= bottom && taken(scene, slot_x(slot), slot_y(slot), size, size)) slot += 1;
   if (slot_y(slot) + size > bottom) slot = first;
-  if (scene.noting === 1) note_kept(slot_x(slot), slot_y(slot), size, size);
+  if (scene.noting === 1) note_kept(scene, slot_x(slot), slot_y(slot), size, size);
   else if (slot_y(slot) + size <= bottom) mini_blit(slot_x(slot), slot_y(slot));
   kinds_used[cell] = slot + 1;
 }
@@ -299,14 +301,14 @@ function loikas_hidden(row, cell) {
   return scene.hide !== null && scene.hide[cell] === 1 && LOIKA_ROWS.includes(row.mark);
 }
 
-// Notes the box of the mark being asked about if it stands clear of the flag; the flag is left out.
+// Notes the box of the mark being asked about if it stands clear of the flag; the flag and the trodden dots are left out.
 function note_box(row, piece) {
-  if (row.mark === MAPMARK_FLAG) return;
+  if (row.mark === MAPMARK_FLAG || row.mark === MAPMARK_TRODDEN) return;
   const own = row.mark >= MAPMARK_OWN && row.mark < MAPMARK_OWN + MARK_SHAPES;
   const kind = piece === MAPPIECE_KIND_MINI;
   const wide = kind ? CREATURE_MINI_SIZE : scene.art.widths[piece] * (own ? scene.own_scale : 1);
   const high = kind ? CREATURE_MINI_SIZE : scene.art.heights[piece] * (own ? scene.own_scale : 1);
-  note_kept(middle.x - (wide >> 1), middle.y - (high >> 1), wide, high);
+  note_kept(scene, middle.x - (wide >> 1), middle.y - (high >> 1), wide, high);
 }
 
 // The mark of a row standing on a tile or a side, its piece's middle on `middle`: a kind's mini, the trodden dot in the scene's colour
@@ -314,7 +316,7 @@ function note_box(row, piece) {
 function middle_blit(row, piece, cell, left, top) {
   if (piece === MAPPIECE_KIND_MINI) {
     const half = CREATURE_MINI_SIZE >> 1;
-    aside(middle.x - half, middle.y - half, CREATURE_MINI_SIZE, CREATURE_MINI_SIZE);
+    aside(scene, middle.x - half, middle.y - half, CREATURE_MINI_SIZE, CREATURE_MINI_SIZE);
     mini_blit(stand.x, stand.y);
     return;
   }
@@ -326,7 +328,7 @@ function middle_blit(row, piece, cell, left, top) {
     y = Math.min(Math.max(y, top), top + MAPFILE_TILES_H * scene.win.scale - scene.art.heights[piece]);
   }
   if (row.mark !== MAPMARK_FLAG && row.mark !== MAPMARK_TRODDEN) {
-    aside(x, y, scene.art.widths[piece], scene.art.heights[piece]);
+    aside(scene, x, y, scene.art.widths[piece], scene.art.heights[piece]);
     x = stand.x;
     y = stand.y;
   }
@@ -403,7 +405,7 @@ function note_start_place(win, show) {
   const left = win.x + col * MAPFILE_TILES_W * win.scale;
   const top = win.y + line * MAPFILE_TILES_H * win.scale;
   flag_place(scene, cell, left, top);
-  if (flag.wide === 0) return;
+  if (scene.flag_wide === 0) return;
   scene.noting = 1;
   for (const row of MAPMARK_ROWS) {
     if (row_shown(row, show) !== 0) note_row(row, cell, left, top);
