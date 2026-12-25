@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rules_read } from '../../tools/land/rules-read.mjs';
-import { EMPTY, FILL_CODE, KIND_STRIDE, FULL_BASE, ALT_CODE, ERR_TERRAIN_VALUE, NE, NW } from './dualgrid.mjs';
+import { EMPTY, FILL_CODE, KIND_STRIDE, FULL_BASE, ALT_CODE, ERR_TERRAIN_VALUE, NE, NW, TAG_FORD_BANK, TAG_NONE } from './dualgrid.mjs';
 import { hash32, vhash, cell, corners, splitCode, terrainLayers, packDepth } from './dualgrid.mjs';
 
 const rules = rules_read();
@@ -100,4 +100,16 @@ test('pack by depth: the k-th drawn entry of every tile goes to layer k', () => 
 
 test('no kind number times the stride reaches ALT_CODE (a clash drew deep-water blocks on raised paths)', () => {
   for (const L of rules.lay) if (L && L.kinds) assert.equal(KIND_STRIDE * L.kinds.length + KIND_STRIDE <= ALT_CODE, true);
+});
+
+test('the path\'s bank over water takes the plain sheet beside a crossing, and the lit-rim sheet elsewhere', () => {
+  const PATH = 5, FORD = 20, kinds = rules.lay[PATH].kinds;
+  const kind_at = (ground) => {
+    const terrain = Uint8Array.from([PATH, PATH, WATER, WATER, PATH, ground, WATER, WATER]);
+    const dg = terrainLayers({ id: 'p', w: 4, h: 2, terrain }, rules);
+    assert.equal(dg.errors, 0);
+    return kinds[splitCode(dg.layers.find((layer) => layer.terrain === PATH).tiles[1 * dg.w1 + 2]).kind].tag;
+  };
+  assert.equal(kind_at(FORD), TAG_FORD_BANK);
+  assert.equal(kind_at(PATH), TAG_NONE);
 });
