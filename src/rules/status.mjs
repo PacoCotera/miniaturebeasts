@@ -128,6 +128,13 @@ function home_way(game) {
   return way_to_cell(game, next >= 0 ? next : game.start_cell);
 }
 
+// A pod in the Case makes the line "Bring it home", unless the Loika he follows was fed today with her pod still to take and a cradle is
+// free for it: the line stays hers until then.
+function home_first(game, id) {
+  if (game.hold.pod_n === 0) return false;
+  return !(id >= 0 && hold_pod_room(game) === 1 && fed_keeps(game, id));
+}
+
 export function goal_fill(out, game, lv = null) {
   out.goal_id = 0;
   out.goal_way = 0;
@@ -145,10 +152,7 @@ export function goal_fill(out, game, lv = null) {
     return;
   }
   const id = follow_best(game, lv);
-  // with a pod in the Case "Bring it home" holds, unless a Loika fed today has her pod still to take and a cradle is free for it: hers
-  // is the line then
-  const fed_first = id >= 0 && hold_pod_room(game) === 1 && fed_keeps(game, id);
-  out.goal = game.hold.pod_n > 0 && !fed_first ? GOAL_HOME : GOAL_FIND;
+  out.goal = home_first(game, id) ? GOAL_HOME : GOAL_FIND;
   if (out.goal === GOAL_HOME) {
     out.goal_way = home_way(game);
     return;
