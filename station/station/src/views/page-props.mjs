@@ -163,7 +163,6 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   const set = { cards: [], kin: [], pill: { w: Z.set.pill.w, h: Z.set.pill.h, dy: Z.set.pill.dy } };
   if (!isScale) {
     const Q = Z.set, n = model.looks.length, cardTop = T + Q.top, theirs = others.map((o) => ({ o, looks: shapeModel(fr, t, o.genome).looks }));
-    text(Sg.setNote, Q.say.x, Q.say.base, Q.say.role, "l");   // the key at the column's foot
     let marked = false;
     model.looks.forEach((l, i) => {
       const x = Q.x0 + (n > 1 ? Math.round((i * (Q.x1 - Q.x0 - Q.card)) / (n - 1)) : 0), rim = l.shows ? "gold" : l.hidden ? "blue" : l.none ? "dash" : "solid", sq = squareOf(sid, t.id, l.look), kin = [];
@@ -189,6 +188,8 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
       for (const q of theirs) if (q.looks[i]?.shows) kin.push({ face: faceOf(sid, q.o, fr), her: false });
       const K = Q.kin, w = kin.length * K.d + Math.max(0, kin.length - 1) * K.gap; kin.forEach((k, j) => set.kin.push({ ...k, x: Math.round(x + Q.card / 2 - w / 2 + j * (K.d + K.gap)), y: cardTop + K.dy - K.d / 2, d: K.d }));
     });
+    // the key at the column's foot says what a dashed rim is, only where one is drawn (a look with no picture draws no dashed rim: bareRim)
+    if (set.cards.some((card) => card.rim === "dash" && !card.bare)) text(Sg.setNote, Q.say.x, Q.say.base, Q.say.role, "l");
     if (marked) blueKey(fill(Sg.cassetteKey, { Name: gave.name }));
   }
   // the picture: her close up with the ring on the chapter's place; after the lens, dimmed, with the two copies (a set: the look she carries) in one blue lens

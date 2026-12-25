@@ -3,7 +3,8 @@
 // pixels). A crop is that window reduced once (Lanczos) to the size the shape picture places it at; the file for the art director to sign is the same function's output (tools/cut-trait-crops.mjs).
 //   ends  per scale trait: [low, mid, high] = the master of the kind's low end, middle and high end (Tint: redder, between, yellower; Shade: dark, between, light), one square window of the coat
 //   cards per set trait: look -> master (Markings: the between-between coat with the look's layout; plain is that coat bare), one wide window of the flank
-// Only the Loika (S01) has them; a trait or a kind with no entry keeps its empty slots (shape-pictures slotsOf).
+// The Loika (S01) is below, the seven kinds after her in trait-crops-kinds.mjs; a trait or a kind with no entry keeps its empty slots (shape-pictures slotsOf).
+import { MORE_CROPS } from "./trait-crops-kinds.mjs";
 export const ART = [304, 312];
 export const CHIP_WINDOW = [20, 36, 88];   // x, y, side of the square window of a 128 x 160 trait chip (the same as layered-stand CHIP_TILE)
 const COAT = (t, s) => `mibi-adult-S01-${t}-${s}-304x312`;
@@ -19,6 +20,7 @@ export const ROUND_WINDOW = {
   "eye-rings": { window: [26, -6, 84], flip: [false, false, false] },
 };
 export const CROPS = {
+  ...MORE_CROPS,
   S01: {
     ends: {
       "body-hue": { window: [88, 70, 190, 190], masters: [COAT("redder", "between"), COAT("between", "between"), COAT("yellower", "between")] },
