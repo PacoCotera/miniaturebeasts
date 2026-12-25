@@ -68,7 +68,9 @@ function plateDo(h, target, act = null, first = false) {
   const list = platesOf(st, h.sv, m, h.settings, Sg(h), S.docked(st)), p = act ? list.find((x) => x.act === act) : list.find((x) => x.id === target); if (!p) return;
   if (p.held) { heldSay(h, p, m); return; }   // the house rule: ✓ on a held plate plays its message plate
   switch (p.act) {
-    case "moveTo": { if (v.view === "wall") return; v.view = "wall"; v.move = { id: m.id }; v.moveFirst = 0; v.moveFrom = true; v.f = null; return; }   // the room's Move to: the list's own room list; it ends back on the room
+    case "moveTo": {   // the room's Move to: the list's own room list; it ends back on the room
+      if (v.view === "wall") return;
+      v.view = "wall"; v.move = { id: m.id }; v.moveFirst = 0; v.moveFrom = true; v.f = null; return; }
     case "look": { h.ui.hab.id = m.id; v.last = m.id; v.f = null; openPage(h, m, null, "vivarium"); return; }   // Look: her new page; ← comes back here
     case "takeAlong": { const r = S.carryAdd(st, h.sv, m); if (r.ok) h.save(); return; }
     case "bringHome": { const r = S.carryHome(st, h.sv, m); if (r.ok) h.save(); return; }
@@ -129,7 +131,11 @@ function wallConfirm(h, target) {
 }
 // ✓ on a row of the room list: the free place takes the mibi at once and free (the card returns, the ring stays on it, the wall resorts); here and full say why; Add a room opens its panel and returns here
 // Move to began on the room's card: it ends there, the room she went to shown with the ring on her (several moved: the nearest mibi)
-const endMoveFrom = (h, id = null) => { const v = viv(h); if (!v.moveFrom || v.move) return; v.moveFrom = false; v.view = "room"; ringAfterLeaving(h); if (id != null && build(h).props.focus.targets.some((t) => t.id === "resident." + id)) { v.f = "resident." + id; v.last = id; } };
+const endMoveFrom = (h, id = null) => {
+  const v = viv(h); if (!v.moveFrom || v.move) return;
+  v.moveFrom = false; v.view = "room"; ringAfterLeaving(h);
+  if (id != null && build(h).props.focus.targets.some((t) => t.id === "resident." + id)) { v.f = "resident." + id; v.last = id; }
+};
 function moveConfirm(h, id, b) {
   const v = viv(h), st = h.st, M = Sg(h).msg, m = S.mibiById(st, v.move.id ?? v.move.ids?.[0]); if (!m) { v.move = null; return; }
   const rows = b.props.regions.move.rows, row = rows.find((x) => x.id === id); if (!row) return;

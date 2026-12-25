@@ -86,9 +86,9 @@ export function pickHeld(st, sv, m, settings, Sg, docked) {
 export function platesOf(st, sv, m, settings, Sg, docked) {
   const W = Sg.why, P = Sg.plate, w = whereOf(st, sv, m), stage = S.mibiStage(st, m, settings), Room = m.room != null ? S.roomName(st, m.room) : "";
   const held = (why, plate) => ({ held: true, why: landWord(st, why), plate });
-  const onboard = held(W.onboard, "onboard"), tucked = held(W.tucked, "tucked");
-  const out = [];
-  out.push({ act: "look", verb: P.look, price: "", held: false, why: "" }, { act: "moveTo", verb: P.moveTo, price: "", ...(w === "carried" ? onboard : w === "store" ? tucked : { held: false, why: "" }) });   // Move to: the room list, the same on the Wall's card and the room's
+  const onboard = held(W.onboard, "onboard"), tucked = held(W.tucked, "tucked"), out = [];
+  out.push({ act: "look", verb: P.look, price: "", held: false, why: "" });
+  out.push({ act: "moveTo", verb: P.moveTo, price: "", ...(w === "carried" ? onboard : w === "store" ? tucked : { held: false, why: "" }) });   // Move to: the room list
   { const proj = S.projectCarried(st, sv);
     if (w === "carried") out.push({ act: "bringHome", verb: P.bringhome, price: "", ...(docked ? { held: false, why: fill(W.home, { Room }) } : held(W.homeAway, "away")) });
     else { let h = null; if (w === "store") h = tucked; else if (!docked) h = held(W.takeOut, "out"); else if (proj.length >= S.CARRY_MAX) h = held(W.takeFull, "take");

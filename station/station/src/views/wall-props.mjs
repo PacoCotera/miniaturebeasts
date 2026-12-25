@@ -132,9 +132,16 @@ export function wallBuild(m, spec, frame, home, pods) {
   }
   regions.rail = { n: nRooms, first, pane: nRooms > W.rail.pane.rows ? { first, rows: winN, more: { top: first > 0, bottom: first + winN < nRooms } } : null, rows };
   rows.forEach((r, i) => add("rail." + r.id, "rail", { index: i }));
-  // the rail row level with a wall row (the window's row r): the row whose middle is nearest the portrait row's middle, from the spec's own places
-  const RL = W.rail, railMid = rows.map((r, i) => (r.id === "all" ? RL.all[1] + RL.all[3] / 2 : r.id === "add" ? Math.min(RL.addMax, RL.firstRoom + RL.pitch * (i - 1)) + RL.add[1] / 2 : Math.min(r.id === "tucked" ? RL.tuckedMax : Infinity, RL.firstRoom + RL.pitch * (i - 1)) + RL.row[1] / 2));
-  const railAt = (r) => { const y = W.wall.origin[1] + r * step.pitch[1] + size[1] / 2; return rows.reduce((b, x, i) => (Math.abs(railMid[i] - y) < Math.abs(railMid[b] - y) ? i : b), 0); };
+  // the rail row level with a wall row (the window's row r): the row whose middle is nearest the portrait row's middle (the spec's places)
+  const RL = W.rail, rowMid = (r, i) => {
+    if (r.id === "all") return RL.all[1] + RL.all[3] / 2;
+    const top = RL.firstRoom + RL.pitch * (i - 1);
+    if (r.id === "add") return Math.min(RL.addMax, top) + RL.add[1] / 2;
+    return Math.min(r.id === "tucked" ? RL.tuckedMax : Infinity, top) + RL.row[1] / 2;
+  };
+  const railMid = rows.map(rowMid), dist = (i, y) => Math.abs(railMid[i] - y);
+  const nearest = (y) => rows.reduce((b, x, i) => (dist(i, y) < dist(b, y) ? i : b), 0);
+  const railAt = (r) => nearest(W.wall.origin[1] + r * step.pitch[1] + size[1] / 2);
 
   // ---- the toolbar ----
   regions.toolbar = { sorts: SORTS.map((id) => ({ id, label: Sg.toolbar[id], lit: id === sort })), pill: { text: pick ? fill(Sg.toolbar.picking, { n: picked.size }) : Sg.toolbar.pick, on: !!pick } };

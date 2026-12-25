@@ -194,7 +194,8 @@ const focusMsg = (h, target) => onFaceMessage(h, { t: "focus", screen: "vivarium
 const intent = (h, target, verb = "confirm") => onFaceMessage(h, { t: "intent", seq: 1, screen: "vivarium", target, verb });
 test("✓ on a room's chip shows that room, the ring passing it does not: st.face.room is set and the window cross-dithers from the old room in 200 ms (the swap event)", () => {
   const { h, sent, at } = hostRig(); at(0);
-  focusMsg(h, "room.1"); assert.deepEqual([G.st.face.room, UI.viv.f, UI.viv.view], [0, "room.1", "room"], "the ring passing a chip shows nothing"); intent(h, "room.1"); assert.deepEqual([G.st.face.room, UI.viv.f, UI.viv.view], [1, "room.1", "room"], "✓ on it shows that room");
+  focusMsg(h, "room.1"); assert.deepEqual([G.st.face.room, UI.viv.f, UI.viv.view], [0, "room.1", "room"], "the ring passing a chip shows nothing");
+  intent(h, "room.1"); assert.deepEqual([G.st.face.room, UI.viv.f, UI.viv.view], [1, "room.1", "room"], "✓ on it shows that room");
   assert.deepEqual(sent.at(-1), { t: "event", kind: "dither", target: "window", from: "room-roots-idle-day-1024x568", ms: 200, hold: 0 });
   { const p = screenProps(""); assert.equal(p.msg.regions.window.picture, "room-reeds-idle-day-1024x568"); assert.ok(p.ids.includes("room-roots-idle-day-1024x568"), "the old painting stays on the face until the event ends"); }
   at(200); assert.equal(UI.viv.prev, null);

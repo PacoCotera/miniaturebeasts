@@ -1,12 +1,14 @@
 // The Wall's key walk (the inventory page's design §4), pure: where each of ◀ ▶ ▲ ▼ takes the ring from a target, given the order the wall shows and the card's plates. Every press changes the picture or is a nudge (`to: null`).
 // Stops: the rail (R), the toolbar (T), the wall (W), the card (C). Targets: rail.<row id>, sort.<id>, pill, cell.<mibi id>, plate.<k>, band.
-// ctx: { row0 (the window's first row), railAt (a window row to the rail row id level with it), order: [mibi ids shown, in wall order], cols, rail: [row ids], lit: the lit rail row's id, sort, last: the mibi the card shows, plates: [{ id, held }], canWall, picking, band (false when the card has no room band), pair (the partner pick: the rail and the toolbar are held) }
+// ctx: { row0 (the window's first row), railAt (window row to rail row id), order: [mibi ids shown, in wall order], cols, rail: [row ids], lit: the lit rail row's id, sort, last: the mibi the card shows, plates: [{ id, held }], canWall, picking, band (false when the card has no room band), pair (the partner pick: the rail and the toolbar are held) }
 const TOOLS = ["sort.room", "sort.kind", "sort.age", "pill"];
 const cellOf = (ctx, id) => (id != null && ctx.order.includes(id) ? "cell." + id : null);
 // the wall's entry from the rail or the toolbar: the last ringed mibi if it is in the filter, else the first
 export const wallEntry = (ctx) => cellOf(ctx, ctx.last) ?? (ctx.order.length ? "cell." + ctx.order[0] : null);
 // the card's first live plate (the first plate when every one is held)
 export const firstLive = (ctx) => (ctx.plates.find((p) => !p.held) ?? ctx.plates[0])?.id ?? null;
+// the first column's ◀: the rail row level with the portrait row (the window's rows counted)
+const levelRail = (ctx, row) => "rail." + ctx.railAt(Math.max(0, row - (ctx.row0 | 0)));
 export function walk(ctx, cur, key) {
   const ret = (to, extra = {}) => ({ to: to ?? null, ...extra });
   const r = /^rail\.(.+)$/.exec(cur);
@@ -28,7 +30,7 @@ export function walk(ctx, cur, key) {
   if (c) {
     const id = +c[1], k = ctx.order.indexOf(id), n = ctx.order.length, col = k % ctx.cols, row = Math.floor(k / ctx.cols), rows = Math.ceil(n / ctx.cols);
     if (k < 0) return ret(wallEntry(ctx));
-    if (key === "left") return ret(col > 0 ? "cell." + ctx.order[k - 1] : ctx.pair ? null : "rail." + ctx.railAt(Math.max(0, row - (ctx.row0 | 0))));   // the first column: the rail row level with this one (the window's rows counted)
+    if (key === "left") return ret(col > 0 ? "cell." + ctx.order[k - 1] : ctx.pair ? null : levelRail(ctx, row));
     if (key === "right") return ret(col < ctx.cols - 1 && k + 1 < n ? "cell." + ctx.order[k + 1] : firstLive(ctx));
     if (key === "up") return ret(row > 0 ? "cell." + ctx.order[k - ctx.cols] : ctx.pair ? null : "sort." + ctx.sort);
     return ret(row + 1 < rows ? "cell." + ctx.order[Math.min(k + ctx.cols, n - 1)] : null);   // ▼: the row below in the same column (the last one when it is shorter); the last row nudges
