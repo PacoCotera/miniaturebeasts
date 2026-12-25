@@ -34,6 +34,11 @@ export function stones_check(game, lv, slot) {
   return game.carry ? CHECK_PRESS_STONE : CHECK_NONE;
 }
 
+// 1 when the stone at `slot` is only warm (the label says "Take its Energy"), 0 when it holds a charge ("Take the charge").
+export function stones_check_a(lv, game, slot) {
+  return stone_charge(lv, game_here(game).piece, slot) > 0 ? 0 : 1;
+}
+
 // What a blocked tile offers fruit to be pressed on (place-rules.mjs pressOn): a cliff face or a cave wall is a stone, a trunk is a tree,
 // any other by the place's press mask (1 stone, 2 tree).
 function press_of_tile(lv, i) {

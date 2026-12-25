@@ -86,12 +86,17 @@ export function piece_takeable(sc, feature_i) {
   return k === FEAT_STONE && stone_charge(sc.lv, game_here(sc.game).piece, feature_i) > 0 ? 1 : 0;
 }
 
+// Does the stone at `feature_i` show the two-rock body (and so stand on its own shadow)?
+function two_rock(sc, feature_i) {
+  return stone_body(sc.pz, sc.lv, sc.game.cell, feature_i) === 1;
+}
+
 // The stone's picture this frame.
 function stone_pic(art, sc, feature_i) {
   const pieces = game_here(sc.game).piece;
   const turn = sc.game.trip.turn;
   const charged = stone_charge(sc.lv, pieces, feature_i) > 0;
-  const small = stone_body(sc.pz, sc.lv, sc.game.cell, feature_i) === 1 ? art.small_b : art.small;
+  const small = two_rock(sc, feature_i) ? art.small_b : art.small;
   if (charged) return small.charged[sc.motion ? Math.floor(sc.now / PIECE_CHARGED_MS) % 2 : 0];
   if (stone_warm(sc.lv, pieces, { slot: feature_i, id: sc.lv.feat_id[feature_i], cave: 0 }, turn) === 0) return small.plain;
   if (!sc.motion) return small.still;
@@ -111,8 +116,7 @@ function pic_draw(port, at, pic, lut) {
 
 // The ground shadow under a field stone at `at` ({ x, y }), before the stone: its own colour laid over the ground at two strengths (the
 // ground's number becomes the blend's nearest, art.shadow.blend); the day's tables and the night's are the same.
-function shadow_draw(port, art, at, lut) {
-  const shadow = art.shadow;
+function shadow_draw(port, shadow, at, lut) {
   shadow_lay(port, shadow, at.x + shadow.dx, at.y + shadow.dy + PIECE_SHADOW_DY, lut);
 }
 
@@ -189,7 +193,7 @@ export function piece_draw(port, art, sc, feature_i) {
     return;
   }
   const lut = piece_lit(sc, port, feature_i, sc.light.prop);
-  shadow_draw(port, art, at, lut);
+  shadow_draw(port, two_rock(sc, feature_i) ? art.shadow_b : art.shadow, at, lut);
   pic_draw(port, at, stone_pic(art, sc, feature_i), lut);
 }
 
