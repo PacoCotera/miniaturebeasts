@@ -63,5 +63,6 @@ export function signs_marks(game, world, note_say) {
   say(game, note_say, bed_held(game), MSG_SIGN_BED, TILE_BED);
   say(game, note_say, keeps_held(game), MSG_SIGN_KEEPS, TILE_KEEPS);
   say(game, note_say, seen_held(game), MSG_SIGN_SEEN, TILE_SEEN);
-  say(game, note_say, game.cell >= 0 && known_place_trodden(game, game.cell) === 1 ? 1 : 0, MSG_SIGN_DOTS, TILE_DOTS);   // a cell of -1: no place
+  const here = game.cell >= 0 && known_place_trodden(game, game.cell) === 1 ? 1 : 0;   // a cell of -1: no place
+  say(game, note_say, here, MSG_SIGN_DOTS, TILE_DOTS);
 }

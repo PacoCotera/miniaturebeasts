@@ -404,13 +404,13 @@ export function screen_show(st, land, foot, goal_on, her = -1) {
 
 // The screen while the peek is held (the reference's view over the place: no goal line, no message, a bottom line with only the
 // conditions): the top bar as it stands.
-export function screen_peek(st) {
+export function screen_peek(st, line) {   // line: a found landmark near him, named ('' when none)
   daystrip_show(st);
   partner_bar_show(st, ui.pt_name);
   band_show(st, 0);
   ui.sep_a = cond_line_sep(st.wx, 1);
   ui.sep_b = cond_line_sep(st.wx, 0);
-  const forms = st.peek_line === '' ? [] : [type_clean(st.peek_line)];   // a found landmark near him names itself
+  const forms = line === '' ? [] : [type_clean(line)];   // a found landmark near him names itself
   const word = line_show(ui.row, { ok: '', back: '', forms }, { with_wind: ui.sep_a, without_wind: ui.sep_b });
   message_show('', -1, 0);
   cond_line_show(st.wx, word);

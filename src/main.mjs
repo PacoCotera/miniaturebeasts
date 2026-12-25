@@ -133,8 +133,7 @@ function peek_redraw() {
   peek_fill(peek_items, play.game, play.held.lv[play.game.slot]);
   peek_draw(view.pixels, play, loaded, peek_items, scene.pieces_art);
   conditions_fill(status.wx, play.game, play.rec.seed, status.part);
-  status.peek_line = peek_landmark_line(loaded, play.game);
-  screen_peek(status);
+  screen_peek(status, peek_landmark_line(loaded, play.game));
 }
 
 // The walk or the map in the view, with the screen's words. The map is the start map, the reach view and the menu's Map over a place.
