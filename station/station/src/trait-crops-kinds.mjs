@@ -7,7 +7,9 @@
 // (no redder or yellower coat); no redder end for the Tuliko; no spotted card for the Tuikis, Rupar and Peplos (no lay-spots);
 // no plain card for the Wickle (no lay-plain); no saddle card for the Tuliko (no lay-saddle).
 // Windows (x, y, width, height of the 304 x 312 master): `coat` is one square of a clean stretch of flank (the same for all
-// nine coats), `mark` the one square of the flank that every marking card of the kind is cut at.
+// nine coats), `mark` the one square of the flank that every marking card of the kind is cut at;
+// `wide` (optional): the 92 x 32 card's own window where a square's middle strip would miss the marking
+// (Tuikis, Peplos, Wickle, Tuliko: the widest strip where the marking lives).
 const painted = (kind) => `mibi-adult-${kind}-304x312`;
 const coatOf = (kind, tint, shade) => {
   if (tint === "between" && shade === "between") return painted(kind);
@@ -18,12 +20,12 @@ const LAYOUT_OF_LOOK = { plain: "plain", spotted: "spots", saddle: "saddle", sha
 // per kind: the coat window, the marking window, whether the redder and the yellower coat are signed, the looks with no layout
 const KINDS = {
   S02: { coat: [50, 130, 110, 110], mark: [32, 72, 115, 115], hasTint: [false, false], noLook: [] },
-  S03: { coat: [95, 150, 100, 100], mark: [92, 132, 115, 115], hasTint: [true, true], noLook: ["spotted"] },
+  S03: { coat: [95, 150, 100, 100], mark: [10, 70, 200, 200], wide: [10, 125, 240, 83], hasTint: [true, true], noLook: ["spotted"] },
   S07: { coat: [65, 140, 90, 90], mark: [48, 128, 115, 115], hasTint: [true, true], noLook: [] },
   S08: { coat: [70, 125, 105, 105], mark: [56, 84, 115, 115], hasTint: [true, true], noLook: ["spotted"] },
-  S12: { coat: [100, 160, 90, 90], mark: [80, 104, 100, 100], hasTint: [true, true], noLook: ["spotted"] },
-  S17: { coat: [95, 195, 80, 80], mark: [80, 168, 100, 100], hasTint: [true, true], noLook: ["plain"] },
-  S20: { coat: [80, 150, 90, 90], mark: [100, 80, 90, 90], hasTint: [false, true], noLook: ["saddle"] },
+  S12: { coat: [100, 160, 90, 90], mark: [60, 140, 150, 150], wide: [40, 112, 210, 73], hasTint: [true, true], noLook: ["spotted"] },
+  S17: { coat: [95, 195, 80, 80], mark: [55, 110, 190, 190], wide: [72, 172, 172, 60], hasTint: [true, true], noLook: ["plain"] },
+  S20: { coat: [80, 150, 90, 90], mark: [55, 120, 150, 150], wide: [50, 178, 190, 66], hasTint: [false, true], noLook: ["saddle"] },
 };
 function cropsOf(kind, spec) {
   const [hasRedder, hasYellower] = spec.hasTint, crops = { ends: {}, round: {} };
@@ -40,7 +42,7 @@ function cropsOf(kind, spec) {
   crops.round["body-value"] = shadeEnds;
   const [x, y, width, height] = spec.mark, masters = {};
   for (const [look, layout] of Object.entries(LAYOUT_OF_LOOK)) if (!spec.noLook.includes(look)) masters[look] = layOf(kind, layout);
-  const wide = [x, y + Math.round(height * 0.16), width, Math.round(height * 0.68)];
+  const wide = spec.wide ?? [x, y + Math.round(height * 0.16), width, Math.round(height * 0.68)];
   const card = { window: wide, windows: {}, masters, square: spec.mark, squares: {}, kind: { window: spec.mark, flip: [] } };
   return { ...crops, cards: { markings: card } };
 }
