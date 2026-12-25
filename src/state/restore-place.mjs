@@ -145,8 +145,8 @@ export function write_bare(rec, game, world) {
   rec.bare_count = kept;
 }
 
-// The veil's rows of each place the record holds, by its cell, and the landmark's `paid` of every place: a Call sees a landmark in a place not
-// entered, so the bit is not held with the places in memory.
+// The veil's rows of each place the record holds, by its cell, and the landmark's `paid` of every place: a Call sees a landmark in a
+// place not entered, so the bit is not held with the places in memory.
 export function load_rows(rec, game) {
   for (let cell = 0; cell < MAP_CELLS; cell++) game.place[cell].paid = rec.pl_paid[cell];
   for (let entry = 0; entry < rec.tile_count; entry++) {

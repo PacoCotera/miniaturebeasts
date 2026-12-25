@@ -124,7 +124,7 @@ test('an old save pays what it found: the paid bits are 0, so one pay, and a sec
   assert.equal(landmark_pay(game, 0, null), 1);
   assert.equal([game.msg_kind, game.msg_a, game.msg_b].join(), [MSG_LANDMARK_PAID, 1, LM_CELL].join(), 'the load says it as the box line');
   const rec = save_new();
-  assert.equal(game.place[LM_CELL].entered, 0, 'seen by a Call from next door: the place itself is not entered, so not held with the places in memory');
+  assert.equal(game.place[LM_CELL].entered, 0, 'seen from next door: the place is not entered');
   write_rows(rec, game);
   assert.equal(rec.pl_paid[LM_CELL], 1);
   const back = field_on(1);
