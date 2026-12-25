@@ -127,7 +127,7 @@ test('a flag on a tile at a place edge stays wholly inside its place: the piece 
 });
 
 test('a landmark not found is the "?" piece on its tile at all three sizes, 20 px on the map and 40 px at the close size', () => {
-  const game = game_make();
+  const game = game_make(NO_FLAG);
   for (const [size, piece] of [
     [MAP_SIZE_REACH, MAPPIECE_LANDMARK_Q_20], [MAP_SIZE_WHOLE, MAPPIECE_LANDMARK_Q_20], [MAP_SIZE_CLOSE, MAPPIECE_LANDMARK_Q_40],
   ]) {
@@ -172,7 +172,7 @@ test('no gate mark is drawn, whatever the side code and however much of the side
 });
 
 test('a pod stands on its tile at the reach when it is in sight and lifted; a hidden pod is not drawn; no other size draws it', () => {
-  const game = game_make();
+  const game = game_make(NO_FLAG);
   const pods = game.place[FLAG].pod;
   podw_put(pods, 4, 5, 0, 0);
   podw_put(pods, 9, 9, 0, 0);
@@ -187,6 +187,17 @@ test('a pod stands on its tile at the reach when it is in sight and lifted; a hi
   assert.equal(pod(MAP_SIZE_REACH), 400, 'one piece: the hidden pod makes none');
   assert.equal(pod(MAP_SIZE_WHOLE), 0);
   assert.equal(pod(MAP_SIZE_CLOSE), 0);
+});
+
+test('the flag is drawn over every other mark, and a mark that would lie under it steps aside, flush with it', () => {
+  const game = game_make();
+  podw_put(game.place[FLAG].pod, FLAG_TILE[0], FLAG_TILE[1], 0, 0);   // a pod on the flag's own tile
+  lift(game, FLAG, FLAG_TILE[0], FLAG_TILE[1]);
+  const view = draw(game, MAP_SIZE_REACH);
+  assert.equal(count(view, colour_of(MAPPIECE_FLAG_20)), 400, 'the flag whole');
+  assert.equal(count(view, colour_of(MAPPIECE_POD_20)), 400, 'the pod whole, beside it');
+  const [x, y] = tile_middle(MAP_SIZE_REACH, 0, FLAG_TILE[0], FLAG_TILE[1]);
+  assert.equal(at(view, x, y), colour_of(MAPPIECE_FLAG_20), 'the flag lies over the middle of its tile');
 });
 
 test('the skull stands in the place\'s mark row, MAPROW_INSET in from its bottom left, where the cell holds one; not at the close', () => {
