@@ -42,11 +42,11 @@ const spotsAt = (points, own = {}) => Object.fromEntries(Object.entries(CHIPS).m
   return [chapter, { at: chip.at, line: [chip.at[0] + chip.from[0], chip.at[1] + chip.from[1], x, y] }];
 }));
 Object.assign(PAGE_SPOTS, {
-  S02: spotsAt({ shape: [215, 55], face: [195, 205], coat: [105, 185], "legs-tail": [60, 245] }),
+  S02: spotsAt({ shape: [215, 55], face: [227, 155], coat: [105, 185], "legs-tail": [60, 245] }),
   S03: spotsAt({ shape: [45, 100], face: [180, 122], coat: [145, 205], "legs-tail": [120, 262] }, FAR_SHAPE),
   S07: spotsAt({ shape: [35, 100], face: [215, 128], coat: [90, 170], "legs-tail": [65, 262] }, FAR_SHAPE),
   S08: spotsAt({ shape: [95, 100], face: [222, 188], coat: [122, 177], "legs-tail": [140, 270] }),
-  S12: spotsAt({ shape: [215, 95], face: [200, 215], coat: [125, 200], "legs-tail": [135, 268] }),
+  S12: spotsAt({ shape: [215, 95], face: [227, 171], coat: [125, 200], "legs-tail": [135, 268] }),
   S17: spotsAt({ shape: [215, 50], face: [165, 185], coat: [110, 235], "legs-tail": [140, 292] }),
   S20: spotsAt({ shape: [200, 60], face: [205, 175], coat: [120, 175], "legs-tail": [125, 262] }),
 });

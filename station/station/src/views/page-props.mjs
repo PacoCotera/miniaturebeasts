@@ -16,11 +16,12 @@ import { writtenOf } from "../features.mjs";
 import { boardColumns } from "../nursery-board.mjs";
 import { spreadPins } from "./pin-spread.mjs";
 import { gaveOf } from "../cassette-shelf.mjs";
-import { measureRole, wrapLines } from "../../../ui/specs/measure.mjs";
+import { measureRole, wrapLines, clipTo } from "../../../ui/specs/measure.mjs";
 import { youngBlocks } from "../copies-young.mjs";
 import { gridRows, gridLines } from "../copies-grid.mjs";
 import { chanceWords } from "../chance-words.mjs";
-
+import { handOf } from "./page-head.mjs";
+import { railSub, foundWords, foundWord } from "./rail-words.mjs";
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
 // A look on her board's "hers alone" by the name her card gives it, never a bare number: the trait's name stands before one ("signature count 2"); and its small picture, the page's square card or the kind's card ({ master, window, flip }) or none
@@ -413,7 +414,6 @@ function copiesScreen(model, spec, req, mibi, frame) {
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints, rail: { cells: [] }, scale: { texts } };
   return { page, areas, foot: grid.foot };
 }
-
 // Her chapter marks, kept in the old window's coordinates (page.mjs PAGE_SPOTS), stand on her body at the wide form's size: the body box maps one to the other
 function markSpots(sid, chs, ch, mibi, body) {
   const k = body.w / PAGE_BODY_BOX.w, mapX = (x) => Math.round(body.x + (x - PAGE_BODY_BOX.x) * k), mapY = (y) => Math.round(body.y + (y - PAGE_BODY_BOX.y) * k);
@@ -421,27 +421,41 @@ function markSpots(sid, chs, ch, mibi, body) {
     chapter: s.chapter, at: [mapX(s.at[0]), mapY(s.at[1])], line: [mapX(s.line[0]), mapY(s.line[1]), mapX(s.line[2]), mapY(s.line[3])],
     ring: ch && s.chapter === ch.id ? petalsOf(mibi, ch) : "" }));
 }
-// A row a chapter: its petals, the line at the right, where it stands; the rows fill from `top`, a kind with more chapters than fit starts higher, never below the foot (the face places the words by the same rule)
-function railCells(mibi, chs, hand, Sg, Wd) {
-  const Rw = Wd.rows, top = Math.min(Rw.top, Wd.rect[3] - 12 - (chs.length * (Rw.h + Rw.gap) - Rw.gap));
+// A row a chapter: its petals, the line at the right, where it stands (rows fill from `top`, higher for a kind with more chapters than fit:
+// the face places the words by the same rule). Still to see: "to see" (a look costs nothing); seen: what was found, cut to the room, or "seen".
+function railCells(model, mibi, chs, Sg, Wd) {
+  const Rw = Wd.rows, top = Math.min(Rw.top, Wd.rect[3] - 12 - (chs.length * (Rw.h + Rw.gap) - Rw.gap)), fr = frameOf(S.speciesOf(mibi));
   const care = C.pageSample(mibi);   // a care sample beside the look it showed (care.json): "· a tuft" on that row
+  const nameOf = measureRole(model.metrics, model.frameSpec, Rw.nameRole), subOf = measureRole(model.metrics, model.frameSpec, Rw.subRole);
   return chs.map((c, i) => {
     const p = petalsOf(mibi, c), left = p.split(",").filter((x) => x === "0").length;
-    const sub = isDoings(c) ? (left ? Sg.railWatch : Sg.railDone) : fill(left ? Sg.railToSee : Sg.railSeen, { n: left || c.traits.length });
-    return { id: c.id, name: c.name, sub: care && care.chapter === c.id ? `${sub} · ${care.noun}` : sub,
-      petals: p, hand: i === hand, y: top + i * (Rw.h + Rw.gap) };
+    const shownOf = (trait) => pageModel(model.st, fr, trait, pagePod(model.st, mibi.id), [], false);
+    const found = isDoings(c) || left ? "" : foundWords(c, shownOf, foundWord(S.speciesOf(mibi)));
+    const tail = care && care.chapter === c.id ? ` \u00b7 ${care.noun}` : "";
+    const room = Rw.subRight - (Rw.nameX + nameOf(c.name) + Rw.nameGap);
+    const sub = railSub(subOf, Sg, { doings: isDoings(c), left, found, tail, room, gap: Rw.subGap });
+    return { id: c.id, name: c.name, sub, petals: p, y: top + i * (Rw.h + Rw.gap) };
   });
 }
+// The line under her name shares the head with the chip: the whole line when it fits, else her kind alone (never a place cut short)
+const shownOrigin = (model, Wd, mibi, Sg, chipLeft) => {
+  const whole = originOf(mibi, Sg), measure = measureRole(model.metrics, model.frameSpec, Wd.origin.role);
+  const room = chipLeft - Wd.hand.between - Wd.origin.x;
+  return measure(whole) <= room ? whole : clipTo(measure, S.cap(S.spName(mibi)), room);
+};
 // Her page's rows and its stage picture: the one `pagestage` picture (pods.json regions.page.wide)
-function railStage(spec, req, mibi, Sg, lane) {
+function railStage(model, spec, req, mibi, lane) {
   const Wd = spec.regions.page.wide, Rw = Wd.rows, sid = S.speciesOf(mibi), fr = frameOf(sid), chs = fr ? fr.chapters : [];
-  const hand = clamp(lane ?? 0, 0, Math.max(0, chs.length - 1)), ch = chs[hand] ?? null, spots = markSpots(sid, chs, ch, mibi, Wd.body), cells = railCells(mibi, chs, hand, Sg, Wd);
-  const cp = coatProp(sid, mibi, fr), marks = spots.map((s) => `${s.chapter}:${s.ring}`).join("|");
-  const key = hash((cp.coat ?? "") + "|" + marks + "|" + cells.map((c) => `${c.id}:${c.petals}`).join("|") + "|" + (ch ? ch.id : "-"));
+  const hand = clamp(lane ?? 0, 0, Math.max(0, chs.length - 1)), ch = chs[hand] ?? null, spots = markSpots(sid, chs, ch, mibi, Wd.body);
+  const cells = railCells(model, mibi, chs, spec.strings.read, Wd).map((cell, i) => ({ ...cell, hand: i === hand }));
+  const cp = coatProp(sid, mibi, fr), marks = spots.map((s) => `${s.chapter}:${s.ring}`).join("|"), onHand = handOf(model, Wd.hand, mibi);
+  const rowKey = cells.map((cell) => `${cell.id}:${cell.petals}`).join("|");
+  const key = hash(`${cp.coat ?? ""}|${marks}|${rowKey}|${ch ? ch.id : "-"}${JSON.stringify(onHand.picture)}`);
   const rows = { x: Rw.x, w: Rw.w, h: Rw.h, radius: Rw.radius, fill: Rw.fill, ring: Rw.ring, ringX: Rw.ringX, frame: Rw.frame, cells: cells.map((c) => ({ chapter: c.id, y: c.y, petals: c.petals, hand: c.hand })) };
   const stage = req({ kind: "pagestage", id: `pagestage:${sid}:${key}`, species: sid, ...cp, size: Wd.rect.slice(2), left: Wd.left, panel: Wd.panel, body: Wd.body, spots, hand: ch ? ch.id : "",
-    tag: Wd.tag.rect, radius: Wd.tag.radius, tagKey: Wd.tag.key, rows });
-  return { cells, stage, Wd, Rw, hand, ch };
+    tag: Wd.tag.rect, radius: Wd.tag.radius, tagKey: Wd.tag.key, onHand: onHand.picture, rows });
+  const origin = shownOrigin(model, Wd, mibi, spec.strings.read, onHand.picture.rect[0]);
+  return { cells, stage, Wd, Rw, hand, ch, onHand: onHand.words, origin };
 }
 
 // The foot of her chapter: ✓ Lens (free, or "uses a tuft" past the chapter's first), or the held row and why it is held (care.json).
@@ -467,11 +481,11 @@ export function pageView(view, m, spec, req) {
       view.page = sc.page; view.areas = sc.areas; view.line = lensLine(mibi, ch0, sc, Sg);
       view.targets = chs0.map((c, i) => ({ id: "rail." + i, group: "rail", index: i }));
       view.cur = "rail." + hand; view.resolve = {}; return view; } }
-  const { cells, stage, Wd, Rw, hand, ch } = railStage(spec, req, mibi, Sg, ui.lane);
+  const { cells, stage, Wd, Rw, hand, ch, onHand, origin } = railStage(m, spec, req, mibi, ui.lane);
   const name = S.cap(mibi.name);
   const sample = C.pageSample(mibi);
-  view.page = { name, origin: originOf(mibi, Sg), tag: Sg.board, stage, wide: true,
-    ...C.sampleProp(sample), rail: { cells: cells.map((c) => ({ id: c.id, name: c.name, sub: c.sub, hand: c.hand })) } };
+  view.page = { name, origin, tag: Sg.board, stage, wide: true,
+    ...C.sampleProp(sample), hand: onHand, rail: { cells: cells.map((c) => ({ id: c.id, name: c.name, sub: c.sub, hand: c.hand })) } };
   // ← from her page goes to the room she was opened from, or to the nursery
   const leavesTo = m.ui.pageBack ? m.frameSpec.strings.answer.rooms.habitat : spec.strings.nursery.crumb;
   // the foot line as a room's: ✓'s word at the left, what the pad does in the middle (with the pad's sign), ← and its place at the right
