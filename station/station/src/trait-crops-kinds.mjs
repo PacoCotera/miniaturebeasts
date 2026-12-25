@@ -23,8 +23,8 @@ const KINDS = {
   S03: { coat: [95, 150, 100, 100], mark: [10, 70, 200, 200], wide: [10, 125, 240, 83], hasTint: [true, true], noLook: ["spotted"] },
   S07: { coat: [65, 140, 90, 90], mark: [48, 128, 115, 115], hasTint: [true, true], noLook: [] },
   S08: { coat: [70, 125, 105, 105], mark: [56, 84, 115, 115], hasTint: [true, true], noLook: ["spotted"] },
-  S12: { coat: [100, 160, 90, 90], mark: [60, 140, 150, 150], wide: [40, 112, 210, 73], hasTint: [true, true], noLook: ["spotted"] },
-  S17: { coat: [95, 195, 80, 80], mark: [55, 110, 190, 190], wide: [72, 172, 172, 60], hasTint: [true, true], noLook: ["plain"] },
+  S12: { coat: [100, 160, 90, 90], mark: [55, 105, 170, 170], wide: [40, 112, 210, 73], hasTint: [true, true], noLook: ["spotted"] },
+  S17: { coat: [95, 195, 80, 80], mark: [70, 150, 160, 160], wide: [72, 172, 172, 60], hasTint: [true, true], noLook: ["plain"] },
   S20: { coat: [80, 150, 90, 90], mark: [55, 120, 150, 150], wide: [50, 178, 190, 66], hasTint: [false, true], noLook: ["saddle"] },
 };
 function cropsOf(kind, spec) {
