@@ -127,3 +127,14 @@ test('at the place’s edge, where the cost words have no room beside the wind a
   line_show(rec, { ok: 'Way back: south', back: 'menu', forms: lines_middle(st, 'meadow'), need: lines_sweep_need(st) }, seps);
   assert.equal(final_text(from, rec.mid_a), 'stone north-east');
 });
+
+test('at the place’s edge, a diagonal way back in light weather: the line is not empty, the check words take the short form', () => {
+  const st = { ...status_new(), phase: PHASE_PLACE, edge: 1, wild: -1, sweep: 1, sweep_way: 2 };
+  const wx = { ...CLEAR, lvl: 1, dir: 1 };
+  const seps = { with_wind: cond_line_sep(wx, 1), without_wind: cond_line_sep(wx, 0) };
+  const from = log.length;
+  const rec = line_make(0);
+  line_show(rec, { ok: 'Way back: south-east', back: 'menu', forms: lines_middle(st, 'meadow'), need: lines_sweep_need(st) }, seps);
+  assert.equal(final_text(from, rec.ok), 'Way back');
+  assert.notEqual(final_text(from, rec.mid_a), '');
+});
