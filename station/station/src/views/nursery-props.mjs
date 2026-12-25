@@ -47,7 +47,7 @@ const textIn = (texts) => (words, x, base, role, align, width) => {
   if (words) texts.push({ text: words, x: Math.round(x), ...(width ? { w: width } : {}), base: Math.round(base), role, align });
 };
 const ringAt = (zone, index) => ({ z: zone, i: index });
-// `ready`: the index of the first capsule ready to hatch (S.readyCapsule, -1 for none); with no ring kept the ring starts there, so the first ✓ hatches it
+// `ready`: the first capsule ready to hatch (S.readyCapsule, -1 for none); with no ring kept the ring starts on it
 export function ringOf(st, ui, n, ready = -1) {
   const at = ui.ring ?? (ready >= 0 ? ringAt("caps", ready) : ringAt(n ? "shelf" : "caps", 0));
   if (at.z === "shelf" && !n) return ringAt("caps", 0);

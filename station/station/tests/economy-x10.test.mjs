@@ -135,9 +135,11 @@ test("goalKey: the meanwhile read, the probe goal (save, fit) and its outranking
   const lone = fresh(); adults(lone, 1); lone.probe = { tier: 1, shield: 3, smax: 3 }; assert.equal(S.goalKey(lone, sv0()).probe, null, "not before growUp");
   st.probe = { tier: 1, shield: 3, smax: 3 }; st.e = 3; assert.deepEqual(S.goalKey(st, sv0()).probe, { key: "save", e: [3, 12], d: [0, 4] });
   st.e = 12; st.d = 4; st.dock = { docked: true, at: 1 }; const f = S.goalKey(st, sv0()); assert.equal(f.probe.key, "fit"); assert.deepEqual(f.step, { key: "fit" }, "fit outranks goOut");
-  lone.e = 12; lone.d = 4; lone.dock = { docked: true, at: 1 }; lone.caps[0] = { kind: "founder", species: "S01", start: Date.now(), minutes: 30, parents: null };   // a growing pod, then a ready one
+  lone.e = 12; lone.d = 4; lone.dock = { docked: true, at: 1 };
+  lone.caps[0] = { kind: "founder", species: "S01", start: Date.now(), minutes: 30, parents: null };   // a growing pod, then a ready one
   assert.deepEqual(S.goalKey(lone, sv0()).step.key, "fit", "a growing pod: fit still stands"); lone.caps[0].early = true;
-  const rb = S.goalKey(lone, sv0()); assert.equal(rb.probe.key, "fit"); assert.equal(rb.step.key, "bud", "a pod ready to hatch keeps its step over fit"); assert.equal(rb.step.ready, true);
+  const rb = S.goalKey(lone, sv0()); assert.equal(rb.probe.key, "fit");
+  assert.equal(rb.step.key, "bud", "a pod ready to hatch keeps its step over fit"); assert.equal(rb.step.ready, true);
 });
 
 // ---- the pre-spend warning ----

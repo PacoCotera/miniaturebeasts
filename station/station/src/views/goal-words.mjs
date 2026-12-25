@@ -42,12 +42,15 @@ export function goalWords(goal, docked, frame) {
   const t = G.step[st.key]; if (typeof t !== "string") return null;
   return out(fill(t, { ...vals, species: speciesWord(st.species ?? goal.species), a: article(speciesWord(st.species ?? goal.species)) }));
 }
-// The nearest thing first (ui-nearest-first-1): the middle line names a pod ready to hatch (the goal's own ready line for the first ready capsule), else a portrait that has come, before any goal. null when neither holds.
+// The nearest thing first: the middle line names a pod ready to hatch (the goal's own ready line for the first ready capsule),
+// else a portrait that has come, before any goal. null when neither holds.
 export function nearestWords(st, settings, now, portrait, frame) {
-  const i = S.readyCapsule(st, settings, now);
-  if (i >= 0) {
-    const B = S.withCapsule(st, i, () => st.bud), sp = S.speciesOf(B);
-    return budWords({ key: "bud", ready: true, minutes: 0, species: st.knownIds.includes(sp) ? sp : null, cross: B.kind === "cross" && B.parents?.length === 2, parents: B.parents?.map((p) => p.name) ?? [] }, frame.strings.goal.step.bud);
+  const slot = S.readyCapsule(st, settings, now);
+  if (slot >= 0) {
+    const bud = S.withCapsule(st, slot, () => st.bud), kind = S.speciesOf(bud), parents = bud.parents ?? [];
+    const step = { key: "bud", ready: true, minutes: 0, species: st.knownIds.includes(kind) ? kind : null };
+    const cross = bud.kind === "cross" && parents.length === 2;
+    return budWords({ ...step, cross, parents: parents.map((each) => each.name) }, frame.strings.goal.step.bud);
   }
   return portrait ? { text: capLine(fill(frame.strings.needs.portrait.notice, { name: portrait })), icons: "", plain: "" } : null;
 }

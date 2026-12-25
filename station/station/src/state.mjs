@@ -971,7 +971,8 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
   if (!g) return null;
   // the second goal, from growUp onward while the Probe is below tier 2
   g.probe = null; if (["growUp", "cross", "readChild", "guide", "rack"].includes(g.key) && tierNow(st, sv) < 2) g.probe = st.probe && tier2Ready(st, settings) ? { key: "fit" } : { key: "save", e: [st.e, PRICE.tier2E], d: [st.d, PRICE.tier2D] };
-  if (g.probe && g.probe.key === "fit" && (["goOut", "findPod"].includes(g.step.key) || (g.step.key === "bud" && !g.step.ready) || (g.key === "guide" && g.step.key !== "openBay"))) g.step = { key: "fit" };
+  const waits = ["goOut", "findPod"].includes(g.step.key) || (g.step.key === "bud" && !g.step.ready);   // a ready pod is nearer than the upgrade
+  if (g.probe && g.probe.key === "fit" && (waits || (g.key === "guide" && g.step.key !== "openBay"))) g.step = { key: "fit" };
   // the read to suggest while the step is a wait
   g.meanwhile = null;
   if (["goOut", "findPod", "bud", "short"].includes(g.step.key)) {
