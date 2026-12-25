@@ -8,7 +8,7 @@
 // never where the ring may go). A target's group is its `group`, else its id up to the first ".". The graph of one state, from the spec:
 //   { <group>: { axis?: "vertical" | "horizontal", order?: [ids], up?, down?, left?, right? }, fallback: "spatial" | "none", roomKey?: <id> }
 // A group may carry `stepper: [keys]`: the keys that step a value on the focused target instead of moving the ring; the move answers { to: cur, verb: "step:<key>" } and the ring stays.
-// An edge is a name ("pod"), a selector (a name with a ".": "kin.first", "rail.last"), "none", { nearestIn: <group>, ahead?: true }, or an ordered list of the first three and nearestIn objects with
+// An edge is a name ("pod"), a selector (a name with a ".": "kin.first", "rail.last"), "none", { nearestIn: <group>, ahead?: true, sameRow?: true (only a target on the same row, across at most 8), nearestRow?: true (the nearest row ahead, then the nearest in it) }, or an ordered list of the first three and nearestIn objects with
 // "none" only last. The first entry that yields a present target wins.
 export const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 export const groupOf = (id) => String(id).split(".")[0];
@@ -39,7 +39,7 @@ export function graphProblem(graph) {
       for (const [i, x] of entries.entries()) {
         if (Array.isArray(x)) return `group ${g}.${k}: a list inside a list`;
         if (x === "none" && Array.isArray(e) && i < e.length - 1) return `group ${g}.${k}: "none" before the last entry`;
-        if (x && typeof x === "object") { for (const key of Object.keys(x)) if (key !== "nearestIn" && key !== "ahead") return `group ${g}.${k}: unknown key ${key} in a nearestIn object`; if (typeof x.nearestIn !== "string") return `group ${g}.${k}: nearestIn names a group`; }
+        if (x && typeof x === "object") { for (const key of Object.keys(x)) if (key !== "nearestIn" && key !== "ahead" && key !== "sameRow" && key !== "nearestRow") return `group ${g}.${k}: unknown key ${key} in a nearestIn object`; if (typeof x.nearestIn !== "string") return `group ${g}.${k}: nearestIn names a group`; }
         else if (typeof x !== "string") return `group ${g}.${k}: an edge is a name, a selector, none, a nearestIn object or a list`;
       }
     }
@@ -64,12 +64,15 @@ export function nearest(targets, cur, dir, origin = null) {
   return best(targets, o, dir, (t) => !cur.id || t.id !== cur.id, (along, across) => (along > 8 ? 5 * along + 11 * across : null));
 }
 // What one edge entry yields: a present target, or null.
+function nearestInGroup(entry, targets, dir, origin, cur) {
+  const group = entry.nearestIn, inGroup = (t) => t.id !== cur && tgroup(t) === group;
+  if (!entry.ahead) return best(targets, origin, dir, inGroup, (along, across) => 400 * across + Math.abs(along));
+  if (entry.nearestRow) return best(targets, origin, dir, inGroup, (along, across) => (along > 12 ? 100000 * along + across : null));   // nearestRow: the nearest row ahead, then the nearest cell in it
+  const row = (across) => !entry.sameRow || across <= 8;   // sameRow: only a target on the origin's row
+  return best(targets, origin, dir, inGroup, (along, across) => (along > 12 && row(across) ? 5 * along + 11 * across : null));
+}
 function yields(entry, targets, dir, origin, cur, resolve) {
-  if (typeof entry === "object") {
-    const group = entry.nearestIn, ahead = !!entry.ahead;
-    return ahead ? best(targets, origin, dir, (t) => t.id !== cur && tgroup(t) === group, (along, across) => (along > 12 ? 5 * along + 11 * across : null))
-      : best(targets, origin, dir, (t) => t.id !== cur && tgroup(t) === group, (along, across) => 400 * across + Math.abs(along));
-  }
+  if (typeof entry === "object") return nearestInGroup(entry, targets, dir, origin, cur);
   if (entry === "none") return null;
   if (entry.includes(".")) { const to = resolve(entry); const hit = to && targets.find((t) => t.id === to); return hit || targets.find((t) => tgroup(t) === groupOf(entry)) || null; }
   return targets.find((t) => t.id === entry) || targets.find((t) => tgroup(t) === entry) || null;
