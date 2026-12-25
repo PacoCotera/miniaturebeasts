@@ -149,26 +149,26 @@
   }
  },
  "station": {
-  "long_lines": 10192,
+  "long_lines": 10197,
   "params_over_5": 191,
   "comment_stale_names": 6,
   "comment_wrap_stumps": 24,
   "history_not_yet": 2,
-  "history_step_tags": 75,
+  "history_step_tags": 79,
   "history_job_names": 0,
   "history_kept_for": 2,
   "history_later_step": 1,
   "one_letter_names": {
-   "station": 13487
+   "station": 13491
   },
   "one_letter_fields": {
-   "station": 1800
+   "station": 1811
   },
   "one_letter_exports": {
    "station": 9
   },
   "complexity": {
-   "count": 594,
+   "count": 595,
    "offenders": [
     "core/lint.mjs blank",
     "core/lint.mjs check",
@@ -573,6 +573,7 @@
     "station/src/intents/frame.mjs teachTick",
     "station/src/intents/habitat.mjs intent",
     "station/src/intents/incubator.mjs intent",
+    "station/src/intents/incubator.mjs startHatch",
     "station/src/intents/index.mjs dispatch",
     "station/src/intents/library.mjs familyFocus",
     "station/src/intents/library.mjs familyIntent",
@@ -767,7 +768,7 @@
    ]
   },
   "long_functions": {
-   "count": 56,
+   "count": 57,
    "offenders": [
     "exploration/src/gen7/adapt7.mjs adaptCell",
     "exploration/src/gen7/decor.mjs createDecor",
@@ -814,6 +815,7 @@
     "station/src/sleep.mjs makeSleep",
     "station/src/specimen.mjs drawForm",
     "station/src/state.mjs goalKey",
+    "station/src/views/habitat-props.mjs habitatBuild",
     "station/src/views/incubator-props.mjs incubatorBuild",
     "station/src/views/page-props.mjs scaleScreen",
     "station/src/views/sitting-props.mjs sittingBuild",

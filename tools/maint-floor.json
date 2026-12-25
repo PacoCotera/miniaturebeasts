@@ -50,10 +50,6 @@
     "size": 4,
     "mccabe": 2
    },
-   "data": {
-    "size": 5,
-    "mccabe": 5
-   },
    "land": {
     "size": 4,
     "mccabe": 2
@@ -159,7 +155,7 @@
  },
  "station": {
   "long_units": {
-   "count": 163,
+   "count": 165,
    "offenders": [
     "exploration/src/gen7/adapt7.mjs adaptCell",
     "exploration/src/gen7/decor.mjs createDecor",
@@ -284,6 +280,7 @@
     "station/src/host.mjs createHost",
     "station/src/host.mjs onFaceMessage",
     "station/src/host.mjs screenProps",
+    "station/src/intents/habitat.mjs intent",
     "station/src/lineage.mjs lineageOf",
     "station/src/masters.mjs createMasterLoader",
     "station/src/nursery-board.mjs boardOf",
@@ -300,6 +297,7 @@
     "station/src/trait-shape-pictures.mjs shapePicture",
     "station/src/unknown.mjs treat",
     "station/src/views/bench-props.mjs benchBuild",
+    "station/src/views/habitat-props.mjs habitatBuild",
     "station/src/views/holds-props.mjs holdsView",
     "station/src/views/home-props.mjs livingOf",
     "station/src/views/incubator-props.mjs incubatorBuild",
@@ -327,7 +325,7 @@
    ]
   },
   "cognitive": {
-   "count": 528,
+   "count": 530,
    "offenders": {
     "core/lint.mjs blank": "",
     "core/lint.mjs check": "",
@@ -675,6 +673,7 @@
     "station/src/host.mjs onFaceMessage": "",
     "station/src/host.mjs screenProps": "",
     "station/src/intents/bench.mjs intent": "",
+    "station/src/intents/habitat.mjs intent": "",
     "station/src/intents/incubator.mjs intent": "",
     "station/src/intents/index.mjs dispatch": "",
     "station/src/intents/library.mjs familyFocus": "",
@@ -777,6 +776,7 @@
     "station/src/views/bench-props.mjs benchBuild": "",
     "station/src/views/goal-words.mjs companionWords": "",
     "station/src/views/goal-words.mjs goalWords": "",
+    "station/src/views/habitat-props.mjs habitatBuild": "",
     "station/src/views/habitat-props.mjs modulesOf": "",
     "station/src/views/holds-props.mjs holdsView": "",
     "station/src/views/home-props.mjs curlOfMibi": "",
@@ -863,7 +863,7 @@
    "station": {
     "size": 2,
     "mccabe": 1,
-    "worst_mccabe": 25.5
+    "worst_mccabe": 26.3
    }
   }
  }
