@@ -282,7 +282,7 @@ test('the day changes over: whole at the ends, a matrix of the two inside', () =
   let differ = 0;
   for (let spent = 1437; spent < 1572; spent += 9) {
     const level = (spent - 1428) / 9;
-    const hero = level < 8 ? 0 : 1;   // he is drawn whole: the table of the part he is nearer to, in both pictures
+    const hero = level < 5 ? 0 : level < 11 ? 2 : 1;   // he is drawn whole in both pictures, in three steps: clear, half-way, dusk's
     const before = pure(PART_AFTERNOON, cam, hero);
     const after = pure(PART_DUSK, cam, hero);
     const mid = crossed(spent, spent < 1500 ? PART_AFTERNOON : PART_DUSK, cam);
@@ -292,10 +292,11 @@ test('the day changes over: whole at the ends, a matrix of the two inside', () =
     }
   }
   assert.equal(differ, 0, 'each pixel is the outgoing or the incoming one by the matrix');
-  // inside the window he is whole, in the table of the part he is nearer to (this scene holds nothing else that the two tables differ on)
+  // inside the window he is whole: the half-way table at its middle, the dusk's near its end (nothing else here differs between the tables)
   const mid = crossed(1500, PART_DUSK, { x: 0, y: 0 });
   assert.notDeepEqual(mid, whole_before);
-  assert.deepEqual(mid, pure(PART_DUSK, cam, 1));
+  assert.deepEqual(mid, pure(PART_DUSK, cam, 2));
+  assert.deepEqual(crossed(1554, PART_DUSK, cam), pure(PART_DUSK, cam, 1));
   assert.ok(cross_find(0) >= 0, 'the night to dawn crosses the day\'s turn');
   assert.deepEqual(crossed(72, PART_DAWN, cam), pure(PART_DAWN, cam));
 });

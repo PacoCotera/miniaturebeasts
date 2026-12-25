@@ -23,29 +23,39 @@ function is_added(colour) {
   return 0;
 }
 
-// The palette number nearest to palette number `colour` in red, green and blue (a squared distance, as the reference's own
+// The palette number nearest to the colour (red, green, blue) in red, green and blue (a squared distance, as the reference's own
 // search), the lowest number on a tie, among the numbers the page's palette has (not the six the pawn's colours were given).
-function palette_nearest(palette, colour) {
+function palette_nearest(palette, red, green, blue) {
   let best = 1;
   let best_d = 1 << 30;
   for (let i = 1; i < 256; i++) {
     if (is_added(i) === 1) continue;
-    const dr = palette[i * 3] - palette[colour * 3];
-    const dg = palette[i * 3 + 1] - palette[colour * 3 + 1];
-    const db = palette[i * 3 + 2] - palette[colour * 3 + 2];
+    const dr = palette[i * 3] - red;
+    const dg = palette[i * 3 + 1] - green;
+    const db = palette[i * 3 + 2] - blue;
     const distance = dr * dr + dg * dg + db * db;
     if (distance < best_d) { best_d = distance; best = i; }
   }
   return best;
 }
 
-// The table the explorer is drawn through at dusk and at night (he is drawn through the dusk step at night, not the night one, so
-// he does not vanish): each number goes to the dark table's entry for its nearest colour of the page's palette. A colour of the
-// page's own is its own nearest.
-function hero_table(palette, dark) {
-  const table = new Uint8Array(256);
-  for (let colour = 1; colour < 256; colour++) table[colour] = dark[is_added(colour) === 1 ? palette_nearest(palette, colour) : colour];
-  return table;
+const HERO_FULL = 1;   // light.hero_by / hero_stage: the dusk's own table; HERO_HALF: half-way between his clear colours and it
+const HERO_HALF = 2;
+
+// Fills the table the explorer is drawn through at dusk and at night (he is drawn through the dusk step at night, not the night one,
+// so he does not vanish): each number goes to the dark table's entry for its nearest colour of the page's palette. A colour of the
+// page's own is its own nearest. HERO_HALF is the half-way table of the day's change: each number goes to the page's colour nearest the
+// middle of its own colour and its dusk one, so no press moves him by more than half of the dusk's step. The same 256 bytes are
+// filled again for the other step; the one table is all he holds.
+function hero_fill(table, palette, dark, stage) {
+  for (let colour = 1; colour < 256; colour++) {
+    const own = colour * 3;
+    const near = is_added(colour) === 1 ? palette_nearest(palette, palette[own], palette[own + 1], palette[own + 2]) : colour;
+    const dusk = dark[near];
+    if (stage === HERO_FULL) { table[colour] = dusk; continue; }
+    table[colour] = palette_nearest(palette, (palette[colour * 3] + palette[dusk * 3]) >> 1,
+      (palette[colour * 3 + 1] + palette[dusk * 3 + 1]) >> 1, (palette[colour * 3 + 2] + palette[dusk * 3 + 2]) >> 1);
+  }
 }
 
 // The unseen rock of a wall keeps its own shade in the veil: the wall's five greys (the picture's own colour, then the step it takes
@@ -86,15 +96,17 @@ export function light_new(tables) {
   return {
     tables: tables, veil_night: veil_night, veil_wall: new Uint8Array(256), veil_for: -1, level: 0,
     ground: null, veil: tables.dark, dots: 1, prop: null, trunk: null, crown: null, pawn: null, art: null, lamp: 0,
-    hero: null, hero_lit: 0, hero_by: -1, cx: 0, cy: 0, radius: LAMP_R, lamp_far: 0,
+    hero: null, hero_lit: 0, hero_by: -1, hero_stage: 0, cx: 0, cy: 0, radius: LAMP_R, lamp_far: 0,
   };
 }
 
-// The table the explorer is drawn through now: none by day; at dusk and at night the table of hero_table,
-// made once from the page's palette.
+// The table the explorer is drawn through now: none by day; at dusk and at night the dusk's own (hero_fill), made from the page's palette;
+// while the day changes over, the half-way one as well (hero_by, light_cross_draw).
 export function light_hero(light, palette) {
-  if ((light.hero_by < 0 ? light.hero_lit : light.hero_by) === 0) return null;
-  if (light.hero === null) light.hero = hero_table(palette, light.tables.dark);
+  const stage = light.hero_by < 0 ? light.hero_lit : light.hero_by;
+  if (stage === 0) return null;
+  if (light.hero === null) light.hero = new Uint8Array(256);
+  if (light.hero_stage !== stage) { hero_fill(light.hero, palette, light.tables.dark, stage); light.hero_stage = stage; }
   return light.hero;
 }
 
@@ -215,10 +227,21 @@ export function light_lamp(port, light, cx, cy, game) {
 
 export const CROSS_SHARE = 96;   // of a hundred
 export const CROSS_LEVELS = 16;
+const HERO_STEP = 5;   // the levels he keeps the outgoing light's table; as many at the end for the incoming's, the rest half-way
 
 function level_of(part) {
   if (part === PART_NIGHT) return LEVEL_NIGHT;
   return part === PART_DUSK ? LEVEL_DUSK : LEVEL_CLEAR;
+}
+
+// The explorer's table in the picture `level` (0 to 15) of the change from part `from` to part `to`: whole, in three steps of the window
+// (the outgoing light's, a half-way one, the incoming's), so the matrix has nothing to speckle and no press moves him by more than half.
+function hero_stage(from, to, level) {
+  const lit_from = level_of(from) === LEVEL_CLEAR ? 0 : HERO_FULL;
+  const lit_to = level_of(to) === LEVEL_CLEAR ? 0 : HERO_FULL;
+  if (lit_from === lit_to) return lit_from;
+  if (level < HERO_STEP) return lit_from;
+  return level < CROSS_LEVELS - HERO_STEP ? HERO_HALF : lit_to;
 }
 
 // Is `spent` inside a window of change? Says the part reached times 16 plus the level (0 to 15), or -1 for none; the part left is the one before.
@@ -243,8 +266,7 @@ export function light_cross_draw(light, status, pixels, draw) {
   const level = at % CROSS_LEVELS;
   const to = Math.floor(at / CROSS_LEVELS);
   const from = (to + DAY_PART_N - 1) % DAY_PART_N;
-  // he is drawn whole through the change: the table of the part he is nearer to, in both pictures, so the matrix has nothing to speckle
-  const hero = (level < CROSS_LEVELS / 2 ? level_of(from) : level_of(to)) === LEVEL_CLEAR ? 0 : 1;
+  const hero = hero_stage(from, to, level);
   other.set(pixels);
   light_set(light, level_of(from), from, level);
   light.hero_by = hero;
