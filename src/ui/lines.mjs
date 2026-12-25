@@ -109,7 +109,7 @@ export function lines_middle(st, land) {
   return dark;
 }
 
-// The words that must stay in the bottom line: the sweep's short form while it is out of sight ('' otherwise), with nothing left to take too.
+// The words that must stay in the bottom line: the sweep's short form while it is out of sight, with nothing to take too ('' otherwise).
 export function lines_sweep_need(st) {
   return st.sweep !== 0 && !st.edge ? sweep_short(st) : '';
 }
