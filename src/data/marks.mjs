@@ -7,7 +7,7 @@ export const LANDMARK_DATA = 3;
 // A found landmark is a camp for the night within this many tiles of it (rules/signs-marks.mjs landmark_camp).
 export const LANDMARK_CAMP_NEAR = 2;
 // The landmark kinds that keep a gift (land/landmarks-k.mjs LM_SPLIT and LM_REEDPOOL; the map file stores a kind plus one), and how near
-// the Split Stone's own stone lies to its tile (rules/landmark-gifts.mjs).
+// the Split Stone's own stone lies to its tile (rules/turn-storm.mjs).
 export const LANDMARK_WINDSTEP = 1;
 export const LANDMARK_SPLIT = 2;
 export const LANDMARK_REEDPOOL = 3;

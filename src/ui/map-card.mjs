@@ -25,6 +25,8 @@ import {
   MAPPIECE_BOLT_20, MAPPIECE_WARM_20,
   MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_FOUND_20,
 } from '../data/map.mjs';
+import { LANDMARK_SPLIT, LANDMARK_REEDPOOL } from '../data/marks.mjs';
+import { gift_split_has, gift_reed_has } from '../state/landmark-gift.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { finder_distance } from '../state/map-finder.mjs';
 import { ID_MAX } from '../data/night.mjs';
@@ -103,10 +105,14 @@ function landmark_card_line(loaded, game, cell) {
   return named ? WORD_CARD_LANDMARK_REST : landmark_line(loaded, game, cell);
 }
 
-// The gift of a found landmark, its own line: '' for one not found or a kind that keeps none to say.
+// The gift of a found landmark, its own line: '' for one not found, a kind that keeps none to say, or a place where the gift has nothing
+// to act on (a Split Stone with no stone near its tile, a Reedpool whose place has no dew cup known).
 function landmark_gift_line(loaded, game, cell) {
   if (known_has_landmark(loaded.map, cell) === 0 || known_landmark_found(game, loaded.map, cell) === 0) return '';
-  return WORD_CARD_GIFT[loaded.map.lm_kind[cell] - 1];
+  const kind = loaded.map.lm_kind[cell] - 1;
+  if (kind === LANDMARK_SPLIT && !gift_split_has(game, game.world, cell)) return '';
+  if (kind === LANDMARK_REEDPOOL && !gift_reed_has(game.world, cell)) return '';
+  return WORD_CARD_GIFT[kind];
 }
 
 // The same for a landmark found only: '' when the place has none or it is not found.

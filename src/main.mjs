@@ -247,7 +247,7 @@ function game_changed() {
 }
 
 const hold_can = () => (screen_hold(play) === HOLD_NONE || dock_frozen(play.game) === 1 ? 0 : 1);   // where the screen says, never docked
-// The hold of Call begins (1) or ends (0): the map's next layers or the peek; no action, no light, no save.
+// The hold of Call begins (1) or ends (0): the map's next layers or the peek; no action, no light; look around reads a Windstep's eight.
 function hold_set(on) {
   const hold = screen_hold(play);
   if (hold === HOLD_MAP && on === 1) map_hold();

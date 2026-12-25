@@ -5,9 +5,8 @@
 // place it does not hold are the seed's baked ones (state/stones.mjs). A held place keeps the charge on its stone and the cups full; a
 // place not held keeps them, and the strike mark's draw, in the far-place record (state/far.mjs) until it is first held.
 import { MAP_CELLS } from '../data/expedition.mjs';
-import { MAPFILE_CELLS } from '../data/mapfile.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
-import { LANDMARK_SPLIT, LANDMARK_REEDPOOL, LANDMARK_STONE_NEAR } from '../data/marks.mjs';
+import { LANDMARK_SPLIT, LANDMARK_REEDPOOL } from '../data/marks.mjs';
 import { TURN_STONE_CHARGES, TURN_STONE_MIN } from '../data/turn.mjs';
 import { game_place } from '../state/game.mjs';
 import { far_ch, far_ch_set, far_cup_set } from '../state/far.mjs';
@@ -15,7 +14,9 @@ import { far_strike_add } from '../state/far-strike.mjs';
 import { strike_mark_land, strike_mark_pool } from './strike.mjs';
 import { piece_set_ch, piece_set_full, stone_charge } from '../state/pieces.mjs';
 import { dice_stream_chance, dice_stream_next } from './dice.mjs';
-import { held_slot, stones_fit_range } from './stones-warm.mjs';
+import { held_slot } from './stones-warm.mjs';
+import { stones_fit_range } from '../state/stones.mjs';
+import { split_stone } from '../state/landmark-gift.mjs';
 import { news_charged } from './turn-news.mjs';
 import { landmark_found_kind } from './signs-marks.mjs';
 
@@ -79,23 +80,9 @@ function cups_fill(game, world, cell) {
 
 // At dawn every found Reedpool's cups are full, whatever the weather was.
 export function gifts_dawn(game, world) {
-  for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
+  for (let cell = 0; cell < MAP_CELLS; cell++) {
     if (landmark_found_kind(game, cell) === LANDMARK_REEDPOOL && world.realm.pass[cell] !== 0) cups_fill(game, world, cell);
   }
-}
-
-// The stone of the place of `cell` nearest the landmark's tile, within LANDMARK_STONE_NEAR tiles of it (the baked record's index), or -1.
-function split_stone(game, world, cell) {
-  const stones = world.stones;
-  if (stones.has[cell] === 0) return -1;
-  stones_fit_range(game, world, cell, RANGE);
-  let best = -1;
-  let near = LANDMARK_STONE_NEAR + 1;
-  for (let i = RANGE.from; i < RANGE.to; i++) {
-    const away = Math.max(Math.abs(stones.x[i] - game.world.map.lm_x[cell]), Math.abs(stones.y[i] - game.world.map.lm_y[cell]));
-    if (away < near) { near = away; best = i; }
-  }
-  return best;
 }
 
 // A storm passed over the place of `cell`: a found Split Stone's own stone holds a charge, as one a storm draws it holds, to be taken as

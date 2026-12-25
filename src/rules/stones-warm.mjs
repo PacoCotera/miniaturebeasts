@@ -11,9 +11,8 @@ import { WARM_MIN, WARM_MAX, WARM_NEAR_SHIFT } from '../data/stones.mjs';
 import { game_place } from '../state/game.mjs';
 import { far_ch } from '../state/far.mjs';
 import { piece_warm_add, piece_warm_clear, piece_set_ws, stone_charge, stone_warm, stone_warm_listed } from '../state/pieces.mjs';
-import { stones_fit_of, stones_first, stones_end } from '../state/stones.mjs';
+import { stones_fit_range, stones_first, stones_end } from '../state/stones.mjs';
 import { dice_start, dice_int, dice_str, dice_bytes, dice_end, dice_draw_isi } from './dice.mjs';
-import { fit_sides_of } from './fit.mjs';
 
 // What a set-out's choice leaves: the warm stones it keeps in their order (n of them: place cell[i], stone id[i], order key[i])
 // and the stone the sun warmed (sun_cell -1 for none). The caller owns it.
@@ -22,7 +21,6 @@ export function warm_new() {
     sun_id: 0 };
 }
 
-const KIND = new Uint8Array(4);       // the kinds of the four sides of the cell asked about
 const NAME = new Uint8Array(16);      // the characters of a cell's key, then of a stone's id, for the draw
 
 // The decimal digits of v into NAME from its start, with `lead` as the character before them (0 for none); returns the length used.
@@ -90,16 +88,6 @@ function stone_gives(game, world, cell, i, stand) {
 // Does the cell take part: land of the reach (a place the game makes: it passes and is no water).
 function cell_in_reach(realm, cell) {
   return cell >= 0 && cell < MAP_CELLS && realm.pass[cell] !== 0 && realm.water[cell] === 0 ? 1 : 0;
-}
-
-// Where the stones of the place of `cell` lie in the record's lists, as out.from and out.to (exclusive): those of the fit in force
-// at a set-out from game.start_cell with the Probe's range.
-export function stones_fit_range(game, world, cell, out) {
-  const stones = world.stones;
-  for (let k = 0; k < 4; k++) KIND[k] = stones.sides[cell * 4 + k];
-  const fit = stones_fit_of(stones, cell, fit_sides_of(cell, KIND, game.start_cell, game.range));
-  out.from = stones_first(stones, cell, fit);
-  out.to = stones_end(stones, cell, fit);
 }
 
 const CHARGED_FIT = { from: 0, to: 0 };
