@@ -1,5 +1,6 @@
 // The Case's pad: the brackets start on the first sample, else the first pod, else the first supply; the pad moves them to the nearest place
 // the way it points; off the left edge it turns the page to the Log and off the right edge to Riding. Run: node --test src/ui/cargo.test.mjs
+import { riding_shut } from './case-tabs.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CONFIRM } from '../data/codes.mjs';
@@ -104,6 +105,20 @@ test('off the left edge the pad turns to the Log, off the right edge to Riding',
   page = 0;
   for (let k = 0; k < 40 && page === 0; k++) page = cargo_key(game, ACT_RIGHT);
   assert.equal(page, CASE_RIDING);
+  cargo_hide();
+});
+
+test('◀ ▶ stay in their row: at its end the page turns at once; coming back keeps the brackets', () => {
+  const game = game_new();
+  cargo_open();
+  cargo_key(game, ACT_DOWN);
+  cargo_key(game, ACT_DOWN);
+  for (let k = 0; k < 12; k++) cargo_key(game, ACT_RIGHT);
+  assert.equal(cargo_key(game, ACT_RIGHT), CASE_RIDING);
+  assert.equal(cargo_key(game, ACT_LEFT), 0, 'the bracket stays in the row, the first left press moves along it');
+  assert.equal(riding_shut(game), false, 'no mibi at the Station: Riding opens');
+  game.dock.mibi_n = 1;
+  assert.equal(riding_shut(game), true, 'a mibi at the Station: the Riding page is shut');
   cargo_hide();
 });
 
