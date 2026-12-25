@@ -11,9 +11,8 @@ import { WORD_CLOSE } from '../data/end-words.mjs';
 import {
   GRID_X, GRID_Y, GRID_DOT, GRID_PITCH, DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, DOT_MAX, PLATE_X, PLATE_STEP, PLATE_Y, PLATE_W,
   PLATE_H, SLOT_X, SLOT_STEP, SLOT_Y, ENERGY_X, ENERGY_Y, ENERGY_N_X, ENERGY_N_Y,
-  TILE_X0, TILE_Y0, TILE_PITCH, TILE_COLS, TILE_ROWS, TILE_SIZE, MARK_N, MARK_TILES, PRICE_TIER2_ENERGY, PRICE_TIER2_DATA, GUIDE_SHOWN,
-  GUIDE_STEP,
-  GUIDE_PIC_DX, GUIDE_PIC_DY,
+  TILE_X0, TILE_Y0, TILE_PITCH, TILE_COLS, TILE_ROWS, TILE_SIZE, MARK_N, MARK_TILES, GUIDE_Y, PRICE_TIER2_ENERGY, PRICE_TIER2_DATA,
+  GUIDE_SHOWN, GUIDE_STEP, GUIDE_PIC_DX, GUIDE_PIC_DY,
   PROBE_BAR_RIGHT, GROUND_TILE, PRICE_X, PRICE_Y, PRICE_W, PRICE_H,
 } from '../data/probe.mjs';
 import { WORD_RING_CARD } from '../data/partner-words.mjs';
@@ -36,7 +35,6 @@ import { type_clean, type_w } from './type.mjs';
 const COL_VOID = 0x0c0a12;       // the reference's void: the plates' outline
 const COL_MINT = 0xadf6e0;       // an explored cell of the reach grid
 const PLATE_MAX = 4;
-const GUIDE_Y = 420;
 const HEAD_H = 22;   // a heading's line in the list
 // The list's lines, top to bottom: the marks' rows, the signs' heading, then the signs' rows or their empty word.
 const LINE_ROW = 0;

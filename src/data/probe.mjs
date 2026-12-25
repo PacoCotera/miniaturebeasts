@@ -78,6 +78,8 @@ export const TILE_PITCH = 46;
 export const TILE_COLS = 9;
 export const TILE_ROWS = 4;
 export const TILE_SIZE = 40;
+// The field guide's heading stands here, under the list: the marks' three rows, the signs' heading and a row of signs fit over it.
+export const GUIDE_Y = 438;
 // The map's marks: the tiles that explain a mark of the map, the reach view or look around. They are a legend, so they stand first in the
 // list from the start of every game, in every save, whether or not their first-time line was said. The other tiles are the signs met.
 export const MARK_TILES = [

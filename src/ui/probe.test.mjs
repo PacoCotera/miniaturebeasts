@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ACT_LEFT, ACT_RIGHT, ACT_UP, ACT_DOWN, ACT_CONFIRM } from '../data/codes.mjs';
 import {
-  TILE_COLS, TILE_ROWS, TILE_Y0, MARK_TILES, MARK_N, TILE_PITCH, DOT_SHOWN, DOT_HERE, DOT_EXPLORED, GUIDE_STEP, GUIDE_PIC_DX, GUIDE_PIC_DY,
+  TILE_COLS, TILE_ROWS, TILE_Y0, MARK_TILES, MARK_N, TILE_PITCH, DOT_SHOWN, DOT_HERE, DOT_EXPLORED, GUIDE_STEP, GUIDE_PIC_DX, GUIDE_PIC_DY, GUIDE_Y,
 } from '../data/probe.mjs';
 import { TILE_NAME, TILE_COUNT } from '../data/probe-tiles.mjs';
 import {
@@ -111,8 +111,8 @@ test('the field guide shows a kind\'s picture at its token, 6 right and 24 below
   const from = log.length;
   probe_show(pr);
   const places = log.slice(from).filter((call) => call.name === 'obj_set_pos').map((call) => [call.args[1], call.args[2]]);
-  assert.ok(places.some(([x, y]) => x === 24 + GUIDE_PIC_DX && y === 420 + GUIDE_PIC_DY), 'the first kind\'s picture');
-  assert.ok(!places.some(([x, y]) => x === 24 + GUIDE_STEP + GUIDE_PIC_DX && y === 420 + GUIDE_PIC_DY), 'a kind with no picture has none');
+  assert.ok(places.some(([x, y]) => x === 24 + GUIDE_PIC_DX && y === GUIDE_Y + GUIDE_PIC_DY), 'the first kind\'s picture');
+  assert.ok(!places.some(([x, y]) => x === 24 + GUIDE_STEP + GUIDE_PIC_DX && y === GUIDE_Y + GUIDE_PIC_DY), 'a kind with no picture has none');
 });
 
 test('the price of the next tier is told only while there is one', () => {
@@ -159,7 +159,7 @@ test('all tiles met wrap onto rows of the band; the list scrolls a row past the 
     (call) => call.name === 'obj_set_pos' && call.args[2] >= TILE_Y0 && call.args[2] < 400 && (call.args[1] - 21) % TILE_PITCH === 0
   );
   assert.ok(spots.length > 0);
-  for (const spot of spots) assert.ok(spot.args[2] + 40 <= 420, 'no tile lies on the field guide');
+  for (const spot of spots) assert.ok(spot.args[2] + 40 <= GUIDE_Y, 'no tile lies on the field guide');
   // to the last tile, and back to the first
   assert.equal(focused_after(pr, Array(TILE_COUNT).fill(ACT_RIGHT)), named(TILE_COUNT - 1));
   assert.equal(focused_after(pr, Array(TILE_COUNT).fill(ACT_LEFT)), named(0));
@@ -197,6 +197,6 @@ test('no sign met: the signs heading stays under the marks with its own empty wo
   const spots = calls.filter(
     (call) => call.name === 'obj_set_pos' && call.args[2] >= TILE_Y0 && call.args[2] < 400 && (call.args[1] - 21) % TILE_PITCH === 0
   );
-  for (const spot of spots) assert.ok(spot.args[2] + 40 <= 420, 'no tile lies on the field guide');
+  for (const spot of spots) assert.ok(spot.args[2] + 40 <= GUIDE_Y, 'no tile lies on the field guide');
   assert.equal(focused_after(pr, Array(40).fill(ACT_DOWN)), named(MARK_N - 1), 'the pad stops at the last mark');
 });
