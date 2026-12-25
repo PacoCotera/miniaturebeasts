@@ -2,9 +2,9 @@
 // f901589). Plain numbers, each with a C twin.
 // A habit is its code in a creature's `cr_hab` (HAB_NONE when none plays); the tables of the habits' words and samples have a row for each.
 
-import { ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, ITEM_FEATHER, ITEM_SCALE } from './hold.mjs';
+import { ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, ITEM_FEATHER, ITEM_SCALE, ITEM_COAT } from './hold.mjs';
 import { ITEM_FLEECE } from './nap.mjs';
-import { SP_UNTUVA, SP_TUIKIS, SP_PEPLOS, SP_RUPAR, SP_WICKLE, SP_TULIKO } from './species.mjs';
+import { SP_UNTUVA, SP_TUIKIS, SP_PEPLOS, SP_RUPAR, SP_WICKLE, SP_TULIKO, SP_AZKON } from './species.mjs';
 
 export const HAB_NONE = 0;
 export const HAB_SLEEP = 1;
@@ -39,17 +39,22 @@ export const HAB_AIR = 1;        // a Tuliko's one habit: she airs her scales af
 export const ROW_AIR = 14;
 export const HAB_HOP = 2;        // a Tuliko's second habit: she hops down a slope (her code 2, her row ROW_HOP)
 export const ROW_HOP = 15;
-export const HAB_ROW_N = 16;
+export const HAB_PLANT = 1;      // an Azkon's first habit: she stands firm where she is planted (her code 1, her row ROW_PLANT)
+export const ROW_PLANT = 16;
+export const HAB_LUMBER = 2;     // her second: she lumbers to the next fruit (her code 2, her row ROW_LUMBER)
+export const ROW_LUMBER = 17;
+export const HAB_ROW_N = 18;
 export const HAB_ROW_UNTUVA = [HAB_NONE, ROW_TRUNDLE, ROW_NAP, HAB_NONE];
 export const HAB_ROW_TUIKIS = [HAB_NONE, ROW_GLOW, ROW_DIG, HAB_NONE];
 const HAB_ROW_PEPLOS = [HAB_NONE, ROW_DEW, ROW_BOUNCE, HAB_NONE];
 const HAB_ROW_RUPAR = [HAB_NONE, ROW_SUN, ROW_BANK, HAB_NONE];
 const HAB_ROW_WICKLE = [HAB_NONE, ROW_GAZE, ROW_SWAY, HAB_NONE];
 const HAB_ROW_TULIKO = [HAB_NONE, ROW_AIR, ROW_HOP, HAB_NONE];
+const HAB_ROW_AZKON = [HAB_NONE, ROW_PLANT, ROW_LUMBER, HAB_NONE];
 // The habit rows of each kind that has its own (the others' are their codes).
 const HAB_ROWS_OF = {
   [SP_UNTUVA]: HAB_ROW_UNTUVA, [SP_TUIKIS]: HAB_ROW_TUIKIS, [SP_PEPLOS]: HAB_ROW_PEPLOS, [SP_RUPAR]: HAB_ROW_RUPAR,
-  [SP_WICKLE]: HAB_ROW_WICKLE, [SP_TULIKO]: HAB_ROW_TULIKO,
+  [SP_WICKLE]: HAB_ROW_WICKLE, [SP_TULIKO]: HAB_ROW_TULIKO, [SP_AZKON]: HAB_ROW_AZKON,
 };
 // The row of habit code `hab` of a creature of kind `sp`.
 export const habit_row = (sp, hab) => (sp in HAB_ROWS_OF ? HAB_ROWS_OF[sp][hab] : hab);
@@ -58,12 +63,17 @@ export const habit_row = (sp, hab) => (sp in HAB_ROWS_OF ? HAB_ROWS_OF[sp][hab] 
 export const habit_kind = (sp) => (sp in HAB_ROWS_OF ? 1 : 0);
 // By habit row: the habit shows where she goes to a far note at dusk too (clear air), not only by day. The glow does: her light is
 // seen from far when the day's is not, and the gaze, which is at dusk (rules/note.mjs note_place_seen).
-export const HAB_PLACE_AT_DUSK = [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0];
+export const HAB_PLACE_AT_DUSK = [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0];
 // An Untuva's trundle for each stop of her round (0 morning, 1 midday, 2 afternoon) is a bit of her day's record (night.sleep).
 export const TRUNDLE_STOP_BIT = [1, 2, 4];
 // A Tuikis's glow is once a day: its bit of her day's record (night.sleep); her dig has the next.
 export const GLOW_DAY_BIT = 1;
 export const DIG_DAY_BIT = 2;
+// An Azkon's lumbering tell for her first stop of the day says "a bush", not "the next bush": the tell note's row carries this bit.
+export const TELL_FIRST_STOP = 32;
+// An Azkon's standing firm is once a day: its bit of her day's record (night.sleep) is set when it begins; her lumbering has the next.
+export const PLANT_DAY_BIT = 1;
+export const LUMBER_DAY_BIT = 2;
 // A Peplos's dew is one bit of the same record, set when it begins; her bounce is the next.
 export const DEW_BIT = 1;
 export const BOUNCE_BIT = 2;
@@ -184,17 +194,17 @@ export const NOTE_B_MADE = 14;   // always set: a note was made (every other par
 // her airing's shed scale is its claw).
 export const HAB_SAMPLE = [
   0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_FEATHER, ITEM_TUFT, ITEM_CLAW, ITEM_CLAW,
-  ITEM_TUFT, ITEM_CLAW, 0,
+  ITEM_TUFT, ITEM_CLAW, 0, ITEM_TUFT, 0,
 ];
 // The same as the row of the noun tables (data/hold.mjs item_noun): the word of the keepsake of each habit row.
 export const HAB_NOUN = [
   0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_FLEECE, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_FEATHER, ITEM_TUFT, ITEM_SCALE, ITEM_CLAW,
-  ITEM_TUFT, ITEM_SCALE, 0,
+  ITEM_TUFT, ITEM_SCALE, 0, ITEM_COAT, 0,
 ];
 // The row of the noun tables (WORD_LOG_ITEM, WORD_HER_SAMPLE, WORD_NOTE_SAMPLE) of keepsake `item` of a creature of kind `sp`: a Tuikis's
-// claw-coded keepsake is her shed scale, and a Tuliko's too; an Untuva's tuft is a tuft of her fleece.
+// claw-coded keepsake is her shed scale, and a Tuliko's too; an Untuva's tuft is a tuft of her fleece, an Azkon's a tuft of her coat.
 export const item_noun = (sp, item) => ((sp === SP_TUIKIS || sp === SP_TULIKO) && item === ITEM_CLAW ? ITEM_SCALE
-  : sp === SP_UNTUVA && item === ITEM_TUFT ? ITEM_FLEECE : item);
+  : sp === SP_UNTUVA && item === ITEM_TUFT ? ITEM_FLEECE : sp === SP_AZKON && item === ITEM_TUFT ? ITEM_COAT : item);
 // The keepsake of the habit code `hab` of a creature of kind `sp`.
 export const habit_sample = (sp, hab) => HAB_SAMPLE[habit_row(sp, hab)];
 

@@ -33,7 +33,7 @@ import { cheb } from './cheb.mjs';
 import { doings_new, haunts_slot, haunts_stand, way_nearest } from './haunts.mjs';
 import { stand_ground } from './stand.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
-import { field_for } from './creatures.mjs';
+import { field_for } from './flight.mjs';
 import { sites_walkable } from './sites.mjs';
 
 export const PRINTS_NONE = 0;
