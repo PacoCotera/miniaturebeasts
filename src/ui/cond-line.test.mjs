@@ -8,6 +8,9 @@ import { COND_BLINK_MS } from '../data/look.mjs';
 import { line_make, line_show } from './line.mjs';
 import { cond_line_build, cond_line_sep, cond_line_show, cond_line_hide, cond_line_blink } from './cond-line.mjs';
 import { screens_fixture, said_since } from './screens-fixture.mjs';
+import { status_new } from '../rules/status.mjs';
+import { PHASE_PLACE } from '../data/expedition.mjs';
+import { lines_middle, lines_sweep_need } from './lines.mjs';
 
 const log = screens_fixture();
 const art = { bolt: 11, cream: 12, fog: 13, wind: [14, 15, 16, 17] };
@@ -112,5 +115,15 @@ test('beside the stone, words without a colon drop the way out before any cut: n
   line_show(rec, { ok: 'Pick up the fruit', back: 'menu', forms: ['stone north-east'], need: 'stone north-east' }, SEPS);
   assert.equal(final_text(from, rec.ok), 'Pick up the fruit');
   assert.equal(final_text(from, rec.back), '');
+  assert.equal(final_text(from, rec.mid_a), 'stone north-east');
+});
+
+test('at the place’s edge, where the cost words have no room beside the wind at its longest, the stone’s words stand in the middle', () => {
+  const st = { ...status_new(), phase: PHASE_PLACE, edge: 1, wild: -1, sweep: 1, sweep_way: 2 };
+  const wx = { ...CLEAR, lvl: 1, dir: 1, wind: WIND_WORDS.length - 1 };
+  const seps = { with_wind: cond_line_sep(wx, 1), without_wind: cond_line_sep(wx, 0) };
+  const from = log.length;
+  const rec = line_make(0);
+  line_show(rec, { ok: 'Way back: south', back: 'menu', forms: lines_middle(st, 'meadow'), need: lines_sweep_need(st) }, seps);
   assert.equal(final_text(from, rec.mid_a), 'stone north-east');
 });
