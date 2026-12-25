@@ -24,7 +24,7 @@ import { BACK_MENU, BACK_CLOSE } from '../data/back-words.mjs';
 import { WORD_DOCK_CHIP } from '../data/dock-words.mjs';
 import { WORD_EXPEDITION } from '../data/end-words.mjs';
 import { WORD_START_NOTE } from '../data/map-words.mjs';
-import { lines_check, lines_goal, lines_middle, lines_message } from './lines.mjs';
+import { lines_check, lines_goal, lines_middle, lines_message, lines_sweep_need } from './lines.mjs';
 import { cassette_card_lines } from './cassette-lines.mjs';
 import { cassette_card_build, cassette_card_park, cassette_card_size, cassette_card_put } from './cassette-card.mjs';
 import { MID } from './text.mjs';
@@ -225,6 +225,7 @@ function line_set(st, land) {
   const words = {
     ok: type_clean(lines_check(st)), back: back_words(st), head: in_place ? land + MID : '',
     forms: (st.phase === PHASE_PLACE ? middle : map_layers_join(middle)).map(type_clean),   // the maps name the layers
+    need: in_place ? lines_sweep_need(st) : '',
   };
   const word = line_show(ui.row, words, { with_wind: ui.sep_a, without_wind: ui.sep_b });
   cond_line_show(st.wx, word);

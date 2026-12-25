@@ -7,7 +7,7 @@ import { sweep_find, sweep_find_new, sweep_side, game_set_sweep_told } from './s
 import { game_new, game_here } from './game.mjs';
 import { podw_put } from './hold.mjs';
 import { status_new, sweep_arrival_fill } from '../rules/status.mjs';
-import { lines_middle, lines_message } from '../ui/lines.mjs';
+import { lines_middle, lines_message, lines_sweep_need } from '../ui/lines.mjs';
 import { MSG_SWEEP_SAYS, MSG_NONE } from '../data/codes.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
@@ -121,8 +121,10 @@ test('with things to take, every form of the bottom line still carries the sweep
   st.left = 1;
   st.sweep = 1; st.sweep_way = WAY_NE;
   const forms = lines_middle(st, 'meadow');
-  assert.ok(forms.every((form) => form.includes('stone north-east')));
+  assert.ok(forms.slice(0, -1).every((form) => form.includes('stone north-east')));
   assert.equal(forms[0].endsWith('charged stone north-east'), true);
-  assert.equal(forms.at(-1), 'stone north-east');
-  assert.equal(forms.at(-2), '1 to take · stone north-east');
+  assert.equal(forms.at(-1), '1 to take');   // only where not even the short form fits
+  assert.equal(forms.at(-2), 'stone north-east');
+  assert.equal(forms.at(-3), '1 to take · stone north-east');
+  assert.equal(lines_sweep_need(st), 'stone north-east');
 });

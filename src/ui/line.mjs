@@ -103,10 +103,10 @@ function line_left(rec, ok, back, dim) {
 // words and without them (SCREEN_W when no section stands). The words stay only when the middle that fits is the same either way (the
 // reference's lineCtx) and the left part also clears the divider with them; returns 1 then, else 0.
 export function line_show(rec, words, seps = { with_wind: SCREEN_W, without_wind: SCREEN_W }) {
-  const { forms, head = '' } = words;
+  const { forms, head = '', need = '' } = words;
   const sep_a = seps.with_wind;
   const sep_b = seps.without_wind;
-  const x_end = line_left_cut(rec, words, sep_b);
+  const x_end = line_left_cut(rec, words, need === '' ? sep_b : sep_b - (PAD + 1 + PAD) - type_w(need, 1));
   const mx = x_end + PAD + 1 + PAD;
   const r_b = middle_for(forms, sep_b - PAD - mx);
   const r_a = middle_for(forms, sep_a - PAD - mx);

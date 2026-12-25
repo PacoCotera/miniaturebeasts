@@ -109,6 +109,11 @@ export function lines_middle(st, land) {
   return dark;
 }
 
+// The words that must stay in the bottom line: the sweep's short form while it is out of sight with things to take ('' otherwise).
+export function lines_sweep_need(st) {
+  return st.sweep !== 0 && st.left > 0 && !st.edge ? sweep_short(st) : '';
+}
+
 // The place's forms, longest first. A stone or beat out of sight with things to take: its words never drop, "N to take" and the place
 // give way first. Otherwise the sweep's short form comes last before nothing.
 function place_forms(st, land) {
@@ -116,7 +121,7 @@ function place_forms(st, land) {
   if (st.sweep !== 0 && st.left > 0) {
     const long = nothing_seen(st);
     return [land + MID + place_line(st, 0) + MID + long, land + MID + take + MID + long, take + MID + long, long,
-      take + MID + sweep_short(st), sweep_short(st)];
+      take + MID + sweep_short(st), sweep_short(st), take];
   }
   const forms = [land + MID + place_line(st, 0), land + MID + take, take, st.walked ? WORD_EXPLORED : nothing_seen(st)];
   if (st.sweep !== 0) forms.push(sweep_short(st));
