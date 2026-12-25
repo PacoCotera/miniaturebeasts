@@ -123,7 +123,7 @@ export function nurseryPicture(r) {
   // a dimmed row: the panel's ground over it
   for (const w of r.rows) podRowPicture(out, w, veil);
   for (const row of r.cassettes ?? []) cassetteRowPicture(out, row, veil);
-  if (r.chip) orderChip(out, r.chip);
+  if (r.chip) { orderChip(out, r.chip); if (r.chipRing) ring(out, [...r.chip, 12], r.ringBorder ?? 2.5); }
   if (r.arrival) arrivalPicture(out, r.arrival);
   keys(out, r.keys);
   return out.rgba();
