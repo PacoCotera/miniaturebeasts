@@ -53,7 +53,7 @@ test('a prop is placed at the tile middle, 47 pixels down, from the rectangle co
   const I = ir_lists_new();
   const x0 = E.land[0] * 24 - 1;
   const y0 = E.land[1] * 28 - 1;
-  ir_decor_place(E.D, I, { x0, y0, w: 26, h: 30 });
+  ir_decor_place(E.D, I, { x0, y0, w: 26, h: 30, mouth: new Uint8Array(780), dry: new Uint8Array(780), terrain: new Uint8Array(780) });
   assert.ok(I.pre.n > 0 && I.dpre.n > 0);
   assert.equal(I.pre.lost + I.dpre.lost, 0);
   for (let i = 0; i < I.pre.n; i++) {
