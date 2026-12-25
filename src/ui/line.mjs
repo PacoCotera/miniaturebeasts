@@ -35,12 +35,17 @@ function line_ok_cut(ok) {
   return ok.length > OK_MAX ? ok.slice(0, OK_MAX - 1) + '…' : ok;
 }
 
-// The left part laid out so it clears the conditions' divider at sep: the check words give way first with '…'
-// (the arrow and its way out never). Returns x_end.
+// The left part laid out so it clears the conditions' divider at sep: the check words give way first: they drop their ': <way>' tail
+// whole, and only a label without one is cut with '…' (the arrow and its way out never). Returns x_end.
 function line_left_cut(rec, words, sep) {
   const { ok, back, dim = false } = words;
   let ok_cut = line_ok_cut(ok);
   let x_end = line_left(rec, ok_cut, back, dim);
+  const colon = ok_cut.indexOf(':');
+  if (x_end + PAD > sep && colon > 0) {
+    ok_cut = ok_cut.slice(0, colon);
+    x_end = line_left(rec, ok_cut, back, dim);
+  }
   while (x_end + PAD > sep && ok_cut.length > 1) {
     ok_cut = ok_cut.slice(0, ok_cut.length - (ok_cut.endsWith('…') ? 2 : 1)) + '…';
     x_end = line_left(rec, ok_cut, back, dim);

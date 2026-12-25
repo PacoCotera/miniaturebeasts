@@ -109,9 +109,9 @@ export function lines_middle(st, land) {
   return dark;
 }
 
-// The words that must stay in the bottom line: the sweep's short form while it is out of sight with things to take ('' otherwise).
+// The words that must stay in the bottom line: the sweep's short form while it is out of sight ('' otherwise), with nothing left to take too.
 export function lines_sweep_need(st) {
-  return st.sweep !== 0 && st.left > 0 && !st.edge ? sweep_short(st) : '';
+  return st.sweep !== 0 && !st.edge ? sweep_short(st) : '';
 }
 
 // The place's forms, longest first. A stone or beat out of sight with things to take: its words never drop, "N to take" and the place

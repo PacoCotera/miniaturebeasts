@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { SCREEN_W, SCREEN_H } from '../data/walk.mjs';
 import { WIND_NONE, WIND_WORDS } from '../data/wind.mjs';
 import { COND_BLINK_MS } from '../data/look.mjs';
+import { line_make, line_show } from './line.mjs';
 import { cond_line_build, cond_line_sep, cond_line_show, cond_line_hide, cond_line_blink } from './cond-line.mjs';
 import { screens_fixture, said_since } from './screens-fixture.mjs';
 
@@ -75,4 +76,15 @@ test('the peak’s three bolts turn cream and back every 400 ms while motion is 
   const from = log.length;
   cond_line_blink(COND_BLINK_MS, 1);
   assert.equal(log.length, from, 'with the section away nothing blinks');
+});
+
+test('where the check words do not fit beside the sweep’s words, they drop their way whole and are never cut mid-word', () => {
+  const from = log.length;
+  const rec = line_make(0);
+  const forms = ['Bring it home · south', 'stone north-east'];
+  line_show(rec, { ok: 'Way back: south', back: 'menu', forms, need: 'stone north-east' }, { with_wind: 330, without_wind: 330 });
+  const said = said_since(log, from).filter((text) => text !== '');
+  assert.ok(said.includes('Way back'));
+  assert.ok(said.includes('menu'));
+  assert.ok(!said.some((text) => text.includes('…')));
 });

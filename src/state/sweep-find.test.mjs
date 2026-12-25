@@ -128,3 +128,12 @@ test('with things to take, every form of the bottom line still carries the sweep
   assert.equal(forms.at(-3), '1 to take · stone north-east');
   assert.equal(lines_sweep_need(st), 'stone north-east');
 });
+
+test('with nothing left to take, the stone’s words still have their room and the last form carries them', () => {
+  const st = status_new();
+  st.phase = PHASE_PLACE;
+  st.left = 0;
+  st.sweep = 1; st.sweep_way = WAY_NE;
+  assert.equal(lines_sweep_need(st), 'stone north-east');
+  assert.equal(lines_middle(st, 'meadow').at(-1), 'stone north-east');
+});
