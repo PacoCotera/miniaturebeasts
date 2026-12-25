@@ -25,17 +25,26 @@ export const PAGE_BODY_BOX = { x: 52, y: 78, w: 384 };
 export const PAGE_SPOTS = {
   S01: { shape: { at: [394, 72], line: [382, 82, 326, 128] }, face: { at: [476, 224], line: [462, 232, 412, 258] }, coat: { at: [72, 222], line: [98, 250, 140, 282] }, "legs-tail": { at: [48, 388], line: [62, 392, 104, 408] } },
 };
-// The seven kinds after the Loika (station-coat-crops-1): the part of her stand each chapter reads, in pixels of the 304 x 312 stand (x, y): the shape's signature feature, the face just under the near eye (never on it),
-// the coat on the flank (a clean stretch of the coat crops), the hind legs. The chips stand where the Loika's do; the leader runs from each chip to the point, and the same point is where the chapter's ring stands.
-const CHIPS = { shape: { at: [394, 72], from: [-12, 10] }, face: { at: [476, 224], from: [-14, 8] }, coat: { at: [72, 222], from: [26, 28] }, "legs-tail": { at: [48, 388], from: [14, 4] } };
-const spotsAt = (points) => Object.fromEntries(Object.entries(CHIPS).map(([chapter, c]) => {
-  const [mx, my] = points[chapter], x = Math.round(PAGE_BODY_BOX.x + (mx * PAGE_BODY_BOX.w) / 304), y = Math.round(PAGE_BODY_BOX.y + (my * PAGE_BODY_BOX.w) / 304);
-  return [chapter, { at: c.at, line: [c.at[0] + c.from[0], c.at[1] + c.from[1], x, y] }];
+// The seven kinds after the Loika: the part of her stand each chapter reads, in pixels of the 304 x 312 stand (x, y): the shape's
+// signature feature, the face just under the near eye (never on it), the coat on the flank (a clean stretch of the coat crops),
+// the hind legs. The chips stand where the Loika's do; the leader runs from each chip to the point, where the chapter's ring stands.
+const CHIPS = {
+  shape: { at: [394, 72], from: [-12, 10] }, face: { at: [476, 224], from: [-14, 8] },
+  coat: { at: [72, 222], from: [26, 28] }, "legs-tail": { at: [48, 388], from: [14, 4] },
+};
+// a kind whose signature feature stands at the far side (the Tuikis' tail bulb, the Azkon's tail curl) has the shape's chip
+// on that side, so its leader does not cross her face
+const FAR_SHAPE = { shape: { at: [66, 62], from: [10, 12] } };
+const scale = PAGE_BODY_BOX.w / 304;
+const spotsAt = (points, own = {}) => Object.fromEntries(Object.entries(CHIPS).map(([chapter, standard]) => {
+  const chip = own[chapter] ?? standard, [px, py] = points[chapter];
+  const x = Math.round(PAGE_BODY_BOX.x + px * scale), y = Math.round(PAGE_BODY_BOX.y + py * scale);
+  return [chapter, { at: chip.at, line: [chip.at[0] + chip.from[0], chip.at[1] + chip.from[1], x, y] }];
 }));
 Object.assign(PAGE_SPOTS, {
   S02: spotsAt({ shape: [215, 55], face: [195, 205], coat: [105, 185], "legs-tail": [60, 245] }),
-  S03: spotsAt({ shape: [45, 100], face: [180, 122], coat: [145, 205], "legs-tail": [120, 262] }),
-  S07: spotsAt({ shape: [35, 100], face: [215, 128], coat: [90, 170], "legs-tail": [65, 262] }),
+  S03: spotsAt({ shape: [45, 100], face: [180, 122], coat: [145, 205], "legs-tail": [120, 262] }, FAR_SHAPE),
+  S07: spotsAt({ shape: [35, 100], face: [215, 128], coat: [90, 170], "legs-tail": [65, 262] }, FAR_SHAPE),
   S08: spotsAt({ shape: [95, 100], face: [222, 188], coat: [122, 177], "legs-tail": [140, 270] }),
   S12: spotsAt({ shape: [215, 95], face: [200, 215], coat: [125, 200], "legs-tail": [135, 268] }),
   S17: spotsAt({ shape: [215, 50], face: [165, 185], coat: [110, 235], "legs-tail": [140, 292] }),

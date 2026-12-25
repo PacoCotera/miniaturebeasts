@@ -3,7 +3,8 @@
 // pixels). A crop is that window reduced once (Lanczos) to the size the shape picture places it at; the file for the art director to sign is the same function's output (tools/cut-trait-crops.mjs).
 //   ends  per scale trait: [low, mid, high] = the master of the kind's low end, middle and high end (Tint: redder, between, yellower; Shade: dark, between, light), one square window of the coat
 //   cards per set trait: look -> master (Markings: the between-between coat with the look's layout; plain is that coat bare), one wide window of the flank
-// The Loika (S01) is below, the seven kinds after her in trait-crops-kinds.mjs; a trait or a kind with no entry keeps its empty slots (shape-pictures slotsOf).
+// The Loika (S01) is below, the seven kinds after her in trait-crops-kinds.mjs.
+// A trait or a kind with no entry keeps its empty slots (shape-pictures slotsOf).
 import { MORE_CROPS } from "./trait-crops-kinds.mjs";
 export const ART = [304, 312];
 export const CHIP_WINDOW = [20, 36, 88];   // x, y, side of the square window of a 128 x 160 trait chip (the same as layered-stand CHIP_TILE)
@@ -80,6 +81,16 @@ export const roundWindowOf = (species, traitId, end) => {
 };
 // The same masters only where the trait shows whole coats (the lens halves, "hers alone", the pods strip); null for Ears
 export const roundOfCoat = (species, traitId) => (ROUND_WINDOW[traitId] ? null : roundOf(species, traitId));
+// Where her chapter's lens looks on the master (x, y in its pixels): the middle of the kind's coat window (the Tint and Shade
+// ends, or the Markings' square), so the lens shows a clean stretch of coat on every kind. Null for the Loika, whose lens is
+// placed by pods.json (regions.page.scale.dusk and set.lens), and for a trait with no crop.
+export function lensCentreOf(species, traitId, look = null) {
+  const crops = CROPS[species];
+  if (species === "S01" || !crops) return null;
+  const marks = crops.cards?.markings, square = marks?.squares?.[look] ?? marks?.square;
+  const window = crops.ends?.[traitId]?.window ?? (traitId === "markings" ? square : null);
+  return window ? [window[0] + window[2] / 2, window[1] + window[3] / 2] : null;
+}
 // A set card's master and square window on her chapter: { master, window }, or null for a kind, trait or look with none
 export function squareOf(species, traitId, look) {
   const c = CROPS[species]?.cards?.[traitId], master = c?.masters?.[look]; return c?.square && master ? { master, window: c.squares?.[look] ?? c.square } : null;

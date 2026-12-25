@@ -1,6 +1,7 @@
 // Writes the crops of trait-crops.mjs as PNG files (the same window, narrowing and reduction the picture uses) for the art director to sign, and a manifest of each crop's source master and window.
 //   node prototypes/station/tools/cut-trait-crops.mjs <out dir>
-// Files: trait-end-<kind>-<trait>-<low|mid|high>-52x52.png, trait-card-<kind>-<trait>-<look>-<w>x<h>.png (the pictured card, and the small card).
+// Files: trait-end-<kind>-<trait>-<low|mid|high>-52x52.png, trait-card-<kind>-<trait>-<look>-<w>x<h>.png
+// (the pictured card, and the small card).
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
@@ -27,6 +28,7 @@ for (const [sid, k] of Object.entries(CROPS)) {
     const n = Object.keys(c.masters).length, pw = cardsOf(n, "pictured")[0].w - 4, ph = LAYOUT.set.pictured.picH, sc = cardsOf(n, "small")[0];
     for (const [look, m] of Object.entries(c.masters)) { const win = c.windows?.[look] ?? c.window; cut(`trait-card-${sid}-${trait}-${look}-${pw}x${ph}.png`, m, win, pw, ph); cut(`trait-card-${sid}-${trait}-${look}-${sc.w - 4}x${sc.h - 4}.png`, m, win, sc.w - 4, sc.h - 4); }
   }
-  writeFileSync(path.join(out, "manifest-" + sid + ".json"), JSON.stringify(manifest.filter((m) => m.file.includes("-" + sid + "-")), null, 1));
+  const ofKind = manifest.filter((entry) => entry.file.includes("-" + sid + "-"));
+  writeFileSync(path.join(out, "manifest-" + sid + ".json"), JSON.stringify(ofKind, null, 1));
 }
 console.log(manifest.length + " crops in " + out);

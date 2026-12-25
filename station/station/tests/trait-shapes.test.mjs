@@ -63,18 +63,26 @@ test("the layout: a set's cards stay inside the picture at every look count; no 
   assert.ok(SIZES.large[1] <= 156 && SIZES.pictured[1] <= 152 && SIZES.small[1] <= 104 && SIZES.tiny[1] <= 84 && SIZES.large[0] <= 334, "the read plates (pods.json read1/read3/read4)");
 });
 
-test("crops of the seven kinds after the Loika: every master is placed and signed, every window lies inside the art, a look or end with none is left out", async () => {
-  const { CROPS, ART } = await import("../src/trait-crops.mjs");
-  const root = path.resolve(here, "../../ui/assets/masters"), idx = JSON.parse(readFileSync(path.resolve(root, "index.json"), "utf8")), prov = JSON.parse(readFileSync(path.resolve(root, "provenance.json"), "utf8")).masters;
-  const masters = idx.masters ?? idx.files ?? idx, inside = ([x, y, w, h]) => x >= 0 && y >= 0 && x + w <= ART[0] && y + h <= ART[1];
-  const ids = (k) => [...Object.values(k.ends ?? {}).flatMap((e) => e.masters), ...Object.values(k.round ?? {}).flat(), ...Object.values(k.cards.markings.masters)].filter(Boolean);
+test("crops of the seven kinds after the Loika: masters placed and signed, windows inside the art, what has none is left out", async () => {
+  const { CROPS, ART } = await import("../src/trait-crops.mjs"), root = path.resolve(here, "../../ui/assets/masters");
+  const index = JSON.parse(readFileSync(path.resolve(root, "index.json"), "utf8"));
+  const prov = JSON.parse(readFileSync(path.resolve(root, "provenance.json"), "utf8")).masters;
+  const placed = index.masters ?? index.files ?? index;
+  const inside = ([x, y, width, height]) => x >= 0 && y >= 0 && x + width <= ART[0] && y + height <= ART[1];
+  const idsOf = (crops) => [
+    ...Object.values(crops.ends).flatMap((end) => end.masters), ...Object.values(crops.round).flat(),
+    ...Object.values(crops.cards.markings.masters),
+  ].filter(Boolean);
   assert.deepEqual(Object.keys(CROPS).sort(), ["S01", "S02", "S03", "S07", "S08", "S12", "S17", "S20"]);
-  for (const sid of ["S02", "S03", "S07", "S08", "S12", "S17", "S20"]) {
-    const k = CROPS[sid], c = k.cards.markings;
-    for (const m of ids(k)) { assert.ok(masters[m], m + " is placed"); assert.match(prov[m]?.signed ?? "", /art (lead|director)/, m + " is signed"); }
-    for (const e of Object.values(k.ends)) assert.ok(inside(e.window), sid + " end window");
-    for (const w of [c.window, c.square, c.kind.window]) assert.ok(inside(w), sid + " card window");
-    assert.ok(k.ends["body-value"] && Object.keys(c.masters).length >= 4, sid + " has Shade and most looks");
+  for (const kind of ["S02", "S03", "S07", "S08", "S12", "S17", "S20"]) {
+    const crops = CROPS[kind], marks = crops.cards.markings;
+    for (const id of idsOf(crops)) {
+      assert.ok(placed[id], id + " is placed");
+      assert.match(prov[id]?.signed ?? "", /art (lead|director)/, id + " is signed");
+    }
+    for (const end of Object.values(crops.ends)) assert.ok(inside(end.window), kind + " end window");
+    for (const window of [marks.window, marks.square, marks.kind.window]) assert.ok(inside(window), kind + " card window");
+    assert.ok(crops.ends["body-value"] && Object.keys(marks.masters).length >= 4, kind + " has Shade and most looks");
   }
   assert.equal(CROPS.S02.ends["body-hue"], undefined);   // no redder or yellower coat is signed for the Untuva
   assert.equal(CROPS.S20.round["body-hue"][0], null);   // nor a redder one for the Tuliko

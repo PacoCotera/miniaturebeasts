@@ -9,7 +9,7 @@ import { pageSpotsOf, PAGE_BODY_BOX, closeOf, pagePod } from "../page.mjs";
 import { coatOf, PAINTED_COAT } from "../stands.mjs";
 import { ownLooks } from "../looks.mjs";
 import { shapeOf, scalePlace, shapeModel, openPlace, hasReach, reachPlace } from "../trait-shapes.mjs";
-import { roundOf, roundOfCoat, roundWindowOf, squareOf, kindCardOf, reachChipOf } from "../trait-crops.mjs";
+import { roundOf, roundOfCoat, roundWindowOf, squareOf, kindCardOf, reachChipOf, lensCentreOf } from "../trait-crops.mjs";
 import { lookName } from "../nursery.mjs";
 import { fill, pluralOf } from "./words.mjs";
 import { writtenOf } from "../features.mjs";
@@ -196,6 +196,9 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
   let body, lens, halves = null;
   if (dusk) { const C = Z.dusk, sq = hid ? squareOf(sid, t.id, hid.look) : null, mast = copies ? roundOfCoat(sid, t.id) : null;
     body = Z.close.body; lens = { cx: C.cx, cy: C.cy, d: C.d, zoomW: C.zoomW, ...(hid ? { ox: Z.set.lens.ox, oy: Z.set.lens.oy } : {}) };
+    // a kind after the Loika looks at the middle of its own coat window
+    const at = lensCentreOf(sid, t.id, hid?.look), zoom = (hid ? Z.set.lens : C).zoomW / 304;
+    if (at) lens = { ...lens, ox: Math.round(lens.d / 2 - at[0] * zoom), oy: Math.round(lens.d / 2 - at[1] * zoom) };
     halves = hid ? (sq ? [sq.master] : null) : mast ? model.copies.map((c) => mast[c < 0.5 ? 0 : 2]) : null; }
   else { const C = Z.close, bh = Math.round((C.body.w * 312) / 304), [fx, fy] = closeOf(sid, ch.id, null, coatProp(sid, mibi, fr).coat);
     body = C.body; lens = { cx: C.body.left + Math.round(fx * C.body.w), cy: C.body.top + Math.round(fy * bh), d: C.d, zoomW: C.zoomW, fx, fy }; }
