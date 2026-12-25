@@ -5,7 +5,7 @@ import { PHASE_PLACE } from '../data/expedition.mjs';
 import { partner_heel, partner_tulikos } from './partner-lights.mjs';
 
 // Is tile i mud or scree that no line of rock lies over?
-function level_soft(lv, i) {
+export function level_soft(lv, i) {
   const kind = lv.grid.tiles[i];
   return (kind === T_WADE || kind === T_SCREE) && lv.line[i] === 0 ? 1 : 0;
 }
