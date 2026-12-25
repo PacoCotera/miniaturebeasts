@@ -12,6 +12,7 @@ import { FACE_ROWS } from '../data/round.mjs';
 import { WILD_DIG_MS } from '../data/effects.mjs';
 import { EV_DIG_HELP, EV_DIG_FROM } from '../data/codes.mjs';
 import { game_here } from '../state/game.mjs';
+import { PARTNER_AWAY } from '../data/partner.mjs';
 import { dug_at } from '../state/dug.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 import { wl_sprite_table } from './weather.mjs';
@@ -124,6 +125,7 @@ export function dig_help_event(kind, now, motion, game) {
 // tile; odd, 1 on every other tile; face, -1 when she goes left) and says 1; 0 when she is not walking (no walk, or it is over).
 export function dig_help_walk(game, now, at) {
   if (help[HELP_BEGAN] < 0 || now >= help[HELP_BEGAN] || help[HELP_CELL] !== game.cell) return 0;
+  if (game_here(game).pt_stay !== PARTNER_AWAY) return 0;   // his next step called her back: she is at his heel
   const along = Math.abs(help[HELP_TX] - help[HELP_FX]);
   const total = along + Math.abs(help[HELP_TY] - help[HELP_FY]);
   const done = total - Math.ceil((help[HELP_BEGAN] - now) / DIG_WALK_MS);
