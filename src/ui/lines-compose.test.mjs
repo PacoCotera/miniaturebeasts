@@ -11,7 +11,9 @@ import {
 import {
   walk_call_fruit, walk_call_none, walk_dusk, walk_night, walk_new_day, walk_turn_fruit, walk_turn_storm,
 } from './walk-lines.mjs';
-import { night_fed, night_dusk_fed, night_night_fed, night_took_her, night_woke_set, night_pod_shut } from './night-lines.mjs';
+import {
+  night_fed, night_dusk_fed, night_night_fed, night_took_her, night_woke_set, night_pod_shut, night_case_full, night_put_down,
+} from './night-lines.mjs';
 import { hold_left_phrase, hold_call_left, hold_push_mat, hold_full } from './hold-lines.mjs';
 import { text_cap, MID } from './text.mjs';
 import {
@@ -104,6 +106,14 @@ test('what the Call leaves is a list of kinds with their ways, cut when the line
 
 test('her shut pod names her first', () => {
   assert.ok(night_pod_shut(status_with({ names: [1], msg_a: 0 })).endsWith(' sleeps. Her pod stays shut till first light.'));
+});
+
+test('a full Case gives its reason first, then hers by name or the plain pod; a pod put down says "pod" and "it"', () => {
+  const hers = night_case_full(status_with({ names: [1], msg_a: 0 }));
+  assert.ok(hers.startsWith('Your Case is full (2 of 2) · ') && hers.endsWith(' sleeps on in her pod'));
+  assert.equal(night_case_full(status_with({ msg_a: -1 })), 'Your Case is full (2 of 2) · the pod stays where it is');
+  assert.ok(night_put_down(status_with({ names: [1], msg_a: 0 })).endsWith("'s pod · put down"));
+  assert.equal(night_put_down(status_with({ msg_a: -1 })), 'The pod · put down');
 });
 
 test('a push and a full Probe say how much and of what', () => {

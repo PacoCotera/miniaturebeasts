@@ -2,7 +2,7 @@
 // .pod): what the explorer carries, what has become of each slab, and the pods lying in the place. A note names the setter rules call; the
 // file's own copy, clear and load functions and the save's load (restore.mjs) assign too. Nothing outside state/ assigns to them. Plain
 // numbers in fixed arrays (the reference's cargo, fs() and S.pods).
-import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, ITEM_COUNT, NO_CELL, GOT_NONE, LAND_MEADOWS } from '../data/hold.mjs';
+import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, HOLD_PODS, ITEM_COUNT, NO_CELL, GOT_NONE, LAND_MEADOWS } from '../data/hold.mjs';
 import { item_noun } from '../data/habit.mjs';
 import { FEAT_MAX } from '../data/walk.mjs';
 import { PHASE_MAP, PHASE_PLACE, MAP_CELLS } from '../data/expedition.mjs';
@@ -148,6 +148,11 @@ export function hold_sample_set_whose(hold, at, name, sp) {
 // The same for a sample that kept no id.
 export function hold_sample_set_id(hold, at, id) {
   hold.sample_id[at] = id;
+}
+
+// Is every cradle of the case taken: no pod can join it (1), or is one free (0).
+export function hold_pods_full(hold) {
+  return hold.pod_n >= HOLD_PODS ? 1 : 0;
 }
 
 // The pod at place `at` leaves the case (the sleeper set down on the ground when the Bay is full); the pods after it move up.

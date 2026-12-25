@@ -3,7 +3,7 @@
 // Case: opening it spends no light and the world does not move. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
-import { HOLD_PODS, MAT_COUNT, SATCHEL } from '../data/hold.mjs';
+import { HOLD_PODS, MAT_COUNT, SATCHEL, PUT_NONE, PUT_OK, PUT_NO_ROOM, PUT_BESIDE } from '../data/hold.mjs';
 import {
   CELL_CRATE, CELL_POD, CELL_SUPPLY, CELL_SAMPLE, CELL_FRUIT, CELL_MAX, BAY, CRATE_X, CRATE_STEP, CRATE_Y, CRATE_W, CRATE_H, CRADLE_X,
   CRADLE_GAP, CRADLE_BASE, CRADLE_R_BIG, CRADLE_R_SMALL,
@@ -17,6 +17,7 @@ import {
   WORD_CASE_CRATE_FREE_HOW, WORD_CASE_CRADLE_FREE, WORD_CASE_CRADLE_FREE_HOW, WORD_CASE_PLACE_FREE, WORD_CASE_PLACE_FREE_HOW, WORD_CASE_POD,
   WORD_CASE_POD_HOW, WORD_CASE_POD_AT, WORD_CASE_TOOK,
   WORD_CASE_SLOT, WORD_CASE_CELL, WORD_CASE_STACK, WORD_CASE_BACK, WORD_LAND_OF_GROUND,
+  WORD_PUT_DOWN, WORD_PUT_NO_ROOM, WORD_PUT_ASK, WORD_PUT_ASK_PLAIN, WORD_PUT_KEEP, WORD_PUT_KEEP_BACK,
 } from '../data/hold-words.mjs';
 import { hold_stack_count, hold_stack_item, hold_stack_size } from '../state/hold.mjs';
 import { cassette_nth, cassette_carried } from '../state/cassette.mjs';
@@ -48,7 +49,8 @@ const cv = {
   w: new Int16Array(CELL_MAX), h: new Int16Array(CELL_MAX),
   r: new Uint8Array(CELL_MAX), what: new Int8Array(CELL_MAX),
 };
-const state = { open: 0, end: 0, sel_kind: -1, sel_idx: -1 };   // end: the Case opened from End expedition: the tally takes its panel
+// end: the Case opened from End expedition: the tally takes its panel; down: PUT_*; ask: 1 while the put-down ask waits for ✓
+const state = { open: 0, end: 0, sel_kind: -1, sel_idx: -1, ask: 0, down: PUT_NONE };
 const obj = {
   top: null, tab: 0, sealed: 0, home_a: 0, home_b: 0, name: 0, how: 0, took: 0, line: 0, row: null,
   supply_icon: [0, 0, 0], supply_count: [0, 0, 0], sample_word: [], sample_count: [], sample_icon: [], cassette_dsc: [], fruit_word: 0,
@@ -123,8 +125,8 @@ function sel_move(action) {
 
 // The words of the Case's bottom line: what ✓ does ('' for nothing), the way back, "field", and the pages either side ("◀ Log, her pages ·
 // ▶ Riding", the shorter form when the long one does not fit).
-export function cargo_line_set(ok) {
-  line_show(obj.row, { ok: type_clean(ok), back: WORD_CASE_BACK, forms: WORD_CASE_PAGES.map(type_clean) });
+export function cargo_line_set(ok, back = WORD_CASE_BACK) {
+  line_show(obj.row, { ok: type_clean(ok), back: type_clean(back), forms: WORD_CASE_PAGES.map(type_clean) });
 }
 
 export function cargo_is_open() {
@@ -144,6 +146,7 @@ export function cargo_open_end() {
 export function cargo_open() {
   state.open = 1;
   state.end = 0;
+  state.ask = 0;
   state.sel_kind = -1;
   state.sel_idx = -1;
 }
@@ -151,6 +154,28 @@ export function cargo_open() {
 export function cargo_close() {
   state.open = 0;
   state.end = 0;
+  state.ask = 0;
+}
+
+// The place of the pod the brackets are on in the case's list, or -1 (a free cradle, or another kind of place).
+export function cargo_pod_sel(game) {
+  cells_fill(game);
+  const at = sel_find(game);
+  return cv.kind[at] === CELL_POD && cv.idx[at] < game.hold.pod_n ? cv.idx[at] : -1;
+}
+
+// "Put the pod down here?" waits for the check button (1), or is not asked (0). Moving the brackets or leaving the Case drops it.
+export function cargo_asking() {
+  return state.ask;
+}
+
+// What the check button is on a pod, as the status says (rules/pods.mjs PUT_*): the screen's show reads it.
+export function cargo_down_set(down) {
+  state.down = down;
+}
+
+export function cargo_ask_set(ask) {
+  state.ask = ask;
 }
 
 // The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log, off the right edge on to Riding (the
@@ -163,6 +188,7 @@ export function cargo_key(game, action) {
   cv.sel = sel_find(game);
   state.sel_kind = cv.kind[cv.sel];
   state.sel_idx = cv.idx[cv.sel];
+  state.ask = 0;
   if (action !== ACT_UP && action !== ACT_DOWN && action !== ACT_LEFT && action !== ACT_RIGHT) return CASE_STAY;
   if (sel_move(action) === 1) return CASE_STAY;
   return action === ACT_LEFT ? CASE_LOG : (action === ACT_RIGHT ? CASE_RIDING : CASE_STAY);
@@ -287,17 +313,37 @@ export function cargo_show(view, hart, art, game, part) {
   topbar_case(obj.top, WORD_CASE_TITLE, WORD_PARTS[part]);
   face_day_show(obj.day, part, type_clean(WORD_PARTS[part]));
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
-  cargo_line_set('');
   tabs_show(view, FACE_CASE);   // the tabs of the Log, the Case and Riding; the Case's raised
   put(obj.sealed, WORD_CASE_SEALED, 36, 90);
   put_right(obj.home_a, WORD_CASE_GOES_HOME[0], 414, 112);
   put_right(obj.home_b, WORD_CASE_GOES_HOME[1], 414, 134);
   for (let i = 0; i < cv.cells; i++) cell_words(game, i);
   thing_fill(game);
-  if (state.end) { thing.name = ''; thing.how = ''; thing.took = ''; }   // the tally's words are ui/end.mjs's
+  if (state.end) { thing.name = ''; thing.how = ''; thing.took = ''; cargo_line_set(''); }   // the tally's words are ui/end.mjs's
+  else put_words(game, state.down);
   put(obj.name, type_clip(type_clean(thing.name), CASE_ROOM, BIG), 66, 422);
   put(obj.how, type_clip(type_clean(thing.how), CASE_ROOM, 2), 66, 452);
   put(obj.took, type_clip(type_clean(thing.took), CASE_ROOM, 2), 66, 474);
+}
+
+// On a pod of the case in a field (`down`: rules/pods.mjs PUT_*) the check button puts it down: its word, and the ask once it was pressed;
+// with no free ground in front the button is empty and the third line says why. The Case's ✓ word stays empty elsewhere.
+function put_words(game, down) {
+  const pod = cargo_pod_sel(game);
+  const asking = pod >= 0 && (down === PUT_OK || down === PUT_BESIDE) && state.ask === 1;
+  if (!asking) state.ask = 0;
+  if (pod < 0 || down === PUT_NONE) { cargo_line_set(''); return; }
+  if (down === PUT_NO_ROOM) { cargo_line_set(''); [thing.how, thing.took] = WORD_PUT_NO_ROOM; return; }
+  if (!asking) { cargo_line_set(WORD_PUT_DOWN); return; }
+  thing.how = put_ask(game, pod, down === PUT_BESIDE ? 2 : 1);
+  thing.took = WORD_PUT_KEEP;
+  cargo_line_set(WORD_PUT_DOWN, WORD_PUT_KEEP_BACK);
+}
+
+// The ask for the pod at cradle `pod`: `where` 1 is the tile in front ('... down here?'), 2 a tile beside him ('... down beside you?').
+function put_ask(game, pod, where) {
+  const who = game.hold.pod_loika[pod];
+  return who >= 0 ? WORD_PUT_ASK[0] + loika_name(game.night.name_no, who) + WORD_PUT_ASK[where] : WORD_PUT_ASK_PLAIN[where];
 }
 
 // The words and picture that sit on place `i`: a supply's icon and count, a sample's word and count, the Fruit place's word.

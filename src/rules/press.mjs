@@ -3,7 +3,7 @@
 import { ACT_CALL, ACT_CONFIRM, ACT_WAIT, ACT_BEAT } from '../data/codes.mjs';
 import { walk_press, walk_dir_of } from './walk.mjs';
 import { call_press } from './call.mjs';
-import { finds_confirm, finds_action } from './finds.mjs';
+import { finds_confirm, finds_action, finds_put_down } from './finds.mjs';
 import { dark_refuses, dark_refuse } from './dark.mjs';
 import { notes_begin, notes_end } from './notes.mjs';
 import { signs_after_act, signs_after_call, signs_lee_line, signs_partner_weather } from './signs.mjs';
@@ -39,6 +39,19 @@ function step_end(game) {
 // w: the places he may walk to; the check button's lead, the way back and the naming of a Loika in sight read
 // it (null: the one place alone)
 export function press_action(game, lv, action, world = null) {
+  press_run(game, lv, action, world, () => action_run(game, lv, action, world));
+}
+
+// The pod `k` of the Case put down: a press like any other (the check button's), so the light it spends turns the place and the day's lines
+// come. Returns 1 when it was put down.
+export function press_put_down(game, lv, k, world = null) {
+  let put = 0;
+  press_run(game, lv, ACT_CONFIRM, world, () => { put = finds_put_down(game, lv, k); });
+  return put;
+}
+
+// The wrapper of a press: the notes, the place's turn, what an act that spent light leaves; `run` is the rule itself.
+function press_run(game, lv, action, world, run) {
   if (dock_refuses(game, action)) return;   // docked in the middle of an expedition: the field is frozen, nothing is spent
   const before = game.presses;
   const acts_before = game.acts;   // an action that spent light turns the creatures' world
@@ -48,7 +61,7 @@ export function press_action(game, lv, action, world = null) {
   if (game.night.confirm >= 0 && action !== ACT_CONFIRM) return;   // a "take her up" waits on its confirm: only the check button answers it
   step_begin(game);
   notes_begin(game);
-  action_run(game, lv, action, world);
+  run();
   step_end(game);
   // an act that waited turned the place itself
   if (game.acts !== acts_before && game.turn_acts !== game.acts) act_turn(game, lv, world, STEP, MARK);

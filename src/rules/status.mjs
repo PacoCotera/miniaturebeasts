@@ -194,6 +194,7 @@ export function status_new() {
     names: new Uint16Array(ID_MAX),
     cassettes: cassette_new(),                              // the game's cassettes (state/cassette.mjs), read only: the looks' words
     dark: 0,                                   // 1 while the Probe is dark: the bottom line's middle starts "Probe dark" (ui/lines.mjs)
+    put: 0,   // what the Case's check button is on a pod (rules/pods.mjs PUT_*), read by the Case alone
     check: 0, check_a: 0, goal: 0, goal_id: 0, goal_seen: 1,   // goal_seen: 0 for the target a Loika last seen on an earlier day
     pick_bush: 0,                              // 1 when the check button picks the bush he faces (else fruit on the ground)
     fruit_way: 0,                             // 1 while the bar names the way to fruit: a Loika met and not fed, nothing in his hand
