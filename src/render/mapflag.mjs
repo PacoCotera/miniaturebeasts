@@ -40,7 +40,8 @@ export function flag_place(scene, cell, left, top) {
 
 // Does the box (x, y, wide, high) lie over the flag?
 export function on_flag(scene, x, y, wide, high) {
-  return scene.flag_wide !== 0 && x < scene.flag_left + scene.flag_wide && x + wide > scene.flag_left && y < scene.flag_top + scene.flag_high && y + high > scene.flag_top;
+  const across = x < scene.flag_left + scene.flag_wide && x + wide > scene.flag_left;
+  return scene.flag_wide !== 0 && across && y < scene.flag_top + scene.flag_high && y + high > scene.flag_top;
 }
 
 // Does the box (x, y, wide, high) lie over any box of `list` (x, y, wide, high each)?

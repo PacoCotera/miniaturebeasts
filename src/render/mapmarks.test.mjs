@@ -200,7 +200,7 @@ test('the flag is drawn over every other mark, and a mark that would lie under i
   assert.equal(at(view, x, y), colour_of(MAPPIECE_FLAG_20), 'the flag lies over the middle of its tile');
 });
 
-test('a mark under the flag with a sighting close on each side goes to the nearest clear spot of the place: flag, pod and both whole', () => {
+test('a mark under the flag with a sighting close on each side goes to the nearest clear spot: flag, pod and both whole', () => {
   const game = game_make();
   game.days = 7;
   loaded.map.flag_x[FLAG] = 12;                                       // a flag mid place, with room for a neighbour on each side
