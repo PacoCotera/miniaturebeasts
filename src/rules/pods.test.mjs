@@ -3,7 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { pods_gs, pods_take, pods_settle, pods_slab_kind } from './pods.mjs';
+import {
+  pods_gs, pods_take, pods_settle, pods_slab_kind, pods_put_check, pods_put_down, PUT_NONE, PUT_OK, PUT_NO_ROOM,
+} from './pods.mjs';
 import { roster_new } from '../state/roster.mjs';
 import { hold_sample_id } from './hold.mjs';
 import { finds_confirm } from './finds.mjs';
@@ -13,7 +15,8 @@ import { pod_id_text } from '../data/pod-id.mjs';
 import { IDK_SLAB, IDK_NIGHT, IDK_GROUND, IDK_LAID, IDK_RETURNED, GS_NONE, ITEM_WHISKER, ITEM_CLAW, HOW_SLAB, NO_CELL, FEAT_SLAB, UNDER_POD } from '../data/hold.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
-import { DIR_UP } from '../data/walk.mjs';
+import { DIR_UP, DIR_DOWN } from '../data/walk.mjs';
+import { MSG_PUT_DOWN } from '../data/codes.mjs';
 import { game_new, game_set_pos, game_set_facing, game_set_cell, game_set_phase, game_set_entered, game_set_exp_in, game_here } from '../state/game.mjs';
 import { podw_put, podw_put_her, podw_set_id, hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs, hold_sample_put } from '../state/hold.mjs';
 import { trip_set_seed, trip_met_add, trip_day_turn } from '../state/bay.mjs';
@@ -78,6 +81,27 @@ test('a slab shows its pod with the id of its cell and feature; taking it fixes 
   assert.deepEqual([h.pod_n, h.pod_how[0], h.pod_idk[0], h.pod_ida[0], h.pod_idb[0], h.pod_cell[0], h.pod_day[0], h.pod_sp[0]], [1, HOW_SLAB, IDK_SLAB, 211, 0, 211, 2, LOIKA_KIND]);
   assert.equal(h.pod_gs[0], pods_gs(1, 3, { sp: LOIKA_KIND, idk: IDK_SLAB, ida: 211, idb: 0 }, NO_LOIKA));
   assert.notEqual(h.pod_gs[0], GS_NONE);
+});
+
+test('a pod of the case is put down in front as it was taken: every field back, and it can be taken up again', () => {
+  const { g, lv } = slab_world();
+  g.exp_n = 2;
+  finds_confirm(g, lv);   // the push shows the pod
+  const p = game_here(g).pod;
+  const before = [p.sp[0], p.idk[0], p.ida[0], p.idb[0], p.how[0], p.ground[0], p.name[0]];
+  assert.equal(pods_take(g, 0), 1);
+  game_set_facing(g, DIR_DOWN);
+  assert.equal(pods_put_check(g, lv), PUT_OK);
+  g.dock.seated = 1;
+  assert.equal(pods_put_check(g, lv), PUT_NONE);   // docked: the Station's field is frozen
+  g.dock.seated = 0;
+  assert.equal(pods_put_down(g, lv, 0), 1);
+  assert.deepEqual([g.hold.pod_n, p.count, p.x[p.count - 1], p.y[p.count - 1], g.msg_kind, g.msg_a], [0, 1, 4, 6, MSG_PUT_DOWN, NO_LOIKA]);
+  const at = p.count - 1;
+  assert.deepEqual([p.sp[at], p.idk[at], p.ida[at], p.idb[at], p.how[at], p.ground[at], p.name[at]], before);
+  assert.equal(pods_put_check(g, lv), PUT_NO_ROOM);   // the pod now lies in front
+  assert.equal(pods_take(g, at), 1);   // taken up again
+  assert.equal(g.hold.pod_n, 1);
 });
 
 test('taking a pod keeps the part of day it was taken in and the ground of its place', () => {

@@ -10,6 +10,7 @@ import {
 import { CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE } from '../data/codes.mjs';
 import { check_is_idle } from './idle.mjs';
 import { finds_action } from './finds.mjs';
+import { pods_put_check, PUT_NONE } from './pods.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
 import { COST_MAP_STEP, PART_NIGHT } from '../data/day.mjs';
@@ -334,9 +335,11 @@ export function expedition_status(out, game, world) {
   out.cell = game.phase === PHASE_START ? game.cursor : game.cell;
   out.dark = game.phase === PHASE_MAP ? game.strike.dark : 0;   // the start map is before any expedition; a place's fill sets its own
   const first = realm_first_cell(world.realm, world.slot);
+  out.put = PUT_NONE;
   out.storm = game.phase === PHASE_START ? weather_start_gap(game, world.realm.seed, first, game.cursor) : GAP_NONE;
   if (game.phase === PHASE_PLACE) {
     status_fill(out, game, world.lv[game.slot], world);
+    out.put = pods_put_check(game, world.lv[game.slot]);
     out.phase = game.phase;
     out.edge = expedition_edge_crosses(game, world);
     if (edge_needs_tuliko(game, world, out.check) === 1) out.check = CHECK_NEEDS_TULIKO;

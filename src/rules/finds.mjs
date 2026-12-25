@@ -5,7 +5,7 @@ import { DIR_DX, DIR_DY, FEAT_BUSH } from '../data/walk.mjs';
 import {
   EV_TOOK, CHECK_NONE, CHECK_PUT_DOWN, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD,
   CHECK_DIG_POD, CHECK_OFFER, CHECK_OFFER_HOLD, CHECK_KEEP, CHECK_KEEP_TO, CHECK_BRING_FRUIT,
-  CHECK_TAKE_HER,CHECK_READ_PRINTS, CHECK_COME, MSG_TOOK_FRUIT,
+  CHECK_TAKE_HER, CHECK_CASE_FULL, CHECK_READ_PRINTS, CHECK_COME, MSG_TOOK_FRUIT,
 } from '../data/codes.mjs';
 import { game_set_bare, game_set_carry, game_set_msg, game_emit, game_here, game_press_start } from '../state/game.mjs';
 import { COST_TAKE, COST_WAIT } from '../data/day.mjs';
@@ -26,7 +26,7 @@ import { NO_LOIKA } from '../data/night.mjs';
 import { feed_offer, feed_bring } from './feed.mjs';
 import { night_her_check, night_her_confirm, night_close_fed_now } from './night.mjs';
 import { slabs_push, slabs_take_left } from './slabs.mjs';
-import { pods_take } from './pods.mjs';
+import { pods_take, pods_case_full } from './pods.mjs';
 import { hold_pod_room } from './hold.mjs';
 import { near_reachable } from './near.mjs';
 import { idle_check, idle_confirm, idle_bare_check } from './idle.mjs';
@@ -64,11 +64,11 @@ export function finds_action(game, lv, world = null) {
   return check_label(game, lv, front, finds_other(game, lv, world));
 }
 
-// A pod in front: her pod says its own word; an empty one is taken (or dug up) when a cradle is free.
+// A pod in front: her pod says its own word; an empty one is taken (or dug up) when a cradle is free; with none free both say "Case full".
 function finds_pod(game) {
   const place = game_here(game);
   if (place.pod.loika[front.slot] !== NO_LOIKA) return night_her_check(game);
-  if (!hold_pod_room(game)) return CHECK_NONE;
+  if (!hold_pod_room(game)) return CHECK_CASE_FULL;
   return place.pod.bur[front.slot] ? CHECK_DIG_POD : CHECK_POD;
 }
 
@@ -132,6 +132,7 @@ function finds_take_there(game, lv, action) {
     return spent;
   }
   if (action === CHECK_TAKE_HER) return night_her_confirm(game, front.slot);
+  if (action === CHECK_CASE_FULL) pods_case_full(game, front.slot);
   return hold_act(action) ? finds_confirm_hold(game, lv, action) : 0;
 }
 

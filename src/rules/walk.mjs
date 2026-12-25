@@ -11,7 +11,7 @@ import {
   ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, EV_MOVED, EV_REFUSED, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK,
   MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_LOIKA, MSG_BLOCK_CREATURE, MSG_BLOCK_SLAB, MSG_BLOCK_POD, MSG_BLOCK_WADE,
   MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
-  MSG_POD_SHUT,
+  MSG_POD_SHUT, MSG_CASE_FULL,
 } from '../data/codes.mjs';
 import {
   game_step_to, game_trod_put, game_set_facing, game_set_why, game_emit, game_set_msg, game_here, game_press_start,
@@ -23,6 +23,7 @@ import { level_kind } from '../state/level.mjs';
 import { walk_check } from '../state/edge.mjs';
 import { soft_ask } from '../state/soft.mjs';
 import { day_spend } from './day.mjs';
+import { hold_pod_room } from './hold.mjs';
 import { stand_loika_out, stand_out_kind } from './stand.mjs';
 import { SP_LOIKA } from '../data/species.mjs';
 import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
@@ -58,6 +59,12 @@ function pod_shut_id(game) {
   return part === PART_NIGHT || part < PART_MORNING ? game_here(game).pod.loika[front.slot] : NO_LOIKA;
 }
 
+// The words for a step into a pod: the case is full (a pod no cradle can take, hers or a plain one), her pod stays shut, or a pod is there.
+function pod_block_message(game) {
+  if (hold_pod_room(game) === 0) return MSG_CASE_FULL;
+  return pod_shut_id(game) === NO_LOIKA ? MSG_BLOCK_POD : MSG_POD_SHUT;
+}
+
 // The words for a refused step onto (tx, ty), the reference's patchStepRun and blockWords: a thing under the veil is not named; a bush is
 // "In the way"; a tile by its kind.
 function block_message(game, lv, tx, ty) {
@@ -68,8 +75,7 @@ function block_message(game, lv, tx, ty) {
   if (front_stops(front.kind)) {
     if (!seen) return MSG_BLOCK_VEILED;
     if (front.kind === FRONT_SLAB) return MSG_BLOCK_SLAB;
-    if (front.kind !== FRONT_POD) return MSG_BLOCK_THING;
-    return pod_shut_id(game) === NO_LOIKA ? MSG_BLOCK_POD : MSG_POD_SHUT;
+    return front.kind === FRONT_POD ? pod_block_message(game) : MSG_BLOCK_THING;
   }
   if (front.kind === FRONT_STONE) return seen ? MSG_BLOCK_STONE : MSG_BLOCK_VEILED;   // the reference's blockWords for a stone feat
   return ground_message(lv, ty * lv.grid.width + tx);
@@ -104,6 +110,7 @@ function thing_stops(game, lv, tx, ty) {
 // What the refusal's words name: her id in a shut pod, the kind of a creature in the way.
 function msg_names(game, msg, tx, ty) {
   if (msg === MSG_POD_SHUT) return pod_shut_id(game);
+  if (msg === MSG_CASE_FULL) return game_here(game).pod.loika[front.slot];
   return msg === MSG_BLOCK_CREATURE ? stand_out_kind(game, tx, ty) : 0;
 }
 

@@ -127,7 +127,9 @@ export const CHECK_COME = 41;         // her partner stays on the tile in front:
 export const CHECK_HOLE_TURF = 42;   // "a fresh hole in the turf"
 export const CHECK_HOLE_ROCK = 43;   // "a fresh hole", on rock field
 export const CHECK_GO_ACROSS = 44;    // mud or scree in front that a Tuliko at his heel or his own path lets him onto: "Go across"
-export const CHECK_COUNT = 45;
+// a pod in front that no free cradle can take: "Case full"; nothing is spent, the press says why (MSG_CASE_FULL)
+export const CHECK_CASE_FULL = 45;
+export const CHECK_COUNT = 46;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
 export const GOAL_NONE = 0;
@@ -275,4 +277,7 @@ export const MSG_SIGN_RING_MORE = 117;   // a sign: the Tuliko along, the first 
 export const MSG_SIGN_HIDE = 118;   // a sign: the Wickle at his heel hides him in the reeds, first time: "The stems close round you..."
 export const MSG_SIGN_NOSE_HERE = 119;   // a sign: the Untuva at his heel smells a buried pod, first time, he stands next to its tile
 export const MSG_SIGN_NOSE_NEAR = 120;   // the same, he is farther off
-export const MSG_COUNT = 121;
+// a = her id (NO_LOIKA for a plain pod), b = the pods in the case: "Your Case is full (2 of 2) · Pillar sleeps on in her pod"
+export const MSG_CASE_FULL = 121;
+export const MSG_PUT_DOWN = 122;      // a = her id (NO_LOIKA for a plain pod): a pod of the case put down in front, "The pod · put down"
+export const MSG_COUNT = 123;

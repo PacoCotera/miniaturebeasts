@@ -5,7 +5,7 @@ import { WORD_CLOSE } from './data/end-words.mjs';
 import { PHASE_SEALED } from './data/end.mjs';
 import { end_can_send } from './state/hold.mjs';
 import { platform_now } from './platform/browser.mjs';
-import { cargo_hide, cargo_show, cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
+import { cargo_hide, cargo_show, cargo_down_set, cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
 import { log_show, log_is_open } from './ui/log.mjs';
 import { riding_show, riding_is_open, riding_build } from './ui/riding.mjs';
 import { watch_show, watch_hide, watch_build, watch_id } from './ui/watch.mjs';
@@ -72,6 +72,7 @@ function sealed_report_show(view, game, scene, status) {
 // The Case lies over the world: its face is painted into the same picture, its words on its own labels; from End
 // expedition the tally takes the panel.
 function case_show(view, game, scene, loaded, status) {
+  cargo_down_set(status.put);
   cargo_show(view, scene.hold_art, loaded.art, game, status.part);
   if (cargo_is_end() === 1) end_case_show(view, game, platform_now(), end_can_send(game) === 1);
   else end_case_hide();

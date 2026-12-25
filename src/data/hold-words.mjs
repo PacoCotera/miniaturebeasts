@@ -55,6 +55,15 @@ export const WORD_CASE_PLACE_FREE_HOW = 'nothing here yet';
 export const WORD_CASE_POD = 'Unknown pod';
 export const WORD_CASE_POD_HOW = 'picked up';
 export const WORD_CASE_POD_AT = 'goes to the nursery';
+// Putting a pod of the Case down on the ground in front (editorial 12-24): always "pod" and "it", a sleeper's too.
+export const WORD_PUT_DOWN = 'Put down the pod';
+export const WORD_PUT_NO_ROOM = 'No free ground in front to put it down';
+export const WORD_PUT_ASK = ['Put ', "'s pod down here?"];
+export const WORD_PUT_ASK_PLAIN = 'Put this pod down here?';
+export const WORD_PUT_KEEP = '← Keep it';   // under the ask; the bottom line's back word is the same without its arrow
+export const WORD_PUT_KEEP_BACK = 'Keep it';
+export const WORD_PUT_DONE = ["'s pod · put down"];
+export const WORD_PUT_DONE_PLAIN = 'The pod · put down';
 export const WORD_CASE_TOOK = [' · the ', ' · day '];
 export const WORD_CASE_SLOT = ['', 'bright wisp', 'whisker', 'claw', 'downy feather', 'shed scale'];
 // on the slot's face: "downy feather" is wider than the slot

@@ -14,12 +14,14 @@ import { her_keep_put, her_seen_put } from '../state/her.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { turn_arrive } from './turn.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
+import { pods_put_down } from './pods.mjs';
 import { press_action } from './press.mjs';
 import { day_spend, day_night_close } from './day.mjs';
 import {
   game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_seen_lift, game_here, game_place, game_set_target,
+  game_set_phase,
 } from '../state/game.mjs';
-import { podw_put_her } from '../state/hold.mjs';
+import { podw_put_her, hold_pod_put_her } from '../state/hold.mjs';
 import { status_new, status_fill } from './status.mjs';
 import { MSG_TAKE_ASK } from '../data/codes.mjs';
 import { night_take_ask } from '../ui/night-lines.mjs';
@@ -28,7 +30,7 @@ import { DAY_PLAYED } from '../data/habit.mjs';
 import { names_order } from './loika-names.mjs';
 import { LOIKA_NAME_COUNT, LOIKA_NAMES } from '../data/loika-names.mjs';
 import { ID_MAX } from '../data/night.mjs';
-import { MAP_CELLS } from '../data/expedition.mjs';
+import { MAP_CELLS, PHASE_PLACE } from '../data/expedition.mjs';
 import { place_new, place_view, PLACE_VIEW_OK } from '../store/place.mjs';
 import { place_json_bytes } from '../../tools/place-pack.mjs';
 import { tiles_load } from '../store/tiles.mjs';
@@ -37,9 +39,10 @@ import { creatures_load, creatures_ranks, CREATURES_OK } from '../store/creature
 import { manifest_record } from '../store/seed-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { loika_name } from '../data/loika-names.mjs';
-import { DIR_RIGHT } from '../data/walk.mjs';
+import { DIR_RIGHT, DIR_DOWN } from '../data/walk.mjs';
 import {
-  ACT_LEFT, ACT_RIGHT, ACT_CONFIRM, MSG_POD_SHUT, MSG_BLOCK_POD, CHECK_NONE, CHECK_STILL, CHECK_OFFER, CHECK_KEEP,
+  ACT_LEFT, ACT_RIGHT, ACT_DOWN, ACT_CONFIRM, MSG_POD_SHUT, MSG_CASE_FULL, MSG_BLOCK_POD, CHECK_NONE, CHECK_CASE_FULL,
+  CHECK_STILL, CHECK_OFFER, CHECK_KEEP,
   CHECK_TAKE_HER, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT, MSG_WOKE_SET,
   MSG_NIGHT_FED_MORE, MSG_NIGHT_KINDS,
 } from '../data/codes.mjs';
@@ -175,7 +178,7 @@ test('the case holds two sleepers; a third pod of any kind finds no cradle', () 
   night_her_confirm(g, 0);
   assert.equal(night_her_confirm(g, 0), 1);
   assert.deepEqual([g.hold.pod_n, g.hold.pod_loika[0], g.hold.pod_loika[1]], [2, 8, 9]);
-  assert.equal(night_her_check(g), CHECK_NONE);
+  assert.equal(night_her_check(g), CHECK_CASE_FULL);   // "Case full": the press says why and takes nothing
   assert.equal(night_her_confirm(g, 0), 0);
   assert.equal(g.hold.pod_n, 2);
   assert.equal(pods.count, 1);
@@ -397,6 +400,51 @@ test('a Loika at her bed when the night comes closes where she stands, as before
   press_action(g, lv, ACT_LEFT);
   assert.equal(night_asleep(g, id), 1);
   assert.deepEqual([pl.pod.x[0], pl.pod.y[0]], bed);
+});
+
+test('with no cradle free, her pod and a plain one say the case is full: the button, the step and the press', () => {
+  const { g, lv } = world();
+  game_set_pos(g, 5, 5);
+  game_set_facing(g, DIR_RIGHT);
+  podw_put_her(game_here(g).pod, 6, 5, { ground: 0, how: HOW_NIGHT, loika: 8, bx: 6, by: 5 });
+  game_seen_lift(g, 6, 5);
+  for (let i = 0; i < 2; i++) hold_pod_put_her(g.hold, i, { ground: 0, how: HOW_NIGHT, day: 0, loika: NO_LOIKA, bx: 0, by: 0 });
+  press_action(g, lv, ACT_RIGHT);
+  assert.deepEqual([g.msg_kind, g.msg_a], [MSG_CASE_FULL, 8]);   // the step, hers
+  assert.equal(finds_action(g, lv), CHECK_CASE_FULL);
+  g.msg_kind = 0;
+  press_action(g, lv, ACT_CONFIRM);
+  assert.deepEqual([g.msg_kind, g.msg_a, g.hold.pod_n, game_here(g).pod.count], [MSG_CASE_FULL, 8, 2, 1]);   // the press takes nothing
+  podw_put_her(game_here(g).pod, 5, 6, { ground: 0, how: 0, loika: NO_LOIKA, bx: 0, by: 0 });   // a plain pod below him
+  game_set_facing(g, DIR_DOWN);
+  game_seen_lift(g, 5, 6);
+  assert.equal(finds_action(g, lv), CHECK_CASE_FULL);
+  press_action(g, lv, ACT_DOWN);
+  assert.deepEqual([g.msg_kind, g.msg_a], [MSG_CASE_FULL, NO_LOIKA]);
+});
+
+test('a sleeper taken up and put down again lies on the ground in her pod and wakes at first light, as on her own bed', () => {
+  const { g, lv } = world();
+  game_set_pos(g, 5, 5);
+  game_set_facing(g, DIR_RIGHT);
+  podw_put_her(game_here(g).pod, 6, 5, { ground: 0, how: HOW_NIGHT, loika: 8, bx: 6, by: 5 });
+  game_seen_lift(g, 6, 5);
+  night_her_confirm(g, 0);
+  assert.equal(night_her_confirm(g, 0), 1);
+  assert.equal(night_asleep(g, 8), 1);
+  game_set_facing(g, DIR_DOWN);
+  game_set_phase(g, PHASE_PLACE);
+  assert.equal(pods_put_down(g, lv, 0), 1);
+  const pods = game_here(g).pod;
+  assert.deepEqual([g.hold.pod_n, pods.count, pods.loika[0], pods.x[0], pods.y[0], pods.bx[0], pods.by[0]], [0, 1, 8, 5, 6, 6, 5]);
+  assert.equal(night_asleep(g, 8), 1);
+  assert.equal(night_wake(g, lv, 1), undefined);
+  assert.equal(pods.count, 1);   // the night she was put down in is not over
+  g.days = 1;   // the turn: a night has passed
+  game_light_spend(g, PART_FROM[PART_MORNING] - g.spent);
+  night_wake(g, lv, 1);
+  assert.equal(pods.count, 0);   // up at the first light, on the tile her pod lay on
+  assert.equal(night_asleep(g, 8), 0);
 });
 
 test('a step into her pod says her pod stays shut, in the dawn and the night', () => {
