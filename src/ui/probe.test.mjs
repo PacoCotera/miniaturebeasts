@@ -7,7 +7,9 @@ import {
   TILE_COLS, TILE_ROWS, TILE_Y0, TILE_PITCH, DOT_SHOWN, DOT_HERE, DOT_EXPLORED, GUIDE_STEP, GUIDE_PIC_DX, GUIDE_PIC_DY,
 } from '../data/probe.mjs';
 import { TILE_NAME, TILE_COUNT } from '../data/probe-tiles.mjs';
-import { WORD_PROBE, WORD_TIER, WORD_SIGNS_NONE, WORD_GUIDE_NONE, WORD_EXPLORED, WORD_TIER_TWO } from '../data/probe-words.mjs';
+import {
+  WORD_PROBE, WORD_TIER, WORD_MARKS, WORD_SIGNS, WORD_SIGNS_NONE, WORD_GUIDE_NONE, WORD_EXPLORED, WORD_TIER_TWO,
+} from '../data/probe-words.mjs';
 import { probe_new } from '../rules/probe.mjs';
 import { probe_build, probe_open, probe_close, probe_is_open, probe_key, probe_show } from './probe.mjs';
 import { type_clean } from './type.mjs';
@@ -152,4 +154,47 @@ test('all tiles met wrap onto rows of the band; the list scrolls a row past the 
   // to the last tile, and back to the first
   assert.equal(focused_after(pr, Array(TILE_COUNT).fill(ACT_RIGHT)), type_clean(TILE_NAME[TILE_COUNT - 1]));
   assert.equal(focused_after(pr, Array(TILE_COUNT).fill(ACT_LEFT)), type_clean(TILE_NAME[0]));
+});
+
+// A record with `marks` map marks first and `signs` signs met after them (tile numbers 0, 1, 2, ...).
+function record_marked(marks, signs) {
+  const pr = record_with(marks + signs);
+  pr.mark_n = marks;
+  return pr;
+}
+
+function tiles_shown(pr) {
+  const from = log.length;
+  probe_show(pr);
+  return { said: said_since(log, from), calls: log.slice(from) };
+}
+
+test('the map marks stand first under "Map marks", the signs met after them under "Signs you’ve met"', () => {
+  const pr = record_marked(19, 5);
+  probe_open();
+  let { said } = tiles_shown(pr);
+  assert.ok(said.includes(type_clean(WORD_MARKS)), 'the first heading');
+  assert.ok(said.includes(type_clean(WORD_SIGNS)), 'the second heading follows the marks');
+  assert.equal(focused_after(pr, []), type_clean(TILE_NAME[0]), 'the brackets start on the first mark');
+  // down the three rows of marks to the first row of signs: the list scrolls and the first heading becomes the signs'
+  assert.equal(focused_after(pr, [ACT_DOWN, ACT_DOWN]), type_clean(TILE_NAME[18]), 'a short last row of marks');
+  assert.equal(focused_after(pr, [ACT_DOWN]), type_clean(TILE_NAME[19]), 'the signs follow the marks');
+  ({ said } = tiles_shown(pr));
+  assert.ok(said.includes(type_clean(WORD_SIGNS)));
+  assert.equal(focused_after(pr, [ACT_UP]), type_clean(TILE_NAME[18]), 'and back up to the marks');
+  assert.equal(focused_after(pr, [ACT_RIGHT]), type_clean(TILE_NAME[19]), 'right of the last mark is the first sign');
+});
+
+test('no sign met: the signs heading stays under the marks with its own empty word, and no tile lies on the field guide', () => {
+  const pr = record_marked(19, 0);
+  probe_open();
+  const { said, calls } = tiles_shown(pr);
+  assert.ok(said.includes(type_clean(WORD_MARKS)));
+  assert.ok(said.includes(type_clean(WORD_SIGNS)));
+  assert.ok(said.includes(type_clean(WORD_SIGNS_NONE)));
+  const spots = calls.filter(
+    (call) => call.name === 'obj_set_pos' && call.args[2] >= TILE_Y0 && call.args[2] < 400 && (call.args[1] - 21) % TILE_PITCH === 0
+  );
+  for (const spot of spots) assert.ok(spot.args[2] + 40 <= 420, 'no tile lies on the field guide');
+  assert.equal(focused_after(pr, Array(40).fill(ACT_DOWN)), type_clean(TILE_NAME[18]), 'the pad stops at the last mark');
 });

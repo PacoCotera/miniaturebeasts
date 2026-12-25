@@ -19,7 +19,8 @@ import { WORD_RING_CARD } from '../data/partner-words.mjs';
 import { TILE_NAME, TILE_SHORT } from '../data/probe-tiles.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import {
-  WORD_PROBE, WORD_TIER, WORD_SHIELD, WORD_REACH, WORD_HOLD, WORD_EXPLORED, WORD_TIER_TWO, WORD_SIGNS, WORD_SIGNS_NONE, WORD_GUIDE,
+  WORD_PROBE, WORD_TIER, WORD_SHIELD, WORD_REACH, WORD_HOLD, WORD_EXPLORED, WORD_TIER_TWO, WORD_MARKS, WORD_SIGNS,
+  WORD_SIGNS_NONE, WORD_GUIDE,
   WORD_GUIDE_NONE,
 } from '../data/probe-words.mjs';
 import { screen_root, screen_hide_message, screen_note_hide } from './screen.mjs';
@@ -35,11 +36,21 @@ const COL_VOID = 0x0c0a12;       // the reference's void: the plates' outline
 const COL_MINT = 0xadf6e0;       // an explored cell of the reach grid
 const PLATE_MAX = 4;
 const GUIDE_Y = 420;
+const HEAD_H = 22;   // a heading's line in the list
+// The list's lines, top to bottom: rows of tiles (the map's marks, then the signs met), the second heading and the signs' empty word.
+const LINE_ROW = 0;
+const LINE_HEAD = 1;
+const LINE_NONE = 2;
+const LINE_MAX = 16;
 
-const state = { open: 0, focus: 0, top: 0 };   // top: the row of signs at the top of the band
+const state = { open: 0, focus: 0, top: 0 };   // top: the line of the list at the top of the band
+const line_kind = new Uint8Array(LINE_MAX);
+const line_from = new Uint8Array(LINE_MAX);   // a row's first tile in the list
+const line_n = new Uint8Array(LINE_MAX);      // a row's tiles
+const line_y = new Int16Array(LINE_MAX);      // where each line stands while shown
 const ui = {
   root: 0, title: 0, tier: 0, shield: 0, reach: 0, hold: 0, count: 0, ring: 0, energy_n: 0, energy: 0, price: 0, price_box: 0, signs: 0,
-  signs_none: 0, sign_name: 0, guide: 0, guide_none: 0, line: 0, row: null, art: null,
+  signs_head: 0, signs_none: 0, sign_name: 0, guide: 0, guide_none: 0, line: 0, row: null, art: null,
   plate_out: [], plate_face: [], plate_edge: [],
   dot_frame: 0, dot_face: [],
   slot: [], slot_pod: [],
@@ -121,6 +132,7 @@ function hold_make(root, art) {
 // The signs met with their brackets and name, and the field guide.
 function signs_make(root, art) {
   ui.signs = type_label_make(root, COL_MIST, TYPE_NORMAL);
+  ui.signs_head = type_label_make(root, COL_MIST, TYPE_NORMAL);
   ui.signs_none = type_label_make(root, COL_STONE, TYPE_NORMAL);
   for (let i = 0; i < TILE_COLS * TILE_ROWS; i++) ui.tile.push(image_make(root, art.tile[0].dsc, 0, SCREEN_H));
   ui.brackets = brackets_make(root, COL_AMBER);
@@ -147,21 +159,43 @@ export function probe_close() {
   state.open = 0;
 }
 
-// The focus one step on the signs in reading order (left and right one, up and down a row): the new place, or -1
-// when no sign lies that way.
-function probe_focus_move(focus, count, per_row, dx, dy) {
-  const to = focus + dx + dy * per_row;
-  return to < 0 || to >= count ? -1 : to;
+// The tile a row down (dy 1) or up (dy -1) from `focus` in its own part of the list (the marks: 0 to marks - 1; the signs: marks to
+// count - 1), or -1 at its end.
+function focus_in_part(focus, first, last, dy) {
+  const to = focus - first + dy * TILE_COLS;
+  if (to >= 0 && first + to <= last) return first + to;
+  const below = (((last - first) / TILE_COLS) | 0) > (((focus - first) / TILE_COLS) | 0);
+  return dy > 0 && below ? last : -1;   // a short last row under it
 }
 
-// The pad on the Probe: it moves the brackets over the signs in reading order; a way with no sign leaves them where they
-// are. pr: the record of rules/probe.mjs.
+// The first tile of the signs under the marks' last row, in the column of `focus`; and the marks' last row over the signs' first.
+function focus_across(focus, marks, count, dy) {
+  if (dy > 0 && focus < marks && count > marks) return marks + Math.min(focus % TILE_COLS, count - marks - 1);
+  if (dy < 0 && focus >= marks && marks > 0 && focus - marks < TILE_COLS) {
+    return Math.min((((marks - 1) / TILE_COLS) | 0) * TILE_COLS + focus - marks, marks - 1);
+  }
+  return -1;
+}
+
+// The focus one step on the list in reading order (left and right one tile, across from the marks to the signs; up and down a row of
+// its own part, crossing to the other part at the end of the rows): the new place, or -1 when no tile lies that way.
+function probe_focus_move(focus, marks, count, dx, dy) {
+  if (dy === 0) {
+    const to = focus + dx;
+    return to < 0 || to >= count ? -1 : to;
+  }
+  const inside = focus < marks ? focus_in_part(focus, 0, marks - 1, dy) : focus_in_part(focus, marks, count - 1, dy);
+  return inside >= 0 ? inside : focus_across(focus, marks, count, dy);
+}
+
+// The pad on the Probe: it moves the brackets over the list in reading order; a way with no tile leaves them where they are.
+// pr: the record of rules/probe.mjs.
 export function probe_key(pr, action) {
   if (state.focus >= pr.sign_n) state.focus = pr.sign_n > 0 ? pr.sign_n - 1 : 0;
   const dx = action === ACT_LEFT ? -1 : action === ACT_RIGHT ? 1 : 0;
   const dy = action === ACT_UP ? -1 : action === ACT_DOWN ? 1 : 0;
   if (dx === 0 && dy === 0) return;
-  const to = probe_focus_move(state.focus, pr.sign_n, TILE_COLS, dx, dy);
+  const to = probe_focus_move(state.focus, pr.mark_n, pr.sign_n, dx, dy);
   if (to >= 0) state.focus = to;
 }
 
@@ -238,32 +272,107 @@ function hold_show(pr) {
   put(ui.energy_n, '' + pr.energy, ENERGY_N_X, ENERGY_N_Y);
 }
 
-// The signs met, nine to a row and four rows in view (a fifth scrolls in when the brackets reach it), the brackets on the one in focus
-// and its name at the right of the heading. Returns the sign in focus, -1 for none.
-function signs_show(pr) {
-  put(ui.signs, WORD_SIGNS, 24, 208);
-  put(ui.signs_none, pr.sign_n === 0 ? WORD_SIGNS_NONE : '', 24, pr.sign_n === 0 ? 236 : SCREEN_H);
-  const focus_row = (state.focus / TILE_COLS) | 0;
-  if (focus_row < state.top) state.top = focus_row;
-  if (focus_row >= state.top + TILE_ROWS) state.top = focus_row - TILE_ROWS + 1;
-  for (let slot = 0; slot < TILE_COLS * TILE_ROWS; slot++) {
-    const sign = state.top * TILE_COLS + slot;
-    if (sign >= pr.sign_n) { lv.obj_set_pos(ui.tile[slot], 0, SCREEN_H); continue; }
-    lv.image_set_src(ui.tile[slot], ui.art.tile[pr.sign[sign]].dsc);
-    lv.obj_set_pos(ui.tile[slot], TILE_X0 + TILE_PITCH * (slot % TILE_COLS), TILE_Y0 + TILE_PITCH * ((slot / TILE_COLS) | 0));
+// The list's lines: the marks' rows, then (when the marks stand first) the signs' heading, then the signs' rows or their empty word.
+// Returns how many.
+function rows_make(from, to, count) {
+  let made = count;
+  for (let first = from; first < to; first += TILE_COLS) {
+    line_kind[made] = LINE_ROW;
+    line_from[made] = first;
+    line_n[made] = Math.min(TILE_COLS, to - first);
+    made += 1;
   }
+  return made;
+}
+
+function lines_make(pr) {
+  let count = rows_make(0, pr.mark_n, 0);
+  if (pr.mark_n > 0) { line_kind[count] = LINE_HEAD; count += 1; }
+  if (pr.sign_n > pr.mark_n) return rows_make(pr.mark_n, pr.sign_n, count);
+  line_kind[count] = LINE_NONE;
+  return count + 1;
+}
+
+function line_h(kind) {
+  return kind === LINE_ROW ? TILE_PITCH : HEAD_H;
+}
+
+function line_depth(kind) {
+  return kind === LINE_ROW ? TILE_SIZE : HEAD_H;
+}
+
+function line_holds(line, tile) {
+  return line_kind[line] === LINE_ROW && tile >= line_from[line] && tile < line_from[line] + line_n[line];
+}
+
+// How far down the band the line `at` ends when the list starts at line `top`.
+function line_end(top, at) {
+  let end = TILE_Y0;
+  for (let line = top; line < at; line++) end += line_h(line_kind[line]);
+  return end + line_depth(line_kind[at]);
+}
+
+function head_over(line) {
+  return line > 0 && line_kind[line - 1] === LINE_HEAD;
+}
+
+// The line the brackets are on, and the list's first line moved so that it stands wholly in the band (a heading just over it comes too).
+function list_scroll(count) {
+  let at = 0;
+  while (at < count && !line_holds(at, state.focus)) at += 1;
+  at = at < count ? at : 0;
+  if (state.top > at || state.top >= count) state.top = at;
+  if (head_over(at) && state.top === at) state.top = at - 1;
+  while (state.top < at && line_end(state.top, at) > GUIDE_Y) state.top += 1;
+  return at;
+}
+
+// Puts the lines from the first one that fit in the band; the tiles' own pictures and places.
+function list_place(pr, count) {
+  let slot = 0;
+  let top = TILE_Y0;
+  put(ui.signs_head, '', 0, SCREEN_H);
+  put(ui.signs_none, '', 0, SCREEN_H);
+  for (let line = state.top; line < count; line++) {
+    const kind = line_kind[line];
+    if (top + line_depth(kind) > GUIDE_Y) break;
+    line_y[line] = top;
+    if (kind === LINE_HEAD) put(ui.signs_head, WORD_SIGNS, 24, top);
+    if (kind === LINE_NONE) put(ui.signs_none, WORD_SIGNS_NONE, 24, top);
+    for (let col = 0; kind === LINE_ROW && col < line_n[line]; col++, slot++) {
+      lv.image_set_src(ui.tile[slot], ui.art.tile[pr.sign[line_from[line] + col]].dsc);
+      lv.obj_set_pos(ui.tile[slot], TILE_X0 + TILE_PITCH * col, top);
+    }
+    top += line_h(kind);
+  }
+  for (; slot < TILE_COLS * TILE_ROWS; slot++) lv.obj_set_pos(ui.tile[slot], 0, SCREEN_H);
+}
+
+// The fixed heading names the part the band's first line belongs to; the signs' own heading stands in the list when it is first.
+function list_heading(pr) {
+  const kind = line_kind[state.top];
+  const signs = kind !== LINE_ROW || line_from[state.top] >= pr.mark_n;
+  put(ui.signs, kind === LINE_HEAD ? '' : signs ? WORD_SIGNS : WORD_MARKS, 24, 208);
+}
+
+// The list: the map's marks under their heading, the signs met under theirs, nine to a row, as many lines as the band holds (the rest
+// scroll in when the brackets reach them), the brackets on the one in focus and its name at the right of the first heading.
+// Returns the tile in focus, -1 for none.
+function signs_show(pr) {
+  const count = lines_make(pr);
+  const at = list_scroll(count);
+  list_place(pr, count);
+  list_heading(pr);
   if (pr.sign_n === 0) {
     brackets_put(ui.brackets, 0, SCREEN_H, TILE_SIZE + 6, TILE_SIZE + 6);
     put(ui.sign_name, '', 0, SCREEN_H);
     return -1;
   }
-  const focus = state.focus;
   brackets_put(
-    ui.brackets, TILE_X0 + TILE_PITCH * (focus % TILE_COLS) - 3, TILE_Y0 + TILE_PITCH * (focus_row - state.top) - 3,
-    TILE_SIZE + 6, TILE_SIZE + 6
+    ui.brackets, TILE_X0 + TILE_PITCH * (state.focus - line_from[at]) - 3, line_y[at] - 3, TILE_SIZE + 6, TILE_SIZE + 6
   );
-  put_right(ui.sign_name, TILE_NAME[pr.sign[focus]], 432, 208);
-  return pr.sign[focus];
+  put_right(ui.sign_name, TILE_NAME[pr.sign[state.focus]], 432, 208);
+  return pr.sign[state.focus];
 }
 
 function guide_show(pr) {

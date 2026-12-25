@@ -1,6 +1,9 @@
 // The Probe screen and her page: where each piece stands (the reference's drawProbe and drawHer, commit f901589, on its 450 x 600 screen)
 // and the numbers they are built from. Plain numbers only.
-import { PIECE_COUNT, TILE_COUNT } from './probe-tiles.mjs';
+import {
+  PIECE_COUNT, TILE_COUNT, TILE_DOTS, TILE_SKULL, TILE_BEAT, TILE_BOLT, TILE_PIN, TILE_FLAG, TILE_LANDMARK, TILE_LANDMARKQ, TILE_POD,
+  TILE_SEEN, TILE_KEEPS, TILE_BED, TILE_TRACKS, TILE_WAY, TILE_TARGET, TILE_REACH, TILE_CURSOR, TILE_STORM, TILE_FOGBANK,
+} from './probe-tiles.mjs';
 
 // The Probe's pack (baked/pack/probe.pack): two entries a piece in the order of PIECE_NAME (the picture at 2 * i, its colours after it),
 // then the menus' seven icons: the field menu's probe, her page, the map and Wait, and the sealed screen's next, riding and world rows.
@@ -76,6 +79,12 @@ export const TILE_COLS = 9;
 export const TILE_ROWS = 4;
 export const TILE_SHOWN = TILE_COUNT;   // the most the list holds: every tile of data/probe-tiles.mjs
 export const TILE_SIZE = 40;
+// The map's marks: the tiles that explain a mark of the map, the reach view or look around. They are a legend, so they stand first in the
+// list from the start of every game, in every save, whether or not their first-time line was said. The other tiles are the signs met.
+export const MARK_TILES = [
+  TILE_DOTS, TILE_SKULL, TILE_BEAT, TILE_BOLT, TILE_PIN, TILE_FLAG, TILE_LANDMARK, TILE_LANDMARKQ, TILE_POD, TILE_SEEN, TILE_KEEPS,
+  TILE_BED, TILE_TRACKS, TILE_WAY, TILE_TARGET, TILE_REACH, TILE_CURSOR, TILE_STORM, TILE_FOGBANK,
+];
 
 // What the Probe's own price for the next tier costs, the reference's PRICE (tuning.mjs).
 export const PRICE_X = 18;   // the band the price stands on: a panel of the view's night, 414 x 26
