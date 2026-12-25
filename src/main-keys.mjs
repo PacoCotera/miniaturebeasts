@@ -39,10 +39,7 @@ import {
 } from './main-screen.mjs';
 import { platform_now, platform_reduced_motion } from './platform/browser.mjs';
 import { end_seals } from './state/hold.mjs';
-import { PHASE_PLACE } from './data/expedition.mjs';
-import { COST_TAKE } from './data/day.mjs';
-import { day_spend } from './rules/day.mjs';
-import { pods_put_check, pods_put_down, PUT_OK } from './rules/pods.mjs';
+import { finds_put_ok, finds_put_down } from './rules/finds.mjs';
 
 // The menu's keys: the row on the check button is done, back shuts it. End expedition works where the expedition was set out from; away
 // from it the message says where the start lies and the menu stays open.
@@ -160,12 +157,11 @@ function case_press(game, held, action) {
 
 function case_put(game, held) {
   const pod = cargo_pod_sel(game);
-  if (pod < 0 || game.phase !== PHASE_PLACE) return;
   const lv = held.lv[game.slot];
-  if (pods_put_check(game, lv) !== PUT_OK) return;
+  if (pod < 0 || finds_put_ok(game, lv) === 0) return;
   if (cargo_asking() === 0) { cargo_ask_set(1); return; }
   cargo_ask_set(0);
-  if (pods_put_down(game, lv, pod) === 1) { day_spend(game, lv, COST_TAKE); cargo_close(); }
+  if (finds_put_down(game, lv, pod) === 1) cargo_close();
 }
 
 // The map, open: the check button makes the Loika the finder is on, else the place under its cursor, the target, and again clears it (on

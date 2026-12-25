@@ -3,7 +3,9 @@
 // and two numbers (data/pod-id.mjs), and a genome seed fixed at the take: the reference's hash(seed, 'gs', its id, its species,
 // the world turn; for a Loika's pod no turn: a wild Loika's young is settled from the start of the world). Writes only through state/.
 import { EV_TOOK_POD, MSG_TOOK_POD, MSG_CASE_FULL, MSG_PUT_DOWN } from '../data/codes.mjs';
-import { HOW_SLAB, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX, LAND_MEADOWS, WORLD_POD_MAX } from '../data/hold.mjs';
+import {
+  HOW_SLAB, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX, LAND_MEADOWS, WORLD_POD_MAX, PUT_NONE, PUT_OK, PUT_NO_ROOM,
+} from '../data/hold.mjs';
 import { pod_id_spell, pod_id_digits } from '../data/pod-id.mjs';
 import { HOME_KINDS } from '../data/home-kinds.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
@@ -252,9 +254,6 @@ function put_tile(game, lv) {
 
 // What the Case's check button is on a cradle holding a pod: PUT_OK when it can be put down in front, PUT_NO_ROOM when he is in a field and
 // the tile in front does not take one, PUT_NONE where there is no field (the Station, the map).
-export const PUT_NONE = 0;
-export const PUT_OK = 1;
-export const PUT_NO_ROOM = 2;
 export function pods_put_check(game, lv) {
   if (game.phase !== PHASE_PLACE || game.dock.seated !== 0) return PUT_NONE;
   return put_tile(game, lv) >= 0 ? PUT_OK : PUT_NO_ROOM;

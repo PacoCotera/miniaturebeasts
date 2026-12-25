@@ -9,7 +9,7 @@ import {
 } from '../data/codes.mjs';
 import { game_set_bare, game_set_carry, game_set_msg, game_emit, game_here, game_press_start } from '../state/game.mjs';
 import { COST_TAKE, COST_WAIT } from '../data/day.mjs';
-import { UNDER_MAT } from '../data/hold.mjs';
+import { UNDER_MAT, PUT_OK } from '../data/hold.mjs';
 import { level_feat_at } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { seen_is_seen } from './seen.mjs';
@@ -26,7 +26,7 @@ import { NO_LOIKA } from '../data/night.mjs';
 import { feed_offer, feed_bring } from './feed.mjs';
 import { night_her_check, night_her_confirm, night_close_fed_now } from './night.mjs';
 import { slabs_push, slabs_take_left } from './slabs.mjs';
-import { pods_take, pods_case_full } from './pods.mjs';
+import { pods_take, pods_case_full, pods_put_check, pods_put_down } from './pods.mjs';
 import { hold_pod_room } from './hold.mjs';
 import { near_reachable } from './near.mjs';
 import { idle_check, idle_confirm, idle_bare_check } from './idle.mjs';
@@ -176,6 +176,18 @@ export function finds_confirm(game, lv, world = null) {
   if (creature_confirm(game, lv, world, action) === 1) return;
   if (finds_take_there(game, lv, action) === 1 || finds_take_here(game, lv, action) === 1) day_spend(game, lv, COST_TAKE);
   if (action === CHECK_DIG_POD) partner_nose_dug(game);   // a pod is dug up: she is at his heel again
+}
+
+// The Case's check button on pod `k` of the case: 1 when it can be put down in front (pods_put_check says PUT_OK), for the ask.
+export function finds_put_ok(game, lv) {
+  return pods_put_check(game, lv) === PUT_OK ? 1 : 0;
+}
+
+// The pod `k` of the case put down in front, paying what a take pays. Returns 1 when it was.
+export function finds_put_down(game, lv, k) {
+  if (pods_put_down(game, lv, k) === 0) return 0;
+  day_spend(game, lv, COST_TAKE);
+  return 1;
 }
 
 // The reference's reachableTile (rules/near.mjs, which the check button's lead reads too).

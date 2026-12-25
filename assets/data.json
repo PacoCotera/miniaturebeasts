@@ -150,7 +150,7 @@
   {
    "name": "words/hold-words",
    "file": "src/data/hold-words.mjs",
-   "sha256": "3cc7def880c52b260bf2ceeb699f2bd4fc77cc6c061a6623a4bfb2207e58ed44",
+   "sha256": "1b7bc751c44031a6cf75f833a029912c51fe29222d33669e77c556d7ed363b5d",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",
@@ -199,7 +199,7 @@
   {
    "name": "words/night-words",
    "file": "src/data/night-words.mjs",
-   "sha256": "f820d497f972542a772b4ef96fb922b60a5c9b6f945df191ca6a2652393c25f7",
+   "sha256": "e7263890a01e3fdbe60bd70d468d474b8f50216cf33bae245ec1cd3226c2f48d",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",

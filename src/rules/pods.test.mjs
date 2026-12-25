@@ -4,8 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import {
-  pods_gs, pods_take, pods_settle, pods_slab_kind, pods_put_check, pods_put_down, PUT_NONE, PUT_OK, PUT_NO_ROOM,
+  pods_gs, pods_take, pods_settle, pods_slab_kind, pods_put_check, pods_put_down,
 } from './pods.mjs';
+import { PUT_NONE, PUT_OK, PUT_NO_ROOM } from '../data/hold.mjs';
 import { roster_new } from '../state/roster.mjs';
 import { hold_sample_id } from './hold.mjs';
 import { finds_confirm } from './finds.mjs';

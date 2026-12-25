@@ -3,7 +3,7 @@
 // Case: opening it spends no light and the world does not move. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
-import { HOLD_PODS, MAT_COUNT, SATCHEL } from '../data/hold.mjs';
+import { HOLD_PODS, MAT_COUNT, SATCHEL, PUT_NONE, PUT_OK, PUT_NO_ROOM } from '../data/hold.mjs';
 import {
   CELL_CRATE, CELL_POD, CELL_SUPPLY, CELL_SAMPLE, CELL_FRUIT, CELL_MAX, BAY, CRATE_X, CRATE_STEP, CRATE_Y, CRATE_W, CRATE_H, CRADLE_X,
   CRADLE_GAP, CRADLE_BASE, CRADLE_R_BIG, CRADLE_R_SMALL,
@@ -19,7 +19,6 @@ import {
   WORD_CASE_SLOT, WORD_CASE_CELL, WORD_CASE_STACK, WORD_CASE_BACK, WORD_LAND_OF_GROUND,
   WORD_PUT_DOWN, WORD_PUT_NO_ROOM, WORD_PUT_ASK, WORD_PUT_ASK_PLAIN, WORD_PUT_KEEP, WORD_PUT_KEEP_BACK,
 } from '../data/hold-words.mjs';
-import { PUT_NONE, PUT_OK, PUT_NO_ROOM } from '../rules/pods.mjs';
 import { hold_stack_count, hold_stack_item, hold_stack_size } from '../state/hold.mjs';
 import { cassette_nth, cassette_carried } from '../state/cassette.mjs';
 import { CASSETTE_PIC_W, CASSETTE_PIC_H, CASSETTE_NONE } from '../data/cassette.mjs';
