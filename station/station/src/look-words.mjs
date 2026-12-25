@@ -16,7 +16,8 @@ const noun = (species, count) => {
   const forms = NOUN[species];
   return forms ? (count != null && Number(count) === 1 ? forms[0] : forms[1] ?? forms[0]) : "";
 };
-export const BROW_TASSELS = "brow-tassels", SIGNATURE_COUNT = "signature-count", SIGNATURE_SIZE = "signature-size", SIGNATURE_CURL = "signature-curl";
+export const BROW_TASSELS = "brow-tassels";
+export const SIGNATURE_COUNT = "signature-count", SIGNATURE_SIZE = "signature-size", SIGNATURE_CURL = "signature-curl";
 // Words that are never shown: the middle of a scale, an ordinary efficiency and the off/on of a trait with no middle.
 export const skipWord = (word) => word === "between" || word === "ordinary" || word === "off/on";
 

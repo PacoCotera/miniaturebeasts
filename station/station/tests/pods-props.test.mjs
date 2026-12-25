@@ -101,6 +101,7 @@ test("her page (station-match-3 slice 1a): her own state, not the pod reading sc
 });
 
 test("a row's found words: the brow tassels read 'tassels' when on and leave the row when off", () => {
-  const chapter = { traits: [{ id: "brow-tassels", name: "Brow tassels" }] }, row = (look) => foundWords(chapter, () => ({ looks: [{ look, shows: true }] }), foundWord("S01"));
+  const chapter = { traits: [{ id: "brow-tassels", name: "Brow tassels" }] };
+  const row = (look) => foundWords(chapter, () => ({ looks: [{ look, shows: true }] }), foundWord("S01"));
   assert.equal(row("on"), "tassels"); assert.equal(row("off"), "");
 });
