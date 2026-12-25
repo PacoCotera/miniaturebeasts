@@ -51,6 +51,7 @@ const scan = left_new();
 
 // The teaching line takes the message box only when no other line holds it (it needs out.her, so it is filled after her).
 function teach_fill(out, game, lv) {
+  sweep_arrival_fill(out, game, lv);   // before the teaching line: that one comes back at the next press
   if (out.msg_kind !== MSG_NONE) return;
   if (teach_fruit_due(game, out.her) === 1) {
     out.msg_kind = MSG_TEACH_FRUIT;
@@ -427,6 +428,5 @@ export function status_fill(out, game, lv, world = null) {
   out.her = her;
   out.tag = tag_screen(game, lv, her, creature);
   wild_line_fill(out.wl, game, lv, her);
-  sweep_arrival_fill(out, game, lv);   // before the teaching line: that one comes back at the next press
   teach_fill(out, game, lv);
 }

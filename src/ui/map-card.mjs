@@ -134,28 +134,31 @@ function side_words(game, x, y) {
 // of their own, said later in the card. Whole meanings only: the last ones that would crowd the line out of its room are left out.
 // `pieces` (emptied first): the map's piece of each meaning said, in the same order; they stand before the words.
 function sign_line(game, cell, pieces) {
-  const signs = known_signs(game)[cell];
   const meanings = [];
   const at = found_at(game, cell);   // the place he stands in says where, out of sight
-  for (let sides = 1; sides >= 0; sides--) {   // with their sides first; when that is too long, the same meanings without them
-    meanings.length = 0;
-    pieces.length = 0;
-    if (strike_skull_at(game.strike, cell) === 1) { meanings.push(WORD_CARD_SKULL); pieces.push(MAPPIECE_SKULL_20); }
-    if ((signs & SIGN_BEAT) !== 0) {
-      meanings.push(WORD_CARD_BEAT + (sides === 1 ? side_words(game, at.pod_x, at.pod_y) : ''));
-      pieces.push(MAPPIECE_BEAT_20);
-    }
-    if ((signs & SIGN_BOLT) !== 0) {
-      meanings.push(WORD_CARD_BOLT + (sides === 1 ? side_words(game, at.stone_x, at.stone_y) : ''));
-      pieces.push(MAPPIECE_BOLT_20);
-    }
-    if (line_fits(meanings, pieces)) break;
-  }
+  sign_meanings(game, cell, at, 1, meanings, pieces);   // with their sides first; when that is too long, the same meanings without them
+  if (!line_fits(meanings, pieces)) sign_meanings(game, cell, at, 0, meanings, pieces);
   while (meanings.length > 1 && !line_fits(meanings, pieces)) {
     meanings.pop();
     pieces.pop();
   }
   return meanings.join(', ');
+}
+
+// The skull's, the slow beat's and the bolt's meanings of the place at `cell` into `meanings`, their map pieces into `pieces` (both emptied first).
+function sign_meanings(game, cell, at, sides, meanings, pieces) {
+  const signs = known_signs(game)[cell];
+  meanings.length = 0;
+  pieces.length = 0;
+  if (strike_skull_at(game.strike, cell) === 1) { meanings.push(WORD_CARD_SKULL); pieces.push(MAPPIECE_SKULL_20); }
+  if ((signs & SIGN_BEAT) !== 0) {
+    meanings.push(WORD_CARD_BEAT + (sides === 1 ? side_words(game, at.pod_x, at.pod_y) : ''));
+    pieces.push(MAPPIECE_BEAT_20);
+  }
+  if ((signs & SIGN_BOLT) !== 0) {
+    meanings.push(WORD_CARD_BOLT + (sides === 1 ? side_words(game, at.stone_x, at.stone_y) : ''));
+    pieces.push(MAPPIECE_BOLT_20);
+  }
 }
 
 function line_fits(meanings, pieces) {
