@@ -17,7 +17,7 @@ import { DIR_UP, DIR_DOWN } from '../data/walk.mjs';
 import { DUG_WAY } from '../data/dug.mjs';
 import { FACE_ROWS } from '../data/round.mjs';
 import { SP_RUPAR, SP_UNTUVA } from '../data/species.mjs';
-import { CHECK_NONE, CHECK_DIG_UP, CHECK_DIG_DOWN, MSG_DIG_LINE, EV_DIG_HELP } from '../data/codes.mjs';
+import { CHECK_NONE, CHECK_DIG_UP, CHECK_DIG_DOWN, MSG_DIG_LINE, EV_DIG_HELP, EV_DIG_FROM } from '../data/codes.mjs';
 import { CHECK_TEXT, MSG_COMPOSE } from '../ui/line-table.mjs';
 
 const NOW = 5000;
@@ -75,6 +75,7 @@ test('the press digs three times, opens the way with its last line and the event
   const s = scene(SP_RUPAR, LEFT, FOOT);
   game_set_facing(s.g, DIR_UP);
   const spent = s.g.spent;
+  const was = [game_here(s.g).pt_x, game_here(s.g).pt_y];
   partner_dig_press(s.g, s.lv, null);
   assert.equal(s.g.spent - spent, 3, 'three actions');
   assert.ok(dug_at(s.g.dug, DUG_WAY, s.g.cell, LEFT, LIP) >= 0, 'the way is open');
@@ -84,6 +85,8 @@ test('the press digs three times, opens the way with its last line and the event
   for (let k = 0; k < s.g.note_n; k++) if (s.g.note_kind[k] === MSG_DIG_LINE) lines.push(MSG_COMPOSE[MSG_DIG_LINE]({ msg_a: s.g.note_a[k], msg_b: s.g.note_b[k] }));
   assert.deepEqual(lines, ['there is a way up now'], 'one note: the last of the four, the page paces the others with the digs');
   assert.equal(s.g.ev_kind[s.g.ev_count - 1], EV_DIG_HELP);
+  const from = s.g.ev_count - 2;
+  assert.deepEqual([s.g.ev_kind[from], s.g.ev_a[from], s.g.ev_b[from]], [EV_DIG_FROM, ...was], 'the tile she left');
   assert.equal(partner_dig_check(s.g, s.lv), CHECK_NONE, 'a way dug is not offered again');
   partner_dig_back(s.g);
   assert.equal(partner_heel(s.g), 1);

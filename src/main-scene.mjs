@@ -13,7 +13,7 @@ import { PHASE_START, PHASE_MAP, PHASE_PLACE } from './data/expedition.mjs';
 import { AHEAD_LAND } from './data/map.mjs';
 import { known_entered_name, known_landmark_name } from './state/map-known.mjs';
 import { GOAL_TARGET, GOAL_LAST, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_NOTE, MSG_BEAT_SAY, MSG_EASE_SAY,
-  MSG_LANDMARK_PAID, MSG_LANDMARK_WAITS, MSG_DIG_LINE } from './data/codes.mjs';
+  MSG_LANDMARK_PAID, MSG_LANDMARK_WAITS, MSG_DIG_LINE, MSG_NONE } from './data/codes.mjs';
 import { dig_help_line } from './render/dig.mjs';
 import { target_name, place_where } from './ui/map-card.mjs';
 import { APRON, BAR_H, SCREEN_W, SCREEN_H, TILE, DIR_DX, DIR_DY } from './data/walk.mjs';
@@ -65,7 +65,9 @@ export function status_make(status, game, held, wall_ms, now) {
   partner_pick(game, Math.floor(wall_ms / 1000));
   status.pt_name = game.partner >= 0 ? name_out(game.dock.mibi_name, game.partner) : '';
   expedition_status(status, game, held);
-  if (status.msg_kind === MSG_DIG_LINE) status.msg_b = dig_help_line(game, now, status.msg_b);
+  if (status.msg_kind !== MSG_DIG_LINE) return;
+  status.msg_b = dig_help_line(game, now, status.msg_b);
+  if (status.msg_b < 0) status.msg_kind = MSG_NONE;   // she is going to the bank: no line yet
 }
 
 // Is the explorer on the right half of the screen? Then the menu's box stands on the left (the reference puts it

@@ -4,11 +4,11 @@
 // habit opens); she waits there and is at his heel again at his next step (partner_dig_back). A stop before the third digs nothing and
 // she is at his heel, so he may press again. Told to stay, or any other kind, she does not help. Writes through state/ and open_way.
 import { DIR_UP, DIR_DOWN } from '../data/walk.mjs';
-import { CHECK_NONE, CHECK_DIG_UP, CHECK_DIG_DOWN, EV_DIG_HELP, MSG_DIG_LINE } from '../data/codes.mjs';
+import { CHECK_NONE, CHECK_DIG_UP, CHECK_DIG_DOWN, EV_DIG_HELP, EV_DIG_FROM, MSG_DIG_LINE } from '../data/codes.mjs';
 import { DUG_WAY, DUG_DONE, DUG_MAX } from '../data/dug.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
 import { PARTNER_HEEL, PARTNER_AWAY } from '../data/partner.mjs';
-import { game_emit, game_press_start } from '../state/game.mjs';
+import { game_emit, game_press_start, game_here } from '../state/game.mjs';
 import { game_note_say, game_note_top } from '../state/note-say.mjs';
 import { game_partner_put, game_partner_stay } from '../state/partner.mjs';
 import { partner_heel, partner_reach, partner_rupar, partner_away } from '../state/partner-lights.mjs';
@@ -62,6 +62,8 @@ export function partner_dig_press(game, lv, places) {
   const sites = sites_banks_of(lv);
   const [left, lip, way] = [sites.left[k], sites.lip[k], game.facing === DIR_DOWN ? 1 : 0];
   const y = dig_tile_y(game, lip);
+  const here = game_here(game);
+  const [from_x, from_y] = [here.pt_x, here.pt_y];
   game_partner_put(game, game.x === left && game.y === y ? left + 1 : left, y);
   game_partner_stay(game, PARTNER_AWAY);
   const made = keep_help(game, lv, places, DIGS);
@@ -70,6 +72,7 @@ export function partner_dig_press(game, lv, places) {
     lv.bank_x = left;   // the page shows the ramp grow here (render/dig.mjs)
     lv.bank_y = lip;
     open_way(game, lv, left, lip);
+    game_emit(game, EV_DIG_FROM, from_x, from_y);
     game_emit(game, EV_DIG_HELP, left, lip);
   } else {
     game_partner_stay(game, PARTNER_HEEL);   // nothing dug: she is at his heel, he may press again

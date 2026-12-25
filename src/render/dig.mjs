@@ -10,7 +10,7 @@ import { DUG_WAY, DUG_WAY_RAIN } from '../data/dug.mjs';
 import { ROW_BANK, habit_row } from '../data/habit.mjs';
 import { FACE_ROWS } from '../data/round.mjs';
 import { WILD_DIG_MS } from '../data/effects.mjs';
-import { EV_DIG_HELP } from '../data/codes.mjs';
+import { EV_DIG_HELP, EV_DIG_FROM } from '../data/codes.mjs';
 import { game_here } from '../state/game.mjs';
 import { dug_at } from '../state/dug.mjs';
 import { pic_of, port_blit } from './blit.mjs';
@@ -90,31 +90,69 @@ export function dig_frame(game, i, motion, now) {
   return stage;
 }
 
-// His Rupar's digs (rules/partner-dig.mjs): the press that opened the way began them, and they show from then, one dig each WILD_DIG_MS,
-// in the place of that press: when (ms) they began (-1 for none) and the realm cell, kept from the event.
-const help = new Int32Array([-1, 0]);
+// His Rupar's digs (rules/partner-dig.mjs): the press that opened the way began them. She first goes to the bank, one tile a moment
+// (DIG_WALK_MS), drawn on each tile in turn; her digs show from then, one dig each WILD_DIG_MS, in the place of that press. Kept from the
+// events: when (ms) the digs begin (-1 for none), the realm cell, the tile she stood on at the press and the bank tile she digs on.
+const help = new Int32Array([-1, 0, 0, 0, 0, 0]);
 const HELP_BEGAN = 0;
 const HELP_CELL = 1;
+const HELP_FX = 2;
+const HELP_FY = 3;
+const HELP_TX = 4;
+const HELP_TY = 5;
+const DIG_WALK_MS = 300;   // one tile of her walk to the bank: half a dig, so a long walk does not drag
 
-// A press's event: his Rupar began to dig a way at `now` (ms) in the place of `cell`; with less motion asked for the way stands whole.
-export function dig_help_event(kind, now, motion, cell) {
-  if (kind !== EV_DIG_HELP || motion === 0) return;
-  help[HELP_BEGAN] = now;
-  help[HELP_CELL] = cell;
+// The tile she stood on at the press (EV_DIG_FROM comes before EV_DIG_HELP).
+export function dig_from_event(kind, from_x, from_y, motion) {
+  if (kind !== EV_DIG_FROM || motion === 0) return;
+  help[HELP_FX] = from_x;
+  help[HELP_FY] = from_y;
 }
 
-// The dig of his Rupar that shows at `now` (1 to 3), or 0 when none does; the last one stays on show for its own time.
+// A press's event: his Rupar began to dig a way at `now` (ms) in the place of `cell`, on the tile (tx, ty) she now stands on; her walk
+// there comes first. With less motion asked for the way stands whole.
+export function dig_help_event(kind, now, motion, game) {
+  if (kind !== EV_DIG_HELP || motion === 0) return;
+  const [tx, ty] = [game_here(game).pt_x, game_here(game).pt_y];
+  help[HELP_TX] = tx;
+  help[HELP_TY] = ty;
+  help[HELP_CELL] = game.cell;
+  help[HELP_BEGAN] = now + (Math.abs(tx - help[HELP_FX]) + Math.abs(ty - help[HELP_FY])) * DIG_WALK_MS;
+}
+
+// Where she is while she goes to the bank: a straight walk, along the row then along the column, one tile a moment. Fills `at` (x, y, the
+// tile; odd, 1 on every other tile; face, -1 when she goes left) and says 1; 0 when she is not walking (no walk, or it is over).
+export function dig_help_walk(game, now, at) {
+  if (help[HELP_BEGAN] < 0 || now >= help[HELP_BEGAN] || help[HELP_CELL] !== game.cell) return 0;
+  const along = Math.abs(help[HELP_TX] - help[HELP_FX]);
+  const total = along + Math.abs(help[HELP_TY] - help[HELP_FY]);
+  const done = total - Math.ceil((help[HELP_BEGAN] - now) / DIG_WALK_MS);
+  const [go_x, go_y] = [Math.min(done, along), Math.max(0, done - along)];
+  at.x = help[HELP_FX] + Math.sign(help[HELP_TX] - help[HELP_FX]) * go_x;
+  at.y = help[HELP_FY] + Math.sign(help[HELP_TY] - help[HELP_FY]) * go_y;
+  at.odd = done & 1;
+  at.face = help[HELP_TX] < help[HELP_FX] && done < along ? -1 : 1;
+  return 1;
+}
+
+// The dig of his Rupar that shows at `now` (1 to 3), or 0 when none does (she is still walking, or they are over); the last one stays
+// on show for its own time, as the digs of a wild one do.
 export function dig_help_stage(game, now) {
   if (help[HELP_BEGAN] < 0) return 0;
+  if (now < help[HELP_BEGAN]) {
+    if (help[HELP_CELL] !== game.cell) help[HELP_BEGAN] = -1;
+    return 0;
+  }
   const stage = Math.floor((now - help[HELP_BEGAN]) / WILD_DIG_MS) + 1;
-  if (stage > STAGE_LAST || stage < 1 || help[HELP_CELL] !== game.cell) help[HELP_BEGAN] = -1;
+  if (stage > STAGE_LAST || help[HELP_CELL] !== game.cell) help[HELP_BEGAN] = -1;
   return help[HELP_BEGAN] < 0 ? 0 : stage;
 }
 
 // The line of his Rupar's digs that goes with the dig on show (`last`: the last line her press made, 0 to 3): the first line with the first
-// dig, and so on; the last when no dig shows. So a line never waits for his next steps.
+// dig, and so on; the last when no dig shows; -1 while she goes to the bank (the box says nothing). A line never waits for his steps.
 export function dig_help_line(game, now, last) {
   const stage = dig_help_stage(game, now);
+  if (help[HELP_BEGAN] >= 0 && now < help[HELP_BEGAN]) return -1;
   return stage > 0 ? Math.min(stage - 1, last) : last;
 }
 

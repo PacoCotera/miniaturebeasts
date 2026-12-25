@@ -71,7 +71,8 @@ export const EV_HEARD = 43;           // a = the Loika's id: her ear took his st
 export const EV_TELL = 44;            // a = the Loika's id, b = the habit: her tell was said (a habit is about to start)
 export const EV_DUG = 45;             // a, b = the tile: a Rupar went to ground on a fresh hole there (render/holes.mjs shows her go down)
 export const EV_DIG_HELP = 46;        // a, b = the cut's left column, lip row: his Rupar dug a way there (render/dig.mjs)
-export const EV_COUNT = 47;
+export const EV_DIG_FROM = 47;        // a, b = the tile his Rupar stood on at the press that dug a way (just before EV_DIG_HELP; render/dig.mjs walks her from it)
+export const EV_COUNT = 48;
 
 // ---- Check button labels: what the check button says in front of what he faces
 export const CHECK_NONE = 0;          // nothing: the label stays empty

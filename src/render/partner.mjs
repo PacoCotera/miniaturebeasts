@@ -9,7 +9,8 @@ import {
 } from '../data/partner.mjs';
 import { WILD_PLANTED_MS, WILD_SETTLED_MS, PARTNER_BOB_MS } from '../data/effects.mjs';
 import { partner_weather } from '../state/partner-weather.mjs';
-import { dig_help_stage, dig_help_frame } from './dig.mjs';
+import { dig_help_stage, dig_help_frame, dig_help_walk } from './dig.mjs';
+import { pawn_step_frame } from './pawnslide.mjs';
 
 export const POSE_IDLE = 0;   // at his heel
 export const POSE_CURL = 1;   // waiting at night
@@ -20,6 +21,26 @@ export const POSE_BOB = 6;     // at his heel, it will clear soon (the Peplos): 
 export const POSE_NOSE = 7;    // the Untuva beside the pod she smelled: her head-down frame (eat 2), turned to it
 export const POSE_DIG = 8;     // his Rupar digs a way: her eat frame of the dig with its soil over it (render/dig.mjs)
 export const POSE_WAIT = 3;   // waiting by day, a kind with no alert frame, or at night no curl of its own: her idle frame, held
+
+// The tile she is drawn on: where she stands, or the tile of her walk to the bank while it lasts (render/dig.mjs): x, y, walks (1 while
+// she walks) and steps (1 when her step frame is on: every other tile of her walk, else with his own steps).
+const TILE_AT = { x: 0, y: 0, odd: 0, face: 1, walks: 0, steps: 0 };
+export function partner_tile(sc) {
+  const place = game_here(sc.game);
+  TILE_AT.walks = dig_help_walk(sc.game, sc.now, TILE_AT);
+  if (TILE_AT.walks === 0) {
+    TILE_AT.x = place.pt_x;
+    TILE_AT.y = place.pt_y;
+  }
+  const own = pawn_step_frame(sc.fx.pl, sc.now, sc.motion) === 1 || sc.fx.pl.settled === 0 ? 1 : 0;
+  TILE_AT.steps = TILE_AT.walks === 1 ? TILE_AT.odd : own;
+  return TILE_AT;
+}
+
+// Is she drawn turned: facing left on her walk to the bank, else as her pose turns her.
+export function partner_flip(game, tile, pose) {
+  return tile.walks === 1 ? tile.face < 0 : partner_turned(pose, partner_look_x(game, game_here(game), pose), game_here(game).pt_x);
+}
 
 export function partner_drawn(game) {
   const place = game_here(game);
@@ -42,7 +63,10 @@ export function partner_in_pack(frames) {
 }
 
 // Her pose where a help of hers took her: the Untuva has her face down to her pod, the Rupar waits as she stands.
-const away_pose = (game) => (game.dock.mibi_sp[game.partner] === PARTNER_NOSE_KIND ? POSE_NOSE : POSE_WAIT);
+const away_pose = (game, now) => {
+  if (dig_help_walk(game, now, TILE_AT) === 1) return POSE_IDLE;   // going to the bank: her ordinary steps
+  return game.dock.mibi_sp[game.partner] === PARTNER_NOSE_KIND ? POSE_NOSE : POSE_WAIT;
+};
 
 // Which of her poses she shows on her tile.
 export function partner_pose(game, night, lee, now) {
@@ -50,7 +74,7 @@ export function partner_pose(game, night, lee, now) {
   if (dig_help_stage(game, now) > 0) return POSE_DIG;
   const place = game_here(game);
   // gone to a pod she smelled she has her face down toward it, on her way and where she waits; the Rupar who dug a way waits as she stands
-  if (place.pt_stay === PARTNER_AWAY) return away_pose(game);
+  if (place.pt_stay === PARTNER_AWAY) return away_pose(game, now);
   if (place.pt_stay !== PARTNER_STAY) {
     const reading = partner_weather(game);
     return reading === PW_NONE ? POSE_IDLE : reading === PW_SETTLE ? POSE_SETTLED : POSE_BOB;
