@@ -5,7 +5,6 @@ import { SWEEP_BEAT, SWEEP_BOLT, SWEEP_WARM } from '../data/map.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { MSG_NONE } from '../data/codes.mjs';
 import { game_here } from './game.mjs';
-import { stone_warm } from './pieces.mjs';
 import { WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW, WAY_CLOSE } from '../data/walk.mjs';
 
 // The sweep's arrival line of the place at `cell` is spent (-1: an arrival makes it due again).
@@ -44,18 +43,22 @@ function is_seen(here, lv, x, y) {
   return ((here.seen[y] >>> x) & 1) | (lv.veilable[y * lv.grid.width + x] ^ 1);
 }
 
-// Does the stone of the slot give what the sweep read: a storm charge, or (warm = 1) a warm stone, as the place holds it now.
-function stone_reads(game, lv, here, slot, warm) {
-  if (lv.feat_kind[slot] !== FEAT_STONE) return 0;
-  if (warm === 0) return charge_of(lv, here.piece, slot) > 0 ? 1 : 0;
-  return stone_warm(lv, here.piece, { slot, id: lv.feat_id[slot], cave: 0 }, game.trip.turn);
+// Is the stone of the slot warm this turn (as state/pieces.mjs stone_warm, read here for the same reason as charge_of): no storm charge,
+// not drawn this turn, and warmed by the sun this turn or listed warm. A cave has no sweep, so no cave test.
+function warm_at(game, lv, piece, slot) {
+  if (charge_of(lv, piece, slot) > 0 || piece.wt[slot] === game.trip.turn) return 0;
+  if (piece.ws[slot] === game.trip.turn) return 1;
+  for (let i = 0; i < piece.warm_n; i++) if (piece.warm_id[i] === lv.feat_id[slot]) return 1;
+  return 0;
 }
 
-// The nearest charged (or, warm = 1, warm) stone on a tile he has not seen, into out.stone_x and out.stone_y.
-function stone_find(game, lv, here, out, warm) {
+// The nearest stone the sweep read (charged, or warm when out.stone_kind says so) on a tile he has not seen, into out.stone_x and out.stone_y.
+function stone_find(game, lv, here, out) {
   let best = -1;
   for (let slot = 0; slot < lv.feat_n; slot++) {
-    if (stone_reads(game, lv, here, slot, warm) === 0) continue;
+    if (lv.feat_kind[slot] !== FEAT_STONE) continue;
+    const read = out.stone_kind === SWEEP_WARMTH ? warm_at(game, lv, here.piece, slot) : Number(charge_of(lv, here.piece, slot) > 0);
+    if (read === 0) continue;
     if (is_seen(here, lv, lv.feat_x[slot], lv.feat_y[slot]) === 1) continue;
     const distance = far_of(game, lv.feat_x[slot], lv.feat_y[slot]);
     if (best >= 0 && distance >= best) continue;
@@ -82,8 +85,8 @@ function pod_find(game, here, out) {
 export function sweep_find(game, lv, out) {
   out.stone_x = -1; out.stone_y = -1; out.stone_kind = SWEEP_NONE; out.pod_x = -1; out.pod_y = -1;
   const here = game_here(game);
-  if ((here.signs & SWEEP_BOLT) !== 0) { stone_find(game, lv, here, out, 0); out.stone_kind = SWEEP_STONE; }
-  else if ((here.signs & SWEEP_WARM) !== 0) { stone_find(game, lv, here, out, 1); out.stone_kind = SWEEP_WARMTH; }
+  if ((here.signs & SWEEP_BOLT) !== 0) { out.stone_kind = SWEEP_STONE; stone_find(game, lv, here, out); }
+  else if ((here.signs & SWEEP_WARM) !== 0) { out.stone_kind = SWEEP_WARMTH; stone_find(game, lv, here, out); }
   if ((here.signs & SWEEP_BEAT) !== 0) pod_find(game, here, out);
   return out;
 }
