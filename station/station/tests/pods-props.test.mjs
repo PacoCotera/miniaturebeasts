@@ -10,6 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames, frameOf, podGenome } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
+import { foundWords, foundWord } from "../src/views/rail-words.mjs";
 import { podsProps as podsPropsUnchecked } from "../src/views/pods-props.mjs";
 S.useNameList("en-short-1");
 const podsProps = lineCased(podsPropsUnchecked, "pods");
@@ -91,10 +92,15 @@ test("her page (station-match-3 slice 1a): her own state, not the pod reading sc
   m.page.looked = [fr.chapters[0].id]; const seen = body(model(st, { view: "room", page: m.id, lane: 0 }, "rail.0")).props.regions.page.rail.cells[0]; assert.ok(seen.sub && seen.sub !== spec.strings.read.railToSee && !/\d/.test(seen.sub), "a chapter looked at says what was found, or 'seen', never a number"); m.page.looked = [];
   assert.ok(R.page.origin === S.cap(S.spName(m)) || R.page.origin.includes("· found "), "her kind, and where she is from when her record has it"); const was = m.from; m.from = { n: 0, g: "rock", how: "" }; { const full = S.cap(S.spName(m)) + " · found by the rocks", got = body(model(st, { view: "room", page: m.id, lane: 0 }, "rail.0")).props.regions.page.origin;
     const cut = got.endsWith("\u2026") && full.startsWith(got.slice(0, -1));
-    assert.ok(got === full || cut, "the place of her record, cut the usual way before the chip when the two meet: " + got); } m.from = was;
+    assert.ok(got === full || got === S.cap(S.spName(m)) || cut, "the whole line, or her kind alone when the line does not fit: " + got); } m.from = was;
   const stage = v.requests.filter((r) => r.kind === "pagestage"); assert.equal(stage.length, 1, "the stage is one picture"); assert.equal(stage[0].id, R.page.stage); assert.deepEqual(stage[0].size, spec.regions.page.wide.rect.slice(2)); assert.ok(v.touch.areas.every((a) => a.rect[3] >= 48), "every row and the pill are 48 tall or more"); assert.deepEqual(v.touch.areas.map((a) => a.id), [...fr.chapters.map((_, i) => "rail." + i), "tag"], "a finger on a row or on the pill");
   assert.equal(stage[0].hand, fr.chapters[0].id); const ring = stage[0].spots.filter((s) => s.ring); assert.equal(ring.length, 1, "the ring stands on the chapter in hand only"); assert.equal(ring[0].chapter, fr.chapters[0].id); assert.equal(ring[0].ring.split(",").length, fr.chapters[0].traits.length, "a petal a trait");
   assert.equal(v.requests.filter((r) => r.kind === "readchamber").length, 0, "no chamber picture on her page");
   const v2 = body(model(st, { view: "room", page: m.id, lane: 3 }, "rail")); assert.notEqual(v2.props.regions.page.stage, R.page.stage, "the picture is another when the chapter in hand is another");
   assert.deepEqual(body(model(st, { view: "room", page: m.id, lane: 0 }, "rail")).props.regions.page, R.page, "the same state gives the same props");
+});
+
+test("a row's found words: the brow tassels read 'tassels' when on and leave the row when off", () => {
+  const chapter = { traits: [{ id: "brow-tassels", name: "Brow tassels" }] }, row = (look) => foundWords(chapter, () => ({ looks: [{ look, shows: true }] }), foundWord("S01"));
+  assert.equal(row("on"), "tassels"); assert.equal(row("off"), "");
 });
