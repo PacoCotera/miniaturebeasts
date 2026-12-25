@@ -244,7 +244,7 @@ export function screen_press(game, held, realm, action) {
 function screen_left(was, now, back) {
   if (back && was === SCREEN_MAP && now !== SCREEN_MAP && map_back_her() >= 0) faces_her_open(map_back_her());
   else if (back && now === SCREEN_FIELD && menu_from() === 1 && was !== SCREEN_FIELD) menu_back();
-  menu_from_end(now);
+  menu_from_end(screen_up());
 }
 
 function menu_from_end(now) {
