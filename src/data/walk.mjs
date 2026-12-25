@@ -133,6 +133,10 @@ export const BRACKET_LEG = 8;
 export const BRACKET_THICK = 2;
 export const COLOUR_AMBER = 40;
 export const COLOUR_NIGHT = 2;
+export const COLOUR_CREAM = 43;      // the map's pale (realm 'cream'): the reach's line in the field
+export const REACH_DASH_ON = 12;      // the reach's dashed line in the field: a dash and a gap, in pixels (the map's is 6 and 6)
+export const REACH_DASH_OFF = 12;
+export const REACH_LINE = 2;          // and how thick it is
 export const BUSH_SORT = 1;           // a bush sorts among the props 1 px below its tile's top
 
 // Tile kinds the block words need (the reference's T, the walk table of baked/pack/tiles.pack), and grid.press values.

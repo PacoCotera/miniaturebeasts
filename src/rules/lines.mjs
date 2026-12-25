@@ -14,7 +14,7 @@ import { realm_neighbour } from '../state/realm.mjs';
 import { world_land_beside } from '../state/world.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { level_line_clear, level_line_add, level_feat_hold } from '../state/level.mjs';
-import { map_in_range } from './map.mjs';
+import { realm_in_range } from '../state/realm.mjs';
 import { fit_enter } from './fit.mjs';
 import { slabs_x, slabs_y } from './stand.mjs';
 
@@ -26,7 +26,7 @@ const LINE_DEPTH = 3;   // counted from the page's cell with its one tile apron:
 function line_stands(game, world, side) {
   const across = realm_neighbour(game.cell, side);   // a side is the direction it faces (data/place-file.mjs)
   if (across < 0) return world_land_beside(world, side) !== LAND_NONE ? 0 : 1;
-  return map_in_range(game, across);
+  return realm_in_range(game, across);
 }
 
 // The grid tile `depth` deep from `side` and the gap's k-th (one based) along it, or -1 where it lies outside the grid (the apron).

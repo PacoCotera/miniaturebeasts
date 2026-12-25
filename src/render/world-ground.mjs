@@ -8,6 +8,7 @@ import { dither } from './cargo.mjs';
 import { rect } from './blit.mjs';
 import { BAR_H, VIEW_W, VIEW_H, TILE } from '../data/walk.mjs';
 import { WICKLE_CLUMP_SPRITES } from '../data/round.mjs';
+import { reach_edge_draw } from './reach-edge.mjs';
 
 const REED_GREEN = 103, REED_GREY = 106;   // the reed's dark green, and the colour whose answer it takes in the storm and in the dark
 
@@ -107,11 +108,17 @@ export function reed_on_edge(sc, set, kind, at) {
 
 // The ground is the tiles and decals, then the open ways up (so the veil and the light take them as they take the wall), then the veil.
 // sc is the scene, as in world_draw (render/world.mjs).
-export function world_ground_draw(port, world, set, sc) {
+function ground_under_draw(port, world, set, sc) {
   const tint = ground_tint(sc, port);
   ground_draw(port, world.place, sc.lv, set);
   wayups_draw(port, sc.lv, sc, weather_light(sc));
   veil_apply(port, world, sc.veil, tint, { at_x: 0, at_y: 0, wl: tint.wl });
+}
+
+// The walk's ground: as above, with the Probe's reach line on it where the place's edge is the reach's edge (render/reach-edge.mjs).
+export function world_ground_draw(port, world, set, sc) {
+  ground_under_draw(port, world, set, sc);
+  reach_edge_draw(port, sc.game, sc.lv);
 }
 
 // The watch view's land is the place behind her, not a map to read: the view's panel colour (NIGHT) laid over the ground through a dither,
@@ -119,6 +126,6 @@ export function world_ground_draw(port, world, set, sc) {
 const NIGHT = 2;
 const WASH_LEVEL = 11;
 export function world_watch_ground_draw(view, port, world, set, sc) {
-  world_ground_draw(port, world, set, sc);
+  ground_under_draw(port, world, set, sc);
   dither(view, rect(0, BAR_H, VIEW_W, VIEW_H), NIGHT, WASH_LEVEL);
 }
