@@ -231,7 +231,7 @@ function creature_trundle(game, level, i, rt) {
 // her on as her round does.
 function habit_walks(game, level, i, slot, beat) {
   if (slot < 0) return;
-  if (beat > 0) round_walk(game, level, i, slot);
+  if (beat > 0) round_walk(game, level, i, slot, game_here(game).cr_sp[i] === SP_AZKON ? 0 : 1);   // each beat of hers walks a tile
   else if (beat === 0) round_face(game, level, i, slot);
 }
 
@@ -262,10 +262,11 @@ function creature_habit(game, level, i, rt) {
   return (SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND ? creature_trundle(game, level, i, rt) : 0;
 }
 
-// One action of her walk to the tile beside bush `slot`: a tile every ROUND_PACE_EVERY actions, waiting where she is when none is free.
-function round_walk(game, level, i, slot) {
+// One action of her walk to the tile beside bush `slot`: a tile every ROUND_PACE_EVERY actions (every one when `paced` is 0), waiting
+// where she is when none is free.
+function round_walk(game, level, i, slot, paced = 1) {
   const place = game_here(game);
-  const stand = game.acts % ROUND_PACE_EVERY === 0 ? round_stand(game, level, i, slot) : -1;
+  const stand = paced === 0 || game.acts % ROUND_PACE_EVERY === 0 ? round_stand(game, level, i, slot) : -1;
   if (stand < 0) return;
   const x = stand % level.grid.width;
   path_step_toward(game, level, i, ((stand / level.grid.width) | 0) * TILE_KEY + x, 1);
