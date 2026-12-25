@@ -3,8 +3,7 @@
 // place the game is in), never the whole land. A found landmark is said only where holding Call names it (PEEK_LANDMARK_NEAR); the dots
 // of his way say nothing (their tile stands in the Probe's list from the start). After an action in a place each mark held there is said
 // as a sign; rules/notes.mjs shows the loudest unspent one and spends it with its Probe tile (data/signs.mjs), so each is said once ever
-// and never two in one press. Reads the map file's landmarks through the world (state/world.mjs `map`). Writes only through state/
-// (game_note_say).
+// and never two in one press. Reads the map file's landmarks through the world's `map`; writes only through game_note_say.
 import {
   MSG_SIGN_LANDMARK, MSG_SIGN_LANDMARK_Q, MSG_SIGN_BED, MSG_SIGN_KEEPS, MSG_SIGN_SEEN,
 } from '../data/codes.mjs';
