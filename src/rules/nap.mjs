@@ -59,6 +59,7 @@ function stands_at(place, id) {
 export function nap_one_mibi(game) {
   const hold = game.hold;
   for (let i = 0; i < hold.pod_n; i++) {
+    if (hold.pod_atlas[i] !== game.trip.atlas) continue;   // a pod of another land names a mibi of that land (as rules/pods.mjs)
     const id = pod_is(hold.pod_idk[i], hold.pod_ida[i]);
     const cell = id === NO_LOIKA ? -1 : stands_cell(game, id);
     if (cell < 0) continue;
