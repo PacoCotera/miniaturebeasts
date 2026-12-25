@@ -21,10 +21,11 @@ import { sign_piece } from '../data/signs.mjs';
 import { MAPCARD_LINES, MAPCARD_ICON_STEP } from '../data/map.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { BACK_MENU, BACK_CLOSE } from '../data/back-words.mjs';
-import { WORD_DOCK_CHIP } from '../data/dock-words.mjs';
+import { WORD_DOCK_CHIP, WORD_DOCKED_LINE } from '../data/dock-words.mjs';
+import { docked_card_build, docked_card_show } from './docked-card.mjs';
 import { WORD_EXPEDITION } from '../data/end-words.mjs';
 import { WORD_START_NOTE } from '../data/map-words.mjs';
-import { lines_check, lines_goal, lines_middle, lines_message } from './lines.mjs';
+import { lines_check, lines_goal, lines_middle, lines_message, lines_sweep_need } from './lines.mjs';
 import { cassette_card_lines } from './cassette-lines.mjs';
 import { cassette_card_build, cassette_card_park, cassette_card_size, cassette_card_put } from './cassette-card.mjs';
 import { MID } from './text.mjs';
@@ -72,7 +73,7 @@ const COL_MINT = 0xadf6e0;      // the reference's mint (the Station's token)
 const ui = {
   screen: 0, view: 0, corner: 0, faces: 0, cover: 0, cover_words: 0, top: 0, band: 0, band_text: 0,
   bar: 0, pt_name: 0, band_arrow: 0, band_chip: 0, band_mini: 0, minis: null, hud: null, line: 0, row: null,
-  msg_box: 0, msg_pic: 0, msg_line: [0, 0, 0, 0], msg_icon: [], msg_art: null, cassette: null, chip: 0, title: null,
+  msg_box: 0, msg_pic: 0, msg_line: [0, 0, 0, 0], msg_icon: [], msg_art: null, cassette: null, docked: null, chip: 0, title: null,
   msg_rect: { x: 0, y: 0, w: 0, h: 0 },   // where the box stands on the screen; h 0 while it is empty or off (message_rect)
   sep_a: SCREEN_W, sep_b: SCREEN_W,   // where the conditions' divider stands with and without the wind's words (ui/cond-line.mjs)
 };
@@ -192,6 +193,7 @@ export function screen_build(image, cover, hud, day, corner) {
   lv.obj_set_pos(ui.cover, 0, SCREEN_H);
   ui.cover_words = layer_make(ui.screen);
   ui.top = layer_make(ui.screen);
+  ui.docked = docked_card_build(ui.top);
   ui.msg_box = message_box_make(ui.screen);   // over the cards: a card's night line stands on its painting (cassettes picture 2)
   ui.msg_pic = image_make(ui.msg_box, hud[HUD_SIGN_FIRST].dsc, SCREEN_W, 0);
   for (let i = 0; i < MSG_LABELS; i++) ui.msg_line[i] = type_label_make(ui.msg_box, COL_BONE, TYPE_NORMAL);
@@ -225,6 +227,7 @@ function line_set(st, land) {
   const words = {
     ok: type_clean(lines_check(st)), back: back_words(st), head: in_place ? land + MID : '',
     forms: (st.phase === PHASE_PLACE ? middle : map_layers_join(middle)).map(type_clean),   // the maps name the layers
+    need: in_place ? lines_sweep_need(st) : '',
   };
   const word = line_show(ui.row, words, { with_wind: ui.sep_a, without_wind: ui.sep_b });
   cond_line_show(st.wx, word);
@@ -233,6 +236,20 @@ function line_set(st, land) {
 // The bottom line of the view's screen set by another face laid over it (the menu): what ✓ does, the way out, dim, the middle's forms.
 export function screen_line_set(ok, back, dim, forms) {
   line_show(ui.row, { ok: type_clean(ok), back: type_clean(back), dim, forms: forms.map(type_clean) });
+  cond_line_hide();
+}
+
+// Docked in the middle of an expedition (on 1): the field lies dimmed under the docked card, the goal band and the message box are gone and
+// the bottom line says only how to go on. Called after the screen's own show, which it covers; off (0) takes the card away and the next
+// show puts the field's own words back.
+export function screen_docked(on) {
+  docked_card_show(ui.docked, on);
+  if (on !== 1) return;
+  screen_hide_band();
+  screen_hide_message();
+  line_show(ui.row, { ok: '', back: '', forms: [type_clean(WORD_DOCKED_LINE)] });
+  lv.obj_set_pos(ui.row.sep, 0, LINE_H);
+  lv.obj_set_pos(ui.row.mid_a, 8, 12);
   cond_line_hide();
 }
 

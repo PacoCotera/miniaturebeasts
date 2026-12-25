@@ -6,8 +6,8 @@ import { PHASE_SEALED } from './data/end.mjs';
 import { end_can_send } from './state/hold.mjs';
 import { platform_now } from './platform/browser.mjs';
 import { cargo_hide, cargo_show, cargo_down_set, cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
-import { log_show, log_is_open } from './ui/log.mjs';
-import { riding_show, riding_is_open, riding_build } from './ui/riding.mjs';
+import { log_show, log_is_open, log_hide } from './ui/log.mjs';
+import { riding_show, riding_is_open, riding_hide, riding_build } from './ui/riding.mjs';
 import { watch_show, watch_hide, watch_build, watch_id } from './ui/watch.mjs';
 import { watch_slot, watch_read, WATCH_NONE } from './rules/watch.mjs';
 import { screen_up, SCREEN_WATCH } from './main-screen.mjs';
@@ -16,6 +16,10 @@ import { end_case_show, end_case_hide, sealed_show, sealed_menu_show, sealed_hid
 
 // view: the view's palette numbers; scene: the pictures; loaded: the realm and the art files; status: the status record.
 export function sheets_show(view, game, scene, loaded, status) {
+  if (status.docked === 1) {   // docked: no sheet
+    watch_hide(); sealed_hide(); cargo_hide(); end_case_hide(); log_hide(); riding_hide();
+    return 0;
+  }
   const watching = screen_up() === SCREEN_WATCH;
   if (!watching) watch_hide();
   if (log_is_open() === 1 || riding_is_open() === 1 || watching) {

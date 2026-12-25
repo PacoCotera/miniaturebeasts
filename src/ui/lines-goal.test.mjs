@@ -42,3 +42,15 @@ test('a Loika met and not fed, nothing in his hand: the bar leads with the way t
   st.fruit_way = 1;
   assert.deepEqual(lines_middle(st, 'meadow').slice(0, 2), ['fruit north', 'meadow · fruit north · 1 more to take']);
 });
+
+test('no fruit lead while the sweep reads a stone out of sight: the stone keeps the line', () => {
+  const st = status_new();
+  st.left = 2;
+  st.near = LEFT_FRUIT;
+  st.way = WAY_N;
+  st.fruit_way = 1;
+  st.sweep = 1;
+  st.sweep_way = WAY_N;
+  assert.ok(!lines_middle(st, 'meadow').includes('fruit north'));
+  assert.ok(lines_middle(st, 'meadow').some((form) => form.includes('stone north')));
+});

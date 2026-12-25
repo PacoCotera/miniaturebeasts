@@ -49,7 +49,7 @@ import { log_build } from './ui/log.mjs';
 import { map_ask, map_line_show, map_card_show, map_finding, peek_landmark_line } from './ui/map.mjs';
 import { map_hold } from './ui/map-layers.mjs';
 import { screen_build, card_icons_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip,
-  screen_hide_band } from './ui/screen.mjs';
+  screen_hide_band, screen_docked } from './ui/screen.mjs';
 import {
   platform_load, platform_view, platform_view_palette, platform_screen, platform_keys, platform_frames, platform_now,
   platform_reduced_motion, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
@@ -160,7 +160,7 @@ function view_redraw() {
   };
   fx_screen(play.game, look, world, status);
   wipe_paint(look.now);
-  if (card_live !== null) card_show(card_live.pixels(), loaded.cards);   // a card up lies over the whole screen
+  if (card_live !== null) card_show(card_live.pixels(), loaded.cards, status.docked);   // a card lies over the screen
 }
 
 // The watch view lies on the place's own ground, drawn as the walk draws it and nothing more (place_redraw).
@@ -169,21 +169,21 @@ function watch_ground() { if (screen_up() === SCREEN_WATCH && watch_face() === 0
 function view_paint() {
   status_make(status, play.game, play.held, platform_wall());
   conditions_fill(status.wx, play.game, play.rec.seed, status.part);
-  screen_chip(dock_frozen(play.game));   // the chip "Docked" in the top bar while the field is frozen
+  screen_chip(status.docked = dock_frozen(play.game)); screen_docked(0);   // chip "Docked"; the card goes, the end puts it back
   corner_paint(play.game, loaded);
   status.send = end_can_send(play.game);
   const up = screen_up();
   const menu = up === SCREEN_MENU;   // no teaching line under a menu, an open print card, or the map opened from the reach view
   if ((menu || up === SCREEN_MAP || up === SCREEN_HAUNT) && status_is_teach(status) === 1) status.msg_kind = MSG_NONE;
   // the Probe or her page lies over the whole screen (main-faces.mjs)
-  if (faces_show(play.game, loaded.realm, status.part) === 1) { screen_hide_band(); screen_view_changed(); return; }
+  if (faces_show(play.game, loaded.realm, status.part, status.docked) === 1) { screen_hide_band(); screen_view_changed(); return; }
   watch_ground();
   // the Log, Riding, the sealed report or the Case lies over the whole screen (main-sheets.mjs)
   if (sheets_show(view.pixels, play.game, scene, loaded, status) === 1) { screen_hide_band(); screen_view_changed(); return; }
   if (play.game.phase === PHASE_PLACE && play.peeking) peek_redraw();
   else world_redraw();
   boxes_show(up, pawn_right(play), scene.hold_art);
-  screen_view_changed();
+  screen_docked(status.docked); screen_view_changed();   // seated mid-expedition: the docked card over the dimmed field
 }
 
 // The game as it stands as the codec's text: written into the page's storage after every key, and carried by the dock to the Station.
@@ -195,7 +195,7 @@ function game_save() { platform_store_set(STORE_KEY, save_text()); }
 
 // A card is up (dusk, night, dawn): the check button passes it, every other key is spent on it.
 function card_key(action) {
-  if (action !== ACT_CONFIRM) return;
+  if (action !== ACT_CONFIRM || dock_frozen(play.game) === 1) return;   // seated mid-expedition only the Dock control does anything
   card_pass();
   view_redraw();
 }
@@ -207,7 +207,7 @@ function key_taken(key, action) {
   if (boot_press(action) === 1) return 1;
   if (!play.ready || play.peeking) return 1;
   if (action === ACT_DOCK || action === ACT_LIFT) { page_dock(action); return 1; }
-  if (card_is_up() === 1) { card_key(action); return 1; }
+  if (dock_frozen(play.game) === 1 || card_is_up() === 1) { card_key(action); return 1; }
   return land_key_held(key, action >= ACT_UP && action <= ACT_RIGHT ? 1 : 0);
 }
 
@@ -245,7 +245,7 @@ function game_changed() {
   page_after(play.game);
 }
 
-const hold_can = () => (screen_hold(play) === HOLD_NONE ? 0 : 1);   // Call can be held where the screen says (main-screen.mjs)
+const hold_can = () => (screen_hold(play) === HOLD_NONE || dock_frozen(play.game) === 1 ? 0 : 1);   // where the screen says, never docked
 // The hold of Call begins (1) or ends (0): the map's next layers or the peek; no action, no light, no save.
 function hold_set(on) {
   const hold = screen_hold(play);
@@ -267,7 +267,7 @@ function land_resume(key) {
 // arrow as a press every time.
 function arrow_step(key, mode) {
   if (boot_active() === 1) { on_key(key); return 0; }   // a screen of main-boot.mjs is up: the arrow is a press it refuses
-  if (!play.ready || play.peeking || fx_keys_wait(play.game, platform_now()) === 1) return 0;  
+  if (!play.ready || play.peeking || fx_keys_wait(play.game, platform_now()) === 1 || dock_frozen(play.game) === 1) return 0;
   const watch = screen_hold(play) === HOLD_PEEK ? 1 : 0;
   const start = { cell: play.game.cell, x: play.game.x, y: play.game.y, told: calm_told(play.game) };
   if (watch === 1) scene.walk = mode;
@@ -301,7 +301,7 @@ function arrow_up(key) { if (pan.dir === key - KEY_UP) pan_release(pan, platform
 function pan_here() {
   const up = screen_up();
   const here = play.game.phase === PHASE_PLACE && play.game.cell === pan.cell;
-  return here && (up === SCREEN_FIELD || up === SCREEN_LOG || up === SCREEN_RIDING) && !play.peeking ? 1 : 0;
+  return here && !dock_frozen(play.game) && !play.peeking && (up === SCREEN_FIELD || up === SCREEN_LOG || up === SCREEN_RIDING) ? 1 : 0;
 }
 
 // Each frame while the edge peek is on: its clock, then the view as it stands.
@@ -435,7 +435,7 @@ async function game_start() {
   boot_game_on();
   play.ready = 1;
   land_ahead();
-  await page_boot(play, on_key, game_changed, save_text);   // the switch, the Dock, the Station; the save is for the notes and the dock
+  await page_boot(play, on_key, game_changed, save_text, () => dock_frozen(play.game));   // switch, Dock, Station; docked taps do nothing
   await tests_open();
   platform_ready();
 }
