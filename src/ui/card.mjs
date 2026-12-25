@@ -55,8 +55,8 @@ export function card_pass() {
 
 // Puts the card up, or takes it away. pixels: the picture's bytes (blue, green, red, alpha a pixel); art: store/cardart.mjs's record. The
 // picture is written only when another card is to be shown.
-export function card_show(pixels, art) {
-  if (st.up === CARD_NONE) {
+export function card_show(pixels, art, docked) {   // docked 1: the docked card lies there, the picture waits below the screen
+  if (st.up === CARD_NONE || docked === 1) {
     st.shown = CARD_NONE;
     lv.obj_set_pos(st.image, 0, SCREEN_H);
     return;
