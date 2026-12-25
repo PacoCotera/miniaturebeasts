@@ -12,7 +12,7 @@ import { dock_break, dock_set_probe } from '../state/dock.mjs';
 import { DOCK_SAY_BROKEN } from '../data/dock.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
 import { edge_side_open, edge_landing, edge_refusal_message } from '../state/edge.mjs';
-import { map_in_range } from './map.mjs';
+import { realm_in_range } from '../state/realm.mjs';
 import { game_new, game_seen_at, game_here, game_set_bare, game_light_spend, game_set_phase, game_set_cell, game_count_call } from '../state/game.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
@@ -238,7 +238,7 @@ test('a step on the reach view past the Probe\'s range is refused with the range
   assert.equal(g.cell, 7);
   assert.equal(g.msg_kind, MSG_RANGE);
   assert.equal(g.spent, 0);
-  assert.equal(map_in_range(g, 8), 0);
+  assert.equal(realm_in_range(g, 8), 0);
   assert.equal(lines_message({ ...status_new(), msg_kind: g.msg_kind }, 'meadow'), WORD_RANGE);   // review 1, item 1: the box said "A Loika is there"
 });
 

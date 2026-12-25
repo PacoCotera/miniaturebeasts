@@ -9,12 +9,11 @@ import {
   SIDE_OPEN, SIDE_CLIFF, SIDE_SCREE, SIDE_BANK, LAND_NONE, SIDE_CODE_SCREE, SIDE_CODE_BANK, SIGN_NAMED,
 } from '../data/map.mjs';
 import { LAND_CLIFF } from '../data/turn.mjs';
-import { realm_neighbour } from '../state/realm.mjs';
+import { realm_neighbour, realm_in_range } from '../state/realm.mjs';
 import { game_place } from '../state/game.mjs';
 import { world_slot, world_land_beside } from '../state/world.mjs';
 import { edge_side_open } from '../state/edge.mjs';
 import { known_signs } from '../state/map-signs.mjs';
-import { map_in_range } from './map.mjs';
 
 // The kind of the side he faces when the step across it is refused: the manifest's code says a scree or an earth bank, else it is a cliff.
 // SIDE_OPEN where both places are held and the side opens, or either is not held.
@@ -42,7 +41,7 @@ export function map_ahead_fill(out, game, world) {
   out.ahead_signs = 0;
   if (to < 0) { off_land(out, game, world); return; }
   out.ahead_cell = to;
-  const in_range = map_in_range(game, to);
+  const in_range = realm_in_range(game, to);
   if (in_range === 1) out.ahead_cliff = side_kind(game, world, to);
   if (in_range === 0) { out.ahead = AHEAD_RANGE; return; }
   if (game.rev[to] === 0) { out.ahead = AHEAD_FOG; return; }
