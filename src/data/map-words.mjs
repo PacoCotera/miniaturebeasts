@@ -62,7 +62,6 @@ export const WORD_SIGN_LANDMARK_Q = 'Landmark ? · the Station told of it. You h
 export const WORD_SIGN_BED = 'A bed · she sleeps here tonight.';
 export const WORD_SIGN_KEEPS = 'The dotted ring · she keeps here by day.';
 export const WORD_SIGN_SEEN = 'Last seen · she stood here when you last saw her. Faded: an earlier day.';
-export const WORD_SIGN_DOTS = 'The dots · the way you walked.';
 export const WORD_CARD_LANDMARK = ' · a landmark';              // after the landmark's name
 export const WORD_CARD_LANDMARK_NO_NAME = '? · a landmark, not named';
 export const WORD_CARD_LANDMARK_TOLD = '? · told by the Station';

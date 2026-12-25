@@ -107,6 +107,7 @@ export const SIGN_AGE_MAX = 1;
 export const MAP_SIZE_REACH = 0;
 export const MAP_SIZE_WHOLE = 1;
 export const MAP_SIZE_CLOSE = 2;
+export const PEEK_LANDMARK_NEAR = 2;   // look around names a found landmark on his tile or this many tiles from it: Call reads it there
 
 // The marks' table (docs/map.md): the question that decides a mark (state/map-known.mjs), then one row a mark in the order they are
 // drawn, the first under the rest: its piece at 20 px (the map's two sizes) and at 40 px (the close size), MAPPIECE_NONE where it has

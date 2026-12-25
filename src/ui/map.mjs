@@ -8,7 +8,7 @@ import { MAP_CELLS } from '../data/expedition.mjs';
 import { way_drawn_places, way_line_new } from '../state/way-line.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { finder_next } from '../state/map-finder.mjs';
-import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_LINES, LAYER_MIBIS, MARK_SHAPES } from '../data/map.mjs';
+import { MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAPCARD_LINES, LAYER_MIBIS, MARK_SHAPES, PEEK_LANDMARK_NEAR } from '../data/map.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H } from '../data/mapfile.mjs';
 import { PHASE_MAP, PHASE_PLACE, PHASE_START } from '../data/expedition.mjs';
 import {
@@ -18,9 +18,6 @@ import { map_reach_has } from '../render/map.mjs';
 import { screen_line_set, message_lines_show } from './screen.mjs';
 import { map_card_lines, map_card_finder, card_pieces, landmark_found_line } from './map-card.mjs';
 import { type_clean } from './type.mjs';
-import { once_spend } from '../state/once.mjs';
-import { once_met } from '../data/once-met.mjs';
-import { TILE_REACH, TILE_CURSOR } from '../data/probe-tiles.mjs';
 import { map_layers, map_layers_forms } from './map-layers.mjs';
 
 // open, the size shown, the cursor: the realm cell of the place the pad has chosen, and who: the Loika the finder is on, -1 for none;
@@ -66,9 +63,6 @@ export function map_ask(game, bump) {
 
 // Opens the map with the cursor on his place: at the reach from a place, at the whole land from the reach view (the reach already).
 export function map_open(game) {
-  // the reach's square and the cursor's frame join the Probe's signs on the map's first sight
-  once_spend(game.once, once_met(TILE_REACH));
-  once_spend(game.once, once_met(TILE_CURSOR));
   st.open = 1;
   st.size = game.phase === PHASE_MAP ? MAP_SIZE_WHOLE : MAP_SIZE_REACH;
   st.cursor = game.cell;
@@ -191,8 +185,6 @@ export function map_line_show() {
   if (st.pick >= 0) { screen_line_set('', WORD_MARK_BACK, false, WORD_MARK_KEYS); return; }
   screen_line_set('', WORD_MAP_CLOSE, false, map_layers_forms(st.size === MAP_SIZE_REACH ? WORD_MAP_CALL_WHOLE : WORD_MAP_CALL_CLOSER));
 }
-
-const PEEK_LANDMARK_NEAR = 2;   // look around names a found landmark on his tile or this many tiles from it
 
 // The bottom line of look around: the name and what it is of a found landmark that stands on his tile or within PEEK_LANDMARK_NEAR tiles of
 // it in the place he is in; '' for none (a landmark not found is not named).

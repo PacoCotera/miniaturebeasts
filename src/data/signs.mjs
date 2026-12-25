@@ -6,7 +6,7 @@
 import {
   MSG_SIGN_WARN, MSG_SIGN_SHELTER, MSG_SIGN_FOG, MSG_SIGN_MUFFLED, MSG_SIGN_RING, MSG_SIGN_PARTNER,
   MSG_SIGN_GLOW_FOG, MSG_SIGN_GLOW_DARK, MSG_SIGN_RING_MORE, MSG_SIGN_HIDE, MSG_SIGN_NOSE_HERE, MSG_SIGN_NOSE_NEAR, MSG_TOOK_FRUIT,
-  MSG_SIGN_LANDMARK, MSG_SIGN_LANDMARK_Q, MSG_SIGN_BED, MSG_SIGN_KEEPS, MSG_SIGN_SEEN, MSG_SIGN_DOTS,
+  MSG_SIGN_LANDMARK, MSG_SIGN_LANDMARK_Q, MSG_SIGN_BED, MSG_SIGN_KEEPS, MSG_SIGN_SEEN,
 } from './codes.mjs';
 import { ONCE_FRUIT } from './once.mjs';
 import { once_met } from './once-met.mjs';
@@ -14,7 +14,7 @@ import { ONCE_GLOW_FOG, ONCE_GLOW_DARK, ONCE_RING_MORE, ONCE_HIDE, ONCE_NOSE } f
 import { HUD_SIGN_FIRST } from './hud.mjs';
 import {
   TILE_WARNED, TILE_SHELTER, TILE_FOGBANK, TILE_FRUIT, TILE_RING, TILE_PARTNER, TILE_LANDMARK, TILE_LANDMARKQ, TILE_BED, TILE_KEEPS,
-  TILE_SEEN, TILE_DOTS,
+  TILE_SEEN,
 } from './probe-tiles.mjs';
 
 // The once-flags of the signs the rewrite meets, by the code of data/once.mjs (the reference's key, then what also counts as seen).
@@ -53,7 +53,6 @@ export const SIGNS = [
   { kind: MSG_SIGN_BED, once: once_met(TILE_BED), also: NONE, tile: TILE_BED, pri: SIGN_PRI_NOTICE, walk: 0, pic: NO_PIC },
   { kind: MSG_SIGN_KEEPS, once: once_met(TILE_KEEPS), also: NONE, tile: TILE_KEEPS, pri: SIGN_PRI_NOTICE, walk: 0, pic: NO_PIC },
   { kind: MSG_SIGN_SEEN, once: once_met(TILE_SEEN), also: NONE, tile: TILE_SEEN, pri: SIGN_PRI_NOTICE, walk: 0, pic: NO_PIC },
-  { kind: MSG_SIGN_DOTS, once: once_met(TILE_DOTS), also: NONE, tile: TILE_DOTS, pri: SIGN_PRI_NOTICE, walk: 0, pic: NO_PIC },
   // the Tuikis's glow, once each: no Probe tile (tile -1) and no picture
   { kind: MSG_SIGN_GLOW_FOG, once: ONCE_GLOW_FOG, also: NONE, tile: -1, pri: SIGN_PRI_NOTICE, walk: 0, pic: NO_PIC },
   { kind: MSG_SIGN_GLOW_DARK, once: ONCE_GLOW_DARK, also: NONE, tile: -1, pri: SIGN_PRI_NOTICE, walk: 0, pic: NO_PIC },

@@ -11,9 +11,6 @@ import { game_new, game_set_cell, game_set_phase, game_set_out, game_map_been } 
 import { json, start_world, start_game } from '../../parity/start.mjs';
 import { PHASE_MAP } from '../data/expedition.mjs';
 import { DIR_RIGHT } from '../data/walk.mjs';
-import { once_has } from '../state/once.mjs';
-import { once_met } from '../data/once-met.mjs';
-import { TILE_WAY, TILE_TARGET } from '../data/probe-tiles.mjs';
 
 const REPLAY = new URL('../../parity/replays/expedition-s1-c196-map.json', import.meta.url).pathname;
 
@@ -142,11 +139,3 @@ test('the trail to a haunt clears when he comes to it, when he leaves the place 
   assert.equal(game.haunt.follow_x, -1, 'the end starts the next walk without it');
 });
 
-test('the first target joins the Probe\'s signs with its corner marks and its way', () => {
-  const game = game_new();
-  game_set_cell(game, 100, -1);
-  assert.equal(once_has(game.once, once_met(TILE_TARGET)) + once_has(game.once, once_met(TILE_WAY)), 0);
-  target_toggle(game, 130);
-  assert.equal(once_has(game.once, once_met(TILE_TARGET)), 1);
-  assert.equal(once_has(game.once, once_met(TILE_WAY)), 1);
-});

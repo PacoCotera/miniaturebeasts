@@ -8,22 +8,12 @@ import { haunt_follow_put } from '../state/haunt.mjs';
 import { PRINT_NEAR } from '../data/prints.mjs';
 import { cheb } from './cheb.mjs';
 import { target_place } from '../state/map-target.mjs';
-import { once_spend } from '../state/once.mjs';
-import { once_met } from '../data/once-met.mjs';
-import { TILE_WAY, TILE_TARGET } from '../data/probe-tiles.mjs';
-
-// A target is set: its corner marks and the way to it join the Probe's signs (the map draws both).
-function target_met(game) {
-  once_spend(game.once, once_met(TILE_TARGET));
-  once_spend(game.once, once_met(TILE_WAY));
-}
 
 // The check button on the map: the place at `cell` becomes the target, or stops being it when it is. His own place is not one, and the
 // button there clears the target: on the target's own card it is Go there (rules/go-there.mjs) where that is offered.
 export function target_toggle(game, cell) {
   if (cell === game.cell) { game_set_target(game, -1); return; }
   game_set_target(game, cell === game.target ? -1 : cell);
-  if (game.target >= 0) target_met(game);
 }
 
 // "Way back", the map's Case key: the flag's place, where the expedition set out, is the target, and again clears it. It is the check
@@ -37,7 +27,7 @@ export function target_way_back(game) {
 // his own place is not one.
 export function target_toggle_who(game, id) {
   if (game.her.seen_cell[id] === game.cell) return;
-  if (game.target_who === id) game_set_target(game, -1); else { game_set_target_who(game, id); target_met(game); }
+  if (game.target_who === id) game_set_target(game, -1); else game_set_target_who(game, id);
 }
 
 // Dusk on a fed day: with no target set, Loika `id` (fed today) becomes the target, so the band points him to her bed and then her pod.
