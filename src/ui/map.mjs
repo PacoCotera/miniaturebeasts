@@ -17,7 +17,6 @@ import {
 import { map_reach_has } from '../render/map.mjs';
 import { screen_line_set, message_lines_show } from './screen.mjs';
 import { map_card_lines, map_card_finder, card_pieces } from './map-card.mjs';
-export { peek_landmark_line } from './map-card.mjs';   // look around's bottom line shares the card's words
 import { type_clean } from './type.mjs';
 import { once_spend } from '../state/once.mjs';
 import { ONCE_MET } from '../data/once.mjs';

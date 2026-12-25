@@ -24,7 +24,7 @@ import {
 import { strike_skull_set } from '../state/strike.mjs';
 import { TILE_COUNT, TILE_REF_COUNT } from '../data/probe-tiles.mjs';
 import { SIGNS } from '../data/signs.mjs';
-import { MAP_MARKS_OTHER } from '../data/map.mjs';
+import { MAP_MARKS_OTHER } from '../data/map-marks-other.mjs';
 import { ONCE_TILE } from '../data/once.mjs';
 
 // each piece's side, by code: the first fifteen, then 20 for those no test here draws, then the beat and the charge at 20 and 40

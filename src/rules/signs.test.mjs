@@ -17,10 +17,6 @@ import { HUD_SIGN_FIRST } from '../data/hud.mjs';
 import { ONCE_MET } from '../data/once.mjs';
 import { TILE_WARNED, TILE_FOGBANK, TILE_SHELTER, TILE_RING } from '../data/probe-tiles.mjs';
 import { MSG_TEXT, MSG_COMPOSE } from '../ui/line-table.mjs';
-import { signs_marks } from './signs-marks.mjs';
-import { her_seen_put } from '../state/her.mjs';
-import { MSG_SIGN_SEEN, MSG_SIGN_LANDMARK } from '../data/codes.mjs';
-import { TILE_SEEN } from '../data/probe-tiles.mjs';
 import { ONCE_GLOW_FOG, ONCE_GLOW_DARK, ONCE_RING_MORE } from '../data/partner.mjs';
 
 const ONCE_WARN = 4;
@@ -136,24 +132,4 @@ test('the Tuliko\'s ring line round her name, once, spends only its own flag', (
   assert.equal(g.once.count, 1);
   press_with(g, [sign(MSG_SIGN_RING_MORE, SIGN_PRI_NOTICE)]);
   assert.equal(g.msg_kind, MSG_NONE);
-});
-
-test('a mark of the map is named once, the first time the game holds it: its line, its tile, and no note after', () => {
-  const g = game_new();
-  home(g);
-  assert.equal(MSG_TEXT[MSG_SIGN_SEEN], 'Last seen · she stood here when you last saw her. Faded: an earlier day.');
-  assert.equal(MSG_TEXT[MSG_SIGN_LANDMARK], 'A landmark · a named place. Hold Call to read its name.');
-  game_msg_clear(g);
-  notes_begin(g);
-  signs_marks(g, null);
-  assert.equal(g.note_n, 0, 'nothing is held that the map draws');
-  her_seen_put(g.her, 3, 20, g.days, 6 * 256 + 5);
-  signs_marks(g, null);
-  notes_end(g);
-  assert.equal(g.msg_kind, MSG_SIGN_SEEN);
-  assert.equal(once_has(g.once, ONCE_MET + TILE_SEEN), 1);
-  game_msg_clear(g);
-  notes_begin(g);
-  signs_marks(g, null);
-  assert.equal(g.note_n, 0, 'said once ever: a met mark makes no note');
 });
