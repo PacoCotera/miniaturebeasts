@@ -23,7 +23,7 @@ import { map_layers, map_layers_forms } from './map-layers.mjs';
 // open, the size shown, the cursor: the realm cell of the place the pad has chosen, and who: the Loika the finder is on, -1 for none;
 // pick: the shape chosen while the row of shapes is up (his own marks), -1 when it is not; note: the card's line that says the oldest mark
 // went, empty for none (it is no part of the game and not saved)
-const st = { open: 0, size: MAP_SIZE_REACH, cursor: -1, who: -1, pick: -1, note: '' };
+const st = { open: 0, size: MAP_SIZE_REACH, cursor: -1, who: -1, back_her: -1, pick: -1, note: '' };
 const ask = {
   size: MAP_SIZE_REACH, cursor: -1, bump: 0, layers: 0, way: new Int16Array(MAP_CELLS), way_n: 0, line: way_line_new(), pick: -1,
 };
@@ -67,6 +67,7 @@ export function map_open(game) {
   st.size = game.phase === PHASE_MAP ? MAP_SIZE_WHOLE : MAP_SIZE_REACH;
   st.cursor = game.cell;
   st.who = -1;
+  st.back_her = -1;
   st.pick = -1;
   st.note = '';
 }
@@ -76,8 +77,14 @@ export function map_open(game) {
 export function map_open_on(game, id) {
   map_open(game);
   st.who = id;
+  st.back_her = id;
   st.cursor = game.her.seen_cell[id];
   if (st.size === MAP_SIZE_REACH && map_reach_has(game, st.cursor) === 0) st.size = MAP_SIZE_WHOLE;
+}
+
+// Her page's id when the map was opened by its "Find her" (← goes back to her page), else -1.
+export function map_back_her() {
+  return st.back_her;
 }
 
 // The pad moves the cursor one place, and no further than the places the size shows: at the reach the square the Probe reaches, at the
