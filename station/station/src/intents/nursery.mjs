@@ -9,7 +9,7 @@ import { dims, slots, firstFor, maxFirst } from "../shelf-layout.mjs";
 import { cassetteRows } from "../cassette-shelf.mjs";
 import { podOfRow, rowRefusal, putIn, takeOut, growPod, ownParents, essenceOf } from "../cassette-use.mjs";
 import { fill } from "../views/words.mjs";
-import { intent as incubatorIntent } from "./incubator.mjs";
+import { openReady } from "./incubator.mjs";
 import { backToHolds } from "./holds.mjs";
 import { openForYoung } from "./hatchcard.mjs";
 
@@ -154,7 +154,7 @@ export function nurseryIntent(h, target, verb) {
     return;
   }
   const c = caps[ring.i];
-  if (c.state === "ready") { S.setWorking(h.st, ring.i); h.goto("incubator"); return incubatorIntent(h, "room", "confirm"); }   // the hatch plays as it does today, on this capsule (until step 7)
+  if (c.state === "ready") { S.setWorking(h.st, ring.i); return openReady(h, true); }   // the same rule as the Incubator's Open, then straight to her and her hatch card: no Incubator screen
   // ✓ on her capsule: her hatch card until she is named (hatchcard.json), then where will she live (placer.json)
   if (c.state === "young") {
     const young = S.mibiById(h.st, h.st.caps[ring.i].young); h.ui.hab.id = young.id; h.goto("habitat"); openForYoung(h, young); return;

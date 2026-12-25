@@ -138,9 +138,9 @@ test("← from the nursery goes back the way the player came", () => {
   const { st, sv } = home([podOf(0, "pond", 1)]), u = base({ from: "library" }), h = host(st, sv, u); intent(h, "rail.0", "back"); assert.deepEqual(h.going, ["library"]);
 });
 
-test("a ready capsule hatches on ✓ as today (the Incubator's hatch, on that capsule); a growing or free one says what it is", () => {
+test("a ready capsule opens her hatch card on ✓; a growing or free one says what it is", () => {
   const { st, sv } = home([podOf(0, "pond", 1)]); S.growPod(st, st.tray[0], settings, T0 - 60 * MIN);
   const u = base({ ring: { z: "caps", i: 0 } }), h = host(st, sv, u); h.ui.inc = {}; h.ui.arrival = null; h.specs.incubator = ui("incubator.json");
-  intent(h, "rail.0", "confirm"); assert.ok(h.going.includes("incubator"), "the hatch's screen opens on the ready capsule");
+  intent(h, "rail.0", "confirm"); assert.deepEqual(h.going, ["habitat"]); assert.ok(h.ui.hab.hatchcard);
   const h2 = host(st, sv, base({ ring: { z: "caps", i: 2 } })); intent(h2, "rail.0", "confirm"); assert.deepEqual(h2.said, [Sg.plateFree]);
 });
