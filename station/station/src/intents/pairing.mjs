@@ -4,6 +4,7 @@
 import * as S from "../state.mjs";
 import { partnersOf } from "../views/pairing-props.mjs";
 import { openNursery } from "./nursery.mjs";
+import { openPage } from "./pods.mjs";
 
 const pods = (h) => h.ui.pods;
 
@@ -13,7 +14,7 @@ export function openPair(h, a, bId = null) {
   p.page = null; p.cmp = null; p.view = "pair"; p.from = "habitat"; p.pair = { aId: a.id, bId: ps.includes(bId) ? bId : ps[0] ?? null };
   h.goto("pods");
 }
-const leave = (h) => { const p = pods(h), a = p.pair && S.mibiById(h.st, p.pair.aId); p.view = "nursery"; p.pair = null; if (a) h.ui.hab.id = a.id; h.goto("vivarium"); };
+const leave = (h) => { const p = pods(h), a = p.pair && S.mibiById(h.st, p.pair.aId); p.view = "nursery"; p.pair = null; if (a) { h.ui.hab.id = a.id; openPage(h, a, null); return; } h.goto("vivarium"); };
 
 // A finger on an arrow, or on the other parent's picture (the face's touch areas, views/pairing-props.mjs), steps as the pad does.
 const TOUCH_STEP = { prev: "step:left", next: "step:right", other: "step:right" };

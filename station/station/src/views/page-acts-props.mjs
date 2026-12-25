@@ -58,7 +58,7 @@ export function pageBody(model, spec, req, mibi, rail) {
 }
 // Her page's foot line: ✓'s word at the left, what the pad does in the middle (with the pad's sign), ← and its place at the right
 export function pageLine(model, spec, mibi, rail) {
-  const Sg = spec.strings.read, back = model.ui.pageBack ? model.frameSpec.strings.answer.rooms.habitat : spec.strings.nursery.crumb;
+  const Sg = spec.strings.read, back = model.frameSpec.strings.answer.rooms.habitat;
   if (rail.careK) return careLine(model, mibi, back);
   if (rail.ring !== "rail") return footLine(model, mibi, rail.ring, { carried: rail.carried, Sg, back });
   return { ok: rail.ch ? Sg.pageHintLook : null, back, subject: C.footNote(C.pageSample(mibi), rail.ch, HINT(Sg)), need: "" };

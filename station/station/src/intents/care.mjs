@@ -6,7 +6,7 @@ import * as S from "../state.mjs";
 import * as C from "../care.mjs";
 import { openPage } from "./pods.mjs";
 
-export const careOf = (host) => (host.ui.screen === "pods" && host.ui.pods.page != null ? host.ui.hab.care ?? null : null);   // the care moment runs on her page
+export const careOf = (host) => (host.ui.screen === "pods" && host.ui.pods.page != null && (host.ui.pods.at ?? "rail") === "rail" ? host.ui.hab.care ?? null : null);   // the care moment runs on her page
 // ✓ on her (or a tap on her) while the ring is on her in the room.
 export function openCare(host, mibi, moment) {
   const hab = host.ui.hab;
