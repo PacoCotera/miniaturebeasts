@@ -10,7 +10,7 @@
 #define MAXG 32
 #define MAXE 8
 #define MAXO 16
-typedef struct { int kind; char text[FOCUS_ID]; int ahead; int same_row; } entry_t;   /* kind: 1 name, 2 selector, 3 none, 4 nearestIn */
+typedef struct { int kind; char text[FOCUS_ID]; int ahead; int same_row; int near_row; } entry_t;   /* kind: 1 name, 2 selector, 3 none, 4 nearestIn */
 typedef struct { int n; entry_t e[MAXE]; } edge_t;
 typedef struct { char name[32]; edge_t edge[4]; char axis; int norder; char order[MAXO][FOCUS_ID]; int stepper; /* bit d: the key d steps */ } group_t;
 struct focus_graph { int ng; group_t g[MAXG]; int spatial; char roomKey[32]; };
@@ -23,17 +23,18 @@ static int bad(char *err, int cap, const char *what, const char *g, const char *
 /* one edge entry at token i: a string, or a nearestIn object; fills e and returns the next token, or -1 */
 static int entry_at(const char *js, const jsmntok_t *t, int i, entry_t *e, char *err, int ecap, const char *g, const char *k) {
   if (t[i].type == JSMN_STRING) {
-    cp(e->text, FOCUS_ID, js, &t[i]); e->ahead = 0; e->same_row = 0;
+    cp(e->text, FOCUS_ID, js, &t[i]); e->ahead = 0; e->same_row = 0; e->near_row = 0;
     e->kind = strcmp(e->text, "none") == 0 ? 3 : strchr(e->text, '.') ? 2 : 1;
     return i + 1;
   }
   if (t[i].type == JSMN_ARRAY) return bad(err, ecap, "a list inside a list", g, k);
   if (t[i].type != JSMN_OBJECT) return bad(err, ecap, "an edge is a name, a selector, none, a nearestIn object or a list", g, k);
-  int j = i + 1, have = 0; e->kind = 4; e->ahead = 0; e->same_row = 0; e->text[0] = 0;
+  int j = i + 1, have = 0; e->kind = 4; e->ahead = 0; e->same_row = 0; e->near_row = 0; e->text[0] = 0;
   for (int m = t[i].size; m > 0; m--) {
     if (is(js, &t[j], "nearestIn")) { if (t[j + 1].type != JSMN_STRING) return bad(err, ecap, "nearestIn names a group", g, k); cp(e->text, FOCUS_ID, js, &t[j + 1]); have = 1; }
     else if (is(js, &t[j], "ahead")) { e->ahead = t[j + 1].type == JSMN_PRIMITIVE && js[t[j + 1].start] == 't'; }
     else if (is(js, &t[j], "sameRow")) { e->same_row = t[j + 1].type == JSMN_PRIMITIVE && js[t[j + 1].start] == 't'; }
+    else if (is(js, &t[j], "nearestRow")) { e->near_row = t[j + 1].type == JSMN_PRIMITIVE && js[t[j + 1].start] == 't'; }
     else return bad(err, ecap, "an unknown key in a nearestIn object", g, k);
     j = tskip(t, j + 1);
   }
@@ -108,13 +109,13 @@ static const int DX[4] = { 0, 0, -1, 1 }, DY[4] = { -1, 1, 0, 0 };
 typedef struct { long ox, oy; int dir; } origin_t;
 static long cx2(const focus_target_t *t) { return 2L * t->x + t->w; }
 static long cy2(const focus_target_t *t) { return 2L * t->y + t->h; }
-/* the best candidate by score (least wins, the earlier on a tie); mode 0: 400·across + |along|; 1: along > 12, 5·along + 11·across; 2: along > 8, 5·along + 11·across */
+/* the best candidate by score (least wins, the earlier on a tie); mode 0: 400·across + |along|; 1: along > 12, 5·along + 11·across; 2: along > 8, 5·along + 11·across; 3: along > 12, 100000·along + across (the nearest row, then the nearest in it) */
 static const focus_target_t *best(const focus_target_t *t, int n, origin_t o, const char *group, const char *skip_id, int mode, int same_row) {
   const focus_target_t *pick = NULL; long ps = 0;
   for (int i = 0; i < n; i++) {
     if (group && !ingroup(&t[i], group)) continue; if (skip_id && strcmp(t[i].id, skip_id) == 0) continue;
     long vx = cx2(&t[i]) - o.ox, vy = cy2(&t[i]) - o.oy, along = vx * DX[o.dir] + vy * DY[o.dir], across = labs(vx * DY[o.dir] + vy * DX[o.dir]), s;
-    if (mode == 0) s = 400 * across + labs(along); else { if (along <= (mode == 1 ? 12 : 8) || (same_row && across > 8)) continue; s = 5 * along + 11 * across; }
+    if (mode == 0) s = 400 * across + labs(along); else if (mode == 3) { if (along <= 12) continue; s = 100000L * along + across; } else { if (along <= (mode == 1 ? 12 : 8) || (same_row && across > 8)) continue; s = 5 * along + 11 * across; }
     if (!pick || s < ps) { pick = &t[i]; ps = s; }
   }
   return pick;
@@ -138,7 +139,7 @@ int focus_move(const focus_graph_t *g, const focus_target_t *t, int n, const cha
     for (int k = 0; k < e->n; k++) {
       const entry_t *en = &e->e[k]; const focus_target_t *to = NULL;
       if (en->kind == 3) { put(out, cap, cur); return 0; }   /* none: the ring stays (only ever last in a list) */
-      if (en->kind == 4) to = best(t, n, o, en->text, cur, en->ahead ? 1 : 0, en->same_row);
+      if (en->kind == 4) to = best(t, n, o, en->text, cur, en->near_row ? 3 : en->ahead ? 1 : 0, en->same_row);
       else if (en->kind == 2) { const char *id = res_of(res, nres, en->text); to = id[0] ? by_id(t, n, id) : NULL; if (!to) { char grp[32]; const char *d = strchr(en->text, '.'); size_t l = (size_t)(d - en->text); if (l > 31) l = 31; memcpy(grp, en->text, l); grp[l] = 0; to = first_in(t, n, grp); } }
       else { to = by_id(t, n, en->text); if (!to) to = first_in(t, n, en->text); }
       if (to) { put(out, cap, to->id); return 0; }

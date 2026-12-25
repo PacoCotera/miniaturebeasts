@@ -47,8 +47,8 @@
    "graph": { "fallback": "none",
     "cell": { "left": [{ "nearestIn": "cell", "ahead": true, "sameRow": true }, "none"],
      "right": [{ "nearestIn": "cell", "ahead": true, "sameRow": true }, "none"],
-     "up": [{ "nearestIn": "cell", "ahead": true }, "none"],
-     "down": [{ "nearestIn": "cell", "ahead": true }, "none"] } }
+     "up": [{ "nearestIn": "cell", "ahead": true, "nearestRow": true }, "none"],
+     "down": [{ "nearestIn": "cell", "ahead": true, "nearestRow": true }, "none"] } }
   },
   "keys": {
    "pad": "focus.graph",
