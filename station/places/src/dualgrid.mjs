@@ -105,7 +105,7 @@ export function terrainLayers(level, terrains, layers, tone = null) {
       const pathOnTop = cliff && pathTopAs !== undefined && gs.includes(pathTopAs) && cs.every((c) => c === cliff.value);
       if (pathOnTop && T === cliff.value) continue;
       let mask = 0;
-      [NW, NE, SW, SE].forEach((bit, k) => { if (z(ec[k]) >= zT) mask |= bit; });
+      [NW, NE, SW, SE].forEach((bit, k) => { if (z(ec[k]) >= zT || (d.same && d.same.includes(ec[k]))) mask |= bit; });
       if (mask === 0) continue;
       if (mask === 15) {
         const full = d.kinds.findIndex((k) => k.fullCount > 0);
@@ -114,10 +114,12 @@ export function terrainLayers(level, terrains, layers, tone = null) {
         layerOf(T)[idx] = KIND_STRIDE * kind + FULL_BASE + (vh(i, j) % Math.max(1, d.kinds[kind].fullCount || 1));
         continue;
       }
-      const lowers = ec.filter((c) => z(c) < zT);
+      const lowers = ec.filter((c) => z(c) < zT && !(d.same && d.same.includes(c)));
       for (const c of lowers) if (!d.kinds.some((k) => k.lowers.has(c))) throw new DualGridError('no-edge', `${id}: ${cellName(i, j)}: ${byValue.get(T).id} has no edge over ${byValue.get(c).id}`, { level: id, cell: { i, j }, terrains: [byValue.get(c).id, byValue.get(T).id] });
-      // grass above, one lower under each bottom corner (water one side, sand the other): the kind whose `mix` names that pair, a bank end that turns into the sand edge (#131); else the first kind holding any lower
-      const mixed = mask === (NW | NE) ? d.kinds.findIndex((k) => k.mix && k.mix.sw.has(ec[2]) && k.mix.se.has(ec[3])) : -1;
+      // grass above and the lower corners part water, part dry ground (sand, path, crossing): the kind whose `mix` names the water corners (mask NN, the bits of the water corners), a bank that turns into the ground's edge; else the first kind holding any lower
+      const lowerBits = 15 & ~mask;
+      const waterBits = (k) => [NW, NE, SW, SE].reduce((bits, bit, corner) => (z(ec[corner]) < zT && k.mix.water.has(ec[corner]) ? bits | bit : bits), 0);
+      const mixed = d.kinds.findIndex((k) => k.mix && waterBits(k) === k.mix.mask && k.mix.mask !== lowerBits);
       // bug #148: the grass over the path on a raised top takes the edge in the raised top's tones (kind `flat-top`), so the ring beside the path matches the fill-cliff around it
       const onTop = pathOnTop && T === grass ? d.kinds.findIndex((k) => k.kind === 'flat-top') : -1;
       // bug #148: the cliff rim where every raised corner is a trail's top (the lip of a gap): its raised quadrants are the path, so the trail runs on into the gap

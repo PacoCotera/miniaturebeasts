@@ -129,7 +129,7 @@ A job that needs a number takes it from `free`, writes the colour in the table a
 
 | Source | File | Holds | Row |
 | --- | --- | --- | --- |
-| `tiles/atlas` | `atlas48.bin` | the 344 tile frames, 48 x 48, one byte a pixel, numbers of the palette | origin `game`, `path` the binary, `path_sha256` the binary's hash, `sign` `pending` |
+| `tiles/atlas` | `atlas48.bin` | the 384 tile frames, 48 x 48, one byte a pixel, numbers of the palette | origin `game`, `path` the binary, `path_sha256` the binary's hash, `sign` `pending` |
 | `tiles/sprite-atlas` | `sprite-atlas48.bin` | the 192 sprites' frames, in rows of (skip, n, n numbers) ended by (0, 0) | the same |
 | `tiles/tileset` | `tileset.json` | the metadata below | the same; `sign` `table` |
 | `tiles/told` | `told-table.json` | the pixel desk's 256 numbers for told land (docs/map.md); the file is the signed one, byte for byte | origin `pixel-desk`, `sign` its ledger row |

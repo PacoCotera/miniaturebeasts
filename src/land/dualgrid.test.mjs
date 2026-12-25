@@ -97,3 +97,7 @@ test('pack by depth: the k-th drawn entry of every tile goes to layer k', () => 
   assert.deepEqual(packDepth([], 2, 2), []);
   assert.equal(ALT_CODE < FILL_CODE, true);
 });
+
+test('no kind number times the stride reaches ALT_CODE (a clash drew deep-water blocks on raised paths)', () => {
+  for (const L of rules.lay) if (L && L.kinds) assert.equal(KIND_STRIDE * L.kinds.length + KIND_STRIDE <= ALT_CODE, true);
+});

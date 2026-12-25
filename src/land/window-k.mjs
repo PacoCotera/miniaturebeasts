@@ -67,4 +67,6 @@ export const TIDY_BAND = 2;
 export const RUNON_REACH = 8;
 export const RUNON_CANDS = 6;
 export const EXT_REACH = 10;
+// A path that ends in grass within this many tiles of a crossing's mouth is laid on to it (owner note 238, window-mouths.mjs).
+export const MOUTH_REACH = 3;
 export const TIPS_CAP = 64;

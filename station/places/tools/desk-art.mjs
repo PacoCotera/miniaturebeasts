@@ -152,7 +152,8 @@ export function deskLayers() {
     const fill = rec(c, `fill-${b}.png`, vs.map((v) => `${c.dir}/${v}`).join(' + ') + ` as the strip ${BIOME_STRIP.join(' ')} (layout)`, Buffer.from(encodePng(out)));
     return { fill: { sheets: [fill] }, over: [...lead, { kind: 'flat', lowers, sheets: [place(c, BIOMES[b].over, `over-${b}.png`)] }] };
   };
-  const ON = ['earth', 'sand', 'mud', 'path', 'grass'], ABOVE = ['litter', 'drygrass', 'turf', 'scree'];
+  const MIX_WATER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+  const ON = ['earth', 'sand', 'ford-ground', 'mud', 'path', 'grass'], ABOVE = ['litter', 'drygrass', 'turf', 'scree'];
   const layers = {
     deep: { fill: { sheets: ['fill-deep.png', 'fill-deep@1.png', 'fill-deep@2.png', 'fill-deep@3.png'].map((n) => rec({ commit: 'local' }, n, `${RIPPLE.dir}/fill-water-v0..v3@${n.includes('@') ? n.match(/@(\d)/)[1] : 0}.png (the signed water fill; variant 1 loses its dashes, the rest map to #348f8b / marks #60c4cc); the whole chain is in ${n.replace(/\.png$/, '.steps.json')}`, readFileSync(path.join(SET_DIR, n)))), frameMs: 250 } },
     water: { fill: { sheets: [frameStrip(RIPPLE, 0, 'fill-water.png'), ...[1, 2, 3].map((f) => frameStrip(RIPPLE, f, `fill-water@${f}.png`))], frameMs: 250 }, over: [{ kind: 'step', lowers: ['deep'], sheets: [signedSheet('over-water.png', `${SAND.dir}/layers/water-over.png`)] }] },
@@ -167,16 +168,28 @@ export function deskLayers() {
     mud: { fill: { sheets: [place(SAND, 'layers/fill-mud.png', 'fill-mud.png')] }, over: [{ kind: 'flat', lowers: ['deep', 'water', 'earth', 'sand'], sheets: [place(SAND, 'layers/mud-over.png', 'over-mud.png')] }] },
     path: { fill: { sheets: [fillFrom(MEADOW2, 'layers/path-over.png', 'fill-path.png')] }, over: [{ kind: 'bank', lowers: ['deep', 'water'], sheets: [place(MEADOW2, 'layers/path-over.png', 'over-path.png')] }, { kind: 'flat', lowers: ['sand'], sheets: [place(MEADOW2, 'layers/path-over.png', 'over-path.png')] }] },
     'path-top': { drawAs: 'path' },
-    'ford-ground': { drawAs: 'sand' },   // bug #114: a ford over water takes the sand's own beach edge, not the path's brown bank
+    // owner note 238: a crossing is the path's ground (the fill) with the sand's beach edge in the path's tones and a damp rim
+    // (pixel desk art-jobs/2026-12-25-ford-edge-row-1, signed, no green in it); its own layer, between path and grass
+    // `same`: the path's corners count as its own ground, so its edge row lies toward water only and never across the road
+    'ford-ground': {
+      same: ['path'],
+      fill: { sheets: [fillFrom(MEADOW2, 'layers/path-over.png', 'fill-ford-ground.png')] },
+      over: [
+        {
+          kind: 'beach', lowers: ['deep', 'water'],
+          sheets: [signedSheet('over-ford-edge.png', 'pixel desk art-jobs/2026-12-25-ford-edge-row-1 (sha256 d51692fe31b5)')],
+        },
+      ],
+    },
     bridge: { drawAs: 'path' },
     grass: {
       fill: { sheets: [fillFrom(MEADOW1, 'layers/grass-over.png', 'fill-grass.png')] },
       over: [
         { kind: 'bank', lowers: ['deep', 'water'], sheets: [signedSheet('over-grass-bank.png', `${MEADOW1.dir}/layers/grass-over.png`)] },
-        { kind: 'flat', lowers: ['earth', 'sand', 'mud', 'path'], sheets: [rec({ commit: 'local' }, 'over-grass-flat.png', `${MEADOW2.dir}/layers/grass-flat.png (slots 3, 5 and 7 redrawn by hand, bug #116, signed by the art director, mibi-art ledger 35c04f589; the set folder's own file, never re-read from the desk's older one)`, readFileSync(path.join(SET_DIR, 'over-grass-flat.png')))] },
-        // bug #131: the brown bank's end where water meets sand under grass (one paid paint, bank-end-1 raw bank-end-a.png; the east piece is its flip; the chains are in <name>.steps.json)
-        { kind: 'bank-end-w', late: true, lowers: [], mix: { sw: ['deep', 'water'], se: ['sand'] }, sheets: [signedSheet('over-grass-bank-end-w.png', 'bug131-bank-end-1 bank-end-a.png (Gemini 3 Pro Image)')] },
-        { kind: 'bank-end-e', late: true, lowers: [], mix: { sw: ['sand'], se: ['deep', 'water'] }, sheets: [signedSheet('over-grass-bank-end-e.png', 'bug131-bank-end-1 bank-end-a.png (Gemini 3 Pro Image), flipped')] },
+        { kind: 'flat', lowers: ['earth', 'sand', 'ford-ground', 'mud', 'path'], sheets: [rec({ commit: 'local' }, 'over-grass-flat.png', `${MEADOW2.dir}/layers/grass-flat.png (slots 3, 5 and 7 redrawn by hand, bug #116, signed by the art director, mibi-art ledger 35c04f589; the set folder's own file, never re-read from the desk's older one)`, readFileSync(path.join(SET_DIR, 'over-grass-flat.png')))] },
+        // the brown bank where grass meets water and dry ground (sand, path, crossing) in one tile: one sheet for each set of water corners
+        // (mask NN of the corners that are water; the grass corners are the piece), the pixel desk's art-jobs/2026-12-24-ford-mouth-pieces-1
+        ...MIX_WATER.map((mask) => ({ kind: `bank-mix-w${String(mask).padStart(2, '0')}`, late: true, lowers: [], mix: { water: ['deep', 'water'], mask }, sheets: [signedSheet(`over-grass-bank-mix-w${String(mask).padStart(2, '0')}.png`, 'pixel desk art-jobs/2026-12-24-ford-mouth-pieces-1')] })),
         // bug #148: the same edge with its grass in the raised top's tones (a palette map of over-grass-flat, over-grass-flat-top.steps.json); drawn over the path on a raised top, in place of the fill-grass edge
         { kind: 'flat-top', late: true, lowers: [], sheets: [signedSheet('over-grass-flat-top.png', 'over-grass-flat.png, palette map to the fill-cliff tones')] },
       ],
@@ -185,11 +198,11 @@ export function deskLayers() {
     // draw order: dry grass, turf, then litter (the litter's frayed edge lies over them), then scree
     drygrass: biome('drygrass', ['grass']),
     turf: biome('turf', ['grass', 'drygrass']),
-    litter: biome('litter', ['sand', 'grass', 'drygrass', 'turf']),
+    litter: biome('litter', ['sand', 'ford-ground', 'grass', 'drygrass', 'turf']),
     // the heart stamp's ground patches (e23ca6933) and their raised-top kinds: drawn as the grass
     'bed-ground': { drawAs: 'grass' }, 'split-stone-ground': { drawAs: 'grass' }, 'bed-ground-top': { drawAs: 'grass' }, 'split-stone-ground-top': { drawAs: 'grass' },
     // scree: the grass edge (PR 406, bug #29) is the set folder's own signed sheet (chain in over-scree-grass.steps.json), drawn before the flat row
-    scree: biome('scree', ['water', 'sand', 'litter', 'drygrass', 'turf'], [{ kind: 'grass-edge', lowers: ['grass'], sheets: [signedSheet('over-scree-grass.png', `${biomeDir('scree').dir} (scree grass edge, PR 406)`)] }]),
+    scree: biome('scree', ['water', 'sand', 'ford-ground', 'litter', 'drygrass', 'turf'], [{ kind: 'grass-edge', lowers: ['grass'], sheets: [signedSheet('over-scree-grass.png', `${biomeDir('scree').dir} (scree grass edge, PR 406)`)] }]),
     // scrub (mibi-art 34a8dc49c): the olive flat ground over the grass beneath it (its paint has gaps; the grass fill shows through), three variants of the sheet and the slot-15 strip
     scrub: {
       ground: 'grass',
@@ -206,7 +219,7 @@ export function deskLayers() {
     cliff: {
       fill: { sheets: [rec({ commit: 'local' }, 'fill-cliff.png', `${RAISED.dir}/fill-grass-raised-day.png, one colour map to #8cba68 (P5 of the cliff method; the chain is in fill-cliff.steps.json)`, readFileSync(path.join(SET_DIR, 'fill-cliff.png')))] },   // the raised top: one clear step lighter than the low grass
       // P1: the rim sheet, the cliff layer's 14-slot over sheet (the raised quadrants filled with the top's colour, the outline and crest on their edge), drawn by the dual grid over every lower it lists
-      over: [{ kind: 'bank', lowers: ['earth', 'sand', 'path', 'grass', 'litter', 'drygrass', 'turf', 'scree'], sheets: [rec({ commit: 'local' }, 'over-cliff.png', `${CLIFF_FROM} (cut and recoloured; the whole chain is in over-cliff.steps.json)`, readFileSync(path.join(SET_DIR, 'over-cliff.png')))] },
+      over: [{ kind: 'bank', lowers: ['earth', 'sand', 'ford-ground', 'path', 'grass', 'litter', 'drygrass', 'turf', 'scree'], sheets: [rec({ commit: 'local' }, 'over-cliff.png', `${CLIFF_FROM} (cut and recoloured; the whole chain is in over-cliff.steps.json)`, readFileSync(path.join(SET_DIR, 'over-cliff.png')))] },
         // bug #148: the same rim with the raised quadrants as path (a palette map of over-cliff, over-cliff-path-top.steps.json); drawn where the raised corners are a trail's top, so the trail runs on from the top into the gap
         { kind: 'path-top', late: true, lowers: [], sheets: [rec({ commit: 'local' }, 'over-cliff-path-top.png', 'over-cliff.png, palette map of the raised fill and rim to the path tones (the signed sheet; the whole chain is in over-cliff-path-top.steps.json)', readFileSync(path.join(SET_DIR, 'over-cliff-path-top.png')))] },
         // bug #148 (lip): the rim of a gap's lip beside the trail's top: one raised corner is the trail's top, the other the grass top. Slot 12 of the path-top sheet with the signed ragged edge of over-grass-flat-top laid over its top half (compose-lip.py); -w has the grass on the west, -e on the east

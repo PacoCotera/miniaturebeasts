@@ -6,7 +6,7 @@
 // The layer rules arrive as the record tools/land/rules-read.mjs builds (fixed tables by terrain value; no Map, no Set); a fault of the
 // reference's (its DualGridError) is a count and a code in the result.
 // rules.thas[v] / rules.tz[v]: the terrain value v is defined / its z. rules.lay[v]: { has, z, fillCount, fillRow, ground (-1), drawAs
-// (-1), kinds: [{ tag, lowers: [], hasMix, mixSw: [], mixSe: [],
+// (-1), same: [], kinds: [{ tag, lowers: [], hasMix, mixWater: [], mixMask,
 // fullCount, over, variants: [] }] }. rules.grass, rules.cliff, rules.pathTopAs (the path-top ground as drawn): a value, or -1.
 // rules.tone: { on, of, also: [], row, rowRaised }. rules.zorder: the defined values, lowest z first.
 export const EMPTY = 0xFFFF;
@@ -15,7 +15,7 @@ export const NW = 8, NE = 4, SW = 2, SE = 1;
 export const FILL_CODE = 0x2000;
 export const KIND_STRIDE = 64;
 // a tile code from ALT_CODE up to FILL_CODE is ALT_CODE + 16 * (index of a row of the baked tile set) + the tile in it
-export const ALT_CODE = 1024;
+export const ALT_CODE = 2048;
 export const VALUES = 256;   // terrain values are bytes
 export const ERR_NONE = 0, ERR_TERRAIN_VALUE = 1, ERR_NO_EDGE = 2, ERR_NO_LAYER = 3, ERR_TONE_GROUND = 4;
 // the kinds the dual grid picks by name (the words stay in the rules' source)
@@ -152,10 +152,16 @@ function dg_present(S) {
   }
 }
 
-function dg_mask(S, ec, zT) {
+// 1 when the terrain value lies below a layer at height zT and is not one the layer takes as its own (its `same`).
+function dg_is_lower(tz, same, value, zT) {
+  return tz[value] < zT && !list_has(same, value);
+}
+
+// The corners that hold the layer's terrain or a higher one, or a terrain the layer takes as its own.
+function dg_mask(S, same, ec, zT) {
   let mask = 0;
   const bits = [NW, NE, SW, SE];
-  for (let k = 0; k < 4; k++) if (S.R.tz[ec[k]] >= zT) mask |= bits[k];
+  for (let k = 0; k < 4; k++) if (!dg_is_lower(S.R.tz, same, ec[k], zT)) mask |= bits[k];
   return mask;
 }
 
@@ -164,10 +170,15 @@ function dg_kind_tag(d, tag) {
   return -1;
 }
 
-function dg_kind_mixed(d, ec) {
+// The kind whose mix names the water corners among the lower ones: the tile's lower corners are part water, part dry ground.
+function dg_kind_mixed(tz, d, ec, mask, zT) {
+  const bits = [NW, NE, SW, SE];
   for (let k = 0; k < d.kinds.length; k++) {
     const kd = d.kinds[k];
-    if (kd.hasMix && list_has(kd.mixSw, ec[2]) && list_has(kd.mixSe, ec[3])) return k;
+    if (!kd.hasMix || kd.mixMask === (15 & ~mask)) continue;
+    let water = 0;
+    for (let corner = 0; corner < 4; corner++) if (tz[ec[corner]] < zT && list_has(kd.mixWater, ec[corner])) water |= bits[corner];
+    if (water === kd.mixMask) return k;
   }
   return -1;
 }
@@ -176,7 +187,7 @@ function dg_kind_mixed(d, ec) {
 function dg_kind_lowers(S, d, ec, zT, fault) {
   let first = -1;
   for (let q = 0; q < 4; q++) {
-    if (S.R.tz[ec[q]] >= zT) continue;
+    if (!dg_is_lower(S.R.tz, d.same, ec[q], zT)) continue;
     let k = 0;
     while (k < d.kinds.length && !list_has(d.kinds[k].lowers, ec[q])) k++;
     if (k === d.kinds.length && fault) { dg_fail(S, ERR_NO_EDGE); return -1; }
@@ -217,13 +228,13 @@ function dg_lip_kind(S, T, d, mask) {
   return dg_kind_tag(d, gs[1] === R.pathTopAs ? TAG_LIP_W : TAG_LIP_E);
 }
 
-// The kind of a tile's over sheet: the lip, the rim, the edge of grass on a raised path, the mix of two lowers, else the
-// first kind that holds any lower.
+// The kind of a tile's over sheet: the lip, the rim, the edge of grass on a raised path, the mix of water and dry ground
+// among the lowers, else the first kind that holds any lower.
 function dg_pick_kind(S, T, d, mask, ec) {
   let k = dg_lip_kind(S, T, d, mask);
   if (k < 0) k = dg_rim_kind(S, T, d);
   if (k < 0 && S.pathOnTop && T === S.R.grass) k = dg_kind_tag(d, TAG_FLAT_TOP);
-  if (k < 0 && mask === (NW | NE)) k = dg_kind_mixed(d, ec);
+  if (k < 0) k = dg_kind_mixed(S.R.tz, d, ec, mask, S.R.tz[T]);
   return k >= 0 ? k : dg_kind_lowers(S, d, ec, S.R.tz[T], false);
 }
 
@@ -231,7 +242,7 @@ function dg_pick_kind(S, T, d, mask, ec) {
 function dg_over(S, T, i, j) {
   const R = S.R, d = R.lay[T], ec = R.cliff >= 0 && T === R.cliff ? S.cs : S.gs;
   if (S.pathOnTop && T === R.cliff) return EMPTY;
-  const mask = dg_mask(S, ec, R.tz[T]);
+  const mask = dg_mask(S, d.same, ec, R.tz[T]);
   if (mask === 0) return EMPTY;
   if (mask === 15) return dg_full_code(S, d, i, j);
   dg_kind_lowers(S, d, ec, R.tz[T], true);

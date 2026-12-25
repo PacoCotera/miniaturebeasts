@@ -16,6 +16,7 @@ import { num_sort } from './num.mjs';
 import { decor_props_in, decor_decals_in, decor_reeds_in, decor_reed_clumps_in } from './decor.mjs';
 import { props_list, decals_list, banks_list, clumps_list, footprint } from './decor-out.mjs';
 import { FAM_REEDS } from './decor-k.mjs';
+import { TV_FORD } from './terrain-k.mjs';
 import { CK_WORDS } from './content-k.mjs';
 import { PROP_CAP } from './hold-k.mjs';
 import { IR_PROP_CAP, IR_DECAL_CAP, IR_REED_CAP, IR_CLUMP_CAP, PX, FOOT_X, FOOT_Y, REED_PX, REED_PER_TILE, REED_BANK_SIZE,
@@ -163,6 +164,16 @@ function laid_at(rect, x, y) {
 }
 
 // 1 when the prop i stands by its foot or any footprint tile on a tile laid.
+// 1 when the world tile (x, y) is a tile of a crossing: a ford a road crosses, or a tile the path was laid on to its mouth.
+// No tuft grows there.
+function crossing_at(rect, wx, wy) {
+  const lx = wx - rect.x0;
+  const ly = wy - rect.y0;
+  if (lx < 0 || ly < 0 || lx >= rect.w || ly >= rect.h) return false;
+  const tile = ly * rect.w + lx;
+  return rect.mouth[tile] === 1 || (rect.terrain[tile] === TV_FORD && rect.dry[tile] === 0);
+}
+
 function prop_gone(rect, fp, list, i) {
   if (laid_at(rect, list.x[i], list.y[i])) return true;
   footprint(list.kind[i], list.fam[i], list.x[i], list.y[i], fp);
@@ -181,7 +192,8 @@ function laid_drop(decor, rect, list, kind) {
   let kept = 0;
   for (let i = 0; i < list.n; i++) {
     const gone = kind === 0 ? prop_gone(rect, decor.fp, list, i)
-      : kind === 1 ? laid_at(rect, list.x[i], list.y[i]) : laid_at(rect, list.tx[i], list.ty[i]);
+      : kind === 1 ? (rect.has_laid === 1 && laid_at(rect, list.x[i], list.y[i])) || crossing_at(rect, list.x[i], list.y[i])
+        : laid_at(rect, list.tx[i], list.ty[i]);
     if (gone) continue;
     if (kept !== i) list_move(list, keys, i, kept);
     kept++;
@@ -199,7 +211,7 @@ export function ir_decor_place(decor, lists, rect) {
   lists.dpre.n = 0;
   lists.dpre.lost = 0;
   decor_decals_in(decor, x0, y0, x0 + width - 1, y0 + height - 1, lists.wdecals);
-  if (rect.has_laid === 1) laid_drop(decor, rect, lists.wdecals, 1);
+  laid_drop(decor, rect, lists.wdecals, 1);
   decals_place(lists, x0, y0);
   decor_reeds_in(decor, x0, y0, x0 + width, y0 + height, lists.wbanks);
   reeds_place(decor, lists, x0, y0);
