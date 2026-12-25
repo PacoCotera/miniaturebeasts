@@ -11,7 +11,8 @@ import { WORD_CLOSE } from '../data/end-words.mjs';
 import {
   GRID_X, GRID_Y, GRID_DOT, GRID_PITCH, DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, DOT_MAX, PLATE_X, PLATE_STEP, PLATE_Y, PLATE_W,
   PLATE_H, SLOT_X, SLOT_STEP, SLOT_Y, ENERGY_X, ENERGY_Y, ENERGY_N_X, ENERGY_N_Y,
-  TILE_X0, TILE_Y0, TILE_PITCH, TILE_COLS, TILE_ROWS, TILE_SIZE, PRICE_TIER2_ENERGY, PRICE_TIER2_DATA, GUIDE_SHOWN, GUIDE_STEP,
+  TILE_X0, TILE_Y0, TILE_PITCH, TILE_COLS, TILE_ROWS, TILE_SIZE, MARK_N, MARK_TILES, PRICE_TIER2_ENERGY, PRICE_TIER2_DATA, GUIDE_SHOWN,
+  GUIDE_STEP,
   GUIDE_PIC_DX, GUIDE_PIC_DY,
   PROBE_BAR_RIGHT, GROUND_TILE, PRICE_X, PRICE_Y, PRICE_W, PRICE_H,
 } from '../data/probe.mjs';
@@ -37,17 +38,14 @@ const COL_MINT = 0xadf6e0;       // an explored cell of the reach grid
 const PLATE_MAX = 4;
 const GUIDE_Y = 420;
 const HEAD_H = 22;   // a heading's line in the list
-// The list's lines, top to bottom: rows of tiles (the map's marks, then the signs met), the second heading and the signs' empty word.
+// The list's lines, top to bottom: the marks' rows, the signs' heading, then the signs' rows or their empty word.
 const LINE_ROW = 0;
 const LINE_HEAD = 1;
 const LINE_NONE = 2;
-const LINE_MAX = 16;
+const MARK_ROWS = Math.ceil(MARK_N / TILE_COLS);
 
-const state = { open: 0, focus: 0, top: 0 };   // top: the line of the list at the top of the band
-const line_kind = new Uint8Array(LINE_MAX);
-const line_from = new Uint8Array(LINE_MAX);   // a row's first tile in the list
-const line_n = new Uint8Array(LINE_MAX);      // a row's tiles
-const line_y = new Int16Array(LINE_MAX);      // where each line stands while shown
+// top: the line of the list at the top of the band; at_y: where the focus' line stands
+const state = { open: 0, focus: 0, top: 0, at_y: 0 };
 const ui = {
   root: 0, title: 0, tier: 0, shield: 0, reach: 0, hold: 0, count: 0, ring: 0, energy_n: 0, energy: 0, price: 0, price_box: 0, signs: 0,
   signs_head: 0, signs_none: 0, sign_name: 0, guide: 0, guide_none: 0, line: 0, row: null, art: null,
@@ -191,11 +189,11 @@ function probe_focus_move(focus, marks, count, dx, dy) {
 // The pad on the Probe: it moves the brackets over the list in reading order; a way with no tile leaves them where they are.
 // pr: the record of rules/probe.mjs.
 export function probe_key(pr, action) {
-  if (state.focus >= pr.sign_n) state.focus = pr.sign_n > 0 ? pr.sign_n - 1 : 0;
+  if (state.focus >= MARK_N + pr.sign_n) state.focus = MARK_N + pr.sign_n - 1;
   const dx = action === ACT_LEFT ? -1 : action === ACT_RIGHT ? 1 : 0;
   const dy = action === ACT_UP ? -1 : action === ACT_DOWN ? 1 : 0;
   if (dx === 0 && dy === 0) return;
-  const to = probe_focus_move(state.focus, pr.mark_n, pr.sign_n, dx, dy);
+  const to = probe_focus_move(state.focus, MARK_N, MARK_N + pr.sign_n, dx, dy);
   if (to >= 0) state.focus = to;
 }
 
@@ -272,25 +270,27 @@ function hold_show(pr) {
   put(ui.energy_n, '' + pr.energy, ENERGY_N_X, ENERGY_N_Y);
 }
 
-// The list's lines: the marks' rows, then (when the marks stand first) the signs' heading, then the signs' rows or their empty word.
-// Returns how many.
-function rows_make(from, to, count) {
-  let made = count;
-  for (let first = from; first < to; first += TILE_COLS) {
-    line_kind[made] = LINE_ROW;
-    line_from[made] = first;
-    line_n[made] = Math.min(TILE_COLS, to - first);
-    made += 1;
-  }
-  return made;
+// The list's lines: the marks' rows, the signs' heading, then the signs' rows or their empty word.
+function lines_count(pr) {
+  return MARK_ROWS + 1 + (pr.sign_n === 0 ? 1 : Math.ceil(pr.sign_n / TILE_COLS));
 }
 
-function lines_make(pr) {
-  let count = rows_make(0, pr.mark_n, 0);
-  if (pr.mark_n > 0) { line_kind[count] = LINE_HEAD; count += 1; }
-  if (pr.sign_n > pr.mark_n) return rows_make(pr.mark_n, pr.sign_n, count);
-  line_kind[count] = LINE_NONE;
-  return count + 1;
+function line_kind(pr, line) {
+  if (line === MARK_ROWS) return LINE_HEAD;
+  return line > MARK_ROWS && pr.sign_n === 0 ? LINE_NONE : LINE_ROW;
+}
+
+// A row's first tile in the list, and how many tiles it holds.
+function line_from(line) {
+  return line < MARK_ROWS ? line * TILE_COLS : MARK_N + (line - MARK_ROWS - 1) * TILE_COLS;
+}
+
+function line_n(pr, line) {
+  return Math.min(TILE_COLS, (line < MARK_ROWS ? MARK_N : MARK_N + pr.sign_n) - line_from(line));
+}
+
+function tile_at(pr, at) {
+  return at < MARK_N ? MARK_TILES[at] : pr.sign[at - MARK_N];
 }
 
 function line_h(kind) {
@@ -301,46 +301,41 @@ function line_depth(kind) {
   return kind === LINE_ROW ? TILE_SIZE : HEAD_H;
 }
 
-function line_holds(line, tile) {
-  return line_kind[line] === LINE_ROW && tile >= line_from[line] && tile < line_from[line] + line_n[line];
-}
-
 // How far down the band the line `at` ends when the list starts at line `top`.
-function line_end(top, at) {
+function line_end(pr, top, at) {
   let end = TILE_Y0;
-  for (let line = top; line < at; line++) end += line_h(line_kind[line]);
-  return end + line_depth(line_kind[at]);
-}
-
-function head_over(line) {
-  return line > 0 && line_kind[line - 1] === LINE_HEAD;
+  for (let line = top; line < at; line++) end += line_h(line_kind(pr, line));
+  return end + line_depth(line_kind(pr, at));
 }
 
 // The line the brackets are on, and the list's first line moved so that it stands wholly in the band (a heading just over it comes too).
-function list_scroll(count) {
-  let at = 0;
-  while (at < count && !line_holds(at, state.focus)) at += 1;
-  at = at < count ? at : 0;
-  if (state.top > at || state.top >= count) state.top = at;
-  if (head_over(at) && state.top === at) state.top = at - 1;
-  while (state.top < at && line_end(state.top, at) > GUIDE_Y) state.top += 1;
+function list_scroll(pr) {
+  const at = line_of(state.focus);
+  if (state.top > at) state.top = at;
+  if (at === state.top && line_kind(pr, at - 1) === LINE_HEAD) state.top = at - 1;
+  while (state.top < at && line_end(pr, state.top, at) > GUIDE_Y) state.top += 1;
   return at;
 }
 
+// The row of the list that holds tile `tile` of it.
+function line_of(tile) {
+  return tile < MARK_N ? (tile / TILE_COLS) | 0 : MARK_ROWS + 1 + (((tile - MARK_N) / TILE_COLS) | 0);
+}
+
 // Puts the lines from the first one that fit in the band; the tiles' own pictures and places.
-function list_place(pr, count) {
+function list_place(pr, at) {
   let slot = 0;
   let top = TILE_Y0;
   put(ui.signs_head, '', 0, SCREEN_H);
   put(ui.signs_none, '', 0, SCREEN_H);
-  for (let line = state.top; line < count; line++) {
-    const kind = line_kind[line];
+  for (let line = state.top; line < lines_count(pr); line++) {
+    const kind = line_kind(pr, line);
     if (top + line_depth(kind) > GUIDE_Y) break;
-    line_y[line] = top;
+    if (line === at) state.at_y = top;
     if (kind === LINE_HEAD) put(ui.signs_head, WORD_SIGNS, 24, top);
     if (kind === LINE_NONE) put(ui.signs_none, WORD_SIGNS_NONE, 24, top);
-    for (let col = 0; kind === LINE_ROW && col < line_n[line]; col++, slot++) {
-      lv.image_set_src(ui.tile[slot], ui.art.tile[pr.sign[line_from[line] + col]].dsc);
+    for (let col = 0; kind === LINE_ROW && col < line_n(pr, line); col++, slot++) {
+      lv.image_set_src(ui.tile[slot], ui.art.tile[tile_at(pr, line_from(line) + col)].dsc);
       lv.obj_set_pos(ui.tile[slot], TILE_X0 + TILE_PITCH * col, top);
     }
     top += line_h(kind);
@@ -349,30 +344,23 @@ function list_place(pr, count) {
 }
 
 // The fixed heading names the part the band's first line belongs to; the signs' own heading stands in the list when it is first.
-function list_heading(pr) {
-  const kind = line_kind[state.top];
-  const signs = kind !== LINE_ROW || line_from[state.top] >= pr.mark_n;
-  put(ui.signs, kind === LINE_HEAD ? '' : signs ? WORD_SIGNS : WORD_MARKS, 24, 208);
+function list_heading() {
+  put(ui.signs, state.top === MARK_ROWS ? '' : state.top < MARK_ROWS ? WORD_MARKS : WORD_SIGNS, 24, 208);
 }
 
 // The list: the map's marks under their heading, the signs met under theirs, nine to a row, as many lines as the band holds (the rest
 // scroll in when the brackets reach them), the brackets on the one in focus and its name at the right of the first heading.
-// Returns the tile in focus, -1 for none.
+// Returns the tile in focus.
 function signs_show(pr) {
-  const count = lines_make(pr);
-  const at = list_scroll(count);
-  list_place(pr, count);
-  list_heading(pr);
-  if (pr.sign_n === 0) {
-    brackets_put(ui.brackets, 0, SCREEN_H, TILE_SIZE + 6, TILE_SIZE + 6);
-    put(ui.sign_name, '', 0, SCREEN_H);
-    return -1;
-  }
+  const at = list_scroll(pr);
+  list_place(pr, at);
+  list_heading();
   brackets_put(
-    ui.brackets, TILE_X0 + TILE_PITCH * (state.focus - line_from[at]) - 3, line_y[at] - 3, TILE_SIZE + 6, TILE_SIZE + 6
+    ui.brackets, TILE_X0 + TILE_PITCH * (state.focus - line_from(at)) - 3, state.at_y - 3, TILE_SIZE + 6, TILE_SIZE + 6
   );
-  put_right(ui.sign_name, TILE_NAME[pr.sign[state.focus]], 432, 208);
-  return pr.sign[state.focus];
+  const tile = tile_at(pr, state.focus);
+  put_right(ui.sign_name, TILE_NAME[tile], 432, 208);
+  return tile;
 }
 
 function guide_show(pr) {

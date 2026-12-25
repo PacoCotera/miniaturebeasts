@@ -1,8 +1,8 @@
 // The codes of the once-flags: one number for each key the reference can put in its `found` list (commit f901589).
 // Written by parity/bake-once.mjs; never edited by hand. These numbers are in saves and never change:
 // a new flag is appended, a code is never reused. 0 is none.
-// A tile's `met:` code is ONCE_MET plus the tile's number for the reference's tiles, ONCE_MET_OWN plus the number after them for the rest
-// (data/once-met.mjs does it; data/probe-tiles.mjs has the tiles). The codes between are the partner's lines (data/partner.mjs), with no tile.
+// A tile's `met:` code is ONCE_MET plus the tile's number for the reference's tiles, ONCE_MET_OWN plus the number
+// after them for the rest (data/once-met.mjs does it). The codes between are the partner's lines (data/partner.mjs), no tile.
 export const ONCE_N = 105;
 export const ONCE_FRUIT = 9;            // the fruit sign, key fruithelp
 export const ONCE_TEACH_EATS = 50;      // key teach:eats: the teaching line for a Loika eating from his hand

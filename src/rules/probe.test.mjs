@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { probe_new, probe_fill } from './probe.mjs';
-import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, MARK_TILES } from '../data/probe.mjs';
+import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, MARK_TILES, MARK_N } from '../data/probe.mjs';
 import { TILE_FLAG, TILE_STORM, TILE_FRUIT, TILE_TUFT, TILE_DEW, TILE_BOLT, TILE_LANDMARK, TILE_DOTS } from '../data/probe-tiles.mjs';
 import { ONCE_FRUIT, ONCE_TEACH_EATS } from '../data/once.mjs';
 import { once_met } from '../data/once-met.mjs';
@@ -32,7 +32,7 @@ test('between expeditions the whole square is hollow and the Station\'s tier is 
   assert.equal(out.total, 25);
   assert.equal(out.filled, 0);
   assert.ok(out.dot.subarray(0, 25).every((d) => d === DOT_SHOWN));
-  assert.equal(out.sign_n, out.mark_n, 'no sign met, only the marks');
+  assert.equal(out.sign_n, 0);
 });
 
 test('on the map the cell he stands on is framed and a cell he walked a place in is filled', () => {
@@ -56,13 +56,7 @@ test('on the map the cell he stands on is framed and a cell he walked a place in
 function signs_of(g) {
   const out = probe_new();
   probe_fill(out, g, realm_made());
-  return Array.from(out.sign.subarray(out.mark_n, out.sign_n));
-}
-
-function marks_of(g) {
-  const out = probe_new();
-  probe_fill(out, g, realm_made());
-  return Array.from(out.sign.subarray(0, out.mark_n));
+  return Array.from(out.sign.subarray(0, out.sign_n));
 }
 
 test('with nothing spent no sign is met, whether or not a start is set', () => {
@@ -71,17 +65,16 @@ test('with nothing spent no sign is met, whether or not a start is set', () => {
   assert.deepEqual(signs_of(g), []);
 });
 
-test('every mark of the map has its tile in the list from the start of a game, with no once flag spent', () => {
-  const g = game_new();
-  assert.deepEqual(marks_of(g), MARK_TILES);
-  for (const tile of [TILE_BOLT, TILE_LANDMARK, TILE_DOTS, TILE_FLAG, TILE_STORM]) assert.ok(marks_of(g).includes(tile), 'tile ' + tile);
+test('every mark of the map has its tile in the list, which holds no once flag: a game with none spent still lists them all', () => {
+  assert.equal(MARK_TILES.length, MARK_N);
+  for (const tile of [TILE_BOLT, TILE_LANDMARK, TILE_DOTS, TILE_FLAG, TILE_STORM]) assert.ok(MARK_TILES.includes(tile), 'tile ' + tile);
+  assert.equal(new Set(MARK_TILES).size, MARK_N);
 });
 
-test('a mark whose first-time line was said is listed once, with the marks, and the marks do not change', () => {
+test('a mark whose first-time line was said is no sign met: its tile stands with the marks only', () => {
   const g = game_new();
   once_spend(g.once, once_met(TILE_FLAG));
   once_spend(g.once, once_met(TILE_STORM));
-  assert.deepEqual(marks_of(g), MARK_TILES);
   assert.deepEqual(signs_of(g), []);
 });
 

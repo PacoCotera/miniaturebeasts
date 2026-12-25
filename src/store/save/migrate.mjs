@@ -15,8 +15,7 @@ import { migrate_47_to_48 } from './migrate-48.mjs';
 import { migrate_49_to_50, lift_one_land } from './migrate-50.mjs';
 import { migrate_53_to_54, DAY_OLD_TO_NEW } from './migrate-54.mjs';
 import { MAP_CELLS, FOUND_MAX, SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE } from '../../data/save-limits.mjs';
-import { ONCE_KEY, ONCE_FRUIT } from '../../data/once.mjs';
-import { once_met } from '../../data/once-met.mjs';
+import { ONCE_KEY, ONCE_FRUIT, ONCE_MET } from '../../data/once.mjs';
 import { TILE_FRUIT } from '../../data/probe-tiles.mjs';
 import { day_part, gone_key } from '../../state/night.mjs';
 import { SLOT_N, CR_MAX } from '../../data/creatures.mjs';
@@ -189,7 +188,7 @@ function migrate_15_to_16(rec, old) {
     if (code > 0 && !rec.found.subarray(0, rec.found_count).includes(code)) { rec.found[rec.found_count] = code; rec.found_count += 1; }
   };
   for (const key of old.found || []) spend(ONCE_KEY.indexOf(key));
-  if (old.play_told_fruit === 1) { spend(ONCE_FRUIT); spend(once_met(TILE_FRUIT)); }
+  if (old.play_told_fruit === 1) { spend(ONCE_FRUIT); spend(ONCE_MET + TILE_FRUIT); }
   for (const cell of old.entered || []) rec.pl_exp_in[cell] = 1;
   if (old.exp_no !== undefined) rec.exp_own_n = old.exp_no;
   rec.format = 16;

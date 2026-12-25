@@ -77,7 +77,6 @@ export const TILE_Y0 = 230;
 export const TILE_PITCH = 46;
 export const TILE_COLS = 9;
 export const TILE_ROWS = 4;
-export const TILE_SHOWN = TILE_COUNT;   // the most the list holds: every tile of data/probe-tiles.mjs
 export const TILE_SIZE = 40;
 // The map's marks: the tiles that explain a mark of the map, the reach view or look around. They are a legend, so they stand first in the
 // list from the start of every game, in every save, whether or not their first-time line was said. The other tiles are the signs met.
@@ -85,6 +84,8 @@ export const MARK_TILES = [
   TILE_DOTS, TILE_SKULL, TILE_BEAT, TILE_BOLT, TILE_PIN, TILE_FLAG, TILE_LANDMARK, TILE_LANDMARKQ, TILE_POD, TILE_SEEN, TILE_KEEPS,
   TILE_BED, TILE_TRACKS, TILE_WAY, TILE_TARGET, TILE_REACH, TILE_CURSOR, TILE_STORM, TILE_FOGBANK,
 ];
+export const MARK_N = MARK_TILES.length;
+export const TILE_SHOWN = TILE_COUNT - MARK_N;   // the most signs met: every tile of data/probe-tiles.mjs that is not a mark
 
 // What the Probe's own price for the next tier costs, the reference's PRICE (tuning.mjs).
 export const PRICE_X = 18;   // the band the price stands on: a panel of the view's night, 414 x 26

@@ -7,7 +7,6 @@ import { MAP_W } from '../data/expedition.mjs';
 import { TIER_SHIELD, TIER_MAX } from '../data/dock.mjs';
 import { HOLD_PODS, MAT_E, POD_MAX } from '../data/hold.mjs';
 import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, DOT_MAX, GRID_MAX, GUIDE_SHOWN, TILE_SHOWN, MARK_TILES } from '../data/probe.mjs';
-import { TILE_COUNT } from '../data/probe-tiles.mjs';
 import { ONCE_TILE } from '../data/once.mjs';
 import { once_at } from '../state/once.mjs';
 import { dock_on_exp } from './dock.mjs';
@@ -19,7 +18,7 @@ export function probe_new() {
   return {
     ex: 0, tier: 1, shield_max: 0, shield: 0, hold: 0, pod_n: 0, pod_shell: new Uint8Array(POD_MAX), energy: 0,
     side: 0, ring: 0, x0: 0, y0: 0, dot: new Uint8Array(DOT_MAX), total: 0, filled: 0,
-    mark_n: 0, sign_n: 0, sign: new Uint8Array(TILE_COUNT),
+    sign_n: 0, sign: new Uint8Array(TILE_SHOWN),
     known_n: 0, known: new Uint8Array(GUIDE_SHOWN),
     tier_two: 0,
   };
@@ -114,17 +113,15 @@ function dot_put(out, game, cell, shown) {
   out.total += 1;
 }
 
-// The list: the map's marks first, always (MARK_TILES: a legend, said or not), then the tiles he has met, in the order he met them
-// (metTiles :1085): each once-flag spent that opens a tile, its tile the first time. A mark's tile is listed with the marks only.
-// The rewrite spends the flag's at set-out and the fruit's with the fruit sign; the others come with the rules that show them.
-// (A tile is listed where its first flag was spent.)
+// The signs he has met, in the order he met them (metTiles :1085): each once-flag spent that opens a tile, its tile the first time.
+// The map's marks are no signs met: their tiles stand first in the list whatever he has met (MARK_TILES: a legend, said or not), so a
+// mark's tile is left out here. The rewrite spends the flag's at set-out and the fruit's with the fruit sign; the others come with the
+// rules that show them. (A tile is listed where its first flag was spent.)
 function signs_fill(out, game) {
-  out.mark_n = MARK_TILES.length;
-  for (let i = 0; i < out.mark_n; i++) out.sign[i] = MARK_TILES[i];
-  out.sign_n = out.mark_n;
+  out.sign_n = 0;
   for (let i = 0; i < game.once.count && out.sign_n < TILE_SHOWN; i++) {
     const tile = ONCE_TILE[once_at(game.once, i)];
-    if (!(tile >= 0) || sign_listed(out, tile) === 1) continue;
+    if (!(tile >= 0) || MARK_TILES.includes(tile) || sign_listed(out, tile) === 1) continue;
     out.sign[out.sign_n] = tile;
     out.sign_n += 1;
   }
