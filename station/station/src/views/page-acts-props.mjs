@@ -8,7 +8,6 @@ import { slot as slotOf } from "./requests.mjs";
 import HABITAT from "../../../ui/specs/station/habitat.json" with { type: "json" };
 import SITTING from "../../../ui/specs/station/sitting.json" with { type: "json" };
 
-const HINT = (Sg) => "\u25c0\u25b6 " + Sg.pageHintChapters;
 // The care moment on her page: her care pose where her picture stands, the ring over her head, the care words where the chapters stand.
 export function careProps(m, mibi, kind, Cr, req) {
   const words = C.wordsOf(mibi), step = C.stepOf(m.care.fill), kept = m.care.done ? C.pageSample(mibi) : null, size = Cr.figure.rect.slice(2), figure = figureOf(m.st, mibi, size, m.settings, "habitat", kind.pose);
@@ -21,7 +20,7 @@ export const heartOf = (req) => slotOf(req, "the Greet heart (events.moment.hear
 function portraitLine(m, mibi, Sg, named) {
   const Sh = HABITAT.strings;
   const mods = modulesOf(m, mibi, Sh, SITTING), held = mods.rows.portrait;
-  const line = held ? { ok: Sg.footPortray, dim: true, subject: held.subject } : mods.open ? { ok: Sh.seePortrait, subject: fill(Sh.portraitCameLine, named) } : mods.look ? { ok: SITTING.strings.lookPortrait, subject: Sh.portrayed } : { ok: Sg.footPortray, subject: HINT(Sg) };
+  const line = held ? { ok: Sg.footPortray, dim: true, subject: held.subject } : mods.open ? { ok: Sh.seePortrait, subject: fill(Sh.portraitCameLine, named) } : mods.look ? { ok: SITTING.strings.lookPortrait, subject: Sh.portrayed } : { ok: Sg.footPortray, subject: "" };
   return line;
 }
 // The foot of her chapter: ✓ Lens (free, or "uses a tuft" past the chapter's first), or the held row and why it is held (care.json).
@@ -34,9 +33,9 @@ export function careLine(m, mibi, back) { const words = C.wordsOf(mibi); return 
 // The foot line: ✓'s word and the middle by the ring (picture: Greet; Portrait; Rename), held while she is carried, as the older page held them.
 export function footLine(m, mibi, ring, { carried, Sg, back }) {
   const Sh = HABITAT.strings, named = { name: S.cap(mibi.name) }, travel = Sh.travellerContext[m.docked ? "docked" : "away"], hold = carried ? { dim: true } : {}, base = { back, need: "" };
-  const greeted = m.greet ? fill(m.greet.asleep ? Sh.greetedAsleep : Sh.greeted, named) : HINT(Sg);
+  const greeted = m.greet ? fill(m.greet.asleep ? Sh.greetedAsleep : Sh.greeted, named) : "";
   if (ring === "pic") return { ok: fill(Sg.footGreet, named), ...hold, subject: carried ? travel : greeted, ...base };
-  if (ring === "btn.rename") return { ok: Sg.footRename, ...hold, subject: carried ? travel : HINT(Sg), ...base };
+  if (ring === "btn.rename") return { ok: Sg.footRename, ...hold, subject: carried ? travel : "", ...base };
   return { ...portraitLine(m, mibi, Sg, named), ...base };
 }
 // The two buttons under the last chapter row (pods.json regions.page.wide.buttons): { id, x, y, w, h, ring }; none while her care moment is on.

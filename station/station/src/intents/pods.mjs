@@ -1,6 +1,6 @@
 // Pods' intents: the rule call behind each ✓ and ← of the Pods screen. The nursery, what the pods hold and the pairing screen have their own files; this one routes to them and holds her page (a hatched mibi's chapters). The pad's moves are the
 // face's (the focus graph, run in C, over the host's selectors); the keys that reach the host are the intents: ✓ (confirm) on a focused target, ← (back), and the steps (step:left, step:right, step:up, step:down).
-//   h.ui.pods: { view: nursery | pod | holds | land | pair | room (her page), page, pageBack, from, at: rail | board | copies | scale, partner, lane, trait, nudge, ring, ringBack (where ▶ from her picture returns), focus }
+//   h.ui.pods: { view: nursery | pod | holds | land | pair | room (her page), page, pageBack, from, at: rail | board | copies | scale, partner, lane, trait, ring, ringBack (where ▶ from her picture returns), focus }
 import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
 import { pagePod, sealedShut } from "../page.mjs";
@@ -15,7 +15,6 @@ import { companionSound } from "../companion-sound.mjs";
 import { openHolds, closeHolds, backToHolds, holdsIntent } from "./holds.mjs";
 import { greet, portrait, rename } from "./page-acts.mjs";
 
-const NUDGE_MS = 120;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const pods = (h) => h.ui.pods;
 
@@ -49,7 +48,7 @@ export function focus(h, target) { pods(h).focus.set(target); }
 export function openPage(h, m, lane = null, back = "habitat") {
   const p = pods(h), q = S.mibiById(h.st, m.id); if (!q) return;
   p.view = "room"; p.from = "page"; p.page = q.id; p.pageBack = back === "vivarium" ? { ...h.ui.viv } : null;
-  p.at = "rail"; p.trait = 0; p.nudge = null; p.ring = lane == null ? "pic" : "rail"; p.ringBack = "rail"; p.focus.set("rail"); p.lane = clamp(lane ?? 0, 0, Math.max(0, frameOf(S.speciesOf(q)).chapters.length - 1));
+  p.at = "rail"; p.trait = 0; p.ring = lane == null ? "pic" : "rail"; p.ringBack = "rail"; p.focus.set("rail"); p.lane = clamp(lane ?? 0, 0, Math.max(0, frameOf(S.speciesOf(q)).chapters.length - 1));
   h.ui.hab.greet = null; h.goto("pods");
 }
 // Back to her page from the sitting (or anywhere that left it standing), the ring on `ring` (Portrait after the sitting).
@@ -118,7 +117,7 @@ function boardIntent(h, target, verb, n) {
 // The ring on her picture or a button: ← leaves, ✓ is Greet, Portray or Rename, ▼ ▶ from her picture go back to the row or button left (`ringBack`), ▲ from a button to the last chapter, ◀ from Portrait to her picture, ◀ ▶ between the two buttons
 const toPic = (p) => { if (p.ring !== "pic") p.ringBack = p.ring ?? "rail"; p.ring = "pic"; };
 const BTN_ACT = { pic: greet, "btn.portrait": portrait, "btn.rename": rename };
-const BTN_STEP = { pic: { "step:down": "back", "step:right": "back" }, "btn.portrait": { "step:up": "last", "step:left": "pic", "step:right": "btn.rename" }, "btn.rename": { "step:up": "last", "step:left": "btn.portrait", "step:right": "btn.portrait" } };
+const BTN_STEP = { pic: { "step:down": "back", "step:right": "back" }, "btn.portrait": { "step:up": "last", "step:left": "pic", "step:right": "btn.rename" }, "btn.rename": { "step:up": "last", "step:left": "btn.portrait" } };
 function buttonsIntent(host, pod, ring, verb, ctx) {
   if (verb === "back") return leavePage(host);
   if (verb === "confirm") return BTN_ACT[ring](host, ctx.mibi);
@@ -161,7 +160,7 @@ function readIntent(h, target, verb) {
   // the rail
   if (verb === "back") return leavePage(h);
   if (verb === "step:left") return toPic(p);   // ◀ from a chapter row: her picture (she is drawn on the left); ▶ has nothing to its right
-  if (verb === "step:up" || verb === "step:down") {   // the frame moves one chapter, no wrap; at an end it nudges 2 px (the stop)
+  if (verb === "step:up" || verb === "step:down") {   // the frame moves one chapter, no wrap; at an end the ring goes to her picture or the buttons
     const d = verb === "step:down" ? 1 : -1, n = k + d;
     if (n < 0) { toPic(p); return; }   // ▲ from the first chapter: her picture
     if (n >= chs.length) { p.ring = "btn.portrait"; return; }   // ▼ from the last chapter: the buttons
