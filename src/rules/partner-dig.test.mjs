@@ -43,7 +43,7 @@ function scene(kind, x, y, vigour = 0) {
   return s;
 }
 
-test('at the foot facing the rock, in reach, the button offers a way up; on the lip facing down, a way down; out of reach or aslant, none', () => {
+test('at the foot facing up, in reach, the button offers a way up; on the lip facing down, a way down; out of reach, none', () => {
   const s = scene(SP_RUPAR, LEFT, FOOT);
   game_set_facing(s.g, DIR_UP);
   assert.equal(partner_dig_check(s.g, s.lv), CHECK_DIG_UP);
