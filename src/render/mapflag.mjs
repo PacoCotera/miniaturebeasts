@@ -1,0 +1,86 @@
+// The start flag in the place being drawn, and where the marks that would lie under it stand instead (render/mapmarks.mjs). The flag is
+// drawn last, so a mark under it steps aside to the nearest spot of the place clear of the flag and of every other mark.
+import { MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
+import { MAP_SIZE_CLOSE, MAPPIECE_FLAG_20 } from '../data/map.mjs';
+
+// The flag and the place being drawn (flag_place): flag_wide is 0 for a place with no flag; the place's own edges.
+export const flag = { left: 0, top: 0, wide: 0, high: 0, place_left: 0, place_right: 0, place_top: 0, place_bottom: 0 };
+
+// Where marks that stepped aside from the flag came to rest (x, y, wide, high each): a later mark stays clear. Only the flag's place has a
+// flag, so only one place has any.
+const landed = [];
+
+// The boxes (x, y, wide, high) of the flag's place's other marks clear of the flag, noted first: a mark stepping aside keeps clear of them.
+const kept = [];
+
+// Where a mark's top left goes (aside).
+export const stand = { x: 0, y: 0 };
+
+// A new draw: nothing has stepped aside and nothing is noted.
+export function flag_clear() {
+  landed.length = 0;
+  kept.length = 0;
+}
+
+// The flag's picture in the place `cell` (corner (left, top)) of the scene, wholly inside the place as middle_blit draws it, into `flag`.
+export function flag_place(scene, cell, left, top) {
+  const art = scene.art;
+  const scale = scene.win.scale;
+  flag.place_left = left;
+  flag.place_right = left + MAPFILE_TILES_W * scale;
+  flag.place_top = top;
+  flag.place_bottom = top + MAPFILE_TILES_H * scale;
+  const flagged = cell === scene.game.start_cell && scene.map.ok === 1;
+  flag.wide = flagged && scene.size !== MAP_SIZE_CLOSE ? art.widths[MAPPIECE_FLAG_20] : 0;   // the close size draws no flag
+  if (flag.wide === 0) return;
+  flag.high = art.heights[MAPPIECE_FLAG_20];
+  const x = left + scene.map.flag_x[cell] * scale + (scale >> 1) - (flag.wide >> 1);
+  const y = top + scene.map.flag_y[cell] * scale + (scale >> 1) - (flag.high >> 1);
+  flag.left = Math.min(Math.max(x, left), flag.place_right - flag.wide);
+  flag.top = Math.min(Math.max(y, top), flag.place_bottom - flag.high);
+}
+
+// Does the box (x, y, wide, high) lie over the flag?
+export function on_flag(x, y, wide, high) {
+  return flag.wide !== 0 && x < flag.left + flag.wide && x + wide > flag.left && y < flag.top + flag.high && y + high > flag.top;
+}
+
+// Does the box (x, y, wide, high) lie over any box of `list` (x, y, wide, high each)?
+function over_any(list, x, y, wide, high) {
+  for (let at = 0; at < list.length; at += 4) {
+    const across = x < list[at] + list[at + 2] && x + wide > list[at];
+    if (across && y < list[at + 1] + list[at + 3] && y + high > list[at + 1]) return true;
+  }
+  return false;
+}
+
+// Notes the box of a mark in the flag's place if it stands clear of the flag: a mark stepping aside keeps clear of it.
+export function note_kept(x, y, wide, high) {
+  if (!on_flag(x, y, wide, high)) kept.push(x, y, wide, high);
+}
+
+// Does the box lie over the flag or over a mark that stepped aside? Only the flag's place has either.
+export function taken(x, y, wide, high) {
+  return on_flag(x, y, wide, high) || (flag.wide !== 0 && over_any(landed, x, y, wide, high));
+}
+
+// A wide by high mark with its top left at (x, y) that lies under the flag is moved to the nearest spot of the whole place clear of the
+// flag and of every mark noted or stepped aside, into `stand`; unmoved when it does not touch the flag or the place holds no clear
+// spot. Where it lands is noted for the marks after it.
+export function aside(x, y, wide, high) {
+  stand.x = x;
+  stand.y = y;
+  if (!on_flag(x, y, wide, high)) return;
+  let best = -1;
+  for (let at = flag.place_top; at + high <= flag.place_bottom; at++) {
+    for (let side = flag.place_left; side + wide <= flag.place_right; side++) {
+      const away = (side - x) * (side - x) + (at - y) * (at - y);
+      if (best >= 0 && away >= best) continue;
+      if (taken(side, at, wide, high) || over_any(kept, side, at, wide, high)) continue;
+      best = away;
+      stand.x = side;
+      stand.y = at;
+    }
+  }
+  if (best >= 0) landed.push(stand.x, stand.y, wide, high);
+}
