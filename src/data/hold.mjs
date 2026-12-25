@@ -112,6 +112,11 @@ export const POD_DX = 8;
 export const POD_DY = 8;
 export const SLAB_SORT = 1;
 export const POD_SHELL_COUNT = 5;
+// A sleeper's pod wears her kind's shell, whatever ground it lies on: the shell number (a GROUND_*) of each kind, -1 for a kind
+// with none yet (its pod keeps the ground's shell). Loika, Tuikis, Untuva, Azkon, Rupar.
+export const POD_SHELL_OF_KIND = Int8Array.from([
+  GROUND_MEADOW, GROUND_WOOD, GROUND_CAVE, -1, -1, -1, GROUND_POND, GROUND_ROCK, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+]);
 // The hold art's pack (baked/pack/hold.pack): the slab; then for each shell s in 0 .. POD_SHELL_COUNT (the last is the default) the pod
 // at 1x and at 2x; the sealed crate's lid and icon; the field menu's send and cargo icons and the Log's.
 export const HOLD_ENTRY_SLAB = 0;

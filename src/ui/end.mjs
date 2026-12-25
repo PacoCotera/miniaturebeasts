@@ -40,6 +40,7 @@ import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_clip, type_w, type_wrap } from './type.mjs';
 import { put, cargo_line_set } from './cargo.mjs';
+import { pod_shell } from '../state/pod-shell.mjs';
 
 const LINE_N = 10;
 const CLIP_LINE = 2;   // the scale type_clip and type_w measure by: the reference's 2x text of a line, and the 3x of a headline
@@ -232,7 +233,10 @@ function crate_show(view, hart, game, i, spot) {
   }
   const grounds = new Array(POD_MAX).fill(0);
   const pods = holds ? game.bay.pod_n[i] : 0;
-  for (let pod = 0; pod < pods && pod < POD_MAX; pod++) grounds[pod] = game.bay.pod_ground[i * POD_MAX + pod];
+  for (let pod = 0; pod < pods && pod < POD_MAX; pod++) {
+    const at = i * POD_MAX + pod;
+    grounds[pod] = pod_shell(game.bay.pod_loika[at], game.bay.pod_sp[at], game.bay.pod_ground[at]);
+  }
   crate_draw(view, x, y, hart.pod_one, { holds: holds ? 1 : 0, pods, grounds });
   put(obj.crate_name[i], 'E' + (holds ? game.bay.num[i] : game.report.number), x + CRATE_TEXT_DX, y + CRATE_NAME_DY);
   if (!holds) { put(obj.crate_none[i], 'empty', x + CRATE_TEXT_DX, y + CRATE_NONE_DY); return; }

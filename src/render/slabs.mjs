@@ -4,6 +4,7 @@
 // are on lifted (and, at night, lit) tiles. Nothing here is drawn in code but the dots of the outline.
 import { TILE, APRON, VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
+import { pod_shell } from '../state/pod-shell.mjs';
 import { POD_DX, POD_DY, COLOUR_CREAM } from '../data/hold.mjs';
 import { port_blit } from './blit.mjs';
 import { shadow_lay } from './pieces.mjs';
@@ -46,6 +47,6 @@ export function pod_draw(port, hart, game, i, lut) {
   const x0 = (pl.pod.x[i] + APRON) * TILE;
   const y0 = (pl.pod.y[i] + APRON) * TILE;
   if (pl.pod.out[i]) outline_draw(port, x0, y0);
-  const pod_art = hart.pod_one[pl.pod.ground[i]];
+  const pod_art = hart.pod_one[pod_shell(pl.pod.loika[i], pl.pod.sp[i], pl.pod.ground[i])];
   port_blit(port, x0 + POD_DX + pod_art.dx, y0 + POD_DY + pod_art.dy, pod_art, lut);
 }
