@@ -177,7 +177,7 @@ export function deskLayers() {
       over: [
         {
           kind: 'beach', lowers: ['deep', 'water'],
-          sheets: [signedSheet('over-ford-edge.png', 'pixel desk art-jobs/2026-12-25-ford-mouth-rim (sha256 fb26a5dc3155, the edge row without the beach sheet\'s foam glints)')],
+          sheets: [signedSheet('over-ford-edge.png', 'pixel desk art-jobs/2026-12-25-ford-mouth-rim (sha256 fb26a5dc3155)')],
         },
       ],
     },

@@ -105,9 +105,10 @@ test('no kind number times the stride reaches ALT_CODE (a clash drew deep-water 
 test('the path\'s bank over water takes the plain sheet beside a crossing, and the lit-rim sheet elsewhere', () => {
   const PATH = 5, FORD = 20, kinds = rules.lay[PATH].kinds;
   const kind_at = (ground) => {
-    const dg = terrainLayers({ id: 'p', w: 4, h: 2, terrain: Uint8Array.from([PATH, PATH, WATER, WATER, PATH, ground, WATER, WATER]) }, rules);
+    const terrain = Uint8Array.from([PATH, PATH, WATER, WATER, PATH, ground, WATER, WATER]);
+    const dg = terrainLayers({ id: 'p', w: 4, h: 2, terrain }, rules);
     assert.equal(dg.errors, 0);
-    return kinds[splitCode(dg.layers.find((l) => l.terrain === PATH).tiles[1 * dg.w1 + 2]).kind].tag;
+    return kinds[splitCode(dg.layers.find((layer) => layer.terrain === PATH).tiles[1 * dg.w1 + 2]).kind].tag;
   };
   assert.equal(kind_at(FORD), TAG_FORD_BANK);
   assert.equal(kind_at(PATH), TAG_NONE);

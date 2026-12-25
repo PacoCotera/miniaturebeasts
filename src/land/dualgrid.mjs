@@ -230,33 +230,28 @@ function dg_lip_kind(S, T, d, mask) {
 
 const BESIDE_X = [0, 1, -1, 0, 0], BESIDE_Y = [0, 0, 0, 1, -1];   // a tile and its four neighbours
 
-// 1 when the tile (x, y) is part of a crossing: a terrain that takes another as its own (a ford), or that other (the path) beside one.
-function dg_crossing_at(S, x, y) {
-  const own = dg_resolve(S, cell(S.terrain, S.w, S.h, x, y));
-  for (let n = 0; n < 5; n++) {
-    const v = dg_resolve(S, cell(S.terrain, S.w, S.h, x + BESIDE_X[n], y + BESIDE_Y[n]));
-    const same = S.R.lay[v].same;
-    if (same.length > 0 && (v === own || list_has(same, own))) return 1;
+// 1 when the tile (col, row) is part of a crossing: a terrain that takes another as its own (a ford), or that other (the path) beside one.
+function dg_crossing_at(state, col, row) {
+  const own = dg_resolve(state, cell(state.terrain, state.w, state.h, col, row));
+  for (let side = 0; side < 5; side++) {
+    const ground = dg_resolve(state, cell(state.terrain, state.w, state.h, col + BESIDE_X[side], row + BESIDE_Y[side]));
+    const same = state.R.lay[ground].same;
+    if (same.length > 0 && (ground === own || list_has(same, own))) return 1;
   }
   return 0;
 }
 
-// S.cross[k] for the corners of tile (i, j): the corner stands on a crossing (dg_crossing_at).
-function dg_crossing_corners(S, i, j) {
-  for (let k = 0; k < 4; k++) S.cross[k] = dg_crossing_at(S, i - 1 + (k & 1), j - 1 + (k >> 1));
-}
-
 // The path's bank over water at a crossing: the plain sheet, since the path's own bank row has a lit rim made to lie on grass and shows
 // as a pale strip where the road meets the crossing's water.
-function dg_ford_bank(S, d, ec, zT) {
-  const k = dg_kind_tag(d, TAG_FORD_BANK);
-  if (k < 0) return -1;
+function dg_ford_bank(state, layer, ec, zT) {
+  const kind = dg_kind_tag(layer, TAG_FORD_BANK);
+  if (kind < 0) return -1;
   let crossing = false, water = false;
-  for (let q = 0; q < 4; q++) {
-    if (S.cross[q] === 1) crossing = true;
-    if (S.R.tz[ec[q]] < zT && list_has(d.kinds[k].lowers, ec[q])) water = true;
+  for (let corner = 0; corner < 4; corner++) {
+    if (state.cross[corner] === 1) crossing = true;
+    if (state.R.tz[ec[corner]] < zT && list_has(layer.kinds[kind].lowers, ec[corner])) water = true;
   }
-  return crossing && water ? k : -1;
+  return crossing && water ? kind : -1;
 }
 
 // The kind of a tile's over sheet: the lip, the rim, the edge of grass on a raised path, the mix of water and dry ground
@@ -318,7 +313,7 @@ function dg_tile(S, i, j) {
   if (!dg_tile_corners(S, i, j)) return;
   dg_present(S);
   S.pathOnTop = dg_path_on_top(S);
-  dg_crossing_corners(S, i, j);
+  for (let corner = 0; corner < 4; corner++) S.cross[corner] = dg_crossing_at(S, i - 1 + (corner & 1), j - 1 + (corner >> 1));
   const idx = j * S.w1 + i, B = S.ord[0], fill = S.R.lay[B];
   dg_layer_of(S, B)[idx] = FILL_CODE + (dg_vh(S, i, j) % Math.max(1, fill.fillCount || 1));
   for (let n = 1; n < S.nOrd; n++) {
