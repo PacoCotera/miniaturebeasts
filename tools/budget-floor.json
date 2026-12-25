@@ -1,5 +1,5 @@
 {
- "total": 2715755,
+ "total": 2715761,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the creatures' walking-distance fields, 40 at most": 53760,
   "the game record, without its places": 37402
  },
- "internal": 170754,
+ "internal": 170760,
  "raises": [
   {
    "before": 2496710,
@@ -668,6 +668,16 @@
    ],
    "why": "one shared list of 121 cells (242 bytes) for the reach of a start the realm does not list: the Probe page, the set-out, the lead and the end count all read it",
    "commit": "fae0825a56"
+  },
+  {
+   "before": 2715755,
+   "after": 2715761,
+   "rows": [
+    "the total: 2715755 -> 2715761",
+    "the internal rows: 170754 -> 170760"
+   ],
+   "why": "her walk to the bank: 6 bytes",
+   "commit": "2201371cea"
   }
  ]
 }
