@@ -22,6 +22,7 @@ import { gridRows, gridLines } from "../copies-grid.mjs";
 import { chanceWords } from "../chance-words.mjs";
 import { handOf } from "./page-head.mjs";
 import { railSub, foundWords } from "./rail-words.mjs";
+import { lookText, SIGNATURE_COUNT } from "../look-words.mjs";
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
@@ -423,6 +424,8 @@ function markSpots(sid, chs, ch, mibi, body) {
     chapter: s.chapter, at: [mapX(s.at[0]), mapY(s.at[1])], line: [mapX(s.line[0]), mapY(s.line[1]), mapX(s.line[2]), mapY(s.line[3])],
     ring: ch && s.chapter === ch.id ? petalsOf(mibi, ch) : "" }));
 }
+// A look as a row's found word: the signature count in the kind's noun ("3 leaves", look-words); any other bare number has no plain word and is left out.
+const foundWord = (species) => (look, trait) => (trait.id === SIGNATURE_COUNT ? lookText(species, trait.id, look, false, trait.name) : /^\d+$/.test(look) ? "" : look);
 // A row a chapter: its petals, the line at the right, where it stands (rows fill from `top`, higher for a kind with more chapters than fit:
 // the face places the words by the same rule). Still to see: "to see" (a look costs nothing); seen: what was found, cut to the room, or "seen".
 function railCells(model, mibi, chs, Sg, Wd) {
@@ -432,16 +435,18 @@ function railCells(model, mibi, chs, Sg, Wd) {
   return chs.map((c, i) => {
     const p = petalsOf(mibi, c), left = p.split(",").filter((x) => x === "0").length;
     const shownOf = (trait) => pageModel(model.st, fr, trait, pagePod(model.st, mibi.id), [], false);
-    const found = isDoings(c) || left ? "" : foundWords(c, shownOf, setLook);
+    const found = isDoings(c) || left ? "" : foundWords(c, shownOf, foundWord(S.speciesOf(mibi)));
     const tail = care && care.chapter === c.id ? ` \u00b7 ${care.noun}` : "";
     const room = Rw.subRight - (Rw.nameX + nameOf(c.name) + Rw.nameGap);
     const sub = railSub(subOf, Sg, { doings: isDoings(c), left, found, tail, room, gap: Rw.subGap });
     return { id: c.id, name: c.name, sub, petals: p, y: top + i * (Rw.h + Rw.gap) };
   });
 }
-// The line under her name shares the head with the chip: the longest place name that fits beside it, the usual cut before the chip
-const shownOrigin = (model, Wd, mibi, Sg, chipLeft) => clipTo(measureRole(model.metrics, model.frameSpec, Wd.origin.role),
-  originOf(mibi, Sg), chipLeft - Wd.hand.between - Wd.origin.x);
+// The line under her name shares the head with the chip: the whole line when it fits, else her kind alone (never a place cut short)
+function shownOrigin(model, Wd, mibi, Sg, chipLeft) {
+  const measure = measureRole(model.metrics, model.frameSpec, Wd.origin.role), room = chipLeft - Wd.hand.between - Wd.origin.x, whole = originOf(mibi, Sg);
+  return measure(whole) <= room ? whole : clipTo(measure, S.cap(S.spName(mibi)), room);
+}
 // Her page's rows and its stage picture: the one `pagestage` picture (pods.json regions.page.wide)
 function railStage(model, spec, req, mibi, lane) {
   const Wd = spec.regions.page.wide, Rw = Wd.rows, sid = S.speciesOf(mibi), fr = frameOf(sid), chs = fr ? fr.chapters : [];

@@ -17,8 +17,12 @@ export function railSub(measure, Sg, at) {
   return at.found ? wholeWords(measure, at.found, at.tail, at.room - at.gap) : clipTo(measure, Sg.railSeen + at.tail, at.room);
 }
 // What was found in a seen chapter: her own looks of it as her chapter names them, one word a set trait (a scale has no word).
+// A trait whose look is its absence (off, none) and a look with no plain word ("" from wordOf) add nothing to the row.
 // shownOf(trait) is the page's model of the trait, wordOf(look, trait) the look as a word.
+const absent = (word) => word === "off" || word === "none";
 export const foundWords = (chapter, shownOf, wordOf) => chapter.traits.flatMap((trait) => {
   const shown = shownOf(trait), look = shown.shape === "scale" ? null : shown.looks.find((one) => one.shows)?.look;
-  return look == null || skipWord(String(look)) ? [] : [wordOf(String(look), trait)];
+  if (look == null || skipWord(String(look)) || absent(String(look))) return [];
+  const word = wordOf(String(look), trait);
+  return word ? [word] : [];
 }).join(", ");
