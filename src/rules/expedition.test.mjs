@@ -26,14 +26,15 @@ import { LOIKA_NAME_COUNT } from '../data/loika-names.mjs';
 import { SP_N } from '../data/species.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { night_met_add } from '../state/night.mjs';
+import { fruit_add } from '../state/fruit.mjs';
 import { dug_add, dug_count } from '../state/dug.mjs';
 import { DUG_WAY, DUG_DONE } from '../data/dug.mjs';
 import { status_new } from './status.mjs';
 import { lines_middle, lines_message } from '../ui/lines.mjs';
-import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER, FEAT_BUSH, WAY_W, TILE, APRON } from '../data/walk.mjs';
+import { DIR_RIGHT, DIR_LEFT, WHY_EDGE, T_WATER, T_SCREE, FEAT_BUSH, WAY_W, TILE, APRON } from '../data/walk.mjs';
 import {
   ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM, EV_SET_OUT, EV_CROSSED, MSG_BLOCK_WATER, MSG_RANGE, MSG_NOT_ABOARD,
-  MSG_CROSS_STEEP,
+  MSG_CROSS_STEEP, MSG_BLOCK_SCREE, CHECK_NEEDS_TULIKO, CHECK_PICK,
   MSG_PLACE_NAMED, MSG_NEXT_DOOR, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_DOCKED, MSG_SET_OUT_DAWN, MSG_NONE, MSG_TEACH_GO, MSG_TEACH_END, GOAL_TARGET,
 } from '../data/codes.mjs';
 import { MAP_CELLS, MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -670,4 +671,28 @@ test('after a load the game has no camera: the page makes the first look at its 
   const cam = camera_draw(g, (24 + 2 * APRON) * TILE, (28 + 2 * APRON) * TILE);   // the page's first draw
   const arrive = camera_arrive(g, w.lv[g.slot]);
   assert.deepEqual([cam.x, cam.y], [arrive.x, arrive.y]);
+});
+
+// The check button at an edge with scree across and no Tuliko: "Needs a Tuliko" only where it would be empty; a fruit under his feet keeps "Pick up".
+test('at a scree edge the check button says Needs a Tuliko only where it would be empty; fruit under his feet keeps Pick up', () => {
+  const soft = Uint8Array.from({ length: 21 }, (_, k) => (k === 1 || k === T_WATER || k === T_SCREE ? 1 : 0));
+  const across = place_hand(14, 14);
+  across.tiles.fill(0);
+  for (let y = 0; y < 14; y++) across.tiles[y * 14] = T_SCREE;
+  across.clear.fill(1);
+  across.comp.fill(1);
+  across.comp_side.fill(1);
+  const w = world_made([[5, place(14, 14)], [6, level_make(across, soft)]]);
+  const g = started(w);
+  while (g.x < 13) expedition_press(g, w, ACT_RIGHT);
+  const out = status_new();
+  expedition_status(out, g, w);
+  assert.equal(out.check, CHECK_NEEDS_TULIKO, 'an empty tile at the edge');
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.equal(g.msg_kind, MSG_BLOCK_SCREE);
+  fruit_add(game_here(g).fruit, g.x, g.y, 1);
+  expedition_status(out, g, w);
+  assert.equal(out.check, CHECK_PICK, 'fruit under his feet');
+  expedition_press(g, w, ACT_CONFIRM);
+  assert.equal(g.carry, 1, 'the press picked it up');
 });

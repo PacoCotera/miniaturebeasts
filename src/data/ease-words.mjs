@@ -33,7 +33,7 @@ export const WORD_MEAL_ATE = ['The ', ' ate your fruit'];
 export const WORD_NAP = ['The ', ' eats very well, and naps right here. Let her sleep.'];
 // The verb of her going is her kind's own (the editor, design 12-22): by kind, "trundles" for the Untuva and the kinds with no word of
 // their own yet, "plods" for the Azkon, "ambles" for the Rupar. It follows her kind whether or not the Station knows it.
-export const WORD_NAP_POD = ['The ', ' wakes and ', ' on. Her pod lies where she slept.'];
+export const WORD_NAP_POD = ['The ', ' wakes and ', ' on.'];
 export const WORD_NAP_WOKEN = ['Your step wakes the ', '. She ', ' off, and leaves no pod.'];
 export const WORD_NAP_GAIT = [
   'trundles', 'trundles', 'trundles', 'trundles', 'trundles', 'trundles', 'plods', 'ambles', 'trundles', 'trundles',

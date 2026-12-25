@@ -236,9 +236,14 @@ function idle_face(game) {
 }
 
 // Whether `action` is one that turns him to face a thing.
-function is_face_action(action) {
+export function is_face_action(action) {
   return action === CHECK_FACE_POD || action === CHECK_FACE_STONE || action === CHECK_FACE_MARK || action === CHECK_FACE_BEAT ||
     action === CHECK_TURN || action === CHECK_WAY_BACK;
+}
+
+// Is the check button empty or idle (nothing, keeping still, or a turn)? Anything else is a real act, and stays.
+export function check_is_idle(action) {
+  return action === CHECK_NONE || action === CHECK_STILL || is_face_action(action) ? 1 : 0;
 }
 
 // The check button pressed with `action` (finds_action's answer): returns 1 when one of these acts was it.

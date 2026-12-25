@@ -100,24 +100,26 @@ test('two going for one fruit: the one that eats it sends the other back to idle
   assert.equal(play.pl.cr_st[other], ST_IDLE);
 });
 
-test('a meal ends after two actions: a ready eater is full and naps, then its pod lies beside it and it is idle', () => {
+test('a meal ends after two actions: a ready named eater is full, curls up as her pod, then wakes on her tile with no pod left', () => {
   const play = meal(7, 5);
+  play.g.night.name_no[40] = 2 * 256 + 1;
+  play.g.night.named[40] = 1;
   play.pl.cr_ready[play.i] = 1;
   play.pl.cr_st[play.i] = ST_EAT;
   play.pl.cr_t[play.i] = 2;
   wait(play);
   assert.equal(play.pl.cr_st[play.i], ST_EAT);
   wait(play);
-  assert.equal(play.pl.cr_st[play.i], ST_FULL);
-  wait(play, NAP_T - 1);
-  assert.equal(play.pl.cr_st[play.i], ST_FULL, 'still asleep');
-  assert.equal(play.pl.pod.count, 0);
-  wait(play);
-  assert.equal(play.pl.cr_st[play.i], ST_IDLE);
+  assert.equal(play.pl.cr_n, 0, 'she is her pod');
   assert.equal(play.pl.pod.count, 1);
+  assert.equal(play.pl.pod.loika[0], 40);
+  wait(play, NAP_T - 1);
+  assert.equal(play.pl.pod.count, 1, 'still asleep');
+  wait(play);
+  assert.equal(play.pl.cr_n, 1);
+  assert.equal(play.pl.cr_st[0], ST_IDLE);
+  assert.equal(play.pl.pod.count, 0);
   assert.equal(play.pl.piece.tuft_n, 0);
-  assert.equal(play.g.moment.sheds, 1);
-  assert.equal(play.g.roster.shed_exp[0], play.g.exp_n);
 });
 
 test('an eater of a meal kind naps after its meal whether or not it may shed, and leaves no tuft', () => {
@@ -129,29 +131,17 @@ test('an eater of a meal kind naps after its meal whether or not it may shed, an
   assert.equal(play.pl.piece.tuft_n, 0);
 });
 
-test('a second pod in an expedition is not shed, and a creature does not shed twice', () => {
+test('an unnamed eater naps standing and wakes: no pod lies anywhere', () => {
   const play = meal(7, 5);
   play.pl.cr_ready[play.i] = 1;
-  play.g.moment.sheds = 1;
   play.pl.cr_st[play.i] = ST_EAT;
   play.pl.cr_t[play.i] = 1;
   wait(play);
-  assert.equal(play.pl.cr_st[play.i], ST_FULL, 'she still naps');
+  assert.equal(play.pl.cr_st[play.i], ST_FULL, 'she naps');
   wait(play, NAP_T);
   assert.equal(play.pl.cr_st[play.i], ST_IDLE);
   assert.equal(play.pl.pod.count, 0);
   assert.equal(play.pl.piece.tuft_n, 0);
-});
-
-test('her pod lies beside her nap tile, not on it', () => {
-  const play = meal(7, 5);
-  play.pl.cr_ready[play.i] = 1;
-  play.pl.cr_st[play.i] = ST_FULL;
-  play.pl.cr_t[play.i] = 1;
-  const at = play.pl.cr_y[play.i] * TILE_KEY + play.pl.cr_x[play.i];
-  wait(play);
-  assert.equal(play.pl.pod.count, 1);
-  assert.notEqual(play.pl.pod.y[0] * TILE_KEY + play.pl.pod.x[0], at);
 });
 
 test('his step within her notice wakes her napping: she is alert, leaves no pod and the line says so', () => {

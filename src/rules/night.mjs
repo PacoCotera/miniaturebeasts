@@ -15,7 +15,7 @@ import {
   NOTE_PRI_DAY, PART_NIGHT, PART_MORNING, DAY_LIGHT, BED_LIGHT, PART_LEN, PART_DAWN, PART_MIDDAY, PART_AFTERNOON, PART_DUSK, DAY_PART_N,
 } from '../data/day.mjs';
 import { IDK_NIGHT, GS_NONE } from '../data/hold.mjs';
-import { SLOT_N, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT } from '../data/creatures.mjs';
+import { SLOT_N, TILE_KEY, RT_DAWN, RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_DUSK, RT_DUSK2, RT_NIGHT } from '../data/creatures.mjs';
 import { PLACE_RECS, MAP_W } from '../data/expedition.mjs';
 import { game_emit, game_note_add, game_set_msg, game_here, game_place, game_press_start } from '../state/game.mjs';
 import { podw_put_her, podw_set_id, podw_set_night, podw_remove, podw_at } from '../state/hold.mjs';
@@ -31,6 +31,7 @@ import { pods_to_case } from './pods.mjs';
 import { hold_pod_room } from './hold.mjs';
 import { bed_kept } from './bed.mjs';
 import { target_at_dusk } from './target.mjs';
+import { roster_bold } from '../state/roster.mjs';
 import { game_cr_remove_at, game_cr_add, game_cr_haunts, creature_spec_new } from '../state/creature.mjs';
 
 
@@ -127,12 +128,17 @@ function fed_counts(game, id) {
 function close_into_pod(game, cell, ground, i, id) {
   const pl = game_place(game, cell);
   const bed = bed_kept(game, id);
-  let x = pl.cr_x[i];
-  let y = pl.cr_y[i];
-  if (bed >= 0 && podw_at(pl.pod, bed & 255, bed >> 8) < 0) {
-    x = bed & 255;
-    y = bed >> 8;
-  }
+  const free = bed >= 0 && podw_at(pl.pod, bed & 255, bed >> 8) < 0;
+  pod_made(game, cell, ground, i, free ? (bed >> 8) * TILE_KEY + (bed & 255) : pl.cr_y[i] * TILE_KEY + pl.cr_x[i]);
+}
+
+// Creature `i` of the place at `cell` is her pod on `tile` (y * TILE_KEY + x), closed this night: her name's plate goes with it, and she
+// is out of the place's list of creatures.
+export function pod_made(game, cell, ground, i, tile) {
+  const pl = game_place(game, cell);
+  const id = pl.cr_id[i];
+  const x = tile % TILE_KEY;
+  const y = (tile / TILE_KEY) | 0;
   podw_put_her(pl.pod, x, y, { ground, how: HOW_NIGHT, loika: id, bx: x, by: y });
   podw_set_id(pl.pod, pl.pod.count - 1, { sp: pl.cr_sp[i], idk: IDK_NIGHT, ida: id, idb: 0, name: game.night.name_no[id], gs: GS_NONE });
   podw_set_night(pl.pod, pl.pod.count - 1, game.days);
@@ -224,13 +230,13 @@ const WAKING = creature_spec_new();   // the one a pod wakes as: its id, kind an
 
 // She wakes on the tile her pod lay on, in this place, as the spec c says (id, kind, tile): her doings and her haunts for the new day as on
 // any arrival, her first step with the next action (the turn's own creatures' turn has gone by).
-function wake_here(game, lv, creature) {
+function wake_here(game, lv, creature, always) {
   const cw = lv.cw;
   if (!cw) return;
   const doings = doings_new();
   haunts_doings(cw.seed, creature.id, doings);
   const hs = new Int16Array(SLOT_N);
-  if (!haunts_on(doings, cw.sites, game.trip.turn, hs)) return;
+  if (!haunts_on(doings, cw.sites, game.trip.turn, hs) && always !== 1) return;
   creature.wary = doings.wary;
   creature.drive = doings.drive;
   creature.late = doings.late;
@@ -238,6 +244,26 @@ function wake_here(game, lv, creature) {
   if (i < 0) return;
   for (let slot = 0; slot < SLOT_N; slot++) game_cr_haunts(game, i, slot, hs[slot]);
   night_woke_set(game.night, creature.id);
+}
+
+// Creature `i` of the place at `cell` is gone from its creatures: her pod is her (a record that kept both: rules/nap.mjs).
+export function creature_gone(game, cell, i) {
+  game_cr_remove_at(game, cell, i);
+}
+
+// The pod at `i` of the place he stands in opens: she stands on its tile (`always`: she stands even where her haunts find no place).
+export function pod_opens(game, lv, i, always) {
+  const pods = game_here(game).pod;
+  WAKING.id = pods.loika[i];
+  WAKING.sp = pods.sp[i];
+  WAKING.x = pods.x[i];
+  WAKING.y = pods.y[i];
+  // She wakes as herself: her bold is the realm list's (the blank spec holds 0); one the list does not hold wakes with bold 0. The list
+  // holds no other field of the creature (shed_exp is read from the list itself; her doings and haunts are drawn in wake_here).
+  WAKING.bold = roster_bold(game.roster, WAKING.id);
+  podw_remove(pods, i);
+  game_emit(game, EV_WOKE, WAKING.id, 0);
+  wake_here(game, lv, WAKING, always);
 }
 
 // The start of morning, or his coming into a place after it (rules/turn.mjs): the pods of hers on the ground of the place he stands in
@@ -249,17 +275,8 @@ export function night_wake(game, lv, say) {
   for (let i = 0; i < pods.count;) {
     if (pods.loika[i] === NO_LOIKA || pods.night[i] >= game.days) { i += 1; continue; }
     const id = pods.loika[i];
-    const x = pods.x[i];
-    const y = pods.y[i];
-    const moved = x !== pods.bx[i] || y !== pods.by[i];
-    const sp = pods.sp[i];
-    podw_remove(pods, i);
-    game_emit(game, EV_WOKE, id, 0);
-    WAKING.id = id;
-    WAKING.sp = sp;
-    WAKING.x = x;
-    WAKING.y = y;
-    wake_here(game, lv, WAKING);
+    const moved = pods.x[i] !== pods.bx[i] || pods.y[i] !== pods.by[i];
+    pod_opens(game, lv, i, 0);
     if (moved && say) night_note(game, MSG_WOKE_SET, id, 0);
   }
 }

@@ -1,8 +1,8 @@
 // A creature's moment: what it has done this expedition and the pod it may drop for it (the reference's awardMoment, shedReady, shedAllowed
-// and shedPod, index.html f901589 :3113-3131 and :3610-3637). A creature that has eaten or settled may drop a pod, once an expedition
-// and no more than SHED_MAX in all; the pod is a tuft on a free tile beside it. A kind whose moment is a meal (the Untuva) is certain to
-// have one and does not shed at once: after its meal it naps where it stopped (NAP_T actions); his step within its notice wakes it and
-// it leaves nothing, and when it wakes undisturbed its own real pod lies on a free tile beside it (IDK_MEAL).
+// and shedPod, index.html f901589 :3113-3131 and :3610-3637). A creature that has eaten or settled may drop a tuft, once an expedition
+// and no more than SHED_MAX in all; the pod is a tuft on a free tile beside it. A kind whose moment is a meal (the Untuva) sheds nothing:
+// after its meal it naps where it stopped (NAP_T actions); his step within its notice wakes it and
+// it leaves nothing; a named one is her pod while she naps, as the Loika's at night (rules/night.mjs), and wakes herself on her tile.
 // SP_MOMENT. Writes only through state/ (moment_mark, game_count_moment, moment_count_shed, roster_shed, piece_tuft_add, night_fed_add,
 // once_spend, game_note_add and bed_told's her_keep_put).
 // A curl in the rain is also a moment, once a kind a place an expedition, and so is a settle (the Tuikis by its burrow, the
@@ -12,7 +12,7 @@ import {
   ST_IDLE, ST_ALERT, ST_EAT, RT_MORNING, ALERT_T, ST_FULL, ST_CURL, ST_GLOW,
   MOMENT_ACT_EAT, MOMENT_ACT_SETTLE, MOMENT_DATA, SHED_MAX, SHED_BOND_BELOW, NAP_T, TILE_KEY,
 } from '../data/creatures.mjs';
-import { MAT_D, IDK_MEAL, HOW_GROUND, WORLD_POD_MAX, GS_NONE } from '../data/hold.mjs';
+import { MAT_D } from '../data/hold.mjs';
 import {
   SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, SPF_PLACES, SP_AZKON, SP_WICKLE, MOMENT_CALM, MOMENT_WARM, sp_naps,
 } from '../data/species.mjs';
@@ -29,11 +29,11 @@ import { moment_mark, moment_acts_of, moment_count_shed } from '../state/moment.
 import { game_cr_state, game_cr_wet, game_cr_storm_shed, game_cr_taken, game_cr_calm, game_cr_warm } from '../state/creature-turn.mjs';
 import { roster_index, roster_shed } from '../state/roster.mjs';
 import { piece_tuft_add, tuft_at } from '../state/pieces.mjs';
-import { podw_put, podw_set_id, podw_at } from '../state/hold.mjs';
 import { dice_draw_isii } from './dice.mjs';
 import { free_around } from './stand.mjs';
 import { sight_on_screen, sight_reaches } from './sight.mjs';
 import { hold_mat_add } from './hold.mjs';
+import { nap_down, nap_tick } from './nap.mjs';
 import { bed_told } from './bed.mjs';
 import { round_mark, round_places_eats } from './round.mjs';
 
@@ -118,17 +118,6 @@ export function moment_shed_allowed(game, level, i) {
   return shed_ready(game, level, i);
 }
 
-// Her own pod lies on tile (x, y): a real pod of her realm id and this expedition, which opens her kind in the Station. 0 when the place
-// holds no room for one more or one lies there already.
-function pod_laid(game, level, i, x, y) {
-  const place = game_here(game);
-  if (place.pod.count >= WORLD_POD_MAX || podw_at(place.pod, x, y) >= 0) return 0;
-  podw_put(place.pod, x, y, level.ground, HOW_GROUND);
-  const meal = { sp: place.cr_sp[i], idk: IDK_MEAL, ida: place.cr_id[i], idb: game.exp_n, name: 0, gs: GS_NONE };
-  podw_set_id(place.pod, place.pod.count - 1, meal);
-  return 1;
-}
-
 // The creature sheds: a tuft lies on a free tile beside it (its own when none is free), one a tile at most,
 // and the expedition has it noted.
 export function moment_shed(game, level, i) {
@@ -138,9 +127,7 @@ export function moment_shed(game, level, i) {
   const tile = free < 0 ? place.cr_y[i] * TILE_KEY + place.cr_x[i] : free;
   const x = tile % TILE_KEY;
   const y = (tile / TILE_KEY) | 0;
-  if (sp_naps(place.cr_sp[i]) === 1) {
-    if (pod_laid(game, level, i, x, y) === 0) return;
-  } else if (tuft_at(place.piece, x, y) < 0) piece_tuft_add(place.piece, place.fruit, x, y);
+  if (tuft_at(place.piece, x, y) < 0) piece_tuft_add(place.piece, place.fruit, x, y);
   roster_shed(game.roster, roster_index(game.roster, place.cr_id[i]), game.exp_n);
   moment_count_shed(game.moment);
 }
@@ -186,15 +173,16 @@ export function moment_napping(game, i) {
 }
 
 // A creature that has eaten its meal lies down where it stopped: full for NAP_T actions (drawn curled: wild_curled), and a line
-// says so. Called as its meal ends (rules/seek.mjs). `round` is 1 for the nap that ends an Untuva's round (rules/round.mjs): its line is
-// said only in his sight, and it leaves a pod only when he sees her wake.
-export function moment_nap_start(game, i, round) {
+// says so; a named one then is her pod where she lies (rules/nap.mjs nap_down). Called as its meal ends (rules/seek.mjs).
+// `round` is 1 for the nap that ends an Untuva's round (rules/round.mjs): its line is said only in his sight.
+export function moment_nap_start(game, level, i, round) {
   const place = game_here(game);
   const id = place.cr_id[i];
   const record = night_round_of(game.night, id) & ~ROUND_NAPPING;
   night_round_set(game.night, id, round === 1 ? record | ROUND_NAPPING : record);
   game_cr_state(game, i, ST_FULL, NAP_T);
   if (round !== 1 || in_sight_on_screen(game, i) === 1) nap_say(game, MSG_NAP, i);
+  nap_down(game, level, i, place.cr_y[i] * TILE_KEY + place.cr_x[i], NAP_T + 1);
 }
 
 // Is the creature on the walk view's screen and in his sight.
@@ -211,18 +199,21 @@ function round_nap_end(game, i) {
   return (record & ROUND_NAPPING) !== 0 ? 1 : 0;
 }
 
-// The nap ends: she wakes and is idle again; her pod lies beside her if the expedition has one left. A round nap (ROUND_NAPPING) lays a
-// pod only when he sees her wake, and that wake is her meal for the pod and the walk's moments (once an expedition, as a fruit's meal is);
-// one he does not see leaves nothing and says nothing.
-function nap_wakes(game, level, i) {
+// The nap ends: she wakes and is idle again, on the tile she lay on. A round nap (ROUND_NAPPING) is her meal for the walk's moments when
+// he sees her wake (once an expedition, as a fruit's meal is), and says her wake line then; one he does not see says nothing.
+function nap_wakes(game, i) {
   const round = round_nap_end(game, i);
   const seen = round === 0 || in_sight_on_screen(game, i) === 1 ? 1 : 0;
   if (round === 1 && seen === 1) moment_award(game, i, MOMENT_ACT_EAT);
-  const had = game.moment.sheds;
-  if (seen === 1 && moment_shed_allowed(game, level, i) === 1) moment_shed(game, level, i);
-  if (game.moment.sheds > had) nap_say(game, MSG_NAP_POD, i);
+  if (seen === 1) nap_say(game, MSG_NAP_POD, i);
   game_cr_state(game, i, ST_IDLE, 0);
   game_cr_wet(game, i, 0);
+}
+
+// The naps of this place go on one action: a pod whose sleeper's time is up opens and she wakes (nap_wakes). After the creatures' turn.
+export function moment_naps_tick(game, level) {
+  const i = nap_tick(game, level);
+  if (i >= 0) nap_wakes(game, i);
 }
 
 // A nap goes on one action; when its time is up the creature wakes (nap_wakes). Returns 1 when the state took the action,
@@ -232,7 +223,7 @@ export function moment_nap_act(game, level, i) {
   if (place.cr_st[i] !== ST_FULL || sp_naps(place.cr_sp[i]) === 0) return 0;
   const left = place.cr_t[i] - 1;
   if (left > 0) game_cr_state(game, i, ST_FULL, left);
-  else nap_wakes(game, level, i);
+  else nap_wakes(game, i);
   return 1;
 }
 

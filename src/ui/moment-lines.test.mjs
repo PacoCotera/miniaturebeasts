@@ -28,7 +28,7 @@ test('the nap lines: her name once she has one, else the kind or "creature"', ()
   const fig = { msg_a: 2, msg_b: 1 | ((2 * 256 + 5) << 1) };   // known, named (the fifth name of the Untuva's table)
   const name = UNTUVA_NAMES[4];
   assert.equal(nap_line(fig), name + ' eats very well, and naps right here. Let her sleep.');
-  assert.equal(nap_pod_line(fig), name + ' wakes and trundles on. Her pod lies where she slept.');
+  assert.equal(nap_pod_line(fig), name + ' wakes and trundles on.');
   assert.equal(nap_woken_line(fig), 'Your step wakes ' + name + '. She trundles off, and leaves no pod.');
   assert.equal(nap_struck_line(fig), 'The strike wakes ' + name + '. She stays put, and leaves no pod.');
   assert.equal(nap_struck_line({ msg_a: 2, msg_b: 0 }), 'The strike wakes the creature. She stays put, and leaves no pod.');

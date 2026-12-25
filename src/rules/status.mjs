@@ -38,6 +38,7 @@ import { feed_sees } from './feed.mjs';
 import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PARTNER_HEEL } from '../data/partner.mjs';
 import { marks_check_a } from './marks.mjs';
+import { stones_check_a } from './stones.mjs';
 import { day_level } from './day.mjs';
 import { left_new, left_fill, left_feed_fruit, left_way_round, left_hold_fruit, way_to } from './left.mjs';
 import { sweep_find, sweep_find_new, SWEEP_NONE, SWEEP_STONE, SWEEP_POD } from '../state/sweep-find.mjs';
@@ -274,6 +275,10 @@ function check_fill(out, game, lv, world) {
   if (out.check === CHECK_READ_MARK) {   // the Data the read would add, for the label's context forms
     front_find(game, lv, faced);
     out.check_a = marks_check_a(game, lv, faced.slot);
+  }
+  if (out.check === CHECK_TAKE_CHARGE) {   // 1 on a stone that is only warm: its label says the Energy
+    front_find(game, lv, faced);
+    out.check_a = stones_check_a(lv, game, faced.slot);
   }
   return creature;
 }

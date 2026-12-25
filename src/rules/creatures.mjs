@@ -52,7 +52,7 @@ import { ROUND_PACE_EVERY, ROUND_EAT_T, ROUND_STOPS } from '../data/round.mjs';
 import { trundle_tick, TRUNDLE_NOT } from './trundle.mjs';
 import { glow_tick } from './glow.mjs';
 import { dig_spots_make } from './sites-rupar.mjs';
-import { moment_finish, moment_places_eat, moment_napping } from './moment.mjs';
+import { moment_finish, moment_places_eat, moment_napping, moment_naps_tick } from './moment.mjs';
 import { shelter_huddle } from './shelter.mjs';
 import { settle_tick, settle_stays } from './settle.mjs';
 import { bolt_next_site } from './bolt.mjs';
@@ -489,6 +489,11 @@ export function creatures_tick(game, lv, turned, step = NO_STEP) {
   ease_env_fill(game, lv, ease_part(game, turned));
   notice_world(game, lv, step, WORLD);
   calm_world(game, lv);
-  for (let i = 0; i < pl.cr_n; i++) creature_turn(game, lv, i, rt, step);
+  for (let i = 0; i < pl.cr_n; i++) {
+    const before = pl.cr_n;
+    creature_turn(game, lv, i, rt, step);
+    if (pl.cr_n < before) i -= 1;   // she curled up into her pod (a nap): the next stands in her place
+  }
   night_close_settled_now(game, lv);
+  moment_naps_tick(game, lv);
 }

@@ -15,8 +15,9 @@ import { WORD_SWEEP, WORD_SWEEP_SHORT } from '../data/map-words.mjs';
 import {
   GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, LAST_NO_WAY, BED_HERE, GOAL_TARGET, GOAL_LAST, CHECK_TURN, CHECK_WAY_BACK,
   CHECK_READ_MARK, CHECK_READ_PRINTS,
-  CHECK_HER_NAME, CHECK_COME, CHECK_KEEP_TO, GOAL_FRUIT, CHECK_PICK,
+  CHECK_HER_NAME, CHECK_COME, CHECK_KEEP_TO, GOAL_FRUIT, CHECK_PICK, CHECK_TAKE_CHARGE,
 } from '../data/codes.mjs';
+import { WORD_CHECK_TAKE_ENERGY } from '../data/pieces-words.mjs';
 import { WORD_PRINTS_READ_CTX } from '../data/prints-words.mjs';
 import { WORD_GOAL_FIND, WORD_GOAL_FEED, WORD_GOAL_HOME, WORD_GOAL_HOME_AT } from '../data/words.mjs';
 import { WORD_FACE_TURN, WORD_WAY_BACK_TO, WORD_WAY } from '../data/words.mjs';
@@ -67,6 +68,7 @@ export function lines_check(st) {
   if (st.check === CHECK_WAY_BACK) return WORD_WAY_BACK_TO + WORD_WAY[st.check_a];
   if (st.check === CHECK_HER_NAME) return loika_name(st.names, st.check_a) + MID + WORD_WILD_KIND;
   if (st.check === CHECK_COME) return st.pt_name + WORD_PARTNER_COME;
+  if (st.check === CHECK_TAKE_CHARGE && st.check_a === 1) return WORD_CHECK_TAKE_ENERGY;   // a stone that is only warm
   // a hold at camp runs to the next part of day (dawn at night)
   if (st.check === CHECK_KEEP_TO) return CHECK_TEXT[st.check] + WORD_PARTS[(st.part + 1) % WORD_PARTS.length];
   return CHECK_TEXT[st.check];
