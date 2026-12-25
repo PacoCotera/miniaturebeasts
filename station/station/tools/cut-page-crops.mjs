@@ -17,6 +17,7 @@ mkdirSync(out, { recursive: true });
 const Z = JSON.parse(readFileSync(path.resolve(here, "../../ui/specs/station/pods.json"), "utf8")).regions.page.scale, manifest = [];
 const sha = (b) => createHash("sha256").update(b).digest("hex"), load = (id) => { const buf = readFileSync(path.join(masters, id + ".png")), d = decodePNG(buf); return { src: { w: d.width, h: d.height, rgba: d.data }, sha: sha(buf) }; };
 function cut(file, masterId, window, dw, dh, note) {
+  if (!masterId) return;   // an end with no signed master has no crop
   const { src, sha: ms } = load(masterId), win = window.map(Math.round), px = cropPixels(src, win, dw, dh, resample), png = encodePNG(dw, dh, px.rgba);
   writeFileSync(path.join(out, file), png);
   manifest.push({ file, sha256: sha(png), master: masterId + ".png", masterSha256: ms, window: win, size: [dw, dh], note });
