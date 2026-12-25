@@ -1,7 +1,7 @@
 // One press by screen, kept out of main.mjs: the key is already an action, and whichever screen is open takes it (the Probe or her page,
 // the menu, Riding, the Log, the Case from End expedition, the Case, the field). main.mjs does what comes before (the wait, a card, a held
 // place) and after (effects, the card of the clock, the save and the redraw).
-import { ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_WAIT, ACT_REST } from './data/codes.mjs';
+import { ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_LEFT, ACT_RIGHT, ACT_WAIT, ACT_REST } from './data/codes.mjs';
 import {
   PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WAIT, ROW_STAY,
 } from './data/end.mjs';
@@ -15,7 +15,8 @@ import { night_her_cancel } from './rules/night.mjs';
 import { cassettes_card_close } from './rules/cassette.mjs';
 import { end_far, end_run } from './rules/end.mjs';
 import {
-  cargo_open, cargo_return, cargo_open_end, cargo_close, cargo_key, cargo_pod_sel, cargo_asking, cargo_ask_set, CASE_LOG, CASE_RIDING,
+  cargo_open, cargo_return, cargo_leave, cargo_open_end, cargo_close, cargo_key, cargo_pod_sel, cargo_asking, cargo_ask_set,
+  CASE_LOG, CASE_RIDING,
 } from './ui/cargo.mjs';
 import { log_open, log_close, log_key, log_her, LOG_BACK, LOG_CASE, LOG_HER } from './ui/log.mjs';
 import { tab_at, riding_shut, FACE_LOG, FACE_CASE, FACE_RIDING } from './ui/case-tabs.mjs';
@@ -102,16 +103,15 @@ const TAB_OF_SCREEN = [];
 TAB_OF_SCREEN[SCREEN_LOG] = FACE_LOG;
 TAB_OF_SCREEN[SCREEN_CASE] = FACE_CASE;
 TAB_OF_SCREEN[SCREEN_RIDING] = FACE_RIDING;
-const TAB_SHUT = [log_close, cargo_close, riding_close];
+const TAB_SHUT = [log_close, cargo_leave, riding_close];
 const TAB_OPEN = [(game) => log_open(game), () => cargo_return(), () => riding_open()];
 
 // The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log, off the right edge on to Riding
 // (the reference's caseMove). Only the Riding page of no mibi is built, so while the Station holds one the Case stays where it is.
-function case_pad(game, action, pages = 1) {
+function case_pad(game, action) {
   const out = cargo_key(game, action);
-  if (!pages) return;   // the Case of End expedition has no pages beside it: its tally stays
-  if (out === CASE_LOG) { cargo_close(); log_open(game); }
-  else if (out === CASE_RIDING && !riding_shut(game)) { cargo_close(); riding_open(); }
+  if (out === CASE_LOG) { cargo_leave(); log_open(game); }
+  else if (out === CASE_RIDING && !riding_shut(game)) { cargo_leave(); riding_open(); }
 }
 
 // A tap at the screen point (x, y) on a tab of the Log, the Case or Riding opens that page in place of the one that is up, as the pad does
@@ -144,13 +144,14 @@ function end_case_press(game, held, action) {
   } else if (action === ACT_BACK || action === ACT_CASE) {
     cargo_close();
     menu_up(game, 0);
-  } else case_pad(game, action, 0);
+  } else case_pad(game, action);
 }
 
 // The Case, open over the world: its key shuts it, the pad moves its brackets. On a pod with free ground in front the check button asks
 // once, then puts it down and shuts the Case (the press pays what a take pays); back drops the ask first, then shuts the Case.
 function case_press(game, held, action) {
-  if (action === ACT_BACK && cargo_asking() === 1) cargo_ask_set(0);
+  // the first ◀ ▶ only drop the ask: the brackets stay on the cradle
+  if (cargo_asking() === 1 && (action === ACT_BACK || action === ACT_LEFT || action === ACT_RIGHT)) cargo_ask_set(0);
   else if (action === ACT_CASE || action === ACT_BACK) cargo_close();
   else if (action === ACT_CONFIRM) case_put(game, held);
   else case_pad(game, action);

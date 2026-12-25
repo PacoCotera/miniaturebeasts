@@ -128,7 +128,8 @@ function sel_move(action) {
 // The words of the Case's bottom line: what ✓ does ('' for nothing), the way back, "field", and the pages either side ("◀ Log, her pages ·
 // ▶ Riding", the shorter form when the long one does not fit).
 export function cargo_line_set(ok, back = WORD_CASE_BACK, pages = 1) {
-  line_show(obj.row, { ok: type_clean(ok), back: type_clean(back), forms: pages ? (state.shut ? WORD_CASE_PAGES_LOG : WORD_CASE_PAGES).map(type_clean) : [] });
+  const words = state.shut ? WORD_CASE_PAGES_LOG : WORD_CASE_PAGES;
+  line_show(obj.row, { ok: type_clean(ok), back: type_clean(back), forms: pages ? words.map(type_clean) : [] });
 }
 
 export function cargo_is_open() {
@@ -147,14 +148,21 @@ export function cargo_open_end() {
 
 export function cargo_open() {
   cargo_return();
+  state.end = 0;
   state.sel_kind = -1;
   state.sel_idx = -1;
 }
 
 // The Case again from the page beside it (the Log or Riding): the brackets stay where they were left.
+// The Case of End expedition keeps its tally (end) across the turn.
 export function cargo_return() {
   state.open = 1;
-  state.end = 0;
+  state.ask = 0;
+}
+
+// The Case turned away to the Log or Riding: it is not up, but remembers whether it was End expedition's.
+export function cargo_leave() {
+  state.open = 0;
   state.ask = 0;
 }
 
