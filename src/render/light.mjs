@@ -15,8 +15,11 @@ import { SEA_OUT_DUSK, SEA_OUT_NIGHT, steps_set } from '../data/light-steps.mjs'
 
 // The numbers parity/bake-art.mjs gave the pawn's colours that the page's palette lacks (the free numbers, from the top). The reference
 // sends every colour of a prop's file to its nearest colour of the page's own palette and that one through the tile set's dark table; these
-// six numbers are not the page's, so their nearest is looked for among the others.
-const PAWN_ADDED = [228, 251, 252, 253, 254, 255];
+// six numbers are not the page's, so their nearest is looked for among the others. Number 198 is kept out of it as well: it holds the
+// half-way orange of his suit (SUIT_HALF), which no colour's nearest may be.
+const PAWN_ADDED = [198, 228, 251, 252, 253, 254, 255];
+const SUIT_ORANGE = 39;   // the palette number of his suit's main orange (f2671b), his largest colour
+const SUIT_HALF = 198;    // its half-way colour, cc5413: the middle of f2671b and its dusk colour a6420c, which the page's palette lacked
 
 function is_added(colour) {
   for (let i = 0; i < PAWN_ADDED.length; i++) if (PAWN_ADDED[i] === colour) return 1;
@@ -45,8 +48,9 @@ const HERO_HALF = 2;
 // Fills the table the explorer is drawn through at dusk and at night (he is drawn through the dusk step at night, not the night one,
 // so he does not vanish): each number goes to the dark table's entry for its nearest colour of the page's palette. A colour of the
 // page's own is its own nearest. HERO_HALF is the half-way table of the day's change: each number goes to the page's colour nearest the
-// middle of its own colour and its dusk one, so no press moves him by more than half of the dusk's step. The same 256 bytes are
-// filled again for the other step; the one table is all he holds.
+// middle of its own colour and its dusk one (the suit's orange, which has no colour of the page's between, goes to SUIT_HALF by name),
+// so a press moves him by about half of the dusk's step. The same 256 bytes are filled again for the other step; the one table is all
+// he holds.
 function hero_fill(table, palette, dark, stage) {
   for (let colour = 1; colour < 256; colour++) {
     const own = colour * 3;
@@ -56,6 +60,7 @@ function hero_fill(table, palette, dark, stage) {
     table[colour] = palette_nearest(palette, (palette[colour * 3] + palette[dusk * 3]) >> 1,
       (palette[colour * 3 + 1] + palette[dusk * 3 + 1]) >> 1, (palette[colour * 3 + 2] + palette[dusk * 3 + 2]) >> 1);
   }
+  if (stage === HERO_HALF) table[SUIT_ORANGE] = SUIT_HALF;
 }
 
 // The unseen rock of a wall keeps its own shade in the veil: the wall's five greys (the picture's own colour, then the step it takes
