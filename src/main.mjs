@@ -48,6 +48,7 @@ import { end_build, end_tally_running } from './ui/end.mjs';
 import { log_build } from './ui/log.mjs';
 import { map_ask, map_line_show, map_card_show, map_finding, peek_landmark_line } from './ui/map.mjs';
 import { map_hold } from './ui/map-layers.mjs';
+import { gift_windstep } from './rules/call-next.mjs';
 import { screen_build, card_icons_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip,
   screen_hide_band, screen_docked } from './ui/screen.mjs';
 import {
@@ -251,7 +252,7 @@ function hold_set(on) {
   const hold = screen_hold(play);
   if (hold === HOLD_MAP && on === 1) map_hold();
   play.peeking = on === 1 && hold === HOLD_PEEK ? 1 : 0;
-  if (play.peeking === 1) pan_end(pan);
+  if (play.peeking === 1) { pan_end(pan); if (play.game.world !== null) gift_windstep(play.game, play.game.world); }   // looking around reads a Windstep's eight
   view_redraw();
 }
 
