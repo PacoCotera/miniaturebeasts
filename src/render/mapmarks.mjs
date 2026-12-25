@@ -26,7 +26,7 @@ import { known_signs } from '../state/map-signs.mjs';
 // the page has not loaded the creature art.
 const scene = {
   view: null, art: null, game: null, map: null, win: null, size: 0, creature: null, fade: null, signs: null,
-  hide: null, trod_colour: -1, own_scale: 1, plate: 0, scan: 0,   // scan: 1 while the flag's place's tile marks are only noted
+  hide: null, trod_colour: -1, own_scale: 1, plate: 0,
   flag_left: 0, flag_top: 0, flag_wide: 0, flag_high: 0, place_left: 0, place_right: 0,   // the flag in the place being drawn (flag_place)
 };
 // Where the mark being asked about stands: a tile of its place, or a side; and the mini a kind's mark draws.
@@ -396,22 +396,38 @@ function middle_blit(row, piece, cell, left, top) {
   else mark_blit(scene.view, scene.art, piece, x, y);
 }
 
+// The piece a row draws in the place at `cell` at this size, MAPPIECE_NONE where it draws none.
+function row_piece(row, cell) {
+  const piece = scene.size === MAP_SIZE_CLOSE && !plate_row(row) ? row.big : row.small;
+  return loikas_hidden(row, cell) ? MAPPIECE_NONE : piece;
+}
+
 // The marks of one row in the place at `cell`, whose corner is (left, top) in the view.
 function row_draw(row, cell, left, top) {
-  const piece = scene.size === MAP_SIZE_CLOSE && !plate_row(row) ? row.big : row.small;
-  if (piece === MAPPIECE_NONE || loikas_hidden(row, cell)) return;
+  const piece = row_piece(row, cell);
+  if (piece === MAPPIECE_NONE) return;
   const ask = ASKS[row.mark];
   flag_place(cell, left, top);
-  if (scene.scan === 1 && scene.flag_wide === 0) return;
   const instances = ask.count(cell);
   for (let k = 0; k < instances; k++) {
     spot.faded = 0;
     if (ask.there(cell, k) === 0) continue;
-    if (scene.scan === 1) { if (row.stand !== MAPSTAND_ROW && row.stand !== MAPSTAND_KINDS) note_box(row, piece, left, top); continue; }
     if (row.stand === MAPSTAND_ROW) { row_blit(piece, cell, left, top); continue; }
     if (row.stand === MAPSTAND_KINDS) { kinds_blit(cell, left, top); continue; }
     mark_middle(row, left, top, middle);
     middle_blit(row, piece, cell, left, top);
+  }
+}
+
+// Notes the boxes of one row's tile marks in the flag's place `cell`, whose corner is (left, top), as row_draw would stand them.
+function note_row(row, cell, left, top) {
+  const piece = row_piece(row, cell);
+  if (piece === MAPPIECE_NONE || row.stand === MAPSTAND_ROW || row.stand === MAPSTAND_KINDS) return;
+  const ask = ASKS[row.mark];
+  const instances = ask.count(cell);
+  for (let k = 0; k < instances; k++) {
+    spot.faded = 0;
+    if (ask.there(cell, k) !== 0) note_box(row, piece, left, top);
   }
 }
 
@@ -449,12 +465,13 @@ function note_start_place(win, show) {
   const col = (cell % MAPFILE_CELLS_W) - win.col;
   const line = ((cell / MAPFILE_CELLS_W) | 0) - win.row;
   if (col < 0 || line < 0 || col >= win.cols || line >= win.rows) return;
-  scene.scan = 1;
+  const left = win.x + col * MAPFILE_TILES_W * win.scale;
+  const top = win.y + line * MAPFILE_TILES_H * win.scale;
+  flag_place(cell, left, top);
+  if (scene.flag_wide === 0) return;
   for (const row of MAPMARK_ROWS) {
-    if (row_shown(row, show) === 0) continue;
-    row_draw(row, cell, win.x + col * MAPFILE_TILES_W * win.scale, win.y + line * MAPFILE_TILES_H * win.scale);
+    if (row_shown(row, show) !== 0) note_row(row, cell, left, top);
   }
-  scene.scan = 0;
 }
 
 // Draws the marks of every place of the window into view. win: { x, y, scale, col, row, cols, rows }, the places `cols` across and `rows`
