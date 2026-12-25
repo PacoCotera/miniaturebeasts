@@ -124,7 +124,7 @@ export function installBud(st) {
 export function withCapsule(st, i, fn) { const had = WORKING.has(st), was = WORKING.get(st); WORKING.set(st, i); try { return fn(); } finally { if (had) WORKING.set(st, was); else WORKING.delete(st); } }
 // Make capsule i (or none) the one `st.bud` speaks of until the next call: the Incubator's hatch plays on the capsule the player chose in the nursery.
 export function setWorking(st, i) { if (i == null) WORKING.delete(st); else WORKING.set(st, i); }
-export const capsuleFree = (st) => st.caps.findIndex((c) => !c);   // the first free capsule, -1 when none
+export const capsuleFree = (st, want) => (want != null && !st.caps[want] ? want : st.caps.findIndex((c) => !c));   // the wanted capsule when it is free, else the first free one, -1 when none
 export const capsuleBuds = (st) => st.caps.map((c, i) => (isBud(c) ? i : -1)).filter((i) => i >= 0);
 export function freshSt(wid, turn, now = Date.now()) {
   return installBud({ schema: ST_SCHEMA, wid: wid == null ? null : wid, at: now, turn: turn || 0, e: START.e, d: START.d, s: START.s,
@@ -1158,9 +1158,9 @@ export function grow(st, p, settings = DEFAULT_SETTINGS, now = Date.now()) {
 }
 // Grow it (station step 5, the nursery's pod page; walk-4 picture 10): the pod goes into a free capsule and grows on the real clock. A pod is never read first (no sample, no price, nothing revealed) and nothing else is
 // spent: no Energy, no Data, no Essence. Refused only for want of a free capsule (the nursery says so in one line). Returns { ok, bud, capsule } or { ok: false, why: "busy" | "gone" }.
-export function growPod(st, p, settings = DEFAULT_SETTINGS, now = Date.now()) {
+export function growPod(st, p, settings = DEFAULT_SETTINGS, now = Date.now(), want = null) {
   if (!p || !st.tray.includes(p)) return { ok: false, why: "gone" };
-  const i = capsuleFree(st); if (i < 0) return { ok: false, why: "busy" };
+  const i = capsuleFree(st, want); if (i < 0) return { ok: false, why: "busy" };
   const fr = frameFor(p); if (!fr) return { ok: false, why: "gone" };
   const genome = founderGenome(p), sha = genomeSha(genome), pair = p.kinship != null && Array.isArray(p.parents), minutes = pair ? p.minutes : budMinutes(st, 0, settings), first = !!st.firstMibi;
   if (pair) { st.caps[i] = { kind: "cross", species: fr.species.id, sp: p.sp, gs: null, genome, sha, code: nameCode(sha), start: now, minutes, firstEver: first, parents: p.parents, kinship: p.kinship, from: { n: 0, g: p.g, how: "cross", podId: null, of: p.parents.map((q) => q.name) }, read: [...(p.read || [])], shaped: [], early: false };   // a pod of your own pair grows as a cross did: its vigour sets its time
