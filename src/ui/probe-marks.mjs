@@ -75,6 +75,23 @@ function frame_put(out, colour, thick, dash) {
   }
 }
 
+// The tiles of the way, the target, the reach and the cursor: out[tile] gets a copy of the plate and what is drawn on it.
+function way_tiles(out, plate, from) {
+  // the way to a target: its dots and an arrow in the way's own pieces; the target: the four corner marks round the tile
+  out[TILE_WAY] = plate.slice();
+  for (const across of [-14, -8, -2]) piece_put(out[TILE_WAY], from, MAPPIECE_DOT_WAY_20, MIDDLE + across, MIDDLE);
+  piece_put(out[TILE_WAY], from, MAPPIECE_WAY_ARROW_20 + WAY_BEARING_E, MIDDLE + 8, MIDDLE);
+  out[TILE_TARGET] = plate.slice();
+  for (let corner = 0; corner < 4; corner++) {
+    piece_put(out[TILE_TARGET], from, MAPPIECE_CORNER_20 + corner, (corner & 1) * PIECE, (corner >> 1) * PIECE);
+  }
+  // the reach's dashed square and the cursor's frame are lines of the map, drawn here as diagrams
+  out[TILE_REACH] = plate.slice();
+  frame_put(out[TILE_REACH], BONE, 1, { on: MAPREACH_DASH_ON, off: MAPREACH_DASH_OFF });
+  out[TILE_CURSOR] = plate.slice();
+  frame_put(out[TILE_CURSOR], ORANGE, 2, null);
+}
+
 // The pictures of the tiles that stand on the map's pieces. ref: the pack's pictures of the reference's tiles (TILE_REF_COUNT of them, as
 // BGRA bytes); art: the map's pieces (store/mapart.mjs); palette: the walk art's. Returns an array of TILE_COUNT entries, null where the
 // tile keeps the pack's picture, else the BGRA bytes of MARKTILE_SIZE square.
@@ -93,19 +110,7 @@ export function marktiles_make(ref, art, palette) {
   one(TILE_SEEN, MAPPIECE_LOIKA_SEEN_20);
   out[TILE_DOTS] = plate.slice();
   for (const [across, down] of DOT_AT) piece_put(out[TILE_DOTS], from, MAPPIECE_TRODDEN_20, MIDDLE + across, MIDDLE + down);
-  // the way to a target: its dots and an arrow in the way's own pieces; the target: the four corner marks round the tile
-  out[TILE_WAY] = plate.slice();
-  for (const across of [-14, -8, -2]) piece_put(out[TILE_WAY], from, MAPPIECE_DOT_WAY_20, MIDDLE + across, MIDDLE);
-  piece_put(out[TILE_WAY], from, MAPPIECE_WAY_ARROW_20 + WAY_BEARING_E, MIDDLE + 8, MIDDLE);
-  out[TILE_TARGET] = plate.slice();
-  for (let corner = 0; corner < 4; corner++) {
-    piece_put(out[TILE_TARGET], from, MAPPIECE_CORNER_20 + corner, (corner & 1) * PIECE, (corner >> 1) * PIECE);
-  }
-  // the reach's dashed square and the cursor's frame are lines of the map, drawn here as diagrams
-  out[TILE_REACH] = plate.slice();
-  frame_put(out[TILE_REACH], BONE, 1, { on: MAPREACH_DASH_ON, off: MAPREACH_DASH_OFF });
-  out[TILE_CURSOR] = plate.slice();
-  frame_put(out[TILE_CURSOR], ORANGE, 2, null);
+  way_tiles(out, plate, from);
   // his four shapes, one in each quarter of the tile, in the order of the MARK_* codes
   out[TILE_PIN] = plate.slice();
   for (let shape = 0; shape < MARK_SHAPES; shape++) {
