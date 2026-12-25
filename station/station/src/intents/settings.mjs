@@ -117,14 +117,17 @@ function listStep(host, ui, target, verb) {
 
 // ← goes back to the screen Settings was opened from, the ring where it was (a mibi's only while it is still in the room).
 function leave(host, ret) {
-  const to = ret?.screen ?? "home";
-  host.ui.home.f = "settings"; host.goto(to);
+  host.ui.home.f = "settings"; host.goto(ret?.screen ?? "home");
   if (!ret) return;
-  const viv = host.ui.viv, id = /^resident\.(.+)$/.exec(ret.ring ?? "")?.[1];
+  if (ret.viv) Object.assign(host.ui.viv, ret.viv);
+  if (ret.ring) putRing(host, ret.ring);
+}
+// The room's ring goes back on what it was on (a mibi only while it is still in the room).
+function putRing(host, ring) {
+  const viv = host.ui.viv, id = /^resident\.(.+)$/.exec(ring)?.[1];
   const there = id && S.inRoom(host.st, host.st.face?.room ?? 0).find((one) => String(one.id) === id);
-  if (ret.viv) Object.assign(viv, ret.viv);
-  if (!ret.ring || (id && !there)) return;
-  viv.f = ret.ring;
+  if (id && !there) return;
+  viv.f = ring;
   if (there) { viv.pin = viv.last = there.id; host.ui.hab.id = there.id; }
 }
 
