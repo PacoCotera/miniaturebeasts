@@ -10,6 +10,8 @@ import {
 import { CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE } from '../data/codes.mjs';
 import { check_is_idle } from './idle.mjs';
 import { finds_action } from './finds.mjs';
+import { pods_put_check } from './pods.mjs';
+import { PUT_NONE } from '../data/hold.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
 import { COST_MAP_STEP, PART_NIGHT } from '../data/day.mjs';
@@ -20,12 +22,12 @@ import {
   game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear, game_press_start, game_set_cam,
 } from '../state/game.mjs';
 import { game_cross_ask, game_cross_clear, game_flag_is_start } from '../state/cross.mjs';
-import { sweep_read } from './sweep.mjs';
+import { sweep_read, sweep_arrive } from './sweep.mjs';
 import { camera_arrive } from './camera.mjs';
 import { target_arrive, target_follow_arrive } from './target.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
-import { realm_crossable } from '../state/realm.mjs';
+import { realm_crossable, realm_in_range } from '../state/realm.mjs';
 import { realm_neighbour, realm_cell_across, realm_start_index, realm_revealed_start, realm_first_cell } from '../state/realm.mjs';
 import { named_fill_start } from '../state/named.mjs';
 import { world_slot } from '../state/world.mjs';
@@ -41,7 +43,7 @@ import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
 import { sight_call_reach, day_part } from '../state/night.mjs';
 import { moment_clear } from '../state/moment.mjs';
 import { game_cr_storms_clear } from '../state/creature-turn.mjs';
-import { press_action, press_rest_slice } from './press.mjs';
+import { press_action, press_put_down, press_rest_slice } from './press.mjs';
 import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { DOCK_SAY_BROKEN } from '../data/dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
@@ -51,7 +53,7 @@ import { walk_check } from '../state/edge.mjs';
 import { soft_ask } from '../state/soft.mjs';
 import { edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { landing_of, landing_entry } from './landing.mjs';
-import { map_cross_finish, map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
+import { map_cross_finish, map_reveal_square, map_sweep, map_cursor_move, map_step } from './map.mjs';
 import { call_next_door } from './call-next.mjs';
 import { spawn_arrive } from './spawn.mjs';
 import { turn_arrive, turn_world_pass, turn_catch_up } from './turn.mjs';
@@ -156,7 +158,7 @@ function arrive(game, world, entry, dir, along) {
   dock_pods_place(game, world.lv[slot], game.x, game.y);   // a pod the Station returned to this place is buried now, near where he came in
   game_set_cam(game, camera_arrive(game, world.lv[slot]));   // the rule asks this place's first picture, not the one he left
   sight_arrive(game, world.realm);
-  sweep_read(game, game.cell);   // the reference's recordSigns on coming into a place (:2441)
+  sweep_arrive(game);   // the reference's recordSigns on coming into a place (:2441); the arrival line is due
   game_emit(game, EV_ENTERED, game.cell, first);
   if (first && game.msg_kind === MSG_NONE) game_set_msg(game, MSG_PLACE_NAMED, 0, 0);
 }
@@ -233,7 +235,7 @@ function cross_verdict(game, world, dir) {
   }
   const realm = there.realm;
   if (!realm_crossable(realm, verdict.to)) { verdict.why = MSG_SHORE; return; }
-  if (verdict.far === null && !map_in_range(game, verdict.to)) { verdict.why = MSG_RANGE; return; }
+  if (verdict.far === null && !realm_in_range(game, verdict.to)) { verdict.why = MSG_RANGE; return; }
   verdict.slot = world_slot(there, verdict.to);
   if (verdict.slot < 0) { verdict.why = MSG_NOT_ABOARD; return; }
   verdict.land = edge_landing(here, there.lv[verdict.slot], dir, game.y * 256 + game.x, soft_ask(game, game.slot, verdict.slot));
@@ -334,9 +336,11 @@ export function expedition_status(out, game, world) {
   out.cell = game.phase === PHASE_START ? game.cursor : game.cell;
   out.dark = game.phase === PHASE_MAP ? game.strike.dark : 0;   // the start map is before any expedition; a place's fill sets its own
   const first = realm_first_cell(world.realm, world.slot);
+  out.put = PUT_NONE;
   out.storm = game.phase === PHASE_START ? weather_start_gap(game, world.realm.seed, first, game.cursor) : GAP_NONE;
   if (game.phase === PHASE_PLACE) {
     status_fill(out, game, world.lv[game.slot], world);
+    out.put = pods_put_check(game, world.lv[game.slot]);
     out.phase = game.phase;
     out.edge = expedition_edge_crosses(game, world);
     if (edge_needs_tuliko(game, world, out.check) === 1) out.check = CHECK_NEEDS_TULIKO;
@@ -372,6 +376,21 @@ export function expedition_press(game, world, action) {
   if (dock_refuses(game, action)) return;
   const part = day_part(game.spent);
   screen_press(game, world, action);
+  press_after(game, world, part);
+}
+
+// The pod `k` of the Case put down in the place he stands in, as a press of the check button: the place's turn and the day's lines follow.
+// Returns 1 when it was put down.
+export function expedition_put_down(game, world, k) {
+  if (dock_refuses(game, ACT_CONFIRM)) return 0;
+  const part = day_part(game.spent);
+  const put = press_put_down(game, world.lv[game.slot], k, world);
+  press_after(game, world, part);
+  return put;
+}
+
+// What follows every press, the part of day it began in being `part`.
+function press_after(game, world, part) {
   // the press that fell into night closes the fed Loikas of the places he is not in, as it closed those of the place he stands in
   if (part !== PART_NIGHT && day_part(game.spent) === PART_NIGHT) night_fall_elsewhere(game, world);
   // the one call where a press's results are made: what he has seen of the fruit in the place he stands in (a step into another land waits

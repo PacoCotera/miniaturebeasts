@@ -16,6 +16,7 @@ import { rest_hold } from './main-rest.mjs';
 import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active } from './input/pan.mjs';
 import { game_new, game_msg_clear, game_set_gait } from './state/game.mjs';
 import { end_can_send } from './state/hold.mjs';
+import { landmark_pay_load } from './rules/signs-marks.mjs';
 import { restore_write } from './state/restore.mjs';
 import { conditions_fill } from './rules/conditions.mjs';
 import { dock_frozen } from './rules/dock.mjs';
@@ -231,7 +232,7 @@ function press_run(action) {
   fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());
   // a rest at camp ended in this press: if the clock crossed into dusk or night, or the night passed, its painting (a walk or a wait
   // raises none; the day's line says it)
-  const rested = play.game.rest.ends !== rests && end_can_send(play.game) === 1;   // at camp only: a wait away from it raises none
+  const rested = play.game.rest.ends !== rests && play.game.rest.camp === 1;   // at camp only: a wait away from it raises none
   if (rested) card_note(play.game, play.game.rest.from, days);
   game_changed();
 }
@@ -334,10 +335,8 @@ async function game_begin(seed, record) {
   world_slot = -1;
   land_begin(set, play, land_resume, cross_gaps);
   cross_begin([got.home, set], { play, scene, loaded, resume: land_resume });
-  if (side === 1) {   // the record has them now: it is written before the two old keys go, so a reload loses nothing
-    game_save();
-    side_drop();
-  }
+  if (landmark_pay_load(next) > 0 || side === 1) game_save();   // landmarks found before they paid pay once now; saved, with the side keys
+  if (side === 1) side_drop();   // written before the two old keys go, so a reload loses nothing
   return got.fail;
 }
 

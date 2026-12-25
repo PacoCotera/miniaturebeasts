@@ -15,7 +15,7 @@ import { level_make } from '../store/level.mjs';
 import { DIR_UP, DIR_RIGHT, WHY_BLOCKED } from '../data/walk.mjs';
 import {
   CHECK_VEILED, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_POD, CHECK_STILL, MSG_BLOCK_SLAB, MSG_SLAB_BUDGE, MSG_PUSH_POD, MSG_PUSH_MAT, MSG_PUSH_FIND,
-  MSG_NONE, MSG_FULL, MSG_TOOK_POD,
+  CHECK_CASE_FULL, MSG_CASE_FULL, MSG_NONE, MSG_FULL, MSG_TOOK_POD,
 } from '../data/codes.mjs';
 import { CAP, MAT_S, MAT_D, ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, HOW_SLAB, FEAT_SLAB, UNDER_MAT, UNDER_FIND, UNDER_POD } from '../data/hold.mjs';
 import { slabs_x, slabs_y } from './stand.mjs';
@@ -119,7 +119,7 @@ test('a slab does not go onto a pod, another slab or the explorer', () => {
   assert.equal(g.msg_kind, MSG_SLAB_BUDGE);
 });
 
-test('a pod is taken into the case, and with the case full the check button offers nothing', () => {
+test('a pod is taken into the case, and with the case full the check button says so and takes nothing', () => {
   const lv = field(8, 8, [{ x: 4, y: 4, under: UNDER_POD }]);
   const g = at(lv, 4, 5, DIR_UP);
   finds_confirm(g, lv);
@@ -133,7 +133,9 @@ test('a pod is taken into the case, and with the case full the check button offe
   h.hold.pod_n = 2;
   finds_confirm(h, lv);                              // push: the pod shows
   assert.equal(game_here(h).pod.count, 1);
-  assert.equal(finds_action(h, lv), 0);              // the swap with a held pod is a later step's
+  assert.equal(finds_action(h, lv), CHECK_CASE_FULL);   // "Case full": the press only says why; the swap with a held pod is a later step's
+  finds_confirm(h, lv);
+  assert.deepEqual([h.msg_kind, h.msg_a, h.hold.pod_n, game_here(h).pod.count], [MSG_CASE_FULL, NO_LOIKA, 2, 1]);
   assert.equal(pods_take(h, 0), 0);
 });
 

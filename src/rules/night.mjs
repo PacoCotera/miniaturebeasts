@@ -8,7 +8,7 @@
 import { HOW_NIGHT, NO_LOIKA } from '../data/night.mjs';
 import { CASSETTE_CARRIED } from '../data/cassette.mjs';
 import {
-  EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_NONE, CHECK_TAKE_HER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
+  EV_CLOSED, EV_WOKE, EV_TOOK_HER, CHECK_CASE_FULL, CHECK_TAKE_HER, MSG_DUSK, MSG_NIGHT, MSG_DUSK_FED, MSG_NIGHT_FED,
   MSG_NIGHT_FED_MORE, MSG_DUSK_KINDS, MSG_NIGHT_KINDS, MSG_WOKE_SET, MSG_TOOK_HER, MSG_NIGHT_CASSETTE,
 } from '../data/codes.mjs';
 import {
@@ -60,16 +60,16 @@ export function creature_of(game, id) {
 
 // ---------- taking her up ----------
 // The check button in front of her pod, the pod at place `at` of the ground list: "Take her up" while a cradle is free (her pod takes a
-// cradle like any pod, owner 2026-12-04: the case may hold several sleepers); no cradle free, nothing.
+// cradle like any pod, owner 2026-12-04: the case may hold several sleepers); no cradle free, "Case full" (pods_case_full says why).
 export function night_her_check(game) {
-  return hold_pod_room(game) ? CHECK_TAKE_HER : CHECK_NONE;
+  return hold_pod_room(game) ? CHECK_TAKE_HER : CHECK_CASE_FULL;
 }
 
 // The check button pressed in front of her pod. The first press opens the confirm and spends nothing; the second takes her up (her
 // pod's row moves from the ground to the case) and returns 1: the take spends its light.
 export function night_her_confirm(game, at) {
   const pl = game_here(game);
-  if (night_her_check(game) === CHECK_NONE) return 0;
+  if (hold_pod_room(game) === 0) return 0;
   if (game.night.confirm !== at) {
     night_set_confirm(game.night, at);
     return 0;

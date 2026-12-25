@@ -7,7 +7,7 @@ import {
   seen_is_seen, seen_is_seen_in, seen_walk_lift, seen_round_div_sqrt, seen_call_lift, seen_next_door, seen_far_fill, seen_check_walked, seen_tell_lift,
 } from './seen.mjs';
 import { walk_press } from './walk.mjs';
-import { game_new, game_set_cell, game_here, game_cell_lift } from '../state/game.mjs';
+import { game_new, game_set_cell, game_set_out, game_here, game_cell_lift } from '../state/game.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { CALL_R, EDGE_M, EXPLORED_PERCENT, T_ROCK, T_WATER } from '../data/walk.mjs';
@@ -244,6 +244,7 @@ test('far fill: 1 where the veil lies, over the place and EDGE_M tiles round it;
   game_set_cell(g, 5 * MAP_W + 5, 5 * MAP_W + 5);
   game_cell_lift(g, 5 * MAP_W + 5, 2, 3);
   game_cell_lift(g, 5 * MAP_W + 6, 0, 1);
+  game_set_out(g, 5 * MAP_W + 5, 1);        // the Probe's reach: one cell round the start
   const mw = 6 + 2 * EDGE_M;
   const far = new Uint8Array(mw * (6 + 2 * EDGE_M));
   seen_far_fill(g, lv, far);
@@ -254,6 +255,10 @@ test('far fill: 1 where the veil lies, over the place and EDGE_M tiles round it;
   let zeros = 0;
   for (let i = 0; i < far.length; i++) if (far[i] === 0) zeros += 1;
   assert.equal(zeros, 2);
+  game_set_out(g, 5 * MAP_W + 5, 0);   // the reach ends at the place's own edge: the neighbour's lifted tile stays under the veil
+  seen_far_fill(g, lv, far);
+  assert.equal(far[(1 + EDGE_M) * mw + 6 + EDGE_M], 1, 'past the reach');
+  assert.equal(far[(3 + EDGE_M) * mw + 2 + EDGE_M], 0, 'the lifted tile in the place');
 });
 
 test('far fill: the rock rows of a wall column share one answer, shown when the ground at the foot or the lip above is seen', () => {

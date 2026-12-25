@@ -112,6 +112,11 @@ export const POD_DX = 8;
 export const POD_DY = 8;
 export const SLAB_SORT = 1;
 export const POD_SHELL_COUNT = 5;
+// A sleeper's pod wears her kind's shell, whatever ground it lies on: the shell number (a GROUND_*) of each kind, -1 for a kind
+// with none yet (its pod keeps the ground's shell). Loika, Tuikis, Untuva, Azkon, Rupar.
+export const POD_SHELL_OF_KIND = Int8Array.from([
+  GROUND_MEADOW, GROUND_WOOD, GROUND_CAVE, -1, -1, -1, GROUND_POND, GROUND_ROCK, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+]);
 // The hold art's pack (baked/pack/hold.pack): the slab; then for each shell s in 0 .. POD_SHELL_COUNT (the last is the default) the pod
 // at 1x and at 2x; the sealed crate's lid and icon; the field menu's send and cargo icons and the Log's.
 export const HOLD_ENTRY_SLAB = 0;
@@ -123,3 +128,11 @@ export const HOLD_ENTRY_ICON_CARGO = 16;
 export const HOLD_ENTRY_ICON_LOG = 17;
 export const HOLD_ENTRIES = 18;
 export const COLOUR_CREAM = 43;   // the reference's own cream, palette number 43: the dots round a pod a Call showed
+
+// What the Case's check button is on a cradle holding a pod (rules/pods.mjs pods_put_check): PUT_OK when it can be put down on the
+// ground in front of him, PUT_BESIDE on the nearest free tile around him, PUT_NO_ROOM when he is in a field and no tile near him
+// takes one, PUT_NONE where there is no field (Station, map).
+export const PUT_NONE = 0;
+export const PUT_OK = 1;
+export const PUT_NO_ROOM = 2;
+export const PUT_BESIDE = 3;   // it can be put down, but on a tile near him, not the one in front

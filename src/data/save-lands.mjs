@@ -42,7 +42,8 @@ export const SAVE_CROSSES = [
 ];
 // The land's own for good.
 export const SAVE_LAND_KEEPS = [
-  'rev', 'been', 'into', 'walked', 'tile_count', 'tile_cell', 'tile_h', 'tile_rows', 'pl_pt_x', 'pl_pt_y', 'pl_pt_stay', 'cr_count',
+  'rev', 'been', 'into', 'walked', 'tile_count', 'tile_cell', 'tile_h', 'tile_rows', 'pl_pt_x', 'pl_pt_y', 'pl_pt_stay',
+  'pl_paid', 'cr_count',
   'cr_id', 'cr_sp', 'cr_cell', 'cr_b', 'cr_s', 'cr_cv', 'cr_young', 'bare_count', 'bare_cell', 'bare_kind', 'bare_n', 'lc_count',
   'lc_cell', 'lc_id', 'lc_sp', 'lc_x', 'lc_y', 'lc_st', 'lc_t', 'lc_hide', 'lc_face', 'lc_gone', 'lc_live', 'fr_count', 'fr_cell',
   'fr_id', 'fr_x', 'fr_y', 'fr_put', 'fr_next', 'named_count', 'named_id', 'night_eat', 'night_woke', 'pl_turned', 'pl_made',

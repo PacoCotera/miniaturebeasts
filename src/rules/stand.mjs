@@ -131,15 +131,20 @@ export function stand_step(game, lv, at, nx, ny) {
 // A free tile beside (x, y) for a second pod, or for a creature coming out of its hole (the reference's freeAround): reachable ground that
 // can be stood on, nothing on it, no rim line between. Returns y * 64 + x, or -1.
 export function free_around(game, lv, x, y) {
-  const grid = lv.grid;
   for (let k = 0; k < 8; k++) {
     const nx = x + NEXT_DX[k];
     const ny = y + NEXT_DY[k];
-    if (!stand_ground(lv, nx, ny) || !grid.reach[ny * grid.width + nx]) continue;
-    if (stand_on(game, lv, nx, ny, -1) || sites_rim_refuses(lv, x, y, nx, ny)) continue;
-    return ny * 64 + nx;
+    if (stand_pod_free(game, lv, y * 64 + x, nx, ny)) return ny * 64 + nx;
   }
   return -1;
+}
+
+// May a pod lie on tile (nx, ny) next to tile `at` (y * 64 + x): reachable ground that can be stood on, nothing on it, no rim line
+// between. The test of free_around, and of a pod of the Case put down in front of him.
+export function stand_pod_free(game, lv, at, nx, ny) {
+  const grid = lv.grid;
+  if (!stand_ground(lv, nx, ny) || !grid.reach[ny * grid.width + nx]) return false;
+  return !stand_on(game, lv, nx, ny, -1) && !sites_rim_refuses(lv, at % 64, (at / 64) | 0, nx, ny);
 }
 
 // Is (x, y) plain ground: inside the place's ring, reached from the ways in, ground that is stood on, with no bush, stone or cup on it.

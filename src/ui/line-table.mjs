@@ -8,7 +8,8 @@ import {
   CHECK_HOLE_TURF, CHECK_HOLE_ROCK,
   CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, MSG_CASSETTE_CARD, MSG_CASSETTE_FULL, MSG_TOOK_CASSETTE, MSG_NIGHT_CASSETTE, MSG_CASSETTE_LIES,
   MSG_MORNING_FIND,
-  CHECK_COUNT, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_SET_OUT, CHECK_ENTER, CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD,
+  CHECK_COUNT, CHECK_CASE_FULL, CHECK_PICK, CHECK_VEILED, CHECK_FULL, CHECK_SET_OUT, CHECK_ENTER, CHECK_PUSH, CHECK_TAKE_MAT,
+  CHECK_TAKE_FIND, CHECK_POD,
   CHECK_DIG_POD, CHECK_FACE_BEAT, CHECK_OFFER, CHECK_TAKE_HER,
   CHECK_STILL, CHECK_FACE_POD, CHECK_LIFT, MSG_NOTHING_MOVING, MSG_WAIT_WORDS,
   MSG_SET_OUT_DAWN,
@@ -16,7 +17,7 @@ import {
   MSG_SIGN_NOSE_HERE, MSG_SIGN_NOSE_NEAR,
   MSG_SIGN_GLOW_DARK, MSG_SIGN_RING_MORE, MSG_SIGN_HIDE, MSG_RAIN_LULL,
   MSG_SIGN_LANDMARK, MSG_SIGN_LANDMARK_Q, MSG_SIGN_BED, MSG_SIGN_KEEPS, MSG_SIGN_SEEN,
-  MSG_COUNT,
+  MSG_COUNT, MSG_LANDMARK_PAID,
   MSG_LAND_NAMED, MSG_CALL_FRUIT, MSG_CALL_NONE, MSG_TOOK_FRUIT, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK,
   MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_LOIKA, MSG_BLOCK_CREATURE,
   MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_MOVED, MSG_TURN_STORM, MSG_TURN_YOUNG, MSG_TURN_QUIET, MSG_RANGE,
@@ -26,12 +27,13 @@ import {
   MSG_FED, MSG_DUSK_FED, MSG_NIGHT_FED, MSG_NIGHT_FED_MORE, MSG_DUSK_KINDS, MSG_NIGHT_KINDS,
   MSG_NIGHT_WOKEN, MSG_WOKE_SET, MSG_TOOK_HER, MSG_TAKE_ASK,
   MSG_DOCKED, MSG_STATION_HAS,
-  MSG_DOCK_TEACH, MSG_POD_SHUT,
+  MSG_DOCK_TEACH, MSG_POD_SHUT, MSG_CASE_FULL, MSG_PUT_DOWN,
   CHECK_TAKE_CHARGE, CHECK_TAKE_DEW, CHECK_READ_MARK, CHECK_MARK_FULL, CHECK_TAKE_TUFT, CHECK_PRESS_STONE, CHECK_PRESS_TREE,
   CHECK_FACE_STONE, CHECK_FACE_MARK,
   MSG_REFUSE_DEW, MSG_REFUSE_CHARGE, MSG_REFUSE_TUFT, MSG_TOOK_CHARGE, MSG_TOOK_ESSENCE, MSG_READ_MARK, MSG_MARK_FULL, MSG_PRESS_NO_ROOM,
   MSG_PRESS_LOST, MSG_STONE_KEEPS,
-  MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN, MSG_LEE, MSG_DARK_GOES, MSG_DARK_REFUSE, MSG_SKULL_LIES, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST,
+  MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN, MSG_LEE,
+  MSG_SWEEP_SAYS, MSG_DARK_GOES, MSG_DARK_REFUSE, MSG_SKULL_LIES, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST,
   MSG_PT_SETTLES, MSG_PT_BOUNCES,
   MSG_EASE_SAY, MSG_BEAT_SAY, MSG_MEAL_EATING, MSG_MEAL_ATE, MSG_MEAL_AWAY, MSG_DREW_EATING, MSG_DREW_AWAY, MSG_SETTLED,
   MSG_NAP, MSG_NAP_POD, MSG_NAP_WOKEN, MSG_NAP_STRUCK, MSG_ROUND_EAT,
@@ -45,6 +47,7 @@ import {
 } from './moment-lines.mjs';
 import { nap_line, round_eat_line, nap_pod_line, nap_woken_line, nap_struck_line } from './lines-wild.mjs';
 import { habit_tell_line, habit_beat_line, habit_lost_line, habit_note_line, ease_say_line } from './habit-lines.mjs';
+import { lines_sweep_says } from './sweep-lines.mjs';
 import { beat_say_line } from './beat-lines.mjs';
 import { keep_line, keep_bring_line } from './keep-lines.mjs';
 import { WORD_CHECK_UNKNOWN, WORD_CHECK_BRING, WORD_KEEP_TO } from '../data/ease-words.mjs';
@@ -60,7 +63,9 @@ import {
   WORD_CHECK_PUSH, WORD_CHECK_TAKE_MAT, WORD_CHECK_TAKE_FIND, WORD_CHECK_POD, WORD_CHECK_DIG, WORD_BLOCK_SLAB, WORD_BLOCK_POD,
   WORD_SLAB_BUDGE, WORD_PUSHED_POD, WORD_TOOK_POD,
 } from '../data/hold-words.mjs';
-import { WORD_CHECK_OFFER, WORD_CHECK_TAKE_HER, WORD_NEW_DAY_SET_OUT, WORD_MORNING_FIND } from '../data/night-words.mjs';
+import {
+  WORD_CHECK_OFFER, WORD_CHECK_TAKE_HER, WORD_CHECK_CASE_FULL, WORD_NEW_DAY_SET_OUT, WORD_MORNING_FIND,
+} from '../data/night-words.mjs';
 import { WORD_FACE_STILL, WORD_FACE_POD, WORD_FACE_BEAT, WORD_NOTHING_MOVING } from '../data/words.mjs';
 import {
   walk_call_fruit, walk_call_none, walk_dusk, walk_night, walk_new_day, walk_turn_fruit, walk_turn_moved, walk_turn_storm, walk_turn_young,
@@ -71,7 +76,7 @@ import { hold_call_left, hold_push_mat, hold_push_find, hold_full } from './hold
 import {
   night_fed, night_dusk_fed, night_night_fed, night_night_fed_more, night_dusk_kinds, night_night_kinds, night_night_woken, night_woke_set,
   night_took_her,
-  night_pod_shut, night_take_ask,
+  night_pod_shut, night_take_ask, night_case_full, night_put_down,
   night_teach_fruit,
 } from './night-lines.mjs';
 import { dock_say, dock_station_has } from './dock-lines.mjs';
@@ -83,7 +88,7 @@ import {
 import { end_lines_far } from './end-lines.mjs';
 import { wait_lines } from './wait-lines.mjs';
 import {
-  pieces_took_charge, pieces_took_essence, pieces_read_mark, pieces_press_no_room, pieces_stone_keeps,
+  pieces_took_charge, pieces_took_essence, pieces_read_mark, pieces_landmark_paid, pieces_press_no_room, pieces_stone_keeps,
 } from './pieces-lines.mjs';
 import {
   WORD_CHECK_TAKE_CHARGE, WORD_CHECK_TAKE_ENERGY,
@@ -130,6 +135,7 @@ CHECK_TEXT[CHECK_FACE_BEAT] = WORD_FACE_BEAT;
 CHECK_TEXT[CHECK_OFFER] = WORD_CHECK_OFFER;
 CHECK_TEXT[CHECK_OFFER_HOLD] = WORD_CHECK_OFFER;   // the same words: the offer's hold is what pressing it does
 CHECK_TEXT[CHECK_TAKE_HER] = WORD_CHECK_TAKE_HER;
+CHECK_TEXT[CHECK_CASE_FULL] = WORD_CHECK_CASE_FULL;
 CHECK_TEXT[CHECK_LIFT] = WORD_LIFT_TO_EXPLORE;
 CHECK_TEXT[CHECK_STILL] = WORD_FACE_STILL;
 CHECK_TEXT[CHECK_FACE_POD] = WORD_FACE_POD;   // "Turn <way>" and "Way back: <way>" carry a way: ui/lines.mjs lines_check
@@ -169,6 +175,7 @@ MSG_TEXT[MSG_SIGN_KEEPS] = WORD_SIGN_KEEPS;
 MSG_TEXT[MSG_SIGN_SEEN] = WORD_SIGN_SEEN;
 MSG_TEXT[MSG_RAIN_LULL] = WORD_RAIN_LULL;
 MSG_COMPOSE[MSG_SIGN_PARTNER] = (st) => st.pt_name + WORD_PARTNER_WALKS;   // her name comes first
+MSG_COMPOSE[MSG_SWEEP_SAYS] = lines_sweep_says;
 MSG_COMPOSE[MSG_LEE] = (st) => st.pt_name + WORD_PARTNER_LEE[0] + WORD_PARTNER_LEE[1];
 MSG_COMPOSE[MSG_SIGN_RING_MORE] = (st) => WORD_RING_START + st.pt_name + WORD_RING_AFTER;
 MSG_COMPOSE[MSG_PT_SETTLES] = (st) => st.pt_name + WORD_PW_SETTLES;
@@ -181,6 +188,7 @@ MSG_COMPOSE[MSG_SIGN_GLOW_DARK] = (st) => WORD_GLOW_START + st.pt_name + WORD_GL
 MSG_COMPOSE[MSG_TOOK_CHARGE] = pieces_took_charge;
 MSG_COMPOSE[MSG_TOOK_ESSENCE] = pieces_took_essence;
 MSG_COMPOSE[MSG_READ_MARK] = pieces_read_mark;
+MSG_COMPOSE[MSG_LANDMARK_PAID] = pieces_landmark_paid;
 MSG_COMPOSE[MSG_PRESS_NO_ROOM] = pieces_press_no_room;
 MSG_COMPOSE[MSG_STONE_KEEPS] = pieces_stone_keeps;
 
@@ -242,6 +250,8 @@ MSG_COMPOSE[MSG_TOOK_CASSETTE] = cassette_took;
 MSG_COMPOSE[MSG_NIGHT_CASSETTE] = cassette_night;
 MSG_COMPOSE[MSG_CASSETTE_LIES] = cassette_lies;
 MSG_COMPOSE[MSG_POD_SHUT] = night_pod_shut;
+MSG_COMPOSE[MSG_CASE_FULL] = night_case_full;
+MSG_COMPOSE[MSG_PUT_DOWN] = night_put_down;
 MSG_COMPOSE[MSG_BLOCK_CREATURE] = walk_block_creature;
 MSG_COMPOSE[MSG_WAIT_WORDS] = wait_lines;
 MSG_COMPOSE[MSG_DOCKED] = dock_say;

@@ -7,7 +7,7 @@ import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H } from '../data/walk.mjs';
 import { HUD_SHIELD, HUD_POD_EMPTY } from '../data/hud.mjs';
 import { PLATE_BLINK_MS, PLATE_NONE } from '../data/strike.mjs';
-import { COL_INK, COL_STONE, rect_make, image_make } from './parts.mjs';
+import { COL_INK, COL_STONE, COL_CLAY, rect_make, image_make } from './parts.mjs';
 
 const BARS_MAX = 6;           // the most plates a tier could have; a bar past exp_smax is parked below the screen
 const BAR_X = 31;             // the first bar's outline (the grid ends at 27, 4 before it, and the outline stands a pixel left of the bar)
@@ -17,11 +17,14 @@ const PODS_X = 62;            // the first pod slot after three bars; each bar m
 const POD_STEP = 18;
 const POD_Y = 6;
 const PODS_N = 2;
+const POD_FILL_INSET = 2;     // a held pod's slot: the pod's own clay (as her page's pod dot) inside the slot's dashed edge
+const POD_FILL_W = 12;
+const POD_FILL_H = 16;
 const BLINK_STEP_MS = 120;
 const COL_VOID = 0x0c0a12;
 const COL_RED = 0xc93440;     // the core red: a lost plate's fill
 
-const ui = { full: [], rim: [], edge: [], ink: [], loss: [], pod: [] };
+const ui = { full: [], rim: [], edge: [], ink: [], loss: [], pod: [], pod_full: [] };
 
 // hud: the top bar's pieces ({ dsc, width, height }) in the order of data/hud.mjs; parent: the top bar.
 export function plates_build(parent, hud) {
@@ -33,6 +36,7 @@ export function plates_build(parent, hud) {
     ui.loss.push(rect_make(parent, { x: 0, y: SCREEN_H, w: 4, h: 10 }, COL_RED));
   }
   for (let k = 0; k < PODS_N; k++) ui.pod.push(image_make(parent, hud[HUD_POD_EMPTY].dsc, 0, SCREEN_H));
+  for (let k = 0; k < PODS_N; k++) ui.pod_full.push(rect_make(parent, { x: 0, y: SCREEN_H, w: POD_FILL_W, h: POD_FILL_H }, COL_CLAY));
 }
 
 function put(obj, x, y) {
@@ -58,18 +62,22 @@ function bar_show(i, on, full, red) {
 }
 
 // The pod slots after the bars: each bar past three moves them 9 px (the reference's x += smax * 9 + 3);
-// with no bars there is no expedition and none show.
-function pods_show(bars) {
+// with no bars there is no expedition and none show. The first `held` slots (the pods in the case) are full.
+function pods_show(bars, held) {
   const shift = (bars - 3) * BAR_STEP;
-  for (let k = 0; k < PODS_N; k++) put(ui.pod[k], PODS_X + shift + POD_STEP * k, bars > 0 ? POD_Y : SCREEN_H);
+  for (let k = 0; k < PODS_N; k++) {
+    const x = PODS_X + shift + POD_STEP * k;
+    put(ui.pod[k], x, bars > 0 ? POD_Y : SCREEN_H);
+    put(ui.pod_full[k], x + POD_FILL_INSET, bars > 0 && k < held ? POD_Y + POD_FILL_INSET : SCREEN_H);
+  }
 }
 
 // plates: { have: the plates left, max: the plates the tier has, lost: the place in the bar of the plate last lost (-1 for none), at:
-// when (ms; -1 for never) }.
+// when (ms; -1 for never), pods: the pods in the case }.
 export function plates_show(plates, now, motion) {
-  const { have, max, lost, at } = plates;
+  const { have, max, lost, at, pods } = plates;
   const bars = max < BARS_MAX ? max : BARS_MAX;
   const blink = lost !== PLATE_NONE && at >= 0 ? plate_blink_on(now - at, motion) : 0;
   for (let i = 0; i < BARS_MAX; i++) bar_show(i, i < bars ? 1 : 0, i < have ? 1 : 0, blink === 1 && i === lost ? 1 : 0);
-  pods_show(bars);
+  pods_show(bars, pods);
 }

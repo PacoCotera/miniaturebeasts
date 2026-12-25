@@ -6,10 +6,10 @@ import { FLAG, ABSENT, LM_CELL, LM_TILE, land_make } from '../render/map-fixture
 import { mappack_new, mappack_start, mappack_cell, mappack_bytes } from '../land/map-pack.mjs';
 import { mapfile_new, mapfile_load } from '../store/mapfile.mjs';
 import { MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
-import { MAPCARD_LINES, SWEEP_BEAT, SWEEP_BOLT, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20 } from '../data/map.mjs';
+import { MAPCARD_LINES, MAPCARD_ICON_STEP, SWEEP_BEAT, SWEEP_BOLT, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20 } from '../data/map.mjs';
 import {
   game_new, game_set_entered, game_cell_lift, game_sweep_put, game_kinds_put, game_fruit_known_put, game_trod_put, game_set_cell,
-  game_set_target_who, game_set_pos,
+  game_set_target_who, game_here, game_set_pos,
 } from '../state/game.mjs';
 import { her_seen_put, her_keep_put, her_keep_place } from '../state/her.mjs';
 import { HINT_GROVE, HINT_REED, HINT_SHORE } from '../data/diet.mjs';
@@ -21,6 +21,7 @@ import { strike_skull_set } from '../state/strike.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 import { WAY_N } from '../data/walk.mjs';
+import { FEAT_STONE } from '../data/pieces.mjs';
 import { world_hold } from '../state/map-world-fixture.test.mjs';
 import { PHASE_MAP } from '../data/expedition.mjs';
 import { map_card_lines, map_card_finder, target_name, card_pieces } from './map-card.mjs';
@@ -62,9 +63,9 @@ test('a place not known, one only told by the survey, one seen today and one see
 test('a landmark: told and not found, found and named; the place is then called by its name', () => {
   const game = game_new_on(1);
   game_set_entered(game, LM_CELL - 1);
-  assert.deepEqual(card(game, LM_CELL), ['Surveyed · not seen yet', '? · told by the Station']);
+  assert.deepEqual(card(game, LM_CELL), ['Surveyed · not seen yet', '? · a landmark', 'rest here once found']);
   lift(game, LM_CELL, LM_TILE[0], LM_TILE[1]);
-  assert.deepEqual(card(game, LM_CELL), ['Test Stone · seen today', 'Test Stone · a landmark']);
+  assert.deepEqual(card(game, LM_CELL), ['Test Stone · seen today', 'Test Stone · a landmark', 'rest here at night']);
 });
 
 test('look around names a found landmark on his tile or within two tiles, and a landmark not found or farther off not at all', () => {
@@ -95,7 +96,7 @@ test('a landmark found that the Station has not named', () => {
   mapfile_load(map, Uint8Array.from(mappack_bytes(pack)));
   const game = game_new_on(1);
   lift(game, 0, 1, 1);
-  assert.deepEqual(card(game, 0, { ...loaded, map }), ['Meadow · seen today', '? · a landmark, not named']);
+  assert.deepEqual(card(game, 0, { ...loaded, map }), ['Meadow · seen today', '? · a landmark, not named', 'rest here at night']);
 });
 
 test('a name too wide for the line stands alone', () => {
@@ -113,6 +114,24 @@ test('a name too wide for the line stands alone', () => {
   const lines = card(game, 0, { ...loaded, map });
   assert.equal(lines[0], name);
   assert.ok(type_w(type_clean(name + ' · seen today'), 0) > MSG_ROOM);
+});
+
+test('the longest landmark name: its line and the promise under it both stand inside the card\'s width', () => {
+  const name = 'Stone at the Crossing';
+  const pack = mappack_new();
+  mappack_start(pack, 61);
+  const pic = Array.from({ length: 3 }, () => new Uint8Array(MAPFILE_TILES_W * MAPFILE_TILES_H * 9));
+  for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
+    mappack_cell(pack, { told: 1, flag_x: 0, flag_y: 0, landmark: cell === 0 ? { kind: 2, x: 1, y: 1, name } : null, pic });
+  }
+  const map = mapfile_new();
+  mapfile_load(map, Uint8Array.from(mappack_bytes(pack)));
+  const game = game_new_on(1);
+  lift(game, 0, 1, 1);
+  const lines = card(game, 0, { ...loaded, map });
+  assert.deepEqual(lines.slice(1), [name + ' · a landmark', 'rest here at night']);
+  // the line stands after a piece of the map: its room is the card's less the piece's step
+  for (const line of lines.slice(1)) assert.ok(type_w(type_clean(line), 0) + MAPCARD_ICON_STEP <= MSG_ROOM, line);
 });
 
 test('who was seen here: a Loika by her name, today\'s first and then the latest turn; one seen elsewhere is not on it', () => {
@@ -237,6 +256,28 @@ test('a bolt and a slow beat the map marks stand on one line right after the pla
   assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'a charged stone']);
   game_sweep_put(game, FLAG, 0, SWEEP_BOLT | SWEEP_BEAT, 3);
   assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'a pod not found yet, a charged stone']);
+});
+
+test('both a bolt and a slow beat out of sight here: sides too long, the same meanings stand without them', () => {
+  const game = game_new_on(3);
+  game_set_entered(game, FLAG);
+  game_sweep_put(game, FLAG, 0, SWEEP_BOLT | SWEEP_BEAT, 3);
+  const W = 28;
+  const H = 32;
+  const lv = { grid: { width: W, height: H }, feat_n: 1, veilable: new Uint8Array(W * H).fill(1) };
+  lv.feat_kind = [FEAT_STONE]; lv.feat_x = [10]; lv.feat_y = [8]; lv.feat_ch = [2]; lv.feat_id = [2];
+  game.world = { lv: [lv] };
+  game.slot = 0;
+  game.cell = FLAG;
+  game.x = 3; game.y = 26;
+  const here = game_here(game);
+  here.signs = SWEEP_BOLT | SWEEP_BEAT;
+  podw_put(here.pod, 20, 5, 0, 0);
+  here.pod.hid[0] = 1;
+  const lines = [];
+  map_card_lines(loaded, game, FLAG, lines, MANY);
+  assert.equal(lines[1], 'a pod not found yet, a charged stone');
+  assert.deepEqual(card_pieces[1], [MAPPIECE_BEAT_20, MAPPIECE_BOLT_20]);
 });
 
 test('a skull the map marks says where the lost pods lie, first when a beat or a bolt share the tile', () => {

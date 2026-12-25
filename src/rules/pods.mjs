@@ -2,22 +2,27 @@
 // the reference's takePod (a free cradle only: no swap with a full case) and callPlace's `out`. A pod has an id made of a kind
 // and two numbers (data/pod-id.mjs), and a genome seed fixed at the take: the reference's hash(seed, 'gs', its id, its species,
 // the world turn; for a Loika's pod no turn: a wild Loika's young is settled from the start of the world). Writes only through state/.
-import { EV_TOOK_POD, MSG_TOOK_POD } from '../data/codes.mjs';
-import { HOW_SLAB, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX, LAND_MEADOWS } from '../data/hold.mjs';
+import { EV_TOOK_POD, MSG_TOOK_POD, MSG_CASE_FULL, MSG_PUT_DOWN } from '../data/codes.mjs';
+import {
+  HOW_SLAB, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX, LAND_MEADOWS, WORLD_POD_MAX, PUT_NONE, PUT_OK, PUT_NO_ROOM, PUT_BESIDE,
+} from '../data/hold.mjs';
 import { pod_id_spell, pod_id_digits } from '../data/pod-id.mjs';
 import { HOME_KINDS } from '../data/home-kinds.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
-import { MAP_CELLS } from '../data/expedition.mjs';
+import { MAP_CELLS, PHASE_PLACE } from '../data/expedition.mjs';
+import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { game_emit, game_set_msg, game_here, game_press_start } from '../state/game.mjs';
 import {
-  podw_shown_at, podw_put, podw_set_id, podw_set_name, podw_remove, podw_set_out, hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs,
-  hold_pod_set_got, hold_pod_set_atlas, hold_pod_set_name, hold_pod_set_bur, hold_sample_set_id,
-  hold_sample_set_whose, podw_show
+  podw_shown_at, podw_put, podw_put_her, podw_set_id, podw_set_name, podw_remove, podw_set_out,
+  hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs,
+  hold_pod_set_got, hold_pod_set_atlas, hold_pod_set_name, hold_pod_set_bur, hold_pod_take, podw_set_buried, podw_set_night,
+  hold_sample_set_id, hold_sample_set_whose, podw_show
 } from '../state/hold.mjs';
 import { bay_pod_set_gs, bay_pod_set_name, bay_sample_set_id, bay_sample_set_whose } from '../state/bay.mjs';
 import { roster_sp } from '../state/roster.mjs';
 import { dice_start, dice_int, dice_str, dice_bytes, dice_end } from './dice.mjs';
 import { hold_pod_room, hold_sample_id } from './hold.mjs';
+import { stand_pod_free } from './stand.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { day_part } from '../state/night.mjs';
 
@@ -212,6 +217,75 @@ export function pods_take(game, at) {
   pods_to_case(game, at);
   game_emit(game, EV_TOOK_POD, ground, how);
   game_set_msg(game, MSG_TOOK_POD, 0, 0);
+  return 1;
+}
+
+// The check button on a pod with no free cradle: nothing is taken or spent, the line says why (hers by her name, a plain one as it is).
+export function pods_case_full(game, at) {
+  game_press_start(game);
+  game_set_msg(game, MSG_CASE_FULL, game_here(game).pod.loika[at], 0);
+}
+
+// The pod of the case at place `k` lies on tile (x, y) of the place he is in, as it was (the reverse of pods_to_case: kind, ids, name, how,
+// the sleeper and her bed, a dug pod's burial 0): in sight and outlined; a sleeper's pod closes in this night, so she wakes at the next
+// first light. The case's row stays where it is: the caller removes it.
+export function pods_to_ground(game, k, x, y) {
+  const hold = game.hold;
+  const pods = game_here(game).pod;
+  podw_put_her(pods, x, y, {
+    ground: hold.pod_ground[k], how: hold.pod_how[k], loika: hold.pod_loika[k], bx: hold.pod_bx[k], by: hold.pod_by[k],
+  });
+  podw_set_id(pods, pods.count - 1, {
+    sp: hold.pod_sp[k], idk: hold.pod_idk[k], ida: hold.pod_ida[k], idb: hold.pod_idb[k], name: hold.pod_name[k], gs: hold.pod_gs[k],
+  });
+  podw_set_buried(pods, pods.count - 1, 0, hold.pod_bur[k]);
+  podw_set_out(pods, pods.count - 1);
+  if (hold.pod_loika[k] !== NO_LOIKA) podw_set_night(pods, pods.count - 1, game.days);
+}
+
+// The tiles around him, nearest first: the 8 around, then the ring of 16; in each ring the nearer (squared distance) first, ties in the
+// scan order top row to bottom, left to right. A fixed order, so the same spot always puts a pod on the same tile.
+const AROUND = [];
+for (let ring = 1; ring <= 2; ring++) {
+  const ring_tiles = [];
+  for (let dy = -ring; dy <= ring; dy++) {
+    for (let dx = -ring; dx <= ring; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === ring) ring_tiles.push([dx, dy]);
+  }
+  const away = (tile) => tile[0] * tile[0] + tile[1] * tile[1];
+  ring_tiles.sort((near, far) => away(near) - away(far));   // a stable sort keeps the scan order for ties
+  AROUND.push(...ring_tiles);
+}
+
+// Where the pod of the Case goes in a place, or -1 when he is not in a field of one (the Station, the map), when the place holds no more
+// pods, or when no tile takes one: the tile in front if a pod may lie there (stand_pod_free), else the nearest tile around him that takes
+// one. Else its y * 64 + x.
+function put_tile(game, lv) {
+  if (game.phase !== PHASE_PLACE || game.dock.seated !== 0 || game_here(game).pod.count >= WORLD_POD_MAX) return -1;
+  const at = game.y * 64 + game.x;
+  const front = [DIR_DX[game.facing], DIR_DY[game.facing]];
+  const found = [front, ...AROUND].find((off) => stand_pod_free(game, lv, at, game.x + off[0], game.y + off[1]));
+  return found ? (game.y + found[1]) * 64 + game.x + found[0] : -1;
+}
+
+// What the Case's check button is on a cradle holding a pod: PUT_OK when it can be put down in front, PUT_BESIDE when it goes to another
+// tile near him, PUT_NO_ROOM when he is in a field and no tile takes one, PUT_NONE where there is no field (the Station, the map).
+export function pods_put_check(game, lv) {
+  if (game.phase !== PHASE_PLACE || game.dock.seated !== 0) return PUT_NONE;
+  const tile = put_tile(game, lv);
+  if (tile < 0) return PUT_NO_ROOM;
+  return tile === (game.y + DIR_DY[game.facing]) * 64 + game.x + DIR_DX[game.facing] ? PUT_OK : PUT_BESIDE;
+}
+
+// The pod of the case at place `k` is put down on the tile put_tile names (the ask has been answered yes): its row leaves the case for the
+// place's ground list. Spends what taking one up spends (the caller pays COST_TAKE). Returns 1 when put down.
+export function pods_put_down(game, lv, k) {
+  const tile = put_tile(game, lv);
+  if (tile < 0 || k >= game.hold.pod_n) return 0;
+  game_press_start(game);
+  const id = game.hold.pod_loika[k];
+  pods_to_ground(game, k, tile & 63, tile >> 6);
+  hold_pod_take(game.hold, k);
+  game_set_msg(game, MSG_PUT_DOWN, id, 0);
   return 1;
 }
 

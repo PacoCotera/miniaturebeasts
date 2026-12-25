@@ -6,7 +6,7 @@ import {
   PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WAIT, ROW_STAY,
 } from './data/end.mjs';
 import { game_msg_clear } from './state/game.mjs';
-import { expedition_press, expedition_next } from './rules/expedition.mjs';
+import { expedition_press, expedition_put_down, expedition_next } from './rules/expedition.mjs';
 import { her_page_screen } from './rules/her-screen.mjs';
 import { keep_wait_row } from './rules/keep.mjs';
 import { partner_stay, partner_come } from './rules/partner.mjs';
@@ -14,7 +14,9 @@ import { partner_heel, partner_nosing } from './state/partner-lights.mjs';
 import { night_her_cancel } from './rules/night.mjs';
 import { cassettes_card_close } from './rules/cassette.mjs';
 import { end_far, end_run } from './rules/end.mjs';
-import { cargo_open, cargo_open_end, cargo_close, cargo_key, CASE_LOG, CASE_RIDING } from './ui/cargo.mjs';
+import {
+  cargo_open, cargo_open_end, cargo_close, cargo_key, cargo_pod_sel, cargo_asking, cargo_ask_set, CASE_LOG, CASE_RIDING,
+} from './ui/cargo.mjs';
 import { log_open, log_close, log_key, log_her, LOG_BACK, LOG_CASE, LOG_HER } from './ui/log.mjs';
 import { tab_at, FACE_LOG, FACE_CASE, FACE_RIDING } from './ui/case-tabs.mjs';
 import { riding_open,riding_close, riding_key, RIDING_BACK, RIDING_CASE } from './ui/riding.mjs';
@@ -37,6 +39,7 @@ import {
 } from './main-screen.mjs';
 import { platform_now, platform_reduced_motion } from './platform/browser.mjs';
 import { end_seals } from './state/hold.mjs';
+import { finds_put_ok } from './rules/finds.mjs';
 
 // The menu's keys: the row on the check button is done, back shuts it. End expedition works where the expedition was set out from; away
 // from it the message says where the start lies and the menu stays open.
@@ -143,9 +146,22 @@ function end_case_press(game, held, action) {
   } else case_pad(game, action);
 }
 
-// The Case, open over the world: its key shuts it, the pad moves its brackets.
-function case_press(game, action) {
-  if (action === ACT_CASE || action === ACT_BACK) cargo_close(); else case_pad(game, action);
+// The Case, open over the world: its key shuts it, the pad moves its brackets. On a pod with free ground in front the check button asks
+// once, then puts it down and shuts the Case (the press pays what a take pays); back drops the ask first, then shuts the Case.
+function case_press(game, held, action) {
+  if (action === ACT_BACK && cargo_asking() === 1) cargo_ask_set(0);
+  else if (action === ACT_CASE || action === ACT_BACK) cargo_close();
+  else if (action === ACT_CONFIRM) case_put(game, held);
+  else case_pad(game, action);
+}
+
+function case_put(game, held) {
+  const pod = cargo_pod_sel(game);
+  const lv = held.lv[game.slot];
+  if (pod < 0 || finds_put_ok(game, lv) === 0) return;
+  if (cargo_asking() === 0) { cargo_ask_set(1); return; }
+  cargo_ask_set(0);
+  if (expedition_put_down(game, held, pod) === 1) cargo_close();
 }
 
 // The map, open: the check button makes the Loika the finder is on, else the place under its cursor, the target, and again clears it (on
@@ -222,7 +238,7 @@ export function screen_press(game, held, realm, action) {
     case SCREEN_HAUNT: haunt_card_key(game, action); break;
     case SCREEN_WATCH: watch_press(game, held, action); break;
     case SCREEN_END_CASE: end_case_press(game, held, action); break;
-    case SCREEN_CASE: case_press(game, action); break;
+    case SCREEN_CASE: case_press(game, held, action); break;
     default: field_press(game, held, action);
   }
 }

@@ -52,6 +52,15 @@ export const WORD_CARD_WHO_TODAY = ' · seen T';                 // after a Loik
 export const WORD_CARD_SKULL = 'your lost pods lie here';
 export const WORD_CARD_BEAT = 'a pod not found yet';
 export const WORD_CARD_BOLT = 'a charged stone';
+// After a sign's words, the side of the place it lies in: "a charged stone · north side", the middle "· in the middle".
+// What the sweep read and he cannot see, in the bottom line, said with the way as the fruit is ("charged stone north"), by SWEEP_* kind.
+export const WORD_SWEEP = ['', 'charged stone', 'slow beat'];
+// The arrival line (editorial 12-24): the Probe reads it once on coming into the place; the way follows, "close by" within two tiles.
+export const WORD_SWEEP_SAYS = ['', 'The Probe reads a charged stone · ', 'The Probe reads a slow beat · '];
+// The short forms of the bottom line, tried where the middle has no room for the long one ("stone north").
+export const WORD_SWEEP_SHORT = ['', 'stone', 'beat'];
+export const WORD_CARD_SIDE = ' side';
+export const WORD_CARD_MIDDLE = 'in the middle';
 export const WORD_CARD_TRACKS ='Tracks · creatures here';
 export const WORD_CARD_POD = 'Pod · found, not taken';
 export const WORD_CARD_FRUIT_ONE = 'Fruit · seen, not taken';
@@ -64,7 +73,13 @@ export const WORD_SIGN_KEEPS = 'The dotted ring · she keeps here by day.';
 export const WORD_SIGN_SEEN = 'Last seen · she stood here when you last saw her. Faded: an earlier day.';
 export const WORD_CARD_LANDMARK = ' · a landmark';              // after the landmark's name
 export const WORD_CARD_LANDMARK_NO_NAME = '? · a landmark, not named';
-export const WORD_CARD_LANDMARK_TOLD = '? · told by the Station';
+export const WORD_CARD_LANDMARK_TOLD = '? · a landmark';
+export const WORD_CARD_REST = 'rest here at night';             // the card's promise, a line of its own under a found landmark's line
+export const WORD_CARD_REST_TOLD = 'rest here once found';      // the same under a landmark not found
+// The line a landmark's first finding pays with (state of rules/signs-marks.mjs): "<Name> · found · +3 Data", or the count of them.
+export const WORD_LM_NO_NAME = 'A landmark';
+export const WORD_LM_PAID = ' · found · +';
+export const WORD_LM_MORE = [' landmarks found · +', ' Data'];
 export const WORD_CARD_TRAIL = 'Trail · the way you walked';
 // The two lines of names (the editor, bus edf8ca 2026-12-06): the Loikas that keep in the place, the kinds seen in it. The names run on
 // after the words, joined with ', '; names that run past the line's room are cut at the last that fits and end with the count left out.
