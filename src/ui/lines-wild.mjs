@@ -127,7 +127,7 @@ export function nap_line(st) {
 
 export function round_eat_line(st) {
   const name = nap_name(st);
-  return (name !== '' ? name : WORD_ROUND_EAT[0]) + WORD_ROUND_EAT[1];
+  return (name !== '' ? name : text_cap(a_kind(WORD_SPECIES[st.msg_a]))) + WORD_ROUND_EAT;
 }
 
 // Her kind's verb of going: it follows her kind always, known to the Station or not (msg_a holds the kind in both cases).
