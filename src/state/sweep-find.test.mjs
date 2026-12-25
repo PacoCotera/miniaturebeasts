@@ -7,7 +7,7 @@ import { sweep_find, sweep_find_new, sweep_side, game_set_sweep_told } from './s
 import { game_new, game_here } from './game.mjs';
 import { podw_put } from './hold.mjs';
 import { status_new, sweep_arrival_fill } from '../rules/status.mjs';
-import { lines_middle, lines_message } from '../ui/lines.mjs';
+import { lines_middle, lines_message, lines_sweep_need } from '../ui/lines.mjs';
 import { MSG_SWEEP_SAYS, MSG_NONE } from '../data/codes.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
@@ -113,4 +113,27 @@ test('the arrival line stands in an empty box once, and again after an arrival',
   st.msg_kind = game.msg_kind; sweep_arrival_fill(st, game, level());
   assert.notEqual(st.msg_kind, MSG_SWEEP_SAYS);
   assert.notEqual(MSG_NONE, MSG_SWEEP_SAYS);
+});
+
+test('with things to take, every form of the bottom line still carries the sweep, the stone after "to take" never drops', () => {
+  const st = status_new();
+  st.phase = PHASE_PLACE;
+  st.left = 1;
+  st.sweep = 1; st.sweep_way = WAY_NE;
+  const forms = lines_middle(st, 'meadow');
+  assert.ok(forms.slice(0, -1).every((form) => form.includes('stone north-east')));
+  assert.equal(forms[0].endsWith('charged stone north-east'), true);
+  assert.equal(forms.at(-1), '1 to take');   // only where not even the short form fits
+  assert.equal(forms.at(-2), 'stone north-east');
+  assert.equal(forms.at(-3), '1 to take · stone north-east');
+  assert.equal(lines_sweep_need(st), 'stone north-east');
+});
+
+test('with nothing left to take, the stone’s words still have their room and the last form carries them', () => {
+  const st = status_new();
+  st.phase = PHASE_PLACE;
+  st.left = 0;
+  st.sweep = 1; st.sweep_way = WAY_NE;
+  assert.equal(lines_sweep_need(st), 'stone north-east');
+  assert.equal(lines_middle(st, 'meadow').at(-1), 'stone north-east');
 });
