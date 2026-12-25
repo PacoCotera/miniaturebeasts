@@ -32,7 +32,8 @@ import {
   CHECK_FACE_STONE, CHECK_FACE_MARK,
   MSG_REFUSE_DEW, MSG_REFUSE_CHARGE, MSG_REFUSE_TUFT, MSG_TOOK_CHARGE, MSG_TOOK_ESSENCE, MSG_READ_MARK, MSG_MARK_FULL, MSG_PRESS_NO_ROOM,
   MSG_PRESS_LOST, MSG_STONE_KEEPS,
-  MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN, MSG_LEE, MSG_DARK_GOES, MSG_DARK_REFUSE, MSG_SKULL_LIES, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST,
+  MSG_PLATE_LOST_FIRST, MSG_STRUCK_AGAIN, MSG_LEE,
+  MSG_SWEEP_SAYS, MSG_DARK_GOES, MSG_DARK_REFUSE, MSG_SKULL_LIES, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_LOST,
   MSG_PT_SETTLES, MSG_PT_BOUNCES,
   MSG_EASE_SAY, MSG_BEAT_SAY, MSG_MEAL_EATING, MSG_MEAL_ATE, MSG_MEAL_AWAY, MSG_DREW_EATING, MSG_DREW_AWAY, MSG_SETTLED,
   MSG_NAP, MSG_NAP_POD, MSG_NAP_WOKEN, MSG_NAP_STRUCK, MSG_ROUND_EAT,
@@ -46,6 +47,7 @@ import {
 } from './moment-lines.mjs';
 import { nap_line, round_eat_line, nap_pod_line, nap_woken_line, nap_struck_line } from './lines-wild.mjs';
 import { habit_tell_line, habit_beat_line, habit_lost_line, habit_note_line, ease_say_line } from './habit-lines.mjs';
+import { lines_sweep_says } from './sweep-lines.mjs';
 import { beat_say_line } from './beat-lines.mjs';
 import { keep_line, keep_bring_line } from './keep-lines.mjs';
 import { WORD_CHECK_UNKNOWN, WORD_CHECK_BRING, WORD_KEEP_TO } from '../data/ease-words.mjs';
@@ -173,6 +175,7 @@ MSG_TEXT[MSG_SIGN_KEEPS] = WORD_SIGN_KEEPS;
 MSG_TEXT[MSG_SIGN_SEEN] = WORD_SIGN_SEEN;
 MSG_TEXT[MSG_RAIN_LULL] = WORD_RAIN_LULL;
 MSG_COMPOSE[MSG_SIGN_PARTNER] = (st) => st.pt_name + WORD_PARTNER_WALKS;   // her name comes first
+MSG_COMPOSE[MSG_SWEEP_SAYS] = lines_sweep_says;
 MSG_COMPOSE[MSG_LEE] = (st) => st.pt_name + WORD_PARTNER_LEE[0] + WORD_PARTNER_LEE[1];
 MSG_COMPOSE[MSG_SIGN_RING_MORE] = (st) => WORD_RING_START + st.pt_name + WORD_RING_AFTER;
 MSG_COMPOSE[MSG_PT_SETTLES] = (st) => st.pt_name + WORD_PW_SETTLES;

@@ -52,7 +52,7 @@ const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test nam
 
 const TRANSIENT = new Set([
   'haunt', 'ev_kind', 'ev_a', 'ev_b', 'ev_count', 'msg_kind', 'msg_a', 'msg_b', 'note_kind', 'note_a', 'note_b', 'note_pri', 'note_age',
-  'note_n', 'last_why', 'turn_acts', 'waits', 'note_made', 'tells_made', 'beats_made', 'partner', 'still',
+  'note_n', 'last_why', 'turn_acts', 'waits', 'note_made', 'tells_made', 'beats_made', 'partner', 'still', 'sweep_told',
 ]);
 
 // Everything the record is meant to hold of a game, in plain lists: the game record's own fields, then each place the game holds by its cell.
