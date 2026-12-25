@@ -13,12 +13,13 @@ export function openLandNamer(host) {
 }
 // Opens over the mibi up close: the field holds its name selected, capitals, the letters page, the ring on Done (focus.initial).
 // `mode`: "meet" (the first ✓ of the meet) or "rename" (✓ on the name tag).
-export function openNamer(h, mibi, mode) { h.ui.hab.namer = fresh(mode, mibi.id, mibi.name); }
+export function openNamer(h, mibi, mode) { const n = fresh(mode, mibi.id, mibi.name); if (h.ui.screen === "pods") h.ui.pods.namer = n; else h.ui.hab.namer = n; }   // on her page (Rename) the namer is the Pods screen's, as the land's is
 const fresh = (mode, id, text) => ({ mode, id, text, fs: "selected", page: "letters", shift: false, f: "act.done", say: null, sugg: -1 });
 // Closes: nothing written. The ring goes back to the screen beneath: the resident after the meet, the name after a rename (habitat.json focus.entry.namerClosed).
 export function closeNamer(h) {
   const n = namerOf(h); if (!n) return;
   if (n.mode === "land") { h.ui.pods.namer = null; return; }
+  if (h.ui.screen === "pods") { h.ui.pods.namer = null; h.ui.pods.ring = "btn.rename"; return; }   // closed on her page: the ring returns to Rename
   h.ui.hab.namer = null; h.ui.hab.f = n.mode === "meet" ? "resident" : "name";
 }
 const mibiOf = (h, n) => (n.mode === "land" ? null : S.mibiById(h.st, n.id));

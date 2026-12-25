@@ -3,6 +3,7 @@
 // the backdrop on the place step (events.backdrop, the resident's light change riding it or cut at its end, events.backdrop.resident) and the pose step's stand/curl change. Nothing is spent before the second ✓;
 // UI.sit is the visit's memory ({ step, pose, place, focus, armed, from, prev: { glass, resident, cut } }), the mibi is Habitat's shown one (ui.hab.id), and a room key drops it (intents/frame.mjs).
 import * as S from "../state.mjs";
+import { returnToPage } from "./pods.mjs";
 import { offer, beginBlock, beginSitting } from "../sitting.mjs";
 import { poseFor } from "../layered-stand.mjs";
 import { sittingBuild } from "../views/sitting-props.mjs";
@@ -34,8 +35,8 @@ export function focus(h, target) {
   const s = h.ui.sit; if (!s || cardAt(target) < 0 || (s.step !== "pose" && s.step !== "place")) return;
   const before = sittingLook(h); s.focus = target; windowChange(h, before, false);
 }
-// Leaving the screen: the choices are dropped, nothing is spent; Habitat with the ring on Portrait (habitat.json focus.entry.backFromSitting, backFromPortrait).
-function leave(h) { h.ui.sit = null; h.ui.hab.f = "portrait"; h.goto("habitat"); }
+// Leaving the screen: the choices are dropped, nothing is spent; her page with the ring on Portrait.
+function leave(h) { h.ui.sit = null; returnToPage(h, h.ui.hab.id, "btn.portrait"); }
 // The second ✓: the lit gilt dithers out (events.begin steps[0]), and at the screen change's start (steps[1]) the sitting begins (beginSitting), Habitat shows the plate (strings.beganPlate; habitat strings.portraitCameLine when the crate is ready at once, the foot's own word) with the ring on Portrait.
 // Input is held for the whole of events.begin; reduced motion: all on the frame of the key, the screen change a cut.
 function begin(h, m) {
@@ -45,7 +46,7 @@ function begin(h, m) {
     if (h.ui.sit !== s) return;
     const r = beginSitting(h.st, m, s.pose, s.place, h.settings, h.now(), h.sv);
     if (!r.ok) { s.step = "confirm"; h.say(r.msg); return; }
-    h.save(); h.ui.sit = null; h.ui.hab.f = change.focus; h.say(fill(r.wait === 0 ? h.specs.habitat.strings.portraitCameLine : h.specs.sitting.strings.beganPlate, { name: m.name })); h.goto("habitat", 0, moving ? {} : { cut: true });
+    h.save(); h.ui.sit = null; h.say(fill(r.wait === 0 ? h.specs.habitat.strings.portraitCameLine : h.specs.sitting.strings.beganPlate, { name: m.name })); returnToPage(h, m.id, "btn.portrait");
   };
   if (!moving) { go(); return; }
   h.play({ kind: out.kind, target: out.target, from: out.from, ms: out.ms, hold: e.hold, levels: out.levels });

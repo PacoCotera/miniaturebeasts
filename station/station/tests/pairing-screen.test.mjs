@@ -77,7 +77,7 @@ test("the pairing screen names its price in the top bar's signs, from crossCost,
 });
 
 test("item 6: a refused Pair them reads on the screen's line, with no plate and nothing spent (short of Essence)", () => {
-  const { st, a, ps } = world(41), ui = { pods: {}, hab: { id: null }, screen: "habitat" }, { h, said } = fake(st, ui);
+  const { st, a, ps } = world(41), ui = { pods: { focus: { set() {} } }, hab: { id: null }, screen: "habitat" }, { h, said } = fake(st, ui);
   openPair(h, a); st.s = 0; const was = [st.e, st.d, st.s, st.tray.length];
   const before = podsBuild(model(st, ui.pods), pods).line; assert.equal(before.ok, "Pair them"); assert.ok(!before.need, "no reason before the press");
   pairIntent(h, "rail.0", "confirm");
@@ -101,7 +101,7 @@ test("item 4 (ui-pair-rest-1): a resting pair says so in the foot's middle, not 
 });
 
 test("while the pair rests, ✓ makes no pod and sets no refusal, and ↓ leaves the two-pods choice unset", () => {
-  const { st, a, ps } = world(31), ui = { pods: {}, hab: { id: null }, screen: "habitat" }, { h } = fake(st, ui);
+  const { st, a, ps } = world(31), ui = { pods: { focus: { set() {} } }, hab: { id: null }, screen: "habitat" }, { h } = fake(st, ui);
   openPair(h, a); a.pairedAt = [5_000_000 - 60_000]; const e0 = st.e;
   pairIntent(h, "rail.0", "confirm");
   assert.equal(st.tray.length, 0, "no pod"); assert.equal(st.e, e0, "nothing spent"); assert.equal(ui.pods.view, "pair"); assert.equal(ui.pods.pair.refused, undefined, "no refusal set");
@@ -121,7 +121,7 @@ test("a pick with no one to pair with says so on the page (not 'No pods yet')", 
 });
 
 test("◀ ▶ pick the second mibi; ✓ Pair them makes a pod on the shelf and opens the nursery; ← goes to the mibi", () => {
-  const { st, a, ps } = world(41), ui = { pods: {}, hab: { id: null }, screen: "habitat" }, { h, said } = fake(st, ui);
+  const { st, a, ps } = world(41), ui = { pods: { focus: { set() {} } }, hab: { id: null }, screen: "habitat" }, { h, said } = fake(st, ui);
   openPair(h, a); assert.equal(ui.pods.view, "pair"); assert.equal(ui.pods.pair.bId, ps[0]); assert.equal(ui.screen, "pods");
   if (ps.length > 1) { pairIntent(h, "rail.0", "step:right"); assert.equal(ui.pods.pair.bId, ps[1]); pairIntent(h, "rail.0", "step:left"); assert.equal(ui.pods.pair.bId, ps[0]); }
   const e0 = st.e, s0 = st.s; pairIntent(h, "rail.0", "confirm");
@@ -130,7 +130,7 @@ test("◀ ▶ pick the second mibi; ✓ Pair them makes a pod on the shelf and o
   assert.equal(st.s, s0 - 1);
   assert.equal(ui.pods.view, "nursery");
   assert.equal(said.length, 0, "no plate over a page screen")
-  openPair(h, a); pairIntent(h, "rail.0", "back"); assert.equal(ui.screen, "habitat"); assert.equal(ui.hab.id, a.id);
+  openPair(h, a); pairIntent(h, "rail.0", "back"); assert.equal(ui.screen, "pods"); assert.equal(ui.pods.page, a.id, "← opens her page, as the foot says"); assert.equal(ui.hab.id, a.id);
 });
 
 test("the price lines: a refusal takes the takes line's place; they stand in the right column, 8 or more clear above the foot and below the chances", () => {

@@ -83,6 +83,7 @@ int placer_focus(focus_target_t *out, int cap);
 void placer_key(int code);
 /* The hatch card (screens/hatchcard.c), an overlay the same way: she is in her capsule, and where she landed */
 void hatchcard_words(void);
+void hatchcard_capsule(void);   /* her capsule: the interior, her, the shell, the open door (hatchcard.c; the name screen after a hatch draws it too) */
 int hatchcard_focus(focus_target_t *out, int cap);
 void hatchcard_key(int code);
 /* The decision panel (screens/panel.c), an overlay the same way: its words, its targets as they drew them, its keys */

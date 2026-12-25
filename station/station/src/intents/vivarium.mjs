@@ -70,7 +70,7 @@ function plateDo(h, target, act = null, first = false) {
   const list = platesOf(st, h.sv, m, h.settings, Sg(h), S.docked(st)), p = act ? list.find((x) => x.act === act) : list.find((x) => x.id === target); if (!p) return;
   if (p.held) { heldSay(h, p, m); return; }   // the house rule: ✓ on a held plate plays its message plate
   switch (p.act) {
-    case "look": { h.ui.hab.id = m.id; h.ui.hab.f = S.isCarried(st, h.sv, m) ? "name" : "resident"; v.last = m.id; v.f = null; openPage(h, m, 0, "vivarium"); return; }   // Look: her new page; ← comes back here
+    case "look": { h.ui.hab.id = m.id; v.last = m.id; v.f = null; openPage(h, m, null, "vivarium"); return; }   // Look: her new page; ← comes back here
     case "takeAlong": { const r = S.carryAdd(st, h.sv, m); if (r.ok) h.save(); return; }
     case "bringHome": { const r = S.carryHome(st, h.sv, m); if (r.ok) h.save(); return; }
     case "tuckAway": { const r = S.tuckAway(st, h.sv, m, h.now()); if (!r.ok) return; say(h, Mg.tucked, { name: m.name }); h.save(); ringAfterLeaving(h); return; }
@@ -300,12 +300,11 @@ export function intent(h, target, verb, first = false) {
     v.cant = null; return;
   }
   if (stayWith(h, target)) return;
-  const m = S.mibiById(h.st, idOf(target)); if (m) { const held = pickHeld(h.st, h.sv, m, h.settings, Sg(h), S.docked(h.st)); if (held) heldSay(h, held, m); else { h.ui.hab.id = m.id; h.ui.hab.f = "resident"; v.last = m.id; openPage(h, m, 0, "vivarium"); } }   // ✓ on a mibi in the room: look closer, her page (station step 2); ← comes back to the room with the ring on her. Take along, Tuck away, Breed and Return stay on the list's card (the green key)
+  const m = S.mibiById(h.st, idOf(target)); if (m) { const held = pickHeld(h.st, h.sv, m, h.settings, Sg(h), S.docked(h.st)); if (held) heldSay(h, held, m); else { h.ui.hab.id = m.id; h.ui.hab.f = "resident"; v.last = m.id; openPage(h, m, null, "vivarium"); } }   // ✓ on a mibi in the room: look closer, her page (station step 2); ← comes back to the room with the ring on her. Take along, Tuck away, Breed and Return stay on the list's card (the green key)
 }
 // The Add the room card's act (panel.json addRoom): the rule spends ⚡ and adds the room, the room view shows the new room empty with the ring on its chip, and the plate says it is ready.
 export function addRoomNow(h) {
   const r = S.addRoom(h.st, h.settings); if (!r.ok) return r;
-  if (h.ui.screen === "habitat") h.ui.hab.f = "room." + r.room;
   else { const v = viv(h); v.view = "room"; v.f = "room." + r.room; h.showRoom(r.room); }
   h.say(fill(h.specs.panel.strings.addRoom.done, { Room: S.roomName(h.st, r.room) }));
   h.save(); return r;

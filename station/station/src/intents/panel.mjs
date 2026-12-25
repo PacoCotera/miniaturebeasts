@@ -3,7 +3,6 @@
 // The panel is one component for every commitment: a screen opens it with `openPanel(h, screen, id)` and `doCard` below answers the card pressed; the Incubator's Hatch now | Wait is `growNow`.
 import * as S from "../state.mjs";
 import { panelBuild, cardsOf, initialFocus } from "../views/panel-props.mjs";
-import { returnNow } from "./habitat.mjs";
 import { fitNow } from "./bench.mjs";
 import { addRoomNow, returnFromCard } from "./vivarium.mjs";
 import { growNow } from "./incubator.mjs";
@@ -55,13 +54,13 @@ export function intent(h, target, verb, first) {
   else if (card.act === "addRoomHere") addRoomHere(h);
   else if (card.act === "make") makeRoom(h);
   else if (card.act === "growNow") growNow(h);
-  else if (card.act === "return") (ui.screen === "vivarium" ? returnFromCard : returnNow)(h);   // only a mibi's release opens a panel: letting a pod go asks on the button's own face   // Keep is the way out: the panel closes, the screen is as before
+  else if (card.act === "return") returnFromCard(h);   // only a mibi's release opens a panel: letting a pod go asks on the button's own face   // Keep is the way out: the panel closes, the screen is as before
 }
 // The hold ring is full on the Return card (frame.json hold; host: confirm:held): the mibi goes back to the wild, as the old second ✓ did. Any other card does nothing here.
 export function held(h) {
   const ui = h.ui.panel; if (!ui || ui.id === "growNow") return false;
   const card = cardsOf(model(h), h.specs.panel, h.specs.frame, []).find((c) => "card." + c.id === ui.focus); if (!card || card.act !== "return" || card.dim) return false;
   S.logEv(h.st, "Decision panel · " + h.specs.panel.strings[ui.id].title + " · " + card.name); closePanel(h);
-  (ui.screen === "vivarium" ? returnFromCard : returnNow)(h); return true;
+  returnFromCard(h); return true;
 }
 export { panelBuild };

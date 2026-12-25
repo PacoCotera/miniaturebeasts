@@ -74,7 +74,7 @@ test("every kind switched on has its pose picture placed in the masters", () => 
 });
 test("her page and the close view read the moment", () => {
   const st = world(), m = st.mibis[0], on = C.offer(st, m, { room: REEDS, feat: "pool", now: LATER });
-  const up = { screen: "habitat", hab: { care: { moment: on, heldSince: LATER } } };
+  const up = { screen: "pods", pods: { page: m.id }, hab: { care: { moment: on, heldSince: LATER } } };   // the moment runs on her page
   assert.deepEqual(C.upCloseOf(up, LATER + 4000), { id: on.id, fill: 0.5, done: false });
   assert.equal(C.upCloseOf({ ...up, screen: "vivarium" }, LATER), null);
   C.finish(st, m, on, LATER + 9000);

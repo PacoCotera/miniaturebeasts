@@ -9,7 +9,7 @@ export function enterBar(host, msgScreen, id) {
   const bring = ["bring", "lost", "takeover"].includes(mode);   // a held ✓ step stays on the panel
   if (bring) return false;
   const care = host.ui.hab?.care;
-  if (host.ui.screen === "habitat" && care && !care.moment.done) return false;   // the moment runs: the ring stays on her
+  if (host.ui.screen === "pods" && care && !care.moment.done) return false;   // the moment runs: the ring stays on her
   host.ui.bar = { screen: host.ui.screen, msgScreen, focus: id };
   return true;
 }

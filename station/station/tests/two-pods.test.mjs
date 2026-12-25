@@ -123,7 +123,7 @@ test("no button where Pair them is not offered", () => {
 });
 
 test("the intents: ↓ ↑ move the ring, ✓ pairs with what is chosen, a first tap chooses and a second pairs, ◀ ▶ drop the choice", () => {
-  const { st, first } = world(41), ui = { pods: {}, hab: { id: null }, screen: "habitat" }, { host: pad, said } = host(st, ui);
+  const { st, first } = world(41), ui = { pods: { focus: { set() {} } }, hab: { id: null }, screen: "habitat" }, { host: pad, said } = host(st, ui);
   openPair(pad, first); const pair = ui.pods.pair;
   pairIntent(pad, "rail.0", "step:down"); assert.equal(pair.two, true);
   pairIntent(pad, "rail.0", "step:up"); assert.equal(pair.two, false);
@@ -143,7 +143,7 @@ test("one pod by Enter stays one pod; two chosen but short is refused on the scr
 });
 
 test("↓ does nothing where the button is not drawn: no partner, or a blocked one; leaving drops the choice", () => {
-  const { st, first } = world(41), ui = { pods: {}, hab: { id: null }, screen: "habitat" }, { host: pad } = host(st, ui);
+  const { st, first } = world(41), ui = { pods: { focus: { set() {} } }, hab: { id: null }, screen: "habitat" }, { host: pad } = host(st, ui);
   openPair(pad, first); ui.pods.pair.bId = null; pairIntent(pad, "rail.0", "step:down"); assert.ok(!ui.pods.pair.two, "no partner");
   openPair(pad, first); const second = S.mibiById(st, ui.pods.pair.bId), kept = second.parents;
   second.parents = [{ id: first.id, name: first.name, code: first.code, sha: first.sha, genome: first.genome }, null];

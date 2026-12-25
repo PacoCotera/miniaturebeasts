@@ -6,14 +6,14 @@ export function habitatShown(st, sv, habId) {
   const l = st.mibis.filter((m) => !m.released), c = S.carriedIds(st, sv);
   return S.mibiById(st, habId) || l.find((m) => !c.includes(m.id)) || l[0] || null;
 }
-// Once per frame, before the Idle check: on Habitat and awake, the shown resident is watched for dt (clamped to 250 ms inside). Nothing accumulates on Idle or any other screen. Returns the result, or null.
-// Only one mibi up close in rest or meet (habitat.json rules.watch): the mibi chosen there (never habitatShown's fallback when none is), at home and not carried.
+// Once per frame, before the Idle check: on her page (screen "page": the ring on her picture) and awake, the shown resident is watched for dt (clamped to 250 ms inside). Nothing accumulates on Idle or any other screen. Returns the result, or null.
+// Only one mibi up close (habitat.json rules.watch): the mibi chosen there (never habitatShown's fallback when none is), at home and not carried.
 export function watchFrame({ st, sv, settings, screen, idle, habId, dt }) {
   const mibi = watched({ st, sv, screen, idle, habId }); if (!mibi) return null;
   return S.benchWatch(st, sv, mibi, dt, settings);
 }
 function watched({ st, sv, screen, idle, habId }) {
-  if (screen !== "habitat" || idle || habId == null) return null;
+  if (screen !== "page" || idle || habId == null) return null;
   const mibi = habitatShown(st, sv, habId); if (!mibi || mibi.id !== habId || S.isAway(st, sv, mibi) || S.carriedIds(st, sv).includes(mibi.id)) return null;
   return mibi;
 }

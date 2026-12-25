@@ -32,10 +32,11 @@ const press = (h, verb, target = "x") => dispatch(h, { screen: h.ui.screen, targ
 test("blue on a mibi whose kind has no pod carries nothing", () => {
   const st = world(); S.seedAdults(st, "S01", 5, 2, settings); const h = host(st); h.ui.screen = "habitat"; h.ui.hab.id = st.mibis[0].id; assert.equal(carryPlan(h, "research"), null);
 });
-test("a species on the Library: green Visit its mibi up close; blue and purple carry nothing", () => {
+test("a species on the Library: green Visit its mibi, her page; blue and purple carry nothing", () => {
   const st = world(); pod(st, "S01", [], 3); S.seedAdults(st, "S01", 5, 2, settings); const [m] = st.mibis, h = host(st); h.ui.screen = "library"; h.ui.lib.l1 = "S01";
   assert.deepEqual(cuesOf(h).map((c) => [c.key, c.word]), [["habitat", "Visit"]]);
-  key(h, "habitat"); assert.deepEqual([h.went.at(-1), h.ui.hab.id], ["habitat", m.id]); press(h, "back"); assert.equal(h.went.at(-1), "library");
+  key(h, "habitat"); assert.deepEqual([h.went.at(-1), h.ui.hab.id], ["pods", m.id]);   // her page
+  press(h, "back"); assert.equal(h.went.at(-1), "library");
   key(h, "library"); assert.equal(h.ui.carry, null, "nothing to carry: the top");
 });
 test("the second-tap cue is dropped when ← already says its word, kept when the words differ", () => {

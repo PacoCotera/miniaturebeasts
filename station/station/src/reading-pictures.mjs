@@ -178,6 +178,18 @@ function paintOnHand(out, onHand) {
     if (found) paintIcon(out, { rgba: found.rgba(), side: found.w }, at);
   }
 }
+// A rounded box of the page: the fill, or the frame (an orange border and a faint orange fill) when it is the one in hand
+function paintBox(out, box, look) {
+  const { round, fill, hand, F } = look;
+  paintPage(out, box.x - 2, box.y - 2, box.x + box.w + 2, box.y + box.h + 2, (px, py) => { const sd = rrectSd(px, py, box.x, box.y, box.w, box.h, round.radius), edge = clamp01(0.5 - sd); if (edge <= 0) return null;
+    if (!hand) return [fill.map((v) => v / 255), edge];
+    const inner = clamp01(0.5 - (sd + F.border)); return [PAGE_ORANGE, inner > 0.999 ? F.fillPct / 100 : edge - inner * (1 - F.fillPct / 100)]; });
+}
+// The ring on her picture: an orange border inside the picture's edge
+function paintRingPic(out, rp) {
+  const [lx, ly, lw, lh] = rp.rect, x0 = lx + rp.inset, y0 = ly + rp.inset, w = lw - 2 * rp.inset, h = lh - 2 * rp.inset;
+  paintPage(out, x0 - 2, y0 - 2, x0 + w + 2, y0 + h + 2, (px, py) => { const sd = rrectSd(px, py, x0, y0, w, h, rp.radius), edge = clamp01(0.5 - sd); if (edge <= 0) return null; const inner = clamp01(0.5 - (sd + rp.border)); return edge - inner > 0 ? [PAGE_ORANGE, edge - inner] : null; });
+}
 export function pageStagePicture(r) {
   const [W, H] = r.size, [LX, LY, LW, LH] = r.left, out = new Pane(W, H), bg = pixels("vivarium-near-day-544x408");
   for (let i = 0; i < W * H; i++) { out.c.set(r.panel.ground.map((v) => v / 255), i * 3); out.a[i] = 1; }
@@ -185,7 +197,7 @@ export function pageStagePicture(r) {
     for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { const X = x - ox, Y = y - oy; if (X < 0 || Y < 0 || X >= bw || Y >= bh) continue; const i = (Y * bw + X) * 4; out.put((LY + y) * W + LX + x, [sc[i] / 255, sc[i + 1] / 255, sc[i + 2] / 255], 1); } }
   { const cx = LX + LW * 0.45, cy = LY + LH * 0.45, rx = Math.max(LW * 0.45, LW * 0.55) * Math.SQRT2, ry = Math.max(LH * 0.45, LH * 0.55) * Math.SQRT2;   // the shade: clear to 45 % of the ellipse, then 42 % of #080a10 out to the corner
     paintPage(out, LX, LY, LX + LW, LY + LH, (x, y) => { const t = Math.hypot((x - cx) / rx, (y - cy) / ry); return t <= 0.45 ? null : [[8 / 255, 10 / 255, 16 / 255], 0.42 * clamp01((t - 0.45) / 0.55)]; }); }
-  const body = pixels(coatMaster(`mibi-adult-${r.species}-304x312`, r.species, r.coat));
+  const body = r.bare ? null : pixels(coatMaster(`mibi-adult-${r.species}-304x312`, r.species, r.coat));
   if (body) { const bw = r.body.w, bh = Math.round((bw * 312) / 304), sc = resample(body, 304, 312, bw, bh);
     for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const X = r.body.x + x, Y = r.body.y + y, i = (y * bw + x) * 4; if (X < LX || Y < LY || X >= LX + LW || Y >= LY + LH || !sc[i + 3]) continue; out.put(Y * W + X, [sc[i] / 255, sc[i + 1] / 255, sc[i + 2] / 255], sc[i + 3] / 255); } }
   for (const s of r.spots) { const [x1, y1, x2, y2] = s.line; paintPage(out, Math.min(x1, x2) - 3, Math.min(y1, y2) - 3, Math.max(x1, x2) + 3, Math.max(y1, y2) + 3, (x, y) => [PAGE_CREAM, 0.85 * clamp01(1.5 - segDist(x, y, x1, y1, x2, y2))]); }
@@ -199,11 +211,9 @@ export function pageStagePicture(r) {
     paintKeys(out, { blue: r.tagKey }); }   // the blue key's sign before "All of her": it is the key that opens it
   if (r.onHand) paintOnHand(out, r.onHand);
   const Q = r.rows;   // the chapters' rows: a fill, the chapter's ring at the left, the chapter in hand framed (an orange 2.5 px border, 12 % orange fill)
-  for (const c of Q.cells) { const x0 = Q.x, y0 = c.y, F = Q.frame;
-    paintPage(out, x0 - 2, y0 - 2, x0 + Q.w + 2, y0 + Q.h + 2, (x, y) => { const sd = rrectSd(x, y, x0, y0, Q.w, Q.h, Q.radius), edge = clamp01(0.5 - sd); if (edge <= 0) return null;
-      if (!c.hand) return [Q.fill.map((v) => v / 255), edge];
-      const inner = clamp01(0.5 - (sd + F.border)); return [PAGE_ORANGE, inner > 0.999 ? F.fillPct / 100 : edge - inner * (1 - F.fillPct / 100)]; });
-    pageRing(out, x0 + Q.ringX + Q.ring / 2, y0 + Q.h / 2, Q.ring, c.petals.split(","), c.chapter); }
+  for (const c of Q.cells) { paintBox(out, { x: Q.x, y: c.y, w: Q.w, h: Q.h }, { round: Q, fill: Q.fill, hand: c.hand, F: Q.frame }); pageRing(out, Q.x + Q.ringX + Q.ring / 2, c.y + Q.h / 2, Q.ring, c.petals.split(","), c.chapter); }
+  for (const b of r.buttons ?? []) paintBox(out, b, { round: { radius: r.buttonRadius }, fill: r.buttonFill, hand: b.ring, F: r.frame });   // the Portrait and Rename buttons under the rows: a row's fill and corner; the one in hand framed as the chapter in hand is
+  if (r.ringPic) paintRingPic(out, r.ringPic);
   return out.rgba();
 }
 

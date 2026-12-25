@@ -94,7 +94,7 @@ export function wordsOf(mibi) {
 }
 // Her ring's numbers for a host: the moment up close and how full it is now ({ id, fill }) or null.
 export const upCloseOf = (ui, now = Date.now()) => {
-  const up = ui.screen === "habitat" ? ui.hab.care : null;
+  const up = ui.screen === "pods" && ui.pods.page != null ? ui.hab.care : null;
   return up ? { id: up.moment.id, fill: up.moment.done ? 1 : fillOf(up.heldSince, now), done: !!up.moment.done } : null;
 };
 
