@@ -48,7 +48,7 @@ import { log_build } from './ui/log.mjs';
 import { map_ask, map_line_show, map_card_show, map_finding } from './ui/map.mjs';
 import { map_hold } from './ui/map-layers.mjs';
 import { screen_build, card_icons_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip,
-  screen_hide_band } from './ui/screen.mjs';
+  screen_hide_band, screen_docked } from './ui/screen.mjs';
 import {
   platform_load, platform_view, platform_view_palette, platform_screen, platform_keys, platform_frames, platform_now,
   platform_reduced_motion, platform_store_get, platform_store_set, platform_store_remove, platform_say, platform_file_text,
@@ -182,7 +182,7 @@ function view_paint() {
   if (play.game.phase === PHASE_PLACE && play.peeking) peek_redraw();
   else world_redraw();
   boxes_show(up, pawn_right(play), scene.hold_art);
-  screen_view_changed();
+  screen_docked(dock_frozen(play.game)); screen_view_changed();   // seated mid-expedition: the docked card over the dimmed field
 }
 
 // The game as it stands as the codec's text: written into the page's storage after every key, and carried by the dock to the Station.
@@ -194,7 +194,7 @@ function game_save() { platform_store_set(STORE_KEY, save_text()); }
 
 // A card is up (dusk, night, dawn): the check button passes it, every other key is spent on it.
 function card_key(action) {
-  if (action !== ACT_CONFIRM) return;
+  if (action !== ACT_CONFIRM || dock_frozen(play.game) === 1) return;   // seated mid-expedition only the Dock control does anything
   card_pass();
   view_redraw();
 }
@@ -206,7 +206,7 @@ function key_taken(key, action) {
   if (boot_press(action) === 1) return 1;
   if (!play.ready || play.peeking) return 1;
   if (action === ACT_DOCK || action === ACT_LIFT) { page_dock(action); return 1; }
-  if (card_is_up() === 1) { card_key(action); return 1; }
+  if (dock_frozen(play.game) === 1 || card_is_up() === 1) { card_key(action); return 1; }
   return land_key_held(key, action >= ACT_UP && action <= ACT_RIGHT ? 1 : 0);
 }
 

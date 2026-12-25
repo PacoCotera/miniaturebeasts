@@ -113,6 +113,17 @@ test('docked in the middle of an expedition the field is frozen: a field press s
   assert.equal(g.msg_a, DOCK_SAY_FIRST, 'a lift starts the first line again');
 });
 
+test('docked mid-expedition and lifted again, the field is as it was: same place, nothing spent, no box, the clock not touched', () => {
+  const g = game_new();
+  game_set_phase(g, PHASE_PLACE);
+  const before = [g.cell, g.x, g.y, g.phase, g.presses, g.days, g.spent, g.msg_kind];
+  dock_seat(g);
+  assert.equal(dock_frozen(g), 1);
+  dock_lift(g);
+  assert.deepEqual([g.cell, g.x, g.y, g.phase, g.presses, g.days, g.spent, g.msg_kind], before);
+  assert.equal(dock_frozen(g), 0);
+});
+
 test('docked with no expedition out, the Dock press says nothing; the offer tells the Station whether one is out', () => {
   const g = game_new();
   game_set_phase(g, PHASE_START);
