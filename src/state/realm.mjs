@@ -7,6 +7,7 @@ import { FIRST_START } from '../data/first-start.mjs';
 import { LAND_BESIDE } from '../data/land-beside.mjs';
 import { LAND_NONE, LAND_UNBAKED, LAND_BAKED, ATLAS_W } from '../data/map.mjs';
 import { LAND_MEADOWS } from '../data/hold.mjs';
+import { FIT_N, FIT_S, FIT_W, FIT_E } from '../data/fit.mjs';
 
 // The cell `dx` columns and `dy` rows from `cell`, or -1 off the map. The one place that says where the map ends.
 export function realm_cell_by(cell, dx, dy) {
@@ -88,4 +89,20 @@ export function realm_start_index(realm, cell) {
 // also asks the side's own rule on the two places' levels (state/edge.mjs); the realm alone does not hold that.
 export function realm_crossable(realm, cell) {
   return cell >= 0 && realm.pass[cell] !== 0 && realm.island[cell] === 0 && realm.water[cell] === 0 ? 1 : 0;
+}
+
+const SIDE_BIT = [FIT_N, FIT_S, FIT_W, FIT_E];   // the manifest's side order N, S, W, E: the walk's directions up, down, left, right
+
+// The same from the manifest's kinds of the four sides (`kinds` null: all open) for a cell of an expedition that starts at `start` with
+// `range`; the stones' warm choice asks it of places the game does not hold. `beside` (the world's, state/world.mjs): a side past the
+// map's edge with the land beyond it in hand is shut by nothing: it opens as any side does.
+export function fit_sides_of(cell, kinds, start, range, beside = null) {
+  let sides = 0;
+  for (let k = 0; k < 4; k++) {
+    const across = realm_neighbour(cell, k);
+    if (across < 0 && beside !== null && beside[k] !== null) continue;
+    const kind = kinds ? kinds[k] : 0;
+    if (kind !== 0 || across < 0 || realm_cheb(across, start) > range) sides |= SIDE_BIT[k];
+  }
+  return sides;
 }
