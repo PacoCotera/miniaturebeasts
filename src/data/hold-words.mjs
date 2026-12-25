@@ -57,7 +57,8 @@ export const WORD_CASE_POD_HOW = 'picked up';
 export const WORD_CASE_POD_AT = 'goes to the nursery';
 // Putting a pod of the Case down on the ground in front (editorial 12-24): always "pod" and "it", a sleeper's too.
 export const WORD_PUT_DOWN = 'Put down the pod';
-export const WORD_PUT_NO_ROOM = 'No free ground in front to put it down';
+// one sentence, set on the Case's two lines under the pod's name (it does not fit one)
+export const WORD_PUT_NO_ROOM = ['No free ground in front', 'to put it down'];
 export const WORD_PUT_ASK = ['Put ', "'s pod down here?"];
 export const WORD_PUT_ASK_PLAIN = 'Put this pod down here?';
 export const WORD_PUT_KEEP = '← Keep it';   // under the ask; the bottom line's back word is the same without its arrow

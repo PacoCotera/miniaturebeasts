@@ -334,7 +334,7 @@ function put_words(game, down) {
   const asking = pod >= 0 && down === PUT_OK && state.ask === 1;
   if (!asking) state.ask = 0;
   if (pod < 0 || down === PUT_NONE) { cargo_line_set(''); return; }
-  if (down === PUT_NO_ROOM) { cargo_line_set(''); thing.took = WORD_PUT_NO_ROOM; return; }
+  if (down === PUT_NO_ROOM) { cargo_line_set(''); [thing.how, thing.took] = WORD_PUT_NO_ROOM; return; }
   if (!asking) { cargo_line_set(WORD_PUT_DOWN); return; }
   const who = game.hold.pod_loika[pod];
   thing.how = who >= 0 ? WORD_PUT_ASK[0] + loika_name(game.night.name_no, who) + WORD_PUT_ASK[1] : WORD_PUT_ASK_PLAIN;
