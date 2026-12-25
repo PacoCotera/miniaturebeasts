@@ -31,6 +31,7 @@ function reach_has(list, count, cell) {
 
 // The reach from `start` with `range`, in REACH_CELLS: a first start's baked list (nothing about it moves), else the spread of any other.
 export function reach_of(realm, start, range) {
+  if (start < 0) return 0;   // no start, no reach
   const at = realm_start_index(realm, start);
   if (at < 0) return reach_spread(realm, start, range);
   const count = realm.reach_n[at];
