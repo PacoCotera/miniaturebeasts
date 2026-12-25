@@ -271,7 +271,7 @@ function flag_place(cell, left, top) {
   scene.flag_top = Math.min(Math.max(y, top), top + MAPFILE_TILES_H * scale - scene.flag_high);
 }
 
-// Where marks that stepped aside from the flag came to rest, by place (LANDED_MAX of x, y, wide, high each): a later mark keeps clear of them.
+// Where marks that stepped aside from the flag came to rest, by place (LANDED_MAX of x, y, wide, high each): a later mark stays clear.
 const LANDED_MAX = 8;
 const landed_n = new Uint8Array(MAPFILE_CELLS);
 const landed = new Int16Array(MAPFILE_CELLS * LANDED_MAX * 4);
@@ -287,14 +287,15 @@ function taken(cell, x, y, wide, high) {
   if (on_flag(x, y, wide, high)) return true;
   for (let k = 0; k < landed_n[cell]; k++) {
     const at = (cell * LANDED_MAX + k) * 4;
-    if (x < landed[at] + landed[at + 2] && x + wide > landed[at] && y < landed[at + 1] + landed[at + 3] && y + high > landed[at + 1]) return true;
+    const across = x < landed[at] + landed[at + 2] && x + wide > landed[at];
+    if (across && y < landed[at + 1] + landed[at + 3] && y + high > landed[at + 1]) return true;
   }
   return false;
 }
 
 // The flag is drawn last, so a mark that would lie under it steps aside: the left edge for a wide by high mark at (x, y), moved to the
 // free side of the flag, flush with it (the other side when this one is outside the place or is taken); unchanged when the mark does not
-// touch the flag or neither side holds it. Where it lands is kept for the marks after it.
+// touch the flag or neither side holds it. Where it lands is noted for the marks after it.
 function aside_x(cell, x, y, wide, high) {
   if (!on_flag(x, y, wide, high)) return x;
   const before = scene.flag_left - wide;
