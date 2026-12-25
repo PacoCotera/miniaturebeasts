@@ -41,7 +41,7 @@ import { reeds_place, reed_sort_over, reed_touches, head_sort, picture_on } from
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
 import { partner_drawn, partner_drop, pair_hidden, partner_in_pack, partner_pose, partner_frame, partner_lift } from './partner.mjs';
-import { partner_tile, partner_flip, POSE_IDLE } from './partner.mjs';
+import { partner_tile, partner_flip, TILE_X, TILE_Y, TILE_STEPS, POSE_IDLE } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 import { tdig_grit_of, gaps_add, gap_draw } from './tuikis-dig.mjs';
@@ -100,7 +100,7 @@ const grit_at = { x: 0, y: 0 };   // where the grit of a dig is drawn
 function grit_draw(port, art, sc, pose, at) {
   const grit = tdig_grit_of(art, pose);
   const tile = { x: Math.floor(pose.x / TILE), y: Math.floor(pose.y / TILE) };
-  if (grit !== null) port_blit(port, at.x, at.y, grit, lit(sc, port, tile.x, tile.y, sc.light.ground));
+  if (grit !== null) port_blit(port, at.x, at.y, grit, lit(sc, port, tile[TILE_X], tile[TILE_Y], sc.light.ground));
 }
 
 // A wild one as the reference draws it (render/fx.mjs wild_pose): step frame, bob, jiggle, the curled sleeper; marks: wild-marks.mjs.
@@ -138,10 +138,10 @@ function partner_draw(port, art, sc) {
   const frames = creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES);
   if (partner_in_pack(frames) === 0) return;
   const pose = partner_pose(sc.game, light_is_night(sc.light), sc.lee, sc.now);
-  const tile = partner_tile(sc), walks = tile.steps === 1 && pose === POSE_IDLE && frames >= 2;
+  const tile = partner_tile(sc), walks = tile[TILE_STEPS] === 1 && pose === POSE_IDLE && frames >= 2;
   const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + (walks ? CREATURE_IDLE_FRAMES : 0)];
   const frame = partner_frame(pose, art, idle, sc);
-  const at = { x: (tile.x + APRON) * TILE, y: (tile.y + APRON) * TILE };
+  const at = { x: (tile[TILE_X] + APRON) * TILE, y: (tile[TILE_Y] + APRON) * TILE };
   const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX, drop = partner_drop(sc.game, sc.lv);
   const top = at.y + PAWN_DY + drop - partner_lift(pose, sc), flip = partner_flip(sc.game, tile, pose);
   const picture = pic_of(frame, CREATURE_SIZE, drop === 0 ? CREATURE_SIZE : sunk_by(frame, CREATURE_SIZE, drop), flip);
@@ -299,9 +299,9 @@ function extra_fill(sc, world, set) {
     const left = (here.cr_x[i] + APRON) * TILE + PAWN_DX, top = (here.cr_y[i] + APRON) * TILE + PAWN_DY;
     extra_add(head_sort(world, set, left, top, here.cr_y[i] * TILE + CREATURE_SORT), CREATURE_SLOT - i);
   }
-  if (partner_drawn(sc.game) === 1 && creature_seen(sc, tile.x, tile.y) === 1) {   // beside the wild ones, by her feet
-    const left = (tile.x + APRON) * TILE + PAWN_DX, top = (tile.y + APRON) * TILE + PAWN_DY;
-    extra_add(head_sort(world, set, left, top, tile.y * TILE + CREATURE_SORT), PARTNER_SLOT);
+  if (partner_drawn(sc.game) === 1 && creature_seen(sc, tile[TILE_X], tile[TILE_Y]) === 1) {   // beside the wild ones, by her feet
+    const left = (tile[TILE_X] + APRON) * TILE + PAWN_DX, top = (tile[TILE_Y] + APRON) * TILE + PAWN_DY;
+    extra_add(head_sort(world, set, left, top, tile[TILE_Y] * TILE + CREATURE_SORT), PARTNER_SLOT);
   }
   gaps_add(sc, find_seen, extra_add, GAP_SLOT, CREATURE_SORT);
   extra_feats(sc);

@@ -121,8 +121,12 @@ export function dig_help_event(kind, now, motion, game) {
   help[HELP_BEGAN] = now + (Math.abs(tx - help[HELP_FX]) + Math.abs(ty - help[HELP_FY])) * DIG_WALK_MS;
 }
 
-// Where she is while she goes to the bank: a straight walk, along the row then along the column, one tile a moment. Fills `at` (x, y, the
-// tile; odd, 1 on every other tile; face, -1 when she goes left) and says 1; 0 when she is not walking (no walk, or it is over).
+// Where she is while she goes to the bank: a straight walk, along the row then along the column, one tile a moment. Fills `at` (WALK_X,
+// WALK_Y the tile; WALK_ODD 1 on every other tile; WALK_FACE -1 when she goes left) and says 1; 0 when she is not walking.
+export const WALK_X = 0;
+export const WALK_Y = 1;
+export const WALK_ODD = 2;
+export const WALK_FACE = 3;
 export function dig_help_walk(game, now, at) {
   if (help[HELP_BEGAN] < 0 || now >= help[HELP_BEGAN] || help[HELP_CELL] !== game.cell) return 0;
   if (game_here(game).pt_stay !== PARTNER_AWAY) return 0;   // his next step called her back: she is at his heel
@@ -130,10 +134,10 @@ export function dig_help_walk(game, now, at) {
   const total = along + Math.abs(help[HELP_TY] - help[HELP_FY]);
   const done = total - Math.ceil((help[HELP_BEGAN] - now) / DIG_WALK_MS);
   const [go_x, go_y] = [Math.min(done, along), Math.max(0, done - along)];
-  at.x = help[HELP_FX] + Math.sign(help[HELP_TX] - help[HELP_FX]) * go_x;
-  at.y = help[HELP_FY] + Math.sign(help[HELP_TY] - help[HELP_FY]) * go_y;
-  at.odd = done & 1;
-  at.face = help[HELP_TX] < help[HELP_FX] && done < along ? -1 : 1;
+  at[WALK_X] = help[HELP_FX] + Math.sign(help[HELP_TX] - help[HELP_FX]) * go_x;
+  at[WALK_Y] = help[HELP_FY] + Math.sign(help[HELP_TY] - help[HELP_FY]) * go_y;
+  at[WALK_ODD] = done & 1;
+  at[WALK_FACE] = help[HELP_TX] < help[HELP_FX] && done < along ? -1 : 1;
   return 1;
 }
 

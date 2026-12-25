@@ -71,7 +71,7 @@ export const EV_HEARD = 43;           // a = the Loika's id: her ear took his st
 export const EV_TELL = 44;            // a = the Loika's id, b = the habit: her tell was said (a habit is about to start)
 export const EV_DUG = 45;             // a, b = the tile: a Rupar went to ground on a fresh hole there (render/holes.mjs shows her go down)
 export const EV_DIG_HELP = 46;        // a, b = the cut's left column, lip row: his Rupar dug a way there (render/dig.mjs)
-export const EV_DIG_FROM = 47;        // a, b = the tile his Rupar stood on at the press that dug a way (just before EV_DIG_HELP; render/dig.mjs walks her from it)
+export const EV_DIG_FROM = 47;        // a, b = the tile his Rupar left to dig a way (before EV_DIG_HELP; render/dig.mjs)
 export const EV_COUNT = 48;
 
 // ---- Check button labels: what the check button says in front of what he faces
@@ -200,7 +200,7 @@ export const MSG_STATION_HAS = 41;
 export const MSG_DOCK_TEACH = 42;     // on the start map with a crate in the Bay and nothing else to say: "Dock: the key below"
 export const MSG_BLOCK_WADE = 43;     // "Shallow water · a Tuliko could take you over"
 export const MSG_BLOCK_SCREE = 44;    // "Loose scree · a Tuliko could take you over"
-export const MSG_DIG_LINE = 45;       // a = 0 up or 1 down, b = the last line made, 0 to 3: the words of his Rupar's digs (ui/dig-lines.mjs); the page shows the line of the dig on show
+export const MSG_DIG_LINE = 45;       // a = 0 up or 1 down, b = the last line, 0 to 3 (ui/dig-lines.mjs); the page shows the dig on show's
 export const MSG_PRESS_BUMP = 46;     // "Press fruit on a stone or tree · or put it down"
 export const MSG_WAIT_WORDS = 47;    // a wait that changed the weather: a and b hold the parts (rules/wait-words.mjs, data/wait-words.mjs)
 export const MSG_REFUSE_DEW = 48;     // a full hold of Essence: "Your Essence is full (20 of 20) · the cup keeps its dew"; nothing is spent

@@ -82,7 +82,9 @@ test('the press digs three times, opens the way with its last line and the event
   const place = game_here(s.g);
   assert.deepEqual([place.pt_x, place.pt_y, partner_away(s.g), partner_heel(s.g)], [LEFT + 1, FOOT, 1, 0]);
   const lines = [];
-  for (let k = 0; k < s.g.note_n; k++) if (s.g.note_kind[k] === MSG_DIG_LINE) lines.push(MSG_COMPOSE[MSG_DIG_LINE]({ msg_a: s.g.note_a[k], msg_b: s.g.note_b[k] }));
+  for (let k = 0; k < s.g.note_n; k++) {
+    if (s.g.note_kind[k] === MSG_DIG_LINE) lines.push(MSG_COMPOSE[MSG_DIG_LINE]({ msg_a: s.g.note_a[k], msg_b: s.g.note_b[k] }));
+  }
   assert.deepEqual(lines, ['there is a way up now'], 'one note: the last of the four, the page paces the others with the digs');
   assert.equal(s.g.ev_kind[s.g.ev_count - 1], EV_DIG_HELP);
   const from = s.g.ev_count - 2;

@@ -6,10 +6,9 @@
 import { DIR_UP, DIR_DOWN } from '../data/walk.mjs';
 import { CHECK_NONE, CHECK_DIG_UP, CHECK_DIG_DOWN, EV_DIG_HELP, EV_DIG_FROM, MSG_DIG_LINE } from '../data/codes.mjs';
 import { DUG_WAY, DUG_DONE, DUG_MAX } from '../data/dug.mjs';
-import { NOTE_PRI_DAY } from '../data/day.mjs';
 import { PARTNER_HEEL, PARTNER_AWAY } from '../data/partner.mjs';
 import { game_emit, game_press_start, game_here } from '../state/game.mjs';
-import { game_note_say, game_note_top } from '../state/note-say.mjs';
+import { game_note_say_day, game_note_top } from '../state/note-say.mjs';
 import { game_partner_put, game_partner_stay } from '../state/partner.mjs';
 import { partner_heel, partner_reach, partner_rupar, partner_away } from '../state/partner-lights.mjs';
 import { dug_at } from '../state/dug.mjs';
@@ -53,8 +52,8 @@ function dig_tile_y(game, lip) {
   return game.facing === DIR_DOWN ? lip : bank_foot(lip);
 }
 
-// The press on "dig a way up / down": the third dig opens the way. The one note it makes says the last line of the digs she made (a dig
-// each, and the opening as a fourth); the page shows the line of the dig that is on show (render/dig.mjs dig_help_line).
+// The press on "dig a way up / down": the third dig opens the way. The one note it makes (only when the way opens) says the last line (a
+// dig each, and the opening as a fourth); the page shows the line of the dig that is on show (render/dig.mjs dig_help_line).
 export function partner_dig_press(game, lv, places) {
   game_press_start(game);
   const k = site_of(game, lv);
@@ -77,8 +76,9 @@ export function partner_dig_press(game, lv, places) {
   } else {
     game_partner_stay(game, PARTNER_HEEL);   // nothing dug: she is at his heel, he may press again
   }
+  if (opened === 0) return;   // a stop dug nothing: no dig line
   // louder than a notice sign (a first-time sign waits for its own turn), and than the press's other plain lines
-  game_note_say(game, MSG_DIG_LINE, way, made + opened - 1, NOTE_PRI_DAY);
+  game_note_say_day(game, MSG_DIG_LINE, way, DIGS);
   game_note_top(game, MSG_DIG_LINE);
 }
 
