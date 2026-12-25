@@ -252,9 +252,7 @@ function hold_set(on) {
   const hold = screen_hold(play);
   if (hold === HOLD_MAP && on === 1) map_hold();
   play.peeking = on === 1 && hold === HOLD_PEEK ? 1 : 0;
-  if (play.peeking === 1) pan_end(pan);
-  // looking around on a found Windstep's tile reads the eight places round it, as the Call's tap does
-  if (play.peeking === 1 && play.game.world !== null) gift_windstep(play.game, play.game.world);
+  if (play.peeking === 1) { pan_end(pan); gift_windstep(play.game, play.game.world); }   // look around reads a Windstep's eight
   view_redraw();
 }
 
