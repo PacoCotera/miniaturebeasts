@@ -30,7 +30,7 @@ export const lensLine = (mibi, ch, sc, Sg) => ({
   back: S.cap(mibi.name), subject: sc.held ? C.SPEC.strings.lensHeld : "", need: "",
 });
 // The foot line while her care moment is on: the hold word (none once done) and the care context.
-export function careLine(m, mibi, back) { const w = C.wordsOf(mibi); return { ok: m.care.done ? "" : w.holdLine, subject: w.context, back, need: "" }; }
+export function careLine(m, mibi, back) { const words = C.wordsOf(mibi); return { ok: m.care.done ? "" : words.holdLine, subject: words.context, back, need: "" }; }
 // The foot line: ✓'s word and the middle by the ring (picture: Greet; Portrait; Rename), held while she is carried, as the older page held them.
 export function footLine(m, mibi, ring, { carried, Sg, back }) {
   const Sh = HABITAT.strings, named = { name: S.cap(mibi.name) }, travel = Sh.travellerContext[m.docked ? "docked" : "away"], hold = carried ? { dim: true } : {}, base = { back, need: "" };
@@ -41,8 +41,8 @@ export function footLine(m, mibi, ring, { carried, Sg, back }) {
 }
 // The two buttons under the last chapter row (pods.json regions.page.wide.buttons): { id, x, y, w, h, ring }; none while her care moment is on.
 export function buttonsOf(Wd, cells, ring, bare) {
-  const Rw = Wd.rows, B = Wd.buttons, end = cells.length ? cells[cells.length - 1].y + Rw.h : Rw.top, w = Math.floor((Rw.w - B.gap) / 2);
-  return bare ? [] : ["portrait", "rename"].map((id, i) => ({ id, x: Rw.x + i * (w + B.gap), y: end + B.gap, w: i ? Rw.w - w - B.gap : w, h: B.h, ring: ring === "btn." + id }));
+  const Rw = Wd.rows, btn = Wd.buttons, end = cells.length ? cells[cells.length - 1].y + Rw.h : Rw.top, half = Math.floor((Rw.w - btn.gap) / 2);
+  return bare ? [] : ["portrait", "rename"].map((id, n) => ({ id, x: Rw.x + n * (half + btn.gap), y: end + btn.gap, w: n ? Rw.w - half - btn.gap : half, h: btn.h, ring: ring === "btn." + id }));
 }
 // Her page's chapter rows for the stage picture (pods.json regions.page.wide.rows); none while her care moment is on.
 export const rowsOf = (Rw, cells, bare) => ({ x: Rw.x, w: Rw.w, h: Rw.h, radius: Rw.radius, fill: Rw.fill, ring: Rw.ring, ringX: Rw.ringX, frame: Rw.frame, cells: bare ? [] : cells.map((c) => ({ chapter: c.id, y: c.y, petals: c.petals, hand: c.hand })) });

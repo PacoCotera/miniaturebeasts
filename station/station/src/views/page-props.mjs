@@ -266,7 +266,6 @@ function boardScreen(view, m, spec, req, mibi, fr) {
   const hints = { chapters: "", look: "" };
   return { page: { name: "", origin: "", tag: "", stage, wide: true, hints, rail: { cells: [] }, scale: { texts } }, areas };
 }
-
 // Her Both copies view (owner 2026-12-18 19:2x; pods.json regions.page.herCopies): a level under her board (ui.pods.at "copies").
 // Her small portrait and her name, then "Her young" (copies-young.mjs): one pairing at a time, the partner in the head, what the pairing
 // said beside what the young show. The trait grid under it is the next build; its space stays empty.
@@ -460,25 +459,28 @@ function railStage(model, spec, req, mibi, o) {   // o: { lane, ring (the ring: 
   const origin = shownOrigin(model, Wd, mibi, spec.strings.read, onHand.picture.rect[0]);
   return { cells, stage, Wd, Rw, hand, ch, onHand: onHand.words, origin, buttons };
 }
-
+// The page's targets (the rows, then the two buttons; her picture alone in her care moment) and where a finger lands: a row sets the lane then ✓, her picture or a button is ✓ there, the pill opens her board
+function targetsOf(careK, cells, buttons, Wd, Rw) {
+  const pic = { id: "pic", group: "pic" }, picArea = { id: "pic", rect: Wd.left };
+  if (careK) return { targets: [pic], areas: [picArea] };
+  return { targets: [pic, ...cells.map((c, i) => ({ id: "rail." + i, group: "rail", index: i })), { id: "btn.portrait", group: "btn" }, { id: "btn.rename", group: "btn" }],
+    areas: [picArea, ...cells.map((c, i) => ({ id: "rail." + i, rect: [Rw.x, c.y, Rw.w, Rw.h] })), ...buttons.map((b) => ({ id: "btn." + b.id, rect: [b.x, b.y - 2, b.w, b.h + 4] })), { id: "tag", rect: Wd.tag.rect }] };   // a finger needs 48 tall
+}
+// The page's other faces (ui.at): her copies, her board, one chapter's scale; null on her chapters.
+function subScreen(view, m, spec, req, mibi) {
+  const ui = m.ui, Sg = spec.strings.read, fr0 = frameOf(S.speciesOf(mibi)), chs0 = fr0 ? fr0.chapters : [], ch0 = chs0[clamp(ui.lane ?? 0, 0, Math.max(0, chs0.length - 1))];
+  const done = (got, line, targets, cur) => Object.assign(view, { page: got.page, areas: got.areas, line, targets, cur, resolve: {} });
+  if (ui.at === "copies" && fr0) { const c = copiesScreen(m, spec, req, mibi, fr0); return done(c, { ok: Sg.pageHintLook, back: Sg.board, subject: c.foot, need: "" }, [{ id: "copies", group: "copies" }], "copies"); }
+  if (ui.at === "board" && fr0) return done(boardScreen(view, m, spec, req, mibi, fr0), { ok: Sg.copies, back: S.cap(mibi.name), subject: "", need: "" }, [{ id: "trait", group: "trait" }], "trait");
+  if (ui.at === "scale" && ch0) { const sc = scaleScreen(view, m, spec, req, mibi, fr0, ch0);
+    return done(sc, lensLine(mibi, ch0, sc, Sg), chs0.map((c, i) => ({ id: "rail." + i, group: "rail", index: i })), "rail." + chs0.indexOf(ch0)); }
+  return null;
+}
 // The page's view: { mode: "page", page: {...}, line, targets, cur, requests }
 export function pageView(view, m, spec, req) {
   const { st, ui } = m, Sg = spec.strings.read, mibi = S.mibiById(st, ui.page);
   if (!mibi || mibi.released) return { ...view, mode: "inventory", broken: true };
-  { const fr0 = frameOf(S.speciesOf(mibi)), chs0 = fr0 ? fr0.chapters : [], ch0 = chs0[clamp(ui.lane ?? 0, 0, Math.max(0, chs0.length - 1))];
-    if (ui.at === "copies" && fr0) {
-      const c = copiesScreen(m, spec, req, mibi, fr0); view.page = c.page; view.areas = c.areas;
-      view.line = { ok: Sg.pageHintLook, back: Sg.board, subject: c.foot, need: "" };
-      view.targets = [{ id: "copies", group: "copies" }]; view.cur = "copies"; view.resolve = {}; return view; }
-    if (ui.at === "board" && fr0) {
-      const b = boardScreen(view, m, spec, req, mibi, fr0); view.page = b.page; view.areas = b.areas;
-      view.line = { ok: Sg.copies, back: S.cap(mibi.name), subject: "", need: "" };
-      view.targets = [{ id: "trait", group: "trait" }]; view.cur = "trait"; view.resolve = {}; return view; }
-    if (ui.at === "scale" && ch0) {
-      const sc = scaleScreen(view, m, spec, req, mibi, fr0, ch0), hand = chs0.indexOf(ch0);
-      view.page = sc.page; view.areas = sc.areas; view.line = lensLine(mibi, ch0, sc, Sg);
-      view.targets = chs0.map((c, i) => ({ id: "rail." + i, group: "rail", index: i }));
-      view.cur = "rail." + hand; view.resolve = {}; return view; } }
+  const sub = subScreen(view, m, spec, req, mibi); if (sub) return sub;
   const carried = S.isCarried(st, m.sv, mibi), careK = !carried && m.care && C.hasCare(mibi) && String(m.care.id) === String(mibi.id) ? C.kindOf(mibi) : null;
   const ring = careK ? "pic" : ui.ring ?? "rail";
   const { cells, stage, Wd, Rw, hand, ch, onHand, origin, buttons } = railStage(m, spec, req, mibi, { lane: ui.lane, ring, bare: !!careK });
@@ -491,9 +493,7 @@ export function pageView(view, m, spec, req) {
   const leavesTo = m.ui.pageBack ? m.frameSpec.strings.answer.rooms.habitat : spec.strings.nursery.crumb;
   view.line = { ok: ch ? Sg.pageHintLook : null, back: leavesTo, subject: C.footNote(sample, ch, "\u25c0\u25b6 " + Sg.pageHintChapters), need: "" };
   if (careK) view.line = careLine(m, mibi, leavesTo); else if (ring !== "rail") view.line = footLine(m, mibi, ring, { carried, Sg, back: leavesTo });
-  view.targets = careK ? [{ id: "pic", group: "pic" }] : [{ id: "pic", group: "pic" }, ...cells.map((c, i) => ({ id: "rail." + i, group: "rail", index: i })), { id: "btn.portrait", group: "btn" }, { id: "btn.rename", group: "btn" }];   // the rows, then the two buttons; the ring is the frame on the one in hand
-  // a finger on a row: the lane goes there, then ✓; a finger on the pill opens her board (the blue key); a finger on her picture or a button is ✓ there
-  view.areas = careK ? [{ id: "pic", rect: Wd.left }] : [{ id: "pic", rect: Wd.left }, ...cells.map((c, i) => ({ id: "rail." + i, rect: [Rw.x, c.y, Rw.w, Rw.h] })), ...buttons.map((b) => ({ id: "btn." + b.id, rect: [b.x, b.y - 2, b.w, b.h + 4] }))   /* a finger needs 48 */, { id: "tag", rect: Wd.tag.rect }];
+  Object.assign(view, targetsOf(careK, cells, buttons, Wd, Rw));
   view.cur = ring === "rail" ? (hand < cells.length ? "rail." + hand : null) : ring; view.resolve = {};
   return view;
 }
