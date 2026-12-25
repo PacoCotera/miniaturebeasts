@@ -19,7 +19,7 @@ import { PHASE_START } from '../data/expedition.mjs';
 import { WORD_MAP_ROW } from '../data/map-words.mjs';
 import { WORD_LOG_TITLE, WORD_RIDING_TITLE } from '../data/log-words.mjs';
 import {
-  WORD_END, WORD_END_WHERE, WORD_OPEN, WORD_CLOSE, WORD_NEXT, WORD_WAIT,
+  WORD_END, WORD_END_WHERE, WORD_OPEN, WORD_CLOSE, WORD_NEXT, WORD_WAIT, WORD_WAIT_ONE,
 } from '../data/end-words.mjs';
 import { WORD_WAIT_TO } from '../data/ease-words.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
@@ -27,7 +27,7 @@ import { WORD_CASE_TITLE } from '../data/hold-words.mjs';
 import { WORD_PROBE } from '../data/probe-words.mjs';
 import { WORD_HER_ROW, WORD_HER_OPEN } from '../data/her-words.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
-import { WORD_PARTNER_ROW, WORD_PARTNER_COME, WORD_PARTNER_COME_ROW, WORD_WAIT_ONE } from '../data/partner-words.mjs';
+import { WORD_PARTNER_ROW, WORD_PARTNER_COME, WORD_PARTNER_COME_ROW } from '../data/partner-words.mjs';
 import { name_out } from '../state/restore-dock.mjs';
 import { end_can_send } from '../state/hold.mjs';
 import { cover_clear, menu_draw, menu_big_draw, MENU_ROW_H } from '../render/end.mjs';
