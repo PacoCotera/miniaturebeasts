@@ -208,15 +208,24 @@ function key_up(name, on_key, codes, hold, arrows) {
 }
 
 // While a page dialog is open (active() says so) the keyboard's up, down, check and back keys are the dialog's, not the game's:
-// on_key(name) gets each one, once per press. Escape stays the dialog's own close.
+// on_key(name) gets each one, once per press, and no other listener hears it. The press is used up to its key-up and its repeats, so
+// the key that closes the dialog does not also reach the game. Escape stays the dialog's own close, its press used up the same way.
 const DIALOG_KEYS = ['up', 'down', 'confirm', 'back'];
 export function platform_dialog_keys(active, on_key) {
+  const used = new Set();
   window.addEventListener('keydown', (event) => {
+    if (used.has(event.code)) { event.preventDefault(); event.stopImmediatePropagation(); return; }
     const name = NAME_OF_KEY[event.key];
-    if (!DIALOG_KEYS.includes(name) || event.ctrlKey || event.metaKey || event.altKey || event.key === 'Escape' || !active()) return;
+    if (!(DIALOG_KEYS.includes(name) || event.key === 'Escape') || event.ctrlKey || event.metaKey || event.altKey || !active()) return;
     if (event.target instanceof Element && event.target.closest('textarea, input[type="text"]') !== null) return;
+    used.add(event.code);
+    event.stopImmediatePropagation();
+    if (event.key === 'Escape') return;
     event.preventDefault();
-    if (!event.repeat) on_key(name);
+    on_key(name);
+  }, true);
+  window.addEventListener('keyup', (event) => {
+    if (used.delete(event.code)) event.stopImmediatePropagation();
   }, true);
 }
 
