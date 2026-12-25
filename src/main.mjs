@@ -159,7 +159,7 @@ function view_redraw() {
   };
   fx_screen(play.game, look, world, status);
   wipe_paint(look.now);
-  if (card_live !== null && dock_frozen(play.game) === 0) card_show(card_live.pixels(), loaded.cards);   // a card lies over the screen
+  if (card_live !== null) card_show(card_live.pixels(), loaded.cards, status.docked);   // a card lies over the screen
 }
 
 // The watch view lies on the place's own ground, drawn as the walk draws it and nothing more (place_redraw).
@@ -168,7 +168,7 @@ function watch_ground() { if (screen_up() === SCREEN_WATCH && watch_face() === 0
 function view_paint() {
   status_make(status, play.game, play.held, platform_wall());
   conditions_fill(status.wx, play.game, play.rec.seed, status.part);
-  status.docked = dock_frozen(play.game); screen_chip(status.docked);   // the chip "Docked" in the top bar while the field is frozen
+  screen_chip(status.docked = dock_frozen(play.game)); screen_docked(0);   // chip "Docked"; the card goes, the end puts it back
   corner_paint(play.game, loaded);
   status.send = end_can_send(play.game);
   const up = screen_up();
@@ -182,7 +182,7 @@ function view_paint() {
   if (play.game.phase === PHASE_PLACE && play.peeking) peek_redraw();
   else world_redraw();
   boxes_show(up, pawn_right(play), scene.hold_art);
-  screen_docked(dock_frozen(play.game)); screen_view_changed();   // seated mid-expedition: the docked card over the dimmed field
+  screen_docked(status.docked); screen_view_changed();   // seated mid-expedition: the docked card over the dimmed field
 }
 
 // The game as it stands as the codec's text: written into the page's storage after every key, and carried by the dock to the Station.
