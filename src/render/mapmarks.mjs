@@ -285,7 +285,7 @@ function on_flag(x, y, wide, high) {
     && y < scene.flag_top + scene.flag_high && y + high > scene.flag_top;
 }
 
-// Does the box lie over the flag or over a mark that stepped aside in the place `cell`?
+// Does the box (x, y, wide, high) lie over any box of `list` (x, y, wide, high each)?
 function over_any(list, x, y, wide, high) {
   for (let at = 0; at < list.length; at += 4) {
     const across = x < list[at] + list[at + 2] && x + wide > list[at];
@@ -294,12 +294,10 @@ function over_any(list, x, y, wide, high) {
   return false;
 }
 
-// With `tile_marks` 1 a tile mark's box counts too (a mark stepping aside); the row and kinds slots keep clear of the flag and of marks
-// that stepped aside only, as on main they ignore the tile marks.
-function taken(cell, x, y, wide, high, tile_marks) {
+// Does the box lie over the flag or over a mark that stepped aside in the place `cell`?
+function taken(cell, x, y, wide, high) {
   if (on_flag(x, y, wide, high)) return true;
-  if (cell !== scene.game.start_cell) return false;
-  return over_any(landed, x, y, wide, high) || (tile_marks === 1 && over_any(kept, x, y, wide, high));
+  return cell === scene.game.start_cell && over_any(landed, x, y, wide, high);
 }
 
 // The flag is drawn last, so a mark that would lie under it steps aside: the left edge for a wide by high mark at (x, y), moved to the
@@ -313,7 +311,8 @@ function aside_x(cell, x, y, wide, high) {
   const sides = nearer_left ? [before, after] : [after, before];
   let to = x;
   for (const side of sides) {
-    if (side >= scene.place_left && side + wide <= scene.place_right && !taken(cell, side, y, wide, high, 1)) { to = side; break; }
+    const clear = !taken(cell, side, y, wide, high) && !over_any(kept, side, y, wide, high);
+    if (side >= scene.place_left && side + wide <= scene.place_right && clear) { to = side; break; }
   }
   if (to !== x) landed.push(to, y, wide, high);
   return to;
@@ -416,7 +415,7 @@ function note_row(row, cell, left, top) {
   const piece = scene.size === MAP_SIZE_CLOSE && !plate_row(row) ? row.big : row.small;
   if (piece === MAPPIECE_NONE || loikas_hidden(row, cell) || row.stand === MAPSTAND_ROW || row.stand === MAPSTAND_KINDS) return;
   const ask = ASKS[row.mark];
-  for (let k = 0, n = ask.count(cell); k < n; k++) {
+  for (let k = 0, total = ask.count(cell); k < total; k++) {
     if (ask.there(cell, k) !== 0) note_box(row, piece, left, top);
   }
 }
