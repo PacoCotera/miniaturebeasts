@@ -124,8 +124,8 @@ export const HOLD_ENTRY_ICON_LOG = 17;
 export const HOLD_ENTRIES = 18;
 export const COLOUR_CREAM = 43;   // the reference's own cream, palette number 43: the dots round a pod a Call showed
 
-// What the Case's check button is on a cradle holding a pod (rules/pods.mjs pods_put_check): PUT_OK when it can be put down on the ground in
-// front of him, PUT_NO_ROOM when he is in a field and no pod may lie there, PUT_NONE where there is no field (the Station, the map).
+// What the Case's check button is on a cradle holding a pod (rules/pods.mjs pods_put_check): PUT_OK when it can be put down on the
+// ground in front of him, PUT_NO_ROOM when he is in a field and no pod may lie there, PUT_NONE where there is no field (Station, map).
 export const PUT_NONE = 0;
 export const PUT_OK = 1;
 export const PUT_NO_ROOM = 2;
