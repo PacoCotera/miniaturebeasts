@@ -47,6 +47,7 @@ export const WORD_TELL_LEAD = ['', '', '', '', '', '', '', '', '', '', '', '', '
 export const WORD_TELL_KEEP = 'keep still to note it';
 
 // Said when the habit is lost to a heard step, in sight.
+export const WORD_SIGHT = ' comes into sight';   // after her name: the line of a menu's wait that a wild one stopped (the editor confirms)
 export const WORD_LOST = 'It heard you · the habit is lost';
 
 // The card: the habit's name, then what is still to learn ("curling up to sleep · still to learn: her coat"), or "learned".

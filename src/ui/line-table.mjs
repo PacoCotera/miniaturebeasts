@@ -17,7 +17,7 @@ import {
   MSG_SIGN_NOSE_HERE, MSG_SIGN_NOSE_NEAR,
   MSG_SIGN_GLOW_DARK, MSG_SIGN_RING_MORE, MSG_SIGN_HIDE, MSG_RAIN_LULL,
   MSG_SIGN_LANDMARK, MSG_SIGN_LANDMARK_Q, MSG_SIGN_BED, MSG_SIGN_KEEPS, MSG_SIGN_SEEN,
-  MSG_COUNT, MSG_LANDMARK_PAID, MSG_LANDMARK_WAITS,
+  MSG_COUNT, MSG_SIGHT, MSG_LANDMARK_PAID, MSG_LANDMARK_WAITS,
   MSG_LAND_NAMED, MSG_CALL_FRUIT, MSG_CALL_NONE, MSG_TOOK_FRUIT, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK,
   MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_LOIKA, MSG_BLOCK_CREATURE,
   MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_MOVED, MSG_TURN_STORM, MSG_TURN_YOUNG, MSG_TURN_QUIET, MSG_RANGE,
@@ -46,7 +46,7 @@ import {
   meal_eating_line, meal_ate_line, meal_away_line, drew_eating_line, drew_away_line, settled_line,
 } from './moment-lines.mjs';
 import { nap_line, round_eat_line, nap_pod_line, nap_woken_line, nap_struck_line } from './lines-wild.mjs';
-import { habit_tell_line, habit_beat_line, habit_lost_line, habit_note_line, ease_say_line } from './habit-lines.mjs';
+import { habit_sight_line, habit_tell_line, habit_beat_line, habit_lost_line, habit_note_line, ease_say_line } from './habit-lines.mjs';
 import { lines_sweep_says } from './sweep-lines.mjs';
 import { beat_say_line } from './beat-lines.mjs';
 import { keep_line, keep_bring_line } from './keep-lines.mjs';
@@ -268,6 +268,7 @@ MSG_TEXT[MSG_TEACH_WARM] = WORD_TEACH_WARM;
 MSG_TEXT[MSG_TEACH_STRIKE] = WORD_TEACH_STRIKE;
 MSG_COMPOSE[MSG_HAB_TELL] = habit_tell_line;
 MSG_COMPOSE[MSG_HAB_BEAT] = habit_beat_line;
+MSG_COMPOSE[MSG_SIGHT] = habit_sight_line;
 MSG_COMPOSE[MSG_HAB_LOST] = habit_lost_line;
 MSG_COMPOSE[MSG_EASE_SAY] = ease_say_line;
 MSG_COMPOSE[MSG_BEAT_SAY] = beat_say_line;

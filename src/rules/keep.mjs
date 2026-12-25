@@ -10,7 +10,7 @@
 import { MSG_KEPT, MSG_HAB_NOTE, MSG_HAB_TELL, MSG_HAB_BEAT } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, PART_DUSK, PART_NIGHT, PART_FROM, DAY_PART_N, DAY_LIGHT, COST_TAKE } from '../data/day.mjs';
 import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
-import { MENU_WAIT_NONE, MENU_WAIT_PLAIN } from '../data/end.mjs';
+import { MENU_WAIT_NONE, MENU_WAIT_PLAIN, MENU_WAIT_ONE } from '../data/end.mjs';
 import { CR_MAX, ST_TELLS } from '../data/creatures.mjs';
 import {
   KEEP_MAX, KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART, KEEP_WARN, KEEP_PLATE, KEEP_BEAT, KEEP_RESTING, KEEP_SHOWN, OFFER_NONE,
@@ -206,10 +206,11 @@ function keep_part_left(game) {
   return camp_can_rest(game) === 1 ? DAY_LIGHT - game.spent : 0;
 }
 
-// What the menu's Wait row is (MENU_WAIT_*): in a place only; by day the part of day the wait runs to, anywhere in the place;
-// at night away from camp, the plain row (at camp it runs to dawn).
+// What the menu's Wait row is (MENU_WAIT_*): in a place only; at a rest, by day, the part of day the wait runs to; by day away from a rest
+// one action; at night away from camp, the plain row (at camp it runs to dawn).
 export function keep_wait_row(game) {
   if (game.phase !== PHASE_PLACE) return MENU_WAIT_NONE;
+  if (keep_part_left(game) > 0 && camp_can_rest(game) === 0) return MENU_WAIT_ONE;
   return keep_part_left(game) > 0 ? (day_part(game.spent) + 1) % DAY_PART_N : MENU_WAIT_PLAIN;
 }
 
