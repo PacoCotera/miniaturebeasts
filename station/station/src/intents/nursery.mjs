@@ -21,7 +21,8 @@ const rowsOf = (h) => shelfRowsBy(h.st, pods(h).order ?? "newest", N.shownKeys(p
 // The cassettes waiting under the pod rows (none on the arrival or when "Show the pods" limits
 // the shelf), and the shelf's list: the pods, then the cassettes, one list for the ring and the drag.
 // the ring on the shelf, at the row `index` of its one list
-const onShelf = (index) => ({ z: "shelf", i: index });
+const ringAt = (zone, index) => ({ z: zone, i: index });
+const onShelf = (index) => ringAt("shelf", index);
 const cassOf = (host) => (pods(host).arrival || pods(host).only ? [] : cassetteRows(host.st));
 const dimsOf = (host, rows) => dims(host.specs.pods.regions.page.nursery.shelf, rows.length, cassOf(host).length);
 const MINUTES = (Sg, n) => (n >= 60 ? Sg.hour : n <= 1 ? Sg.minOne : fill(Sg.min, { n }));
@@ -43,9 +44,12 @@ export function openNursery(h, opts = {}) {
   p.podKey = null;
   p.act = "grow";
   p.askGo = false;
+  p.chosenCap = null;
+  const left = [p.ring, p.lastRow];
+  p.lastRow = null;
   p.order = savedOrder(h);
   const rows = rowsOf(h), k = opts.pod ? rows.findIndex((r) => r.ids.includes(opts.pod)) : -1;
-  p.ring = entryRing(opts, k, rows.length); p.first = 0;
+  p.ring = startRing(h, opts, k, rows.length, left); p.first = 0;
   markSeen(h);
   h.goto("pods");
   if (opts.pod && k >= 0 && opts.open) openPod(h, rows[k]);
@@ -54,6 +58,12 @@ export function openNursery(h, opts = {}) {
 function entryRing(opts, row, count) {
   const at = opts.cap != null ? ["caps", opts.cap] : row >= 0 ? ["shelf", row] : opts.last && count ? ["shelf", count - 1] : null;
   return at ? { z: at[0], i: at[1] } : undefined;
+}
+const startRing = (host, opts, row, count, left) => entryRing(opts, row, count) ?? keptRing(host, ...left);
+// Coming back with no place named: the capsule or row he left (from the chip, the row he came from); a ready capsule still comes first.
+function keptRing(host, was, wasRow) {
+  if (!was || pods(host).arrival || S.readyCapsule(host.st, host.settings, host.now()) >= 0) return undefined;
+  return was.z === "chip" ? onShelf(wasRow ?? 0) : was;
 }
 // ✓ on the arrival: the pods that came home are on the shelf (the dock put them there); the Nursery shows the whole shelf, the ring on the
 // first row that brings a look new to the player, else on the first that came.
@@ -103,24 +113,48 @@ function dragShelf(host, verb) {
 }
 const clamp = (value, low, high) => (value < low ? low : value > high ? high : value);
 
-// The pad on a capsule: left and right between the capsules, down onto the shelf.
+// The ring goes to the list, onto the row it was last on (the first row shown when that row is gone); `podRows` limits it to the pod rows.
+function toList(host, set, dim, podRows = dim.count) {
+  const ui = pods(host);
+  if (!dim.count) return;
+  const shown = Math.max(0, Math.min(podRows - 1, ui.firstShown ?? ui.first ?? 0));
+  set(onShelf(ui.lastRow != null && ui.lastRow < podRows ? ui.lastRow : shown));
+}
+// The pad on a capsule: left and right between the capsules (right on the last one onto the list), down onto the list.
 function stepFromCaps(host, way, at) {
   const { ring, dim, set } = at, ui = pods(host);
-  if (way === "left") set({ z: "caps", i: Math.max(0, ring.i - 1) });
-  else if (way === "right") set({ z: "caps", i: Math.min(S.CAPSULES - 1, ring.i + 1) });
-  else if (way === "down" && dim.count) {
-    ui.lastCap = ring.i;
-    set(onShelf(Math.max(0, Math.min(dim.count - 1, ui.firstShown ?? ui.first ?? 0))));
-  }
+  if (way === "left") set(ringAt("caps", Math.max(0, ring.i - 1)));
+  else if (way === "right" && ring.i < S.CAPSULES - 1) set(ringAt("caps", ring.i + 1));
+  else if (way === "right" || way === "down") { ui.lastCap = ring.i; toList(host, set, dim); }
 }
-// The pad on the shelf: down and up the one list, up onto the capsules; left and right change the order.
+// The pad on the order chip: left and right change the order, down goes back to the row he left.
+function stepOnChip(host, way, at) {
+  if (way === "down") toList(host, at.set, at.dim);
+  else changeOrder(host, way);
+}
+// The pad on the list: down and up the one list, up from the top row onto the order chip, left onto the capsules (the one last on),
+// right on a pod row onto the order chip; the chip's own left and right change the order, down goes back to the row he left.
 function stepOnShelf(host, way, at) {
-  const { ring, dim, set, rows } = at, ui = pods(host);
+  const { ring, dim, set } = at;
+  if (ring.z === "chip") return stepOnChip(host, way, at);
   if (way === "down") set(onShelf(Math.min(dim.count - 1, ring.i + 1)));
-  else if (way === "up") { if (ring.i > 0) set(onShelf(ring.i - 1)); else set({ z: "caps", i: ui.lastCap ?? 0 }); }
-  else if (rows.length > 1 && ring.i < rows.length) changeOrder(host, way);
+  else if (way === "up") stepUp(host, ring, at);
+  else if (way === "right") toChip(host, ring.i, at);
+  else if (way === "left" && !pods(host).hand) { pods(host).lastRow = ring.i; set(ringAt("caps", pods(host).lastCap ?? 0)); }
 }
-// The pad changes the order: newest first, by parents.
+function stepUp(host, ring, { set, rows }) {
+  if (ring.i > 0) return set(onShelf(ring.i - 1));
+  if (rows.length < 2) return set(ringAt("caps", pods(host).lastCap ?? 0));
+  toChip(host, 0, { set, rows });
+}
+// The ring goes to the order chip (when there is one, with more than one row), the row it left kept for ▼.
+function toChip(host, row, { set, rows }) {
+  const ui = pods(host);
+  if (rows.length < 2 || ui.hand) return;
+  ui.lastRow = row;
+  set(ringAt("chip", 0));
+}
+// The pad changes the order: newest first, by parents; the ring stays on the chip.
 function changeOrder(host, way) {
   const ui = pods(host), orders = ordersOf(host.st), k = Math.max(0, orders.indexOf(ui.order ?? "newest"));
   if (way !== "left" && way !== "right") return;
@@ -128,38 +162,45 @@ function changeOrder(host, way) {
   host.st.face.shelfOrder = ui.order;
   host.save();
   ui.first = 0;
-  ui.ring = onShelf(0);
+  ui.ring = ringAt("chip", 0);
 }
 export function nurseryIntent(h, target, verb) {
   if (verb?.startsWith("scroll:")) return pods(h).arrival ? undefined : dragShelf(h, verb);
   if (pods(h).arrival && verb !== "back") return arrivalPress(h, verb, target);
-  if (verb === "confirm" && target === "order") return nurseryIntent(h, "", "step:right");
+  if (verb === "confirm" && target === "order") return changeOrder(h, "right");   // a tap on the chip sorts, wherever the ring is
   if (verb === "confirm") { if (target === "shelf") return; touchRing(h, target); }
   const p = pods(h), rows = rowsOf(h), caps = N.capsulesOf(h.st, h.settings, h.now()), dim = dimsOf(h, rows);
   const ready = S.readyCapsule(h.st, h.settings, h.now());
-  const ring = ringOf(h.st, p, dim.count, ready), set = (r) => { p.ring = r; p.first = firstFor(dim, r, p.first); };
+  const ring = ringOf(h.st, p, dim.count, ready, rows.length), set = (r) => { p.ring = r; p.first = firstFor(dim, r, p.first); };
   const hand = p.hand ? cassOf(h).find((c) => c.id === p.hand) : null;
   if (p.hand && !hand) p.hand = null;   // it left the shelf
   if (hand && verb === "back") return putDown(h, hand);
   if (hand && verb === "confirm" && ring.z === "shelf") return putInPod(h, hand, rows[ring.i]);
+  if (verb === "back") p.chosenCap = null;
   if (verb === "back" && p.only) return backToHolds(h);   // "Show the pods": ← returns to the board, on the same row
   if (verb === "back") { p.arrival = null; const to = p.from && p.from !== "pods" ? p.from : "home"; p.view = "nursery"; h.goto(to === "habitat" || to === "incubator" || to === "store" ? "home" : to); return; }   // ← the way the player came
   if (verb && verb.startsWith("step:")) return (ring.z === "caps" ? stepFromCaps : stepOnShelf)(h, verb.slice(5), { ring, dim, set, rows });
   if (verb !== "confirm") return;
-  const Sg = strings(h).nursery;
+  if (ring.z === "chip") return changeOrder(h, "right");
   if (ring.z === "shelf") {
     const row = rows[ring.i], cassette = cassOf(h)[ring.i - rows.length];
     if (row) openPod(h, row);
     else if (cassette) openCassette(h, cassette);
     return;
   }
-  const c = caps[ring.i];
-  if (c.state === "ready") { S.setWorking(h.st, ring.i); return openReady(h, true); }   // the same rule as the Incubator's Open, then straight to her and her hatch card: no Incubator screen
+  return confirmCapsule(h, { ring, caps, rows, set, dim });
+}
+// ✓ on a capsule: a ready one hatches, a young one is met, a free one is chosen for the pod (when there are pods), a growing one says how long.
+function confirmCapsule(h, { ring, caps, rows, set, dim }) {
+  const ui = pods(h), Sg = strings(h).nursery, cap = caps[ring.i];
+  if (cap.state === "ready") { S.setWorking(h.st, ring.i); return openReady(h, true); }   // the same rule as the Incubator's Open, then straight to her and her hatch card: no Incubator screen
   // ✓ on her capsule: her hatch card until she is named (hatchcard.json), then where will she live (placer.json)
-  if (c.state === "young") {
+  if (cap.state === "young") {
     const young = S.mibiById(h.st, h.st.caps[ring.i].young); h.ui.hab.id = young.id; h.goto("habitat"); openForYoung(h, young); return;
   }
-  h.say(c.state === "growing" ? fill(Sg.plateGrowing, { n: Math.max(1, c.left) }) : Sg.plateFree);
+  // ✓ on a free capsule: choose a pod for it (a pod row, never a cassette row)
+  if (cap.state === "free" && rows.length) { ui.chosenCap = ring.i; ui.lastCap = ring.i; return toList(h, set, dim, rows.length); }
+  h.say(cap.state === "growing" ? fill(Sg.plateGrowing, { n: Math.max(1, cap.left) }) : Sg.plateFree);
 }
 // A cassette's page: ← goes back to the shelf with the ring on its row; ✓ "Choose a pod"
 // takes it in hand: the shelf with the pods that can take it marked, the ring on the first of them.
@@ -254,21 +295,21 @@ function growAct(host, pod, armed) {
   const state = pods(host), Sg = strings(host).podpage;
   const price = essenceOf(pod.cassette);
   if (pod.cassette) {
-    if (S.capsuleFree(host.st) < 0) { host.say(Sg.noCapsule); return; }
+    if (S.capsuleFree(host.st, state.chosenCap) < 0) { host.say(Sg.noCapsule); return; }
     if (!S.canPay(host.st, 0, 0, price)) {
       host.say(fill(strings(host).needMore, { icons: S.shortIcons(host.st, 0, 0, price) }));
       return;
     }
     if (!armed) { state.armGrow = true; return; }
   }
-  const result = growPod(host.st, pod, host.settings, host.now());
+  const result = growPod(host.st, pod, host.settings, host.now(), state.chosenCap);
   if (!result.ok) {
     host.say(result.why === "short" ? fill(
       strings(host).needMore, { icons: S.shortIcons(host.st, 0, 0, price) }
     ) : Sg.noCapsule);
     return;
   }
-  host.save(); state.view = "nursery"; state.askGo = false; state.ring = { z: "caps", i: result.capsule }; state.first = 0;
+  host.save(); state.view = "nursery"; state.askGo = false; state.chosenCap = null; state.ring = ringAt("caps", result.capsule); state.first = 0;
   host.say(fill(Sg.grew, { when: MINUTES(Sg, N.capsuleOf(host.st, result.capsule, host.settings, host.now()).left) }));   // the capsule's own wall-clock minutes left (one number, as its label and plate show), not the bud's full-pace minutes
 }
 // ✓ on Let it go: two presses of ✓ (the page's act; the old held ✓ lived on the rack).
