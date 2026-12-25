@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import {
   pods_gs, pods_take, pods_settle, pods_slab_kind, pods_put_check, pods_put_down,
 } from './pods.mjs';
-import { PUT_NONE, PUT_OK, PUT_NO_ROOM } from '../data/hold.mjs';
+import { PUT_NONE, PUT_OK, PUT_NO_ROOM, PUT_BESIDE } from '../data/hold.mjs';
 import { roster_new } from '../state/roster.mjs';
 import { hold_sample_id } from './hold.mjs';
 import { finds_confirm } from './finds.mjs';
@@ -100,9 +100,28 @@ test('a pod of the case is put down in front as it was taken: every field back, 
   assert.deepEqual([g.hold.pod_n, p.count, p.x[p.count - 1], p.y[p.count - 1], g.msg_kind, g.msg_a], [0, 1, 4, 6, MSG_PUT_DOWN, NO_LOIKA]);
   const at = p.count - 1;
   assert.deepEqual([p.sp[at], p.idk[at], p.ida[at], p.idb[at], p.how[at], p.ground[at], p.name[at]], before);
-  assert.equal(pods_put_check(g, lv), PUT_NO_ROOM);   // the pod now lies in front
   assert.equal(pods_take(g, at), 1);   // taken up again
   assert.equal(g.hold.pod_n, 1);
+});
+
+test('with the tile in front shut a pod of the case goes to the nearest free tile beside him; with no tile free near him it is refused', () => {
+  const { g, lv } = slab_world();
+  g.exp_n = 2;
+  finds_confirm(g, lv);
+  assert.equal(pods_take(g, 0), 1);
+  game_set_facing(g, DIR_DOWN);
+  const w = lv.grid.width;
+  const front = (g.y + 1) * w + g.x;
+  lv.grid.reach[front] = 0;
+  assert.equal(pods_put_check(g, lv), PUT_BESIDE);
+  assert.equal(pods_put_down(g, lv, 0), 1);
+  const p = game_here(g).pod;
+  assert.equal((p.x[0] - g.x) ** 2 + (p.y[0] - g.y) ** 2, 1);   // an orthogonal tile: the nearest
+  assert.notEqual(p.y[0] * w + p.x[0], front);
+  assert.equal(pods_take(g, 0), 1);
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) lv.grid.reach[(g.y + dy) * w + g.x + dx] = 0;
+  assert.equal(pods_put_check(g, lv), PUT_NO_ROOM);   // nothing free in both rings
+  assert.equal(pods_put_down(g, lv, 0), 0);
 });
 
 test('taking a pod keeps the part of day it was taken in and the ground of its place', () => {

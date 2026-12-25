@@ -3,7 +3,7 @@
 // Case: opening it spends no light and the world does not move. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H, VIEW_H, LINE_H } from '../data/walk.mjs';
-import { HOLD_PODS, MAT_COUNT, SATCHEL, PUT_NONE, PUT_OK, PUT_NO_ROOM } from '../data/hold.mjs';
+import { HOLD_PODS, MAT_COUNT, SATCHEL, PUT_NONE, PUT_OK, PUT_NO_ROOM, PUT_BESIDE } from '../data/hold.mjs';
 import {
   CELL_CRATE, CELL_POD, CELL_SUPPLY, CELL_SAMPLE, CELL_FRUIT, CELL_MAX, BAY, CRATE_X, CRATE_STEP, CRATE_Y, CRATE_W, CRATE_H, CRADLE_X,
   CRADLE_GAP, CRADLE_BASE, CRADLE_R_BIG, CRADLE_R_SMALL,
@@ -330,13 +330,14 @@ export function cargo_show(view, hart, art, game, part) {
 // with no free ground in front the button is empty and the third line says why. The Case's ✓ word stays empty elsewhere.
 function put_words(game, down) {
   const pod = cargo_pod_sel(game);
-  const asking = pod >= 0 && down === PUT_OK && state.ask === 1;
+  const asking = pod >= 0 && (down === PUT_OK || down === PUT_BESIDE) && state.ask === 1;
   if (!asking) state.ask = 0;
   if (pod < 0 || down === PUT_NONE) { cargo_line_set(''); return; }
   if (down === PUT_NO_ROOM) { cargo_line_set(''); [thing.how, thing.took] = WORD_PUT_NO_ROOM; return; }
   if (!asking) { cargo_line_set(WORD_PUT_DOWN); return; }
   const who = game.hold.pod_loika[pod];
-  thing.how = who >= 0 ? WORD_PUT_ASK[0] + loika_name(game.night.name_no, who) + WORD_PUT_ASK[1] : WORD_PUT_ASK_PLAIN;
+  const beside = down === PUT_BESIDE ? 2 : 1;   // the ask's words: '... down here?' in front, '... down beside you?' elsewhere
+  thing.how = who >= 0 ? WORD_PUT_ASK[0] + loika_name(game.night.name_no, who) + WORD_PUT_ASK[beside] : WORD_PUT_ASK_PLAIN[beside];
   thing.took = WORD_PUT_KEEP;
   cargo_line_set(WORD_PUT_DOWN, WORD_PUT_KEEP_BACK);
 }

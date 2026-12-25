@@ -9,7 +9,7 @@ import {
 } from '../data/codes.mjs';
 import { game_set_bare, game_set_carry, game_set_msg, game_emit, game_here, game_press_start } from '../state/game.mjs';
 import { COST_TAKE, COST_WAIT } from '../data/day.mjs';
-import { UNDER_MAT, PUT_OK } from '../data/hold.mjs';
+import { UNDER_MAT, PUT_OK, PUT_BESIDE } from '../data/hold.mjs';
 import { level_feat_at } from '../state/level.mjs';
 import { day_spend } from './day.mjs';
 import { seen_is_seen } from './seen.mjs';
@@ -178,9 +178,10 @@ export function finds_confirm(game, lv, world = null) {
   if (action === CHECK_DIG_POD) partner_nose_dug(game);   // a pod is dug up: she is at his heel again
 }
 
-// Whether the Case's check button can put a pod down in front (pods_put_check says PUT_OK): 1 for the ask, else 0.
+// Whether the Case's check button can put a pod down in front or beside him (pods_put_check says PUT_OK or PUT_BESIDE): 1 for the ask, else 0.
 export function finds_put_ok(game, lv) {
-  return pods_put_check(game, lv) === PUT_OK ? 1 : 0;
+  const put = pods_put_check(game, lv);
+  return put === PUT_OK || put === PUT_BESIDE ? 1 : 0;
 }
 
 // The pod `k` of the case put down in front, paying what a take pays. Returns 1 when it was.
