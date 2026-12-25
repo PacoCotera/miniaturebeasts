@@ -14,7 +14,7 @@ import {
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
 import { SIGN_PRI_HAZARD, SIGN_PRI_NOTICE, sign_piece } from '../data/signs.mjs';
 import { HUD_SIGN_FIRST } from '../data/hud.mjs';
-import { ONCE_MET } from '../data/once.mjs';
+import { once_met } from '../data/once-met.mjs';
 import { TILE_WARNED, TILE_FOGBANK, TILE_SHELTER, TILE_RING } from '../data/probe-tiles.mjs';
 import { MSG_TEXT, MSG_COMPOSE } from '../ui/line-table.mjs';
 import { ONCE_GLOW_FOG, ONCE_GLOW_DARK, ONCE_RING_MORE } from '../data/partner.mjs';
@@ -44,7 +44,7 @@ test('the ring says what it is the first time it is drawn, and never again', () 
   assert.equal(MSG_TEXT[MSG_SIGN_RING], 'The ring · how far your steps carry. Inside it, she hears you.');
   press_with(g, [sign(MSG_SIGN_RING, SIGN_PRI_NOTICE)]);
   assert.equal(g.msg_kind, MSG_SIGN_RING);
-  assert.equal(once_has(g.once, ONCE_MET + TILE_RING), 1);
+  assert.equal(once_has(g.once, once_met(TILE_RING)), 1);
   press_with(g, [sign(MSG_SIGN_RING, SIGN_PRI_NOTICE)]);
   assert.equal(g.msg_kind, MSG_NONE);
 });
@@ -54,7 +54,7 @@ test('a warned strike shows on the first walk and spends its flag and its Probe 
   press_with(g, [sign(MSG_SIGN_WARN, SIGN_PRI_HAZARD)]);
   assert.equal(g.msg_kind, MSG_SIGN_WARN);
   assert.equal(once_has(g.once, ONCE_WARN), 1);
-  assert.equal(once_has(g.once, ONCE_MET + TILE_WARNED), 1);
+  assert.equal(once_has(g.once, once_met(TILE_WARNED)), 1);
 });
 
 test('a sign is said once ever: the second time it makes no line', () => {
@@ -74,7 +74,7 @@ test('the fog sign waits out the first walk, unspent and not held', () => {
   home(g);
   press_with(g, [sign(MSG_SIGN_FOG, SIGN_PRI_NOTICE)]);
   assert.equal(g.msg_kind, MSG_SIGN_FOG);
-  assert.equal(once_has(g.once, ONCE_MET + TILE_FOGBANK), 1);
+  assert.equal(once_has(g.once, once_met(TILE_FOGBANK)), 1);
 });
 
 test('a louder plain note keeps a sign unspent; a quieter one waits a press', () => {
@@ -84,7 +84,7 @@ test('a louder plain note keeps a sign unspent; a quieter one waits a press', ()
   assert.equal(once_has(g.once, ONCE_SHELTER), 0);
   press_with(g, [sign(MSG_SIGN_SHELTER, SIGN_PRI_HAZARD), { kind: MSG_CALL_FRUIT, a: 1, pri: NOTE_PRI_PLAIN }]);
   assert.equal(g.msg_kind, MSG_SIGN_SHELTER);
-  assert.equal(once_has(g.once, ONCE_MET + TILE_SHELTER), 1);
+  assert.equal(once_has(g.once, once_met(TILE_SHELTER)), 1);
   assert.equal(g.held_n, 1);   // the plain note waits for the next press
   assert.equal(g.held_kind[0], MSG_CALL_FRUIT);
 });

@@ -13,6 +13,7 @@ import { HOW_NIGHT } from '../../data/night.mjs';
 import { MSG_HAB_TELL } from '../../data/codes.mjs';
 import { HAB_N, HAB_SLEEP } from '../../data/habit.mjs';
 import { ONCE_KEY, ONCE_FRUIT, ONCE_MET } from '../../data/once.mjs';
+import { once_met } from '../../data/once-met.mjs';
 import { TILE_FRUIT } from '../../data/probe-tiles.mjs';
 import { CR_MAX } from '../../data/creatures.mjs';
 import { day_part } from '../../state/night.mjs';
@@ -31,7 +32,7 @@ test('there is one frozen record for each format from the oldest read to the one
 test('the codes the frozen state writes are the codes the data files hold today', () => {
   assert.deepEqual(CODES, {
     IDK_NIGHT, IDK_LAID, IDK_RETURNED, HOW_SLAB, HOW_NIGHT, MSG_HAB_TELL, HAB_N, HAB_SLEEP,
-    ONCE_SHIELD: ONCE_KEY.indexOf('shield'), ONCE_BANK: ONCE_KEY.indexOf('bank'), ONCE_FRUIT, ONCE_MET_FRUIT: ONCE_MET + TILE_FRUIT,
+    ONCE_SHIELD: ONCE_KEY.indexOf('shield'), ONCE_BANK: ONCE_KEY.indexOf('bank'), ONCE_FRUIT, ONCE_MET_FRUIT: once_met(TILE_FRUIT),
     CR_PLACE_OLD: 12, CR_PLACE_NOW: CR_MAX,
   });
 });

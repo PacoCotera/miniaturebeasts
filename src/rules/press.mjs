@@ -60,7 +60,7 @@ export function press_action(game, lv, action, world = null) {
 
 // What an act that spent light leaves: the signs it warns of, the cassettes that come to lie (the land is the Log row's).
 function after_act(game, lv, world) {
-  signs_after_act(game, lv);
+  signs_after_act(game, lv, world);
   cassettes_after_act(game, lv, world !== null ? world.realm.land[game.cell] : 0);
   signs_partner_weather(game);
   signs_lee_line(game);   // last: her line is never put behind another

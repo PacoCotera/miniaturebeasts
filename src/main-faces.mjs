@@ -21,6 +21,7 @@ import { band_minis_build } from './ui/screen.mjs';
 import { haunt_card_images_build } from './ui/haunt-card.mjs';
 import { platform_image } from './platform/browser.mjs';
 import { pic_of } from './render/blit.mjs';
+import { marktiles_make, MARKTILE_SIZE } from './ui/probe-marks.mjs';
 
 const FACE_STAYS = 0;       // the press was the face's own: it stays open
 export const FACE_TO_MENU = 1;     // the Probe was closed: the menu it was opened from is up again
@@ -73,8 +74,12 @@ export function mini_images(module, art) {
 export function faces_build(module, loaded, scene, hud, margin) {
   const art = loaded.probe;
   const image = (i) => ({ dsc: platform_image(module, art.widths[i], art.heights[i], art.bgra[i]) });
+  // a tile of a mark of the map stands on the map's own piece; the others are the pack's
+  const marks = marktiles_make(art.bgra, loaded.mapart, loaded.art.palette);
   const tile = [];
-  for (let i = 0; i < TILE_COUNT; i++) tile.push(image(i));
+  for (let i = 0; i < TILE_COUNT; i++) {
+    tile.push(marks[i] === null ? image(i) : { dsc: platform_image(module, MARKTILE_SIZE, MARKTILE_SIZE, marks[i]) });
+  }
   const day = [];
   for (let i = 0; i < WORD_PARTS.length; i++) day.push(image(PIECE_DAY + i));
   const slot = [];

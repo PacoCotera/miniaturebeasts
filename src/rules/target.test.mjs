@@ -138,3 +138,4 @@ test('the trail to a haunt clears when he comes to it, when he leaves the place 
   target_clear(game);
   assert.equal(game.haunt.follow_x, -1, 'the end starts the next walk without it');
 });
+

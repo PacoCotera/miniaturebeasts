@@ -56,6 +56,12 @@ export const WORD_CARD_TRACKS ='Tracks · creatures here';
 export const WORD_CARD_POD = 'Pod · found, not taken';
 export const WORD_CARD_FRUIT_ONE = 'Fruit · seen, not taken';
 export const WORD_CARD_FRUIT_MORE = ' fruit · seen, not taken';  // after the count
+// The first-time lines of the marks the map and look around draw (data/signs.mjs): each is said once, and its tile joins the Probe's signs.
+export const WORD_SIGN_LANDMARK = 'A landmark · a named place. Hold Call to read its name.';
+export const WORD_SIGN_LANDMARK_Q = 'Landmark ? · the Station told of it. You have not found it yet.';
+export const WORD_SIGN_BED = 'A bed · she sleeps here tonight.';
+export const WORD_SIGN_KEEPS = 'The dotted ring · she keeps here by day.';
+export const WORD_SIGN_SEEN = 'Last seen · she stood here when you last saw her. Faded: an earlier day.';
 export const WORD_CARD_LANDMARK = ' · a landmark';              // after the landmark's name
 export const WORD_CARD_LANDMARK_NO_NAME = '? · a landmark, not named';
 export const WORD_CARD_LANDMARK_TOLD = '? · told by the Station';

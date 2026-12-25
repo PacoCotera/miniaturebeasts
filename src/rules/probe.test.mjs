@@ -3,9 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { probe_new, probe_fill } from './probe.mjs';
-import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING } from '../data/probe.mjs';
-import { TILE_FLAG, TILE_STORM, TILE_FRUIT } from '../data/probe-tiles.mjs';
-import { ONCE_MET, ONCE_FRUIT, ONCE_TEACH_EATS } from '../data/once.mjs';
+import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, MARK_TILES, MARK_N } from '../data/probe.mjs';
+import { TILE_FLAG, TILE_STORM, TILE_FRUIT, TILE_TUFT, TILE_DEW, TILE_BOLT, TILE_LANDMARK, TILE_DOTS } from '../data/probe-tiles.mjs';
+import { ONCE_FRUIT, ONCE_TEACH_EATS } from '../data/once.mjs';
+import { once_met } from '../data/once-met.mjs';
 import { once_spend } from '../state/once.mjs';
 import { MAP_W, REACH_MAX, PHASE_MAP } from '../data/expedition.mjs';
 import { MAT_E } from '../data/hold.mjs';
@@ -64,27 +65,41 @@ test('with nothing spent no sign is met, whether or not a start is set', () => {
   assert.deepEqual(signs_of(g), []);
 });
 
+test('every mark of the map has its tile in the list, which holds no once flag: a game with none spent still lists them all', () => {
+  assert.equal(MARK_TILES.length, MARK_N);
+  for (const tile of [TILE_BOLT, TILE_LANDMARK, TILE_DOTS, TILE_FLAG, TILE_STORM]) assert.ok(MARK_TILES.includes(tile), 'tile ' + tile);
+  assert.equal(new Set(MARK_TILES).size, MARK_N);
+});
+
+test('a mark whose first-time line was said is no sign met: its tile stands with the marks only', () => {
+  const g = game_new();
+  once_spend(g.once, once_met(TILE_FLAG));
+  once_spend(g.once, once_met(TILE_STORM));
+  assert.deepEqual(signs_of(g), []);
+});
+
 test('the signs are the tiles of the flags spent, in the order they were spent', () => {
   const g = game_new();
-  once_spend(g.once, ONCE_MET + TILE_FLAG);
-  once_spend(g.once, ONCE_MET + TILE_STORM);
+  once_spend(g.once, once_met(TILE_TUFT));
+  once_spend(g.once, once_met(TILE_FLAG));
   once_spend(g.once, ONCE_FRUIT);
-  assert.deepEqual(signs_of(g), [TILE_FLAG, TILE_STORM, TILE_FRUIT]);
+  once_spend(g.once, once_met(TILE_DEW));
+  assert.deepEqual(signs_of(g), [TILE_TUFT, TILE_FRUIT, TILE_DEW]);
 });
 
 test('a tile is listed once, where its first flag was spent: the fruit sign and the met:fruit flag are one tile', () => {
   const g = game_new();
   once_spend(g.once, ONCE_FRUIT);
-  once_spend(g.once, ONCE_MET + TILE_FLAG);
-  once_spend(g.once, ONCE_MET + TILE_FRUIT);
-  assert.deepEqual(signs_of(g), [TILE_FRUIT, TILE_FLAG]);
+  once_spend(g.once, once_met(TILE_TUFT));
+  once_spend(g.once, once_met(TILE_FRUIT));
+  assert.deepEqual(signs_of(g), [TILE_FRUIT, TILE_TUFT]);
 });
 
 test('a flag that opens no tile adds none', () => {
   const g = game_new();
   once_spend(g.once, ONCE_TEACH_EATS);
-  once_spend(g.once, ONCE_MET + TILE_FLAG);
-  assert.deepEqual(signs_of(g), [TILE_FLAG]);
+  once_spend(g.once, once_met(TILE_TUFT));
+  assert.deepEqual(signs_of(g), [TILE_TUFT]);
 });
 
 test('under way the first Probe\'s square shows every place that can be stood in, whether or not the baked reach lists it', () => {
