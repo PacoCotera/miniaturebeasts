@@ -24,7 +24,7 @@ import { WD_BANK_X } from './data/weather.mjs';
 import { strike_stray_set } from './state/strike.mjs';
 import { restore_write } from './state/restore.mjs';
 import { save_new } from './store/save/record.mjs';
-import { game_new, game_set_pos, game_set_facing, game_emit, game_set_entered } from './state/game.mjs';
+import { game_new, game_set_pos, game_set_facing, game_emit, game_set_entered, game_place } from './state/game.mjs';
 import { game_cross_clear } from './state/cross.mjs';
 import { SAVE_OK } from './data/save-limits.mjs';
 import { PHASE_PLACE, MAP_W } from './data/expedition.mjs';
@@ -117,6 +117,42 @@ test('west off the edge asks for the Cliffs, the change brings them in; back eas
   assert.equal(game.last_start, flag, 'the Meadows keep their own last start');
   assert.equal(rec.land_now, 0);
   assert.notEqual(game.msg_kind, MSG_LAND_NAMED, 'a land he has walked is not named again');
+});
+
+// The warm stones listed in the places of `cells` (the held ones: a place the world does not hold keeps no list over a change of land).
+function warm_in(game, cells) {
+  let n = 0;
+  for (const cell of cells) n += game_place(game, cell).piece.warm_n;
+  return n;
+}
+
+test('a land new to the expedition has its warm stones chosen at the crossing, once: back and forth chooses nothing more', { skip: !have }, () => {
+  const { meadows, cliffs } = worlds();
+  const { rec, game: first } = in_cliffs(meadows, cliffs);
+  const held = [ACROSS, ACROSS - 1];
+  const chosen = warm_in(first, held);
+  assert.ok(chosen > 0, 'a stone of the Cliffs is warm at the crossing');
+  let game = first;
+  for (let round = 0; round < 2; round++) {
+    game_set_pos(game, game.x, 14);
+    game_set_facing(game, 3);
+    game_cross_clear(game);
+    expedition_press(game, cliffs, ACT_RIGHT);
+    let ask = { ...game.cross };
+    let made = land_change(rec, game, cliffs, ask, meadows);
+    game = made.game;
+    expedition_cross_finish(game, meadows, ask, made);
+    game_set_pos(game, 0, 14);
+    game_set_facing(game, 2);
+    game_cross_clear(game);
+    expedition_press(game, meadows, ACT_LEFT);
+    ask = { ...game.cross };
+    made = land_change(rec, game, meadows, ask, cliffs);
+    assert.equal(made.fresh, 0);
+    game = made.game;
+    expedition_cross_finish(game, cliffs, ask, made);
+    assert.equal(warm_in(game, held), chosen, 'crossing back chooses no stone again');
+  }
 });
 
 // Out into the Cliffs, as the first test does: returns { rec, game, ask } with the game standing in the Cliffs.

@@ -38,7 +38,7 @@ import { map_ahead_fill } from './map-ahead.mjs';
 import { first_walk } from './first-walk.mjs';
 import { dug_set_out, dug_sync } from '../state/dug.mjs';
 import { strike_set_out, strike_tick_map, strike_roll, strike_cross } from './strike.mjs';
-import { stones_set_out } from './stones.mjs';
+import { stones_set_out, stones_cross_in } from './stones.mjs';
 import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
 import { sight_call_reach, day_part } from '../state/night.mjs';
 import { moment_clear } from '../state/moment.mjs';
@@ -327,6 +327,7 @@ export function expedition_cross_finish(game, world, ask, made) {
   if (fresh === 1) {
     game_flag_is_start(game);
     named_fill_start(game, world.realm);
+    stones_cross_in(game, world);   // its warm stones, once for the expedition: a land walked before is not fresh
   }
   game_set_last_dir(game, ask.dir);
   weather_cross(game, ask.dir);   // the rain over him is the rain over him on the far side
