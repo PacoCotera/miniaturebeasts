@@ -166,7 +166,7 @@ export function deskLayers() {
       ],
     },
     mud: { fill: { sheets: [place(SAND, 'layers/fill-mud.png', 'fill-mud.png')] }, over: [{ kind: 'flat', lowers: ['deep', 'water', 'earth', 'sand'], sheets: [place(SAND, 'layers/mud-over.png', 'over-mud.png')] }] },
-    path: { fill: { sheets: [fillFrom(MEADOW2, 'layers/path-over.png', 'fill-path.png')] }, over: [{ kind: 'bank', lowers: ['deep', 'water'], sheets: [place(MEADOW2, 'layers/path-over.png', 'over-path.png')] }, { kind: 'flat', lowers: ['sand'], sheets: [place(MEADOW2, 'layers/path-over.png', 'over-path.png')] }] },
+    path: { fill: { sheets: [fillFrom(MEADOW2, 'layers/path-over.png', 'fill-path.png')] }, over: [{ kind: 'bank', lowers: ['deep', 'water'], sheets: [place(MEADOW2, 'layers/path-over.png', 'over-path.png')] }, { kind: 'bank-ford', lowers: ['deep', 'water'], sheets: [signedSheet('over-path-plain.png', 'pixel desk art-jobs/2026-12-25-ford-mouth-rim (sha256 db12d5d3eee1): the bank without the lit rim, where the path meets a crossing')] }, { kind: 'flat', lowers: ['sand'], sheets: [place(MEADOW2, 'layers/path-over.png', 'over-path.png')] }] },
     'path-top': { drawAs: 'path' },
     // owner note 238: a crossing is the path's ground (the fill) with the sand's beach edge in the path's tones and a damp rim
     // (pixel desk art-jobs/2026-12-25-ford-edge-row-1, signed, no green in it); its own layer, between path and grass
@@ -177,7 +177,7 @@ export function deskLayers() {
       over: [
         {
           kind: 'beach', lowers: ['deep', 'water'],
-          sheets: [signedSheet('over-ford-edge.png', 'pixel desk art-jobs/2026-12-25-ford-edge-row-1 (sha256 d51692fe31b5)')],
+          sheets: [signedSheet('over-ford-edge.png', 'pixel desk art-jobs/2026-12-25-ford-mouth-rim (sha256 fb26a5dc3155, the edge row without the beach sheet\'s foam glints)')],
         },
       ],
     },
