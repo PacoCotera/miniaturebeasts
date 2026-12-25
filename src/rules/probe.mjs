@@ -14,11 +14,12 @@ import { realm_neighbour, realm_crossable, realm_cheb } from '../state/realm.mjs
 import { TIER_RANGE } from '../data/fit.mjs';
 import { ring_extra, ring_held } from '../state/ring.mjs';
 import { pod_shell } from '../state/pod-shell.mjs';
+import { landmark_count } from './signs-marks.mjs';
 
 export function probe_new() {
   return {
     ex: 0, tier: 1, shield_max: 0, shield: 0, hold: 0, pod_n: 0, pod_shell: new Uint8Array(POD_MAX), energy: 0,
-    side: 0, ring: 0, x0: 0, y0: 0, dot: new Uint8Array(DOT_MAX), total: 0, filled: 0,
+    side: 0, ring: 0, x0: 0, y0: 0, dot: new Uint8Array(DOT_MAX), total: 0, filled: 0, lm_found: 0, lm_total: 0,
     sign_n: 0, sign: new Uint8Array(TILE_SHOWN),
     known_n: 0, known: new Uint8Array(GUIDE_SHOWN),
     tier_two: 0,
@@ -146,6 +147,7 @@ export function probe_fill(out, game, realm) {
   for (let i = 0; i < out.pod_n; i++) out.pod_shell[i] = pod_shell(game.hold.pod_loika[i], game.hold.pod_sp[i], game.hold.pod_ground[i]);
   out.energy = game.hold.mat[MAT_E];
   grid_fill(out, game, realm, ex);
+  landmark_count(game, out);
   signs_fill(out, game);
   out.known_n = dock.known_n < GUIDE_SHOWN ? dock.known_n : GUIDE_SHOWN;
   for (let i = 0; i < out.known_n; i++) out.known[i] = dock.known[i];

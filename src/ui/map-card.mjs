@@ -8,7 +8,7 @@
 import {
   WORD_CARD_SEEN_TODAY, WORD_CARD_SEEN_BEFORE, WORD_CARD_SURVEYED, WORD_CARD_NOT_KNOWN, WORD_CARD_WHO_TODAY, WORD_CARD_TRACKS,
   WORD_CARD_POD, WORD_CARD_FRUIT_ONE, WORD_CARD_FRUIT_MORE, WORD_CARD_LANDMARK, WORD_CARD_LANDMARK_NO_NAME, WORD_CARD_LANDMARK_TOLD,
-  WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
+  WORD_CARD_REST, WORD_CARD_REST_TOLD, WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
   WORD_WAY_TO_FLAG, WORD_WAY_NONE, WORD_GO_THERE, WORD_WAY_BACK, WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE, WORD_CARD_KEEPS,
   WORD_CARD_KINDS, WORD_CARD_MORE, WORD_CARD_SKULL, WORD_CARD_BEAT, WORD_CARD_BOLT, WORD_CARD_SIDE, WORD_CARD_MIDDLE,
 } from '../data/map-words.mjs';
@@ -83,6 +83,12 @@ function landmark_line(loaded, game, cell) {
   if (known_landmark_found(game, loaded.map, cell) === 0) return WORD_CARD_LANDMARK_TOLD;
   const name = known_landmark_name(loaded.map, cell);
   return name === '' ? WORD_CARD_LANDMARK_NO_NAME : name + WORD_CARD_LANDMARK;
+}
+
+// The landmark's promise, a line of its own under its first line (a name never crowds it: it is the same words for every name).
+function landmark_rest_line(loaded, game, cell) {
+  if (known_has_landmark(loaded.map, cell) === 0) return '';
+  return known_landmark_found(game, loaded.map, cell) === 1 ? WORD_CARD_REST : WORD_CARD_REST_TOLD;
 }
 
 // The same for a landmark found only: '' when the place has none or it is not found.
@@ -254,6 +260,7 @@ function place_lines(loaded, game, cell, put, skip) {
   put(way_line(game, cell));
   const found = known_landmark_found(game, loaded.map, cell) === 1;
   put(landmark_line(loaded, game, cell), [found ? MAPPIECE_LANDMARK_FOUND_20 : MAPPIECE_LANDMARK_Q_20]);
+  put(landmark_rest_line(loaded, game, cell));
   who_gather(game, cell);
   for (const id of who) if (id !== skip) put(who_line(game, id));
   put(pod_line(game, cell));
