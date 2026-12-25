@@ -7,7 +7,7 @@ import {
   CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH, MSG_TEACH_GO, MSG_TEACH_END, MSG_DOCKED,
   MSG_SET_OUT_DAWN, MSG_LAND_NAMED,
 } from '../data/codes.mjs';
-import { CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE } from '../data/codes.mjs';
+import { CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_STATION_HAS } from '../data/codes.mjs';
 import { check_is_idle } from './idle.mjs';
 import { finds_action } from './finds.mjs';
 import { pods_put_check } from './pods.mjs';
@@ -101,6 +101,13 @@ export function expedition_next(game, world) {
   if (ended >= 0 && world_slot(world, ended) >= 0) game_set_cursor(game, ended);
   else expedition_start(game, world);
   return 1;
+}
+
+// The Companion was lifted: when the sealed tally is still up and the Station has just taken its cargo ("The Station has them"), the tally
+// is finished and the one thing left is Next expedition, so it is pressed. Returns 1 when it was.
+export function expedition_lifted(game, world) {
+  if (game.phase !== PHASE_SEALED || game.msg_kind !== MSG_STATION_HAS) return 0;
+  return expedition_next(game, world);
 }
 
 // A Loika in sight on arrival is named at once, and the nearest one unfed is the one the line follows.

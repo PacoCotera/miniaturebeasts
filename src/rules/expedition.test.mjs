@@ -2,7 +2,7 @@
 // Run: node --test src/rules/expedition.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { expedition_start, expedition_next, expedition_press, expedition_status, expedition_edge_crosses } from './expedition.mjs';
+import { expedition_start, expedition_next, expedition_lifted, expedition_press, expedition_status, expedition_edge_crosses } from './expedition.mjs';
 import { dock_seat, dock_lift } from './dock.mjs';
 import { end_run } from './end.mjs';
 import { goal_fill } from './status.mjs';
@@ -10,10 +10,11 @@ import { target_toggle } from './target.mjs';
 import { weather_set_anchor } from '../state/weather.mjs';
 import { dock_break, dock_set_probe } from '../state/dock.mjs';
 import { DOCK_SAY_BROKEN } from '../data/dock.mjs';
+import { MSG_STATION_HAS } from '../data/codes.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
 import { edge_side_open, edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { map_in_range } from './map.mjs';
-import { game_new, game_seen_at, game_here, game_set_bare, game_light_spend, game_set_phase, game_set_cell, game_count_call } from '../state/game.mjs';
+import { game_new, game_seen_at, game_here, game_set_bare, game_light_spend, game_set_phase, game_set_msg, game_set_cell, game_count_call } from '../state/game.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { world_new, world_add, world_slot } from '../state/world.mjs';
@@ -438,6 +439,22 @@ test('the next expedition\'s cursor stands on the cell the last one ended on, no
   game_set_phase(g, PHASE_SEALED);
   assert.equal(expedition_next(g, w), 1);
   assert.equal(g.cursor, 6);
+});
+
+test('lifted after the Station took the sealed cargo: the start map; lifted without it: the tally stays', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = started(w);
+  game_set_phase(g, PHASE_SEALED);
+  dock_seat(g);
+  dock_lift(g);
+  assert.equal(expedition_lifted(g, w), 0);
+  assert.equal(g.phase, PHASE_SEALED);
+  dock_seat(g);
+  game_set_msg(g, MSG_STATION_HAS, 6, 0);
+  dock_lift(g);
+  assert.equal(expedition_lifted(g, w), 1);
+  assert.equal(g.phase, PHASE_START);
+  assert.equal(g.cursor, 5);
 });
 
 test('a broken Probe sets out no more: the sealed screen stays and says so, until the cradle mends it', () => {
