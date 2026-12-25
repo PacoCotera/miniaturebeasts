@@ -176,7 +176,7 @@ for (const site of sites) {
 }
 const elsewhere = made.filter((site) => !through_record.includes(site) && !SAVE_FN(site));
 for (const site of elsewhere) {
-  if (site.file === 'rules/creatures.mjs' && site.fn === 'field_for') continue;   // the distance fields, counted above
+  if (site.file === 'rules/flight.mjs' && site.fn === 'field_for') continue;   // the distance fields, counted above
   const size = site.bytes === null ? 'size set by the file read' : site.bytes + ' bytes';
   let why = 'a call\'s own scratch, gone when it returns';
   if (/^(store|ui\/boot)|^main-(load|faces)|^render\/veil-cover/.test(site.file))

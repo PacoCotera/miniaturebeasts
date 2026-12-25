@@ -3,12 +3,12 @@
 // Pure: strings in, strings out.
 import {
   WORD_TELL, WORD_TELL_NAMED, WORD_TELL_LEAD, WORD_BEAT, WORD_LOST, WORD_NAME, WORD_SHAPE, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN,
-  WORD_TELL_KEEP, WORD_PLACE_SAID, WORD_NOTE_SAMPLE_OWN,
+  WORD_TELL_KEEP, WORD_TELL_FIRST, WORD_TELL_FIRST_NAMED, WORD_PLACE_SAID, WORD_NOTE_SAMPLE_OWN,
   WORD_WANT_SLEEP, WORD_NOTE_ASLEEP, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_NOTE_FIRST,
   WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM,
 } from '../data/habit-words.mjs';
 import {
-  HAB_SLEEP, HAB_N, HAB_NONE, habit_row, item_noun, RANGE_MID, RANGE_FAR, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_B_HAB,
+  HAB_SLEEP, HAB_N, HAB_NONE, TELL_FIRST_STOP, habit_row, item_noun, RANGE_MID, RANGE_FAR, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_B_HAB,
   NOTE_B_ASLEEP, NOTE_B_RANGE, NOTE_B_GIVES, NOTE_B_FIRST,
   NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM,
 } from '../data/habit.mjs';
@@ -30,7 +30,7 @@ export function habit_card_asleep(want) {
   return WORD_NOTE_ASLEEP + WORD_CARD_JOIN + WORD_CARD_STILL + WORD_WANT_SLEEP[want];
 }
 
-// The tell and a beat of the habit in the status record's msg_b (data/habit.mjs HAB_*).
+// The tell and a beat of the habit in the status record's msg_b (data/habit.mjs HAB_*; the tell's carries TELL_FIRST_STOP too).
 // msg_a: what is still to learn (the low three bits) and who told (her id + 1, above them; 0 for none): a name he knows opens the line.
 export function habit_tell_line(st) {
   const missing = st.msg_a & 7;
@@ -38,8 +38,12 @@ export function habit_tell_line(st) {
   // said once, with the tell, while there is still something to learn and she is in the picture (out of it the top line leads)
   const keep = missing !== 0 && st.tell_away !== 1 ? WORD_CARD_JOIN + WORD_TELL_KEEP : '';
   const named = who >= 0 && st.names[who] !== 0;
-  const tell = named ? WORD_TELL_LEAD[st.msg_b] + loika_name(st.names, who) + WORD_TELL_NAMED[st.msg_b] : WORD_TELL[st.msg_b];
-  return tell + WORD_CARD_JOIN + habit_card(missing, st.msg_b) + keep;
+  const row = st.msg_b & ~TELL_FIRST_STOP;
+  const first = (st.msg_b & TELL_FIRST_STOP) !== 0;
+  const said = first ? WORD_TELL_FIRST : WORD_TELL[row];
+  const said_named = first ? WORD_TELL_FIRST_NAMED : WORD_TELL_NAMED[row];
+  const tell = named ? WORD_TELL_LEAD[row] + loika_name(st.names, who) + said_named : said;
+  return tell + WORD_CARD_JOIN + habit_card(missing, row) + keep;
 }
 
 // msg_a: the beat (the low three bits) and who it is about (her id + 1, above them), as the tell's.

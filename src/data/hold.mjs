@@ -25,7 +25,7 @@ export const ITEM_TUFT = 1;
 export const ITEM_WHISKER = 2;
 export const ITEM_CLAW = 3;
 export const ITEM_FEATHER = 4;   // a Peplos's downy feather: her own item (the tuft's code is the Tuikis's fleck)
-export const ITEM_COUNT = 6;   // the nouns (habit.mjs item_noun), not only the item codes: ITEM_SCALE and ITEM_FLEECE are nouns
+export const ITEM_COUNT = 7;   // the nouns (habit.mjs item_noun), not only the item codes: ITEM_SCALE, ITEM_FLEECE and ITEM_COAT are nouns
 
 // A pod lies on the ground of a place or rides in the case. The ground of the place gives its shell (the reference's POD_SHELL);
 // how it came is a code.
@@ -79,6 +79,10 @@ export const SAMPLE_WORDS_TUIKIS_SCALE = { habit: 'dig', item: 'scale', chapter:
 export const SAMPLE_WORDS_TULIKO = { habit: 'coin-ruffle', item: 'scale', chapter: 'coat' };
 // The noun row of a Tuikis's or a Tuliko's claw-coded keepsake in WORD_LOG_ITEM, WORD_HER_SAMPLE, WORD_NOTE_SAMPLE (habit.mjs item_noun).
 export const ITEM_SCALE = 5;
+// The noun row of an Azkon's tuft (her standing firm's keepsake): a tuft of her coat, a stack of its own (habit.mjs item_noun).
+export const ITEM_COAT = 7;
+// An Azkon's keepsake is the tuft code too: the Station's own key for her standing firm (her frame's 'stand-broad'), the tuft of her coat.
+export const SAMPLE_WORDS_AZKON = { habit: 'stand-broad', item: 'tuft', chapter: 'coat' };
 
 // The tile kinds a slab is never pushed onto (the reference's NOSTAND: a step, a stair, an apron, a wade, loose scree, an earth bank), one
 // entry a tile kind of the walk table (baked/pack/tiles.pack).
