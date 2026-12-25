@@ -276,8 +276,7 @@ function flag_place(cell, left, top) {
 // flag, so only one place has any.
 const landed = [];
 
-// The boxes (x, y, wide, high each) of the flag's place's tile marks clear of the flag, noted before the rows are drawn so a mark that
-// steps aside also keeps clear of marks drawn after it.
+// The boxes (x, y, wide, high) of the flag's place's tile marks clear of the flag, noted first: a mark stepping aside keeps clear of them.
 const kept = [];
 
 // Does the box (x, y, wide, high) lie over the flag?
@@ -361,8 +360,7 @@ function loikas_hidden(row, cell) {
   return scene.hide !== null && scene.hide[cell] === 1 && LOIKA_ROWS.includes(row.mark);
 }
 
-// Notes the box of the mark being asked about, if it stands clear of the flag (a mark over the flag steps aside and is noted where it
-// lands). His own marks and the flag itself are left out.
+// Notes the box of the mark being asked about if it stands clear of the flag; his own marks and the flag are left out.
 function note_box(row, piece, left, top) {
   if (row.mark === MAPMARK_FLAG || (row.mark >= MAPMARK_OWN && row.mark < MAPMARK_OWN + MARK_SHAPES)) return;
   mark_middle(row, left, top, middle);
@@ -396,16 +394,10 @@ function middle_blit(row, piece, cell, left, top) {
   else mark_blit(scene.view, scene.art, piece, x, y);
 }
 
-// The piece a row draws in the place at `cell` at this size, MAPPIECE_NONE where it draws none.
-function row_piece(row, cell) {
-  const piece = scene.size === MAP_SIZE_CLOSE && !plate_row(row) ? row.big : row.small;
-  return loikas_hidden(row, cell) ? MAPPIECE_NONE : piece;
-}
-
 // The marks of one row in the place at `cell`, whose corner is (left, top) in the view.
 function row_draw(row, cell, left, top) {
-  const piece = row_piece(row, cell);
-  if (piece === MAPPIECE_NONE) return;
+  const piece = scene.size === MAP_SIZE_CLOSE && !plate_row(row) ? row.big : row.small;
+  if (piece === MAPPIECE_NONE || loikas_hidden(row, cell)) return;
   const ask = ASKS[row.mark];
   flag_place(cell, left, top);
   const instances = ask.count(cell);
@@ -421,12 +413,10 @@ function row_draw(row, cell, left, top) {
 
 // Notes the boxes of one row's tile marks in the flag's place `cell`, whose corner is (left, top), as row_draw would stand them.
 function note_row(row, cell, left, top) {
-  const piece = row_piece(row, cell);
-  if (piece === MAPPIECE_NONE || row.stand === MAPSTAND_ROW || row.stand === MAPSTAND_KINDS) return;
+  const piece = scene.size === MAP_SIZE_CLOSE && !plate_row(row) ? row.big : row.small;
+  if (piece === MAPPIECE_NONE || loikas_hidden(row, cell) || row.stand === MAPSTAND_ROW || row.stand === MAPSTAND_KINDS) return;
   const ask = ASKS[row.mark];
-  const instances = ask.count(cell);
-  for (let k = 0; k < instances; k++) {
-    spot.faded = 0;
+  for (let k = 0, n = ask.count(cell); k < n; k++) {
     if (ask.there(cell, k) !== 0) note_box(row, piece, left, top);
   }
 }
