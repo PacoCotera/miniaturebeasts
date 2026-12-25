@@ -61,5 +61,5 @@ export function pageLine(model, spec, mibi, rail) {
   const Sg = spec.strings.read, back = model.frameSpec.strings.answer.rooms.habitat;
   if (rail.careK) return careLine(model, mibi, back);
   if (rail.ring !== "rail") return footLine(model, mibi, rail.ring, { carried: rail.carried, Sg, back });
-  return { ok: rail.ch ? Sg.pageHintLook : null, back, subject: C.footNote(C.pageSample(mibi), rail.ch, HINT(Sg)), need: "" };
+  return { ok: rail.ch ? Sg.pageHintLook : null, back, subject: C.footNote(C.pageSample(mibi), rail.ch, ""), need: "" };
 }
