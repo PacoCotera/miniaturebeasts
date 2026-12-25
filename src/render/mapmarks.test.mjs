@@ -3,6 +3,7 @@
 // sizes obeyed.
 // Each of the pieces is a solid square of its own colour, so a pixel says which piece stands there.
 // Run: node --test src/render/mapmarks.test.mjs
+import { MARK_TILES } from '../data/probe.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { land_make, FLAG, FLAG_TILE, LM_CELL, LM_TILE } from './map-fixture.test.mjs';
@@ -360,12 +361,13 @@ const ROW_TILE = {
 };
 for (let shape = 0; shape < MARK_SHAPES; shape++) ROW_TILE[MAPMARK_OWN + shape] = TILE_PIN;
 
-test('every mark the map or look around draws has a tile in the Probe, and a new one a first-time line', () => {
+test('every mark the map or look around draws has a tile in the Probe\'s legend, and a new one (not the dots) a first-time line', () => {
   for (const row of MAPMARK_ROWS) {
     const tile = ROW_TILE[row.mark];
     assert.ok(tile >= 0 && tile < TILE_COUNT, 'the mark ' + row.mark + ' names a tile of the Probe');
     assert.ok(ONCE_TILE.includes(tile), 'a once code opens the tile of the mark ' + row.mark);
-    if (tile >= TILE_REF_COUNT) assert.ok(SIGNS.some((sign) => sign.tile === tile), 'a first-time line for ' + row.mark);
+    assert.ok(MARK_TILES.includes(tile), 'the legend lists the tile of the mark ' + row.mark);
+    if (tile >= TILE_REF_COUNT && tile !== TILE_DOTS) assert.ok(SIGNS.some((sign) => sign.tile === tile), 'a first-time line for ' + row.mark);
   }
 });
 
@@ -373,6 +375,7 @@ test('every other mark of the map, the reach view and look around names a Probe 
   for (const mark of MAP_MARKS_OTHER) {
     assert.ok(mark.tile >= 0 && mark.tile < TILE_COUNT, mark.name);
     assert.ok(ONCE_TILE.includes(mark.tile), 'a once code opens the tile of ' + mark.name);
+    if ((mark.sizes & (REACH | WHOLE)) !== 0) assert.ok(MARK_TILES.includes(mark.tile), 'the legend lists ' + mark.name);
   }
 });
 
