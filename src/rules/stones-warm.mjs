@@ -1,7 +1,8 @@
 // The warm stones of a set-out (the reference's chooseWarm :1407 and ensureCharge :1692, index.html f901589): which stones of the places
-// in reach the sun has warmed this turn, chosen once when the expedition sets out. The reference chooses at the set-out only (and for a
-// save from before its reach was aboard); the world turn does not choose again, it makes the turn after the expedition and the next
-// set-out chooses anew. It reads the stones of every place of the reach from the baked record (state/stones.mjs, the far ones too) and
+// in reach the sun has warmed this turn, chosen once when the expedition sets out, and once more for each land he crosses into for the
+// first time on the expedition (rules/stones.mjs stones_cross_in; the reference has one land). The reference chooses at the set-out only
+// (and for a save from before its reach was aboard); the world turn does not choose again, it makes the turn after the expedition and the
+// next set-out chooses anew. It reads the stones of every place of the reach from the baked record (state/stones.mjs, the far ones too) and
 // what the held places keep of them (state/pieces.mjs), and writes only the warm lists of the places (piece_warm_add, piece_warm_clear)
 // and a stone's warmed turn (piece_set_ws). A place he entered on the last expedition (game.place[].last_in, the reference's S.lastEntered)
 // is no candidate.
@@ -18,8 +19,11 @@ import { dice_start, dice_int, dice_str, dice_bytes, dice_end, dice_draw_isi } f
 // and the stone the sun warmed (sun_cell -1 for none). The caller owns it.
 export function warm_new() {
   return { count: 0, cell: new Int16Array(WARM_MAX), id: new Uint8Array(WARM_MAX), key: new Float64Array(WARM_MAX), sun_cell: -1,
-    sun_id: 0 };
+    sun_id: 0, land: -1 };   // land: -1 at a set-out; at a crossing the slot of the land crossed into, which keys the draws
 }
+
+// The lands of a crossing share a seed and a turn, so its draws read the turn plus (the land's slot + 1) times this; a set-out adds none.
+const LAND_TURN = 65536;
 
 const NAME = new Uint8Array(16);      // the characters of a cell's key, then of a stone's id, for the draw
 
@@ -146,7 +150,7 @@ function cell_dist(from_cell, to_cell) {
 // order. The choice is left in `warm` (warm_new); returns how many were chosen.
 export function warm_choose(game, world, warm) {
   const seed = world.realm.seed;
-  const turn = game.trip.turn;
+  const turn = game.trip.turn + (warm.land + 1) * LAND_TURN;
   const limit = WARM_MIN + (dice_draw_isi(seed, 'warmN', turn) % (WARM_MAX - WARM_MIN + 1));
   const stones = world.stones;
   const fit = { from: 0, to: 0 };

@@ -182,3 +182,12 @@ export function stones_set_out(game, world) {
   warm_choose(game, world, warm);
   warm_ensure(game, world, warm);
 }
+
+// He crosses into a land new to the expedition (rules/expedition.mjs, its reach named from where he came in): its warm stones are chosen
+// the same way, once. The lands share a seed and the turn, so the land's slot keys the draws.
+export function stones_cross_in(game, world) {
+  const warm = warm_new();
+  warm.land = world.slot;
+  warm_choose(game, world, warm);
+  warm_ensure(game, world, warm);
+}
