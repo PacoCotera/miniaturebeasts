@@ -16,11 +16,12 @@ import { cassettes_card_close } from './rules/cassette.mjs';
 import { end_far, end_run } from './rules/end.mjs';
 import {
   cargo_open, cargo_open_end, cargo_close, cargo_key, cargo_pod_sel, cargo_asking, cargo_ask_set, CASE_LOG, CASE_RIDING,
+  menu_from, menu_from_set,
 } from './ui/cargo.mjs';
 import { log_open, log_close, log_key, log_her, LOG_BACK, LOG_CASE, LOG_HER } from './ui/log.mjs';
 import { tab_at, FACE_LOG, FACE_CASE, FACE_RIDING } from './ui/case-tabs.mjs';
 import { riding_open,riding_close, riding_key, RIDING_BACK, RIDING_CASE } from './ui/riding.mjs';
-import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_from, menu_from_set, menu_her, menu_wait_set } from './ui/menu.mjs';
+import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_wait_set } from './ui/menu.mjs';
 import { haunt_card_open, haunt_card_key } from './ui/haunt-card.mjs';
 import { watch_or_press, watch_press } from './main-watch.mjs';
 import {
@@ -42,8 +43,8 @@ import { platform_now, platform_reduced_motion } from './platform/browser.mjs';
 import { end_seals } from './state/hold.mjs';
 import { finds_put_ok } from './rules/finds.mjs';
 
-// The menu's keys: the row on the check button is done, back shuts it, the Case key opens the Case and Call calls. End expedition works where the expedition was set out from; away
-// from it the message says where the start lies and the menu stays open.
+// The menu's keys: the row on the check button is done, back shuts it, the Case key opens the Case and Call calls. End expedition works
+// where the expedition was set out from; away from it the message says where the start lies and the menu stays open.
 function menu_press(game, held, action) {
   if (action === ACT_BACK) { menu_shut(game); return; }
   if (action === ACT_CASE) { menu_shut(game); cargo_open(); return; }   // the Case key opens the Case at once
@@ -51,12 +52,13 @@ function menu_press(game, held, action) {
   if (action === ACT_REST) { menu_waited(game, held, action); return; }   // the rest at camp goes on under the open menu
   const row = menu_key(action, action === ACT_CONFIRM);
   if (ROW_ACTS[row] !== undefined) ROW_ACTS[row](game, held);
-  else if (ROW_OPENS[row] !== undefined) { menu_shut(game); ROW_OPENS[row](game, held); menu_from_set(ROW_FROM[row] === 1 ? 1 : 0); }
+  else if (ROW_OPENS[row] !== undefined) { menu_shut(game); menu_from_set(ROW_FROM[row] === 1 ? 1 : 0); ROW_OPENS[row](game, held); }
 }
 
 // The menu opens with her page's row when a Loika met is in sight and with the Wait row the place's rules give (keep_wait_row).
 function menu_up(game, sealed) {
-  menu_open(game, sealed, her_page_screen(game), keep_wait_row(game), partner_heel(game) + 2 * partner_nosing(game) + 3 * partner_waits(game));
+  const partner = partner_heel(game) + 2 * partner_nosing(game) + 3 * partner_waits(game);
+  menu_open(game, sealed, her_page_screen(game), keep_wait_row(game), partner);
 }
 
 // A wait pressed from the menu, or the next slice of the rest it began: the rule runs, and the row says what a Wait is now (the part the
@@ -150,7 +152,7 @@ function end_case_press(game, held, action) {
     cargo_close();
   } else if (action === ACT_BACK || action === ACT_CASE) {
     cargo_close();
-    menu_up(game, 0);
+    menu_back();
   } else case_pad(game, action);
 }
 

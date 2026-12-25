@@ -19,6 +19,7 @@ import {
   WORD_CASE_SLOT, WORD_CASE_CELL, WORD_CASE_STACK, WORD_CASE_BACK, WORD_LAND_OF_GROUND,
   WORD_PUT_DOWN, WORD_PUT_NO_ROOM, WORD_PUT_ASK, WORD_PUT_ASK_PLAIN, WORD_PUT_KEEP, WORD_PUT_KEEP_BACK,
 } from '../data/hold-words.mjs';
+import { WORD_MENU } from '../data/end-words.mjs';
 import { pod_shell } from '../state/pod-shell.mjs';
 import { hold_stack_count, hold_stack_item, hold_stack_size } from '../state/hold.mjs';
 import { cassette_nth, cassette_carried } from '../state/cassette.mjs';
@@ -51,7 +52,7 @@ const cv = {
   r: new Uint8Array(CELL_MAX), what: new Int8Array(CELL_MAX),
 };
 // end: the Case opened from End expedition: the tally takes its panel; down: PUT_*; ask: 1 while the put-down ask waits for ✓
-const state = { open: 0, end: 0, sel_kind: -1, sel_idx: -1, ask: 0, down: PUT_NONE };
+const state = { open: 0, end: 0, sel_kind: -1, sel_idx: -1, ask: 0, down: PUT_NONE, from: 0 };
 const obj = {
   top: null, tab: 0, sealed: 0, home_a: 0, home_b: 0, name: 0, how: 0, took: 0, line: 0, row: null,
   supply_icon: [0, 0, 0], supply_count: [0, 0, 0], sample_word: [], sample_count: [], sample_icon: [], cassette_dsc: [], fruit_word: 0,
@@ -126,7 +127,22 @@ function sel_move(action) {
 
 // The words of the Case's bottom line: what ✓ does ('' for nothing), the way back, "field", and the pages either side ("◀ Log, her pages ·
 // ▶ Riding", the shorter form when the long one does not fit).
-export function cargo_line_set(ok, back = WORD_CASE_BACK) {
+// 1 while a screen one of the menu's rows opened is up: ← from it is the menu again, on its row (main-keys.mjs). It is kept here, where
+// the Case and the Log (which already read this file) can say "menu" on their way back.
+export function menu_from() {
+  return state.from;
+}
+
+export function menu_from_set(from) {
+  state.from = from;
+}
+
+// The way back: the menu while the Case was opened from it or from End expedition, else the field.
+function cargo_back_word() {
+  return state.from === 1 || state.end ? WORD_MENU : WORD_CASE_BACK;
+}
+
+export function cargo_line_set(ok, back = cargo_back_word()) {
   line_show(obj.row, { ok: type_clean(ok), back: type_clean(back), forms: WORD_CASE_PAGES.map(type_clean) });
 }
 

@@ -33,7 +33,7 @@ import { cover_clear, menu_draw, menu_big_draw, MENU_ROW_H } from '../render/end
 import { screen_cover, screen_cover_words, screen_line_set } from './screen.mjs';
 import { type_label_make, label_colour, TYPE_NORMAL, TYPE_BIG, COL_INK, COL_STONE } from './parts.mjs';
 import { type_w, type_wrap, type_clean } from './type.mjs';
-import { put } from './cargo.mjs';
+import { put, menu_from_set } from './cargo.mjs';
 
 const MENU_Y = BAR_H + 8;     // the view's top, 8 px on (the reference's VIEW_Y + 8)
 const MENU_X_GAP = 8;
@@ -46,7 +46,7 @@ const BIG = { x: 60, y: 116, w: 330, row_h: 62 };   // the sealed screen's box (
 const BIG_ROWS_Y = 10;        // the first row's top lies 10 px into the box; a row's words stand 11 px above its middle
 
 const st = {
-  open: 0, big: 0, rows: 0, sel: 0, her: -1, her_no: 0, pt_name: '', pt_come: 0, from: 0, wait: MENU_WAIT_NONE,
+  open: 0, big: 0, rows: 0, sel: 0, her: -1, her_no: 0, pt_name: '', pt_come: 0, wait: MENU_WAIT_NONE,
   far_end: 0, far_wait: 0,    // the two rows that are dimmed where they do not work: End expedition away from the start, Wait while docked
   row: new Uint8Array(MENU_ROWS_MAX),
 };
@@ -76,7 +76,7 @@ export function menu_open(game, sealed, her, wait, stay) {
   st.open = 1;
   st.big = sealed;
   st.sel = 0;
-  st.from = 0;
+  menu_from_set(0);
   st.rows = 0;
   st.her = her;
   st.her_no = her >= 0 ? game.night.name_no[her] : 0;
@@ -130,15 +130,6 @@ export function menu_wait_set(wait) {
 // The Loika whose page the first row opens.
 export function menu_her() {
   return st.her;
-}
-
-// 1 while a screen one of the menu's rows opened is up: ← from it is the menu again, on its row (main-keys.mjs).
-export function menu_from() {
-  return st.from;
-}
-
-export function menu_from_set(from) {
-  st.from = from;
 }
 
 export function menu_close() {
