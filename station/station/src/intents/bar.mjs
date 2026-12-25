@@ -20,7 +20,7 @@ function openSettings(host) {
   const ring = room ? (ui.bar?.focus ?? ui.viv.f) : null, viv = screen === "vivarium" && !room ? { ...ui.viv } : null;
   const names = host.specs.settings.strings.backFrom, mibi = screen === "habitat" ? host.st.mibis.find((one) => one.id === ui.hab.id) : null;
   const key = screen.startsWith("library") ? "library" : screen;
-  host.goto("settings"); ui.settings.ret = { screen, ring, viv, word: mibi?.name || names[key] || null };
+  host.goto("settings"); ui.settings.ret = { screen: room ? "home" : screen, ring, viv, word: mibi?.name || names[key] || null };
 }
 const isBarVerb = (msg) => msg.t === "intent"
   && (msg.verb === "bar:enter" || msg.verb === "bar:leave" || (msg.target === "frame" && msg.verb === "settings"));
