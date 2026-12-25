@@ -47,8 +47,9 @@ const textIn = (texts) => (words, x, base, role, align, width) => {
   if (words) texts.push({ text: words, x: Math.round(x), ...(width ? { w: width } : {}), base: Math.round(base), role, align });
 };
 const ringAt = (zone, index) => ({ z: zone, i: index });
-export function ringOf(st, ui, n) {
-  const at = ui.ring ?? ringAt(n ? "shelf" : "caps", 0);
+// `ready`: the index of the first capsule ready to hatch (S.readyCapsule, -1 for none); with no ring kept the ring starts there, so the first ✓ hatches it
+export function ringOf(st, ui, n, ready = -1) {
+  const at = ui.ring ?? (ready >= 0 ? ringAt("caps", ready) : ringAt(n ? "shelf" : "caps", 0));
   if (at.z === "shelf" && !n) return ringAt("caps", 0);
   return at.z === "shelf" ? ringAt("shelf", clamp(at.i, 0, n - 1)) : ringAt("caps", clamp(at.i, 0, S.CAPSULES - 1));
 }
@@ -264,7 +265,7 @@ export function nurseryView(view, m, spec, req) {
   // the arrival shows its pods and a card, not the shelf's rows
   // the cassette in hand (picture 4b): the pods that take it are marked, the rest dimmed
   const hand = ui.hand && !arrival ? cass.find((each) => each.id === ui.hand) ?? null : null, Hd = Z.shelf.cassettes.hand;
-  const ring = ringOf(st, ui, rows.length + cass.length), D = dims(Z.shelf, rows.length, cass.length);
+  const ring = ringOf(st, ui, rows.length + cass.length, S.readyCapsule(st, settings, now)), D = dims(Z.shelf, rows.length, cass.length);
   const first = firstFor(D, ring, ui.first), inView = slots(D, first);
   const text = textIn(texts), Sh = Z.shelf;
   const measure = { tag: measurer(m, Sh.tag.role), known: measurer(m, Sh.known.role) };

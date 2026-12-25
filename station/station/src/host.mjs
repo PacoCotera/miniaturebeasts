@@ -15,9 +15,10 @@ import { podsProps, nurseryPlate } from "./views/pods-props.mjs";
 import { req as reqOf } from "./views/requests.mjs";
 import { cuesOf, originWord, answerOf, setMetrics as setCarryMetrics } from "./carry.mjs";
 import { capLine } from "./views/words.mjs";
-import { goalWords, companionWords, statusWords } from "./views/goal-words.mjs";
+import { goalWords, companionWords, statusWords, nearestWords } from "./views/goal-words.mjs";
 import { mibiPictureOf, mibiReq } from "./views/home-props.mjs";
 import { dropLight } from "./light-grade.mjs";
+import { readyPortraitName } from "./sitting.mjs";
 import { STEP_ID } from "./room-steps.mjs";
 import { vivariumBuild } from "./views/vivarium-props.mjs";
 import { wallBuild } from "./views/wall-props.mjs";
@@ -353,7 +354,9 @@ export function screenProps(plate, plateUp = false) {
 export function goalNow() {
   const out = statusWords(G.sv, docked(), SPECS.frame, UI.homeSaid);
   if (out) return { aim: "expOut", step: "expOut", text: out.text, icons: "", companion: null };
+  const near = nearestWords(G.st, G.settings, Date.now(), readyPortraitName(G.st, G.settings, Date.now()), SPECS.frame);   // a pod ready to hatch, then a portrait come, stand over the goal
   const g = S.goalKey(G.st, G.sv, G.settings), w = g && goalWords(g, docked(), SPECS.frame);
+  if (near) return { aim: "near", step: "near", text: near.text, icons: "", companion: g ? companionWords(g, SPECS.frame) : null };   // the Companion's own line stays the goal's
   return w ? { aim: g.key, step: g.step.key, text: w.text, icons: w.icons || "", companion: companionWords(g, SPECS.frame) } : null;   // companion: the Companion's own line, or null for a Station step (the Station decides, so the two devices never disagree)
 }
 let shownLight = null;  // the light of the props the face was last given (fix 7): the swap's from names the id of the light shown, not a fresh read
