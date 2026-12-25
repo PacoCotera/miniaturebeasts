@@ -1,4 +1,4 @@
-// A creature that eats comes for fruit lying on the ground, eats it where it lies and may drop a pod for the meal (the reference's
+// A creature that eats comes for fruit lying on the ground, eats it where it lies and naps after the meal (the reference's
 // creatureTick, index.html f901589 :3738-3745 for the seek and the eat, :3763-3769 for the choice, seekPace in logic/creatures.mjs). It
 // goes for the nearest fruit he stands far enough from; it gives up when he comes too close, and it stops for none of its own routine.
 // Writes only through state/ (game_cr_*, fruit_remove, game_moment_mark).
@@ -271,14 +271,14 @@ export function seek_eat_act(game, level, i) {
   }
   const stop = round_meal_end(game, i);
   if (stop >= 0) {
-    if (stop === 1) moment_nap_start(game, i, 1);
+    if (stop === 1) moment_nap_start(game, level, i, 1);
     else game_cr_state(game, i, ST_IDLE, 0);
     return;
   }
   const moment = SP_MOMENT[place.cr_sp[i]];
   if (moment === MOMENT_MEAL) {
     if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUND) !== 0) round_over(game, i);
-    moment_nap_start(game, i, 0);
+    moment_nap_start(game, level, i, 0);
     return;
   }
   game_cr_state(game, i, ST_IDLE, 0);

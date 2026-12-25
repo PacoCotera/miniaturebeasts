@@ -13,6 +13,7 @@ import { SAVE_OK } from '../data/save-limits.mjs';
 import { expedition_start } from './expedition.mjs';
 import { spawn_arrive } from './spawn.mjs';
 import { pods_settle } from './pods.mjs';
+import { nap_one_mibi } from './nap.mjs';
 import { lines_apply } from './lines.mjs';
 import { fit_load } from './fit.mjs';
 import { stand_on } from './stand.mjs';
@@ -76,6 +77,7 @@ export function resume_open(rec, game, world) {
   names_replay(world.realm, game.night, game.roster);
   if (game.phase === PHASE_START && game.cursor < 0) expedition_start(game, world);
   if (rec.play_on === 0) make_old_places(game, world);
+  nap_one_mibi(game);   // a pod and her standing one are one mibi: before the pods take their names
   pods_settle(game);
   resume_land(game, world);
   dark_open(game, world);   // an expedition with no plates that is not dark goes dark as it opens (:8194)

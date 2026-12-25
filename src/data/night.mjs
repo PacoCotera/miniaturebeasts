@@ -33,3 +33,5 @@ export const EAT_ACTIONS = 2;
 // How a pod came (data/hold.mjs holds HOW_GROUND and HOW_SLAB): her night pod carries her id and the tile of her bed.
 export const HOW_NIGHT = 2;
 export const NO_LOIKA = -1;
+// A pod row's night above this is a nap's: the actions the sleeper has left, plus this (a night's number is a day count, far below it).
+export const NAP_ASLEEP = 200;

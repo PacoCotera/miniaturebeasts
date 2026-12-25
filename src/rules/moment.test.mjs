@@ -10,7 +10,7 @@ import { ST_IDLE, ST_FULL, ST_GLOW, NAP_T, MOMENT_ACT_EAT, MOMENT_ACT_SETTLE } f
 
 import { MSG_MEAL_ATE, MSG_SETTLED } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN } from '../data/day.mjs';
-import { CAP, MAT_D, IDK_MEAL } from '../data/hold.mjs';
+import { CAP, MAT_D } from '../data/hold.mjs';
 import { hold_set_mat } from '../state/hold.mjs';
 import { dock_known_add } from '../state/dock.mjs';
 import { night_fed_of } from '../state/night.mjs';
@@ -68,11 +68,12 @@ test('a creature that is neither ready nor has done an act does not shed', () =>
 
 test('a ready creature may shed, once: not after it did, not when the expedition has no pod left', () => {
   const play = listed();
+  play.pl.cr_sp[play.i] = KIND_EATS_NO_NAP;   // a meal kind lays nothing: she is her pod while she naps (below)
   play.pl.cr_ready[play.i] = 1;
   assert.equal(moment_shed_allowed(play.g, play.lv, play.i), 1);
   moment_shed(play.g, play.lv, play.i);
-  assert.equal(play.pl.pod.count, 1, 'a meal kind leaves her own pod, not a tuft');
-  assert.equal(play.pl.piece.tuft_n, 0);
+  assert.equal(play.pl.pod.count, 0);
+  assert.equal(play.pl.piece.tuft_n, 1);
   assert.equal(moment_shed_allowed(play.g, play.lv, play.i), 0);
   play.g.roster.shed_exp[0] = 0;
   assert.equal(moment_shed_allowed(play.g, play.lv, play.i), 0, 'the expedition holds one pod');
@@ -116,25 +117,20 @@ test('a herd of Wickles that glow on one action pays its one Data once, takes th
 });
 
 for (const sp of [UNTUVA, AZKON, RUPAR]) {
-test('a napper is not finished by moment_finish: she naps NAP_T actions, then her pod lies beside her (kind ' + sp + ')', () => {
+test('an unnamed napper naps standing for NAP_T actions and wakes: no pod lies anywhere (kind ' + sp + ')', () => {
   const play = listed(sp);
   moment_award(play.g, play.i, MOMENT_ACT_EAT);
-  moment_nap_start(play.g, play.i);
+  moment_nap_start(play.g, play.lv, play.i, 0);
   assert.equal(play.pl.cr_st[play.i], ST_FULL);
   assert.equal(moment_finish(play.g, play.lv, play.i), 0);
   for (let k = 0; k < NAP_T - 1; k++) {
     assert.equal(moment_nap_act(play.g, play.lv, play.i), 1);
     assert.equal(play.pl.cr_st[play.i], ST_FULL);
-    assert.equal(play.pl.pod.count, 0);
   }
   assert.equal(moment_nap_act(play.g, play.lv, play.i), 1);
   assert.equal(play.pl.cr_st[play.i], ST_IDLE);
-  assert.equal(play.pl.pod.count, 1);
-  assert.equal(play.pl.pod.sp[0], sp);
-  assert.equal(play.pl.pod.idk[0], IDK_MEAL);
-  assert.equal(play.pl.pod.ida[0], 40);
+  assert.equal(play.pl.pod.count, 0);
   assert.equal(play.pl.piece.tuft_n, 0);
-  assert.equal(play.g.moment.sheds, 1);
   assert.equal(moment_nap_act(play.g, play.lv, play.i), 0, 'awake');
 });
 }

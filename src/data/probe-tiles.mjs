@@ -77,7 +77,7 @@ export const TILE_NAME = [
   "Tuft · a little Essence",
   "Pressed fruit · Essence",
   "Dew · refills the cups",
-  "Fed · may drop a pod",
+  "Fed · she curls into a pod",
   "Partner · calms them",
 ];
 export const TILE_SHORT = [
