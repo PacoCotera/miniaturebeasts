@@ -271,42 +271,79 @@ function flag_place(cell, left, top) {
   scene.flag_top = Math.min(Math.max(y, top), top + MAPFILE_TILES_H * scale - scene.flag_high);
 }
 
+// Where marks that stepped aside from the flag came to rest, by place (LANDED_MAX of x, y, wide, high each): a later mark keeps clear of them.
+const LANDED_MAX = 8;
+const landed_n = new Uint8Array(MAPFILE_CELLS);
+const landed = new Int16Array(MAPFILE_CELLS * LANDED_MAX * 4);
+
+// Does the box (x, y, wide, high) lie over the flag?
+function on_flag(x, y, wide, high) {
+  return scene.flag_wide !== 0 && x < scene.flag_left + scene.flag_wide && x + wide > scene.flag_left
+    && y < scene.flag_top + scene.flag_high && y + high > scene.flag_top;
+}
+
+// Does the box lie over the flag or over a mark that stepped aside in the place `cell`?
+function taken(cell, x, y, wide, high) {
+  if (on_flag(x, y, wide, high)) return true;
+  for (let k = 0; k < landed_n[cell]; k++) {
+    const at = (cell * LANDED_MAX + k) * 4;
+    if (x < landed[at] + landed[at + 2] && x + wide > landed[at] && y < landed[at + 1] + landed[at + 3] && y + high > landed[at + 1]) return true;
+  }
+  return false;
+}
+
 // The flag is drawn last, so a mark that would lie under it steps aside: the left edge for a wide by high mark at (x, y), moved to the
-// free side of the flag, flush with it (the other side when this one is outside the place); unchanged when the mark does not touch the
-// flag or neither side holds it.
-function aside_x(x, y, wide, high) {
-  const flag_right = scene.flag_left + scene.flag_wide;
-  const across = x < flag_right && x + wide > scene.flag_left;
-  if (scene.flag_wide === 0 || !across || y >= scene.flag_top + scene.flag_high || y + high <= scene.flag_top) return x;
+// free side of the flag, flush with it (the other side when this one is outside the place or is taken); unchanged when the mark does not
+// touch the flag or neither side holds it. Where it lands is kept for the marks after it.
+function aside_x(cell, x, y, wide, high) {
+  if (!on_flag(x, y, wide, high)) return x;
   const before = scene.flag_left - wide;
+  const after = scene.flag_left + scene.flag_wide;
   const nearer_left = x + wide / 2 < scene.flag_left + scene.flag_wide / 2;
-  if (nearer_left && before >= scene.place_left) return before;
-  if (flag_right + wide <= scene.place_right) return flag_right;
-  return before >= scene.place_left ? before : x;
+  const sides = nearer_left ? [before, after] : [after, before];
+  let to = x;
+  for (const side of sides) {
+    if (side >= scene.place_left && side + wide <= scene.place_right && !taken(cell, side, y, wide, high)) { to = side; break; }
+  }
+  if (to !== x && landed_n[cell] < LANDED_MAX) {
+    const at = (cell * LANDED_MAX + landed_n[cell]) * 4;
+    landed[at] = to; landed[at + 1] = y; landed[at + 2] = wide; landed[at + 3] = high;
+    landed_n[cell] += 1;
+  }
+  return to;
 }
 
 // A mark with no tile stands in the place's mark row: its pieces side by side from the place's bottom left corner, MAPROW_INSET in, each
-// after those of the rows drawn before it. Draws the piece and uses its place in the row.
+// after those of the rows drawn before it; a slot under the flag or a mark that stepped aside is skipped. Where no slot of the place is
+// free (the whole land: the flag fills the place) it stands in its own slot. Draws the piece and uses its slot.
 function row_blit(piece, cell, left, top) {
   const art = scene.art;
-  let x = left + MAPROW_INSET + row_used[cell] * art.widths[piece];
-  const y = top + MAPFILE_TILES_H * scene.win.scale - MAPROW_INSET - art.heights[piece];
-  x = aside_x(x, y, art.widths[piece], art.heights[piece]);
-  if (spot.faded === 1) mark_blit_faded(piece, x, y);
-  else mark_blit(scene.view, art, piece, x, y);
-  row_used[cell] += 1;
+  const wide = art.widths[piece];
+  const high = art.heights[piece];
+  const y = top + MAPFILE_TILES_H * scene.win.scale - MAPROW_INSET - high;
+  const slot_x = (slot) => left + MAPROW_INSET + slot * wide;
+  let slot = row_used[cell];
+  while (slot_x(slot) + wide <= scene.place_right && taken(cell, slot_x(slot), y, wide, high)) slot += 1;
+  if (slot_x(slot) + wide > scene.place_right) slot = row_used[cell];
+  if (spot.faded === 1) mark_blit_faded(piece, slot_x(slot), y);
+  else mark_blit(scene.view, art, piece, slot_x(slot), y);
+  row_used[cell] = slot + 1;
 }
 
-// The mini asked about stands next in the place's rows of kinds, from its top left corner: as many to a row as the place is wide, and
-// none that would stand past the place's bottom edge.
+// The mini asked about stands in the next free slot of the place's rows of kinds, from its top left corner: as many to a row as the place
+// is wide, none under the flag or a mark that stepped aside (its own slot where none is free), and none past the place's bottom edge.
 function kinds_blit(cell, left, top) {
-  const across = Math.max(1, ((MAPFILE_TILES_W * scene.win.scale) / CREATURE_MINI_SIZE) | 0);
-  const at = kinds_used[cell];
-  const y = top + ((at / across) | 0) * CREATURE_MINI_SIZE;
-  if (y + CREATURE_MINI_SIZE <= top + MAPFILE_TILES_H * scene.win.scale) {
-    mini_blit(aside_x(left + (at % across) * CREATURE_MINI_SIZE, y, CREATURE_MINI_SIZE, CREATURE_MINI_SIZE), y);
-  }
-  kinds_used[cell] += 1;
+  const size = CREATURE_MINI_SIZE;
+  const across = Math.max(1, ((MAPFILE_TILES_W * scene.win.scale) / size) | 0);
+  const bottom = top + MAPFILE_TILES_H * scene.win.scale;
+  const slot_y = (slot) => top + ((slot / across) | 0) * size;
+  const slot_x = (slot) => left + (slot % across) * size;
+  const first = kinds_used[cell];
+  let slot = first;
+  while (slot_y(slot) + size <= bottom && taken(cell, slot_x(slot), slot_y(slot), size, size)) slot += 1;
+  if (slot_y(slot) + size > bottom) slot = first;
+  if (slot_y(slot) + size <= bottom) mini_blit(slot_x(slot), slot_y(slot));
+  kinds_used[cell] = slot + 1;
 }
 
 // What stands for a Loika: one seen today, one seen earlier, a kind seen.
@@ -319,10 +356,10 @@ function loikas_hidden(row, cell) {
 
 // The mark of a row standing on a tile or a side, its piece's middle on `middle`: a kind's mini, the trodden dot in the scene's colour
 // when it has one, else the piece as it is.
-function middle_blit(row, piece, left, top) {
+function middle_blit(row, piece, cell, left, top) {
   if (piece === MAPPIECE_KIND_MINI) {
     const half = CREATURE_MINI_SIZE >> 1;
-    mini_blit(aside_x(middle.x - half, middle.y - half, CREATURE_MINI_SIZE, CREATURE_MINI_SIZE), middle.y - half);
+    mini_blit(aside_x(cell, middle.x - half, middle.y - half, CREATURE_MINI_SIZE, CREATURE_MINI_SIZE), middle.y - half);
     return;
   }
   if (row.mark >= MAPMARK_OWN && row.mark < MAPMARK_OWN + MARK_SHAPES) { own_blit(piece, middle.x, middle.y); return; }
@@ -333,7 +370,7 @@ function middle_blit(row, piece, left, top) {
     y = Math.min(Math.max(y, top), top + MAPFILE_TILES_H * scene.win.scale - scene.art.heights[piece]);
   }
   if (row.mark !== MAPMARK_FLAG && row.mark !== MAPMARK_TRODDEN) {
-    x = aside_x(x, y, scene.art.widths[piece], scene.art.heights[piece]);
+    x = aside_x(cell, x, y, scene.art.widths[piece], scene.art.heights[piece]);
   }
   if (row.mark === MAPMARK_TRODDEN && scene.trod_colour >= 0) mark_blit_trod(piece, x, y);
   else mark_blit(scene.view, scene.art, piece, x, y);
@@ -352,7 +389,7 @@ function row_draw(row, cell, left, top) {
     if (row.stand === MAPSTAND_ROW) { row_blit(piece, cell, left, top); continue; }
     if (row.stand === MAPSTAND_KINDS) { kinds_blit(cell, left, top); continue; }
     mark_middle(row, left, top, middle);
-    middle_blit(row, piece, left, top);
+    middle_blit(row, piece, cell, left, top);
   }
 }
 
@@ -400,6 +437,7 @@ export function mapmarks_draw(view, loaded, game, win, show) {
   scene_take(view, loaded, game, win, show);
   row_used.fill(0);
   kinds_used.fill(0);
+  landed_n.fill(0);
   for (const row of MAPMARK_ROWS) {
     if (row_shown(row, show) === 0) continue;
     for (let j = 0; j < win.rows; j++) {

@@ -200,6 +200,23 @@ test('the flag is drawn over every other mark, and a mark that would lie under i
   assert.equal(at(view, x, y), colour_of(MAPPIECE_FLAG_20), 'the flag lies over the middle of its tile');
 });
 
+test('flag, three kinds seen and an earlier sighting in one place: no two marks on one spot, every mini whole beside the flag', () => {
+  const game = game_make();
+  game.days = 8;
+  const minis = Array.from({ length: 5 }, (_, k) => new Uint8Array(144).fill(10 + k));   // one solid colour each
+  const rows = new Array(80).fill(0);
+  for (let sp = 0; sp < 4; sp++) rows[sp * 4 + 2] = sp + 1;                              // kinds 0 to 3 each have a mini
+  const set = { fade: Uint8Array.from({ length: 256 }, (_, colour) => colour) };
+  const art = { creature_rows: rows, creature_minis: minis };
+  game.place[FLAG].kinds = (1 << 1) | (1 << 2) | (1 << 3);
+  her_seen_put(game.her, 40, FLAG, 7, FLAG_TILE[1] * 256 + FLAG_TILE[0]);                 // an earlier sighting on the flag's own tile
+  const view = new Uint8Array(VIEW_W * VIEW_H);
+  const win = { x: LEFT, y: TOP, scale: SCALE[MAP_SIZE_REACH], col: FLAG % 16, row: (FLAG / 16) | 0, cols: 2, rows: 1 };
+  mapmarks_draw(view, { ...loaded, art, set }, game, win, { size: MAP_SIZE_REACH, layers: MAP_SHOW[0] });
+  assert.equal(count(view, colour_of(MAPPIECE_FLAG_20)), 400, 'the flag whole');
+  for (let k = 0; k < 4; k++) assert.equal(count(view, 10 + k), 144, 'mini ' + k + ' whole: nothing drawn over it');
+});
+
 test('the skull stands in the place\'s mark row, MAPROW_INSET in from its bottom left, where the cell holds one; not at the close', () => {
   const game = game_make();
   const skull = colour_of(MAPPIECE_SKULL_20);
