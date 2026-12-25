@@ -202,7 +202,6 @@ export const MAPMARK_ROWS = [
     mark: MAPMARK_OWN + MARK_CROSS, small: MAPPIECE_MARK_20 + 2 * MARK_CROSS, big: MAPPIECE_MARK_40 + 2 * MARK_CROSS, sizes: EVERY,
     stand: MAPSTAND_TILE, group: 0,
   },
-  { mark: MAPMARK_FLAG, small: MAPPIECE_FLAG_20, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_TILE, group: 0 },
   {
     mark: MAPMARK_LANDMARK_Q, small: MAPPIECE_LANDMARK_Q_20, big: MAPPIECE_LANDMARK_Q_40, sizes: EVERY, stand: MAPSTAND_TILE, group: 0,
   },
@@ -227,6 +226,8 @@ export const MAPMARK_ROWS = [
   {
     mark: MAPMARK_KINDS, small: MAPPIECE_KIND_MINI, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_KINDS, group: LAYER_MIBIS,
   },
+  // The start flag is drawn after every other mark: it is the one thing he must always find (only he, the way and the cursor lie over it).
+  { mark: MAPMARK_FLAG, small: MAPPIECE_FLAG_20, big: MAPPIECE_NONE, sizes: REACH | WHOLE, stand: MAPSTAND_TILE, group: 0 },
 ];
 
 // The way to the target on the map (render/map.mjs way_draw): a line of dots from his place to the target's through the places between,

@@ -129,7 +129,7 @@ test('a flag on a tile at a place edge stays wholly inside its place: the piece 
 });
 
 test('a landmark not found is the "?" piece on its tile at all three sizes, 20 px on the map and 40 px at the close size', () => {
-  const game = game_make();
+  const game = game_make(NO_FLAG);
   for (const [size, piece] of [
     [MAP_SIZE_REACH, MAPPIECE_LANDMARK_Q_20], [MAP_SIZE_WHOLE, MAPPIECE_LANDMARK_Q_20], [MAP_SIZE_CLOSE, MAPPIECE_LANDMARK_Q_40],
   ]) {
@@ -174,7 +174,7 @@ test('no gate mark is drawn, whatever the side code and however much of the side
 });
 
 test('a pod stands on its tile at the reach when it is in sight and lifted; a hidden pod is not drawn; no other size draws it', () => {
-  const game = game_make();
+  const game = game_make(NO_FLAG);
   const pods = game.place[FLAG].pod;
   podw_put(pods, 4, 5, 0, 0);
   podw_put(pods, 9, 9, 0, 0);
@@ -189,6 +189,84 @@ test('a pod stands on its tile at the reach when it is in sight and lifted; a hi
   assert.equal(pod(MAP_SIZE_REACH), 400, 'one piece: the hidden pod makes none');
   assert.equal(pod(MAP_SIZE_WHOLE), 0);
   assert.equal(pod(MAP_SIZE_CLOSE), 0);
+});
+
+test('the flag is drawn over every other mark, and a mark that would lie under it steps aside, flush with it', () => {
+  const game = game_make();
+  podw_put(game.place[FLAG].pod, FLAG_TILE[0], FLAG_TILE[1], 0, 0);   // a pod on the flag's own tile
+  lift(game, FLAG, FLAG_TILE[0], FLAG_TILE[1]);
+  const view = draw(game, MAP_SIZE_REACH);
+  assert.equal(count(view, colour_of(MAPPIECE_FLAG_20)), 400, 'the flag whole');
+  assert.equal(count(view, colour_of(MAPPIECE_POD_20)), 400, 'the pod whole, beside it');
+  const [x, y] = tile_middle(MAP_SIZE_REACH, 0, FLAG_TILE[0], FLAG_TILE[1]);
+  assert.equal(at(view, x, y), colour_of(MAPPIECE_FLAG_20), 'the flag lies over the middle of its tile');
+});
+
+test('a mark under the flag with a sighting close on each side goes to the nearest clear spot: flag, pod and both whole', () => {
+  const game = game_make();
+  game.days = 7;
+  loaded.map.flag_x[FLAG] = 12;                                       // a flag mid place, with room for a neighbour on each side
+  loaded.map.flag_y[FLAG] = 10;
+  try {
+    podw_put(game.place[FLAG].pod, 12, 10, 0, 0);
+    lift(game, FLAG, 12, 10);
+    her_seen_put(game.her, 40, FLAG, 7, 10 * 256 + 8);
+    her_seen_put(game.her, 41, FLAG, 7, 10 * 256 + 16);
+    const view = draw(game, MAP_SIZE_REACH);
+    assert.equal(count(view, colour_of(MAPPIECE_FLAG_20)), 400, 'the flag whole');
+    assert.equal(count(view, colour_of(MAPPIECE_POD_20)), 400, 'the pod whole, off the flag and clear of both sightings');
+    assert.equal(count(view, colour_of(MAPPIECE_LOIKA_SEEN_20)), 800, 'both sightings whole');
+  } finally { loaded.map.flag_x[FLAG] = FLAG_TILE[0]; loaded.map.flag_y[FLAG] = FLAG_TILE[1]; }
+});
+
+test('flag, three kinds seen and an earlier sighting in one place: no two marks on one spot, every mini whole beside the flag', () => {
+  const game = game_make();
+  game.days = 8;
+  const minis = Array.from({ length: 5 }, (_, k) => new Uint8Array(144).fill(10 + k));   // one solid colour each
+  const rows = new Array(80).fill(0);
+  for (let sp = 0; sp < 4; sp++) rows[sp * 4 + 2] = sp + 1;                              // kinds 0 to 3 each have a mini
+  const set = { fade: Uint8Array.from({ length: 256 }, (_, colour) => colour) };
+  const art = { creature_rows: rows, creature_minis: minis };
+  game.place[FLAG].kinds = (1 << 1) | (1 << 2) | (1 << 3);
+  her_seen_put(game.her, 40, FLAG, 7, FLAG_TILE[1] * 256 + FLAG_TILE[0]);                 // an earlier sighting on the flag's own tile
+  const view = new Uint8Array(VIEW_W * VIEW_H);
+  const win = { x: LEFT, y: TOP, scale: SCALE[MAP_SIZE_REACH], col: FLAG % 16, row: (FLAG / 16) | 0, cols: 2, rows: 1 };
+  mapmarks_draw(view, { ...loaded, art, set }, game, win, { size: MAP_SIZE_REACH, layers: MAP_SHOW[0] });
+  assert.equal(count(view, colour_of(MAPPIECE_FLAG_20)), 400, 'the flag whole');
+  for (let k = 0; k < 4; k++) assert.equal(count(view, 10 + k), 144, 'mini ' + k + ' whole: nothing drawn over it');
+});
+
+test('the close size draws no flag, so no mark steps aside: a sighting on the flag\'s own tile stands on it', () => {
+  const game = game_make();
+  game.days = 7;
+  her_seen_put(game.her, 40, FLAG, 7, FLAG_TILE[1] * 256 + FLAG_TILE[0]);
+  const [x, y] = tile_middle(MAP_SIZE_CLOSE, 0, FLAG_TILE[0], FLAG_TILE[1]);
+  const view = draw(game, MAP_SIZE_CLOSE);
+  assert.equal(at(view, x, y), colour_of(MAPPIECE_LOIKA_SEEN_40), 'on its own tile');
+  assert.equal(count(view, colour_of(MAPPIECE_FLAG_20)), 0, 'no flag');
+});
+
+test('a mark that steps off the flag keeps clear of a mark standing on its own tile beside the flag, drawn before or after it', () => {
+  const [fx, fy] = [12, 14];                                              // a flag in the middle of its place: both sides are free
+  loaded.map.flag_x[FLAG] = fx;
+  loaded.map.flag_y[FLAG] = fy;
+  try {
+    for (let dy = -4; dy <= 4; dy++) {
+      for (let dx = -10; dx <= 10; dx++) {
+        if (Math.abs(dx) < 7 && Math.abs(dy) < 7) continue;               // the sighting's own tile touches the flag
+        const game = game_make();
+        game.days = 7;
+        podw_put(game.place[FLAG].pod, fx, fy, 0, 0);                     // steps off the flag
+        lift(game, FLAG, fx, fy);
+        her_seen_put(game.her, 40, FLAG, 7, (fy + dy) * 256 + fx + dx);
+        const view = draw(game, MAP_SIZE_REACH);
+        const where = dx + ',' + dy;
+        assert.equal(count(view, colour_of(MAPPIECE_FLAG_20)), 400, 'the flag whole at ' + where);
+        assert.equal(count(view, colour_of(MAPPIECE_LOIKA_SEEN_20)), 400, 'the sighting whole at ' + where);
+        assert.equal(count(view, colour_of(MAPPIECE_POD_20)), 400, 'the pod whole beside the flag at ' + where);
+      }
+    }
+  } finally { loaded.map.flag_x[FLAG] = FLAG_TILE[0]; loaded.map.flag_y[FLAG] = FLAG_TILE[1]; }
 });
 
 test('the skull stands in the place\'s mark row, MAPROW_INSET in from its bottom left, where the cell holds one; not at the close', () => {
