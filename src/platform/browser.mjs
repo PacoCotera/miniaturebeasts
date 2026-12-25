@@ -207,10 +207,10 @@ function key_up(name, on_key, codes, hold, arrows) {
   else if (ARROWS[name] === 1) arrow_up(codes[name], name === 'confirm' ? arrows.rest : arrows);
 }
 
-// While a page dialog is open (active() says so) the keyboard's up, down, check and back keys are the dialog's, not the game's:
+// While a page dialog is open (active() says so) the keyboard's arrow, check and back keys are the dialog's, not the game's:
 // on_key(name) gets each one, once per press, and no other listener hears it. The press is used up to its key-up and its repeats, so
 // the key that closes the dialog does not also reach the game. Escape stays the dialog's own close, its press used up the same way.
-const DIALOG_KEYS = ['up', 'down', 'confirm', 'back'];
+const DIALOG_KEYS = ['up', 'down', 'left', 'right', 'confirm', 'back'];
 function dialog_key(event) {
   if (!DIALOG_KEYS.includes(NAME_OF_KEY[event.key]) || event.ctrlKey || event.metaKey || event.altKey) return false;
   return !(event.target instanceof Element && event.target.closest('textarea, input[type="text"]') !== null);
@@ -218,6 +218,7 @@ function dialog_key(event) {
 export function platform_dialog_keys(active, on_key) {
   const used = new Set();
   window.addEventListener('keydown', (event) => {
+    if (!event.repeat) used.delete(event.code);   // a key-up that landed in another frame left its code here
     if (!used.has(event.code) && !(dialog_key(event) && active())) return;
     used.add(event.code);
     event.stopImmediatePropagation();

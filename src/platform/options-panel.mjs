@@ -49,7 +49,8 @@ function keyed_dialog() {
   return ['fresh-2', 'fresh-1', 'options'].map((id) => document.getElementById(id)).find((dialog) => dialog.open) ?? null;
 }
 
-// Up and down move the focus between the dialog's controls in order, check presses the focused one, back closes the dialog.
+// The panel's controls stand in a column: up and down move the focus. A reset confirm's two buttons stand side by side: left and right
+// move it. Check presses the focused one, back closes the dialog.
 function dialog_key(name) {
   const dialog = keyed_dialog();
   if (dialog === null) return;
@@ -57,7 +58,9 @@ function dialog_key(name) {
   const controls = [...dialog.querySelectorAll('input[type="checkbox"], button, [tabindex="0"]')];
   const at = controls.indexOf(document.activeElement);
   if (name === 'confirm') { if (at >= 0) controls[at].click(); return; }
-  const next = name === 'down' ? Math.min(at + 1, controls.length - 1) : Math.max(at - 1, 0);
+  const side = dialog.id !== 'options';
+  if (side ? name === 'up' || name === 'down' : name === 'left' || name === 'right') return;
+  const next = name === 'down' || name === 'right' ? Math.min(at + 1, controls.length - 1) : Math.max(at - 1, 0);
   controls[next].focus();
 }
 
