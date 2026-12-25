@@ -264,7 +264,8 @@ function seen_past_reach(game, lv, x, y) {
 }
 
 // The veil as the picture reads it: 1 where a tile is under the veil, over the place and EDGE_M tiles round it (off the place it is lifted
-// only where the place next door has that tile lifted, and never past the Probe's reach). far is (w + 2 * EDGE_M) * (h + 2 * EDGE_M) numbers, row by row.
+// only where the place next door has that tile lifted, never past the Probe's reach).
+// far is (w + 2 * EDGE_M) * (h + 2 * EDGE_M) numbers, row by row.
 export function seen_far_fill(game, lv, far) {
   const mw = lv.grid.width + 2 * EDGE_M;
   const mh = lv.grid.height + 2 * EDGE_M;
