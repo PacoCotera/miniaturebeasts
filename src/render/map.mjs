@@ -159,7 +159,7 @@ function square_draw(view, realm, game) {
 }
 
 // The reach's square: the places within game.range of the flag's place, cut where the land ends, outlined one pixel wide and dashed on its
-// own outermost pixels (the rules' reach, rules/map.mjs map_in_range), in the window drawn. `size` says the dashes' length.
+// own outermost pixels (the rules' reach, state/realm.mjs realm_in_range), in the window drawn. `size` says the dashes' length.
 function reach_dash_draw(view, realm, game, size) {
   const width = MAPFILE_TILES_W * win.scale;
   const height = MAPFILE_TILES_H * win.scale;

@@ -9,8 +9,7 @@ import {
   T_WATER,
 } from '../data/walk.mjs';
 import { FACE_ROWS } from '../data/round.mjs';
-import { realm_cell_by } from '../state/realm.mjs';
-import { map_in_range } from './map.mjs';
+import { realm_cell_by, realm_in_range } from '../state/realm.mjs';
 import { game_seen_lift, game_seen_at, game_set_walked, game_here, game_place } from '../state/game.mjs';
 
 // Scratch the lifts use, fixed in size as a C static would be.
@@ -260,7 +259,7 @@ function seen_walls_close(lv, far) {
 // Is the tile off the place (x, y) in a place the Probe's reach does not hold: it stands back under the veil whatever a lift left there.
 function seen_past_reach(game, lv, x, y) {
   const beside = realm_cell_by(game.cell, side_off(x, lv.grid.width), side_off(y, lv.grid.height));
-  return beside >= 0 && map_in_range(game, beside) === 0 ? 1 : 0;
+  return beside >= 0 && realm_in_range(game, beside) === 0 ? 1 : 0;
 }
 
 // The veil as the picture reads it: 1 where a tile is under the veil, over the place and EDGE_M tiles round it (off the place it is lifted

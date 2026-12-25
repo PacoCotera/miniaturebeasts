@@ -3,7 +3,7 @@
 // past the line stays under the veil (rules/seen.mjs seen_far_fill). Our own blitter, no LVGL call. Whole numbers only.
 import { VIEW_W, VIEW_H, TILE, APRON, DIR_COUNT, COLOUR_CREAM, REACH_DASH_ON, REACH_DASH_OFF, REACH_LINE } from '../data/walk.mjs';
 import { realm_neighbour } from '../state/realm.mjs';
-import { map_in_range } from '../rules/map.mjs';
+import { realm_in_range } from '../state/realm.mjs';
 
 // Draws one strip: the pixels of the picture box `strip` that fall on the view, a dash by the picture's own pixel along `across` (1
 // when the strip runs across), so the dashes stay on the ground as the camera moves.
@@ -20,7 +20,7 @@ function strip_draw(port, strip, across) {
 // Does this side of the place end the reach: the cell beyond it is on the map and out of the Probe's range.
 export function reach_edge_on(game, dir) {
   const beside = realm_neighbour(game.cell, dir);
-  return beside >= 0 && map_in_range(game, beside) === 0 ? 1 : 0;
+  return beside >= 0 && realm_in_range(game, beside) === 0 ? 1 : 0;
 }
 
 // Draws the reach's line along each side of the place (lv: its level) that ends the reach, in the port's view: each side's strip is

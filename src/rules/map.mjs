@@ -15,7 +15,8 @@ import { day_spend } from './day.mjs';
 import { strike_tick_map, strike_roll } from './strike.mjs';
 import { dark_check } from './dark.mjs';
 import { edge_side_open } from '../state/edge.mjs';
-import { realm_neighbour, realm_cell_across, realm_cell_by, realm_cheb, realm_start_index, realm_revealed_start } from '../state/realm.mjs';
+import { realm_neighbour, realm_cell_across, realm_cell_by, realm_start_index, realm_revealed_start } from '../state/realm.mjs';
+import { realm_in_range } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
 import { weather_in_bank } from '../state/weather.mjs';
 
@@ -36,11 +37,6 @@ export function map_reveal_square(game, cell, radius) {
 export function map_sweep(game, cell) {
   if (weather_in_bank(game.weather, game.acts, cell) !== 0) { sweep_show(game, cell); return; }
   map_reveal_square(game, cell, 2);
-}
-
-// Is the cell within the Probe's range of the cell he set out from?
-export function map_in_range(game, cell) {
-  return realm_cheb(cell, game.start_cell) <= game.range ? 1 : 0;
 }
 
 // A place the start map offers: one a first start lists, or a revealed place a walk can start in.
@@ -102,7 +98,7 @@ export function map_step(game, world, dir) {
   const there = near < 0 ? world.beside[dir] : world;   // off the map: the land in hand beyond it, if any
   const to = near < 0 ? realm_cell_across(game.cell, dir) : near;
   if (there === null) { game_emit(game, EV_REFUSED, WHY_BLOCKED, dir); return; }
-  if (there === world && !map_in_range(game, to)) {
+  if (there === world && !realm_in_range(game, to)) {
     game_set_msg(game, MSG_RANGE, 0, 0);
     game_emit(game, EV_REFUSED, WHY_LINE, dir);
     return;
