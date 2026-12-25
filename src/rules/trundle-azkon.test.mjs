@@ -22,7 +22,8 @@ import { game_set_pos, game_notes_reset } from '../state/game.mjs';
 import { habit_tell_line } from '../ui/habit-lines.mjs';
 import { WORD_NAME, WORD_BEAT } from '../data/habit-words.mjs';
 
-const BUSH_X = 9;
+const BUSH_X = 16;
+const NEAR_BUSH_X = 9;
 const BUSH_Y = 5;
 const AZKON = 41;
 const AZKON_NAME = (SP_AZKON << 8) | 1;   // her kind in the high byte of her name's number
@@ -34,10 +35,10 @@ function tick(s, times = 1) {
   }
 }
 
-// A 24 x 11 place with a bush at (9, 5), an Azkon (id 41) at (6, 3), named or not, him at the left edge, the clock a little into the morning.
-function azkon_scene(named) {
+// A 24 x 11 place with a bush at (bush_x, 5), an Azkon (id 41) at (6, 3), named or not, him at the left edge, the clock a little into the morning.
+function azkon_scene(named, bush_x = BUSH_X) {
   const p = place_hand(24, 11);
-  place_hand_piece(p, 0, FEAT_BUSH, 1, BUSH_X, BUSH_Y);
+  place_hand_piece(p, 0, FEAT_BUSH, 1, bush_x, BUSH_Y);
   const s = scene_of(p);
   s.g.roster.count = 1;
   s.g.roster.id[0] = AZKON;
@@ -101,6 +102,17 @@ test('setting out for a bush she is not beside, a named Azkon lifts her head, th
   assert.notDeepEqual([s.pl.cr_x[s.i], s.pl.cr_y[s.i]], at, 'she has walked toward her bush');
   tick(s, 80);
   assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'no second lumbering the same morning');
+});
+
+test('a bush under four tiles away by her path is no lumbering: she goes to it the plain way and the day\'s bit stays unset', () => {
+  const s = azkon_scene(true, NEAR_BUSH_X);
+  const at = [s.pl.cr_x[s.i], s.pl.cr_y[s.i]];
+  for (let k = 0; k < 40; k++) {
+    tick(s);
+    assert.equal(s.pl.cr_hab[s.i], HAB_NONE, 'no habit plays');
+  }
+  assert.notDeepEqual([s.pl.cr_x[s.i], s.pl.cr_y[s.i]], at, 'she walked to the bush');
+  assert.equal(night_sleep_of(s.g.night, AZKON) & LUMBER_DAY_BIT, 0, 'the bit stays unset');
 });
 
 test('lumbering is lost as the trundle is: her ease at 2 ends it and she walks on', () => {

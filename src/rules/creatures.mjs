@@ -30,7 +30,7 @@ import { dice_draw_isiii, dice_draw_iiis } from './dice.mjs';
 import { doings_new, haunts_slot, haunts_stand } from './haunts.mjs';
 import { stand_haunt_free } from './stand.mjs';
 import { cr_step_random, cr_manhattan, cr_face_own } from './cr-step.mjs';
-import { path_step_toward } from './flight.mjs';
+import { path_step_toward, field_for } from './flight.mjs';
 import { habit_tick, habit_asleep, sun_spot_taken, habit_start } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part, ease_say_code } from './ease.mjs';
 import {
@@ -299,6 +299,18 @@ function places_walk(game, level, i, target) {
   return 1;
 }
 
+const LUMBER_MIN_WALK = 4;   // her lumbering starts only when the tile beside her bush is this many tiles away by her path
+
+// Is the tile beside bush `slot` far enough by her path for her lumbering: each of its beats is then a real walk of a tile or more.
+function lumber_far(game, level, i, slot) {
+  const stand = round_stand(game, level, i, slot);
+  if (stand < 0) return 0;
+  const width = level.grid.width;
+  const field = field_for(level.cw, level, stand % width, (stand / width) | 0);
+  const place = game_here(game);
+  return field[place.cr_y[i] * width + place.cr_x[i]] >= LUMBER_MIN_WALK ? 1 : 0;
+}
+
 // An Azkon's morning round: she goes round the bushes near her own, at each she stands and eats (the fruit stays on the bush), a tile
 // every second action; the first time each morning she sets out for a bush she lumbers (rules/trundle.mjs). Returns 1 when her action
 // is taken: on her way, eating, or standing at her last bush with the three made.
@@ -308,7 +320,8 @@ function places_round(game, level, i, rt) {
   if (stop === ROUND_STOPS) return 1;
   if (bush < 0) return 0;
   if (round_beside(game, level, i, bush) === 1) round_eat(game, level, i, stop, bush);
-  else if (game_here(game).cr_st[i] !== ST_IDLE || lumber_start(game, level, i) === 0) round_walk(game, level, i, bush);
+  else if (game_here(game).cr_st[i] !== ST_IDLE || lumber_far(game, level, i, bush) === 0) round_walk(game, level, i, bush);
+  else if (lumber_start(game, level, i) === 0) round_walk(game, level, i, bush);
   else round_face(game, level, i, bush);   // her tell: she lifts her head toward it
   return 1;
 }
