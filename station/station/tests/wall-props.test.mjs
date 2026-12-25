@@ -118,10 +118,10 @@ const ring = (h) => { const b = build(h.st, { focus: h.ui.viv.f, last: h.ui.viv.
 
 test("the host's walk: ▶ from the rail rings the wall, ▼ on a rail row refilters, ▼ past the last row nudges, ◀ at the wall's left edge goes to the rail row level with it, ✓ on a portrait goes to the card's first live plate", () => {
   const st = world(2); fillRooms(st, [5, 3]); const h = hostFor(st), v = h.ui.viv; v.f = "rail.all";
-  press(h, "right"); assert.match(v.f, /^cell\.\d+$/); assert.equal(v.last, +v.f.slice(5)); press(h, "left"); assert.equal(v.f, "rail.all", "the row level with it"); 
+  press(h, "right"); assert.match(v.f, /^cell\.\d+$/); assert.equal(v.last, +v.f.slice(5)); press(h, "left"); assert.equal(v.f, "rail.1", "the rail row level with the first row of portraits"); const second = "cell." + build(st).nav.order[5]; v.f = second; press(h, "left"); assert.equal(v.f, "rail.add", "the second row: the rail row level with it"); v.f = "rail.all";
   press(h, "down"); assert.deepEqual([v.f, v.filter], ["rail.0", "0"], "the ring on a room row refilters"); press(h, "down"); assert.deepEqual([v.f, v.filter], ["rail.1", "1"]);
   press(h, "down"); press(h, "down"); assert.deepEqual([v.f, v.filter], ["rail.add", "tucked"], "the ring on Add a room leaves the filter"); press(h, "down"); assert.equal(v.nudge, "down", "nothing beyond: a nudge"); assert.equal(v.f, "rail.add");
-  press(h, "up"); assert.equal(v.nudge, null, "the next press clears the nudge"); v.f = "rail.0"; v.filter = "0"; press(h, "right"); const first = v.f; press(h, "left"); assert.equal(v.f, "rail.all", "the first row: the first rail row");
+  press(h, "up"); assert.equal(v.nudge, null, "the next press clears the nudge"); v.f = "rail.0"; v.filter = "0"; press(h, "right"); const first = v.f; press(h, "left"); assert.equal(v.f, "rail.1", "the first row: its level");
   v.f = first; INTENTS.vivarium.intent(h, first, "confirm"); assert.equal(v.f, "plate.0", "✓ on a portrait: the card's first live plate"); assert.equal(v.last, +first.slice(5));
   press(h, "left"); assert.equal(v.f, first, "◀ from a plate: the ringed mibi");
 });

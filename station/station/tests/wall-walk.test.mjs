@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { walk, wallEntry, firstLive, gridWalk } from "../src/views/wall-walk.mjs";
 
 const plates = (held = []) => Array.from({ length: 6 }, (_, k) => ({ id: "plate." + k, held: held.includes(k) }));
-const ctx = (n, over = {}) => ({ order: Array.from({ length: n }, (_, i) => 100 + i), cols: n > 15 ? 7 : 5, rail: ["all", "0", "1", "tucked", "add"], lit: "all", sort: "room", last: null, plates: plates(), ...over });
+const ctx = (n, over = {}) => ({ order: Array.from({ length: n }, (_, i) => 100 + i), cols: n > 15 ? 7 : 5, rail: ["all", "0", "1", "tucked", "add"], railAt: (r) => ["all", "0", "1", "tucked", "add"][Math.min(r, 4)], lit: "all", sort: "room", last: null, plates: plates(), ...over });
 const to = (c, cur, key) => walk(c, cur, key).to;
 
 test("the rail: ◀ nudges, ▶ goes to the wall (the last ringed mibi if it is in the filter, else the first), ▲▼ walk the rows and refilter (Add a room does not)", () => {

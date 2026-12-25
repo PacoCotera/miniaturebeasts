@@ -626,10 +626,10 @@
      720,
      232,
      272,
-     48
+     40
     ],
-    "pitch": 56,
-    "n": 5,
+    "pitch": 44,
+    "n": 6,
     "verb": 12,
     "role": "plate",
     "held": "plate.held",
@@ -641,6 +641,7 @@
     "edge": "hairline",
     "order": [
      "look",
+     "moveTo",
      "companion",
      "tuck",
      "breed",

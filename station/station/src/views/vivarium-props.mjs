@@ -310,7 +310,7 @@ function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading, care, f
   if (/^room\./.test(cur ?? "")) return line;
   if (cur === "plate.nursery") { line.ok = F.plate.nursery; return line; }
   const p = plates.find((x) => x.id === cur);
-  if (p) { if (p.held) return line; const key = { look: "look", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p.act]; line.ok = landWord(st, fill(F.plate[p.free ? key + "Free" : key], { name: card.name, p: priceFig(p.price) })); return readySaid(line, rules); }
+  if (p) { if (p.held) return line; const key = { look: "look", moveTo: "moveTo", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p.act]; line.ok = landWord(st, fill(F.plate[p.free ? key + "Free" : key], { name: card.name, p: priceFig(p.price) })); return readySaid(line, rules); }
   const o = S.mibiById(st, idOf(cur)); if (o && !pickHeld(st, sv, o, settings, Sg, S.docked(st))) line.ok = fill(F.lookCloser, { name: o.name });   // held (a traveller): no ✓, the message plate
   line.subject = wadingFoot(o, wading);
   C.offerLine(line, o, care);   // the ring is on her: ✓ Be with her
