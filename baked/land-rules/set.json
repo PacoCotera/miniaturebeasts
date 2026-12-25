@@ -135,6 +135,11 @@
           "sheets": ["over-path.png"]
         },
         {
+          "kind": "bank-ford",
+          "lowers": ["deep", "water"],
+          "sheets": ["over-path-plain.png"]
+        },
+        {
           "kind": "flat",
           "lowers": ["sand"],
           "sheets": ["over-path.png"]
