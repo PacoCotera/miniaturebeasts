@@ -2,8 +2,9 @@
 // of the signs the Probe's sweep read in a place (state/place.mjs: tracks, a slow beat, a charged stone) the map shows now, with the pod
 // found and the skull that rank above them. A reading shows on the turn it was made and the one after, faded then; never in a place he has
 // explored, nor inside the fog bank. A cell with a skull or a pod shows whatever it holds; the others in the order of their priority (beat,
-// charge, tracks, a warm stone) and then of their cell, as many as 40 % of the cells the map shows (at least three entries in all). One question stands
-// behind the marks, the reach view's words and the card, so none of them can disagree. Read-only: no field of its own but the answer.
+// charge, tracks, a warm stone) and then of their cell, as many as 40 % of the cells the map shows (at least three entries in all). One
+// question stands behind the marks, the reach view's words and the card, so none of them can disagree.
+// Read-only: no field of its own but the answer.
 import { SP_N } from '../data/species.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import {
