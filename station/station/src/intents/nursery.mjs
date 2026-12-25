@@ -97,7 +97,8 @@ function dragShelf(host, verb) {
   const dim = dimsOf(host, rows), room = maxFirst(dim);
   if (state.drag?.gesture !== gesture) state.drag = { gesture, first: state.first ?? 0 };
   state.first = clamp(state.drag.first + Math.round(-travel / host.specs.pods.regions.page.nursery.shelf.pitch), 0, room);
-  const ring = ringOf(host.st, state, dim.count), last = slots(dim, state.first).at(-1)?.index ?? 0;
+  const ready = S.readyCapsule(host.st, host.settings, host.now());
+  const ring = ringOf(host.st, state, dim.count, ready), last = slots(dim, state.first).at(-1)?.index ?? 0;
   if (ring.z === "shelf") state.ring = entryRing({}, clamp(ring.i, state.first, last), 0);
 }
 const clamp = (value, low, high) => (value < low ? low : value > high ? high : value);
@@ -135,7 +136,8 @@ export function nurseryIntent(h, target, verb) {
   if (verb === "confirm" && target === "order") return nurseryIntent(h, "", "step:right");
   if (verb === "confirm") { if (target === "shelf") return; touchRing(h, target); }
   const p = pods(h), rows = rowsOf(h), caps = N.capsulesOf(h.st, h.settings, h.now()), dim = dimsOf(h, rows);
-  const ring = ringOf(h.st, p, dim.count), set = (r) => { p.ring = r; p.first = firstFor(dim, r, p.first); };
+  const ready = S.readyCapsule(h.st, h.settings, h.now());
+  const ring = ringOf(h.st, p, dim.count, ready), set = (r) => { p.ring = r; p.first = firstFor(dim, r, p.first); };
   const hand = p.hand ? cassOf(h).find((c) => c.id === p.hand) : null;
   if (p.hand && !hand) p.hand = null;   // it left the shelf
   if (hand && verb === "back") return putDown(h, hand);
