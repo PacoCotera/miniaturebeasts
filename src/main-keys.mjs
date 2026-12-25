@@ -1,7 +1,7 @@
 // One press by screen, kept out of main.mjs: the key is already an action, and whichever screen is open takes it (the Probe or her page,
 // the menu, Riding, the Log, the Case from End expedition, the Case, the field). main.mjs does what comes before (the wait, a card, a held
 // place) and after (effects, the card of the clock, the save and the redraw).
-import { ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_WAIT, ACT_REST } from './data/codes.mjs';
+import { ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_CALL, ACT_WAIT, ACT_REST } from './data/codes.mjs';
 import {
   PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WAIT, ROW_STAY,
 } from './data/end.mjs';
@@ -42,10 +42,12 @@ import { platform_now, platform_reduced_motion } from './platform/browser.mjs';
 import { end_seals } from './state/hold.mjs';
 import { finds_put_ok } from './rules/finds.mjs';
 
-// The menu's keys: the row on the check button is done, back shuts it. End expedition works where the expedition was set out from; away
+// The menu's keys: the row on the check button is done, back shuts it, the Case key opens the Case and Call calls. End expedition works where the expedition was set out from; away
 // from it the message says where the start lies and the menu stays open.
 function menu_press(game, held, action) {
-  if (action === ACT_BACK || action === ACT_CASE) { menu_shut(game); return; }
+  if (action === ACT_BACK) { menu_shut(game); return; }
+  if (action === ACT_CASE) { menu_shut(game); cargo_open(); return; }   // the Case key opens the Case at once
+  if (action === ACT_CALL && game.phase !== PHASE_SEALED) { menu_shut(game); expedition_press(game, held, action); return; }   // Call calls
   if (action === ACT_REST) { menu_waited(game, held, action); return; }   // the rest at camp goes on under the open menu
   const row = menu_key(action, action === ACT_CONFIRM);
   if (ROW_ACTS[row] !== undefined) ROW_ACTS[row](game, held);
