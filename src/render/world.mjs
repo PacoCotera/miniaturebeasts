@@ -39,6 +39,7 @@ import { cassette_extra, cassette_draw } from './cassette-piece.mjs';
 import { CASSETTE_MAX } from '../data/cassette.mjs';
 import { reeds_place, reed_sort_over, reed_touches, head_sort, picture_on } from './reeds-clear.mjs';
 import { ring_draw } from './ring.mjs';
+import { reach_edge_draw } from './reach-edge.mjs';
 import { brackets_draw } from './brackets.mjs';
 import { partner_drawn, partner_drop, pair_hidden, partner_in_pack, partner_pose, partner_frame, partner_lift } from './partner.mjs';
 import { partner_turned, partner_look_x, POSE_IDLE } from './partner.mjs';
@@ -478,6 +479,7 @@ export function world_draw(port, world, set, art, sc) {
   cut.ox = port.x;
   cut.oy = port.y;
   world_ground_draw(port, world, set, sc);
+  reach_edge_draw(port, sc.game, sc.lv);
   light_lamp(port, light, cut.cx, cut.cy, sc.game);
   ring_draw(port, sc, cut.cx, cut.cy);
   marks_draw(port, art, sc, world, set);
