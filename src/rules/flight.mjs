@@ -3,14 +3,16 @@
 // watches. Each step goes to the neighbour that is further from him, by the larger of the two differences first and the walking distance
 // second, and never leaves the view round him. Writes only through state/ (game_cr_*).
 // A kind that dives (SPF_DIVES) goes into a hole near by when it can instead; a kind that digs (SPF_DIGS) digs its own (rules/dive.mjs).
-import { NO_FLIGHT, ST_IDLE, ST_FLEE, ST_WATCH, WATCH_T, FLEE_PACE } from '../data/creatures.mjs';
+import { NO_FLIGHT, ST_IDLE, ST_FLEE, ST_WATCH, WATCH_T, FLEE_PACE, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY } from '../data/creatures.mjs';
 import { WINDOW_X, WINDOW_Y } from '../data/night.mjs';
 import { SP_FLEE, SP_FLAGS, SPF_DIVES, SPF_DIGS, SP_AZKON, SP_UNTUVA, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { game_cr_state, game_cr_flight, game_cr_slide, game_cr_face } from '../state/creature-turn.mjs';
+import { game_cr_state, game_cr_flight, game_cr_slide, game_cr_face, game_cr_move, game_cr_held } from '../state/creature-turn.mjs';
 import { cheb } from './cheb.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
-import { cr_can_stand, cr_manhattan } from './cr-step.mjs';
+import { cr_can_stand, cr_manhattan, cr_step_toward } from './cr-step.mjs';
+import { grid_holds } from '../state/grid.mjs';
+import { sites_field } from './sites.mjs';
 import { dive_start, grass_start } from './dive.mjs';
 import { drop_fright } from './drop.mjs';
 import { sight_on_screen } from './sight.mjs';
@@ -128,4 +130,97 @@ export function flutter_off(game, level, i) {
     if (key > best && flutter_lands(game, level, i, x0 + dx, y0 + dy) === 1) { best = key; to = [dx, dy]; }
   }
   if (to !== null) game_cr_slide(game, i, x0 + to[0], y0 + to[1], Math.sign(to[0]));
+}
+
+const DETOUR_MAX = 4;         // a way round the others is taken when it is at most this much longer
+
+// ---------- the walk to a target tile (a creature's own errands: its round, its places, its routine) ----------
+// The walking distance to a target tile, cached for the next time (open ground only); the way round the others is made for the one move.
+// The cache is FIELD_CACHE_MAX fields, each made the first time its place is used and written over after that; when it is full it is
+// dropped whole (field_n back to 0).
+export function field_for(cw, lv, tx, ty) {
+  const key = ty * TILE_KEY + tx;
+  for (let k = 0; k < cw.field_n; k++) if (cw.field_key[k] === key) return cw.field[k];
+  if (cw.field_n >= FIELD_CACHE_MAX) cw.field_n = 0;
+  const k = cw.field_n;
+  if (cw.field[k] === undefined) cw.field[k] = new Int16Array(lv.grid.width * lv.grid.height);
+  sites_field(lv, tx, ty, null, cw.field[k]);
+  cw.field_key[k] = key;
+  cw.field_n += 1;
+  return cw.field[k];
+}
+
+// The neighbour nearer the target by the field f that she can stand on, or -1 (as the tile y * TILE_KEY + x).
+function path_next(game, lv, i, field) {
+  const pl = game_here(game);
+  const width = lv.grid.width;
+  const here = field[pl.cr_y[i] * width + pl.cr_x[i]];
+  let best = -1;
+  let bd = here;
+  if (here > 0) {
+    for (let k = 0; k < 4; k++) {
+      const x = pl.cr_x[i] + DIR_DX[k];
+      const y = pl.cr_y[i] + DIR_DY[k];
+      if (!grid_holds(lv.grid, x, y)) continue;
+      const distance = field[y * width + x];
+      if (distance >= 0 && distance < bd && cr_can_stand(game, lv, i, x, y)) { bd = distance; best = y * TILE_KEY + x; }
+    }
+  }
+  return best;
+}
+
+// Fills the place's shut map for the way round: every creature, him and the partner, not her own tile or the target. Returns the count.
+function shut_fill(game, lv, i, target) {
+  const pl = game_here(game);
+  const width = lv.grid.width;
+  const shut = lv.cw.shut;
+  shut.fill(0);
+  for (let j = 0; j < pl.cr_n; j++) shut[pl.cr_y[j] * width + pl.cr_x[j]] = 1;
+  shut[game.y * width + game.x] = 1;
+  if (game.partner >= 0 && pl.pt_x >= 0) shut[pl.pt_y * width + pl.pt_x] = 1;
+  shut[pl.cr_y[i] * width + pl.cr_x[i]] = 0;
+  shut[((target / TILE_KEY) | 0) * width + (target % TILE_KEY)] = 0;
+  let count = 0;
+  for (let j = 0; j < width * lv.grid.height; j++) count += shut[j];
+  return count;
+}
+
+// The walking distance she steps by: the way round the others when it is at most DETOUR_MAX longer than the open
+// one (`open_field`), else the open one.
+function field_round_others(game, lv, i, target, open_field) {
+  if (shut_fill(game, lv, i, target) === 0) return open_field;
+  const pl = game_here(game);
+  sites_field(lv, target % TILE_KEY, (target / TILE_KEY) | 0, lv.cw.shut, lv.cw.scratch);
+  const at = pl.cr_y[i] * lv.grid.width + pl.cr_x[i];
+  const there = lv.cw.scratch[at];
+  return there >= 0 && there <= open_field[at] + DETOUR_MAX ? lv.cw.scratch : open_field;
+}
+
+// One tile toward the target (as y * TILE_KEY + x) by the walking distance, she waiting for what stands in the only way. Returns 0 when she
+// is there or waits, so the walk stops.
+function path_step_once(game, lv, i, target) {
+  const pl = game_here(game);
+  const tx = target % TILE_KEY;
+  const ty = (target / TILE_KEY) | 0;
+  if (pl.cr_x[i] === tx && pl.cr_y[i] === ty) return 0;
+  const open_field = field_for(lv.cw, lv, tx, ty);
+  const here = open_field[pl.cr_y[i] * lv.grid.width + pl.cr_x[i]];
+  if (here < 0) {
+    cr_step_toward(game, lv, i, target, 0);
+    return 1;
+  }
+  const best = path_next(game, lv, i, field_round_others(game, lv, i, target, open_field));
+  if (best < 0) {
+    game_cr_held(game, i, pl.cr_held[i] + 1);
+    if (pl.cr_held[i] >= HELD_GREEDY) cr_step_toward(game, lv, i, target, 0);
+    return 0;
+  }
+  game_cr_move(game, i, best % TILE_KEY, (best / TILE_KEY) | 0, Math.sign((best % TILE_KEY) - pl.cr_x[i]));
+  return 1;
+}
+
+// Walks `steps` tiles toward the target tile (y * TILE_KEY + x) by the walking distance: the creature-shut field when its way round
+// is short, else the open one.
+export function path_step_toward(game, lv, i, target, steps) {
+  for (let k = 0; k < steps; k++) if (path_step_once(game, lv, i, target) === 0) return;
 }

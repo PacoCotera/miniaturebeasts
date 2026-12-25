@@ -11,7 +11,8 @@
 import {
   HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_SHAKE, HAB_DEW, HAB_BOUNCE, DEW_BIT, BOUNCE_BIT, BEATS, SHAKE_TURN_BEAT, SLEEP_TURN_BEAT, TELL_BASE,
   TELL_WARY_PLUS, TELL_WARY_AT, TELL_DRIVE_PLUS, TELL_DRIVE_UNDER, TELL_RANGE, DAY_PLAYED, DAY_LOST, GOT_COAT, GOT_FACE, GOT_PLACE,
-  WANT_COAT, WANT_FACE, WANT_PLACE, WANT_KNOWN, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT, habit_row, habit_kind, GLOW_DAY_BIT, ROW_SUN,
+  WANT_COAT, WANT_FACE, WANT_PLACE, WANT_KNOWN, ROW_PLANT, HAB_LUMBER, TELL_FIRST_STOP, PRI_TOLD, PRI_TELL, PRI_LOST, PRI_BEAT,
+  habit_row, habit_kind, GLOW_DAY_BIT, ROW_SUN,
   ROW_GAZE, ROW_SWAY, HAB_SUN, HAB_GAZE, GAZE_DAY_BIT, GAZE_BROKEN_BIT, GAZE_NEAR, DIG_DAY_BIT, HAB_DIG, GLOW_IDLE, GLOW_DUSK,
   GLOW_NAMED, GLOW_DONE, DIG_PART, DIG_DONE,
 } from '../data/habit.mjs';
@@ -49,6 +50,7 @@ import { game_cr_face, game_cr_wet } from '../state/creature-turn.mjs';
 import { game_cr_hab_start, game_cr_hab_step, game_cr_hab_end, game_cr_visitor_clear, game_told_put } from '../state/creature-routine.mjs';
 import { calm_due, calm_lost, calm_beat } from './calm.mjs';
 import { flutter_off } from './flight.mjs';
+import { round_azkon_stop } from './round.mjs';
 
 const DOINGS = doings_new();
 
@@ -188,17 +190,12 @@ export function habit_end(game, i, state) {
   game_cr_hab_end(game, i);
 }
 
-// The sign of a number: -1, 0 or 1.
-function sign_of(value) {
-  return value > 0 ? 1 : value < 0 ? -1 : 0;
-}
-
 // The shake's third beat turns her to the water she keeps (where she goes after the shake): no turn when she keeps none, or when she
 // already stands in line with that water.
 function shake_turn(game, lv, i) {
   const pl = game_here(game);
   const water = pl.cr_hs[i * SLOT_N + SLOT_WATER];
-  const toward = water === NO_SITE || !lv.cw ? 0 : sign_of(lv.cw.sites.x[water] - pl.cr_x[i]);
+  const toward = water === NO_SITE || !lv.cw ? 0 : Math.sign(lv.cw.sites.x[water] - pl.cr_x[i]);
   if (toward !== 0) game_cr_face(game, i, toward);
 }
 
@@ -233,9 +230,11 @@ const habit_air_lost = (game, lv, row) => (row === ROW_SWAY ? Number(weather_rai
 // (a Peplos's dew, a Wickle's sway: rain; a Rupar's slats, a Wickle's gaze: rain or fog; a Tuliko's airing is lost by air.mjs).
 export function habit_is_lost(game, lv, i) {
   const pl = game_here(game);
-  if (pl.cr_gone[i] !== 0 || habit_ease(game, i) >= 2) return 1;
-  if (pl.cr_sp[i] === SP_PEPLOS && peplos_air_lost(game, pl, i) === 1) return 1;
   const row = habit_row(pl.cr_sp[i], pl.cr_hab[i]);
+  if (pl.cr_gone[i] !== 0) return 1;
+  if (row === ROW_PLANT) return 0;   // standing firm is lost to nothing he does or the weather does
+  if (habit_ease(game, i) >= 2) return 1;
+  if (pl.cr_sp[i] === SP_PEPLOS && peplos_air_lost(game, pl, i) === 1) return 1;
   if (row === ROW_SUN || row === ROW_GAZE || row === ROW_SWAY) return habit_air_lost(game, lv, row);
   return pl.cr_hab[i] === HAB_CALM && habit_kind(pl.cr_sp[i]) === 0 ? calm_lost(game, i) : 0;
 }
@@ -305,7 +304,8 @@ export function habit_start(game, lv, i, hab) {
   const told = tell_seen(game, lv, i);
   if (told === 0 && visible(game, pl, i) === 0) return;
   const first = habit_missing(game, pl.cr_id[i], hab) | ((pl.cr_id[i] + 1) << TELL_WHO_SHIFT);
-  game_note_add(game, { kind: MSG_HAB_TELL, first, second: habit_row(pl.cr_sp[i], hab), pri: told === 1 ? PRI_TOLD : PRI_TELL, age: 0 });
+  const row = habit_row(pl.cr_sp[i], hab) | (hab === HAB_LUMBER && round_azkon_stop(game, i) === 0 ? TELL_FIRST_STOP : 0);   // "a bush"
+  game_note_add(game, { kind: MSG_HAB_TELL, first, second: row, pri: told === 1 ? PRI_TOLD : PRI_TELL, age: 0 });
   game_emit(game, EV_TELL, pl.cr_id[i], hab);
   game_told_put(game, pl.cr_id[i], 1);
 }

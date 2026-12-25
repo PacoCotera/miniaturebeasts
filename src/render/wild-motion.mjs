@@ -12,7 +12,8 @@ import {
   WILD_EMBER_MS, WILD_PLANTED_MS, WILD_FLINCH_MS, WILD_SNIFF_MS, WILD_SNIFF_HOLD_MS, WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS,
   WILD_FLEE_MS, WILD_TWEEN_MS, WILD_SETTLED_MS, WILD_FLUTTER_FLEE_MS, WILD_WALK_MS,
 } from '../data/effects.mjs';
-import { trundling, telling_of, nap_eats } from './untuva-nap.mjs';
+import { telling_of, nap_eats } from './untuva-nap.mjs';
+import { is_firm, walks_to_bush } from './azkon-habit.mjs';
 import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code, LEAN_AZKON, LEAN_TULIKO } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
@@ -65,7 +66,7 @@ export function wild_motion(pl, i) {
 }
 
 // The states she slides in with her step frame (the reference's CR_MOVING): a tween in another state moves her in her picture only.
-// An Untuva takes her first steps toward her bush while her habit plays (ST_HAB): she is drawn walking too (wild_walks).
+// An Untuva or an Azkon takes her first steps toward her bush while her habit plays (ST_HAB): she is drawn walking too (wild_walks).
 export function wild_steps(st) {
   return st === ST_IDLE || st === ST_SEEK || st === ST_APPROACH || st === ST_FLEE || st === ST_WATCH ? 1 : 0;
 }
@@ -240,8 +241,8 @@ export function glow_of(fx, slot) {
   return (fx.glow_bits & (0x10000 << slot)) !== 0 ? EMBER_SANK : EMBER_QUIET;
 }
 
-// The state the watch clock reads: an Azkon planted in rain (ST_HUDDLE) keeps her watch's pose, the rest are as they are.
-export const watch_state = (pl, i) => (pl.cr_sp[i] === SP_AZKON && pl.cr_st[i] === ST_HUDDLE ? ST_WATCH : pl.cr_st[i]);
+// The state the watch clock reads: an Azkon planted in rain (ST_HUDDLE) or standing firm (ST_HAB) keeps her watch's pose.
+export const watch_state = (pl, i) => (pl.cr_sp[i] === SP_AZKON && (pl.cr_st[i] === ST_HUDDLE || is_firm(pl, i)) ? ST_WATCH : pl.cr_st[i]);
 
 // A creature in ST_WATCH (startled, an Azkon stands her ground) starts her watch clock (fx.watch_at); when it ends, fx.watch_off.
 export function alert_note(fx, slot, st, now) {
@@ -326,7 +327,7 @@ function loika_acts(pose, pl, i, since, now) {
   }
 }
 
-export const wild_walks = (pl, i) => (wild_steps(pl.cr_st[i]) === 1 || (trundling(pl, i) && pl.cr_st[i] === ST_HAB) ? 1 : 0);
+export const wild_walks = (pl, i) => (wild_steps(pl.cr_st[i]) === 1 || (walks_to_bush(pl, i) && pl.cr_st[i] === ST_HAB) ? 1 : 0);
 
 // Does a Tuikis glow now: she has settled (ST_GLOW), or her glow habit plays through its tell and its first three beats (the light rises
 // from the tell and holds at the third beat; the fourth lets it sink: glow_note).

@@ -6,13 +6,13 @@
 // Not carried (docs/differences.md): the card's `filled`, the counts of a record, the stats, the note's sparkle and `S.follow`.
 import {
   RANGE_FAR, RANGE_MID, RANGE_NEAR, RANGE_FAR_OVER, RANGE_MID_FROM, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_KEEPSAKE,
-  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_DIG, HAB_NAP, HAB_PLACE_AT_DUSK, habit_row,
+  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_DIG, HAB_NAP, HAB_LUMBER, HAB_PLACE_AT_DUSK, habit_row,
   habit_sample, REC_NOTED, REC_KEPT, NOTED_SLEEPER, NOTED_STILL, NOTED_SIGHT, NOTE_B_HAB, NOTE_B_ASLEEP, NOTE_B_RANGE, NOTE_B_GIVES,
   NOTE_B_FIRST, NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM, NOTE_B_MADE,
 } from '../data/habit.mjs';
 import { PART_DUSK, PART_MORNING } from '../data/day.mjs';
 import { HINT_FRUIT, HINT_STONES } from '../data/diet.mjs';
-import { SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
+import { SP_UNTUVA, SP_TUIKIS, SP_AZKON } from '../data/species.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { EASE_UP } from '../data/ease.mjs';
 import { MAT_D } from '../data/hold.mjs';
@@ -24,7 +24,7 @@ import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { cheb } from './cheb.mjs';
 import { habit_asleep, habit_air_clear } from './habit.mjs';
 import { creatures_rt_part } from './night.mjs';
-import { round_bush } from './round.mjs';
+import { round_bush, round_azkon_stop } from './round.mjs';
 import { hold_mat_add, hold_keepsake_add } from './hold.mjs';
 import { book_note, book_note_detail, book_near, book_find } from './book.mjs';
 import { moment_nap_round } from './moment.mjs';
@@ -164,13 +164,15 @@ function note_keepsake(game, land) {
   book_find(game, land, making.id, making.item);
 }
 
-// A far note of an Untuva's trundle says where she goes: her page keeps the bush of her stop at this part of day (the map's Mibis layer
-// marks it, rules/prints.mjs writes the Loika's haunts the same way). The nap of her round says where she ate, the bush of her afternoon
-// stop; the nap after a fruit he put down ate at no bush of hers.
-function note_bush(game, lv) {
-  const stop = day_part(game.spent) - PART_MORNING;
-  if (making.kind !== SP_UNTUVA || (making.gives & GOT_PLACE) === 0 || stop < 0 || stop > 2) return;
-  if (making.hab === HAB_NAP && moment_nap_round(game, making.id) === 0) return;
+// A far note of an Untuva's trundle or an Azkon's lumbering says where she goes: her page keeps the bush of her stop at this part of day
+// (an Azkon's is the next of her round, round_azkon_stop; the map's Mibis layer marks it, rules/prints.mjs writes the Loika's haunts the
+// same way). The nap of her round says where she ate, the bush of her afternoon stop; the nap after a fruit he put down ate at no bush
+// of hers.
+function note_bush(game, lv, i) {
+  const goes = making.kind === SP_UNTUVA || (making.kind === SP_AZKON && making.hab === HAB_LUMBER);
+  const stop = making.kind === SP_AZKON ? round_azkon_stop(game, i) : day_part(game.spent) - PART_MORNING;
+  if (!goes || (making.gives & GOT_PLACE) === 0 || stop < 0 || stop > 2) return;
+  if (making.kind === SP_UNTUVA && making.hab === HAB_NAP && moment_nap_round(game, making.id) === 0) return;
   const slot = round_bush(lv, making.id, stop);
   if (slot < 0) return;
   her_keep_put(game.her, making.id, day_part(game.spent), lv.feat_y[slot] * 256 + lv.feat_x[slot], HINT_FRUIT);
@@ -206,7 +208,7 @@ export function note_take(game, lv, places, i) {
   if (making.range !== RANGE_NEAR) book_note(game, land, making.id, book_note_detail(making.hab, making.range, making.gives));
   else book_near(game, land, making.id);
   note_data(game);
-  note_bush(game, lv);
+  note_bush(game, lv, i);
   note_stones(game, lv, i);
   note_keepsake(game, land);
   const parts = note_pack();

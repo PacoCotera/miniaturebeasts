@@ -5,7 +5,9 @@
 // cleared each day) is set when it begins, whether it plays to the end or not. The walk and the turn of a beat are rules/creatures.mjs's
 // (creature_trundle); this is the habit's clock.
 // Writes only through state/ and rules/habit.mjs.
-import { HAB_NONE, HAB_TRUNDLE, HAB_NAP, ROW_NAP, TRUNDLE_STOP_BIT, BEATS, habit_row } from '../data/habit.mjs';
+import {
+  HAB_NONE, HAB_TRUNDLE, HAB_NAP, ROW_NAP, TRUNDLE_STOP_BIT, BEATS, habit_row, HAB_PLANT, HAB_LUMBER, PLANT_DAY_BIT, LUMBER_DAY_BIT,
+} from '../data/habit.mjs';
 import { NAP_DAY_BIT } from '../data/nap.mjs';
 import { game_here } from '../state/game.mjs';
 import { night_sleep_of, night_sleep_set, night_is_named } from '../state/night.mjs';
@@ -28,6 +30,13 @@ export function trundle_tick(game, level, i, stop, due) {
     return TRUNDLE_TELL;
   }
   if (place.cr_hab[i] === HAB_NAP) return nap_play(game, level, i);
+  return trundle_play(game, level, i);
+}
+
+// One action of a habit whose beats walk or turn her (an Untuva's trundle, an Azkon's lumbering): TRUNDLE_NOT when it ended or was lost,
+// TRUNDLE_TELL while she tells, else the beat (0 to 3) she plays now, which the caller turns and walks her through.
+export function trundle_play(game, level, i) {
+  const place = game_here(game);
   const beat = place.cr_hab_n[i] + 1 - place.cr_hab_tell[i];   // the beat habit_play is about to play (negative while she tells)
   if (habit_play(game, level, i) === 0) return TRUNDLE_NOT;
   return beat >= 0 ? beat : TRUNDLE_TELL;
@@ -62,3 +71,21 @@ function nap_play(game, level, i) {
   moment_nap_round_put(game, i, 0);
   return TRUNDLE_NOT;
 }
+
+// An Azkon's two noted habits (data/habit.mjs HAB_PLANT, HAB_LUMBER), once a day each: the bit of her day's record (night.sleep) is set
+// when one begins, whether it plays to the end or not. Standing firm: the first time a named Azkon is planted, in rain or because he came
+// close or a strike fell, she sets her feet wide, her head goes down and she does not move; nothing loses it (rules/habit.mjs).
+// Lumbering to the next fruit: the first time each morning she sets out for a bush she is not beside, she lifts her head toward it and
+// goes; rules/creatures.mjs walks her as it does the trundle (trundle_play) and it is lost as the trundle is. Each returns 1 when it began:
+// she is named, today's has not begun and no other scene plays. The caller says she is planted (ST_WATCH, ST_HUDDLE) or idle.
+function azkon_begin(game, level, i, hab, bit) {
+  const id = game_here(game).cr_id[i];
+  const record = night_sleep_of(game.night, id);
+  if (night_is_named(game.night, id) === 0 || (record & bit) !== 0 || habit_free(game, i) === 0) return 0;
+  night_sleep_set(game.night, id, record | bit);
+  habit_start(game, level, i, hab);
+  return 1;
+}
+
+export const plant_start = (game, level, i) => azkon_begin(game, level, i, HAB_PLANT, PLANT_DAY_BIT);
+export const lumber_start = (game, level, i) => azkon_begin(game, level, i, HAB_LUMBER, LUMBER_DAY_BIT);

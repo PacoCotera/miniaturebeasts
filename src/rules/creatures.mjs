@@ -10,7 +10,7 @@
 // (rules/shelter.mjs); a bolted Loika walks to her next haunt (rules/bolt.mjs). Not here, later steps': the dive, the other moments, her
 // calm and shake habits, and the night's turn (her bed, the pod).
 import {
-  SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, GO_BOLT, STIR_KEPT, ST_IDLE, ST_CURL, ST_ALERT, ST_WATCH, ST_EAT, NO_VISITOR,
+  SLOT_N, TILE_KEY, GO_BOLT, STIR_KEPT, ST_IDLE, ST_CURL, ST_ALERT, ST_WATCH, ST_HUDDLE, ST_EAT, NO_VISITOR,
   RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_NIGHT,
 } from '../data/creatures.mjs';
 import { PART_FROM, NOTE_PRI_PLAIN, PART_MORNING } from '../data/day.mjs';
@@ -18,21 +18,19 @@ import {
   EASE_EV_NONE, EASE_EV_GONE, OFFER_NONE, EASE_PRI, EASE_PRI_GONE,
 } from '../data/ease.mjs';
 import { MSG_EASE_SAY, MSG_ROUND_EAT } from '../data/codes.mjs';
-import { HAB_NONE, HAB_BANK, glow_ready } from '../data/habit.mjs';
+import { HAB_NONE, HAB_BANK, HAB_LUMBER, glow_ready } from '../data/habit.mjs';
 import {
   SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS, SP_PEPLOS, SP_AZKON,
   SP_UNTUVA, SP_WICKLE, SP_TULIKO,
 } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
-import { grid_holds } from '../state/grid.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
 import { dice_draw_isiii, dice_draw_iiis } from './dice.mjs';
 import { doings_new, haunts_slot, haunts_stand } from './haunts.mjs';
-import { sites_field } from './sites.mjs';
 import { stand_haunt_free } from './stand.mjs';
-import { DIR_DX, DIR_DY } from '../data/walk.mjs';
-import { cr_can_stand, cr_step_toward, cr_step_random, cr_manhattan, cr_face_own } from './cr-step.mjs';
+import { cr_step_random, cr_manhattan, cr_face_own } from './cr-step.mjs';
+import { path_step_toward } from './flight.mjs';
 import { habit_tick, habit_asleep, sun_spot_taken, habit_start } from './habit.mjs';
 import { ease_env_fill, ease_step, ease_gone_step, ease_part, ease_say_code } from './ease.mjs';
 import {
@@ -49,7 +47,7 @@ import {
   round_place_of, round_azkon_stop,
 } from './round.mjs';
 import { ROUND_PACE_EVERY, ROUND_EAT_T, ROUND_STOPS } from '../data/round.mjs';
-import { trundle_tick, TRUNDLE_NOT } from './trundle.mjs';
+import { trundle_tick, trundle_play, plant_start, lumber_start, TRUNDLE_NOT } from './trundle.mjs';
 import { glow_tick } from './glow.mjs';
 import { dig_spots_make } from './sites-rupar.mjs';
 import { moment_finish, moment_places_eat, moment_napping, moment_nap_curled, moment_naps_tick } from './moment.mjs';
@@ -57,10 +55,9 @@ import { shelter_huddle } from './shelter.mjs';
 import { settle_tick, settle_stays } from './settle.mjs';
 import { bolt_next_site } from './bolt.mjs';
 import { night_woke_take, night_eat_tick, night_fed_of, night_is_named, night_sleep_of } from '../state/night.mjs';
-import { game_cr_move, game_cr_face, game_cr_held, game_cr_go, game_cr_state, game_cr_goes } from '../state/creature-turn.mjs';
+import { game_cr_face, game_cr_go, game_cr_state, game_cr_goes } from '../state/creature-turn.mjs';
 import { day_part } from '../state/night.mjs';
 import { night_close_settled_now, creatures_rt_part } from './night.mjs';
-const DETOUR_MAX = 4;         // a way round the others is taken when it is at most this much longer
 
 // Scratch, fixed as C statics would be: her doings while she is sent, and the record haunts_stand hands to stand_haunt_free.
 const DOINGS = doings_new();
@@ -115,97 +112,6 @@ function routine_spot(game, lv, cw, i, rt) {
 function bolt_spot(game, lv, i, turned) {
   const part = turned === 1 ? RT_NIGHT : creatures_rt_part(game.spent, 0);
   return haunt_spot(game, lv, lv.cw, i, bolt_next_site(game, lv.cw.sites, i, part));
-}
-
-// ---------- the walk ----------
-// The walking distance to a target tile, cached for the next time (open ground only); the way round the others is made for the one move.
-// The cache is FIELD_CACHE_MAX fields, each made the first time its place is used and written over after that; when it is full it is
-// dropped whole (field_n back to 0).
-export function field_for(cw, lv, tx, ty) {
-  const key = ty * TILE_KEY + tx;
-  for (let k = 0; k < cw.field_n; k++) if (cw.field_key[k] === key) return cw.field[k];
-  if (cw.field_n >= FIELD_CACHE_MAX) cw.field_n = 0;
-  const k = cw.field_n;
-  if (cw.field[k] === undefined) cw.field[k] = new Int16Array(lv.grid.width * lv.grid.height);
-  sites_field(lv, tx, ty, null, cw.field[k]);
-  cw.field_key[k] = key;
-  cw.field_n += 1;
-  return cw.field[k];
-}
-
-// The neighbour nearer the target by the field f that she can stand on, or -1 (as the tile y * TILE_KEY + x).
-function path_next(game, lv, i, field) {
-  const pl = game_here(game);
-  const width = lv.grid.width;
-  const here = field[pl.cr_y[i] * width + pl.cr_x[i]];
-  let best = -1;
-  let bd = here;
-  if (here > 0) {
-    for (let k = 0; k < 4; k++) {
-      const x = pl.cr_x[i] + DIR_DX[k];
-      const y = pl.cr_y[i] + DIR_DY[k];
-      if (!grid_holds(lv.grid, x, y)) continue;
-      const distance = field[y * width + x];
-      if (distance >= 0 && distance < bd && cr_can_stand(game, lv, i, x, y)) { bd = distance; best = y * TILE_KEY + x; }
-    }
-  }
-  return best;
-}
-
-// Fills the place's shut map for the way round: every creature, him and the partner, not her own tile or the target. Returns the count.
-function shut_fill(game, lv, i, target) {
-  const pl = game_here(game);
-  const width = lv.grid.width;
-  const shut = lv.cw.shut;
-  shut.fill(0);
-  for (let j = 0; j < pl.cr_n; j++) shut[pl.cr_y[j] * width + pl.cr_x[j]] = 1;
-  shut[game.y * width + game.x] = 1;
-  if (game.partner >= 0 && pl.pt_x >= 0) shut[pl.pt_y * width + pl.pt_x] = 1;
-  shut[pl.cr_y[i] * width + pl.cr_x[i]] = 0;
-  shut[((target / TILE_KEY) | 0) * width + (target % TILE_KEY)] = 0;
-  let count = 0;
-  for (let j = 0; j < width * lv.grid.height; j++) count += shut[j];
-  return count;
-}
-
-// The walking distance she steps by: the way round the others when it is at most DETOUR_MAX longer than the open
-// one (`open_field`), else the open one.
-function field_round_others(game, lv, i, target, open_field) {
-  if (shut_fill(game, lv, i, target) === 0) return open_field;
-  const pl = game_here(game);
-  sites_field(lv, target % TILE_KEY, (target / TILE_KEY) | 0, lv.cw.shut, lv.cw.scratch);
-  const at = pl.cr_y[i] * lv.grid.width + pl.cr_x[i];
-  const there = lv.cw.scratch[at];
-  return there >= 0 && there <= open_field[at] + DETOUR_MAX ? lv.cw.scratch : open_field;
-}
-
-// One tile toward the target (as y * TILE_KEY + x) by the walking distance, she waiting for what stands in the only way. Returns 0 when she
-// is there or waits, so the walk stops.
-function path_step_once(game, lv, i, target) {
-  const pl = game_here(game);
-  const tx = target % TILE_KEY;
-  const ty = (target / TILE_KEY) | 0;
-  if (pl.cr_x[i] === tx && pl.cr_y[i] === ty) return 0;
-  const open_field = field_for(lv.cw, lv, tx, ty);
-  const here = open_field[pl.cr_y[i] * lv.grid.width + pl.cr_x[i]];
-  if (here < 0) {
-    cr_step_toward(game, lv, i, target, 0);
-    return 1;
-  }
-  const best = path_next(game, lv, i, field_round_others(game, lv, i, target, open_field));
-  if (best < 0) {
-    game_cr_held(game, i, pl.cr_held[i] + 1);
-    if (pl.cr_held[i] >= HELD_GREEDY) cr_step_toward(game, lv, i, target, 0);
-    return 0;
-  }
-  game_cr_move(game, i, best % TILE_KEY, (best / TILE_KEY) | 0, Math.sign((best % TILE_KEY) - pl.cr_x[i]));
-  return 1;
-}
-
-// Walks `steps` tiles toward the target tile (y * TILE_KEY + x) by the walking distance: the creature-shut field when its way round
-// is short, else the open one.
-function path_step_toward(game, lv, i, target, steps) {
-  for (let k = 0; k < steps; k++) if (path_step_once(game, lv, i, target) === 0) return;
 }
 
 // ---------- one action ---------- Does something other than her routine have her action? Her pod opened in this press (her routine starts
@@ -280,13 +186,19 @@ function round_target(game, level, i, rt) {
   return round_bush(level, place.cr_id[i], stop);
 }
 
+// She turns to bush `slot` (no turn when she stands in its column).
+function round_face(game, level, i, slot) {
+  const place = game_here(game);
+  if (level.feat_x[slot] !== place.cr_x[i]) game_cr_face(game, i, Math.sign(level.feat_x[slot] - place.cr_x[i]));
+}
+
 // She stands beside bush `slot` and eats: her stop `stop` is made, and a line says so when she is in his sight.
 function round_eat(game, level, i, stop, slot) {
   const place = game_here(game);
   const id = place.cr_id[i];
   round_mark(game, i, stop);
   game_cr_state(game, i, ST_EAT, ROUND_EAT_T);
-  if (level.feat_x[slot] !== place.cr_x[i]) game_cr_face(game, i, Math.sign(level.feat_x[slot] - place.cr_x[i]));
+  round_face(game, level, i, slot);
   if (sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1) {
     const named = night_is_named(game.night, id) === 1 ? game.night.name_no[id] : 0;
     game_note_say(game, MSG_ROUND_EAT, place.cr_sp[i], named << 1, NOTE_PRI_PLAIN);
@@ -311,14 +223,35 @@ function creature_trundle(game, level, i, rt) {
   const bush = round_target(game, level, i, rt);
   const due = place.cr_st[i] === ST_IDLE && bush >= 0 && round_beside(game, level, i, bush) === 0 ? 1 : 0;
   const beat = trundle_tick(game, level, i, rt - RT_MORNING, due);
-  if (beat > 0 && bush >= 0) round_walk(game, level, i, bush);
-  if (beat === 0 && bush >= 0 && level.feat_x[bush] !== place.cr_x[i]) {
-    game_cr_face(game, i, Math.sign(level.feat_x[bush] - place.cr_x[i]));
-  }
+  habit_walks(game, level, i, bush, beat);
   return beat === TRUNDLE_NOT ? 0 : 1;
 }
 
-const HABIT_ACTION = { [SP_PEPLOS]: notice_dew, [SP_RUPAR]: notice_sun, [SP_WICKLE]: notice_wickle, [SP_TULIKO]: notice_air };
+// One beat of a habit that takes her to bush `slot` (-1 for none now): the first beat turns her to it, the next walk her on as her
+// round does.
+function habit_walks(game, level, i, slot, beat) {
+  if (slot < 0) return;
+  if (beat > 0) round_walk(game, level, i, slot);
+  else if (beat === 0) round_face(game, level, i, slot);
+}
+
+// The action of an Azkon whose habit has it (rules/trundle.mjs): standing firm begins as she is planted and keeps her where she
+// stands; lumbering to the next fruit turns her to her bush in its first beat and walks her on in the others, as the trundle does (never in
+// rain: she takes no step in it). Returns 1 when her habit has the action.
+function creature_azkon(game, level, i, rt) {
+  const place = game_here(game);
+  const planted = place.cr_st[i] === ST_WATCH || place.cr_st[i] === ST_HUDDLE;
+  if (place.cr_hab[i] === HAB_NONE) return planted ? plant_start(game, level, i) : 0;
+  const stop = place.cr_hab[i] === HAB_LUMBER && WORLD.raining === 0 ? round_azkon_stop(game, i) : -1;
+  const bush = stop >= 0 && stop < ROUND_STOPS ? round_bush(level, place.cr_id[i], stop) : -1;
+  const beat = trundle_play(game, level, i);
+  habit_walks(game, level, i, bush, beat);
+  return beat === TRUNDLE_NOT ? 0 : 1;
+}
+
+const HABIT_ACTION = {
+  [SP_PEPLOS]: notice_dew, [SP_RUPAR]: notice_sun, [SP_WICKLE]: notice_wickle, [SP_TULIKO]: notice_air, [SP_AZKON]: creature_azkon,
+};
 // The action of a kind whose habit is its own (an Untuva's trundle, a named Tuikis's glow, the others' in HABIT_ACTION), if she has it.
 function creature_habit(game, level, i, rt) {
   const place = game_here(game);
@@ -367,14 +300,16 @@ function places_walk(game, level, i, target) {
 }
 
 // An Azkon's morning round: she goes round the bushes near her own, at each she stands and eats (the fruit stays on the bush), a tile
-// every second action. Returns 1 when her action is taken: on her way, eating, or standing at her last bush with the three made.
+// every second action; the first time each morning she sets out for a bush she lumbers (rules/trundle.mjs). Returns 1 when her action
+// is taken: on her way, eating, or standing at her last bush with the three made.
 function places_round(game, level, i, rt) {
   const stop = rt === RT_MORNING ? round_azkon_stop(game, i) : -1;
   const bush = stop >= 0 && stop < ROUND_STOPS ? round_bush(level, game_here(game).cr_id[i], stop) : -1;
   if (stop === ROUND_STOPS) return 1;
   if (bush < 0) return 0;
   if (round_beside(game, level, i, bush) === 1) round_eat(game, level, i, stop, bush);
-  else round_walk(game, level, i, bush);
+  else if (game_here(game).cr_st[i] !== ST_IDLE || lumber_start(game, level, i) === 0) round_walk(game, level, i, bush);
+  else round_face(game, level, i, bush);   // her tell: she lifts her head toward it
   return 1;
 }
 
