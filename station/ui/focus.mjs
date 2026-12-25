@@ -64,12 +64,14 @@ export function nearest(targets, cur, dir, origin = null) {
   return best(targets, o, dir, (t) => !cur.id || t.id !== cur.id, (along, across) => (along > 8 ? 5 * along + 11 * across : null));
 }
 // What one edge entry yields: a present target, or null.
+function nearestInGroup(entry, targets, dir, origin, cur) {
+  const group = entry.nearestIn, inGroup = (t) => t.id !== cur && tgroup(t) === group;
+  if (!entry.ahead) return best(targets, origin, dir, inGroup, (along, across) => 400 * across + Math.abs(along));
+  const row = (across) => !entry.sameRow || across <= 8;   // sameRow: only a target on the origin's row
+  return best(targets, origin, dir, inGroup, (along, across) => (along > 12 && row(across) ? 5 * along + 11 * across : null));
+}
 function yields(entry, targets, dir, origin, cur, resolve) {
-  if (typeof entry === "object") {
-    const group = entry.nearestIn, ahead = !!entry.ahead, row = (across) => !entry.sameRow || across <= 8;
-    return ahead ? best(targets, origin, dir, (t) => t.id !== cur && tgroup(t) === group, (along, across) => (along > 12 && row(across) ? 5 * along + 11 * across : null))
-      : best(targets, origin, dir, (t) => t.id !== cur && tgroup(t) === group, (along, across) => 400 * across + Math.abs(along));
-  }
+  if (typeof entry === "object") return nearestInGroup(entry, targets, dir, origin, cur);
   if (entry === "none") return null;
   if (entry.includes(".")) { const to = resolve(entry); const hit = to && targets.find((t) => t.id === to); return hit || targets.find((t) => tgroup(t) === groupOf(entry)) || null; }
   return targets.find((t) => t.id === entry) || targets.find((t) => tgroup(t) === entry) || null;
