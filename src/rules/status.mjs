@@ -335,7 +335,8 @@ export function sweep_arrival_fill(out, game, lv) {
   const stone = sweep_far(game, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
   const pod = sweep_far(game, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
   if (stone < 0 && pod < 0) return;
-  const stone_say = sweep_part(game, stone, SWEEP_AT.stone_kind, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
+  const warm_least = SWEEP_AT.stone_kind === SWEEP_WARMTH && pod >= 0;  // a warm stone is said only where no beat is read
+  const stone_say = warm_least ? 0 : sweep_part(game, stone, SWEEP_AT.stone_kind, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
   const pod_say = sweep_part(game, pod, SWEEP_POD, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
   const stone_first = sweep_stone_first(stone, pod, SWEEP_AT.stone_kind);
   out.msg_kind = MSG_SWEEP_SAYS;

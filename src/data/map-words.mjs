@@ -84,6 +84,9 @@ export const WORD_CARD_REST = 'rest here at night';             // the card's pr
 export const WORD_CARD_REST_TOLD = 'rest here once found';      // the same under a landmark not found
 // The line a landmark's first finding pays with (state of rules/signs-marks.mjs): "<Name> · found · +3 Data", or the count of them.
 export const WORD_LM_NO_NAME = 'A landmark';
+export const WORD_LM_WAITS = ' · found\n';                  // "<Name> · found", then "3 Data when there is room" on a line of its own
+export const WORD_LM_WAITS_END = ' Data when there is room';
+export const WORD_LM_MORE_WAITS = ' landmarks found\n';        // "3 landmarks found", then "9 Data when there is room"
 export const WORD_LM_PAID = ' · found · +';
 export const WORD_LM_MORE = [' landmarks found · +', ' Data'];
 export const WORD_CARD_TRAIL = 'Trail · the way you walked';

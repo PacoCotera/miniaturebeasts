@@ -157,7 +157,7 @@ test('a warm stone is the least: a beat is said before it, though the stone is n
   here.signs = SWEEP_WARM | SWEEP_BEAT;
   const st = status_new();
   st.msg_kind = game.msg_kind; sweep_arrival_fill(st, game, warm);
-  assert.deepEqual([st.msg_a >> 4, st.msg_b >> 4], [2, 3], 'the beat first, the warm stone after, though it is nearer');
+  assert.deepEqual([st.msg_a >> 4, st.msg_b >> 4], [2, 0], 'the beat alone: a warm stone is not said where a beat is read');
   here.signs = SWEEP_BOLT | SWEEP_BEAT;
   game_set_sweep_told(game, -1);
   st.msg_kind = game.msg_kind; sweep_arrival_fill(st, game, level());

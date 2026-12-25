@@ -287,4 +287,5 @@ export const MSG_CASE_FULL = 126;
 export const MSG_PUT_DOWN = 127;   // a = her id (NO_LOIKA for a plain pod): a pod of the case put down, "The pod · put down"
 export const MSG_SWEEP_SAYS = 128;   // a, b: what the sweep read, nearer first (SWEEP_* x 16 + WAY_*); b 0 for one
 export const MSG_LANDMARK_PAID = 129;   // a = how many landmarks paid, b = the cell of the one: "<Name> · found · +3 Data"
-export const MSG_COUNT = 130;
+export const MSG_LANDMARK_WAITS = 130;   // a = how many wait, b = the cell of one: "<Name> · found", then "3 Data when there is room" below
+export const MSG_COUNT = 131;
