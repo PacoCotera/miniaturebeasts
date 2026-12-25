@@ -64,7 +64,12 @@ export const WORD_SIGN_KEEPS = 'The dotted ring · she keeps here by day.';
 export const WORD_SIGN_SEEN = 'Last seen · she stood here when you last saw her. Faded: an earlier day.';
 export const WORD_CARD_LANDMARK = ' · a landmark';              // after the landmark's name
 export const WORD_CARD_LANDMARK_NO_NAME = '? · a landmark, not named';
-export const WORD_CARD_LANDMARK_TOLD = '? · told by the Station';
+export const WORD_CARD_LANDMARK_TOLD = '? · a landmark · rest here once found';
+export const WORD_CARD_REST = ' · rest here at night';          // the card's promise after a found landmark's line
+// The line a landmark's first finding pays with (state of rules/landmark-pay.mjs): "<Name> · found · +3 Data", or the count of them.
+export const WORD_LM_NO_NAME = 'A landmark';
+export const WORD_LM_PAID = ' · found · +';
+export const WORD_LM_MORE = [' landmarks found · +', ' Data'];
 export const WORD_CARD_TRAIL = 'Trail · the way you walked';
 // The two lines of names (the editor, bus edf8ca 2026-12-06): the Loikas that keep in the place, the kinds seen in it. The names run on
 // after the words, joined with ', '; names that run past the line's room are cut at the last that fits and end with the count left out.

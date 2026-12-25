@@ -19,6 +19,7 @@ import { fit_load } from './fit.mjs';
 import { stand_on } from './stand.mjs';
 import { names_order, names_replay } from './loika-names.mjs';
 import { dark_open } from './dark.mjs';
+import { landmark_pay_load } from './landmark-pay.mjs';
 
 
 // The Loikas of every place the old save lists, taken up as its tokens say. Their doings are drawn into the place the game stands in, so
@@ -81,5 +82,6 @@ export function resume_open(rec, game, world) {
   pods_settle(game);
   resume_land(game, world);
   dark_open(game, world);   // an expedition with no plates that is not dark goes dark as it opens (:8194)
+  landmark_pay_load(game);   // landmarks found before they paid pay once, as many as fit, with one line
   return SAVE_OK;
 }

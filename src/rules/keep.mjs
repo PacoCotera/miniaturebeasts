@@ -23,7 +23,7 @@ import { game_note_top } from '../state/note-say.mjs';
 import { strike_is_waiting } from '../state/strike.mjs';
 import { strike_stray_waits_on_him } from './strike.mjs';
 import { rest_begin, rest_end } from '../state/rest.mjs';
-import { end_can_send } from '../state/hold.mjs';
+import { camp_can_rest } from './landmark-pay.mjs';
 import { day_part } from '../state/night.mjs';
 import { night_close_fed_now } from './night.mjs';
 import { weather_rain } from '../state/weather.mjs';
@@ -182,7 +182,7 @@ function keep_waits(game, lv, places, i, offered) {
 // The light a hold at camp runs for: to the next part of day's first light (at night, the new day's dawn); 0 anywhere else, where a
 // hold is KEEP_MAX at most. (The reference stopped the rest at dusk; a dusk of 50 light was 50 presses of one light.)
 export function keep_rest_left(game) {
-  return end_can_send(game) === 1 ? keep_part_left(game) : 0;
+  return camp_can_rest(game) === 1 ? keep_part_left(game) : 0;
 }
 
 // Whether a Keep still press on creature `i` (-1: on none) runs to the next part of day (the bar says "until <part>"): at camp, day or
@@ -196,7 +196,7 @@ export function keep_runs_to_part(game, i) {
 function keep_part_left(game) {
   const part = day_part(game.spent);
   if (part <= PART_DUSK) return PART_FROM[part + 1] - game.spent;
-  return end_can_send(game) === 1 ? DAY_LIGHT - game.spent : 0;
+  return camp_can_rest(game) === 1 ? DAY_LIGHT - game.spent : 0;
 }
 
 // What the menu's Wait row is (MENU_WAIT_*): in a place only; by day the part of day the wait runs to, anywhere in the place;
@@ -223,7 +223,7 @@ function keep_run(game, lv, places, i, offered) {
   }
   const left = keep_rest_left(game);
   if (left === 0) return keep_waits(game, lv, places, i, offered);
-  rest_begin(game.rest, game.spent, i, left);
+  rest_begin(game.rest, game.spent, i, left, 1);   // only a camp's hold runs to a part's light here (keep_rest_left)
   return keep_rest_slice(game, lv, places, offered);
 }
 
@@ -251,7 +251,7 @@ export function keep_menu_wait(game, lv, places) {
     if (game.tells_made !== tells) game_note_top(game, MSG_HAB_TELL);   // the night's one wait raises a tell line as a hold does
     return;
   }
-  rest_begin(game.rest, game.spent, -1, left);
+  rest_begin(game.rest, game.spent, -1, left, camp_can_rest(game));
   keep_say(game, keep_rest_slice(game, lv, places, OFFER_NONE));
 }
 

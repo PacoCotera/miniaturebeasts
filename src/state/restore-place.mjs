@@ -59,6 +59,7 @@ export function load_place(rec, game, cell) {
   place.pt_y = rec.pl_pt_y[cell];
   place.pt_stay = rec.pl_pt_stay[cell];
   place.walked = rec.walked[cell];
+  place.paid = rec.pl_paid[cell];
 }
 
 function write_slabs(rec, place, cell) {
@@ -107,6 +108,7 @@ export function write_place(rec, game, cell) {
   rec.pl_pt_y[cell] = place.pt_y;
   rec.pl_pt_stay[cell] = place.pt_stay;
   rec.walked[cell] = place.walked;
+  rec.pl_paid[cell] = place.paid;
 }
 
 // The bushes emptied: the entry's cell and number say which bush of the place's level.

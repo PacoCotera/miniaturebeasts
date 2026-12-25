@@ -8,7 +8,7 @@
 import {
   WORD_CARD_SEEN_TODAY, WORD_CARD_SEEN_BEFORE, WORD_CARD_SURVEYED, WORD_CARD_NOT_KNOWN, WORD_CARD_WHO_TODAY, WORD_CARD_TRACKS,
   WORD_CARD_POD, WORD_CARD_FRUIT_ONE, WORD_CARD_FRUIT_MORE, WORD_CARD_LANDMARK, WORD_CARD_LANDMARK_NO_NAME, WORD_CARD_LANDMARK_TOLD,
-  WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
+  WORD_CARD_REST, WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
   WORD_WAY_TO_FLAG, WORD_WAY_NONE, WORD_GO_THERE, WORD_WAY_BACK, WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE, WORD_CARD_KEEPS,
   WORD_CARD_KINDS, WORD_CARD_MORE, WORD_CARD_SKULL, WORD_CARD_BEAT, WORD_CARD_BOLT,
 } from '../data/map-words.mjs';
@@ -76,17 +76,17 @@ function place_line(loaded, game, cell) {
   return type_w(type_clean(line), 0) > MSG_ROOM ? name : line;
 }
 
-function landmark_line(loaded, game, cell) {
+function landmark_line(loaded, game, cell, rest) {
   if (known_has_landmark(loaded.map, cell) === 0) return '';
   if (known_landmark_found(game, loaded.map, cell) === 0) return WORD_CARD_LANDMARK_TOLD;
   const name = known_landmark_name(loaded.map, cell);
-  return name === '' ? WORD_CARD_LANDMARK_NO_NAME : name + WORD_CARD_LANDMARK;
+  return (name === '' ? WORD_CARD_LANDMARK_NO_NAME : name + WORD_CARD_LANDMARK) + (rest === 1 ? WORD_CARD_REST : '');
 }
 
 // The same for a landmark found only: '' when the place has none or it is not found.
 export function landmark_found_line(loaded, game, cell) {
   if (known_has_landmark(loaded.map, cell) === 0 || known_landmark_found(game, loaded.map, cell) === 0) return '';
-  return landmark_line(loaded, game, cell);
+  return landmark_line(loaded, game, cell, 0);
 }
 
 // The Loikas last seen in the place at `cell`, those of today first, then the latest turn first (insertion: a place holds few).
@@ -220,7 +220,7 @@ function place_lines(loaded, game, cell, put, skip) {
   put(sign_line(game, cell, signs), signs);
   put(way_line(game, cell));
   const found = known_landmark_found(game, loaded.map, cell) === 1;
-  put(landmark_line(loaded, game, cell), [found ? MAPPIECE_LANDMARK_FOUND_20 : MAPPIECE_LANDMARK_Q_20]);
+  put(landmark_line(loaded, game, cell, 1), [found ? MAPPIECE_LANDMARK_FOUND_20 : MAPPIECE_LANDMARK_Q_20]);
   who_gather(game, cell);
   for (const id of who) if (id !== skip) put(who_line(game, id));
   put(pod_line(game, cell));

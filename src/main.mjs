@@ -1,7 +1,7 @@
 // Boot, the frame loop and one press: input, then one rule, then what it made to the view. The game is written to the page's storage after
 // every action, taken up again when the page loads, and an old save of his can be opened from a file.
 import { CARD_W, CARD_H } from './data/cards.mjs';
-import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_REST, ACT_DOCK, ACT_LIFT, MSG_NONE } from './data/codes.mjs';
+import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_REST, ACT_DOCK, ACT_LIFT, MSG_NONE, MSG_LANDMARK_PAID } from './data/codes.mjs';
 import { PHASE_PLACE } from './data/expedition.mjs';
 import { LOAD_OK, LOAD_ERR_NOT_BAKED, LOAD_ERR_NOT_HELD, LOAD_PART_PLACES } from './data/load.mjs';
 import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET } from './data/save-limits.mjs';
@@ -231,7 +231,7 @@ function press_run(action) {
   fx_press(play.game, play.game.slot >= 0 ? play.held.lv[play.game.slot] : null, platform_now(), 1 - platform_reduced_motion());
   // a rest at camp ended in this press: if the clock crossed into dusk or night, or the night passed, its painting (a walk or a wait
   // raises none; the day's line says it)
-  const rested = play.game.rest.ends !== rests && end_can_send(play.game) === 1;   // at camp only: a wait away from it raises none
+  const rested = play.game.rest.ends !== rests && play.game.rest.camp === 1;   // at camp only: a wait away from it raises none
   if (rested) card_note(play.game, play.game.rest.from, days);
   game_changed();
 }
@@ -334,10 +334,8 @@ async function game_begin(seed, record) {
   world_slot = -1;
   land_begin(set, play, land_resume, cross_gaps);
   cross_begin([got.home, set], { play, scene, loaded, resume: land_resume });
-  if (side === 1) {   // the record has them now: it is written before the two old keys go, so a reload loses nothing
-    game_save();
-    side_drop();
-  }
+  if (side === 1 || next.msg_kind === MSG_LANDMARK_PAID) game_save();   // the record has what the load made (the side keys go after it)
+  if (side === 1) side_drop();   // written before the two old keys go, so a reload loses nothing
   return got.fail;
 }
 

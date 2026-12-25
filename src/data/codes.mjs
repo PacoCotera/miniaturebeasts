@@ -280,4 +280,5 @@ export const MSG_SIGN_LANDMARK_Q = 122;  // a sign: a landmark the Station told 
 export const MSG_SIGN_BED = 123;         // a sign: the bed of a Loika he fed today
 export const MSG_SIGN_KEEPS = 124;       // a sign: the dotted ring of a haunt she keeps by day
 export const MSG_SIGN_SEEN = 125;        // a sign: where a Loika was last seen
-export const MSG_COUNT = 126;
+export const MSG_LANDMARK_PAID = 126;   // a = how many landmarks paid, b = the cell of the one: "<Name> · found · +3 Data"
+export const MSG_COUNT = 127;
