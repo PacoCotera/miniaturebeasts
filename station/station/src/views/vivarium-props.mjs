@@ -89,6 +89,7 @@ export function platesOf(st, sv, m, settings, Sg, docked) {
   const onboard = held(W.onboard, "onboard"), tucked = held(W.tucked, "tucked");
   const out = [];
   out.push({ act: "look", verb: P.look, price: "", held: false, why: "" });
+  out.push({ act: "moveTo", verb: P.moveTo, price: "", ...(w === "carried" ? onboard : w === "store" ? tucked : { held: false, why: "" }) });   // Move to: the room list, the same on the Wall's card and the room's
   { const proj = S.projectCarried(st, sv);
     if (w === "carried") out.push({ act: "bringHome", verb: P.bringhome, price: "", ...(docked ? { held: false, why: fill(W.home, { Room }) } : held(W.homeAway, "away")) });
     else { let h = null; if (w === "store") h = tucked; else if (!docked) h = held(W.takeOut, "out"); else if (proj.length >= S.CARRY_MAX) h = held(W.takeFull, "take");

@@ -172,10 +172,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   let card, plates = [];
   if (!all.length) { const nverb = podPlateWords(st, sv, settings, docked, frame) ?? Sg.plate.nursery; plates = [{ act: "nursery", verb: nverb, price: "", held: false, why: "", id: "plate.0" }]; card = { state: "none", name: Sg.wall.none, looks: [], plates: [{ id: "plate.0", verb: nverb, price: "", held: false }], why: "" }; }
   else if (cmb) {
-    const w = whereOf(st, sv, cmb), base = platesOf(st, sv, cmb, settings, Sg, docked), Wh = Sg.why;
-    const held = (why, plate) => ({ held: true, why: landWord(st, why), plate });
-    const moveTo = w === "carried" ? held(Wh.onboard, "onboard") : w === "store" ? held(Wh.tucked, "tucked") : { held: false, why: "" };
-    plates = [base[0], { act: "moveTo", verb: Sg.plate.moveTo, price: "", ...moveTo }, ...base.slice(1)].map((p, k) => ({ ...p, id: "plate." + k }));
+    plates = platesOf(st, sv, cmb, settings, Sg, docked);
     const key = markOf(st, sv, cmb, settings, rest[String(cmb.id)] === "asleep"), tucked = S.inStore(cmb);
     const room = tucked ? { kind: "tucked", name: landWord(st, Sg.rail.tucked), opens: false } : { kind: "room", name: S.roomName(st, cmb.room), n: S.inRoom(st, cmb.room).length, of: S.ROOM, picture: (() => { const th = roomData(S.themeIndex(st, cmb.room)), id = th?.band ? withLight(th.band, light) : ""; return id ? slot(id, W.card.band.slice(2)) : ""; })(), opens: true };
     const st1 = stateLinesOf(st, sv, cmb, settings, Sg);
