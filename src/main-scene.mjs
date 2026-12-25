@@ -13,7 +13,7 @@ import { PHASE_START, PHASE_MAP, PHASE_PLACE } from './data/expedition.mjs';
 import { AHEAD_LAND } from './data/map.mjs';
 import { known_entered_name, known_landmark_name } from './state/map-known.mjs';
 import { GOAL_TARGET, GOAL_LAST, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_NOTE, MSG_BEAT_SAY, MSG_EASE_SAY,
-  MSG_LANDMARK_PAID } from './data/codes.mjs';
+  MSG_LANDMARK_PAID, MSG_LANDMARK_WAITS } from './data/codes.mjs';
 import { target_name, place_where } from './ui/map-card.mjs';
 import { APRON, BAR_H, SCREEN_W, SCREEN_H, TILE, DIR_DX, DIR_DY } from './data/walk.mjs';
 import { TAG_H, TAG_PTR } from './data/look.mjs';
@@ -50,7 +50,8 @@ export function goal_fill_name(status, loaded, game) {
   status.goal_name = '';
   if (status.goal === GOAL_TARGET) status.goal_name = target_name(loaded, game);
   if (status.goal === GOAL_LAST) status.goal_name = place_where(loaded, game, game.her.seen_cell[status.goal_id]);
-  status.lm_name = status.msg_kind === MSG_LANDMARK_PAID && status.msg_a === 1 ? known_landmark_name(loaded.map, status.msg_b) : '';
+  const lm_says = status.msg_kind === MSG_LANDMARK_PAID || status.msg_kind === MSG_LANDMARK_WAITS;
+  status.lm_name = lm_says && status.msg_a === 1 ? known_landmark_name(loaded.map, status.msg_b) : '';
   status.here_name = game.phase === PHASE_MAP ? known_entered_name(game, loaded.map, game.cell) : '';
   const facing_land = game.phase === PHASE_MAP && status.ahead === AHEAD_LAND;
   status.ahead_name = facing_land ? known_entered_name(game, loaded.map, status.ahead_cell) : '';

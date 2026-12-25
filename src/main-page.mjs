@@ -5,6 +5,8 @@
 import { BAY } from './data/cargo.mjs';
 import { KEY_DOCK, KEY_LIFT } from './input/keys.mjs';
 import { ACT_DOCK } from './data/codes.mjs';
+import { expedition_lifted } from './rules/expedition.mjs';
+import { menu_close } from './ui/menu.mjs';
 import {
   platform_keys_gate, platform_button_keys, platform_element, platform_station_root, platform_store_set, platform_reload,
 } from './platform/browser.mjs';
@@ -67,6 +69,7 @@ export function page_dock(action) {
   const done = action === ACT_DOCK ? link_dock(game, away) : link_lift(game, away);
   if (done === 0) return;
   fx_dock_heard(game);
+  if (action !== ACT_DOCK && expedition_lifted(game, page.play.held) === 1) menu_close();
   if (action === ACT_DOCK && game.bay.count > 0) tab_set('station');
   else if (action !== ACT_DOCK) tab_set('companion');
   page.changed();

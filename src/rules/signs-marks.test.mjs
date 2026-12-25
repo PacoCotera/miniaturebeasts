@@ -20,7 +20,7 @@ import { LM_CELL, LM_TILE, land_make } from '../render/map-fixture.test.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { once_has } from '../state/once.mjs';
 import { her_seen_put } from '../state/her.mjs';
-import { MSG_SIGN_SEEN, MSG_SIGN_LANDMARK, MSG_SIGN_LANDMARK_Q, MSG_COUNT, MSG_LANDMARK_PAID } from '../data/codes.mjs';
+import { MSG_SIGN_SEEN, MSG_SIGN_LANDMARK, MSG_SIGN_LANDMARK_Q, MSG_COUNT, MSG_LANDMARK_PAID, MSG_LANDMARK_WAITS } from '../data/codes.mjs';
 import { once_met } from '../data/once-met.mjs';
 import { TILE_SEEN, TILE_LANDMARK } from '../data/probe-tiles.mjs';
 import { MSG_TEXT, MSG_COMPOSE } from '../ui/line-table.mjs';
@@ -88,7 +88,7 @@ test('the dots of his way have no line at all: walking the first steps says noth
   game_set_cell(g, 20, -1);
   game_trod_put(g, 20, 3, 3);
   assert.equal(said_after(g), 0);
-  assert.equal(MSG_COUNT, 130);
+  assert.equal(MSG_COUNT, 131);
 });
 
 // A landmark found pays 3 Data once, the Probe counts them, and a found one is a camp for the night.
@@ -134,15 +134,31 @@ test('an old save pays what it found: the paid bits are 0, so one pay, and a sec
   assert.equal(back.hold.mat[MAT_D], 0);
 });
 
-test('full Data pays nothing and keeps the landmark unpaid until there is room', () => {
+test('full Data pays nothing, says once that the landmark waits, and pays with its own line when there is room', () => {
   const game = field_on(1);
   game_cell_lift(game, LM_CELL, LM_TILE[0], LM_TILE[1]);
   hold_set_mat(game.hold, MAT_D, CAP - 2);
-  assert.equal(landmark_pay(game, 2, game_note_say), 0);
-  assert.equal(game.place[LM_CELL].paid, 0);
+  assert.equal(landmark_pay(game, 2, game_note_say), 1, 'told');
+  assert.deepEqual([game.note_kind[0], game.note_a[0], game.note_b[0]], [MSG_LANDMARK_WAITS, 1, LM_CELL]);
+  assert.equal(game.place[LM_CELL].paid, 2);
+  assert.equal(game.hold.mat[MAT_D], CAP - 2, 'nothing paid');
+  assert.equal(landmark_pay(game, 0, null), 0, 'not told again');
+  const st = { ...status_new(), msg_kind: MSG_LANDMARK_WAITS, msg_a: 1, msg_b: LM_CELL, lm_name: 'Test Stone' };
+  assert.equal(MSG_COMPOSE[MSG_LANDMARK_WAITS](st), 'Test Stone · found\n3 Data when there is room');
+  assert.equal(MSG_COMPOSE[MSG_LANDMARK_WAITS]({ ...st, lm_name: '' }), 'A landmark · found\n3 Data when there is room');
+  assert.equal(MSG_COMPOSE[MSG_LANDMARK_WAITS]({ ...st, msg_a: 3 }), '3 landmarks found\n9 Data when there is room');
+  const rec = save_new();
+  write_rows(rec, game);
+  const back = field_on(1);
+  load_rows(rec, back);
+  assert.equal(back.place[LM_CELL].paid, 2, 'the told bit holds over a save and a load');
+  hold_set_mat(back.hold, MAT_D, CAP - 2);
+  assert.equal(landmark_pay(back, 0, null), 0, 'a load says nothing a second time');
   hold_set_mat(game.hold, MAT_D, CAP - 3);
   assert.equal(landmark_pay(game, 2, game_note_say), 1);
   assert.equal(game.hold.mat[MAT_D], CAP);
+  assert.equal(game.place[LM_CELL].paid, 1);
+  assert.equal(game.note_kind[1], MSG_LANDMARK_PAID, 'then it pays with the +3 Data line');
 });
 
 test('the night rests at a found landmark within two tiles; by day, away or before it is found nothing changes', () => {

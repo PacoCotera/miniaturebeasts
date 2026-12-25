@@ -6,9 +6,10 @@
 // and never two in one press. Reads the map file's landmarks through the world's `map`; writes only through game_note_say.
 // The same landmarks pay their Data once when found (landmark_pay), are counted for the Probe (landmark_count) and are a camp for the
 // night within two tiles of them (landmark_camp, asked by rules/keep.mjs). `paid` is the place's own bit (state/place.mjs): 0 in an older
-// save, so a landmark found before pays too, once; one that does not fit the hold stays unpaid and pays at the next action with room.
+// save, so a landmark found before pays too, once; one that does not fit the hold says so once (paid 2) and
+// stays unpaid; it pays at the next action with room.
 import {
-  MSG_LANDMARK_PAID, MSG_SIGN_LANDMARK, MSG_SIGN_LANDMARK_Q, MSG_SIGN_BED, MSG_SIGN_KEEPS, MSG_SIGN_SEEN,
+  MSG_LANDMARK_PAID, MSG_LANDMARK_WAITS, MSG_SIGN_LANDMARK, MSG_SIGN_LANDMARK_Q, MSG_SIGN_BED, MSG_SIGN_KEEPS, MSG_SIGN_SEEN,
 } from '../data/codes.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { MAT_D, CAP } from '../data/hold.mjs';
@@ -21,7 +22,7 @@ import { once_met } from '../data/once-met.mjs';
 import { TILE_LANDMARK, TILE_LANDMARKQ, TILE_BED, TILE_KEEPS, TILE_SEEN } from '../data/probe-tiles.mjs';
 import { once_has } from '../state/once.mjs';
 import { game_set_msg } from '../state/game.mjs';
-import { game_set_paid } from '../state/paid.mjs';
+import { game_set_paid, game_set_paid_waits } from '../state/paid.mjs';
 import { hold_set_mat } from '../state/hold.mjs';
 import { known_has_landmark, known_landmark_found, known_bed, known_keeps, KEEPS_SLOTS } from '../state/map-known.mjs';
 
@@ -89,7 +90,9 @@ export function landmark_count(game, out) {
 }
 
 // Pays the landmarks found and not yet paid, as many as the hold has room for, and says it in one line: "<Name> · found · +3 Data", or for
-// several together their count. Returns how many paid. Called after an action in a place (rules/signs.mjs) and at a load into the field.
+// several together their count. When none paid and a found one finds no room, says once that it waits ("<Name> · found · 3 Data when
+// there is room"; the place's paid bit becomes 2, so it is not said again); it pays as above when there is room. Returns how many
+// paid or were told. Called after an action in a place (rules/signs.mjs) and at a load into the field.
 // pri: the priority of the line among the press's notes (note_say: game_note_say, handed in by
 // rules/signs.mjs); 0 sets it as the box's own line (a load into the field, which has no press).
 export function landmark_pay(game, pri, note_say) {
@@ -105,9 +108,25 @@ export function landmark_pay(game, pri, note_say) {
     paid += 1;
     last = cell;
   }
-  if (paid > 0 && pri > 0) note_say(game, MSG_LANDMARK_PAID, paid, last, pri);
-  if (paid > 0 && pri === 0) game_set_msg(game, MSG_LANDMARK_PAID, paid, last);
+  if (paid === 0) return landmark_wait(game, map, pri, note_say);
+  if (pri > 0) note_say(game, MSG_LANDMARK_PAID, paid, last, pri);
+  else game_set_msg(game, MSG_LANDMARK_PAID, paid, last);
   return paid;
+}
+
+// Nothing paid for lack of room: the found landmarks not yet told of say once that they wait. Returns how many were told.
+function landmark_wait(game, map, pri, note_say) {
+  let told = 0;
+  let last = -1;
+  for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
+    if (game.place[cell].paid !== 0 || known_landmark_found(game, map, cell) === 0) continue;
+    game_set_paid_waits(game, cell);
+    told += 1;
+    last = cell;
+  }
+  if (told > 0 && pri > 0) note_say(game, MSG_LANDMARK_WAITS, told, last, pri);
+  if (told > 0 && pri === 0) game_set_msg(game, MSG_LANDMARK_WAITS, told, last);
+  return told;
 }
 
 // A game opened in the field (a load, a land taken up): what was found before it paid pays now, as many as fit, and the box says it.
