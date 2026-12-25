@@ -76,11 +76,34 @@ void word_mibiPage(void) {
     }
     /* the rows fill from `top`; a kind with more chapters than fit starts higher, never below the foot (views/page-props.mjs, the same rule for the picture) */
     int n = v_plen(R ".rail.cells"), h = v_si(S, W_ ".rows.h", 56), gap = v_si(S, W_ ".rows.gap", 8), top = v_si(S, W_ ".rows.top", 0), x = v_si(S, W_ ".rows.x", 0);
-    int lowest = rect[3] - 12 - (n * (h + gap) - gap); if (lowest < top) top = lowest;
+    int lowest = rect[3] - 11 - (n * (h + gap) - gap) - (v_si(S, W_ ".buttons.gap", 8) + v_si(S, W_ ".buttons.h", 44)); if (lowest < top) top = lowest;
     snprintf(nr, sizeof nr, "%s", v_sstr(S, W_ ".rows.nameRole")); snprintf(sr, sizeof sr, "%s", v_sstr(S, W_ ".rows.subRole"));
     v_region("page.rows", LAYER_TYPE);
     for (int i = 0; i < n; i++) { char id[40]; int base = top + i * (h + gap) + v_si(S, W_ ".rows.baseDy", 0);
       snprintf(t, sizeof t, "%s", v_pstr(v_fmt(R ".rail.cells.%d.name", i))); snprintf(id, sizeof id, "page.row.%d.name", i); say(id, t, x + v_si(S, W_ ".rows.nameX", 0), base, nr, V_ALIGN_LEFT);
       snprintf(t, sizeof t, "%s", v_pstr(v_fmt(R ".rail.cells.%d.sub", i))); snprintf(id, sizeof id, "page.row.%d.sub", i); say(id, t, x + v_si(S, W_ ".rows.subRight", 0), base, sr, V_ALIGN_RIGHT); }
+    /* the two buttons under the rows: the words centred in the rects the props carry (the picture holds the fills and the ring) */
+    { int bn = v_plen(R ".buttons"); v_region("page.buttons", LAYER_TYPE);
+      int bgap = v_si(S, W_ ".buttons.gap", 8), bw = (v_si(S, W_ ".rows.w", 0) - bgap) / 2, by = top + n * (h + gap) - gap + bgap;   /* the row's place: under the last chapter row, two buttons of the rows' width */
+      for (int i = 0; i < bn && i < 2; i++) { char id[40]; int br[4] = { x + i * (bw + bgap), by, i ? v_si(S, W_ ".rows.w", 0) - bw - bgap : bw, v_si(S, W_ ".buttons.h", 44) };
+        snprintf(t, sizeof t, "%s", v_pstr(v_fmt(R ".buttons.%d.text", i))); snprintf(id, sizeof id, "page.button.%d", i);
+        if (*t) v_say_in(id, t, br[0], br[2], br[1] + v_si(S, W_ ".buttons.baseDy", 28), V_ANCHOR_BASE, v_pbool(v_fmt(R ".buttons.%d.dim", i), 0) ? v_sstr(S, W_ ".hand.dimRole") : v_sstr(S, W_ ".buttons.role"), "glass"); } }
+    /* Greet on her page: the heart over the still, for the props' greetShowMs */
+    { const char *hp = v_pstr(R ".heart"); if (*hp && wire_has_asset(hp)) { v_region("page.heart", LAYER_CHROME); v_name("page.heart"); v_slot("page.heart", hp, NULL, v_si(S, W_ ".greet.heart.x", 0), v_si(S, W_ ".greet.heart.y", 0), 16, 16, 1); } }
+    /* her care moment on her page: the care pose where her picture stands, the ring over her head, the care words in the right column */
+    if (v_pbool(R ".care.on", 0)) {
+      int fr[4]; v_srect(S, W_ ".care.figure.rect", fr); const char *pic = v_pstr(R ".care.picture");
+      v_region("page.careFigure", LAYER_PAINTED); if (*pic) { v_name("page.careFigure"); v_slot("page.careFigure", pic, NULL, fr[0], fr[1], fr[2], fr[3], 1); }
+      const char *rp = v_pstr(R ".care.ring");
+      if (*rp) { int ps[2] = { 48, 48 }; v_asset_size(rp, ps); int fx = v_pint(R ".care.figure.0", 0), fw = v_pint(R ".care.figure.2", 0), fy = v_pint(R ".care.figure.1", 0);
+        int cx = fr[0] + (fw > 0 ? fx + fw / 2 : fr[2] / 2) + v_pint(R ".care.ringDx", 0), top = fr[1] + fy - ps[1] - v_si(S, W_ ".care.ring.gap", 10); if (top < 4) top = 4;
+        v_name("careRing"); v_slot("page.careRing", rp, NULL, cx - ps[0] / 2, top, ps[0], ps[1], 1); }
+      v_region("page.care", LAYER_TYPE);
+      say("page.care.title", v_pstr(R ".care.title"), v_si(S, W_ ".care.title.x", 0), v_si(S, W_ ".care.title.baseline", 0), v_sstr(S, W_ ".care.title.role"), V_ALIGN_LEFT);
+      { int lx = v_si(S, W_ ".care.lines.x", 0), l0 = v_si(S, W_ ".care.lines.first", 0), lp = v_si(S, W_ ".care.lines.pitch", 28); const char *lr = v_sstr(S, W_ ".care.lines.role"); const char *gl = v_pstr(R ".care.glyph");
+        say("page.care.stay", v_pstr(R ".care.stay"), lx, l0, lr, V_ALIGN_LEFT); say("page.care.letGo", v_pstr(R ".care.letGo"), lx, l0 + lp, lr, V_ALIGN_LEFT);
+        if (*gl) { v_name("careGlyph"); v_slot("page.care.glyph", gl, NULL, lx, l0 + 2 * lp + 6, 24, 24, 1); say("page.care.up", v_pstr(R ".care.up"), lx + 32, l0 + 2 * lp + 26, lr, V_ALIGN_LEFT); }
+        else say("page.care.up", v_pstr(R ".care.up"), lx, l0 + 2 * lp + 26, lr, V_ALIGN_LEFT); }
+    }
   }
 }

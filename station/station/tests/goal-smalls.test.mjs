@@ -1,6 +1,6 @@
 // The breeding aim's small fixes (goal-smalls-1) on seed 1657's household with the saddle as the aim: the Nursery shelf keeps the order he
-// chose after a reload, a pod that can carry the aim shows its small mark on the pod page and the arrival card, ✓ on another mibi's tile
-// up close makes her the one shown.
+// chose after a reload, a pod that can carry the aim shows its small mark on the pod page and the arrival card.
+
 //   node --test station/station/tests/goal-smalls.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -11,7 +11,6 @@ import { setGoal } from "../src/goal.mjs";
 import { shelfRowsBy, goalReach } from "../src/goal-rows.mjs";
 import { podsBuild } from "../src/views/pods-props.mjs";
 import { arrivalView } from "../src/views/arrival-props.mjs";
-import { intent as habitatIntent } from "../src/intents/habitat.mjs";
 import { openNursery, nurseryIntent } from "../src/intents/nursery.mjs";
 import { G, UI, SPECS } from "../src/game.mjs";
 import { createHost } from "../src/host.mjs";
@@ -61,11 +60,3 @@ test("the arrival card: the same mark after the title of a pod that reaches the 
   assert.equal(shown.goal?.id, "goal-mark-20");
 });
 
-test("one mibi up close: ✓ on another mibi's tile makes her the one shown, and her menu is the ring's way on from there", () => {
-  const st = household(); G.st = st; G.sv = { ...sv, st }; UI.screen = "habitat"; UI.idle = false;
-  const h = createHost({ send: () => {}, nowMs: () => 0, light: () => "day", key: () => {} }); h.save = () => {};
-  const [first, second] = st.mibis; UI.hab.id = first.id;
-  habitatIntent(h, "tile." + second.id, "confirm");
-  assert.equal(UI.hab.id, second.id, "she is the one shown");
-  assert.equal(UI.hab.f, "tile." + second.id, "the ring stays on her tile; ▲ then walks up to her own menu");
-});

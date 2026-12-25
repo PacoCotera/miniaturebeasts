@@ -2,6 +2,7 @@
 // Level 2: ✓ on a plate lights its chapter (lit) or clears it; ✓ on the face jumps to that mibi up close, on a family face to Level 3 (library.family, close on that mibi); ← clears a lit chapter, else returns to Level 1
 // with the ring on this species. Level 3: ✓ Zoom in (far) to close on the ring's node; ✓ Compare from {name} (close, and compare off the held mibi) holds the ring's mibi; ✓ Look at {name} on the held mibi jumps
 // to it up close; ← from far to Level 2, from close to far when the tree exceeds CLOSE's view, else to Level 2, from compare to close; in close and compare a ring move that would leave the comfort zone pans the camera. The pads are the face's (l1.focus.graph, l2.focus.<state>): the host keeps the species of Level 1's ring in ui.lib.l1 and Level 2's ring in ui.lib.cur, its memory in ui.lib.l2[species]. An unmet cell is not a target.
+import { openPage } from "./pods.mjs";
 import { enterBar } from "./bar.mjs";
 import * as Lib from "../library.mjs";
 import { frameIds, frameOf } from "../genome.mjs";
@@ -153,7 +154,7 @@ function familyIntent(h, target, verb) {
   if (verb !== "confirm" || !targetsOf(lin).includes(target)) return;
   if (mem.zoom === "close" || mem.zoom === "compare") {
     const n = lin.nodes.find((q) => q.id === target); if (n?.kind !== "mibi") return;   // the bud: no ✓
-    if (mem.zoom === "compare" && mem.held === target) { const m = h.st.mibis.find((x) => x.id === n.mibi); if (m && !m.released) { h.ui.hab.id = m.id; h.ui.hab.f = "resident"; h.goto("habitat"); } return; }   // ✓ Look at {name}
+    if (mem.zoom === "compare" && mem.held === target) { const m = h.st.mibis.find((x) => x.id === n.mibi); if (m && !m.released) { h.ui.hab.id = m.id; openPage(h, m, null); } return; }   // ✓ Look at {name}: her page
     mem.zoom = "compare"; mem.held = target; mem.pan = null; return;   // ✓ Compare from {name}: holds it (or moves the hold)
   }
   if (mem.zoom !== "far") return;

@@ -1,6 +1,7 @@
 // The host's hold: `hold` is whole ms from an event's start, independent of its ms; the host holds until the latest start + hold on its own clock; what follows an event is scheduled with at and
 // run by frame(), never waited for on `done`; during a hold every intent is dropped but a room key, of which the last is kept and dispatched when the hold ends, except in Home's rest, which ends on Idle and drops it.
 //   node --test prototypes/station/tests/
+import { openPage } from "../src/intents/pods.mjs";
 import { test } from "node:test";
 import { movingFixture } from "./fixtures/moving.mjs";
 import "./fixtures/rooms.mjs";   // the rooms spec, as the page registers it
@@ -134,10 +135,10 @@ test("Done: the new name is written, the namer closes with the ring on the resid
     const before = S.mibiById(G.st, m.id).name; on(h, "namer", "key.0", "confirm"); assert.equal(S.mibiById(G.st, m.id).name, before, "dropped");
   }
 });
-test("Keep (Done on the name as it stands) writes nothing and plays no flash; Rename from the name tag closes on the name; ← on an empty field closes writing nothing", () => {
-  const { h, sent, m, at } = namerRig(); at(0); UI.meet = null; on(h, "habitat", "name", "confirm"); assert.equal(UI.hab.namer.mode, "rename");
-  on(h, "namer", "act.done", "confirm"); assert.deepEqual([UI.hab.namer, UI.hab.f], [null, "name"]); assert.equal(sent.some((x) => x.kind === "flash"), false); assert.equal(S.mibiById(G.st, m.id).name, m.name);
-  on(h, "habitat", "name", "confirm"); on(h, "namer", "mod.page", "back"); assert.equal(UI.hab.namer.fs, "empty"); on(h, "namer", "mod.page", "back"); assert.equal(UI.hab.namer, null, "an empty field closes"); assert.equal(S.mibiById(G.st, m.id).name, m.name);
+test("Keep (Done on the name as it stands) writes nothing and plays no flash; Rename on her page closes on Rename; ← on an empty field closes writing nothing", () => {
+  const { h, sent, m, at } = namerRig(); at(0); UI.meet = null; openPage(h, m, null); on(h, "pods", "btn.rename", "confirm"); assert.equal(UI.pods.namer.mode, "rename");
+  on(h, "namer", "act.done", "confirm"); assert.deepEqual([UI.pods.namer, UI.pods.ring], [null, "btn.rename"]); assert.equal(sent.some((x) => x.kind === "flash"), false); assert.equal(S.mibiById(G.st, m.id).name, m.name);
+  on(h, "pods", "btn.rename", "confirm"); on(h, "namer", "mod.page", "back"); assert.equal(UI.pods.namer.fs, "empty"); on(h, "namer", "mod.page", "back"); assert.equal(UI.pods.namer, null, "an empty field closes"); assert.equal(S.mibiById(G.st, m.id).name, m.name);
 });
 test("the hatch lands in the meet with the moment played once and no hold; a later way in, the meet over, plays none", () => {
   const { h, sent, m, at } = namerRig(); UI.screen = "incubator"; at(0); UI.meet = m.id; h.goto("habitat");
@@ -201,4 +202,22 @@ for (const moving of [false]) test(`✓ Skip in the hatch (${moving ? "with a mo
     assert.equal(h.holding(), false, `the hold ends at ${t}`); const got = hatchEnd(); assert.deepEqual({ ...got, id: got.id != null }, { ...waited, id: waited.id != null }, `a skip at ${t} lands the meet as waiting does`);
     at(end + 16); assert.equal(UI.screen, "habitat"); assert.equal(UI.hab.namer, null, "nothing runs twice and no namer opens");
   }
+});
+
+// ---- her page does what the older page did (ui-older-page-out-2): the ring walks her picture, the chapters and the two buttons; ✓ is Greet, Portray, Rename ----
+test("her page: ▼ from the last chapter reaches Portrait, ◀ ▶ swap the two buttons, ▲ from the first chapter reaches her picture; ✓ on her picture is Greet (heart and line for 2500 ms, then gone), held while she is carried", () => {
+  const { h, m, at } = namerRig(); at(0); UI.meet = null; openPage(h, m, null); assert.equal(UI.pods.ring, "pic", "Look opens her page with the ring on her picture");
+  const n = frameOf(S.speciesOf(m)).chapters.length; on(h, "pods", "pic", "step:down"); assert.equal(UI.pods.ring, "rail"); assert.equal(UI.pods.lane, 0);
+  for (let i = 0; i < n - 1; i++) on(h, "pods", "rail." + i, "step:down"); assert.equal(UI.pods.ring, "rail");
+  on(h, "pods", "rail." + (n - 1), "step:down"); assert.equal(UI.pods.ring, "btn.portrait");
+  on(h, "pods", "btn.portrait", "step:right"); assert.equal(UI.pods.ring, "btn.rename"); on(h, "pods", "btn.rename", "step:left"); assert.equal(UI.pods.ring, "btn.portrait");
+  on(h, "pods", "btn.portrait", "step:up"); assert.equal(UI.pods.lane, n - 1); for (let i = n - 1; i > 0; i--) on(h, "pods", "rail." + i, "step:up"); on(h, "pods", "rail.0", "step:up"); assert.equal(UI.pods.ring, "pic");
+  const said = []; h.say = (x) => said.push(x);
+  on(h, "pods", "pic", "confirm"); assert.ok(UI.hab.greet, "Greet: the heart and the line stand"); at(2499); assert.ok(UI.hab.greet); at(2500); assert.equal(UI.hab.greet, null, "gone after greetShowMs");
+  G.sv.carried = [m.id]; G.sv.carryReqs = []; on(h, "pods", "pic", "confirm"); assert.equal(UI.hab.greet, null, "held while she is carried"); assert.equal(said.length, 1, "the traveller's plate says why");
+});
+test("her page: ✓ on Portrait with no sitting held says why and stays; ← from her page returns to the Vivarium, the ring on her", () => {
+  const { h, m, at } = namerRig(); at(0); UI.meet = null; openPage(h, m, null, "vivarium"); const said = []; h.say = (x) => said.push(x);
+  on(h, "pods", "btn.portrait", "confirm"); assert.equal(UI.screen, "pods"); assert.ok(said.length === 1, "the held plate");
+  on(h, "pods", "pic", "back"); assert.deepEqual([UI.screen, UI.viv.last], ["vivarium", m.id]);
 });

@@ -73,7 +73,7 @@ static void build_ring(void) {
   const char *c = cur(); int box[4]; if (!*c || anim_holding()) return; target_rect(c, box); if (box[2] <= 0) return; box[1] -= v_si(N, "focus.targets.key.lift", 2);
   v_region("focus", LAYER_CHROME); word_focusRing("focus", N, "focus.targets.key", box);   /* every namer target wears the key's shape (the other targets' names hold a dot and no path reaches them) */
 }
-void namer_words(void) { build_panel(); build_field(); build_say(); build_keys(); build_mods(); build_ring(); }
+void namer_words(void) { if (*v_pstr("overlay.regions.capsule.interior")) hatchcard_capsule(); build_panel(); build_field(); build_say(); build_keys(); build_mods(); build_ring(); }
 
 /* the targets the props list, in their order, with the boxes the words gave them */
 int namer_focus(focus_target_t *out, int cap) {

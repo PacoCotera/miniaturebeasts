@@ -17,7 +17,7 @@ import { setMoving } from "./moving.mjs";
 import { setRooms } from "./views/room-props.mjs";
 import { sceneTick } from "./motion-scene.mjs";
 import { setFrames, frameOf } from "./genome.mjs";
-import { watch as watchHabitat, watchHolds } from "./intents/habitat.mjs";
+import { watch as watchHabitat, watchHolds } from "./intents/watch.mjs";
 import { touch as careTouchOn } from "./intents/care.mjs";
 import { followTick, closeHolds as landCloseHolds } from "./intents/land.mjs";
 import { restTick } from "./intents/land-rest.mjs";

@@ -7,7 +7,7 @@ import { arrive, endArrival } from "./arrival.mjs";
 import * as home from "./home.mjs";
 import { openRest } from "./land-rest.mjs";
 import * as mapRoom from "./map.mjs";
-import { researchKey } from "./pods.mjs";
+import { researchKey, openPage } from "./pods.mjs";
 import { openSpecies, openFamily } from "./library.mjs";
 import { frameOf } from "../genome.mjs";
 import { map_pane_open, map_pane_keep } from "../map-pane.mjs";
@@ -53,7 +53,7 @@ function carry(h, key, plan) {
   ui.sit = null; ui.hab.namer = null; ui.pods.namer = null; ui.hab.placer = null; ui.hab.hatchcard = null;
   ui.panel = null; endArrival(h);
   if (plan.act === "page") openSpecies(h, plan.species);
-  else if (plan.act === "close") { ui.hab.id = plan.mibi; ui.hab.f = "resident"; h.goto("habitat"); }
+  else if (plan.act === "close") { ui.hab.id = plan.mibi; openPage(h, S.mibiById(h.st, plan.mibi), null); }
   else if (plan.act === "family") openFamily(h, plan.mibi);
   ui.carry = { key, to: ui.screen, from };
   return true;

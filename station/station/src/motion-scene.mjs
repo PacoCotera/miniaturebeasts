@@ -5,6 +5,7 @@
 // The world is thrown away at the end: this browser's own save is kept aside (sessionStorage) and put back by endScene.
 import { G, UI, SPECS, save, load, saveSettings, stationClock, saveKey } from "./game.mjs";
 import * as S from "./state.mjs";
+import { openPage } from "./intents/pods.mjs";
 import { frameOf, podGenome } from "./genome.mjs";
 
 const BACKUP = "mbrw-motion-proof-backup";
@@ -38,8 +39,8 @@ export function beats() {
     UI.meet = null; UI.hab.namer = null; UI.viv.f = "tile." + st.mibis[0].id; h.goto("vivarium"); });
   at(20000, 2, () => { UI.viv.f = "resident." + G.st.mibis[0].id; });   // the ring on Pip: it stops on its beat and, 240 ms on, acknowledges
   at(24000, 2, () => { UI.viv.f = "tile." + G.st.mibis[0].id; });
-  at(66000, 2, (h) => { UI.viv.f = "resident." + G.st.mibis[0].id; UI.hab.id = G.st.mibis[0].id; UI.hab.f = "resident"; h.goto("habitat"); });
-  at(67500, 2, (h) => h.intent({ screen: "habitat", target: "resident", verb: "confirm" }));   // Greet
+  at(66000, 2, (h) => { UI.viv.f = "resident." + G.st.mibis[0].id; UI.hab.id = G.st.mibis[0].id; openPage(h, G.st.mibis[0], null, "vivarium"); });
+  at(67500, 2, (h) => h.intent({ screen: "pods", target: "pic", verb: "confirm" }));   // Greet
   // 3. dusk to night, then a dawn wake: the Station time at a minute per 2 s of face time
   at(71000, 3, (h) => { UI.viv.f = "tile." + G.st.mibis[0].id; h.goto("vivarium"); stationClock.scene = { from: hm(19, 58), at: h.now(), rate: 30 }; });
   at(71000 + 124000, 3, (h) => { stationClock.scene = { from: hm(5, 58), at: h.now(), rate: 30 }; });

@@ -1,0 +1,65 @@
+// What her page shows for the older page's acts (ui-older-page-out-2): the two buttons' words, her care moment's props and the foot line by where the ring stands. Words and rules are the older page's (habitat.json, sitting.json, care.json).
+import * as C from "../care.mjs";
+import * as S from "../state.mjs";
+import { fill } from "./words.mjs";
+import { mibiReq, figureOf } from "./home-props.mjs";
+import { modulesOf } from "./habitat-props.mjs";
+import { slot as slotOf } from "./requests.mjs";
+import HABITAT from "../../../ui/specs/station/habitat.json" with { type: "json" };
+import SITTING from "../../../ui/specs/station/sitting.json" with { type: "json" };
+
+const HINT = (Sg) => "\u25c0\u25b6 " + Sg.pageHintChapters;
+// The care moment on her page: her care pose where her picture stands, the ring over her head, the care words where the chapters stand.
+export function careProps(m, mibi, kind, Cr, req) {
+  const words = C.wordsOf(mibi), step = C.stepOf(m.care.fill), kept = m.care.done ? C.pageSample(mibi) : null, size = Cr.figure.rect.slice(2), figure = figureOf(m.st, mibi, size, m.settings, "habitat", kind.pose);
+  return { on: true, title: words.title, stay: words.stay, letGo: words.letGo, up: kept ? kept.line : words.up, glyph: kept ? kept.glyph : "", ring: kept ? "" : C.SPEC.ring.fill[step], ringDx: C.ringDx(mibi, "close"),
+    picture: mibiReq(req, m.st, mibi, size, m.settings, m.light, "habitat", kind.pose), ...(figure ? { figure } : {}) };
+}
+// Greet's heart over the still (events.moment.heart): the picture's id.
+export const heartOf = (req) => slotOf(req, "the Greet heart (events.moment.heart.asset): the art desk's fx-greet-heart-16x16")(HABITAT.events.moment.heart.asset, [16, 16]);
+// ✓ on Portrait: the sitting held (and why), her crate's door, the first look, or the plain word.
+function portraitLine(m, mibi, Sg, named) {
+  const Sh = HABITAT.strings;
+  const mods = modulesOf(m, mibi, Sh, SITTING), held = mods.rows.portrait;
+  const line = held ? { ok: Sg.footPortray, dim: true, subject: held.subject } : mods.open ? { ok: Sh.seePortrait, subject: fill(Sh.portraitCameLine, named) } : mods.look ? { ok: SITTING.strings.lookPortrait, subject: Sh.portrayed } : { ok: Sg.footPortray, subject: HINT(Sg) };
+  return line;
+}
+// The foot of her chapter: ✓ Lens (free, or "uses a tuft" past the chapter's first), or the held row and why it is held (care.json).
+export const lensLine = (mibi, ch, sc, Sg) => ({
+  ok: sc.lens && !sc.held ? C.lensWord(mibi, ch, sc.trait, Sg.hintLens) : null,
+  back: S.cap(mibi.name), subject: sc.held ? C.SPEC.strings.lensHeld : "", need: "",
+});
+// The foot line while her care moment is on: the hold word (none once done) and the care context.
+export function careLine(m, mibi, back) { const words = C.wordsOf(mibi); return { ok: m.care.done ? "" : words.holdLine, subject: words.context, back, need: "" }; }
+// The foot line: ✓'s word and the middle by the ring (picture: Greet; Portrait; Rename), held while she is carried, as the older page held them.
+export function footLine(m, mibi, ring, { carried, Sg, back }) {
+  const Sh = HABITAT.strings, named = { name: S.cap(mibi.name) }, travel = Sh.travellerContext[m.docked ? "docked" : "away"], hold = carried ? { dim: true } : {}, base = { back, need: "" };
+  const greeted = m.greet ? fill(m.greet.asleep ? Sh.greetedAsleep : Sh.greeted, named) : HINT(Sg);
+  if (ring === "pic") return { ok: fill(Sg.footGreet, named), ...hold, subject: carried ? travel : greeted, ...base };
+  if (ring === "btn.rename") return { ok: Sg.footRename, ...hold, subject: carried ? travel : HINT(Sg), ...base };
+  return { ...portraitLine(m, mibi, Sg, named), ...base };
+}
+// The two buttons under the last chapter row (pods.json regions.page.wide.buttons): { id, x, y, w, h, ring }; none while her care moment is on.
+export function buttonsOf(Wd, cells, ring, bare) {
+  const Rw = Wd.rows, btn = Wd.buttons, end = cells.length ? cells[cells.length - 1].y + Rw.h : Rw.top, half = Math.floor((Rw.w - btn.gap) / 2);
+  return bare ? [] : ["portrait", "rename"].map((id, n) => ({ id, x: Rw.x + n * (half + btn.gap), y: end + btn.gap, w: n ? Rw.w - half - btn.gap : half, h: btn.h, ring: ring === "btn." + id }));
+}
+// Her page's chapter rows for the stage picture (pods.json regions.page.wide.rows); none while her care moment is on.
+export const rowsOf = (Rw, cells, bare) => ({ x: Rw.x, w: Rw.w, h: Rw.h, radius: Rw.radius, fill: Rw.fill, ring: Rw.ring, ringX: Rw.ringX, frame: Rw.frame, cells: bare ? [] : cells.map((c) => ({ chapter: c.id, y: c.y, petals: c.petals, hand: c.hand })) });
+// Her page's props: her name and where she is from, the stage picture, her chapters, the two buttons (dim while she is carried), and the heart (Greet) or the care moment on her picture.
+export function pageBody(model, spec, req, mibi, rail) {
+  const { carried, careK, cells, buttons, stage, onHand, origin, Wd } = rail, Sg = spec.strings.read;
+  const page = { name: S.cap(mibi.name), origin, tag: Sg.board, stage, wide: true, ...C.sampleProp(C.pageSample(mibi)), hand: onHand,
+    rail: { cells: careK ? [] : cells.map((cell) => ({ id: cell.id, name: cell.name, sub: cell.sub, hand: cell.hand })) },
+    buttons: careK ? [] : buttons.map((btn) => ({ id: btn.id, text: Sg[btn.id === "portrait" ? "buttonPortrait" : "buttonRename"], dim: carried })) };
+  if (careK) Object.assign(page, { sample: "", sampleGlyph: "", care: careProps(model, mibi, careK, Wd.care, req) });   // her care moment on her page (care.json)
+  else if (model.greet && !carried) page.heart = heartOf(req);
+  return page;
+}
+// Her page's foot line: ✓'s word at the left, what the pad does in the middle (with the pad's sign), ← and its place at the right
+export function pageLine(model, spec, mibi, rail) {
+  const Sg = spec.strings.read, back = model.frameSpec.strings.answer.rooms.habitat;
+  if (rail.careK) return careLine(model, mibi, back);
+  if (rail.ring !== "rail") return footLine(model, mibi, rail.ring, { carried: rail.carried, Sg, back });
+  return { ok: rail.ch ? Sg.pageHintLook : null, back, subject: C.footNote(C.pageSample(mibi), rail.ch, HINT(Sg)), need: "" };
+}
