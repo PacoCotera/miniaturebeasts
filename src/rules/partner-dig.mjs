@@ -53,7 +53,8 @@ function dig_tile_y(game, lip) {
   return game.facing === DIR_DOWN ? lip : bank_foot(lip);
 }
 
-// The press on "dig a way up / down": the lines of the digs she made are said, and the third opens the way.
+// The press on "dig a way up / down": the third dig opens the way. The one note it makes says the last line of the digs she made (a dig
+// each, and the opening as a fourth); the page shows the line of the dig that is on show (render/dig.mjs dig_help_line).
 export function partner_dig_press(game, lv, places) {
   game_press_start(game);
   const k = site_of(game, lv);
@@ -73,7 +74,7 @@ export function partner_dig_press(game, lv, places) {
   } else {
     game_partner_stay(game, PARTNER_HEEL);   // nothing dug: she is at his heel, he may press again
   }
-  for (let line = 0; line < made + opened; line++) game_note_say(game, MSG_DIG_LINE, way, line, SIGN_PRI_NOTICE);
+  game_note_say(game, MSG_DIG_LINE, way, made + opened - 1, SIGN_PRI_NOTICE);
   game_note_top(game, MSG_DIG_LINE);   // over a sign that came with the press
 }
 

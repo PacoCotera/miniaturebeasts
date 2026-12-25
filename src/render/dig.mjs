@@ -111,6 +111,13 @@ export function dig_help_stage(game, now) {
   return help[HELP_BEGAN] < 0 ? 0 : stage;
 }
 
+// The line of his Rupar's digs that goes with the dig on show (`last`: the last line her press made, 0 to 3): the first line with the first
+// dig, and so on; the last when no dig shows. So a line never waits for his next steps.
+export function dig_help_line(game, now, last) {
+  const stage = dig_help_stage(game, now);
+  return stage > 0 ? Math.min(stage - 1, last) : last;
+}
+
 const help_frames = new WeakMap();
 
 // His Rupar's eat frame of dig `stage` (1 to 3) with the earth of her digs so far over it, made once (the signed pieces are not changed).

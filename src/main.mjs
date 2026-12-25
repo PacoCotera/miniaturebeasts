@@ -168,7 +168,7 @@ function view_redraw() {
 function watch_ground() { if (screen_up() === SCREEN_WATCH && watch_face() === 0) place_redraw(); }
 
 function view_paint() {
-  status_make(status, play.game, play.held, platform_wall());
+  status_make(status, play.game, play.held, platform_wall(), platform_now());
   conditions_fill(status.wx, play.game, play.rec.seed, status.part);
   screen_chip(status.docked = dock_frozen(play.game)); screen_docked(0);   // chip "Docked"; the card goes, the end puts it back
   corner_paint(play.game, loaded);

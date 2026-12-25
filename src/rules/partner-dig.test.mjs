@@ -71,7 +71,7 @@ test('at the lowest vigour her reach is two tiles', () => {
   assert.equal(partner_dig_check(s.g, s.lv), CHECK_NONE);
 });
 
-test('the press digs three times, opens the way with four lines and the event, and she waits at the foot until his next step', () => {
+test('the press digs three times, opens the way with its last line and the event, and she waits at the foot until his next step', () => {
   const s = scene(SP_RUPAR, LEFT, FOOT);
   game_set_facing(s.g, DIR_UP);
   const spent = s.g.spent;
@@ -81,10 +81,8 @@ test('the press digs three times, opens the way with four lines and the event, a
   const place = game_here(s.g);
   assert.deepEqual([place.pt_x, place.pt_y, partner_away(s.g), partner_heel(s.g)], [LEFT + 1, FOOT, 1, 0]);
   const lines = [];
-  for (let k = 0; k < s.g.note_n; k++) {
-    if (s.g.note_kind[k] === MSG_DIG_LINE) lines.push(MSG_COMPOSE[MSG_DIG_LINE]({ msg_a: s.g.note_a[k], msg_b: s.g.note_b[k] }));
-  }
-  assert.deepEqual(lines, ['the spade paws go', 'the earth slides down behind', 'the soil climbs the wall', 'there is a way up now']);
+  for (let k = 0; k < s.g.note_n; k++) if (s.g.note_kind[k] === MSG_DIG_LINE) lines.push(MSG_COMPOSE[MSG_DIG_LINE]({ msg_a: s.g.note_a[k], msg_b: s.g.note_b[k] }));
+  assert.deepEqual(lines, ['there is a way up now'], 'one note: the last of the four, the page paces the others with the digs');
   assert.equal(s.g.ev_kind[s.g.ev_count - 1], EV_DIG_HELP);
   assert.equal(partner_dig_check(s.g, s.lv), CHECK_NONE, 'a way dug is not offered again');
   partner_dig_back(s.g);
