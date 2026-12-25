@@ -75,9 +75,13 @@ export const WORD_CARD_LANDMARK = ' · a landmark';              // after the la
 export const WORD_CARD_LANDMARK_NO_NAME = '? · a landmark, not named';
 export const WORD_CARD_LANDMARK_TOLD = '? · a landmark';
 export const WORD_CARD_REST = 'rest here at night';             // the card's promise, a line of its own under a found landmark's line
+export const WORD_CARD_WAITS = ' · ';   // after WORD_CARD_REST: \"rest here at night · 3 Data when there is room\"
 export const WORD_CARD_REST_TOLD = 'rest here once found';      // the same under a landmark not found
 // The line a landmark's first finding pays with (state of rules/signs-marks.mjs): "<Name> · found · +3 Data", or the count of them.
 export const WORD_LM_NO_NAME = 'A landmark';
+export const WORD_LM_WAITS = ' · found · ';                  // "<Name> · found · 3 Data when there is room"
+export const WORD_LM_WAITS_END = ' Data when there is room';
+export const WORD_LM_MORE_WAITS = ' landmarks found · ';        // "3 landmarks found · 9 Data when there is room"
 export const WORD_LM_PAID = ' · found · +';
 export const WORD_LM_MORE = [' landmarks found · +', ' Data'];
 export const WORD_CARD_TRAIL = 'Trail · the way you walked';

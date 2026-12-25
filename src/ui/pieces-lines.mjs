@@ -5,7 +5,7 @@ import { WORD_MATS } from '../data/hold-words.mjs';
 import {
   WORD_TOOK_CHARGE, WORD_TOOK_ESSENCE, WORD_READ_MARK, WORD_PRESS_NO_ROOM, WORD_STONE_KEEPS, WORD_MARK_CTX, WORD_MARK_CTX_SHORT,
 } from '../data/pieces-words.mjs';
-import { WORD_LM_NO_NAME, WORD_LM_PAID, WORD_LM_MORE } from '../data/map-words.mjs';
+import { WORD_LM_NO_NAME, WORD_LM_PAID, WORD_LM_MORE, WORD_LM_WAITS, WORD_LM_WAITS_END, WORD_LM_MORE_WAITS } from '../data/map-words.mjs';
 import { LANDMARK_DATA } from '../data/marks.mjs';
 
 export function pieces_took_charge(st) {
@@ -24,6 +24,13 @@ export function pieces_read_mark(st) {
 export function pieces_landmark_paid(st) {
   if (st.msg_a > 1) return st.msg_a + WORD_LM_MORE[0] + st.msg_a * LANDMARK_DATA + WORD_LM_MORE[1];
   return (st.lm_name === '' ? WORD_LM_NO_NAME : st.lm_name) + WORD_LM_PAID + LANDMARK_DATA + WORD_READ_MARK[1];
+}
+
+// A found landmark that finds no room: "<Name> · found · 3 Data when there is room" (none: "A landmark"), or for several
+// "3 landmarks found · 9 Data when there is room".
+export function pieces_landmark_waits(st) {
+  if (st.msg_a > 1) return st.msg_a + WORD_LM_MORE_WAITS + st.msg_a * LANDMARK_DATA + WORD_LM_WAITS_END;
+  return (st.lm_name === '' ? WORD_LM_NO_NAME : st.lm_name) + WORD_LM_WAITS + LANDMARK_DATA + WORD_LM_WAITS_END;
 }
 
 export function pieces_press_no_room(st) {
