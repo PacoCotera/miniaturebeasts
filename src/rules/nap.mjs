@@ -42,6 +42,12 @@ function pod_is(idk, ida) {
   return idk === IDK_MEAL ? ida : NO_LOIKA;
 }
 
+// The mibi a pod of the case is: a meal pod of the land in play (a pod of another land names a mibi of that land, as rules/pods.mjs).
+function case_pod_is(game, i) {
+  const hold = game.hold;
+  return hold.pod_atlas[i] === game.trip.atlas ? pod_is(hold.pod_idk[i], hold.pod_ida[i]) : NO_LOIKA;
+}
+
 // The place (a cell) of the standing creature of this id, or -1; and her place in that place's creatures.
 function stands_cell(game, id) {
   for (let cell = 0; cell < PLACE_RECS; cell++) if (stands_at(game.place[cell], id) >= 0) return cell;
@@ -59,8 +65,7 @@ function stands_at(place, id) {
 export function nap_one_mibi(game) {
   const hold = game.hold;
   for (let i = 0; i < hold.pod_n; i++) {
-    if (hold.pod_atlas[i] !== game.trip.atlas) continue;   // a pod of another land names a mibi of that land (as rules/pods.mjs)
-    const id = pod_is(hold.pod_idk[i], hold.pod_ida[i]);
+    const id = case_pod_is(game, i);
     const cell = id === NO_LOIKA ? -1 : stands_cell(game, id);
     if (cell < 0) continue;
     const place = game.place[cell];
