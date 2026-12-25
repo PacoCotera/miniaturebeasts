@@ -22,7 +22,6 @@ import { haunt_card_images_build } from './ui/haunt-card.mjs';
 import { platform_image } from './platform/browser.mjs';
 import { pic_of } from './render/blit.mjs';
 import { marktiles_make, MARKTILE_SIZE } from './ui/probe-marks.mjs';
-import { dock_frozen } from './rules/dock.mjs';
 
 const FACE_STAYS = 0;       // the press was the face's own: it stays open
 export const FACE_TO_MENU = 1;     // the Probe was closed: the menu it was opened from is up again
@@ -147,10 +146,10 @@ export function faces_press(game, realm, action) {
   return FACE_STAYS;
 }
 
-// The open face as the game stands, 1; with none open both lie below the screen, 0. part: the part of day now. A face lies over the
-// menu it was opened from, whose cover and words lie above the faces' layer: they are taken off.
-export function faces_show(game, realm, part) {
-  if (dock_frozen(game) === 1) { probe_hide(); herpage_hide(); return 0; }   // docked: no face
+// The open face as the game stands, 1; with none open both lie below the screen, 0. part: the part of day now; docked: 1 draws none.
+// A face lies over the menu it was opened from, whose cover and words lie above the faces' layer: they are taken off.
+export function faces_show(game, realm, part, docked) {
+  if (docked === 1) { probe_hide(); herpage_hide(); return 0; }   // docked: no face
   if (faces_is_open() === 1) menu_hide();
   if (probe_is_open() === 1) {
     herpage_hide();

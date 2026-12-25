@@ -168,14 +168,14 @@ function watch_ground() { if (screen_up() === SCREEN_WATCH && watch_face() === 0
 function view_paint() {
   status_make(status, play.game, play.held, platform_wall());
   conditions_fill(status.wx, play.game, play.rec.seed, status.part);
-  screen_chip(dock_frozen(play.game));   // the chip "Docked" in the top bar while the field is frozen
+  status.docked = dock_frozen(play.game); screen_chip(status.docked);   // the chip "Docked" in the top bar while the field is frozen
   corner_paint(play.game, loaded);
   status.send = end_can_send(play.game);
   const up = screen_up();
   const menu = up === SCREEN_MENU;   // no teaching line under a menu, an open print card, or the map opened from the reach view
   if ((menu || up === SCREEN_MAP || up === SCREEN_HAUNT) && status_is_teach(status) === 1) status.msg_kind = MSG_NONE;
   // the Probe or her page lies over the whole screen (main-faces.mjs)
-  if (faces_show(play.game, loaded.realm, status.part) === 1) { screen_hide_band(); screen_view_changed(); return; }
+  if (faces_show(play.game, loaded.realm, status.part, status.docked) === 1) { screen_hide_band(); screen_view_changed(); return; }
   watch_ground();
   // the Log, Riding, the sealed report or the Case lies over the whole screen (main-sheets.mjs)
   if (sheets_show(view.pixels, play.game, scene, loaded, status) === 1) { screen_hide_band(); screen_view_changed(); return; }

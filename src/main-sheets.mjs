@@ -11,13 +11,12 @@ import { riding_show, riding_is_open, riding_build } from './ui/riding.mjs';
 import { watch_show, watch_hide, watch_build, watch_id } from './ui/watch.mjs';
 import { watch_slot, watch_read, WATCH_NONE } from './rules/watch.mjs';
 import { screen_up, SCREEN_WATCH } from './main-screen.mjs';
-import { dock_frozen } from './rules/dock.mjs';
 import { menu_is_open, menu_show, menu_hide, menu_ok } from './ui/menu.mjs';
 import { end_case_show, end_case_hide, sealed_show, sealed_menu_show, sealed_hide } from './ui/end.mjs';
 
 // view: the view's palette numbers; scene: the pictures; loaded: the realm and the art files; status: the status record.
 export function sheets_show(view, game, scene, loaded, status) {
-  if (dock_frozen(game) === 1) { watch_hide(); sealed_hide(); cargo_hide(); end_case_hide(); return 0; }   // docked: no sheet
+  if (status.docked === 1) { watch_hide(); sealed_hide(); cargo_hide(); end_case_hide(); return 0; }   // docked: no sheet
   const watching = screen_up() === SCREEN_WATCH;
   if (!watching) watch_hide();
   if (log_is_open() === 1 || riding_is_open() === 1 || watching) {
