@@ -84,8 +84,11 @@ test("crops of the seven kinds after the Loika: masters placed and signed, windo
     for (const window of [marks.window, marks.square, marks.kind.window]) assert.ok(inside(window), kind + " card window");
     assert.ok(crops.ends["body-value"] && Object.keys(marks.masters).length >= 4, kind + " has Shade and most looks");
   }
-  assert.equal(CROPS.S02.ends["body-hue"], undefined);   // no redder or yellower coat is signed for the Untuva
-  assert.equal(CROPS.S20.round["body-hue"][0], null);   // nor a redder one for the Tuliko
+  // the Tint ends are the kind's own two words, low end left
+  // (a live fault: the Untuva showed empty circles, the Tuliko's yellower coat under 'greener')
+  const tint = (kind, low, high) => [low, "", high].map((w) => `mibi-adult-${kind}-${w ? w + "-between-" : ""}304x312`);
+  assert.deepEqual(CROPS.S02.round["body-hue"], tint("S02", "bluer", "pinker"));
+  assert.deepEqual(CROPS.S20.round["body-hue"], tint("S20", "yellower", "greener"));
   const looks = (kind) => CROPS[kind].cards.markings.masters;
   assert.equal(looks("S17").plain, "mibi-adult-S17-304x312", "the Wickle's plain card is the painted stand, which shows no marking");
   for (const kind of ["S03", "S08", "S12"]) assert.equal(looks(kind).spotted, `mibi-adult-${kind}-304x312`, kind + "'s spotted card is the painted stand");
@@ -100,7 +103,7 @@ test("crops of signed art (build 2): Tint, Shade and Markings of the Loika have 
   const mk = cropSpecOf("S01", setModel(loika, T("markings"), genome(1))); assert.deepEqual(Object.keys(mk.cards).sort(), T("markings").looks.slice().sort());
   for (const m of Object.values(mk.cards)) { assert.ok(masters[m], m + " is placed"); assert.match(prov[m]?.signed ?? "", /art (lead|director)/, m + " is signed"); }
   assert.equal(cropSpecOf("S01", setModel(loika, T("signature-count"), genome(1))), null);   // no art for it: its slots stay named and empty
-  assert.equal(cropSpecOf("S02", scaleModel(loika, T("body-hue"), genome(1))), null);
+  assert.equal(cropSpecOf("S02", scaleModel(loika, T("body-hue"), genome(1)))?.ends.length, 3, "the Untuva has her own Tint ends now");
   assert.deepEqual(slotsOf(setModel(loika, T("signature-count"), genome(1)), "large").length, 5);
   assert.deepEqual(slotsOf(scaleModel(loika, T("body-hue"), genome(1)), "pictured"), []);   // a pictured trait has no empty slot
   assert.equal(picSizeOf(scaleModel(loika, T("head"), genome(1)), "large"), null);

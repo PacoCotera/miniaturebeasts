@@ -51,14 +51,17 @@ void word_mibiPage(void) {
     int hn = v_plen(R ".hand.items");
     if (hn > 8) hn = 8;
     if (hn > 0) {
-      int pad = v_si(S, W_ ".hand.pad", 0), gap = v_si(S, W_ ".hand.iconGap", 0), numW = v_si(S, W_ ".hand.numW", 0);
-      int between = v_si(S, W_ ".hand.between", 0), total = 2 * pad + between * (hn - 1), size[8], boxTop = v_si(S, W_ ".hand.y", 0);
+      int pad = v_si(S, W_ ".hand.pad", 0), gap = v_si(S, W_ ".hand.iconGap", 0);
+      int between = v_si(S, W_ ".hand.between", 0), total = 2 * pad + between * (hn - 1), size[8], width[8];
+      int boxTop = v_si(S, W_ ".hand.y", 0);
       char role[32], dim[32];
       snprintf(role, sizeof role, "%s", v_sstr(S, W_ ".hand.role"));
       snprintf(dim, sizeof dim, "%s", v_sstr(S, W_ ".hand.dimRole"));
       for (int i = 0; i < hn; i++) {
         size[i] = v_pbool(v_fmt(R ".hand.items.%d.glyph", i), 0) ? v_si(S, W_ ".hand.glyph", 0) : v_si(S, W_ ".hand.icon", 0);
-        total += size[i] + gap + numW;
+        snprintf(t, sizeof t, "%s", v_pstr(v_fmt(R ".hand.items.%d.text", i)));
+        width[i] = v_role_width(t, v_pbool(v_fmt(R ".hand.items.%d.dim", i), 0) ? dim : role);
+        total += size[i] + gap + width[i];
       }
       int left = v_si(S, W_ ".hand.right", 0) - total + pad;
       v_region("page.hand", LAYER_TYPE);
@@ -68,7 +71,7 @@ void word_mibiPage(void) {
         snprintf(id, sizeof id, "page.hand.%d", i);
         const char *use = v_pbool(v_fmt(R ".hand.items.%d.dim", i), 0) ? dim : role;
         say(id, t, left + size[i] + gap, boxTop + v_si(S, W_ ".hand.baseline", 0), use, V_ALIGN_LEFT);
-        left += size[i] + gap + numW + between;
+        left += size[i] + gap + width[i] + between;
       }
     }
     /* the rows fill from `top`; a kind with more chapters than fit starts higher, never below the foot (views/page-props.mjs, the same rule for the picture) */

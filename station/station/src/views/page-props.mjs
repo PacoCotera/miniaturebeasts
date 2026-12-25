@@ -20,8 +20,8 @@ import { measureRole, wrapLines, clipTo } from "../../../ui/specs/measure.mjs";
 import { youngBlocks } from "../copies-young.mjs";
 import { gridRows, gridLines } from "../copies-grid.mjs";
 import { chanceWords } from "../chance-words.mjs";
-import { skipWord } from "../look-words.mjs";
 import { handOf } from "./page-head.mjs";
+import { railSub, foundWords } from "./rail-words.mjs";
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
@@ -423,12 +423,6 @@ function markSpots(sid, chs, ch, mibi, body) {
     chapter: s.chapter, at: [mapX(s.at[0]), mapY(s.at[1])], line: [mapX(s.line[0]), mapY(s.line[1]), mapX(s.line[2]), mapY(s.line[3])],
     ring: ch && s.chapter === ch.id ? petalsOf(mibi, ch) : "" }));
 }
-// What was found in a seen chapter: her own looks of it as her chapter names them, one word a set trait (a scale has no word)
-const foundWords = (model, mibi, fr, chapter) => chapter.traits.flatMap((trait) => {
-  const shown = pageModel(model.st, fr, trait, pagePod(model.st, mibi.id), [], false);
-  const look = shown.shape === "scale" ? null : shown.looks.find((one) => one.shows)?.look;
-  return look == null || skipWord(String(look)) ? [] : [setLook(String(look), trait)];
-}).join(", ");
 // A row a chapter: its petals, the line at the right, where it stands (rows fill from `top`, higher for a kind with more chapters than fit:
 // the face places the words by the same rule). Still to see: "to see" (a look costs nothing); seen: what was found, cut to the room, or "seen".
 function railCells(model, mibi, chs, Sg, Wd) {
@@ -437,10 +431,11 @@ function railCells(model, mibi, chs, Sg, Wd) {
   const nameOf = measureRole(model.metrics, model.frameSpec, Rw.nameRole), subOf = measureRole(model.metrics, model.frameSpec, Rw.subRole);
   return chs.map((c, i) => {
     const p = petalsOf(mibi, c), left = p.split(",").filter((x) => x === "0").length;
-    const found = isDoings(c) || left ? "" : foundWords(model, mibi, fr, c);
+    const shownOf = (trait) => pageModel(model.st, fr, trait, pagePod(model.st, mibi.id), [], false);
+    const found = isDoings(c) || left ? "" : foundWords(c, shownOf, setLook);
     const tail = care && care.chapter === c.id ? ` \u00b7 ${care.noun}` : "";
-    const base = isDoings(c) ? (left ? Sg.railWatch : Sg.railDone) : left ? Sg.railToSee : found || Sg.railSeen;
-    const sub = clipTo(subOf, base + tail, Rw.subRight - (Rw.nameX + nameOf(c.name) + Rw.nameGap));
+    const room = Rw.subRight - (Rw.nameX + nameOf(c.name) + Rw.nameGap);
+    const sub = railSub(subOf, Sg, { doings: isDoings(c), left, found, tail, room, gap: Rw.subGap });
     return { id: c.id, name: c.name, sub, petals: p, y: top + i * (Rw.h + Rw.gap) };
   });
 }
@@ -455,7 +450,7 @@ function railStage(model, spec, req, mibi, lane) {
   const rows = { x: Rw.x, w: Rw.w, h: Rw.h, radius: Rw.radius, fill: Rw.fill, ring: Rw.ring, ringX: Rw.ringX, frame: Rw.frame, cells: cells.map((c) => ({ chapter: c.id, y: c.y, petals: c.petals, hand: c.hand })) };
   const stage = req({ kind: "pagestage", id: `pagestage:${sid}:${key}`, species: sid, ...cp, size: Wd.rect.slice(2), left: Wd.left, panel: Wd.panel, body: Wd.body, spots, hand: ch ? ch.id : "",
     tag: Wd.tag.rect, radius: Wd.tag.radius, tagKey: Wd.tag.key, onHand: onHand.picture, rows });
-  return { cells, stage, Wd, Rw, hand, ch, onHand: onHand.words };
+  return { cells, stage, Wd, Rw, hand, ch, onHand: onHand.words, chipLeft: onHand.picture.rect[0] };
 }
 
 // The foot of her chapter: ✓ Lens (free, or "uses a tuft" past the chapter's first), or the held row and why it is held (care.json).
@@ -481,10 +476,13 @@ export function pageView(view, m, spec, req) {
       view.page = sc.page; view.areas = sc.areas; view.line = lensLine(mibi, ch0, sc, Sg);
       view.targets = chs0.map((c, i) => ({ id: "rail." + i, group: "rail", index: i }));
       view.cur = "rail." + hand; view.resolve = {}; return view; } }
-  const { cells, stage, Wd, Rw, hand, ch, onHand } = railStage(m, spec, req, mibi, ui.lane);
+  const { cells, stage, Wd, Rw, hand, ch, onHand, chipLeft } = railStage(m, spec, req, mibi, ui.lane);
   const name = S.cap(mibi.name);
   const sample = C.pageSample(mibi);
-  view.page = { name, origin: originOf(mibi, Sg), tag: Sg.board, stage, wide: true,
+  // the line under her name shares the head with the chip: the longest place name that fits beside it, the usual cut before the chip
+  const originRoom = chipLeft - Wd.hand.between - Wd.origin.x, originW = measureRole(m.metrics, m.frameSpec, Wd.origin.role);
+  const shownOrigin = clipTo(originW, originOf(mibi, Sg), originRoom);
+  view.page = { name, origin: shownOrigin, tag: Sg.board, stage, wide: true,
     ...C.sampleProp(sample), hand: onHand, rail: { cells: cells.map((c) => ({ id: c.id, name: c.name, sub: c.sub, hand: c.hand })) } };
   // ← from her page goes to the room she was opened from, or to the nursery
   const leavesTo = m.ui.pageBack ? m.frameSpec.strings.answer.rooms.habitat : spec.strings.nursery.crumb;
