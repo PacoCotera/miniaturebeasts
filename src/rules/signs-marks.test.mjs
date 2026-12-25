@@ -88,7 +88,7 @@ test('the dots of his way have no line at all: walking the first steps says noth
   game_set_cell(g, 20, -1);
   game_trod_put(g, 20, 3, 3);
   assert.equal(said_after(g), 0);
-  assert.equal(MSG_COUNT, 127);
+  assert.equal(MSG_COUNT, 129);
 });
 
 // A landmark found pays 3 Data once, the Probe counts them, and a found one is a camp for the night.

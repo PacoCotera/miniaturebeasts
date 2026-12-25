@@ -127,7 +127,9 @@ export const CHECK_COME = 41;         // her partner stays on the tile in front:
 export const CHECK_HOLE_TURF = 42;   // "a fresh hole in the turf"
 export const CHECK_HOLE_ROCK = 43;   // "a fresh hole", on rock field
 export const CHECK_GO_ACROSS = 44;    // mud or scree in front that a Tuliko at his heel or his own path lets him onto: "Go across"
-export const CHECK_COUNT = 45;
+// a pod in front that no free cradle can take: "Case full"; nothing is spent, the press says why (MSG_CASE_FULL)
+export const CHECK_CASE_FULL = 45;
+export const CHECK_COUNT = 46;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
 export const GOAL_NONE = 0;
@@ -280,5 +282,8 @@ export const MSG_SIGN_LANDMARK_Q = 122;  // a sign: a landmark the Station told 
 export const MSG_SIGN_BED = 123;         // a sign: the bed of a Loika he fed today
 export const MSG_SIGN_KEEPS = 124;       // a sign: the dotted ring of a haunt she keeps by day
 export const MSG_SIGN_SEEN = 125;        // a sign: where a Loika was last seen
-export const MSG_LANDMARK_PAID = 126;   // a = how many landmarks paid, b = the cell of the one: "<Name> · found · +3 Data"
-export const MSG_COUNT = 127;
+// a = her id (NO_LOIKA for a plain pod), b = the pods in the case: "Your Case is full (2 of 2) · Pillar sleeps on in her pod"
+export const MSG_CASE_FULL = 126;
+export const MSG_PUT_DOWN = 127;   // a = her id (NO_LOIKA for a plain pod): a pod of the case put down, "The pod · put down"
+export const MSG_LANDMARK_PAID = 128;   // a = how many landmarks paid, b = the cell of the one: "<Name> · found · +3 Data"
+export const MSG_COUNT = 129;

@@ -4,7 +4,11 @@ import {
   WORD_FED, WORD_FED_BED, WORD_BED_AT, WORD_BED_SIDE, WORD_DUSK_FED_ONE, WORD_DUSK_FED_MANY, WORD_DUSK_SETTLED, WORD_NIGHT_FED,
   WORD_NIGHT_FED_MANY, WORD_DUSK_KINDS, WORD_DUSK_KIND_ONE, WORD_NIGHT_KINDS,
   WORD_NIGHT_WOKEN, WORD_WOKE_SET, WORD_TOOK_HER, WORD_POD_SHUT, WORD_TAKE_ASK, WORD_TAKE_LEAVE,
+  WORD_CASE_FULL, WORD_CASE_FULL_HER, WORD_CASE_FULL_PLAIN,
 } from '../data/night-words.mjs';
+import { WORD_PUT_DONE, WORD_PUT_DONE_PLAIN } from '../data/hold-words.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
+import { HOLD_PODS } from '../data/hold.mjs';
 import { WORD_TEACH_FRUIT_LONG, WORD_TEACH_FRUIT_SHORT, TEACH_LONG_MAX } from '../data/diet-words.mjs';
 import { MID } from './text.mjs';
 import { loika_name } from '../data/loika-names.mjs';
@@ -71,4 +75,15 @@ export function night_take_ask(st) {
 
 export function night_took_her(st) {
   return loika_name(st.names, st.msg_a) + WORD_TOOK_HER[0];
+}
+
+// A pod in front and no free cradle (so every cradle is taken): hers names her (msg_a), a plain one (NO_LOIKA) stays where it is.
+export function night_case_full(st) {
+  const full = WORD_CASE_FULL[0] + HOLD_PODS + WORD_CASE_FULL[1] + HOLD_PODS + WORD_CASE_FULL[2];
+  return full + MID + (st.msg_a === NO_LOIKA ? WORD_CASE_FULL_PLAIN : loika_name(st.names, st.msg_a) + WORD_CASE_FULL_HER);
+}
+
+// A pod of the Case put down in front.
+export function night_put_down(st) {
+  return st.msg_a === NO_LOIKA ? WORD_PUT_DONE_PLAIN : loika_name(st.names, st.msg_a) + WORD_PUT_DONE[0];
 }
