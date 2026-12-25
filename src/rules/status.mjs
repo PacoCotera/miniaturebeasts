@@ -1,6 +1,7 @@
 // What the screens say, as plain numbers: the rule queries gathered into one record that main hands to the ui after each press. The ui
 // never calls a rule; it reads this. Writes nothing in the game; the record is the caller's own (made once, filled again each time).
 import { LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
+import { hold_pod_room } from './hold.mjs';
 import { WAY_CLOSE } from '../data/walk.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { dock_known_has } from '../state/dock.mjs';
@@ -32,7 +33,7 @@ import { bed_kept, bed_near, bed_side } from './bed.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
 import { idle_way_of } from './idle-way.mjs';
-import { follow_best, follow_pod_of, follow_told_tile, follow_tell_away, follow_heard_tile } from './follow.mjs';
+import { fed_keeps, follow_best, follow_pod_of, follow_told_tile, follow_tell_away, follow_heard_tile } from './follow.mjs';
 import { map_way_next } from '../state/map-way.mjs';
 import { feed_sees } from './feed.mjs';
 import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -143,12 +144,15 @@ export function goal_fill(out, game, lv = null) {
     if (game.target_who >= 0) out.goal_seen = known_sighting_today(game, game.target_who);
     return;
   }
-  out.goal = game.hold.pod_n > 0 ? GOAL_HOME : GOAL_FIND;
+  const id = follow_best(game, lv);
+  // with a pod in the Case "Bring it home" holds, unless a Loika fed today has her pod still to take and a cradle is free for it: hers
+  // is the line then
+  const fed_first = id >= 0 && hold_pod_room(game) === 1 && fed_keeps(game, id);
+  out.goal = game.hold.pod_n > 0 && !fed_first ? GOAL_HOME : GOAL_FIND;
   if (out.goal === GOAL_HOME) {
     out.goal_way = home_way(game);
     return;
   }
-  const id = follow_best(game, lv);
   if (id < 0) return;
   out.goal_id = id;
   // a Loika fed today stays the line's until her pod is taken, where it can say where she sleeps (her pod lies, or he is in her bed's
