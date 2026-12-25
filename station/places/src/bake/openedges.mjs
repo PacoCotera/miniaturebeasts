@@ -9,7 +9,7 @@
 import { EMPTY, FILL_CODE, NE, NW, SE, SW, hash32, splitCode } from '../dualgrid.mjs';
 import { walled, PART, landOf, partAt } from './relief.mjs';
 
-export const ALT_CODE = 1024;   // a tile code from ALT_CODE up to FILL_CODE is ALT_CODE + 16 * (index of a row of the baked tile set) + the tile in it
+export const ALT_CODE = 2048;   // a tile code from ALT_CODE up to FILL_CODE is ALT_CODE + 16 * (index of a row of the baked tile set) + the tile in it
 
 // the cells of a level the cliff terrain holds, the cells under a WayUp area, and the cells that block: relief.mjs's ring, face and flank cells (the lip, the cell under every south lip cell, the leaning sides and the end
 // pieces' rock rows); the top, the foot rows and the way up walk

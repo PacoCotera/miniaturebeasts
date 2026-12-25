@@ -15,7 +15,7 @@ export const NW = 8, NE = 4, SW = 2, SE = 1;
 export const FILL_CODE = 0x2000;
 export const KIND_STRIDE = 64;
 // a tile code from ALT_CODE up to FILL_CODE is ALT_CODE + 16 * (index of a row of the baked tile set) + the tile in it
-export const ALT_CODE = 1024;
+export const ALT_CODE = 2048;
 export const VALUES = 256;   // terrain values are bytes
 export const ERR_NONE = 0, ERR_TERRAIN_VALUE = 1, ERR_NO_EDGE = 2, ERR_NO_LAYER = 3, ERR_TONE_GROUND = 4;
 // the kinds the dual grid picks by name (the words stay in the rules' source)
