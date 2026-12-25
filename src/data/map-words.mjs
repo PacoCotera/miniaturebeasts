@@ -64,8 +64,9 @@ export const WORD_SIGN_KEEPS = 'The dotted ring · she keeps here by day.';
 export const WORD_SIGN_SEEN = 'Last seen · she stood here when you last saw her. Faded: an earlier day.';
 export const WORD_CARD_LANDMARK = ' · a landmark';              // after the landmark's name
 export const WORD_CARD_LANDMARK_NO_NAME = '? · a landmark, not named';
-export const WORD_CARD_LANDMARK_TOLD = '? · a landmark · rest here once found';
-export const WORD_CARD_REST = ' · rest here at night';          // the card's promise after a found landmark's line
+export const WORD_CARD_LANDMARK_TOLD = '? · a landmark';
+export const WORD_CARD_REST = 'rest here at night';             // the card's promise, a line of its own under a found landmark's line
+export const WORD_CARD_REST_TOLD = 'rest here once found';      // the same under a landmark not found
 // The line a landmark's first finding pays with (state of rules/signs-marks.mjs): "<Name> · found · +3 Data", or the count of them.
 export const WORD_LM_NO_NAME = 'A landmark';
 export const WORD_LM_PAID = ' · found · +';
