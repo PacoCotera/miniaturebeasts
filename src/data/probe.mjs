@@ -2,7 +2,8 @@
 // and the numbers they are built from. Plain numbers only.
 import {
   PIECE_COUNT, TILE_COUNT, TILE_DOTS, TILE_SKULL, TILE_BEAT, TILE_BOLT, TILE_PIN, TILE_FLAG, TILE_LANDMARK, TILE_LANDMARKQ, TILE_POD,
-  TILE_SEEN, TILE_KEEPS, TILE_BED, TILE_TRACKS, TILE_WAY, TILE_TARGET, TILE_REACH, TILE_CURSOR, TILE_STORM, TILE_FOGBANK,
+  TILE_SEEN, TILE_KEEPS, TILE_BED, TILE_TRACKS, TILE_WAY, TILE_TARGET, TILE_REACH, TILE_CURSOR, TILE_STORM, TILE_FOGBANK, TILE_HOLLOW,
+  TILE_BEACON, TILE_GATE,
 } from './probe-tiles.mjs';
 
 // The Probe's pack (baked/pack/probe.pack): two entries a piece in the order of PIECE_NAME (the picture at 2 * i, its colours after it),
@@ -83,10 +84,13 @@ export const GUIDE_Y = 438;
 // The map's marks: the tiles that explain a mark of the map, the reach view or look around. They are a legend, so they stand first in the
 // list from the start of every game, in every save, whether or not their first-time line was said. The other tiles are the signs met.
 export const MARK_TILES = [
-  TILE_DOTS, TILE_SKULL, TILE_BEAT, TILE_BOLT, TILE_PIN, TILE_FLAG, TILE_LANDMARK, TILE_LANDMARKQ, TILE_POD, TILE_SEEN, TILE_KEEPS,
-  TILE_BED, TILE_TRACKS, TILE_WAY, TILE_TARGET, TILE_REACH, TILE_CURSOR, TILE_STORM, TILE_FOGBANK,
+  TILE_DOTS, TILE_SKULL, TILE_BEAT, TILE_BOLT, TILE_HOLLOW, TILE_PIN, TILE_FLAG, TILE_LANDMARK, TILE_LANDMARKQ, TILE_POD, TILE_SEEN,
+  TILE_KEEPS, TILE_BED, TILE_TRACKS, TILE_WAY, TILE_TARGET, TILE_REACH, TILE_CURSOR, TILE_STORM, TILE_FOGBANK,
 ];
 export const MARK_N = MARK_TILES.length;
+// Tiles of the reference that explain a thing this game has not: no beacon exists and no gate is met in the land (docs/map.md row 16). They
+// keep their place in the table (a code of a save names a tile by its number) and are never listed, whatever a converted save spent.
+export const TILE_HIDDEN = [TILE_BEACON, TILE_GATE];
 export const TILE_SHOWN = TILE_COUNT - MARK_N;   // the most signs met: every tile of data/probe-tiles.mjs that is not a mark
 
 // What the Probe's own price for the next tier costs, the reference's PRICE (tuning.mjs).

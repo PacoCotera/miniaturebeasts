@@ -31,6 +31,7 @@ export const WORD_SIGN_POD = 'pod found';                // the signs the reach 
 export const WORD_SIGN_TRACKS = 'tracks';
 export const WORD_SIGN_BEAT = 'slow beat';
 export const WORD_SIGN_BOLT = 'bolt';
+export const WORD_SIGN_WARM = 'warm stone';
 export const WORD_TEACH_END = '← End · your finds go in a crate';   // the reference's FIRST_TEXT.teach.endHere
 export const WORD_TEACH_GO ='Press ✓ to go into this place';   // the reference's FIRST_TEXT.teach.go
 
@@ -52,13 +53,18 @@ export const WORD_CARD_WHO_TODAY = ' · seen T';                 // after a Loik
 export const WORD_CARD_SKULL = 'your lost pods lie here';
 export const WORD_CARD_BEAT = 'a pod not found yet';
 export const WORD_CARD_BOLT = 'a charged stone';
+export const WORD_CARD_WARM = 'a warm stone';
 // After a sign's words, the side of the place it lies in: "a charged stone · north side", the middle "· in the middle".
 // What the sweep read and he cannot see, in the bottom line, said with the way as the fruit is ("charged stone north"), by SWEEP_* kind.
-export const WORD_SWEEP = ['', 'charged stone', 'slow beat'];
+export const WORD_SWEEP = ['', 'charged stone', 'slow beat', 'warm stone'];
 // The arrival line (editorial 12-24): the Probe reads it once on coming into the place; the way follows, "close by" within two tiles.
-export const WORD_SWEEP_SAYS = ['', 'The Probe reads a charged stone · ', 'The Probe reads a slow beat · '];
+export const WORD_SWEEP_SAYS = [
+  '', 'The Probe reads a charged stone · ', 'The Probe reads a slow beat · ', 'The Probe reads a warm stone · ',
+];
 // The short forms of the bottom line, tried where the middle has no room for the long one ("stone north").
-export const WORD_SWEEP_SHORT = ['', 'stone', 'beat'];
+export const WORD_SWEEP_SHORT = ['', 'stone', 'beat', 'warm stone'];
+// The last form tried: the warm stone keeps "warm", so it is never taken for a charged one ("warm north").
+export const WORD_SWEEP_LEAST = ['', 'stone', 'beat', 'warm'];
 export const WORD_CARD_SIDE = ' side';
 export const WORD_CARD_MIDDLE = 'in the middle';
 export const WORD_CARD_TRACKS ='Tracks · creatures here';

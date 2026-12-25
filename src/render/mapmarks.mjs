@@ -8,7 +8,8 @@ import {
   MAPMARK_ROWS, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND, MAPMARK_POD, MAPMARK_SKULL, MAPMARK_CLEAR,
   MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_BED, MAPMARK_TRODDEN, MAPTROD_STEP, MAPTROD_STEP_CLOSE,
   MAPMARK_BED_PIP, MAPMARK_KEEPS, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAPPIECE_KIND_MINI, MAP_SIZE_CLOSE,
-  MAPMARK_KINDS, MAPSTAND_KINDS, MAPMARK_BEAT, MAPMARK_BOLT, SIGN_BEAT, SIGN_BOLT, SIGN_OLD, MAPMARK_OWN, MARK_SHAPES,
+  MAPMARK_KINDS, MAPSTAND_KINDS, MAPMARK_BEAT, MAPMARK_BOLT, MAPMARK_WARM, SIGN_BEAT, SIGN_BOLT, SIGN_WARM, SIGN_OLD,
+  MAPMARK_OWN, MARK_SHAPES,
   MARKS_MAX, MAPTROD_WHITE,
 } from '../data/map.mjs';
 import { SP_N, SP_LOIKA } from '../data/species.mjs';
@@ -124,6 +125,7 @@ function sign_there(cell, sign) {
 }
 ASKS[MAPMARK_BEAT] = { count: () => 1, there: (cell) => sign_there(cell, SIGN_BEAT) };
 ASKS[MAPMARK_BOLT] = { count: () => 1, there: (cell) => sign_there(cell, SIGN_BOLT) };
+ASKS[MAPMARK_WARM] = { count: () => 1, there: (cell) => sign_there(cell, SIGN_WARM) };
 // His own marks: one question a shape, asked of each of the MARKS_MAX slots, which stands on the tile it was dropped on.
 function own_asks(shape) {
   return {

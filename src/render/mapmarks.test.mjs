@@ -18,7 +18,8 @@ import { MAPFILE_CELLS_W } from '../data/mapfile.mjs';
 import {
   MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE, MAPPIECES, MAPPIECE_FLAG_20, MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_Q_40,
   MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_FOUND_40, MAPPIECE_GATE_20, MAPPIECE_GATE_40, MAPPIECE_POD_20, MAPPIECE_SKULL_20,
-  MAPMARK_ROWS, MAPMARK_SKULL, MAPMARK_TRODDEN, MAPMARK_BEAT, MAPMARK_BOLT, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND,
+  MAPMARK_ROWS, MAPMARK_SKULL, MAPMARK_TRODDEN, MAPMARK_BEAT, MAPMARK_BOLT, MAPMARK_WARM, MAPMARK_FLAG,
+  MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND,
   MAPMARK_POD, MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_KEEPS, MAPMARK_BED, MAPMARK_BED_PIP, MAPMARK_KINDS, MAPMARK_OWN,
   MARK_SHAPES, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_LOIKA_SEEN_20, MAPPIECE_LOIKA_SEEN_40,
   MAPPIECE_TRODDEN_20, MAPPIECE_TRODDEN_40, MAP_SHOW, LAYER_MIBIS, LAYER_FINDS, LAYER_TRAIL, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20,
@@ -27,7 +28,8 @@ import {
 import { strike_skull_set } from '../state/strike.mjs';
 import {
   TILE_COUNT, TILE_REF_COUNT, TILE_WAY, TILE_TARGET, TILE_REACH, TILE_CURSOR, TILE_STORM, TILE_FOGBANK, TILE_CHARGED, TILE_WARM,
-  TILE_DEW, TILE_TUFT, TILE_FRUIT, TILE_POD, TILE_STRIKE, TILE_DOTS, TILE_SKULL, TILE_BEAT, TILE_BOLT, TILE_FLAG, TILE_LANDMARKQ,
+  TILE_DEW, TILE_TUFT, TILE_FRUIT, TILE_POD, TILE_STRIKE, TILE_DOTS, TILE_SKULL, TILE_BEAT, TILE_BOLT, TILE_HOLLOW, TILE_FLAG,
+  TILE_LANDMARKQ,
   TILE_LANDMARK, TILE_SEEN, TILE_KEEPS, TILE_BED, TILE_TRACKS, TILE_PIN,
 } from '../data/probe-tiles.mjs';
 import { SIGNS } from '../data/signs.mjs';
@@ -403,7 +405,7 @@ test('the beat and the charge are finds: only the Finds state and All marks draw
 test('every row of the marks\' table has a group that is 0 or one bit of the layers', () => {
   const bits = [LAYER_MIBIS, LAYER_FINDS, LAYER_TRAIL];
   for (const row of MAPMARK_ROWS) assert.ok(row.group === 0 || bits.includes(row.group), 'mark ' + row.mark);
-  assert.deepEqual(MAPMARK_ROWS.map((row) => row.group).filter((group) => group !== 0).sort(), [1, 1, 1, 1, 1, 1, 2, 2, 2, 4]);
+  assert.deepEqual(MAPMARK_ROWS.map((row) => row.group).filter((group) => group !== 0).sort(), [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4]);
 });
 
 test('a state draws no row of the groups it leaves off and every row of group 0, counted on a fixed record', () => {
@@ -433,6 +435,7 @@ test('the trodden line is drawn in the Trail state only', () => {
 // The Probe's tile that names each row of the map's marks, by mark code (the pin's four shapes share the Pin tile).
 const ROW_TILE = {
   [MAPMARK_TRODDEN]: TILE_DOTS, [MAPMARK_SKULL]: TILE_SKULL, [MAPMARK_BEAT]: TILE_BEAT, [MAPMARK_BOLT]: TILE_BOLT,
+  [MAPMARK_WARM]: TILE_HOLLOW,
   [MAPMARK_FLAG]: TILE_FLAG, [MAPMARK_LANDMARK_Q]: TILE_LANDMARKQ, [MAPMARK_LANDMARK_FOUND]: TILE_LANDMARK, [MAPMARK_POD]: TILE_POD,
   [MAPMARK_LOIKA_SEEN]: TILE_SEEN, [MAPMARK_LOIKA_EARLIER]: TILE_SEEN, [MAPMARK_KEEPS]: TILE_KEEPS, [MAPMARK_BED]: TILE_BED,
   [MAPMARK_BED_PIP]: TILE_BED, [MAPMARK_KINDS]: TILE_TRACKS,
@@ -445,7 +448,9 @@ test('every mark the map or look around draws has a tile in the Probe\'s legend,
     assert.ok(tile >= 0 && tile < TILE_COUNT, 'the mark ' + row.mark + ' names a tile of the Probe');
     assert.ok(ONCE_TILE.includes(tile), 'a once code opens the tile of the mark ' + row.mark);
     assert.ok(MARK_TILES.includes(tile), 'the legend lists the tile of the mark ' + row.mark);
-    if (tile >= TILE_REF_COUNT && tile !== TILE_DOTS) assert.ok(SIGNS.some((sign) => sign.tile === tile), 'a first-time line for ' + row.mark);
+    if (tile >= TILE_REF_COUNT && tile !== TILE_DOTS) {
+      assert.ok(SIGNS.some((sign) => sign.tile === tile), 'a first-time line for ' + row.mark);
+    }
   }
 });
 

@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { probe_new, probe_fill } from './probe.mjs';
 import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, MARK_TILES, MARK_N } from '../data/probe.mjs';
-import { TILE_FLAG, TILE_STORM, TILE_FRUIT, TILE_TUFT, TILE_DEW, TILE_BOLT, TILE_LANDMARK, TILE_DOTS } from '../data/probe-tiles.mjs';
+import { TILE_FLAG, TILE_STORM, TILE_FRUIT, TILE_TUFT, TILE_DEW, TILE_BOLT, TILE_LANDMARK, TILE_DOTS,
+  TILE_HOLLOW, TILE_GATE, TILE_BEACON } from '../data/probe-tiles.mjs';
 import { ONCE_FRUIT, ONCE_TEACH_EATS } from '../data/once.mjs';
 import { once_met } from '../data/once-met.mjs';
 import { once_spend } from '../state/once.mjs';
@@ -69,6 +70,14 @@ test('every mark of the map has its tile in the list, which holds no once flag: 
   assert.equal(MARK_TILES.length, MARK_N);
   for (const tile of [TILE_BOLT, TILE_LANDMARK, TILE_DOTS, TILE_FLAG, TILE_STORM]) assert.ok(MARK_TILES.includes(tile), 'tile ' + tile);
   assert.equal(new Set(MARK_TILES).size, MARK_N);
+});
+
+test('the hollow bolt is a mark of the map; the gate and the beacon are in no list, though a converted save spent them', () => {
+  assert.ok(MARK_TILES.includes(TILE_HOLLOW));
+  const g = game_new();
+  once_spend(g.once, once_met(TILE_GATE));
+  once_spend(g.once, once_met(TILE_BEACON));
+  assert.deepEqual(signs_of(g), []);
 });
 
 test('a mark whose first-time line was said is no sign met: its tile stands with the marks only', () => {

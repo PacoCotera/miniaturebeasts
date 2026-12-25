@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { save_convert } from './convert.mjs';
 import { fix_v10_afoot } from '../../tools/rigs/convert-fixtures.mjs';
 import { SAVE_OK } from '../data/save-limits.mjs';
-import { SWEEP_BEAT, SWEEP_BOLT, SWEEP_ALL } from '../data/map.mjs';
+import { SWEEP_BEAT, SWEEP_BOLT } from '../data/map.mjs';
 
 const NOW = Date.UTC(2026, 11, 1);
 const old_with = (signs) => { const o = fix_v10_afoot(); o.regions[0].map.signs = signs; return save_convert(o, NOW); };
@@ -34,7 +34,7 @@ test('a sign\'s slow beat and charged stone are carried with the turn of the swe
   assert.equal(out.err, SAVE_OK);
   const r = out.record;
   assert.deepEqual([r.pl_signs[154], r.pl_tracks[154], r.pl_tracks_turn[154]], [SWEEP_BEAT, 0, 9]);
-  assert.deepEqual([r.pl_signs[155], r.pl_tracks[155], r.pl_tracks_turn[155]], [SWEEP_ALL, 0b10, 8]);
+  assert.deepEqual([r.pl_signs[155], r.pl_tracks[155], r.pl_tracks_turn[155]], [SWEEP_BEAT | SWEEP_BOLT, 0b10, 8]);
   assert.deepEqual([r.pl_signs[156], r.pl_tracks_turn[156]], [SWEEP_BOLT, 7]);
   assert.equal(dropped(out, 'regions[].map.signs'), 1, 'only the pod of 156 is counted');
   assert.ok(out.dropped.every((d) => d.listed === 1), 'a field with no row in dropped.mjs');
