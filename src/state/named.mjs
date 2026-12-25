@@ -2,10 +2,10 @@
 // reference's ex.reach with reachWaterIn). A Call's wave lifts the veil of the places next door only in these (or in any neighbour he
 // stands at the edge of). Writes only through the game's own setters (game_named_*). The reference cuts the water by a cliff on the side
 // between; the rewrite has no edge kinds in its realm, and on every start the realm bakes the cut never changed the list.
-import { REACH_MAX } from '../data/expedition.mjs';
 import { DIR_COUNT } from '../data/walk.mjs';
 import { game_named_clear, game_named_add } from './game.mjs';
-import { realm_cheb, realm_neighbour, realm_start_index } from './realm.mjs';
+import { realm_cheb, realm_neighbour } from './realm.mjs';
+import { reach_of, REACH_CELLS } from './reach.mjs';
 
 // reach: the cells the expedition reaches, `count` of them (a record's list, or the realm's for a first start).
 export function named_fill(game, realm, reach, count) {
@@ -24,9 +24,10 @@ function named_add_water(game, realm, reached, range) {
   }
 }
 
-// An expedition with no list of its own (a new game; a record that has none): a first start's reach from the realm.
+// An expedition with no list of its own (a new game; a record that has none): the reach of its start (state/reach.mjs: a first
+// start's baked list, any other start's spread inside the range it set out with).
 export function named_fill_start(game, realm) {
-  const at = realm_start_index(realm, game.start_cell);
-  if (at < 0) return;
-  named_fill(game, realm, realm.reach.subarray(at * REACH_MAX, at * REACH_MAX + realm.reach_n[at]), realm.reach_n[at]);
+  if (game.start_cell < 0) return;
+  const count = reach_of(realm, game.start_cell, game.range > 0 ? game.range : realm.range);
+  named_fill(game, realm, REACH_CELLS, count);
 }

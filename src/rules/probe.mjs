@@ -11,7 +11,7 @@ import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, DOT_MAX, GRID_MAX, GUIDE_S
 import { ONCE_TILE } from '../data/once.mjs';
 import { once_at } from '../state/once.mjs';
 import { dock_on_exp } from './dock.mjs';
-import { realm_neighbour, realm_crossable, realm_cheb } from '../state/realm.mjs';
+import { reach_spread, REACH_CELLS } from '../state/reach.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
 import { ring_extra, ring_held } from '../state/ring.mjs';
 import { pod_shell } from '../state/pod-shell.mjs';
@@ -66,28 +66,8 @@ function hollow_fill(out, ring) {
 // asks of the realm). The side rule of a crossing needs the places' levels, which the page does not hold, so it is not asked here: a
 // place cut off by the ground inside a place keeps its dot. Her ring, the rim, is gold.
 function square_fill(out, game, realm, range) {
-  dot_shown(out, game, game.start_cell);
-  let grew = 1;
-  while (grew === 1) {   // sweep the square until no dot adds a neighbour: the square is at most 11 wide, so a few sweeps
-    grew = 0;
-    for (let row = 0; row < out.side; row++) {
-      for (let col = 0; col < out.side; col++) {
-        if (out.dot[row * out.side + col] !== 0) grew |= dot_spread(out, game, realm, range, (out.y0 + row) * MAP_W + out.x0 + col);
-      }
-    }
-  }
-}
-
-// Give the neighbours of the dotted place `cell` their dots where the crossing reaches them; 1 when one was added.
-function dot_spread(out, game, realm, range, cell) {
-  let added = 0;
-  for (let dir = 0; dir < 4; dir++) {
-    const to = realm_neighbour(cell, dir);
-    if (realm_crossable(realm, to) === 0 || realm_cheb(to, game.start_cell) > range || out.dot[dot_at(out, to)] !== 0) continue;
-    dot_shown(out, game, to);
-    added = 1;
-  }
-  return added;
+  const count = reach_spread(realm, game.start_cell, range);
+  for (let k = 0; k < count; k++) dot_shown(out, game, REACH_CELLS[k]);
 }
 
 // The index in the grid of realm cell `cell`.

@@ -2,7 +2,7 @@
 // counts up, and the end itself: the hold sealed as one crate into the Bay, or why not. The reference's canSend, sealBranch,
 // tallyTotals, tallyShown and endExpedition('sent') (index.html sections 9 and the Case, commit f901589), in whole numbers. Writes
 // only through state/; events out: EV_ENDED.
-import { PHASE_PLACE, MAP_CELLS, REACH_MAX, MAP_W } from '../data/expedition.mjs';
+import { PHASE_PLACE, MAP_CELLS, MAP_W } from '../data/expedition.mjs';
 import { BAY } from '../data/cargo.mjs';
 import {
   PHASE_SEALED, END_NIGHT, END_BREAK, REP_WAITED, REP_SEALED, REP_KEPT, REP_EMPTY, REP_BREAK, REP_BREAK_WAITED, GROUND_TIER,
@@ -26,8 +26,8 @@ import { idle_way_of } from './idle-way.mjs';
 import { dock_trip_note } from './dock.mjs';
 import { weather_set_anchor, weather_keep } from '../state/weather.mjs';
 import { bay_seal, report_set, trip_camp, trip_met_clear } from '../state/bay.mjs';
-import { realm_start_index } from '../state/realm.mjs';
 import { world_slot } from '../state/world.mjs';
+import { reach_of, REACH_CELLS } from '../state/reach.mjs';
 
 // End was pressed away from the start: the message says where the start lies, by the way in a place and by the count
 // of cells on the reach view.
@@ -43,15 +43,11 @@ export function end_far(game) {
 // The reach of the walk and how much of it is explored (the reference's reachCounts: found and total): the cells within range of the start,
 // a place explored once he has been in it and seen most of it.
 function reach_counts(game, world, out) {
-  const realm = world.realm;
-  const at = realm_start_index(realm, game.start_cell);
   out.found = game.away.found;   // the lands he left on this expedition count with it
-  out.total = game.away.total;
-  if (at < 0) return;
-  const own = realm.reach_n[at];
-  out.total += own;
-  for (let k = 0; k < own; k++) {
-    const cell = realm.reach[at * REACH_MAX + k];
+  const count = reach_of(world.realm, game.start_cell, game.range);
+  out.total = game.away.total + count;
+  for (let k = 0; k < count; k++) {
+    const cell = REACH_CELLS[k];
     const slot = world_slot(world, cell);
     if (slot < 0 || !game.been[cell]) continue;
     if (game.place[slot].walked !== 0) out.found += 1;

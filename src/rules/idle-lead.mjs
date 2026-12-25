@@ -2,12 +2,13 @@
 // button points on, toward the nearest thing to take seen in a place already walked in this reach, else toward the nearest side of this
 // place that leads on to a cell of the reach not walked yet. A pure read: it answers a way (a WAY_ code, 0 for none) and writes nothing. A
 // buried pod's beat (rules/idle-beat.mjs) leads first, wherever the pod lies.
-import { MAP_W, REACH_MAX } from '../data/expedition.mjs';
+import { MAP_W } from '../data/expedition.mjs';
 import { WAY_N, WAY_E, WAY_S, WAY_W } from '../data/walk.mjs';
 import { PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W } from '../data/place-file.mjs';
 import { FEAT_SLAB } from '../data/hold.mjs';
 import { game_place, game_here } from '../state/game.mjs';
-import { realm_start_index, realm_cheb, realm_neighbour } from '../state/realm.mjs';
+import { reach_of, REACH_CELLS } from '../state/reach.mjs';
+import { realm_cheb, realm_neighbour } from '../state/realm.mjs';
 import { seen_is_seen_in } from './seen.mjs';
 import { near_reachable } from './near.mjs';
 import { idle_way_of } from './idle-way.mjs';
@@ -34,18 +35,18 @@ function lead_finds(game, world, cell) {
 }
 
 // Whether the cell is one of the reach of the start he set out from (the places the Probe walks to).
-function reach_has(world, start, cell) {
-  for (let k = 0; k < world.realm.reach_n[start]; k++) if (world.realm.reach[start * REACH_MAX + k] === cell) return 1;
+function reach_has(count, cell) {
+  for (let k = 0; k < count; k++) if (REACH_CELLS[k] === cell) return 1;
   return 0;
 }
 
 // The nearest thing to take in a place of the reach he has walked in: the way to its cell, or 0. The first of the nearest in the reach's
 // order wins a tie (the reference keeps the earlier).
-function lead_take(game, world, start) {
+function lead_take(game, world, count) {
   let best = -1;
   let best_d = 0;
-  for (let k = 0; k < world.realm.reach_n[start]; k++) {
-    const cell = world.realm.reach[start * REACH_MAX + k];
+  for (let k = 0; k < count; k++) {
+    const cell = REACH_CELLS[k];
     if (cell === game.cell || !game.been[cell] || world.lv[cell] === null || lead_finds(game, world, cell) === 0) continue;
     const distance = realm_cheb(cell, game.cell);
     if (best < 0 || distance < best_d) { best = cell; best_d = distance; }
@@ -69,9 +70,9 @@ function side_across(game, grid, side) {
 }
 
 // Whether the opening on `side` leads on to a cell of the reach that he has not walked yet.
-function opening_leads(game, world, start, side) {
+function opening_leads(game, count, side) {
   const next_cell = realm_neighbour(game.cell, side);   // a side is the direction it faces (data/place-file.mjs)
-  return next_cell >= 0 && reach_has(world, start, next_cell) && !game.been[next_cell];
+  return next_cell >= 0 && reach_has(count, next_cell) && !game.been[next_cell];
 }
 
 // An opening's distance: how far its middle lies along the side from where he stands plus twice how far he is from the side (kept doubled:
@@ -83,11 +84,11 @@ function opening_score(game, grid, i) {
 }
 
 // The nearest side of this place that leads on to a cell of the reach not walked yet. The first opening of the nearest wins a tie.
-function lead_out(game, world, lv, start) {
+function lead_out(game, world, lv, count) {
   let way = 0;
   let best = -1;
   for (let i = 0; i < lv.grid.open_n; i++) {
-    if (!opening_leads(game, world, start, lv.grid.open_side[i])) continue;
+    if (!opening_leads(game, count, lv.grid.open_side[i])) continue;
     const score = opening_score(game, lv.grid, i);
     if (best < 0 || score < best) { best = score; way = side_way(lv.grid.open_side[i]); }
   }
@@ -108,11 +109,11 @@ function lead_kept(game, pods) {
 }
 
 // The lead made now: a buried pod's beat first (the reference's leadWay puts it first), else a take, else the nearest opening on.
-function lead_made(game, world, lv, start) {
+function lead_made(game, world, lv, count) {
   const beat = beat_way(game, world);
   if (beat !== 0) return beat;
-  const take = lead_take(game, world, start);
-  return take !== 0 ? take : lead_out(game, world, lv, start);
+  const take = lead_take(game, world, count);
+  return take !== 0 ? take : lead_out(game, world, lv, count);
 }
 
 // The lead from where he stands, as a way (WAY_ code), or 0 for none. w is the places he may walk to (null: the one place alone, no lead).
@@ -120,11 +121,10 @@ function lead_made(game, world, lv, start) {
 // in the place meanwhile: it points where it did when it was made.
 export function idle_lead(game, world, lv) {
   if (world === null || game.start_cell < 0 || game_here(game).calls === 0) return 0;
-  const start = realm_start_index(world.realm, game.start_cell);
-  if (start < 0 || lead_finds(game, world, game.cell) > 0) return 0;
+  if (lead_finds(game, world, game.cell) > 0) return 0;
   const pods = lead_pods(game, world);
   if (lead_kept(game, pods)) return game.lead_way;
-  const way = lead_made(game, world, lv, start);
+  const way = lead_made(game, world, lv, reach_of(world.realm, game.start_cell, game.range));
   game_set_lead(game, { cell: game.cell, calls: game.calls, pods, held: game.hold.pod_n, way });
   return way;
 }
