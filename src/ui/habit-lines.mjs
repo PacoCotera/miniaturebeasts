@@ -3,7 +3,7 @@
 // Pure: strings in, strings out.
 import {
   WORD_TELL, WORD_TELL_NAMED, WORD_TELL_LEAD, WORD_BEAT, WORD_LOST, WORD_NAME, WORD_SHAPE, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN,
-  WORD_SIGHT, WORD_TELL_KEEP, WORD_PLACE_SAID, WORD_NOTE_SAMPLE_OWN,
+  WORD_TELL_KEEP, WORD_PLACE_SAID, WORD_NOTE_SAMPLE_OWN,
   WORD_WANT_SLEEP, WORD_NOTE_ASLEEP, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_NOTE_FIRST,
   WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM,
 } from '../data/habit-words.mjs';
@@ -15,7 +15,7 @@ import {
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_EASE_SAY } from '../data/ease-words.mjs';
 import { EASE_SAY_STIRRED, EASE_SAY_CALMED_FIRST } from '../data/ease.mjs';
-import { WORD_CALM_KEEPS } from '../data/partner-words.mjs';
+import { WORD_CALM_KEEPS, WORD_SIGHT } from '../data/partner-words.mjs';
 import { LOG_NOTE_OF_HAB, LOG_NOTE_MID, LOG_NOTE_GAVE } from '../data/log.mjs';
 import { WORD_LOG_NOTE, WORD_LOG_NEAR, WORD_LOG_FIND, WORD_LOG_ITEM } from '../data/log-words.mjs';
 

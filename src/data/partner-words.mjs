@@ -2,6 +2,8 @@
 export const WORD_PARTNER_WALKS = ' walks at your heel';   // the sign of the first place she walks in
 export const WORD_PARTNER_ROW = ' \u00b7 stay here';       // the ← menu's row, "<name> · stay here"; the form of WORD_HER_ROW
 export const WORD_PARTNER_COME_ROW = ' \u00b7 come';        // the ← menu's row while she stays, "<name> · come" (the editor confirms)
+export const WORD_WAIT_ONE = 'Wait \u00b7 one action';     // the menu's Wait row by day away from a rest (the foot's words, design 12-25)
+export const WORD_SIGHT = ' comes into sight';             // after a wild one's name: the line of a menu's wait that she stopped (the editor confirms)
 export const WORD_PARTNER_STAYS = ' stays';                 // the top bar while she waits
 export const WORD_PARTNER_COME = ', come';                  // the check button beside her, "<name>, come"
 // The first time the Tuikis at his heel helps, each once (design 12-22): the name goes between the two.
