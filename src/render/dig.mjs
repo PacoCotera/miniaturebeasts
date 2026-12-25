@@ -103,22 +103,20 @@ const HELP_TX = 4;
 const HELP_TY = 5;
 const DIG_WALK_MS = 300;   // one tile of her walk to the bank: half a dig, so a long walk does not drag
 
-// The tile she stood on at the press (EV_DIG_FROM comes before EV_DIG_HELP).
-export function dig_from_event(kind, from_x, from_y, motion) {
-  if (kind !== EV_DIG_FROM || motion === 0) return;
-  help[HELP_FX] = from_x;
-  help[HELP_FY] = from_y;
-}
-
-// A press's event: his Rupar began to dig a way at `now` (ms) in the place of `cell`, on the tile (tx, ty) she now stands on; her walk
-// there comes first. With less motion asked for the way stands whole.
-export function dig_help_event(kind, now, motion, game) {
-  if (kind !== EV_DIG_HELP || motion === 0) return;
-  const [tx, ty] = [game_here(game).pt_x, game_here(game).pt_y];
-  help[HELP_TX] = tx;
-  help[HELP_TY] = ty;
+// A press's events (`game`'s event `at`): EV_DIG_FROM says the tile she stood on, and comes before EV_DIG_HELP, which says his Rupar began
+// to dig a way at `now` (ms) on the tile she now stands on; her walk there comes first. With less motion asked for the way stands whole.
+export function dig_help_event(game, at, now, motion) {
+  const kind = game.ev_kind[at];
+  if (motion === 0 || (kind !== EV_DIG_FROM && kind !== EV_DIG_HELP)) return;
+  if (kind === EV_DIG_FROM) {
+    help[HELP_FX] = game.ev_a[at];
+    help[HELP_FY] = game.ev_b[at];
+    return;
+  }
+  help[HELP_TX] = game_here(game).pt_x;
+  help[HELP_TY] = game_here(game).pt_y;
   help[HELP_CELL] = game.cell;
-  help[HELP_BEGAN] = now + (Math.abs(tx - help[HELP_FX]) + Math.abs(ty - help[HELP_FY])) * DIG_WALK_MS;
+  help[HELP_BEGAN] = now + (Math.abs(help[HELP_TX] - help[HELP_FX]) + Math.abs(help[HELP_TY] - help[HELP_FY])) * DIG_WALK_MS;
 }
 
 // Where she is while she goes to the bank: a straight walk, along the row then along the column, one tile a moment. Fills `at` (WALK_X,
