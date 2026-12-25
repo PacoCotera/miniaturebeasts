@@ -105,6 +105,9 @@ test('the explorer at dusk goes through the dark table by the nearest colour of 
   assert.equal(hex(t[254]), '8e7c73');
   light_set(L, LEVEL_NIGHT, PART_NIGHT);
   assert.equal(light_hero(L, pal), t);
+  light_set(L, LEVEL_CLEAR, PART_MIDDAY);
+  L.hero_by = 2;   // the half-way table of the day's change: his orange goes to a colour of its own between the day's and the dusk's
+  assert.equal(hex(light_hero(L, pal)[39]), 'cc5413');
 });
 
 test('out of his sight the stony ground keeps its warmth by day: its steps in the veil; dusk and night as they were', () => {
