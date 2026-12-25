@@ -439,6 +439,9 @@ function railCells(model, mibi, chs, Sg, Wd) {
     return { id: c.id, name: c.name, sub, petals: p, y: top + i * (Rw.h + Rw.gap) };
   });
 }
+// The line under her name shares the head with the chip: the longest place name that fits beside it, the usual cut before the chip
+const shownOrigin = (model, Wd, mibi, Sg, chipLeft) => clipTo(measureRole(model.metrics, model.frameSpec, Wd.origin.role),
+  originOf(mibi, Sg), chipLeft - Wd.hand.between - Wd.origin.x);
 // Her page's rows and its stage picture: the one `pagestage` picture (pods.json regions.page.wide)
 function railStage(model, spec, req, mibi, lane) {
   const Wd = spec.regions.page.wide, Rw = Wd.rows, sid = S.speciesOf(mibi), fr = frameOf(sid), chs = fr ? fr.chapters : [];
@@ -450,7 +453,8 @@ function railStage(model, spec, req, mibi, lane) {
   const rows = { x: Rw.x, w: Rw.w, h: Rw.h, radius: Rw.radius, fill: Rw.fill, ring: Rw.ring, ringX: Rw.ringX, frame: Rw.frame, cells: cells.map((c) => ({ chapter: c.id, y: c.y, petals: c.petals, hand: c.hand })) };
   const stage = req({ kind: "pagestage", id: `pagestage:${sid}:${key}`, species: sid, ...cp, size: Wd.rect.slice(2), left: Wd.left, panel: Wd.panel, body: Wd.body, spots, hand: ch ? ch.id : "",
     tag: Wd.tag.rect, radius: Wd.tag.radius, tagKey: Wd.tag.key, onHand: onHand.picture, rows });
-  return { cells, stage, Wd, Rw, hand, ch, onHand: onHand.words, chipLeft: onHand.picture.rect[0] };
+  const origin = shownOrigin(model, Wd, mibi, spec.strings.read, onHand.picture.rect[0]);
+  return { cells, stage, Wd, Rw, hand, ch, onHand: onHand.words, origin };
 }
 
 // The foot of her chapter: ✓ Lens (free, or "uses a tuft" past the chapter's first), or the held row and why it is held (care.json).
@@ -476,13 +480,10 @@ export function pageView(view, m, spec, req) {
       view.page = sc.page; view.areas = sc.areas; view.line = lensLine(mibi, ch0, sc, Sg);
       view.targets = chs0.map((c, i) => ({ id: "rail." + i, group: "rail", index: i }));
       view.cur = "rail." + hand; view.resolve = {}; return view; } }
-  const { cells, stage, Wd, Rw, hand, ch, onHand, chipLeft } = railStage(m, spec, req, mibi, ui.lane);
+  const { cells, stage, Wd, Rw, hand, ch, onHand, origin } = railStage(m, spec, req, mibi, ui.lane);
   const name = S.cap(mibi.name);
   const sample = C.pageSample(mibi);
-  // the line under her name shares the head with the chip: the longest place name that fits beside it, the usual cut before the chip
-  const originRoom = chipLeft - Wd.hand.between - Wd.origin.x, originW = measureRole(m.metrics, m.frameSpec, Wd.origin.role);
-  const shownOrigin = clipTo(originW, originOf(mibi, Sg), originRoom);
-  view.page = { name, origin: shownOrigin, tag: Sg.board, stage, wide: true,
+  view.page = { name, origin, tag: Sg.board, stage, wide: true,
     ...C.sampleProp(sample), hand: onHand, rail: { cells: cells.map((c) => ({ id: c.id, name: c.name, sub: c.sub, hand: c.hand })) } };
   // ← from her page goes to the room she was opened from, or to the nursery
   const leavesTo = m.ui.pageBack ? m.frameSpec.strings.answer.rooms.habitat : spec.strings.nursery.crumb;
