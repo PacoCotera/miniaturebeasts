@@ -33,7 +33,7 @@ test("the shelf order he chose is kept in the save: a Nursery opened after a rel
   const st = aimed(); G.st = st; G.sv = { ...sv, st }; UI.screen = "home"; UI.idle = false;
   const h = createHost({ send: () => {}, nowMs: () => 0, light: () => "day", key: () => {} }); h.save = () => {};
   openNursery(h); assert.equal(UI.pods.order, "newest");
-  nurseryIntent(h, "shelf.0", "step:right"); nurseryIntent(h, "shelf.0", "step:right");
+  nurseryIntent(h, "shelf.0", "step:up"); nurseryIntent(h, "shelf.0", "step:right"); nurseryIntent(h, "shelf.0", "step:right");   // ▲ from the top row: the chip
   assert.equal(UI.pods.order, "goal", "the pad stepped to your aim first");
   UI.pods.order = undefined; openNursery(h);   // a reload: the page's own state is gone, the save is not
   assert.equal(UI.pods.order, "goal");
