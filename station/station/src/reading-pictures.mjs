@@ -167,6 +167,17 @@ function paintIcon(out, picture, at) {   // a placed picture (square, rgba) at a
     if (alpha > 0) out.put((at.top + row) * out.w + at.left + col, [rgba[src] / 255, rgba[src + 1] / 255, rgba[src + 2] / 255], alpha);
   }
 }
+// What she can spend: the chip in the pill's own ink, each count's picture at its place (a count of nothing dimmed)
+function paintOnHand(out, onHand) {
+  const [x, y, width, height] = onHand.rect;   // the figures are the face's text
+  const ink = (px, py) => [PAGE_INK, 0.84 * clamp01(0.5 - rrectSd(px, py, x, y, width, height, onHand.radius))];
+  paintPage(out, x - 1, y - 1, x + width + 1, y + height + 1, ink);
+  for (const item of onHand.items) {
+    const found = hasAsset(item.id) ? assetOf(item.id) : null;
+    const at = { left: item.x, top: item.y, size: item.px, alpha: item.dim ? 0.4 : 1 };
+    if (found) paintIcon(out, { rgba: found.rgba(), side: found.w }, at);
+  }
+}
 export function pageStagePicture(r) {
   const [W, H] = r.size, [LX, LY, LW, LH] = r.left, out = new Pane(W, H), bg = pixels("vivarium-near-day-544x408");
   for (let i = 0; i < W * H; i++) { out.c.set(r.panel.ground.map((v) => v / 255), i * 3); out.a[i] = 1; }
@@ -186,16 +197,7 @@ export function pageStagePicture(r) {
     else { paintPage(out, cx - 16, cy - 16, cx + 16, cy + 16, (x, y) => { const d = Math.hypot(x - cx, y - cy); return d <= 15.5 ? (d >= 13 ? [PAGE_CREAM, 0.8 * clamp01(15.5 - d)] : [PAGE_INK, 0.78]) : null; }); pageEmblem(out, s.chapter, cx, cy, 18); } }
   { const [x, y, w, h] = r.tag; paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [PAGE_INK, 0.84 * clamp01(0.5 - rrectSd(px, py, x, y, w, h, r.radius))])
     paintKeys(out, { blue: r.tagKey }); }   // the blue key's sign before "All of her": it is the key that opens it
-  if (r.onHand) {   // what she can spend: the chip in the pill's own ink, each count's picture at its place (a count of nothing dimmed)
-    const [x, y, width, height] = r.onHand.rect;   // the figures are the face's text
-    const ink = (px, py) => [PAGE_INK, 0.84 * clamp01(0.5 - rrectSd(px, py, x, y, width, height, r.onHand.radius))];
-    paintPage(out, x - 1, y - 1, x + width + 1, y + height + 1, ink);
-    for (const item of r.onHand.items) {
-      const found = hasAsset(item.id) ? assetOf(item.id) : null;
-      const at = { left: item.x, top: item.y, size: item.px, alpha: item.dim ? 0.4 : 1 };
-      if (found) paintIcon(out, { rgba: found.rgba(), side: found.w }, at);
-    }
-  }
+  if (r.onHand) paintOnHand(out, r.onHand);
   const Q = r.rows;   // the chapters' rows: a fill, the chapter's ring at the left, the chapter in hand framed (an orange 2.5 px border, 12 % orange fill)
   for (const c of Q.cells) { const x0 = Q.x, y0 = c.y, F = Q.frame;
     paintPage(out, x0 - 2, y0 - 2, x0 + Q.w + 2, y0 + Q.h + 2, (x, y) => { const sd = rrectSd(x, y, x0, y0, Q.w, Q.h, Q.radius), edge = clamp01(0.5 - sd); if (edge <= 0) return null;
