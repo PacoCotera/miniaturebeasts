@@ -45,8 +45,8 @@
    "initial": "Home's species (from Home's Library bezel), the guide's species (from \"Open the guide\") or ui.lib.l1 (the Library room key); a species that is not a target gives the first target in species order; with none met there is no ring and ✓ does nothing",
    "memory": "ui.lib.l1 = the species of the ring (host UI state)",
    "graph": { "fallback": "none",
-    "cell": { "left": [{ "nearestIn": "cell", "ahead": true }, "none"],
-     "right": [{ "nearestIn": "cell", "ahead": true }, "none"],
+    "cell": { "left": [{ "nearestIn": "cell", "ahead": true, "sameRow": true }, "none"],
+     "right": [{ "nearestIn": "cell", "ahead": true, "sameRow": true }, "none"],
      "up": [{ "nearestIn": "cell", "ahead": true }, "none"],
      "down": [{ "nearestIn": "cell", "ahead": true }, "none"] } }
   },
