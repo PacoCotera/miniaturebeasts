@@ -48,15 +48,19 @@ const textIn = (texts) => (words, x, base, role, align, width) => {
 };
 const ringAt = (zone, index) => ({ z: zone, i: index });
 // `ready`: the first capsule ready to hatch (S.readyCapsule, -1 for none); with no ring kept the ring starts on it
-export function ringOf(st, ui, n, ready = -1) {
+// `rowsN`: the pod rows; the order chip is a stop only with two or more of them.
+export function ringOf(st, ui, n, ready = -1, rowsN = n) {
   const at = ui.ring ?? (ready >= 0 ? ringAt("caps", ready) : ringAt(n ? "shelf" : "caps", 0));
+  if (at.z === "chip") return rowsN > 1 ? ringAt("chip", 0) : ringAt("shelf", 0);
   if (at.z === "shelf" && !n) return ringAt("caps", 0);
   return at.z === "shelf" ? ringAt("shelf", clamp(at.i, 0, n - 1)) : ringAt("caps", clamp(at.i, 0, S.CAPSULES - 1));
 }
 // what ✓ does under the ring: "shelve" (the arrival), "look" (a shelf row opens its pod), "hatch" (a ready capsule), "" (nothing)
-export function okOf(st, ring, caps, arrival = null) {
+export function okOf(st, ring, caps, arrival = null, pods = false) {
   if (arrival) return "shelve";
-  return ring.z === "shelf" ? "look" : caps[ring.i]?.state === "ready" ? "hatch" : "";
+  if (ring.z === "chip") return "";
+  const state = caps[ring.i]?.state;
+  return ring.z === "shelf" ? "look" : state === "ready" ? "hatch" : state === "free" && pods ? "choose" : "";
 }
 
 // The pill over a row that brings a look new to you names the first of them (new-to-you.mjs nameFirst) when it fits whole in the
@@ -249,7 +253,7 @@ function capsulePic(capsule, i, scene) {
 function nurseryLine(foot, Sg, spec) {
   const { hand, ok, from, blue } = foot, Sc = spec.strings.cassette;
   return {
-    ok: hand ? Sc.hand.ok : ok === "hatch" ? Sg.hatch : ok === "shelve" ? Sg.toShelf : ok ? Sg.lookCloser : null,
+    ok: hand ? Sc.hand.ok : ({ choose: Sc.choose, hatch: Sg.hatch, shelve: Sg.toShelf, look: Sg.lookCloser })[ok] ?? null,
     back: hand ? Sc.hand.back : from, subject: hand ? fill(Sc.hand.subject, { Name: hand.owner }) : "", need: "",
     ...(blue && !hand ? { keys: [{ room: "research", word: Sg.holds.title }] } : {})
   };
@@ -265,7 +269,7 @@ export function nurseryView(view, m, spec, req) {
   // the arrival shows its pods and a card, not the shelf's rows
   // the cassette in hand (picture 4b): the pods that take it are marked, the rest dimmed
   const hand = ui.hand && !arrival ? cass.find((each) => each.id === ui.hand) ?? null : null, Hd = Z.shelf.cassettes.hand;
-  const ring = ringOf(st, ui, rows.length + cass.length, S.readyCapsule(st, settings, now)), D = dims(Z.shelf, rows.length, cass.length);
+  const ring = ringOf(st, ui, rows.length + cass.length, S.readyCapsule(st, settings, now), rows.length), D = dims(Z.shelf, rows.length, cass.length);
   const first = firstFor(D, ring, ui.first), inView = slots(D, first);
   const text = textIn(texts), Sh = Z.shelf;
   const measure = { tag: measurer(m, Sh.tag.role), known: measurer(m, Sh.known.role) };
@@ -288,16 +292,16 @@ export function nurseryView(view, m, spec, req) {
   const below = inView.filter((slot) => slot.index >= rows.length);
   const cassPics = below.map((slot) => cassetteRowPic(slot, cass[slot.index - rows.length], scene));
   // the order: a chip 48 tall, the pad's sign and its word, at the head's right (the pad moves it)
-  const headOrder = Sh.head.order, ordered = ring.z === "shelf" && ring.i < rows.length && rows.length > 1, word = orderWord(st, Sg, order);
+  const headOrder = Sh.head.order, ordered = rows.length > 1, word = orderWord(st, Sg, order);
   const chipW = headOrder.padX + headOrder.pad + headOrder.gap + Math.round(word.length * Z.chars.M18) + headOrder.endPad, chip = ordered ? [headOrder.right - chipW, headOrder.y, chipW, headOrder.h] : null;
   if (chip) text(word, chip[0] + headOrder.padX + headOrder.pad + headOrder.gap, Sh.head.baseline, Sh.head.orderRole, "l");
   const orderPad = chip ? [chip[0] + headOrder.padX, chip[1] + (headOrder.h - headOrder.pad) / 2, headOrder.pad, headOrder.pad] : null, pad = arrival ? arriving.pad : orderPad;
   // the foot is the rooms' own: ✓'s word, the blue key's cue (whenever the shelf has a row), the way back
-  const ok = okOf(st, ring, caps, arrival), blue = rows.length || arrival, wide = spec.regions.page.wide;
+  const ok = okOf(st, ring, caps, arrival, rows.length > 0), blue = rows.length || arrival, wide = spec.regions.page.wide;
   const arrivalPic = arriving && { strip: arriving.strip, pods: arriving.pods, ring: arriving.ring, scale: arriving.scale, fresh: arriving.fresh, goal: arriving.goal, cards: arriving.cards };
   const pic = {
     size: wide.rect.slice(2), left: Z.left, panel: Z.panel, caps: capPics, rows: rowPics, cassettes: cassPics, arrival: arrivalPic || null,
-    chip, keys: { pad }, ringBorder: C.ring.border
+    chip, chipRing: !!chip && ring.z === "chip", keys: { pad }, ringBorder: C.ring.border
   };
   const stage = req({ kind: "nursery", id: `nursery:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };

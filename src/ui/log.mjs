@@ -24,6 +24,7 @@ import { WORD_HER_COUNT } from '../data/her-words.mjs';
 import { WORD_LOG_PRINTS, WORD_PRINTS_WAS_HERE, WORD_PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY } from '../data/prints-words.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
 import { WORD_CASE_TITLE, WORD_CASE_BACK } from '../data/hold-words.mjs';
+import { WORD_MENU } from '../data/end-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { book_from } from '../state/book.mjs';
 import { night_is_routine } from '../state/night.mjs';
@@ -35,7 +36,7 @@ import { bar_make, image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_SOIL,
 import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_w, type_wrap, type_clip } from './type.mjs';
-import { put, put_right } from './cargo.mjs';
+import { put, put_right, menu_from } from './cargo.mjs';
 import { tabs_show, face_part, face_day_make, face_day_show, face_day_hide, FACE_LOG } from './case-tabs.mjs';
 
 const LOG_KEEP = 0;      // the press changed nothing outside the Log (or only its marks)
@@ -326,7 +327,7 @@ function mark_down(game, day) {
 function line_set(game) {
   const forms = [(can_move() === 1 ? WORD_LOG_MOVES + ' ' + WORD_LOG_EARLIER + MID : '') + WORD_NEXT_PAGE + WORD_CASE_TITLE];
   const ok = marked_who(game) >= 0 ? type_clean(WORD_LOG_HER_PAGE) : '';
-  line_show(obj.row, { ok, back: type_clean(WORD_CASE_BACK), forms: forms.map(type_clean) });
+  line_show(obj.row, { ok, back: type_clean(menu_from() === 1 ? WORD_MENU : WORD_CASE_BACK), forms: forms.map(type_clean) });
 }
 
 // The page itself: ink ground, the tabs, the paper with its bound edge, the heading rule, the ruled lines and the red margin.

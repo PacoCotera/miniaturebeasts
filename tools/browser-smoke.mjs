@@ -1,7 +1,7 @@
 // The boot-and-play smoke of the `browser` check (.github/workflows/browser.yml): the page in headless Chromium at the two phone sizes
 // the owner plays at, 390x844 and 522x800, from a plain checkout (no reference tree, no generated baked/land beyond seed 1).
 // Per size: boot the page (body[data-ready=1]), set out with the keys a new game takes (Enter), walk with the arrows, make a Call (c),
-// open the menu (m), her page (first row) and the map (second row), closing each with Escape, reading the game's own state after each
+// open the menu (m), the map (first row) and her page (under the Log), closing each with Escape, reading the game's own state after each
 // (window.__mbw.look()). It fails on any page error or console error, on a page that does not boot, and on a step that changes nothing.
 // The Station's page is staged from station/ (tools/stage-station.sh) and opened once: it must boot (its load bar goes)
 // with no page or console error.
@@ -83,15 +83,14 @@ async function screens(size, page) {
   await press(page, 'm');
   say(size, 'the menu opens (m)', (await look(page)).menu === 1);
   await press(page, 'Enter');
-  say(size, 'her page opens (first menu row)', (await look(page)).face === 1);
-  await press(page, 'Escape');
-  say(size, 'her page closes', (await look(page)).face === 0);
-  await press(page, 'm');
-  await press(page, 'ArrowDown');
-  await press(page, 'Enter');
-  say(size, 'the map opens (second menu row)', (await look(page)).map_open === 1);
+  say(size, 'the map opens (first menu row)', (await look(page)).map_open === 1);
   await press(page, 'Escape');
   say(size, 'the map closes', (await look(page)).map_open === 0);
+  for (let i = 0; i < 4; i++) await press(page, 'ArrowDown');
+  await press(page, 'Enter');
+  say(size, 'her page opens (under the Log)', (await look(page)).face === 1);
+  await press(page, 'Escape');
+  say(size, 'her page closes', (await look(page)).face === 0);
 }
 
 async function play(browser, server, dims) {

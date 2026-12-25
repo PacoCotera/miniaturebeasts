@@ -71,8 +71,8 @@ export const growEssence = (pod) => (pod?.cassette ? essenceOf(pod.cassette) : 0
 // Essence is spent, the cassette is used up and the capsule remembers whose it was
 // (cap.cassette: { key, name, looks, at, rare? }, for the capsule's mark and the hatch). Without one, it is S.growPod unchanged.
 // A pod of his own pair is written with the lean kept on it (pod.lean: the parent whose copy gives way).
-export function growPod(st, pod, settings, now) {
-  if (!pod?.cassette) return S.growPod(st, pod, settings, now);
+export function growPod(st, pod, settings, now, want = null) {
+  if (!pod?.cassette) return S.growPod(st, pod, settings, now, want);
   const row = pod.cassette;
   const price = essenceOf(row);
   if (!S.canPay(st, 0, 0, price)) return { ok: false, why: "short" };
@@ -80,7 +80,7 @@ export function growPod(st, pod, settings, now) {
   if (written.refused) return { ok: false, why: "refused", refused: written.refused };
   const before = pod.genome;
   const leaned = pod.lean; pod.genome = written.genome; delete pod.cassette; delete pod.lean;
-  const result = S.growPod(st, pod, settings, now);
+  const result = S.growPod(st, pod, settings, now, want);
   if (!result.ok) { pod.genome = before; pod.cassette = row; if (leaned) pod.lean = leaned; return result; }
   st.s -= price;
   if (!Array.isArray(st.cassettesUsed)) st.cassettesUsed = [];
