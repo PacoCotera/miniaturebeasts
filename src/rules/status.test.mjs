@@ -118,6 +118,7 @@ test('status_fill: a full dew cup, a charged stone and an unread strike mark in 
     status_fill(out, g, lv);
     assert.equal(out.check, check);
     assert.deepEqual([out.mark_x, out.mark_y], [x, y]);
+    if (check === CHECK_TAKE_CHARGE) assert.equal(out.check_a, 0);   // charged, not only warm
   }
 });
 

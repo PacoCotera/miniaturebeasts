@@ -15,6 +15,7 @@ test('the pictures load with the sizes and foot offsets the page keeps them at',
   assert.equal(s.charged.length, 2);
   assert.equal(s.warm.length, 2);
   assert.deepEqual([a.art.shadow.width, a.art.shadow.height, a.art.shadow.dx, a.art.shadow.dy], [42, 8, -5, 24]);
+  assert.deepEqual([a.art.shadow_b.width, a.art.shadow_b.height, a.art.shadow_b.dx, a.art.shadow_b.dy], [48, 10, -8, 22]);
   assert.deepEqual([a.art.cup_full.width, a.art.cup_full.height], [32, 32]);
   assert.deepEqual([a.art.mark_read.width, a.art.mark_read.height], [16, 16]);
   assert.deepEqual([a.art.shard.width, a.art.shard.height], [16, 12]);
