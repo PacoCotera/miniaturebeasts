@@ -11,7 +11,8 @@ import { place_hand, place_hand_piece, place_hand_bare } from '../store/place-ha
 import { level_make } from '../store/level.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
-import { game_set_bare } from '../state/game.mjs';
+import { game_set_bare, game_set_cell, game_set_pos } from '../state/game.mjs';
+import { gift_windstep } from './call-next.mjs';
 import { weather_mark, weather_keep, weather_marks_clear } from '../state/weather.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { far_hold_cells } from './far-hold.mjs';
@@ -285,4 +286,22 @@ test('a found Hollow Tree\'s bush, the nearest within 3 tiles, bears again when 
   gift_hollow(g);
   assert.equal(game_place(g, 5).bare[0], 0, 'the bush at its roots bears again');
   assert.equal(game_place(g, 5).bare[1], 1, 'a bush elsewhere does not');
+});
+
+test('standing on a found Windstep\'s tile, the Call reads the eight places round it onto the map; off its tile, or not found, it does not', () => {
+  const g = game_make();
+  g.world.map = map_with(1);                            // the landmark's tile (4, 4) in cell 5
+  game_cell_lift(g, 5, 4, 4);
+  game_set_cell(g, 5, 0);
+  game_set_pos(g, 3, 4);
+  gift_windstep(g, g.world);
+  assert.equal(g.rev[4] + g.rev[6], 0, 'off its tile: nothing');
+  game_set_pos(g, 4, 4);
+  gift_windstep(g, g.world);
+  for (const c of [4, 6]) assert.equal(g.rev[c], 1, 'a neighbour is on the map');
+  assert.equal(g.rev[8], 0, 'a place two away is not');
+  game_set_cell(g, 9, 0);
+  g.rev[4] = 0;
+  gift_windstep(g, g.world);
+  assert.equal(g.rev[4], 0, 'a place with no Windstep: nothing');
 });
