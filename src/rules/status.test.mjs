@@ -364,6 +364,24 @@ test('goal: a pod in the Case is Bring it home whoever is met', () => {
   assert.deepEqual([out.goal, out.goal_id], [GOAL_HOME, 0]);
 });
 
+test('goal: a pod in the Case with a free cradle leaves the line to the Loika fed today; her pod in the Case, or a full Case, brings it home', () => {
+  const lv = field(9, 9);
+  const g = at(lv, 4, 4, DIR_UP);
+  night_met_add(g.night, 8, 2);
+  night_fed_add(g.night, 8);
+  hold_pod_put_her(g.hold, g.hold.pod_n, { ground: 0, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
+  const out = status_new();
+  status_fill(out, g, lv);
+  assert.deepEqual([out.goal, out.goal_id], [GOAL_FED, 8]);
+  hold_pod_put_her(g.hold, g.hold.pod_n, { ground: 0, how: HOW_SLAB, day: 1, loika: NO_LOIKA, bx: 0, by: 0 });
+  status_fill(out, g, lv);
+  assert.equal(out.goal, GOAL_HOME);
+  g.hold.pod_n = 1;
+  g.hold.pod_loika[0] = 8;
+  status_fill(out, g, lv);
+  assert.equal(out.goal, GOAL_HOME);
+});
+
 test('goal: Bring it home carries the side of the start; close by in the start place itself', () => {
   const lv = field(9, 9);
   const g = at(lv, 4, 4, DIR_UP);
