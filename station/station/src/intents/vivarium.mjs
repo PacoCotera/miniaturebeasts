@@ -131,10 +131,11 @@ function wallConfirm(h, target) {
 }
 // ✓ on a row of the room list: the free place takes the mibi at once and free (the card returns, the ring stays on it, the wall resorts); here and full say why; Add a room opens its panel and returns here
 // Move to began on the room's card: it ends there, the room she went to shown with the ring on her (several moved: the nearest mibi)
-const endMoveFrom = (h, id = null) => {
-  const v = viv(h); if (!v.moveFrom || v.move) return;
-  v.moveFrom = false; v.view = "room"; ringAfterLeaving(h);
-  if (id != null && build(h).props.focus.targets.some((t) => t.id === "resident." + id)) { v.f = "resident." + id; v.last = id; }
+const endMoveFrom = (host, mibiId = null) => {
+  const state = viv(host); if (!state.moveFrom || state.move) return;
+  state.moveFrom = false; state.view = "room"; ringAfterLeaving(host);
+  const her = "resident." + mibiId;   // the mibi that moved: the ring follows her into the room she went to
+  if (mibiId != null && build(host).props.focus.targets.some((t) => t.id === her)) { state.f = her; state.last = mibiId; }
 };
 function moveConfirm(h, id, b) {
   const v = viv(h), st = h.st, M = Sg(h).msg, m = S.mibiById(st, v.move.id ?? v.move.ids?.[0]); if (!m) { v.move = null; return; }
