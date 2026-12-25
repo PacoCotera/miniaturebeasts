@@ -207,6 +207,19 @@ function key_up(name, on_key, codes, hold, arrows) {
   else if (ARROWS[name] === 1) arrow_up(codes[name], name === 'confirm' ? arrows.rest : arrows);
 }
 
+// While a page dialog is open (active() says so) the keyboard's up, down, check and back keys are the dialog's, not the game's:
+// on_key(name) gets each one, once per press. Escape stays the dialog's own close.
+const DIALOG_KEYS = ['up', 'down', 'confirm', 'back'];
+export function platform_dialog_keys(active, on_key) {
+  window.addEventListener('keydown', (event) => {
+    const name = NAME_OF_KEY[event.key];
+    if (!DIALOG_KEYS.includes(name) || event.ctrlKey || event.metaKey || event.altKey || event.key === 'Escape' || !active()) return;
+    if (event.target instanceof Element && event.target.closest('textarea, input[type="text"]') !== null) return;
+    event.preventDefault();
+    if (!event.repeat) on_key(name);
+  }, true);
+}
+
 // The page shows one device at a time: while the Station is in view the Companion's keys are not the keyboard's. The gate answers 1
 // while the Companion is the device in view.
 let keys_gate = () => 1;
