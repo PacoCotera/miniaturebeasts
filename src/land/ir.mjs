@@ -41,7 +41,7 @@ export function land_ir_new(decor, hold, Sea, rules) {
     patch_value: patch_values(rules.terrains),
     seed: -1, X: 0, Y: 0, v: 0, sea: 0, x0: 0, y0: 0, w: CELL_W, h: CELL_H,
     terrain: new Uint8Array(CELL_W * CELL_H), top: new Uint8Array(CELL_W * CELL_H), tone: new Uint8Array(CELL_W * CELL_H), has_top: 0,
-    laid: new Uint8Array(CELL_W * CELL_H), has_laid: 0,
+    laid: new Uint8Array(CELL_W * CELL_H), has_laid: 0, mouth: new Uint8Array(CELL_W * CELL_H),
     has_land: 0, land: { m: LAND_M, w: LAND_W, h: LAND_H, raised: new Uint8Array(LAND_W * LAND_H) },
     props: lists.props, decals: lists.decals, reeds: lists.reeds, wayups: ir_rects_new(IR_LIST_CAP), falls: ir_rects_new(IR_LIST_CAP),
     banks: ir_rects_new(IR_LIST_CAP),
@@ -80,7 +80,11 @@ function cell_take(record, cell) {
     record.terrain.set(cell.dterrain);
     record.top.set(cell.dtop);
     record.laid.set(cell.laid);
+    record.mouth.set(cell.mouth);
+    // creatures, decor and the hold read the land as it was: a mouth tile is grass there (the picture's path is ir-words.mjs `drawn`)
+    for (let tile = 0; tile < record.mouth.length; tile++) if (record.mouth[tile] === 1) record.terrain[tile] = cell.terrain[tile];
   } else {
+    record.mouth.fill(0);
     record.terrain.set(cell.terrain);
     record.top.set(cell.top);
   }
@@ -129,7 +133,7 @@ function tone_clear(record, x, y) {
   }
 }
 
-// One patch of the heart's ground: a ground kind of its own on the grass-like low ground only, or on a raised top's own ground.
+// One patch of the heart's ground: a ground kind of its own on the grass-like low ground only or on a raised top's own ground.
 function patch_lay(record, content, patch) {
   const value = record.patch_value[content.patch_kind[patch]];
   const top = PATCH_ON_TOP[content.patch_kind[patch]] === 1;
@@ -195,6 +199,7 @@ function sea_cell_ir(context, cell_x, cell_y, record) {
   record.has_top = 0;
   record.has_land = 0;
   record.has_laid = 0;
+  record.mouth.fill(0);
   rects_clear(record);
   record.L.pre.n = 0;
   record.L.dpre.n = 0;

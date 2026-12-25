@@ -1,12 +1,12 @@
-// A trail that runs to a ford goes on to one grass tile off it (owner bug 161; the reference's extendTrails, gen7/place.mjs, commits #842
-// to #845 after the pin f901589).
+// A trail that runs to a ford goes on to one grass tile off it, and window-mouths.mjs then lays that tile (owner bug 161, note 238; the
+// reference's extendTrails, gen7/place.mjs, commits #842 to #845 after the pin f901589).
 // The settle step gives up the last tiles of a trail beside a ford, so the trail stops 2 or more tiles short. This runs on the window the
 // cell was drawn from AFTER the cell's terrain was taken (cell.mjs): what the decor and the hold read is the land as it was, and the tiles
 // laid here are only the drawn land. From each ford tile a trail ran to, the nearest path tile within EXT_REACH (a king's step) that is 3
 // or more tiles from it is run on in a straight line towards the ford, at the width the trail has 3 tiles back from that end (1 or 2,
 // never more), a column at a time on grass only, until one grass tile off the ford. It runs through props on its own tiles; it stops
 // before a tile that is not grass or touches a ford. Where a column's 2 x 2 blocks cannot be drawn (water at a diagonal) the line takes
-// ONE step sideways towards the ford (same width) and goes on; never a second.
+// ONE step sideways towards the ford (same width) and goes on; never a second. window-mouths.mjs then lays the path on to the crossing.
 // A ford a trail ran to that crosses nothing (water on one side only, the settle step having filled the stream's other bank) is a tan
 // lobe on the bank: it is drawn as grass, so the path stops a grass tile off the water.
 //   land_win_extend(win)   changes win.t in place; answers the number of tiles it changed (0: nothing was changed). It reads
@@ -14,6 +14,7 @@
 import { TV_DEEP, TV_WATER, TV_PATH, TV_GRASS, TV_FORD } from './terrain-k.mjs';
 import { land_win_blocks_ok } from './window-tidy.mjs';
 import { EXT_REACH, WIN_W } from './window-k.mjs';
+import { land_win_mouths } from './window-mouths.mjs';
 
 const SIDE_STEP = Int32Array.of(-1, 1, -WIN_W, WIN_W);   // the tile beside another: west, east, north, south
 const UNSET = 99;   // the distance of no path tile found
@@ -266,5 +267,6 @@ export function land_win_extend(win) {
   if (ext.nf === 0) return 0;
   ext.laid = 0;
   runs_make(win);
-  return ext.laid + lobes_trim(win);
+  const trim = lobes_trim(win);
+  return ext.laid + trim + land_win_mouths(win);
 }

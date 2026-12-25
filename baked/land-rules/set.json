@@ -145,7 +145,17 @@
       "drawAs": "path"
     },
     "ford-ground": {
-      "drawAs": "sand"
+      "same": ["path"],
+      "fill": {
+        "sheets": ["fill-ford-ground.png"]
+      },
+      "over": [
+        {
+          "kind": "beach",
+          "lowers": ["deep", "water"],
+          "sheets": ["over-ford-edge.png"]
+        }
+      ]
     },
     "bridge": {
       "drawAs": "path"
@@ -162,28 +172,148 @@
         },
         {
           "kind": "flat",
-          "lowers": ["earth", "sand", "mud", "path"],
+          "lowers": ["earth", "sand", "ford-ground", "mud", "path"],
           "sheets": ["over-grass-flat.png"]
         },
         {
-          "kind": "bank-end-w",
+          "kind": "bank-mix-w01",
           "late": true,
           "lowers": [],
           "mix": {
-            "sw": ["deep", "water"],
-            "se": ["sand"]
+            "water": ["deep", "water"],
+            "mask": 1
           },
-          "sheets": ["over-grass-bank-end-w.png"]
+          "sheets": ["over-grass-bank-mix-w01.png"]
         },
         {
-          "kind": "bank-end-e",
+          "kind": "bank-mix-w02",
           "late": true,
           "lowers": [],
           "mix": {
-            "sw": ["sand"],
-            "se": ["deep", "water"]
+            "water": ["deep", "water"],
+            "mask": 2
           },
-          "sheets": ["over-grass-bank-end-e.png"]
+          "sheets": ["over-grass-bank-mix-w02.png"]
+        },
+        {
+          "kind": "bank-mix-w03",
+          "late": true,
+          "lowers": [],
+          "mix": {
+            "water": ["deep", "water"],
+            "mask": 3
+          },
+          "sheets": ["over-grass-bank-mix-w03.png"]
+        },
+        {
+          "kind": "bank-mix-w04",
+          "late": true,
+          "lowers": [],
+          "mix": {
+            "water": ["deep", "water"],
+            "mask": 4
+          },
+          "sheets": ["over-grass-bank-mix-w04.png"]
+        },
+        {
+          "kind": "bank-mix-w05",
+          "late": true,
+          "lowers": [],
+          "mix": {
+            "water": ["deep", "water"],
+            "mask": 5
+          },
+          "sheets": ["over-grass-bank-mix-w05.png"]
+        },
+        {
+          "kind": "bank-mix-w06",
+          "late": true,
+          "lowers": [],
+          "mix": {
+            "water": ["deep", "water"],
+            "mask": 6
+          },
+          "sheets": ["over-grass-bank-mix-w06.png"]
+        },
+        {
+          "kind": "bank-mix-w07",
+          "late": true,
+          "lowers": [],
+          "mix": {
+            "water": ["deep", "water"],
+            "mask": 7
+          },
+          "sheets": ["over-grass-bank-mix-w07.png"]
+        },
+        {
+          "kind": "bank-mix-w08",
+          "late": true,
+          "lowers": [],
+          "mix": {
+            "water": ["deep", "water"],
+            "mask": 8
+          },
+          "sheets": ["over-grass-bank-mix-w08.png"]
+        },
+        {
+          "kind": "bank-mix-w09",
+          "late": true,
+          "lowers": [],
+          "mix": {
+            "water": ["deep", "water"],
+            "mask": 9
+          },
+          "sheets": ["over-grass-bank-mix-w09.png"]
+        },
+        {
+          "kind": "bank-mix-w10",
+          "late": true,
+          "lowers": [],
+          "mix": {
+            "water": ["deep", "water"],
+            "mask": 10
+          },
+          "sheets": ["over-grass-bank-mix-w10.png"]
+        },
+        {
+          "kind": "bank-mix-w11",
+          "late": true,
+          "lowers": [],
+          "mix": {
+            "water": ["deep", "water"],
+            "mask": 11
+          },
+          "sheets": ["over-grass-bank-mix-w11.png"]
+        },
+        {
+          "kind": "bank-mix-w12",
+          "late": true,
+          "lowers": [],
+          "mix": {
+            "water": ["deep", "water"],
+            "mask": 12
+          },
+          "sheets": ["over-grass-bank-mix-w12.png"]
+        },
+        {
+          "kind": "bank-mix-w13",
+          "late": true,
+          "lowers": [],
+          "mix": {
+            "water": ["deep", "water"],
+            "mask": 13
+          },
+          "sheets": ["over-grass-bank-mix-w13.png"]
+        },
+        {
+          "kind": "bank-mix-w14",
+          "late": true,
+          "lowers": [],
+          "mix": {
+            "water": ["deep", "water"],
+            "mask": 14
+          },
+          "sheets": ["over-grass-bank-mix-w14.png"]
         },
         {
           "kind": "flat-top",
@@ -224,7 +354,7 @@
       "over": [
         {
           "kind": "flat",
-          "lowers": ["sand", "grass", "drygrass", "turf"],
+          "lowers": ["sand", "ford-ground", "grass", "drygrass", "turf"],
           "sheets": ["over-litter.png"]
         }
       ]
@@ -253,7 +383,7 @@
         },
         {
           "kind": "flat",
-          "lowers": ["water", "sand", "litter", "drygrass", "turf"],
+          "lowers": ["water", "sand", "ford-ground", "litter", "drygrass", "turf"],
           "sheets": ["over-scree.png"]
         }
       ]
@@ -263,7 +393,7 @@
       "over": [
         {
           "kind": "flat",
-          "lowers": ["earth", "sand", "mud", "path", "grass", "litter", "drygrass", "turf", "scree"],
+          "lowers": ["earth", "sand", "ford-ground", "mud", "path", "grass", "litter", "drygrass", "turf", "scree"],
           "sheets": ["over-scrub.png"],
           "full": "over-scrub-full.png",
           "variants": ["over-scrub~v1.png", "over-scrub~v2.png", "over-scrub~v3.png"]
@@ -277,7 +407,7 @@
       "over": [
         {
           "kind": "rim",
-          "lowers": ["earth", "sand", "mud", "path", "grass", "litter", "drygrass", "turf", "scree", "scrub"],
+          "lowers": ["earth", "sand", "ford-ground", "mud", "path", "grass", "litter", "drygrass", "turf", "scree", "scrub"],
           "sheets": ["over-thicket.png"]
         }
       ]
@@ -289,7 +419,7 @@
       "over": [
         {
           "kind": "bank",
-          "lowers": ["earth", "sand", "path", "grass", "litter", "drygrass", "turf", "scree"],
+          "lowers": ["earth", "sand", "ford-ground", "path", "grass", "litter", "drygrass", "turf", "scree"],
           "sheets": ["over-cliff.png"]
         },
         {

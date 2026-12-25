@@ -104,6 +104,7 @@ function trail_make(win) {
   win.ring = new Int32Array(8);
   win.tips = list_new(TIPS_CAP, ['x', 'y', 'dx', 'dy']);
   win.trail_t = bytes();
+  win.mouth = bytes();   // 1 on a tile the path was laid on to a mouth (window-mouths.mjs): drawn ground only
   win.ro = { count: 0, dist: new Int32Array(RUNON_CANDS), x: new Int32Array(RUNON_CANDS), y: new Int32Array(RUNON_CANDS), sx: 0, sy: 0,
     cx: 0, cy: 0, un: 0, uk: new Int32Array(UNDO_CAP), uv: new Uint8Array(UNDO_CAP) };
   win.ext = { nf: 0, ford: new Int32Array(WIN_N), comp: new Int32Array(WIN_N), ncomp: 0, done: bytes(), cells: new Int32Array(EXT_CELLS),

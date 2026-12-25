@@ -5,8 +5,8 @@
 //   rules.thas / tz / tblock    by terrain value (256): defined, z, blocks the walk (play 'block' or 'deep')
 //   rules.grass / cliff / cliffV / litterV / pathTopAs   a terrain value, or -1 (pathTopAs: the path-top ground as it is drawn)
 //   rules.zorder                the defined values, lowest z first
-//   rules.lay[v]                { has, z, fillCount, fillRow, ground, drawAs, hasVariants, kinds: [{ tag, lowers,
-//   hasMix, mixSw, mixSe, fullCount, over, variants }] }
+//   rules.lay[v]                { has, z, fillCount, fillRow, ground, drawAs, same, hasVariants, kinds: [{ tag, lowers,
+//   hasMix, mixWater, mixMask, fullCount, over, variants }] }
 //   rules.tone / litter         { on, of, also, row, rowRaised } and { on, over, fill }
 //   rules.P / pk / pieceSprite  the piece table (src/land/relief.mjs), the kinds the cliff places, and the decal sprite of each piece kind
 //   rules.sprites / pairs       the tile set's sprite table (group code, kind word, footprint) and its rows (tiles, full variants)
@@ -24,8 +24,8 @@ const json = (path) => JSON.parse(readFileSync(BASE + path, 'utf8'));
 
 function kind_of(k) {
   const rows = k.rows || {};
-  return { tag: TAGS[k.kind] || TAG_NONE, lowers: k.lowers.slice(), hasMix: !!k.mix, mixSw: k.mix ? k.mix.sw.slice() : [], mixSe: k.mix
-    ? k.mix.se.slice() : [],
+  return { tag: TAGS[k.kind] || TAG_NONE, lowers: k.lowers.slice(), hasMix: !!k.mix,
+    mixWater: k.mix ? k.mix.water.slice() : [], mixMask: k.mix ? k.mix.mask : 0,
     fullCount: k.fullCount, over: rows.over === undefined ? -1 : rows.over, variants: rows.variants ? rows.variants.slice() : null };
 }
 
@@ -33,11 +33,12 @@ function layer_of(spec) {
   const kinds = spec.kinds.map(kind_of);
   return { has: 1, z: spec.z, fillCount: spec.fillCount === undefined ? 0 : spec.fillCount, fillRow: spec.fillRow === undefined
     ? -1 : spec.fillRow, ground: spec.ground === undefined ? -1 : spec.ground,
-    drawAs: spec.drawAs === undefined ? -1 : spec.drawAs, hasVariants: kinds.some((k) => k.variants !== null), kinds };
+    drawAs: spec.drawAs === undefined ? -1 : spec.drawAs, same: spec.same ? spec.same.slice() : [],
+    hasVariants: kinds.some((k) => k.variants !== null), kinds };
 }
 
 function layers_of(table) {
-  const none = { has: 0, z: 0, fillCount: 0, fillRow: -1, ground: -1, drawAs: -1, hasVariants: false, kinds: [] };
+  const none = { has: 0, z: 0, fillCount: 0, fillRow: -1, ground: -1, drawAs: -1, same: [], hasVariants: false, kinds: [] };
   const lay = new Array(VALUES).fill(none);
   for (const [value, spec] of table) lay[value] = layer_of(spec);
   return lay;

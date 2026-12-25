@@ -47,7 +47,9 @@ function finds_of(ir) {
 }
 
 function ground_of(ir, rules) {
-  const dg = terrainLayers({ id: ir.id, w: ir.w, h: ir.h, terrain: ir.terrain, origin: ir.origin, tone: ir.tone, top: ir.top }, rules);
+  // the picture's ground reads the terrain as it is drawn
+  const terrain = ir.drawn || ir.terrain;
+  const dg = terrainLayers({ id: ir.id, w: ir.w, h: ir.h, terrain, origin: ir.origin, tone: ir.tone, top: ir.top }, rules);
   if (dg.errors > 0) return { dg, ground: [] };
   apply_open_edges(dg, ir, rules);
   return { dg, ground: packDepth(layers_to_tile_ids(dg, rules), dg.w1, dg.h1).map((tiles) => ({ tiles })) };

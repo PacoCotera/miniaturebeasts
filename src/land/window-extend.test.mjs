@@ -18,18 +18,19 @@ function short_trail() {
   for (const y of [ROW, ROW + 1]) win.t[y * cols + FORD_X] = TV_FORD;
   win.t[(ROW - 1) * cols + FORD_X] = TV_WATER;   // the stream the ford crosses: water on both sides of it
   win.t[(ROW + 2) * cols + FORD_X] = TV_WATER;
+  for (const y of [ROW, ROW + 1]) win.t[y * cols + FORD_X + 1] = TV_WATER;   // and its far side
   win.trail_t.set(win.t);
   for (const y of [ROW, ROW + 1]) win.trail_t[y * cols + FORD_X - 1] = TV_PATH;
   return win;
 }
 
-test('a trail that stopped short of a ford runs on, as wide as it is, to one grass tile off it', () => {
+test('a trail that stopped short of a ford runs on, as wide as it is, to the ford', () => {
   const win = short_trail();
   const cols = win.W;
   assert.ok(land_win_extend(win) > 0);
   for (const y of [ROW, ROW + 1]) {
     assert.equal(win.t[y * cols + FORD_X - 2], TV_PATH);
-    assert.equal(win.t[y * cols + FORD_X - 1], TV_GRASS);
+    assert.equal(win.t[y * cols + FORD_X - 1], TV_PATH);
     assert.equal(win.t[y * cols + FORD_X], TV_FORD);
   }
 });

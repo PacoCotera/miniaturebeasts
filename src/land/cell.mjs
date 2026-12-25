@@ -33,6 +33,7 @@ function cell_new() {
   return {
     x0: 0, y0: 0, w: CELL_W, h: CELL_H, terrain: new Uint8Array(CELL_W * CELL_H), top: new Uint8Array(CELL_W * CELL_H),
     drawn: 0, dterrain: new Uint8Array(CELL_W * CELL_H), dtop: new Uint8Array(CELL_W * CELL_H), laid: new Uint8Array(CELL_W * CELL_H),
+    mouth: new Uint8Array(CELL_W * CELL_H),
     wayups: list_new(['x', 'y', 'w', 'h']), banks: list_new(['x', 'y', 'w', 'h']),
     falls: list_new(['x', 'y', 'w', 'h', 'held', 'run']),
     land: { m: LAND_M, w: LAND_W, h: LAND_H, raised: new Uint8Array(LAND_W * LAND_H) },
@@ -64,6 +65,13 @@ function area_take(win, terrain, top) {
   }
 }
 
+// The window's bytes src of the area into the array out.
+function area_copy(win, src, out) {
+  const ox = HX * CW - 1;
+  const oy = HY * CH - 1;
+  for (let row = 0; row < CELL_H; row++) out.set(src.subarray((oy + row) * win.W + ox, (oy + row) * win.W + ox + CELL_W), row * CELL_W);
+}
+
 // The cell as it is DRAWN (owner bug 161; the reference's cellExt): the
 // terrain with the trails run on to the fords (window-extend.mjs) and the
 // tops made again over it, and the tiles laid. The decor and the hold read
@@ -71,10 +79,15 @@ function area_take(win, terrain, top) {
 // (ir.mjs) reads the drawn arrays. A cell with no ford a trail ran to is drawn as it is (drawn 0). Changes the window.
 function cell_drawn(record, win) {
   record.drawn = 0;
+  record.mouth.fill(0);
   if (land_win_extend(win) === 0) return;
   land_tops(win);
   area_take(win, record.dterrain, record.dtop);
-  for (let i = 0; i < CELL_W * CELL_H; i++) record.laid[i] = record.dterrain[i] === TV_PATH && record.terrain[i] !== TV_PATH ? 1 : 0;
+  area_copy(win, win.mouth, record.mouth);
+  // a tile of a mouth is drawn ground only: what stands on it stays (the creatures and the hold read it), so it is not a tile laid
+  for (let tile = 0; tile < CELL_W * CELL_H; tile++) {
+    record.laid[tile] = record.dterrain[tile] === TV_PATH && record.terrain[tile] !== TV_PATH && record.mouth[tile] === 0 ? 1 : 0;
+  }
   record.drawn = 1;
 }
 

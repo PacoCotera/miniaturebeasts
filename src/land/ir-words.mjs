@@ -2,7 +2,8 @@
 // `land_bake` and `land_ir_read` take, so the chain runs on the port's own IR. The one place the IR's codes become words; the baker and the
 // checker both call it.
 //   land_ir_words(record)   the object of the record (ir.mjs) as land_ir left it: origin, seed, id, w, h, type, names, tileset, mirror,
-//                      mood, terrain, top (only when some raised tile holds a ground other than grass), land (a land cell's), props,
+//                      mood, terrain, drawn (the terrain with the path laid to a crossing's mouth: only the picture's ground reads it),
+//                      top (only when some raised tile holds a ground other than grass), land (a land cell's), props,
 //                      decals,
 //                      canopy, hearts, clues, finds, landmarks, openings, spawns, wayups, reedbanks, tone, inner, ground, signs, traces,
 //                      strikes, pieces, shelter, stamps, soft, falls, banks (only when there are some)
@@ -11,6 +12,7 @@
 import { FAM_WORDS } from './decor-k.mjs';
 import { PX, IR_TYPE, IR_TILESET } from './ir-k.mjs';
 import { ir_hold_words } from './ir-words-hold.mjs';
+import { TV_PATH, LAND_GRASS_FAMILY } from './terrain-k.mjs';
 
 function rects_words(rects) {
   const list = [];
@@ -40,6 +42,16 @@ function decals_words(decals, words) {
   return list;
 }
 
+// The terrain as it is drawn: the tiles of the path laid to a crossing's mouth hold path where the terrain still holds grass
+// (a heart's patch that took the tile keeps its ground).
+function drawn_of(record, terrain) {
+  const drawn = Uint8Array.from(terrain);
+  for (let tile = 0; tile < drawn.length; tile++) {
+    if (record.mouth[tile] === 1 && LAND_GRASS_FAMILY[terrain[tile]] === 1) drawn[tile] = TV_PATH;
+  }
+  return drawn;
+}
+
 function copy_bytes(bytes, count) {
   return Uint8Array.from(bytes.subarray(0, count));
 }
@@ -66,6 +78,7 @@ export function land_ir_words(record) {
     origin: { x: record.x0, y: record.y0 }, seed: record.seed, id: `g7-${record.X}-${record.Y}`, w: record.w, h: record.h, type: IR_TYPE,
     names: hold.names, tileset: IR_TILESET, mirror: false, mood: '', terrain: copy_bytes(record.terrain, record.w * record.h),
   };
+  ir.drawn = drawn_of(record, ir.terrain);
   land_keys(ir, record);
   Object.assign(ir, {
     canopy: [], hearts: [], clues: [], finds: hold.finds, landmarks: hold.landmarks, openings: hold.openings, spawns: hold.spawns,

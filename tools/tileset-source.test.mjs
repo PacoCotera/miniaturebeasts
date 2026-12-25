@@ -61,6 +61,6 @@ test('the tile set in git: every tile and sprite has a unique name and a licence
       assert.equal(one.licence === 'CC0-1.0', typeof one.kit === 'string', one.name);
     }
   }
-  assert.equal(set.tiles.length, 335);
+  assert.equal(set.tiles.length, 375);
   assert.equal(set.sprites.length, 192);
 });
