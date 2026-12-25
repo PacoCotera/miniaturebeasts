@@ -217,6 +217,39 @@ test('flag, three kinds seen and an earlier sighting in one place: no two marks 
   for (let k = 0; k < 4; k++) assert.equal(count(view, 10 + k), 144, 'mini ' + k + ' whole: nothing drawn over it');
 });
 
+test('the close size draws no flag, so no mark steps aside: a sighting on the flag\'s own tile stands on it', () => {
+  const game = game_make();
+  game.days = 7;
+  her_seen_put(game.her, 40, FLAG, 7, FLAG_TILE[1] * 256 + FLAG_TILE[0]);
+  const [x, y] = tile_middle(MAP_SIZE_CLOSE, 0, FLAG_TILE[0], FLAG_TILE[1]);
+  const view = draw(game, MAP_SIZE_CLOSE);
+  assert.equal(at(view, x, y), colour_of(MAPPIECE_LOIKA_SEEN_40), 'on its own tile');
+  assert.equal(count(view, colour_of(MAPPIECE_FLAG_20)), 0, 'no flag');
+});
+
+test('a mark that steps off the flag keeps clear of a mark standing on its own tile beside the flag, drawn before or after it', () => {
+  const [fx, fy] = [12, 14];                                              // a flag in the middle of its place: both sides are free
+  loaded.map.flag_x[FLAG] = fx;
+  loaded.map.flag_y[FLAG] = fy;
+  try {
+    for (let dy = -4; dy <= 4; dy++) {
+      for (let dx = -10; dx <= 10; dx++) {
+        if (Math.abs(dx) < 7 && Math.abs(dy) < 7) continue;               // the sighting's own tile touches the flag
+        const game = game_make();
+        game.days = 7;
+        podw_put(game.place[FLAG].pod, fx, fy, 0, 0);                     // steps off the flag
+        lift(game, FLAG, fx, fy);
+        her_seen_put(game.her, 40, FLAG, 7, (fy + dy) * 256 + fx + dx);
+        const view = draw(game, MAP_SIZE_REACH);
+        const where = dx + ',' + dy;
+        assert.equal(count(view, colour_of(MAPPIECE_FLAG_20)), 400, 'the flag whole at ' + where);
+        assert.equal(count(view, colour_of(MAPPIECE_LOIKA_SEEN_20)), 400, 'the sighting whole at ' + where);
+        assert.equal(count(view, colour_of(MAPPIECE_POD_20)), 400, 'the pod whole beside the flag at ' + where);
+      }
+    }
+  } finally { loaded.map.flag_x[FLAG] = FLAG_TILE[0]; loaded.map.flag_y[FLAG] = FLAG_TILE[1]; }
+});
+
 test('the skull stands in the place\'s mark row, MAPROW_INSET in from its bottom left, where the cell holds one; not at the close', () => {
   const game = game_make();
   const skull = colour_of(MAPPIECE_SKULL_20);

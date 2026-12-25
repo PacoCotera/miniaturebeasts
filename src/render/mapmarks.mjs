@@ -26,7 +26,7 @@ import { known_signs } from '../state/map-signs.mjs';
 // the page has not loaded the creature art.
 const scene = {
   view: null, art: null, game: null, map: null, win: null, size: 0, creature: null, fade: null, signs: null,
-  hide: null, trod_colour: -1, own_scale: 1, plate: 0,
+  hide: null, trod_colour: -1, own_scale: 1, plate: 0, scan: 0,   // scan: 1 while the flag's place's tile marks are only noted
   flag_left: 0, flag_top: 0, flag_wide: 0, flag_high: 0, place_left: 0, place_right: 0,   // the flag in the place being drawn (flag_place)
 };
 // Where the mark being asked about stands: a tile of its place, or a side; and the mini a kind's mark draws.
@@ -262,7 +262,8 @@ function flag_place(cell, left, top) {
   const scale = scene.win.scale;
   scene.place_left = left;
   scene.place_right = left + MAPFILE_TILES_W * scale;
-  scene.flag_wide = cell === scene.game.start_cell && scene.map.ok === 1 ? art.widths[MAPPIECE_FLAG_20] : 0;
+  const flagged = cell === scene.game.start_cell && scene.map.ok === 1;
+  scene.flag_wide = flagged && scene.size !== MAP_SIZE_CLOSE ? art.widths[MAPPIECE_FLAG_20] : 0;   // the close size draws no flag
   if (scene.flag_wide === 0) return;
   scene.flag_high = art.heights[MAPPIECE_FLAG_20];
   const x = left + scene.map.flag_x[cell] * scale + (scale >> 1) - (scene.flag_wide >> 1);
@@ -275,6 +276,10 @@ function flag_place(cell, left, top) {
 // flag, so only one place has any.
 const landed = [];
 
+// The boxes (x, y, wide, high each) of the flag's place's tile marks clear of the flag, noted before the rows are drawn so a mark that
+// steps aside also keeps clear of marks drawn after it.
+const kept = [];
+
 // Does the box (x, y, wide, high) lie over the flag?
 function on_flag(x, y, wide, high) {
   return scene.flag_wide !== 0 && x < scene.flag_left + scene.flag_wide && x + wide > scene.flag_left
@@ -282,14 +287,20 @@ function on_flag(x, y, wide, high) {
 }
 
 // Does the box lie over the flag or over a mark that stepped aside in the place `cell`?
-function taken(cell, x, y, wide, high) {
-  if (on_flag(x, y, wide, high)) return true;
-  if (cell !== scene.game.start_cell) return false;
-  for (let at = 0; at < landed.length; at += 4) {
-    const across = x < landed[at] + landed[at + 2] && x + wide > landed[at];
-    if (across && y < landed[at + 1] + landed[at + 3] && y + high > landed[at + 1]) return true;
+function over_any(list, x, y, wide, high) {
+  for (let at = 0; at < list.length; at += 4) {
+    const across = x < list[at] + list[at + 2] && x + wide > list[at];
+    if (across && y < list[at + 1] + list[at + 3] && y + high > list[at + 1]) return true;
   }
   return false;
+}
+
+// With `tile_marks` 1 a tile mark's box counts too (a mark stepping aside); the row and kinds slots keep clear of the flag and of marks
+// that stepped aside only, as on main they ignore the tile marks.
+function taken(cell, x, y, wide, high, tile_marks) {
+  if (on_flag(x, y, wide, high)) return true;
+  if (cell !== scene.game.start_cell) return false;
+  return over_any(landed, x, y, wide, high) || (tile_marks === 1 && over_any(kept, x, y, wide, high));
 }
 
 // The flag is drawn last, so a mark that would lie under it steps aside: the left edge for a wide by high mark at (x, y), moved to the
@@ -303,7 +314,7 @@ function aside_x(cell, x, y, wide, high) {
   const sides = nearer_left ? [before, after] : [after, before];
   let to = x;
   for (const side of sides) {
-    if (side >= scene.place_left && side + wide <= scene.place_right && !taken(cell, side, y, wide, high)) { to = side; break; }
+    if (side >= scene.place_left && side + wide <= scene.place_right && !taken(cell, side, y, wide, high, 1)) { to = side; break; }
   }
   if (to !== x) landed.push(to, y, wide, high);
   return to;
@@ -350,6 +361,19 @@ function loikas_hidden(row, cell) {
   return scene.hide !== null && scene.hide[cell] === 1 && LOIKA_ROWS.includes(row.mark);
 }
 
+// Notes the box of the mark being asked about, if it stands clear of the flag (a mark over the flag steps aside and is noted where it
+// lands). His own marks and the flag itself are left out.
+function note_box(row, piece, left, top) {
+  if (row.mark === MAPMARK_FLAG || (row.mark >= MAPMARK_OWN && row.mark < MAPMARK_OWN + MARK_SHAPES)) return;
+  mark_middle(row, left, top, middle);
+  const kind = piece === MAPPIECE_KIND_MINI;
+  const wide = kind ? CREATURE_MINI_SIZE : scene.art.widths[piece];
+  const high = kind ? CREATURE_MINI_SIZE : scene.art.heights[piece];
+  const x = middle.x - (wide >> 1);
+  const y = middle.y - (high >> 1);
+  if (!on_flag(x, y, wide, high)) kept.push(x, y, wide, high);
+}
+
 // The mark of a row standing on a tile or a side, its piece's middle on `middle`: a kind's mini, the trodden dot in the scene's colour
 // when it has one, else the piece as it is.
 function middle_blit(row, piece, cell, left, top) {
@@ -378,10 +402,12 @@ function row_draw(row, cell, left, top) {
   if (piece === MAPPIECE_NONE || loikas_hidden(row, cell)) return;
   const ask = ASKS[row.mark];
   flag_place(cell, left, top);
+  if (scene.scan === 1 && scene.flag_wide === 0) return;
   const instances = ask.count(cell);
   for (let k = 0; k < instances; k++) {
     spot.faded = 0;
     if (ask.there(cell, k) === 0) continue;
+    if (scene.scan === 1) { if (row.stand !== MAPSTAND_ROW && row.stand !== MAPSTAND_KINDS) note_box(row, piece, left, top); continue; }
     if (row.stand === MAPSTAND_ROW) { row_blit(piece, cell, left, top); continue; }
     if (row.stand === MAPSTAND_KINDS) { kinds_blit(cell, left, top); continue; }
     mark_middle(row, left, top, middle);
@@ -417,6 +443,20 @@ function scene_take(view, loaded, game, win, show) {
   scene.fade = minis_loaded ? loaded.set.fade : null;
 }
 
+// Notes the tile marks of the flag's place, when the window holds it and it has a flag, before anything is drawn.
+function note_start_place(win, show) {
+  const cell = scene.game.start_cell;
+  const col = (cell % MAPFILE_CELLS_W) - win.col;
+  const line = ((cell / MAPFILE_CELLS_W) | 0) - win.row;
+  if (col < 0 || line < 0 || col >= win.cols || line >= win.rows) return;
+  scene.scan = 1;
+  for (const row of MAPMARK_ROWS) {
+    if (row_shown(row, show) === 0) continue;
+    row_draw(row, cell, win.x + col * MAPFILE_TILES_W * win.scale, win.y + line * MAPFILE_TILES_H * win.scale);
+  }
+  scene.scan = 0;
+}
+
 // Draws the marks of every place of the window into view. win: { x, y, scale, col, row, cols, rows }, the places `cols` across and `rows`
 // down from place (col, row) of the land, the first one's corner at (x, y) of the view and `scale` pixels a tile; a place off the land
 // has none.
@@ -434,6 +474,8 @@ export function mapmarks_draw(view, loaded, game, win, show) {
   row_used.fill(0);
   kinds_used.fill(0);
   landed.length = 0;
+  kept.length = 0;
+  note_start_place(win, show);
   for (const row of MAPMARK_ROWS) {
     if (row_shown(row, show) === 0) continue;
     for (let j = 0; j < win.rows; j++) {
