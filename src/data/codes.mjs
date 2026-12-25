@@ -277,7 +277,12 @@ export const MSG_SIGN_RING_MORE = 117;   // a sign: the Tuliko along, the first 
 export const MSG_SIGN_HIDE = 118;   // a sign: the Wickle at his heel hides him in the reeds, first time: "The stems close round you..."
 export const MSG_SIGN_NOSE_HERE = 119;   // a sign: the Untuva at his heel smells a buried pod, first time, he stands next to its tile
 export const MSG_SIGN_NOSE_NEAR = 120;   // the same, he is farther off
+export const MSG_SIGN_LANDMARK = 121;    // a sign: a landmark the Station named is found; the map and look around draw its mark
+export const MSG_SIGN_LANDMARK_Q = 122;  // a sign: a landmark the Station told of, not found yet
+export const MSG_SIGN_BED = 123;         // a sign: the bed of a Loika he fed today
+export const MSG_SIGN_KEEPS = 124;       // a sign: the dotted ring of a haunt she keeps by day
+export const MSG_SIGN_SEEN = 125;        // a sign: where a Loika was last seen
 // a = her id (NO_LOIKA for a plain pod), b = the pods in the case: "Your Case is full (2 of 2) · Pillar sleeps on in her pod"
-export const MSG_CASE_FULL = 121;
-export const MSG_PUT_DOWN = 122;      // a = her id (NO_LOIKA for a plain pod): a pod of the case put down in front, "The pod · put down"
-export const MSG_COUNT = 123;
+export const MSG_CASE_FULL = 126;
+export const MSG_PUT_DOWN = 127;      // a = her id (NO_LOIKA for a plain pod): a pod of the case put down in front or beside him, "The pod · put down"
+export const MSG_COUNT = 128;

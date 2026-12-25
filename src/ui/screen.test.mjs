@@ -99,7 +99,7 @@ test('in a place the bottom line names the menu, which is what back opens', () =
 
 test('the peek shows no message and no goal', () => {
   screen_show({ ...status_new(), phase: PHASE_PLACE }, 'meadow', -1, 1);
-  screen_peek(status_new());
+  screen_peek(status_new(), '');
   assert.equal(rect_now().h, 0);
 });
 

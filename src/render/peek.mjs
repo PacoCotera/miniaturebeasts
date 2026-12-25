@@ -37,7 +37,7 @@ const far = new Uint8Array(WIN * MAPFILE_TILES_W * WIN * MAPFILE_TILES_H);   // 
 const answers = answer_new();
 // the window as the marks' drawer asks for it (render/mapmarks.mjs)
 const marks_win = { x: 0, y: 0, scale: 0, col: 0, row: 0, cols: WIN, rows: WIN };
-const PEEK_MARKS = { size: MAP_SIZE_CLOSE, layers: MAP_SHOW[0] };
+const PEEK_MARKS = { size: MAP_SIZE_CLOSE, layers: MAP_SHOW[0], plate: 1 };
 // What a draw is made from, set by peek_draw: the view, the game, the world record, the page's files, the tile size shown, the corner
 // of the place in play, the window's first place as a column and a row of the land; and the realm cell of the place being cut.
 const scene = { view: null, game: null, held: null, loaded: null, tp: 0, x0: 0, y0: 0, col: 0, row: 0, cell: 0 };
