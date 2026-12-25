@@ -28,7 +28,7 @@ export const TILE_X = WALK_X;
 export const TILE_Y = WALK_Y;
 const TILE_WALKS = 4;
 export const TILE_STEPS = 5;
-const TILE_AT = new Int32Array(6);   // the walk's four numbers (render/dig.mjs), then walks and steps
+const TILE_AT = new Int8Array(6);    // the walk's four numbers (render/dig.mjs), then walks and steps
 export function partner_tile(sc) {
   const place = game_here(sc.game);
   TILE_AT[TILE_WALKS] = dig_help_walk(sc.game, sc.now, TILE_AT);

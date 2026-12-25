@@ -119,6 +119,13 @@ export function dig_help_event(game, at, now, motion) {
   help[HELP_BEGAN] = now + (Math.abs(help[HELP_TX] - help[HELP_FX]) + Math.abs(help[HELP_TY] - help[HELP_FY])) * DIG_WALK_MS;
 }
 
+// Does the show go on? It ends for good when he leaves the place or steps before the digs end (she is called back to his heel): the way
+// then stands whole, as the rules made it at the press.
+function help_on(game) {
+  if (help[HELP_BEGAN] >= 0 && (help[HELP_CELL] !== game.cell || game_here(game).pt_stay !== PARTNER_AWAY)) help[HELP_BEGAN] = -1;
+  return help[HELP_BEGAN] >= 0 ? 1 : 0;
+}
+
 // Where she is while she goes to the bank: a straight walk, along the row then along the column, one tile a moment. Fills `at` (WALK_X,
 // WALK_Y the tile; WALK_ODD 1 on every other tile; WALK_FACE -1 when she goes left) and says 1; 0 when she is not walking.
 export const WALK_X = 0;
@@ -126,8 +133,7 @@ export const WALK_Y = 1;
 export const WALK_ODD = 2;
 export const WALK_FACE = 3;
 export function dig_help_walk(game, now, at) {
-  if (help[HELP_BEGAN] < 0 || now >= help[HELP_BEGAN] || help[HELP_CELL] !== game.cell) return 0;
-  if (game_here(game).pt_stay !== PARTNER_AWAY) return 0;   // his next step called her back: she is at his heel
+  if (help_on(game) === 0 || now >= help[HELP_BEGAN]) return 0;
   const along = Math.abs(help[HELP_TX] - help[HELP_FX]);
   const total = along + Math.abs(help[HELP_TY] - help[HELP_FY]);
   const done = total - Math.ceil((help[HELP_BEGAN] - now) / DIG_WALK_MS);
@@ -140,18 +146,14 @@ export function dig_help_walk(game, now, at) {
 }
 
 // Is she still going to the bank (no dig shows yet, and the way is not shown)?
-const help_walking = (game, now) => (help[HELP_BEGAN] >= 0 && now < help[HELP_BEGAN] && help[HELP_CELL] === game.cell ? 1 : 0);
+const help_walking = (game, now) => (help_on(game) === 1 && now < help[HELP_BEGAN] ? 1 : 0);
 
 // The dig of his Rupar that shows at `now` (1 to 3), or 0 when none does (she is still walking, or they are over); the last one stays
 // on show for its own time, as the digs of a wild one do.
 export function dig_help_stage(game, now) {
-  if (help[HELP_BEGAN] < 0) return 0;
-  if (now < help[HELP_BEGAN]) {
-    if (help[HELP_CELL] !== game.cell) help[HELP_BEGAN] = -1;
-    return 0;
-  }
+  if (help_on(game) === 0 || now < help[HELP_BEGAN]) return 0;
   const stage = Math.floor((now - help[HELP_BEGAN]) / WILD_DIG_MS) + 1;
-  if (stage > STAGE_LAST || help[HELP_CELL] !== game.cell) help[HELP_BEGAN] = -1;
+  if (stage > STAGE_LAST) help[HELP_BEGAN] = -1;
   return help[HELP_BEGAN] < 0 ? 0 : stage;
 }
 
