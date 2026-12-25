@@ -11,6 +11,7 @@ import * as S from "../src/state.mjs";
 import * as N from "../src/nursery.mjs";
 import { podsProps } from "../src/views/pods-props.mjs";
 import { intent } from "../src/intents/pods.mjs";
+import { openNursery } from "../src/intents/nursery.mjs";
 import { createFocus } from "../../ui/focus.mjs";
 S.useNameList("en-short-1");
 
@@ -120,7 +121,20 @@ test("the pad: ◀ from a row to the capsules (the one last on), ▶ on the last
   intent(h, "rail.0", "step:up"); intent(h, "rail.0", "step:up"); assert.deepEqual(u.ring, { z: "chip", i: 0 });
   intent(h, "rail.0", "step:right"); assert.equal(u.order, "parents"); assert.equal(u.ring.z, "chip"); intent(h, "rail.0", "step:left"); assert.equal(u.order, "newest");
   intent(h, "rail.0", "confirm"); assert.equal(u.order, "parents", "✓ on the chip changes the order"); intent(h, "rail.0", "step:down"); assert.deepEqual(u.ring, { z: "shelf", i: 0 });
-  u.ring = { z: "caps", i: 1 }; intent(h, "rail.0", "confirm"); assert.deepEqual([u.ring, u.chosenCap], [{ z: "shelf", i: 1 }, 1], "the list (the row last on), that capsule kept");
+  u.ring = { z: "caps", i: 1 }; intent(h, "rail.0", "confirm");
+  assert.deepEqual([u.ring, u.chosenCap], [{ z: "shelf", i: 0 }, 1], "the row last on (the top row, from the chip), that capsule kept");
+});
+
+test("▶ on a pod row reaches the order chip; a tap on it sorts; ▼ returns to the row he left; the place is kept", () => {
+  const { st, sv } = home(["pond", "meadow", "rock"].map((origin, at) => podOf(at, origin, at + 1)));
+  const u = base({ ring: { z: "shelf", i: 2 } }), h = host(st, sv, u);
+  intent(h, "rail.0", "step:right"); assert.deepEqual(u.ring, { z: "chip", i: 0 }, "one press from the last row");
+  intent(h, "rail.0", "step:right"); assert.deepEqual([u.order, u.ring.z], ["parents", "chip"], "the second sorts, the ring stays");
+  intent(h, "rail.0", "step:down"); assert.deepEqual(u.ring, { z: "shelf", i: 2 }, "the row he left, not the top row");
+  u.ring = { z: "shelf", i: 1 }; intent(h, "order", "confirm");
+  assert.deepEqual([u.order, u.ring.z], ["newest", "chip"], "a tap on the chip sorts with the ring on a row");
+  u.ring = { z: "shelf", i: 1 }; intent(h, "rail.0", "back"); openNursery(h);
+  assert.deepEqual(u.ring, { z: "shelf", i: 1 }, "the row he left, after leaving and coming back");
 });
 
 test("the blue key's hint shows with any row, also on the shelf 'Show the pods' left; the order is at the head's right", () => {
