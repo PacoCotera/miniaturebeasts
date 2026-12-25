@@ -211,18 +211,19 @@ function key_up(name, on_key, codes, hold, arrows) {
 // on_key(name) gets each one, once per press, and no other listener hears it. The press is used up to its key-up and its repeats, so
 // the key that closes the dialog does not also reach the game. Escape stays the dialog's own close, its press used up the same way.
 const DIALOG_KEYS = ['up', 'down', 'confirm', 'back'];
+function dialog_key(event) {
+  if (!DIALOG_KEYS.includes(NAME_OF_KEY[event.key]) || event.ctrlKey || event.metaKey || event.altKey) return false;
+  return !(event.target instanceof Element && event.target.closest('textarea, input[type="text"]') !== null);
+}
 export function platform_dialog_keys(active, on_key) {
   const used = new Set();
   window.addEventListener('keydown', (event) => {
-    if (used.has(event.code)) { event.preventDefault(); event.stopImmediatePropagation(); return; }
-    const name = NAME_OF_KEY[event.key];
-    if (!(DIALOG_KEYS.includes(name) || event.key === 'Escape') || event.ctrlKey || event.metaKey || event.altKey || !active()) return;
-    if (event.target instanceof Element && event.target.closest('textarea, input[type="text"]') !== null) return;
+    if (!used.has(event.code) && !(dialog_key(event) && active())) return;
     used.add(event.code);
     event.stopImmediatePropagation();
     if (event.key === 'Escape') return;
     event.preventDefault();
-    on_key(name);
+    if (!event.repeat && active()) on_key(NAME_OF_KEY[event.key]);
   }, true);
   window.addEventListener('keyup', (event) => {
     if (used.delete(event.code)) event.stopImmediatePropagation();
