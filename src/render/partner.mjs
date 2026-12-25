@@ -4,9 +4,12 @@ import { game_here } from '../state/game.mjs';
 import { partner_hidden } from '../state/partner-lights.mjs';
 import { WICKLE_GRASS_DROP } from './foot-walk.mjs';
 import { curl_own, curl_art } from './creaturepose.mjs';
-import { PARTNER_STAY, PARTNER_NOSE, PARTNER_WATCH_KIND, PARTNER_ALERT_FRAME, PW_NONE, PW_SETTLE } from '../data/partner.mjs';
+import {
+  PARTNER_STAY, PARTNER_AWAY, PARTNER_NOSE_KIND, PARTNER_WATCH_KIND, PARTNER_ALERT_FRAME, PW_NONE, PW_SETTLE,
+} from '../data/partner.mjs';
 import { WILD_PLANTED_MS, WILD_SETTLED_MS, PARTNER_BOB_MS } from '../data/effects.mjs';
 import { partner_weather } from '../state/partner-weather.mjs';
+import { dig_help_stage, dig_help_frame } from './dig.mjs';
 
 export const POSE_IDLE = 0;   // at his heel
 export const POSE_CURL = 1;   // waiting at night
@@ -15,6 +18,7 @@ export const POSE_PLANTED = 4; // planted at his side in rain (her lee): the Azk
 export const POSE_SETTLED = 5; // at his heel, weather is coming (the Peplos): her settled frames. From here the poses are the weather's
 export const POSE_BOB = 6;     // at his heel, it will clear soon (the Peplos): her bob frames
 export const POSE_NOSE = 7;    // the Untuva beside the pod she smelled: her head-down frame (eat 2), turned to it
+export const POSE_DIG = 8;     // his Rupar digs a way: her eat frame of the dig with its soil over it (render/dig.mjs)
 export const POSE_WAIT = 3;   // waiting by day, a kind with no alert frame, or at night no curl of its own: her idle frame, held
 
 export function partner_drawn(game) {
@@ -37,12 +41,16 @@ export function partner_in_pack(frames) {
   return frames > 0 ? 1 : 0;
 }
 
+// Her pose where a help of hers took her: the Untuva has her face down to her pod, the Rupar waits as she stands.
+const away_pose = (game) => (game.dock.mibi_sp[game.partner] === PARTNER_NOSE_KIND ? POSE_NOSE : POSE_WAIT);
+
 // Which of her poses she shows on her tile.
-export function partner_pose(game, night, lee) {
+export function partner_pose(game, night, lee, now) {
   if (lee === 1) return POSE_PLANTED;
+  if (dig_help_stage(game, now) > 0) return POSE_DIG;
   const place = game_here(game);
-  // gone to a pod she smelled she has her face down toward it, on her way and where she waits
-  if (place.pt_stay === PARTNER_NOSE) return POSE_NOSE;
+  // gone to a pod she smelled she has her face down toward it, on her way and where she waits; the Rupar who dug a way waits as she stands
+  if (place.pt_stay === PARTNER_AWAY) return away_pose(game);
   if (place.pt_stay !== PARTNER_STAY) {
     const reading = partner_weather(game);
     return reading === PW_NONE ? POSE_IDLE : reading === PW_SETTLE ? POSE_SETTLED : POSE_BOB;
@@ -69,6 +77,7 @@ export function partner_lift(pose, sc) {
 // Her frame as the Peplos reads the weather (her two settled frames or her four bob frames in a loop; with less motion the first of each),
 // or as the Untuva sniffs her pod (her head-down frame).
 function held_frame(pose, art, idle, sc) {
+  if (pose === POSE_DIG) return dig_help_frame(art, dig_help_stage(sc.game, sc.now));
   if (pose === POSE_NOSE) return sniff_frame(art, idle);
   if (pose === POSE_SETTLED) return art.creature_peplos_settled[sc.motion !== 0 ? Math.floor(sc.now / WILD_SETTLED_MS) % 2 : 0];
   return art.creature_peplos_bob[sc.motion !== 0 ? PARTNER_BOB_FRAMES[bob_beat(sc)] : 0];

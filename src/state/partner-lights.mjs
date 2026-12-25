@@ -2,8 +2,8 @@
 // and the rules ask. Reads only the game record (in a place the slot is a cell: the place he is in); state/partner.mjs holds the writers.
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import {
-  PARTNER_HEEL, PARTNER_NOSE, PARTNER_CALM_REACH, PARTNER_CALM_MIN, PARTNER_ELDER_TIMES, PARTNER_GLOW_BASE, PARTNER_GLOW_VIGOUR,
-  PARTNER_NOSE_BASE, PARTNER_NOSE_VIGOUR
+  PARTNER_HEEL, PARTNER_AWAY, PARTNER_CALM_REACH, PARTNER_CALM_MIN, PARTNER_ELDER_TIMES, PARTNER_GLOW_BASE, PARTNER_GLOW_VIGOUR,
+  PARTNER_REACH_BASE, PARTNER_REACH_VIGOUR
 } from '../data/partner.mjs';
 import { MIBI_VIGOUR_MASK, MIBI_ELDER_BIT } from '../data/dock.mjs';
 import { hiding_at } from './sites.mjs';
@@ -14,9 +14,9 @@ export function partner_heel(game) {
   return game.partner >= 0 && game.phase === PHASE_PLACE && game.place[game.slot].pt_stay === PARTNER_HEEL ? 1 : 0;
 }
 
-// Is she waiting on a buried pod she smelled (the Untuva's nose, rules/partner-nose.mjs)? The ← menu's row says "come" then.
-export function partner_nosing(game) {
-  return game.partner >= 0 && game.phase === PHASE_PLACE && game.place[game.slot].pt_stay === PARTNER_NOSE ? 1 : 0;
+// Is she waiting where a help of hers took her (the Untuva by a pod, the Rupar at a way she dug)? The ← menu's row says "come" then.
+export function partner_away(game) {
+  return game.partner >= 0 && game.phase === PHASE_PLACE && game.place[game.slot].pt_stay === PARTNER_AWAY ? 1 : 0;
 }
 
 // Her vigour, 0.5 to 1: what the Station handed over at the dock in percent; a mibi with none (an old save, one carried already) is full.
@@ -36,9 +36,9 @@ export function partner_glow_reach(game) {
   return Math.round(PARTNER_GLOW_BASE + PARTNER_GLOW_VIGOUR * partner_vigour(game));
 }
 
-// How far the Untuva smells a buried pod, in tiles: 1 + 2 x her vigour to the whole tile (3 at full vigour, 2 at the lowest).
-export function partner_nose_reach(game) {
-  return Math.round(PARTNER_NOSE_BASE + PARTNER_NOSE_VIGOUR * partner_vigour(game));
+// How far her help reaches, in tiles (the Untuva's nose, the Rupar's spade): 1 + 2 x her vigour to the whole tile (3 full, 2 lowest).
+export function partner_reach(game) {
+  return Math.round(PARTNER_REACH_BASE + PARTNER_REACH_VIGOUR * partner_vigour(game));
 }
 
 // Does she light his way: she is at his heel and her kind is the Tuikis (her tail glows gold). Told to stay, she does not.

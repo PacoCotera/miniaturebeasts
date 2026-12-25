@@ -137,7 +137,7 @@ function partner_draw(port, art, sc) {
   const place = game_here(sc.game), kind = sc.game.dock.mibi_sp[sc.game.partner];
   const frames = creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES);
   if (partner_in_pack(frames) === 0) return;
-  const pose = partner_pose(sc.game, light_is_night(sc.light), sc.lee);
+  const pose = partner_pose(sc.game, light_is_night(sc.light), sc.lee, sc.now);
   const walks = (pawn_step_frame(sc.fx.pl, sc.now, sc.motion) === 1 || sc.fx.pl.settled === 0) && pose === POSE_IDLE && frames >= 2;
   const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + (walks ? CREATURE_IDLE_FRAMES : 0)];
   const frame = partner_frame(pose, art, idle, sc);

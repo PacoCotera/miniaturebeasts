@@ -23,14 +23,18 @@ export const WORD_BLOCK_WATER = 'Water · no way across';
 export const WORD_BLOCK_TREE = 'Tree · in the way';
 export const WORD_BLOCK_STONE = 'Stone · in the way';
 export const WORD_BLOCK_ROCK = 'Steep rock · no way over';
-// A mud, scree or earth-bank tile refuses the step until a partner who crosses it is along (the reference's WADE_BUMP, SCREE_BUMP,
-// BANK_BUMP; a Tuliko takes him over mud and scree); the check button says what is lacking.
+// A mud or scree tile refuses the step until a partner who crosses it is along (the reference's WADE_BUMP, SCREE_BUMP; a Tuliko takes
+// him over mud and scree); the check button says what is lacking.
 export const WORD_BLOCK_WADE = 'Shallow water · a Tuliko could take you over';
 export const WORD_BLOCK_SCREE = 'Loose scree · a Tuliko could take you over';
-export const WORD_BLOCK_BANK = 'Earth bank · needs a digger';
 export const WORD_CHECK_TULIKO = 'Needs a Tuliko';
 export const WORD_CHECK_GO_ACROSS = 'Go across';
-export const WORD_CHECK_DIGGER = 'Needs a digger';
+// The Rupar at his heel digs a way up or down an earth bank (the editor's words, 12-22): the check button, then the lines of her three digs
+// and of the way opening, up and down (rules/partner-dig.mjs).
+export const WORD_CHECK_DIG_UP = 'Earth bank · dig a way up';
+export const WORD_CHECK_DIG_DOWN = 'Earth bank · dig a way down';
+export const WORD_DIG_UP = ['the spade paws go', 'the earth slides down behind', 'the soil climbs the wall', 'there is a way up now'];
+export const WORD_DIG_DOWN = ['the spade paws go', 'the edge crumbles away', 'the earth slides down ahead', 'there is a way down now'];
 export const WORD_CHECK_PUT_DOWN = 'Put down the fruit';
 export const WORD_CHECK_PRESS_DIM = 'Press on a stone or tree';
 // A hole a Rupar left (the editor's words): on rock field it is not in turf.

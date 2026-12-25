@@ -10,7 +10,7 @@ import { expedition_press, expedition_put_down, expedition_next } from './rules/
 import { her_page_screen } from './rules/her-screen.mjs';
 import { keep_wait_row } from './rules/keep.mjs';
 import { partner_stay, partner_come } from './rules/partner.mjs';
-import { partner_heel, partner_nosing } from './state/partner-lights.mjs';
+import { partner_heel, partner_away } from './state/partner-lights.mjs';
 import { night_her_cancel } from './rules/night.mjs';
 import { cassettes_card_close } from './rules/cassette.mjs';
 import { end_far, end_run } from './rules/end.mjs';
@@ -53,7 +53,7 @@ function menu_press(game, held, action) {
 
 // The menu opens with her page's row when a Loika met is in sight and with the Wait row the place's rules give (keep_wait_row).
 function menu_up(game, sealed) {
-  menu_open(game, sealed, her_page_screen(game), keep_wait_row(game), partner_heel(game) + 2 * partner_nosing(game));
+  menu_open(game, sealed, her_page_screen(game), keep_wait_row(game), partner_heel(game) + 2 * partner_away(game));
 }
 
 // A wait pressed from the menu, or the next slice of the rest it began: the rule runs, and the row says what a Wait is now (the part the
@@ -72,7 +72,7 @@ const ROW_ACTS = [];
 ROW_ACTS[ROW_END] = (game) => menu_end(game);
 ROW_ACTS[ROW_WAIT] = (game, held) => menu_waited(game, held, ACT_WAIT);
 // her partner waits where she is (or, on the pod she smelled, comes to his heel): the menu shuts
-ROW_ACTS[ROW_STAY] = (game) => { if (partner_nosing(game) === 1) partner_come(game); else partner_stay(game); menu_shut(game); };
+ROW_ACTS[ROW_STAY] = (game) => { if (partner_away(game) === 1) partner_come(game); else partner_stay(game); menu_shut(game); };
 
 // What each row that opens another screen does once the menu is shut, by the row's code.
 const ROW_OPENS = [];
