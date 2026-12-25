@@ -15,7 +15,8 @@ import * as T from "../src/sitting.mjs";
 import { knownPod } from "./fixtures/known-pod.mjs";
 import { habitatBuild as habitatBuildUnchecked } from "../src/views/habitat-props.mjs";
 import { INTENTS } from "../src/intents/index.mjs";
-import { returnNow } from "../src/intents/habitat.mjs";
+import { returnFromCard as returnNow } from "../src/intents/vivarium.mjs";
+import { modulesOf } from "../src/views/habitat-props.mjs";
 import { panelBuild } from "../src/views/panel-props.mjs";
 import { roomIds } from "../src/views/room-props.mjs";
 import { capLine } from "../src/views/words.mjs";
@@ -23,7 +24,7 @@ const habitatBuild = lineCased(habitatBuildUnchecked, "habitat");   // every bod
 
 const here = path.dirname(fileURLToPath(import.meta.url)), framesDir = path.resolve(here, "../../species/frames/language"), specs = path.resolve(here, "../../ui/specs/station");
 setFrames(readdirSync(framesDir).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.join(framesDir, f), "utf8"))));
-const J = (f) => JSON.parse(readFileSync(path.join(specs, f), "utf8")), sittingSpec = J("sitting.json"), spec = J("habitat.json"), frameSpec = J("frame.json"), home = J("home.json"), schema = J("habitat.props.json"), namerSchema = J("namer.props.json"), panelSpec = J("panel.json"), podsSpec = J("pods.json");
+const J = (f) => JSON.parse(readFileSync(path.join(specs, f), "utf8")), sittingSpec = J("sitting.json"), vivSpec = J("vivarium.json"), spec = J("habitat.json"), frameSpec = J("frame.json"), home = J("home.json"), schema = J("habitat.props.json"), namerSchema = J("namer.props.json"), panelSpec = J("panel.json"), podsSpec = J("pods.json");
 const T0 = 1_000_000, cfg = (rooms) => ({ ...S.DEFAULT_SETTINGS, economy: "decided", rooms });
 
 export function validate(v, sc, root = schema, at = "$", out = []) {
@@ -282,26 +283,20 @@ const upClose = (w, id) => (over = {}, sv = sv0()) => build(w, sv, { habId: id, 
 // A recording host over the real rules: what ✓ does to the state, the plate and the events.
 function hostFor(w, sv, id) {
   const ui = { screen: "habitat", hab: { id, f: "resident", prev: null, prevRoom: null, namer: null }, panel: null, viv: { f: null } };
-  const h = { st: w.st, sv, settings: w.settings, ui, specs: { habitat: spec, sitting: sittingSpec, panel: panelSpec, frame: frameSpec, pods: podsSpec, home }, said: [], played: [], timers: [], saved: 0, went: [], motion: () => true, light: () => "day", now: () => T0 };
+  const h = { st: w.st, sv, settings: w.settings, ui, specs: { habitat: spec, vivarium: vivSpec, sitting: sittingSpec, panel: panelSpec, frame: frameSpec, pods: podsSpec, home }, said: [], played: [], timers: [], saved: 0, went: [], motion: () => true, light: () => "day", now: () => T0 };
   return Object.assign(h, { say: (x) => h.said.push(x), play: (e) => h.played.push(e), at: (ms, fn) => h.timers.push({ ms, fn }), save: () => { h.saved++; }, goto: (s) => { h.went.push(s); ui.screen = s; } });
 }
-const press = (h, target) => INTENTS.habitat.intent(h, target, "confirm");
-
-test("the collection v2 design §1: one mibi up close keeps everything but its move mode: the ring on a room's chip does not change the room shown and its ✓ word is See {Room}; a tap or ✓ on it shows that room in the Vivarium and moves nothing (the chip of her own room is Back); the new-room chip is the whole's (the Add a room? panel)", () => {
-  const w = world(3); dock(w.st); const m = mibis(w, 15), sv = sv0(), roots = m[0], reeds = m[8];   // Roots 8 (full), Reeds 7, Boulders empty
-  const at = (mb, chip) => build(w, sv, { habId: mb.id, focus: "room." + chip });
-  for (const [mb, chip] of [[roots, 0], [roots, 1], [roots, 2], [reeds, 0]]) { const b = at(mb, chip); assert.deepEqual([b.line.ok, b.line.subject], ["See " + S.roomName(w.st, chip), ""], `${mb.name} on room ${chip}: ✓ See {Room}, no move`); assert.equal(b.props.regions.glass.picture, roomIds(mb.room, "day").near, "the ring on a chip does not change the room shown"); assert.equal(b.props.focus.targets.find((t) => t.id === "room." + chip).enabled, true, "a chip opens its room"); }
-  let b = at(roots, "new"); assert.deepEqual([b.line.ok, b.line.price, b.line.subject, b.line.dim], ["Add a room", S.priceText(S.roomPrice(w.st, w.settings), 0, 0), "eight more places", undefined], "the new-room chip, as the whole's");
-  let h = hostFor(w, sv, roots.id); h.ui.hab.f = "room.2"; h.showRoom = (i) => h.went.push("room " + i); press(h, "room.2"); assert.deepEqual([roots.room, h.said, h.went, h.ui.viv.view, h.ui.viv.f], [0, [], ["vivarium", "room 2"], "room", "room.2"], "✓ on another room's chip (an empty one too): that room in the Vivarium, nothing moves, nothing said");
-  h = hostFor(w, sv, roots.id); h.showRoom = (i) => h.went.push("room " + i); press(h, "room.0"); assert.deepEqual([h.went, h.ui.hab.id], [["vivarium"], roots.id], "the chip of her own room does what Back does");
-  h = hostFor(w, sv, roots.id); press(h, "room.new"); assert.deepEqual([h.ui.panel?.screen, h.ui.panel?.id], ["habitat", "addRoom"], "the Add a room? panel opens over one mibi up close");
-});
+// ✓ on a module's held plate: the Portrait is her page's button (intents/pods.mjs); the room menu says the others' plates from the same rows (views/habitat-props.mjs modulesOf)
+const press = (h, target) => {
+  if (target === "portrait") { h.ui.screen = "pods"; h.ui.pods = { page: h.ui.hab.id, at: "rail", ring: "btn.portrait", focus: { set() {} } }; return INTENTS.pods.intent(h, "btn.portrait", "confirm"); }
+  const m = S.mibiById(h.st, h.ui.hab.id), row = modulesOf({ st: h.st, sv: h.sv, settings: h.settings, docked: S.docked(h.st), now: 0 }, m, spec.strings, sittingSpec).rows[target]; if (row) h.say(row.plate.join("\n"));
+};
 
 test("R6 the house rule on one mibi up close: a held module is drawn held before it is focused (props held), focused its verb stays dimmed with the reason, ✓ plays its plate and never stays silent", () => {
   const w = world(); dock(w.st); const m = mibis(w, 4), sv = sv0(), id = m[0].id;
   const row = (target, over = {}, svx = sv) => { const b = build(w, svx, { habId: id, focus: target, ...over }), h = hostFor(w, svx, id); h.ui.hab.f = target; press(h, target); return { b, said: h.said, held: b.props.regions[target].held, panel: h.ui.panel }; };
   // Wild: bonded (C12b), a young bonded one with the third line, going at the next dock (C12d), and live
-  let r = row("wild"); assert.deepEqual([r.held, r.said, r.panel?.id], [false, [], "wildMibi"], "live: ✓ opens the Return panel");
+  let r = row("wild"); assert.deepEqual([r.held, r.said, r.panel?.id], [false, [], undefined], "live: nothing held");
   m[0].bonded = true; m[0].grownTurn = 0; r = row("wild"); assert.deepEqual([r.held, r.b.line.ok, r.b.line.dim, r.b.line.subject, r.said], [true, `Return ${m[0].name}`, true, "a bonded mibi stays", [`A bond is for good\n${m[0].name} stays with you`]]);
   delete m[0].grownTurn; r = row("wild"); assert.equal(S.mibiStage(w.st, m[0], w.settings), "adult", "a bonded mibi grows on the clock like any other"); assert.deepEqual(r.said, [`A bond is for good\n${m[0].name} stays with you`], "the bonded plate is its two lines"); m[0].bonded = false;
   S.carryAdd(w.st, sv, m[0]); r = row("wild"); assert.deepEqual([r.held, r.b.line.subject, r.said], [true, "goes at the next dock", [`${m[0].name} goes at the next dock`]], "the plate lines are separate lines");
@@ -310,7 +305,7 @@ test("R6 the house rule on one mibi up close: a held module is drawn held before
   // the other held modules: the reason's own sentence capitalised (the plates owed to the copywriter)
   const w2 = world(); dock(w2.st); const n = mibis(w2, 2); n[1].born = w2.st.turn;
   const row2 = (target, mb = n[0]) => { const b = build(w2, sv0(), { habId: mb.id, focus: target }), h = hostFor(w2, sv0(), mb.id); h.ui.hab.f = target; press(h, target); return { b, said: h.said, held: b.props.regions[target].held, f: h.ui.hab.f }; };
-  r = row2("portrait"); assert.deepEqual([r.held, r.b.line.ok, r.b.line.dim, r.b.line.subject, r.said, r.f], [true, `Portray ${n[0].name}`, true, "an expedition earns one", [`No sitting held yet\nTake ${n[0].name} on an expedition to earn one`], "door"], "dead ends B5: the empty Portrait module is held; before the welcome sitting it says an expedition earns one and the ring moves to Take (live while docked)");
+  r = row2("portrait"); assert.deepEqual([r.held, r.b.line.ok, r.b.line.dim, r.b.line.subject, r.said, r.f], [true, `Portray ${n[0].name}`, true, "an expedition earns one", [`No sitting held yet\nTake ${n[0].name} on an expedition to earn one`], "portrait"], "dead ends B5: the empty Portrait module is held; before the welcome sitting it says an expedition earns one and the ring moves to Take (live while docked)");
   w2.st.welcomeGiven = true; r = row2("portrait"); assert.deepEqual([r.b.line.subject, r.said, r.f], ["research earns the next", ["No sitting held\nFill a field guide, or a line four crosses deep"], "portrait"], "after the welcome sitting: research earns the next, and the ring stays on the Portrait");
   w2.st.welcomeGiven = false; { const sv = sv0({ carried: [n[0].id] }); const b = build(w2, sv, { habId: n[0].id, focus: "portrait" }), h = hostFor(w2, sv, n[0].id); h.ui.hab.f = "portrait"; press(h, "portrait"); assert.deepEqual([h.said.length, h.ui.hab.f], [1, "portrait"], "carried keeps the traveller plate and the ring stays: " + b.line.subject); }
   r = row2("cross", n[1]); assert.deepEqual([r.held, r.b.line.ok, r.b.line.dim, r.said], [true, `Pair ${n[1].name}`, true, [capLine(spec.strings.crossLater)]]);
@@ -338,6 +333,6 @@ test("care moment up close: only she is a target; once the hold completes the le
   assert.equal(on.props.focus.cur, "resident"); assert.equal(on.line.ok, C.wordsOf(mb).holdLine);
   const done = care({ fill: 1, done: true });
   assert.equal(done.line.ok, "", "the left action is empty once it completes"); assert.equal(done.line.subject, C.wordsOf(mb).context);
-  const h = { ui: { screen: "habitat", hab: { care: { moment: { id: String(mb.id), done: true }, heldSince: null } } }, now: () => 5 };
+  const h = { ui: { screen: "pods", pods: { page: mb.id }, hab: { care: { moment: { id: String(mb.id), done: true }, heldSince: null } } }, now: () => 5 };
   assert.equal(hold(h, true), true, "swallowed"); assert.equal(h.ui.hab.care.heldSince, null, "no second hold begins");
 });

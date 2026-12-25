@@ -146,11 +146,11 @@ test("T4 an old save with the day ledger loads clean: the ledger and trickleCap 
   const out = S.normalize(S.migrate(JSON.parse(JSON.stringify(st)))); assert.ok(!("bench" in out)); assert.deepEqual(JSON.parse(JSON.stringify(out)), JSON.parse(JSON.stringify(S.normalize(JSON.parse(JSON.stringify(before))))));
   assert.equal(out.d, 7); assert.ok(!("trickleCap" in S.DEFAULT_SETTINGS));
 });
-test("the frame hook watches only the shown resident, on Habitat, awake; Idle and other screens accumulate nothing", () => {
+test("the frame hook watches only the shown resident, on her page, awake; Idle and other screens accumulate nothing", () => {
   const st = bench(), [a, b] = st.mibis, base = { st, sv: sv0, settings, habId: a.id, dt: 250 }; a.habits = [];
   assert.equal(habitatShown(st, sv0, null).id, a.id); assert.equal(habitatShown(st, sv0, b.id).id, b.id); assert.equal(habitatShown(st, { with: a.id }, null).id, b.id, "the first not with you");
-  assert.equal(watchFrame({ ...base, screen: "home", idle: false }), null); assert.equal(watchFrame({ ...base, habId: null, screen: "habitat", idle: false }), null, "no mibi chosen up close: the fallback is never watched"); assert.equal(watchFrame({ ...base, habId: a.id, sv: { carried: [a.id] }, screen: "habitat", idle: false }), null, "a carried mibi is never watched"); assert.equal(watchFrame({ ...base, screen: "habitat", idle: true }), null); assert.equal(st.d, 0);
-  for (let i = 0; i < 240; i++) watchFrame({ ...base, screen: "habitat", idle: false }); assert.equal(st.d, 1); assert.equal(a.habits.length, 1);
+  assert.equal(watchFrame({ ...base, screen: "home", idle: false }), null); assert.equal(watchFrame({ ...base, habId: null, screen: "page", idle: false }), null, "no mibi chosen up close: the fallback is never watched"); assert.equal(watchFrame({ ...base, habId: a.id, sv: { carried: [a.id] }, screen: "page", idle: false }), null, "a carried mibi is never watched"); assert.equal(watchFrame({ ...base, screen: "page", idle: true }), null); assert.equal(st.d, 0);
+  for (let i = 0; i < 240; i++) watchFrame({ ...base, screen: "page", idle: false }); assert.equal(st.d, 1); assert.equal(a.habits.length, 1);
 });
 
 // ---- 5. who may cross: adults and elders, never a juvenile ----

@@ -29,7 +29,7 @@ static void build_panel(void) {
   int r[4]; v_srect(H, "regions.panel.rect", r); v_region("panel", LAYER_CHROME); kit_panel("panel", r[0], r[1], r[2], r[3], col("regions.panel.fill"), col("regions.panel.edge"), col("regions.panel.bevel"), 0);
 }
 /* her in her capsule: the interior, her picture standing on the moss line, the shell, the open door */
-static void build_capsule(void) {
+void hatchcard_capsule(void) {   /* also the name screen after a hatch (namer.c): the same layers, over the same props path */
   int cap[4]; v_srect(H, "regions.capsule.rect", cap);
   layer("capsule.interior", v_pstr("overlay.regions.capsule.interior"), cap);
   char pic[96]; snprintf(pic, sizeof pic, "%s", v_pstr("overlay.regions.capsule.juvenile.picture"));
@@ -164,7 +164,7 @@ static void build_goal(void) {
   if (has(mark)) { v_name("goal.mark"); v_sprite("goal.mark", mark, m[0], m[1], m[2], m[3]); }
 }
 void hatchcard_words(void) {
-  build_panel(); build_capsule(); build_head();
+  build_panel(); hatchcard_capsule(); build_head();
   int n = v_plen("overlay.regions.rows"); if (n > ROWS) n = ROWS;
   for (int i = 0; i < n; i++) build_row(i);
   build_foot(); build_goal();

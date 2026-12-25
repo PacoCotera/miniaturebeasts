@@ -109,6 +109,7 @@ export function podsBody(p = UI.pods) {
     st: G.st, sv: G.sv, settings: G.settings, docked: docked(), crates: S.bayCrates(G.st, G.sv).length, ui: p, focus: F.cur,
     now: Date.now(), time: timeNow(), restRules: SPECS.vivarium?.rules?.rest, answer: UI.answer, metrics: METRICS, light: lightNow(),
     diaryWords: { watchHabits: SPECS.habitat.strings.watchHabits, hatch: SPECS.hatchcard.strings },
+    greet: UI.hab.greet, care: INTENTS.care.propsOf(UI),
   });
   let body = podsProps(model(), SPECS.pods, SPECS.frame);
   if (body.mode === "page" && body.cur && F.cur !== body.cur) { F.cur = body.cur; body = podsProps(model(), SPECS.pods, SPECS.frame); }   // her page: the ring is the frame on the chapter in hand, so it follows ui.pods.lane
@@ -116,7 +117,9 @@ export function podsBody(p = UI.pods) {
   if (p.diary && body.diaryMax != null) p.diary.max = body.diaryMax;   // how far her diary can move on (the list's last first row that fills the panel)
   if (body.first !== (p.first ?? 0)) { p.first = body.first; body = podsProps(model(), SPECS.pods, SPECS.frame); }
   if (p === UI.pods && UI.panel && UI.panel.screen === "pods") UI.panel = null;
-  return p.namer ? withNamer(body, namerBuild({ st: G.st, mibi: null, ui: p.namer }, SPECS.namer)) : body;
+  const who = p.namer && p.namer.mode !== "land" ? mibiById(p.namer.id) : null;
+  if (p.namer && p.namer.mode !== "land" && !who) { p.namer = null; return body; }
+  return p.namer ? withNamer(body, namerBuild({ st: G.st, mibi: who, ui: p.namer }, SPECS.namer)) : body;
 }
 
 // The living window's inputs the views take from the host: the Station time (seconds of the day; the developer's "Station time" or the clock), the rest rules (vivarium.json rules.rest) and whether
@@ -175,7 +178,11 @@ export function habitatBody(light = lightNow()) {
     const pb = panelBuild({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, jump: G.settings.jump }, SPECS.panel, SPECS.frame, SPECS.pods);
     pn.focus = pb.overlay.focus.cur; body.props.overlay = pb.overlay; body.line = pb.line; body.requests = [...body.requests, ...pb.requests]; panelHold(pb);
   } else if (pn && pn.screen !== "pods") UI.panel = null;
-  else if (n && who) { const nb = namerBuild({ st: G.st, mibi: who, ui: n }, SPECS.namer); body.props.overlay = nb.overlay; body.line = nb.line; body.requests = [...body.requests, ...nb.requests]; } else if (n) UI.hab.namer = null;
+  else if (n && who) { const nb = namerBuild({ st: G.st, mibi: who, ui: n }, SPECS.namer);
+    if (n.mode === "meet" && S.inCapsule(G.st, who)) {   // the name screen after a hatch: her capsule as the hatch card shows it, not a room, and no strips (frame E of the drawing)
+      const card = hatchcardBuild({ st: G.st, settings: G.settings, mibi: who, goalLook: SPECS.pods.strings.goal.look }, SPECS.hatchcard);
+      nb.overlay.regions.capsule = card.overlay.regions.capsule; nb.requests = [...nb.requests, ...card.requests]; body.props.regions.capsuleOnly = true; }
+    body.props.overlay = nb.overlay; body.line = nb.line; body.requests = [...body.requests, ...nb.requests]; } else if (n) UI.hab.namer = null;
   else if (UI.hab.hatchcard) hatchcardOver(body);   // the hatch card: her capsule, whose she is, where she landed
   else if (pl && young && S.inCapsule(G.st, young)) {
     const placer = placerBuild({ st: G.st, settings: G.settings, mibi: young, light, ui: pl }, SPECS.placer);

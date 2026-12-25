@@ -130,7 +130,7 @@ test("◀ ▶ pick the second mibi; ✓ Pair them makes a pod on the shelf and o
   assert.equal(st.s, s0 - 1);
   assert.equal(ui.pods.view, "nursery");
   assert.equal(said.length, 0, "no plate over a page screen")
-  openPair(h, a); pairIntent(h, "rail.0", "back"); assert.equal(ui.screen, "habitat"); assert.equal(ui.hab.id, a.id);
+  openPair(h, a); pairIntent(h, "rail.0", "back"); assert.equal(ui.screen, "vivarium"); assert.equal(ui.hab.id, a.id);
 });
 
 test("the price lines: a refusal takes the takes line's place; they stand in the right column, 8 or more clear above the foot and below the chances", () => {

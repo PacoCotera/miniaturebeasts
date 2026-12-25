@@ -367,6 +367,7 @@ static void build_ring(const char *cur) {
 void habitat_words(void) {
   char cur[48]; snprintf(cur, sizeof cur, "%s", v_focus_cur());
   build_stage();
+  if (v_pbool("regions.capsuleOnly", 0)) return;   /* the name screen after a hatch: her capsule (the namer draws it), no room, no residents, no strips */
   { anim_state_t t; char from[96] = ""; int level = 0;   /* a move (events.move): the near painting from the old room's, 16 levels over its 200 ms */
     if (v_pbool("motion", 1) && anim_get(ANIM_DITHER, "glass", &t) && t.from_id[0] && t.ms > 0) { snprintf(from, sizeof from, "%s", t.from_id); level = 16 * t.elapsed / t.ms; if (level > 16) level = 16; }
     word_livingWindow(S, "glass", "regions.bezel", "regions.glass", "colours.glass", v_pstr("regions.glass.picture"), 0, 0, from[0] ? from : NULL, level); }

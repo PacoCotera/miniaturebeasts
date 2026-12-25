@@ -4,13 +4,14 @@
 // moment is the room's (intents/vivarium.mjs), kept there until its ring passes.
 import * as S from "../state.mjs";
 import * as C from "../care.mjs";
+import { openPage } from "./pods.mjs";
 
-export const careOf = (host) => (host.ui.screen === "habitat" ? host.ui.hab.care ?? null : null);
+export const careOf = (host) => (host.ui.screen === "pods" && host.ui.pods.page != null ? host.ui.hab.care ?? null : null);   // the care moment runs on her page
 // ✓ on her (or a tap on her) while the ring is on her in the room.
 export function openCare(host, mibi, moment) {
   const hab = host.ui.hab;
-  hab.id = mibi.id; hab.f = "resident"; hab.care = { moment, heldSince: null, shownAt: host.now() };
-  host.goto("habitat");
+  hab.id = mibi.id; hab.care = { moment, heldSince: null, shownAt: host.now() };
+  openPage(host, mibi, null, "vivarium");   // her page, the room kept to go back to; the ring on her picture
 }
 // A hold begins (✓ down, or a finger on her) or ends (let go).
 export function hold(host, on) {
@@ -23,7 +24,7 @@ export function hold(host, on) {
 // A finger on her (inside the picture's rectangle) or lifted: the same hold.
 export function touch(host, on, spot) {
   if (on) {
-    const across = spot[0], down = spot[1], [left, top, width, height] = host.specs.habitat.regions.resident.rect;
+    const across = spot[0], down = spot[1], [left, top, width, height] = host.specs.pods.regions.page.wide.left;
     if (!careOf(host) || across < left || across >= left + width || down < top || down >= top + height) return false;
   }
   return hold(host, on);

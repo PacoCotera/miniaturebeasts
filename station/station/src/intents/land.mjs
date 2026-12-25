@@ -16,7 +16,7 @@ import {
   landMibis, waitingOf, byLand, standsOf, ringedOf, ringStep, ringAround, ringTap, groundAt, ratioOf, settleOthers,
 } from "../views/yourland-props.mjs";
 import { asleepIds } from "../views/land-sleep.mjs";
-import { watchSaid } from "./habitat.mjs";
+import { watchSaid } from "./watch.mjs";
 import { filledLine } from "../views/diary-lines.mjs";
 import { enterPlace, placeAt, restShift, herPoint } from "../land-stand.mjs";
 import { MasterPending } from "../../../ui/assets.mjs";

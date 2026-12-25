@@ -28,6 +28,11 @@ const faceId = (frame, mb, away) => (away ? frame.regions.marks.face.away : fram
 // The four modules of one mibi up close and which of them are held (the house rule, the rooms screens 2b; habitat.json notes.houseRule): from the rules alone, so the props and the intent that plays a held verb's plate say the same thing.
 // `rows.<module>` is null while the module is live, else { ok (the verb, dimmed), subject (the reason, six words or fewer), plate (the lines ✓ plays), drawn (the module is drawn held before it is focused) }.
 // The reason's plate is signed for Wild (the rooms words C12b to d) and for a carried mibi (habitat.json travellerPlate); Cross, Portrait and the Companion have no signed plate words yet and say the reason itself, capitalised (owed to the copywriter).
+// Is she resting now (the household's stagger, vivarium.json rules.rest)? `time` is the Station time (seconds of the day).
+export function restingNow(st, sv, settings, time, rules, mibi) {
+  const here = S.homeMibis(st, sv);
+  return restOf(here.map((mb) => ({ id: String(mb.id), seed: hash(mb.id), species: S.speciesOf(mb), stage: S.mibiStage(st, mb, settings) })), time, rules)[String(mibi.id)] === "asleep";
+}
 export function modulesOf(m, shown, Sg, sittingSpec = null) {
   const { st, sv, settings } = m, docked = !!m.docked, where = docked ? "docked" : "away", travel = Sg.travellerContext[where], named = { name: shown.name };
   const out = S.isCarried(st, sv, shown), stage = S.mibiStage(st, shown, settings), plateT = Sg.travellerPlate[where].map((l) => fill(l, named));

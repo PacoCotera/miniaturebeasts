@@ -185,7 +185,7 @@ export function pageStagePicture(r) {
     for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { const X = x - ox, Y = y - oy; if (X < 0 || Y < 0 || X >= bw || Y >= bh) continue; const i = (Y * bw + X) * 4; out.put((LY + y) * W + LX + x, [sc[i] / 255, sc[i + 1] / 255, sc[i + 2] / 255], 1); } }
   { const cx = LX + LW * 0.45, cy = LY + LH * 0.45, rx = Math.max(LW * 0.45, LW * 0.55) * Math.SQRT2, ry = Math.max(LH * 0.45, LH * 0.55) * Math.SQRT2;   // the shade: clear to 45 % of the ellipse, then 42 % of #080a10 out to the corner
     paintPage(out, LX, LY, LX + LW, LY + LH, (x, y) => { const t = Math.hypot((x - cx) / rx, (y - cy) / ry); return t <= 0.45 ? null : [[8 / 255, 10 / 255, 16 / 255], 0.42 * clamp01((t - 0.45) / 0.55)]; }); }
-  const body = pixels(coatMaster(`mibi-adult-${r.species}-304x312`, r.species, r.coat));
+  const body = r.bare ? null : pixels(coatMaster(`mibi-adult-${r.species}-304x312`, r.species, r.coat));
   if (body) { const bw = r.body.w, bh = Math.round((bw * 312) / 304), sc = resample(body, 304, 312, bw, bh);
     for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const X = r.body.x + x, Y = r.body.y + y, i = (y * bw + x) * 4; if (X < LX || Y < LY || X >= LX + LW || Y >= LY + LH || !sc[i + 3]) continue; out.put(Y * W + X, [sc[i] / 255, sc[i + 1] / 255, sc[i + 2] / 255], sc[i + 3] / 255); } }
   for (const s of r.spots) { const [x1, y1, x2, y2] = s.line; paintPage(out, Math.min(x1, x2) - 3, Math.min(y1, y2) - 3, Math.max(x1, x2) + 3, Math.max(y1, y2) + 3, (x, y) => [PAGE_CREAM, 0.85 * clamp01(1.5 - segDist(x, y, x1, y1, x2, y2))]); }
@@ -204,6 +204,13 @@ export function pageStagePicture(r) {
       if (!c.hand) return [Q.fill.map((v) => v / 255), edge];
       const inner = clamp01(0.5 - (sd + F.border)); return [PAGE_ORANGE, inner > 0.999 ? F.fillPct / 100 : edge - inner * (1 - F.fillPct / 100)]; });
     pageRing(out, x0 + Q.ringX + Q.ring / 2, y0 + Q.h / 2, Q.ring, c.petals.split(","), c.chapter); }
+  for (const b of r.buttons ?? []) {   // the Portrait and Rename buttons under the rows: a row's fill and corner; the one in hand framed as the chapter in hand is
+    const F = r.frame, x0 = b.x, y0 = b.y;
+    paintPage(out, x0 - 2, y0 - 2, x0 + b.w + 2, y0 + b.h + 2, (x, y) => { const sd = rrectSd(x, y, x0, y0, b.w, b.h, r.buttonRadius), edge = clamp01(0.5 - sd); if (edge <= 0) return null;
+      if (!b.ring) return [r.buttonFill.map((v) => v / 255), edge];
+      const inner = clamp01(0.5 - (sd + F.border)); return [PAGE_ORANGE, inner > 0.999 ? F.fillPct / 100 : edge - inner * (1 - F.fillPct / 100)]; }); }
+  if (r.ringPic) { const [lx, ly, lw, lh] = r.ringPic.rect, I = r.ringPic.inset, x0 = lx + I, y0 = ly + I, w = lw - 2 * I, h = lh - 2 * I;   // the ring on her picture: an orange border inside the picture's edge
+    paintPage(out, x0 - 2, y0 - 2, x0 + w + 2, y0 + h + 2, (x, y) => { const sd = rrectSd(x, y, x0, y0, w, h, r.ringPic.radius), edge = clamp01(0.5 - sd); if (edge <= 0) return null; const inner = clamp01(0.5 - (sd + r.ringPic.border)); return edge - inner > 0 ? [PAGE_ORANGE, edge - inner] : null; }); }
   return out.rgba();
 }
 

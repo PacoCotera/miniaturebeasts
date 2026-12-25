@@ -22,6 +22,11 @@ import { gridRows, gridLines } from "../copies-grid.mjs";
 import { chanceWords } from "../chance-words.mjs";
 import { handOf } from "./page-head.mjs";
 import { railSub, foundWords, foundWord } from "./rail-words.mjs";
+import { mibiReq, figureOf } from "./home-props.mjs";
+import { modulesOf } from "./habitat-props.mjs";
+import { slotAt } from "./requests.mjs";
+import HABITAT from "../../../ui/specs/station/habitat.json" with { type: "json" };   // her page says the older page's words: Greet's lines, the held plates, the portrait lines
+import SITTING from "../../../ui/specs/station/sitting.json" with { type: "json" };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
 // A look on her board's "hers alone" by the name her card gives it, never a bare number: the trait's name stands before one ("signature count 2"); and its small picture, the page's square card or the kind's card ({ master, window, flip }) or none
@@ -424,7 +429,7 @@ function markSpots(sid, chs, ch, mibi, body) {
 // A row a chapter: its petals, the line at the right, where it stands (rows fill from `top`, higher for a kind with more chapters than fit:
 // the face places the words by the same rule). Still to see: "to see" (a look costs nothing); seen: what was found, cut to the room, or "seen".
 function railCells(model, mibi, chs, Sg, Wd) {
-  const Rw = Wd.rows, top = Math.min(Rw.top, Wd.rect[3] - 12 - (chs.length * (Rw.h + Rw.gap) - Rw.gap)), fr = frameOf(S.speciesOf(mibi));
+  const Rw = Wd.rows, top = Math.min(Rw.top, Wd.rect[3] - 11 - (chs.length * (Rw.h + Rw.gap) - Rw.gap) - (Wd.buttons.gap + Wd.buttons.h)), fr = frameOf(S.speciesOf(mibi));
   const care = C.pageSample(mibi);   // a care sample beside the look it showed (care.json): "· a tuft" on that row
   const nameOf = measureRole(model.metrics, model.frameSpec, Rw.nameRole), subOf = measureRole(model.metrics, model.frameSpec, Rw.subRole);
   return chs.map((c, i) => {
@@ -444,18 +449,22 @@ const shownOrigin = (model, Wd, mibi, Sg, chipLeft) => {
   return measure(whole) <= room ? whole : clipTo(measure, S.cap(S.spName(mibi)), room);
 };
 // Her page's rows and its stage picture: the one `pagestage` picture (pods.json regions.page.wide)
-function railStage(model, spec, req, mibi, lane) {
+function railStage(model, spec, req, mibi, lane, o = {}) {
   const Wd = spec.regions.page.wide, Rw = Wd.rows, sid = S.speciesOf(mibi), fr = frameOf(sid), chs = fr ? fr.chapters : [];
-  const hand = clamp(lane ?? 0, 0, Math.max(0, chs.length - 1)), ch = chs[hand] ?? null, spots = markSpots(sid, chs, ch, mibi, Wd.body);
-  const cells = railCells(model, mibi, chs, spec.strings.read, Wd).map((cell, i) => ({ ...cell, hand: i === hand }));
+  const hand = clamp(lane ?? 0, 0, Math.max(0, chs.length - 1)), ch = chs[hand] ?? null, spots = o.bare ? [] : markSpots(sid, chs, ch, mibi, Wd.body);
+  const onRail = (o.ring ?? "rail") === "rail";
+  const cells = railCells(model, mibi, chs, spec.strings.read, Wd).map((cell, i) => ({ ...cell, hand: onRail && i === hand }));
   const cp = coatProp(sid, mibi, fr), marks = spots.map((s) => `${s.chapter}:${s.ring}`).join("|"), onHand = handOf(model, Wd.hand, mibi);
-  const rowKey = cells.map((cell) => `${cell.id}:${cell.petals}`).join("|");
-  const key = hash(`${cp.coat ?? ""}|${marks}|${rowKey}|${ch ? ch.id : "-"}${JSON.stringify(onHand.picture)}`);
-  const rows = { x: Rw.x, w: Rw.w, h: Rw.h, radius: Rw.radius, fill: Rw.fill, ring: Rw.ring, ringX: Rw.ringX, frame: Rw.frame, cells: cells.map((c) => ({ chapter: c.id, y: c.y, petals: c.petals, hand: c.hand })) };
-  const stage = req({ kind: "pagestage", id: `pagestage:${sid}:${key}`, species: sid, ...cp, size: Wd.rect.slice(2), left: Wd.left, panel: Wd.panel, body: Wd.body, spots, hand: ch ? ch.id : "",
-    tag: Wd.tag.rect, radius: Wd.tag.radius, tagKey: Wd.tag.key, onHand: onHand.picture, rows });
+  const rowKey = cells.map((cell) => `${cell.id}:${cell.petals}:${cell.hand ? 1 : 0}`).join("|");
+  const B = Wd.buttons, rowsEnd = cells.length ? cells[cells.length - 1].y + Rw.h : Rw.top, bw = Math.floor((Rw.w - B.gap) / 2);
+  const buttons = o.bare ? [] : ["portrait", "rename"].map((id, i) => ({ id, x: Rw.x + i * (bw + B.gap), y: rowsEnd + B.gap, w: i ? Rw.w - bw - B.gap : bw, h: B.h, ring: o.ring === "btn." + id }));
+  const ringPic = !o.bare && o.ring === "pic" ? { rect: Wd.left, ...Wd.ringPic } : null;
+  const key = hash(`${cp.coat ?? ""}|${marks}|${rowKey}|${ch ? ch.id : "-"}${JSON.stringify(onHand.picture)}|${o.bare ? "bare" : ""}|${buttons.map((b) => b.ring ? 1 : 0).join("")}|${ringPic ? 1 : 0}`);
+  const rows = { x: Rw.x, w: Rw.w, h: Rw.h, radius: Rw.radius, fill: Rw.fill, ring: Rw.ring, ringX: Rw.ringX, frame: Rw.frame, cells: o.bare ? [] : cells.map((c) => ({ chapter: c.id, y: c.y, petals: c.petals, hand: c.hand })) };
+  const stage = req({ kind: "pagestage", id: `pagestage:${sid}:${key}`, species: sid, ...cp, size: Wd.rect.slice(2), left: Wd.left, panel: Wd.panel, body: Wd.body, spots, hand: ch ? ch.id : "", bare: !!o.bare,
+    tag: Wd.tag.rect, radius: Wd.tag.radius, tagKey: Wd.tag.key, onHand: onHand.picture, rows, buttons, buttonFill: Rw.fill, buttonRadius: Rw.radius, frame: Rw.frame, ringPic });
   const origin = shownOrigin(model, Wd, mibi, spec.strings.read, onHand.picture.rect[0]);
-  return { cells, stage, Wd, Rw, hand, ch, onHand: onHand.words, origin };
+  return { cells, stage, Wd, Rw, hand, ch, onHand: onHand.words, origin, buttons };
 }
 
 // The foot of her chapter: ✓ Lens (free, or "uses a tuft" past the chapter's first), or the held row and why it is held (care.json).
@@ -481,19 +490,39 @@ export function pageView(view, m, spec, req) {
       view.page = sc.page; view.areas = sc.areas; view.line = lensLine(mibi, ch0, sc, Sg);
       view.targets = chs0.map((c, i) => ({ id: "rail." + i, group: "rail", index: i }));
       view.cur = "rail." + hand; view.resolve = {}; return view; } }
-  const { cells, stage, Wd, Rw, hand, ch, onHand, origin } = railStage(m, spec, req, mibi, ui.lane);
+  const Sg0 = HABITAT.strings, carried = S.isCarried(st, m.sv, mibi), named = { name: S.cap(mibi.name) };
+  const careK = !carried && m.care && C.hasCare(mibi) && String(m.care.id) === String(mibi.id) ? C.kindOf(mibi) : null;
+  const ring = careK ? "pic" : ui.ring ?? "rail";
+  const { cells, stage, Wd, Rw, hand, ch, onHand, origin, buttons } = railStage(m, spec, req, mibi, ui.lane, { ring, bare: !!careK });
   const name = S.cap(mibi.name);
-  const sample = C.pageSample(mibi);
+  const sample = C.pageSample(mibi), Ws = spec.strings.read;
   view.page = { name, origin, tag: Sg.board, stage, wide: true,
-    ...C.sampleProp(sample), hand: onHand, rail: { cells: cells.map((c) => ({ id: c.id, name: c.name, sub: c.sub, hand: c.hand })) } };
+    ...C.sampleProp(sample), hand: onHand, rail: { cells: careK ? [] : cells.map((c) => ({ id: c.id, name: c.name, sub: c.sub, hand: c.hand })) },
+    buttons: buttons.map((b) => ({ id: b.id, text: Ws[b.id === "portrait" ? "buttonPortrait" : "buttonRename"], dim: carried })) };
+  if (careK) {   // her care moment on her page (care.json): her care pose where her picture stands, the care words where the chapters stand, the ring over her head
+    const words = C.wordsOf(mibi), Cr = Wd.care, figure = figureOf(st, mibi, Cr.figure.rect.slice(2), m.settings, "habitat", careK.pose), step = C.stepOf(m.care.fill), kept = m.care.done ? C.pageSample(mibi) : null;
+    view.page.buttons = []; view.page.sample = ""; view.page.sampleGlyph = "";
+    view.page.care = { on: true, title: words.title, stay: words.stay, letGo: words.letGo, up: kept ? kept.line : words.up, glyph: kept ? kept.glyph : "", ring: kept ? "" : C.SPEC.ring.fill[step], ringDx: C.ringDx(mibi, "close"),
+      picture: mibiReq(req, st, mibi, Cr.figure.rect.slice(2), m.settings, m.light, "habitat", careK.pose), ...(figure ? { figure } : {}) };
+  } else if (m.greet && !carried) view.page.heart = slotAt(req, HABITAT.events.moment.heart.asset, [0, 0, 16, 16], "the Greet heart (events.moment.heart.asset): the art desk's fx-greet-heart-16x16");
   // ← from her page goes to the room she was opened from, or to the nursery
   const leavesTo = m.ui.pageBack ? m.frameSpec.strings.answer.rooms.habitat : spec.strings.nursery.crumb;
   // the foot line as a room's: ✓'s word at the left, what the pad does in the middle (with the pad's sign), ← and its place at the right
   view.line = { ok: ch ? Sg.pageHintLook : null, back: leavesTo, subject: C.footNote(sample, ch, "\u25c0\u25b6 " + Sg.pageHintChapters), need: "",
   };
-  view.targets = cells.map((c, i) => ({ id: "rail." + i, group: "rail", index: i }));   // the rows; the frame on the chapter in hand is the ring
-  // a finger on a row: the lane goes there, then ✓; a finger on the pill opens her board (the blue key)
-  view.areas = [...cells.map((c, i) => ({ id: "rail." + i, rect: [Rw.x, c.y, Rw.w, Rw.h] })), { id: "tag", rect: Wd.tag.rect }];
-  view.cur = hand < cells.length ? "rail." + hand : null; view.resolve = {};
+  const where = m.docked ? "docked" : "away", travel = Sg0.travellerContext[where];
+  if (careK) { const words = C.wordsOf(mibi); view.line = { ok: m.care.done ? "" : words.holdLine, subject: words.context, back: leavesTo, need: "" }; }
+  else if (ring === "pic") {   // ✓ on her picture is Greet (held while she is carried, as the older page held it); the answer's line stands in the foot's middle for greetShowMs
+    view.line = { ok: fill(Sg.footGreet, named), ...(carried ? { dim: true } : {}), subject: carried ? travel : m.greet ? fill(m.greet.asleep ? Sg0.greetedAsleep : Sg0.greeted, named) : "\u25c0\u25b6 " + Sg.pageHintChapters, back: leavesTo, need: "" };
+  } else if (ring === "btn.rename") view.line = { ok: Sg.footRename, ...(carried ? { dim: true } : {}), subject: carried ? travel : "", back: leavesTo, need: "" };
+  else if (ring === "btn.portrait") {
+    const mods = modulesOf(m, mibi, Sg0, SITTING), hr = mods.rows.portrait;
+    view.line = hr ? { ok: Sg.footPortray, dim: true, subject: hr.subject } : mods.open ? { ok: Sg0.seePortrait, subject: fill(Sg0.portraitCameLine, named) } : mods.look ? { ok: SITTING.strings.lookPortrait, subject: Sg0.portrayed } : { ok: Sg.footPortray, subject: Sg0.portrayContext };
+    view.line = { ...view.line, back: leavesTo, need: "" };
+  }
+  view.targets = careK ? [{ id: "pic", group: "pic" }] : [{ id: "pic", group: "pic" }, ...cells.map((c, i) => ({ id: "rail." + i, group: "rail", index: i })), { id: "btn.portrait", group: "btn" }, { id: "btn.rename", group: "btn" }];   // the rows, then the two buttons; the ring is the frame on the one in hand
+  // a finger on a row: the lane goes there, then ✓; a finger on the pill opens her board (the blue key); a finger on her picture or a button is ✓ there
+  view.areas = careK ? [{ id: "pic", rect: Wd.left }] : [{ id: "pic", rect: Wd.left }, ...cells.map((c, i) => ({ id: "rail." + i, rect: [Rw.x, c.y, Rw.w, Rw.h] })), ...buttons.map((b) => ({ id: "btn." + b.id, rect: [b.x, b.y - 2, b.w, b.h + 4] }))   /* a finger needs 48 */, { id: "tag", rect: Wd.tag.rect }];
+  view.cur = ring === "rail" ? (hand < cells.length ? "rail." + hand : null) : ring; view.resolve = {};
   return view;
 }

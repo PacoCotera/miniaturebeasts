@@ -432,7 +432,7 @@ export function goScreen(name) {
   const toRoom = name === "home"; if (toRoom) name = "vivarium";
   const fresh = UI.screen !== name, was = UI.screen; if (fresh) FX.transAt = clock.now;
   UI.screen = name; if (fresh) UI.bar = null;   // the ring on the top bar's cog ends with the screen it came from
-  if (fresh && was === "habitat" && name !== "habitat") UI.hab.care = null;   // a care moment up close ends with its screen
+  if (fresh && was === "pods" && name !== "pods") UI.hab.care = null;   // a care moment up close ends with its screen
   if (fresh && inLibrary(name) && !inLibrary(was)) UI.lib.pending = {};   // entering the Library notes nothing: only a species whose sheet is shown is seen
   if (fresh && name === "library.species" && UI.lib.species) UI.lib.pending = { ...(UI.lib.pending ?? {}), ...Lib.seenNote(G.st, G.settings, UI.lib.species) };   // entering Level 2 of a species (from Level 1, from Level 3 by ←, by "Open the guide"): its looks as of this entry, noted, unsaved; a later entry replaces them
   if (fresh && !inLibrary(name) && inLibrary(was) && UI.lib.pending) { S.libRecord(G.st, UI.lib.pending); UI.lib.pending = null; save(); }   // leaving: the note is seen

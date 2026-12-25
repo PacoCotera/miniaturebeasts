@@ -13,6 +13,7 @@ import { pairIntent, pairVerb } from "./pairing.mjs";
 import { landIntent } from "./land.mjs";
 import { companionSound } from "../companion-sound.mjs";
 import { openHolds, closeHolds, backToHolds, holdsIntent } from "./holds.mjs";
+import { greet, portrait, rename } from "./page-acts.mjs";
 
 const NUDGE_MS = 120;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -45,19 +46,24 @@ export function intent(h, target, verb) {
 export function focus(h, target) { pods(h).focus.set(target); }
 
 // ---- her page (page.mjs): a hatched mibi, the rail on the chapter asked for (the first when none) ----
-export function openPage(h, m, lane = 0, back = "habitat") {
+export function openPage(h, m, lane = null, back = "habitat") {
   const p = pods(h), q = S.mibiById(h.st, m.id); if (!q) return;
   p.view = "room"; p.from = "page"; p.page = q.id; p.pageBack = back === "vivarium" ? { ...h.ui.viv } : null;
-  p.at = "rail"; p.trait = 0; p.nudge = null; p.focus.set("rail"); p.lane = clamp(lane, 0, Math.max(0, frameOf(S.speciesOf(q)).chapters.length - 1));
-  h.goto("pods");
+  p.at = "rail"; p.trait = 0; p.nudge = null; p.ring = lane == null ? "pic" : "rail"; p.focus.set("rail"); p.lane = clamp(lane ?? 0, 0, Math.max(0, frameOf(S.speciesOf(q)).chapters.length - 1));
+  h.ui.hab.greet = null; h.goto("pods");
 }
-// Her board (station-match-7, the accepted walk-5-glance): every trait of her kind in one small row, by chapter, on one screen (views/page-props.mjs boardScreen). The blue key on her page opens it; ← and the blue key return to her page, the ring on the rail.
+// Back to her page from the sitting (or anywhere that left it standing), the ring on `ring` (Portrait after the sitting).
+export function returnToPage(h, id, ring = "pic") {
+  const p = pods(h); if (p.page == null || String(p.page) !== String(id)) { h.goto("vivarium"); return; }
+  p.at = "rail"; p.ring = ring; h.goto("pods");
+}
+// Her board (station-match-7, the accepted walk-5-glance): every trait of her kind in one small row, by chapter, on one screen (views/page-props.mjs boardScreen). The blue key on her page opens it; ← and the blue key return to her page, the ring on the rail
 export function openBoard(h) { const p = pods(h); if (p.page == null) return; p.at = "board"; p.focus.set("trait"); }
 function closeBoard(h) { const p = pods(h); p.at = "rail"; p.focus.set("rail"); }
-function leavePage(h) {   // ← from her page: the Vivarium where she was picked (view, room and pick kept) when Look opened it, else her up close
-  const p = pods(h), id = p.page, back = p.pageBack; p.page = null; p.pageBack = null; p.view = "nursery"; p.at = "rail"; p.from = "home"; h.ui.hab.id = id;
-  if (back) { h.goto("vivarium"); Object.assign(h.ui.viv, back, { f: null }); return; }
-  h.goto("habitat");
+function leavePage(h) {   // ← from her page: the Vivarium where she was picked (view, room and pick kept) when Look opened it; her care moment ends here
+  const p = pods(h), id = p.page, back = p.pageBack; p.page = null; p.pageBack = null; p.view = "nursery"; p.at = "rail"; p.ring = "rail"; p.from = "home"; h.ui.hab.id = id; h.ui.hab.care = null; h.ui.hab.greet = null;
+  h.goto("vivarium");
+  if (back) Object.assign(h.ui.viv, back, { f: null }); else h.ui.viv.last = id;
 }
 // Her board: ← returns to her page; a finger on a chapter's name opens it as ✓ on her page does (a shut one: nothing)
 // Her Both copies view, a level under her board (views/page-props.mjs copiesScreen): ← returns to the board;
@@ -127,10 +133,25 @@ function readIntent(h, target, verb) {
     if (verb === "confirm" && S.pageLens(st, S.mibiById(st, p.page), ch.id, tr.id).ok) { companionSound("proof"); h.save(); }
     return;
   }
+  // her picture and the two buttons (ui-older-page-out-2): the ring walks picture, chapters, buttons; ✓ on them is Greet, Portray, Rename
+  if (verb === "confirm" && target?.startsWith("rail.")) p.ring = "rail";
+  if (verb === "confirm" && (target === "pic" || target?.startsWith("btn."))) p.ring = target;
+  const ring = p.ring ?? "rail", mibi = S.mibiById(st, p.page);
+  if (ring === "pic" && h.ui.hab.care) { if (verb === "back") return leavePage(h); return; }   // her care moment: ✓ on her does nothing, staying with her (a hold) is its act (intents/care.mjs); ← returns to the room
+  if (ring !== "rail") {
+    if (verb === "back") return leavePage(h);
+    if (verb === "confirm") return ring === "pic" ? greet(h, mibi) : ring === "btn.portrait" ? portrait(h, mibi) : rename(h, mibi);
+    if (ring === "pic") { if (verb === "step:down" || verb === "step:right") p.ring = "rail"; return; }
+    if (verb === "step:up") { p.ring = "rail"; p.lane = chs.length - 1; return; }
+    if (verb === "step:left" || verb === "step:right") p.ring = ring === "btn.portrait" ? "btn.rename" : "btn.portrait";   // ◀ ▶ between the two
+    return;
+  }
   // the rail
   if (verb === "back") return leavePage(h);
   if (verb === "step:left" || verb === "step:right" || verb === "step:up" || verb === "step:down") {   // the frame moves one chapter (the rows stand in a column: up and down step as left and right), no wrap; at an end it nudges 2 px (the stop)
     const d = verb === "step:right" || verb === "step:down" ? 1 : -1, n = k + d;
+    if (n < 0 && verb === "step:up") { p.ring = "pic"; return; }   // ▲ from the first chapter: her picture
+    if (n >= chs.length && verb === "step:down") { p.ring = "btn.portrait"; return; }   // ▼ from the last chapter: the buttons
     if (n < 0 || n >= chs.length) { p.nudge = { dir: d, until: h.now() + NUDGE_MS }; h.play({ kind: "wipe", target: "nudge", ms: NUDGE_MS, hold: 0 }); return; }
     p.lane = n; p.trait = 0; return;   // the part, the right frame and the foot cut to the new chapter on the same frame
   }
