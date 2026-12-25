@@ -11,6 +11,7 @@
 import { game_map_reveal, game_sweep_put, game_place } from '../state/game.mjs';
 import { SWEEP_BEAT, SWEEP_BOLT } from '../data/map.mjs';
 import { stones_charged } from './stones-warm.mjs';
+import { game_set_sweep_told } from '../state/sweep-find.mjs';
 
 export const TRACKS_MIN = 3;   // creatures in a cell that leave tracks
 
@@ -44,6 +45,12 @@ function sweep_signs(game, cell) {
 // The Probe reads the cell's signs now.
 export function sweep_read(game, cell) {
   game_sweep_put(game, cell, tracks_kinds(game.roster, cell), sweep_signs(game, cell), game.days);
+}
+
+// He comes into the place of the cell he stands in: the Probe reads its signs, and says what it read out of sight once (status.mjs).
+export function sweep_arrive(game) {
+  sweep_read(game, game.cell);
+  game_set_sweep_told(game, -1);
 }
 
 // The map shows the cell and the sweep reads its signs, whether or not it was shown before (the reference's revealCell). Returns 1 when

@@ -42,6 +42,6 @@ test('every message code but none has a line, a text or a composer, never both',
 
 // Saves hold the message numbers (held_kind): they stay as they were, and the retired 67 says nothing.
 test('the message numbers of saved games stay: 78 is still settled, the retired 67 says nothing', () => {
-  assert.deepEqual([codes.MSG_SETTLED, codes.MSG_LEE, codes.MSG_TEACH_WARM, codes.MSG_COUNT], [78, 113, 114, 128]);
+  assert.deepEqual([codes.MSG_SETTLED, codes.MSG_LEE, codes.MSG_TEACH_WARM, codes.MSG_COUNT], [78, 113, 114, 129]);
   assert.equal(lines_message({ ...status_new(), msg_kind: codes.MSG_RETIRED_67, msg_a: 1, msg_b: 3 }, 'meadow'), '');
 });

@@ -1,6 +1,7 @@
 // One press: the action input made goes to the one rule that answers it. The page and the replay checks both press through here. Around the
 // rule, the message box's notes: what waited comes back first, and what the press and the day said is made into the one line the box shows.
 import { ACT_CALL, ACT_CONFIRM, ACT_WAIT, ACT_BEAT } from '../data/codes.mjs';
+import { sweep_arrival_spend } from '../state/sweep-find.mjs';
 import { walk_press, walk_dir_of } from './walk.mjs';
 import { call_press } from './call.mjs';
 import { finds_confirm, finds_action, finds_put_down } from './finds.mjs';
@@ -54,6 +55,7 @@ export function press_put_down(game, lv, k, world = null) {
 function press_run(game, lv, action, world, run) {
   if (dock_refuses(game, action)) return;   // docked in the middle of an expedition: the field is frozen, nothing is spent
   const before = game.presses;
+  sweep_arrival_spend(game);
   const acts_before = game.acts;   // an action that spent light turns the creatures' world
   act_mark(game, MARK);
   // a cassette's card shuts on any other key, which then goes on

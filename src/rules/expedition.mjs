@@ -22,7 +22,7 @@ import {
   game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear, game_press_start, game_set_cam,
 } from '../state/game.mjs';
 import { game_cross_ask, game_cross_clear, game_flag_is_start } from '../state/cross.mjs';
-import { sweep_read } from './sweep.mjs';
+import { sweep_read, sweep_arrive } from './sweep.mjs';
 import { camera_arrive } from './camera.mjs';
 import { target_arrive, target_follow_arrive } from './target.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
@@ -158,7 +158,7 @@ function arrive(game, world, entry, dir, along) {
   dock_pods_place(game, world.lv[slot], game.x, game.y);   // a pod the Station returned to this place is buried now, near where he came in
   game_set_cam(game, camera_arrive(game, world.lv[slot]));   // the rule asks this place's first picture, not the one he left
   sight_arrive(game, world.realm);
-  sweep_read(game, game.cell);   // the reference's recordSigns on coming into a place (:2441)
+  sweep_arrive(game);   // the reference's recordSigns on coming into a place (:2441); the arrival line is due
   game_emit(game, EV_ENTERED, game.cell, first);
   if (first && game.msg_kind === MSG_NONE) game_set_msg(game, MSG_PLACE_NAMED, 0, 0);
 }
