@@ -91,20 +91,21 @@ export function land_win_mouths(win) {
   return laid;
 }
 
-// The ford group (four-neighbour) that holds `tile`: its tiles are queue[0 .. n); answers n, negated when a path tile is beside the group.
+// The ford group (four-neighbour) that holds `tile`: its tiles are queue[0 .. size); answers its size,
+// negated when a path tile is beside the group.
 function group_collect(win, tile, seen, queue) {
-  let n = 0, crossed = false;
-  queue[n++] = tile;
+  let size = 0, crossed = false;
+  queue[size++] = tile;
   seen[tile] = 1;
-  for (let at = 0; at < n; at++) {
+  for (let at = 0; at < size; at++) {
     for (let way = 0; way < 4; way++) {
       const next = queue[at] + STEPS[way];
       if (next < 0 || next >= win.t.length) continue;
       if (win.t[next] === TV_PATH) crossed = true;
-      else if (win.t[next] === TV_FORD && seen[next] === 0) { seen[next] = 1; queue[n++] = next; }
+      else if (win.t[next] === TV_FORD && seen[next] === 0) { seen[next] = 1; queue[size++] = next; }
     }
   }
-  return crossed ? -n : n;
+  return crossed ? -size : size;
 }
 
 // A ford no road crosses is a sand flat, not a crossing (design 12-25: only a crossing and its two mouths take the road's ground). Marks in
@@ -116,9 +117,9 @@ export function land_win_dry(win) {
   let marked = 0;
   for (let tile = 0; tile < win.t.length; tile++) {
     if (win.t[tile] !== TV_FORD || seen[tile] === 1) continue;
-    const n = group_collect(win, tile, seen, queue);
-    for (let i = 0; n > 0 && i < n; i++) win.dry[queue[i]] = 1;
-    marked += Math.max(n, 0);
+    const size = group_collect(win, tile, seen, queue);
+    for (let at = 0; at < size; at++) win.dry[queue[at]] = 1;
+    marked += Math.max(size, 0);
   }
   return marked;
 }
