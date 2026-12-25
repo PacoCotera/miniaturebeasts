@@ -161,7 +161,7 @@ function swapConfirm(h, rid, b) {
   if (ids.length === 1) {
     const m = movers[0], k = S.swapMibis(st, h.sv, m, r, h.now()); if (!k.ok) return;
     say(h, M.swapped, { name: m.name, name2: r.name }); v.move = null; v.last = m.id; h.save();
-    afterMove(h, m, b); endMoveFrom(h, m.id); return;
+    S.seeRoom(st, m); afterMove(h, m, b); endMoveFrom(h, m.id); return;
   }
   const chosen = v.move.swap.chosen.slice(), at = chosen.indexOf(rid);
   if (at >= 0) { chosen.splice(at, 1); v.move.swap = { ...v.move.swap, chosen }; return; }   // ✓ again unchooses
