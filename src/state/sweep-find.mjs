@@ -52,7 +52,7 @@ function warm_at(game, lv, piece, slot) {
   return 0;
 }
 
-// The nearest stone the sweep read (charged, or warm when out.stone_kind says so) on a tile he has not seen, into out.stone_x and out.stone_y.
+// The nearest stone the sweep read (charged, or warm when out.stone_kind says so) on a tile he has not seen, into out.stone_x, stone_y.
 function stone_find(game, lv, here, out) {
   let best = -1;
   for (let slot = 0; slot < lv.feat_n; slot++) {
