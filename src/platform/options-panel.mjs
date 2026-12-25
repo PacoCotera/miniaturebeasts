@@ -58,10 +58,14 @@ function dialog_key(name) {
   const controls = [...dialog.querySelectorAll('input[type="checkbox"], button, [tabindex="0"]')];
   const at = controls.indexOf(document.activeElement);
   if (name === 'confirm') { if (at >= 0) controls[at].click(); return; }
-  const side = dialog.id !== 'options';
-  if (side ? name === 'up' || name === 'down' : name === 'left' || name === 'right') return;
-  const next = name === 'down' || name === 'right' ? Math.min(at + 1, controls.length - 1) : Math.max(at - 1, 0);
-  controls[next].focus();
+  const step = focus_step(name, dialog.id !== 'options');
+  if (step !== 0) controls[Math.min(Math.max(at + step, 0), controls.length - 1)].focus();
+}
+
+// +1 or -1 for the arrow that moves the focus along this dialog's controls, else 0 (the other axis).
+function focus_step(name, side_by_side) {
+  const [back, forth] = side_by_side ? ['left', 'right'] : ['up', 'down'];
+  return name === forth ? 1 : name === back ? -1 : 0;
 }
 
 // 1 while one of the page's dialogs is open: the game's keys are not the keyboard's then.
