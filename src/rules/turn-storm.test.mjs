@@ -1,7 +1,7 @@
 // Unit tests of rules/turn-storm.mjs: the storm's marked cells in the turn's stream. Run: node --test src/rules/turn-storm.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { turn_storm, gifts_dawn, gift_split } from './turn-storm.mjs';
+import { turn_storm, gifts_dawn, gift_split, gift_hollow } from './turn-storm.mjs';
 import { news_new } from './turn-news.mjs';
 import { dice_stream_new, dice_stream_next, dice_stream_chance, dice_pick_index } from './dice.mjs';
 import { TURN_STONE_CHARGES } from '../data/turn.mjs';
@@ -10,6 +10,8 @@ import { far_ch, far_ch_set, far_cup, far_hold } from '../state/far.mjs';
 import { place_hand, place_hand_piece, place_hand_bare } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
+import { FEAT_BUSH } from '../data/walk.mjs';
+import { game_set_bare } from '../state/game.mjs';
 import { weather_mark, weather_keep, weather_marks_clear } from '../state/weather.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { far_hold_cells } from './far-hold.mjs';
@@ -265,4 +267,22 @@ test('a found Reedpool fills the cups of its place at dawn with no storm; one no
   gifts_dawn(g, g.world);
   assert.equal(far_cup(g.far, 5), 1);
   assert.equal(far_cup(g.far, 9), 0, 'only the landmark\'s own place');
+});
+
+test('a found Hollow Tree\'s bush, the nearest within 3 tiles, bears again when a part of the day turns; one not found, and other bushes, do not', () => {
+  const g = game_make();
+  g.world.map = map_with(0);                            // the landmark's tile (4, 4)
+  const p = place_hand(12, 12);
+  place_hand_piece(p, 0, FEAT_BUSH, 0, 5, 5);           // slot 0: beside the tree
+  place_hand_piece(p, 0, FEAT_BUSH, 1, 10, 10);         // slot 1: far from it
+  const lv = level_make(p, Uint8Array.from([0, 1]));
+  g.world.lv[5] = lv;
+  game_set_bare(g, 5, 0, 1);
+  game_set_bare(g, 5, 1, 1);
+  gift_hollow(g);
+  assert.equal(game_place(g, 5).bare[0], 1, 'not found: nothing');
+  game_cell_lift(g, 5, 4, 4);
+  gift_hollow(g);
+  assert.equal(game_place(g, 5).bare[0], 0, 'the bush at its roots bears again');
+  assert.equal(game_place(g, 5).bare[1], 1, 'a bush elsewhere does not');
 });

@@ -7,9 +7,10 @@
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { MAPFILE_CELLS } from '../data/mapfile.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
-import { LANDMARK_SPLIT, LANDMARK_REEDPOOL, LANDMARK_STONE_NEAR } from '../data/marks.mjs';
+import { FEAT_BUSH } from '../data/walk.mjs';
+import { LANDMARK_HOLLOW, LANDMARK_SPLIT, LANDMARK_REEDPOOL, LANDMARK_STONE_NEAR, LANDMARK_BUSH_NEAR } from '../data/marks.mjs';
 import { TURN_STONE_CHARGES, TURN_STONE_MIN } from '../data/turn.mjs';
-import { game_place } from '../state/game.mjs';
+import { game_place, game_set_bare } from '../state/game.mjs';
 import { far_ch, far_ch_set, far_cup_set } from '../state/far.mjs';
 import { far_strike_add } from '../state/far-strike.mjs';
 import { strike_mark_land, strike_mark_pool } from './strike.mjs';
@@ -118,6 +119,31 @@ export function gift_split(game, world, cell) {
   const now = stone_charge(lv, piece, slot);
   piece_set_ch(piece, slot, now > TURN_STONE_MIN ? now : TURN_STONE_MIN);
   return 1;
+}
+
+// The bush nearest the tile of the found Hollow Tree of the place `cell`, within LANDMARK_BUSH_NEAR tiles of it, or -1 (a feature slot).
+export function hollow_bush(game, lv, cell) {
+  const map = game.world.map;
+  let best = -1;
+  let near = LANDMARK_BUSH_NEAR + 1;
+  for (let slot = 0; slot < lv.feat_n; slot++) {
+    if (lv.feat_kind[slot] !== FEAT_BUSH) continue;
+    const away = Math.max(Math.abs(lv.feat_x[slot] - map.lm_x[cell]), Math.abs(lv.feat_y[slot] - map.lm_y[cell]));
+    if (away < near) { near = away; best = slot; }
+  }
+  return best;
+}
+
+// The part of the day turned (dawn, morning, midday, afternoon, dusk, night): the bush at the roots of every found Hollow Tree in a held
+// place bears again. A place not held has no bush picked in it.
+export function gift_hollow(game) {
+  const world = game.world;
+  for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
+    const lv = world.lv[cell];
+    if (!lv || landmark_found_kind(game, cell) !== LANDMARK_HOLLOW) continue;
+    const slot = hollow_bush(game, lv, cell);
+    if (slot >= 0) game_set_bare(game, cell, slot, 0);
+  }
 }
 
 // The strike mark of the cell (freshStrike): one draw picks its tile. A held place lands it at once and makes no draw when it has no tile
