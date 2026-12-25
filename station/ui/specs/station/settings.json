@@ -242,6 +242,8 @@
  "strings": {
   "title": "Settings",
   "back": "Vivarium",
+  "backFrom": {"library": "Library", "pods": "Nursery", "vivarium": "Vivarium", "habitat": "Vivarium", "incubator": "Nursery",
+   "bench": "Companion", "map": "Map room"},
   "change": "Change it",
   "rows": {
    "realm": {
