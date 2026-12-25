@@ -3,6 +3,7 @@
 // A habit is its code in a creature's `cr_hab` (HAB_NONE when none plays); the tables of the habits' words and samples have a row for each.
 
 import { ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, ITEM_FEATHER, ITEM_SCALE } from './hold.mjs';
+import { ITEM_FLEECE } from './nap.mjs';
 import { SP_UNTUVA, SP_TUIKIS, SP_PEPLOS, SP_RUPAR, SP_WICKLE, SP_TULIKO } from './species.mjs';
 
 export const HAB_NONE = 0;
@@ -187,12 +188,13 @@ export const HAB_SAMPLE = [
 ];
 // The same as the row of the noun tables (data/hold.mjs item_noun): the word of the keepsake of each habit row.
 export const HAB_NOUN = [
-  0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_TUFT, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_FEATHER, ITEM_TUFT, ITEM_SCALE, ITEM_CLAW,
+  0, ITEM_CLAW, ITEM_WHISKER, 0, ITEM_WHISKER, ITEM_FLEECE, ITEM_TUFT, ITEM_FEATHER, 0, ITEM_FEATHER, ITEM_TUFT, ITEM_SCALE, ITEM_CLAW,
   ITEM_TUFT, ITEM_SCALE, 0,
 ];
 // The row of the noun tables (WORD_LOG_ITEM, WORD_HER_SAMPLE, WORD_NOTE_SAMPLE) of keepsake `item` of a creature of kind `sp`: a Tuikis's
-// claw-coded keepsake is her shed scale, and a Tuliko's too.
-export const item_noun = (sp, item) => ((sp === SP_TUIKIS || sp === SP_TULIKO) && item === ITEM_CLAW ? ITEM_SCALE : item);
+// claw-coded keepsake is her shed scale, and a Tuliko's too; an Untuva's tuft is a tuft of her fleece.
+export const item_noun = (sp, item) => ((sp === SP_TUIKIS || sp === SP_TULIKO) && item === ITEM_CLAW ? ITEM_SCALE
+  : sp === SP_UNTUVA && item === ITEM_TUFT ? ITEM_FLEECE : item);
 // The keepsake of the habit code `hab` of a creature of kind `sp`.
 export const habit_sample = (sp, hab) => HAB_SAMPLE[habit_row(sp, hab)];
 

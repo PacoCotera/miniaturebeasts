@@ -52,7 +52,7 @@ import { ROUND_PACE_EVERY, ROUND_EAT_T, ROUND_STOPS } from '../data/round.mjs';
 import { trundle_tick, TRUNDLE_NOT } from './trundle.mjs';
 import { glow_tick } from './glow.mjs';
 import { dig_spots_make } from './sites-rupar.mjs';
-import { moment_finish, moment_places_eat, moment_napping, moment_naps_tick } from './moment.mjs';
+import { moment_finish, moment_places_eat, moment_napping, moment_nap_curled, moment_naps_tick } from './moment.mjs';
 import { shelter_huddle } from './shelter.mjs';
 import { settle_tick, settle_stays } from './settle.mjs';
 import { bolt_next_site } from './bolt.mjs';
@@ -83,7 +83,7 @@ const CURLERS = [SP_LOIKA, SP_UNTUVA, SP_AZKON, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, 
 export function wild_curled(game, i) {
   const pl = game_here(game);
   if (!CURLERS.includes(pl.cr_sp[i]) || pl.cr_ease[i] !== 0) return 0;
-  if (pl.cr_st[i] === ST_CURL || moment_napping(game, i) === 1) return 1;
+  if (pl.cr_st[i] === ST_CURL || moment_napping(game, i) === 1 || moment_nap_curled(game, i) === 1) return 1;
   if (habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1) return 1;
   return creature_rests_at_night(game, i);
 }

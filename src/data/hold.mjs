@@ -25,7 +25,7 @@ export const ITEM_TUFT = 1;
 export const ITEM_WHISKER = 2;
 export const ITEM_CLAW = 3;
 export const ITEM_FEATHER = 4;   // a Peplos's downy feather: her own item (the tuft's code is the Tuikis's fleck)
-export const ITEM_COUNT = 5;
+export const ITEM_COUNT = 6;   // the nouns (habit.mjs item_noun), not only the item codes: ITEM_SCALE and ITEM_FLEECE are nouns
 
 // A pod lies on the ground of a place or rides in the case. The ground of the place gives its shell (the reference's POD_SHELL);
 // how it came is a code.

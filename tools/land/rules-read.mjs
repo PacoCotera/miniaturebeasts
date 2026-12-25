@@ -11,12 +11,12 @@
 //   rules.P / pk / pieceSprite  the piece table (src/land/relief.mjs), the kinds the cliff places, and the decal sprite of each piece kind
 //   rules.sprites / pairs       the tile set's sprite table (group code, kind word, footprint) and its rows (tiles, full variants)
 import { readFileSync } from 'node:fs';
-import { TAG_NONE, TAG_FLAT_TOP, TAG_PATH_TOP, TAG_LIP_W, TAG_LIP_E, VALUES } from '../../src/land/dualgrid.mjs';
+import { TAG_NONE, TAG_FLAT_TOP, TAG_PATH_TOP, TAG_LIP_W, TAG_LIP_E, TAG_FORD_BANK, VALUES } from '../../src/land/dualgrid.mjs';
 import { GROUP_PROP, GROUP_DECAL, GROUP_CANOPY } from '../../src/land/bake-steps.mjs';
 
 const BASE = new URL('../../baked/', import.meta.url).pathname;
 const TILESET = new URL('../../assets/tiles/tileset.json', import.meta.url).pathname;
-const TAGS = { 'flat-top': TAG_FLAT_TOP, 'path-top': TAG_PATH_TOP, 'lip-w': TAG_LIP_W, 'lip-e': TAG_LIP_E };
+const TAGS = { 'flat-top': TAG_FLAT_TOP, 'path-top': TAG_PATH_TOP, 'lip-w': TAG_LIP_W, 'lip-e': TAG_LIP_E, 'bank-ford': TAG_FORD_BANK };
 const GROUPS = { prop: GROUP_PROP, decal: GROUP_DECAL, canopy: GROUP_CANOPY };
 const DRAW_AS_MAX = 8;
 

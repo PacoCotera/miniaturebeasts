@@ -19,7 +19,7 @@ export const ALT_CODE = 2048;
 export const VALUES = 256;   // terrain values are bytes
 export const ERR_NONE = 0, ERR_TERRAIN_VALUE = 1, ERR_NO_EDGE = 2, ERR_NO_LAYER = 3, ERR_TONE_GROUND = 4;
 // the kinds the dual grid picks by name (the words stay in the rules' source)
-export const TAG_NONE = 0, TAG_FLAT_TOP = 1, TAG_PATH_TOP = 2, TAG_LIP_W = 3, TAG_LIP_E = 4;
+export const TAG_NONE = 0, TAG_FLAT_TOP = 1, TAG_PATH_TOP = 2, TAG_LIP_W = 3, TAG_LIP_E = 4, TAG_FORD_BANK = 5;
 const DRAW_AS_MAX = 8;
 const GROUND_MAX = 8;
 
@@ -228,13 +228,40 @@ function dg_lip_kind(S, T, d, mask) {
   return dg_kind_tag(d, gs[1] === R.pathTopAs ? TAG_LIP_W : TAG_LIP_E);
 }
 
+const BESIDE_X = [0, 1, -1, 0, 0], BESIDE_Y = [0, 0, 0, 1, -1];   // a tile and its four neighbours
+
+// 1 when the tile (col, row) is part of a crossing: a terrain that takes another as its own (a ford), or that other (the path) beside one.
+function dg_crossing_at(state, col, row) {
+  const own = dg_resolve(state, cell(state.terrain, state.w, state.h, col, row));
+  for (let side = 0; side < 5; side++) {
+    const ground = dg_resolve(state, cell(state.terrain, state.w, state.h, col + BESIDE_X[side], row + BESIDE_Y[side]));
+    const same = state.R.lay[ground].same;
+    if (same.length > 0 && (ground === own || list_has(same, own))) return 1;
+  }
+  return 0;
+}
+
+// The path's bank over water at a crossing: the plain sheet, since the path's own bank row has a lit rim made to lie on grass and shows
+// as a pale strip where the road meets the crossing's water.
+function dg_ford_bank(state, layer, ec, zT) {
+  const kind = dg_kind_tag(layer, TAG_FORD_BANK);
+  if (kind < 0) return -1;
+  let crossing = false, water = false;
+  for (let corner = 0; corner < 4; corner++) {
+    if (state.cross[corner] === 1) crossing = true;
+    if (state.R.tz[ec[corner]] < zT && list_has(layer.kinds[kind].lowers, ec[corner])) water = true;
+  }
+  return crossing && water ? kind : -1;
+}
+
 // The kind of a tile's over sheet: the lip, the rim, the edge of grass on a raised path, the mix of water and dry ground
-// among the lowers, else the first kind that holds any lower.
+// among the lowers, the path's bank at a ford, else the first kind that holds any lower.
 function dg_pick_kind(S, T, d, mask, ec) {
   let k = dg_lip_kind(S, T, d, mask);
   if (k < 0) k = dg_rim_kind(S, T, d);
   if (k < 0 && S.pathOnTop && T === S.R.grass) k = dg_kind_tag(d, TAG_FLAT_TOP);
   if (k < 0) k = dg_kind_mixed(S.R.tz, d, ec, mask, S.R.tz[T]);
+  if (k < 0) k = dg_ford_bank(S, d, ec, S.R.tz[T]);
   return k >= 0 ? k : dg_kind_lowers(S, d, ec, S.R.tz[T], false);
 }
 
@@ -286,6 +313,7 @@ function dg_tile(S, i, j) {
   if (!dg_tile_corners(S, i, j)) return;
   dg_present(S);
   S.pathOnTop = dg_path_on_top(S);
+  for (let corner = 0; corner < 4; corner++) S.cross[corner] = dg_crossing_at(S, i - 1 + (corner & 1), j - 1 + (corner >> 1));
   const idx = j * S.w1 + i, B = S.ord[0], fill = S.R.lay[B];
   dg_layer_of(S, B)[idx] = FILL_CODE + (dg_vh(S, i, j) % Math.max(1, fill.fillCount || 1));
   for (let n = 1; n < S.nOrd; n++) {
@@ -303,7 +331,7 @@ function dg_state(level, rules) {
     R, id, w, h, w1, h1, terrain: level.terrain, origin: level.origin || null, tone: level.tone || null, top: level.top || null,
     errors: 0, code: ERR_NONE,
     out: new Array(VALUES).fill(null), toneLayer: tone, cs: new Int32Array(4), gs: new Int32Array(4),
-    ord: new Int32Array(VALUES), nOrd: 0, pres: new Uint8Array(VALUES), pathOnTop: false,
+    ord: new Int32Array(VALUES), nOrd: 0, pres: new Uint8Array(VALUES), pathOnTop: false, cross: new Uint8Array(4),
   };
 }
 
