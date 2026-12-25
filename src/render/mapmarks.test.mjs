@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { land_make, FLAG, FLAG_TILE, LM_CELL, LM_TILE } from './map-fixture.test.mjs';
-import { mapmarks_draw } from './mapmarks.mjs';
+import { mapmarks_draw, MAPPLATE_LIFT } from './mapmarks.mjs';
 import { game_new, game_trod_put, game_sweep_put } from '../state/game.mjs';
 import { her_seen_put } from '../state/her.mjs';
 import { dock_known_add } from '../state/dock.mjs';
@@ -17,14 +17,17 @@ import { MAPFILE_CELLS_W } from '../data/mapfile.mjs';
 import {
   MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE, MAPPIECES, MAPPIECE_FLAG_20, MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_Q_40,
   MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_FOUND_40, MAPPIECE_GATE_20, MAPPIECE_GATE_40, MAPPIECE_POD_20, MAPPIECE_SKULL_20,
-  MAPMARK_ROWS, MAPMARK_SKULL, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_LOIKA_SEEN_20, MAPPIECE_LOIKA_SEEN_40,
+  MAPMARK_ROWS, MAPMARK_SKULL, MAPMARK_TRODDEN, MAPMARK_BEAT, MAPMARK_BOLT, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND,
+  MAPMARK_POD, MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_KEEPS, MAPMARK_BED, MAPMARK_BED_PIP, MAPMARK_KINDS, MAPMARK_OWN,
+  MARK_SHAPES, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_LOIKA_SEEN_20, MAPPIECE_LOIKA_SEEN_40,
   MAPPIECE_TRODDEN_20, MAPPIECE_TRODDEN_40, MAP_SHOW, LAYER_MIBIS, LAYER_FINDS, LAYER_TRAIL, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20,
-  MAPPIECE_BEAT_40, MAPPIECE_BOLT_40, SWEEP_ALL, SWEEP_BOLT, MAPPLATE_LIFT,
+  MAPPIECE_BEAT_40, MAPPIECE_BOLT_40, SWEEP_ALL, SWEEP_BOLT,
 } from '../data/map.mjs';
 import { strike_skull_set } from '../state/strike.mjs';
 import {
   TILE_COUNT, TILE_REF_COUNT, TILE_WAY, TILE_TARGET, TILE_REACH, TILE_CURSOR, TILE_STORM, TILE_FOGBANK, TILE_CHARGED, TILE_WARM,
-  TILE_DEW, TILE_TUFT, TILE_FRUIT, TILE_POD, TILE_STRIKE,
+  TILE_DEW, TILE_TUFT, TILE_FRUIT, TILE_POD, TILE_STRIKE, TILE_DOTS, TILE_SKULL, TILE_BEAT, TILE_BOLT, TILE_FLAG, TILE_LANDMARKQ,
+  TILE_LANDMARK, TILE_SEEN, TILE_KEEPS, TILE_BED, TILE_TRACKS, TILE_PIN,
 } from '../data/probe-tiles.mjs';
 import { SIGNS } from '../data/signs.mjs';
 import { ONCE_TILE } from '../data/once.mjs';
@@ -348,11 +351,21 @@ test('the trodden line is drawn in the Trail state only', () => {
   assert.deepEqual(MAP_SHOW.map(dots), [0, 0, 0, 400, 0]);
 });
 
+// The Probe's tile that names each row of the map's marks, by mark code (the pin's four shapes share the Pin tile).
+const ROW_TILE = {
+  [MAPMARK_TRODDEN]: TILE_DOTS, [MAPMARK_SKULL]: TILE_SKULL, [MAPMARK_BEAT]: TILE_BEAT, [MAPMARK_BOLT]: TILE_BOLT,
+  [MAPMARK_FLAG]: TILE_FLAG, [MAPMARK_LANDMARK_Q]: TILE_LANDMARKQ, [MAPMARK_LANDMARK_FOUND]: TILE_LANDMARK, [MAPMARK_POD]: TILE_POD,
+  [MAPMARK_LOIKA_SEEN]: TILE_SEEN, [MAPMARK_LOIKA_EARLIER]: TILE_SEEN, [MAPMARK_KEEPS]: TILE_KEEPS, [MAPMARK_BED]: TILE_BED,
+  [MAPMARK_BED_PIP]: TILE_BED, [MAPMARK_KINDS]: TILE_TRACKS,
+};
+for (let shape = 0; shape < MARK_SHAPES; shape++) ROW_TILE[MAPMARK_OWN + shape] = TILE_PIN;
+
 test('every mark the map or look around draws has a tile in the Probe, and a new one a first-time line', () => {
   for (const row of MAPMARK_ROWS) {
-    assert.ok(row.tile >= 0 && row.tile < TILE_COUNT, 'the mark ' + row.mark + ' names a tile of the Probe');
-    assert.ok(ONCE_TILE.includes(row.tile), 'a once code opens the tile of the mark ' + row.mark);
-    if (row.tile >= TILE_REF_COUNT) assert.ok(SIGNS.some((sign) => sign.tile === row.tile), 'a first-time line for ' + row.mark);
+    const tile = ROW_TILE[row.mark];
+    assert.ok(tile >= 0 && tile < TILE_COUNT, 'the mark ' + row.mark + ' names a tile of the Probe');
+    assert.ok(ONCE_TILE.includes(tile), 'a once code opens the tile of the mark ' + row.mark);
+    if (tile >= TILE_REF_COUNT) assert.ok(SIGNS.some((sign) => sign.tile === tile), 'a first-time line for ' + row.mark);
   }
 });
 

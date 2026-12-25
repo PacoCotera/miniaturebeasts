@@ -45,8 +45,7 @@ import { tabs_build } from './ui/case-tabs.mjs';
 import { cond_line_build, cond_line_blink } from './ui/cond-line.mjs';
 import { end_build, end_tally_running } from './ui/end.mjs';
 import { log_build } from './ui/log.mjs';
-import { map_ask, map_line_show, map_card_show, map_finding } from './ui/map.mjs';
-import { peek_landmark_line } from './ui/map-card.mjs';
+import { map_ask, map_line_show, map_card_show, map_finding, peek_landmark_line } from './ui/map.mjs';
 import { map_hold } from './ui/map-layers.mjs';
 import { screen_build, card_icons_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip,
   screen_hide_band } from './ui/screen.mjs';

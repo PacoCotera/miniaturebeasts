@@ -9,7 +9,7 @@ import {
   MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_BED, MAPMARK_TRODDEN, MAPTROD_STEP, MAPTROD_STEP_CLOSE,
   MAPMARK_BED_PIP, MAPMARK_KEEPS, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_NONE, MAPPIECE_KIND_MINI, MAP_SIZE_CLOSE,
   MAPMARK_KINDS, MAPSTAND_KINDS, MAPMARK_BEAT, MAPMARK_BOLT, SIGN_BEAT, SIGN_BOLT, SIGN_OLD, MAPMARK_OWN, MARK_SHAPES,
-  MARKS_MAX, MAPTROD_WHITE, MAPPLATE_LIFT,
+  MARKS_MAX, MAPTROD_WHITE,
 } from '../data/map.mjs';
 import { SP_N, SP_LOIKA } from '../data/species.mjs';
 import { creature_row_get, CREATURE_ROW_MINI, CREATURE_MINI_SIZE } from '../data/creatures.mjs';
@@ -32,6 +32,8 @@ const scene = {
 const spot = { x: 0, y: 0, mini: 0, faded: 0 };   // faded: 1 for a sign the sweep read a turn ago
 const row_used = new Uint8Array(MAPFILE_CELLS);   // by place: the pieces of its mark row already stood; the next stands beside them
 const kinds_used = new Uint8Array(MAPFILE_CELLS); // by place: the minis of its row of kinds already stood
+
+export const MAPPLATE_LIFT = 14;   // look around: a landmark's plate rests this far above the top of the tile above its tile
 
 // A piece of the map art with its top left on (x, y), clipped to the view.
 export function mark_blit(view, art, which, x, y) {

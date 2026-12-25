@@ -16,7 +16,8 @@ import {
 } from '../data/map-words.mjs';
 import { map_reach_has } from '../render/map.mjs';
 import { screen_line_set, message_lines_show } from './screen.mjs';
-import { map_card_lines, map_card_finder, card_pieces } from './map-card.mjs';
+import { map_card_lines, map_card_finder, card_pieces, landmark_line } from './map-card.mjs';
+import { known_has_landmark, known_landmark_found } from '../state/map-known.mjs';
 import { type_clean } from './type.mjs';
 import { once_spend } from '../state/once.mjs';
 import { ONCE_MET } from '../data/once.mjs';
@@ -190,4 +191,15 @@ export function map_card_show(loaded, game, way) {
 export function map_line_show() {
   if (st.pick >= 0) { screen_line_set('', WORD_MARK_BACK, false, WORD_MARK_KEYS); return; }
   screen_line_set('', WORD_MAP_CLOSE, false, map_layers_forms(st.size === MAP_SIZE_REACH ? WORD_MAP_CALL_WHOLE : WORD_MAP_CALL_CLOSER));
+}
+
+const PEEK_LANDMARK_NEAR = 2;   // look around names a found landmark on his tile or this many tiles from it
+
+// The bottom line of look around: the name and what it is of a found landmark that stands on his tile or within PEEK_LANDMARK_NEAR tiles of
+// it in the place he is in; '' for none (a landmark not found is not named).
+export function peek_landmark_line(loaded, game) {
+  const cell = game.cell;
+  if (known_has_landmark(loaded.map, cell) === 0 || known_landmark_found(game, loaded.map, cell) === 0) return '';
+  if (Math.max(Math.abs(loaded.map.lm_x[cell] - game.x), Math.abs(loaded.map.lm_y[cell] - game.y)) > PEEK_LANDMARK_NEAR) return '';
+  return landmark_line(loaded, game, cell);
 }

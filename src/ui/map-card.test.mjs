@@ -23,7 +23,8 @@ import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 import { WAY_N } from '../data/walk.mjs';
 import { world_hold } from '../state/map-world-fixture.test.mjs';
 import { PHASE_MAP } from '../data/expedition.mjs';
-import { map_card_lines, map_card_finder, target_name, card_pieces, peek_landmark_line } from './map-card.mjs';
+import { map_card_lines, map_card_finder, target_name, card_pieces } from './map-card.mjs';
+import { peek_landmark_line } from './map.mjs';
 
 const loaded = { realm: { land: new Uint8Array(MAPFILE_CELLS) }, map: land_make() };
 const MANY = 20;
