@@ -111,22 +111,26 @@ export const SLAB_H = 32;
 export const POD_DX = 8;
 export const POD_DY = 8;
 export const SLAB_SORT = 1;
-export const POD_SHELL_COUNT = 5;
-// A sleeper's pod wears her kind's shell, whatever ground it lies on: the shell number (a GROUND_*) of each kind, -1 for a kind
-// with none yet (its pod keeps the ground's shell). Loika, Tuikis, Untuva, Azkon, Rupar.
+export const SHELL_AMBER = 5;   // the shells no ground has: a Peplos's, a Wickle's, a Tuliko's
+export const SHELL_CORAL = 6;
+export const SHELL_SAGE = 7;
+export const POD_SHELL_COUNT = 8;
+// A sleeper's pod wears her kind's shell, whatever ground it lies on: the shell number (a GROUND_* or a SHELL_*) of each kind, -1 for a
+// kind with none yet (its pod keeps the ground's shell). Loika, Tuikis, Untuva, Azkon, Rupar, Peplos, Wickle, Tuliko.
 export const POD_SHELL_OF_KIND = Int8Array.from([
-  GROUND_MEADOW, GROUND_WOOD, GROUND_CAVE, -1, -1, -1, GROUND_POND, GROUND_ROCK, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+  GROUND_MEADOW, GROUND_WOOD, GROUND_CAVE, -1, -1, -1, GROUND_POND, GROUND_ROCK, -1, -1, -1, SHELL_AMBER, -1, -1, -1, -1,
+  SHELL_CORAL, -1, -1, SHELL_SAGE,
 ]);
 // The hold art's pack (baked/pack/hold.pack): the slab; then for each shell s in 0 .. POD_SHELL_COUNT (the last is the default) the pod
 // at 1x and at 2x; the sealed crate's lid and icon; the field menu's send and cargo icons and the Log's.
 export const HOLD_ENTRY_SLAB = 0;
 export const HOLD_ENTRY_POD = 1;           // shell s: 1x at HOLD_ENTRY_POD + 2 * s, 2x after it
-export const HOLD_ENTRY_CRATE_LID = 13;
-export const HOLD_ENTRY_CRATE_ICON = 14;
-export const HOLD_ENTRY_ICON_SEND = 15;
-export const HOLD_ENTRY_ICON_CARGO = 16;
-export const HOLD_ENTRY_ICON_LOG = 17;
-export const HOLD_ENTRIES = 18;
+export const HOLD_ENTRY_CRATE_LID = 19;
+export const HOLD_ENTRY_CRATE_ICON = 20;
+export const HOLD_ENTRY_ICON_SEND = 21;
+export const HOLD_ENTRY_ICON_CARGO = 22;
+export const HOLD_ENTRY_ICON_LOG = 23;
+export const HOLD_ENTRIES = 24;
 export const COLOUR_CREAM = 43;   // the reference's own cream, palette number 43: the dots round a pod a Call showed
 
 // What the Case's check button is on a cradle holding a pod (rules/pods.mjs pods_put_check): PUT_OK when it can be put down on the

@@ -8,8 +8,10 @@ import { game_set_partner, game_partner_stay } from './partner.mjs';
 import { partner_lights, partner_glow_reach } from './partner-lights.mjs';
 import { dock_mibi_add } from './dock.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
-import { SP_TUIKIS, SP_LOIKA, SP_UNTUVA, SP_WICKLE } from '../data/species.mjs';
-import { GROUND_MEADOW, GROUND_POND, GROUND_ROCK, GROUND_WOOD, GROUND_CAVE } from '../data/hold.mjs';
+import { SP_TUIKIS, SP_LOIKA, SP_UNTUVA, SP_AZKON, SP_PEPLOS, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
+import {
+  GROUND_MEADOW, GROUND_POND, GROUND_ROCK, GROUND_WOOD, GROUND_CAVE, SHELL_AMBER, SHELL_CORAL, SHELL_SAGE,
+} from '../data/hold.mjs';
 import { PARTNER_CALL_FOG, PARTNER_HEEL, PARTNER_STAY } from '../data/partner.mjs';
 import { TILE } from '../data/walk.mjs';
 import {
@@ -164,5 +166,7 @@ test('told to stay, of another kind, or with none: nothing changes', () => {
 test('a sleeper\'s pod wears her kind\'s shell, in any land; any other pod keeps its ground\'s', () => {
   assert.deepEqual([pod_shell(3, SP_UNTUVA, GROUND_MEADOW), pod_shell(4, SP_LOIKA, GROUND_POND)], [GROUND_CAVE, GROUND_MEADOW]);
   assert.deepEqual([pod_shell(5, SP_TUIKIS, GROUND_CAVE), pod_shell(5, SP_TUIKIS, GROUND_MEADOW)], [GROUND_WOOD, GROUND_WOOD]);
-  assert.deepEqual([pod_shell(-1, SP_TUIKIS, GROUND_ROCK), pod_shell(6, SP_WICKLE, GROUND_POND)], [GROUND_ROCK, GROUND_POND]);
+  assert.deepEqual([pod_shell(-1, SP_TUIKIS, GROUND_ROCK), pod_shell(6, SP_AZKON, GROUND_POND)], [GROUND_ROCK, GROUND_POND]);
+  assert.deepEqual([pod_shell(7, SP_PEPLOS, GROUND_ROCK), pod_shell(7, SP_WICKLE, GROUND_POND), pod_shell(7, SP_TULIKO, GROUND_CAVE)],
+    [SHELL_AMBER, SHELL_CORAL, SHELL_SAGE]);
 });
