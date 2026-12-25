@@ -8,7 +8,8 @@
 import {
   WORD_CARD_SEEN_TODAY, WORD_CARD_SEEN_BEFORE, WORD_CARD_SURVEYED, WORD_CARD_NOT_KNOWN, WORD_CARD_WHO_TODAY, WORD_CARD_TRACKS,
   WORD_CARD_POD, WORD_CARD_FRUIT_ONE, WORD_CARD_FRUIT_MORE, WORD_CARD_LANDMARK, WORD_CARD_LANDMARK_NO_NAME, WORD_CARD_LANDMARK_TOLD,
-  WORD_CARD_REST, WORD_CARD_REST_TOLD, WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
+  WORD_CARD_REST, WORD_CARD_REST_TOLD,
+  WORD_CARD_LANDMARK_REST, WORD_CARD_GIFT, WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
   WORD_WAY_TO_FLAG, WORD_WAY_NONE, WORD_GO_THERE, WORD_WAY_BACK, WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE, WORD_CARD_KEEPS,
   WORD_CARD_KINDS, WORD_CARD_MORE, WORD_CARD_SKULL, WORD_CARD_BEAT, WORD_CARD_BOLT, WORD_CARD_WARM, WORD_CARD_SIDE, WORD_CARD_MIDDLE,
 } from '../data/map-words.mjs';
@@ -24,6 +25,8 @@ import {
   MAPPIECE_BOLT_20, MAPPIECE_WARM_20,
   MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_FOUND_20,
 } from '../data/map.mjs';
+import { LANDMARK_SPLIT, LANDMARK_REEDPOOL } from '../data/marks.mjs';
+import { gift_split_has, gift_reed_has } from '../state/landmark-gift.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { finder_distance } from '../state/map-finder.mjs';
 import { ID_MAX } from '../data/night.mjs';
@@ -86,10 +89,30 @@ function landmark_line(loaded, game, cell) {
   return name === '' ? WORD_CARD_LANDMARK_NO_NAME : name + WORD_CARD_LANDMARK;
 }
 
-// The landmark's promise, a line of its own under its first line (a name never crowds it: it is the same words for every name).
+// The landmark's promise, a line of its own under its first line (a name never crowds it: it is the same words for every name). A found
+// landmark's line says "a landmark · rest here at night" in one (the place's line says its name), so this line is for the rest of the
+// others: one not found, or a found one the Station has not named, whose one line would not fit.
 function landmark_rest_line(loaded, game, cell) {
   if (known_has_landmark(loaded.map, cell) === 0) return '';
-  return known_landmark_found(game, loaded.map, cell) === 1 ? WORD_CARD_REST : WORD_CARD_REST_TOLD;
+  if (known_landmark_found(game, loaded.map, cell) === 0) return WORD_CARD_REST_TOLD;
+  return WORD_CARD_REST;
+}
+
+// The one line of a found landmark that is named: "a landmark · rest here at night". A not found or an unnamed one has the two lines.
+function landmark_card_line(loaded, game, cell) {
+  if (known_has_landmark(loaded.map, cell) === 0) return '';
+  const named = known_landmark_found(game, loaded.map, cell) === 1 && known_landmark_name(loaded.map, cell) !== '';
+  return named ? WORD_CARD_LANDMARK_REST : landmark_line(loaded, game, cell);
+}
+
+// The gift of a found landmark, its own line: '' for one not found, a kind that keeps none to say, or a place where the gift has nothing
+// to act on (a Split Stone with no stone near its tile, a Reedpool whose place has no dew cup known).
+function landmark_gift_line(loaded, game, cell) {
+  if (known_has_landmark(loaded.map, cell) === 0 || known_landmark_found(game, loaded.map, cell) === 0) return '';
+  const kind = loaded.map.lm_kind[cell] - 1;
+  if (kind === LANDMARK_SPLIT && !gift_split_has(game, game.world, cell)) return '';
+  if (kind === LANDMARK_REEDPOOL && !gift_reed_has(game.world, cell)) return '';
+  return WORD_CARD_GIFT[kind];
 }
 
 // The same for a landmark found only: '' when the place has none or it is not found.
@@ -254,15 +277,28 @@ function finder_line(game, id, way) {
   return name;
 }
 
+// The card's landmark lines: its line with its piece, its promise (on the line when it fits, else under it) and the gift of a found one.
+function landmark_lines(loaded, game, cell, put) {
+  const found = known_landmark_found(game, loaded.map, cell) === 1;
+  const piece = [found ? MAPPIECE_LANDMARK_FOUND_20 : MAPPIECE_LANDMARK_Q_20];
+  const first = landmark_card_line(loaded, game, cell);
+  const joined = first === WORD_CARD_LANDMARK_NO_NAME && found ? first + MID + WORD_CARD_REST : '';
+  if (joined !== '' && type_w(type_clean(joined), 0) + MAPCARD_ICON_STEP <= MSG_ROOM) {
+    put(joined, piece);
+  } else {
+    put(first, piece);
+    if (first !== WORD_CARD_LANDMARK_REST) put(landmark_rest_line(loaded, game, cell));
+  }
+  put(landmark_gift_line(loaded, game, cell));
+}
+
 // The lines of the place at `cell` after the first: what is known there, in the card's order. `skip`: the id of a Loika whose line is not
 // said (the finder's line says her).
 function place_lines(loaded, game, cell, put, skip) {
   const signs = [];
   put(sign_line(game, cell, signs), signs);
   put(way_line(game, cell));
-  const found = known_landmark_found(game, loaded.map, cell) === 1;
-  put(landmark_line(loaded, game, cell), [found ? MAPPIECE_LANDMARK_FOUND_20 : MAPPIECE_LANDMARK_Q_20]);
-  put(landmark_rest_line(loaded, game, cell));
+  landmark_lines(loaded, game, cell, put);
   who_gather(game, cell);
   for (const id of who) if (id !== skip) put(who_line(game, id));
   put(pod_line(game, cell));

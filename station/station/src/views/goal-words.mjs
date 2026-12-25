@@ -42,8 +42,20 @@ export function goalWords(goal, docked, frame) {
   const t = G.step[st.key]; if (typeof t !== "string") return null;
   return out(fill(t, { ...vals, species: speciesWord(st.species ?? goal.species), a: article(speciesWord(st.species ?? goal.species)) }));
 }
+// The nearest thing first: the middle line names a pod ready to hatch (the goal's own ready line for the first ready capsule),
+// else a portrait that has come, before any goal. null when neither holds.
+export function nearestWords(st, settings, now, portrait, frame) {
+  const slot = S.readyCapsule(st, settings, now);
+  if (slot >= 0) {
+    const bud = S.withCapsule(st, slot, () => st.bud), kind = S.speciesOf(bud), parents = bud.parents ?? [];
+    const step = { key: "bud", ready: true, minutes: 0, species: st.knownIds.includes(kind) ? kind : null };
+    const cross = bud.kind === "cross" && parents.length === 2;
+    return budWords({ ...step, cross, parents: parents.map((each) => each.name) }, frame.strings.goal.step.bud);
+  }
+  return portrait ? { text: capLine(fill(frame.strings.needs.portrait.notice, { name: portrait })), icons: "", plain: "" } : null;
+}
 // The growing pod's line (note 9): the kind (or the two parents of a cross), what is happening and when it ends. `plain` is the nameless sibling.
-function budWords(st, B) {
+export function budWords(st, B) {
   const state = st.ready ? "ready" : st.minutes < 1 ? "soon" : "growing", cap = (w) => (w ? w[0].toUpperCase() + w.slice(1) : w);
   const cross = st.cross && st.parents?.length === 2 && st.parents[0] && st.parents[1];
   const plain = fill(B[{ growing: "plain", soon: "plainSoon", ready: "plainReady" }[state]], { n: st.minutes });

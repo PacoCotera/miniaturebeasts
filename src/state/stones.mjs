@@ -5,6 +5,7 @@
 // one writer, and read-only after; what a game does to a stone is game.place[cell].piece (state/pieces.mjs).
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { STONES_FIT_SETS } from '../data/stones.mjs';
+import { fit_sides_of } from './realm.mjs';
 
 export function stones_new() {
   return {
@@ -40,4 +41,16 @@ export function stones_first(stones, cell, fit) {
 
 export function stones_end(stones, cell, fit) {
   return stones.first[cell * (STONES_FIT_SETS + 1) + fit + 1];
+}
+
+const KIND = new Uint8Array(4);       // the kinds of the four sides of the cell asked about
+
+// Where the stones of the place of `cell` lie in the record's lists, as out.from and out.to (exclusive): those of the fit in force
+// at a set-out from game.start_cell with the Probe's range.
+export function stones_fit_range(game, world, cell, out) {
+  const stones = world.stones;
+  for (let k = 0; k < 4; k++) KIND[k] = stones.sides[cell * 4 + k];
+  const fit = stones_fit_of(stones, cell, fit_sides_of(cell, KIND, game.start_cell, game.range));
+  out.from = stones_first(stones, cell, fit);
+  out.to = stones_end(stones, cell, fit);
 }

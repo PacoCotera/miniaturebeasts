@@ -227,7 +227,7 @@ function line_set(st, land) {
   const words = {
     ok: type_clean(lines_check(st)), back: back_words(st), head: in_place ? land + MID : '',
     forms: (st.phase === PHASE_PLACE ? middle : map_layers_join(middle)).map(type_clean),   // the maps name the layers
-    need: in_place ? lines_sweep_need(st) : '',
+    need: st.phase === PHASE_PLACE && st.wild < 0 ? lines_sweep_need(st) : '',
   };
   const word = line_show(ui.row, words, { with_wind: ui.sep_a, without_wind: ui.sep_b });
   cond_line_show(st.wx, word);
