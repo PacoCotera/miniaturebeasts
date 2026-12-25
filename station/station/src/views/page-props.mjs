@@ -22,7 +22,7 @@ import { gridRows, gridLines } from "../copies-grid.mjs";
 import { chanceWords } from "../chance-words.mjs";
 import { handOf } from "./page-head.mjs";
 import { railSub, foundWords, foundWord } from "./rail-words.mjs";
-import { careProps, heartOf, footLine, careLine, buttonsOf, rowsOf, lensLine } from "./page-acts-props.mjs";
+import { buttonsOf, rowsOf, lensLine, pageBody, pageLine } from "./page-acts-props.mjs";
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
 // A look on her board's "hers alone" by the name her card gives it, never a bare number: the trait's name stands before one ("signature count 2"); and its small picture, the page's square card or the kind's card ({ master, window, flip }) or none
@@ -443,16 +443,19 @@ const shownOrigin = (model, Wd, mibi, Sg, chipLeft) => {
   const room = chipLeft - Wd.hand.between - Wd.origin.x;
   return measure(whole) <= room ? whole : clipTo(measure, S.cap(S.spName(mibi)), room);
 };
+// What the stage picture depends on: her coat, the marks, the rows' state, the chapter in hand, her hand, the care pose, the button in hand and the ring on her picture
+function stageKey(part) {
+  const marks = part.spots.map((spot) => `${spot.chapter}:${spot.ring}`).join("|"), rowKey = part.cells.map((cell) => `${cell.id}:${cell.petals}:${+!!cell.hand}`).join("|");
+  return hash(`${part.cp.coat ?? ""}|${marks}|${rowKey}|${part.ch?.id ?? "-"}${JSON.stringify(part.onHand.picture)}|${part.bare ? "bare" : ""}|${part.buttons.map((b) => +!!b.ring).join("")}|${+!!part.ringPic}`);
+}
 // Her page's rows and its stage picture: the one `pagestage` picture (pods.json regions.page.wide)
 function railStage(model, spec, req, mibi, o) {   // o: { lane, ring (the ring: pic | rail | btn.<id>), bare (her care moment: her picture is the care pose) }
   const Wd = spec.regions.page.wide, Rw = Wd.rows, sid = S.speciesOf(mibi), fr = frameOf(sid), chs = fr ? fr.chapters : [];
   const hand = clamp(o.lane ?? 0, 0, Math.max(0, chs.length - 1)), ch = chs[hand] ?? null, spots = o.bare ? [] : markSpots(sid, chs, ch, mibi, Wd.body);
   const cells = railCells(model, mibi, chs, spec.strings.read, Wd).map((cell, i) => ({ ...cell, hand: (o.ring ?? "rail") === "rail" && i === hand }));
-  const cp = coatProp(sid, mibi, fr), marks = spots.map((s) => `${s.chapter}:${s.ring}`).join("|"), onHand = handOf(model, Wd.hand, mibi);
-  const rowKey = cells.map((cell) => `${cell.id}:${cell.petals}:${cell.hand ? 1 : 0}`).join("|");
-  const buttons = buttonsOf(Wd, cells, o.ring, o.bare);
+  const cp = coatProp(sid, mibi, fr), onHand = handOf(model, Wd.hand, mibi), buttons = buttonsOf(Wd, cells, o.ring, o.bare);
   const ringPic = !o.bare && o.ring === "pic" ? { rect: Wd.left, ...Wd.ringPic } : null;
-  const key = hash(`${cp.coat ?? ""}|${marks}|${rowKey}|${ch ? ch.id : "-"}${JSON.stringify(onHand.picture)}|${o.bare ? "bare" : ""}|${buttons.map((b) => b.ring ? 1 : 0).join("")}|${ringPic ? 1 : 0}`);
+  const key = stageKey({ cp, spots, cells, ch, onHand, bare: o.bare, buttons, ringPic });
   const rows = rowsOf(Rw, cells, o.bare);
   const stage = req({ kind: "pagestage", id: `pagestage:${sid}:${key}`, species: sid, ...cp, size: Wd.rect.slice(2), left: Wd.left, panel: Wd.panel, body: Wd.body, spots, hand: ch ? ch.id : "", bare: !!o.bare,
     tag: Wd.tag.rect, radius: Wd.tag.radius, tagKey: Wd.tag.key, onHand: onHand.picture, rows, buttons, buttonFill: Rw.fill, buttonRadius: Rw.radius, frame: Rw.frame, ringPic });
@@ -483,16 +486,8 @@ export function pageView(view, m, spec, req) {
   const sub = subScreen(view, m, spec, req, mibi); if (sub) return sub;
   const carried = S.isCarried(st, m.sv, mibi), careK = !carried && m.care && C.hasCare(mibi) && String(m.care.id) === String(mibi.id) ? C.kindOf(mibi) : null;
   const ring = careK ? "pic" : ui.ring ?? "rail";
-  const { cells, stage, Wd, Rw, hand, ch, onHand, origin, buttons } = railStage(m, spec, req, mibi, { lane: ui.lane, ring, bare: !!careK });
-  const sample = C.pageSample(mibi), Ws = spec.strings.read;
-  view.page = { name: S.cap(mibi.name), origin, tag: Sg.board, stage, wide: true,
-    ...C.sampleProp(sample), hand: onHand, rail: { cells: careK ? [] : cells.map((c) => ({ id: c.id, name: c.name, sub: c.sub, hand: c.hand })) },
-    buttons: careK ? [] : buttons.map((b) => ({ id: b.id, text: Ws[b.id === "portrait" ? "buttonPortrait" : "buttonRename"], dim: carried })) };
-  if (careK) Object.assign(view.page, { sample: "", sampleGlyph: "", care: careProps(m, mibi, careK, Wd.care, req) });   // her care moment on her page (care.json)
-  else if (m.greet && !carried) view.page.heart = heartOf(req);
-  const leavesTo = m.ui.pageBack ? m.frameSpec.strings.answer.rooms.habitat : spec.strings.nursery.crumb;
-  view.line = { ok: ch ? Sg.pageHintLook : null, back: leavesTo, subject: C.footNote(sample, ch, "\u25c0\u25b6 " + Sg.pageHintChapters), need: "" };
-  if (careK) view.line = careLine(m, mibi, leavesTo); else if (ring !== "rail") view.line = footLine(m, mibi, ring, { carried, Sg, back: leavesTo });
+  const r = { ...railStage(m, spec, req, mibi, { lane: ui.lane, ring, bare: !!careK }), carried, careK, ring }, { cells, Wd, Rw, hand, buttons } = r;
+  view.page = pageBody(m, spec, req, mibi, r); view.line = pageLine(m, spec, mibi, r);
   Object.assign(view, targetsOf(careK, cells, buttons, Wd, Rw));
   view.cur = ring === "rail" ? (hand < cells.length ? "rail." + hand : null) : ring; view.resolve = {};
   return view;

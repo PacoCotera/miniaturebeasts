@@ -178,6 +178,18 @@ function paintOnHand(out, onHand) {
     if (found) paintIcon(out, { rgba: found.rgba(), side: found.w }, at);
   }
 }
+// A rounded box of the page: the fill, or the frame (an orange border and a faint orange fill) when it is the one in hand
+function paintBox(out, box, look) {
+  const { round, fill, hand, F } = look;
+  paintPage(out, box.x - 2, box.y - 2, box.x + box.w + 2, box.y + box.h + 2, (px, py) => { const sd = rrectSd(px, py, box.x, box.y, box.w, box.h, round.radius), edge = clamp01(0.5 - sd); if (edge <= 0) return null;
+    if (!hand) return [fill.map((v) => v / 255), edge];
+    const inner = clamp01(0.5 - (sd + F.border)); return [PAGE_ORANGE, inner > 0.999 ? F.fillPct / 100 : edge - inner * (1 - F.fillPct / 100)]; });
+}
+// The ring on her picture: an orange border inside the picture's edge
+function paintRingPic(out, rp) {
+  const [lx, ly, lw, lh] = rp.rect, x0 = lx + rp.inset, y0 = ly + rp.inset, w = lw - 2 * rp.inset, h = lh - 2 * rp.inset;
+  paintPage(out, x0 - 2, y0 - 2, x0 + w + 2, y0 + h + 2, (px, py) => { const sd = rrectSd(px, py, x0, y0, w, h, rp.radius), edge = clamp01(0.5 - sd); if (edge <= 0) return null; const inner = clamp01(0.5 - (sd + rp.border)); return edge - inner > 0 ? [PAGE_ORANGE, edge - inner] : null; });
+}
 export function pageStagePicture(r) {
   const [W, H] = r.size, [LX, LY, LW, LH] = r.left, out = new Pane(W, H), bg = pixels("vivarium-near-day-544x408");
   for (let i = 0; i < W * H; i++) { out.c.set(r.panel.ground.map((v) => v / 255), i * 3); out.a[i] = 1; }
@@ -199,18 +211,9 @@ export function pageStagePicture(r) {
     paintKeys(out, { blue: r.tagKey }); }   // the blue key's sign before "All of her": it is the key that opens it
   if (r.onHand) paintOnHand(out, r.onHand);
   const Q = r.rows;   // the chapters' rows: a fill, the chapter's ring at the left, the chapter in hand framed (an orange 2.5 px border, 12 % orange fill)
-  for (const c of Q.cells) { const x0 = Q.x, y0 = c.y, F = Q.frame;
-    paintPage(out, x0 - 2, y0 - 2, x0 + Q.w + 2, y0 + Q.h + 2, (x, y) => { const sd = rrectSd(x, y, x0, y0, Q.w, Q.h, Q.radius), edge = clamp01(0.5 - sd); if (edge <= 0) return null;
-      if (!c.hand) return [Q.fill.map((v) => v / 255), edge];
-      const inner = clamp01(0.5 - (sd + F.border)); return [PAGE_ORANGE, inner > 0.999 ? F.fillPct / 100 : edge - inner * (1 - F.fillPct / 100)]; });
-    pageRing(out, x0 + Q.ringX + Q.ring / 2, y0 + Q.h / 2, Q.ring, c.petals.split(","), c.chapter); }
-  for (const b of r.buttons ?? []) {   // the Portrait and Rename buttons under the rows: a row's fill and corner; the one in hand framed as the chapter in hand is
-    const F = r.frame, x0 = b.x, y0 = b.y;
-    paintPage(out, x0 - 2, y0 - 2, x0 + b.w + 2, y0 + b.h + 2, (x, y) => { const sd = rrectSd(x, y, x0, y0, b.w, b.h, r.buttonRadius), edge = clamp01(0.5 - sd); if (edge <= 0) return null;
-      if (!b.ring) return [r.buttonFill.map((v) => v / 255), edge];
-      const inner = clamp01(0.5 - (sd + F.border)); return [PAGE_ORANGE, inner > 0.999 ? F.fillPct / 100 : edge - inner * (1 - F.fillPct / 100)]; }); }
-  if (r.ringPic) { const [lx, ly, lw, lh] = r.ringPic.rect, I = r.ringPic.inset, x0 = lx + I, y0 = ly + I, w = lw - 2 * I, h = lh - 2 * I;   // the ring on her picture: an orange border inside the picture's edge
-    paintPage(out, x0 - 2, y0 - 2, x0 + w + 2, y0 + h + 2, (x, y) => { const sd = rrectSd(x, y, x0, y0, w, h, r.ringPic.radius), edge = clamp01(0.5 - sd); if (edge <= 0) return null; const inner = clamp01(0.5 - (sd + r.ringPic.border)); return edge - inner > 0 ? [PAGE_ORANGE, edge - inner] : null; }); }
+  for (const c of Q.cells) { paintBox(out, { x: Q.x, y: c.y, w: Q.w, h: Q.h }, { round: Q, fill: Q.fill, hand: c.hand, F: Q.frame }); pageRing(out, Q.x + Q.ringX + Q.ring / 2, c.y + Q.h / 2, Q.ring, c.petals.split(","), c.chapter); }
+  for (const b of r.buttons ?? []) paintBox(out, b, { round: { radius: r.buttonRadius }, fill: r.buttonFill, hand: b.ring, F: r.frame });   // the Portrait and Rename buttons under the rows: a row's fill and corner; the one in hand framed as the chapter in hand is
+  if (r.ringPic) paintRingPic(out, r.ringPic);
   return out.rgba();
 }
 

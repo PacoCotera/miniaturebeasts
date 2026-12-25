@@ -46,3 +46,20 @@ export function buttonsOf(Wd, cells, ring, bare) {
 }
 // Her page's chapter rows for the stage picture (pods.json regions.page.wide.rows); none while her care moment is on.
 export const rowsOf = (Rw, cells, bare) => ({ x: Rw.x, w: Rw.w, h: Rw.h, radius: Rw.radius, fill: Rw.fill, ring: Rw.ring, ringX: Rw.ringX, frame: Rw.frame, cells: bare ? [] : cells.map((c) => ({ chapter: c.id, y: c.y, petals: c.petals, hand: c.hand })) });
+// Her page's props: her name and where she is from, the stage picture, her chapters, the two buttons (dim while she is carried), and the heart (Greet) or the care moment on her picture.
+export function pageBody(model, spec, req, mibi, rail) {
+  const { carried, careK, cells, buttons, stage, onHand, origin, Wd } = rail, Sg = spec.strings.read;
+  const page = { name: S.cap(mibi.name), origin, tag: Sg.board, stage, wide: true, ...C.sampleProp(C.pageSample(mibi)), hand: onHand,
+    rail: { cells: careK ? [] : cells.map((cell) => ({ id: cell.id, name: cell.name, sub: cell.sub, hand: cell.hand })) },
+    buttons: careK ? [] : buttons.map((btn) => ({ id: btn.id, text: Sg[btn.id === "portrait" ? "buttonPortrait" : "buttonRename"], dim: carried })) };
+  if (careK) Object.assign(page, { sample: "", sampleGlyph: "", care: careProps(model, mibi, careK, Wd.care, req) });   // her care moment on her page (care.json)
+  else if (model.greet && !carried) page.heart = heartOf(req);
+  return page;
+}
+// Her page's foot line: ✓'s word at the left, what the pad does in the middle (with the pad's sign), ← and its place at the right
+export function pageLine(model, spec, mibi, rail) {
+  const Sg = spec.strings.read, back = model.ui.pageBack ? model.frameSpec.strings.answer.rooms.habitat : spec.strings.nursery.crumb;
+  if (rail.careK) return careLine(model, mibi, back);
+  if (rail.ring !== "rail") return footLine(model, mibi, rail.ring, { carried: rail.carried, Sg, back });
+  return { ok: rail.ch ? Sg.pageHintLook : null, back, subject: C.footNote(C.pageSample(mibi), rail.ch, HINT(Sg)), need: "" };
+}
