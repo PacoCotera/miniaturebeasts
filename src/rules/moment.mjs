@@ -14,9 +14,11 @@ import {
 } from '../data/creatures.mjs';
 import { MAT_D } from '../data/hold.mjs';
 import {
-  SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, SPF_PLACES, SP_AZKON, SP_WICKLE, MOMENT_CALM, MOMENT_WARM, sp_naps,
+  SP_MOMENT, SP_SETTLE, SP_FLAGS, SPF_ROUTINE, SPF_EATS, SPF_PLACES, SP_UNTUVA, SP_AZKON, SP_WICKLE, MOMENT_CALM, MOMENT_WARM, sp_naps,
 } from '../data/species.mjs';
 import { MSG_MEAL_ATE, MSG_SETTLED, MSG_FED, MSG_NAP, MSG_NAP_POD, MSG_NAP_WOKEN, MSG_NAP_STRUCK } from '../data/codes.mjs';
+import { HAB_NAP } from '../data/habit.mjs';
+import { NAP_CURL_BEAT } from '../data/nap.mjs';
 import { ONCE_TEACH_EATS } from '../data/once.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY } from '../data/day.mjs';
 import { ROUND_NAPPING, ROUND_EAT_T } from '../data/round.mjs';
@@ -172,16 +174,48 @@ export function moment_napping(game, i) {
   return place.cr_st[i] === ST_FULL && sp_naps(place.cr_sp[i]) === 1 ? 1 : 0;
 }
 
+// Is creature i an Untuva lying down in the beats of her nap (data/habit.mjs HAB_NAP): from its second beat she is drawn curled.
+export function moment_nap_curled(game, i) {
+  const place = game_here(game);
+  const curled = place.cr_sp[i] === SP_UNTUVA && place.cr_hab[i] === HAB_NAP && place.cr_hab_n[i] - place.cr_hab_tell[i] >= NAP_CURL_BEAT;
+  return curled ? 1 : 0;
+}
+
 // A creature that has eaten its meal lies down where it stopped: full for NAP_T actions (drawn curled: wild_curled), and a line
 // says so; a named one then is her pod where she lies (rules/nap.mjs nap_down). Called as its meal ends (rules/seek.mjs).
 // `round` is 1 for the nap that ends an Untuva's round (rules/round.mjs): its line is said only in his sight.
 export function moment_nap_start(game, level, i, round) {
-  const place = game_here(game);
-  const id = place.cr_id[i];
+  nap_full(game, i, round);
+  if (round !== 1 || in_sight_on_screen(game, i) === 1) nap_say(game, MSG_NAP, i);
+  nap_pod(game, level, i);
+}
+
+// The same for a nap whose four beats (data/habit.mjs HAB_NAP) have said it: no line of its own.
+export function moment_nap_slept(game, level, i, round) {
+  nap_full(game, i, round);
+  nap_pod(game, level, i);
+}
+
+// Her nap is recorded as her round's (`round` 1: ROUND_NAPPING) or not.
+export function moment_nap_round_put(game, i, round) {
+  const id = game_here(game).cr_id[i];
   const record = night_round_of(game.night, id) & ~ROUND_NAPPING;
   night_round_set(game.night, id, round === 1 ? record | ROUND_NAPPING : record);
+}
+
+// Is the nap of creature `id` her round's (ROUND_NAPPING).
+export function moment_nap_round(game, id) {
+  return (night_round_of(game.night, id) & ROUND_NAPPING) !== 0 ? 1 : 0;
+}
+
+// She lies down: full for NAP_T actions, her round's nap recorded as `round` says.
+function nap_full(game, i, round) {
+  moment_nap_round_put(game, i, round);
   game_cr_state(game, i, ST_FULL, NAP_T);
-  if (round !== 1 || in_sight_on_screen(game, i) === 1) nap_say(game, MSG_NAP, i);
+}
+
+function nap_pod(game, level, i) {
+  const place = game_here(game);
   nap_down(game, level, i, place.cr_y[i] * TILE_KEY + place.cr_x[i], NAP_T + 1);
 }
 
