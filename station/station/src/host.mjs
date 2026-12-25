@@ -108,8 +108,7 @@ export function podsBody(p = UI.pods) {
   const model = () => ({
     st: G.st, sv: G.sv, settings: G.settings, docked: docked(), crates: S.bayCrates(G.st, G.sv).length, ui: p, focus: F.cur,
     now: Date.now(), time: timeNow(), restRules: SPECS.vivarium?.rules?.rest, answer: UI.answer, metrics: METRICS, light: lightNow(),
-    diaryWords: { watchHabits: SPECS.habitat.strings.watchHabits, hatch: SPECS.hatchcard.strings },
-    greet: UI.hab.greet, care: INTENTS.care.propsOf(UI),
+    diaryWords: { watchHabits: SPECS.habitat.strings.watchHabits, hatch: SPECS.hatchcard.strings }, greet: UI.hab.greet, care: INTENTS.care.propsOf(UI),
   });
   let body = podsProps(model(), SPECS.pods, SPECS.frame);
   if (body.mode === "page" && body.cur && F.cur !== body.cur) { F.cur = body.cur; body = podsProps(model(), SPECS.pods, SPECS.frame); }   // her page: the ring is the frame on the chapter in hand, so it follows ui.pods.lane
@@ -118,12 +117,11 @@ export function podsBody(p = UI.pods) {
   if (body.first !== (p.first ?? 0)) { p.first = body.first; body = podsProps(model(), SPECS.pods, SPECS.frame); }
   if (p === UI.pods && UI.panel && UI.panel.screen === "pods") UI.panel = null;
   const who = p.namer && p.namer.mode !== "land" ? mibiById(p.namer.id) : null;
-  if (p.namer && p.namer.mode !== "land" && !who) { p.namer = null; return body; }
+  if (p.namer && p.namer.mode !== "land" && !who) p.namer = null;
   return p.namer ? withNamer(body, namerBuild({ st: G.st, mibi: who, ui: p.namer }, SPECS.namer)) : body;
 }
 
-// The living window's inputs the views take from the host: the Station time (seconds of the day; the developer's "Station time" or the clock), the rest rules (vivarium.json rules.rest) and whether
-// the moving sets play on stand-ins (the developer switch "Motion sets (stand-ins)", off by default; a set whose cells are all placed masters plays without it). A view never reads a clock.
+// The living window's inputs the views take from the host: the Station time, the rest rules (vivarium.json rules.rest) and the motion-set switch. A view never reads a clock.
 const living = () => ({ time: timeNow(), now: Date.now(), restRules: SPECS.vivarium?.rules?.rest, rules: SPECS.vivarium?.rules, arrived: UI.arrived, motionSets: !!G.settings.motionSets });   // rules: vivarium.json rules (rules.show: who is shown and who rests); arrived: the travellers home since the walk began (they walk in from the room's rest edge)
 
 // ---- The Vivarium's whole ----
@@ -158,11 +156,8 @@ export function showRoom(h, i) {
   h.at(e.ms, () => { if (UI.viv.prev === prev) UI.viv.prev = null; });
   h.save();
 }
-
 // ---- One mibi up close ----
-// The mibi chosen on the whole (or the hatch's, or the first at home), its card, the modules and the strip; the ring is the face's (habitat.json focus.graph) and the host keeps what the face says in UI.hab.f. While the namer is open its props ride on
-// habitat's (an overlay) and its bottom line is the frame's. Returns null with no mibi housed: the whole shows its empty state.
-// The hatch card over the young up close; it closes if she has left her capsule.
+// The hatch screen: the young up close (resident, meet ribbon), with her hatch card, namer or placer over it as an overlay. Returns null with no mibi housed.
 function hatchcardOver(body) {
   const hatched = mibiById(UI.hab.hatchcard.id);
   if (!hatched || !S.inCapsule(G.st, hatched)) { UI.hab.hatchcard = null; return; }
@@ -170,9 +165,9 @@ function hatchcardOver(body) {
   body.props.overlay = card.overlay; body.line = card.line; body.requests = [...body.requests, ...card.requests];
 }
 export function habitatBody(light = lightNow()) {
-  const body = habitatBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: UI.hab.f, habId: UI.hab.id, meetId: UI.meet, greet: UI.hab.greet, care: INTENTS.care.propsOf(UI), ...living() }, SPECS.habitat, SPECS.frame, SPECS.home, SPECS.sitting, SPECS.pods);
+  const body = habitatBuild({ st: G.st, sv: G.sv, settings: G.settings, docked: docked(), light, focus: UI.hab.f, habId: UI.hab.id, meetId: UI.meet, ...living() }, SPECS.habitat, SPECS.frame, SPECS.home);
   if (!body) return null;
-  UI.hab.f = body.props.focus.cur; UI.hab.id = body.shown.id; const rs = body.props.regions.resident; UI.hab.asleep = !!(rs && rs.moving && rs.rest === "asleep");   // a sleeper with a moving set: its Greet is the asleep moment (habitat.json events.moment.asleep)
+  UI.hab.f = body.props.focus.cur; UI.hab.id = body.shown.id;
   const n = UI.hab.namer, who = n && mibiById(n.id), pn = UI.panel, pl = UI.hab.placer, young = pl && mibiById(pl.id);
   if (pn && pn.screen === "habitat") {   // the Return panel is open: its props ride on habitat's (an overlay) and its bottom line is built from the focused card
     const pb = panelBuild({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, jump: G.settings.jump }, SPECS.panel, SPECS.frame, SPECS.pods);
@@ -181,7 +176,7 @@ export function habitatBody(light = lightNow()) {
   else if (n && who) { const nb = namerBuild({ st: G.st, mibi: who, ui: n }, SPECS.namer);
     if (n.mode === "meet" && S.inCapsule(G.st, who)) {   // the name screen after a hatch: her capsule as the hatch card shows it, not a room, and no strips (frame E of the drawing)
       const card = hatchcardBuild({ st: G.st, settings: G.settings, mibi: who, goalLook: SPECS.pods.strings.goal.look }, SPECS.hatchcard);
-      nb.overlay.regions.capsule = card.overlay.regions.capsule; nb.requests = [...nb.requests, ...card.requests]; body.props.regions.capsuleOnly = true; }
+      nb.overlay.regions.capsule = card.overlay.regions.capsule; nb.requests.push(...card.requests); body.props.regions.capsuleOnly = true; }
     body.props.overlay = nb.overlay; body.line = nb.line; body.requests = [...body.requests, ...nb.requests]; } else if (n) UI.hab.namer = null;
   else if (UI.hab.hatchcard) hatchcardOver(body);   // the hatch card: her capsule, whose she is, where she landed
   else if (pl && young && S.inCapsule(G.st, young)) {
@@ -190,7 +185,6 @@ export function habitatBody(light = lightNow()) {
   } else if (pl) UI.hab.placer = null;
   return body;
 }
-
 // ---- the Probe bench ----
 // The Probe in its cradle with its plates, the mend switch and the upgrade slot; the Probe and the dock are the rules', the ring and the install's hold the UI's (UI.bench).
 export function benchBody() {
