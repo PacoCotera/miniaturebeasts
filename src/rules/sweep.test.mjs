@@ -8,14 +8,14 @@ import { world_new } from '../state/world.mjs';
 import { podw_put, podw_set_buried } from '../state/hold.mjs';
 import { dock_pend_put } from '../state/dock.mjs';
 import { far_ch_set } from '../state/far.mjs';
-import { piece_set_ch } from '../state/pieces.mjs';
+import { piece_set_ch, piece_warm_add } from '../state/pieces.mjs';
 import { stones_load } from '../store/stones.mjs';
 import { stones_bytes } from '../store/seed-hand.test.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
-import { SWEEP_BEAT, SWEEP_BOLT } from '../data/map.mjs';
+import { SWEEP_BEAT, SWEEP_BOLT, SWEEP_WARM } from '../data/map.mjs';
 
 // The realm's list: kind, cell and cave of each creature.
 function roster_of(list) {
@@ -92,7 +92,7 @@ test('a pod that lies hidden, or waits for its first visit, is a slow beat; a po
   assert.equal(g.place[9].signs, 0);
 });
 
-test('a place not held gives a bolt for a stone made charged or charged by the storm; a warm or uncharged one gives none', () => {
+test('a place not held gives a bolt for a stone made charged or charged by the storm; an uncharged one gives none', () => {
   const g = stoned_game();
   g.days = 3;
   sweep_read(g, 5);
@@ -109,6 +109,19 @@ test('a place not held gives a bolt for a stone made charged or charged by the s
   assert.equal(g.place[5].signs, 0, 'a stone spent to nothing gives no sign');
   sweep_read(g, 12);
   assert.equal(g.place[12].signs, 0, 'a lake has no place');
+});
+
+test('a warm stone the sun listed is the hollow bolt; a charged stone in the place makes it the bolt alone', () => {
+  const g = stoned_game();
+  g.days = 3;
+  piece_warm_add(game_place(g, 5).piece, 0);
+  sweep_read(g, 5);
+  assert.deepEqual([g.place[5].signs, g.place[5].sweep_turn], [SWEEP_WARM, 3], 'one warm stone, none charged');
+  g.world.stones.ch[1] = 2;
+  sweep_read(g, 5);
+  assert.equal(g.place[5].signs, SWEEP_BOLT, 'a place with both shows the bolt');
+  sweep_read(g, 9);
+  assert.equal(g.place[9].signs, 0, 'a place with no warm stone gives none');
 });
 
 test('a held place gives a bolt by what its stone keeps, and the far record is not asked', () => {

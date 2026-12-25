@@ -32,9 +32,11 @@ export const MAPPIECE_BOLT_20 = 48;        // a stone holding a storm charge (si
 export const MAPPIECE_BOLT_40 = 49;
 export const MAPPIECE_MARK_20 = 50;        // his own marks, a 20 and a 40 px piece of each shape in the order of the MARK_* codes
 export const MAPPIECE_MARK_40 = 51;         // the first of them; the next shape's pair is two on
+export const MAPPIECE_WARM_20 = 58;        // a warm stone read by the sweep: the bolt's outline with the fill taken out (hollow-X, signed)
+export const MAPPIECE_WARM_40 = 59;
 export const MAPPIECE_NONE = -1;            // a mark with no piece at a size
 export const MAPPIECE_KIND_MINI = -2;        // a mark whose picture is its kind's mini in the creature pack, not a piece of this file
-export const MAPPIECES = 58;
+export const MAPPIECES = 60;
 export const MAPPIECE_NAME = [               // the piece's name in the parity scripts, by code
   'flag_20', 'landmark_q_20', 'landmark_q_40', 'landmark_found_20', 'landmark_found_40', 'gate_20', 'gate_40', 'pod_20', 'skull_20',
   'arrow_storm_E_20', 'arrow_storm_W_20', 'loika_seen_20', 'loika_seen_40', 'trodden_20', 'trodden_40',
@@ -45,7 +47,7 @@ export const MAPPIECE_NAME = [               // the piece's name in the parity s
   'arrow_n_40', 'arrow_ne_40', 'arrow_e_40', 'arrow_se_40', 'arrow_s_40', 'arrow_sw_40', 'arrow_w_40', 'arrow_nw_40',
   'keeps_20', 'keeps_40', 'bed_pip_6', 'beat_20', 'beat_40', 'bolt_20', 'bolt_40',
   'mark_disc_20', 'mark_disc_40', 'mark_square_20', 'mark_square_40', 'mark_triangle_20', 'mark_triangle_40', 'mark_cross_20',
-  'mark_cross_40',
+  'mark_cross_40', 'warm_20', 'warm_40',
 ];
 export const MAPMARK_CLEAR = 256;            // a clear pixel of a mark, as the other art files mark it
 
@@ -78,14 +80,16 @@ export const ATLAS_W = 5;
 // reference's `b`, the slow beat) and a stone holding a storm charge (`k`).
 export const SWEEP_BEAT = 1;
 export const SWEEP_BOLT = 2;
-export const SWEEP_ALL = SWEEP_BEAT | SWEEP_BOLT;
+export const SWEEP_WARM = 4;   // a warm stone and no charged one in the place: the hollow bolt
+export const SWEEP_ALL = SWEEP_BEAT | SWEEP_BOLT | SWEEP_WARM;
 
 // The signs of a cell the reach view names, in the reference's SIGN_ORDER (a bit each: the order of the bits is the order said).
 export const SIGN_BEAT = 1;
 export const SIGN_POD = 2;
 export const SIGN_TRACKS = 4;
 export const SIGN_BOLT = 8;
-export const SIGN_NAMED = SIGN_BEAT | SIGN_POD | SIGN_TRACKS | SIGN_BOLT;   // the bits the reach view says in words
+export const SIGN_WARM = 32;      // a warm stone, none charged (said after the bolt: the bits' order is the order said, SIGN_OLD apart)
+export const SIGN_NAMED = SIGN_BEAT | SIGN_POD | SIGN_TRACKS | SIGN_BOLT | SIGN_WARM;   // the bits the reach view says in words
 export const SIGN_OLD = 16;       // not a sign: the sweep that read the cell's signs was a turn ago, so the marks are drawn faded
 
 // The sign book's order and cap (the reference's mapSigns :5114 and pickSigns, src/logic/map-rules.mjs :59): a cell's entry takes the
@@ -94,9 +98,10 @@ export const SIGN_OLD = 16;       // not a sign: the sweep that read the cell's 
 // for the turn of its sweep and the SIGN_AGE_MAX turns after it.
 export const SIGN_PRI_SKULL = 11;
 export const SIGN_PRI_POD = 9;
-export const SIGN_PRI_BEAT = 5;
-export const SIGN_PRI_BOLT = 4;
+export const SIGN_PRI_BEAT = 6;
+export const SIGN_PRI_BOLT = 5;
 export const SIGN_PRI_TRACKS = 3;
+export const SIGN_PRI_WARM = 2;   // a warm stone: the least of the place signs, below the tracks
 export const SIGN_PRI_ALWAYS = 9;
 export const SIGN_CAP_PERCENT = 40;
 export const SIGN_CAP_LEAST = 3;
@@ -129,6 +134,7 @@ export const MAPMARK_BED_PIP = 12;           // the bed at the whole land, a pip
 export const MAPMARK_BEAT = 13;              // a pod not found yet: the slow beat the sweep read in the place
 export const MAPMARK_BOLT = 14;              // a stone holding a storm charge, read by the sweep
 export const MAPMARK_OWN = 15;               // his own marks: one row a shape, from here, in the order of the MARK_* codes
+export const MAPMARK_WARM = 19;              // a warm stone the sweep read, none charged there: the hollow bolt (after his shapes)
 export const MAPSTAND_TILE = 0;
 export const MAPSTAND_SIDE = 1;
 export const MAPSTAND_ROW = 2;               // a mark with no tile: pieces side by side along the place's bottom, from its left corner
@@ -178,6 +184,7 @@ export const MAPMARK_ROWS = [
   // The beat and the charge are finds; they have a piece at the close size as well, and none at the whole land (a place is smaller).
   { mark: MAPMARK_BEAT, small: MAPPIECE_BEAT_20, big: MAPPIECE_BEAT_40, sizes: REACH | CLOSE, stand: MAPSTAND_ROW, group: LAYER_FINDS },
   { mark: MAPMARK_BOLT, small: MAPPIECE_BOLT_20, big: MAPPIECE_BOLT_40, sizes: REACH | CLOSE, stand: MAPSTAND_ROW, group: LAYER_FINDS },
+  { mark: MAPMARK_WARM, small: MAPPIECE_WARM_20, big: MAPPIECE_WARM_40, sizes: REACH | CLOSE, stand: MAPSTAND_ROW, group: LAYER_FINDS },
   // His own marks stand under the flag and him: one row a shape, at every size, never switched off with a layer.
   {
     mark: MAPMARK_OWN + MARK_DISC, small: MAPPIECE_MARK_20 + 2 * MARK_DISC, big: MAPPIECE_MARK_40 + 2 * MARK_DISC, sizes: EVERY,

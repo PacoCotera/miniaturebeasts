@@ -11,7 +11,7 @@ import { lines_map_edge, lines_map_start, lines_map_reach } from './lines-map.mj
 import { hold_left_phrase } from './hold-lines.mjs';
 import { MID } from './text.mjs';
 import { WAY_CLOSE } from '../data/walk.mjs';
-import { WORD_SWEEP, WORD_SWEEP_SHORT } from '../data/map-words.mjs';
+import { WORD_SWEEP, WORD_SWEEP_SHORT, WORD_SWEEP_LEAST } from '../data/map-words.mjs';
 import {
   GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, LAST_NO_WAY, BED_HERE, GOAL_TARGET, GOAL_LAST, CHECK_TURN, CHECK_WAY_BACK,
   CHECK_READ_MARK, CHECK_READ_PRINTS,
@@ -88,8 +88,14 @@ function nothing_seen(st) {
 }
 
 // The short form where the long one has no room: "stone north" (the last form tried before nothing).
-function sweep_short(st) {
-  return WORD_SWEEP_SHORT[st.sweep] + ' ' + (st.sweep_way === WAY_CLOSE ? WORD_CLOSE_BY : WORD_WAY[st.sweep_way]);
+function sweep_short(st, words = WORD_SWEEP_SHORT) {
+  return words[st.sweep] + ' ' + (st.sweep_way === WAY_CLOSE ? WORD_CLOSE_BY : WORD_WAY[st.sweep_way]);
+}
+
+// The short form, then the least where it differs (only a warm stone's: "warm north").
+function sweep_forms(st) {
+  const least = sweep_short(st, WORD_SWEEP_LEAST);
+  return least === sweep_short(st) ? [least] : [sweep_short(st), least];
 }
 
 // The place's part of the bottom line (the reference's placeLine): what is to take, "explored" first once it is.
@@ -121,10 +127,11 @@ function place_forms(st, land) {
   if (st.sweep !== 0 && st.left > 0) {
     const long = nothing_seen(st);
     return [land + MID + place_line(st, 0) + MID + long, land + MID + take + MID + long, take + MID + long, long,
-      take + MID + sweep_short(st), sweep_short(st), take];
+      take + MID + sweep_short(st), ...sweep_forms(st), take];
   }
   const forms = [land + MID + place_line(st, 0), land + MID + take, take, st.walked ? WORD_EXPLORED : nothing_seen(st)];
-  if (st.sweep !== 0) forms.push(sweep_short(st));
+  // the sweep's read, short, before nothing; a warm stone's last form keeps "warm"
+  if (st.sweep !== 0) forms.push(...sweep_forms(st));
   return forms;
 }
 

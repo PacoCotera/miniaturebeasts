@@ -2,12 +2,14 @@
 // of the signs the Probe's sweep read in a place (state/place.mjs: tracks, a slow beat, a charged stone) the map shows now, with the pod
 // found and the skull that rank above them. A reading shows on the turn it was made and the one after, faded then; never in a place he has
 // explored, nor inside the fog bank. A cell with a skull or a pod shows whatever it holds; the others in the order of their priority (beat,
-// charge, tracks) and then of their cell, as many as 40 % of the cells the map shows (at least three entries in all). One question stands
-// behind the marks, the reach view's words and the card, so none of them can disagree. Read-only: no field of its own but the answer.
+// charge, tracks, a warm stone) and then of their cell, as many as 40 % of the cells the map shows (at least three entries in all). One
+// question stands behind the marks, the reach view's words and the card, so none of them can disagree.
+// Read-only: no field of its own but the answer.
 import { SP_N } from '../data/species.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import {
-  SWEEP_BEAT, SWEEP_BOLT, SIGN_BEAT, SIGN_POD, SIGN_TRACKS, SIGN_BOLT, SIGN_OLD, SIGN_PRI_SKULL, SIGN_PRI_POD, SIGN_PRI_BEAT, SIGN_PRI_BOLT,
+  SWEEP_BEAT, SWEEP_BOLT, SWEEP_WARM, SIGN_BEAT, SIGN_POD, SIGN_TRACKS, SIGN_BOLT, SIGN_WARM, SIGN_OLD, SIGN_PRI_SKULL, SIGN_PRI_POD,
+  SIGN_PRI_BEAT, SIGN_PRI_BOLT, SIGN_PRI_WARM,
   SIGN_PRI_TRACKS, SIGN_PRI_ALWAYS, SIGN_CAP_PERCENT, SIGN_CAP_LEAST, SIGN_AGE_MAX,
 } from '../data/map.mjs';
 import { dock_known_has } from './dock.mjs';
@@ -29,7 +31,8 @@ function tracks_unknown(game, tracks) {
 function reading_kinds(game, place) {
   const beat = (place.signs & SWEEP_BEAT) !== 0 ? SIGN_BEAT : 0;
   const bolt = (place.signs & SWEEP_BOLT) !== 0 ? SIGN_BOLT : 0;
-  return beat | bolt | (tracks_unknown(game, place.tracks) === 1 ? SIGN_TRACKS : 0);
+  const warm = (place.signs & SWEEP_WARM) !== 0 ? SIGN_WARM : 0;
+  return beat | bolt | warm | (tracks_unknown(game, place.tracks) === 1 ? SIGN_TRACKS : 0);
 }
 
 // The signs the sweep's reading of the cell shows (SIGN_* bits, SIGN_OLD with them when the sweep was a turn ago): none for a reading
@@ -58,7 +61,8 @@ function entry_pri(game, cell) {
   if ((kinds & SIGN_POD) !== 0) return SIGN_PRI_POD;
   if ((kinds & SIGN_BEAT) !== 0) return SIGN_PRI_BEAT;
   if ((kinds & SIGN_BOLT) !== 0) return SIGN_PRI_BOLT;
-  return (kinds & SIGN_TRACKS) !== 0 ? SIGN_PRI_TRACKS : 0;
+  if ((kinds & SIGN_TRACKS) !== 0) return SIGN_PRI_TRACKS;
+  return (kinds & SIGN_WARM) !== 0 ? SIGN_PRI_WARM : 0;
 }
 
 // The entries of priority `pri` in the order of their cell take the next ranks from `rank`, and lose their signs once the cap is reached.
@@ -84,6 +88,6 @@ export function known_signs(game) {
   const cap = Math.max(SIGN_CAP_LEAST, Math.floor((revealed * SIGN_CAP_PERCENT) / 100));
   let rank = 0;
   for (let cell = 0; cell < MAP_CELLS; cell++) if (entry_pri(game, cell) >= SIGN_PRI_ALWAYS) rank += 1;
-  for (let pri = SIGN_PRI_BEAT; pri >= SIGN_PRI_TRACKS; pri--) rank = cap_level(game, pri, rank, cap);
+  for (let pri = SIGN_PRI_BEAT; pri >= SIGN_PRI_WARM; pri--) rank = cap_level(game, pri, rank, cap);
   return SHOWN;
 }

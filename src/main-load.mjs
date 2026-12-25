@@ -19,7 +19,8 @@ import { creatureart_load } from './store/creatureart.mjs';   // the wild creatu
 import { lookart_load } from './store/lookart.mjs';   // the peek's marks and the wind's
 import { mapart_load } from './store/mapart.mjs';   // the flag on the map
 import {
-  MAPMARK_CLEAR, MAPPIECE_SKULL_20, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20, MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_FOUND_20,
+  MAPMARK_CLEAR, MAPPIECE_SKULL_20, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20, MAPPIECE_WARM_20, MAPPIECE_LANDMARK_Q_20,
+  MAPPIECE_LANDMARK_FOUND_20,
 } from './data/map.mjs';
 import { faceart_load } from './store/faceart.mjs';   // the part-of-day pictures and the Log's sketch
 import { cardart_load } from './store/cardart.mjs';   // the dusk, night and dawn cards
@@ -122,7 +123,9 @@ function palette_image(module, pal, pic, clear = 0) {
 // The map's 20 px pieces the card's lines stand on (ui/screen.mjs): { MAPPIECE_* code: image descriptor handle }.
 export function card_icons(module, loaded) {
   const out = {};
-  for (const code of [MAPPIECE_SKULL_20, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20, MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_FOUND_20]) {
+  const codes = [MAPPIECE_SKULL_20, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20, MAPPIECE_WARM_20,
+    MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_FOUND_20];
+  for (const code of codes) {
     const pic = { width: loaded.mapart.widths[code], height: loaded.mapart.heights[code], pixels: loaded.mapart.pixels[code] };
     out[code] = palette_image(module, loaded.art.palette, pic, MAPMARK_CLEAR);
   }
