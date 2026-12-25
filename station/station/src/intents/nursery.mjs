@@ -150,7 +150,7 @@ function stepUp(host, ring, { set, rows }) {
 // The ring goes to the order chip (when there is one, with more than one row), the row it left kept for ▼.
 function toChip(host, row, { set, rows }) {
   const ui = pods(host);
-  if (rows.length < 2 || row >= rows.length || ui.hand) return;
+  if (rows.length < 2 || ui.hand) return;
   ui.lastRow = row;
   set(ringAt("chip", 0));
 }
