@@ -1,6 +1,6 @@
 // What the screens say, as plain numbers: the rule queries gathered into one record that main hands to the ui after each press. The ui
 // never calls a rule; it reads this. Writes nothing in the game; the record is the caller's own (made once, filled again each time).
-import { LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
+import { HOLD_PODS, LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
 import { WAY_CLOSE } from '../data/walk.mjs';
 import { ID_MAX } from '../data/night.mjs';
 import { dock_known_has } from '../state/dock.mjs';
@@ -32,7 +32,7 @@ import { bed_kept, bed_near, bed_side } from './bed.mjs';
 import { check_label_slot } from './check-her.mjs';
 import { idle_way } from './idle.mjs';
 import { idle_way_of } from './idle-way.mjs';
-import { follow_best, follow_pod_of, follow_told_tile, follow_tell_away, follow_heard_tile } from './follow.mjs';
+import { fed_keeps, follow_best, follow_pod_of, follow_told_tile, follow_tell_away, follow_heard_tile } from './follow.mjs';
 import { map_way_next } from '../state/map-way.mjs';
 import { feed_sees } from './feed.mjs';
 import { MAP_W, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -127,6 +127,13 @@ function home_way(game) {
   return way_to_cell(game, next >= 0 ? next : game.start_cell);
 }
 
+// A pod in the Case makes the line "Bring it home", unless the Loika he follows was fed today with her pod still to take and a cradle is
+// free for it: the line stays hers until then.
+function home_first(game, id) {
+  if (game.hold.pod_n === 0) return false;
+  return !(id >= 0 && game.hold.pod_n < HOLD_PODS && fed_keeps(game, id));
+}
+
 export function goal_fill(out, game, lv = null) {
   out.goal_id = 0;
   out.goal_way = 0;
@@ -143,12 +150,12 @@ export function goal_fill(out, game, lv = null) {
     if (game.target_who >= 0) out.goal_seen = known_sighting_today(game, game.target_who);
     return;
   }
-  out.goal = game.hold.pod_n > 0 ? GOAL_HOME : GOAL_FIND;
+  const id = follow_best(game, lv);
+  out.goal = home_first(game, id) ? GOAL_HOME : GOAL_FIND;
   if (out.goal === GOAL_HOME) {
     out.goal_way = home_way(game);
     return;
   }
-  const id = follow_best(game, lv);
   if (id < 0) return;
   out.goal_id = id;
   // a Loika fed today stays the line's until her pod is taken, where it can say where she sleeps (her pod lies, or he is in her bed's

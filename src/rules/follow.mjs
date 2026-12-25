@@ -248,7 +248,7 @@ function pod_in_case(game, id) {
 }
 
 // Was Loika `id` fed today with her pod not yet taken and she not gone home: her line is never displaced.
-function fed_keeps(game, id) {
+export function fed_keeps(game, id) {
   return game.night.fed[id] !== 0 && game.night.home[id] === 0 && !pod_in_case(game, id);
 }
 
