@@ -9,7 +9,7 @@ import { weather_bank_set, weather_in_bank } from './weather.mjs';
 import { podw_put } from './hold.mjs';
 import { strike_skull_set } from './strike.mjs';
 import { known_signs } from './map-signs.mjs';
-import { SWEEP_BEAT, SWEEP_BOLT, SWEEP_ALL, SIGN_BEAT, SIGN_BOLT, SIGN_TRACKS, SIGN_POD, SIGN_OLD } from '../data/map.mjs';
+import { SWEEP_BEAT, SWEEP_BOLT, SWEEP_WARM, SIGN_WARM, SIGN_BEAT, SIGN_BOLT, SIGN_TRACKS, SIGN_POD, SIGN_OLD } from '../data/map.mjs';
 
 const shown = (g, cell) => known_signs(g)[cell];
 
@@ -36,7 +36,7 @@ test('tracks are shown while the reading is this turn\'s or the last, a kind is 
 test('a slow beat and a charged stone show on the turn they were read and the one after, faded then', () => {
   const g = game_new();
   g.days = 7;
-  game_sweep_put(g, 8, 0, SWEEP_ALL, 7);
+  game_sweep_put(g, 8, 0, SWEEP_BEAT | SWEEP_BOLT, 7);
   game_sweep_put(g, 9, 0, SWEEP_BEAT, 7);
   game_sweep_put(g, 10, 0, SWEEP_BOLT, 7);
   assert.deepEqual([shown(g, 8), shown(g, 9), shown(g, 10)], [SIGN_BEAT | SIGN_BOLT, SIGN_BEAT, SIGN_BOLT]);
@@ -45,6 +45,15 @@ test('a slow beat and a charged stone show on the turn they were read and the on
     [SIGN_BEAT | SIGN_BOLT | SIGN_OLD, SIGN_BEAT | SIGN_OLD, SIGN_BOLT | SIGN_OLD]);
   g.days = 9;
   assert.deepEqual([shown(g, 8), shown(g, 9), shown(g, 10)], [0, 0, 0]);
+});
+
+test('a warm stone is the hollow bolt, faded a turn later; the bolt of a place with both is the one drawn and ranks as it did', () => {
+  const g = game_new();
+  g.days = 7;
+  game_sweep_put(g, 11, 0, SWEEP_WARM, 7);
+  assert.equal(shown(g, 11), SIGN_WARM);
+  g.days = 8;
+  assert.equal(shown(g, 11), SIGN_WARM | SIGN_OLD);
 });
 
 test('a reading from turn 0 is read as one', () => {
@@ -56,7 +65,7 @@ test('a reading from turn 0 is read as one', () => {
 test('nothing hidden is left to sign in an explored place, and the fog bank hides what is in it', () => {
   const g = game_new();
   g.days = 3;
-  game_sweep_put(g, 100, 0b1, SWEEP_ALL, 3);
+  game_sweep_put(g, 100, 0b1, SWEEP_BEAT | SWEEP_BOLT, 3);
   game_sweep_put(g, 101, 0, SWEEP_BEAT, 3);
   g.place[101].walked = 1;
   assert.equal(shown(g, 100), SIGN_TRACKS | SIGN_BEAT | SIGN_BOLT);

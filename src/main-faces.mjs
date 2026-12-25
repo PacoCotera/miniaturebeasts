@@ -1,7 +1,7 @@
 // The Probe screen and her page, kept out of main.mjs: their pictures made into LVGL images, their screens built, and one press or one
 // redraw while either is open. The rules (rules/probe.mjs, rules/her.mjs) answer; the screens (ui/probe.mjs, ui/herpage.mjs) only show what
 // their records say. main.mjs asks `faces_open` first and hands the press and the redraw on.
-import { TILE_COUNT, PIECE_HER, PIECE_DAY, PIECE_BG, PIECE_SLOT, PIECE_ENERGY } from './data/probe-tiles.mjs';
+import { TILE_COUNT, TILE_KEEPS, PIECE_KEEPS, PIECE_HER, PIECE_DAY, PIECE_BG, PIECE_SLOT, PIECE_ENERGY } from './data/probe-tiles.mjs';
 import { POD_MAX } from './data/hold.mjs';
 import {
   CREATURE_ROWS, CREATURE_SIZE, CREATURE_MINI_SIZE, creature_row_get, CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_ROW_MINI,
@@ -70,15 +70,20 @@ export function mini_images(module, art) {
   return images;
 }
 
+// The pack's piece that holds the picture of a tile: its own number, but the dotted ring's, which comes after the day's pieces.
+function piece_of(tile) {
+  return tile === TILE_KEEPS ? PIECE_KEEPS : tile;
+}
+
 // Builds the two screens on the screen's objects; module: the LVGL module; hud: the top bar's pieces. The goal band takes its minis here.
 export function faces_build(module, loaded, scene, hud, margin) {
   const art = loaded.probe;
   const image = (i) => ({ dsc: platform_image(module, art.widths[i], art.heights[i], art.bgra[i]) });
-  // a tile of a mark of the map stands on the map's own piece; the others are the pack's
+  // a tile of a mark of the map stands on the map's own piece; the others are the pack's (the dotted ring's has its own piece)
   const marks = marktiles_make(art.bgra, loaded.mapart, loaded.art.palette);
   const tile = [];
   for (let i = 0; i < TILE_COUNT; i++) {
-    tile.push(marks[i] === null ? image(i) : { dsc: platform_image(module, MARKTILE_SIZE, MARKTILE_SIZE, marks[i]) });
+    tile.push(marks[i] === null ? image(piece_of(i)) : { dsc: platform_image(module, MARKTILE_SIZE, MARKTILE_SIZE, marks[i]) });
   }
   const day = [];
   for (let i = 0; i < WORD_PARTS.length; i++) day.push(image(PIECE_DAY + i));

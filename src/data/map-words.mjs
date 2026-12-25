@@ -31,6 +31,7 @@ export const WORD_SIGN_POD = 'pod found';                // the signs the reach 
 export const WORD_SIGN_TRACKS = 'tracks';
 export const WORD_SIGN_BEAT = 'slow beat';
 export const WORD_SIGN_BOLT = 'bolt';
+export const WORD_SIGN_WARM = 'warm stone';
 export const WORD_TEACH_END = '← End · your finds go in a crate';   // the reference's FIRST_TEXT.teach.endHere
 export const WORD_TEACH_GO ='Press ✓ to go into this place';   // the reference's FIRST_TEXT.teach.go
 
@@ -52,6 +53,7 @@ export const WORD_CARD_WHO_TODAY = ' · seen T';                 // after a Loik
 export const WORD_CARD_SKULL = 'your lost pods lie here';
 export const WORD_CARD_BEAT = 'a pod not found yet';
 export const WORD_CARD_BOLT = 'a charged stone';
+export const WORD_CARD_WARM = 'a warm stone';
 export const WORD_CARD_TRACKS ='Tracks · creatures here';
 export const WORD_CARD_POD = 'Pod · found, not taken';
 export const WORD_CARD_FRUIT_ONE = 'Fruit · seen, not taken';

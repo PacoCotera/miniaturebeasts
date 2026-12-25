@@ -10,7 +10,7 @@ import {
   WORD_CARD_POD, WORD_CARD_FRUIT_ONE, WORD_CARD_FRUIT_MORE, WORD_CARD_LANDMARK, WORD_CARD_LANDMARK_NO_NAME, WORD_CARD_LANDMARK_TOLD,
   WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
   WORD_WAY_TO_FLAG, WORD_WAY_NONE, WORD_GO_THERE, WORD_WAY_BACK, WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE, WORD_CARD_KEEPS,
-  WORD_CARD_KINDS, WORD_CARD_MORE, WORD_CARD_SKULL, WORD_CARD_BEAT, WORD_CARD_BOLT,
+  WORD_CARD_KINDS, WORD_CARD_MORE, WORD_CARD_SKULL, WORD_CARD_BEAT, WORD_CARD_BOLT, WORD_CARD_WARM,
 } from '../data/map-words.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import { SP_N } from '../data/species.mjs';
@@ -20,7 +20,8 @@ import { map_way_crossings, map_go_there_crossings } from '../state/map-way.mjs'
 import { way_drawn } from '../state/way-line.mjs';
 import { WORD_LAND_NAME, WORD_WAY } from '../data/words.mjs';
 import {
-  MAPCARD_LINES, MAPCARD_ICON_STEP, SIGN_BEAT, SIGN_BOLT, SIGN_TRACKS, MAPPIECE_SKULL_20, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20,
+  MAPCARD_LINES, MAPCARD_ICON_STEP, SIGN_BEAT, SIGN_BOLT, SIGN_WARM, SIGN_TRACKS, MAPPIECE_SKULL_20, MAPPIECE_BEAT_20,
+  MAPPIECE_BOLT_20, MAPPIECE_WARM_20,
   MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_FOUND_20,
 } from '../data/map.mjs';
 import { target_place } from '../state/map-target.mjs';
@@ -128,6 +129,7 @@ function sign_line(game, cell, pieces) {
   if (strike_skull_at(game.strike, cell) === 1) { meanings.push(WORD_CARD_SKULL); pieces.push(MAPPIECE_SKULL_20); }
   if ((signs & SIGN_BEAT) !== 0) { meanings.push(WORD_CARD_BEAT); pieces.push(MAPPIECE_BEAT_20); }
   if ((signs & SIGN_BOLT) !== 0) { meanings.push(WORD_CARD_BOLT); pieces.push(MAPPIECE_BOLT_20); }
+  if ((signs & SIGN_WARM) !== 0) { meanings.push(WORD_CARD_WARM); pieces.push(MAPPIECE_WARM_20); }
   while (meanings.length > 1 && type_w(type_clean(meanings.join(', ')), 0) + pieces.length * MAPCARD_ICON_STEP > MSG_ROOM) {
     meanings.pop();
     pieces.pop();

@@ -117,6 +117,20 @@ export function stones_charged(game, world, cell) {
   return 0;
 }
 
+// Is a stone of the place of `cell` warm and none charged (the hollow bolt of the map): a stone that gives something now, by the
+// warm list or the sun this turn, and no stone of the place holds a storm charge. A cell with no place has none.
+export function stones_warm(game, world, cell) {
+  if (cell_in_reach(world.realm, cell) === 0 || world.stones.has[cell] === 0) return 0;
+  stones_fit_range(game, world, cell, CHARGED_FIT);
+  let warm = 0;
+  for (let i = CHARGED_FIT.from; i < CHARGED_FIT.to; i++) {
+    stone_stand(game, world, cell, i, CHARGED_STAND);
+    if (CHARGED_STAND.ch > 0) return 0;
+    warm |= stone_gives(game, world, cell, i, CHARGED_STAND);
+  }
+  return warm;
+}
+
 // The most candidates the choice reads at once; a stone enters the top list in the order of its key, ties after the earlier.
 function top_add(warm, limit, cell, id, key) {
   let at = warm.count;

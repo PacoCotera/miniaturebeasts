@@ -69,7 +69,7 @@ export const TILE_NAME = [
   "Gate · partner or tier 2",
   "Fog bank · calm inside",
   "Pod · found, not taken",
-  "Ring · worth a visit",
+  "Ring · how far your steps carry",
   "Line · trail or stream",
   "Pod in water · take it",
   "Gold tab · nearest find",
@@ -158,13 +158,14 @@ export const PIECE_DAY = 37;
 export const PIECE_BG = 43;          // the view's ground tile, 64 x 64
 export const PIECE_SLOT = 44;        // the three free places of the hold, on that ground
 export const PIECE_ENERGY = 47;      // the Energy icon with the ground behind it, 16 x 16
-export const PIECE_COUNT = 48;
+export const PIECE_KEEPS = 48;        // the dotted ring's tile: the map's ground with the ring on it, 40 x 40
+export const PIECE_COUNT = 49;
 export const PIECE_NAME = [
   "tile_tracks", "tile_beat", "tile_strike", "tile_bolt", "tile_hollow", "tile_storm", "tile_pin", "tile_beacon", "tile_flag",
   "tile_skull", "tile_gate", "tile_fogbank", "tile_pod", "tile_ring", "tile_trail", "tile_wpod", "tile_tab", "tile_stone", "tile_warm",
   "tile_charged", "tile_warned", "tile_call", "tile_shield", "tile_shelter", "tile_full", "tile_bank", "tile_fruit", "tile_bubN",
   "tile_bubQ", "tile_bubF", "tile_bubS", "tile_tuft", "tile_press", "tile_dew", "tile_untuva", "tile_partner", "her", "day_dawn",
-  "day_morning", "day_midday", "day_afternoon", "day_dusk", "day_night", "bg", "slot_0", "slot_1", "slot_2", "energy",
+  "day_morning", "day_midday", "day_afternoon", "day_dusk", "day_night", "bg", "slot_0", "slot_1", "slot_2", "energy", "tile_keeps",
 ];
 // The Fed tile's short form once the Station has identified an Untuva (kind 2), else its own (the plain one).
 export const WORD_FED_KNOWN = "Fed Untuva";

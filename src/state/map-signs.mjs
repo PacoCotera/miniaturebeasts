@@ -7,7 +7,8 @@
 import { SP_N } from '../data/species.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import {
-  SWEEP_BEAT, SWEEP_BOLT, SIGN_BEAT, SIGN_POD, SIGN_TRACKS, SIGN_BOLT, SIGN_OLD, SIGN_PRI_SKULL, SIGN_PRI_POD, SIGN_PRI_BEAT, SIGN_PRI_BOLT,
+  SWEEP_BEAT, SWEEP_BOLT, SWEEP_WARM, SIGN_BEAT, SIGN_POD, SIGN_TRACKS, SIGN_BOLT, SIGN_WARM, SIGN_OLD, SIGN_PRI_SKULL, SIGN_PRI_POD,
+  SIGN_PRI_BEAT, SIGN_PRI_BOLT,
   SIGN_PRI_TRACKS, SIGN_PRI_ALWAYS, SIGN_CAP_PERCENT, SIGN_CAP_LEAST, SIGN_AGE_MAX,
 } from '../data/map.mjs';
 import { dock_known_has } from './dock.mjs';
@@ -29,7 +30,8 @@ function tracks_unknown(game, tracks) {
 function reading_kinds(game, place) {
   const beat = (place.signs & SWEEP_BEAT) !== 0 ? SIGN_BEAT : 0;
   const bolt = (place.signs & SWEEP_BOLT) !== 0 ? SIGN_BOLT : 0;
-  return beat | bolt | (tracks_unknown(game, place.tracks) === 1 ? SIGN_TRACKS : 0);
+  const warm = (place.signs & SWEEP_WARM) !== 0 ? SIGN_WARM : 0;
+  return beat | bolt | warm | (tracks_unknown(game, place.tracks) === 1 ? SIGN_TRACKS : 0);
 }
 
 // The signs the sweep's reading of the cell shows (SIGN_* bits, SIGN_OLD with them when the sweep was a turn ago): none for a reading
@@ -57,7 +59,7 @@ function entry_pri(game, cell) {
   const kinds = SHOWN[cell];
   if ((kinds & SIGN_POD) !== 0) return SIGN_PRI_POD;
   if ((kinds & SIGN_BEAT) !== 0) return SIGN_PRI_BEAT;
-  if ((kinds & SIGN_BOLT) !== 0) return SIGN_PRI_BOLT;
+  if ((kinds & (SIGN_BOLT | SIGN_WARM)) !== 0) return SIGN_PRI_BOLT;   // a warm stone ranks with the charged one
   return (kinds & SIGN_TRACKS) !== 0 ? SIGN_PRI_TRACKS : 0;
 }
 

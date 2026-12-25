@@ -56,9 +56,10 @@
 {"name":"mapmarks/mark_triangle_20px","file":"mark_triangle_20px.png","sha256":"1ffcbe73365d8fa34ea34959a202939c53386f66263246d65fca4c4a6c6963d5","origin":"pixel-desk","path":"art-jobs/2026-12-03-map-marks/marks/mark_triangle_20.png","made":"pixel","desk":"pixel","sign":"fdeb76b8ce","licence":"ours"},
 {"name":"mapmarks/mark_triangle_40px","file":"mark_triangle_40px.png","sha256":"6274e75b4ea713a48baedccf49e69dc2f1749686237c697833dcee656cfaca05","origin":"pixel-desk","path":"art-jobs/2026-12-03-map-marks/marks/mark_triangle_40.png","made":"pixel","desk":"pixel","sign":"4b94b8d5d0","licence":"ours"},
 {"name":"mapmarks/mark_cross_20px","file":"mark_cross_20px.png","sha256":"e5eeb9776bc8a5792a1bbcc3f69c359992770731b391a62b35199c8ff6476e6c","origin":"pixel-desk","path":"art-jobs/2026-12-03-map-marks/marks/mark_cross_20.png","made":"pixel","desk":"pixel","sign":"3c4310992e","licence":"ours"},
-{"name":"mapmarks/mark_cross_40px","file":"mark_cross_40px.png","sha256":"21e648c234d2b827548aba1cdb4d0f0a8f3f876d7d18ee30223c742d27d897f4","origin":"pixel-desk","path":"art-jobs/2026-12-03-map-marks/marks/mark_cross_40.png","made":"pixel","desk":"pixel","sign":"8f8941cfef","licence":"ours"}
-],
-"entries": [
+{"name":"mapmarks/mark_cross_40px","file":"mark_cross_40px.png","sha256":"21e648c234d2b827548aba1cdb4d0f0a8f3f876d7d18ee30223c742d27d897f4","origin":"pixel-desk","path":"art-jobs/2026-12-03-map-marks/marks/mark_cross_40.png","made":"pixel","desk":"pixel","sign":"8f8941cfef","licence":"ours"},
+{"name":"mapmarks/warm_20px","file":"warm_20px.png","sha256":"1170108ddf2deef347a090ae85ec89c365107e60b28beef8fd4225402092e029","origin":"pixel-desk","path":"art-jobs/2026-12-24-hollow-bolt-1/hollow-X_20px.png","made":"pixel","desk":"pixel","sign":"a2ad49965f","licence":"ours"},
+{"name":"mapmarks/warm_40px","file":"warm_40px.png","sha256":"f1be125deb74709832bf0e107225847515b4258144b2219d37a03e9bd08d21a3","origin":"pixel-desk","path":"art-jobs/2026-12-24-hollow-bolt-1/hollow-X_40px.png","made":"pixel","desk":"pixel","sign":"a2ad49965f","licence":"ours"}
+], "entries": [
 {"entry":0,"name":"mapmarks/flag_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0,"from":"mapmarks/flag_20px","colours":"exact"},
 {"entry":1,"name":"mapmarks/landmark-q_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0,"from":"mapmarks/landmark-q_20px","colours":"exact"},
 {"entry":2,"name":"mapmarks/landmark-q_40px","kind":"picture","w":40,"h":40,"dx":0,"dy":0,"from":"mapmarks/landmark-q_40px","colours":"exact"},
@@ -116,5 +117,7 @@
 {"entry":54,"name":"mapmarks/mark_triangle_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0,"from":"mapmarks/mark_triangle_20px","colours":"exact"},
 {"entry":55,"name":"mapmarks/mark_triangle_40px","kind":"picture","w":40,"h":40,"dx":0,"dy":0,"from":"mapmarks/mark_triangle_40px","colours":"exact"},
 {"entry":56,"name":"mapmarks/mark_cross_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0,"from":"mapmarks/mark_cross_20px","colours":"exact"},
-{"entry":57,"name":"mapmarks/mark_cross_40px","kind":"picture","w":40,"h":40,"dx":0,"dy":0,"from":"mapmarks/mark_cross_40px","colours":"exact"}
+{"entry":57,"name":"mapmarks/mark_cross_40px","kind":"picture","w":40,"h":40,"dx":0,"dy":0,"from":"mapmarks/mark_cross_40px","colours":"exact"},
+{"entry":58,"name":"mapmarks/warm_20px","kind":"picture","w":20,"h":20,"dx":0,"dy":0,"from":"mapmarks/warm_20px","colours":"exact"},
+{"entry":59,"name":"mapmarks/warm_40px","kind":"picture","w":40,"h":40,"dx":0,"dy":0,"from":"mapmarks/warm_40px","colours":"exact"}
 ] }

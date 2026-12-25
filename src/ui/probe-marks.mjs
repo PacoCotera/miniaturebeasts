@@ -2,12 +2,12 @@
 // plate the reference's tiles share, never a picture drawn again. The plate is the colour most of the reference's tiles have at each pixel.
 // The Pin's tile shows his four mark shapes, two by two. Pure: bytes in, bytes out (blue, green, red, alpha, as the pack's tiles are).
 import {
-  MAPMARK_CLEAR, MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_Q_20, MAPPIECE_BED_20, MAPPIECE_KEEPS_20, MAPPIECE_LOIKA_SEEN_20,
+  MAPMARK_CLEAR, MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_Q_20, MAPPIECE_BED_20, MAPPIECE_LOIKA_SEEN_20,
   MAPPIECE_TRODDEN_20, MAPPIECE_MARK_20, MARK_SHAPES, MAPPIECE_DOT_WAY_20, MAPPIECE_WAY_ARROW_20, MAPPIECE_CORNER_20, WAY_BEARING_E,
   MAPREACH_DASH_ON, MAPREACH_DASH_OFF,
 } from '../data/map.mjs';
 import {
-  TILE_REF_COUNT, TILE_COUNT, TILE_PIN, TILE_LANDMARK, TILE_LANDMARKQ, TILE_BED, TILE_KEEPS, TILE_SEEN, TILE_DOTS, TILE_WAY, TILE_TARGET,
+  TILE_REF_COUNT, TILE_COUNT, TILE_PIN, TILE_LANDMARK, TILE_LANDMARKQ, TILE_BED, TILE_SEEN, TILE_DOTS, TILE_WAY, TILE_TARGET,
   TILE_REACH, TILE_CURSOR,
 } from '../data/probe-tiles.mjs';
 
@@ -106,7 +106,6 @@ export function marktiles_make(ref, art, palette) {
   one(TILE_LANDMARK, MAPPIECE_LANDMARK_FOUND_20);
   one(TILE_LANDMARKQ, MAPPIECE_LANDMARK_Q_20);
   one(TILE_BED, MAPPIECE_BED_20);
-  one(TILE_KEEPS, MAPPIECE_KEEPS_20);
   one(TILE_SEEN, MAPPIECE_LOIKA_SEEN_20);
   out[TILE_DOTS] = plate.slice();
   for (const [across, down] of DOT_AT) piece_put(out[TILE_DOTS], from, MAPPIECE_TRODDEN_20, MIDDLE + across, MIDDLE + down);
