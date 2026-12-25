@@ -13,7 +13,7 @@ import { dock_on_exp } from './dock.mjs';
 import { realm_neighbour, realm_crossable, realm_cheb } from '../state/realm.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
 import { ring_extra, ring_held } from '../state/ring.mjs';
-import { night_pod_shell } from '../state/pod-shell.mjs';
+import { pod_shell } from '../state/pod-shell.mjs';
 
 export function probe_new() {
   return {
@@ -143,7 +143,7 @@ export function probe_fill(out, game, realm) {
   out.shield = ex ? dock.exp_shield : (dock.probe_seen > 0 ? dock.shield : out.shield_max);
   out.hold = HOLD_PODS;
   out.pod_n = game.hold.pod_n;
-  for (let i = 0; i < out.pod_n; i++) out.pod_shell[i] = night_pod_shell(game.night, game.hold.pod_loika[i], game.hold.pod_ground[i]);
+  for (let i = 0; i < out.pod_n; i++) out.pod_shell[i] = pod_shell(game.hold.pod_loika[i], game.hold.pod_sp[i], game.hold.pod_ground[i]);
   out.energy = game.hold.mat[MAT_E];
   grid_fill(out, game, realm, ex);
   signs_fill(out, game);

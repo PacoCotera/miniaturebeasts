@@ -19,7 +19,7 @@ import {
   WORD_CASE_SLOT, WORD_CASE_CELL, WORD_CASE_STACK, WORD_CASE_BACK, WORD_LAND_OF_GROUND,
   WORD_PUT_DOWN, WORD_PUT_NO_ROOM, WORD_PUT_ASK, WORD_PUT_ASK_PLAIN, WORD_PUT_KEEP, WORD_PUT_KEEP_BACK,
 } from '../data/hold-words.mjs';
-import { night_pod_shell } from '../state/pod-shell.mjs';
+import { pod_shell } from '../state/pod-shell.mjs';
 import { hold_stack_count, hold_stack_item, hold_stack_size } from '../state/hold.mjs';
 import { cassette_nth, cassette_carried } from '../state/cassette.mjs';
 import { CASSETTE_PIC_W, CASSETTE_PIC_H, CASSETTE_NONE } from '../data/cassette.mjs';
@@ -75,7 +75,7 @@ function cells_fill(game) {
   }
   for (let i = 0; i < HOLD_PODS; i++) {
     cell_add(CELL_POD, i, { x: CRADLE_X + i * (2 * radius + CRADLE_GAP), y: CRADLE_BASE - radius, w: 2 * radius, h: 2 * radius }, radius);
-    cv.what[cv.cells - 1] = i < game.hold.pod_n ? night_pod_shell(game.night, game.hold.pod_loika[i], game.hold.pod_ground[i]) : -1;
+    cv.what[cv.cells - 1] = i < game.hold.pod_n ? pod_shell(game.hold.pod_loika[i], game.hold.pod_sp[i], game.hold.pod_ground[i]) : -1;
   }
   for (let i = 0; i < MAT_COUNT; i++) cell_add(CELL_SUPPLY, i, { x: SUPPLY_X + i * SUPPLY_STEP, y: SUPPLY_Y, w: SUPPLY_W, h: SUPPLY_H }, 0);
   for (let i = 0; i < SATCHEL; i++)
