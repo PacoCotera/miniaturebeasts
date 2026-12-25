@@ -271,10 +271,9 @@ function flag_place(cell, left, top) {
   scene.flag_top = Math.min(Math.max(y, top), top + MAPFILE_TILES_H * scale - scene.flag_high);
 }
 
-// Where marks that stepped aside from the flag came to rest, by place (LANDED_MAX of x, y, wide, high each): a later mark stays clear.
-const LANDED_MAX = 8;
-const landed_n = new Uint8Array(MAPFILE_CELLS);
-const landed = new Int16Array(MAPFILE_CELLS * LANDED_MAX * 4);
+// Where marks that stepped aside from the flag came to rest (x, y, wide, high each): a later mark stays clear. Only the flag's place has a
+// flag, so only one place has any.
+const landed = [];
 
 // Does the box (x, y, wide, high) lie over the flag?
 function on_flag(x, y, wide, high) {
@@ -285,8 +284,8 @@ function on_flag(x, y, wide, high) {
 // Does the box lie over the flag or over a mark that stepped aside in the place `cell`?
 function taken(cell, x, y, wide, high) {
   if (on_flag(x, y, wide, high)) return true;
-  for (let k = 0; k < landed_n[cell]; k++) {
-    const at = (cell * LANDED_MAX + k) * 4;
+  if (cell !== scene.game.start_cell) return false;
+  for (let at = 0; at < landed.length; at += 4) {
     const across = x < landed[at] + landed[at + 2] && x + wide > landed[at];
     if (across && y < landed[at + 1] + landed[at + 3] && y + high > landed[at + 1]) return true;
   }
@@ -306,11 +305,7 @@ function aside_x(cell, x, y, wide, high) {
   for (const side of sides) {
     if (side >= scene.place_left && side + wide <= scene.place_right && !taken(cell, side, y, wide, high)) { to = side; break; }
   }
-  if (to !== x && landed_n[cell] < LANDED_MAX) {
-    const at = (cell * LANDED_MAX + landed_n[cell]) * 4;
-    landed[at] = to; landed[at + 1] = y; landed[at + 2] = wide; landed[at + 3] = high;
-    landed_n[cell] += 1;
-  }
+  if (to !== x) landed.push(to, y, wide, high);
   return to;
 }
 
@@ -438,7 +433,7 @@ export function mapmarks_draw(view, loaded, game, win, show) {
   scene_take(view, loaded, game, win, show);
   row_used.fill(0);
   kinds_used.fill(0);
-  landed_n.fill(0);
+  landed.length = 0;
   for (const row of MAPMARK_ROWS) {
     if (row_shown(row, show) === 0) continue;
     for (let j = 0; j < win.rows; j++) {
