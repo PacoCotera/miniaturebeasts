@@ -13,9 +13,7 @@ import { dock_on_exp } from './dock.mjs';
 import { realm_neighbour, realm_crossable, realm_cheb } from '../state/realm.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
 import { ring_extra, ring_held } from '../state/ring.mjs';
-import { landmark_count } from './landmark-pay.mjs';
-
-const lm_count = new Uint16Array(2);   // landmark_count's answer: found, total
+import { landmark_count } from './signs-marks.mjs';
 
 export function probe_new() {
   return {
@@ -148,9 +146,7 @@ export function probe_fill(out, game, realm) {
   for (let i = 0; i < out.pod_n; i++) out.pod_shell[i] = game.hold.pod_ground[i];
   out.energy = game.hold.mat[MAT_E];
   grid_fill(out, game, realm, ex);
-  landmark_count(game, lm_count);
-  out.lm_found = lm_count[0];
-  out.lm_total = lm_count[1];
+  landmark_count(game, out);
   signs_fill(out, game);
   out.known_n = dock.known_n < GUIDE_SHOWN ? dock.known_n : GUIDE_SHOWN;
   for (let i = 0; i < out.known_n; i++) out.known[i] = dock.known[i];

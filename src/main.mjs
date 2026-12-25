@@ -1,7 +1,7 @@
 // Boot, the frame loop and one press: input, then one rule, then what it made to the view. The game is written to the page's storage after
 // every action, taken up again when the page loads, and an old save of his can be opened from a file.
 import { CARD_W, CARD_H } from './data/cards.mjs';
-import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_REST, ACT_DOCK, ACT_LIFT, MSG_NONE, MSG_LANDMARK_PAID } from './data/codes.mjs';
+import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_REST, ACT_DOCK, ACT_LIFT, MSG_NONE } from './data/codes.mjs';
 import { PHASE_PLACE } from './data/expedition.mjs';
 import { LOAD_OK, LOAD_ERR_NOT_BAKED, LOAD_ERR_NOT_HELD, LOAD_PART_PLACES } from './data/load.mjs';
 import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET } from './data/save-limits.mjs';
@@ -16,6 +16,7 @@ import { rest_hold } from './main-rest.mjs';
 import { pan_new, pan_arm, pan_frac, pan_release, pan_tick, pan_end, pan_active } from './input/pan.mjs';
 import { game_new, game_msg_clear, game_set_gait } from './state/game.mjs';
 import { end_can_send } from './state/hold.mjs';
+import { landmark_pay_load } from './rules/signs-marks.mjs';
 import { restore_write } from './state/restore.mjs';
 import { conditions_fill } from './rules/conditions.mjs';
 import { dock_frozen } from './rules/dock.mjs';
@@ -334,7 +335,7 @@ async function game_begin(seed, record) {
   world_slot = -1;
   land_begin(set, play, land_resume, cross_gaps);
   cross_begin([got.home, set], { play, scene, loaded, resume: land_resume });
-  if (side === 1 || next.msg_kind === MSG_LANDMARK_PAID) game_save();   // the record has what the load made (the side keys go after it)
+  if (landmark_pay_load(next) > 0 || side === 1) game_save();   // landmarks found before they paid pay once now; saved, with the side keys
   if (side === 1) side_drop();   // written before the two old keys go, so a reload loses nothing
   return got.fail;
 }

@@ -3,16 +3,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { notes_begin, notes_end } from './notes.mjs';
-import { signs_marks } from './signs-marks.mjs';
-import { game_new, game_msg_clear, game_set_cell, game_set_pos, game_cell_lift, game_trod_put } from '../state/game.mjs';
+import { signs_marks, landmark_pay, landmark_count } from './signs-marks.mjs';
+import {
+  game_new, game_msg_clear, game_set_cell, game_set_pos, game_cell_lift, game_trod_put, game_set_entered, game_set_phase,
+} from '../state/game.mjs';
+import { stones_new } from '../state/stones.mjs';
+import { hold_set_mat } from '../state/hold.mjs';
+import { write_place } from '../state/restore-place.mjs';
+import { save_new } from '../store/save/record.mjs';
+import { PHASE_PLACE } from '../data/expedition.mjs';
+import { MAT_D, CAP } from '../data/hold.mjs';
+import { PART_FROM, PART_NIGHT } from '../data/day.mjs';
+import { status_new } from './status.mjs';
+import { camp_can_rest, keep_rest_left } from './keep.mjs';
 import { LM_CELL, LM_TILE, land_make } from '../render/map-fixture.test.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { once_has } from '../state/once.mjs';
 import { her_seen_put } from '../state/her.mjs';
-import { MSG_SIGN_SEEN, MSG_SIGN_LANDMARK, MSG_SIGN_LANDMARK_Q, MSG_COUNT } from '../data/codes.mjs';
+import { MSG_SIGN_SEEN, MSG_SIGN_LANDMARK, MSG_SIGN_LANDMARK_Q, MSG_COUNT, MSG_LANDMARK_PAID } from '../data/codes.mjs';
 import { once_met } from '../data/once-met.mjs';
 import { TILE_SEEN, TILE_LANDMARK } from '../data/probe-tiles.mjs';
-import { MSG_TEXT } from '../ui/line-table.mjs';
+import { MSG_TEXT, MSG_COMPOSE } from '../ui/line-table.mjs';
 
 const world = { map: land_make() };
 
@@ -78,4 +89,85 @@ test('the dots of his way have no line at all: walking the first steps says noth
   game_trod_put(g, 20, 3, 3);
   assert.equal(said_after(g), 0);
   assert.equal(MSG_COUNT, 127);
+});
+
+// A landmark found pays 3 Data once, the Probe counts them, and a found one is a camp for the night.
+function field_on(days) {
+  const game = game_new();
+  game.days = days;
+  game.world = { stones: stones_new(), map: world.map };
+  game_set_phase(game, PHASE_PLACE);
+  game_set_entered(game, LM_CELL - 1);
+  game_set_cell(game, LM_CELL);
+  return game;
+}
+
+test('a landmark found pays 3 Data once, with its name, and never again', () => {
+  const game = field_on(1);
+  assert.equal(landmark_pay(game, 2, game_note_say), 0, 'not found: nothing');
+  game_cell_lift(game, LM_CELL, LM_TILE[0], LM_TILE[1]);
+  assert.equal(landmark_pay(game, 2, game_note_say), 1);
+  assert.equal(game.hold.mat[MAT_D], 3);
+  assert.deepEqual([game.note_kind[0], game.note_a[0], game.note_b[0]], [MSG_LANDMARK_PAID, 1, LM_CELL]);
+  assert.equal(landmark_pay(game, 2, game_note_say), 0, 'paid once');
+  assert.equal(game.hold.mat[MAT_D], 3);
+  const st = { ...status_new(), msg_kind: MSG_LANDMARK_PAID, msg_a: 1, msg_b: LM_CELL, lm_name: 'Test Stone' };
+  assert.equal(MSG_COMPOSE[MSG_LANDMARK_PAID](st), 'Test Stone · found · +3 Data');
+  assert.equal(MSG_COMPOSE[MSG_LANDMARK_PAID]({ ...st, lm_name: '' }), 'A landmark · found · +3 Data');
+  assert.equal(MSG_COMPOSE[MSG_LANDMARK_PAID]({ ...st, msg_a: 3 }), '3 landmarks found · +9 Data');
+});
+
+test('an old save pays what it found: the paid bits are 0, so one pay, and a second load pays none', () => {
+  const game = field_on(1);
+  game_cell_lift(game, LM_CELL, LM_TILE[0], LM_TILE[1]);
+  assert.equal(game.place[LM_CELL].paid, 0, 'a save of an older format has no paid bit');
+  assert.equal(landmark_pay(game, 0, null), 1);
+  assert.equal([game.msg_kind, game.msg_a, game.msg_b].join(), [MSG_LANDMARK_PAID, 1, LM_CELL].join(), 'the load says it as the box line');
+  const rec = save_new();
+  write_place(rec, game, LM_CELL);
+  assert.equal(rec.pl_paid[LM_CELL], 1);
+  const back = field_on(1);
+  game_cell_lift(back, LM_CELL, LM_TILE[0], LM_TILE[1]);
+  back.place[LM_CELL].paid = rec.pl_paid[LM_CELL];
+  assert.equal(landmark_pay(back, 0, null), 0);
+  assert.equal(back.hold.mat[MAT_D], 0);
+});
+
+test('full Data pays nothing and keeps the landmark unpaid until there is room', () => {
+  const game = field_on(1);
+  game_cell_lift(game, LM_CELL, LM_TILE[0], LM_TILE[1]);
+  hold_set_mat(game.hold, MAT_D, CAP - 2);
+  assert.equal(landmark_pay(game, 2, game_note_say), 0);
+  assert.equal(game.place[LM_CELL].paid, 0);
+  hold_set_mat(game.hold, MAT_D, CAP - 3);
+  assert.equal(landmark_pay(game, 2, game_note_say), 1);
+  assert.equal(game.hold.mat[MAT_D], CAP);
+});
+
+test('the night rests at a found landmark within two tiles; by day, away or before it is found nothing changes', () => {
+  const game = field_on(1);
+  game.spent = PART_FROM[PART_NIGHT];
+  game_set_pos(game, LM_TILE[0], LM_TILE[1]);
+  assert.equal(camp_can_rest(game), 0, 'not found');
+  game_cell_lift(game, LM_CELL, LM_TILE[0], LM_TILE[1]);
+  assert.equal(camp_can_rest(game), 1, 'on it');
+  game_set_pos(game, LM_TILE[0] + 2, LM_TILE[1] - 2);
+  assert.equal(camp_can_rest(game), 1, 'two tiles off');
+  game_set_pos(game, LM_TILE[0] + 3, LM_TILE[1]);
+  assert.equal(camp_can_rest(game), 0, 'three tiles off');
+  game_set_pos(game, LM_TILE[0], LM_TILE[1]);
+  game.spent = PART_FROM[PART_NIGHT] - 1;
+  assert.equal(camp_can_rest(game), 0, 'by day');
+  game.spent = PART_FROM[PART_NIGHT];
+  assert.equal(keep_rest_left(game), 1800 - game.spent, 'one press to dawn');
+});
+
+test('the count of landmarks found and of all the land has', () => {
+  const game = field_on(1);
+  const out = {};
+  landmark_count(game, out);
+  assert.deepEqual([out.lm_found, out.lm_total], [0, 1]);
+  game_cell_lift(game, LM_CELL, LM_TILE[0], LM_TILE[1]);
+  landmark_count(game, out);
+  assert.deepEqual([out.lm_found, out.lm_total], [1, 1]);
 });
