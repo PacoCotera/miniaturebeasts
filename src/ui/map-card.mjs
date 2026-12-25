@@ -10,7 +10,7 @@ import {
   WORD_CARD_POD, WORD_CARD_FRUIT_ONE, WORD_CARD_FRUIT_MORE, WORD_CARD_LANDMARK, WORD_CARD_LANDMARK_NO_NAME, WORD_CARD_LANDMARK_TOLD,
   WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
   WORD_WAY_TO_FLAG, WORD_WAY_NONE, WORD_GO_THERE, WORD_WAY_BACK, WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE, WORD_CARD_KEEPS,
-  WORD_CARD_KINDS, WORD_CARD_MORE, WORD_CARD_SKULL, WORD_CARD_BEAT, WORD_CARD_BOLT, WORD_CARD_WARM,
+  WORD_CARD_KINDS, WORD_CARD_MORE, WORD_CARD_SKULL, WORD_CARD_BEAT, WORD_CARD_BOLT, WORD_CARD_WARM, WORD_CARD_SIDE, WORD_CARD_MIDDLE,
 } from '../data/map-words.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import { SP_N } from '../data/species.mjs';
@@ -36,6 +36,8 @@ import {
 import { known_signs } from '../state/map-signs.mjs';
 import { strike_skull_at } from '../state/strike.mjs';
 import { text_cap, MID } from './text.mjs';
+import { sweep_find, sweep_find_new, sweep_side } from '../state/sweep-find.mjs';
+import { WAY_CLOSE } from '../data/walk.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 
 const who = [];      // the Loikas seen in the place being asked about
@@ -119,22 +121,53 @@ function fruit_line(game, cell) {
   return count === 1 ? WORD_CARD_FRUIT_ONE : count + WORD_CARD_FRUIT_MORE;
 }
 
+const SWEEP_AT = sweep_find_new();
+const NOT_FOUND = sweep_find_new();
+
+// What the sweep read in the place he stands in and he cannot see: its tiles (none found in any other place).
+function found_at(game, cell) {
+  if (cell !== game.cell || game.slot < 0 || game.world === null) return NOT_FOUND;
+  return sweep_find(game, game.world.lv[game.slot], SWEEP_AT);
+}
+
+// " · north side" (" · in the middle"): the side of the place the tile lies in; nothing for no tile.
+function side_words(game, x, y) {
+  if (x < 0) return '';
+  const side = sweep_side(game.world.lv[game.slot], x, y);
+  return MID + (side === WAY_CLOSE ? WORD_CARD_MIDDLE : WORD_WAY[side] + WORD_CARD_SIDE);
+}
+
 // What the skull, the slow beat and the bolt the map marks the place with mean, one line, joined "x, y". The pod and the tracks have lines
 // of their own, said later in the card. Whole meanings only: the last ones that would crowd the line out of its room are left out.
 // `pieces` (emptied first): the map's piece of each meaning said, in the same order; they stand before the words.
 function sign_line(game, cell, pieces) {
-  const signs = known_signs(game)[cell];
   const meanings = [];
-  pieces.length = 0;
-  if (strike_skull_at(game.strike, cell) === 1) { meanings.push(WORD_CARD_SKULL); pieces.push(MAPPIECE_SKULL_20); }
-  if ((signs & SIGN_BEAT) !== 0) { meanings.push(WORD_CARD_BEAT); pieces.push(MAPPIECE_BEAT_20); }
-  if ((signs & SIGN_BOLT) !== 0) { meanings.push(WORD_CARD_BOLT); pieces.push(MAPPIECE_BOLT_20); }
-  if ((signs & SIGN_WARM) !== 0) { meanings.push(WORD_CARD_WARM); pieces.push(MAPPIECE_WARM_20); }
-  while (meanings.length > 1 && type_w(type_clean(meanings.join(', ')), 0) + pieces.length * MAPCARD_ICON_STEP > MSG_ROOM) {
+  const at = found_at(game, cell);   // the place he stands in says where, out of sight
+  const skull = strike_skull_at(game.strike, cell);
+  const signs = known_signs(game)[cell];
+  // with their sides first; when that is too long, the same meanings without them
+  sign_meanings(skull, signs, [side_words(game, at.pod_x, at.pod_y), side_words(game, at.stone_x, at.stone_y)], meanings, pieces);
+  if (!line_fits(meanings, pieces)) sign_meanings(skull, signs, ['', ''], meanings, pieces);
+  while (meanings.length > 1 && !line_fits(meanings, pieces)) {
     meanings.pop();
     pieces.pop();
   }
   return meanings.join(', ');
+}
+
+// The skull's, the slow beat's, the bolt's and the warm stone's meanings into `meanings`, their map pieces into `pieces` (both emptied
+// first); `sides` are the words after the beat's and the stone's meaning.
+function sign_meanings(skull, signs, sides, meanings, pieces) {
+  meanings.length = 0;
+  pieces.length = 0;
+  if (skull === 1) { meanings.push(WORD_CARD_SKULL); pieces.push(MAPPIECE_SKULL_20); }
+  if ((signs & SIGN_BEAT) !== 0) { meanings.push(WORD_CARD_BEAT + sides[0]); pieces.push(MAPPIECE_BEAT_20); }
+  if ((signs & SIGN_BOLT) !== 0) { meanings.push(WORD_CARD_BOLT + sides[1]); pieces.push(MAPPIECE_BOLT_20); }
+  if ((signs & SIGN_WARM) !== 0) { meanings.push(WORD_CARD_WARM + sides[1]); pieces.push(MAPPIECE_WARM_20); }
+}
+
+function line_fits(meanings, pieces) {
+  return type_w(type_clean(meanings.join(', ')), 0) + pieces.length * MAPCARD_ICON_STEP <= MSG_ROOM;
 }
 
 function pod_line(game, cell) {

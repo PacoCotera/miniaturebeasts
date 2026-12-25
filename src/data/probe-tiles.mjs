@@ -158,7 +158,7 @@ export const PIECE_DAY = 37;
 export const PIECE_BG = 43;          // the view's ground tile, 64 x 64
 export const PIECE_SLOT = 44;        // the three free places of the hold, on that ground
 export const PIECE_ENERGY = 47;      // the Energy icon with the ground behind it, 16 x 16
-export const PIECE_KEEPS = 48;        // the dotted ring's tile: the map's ground with the ring on it, 40 x 40
+export const PIECE_KEEPS = 48;        // the dotted ring's tile, 40 x 40
 export const PIECE_COUNT = 49;
 export const PIECE_NAME = [
   "tile_tracks", "tile_beat", "tile_strike", "tile_bolt", "tile_hollow", "tile_storm", "tile_pin", "tile_beacon", "tile_flag",

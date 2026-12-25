@@ -10,6 +10,7 @@ import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { creature_of } from './night.mjs';
 import { teach_fruit_due, teach_take_due } from './teach.mjs';
 import { game_here } from '../state/game.mjs';
+import { MSG_SWEEP_SAYS } from '../data/codes.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { known_sighting_today, known_sighting_kind } from '../state/map-known.mjs';
 import {
@@ -21,6 +22,7 @@ import {
 import { MSG_NONE, MSG_TAKE_ASK, MSG_CASSETTE_CARD, MSG_TEACH_FRUIT, MSG_TEACH_GO, MSG_TEACH_END, MSG_TEACH_STONE,
   MSG_TEACH_STRIKE, MSG_TEACH_WARM } from '../data/codes.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
+import { cheb } from './cheb.mjs';
 import { TILE_KEY } from '../data/creatures.mjs';
 import { prints_tile, prints_marks } from './prints.mjs';
 import { PRINT_MAX } from '../data/prints.mjs';
@@ -38,7 +40,8 @@ import { PARTNER_HEEL } from '../data/partner.mjs';
 import { marks_check_a } from './marks.mjs';
 import { stones_check_a } from './stones.mjs';
 import { day_level } from './day.mjs';
-import { left_new, left_fill, left_feed_fruit, left_way_round, left_hold_fruit } from './left.mjs';
+import { left_new, left_fill, left_feed_fruit, left_way_round, left_hold_fruit, way_to } from './left.mjs';
+import { sweep_find, sweep_find_new, SWEEP_NONE, SWEEP_POD } from '../state/sweep-find.mjs';
 import { front_new, front_find } from './front.mjs';
 import { conditions_new } from './conditions.mjs';
 import { GAP_NONE } from '../data/weather.mjs';
@@ -48,6 +51,7 @@ const scan = left_new();
 
 // The teaching line takes the message box only when no other line holds it (it needs out.her, so it is filled after her).
 function teach_fill(out, game, lv) {
+  sweep_arrival_fill(out, game, lv);   // before the teaching line: that one comes back at the next press
   if (out.msg_kind !== MSG_NONE) return;
   if (teach_fruit_due(game, out.her) === 1) {
     out.msg_kind = MSG_TEACH_FRUIT;
@@ -57,11 +61,11 @@ function teach_fill(out, game, lv) {
   out.msg_kind = teach_take_due(game, lv);
 }
 
-// Is the line in the message box one of the first walk's standing teaching lines (no menu and no map shows it)?
+// Is the line in the message box a standing one (a first-walk teaching line, the sweep's arrival line)? No menu or map shows it.
 export function status_is_teach(out) {
   const kind = out.msg_kind;
   return kind === MSG_TEACH_FRUIT || kind === MSG_TEACH_GO || kind === MSG_TEACH_END || kind === MSG_TEACH_STONE ||
-    kind === MSG_TEACH_WARM || kind === MSG_TEACH_STRIKE ? 1 : 0;
+    kind === MSG_TEACH_WARM || kind === MSG_TEACH_STRIKE || kind === MSG_SWEEP_SAYS ? 1 : 0;
 }
 
 // The compass way (a WAY_* code) from the place he is in to the place at realm cell `cell`, by the places across and down.
@@ -211,6 +215,7 @@ export function status_new() {
     goal_name: '',                             // the place the goal band names when it is the target (main-scene.mjs goal_fill_name)
     spent: 0, days: 0, part: 0, level: 0, exp_n: 1, edge: 0, phase: 2, cell: 0,
     near: LEFT_FRUIT,                          // the kind of the nearest thing in sight to take (pods, slab finds and fruit)
+    sweep: 0, sweep_way: 0,                   // the sweep's stone or beat out of sight (SWEEP_* kind, 0 for none) and the way to it
     lcount: new Uint8Array(LEFT_KINDS),        // how many of each kind are in sight, and the way to the nearest of each
     lway: new Uint8Array(LEFT_KINDS),
     wild: -1,                                  // the named one while her kind is unidentified, else -1: "a wild Loika" (spName :1090)
@@ -292,6 +297,49 @@ function left_bar_fill(out, game, lv) {
   out.lway.set(scan.way);
 }
 
+// What the sweep read in the place and he cannot see yet: the nearer of a charged stone and a pod not found, and the way to it. Said only
+// where the bar has nothing in sight to take (ui/lines.mjs place_line).
+const SWEEP_AT = sweep_find_new();
+function sweep_far(game, x, y) {
+  return x < 0 ? -1 : cheb(x, y, game.x, game.y);
+}
+function sweep_fill(out, game, lv) {
+  out.sweep = SWEEP_NONE;
+  out.sweep_way = WAY_CLOSE;
+  if (out.left !== 0 || game_here(game).walked === 1) return;
+  sweep_find(game, lv, SWEEP_AT);
+  const stone = sweep_far(game, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
+  const pod = sweep_far(game, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
+  if (stone >= 0 && (pod < 0 || stone <= pod)) sweep_say(out, game, SWEEP_AT.stone_kind, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
+  else if (pod >= 0) sweep_say(out, game, SWEEP_POD, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
+}
+
+// One thing of the arrival line: its kind x 16 + the way to its tile, 0 when it is not there (far < 0).
+function sweep_part(game, far, kind, x, y) {
+  return far < 0 ? 0 : kind * 16 + way_to(game, x, y);
+}
+
+// The arrival line: coming into a place whose sweep reading holds a charged stone or a slow beat out of sight, the box says it once, when
+// nothing else holds it (press_action spends it at the next press). Both: two lines, the nearer first (a = the nearer, b = the other).
+export function sweep_arrival_fill(out, game, lv) {
+  if (out.msg_kind !== MSG_NONE || game.sweep_told === game.cell) return;
+  sweep_find(game, lv, SWEEP_AT);
+  const stone = sweep_far(game, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
+  const pod = sweep_far(game, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
+  if (stone < 0 && pod < 0) return;
+  const stone_say = sweep_part(game, stone, SWEEP_AT.stone_kind, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
+  const pod_say = sweep_part(game, pod, SWEEP_POD, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
+  const stone_first = stone >= 0 && (pod < 0 || stone <= pod);
+  out.msg_kind = MSG_SWEEP_SAYS;
+  out.msg_a = stone_first ? stone_say : pod_say;
+  out.msg_b = stone_first ? pod_say : stone_say;
+}
+
+function sweep_say(out, game, kind, x, y) {
+  out.sweep = kind;
+  out.sweep_way = way_to(game, x, y);
+}
+
 // The tile the check button marks with the amber corners: the one in front, the creature's (its id is what the label says), or the
 // print it reads; -1 for none.
 function check_mark_fill(out, game, lv, creature) {
@@ -355,6 +403,7 @@ export function status_fill(out, game, lv, world = null) {
   out.dark = game.strike.dark;
   const creature = check_fill(out, game, lv, world);
   left_bar_fill(out, game, lv);
+  sweep_fill(out, game, lv);
   check_mark_fill(out, game, lv, creature);
   prints_marks(out, game, lv);
   takemarks_fill(out.take, game, lv);

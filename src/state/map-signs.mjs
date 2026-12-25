@@ -8,7 +8,7 @@ import { SP_N } from '../data/species.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import {
   SWEEP_BEAT, SWEEP_BOLT, SWEEP_WARM, SIGN_BEAT, SIGN_POD, SIGN_TRACKS, SIGN_BOLT, SIGN_WARM, SIGN_OLD, SIGN_PRI_SKULL, SIGN_PRI_POD,
-  SIGN_PRI_BEAT, SIGN_PRI_BOLT,
+  SIGN_PRI_BEAT, SIGN_PRI_BOLT, SIGN_PRI_WARM,
   SIGN_PRI_TRACKS, SIGN_PRI_ALWAYS, SIGN_CAP_PERCENT, SIGN_CAP_LEAST, SIGN_AGE_MAX,
 } from '../data/map.mjs';
 import { dock_known_has } from './dock.mjs';
@@ -59,7 +59,8 @@ function entry_pri(game, cell) {
   const kinds = SHOWN[cell];
   if ((kinds & SIGN_POD) !== 0) return SIGN_PRI_POD;
   if ((kinds & SIGN_BEAT) !== 0) return SIGN_PRI_BEAT;
-  if ((kinds & (SIGN_BOLT | SIGN_WARM)) !== 0) return SIGN_PRI_BOLT;   // a warm stone ranks with the charged one
+  if ((kinds & SIGN_BOLT) !== 0) return SIGN_PRI_BOLT;
+  if ((kinds & SIGN_WARM) !== 0) return SIGN_PRI_WARM;
   return (kinds & SIGN_TRACKS) !== 0 ? SIGN_PRI_TRACKS : 0;
 }
 

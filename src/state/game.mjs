@@ -77,7 +77,7 @@ function press_new() {
     partner: -1,                  // writer: state/partner.mjs. The dock's mibi that walks with him, -1 for none. Not saved.
     msg_kind: MSG_NONE,           // writer: game_set_msg, game_msg_clear. What the message box says; the words are data/words.mjs's.
     msg_a: 0,
-    msg_b: 0,
+    msg_b: 0, sweep_told: -1,   // writer: state/sweep-find.mjs. The cell whose sweep arrival line is spent. Not saved.
     ev_kind: new Uint8Array(EVENT_MAX),   // writer: game_emit, game_events_clear
     ev_a: new Int16Array(EVENT_MAX),
     ev_b: new Int16Array(EVENT_MAX),

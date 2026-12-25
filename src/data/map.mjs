@@ -98,8 +98,9 @@ export const SIGN_OLD = 16;       // not a sign: the sweep that read the cell's 
 // for the turn of its sweep and the SIGN_AGE_MAX turns after it.
 export const SIGN_PRI_SKULL = 11;
 export const SIGN_PRI_POD = 9;
-export const SIGN_PRI_BEAT = 5;
-export const SIGN_PRI_BOLT = 4;
+export const SIGN_PRI_BEAT = 6;
+export const SIGN_PRI_BOLT = 5;
+export const SIGN_PRI_WARM = 4;   // a warm stone: below the charged one, above the tracks
 export const SIGN_PRI_TRACKS = 3;
 export const SIGN_PRI_ALWAYS = 9;
 export const SIGN_CAP_PERCENT = 40;

@@ -54,6 +54,17 @@ export const WORD_CARD_SKULL = 'your lost pods lie here';
 export const WORD_CARD_BEAT = 'a pod not found yet';
 export const WORD_CARD_BOLT = 'a charged stone';
 export const WORD_CARD_WARM = 'a warm stone';
+// After a sign's words, the side of the place it lies in: "a charged stone · north side", the middle "· in the middle".
+// What the sweep read and he cannot see, in the bottom line, said with the way as the fruit is ("charged stone north"), by SWEEP_* kind.
+export const WORD_SWEEP = ['', 'charged stone', 'slow beat', 'warm stone'];
+// The arrival line (editorial 12-24): the Probe reads it once on coming into the place; the way follows, "close by" within two tiles.
+export const WORD_SWEEP_SAYS = [
+  '', 'The Probe reads a charged stone · ', 'The Probe reads a slow beat · ', 'The Probe reads a warm stone · ',
+];
+// The short forms of the bottom line, tried where the middle has no room for the long one ("stone north").
+export const WORD_SWEEP_SHORT = ['', 'stone', 'beat', 'stone'];
+export const WORD_CARD_SIDE = ' side';
+export const WORD_CARD_MIDDLE = 'in the middle';
 export const WORD_CARD_TRACKS ='Tracks · creatures here';
 export const WORD_CARD_POD = 'Pod · found, not taken';
 export const WORD_CARD_FRUIT_ONE = 'Fruit · seen, not taken';
