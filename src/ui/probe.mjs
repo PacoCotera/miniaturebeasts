@@ -157,8 +157,8 @@ export function probe_close() {
   state.open = 0;
 }
 
-// The tile a row down (dy 1) or up (dy -1) from `focus` in its own part of the list (the marks: 0 to marks - 1; the signs: marks to
-// count - 1), or -1 at its end.
+// The tile a row down (dy 1) or up (dy -1) from `focus` in its own part of the list (the marks stand first, the signs after them),
+// or -1 at the end of that part.
 function focus_in_part(focus, first, last, dy) {
   const to = focus - first + dy * TILE_COLS;
   if (to >= 0 && first + to <= last) return first + to;

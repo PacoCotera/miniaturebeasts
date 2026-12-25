@@ -16,7 +16,7 @@ import { TILE_LANDMARK, TILE_LANDMARKQ, TILE_BED, TILE_KEEPS, TILE_SEEN } from '
 import { once_has } from '../state/once.mjs';
 import { known_has_landmark, known_landmark_found, known_bed, known_keeps, KEEPS_SLOTS } from '../state/map-known.mjs';
 
-// Is there a landmark in his own place, found (found is 1: and near enough for Call to read its name) or told of and not found (found is 0)?
+// Is there a landmark in his own place: found (found is 1, and near enough for Call to read its name) or told of, not found (found 0)?
 function landmark_held(game, map, found) {
   const cell = game.cell;
   if (map === null || map === undefined || map.ok !== 1) return 0;
@@ -48,7 +48,7 @@ function say(game, note_say, held, kind, tile) {
   if (held === 1 && once_has(game.once, once_met(tile)) === 0) note_say(game, kind, 0, 0, SIGN_PRI_NOTICE);
 }
 
-// After an action in a place: the lines of the marks held in his own place. world: the world record (its `map` is the seed's map file), or null.
+// After an action in a place: the lines of the marks held in his own place. world: the world record (its `map`), or null.
 // note_say: state/note-say.mjs game_note_say (handed in by rules/signs.mjs).
 export function signs_marks(game, world, note_say) {
   if (game.cell < 0) return;   // no place: nothing is drawn in front of him
