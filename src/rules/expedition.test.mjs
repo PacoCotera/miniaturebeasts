@@ -10,8 +10,8 @@ import { target_toggle } from './target.mjs';
 import { weather_set_anchor } from '../state/weather.mjs';
 import { dock_break, dock_set_probe } from '../state/dock.mjs';
 import { DOCK_SAY_BROKEN } from '../data/dock.mjs';
-import { MSG_STATION_HAS } from '../data/codes.mjs';
-import { PHASE_SEALED } from '../data/end.mjs';
+import { report_set, report_set_sealed } from '../state/bay.mjs';
+import { PHASE_SEALED, REP_SEALED } from '../data/end.mjs';
 import { edge_side_open, edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { map_in_range } from './map.mjs';
 import { game_new, game_seen_at, game_here, game_set_bare, game_light_spend, game_set_phase, game_set_msg, game_set_cell, game_count_call } from '../state/game.mjs';
@@ -441,16 +441,18 @@ test('the next expedition\'s cursor stands on the cell the last one ended on, no
   assert.equal(g.cursor, 6);
 });
 
-test('lifted after the Station took the sealed cargo: the start map; lifted without it: the tally stays', () => {
+test('lifted after the Station took the sealed cargo: the start map, even after the message line is gone; lifted before it: the tally stays', () => {
   const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
   const g = started(w);
   game_set_phase(g, PHASE_SEALED);
+  report_set(g.report, { kind: REP_SEALED, number: 1, days: 1, places: 1, tier: 0, data: 0, acts: 0 }, { sealed: 0, pods: 2 });
   dock_seat(g);
   dock_lift(g);
   assert.equal(expedition_lifted(g, w), 0);
   assert.equal(g.phase, PHASE_SEALED);
   dock_seat(g);
-  game_set_msg(g, MSG_STATION_HAS, 6, 0);
+  report_set_sealed(g.report, -1);   // the Station took the crate
+  game_set_msg(g, MSG_DOCKED, 0, 0); // the menu was opened and shut while docked: the message line is no longer "The Station has them"
   dock_lift(g);
   assert.equal(expedition_lifted(g, w), 1);
   assert.equal(g.phase, PHASE_START);

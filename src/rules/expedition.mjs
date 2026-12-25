@@ -7,13 +7,13 @@ import {
   CHECK_ENTER, MSG_NONE, MSG_RANGE, MSG_NOT_ABOARD, MSG_PLACE_NAMED, MSG_SHORE, MSG_DOCK_TEACH, MSG_TEACH_GO, MSG_TEACH_END, MSG_DOCKED,
   MSG_SET_OUT_DAWN, MSG_LAND_NAMED,
 } from '../data/codes.mjs';
-import { CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE, MSG_STATION_HAS } from '../data/codes.mjs';
+import { CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE } from '../data/codes.mjs';
 import { check_is_idle } from './idle.mjs';
 import { finds_action } from './finds.mjs';
 import { pods_put_check } from './pods.mjs';
 import { PUT_NONE } from '../data/hold.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
-import { PHASE_SEALED } from '../data/end.mjs';
+import { PHASE_SEALED, REP_SEALED } from '../data/end.mjs';
 import { COST_MAP_STEP, PART_NIGHT } from '../data/day.mjs';
 import { night_fall_elsewhere } from './night.mjs';
 import {
@@ -103,10 +103,10 @@ export function expedition_next(game, world) {
   return 1;
 }
 
-// The Companion was lifted: when the sealed tally is still up and the Station has just taken its cargo ("The Station has them"), the tally
-// is finished and the one thing left is Next expedition, so it is pressed. Returns 1 when it was.
+// The Companion was lifted: when the sealed tally is still up and the Station has taken this expedition's cargo (the saved report's crate
+// is gone), the tally is finished and the one thing left is Next expedition, so it is pressed. Returns 1 when it was.
 export function expedition_lifted(game, world) {
-  if (game.phase !== PHASE_SEALED || game.msg_kind !== MSG_STATION_HAS) return 0;
+  if (game.phase !== PHASE_SEALED || game.report.kind !== REP_SEALED || game.report.sealed >= 0) return 0;
   return expedition_next(game, world);
 }
 
