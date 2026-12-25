@@ -1,4 +1,4 @@
-// Settings' intents (settings.json keys): ← goes Home with the ring on the Settings knob; the rows have five steps (UI.settings.mode):
+// Settings' intents (settings.json keys): ← goes back to the screen the cog opened it from; the rows have five steps (UI.settings.mode):
 //   rows   ✓ on The Station rests on changes it; ✓ on Copies of your realm opens the list (when there are copies); ✓ on Move your realm
 //          opens its three lines; ✓ on Sleeping realms opens the list of the realms asleep (when there are any). ✓ does nothing on the other rows
 //          yet: the plates that Put this realm to sleep opens come with the sleep's own screens. With the developer setting the rows are seven and six fit: the pad past the ones shown moves the window (ui.win;
@@ -115,10 +115,15 @@ function listStep(host, ui, target, verb) {
   else if (verb === "confirm" && pick && !pick.damaged) go(ui, "bring", "bring", pick.id);
 }
 
-// ← goes Home; the room's ring goes back on what it was on when the cog was pressed (a mibi only while it is still in the room).
-function leave(host, ring) {
-  host.ui.home.f = "settings"; host.goto("home");
-  if (!ring) return;
+// ← goes back to the screen Settings was opened from, the ring where it was (a mibi's only while it is still in the room).
+function leave(host, ret) {
+  host.ui.home.f = "settings"; host.goto(ret?.screen ?? "home");
+  if (!ret) return;
+  if (ret.viv) Object.assign(host.ui.viv, ret.viv);
+  if (ret.ring) putRing(host, ret.ring);
+}
+// The room's ring goes back on what it was on (a mibi only while it is still in the room).
+function putRing(host, ring) {
   const viv = host.ui.viv, id = /^resident\.(.+)$/.exec(ring)?.[1];
   const there = id && S.inRoom(host.st, host.st.face?.room ?? 0).find((one) => String(one.id) === id);
   if (id && !there) return;

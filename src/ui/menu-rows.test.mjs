@@ -1,11 +1,10 @@
-// The rows of the menu over the field by phase: in a place her page (when a Loika is in sight), the Map, End expedition, the Probe, the
-// Case and the Log; on the reach view the Map stands after End expedition, where the reference has "Full map", so End expedition keeps
-// its press and the Probe, the Case and the Log are one row down; the start map has no Map row (it is the whole land already).
+// The rows of the menu over the field by phase: the Map, the Probe, the Case and the Log, her page (when a Loika is in sight), her
+// partner, End expedition and Wait; the start map has no Map row (it is the whole land already).
 // Run: node --test src/ui/menu-rows.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ACT_DOWN } from '../data/codes.mjs';
-import { ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_WAIT, MENU_WAIT_NONE, MENU_WAIT_PLAIN } from '../data/end.mjs';
+import { ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_WAIT, ROW_STAY, MENU_WAIT_NONE, MENU_WAIT_PLAIN } from '../data/end.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { game_new, game_set_phase } from '../state/game.mjs';
 import { menu_open, menu_key, menu_row_words, menu_ok, row_parts } from './menu.mjs';
@@ -26,26 +25,32 @@ function rows_of(phase, her = -1, wait = MENU_WAIT_NONE) {
   return rows;
 }
 
-test('in a place: the Map, End expedition, the Probe, the Case and the Log', () => {
-  assert.deepEqual(rows_of(PHASE_PLACE), [ROW_MAP, ROW_END, ROW_PROBE, ROW_CASE, ROW_LOG]);
+test('in a place: the Map, the Probe, the Case, the Log, then End expedition', () => {
+  assert.deepEqual(rows_of(PHASE_PLACE), [ROW_MAP, ROW_PROBE, ROW_CASE, ROW_LOG, ROW_END]);
 });
 
-test('on the reach view: End expedition keeps its place, the Map follows it, the Probe, the Case and the Log are one row down', () => {
-  assert.deepEqual(rows_of(PHASE_MAP), [ROW_END, ROW_MAP, ROW_PROBE, ROW_CASE, ROW_LOG]);
+test('on the reach view the rows keep the same places', () => {
+  assert.deepEqual(rows_of(PHASE_MAP), [ROW_MAP, ROW_PROBE, ROW_CASE, ROW_LOG, ROW_END]);
 });
 
-test('on the start map there is no Map row', () => {
-  assert.deepEqual(rows_of(PHASE_START), [ROW_END, ROW_PROBE, ROW_CASE, ROW_LOG]);
+test('on the start map there is no Map row, and End expedition is the last row', () => {
+  assert.deepEqual(rows_of(PHASE_START), [ROW_PROBE, ROW_CASE, ROW_LOG, ROW_END]);
 });
 
 test('in a place the Wait row stands right after End expedition, the same whether it is plain or runs to a part of day', () => {
-  assert.deepEqual(rows_of(PHASE_PLACE, -1, MENU_WAIT_PLAIN), [ROW_MAP, ROW_END, ROW_WAIT, ROW_PROBE, ROW_CASE, ROW_LOG]);
-  assert.deepEqual(rows_of(PHASE_PLACE, 0, 2), [ROW_HER, ROW_MAP, ROW_END, ROW_WAIT, ROW_PROBE, ROW_CASE, ROW_LOG]);
+  assert.deepEqual(rows_of(PHASE_PLACE, -1, MENU_WAIT_PLAIN), [ROW_MAP, ROW_PROBE, ROW_CASE, ROW_LOG, ROW_END, ROW_WAIT]);
+  assert.deepEqual(rows_of(PHASE_PLACE, 0, 2), [ROW_MAP, ROW_PROBE, ROW_CASE, ROW_LOG, ROW_HER, ROW_END, ROW_WAIT]);
 });
 
-test('her page stays the first row where a Loika is in sight, in a place and on the reach view', () => {
-  assert.deepEqual(rows_of(PHASE_PLACE, 0).slice(0, 2), [ROW_HER, ROW_MAP]);
-  assert.deepEqual(rows_of(PHASE_MAP, 0).slice(0, 2), [ROW_HER, ROW_END]);
+test('her page and her partner stand under the Log; the partner row says stay at his heel and come while she waits', () => {
+  assert.deepEqual(rows_of(PHASE_PLACE, 0).slice(3), [ROW_LOG, ROW_HER, ROW_END]);
+  const game = game_new();
+  game_set_phase(game, PHASE_PLACE);
+  menu_open(game, 0, -1, MENU_WAIT_NONE, 1);
+  assert.ok(menu_row_words(ROW_STAY).endsWith(' \u00b7 stay here'));
+  menu_open(game, 0, -1, MENU_WAIT_NONE, 3);
+  assert.ok(menu_row_words(ROW_STAY).endsWith(' \u00b7 come'));
+  assert.equal(menu_key(0, true), ROW_MAP);   // the ring starts on the Map
 });
 
 test('End expedition away from the start is greyed and says on its row where he must stand; its check button stays plain', () => {
@@ -56,7 +61,7 @@ test('End expedition away from the start is greyed and says on its row where he 
   game_set_cell(game, game.start_cell + 1);
   menu_open(game, 0, -1, MENU_WAIT_NONE);
   assert.equal(menu_row_words(ROW_END), 'End expedition \u00b7 only at the start or a lit outpost');
-  menu_key(ACT_DOWN, false);   // the Map row is first, End second
+  for (let i = 0; i < 4; i++) menu_key(ACT_DOWN, false);   // End is the fifth row
   assert.equal(menu_ok(), 'End expedition');   // the check button's words never carry the reason
 });
 

@@ -147,7 +147,8 @@ function rowsBuild(model, spec) {
   const { win, seen, rows, extra } = rowWindow(shown, cur, model.ui?.win, lines, Sg.copies.more);
   const targets = seen.map((id) => ({ id, group: id }));
   // ✓ on the rest row changes it; no frame notice (it names a pod, nothing of Settings)
-  const line = { ok: okWord(cur, model, Sg), subject: Sg.rows[cur].title, back: Sg.back, need: "" };
+  const word = model.ui?.ret?.word;   // the screen the cog opened Settings from: its name is the way back, in the wider slot
+  const line = { ok: okWord(cur, model, Sg), subject: Sg.rows[cur].title, back: word || Sg.back, backWide: !!word, need: "" };
   const regions = { ...rows, ...extra, detail: rowDetail(cur, model, spec, ctx) };
   return { props: { state: "settings", regions, focus: { cur, targets } }, line, requests: [], nav: { cur, win } };
 }
