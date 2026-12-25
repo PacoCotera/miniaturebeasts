@@ -26,7 +26,7 @@ export const WORD_HER_KEEPS = 'Where she keeps';
 // The habits' block (WORDS.habit.name, .rooms, .sampleName): a habit's name by row (data/habit.mjs ROW_*), what she has given
 // by GOT_* bit order (where she goes, her coat, her face: the order they are drawn in), and the keepsake's item by ITEM_* (0 none).
 export const WORD_HER_HABIT = [
-  '', 'curling up to sleep', 'calming a wary one', 'shaking dry', 'trundling to fruit', '', 'lighting her tail tip', 'finding dew',
+  '', 'curling up to sleep', 'calming a wary one', 'shaking dry', 'trundling to fruit', 'napping', 'lighting her tail tip', 'finding dew',
   'slats to the sun', 'bouncing about', 'gazing straight up', 'digging in the stones', 'digging up a bank', 'swaying with the stems',
   'airing her scales', 'hopping down a slope',
 ];

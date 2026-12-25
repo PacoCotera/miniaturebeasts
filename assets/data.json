@@ -141,7 +141,7 @@
   {
    "name": "words/her-words",
    "file": "src/data/her-words.mjs",
-   "sha256": "8dc4b23a5c158e41d5a7338f348e0b56554650c8b81f9d29f28c9f7fad93d9ba",
+   "sha256": "be479c75355979335cfdb61e140ca978c41233f1fc44e1e6bbf923d2e63602d4",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",

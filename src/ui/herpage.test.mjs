@@ -9,7 +9,7 @@ import { HER_POD_BED, HER_POD_NONE, HER_HABIT_HELD } from '../data/her.mjs';
 import {
   WORD_HER_KEEPS, WORD_HER_COUNT, WORD_HER_HABIT, WORD_HER_SAMPLE, WORD_HER_SAMPLE_JOIN, WORD_HER_IN_CASE, WORD_HER_ROOMS,
 } from '../data/her-words.mjs';
-import { HAB_SLEEP, HAB_SAMPLE, REC_NOTED, REC_KEPT } from '../data/habit.mjs';
+import { HAB_SLEEP, HAB_SAMPLE, REC_NOTED, REC_KEPT, HAB_ROW_UNTUVA } from '../data/habit.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { game_new } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
@@ -88,6 +88,10 @@ test("the page says the habits she was noted at: the name, the keepsake and wher
   const after = log.length;
   herpage_show(bare, 0);
   assert.equal(said_since(log, after).includes(WORD_HER_HABIT[HAB_SLEEP]), false, 'a plain sight has no block');
+});
+
+test("each habit an Untuva has is named on her page", () => {
+  for (const row of HAB_ROW_UNTUVA) if (row !== 0) assert.notEqual(WORD_HER_HABIT[row], '', 'row ' + row);
 });
 
 test('a Loika with no pod and no haunt says nothing of where she keeps', () => {
