@@ -284,5 +284,5 @@ export const MSG_SIGN_KEEPS = 124;       // a sign: the dotted ring of a haunt s
 export const MSG_SIGN_SEEN = 125;        // a sign: where a Loika was last seen
 // a = her id (NO_LOIKA for a plain pod), b = the pods in the case: "Your Case is full (2 of 2) · Pillar sleeps on in her pod"
 export const MSG_CASE_FULL = 126;
-export const MSG_PUT_DOWN = 127;      // a = her id (NO_LOIKA for a plain pod): a pod of the case put down in front or beside him, "The pod · put down"
+export const MSG_PUT_DOWN = 127;   // a = her id (NO_LOIKA for a plain pod): a pod of the case put down, "The pod · put down"
 export const MSG_COUNT = 128;

@@ -335,11 +335,15 @@ function put_words(game, down) {
   if (pod < 0 || down === PUT_NONE) { cargo_line_set(''); return; }
   if (down === PUT_NO_ROOM) { cargo_line_set(''); [thing.how, thing.took] = WORD_PUT_NO_ROOM; return; }
   if (!asking) { cargo_line_set(WORD_PUT_DOWN); return; }
-  const who = game.hold.pod_loika[pod];
-  const beside = down === PUT_BESIDE ? 2 : 1;   // the ask's words: '... down here?' in front, '... down beside you?' elsewhere
-  thing.how = who >= 0 ? WORD_PUT_ASK[0] + loika_name(game.night.name_no, who) + WORD_PUT_ASK[beside] : WORD_PUT_ASK_PLAIN[beside];
+  thing.how = put_ask(game, pod, down === PUT_BESIDE ? 2 : 1);
   thing.took = WORD_PUT_KEEP;
   cargo_line_set(WORD_PUT_DOWN, WORD_PUT_KEEP_BACK);
+}
+
+// The ask for the pod at cradle `pod`: `where` 1 is the tile in front ('... down here?'), 2 a tile beside him ('... down beside you?').
+function put_ask(game, pod, where) {
+  const who = game.hold.pod_loika[pod];
+  return who >= 0 ? WORD_PUT_ASK[0] + loika_name(game.night.name_no, who) + WORD_PUT_ASK[where] : WORD_PUT_ASK_PLAIN[where];
 }
 
 // The words and picture that sit on place `i`: a supply's icon and count, a sample's word and count, the Fruit place's word.

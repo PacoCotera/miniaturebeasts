@@ -43,7 +43,7 @@ import { dark_check, dark_refuses, dark_refuse, dark_arrive } from './dark.mjs';
 import { sight_call_reach, day_part } from '../state/night.mjs';
 import { moment_clear } from '../state/moment.mjs';
 import { game_cr_storms_clear } from '../state/creature-turn.mjs';
-import { press_action, press_rest_slice } from './press.mjs';
+import { press_action, press_put_down, press_rest_slice } from './press.mjs';
 import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { DOCK_SAY_BROKEN } from '../data/dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
@@ -376,6 +376,21 @@ export function expedition_press(game, world, action) {
   if (dock_refuses(game, action)) return;
   const part = day_part(game.spent);
   screen_press(game, world, action);
+  press_after(game, world, part);
+}
+
+// The pod `k` of the Case put down in the place he stands in, as a press of the check button: the place's turn and the day's lines follow.
+// Returns 1 when it was put down.
+export function expedition_put_down(game, world, k) {
+  if (dock_refuses(game, ACT_CONFIRM)) return 0;
+  const part = day_part(game.spent);
+  const put = press_put_down(game, world.lv[game.slot], k, world);
+  press_after(game, world, part);
+  return put;
+}
+
+// What follows every press, the part of day it began in being `part`.
+function press_after(game, world, part) {
   // the press that fell into night closes the fed Loikas of the places he is not in, as it closed those of the place he stands in
   if (part !== PART_NIGHT && day_part(game.spent) === PART_NIGHT) night_fall_elsewhere(game, world);
   // the one call where a press's results are made: what he has seen of the fruit in the place he stands in (a step into another land waits

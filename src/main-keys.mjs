@@ -6,7 +6,7 @@ import {
   PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WAIT, ROW_STAY,
 } from './data/end.mjs';
 import { game_msg_clear } from './state/game.mjs';
-import { expedition_press, expedition_next } from './rules/expedition.mjs';
+import { expedition_press, expedition_put_down, expedition_next } from './rules/expedition.mjs';
 import { her_page_screen } from './rules/her-screen.mjs';
 import { keep_wait_row } from './rules/keep.mjs';
 import { partner_stay, partner_come } from './rules/partner.mjs';
@@ -39,7 +39,7 @@ import {
 } from './main-screen.mjs';
 import { platform_now, platform_reduced_motion } from './platform/browser.mjs';
 import { end_seals } from './state/hold.mjs';
-import { finds_put_ok, finds_put_down } from './rules/finds.mjs';
+import { finds_put_ok } from './rules/finds.mjs';
 
 // The menu's keys: the row on the check button is done, back shuts it. End expedition works where the expedition was set out from; away
 // from it the message says where the start lies and the menu stays open.
@@ -161,7 +161,7 @@ function case_put(game, held) {
   if (pod < 0 || finds_put_ok(game, lv) === 0) return;
   if (cargo_asking() === 0) { cargo_ask_set(1); return; }
   cargo_ask_set(0);
-  if (finds_put_down(game, lv, pod) === 1) cargo_close();
+  if (expedition_put_down(game, held, pod) === 1) cargo_close();
 }
 
 // The map, open: the check button makes the Loika the finder is on, else the place under its cursor, the target, and again clears it (on

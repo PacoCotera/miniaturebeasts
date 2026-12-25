@@ -15,7 +15,7 @@ import { HINT_BED } from '../data/diet.mjs';
 import { turn_arrive } from './turn.mjs';
 import { finds_action, finds_confirm } from './finds.mjs';
 import { pods_put_down } from './pods.mjs';
-import { press_action } from './press.mjs';
+import { press_action, press_put_down } from './press.mjs';
 import { day_spend, day_night_close } from './day.mjs';
 import {
   game_new, game_set_pos, game_set_facing, game_set_carry, game_light_spend, game_seen_lift, game_here, game_place, game_set_target,
@@ -482,4 +482,21 @@ test('nightfall with two closed ones: the kinds line when they are not both Loik
   assert.equal(night([0, 0]), MSG_NIGHT_FED_MORE);
   assert.equal(night([0, 1]), MSG_NIGHT_KINDS);
   assert.equal(night([1, 1]), MSG_NIGHT_KINDS);
+});
+
+test('a pod of the case put down is a press: the light it spends turns the place, so a fed Loika is closed into her pod at nightfall', () => {
+  const { g, lv } = world();
+  const pl = game_here(g);
+  const id = pl.cr_id[0];
+  fed(g, id);
+  game_set_pos(g, 2, 2);
+  game_set_facing(g, DIR_DOWN);
+  game_set_phase(g, PHASE_PLACE);
+  hold_pod_put_her(g.hold, 0, { ground: 0, how: 0, day: 0, loika: NO_LOIKA, bx: 0, by: 0 });
+  game_light_spend(g, PART_FROM[PART_NIGHT] - 1);
+  assert.equal(night_asleep(g, id), 0);
+  assert.equal(press_put_down(g, lv, 0), 1);
+  assert.ok(g.spent >= PART_FROM[PART_NIGHT]);
+  assert.equal(night_asleep(g, id), 1);   // closed at the turn of the place, as after any press
+  assert.equal(pl.pod.count, 2);   // her pod and the one put down
 });

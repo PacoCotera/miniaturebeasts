@@ -251,7 +251,8 @@ for (let ring = 1; ring <= 2; ring++) {
   for (let dy = -ring; dy <= ring; dy++) {
     for (let dx = -ring; dx <= ring; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === ring) ring_tiles.push([dx, dy]);
   }
-  ring_tiles.sort((p, q) => p[0] * p[0] + p[1] * p[1] - q[0] * q[0] - q[1] * q[1]);   // a stable sort keeps the scan order for ties
+  const away = (tile) => tile[0] * tile[0] + tile[1] * tile[1];
+  ring_tiles.sort((near, far) => away(near) - away(far));   // a stable sort keeps the scan order for ties
   AROUND.push(...ring_tiles);
 }
 
@@ -261,13 +262,9 @@ for (let ring = 1; ring <= 2; ring++) {
 function put_tile(game, lv) {
   if (game.phase !== PHASE_PLACE || game.dock.seated !== 0 || game_here(game).pod.count >= WORLD_POD_MAX) return -1;
   const at = game.y * 64 + game.x;
-  const x = game.x + DIR_DX[game.facing];
-  const y = game.y + DIR_DY[game.facing];
-  if (stand_pod_free(game, lv, at, x, y)) return y * 64 + x;
-  for (const [dx, dy] of AROUND) {
-    if (stand_pod_free(game, lv, at, game.x + dx, game.y + dy)) return (game.y + dy) * 64 + game.x + dx;
-  }
-  return -1;
+  const front = [DIR_DX[game.facing], DIR_DY[game.facing]];
+  const found = [front, ...AROUND].find((off) => stand_pod_free(game, lv, at, game.x + off[0], game.y + off[1]));
+  return found ? (game.y + found[1]) * 64 + game.x + found[0] : -1;
 }
 
 // What the Case's check button is on a cradle holding a pod: PUT_OK when it can be put down in front, PUT_BESIDE when it goes to another
@@ -279,7 +276,7 @@ export function pods_put_check(game, lv) {
   return tile === (game.y + DIR_DY[game.facing]) * 64 + game.x + DIR_DX[game.facing] ? PUT_OK : PUT_BESIDE;
 }
 
-// The pod of the case at place `k` is put down on the tile put_tile names (the Case's ask has been answered yes): its row leaves the case for the
+// The pod of the case at place `k` is put down on the tile put_tile names (the ask has been answered yes): its row leaves the case for the
 // place's ground list. Spends what taking one up spends (the caller pays COST_TAKE). Returns 1 when put down.
 export function pods_put_down(game, lv, k) {
   const tile = put_tile(game, lv);
