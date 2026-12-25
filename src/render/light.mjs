@@ -240,7 +240,9 @@ function level_of(part) {
 }
 
 // The explorer's table in the picture `level` (0 to 15) of the change from part `from` to part `to`: whole, in three steps of the window
-// (the outgoing light's, a half-way one, the incoming's), so the matrix has nothing to speckle and no press moves him by more than half.
+// (the outgoing light's, a half-way one, the incoming's), so the matrix has nothing to speckle and no press moves him by more than
+// about 60 hundredths of the old single jump (played: 55 to 58 hundredths). Dusk and dawn step at the same levels, 5 and 11: the ground is as
+// bright as he is where he steps in both.
 function hero_stage(from, to, level) {
   const lit_from = level_of(from) === LEVEL_CLEAR ? 0 : HERO_FULL;
   const lit_to = level_of(to) === LEVEL_CLEAR ? 0 : HERO_FULL;
