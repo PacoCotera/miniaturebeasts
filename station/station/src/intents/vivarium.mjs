@@ -123,7 +123,8 @@ function wallConfirm(h, target) {
   const cell = /^cell\.(\d+)$/.exec(cur ?? "");
   if (cell) { const m = S.mibiById(h.st, +cell[1]); if (!m) return; if (v.pick) { const ids = v.pick.ids ?? []; const w = S.inStore(m) ? "tucked" : S.isCarried(h.st, h.sv, m) ? "onboard" : null; if (w) { heldSay(h, { plate: w }, m); return; } v.pick = { on: true, ids: ids.includes(m.id) ? ids.filter((x) => x !== m.id) : [...ids, m.id] }; return; } cardOn(h, m, ctx); return; }
   const rail = /^rail\.(.+)$/.exec(cur ?? "");
-  if (rail) { if (rail[1] === "tucked") { openLand(h); return; } if (rail[1] === "add") { const row = b.props.regions.rail.rows.find((x) => x.id === "add"); if (!row) return; if (!row.live) { heldAdd(h, row); return; } openPanel(h, "vivarium", "addRoom"); return; } const to = wallEntry(ctx); if (to) landOn(v, to); else v.nudge = "right"; return; }
+  if (rail) { if (rail[1] === "tucked") { openLand(h); return; } if (rail[1] === "add") { const row = b.props.regions.rail.rows.find((x) => x.id === "add"); if (!row) return; if (!row.live) { heldAdd(h, row); return; } openPanel(h, "vivarium", "addRoom"); return; } if (rail[1] !== v.filter) { v.filter = rail[1]; v.row0 = 0; v.last = null; }   // ✓ on a list that is not shown shows it first, then enters it
+    const to = wallEntry(wallCtx(h).ctx); if (to) landOn(v, to); else v.nudge = "right"; return; }
   const sort = /^sort\.(\w+)$/.exec(cur ?? ""); if (sort) { v.sort = sort[1]; return; }
   if (cur === "pill") { v.pick = v.pick ? null : { on: true, ids: [] }; return; }
   if (cur === "band") { const m = S.mibiById(h.st, n.card); if (m && m.room != null && !S.inStore(m)) { v.view = "room"; v.fromWall = true; v.pin = m.id; h.showRoom ? h.showRoom(m.room) : (h.st.face.room = m.room); v.f = null; } return; }
@@ -159,7 +160,8 @@ function swapConfirm(h, rid, b) {
   const ids = v.move.ids ?? [v.move.id], movers = ids.map((id) => S.mibiById(st, id)).filter(Boolean);
   if (ids.length === 1) {
     const m = movers[0], k = S.swapMibis(st, h.sv, m, r, h.now()); if (!k.ok) return;
-    say(h, M.swapped, { name: m.name, name2: r.name }); v.move = null; v.last = m.id; h.save(); afterMove(h, m, b); return;
+    say(h, M.swapped, { name: m.name, name2: r.name }); v.move = null; v.last = m.id; h.save();
+    afterMove(h, m, b); endMoveFrom(h, m.id); return;
   }
   const chosen = v.move.swap.chosen.slice(), at = chosen.indexOf(rid);
   if (at >= 0) { chosen.splice(at, 1); v.move.swap = { ...v.move.swap, chosen }; return; }   // ✓ again unchooses
@@ -297,7 +299,7 @@ export function intent(h, target, verb, first = false) {
   if (verb === "back") { h.goto("home"); return; }
   if (verb !== "confirm") return;
   // a first tap only rings the tab (and shows its room); the second, or ✓ with the ring there, adds
-  const chip = /^room\.(\d)$/.exec(target ?? "");   // the ring passing a chip shows nothing; ✓ or a tap on it shows that room
+  const chip = /^room\.(\d)$/.exec(target ?? "");   // the ring on a chip shows nothing (foot: ✓ Open); ✓ or a tap shows that room
   if (chip && +chip[1] !== (h.st.face?.room ?? 0)) { toRoom(h, +chip[1]); return; }
   if (!first && target === `room.${h.st.face?.room ?? 0}` && openFeat(h)) return;
   if (target === "room.land") { openLand(h); return; }   // the Your land tab: the land view; ← comes back to the room, the ring on the tab (landBack holds the room as it was)

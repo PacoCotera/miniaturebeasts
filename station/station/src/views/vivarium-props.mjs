@@ -300,6 +300,11 @@ function readySaid(line, { st, sv, settings, frame }) {
   if (!line.subject && S.needKey(st, sv, settings)?.key === "budReady") line.subject = frame.idle.strings.budReady;
   return line;
 }
+// a room tab not shown: ✓ shows its room, the foot names it
+const tabFoot = (st, cur, foot) => {
+  const tab = /^room\.(\d)$/.exec(cur ?? "");
+  return tab && +tab[1] !== (st.face?.room ?? 0) ? { ok: fill(foot.open, { name: S.roomName(st, +tab[1]) }) } : {};
+};
 // The bottom line (vivarium.json bottomLine): ✓ names its act with the name; no context line; no ← word: in the room ← does nothing
 function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading, care, frame }) {
   const rules = { st, sv, settings, frame };
@@ -307,7 +312,7 @@ function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading, care, f
   if (cur === "room.new") { const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings); line.ok = Sg.newRoom.action; line.price = S.priceText(p, 0, 0); if (block) { const icons = S.shortIcons(st, p, 0, 0); line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, p, 0, 0)], { icons }); } return line; }
   if (cur === "room.land") { line.ok = fill(F.open, { name: landWord(st, Sg.chip.tucked) }); return line; }
   if (onFeatureTab(st, cur)) return Object.assign(line, featTabFoot(st));   // a room with no spot has nothing to add
-  if (/^room\./.test(cur ?? "")) return line;
+  if (/^room\./.test(cur ?? "")) return Object.assign(line, tabFoot(st, cur, F));
   if (cur === "plate.nursery") { line.ok = F.plate.nursery; return line; }
   const p = plates.find((x) => x.id === cur);
   if (p) { if (p.held) return line; const key = { look: "look", moveTo: "moveTo", takeAlong: "takealong", bringHome: "bringhome", tuckAway: "tuck", bringOut: "out", breed: "breed", return: "return" }[p.act]; line.ok = landWord(st, fill(F.plate[p.free ? key + "Free" : key], { name: card.name, p: priceFig(p.price) })); return readySaid(line, rules); }
