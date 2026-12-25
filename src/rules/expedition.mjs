@@ -16,6 +16,7 @@ import {
   game_set_cursor, game_set_pos, game_map_been, game_set_entered, game_set_last_dir, game_count_crossing, game_calls_clear, game_set_exp_in,
   game_exp_in_clear, game_rain_on_clear, game_turn_clear, game_acts_clear, game_trod_clear, game_press_start, game_set_cam,
 } from '../state/game.mjs';
+import { game_set_sweep_told } from '../state/sweep-find.mjs';
 import { game_cross_ask, game_cross_clear, game_flag_is_start } from '../state/cross.mjs';
 import { sweep_read } from './sweep.mjs';
 import { camera_arrive } from './camera.mjs';
@@ -144,6 +145,7 @@ function arrive(game, world, entry, dir, along) {
   game_map_been(game, game.cell);
   const first = game.place[slot].exp_in === 0 ? 1 : 0;   // the reference's firstIn (:2435): the first time on this expedition
   game_set_entered(game, slot);
+  game_set_sweep_told(game, -1);   // the sweep's arrival line is due again (rules/status.mjs sweep_arrival_fill)
   game_set_exp_in(game, slot);
   dark_arrive(game);   // the place that holds the skull: it is cleared, "The pods you lost lie here"
   walk_arrive(game, world.lv[slot]);

@@ -9,7 +9,7 @@ import { MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile
 import { MAPCARD_LINES, SWEEP_BEAT, SWEEP_BOLT, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20 } from '../data/map.mjs';
 import {
   game_new, game_set_entered, game_cell_lift, game_sweep_put, game_kinds_put, game_fruit_known_put, game_trod_put, game_set_cell,
-  game_set_target_who,
+  game_set_target_who, game_here,
 } from '../state/game.mjs';
 import { her_seen_put, her_keep_put, her_keep_place } from '../state/her.mjs';
 import { HINT_GROVE, HINT_REED, HINT_SHORE } from '../data/diet.mjs';
@@ -21,6 +21,7 @@ import { strike_skull_set } from '../state/strike.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 import { WAY_N } from '../data/walk.mjs';
+import { FEAT_STONE } from '../data/pieces.mjs';
 import { world_hold } from '../state/map-world-fixture.test.mjs';
 import { PHASE_MAP } from '../data/expedition.mjs';
 import { map_card_lines, map_card_finder, target_name, card_pieces } from './map-card.mjs';
@@ -220,6 +221,28 @@ test('a bolt and a slow beat the map marks stand on one line right after the pla
   assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'a charged stone']);
   game_sweep_put(game, FLAG, 0, SWEEP_BOLT | SWEEP_BEAT, 3);
   assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'a pod not found yet, a charged stone']);
+});
+
+test('both a bolt and a slow beat out of sight here: sides too long, the same meanings stand without them', () => {
+  const game = game_new_on(3);
+  game_set_entered(game, FLAG);
+  game_sweep_put(game, FLAG, 0, SWEEP_BOLT | SWEEP_BEAT, 3);
+  const W = 28;
+  const H = 32;
+  const lv = { grid: { width: W, height: H }, feat_n: 1, veilable: new Uint8Array(W * H).fill(1) };
+  lv.feat_kind = [FEAT_STONE]; lv.feat_x = [10]; lv.feat_y = [8]; lv.feat_ch = [2]; lv.feat_id = [2];
+  game.world = { lv: [lv] };
+  game.slot = 0;
+  game.cell = FLAG;
+  game.x = 3; game.y = 26;
+  const here = game_here(game);
+  here.signs = SWEEP_BOLT | SWEEP_BEAT;
+  podw_put(here.pod, 20, 5, 0, 0);
+  here.pod.hid[0] = 1;
+  const lines = [];
+  map_card_lines(loaded, game, FLAG, lines, MANY);
+  assert.equal(lines[1], 'a pod not found yet, a charged stone');
+  assert.deepEqual(card_pieces[1], [MAPPIECE_BEAT_20, MAPPIECE_BOLT_20]);
 });
 
 test('a skull the map marks says where the lost pods lie, first when a beat or a bolt share the tile', () => {

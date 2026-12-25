@@ -3,8 +3,19 @@
 // and the map's card its side of the place ("a charged stone · north side"). Reads only: nothing is drawn and nothing changes.
 import { SWEEP_BEAT, SWEEP_BOLT } from '../data/map.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
+import { MSG_NONE } from '../data/codes.mjs';
 import { game_here } from './game.mjs';
 import { WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW, WAY_CLOSE } from '../data/walk.mjs';
+
+// The sweep's arrival line of the place at `cell` is spent (-1: an arrival makes it due again).
+export function game_set_sweep_told(game, cell) {
+  game.sweep_told = cell;
+}
+
+// A press begins: an empty box showed the arrival line (if the place had one), so it is said.
+export function sweep_arrival_spend(game) {
+  if (game.msg_kind === MSG_NONE) game.sweep_told = game.cell;
+}
 
 export const SWEEP_NONE = 0;
 export const SWEEP_STONE = 1;   // a charged stone out of sight

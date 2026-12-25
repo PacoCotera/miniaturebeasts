@@ -10,6 +10,7 @@ import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { creature_of } from './night.mjs';
 import { teach_fruit_due, teach_take_due } from './teach.mjs';
 import { game_here } from '../state/game.mjs';
+import { MSG_SWEEP_SAYS } from '../data/codes.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { known_sighting_today, known_sighting_kind } from '../state/map-known.mjs';
 import {
@@ -58,11 +59,11 @@ function teach_fill(out, game, lv) {
   out.msg_kind = teach_take_due(game, lv);
 }
 
-// Is the line in the message box one of the first walk's standing teaching lines (no menu and no map shows it)?
+// Is the line in the message box a standing one (a first-walk teaching line, the sweep's arrival line)? No menu or map shows it.
 export function status_is_teach(out) {
   const kind = out.msg_kind;
   return kind === MSG_TEACH_FRUIT || kind === MSG_TEACH_GO || kind === MSG_TEACH_END || kind === MSG_TEACH_STONE ||
-    kind === MSG_TEACH_WARM || kind === MSG_TEACH_STRIKE ? 1 : 0;
+    kind === MSG_TEACH_WARM || kind === MSG_TEACH_STRIKE || kind === MSG_SWEEP_SAYS ? 1 : 0;
 }
 
 // The compass way (a WAY_* code) from the place he is in to the place at realm cell `cell`, by the places across and down.
@@ -292,15 +293,39 @@ function left_bar_fill(out, game, lv) {
 // What the sweep read in the place and he cannot see yet: the nearer of a charged stone and a pod not found, and the way to it. Said only
 // where the bar has nothing in sight to take (ui/lines.mjs place_line).
 const SWEEP_AT = sweep_find_new();
+function sweep_far(game, x, y) {
+  return x < 0 ? -1 : cheb(x, y, game.x, game.y);
+}
 function sweep_fill(out, game, lv) {
   out.sweep = SWEEP_NONE;
   out.sweep_way = WAY_CLOSE;
   if (out.left !== 0 || game_here(game).walked === 1) return;
   sweep_find(game, lv, SWEEP_AT);
-  const stone = SWEEP_AT.stone_x < 0 ? -1 : cheb(SWEEP_AT.stone_x, SWEEP_AT.stone_y, game.x, game.y);
-  const pod = SWEEP_AT.pod_x < 0 ? -1 : cheb(SWEEP_AT.pod_x, SWEEP_AT.pod_y, game.x, game.y);
+  const stone = sweep_far(game, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
+  const pod = sweep_far(game, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
   if (stone >= 0 && (pod < 0 || stone <= pod)) sweep_say(out, game, SWEEP_STONE, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
   else if (pod >= 0) sweep_say(out, game, SWEEP_POD, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
+}
+
+// One thing of the arrival line: its kind x 16 + the way to its tile, 0 when it is not there (far < 0).
+function sweep_part(game, far, kind, x, y) {
+  return far < 0 ? 0 : kind * 16 + way_to(game, x, y);
+}
+
+// The arrival line: coming into a place whose sweep reading holds a charged stone or a slow beat out of sight, the box says it once, when
+// nothing else holds it (press_action spends it at the next press). Both: two lines, the nearer first (a = the nearer, b = the other).
+export function sweep_arrival_fill(out, game, lv) {
+  if (out.msg_kind !== MSG_NONE || game.sweep_told === game.cell) return;
+  sweep_find(game, lv, SWEEP_AT);
+  const stone = sweep_far(game, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
+  const pod = sweep_far(game, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
+  if (stone < 0 && pod < 0) return;
+  const stone_say = sweep_part(game, stone, SWEEP_STONE, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
+  const pod_say = sweep_part(game, pod, SWEEP_POD, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
+  const stone_first = stone >= 0 && (pod < 0 || stone <= pod);
+  out.msg_kind = MSG_SWEEP_SAYS;
+  out.msg_a = stone_first ? stone_say : pod_say;
+  out.msg_b = stone_first ? pod_say : stone_say;
 }
 
 function sweep_say(out, game, kind, x, y) {
@@ -397,5 +422,6 @@ export function status_fill(out, game, lv, world = null) {
   out.her = her;
   out.tag = tag_screen(game, lv, her, creature);
   wild_line_fill(out.wl, game, lv, her);
+  sweep_arrival_fill(out, game, lv);   // before the teaching line: that one comes back at the next press
   teach_fill(out, game, lv);
 }

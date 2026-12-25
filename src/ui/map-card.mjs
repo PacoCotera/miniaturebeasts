@@ -136,22 +136,30 @@ function side_words(game, x, y) {
 function sign_line(game, cell, pieces) {
   const signs = known_signs(game)[cell];
   const meanings = [];
-  pieces.length = 0;
-  if (strike_skull_at(game.strike, cell) === 1) { meanings.push(WORD_CARD_SKULL); pieces.push(MAPPIECE_SKULL_20); }
   const at = found_at(game, cell);   // the place he stands in says where, out of sight
-  if ((signs & SIGN_BEAT) !== 0) {
-    meanings.push(WORD_CARD_BEAT + side_words(game, at.pod_x, at.pod_y));
-    pieces.push(MAPPIECE_BEAT_20);
+  for (let sides = 1; sides >= 0; sides--) {   // with their sides first; when that is too long, the same meanings without them
+    meanings.length = 0;
+    pieces.length = 0;
+    if (strike_skull_at(game.strike, cell) === 1) { meanings.push(WORD_CARD_SKULL); pieces.push(MAPPIECE_SKULL_20); }
+    if ((signs & SIGN_BEAT) !== 0) {
+      meanings.push(WORD_CARD_BEAT + (sides === 1 ? side_words(game, at.pod_x, at.pod_y) : ''));
+      pieces.push(MAPPIECE_BEAT_20);
+    }
+    if ((signs & SIGN_BOLT) !== 0) {
+      meanings.push(WORD_CARD_BOLT + (sides === 1 ? side_words(game, at.stone_x, at.stone_y) : ''));
+      pieces.push(MAPPIECE_BOLT_20);
+    }
+    if (line_fits(meanings, pieces)) break;
   }
-  if ((signs & SIGN_BOLT) !== 0) {
-    meanings.push(WORD_CARD_BOLT + side_words(game, at.stone_x, at.stone_y));
-    pieces.push(MAPPIECE_BOLT_20);
-  }
-  while (meanings.length > 1 && type_w(type_clean(meanings.join(', ')), 0) + pieces.length * MAPCARD_ICON_STEP > MSG_ROOM) {
+  while (meanings.length > 1 && !line_fits(meanings, pieces)) {
     meanings.pop();
     pieces.pop();
   }
   return meanings.join(', ');
+}
+
+function line_fits(meanings, pieces) {
+  return type_w(type_clean(meanings.join(', ')), 0) + pieces.length * MAPCARD_ICON_STEP <= MSG_ROOM;
 }
 
 function pod_line(game, cell) {

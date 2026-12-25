@@ -275,4 +275,5 @@ export const MSG_SIGN_RING_MORE = 117;   // a sign: the Tuliko along, the first 
 export const MSG_SIGN_HIDE = 118;   // a sign: the Wickle at his heel hides him in the reeds, first time: "The stems close round you..."
 export const MSG_SIGN_NOSE_HERE = 119;   // a sign: the Untuva at his heel smells a buried pod, first time, he stands next to its tile
 export const MSG_SIGN_NOSE_NEAR = 120;   // the same, he is farther off
-export const MSG_COUNT = 121;
+export const MSG_SWEEP_SAYS = 121;   // a, b: what the sweep read, nearer first (SWEEP_* x 16 + WAY_*); b 0 for one
+export const MSG_COUNT = 122;

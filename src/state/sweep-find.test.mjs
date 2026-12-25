@@ -3,11 +3,12 @@
 // Run: node --test src/state/sweep-find.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sweep_find, sweep_find_new, sweep_side } from './sweep-find.mjs';
+import { sweep_find, sweep_find_new, sweep_side, game_set_sweep_told } from './sweep-find.mjs';
 import { game_new, game_here } from './game.mjs';
 import { podw_put } from './hold.mjs';
-import { status_new } from '../rules/status.mjs';
-import { lines_middle } from '../ui/lines.mjs';
+import { status_new, sweep_arrival_fill } from '../rules/status.mjs';
+import { lines_middle, lines_message } from '../ui/lines.mjs';
+import { MSG_SWEEP_SAYS, MSG_NONE } from '../data/codes.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { SWEEP_BEAT, SWEEP_BOLT } from '../data/map.mjs';
@@ -69,4 +70,47 @@ test('the bottom line says what the sweep read and the way, where nothing is in 
   assert.equal(lines_middle(st, 'meadow')[0], 'meadow · slow beat close by');
   st.sweep = 0;
   assert.equal(lines_middle(st, 'meadow')[0], 'meadow · nothing in sight to take');
+});
+
+test('the bottom line has the short form "stone north" last, before nothing', () => {
+  const st = status_new();
+  st.phase = PHASE_PLACE;
+  st.sweep = 1; st.sweep_way = WAY_N;
+  const forms = lines_middle(st, 'meadow');
+  assert.equal(forms[forms.length - 1], 'stone north');
+  st.sweep = 2; st.sweep_way = WAY_CLOSE;
+  assert.equal(lines_middle(st, 'meadow').at(-1), 'beat close by');
+});
+
+test('the arrival line says a stone, and both on two lines with the nearer first', () => {
+  const st = status_new();
+  st.phase = PHASE_PLACE;
+  st.msg_kind = MSG_SWEEP_SAYS;
+  st.msg_a = 1 * 16 + WAY_N; st.msg_b = 0;
+  assert.equal(lines_message(st, 'meadow'), 'The Probe reads a charged stone · north');
+  st.msg_a = 2 * 16 + WAY_NE; st.msg_b = 1 * 16 + WAY_SW;
+  assert.equal(lines_message(st, 'meadow'), 'The Probe reads a slow beat · north-east\nThe Probe reads a charged stone · south-west');
+});
+
+test('the arrival line stands in an empty box once, and again after an arrival', () => {
+  const game = game_new();
+  game.slot = 0;
+  game.phase = PHASE_PLACE;
+  game.cell = 5;
+  game.x = 3; game.y = 26;
+  game_here(game).signs = SWEEP_BOLT;
+  const st = status_new();
+  st.msg_kind = game.msg_kind; sweep_arrival_fill(st, game, level());
+  assert.equal(st.msg_kind, MSG_SWEEP_SAYS);
+  assert.equal(st.msg_a, 1 * 16 + WAY_N);
+  game_set_sweep_told(game, game.cell);   // the next press spends it
+  st.msg_kind = game.msg_kind; sweep_arrival_fill(st, game, level());
+  assert.notEqual(st.msg_kind, MSG_SWEEP_SAYS);
+  game_set_sweep_told(game, -1);          // a new arrival
+  st.msg_kind = game.msg_kind; sweep_arrival_fill(st, game, level());
+  assert.equal(st.msg_kind, MSG_SWEEP_SAYS);
+  game.msg_kind = 1;                      // a line the arrival already says wins
+  st.msg_kind = game.msg_kind; sweep_arrival_fill(st, game, level());
+  assert.notEqual(st.msg_kind, MSG_SWEEP_SAYS);
+  assert.notEqual(MSG_NONE, MSG_SWEEP_SAYS);
 });
