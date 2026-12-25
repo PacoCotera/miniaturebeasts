@@ -19,6 +19,7 @@ import {
   WORD_CASE_SLOT, WORD_CASE_CELL, WORD_CASE_STACK, WORD_CASE_BACK, WORD_LAND_OF_GROUND,
   WORD_PUT_DOWN, WORD_PUT_NO_ROOM, WORD_PUT_ASK, WORD_PUT_ASK_PLAIN, WORD_PUT_KEEP, WORD_PUT_KEEP_BACK,
 } from '../data/hold-words.mjs';
+import { WORD_MENU } from '../data/end-words.mjs';
 import { pod_shell } from '../state/pod-shell.mjs';
 import { hold_stack_count, hold_stack_item, hold_stack_size } from '../state/hold.mjs';
 import { cassette_nth, cassette_carried } from '../state/cassette.mjs';
@@ -32,8 +33,8 @@ import { line_make, line_show } from './line.mjs';
 import { type_clean, type_clip, type_w } from './type.mjs';
 import { HUD_SUPPLY2, HUD_SUPPLY2_AT, HUD_CASSETTE_CARD, HUD_CASSETTE_CARD_RARE } from '../data/hud.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
-import { WORD_CASE_PAGES } from '../data/log-words.mjs';
-import { tabs_show, tabs_hide, face_day_make, face_day_show, FACE_CASE } from './case-tabs.mjs';
+import { WORD_CASE_PAGES, WORD_CASE_PAGES_LOG } from '../data/log-words.mjs';
+import { tabs_show, tabs_hide, riding_shut, face_day_make, face_day_show, FACE_CASE } from './case-tabs.mjs';
 
 import { PHASE_SEALED } from '../data/end.mjs';
 import { end_lines_crate_name, end_lines_crate_when, end_lines_crate_has } from './end-lines.mjs';   // a sealed crate's label
@@ -51,7 +52,7 @@ const cv = {
   r: new Uint8Array(CELL_MAX), what: new Int8Array(CELL_MAX),
 };
 // end: the Case opened from End expedition: the tally takes its panel; down: PUT_*; ask: 1 while the put-down ask waits for ✓
-const state = { open: 0, end: 0, sel_kind: -1, sel_idx: -1, ask: 0, down: PUT_NONE };
+const state = { open: 0, end: 0, sel_kind: -1, sel_idx: -1, ask: 0, down: PUT_NONE, shut: false, from: 0 };
 const obj = {
   top: null, tab: 0, sealed: 0, home_a: 0, home_b: 0, name: 0, how: 0, took: 0, line: 0, row: null,
   supply_icon: [0, 0, 0], supply_count: [0, 0, 0], sample_word: [], sample_count: [], sample_icon: [], cassette_dsc: [], fruit_word: 0,
@@ -106,8 +107,8 @@ function move_score(action, dx, dy) {
   return along <= MOVE_MIN ? -1 : along + across * 2;
 }
 
-// Moves the brackets to the nearest place the way the pad points; false when no place lies that way (the reference then turns to its Log or
-// Riding: cargo_key returns CASE_LOG or CASE_RIDING).
+// Moves the brackets to the nearest place the way the pad points; false when no place lies that way (cargo_key then returns CASE_LOG or
+// CASE_RIDING). ◀ ▶ stay in the brackets' row (the places that share their middle line); ▲ ▼ look at every place.
 function sel_move(action) {
   const cx = cv.x[cv.sel] + (cv.w[cv.sel] >> 1);
   const cy = cv.y[cv.sel] + (cv.h[cv.sel] >> 1);
@@ -115,6 +116,7 @@ function sel_move(action) {
   let best_score = 1 << 30;
   for (let i = 0; i < cv.cells; i++) {
     if (i === cv.sel) continue;
+    if ((action === ACT_LEFT || action === ACT_RIGHT) && cv.y[i] + (cv.h[i] >> 1) !== cy) continue;
     const score = move_score(action, cv.x[i] + (cv.w[i] >> 1) - cx, cv.y[i] + (cv.h[i] >> 1) - cy);
     if (score >= 0 && score < best_score) { best_score = score; best = i; }
   }
@@ -124,10 +126,26 @@ function sel_move(action) {
   return 1;
 }
 
+// 1 while a screen one of the menu's rows opened is up: ← from it is the menu again, on its row (main-keys.mjs). It is kept here, where
+// the Case and the Log (which already read this file) can say "menu" on their way back.
+export function menu_from() {
+  return state.from;
+}
+
+export function menu_from_set(from) {
+  state.from = from;
+}
+
+// The way back: the menu while the Case was opened from it or from End expedition, else the field.
+function cargo_back_word() {
+  return state.from === 1 || state.end ? WORD_MENU : WORD_CASE_BACK;
+}
+
 // The words of the Case's bottom line: what ✓ does ('' for nothing), the way back, "field", and the pages either side ("◀ Log, her pages ·
 // ▶ Riding", the shorter form when the long one does not fit).
-export function cargo_line_set(ok, back = WORD_CASE_BACK) {
-  line_show(obj.row, { ok: type_clean(ok), back: type_clean(back), forms: WORD_CASE_PAGES.map(type_clean) });
+export function cargo_line_set(ok, back = cargo_back_word(), pages = 1) {
+  const words = state.shut ? WORD_CASE_PAGES_LOG : WORD_CASE_PAGES;
+  line_show(obj.row, { ok: type_clean(ok), back: type_clean(back), forms: pages ? words.map(type_clean) : [] });
 }
 
 export function cargo_is_open() {
@@ -145,11 +163,23 @@ export function cargo_open_end() {
 }
 
 export function cargo_open() {
-  state.open = 1;
+  cargo_return();
   state.end = 0;
-  state.ask = 0;
   state.sel_kind = -1;
   state.sel_idx = -1;
+}
+
+// The Case again from the page beside it (the Log or Riding): the brackets stay where they were left.
+// The Case of End expedition keeps its tally (end) across the turn.
+export function cargo_return() {
+  state.open = 1;
+  state.ask = 0;
+}
+
+// The Case turned away to the Log or Riding: it is not up, but remembers whether it was End expedition's.
+export function cargo_leave() {
+  state.open = 0;
+  state.ask = 0;
 }
 
 export function cargo_close() {
@@ -314,7 +344,8 @@ export function cargo_show(view, hart, art, game, part) {
   topbar_case(obj.top, WORD_CASE_TITLE, WORD_PARTS[part]);
   face_day_show(obj.day, part, type_clean(WORD_PARTS[part]));
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
-  tabs_show(view, FACE_CASE);   // the tabs of the Log, the Case and Riding; the Case's raised
+  state.shut = riding_shut(game);
+  tabs_show(view, FACE_CASE, state.shut);   // the tabs of the Log, the Case and Riding; the Case's raised
   put(obj.sealed, WORD_CASE_SEALED, 36, 90);
   put_right(obj.home_a, WORD_CASE_GOES_HOME[0], 414, 112);
   put_right(obj.home_b, WORD_CASE_GOES_HOME[1], 414, 134);
@@ -338,7 +369,7 @@ function put_words(game, down) {
   if (!asking) { cargo_line_set(WORD_PUT_DOWN); return; }
   thing.how = put_ask(game, pod, down === PUT_BESIDE ? 2 : 1);
   thing.took = WORD_PUT_KEEP;
-  cargo_line_set(WORD_PUT_DOWN, WORD_PUT_KEEP_BACK);
+  cargo_line_set(WORD_PUT_DOWN, WORD_PUT_KEEP_BACK, 0);   // the first ◀ ▶ only drops the ask: no pages in the foot
 }
 
 // The ask for the pod at cradle `pod`: `where` 1 is the tile in front ('... down here?'), 2 a tile beside him ('... down beside you?').

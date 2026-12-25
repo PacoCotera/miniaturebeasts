@@ -13,10 +13,19 @@ export function enterBar(host, msgScreen, id) {
   host.ui.bar = { screen: host.ui.screen, msgScreen, focus: id };
   return true;
 }
-// The cog opens Settings and keeps the room's ring for Settings' ←: the place the pad left, or where a finger found the ring.
+// The cog opens Settings and keeps where it was opened from, for Settings' ←: the screen, the ring (the room's: the place the pad left,
+// or where a finger found it; the list's: the whole of the Vivarium's state) and the word the foot's ← carries (the screen's name,
+// settings.json strings.backFrom: the Library, the Nursery, the Vivarium, the Companion bench, the Map room).
+const nameOf = (host, screen) => {
+  const { ui } = host, names = host.specs.settings.strings.backFrom;
+  if (screen === "habitat") return host.st.mibis.find((one) => one.id === ui.hab.id)?.name || names.habitat;
+  return names[screen.startsWith("library") ? "library" : screen] || null;
+};
 function openSettings(host) {
-  const { ui } = host, ring = ui.screen === "vivarium" && ui.viv.view === "room" ? (ui.bar?.focus ?? ui.viv.f) : null;
-  host.goto("settings"); ui.settings.ret = ring;
+  const { ui } = host, screen = ui.screen, room = screen === "vivarium" && ui.viv.view === "room";
+  const ring = room ? (ui.bar?.focus ?? ui.viv.f) : null, viv = screen === "vivarium" && !room ? { ...ui.viv } : null;
+  const word = nameOf(host, screen);
+  host.goto("settings"); ui.settings.ret = { screen: room ? "home" : screen, ring, viv, word };
 }
 const isBarVerb = (msg) => msg.t === "intent"
   && (msg.verb === "bar:enter" || msg.verb === "bar:leave" || (msg.target === "frame" && msg.verb === "settings"));

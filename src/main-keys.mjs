@@ -1,7 +1,7 @@
 // One press by screen, kept out of main.mjs: the key is already an action, and whichever screen is open takes it (the Probe or her page,
 // the menu, Riding, the Log, the Case from End expedition, the Case, the field). main.mjs does what comes before (the wait, a card, a held
 // place) and after (effects, the card of the clock, the save and the redraw).
-import { ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_WAIT, ACT_REST } from './data/codes.mjs';
+import { ACT_CONFIRM, ACT_CASE, ACT_BACK, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_WAIT, ACT_REST } from './data/codes.mjs';
 import {
   PHASE_SEALED, ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WAIT, ROW_STAY,
 } from './data/end.mjs';
@@ -10,21 +10,24 @@ import { expedition_press, expedition_put_down, expedition_next } from './rules/
 import { her_page_screen } from './rules/her-screen.mjs';
 import { keep_wait_row } from './rules/keep.mjs';
 import { partner_stay, partner_come } from './rules/partner.mjs';
-import { partner_heel, partner_away } from './state/partner-lights.mjs';
+import { partner_heel, partner_away, partner_waits } from './state/partner-lights.mjs';
 import { night_her_cancel } from './rules/night.mjs';
 import { cassettes_card_close } from './rules/cassette.mjs';
 import { end_far, end_run } from './rules/end.mjs';
 import {
-  cargo_open, cargo_open_end, cargo_close, cargo_key, cargo_pod_sel, cargo_asking, cargo_ask_set, CASE_LOG, CASE_RIDING,
+  cargo_open, cargo_return, cargo_leave, cargo_open_end, cargo_close, cargo_key, cargo_pod_sel, cargo_asking, cargo_ask_set,
+  CASE_LOG, CASE_RIDING,
+  menu_from, menu_from_set,
 } from './ui/cargo.mjs';
 import { log_open, log_close, log_key, log_her, LOG_BACK, LOG_CASE, LOG_HER } from './ui/log.mjs';
-import { tab_at, FACE_LOG, FACE_CASE, FACE_RIDING } from './ui/case-tabs.mjs';
+import { tab_at, riding_shut, FACE_LOG, FACE_CASE, FACE_RIDING } from './ui/case-tabs.mjs';
 import { riding_open,riding_close, riding_key, RIDING_BACK, RIDING_CASE } from './ui/riding.mjs';
 import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_wait_set } from './ui/menu.mjs';
 import { haunt_card_open, haunt_card_key } from './ui/haunt-card.mjs';
 import { watch_or_press, watch_press } from './main-watch.mjs';
 import {
-  map_open, map_open_on, map_key, map_cursor, map_finding, map_picking, map_pick_shape, map_pick_open, map_pick_done,
+  map_open, map_open_on, map_back_her, map_key, map_cursor, map_finding, map_picking, map_pick_shape, map_pick_open,
+  map_pick_done,
 } from './ui/map.mjs';
 import { go_there } from './rules/go-there.mjs';
 import { map_go_there_crossings } from './state/map-way.mjs';
@@ -34,26 +37,29 @@ import { own_marks_drop, DROP_OLDEST } from './rules/own-marks.mjs';
 import { end_tally_open, end_tally_skip } from './ui/end.mjs';
 import { faces_probe_open, faces_her_open, faces_her_id, faces_press, FACE_TO_MENU, FACE_TO_MAP } from './main-faces.mjs';
 import {
-  screen_up, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_RIDING, SCREEN_LOG, SCREEN_END_CASE, SCREEN_CASE, SCREEN_HAUNT,
+  screen_up, SCREEN_FIELD, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_RIDING, SCREEN_LOG, SCREEN_END_CASE, SCREEN_CASE, SCREEN_HAUNT,
   SCREEN_WATCH,
 } from './main-screen.mjs';
 import { platform_now, platform_reduced_motion } from './platform/browser.mjs';
 import { end_seals } from './state/hold.mjs';
 import { finds_put_ok } from './rules/finds.mjs';
 
-// The menu's keys: the row on the check button is done, back shuts it. End expedition works where the expedition was set out from; away
-// from it the message says where the start lies and the menu stays open.
+// The menu's keys: the row on the check button is done, back shuts it, the Case key opens the Case and Call calls. End expedition works
+// where the expedition was set out from; away from it the message says where the start lies and the menu stays open.
 function menu_press(game, held, action) {
-  if (action === ACT_BACK || action === ACT_CASE) { menu_shut(game); return; }
+  if (action === ACT_BACK) { menu_shut(game); return; }
+  if (action === ACT_CASE) { menu_shut(game); cargo_open(); return; }   // the Case key opens the Case at once
+  if (action === ACT_CALL && game.phase !== PHASE_SEALED) { menu_shut(game); expedition_press(game, held, action); return; }   // Call calls
   if (action === ACT_REST) { menu_waited(game, held, action); return; }   // the rest at camp goes on under the open menu
   const row = menu_key(action, action === ACT_CONFIRM);
   if (ROW_ACTS[row] !== undefined) ROW_ACTS[row](game, held);
-  else if (ROW_OPENS[row] !== undefined) { menu_shut(game); ROW_OPENS[row](game, held); }
+  else if (ROW_OPENS[row] !== undefined) { menu_shut(game); menu_from_set(ROW_FROM[row] === 1 ? 1 : 0); ROW_OPENS[row](game, held); }
 }
 
 // The menu opens with her page's row when a Loika met is in sight and with the Wait row the place's rules give (keep_wait_row).
 function menu_up(game, sealed) {
-  menu_open(game, sealed, her_page_screen(game), keep_wait_row(game), partner_heel(game) + 2 * partner_away(game));
+  const partner = partner_heel(game) + 2 * partner_away(game) + 3 * partner_waits(game);
+  menu_open(game, sealed, her_page_screen(game), keep_wait_row(game), partner);
 }
 
 // A wait pressed from the menu, or the next slice of the rest it began: the rule runs, and the row says what a Wait is now (the part the
@@ -72,17 +78,22 @@ const ROW_ACTS = [];
 ROW_ACTS[ROW_END] = (game) => menu_end(game);
 ROW_ACTS[ROW_WAIT] = (game, held) => menu_waited(game, held, ACT_WAIT);
 // her partner waits where she is (or, on the pod she smelled, comes to his heel): the menu shuts
-ROW_ACTS[ROW_STAY] = (game) => { if (partner_away(game) === 1) partner_come(game); else partner_stay(game); menu_shut(game); };
+ROW_ACTS[ROW_STAY] = (game) => { if (partner_heel(game) === 1) partner_stay(game); else partner_come(game); menu_shut(game); };
 
 // What each row that opens another screen does once the menu is shut, by the row's code.
 const ROW_OPENS = [];
 ROW_OPENS[ROW_CASE] = () => cargo_open();
-ROW_OPENS[ROW_LOG] = (game) => log_open(game);
+ROW_OPENS[ROW_LOG] = (game) => { cargo_close(); log_open(game); };
 ROW_OPENS[ROW_PROBE] = () => faces_probe_open();
 ROW_OPENS[ROW_HER] = () => faces_her_open(menu_her());
 ROW_OPENS[ROW_MAP] = (game) => map_open(game);
 ROW_OPENS[ROW_NEXT] = (game, held) => expedition_next(game, held);
-ROW_OPENS[ROW_RIDING] = () => riding_open();
+ROW_OPENS[ROW_RIDING] = () => { cargo_close(); riding_open(); };
+
+// The screens the menu's rows open (the Map, the Case, the Log, her page, the Probe): ← from them is the menu again, on its own row, and ←
+// again shuts it. 1 while one of them is up (and the Find her map has her page to go back to: map_back_her).
+const ROW_FROM = [];
+for (const row of [ROW_MAP, ROW_CASE, ROW_LOG, ROW_HER, ROW_PROBE]) ROW_FROM[row] = 1;
 
 function menu_shut(game) {
   menu_close();
@@ -102,15 +113,15 @@ const TAB_OF_SCREEN = [];
 TAB_OF_SCREEN[SCREEN_LOG] = FACE_LOG;
 TAB_OF_SCREEN[SCREEN_CASE] = FACE_CASE;
 TAB_OF_SCREEN[SCREEN_RIDING] = FACE_RIDING;
-const TAB_SHUT = [log_close, cargo_close, riding_close];
-const TAB_OPEN = [(game) => log_open(game), () => cargo_open(), () => riding_open()];
+const TAB_SHUT = [log_close, cargo_leave, riding_close];
+const TAB_OPEN = [(game) => log_open(game), () => cargo_return(), () => riding_open()];
 
-// The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log, off the right edge on to Riding (the
-// reference's caseMove). Only the Riding page of no mibi is built, so while the Station holds one the Case stays where it is.
+// The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log, off the right edge on to Riding
+// (the reference's caseMove). Only the Riding page of no mibi is built, so while the Station holds one the Case stays where it is.
 function case_pad(game, action) {
   const out = cargo_key(game, action);
-  if (out === CASE_LOG) { cargo_close(); log_open(game); }
-  else if (out === CASE_RIDING && game.dock.mibi_n === 0) { cargo_close(); riding_open(); }
+  if (out === CASE_LOG) { cargo_leave(); log_open(game); }
+  else if (out === CASE_RIDING && !riding_shut(game)) { cargo_leave(); riding_open(); }
 }
 
 // A tap at the screen point (x, y) on a tab of the Log, the Case or Riding opens that page in place of the one that is up, as the pad does
@@ -120,7 +131,7 @@ export function tab_press(game, x, y) {
   const from = TAB_OF_SCREEN[screen_up()];
   const face = tab_at(x, y);
   if (from === undefined || face < 0 || from === face) return 0;
-  if (face === FACE_RIDING && game.dock.mibi_n !== 0) return 0;
+  if (face === FACE_RIDING && riding_shut(game)) return 0;
   TAB_SHUT[from]();
   TAB_OPEN[face](game);
   return 1;
@@ -130,7 +141,7 @@ export function tab_press(game, x, y) {
 function riding_press(action) {
   const out = riding_key(action);
   if (out === RIDING_BACK) riding_close();
-  else if (out === RIDING_CASE) { riding_close(); cargo_open(); }
+  else if (out === RIDING_CASE) { riding_close(); cargo_return(); }
 }
 
 // The Case opened from End expedition: the check button skips the count-up while it counts, then ends the expedition;
@@ -142,14 +153,15 @@ function end_case_press(game, held, action) {
     cargo_close();
   } else if (action === ACT_BACK || action === ACT_CASE) {
     cargo_close();
-    menu_up(game, 0);
+    menu_back();
   } else case_pad(game, action);
 }
 
 // The Case, open over the world: its key shuts it, the pad moves its brackets. On a pod with free ground in front the check button asks
 // once, then puts it down and shuts the Case (the press pays what a take pays); back drops the ask first, then shuts the Case.
 function case_press(game, held, action) {
-  if (action === ACT_BACK && cargo_asking() === 1) cargo_ask_set(0);
+  // the first ◀ ▶ only drop the ask: the brackets stay on the cradle
+  if (cargo_asking() === 1 && (action === ACT_BACK || action === ACT_LEFT || action === ACT_RIGHT)) cargo_ask_set(0);
   else if (action === ACT_CASE || action === ACT_BACK) cargo_close();
   else if (action === ACT_CONFIRM) case_put(game, held);
   else case_pad(game, action);
@@ -171,7 +183,7 @@ function map_press(game, held, action) {
   if (map_picking() === 1) pick_press(game, action);
   else if (action === ACT_CASE) target_way_back(game);
   else if (action !== ACT_CONFIRM) map_key(game, action);
-  else if (map_finding() >= 0) target_toggle_who(game, map_finding());
+  else if (map_finding() >= 0 && game.her.seen_cell[map_finding()] !== game.cell) target_toggle_who(game, map_finding());
   else if (map_pick_open(game) === 0) place_press(game, held);
 }
 
@@ -193,7 +205,7 @@ function pick_press(game, action) {
 function log_press(game, action) {
   const out = log_key(game, action);
   if (out === LOG_BACK) log_close();
-  else if (out === LOG_CASE) { log_close(); cargo_open(); }
+  else if (out === LOG_CASE) { log_close(); cargo_return(); }
   else if (out === LOG_HER) faces_her_open(log_her());
 }
 
@@ -229,7 +241,23 @@ function faces_pressed(game, realm, action) {
 // The action goes to the screen that is open, the one on top first (the map, opened from the menu, takes Call and back). `realm` is the
 // realm of the game in play (the Probe reads it). Returns PRESS_*.
 export function screen_press(game, held, realm, action) {
-  switch (screen_up()) {
+  const was = screen_up();
+  screen_dispatch(game, held, realm, action);
+  screen_left(was, screen_up(), action === ACT_BACK);
+}
+
+// A screen was left: ← from the Find her map is her page again; ← from a screen the menu's row opened is the menu again, on its row.
+function screen_left(was, now, back) {
+  if (back && was === SCREEN_MAP && now !== SCREEN_MAP && map_back_her() >= 0) faces_her_open(map_back_her());
+  else if (back && now === SCREEN_FIELD && menu_from() === 1 && was !== SCREEN_FIELD) menu_back();
+  menu_from_end(screen_up());
+}
+
+function menu_from_end(now) {
+  if (now === SCREEN_FIELD || now === SCREEN_MENU) menu_from_set(0);
+}
+
+function screen_dispatch(game, held, realm, action) {  switch (screen_up()) {
     case SCREEN_FACES: faces_pressed(game, realm, action); break;
     case SCREEN_MAP: map_press(game, held, action); break;
     case SCREEN_MENU: menu_press(game, held, action); break;

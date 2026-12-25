@@ -1,6 +1,6 @@
 // Pods' intents: the rule call behind each ✓ and ← of the Pods screen. The nursery, what the pods hold and the pairing screen have their own files; this one routes to them and holds her page (a hatched mibi's chapters). The pad's moves are the
 // face's (the focus graph, run in C, over the host's selectors); the keys that reach the host are the intents: ✓ (confirm) on a focused target, ← (back), and the steps (step:left, step:right, step:up, step:down).
-//   h.ui.pods: { view: nursery | pod | holds | land | pair | room (her page), page, pageBack, from, at: rail | board | copies | scale, partner, lane, trait, nudge, focus }
+//   h.ui.pods: { view: nursery | pod | holds | land | pair | room (her page), page, pageBack, from, at: rail | board | copies | scale, partner, lane, trait, ring, ringBack (where ▶ from her picture returns), focus }
 import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
 import { pagePod, sealedShut } from "../page.mjs";
@@ -15,7 +15,6 @@ import { companionSound } from "../companion-sound.mjs";
 import { openHolds, closeHolds, backToHolds, holdsIntent } from "./holds.mjs";
 import { greet, portrait, rename } from "./page-acts.mjs";
 
-const NUDGE_MS = 120;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const pods = (h) => h.ui.pods;
 
@@ -49,7 +48,7 @@ export function focus(h, target) { pods(h).focus.set(target); }
 export function openPage(h, m, lane = null, back = "habitat") {
   const p = pods(h), q = S.mibiById(h.st, m.id); if (!q) return;
   p.view = "room"; p.from = "page"; p.page = q.id; p.pageBack = back === "vivarium" ? { ...h.ui.viv } : null;
-  p.at = "rail"; p.trait = 0; p.nudge = null; p.ring = lane == null ? "pic" : "rail"; p.focus.set("rail"); p.lane = clamp(lane ?? 0, 0, Math.max(0, frameOf(S.speciesOf(q)).chapters.length - 1));
+  p.at = "rail"; p.trait = 0; p.ring = lane == null ? "pic" : "rail"; p.ringBack = "rail"; p.focus.set("rail"); p.lane = clamp(lane ?? 0, 0, Math.max(0, frameOf(S.speciesOf(q)).chapters.length - 1));
   h.ui.hab.greet = null; h.goto("pods");
 }
 // Back to her page from the sitting (or anywhere that left it standing), the ring on `ring` (Portrait after the sitting).
@@ -115,14 +114,17 @@ function boardIntent(h, target, verb, n) {
   readIntent(h, "rail." + p.lane, "confirm");
   if (p.at === "rail") p.at = "board";
 }
-// The ring on her picture or a button: ← leaves, ✓ is Greet, Portray or Rename, ▼ ▶ from her picture go to the chapters, ▲ from a button to the last chapter, ◀ ▶ between the two buttons
+// The ring on her picture or a button: ← leaves, ✓ is Greet, Portray or Rename, ▼ ▶ from her picture go back to the row or button left (`ringBack`), ▲ from a button to the last chapter, ◀ from Portrait to her picture, ◀ ▶ between the two buttons
+const toPic = (p) => { if (p.ring !== "pic") p.ringBack = p.ring ?? "rail"; p.ring = "pic"; };
 const BTN_ACT = { pic: greet, "btn.portrait": portrait, "btn.rename": rename };
-const BTN_STEP = { pic: { "step:down": "rail", "step:right": "rail" }, "btn.portrait": { "step:up": "last", "step:left": "btn.rename", "step:right": "btn.rename" }, "btn.rename": { "step:up": "last", "step:left": "btn.portrait", "step:right": "btn.portrait" } };
+const BTN_STEP = { pic: { "step:down": "back", "step:right": "back" }, "btn.portrait": { "step:up": "last", "step:left": "pic", "step:right": "btn.rename" }, "btn.rename": { "step:up": "last", "step:left": "btn.portrait" } };
 function buttonsIntent(host, pod, ring, verb, ctx) {
   if (verb === "back") return leavePage(host);
   if (verb === "confirm") return BTN_ACT[ring](host, ctx.mibi);
   const to = BTN_STEP[ring]?.[verb];
-  if (to) { pod.ring = to === "last" ? "rail" : to; if (to === "last") pod.lane = ctx.last; }
+  if (to === "pic") toPic(pod);
+  else if (to === "back") pod.ring = pod.ringBack ?? "rail";
+  else if (to) { pod.ring = to === "last" ? "rail" : to; if (to === "last") pod.lane = ctx.last; }
 }
 // Her chapter (views/page-props.mjs scaleScreen): ◂▸ move along the chapter's traits, ✓ points the lens at the one in hand (free, once: what she carries there shows), ← goes back to her page
 function scaleIntent(host, pod, ch, target, verb) {
@@ -150,17 +152,18 @@ function readIntent(h, target, verb) {
   if (at === "scale") return scaleIntent(h, p, ch, target, verb);
   // her picture and the two buttons (ui-older-page-out-2): the ring walks picture, chapters, buttons; ✓ on them is Greet, Portray, Rename
   if (verb === "confirm" && target?.startsWith("rail.")) p.ring = "rail";
-  if (verb === "confirm" && (target === "pic" || target?.startsWith("btn."))) p.ring = target;
+  if (verb === "confirm" && target === "pic") toPic(p);
+  else if (verb === "confirm" && target?.startsWith("btn.")) p.ring = target;
   const ring = p.ring ?? "rail", mibi = S.mibiById(st, p.page);
   if (ring === "pic" && h.ui.hab.care) { if (verb === "back") return leavePage(h); return; }   // her care moment: ✓ on her does nothing, staying with her (a hold) is its act (intents/care.mjs); ← returns to the room
   if (ring !== "rail") return buttonsIntent(h, p, ring, verb, { mibi, last: chs.length - 1 });
   // the rail
   if (verb === "back") return leavePage(h);
-  if (verb === "step:left" || verb === "step:right" || verb === "step:up" || verb === "step:down") {   // the frame moves one chapter (the rows stand in a column: up and down step as left and right), no wrap; at an end it nudges 2 px (the stop)
-    const d = verb === "step:right" || verb === "step:down" ? 1 : -1, n = k + d;
-    if (n < 0 && verb === "step:up") { p.ring = "pic"; return; }   // ▲ from the first chapter: her picture
-    if (n >= chs.length && verb === "step:down") { p.ring = "btn.portrait"; return; }   // ▼ from the last chapter: the buttons
-    if (n < 0 || n >= chs.length) { p.nudge = { dir: d, until: h.now() + NUDGE_MS }; h.play({ kind: "wipe", target: "nudge", ms: NUDGE_MS, hold: 0 }); return; }
+  if (verb === "step:left") return toPic(p);   // ◀ from a chapter row: her picture (she is drawn on the left); ▶ has nothing to its right
+  if (verb === "step:up" || verb === "step:down") {   // the frame moves one chapter, no wrap; at an end the ring goes to her picture or the buttons
+    const d = verb === "step:down" ? 1 : -1, n = k + d;
+    if (n < 0) { toPic(p); return; }   // ▲ from the first chapter: her picture
+    if (n >= chs.length) { p.ring = "btn.portrait"; return; }   // ▼ from the last chapter: the buttons
     p.lane = n; p.trait = 0; return;   // the part, the right frame and the foot cut to the new chapter on the same frame
   }
   if (verb !== "confirm" || sealed) return;   // a sealed lane gives no ✓: nothing happens

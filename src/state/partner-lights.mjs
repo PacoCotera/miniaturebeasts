@@ -2,8 +2,8 @@
 // and the rules ask. Reads only the game record (in a place the slot is a cell: the place he is in); state/partner.mjs holds the writers.
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import {
-  PARTNER_HEEL, PARTNER_AWAY, PARTNER_CALM_REACH, PARTNER_CALM_MIN, PARTNER_ELDER_TIMES, PARTNER_GLOW_BASE, PARTNER_GLOW_VIGOUR,
-  PARTNER_REACH_BASE, PARTNER_REACH_VIGOUR
+  PARTNER_HEEL, PARTNER_AWAY, PARTNER_STAY, PARTNER_CALM_REACH, PARTNER_CALM_MIN, PARTNER_ELDER_TIMES, PARTNER_GLOW_BASE,
+  PARTNER_GLOW_VIGOUR, PARTNER_REACH_BASE, PARTNER_REACH_VIGOUR
 } from '../data/partner.mjs';
 import { MIBI_VIGOUR_MASK, MIBI_ELDER_BIT } from '../data/dock.mjs';
 import { hiding_at } from './sites.mjs';
@@ -17,6 +17,11 @@ export function partner_heel(game) {
 // Is she waiting where a help of hers took her (the Untuva by a pod, the Rupar at a way she dug)? The ← menu's row says "come" then.
 export function partner_away(game) {
   return game.partner >= 0 && game.phase === PHASE_PLACE && game.place[game.slot].pt_stay === PARTNER_AWAY ? 1 : 0;
+}
+
+// Is she told to stay where she stands (not nosing a pod)? The ← menu's row says "come" then.
+export function partner_waits(game) {
+  return game.partner >= 0 && game.phase === PHASE_PLACE && game.place[game.slot].pt_stay === PARTNER_STAY ? 1 : 0;
 }
 
 // Her vigour, 0.5 to 1: what the Station handed over at the dock in percent; a mibi with none (an old save, one carried already) is full.
