@@ -158,6 +158,10 @@ function pageRing(out, cx, cy, S, petalStates, chapter) {   // the chapter mark 
       return [COL[s] ?? COL[0], (ALPHA[s] ?? 0.5) * clamp01(w / 2 + 0.5 - d)]; }); });
   pageEmblem(out, chapter, cx, cy, 24 * Math.max(1, Math.round(((S * 0.42) / 24) * 2) / 2));
 }
+function paintIcon(out, src, sw, px, left, top, alpha) {   // a placed picture at (left, top), px wide, nearest-neighbour
+  for (let y = 0; y < px; y++) for (let x = 0; x < px; x++) { const sx = Math.min(sw - 1, Math.floor((x * sw) / px)), sy = Math.min(sw - 1, Math.floor((y * sw) / px)), i = (sy * sw + sx) * 4, a = (src[i + 3] / 255) * alpha;
+    if (a > 0) out.put((top + y) * out.w + left + x, [src[i] / 255, src[i + 1] / 255, src[i + 2] / 255], a); }
+}
 export function pageStagePicture(r) {
   const [W, H] = r.size, [LX, LY, LW, LH] = r.left, out = new Pane(W, H), bg = pixels("vivarium-near-day-544x408");
   for (let i = 0; i < W * H; i++) { out.c.set(r.panel.ground.map((v) => v / 255), i * 3); out.a[i] = 1; }
@@ -177,6 +181,9 @@ export function pageStagePicture(r) {
     else { paintPage(out, cx - 16, cy - 16, cx + 16, cy + 16, (x, y) => { const d = Math.hypot(x - cx, y - cy); return d <= 15.5 ? (d >= 13 ? [PAGE_CREAM, 0.8 * clamp01(15.5 - d)] : [PAGE_INK, 0.78]) : null; }); pageEmblem(out, s.chapter, cx, cy, 18); } }
   { const [x, y, w, h] = r.tag; paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [PAGE_INK, 0.84 * clamp01(0.5 - rrectSd(px, py, x, y, w, h, r.radius))])
     paintKeys(out, { blue: r.tagKey }); }   // the blue key's sign before "All of her": it is the key that opens it
+  if (r.onHand) { const [x, y, w, h] = r.onHand.rect;   // what she can spend: the chip in the pill's own ink, each count's picture at its place (a count of nothing dimmed); the figures are the face's text
+    paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [PAGE_INK, 0.84 * clamp01(0.5 - rrectSd(px, py, x, y, w, h, r.onHand.radius))]);
+    for (const it of r.onHand.items) { const e = hasAsset(it.id) ? assetOf(it.id) : null; if (e) paintIcon(out, e.rgba(), e.w, it.px, it.x, it.y, it.dim ? 0.4 : 1); } }
   const Q = r.rows;   // the chapters' rows: a fill, the chapter's ring at the left, the chapter in hand framed (an orange 2.5 px border, 12 % orange fill)
   for (const c of Q.cells) { const x0 = Q.x, y0 = c.y, F = Q.frame;
     paintPage(out, x0 - 2, y0 - 2, x0 + Q.w + 2, y0 + Q.h + 2, (x, y) => { const sd = rrectSd(x, y, x0, y0, Q.w, Q.h, Q.radius), edge = clamp01(0.5 - sd); if (edge <= 0) return null;
