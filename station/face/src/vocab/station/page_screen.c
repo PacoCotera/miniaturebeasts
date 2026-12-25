@@ -89,7 +89,7 @@ void word_mibiPage(void) {
         snprintf(t, sizeof t, "%s", v_pstr(v_fmt(R ".buttons.%d.text", i))); snprintf(id, sizeof id, "page.button.%d", i);
         if (*t) v_say_in(id, t, br[0], br[2], br[1] + v_si(S, W_ ".buttons.baseDy", 28), V_ANCHOR_BASE, v_pbool(v_fmt(R ".buttons.%d.dim", i), 0) ? v_sstr(S, W_ ".hand.dimRole") : v_sstr(S, W_ ".buttons.role"), "glass"); } }
     /* Greet on her page: the heart over the still, for the props' greetShowMs */
-    { const char *hp = v_pstr(R ".heart"); if (*hp) { v_region("page.heart", LAYER_CHROME); v_name("page.heart"); v_slot("page.heart", hp, NULL, v_si(S, W_ ".greet.heart.x", 0), v_si(S, W_ ".greet.heart.y", 0), 16, 16, 1); } }
+    { const char *hp = v_pstr(R ".heart"); if (*hp && wire_has_asset(hp)) { v_region("page.heart", LAYER_CHROME); v_name("page.heart"); v_slot("page.heart", hp, NULL, v_si(S, W_ ".greet.heart.x", 0), v_si(S, W_ ".greet.heart.y", 0), 16, 16, 1); } }
     /* her care moment on her page: the care pose where her picture stands, the ring over her head, the care words in the right column */
     if (v_pbool(R ".care.on", 0)) {
       int fr[4]; v_srect(S, W_ ".care.figure.rect", fr); const char *pic = v_pstr(R ".care.picture");

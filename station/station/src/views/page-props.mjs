@@ -24,7 +24,7 @@ import { handOf } from "./page-head.mjs";
 import { railSub, foundWords, foundWord } from "./rail-words.mjs";
 import { mibiReq, figureOf } from "./home-props.mjs";
 import { modulesOf } from "./habitat-props.mjs";
-import { slotAt } from "./requests.mjs";
+import { slotAt, slot as slotOf } from "./requests.mjs";
 import HABITAT from "../../../ui/specs/station/habitat.json" with { type: "json" };   // her page says the older page's words: Greet's lines, the held plates, the portrait lines
 import SITTING from "../../../ui/specs/station/sitting.json" with { type: "json" };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -504,7 +504,7 @@ export function pageView(view, m, spec, req) {
     view.page.buttons = []; view.page.sample = ""; view.page.sampleGlyph = "";
     view.page.care = { on: true, title: words.title, stay: words.stay, letGo: words.letGo, up: kept ? kept.line : words.up, glyph: kept ? kept.glyph : "", ring: kept ? "" : C.SPEC.ring.fill[step], ringDx: C.ringDx(mibi, "close"),
       picture: mibiReq(req, st, mibi, Cr.figure.rect.slice(2), m.settings, m.light, "habitat", careK.pose), ...(figure ? { figure } : {}) };
-  } else if (m.greet && !carried) view.page.heart = slotAt(req, HABITAT.events.moment.heart.asset, [0, 0, 16, 16], "the Greet heart (events.moment.heart.asset): the art desk's fx-greet-heart-16x16");
+  } else if (m.greet && !carried) view.page.heart = slotOf(req, "the Greet heart (events.moment.heart.asset): the art desk's fx-greet-heart-16x16")(HABITAT.events.moment.heart.asset, [16, 16]);
   // ← from her page goes to the room she was opened from, or to the nursery
   const leavesTo = m.ui.pageBack ? m.frameSpec.strings.answer.rooms.habitat : spec.strings.nursery.crumb;
   // the foot line as a room's: ✓'s word at the left, what the pad does in the middle (with the pad's sign), ← and its place at the right
@@ -514,10 +514,10 @@ export function pageView(view, m, spec, req) {
   if (careK) { const words = C.wordsOf(mibi); view.line = { ok: m.care.done ? "" : words.holdLine, subject: words.context, back: leavesTo, need: "" }; }
   else if (ring === "pic") {   // ✓ on her picture is Greet (held while she is carried, as the older page held it); the answer's line stands in the foot's middle for greetShowMs
     view.line = { ok: fill(Sg.footGreet, named), ...(carried ? { dim: true } : {}), subject: carried ? travel : m.greet ? fill(m.greet.asleep ? Sg0.greetedAsleep : Sg0.greeted, named) : "\u25c0\u25b6 " + Sg.pageHintChapters, back: leavesTo, need: "" };
-  } else if (ring === "btn.rename") view.line = { ok: Sg.footRename, ...(carried ? { dim: true } : {}), subject: carried ? travel : "", back: leavesTo, need: "" };
+  } else if (ring === "btn.rename") view.line = { ok: Sg.footRename, ...(carried ? { dim: true } : {}), subject: carried ? travel : "\u25c0\u25b6 " + Sg.pageHintChapters, back: leavesTo, need: "" };
   else if (ring === "btn.portrait") {
     const mods = modulesOf(m, mibi, Sg0, SITTING), hr = mods.rows.portrait;
-    view.line = hr ? { ok: Sg.footPortray, dim: true, subject: hr.subject } : mods.open ? { ok: Sg0.seePortrait, subject: fill(Sg0.portraitCameLine, named) } : mods.look ? { ok: SITTING.strings.lookPortrait, subject: Sg0.portrayed } : { ok: Sg.footPortray, subject: Sg0.portrayContext };
+    view.line = hr ? { ok: Sg.footPortray, dim: true, subject: hr.subject } : mods.open ? { ok: Sg0.seePortrait, subject: fill(Sg0.portraitCameLine, named) } : mods.look ? { ok: SITTING.strings.lookPortrait, subject: Sg0.portrayed } : { ok: Sg.footPortray, subject: "\u25c0\u25b6 " + Sg.pageHintChapters };
     view.line = { ...view.line, back: leavesTo, need: "" };
   }
   view.targets = careK ? [{ id: "pic", group: "pic" }] : [{ id: "pic", group: "pic" }, ...cells.map((c, i) => ({ id: "rail." + i, group: "rail", index: i })), { id: "btn.portrait", group: "btn" }, { id: "btn.rename", group: "btn" }];   // the rows, then the two buttons; the ring is the frame on the one in hand
