@@ -147,7 +147,7 @@ function rowsBuild(model, spec) {
   const { win, seen, rows, extra } = rowWindow(shown, cur, model.ui?.win, lines, Sg.copies.more);
   const targets = seen.map((id) => ({ id, group: id }));
   // ✓ on the rest row changes it; no frame notice (it names a pod, nothing of Settings)
-  const line = { ok: okWord(cur, model, Sg), subject: Sg.rows[cur].title, back: Sg.back, need: "" };
+  const line = { ok: okWord(cur, model, Sg), subject: Sg.rows[cur].title, back: model.ui?.ret?.word || Sg.back, need: "" };
   const regions = { ...rows, ...extra, detail: rowDetail(cur, model, spec, ctx) };
   return { props: { state: "settings", regions, focus: { cur, targets } }, line, requests: [], nav: { cur, win } };
 }
