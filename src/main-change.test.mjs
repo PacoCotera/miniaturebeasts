@@ -126,7 +126,7 @@ function warm_in(game, cells) {
   return n;
 }
 
-test('a land new to the expedition has its warm stones chosen at the crossing, once: back and forth chooses nothing more', { skip: !have }, () => {
+test('a land new to the expedition has its warm stones chosen at the crossing, once: back and forth chooses none more', { skip: !have }, () => {
   const { meadows, cliffs } = worlds();
   const { rec, game: first } = in_cliffs(meadows, cliffs);
   const held = [ACROSS, ACROSS - 1];
