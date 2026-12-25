@@ -30,7 +30,7 @@ import { partner_heel, partner_calms, partner_in_reeds } from '../state/partner-
 import { cheb } from './cheb.mjs';
 import { cover_at, hiding_at } from '../state/sites.mjs';
 import { once_spend, once_has } from '../state/once.mjs';
-import { ONCE_MET } from '../data/once.mjs';
+import { once_met } from '../data/once-met.mjs';
 import { TILE_PARTNER } from '../data/probe-tiles.mjs';
 import { ONCE_CALM } from '../data/partner.mjs';
 import { game_cr_ease_set, game_cr_crowd_set, game_cr_bolt, game_cr_bolt_rest, game_cr_back } from '../state/creature-routine.mjs';
@@ -296,7 +296,7 @@ const SAY_OF_EVENT = [0, EASE_SAY_HEARD, EASE_SAY_GONE, EASE_SAY_SETTLED, EASE_S
 export function ease_say_code(game, event, moved) {
   if (event === EASE_EV_HEARD) return moved === 0 ? EASE_SAY_STAYED : EASE_SAY_HEARD;
   if (event === EASE_EV_CALMED && once_spend(game.once, ONCE_CALM) === 1) {
-    once_spend(game.once, ONCE_MET + TILE_PARTNER);
+    once_spend(game.once, once_met(TILE_PARTNER));
     return EASE_SAY_CALMED_FIRST;
   }
   return SAY_OF_EVENT[event];

@@ -19,7 +19,7 @@ import { screen_line_set, message_lines_show } from './screen.mjs';
 import { map_card_lines, map_card_finder, card_pieces, landmark_found_line } from './map-card.mjs';
 import { type_clean } from './type.mjs';
 import { once_spend } from '../state/once.mjs';
-import { ONCE_MET } from '../data/once.mjs';
+import { once_met } from '../data/once-met.mjs';
 import { TILE_REACH, TILE_CURSOR } from '../data/probe-tiles.mjs';
 import { map_layers, map_layers_forms } from './map-layers.mjs';
 
@@ -67,8 +67,8 @@ export function map_ask(game, bump) {
 // Opens the map with the cursor on his place: at the reach from a place, at the whole land from the reach view (the reach already).
 export function map_open(game) {
   // the reach's square and the cursor's frame join the Probe's signs on the map's first sight
-  once_spend(game.once, ONCE_MET + TILE_REACH);
-  once_spend(game.once, ONCE_MET + TILE_CURSOR);
+  once_spend(game.once, once_met(TILE_REACH));
+  once_spend(game.once, once_met(TILE_CURSOR));
   st.open = 1;
   st.size = game.phase === PHASE_MAP ? MAP_SIZE_WHOLE : MAP_SIZE_REACH;
   st.cursor = game.cell;

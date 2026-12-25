@@ -9,7 +9,7 @@ import {
 import { ID_MAX } from '../data/night.mjs';
 import { MAPFILE_CELLS } from '../data/mapfile.mjs';
 import { SIGN_PRI_NOTICE } from '../data/signs.mjs';
-import { ONCE_MET } from '../data/once.mjs';
+import { once_met } from '../data/once-met.mjs';
 import {
   TILE_LANDMARK, TILE_LANDMARKQ, TILE_BED, TILE_KEEPS, TILE_SEEN, TILE_DOTS,
 } from '../data/probe-tiles.mjs';
@@ -51,7 +51,7 @@ function seen_held(game) {
 
 // Says the sign of a mark that is held, when its tile is not met yet (a met one is said no more, so a press adds no note for it).
 function say(game, note_say, held, kind, tile) {
-  if (held === 1 && once_has(game.once, ONCE_MET + tile) === 0) note_say(game, kind, 0, 0, SIGN_PRI_NOTICE);
+  if (held === 1 && once_has(game.once, once_met(tile)) === 0) note_say(game, kind, 0, 0, SIGN_PRI_NOTICE);
 }
 
 // After an action in a place: the lines of the marks the game holds. world: the world record (its `map` is the seed's map file), or null.

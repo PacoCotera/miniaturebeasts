@@ -16,7 +16,7 @@ import { map_open, map_key, map_cursor, map_size, map_is_open, map_ask, map_card
 import { map_whole_top } from '../render/map.mjs';
 import { world_hold } from '../state/map-world-fixture.test.mjs';
 import { once_has } from '../state/once.mjs';
-import { ONCE_MET } from '../data/once.mjs';
+import { once_met } from '../data/once-met.mjs';
 import { TILE_REACH, TILE_CURSOR } from '../data/probe-tiles.mjs';
 
 const cell_of = (col, row) => row * MAPFILE_CELLS_W + col;
@@ -196,8 +196,8 @@ test('with a target set the draw is asked for the way to it, his place first; wi
 test('the first sight of the map joins the reach\'s square and the cursor\'s frame to the signs', () => {
   const game = game_new();
   game_set_cell(game, 100, -1);
-  assert.equal(once_has(game.once, ONCE_MET + TILE_REACH) + once_has(game.once, ONCE_MET + TILE_CURSOR), 0);
+  assert.equal(once_has(game.once, once_met(TILE_REACH)) + once_has(game.once, once_met(TILE_CURSOR)), 0);
   map_open(game);
-  assert.equal(once_has(game.once, ONCE_MET + TILE_REACH), 1);
-  assert.equal(once_has(game.once, ONCE_MET + TILE_CURSOR), 1);
+  assert.equal(once_has(game.once, once_met(TILE_REACH)), 1);
+  assert.equal(once_has(game.once, once_met(TILE_CURSOR)), 1);
 });

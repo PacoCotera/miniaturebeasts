@@ -1,11 +1,13 @@
 // The codes of the once-flags: one number for each key the reference can put in its `found` list (commit f901589).
 // Written by parity/bake-once.mjs; never edited by hand. These numbers are in saves and never change:
 // a new flag is appended, a code is never reused. 0 is none.
-// A tile's `met:` code is ONCE_MET plus the tile's number (data/probe-tiles.mjs).
-export const ONCE_N = 99;
+// A tile's `met:` code is ONCE_MET plus the tile's number for the reference's tiles, ONCE_MET_OWN plus the number after them for the rest
+// (data/once-met.mjs does it; data/probe-tiles.mjs has the tiles). The codes between are the partner's lines (data/partner.mjs), with no tile.
+export const ONCE_N = 105;
 export const ONCE_FRUIT = 9;            // the fruit sign, key fruithelp
 export const ONCE_TEACH_EATS = 50;      // key teach:eats: the teaching line for a Loika eating from his hand
-export const ONCE_MET = 54;              // met:tracks; the 46 `met:` codes follow in the order of the tiles
+export const ONCE_MET = 54;              // met:tracks; the 36 `met:` codes follow in the order of the tiles
+export const ONCE_MET_OWN = 96;          // met:landmark; the rewrite's own tiles' 10 `met:` codes follow
 // The reference's spelling of each code, read only by the converter and the migration.
 export const ONCE_KEY = [
   '',
@@ -23,8 +25,10 @@ export const ONCE_KEY = [
   "met:ring", "met:trail", "met:wpod", "met:tab", "met:stone", "met:warm",
   "met:charged", "met:warned", "met:call", "met:shield", "met:shelter", "met:full",
   "met:bank", "met:fruit", "met:bubN", "met:bubQ", "met:bubF", "met:bubS",
-  "met:tuft", "met:press", "met:dew", "met:untuva", "met:partner", "met:landmark", "met:landmarkq", "met:bed", "met:keeps", "met:seen",
-  "met:dots", "met:way", "met:target", "met:reach", "met:cursor",
+  "met:tuft", "met:press", "met:dew", "met:untuva", "met:partner", "rw:glowfog",
+  "rw:glowdark", "rw:calm", "rw:ringmore", "rw:hide", "rw:nose", "met:landmark",
+  "met:landmarkq", "met:bed", "met:keeps", "met:seen", "met:dots", "met:way",
+  "met:target", "met:reach", "met:cursor",
 ];
 // The tile of data/probe-tiles.mjs each code opens in the Probe's list of signs met (metTiles :1085), -1 for none.
 export const ONCE_TILE = [
@@ -33,5 +37,5 @@ export const ONCE_TILE = [
   8, 23, 20, 5, 5, 21, 11, 27, 29, -1, -1, -1, -1, -1, -1, -1, -1, -1,
   0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
   18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
-  36, 37, 38, 39, 40, 41, 42, 43, 44, 45,
+  -1, -1, -1, -1, -1, -1, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45,
 ];

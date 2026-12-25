@@ -9,13 +9,13 @@ import { PRINT_NEAR } from '../data/prints.mjs';
 import { cheb } from './cheb.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { once_spend } from '../state/once.mjs';
-import { ONCE_MET } from '../data/once.mjs';
+import { once_met } from '../data/once-met.mjs';
 import { TILE_WAY, TILE_TARGET } from '../data/probe-tiles.mjs';
 
 // A target is set: its corner marks and the way to it join the Probe's signs (the map draws both).
 function target_met(game) {
-  once_spend(game.once, ONCE_MET + TILE_TARGET);
-  once_spend(game.once, ONCE_MET + TILE_WAY);
+  once_spend(game.once, once_met(TILE_TARGET));
+  once_spend(game.once, once_met(TILE_WAY));
 }
 
 // The check button on the map: the place at `cell` becomes the target, or stops being it when it is. His own place is not one, and the

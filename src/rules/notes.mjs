@@ -10,7 +10,7 @@ import {
   game_notes_reset, game_note_add, game_held_set, game_held_clear, game_set_msg,
 } from '../state/game.mjs';
 import { once_has, once_spend } from '../state/once.mjs';
-import { ONCE_MET } from '../data/once.mjs';
+import { once_met } from '../data/once-met.mjs';
 import { SIGNS, sign_row } from '../data/signs.mjs';
 import { first_walk } from './first-walk.mjs';
 
@@ -112,7 +112,7 @@ function notes_show_sign(game, row, plain_n, own_a, own_b) {
   const sign = SIGNS[row];
   game_set_msg(game, sign.kind, sign.kind === game.msg_kind ? own_a : 0, sign.kind === game.msg_kind ? own_b : 0);
   once_spend(game.once, sign.once);
-  if (sign.tile >= 0) once_spend(game.once, ONCE_MET + sign.tile);   // a sign with no Probe tile spends only its own flag
+  if (sign.tile >= 0) once_spend(game.once, once_met(sign.tile));   // a sign with no Probe tile spends only its own flag
   for (let k = 0; k < plain_n; k++) note_hold(game, order[k]);
 }
 

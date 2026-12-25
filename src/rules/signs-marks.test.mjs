@@ -9,7 +9,7 @@ import { game_note_say } from '../state/note-say.mjs';
 import { once_has } from '../state/once.mjs';
 import { her_seen_put } from '../state/her.mjs';
 import { MSG_SIGN_SEEN, MSG_SIGN_LANDMARK } from '../data/codes.mjs';
-import { ONCE_MET } from '../data/once.mjs';
+import { once_met } from '../data/once-met.mjs';
 import { TILE_SEEN } from '../data/probe-tiles.mjs';
 import { MSG_TEXT } from '../ui/line-table.mjs';
 
@@ -26,7 +26,7 @@ test('a mark of the map is named once, the first time the game holds it: its lin
   signs_marks(g, null, game_note_say);
   notes_end(g);
   assert.equal(g.msg_kind, MSG_SIGN_SEEN);
-  assert.equal(once_has(g.once, ONCE_MET + TILE_SEEN), 1);
+  assert.equal(once_has(g.once, once_met(TILE_SEEN)), 1);
   game_msg_clear(g);
   notes_begin(g);
   signs_marks(g, null, game_note_say);
