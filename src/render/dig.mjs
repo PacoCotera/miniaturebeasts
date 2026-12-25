@@ -135,6 +135,9 @@ export function dig_help_walk(game, now, at) {
   return 1;
 }
 
+// Is she still going to the bank (no dig shows yet, and the way is not shown)?
+const help_walking = (game, now) => (help[HELP_BEGAN] >= 0 && now < help[HELP_BEGAN] && help[HELP_CELL] === game.cell ? 1 : 0);
+
 // The dig of his Rupar that shows at `now` (1 to 3), or 0 when none does (she is still walking, or they are over); the last one stays
 // on show for its own time, as the digs of a wild one do.
 export function dig_help_stage(game, now) {
@@ -152,7 +155,7 @@ export function dig_help_stage(game, now) {
 // dig, and so on; the last when no dig shows; -1 while she goes to the bank (the box says nothing). A line never waits for his steps.
 export function dig_help_line(game, now, last) {
   const stage = dig_help_stage(game, now);
-  if (help[HELP_BEGAN] >= 0 && now < help[HELP_BEGAN]) return -1;
+  if (help_walking(game, now) === 1) return -1;
   return stage > 0 ? Math.min(stage - 1, last) : last;
 }
 
@@ -269,6 +272,7 @@ function ramp_stage(sc, left, lip) {
   if (lv.bank_x !== left || lv.bank_y !== lip) return RAMP_WHOLE;
   const helped = dig_help_stage(sc.game, sc.now);
   if (helped > 0) return helped;
+  if (help_walking(sc.game, sc.now) === 1) return 0;
   return show[WHO] >= 0 ? show[SHOWN] : RAMP_WHOLE;
 }
 
