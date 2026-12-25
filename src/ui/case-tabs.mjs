@@ -11,7 +11,7 @@ import { WORD_CASE_TITLE } from '../data/hold-words.mjs';
 import { fill, panel } from '../render/cargo.mjs';
 import { rect } from '../render/blit.mjs';
 import { screen_root } from './screen.mjs';
-import { image_make, label_colour, type_label_make, TYPE_NORMAL, COL_SOIL, COL_MIST } from './parts.mjs';
+import { image_make, label_colour, type_label_make, TYPE_NORMAL, COL_SOIL, COL_MIST, COL_STONE } from './parts.mjs';
 import { type_w } from './type.mjs';
 
 export const FACE_LOG = 0;
@@ -31,6 +31,11 @@ const PART_RIGHT = 404;
 
 const label = [0, 0, 0];
 
+// Whether the Riding page cannot be opened: only the page of no mibi is built, so it is shut while the Station holds one.
+export function riding_shut(game) {
+  return game.dock.mibi_n !== 0;
+}
+
 // The tabs' labels, on the screen; below its edge until a face shows them.
 export function tabs_build() {
   for (let i = 0; i < FACE_N; i++) label[i] = type_label_make(screen_root(), COL_MIST, TYPE_NORMAL);
@@ -42,14 +47,14 @@ export function tabs_hide() {
 }
 
 // Paints the tabs into the view (the space the page's panel leaves free above the paper page is the ink)
-// and sets their words. active: FACE_*.
-export function tabs_show(view, active) {
+// and sets their words. active: FACE_*. shut: the Riding page cannot be opened, its tab is drawn dim.
+export function tabs_show(view, active, shut = false) {
   fill(view, rect(0, BAR_H, 450, 30), INK);
   for (let i = 0; i < FACE_N; i++) {
     tab_box(i, active, BOX);
     panel(view, rect(BOX.x, BOX.y, BOX.w, BOX.h), i === active ? PAPER : NIGHT, -1);
     lv.label_set_text(label[i], FACE_WORDS[i]);
-    label_colour(label[i], i === active ? COL_SOIL : COL_MIST);
+    label_colour(label[i], i === active ? COL_SOIL : (shut && i === FACE_RIDING ? COL_STONE : COL_MIST));
     lv.obj_set_pos(label[i], BOX.text_x, BOX.text_y);
   }
 }
