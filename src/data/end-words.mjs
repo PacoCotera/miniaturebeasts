@@ -9,7 +9,6 @@ export const WORD_FIELD = 'field';
 // The place's menu: its Wait row away from camp (at camp it is WORD_WAIT_TO, data/ease-words.mjs) and what the check button
 // says on it (the reference's LINE_OK.waitOne).
 export const WORD_WAIT = 'Wait';
-export const WORD_WAIT_ONE = 'Wait one action';
 
 // "Brought home": pods, finds and pages; each count's word by its number, one then many.
 export const WORD_TALLY_TITLE = 'Brought home';

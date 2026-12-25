@@ -24,6 +24,7 @@ import { WORD_HER_COUNT } from '../data/her-words.mjs';
 import { WORD_LOG_PRINTS, WORD_PRINTS_WAS_HERE, WORD_PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY } from '../data/prints-words.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
 import { WORD_CASE_TITLE, WORD_CASE_BACK } from '../data/hold-words.mjs';
+import { WORD_MENU } from '../data/end-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { book_from } from '../state/book.mjs';
 import { night_is_routine } from '../state/night.mjs';
@@ -35,8 +36,8 @@ import { bar_make, image_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_SOIL,
 import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_w, type_wrap, type_clip } from './type.mjs';
-import { put, put_right } from './cargo.mjs';
-import { tabs_show, face_part, face_day_make, face_day_show, face_day_hide, FACE_LOG } from './case-tabs.mjs';
+import { put, put_right, menu_from } from './cargo.mjs';
+import { tabs_show, riding_shut, face_part, face_day_make, face_day_show, face_day_hide, FACE_LOG } from './case-tabs.mjs';
 
 const LOG_KEEP = 0;      // the press changed nothing outside the Log (or only its marks)
 export const LOG_BACK = 1;      // ← : the way it was opened from
@@ -326,15 +327,15 @@ function mark_down(game, day) {
 function line_set(game) {
   const forms = [(can_move() === 1 ? WORD_LOG_MOVES + ' ' + WORD_LOG_EARLIER + MID : '') + WORD_NEXT_PAGE + WORD_CASE_TITLE];
   const ok = marked_who(game) >= 0 ? type_clean(WORD_LOG_HER_PAGE) : '';
-  line_show(obj.row, { ok, back: type_clean(WORD_CASE_BACK), forms: forms.map(type_clean) });
+  line_show(obj.row, { ok, back: type_clean(menu_from() === 1 ? WORD_MENU : WORD_CASE_BACK), forms: forms.map(type_clean) });
 }
 
 // The page itself: ink ground, the tabs, the paper with its bound edge, the heading rule, the ruled lines and the red margin.
-function page_draw(view) {
+function page_draw(view, game) {
   fill(view, rect(0, BAR_H, VIEW_W, VIEW_H), INK);
   panel(view, rect(FACE_PAGE_X, FACE_PAGE_Y, FACE_PAGE_W, FACE_PAGE_H), PAPER, -1);
   fill(view, rect(FACE_PAGE_X, FACE_PAGE_Y + 4, 2, FACE_PAGE_H - 8), SAND);
-  tabs_show(view, FACE_LOG);
+  tabs_show(view, FACE_LOG, riding_shut(game));
   fill(view, rect(16, 104, 418, 2), CLAY);
   for (let y = 136; y <= 544; y += 24) fill(view, rect(16, y, 418, 1), SAND);
   fill(view, rect(58, 116, 1, 434), PEACH);
@@ -345,7 +346,7 @@ function page_draw(view) {
 export function log_show(view, game) {
   days_fill(game);
   const day = day_in_book();
-  page_draw(view);
+  page_draw(view, game);
   screen_hide_message();
   bar_show(game);
   line_set(game);

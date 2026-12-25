@@ -79,11 +79,13 @@ test('the map opened on a Loika (Find her) has the cursor on her place and the f
   her_seen_put(game.her, 33, here + 9, 1, 0);
   map_open_on(game, 31);
   assert.deepEqual([map_finding(), map_cursor(), map_size()], [31, here + 1, MAP_SIZE_REACH]);
+  screen_press(game, null, null, ACT_BACK);   // ← is her page again
   screen_press(game, null, null, ACT_BACK);
   map_open_on(game, 33);
   assert.deepEqual([map_finding(), map_cursor(), map_size()], [33, here + 9, MAP_SIZE_WHOLE], 'past the reach: the whole land');
   screen_press(game, null, null, ACT_BACK);
   assert.equal(map_finding(), -1);
+  screen_press(game, null, null, ACT_BACK);   // her page shuts
 });
 
 test('on the open map the check button sets the target on the cursor\'s place, and again clears it', () => {

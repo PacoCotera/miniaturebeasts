@@ -41,11 +41,11 @@ test("Settings' back puts the room's ring on the mibi it was on when the cog was
   const { barMessage } = await import("../src/intents/bar.mjs");
   const { intent } = await import("../src/intents/settings.mjs");
   const mk = (bar, f) => {
-    const h = { st: { face: { room: 0 }, mibis: [{ id: "a", room: 0, slot: 0 }, { id: "b", room: 0, slot: 1 }] }, holding: () => false,
+    const h = { specs: { settings: { strings: { backFrom: { vivarium: "Vivarium" } } } }, st: { face: { room: 0 }, mibis: [{ id: "a", room: 0, slot: 0 }, { id: "b", room: 0, slot: 1 }] }, holding: () => false,
       ui: { screen: "vivarium", idle: false, panel: null, barOn: true, bar, home: {}, hab: {}, viv: { view: "room", f }, settings: { mode: "rows" } },
       goto(name) {
         this.ui.screen = name === "home" ? "vivarium" : name; this.ui.settings.ret = null;
-        if (name === "home") Object.assign(this.ui.viv, { f: "resident.a", pin: "a", last: "a" });
+        if (name === "home" || name === "vivarium") Object.assign(this.ui.viv, { f: "resident.a", pin: "a", last: "a" });
       } };
     return h;
   };

@@ -33,7 +33,7 @@
   {
    "name": "words/partner-words",
    "file": "src/data/partner-words.mjs",
-   "sha256": "8c8cca3a6f466b51c3644aabfcd8f31f4abebc104b2c3bf4989da5c590b4272c",
+   "sha256": "dabfe411d380474546f4cdcf5ba8111cd6ab229aa950308d031ae8e593b26a09",
    "origin": "ours",
    "given_by": "the editor's final strings for the partner at heel (bus db9e7c, w7-heel-1): the sign, the menu row, the top bar and the check button",
    "made": "typed",
@@ -118,7 +118,7 @@
   {
    "name": "words/end-words",
    "file": "src/data/end-words.mjs",
-   "sha256": "3f5e81b3b9bacd91ef9d6c11f000c85ecbc9c359dffceaac4e48cee96d34612d",
+   "sha256": "f4a4df4ebc8a9efb67cfe166f1f848b527ced02cd41c0d20d3a17a0d311ae29e",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",
@@ -172,7 +172,7 @@
   {
    "name": "words/log-words",
    "file": "src/data/log-words.mjs",
-   "sha256": "ece95a156d4f6d4e0866fd067995555d751facceff5b8aa7d5945b6d3ad0f648",
+   "sha256": "5c8c6e346b53f2e056bda56d31baa7621d8fa9e38d999827d43ee2f1b09c4be5",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
