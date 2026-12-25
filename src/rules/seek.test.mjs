@@ -17,6 +17,8 @@ import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { PART_FROM, PART_DAWN, PART_MIDDAY, PART_NIGHT } from '../data/day.mjs';
 import { cup_full } from '../state/pieces.mjs';
+import { night_sleep_set } from '../state/night.mjs';
+import { NAP_DAY_BIT } from '../data/habit.mjs';
 
 const TUIKIS = 1;
 const UNTUVA = 2;
@@ -100,10 +102,11 @@ test('two going for one fruit: the one that eats it sends the other back to idle
   assert.equal(play.pl.cr_st[other], ST_IDLE);
 });
 
-test('a meal ends after two actions: a ready named eater is full, curls up as her pod, then wakes on her tile with no pod left', () => {
+test('a meal ends after two actions: a named eater whose nap habit is spent curls up as her pod, then wakes with no pod left', () => {
   const play = meal(7, 5);
   play.g.night.name_no[40] = 2 * 256 + 1;
   play.g.night.named[40] = 1;
+  night_sleep_set(play.g.night, 40, NAP_DAY_BIT);
   play.pl.cr_ready[play.i] = 1;
   play.pl.cr_st[play.i] = ST_EAT;
   play.pl.cr_t[play.i] = 2;

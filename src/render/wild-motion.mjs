@@ -12,6 +12,7 @@ import {
   WILD_EMBER_MS, WILD_PLANTED_MS, WILD_FLINCH_MS, WILD_SNIFF_MS, WILD_SNIFF_HOLD_MS, WILD_ALERT_MS, WILD_EAT_MS, WILD_SHAKE_MS,
   WILD_FLEE_MS, WILD_TWEEN_MS, WILD_SETTLED_MS, WILD_FLUTTER_FLEE_MS, WILD_WALK_MS,
 } from '../data/effects.mjs';
+import { trundling, telling_of, nap_eats } from './untuva-nap.mjs';
 import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code, LEAN_AZKON, LEAN_TULIKO } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
@@ -77,7 +78,8 @@ export function wild_steps(st) {
 
 // The beat of her dew habit that is playing now (0 to 3), or -1 while she lands or has no such habit (rules/habit.mjs).
 const dew_beat = (pl, i) => (pl.cr_sp[i] === SP_PEPLOS && pl.cr_hab[i] === HAB_DEW ? pl.cr_hab_n[i] - pl.cr_hab_tell[i] : -1);
-export const eating_of = (pl, game, i) => pl.cr_st[i] === ST_EAT || dew_beat(pl, i) >= 0 || game.night.eat[pl.cr_id[i]] > 0;
+export const eating_of = (pl, game, i) => pl.cr_st[i] === ST_EAT || dew_beat(pl, i) >= 0 || nap_eats(pl, i)
+  || game.night.eat[pl.cr_id[i]] > 0;
 const alert_of = (pose, since, now) => Number(pose.motion === 0 || now - since >= WILD_ALERT_MS);
 
 const eat_frame = (pose, since, now) =>
@@ -324,16 +326,13 @@ function loika_acts(pose, pl, i, since, now) {
   }
 }
 
-export const wild_walks = (pl, i) => (wild_steps(pl.cr_st[i]) === 1 || (pl.cr_sp[i] === SP_UNTUVA && pl.cr_st[i] === ST_HAB) ? 1 : 0);
+export const wild_walks = (pl, i) => (wild_steps(pl.cr_st[i]) === 1 || (trundling(pl, i) && pl.cr_st[i] === ST_HAB) ? 1 : 0);
 
 // Does a Tuikis glow now: she has settled (ST_GLOW), or her glow habit plays through its tell and its first three beats (the light rises
 // from the tell and holds at the third beat; the fourth lets it sink: glow_note).
 export const GLOW_LIT_BEATS = 3;
 const glow_plays = (pl, i) => pl.cr_sp[i] === SP_TUIKIS && pl.cr_hab[i] !== HAB_NONE && pl.cr_hab_n[i] - pl.cr_hab_tell[i] < GLOW_LIT_BEATS;
 export const glowing_of = (pl, i) => (pl.cr_st[i] === ST_GLOW || glow_plays(pl, i) ? 1 : 0);
-
-// Is creature i an Untuva in the tell of her habit (she stands still: the actions before her beats)?
-export const telling_of = (pl, i) => (pl.cr_sp[i] === SP_UNTUVA && pl.cr_hab[i] !== HAB_NONE && pl.cr_hab_n[i] < pl.cr_hab_tell[i] ? 1 : 0);
 
 // Her tell's clock (fx.sniff_at): started when it begins, and kept after it ends until WILD_SNIFF_HOLD_MS have passed, so that a fast press
 // does not cut the swap short. Called once a sync for each creature of the place.

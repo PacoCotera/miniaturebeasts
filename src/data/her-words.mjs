@@ -31,7 +31,8 @@ export const WORD_HER_HABIT = [
   'airing her scales', 'hopping down a slope',
 ];
 export const WORD_HER_ROOMS = ['where she goes', 'her coat', 'her face'];
-export const WORD_HER_SAMPLE = ['', 'gold fleck', 'whisker', 'shed claw', 'downy feather', 'shed scale'];   // by item_noun
+// by item_noun
+export const WORD_HER_SAMPLE = ['', 'gold fleck', 'whisker', 'shed claw', 'downy feather', 'shed scale', 'tuft of fleece'];
 // The keepsake's own noun by habit row ('' says the item's): the Wickle's tuft of her plume.
 export const WORD_HER_SAMPLE_OWN = ['', '', '', '', '', '', '', '', '', '', 'tuft of her plume', '', '', 'tuft of her plume', '', ''];
 export const WORD_HER_SAMPLE_JOIN = ' · ';

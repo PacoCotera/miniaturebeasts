@@ -4,7 +4,7 @@
 // Run: node --test src/rules/trundle.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { creatures_tick } from './creatures.mjs';
+import { creatures_tick, wild_curled } from './creatures.mjs';
 import { note_take } from './note.mjs';
 import { keep_still } from './keep.mjs';
 import { her_fill, her_record_new } from './her.mjs';
@@ -12,13 +12,18 @@ import { scene_of, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { PART_FROM, PART_MORNING, PART_MIDDAY, DAY_PART_N } from '../data/day.mjs';
-import { ROUND_EATING } from '../data/round.mjs';
+import { ROUND_EATING, ROUND_NAPPING, ROUND_AFTERNOON } from '../data/round.mjs';
+import { ST_EAT, ST_FULL, ST_HAB } from '../data/creatures.mjs';
+import { PART_AFTERNOON } from '../data/day.mjs';
 import {
-  HAB_NONE, HAB_TRUNDLE, ROW_TRUNDLE, HAB_SAMPLE, REC_KEPT, GOT_COAT, GOT_FACE, GOT_PLACE, BEATS, TRUNDLE_STOP_BIT,
+  HAB_NONE, HAB_TRUNDLE, HAB_NAP, NAP_DAY_BIT, NAP_LIE_BEAT, ROW_TRUNDLE, HAB_SAMPLE, REC_KEPT, GOT_COAT, GOT_FACE, GOT_PLACE, BEATS,
+  TRUNDLE_STOP_BIT,
 } from '../data/habit.mjs';
 import { HINT_FRUIT } from '../data/diet.mjs';
 import { ITEM_WHISKER } from '../data/hold.mjs';
-import { night_met_add, night_sleep_of, night_sleep_clear, night_rec, night_round_of } from '../state/night.mjs';
+import {
+  night_met_add, night_sleep_of, night_sleep_clear, night_rec, night_round_of, night_round_set, night_sleep_set,
+} from '../state/night.mjs';
 import { game_set_pos, game_notes_reset } from '../state/game.mjs';
 import { habit_tell_line } from '../ui/habit-lines.mjs';
 
@@ -128,4 +133,58 @@ test('keeping still on an Untuva that plays her habit notes it; on one that does
   until_habit(s, 80);
   keep_still(s.g, s.lv, null, s.i);
   assert.notEqual(night_rec(s.g.night, TRUNDLER, HAB_TRUNDLE), 0, 'her habit plays: noted');
+});
+
+// Her afternoon meal is over this action: she stands eating beside her bush with one action left, and her round's record says so.
+function nap_scene() {
+  const s = trundle_scene();
+  s.g.spent = PART_FROM[PART_AFTERNOON] + 60;
+  s.pl.cr_x[s.i] = BUSH_X - 1;
+  s.pl.cr_y[s.i] = BUSH_Y;
+  s.pl.cr_st[s.i] = ST_EAT;
+  s.pl.cr_t[s.i] = 1;
+  night_round_set(s.g.night, TRUNDLER, ROUND_AFTERNOON | ROUND_EATING);
+  return s;
+}
+
+test('a named Untuva\'s afternoon meal ends in her nap habit: a tell, four beats, lying from the second, then her pod', () => {
+  const s = nap_scene();
+  tick(s);
+  assert.equal(s.pl.cr_st[s.i], ST_HAB);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NAP);
+  assert.equal(night_sleep_of(s.g.night, TRUNDLER) & NAP_DAY_BIT, NAP_DAY_BIT);
+  assert.equal(night_round_of(s.g.night, TRUNDLER) & ROUND_NAPPING, ROUND_NAPPING, 'her round\'s nap is kept over the beats');
+  const at = [s.pl.cr_x[s.i], s.pl.cr_y[s.i]];
+  let beat = -1;
+  for (let k = 0; k < 12 && s.pl.cr_hab[s.i] === HAB_NAP; k++) {
+    tick(s);
+    if (s.pl.cr_hab[s.i] !== HAB_NAP) break;
+    beat = s.pl.cr_hab_n[s.i] - s.pl.cr_hab_tell[s.i];
+    assert.equal(wild_curled(s.g, s.i), beat >= NAP_LIE_BEAT ? 1 : 0, 'curled from her second beat');
+    assert.deepEqual([s.pl.cr_x[s.i], s.pl.cr_y[s.i]], at, 'she walks nowhere');
+  }
+  assert.equal(beat, BEATS - 1);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE);
+  assert.equal(s.pl.cr_n, 0, 'she is her pod');
+  assert.equal(night_round_of(s.g.night, TRUNDLER) & ROUND_NAPPING, ROUND_NAPPING);
+});
+
+test('a nap that is lost is no nap and no pod, and its round record is clear', () => {
+  const s = nap_scene();
+  tick(s, 2);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NAP);
+  s.pl.cr_ease[s.i] = 2;
+  tick(s);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE);
+  assert.notEqual(s.pl.cr_st[s.i], ST_FULL);
+  assert.equal(s.pl.cr_n, 1, 'no pod');
+  assert.equal(night_round_of(s.g.night, TRUNDLER) & ROUND_NAPPING, 0);
+});
+
+test('an Untuva whose day\'s nap is spent naps as an unnamed one does, with no tell', () => {
+  const s = nap_scene();
+  night_sleep_set(s.g.night, TRUNDLER, NAP_DAY_BIT);
+  tick(s);
+  assert.equal(s.pl.cr_hab[s.i], HAB_NONE);
+  assert.equal(night_round_of(s.g.night, TRUNDLER) & ROUND_NAPPING, ROUND_NAPPING);
 });

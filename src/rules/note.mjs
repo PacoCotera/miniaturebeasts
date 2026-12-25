@@ -6,7 +6,7 @@
 // Not carried (docs/differences.md): the card's `filled`, the counts of a record, the stats, the note's sparkle and `S.follow`.
 import {
   RANGE_FAR, RANGE_MID, RANGE_NEAR, RANGE_FAR_OVER, RANGE_MID_FROM, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_KEEPSAKE,
-  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_DIG, HAB_PLACE_AT_DUSK, habit_row,
+  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_DIG, HAB_NAP, HAB_PLACE_AT_DUSK, habit_row,
   habit_sample, REC_NOTED, REC_KEPT, NOTED_SLEEPER, NOTED_STILL, NOTED_SIGHT, NOTE_B_HAB, NOTE_B_ASLEEP, NOTE_B_RANGE, NOTE_B_GIVES,
   NOTE_B_FIRST, NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM, NOTE_B_MADE,
 } from '../data/habit.mjs';
@@ -16,10 +16,11 @@ import { SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { EASE_UP } from '../data/ease.mjs';
 import { MAT_D } from '../data/hold.mjs';
+import { ROUND_NAPPING } from '../data/round.mjs';
 import { game_here } from '../state/game.mjs';
 import { level_dgap_of } from '../state/level-dgap.mjs';
 import { game_cr_hab_note } from '../state/creature-routine.mjs';
-import { night_rec, night_rec_set, night_noted_add, night_noted_has, day_part } from '../state/night.mjs';
+import { night_rec, night_rec_set, night_noted_add, night_noted_has, day_part, night_round_of } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { cheb } from './cheb.mjs';
 import { habit_asleep, habit_air_clear } from './habit.mjs';
@@ -164,10 +165,12 @@ function note_keepsake(game, land) {
 }
 
 // A far note of an Untuva's trundle says where she goes: her page keeps the bush of her stop at this part of day (the map's Mibis layer
-// marks it, rules/prints.mjs writes the Loika's haunts the same way).
+// marks it, rules/prints.mjs writes the Loika's haunts the same way). The nap of her round says where she ate, the bush of her afternoon
+// stop; the nap after a fruit he put down ate at no bush of hers.
 function note_bush(game, lv) {
   const stop = day_part(game.spent) - PART_MORNING;
   if (making.kind !== SP_UNTUVA || (making.gives & GOT_PLACE) === 0 || stop < 0 || stop > 2) return;
+  if (making.hab === HAB_NAP && (night_round_of(game.night, making.id) & ROUND_NAPPING) === 0) return;
   const slot = round_bush(lv, making.id, stop);
   if (slot < 0) return;
   her_keep_put(game.her, making.id, day_part(game.spent), lv.feat_y[slot] * 256 + lv.feat_x[slot], HINT_FRUIT);
