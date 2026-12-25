@@ -8,11 +8,11 @@ import { DIR_UP, DIR_DOWN } from '../data/walk.mjs';
 import { CHECK_NONE, CHECK_DIG_UP, CHECK_DIG_DOWN, EV_DIG_HELP, MSG_DIG_LINE } from '../data/codes.mjs';
 import { DUG_WAY, DUG_DONE, DUG_MAX } from '../data/dug.mjs';
 import { FACE_ROWS, BANK_SITES_MAX } from '../data/round.mjs';
-import { NOTE_PRI_PLAIN } from '../data/day.mjs';
+import { SIGN_PRI_NOTICE } from '../data/signs.mjs';
 import { PARTNER_HEEL, PARTNER_AWAY } from '../data/partner.mjs';
 import { SP_RUPAR } from '../data/species.mjs';
 import { game_here, game_emit, game_press_start } from '../state/game.mjs';
-import { game_note_say } from '../state/note-say.mjs';
+import { game_note_say, game_note_top } from '../state/note-say.mjs';
 import { game_partner_put, game_partner_stay } from '../state/partner.mjs';
 import { partner_heel, partner_reach } from '../state/partner-lights.mjs';
 import { dug_at } from '../state/dug.mjs';
@@ -74,16 +74,17 @@ export function partner_dig_press(game, lv, places) {
   game_partner_put(game, tile.x, tile.y);
   game_partner_stay(game, PARTNER_AWAY);
   const made = keep_help(game, lv, places, DIGS);
-  for (let line = 0; line < made; line++) game_note_say(game, MSG_DIG_LINE, site.down, line, NOTE_PRI_PLAIN);
-  if (made < DIGS) {
-    game_partner_stay(game, PARTNER_HEEL);
-    return;
+  const opened = made === DIGS ? 1 : 0;
+  if (opened === 1) {
+    lv.bank_x = site.left;   // the page shows the ramp grow here (render/dig.mjs)
+    lv.bank_y = site.lip;
+    open_way(game, lv, site.left, site.lip);
+    game_emit(game, EV_DIG_HELP, site.left, site.lip);
+  } else {
+    game_partner_stay(game, PARTNER_HEEL);   // nothing dug: she is at his heel, he may press again
   }
-  lv.bank_x = site.left;   // the page shows the ramp grow here (render/dig.mjs)
-  lv.bank_y = site.lip;
-  open_way(game, lv, site.left, site.lip);
-  game_note_say(game, MSG_DIG_LINE, site.down, DIGS, NOTE_PRI_PLAIN);
-  game_emit(game, EV_DIG_HELP, site.left, site.lip);
+  for (let line = 0; line < made + opened; line++) game_note_say(game, MSG_DIG_LINE, site.down, line, SIGN_PRI_NOTICE);
+  game_note_top(game, MSG_DIG_LINE);   // over a sign that came with the press
 }
 
 // He takes a step: the Rupar who dug waits no more, she is at his heel again (and steps into the tile he leaves).
