@@ -104,7 +104,7 @@ function page_park() {
 }
 
 // Every object of the Log below the screen's edge.
-function log_hide() {
+export function log_hide() {
   page_park();
   lv.obj_set_pos(obj.line, 0, SCREEN_H);
   topbar_put(obj.top, SCREEN_H);

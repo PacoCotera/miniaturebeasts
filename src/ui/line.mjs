@@ -35,12 +35,23 @@ function line_ok_cut(ok) {
   return ok.length > OK_MAX ? ok.slice(0, OK_MAX - 1) + '…' : ok;
 }
 
-// The left part laid out so it clears the conditions' divider at sep: the check words give way first with '…'
-// (the arrow and its way out never). Returns x_end.
-function line_left_cut(rec, words, sep) {
-  const { ok, back, dim = false } = words;
+// The left part laid out so it clears the conditions' divider at sep: the check words give way first: they drop their ': <way>' tail
+// whole; with the stone's words beside them (stone) the way out drops next, and only then a label without a tail is cut with '…'.
+// Returns x_end.
+function line_left_cut(rec, words, sep, stone) {
+  const { ok, dim = false } = words;
+  let back = words.back;
   let ok_cut = line_ok_cut(ok);
   let x_end = line_left(rec, ok_cut, back, dim);
+  const colon = ok_cut.indexOf(':');
+  if (x_end + PAD > sep && colon > 0) {
+    ok_cut = ok_cut.slice(0, colon);
+    x_end = line_left(rec, ok_cut, back, dim);
+  }
+  if (x_end + PAD > sep && stone && back.length > 0) {
+    back = '';
+    x_end = line_left(rec, ok_cut, back, dim);
+  }
   while (x_end + PAD > sep && ok_cut.length > 1) {
     ok_cut = ok_cut.slice(0, ok_cut.length - (ok_cut.endsWith('…') ? 2 : 1)) + '…';
     x_end = line_left(rec, ok_cut, back, dim);
@@ -96,6 +107,15 @@ function line_left(rec, ok, back, dim) {
   return x;
 }
 
+// The left part laid out; the stone's room (need) is asked for only when the middle shown carries its words. Returns x_end.
+function line_left_placed(rec, words, sep_b) {
+  const { forms, need = '' } = words;
+  if (need === '') return line_left_cut(rec, words, sep_b, false);
+  const x_end = line_left_cut(rec, words, sep_b - (PAD + 1 + PAD) - type_w(need, 1), true);
+  if (middle_for(forms, sep_b - PAD - (x_end + PAD + 1 + PAD)).includes(need)) return x_end;
+  return line_left_cut(rec, words, sep_b, false);
+}
+
 // The whole line. words: { ok, back, forms, dim, head }: ok, back: words ('' for none); forms: the middle's candidates, longest first
 // (empty list: no middle, no divider); dim: the check part is dim; head: the first part of the middle that is mist while the rest is fog
 // ('': the whole middle is mist). The divider is drawn only when the middle has words. The conditions section at the right
@@ -103,10 +123,10 @@ function line_left(rec, ok, back, dim) {
 // words and without them (SCREEN_W when no section stands). The words stay only when the middle that fits is the same either way (the
 // reference's lineCtx) and the left part also clears the divider with them; returns 1 then, else 0.
 export function line_show(rec, words, seps = { with_wind: SCREEN_W, without_wind: SCREEN_W }) {
-  const { forms, head = '' } = words;
+  const { forms, head = '', need = '' } = words;
   const sep_a = seps.with_wind;
   const sep_b = seps.without_wind;
-  const x_end = line_left_cut(rec, words, sep_b);
+  const x_end = line_left_placed(rec, words, sep_b);
   const mx = x_end + PAD + 1 + PAD;
   const r_b = middle_for(forms, sep_b - PAD - mx);
   const r_a = middle_for(forms, sep_a - PAD - mx);

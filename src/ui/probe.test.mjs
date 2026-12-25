@@ -179,11 +179,12 @@ test('the map marks stand first under "Map marks", the signs met after them unde
   assert.ok(said.includes(type_clean(WORD_SIGNS)), 'the second heading follows the marks');
   assert.equal(focused_after(pr, []), named(0), 'the brackets start on the first mark');
   // down the three rows of marks to the first row of signs: the list scrolls and the first heading becomes the signs'
-  assert.equal(focused_after(pr, [ACT_DOWN, ACT_DOWN]), named(MARK_N - 1), 'a short last row of marks');
+  assert.equal(focused_after(pr, [ACT_DOWN, ACT_DOWN]), named(2 * TILE_COLS), 'the short last row of marks');
   assert.equal(focused_after(pr, [ACT_DOWN]), named(MARK_N), 'the signs follow the marks');
   ({ said } = tiles_shown(pr));
   assert.ok(said.includes(type_clean(WORD_SIGNS)));
-  assert.equal(focused_after(pr, [ACT_UP]), named(MARK_N - 1), 'and back up to the marks');
+  assert.equal(focused_after(pr, [ACT_UP]), named(2 * TILE_COLS), 'and back up to the marks');
+  assert.equal(focused_after(pr, [ACT_RIGHT]), named(MARK_N - 1), 'right along the last row of marks');
   assert.equal(focused_after(pr, [ACT_RIGHT]), named(MARK_N), 'right of the last mark is the first sign');
 });
 
@@ -198,5 +199,5 @@ test('no sign met: the signs heading stays under the marks with its own empty wo
     (call) => call.name === 'obj_set_pos' && call.args[2] >= TILE_Y0 && call.args[2] < 400 && (call.args[1] - 21) % TILE_PITCH === 0
   );
   for (const spot of spots) assert.ok(spot.args[2] + 40 <= GUIDE_Y, 'no tile lies on the field guide');
-  assert.equal(focused_after(pr, Array(40).fill(ACT_DOWN)), named(MARK_N - 1), 'the pad stops at the last mark');
+  assert.equal(focused_after(pr, Array(40).fill(ACT_DOWN)), named(2 * TILE_COLS), 'the pad stops at the last row of marks');
 });

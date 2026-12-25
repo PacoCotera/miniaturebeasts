@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { SCREEN_W, SCREEN_H } from '../data/walk.mjs';
 import { WIND_NONE, WIND_WORDS } from '../data/wind.mjs';
 import { COND_BLINK_MS } from '../data/look.mjs';
+import { line_make, line_show } from './line.mjs';
 import { cond_line_build, cond_line_sep, cond_line_show, cond_line_hide, cond_line_blink } from './cond-line.mjs';
 import { screens_fixture, said_since } from './screens-fixture.mjs';
 
@@ -75,4 +76,41 @@ test('the peak’s three bolts turn cream and back every 400 ms while motion is 
   const from = log.length;
   cond_line_blink(COND_BLINK_MS, 1);
   assert.equal(log.length, from, 'with the section away nothing blinks');
+});
+
+test('where the check words do not fit beside the sweep’s words, they drop their way whole and are never cut mid-word', () => {
+  const from = log.length;
+  const rec = line_make(0);
+  const forms = ['Bring it home · south', 'stone north-east'];
+  line_show(rec, { ok: 'Way back: south', back: 'menu', forms, need: 'stone north-east' }, { with_wind: 330, without_wind: 330 });
+  const said = said_since(log, from).filter((text) => text !== '');
+  assert.ok(said.includes('Way back'));
+  assert.ok(said.includes('menu'));
+  assert.ok(!said.some((text) => text.includes('…')));
+});
+
+const SEPS = { with_wind: 340, without_wind: 340 };
+
+// The text a label ended on since `from` (the line tries layouts before it settles on one).
+function final_text(from, label) {
+  const calls = log.slice(from).filter((call) => call.name === 'label_set_text' && call.args[0] === label);
+  return calls[calls.length - 1].args[1];
+}
+
+test('a form that does not carry the stone keeps the check words whole', () => {
+  const from = log.length;
+  const rec = line_make(0);
+  line_show(rec, { ok: 'Way back: south', back: 'menu', forms: ['Loika north'], need: 'stone north-east' }, SEPS);
+  assert.equal(final_text(from, rec.ok), 'Way back: south');
+  assert.equal(final_text(from, rec.back), 'menu');
+  assert.equal(final_text(from, rec.mid_a), 'Loika north');
+});
+
+test('beside the stone, words without a colon drop the way out before any cut: no "…"', () => {
+  const from = log.length;
+  const rec = line_make(0);
+  line_show(rec, { ok: 'Pick up the fruit', back: 'menu', forms: ['stone north-east'], need: 'stone north-east' }, SEPS);
+  assert.equal(final_text(from, rec.ok), 'Pick up the fruit');
+  assert.equal(final_text(from, rec.back), '');
+  assert.equal(final_text(from, rec.mid_a), 'stone north-east');
 });

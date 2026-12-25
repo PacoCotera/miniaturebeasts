@@ -11,7 +11,7 @@ import {
   WORD_CARD_REST, WORD_CARD_REST_TOLD,
   WORD_CARD_LANDMARK_REST, WORD_CARD_GIFT, WORD_CARD_TRAIL, WORD_WAY_CROSSING, WORD_WAY_CROSSINGS, WORD_WAY_LIGHT, WORD_WAY_THEN_FLAG,
   WORD_WAY_TO_FLAG, WORD_WAY_NONE, WORD_GO_THERE, WORD_WAY_BACK, WORD_FIND_PLACE, WORD_FIND_PLACES, WORD_FIND_HERE, WORD_CARD_KEEPS,
-  WORD_CARD_KINDS, WORD_CARD_MORE, WORD_CARD_SKULL, WORD_CARD_BEAT, WORD_CARD_BOLT, WORD_CARD_SIDE, WORD_CARD_MIDDLE,
+  WORD_CARD_KINDS, WORD_CARD_MORE, WORD_CARD_SKULL, WORD_CARD_BEAT, WORD_CARD_BOLT, WORD_CARD_WARM, WORD_CARD_SIDE, WORD_CARD_MIDDLE,
 } from '../data/map-words.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
 import { SP_N } from '../data/species.mjs';
@@ -21,7 +21,8 @@ import { map_way_crossings, map_go_there_crossings } from '../state/map-way.mjs'
 import { way_drawn } from '../state/way-line.mjs';
 import { WORD_LAND_NAME, WORD_WAY } from '../data/words.mjs';
 import {
-  MAPCARD_LINES, MAPCARD_ICON_STEP, SIGN_BEAT, SIGN_BOLT, SIGN_TRACKS, MAPPIECE_SKULL_20, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20,
+  MAPCARD_LINES, MAPCARD_ICON_STEP, SIGN_BEAT, SIGN_BOLT, SIGN_WARM, SIGN_TRACKS, MAPPIECE_SKULL_20, MAPPIECE_BEAT_20,
+  MAPPIECE_BOLT_20, MAPPIECE_WARM_20,
   MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_FOUND_20,
 } from '../data/map.mjs';
 import { target_place } from '../state/map-target.mjs';
@@ -177,14 +178,15 @@ function sign_line(game, cell, pieces) {
   return meanings.join(', ');
 }
 
-// The skull's, the slow beat's and the bolt's meanings into `meanings`, their map pieces into `pieces` (both emptied first); `sides` are
-// the words after the beat's and the bolt's meaning.
+// The skull's, the slow beat's, the bolt's and the warm stone's meanings into `meanings`, their map pieces into `pieces` (both emptied
+// first); `sides` are the words after the beat's and the stone's meaning.
 function sign_meanings(skull, signs, sides, meanings, pieces) {
   meanings.length = 0;
   pieces.length = 0;
   if (skull === 1) { meanings.push(WORD_CARD_SKULL); pieces.push(MAPPIECE_SKULL_20); }
   if ((signs & SIGN_BEAT) !== 0) { meanings.push(WORD_CARD_BEAT + sides[0]); pieces.push(MAPPIECE_BEAT_20); }
   if ((signs & SIGN_BOLT) !== 0) { meanings.push(WORD_CARD_BOLT + sides[1]); pieces.push(MAPPIECE_BOLT_20); }
+  if ((signs & SIGN_WARM) !== 0) { meanings.push(WORD_CARD_WARM + sides[1]); pieces.push(MAPPIECE_WARM_20); }
 }
 
 function line_fits(meanings, pieces) {

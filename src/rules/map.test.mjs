@@ -3,9 +3,10 @@
 // Run: node --test src/rules/map.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
+import { map_reveal_square, map_sweep, map_cursor_move, map_step } from './map.mjs';
 import { edge_side_open } from '../state/edge.mjs';
 import { weather_bank_set } from '../state/weather.mjs';
+import { realm_in_range } from '../state/realm.mjs';
 import { game_new, game_set_cell, game_set_phase, game_set_out, game_map_been, game_set_cursor } from '../state/game.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
@@ -155,15 +156,15 @@ test('in range: a cell within the range of the start, on the larger of the two d
   const g = game_new();
   const realm = realm_made();
   game_set_out(g, 10 * MAP_W + 10, 2);
-  assert.equal(map_in_range(g, g.start_cell), 1);
-  assert.equal(map_in_range(g, 12 * MAP_W + 12), 1);   // the corner of the square of two
-  assert.equal(map_in_range(g, 8 * MAP_W + 9), 1);
-  assert.equal(map_in_range(g, 10 * MAP_W + 13), 0);   // three along the row
-  assert.equal(map_in_range(g, 13 * MAP_W + 10), 0);
-  assert.equal(map_in_range(g, 13 * MAP_W + 13), 0);
+  assert.equal(realm_in_range(g, g.start_cell), 1);
+  assert.equal(realm_in_range(g, 12 * MAP_W + 12), 1);   // the corner of the square of two
+  assert.equal(realm_in_range(g, 8 * MAP_W + 9), 1);
+  assert.equal(realm_in_range(g, 10 * MAP_W + 13), 0);   // three along the row
+  assert.equal(realm_in_range(g, 13 * MAP_W + 10), 0);
+  assert.equal(realm_in_range(g, 13 * MAP_W + 13), 0);
   g.range = 0;
-  assert.equal(map_in_range(g, g.start_cell), 1);
-  assert.equal(map_in_range(g, g.start_cell + 1), 0);
+  assert.equal(realm_in_range(g, g.start_cell), 1);
+  assert.equal(realm_in_range(g, g.start_cell + 1), 0);
 });
 
 // A realm whose one first start is (x, y), and a game whose cursor rests on it; further places are revealed with at().

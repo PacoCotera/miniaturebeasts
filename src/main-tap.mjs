@@ -5,9 +5,9 @@ import { platform_element, platform_now, platform_taps } from './platform/browse
 import { fx_keys_wait } from './main-fx.mjs';
 import { tab_press } from './main-keys.mjs';
 
-export function tap_open(play, on_changed) {
+export function tap_open(play, on_changed, frozen) {
   platform_taps(platform_element('screen'), (x, y) => {
-    if (!play.ready || fx_keys_wait(play.game, platform_now()) === 1) return;
+    if (!play.ready || frozen() === 1 || fx_keys_wait(play.game, platform_now()) === 1) return;
     if (tab_press(play.game, x, y) === 1) on_changed();
   });
 }

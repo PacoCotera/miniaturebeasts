@@ -8,7 +8,8 @@ import { game_set_partner, game_partner_stay } from './partner.mjs';
 import { partner_lights, partner_glow_reach } from './partner-lights.mjs';
 import { dock_mibi_add } from './dock.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
-import { SP_TUIKIS, SP_LOIKA } from '../data/species.mjs';
+import { SP_TUIKIS, SP_LOIKA, SP_UNTUVA, SP_WICKLE } from '../data/species.mjs';
+import { GROUND_MEADOW, GROUND_POND, GROUND_ROCK, GROUND_WOOD, GROUND_CAVE } from '../data/hold.mjs';
 import { PARTNER_CALL_FOG, PARTNER_HEEL, PARTNER_STAY } from '../data/partner.mjs';
 import { TILE } from '../data/walk.mjs';
 import {
@@ -16,6 +17,7 @@ import {
   night_is_named, night_met_add, night_fed_add, night_fed_of, night_sleep_set, night_sleep_of, night_calm_of,
   night_calm_set, night_calm_came, night_calm_clear, night_has_page,
 } from './night.mjs';
+import { pod_shell } from './pod-shell.mjs';
 import { DAY_LOST, DAY_NONE, CW_NONE, CW_BUSY, CW_DRAWN, CW_CAME } from '../data/habit.mjs';
 import { SIGHT_NIGHT_SQ, ID_MAX, VISITOR_ID_BASE } from '../data/night.mjs';
 import { SIGHT_FOG_SQ } from '../data/weather.mjs';
@@ -157,4 +159,10 @@ test('told to stay, of another kind, or with none: nothing changes', () => {
   const none = in_bank_game();
   game_light_spend(none, PART_FROM[PART_NIGHT]);
   assert.deepEqual([partner_lights(none), sight_d2(none)], [0, SIGHT_NIGHT_SQ]);
+});
+
+test('a sleeper\'s pod wears her kind\'s shell, in any land; any other pod keeps its ground\'s', () => {
+  assert.deepEqual([pod_shell(3, SP_UNTUVA, GROUND_MEADOW), pod_shell(4, SP_LOIKA, GROUND_POND)], [GROUND_CAVE, GROUND_MEADOW]);
+  assert.deepEqual([pod_shell(5, SP_TUIKIS, GROUND_CAVE), pod_shell(5, SP_TUIKIS, GROUND_MEADOW)], [GROUND_WOOD, GROUND_WOOD]);
+  assert.deepEqual([pod_shell(-1, SP_TUIKIS, GROUND_ROCK), pod_shell(6, SP_WICKLE, GROUND_POND)], [GROUND_ROCK, GROUND_POND]);
 });

@@ -9,7 +9,7 @@ import {
   T_WATER,
 } from '../data/walk.mjs';
 import { FACE_ROWS } from '../data/round.mjs';
-import { realm_cell_by } from '../state/realm.mjs';
+import { realm_cell_by, realm_in_range } from '../state/realm.mjs';
 import { game_seen_lift, game_seen_at, game_set_walked, game_here, game_place } from '../state/game.mjs';
 
 // Scratch the lifts use, fixed in size as a C static would be.
@@ -256,8 +256,15 @@ function seen_walls_close(lv, far) {
   }
 }
 
+// Is the tile off the place (x, y) in a place the Probe's reach does not hold: it stands back under the veil whatever a lift left there.
+function seen_past_reach(game, lv, x, y) {
+  const beside = realm_cell_by(game.cell, side_off(x, lv.grid.width), side_off(y, lv.grid.height));
+  return beside >= 0 && realm_in_range(game, beside) === 0 ? 1 : 0;
+}
+
 // The veil as the picture reads it: 1 where a tile is under the veil, over the place and EDGE_M tiles round it (off the place it is lifted
-// only where the place next door has that tile lifted). far is (w + 2 * EDGE_M) * (h + 2 * EDGE_M) numbers, row by row.
+// only where the place next door has that tile lifted, never past the Probe's reach).
+// far is (w + 2 * EDGE_M) * (h + 2 * EDGE_M) numbers, row by row.
 export function seen_far_fill(game, lv, far) {
   const mw = lv.grid.width + 2 * EDGE_M;
   const mh = lv.grid.height + 2 * EDGE_M;
@@ -266,7 +273,8 @@ export function seen_far_fill(game, lv, far) {
       const tx = x - EDGE_M;
       const ty = y - EDGE_M;
       const off = !grid_holds(lv.grid, tx, ty);
-      far[y * mw + x] = (off ? seen_next_door(game, lv, tx, ty) : seen_is_seen(game, lv, tx, ty)) ^ 1;
+      const lifted = off ? seen_next_door(game, lv, tx, ty) & (seen_past_reach(game, lv, tx, ty) ^ 1) : seen_is_seen(game, lv, tx, ty);
+      far[y * mw + x] = lifted ^ 1;
     }
   }
   seen_walls_fill(game, lv, far);

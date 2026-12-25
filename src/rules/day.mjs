@@ -11,7 +11,6 @@ import { weather_act } from './weather.mjs';
 import { strike_land_stray } from './strike.mjs';
 import { night_dusk, night_fall, night_wake } from './night.mjs';
 import { turn_pass } from './turn.mjs';
-import { gift_hollow } from './turn-storm.mjs';
 import { day_part } from '../state/night.mjs';
 
 // How far the clock is from the night (before it starts) or from dawn (at night), as the reference's clockToNext.
@@ -48,7 +47,6 @@ export function day_spend(game, lv, light, on_map = 0) {
   const after = day_part(game.spent);
   if (after === before) return;
   game_emit(game, EV_PART, after, game.spent);
-  gift_hollow(game);
   if (after === PART_DUSK) night_dusk(game, day_to_next(game.spent));
   // the pods of the place he stands in open at the start of morning; a map action leaves the place, and the places open as he comes in
   else if (after === PART_MORNING && !on_map) night_wake(game, lv, 1);

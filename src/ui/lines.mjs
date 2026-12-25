@@ -11,7 +11,7 @@ import { lines_map_edge, lines_map_start, lines_map_reach } from './lines-map.mj
 import { hold_left_phrase } from './hold-lines.mjs';
 import { MID } from './text.mjs';
 import { WAY_CLOSE } from '../data/walk.mjs';
-import { WORD_SWEEP, WORD_SWEEP_SHORT } from '../data/map-words.mjs';
+import { WORD_SWEEP, WORD_SWEEP_SHORT, WORD_SWEEP_LEAST } from '../data/map-words.mjs';
 import {
   GOAL_FIND, GOAL_FEED, GOAL_FED, GOAL_POD, GOAL_HOME, LAST_NO_WAY, BED_HERE, GOAL_TARGET, GOAL_LAST, CHECK_TURN, CHECK_WAY_BACK,
   CHECK_READ_MARK, CHECK_READ_PRINTS,
@@ -88,8 +88,14 @@ function nothing_seen(st) {
 }
 
 // The short form where the long one has no room: "stone north" (the last form tried before nothing).
-function sweep_short(st) {
-  return WORD_SWEEP_SHORT[st.sweep] + ' ' + (st.sweep_way === WAY_CLOSE ? WORD_CLOSE_BY : WORD_WAY[st.sweep_way]);
+function sweep_short(st, words = WORD_SWEEP_SHORT) {
+  return words[st.sweep] + ' ' + (st.sweep_way === WAY_CLOSE ? WORD_CLOSE_BY : WORD_WAY[st.sweep_way]);
+}
+
+// The short form, then the least where it differs (only a warm stone's: "warm north").
+function sweep_forms(st) {
+  const least = sweep_short(st, WORD_SWEEP_LEAST);
+  return least === sweep_short(st) ? [least] : [sweep_short(st), least];
 }
 
 // The place's part of the bottom line (the reference's placeLine): what is to take, "explored" first once it is.
@@ -109,14 +115,32 @@ export function lines_middle(st, land) {
   return dark;
 }
 
+// The words that must stay in the bottom line: the sweep's short form while it is out of sight, with nothing to take too ('' otherwise).
+export function lines_sweep_need(st) {
+  return st.sweep !== 0 && !st.edge ? sweep_short(st) : '';
+}
+
+// The place's forms, longest first. A stone or beat out of sight with things to take: its words never drop, "N to take" and the place
+// give way first. Otherwise the sweep's short form comes last before nothing.
+function place_forms(st, land) {
+  const take = place_line(st, 1);
+  if (st.sweep !== 0 && st.left > 0) {
+    const long = nothing_seen(st);
+    return [land + MID + place_line(st, 0) + MID + long, land + MID + take + MID + long, take + MID + long, long,
+      take + MID + sweep_short(st), ...sweep_forms(st), take];
+  }
+  const forms = [land + MID + place_line(st, 0), land + MID + take, take, st.walked ? WORD_EXPLORED : nothing_seen(st)];
+  // the sweep's read, short, before nothing; a warm stone's last form keeps "warm"
+  if (st.sweep !== 0) forms.push(...sweep_forms(st));
+  return forms;
+}
+
 function middle_forms(st, land) {
   if (st.phase === PHASE_START) return lines_map_start(st, land);
   if (st.phase === PHASE_MAP) return lines_map_reach(st, land);
   if (st.phase !== PHASE_PLACE) return [land];
   if (st.edge) return [lines_map_edge(st)];
-  const state = st.walked ? WORD_EXPLORED : nothing_seen(st);
-  const forms = [land + MID + place_line(st, 0), land + MID + place_line(st, 1), place_line(st, 1), state];
-  if (st.sweep !== 0) forms.push(sweep_short(st));   // the sweep's read, short, before nothing (set only where nothing is left)
+  const forms = place_forms(st, land);
   // a strike mark says what its read adds, before the place
   if (st.check === CHECK_READ_MARK) forms.unshift(...pieces_mark_ctx(st.check_a));
   if (st.check === CHECK_READ_PRINTS) forms.unshift(WORD_PRINTS_READ_CTX);           // prints say what the read does, before the place
@@ -124,8 +148,10 @@ function middle_forms(st, land) {
 }
 
 // A Loika met and not fed, nothing in his hand: the way to fruit leads everything but her own face to face (she is named in the top line).
+// Not while the sweep reads a stone out of sight: its words keep the line.
 function fruit_lead(st, lead) {
-  if (st.fruit_way === 1 && st.left > 0 && st.wl.faced !== 1 && st.wl.cf !== 1) lead.unshift(hold_left_phrase(st.near, 1, st.way));
+  const loika_way = st.fruit_way === 1 && st.left > 0 && st.wl.faced !== 1 && st.wl.cf !== 1;
+  if (loika_way && st.sweep === 0) lead.unshift(hold_left_phrase(st.near, 1, st.way));
   return lead;
 }
 

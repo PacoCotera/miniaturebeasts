@@ -8,10 +8,7 @@ export const LANDMARK_DATA = 3;
 export const LANDMARK_CAMP_NEAR = 2;
 // The landmark kinds that keep a gift (land/landmarks-k.mjs LM_SPLIT and LM_REEDPOOL; the map file stores a kind plus one), and how near
 // the Split Stone's own stone lies to its tile (rules/landmark-gifts.mjs).
-export const LANDMARK_HOLLOW = 0;
 export const LANDMARK_WINDSTEP = 1;
 export const LANDMARK_SPLIT = 2;
 export const LANDMARK_REEDPOOL = 3;
 export const LANDMARK_STONE_NEAR = 3;
-// The Hollow Tree's own bush lies within this many tiles of its tile (rules/turn-storm.mjs gift_hollow).
-export const LANDMARK_BUSH_NEAR = 3;

@@ -6,13 +6,15 @@
 import { MAP_W } from '../data/expedition.mjs';
 import { TIER_SHIELD, TIER_MAX } from '../data/dock.mjs';
 import { HOLD_PODS, MAT_E, POD_MAX } from '../data/hold.mjs';
-import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, DOT_MAX, GRID_MAX, GUIDE_SHOWN, TILE_SHOWN, MARK_TILES } from '../data/probe.mjs';
+import { DOT_HERE, DOT_EXPLORED, DOT_SHOWN, DOT_RING, DOT_MAX, GRID_MAX, GUIDE_SHOWN, TILE_SHOWN, MARK_TILES,
+  TILE_HIDDEN } from '../data/probe.mjs';
 import { ONCE_TILE } from '../data/once.mjs';
 import { once_at } from '../state/once.mjs';
 import { dock_on_exp } from './dock.mjs';
 import { realm_neighbour, realm_crossable, realm_cheb } from '../state/realm.mjs';
 import { TIER_RANGE } from '../data/fit.mjs';
 import { ring_extra, ring_held } from '../state/ring.mjs';
+import { pod_shell } from '../state/pod-shell.mjs';
 import { landmark_count } from './signs-marks.mjs';
 
 export function probe_new() {
@@ -122,7 +124,7 @@ function signs_fill(out, game) {
   out.sign_n = 0;
   for (let i = 0; i < game.once.count && out.sign_n < TILE_SHOWN; i++) {
     const tile = ONCE_TILE[once_at(game.once, i)];
-    if (!(tile >= 0) || MARK_TILES.includes(tile) || sign_listed(out, tile) === 1) continue;
+    if (!(tile >= 0) || MARK_TILES.includes(tile) || TILE_HIDDEN.includes(tile) || sign_listed(out, tile) === 1) continue;
     out.sign[out.sign_n] = tile;
     out.sign_n += 1;
   }
@@ -143,7 +145,7 @@ export function probe_fill(out, game, realm) {
   out.shield = ex ? dock.exp_shield : (dock.probe_seen > 0 ? dock.shield : out.shield_max);
   out.hold = HOLD_PODS;
   out.pod_n = game.hold.pod_n;
-  for (let i = 0; i < out.pod_n; i++) out.pod_shell[i] = game.hold.pod_ground[i];
+  for (let i = 0; i < out.pod_n; i++) out.pod_shell[i] = pod_shell(game.hold.pod_loika[i], game.hold.pod_sp[i], game.hold.pod_ground[i]);
   out.energy = game.hold.mat[MAT_E];
   grid_fill(out, game, realm, ex);
   landmark_count(game, out);
