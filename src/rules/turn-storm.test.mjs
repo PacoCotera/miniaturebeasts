@@ -1,21 +1,26 @@
 // Unit tests of rules/turn-storm.mjs: the storm's marked cells in the turn's stream. Run: node --test src/rules/turn-storm.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { turn_storm } from './turn-storm.mjs';
+import { turn_storm, gifts_dawn, gift_split } from './turn-storm.mjs';
 import { news_new } from './turn-news.mjs';
 import { dice_stream_new, dice_stream_next, dice_stream_chance, dice_pick_index } from './dice.mjs';
 import { TURN_STONE_CHARGES } from '../data/turn.mjs';
-import { game_new, game_set_world, game_place } from '../state/game.mjs';
+import { game_new, game_set_world, game_place, game_cell_lift } from '../state/game.mjs';
 import { far_ch, far_ch_set, far_cup, far_hold } from '../state/far.mjs';
 import { place_hand, place_hand_piece, place_hand_bare } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
+import { game_set_cell, game_set_pos } from '../state/game.mjs';
+import { gift_windstep } from './call-next.mjs';
 import { weather_mark, weather_keep, weather_marks_clear } from '../state/weather.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { far_hold_cells } from './far-hold.mjs';
 import { stones_load } from '../store/stones.mjs';
 import { stones_bytes } from '../store/seed-hand.test.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
+import { mappack_new, mappack_start, mappack_cell, mappack_bytes } from '../land/map-pack.mjs';
+import { mapfile_new, mapfile_load } from '../store/mapfile.mjs';
+import { MAPFILE_CELLS, MAPFILE_TILES_W, MAPFILE_TILES_H } from '../data/mapfile.mjs';
 
 // A realm of passable land with a lake at cell 12, three cells with 2, 1 and 0 stones.
 function game_make() {
@@ -226,4 +231,58 @@ test('a place not held keeps the draw and the turn, and lands the same mark when
   assert.deepEqual([b.fresh_n, b.fresh_x[0], b.fresh_y[0], b.fresh_born[0]], [a.fresh_n, a.fresh_x[0], a.fresh_y[0], a.fresh_born[0]]);
   assert.equal(far.far.strike_n, 0);
   assert.equal(lv.feat_n, later.feat_n);
+});
+
+// The map file of a land whose cell 5 holds a landmark of `kind` (0 hollow tree, 1 windstep, 2 split stone, 3 reedpool) at tile (4, 4).
+function map_with(kind) {
+  const pack = mappack_new();
+  mappack_start(pack, 61);
+  const pic = Array.from({ length: 3 }, () => new Uint8Array(MAPFILE_TILES_W * MAPFILE_TILES_H * 9));
+  for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
+    mappack_cell(pack, { told: 1, flag_x: 0, flag_y: 0, landmark: cell === 5 ? { kind, x: 4, y: 4, name: 'Gift' } : null, pic });
+  }
+  const map = mapfile_new();
+  mapfile_load(map, Uint8Array.from(mappack_bytes(pack)));
+  return map;
+}
+
+test('a found Split Stone charges its own stone, the one nearest its tile, for a storm over its place; not found, none', () => {
+  const g = game_make();
+  g.world.map = map_with(2);                            // the landmark's tile (4, 4); the stones stand at (3, 3) and (4, 4)
+  assert.equal(gift_split(g, g.world, 5), 0, 'not found');
+  assert.equal(far_ch(g.far, 5, 1), -1);
+  game_cell_lift(g, 5, 4, 4);
+  assert.equal(gift_split(g, g.world, 5), 1);
+  assert.equal(far_ch(g.far, 5, 1), 2, 'the stone on its tile');
+  assert.equal(far_ch(g.far, 5, 0), -1, 'the other stone is the storm\'s to draw');
+  assert.equal(gift_split(g, g.world, 9), 0, 'a place with no landmark');
+});
+
+test('a found Reedpool fills the cups of its place at dawn with no storm; one not found fills none', () => {
+  const g = game_make();
+  g.world.map = map_with(3);
+  gifts_dawn(g, g.world);
+  assert.equal(far_cup(g.far, 5), 0, 'not found: nothing');
+  game_cell_lift(g, 5, 4, 4);
+  gifts_dawn(g, g.world);
+  assert.equal(far_cup(g.far, 5), 1);
+  assert.equal(far_cup(g.far, 9), 0, 'only the landmark\'s own place');
+});
+
+test('standing on a found Windstep\'s tile, the Call reads the eight places round it onto the map; off its tile, or not found, it does not', () => {
+  const g = game_make();
+  g.world.map = map_with(1);                            // the landmark's tile (4, 4) in cell 5
+  game_cell_lift(g, 5, 4, 4);
+  game_set_cell(g, 5, 0);
+  game_set_pos(g, 3, 4);
+  gift_windstep(g, g.world);
+  assert.equal(g.rev[4] + g.rev[6], 0, 'off its tile: nothing');
+  game_set_pos(g, 4, 4);
+  gift_windstep(g, g.world);
+  for (const c of [4, 6]) assert.equal(g.rev[c], 1, 'a neighbour is on the map');
+  assert.equal(g.rev[8], 0, 'a place two away is not');
+  game_set_cell(g, 9, 0);
+  g.rev[4] = 0;
+  gift_windstep(g, g.world);
+  assert.equal(g.rev[4], 0, 'a place with no Windstep: nothing');
 });

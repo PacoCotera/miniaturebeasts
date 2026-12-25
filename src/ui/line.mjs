@@ -113,7 +113,9 @@ function line_left_placed(rec, words, sep_b) {
   if (need === '') return line_left_cut(rec, words, sep_b, false);
   const x_end = line_left_cut(rec, words, sep_b - (PAD + 1 + PAD) - type_w(need, 1), true);
   if (middle_for(forms, sep_b - PAD - (x_end + PAD + 1 + PAD)).includes(need)) return x_end;
-  return line_left_cut(rec, words, sep_b, false);
+  const full = line_left_cut(rec, words, sep_b, false);
+  if (middle_for(forms, sep_b - PAD - (full + PAD + 1 + PAD)) !== '') return full;
+  return line_left_cut(rec, words, sep_b - (PAD + 1 + PAD) - type_w(need, 1), true);
 }
 
 // The whole line. words: { ok, back, forms, dim, head }: ok, back: words ('' for none); forms: the middle's candidates, longest first

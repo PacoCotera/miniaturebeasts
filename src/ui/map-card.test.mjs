@@ -21,8 +21,12 @@ import { strike_skull_set } from '../state/strike.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 import { WAY_N } from '../data/walk.mjs';
-import { FEAT_STONE } from '../data/pieces.mjs';
+import { FEAT_STONE, FEAT_CUP } from '../data/pieces.mjs';
 import { world_hold } from '../state/map-world-fixture.test.mjs';
+import { stones_load } from '../store/stones.mjs';
+import { stones_bytes } from '../store/seed-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
 import { PHASE_MAP } from '../data/expedition.mjs';
 import { map_card_lines, map_card_finder, target_name, card_pieces } from './map-card.mjs';
 import { peek_landmark_line } from './map.mjs';
@@ -45,6 +49,14 @@ function game_new_on(days) {
   return game;
 }
 
+// A stone at tile (x, y) of the place at `cell`, and the land's map in the world, so a Split Stone has something to charge.
+function stone_put(game, map, cell, x, y) {
+  game.world.map = map;
+  stones_load(game.world.stones, stones_bytes({ seed: 1, cells: [
+    { cell, w: 28, h: 32, sides: [0, 0, 0, 0], by: [], fits: [[[0, x, y, 0]]] },
+  ] }));
+}
+
 // Lifts the tile (x, y) of the place at `cell`.
 const lift = (game, cell, x, y) => game_cell_lift(game, cell, x, y);
 
@@ -65,7 +77,9 @@ test('a landmark: told and not found, found and named; the place is then called 
   game_set_entered(game, LM_CELL - 1);
   assert.deepEqual(card(game, LM_CELL), ['Surveyed · not seen yet', '? · a landmark', 'rest here once found']);
   lift(game, LM_CELL, LM_TILE[0], LM_TILE[1]);
-  assert.deepEqual(card(game, LM_CELL), ['Test Stone · seen today', 'Test Stone · a landmark', 'rest here at night']);
+  assert.deepEqual(card(game, LM_CELL), ['Test Stone · seen today', 'a landmark · rest here at night'], 'no stone: no gift line');
+  stone_put(game, loaded.map, LM_CELL, LM_TILE[0], LM_TILE[1]);
+  assert.deepEqual(card(game, LM_CELL), ['Test Stone · seen today', 'a landmark · rest here at night', 'charged by every storm']);
 });
 
 test('look around names a found landmark on his tile or within two tiles, and a landmark not found or farther off not at all', () => {
@@ -96,7 +110,10 @@ test('a landmark found that the Station has not named', () => {
   mapfile_load(map, Uint8Array.from(mappack_bytes(pack)));
   const game = game_new_on(1);
   lift(game, 0, 1, 1);
-  assert.deepEqual(card(game, 0, { ...loaded, map }), ['Meadow · seen today', '? · a landmark, not named', 'rest here at night']);
+  stone_put(game, map, 0, 1, 1);
+  const lines = card(game, 0, { ...loaded, map });
+  assert.deepEqual(lines, ['Meadow · seen today', '? · a landmark, not named', 'rest here at night', 'charged by every storm'],
+    'the two promises do not fit one line beside the piece, so as before they stand on two');
 });
 
 test('a name too wide for the line stands alone', () => {
@@ -116,7 +133,7 @@ test('a name too wide for the line stands alone', () => {
   assert.ok(type_w(type_clean(name + ' · seen today'), 0) > MSG_ROOM);
 });
 
-test('the longest landmark name: its line and the promise under it both stand inside the card\'s width', () => {
+test('the longest landmark name: the place line, the landmark line and the gift stand inside the card\'s width', () => {
   const name = 'Stone at the Crossing';
   const pack = mappack_new();
   mappack_start(pack, 61);
@@ -128,10 +145,48 @@ test('the longest landmark name: its line and the promise under it both stand in
   mapfile_load(map, Uint8Array.from(mappack_bytes(pack)));
   const game = game_new_on(1);
   lift(game, 0, 1, 1);
+  stone_put(game, map, 0, 1, 1);
   const lines = card(game, 0, { ...loaded, map });
-  assert.deepEqual(lines.slice(1), [name + ' · a landmark', 'rest here at night']);
+  assert.deepEqual(lines, [name + ' · seen today', 'a landmark · rest here at night', 'charged by every storm']);
   // the line stands after a piece of the map: its room is the card's less the piece's step
   for (const line of lines.slice(1)) assert.ok(type_w(type_clean(line), 0) + MAPCARD_ICON_STEP <= MSG_ROOM, line);
+});
+
+// The land's map with one landmark of `kind` (2 Split Stone, 3 Reedpool) at cell 0, tile (1, 1).
+function gift_map(kind) {
+  const pack = mappack_new();
+  mappack_start(pack, 61);
+  const pic = Array.from({ length: 3 }, () => new Uint8Array(MAPFILE_TILES_W * MAPFILE_TILES_H * 9));
+  for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
+    mappack_cell(pack, { told: 1, flag_x: 0, flag_y: 0, landmark: cell === 0 ? { kind, x: 1, y: 1, name: 'Gift' } : null, pic });
+  }
+  const map = mapfile_new();
+  mapfile_load(map, Uint8Array.from(mappack_bytes(pack)));
+  return map;
+}
+
+test('a Split Stone says "charged by every storm" only where a stone lies near its tile; else the plain card', () => {
+  const map = gift_map(2);
+  const game = game_new_on(1);
+  game.world.map = map;
+  lift(game, 0, 1, 1);
+  assert.deepEqual(card(game, 0, { ...loaded, map }), ['Gift · seen today', 'a landmark · rest here at night']);
+  stone_put(game, map, 0, 1, 1);
+  assert.deepEqual(card(game, 0, { ...loaded, map }), ['Gift · seen today', 'a landmark · rest here at night', 'charged by every storm']);
+});
+
+test('a Reedpool says "full cups every dawn" only where its place holds a dew cup; else the plain card', () => {
+  const map = gift_map(3);
+  const game = game_new_on(1);
+  game.world.lv = new Array(320).fill(null);
+  lift(game, 0, 1, 1);
+  assert.deepEqual(card(game, 0, { ...loaded, map }), ['Gift · seen today', 'a landmark · rest here at night'], 'place not held');
+  const bare = level_make(place_hand(28, 32), new Uint8Array(256));
+  game.world.lv[0] = bare;
+  assert.deepEqual(card(game, 0, { ...loaded, map }), ['Gift · seen today', 'a landmark · rest here at night'], 'held, no cup');
+  bare.feat_n = 1;
+  bare.feat_kind[0] = FEAT_CUP;
+  assert.deepEqual(card(game, 0, { ...loaded, map }), ['Gift · seen today', 'a landmark · rest here at night', 'full cups every dawn']);
 });
 
 test('who was seen here: a Loika by her name, today\'s first and then the latest turn; one seen elsewhere is not on it', () => {

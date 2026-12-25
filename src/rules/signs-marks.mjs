@@ -73,7 +73,7 @@ export function signs_marks(game, world, note_say) {
 // The map of the land in play, or null when the game holds none (a seed with no map file has no landmark).
 function map_of(game) {
   const world = game.world;
-  return world === null || world === undefined || world.map === undefined || world.map.ok !== 1 ? null : world.map;
+  return world === null || world === undefined || world.map === undefined || world.map === null || world.map.ok !== 1 ? null : world.map;
 }
 
 // How many landmarks of the land are found, and how many the land has: out.lm_found and out.lm_total (the Probe's record).
@@ -141,4 +141,11 @@ export function landmark_camp(game) {
   if (known_has_landmark(map, game.cell) === 0 || known_landmark_found(game, map, game.cell) === 0) return 0;
   const near = Math.max(Math.abs(map.lm_x[game.cell] - game.x), Math.abs(map.lm_y[game.cell] - game.y));
   return near <= LANDMARK_CAMP_NEAR ? 1 : 0;
+}
+
+// The kind of the found landmark of the place at `cell` (land/landmarks-k.mjs LM_*): -1 for a place with none, or one not found.
+export function landmark_found_kind(game, cell) {
+  const map = map_of(game);
+  if (map === null || known_has_landmark(map, cell) === 0 || known_landmark_found(game, map, cell) === 0) return -1;
+  return map.lm_kind[cell] - 1;
 }
