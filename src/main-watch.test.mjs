@@ -18,7 +18,7 @@ import { cr_spec } from './state/creature-fixture.mjs';
 import { place_hand } from './store/place-hand.test.mjs';
 import { level_make } from './store/level.mjs';
 import { watch_read } from './rules/watch.mjs';
-import { ACT_UP, ACT_DOWN, ACT_CONFIRM, ACT_BACK, MSG_SIGHT } from './data/codes.mjs';
+import { ACT_UP, ACT_DOWN, ACT_CONFIRM, ACT_BACK } from './data/codes.mjs';
 import { MAP_W, MAP_CELLS, PHASE_PLACE } from './data/expedition.mjs';
 import { HAB_SLEEP, HAB_NONE } from './data/habit.mjs';
 import { BOOK_HABIT } from './data/log.mjs';
@@ -204,7 +204,6 @@ test('the menu\'s Wait ends on a beat of her dew in his sight as on a tell: the 
   screen_press(s.g, s.held, null, ACT_CONFIRM);
   assert.equal(s.g.beats_made, beats + 1, 'a beat was shown');
   assert.equal(menu_is_open(), 0, 'the menu shut on the beat');
-  assert.equal(s.g.msg_kind, MSG_SIGHT, 'and the line says who came into sight');
 });
 
 test('the note card shows her picture of the beat she was noted on, above the rule, and no dashed slot', () => {

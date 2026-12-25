@@ -52,7 +52,6 @@ export const ROW_STAY = 10;   // a place's menu with a partner at heel: her row,
 // a rest at camp runs to.
 export const MENU_WAIT_NONE = -2;
 export const MENU_WAIT_PLAIN = -1;
-export const MENU_WAIT_ONE = -3;   // by day away from a rest: "Wait · one action" (✓ passes one action)
 export const MENU_ROWS_MAX = 8;   // the most rows one menu shows (a place's menu has eight; the sealed screen's six)
 
 // The panel under the Case when it is opened from End expedition (the reference's drawCargo, f901589 index.html 7139-7149;

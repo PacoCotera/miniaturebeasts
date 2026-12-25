@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { keep_still, keep_menu_wait, keep_rest_left, keep_rest_next, keep_wait_row } from './keep.mjs';
 import { day_part } from '../state/night.mjs';
-import { MENU_WAIT_NONE, MENU_WAIT_PLAIN, MENU_WAIT_ONE } from '../data/end.mjs';
+import { MENU_WAIT_NONE, MENU_WAIT_PLAIN } from '../data/end.mjs';
 import { COST_WAIT } from '../data/day.mjs';
 import { press_rest_slice } from './press.mjs';
 import {
@@ -124,10 +124,10 @@ test("the menu's Wait by day rests to the next part with no creature held, at ca
   assert.equal(why_of(camp.game), KEEP_PART);
 });
 
-test("the menu's Wait row: none outside a place, plain at night away, dawn at camp, by day at a rest its part, away one action", () => {
+test("the menu's Wait row: none outside a place, plain at night away from camp, dawn at night at camp, else the part of day the rest runs to, at camp or away", () => {
   const camp = scene(900);
   assert.equal(keep_wait_row(camp.game), day_part(900) + 1);
-  assert.equal(keep_wait_row(scene(300, 0).game), MENU_WAIT_ONE, 'by day away from a rest: one action');
+  assert.equal(keep_wait_row(scene(300, 0).game), day_part(300) + 1);
   assert.equal(keep_wait_row(scene(1560).game), day_part(1560) + 1);
   assert.equal(keep_wait_row(scene(1680, 0).game), MENU_WAIT_PLAIN);
   assert.equal(keep_wait_row(scene(1680).game), 0);   // 'until dawn'

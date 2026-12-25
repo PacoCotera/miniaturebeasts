@@ -3,7 +3,7 @@
 // Pure: strings in, strings out.
 import {
   WORD_TELL, WORD_TELL_NAMED, WORD_TELL_LEAD, WORD_BEAT, WORD_LOST, WORD_NAME, WORD_SHAPE, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN,
-  WORD_SIGHT, WORD_TELL_KEEP, WORD_PLACE_SAID, WORD_NOTE_SAMPLE_OWN,
+  WORD_TELL_KEEP, WORD_PLACE_SAID, WORD_NOTE_SAMPLE_OWN,
   WORD_WANT_SLEEP, WORD_NOTE_ASLEEP, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_NOTE_FIRST,
   WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM,
 } from '../data/habit-words.mjs';
@@ -45,11 +45,6 @@ export function habit_tell_line(st) {
 // msg_a: the beat (the low three bits) and who it is about (her id + 1, above them), as the tell's.
 export function habit_beat_line(st) {
   return WORD_BEAT[st.msg_b][st.msg_a & 7];
-}
-
-// "<Name> comes into sight": msg_a is her id.
-export function habit_sight_line(st) {
-  return loika_name(st.names, st.msg_a) + WORD_SIGHT;
 }
 
 export function habit_lost_line() {
