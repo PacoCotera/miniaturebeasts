@@ -49,8 +49,7 @@ const HERO_HALF = 2;
 // so he does not vanish): each number goes to the dark table's entry for its nearest colour of the page's palette. A colour of the
 // page's own is its own nearest. HERO_HALF is the half-way table of the day's change: each number goes to the page's colour nearest the
 // middle of its own colour and its dusk one (the suit's orange, which has no colour of the page's between, goes to SUIT_HALF by name),
-// so a press moves him by about half of the dusk's step. The same 256 bytes are filled again for the other step; the one table is all
-// he holds.
+// so a press moves him by about half of the dusk's step. The same 256 bytes are filled again for the other step; he holds one table.
 function hero_fill(table, palette, dark, stage) {
   for (let colour = 1; colour < 256; colour++) {
     const own = colour * 3;
@@ -241,8 +240,8 @@ function level_of(part) {
 
 // The explorer's table in the picture `level` (0 to 15) of the change from part `from` to part `to`: whole, in three steps of the window
 // (the outgoing light's, a half-way one, the incoming's), so the matrix has nothing to speckle and no press moves him by more than
-// about 60 hundredths of the old single jump (played: 55 to 58 hundredths). Dusk and dawn step at the same levels, 5 and 11: the ground is as
-// bright as he is where he steps in both.
+// about 60 hundredths of the old single jump (played: 55 to 58 hundredths). Dusk and dawn step at the same levels, 5 and 11: in both the
+// ground is as bright as he is where he steps.
 function hero_stage(from, to, level) {
   const lit_from = level_of(from) === LEVEL_CLEAR ? 0 : HERO_FULL;
   const lit_to = level_of(to) === LEVEL_CLEAR ? 0 : HERO_FULL;
