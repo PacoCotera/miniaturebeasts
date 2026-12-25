@@ -10,7 +10,6 @@ import { haunt_card_is_open } from './ui/haunt-card.mjs';
 import { watch_is_open } from './ui/watch.mjs';
 import { card_is_up } from './ui/card.mjs';
 import { PHASE_PLACE } from './data/expedition.mjs';
-import { dock_frozen } from './rules/dock.mjs';
 import { boot_active } from './main-boot.mjs';
 import { faces_is_open } from './main-faces.mjs';
 
@@ -32,7 +31,7 @@ export const HOLD_MAP = 2;         // a screen that draws the map: the hold step
 // What holding Call does on the screen that is up: "more of what this screen shows" (the peek in the place, the next layers on the start
 // map, the reach view and the menu's Map). Nothing while the boot's screen or a card is up, or the peek is already held.
 export function screen_hold(play) {
-  if (!play.ready || boot_active() === 1 || card_is_up() === 1 || dock_frozen(play.game) === 1) return HOLD_NONE;
+  if (!play.ready || boot_active() === 1 || card_is_up() === 1) return HOLD_NONE;
   const up = screen_up();
   const field = up === SCREEN_FIELD;
   if (up === SCREEN_MAP || (field && play.game.phase !== PHASE_PLACE)) return HOLD_MAP;

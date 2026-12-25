@@ -244,7 +244,7 @@ function game_changed() {
   page_after(play.game);
 }
 
-const hold_can = () => (screen_hold(play) === HOLD_NONE ? 0 : 1);   // Call can be held where the screen says (main-screen.mjs)
+const hold_can = () => (screen_hold(play) === HOLD_NONE || dock_frozen(play.game) === 1 ? 0 : 1);   // where the screen says, never docked
 // The hold of Call begins (1) or ends (0): the map's next layers or the peek; no action, no light, no save.
 function hold_set(on) {
   const hold = screen_hold(play);
@@ -436,7 +436,7 @@ async function game_start() {
   boot_game_on();
   play.ready = 1;
   land_ahead();
-  await page_boot(play, on_key, game_changed, save_text);   // the switch, the Dock, the Station; the save is for the notes and the dock
+  await page_boot(play, on_key, game_changed, save_text, () => dock_frozen(play.game));   // switch, Dock, Station; docked taps do nothing
   await tests_open();
   platform_ready();
 }
