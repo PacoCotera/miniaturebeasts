@@ -62,7 +62,9 @@ export const WORD_SWEEP_SAYS = [
   '', 'The Probe reads a charged stone · ', 'The Probe reads a slow beat · ', 'The Probe reads a warm stone · ',
 ];
 // The short forms of the bottom line, tried where the middle has no room for the long one ("stone north").
-export const WORD_SWEEP_SHORT = ['', 'stone', 'beat', 'stone'];
+export const WORD_SWEEP_SHORT = ['', 'stone', 'beat', 'warm stone'];
+// The last form tried: the warm stone keeps "warm", so it is never taken for a charged one ("warm north").
+export const WORD_SWEEP_LEAST = ['', 'stone', 'beat', 'warm'];
 export const WORD_CARD_SIDE = ' side';
 export const WORD_CARD_MIDDLE = 'in the middle';
 export const WORD_CARD_TRACKS ='Tracks · creatures here';
@@ -77,7 +79,13 @@ export const WORD_SIGN_KEEPS = 'The dotted ring · she keeps here by day.';
 export const WORD_SIGN_SEEN = 'Last seen · she stood here when you last saw her. Faded: an earlier day.';
 export const WORD_CARD_LANDMARK = ' · a landmark';              // after the landmark's name
 export const WORD_CARD_LANDMARK_NO_NAME = '? · a landmark, not named';
-export const WORD_CARD_LANDMARK_TOLD = '? · told by the Station';
+export const WORD_CARD_LANDMARK_TOLD = '? · a landmark';
+export const WORD_CARD_REST = 'rest here at night';             // the card's promise, a line of its own under a found landmark's line
+export const WORD_CARD_REST_TOLD = 'rest here once found';      // the same under a landmark not found
+// The line a landmark's first finding pays with (state of rules/signs-marks.mjs): "<Name> · found · +3 Data", or the count of them.
+export const WORD_LM_NO_NAME = 'A landmark';
+export const WORD_LM_PAID = ' · found · +';
+export const WORD_LM_MORE = [' landmarks found · +', ' Data'];
 export const WORD_CARD_TRAIL = 'Trail · the way you walked';
 // The two lines of names (the editor, bus edf8ca 2026-12-06): the Loikas that keep in the place, the kinds seen in it. The names run on
 // after the words, joined with ', '; names that run past the line's room are cut at the last that fits and end with the count left out.

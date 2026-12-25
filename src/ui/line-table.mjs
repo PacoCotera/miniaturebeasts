@@ -17,7 +17,7 @@ import {
   MSG_SIGN_NOSE_HERE, MSG_SIGN_NOSE_NEAR,
   MSG_SIGN_GLOW_DARK, MSG_SIGN_RING_MORE, MSG_SIGN_HIDE, MSG_RAIN_LULL,
   MSG_SIGN_LANDMARK, MSG_SIGN_LANDMARK_Q, MSG_SIGN_BED, MSG_SIGN_KEEPS, MSG_SIGN_SEEN,
-  MSG_COUNT,
+  MSG_COUNT, MSG_LANDMARK_PAID,
   MSG_LAND_NAMED, MSG_CALL_FRUIT, MSG_CALL_NONE, MSG_TOOK_FRUIT, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK,
   MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_LOIKA, MSG_BLOCK_CREATURE,
   MSG_DUSK, MSG_NIGHT, MSG_NEW_DAY, MSG_TURN_FRUIT, MSG_TURN_MOVED, MSG_TURN_STORM, MSG_TURN_YOUNG, MSG_TURN_QUIET, MSG_RANGE,
@@ -88,7 +88,7 @@ import {
 import { end_lines_far } from './end-lines.mjs';
 import { wait_lines } from './wait-lines.mjs';
 import {
-  pieces_took_charge, pieces_took_essence, pieces_read_mark, pieces_press_no_room, pieces_stone_keeps,
+  pieces_took_charge, pieces_took_essence, pieces_read_mark, pieces_landmark_paid, pieces_press_no_room, pieces_stone_keeps,
 } from './pieces-lines.mjs';
 import {
   WORD_CHECK_TAKE_CHARGE, WORD_CHECK_TAKE_ENERGY,
@@ -188,6 +188,7 @@ MSG_COMPOSE[MSG_SIGN_GLOW_DARK] = (st) => WORD_GLOW_START + st.pt_name + WORD_GL
 MSG_COMPOSE[MSG_TOOK_CHARGE] = pieces_took_charge;
 MSG_COMPOSE[MSG_TOOK_ESSENCE] = pieces_took_essence;
 MSG_COMPOSE[MSG_READ_MARK] = pieces_read_mark;
+MSG_COMPOSE[MSG_LANDMARK_PAID] = pieces_landmark_paid;
 MSG_COMPOSE[MSG_PRESS_NO_ROOM] = pieces_press_no_room;
 MSG_COMPOSE[MSG_STONE_KEEPS] = pieces_stone_keeps;
 

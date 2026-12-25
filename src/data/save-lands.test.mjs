@@ -23,7 +23,7 @@ test('every field of save_new() is in exactly one list, and no list names a fiel
 
 test('the land\'s fields are the three land lists, in the record\'s order of kinds', () => {
   assert.deepEqual(SAVE_LAND, [...SAVE_LAND_KEEPS, ...SAVE_LAND_DAY, ...SAVE_LAND_EXP]);
-  assert.equal(SAVE_LAND.length, 239);
+  assert.equal(SAVE_LAND.length, 240);
 });
 
 test('the fields that name a land are the realm\'s: the list of open lands and the slot beside each pod, sample, Log row', () => {

@@ -25,7 +25,7 @@ import { her_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { ease_env_fill, ease_hidden, ease_part } from './ease.mjs';
 import { notes_louder_waiting } from './notes.mjs';
-import { signs_marks } from './signs-marks.mjs';
+import { signs_marks, landmark_pay } from './signs-marks.mjs';
 import { at_night } from '../state/night.mjs';
 import { weather_level, weather_bank_near, weather_in_bank } from '../state/weather.mjs';
 
@@ -86,6 +86,7 @@ export function signs_after_act(game, lv, world = null) {
   if (ring_extra(game) === 1) game_note_say(game, MSG_SIGN_RING_MORE, 0, 0, SIGN_PRI_NOTICE);   // a Tuliko along: the ring more
   hide_sign(game, lv);
   signs_marks(game, world, game_note_say);
+  landmark_pay(game, SIGN_PRI_NOTICE, game_note_say);   // a landmark found by this act pays; one that found no room waits
   // the Tuikis at his heel lights the night: his sight is five tiles, not three and a half
   if (partner_lights(game) === 1 && at_night(game)) game_note_say(game, MSG_SIGN_GLOW_DARK, 0, 0, SIGN_PRI_NOTICE);
 }

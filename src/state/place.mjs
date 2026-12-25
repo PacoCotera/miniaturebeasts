@@ -15,6 +15,7 @@ export function place_new() {
     entered: 0,
     exp_in: 0,                           // writer: game_set_exp_in, game_exp_in_clear. 1 once he has entered it on this expedition.
     last_in: 0,                          // writer: game_last_in_take. 1 if he had entered it when the last night passed or walk ended.
+    paid: 0,                             // writer: state/paid.mjs game_set_paid. 1 once its landmark has paid (format 56); never cleared.
     walked: 0,                          // writer: game_set_walked. 1 once most of the place's walkable ground is seen ("explored").
     // writer: game_count_call. How many Calls were made in the place (the reference's callsAt): the check button's
     // lead after a Call reads it.

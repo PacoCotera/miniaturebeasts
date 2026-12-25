@@ -4,15 +4,25 @@
 // of his way say nothing (their tile stands in the Probe's list from the start). After an action in a place each mark held there is said
 // as a sign; rules/notes.mjs shows the loudest unspent one and spends it with its Probe tile (data/signs.mjs), so each is said once ever
 // and never two in one press. Reads the map file's landmarks through the world's `map`; writes only through game_note_say.
+// The same landmarks pay their Data once when found (landmark_pay), are counted for the Probe (landmark_count) and are a camp for the
+// night within two tiles of them (landmark_camp, asked by rules/keep.mjs). `paid` is the place's own bit (state/place.mjs): 0 in an older
+// save, so a landmark found before pays too, once; one that does not fit the hold stays unpaid and pays at the next action with room.
 import {
-  MSG_SIGN_LANDMARK, MSG_SIGN_LANDMARK_Q, MSG_SIGN_BED, MSG_SIGN_KEEPS, MSG_SIGN_SEEN,
+  MSG_LANDMARK_PAID, MSG_SIGN_LANDMARK, MSG_SIGN_LANDMARK_Q, MSG_SIGN_BED, MSG_SIGN_KEEPS, MSG_SIGN_SEEN,
 } from '../data/codes.mjs';
 import { ID_MAX } from '../data/night.mjs';
+import { MAT_D, CAP } from '../data/hold.mjs';
+import { LANDMARK_DATA, LANDMARK_CAMP_NEAR } from '../data/marks.mjs';
+import { MAPFILE_CELLS } from '../data/mapfile.mjs';
+import { PHASE_PLACE, PHASE_MAP } from '../data/expedition.mjs';
 import { PEEK_LANDMARK_NEAR } from '../data/map.mjs';
 import { SIGN_PRI_NOTICE } from '../data/signs.mjs';
 import { once_met } from '../data/once-met.mjs';
 import { TILE_LANDMARK, TILE_LANDMARKQ, TILE_BED, TILE_KEEPS, TILE_SEEN } from '../data/probe-tiles.mjs';
 import { once_has } from '../state/once.mjs';
+import { game_set_msg } from '../state/game.mjs';
+import { game_set_paid } from '../state/paid.mjs';
+import { hold_set_mat } from '../state/hold.mjs';
 import { known_has_landmark, known_landmark_found, known_bed, known_keeps, KEEPS_SLOTS } from '../state/map-known.mjs';
 
 // Is there a landmark in his own place: found (found is 1, and near enough for Call to read its name) or told of, not found (found 0)?
@@ -57,4 +67,59 @@ export function signs_marks(game, world, note_say) {
   say(game, note_say, bed_held(game), MSG_SIGN_BED, TILE_BED);
   say(game, note_say, keeps_held(game), MSG_SIGN_KEEPS, TILE_KEEPS);
   say(game, note_say, seen_held(game), MSG_SIGN_SEEN, TILE_SEEN);
+}
+
+// The map of the land in play, or null when the game holds none (a seed with no map file has no landmark).
+function map_of(game) {
+  const world = game.world;
+  return world === null || world === undefined || world.map === undefined || world.map.ok !== 1 ? null : world.map;
+}
+
+// How many landmarks of the land are found, and how many the land has: out.lm_found and out.lm_total (the Probe's record).
+export function landmark_count(game, out) {
+  const map = map_of(game);
+  out.lm_found = 0;
+  out.lm_total = 0;
+  if (map === null) return;
+  for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
+    if (known_has_landmark(map, cell) === 0) continue;
+    out.lm_total += 1;
+    out.lm_found += known_landmark_found(game, map, cell);
+  }
+}
+
+// Pays the landmarks found and not yet paid, as many as the hold has room for, and says it in one line: "<Name> · found · +3 Data", or for
+// several together their count. Returns how many paid. Called after an action in a place (rules/signs.mjs) and at a load into the field.
+// pri: the priority of the line among the press's notes (note_say: game_note_say, handed in by
+// rules/signs.mjs); 0 sets it as the box's own line (a load into the field, which has no press).
+export function landmark_pay(game, pri, note_say) {
+  const map = map_of(game);
+  if (map === null) return 0;
+  let paid = 0;
+  let last = -1;
+  for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
+    if (game.place[cell].paid === 1 || known_landmark_found(game, map, cell) === 0) continue;
+    if (CAP - game.hold.mat[MAT_D] < LANDMARK_DATA) break;   // full: it stays unpaid
+    hold_set_mat(game.hold, MAT_D, game.hold.mat[MAT_D] + LANDMARK_DATA);
+    game_set_paid(game, cell);
+    paid += 1;
+    last = cell;
+  }
+  if (paid > 0 && pri > 0) note_say(game, MSG_LANDMARK_PAID, paid, last, pri);
+  if (paid > 0 && pri === 0) game_set_msg(game, MSG_LANDMARK_PAID, paid, last);
+  return paid;
+}
+
+// A game opened in the field (a load, a land taken up): what was found before it paid pays now, as many as fit, and the box says it.
+export function landmark_pay_load(game) {
+  return game.phase === PHASE_PLACE || game.phase === PHASE_MAP ? landmark_pay(game, 0, null) : 0;
+}
+
+// Is he on a found landmark's tile, or within LANDMARK_CAMP_NEAR tiles of it, in its own place? At night it is a camp (keep.mjs).
+export function landmark_camp(game) {
+  const map = map_of(game);
+  if (map === null || game.cell < 0 || game.phase !== PHASE_PLACE) return 0;
+  if (known_has_landmark(map, game.cell) === 0 || known_landmark_found(game, map, game.cell) === 0) return 0;
+  const near = Math.max(Math.abs(map.lm_x[game.cell] - game.x), Math.abs(map.lm_y[game.cell] - game.y));
+  return near <= LANDMARK_CAMP_NEAR ? 1 : 0;
 }

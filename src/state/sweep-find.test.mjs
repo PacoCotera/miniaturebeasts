@@ -80,6 +80,9 @@ test('the bottom line has the short form "stone north" last, before nothing', ()
   assert.equal(forms[forms.length - 1], 'stone north');
   st.sweep = 2; st.sweep_way = WAY_CLOSE;
   assert.equal(lines_middle(st, 'meadow').at(-1), 'beat close by');
+  st.sweep = 3; st.sweep_way = WAY_N;
+  const warm = lines_middle(st, 'meadow');
+  assert.deepEqual(warm.slice(-2), ['warm stone north', 'warm north'], 'a warm stone is never "stone north", the charged one\'s');
 });
 
 test('the arrival line says a stone, and both on two lines with the nearer first', () => {

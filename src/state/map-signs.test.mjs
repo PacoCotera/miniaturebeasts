@@ -92,11 +92,11 @@ test('the book keeps three entries when few cells are shown, the beats first, th
     'the beat, then the charges of cells 30 and 31');
 });
 
-test('a warm and a charged place compete for one slot: the charged one shows; a warm stone ranks above the tracks', () => {
+test('a warm and a charged place compete for a slot: the charged one shows; a warm and a tracks place: the tracks show', () => {
   const g = game_with(7, [30], SWEEP_WARM);
   game_sweep_put(g, 31, 0, SWEEP_BOLT, 0);
   game_sweep_put(g, 32, 0, SWEEP_WARM, 0);
-  game_sweep_put(g, 33, 0b1, 0, 0);
+  game_sweep_put(g, 33, 0, SWEEP_WARM, 0);
   assert.deepEqual([30, 31, 32, 33].map((c) => known_signs(g)[c]),
     [SIGN_WARM, SIGN_BOLT, SIGN_WARM, 0], 'three slots: bolt first, then the warm ones');
   const h = game_with(7, [30, 32], SWEEP_WARM);
@@ -107,7 +107,7 @@ test('a warm and a charged place compete for one slot: the charged one shows; a 
   game_sweep_put(t, 20, 0b1, 0, 0);
   game_sweep_put(t, 21, 0b1, 0, 0);
   game_sweep_put(t, 22, 0b1, 0, 0);
-  assert.deepEqual([30, 20, 21, 22].map((c) => known_signs(t)[c]), [SIGN_WARM, SIGN_TRACKS, SIGN_TRACKS, 0], 'warm before tracks');
+  assert.deepEqual([30, 20, 21, 22].map((c) => known_signs(t)[c]), [0, SIGN_TRACKS, SIGN_TRACKS, SIGN_TRACKS], 'tracks before warm');
 });
 
 test('the cap is 40 % of the cells the map shows, rounded down', () => {

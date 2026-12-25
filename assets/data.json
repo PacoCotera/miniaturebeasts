@@ -190,7 +190,7 @@
   {
    "name": "words/map-words",
    "file": "src/data/map-words.mjs",
-   "sha256": "5efcd84e1eda73416cdb3659f3da35a9cedb1576ca6032902f1397628ed60466",
+   "sha256": "fef30942183eaf6b9ec5599cf8e27382ce8b5e6cde4d9870098defa8ec98b3ae",
    "origin": "ours",
    "given_by": "the editor's, internal repo bus 0958ef6e0e, 2026-12-02 (the header); the reach view's words are the reference's MAP_TEXT",
    "made": "typed",
@@ -233,7 +233,7 @@
   {
    "name": "words/probe-words",
    "file": "src/data/probe-words.mjs",
-   "sha256": "8d1a69a181926d55e081df27e332910cdd00adcc5f5ef82fcf27e0f1fbf833b4",
+   "sha256": "3f4400de3077599dd27ff546aa622f9cda926194fb0c8aade646ca9cd255c935",
    "origin": "game",
    "path": [
     "prototypes/exploration/index.html",

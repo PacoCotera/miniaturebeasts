@@ -237,6 +237,7 @@ const ADDED = {
   53: [],   // nobody has settled: the quiet counts, the places' settle moments and the acts start at 0
   54: [],   // the day is 1800 light: no new field
   55: ['mibi_vigour'],   // none handed over: full vigour, no elder
+  56: ['pl_paid'],   // no landmark has paid yet
 };
 
 export function state_apply(rec, format, written) {
