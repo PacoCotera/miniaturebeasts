@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { named_fill, named_fill_start } from '../state/named.mjs';
+import { reach_of } from '../state/reach.mjs';
 import { call_next_door } from './call-next.mjs';
 import { game_new, game_set_out, game_set_cell, game_set_pos, game_is_named, game_place, game_note_add } from '../state/game.mjs';
 import { NOTE_PRI_DAY, NOTE_PRI_PLAIN } from '../data/day.mjs';
@@ -35,7 +36,7 @@ test('the reach names its land and the water beside it inside the range, never a
   assert.equal(game_is_named(g, at(4, 5)), 0);
 });
 
-test('a start the realm lists takes its reach from the realm; one it does not list has no list until a record gives it', () => {
+test('a start the realm lists takes its reach from the realm; one it does not list gets the spread inside its range', () => {
   const r = realm();
   r.start_n = 1; r.start_cell[0] = at(5, 5); r.reach[0] = at(5, 5); r.reach[1] = at(4, 5); r.reach_n[0] = 2;
   const g = game_new();
@@ -45,7 +46,9 @@ test('a start the realm lists takes its reach from the realm; one it does not li
   const h = game_new();
   game_set_out(h, at(9, 9), 1);
   named_fill_start(h, r);
-  assert.equal(h.named_n, 0);
+  assert.equal(reach_of(r, at(9, 9), 1), 9);   // its own place and the eight round it (range 1, every place crossable)
+  assert.equal(game_is_named(h, at(9, 10)), 1);
+  assert.equal(game_is_named(h, at(9, 11)), 0);
 });
 
 test('the Call lifts the neighbour the reach names from inside the place, and says so; a neighbour it does not name stays under the veil', () => {

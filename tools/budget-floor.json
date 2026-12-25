@@ -1,5 +1,5 @@
 {
- "total": 2715514,
+ "total": 2715755,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the creatures' walking-distance fields, 40 at most": 53760,
   "the game record, without its places": 37402
  },
- "internal": 170513,
+ "internal": 170754,
  "raises": [
   {
    "before": 2496710,
@@ -658,6 +658,16 @@
    ],
    "why": "design's grant for the Tuliko's ring, round 2 (internal job tuliko-partner-ring-2, up to +72 bytes): the second Probe's page draws its grid again, 11 across at most (121 dots, one object each instead of two): total 2,715,483 to 2,715,523 (+40)",
    "commit": "ca4f0618d"
+  },
+  {
+   "before": 2715514,
+   "after": 2715755,
+   "rows": [
+    "the total: 2715514 -> 2715755",
+    "the internal rows: 170513 -> 170754"
+   ],
+   "why": "one shared list of 121 cells (242 bytes) for the reach of a start the realm does not list: the Probe page, the set-out, the lead and the end count all read it",
+   "commit": "fae0825a56"
   }
  ]
 }

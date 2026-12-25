@@ -13,8 +13,8 @@ import { land_put_away, land_bring_in, land_walked_now } from './store/save/land
 import { land_of_record } from './store/land.mjs';
 import { resume_open } from './rules/resume.mjs';
 import { away_set } from './state/cross.mjs';
-import { realm_start_index } from './state/realm.mjs';
-import { MAP_CELLS, REACH_MAX } from './data/expedition.mjs';
+import { reach_of, REACH_CELLS } from './state/reach.mjs';
+import { MAP_CELLS } from './data/expedition.mjs';
 
 // The grounds he entered on this expedition, one bit each, in the land `world` (what the end reads of a land that is away).
 export function land_grounds(game, world) {
@@ -95,13 +95,11 @@ export function land_change(rec, game, world, ask, far) {
 
 // The places of the reach of a land that is away explored on this expedition, and the places its reach has: `rec` holds the land's fields,
 // `world` is the land (the reach is the realm's, the walked flags the land's own marks: no place need be held).
-function land_reach(rec, world, out) {
-  const realm = world.realm;
-  const at = realm_start_index(realm, rec.exp_start);
-  if (at < 0) return;
-  out.total += realm.reach_n[at];
-  for (let k = 0; k < realm.reach_n[at]; k++) {
-    const cell = realm.reach[at * REACH_MAX + k];
+function land_reach(rec, world, range, out) {
+  const count = reach_of(world.realm, rec.exp_start, range);
+  out.total += count;
+  for (let k = 0; k < count; k++) {
+    const cell = REACH_CELLS[k];
     if (rec.been[cell] !== 0 && rec.walked[cell] !== 0) out.found += 1;
   }
 }
@@ -118,7 +116,7 @@ export function away_fill(rec, game, worlds) {
     grounds |= rec.land_grounds[row];
     const world = worlds.get(rec.land_slot[row]);
     const text = save_new();
-    if (world !== undefined && codec_unpack(rec.land_away[row], SAVE_LAND, text) === SAVE_OK) land_reach(text, world, reach);
+    if (world !== undefined && codec_unpack(rec.land_away[row], SAVE_LAND, text) === SAVE_OK) land_reach(text, world, game.range, reach);
   }
   away_set(game.away, places, grounds, reach.found, reach.total);
 }
