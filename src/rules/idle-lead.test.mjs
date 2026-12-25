@@ -22,6 +22,7 @@ import { HOW_SLAB } from '../data/hold.mjs';
 import { PART_FROM } from '../data/day.mjs';
 import { WAY_N, WAY_E, WAY_S, WAY_W } from '../data/walk.mjs';
 import { game_set_lead } from '../state/lead.mjs';
+import { named_fill_start } from '../state/named.mjs';
 
 const REPLAYS = ['expedition-s1-c196-map', 'acts-s1-c196-random-a', 'acts-s1-c196-random-b', 'acts-s1-c196-random-c', 'acts-s1-c196-random-d'];
 const KEYS = { up: KEY_UP, down: KEY_DOWN, left: KEY_LEFT, right: KEY_RIGHT, call: KEY_CALL, confirm: KEY_CONFIRM };
@@ -102,9 +103,10 @@ function realm_made(reach) {
 }
 
 // The game in the place of cell `cell` after `calls` Calls, set out from 100, having been in the cells of `been`.
-function game_in(cell, calls, been) {
+function game_in(cell, calls, been, w) {
   const g = game_new();
   game_set_out(g, 100, 3);
+  named_fill_start(g, w.realm);
   game_set_cell(g, cell, cell);
   game_set_phase(g, PHASE_PLACE);
   for (const c of been) game_map_been(g, c);
@@ -121,35 +123,36 @@ test('no places to walk to (w null), no start, or no Call yet in the place: no l
   const w = world_new(realm_made([100, 101]));
   world_add(w, 100, place(12, 12, [OPEN_E]));
   world_add(w, 101, place(12, 12, []));
-  const g = game_in(100, 1, [100]);
+  const g = game_in(100, 1, [100], w);
   assert.equal(idle_lead(g, null, w.lv[100]), 0);
   assert.equal(idle_lead(g, w, w.lv[100]), WAY_E);              // the control: one opening east, to a cell of the reach not walked yet
-  assert.equal(idle_lead(game_in(100, 0, [100]), w, w.lv[100]), 0);   // no Call here
-  const nostart = game_in(100, 1, [100]);
+  assert.equal(idle_lead(game_in(100, 0, [100], w), w, w.lv[100]), 0);   // no Call here
+  const nostart = game_in(100, 1, [100], w);
   nostart.start_cell = -1;
   assert.equal(idle_lead(nostart, w, w.lv[100]), 0);
 });
 
-test('a start that is no start place of the realm gives no lead', () => {
-  const w = world_new(realm_made([100, 101]));
+test('an expedition from a start the realm does not list leads to a place of the spread of its reach not walked yet', () => {
+  const r = realm_made([]);
+  r.start_n = 0;
+  const w = world_new(r);
   world_add(w, 100, place(12, 12, [OPEN_E]));
   world_add(w, 101, place(12, 12, []));
-  const g = game_in(100, 1, [100]);
-  game_set_out(g, 5, 3);
-  assert.equal(idle_lead(g, w, w.lv[100]), 0);
+  const g = game_in(100, 1, [100], w);
+  assert.equal(idle_lead(g, w, w.lv[100]), WAY_E);
 });
 
 test('the lead toward the nearest side that leads on to a cell of the reach not walked yet; a side that leads off the reach or to a cell walked already is not one', () => {
   const w = world_new(realm_made([100, 101, 100 + MAP_W]));
   world_add(w, 100, place(12, 12, [OPEN_N, OPEN_E, OPEN_S]));
   world_add(w, 101, place(12, 12, []));
-  const g = game_in(100, 1, [100]);
+  const g = game_in(100, 1, [100], w);
   game_set_pos(g, 10, 6);
   assert.equal(idle_lead(g, w, w.lv[100]), WAY_E);              // north leads off the reach (cell 100 - MAP_W is not in it), south and east do: east is nearer from 10,6
-  const h = game_in(100, 1, [100, 101]);
+  const h = game_in(100, 1, [100, 101], w);
   game_set_pos(h, 10, 6);
   assert.equal(idle_lead(h, w, w.lv[100]), WAY_S);              // east's cell has been walked: only south is left
-  const k = game_in(100, 1, [100, 101, 100 + MAP_W]);
+  const k = game_in(100, 1, [100, 101, 100 + MAP_W], w);
   assert.equal(idle_lead(k, w, w.lv[100]), 0);                  // every cell of the reach walked: nothing to lead to
 });
 
@@ -157,7 +160,7 @@ test('an opening on the map\'s edge, off the map, leads nowhere', () => {
   const w = world_new(realm_made([0, 1]));
   w.realm.start_cell[0] = 0;
   world_add(w, 0, place(12, 12, [OPEN_N, OPEN_W]));
-  const g = game_in(0, 1, [0]);
+  const g = game_in(0, 1, [0], w);
   game_set_out(g, 0, 3);
   assert.equal(idle_lead(g, w, w.lv[0]), 0);
 });
@@ -165,13 +168,13 @@ test('an opening on the map\'s edge, off the map, leads nowhere', () => {
 test('the nearest opening wins by how far along its side his tile is plus twice how far he is from it; the first of the nearest wins a tie', () => {
   const w = world_new(realm_made([100, 99, 101]));
   world_add(w, 100, place(12, 12, [OPEN_W, OPEN_E]));
-  const g = game_in(100, 1, [100]);
+  const g = game_in(100, 1, [100], w);
   game_set_pos(g, 6, 4);
   assert.equal(idle_lead(g, w, w.lv[100]), WAY_W);              // x 6 is nearer the west (6) than the east (12 - 6): equal, the first (west) wins the tie
-  const h = game_in(100, 1, [100]);
+  const h = game_in(100, 1, [100], w);
   game_set_pos(h, 8, 4);
   assert.equal(idle_lead(h, w, w.lv[100]), WAY_E);
-  const k = game_in(100, 1, [100]);
+  const k = game_in(100, 1, [100], w);
   game_set_pos(k, 3, 4);
   assert.equal(idle_lead(k, w, w.lv[100]), WAY_W);
 });
@@ -182,7 +185,7 @@ test('a thing to take in a place of the reach already walked in leads toward it,
   const there = place(12, 12, []);
   there.veilable.fill(0);
   world_add(w, 101, there);
-  const g = game_in(100, 1, [100, 101]);
+  const g = game_in(100, 1, [100, 101], w);
   podw_put(game_place(g, 101).pod, 5, 5, 0, HOW_SLAB);
   assert.equal(idle_lead(g, w, w.lv[100]), WAY_E);              // the pod next door east; the way out is west
 });
@@ -193,12 +196,12 @@ test('a thing to take under the veil, or with no ground to reach it, in a walked
   const there = place(12, 12, []);
   there.veilable.fill(1);                                       // under the veil
   world_add(w, 101, there);
-  const g = game_in(100, 1, [100, 101]);
+  const g = game_in(100, 1, [100, 101], w);
   podw_put(game_place(g, 101).pod, 5, 5, 0, HOW_SLAB);
   assert.equal(idle_lead(g, w, w.lv[100]), WAY_W);              // the way out, not the hidden pod
   there.veilable.fill(0);
   there.grid.reach.fill(0);                                     // no ground to reach it
-  const h = game_in(100, 1, [100, 101]);
+  const h = game_in(100, 1, [100, 101], w);
   podw_put(game_place(h, 101).pod, 5, 5, 0, HOW_SLAB);
   assert.equal(idle_lead(h, w, w.lv[100]), WAY_W);
 });
@@ -211,7 +214,7 @@ test('a thing to take in a place not walked in this reach is no lead; the neares
     p.veilable.fill(0);
     world_add(w, c, p);
   }
-  const g = game_in(100, 1, [100, 101]);                        // 99 and 100 + MAP_W not walked in
+  const g = game_in(100, 1, [100, 101], w);                        // 99 and 100 + MAP_W not walked in
   podw_put(game_place(g, 99).pod, 5, 5, 0, HOW_SLAB);
   podw_put(game_place(g, 100 + MAP_W).pod, 5, 5, 0, HOW_SLAB);
   assert.equal(idle_lead(g, w, w.lv[100]), 0);                  // none walked in has one
@@ -226,7 +229,7 @@ test('a thing to take in sight in this very place leaves no lead: the check butt
   here.veilable.fill(0);
   world_add(w, 100, here);
   world_add(w, 101, place(12, 12, []));
-  const g = game_in(100, 1, [100]);
+  const g = game_in(100, 1, [100], w);
   assert.equal(idle_lead(g, w, here), WAY_E);
   podw_put(game_place(g, 100).pod, 3, 3, 0, HOW_SLAB);
   assert.equal(idle_lead(g, w, here), 0);
@@ -235,7 +238,7 @@ test('a thing to take in sight in this very place leaves no lead: the check butt
 test('the lead is kept for the place, the Call and the pods lying and carried: it points where it did when it was made', () => {
   const w = world_new(realm_made([100, 101, 99]));
   world_add(w, 100, place(12, 12, [OPEN_W, OPEN_E]));
-  const g = game_in(100, 1, [100]);
+  const g = game_in(100, 1, [100], w);
   game_set_pos(g, 2, 4);
   assert.equal(idle_lead(g, w, w.lv[100]), WAY_W);
   game_set_pos(g, 10, 4);
@@ -252,7 +255,7 @@ test('the lead is made again when the cell he stands in is not the one it was ke
   const w = world_new(realm_made([100, 101, 99]));
   world_add(w, 100, place(12, 12, [OPEN_W]));
   world_add(w, 101, place(12, 12, [OPEN_N]));
-  const g = game_in(100, 1, [100]);
+  const g = game_in(100, 1, [100], w);
   assert.equal(idle_lead(g, w, w.lv[100]), WAY_W);
   game_set_lead(g, { cell: 101, calls: g.calls, pods: 0, held: 0, way: WAY_S });                  // a lead kept for another cell
   assert.equal(idle_lead(g, w, w.lv[100]), WAY_W);
@@ -263,7 +266,7 @@ test('a lead of none is never kept: asked again after a place with a way out is 
   const w = world_new(realm_made([100, 101]));
   const p = place_of(12, 12, []);
   world_add(w, 100, level_make(p, blocked));
-  const g = game_in(100, 1, [100]);
+  const g = game_in(100, 1, [100], w);
   assert.equal(idle_lead(g, w, w.lv[100]), 0);
   place_hand_open(p, OPEN_E.side, OPEN_E.from, OPEN_E.to);
   w.lv[100] = level_make(p, blocked);

@@ -17,6 +17,7 @@ import { HOW_NIGHT } from '../src/data/night.mjs';
 import { CHECK_OFFER, CHECK_TAKE_HER } from '../src/data/codes.mjs';
 import { TILE_KEY, ST_IDLE, NO_FLIGHT } from '../src/data/creatures.mjs';
 import { realm_load } from '../src/store/realm.mjs';
+import { named_fill_start } from '../src/state/named.mjs';
 import { realm_json_bytes } from '../tools/seed-pack.mjs';
 import { world_new, world_add } from '../src/state/world.mjs';
 import { game_set_out, game_set_cell, game_set_phase, game_set_entered, game_set_exp_in } from '../src/state/game.mjs';
@@ -148,6 +149,7 @@ for (const path of replays) {
     const w = world_new(realm_load(realm_json_bytes(json(here('../baked/realm.json')))).realm);
     world_add(w, doc.cell, lv);
     game_set_out(g, doc.cell, 2);   // the first tier's range
+    named_fill_start(g, w.realm);   // the set-out's reach, which the end counts
     game_set_cell(g, doc.cell, doc.cell);
     game_set_phase(g, PHASE_PLACE);
     game_set_entered(g, doc.cell);

@@ -6,6 +6,7 @@ import { stones_set_out } from './stones.mjs';
 import { warm_draw, warm_new, warm_choose, warm_ensure } from './stones-warm.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { game_new, game_named_add } from '../state/game.mjs';
+import { named_fill_start } from '../state/named.mjs';
 import { piece_set_wt, piece_set_ws } from '../state/pieces.mjs';
 import { world_new } from '../state/world.mjs';
 import { stones_load, STONES_OK } from '../store/stones.mjs';
@@ -85,6 +86,15 @@ test('the warm choice is the first 6 to 8 of the reference\'s order, and lists t
     for (let c = 0; c < MAP_CELLS; c++) { const p = g.place[c].piece; for (let i = 0; i < p.warm_n; i++) got.add(c + ':' + p.warm_id[i]); }
     assert.deepEqual([...got].sort(), [...want].sort());
   }
+});
+
+test('a start the realm does not list has its warm stones from the spread of its reach', () => {
+  const { g, w } = reach_of(10, 0);
+  g.named_n = 0;
+  g.range = 2;
+  named_fill_start(g, w.realm);
+  assert.equal(g.named_n, 9);   // the start in the map's corner, 3 x 3 places inside range 2 (the map's edge cuts the square)
+  assert.ok(warm_choose(g, w, warm_new()) > 0);
 });
 
 test('a stone with a storm charge, or drawn this turn, is not a candidate', () => {

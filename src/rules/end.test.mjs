@@ -8,7 +8,7 @@ import { game_new, game_set_out, game_set_cell, game_set_phase, game_set_entered
 import { hold_set_mat, hold_pod_put_her, hold_sample_put } from '../state/hold.mjs';
 import { bay_seal } from '../state/bay.mjs';
 import { world_new, world_add } from '../state/world.mjs';
-import { PHASE_MAP, PHASE_PLACE, MAP_W } from '../data/expedition.mjs';
+import { PHASE_MAP, PHASE_PLACE, MAP_W, MAP_CELLS } from '../data/expedition.mjs';
 import { ITEM_TUFT, GROUND_ROCK, HOW_SLAB } from '../data/hold.mjs';
 import { her_seen_put, her_fruit_put } from '../state/her.mjs';
 import {
@@ -25,7 +25,8 @@ import { NO_LOIKA, HOW_NIGHT } from '../data/night.mjs';
 function started() {
   const p = place_hand(2, 2);
   p.ground = GROUND_ROCK;
-  const w = world_new({ start_n: 0, start_cell: new Int16Array(8), reach: new Int16Array(200), reach_n: new Uint8Array(8) });
+  const land = { pass: new Uint8Array(MAP_CELLS), water: new Uint8Array(MAP_CELLS), island: new Uint8Array(MAP_CELLS) };
+  const w = world_new({ ...land, start_n: 0, start_cell: new Int16Array(8), reach: new Int16Array(200), reach_n: new Uint8Array(8) });
   world_add(w, 100, level_make(p, Uint8Array.from([0, 1])));
   const g = game_new();
   game_set_out(g, 100, 2);
