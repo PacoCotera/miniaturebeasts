@@ -250,7 +250,8 @@ function tag_ask(game, look, world, id) {
 export function fx_screen(game, look, world, status) {
   fxs.ring_on = status.wl.ring > 0 ? 1 : 0;
   counters_show(game.hold.mat, fxs.fx.pop_at, look.now, look.motion);
-  plates_show({ have: game.dock.exp_shield, max: game.dock.exp_smax, lost: fxs.fx.plate_i, at: fxs.fx.plate_at }, look.now, look.motion);
+  const plates = { have: game.dock.exp_shield, max: game.dock.exp_smax, lost: fxs.fx.plate_i, at: fxs.fx.plate_at, pods: game.hold.pod_n };
+  plates_show(plates, look.now, look.motion);
   floats_show(fxs.fx, look.cam, look.now, look.motion, world === 1 ? 1 : 0);
   tag_ask(game, look, world, status.tag);
   nametag_show(tag_in, status.names, status.tag, world !== 0 ? 1 : 0);
