@@ -31,7 +31,7 @@ import { pods_to_case } from './pods.mjs';
 import { hold_pod_room } from './hold.mjs';
 import { bed_kept } from './bed.mjs';
 import { target_at_dusk } from './target.mjs';
-import { roster_index } from '../state/roster.mjs';
+import { roster_bold } from '../state/roster.mjs';
 import { game_cr_remove_at, game_cr_add, game_cr_haunts, creature_spec_new } from '../state/creature.mjs';
 
 
@@ -260,8 +260,7 @@ export function pod_opens(game, lv, i, always) {
   WAKING.y = pods.y[i];
   // She wakes as herself: her bold is the realm list's (the blank spec holds 0); one the list does not hold wakes with bold 0. The list
   // holds no other field of the creature (shed_exp is read from the list itself; her doings and haunts are drawn in wake_here).
-  const at = roster_index(game.roster, WAKING.id);
-  WAKING.bold = at < 0 ? 0 : game.roster.bold[at];
+  WAKING.bold = roster_bold(game.roster, WAKING.id);
   podw_remove(pods, i);
   game_emit(game, EV_WOKE, WAKING.id, 0);
   wake_here(game, lv, WAKING, always);

@@ -68,6 +68,12 @@ export function roster_sp(roster, id) {
   return at < 0 ? 0 : roster.sp[at];
 }
 
+// The bold of the creature with this id, or 0 for one the list does not hold.
+export function roster_bold(roster, id) {
+  const at = roster_index(roster, id);
+  return at < 0 ? 0 : roster.bold[at];
+}
+
 // The place in the list of the creature with this id, or -1.
 export function roster_index(roster, id) {
   for (let i = 0; i < roster.count; i++) if (roster.id[i] === id) return i;
