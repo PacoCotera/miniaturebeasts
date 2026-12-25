@@ -3,26 +3,56 @@
 // sizes obeyed.
 // Each of the pieces is a solid square of its own colour, so a pixel says which piece stands there.
 // Run: node --test src/render/mapmarks.test.mjs
+import { MARK_TILES } from '../data/probe.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { land_make, FLAG, FLAG_TILE, LM_CELL, LM_TILE } from './map-fixture.test.mjs';
-import { mapmarks_draw } from './mapmarks.mjs';
+import { mapmarks_draw, MAPPLATE_LIFT } from './mapmarks.mjs';
 import { game_new, game_trod_put, game_sweep_put } from '../state/game.mjs';
 import { her_seen_put } from '../state/her.mjs';
 import { dock_known_add } from '../state/dock.mjs';
 import { stones_new } from '../state/stones.mjs';
 import { podw_put, podw_set_buried } from '../state/hold.mjs';
 import { VIEW_W, VIEW_H } from '../data/walk.mjs';
+import { MAPFILE_CELLS_W } from '../data/mapfile.mjs';
 import {
   MAP_SIZE_REACH, MAP_SIZE_WHOLE, MAP_SIZE_CLOSE, MAPPIECES, MAPPIECE_FLAG_20, MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_Q_40,
   MAPPIECE_LANDMARK_FOUND_20, MAPPIECE_LANDMARK_FOUND_40, MAPPIECE_GATE_20, MAPPIECE_GATE_40, MAPPIECE_POD_20, MAPPIECE_SKULL_20,
-  MAPMARK_ROWS, MAPMARK_SKULL, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_LOIKA_SEEN_20, MAPPIECE_LOIKA_SEEN_40,
+  MAPMARK_ROWS, MAPMARK_SKULL, MAPMARK_TRODDEN, MAPMARK_BEAT, MAPMARK_BOLT, MAPMARK_FLAG, MAPMARK_LANDMARK_Q, MAPMARK_LANDMARK_FOUND,
+  MAPMARK_POD, MAPMARK_LOIKA_SEEN, MAPMARK_LOIKA_EARLIER, MAPMARK_KEEPS, MAPMARK_BED, MAPMARK_BED_PIP, MAPMARK_KINDS, MAPMARK_OWN,
+  MARK_SHAPES, MAPSTAND_ROW, MAPROW_INSET, MAPPIECE_LOIKA_SEEN_20, MAPPIECE_LOIKA_SEEN_40,
   MAPPIECE_TRODDEN_20, MAPPIECE_TRODDEN_40, MAP_SHOW, LAYER_MIBIS, LAYER_FINDS, LAYER_TRAIL, MAPPIECE_BEAT_20, MAPPIECE_BOLT_20,
   MAPPIECE_BEAT_40, MAPPIECE_BOLT_40, SWEEP_ALL, SWEEP_BOLT,
 } from '../data/map.mjs';
 import { strike_skull_set } from '../state/strike.mjs';
+import {
+  TILE_COUNT, TILE_REF_COUNT, TILE_WAY, TILE_TARGET, TILE_REACH, TILE_CURSOR, TILE_STORM, TILE_FOGBANK, TILE_CHARGED, TILE_WARM,
+  TILE_DEW, TILE_TUFT, TILE_FRUIT, TILE_POD, TILE_STRIKE, TILE_DOTS, TILE_SKULL, TILE_BEAT, TILE_BOLT, TILE_FLAG, TILE_LANDMARKQ,
+  TILE_LANDMARK, TILE_SEEN, TILE_KEEPS, TILE_BED, TILE_TRACKS, TILE_PIN,
+} from '../data/probe-tiles.mjs';
+import { SIGNS } from '../data/signs.mjs';
+import { ONCE_TILE } from '../data/once.mjs';
 
 // each piece's side, by code: the first fifteen, then 20 for those no test here draws, then the beat and the charge at 20 and 40
+const REACH = 1 << MAP_SIZE_REACH, WHOLE = 1 << MAP_SIZE_WHOLE, CLOSE = 1 << MAP_SIZE_CLOSE;
+// What else the map, the reach view and look around draw that is not a row of MAPMARK_ROWS (a piece or a line of the map, a thing of
+// the place marked in look around), each with the Probe tile that names it and where it stands (the sizes of a row).
+const MAP_MARKS_OTHER = [
+  { name: 'the way to the target: dots, arrows', at: 'MAPPIECE_DOT_WAY_20, MAPPIECE_WAY_ARROW_20', tile: TILE_WAY, sizes: REACH | WHOLE },
+  { name: 'the target place\'s four corner marks', at: 'MAPPIECE_CORNER_20', tile: TILE_TARGET, sizes: REACH | WHOLE },
+  { name: 'the reach\'s dashed square', at: 'MAPREACH_DASH_ON', tile: TILE_REACH, sizes: REACH | WHOLE },
+  { name: 'the cursor\'s orange frame', at: 'render/map.mjs cursor_draw', tile: TILE_CURSOR, sizes: REACH | WHOLE },
+  { name: 'the storm: edges, bolts, arrows', at: 'MAPPIECE_ARROW_E_20, MAPSTORM_DASH_ON', tile: TILE_STORM, sizes: REACH | WHOLE },
+  { name: 'a fog bank', at: 'render/mapweather.mjs', tile: TILE_FOGBANK, sizes: REACH | WHOLE },
+  { name: 'a charged stone in look around', at: 'LOOK_MARK_CHARGE', tile: TILE_CHARGED, sizes: CLOSE },
+  { name: 'a warm stone in look around', at: 'LOOK_MARK_WARM', tile: TILE_WARM, sizes: CLOSE },
+  { name: 'a full dew cup in look around', at: 'LOOK_MARK_DEW', tile: TILE_DEW, sizes: CLOSE },
+  { name: 'a tuft lying on the ground in look around', at: 'LOOK_MARK_TUFT', tile: TILE_TUFT, sizes: CLOSE },
+  { name: 'a bush with fruit in look around', at: 'LOOK_MARK_FRUIT', tile: TILE_FRUIT, sizes: CLOSE },
+  { name: 'a pod to take in look around', at: 'LOOK_MARK_POD', tile: TILE_POD, sizes: CLOSE },
+  { name: 'a strike mark to read in look around', at: 'LOOK_MARK_STRIKE', tile: TILE_STRIKE, sizes: CLOSE },
+];
+
 const SIDE_SIZE = [20, 20, 40, 20, 40, 20, 40, 20, 20, 20, 20, 20, 40, 20, 40, ...new Array(31).fill(20), 20, 40, 20, 40];
 const colour_of = (piece) => 100 + piece;                            // a piece's pixels are all this colour
 const mapart = {
@@ -320,4 +350,51 @@ test('the trodden line is drawn in the Trail state only', () => {
   game_trod_put(game, LM_CELL, 5, 27);
   const dots = (layers) => count(draw(game, MAP_SIZE_WHOLE, layers), colour_of(MAPPIECE_TRODDEN_20));
   assert.deepEqual(MAP_SHOW.map(dots), [0, 0, 0, 400, 0]);
+});
+
+// The Probe's tile that names each row of the map's marks, by mark code (the pin's four shapes share the Pin tile).
+const ROW_TILE = {
+  [MAPMARK_TRODDEN]: TILE_DOTS, [MAPMARK_SKULL]: TILE_SKULL, [MAPMARK_BEAT]: TILE_BEAT, [MAPMARK_BOLT]: TILE_BOLT,
+  [MAPMARK_FLAG]: TILE_FLAG, [MAPMARK_LANDMARK_Q]: TILE_LANDMARKQ, [MAPMARK_LANDMARK_FOUND]: TILE_LANDMARK, [MAPMARK_POD]: TILE_POD,
+  [MAPMARK_LOIKA_SEEN]: TILE_SEEN, [MAPMARK_LOIKA_EARLIER]: TILE_SEEN, [MAPMARK_KEEPS]: TILE_KEEPS, [MAPMARK_BED]: TILE_BED,
+  [MAPMARK_BED_PIP]: TILE_BED, [MAPMARK_KINDS]: TILE_TRACKS,
+};
+for (let shape = 0; shape < MARK_SHAPES; shape++) ROW_TILE[MAPMARK_OWN + shape] = TILE_PIN;
+
+test('every mark the map or look around draws has a tile in the Probe\'s legend, and a new one (not the dots) a first-time line', () => {
+  for (const row of MAPMARK_ROWS) {
+    const tile = ROW_TILE[row.mark];
+    assert.ok(tile >= 0 && tile < TILE_COUNT, 'the mark ' + row.mark + ' names a tile of the Probe');
+    assert.ok(ONCE_TILE.includes(tile), 'a once code opens the tile of the mark ' + row.mark);
+    assert.ok(MARK_TILES.includes(tile), 'the legend lists the tile of the mark ' + row.mark);
+    if (tile >= TILE_REF_COUNT && tile !== TILE_DOTS) assert.ok(SIGNS.some((sign) => sign.tile === tile), 'a first-time line for ' + row.mark);
+  }
+});
+
+test('every other mark of the map, the reach view and look around names a Probe tile too', () => {
+  for (const mark of MAP_MARKS_OTHER) {
+    assert.ok(mark.tile >= 0 && mark.tile < TILE_COUNT, mark.name);
+    assert.ok(ONCE_TILE.includes(mark.tile), 'a once code opens the tile of ' + mark.name);
+    if ((mark.sizes & (REACH | WHOLE)) !== 0) assert.ok(MARK_TILES.includes(mark.tile), 'the legend lists ' + mark.name);
+  }
+});
+
+test('in look around a landmark\'s mark is its small piece on the tile above its tile; on the map it is as it was', () => {
+  const game = game_new();
+  game.days = 1;
+  const win = { x: 100, y: 100, scale: 12, col: LM_CELL % MAPFILE_CELLS_W, row: (LM_CELL / MAPFILE_CELLS_W) | 0, cols: 1, rows: 1 };
+  const draw = (extra) => {
+    const view = new Uint16Array(VIEW_W * VIEW_H);
+    mapmarks_draw(view, { map: land_make(), mapart }, game, win, Object.assign({ size: MAP_SIZE_CLOSE, layers: MAP_SHOW[0] }, extra));
+    return view;
+  };
+  const middle_x = 100 + LM_TILE[0] * 12 + 6;
+  const top_y = 100 + LM_TILE[1] * 12;   // the top of the landmark's tile
+  const plate = draw({ plate: 1 });
+  const above = top_y - 12 - MAPPLATE_LIFT - 1;
+  assert.equal(plate[above * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_20), 'the small piece rests on the tile above');
+  assert.notEqual(plate[top_y * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_20), 'and does not lie on the landmark\'s tile');
+  assert.notEqual(plate[(top_y + 18) * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_40), 'the large piece is not drawn');
+  const map = draw({});
+  assert.equal(map[(top_y + 6) * VIEW_W + middle_x], colour_of(MAPPIECE_LANDMARK_Q_40), 'the map draws the large piece on the tile');
 });

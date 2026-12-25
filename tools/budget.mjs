@@ -132,7 +132,7 @@ const records = [
   ['the top bar\'s corner picture and its 256-entry palette', 'main-load.mjs corner_image (24 x 28 palette numbers)', 24 * 28 + 256 * 4],
   ['the view picture', 'main (VIEW_W x VIEW_H)', VIEW_W * VIEW_H],
   ['the cover picture', 'main (VIEW_W x VIEW_H palette numbers and a 256-entry palette)', VIEW_W * VIEW_H + 256 * 4],
-  ['the world\'s own table (the held places\' cells)', 'state/world.mjs', bytes_of({ ...set.world, lv: null, realm: null })],
+  ['the world\'s own table (the held places\' cells)', 'state/world.mjs', bytes_of({ ...set.world, lv: null, realm: null, map: null })],
 ];
 
 // What a level writes. Its grid is the place's record, and the find and pod slots look into it:

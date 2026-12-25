@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { save_new } from './record.mjs';
 import { codec_write, codec_read } from './codec.mjs';
 import { SAVE_OK, SAVE_ERR_FIELD, SAVE_ERR_SIZE, SAVE_FORMAT, FOUND_MAX } from '../../data/save-limits.mjs';
-import { ONCE_KEY, ONCE_FRUIT, ONCE_TEACH_EATS, ONCE_MET } from '../../data/once.mjs';
+import { ONCE_KEY, ONCE_FRUIT, ONCE_TEACH_EATS } from '../../data/once.mjs';
+import { once_met } from '../../data/once-met.mjs';
 import { TILE_FLAG, TILE_FRUIT } from '../../data/probe-tiles.mjs';
 
 const code_of = (key) => ONCE_KEY.indexOf(key);
@@ -32,7 +33,7 @@ test('a format 15 text reads back with its keys as codes in the order spent, the
   const r = back.record;
   assert.equal(r.format, SAVE_FORMAT);
   assert.equal(r.found_count, 5);
-  assert.deepEqual(Array.from(r.found.slice(0, 6)), [ONCE_TEACH_EATS, code_of('sign:t'), ONCE_MET + TILE_FLAG, ONCE_FRUIT, ONCE_MET + TILE_FRUIT, 0]);
+  assert.deepEqual(Array.from(r.found.slice(0, 6)), [ONCE_TEACH_EATS, code_of('sign:t'), once_met(TILE_FLAG), ONCE_FRUIT, once_met(TILE_FRUIT), 0]);
   assert.deepEqual([r.pl_exp_in[5], r.pl_exp_in[9], r.pl_exp_in[6]], [1, 1, 0]);
   assert.equal(r.exp_own_n, 4);
   assert.equal(r.pl_calls.some((v) => v !== 0), false, 'a format 15 record never held the Calls made');
@@ -41,7 +42,7 @@ test('a format 15 text reads back with its keys as codes in the order spent, the
 
 test('the fruit sign is not spent twice, and not spent at all when the text says it was not told', () => {
   const had = codec_read(text_15({ found: ['fruithelp', 'met:fruit'], told: 1 })).record;
-  assert.deepEqual([had.found_count, had.found[0], had.found[1]], [2, ONCE_FRUIT, ONCE_MET + TILE_FRUIT]);
+  assert.deepEqual([had.found_count, had.found[0], had.found[1]], [2, ONCE_FRUIT, once_met(TILE_FRUIT)]);
   const not = codec_read(text_15({ found: ['tuft'], told: 0 })).record;
   assert.deepEqual([not.found_count, not.found[0]], [1, code_of('tuft')]);
 });

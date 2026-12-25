@@ -61,7 +61,7 @@ import { follow_keep } from './follow.mjs';
 import { lines_apply } from './lines.mjs';
 import { fit_enter } from './fit.mjs';
 import { ring_range } from '../state/ring.mjs';
-import { ONCE_MET } from '../data/once.mjs';
+import { once_met } from '../data/once-met.mjs';
 import { TILE_FLAG } from '../data/probe-tiles.mjs';
 import { once_spend } from '../state/once.mjs';
 import { partner_arrive } from './partner.mjs';
@@ -193,7 +193,7 @@ function set_out(game, world) {
   strike_set_out(game);   // no strike waits, no hit, no stone struck
   dug_sync(game);   // the place in play with it
   stones_set_out(game, world);   // the warm stones of the places in reach (rules/stones.mjs)
-  once_spend(game.once, ONCE_MET + TILE_FLAG);   // the flag joins the Probe (the reference's meet('flag') :1737)
+  once_spend(game.once, once_met(TILE_FLAG));   // the flag joins the Probe (the reference's meet('flag') :1737)
   game_set_phase(game, PHASE_MAP);
   map_reveal_square(game, cell, 1);
   game_map_been(game, cell);

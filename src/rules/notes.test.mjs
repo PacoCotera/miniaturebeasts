@@ -15,7 +15,8 @@ import { ACT_UP, ACT_CALL, ACT_CONFIRM, MSG_NONE, MSG_TOOK_FRUIT, MSG_CALL_FRUIT
 import { DIR_UP, FEAT_BUSH } from '../data/walk.mjs';
 import { day_play } from '../../parity/day-play.mjs';
 import { once_has, once_spend } from '../state/once.mjs';
-import { ONCE_FRUIT, ONCE_MET } from '../data/once.mjs';
+import { ONCE_FRUIT } from '../data/once.mjs';
+import { once_met } from '../data/once-met.mjs';
 import { TILE_FRUIT } from '../data/probe-tiles.mjs';
 
 const blocked = Uint8Array.from([0, 1]);
@@ -119,7 +120,7 @@ test('notes_end: the fruit\'s line is a sign: said once ever, alone, and the hel
   notes_end(g);
   assert.equal(g.msg_kind, MSG_TOOK_FRUIT);
   assert.equal(once_has(g.once, ONCE_FRUIT), 1);
-  assert.equal(once_has(g.once, ONCE_MET + TILE_FRUIT), 1, 'the Probe tile of the sign is met with it');
+  assert.equal(once_has(g.once, once_met(TILE_FRUIT)), 1, 'the Probe tile of the sign is met with it');
   assert.equal(g.held_n, 1);   // the plain note was not louder than the sign: it keeps waiting, one press older
   assert.equal(g.held_age[0], 1);
 });
@@ -191,7 +192,7 @@ test('the Call\'s report then the fruit pick: the plain note keeps waiting and s
   press_action(g, lv, ACT_CONFIRM);   // pick the bush: the fruit's line is a sign, and the Call's report was already said
   assert.equal(g.msg_kind, MSG_TOOK_FRUIT);
   assert.equal(once_has(g.once, ONCE_FRUIT), 1);
-  assert.equal(once_has(g.once, ONCE_MET + TILE_FRUIT), 1, 'the Probe tile of the sign is met with it');
+  assert.equal(once_has(g.once, once_met(TILE_FRUIT)), 1, 'the Probe tile of the sign is met with it');
 });
 
 // -- the recordings ---------------------------------------------------------------------------------------------------

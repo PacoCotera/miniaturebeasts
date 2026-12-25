@@ -39,7 +39,7 @@ import {
 } from '../data/codes.mjs';
 import { MAP_CELLS, MAP_W, PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { COST_MAP_STEP, DAY_LIGHT } from '../data/day.mjs';
-import { ONCE_MET } from '../data/once.mjs';
+import { once_met } from '../data/once-met.mjs';
 import { TILE_FLAG } from '../data/probe-tiles.mjs';
 import { once_has } from '../state/once.mjs';
 import { WORD_RANGE } from '../data/words.mjs';
@@ -175,7 +175,7 @@ test('setting out meets the flag (met:flag, once): the second set-out adds nothi
   const g = game_new();
   expedition_start(g, w);
   expedition_press(g, w, ACT_CONFIRM);
-  assert.equal(once_has(g.once, ONCE_MET + TILE_FLAG), 1);
+  assert.equal(once_has(g.once, once_met(TILE_FLAG)), 1);
   assert.equal(g.once.count, 1);
   g.phase = PHASE_START;
   expedition_press(g, w, ACT_CONFIRM);

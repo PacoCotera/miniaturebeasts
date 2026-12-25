@@ -32,6 +32,7 @@ import { expedition_press } from '../rules/expedition.mjs';
 import { idle_lead } from '../rules/idle-lead.mjs';
 import { DIR_UP } from '../data/walk.mjs';
 import { once_has, once_spend } from './once.mjs';
+import { once_met } from '../data/once-met.mjs';
 import { ONCE_FRUIT, ONCE_TEACH_EATS, ONCE_MET } from '../data/once.mjs';
 import { TILE_FLAG } from '../data/probe-tiles.mjs';
 import { ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, ACT_CALL, ACT_CONFIRM } from '../data/codes.mjs';
@@ -254,7 +255,7 @@ test('the once-flags in order, a place\'s Calls and its entered flags read back 
   resume_open(rec, g, w);
   once_spend(g.once, ONCE_TEACH_EATS);
   once_spend(g.once, ONCE_FRUIT);
-  once_spend(g.once, ONCE_MET + TILE_FLAG);
+  once_spend(g.once, once_met(TILE_FLAG));
   const [a, b, c] = [w.cell[0], w.cell[1], w.cell[2]];
   g.place[a].calls = 7;
   g.place[b].calls = 255;
@@ -264,7 +265,7 @@ test('the once-flags in order, a place\'s Calls and its entered flags read back 
   g.place[c].last_in = 1;
   const back = through_bytes(rec, g, w);
   assert.equal(back.g.once.count, 3);
-  assert.deepEqual(Array.from(back.g.once.code.slice(0, 4)), [ONCE_TEACH_EATS, ONCE_FRUIT, ONCE_MET + TILE_FLAG, 0]);
+  assert.deepEqual(Array.from(back.g.once.code.slice(0, 4)), [ONCE_TEACH_EATS, ONCE_FRUIT, once_met(TILE_FLAG), 0]);
   assert.deepEqual([back.g.place[a].calls, back.g.place[b].calls, back.g.place[c].calls], [7, 255, 0]);
   assert.deepEqual([back.g.place[a].exp_in, back.g.place[b].exp_in, back.g.place[c].exp_in], [1, 0, 1]);
   assert.deepEqual([back.g.place[a].last_in, back.g.place[b].last_in, back.g.place[c].last_in], [0, 1, 1]);
