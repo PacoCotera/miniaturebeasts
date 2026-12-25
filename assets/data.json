@@ -94,7 +94,7 @@
   {
    "name": "words/dock-words",
    "file": "src/data/dock-words.mjs",
-   "sha256": "422844bb84c866ae51542ab35d75f108575bf48bada8609e36aa39f3c0aacc4d",
+   "sha256": "253a2d7de3658557ae3cf5106481b8a33ae4ac1afc6b48e60080e9cc12d4eeb5",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/field-lines.mjs",

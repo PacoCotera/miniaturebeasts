@@ -2,7 +2,7 @@
 // Run: node --test src/rules/expedition.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { expedition_start, expedition_next, expedition_press, expedition_status, expedition_edge_crosses } from './expedition.mjs';
+import { expedition_start, expedition_next, expedition_lifted, expedition_press, expedition_status, expedition_edge_crosses } from './expedition.mjs';
 import { dock_seat, dock_lift } from './dock.mjs';
 import { end_run } from './end.mjs';
 import { goal_fill } from './status.mjs';
@@ -10,10 +10,11 @@ import { target_toggle } from './target.mjs';
 import { weather_set_anchor } from '../state/weather.mjs';
 import { dock_break, dock_set_probe } from '../state/dock.mjs';
 import { DOCK_SAY_BROKEN } from '../data/dock.mjs';
-import { PHASE_SEALED } from '../data/end.mjs';
+import { report_set, report_set_sealed } from '../state/bay.mjs';
+import { PHASE_SEALED, REP_SEALED } from '../data/end.mjs';
 import { edge_side_open, edge_landing, edge_refusal_message } from '../state/edge.mjs';
-import { map_in_range } from './map.mjs';
-import { game_new, game_seen_at, game_here, game_set_bare, game_light_spend, game_set_phase, game_set_cell, game_count_call } from '../state/game.mjs';
+import { realm_in_range } from '../state/realm.mjs';
+import { game_new, game_seen_at, game_here, game_set_bare, game_light_spend, game_set_phase, game_set_msg, game_set_cell, game_count_call } from '../state/game.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { world_new, world_add, world_slot } from '../state/world.mjs';
@@ -238,7 +239,7 @@ test('a step on the reach view past the Probe\'s range is refused with the range
   assert.equal(g.cell, 7);
   assert.equal(g.msg_kind, MSG_RANGE);
   assert.equal(g.spent, 0);
-  assert.equal(map_in_range(g, 8), 0);
+  assert.equal(realm_in_range(g, 8), 0);
   assert.equal(lines_message({ ...status_new(), msg_kind: g.msg_kind }, 'meadow'), WORD_RANGE);   // review 1, item 1: the box said "A Loika is there"
 });
 
@@ -438,6 +439,24 @@ test('the next expedition\'s cursor stands on the cell the last one ended on, no
   game_set_phase(g, PHASE_SEALED);
   assert.equal(expedition_next(g, w), 1);
   assert.equal(g.cursor, 6);
+});
+
+test('lifted after the Station took the sealed cargo: the start map, even after the message line is gone; lifted before it: the tally stays', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = started(w);
+  game_set_phase(g, PHASE_SEALED);
+  report_set(g.report, { kind: REP_SEALED, number: 1, days: 1, places: 1, tier: 0, data: 0, acts: 0 }, { sealed: 0, pods: 2 });
+  dock_seat(g);
+  dock_lift(g);
+  assert.equal(expedition_lifted(g, w), 0);
+  assert.equal(g.phase, PHASE_SEALED);
+  dock_seat(g);
+  report_set_sealed(g.report, -1);   // the Station took the crate
+  game_set_msg(g, MSG_DOCKED, 0, 0); // the menu was opened and shut while docked: the message line is no longer "The Station has them"
+  dock_lift(g);
+  assert.equal(expedition_lifted(g, w), 1);
+  assert.equal(g.phase, PHASE_START);
+  assert.equal(g.cursor, 5);
 });
 
 test('a broken Probe sets out no more: the sealed screen stays and says so, until the cradle mends it', () => {

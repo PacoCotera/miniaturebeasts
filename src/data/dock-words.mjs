@@ -19,3 +19,8 @@ export const WORD_DOCK_CHIP = 'Docked';
 export const WORD_LIFT_TO_EXPLORE = 'Lift to explore';
 export const WORD_DOCKED_LIFT = 'docked · lift to explore';
 export const WORD_PROBE_BROKEN = 'the Probe is broken';   // the sealed screen's middle while the Probe is broken (LINE_MID.probeBroken)
+
+// The docked screen's card (editorial) and the bottom line under it while the Companion is seated in the middle of an expedition.
+export const WORD_DOCKED_TITLE = 'Docked at the Station';
+export const WORD_DOCKED_WAIT = 'The field waits for you.';
+export const WORD_DOCKED_LINE = 'Lift the Companion to go on';

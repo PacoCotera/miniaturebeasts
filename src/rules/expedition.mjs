@@ -13,7 +13,7 @@ import { finds_action } from './finds.mjs';
 import { pods_put_check } from './pods.mjs';
 import { PUT_NONE } from '../data/hold.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
-import { PHASE_SEALED } from '../data/end.mjs';
+import { PHASE_SEALED, REP_SEALED } from '../data/end.mjs';
 import { COST_MAP_STEP, PART_NIGHT } from '../data/day.mjs';
 import { night_fall_elsewhere } from './night.mjs';
 import {
@@ -27,7 +27,7 @@ import { camera_arrive } from './camera.mjs';
 import { target_arrive, target_follow_arrive } from './target.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
-import { realm_crossable } from '../state/realm.mjs';
+import { realm_crossable, realm_in_range } from '../state/realm.mjs';
 import { realm_neighbour, realm_cell_across, realm_start_index, realm_revealed_start, realm_first_cell } from '../state/realm.mjs';
 import { named_fill_start } from '../state/named.mjs';
 import { world_slot } from '../state/world.mjs';
@@ -53,7 +53,7 @@ import { walk_check } from '../state/edge.mjs';
 import { soft_ask } from '../state/soft.mjs';
 import { edge_landing, edge_refusal_message } from '../state/edge.mjs';
 import { landing_of, landing_entry } from './landing.mjs';
-import { map_cross_finish, map_reveal_square, map_sweep, map_in_range, map_cursor_move, map_step } from './map.mjs';
+import { map_cross_finish, map_reveal_square, map_sweep, map_cursor_move, map_step } from './map.mjs';
 import { call_next_door } from './call-next.mjs';
 import { spawn_arrive } from './spawn.mjs';
 import { turn_arrive, turn_world_pass, turn_catch_up } from './turn.mjs';
@@ -101,6 +101,13 @@ export function expedition_next(game, world) {
   if (ended >= 0 && world_slot(world, ended) >= 0) game_set_cursor(game, ended);
   else expedition_start(game, world);
   return 1;
+}
+
+// The Companion was lifted: when the sealed tally is still up and the Station has taken this expedition's cargo (the saved report's crate
+// is gone), the tally is finished and the one thing left is Next expedition, so it is pressed. Returns 1 when it was.
+export function expedition_lifted(game, world) {
+  if (game.phase !== PHASE_SEALED || game.report.kind !== REP_SEALED || game.report.sealed >= 0) return 0;
+  return expedition_next(game, world);
 }
 
 // A Loika in sight on arrival is named at once, and the nearest one unfed is the one the line follows.
@@ -235,7 +242,7 @@ function cross_verdict(game, world, dir) {
   }
   const realm = there.realm;
   if (!realm_crossable(realm, verdict.to)) { verdict.why = MSG_SHORE; return; }
-  if (verdict.far === null && !map_in_range(game, verdict.to)) { verdict.why = MSG_RANGE; return; }
+  if (verdict.far === null && !realm_in_range(game, verdict.to)) { verdict.why = MSG_RANGE; return; }
   verdict.slot = world_slot(there, verdict.to);
   if (verdict.slot < 0) { verdict.why = MSG_NOT_ABOARD; return; }
   verdict.land = edge_landing(here, there.lv[verdict.slot], dir, game.y * 256 + game.x, soft_ask(game, game.slot, verdict.slot));

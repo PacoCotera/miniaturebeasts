@@ -6,12 +6,13 @@ import assert from 'node:assert/strict';
 import { sweep_find, sweep_find_new, sweep_side, game_set_sweep_told } from './sweep-find.mjs';
 import { game_new, game_here } from './game.mjs';
 import { podw_put } from './hold.mjs';
+import { piece_warm_add } from './pieces.mjs';
 import { status_new, sweep_arrival_fill } from '../rules/status.mjs';
-import { lines_middle, lines_message } from '../ui/lines.mjs';
+import { lines_middle, lines_message, lines_sweep_need } from '../ui/lines.mjs';
 import { MSG_SWEEP_SAYS, MSG_NONE } from '../data/codes.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
-import { SWEEP_BEAT, SWEEP_BOLT } from '../data/map.mjs';
+import { SWEEP_BEAT, SWEEP_BOLT, SWEEP_WARM } from '../data/map.mjs';
 import { WAY_N, WAY_NE, WAY_CLOSE, WAY_SW } from '../data/walk.mjs';
 
 const W = 28;
@@ -116,4 +117,49 @@ test('the arrival line stands in an empty box once, and again after an arrival',
   st.msg_kind = game.msg_kind; sweep_arrival_fill(st, game, level());
   assert.notEqual(st.msg_kind, MSG_SWEEP_SAYS);
   assert.notEqual(MSG_NONE, MSG_SWEEP_SAYS);
+});
+
+test('with things to take, every form of the bottom line still carries the sweep, the stone after "to take" never drops', () => {
+  const st = status_new();
+  st.phase = PHASE_PLACE;
+  st.left = 1;
+  st.sweep = 1; st.sweep_way = WAY_NE;
+  const forms = lines_middle(st, 'meadow');
+  assert.ok(forms.slice(0, -1).every((form) => form.includes('stone north-east')));
+  assert.equal(forms[0].endsWith('charged stone north-east'), true);
+  assert.equal(forms.at(-1), '1 to take');   // only where not even the short form fits
+  assert.equal(forms.at(-2), 'stone north-east');
+  assert.equal(forms.at(-3), '1 to take · stone north-east');
+  assert.equal(lines_sweep_need(st), 'stone north-east');
+});
+
+test('with nothing left to take, the stone’s words still have their room and the last form carries them', () => {
+  const st = status_new();
+  st.phase = PHASE_PLACE;
+  st.left = 0;
+  st.sweep = 1; st.sweep_way = WAY_NE;
+  assert.equal(lines_sweep_need(st), 'stone north-east');
+  assert.equal(lines_middle(st, 'meadow').at(-1), 'stone north-east');
+});
+
+test('a warm stone is the least: a beat is said before it, though the stone is nearer; a charged stone and a beat go by the nearer', () => {
+  const game = game_new();
+  game.slot = 0;
+  game.phase = PHASE_PLACE;
+  game.cell = 5;
+  game.x = 3; game.y = 26;
+  const here = game_here(game);
+  podw_put(here.pod, 20, 5, 0, 0);
+  here.pod.hid[0] = 1;
+  const warm = level();
+  warm.feat_ch = [0];
+  piece_warm_add(here.piece, warm.feat_id[0]);
+  here.signs = SWEEP_WARM | SWEEP_BEAT;
+  const st = status_new();
+  st.msg_kind = game.msg_kind; sweep_arrival_fill(st, game, warm);
+  assert.deepEqual([st.msg_a >> 4, st.msg_b >> 4], [2, 3], 'the beat first, the warm stone after, though it is nearer');
+  here.signs = SWEEP_BOLT | SWEEP_BEAT;
+  game_set_sweep_told(game, -1);
+  st.msg_kind = game.msg_kind; sweep_arrival_fill(st, game, level());
+  assert.deepEqual([st.msg_a >> 4, st.msg_b >> 4], [1, 2], 'a charged stone nearer than the beat is said first, as before');
 });

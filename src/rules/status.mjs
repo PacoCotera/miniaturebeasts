@@ -41,7 +41,7 @@ import { marks_check_a } from './marks.mjs';
 import { stones_check_a } from './stones.mjs';
 import { day_level } from './day.mjs';
 import { left_new, left_fill, left_feed_fruit, left_way_round, left_hold_fruit, way_to } from './left.mjs';
-import { sweep_find, sweep_find_new, SWEEP_NONE, SWEEP_POD } from '../state/sweep-find.mjs';
+import { sweep_find, sweep_find_new, SWEEP_NONE, SWEEP_POD, SWEEP_WARMTH } from '../state/sweep-find.mjs';
 import { front_new, front_find } from './front.mjs';
 import { conditions_new } from './conditions.mjs';
 import { GAP_NONE } from '../data/weather.mjs';
@@ -210,6 +210,7 @@ export function status_new() {
     send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
     tell_away: 0,                              // 1: the tell line's one is out of the picture; it says no "keep still"
     pt_kind: -1,                               // the kind of the mibi that walks with him (SP_*), -1 for none; her top-bar face
+    docked: 0,                                 // 1 while docked in the middle of an expedition: no face or sheet lies over the docked card
     pt_stays: 0,                               // 1 while she waits (told to stay, or on a pod she smelled): the top bar says so
     pt_name: '',                               // her name (main-scene.mjs partner_fill_name)
     lm_name: '',                               // the landmark that paid, named in its line (main-scene.mjs goal_fill_name)
@@ -299,19 +300,25 @@ function left_bar_fill(out, game, lv) {
 }
 
 // What the sweep read in the place and he cannot see yet: the nearer of a charged stone and a pod not found, and the way to it. Said only
-// where the bar has nothing in sight to take (ui/lines.mjs place_line).
+// while it stays out of sight, with things to take or not (ui/lines.mjs middle_forms).
 const SWEEP_AT = sweep_find_new();
 function sweep_far(game, x, y) {
   return x < 0 ? -1 : cheb(x, y, game.x, game.y);
 }
+// The stone is said before the pod's beat when it is the nearer; a warm stone is the least, said only when no beat is read.
+function sweep_stone_first(stone, pod, kind) {
+  if (stone < 0) return false;
+  if (pod < 0) return true;
+  return kind !== SWEEP_WARMTH && stone <= pod;
+}
 function sweep_fill(out, game, lv) {
   out.sweep = SWEEP_NONE;
   out.sweep_way = WAY_CLOSE;
-  if (out.left !== 0 || game_here(game).walked === 1) return;
+  if (game_here(game).walked === 1) return;
   sweep_find(game, lv, SWEEP_AT);
   const stone = sweep_far(game, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
   const pod = sweep_far(game, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
-  if (stone >= 0 && (pod < 0 || stone <= pod)) sweep_say(out, game, SWEEP_AT.stone_kind, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
+  if (sweep_stone_first(stone, pod, SWEEP_AT.stone_kind)) sweep_say(out, game, SWEEP_AT.stone_kind, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
   else if (pod >= 0) sweep_say(out, game, SWEEP_POD, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
 }
 
@@ -330,7 +337,7 @@ export function sweep_arrival_fill(out, game, lv) {
   if (stone < 0 && pod < 0) return;
   const stone_say = sweep_part(game, stone, SWEEP_AT.stone_kind, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
   const pod_say = sweep_part(game, pod, SWEEP_POD, SWEEP_AT.pod_x, SWEEP_AT.pod_y);
-  const stone_first = stone >= 0 && (pod < 0 || stone <= pod);
+  const stone_first = sweep_stone_first(stone, pod, SWEEP_AT.stone_kind);
   out.msg_kind = MSG_SWEEP_SAYS;
   out.msg_a = stone_first ? stone_say : pod_say;
   out.msg_b = stone_first ? pod_say : stone_say;

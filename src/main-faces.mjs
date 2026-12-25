@@ -151,9 +151,10 @@ export function faces_press(game, realm, action) {
   return FACE_STAYS;
 }
 
-// The open face as the game stands, 1; with none open both lie below the screen, 0. part: the part of day now. A face lies over the
-// menu it was opened from, whose cover and words lie above the faces' layer: they are taken off.
-export function faces_show(game, realm, part) {
+// The open face as the game stands, 1; with none open both lie below the screen, 0. part: the part of day now; docked: 1 draws none.
+// A face lies over the menu it was opened from, whose cover and words lie above the faces' layer: they are taken off.
+export function faces_show(game, realm, part, docked) {
+  if (docked === 1) { probe_hide(); herpage_hide(); return 0; }   // docked: no face
   if (faces_is_open() === 1) menu_hide();
   if (probe_is_open() === 1) {
     herpage_hide();
