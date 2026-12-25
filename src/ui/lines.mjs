@@ -141,8 +141,10 @@ function middle_forms(st, land) {
 }
 
 // A Loika met and not fed, nothing in his hand: the way to fruit leads everything but her own face to face (she is named in the top line).
+// Not while the sweep reads a stone out of sight: its words keep the line.
 function fruit_lead(st, lead) {
-  if (st.fruit_way === 1 && st.left > 0 && st.wl.faced !== 1 && st.wl.cf !== 1) lead.unshift(hold_left_phrase(st.near, 1, st.way));
+  const loika_way = st.fruit_way === 1 && st.left > 0 && st.wl.faced !== 1 && st.wl.cf !== 1;
+  if (loika_way && st.sweep === 0) lead.unshift(hold_left_phrase(st.near, 1, st.way));
   return lead;
 }
 

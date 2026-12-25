@@ -88,3 +88,29 @@ test('where the check words do not fit beside the sweep’s words, they drop the
   assert.ok(said.includes('menu'));
   assert.ok(!said.some((text) => text.includes('…')));
 });
+
+const SEPS = { with_wind: 340, without_wind: 340 };
+
+// The text a label ended on since `from` (the line tries layouts before it settles on one).
+function final_text(from, label) {
+  const calls = log.slice(from).filter((call) => call.name === 'label_set_text' && call.args[0] === label);
+  return calls[calls.length - 1].args[1];
+}
+
+test('a form that does not carry the stone keeps the check words whole', () => {
+  const from = log.length;
+  const rec = line_make(0);
+  line_show(rec, { ok: 'Way back: south', back: 'menu', forms: ['Loika north'], need: 'stone north-east' }, SEPS);
+  assert.equal(final_text(from, rec.ok), 'Way back: south');
+  assert.equal(final_text(from, rec.back), 'menu');
+  assert.equal(final_text(from, rec.mid_a), 'Loika north');
+});
+
+test('beside the stone, words without a colon drop the way out before any cut: no "…"', () => {
+  const from = log.length;
+  const rec = line_make(0);
+  line_show(rec, { ok: 'Pick up the fruit', back: 'menu', forms: ['stone north-east'], need: 'stone north-east' }, SEPS);
+  assert.equal(final_text(from, rec.ok), 'Pick up the fruit');
+  assert.equal(final_text(from, rec.back), '');
+  assert.equal(final_text(from, rec.mid_a), 'stone north-east');
+});
