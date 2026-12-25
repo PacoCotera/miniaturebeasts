@@ -4,6 +4,7 @@
 // to a ford (window-extend.mjs) it changes the drawn land only: the decor and the hold read the land as it was.
 // A mouth is a ford tile with grass on one side (its step) and the crossing (ford or water) on the other. The mouth's tiles along its
 // edge are one group, the width of the crossing; the group is laid as far as its nearest path.
+//   land_win_dry(win)      marks the ford groups no road crosses in win.dry (below)
 //   land_win_mouths(win)   changes win.t in place and marks the tiles it laid in win.mouth (the picture draws them; no creature, decor or
 //                          hold reads them as path: place-pack.mjs bare_write); answers the number of tiles it laid
 import { TV_PATH, TV_GRASS, TV_FORD, TV_WATER, TV_DEEP } from './terrain-k.mjs';
@@ -88,4 +89,36 @@ export function land_win_mouths(win) {
     }
   }
   return laid;
+}
+
+// The ford group (four-neighbour) that holds `tile`: its tiles are queue[0 .. n); answers n, negated when a path tile is beside the group.
+function group_collect(win, tile, seen, queue) {
+  let n = 0, crossed = false;
+  queue[n++] = tile;
+  seen[tile] = 1;
+  for (let at = 0; at < n; at++) {
+    for (let way = 0; way < 4; way++) {
+      const next = queue[at] + STEPS[way];
+      if (next < 0 || next >= win.t.length) continue;
+      if (win.t[next] === TV_PATH) crossed = true;
+      else if (win.t[next] === TV_FORD && seen[next] === 0) { seen[next] = 1; queue[n++] = next; }
+    }
+  }
+  return crossed ? -n : n;
+}
+
+// A ford no road crosses is a sand flat, not a crossing (design 12-25: only a crossing and its two mouths take the road's ground). Marks in
+// win.dry the tiles of every ford group with no path tile beside it, after the trails are run on and the mouths laid; answers their number.
+// The picture draws them as sand (ir-words.mjs); the land stays as it was.
+export function land_win_dry(win) {
+  win.dry.fill(0);
+  const seen = new Uint8Array(win.t.length), queue = new Int32Array(win.t.length);
+  let marked = 0;
+  for (let tile = 0; tile < win.t.length; tile++) {
+    if (win.t[tile] !== TV_FORD || seen[tile] === 1) continue;
+    const n = group_collect(win, tile, seen, queue);
+    for (let i = 0; n > 0 && i < n; i++) win.dry[queue[i]] = 1;
+    marked += Math.max(n, 0);
+  }
+  return marked;
 }

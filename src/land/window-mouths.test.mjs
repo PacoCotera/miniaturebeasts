@@ -2,7 +2,7 @@
 // Run: node --test src/land/window-mouths.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { land_win_mouths } from './window-mouths.mjs';
+import { land_win_mouths, land_win_dry } from './window-mouths.mjs';
 import { TV_GRASS, TV_PATH, TV_FORD, TV_WATER } from './terrain-k.mjs';
 import { kit, blank } from './window-fixture.test.mjs';
 
@@ -44,4 +44,14 @@ test('no path is made at a crossing where none comes within three tiles', () => 
   win.t[66 * win.W + 81] = TV_PATH;
   assert.equal(land_win_mouths(win), 0);
   for (let row = 67; row <= 69; row++) for (const col of [80, 81]) assert.equal(win.t[row * win.W + col], TV_GRASS);
+});
+
+test('a ford no road crosses is marked dry (drawn as sand); a ford with a path beside it is a crossing', () => {
+  const win = crossing();
+  const cols = win.W;
+  assert.equal(land_win_dry(win), 8);
+  for (const col of [80, 81]) assert.equal(win.dry[70 * cols + col], 1);
+  win.t[69 * cols + 81] = TV_PATH;
+  assert.equal(land_win_dry(win), 0);
+  assert.equal(win.dry[70 * cols + 80], 0);
 });

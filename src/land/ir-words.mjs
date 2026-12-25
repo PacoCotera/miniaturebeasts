@@ -12,7 +12,7 @@
 import { FAM_WORDS } from './decor-k.mjs';
 import { PX, IR_TYPE, IR_TILESET } from './ir-k.mjs';
 import { ir_hold_words } from './ir-words-hold.mjs';
-import { TV_PATH, LAND_GRASS_FAMILY } from './terrain-k.mjs';
+import { TV_PATH, TV_FORD, TV_SAND, LAND_GRASS_FAMILY } from './terrain-k.mjs';
 
 function rects_words(rects) {
   const list = [];
@@ -43,11 +43,12 @@ function decals_words(decals, words) {
 }
 
 // The terrain as it is drawn: the tiles of the path laid to a crossing's mouth hold path where the terrain still holds grass
-// (a heart's patch that took the tile keeps its ground).
+// (a heart's patch that took the tile keeps its ground); a ford no road crosses is sand, as the reference draws it.
 function drawn_of(record, terrain) {
   const drawn = Uint8Array.from(terrain);
   for (let tile = 0; tile < drawn.length; tile++) {
     if (record.mouth[tile] === 1 && LAND_GRASS_FAMILY[terrain[tile]] === 1) drawn[tile] = TV_PATH;
+    if (record.dry[tile] === 1 && terrain[tile] === TV_FORD) drawn[tile] = TV_SAND;
   }
   return drawn;
 }

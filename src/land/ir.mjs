@@ -42,6 +42,7 @@ export function land_ir_new(decor, hold, Sea, rules) {
     seed: -1, X: 0, Y: 0, v: 0, sea: 0, x0: 0, y0: 0, w: CELL_W, h: CELL_H,
     terrain: new Uint8Array(CELL_W * CELL_H), top: new Uint8Array(CELL_W * CELL_H), tone: new Uint8Array(CELL_W * CELL_H), has_top: 0,
     laid: new Uint8Array(CELL_W * CELL_H), has_laid: 0, mouth: new Uint8Array(CELL_W * CELL_H),
+    dry: new Uint8Array(CELL_W * CELL_H),
     has_land: 0, land: { m: LAND_M, w: LAND_W, h: LAND_H, raised: new Uint8Array(LAND_W * LAND_H) },
     props: lists.props, decals: lists.decals, reeds: lists.reeds, wayups: ir_rects_new(IR_LIST_CAP), falls: ir_rects_new(IR_LIST_CAP),
     banks: ir_rects_new(IR_LIST_CAP),
@@ -76,6 +77,7 @@ function cell_take(record, cell) {
   // the picture is the cell as it is drawn (cell.mjs, owner bug 161); what
   // stands on a tile a trail was run on to is not drawn (ir-decor.mjs)
   record.has_laid = cell.drawn;
+  record.dry.set(cell.dry);
   if (cell.drawn === 1) {
     record.terrain.set(cell.dterrain);
     record.top.set(cell.dtop);
@@ -200,6 +202,7 @@ function sea_cell_ir(context, cell_x, cell_y, record) {
   record.has_land = 0;
   record.has_laid = 0;
   record.mouth.fill(0);
+  record.dry.fill(0);
   rects_clear(record);
   record.L.pre.n = 0;
   record.L.dpre.n = 0;

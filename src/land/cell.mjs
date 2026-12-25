@@ -20,6 +20,7 @@ import { TV_CLIFF, TV_PATH } from './terrain-k.mjs';
 import { land_window_new } from './window.mjs';
 import { land_window } from './window-make.mjs';
 import { land_win_extend } from './window-extend.mjs';
+import { land_win_dry } from './window-mouths.mjs';
 import { land_tops } from './tops.mjs';
 import { CELL_W, CELL_H, LAND_M, LAND_W, LAND_H, CELL_LIST_CAP, CELL_ROW_STEP } from './cell-k.mjs';
 
@@ -33,7 +34,7 @@ function cell_new() {
   return {
     x0: 0, y0: 0, w: CELL_W, h: CELL_H, terrain: new Uint8Array(CELL_W * CELL_H), top: new Uint8Array(CELL_W * CELL_H),
     drawn: 0, dterrain: new Uint8Array(CELL_W * CELL_H), dtop: new Uint8Array(CELL_W * CELL_H), laid: new Uint8Array(CELL_W * CELL_H),
-    mouth: new Uint8Array(CELL_W * CELL_H),
+    mouth: new Uint8Array(CELL_W * CELL_H), dry: new Uint8Array(CELL_W * CELL_H),
     wayups: list_new(['x', 'y', 'w', 'h']), banks: list_new(['x', 'y', 'w', 'h']),
     falls: list_new(['x', 'y', 'w', 'h', 'held', 'run']),
     land: { m: LAND_M, w: LAND_W, h: LAND_H, raised: new Uint8Array(LAND_W * LAND_H) },
@@ -80,7 +81,10 @@ function area_copy(win, src, out) {
 function cell_drawn(record, win) {
   record.drawn = 0;
   record.mouth.fill(0);
-  if (land_win_extend(win) === 0) return;
+  const extended = land_win_extend(win);
+  land_win_dry(win);
+  area_copy(win, win.dry, record.dry);
+  if (extended === 0) return;
   land_tops(win);
   area_take(win, record.dterrain, record.dtop);
   area_copy(win, win.mouth, record.mouth);
