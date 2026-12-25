@@ -1,10 +1,10 @@
 // The hold: what the explorer carries. Three supplies capped at CAP each, the pods in the case (HOLD_PODS on tier 1) and the satchel of
 // samples (state/hold.mjs holds its writers and queries; rules/note.mjs adds a keepsake through hold_keepsake_add). As the reference's
 // addMat (tuning.mjs CAP) and habits.mjs sampleId.
-import { CAP, HOLD_PODS, ITEM_HABIT_WORD, STACK, SATCHEL, LAND_MEADOWS } from '../data/hold.mjs';
+import { CAP, ITEM_HABIT_WORD, STACK, SATCHEL, LAND_MEADOWS } from '../data/hold.mjs';
 import { item_noun } from '../data/habit.mjs';
 import {
-  hold_set_mat, hold_sample_put, hold_sample_set_atlas, hold_sample_set_whose, hold_stack_size, hold_stack_count,
+  hold_set_mat, hold_pods_full, hold_sample_put, hold_sample_set_atlas, hold_sample_set_whose, hold_stack_size, hold_stack_count,
 } from '../state/hold.mjs';
 import { roster_sp } from '../state/roster.mjs';
 import { dice_draw_isis, dice_draw_isisi } from './dice.mjs';
@@ -24,7 +24,7 @@ export function hold_mat_add(game, k, count) {
 
 // A free cradle in the case.
 export function hold_pod_room(game) {
-  return game.hold.pod_n < HOLD_PODS ? 1 : 0;
+  return 1 - hold_pods_full(game.hold);
 }
 
 // The keepsake `item` that creature `id` leaves goes into the satchel (the reference's stackRoom, then the sample's push): one more

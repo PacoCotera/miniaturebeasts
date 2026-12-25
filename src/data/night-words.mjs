@@ -5,6 +5,11 @@
 // The check button.
 export const WORD_CHECK_OFFER = 'Offer fruit';
 export const WORD_CHECK_TAKE_HER = 'Take her up';
+// A pod in front and no free cradle (editorial 12-24): the button, and the line, reason first. The count sits between the parts.
+export const WORD_CHECK_CASE_FULL = 'Case full';
+export const WORD_CASE_FULL = ['Your Case is full (', ' of ', ')'];   // the count is the cradles, all taken
+export const WORD_CASE_FULL_HER = ' sleeps on in her pod';
+export const WORD_CASE_FULL_PLAIN = 'the pod stays where it is';
 
 // She takes the fruit from his hand (the name starts the line).
 export const WORD_FED = ' takes the fruit from your hand. Tonight she sleeps in her pod, if she is left in peace.';

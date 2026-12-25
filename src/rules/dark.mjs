@@ -12,15 +12,13 @@
 //   dark_relight  the cradle mended the plates: a dark Probe lights again; its pods stay fallen.
 import { PHASE_MAP, PHASE_PLACE, MAP_CELLS } from '../data/expedition.mjs';
 import { WORLD_POD_MAX, FEAT_SLAB } from '../data/hold.mjs';
-import { NO_LOIKA } from '../data/night.mjs';
 import { NOTE_PRI_DAY, NOTE_PRI_NEW_DAY } from '../data/day.mjs';
 import { DARK_REFUSES_ACT, DARK_REFUSES_CHECK } from '../data/dark.mjs';
 import { EV_DARK, EV_DARK_REFUSED, MSG_NONE, MSG_DARK_GOES, MSG_DARK_REFUSE, MSG_SKULL_LIES } from '../data/codes.mjs';
 import { game_emit, game_note_add, game_here, game_set_carry, game_set_msg, game_press_start } from '../state/game.mjs';
-import {
-  hold_lose, podw_put_her, podw_set_id, podw_set_buried, podw_set_night, podw_set_out, slab_x_now, slab_y_now,
-} from '../state/hold.mjs';
+import { hold_lose, slab_x_now, slab_y_now } from '../state/hold.mjs';
 import { strike_dark_set, strike_cost_set, strike_skull_set, strike_skull_clear, strike_skull_at } from '../state/strike.mjs';
+import { pods_to_ground } from './pods.mjs';
 import { dice_draw_isii, dice_stream_new, dice_stream_below } from './dice.mjs';
 
 // Does anything hold tile (x, y) (dropPods' `taken`): a pod lying in the place (a hidden one too, and so each pod that has fallen
@@ -74,15 +72,7 @@ function pods_fall(game, lv, on_map) {
     // the pods that fell already hold their tiles, so this is the list with theirs spliced out
     const free_count = free_tiles(game, lv, on_map, -1);
     const at = free_count > 0 ? free_tiles(game, lv, on_map, dice_stream_below(st, free_count)) : lv.grid.spawn_y * width + lv.grid.spawn_x;
-    podw_put_her(pods, at % width, (at / width) | 0, {
-      ground: hold.pod_ground[k], how: hold.pod_how[k], loika: hold.pod_loika[k], bx: hold.pod_bx[k], by: hold.pod_by[k],
-    });
-    podw_set_id(pods, pods.count - 1, {
-      sp: hold.pod_sp[k], idk: hold.pod_idk[k], ida: hold.pod_ida[k], idb: hold.pod_idb[k], name: hold.pod_name[k], gs: hold.pod_gs[k],
-    });
-    podw_set_buried(pods, pods.count - 1, 0, hold.pod_bur[k]);
-    podw_set_out(pods, pods.count - 1);
-    if (hold.pod_loika[k] !== NO_LOIKA) podw_set_night(pods, pods.count - 1, game.days);
+    pods_to_ground(game, k, at % width, (at / width) | 0);
     fell += 1;
   }
   return fell;
