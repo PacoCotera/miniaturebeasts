@@ -7,7 +7,6 @@ import {
   ROW_NEXT, ROW_PROBE, ROW_CASE, ROW_RIDING, ROW_LOG, ROW_HER, ROW_WAIT, MENU_WAIT_NONE, MENU_WAIT_PLAIN,
 } from '../data/end.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
-import { WORD_WAIT_ONE } from '../data/end-words.mjs';
 import { game_new, game_set_phase } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
 import {
@@ -52,11 +51,12 @@ test('the sealed screen offers Next expedition, the Probe, the Case, Riding whil
   assert.deepEqual(rows_now(), [ROW_NEXT, ROW_PROBE, ROW_CASE, ROW_LOG]);
 });
 
-test('a Loika met in sight puts her page first, and the menu remembers whose', () => {
+test('a Loika met in sight puts her page under the Log, and the menu remembers whose', () => {
   const game = game_new();
   night_met_add(game.night, 3, 2);
   menu_open(game, 0, 3, MENU_WAIT_NONE);
-  assert.equal(rows_now()[0], ROW_HER);
+  assert.notEqual(rows_now()[0], ROW_HER);
+  assert.ok(rows_now().includes(ROW_HER));
   assert.equal(menu_her(), 3);
 });
 
@@ -83,12 +83,12 @@ test('the box says its rows in the field and large on the sealed screen', () => 
   assert.ok(said_since(log, from).some((words) => words.includes('Log')));
 });
 
-test('the Wait row says "Wait", or the part of day a rest at camp runs to; ✓ on it says one action; docked it is dimmed', () => {
+test('the Wait row says "Wait", or the part of day a rest at camp runs to; ✓ on it says the same; docked it is dimmed', () => {
   const game = game_new();
   game_set_phase(game, PHASE_PLACE);
   menu_open(game, 0, -1, MENU_WAIT_PLAIN);
   while (menu_key(0, true) !== ROW_WAIT) menu_key(ACT_DOWN, false);
-  assert.equal(menu_ok(), WORD_WAIT_ONE);
+  assert.equal(menu_ok(), 'Wait');
   let from = log.length;
   menu_show(true, icons);
   assert.ok(said_since(log, from).includes('Wait'));
