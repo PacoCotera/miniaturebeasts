@@ -10,7 +10,7 @@ import { expedition_press, expedition_put_down, expedition_next } from './rules/
 import { her_page_screen } from './rules/her-screen.mjs';
 import { keep_wait_row } from './rules/keep.mjs';
 import { partner_stay, partner_come } from './rules/partner.mjs';
-import { partner_heel, partner_nosing } from './state/partner-lights.mjs';
+import { partner_heel, partner_nosing, partner_waits } from './state/partner-lights.mjs';
 import { night_her_cancel } from './rules/night.mjs';
 import { cassettes_card_close } from './rules/cassette.mjs';
 import { end_far, end_run } from './rules/end.mjs';
@@ -24,7 +24,7 @@ import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_wa
 import { haunt_card_open, haunt_card_key } from './ui/haunt-card.mjs';
 import { watch_or_press, watch_press } from './main-watch.mjs';
 import {
-  map_open, map_open_on, map_key, map_cursor, map_finding, map_picking, map_pick_shape, map_pick_open, map_pick_done,
+  map_open, map_open_on, map_is_open, map_key, map_cursor, map_finding, map_picking, map_pick_shape, map_pick_open, map_pick_done,
 } from './ui/map.mjs';
 import { go_there } from './rules/go-there.mjs';
 import { map_go_there_crossings } from './state/map-way.mjs';
@@ -34,7 +34,7 @@ import { own_marks_drop, DROP_OLDEST } from './rules/own-marks.mjs';
 import { end_tally_open, end_tally_skip } from './ui/end.mjs';
 import { faces_probe_open, faces_her_open, faces_her_id, faces_press, FACE_TO_MENU, FACE_TO_MAP } from './main-faces.mjs';
 import {
-  screen_up, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_RIDING, SCREEN_LOG, SCREEN_END_CASE, SCREEN_CASE, SCREEN_HAUNT,
+  screen_up, SCREEN_FIELD, SCREEN_FACES, SCREEN_MAP, SCREEN_MENU, SCREEN_RIDING, SCREEN_LOG, SCREEN_END_CASE, SCREEN_CASE, SCREEN_HAUNT,
   SCREEN_WATCH,
 } from './main-screen.mjs';
 import { platform_now, platform_reduced_motion } from './platform/browser.mjs';
@@ -48,12 +48,12 @@ function menu_press(game, held, action) {
   if (action === ACT_REST) { menu_waited(game, held, action); return; }   // the rest at camp goes on under the open menu
   const row = menu_key(action, action === ACT_CONFIRM);
   if (ROW_ACTS[row] !== undefined) ROW_ACTS[row](game, held);
-  else if (ROW_OPENS[row] !== undefined) { menu_shut(game); ROW_OPENS[row](game, held); }
+  else if (ROW_OPENS[row] !== undefined) { menu_shut(game); ROW_OPENS[row](game, held); menu_opened_from = ROW_FROM[row] === 1 ? 1 : 0; }
 }
 
 // The menu opens with her page's row when a Loika met is in sight and with the Wait row the place's rules give (keep_wait_row).
 function menu_up(game, sealed) {
-  menu_open(game, sealed, her_page_screen(game), keep_wait_row(game), partner_heel(game) + 2 * partner_nosing(game));
+  menu_open(game, sealed, her_page_screen(game), keep_wait_row(game), partner_heel(game) + 2 * partner_nosing(game) + 3 * partner_waits(game));
 }
 
 // A wait pressed from the menu, or the next slice of the rest it began: the rule runs, and the row says what a Wait is now (the part the
@@ -72,7 +72,7 @@ const ROW_ACTS = [];
 ROW_ACTS[ROW_END] = (game) => menu_end(game);
 ROW_ACTS[ROW_WAIT] = (game, held) => menu_waited(game, held, ACT_WAIT);
 // her partner waits where she is (or, on the pod she smelled, comes to his heel): the menu shuts
-ROW_ACTS[ROW_STAY] = (game) => { if (partner_nosing(game) === 1) partner_come(game); else partner_stay(game); menu_shut(game); };
+ROW_ACTS[ROW_STAY] = (game) => { if (partner_heel(game) === 1) partner_stay(game); else partner_come(game); menu_shut(game); };
 
 // What each row that opens another screen does once the menu is shut, by the row's code.
 const ROW_OPENS = [];
@@ -83,6 +83,13 @@ ROW_OPENS[ROW_HER] = () => faces_her_open(menu_her());
 ROW_OPENS[ROW_MAP] = (game) => map_open(game);
 ROW_OPENS[ROW_NEXT] = (game, held) => expedition_next(game, held);
 ROW_OPENS[ROW_RIDING] = () => riding_open();
+
+// The screens the menu's rows open (the Map, the Case, the Log, her page, the Probe): ← from them is the menu again, on its own row, and ←
+// again shuts it. 1 while one of them is up (and the Find her map has her page to go back to: map_from_her, her id or -1).
+const ROW_FROM = [];
+for (const row of [ROW_MAP, ROW_CASE, ROW_LOG, ROW_HER, ROW_PROBE]) ROW_FROM[row] = 1;
+let menu_opened_from = 0;
+let map_from_her = -1;
 
 function menu_shut(game) {
   menu_close();
@@ -171,7 +178,7 @@ function map_press(game, held, action) {
   if (map_picking() === 1) pick_press(game, action);
   else if (action === ACT_CASE) target_way_back(game);
   else if (action !== ACT_CONFIRM) map_key(game, action);
-  else if (map_finding() >= 0) target_toggle_who(game, map_finding());
+  else if (map_finding() >= 0 && game.her.seen_cell[map_finding()] !== game.cell) target_toggle_who(game, map_finding());
   else if (map_pick_open(game) === 0) place_press(game, held);
 }
 
@@ -223,13 +230,33 @@ function field_press(game, held, action) {
 function faces_pressed(game, realm, action) {
   const to = faces_press(game, realm, action);
   if (to === FACE_TO_MENU) menu_back();
-  else if (to === FACE_TO_MAP) { log_close(); map_open_on(game, faces_her_id()); }
+  else if (to === FACE_TO_MAP) { log_close(); map_from_her = faces_her_id(); map_open_on(game, map_from_her); }
 }
 
 // The action goes to the screen that is open, the one on top first (the map, opened from the menu, takes Call and back). `realm` is the
 // realm of the game in play (the Probe reads it). Returns PRESS_*.
 export function screen_press(game, held, realm, action) {
-  switch (screen_up()) {
+  const was = screen_up();
+  screen_dispatch(game, held, realm, action);
+  map_returned(was, action);
+  menu_returned(was, action);
+}
+
+// The Find her map was left with ←: her page is up again.
+function map_returned(was, action) {
+  if (was !== SCREEN_MAP || map_is_open() === 1 || map_from_her < 0) return;
+  if (action === ACT_BACK) faces_her_open(map_from_her);
+  map_from_her = -1;
+}
+
+// A screen the menu's row opened was left with ←: the menu is up again on its row.
+function menu_returned(was, action) {
+  const now = screen_up();
+  if (now === SCREEN_FIELD && menu_opened_from === 1 && action === ACT_BACK && was !== SCREEN_FIELD) menu_back();
+  if (now === SCREEN_FIELD || now === SCREEN_MENU) menu_opened_from = 0;
+}
+
+function screen_dispatch(game, held, realm, action) {  switch (screen_up()) {
     case SCREEN_FACES: faces_pressed(game, realm, action); break;
     case SCREEN_MAP: map_press(game, held, action); break;
     case SCREEN_MENU: menu_press(game, held, action); break;
