@@ -66,7 +66,7 @@ extern const uint8_t LEFT_COUNT_BASE[9];
 #define POD_DX 8
 #define POD_DY 8
 #define SLAB_SORT 1
-#define POD_SHELL_COUNT 5
+#define POD_SHELL_COUNT 8
 #define COLOUR_CREAM 43
 
 
