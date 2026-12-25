@@ -7,7 +7,7 @@ import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H } from '../data/walk.mjs';
 import { HUD_SHIELD, HUD_POD_EMPTY } from '../data/hud.mjs';
 import { PLATE_BLINK_MS, PLATE_NONE } from '../data/strike.mjs';
-import { COL_INK, COL_STONE, COL_BONE, rect_make, image_make } from './parts.mjs';
+import { COL_INK, COL_STONE, COL_CLAY, rect_make, image_make } from './parts.mjs';
 
 const BARS_MAX = 6;           // the most plates a tier could have; a bar past exp_smax is parked below the screen
 const BAR_X = 31;             // the first bar's outline (the grid ends at 27, 4 before it, and the outline stands a pixel left of the bar)
@@ -17,7 +17,7 @@ const PODS_X = 62;            // the first pod slot after three bars; each bar m
 const POD_STEP = 18;
 const POD_Y = 6;
 const PODS_N = 2;
-const POD_FILL_INSET = 2;     // a held pod's slot: the shield bar's full colour inside the slot's dashed edge
+const POD_FILL_INSET = 2;     // a held pod's slot: the pod's own clay (as her page's pod dot) inside the slot's dashed edge
 const POD_FILL_W = 12;
 const POD_FILL_H = 16;
 const BLINK_STEP_MS = 120;
@@ -36,7 +36,7 @@ export function plates_build(parent, hud) {
     ui.loss.push(rect_make(parent, { x: 0, y: SCREEN_H, w: 4, h: 10 }, COL_RED));
   }
   for (let k = 0; k < PODS_N; k++) ui.pod.push(image_make(parent, hud[HUD_POD_EMPTY].dsc, 0, SCREEN_H));
-  for (let k = 0; k < PODS_N; k++) ui.pod_full.push(rect_make(parent, { x: 0, y: SCREEN_H, w: POD_FILL_W, h: POD_FILL_H }, COL_BONE));
+  for (let k = 0; k < PODS_N; k++) ui.pod_full.push(rect_make(parent, { x: 0, y: SCREEN_H, w: POD_FILL_W, h: POD_FILL_H }, COL_CLAY));
 }
 
 function put(obj, x, y) {
