@@ -178,7 +178,7 @@ export function finds_confirm(game, lv, world = null) {
   if (action === CHECK_DIG_POD) partner_nose_dug(game);   // a pod is dug up: she is at his heel again
 }
 
-// The Case's check button on pod `k` of the case: 1 when it can be put down in front (pods_put_check says PUT_OK), for the ask.
+// Whether the Case's check button can put a pod down in front (pods_put_check says PUT_OK): 1 for the ask, else 0.
 export function finds_put_ok(game, lv) {
   return pods_put_check(game, lv) === PUT_OK ? 1 : 0;
 }

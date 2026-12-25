@@ -23,7 +23,7 @@ import { level_kind } from '../state/level.mjs';
 import { walk_check } from '../state/edge.mjs';
 import { soft_ask } from '../state/soft.mjs';
 import { day_spend } from './day.mjs';
-import { hold_pod_room } from './hold.mjs';
+import { hold_pods_full } from '../state/hold.mjs';
 import { stand_loika_out, stand_out_kind } from './stand.mjs';
 import { SP_LOIKA } from '../data/species.mjs';
 import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
@@ -61,7 +61,7 @@ function pod_shut_id(game) {
 
 // The words for a step into a pod: the case is full (a pod no cradle can take, hers or a plain one), her pod stays shut, or a pod is there.
 function pod_block_message(game) {
-  if (hold_pod_room(game) === 0) return MSG_CASE_FULL;
+  if (hold_pods_full(game.hold) === 1) return MSG_CASE_FULL;
   return pod_shut_id(game) === NO_LOIKA ? MSG_BLOCK_POD : MSG_POD_SHUT;
 }
 
