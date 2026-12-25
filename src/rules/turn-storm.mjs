@@ -138,6 +138,7 @@ export function hollow_bush(game, lv, cell) {
 // place bears again. A place not held has no bush picked in it.
 export function gift_hollow(game) {
   const world = game.world;
+  if (world === null) return;
   for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
     const lv = world.lv[cell];
     if (!lv || landmark_found_kind(game, cell) !== LANDMARK_HOLLOW) continue;
