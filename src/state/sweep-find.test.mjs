@@ -114,3 +114,15 @@ test('the arrival line stands in an empty box once, and again after an arrival',
   assert.notEqual(st.msg_kind, MSG_SWEEP_SAYS);
   assert.notEqual(MSG_NONE, MSG_SWEEP_SAYS);
 });
+
+test('with things to take, every form of the bottom line still carries the sweep, the stone after "to take" never drops', () => {
+  const st = status_new();
+  st.phase = PHASE_PLACE;
+  st.left = 1;
+  st.sweep = 1; st.sweep_way = WAY_NE;
+  const forms = lines_middle(st, 'meadow');
+  assert.ok(forms.every((form) => form.includes('stone north-east')));
+  assert.equal(forms[0].endsWith('charged stone north-east'), true);
+  assert.equal(forms.at(-1), 'stone north-east');
+  assert.equal(forms.at(-2), '1 to take · stone north-east');
+});

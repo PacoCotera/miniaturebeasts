@@ -298,7 +298,7 @@ function left_bar_fill(out, game, lv) {
 }
 
 // What the sweep read in the place and he cannot see yet: the nearer of a charged stone and a pod not found, and the way to it. Said only
-// where the bar has nothing in sight to take (ui/lines.mjs place_line).
+// while it stays out of sight, with things to take or not (ui/lines.mjs middle_forms).
 const SWEEP_AT = sweep_find_new();
 function sweep_far(game, x, y) {
   return x < 0 ? -1 : cheb(x, y, game.x, game.y);
@@ -306,7 +306,7 @@ function sweep_far(game, x, y) {
 function sweep_fill(out, game, lv) {
   out.sweep = SWEEP_NONE;
   out.sweep_way = WAY_CLOSE;
-  if (out.left !== 0 || game_here(game).walked === 1) return;
+  if (game_here(game).walked === 1) return;
   sweep_find(game, lv, SWEEP_AT);
   const stone = sweep_far(game, SWEEP_AT.stone_x, SWEEP_AT.stone_y);
   const pod = sweep_far(game, SWEEP_AT.pod_x, SWEEP_AT.pod_y);

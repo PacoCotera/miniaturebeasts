@@ -109,14 +109,26 @@ export function lines_middle(st, land) {
   return dark;
 }
 
+// The place's forms, longest first. A stone or beat out of sight with things to take: its words never drop, "N to take" and the place
+// give way first. Otherwise the sweep's short form comes last before nothing.
+function place_forms(st, land) {
+  const take = place_line(st, 1);
+  if (st.sweep !== 0 && st.left > 0) {
+    const long = nothing_seen(st);
+    return [land + MID + place_line(st, 0) + MID + long, land + MID + take + MID + long, take + MID + long, long,
+      take + MID + sweep_short(st), sweep_short(st)];
+  }
+  const forms = [land + MID + place_line(st, 0), land + MID + take, take, st.walked ? WORD_EXPLORED : nothing_seen(st)];
+  if (st.sweep !== 0) forms.push(sweep_short(st));
+  return forms;
+}
+
 function middle_forms(st, land) {
   if (st.phase === PHASE_START) return lines_map_start(st, land);
   if (st.phase === PHASE_MAP) return lines_map_reach(st, land);
   if (st.phase !== PHASE_PLACE) return [land];
   if (st.edge) return [lines_map_edge(st)];
-  const state = st.walked ? WORD_EXPLORED : nothing_seen(st);
-  const forms = [land + MID + place_line(st, 0), land + MID + place_line(st, 1), place_line(st, 1), state];
-  if (st.sweep !== 0) forms.push(sweep_short(st));   // the sweep's read, short, before nothing (set only where nothing is left)
+  const forms = place_forms(st, land);
   // a strike mark says what its read adds, before the place
   if (st.check === CHECK_READ_MARK) forms.unshift(...pieces_mark_ctx(st.check_a));
   if (st.check === CHECK_READ_PRINTS) forms.unshift(WORD_PRINTS_READ_CTX);           // prints say what the read does, before the place
