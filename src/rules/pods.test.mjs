@@ -104,7 +104,7 @@ test('a pod of the case is put down in front as it was taken: every field back, 
   assert.equal(g.hold.pod_n, 1);
 });
 
-test('with the tile in front shut a pod of the case goes to the nearest free tile beside him; with no tile free near him it is refused', () => {
+test('with the front tile shut a pod of the case goes beside him; with no tile free near him it is refused', () => {
   const { g, lv } = slab_world();
   g.exp_n = 2;
   finds_confirm(g, lv);
