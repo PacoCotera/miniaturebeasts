@@ -10,7 +10,7 @@
 // (rules/shelter.mjs); a bolted Loika walks to her next haunt (rules/bolt.mjs). Not here, later steps': the dive, the other moments, her
 // calm and shake habits, and the night's turn (her bed, the pod).
 import {
-  SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, GO_BOLT, STIR_KEPT, ST_IDLE, ST_ALERT, ST_WATCH, ST_EAT, NO_VISITOR,
+  SLOT_N, TILE_KEY, FIELD_CACHE_MAX, HELD_GREEDY, GO_BOLT, STIR_KEPT, ST_IDLE, ST_CURL, ST_ALERT, ST_WATCH, ST_EAT, NO_VISITOR,
   RT_MORNING, RT_MIDDAY, RT_AFTERNOON, RT_NIGHT,
 } from '../data/creatures.mjs';
 import { PART_FROM, NOTE_PRI_PLAIN, PART_MORNING } from '../data/day.mjs';
@@ -77,14 +77,14 @@ export function creature_rests_at_night(game, i) {
   return idle && creatures_rt_part(game.spent, 0) === RT_NIGHT ? 1 : 0;
 }
 
-// Whether a wild Loika, Untuva, Azkon, Tuikis, Rupar, Peplos, Wickle or Tuliko is drawn curled: the reference's curledNow (index.html
-// f901589 :2103), a sleeper at her bed whose ease is 0, or at night one resting where she stands (idle, no habit playing): no bed is
-// needed. Stirred (ease 1) she shows her idle with ears up; any other state or the dawn wakes her. Main asks this before a draw.
+// Whether a wild Loika, Untuva, Azkon, Tuikis, Rupar, Peplos, Wickle or Tuliko is drawn curled: a Tuikis curled in the rain (ST_CURL), a
+// sleeper at her bed (ease 0) or at night one idle where she stands (the reference's curledNow, f901589 :2103). Main asks before a draw.
 const CURLERS = [SP_LOIKA, SP_UNTUVA, SP_AZKON, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO];
 export function wild_curled(game, i) {
   const pl = game_here(game);
   if (!CURLERS.includes(pl.cr_sp[i]) || pl.cr_ease[i] !== 0) return 0;
-  if (moment_napping(game, i) === 1 || habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1) return 1;
+  if (pl.cr_st[i] === ST_CURL || moment_napping(game, i) === 1) return 1;
+  if (habit_asleep(game, i, creatures_rt_part(game.spent, 1), 0) === 1) return 1;
   return creature_rests_at_night(game, i);
 }
 
