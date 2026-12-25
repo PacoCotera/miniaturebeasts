@@ -285,7 +285,7 @@ static void wk_return(wk_t *k) {
     if (hv > 20) { int x, f, l; if (pick_start(k, k->id, k->w, k->h, k->lv, &x, &f, &l) && heap_hide(k->id, x, f, k->w, k->h) < hv) { k->x = x; k->feet = f; k->lv = k->tlv = l; } } }
 }
 static void wk_step(wk_t *k) {   /* one step of this resident's own time */
-  if (k->sh && k->leg == 0 && call_mine(k->id) && wk_call(k)) return;   /* called over: she turns at once, whatever she was doing */
+  if (k->sh && k->leg <= 1 && call_mine(k->id) && wk_call(k)) return;   /* called over: she turns at once, whatever she was doing */
   if (!k->walking) {
     if (k->sh && k->fb.pool <= 0 && room_feat_hold(k->x + k->w / 2, k->feet)) k->idle = 0;   /* standing on a built feature: no idle there */
     if (k->idle > 0) { k->idle--; }
@@ -484,9 +484,10 @@ static int mv_doing(const mv_t *m) { return fb_doing(&m->fb, m->x + m->fw / 2, m
 static int mv_wading(const mv_t *m) { return !(m->clip == C_HOP && m->lift > 0) && room_in_water(m->x + m->fw / 2, m->feet); }   /* her feet are in the water of a feature (at rest, walking in, out or across): cut at the ankle; not while a hop holds her above it */
 static int pool_taken(const void *self, int i) { for (int k = 0; k < g_nw; k++) if ((const void *)&g_w[k] != self && g_w[k].sh && g_w[k].fb.pool == i + 1) return 1; for (int k = 0; k < g_nm; k++) if ((const void *)&g_m[k] != self && g_m[k].sh && g_m[k].fb.pool == i + 1) return 1; return 0; }   /* a stand somebody is at or bound for */
 static void fb_remap_all(void) { for (int k = 0; k < g_nw; k++) fb_remap(&g_w[k].fb); for (int k = 0; k < g_nm; k++) fb_remap(&g_m[k].fb); }
-static int fb_ground(int w, int x0, int f0, int sx, int sf, int fe, int ff) {   /* the walk to the start waypoint (box x sx) is open, and along to the far end */
-  return gok_ground(0, sx, sf, w, 0) && path_ok(0, x0, f0, sx, sf, w, 0) && ((fe == sx + w / 2 && ff == sf) || (gok_ground(0, fe - w / 2, ff, w, 0) && path_ok(0, sx, sf, fe - w / 2, ff, w, 0)));
+static int fb_ground_r(int w, int x0, int f0, int sx, int sf, int fe, int ff, int relaxed) {   /* the walk to the start waypoint (box x sx) is open, and along to the far end; relaxed: from a join's end (as a trip's last leg) */
+  return gok_ground(0, sx, sf, w, 0) && path_ok(0, x0, f0, sx, sf, w, relaxed) && ((fe == sx + w / 2 && ff == sf) || (gok_ground(0, fe - w / 2, ff, w, 0) && path_ok(0, sx, sf, fe - w / 2, ff, w, 0)));
 }
+static int fb_ground(int w, int x0, int f0, int sx, int sf, int fe, int ff) { return fb_ground_r(w, x0, f0, sx, sf, fe, ff, 0); }
 /* a trip to a feature: one trip in wade.oneIn of a resident with a behaviour at a free built feature, on main (the feature is no obstacle: the walk's own ground and path tests); 1 with the trip begun */
 static int pool_trip(mv_t *m) {
   if (m->fb.n <= 0 || g_nstand <= 0 || g_wade_in <= 0 || m->lv != 0) return 0;
@@ -505,30 +506,45 @@ static int pool_trip_w(wk_t *k) {   /* the stills' trip to a feature (pool_trip)
   k->fb = t; k->tlv = 0; k->jn = -1; k->tx = sx; k->tf = sf; k->leg = 0; k->walking = 1; wk_seg(k, sx, sf); return 1;
 }
 /* a call's trip to the stand of `spot`: the same bind and ground as pool_trip, with no draw of one in wade.oneIn;
-   1 with the trip in t and its first waypoint (box x sx, feet sf) */
-static int call_plan(const fb_t *b0, const void *self, int w, int x, int feet, unsigned q, int spot, fb_t *t, int *sx, int *sf) {
+   1 with the trip in t and its first waypoint (box x sx, feet sf). From a raised level (lv != 0) she goes down by her own join first:
+   jv gets the join's two ends (box x, feet each) and its index; the way on starts at the join's lower end. */
+static int call_plan(const fb_t *b0, const void *self, int w, int x, int feet, unsigned q, int spot, int lv, int jv[5], fb_t *t, int *sx, int *sf) {
   int i = -1, n = 0; for (int k = 0; k < g_nstand; k++) if (g_stand[k][2] == spot) i = k;
-  if (i < 0 || pool_taken(self, i) || (x + w / 2 == g_stand[i][0] && feet == g_stand[i][1])) return 0;
+  int ox = x, of = feet;
+  if (lv != 0) { int rt[2][2][2] = { { { 0 } } }; if ((jv[4] = room_route(lv, 0, rt)) < 0) return 0;
+    jv[0] = rt[0][0][0] - w / 2; jv[1] = rt[0][0][1]; jv[2] = rt[1][0][0] - w / 2; jv[3] = rt[1][0][1];
+    if (!path_ok(lv, x, feet, jv[0], jv[1], w, 1)) return 0; ox = jv[2]; of = jv[3]; }
+  if (i < 0 || pool_taken(self, i) || (b0->pool == i + 1 && x + w / 2 == g_stand[i][0] && feet == g_stand[i][1])) return 0;
   for (int k = 0; k < b0->n; k++) n += (b0->d[k] & 15) == g_stand[i][3];
   if (!n) return 0;
   int pick = (int)((q >> 4) % (unsigned)n), j = 0;
   for (int k = 0; k < b0->n; k++) if ((b0->d[k] & 15) == g_stand[i][3] && pick-- == 0) { j = k; break; }
-  *t = *b0; fb_bind(t, i, j, q, sx, sf); *sx -= w / 2; fb_other_end(t, sx, sf, w, x, feet);
-  return fb_ground(w, x, feet, *sx, *sf, t->fe, t->ff);
+  *t = *b0; fb_bind(t, i, j, q, sx, sf); *sx -= w / 2; fb_other_end(t, sx, sf, w, ox, of);
+  return fb_ground_r(w, ox, of, *sx, *sf, t->fe, t->ff, lv != 0);
 }
 /* no way open to the feature now: the host says so under the ring */
 static void call_fail(void) { g_call.on = 0; wire_emit("{\"t\":\"callfail\"}"); }
 static void fb_gone(const char *id) { char wb[160]; if (call_mine(id)) g_call.on = 0; snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%.24s\",\"on\":0,\"gone\":1}", id); wire_emit(wb); }   /* she is no longer in the room the face draws (it starts anew, or she left it): the host drops her from its list of those at a feature and from the call */
+static int mv_legs(mv_t *m);
+static void mv_to_rest(mv_t *m, int fresh);
 static int mv_call(mv_t *m) {
-  fb_t t; int sx, sf;
-  if (m->lv != 0 || !call_plan(&m->fb, m, m->fw, m->x, m->feet, mr(m), g_call.spot, &t, &sx, &sf)) { call_fail(); return 0; }
+  fb_t t; int sx, sf, jv[5];
+  if (!call_plan(&m->fb, m, m->fw, m->x, m->feet, mr(m), g_call.spot, m->lv, jv, &t, &sx, &sf)) { call_fail(); return 0; }
   g_call.on = 0; if (m->fb.pool > 0) m->leave = 1;   /* she leaves the feature she was at */
-  m->fb = t; m->tlv = 0; m->jn = -1; m->tx = sx; m->tf = sf; m->leg = 0; mv_seg(m, sx, sf); mv_clip_start(m); return 1;
+  m->fb = t; m->tlv = 0; m->tx = sx; m->tf = sf;
+  if (m->lv == 0) { m->jn = -1; m->leg = 0; mv_seg(m, sx, sf); }
+  else { m->jn = jv[4]; m->leg = 1; m->ax = jv[0]; m->af = jv[1]; m->bx = jv[2]; m->bf = jv[3]; mv_seg(m, m->ax, m->af); }
+  if (!m->M && !mv_legs(m)) { mv_to_rest(m, 1); return 1; }   /* on the stand already: she rests there, no walk of no length */
+  mv_clip_start(m); return 1;
 }
 static int wk_call(wk_t *k) {   /* the stills' call */
-  fb_t t; int sx, sf;
-  if (k->lv != 0 || !call_plan(&k->fb, k, k->w, k->x, k->feet, wr(k), g_call.spot, &t, &sx, &sf)) { call_fail(); return 0; }
-  g_call.on = 0; k->fb = t; k->tlv = 0; k->jn = -1; k->tx = sx; k->tf = sf; k->leg = 0; k->walking = 1; wk_seg(k, sx, sf); return 1;
+  fb_t t; int sx, sf, jv[5];
+  if (!call_plan(&k->fb, k, k->w, k->x, k->feet, wr(k), g_call.spot, k->lv, jv, &t, &sx, &sf)) { call_fail(); return 0; }
+  g_call.on = 0; k->fb = t; k->tlv = 0; k->tx = sx; k->tf = sf; k->walking = 1;
+  if (k->lv == 0) { k->jn = -1; k->leg = 0; wk_seg(k, sx, sf); }
+  else { k->jn = jv[4]; k->leg = 1; k->ax = jv[0]; k->af = jv[1]; k->bx = jv[2]; k->bf = jv[3]; wk_seg(k, k->ax, k->af); }
+  if (!wk_len(k)) wk_next(k);   /* on the stand already: no walk of no length (wk_step divides by it) */
+  return 1;
 }
 /* the segment ended on its waypoint: the next of the three legs (a leg of no length is skipped), 1; or the trip is over, 0 (lv is the target's) */
 static int mv_legs(mv_t *m) {
@@ -602,7 +618,6 @@ static int mv_rest_trip(mv_t *m) {
   m->rs = RS_GOING; if (mv_go(m, 0, tx, tf)) return 1;
   m->x = g_lx - m->fw - 2; m->rs = RS_REST; return 1;
 }
-static void mv_to_rest(mv_t *m, int fresh);
 static void mv_to_asleep(mv_t *m, int ct);
 static int loop_period(const mv_loop_t *l);
 static void mv_rest_at(mv_t *m) {   /* a new mover that is not shown: at rest already */
@@ -631,7 +646,7 @@ static void mv_step(mv_t *m, long j, int air_ok) {
   const mv_stage_t *S = m->S; int cr = moving_walk_cell(S, "crouch"), cu = moving_walk_cell(S, "curl"), st = moving_walk_cell(S, "stand");
   if (m->focus) m->focus_t++;
   int callable = m->clip == C_REST || (m->clip == C_WALK && !S->hopper);   /* called over: she turns at once, from her rest or her walk */
-  if (m->sh && call_mine(m->id) && m->leg == 0 && callable && !m->want && !m->wander && !m->focus && mv_call(m)) return;
+  if (m->sh && call_mine(m->id) && m->leg <= 1 && callable && !m->want && !m->wander && !m->focus && mv_call(m)) return;
   switch (m->clip) {
   case C_REST:
     if (m->want && !m->wander && mv_may_flip(m, j)) {   /* a settle flip: curl where it stands (after one trip off another sleeper's spot) */
@@ -1233,9 +1248,10 @@ static void call_who(const char *cur) {
     for (int c = 0, nc = v_plen(v_fmt("%s.callers", b)); c < nc; c++) {
       char id[24], cb[96]; snprintf(cb, sizeof cb, "%s.callers.%d", b, c); snprintf(id, sizeof id, "%s", v_pstr(v_fmt("%s.id", cb)));
       int fresh = v_pint(v_fmt("%s.new", cb), 0), w, x, f, lv, sx, sf; const fb_t *fb; const void *self; fb_t t;
-      if (!v_pint(v_fmt("%s.awake", cb), 0) || !call_rec(id, &w, &x, &f, &lv, &fb, &self) || lv != 0) continue;
-      if (!call_plan(fb, self, w, x, f, 0, spot, &t, &sx, &sf)) continue;
-      long d = labs((long)(x + w / 2 - g_stand[si][0])) + labs((long)(f - g_stand[si][1]));
+      if (!v_pint(v_fmt("%s.awake", cb), 0) || !call_rec(id, &w, &x, &f, &lv, &fb, &self)) continue;
+      int jv[5]; if (!call_plan(fb, self, w, x, f, 0, spot, lv, jv, &t, &sx, &sf)) continue;
+      long d = lv != 0 ? labs((long)(x - jv[0])) + labs((long)(f - jv[1])) + labs((long)(jv[2] + w / 2 - g_stand[si][0])) + labs((long)(jv[3] - g_stand[si][1]))   /* the way down counts: to the join, then from its lower end */
+                       : labs((long)(x + w / 2 - g_stand[si][0])) + labs((long)(f - g_stand[si][1]));
       if (fresh > best_new || (fresh == best_new && d < best_d)) { best_new = fresh; best_d = d; snprintf(best, sizeof best, "%s", id); }
     } }
   if (spot == last_spot && !strcmp(best, last_id)) return;
