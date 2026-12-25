@@ -159,7 +159,8 @@ function view_redraw() {
   };
   fx_screen(play.game, look, world, status);
   wipe_paint(look.now);
-  if (card_live !== null) card_show(card_live.pixels(), loaded.cards);   // a card up lies over the whole screen
+  // a card up lies over the whole screen, but not over the docked card
+  if (card_live !== null && dock_frozen(play.game) === 0) card_show(card_live.pixels(), loaded.cards);
 }
 
 // The watch view lies on the place's own ground, drawn as the walk draws it and nothing more (place_redraw).
@@ -175,10 +176,14 @@ function view_paint() {
   const menu = up === SCREEN_MENU;   // no teaching line under a menu, an open print card, or the map opened from the reach view
   if ((menu || up === SCREEN_MAP || up === SCREEN_HAUNT) && status_is_teach(status) === 1) status.msg_kind = MSG_NONE;
   // the Probe or her page lies over the whole screen (main-faces.mjs)
-  if (faces_show(play.game, loaded.realm, status.part) === 1) { screen_hide_band(); screen_view_changed(); return; }
+  // Docked mid-expedition none of them is drawn: the docked card lies over the plain field, and the lift gives them back.
+  const frozen = dock_frozen(play.game);
+  if (frozen === 0 && faces_show(play.game, loaded.realm, status.part) === 1) { screen_hide_band(); screen_view_changed(); return; }
   watch_ground();
   // the Log, Riding, the sealed report or the Case lies over the whole screen (main-sheets.mjs)
-  if (sheets_show(view.pixels, play.game, scene, loaded, status) === 1) { screen_hide_band(); screen_view_changed(); return; }
+  if (frozen === 0 && sheets_show(view.pixels, play.game, scene, loaded, status) === 1) {
+    screen_hide_band(); screen_view_changed(); return;
+  }
   if (play.game.phase === PHASE_PLACE && play.peeking) peek_redraw();
   else world_redraw();
   boxes_show(up, pawn_right(play), scene.hold_art);
@@ -266,7 +271,7 @@ function land_resume(key) {
 // arrow as a press every time.
 function arrow_step(key, mode) {
   if (boot_active() === 1) { on_key(key); return 0; }   // a screen of main-boot.mjs is up: the arrow is a press it refuses
-  if (!play.ready || play.peeking || fx_keys_wait(play.game, platform_now()) === 1) return 0;  
+  if (!play.ready || play.peeking || fx_keys_wait(play.game, platform_now()) === 1 || dock_frozen(play.game) === 1) return 0;
   const watch = screen_hold(play) === HOLD_PEEK ? 1 : 0;
   const start = { cell: play.game.cell, x: play.game.x, y: play.game.y, told: calm_told(play.game) };
   if (watch === 1) scene.walk = mode;
@@ -300,7 +305,8 @@ function arrow_up(key) { if (pan.dir === key - KEY_UP) pan_release(pan, platform
 function pan_here() {
   const up = screen_up();
   const here = play.game.phase === PHASE_PLACE && play.game.cell === pan.cell;
-  return here && (up === SCREEN_FIELD || up === SCREEN_LOG || up === SCREEN_RIDING) && !play.peeking ? 1 : 0;
+  const open = up === SCREEN_FIELD || up === SCREEN_LOG || up === SCREEN_RIDING;
+  return here && dock_frozen(play.game) === 0 && open && !play.peeking ? 1 : 0;
 }
 
 // Each frame while the edge peek is on: its clock, then the view as it stands.

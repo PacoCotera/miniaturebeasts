@@ -74,11 +74,7 @@ export function dock_seat(game) {
   game_events_clear(game);
   dock_set_seated(game.dock, 1);
   game_emit(game, EV_DOCKED, dock_on_exp(game), 0);
-  if (dock_on_exp(game)) {   // the freeze says why at the press itself, not at the next field key
-    game_set_msg(game, MSG_DOCKED, DOCK_SAY_FIRST, 0);
-    dock_set_said(game.dock, 1);
-  }
-  return 1;
+  return 1;   // the box is left as it was: the docked card says why, and the lift gives the same line back
 }
 
 // The dock's box ("Docked · the field waits · ...") goes when the Companion is lifted: it said what the dock does, and he is out again.
