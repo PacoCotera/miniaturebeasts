@@ -78,12 +78,12 @@ ROW_ACTS[ROW_STAY] = (game) => { if (partner_nosing(game) === 1) partner_come(ga
 // What each row that opens another screen does once the menu is shut, by the row's code.
 const ROW_OPENS = [];
 ROW_OPENS[ROW_CASE] = () => cargo_open();
-ROW_OPENS[ROW_LOG] = (game) => log_open(game);
+ROW_OPENS[ROW_LOG] = (game) => { cargo_close(); log_open(game); };
 ROW_OPENS[ROW_PROBE] = () => faces_probe_open();
 ROW_OPENS[ROW_HER] = () => faces_her_open(menu_her());
 ROW_OPENS[ROW_MAP] = (game) => map_open(game);
 ROW_OPENS[ROW_NEXT] = (game, held) => expedition_next(game, held);
-ROW_OPENS[ROW_RIDING] = () => riding_open();
+ROW_OPENS[ROW_RIDING] = () => { cargo_close(); riding_open(); };
 
 function menu_shut(game) {
   menu_close();
