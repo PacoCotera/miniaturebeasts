@@ -210,6 +210,7 @@ export function status_new() {
     send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
     tell_away: 0,                              // 1: the tell line's one is out of the picture; it says no "keep still"
     pt_kind: -1,                               // the kind of the mibi that walks with him (SP_*), -1 for none; her top-bar face
+    docked: 0,                                 // 1 while docked in the middle of an expedition: no face or sheet lies over the docked card
     pt_stays: 0,                               // 1 while she waits (told to stay, or on a pod she smelled): the top bar says so
     pt_name: '',                               // her name (main-scene.mjs partner_fill_name)
     lm_name: '',                               // the landmark that paid, named in its line (main-scene.mjs goal_fill_name)
