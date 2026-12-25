@@ -100,7 +100,7 @@ const grit_at = { x: 0, y: 0 };   // where the grit of a dig is drawn
 function grit_draw(port, art, sc, pose, at) {
   const grit = tdig_grit_of(art, pose);
   const tile = { x: Math.floor(pose.x / TILE), y: Math.floor(pose.y / TILE) };
-  if (grit !== null) port_blit(port, at.x, at.y, grit, lit(sc, port, tile[TILE_X], tile[TILE_Y], sc.light.ground));
+  if (grit !== null) port_blit(port, at.x, at.y, grit, lit(sc, port, tile.x, tile.y, sc.light.ground));
 }
 
 // A wild one as the reference draws it (render/fx.mjs wild_pose): step frame, bob, jiggle, the curled sleeper; marks: wild-marks.mjs.
