@@ -16,8 +16,7 @@ import {
 } from '../data/map-words.mjs';
 import { map_reach_has } from '../render/map.mjs';
 import { screen_line_set, message_lines_show } from './screen.mjs';
-import { map_card_lines, map_card_finder, card_pieces, landmark_line } from './map-card.mjs';
-import { known_has_landmark, known_landmark_found } from '../state/map-known.mjs';
+import { map_card_lines, map_card_finder, card_pieces, landmark_found_line } from './map-card.mjs';
 import { type_clean } from './type.mjs';
 import { once_spend } from '../state/once.mjs';
 import { ONCE_MET } from '../data/once.mjs';
@@ -199,7 +198,7 @@ const PEEK_LANDMARK_NEAR = 2;   // look around names a found landmark on his til
 // it in the place he is in; '' for none (a landmark not found is not named).
 export function peek_landmark_line(loaded, game) {
   const cell = game.cell;
-  if (known_has_landmark(loaded.map, cell) === 0 || known_landmark_found(game, loaded.map, cell) === 0) return '';
-  if (Math.max(Math.abs(loaded.map.lm_x[cell] - game.x), Math.abs(loaded.map.lm_y[cell] - game.y)) > PEEK_LANDMARK_NEAR) return '';
-  return landmark_line(loaded, game, cell);
+  const line = landmark_found_line(loaded, game, cell);
+  if (line === '') return '';
+  return Math.max(Math.abs(loaded.map.lm_x[cell] - game.x), Math.abs(loaded.map.lm_y[cell] - game.y)) > PEEK_LANDMARK_NEAR ? '' : line;
 }
