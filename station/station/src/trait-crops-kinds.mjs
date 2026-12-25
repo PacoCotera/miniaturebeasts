@@ -17,13 +17,13 @@ const layOf = (kind, layout) => `mibi-adult-${kind}-between-between-lay-${layout
 const LAYOUT_OF_LOOK = { plain: "plain", spotted: "spots", saddle: "saddle", shaded: "gradient", bands: "bands", patches: "patches" };
 // per kind: the coat window, the marking window, whether the redder and the yellower coat are signed, the looks with no layout
 const KINDS = {
-  S02: { coat: [50, 130, 110, 110], mark: [15, 55, 135, 135], hasTint: [false, false], noLook: [] },
-  S03: { coat: [95, 150, 100, 100], mark: [40, 125, 140, 140], hasTint: [true, true], noLook: ["spotted"] },
-  S07: { coat: [40, 120, 100, 100], mark: [25, 80, 135, 135], hasTint: [true, true], noLook: [] },
-  S08: { coat: [70, 125, 105, 105], mark: [30, 70, 160, 160], hasTint: [true, true], noLook: ["spotted"] },
-  S12: { coat: [75, 150, 100, 100], mark: [70, 115, 120, 120], hasTint: [true, true], noLook: ["spotted"] },
-  S17: { coat: [80, 190, 85, 85], mark: [60, 130, 100, 100], hasTint: [true, true], noLook: ["plain"] },
-  S20: { coat: [70, 125, 100, 100], mark: [55, 100, 140, 140], hasTint: [false, true], noLook: ["saddle"] },
+  S02: { coat: [50, 130, 110, 110], mark: [32, 72, 115, 115], hasTint: [false, false], noLook: [] },
+  S03: { coat: [95, 150, 100, 100], mark: [92, 132, 115, 115], hasTint: [true, true], noLook: ["spotted"] },
+  S07: { coat: [65, 140, 90, 90], mark: [48, 128, 115, 115], hasTint: [true, true], noLook: [] },
+  S08: { coat: [70, 125, 105, 105], mark: [56, 84, 115, 115], hasTint: [true, true], noLook: ["spotted"] },
+  S12: { coat: [100, 160, 90, 90], mark: [80, 104, 100, 100], hasTint: [true, true], noLook: ["spotted"] },
+  S17: { coat: [95, 195, 80, 80], mark: [80, 168, 100, 100], hasTint: [true, true], noLook: ["plain"] },
+  S20: { coat: [80, 150, 90, 90], mark: [100, 80, 90, 90], hasTint: [false, true], noLook: ["saddle"] },
 };
 function cropsOf(kind, spec) {
   const [hasRedder, hasYellower] = spec.hasTint, crops = { ends: {}, round: {} };
