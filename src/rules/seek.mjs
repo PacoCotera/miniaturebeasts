@@ -26,6 +26,7 @@ import { game_cr_state, game_cr_fid, game_cr_face } from '../state/creature-turn
 import { cheb } from './cheb.mjs';
 import { cr_manhattan, cr_step_toward } from './cr-step.mjs';
 import { moment_ate, moment_award, moment_nap_start } from './moment.mjs';
+import { nap_habit_start } from './trundle.mjs';
 import { dew_start, dew_waits } from './habit.mjs';
 import { stand_hidden } from './stand.mjs';
 import { round_meal_end, round_over } from './round.mjs';
@@ -259,6 +260,11 @@ export function seek_act(game, level, i, world) {
   }
 }
 
+// Her meal is over and she naps: a named Untuva plays her nap habit first (rules/trundle.mjs), which ends in the same nap.
+function nap_after_meal(game, level, i, round) {
+  if (nap_habit_start(game, level, i, round) === 0) moment_nap_start(game, level, i, round);
+}
+
 // A creature that stands eating: when its time is up an Untuva that ate a stop of her round is idle again, or naps after her afternoon's;
 // any other whose kind's moment is a meal naps (a fruit he put down also ends an Untuva's round for the day), and one whose moment is a
 // dig is full if it may shed, else idle.
@@ -271,14 +277,14 @@ export function seek_eat_act(game, level, i) {
   }
   const stop = round_meal_end(game, i);
   if (stop >= 0) {
-    if (stop === 1) moment_nap_start(game, level, i, 1);
+    if (stop === 1) nap_after_meal(game, level, i, 1);
     else game_cr_state(game, i, ST_IDLE, 0);
     return;
   }
   const moment = SP_MOMENT[place.cr_sp[i]];
   if (moment === MOMENT_MEAL) {
     if ((SP_FLAGS[place.cr_sp[i]] & SPF_ROUND) !== 0) round_over(game, i);
-    moment_nap_start(game, level, i, 0);
+    nap_after_meal(game, level, i, 0);
     return;
   }
   game_cr_state(game, i, ST_IDLE, 0);

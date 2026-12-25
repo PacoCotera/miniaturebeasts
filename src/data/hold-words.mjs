@@ -66,10 +66,10 @@ export const WORD_PUT_KEEP_BACK = 'Keep it';
 export const WORD_PUT_DONE = ["'s pod · put down"];
 export const WORD_PUT_DONE_PLAIN = 'The pod · put down';
 export const WORD_CASE_TOOK = [' · the ', ' · day '];
-export const WORD_CASE_SLOT = ['', 'bright wisp', 'whisker', 'claw', 'downy feather', 'shed scale'];
+export const WORD_CASE_SLOT = ['', 'bright wisp', 'whisker', 'claw', 'downy feather', 'shed scale', 'tuft of fleece'];
 // on the slot's face: "downy feather" is wider than the slot
-export const WORD_CASE_CELL = ['', 'wisp', 'whisker', 'claw', 'feather', 'scale'];
-export const WORD_CASE_STACK = ['', 'Bright wisps', 'Whiskers', 'Shed claws', 'Downy feathers', 'Shed scales'];
+export const WORD_CASE_CELL = ['', 'wisp', 'whisker', 'claw', 'feather', 'scale', 'fleece'];
+export const WORD_CASE_STACK = ['', 'Bright wisps', 'Whiskers', 'Shed claws', 'Downy feathers', 'Shed scales', 'Tufts of fleece'];
 export const WORD_GROUND = ['meadow', 'pond', 'rock', 'wood', 'cave'];
 // the same by the ground's number: where a pod was taken, in the Case's line
 export const WORD_LAND_OF_GROUND = ['meadow', 'pond edge', 'rock field', 'wood', 'cave'];
