@@ -22,6 +22,12 @@ test('every check code but none has a label, and none has none', () => {
   }
 });
 
+test('a stone that is only warm says its Energy, a charged one its charge', () => {
+  const st = { ...status_new(), check: codes.CHECK_TAKE_CHARGE };
+  assert.equal(lines_check({ ...st, check_a: 0 }), 'Take the charge');
+  assert.equal(lines_check({ ...st, check_a: 1 }), 'Take its Energy');
+});
+
 test('every message code but none has a line, a text or a composer, never both', () => {
   const live = (key) => key.startsWith('MSG_') && key !== 'MSG_COUNT' && key !== 'MSG_RETIRED_67';   // 67 says nothing
   const names = Object.keys(codes).filter(live);

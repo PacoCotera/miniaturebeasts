@@ -12,6 +12,7 @@ export const WORD_TEACH_STRIKE = 'Strike mark · Data';
 
 // The check button.
 export const WORD_CHECK_TAKE_CHARGE = 'Take the charge';
+export const WORD_CHECK_TAKE_ENERGY = 'Take its Energy';   // a stone that is only warm
 export const WORD_CHECK_TAKE_DEW = 'Take the dew';
 export const WORD_CHECK_READ_MARK = 'Read the strike mark';
 export const WORD_CHECK_TAKE_TUFT = 'Pick up the tuft';

@@ -7,7 +7,7 @@ import {
   PIECES_ENTRY_MARK_READ, PIECES_ENTRY_MARK_UNREAD, PIECES_ENTRY_SHARD, PIECES_ENTRY_TUFT, PIECES_ENTRY_CASSETTE,
   PIECES_ENTRY_CASSETTE_RARE, PIECES_ENTRY_BLEND,
   PIECES_ENTRY_PAWS, PIECES_ENTRY_DUG_WAY, PIECES_ENTRY_WAY_UP, PIECES_ENTRY_WAY_UP_NIGHT, PIECES_ENTRY_GRASS_CLUMP,
-  PIECES_ENTRY_SLAB_SHADOW, PIECES_ENTRY_REED_FRINGE, PIECES_ENTRIES,
+  PIECES_ENTRY_SLAB_SHADOW, PIECES_ENTRY_SHADOW_B, PIECES_ENTRY_REED_FRINGE, PIECES_ENTRIES,
 } from '../data/pieces.mjs';
 import { PACK_PIECES } from '../data/pack-file.mjs';
 import { pack_new, pack_open_n, pack_pic_of, pack_table_of, PACK_OK, PACK_ERR_PICTURE } from './pack.mjs';
@@ -42,7 +42,8 @@ function shadow_of(pack, entry) {
 }
 
 // bytes: the file. Returns { err, art }. art.small and art.small_b are bodies { plain, charged, warm, still }, art.tall is one with no
-// still; art.shadow and art.slab_shadow (with their blend tables, the same two), art.cup_full, art.cup_empty, art.mark_read,
+// still; art.shadow, art.shadow_b (the two-rock stone's own) and art.slab_shadow (with their blend tables, the same two), art.cup_full,
+// art.cup_empty, art.mark_read,
 // art.mark_unread (a pair), art.shard, art.tuft, art.cassette, art.cassette_rare, art.paws (her prints: fresh, older, faint) and
 // art.dug_way (the Rupar's dug way through a step face), art.way_up and art.way_up_night (an open way up in a wall) and art.grass_clump
 // (over a Wickle who keeps still in tall grass) and art.reed_fringe (over him and her while she hides him).
@@ -58,6 +59,7 @@ export function piecesart_load(bytes) {
     cassette: pack_pic_of(pack, PIECES_ENTRY_CASSETTE, 0, 0), cassette_rare: pack_pic_of(pack, PIECES_ENTRY_CASSETTE_RARE, 0, 0),
     small: body_of(pack, PIECES_ENTRY_SMALL, true, true), small_b: body_of(pack, PIECES_ENTRY_SMALL_B, true, true),
     tall: body_of(pack, PIECES_ENTRY_TALL, true, false), shadow: shadow_of(pack, PIECES_ENTRY_SHADOW),
+    shadow_b: shadow_of(pack, PIECES_ENTRY_SHADOW_B),
     slab_shadow: shadow_of(pack, PIECES_ENTRY_SLAB_SHADOW), paws: pics_of(pack, PIECES_ENTRY_PAWS, 3),
     dug_way: pack_pic_of(pack, PIECES_ENTRY_DUG_WAY, 0, 0), way_up: pack_pic_of(pack, PIECES_ENTRY_WAY_UP, 0, 0),
     way_up_night: pack_pic_of(pack, PIECES_ENTRY_WAY_UP_NIGHT, 0, 0), grass_clump: pack_pic_of(pack, PIECES_ENTRY_GRASS_CLUMP, 0, 0),
