@@ -18,7 +18,7 @@ import { FEAT_CUP } from '../data/pieces.mjs';
 import { PART_FROM, PART_DAWN, PART_MIDDAY, PART_NIGHT } from '../data/day.mjs';
 import { cup_full } from '../state/pieces.mjs';
 import { night_sleep_set } from '../state/night.mjs';
-import { NAP_DAY_BIT } from '../data/habit.mjs';
+import { NAP_DAY_BIT } from '../data/nap.mjs';
 
 const TUIKIS = 1;
 const UNTUVA = 2;

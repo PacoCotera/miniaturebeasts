@@ -5,7 +5,7 @@
 import { WEV_NAME, WEV_MAX } from '../data/cargo.mjs';
 import {
   POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, POD_DV, ITEM_HABIT_WORD, ITEM_HABIT_WORD_UNTUVA, SAMPLE_WORDS_TUIKIS, SAMPLE_WORDS_WICKLE,
-  SAMPLE_WORDS_UNTUVA, SAMPLE_WORDS_TUIKIS_SCALE, SAMPLE_WORDS_RUPAR, SAMPLE_WORDS_TULIKO, ITEM_TUFT, ITEM_CLAW, IDK_RETURNED,
+  SAMPLE_WORDS_TUIKIS_SCALE, SAMPLE_WORDS_RUPAR, SAMPLE_WORDS_TULIKO, ITEM_TUFT, ITEM_CLAW, IDK_RETURNED,
 } from '../data/hold.mjs';
 import { ret_fields, ret_shed_find } from './station-old-ret.mjs';
 import { WORD_GROUND, WORD_LAND_OF_GROUND } from '../data/hold-words.mjs';
@@ -21,6 +21,8 @@ export const OLD_SAVE_V = 10;                                  // the save versi
 const HOW_WORD = ['ground', 'slab', 'night'];                  // how a pod was found, by data/hold.mjs HOW_*
 // the Station's chapter a sample answers, by ITEM_* (a tuft is the Coat's, a whisker the Face's, a claw the Legs & Tail's)
 const CHAPTER_WORD = ['', 'coat', 'face', 'legs-tail', 'coat'];
+// An Untuva's keepsake is the tuft code too (her nap's): her frame's own key for it, a tuft of her coat.
+const SAMPLE_WORDS_UNTUVA = { habit: 'sleep-curled', item: 'tuft', chapter: 'coat' };
 // a tuft's words by kind
 const SAMPLE_OWN = { [SP_TUIKIS]: SAMPLE_WORDS_TUIKIS, [SP_WICKLE]: SAMPLE_WORDS_WICKLE, [SP_UNTUVA]: SAMPLE_WORDS_UNTUVA };
 // a claw's words by kind

@@ -5,12 +5,12 @@
 // cleared each day) is set when it begins, whether it plays to the end or not. The walk and the turn of a beat are rules/creatures.mjs's
 // (creature_trundle); this is the habit's clock.
 // Writes only through state/ and rules/habit.mjs.
-import { HAB_NONE, HAB_TRUNDLE, HAB_NAP, ROW_NAP, TRUNDLE_STOP_BIT, NAP_DAY_BIT, BEATS, habit_row } from '../data/habit.mjs';
-import { ROUND_NAPPING } from '../data/round.mjs';
+import { HAB_NONE, HAB_TRUNDLE, HAB_NAP, ROW_NAP, TRUNDLE_STOP_BIT, BEATS, habit_row } from '../data/habit.mjs';
+import { NAP_DAY_BIT } from '../data/nap.mjs';
 import { game_here } from '../state/game.mjs';
-import { night_sleep_of, night_sleep_set, night_round_of, night_round_set, night_is_named } from '../state/night.mjs';
+import { night_sleep_of, night_sleep_set, night_is_named } from '../state/night.mjs';
 import { habit_start, habit_play, habit_free, habit_is_lost } from './habit.mjs';
-import { moment_nap_slept } from './moment.mjs';
+import { moment_nap_slept, moment_nap_round, moment_nap_round_put } from './moment.mjs';
 
 export const TRUNDLE_NOT = -2;    // her habit has not this action
 export const TRUNDLE_TELL = -1;   // her habit has it, and it is a beat of no walk: the habit starts, or she tells
@@ -44,8 +44,7 @@ export function nap_habit_start(game, level, i, round) {
   if (habit_row(place.cr_sp[i], HAB_NAP) !== ROW_NAP || night_is_named(game.night, id) === 0) return 0;
   if ((record & NAP_DAY_BIT) !== 0 || habit_free(game, i) === 0) return 0;
   night_sleep_set(game.night, id, record | NAP_DAY_BIT);
-  const rounds = night_round_of(game.night, id) & ~ROUND_NAPPING;
-  night_round_set(game.night, id, round === 1 ? rounds | ROUND_NAPPING : rounds);
+  moment_nap_round_put(game, i, round);
   habit_start(game, level, i, HAB_NAP);
   return 1;
 }
@@ -54,14 +53,12 @@ export function nap_habit_start(game, level, i, round) {
 // nap and no pod. Her beats walk and turn her nowhere: the caller's TRUNDLE_TELL.
 function nap_play(game, level, i) {
   const place = game_here(game);
-  const id = place.cr_id[i];
   const done = place.cr_hab_n[i] + 1 - place.cr_hab_tell[i] >= BEATS && habit_is_lost(game, level, i) === 0;
   if (habit_play(game, level, i) === 1) return TRUNDLE_TELL;
-  const round = (night_round_of(game.night, id) & ROUND_NAPPING) !== 0 ? 1 : 0;
   if (done) {
-    moment_nap_slept(game, level, i, round);
+    moment_nap_slept(game, level, i, moment_nap_round(game, place.cr_id[i]));
     return TRUNDLE_TELL;
   }
-  night_round_set(game.night, id, night_round_of(game.night, id) & ~ROUND_NAPPING);
+  moment_nap_round_put(game, i, 0);
   return TRUNDLE_NOT;
 }

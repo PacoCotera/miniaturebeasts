@@ -16,11 +16,10 @@ import { SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { EASE_UP } from '../data/ease.mjs';
 import { MAT_D } from '../data/hold.mjs';
-import { ROUND_NAPPING } from '../data/round.mjs';
 import { game_here } from '../state/game.mjs';
 import { level_dgap_of } from '../state/level-dgap.mjs';
 import { game_cr_hab_note } from '../state/creature-routine.mjs';
-import { night_rec, night_rec_set, night_noted_add, night_noted_has, day_part, night_round_of } from '../state/night.mjs';
+import { night_rec, night_rec_set, night_noted_add, night_noted_has, day_part } from '../state/night.mjs';
 import { her_keep_put, her_keep_place } from '../state/her.mjs';
 import { cheb } from './cheb.mjs';
 import { habit_asleep, habit_air_clear } from './habit.mjs';
@@ -28,6 +27,7 @@ import { creatures_rt_part } from './night.mjs';
 import { round_bush } from './round.mjs';
 import { hold_mat_add, hold_keepsake_add } from './hold.mjs';
 import { book_note, book_note_detail, book_near, book_find } from './book.mjs';
+import { moment_nap_round } from './moment.mjs';
 import { wait_light } from './wait.mjs';
 import { follow_set } from './follow.mjs';
 
@@ -170,7 +170,7 @@ function note_keepsake(game, land) {
 function note_bush(game, lv) {
   const stop = day_part(game.spent) - PART_MORNING;
   if (making.kind !== SP_UNTUVA || (making.gives & GOT_PLACE) === 0 || stop < 0 || stop > 2) return;
-  if (making.hab === HAB_NAP && (night_round_of(game.night, making.id) & ROUND_NAPPING) === 0) return;
+  if (making.hab === HAB_NAP && moment_nap_round(game, making.id) === 0) return;
   const slot = round_bush(lv, making.id, stop);
   if (slot < 0) return;
   her_keep_put(game.her, making.id, day_part(game.spent), lv.feat_y[slot] * 256 + lv.feat_x[slot], HINT_FRUIT);

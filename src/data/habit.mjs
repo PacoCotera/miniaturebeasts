@@ -2,7 +2,8 @@
 // f901589). Plain numbers, each with a C twin.
 // A habit is its code in a creature's `cr_hab` (HAB_NONE when none plays); the tables of the habits' words and samples have a row for each.
 
-import { ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, ITEM_FEATHER, ITEM_SCALE, ITEM_FLEECE } from './hold.mjs';
+import { ITEM_TUFT, ITEM_WHISKER, ITEM_CLAW, ITEM_FEATHER, ITEM_SCALE } from './hold.mjs';
+import { ITEM_FLEECE } from './nap.mjs';
 import { SP_UNTUVA, SP_TUIKIS, SP_PEPLOS, SP_RUPAR, SP_WICKLE, SP_TULIKO } from './species.mjs';
 
 export const HAB_NONE = 0;
@@ -60,10 +61,6 @@ export const habit_kind = (sp) => (sp in HAB_ROWS_OF ? 1 : 0);
 export const HAB_PLACE_AT_DUSK = [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0];
 // An Untuva's trundle for each stop of her round (0 morning, 1 midday, 2 afternoon) is a bit of her day's record (night.sleep).
 export const TRUNDLE_STOP_BIT = [1, 2, 4];
-// An Untuva's nap is once a day: its bit of the same record, set when it begins. Her nap lies down at its second beat (counted from 0):
-// before it she is still eating, from it she is drawn curled.
-export const NAP_DAY_BIT = 8;
-export const NAP_LIE_BEAT = 1;
 // A Tuikis's glow is once a day: its bit of her day's record (night.sleep); her dig has the next.
 export const GLOW_DAY_BIT = 1;
 export const DIG_DAY_BIT = 2;
@@ -196,10 +193,8 @@ export const HAB_NOUN = [
 ];
 // The row of the noun tables (WORD_LOG_ITEM, WORD_HER_SAMPLE, WORD_NOTE_SAMPLE) of keepsake `item` of a creature of kind `sp`: a Tuikis's
 // claw-coded keepsake is her shed scale, and a Tuliko's too; an Untuva's tuft is a tuft of her fleece.
-export function item_noun(sp, item) {
-  if ((sp === SP_TUIKIS || sp === SP_TULIKO) && item === ITEM_CLAW) return ITEM_SCALE;
-  return sp === SP_UNTUVA && item === ITEM_TUFT ? ITEM_FLEECE : item;
-}
+export const item_noun = (sp, item) => ((sp === SP_TUIKIS || sp === SP_TULIKO) && item === ITEM_CLAW ? ITEM_SCALE
+  : sp === SP_UNTUVA && item === ITEM_TUFT ? ITEM_FLEECE : item);
 // The keepsake of the habit code `hab` of a creature of kind `sp`.
 export const habit_sample = (sp, hab) => HAB_SAMPLE[habit_row(sp, hab)];
 

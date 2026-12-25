@@ -16,9 +16,10 @@ import { ROUND_EATING, ROUND_NAPPING, ROUND_AFTERNOON } from '../data/round.mjs'
 import { ST_EAT, ST_FULL, ST_HAB } from '../data/creatures.mjs';
 import { PART_AFTERNOON } from '../data/day.mjs';
 import {
-  HAB_NONE, HAB_TRUNDLE, HAB_NAP, NAP_DAY_BIT, NAP_LIE_BEAT, ROW_TRUNDLE, HAB_SAMPLE, REC_KEPT, GOT_COAT, GOT_FACE, GOT_PLACE, BEATS,
+  HAB_NONE, HAB_TRUNDLE, HAB_NAP, ROW_TRUNDLE, HAB_SAMPLE, REC_KEPT, GOT_COAT, GOT_FACE, GOT_PLACE, BEATS,
   TRUNDLE_STOP_BIT,
 } from '../data/habit.mjs';
+import { NAP_DAY_BIT, NAP_CURL_BEAT } from '../data/nap.mjs';
 import { HINT_FRUIT } from '../data/diet.mjs';
 import { ITEM_WHISKER } from '../data/hold.mjs';
 import {
@@ -160,7 +161,7 @@ test('a named Untuva\'s afternoon meal ends in her nap habit: a tell, four beats
     tick(s);
     if (s.pl.cr_hab[s.i] !== HAB_NAP) break;
     beat = s.pl.cr_hab_n[s.i] - s.pl.cr_hab_tell[s.i];
-    assert.equal(wild_curled(s.g, s.i), beat >= NAP_LIE_BEAT ? 1 : 0, 'curled from her second beat');
+    assert.equal(wild_curled(s.g, s.i), beat >= NAP_CURL_BEAT ? 1 : 0, 'curled from her second beat');
     assert.deepEqual([s.pl.cr_x[s.i], s.pl.cr_y[s.i]], at, 'she walks nowhere');
   }
   assert.equal(beat, BEATS - 1);
