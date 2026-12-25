@@ -164,14 +164,14 @@ function note_keepsake(game, land) {
   book_find(game, land, making.id, making.item);
 }
 
-// A far note of an Untuva's trundle or an Azkon's lumbering says where she goes: her page keeps the bush of her stop at this part of day
-// (an Azkon's is the next of her round, round_azkon_stop; the map's Mibis layer marks it, rules/prints.mjs writes the Loika's haunts the
-// same way). The nap of her round says where she ate, the bush of her afternoon stop; the nap after a fruit he put down ate at no bush
-// of hers.
+// A far note of an Untuva's trundle or an Azkon's lumbering says where she goes: her page keeps the bush of her stop at this part of
+// day (an Azkon's is the next of her round, round_azkon_stop; the map's Mibis layer marks it, rules/prints.mjs writes the Loika's haunts
+// the same way). The nap of her round says where she ate, the bush of her afternoon stop; the nap after a fruit
+// he put down ate at no bush of hers.
+const note_goes = () => (making.kind === SP_UNTUVA || (making.kind === SP_AZKON && making.hab === HAB_LUMBER) ? 1 : 0);
 function note_bush(game, lv, i) {
-  const goes = making.kind === SP_UNTUVA || (making.kind === SP_AZKON && making.hab === HAB_LUMBER);
   const stop = making.kind === SP_AZKON ? round_azkon_stop(game, i) : day_part(game.spent) - PART_MORNING;
-  if (!goes || (making.gives & GOT_PLACE) === 0 || stop < 0 || stop > 2) return;
+  if (note_goes() === 0 || (making.gives & GOT_PLACE) === 0 || stop < 0 || stop > 2) return;
   if (making.kind === SP_UNTUVA && making.hab === HAB_NAP && moment_nap_round(game, making.id) === 0) return;
   const slot = round_bush(lv, making.id, stop);
   if (slot < 0) return;

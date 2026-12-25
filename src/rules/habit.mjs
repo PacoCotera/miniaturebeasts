@@ -221,13 +221,13 @@ export function habit_air_clear(game, lv) {
 
 // A Peplos's habit is lost to the air: rain turns it; a fog bank arriving ends her bounce, and she settles instead.
 function peplos_air_lost(game, pl, i) {
-  if (weather_rain(game.weather, game.cell % MAP_W)) return 1;
-  return pl.cr_hab[i] === HAB_BOUNCE && ease_in_fog() === 1 ? 1 : 0;
+  return weather_rain(game.weather, game.cell % MAP_W) || (pl.cr_hab[i] === HAB_BOUNCE && ease_in_fog() === 1) ? 1 : 0;
 }
 const habit_air_lost = (game, lv, row) => (row === ROW_SWAY ? Number(weather_rain(game.weather, game.cell % MAP_W))
   : 1 - habit_air_clear(game, lv));
-// Is the habit that plays lost: she is gone, her ease is 2 or more, (calm) the one she calms is startled or gone, or the air turns
-// (a Peplos's dew, a Wickle's sway: rain; a Rupar's slats, a Wickle's gaze: rain or fog; a Tuliko's airing is lost by air.mjs).
+const habit_calm_lost = (game, pl, i) => (pl.cr_hab[i] === HAB_CALM && habit_kind(pl.cr_sp[i]) === 0 ? calm_lost(game, i) : 0);
+// Is the habit that plays lost: she is gone, her ease is 2 or more, (calm: habit_calm_lost) the one she calms is startled or gone, or
+// the air turns (a Peplos's dew, a Wickle's sway: rain; a Rupar's slats, a Wickle's gaze: rain or fog; a Tuliko's: air.mjs).
 export function habit_is_lost(game, lv, i) {
   const pl = game_here(game);
   const row = habit_row(pl.cr_sp[i], pl.cr_hab[i]);
@@ -236,7 +236,7 @@ export function habit_is_lost(game, lv, i) {
   if (habit_ease(game, i) >= 2) return 1;
   if (pl.cr_sp[i] === SP_PEPLOS && peplos_air_lost(game, pl, i) === 1) return 1;
   if (row === ROW_SUN || row === ROW_GAZE || row === ROW_SWAY) return habit_air_lost(game, lv, row);
-  return pl.cr_hab[i] === HAB_CALM && habit_kind(pl.cr_sp[i]) === 0 ? calm_lost(game, i) : 0;
+  return habit_calm_lost(game, pl, i);
 }
 
 // The habit is lost (her ease, the rain, or a step of his that reaches her): said in sight, and it ends.

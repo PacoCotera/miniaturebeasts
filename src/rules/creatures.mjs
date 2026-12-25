@@ -227,8 +227,8 @@ function creature_trundle(game, level, i, rt) {
   return beat === TRUNDLE_NOT ? 0 : 1;
 }
 
-// One beat of a habit that takes her to bush `slot` (-1 for none now): the first beat turns her to it, the next walk her on as her
-// round does.
+// One beat of a habit that takes her to bush `slot` (-1 for none now): the first beat turns her to it, the next walk
+// her on as her round does.
 function habit_walks(game, level, i, slot, beat) {
   if (slot < 0) return;
   if (beat > 0) round_walk(game, level, i, slot);
