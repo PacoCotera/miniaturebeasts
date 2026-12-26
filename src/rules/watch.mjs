@@ -19,7 +19,7 @@ export const WATCH_NONE = -1;
 const LEAP_MAX = 6;   // more steps than any range is across
 
 // What the view says of her, one fixed record as the other rules keep theirs: filled by watch_read.
-const READING = { hab: 0, id: 0, tiles: 0, range: 0, gives: 0, noted: 0, stay: 0, beat: 0 };
+const READING = { hab: 0, id: 0, tiles: 0, range: 0, gives: 0, noted: 0, stay: 0, beat: 0, near: 0, far: 0 };
 
 // The named wild one ✓ is about while she plays a habit, as her place in the list, or WATCH_NONE: the same answer the check button gives
 // for keeping still, so the view opens on whoever ✓ would have noted.
@@ -90,6 +90,8 @@ export function watch_read(game, lv, i) {
   out.noted = note_habit_made(game, i, out.range);
   out.stay = ease_hidden(game.x, game.y) === 1 ? -1 : ease_stay_left(game, i, game.x, game.y);   // hidden, no stay runs
   out.beat = place.cr_hab_n[i] - place.cr_hab_tell[i];
+  out.near = watch_leap(game, lv, i, true);   // the steps a press nearer / farther takes: 0 when it does nothing
+  out.far = watch_leap(game, lv, i, false);
   return out;
 }
 

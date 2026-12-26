@@ -11,10 +11,10 @@ import {
   ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, EV_MOVED, EV_REFUSED, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK,
   MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_LOIKA, MSG_BLOCK_CREATURE, MSG_BLOCK_SLAB, MSG_BLOCK_POD, MSG_BLOCK_WADE,
   MSG_BLOCK_SCREE,
-  MSG_POD_SHUT, MSG_CASE_FULL,
+  MSG_POD_SHUT, MSG_CASE_FULL, CHECK_NONE,
 } from '../data/codes.mjs';
 import {
-  game_step_to, game_trod_put, game_set_facing, game_set_why, game_emit, game_set_msg, game_here, game_press_start,
+  game_step_to, game_trod_put, game_set_facing, game_set_why, game_emit, game_set_msg, game_msg_clear, game_here, game_press_start,
 } from '../state/game.mjs';
 import { COST_STEP, PART_MORNING, PART_NIGHT } from '../data/day.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
@@ -30,7 +30,7 @@ import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
 import { front_new, front_at, front_stops, FRONT_SLAB, FRONT_POD, FRONT_FRUIT, FRONT_STONE } from './front.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { partner_follow } from './partner.mjs';
-import { partner_dig_back } from './partner-dig.mjs';
+import { partner_dig_back, partner_dig_check } from './partner-dig.mjs';
 import { partner_nose_step } from './partner-nose.mjs';
 import { moment_nap_wake_at } from './moment.mjs';
 
@@ -122,8 +122,13 @@ function walk_refused(game, lv, why, dir) {
     // a press into the tile of a napping creature wakes her: her wake line, not the block's
     if (moment_nap_wake_at(game, game.x + DIR_DX[dir], game.y + DIR_DY[dir]) === 1) return;
     const msg = block_message(game, lv, game.x + DIR_DX[dir], game.y + DIR_DY[dir]);
+    // an earth bank his Rupar can dig is not "steep rock · no way over": the check button's words say what can be done
+    if (msg === MSG_BLOCK_ROCK && partner_dig_check(game, lv) !== CHECK_NONE) { game_msg_clear(game); return; }
     game_set_msg(game, msg, msg_names(game, msg, game.x + DIR_DX[dir], game.y + DIR_DY[dir]), 0);
-  } else if (why === WHY_RIM) game_set_msg(game, MSG_BLOCK_ROCK, 0, 0);
+  } else if (why === WHY_RIM) {
+    if (partner_dig_check(game, lv) !== CHECK_NONE) { game_msg_clear(game); return; }
+    game_set_msg(game, MSG_BLOCK_ROCK, 0, 0);
+  }
 }
 
 // Why the step from (x, y) toward `dir` does not go (the level's walk_check, then what stands on the tile ahead), WHY_OPEN when it goes.

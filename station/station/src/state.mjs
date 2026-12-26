@@ -1511,6 +1511,8 @@ export function pageRead(m) {
 }
 // How well a doing trait is known: 0 (not seen) .. 1 (pinned down, a mark); a stretch of the scale in between (trait-shapes `rough`).
 export const pageKnown = (m, t) => (t.nature === "doing" ? sightsOf(m, t) / PAGE_SIGHTS : 1);
+// A trait about what she does that is not pinned down yet: only watching her (a Greet) makes it clearer.
+export const toWatch = (mibi, trait) => pageKnown(mibi, trait) < 1;
 // The first look at a chapter about her body: free, once, no wait. A chapter about what she does cannot be looked at (she is watched).
 export function pageLook(st, m, chapterId) {
   const fr = frameFor(m), ch = fr && chapterOf(fr, chapterId), pg = pageOf(m);
@@ -1521,15 +1523,16 @@ export function pageLook(st, m, chapterId) {
 // She was seen doing something (a Greet in her room, or a minute followed on your land): one sighting of each trait about what she does.
 export function pageSight(st, m) {
   const fr = frameFor(m), pg = pageOf(m); if (!fr) return { ok: false };
-  let any = false; const filled = [];
+  let any = false, traitPinned = false; const filled = [];
   for (const ch of fr.chapters) {
     const pinned = () => isDoingChapter(ch) && ch.traits.every((trait) => sightsOf(m, trait) >= PAGE_SIGHTS), was = pinned();
     for (const t of ch.traits) {
-      if (t.nature === "doing" && sightsOf(m, t) < PAGE_SIGHTS) { pg.sights[t.id] = sightsOf(m, t) + 1; any = true; }
+      if (t.nature !== "doing" || sightsOf(m, t) >= PAGE_SIGHTS) continue;
+      pg.sights[t.id] = sightsOf(m, t) + 1; any = true; traitPinned ||= sightsOf(m, t) >= PAGE_SIGHTS;
     }
     if (!was && pinned()) { diaryNote(st, m, { kind: "filled", chapter: ch.id }); filled.push(ch.id); }   // a chapter filled: her page's stretch is pinned down
   }
-  return { ok: any, filled };
+  return { ok: any, filled, pinned: traitPinned };
 }
 // Developer: two siblings of two unrelated adults, born adult.
 export function seedSiblings(st, species, seed, settings = DEFAULT_SETTINGS) {

@@ -16,12 +16,21 @@ export function heldPlate(h, m) {
   h.say(lines.map((l) => fill(l, { name: m.name })).join("\n"));
 }
 
-// ✓ on her picture: Greet. The heart and "{Name} greets you back" (asleep: "stirs, then sleeps on") over the still for greetShowMs, and the sighting of what she does (state.mjs pageSight); nothing else is rewarded or said.
+// ✓ on her picture: Greet. The heart and "{Name} greets you back" (asleep: "stirs, then sleeps on") over the still for greetShowMs, and the sighting of what she does (state.mjs pageSight).
+// A Greet that counted then says so for the same time: her page got clearer, or a trait is pinned and the lens can open it.
+// Nothing else is rewarded or said.
 export function greet(h, m) {
   if (S.isCarried(h.st, h.sv, m)) { heldPlate(h, m); return; }
-  if (S.pageSight(h.st, m).ok) h.save();
-  const g = { asleep: restingNow(h.st, h.sv, h.settings, h.time(), h.specs.vivarium?.rules?.rest, m) }, ms = h.specs.habitat.events.moment.heart?.greetShowMs ?? 2500;
-  h.ui.hab.greet = g; h.at(ms, () => { if (h.ui.hab.greet === g) h.ui.hab.greet = null; });
+  const sight = S.pageSight(h.st, m), words = h.specs.pods.strings.read;
+  if (!sight.ok && h.ui.hab.greet?.counted) return;   // an extra Greet that counts nothing leaves the line of the one that did
+  if (sight.ok) h.save();
+  const g = { asleep: restingNow(h.st, h.sv, h.settings, h.time(), h.specs.vivarium?.rules?.rest, m), note: "", counted: sight.ok }, ms = h.specs.habitat.events.moment.heart?.greetShowMs ?? 2500;
+  const end = () => { if (h.ui.hab.greet === g) h.ui.hab.greet = null; };
+  h.ui.hab.greet = g;
+  h.at(ms, () => {
+    if (h.ui.hab.greet !== g || !sight.ok) return end();
+    g.note = sight.pinned ? words.lensCanOpen : words.pageClearer; h.at(ms, end);
+  });
 }
 
 // ✓ on Portrait whose crate is ready: the crate opens here, the plate says the portrait has come; a portrait that can be looked at goes on into the sitting's portrait state.

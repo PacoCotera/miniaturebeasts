@@ -99,3 +99,4 @@ export const STRIP_GLASS_X = 321;
 export const STRIP_GLASS_Y = 8;
 export const STRIP_TURN_X = 390;
 export const STRIP_TURN_COLOUR = 0xc6c4d8;   // the turn's number, the reference's fog
+

@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ACT_UP, ACT_DOWN } from '../data/codes.mjs';
 import {
-  ROW_NEXT, ROW_PROBE, ROW_CASE, ROW_RIDING, ROW_LOG, ROW_HER, ROW_WAIT, MENU_WAIT_NONE, MENU_WAIT_PLAIN,
+  ROW_NEXT, ROW_PROBE, ROW_CASE, ROW_RIDING, ROW_LOG, ROW_HER, ROW_WAIT, MENU_WAIT_NONE,
 } from '../data/end.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { game_new, game_set_phase } from '../state/game.mjs';
@@ -83,22 +83,18 @@ test('the box says its rows in the field and large on the sealed screen', () => 
   assert.ok(said_since(log, from).some((words) => words.includes('Log')));
 });
 
-test('the Wait row says "Wait", or the part of day a rest at camp runs to; ✓ on it says the same; docked it is dimmed', () => {
+test('the Wait row says the part of day the wait runs to; ✓ on it says the same; docked it is dimmed', () => {
   const game = game_new();
   game_set_phase(game, PHASE_PLACE);
-  menu_open(game, 0, -1, MENU_WAIT_PLAIN);
-  while (menu_key(0, true) !== ROW_WAIT) menu_key(ACT_DOWN, false);
-  assert.equal(menu_ok(), 'Wait');
-  let from = log.length;
-  menu_show(true, icons);
-  assert.ok(said_since(log, from).includes('Wait'));
   menu_open(game, 0, -1, 2);
-  from = log.length;
+  while (menu_key(0, true) !== ROW_WAIT) menu_key(ACT_DOWN, false);
+  assert.equal(menu_ok(), 'Wait · until midday');
+  let from = log.length;
   menu_show(true, icons);
   assert.ok(said_since(log, from).join(' ').includes('until midday'));
   assert.equal(menu_far(ROW_WAIT), 0);
   game.dock.seated = 1;
-  menu_open(game, 0, -1, MENU_WAIT_PLAIN);
+  menu_open(game, 0, -1, 1);
   assert.equal(menu_far(ROW_WAIT), 1);
   menu_wait_set(3);
   from = log.length;

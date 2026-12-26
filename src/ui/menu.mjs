@@ -12,13 +12,12 @@ import { ACT_UP, ACT_DOWN } from '../data/codes.mjs';
 import {
   ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_NEXT, ROW_RIDING, ROW_WAIT, ROW_STAY, MENU_ROWS_MAX,
   MENU_WAIT_NONE,
-  MENU_WAIT_PLAIN,
 } from '../data/end.mjs';
 import { PHASE_START } from '../data/expedition.mjs';
 import { WORD_MAP_ROW } from '../data/map-words.mjs';
 import { WORD_LOG_TITLE, WORD_RIDING_TITLE } from '../data/log-words.mjs';
 import {
-  WORD_END, WORD_END_WHERE, WORD_OPEN, WORD_CLOSE, WORD_NEXT, WORD_WAIT,
+  WORD_END, WORD_END_WHERE, WORD_OPEN, WORD_CLOSE, WORD_NEXT,
 } from '../data/end-words.mjs';
 import { WORD_WAIT_TO } from '../data/ease-words.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
@@ -176,7 +175,7 @@ export function menu_row_words(row) {
   if (row === ROW_END && st.far_end === 1) return WORD_END + MID + WORD_END_WHERE;
   if (row === ROW_HER) return loika_name_of(st.her_no) + WORD_HER_ROW;
   if (row === ROW_STAY) return st.pt_name + (st.pt_come === 1 ? WORD_PARTNER_COME_ROW : WORD_PARTNER_ROW);
-  if (row === ROW_WAIT) return st.wait === MENU_WAIT_PLAIN ? WORD_WAIT : WORD_WAIT_TO + WORD_PARTS[st.wait];
+  if (row === ROW_WAIT) return WORD_WAIT_TO + WORD_PARTS[st.wait];
   return FIXED_WORDS[row];
 }
 

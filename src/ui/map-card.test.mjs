@@ -420,3 +420,13 @@ test('Go there\'s line shows the walked way\'s crossings and light, not the shor
   game.target = FLAG + 2;
   assert.equal(card(game, FLAG + 2)[1].startsWith('✓ Go there · 4 crossings · 40 light'), true, card(game, FLAG + 2)[1]);
 });
+
+test('the start place\'s card says it is the camp: the words a landmark has for a night\'s rest', () => {
+  const game = game_new_on(3);
+  game.start_cell = FLAG;
+  game.cell = FLAG;
+  game_set_entered(game, FLAG);
+  assert.deepEqual(card(game, FLAG), ['Meadow · seen today', 'rest here at night']);
+  game_set_entered(game, FLAG + 2);
+  assert.deepEqual(card(game, FLAG + 2), ['Meadow · seen today'], 'another place is not the camp');
+});

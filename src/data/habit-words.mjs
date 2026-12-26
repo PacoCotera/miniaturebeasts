@@ -55,6 +55,10 @@ export const WORD_TELL_LEAD = [
 
 // The once-only words that end the tell's line and tell him what to do, joined by the card's ' · '.
 export const WORD_TELL_KEEP = 'keep still to note it';
+// The same where the tell was read from far: he walks nearer first.
+export const WORD_TELL_NEAR = 'walk nearer to note it';
+// A hold that ended on a tell of a creature he has no name for: "Kept still · a wild Loika · napping right where she stopped".
+export const WORD_KEPT_WILD = 'a wild ';
 
 // Said when the habit is lost to a heard step, in sight.
 export const WORD_LOST = 'It heard you · the habit is lost';

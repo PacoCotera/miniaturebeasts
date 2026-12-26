@@ -33,7 +33,7 @@ check.same('dock: broken', LINE_MID.probeBroken, DOCK.WORD_PROBE_BROKEN);
 check.literals('dock: the Station has them', [DOCK.WORD_STATION_HAS, DOCK.WORD_STATION_HAS_PODS, DOCK.WORD_STATION_HAS_SUPPLIES], html);
 
 check.same('riding: also', WORDS.riding.also, RIDING.WORD_RIDING_ALSO);
-check.same('riding: pages', WORDS.riding.pages, RIDING.WORD_RIDING_PAGES);
+check.wanted('riding: pages', RIDING.WORD_RIDING_PAGES, 'a2168ed7e3975404', 'UI desk 12-25 (review-riding-page-1 call)');
 // drawRidingNone types these in index.html:7300; index.html never reads WORDS.riding.empty ("No one rides").
 check.literals('riding: none', [RIDING.WORD_RIDING_NONE, RIDING.WORD_RIDING_BRING], html);
 
