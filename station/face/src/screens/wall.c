@@ -241,8 +241,10 @@ static void card_words(const char *cur) {
     int sr[4]; v_srect(V, "wall.move.strip.at", sr); int pitch = v_si(V, "wall.move.strip.pitch", 40), nf = v_plen("regions.card.faces");
     for (int i = 0; i < nf && i < 4; i++) { char fc[96]; copy(fc, sizeof fc, v_pstr(v_fmt("regions.card.faces.%d", i))); int fs[2] = { 36, 37 }; v_asset_size(fc, fs); v_region("card.faces", LAYER_ART); v_name("card.faces"); pic(v_fmt("card.face.%d", i), fc, sr[0] + i * pitch, sr[1], fs[0], fs[1]); }
     int more = v_pint("regions.card.more", 0); if (more > 0) { char mt[12]; snprintf(mt, sizeof mt, "+%d", more); v_region("card.more", LAYER_TYPE); v_say("card.more", mt, sr[0] + 4 * pitch + 4, sr[1] + 10, V_ANCHOR_LINE, "small.quiet", "pane", V_ALIGN_LEFT); }
-  } else {
-    char name[48]; copy(name, sizeof name, v_pstr("regions.card.name")); v_region("card.name", LAYER_TYPE); v_say("card.name", name, v_sk(V, "wall.card.plates.first", 0), v_sk(V, "wall.card.name", 1), V_ANCHOR_LINE, "figure", "pane", V_ALIGN_LEFT);
+  } else {   /* an empty room's card says who goes there: the line wraps inside the panel */
+    char name[160], buf[320]; copy(name, sizeof name, v_pstr("regions.card.name")); int pr[4], py = v_sk(V, "wall.card.name", 1); v_srect(V, "wall.card.plates.first", pr); int px = pr[0], pw = pr[2];
+    int nl = v_role_wrap(name, pw, "figure", buf, sizeof buf, 4); const char *q = buf;
+    for (int i = 0; i < nl; i++) { v_region("card.name", LAYER_TYPE); v_say(v_fmt("card.name.%d", i), q, px, py + i * v_role_pitch("figure"), V_ANCHOR_LINE, "figure", "pane", V_ALIGN_LEFT); q += strlen(q) + 1; }
   }
   for (int k = 0, n = v_plen("regions.card.plates"); k < n; k++) {
     char base[40]; snprintf(base, sizeof base, "regions.card.plates.%d", k); int r[4]; plate_box(k, r); int held = v_pbool(v_fmt("%s.held", base), 0);
