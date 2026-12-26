@@ -7,7 +7,7 @@ import { speciesId } from "./genome.mjs";
 
 const NOT_NAMED = null;
 const STORES = [["e", "energy"], ["d", "data"], ["s", "essence"]];
-const findOf = (sample) => ({
+export const findOf = (sample) => ({
   name: sample.name ?? NOT_NAMED, item: sample.item, habit: sample.habit, species: sample.sp == null ? null : speciesId(sample.sp),
 });
 // -> { num, days, walked, gained: { energy, data, essence }, things: [pod { id } | supplies | find { find }] }
@@ -44,3 +44,6 @@ export function counters(st, state) {
 }
 
 export const kindName = (species) => S.cap(S.spName({ species }));
+
+// What he brought home from the walk that the kind's Library page keeps (st.samples, newest first): the finds of this kind that the crate's words know.
+export const walkFinds = (st, sid, known) => (st.samples || []).filter((sample) => sample.sp != null && speciesId(sample.sp) === sid && known[sample.item]).map(findOf).reverse();

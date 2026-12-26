@@ -14,9 +14,13 @@ import { faceOf } from "./page-props.mjs";
 import { whichPods } from "./holds-props.mjs";
 import { fill } from "./words.mjs";
 import { req as collector, slot as slotOf } from "./requests.mjs";
+import { measureRole } from "../../../ui/specs/measure.mjs";
 import { measureOf, ladder, fitter, familyOf, familyAll } from "./library-props.mjs";
 import { goalPins } from "./goal-pins-view.mjs";
 import { openView, traitLine } from "./library-kind-open.mjs";
+import crateSpec from "../../../ui/specs/station/crate.json" with { type: "json" };
+import { walkFinds } from "../crate.mjs";
+import { findWords } from "./crate-props.mjs";
 import { pageWriter, viewProps } from "./library-page.mjs";
 
 const TOUCH = 48;   // the least a finger's target is, tall (face px)
@@ -99,14 +103,33 @@ function sideColumn(kind, writer) {
   let top = P.family.headBase;
   const family = familyOf(ctx.st, ctx.sv, kind.sid, P.family.max, ctx.ui.faces?.[kind.sid] ?? 0);
   if (family.length) { peopleOf(kind, writer, family, out); top += P.family.block; }
-  for (const group of stripGroups(board.strip, P.strip.max)) {
+  const heights = (max) => stripGroups(board.strip, max).reduce((sum, group) => sum + P.strip.top + group.items.length * P.strip.pitch + P.strip.after, 0);
+  const room = spec.l2.page.rect[3] - P.pins.h, withWalk = walkFinds(ctx.st, kind.sid, crateSpec.strings.find.items).length ? P.walk.block : 0;
+  let stripMax = P.strip.max;   // the finds take what is left over "Your aim"; if not one row fits, "seen out there" shows one look instead of two
+  while (stripMax > 1 && top + heights(stripMax) + withWalk > room) stripMax--;
+  for (const group of stripGroups(board.strip, stripMax)) {
     writer.text(stripHeading(kind, group).toUpperCase(), P.strip.x, top, P.strip.headRole);
     stripOf(kind, writer, group.items, top, out);
     top += P.strip.top + group.items.length * P.strip.pitch + P.strip.after;
   }
+  top = walkOf(kind, writer, top);
   const Pn = P.pins; out.pins = [Pn.x, Math.max(top, Pn.minTop), Pn.w, Pn.h];
   out.goal = goalPins(kind, writer, out.pins);
   return out;
+}
+// "From the walk": what he brought home from the walk of this kind, newest first, on one line ("Truffle's whisker · she kept calm beside you"; more than one: "Truffle's whisker and 2 more").
+// A kind with no find writes nothing. -> the top the next block starts at.
+function walkOf(kind, writer, top) {
+  const { spec, ctx: { st, metrics }, sid } = kind, W = spec.l2.board.side.walk, Sg = spec.l2.strings.walk;
+  const finds = walkFinds(st, sid, crateSpec.strings.find.items);
+  if (!finds.length) return top;
+  const [first, ...rest] = finds.map((find) => findWords(crateSpec.strings, find));
+  const measure = measureRole(metrics, kind.frame, W.role), fits = (line) => measure(line) <= W.w;
+  const lines = rest.length ? [fill(Sg.more, { title: first.title, n: rest.length })]
+    : [first.quiet ? fill(Sg.one, { title: first.title, quiet: first.quiet }) : first.title, first.title];
+  writer.text(Sg.head.toUpperCase(), W.x, top + W.headDy, W.headRole);
+  writer.text(lines.find(fits) ?? lines[lines.length - 1], W.x, top + W.lineDy, W.role);
+  return top + W.block;
 }
 function peopleOf(kind, writer, family, out) {
   const { spec, fr, sid } = kind, F = spec.l2.board.side.family, Sg = spec.l2.strings;
