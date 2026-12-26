@@ -159,7 +159,7 @@
   "history_kept_for": 2,
   "history_later_step": 1,
   "one_letter_names": {
-   "station": 13487
+   "station": 13486
   },
   "one_letter_fields": {
    "station": 1800
@@ -168,7 +168,7 @@
    "station": 9
   },
   "complexity": {
-   "count": 594,
+   "count": 593,
    "offenders": [
     "core/lint.mjs blank",
     "core/lint.mjs check",
@@ -721,7 +721,6 @@
     "ui/assets.mjs placeMaster",
     "ui/focus.mjs graphProblem",
     "ui/focus.mjs moveFocus",
-    "ui/focus.mjs yields",
     "ui/png.mjs parsePNG",
     "ui/png.mjs unfilterPNG",
     "ui/rings.mjs focusRingOps",
