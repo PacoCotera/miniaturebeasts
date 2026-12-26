@@ -148,10 +148,12 @@ function track(out, left, top, width, height) {
   paintPage(out, left - 1, top - 1, left + width + 1, top + height + 1, (px, py) => [[1, 1, 1], 0.14 * clamp01(0.5 - rrectSd(px, py, left, top, width, height, height / 2))]);
 }
 const GREEN = [0.45, 0.8, 0.5];
-// Whether the parents' faces together cover the whole landing part
+const SLIVER = 4;   // green left showing beside a face, in px, that still counts as hidden
+// Whether the parents' faces together cover the landing part (up to a sliver at either end)
 function covered(stretch) {
+  const reach = stretch.d / 2 + SLIVER;
   let at = stretch.range[0];
-  for (const mark of [...stretch.marks].sort((left, right) => left.cx - right.cx)) if (mark.cx - stretch.d / 2 <= at) at = Math.max(at, mark.cx + stretch.d / 2);
+  for (const mark of [...stretch.marks].sort((left, right) => left.cx - right.cx)) if (mark.cx - reach <= at) at = Math.max(at, mark.cx + reach);
   return at >= stretch.range[1];
 }
 // Where the young can land: the green stretch; and when the parents' faces cover it all, a green ring
