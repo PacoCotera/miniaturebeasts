@@ -23,7 +23,7 @@
    "window": {"from": [32, 238], "note": "the room's own painting (1024 x 568, the light of the day), 960 x 296 of it from this source origin, placed 1:1"},
    "places": {"first": [128, 303, 96, 99], "pitch": [96, 0], "n": 8, "note": "the eight places of a room, one picture each (the Vivarium's 96 x 99 stand); a place with nobody is bare. A room with `spots` below does not use this row"},
    "spots": {
-    "note": "a room's places by the feet of the mibis, in the room's painting (1024 x 568) coordinates, in the order they fill (middle and front first, the back last): place k is spot k and a newcomer takes the next free spot; the face draws them by the feet's y, so a nearer mibi covers a farther one. `view` is the stand-sizes.json view that sizes the figure (scales 0.90 at the back to 1.20 at the front of the near size 96 x 99: the art director's, 12-07). A room with no spots keeps the row of `places` until the art director gives them.",
+    "note": "a room's places by the feet of the mibis, in the room's painting (1024 x 568) coordinates, in the order they fill (middle and front first, the back last): place k is spot k and a newcomer takes the next free spot; the face draws them by the feet's y, so a nearer mibi covers a farther one. `view` is the stand-sizes.json view that sizes the figure (scales 0.90 at the back to 1.20 at the front of the near size 96 x 99: the art director's, 12-07).",
     "roots": [
      {"foot": [560, 470], "view": "vivariumSpot101"},
      {"foot": [310, 500], "view": "vivariumSpot106"},
@@ -33,6 +33,36 @@
      {"foot": [640, 395], "view": "vivariumSpot86"},
      {"foot": [860, 400], "view": "vivariumSpot86"},
      {"foot": [470, 530], "view": "vivariumSpot115"}
+    ],
+    "reeds": [
+     {"foot": [480, 505], "view": "vivariumSpot106"},
+     {"foot": [300, 520], "view": "vivariumSpot115"},
+     {"foot": [700, 525], "view": "vivariumSpot115"},
+     {"foot": [130, 478], "view": "vivariumSpot101"},
+     {"foot": [400, 445], "view": "vivariumSpot91"},
+     {"foot": [560, 435], "view": "vivariumSpot91"},
+     {"foot": [900, 520], "view": "vivariumSpot115"},
+     {"foot": [630, 402], "view": "vivariumSpot86"}
+    ],
+    "boulders": [
+     {"foot": [500, 510], "view": "vivariumSpot106"},
+     {"foot": [300, 520], "view": "vivariumSpot115"},
+     {"foot": [760, 520], "view": "vivariumSpot115"},
+     {"foot": [150, 480], "view": "vivariumSpot101"},
+     {"foot": [400, 455], "view": "vivariumSpot91"},
+     {"foot": [620, 480], "view": "vivariumSpot101"},
+     {"foot": [900, 500], "view": "vivariumSpot106"},
+     {"foot": [270, 425], "view": "vivariumSpot91"}
+    ],
+    "ferns": [
+     {"foot": [520, 490], "view": "vivariumSpot106"},
+     {"foot": [310, 515], "view": "vivariumSpot115"},
+     {"foot": [800, 515], "view": "vivariumSpot115"},
+     {"foot": [130, 470], "view": "vivariumSpot101"},
+     {"foot": [380, 440], "view": "vivariumSpot91"},
+     {"foot": [660, 445], "view": "vivariumSpot91"},
+     {"foot": [930, 495], "view": "vivariumSpot106"},
+     {"foot": [540, 410], "view": "vivariumSpot86"}
     ]
    },
    "shadow": {"colour": "void", "opa": 89, "widthPct": 60, "heightPct": 24, "note": "the contact shadow under each mibi of a room with spots: an ellipse in the room's dark, 35 percent (89 of 255), widthPct of the picture's width wide (the feet), heightPct of that tall, centred on the foot"},
