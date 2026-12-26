@@ -24,6 +24,8 @@ export function dock_new() {
     trip_partner: new Int32Array(TRIP_MAX).fill(-1),
     trip_places: new Uint8Array(TRIP_MAX),
     trip_storm: new Uint8Array(TRIP_MAX),
+    trip_days: new Uint16Array(TRIP_MAX),
+    trip_walked: new Uint16Array(TRIP_MAX),
     trip_carried_n: new Uint8Array(TRIP_MAX),
     trip_carried: new Int32Array(TRIP_MAX * CARRY_MAX),
   };

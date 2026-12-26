@@ -125,12 +125,13 @@ export function dock_offer(game, out) {
   out.hold_supplies = dock_carries_supplies(game);
 }
 
-// An expedition that explored has ended: it is a trip for the Station (the reference's tripRecord: its number, the grounds entered on this
-// expedition (tripPlace :2435), whether a storm was over the Probe, who was with him). w: the world.
-export function dock_trip_note(game, world, num) {
+// An expedition has ended: it is a trip for the Station (the reference's tripRecord: its number, the grounds entered on this
+// expedition (tripPlace :2435), whether a storm was over the Probe, who was with him; and its days and the places it walked, whether or not it
+// carried anything home). w: the world.
+export function dock_trip_note(game, world, num, days, walked) {
   let places = game.away.grounds;
   for (let i = 0; i < MAP_CELLS; i++) if (game.place[i].exp_in !== 0) places |= 1 << world.lv[i].ground;
-  dock_trip_put(game.dock, num, places, game.weather.trip);
+  dock_trip_put(game.dock, num, places, game.weather.trip, days, walked);
 }
 
 // ---------------------------------------------------------------- what the Station says back

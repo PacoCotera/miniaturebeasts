@@ -47,7 +47,7 @@ function docked_game() {
   dock_carry_add(d, 12);
   dock_set_lead(d, 12);
   dock_refused_put(d, 8, 14, REFUSE_FULL);
-  dock_trip_put(d, 2, 1 | 4, 0);
+  dock_trip_put(d, 2, 1 | 4, 0, 3, 5);
   dock_known_add(d, 0);
   d.seated = 1;
   return g;
