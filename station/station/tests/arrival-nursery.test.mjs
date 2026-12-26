@@ -183,12 +183,19 @@ test("the room's status words: the expedition still out first, else what the doc
 
 const OUT = "The expedition is still out";
 test("docked mid-expedition the line says what stays in the hold; nothing carried says the short line", () => {
-  const line = (aboardPods, aboardSupplies) => aboardWords({ expOut: true, aboardPods, aboardSupplies }, frame);
+  const line = (aboardPods, aboardSupplies, aboardKeepsakes = 0) => {
+    return aboardWords({ expOut: true, aboardPods, aboardSupplies, aboardKeepsakes }, frame);
+  };
   assert.equal(line(2, true), OUT + " · 2 pods and supplies stay in the hold");
   assert.equal(line(0, true), OUT + " · the supplies stay in the hold");
   assert.equal(line(1, false), OUT + " · 1 pod stays in the hold");
   assert.equal(line(2, false), OUT + " · 2 pods stay in the hold");
   assert.equal(line(0, false), OUT);
+  assert.equal(line(0, false, 1), OUT + " · 1 keepsake stays in the hold");
+  assert.equal(line(0, false, 2), OUT + " · 2 keepsakes stay in the hold");
+  assert.equal(line(1, false, 1), OUT + " · 1 pod and 1 keepsake stay in the hold");
+  assert.equal(line(1, true, 1), OUT + " · 1 pod, 1 keepsake and supplies stay in the hold");
+  assert.equal(line(0, true, 2), OUT + " · 2 keepsakes and supplies stay in the hold");
   assert.equal(aboardWords({ expOut: false, aboardPods: 2 }, frame), null);
 });
 

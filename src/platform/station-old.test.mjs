@@ -383,9 +383,11 @@ test('the document tells the Station what stays aboard mid-expedition', () => {
   const out = dock_out_new();
   out.exp_out = 1;
   out.hold_pods = 2;
+  out.hold_keepsakes = 3;
   out.hold_supplies = 1;
   const doc = station_doc_make(out, null, 'c000000000000', NOW, 'S');
   assert.equal(doc.aboardPods, 2);
+  assert.equal(doc.aboardKeepsakes, 3);
   assert.equal(doc.aboardSupplies, true);
 });
 
