@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { watch_or_press, watch_press } from './main-watch.mjs';
-import { watch_open, watch_close, watch_is_open, watch_face, watch_card_close, watch_build, watch_show } from './ui/watch.mjs';
+import { moves_dim, watch_open, watch_close, watch_is_open, watch_face, watch_card_close, watch_build, watch_show } from './ui/watch.mjs';
 import { screens_fixture, hud_pieces } from './ui/screens-fixture.mjs';
 import { WATCH_PIC, NOTE_RULE_Y, NOTE_CHIP_Y, NOTE_CHIP_H } from './data/watch.mjs';
 import { VIEW_W, VIEW_H, BAR_H } from './data/walk.mjs';
@@ -20,7 +20,7 @@ import { level_make } from './store/level.mjs';
 import { watch_read } from './rules/watch.mjs';
 import { ACT_UP, ACT_DOWN, ACT_CONFIRM, ACT_BACK } from './data/codes.mjs';
 import { MAP_W, MAP_CELLS, PHASE_PLACE } from './data/expedition.mjs';
-import { HAB_SLEEP, HAB_NONE } from './data/habit.mjs';
+import { HAB_SLEEP, HAB_NONE, RANGE_FAR, RANGE_MID, RANGE_NEAR } from './data/habit.mjs';
 import { BOOK_HABIT } from './data/log.mjs';
 import { DIR_RIGHT } from './data/walk.mjs';
 import { screen_press } from './main-keys.mjs';
@@ -228,4 +228,11 @@ test('the note card shows her picture of the beat she was noted on, above the ru
   const top = view.slice(edge + 111, edge + 339);
   assert.equal(top.includes(11), false, 'no dashed clay slot where the box was');
   watch_card_close();
+});
+
+test('the half of "nearer · farther" with nothing left is dim: farther at far, nearer at near, once the range is noted', () => {
+  assert.deepEqual(moves_dim({ noted: 1, range: RANGE_FAR }), { head: '▲▼ nearer' });
+  assert.deepEqual(moves_dim({ noted: 1, range: RANGE_NEAR }), { head: '▲▼ nearer · ', swap: true });
+  assert.deepEqual(moves_dim({ noted: 1, range: RANGE_MID }), {});
+  assert.deepEqual(moves_dim({ noted: 0, range: RANGE_FAR }), {}, 'not noted: a press still steps one tile');
 });

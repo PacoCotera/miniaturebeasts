@@ -6,7 +6,7 @@
 // (main-watch.mjs). The panels are painted into the view's picture, the words are LVGL labels. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H, VIEW_W, VIEW_H, LINE_H } from '../data/walk.mjs';
-import { BEATS, GOT_COAT, GOT_FACE, NOTE_B_FIRST, NOTE_B_SIGHTING } from '../data/habit.mjs';
+import { BEATS, RANGE_FAR, RANGE_NEAR, GOT_COAT, GOT_FACE, NOTE_B_FIRST, NOTE_B_SIGHTING } from '../data/habit.mjs';
 import { WORD_NAME, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_CARD_JOIN } from '../data/habit-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import {
@@ -28,6 +28,7 @@ import {
   COL_SAND,
 } from './parts.mjs';
 import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
+import { MID } from './text.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_w } from './type.mjs';
 import { put, put_right } from './cargo.mjs';
@@ -230,7 +231,18 @@ function view_show(view, game, read) {
   if (read.noted === 1) plate_line(plates[0], labels[L_NOTED], WORD_WATCH_NOTED, WATCH_STAY_Y);
   if (read.stay >= 0) plate_line(plates[1], labels[L_STAY], WORD_WATCH_STAY + read.stay, read.noted === 1 ? WATCH_NOTED_Y : WATCH_STAY_Y);
   strip_show(view, read);
-  line_show(labels[L_ROW], { ok: WORD_WATCH_NOTE, dim: read.noted === 1, back: WORD_WATCH_LEAVE, forms: WORD_WATCH_MOVES.map(type_clean) });
+  line_show(labels[L_ROW], { ok: WORD_WATCH_NOTE, dim: read.noted === 1, back: WORD_WATCH_LEAVE, forms: WORD_WATCH_MOVES.map(type_clean),
+    ...moves_dim(read) });
+}
+
+// The half of "nearer · farther" that has nothing left is dim: a press leaps to the next range once this one is noted, and there is none
+// farther than far or nearer than near. farther dim at far: the head is "▲▼ nearer", the rest dim; nearer dim at near: the head is dim.
+export function moves_dim(read) {
+  const [full] = WORD_WATCH_MOVES.map(type_clean);
+  if (read.noted !== 1) return {};
+  if (read.range === RANGE_FAR) return { head: full.slice(0, full.indexOf(MID)) };
+  if (read.range === RANGE_NEAR) return { head: full.slice(0, full.indexOf(MID) + MID.length), swap: true };
+  return {};
 }
 
 // The entry's lines: each row the note wrote, wrapped as the Log wraps it, cut to what the card holds.

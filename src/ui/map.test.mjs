@@ -167,7 +167,7 @@ test('the card is said in the message box for the cursor\'s place, and changes w
   game_set_entered(game, cell_of(8, 10));
   map_open(game);
   map_card_show(loaded, game);
-  assert.deepEqual(said_since(log, 0).slice(-4), ['Meadow · seen today', '', '', '']);
+  assert.deepEqual(said_since(log, 0).slice(-4), ['Meadow · seen today', 'rest here at night', '', '']);   // the start place is the camp
   map_key(game, ACT_LEFT);
   map_card_show(loaded, game);
   assert.deepEqual(said_since(log, 0).slice(-4), ['Surveyed · not seen yet', '', '', '']);
