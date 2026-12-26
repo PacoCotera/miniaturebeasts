@@ -2,7 +2,7 @@
 export const WORD_RIDING_NONE = 'No mibi yet';
 export const WORD_RIDING_BRING = ['Bring a pod home,', 'raise it at the Station.'];
 export const WORD_RIDING_ALSO = 'also riding';       // the row of the three places beside the one who leads
-export const WORD_RIDING_PAGES = '◀ ▶ pages';        // the bottom line's middle
+export const WORD_RIDING_PAGES = '◀ Case';               // the bottom line's middle
 // The page when a mibi is with you (the editor's words): nobody along but the Station holds mibis; no grown
 // one along but young ones ride; where she is; and what her kind does for you on the trip, by kind in the kinds' order
 // (data/species-words.mjs): the short forms of the game's own words for the Loika's calm, the Tuikis's fog and dark, the Untuva's

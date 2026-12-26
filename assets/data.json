@@ -245,7 +245,7 @@
   {
    "name": "words/riding-words",
    "file": "src/data/riding-words.mjs",
-   "sha256": "1da88ce4f9c2cf855568f4ab9432c6c1a3199dea819e909627a3768abdb9ff91",
+   "sha256": "caea5cac374a076a876ea7f5bcbc3098bd57f2cb748626ffed99d637f52a1da3",
    "origin": "game",
    "path": [
     "prototypes/exploration/index.html",
