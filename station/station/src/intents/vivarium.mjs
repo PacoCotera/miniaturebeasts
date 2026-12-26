@@ -277,10 +277,14 @@ export function callSaid(host, said) {
   if (said.t === "callfail") { const spot = state.call?.spot; state.call = null; state.cant = spot ?? null; return; }
   state.who = { spot: said.spot | 0, id: String(said.id ?? "") };
 }
-// The ring is on her: ✓ (or a tap) stays with her (walkthrough picture 6).
-function stayWith(host, target) {
-  const mibi = S.mibiById(host.st, idOf(target)), moment = viv(host).care;
-  if (!mibi || !C.isOn(moment, host.now()) || moment.id !== String(mibi.id)) return false;
+// While the care moment lasts, ✓ stays with her wherever the ring is in the room (her, another mibi, a feature); a first tap only rings.
+function stayWith(host, target, first) {
+  const moment = viv(host).care;
+  if (!C.isOn(moment, host.now()) || moment.room !== (host.st.face?.room ?? 0)) return false;
+  const here = idOf(target) != null || /^feature\.\d+$/.test(target ?? "");
+  if (!here || (first && moment.id !== String(idOf(target)))) return false;
+  const mibi = S.mibiById(host.st, +moment.id);
+  if (!mibi) return false;
   openCare(host, mibi, moment);
   return true;
 }
@@ -305,13 +309,13 @@ export function intent(h, target, verb, first = false) {
   if (target === "room.land") { openLand(h); return; }   // the Your land tab: the land view; ← comes back to the room, the ring on the tab (landBack holds the room as it was)
   if (target === "room.new") { if (S.roomPrice(h.st, h.settings) !== null) openPanel(h, "vivarium", "addRoom"); return; }   // the panel opens short of Energy too, its Add card dimmed
   if (/^plate\./.test(target ?? "")) { plateDo(h, target, null, first); return; }
+  if (stayWith(h, target, first)) return;
   const ringed = /^feature\.(\d+)$/.exec(target ?? "");   // a first tap only rings the feature; ✓ (or the next tap) calls her over
   if (ringed) {
     const items = first ? [] : build(h).props.regions.room.features.items, call = callOf(h, v, +ringed[1], items);
     if (call) { v.call = call; v.callSeq = call.seq; }
     v.cant = null; return;
   }
-  if (stayWith(h, target)) return;
   const m = S.mibiById(h.st, idOf(target)); if (m) { const held = pickHeld(h.st, h.sv, m, h.settings, Sg(h), S.docked(h.st)); if (held) heldSay(h, held, m); else { h.ui.hab.id = m.id; h.ui.hab.f = "resident"; v.last = m.id; openPage(h, m, null, "vivarium"); } }   // ✓ on a mibi in the room: look closer, her page (station step 2); ← comes back to the room with the ring on her. Take along, Tuck away, Breed and Return stay on the list's card (the green key)
 }
 // The Add the room card's act (panel.json addRoom): the rule spends ⚡ and adds the room, the room view shows the new room empty with the ring on its chip, and the plate says it is ready.
