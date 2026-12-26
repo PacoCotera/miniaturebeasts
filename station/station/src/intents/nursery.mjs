@@ -8,7 +8,7 @@ import { ringOf } from "../views/nursery-props.mjs";
 import { dims, slots, firstFor, maxFirst } from "../shelf-layout.mjs";
 import { cassetteRows } from "../cassette-shelf.mjs";
 import { podOfRow, rowRefusal, putIn, takeOut, growPod, ownParents, essenceOf } from "../cassette-use.mjs";
-import { fill } from "../views/words.mjs";
+import { fill, counted } from "../views/words.mjs";
 import { openReady } from "./incubator.mjs";
 import { backToHolds } from "./holds.mjs";
 import { openForYoung } from "./hatchcard.mjs";
@@ -67,8 +67,10 @@ function readyRing(host) {
   return at >= 0 ? ringAt("caps", at) : null;
 }
 // Coming back with no place named: the capsule or row he left (from the chip, the row he came from); a ready capsule still comes first.
+// Only a ring of its own counts: her page keeps a word in the same field ('pic', 'rail'), which is no place here.
 function keptRing(host, was, wasRow) {
-  if (!was || pods(host).arrival || S.readyCapsule(host.st, host.settings, host.now()) >= 0) return undefined;
+  const own = ["chip", "caps", "shelf"].includes(was?.z);
+  if (!own || pods(host).arrival || S.readyCapsule(host.st, host.settings, host.now()) >= 0) return undefined;
   return was.z === "chip" ? onShelf(wasRow ?? 0) : was;
 }
 // ✓ on the arrival: the pods that came home are on the shelf (the dock put them there); the Nursery shows the whole shelf, the ring on the
@@ -206,6 +208,10 @@ function confirmCapsule(h, { ring, caps, rows, set, dim }) {
   }
   // ✓ on a free capsule: choose a pod for it (a pod row, never a cassette row)
   if (cap.state === "free" && rows.length) { ui.chosenCap = ring.i; ui.lastCap = ring.i; return toList(h, set, dim, rows.length); }
+  // nothing on the shelf and nobody can pair: when the next pairing time comes
+  if (cap.state === "free" && S.anyRests(h.st) && !S.pairableNow(h.st, h.sv, h.settings)) {
+    return h.say(fill(Sg.plateFreeRests, counted(S.pairTimeAway(h.st))));
+  }
   h.say(cap.state === "growing" ? fill(Sg.plateGrowing, { n: Math.max(1, cap.left) }) : Sg.plateFree);
 }
 // A cassette's page: ← goes back to the shelf with the ring on its row; ✓ "Choose a pod"
