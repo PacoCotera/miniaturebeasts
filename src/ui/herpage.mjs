@@ -2,7 +2,7 @@
 // paper page the faces share (ui/topbar.mjs, ui/case-tabs.mjs, data/log.mjs), her name and kind, her picture, when and where
 // she was met, her state and her pod. It lies over the whole screen. The screen's own state (open, which Loika) and its objects
 // are here; it reads the record rules/her.mjs fills and writes nothing in the game. Only LVGL's own calls, from api.json.
-import { night_has_page } from '../state/night.mjs';
+import { night_has_her_page } from '../state/night.mjs';
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, SCREEN_H, LINE_H } from '../data/walk.mjs';
 import { ACT_LEFT, ACT_RIGHT, ACT_UP, ACT_DOWN } from '../data/codes.mjs';
@@ -162,7 +162,7 @@ export function herpage_id() {
 function other(game, id, dir) {
   const night = game.night;
   const met = [];
-  for (let i = 0; i < night.met_n; i++) if (night_has_page(night, night.met_id[i]) === 1) met.push(night.met_id[i]);
+  for (let i = 0; i < night.met_n; i++) if (night_has_her_page(night, night.met_id[i]) === 1) met.push(night.met_id[i]);
   const at = Math.max(0, met.indexOf(id));
   if (met.length < 2) return id;
   return met[(at + (dir > 0 ? 1 : met.length - 1)) % met.length];

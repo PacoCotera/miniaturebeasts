@@ -60,6 +60,14 @@ test('✓ opens no page for a row written in another land: the Log is the realm\
   assert.equal(log_key(game, ACT_CONFIRM), 0, 'the Meadows\' met row stays in the Log, with no page');
 });
 
+test('a row reads the name and kind it kept, whatever the land in play holds for that id', () => {
+  const game = game_with_book(1, 2);   // who 4 is a Loika in the tables in play
+  game.book.name[0] = 256 + 1;         // the row kept a Tuikis' name
+  assert.equal(row_text(game, 0), 'A Tuikis keeps to her stones. You call this one ' + TUIKIS_NAMES[0] + '.');
+  game.book.name[0] = 0;               // an old row kept none: it reads from the tables in play, as before
+  assert.equal(row_text(game, 0).includes(TUIKIS_NAMES[0]), false);
+});
+
 test('a met Tuikis reads "You call this one <name>." and ✓ opens no page for her', () => {
   const game = game_with_book(1, 2);
   night_met_add(game.night, 200, 256 + 1);   // the first of the Tuikis names
