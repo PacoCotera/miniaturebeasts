@@ -127,6 +127,12 @@ function bgra_cut(module, bgra, width, height, scale) {
   return { dsc: platform_image(module, wide, high, out), width: wide, height: high };
 }
 
+// Her page picture as the Riding page draws it: alone, at PAGE_SCALE, cut to what draws.
+function page_cut(module, page) {
+  const alone = page_alone(page.bgra, page.width, page.height);
+  return bgra_cut(module, alone.bgra, alone.width, alone.height, PAGE_SCALE);
+}
+
 // A walk frame of palette numbers (0 clear) as bgra.
 function frame_bgra(pixels, palette) {
   const bytes = new Uint8Array(pixels.length * 4);
@@ -154,11 +160,7 @@ export function riding_images(module, loaded) {
   for (let kind = 0; kind < CREATURE_ROWS; kind++) {
     if (kind === PARTNER_WATCH_KIND) { her.push(face_cut(module, loaded.faces.cut[POSE_STAND])); continue; }
     const page = loaded.probe[her_picture_key(kind)];
-    if (page) {
-      const alone = page_alone(page.bgra, page.width, page.height);
-      her.push(bgra_cut(module, alone.bgra, alone.width, alone.height, PAGE_SCALE));
-      continue;
-    }
+    if (page) { her.push(page_cut(module, page)); continue; }
     if (creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES) === 0) { her.push(null); continue; }
     const first = creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST);
     her.push(bgra_cut(module, frame_bgra(art.creature_frames[first], art.palette), CREATURE_SIZE, CREATURE_SIZE, WALK_SCALE));
