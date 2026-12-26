@@ -185,7 +185,8 @@ function trip_row(out, i) {
   const places = [];
   for (let k = 0; k < WORD_GROUND.length; k++) if ((out.trip_places[i] & (1 << k)) !== 0) places.push(WORD_GROUND[k]);
   return {
-    v: 1, n: out.trip_num[i], partner: out.trip_partner[i] < 0 ? null : out.trip_partner[i], places, storm: out.trip_storm[i] !== 0, days: out.trip_days[i], walked: out.trip_walked[i], carried
+    v: 1, n: out.trip_num[i], partner: out.trip_partner[i] < 0 ? null : out.trip_partner[i], places, storm: out.trip_storm[i] !== 0,
+    days: out.trip_days[i], walked: out.trip_walked[i], carried
   };
 }
 

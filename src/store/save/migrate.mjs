@@ -489,7 +489,8 @@ const STEPS = [
   [50, migrate_49_to_50],   // the one land's slot and turn seen are the list of open lands: one row, the land in play
   ...[51, 52, 53].map((format) => [format, (rec) => { rec.format = format; }]),   // 51: all Meadows; 52: nothing dug; 53: none settled
   [54, migrate_53_to_54],   // the day is 1800 light: a stored count of its light, times three
-  ...[55, 56, 57].map((format) => [format, (rec) => { rec.format = format; }]),   // 55: no vigour or elder handed over; 56: no landmark paid; 57: no trip has days or places yet
+  ...[55, 56, 57].map((format) => [format, (rec) => { rec.format = format; }]),
+  // 55: no vigour or elder handed over; 56: no landmark paid; 57: no trip has days or places yet
 ];
 
 export function migrate_up(format, rec, old) {
