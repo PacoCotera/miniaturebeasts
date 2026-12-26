@@ -18,7 +18,8 @@ export function statusWords(sv, docked, frame, homeSaid) {
 // before the foot keeps the short line. null when no expedition is out; with nothing aboard the line is the short one.
 export function aboardWords(sv, frame) {
   if (!sv?.expOut) return null;
-  const pods = sv.aboardPods | 0, things = [pods > 0 && S.plural(pods, "pod"), sv.aboardSupplies && "supplies"].filter(Boolean);
+  const pods = sv.aboardPods | 0, supplies = pods > 0 ? "supplies" : "the supplies";
+  const things = [pods > 0 && S.plural(pods, "pod"), sv.aboardSupplies && supplies].filter(Boolean);
   if (!things.length) return frame.strings.goal.expOut;
   const stay = things.length === 1 && pods === 1 ? "stays" : "stay";
   return fill(frame.strings.goal.expOutAboard, { things: things.join(" and "), stay });

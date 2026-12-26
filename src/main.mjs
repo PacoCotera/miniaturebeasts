@@ -19,7 +19,7 @@ import { end_can_send } from './state/hold.mjs';
 import { landmark_pay_load } from './rules/signs-marks.mjs';
 import { restore_write } from './state/restore.mjs';
 import { conditions_fill } from './rules/conditions.mjs';
-import { dock_frozen } from './rules/dock.mjs';
+import { dock_frozen, dock_carries } from './rules/dock.mjs';
 import { calm_told } from './rules/ease.mjs';
 import { peek_new, peek_fill } from './rules/peek.mjs';
 import { resume_open } from './rules/resume.mjs';
@@ -184,7 +184,7 @@ function view_paint() {
   if (play.game.phase === PHASE_PLACE && play.peeking) peek_redraw();
   else world_redraw();
   boxes_show(up, pawn_right(play), scene.hold_art);
-  screen_docked(status.docked); screen_view_changed();   // seated mid-expedition: the docked card over the dimmed field
+  screen_docked(status.docked, dock_carries(play.game)); screen_view_changed();   // seated: the docked card over the dimmed field
 }
 
 // The game as it stands as the codec's text: written into the page's storage after every key, and carried by the dock to the Station.
