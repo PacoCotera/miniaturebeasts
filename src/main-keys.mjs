@@ -100,7 +100,7 @@ function menu_shut(game) {
   game_msg_clear(game);
 }
 
-// End expedition: where the expedition was set out from the Case opens on the tally, away from it the menu shuts and the message says where the start lies.
+// End expedition: at the start the Case opens on the tally; away from it the menu shuts and the message says where the start lies.
 function menu_end(game) {
   if (menu_far(ROW_END) !== 0) { menu_close(); end_far(game); return; }
   menu_close();
