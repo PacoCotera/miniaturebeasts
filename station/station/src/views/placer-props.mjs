@@ -31,6 +31,9 @@ export function doorOf(st, ring) {
   return S.freeSlot(st, room) >= 0 ? "free" : "full";
 }
 
+// A sort of places (anything with a slot) by the x of their feet in the room's spots; no spots (a room without them): as they come.
+export const leftToRight = (spots) => (first, next) => (spots ? spots[first.slot].foot[0] - spots[next.slot].foot[0] : 0);
+
 // A mibi's picture for a place: at the spot's size in a room with spots (placer.json regions.room.spots), else the Vivarium's stand.
 function placePicture(model, request, spots, who, slot) {
   const view = spots ? spots[slot].view : "vivarium";
@@ -41,6 +44,7 @@ function roomView(model, request, room, spec) {
   const { st, mibi } = model, spots = spec.regions.room.spots[roomName(room)], freeAt = S.freeSlot(st, room);
   const places = S.inRoom(st, room).map((resident) => (
     { id: String(resident.id), slot: resident.slot, picture: placePicture(model, request, spots, resident, resident.slot) }));
+  if (model.ui.pick) places.sort(leftToRight(spots));   // ◀ ▶ go as they stand
   const her = freeAt >= 0 ? { slot: freeAt, picture: placePicture(model, request, spots, mibi, freeAt), name: S.cap(mibi.name) } : null;
   return { id: roomName(room), picture: roomRegion(request, room, model.light ?? "day").base, places, her, land: false };
 }
@@ -87,12 +91,16 @@ function bottomLine(model, words, ring, current) {
   return { ok, subject: fill(words.roomCtx, { room: S.cap(roomName(roomOf(ring))) }), back, need: null };
 }
 
+// The room on show: in the pick the ring is on a resident, so it is the room he chose; else the card the ring is on (null: the land).
+const shownRoom = (ui, ring) => (ui.pick ? ui.room : roomOf(ring));
+
 export function placerBuild(model, spec) {
   const { st, settings, mibi, ui } = model, words = spec.strings, ids = railIds(st, settings);
   const ring = ids.includes(ui.ring) ? ui.ring : ids[0];
   const requests = [], request = requestsOf(requests), slot = slotOf(request, "the signed room master (rooms.json)");
   const landPic = landPicture(model, request);
-  const room = ring === LAND ? landView(model, request, landPic) : roomView(model, request, roomOf(ring), spec);
+  const shown = shownRoom(ui, ring);
+  const room = shown === null ? landView(model, request, landPic) : roomView(model, request, shown, spec);
   const regions = {
     title: fill(ui.pick ? words.titlePick : words.title, { name: S.cap(mibi.name) }), sub: ui.pick ? words.subPick : words.sub,
     room, rail: { cards: railCards(model, slot, words, landPic) }, pick: !!ui.pick,
