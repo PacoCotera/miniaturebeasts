@@ -304,9 +304,9 @@
     ],
     "keepOut": [
      248,
-     478,
+     454,
      192,
-     66
+     90
     ],
     "startWiden": 25,
     "box": "the figure's box x within 8 .. 680 − W (its ink 8 px inside the window: the clamp, the foot point within [cx + 8 + L, cx + 680 − R]), feetY on the room's levels moved to the window (painting − (cx, 8)); a join is taken only when the figure stands whole at both its ends",
@@ -369,7 +369,7 @@
     "max": 2,
     "pose": "nap",
     "pitch": 128,
-    "footY": 543,
+    "footY": 519,
     "centre": 344,
     "places": {
      "1": [
@@ -387,32 +387,32 @@
       96,
       99
      ],
-     "box": "[footX − 48, 444, 96, 99]"
+     "box": "[footX − 48, 420, 96, 99]"
     },
     "juvenile": {
      "size": [
       96,
       99
      ],
-     "box": "[footX − 48, 444, 96, 99]"
+     "box": "[footX − 48, 420, 96, 99]"
     },
     "ink": {
      "max": [
       96,
       88
      ],
-     "rule": "the nap pose's ink is at most 96 wide and 88 tall, centred on footX and bottom-aligned on footY: at most [footX − 48, 455, 96, 88]; two sit on the 192 px bed (248 to 440), side by side",
+     "rule": "the nap pose's ink is at most 96 wide and 88 tall, centred on footX and bottom-aligned on footY: at most [footX − 48, 431, 96, 88]; two sit on the 192 px bed (248 to 440), side by side",
      "rects": {
       "2": [
        [
         232,
-        455,
+        431,
         96,
         88
        ],
        [
         360,
-        455,
+        431,
         96,
         88
        ]
