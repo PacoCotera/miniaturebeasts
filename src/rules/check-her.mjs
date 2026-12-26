@@ -79,8 +79,8 @@ function playing_or_asleep(game, place, i) {
 }
 
 // How early creature `i` comes among those in view who play or sleep: one who plays a habit before any who sleeps; among those who play,
-// the one whose note at his range is still to make before one already noted; then the one whose tell was shown (game.told); then the one
-// he follows.
+// the one whose note at his range is still to make before one already noted; then the one whose tell was shown (game.told); then the
+// one he follows.
 function playing_rank(game, place, i) {
   const plays = place.cr_hab[i] !== HAB_NONE;
   const told = plays && game.told.has(place.cr_id[i]);
