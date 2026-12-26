@@ -256,6 +256,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   resolve["plate.first"] = firstLive(plates) ?? "";
   resolve["room.lit"] = lit;
   resolve["card.of"] = (card.id ? targetOf(+card.id) || firstMibi : null) || resolve["plate.first"] || lit;   // the card's mibi where she stands in this room, else the room's first mibi, else the card's first live plate (a mibi tucked away: Bring back; no mibi at all: the nursery's)
+  resolve["card.back"] = card.id != null ? resolve["card.of"] : lit;   // ◀ ▲ from a plate: its mibi; the empty card: the lit chip
   const nav = { targets, plates, lit };
 
   // ---- the bottom line and the why line ----
