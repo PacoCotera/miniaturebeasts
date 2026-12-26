@@ -60,7 +60,7 @@ test('End expedition away from the start is greyed and says on its row where he 
   assert.equal(menu_row_words(ROW_END), 'End expedition');   // at the start: plain
   game_set_cell(game, game.start_cell + 1);
   menu_open(game, 0, -1, MENU_WAIT_NONE);
-  assert.equal(menu_row_words(ROW_END), 'End expedition \u00b7 only at the start or a lit outpost');
+  assert.equal(menu_row_words(ROW_END), 'End expedition \u00b7 only at the start');
   for (let i = 0; i < 4; i++) menu_key(ACT_DOWN, false);   // End is the fifth row
   assert.equal(menu_ok(), 'End expedition');   // the check button's words never carry the reason
 });
@@ -70,6 +70,6 @@ test('the greyed End expedition keeps its reason on its own line, so it never wr
   game_set_phase(game, PHASE_PLACE);
   game_set_cell(game, game.start_cell + 1);
   menu_open(game, 0, -1, MENU_WAIT_NONE);
-  assert.deepEqual(row_parts(ROW_END), ['End expedition', 'only at the start or a lit outpost']);
+  assert.deepEqual(row_parts(ROW_END), ['End expedition', 'only at the start']);
   assert.deepEqual(row_parts(ROW_LOG), [menu_row_words(ROW_LOG)]);
 });

@@ -182,7 +182,7 @@ export const MSG_FULL = 28;           // a = the supply that is full (MAT_*)
 export const MSG_TOOK_POD = 29;
 // the Call's list of what is in sight: see rules/left.mjs for how a and b carry the ways and the counts
 export const MSG_CALL_LEFT = 30;
-// "End it only at the start or a lit outpost: Start · north": a = the way (1 to 8, 0 none), b = the cells away on the
+// "End it only at the start: Start · north": a = the way (1 to 8, 0 none), b = the cells away on the
 // reach view (0 in a place)
 export const MSG_END_FAR = 31;
 // a = the Loika's id: "Gale takes the fruit from your hand. Tonight she sleeps in her pod, if she is left in peace."
