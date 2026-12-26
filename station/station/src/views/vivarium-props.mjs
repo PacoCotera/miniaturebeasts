@@ -296,8 +296,11 @@ const wadingFoot = (mibi, wading) => {
   return at ? footOf(mibi, at.kind, at.idx) : "";
 };
 // Ring on a mibi or her card, she doing nothing: a ready pod is said in the middle (as the rest view says it), not the aim.
+// After it, a ready feature that none of the room has used yet.
 function readySaid(line, { st, sv, settings, frame }) {
   if (!line.subject && S.needKey(st, sv, settings)?.key === "budReady") line.subject = frame.idle.strings.budReady;
+  const kind = line.subject ? null : F.readyUnused(st, st.face?.room ?? 0);
+  if (kind) line.subject = F.readyWords(kind);
   return line;
 }
 // a room tab not shown: ✓ shows its room, the foot names it

@@ -155,6 +155,16 @@ export function seeAtFeature(st, mibi, kind, idx = 0, now = Date.now()) {
   S.logEv(st, mibi.name + " \u00b7 " + doing.written + " \u00b7 +" + S.HABIT_DATA + " Data");
   return { ok: true, msg: fill(FEATURES.strings.newLine, { Name: mibi.name }), trait: found.trait };
 }
+// The first done feature of a room that a mibi of the room could use and none of them has yet (no `featSeen` holds its key): the
+// kind, or null. Read from the save as it is; once one has used it, or nobody of the room uses that kind, it is null.
+export function readyUnused(st, room, now = Date.now()) {
+  const mibis = st.mibis.filter((one) => !one.released && one.room === room);
+  const kinds = [...new Set(doneIn(st, room, now).map((feat) => feat.kind))];
+  const used = (kind, one) => doingsOf(kind, one).some((doing, idx) => one.featSeen?.includes(seenKey(kind, idx)));
+  return kinds.find((kind) => mibis.some((one) => doingsOf(kind, one).length > 0) && !mibis.some((one) => used(kind, one))) ?? null;
+}
+// The foot's words for it: "The reed bed is ready" (features.json strings.done without its full stop).
+export const readyWords = (kind) => fill(FEATURES.strings.done, { name: kindOf(kind).name.toLowerCase() }).replace(/\.$/, "");
 // What a page says under a doing's scale when it was written by a feature ("" when not).
 export function writtenOf(mibi, traitId) {
   const what = mibi?.page?.written?.[traitId];
