@@ -76,9 +76,7 @@ export function dock_new() {
     // writer: dock_trip_put. The mibi that walked with him: none when he walked alone (a partner on the field is not recorded).
     trip_partner: new Int32Array(TRIP_MAX).fill(-1),
     trip_places: new Uint8Array(TRIP_MAX),            // writer: dock_trip_put. A bit for each ground entered (1 << GROUND_*).
-    trip_storm: new Uint8Array(TRIP_MAX),             // writer: dock_trip_put
-    trip_days: new Uint16Array(TRIP_MAX),             // writer: dock_trip_put. The days the expedition took (a night passed makes another).
-    trip_walked: new Uint16Array(TRIP_MAX),           // writer: dock_trip_put. The places it walked.
+    trip_storm: new Uint8Array(TRIP_MAX), trip_days: new Uint16Array(TRIP_MAX), trip_walked: new Uint16Array(TRIP_MAX),
     trip_carried_n: new Uint8Array(TRIP_MAX),         // writer: dock_trip_put
     trip_carried: new Int32Array(TRIP_MAX * CARRY_MAX),   // writer: dock_trip_put. Who was with him, as the carried list stood at the end.
   };
@@ -238,7 +236,8 @@ export function dock_refused_put(dock, seq, id, why) {
 }
 
 // A trip made at the end of an expedition (days and places walked; an empty one too; the oldest goes when the list is full).
-export function dock_trip_put(dock, num, places, storm, days, walked) {
+export function dock_trip_put(dock, trip) {
+  const { num, places, storm, days, walked } = trip;
   if (dock.trip_n >= TRIP_MAX) {
     for (let i = 0; i < TRIP_MAX - 1; i++) trip_move(dock, i, i + 1);
     dock.trip_n = TRIP_MAX - 1;
@@ -329,9 +328,7 @@ export function dock_out_new() {
     trip_num: new Uint16Array(TRIP_MAX),
     trip_partner: new Int32Array(TRIP_MAX).fill(-1),
     trip_places: new Uint8Array(TRIP_MAX),
-    trip_storm: new Uint8Array(TRIP_MAX),
-    trip_days: new Uint16Array(TRIP_MAX),
-    trip_walked: new Uint16Array(TRIP_MAX),
+    trip_storm: new Uint8Array(TRIP_MAX), trip_days: new Uint16Array(TRIP_MAX), trip_walked: new Uint16Array(TRIP_MAX),
     trip_carried_n: new Uint8Array(TRIP_MAX),
     trip_carried: new Int32Array(TRIP_MAX * CARRY_MAX),
   };

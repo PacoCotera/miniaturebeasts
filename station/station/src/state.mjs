@@ -399,30 +399,30 @@ export function keepCassettes(st, sv) {
 }
 export const aboardCrates = (st, sv) => (sv && Array.isArray(sv.bay) ? sv.bay : []).concat(st.devBay).filter((c) => !st.accepted.includes(c.id) && !(st.bayHeld || []).some((h) => h.id === c.id));
 // The trip record of every ended expedition (homecoming-2a): its number, days and places walked, sent whether or not a crate was sealed.
-// Each is kept once in st.tripRecs (the last TRIPS_KEPT): { n, days, walked, crate } where crate says a sealed crate came with it. The crate
+// Each is kept once in st.tripRecs (the last TRIPS_KEPT): { num, days, walked, crate } where crate says a sealed crate came with it. The crate
 // carries it (crossCrates puts days and walked on the crate it holds); one with no crate is the empty crate record (emptyTrips). A trip an
 // older Companion sent has no days: it is skipped, and an older crate has none (read as none).
 const TRIPS_KEPT = 40;
+const tripFresh = (st, row) => !!row && Number.isInteger(row.n) && Number.isInteger(row.days) && !st.tripRecs.some((kept) => kept.num === row.n);
 export function keepTrips(st, sv) {
   const aboard = (sv && Array.isArray(sv.bay) ? sv.bay : []).concat(st.devBay, st.bayHeld);
-  for (const r of sv && Array.isArray(sv.trips) ? sv.trips : []) {
-    if (!r || !Number.isInteger(r.n) || !Number.isInteger(r.days) || st.tripRecs.some((q) => q.n === r.n)) continue;
-    st.tripRecs.push({ n: r.n, days: r.days, walked: Number.isInteger(r.walked) ? r.walked : 0, crate: aboard.some((c) => c.n === r.n) });
+  for (const row of sv && Array.isArray(sv.trips) ? sv.trips : []) {
+    if (tripFresh(st, row)) st.tripRecs.push({ num: row.n, days: row.days, walked: row.walked | 0, crate: aboard.some((crate) => crate.n === row.n) });
   }
   st.tripRecs = st.tripRecs.slice(-TRIPS_KEPT);
 }
 // The trips that carried nothing home: the empty crate records, oldest first.
-export const emptyTrips = (st) => st.tripRecs.filter((q) => !q.crate);
+export const emptyTrips = (st) => st.tripRecs.filter((rec) => !rec.crate);
 // The crossing (16b: the one place): the sealed crates leave the Companion's hold into the Station-held list, in their order, while there is room; the rest stay aboard. The Companion reads st.bayHeld and lets go of those it holds.
 export function crossCrates(st, sv) {
   if (!Array.isArray(st.bayHeld)) st.bayHeld = [];
   keepTrips(st, sv);
   const crossed = [];
-  for (const c of aboardCrates(st, sv)) {
+  for (const crate of aboardCrates(st, sv)) {
     if (st.bayHeld.length >= BAY_MAX) break;
-    const held = JSON.parse(JSON.stringify(c)), rec = st.tripRecs.find((q) => q.n === c.n);
+    const held = JSON.parse(JSON.stringify(crate)), rec = st.tripRecs.find((kept) => kept.num === crate.n);
     if (rec) { held.days = rec.days; held.walked = rec.walked; }
-    st.bayHeld.push(held); crossed.push(c.id);
+    st.bayHeld.push(held); crossed.push(crate.id);
   }
   st.devBay = st.devBay.filter((c) => !crossed.includes(c.id));
   return { crossed: crossed.length, aboard: aboardCrates(st, sv).length, held: st.bayHeld.length };

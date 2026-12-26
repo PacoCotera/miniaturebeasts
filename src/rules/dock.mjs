@@ -131,7 +131,7 @@ export function dock_offer(game, out) {
 export function dock_trip_note(game, world, num, days, walked) {
   let places = game.away.grounds;
   for (let i = 0; i < MAP_CELLS; i++) if (game.place[i].exp_in !== 0) places |= 1 << world.lv[i].ground;
-  dock_trip_put(game.dock, num, places, game.weather.trip, days, walked);
+  dock_trip_put(game.dock, { num, places, storm: game.weather.trip, days, walked });
 }
 
 // ---------------------------------------------------------------- what the Station says back
