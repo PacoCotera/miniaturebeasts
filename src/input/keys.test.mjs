@@ -20,7 +20,7 @@ import { rest_gap, rest_sig } from './rest-hold.mjs';
 import { CHECK_STILL, CHECK_KEEP_TO, CHECK_TAKE_FIND, MSG_NOTHING_MOVING, MSG_WAIT_WORDS, MSG_HAB_TELL } from '../data/codes.mjs';
 
 const rest_fixture = () => ({
-  status: { check: CHECK_STILL, part: 4, msg_kind: MSG_NOTHING_MOVING },
+  status: { check: CHECK_STILL, part: 4, wx: { lvl: 3 }, msg_kind: MSG_NOTHING_MOVING },
   game: { dock: { exp_shield: 3 }, hold: { mat: [7, 0, 0] }, rest: { on: 0 } },
 });
 
@@ -46,10 +46,11 @@ test('a held rest goes on through what a wait says of the weather and the creatu
   assert.equal(rest_sig(f.status, f.game, 1), was);
 });
 
-test('a held rest stops on a tell, a part turning, a changed button, the Shield, the Energy or a rest at camp', () => {
+test('a held rest stops on a tell, a part turning, the weather level changing, a changed button, the Shield, the Energy or a rest at camp', () => {
   const stops = [
     (f) => { f.status.msg_kind = MSG_HAB_TELL; },
     (f) => { f.status.part = 5; },
+    (f) => { f.status.wx.lvl = 2; },
     (f) => { f.status.check = CHECK_TAKE_FIND; },
     (f) => { f.game.dock.exp_shield = 2; },
     (f) => { f.game.hold.mat[0] = 8; },
