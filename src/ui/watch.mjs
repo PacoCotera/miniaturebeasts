@@ -25,9 +25,10 @@ import { rect } from '../render/blit.mjs';
 import { screen_hide_message, screen_root } from './screen.mjs';
 import {
   bar_make, rect_make, mark_put, image_make, type_label_make, TYPE_NORMAL, COL_BONE, COL_MIST, COL_AMBER, COL_SOIL, COL_BARK, COL_SLATE,
-  COL_SAND,
+  COL_SAND, COL_STONE,
 } from './parts.mjs';
 import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
+import { MID } from './text.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_w } from './type.mjs';
 import { put, put_right } from './cargo.mjs';
@@ -230,7 +231,20 @@ function view_show(view, game, read) {
   if (read.noted === 1) plate_line(plates[0], labels[L_NOTED], WORD_WATCH_NOTED, WATCH_STAY_Y);
   if (read.stay >= 0) plate_line(plates[1], labels[L_STAY], WORD_WATCH_STAY + read.stay, read.noted === 1 ? WATCH_NOTED_Y : WATCH_STAY_Y);
   strip_show(view, read);
-  line_show(labels[L_ROW], { ok: WORD_WATCH_NOTE, dim: read.noted === 1, back: WORD_WATCH_LEAVE, forms: WORD_WATCH_MOVES.map(type_clean) });
+  line_show(labels[L_ROW], { ok: WORD_WATCH_NOTE, dim: read.noted === 1, back: WORD_WATCH_LEAVE, forms: WORD_WATCH_MOVES.map(type_clean),
+    ...moves_dim(read) });
+}
+
+// The half of "nearer · farther" whose press does nothing is dim: once this range is noted a press leaps to the next range, and does
+// nothing when there is none (farther than far, nearer than near) or the way there is blocked (read.near / read.far are 0). Both can be.
+export function moves_dim(read) {
+  const [full] = WORD_WATCH_MOVES.map(type_clean);
+  if (read.noted !== 1) return {};
+  if (read.near === 0) {
+    return { head: full.slice(0, full.indexOf(MID) + MID.length), cols: [COL_STONE, read.far === 0 ? COL_STONE : COL_MIST] };
+  }
+  if (read.far === 0) return { head: full.slice(0, full.indexOf(MID)), cols: [COL_MIST, COL_STONE] };
+  return {};
 }
 
 // The entry's lines: each row the note wrote, wrapped as the Log wraps it, cut to what the card holds.
