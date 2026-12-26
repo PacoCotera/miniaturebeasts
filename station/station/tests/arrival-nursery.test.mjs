@@ -14,7 +14,8 @@ import { podsProps, podsBuild } from "../src/views/pods-props.mjs";
 import { cardOf, arrivingPods } from "../src/arrival-card.mjs";
 import { statusWords, aboardWords } from "../src/views/goal-words.mjs";
 import { startShow as showCrate } from "../src/intents/arrival.mjs";
-import { leave as leaveCrate } from "../src/intents/crate.mjs";
+import { leave as leaveCrate, intent as crateIntent } from "../src/intents/crate.mjs";
+import { crateBuild } from "../src/views/crate-props.mjs";
 import { nurseryIntent } from "../src/intents/nursery.mjs";
 import { createFocus } from "../../ui/focus.mjs";
 import { wordText } from "../src/look-words.mjs";
@@ -208,4 +209,27 @@ test("the article before a kind's name: An before Untuva, Azkon and Igara, A bef
   for (const k of ["Untuva", "Azkon", "Igara"]) assert.equal(line(k), "An " + k + " pod");
   for (const k of ["Loika", "Tuikis", "Kilpo"]) assert.equal(line(k), "A " + k + " pod");
   assert.equal(S.art("untuva"), "an");
+});
+
+// homecoming-3b: the receipt is the crate screen's last state; ← from any step and the last ✓ land on it, its ✓ is the next step.
+test("the receipt: the last ✓ and ← from any step show it; its ✓ goes to the first pod, or the room with no pod; its ← goes to the room", () => {
+  const crateSpec = ui("crate.json"), words = (h) => crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg }, crateSpec);
+  const { host: h, result: r } = dock(); showCrate(h, r, "home");
+  assert.equal(h.ui.crate.receipt, false);
+  for (let press = 0; press < 3; press++) crateIntent(h, "crate.next", "confirm");   // open, the pod, the supplies
+  assert.equal(h.ui.crate.receipt, false, "one thing is still to lift or the receipt is next");
+  crateIntent(h, "crate.next", "confirm");
+  const built = words(h);
+  assert.equal(h.ui.crate.receipt, true); assert.equal(built.props.state, "receipt");
+  assert.equal(built.line.ok, crateSpec.strings.receiptWords.toNursery); assert.ok(built.line.subject, "the capsule words with pods");
+  assert.deepEqual(built.props.regions.receipt.rows.map((row) => row.label).slice(0, 2), [crateSpec.strings.receiptWords.onePod, crateSpec.strings.receiptWords.supplies]);
+  crateIntent(h, "crate.next", "confirm");
+  assert.equal(h.ui.crate, null); assert.equal(h.going.at(-1), "pods", "✓ on the receipt: the Nursery on the first pod"); assert.equal(h.ui.pods.arrival.count, 1);
+  const early = dock(); showCrate(early.host, early.result, "home"); crateIntent(early.host, "crate.next", "back");
+  assert.equal(early.host.ui.crate.receipt, true, "← from the sealed crate shows the receipt at once");
+  crateIntent(early.host, "crate.next", "back"); assert.equal(early.host.ui.crate, null); assert.equal(early.host.going.at(-1), "home", "← on the receipt: the room");
+  const none = dock({ change: (crate) => { crate.pods = []; } }); showCrate(none.host, none.result, "home"); crateIntent(none.host, "crate.next", "back");
+  const bare = words(none.host);
+  assert.equal(bare.line.ok, crateSpec.strings.receiptWords.toRoom); assert.equal(bare.line.subject, "", "no capsule words without pods");
+  crateIntent(none.host, "crate.next", "confirm"); assert.equal(none.host.going.at(-1), "home", "✓ with no pod: the room"); assert.equal(none.host.ui.homeSaid, "Home: 3 Energy, 3 Data, 4 Essence");
 });
