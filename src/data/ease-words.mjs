@@ -68,6 +68,7 @@ export const WORD_SETTLED_FULL = ['The ', ' settled'];
 
 // The line a hold ends on, by KEEP_* why (data/ease.mjs; the reference's WORDS.ease.hold less the beat, which says nothing, and the
 // one the rewrite cannot reach: the day ends).
+export const WORD_KEPT_LEAD = 'Kept still · ';   // the lead of a hold that ended on a tell, before whose habit it was
 export const WORD_KEPT = [
   'Kept still · ten light gone', 'Kept still · her ease changed', 'Kept still · something is starting', 'Kept still · the weather turned',
   'Kept still · the day turned', 'Kept still · lightning is warned', 'Kept still · a plate was lost',

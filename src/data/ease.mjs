@@ -91,6 +91,9 @@ export const KEEP_WARN = 5;
 export const KEEP_PLATE = 6;
 export const KEEP_BEAT = 7;
 export const KEEP_RESTING = 8;
+// A hold that ended on a tell says whose habit began (the note's msg_b): the habit's row (low five bits), her kind, her id + 1 (0: none).
+export const KEEP_TELL_KIND_SHIFT = 5;
+export const KEEP_TELL_WHO_SHIFT = 9;
 export const KEEP_SHOWN = 9;   // a habit's beat was shown in the wait: the beat's line stands, the hold says nothing
 // No creature is being offered fruit (the step record's `offered`, rules/keep.mjs keep_offer: a creature's id when one is).
 export const OFFER_NONE = -1;
