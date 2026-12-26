@@ -224,14 +224,20 @@ test("two crates in one dock open one after another, oldest first; the counters 
   intentCrate(h, "crate.next", "back"); assert.equal(h.ui.crate, null, "← leaves them all"); assert.equal(h.ui.cargo.shown, null);
 });
 
-test("a walk that carried nothing opens an empty crate once: opened, then one ✓ closes it; it waits as a crate does", () => {
+test("a walk that carried nothing opens an empty crate once: sealed, and one ✓ closes it; it waits as a crate does", () => {
   const { host: h, result: r } = dock({ pods: [], trips: [{ n: 5, days: 1, walked: 1 }] });
   assert.equal(S.need(h.st, h.sv, settings, h.ui).text, "A crate waits", "waiting, the foot says so");
   showCrate(h, r, "home");
   const c = h.ui.crate; assert.equal(c.crate.things.length, 0); assert.equal(c.crate.num, 5);
   assert.equal(S.emptyWaiting(h.st).length, 0, "shown once"); assert.equal(S.need(h.st, h.sv, settings, h.ui).text, "", "nothing waits any more");
-  intentCrate(h, "crate.next", "confirm"); assert.equal(h.ui.crate.opened, true);
-  intentCrate(h, "crate.next", "confirm"); assert.equal(h.ui.crate, null, "one ✓ closes it");
+  intentCrate(h, "crate.next", "confirm"); assert.equal(h.ui.crate, null, "one ✓ closes it, never opened");
+});
+
+test("a dock waits while her page or the Nursery is open", async () => {
+  const { interrupted } = await import("../src/intents/arrival.mjs");
+  const { host: h } = dock({ pods: [] }); h.specs.frame = { navigation: { dock: { stays: [], namerStays: true } } };
+  for (const view of ["room", "nursery"]) { h.ui.screen = "pods"; h.ui.pods.view = view; assert.equal(interrupted(h), true, view); }
+  h.ui.pods.view = "pod"; assert.equal(interrupted(h), false);
 });
 
 test("an empty crate and a full one come in the order of their numbers", () => {

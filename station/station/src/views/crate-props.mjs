@@ -7,7 +7,7 @@ import * as N from "../nursery.mjs";
 import { frameOf } from "../genome.mjs";
 import { cardOf } from "../arrival-card.mjs";
 import { wordText } from "../look-words.mjs";
-import { kindName, stepOf, unpacked } from "../crate.mjs";
+import { kindName, unpacked } from "../crate.mjs";
 import { slotAt, req as collector } from "./requests.mjs";
 import { fill, spell } from "./words.mjs";
 
@@ -95,16 +95,12 @@ function cardOfLifted(context, lifted, pods) {
   return [{ kind: "title", text: words.title }, ...quiet, { kind: "foot", text: words.library }];
 }
 
-// the card of a crate with nothing in it: "An empty crate", and its trip
-function emptyCard(Sg, crate) {
-  const trip = tripWords(Sg, crate);
-  return [{ kind: "title", text: Sg.empty.title }, ...(trip ? [{ kind: "quiet", text: trip }] : [])];
-}
+// what ✓ says when nothing is left to lift: on to the next crate, to the Nursery when pods came home, else back to the room
+const lastWord = (Sg, state) => (state.queue.length ? Sg.last.crate : state.back.arrival ? Sg.last.pods : Sg.last.room);
 
 // the middle of the foot: how many things are left to unpack
 function leftWords(Sg, lifted, left) {
   const count = left.length;
-  if (!lifted && !count) return Sg.more.none;   // an empty crate, opened
   if (!lifted) return count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
   if (!count) return Sg.more.none;
   return count === 1 ? Sg.more.one : fill(Sg.more.more, { count: spell(count) });
@@ -135,10 +131,9 @@ function insideOf(context, pic) {
   const regions = {
     picture: pic("crate-inside-992x480", [992, 480]), pods: inNest.map((pod) => podPic(pod, POD.nest)),
     lifted: lifted?.kind === "pod" ? podPic(S.podById(st, lifted.id), POD.lifted) : "",
-    wells, tags, ring: next ? next.kind : "", card: things.length ? cardOfLifted(context, lifted, pods) : emptyCard(Sg, crate),   // the ring is on what comes out next
+    wells, tags, ring: next ? next.kind : "", card: cardOfLifted(context, lifted, pods),   // the ring is on what comes out next
   };
-  const ok = next ? liftWord(Sg, st, next) : state.queue.length ? Sg.last.crate : pods.length ? Sg.last.pods : Sg.last.room;
-  return { regions, ok, subject: leftWords(Sg, lifted, left) };
+  return { regions, ok: next ? liftWord(Sg, st, next) : lastWord(Sg, state), subject: leftWords(Sg, lifted, left) };
 }
 
 export function crateBuild(model, spec) {
@@ -150,12 +145,12 @@ export function crateBuild(model, spec) {
     regions.sealed = { crate: pic("crate-sealed-432x272", [432, 272]), shadow: pic("crate-shadow-432x24", [432, 24]) };
     const count = crate.things.length;
     const subject = !count ? Sg.more.nothing : count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
-    line = { ok: Sg.open, subject, back: Sg.receipt, need: "" };
+    line = { ok: count ? Sg.open : lastWord(Sg, state), subject, back: Sg.receipt, need: "" };
   } else {
     const inside = insideOf({ st, Sg, crate, state, req, regionSpec: spec.regions, pods: model.pods }, pic);
     regions.inside = inside.regions;
     line = { ok: inside.ok, subject: inside.subject, back: Sg.receipt, need: "" };
   }
   const focus = { cur: "crate.next", targets: [{ id: "crate.next", enabled: true }] };
-  return { props: { state: stepOf(state) === "open" ? "sealed" : "inside", regions, focus }, line, requests };
+  return { props: { state: state.opened ? "inside" : "sealed", regions, focus }, line, requests };
 }

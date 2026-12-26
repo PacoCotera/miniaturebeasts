@@ -19,14 +19,18 @@ export function crateOf(play) {
 }
 
 // The empty crate of a trip that carried nothing home (state.mjs emptyTrips), as crateOf gives a crate: nothing in it.
-export const emptyCrateOf = (rec) => ({ num: rec.num, days: rec.days | 0, walked: rec.walked | 0, gained: { energy: 0, data: 0, essence: 0 }, things: [] });
+export const emptyCrateOf = (rec) => ({
+  num: rec.num, days: rec.days | 0, walked: rec.walked | 0, gained: { energy: 0, data: 0, essence: 0 }, things: [],
+});
 
 // The crate screen's state while it shows: { crate, at (the thing lifted now, -1 while none), opened, back (where ← goes: Home again),
 // queue (the crates that open after this one, oldest first) }. A crate is what crateOf gives.
 export const startCrate = (crate, back, queue = []) => ({ crate, at: -1, opened: false, back, queue });
 
 // What ✓ does next: open the crate, lift the next thing, or leave (the last thing is lifted).
+// A crate with nothing in it is not opened: ✓ leaves.
 export function stepOf(state) {
+  if (!state.crate.things.length) return "leave";
   if (!state.opened) return "open";
   return state.at + 1 < state.crate.things.length ? "lift" : "leave";
 }

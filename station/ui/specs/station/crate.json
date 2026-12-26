@@ -219,10 +219,6 @@
    "room": "Back to the room",
    "crate": "To the next crate"
   },
-  "empty": {
-   "title": "An empty crate",
-   "note": "[copy] draft by the builder, the editor has been asked (homecoming-2c): the sheet's words for a crate with nothing in it; the foot says 'Nothing aboard' while sealed, 'The crate is empty' opened"
-  },
   "more": {
    "things": "{count} things to unpack",
    "more": "{count} more to unpack",

@@ -193,7 +193,7 @@ test("need(): the words are frame.json strings.needs; counts spelled out, droppe
   st.waiting = [];
   st.docked = true; st.dock = { docked: true, at: 0 };
   const crates = (n) => { st.bayHeld = Array.from({ length: n }, (_, i) => ({ id: "c" + i, n: i + 1, turn: 1, at: 0, e: 0, d: 0, s: 0, pods: [] })); };
-  for (const [n, want] of [[1, "A crate waits at the dock"], [2, "Two crates wait at the dock"], [3, "Three crates wait at the dock"], [4, "Crates wait at the dock"]]) { crates(n); const r = S.need(st, sv, settings); assert.equal(r.text, want, "crates " + n); assert.equal(r.label, "Open the crates"); }
+  for (const [n, want] of [[1, "A crate waits"], [2, "Two crates wait"], [3, "Three crates wait"], [4, "Crates wait"]]) { crates(n); const r = S.need(st, sv, settings); assert.equal(r.text, want, "crates " + n); assert.equal(r.label, "Open the crates"); }
 });
 test("need(): a ready portrait is counted apart from the walk crates and names her: alone, her line; with walk crates the crates first; away, alone; a ready bud first of the two", () => {
   const st = fresh(); st.firstMibi = false; st.docked = true; st.dock = { docked: true, at: 0 };
@@ -202,7 +202,7 @@ test("need(): a ready portrait is counted apart from the walk crates and names h
   const frame = JSON.parse(readFileSync(path.resolve(here, "../../ui/specs/station/frame.json"), "utf8")), P = frame.strings.needs.portrait;
   crates(0); { const r = S.need(st, sv, settings, {}, "Loika"); assert.equal(r.text, "Loika's portrait has come", "her name, no Bay"); assert.equal(r.text, P.notice.replace("{name}", "Loika"), "the spec's words"); assert.equal(r.act, undefined, "nothing to open"); }
   assert.equal(S.need(st, sv, settings, {}, "").text, "", "none: nothing needs the player"); assert.equal(S.need(st, sv, settings).text, "");
-  for (const [n, want] of [[1, "A crate waits at the dock"], [2, "Two crates wait at the dock"], [4, "Crates wait at the dock"]]) { crates(n); assert.equal(S.need(st, sv, settings, {}, "Loika").text, want, "walk crates and a portrait: the crates first"); }
+  for (const [n, want] of [[1, "A crate waits"], [2, "Two crates wait"], [4, "Crates wait"]]) { crates(n); assert.equal(S.need(st, sv, settings, {}, "Loika").text, want, "walk crates and a portrait: the crates first"); }
   crates(0); st.dock = { docked: false, at: 0 }; assert.equal(S.need(st, sv, settings, {}, "Loika").text, "Loika's portrait has come", "away: her portrait still says so");
   st.dock = { docked: true, at: 0 }; st.bud = { kind: "founder", species: "S01", start: Date.now() - 1e8, minutes: 5 }; assert.equal(S.need(st, sv, settings, {}, "Loika").text, "A mibi is ready to hatch", "a ready bud before a portrait"); st.bud = null;
   const fake = (n) => Array.from({ length: n }, (_, i) => ({ id: "x" + i, idd: 0, read: [], g: "meadow" })); st.tray = fake(2); assert.equal(S.need(st, sv, settings, {}, "Loika").text, "Loika's portrait has come", "a portrait before the pods"); st.tray = [];

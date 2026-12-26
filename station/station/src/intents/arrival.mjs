@@ -10,10 +10,13 @@ import { crateOf, emptyCrateOf, startCrate } from "../crate.mjs";
 import { holdCounters } from "./crate.mjs";
 import { fill } from "../views/words.mjs";
 
-// The screens whose open work the arrival never interrupts (frame.json navigation.dock): Home and Cargo are in `stays` for navigation only.
+// The screens whose open work the arrival never interrupts (frame.json navigation.dock): Home and Cargo are in `stays` for navigation only;
+// her page and the Nursery are the pods screen's own views.
 export function interrupted(h) {
   const ui = h.ui, d = h.specs.frame.navigation.dock;
   if (ui.panel || (d.namerStays && ui.screen === "habitat" && (ui.hab?.namer || ui.hab?.placer || ui.hab?.hatchcard))) return true;
+  // her page and the Nursery: the crate waits until he leaves
+  if (ui.screen === "pods" && (ui.pods.view === "room" || ui.pods.view === "nursery")) return true;
   const open = { sitting: true };
   return d.stays.some((s) => s !== "home" && s !== "cargo" && s === ui.screen && open[s]);
 }
@@ -26,9 +29,13 @@ export function interrupted(h) {
 export function startShow(h, r, over) {
   const a = arrivalOf(h.st, h.sv, r);
   const empties = S.emptyWaiting(h.st);
-  if (!a.crates && !empties.length) { if (!h.sv.expOut) h.say(h.specs.cargo.strings.empty, 2500); habitPlates(h, a); return true; }   // an ended empty trip, or the Probe broke: the Companion's line says it, nothing is shown (no line while the expedition is still out)
+  if (!a.crates && !empties.length) {   // an ended empty trip, or the Probe broke: the Companion's line says it, nothing is shown
+    if (!h.sv.expOut) h.say(h.specs.cargo.strings.empty, 2500);   // (no line while the expedition is still out)
+    habitPlates(h, a); return true;
+  }
   const opened = a.crates ? S.openCrates(h.st, h.sv, h.settings, h.now(), S.bayCrates(h.st)) : { plays: [] }, plays = opened.plays;
-  const crates = [...plays.map(crateOf), ...empties.map((rec) => { rec.shown = true; return emptyCrateOf(rec); })].sort((x, y) => x.num - y.num);   // oldest first
+  const emptied = empties.map((rec) => { rec.shown = true; return emptyCrateOf(rec); });
+  const crates = [...plays.map(crateOf), ...emptied].sort((x, y) => x.num - y.num);   // oldest first
   const pods = plays.flatMap((play) => play.ids).map((id) => S.podById(h.st, id)).filter(Boolean), tally = talliedOf(plays);
   h.save();
   habitPlates(h, a);
