@@ -91,7 +91,8 @@ export const KEEP_WARN = 5;
 export const KEEP_PLATE = 6;
 export const KEEP_BEAT = 7;
 export const KEEP_RESTING = 8;
-// A hold that ended on a tell says whose habit began (the note's msg_b): the habit's row (low five bits), her kind (five bits: there are 20), her id + 1 (0: none).
+// A hold that ended on a tell says whose habit began (the note's msg_b): the habit's row (low five bits), her kind (five bits: there
+// are 20), her id + 1 (0: none).
 // The row field also says what a creature did that is no habit (rows from KEEP_SAY_FIRST): the last of the habit rows is below it.
 export const KEEP_SAY_SHAKE = 24;      // shaking off the rain
 export const KEEP_SAY_FULL = 25;       // has eaten her fill

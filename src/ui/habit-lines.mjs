@@ -27,7 +27,8 @@ export function habit_card(missing, hab) {
   return missing === 0 ? WORD_NAME[hab] + WORD_CARD_KNOWN : WORD_NAME[hab];
 }
 
-// A hold that ended on a tell names whose habit began, or what she did that is no habit (KEEP_SAY_*): "Kept still · Stump · curling up to sleep", or "· a wild Loika · ..." with no name
+// A hold that ended on a tell names whose habit began, or what she did that is no habit (KEEP_SAY_):
+// "Kept still · Stump · curling up to sleep", or "· a wild Loika · ..." with no name
 // (msg_b: the habit's row, her kind and her id + 1, data/ease.mjs KEEP_TELL_*).
 export function keep_tell_line(st) {
   const who = (st.msg_b >> KEEP_TELL_WHO_SHIFT) - 1;

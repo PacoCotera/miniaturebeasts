@@ -163,11 +163,17 @@ function tell_who(game) {
     if (at < 0 && place.cr_hab[i] !== HAB_NONE) at = i;
   }
   if (at >= 0) return tell_pack(place, at, tell_row(place, at));
+  const ended = tell_ended(game, place);
+  return ended >= 0 ? tell_pack(place, ended, KEEP_SAY_ENDED) : 0;
+}
+
+// The slot of a creature that was in a tell before the wait (not a kind's own habit) and is in none now, or -1.
+function tell_ended(game, place) {
   for (let k = 0; k < tell_count; k++) {
-    const gone = slot_of(place, tell_ids[k]);
-    if (((before.own >> k) & 1) === 0 && gone >= 0 && tell_now(game, place, tell_ids[k]) === 0) return tell_pack(place, gone, KEEP_SAY_ENDED);
+    const at = slot_of(place, tell_ids[k]);
+    if (((before.own >> k) & 1) === 0 && at >= 0 && tell_now(game, place, tell_ids[k]) === 0) return at;
   }
-  return 0;
+  return -1;
 }
 
 // The stop after a wait, in the reference's order, or -1 to go on. Her ease is looked at only when the hold is on one.
