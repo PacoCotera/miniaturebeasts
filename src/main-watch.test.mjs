@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { watch_or_press, watch_press } from './main-watch.mjs';
 import { moves_dim, watch_open, watch_close, watch_is_open, watch_face, watch_card_close, watch_build, watch_show } from './ui/watch.mjs';
-import { COL_MIST, COL_STONE } from './ui/parts.mjs';
+import { COL_BONE, COL_STONE } from './ui/parts.mjs';
 import { screens_fixture, hud_pieces } from './ui/screens-fixture.mjs';
 import { WATCH_PIC, NOTE_RULE_Y, NOTE_CHIP_Y, NOTE_CHIP_H } from './data/watch.mjs';
 import { VIEW_W, VIEW_H, BAR_H } from './data/walk.mjs';
@@ -193,7 +193,7 @@ test('the read records the leap each way, and a half whose way is blocked is dim
   lv.line[5 * lv.grid.width + 6] = 1;   // the tile nearer does not take him
   const shut = watch_read(s.g, lv, s.i);
   assert.deepEqual([shut.near, shut.far > 0], [0, true]);
-  assert.deepEqual(moves_dim(shut), { head: '▲▼ nearer · ', cols: [COL_STONE, COL_MIST] });
+  assert.deepEqual(moves_dim(shut), { head: '▲▼ nearer · ', cols: [COL_STONE, COL_BONE] });
   watch_close();
 });
 
@@ -239,15 +239,15 @@ test('the note card shows her picture of the beat she was noted on, above the ru
   assert.ok(word && word.args[0] > plate.args[0], 'the range chip word is made after its plate');
   const at = log.findLast((c) => c.name === 'obj_set_pos' && c.args[0] === plate.args[0]);
   assert.equal(at.args[2], NOTE_CHIP_Y, 'the plate stands at the chip row');
-  const edge = (NOTE_RULE_Y - 328 + 84 - BAR_H) * VIEW_W;   // the old slot's top edge: 84 under the card's top
+  const edge = (NOTE_RULE_Y - 364 + 84 - BAR_H) * VIEW_W;   // the old slot's top edge: 84 under the card's top
   const top = view.slice(edge + 111, edge + 339);
   assert.equal(top.includes(11), false, 'no dashed clay slot where the box was');
   watch_card_close();
 });
 
 test('the half of "nearer · farther" with nothing left is dim: farther at far, nearer at near, once the range is noted', () => {
-  assert.deepEqual(moves_dim({ noted: 1, near: 2, far: 0 }), { head: '▲▼ nearer', cols: [COL_MIST, COL_STONE] });
-  assert.deepEqual(moves_dim({ noted: 1, near: 0, far: 2 }), { head: '▲▼ nearer · ', cols: [COL_STONE, COL_MIST] });
+  assert.deepEqual(moves_dim({ noted: 1, near: 2, far: 0 }), { head: '▲▼ nearer', cols: [COL_BONE, COL_STONE] });
+  assert.deepEqual(moves_dim({ noted: 1, near: 0, far: 2 }), { head: '▲▼ nearer · ', cols: [COL_STONE, COL_BONE] });
   assert.deepEqual(moves_dim({ noted: 1, near: 0, far: 0 }), { head: '▲▼ nearer · ', cols: [COL_STONE, COL_STONE] }, 'both can be');
   assert.deepEqual(moves_dim({ noted: 1, near: 1, far: 3 }), {});
   assert.deepEqual(moves_dim({ noted: 0, near: 0, far: 0 }), {}, 'not noted: a press still steps one tile');
