@@ -162,6 +162,42 @@ function pebble_or_pad(D, x, y) {
   return t === TERR.WATER ? pad_kind(D, x, y) : -1;
 }
 
+// A turf tile no prop holds and no cliff's lip, face rows or flank covers: where the biome's heather may stand (never a path, rock or water).
+function heather_ground(D, x, y) {
+  return D.L.g(D.L.rec, x, y) === TERR.TURF && !occ_has(D.sc.occ, x, y) && !lip_of(D, x, y) && !is_foot(D, x, y) && !is_flank(D, x, y);
+}
+
+// Is the tile's heather drawn (decor-k.mjs HEATHER_ODDS: open turf of the biomes that name it)?
+function heather_here(D, x, y) {
+  const odds = D.R.heather[biome_row(D, x, y)];
+  return odds > 0 && U(D.seed, TAG.HEATH, x, y, 0) < odds && heather_ground(D, x, y);
+}
+
+// The kind of the tile's heather (the decal or its mirror), or -1.
+function heather_kind(D, x, y) {
+  const kind = D.R.heatherBase + (H(D.seed, TAG.HEATH_KIND, x, y, 0) & 1);
+  return heather_here(D, x, y) && D.R.decals.has[kind] ? kind : -1;
+}
+
+// A heather piece inside its tile (a pixel's margin), unless it would meet a prop's picture.
+function heather_put(D, kind, x, y, out) {
+  const R = D.R, w = R.decals.w[kind], h = R.decals.h[kind], ax = R.decals.ax[kind], ay = R.decals.ay[kind];
+  const mx = ax + 1 + (H(D.seed, TAG.HEATH_X, x, y, 0) % Math.max(1, 46 - w + 1));
+  const my = ay + 1 + (H(D.seed, TAG.HEATH_Y, x, y, 0) % Math.max(1, 46 - h + 1));
+  if (R.md.noOverlap && walls_hit(D.sc.walls, x * 48 + mx - ax, y * 48 + my - ay, w, h)) return;
+  decal_push(out, kind, x, y, mx, my, 1);
+}
+
+// Heather on the open turf of the rectangle, a flat piece a tile.
+export function heather_decals(D, x0, y0, x1, y1, out) {
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const kind = in_map(D.L, x, y) ? heather_kind(D, x, y) : -1;
+      if (kind >= 0) heather_put(D, kind, x, y, out);
+    }
+  }
+}
+
 // Pebbles on sand and scree, lily pads on open water: a decal with no foot pixel of its own (the pixel is the tile's own).
 export function pebbles_pads(D, x0, y0, x1, y1, out) {
   const R = D.R;

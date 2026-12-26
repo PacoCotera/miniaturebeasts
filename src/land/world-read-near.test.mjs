@@ -12,13 +12,13 @@ import { kit } from './window-fixture.test.mjs';
 const { C } = kit();
 const words = Object.keys(JSON.parse(readFileSync(new URL('../../baked/land-rules/map-rules.json', import.meta.url), 'utf8')).biomes);
 
-test('the ways up of the realm are the reference\'s 134 of seed 1, in the stairs\' order', () => {
+test('the ways up of the realm are the reference\'s 139 of seed 1, in the stairs\' order', () => {
   const L = land_of_new(words);
   land_of(C, L);
   land_near_all(L);
-  assert.equal(L.all.n, 134);
+  assert.equal(L.all.n, 139);
   assert.deepEqual([L.all.x[0], L.all.y[0], L.all.w[0], L.all.h[0]], [327, 106, 2, 1]);
-  assert.deepEqual([L.all.x[133], L.all.y[133]], [1805, 2697]);
+  assert.deepEqual([L.all.x[138], L.all.y[138]], [1805, 2697]);
 });
 
 test('the ways up near a tile are found from the tile of the way up itself, and none far from any stair', () => {

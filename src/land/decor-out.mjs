@@ -11,7 +11,7 @@ import { shrub_at } from './decor-shrubs.mjs';
 import { ground_at, ENTRY_KINDS } from './decor-ground.mjs';
 import { hollow_sites_in } from './decor-hollow.mjs';
 import { scatter_in } from './decor-scatter.mjs';
-import { ground_decals, pebbles_pads, biome_row } from './decor-decals.mjs';
+import { ground_decals, heather_decals, pebbles_pads, biome_row } from './decor-decals.mjs';
 import { reed_clumps } from './reeds.mjs';
 
 const REACH = 9;   // tiles beyond the rectangle a cluster's seed may stand and still reach into it
@@ -196,6 +196,7 @@ export function decals_in(D, x0, y0, x1, y1, out) {
   if (!occupy(D, x0, y0, x1, y1)) return;
   scatter_in(D, x0, y0, x1, y1, out);
   ground_decals(D, x0, y0, x1, y1, out);
+  heather_decals(D, x0, y0, x1, y1, out);
   pebbles_pads(D, x0, y0, x1, y1, out);
 }
 

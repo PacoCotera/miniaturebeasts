@@ -6,7 +6,7 @@
 // A kind is a code; R.words holds its word (written only by the baker), R.rank the place of its word in the alphabet (the reference
 // sorts a list by the word).
 import { num_sort } from './num.mjs';
-import { FAM_N, FAM_WORDS, K_FIXED, SC_KINDS, SC_SLOTS, SC_STEPS, REGROW_DENSE } from './decor-k.mjs';
+import { FAM_N, FAM_WORDS, K_FIXED, SC_KINDS, SC_SLOTS, SC_STEPS, REGROW_DENSE, HEATHER_ODDS, HEATHER_WORDS } from './decor-k.mjs';
 
 const GROUND_WORDS = ['litter', 'drygrass', 'turf', 'scree'];
 const ENTRY_KINDS = 8;   // most kinds an entry of the ground table lists
@@ -177,6 +177,13 @@ function rules_reeds(R, mr, words) {
   R.waterSprite = sh.looks.length;
 }
 
+// The heather of a biome's open turf: the odds a tile by biome, and the codes of the decal and its mirror.
+function rules_heather(R, words) {
+  R.heather = Float64Array.from(R.biomeWords, (w) => HEATHER_ODDS[w] || 0);
+  R.heatherBase = code_of(words, HEATHER_WORDS[0]);
+  code_of(words, HEATHER_WORDS[1]);
+}
+
 function sprites_of(table, words) {
   const n = words.length, S = { has: new Uint8Array(n), w: new Int32Array(n), h: new Int32Array(n), ax: new Int32Array(n),
       ay: new Int32Array(n) };
@@ -219,6 +226,7 @@ export function decor_rules(mr, set, pj) {
   rules_ground(R, mr, R.words);
   rules_scatter(R, mr, R.words);
   rules_reeds(R, mr, R.words);
+  rules_heather(R, R.words);
   R.smallPatchMax = mr.shrubs.smallPatchMax;
   R.padClear = mr.water.padClear;
   R.props = sprites_of(set.props, R.words);
