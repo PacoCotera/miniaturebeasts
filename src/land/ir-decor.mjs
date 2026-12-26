@@ -154,7 +154,6 @@ function clumps_place(lists, x0, y0) {
 
 const PROP_KEYS = ['kind', 'x', 'y', 'fam', 'cluster'];
 const DECAL_KEYS = ['kind', 'x', 'y', 'mx', 'my', 'px'];
-const PRE_DECAL_KEYS = ['kind', 'x', 'y', 'tx', 'ty'];
 const CLUMP_KEYS = ['kind', 'tx', 'ty', 'px', 'py', 'water'];
 
 // 1 when the world tile (x, y) is a tile of the rectangle a trail was run on to.
@@ -197,27 +196,6 @@ function laid_drop(decor, rect, list, kind) {
         : laid_at(rect, list.tx[i], list.ty[i]);
     if (gone) continue;
     if (kept !== i) list_move(list, keys, i, kept);
-    kept++;
-  }
-  list.n = kept;
-}
-
-// True when the tile (tx, ty) holds a find (a pod, fruit, stone, ...) or the landmark of the record's hold (its tiles are the record's own).
-function hold_has(record, tx, ty) {
-  const hold = record.S.F;
-  for (let find = 0; find < hold.nfind; find++) {
-    if (record.x0 + hold.find_x[find] === tx && record.y0 + hold.find_y[find] === ty) return true;
-  }
-  return hold.nlm === 1 && record.x0 + hold.lm_x === tx && record.y0 + hold.lm_y === ty;
-}
-
-// Drops the heather on the tile of a find or the landmark: he must still see what lies on the ground.
-export function heather_clear(decor, record) {
-  const list = record.L.dpre, kinds = decor.R.heatherKinds;
-  let kept = 0;
-  for (let decal = 0; decal < list.n; decal++) {
-    if (kinds.includes(list.kind[decal]) && hold_has(record, list.tx[decal], list.ty[decal])) continue;
-    if (kept !== decal) list_move(list, PRE_DECAL_KEYS, decal, kept);
     kept++;
   }
   list.n = kept;

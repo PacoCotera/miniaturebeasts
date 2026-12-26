@@ -197,7 +197,7 @@ function node_in_drift(dc, col, row, px, py) {
 }
 
 // Is the whole picture of a clump with its foot at (px, py) on open heather turf, and clear of a prop's picture?
-function heather_clear_at(dc, kind, px, py) {
+function heather_fits(dc, kind, px, py) {
   const rs = dc.R, left = px - rs.decals.ax[kind], top = py - rs.decals.ay[kind];
   const right = left + rs.decals.w[kind] - 1, bottom = top + rs.decals.h[kind] - 1;
   for (let ty = Math.floor(top / 48); ty <= Math.floor(bottom / 48); ty++) {
@@ -232,7 +232,7 @@ function heather_tile(dc, tx, ty, out) {
       const py = row * HEATHER_ROW_PX + 4 + (H(seed, TAG.HEATH_Y, col, row, 0) % 5) - 2;
       if (Math.floor(px / 48) !== tx || Math.floor(py / 48) !== ty || !node_in_drift(dc, col, row, px, py)) continue;
       const kind = kinds[H(seed, TAG.HEATH_KIND, col, row, 0) % kinds.length];
-      if (heather_clear_at(dc, kind, px, py)) decal_push(out, kind, tx, ty, px - tx * 48, py - ty * 48, 1);
+      if (heather_fits(dc, kind, px, py)) decal_push(out, kind, tx, ty, px - tx * 48, py - ty * 48, 1);
     }
   }
 }
