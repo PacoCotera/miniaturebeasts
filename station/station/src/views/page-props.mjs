@@ -426,7 +426,9 @@ function markSpots(sid, chs, ch, mibi, body) {
 // the face places the words by the same rule). Still to see: "to see" (a look costs nothing); seen: what was found, cut to the room, or "seen".
 function railCells(model, mibi, chs, Sg, Wd) {
   const Rw = Wd.rows, top = Math.min(Rw.top, Wd.rect[3] - 11 - (chs.length * (Rw.h + Rw.gap) - Rw.gap) - (Wd.buttons.gap + Wd.buttons.h)), fr = frameOf(S.speciesOf(mibi));
-  const asleep = model.time != null && !!model.restRules && restingNow(model.st, model.sv, model.settings, model.time, model.restRules, mibi);   // asleep: "watch her" says to come by day
+  // asleep: "watch her" says to come by day
+  const asleep = model.time != null && !!model.restRules
+    && restingNow(model.st, model.sv, model.settings, model.time, model.restRules, mibi);
   const care = C.pageSample(mibi);   // a care sample beside the look it showed (care.json): "· a tuft" on that row
   const nameOf = measureRole(model.metrics, model.frameSpec, Rw.nameRole), subOf = measureRole(model.metrics, model.frameSpec, Rw.subRole);
   return chs.map((c, i) => {
