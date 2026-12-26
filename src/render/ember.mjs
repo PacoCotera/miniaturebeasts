@@ -5,6 +5,7 @@
 // By day nothing is drawn here (her bulb is its day colour already: the glint over her stays). Idle and curled frames only.
 import { WILD_EMBER_MS } from '../data/effects.mjs';
 import { LEVEL_DUSK, LEVEL_NIGHT } from '../data/day.mjs';
+import { is_added } from '../data/light-steps.mjs';
 import { SP_TUIKIS, SP_RUPAR, SP_AZKON, SP_TULIKO } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { pic_of, port_blit } from './blit.mjs';
@@ -74,6 +75,7 @@ export function ember_half_table(palette, graded) {
     const mid = [0, 1, 2].map((channel) => Math.round((palette[k * 3 + channel] + palette[graded[k] * 3 + channel]) / 2));
     let best = 1, nearest = Infinity;
     for (let other = 1; other < 256; other++) {
+      if (is_added(other) === 1) continue;
       const red = palette[other * 3] - mid[0], green = palette[other * 3 + 1] - mid[1], blue = palette[other * 3 + 2] - mid[2];
       if (red * red + green * green + blue * blue < nearest) { best = other; nearest = red * red + green * green + blue * blue; }
     }
