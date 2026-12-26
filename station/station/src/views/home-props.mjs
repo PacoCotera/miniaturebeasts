@@ -4,7 +4,7 @@
 import * as S from "../state.mjs";
 import { frameOf, genomeDigest, restLowOf } from "../genome.mjs";
 import { movingIds, playable, movingFigure } from "../moving.mjs";
-import { standLook, placedAt, coatOf, coatMaster, COAT_TRAITS } from "../stands.mjs";
+import { standLook, placedAt, coatOf, coatMaster, COAT_TRAITS, coatFacesLeft } from "../stands.mjs";
 import { asset as assetOf } from "../../../ui/assets.mjs";
 import { ownLooks } from "../looks.mjs";
 import { layeredStand, standPictureId, standFigure, standVariant, curlPicture, curlOfStand, viewFigureHeight, viewFactor, factorPlace, factorPicture } from "../layered-stand.mjs";
@@ -206,6 +206,7 @@ export function livingOf(m, R, req, ph, L) {
   const resters = rules && m.time != null ? restersOf(rec, ui, rules, max) : [], rested = new Set(resters);
   const arrived = new Set((m.arrived ?? []).map(String));
   const residents = here.map((mb) => { const p = person(mb, { seed: hash(mb.id) }), mv = standOf(mb) || !atlasOK ? "" : movingProp(mb, stageOf(mb), req, m); if (mv) { p.moving = mv; const mf = movingFigure(mv.walk); if (mf) p.figure = mf; else delete p.figure; } /* a moving resident's figure is its atlas's (measured once), not its stand's */ if (rest) p.rest = rest[String(mb.id)];
+    if (!mv) { p.pictureM = mibiVariantReq(req, mibiRequest(st, mb, sizeOf(mb), settings, m.light, m.view ?? "home"), "mirror"); if (coatFacesLeft(S.speciesOf(mb), coatFor(S.speciesOf(mb), mb))) p.facesLeft = true; }   // a still goes the way she faces: her picture turned over for the other way (home.c); facesLeft: her coat's picture is painted facing left
     if (p.rest === "asleep" && !mv) { const c = curlOfMibi(st, mb, R.bed.sleepers.ink.max, sizeOf(mb), settings, m.light ?? "day", m.view ?? "home"); if (c) { p.curl = req(c.request); p.curlFigure = c.figure; } }   // a sleeping resident with a curl draws it in place, its foot on its feet line; on waking it cuts back to its stand
     // a mibi with behaviours at the done features of this room may go and do them (the face's walk; features.json)
     if (m.care && m.care.id === p.id && C.hasCare(mb)) p.care = careProp(m, mb, sizeOf(mb), pic);   // the care moment: her kind's pose
