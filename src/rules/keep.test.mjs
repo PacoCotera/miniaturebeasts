@@ -155,6 +155,16 @@ test('a full list of quiet notes gives way to a louder note, and not to an equal
   assert.equal(g.note_a[0], 1, 'the oldest quiet one went');
 });
 
+test('a tell started out of his sight (night, ten tiles at most) still says whose it was: no "something is starting"', () => {
+  const s = scene(8, 1655, RT_DUSK);   // night: he sees 3.5 tiles; she goes to her haunt at (1, 1), seven tiles off, and lies down there
+  keep_still(s.game, s.lv, null, s.i);
+  assert.equal(why_of(s.game), KEEP_TELL);
+  assert.ok(kinds(s.game).includes(MSG_HAB_TELL));
+  const at = kinds(s.game).indexOf(MSG_KEPT);
+  assert.notEqual(s.game.note_b[at], 0);
+  assert.equal((s.game.note_b[at] >> KEEP_TELL_WHO_SHIFT) - 1, ID);
+});
+
 test('the kept-still line names her kind whole (a Wickle, a Tuliko: twenty kinds) and what she did when no habit plays', () => {
   const names = new Uint8Array(40);
   const pack = (row, sp, id) => row | (sp << KEEP_TELL_KIND_SHIFT) | ((id + 1) << KEEP_TELL_WHO_SHIFT);
