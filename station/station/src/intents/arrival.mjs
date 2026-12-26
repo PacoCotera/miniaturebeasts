@@ -10,13 +10,14 @@ import { crateOf, emptyCrateOf, startCrate } from "../crate.mjs";
 import { holdCounters } from "./crate.mjs";
 import { fill } from "../views/words.mjs";
 
-// The screens whose open work the arrival never interrupts (frame.json navigation.dock): Home and Cargo are in `stays` for navigation only;
-// her page and the Nursery are the pods screen's own views.
+// Her page and the Nursery: the crate waits until he leaves them.
+const onPodsViews = (ui) => ui.screen === "pods" && (ui.pods.view === "room" || ui.pods.view === "nursery");
+
+// The screens whose open work the arrival never interrupts (frame.json navigation.dock): Home and Cargo are in `stays` for navigation only.
 export function interrupted(h) {
   const ui = h.ui, d = h.specs.frame.navigation.dock;
   if (ui.panel || (d.namerStays && ui.screen === "habitat" && (ui.hab?.namer || ui.hab?.placer || ui.hab?.hatchcard))) return true;
-  // her page and the Nursery: the crate waits until he leaves
-  if (ui.screen === "pods" && (ui.pods.view === "room" || ui.pods.view === "nursery")) return true;
+  if (onPodsViews(ui)) return true;
   const open = { sitting: true };
   return d.stays.some((s) => s !== "home" && s !== "cargo" && s === ui.screen && open[s]);
 }
