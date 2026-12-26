@@ -176,7 +176,7 @@
    "x": 536, "w": 456,
    "head": { "y": 62, "role": "heading" },
    "sub": { "y": 100, "role": "quiet" },
-   "rows": { "y": 134, "pad": 10, "gap": 2, "rule": "hairline", "label": "body", "line": "quiet", "figure": "figure", "icon": 16, "figureAt": 136, "figureGap": 28, "iconGap": 4, "wrap": 3 },
+   "rows": { "y": 134, "pad": 10, "gap": 2, "rule": "hairline", "label": "body", "line": "quiet", "figure": "figure", "icon": 16, "figureAt": 136, "figureGap": 28, "iconGap": 4, "wrap": 3, "foot": 544 },
    "note": "the receipt (sheet step 6): the open crate and the pods on the table at the left, the Home again page at the right: a head, the trip line and one row for each thing that has something (the pods, the supplies, each find, the kinds met), each under a hairline"
   }
  },
@@ -242,6 +242,10 @@
    "met": "You met",
    "toNursery": "To the Nursery",
    "toRoom": "Back to the room",
+   "manyFrom": 3,
+   "titleLines": 2,
+   "andMore": "and {count} more",
+   "library": "In the Library",
    "capsuleFree": "A capsule is free",
    "capsuleBusy": "Every capsule is busy",
    "note": "[copy] sheet 248 step 6 words, drafts: the editor was asked by bus (homecoming-3b-receipt); the pod line reads the pod's ground (S.PLACE_WORD)"

@@ -189,6 +189,16 @@ static int receipt_lines(int i, int x, int w, int ty, const char *line) {
   }
   return ty;
 }
+/* the height a row takes: its label, then its wrapped lines (a figures row is the label's line only) */
+static int receipt_height(int i, int w, const char *label, const char *line) {
+  int pad = v_si(C, R ".rows.pad", 10), gap = v_si(C, R ".rows.gap", 2), h = pad + v_role_pitch(label) + pad + gap;
+  if (v_plen(v_fmt(R ".rows.%d.figures", i)) > 0) return h;
+  for (int k = 0, m = v_plen(v_fmt(R ".rows.%d.lines", i)); k < m; k++) {
+    char buf[V_STR * 3];
+    h += v_role_wrap(v_pstr(v_fmt(R ".rows.%d.lines.%d", i, k)), w, line, buf, sizeof buf, v_si(C, R ".rows.wrap", 3)) * v_role_pitch(line);
+  }
+  return h;
+}
 static void receipt(void) {
   int r[4]; v_srect(C, R ".panel.rect", r); v_region("rpanel", LAYER_CHROME);
   kit_panel("rpanel", r[0], r[1], r[2], r[3], v_scol(C, R ".panel.fill"), NULL, NULL, 0);
@@ -201,7 +211,13 @@ static void receipt(void) {
   if (*sub) v_say("rhead.sub", sub, x, v_si(C, R ".sub.y", 100), V_ANCHOR_LINE, v_sstr(C, R ".sub.role"), "pane", V_ALIGN_LEFT);
   const char *label = v_sstr(C, R ".rows.label"), *line = v_sstr(C, R ".rows.line"), *fig = v_sstr(C, R ".rows.figure");
   v_region("rrows", LAYER_TYPE);
-  for (int i = 0, n = v_plen(R ".rows"); i < n && i < 8; i++) {
+  int foot = v_si(C, R ".rows.foot", 544), n = v_plen(R ".rows"), last = n - 1;
+  int lastH = n > 0 ? receipt_height(last, w, label, line) : 0;
+  for (int i = 0; i < n && i < 8; i++) {
+    /* a row that would run under the foot is left out; the last row (You met) keeps its place, so the rows before it give way */
+    int h = receipt_height(i, w, label, line);
+    if (i < last && y + h + lastH > foot) continue;
+    if (i == last && y + h > foot) continue;
     kit_panel(v_fmt("row.%d.rule", i), x, y, w, 1, v_scol(C, R ".rows.rule"), NULL, NULL, 0);
     int ty = y + pad, nf = v_plen(v_fmt(R ".rows.%d.figures", i));
     v_say(v_fmt("row.%d.l", i), v_pstr(v_fmt(R ".rows.%d.label", i)), x, ty, V_ANCHOR_LINE, label, "pane", V_ALIGN_LEFT);
