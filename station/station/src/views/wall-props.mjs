@@ -32,7 +32,7 @@ export function markOf(st, sv, m, settings, asleep = false) {
   const w = whereOf(st, sv, m);
   if (w === "store") return "tucked";
   if (w === "carried") return S.docked(st) ? "companionDocked" : "companionAway";
-  if (S.restMinutesLeft(st, m) > 0) return "breather";
+  if (S.rests(m)) return "breather";
   if (asleep) return "resting";
   if (m.bonded) return "bonded";
   if (S.mibiStage(st, m, settings) === "elder") return "elder";
@@ -53,10 +53,10 @@ export function pairOrder(st, sv, a, settings, Sg) {
   const by = (x, y) => k.get(x.id) - k.get(y.id) || (x.born | 0) - (y.born | 0) || x.id - y.id, why = (x) => pairWhy(st, sv, x, settings, Sg, a), can = (x) => !why(x), fam = (x) => why(x)?.key === "family", old = (x, y) => (x.born | 0) - (y.born | 0) || x.id - y.id;
   return [...kin.filter(can).sort(by), ...kin.filter((x) => !can(x) && !fam(x)).sort(by), ...kin.filter(fam).sort(old)];
 }
-// The state of a mibi as the card's lines (spec §5): each part its own line, the mark leading the first; a rest is one line ("resting · n min")
+// The state of a mibi as the card's lines (spec §5): each part its own line, the mark leading the first; a rest is two lines ("rests" / "n expeditions": one line is too long for the card)
 export function stateLinesOf(st, sv, m, settings, Sg) {
   const S2 = Sg.state;
-  if (!S.inStore(m) && !S.isCarried(st, sv, m)) { const rest = restWords(st, Sg.why, m); if (rest) return [rest]; }
+  if (!S.inStore(m) && !S.isCarried(st, sv, m)) { const rest = restWords(st, Sg.why, m); if (rest) return rest.split(" · "); }
   const one = stateWords(st, sv, m, settings, Sg);
   if (one && one === S2.away && S2.awayLines) return S2.awayLines.slice();   // "away with the Companion" is wider than the card's 108 px line: its own two-line form, never clipped
   return one ? one.split("\n") : [];   // an elder's two lines
@@ -197,10 +197,10 @@ export function wallBuild(m, spec, frame, home, pods) {
     card = { state: "picks", name: out ? fill(Sg.card.pickedOut, { n: picked.size, m: out }) : fill(Sg.card.picked, { n: picked.size }), looks: [], faces: mine.slice(0, 4).map((x) => req(mibiRequest(st, x, [36, 37], settings, light, "vivariumFace36"))), more: Math.max(0, mine.length - 4), plates: plates.map((p) => ({ id: p.id, verb: p.verb, price: p.price, held: p.held })), why: "" };
   }
   if (pairing && cmb) {   // the pair card (the partner pick): "Cross {A} with…" and A's face, the ringed partner with its kinship, its state and the rests of both; the plate "See this pair"
-    const P = Sg.pair, Wh = Sg.why, why = pairWhy(st, sv, cmb, settings, Sg, pairA), fam = why?.key === "family", k = S.kinshipOf(st, pairA, cmb), band = kinBand(k), restA = restWords(st, Wh, pairA, cmb), restB = restWords(st, Wh, cmb, pairA);
+    const P = Sg.pair, Wh = Sg.why, why = pairWhy(st, sv, cmb, settings, Sg, pairA), fam = why?.key === "family", k = S.kinshipOf(st, pairA, cmb), band = kinBand(k), restA = restWords(st, Wh, pairA), restB = restWords(st, Wh, cmb);
     const lines = fam ? [fill(P.rel[why.rel.replace(/-(\w)/g, (_, c) => c.toUpperCase())], { name: pairA.name })] : [P.kin[band], ...(S.bredClose(st, cmb) ? [Sg.card.bredClose] : [])], open = !why;
     plates = [{ act: "seePair", verb: Sg.plate.seePair, price: "", held: !open, why: why ? why.text : "", plate: "pairHeld", id: "plate.0" }];
-    card = { state: "pair", id: String(cmb.id), name: cmb.name, head: fill(P.head, { A: pairA.name }), headFace: req(mibiRequest(st, pairA, [36, 37], settings, light, "vivariumFace36")), looks: [], lines, stateLines: why && !fam ? pairStateLines(why, st, cmb, settings, Sg) : restB ? [restB] : [], mark: !why && restB ? markPic("breather") : "", pairLine: fam || !restA ? "" : pairA.name + " " + restA, long: fam ? [] : P.long[band] ?? [],
+    card = { state: "pair", id: String(cmb.id), name: cmb.name, head: fill(P.head, { A: pairA.name }), headFace: req(mibiRequest(st, pairA, [36, 37], settings, light, "vivariumFace36")), looks: [], lines, stateLines: why && !fam ? pairStateLines(why, st, cmb, settings, Sg) : restB ? restB.split(" · ") : [], mark: !why && restB ? markPic("breather") : "", pairLine: fam || !restA ? "" : pairA.name + " " + restA, long: fam ? [] : P.long[band] ?? [],
       picture: req(mibiRequest(st, cmb, CS, settings, light, CV)), figure: figureOf(st, cmb, CS, settings, CV) ?? [0, 0, CS[0], CS[1]], plates: [{ id: "plate.0", verb: Sg.plate.seePair, price: "", held: !open }], why: "" };
   }
   regions.card = card;

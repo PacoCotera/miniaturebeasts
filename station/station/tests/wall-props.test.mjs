@@ -259,8 +259,8 @@ const pairWorld = () => {   // Roots: Fen (A, a child of Oak and Elm), Wren (a c
   fen.parents = [{ id: oak.id, name: "Oak" }, { id: elm.id, name: "Elm" }]; wren.parents = [{ id: oak.id, name: "Oak" }, { id: pip.id, name: "Pip" }]; oak.born = 1; elm.born = 2; moss.born = 3; pip.born = 3; sky.born = 4; bud.born = st.turn; st.turn += 1;
   return { st, ms, fen, wren, oak, elm, moss, pip, bud, sky };
 };
-const rests = (...ms) => { for (const m of ms) m.pairedAt = [Date.now()]; };   // paired just now: the rest in minutes (state.restMinutesLeft)
-test("the partner pick: A's species only with A left out; those who can be paired now first, furthest kin first and the oldest on a tie (a rest in minutes holds nobody), then those who cannot, dimmed; rail and toolbar held; Back is Cancel", () => {
+const rests = (...ms) => { for (const m of ms) m.rests = true; };   // paired: it rests until the next pairing time (state.rests)
+test("the partner pick: A's species only with A left out; those who can be paired now first, furthest kin first and the oldest on a tie (a rest holds nobody), then those who cannot, dimmed; rail and toolbar held; Back is Cancel", () => {
   const { st, fen, wren, oak, elm, moss, pip, bud, sky } = pairWorld();
   const b = build(st, { pair: { a: fen.id }, focus: null }); const W = b.props.regions.wall;
   assert.deepEqual(validate(b.props, schema), []);
@@ -281,9 +281,9 @@ test("the partner pick: A's species only with A left out; those who can be paire
   assert.deepEqual([rel(fen), rel(wren), rel(elm)], [1, 2].map(() => spec.strings.pair.rel.child.replace("{name}", "Oak")).concat(spec.strings.pair.kin.wild), "the co-parent is not family");
   assert.deepEqual(Object.keys(spec.strings.pair.rel), ["parent", "grandparent", "greatGrandparent", "child", "grandchild", "greatGrandchild", "sameParents"]);
   const young = build(st, { pair: { a: fen.id }, focus: "cell." + bud.id }).props.regions.card; assert.equal(young.stateLines[0], "young"); assert.match(young.stateLines[1], /^grows up (in \d+ (turns?|minutes|hours)|in an hour|soon)$/);
-  rests(sky, fen); const rest = build(st, { pair: { a: fen.id }, focus: "cell." + sky.id }), rc = rest.props.regions.card; assert.match(rc.stateLines[0], /^resting · \d+ min$/); assert.equal(rc.stateLines.length, 1); assert.match(rc.mark, /mark-breather-16/, "the rest's mark leads the state");
-  assert.match(rc.pairLine, /^Fen resting · \d+ min$/, "A's rest is the pair line"); assert.equal(rc.why, "", "a rest holds nothing: Pair them says it"); assert.equal(rc.plates[0].held, false, "a rest holds nothing: See this pair stays live");
-  assert.equal(build(st, { pair: { a: fen.id }, focus: "plate.0", last: sky.id }).props.regions.card.why, "", "a resting partner is pickable: its plate has no reason"); sky.pairedAt = fen.pairedAt = [];
+  rests(sky, fen); const rest = build(st, { pair: { a: fen.id }, focus: "cell." + sky.id }), rc = rest.props.regions.card; assert.deepEqual(rc.stateLines, ["rests", "2 expeditions"]); assert.match(rc.mark, /mark-breather-16/, "the rest's mark leads the state");
+  assert.equal(rc.pairLine, "Fen rests · 2 expeditions", "A's rest is the pair line"); assert.equal(rc.why, "", "a rest holds nothing: Pair them says it"); assert.equal(rc.plates[0].held, false, "a rest holds nothing: See this pair stays live");
+  assert.equal(build(st, { pair: { a: fen.id }, focus: "plate.0", last: sky.id }).props.regions.card.why, "", "a resting partner is pickable: its plate has no reason"); sky.pairedAt = fen.rests = false;
   assert.equal(build(st, { pair: { a: fen.id }, focus: "plate.0", last: moss.id }).props.regions.card.why, "", "a pickable one: no reason of its own (pairSoon is gone)");
   assert.equal(build(st, { pair: { a: fen.id }, focus: "cell." + moss.id }).line.ok, "See Fen and Moss", "See {A} and {B} on a pickable partner"); assert.equal(build(st, { pair: { a: fen.id }, focus: "cell." + bud.id }).line.ok, null, "and none on one who cannot be picked");
 });
@@ -291,7 +291,7 @@ test("the partner pick: A's species only with A left out; those who can be paire
 test("Breed on the card: held only for what pairing refuses, never for a rest, a busy capsule or a full Vivarium; ✓ opens the pick and ✓ on a partner opens the pairing screen on the pair", () => {
   const { st, fen, moss, pip, oak, elm, wren, bud, sky } = pairWorld(); const h = hostFor(st), v = hv(h);
   const plates = (x) => build(st, { focus: "cell." + x.id, last: x.id }).props.regions.card.plates; assert.equal(plates(fen)[4].held, false);
-  rests(fen); assert.equal(plates(fen)[4].held, false, "a rest holds nothing"); assert.match(plates(fen)[4].price, /^resting · \d+ min$/, "it is said on the plate"); fen.pairedAt = [];
+  rests(fen); assert.equal(plates(fen)[4].held, false, "a rest holds nothing"); assert.equal(plates(fen)[4].price, "rests · 2 expeditions", "it is said on the plate"); fen.rests = false;
   st.bud = { kind: "founder", species: "S01", start: Date.now(), minutes: 5 }; st.caps.fill(st.bud, 1); assert.equal(plates(fen)[4].held, false, "a busy capsule holds nothing"); st.caps.fill(null); st.bud = null;
   assert.equal(plates(bud)[4].held, true, "a young one is held");
   v.last = fen.id; v.f = "plate.4"; INTENTS.vivarium.intent(h, "plate.4", "confirm");
@@ -305,11 +305,11 @@ test("the crumb: the top bar reads Vivarium | Mibis on the Wall", () => {
   const st = world(1); fillRooms(st, [3]); assert.deepEqual(build(st).top, { readout: { text: "| Mibis", mark: null } });
 });
 
-test("a rest in minutes (spec §3, §5): the disc before asleep, the card's state in the pairing screen's words with the mark, Breed live with the minutes on its plate", () => {
+test("a rest (spec §3, §5): the disc before asleep, the card's state in the pairing screen's words with the mark, Breed live with the expeditions on its plate", () => {
   const { st, fen, sky } = pairWorld(); rests(sky);
   const b = build(st, { focus: "cell." + sky.id, last: sky.id }), cell = b.props.regions.wall.cells.find((c) => c.id === String(sky.id)); assert.match(cell.mark, /mark-breather-16/, "the disc on the wall portrait");
-  assert.match(b.props.regions.card.stateLines[0], /^resting · \d+ min$/); assert.equal(b.props.regions.card.stateLines.length, 1); assert.match(b.props.regions.card.mark, /mark-breather-16/);
-  const plate = b.props.regions.card.plates[4]; assert.equal(plate.held, false, "Breed is live"); assert.match(plate.price, /^resting · \d+ min$/, "the minutes ride on the plate");
+  assert.deepEqual(b.props.regions.card.stateLines, ["rests", "2 expeditions"]); assert.match(b.props.regions.card.mark, /mark-breather-16/);
+  const plate = b.props.regions.card.plates[4]; assert.equal(plate.held, false, "Breed is live"); assert.equal(plate.price, "rests · 2 expeditions", "the expeditions ride on the plate");
   assert.equal(S.mibiStage(st, sky, settings) === "juvenile" ? "x" : markOf(st, sv0(), sky, settings, true), "breather", "before asleep");
   sky.bonded = true; assert.equal(markOf(st, sv0(), sky, settings, false), "breather", "and before the heart");
   void fen;
@@ -317,7 +317,7 @@ test("a rest in minutes (spec §3, §5): the disc before asleep, the card's stat
 test("the partner's state on the pair card: each part between · its own line, no line ends in a hanging word; the rest leads with its mark", () => {
   const { st, fen, bud, sky } = pairWorld();
   const lines = (x) => build(st, { pair: { a: fen.id }, focus: "cell." + x.id }).props.regions.card.stateLines;
-  rests(sky); assert.equal(lines(sky).length, 1); assert.match(lines(sky)[0], /^resting · \d+ min$/); assert.equal(lines(bud)[0], "young"); assert.match(lines(bud)[1], /^grows up (in \d+ (turns?|minutes|hours)|in an hour|soon)$/);
+  rests(sky); assert.deepEqual(lines(sky), ["rests", "2 expeditions"]); assert.equal(lines(bud)[0], "young"); assert.match(lines(bud)[1], /^grows up (in \d+ (turns?|minutes|hours)|in an hour|soon)$/);
   for (const l of [...lines(sky), ...lines(bud)]) assert.ok(!/(·|\bcan|\bin)$/.test(l), l);
   const away = pairWorld(); away.moss.tucked = { turn: away.st.turn, seq: 1, from: 1 }; assert.deepEqual(build(away.st, { pair: { a: away.fen.id }, focus: "cell." + away.moss.id }).props.regions.card.stateLines, ["She is on your land"]);
 });

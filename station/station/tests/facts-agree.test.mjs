@@ -58,7 +58,7 @@ test("10: a look from your own pairs' pods wears the green rim, under the shelf 
   assert.equal(stripRim({ green: true }), "green"); assert.equal(stripRim({ green: false }), "seen");
   const groups = stripGroups([{ word: "a", green: false }, { word: "b", green: true }, { word: "c", green: true }], 3);
   assert.deepEqual(groups.map((g) => [g.green, g.items.map((s) => s.word)]), [[true, ["b", "c"]], [false, ["a"]]], "green first, the wild ones after");
-  const st = household(), a = named(st, "Tita"), b = named(st, "Kenya"); a.pairedAt = []; b.pairedAt = []; const made = S.pairPod(st, {}, a, b, settings, 2_000_000, () => 0.5); assert.ok(made.ok, made.msg);
+  const st = household(), a = named(st, "Tita"), b = named(st, "Kenya"); a.rests = false; b.rests = false; const made = S.pairPod(st, {}, a, b, settings, 2_000_000, () => 0.5); assert.ok(made.ok, made.msg);
   const board = boardOf(st, "S01"), kind = (ui) => speciesBuild({ st, sv: {}, settings, ui: { species: "S01", state: "board", open: null, cur: null, l2: {}, ...ui }, metrics }, library, frameSpec, pods);
   const greens = board.strip.filter((s) => s.green);
   assert.ok(greens.length, "the pair's pod brings a look new to you");
@@ -106,7 +106,7 @@ test("21: the Library's own Tint page gives every mibi of yours a face, spread b
 });
 
 test("22: a shelf row names one new look: a set's look before a scale's end, and the count of the others after it", () => {
-  const st = household(), tita = named(st, "Tita"), kenya = named(st, "Kenya"); tita.pairedAt = []; kenya.pairedAt = [];
+  const st = household(), tita = named(st, "Tita"), kenya = named(st, "Kenya"); tita.rests = false; kenya.rests = false;
   assert.ok(S.pairPod(st, {}, tita, kenya, settings, 2_000_000, () => 0.5).ok);
   const row = N.shelfRows(st).find((one) => one.kind === "pair"), kinds = row.news.map((look) => look.kind);
   assert.deepEqual(kinds, [...kinds].sort((first, second) => (second === "set") - (first === "set")), "every set look comes before every scale end");

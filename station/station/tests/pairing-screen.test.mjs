@@ -91,18 +91,22 @@ test("item 6: a refused Pair them reads on the screen's line, with no plate and 
 
 test("item 4 (ui-pair-rest-1): a resting pair says so in the foot's middle, not on the picture; the copies plate stays two lines", () => {
   const { st, a, ps } = world(31), ui = { view: "pair", pair: { aId: a.id, bId: ps[0] } }, Z = pods.regions.page.pair, b = S.mibiById(st, ps[0]);
-  a.pairedAt = [5_000_000 - 60_000];
+  a.rests = true;
   const v = podsBuild(model(st, ui), pods), req = v.requests.find((r) => r.kind === "pairing"), t = v.page.scale.texts;
-  assert.ok(!t.some((x) => /resting · \d+ min/i.test(x.text)), "no rest text on the page picture");
-  const left = Math.max(S.restMinutesLeft(st, a, b, 5_000_000), S.restMinutesLeft(st, b, a, 5_000_000));
-  assert.match(v.line.subject, /^resting · \d+ min$/i, "the foot's middle says it: " + v.line.subject); assert.equal(v.line.subject.toLowerCase(), "resting · " + left + " min", "the longer of the two rests");
+  assert.ok(!t.some((x) => /rests until/i.test(x.text)), "no rest text on the page picture");
+  assert.equal(v.line.subject, a.name + " rests until the next pairing time", "the foot's middle says it");
+  const kin = Z.kinLine, last = t.filter((row) => row.x === kin.x && row.base > kin.baseline - 2 * kin.pitch).map((row) => row.text).join(" ");
+  assert.equal(last, "The next pairing time is 2 expeditions away. An expedition counts when you walk 3 places or more.", "right column, wrapped");
+  assert.ok(!t.some((x) => /^After this, both rest/.test(x.text)), "the line before pairing is not said while they rest");
+  a.rests = false; const before = podsBuild(model(st, ui), pods).page.scale.texts.map((row) => row.text);
+  assert.ok(before.includes("After this, both rest until the next pairing time."), "before they pair");
   const head = t.find((x) => x.text.startsWith("YOUNG THEY COULD HAVE")), plate = Math.max(...req.plates.map((p) => p[1] + p[3]));
   assert.ok(req.plates.every((p) => p[3] === Z.copies.plate.h), "the copies plate is two lines"); assert.ok(head.base - 10 - plate >= 4, `the plate ends ${head.base - 10 - plate} lp above the young line`);
 });
 
 test("while the pair rests, ✓ makes no pod and sets no refusal, and ↓ leaves the two-pods choice unset", () => {
   const { st, a, ps } = world(31), ui = { pods: { focus: { set() {} } }, hab: { id: null }, screen: "habitat" }, { h } = fake(st, ui);
-  openPair(h, a); a.pairedAt = [5_000_000 - 60_000]; const e0 = st.e;
+  openPair(h, a); a.rests = true; const e0 = st.e;
   pairIntent(h, "rail.0", "confirm");
   assert.equal(st.tray.length, 0, "no pod"); assert.equal(st.e, e0, "nothing spent"); assert.equal(ui.pods.view, "pair"); assert.equal(ui.pods.pair.refused, undefined, "no refusal set");
   pairIntent(h, "rail.0", "step:down"); assert.equal(ui.pods.pair.two, undefined, "two pods stays unset");
@@ -134,13 +138,13 @@ test("◀ ▶ pick the second mibi; ✓ Pair them makes a pod on the shelf and o
 });
 
 test("the price lines: a refusal takes the takes line's place; they stand in the right column, 8 or more clear above the foot and below the chances", () => {
-  const { st, a, ps } = world(31), refused = "Pair them · Tita is resting · 20 min", Z = pods.regions.page.pair, line = Z.kinLine;
+  const { st, a, ps } = world(31), refused = "Pair them · Tita rests until the next pairing time", Z = pods.regions.page.pair, line = Z.kinLine;
   const ui = { view: "pair", pair: { aId: a.id, bId: ps[0], refused } };
   const measure = (role) => measureRole(metrics, frameSpec, role), v = podsBuild(model(st, ui), pods), texts = v.page.scale.texts;
   assert.equal(v.line.ok, "Pair them", "a refusal never replaces the word"); assert.ok(!texts.some((t) => t.align === "r"), "no ✓ word inside the page: it is the foot's");
-  const rows = texts.filter((t) => t.x === line.x && t.role === line.role && t.base >= line.baseline - 2 * line.pitch);
+  const rows = texts.filter((t) => t.x === line.x && t.role === line.role && t.base > line.baseline - 2 * line.pitch);   // the last two lines: the "After this" line above them is the third
   assert.ok(rows.length >= 2 && rows.at(-1).base === line.baseline, "the last line keeps its baseline, the rest grows above it");
-  assert.equal(rows.at(-1).text, "Tita is resting · 20 min", "the refusal is the line about what it takes");
+  assert.equal(rows.at(-1).text, "Tita rests until the next pairing time", "the refusal is the line about what it takes");
   for (const row of rows) assert.ok(line.x + measure(line.role)(row.text) <= 1024 - 8, "inside the panel: " + row.text);
   assert.ok(552 - line.baseline >= 8, "8 or more clear above the foot");
   const chances = Math.max(...texts.filter((t) => t.x === Z.aim.chanceX).map((t) => t.base));
