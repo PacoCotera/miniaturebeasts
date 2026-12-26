@@ -127,7 +127,8 @@ const vigourLine = (st, sv, m, Sg) => !!Sg.state.vigourLower && whereOf(st, sv, 
 // the card says so for them. The other kinds keep the plain line.
 const HELPING_SP = [0, 1, 2];
 const vigourWords = (mibi, Sg) => (HELPING_SP.includes(mibi.sp) && Sg.state.vigourLowerHelp) || Sg.state.vigourLower;
-export function stateWords(st, sv, m, settings, Sg) {
+// strip: the room card's one line under the portrait (the face joins the parts of a multi-line state with " · " and does not wrap it)
+export function stateWords(st, sv, m, settings, Sg, strip = false) {
   const key = markOf(st, sv, m, settings, true), T = Sg.state;
   // the turn as the top bar counts it (the rules count from 0)
   // an elder tucked away says what she is
@@ -136,8 +137,9 @@ export function stateWords(st, sv, m, settings, Sg) {
   if (key === "companionAway") return T.away; if (key === "companionDocked") return T.docked;
   if (key === "bonded") return T.bonded; if (key === "elder") return elderWords(st, m, settings, T);
   if (S.mibiStage(st, m, settings) === "juvenile") {   // young: when she grows up, and that care and pairing come then
-    const when = youngWhen(st, m, settings);   // each part is a line the card's column holds (the face draws one line per part and does not wrap)
-    return (when == null ? [T.young[0].split(" · ")[0]] : T.young.map((l) => fill(l, { when }))).concat(T.youngNote).join("\n");
+    const when = youngWhen(st, m, settings);
+    if (strip) return (when == null ? T.young[0].split(" · ")[0] : fill(T.young.join(" "), { when }).split(" · ").join("\n"));   // "young · grows up in 2 hours" fits the strip; with the note it would not
+    return (when == null ? [T.young[0].split(" · ")[0]] : T.young.map((l) => fill(l, { when }))).concat(T.youngNote).join("\n");   // each part is a line the list card's column holds (it draws one line per part and does not wrap)
   }
   return "";
 }
@@ -222,7 +224,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   } else if (cmb) {
     plates = platesOf(st, sv, cmb, settings, Sg, docked);
     const mk = S.inStore(cmb) ? (S.mibiStage(st, cmb, settings) === "elder" ? "elder" : "tucked") : markOf(st, sv, cmb, settings, true);
-    card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksLine(st, cmb, Sg), likes: likesLine(st, cmb, Sg, m.now ?? Date.now()), mark: markPic(mk), words: stateWords(st, sv, cmb, settings, Sg), ...(vigourLine(st, sv, cmb, Sg) ? { vigour: vigourWords(cmb, Sg) } : {}), picture: pic(cmb, C144, "vivariumCard"), figure: figureOf(st, cmb, C144, settings, "vivariumCard") ?? [0, 0, C144[0], C144[1]],
+    card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksLine(st, cmb, Sg), likes: likesLine(st, cmb, Sg, m.now ?? Date.now()), mark: markPic(mk), words: stateWords(st, sv, cmb, settings, Sg, true), ...(vigourLine(st, sv, cmb, Sg) ? { vigour: vigourWords(cmb, Sg) } : {}), picture: pic(cmb, C144, "vivariumCard"), figure: figureOf(st, cmb, C144, settings, "vivariumCard") ?? [0, 0, C144[0], C144[1]],
       plates: plates.map((p) => ({ id: p.id, verb: p.verb, price: p.price, held: p.held })), why: "" };
   } else card = { state: "none", name: "", looks: [], mark: "", words: "", picture: "", plates: [], why: "" };
   regions.card = card;
