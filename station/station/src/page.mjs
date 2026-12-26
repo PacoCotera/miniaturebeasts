@@ -53,7 +53,12 @@ Object.assign(PAGE_SPOTS, {
 export const pageSpotsOf = (species) => Object.entries(PAGE_SPOTS[species] ?? {}).map(([chapter, s]) => ({ chapter, ...s }));
 // Her chapter's close up (station-match-5; the accepted walk-4-scale): where the ring stands on her body, as a fraction of her body's picture (x from the left, y from the top). The Coat's is the accepted picture's own (where her
 // dark coat meets her cream); the Face's is her near eye (as the Tepor's, whose page has no leader): the Face traits are mostly the eye; the others are the end of each chapter's leader on her page (PAGE_SPOTS), a kind with none puts it in the middle.
-const CLOSE_OWN = { S01: { coat: [0.30, 0.52], face: [0.589, 0.435] }, S05: { face: [0.634, 0.30] } };   // loika-page-coat-1: on her back, where the saddle lies (was [0.533, 0.612], the neck and chest, where the dark meets the cream, off the saddle)
+// loika-page-coat-1: the Loika's coat is on her back, where the saddle lies (was [0.533, 0.612], the neck and chest, off the saddle).
+// The Azkon's, Wickle's and Tuliko's Face is their near eye, from art (bus 2c6da96617), good to about 0.015.
+const CLOSE_OWN = {
+  S01: { coat: [0.30, 0.52], face: [0.589, 0.435] }, S05: { face: [0.634, 0.30] },
+  S07: { face: [0.727, 0.337] }, S17: { face: [0.530, 0.497] }, S20: { face: [0.689, 0.450] },
+};
 // A trait whose place is not its chapter's: the Library's page for a kind rings the trait in hand,
 // so the Shape chapter's Head sits on the head and not on the crown its other traits share.
 // The Rupar's Signature size looks at its row of back plates, from nearer: two or three whole plates fit (the zoom is in px)
