@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { walk, wallEntry, firstLive, gridWalk } from "../src/views/wall-walk.mjs";
 
 const plates = (held = []) => Array.from({ length: 6 }, (_, k) => ({ id: "plate." + k, held: held.includes(k) }));
-const ctx = (n, over = {}) => ({ order: Array.from({ length: n }, (_, i) => 100 + i), cols: n > 15 ? 7 : 5, rail: ["all", "0", "1", "tucked", "add"], lit: "all", sort: "room", last: null, plates: plates(), ...over });
+const ctx = (n, over = {}) => ({ order: Array.from({ length: n }, (_, i) => 100 + i), cols: n > 15 ? 7 : 5, rail: ["all", "0", "1", "tucked", "add"], railAt: (r) => ["all", "0", "1", "tucked", "add"][Math.min(r, 4)], lit: "all", sort: "room", last: null, plates: plates(), ...over });
 const to = (c, cur, key) => walk(c, cur, key).to;
 
 test("the rail: ◀ nudges, ▶ goes to the wall (the last ringed mibi if it is in the filter, else the first), ▲▼ walk the rows and refilter (Add a room does not)", () => {
@@ -25,9 +25,9 @@ test("the toolbar: ◀ the previous stop (the lit rail row from Room), ▶ the n
   assert.equal(to(ctx(12), "pill", "down"), "cell.100");
 });
 
-test("the wall of twelve, five across: ◀▶ along the row, the edges go to the lit rail row and the card; ▲ to the active sort from the first row; ▼ the row below in the same column, the last row nudges", () => {
+test("the wall of twelve, five across: ◀▶ along the row, the left edge goes to the rail row level with it, the right to the card; ▲ to the active sort from the first row; ▼ the row below in the same column, the last row nudges", () => {
   const c = ctx(12, { lit: "0", sort: "kind" });
-  assert.equal(to(c, "cell.101", "left"), "cell.100"); assert.equal(to(c, "cell.100", "left"), "rail.0", "the left edge: the lit rail row"); assert.equal(to(c, "cell.105", "left"), "rail.0");
+  assert.equal(to(c, "cell.101", "left"), "cell.100"); assert.equal(to(c, "cell.100", "left"), "rail.all", "the left edge: the rail row level with it"); assert.equal(to(c, "cell.105", "left"), "rail.0", "the second row: the second rail row");
   assert.equal(to(c, "cell.101", "right"), "cell.102"); assert.equal(to(c, "cell.104", "right"), "plate.0", "the right edge: the card's first live plate"); assert.equal(to(c, "cell.111", "right"), "plate.0", "the last of a short row too");
   assert.equal(to(c, "cell.102", "up"), "sort.kind", "the first row: the active sort"); assert.equal(to(c, "cell.107", "up"), "cell.102"); assert.equal(to(c, "cell.102", "down"), "cell.107");
   assert.equal(to(c, "cell.109", "down"), "cell.111", "the row below is shorter: its last"); assert.equal(to(c, "cell.111", "down"), null, "the last row nudges"); assert.equal(to(c, "cell.106", "down"), "cell.111");
@@ -36,7 +36,7 @@ test("the wall of twelve, five across: ◀▶ along the row, the edges go to the
 
 test("the wall of forty, seven across: the same walk on the larger grid", () => {
   const c = ctx(40);
-  assert.equal(to(c, "cell.106", "right"), "plate.0"); assert.equal(to(c, "cell.107", "left"), "rail.all"); assert.equal(to(c, "cell.110", "up"), "cell.103"); assert.equal(to(c, "cell.103", "down"), "cell.110");
+  assert.equal(to(c, "cell.106", "right"), "plate.0"); assert.equal(to(c, "cell.107", "left"), "rail.0"); assert.equal(to(c, "cell.110", "up"), "cell.103"); assert.equal(to(c, "cell.103", "down"), "cell.110");
   assert.equal(to(c, "cell.134", "down"), "cell.139", "five rows of seven and a sixth of five: ▼ from the fifth row's last lands on the last"); assert.equal(to(c, "cell.139", "down"), null);
 });
 

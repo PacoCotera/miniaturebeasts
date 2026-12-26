@@ -147,7 +147,7 @@ static void build_ring(const char *cur) {
   v_region("focus", LAYER_CHROME); word_focusRing("focus", P, !strncmp(cur, "res.", 4) ? "focus.targets.res" : "focus.targets.room", box);
 }
 void placer_words(void) {
-  const char *cur = v_focus_cur_at("overlay.focus.cur"); int n = ncards(); build_panel(); build_room();
+  char cur[48]; snprintf(cur, sizeof cur, "%s", v_focus_cur_at("overlay.focus.cur")); int n = ncards(); build_panel(); build_room();   /* a copy: the props strings are a ring of 32 buffers the cards use up */
   for (int i = 0; i < n; i++) build_card(i, n, !strcmp(cur, v_pstr(v_fmt("overlay.regions.rail.cards.%d.id", i))));
   build_ring(cur);
 }

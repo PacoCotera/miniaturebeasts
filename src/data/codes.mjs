@@ -70,7 +70,9 @@ export const EV_STRIKE_PLACE = 42;    // a, b = the tile: a strike landed on tha
 export const EV_HEARD = 43;           // a = the Loika's id: her ear took his step, or his staying (the carry ring shows it for a beat)
 export const EV_TELL = 44;            // a = the Loika's id, b = the habit: her tell was said (a habit is about to start)
 export const EV_DUG = 45;             // a, b = the tile: a Rupar went to ground on a fresh hole there (render/holes.mjs shows her go down)
-export const EV_COUNT = 46;
+export const EV_DIG_HELP = 46;        // a, b = the cut's left column, lip row: his Rupar dug a way there (render/dig.mjs)
+export const EV_DIG_FROM = 47;        // a, b = the tile his Rupar left to dig a way (before EV_DIG_HELP; render/dig.mjs)
+export const EV_COUNT = 48;
 
 // ---- Check button labels: what the check button says in front of what he faces
 export const CHECK_NONE = 0;          // nothing: the label stays empty
@@ -93,7 +95,7 @@ export const CHECK_WAY_BACK = 15;     // "Way back: north": toward the start, wh
 // "Lift to explore": the start map while docked, where the set-out is refused until the Companion is lifted
 export const CHECK_LIFT = 16;
 export const CHECK_NEEDS_TULIKO = 17; // mud or scree in front, no Tuliko at his heel, not his own path: "Needs a Tuliko"; nothing is spent
-export const CHECK_NEEDS_DIGGER = 18;  // an earth bank in front: "Needs a digger", nothing is spent
+export const CHECK_DIG_UP = 18;       // his Rupar can dig a way up from the foot: "Earth bank · dig a way up" (rules/partner-dig.mjs)
 // fruit in the hand, open ground in front: "Put down the fruit" (rules/fruit.mjs puts it on the tile in front)
 export const CHECK_PUT_DOWN = 19;
 // fruit in the hand, something in front that is no stone or tree: "Press on a stone or tree", dimmed, nothing is spent
@@ -129,7 +131,8 @@ export const CHECK_HOLE_ROCK = 43;   // "a fresh hole", on rock field
 export const CHECK_GO_ACROSS = 44;    // mud or scree in front that a Tuliko at his heel or his own path lets him onto: "Go across"
 // a pod in front that no free cradle can take: "Case full"; nothing is spent, the press says why (MSG_CASE_FULL)
 export const CHECK_CASE_FULL = 45;
-export const CHECK_COUNT = 46;
+export const CHECK_DIG_DOWN = 46;     // the same from the lip, facing down: "Earth bank · dig a way down"
+export const CHECK_COUNT = 47;
 
 // ---- The goal line, the hint under the top bar (the reference's goalLine on the first walk)
 export const GOAL_NONE = 0;
@@ -197,7 +200,7 @@ export const MSG_STATION_HAS = 41;
 export const MSG_DOCK_TEACH = 42;     // on the start map with a crate in the Bay and nothing else to say: "Dock: the key below"
 export const MSG_BLOCK_WADE = 43;     // "Shallow water · a Tuliko could take you over"
 export const MSG_BLOCK_SCREE = 44;    // "Loose scree · a Tuliko could take you over"
-export const MSG_BLOCK_BANK = 45;     // "Earth bank · needs a digger"
+export const MSG_DIG_LINE = 45;       // a = 0 up or 1 down, b = the last line, 0 to 3 (ui/dig-lines.mjs); the page shows the dig on show's
 export const MSG_PRESS_BUMP = 46;     // "Press fruit on a stone or tree · or put it down"
 export const MSG_WAIT_WORDS = 47;    // a wait that changed the weather: a and b hold the parts (rules/wait-words.mjs, data/wait-words.mjs)
 export const MSG_REFUSE_DEW = 48;     // a full hold of Essence: "Your Essence is full (20 of 20) · the cup keeps its dew"; nothing is spent

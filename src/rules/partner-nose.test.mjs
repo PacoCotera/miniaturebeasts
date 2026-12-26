@@ -9,7 +9,7 @@ import { finds_action, finds_confirm } from './finds.mjs';
 import { game_new, game_set_pos, game_set_cell, game_set_phase, game_set_facing, game_here } from '../state/game.mjs';
 import { dock_mibi_add, dock_mibi_set, dock_carry_add } from '../state/dock.mjs';
 import { podw_put, podw_set_buried } from '../state/hold.mjs';
-import { partner_heel, partner_nosing } from '../state/partner-lights.mjs';
+import { partner_heel, partner_away } from '../state/partner-lights.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { sites_new } from '../state/sites.mjs';
@@ -17,7 +17,7 @@ import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_RIGHT, DIR_LEFT, DIR_UP, DIR_DOWN } from '../data/walk.mjs';
 import { CHECK_DIG_POD, MSG_SIGN_NOSE_HERE, MSG_SIGN_NOSE_NEAR } from '../data/codes.mjs';
 import { SP_LOIKA, SP_UNTUVA } from '../data/species.mjs';
-import { PARTNER_NOSE } from '../data/partner.mjs';
+import { PARTNER_AWAY } from '../data/partner.mjs';
 
 const NOW = 5000;
 const says = { born: 0, grow_at: NOW - 1, since: 0, vigour: 0, bonded: 0, name: new Uint8Array(16), name_at: 0 };
@@ -54,7 +54,7 @@ test('an Untuva at his heel smells a buried pod within 3 tiles, shows it, and wa
   const place = game_here(game);
   assert.equal(place.pod.hid[at], 0, 'shown as a Call shows it');
   assert.equal(place.pod.out[at], 1);
-  assert.equal(partner_nosing(game), 1);
+  assert.equal(partner_away(game), 1);
   assert.equal(partner_heel(game), 0, 'no help, no extra tile while she waits');
   assert.equal(game.note_kind[game.note_n - 1], MSG_SIGN_NOSE_NEAR, 'he is two tiles from the pod: "close by"');
   const at_him = () => place.pt_x === game.x && place.pt_y === game.y;
@@ -90,7 +90,7 @@ test('a pod farther off than the nose, an unburied one and a shown one are not s
   walk_press(game, lv, DIR_RIGHT);
   assert.equal(game_here(game).pod.hid[far], 1);
   assert.equal(game_here(game).pod.hid[plain], 1);
-  assert.equal(partner_nosing(game), 0);
+  assert.equal(partner_away(game), 0);
   const [loika, lv2] = setup(SP_LOIKA);
   const pod = bury(loika, 3, 2);
   walk_press(loika, lv2, DIR_RIGHT);
@@ -113,7 +113,7 @@ test('the check button digs the pod she waits beside, and she is at his heel aga
   const hers = [place.pt_x, place.pt_y];
   finds_confirm(game, lv);
   assert.equal(place.pod.count, 0);
-  assert.deepEqual([partner_heel(game), partner_nosing(game)], [1, 0]);
+  assert.deepEqual([partner_heel(game), partner_away(game)], [1, 0]);
   assert.deepEqual([place.pt_x, place.pt_y], hers, 'she keeps her tile, in sight, and follows at his next step');
 });
 
@@ -143,12 +143,12 @@ test('"come" before the dig: she is at his heel and does not go back to the pod,
   const [game, lv] = setup(SP_UNTUVA);
   const at = bury(game, 3, 2);
   walk_press(game, lv, DIR_RIGHT);
-  assert.equal(partner_nosing(game), 1);
+  assert.equal(partner_away(game), 1);
   partner_come(game);
   assert.equal(game_here(game).pod.hid[at], 0);
   walk_press(game, lv, DIR_RIGHT);
   walk_press(game, lv, DIR_RIGHT);
-  assert.deepEqual([partner_heel(game), partner_nosing(game)], [1, 0]);
+  assert.deepEqual([partner_heel(game), partner_away(game)], [1, 0]);
 });
 
 test('a cliff between: she stops on the nearest tile and the pod still shows', () => {
@@ -158,7 +158,7 @@ test('a cliff between: she stops on the nearest tile and the pod still shows', (
   const place = game_here(game);
   for (let i = 0; i < 4; i++) walk_press(game, lv, i % 2 === 0 ? DIR_RIGHT : DIR_LEFT);
   assert.equal(place.pod.hid[at], 0);
-  assert.equal(place.pt_stay, PARTNER_NOSE);
+  assert.equal(place.pt_stay, PARTNER_AWAY);
   assert.equal(place.pt_x, 3, 'on the nearest tile this side of the wall');
   assert.notEqual(place.pt_x + place.pt_y * 10, 5 + 2 * 10, 'never on the pod tile');
 });
@@ -187,5 +187,5 @@ test('two pods shown: he digs the one she waits beside and she is at his heel, s
   assert.equal(finds_action(game, lv), CHECK_DIG_POD);
   finds_confirm(game, lv);
   assert.equal(place.pod.count, 1);
-  assert.deepEqual([partner_heel(game), partner_nosing(game)], [1, 0], 'at his heel with another pod still shown');
+  assert.deepEqual([partner_heel(game), partner_away(game)], [1, 0], 'at his heel with another pod still shown');
 });

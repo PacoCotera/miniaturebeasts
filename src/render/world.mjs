@@ -41,7 +41,7 @@ import { reeds_place, reed_sort_over, reed_touches, head_sort, picture_on } from
 import { ring_draw } from './ring.mjs';
 import { brackets_draw } from './brackets.mjs';
 import { partner_drawn, partner_drop, pair_hidden, partner_in_pack, partner_pose, partner_frame, partner_lift } from './partner.mjs';
-import { partner_turned, partner_look_x, POSE_IDLE } from './partner.mjs';
+import { partner_tile, partner_flip, TILE_X, TILE_Y, TILE_STEPS, POSE_IDLE } from './partner.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK, PIECE_TUFT_MAX } from '../data/pieces.mjs';
 import { PIECE_STONE_SORT, PIECE_TUFT_SORT } from '../data/look.mjs';
 import { tdig_grit_of, gaps_add, gap_draw } from './tuikis-dig.mjs';
@@ -134,16 +134,16 @@ function creature_draw(port, art, sc, i) {
 
 // Her partner on her tile, never tweened: waiting, she curls at night and by day watches, turned to him; at heel she steps.
 function partner_draw(port, art, sc) {
-  const place = game_here(sc.game), kind = sc.game.dock.mibi_sp[sc.game.partner];
+  const kind = sc.game.dock.mibi_sp[sc.game.partner];
   const frames = creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES);
   if (partner_in_pack(frames) === 0) return;
-  const pose = partner_pose(sc.game, light_is_night(sc.light), sc.lee);
-  const walks = (pawn_step_frame(sc.fx.pl, sc.now, sc.motion) === 1 || sc.fx.pl.settled === 0) && pose === POSE_IDLE && frames >= 2;
+  const pose = partner_pose(sc.game, light_is_night(sc.light), sc.lee, sc.now);
+  const tile = partner_tile(sc), walks = tile[TILE_STEPS] === 1 && pose === POSE_IDLE && frames >= 2;
   const idle = art.creature_frames[creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST) + (walks ? CREATURE_IDLE_FRAMES : 0)];
   const frame = partner_frame(pose, art, idle, sc);
-  const at = { x: (place.pt_x + APRON) * TILE, y: (place.pt_y + APRON) * TILE };
+  const at = { x: (tile[TILE_X] + APRON) * TILE, y: (tile[TILE_Y] + APRON) * TILE };
   const shown = at.x + way_pull(sc.game, at.x, at.y) + PAWN_DX, drop = partner_drop(sc.game, sc.lv);
-  const top = at.y + PAWN_DY + drop - partner_lift(pose, sc), flip = partner_turned(pose, partner_look_x(sc.game, place, pose), place.pt_x);
+  const top = at.y + PAWN_DY + drop - partner_lift(pose, sc), flip = partner_flip(sc.game, tile, pose);
   const picture = pic_of(frame, CREATURE_SIZE, drop === 0 ? CREATURE_SIZE : sunk_by(frame, CREATURE_SIZE, drop), flip);
   port_blit(port, shown, top, picture, creature_lut(art, sc.light, kind));
   ember_blit(port, shown, top, ember_partner(art, sc.light, kind, picture));
@@ -290,7 +290,7 @@ function extra_fill(sc, world, set) {
   const here = game_here(sc.game);
   extra.count = 0;
   extra.next = 0;
-  const pawn = sc.fx.pl;   // sorted by his drawn feet while he slides
+  const pawn = sc.fx.pl, tile = partner_tile(sc);   // sorted by his drawn feet while he slides
   extra_add(head_sort(world, set, pawn.x + PAWN_DX, pawn.y + PAWN_DY, pawn.y - APRON * TILE + PAWN_SORT), -1);
   // The wild Loikas, between the pawn and the bushes: on equal feet the page draws the bush, then her, then the pawn. Shown under
   // the veil too; at night only within the lamp. One in a hole (its hide counting down) is left out, as the page does.
@@ -299,9 +299,9 @@ function extra_fill(sc, world, set) {
     const left = (here.cr_x[i] + APRON) * TILE + PAWN_DX, top = (here.cr_y[i] + APRON) * TILE + PAWN_DY;
     extra_add(head_sort(world, set, left, top, here.cr_y[i] * TILE + CREATURE_SORT), CREATURE_SLOT - i);
   }
-  if (partner_drawn(sc.game) === 1 && creature_seen(sc, here.pt_x, here.pt_y) === 1) {   // beside the wild ones, by her feet
-    const left = (here.pt_x + APRON) * TILE + PAWN_DX, top = (here.pt_y + APRON) * TILE + PAWN_DY;
-    extra_add(head_sort(world, set, left, top, here.pt_y * TILE + CREATURE_SORT), PARTNER_SLOT);
+  if (partner_drawn(sc.game) === 1 && creature_seen(sc, tile[TILE_X], tile[TILE_Y]) === 1) {   // beside the wild ones, by her feet
+    const left = (tile[TILE_X] + APRON) * TILE + PAWN_DX, top = (tile[TILE_Y] + APRON) * TILE + PAWN_DY;
+    extra_add(head_sort(world, set, left, top, tile[TILE_Y] * TILE + CREATURE_SORT), PARTNER_SLOT);
   }
   gaps_add(sc, find_seen, extra_add, GAP_SLOT, CREATURE_SORT);
   extra_feats(sc);

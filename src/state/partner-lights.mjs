@@ -2,21 +2,21 @@
 // and the rules ask. Reads only the game record (in a place the slot is a cell: the place he is in); state/partner.mjs holds the writers.
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import {
-  PARTNER_HEEL, PARTNER_NOSE, PARTNER_STAY, PARTNER_CALM_REACH, PARTNER_CALM_MIN, PARTNER_ELDER_TIMES, PARTNER_GLOW_BASE,
-  PARTNER_GLOW_VIGOUR, PARTNER_NOSE_BASE, PARTNER_NOSE_VIGOUR
+  PARTNER_HEEL, PARTNER_AWAY, PARTNER_STAY, PARTNER_CALM_REACH, PARTNER_CALM_MIN, PARTNER_ELDER_TIMES, PARTNER_GLOW_BASE,
+  PARTNER_GLOW_VIGOUR, PARTNER_REACH_BASE, PARTNER_REACH_VIGOUR
 } from '../data/partner.mjs';
 import { MIBI_VIGOUR_MASK, MIBI_ELDER_BIT } from '../data/dock.mjs';
 import { hiding_at } from './sites.mjs';
-import { SP_TUIKIS, SP_LOIKA, SP_TULIKO, SP_WICKLE } from '../data/species.mjs';
+import { SP_TUIKIS, SP_LOIKA, SP_TULIKO, SP_WICKLE, SP_RUPAR } from '../data/species.mjs';
 
 // Does she walk with him in the place he is in, at his heel (not told to stay)?
 export function partner_heel(game) {
   return game.partner >= 0 && game.phase === PHASE_PLACE && game.place[game.slot].pt_stay === PARTNER_HEEL ? 1 : 0;
 }
 
-// Is she waiting on a buried pod she smelled (the Untuva's nose, rules/partner-nose.mjs)? The ← menu's row says "come" then.
-export function partner_nosing(game) {
-  return game.partner >= 0 && game.phase === PHASE_PLACE && game.place[game.slot].pt_stay === PARTNER_NOSE ? 1 : 0;
+// Is she waiting where a help of hers took her (the Untuva by a pod, the Rupar at a way she dug)? The ← menu's row says "come" then.
+export function partner_away(game) {
+  return game.partner >= 0 && game.phase === PHASE_PLACE && game.place[game.slot].pt_stay === PARTNER_AWAY ? 1 : 0;
 }
 
 // Is she told to stay where she stands (not nosing a pod)? The ← menu's row says "come" then.
@@ -41,9 +41,9 @@ export function partner_glow_reach(game) {
   return Math.round(PARTNER_GLOW_BASE + PARTNER_GLOW_VIGOUR * partner_vigour(game));
 }
 
-// How far the Untuva smells a buried pod, in tiles: 1 + 2 x her vigour to the whole tile (3 at full vigour, 2 at the lowest).
-export function partner_nose_reach(game) {
-  return Math.round(PARTNER_NOSE_BASE + PARTNER_NOSE_VIGOUR * partner_vigour(game));
+// How far her help reaches, in tiles (the Untuva's nose, the Rupar's spade): 1 + 2 x her vigour to the whole tile (3 full, 2 lowest).
+export function partner_reach(game) {
+  return Math.round(PARTNER_REACH_BASE + PARTNER_REACH_VIGOUR * partner_vigour(game));
 }
 
 // Does she light his way: she is at his heel and her kind is the Tuikis (her tail glows gold). Told to stay, she does not.
@@ -76,6 +76,11 @@ export function partner_in_reeds(game, lv) {
 // she is drawn). The one question the rules and the drawing ask.
 export function partner_hidden(game, lv, x, y) {
   return partner_in_reeds(game, lv) === 1 && hiding_at(lv, x, y) === 1 ? 1 : 0;
+}
+
+// Is the one who walks with him a Rupar, whose spade digs a way up or down a bank (rules/partner-dig.mjs)? At heel or told to stay.
+export function partner_rupar(game) {
+  return game.partner >= 0 && game.dock.mibi_sp[game.partner] === SP_RUPAR ? 1 : 0;
 }
 
 // Is the one who walks with him a Tuliko, whose ring makes the Probe's square one place wider (state/ring.mjs)? At heel or told to stay.

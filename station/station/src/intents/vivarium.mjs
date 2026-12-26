@@ -19,7 +19,7 @@ import { watching } from "./frame.mjs";
 import { callOf } from "../call.mjs";
 
 export const newViv = () => ({ care: null, f: null, prev: null, view: "wall", page: 0, last: null, pin: null, sort: "room", filter: "all",
-  pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0, pair: null, fromWall: false, feat: null,
+  pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0, pair: null, fromWall: false, moveFrom: false, feat: null,
   call: null, who: null, cant: null, callSeq: 0, wading: [] });
 const viv = (h) => { const v = h.ui.viv; for (const [k, d] of Object.entries(newViv())) if (!(k in v)) v[k] = d; return v; };
 const Sg = (h) => h.specs.vivarium.strings;
@@ -40,8 +40,6 @@ export function focus(h, target) {
   const v = viv(h); v.f = target; v.cant = null;
   const id = idOf(target); if (id != null) v.last = id;
   const sp = v.feat ? /^spot\.(\d)$/.exec(target) : null; if (sp) v.feat.spot = +sp[1];   // the ring on a spot: its panel says which
-  const r = /^room\.(\d)$/.exec(target);
-  if (r) toRoom(h, +r[1]);   // the ring on a room's chip shows that room
   // a finger on a rail row: the ring there shows its list, as the keys' ▲▼ do (wallStep)
   const rail = v.view === "wall" ? /^rail\.(\w+)$/.exec(target) : null;
   if (rail && rail[1] !== "add" && rail[1] !== v.filter) { v.filter = rail[1]; v.row0 = 0; v.last = null; }
@@ -70,6 +68,9 @@ function plateDo(h, target, act = null, first = false) {
   const list = platesOf(st, h.sv, m, h.settings, Sg(h), S.docked(st)), p = act ? list.find((x) => x.act === act) : list.find((x) => x.id === target); if (!p) return;
   if (p.held) { heldSay(h, p, m); return; }   // the house rule: ✓ on a held plate plays its message plate
   switch (p.act) {
+    case "moveTo": {   // the room's Move to: the list's own room list; it ends back on the room
+      if (v.view === "wall") return;
+      v.view = "wall"; v.move = { id: m.id }; v.moveFirst = 0; v.moveFrom = true; v.f = null; return; }
     case "look": { h.ui.hab.id = m.id; v.last = m.id; v.f = null; openPage(h, m, null, "vivarium"); return; }   // Look: her new page; ← comes back here
     case "takeAlong": { const r = S.carryAdd(st, h.sv, m); if (r.ok) h.save(); return; }
     case "bringHome": { const r = S.carryHome(st, h.sv, m); if (r.ok) h.save(); return; }
@@ -83,7 +84,7 @@ function plateDo(h, target, act = null, first = false) {
 }
 
 // ---- the Wall (the inventory page's design §4): the key walk is wall-walk.mjs's, the host moves the ring, refilters, scrolls and nudges ----
-const wallCtx = (h) => { const b = build(h), n = b.nav; return { b, n, ctx: { order: n.order.map(Number), cols: n.cols, rail: n.rail, lit: n.lit, sort: n.sort, last: n.card, plates: n.plates, picking: !!viv(h).pick, band: n.hasBand, pair: n.pair != null } }; };
+const wallCtx = (h) => { const b = build(h), n = b.nav; return { b, n, ctx: { row0: n.row0, railAt: n.railAt, order: n.order.map(Number), cols: n.cols, rail: n.rail, lit: n.lit, sort: n.sort, last: n.card, plates: n.plates, picking: !!viv(h).pick, band: n.hasBand, pair: n.pair != null } }; };
 const landOn = (v, to) => { v.f = to; const id = idOf(to) ?? (/^cell\.(\d+)$/.exec(to ?? "") ? +/^cell\.(\d+)$/.exec(to)[1] : null); if (id != null) v.last = id; };
 function wallStep(h, dir) {
   const v = viv(h), { b, ctx, n } = wallCtx(h); v.nudge = null;
@@ -122,13 +123,21 @@ function wallConfirm(h, target) {
   const cell = /^cell\.(\d+)$/.exec(cur ?? "");
   if (cell) { const m = S.mibiById(h.st, +cell[1]); if (!m) return; if (v.pick) { const ids = v.pick.ids ?? []; const w = S.inStore(m) ? "tucked" : S.isCarried(h.st, h.sv, m) ? "onboard" : null; if (w) { heldSay(h, { plate: w }, m); return; } v.pick = { on: true, ids: ids.includes(m.id) ? ids.filter((x) => x !== m.id) : [...ids, m.id] }; return; } cardOn(h, m, ctx); return; }
   const rail = /^rail\.(.+)$/.exec(cur ?? "");
-  if (rail) { if (rail[1] === "tucked") { openLand(h); return; } if (rail[1] === "add") { const row = b.props.regions.rail.rows.find((x) => x.id === "add"); if (!row) return; if (!row.live) { heldAdd(h, row); return; } openPanel(h, "vivarium", "addRoom"); return; } const to = wallEntry(ctx); if (to) landOn(v, to); else v.nudge = "right"; return; }
+  if (rail) { if (rail[1] === "tucked") { openLand(h); return; } if (rail[1] === "add") { const row = b.props.regions.rail.rows.find((x) => x.id === "add"); if (!row) return; if (!row.live) { heldAdd(h, row); return; } openPanel(h, "vivarium", "addRoom"); return; } if (rail[1] !== v.filter) { v.filter = rail[1]; v.row0 = 0; v.last = null; }   // ✓ on a list that is not shown shows it first, then enters it
+    const to = wallEntry(wallCtx(h).ctx); if (to) landOn(v, to); else v.nudge = "right"; return; }
   const sort = /^sort\.(\w+)$/.exec(cur ?? ""); if (sort) { v.sort = sort[1]; return; }
   if (cur === "pill") { v.pick = v.pick ? null : { on: true, ids: [] }; return; }
   if (cur === "band") { const m = S.mibiById(h.st, n.card); if (m && m.room != null && !S.inStore(m)) { v.view = "room"; v.fromWall = true; v.pin = m.id; h.showRoom ? h.showRoom(m.room) : (h.st.face.room = m.room); v.f = null; } return; }
-  if (/^plate\./.test(cur ?? "")) { const p = n.plates.find((x) => x.id === cur); const m = S.mibiById(h.st, n.card); if (p?.act === "nursery") { toFirstPod(h); return; } if (!p || !m) return; if (p.held) { heldSay(h, p, m); return; } if (p.act === "moveTo") { v.move = v.pick?.ids?.length ? { ids: v.pick.ids.slice() } : { id: m.id }; v.moveFirst = 0; v.f = null; return; } if (p.act === "clearPicks") { v.pick = { on: true, ids: [] }; v.f = firstLive(ctx); return; } if (p.act === "tuckAway" && v.pick?.ids?.length) { tuckPicks(h); return; } plateDo(h, cur, p.act); }
+  if (/^plate\./.test(cur ?? "")) { const p = n.plates.find((x) => x.id === cur); const m = S.mibiById(h.st, n.card); if (p?.act === "nursery") { toFirstPod(h); return; } if (!p || !m) return; if (p.held) { heldSay(h, p, m); return; } if (p.act === "moveTo") { v.moveFrom = false; v.move = v.pick?.ids?.length ? { ids: v.pick.ids.slice() } : { id: m.id }; v.moveFirst = 0; v.f = null; return; } if (p.act === "clearPicks") { v.pick = { on: true, ids: [] }; v.f = firstLive(ctx); return; } if (p.act === "tuckAway" && v.pick?.ids?.length) { tuckPicks(h); return; } plateDo(h, cur, p.act); }
 }
 // ✓ on a row of the room list: the free place takes the mibi at once and free (the card returns, the ring stays on it, the wall resorts); here and full say why; Add a room opens its panel and returns here
+// Move to began on the room's card: it ends there, the room she went to shown with the ring on her (several moved: the nearest mibi)
+const endMoveFrom = (host, mibiId = null) => {
+  const state = viv(host); if (!state.moveFrom || state.move) return;
+  state.moveFrom = false; state.view = "room"; ringAfterLeaving(host);
+  const her = "resident." + mibiId;   // the mibi that moved: the ring follows her into the room she went to
+  if (mibiId != null && build(host).props.focus.targets.some((t) => t.id === her)) { state.f = her; state.last = mibiId; }
+};
 function moveConfirm(h, id, b) {
   const v = viv(h), st = h.st, M = Sg(h).msg, m = S.mibiById(st, v.move.id ?? v.move.ids?.[0]); if (!m) { v.move = null; return; }
   const rows = b.props.regions.move.rows, row = rows.find((x) => x.id === id); if (!row) return;
@@ -138,11 +147,11 @@ function moveConfirm(h, id, b) {
   if (row.state === "full" || row.state === "tight") { v.move = { ...v.move, swap: { room: i, chosen: [] } }; v.f = null; return; }   // the swap grid: nothing moves until the last ✓
   if (v.move.ids?.length > 1) {   // several picked: every pick at home not there yet goes, in pick order, free and at once
     let k = 0; for (const pid of v.move.ids) { const q = S.mibiById(st, pid); if (q && q.room !== i && !S.inStore(q) && S.moveMibi(st, q, i, h.settings, h.now()).ok) k++; }
-    say(h, M.movedMany, { n: k, Room: row.name }); v.move = null; v.pick = null; h.save(); const nb2 = build(h); v.f = nb2.nav.order.length ? "cell." + nb2.nav.order[0] : "rail." + nb2.nav.lit; if (nb2.nav.order.length) v.last = +nb2.nav.order[0]; return;
+    say(h, M.movedMany, { n: k, Room: row.name }); v.move = null; v.pick = null; h.save(); const nb2 = build(h); v.f = nb2.nav.order.length ? "cell." + nb2.nav.order[0] : "rail." + nb2.nav.lit; if (nb2.nav.order.length) v.last = +nb2.nav.order[0]; endMoveFrom(h); return;
   }
   const r = S.moveMibi(st, m, i, h.settings, h.now()); if (!r.ok) return;
   say(h, M.movedTo, { name: m.name, Room: row.name }); v.move = null; v.last = m.id; h.save();
-  afterMove(h, m, b);   // the ring stays on the mibi; in a room filter the moved one has left the wall and the ring goes to the next mibi in it
+  afterMove(h, m, b); endMoveFrom(h, m.id);   // the ring stays on the mibi; in a room filter the moved one has left the wall and the ring goes to the next mibi in it
 }
 // ✓ on a resident of the swap grid: a held one says why; one mibi moving swaps at once ("Swap Orrin with Pip"); several picked choose the leavers one by one and the last choice moves them all, the chosen taking the places the picks vacate, in pick order
 function swapConfirm(h, rid, b) {
@@ -151,7 +160,8 @@ function swapConfirm(h, rid, b) {
   const ids = v.move.ids ?? [v.move.id], movers = ids.map((id) => S.mibiById(st, id)).filter(Boolean);
   if (ids.length === 1) {
     const m = movers[0], k = S.swapMibis(st, h.sv, m, r, h.now()); if (!k.ok) return;
-    say(h, M.swapped, { name: m.name, name2: r.name }); v.move = null; v.last = m.id; h.save(); afterMove(h, m, b); return;
+    say(h, M.swapped, { name: m.name, name2: r.name }); v.move = null; v.last = m.id; h.save();
+    S.seeRoom(st, m); afterMove(h, m, b); endMoveFrom(h, m.id); return;
   }
   const chosen = v.move.swap.chosen.slice(), at = chosen.indexOf(rid);
   if (at >= 0) { chosen.splice(at, 1); v.move.swap = { ...v.move.swap, chosen }; return; }   // ✓ again unchooses
@@ -161,7 +171,7 @@ function swapConfirm(h, rid, b) {
   chosen.forEach((cid, i) => { const q = out[free + i], c = S.mibiById(st, cid); if (q && c && S.swapMibis(st, h.sv, q, c, h.now()).ok) n++; });
   for (const q of out.slice(0, free)) if (S.moveMibi(st, q, room, h.settings, h.now()).ok) n++;
   say(h, M.movedMany, { n, Room: S.roomName(st, room) }); v.move = null; v.pick = null; h.save();
-  const nb = build(h); v.f = nb.nav.order.length ? "cell." + nb.nav.order[0] : "rail." + nb.nav.lit; if (nb.nav.order.length) v.last = +nb.nav.order[0];
+  const nb = build(h); v.f = nb.nav.order.length ? "cell." + nb.nav.order[0] : "rail." + nb.nav.lit; if (nb.nav.order.length) v.last = +nb.nav.order[0]; endMoveFrom(h);
 }
 // after a mibi changed room: the ring stays on it; in a room filter it has left the wall and the ring goes to the next mibi of the filter
 function afterMove(h, m, before) {
@@ -280,7 +290,7 @@ export function intent(h, target, verb, first = false) {
   if (v.view === "wall") {
     if (verb === "back") { v.nudge = null; if (v.move?.swap) { const room = v.move.swap.room; v.move = { ...v.move, swap: null }; v.f = "move." + room; return; }   // the swap grid: Back returns to the room list
       if (v.pair) { const a = v.pair.a; v.pair = null; v.last = a; const nb = build(h); v.f = nb.nav.plates.find((p) => p.act === "breed")?.id ?? null; return; }   // Cancel: the Wall, the card on Breed, A kept
-      if (v.move) { const id = v.move.id ?? v.move.ids?.[0]; v.move = null; v.f = "plate.1"; v.last = id; return; } if (v.pick) { v.pick = null; return; } if (v.landReturn) { openLand(h, v.landReturn); return; } h.ui.home.f = "vivarium"; h.goto("home"); return; }   // opened from the land: ← returns there
+      if (v.move) { const id = v.move.id ?? v.move.ids?.[0]; v.move = null; v.f = "plate.1"; v.last = id; if (v.moveFrom) { v.moveFrom = false; v.view = "room"; } return; } if (v.pick) { v.pick = null; return; } if (v.landReturn) { openLand(h, v.landReturn); return; } h.ui.home.f = "vivarium"; h.goto("home"); return; }   // opened from the land: ← returns there
     const k = /^step:(left|right|up|down)$/.exec(verb ?? ""); if (k) { wallStep(h, k[1]); return; }
     if (verb === "confirm") { wallConfirm(h, target); return; }
     return;
@@ -289,6 +299,8 @@ export function intent(h, target, verb, first = false) {
   if (verb === "back") { h.goto("home"); return; }
   if (verb !== "confirm") return;
   // a first tap only rings the tab (and shows its room); the second, or ✓ with the ring there, adds
+  const chip = /^room\.(\d)$/.exec(target ?? "");   // the ring on a chip shows nothing (foot: ✓ Open); ✓ or a tap shows that room
+  if (chip && +chip[1] !== (h.st.face?.room ?? 0)) { toRoom(h, +chip[1]); return; }
   if (!first && target === `room.${h.st.face?.room ?? 0}` && openFeat(h)) return;
   if (target === "room.land") { openLand(h); return; }   // the Your land tab: the land view; ← comes back to the room, the ring on the tab (landBack holds the room as it was)
   if (target === "room.new") { if (S.roomPrice(h.st, h.settings) !== null) openPanel(h, "vivarium", "addRoom"); return; }   // the panel opens short of Energy too, its Add card dimmed

@@ -102,7 +102,8 @@ try { if (sessionStorage.getItem('mbrw-fresh')) { sessionStorage.removeItem('mbr
   .op-switch::before { content: ""; position: absolute; left: 3px; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--bone); transition: transform .1s; }
   .op-switch:checked { background: var(--mint); }
   .op-switch:checked::before { transform: translateX(20px); background: var(--void); }
-  .op-switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* a dialog's focus always shows its ring: the game's keys steer it, and a tap that opened it leaves no :focus-visible */
+  .op-switch:focus-visible, dialog .op-switch:focus, dialog .op-btn:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
   .op-danger { background: var(--coral); color: var(--void); border-color: var(--coral); }
   .op-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 16px; }
   #options .op-actions { border-top: 1px solid var(--hairline); }
@@ -184,7 +185,7 @@ try { if (sessionStorage.getItem('mbrw-fresh')) { sessionStorage.removeItem('mbr
   <h2 class="op-title" id="options-title">Options</h2>
   <div class="op-row"><div class="op-text"><label class="op-label" for="op-mute">Mute sound</label><div class="op-line">The Companion's blips and the Station's room sounds.</div></div><input type="checkbox" class="op-switch" id="op-mute"></div>
   <div class="op-row"><div class="op-text"><div class="op-label">Send a note</div><div class="op-line">A picture of the game as you left it goes in first. Add a few words.</div></div><button type="button" class="op-btn" id="note-open">New note</button></div>
-  <div class="op-row"><div class="op-text"><div class="op-label">Open an old save</div><div class="op-line">Reads a save file from an earlier build; what it cannot carry over is listed here.</div><div class="op-line" id="leftout" aria-live="polite"></div></div><label class="op-btn" id="open-save-btn">Open file<input type="file" id="open-save" accept=".save,.json,application/json,text/plain" hidden></label></div>
+  <div class="op-row"><div class="op-text"><div class="op-label">Open an old save</div><div class="op-line">Reads a save file from an earlier build; what it cannot carry over is listed here.</div><div class="op-line" id="leftout" aria-live="polite"></div></div><label class="op-btn" id="open-save-btn" tabindex="0">Open file<input type="file" id="open-save" accept=".save,.json,application/json,text/plain" hidden></label></div>
   <div class="op-row"><div class="op-text"><div class="op-label">Reset the whole game</div><div class="op-line">Erases all your mibis, your Station and the map in this browser. The options stay.</div></div><button type="button" class="op-btn" id="options-fresh">Reset game</button></div>
   <div class="op-actions"><button type="button" class="op-btn" id="options-done">Done</button></div>
 </dialog>
