@@ -188,7 +188,7 @@ function rowsOf(m, spec, lin, n, { req, slot, pod, home, frame, compare }) {
       out.stage = { label: capLine(home.strings.stages[stage] ?? stage), value: stage === "juvenile" ? fill(P.stageYoung, { until: note.ms != null ? growIn(note.ms) : turnsUntil(note.n) }) : turnsFor(note.n) };
       Object.assign(out, familyRows(m, mb, P, y, out.stage));
     }
-    out.now = P.places[mb.released ? "wild" : S.isAway(st, sv, mb) ? "trip" : "home"];
+    out.now = P.places[mb.released ? "wild" : S.isAway(st, sv, mb) ? "trip" : S.inStore(mb) ? "land" : "home"];
   }
   const ps = n.parents.map((id) => node.get(id)).filter(Boolean);
   if (ps.length && ps[0].kind === "pod") { const g = self.from?.g, w = P.podPlaces[g]; out.parents = [{ face: pod(sid, spec.l3.close.boxes.pod), name: w ? capLine(fill(P.pod, { place: w })) : P.podUnknown, pod: true }]; }
