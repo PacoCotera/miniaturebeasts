@@ -341,3 +341,4 @@ has both. The reference copy the bake reads gets the same rule from `tools/land/
 - The lands' words come from `data/land-beside.mjs` (`LAND_BESIDE_KIND`, written with `LAND_BESIDE` by `tools/bake-land-beside.mjs`)
   through `state/realm.mjs` `realm_land_kind`.
 - The new land version `f901589-17` holds the 48 Meadows (their edges changed), the 61 Cliffs and the 96 Hills and Tallwood lands.
+- A landmark's tile that the kind's own rule puts on the window's last column or row (`hold-spawns.mjs` `place_landmark`; 5 of the 96 new lands: a Hollow Tree's site in the Tallwood, a windstep's way up in the Hills) moves one tile in: `store/mapfile.mjs` refuses a map file with a landmark outside the place's 24 x 28, and the land would not load. None of the 109 lands before had one.
