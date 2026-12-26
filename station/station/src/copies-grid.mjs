@@ -24,10 +24,10 @@ const copyWord = (frame, trait, genome, copy) => {
   return one == null ? "" : engineWord(frame, trait, { ...genome, loci: { ...genome.loci, [id]: [one, one] } });
 };
 
-// The word she shows at one trait: a scale's engine word, or the one look of a set she shows (as her board shows it)
+// The word she shows at one trait: the engine's word, for a scale once placed and for a set once a look is lit (as her board shows it)
 function shownWord({ mibi, frame }, trait, model) {
-  if (model.shape === "scale") return model.shows == null ? "" : engineWord(frame, trait, mibi.genome);
-  return String(model.looks.find((look) => look.shows)?.look ?? "");
+  const lit = model.shape === "scale" ? model.shows != null : model.looks.some((look) => look.shows);
+  return lit ? engineWord(frame, trait, mibi.genome) : "";
 }
 // What she shows at one trait: { text, known }
 function showsOf(ctx, trait, model, shut) {
