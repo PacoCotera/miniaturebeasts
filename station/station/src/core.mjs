@@ -166,8 +166,7 @@ function holdOn(e) {
 }
 export function syncProps() { try { syncPropsNow(); } catch (e) { if (!holdOn(e)) throw e; } }
 // Whether the message's box is up in this frame. A message is counted from the frame after the one that sent it to the face: a room
-// not drawn yet (a cold Station, a long frame of pictures) is not drawn with its plate already run out; the frame that first sends it
-// shows its box.
+// not drawn yet (a cold Station, a long frame of pictures) is not drawn with its plate run out; the first frame to send it shows its box.
 function messageShown(host) {
   let fresh = false;
   if (FX.msgFrom !== FX.msgAt) {
