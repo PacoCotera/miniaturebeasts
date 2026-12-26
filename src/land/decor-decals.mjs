@@ -196,16 +196,28 @@ function node_in_drift(dc, px, py, edge_kept) {
   return false;
 }
 
-// Is the whole picture of a clump with its foot at (px, py) on open heather turf, and clear of a prop's picture?
-function heather_fits(dc, kind, px, py) {
-  const rs = dc.R, left = px - rs.decals.ax[kind], top = py - rs.decals.ay[kind];
-  const right = left + rs.decals.w[kind] - 1, bottom = top + rs.decals.h[kind] - 1;
+// Are all the tiles of the rectangle (in pixels) open heather turf?
+function heather_tiles_open(dc, left, top, right, bottom) {
   for (let ty = Math.floor(top / 48); ty <= Math.floor(bottom / 48); ty++) {
     for (let tx = Math.floor(left / 48); tx <= Math.floor(right / 48); tx++) {
       if (!in_map(dc.L, tx, ty) || !heather_ground(dc, tx, ty)) return false;
     }
   }
-  return !(rs.md.noOverlap && walls_hit(dc.sc.walls, left, top, rs.decals.w[kind], rs.decals.h[kind]));
+  return true;
+}
+
+// Is the whole picture of a clump with its foot at (px, py) on open heather turf, and clear of a prop's picture?
+function heather_fits(dc, kind, px, py) {
+  const rs = dc.R, left = px - rs.decals.ax[kind], top = py - rs.decals.ay[kind];
+  const wide = rs.decals.w[kind], high = rs.decals.h[kind];
+  if (!heather_tiles_open(dc, left, top, left + wide - 1, top + high - 1)) return false;
+  return !(rs.md.noOverlap && walls_hit(dc.sc.walls, left, top, wide, high));
+}
+
+// The cover of the tile's biome when heather may stand on the tile, else 0.
+function heather_cover(dc, tx, ty) {
+  const cover = in_map(dc.L, tx, ty) ? dc.R.heather[biome_row(dc, tx, ty)] : 0;
+  return cover > 0 && heather_ground(dc, tx, ty) ? cover : 0;
 }
 
 // Heather drifts on the open turf of the rectangle: a clump at each lattice node under a drift, whose picture lies wholly on open turf; the
@@ -214,8 +226,8 @@ export function heather_decals(dc, x0, y0, x1, y1, out) {
   const area = HEATHER_ROW_PX * HEATHER_COL_PX * (HEATHER_DRIFT_MIN + HEATHER_DRIFT_MAX) / 2;
   for (let ty = y0; ty <= y1; ty++) {
     for (let tx = x0; tx <= x1; tx++) {
-      const cover = in_map(dc.L, tx, ty) ? dc.R.heather[biome_row(dc, tx, ty)] : 0;
-      if (!(cover > 0) || !heather_ground(dc, tx, ty)) continue;
+      const cover = heather_cover(dc, tx, ty);
+      if (cover === 0) continue;
       drifts_near(dc, tx, ty, cover * 48 * 48 / area);
       if (dc.dec.drift.count > 0) heather_tile(dc, tx, ty, out);
     }
