@@ -111,6 +111,7 @@ test('a landmark found pays 3 Data once, with its name, and never again', () => 
   assert.deepEqual([game.note_kind[0], game.note_a[0], game.note_b[0]], [MSG_LANDMARK_PAID, 1, LM_CELL]);
   assert.equal(landmark_pay(game, 2, game_note_say), 0, 'paid once');
   assert.equal(game.hold.mat[MAT_D], 3);
+  assert.deepEqual(Array.from(game.trip.lm), [LM_CELL + 1, 0, 0, 0], 'the walk keeps the landmark it found, once');
   const st = { ...status_new(), msg_kind: MSG_LANDMARK_PAID, msg_a: 1, msg_b: LM_CELL, lm_name: 'Test Stone' };
   assert.equal(MSG_COMPOSE[MSG_LANDMARK_PAID](st), 'Test Stone · found · +3 Data');
   assert.equal(MSG_COMPOSE[MSG_LANDMARK_PAID]({ ...st, lm_name: '' }), 'A landmark · found · +3 Data');

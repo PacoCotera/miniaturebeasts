@@ -1,7 +1,7 @@
 // The crate whole and the places' pod ids of the save's record (format 3). record.mjs spreads them into save_new.
 import { POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, NO_CELL, GOT_NONE, LAND_MEADOWS } from '../../data/hold.mjs';
 import { BAY, WEV_MAX } from '../../data/cargo.mjs';
-import { MAP_CELLS, KNOWN_MAX } from '../../data/save-limits.mjs';
+import { MAP_CELLS, KNOWN_MAX, LM_TRIP_MAX } from '../../data/save-limits.mjs';
 
 // Format 3, the crate whole. A pod row everywhere keeps its species, the kind and numbers of its id (data/pod-id.mjs), its genome
 // seed and, in the case and the crates, the place it was taken in; her pod keeps her name's number. A crate keeps which end of the day it
@@ -12,6 +12,8 @@ export function whole_case_new() {
   return {
     exp_met_count: 0,
     exp_met: new Uint8Array(KNOWN_MAX),
+    exp_habits: 0,                       // format 58: a bit for each habit row the walk noted
+    exp_lm: new Uint16Array(LM_TRIP_MAX),   // format 58: the landmarks the walk found, cell + 1
     hold_pod_sp: new Uint8Array(POD_MAX),
     hold_pod_idk: new Uint8Array(POD_MAX),
     hold_pod_ida: new Int16Array(POD_MAX),

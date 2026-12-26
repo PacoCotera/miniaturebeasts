@@ -10,7 +10,7 @@
 // restore-dock.mjs write_*. A name is a run of letter codes ending in 0 (NAME_MAX letters and the end) in a list of MIBI_MAX of them: the
 // one text the dock carries is the player's own, typed at the Station.
 import { BAY } from '../data/cargo.mjs';
-import { MIBI_MAX, KNOWN_MAX, CARRY_MAX } from '../data/save-limits.mjs';
+import { MIBI_MAX, KNOWN_MAX, CARRY_MAX, LM_TRIP_MAX } from '../data/save-limits.mjs';
 import { LAND_MEADOWS } from '../data/hold.mjs';
 import {
   DOCK_VER, TRIP_MAX, REQ_MAX, RET_MAX, PEND_MAX, REFUSED_MAX, NAME_MAX, TIER_SHIELD, CARE_NO_GROWN, CARE_NO_MEM,
@@ -70,13 +70,13 @@ export function dock_new() {
     refused_seq: new Uint16Array(REFUSED_MAX),        // writer: dock_refused_put
     refused_id: new Int32Array(REFUSED_MAX),          // writer: dock_refused_put
     refused_why: new Uint8Array(REFUSED_MAX),         // writer: dock_refused_put
-    // writer: dock_trip_put, dock_trips_handed. The trips made and not yet handed to the Station.
-    trip_n: 0,
+    trip_n: 0,   // writer: dock_trip_put, dock_trips_handed. The trips made and not yet handed to the Station.
     trip_num: new Uint16Array(TRIP_MAX),              // writer: dock_trip_put. The expedition's number.
     // writer: dock_trip_put. The mibi that walked with him: none when he walked alone (a partner on the field is not recorded).
     trip_partner: new Int32Array(TRIP_MAX).fill(-1),
     trip_places: new Uint8Array(TRIP_MAX),            // writer: dock_trip_put. A bit for each ground entered (1 << GROUND_*).
     trip_storm: new Uint8Array(TRIP_MAX), trip_days: new Uint8Array(TRIP_MAX), trip_walked: new Uint8Array(TRIP_MAX),
+    trip_habits: new Uint32Array(TRIP_MAX), trip_lm: new Uint16Array(TRIP_MAX * LM_TRIP_MAX),   // dock_trip_learned: habit rows; cell + 1
     trip_carried_n: new Uint8Array(TRIP_MAX),         // writer: dock_trip_put
     trip_carried: new Int32Array(TRIP_MAX * CARRY_MAX),   // writer: dock_trip_put. Who was with him, as the carried list stood at the end.
   };
@@ -248,6 +248,8 @@ export function dock_trip_put(dock, num, places, storm) {
   dock.trip_storm[at] = storm;
   dock.trip_days[at] = 0;
   dock.trip_walked[at] = 0;
+  dock.trip_habits[at] = 0;
+  for (let k = 0; k < LM_TRIP_MAX; k++) dock.trip_lm[at * LM_TRIP_MAX + k] = 0;
   dock.trip_carried_n[at] = dock.carried_n;
   for (let k = 0; k < CARRY_MAX; k++) dock.trip_carried[at * CARRY_MAX + k] = k < dock.carried_n ? dock.carried[k] : 0;
   dock.trip_n += 1;
@@ -260,6 +262,12 @@ export function dock_trip_span(dock, days, walked) {
   dock.trip_walked[dock.trip_n - 1] = Math.min(walked, TRIP_SPAN_MAX);
 }
 
+// What the walk noted and found, for the trip just put (the last one): the habit rows and the landmark cells (cell + 1) of game.trip.
+export function dock_trip_learned(dock, habits, lm) {
+  dock.trip_habits[dock.trip_n - 1] = habits;
+  for (let k = 0; k < LM_TRIP_MAX; k++) dock.trip_lm[(dock.trip_n - 1) * LM_TRIP_MAX + k] = lm[k];
+}
+
 function trip_move(dock, to, from) {
   dock.trip_num[to] = dock.trip_num[from];
   dock.trip_partner[to] = dock.trip_partner[from];
@@ -267,6 +275,8 @@ function trip_move(dock, to, from) {
   dock.trip_storm[to] = dock.trip_storm[from];
   dock.trip_days[to] = dock.trip_days[from];
   dock.trip_walked[to] = dock.trip_walked[from];
+  dock.trip_habits[to] = dock.trip_habits[from];
+  for (let k = 0; k < LM_TRIP_MAX; k++) dock.trip_lm[to * LM_TRIP_MAX + k] = dock.trip_lm[from * LM_TRIP_MAX + k];
   dock.trip_carried_n[to] = dock.trip_carried_n[from];
   for (let k = 0; k < CARRY_MAX; k++) dock.trip_carried[to * CARRY_MAX + k] = dock.trip_carried[from * CARRY_MAX + k];
 }
@@ -335,6 +345,7 @@ export function dock_out_new() {
     trip_partner: new Int32Array(TRIP_MAX).fill(-1),
     trip_places: new Uint8Array(TRIP_MAX),
     trip_storm: new Uint8Array(TRIP_MAX), trip_days: new Uint8Array(TRIP_MAX), trip_walked: new Uint8Array(TRIP_MAX),
+    trip_habits: new Uint32Array(TRIP_MAX),
     trip_carried_n: new Uint8Array(TRIP_MAX),
     trip_carried: new Int32Array(TRIP_MAX * CARRY_MAX),
   };
@@ -373,6 +384,7 @@ function dock_out_trips(out, dock) {
     out.trip_storm[i] = dock.trip_storm[i];
     out.trip_days[i] = dock.trip_days[i];
     out.trip_walked[i] = dock.trip_walked[i];
+    out.trip_habits[i] = dock.trip_habits[i];
     out.trip_carried_n[i] = dock.trip_carried_n[i];
     for (let k = 0; k < CARRY_MAX; k++) out.trip_carried[i * CARRY_MAX + k] = dock.trip_carried[i * CARRY_MAX + k];
   }

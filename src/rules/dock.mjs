@@ -22,7 +22,7 @@ import { bay_take, report_set_sealed } from '../state/bay.mjs';
 import {
   dock_set_seated, dock_set_said, dock_set_dock_seen, dock_set_carry_seen, dock_set_probe, dock_set_out, dock_set_exp_shield, dock_set_lead,
   dock_known_add, dock_mibi_add, dock_mibi_set,
-  dock_mibi_release, dock_carry_add, dock_carry_remove, dock_refused_put, dock_trip_put, dock_trip_span, dock_mibi_find,
+  dock_mibi_release, dock_carry_add, dock_carry_remove, dock_refused_put, dock_trip_put, dock_trip_span, dock_trip_learned, dock_mibi_find,
   dock_carried_find, dock_known_has,
   dock_out_fill,
 } from '../state/dock.mjs';
@@ -134,6 +134,7 @@ export function dock_trip_note(game, world, num, days, walked) {
   for (let i = 0; i < MAP_CELLS; i++) if (game.place[i].exp_in !== 0) places |= 1 << world.lv[i].ground;
   dock_trip_put(game.dock, num, places, game.weather.trip);
   dock_trip_span(game.dock, days, walked);
+  dock_trip_learned(game.dock, game.trip.habits, game.trip.lm);
 }
 
 // ---------------------------------------------------------------- what the Station says back

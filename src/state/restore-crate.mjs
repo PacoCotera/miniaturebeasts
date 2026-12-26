@@ -109,6 +109,8 @@ export function load_crate(rec, game) {
   trip.camps = rec.day_camps;
   trip.met_n = rec.exp_met_count;
   for (let i = 0; i < KNOWN_MAX; i++) trip.met[i] = rec.exp_met[i];
+  trip.habits = rec.exp_habits;
+  trip.lm.set(rec.exp_lm);
   load_hold_ids(rec, game);
   load_bay_pods(rec, game);
   load_bay_world(rec, game);
@@ -184,6 +186,8 @@ export function write_crate(rec, game) {
   rec.day_camps = trip.camps;
   rec.exp_met_count = trip.met_n;
   for (let i = 0; i < KNOWN_MAX; i++) rec.exp_met[i] = trip.met[i];
+  rec.exp_habits = trip.habits;
+  rec.exp_lm.set(trip.lm);
   write_hold_ids(rec, game);
   write_bay_pods(rec, game);
   write_bay_world(rec, game);
