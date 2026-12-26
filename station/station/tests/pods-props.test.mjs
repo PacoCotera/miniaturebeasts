@@ -77,6 +77,18 @@ test("every focus target the props list is a target of the state's graph, and ev
   }
 });
 
+test("her page: the chapter rows of every kind start under what she can spend and end, with the two buttons, above the foot", () => {
+  const Wd = spec.regions.page.wide;
+  for (const id of SPECIES) {
+    const st = home(0); S.seedAdults(st, id, 5, 1, settings); const m = st.mibis[0], n = frameOf(id).chapters.length;
+    const v = body(model(st, { view: "room", page: m.id, lane: 0 }, "rail")), stage = v.requests.find((r) => r.kind === "pagestage");
+    const cells = stage.rows.cells, last = cells[n - 1], btn = stage.buttons[0];
+    assert.equal(cells[0].y, Wd.rows.top, id + ": the first row stands under her supplies, not over her name");
+    assert.ok(last.y + stage.rows.h <= btn.y, id + ": the rows end above the buttons");
+    assert.ok(btn.y + btn.h <= Wd.rect[3] - 11, id + ": the buttons end above the foot");
+    assert.ok(stage.rows.h >= 40 || n > 7, id + ": a row of a live kind (seven chapters at most) is not squeezed below 40");
+  }
+});
 test("her page (station-match-3 slice 1a): her own state, not the pod reading screen: name, origin, the tag, ONE stage picture with the chips on her body and the ring on the chapter in hand, the rows' words, the foot line", () => {
   const st = home(0); S.seedAdults(st, "S01", 5, 1, settings); const m = st.mibis[0], fr = frameOf("S01"); m.page = { looked: [], sights: {} }; const v = body(model(st, { view: "room", page: m.id, lane: 0 }, "rail")), R = v.props.regions;
   assert.deepEqual(R.page.hand.items.map((one) => one.glyph), [false, false, false, true], "care kind: three counters, then her samples");
