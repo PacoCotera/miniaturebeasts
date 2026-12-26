@@ -59,7 +59,13 @@ function entryRing(opts, row, count) {
   const at = opts.cap != null ? ["caps", opts.cap] : row >= 0 ? ["shelf", row] : opts.last && count ? ["shelf", count - 1] : null;
   return at ? { z: at[0], i: at[1] } : undefined;
 }
-const startRing = (host, opts, row, count, left) => entryRing(opts, row, count) ?? keptRing(host, ...left);
+const startRing = (host, opts, row, count, left) => (opts.cap == null && !opts.open && !opts.arrival && readyRing(host))
+  || entryRing(opts, row, count) || keptRing(host, ...left);
+// The ring on a capsule that is ready to hatch (the first), else nothing: it goes there before a shelf row or a capsule still growing.
+function readyRing(host) {
+  const at = S.readyCapsule(host.st, host.settings, host.now());
+  return at >= 0 ? ringAt("caps", at) : null;
+}
 // Coming back with no place named: the capsule or row he left (from the chip, the row he came from); a ready capsule still comes first.
 function keptRing(host, was, wasRow) {
   if (!was || pods(host).arrival || S.readyCapsule(host.st, host.settings, host.now()) >= 0) return undefined;
@@ -309,7 +315,8 @@ function growAct(host, pod, armed) {
     ) : Sg.noCapsule);
     return;
   }
-  host.save(); state.view = "nursery"; state.askGo = false; state.chosenCap = null; state.ring = ringAt("caps", result.capsule); state.first = 0;
+  host.save(); state.view = "nursery"; state.askGo = false; state.chosenCap = null; state.first = 0;
+  state.ring = readyRing(host) ?? ringAt("caps", result.capsule);
   host.say(fill(Sg.grew, { when: MINUTES(Sg, N.capsuleOf(host.st, result.capsule, host.settings, host.now()).left) }));   // the capsule's own wall-clock minutes left (one number, as its label and plate show), not the bud's full-pace minutes
 }
 // ✓ on Let it go: two presses of ✓ (the page's act; the old held ✓ lived on the rack).
