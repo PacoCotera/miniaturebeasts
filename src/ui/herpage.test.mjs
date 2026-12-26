@@ -2,17 +2,17 @@
 // pod is. Run: node --test src/ui/herpage.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SP_UNTUVA, SP_TUIKIS } from '../data/species.mjs';
+import { SP_UNTUVA, SP_TUIKIS, SP_RUPAR, SP_WICKLE } from '../data/species.mjs';
 import { WORD_HER_KIND_TUIKIS } from '../data/ease-words.mjs';
 import { ACT_LEFT, ACT_RIGHT, ACT_UP } from '../data/codes.mjs';
 import { HER_POD_BED, HER_POD_NONE, HER_HABIT_HELD } from '../data/her.mjs';
 import {
   WORD_HER_KEEPS, WORD_HER_COUNT, WORD_HER_HABIT, WORD_HER_SAMPLE, WORD_HER_SAMPLE_JOIN, WORD_HER_IN_CASE, WORD_HER_ROOMS,
 } from '../data/her-words.mjs';
-import { HAB_SLEEP, HAB_SAMPLE, REC_NOTED, REC_KEPT, HAB_ROW_UNTUVA } from '../data/habit.mjs';
+import { HAB_SLEEP, HAB_SWAY, HAB_SAMPLE, REC_NOTED, REC_KEPT, HAB_ROW_UNTUVA } from '../data/habit.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { game_new } from '../state/game.mjs';
-import { night_met_add } from '../state/night.mjs';
+import { night_met_add, night_has_page, night_has_her_page } from '../state/night.mjs';
 import { her_record_new } from '../rules/her.mjs';
 import { herpage_build, herpage_open, herpage_close, herpage_is_open, herpage_id, herpage_key, herpage_show } from './herpage.mjs';
 import { screens_fixture, said_since, hud_pieces, page_art } from './screens-fixture.mjs';
@@ -119,4 +119,29 @@ test("an Untuva's page draws her own picture, a Loika's page the Loika's", () =>
   rec.name_no = 1;
   herpage_show(rec, 0);
   assert.equal(picture(), page_art.her.dsc);
+});
+
+test("a Rupar has a page, and her flags still do not make her a kind the rules treat as having one", () => {
+  const game = game_new();
+  night_met_add(game.night, 3, (SP_RUPAR << 8) | 1);
+  assert.equal(night_has_her_page(game.night, 3), 1);
+  assert.equal(night_has_page(game.night, 3), 0);
+  const rec = her_record_new();
+  rec.name_no = (SP_RUPAR << 8) | 1;
+  herpage_show(rec, 0);
+  assert.equal(log.filter((call) => call.name === 'image_set_src').pop().args[1], page_art.her_rupar.dsc);
+});
+
+test("a Wickle's habit and its keepsake, too long for one line, are each said whole, the keepsake on its own line", () => {
+  const rec = her_record_new();
+  rec.name_no = (SP_WICKLE << 8) | 1;
+  rec.habit[HAB_SWAY] = REC_NOTED | REC_KEPT | HER_HABIT_HELD;
+  const from = log.length;
+  herpage_show(rec, 0);
+  const said = said_since(log, from);
+  assert.ok(said.includes('swaying with the stems'));
+  assert.ok(said.includes('tuft of her plume' + WORD_HER_SAMPLE_JOIN + WORD_HER_IN_CASE));
+  const row = (text) => log.slice(from).find((call) => call.name === 'label_set_text' && call.args[1] === text).args[0];
+  const at = (text) => log.slice(from).filter((call) => call.name === 'obj_set_pos' && call.args[0] === row(text)).pop().args;
+  assert.ok(at('tuft of her plume' + WORD_HER_SAMPLE_JOIN + WORD_HER_IN_CASE)[2] > at('swaying with the stems')[2]);
 });

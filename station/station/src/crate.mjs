@@ -12,14 +12,14 @@ const STORES = [["e", "energy"], ["d", "data"], ["s", "essence"]];
 export const findOf = (sample) => ({
   name: sample.name ?? NOT_NAMED, item: sample.item, habit: sample.habit, species: sample.sp == null ? null : speciesId(sample.sp),
 });
-// -> { num, days, walked, gained: { energy, data, essence }, things: [pod { id } | supplies | find { find }] }
+// -> { num, days, walked, met (the species met), habits (the habit rows noted), landmarks (the names found; both none when the record has none), gained: { energy, data, essence }, things: [pod { id } | supplies | find { find }] }
 export function crateOf(play) {
   const crate = play.c, got = play.gained, things = play.ids.map((id) => ({ kind: "pod", id }));
   if (got.e || got.d || got.s) things.push({ kind: "supplies" });
   for (const sample of crate.samples || []) things.push({ kind: "find", find: findOf(sample) });
   const met = [...new Set((crate.met || []).map(metId).filter(Boolean))];
   const gained = { energy: got.e, data: got.d, essence: got.s };
-  return { num: crate.n, days: crate.days | 0, walked: crate.walked | 0, met, gained, things };
+  return { num: crate.n, days: crate.days | 0, walked: crate.walked | 0, met, habits: crate.habits ?? [], landmarks: crate.landmarks ?? [], gained, things };
 }
 
 // The crate screen's state while it shows: { crate, at (the thing lifted now, -1 while none), opened,

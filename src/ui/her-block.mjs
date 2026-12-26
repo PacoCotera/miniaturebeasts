@@ -8,8 +8,8 @@ import {
   HAB_NONE, HAB_N, HAB_SAMPLE, HAB_NOUN, habit_row, GOT_COAT, GOT_FACE, GOT_PLACE, REC_KEPT, REC_SHARP_COAT, REC_SHARP_FACE,
 } from '../data/habit.mjs';
 import {
-  HER_BLOCK_MAX, HER_BLOCK_X, HER_BLOCK_RIGHT, HER_BLOCK_STEP, HER_BLOCK_SQUARE_X, HER_BLOCK_SQUARE_Y, HER_BLOCK_SQUARE, HER_BLOCK_WORD_DX,
-  HER_BLOCK_WORD_DY, HER_BLOCK_GAP, HER_HABIT_HELD,
+  HER_BLOCK_MAX, HER_BLOCK_X, HER_BLOCK_RIGHT, HER_BLOCK_STEP, HER_BLOCK_LINE, HER_BLOCK_SPACE, HER_BLOCK_SQUARE_X, HER_BLOCK_SQUARE_Y,
+  HER_BLOCK_SQUARE, HER_BLOCK_WORD_DX, HER_BLOCK_WORD_DY, HER_BLOCK_GAP, HER_HABIT_HELD,
 } from '../data/her.mjs';
 import {
   WORD_HER_HABIT, WORD_HER_ROOMS, WORD_HER_SAMPLE, WORD_HER_SAMPLE_OWN, WORD_HER_SAMPLE_JOIN, WORD_HER_IN_CASE, WORD_HER_HOME,
@@ -70,23 +70,34 @@ function squares_show(i, bits, y) {
   }
 }
 
-// Block `i` for the habit of row `row` at y (bits: her page's record of it), or put away (row HAB_NONE).
+// Does the keepsake not fit at the right of the habit's name (the Wickle's longer words): it then goes on its own line below.
+function stacked(row, bits) {
+  if ((bits & REC_KEPT) === 0 || HAB_SAMPLE[row] === 0) return 0;
+  const name_end = HER_BLOCK_X + type_w(type_clean(WORD_HER_HABIT[row]), 0);
+  return name_end + HER_BLOCK_SPACE + type_w(type_clean(sample_words(row, bits)), 0) > HER_BLOCK_RIGHT ? 1 : 0;
+}
+
+// Block `i` for the habit of row `row` at y (bits: her page's record of it), or put away (row HAB_NONE). Returns the block's height.
 function block_show(i, row, bits, y) {
   const kept = (bits & REC_KEPT) !== 0 && HAB_SAMPLE[row] !== 0;
+  const below = row !== HAB_NONE && stacked(row, bits) === 1 ? HER_BLOCK_LINE : 0;
   put(rows[i].name, WORD_HER_HABIT[row], HER_BLOCK_X, row !== HAB_NONE ? y : SCREEN_H);
-  put_right(rows[i].sample, kept ? sample_words(row, bits) : '', HER_BLOCK_RIGHT, kept ? y : SCREEN_H);
-  squares_show(i, bits, y);
+  const said = kept ? sample_words(row, bits) : '';
+  if (below !== 0) put(rows[i].sample, said, HER_BLOCK_X, y + HER_BLOCK_LINE);
+  else put_right(rows[i].sample, said, HER_BLOCK_RIGHT, kept ? y : SCREEN_H);
+  squares_show(i, bits, y + below);
+  return HER_BLOCK_STEP + below;
 }
 
 // The blocks from y down, shake, calm, sleep, each of a habit noted. Returns where the next piece of the page starts.
 export function her_block_show(rec, y) {
   let i = 0;
+  let at = y;
   for (let hab = HAB_N - 1; hab > HAB_NONE; hab--) {
     if (rec.habit[hab] === 0) continue;
-    block_show(i, habit_row(rec.name_no >> 8, hab), rec.habit[hab], y + i * HER_BLOCK_STEP);
+    at += block_show(i, habit_row(rec.name_no >> 8, hab), rec.habit[hab], at);
     i += 1;
   }
-  const shown = i;
   for (; i < HER_BLOCK_MAX; i++) block_show(i, HAB_NONE, 0, SCREEN_H);
-  return y + shown * HER_BLOCK_STEP;
+  return at;
 }

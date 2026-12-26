@@ -6,7 +6,7 @@
 import { LAND_BAKED } from './data/map.mjs';
 import { LAND_MEADOWS } from './data/hold.mjs';
 import { MAP_W, MAP_H, PHASE_START } from './data/expedition.mjs';
-import { SAVE_OK } from './data/save-limits.mjs';
+import { SAVE_OK, LM_SPAN } from './data/save-limits.mjs';
 import { LOAD_OK } from './data/load.mjs';
 import { world_land_beside } from './state/world.mjs';
 import { realm_cell_across, realm_neighbour } from './state/realm.mjs';
@@ -47,6 +47,23 @@ export function cross_begin(own, main) {
   lands.main = main;
   for (const set of own) { link(set.world); away_ahead(main.play, set); }
   away_refill(main.play);
+  lm_lands_ahead(main.play);
+}
+
+// The map of the land of `slot` when it is in hand, else null (the landmarks a trip names are read from their own land's map).
+export function cross_map(slot) {
+  const map = lands.sets.get(slot)?.map;
+  return map === undefined || map === null ? null : map;
+}
+
+// The lands the landmarks of the walk and of the trips waiting name are fetched when not in hand (a game opened after a reload holds the
+// Meadows and the land in play only), so the dock can name each by its own land's map.
+function lm_lands_ahead(play) {
+  const codes = [...play.game.trip.lm, ...play.game.dock.trip_lm];
+  for (const code of codes) {
+    const slot = code === 0 ? -1 : ((code - 1) / LM_SPAN) | 0;
+    if (slot >= 0 && !lands.sets.has(slot) && !lands.pending.has(slot)) cross_fetch(play, slot);
+  }
 }
 
 // The places the put-away text of the land of `set` names are fetched (a land is whole when he comes back to it, not only its edge): the

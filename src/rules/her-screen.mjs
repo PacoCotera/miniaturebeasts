@@ -4,7 +4,7 @@
 // Reads the game; writes nothing.
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_SUNS } from '../data/species.mjs';
 import { ROW_TRUNDLE, ROW_LUMBER, habit_row } from '../data/habit.mjs';
 import { night_is_named } from '../state/night.mjs';
 import { sight_reaches } from './sight.mjs';
@@ -20,9 +20,9 @@ function nameable(game, here, i) {
   return (SP_FLAGS[here.cr_sp[i]] & SPF_ROUTINE) !== 0 && night_is_named(game.night, here.cr_id[i]) === 1 && here.cr_hide[i] === 0;
 }
 
-// Is creature i of the place one the page may name: named, not hiding, of a kind that keeps a routine or a round (Loika, Untuva).
+// Is creature i of the place one the page may name: named, not hiding, of a kind that keeps a routine or a round, or the Rupar.
 function paged(game, here, i) {
-  const keeps = (SP_FLAGS[here.cr_sp[i]] & (SPF_ROUTINE | SPF_ROUND)) !== 0;
+  const keeps = (SP_FLAGS[here.cr_sp[i]] & (SPF_ROUTINE | SPF_ROUND | SPF_SUNS)) !== 0;
   return keeps && night_is_named(game.night, here.cr_id[i]) === 1 && here.cr_hide[i] === 0;
 }
 

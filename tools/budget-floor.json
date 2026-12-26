@@ -1,5 +1,5 @@
 {
- "total": 2715793,
+ "total": 2715929,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -12,9 +12,9 @@
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the tables by creature id (the night's record and her pages)": 56495,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 37418
+  "the game record, without its places": 37522
  },
- "internal": 170792,
+ "internal": 170928,
  "raises": [
   {
    "before": 2496710,
@@ -689,6 +689,17 @@
    ],
    "why": "LEAD RULING (bus 9b12dd7464, 12-26 05:15; the lead's ruling, not the owner's; in decisions.md): yes, raise the memory floor by 32 bytes, no more, for the byte-each version (days and places, held at 255) of the trip record, PR 1481. Reason: the homecoming the owner approved needs the two numbers, the fit round was tried, and narrowing the partner field would change the frozen record for more risk.",
    "commit": "76a0c0fd7e"
+  },
+  {
+   "before": 2715793,
+   "after": 2715929,
+   "rows": [
+    "the total: 2715793 -> 2715929",
+    "the internal rows: 170792 -> 170928",
+    "the game record, without its places: 37418 -> 37522"
+   ],
+   "why": "LEAD RULING 12-26 14:21: the memory floor rises by 136 bytes (2715793 to 2715929), no more, for the habits and landmarks of an ended expedition (PR 1503)",
+   "commit": "3212632678"
   }
  ]
 }

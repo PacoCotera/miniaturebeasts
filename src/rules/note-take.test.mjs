@@ -176,3 +176,15 @@ test('a habit in play is noted at a range a plain sight noted today: a habit\'s 
   assert.equal(note_take(s.g, s.lv, null, s.i), 0);   // once a range a play
   assert.equal(note_pending(s.g, s.i), 0);
 });
+
+test('the walk keeps the habit it noted (its row), once; a plain sight is no habit and notes none', () => {
+  const sight = scene(6);
+  note_take(sight.g, sight.lv, null, sight.i);
+  assert.equal(sight.g.trip.habits, 0, 'a plain sight names no habit');
+  game_cr_hab_start(sight.g, sight.i, HAB_CALM, 0, 2);
+  note_take(sight.g, sight.lv, null, sight.i);
+  assert.equal(sight.g.trip.habits, 1 << HAB_CALM);
+  const sleeper = scene(6, 1560, 1);
+  note_take(sleeper.g, sleeper.lv, null, sleeper.i);
+  assert.equal(sleeper.g.trip.habits, 1 << HAB_SLEEP, 'a Loika asleep is the sleep row');
+});
