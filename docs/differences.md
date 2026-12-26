@@ -346,10 +346,10 @@ The creature ratchet rose by three presses on 2026-12-22 because the Wickle live
   15 of 15, the Hills 9 of 9 (the other 14 meet plain rock). A rim line across scree is no wall (`level_rim`, `edge_landing`): before that
   fix 19 of 79 (the Cliffs 5 of 21, the Meadows 5 of 15). Without her nothing new opens. They only add ways over walls that are shut.
   *The reference moves.* Opening the Hills and the Tallwood changes the land of seed 1 (the ways up of its realm are 139, the reference's 134; the cell, sector and window sums follow). The land tests pin the patched reference (`tools/land/ref-make.sh`), not the old land, and every land checker (realm, region, terrain 1 to 3) reads equal against it.
-  *Heather.* The Hills' open turf grows the set's `shrub-heather` decal (`land/decor-decals.mjs` `heather_decals`; the odds a tile are a
-  row of `decor-k.mjs` `HEATHER_ODDS`, 0.016 for the biome `downs`: an open place of 24 x 28 shows about 10 to 16 tufts, none on paths, rock
-  or water). It is the port's own and no other biome has it; the land checker `check-decor` compares decals with the reference, so it
-  differs by exactly these decals in the Hills' cells (it is not part of CI). Nothing new is painted.
+  *Heather (lands-open-two-6).* The Hills' open turf grows heather in drifts of 6 to 30 clumps (the art desk's six signed pictures, a lattice 10 px
+  across and 6 down, about 29 percent of the turf; `land/decor-decals.mjs` `heather_decals`, the cover a row of `decor-k.mjs` `HEATHER_COVER`),
+  none on paths, rock, water or the tile of a find or landmark. It is the port's own and no other biome has it; the land checker `check-decor`
+  compares decals with the reference, so it differs by exactly these decals in the Hills' cells (it is not part of CI).
   *The Hills' ground.* The Hills do draw the turf fill (`top` 13: tiles 145 to 147, the `turf` row of the pairs, 0xaac46e): but the plateau
   ground of every place, the Meadows' too, is the cliff-top fill, which is the same tile 145 (row 28), drawn over it, so the open ground
   of the Hills and of the Meadows is one flat colour. Only the grass tiles (99, 0x74a65d) are darker: they show as soft patches in the

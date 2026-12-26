@@ -6,7 +6,7 @@
 import { PATCH_WORDS } from './content-k.mjs';
 
 export const IR_PROP_CAP = 2304;    // the props of a cell's IR: its decor window (1024 at most), reed clumps (1024) and set pieces' walls
-export const IR_DECAL_CAP = 4096;   // the decals of a cell's area (the densest seeded cell holds about 1,500)
+export const IR_DECAL_CAP = 16384;   // the decals of a cell's area (a Hills cell with its heather holds up to about 8,500)
 export const IR_REED_CAP = 64;      // the reed banks of a cell: as the hold's REED_CAP
 export const IR_CLUMP_CAP = 1024;   // the reed clumps of a cell
 export const IR_LIST_CAP = 16;      // the ways up, falls and earth banks of a cell: as the cell record's lists

@@ -24,7 +24,7 @@ import { CELL_W, CELL_H, LAND_W, LAND_H, LAND_M } from './cell-k.mjs';
 import { TV_CLIFF, LAND_GRASS_FAMILY } from './terrain-k.mjs';
 import { PATCH_WORDS, PATCH_TILES } from './content-k.mjs';
 import { IR_LIST_CAP, PX, FOOT_X, FOOT_Y, CLUSTER_SET, PATCH_ON_TOP } from './ir-k.mjs';
-import { ir_kinds_new, ir_lists_new, ir_rects_new, ir_decor_place, ir_prop_add, ir_sort } from './ir-decor.mjs';
+import { ir_kinds_new, ir_lists_new, ir_rects_new, ir_decor_place, heather_clear, ir_prop_add, ir_sort } from './ir-decor.mjs';
 
 function patch_values(terrains) {
   const out = new Uint8Array(PATCH_WORDS.length);
@@ -179,6 +179,7 @@ function land_cell_ir(context, cell_x, cell_y, record) {
   record.reeds.n = 0;
   ir_decor_place(record.D, record.L, record);
   land_hold(hold_input(record), record.S);
+  heather_clear(record.D, record);
   tone_make(context, record);
   set_props(record);
   ir_sort(record.L, record.K);

@@ -49,12 +49,21 @@ export const STEP_GROWN = 2;
 export const TAG = { SEED: 100, POS: 200, JIT: 300, GROW: 400, SIZE: 500, KIND: 600, USE: 700, HOLLOW: 800, CLUMP: 900, FLOWER: 910,
     FLKIND: 920, FLOFF: 930, TUFT: 940, TUFTKIND: 950, NUDGE: 960, REED: 970,
   PAD: 980, PEB: 990, MEM: 1000, SHRUB: 1010, REEDB: 1020, FLECK: 1030, OVERLAP: 1040, ROCK: 1050, SC: 1060,
-  HEATH: 1070, HEATH_KIND: 1071, HEATH_X: 1072, HEATH_Y: 1073, GROUND: 1100 };
+  HEATH: 1070, HEATH_KIND: 1071, HEATH_X: 1072, HEATH_Y: 1073, HEATH_DX: 1074, HEATH_DY: 1075, HEATH_DR: 1076, HEATH_EDGE: 1077,
+  GROUND: 1100 };
 
-// The port's own scatter of the Hills (lands-open-two-2): heather on the open turf of a biome, the odds a tile (a place of 24 x 28 holds
-// about 10 to 16 tufts at 0.016). The decal is the set's `shrub-heather` (and its mirror); a biome not named here has none.
-export const HEATHER_ODDS = { downs: 0.016 };
-export const HEATHER_WORDS = ['shrub-heather', 'shrub-heather-m'];
+// The port's own ground cover of the Hills (lands-open-two-6): heather in drifts on the open turf of a biome. The number is the share of the
+// biome's open turf the drifts are tried for (they draw about 29 percent of it). A drift is 6 to 30 clumps of a lattice (10 px across, 6 down,
+// odd rows 5 px over, 2 px of jitter: the art desk's signed spacing); a biome not named here has none.
+export const HEATHER_COVER = { downs: 0.38 };
+export const HEATHER_SIZE = [12, 9];   // each clump's picture, and the pixel of it that stands on the point it is drawn at
+export const HEATHER_FOOT = [6, 8];
+export const HEATHER_COL_PX = 10;
+export const HEATHER_ROW_PX = 6;
+export const HEATHER_DRIFT_MIN = 6;
+export const HEATHER_DRIFT_MAX = 30;
+export const HEATHER_WORDS = ['shrub-heather', 'shrub-heather-m', 'shrub-heather-b', 'shrub-heather-b-m', 'shrub-heather-c',
+  'shrub-heather-c-m'];
 
 export const CS = 16;              // the coarse cells of the seed index, in tiles
 export const REGROW_SPARSE = 0.2;  // the share of the trees a ring took that grows again where trees are sparse

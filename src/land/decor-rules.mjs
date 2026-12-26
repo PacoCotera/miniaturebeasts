@@ -6,7 +6,8 @@
 // A kind is a code; R.words holds its word (written only by the baker), R.rank the place of its word in the alphabet (the reference
 // sorts a list by the word).
 import { num_sort } from './num.mjs';
-import { FAM_N, FAM_WORDS, K_FIXED, SC_KINDS, SC_SLOTS, SC_STEPS, REGROW_DENSE, HEATHER_ODDS, HEATHER_WORDS } from './decor-k.mjs';
+import { FAM_N, FAM_WORDS, K_FIXED, SC_KINDS, SC_SLOTS, SC_STEPS, REGROW_DENSE } from './decor-k.mjs';
+import { HEATHER_COVER, HEATHER_WORDS, HEATHER_SIZE, HEATHER_FOOT } from './decor-k.mjs';
 
 const GROUND_WORDS = ['litter', 'drygrass', 'turf', 'scree'];
 const ENTRY_KINDS = 8;   // most kinds an entry of the ground table lists
@@ -177,11 +178,22 @@ function rules_reeds(R, mr, words) {
   R.waterSprite = sh.looks.length;
 }
 
-// The heather of a biome's open turf: the odds a tile by biome, and the codes of the decal and its mirror.
+// The heather of a biome's open turf: the share of open turf under drifts by biome, and the codes of the decal and its mirror.
 function rules_heather(rs, words) {
-  rs.heather = Float64Array.from(rs.biomeWords, (wn) => HEATHER_ODDS[wn] || 0);
-  rs.heatherBase = code_of(words, HEATHER_WORDS[0]);
-  code_of(words, HEATHER_WORDS[1]);
+  rs.heather = Float64Array.from(rs.biomeWords, (wn) => HEATHER_COVER[wn] || 0);
+  rs.heatherKinds = HEATHER_WORDS.map((word) => code_of(words, word));
+}
+
+// The six heather pieces (the art desk's signed clumps and their mirrors), all one size and foot: the port's own, as set.json (the reference's
+// bytes) holds only two of them.
+function heather_sprites(rules) {
+  for (const code of rules.heatherKinds) {
+    rules.decals.has[code] = 1;
+    rules.decals.w[code] = HEATHER_SIZE[0];
+    rules.decals.h[code] = HEATHER_SIZE[1];
+    rules.decals.ax[code] = HEATHER_FOOT[0];
+    rules.decals.ay[code] = HEATHER_FOOT[1];
+  }
 }
 
 function sprites_of(table, words) {
@@ -231,6 +243,7 @@ export function decor_rules(mr, set, pj) {
   R.padClear = mr.water.padClear;
   R.props = sprites_of(set.props, R.words);
   R.decals = sprites_of(set.decals, R.words);
+  heather_sprites(R);
   R.decalRock = Uint8Array.from(R.words.map((w) => (/^rock-turf/.test(w) ? 1 : 0)));
   rules_rank(R);
   return R;

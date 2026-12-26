@@ -337,8 +337,13 @@ has both. The reference copy the bake reads gets the same rule from `tools/land/
   (up the scree, over the border, down to ground): 69 of the Tallwood's 79 borders with scree take him over, a median of 1 a land, least 0,
   most 5 over all 48 lands (the Cliffs 17 of 21, the Meadows 15 of 15, the Hills 9 of 9; the other 10 and 4 meet plain rock). They only add
   ways over walls that are shut.
-- The Hills' open turf grows heather (`land/decor-decals.mjs` `heather_decals`, the odds in `decor-k.mjs` `HEATHER_ODDS`: 0.016 a tile in the biome
-  `downs`; about 10 to 16 tufts in an open place; the set's `shrub-heather` decal and its mirror; never on paths, rock or water).
+- The Hills' open turf grows heather in drifts (lands-open-two-6; `land/decor-decals.mjs` `heather_decals`; `decor-k.mjs` `HEATHER_COVER` is one
+  number a biome, the share of its open turf under drifts: 0.38 for `downs`, which draws about 29 percent of the turf). A drift is 6 to 30 clumps
+  on a lattice 10 px across and 6 down (odd rows 5 px over, 2 px of jitter): the art desk's signed spacing. One drift is tried in each tile's
+  square, from the land's seed (same land, same heather). A clump's whole picture lies on open turf (never on a path, rock, water, a stair or
+  flank, or under a prop's picture) and `heather_clear` (`ir-decor.mjs`) drops the clumps on the tile of a find or the landmark. The six
+  signed pictures (`shrub-heather`, `-b`, `-c` and their mirrors, 12 x 9, foot 6, 8) are the port's own decals in `decor-rules.mjs`
+  (`heather_sprites`): set.json, the reference's bytes, holds only the first two. Heather is no way, no sight line and no creature rule.
 - The kinds of the two lands are the port's rows in `data/home-kinds.mjs` (`OPEN_KINDS`): the Hills the Untuva and the Loika, the Tallwood
   the Tuliko and the Loika. The book's rows also name the Lehten, the Drapet, the Hiljan and the Belatz: they are left out (no pictures;
   they would draw as Loikas). With them the Hills held 1,085 creatures against the game's limit of 1,024 (`CR_MAX`); without them no Hills
