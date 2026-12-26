@@ -10,8 +10,8 @@ export function rest_gap(count) {
 }
 
 // What the hold watches, as one number: the button, the part of day, the Shield and the Energy; -1 when the button is not a rest ("Keep
-// still" in any of its forms). `after` is 1 for the look after a press: then the message must also be a rest's own quiet line (the plain rest line, what the wait
-// changed in sight, or none) and no rest at camp may be running, else -1.
+// still" in any of its forms). `after` is 1 for the look after a press: then the message must also be a rest's own quiet
+// line (the plain rest line, what the wait changed in sight, or none) and no rest at camp may be running, else -1.
 export function rest_sig(status, game, after) {
   const rest = status.check === CHECK_STILL || status.check === CHECK_KEEP || status.check === CHECK_KEEP_TO;
   const plain = status.msg_kind === MSG_NOTHING_MOVING || status.msg_kind === MSG_WAIT_WORDS || status.msg_kind === MSG_NONE;

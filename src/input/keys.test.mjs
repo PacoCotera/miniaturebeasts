@@ -46,7 +46,7 @@ test('a held rest goes on through what a wait says of the weather and the creatu
   assert.equal(rest_sig(f.status, f.game, 1), was);
 });
 
-test('a held rest stops on a tell or another message, a part turning, a part turning, a changed button, the Shield, the Energy or a rest at camp', () => {
+test('a held rest stops on a tell, a part turning, a changed button, the Shield, the Energy or a rest at camp', () => {
   const stops = [
     (f) => { f.status.msg_kind = MSG_HAB_TELL; },
     (f) => { f.status.part = 5; },
