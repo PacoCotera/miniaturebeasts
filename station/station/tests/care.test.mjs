@@ -155,3 +155,15 @@ test("the lens: a sample of a kind not in care.json is not counted, worded or sp
   assert.equal(S.lensSamples(m), 2); assert.equal(S.pageLens(st, m, ch.id, b.id).spent, true);
   assert.deepEqual(m.samples.map((one) => one.kind + one.turn), ["ZZ990", "S012"], "the unknown one stays; the first care one went");
 });
+
+test("a hold let go while her board is open ends the hold: back on her page nothing is held, nothing finishes", async () => {
+  const { hold, tick } = await import("../src/intents/care.mjs"), { openBoard } = await import("../src/intents/pods.mjs");
+  const st = world(), m = st.mibis[0], on = C.offer(st, m, { room: REEDS, feat: "pool", now: LATER }), n = (m.samples ?? []).length;
+  let now = LATER;
+  const pods = { page: m.id, at: "rail", focus: { set() {} } }, hab = { care: { moment: on, heldSince: null } };
+  const h = { st, now: () => now, save() {}, ui: { screen: "pods", pods, hab } };
+  hold(h, true); openBoard(h);   // ✓ held, the blue key: her board opens
+  assert.equal(h.ui.hab.care.heldSince, null);
+  h.ui.pods.at = "rail"; now += C.SPEC.holdMs + 1000; tick(h);   // back on her page well past holdMs
+  assert.ok(!on.done, "not done"); assert.equal((m.samples ?? []).length, n, "no sample");
+});
