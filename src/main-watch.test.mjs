@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { watch_or_press, watch_press } from './main-watch.mjs';
 import { moves_dim, watch_open, watch_close, watch_is_open, watch_face, watch_card_close, watch_build, watch_show } from './ui/watch.mjs';
+import { COL_MIST, COL_STONE } from './ui/parts.mjs';
 import { screens_fixture, hud_pieces } from './ui/screens-fixture.mjs';
 import { WATCH_PIC, NOTE_RULE_Y, NOTE_CHIP_Y, NOTE_CHIP_H } from './data/watch.mjs';
 import { VIEW_W, VIEW_H, BAR_H } from './data/walk.mjs';
@@ -231,8 +232,8 @@ test('the note card shows her picture of the beat she was noted on, above the ru
 });
 
 test('the half of "nearer · farther" with nothing left is dim: farther at far, nearer at near, once the range is noted', () => {
-  assert.deepEqual(moves_dim({ noted: 1, range: RANGE_FAR }), { head: '▲▼ nearer' });
-  assert.deepEqual(moves_dim({ noted: 1, range: RANGE_NEAR }), { head: '▲▼ nearer · ', swap: true });
+  assert.deepEqual(moves_dim({ noted: 1, range: RANGE_FAR }), { head: '▲▼ nearer', cols: [COL_MIST, COL_STONE] });
+  assert.deepEqual(moves_dim({ noted: 1, range: RANGE_NEAR }), { head: '▲▼ nearer · ', cols: [COL_STONE, COL_MIST] });
   assert.deepEqual(moves_dim({ noted: 1, range: RANGE_MID }), {});
   assert.deepEqual(moves_dim({ noted: 0, range: RANGE_FAR }), {}, 'not noted: a press still steps one tile');
 });

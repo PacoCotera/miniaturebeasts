@@ -118,10 +118,10 @@ function line_left_placed(rec, words, sep_b) {
   return line_left_cut(rec, words, sep_b - (PAD + 1 + PAD) - type_w(need, 1), true);
 }
 
-// The middle's two halves: the first mist and the second fog, or the other way round (swap).
-function middle_colours(rec, swap) {
-  label_colour(rec.mid_a, swap ? COL_FOG : COL_MIST);
-  label_colour(rec.mid_b, swap ? COL_MIST : COL_FOG);
+// The middle's two halves: the first mist and the second fog, or the colours the screen names (cols: [first, second]).
+function middle_colours(rec, cols) {
+  label_colour(rec.mid_a, cols === null ? COL_MIST : cols[0]);
+  label_colour(rec.mid_b, cols === null ? COL_FOG : cols[1]);
 }
 
 // The whole line. words: { ok, back, forms, dim, head }: ok, back: words ('' for none); forms: the middle's candidates, longest first
@@ -129,11 +129,11 @@ function middle_colours(rec, swap) {
 // ('': the whole middle is mist). The divider is drawn only when the middle has words. The conditions section at the right
 // (ui/cond-line.mjs) takes the room from its divider: seps { with_wind, without_wind } is where that divider stands with the wind's
 // words and without them (SCREEN_W when no section stands). The words stay only when the middle that fits is the same either way (the
-// reference's lineCtx) and the left part also clears the divider with them; returns 1 then, else 0. swap: the head is the dim part and
-// the rest is mist (the watch at its nearest: "nearer" has nothing left).
+// reference's lineCtx) and the left part also clears the divider with them; returns 1 then, else 0. cols: [first, second] colours of the
+// split middle, for a half that has nothing left (the watch's "nearer · farther" at its ends).
 export function line_show(rec, words, seps = { with_wind: SCREEN_W, without_wind: SCREEN_W }) {
-  const { forms, head = '', need = '', swap = false } = words;
-  middle_colours(rec, swap);
+  const { forms, head = '', need = '', cols = null } = words;
+  middle_colours(rec, cols);
   const sep_a = seps.with_wind;
   const sep_b = seps.without_wind;
   const x_end = line_left_placed(rec, words, sep_b);

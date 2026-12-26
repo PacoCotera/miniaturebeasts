@@ -25,7 +25,7 @@ import { rect } from '../render/blit.mjs';
 import { screen_hide_message, screen_root } from './screen.mjs';
 import {
   bar_make, rect_make, mark_put, image_make, type_label_make, TYPE_NORMAL, COL_BONE, COL_MIST, COL_AMBER, COL_SOIL, COL_BARK, COL_SLATE,
-  COL_SAND,
+  COL_SAND, COL_STONE,
 } from './parts.mjs';
 import { topbar_make, topbar_put, topbar_title } from './topbar.mjs';
 import { MID } from './text.mjs';
@@ -236,12 +236,12 @@ function view_show(view, game, read) {
 }
 
 // The half of "nearer · farther" that has nothing left is dim: a press leaps to the next range once this one is noted, and there is none
-// farther than far or nearer than near. farther dim at far: the head is "▲▼ nearer", the rest dim; nearer dim at near: the head is dim.
+// farther than far or nearer than near. stone is the dim half: the rest at far, the head at near.
 export function moves_dim(read) {
   const [full] = WORD_WATCH_MOVES.map(type_clean);
   if (read.noted !== 1) return {};
-  if (read.range === RANGE_FAR) return { head: full.slice(0, full.indexOf(MID)) };
-  if (read.range === RANGE_NEAR) return { head: full.slice(0, full.indexOf(MID) + MID.length), swap: true };
+  if (read.range === RANGE_FAR) return { head: full.slice(0, full.indexOf(MID)), cols: [COL_MIST, COL_STONE] };
+  if (read.range === RANGE_NEAR) return { head: full.slice(0, full.indexOf(MID) + MID.length), cols: [COL_STONE, COL_MIST] };
   return {};
 }
 
