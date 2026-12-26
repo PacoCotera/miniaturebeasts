@@ -11,7 +11,6 @@ import {
 import { landPatch } from "../land-files.mjs";
 import * as S from "../state.mjs";
 import { openLandCard } from "./vivarium.mjs";
-import { openLandNamer } from "./namer.mjs";
 import {
   landMibis, waitingOf, byLand, standsOf, ringedOf, ringStep, ringAround, ringTap, groundAt, ratioOf, settleOthers,
 } from "../views/yourland-props.mjs";
@@ -36,12 +35,9 @@ export function openLand(host, back = null) {
     place: 0,                    // which of the free places is ringed
     landmark: null,              // the ask for a landmark ({ patch, at }), after any patch offer
   });
-  // the first time its whole view opens with someone living there: the namer asks its name, once; a landmark is asked the next time
-  const naming = !host.st.landAsked && S.tuckedAway(host.st).length;
-  if (!pods.offer && !naming) askLandmark(host, pods);
+  if (!pods.offer) askLandmark(host, pods);
   delete host.ui.viv.landReturn;
   host.goto("pods");
-  if (naming) openLandNamer(host);
 }
 
 function leave(host) {
