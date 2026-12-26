@@ -18,12 +18,12 @@ export function crateOf(play) {
   return { num: crate.n, days: crate.days | 0, walked: crate.walked | 0, gained: { energy: got.e, data: got.d, essence: got.s }, things };
 }
 
-// The empty crate of a trip that carried nothing home (state.mjs emptyTrips): a play with nothing in it.
-export const emptyPlay = (rec) => ({ c: { n: rec.num, days: rec.days, walked: rec.walked, samples: [] }, ids: [], gained: { e: 0, d: 0, s: 0 } });
+// The empty crate of a trip that carried nothing home (state.mjs emptyTrips), as crateOf gives a crate: nothing in it.
+export const emptyCrateOf = (rec) => ({ num: rec.num, days: rec.days | 0, walked: rec.walked | 0, gained: { energy: 0, data: 0, essence: 0 }, things: [] });
 
 // The crate screen's state while it shows: { crate, at (the thing lifted now, -1 while none), opened, back (where ← goes: Home again),
-// queue (the plays of the crates that open after this one, oldest first) }.
-export const startCrate = (play, back, queue = []) => ({ crate: crateOf(play), at: -1, opened: false, back, queue });
+// queue (the crates that open after this one, oldest first) }. A crate is what crateOf gives.
+export const startCrate = (crate, back, queue = []) => ({ crate, at: -1, opened: false, back, queue });
 
 // What ✓ does next: open the crate, lift the next thing, or leave (the last thing is lifted).
 export function stepOf(state) {
@@ -40,7 +40,7 @@ export const podsOf = (state) => state.crate.things.filter((thing) => thing.kind
 // that open after it (the stores took them all at the dock; the face counts the figures up when they change). null: the stores'.
 export function counters(st, state) {
   const at = state.crate.things.findIndex((thing) => thing.kind === "supplies");
-  const unlifted = [...(at >= 0 && state.at < at ? [state.crate.gained] : []), ...state.queue.map((play) => crateOf(play).gained)];
+  const unlifted = [...(at >= 0 && state.at < at ? [state.crate.gained] : []), ...state.queue.map((later) => later.gained)];
   if (!unlifted.some((got) => STORES.some(([, name]) => got[name]))) return null;
   const held = { turn: st.turn };   // the top bar's own shape: the store's letters (host.mjs topValues)
   for (const [store, name] of STORES) held[store] = st[store] - unlifted.reduce((sum, got) => sum + got[name], 0);
