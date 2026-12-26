@@ -8,7 +8,7 @@ import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED, FEAT_BUSH } from '../data/walk.mjs';
 import { EV_MOVED, EV_REFUSED, MSG_NONE, MSG_BLOCK_WATER, MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_WADE, MSG_BLOCK_SCREE,
-  CHECK_NEEDS_TULIKO, CHECK_NONE } from '../data/codes.mjs';
+  CHECK_NEEDS_TULIKO, CHECK_STILL } from '../data/codes.mjs';
 import { idle_check, idle_confirm } from './idle.mjs';
 import { CHECK_TEXT, MSG_TEXT } from '../ui/line-table.mjs';
 
@@ -128,13 +128,13 @@ test('the check button in front of mud or scree says what is lacking and the pre
   assert.deepEqual([g.x, g.y], [1, 1]);
 });
 
-test('scree under a rim line says steep rock in the box and promises no Tuliko on the button', () => {
+test('scree under a rim line says steep rock in the box and says Keep still on the button', () => {
   const lv = level_soft();
   lv.grid.rim[4] = 1 << DIR_UP;
   const g = game_new();
   game_set_pos(g, 1, 1);
   game_set_facing(g, DIR_UP);
-  assert.equal(idle_check(g, null, lv, 1, 0), CHECK_NONE);
+  assert.equal(idle_check(g, null, lv, 1, 0), CHECK_STILL);
   walk_press(g, lv, DIR_UP);
   assert.equal(MSG_TEXT[g.msg_kind], 'Steep rock · no way over');
 });
