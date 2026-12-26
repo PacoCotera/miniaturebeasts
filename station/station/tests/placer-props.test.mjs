@@ -31,7 +31,8 @@ const J = (f) => JSON.parse(readFileSync(path.join(specs, f), "utf8")), spec = J
   const walk = walkart_load(new Uint8Array(readFileSync(path.join(root, "baked/pack/walk.pack"))));
   const wild = creatureart_load(new Uint8Array(readFileSync(path.join(root, "baked/pack/creature.pack"))), walk.art.palette);
   setLandCreatures({ palette: walk.art.palette, frames: wild.art.frames, rows: wild.art.rows });
-  for (const id of LAND_PATCHES) setLandPatch(id, JSON.parse(readFileSync(path.resolve(here, `../../ui/assets/land/land-${id}.json`), "utf8")));
+  const landDir = path.resolve(here, "../../ui/assets/land");
+  for (const id of LAND_PATCHES) setLandPatch(id, JSON.parse(readFileSync(path.join(landDir, `land-${id}.json`), "utf8")));
 }
 const T0 = 1_000_000, settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 2 };
 
@@ -65,7 +66,8 @@ test("the land shows the painted place she would take there (the close view's ru
   const mibi = S.mibiById(st, h.ui.hab.placer.id), v = placerBuild({ st, settings, mibi, light: "day", ui: h.ui.hab.placer }, spec);
   const room = v.overlay.regions.room, card = v.overlay.regions.rail.cards.at(-1), asked = v.requests.find((r) => r.id === room.picture);
   assert.equal(room.land, true); assert.equal(card.kind, "land"); assert.equal(card.picture, room.picture);
-  assert.equal(asked.kind, "landview"); assert.deepEqual([asked.size, asked.figures], [[1024, 512], []]); assert.match(asked.place, /^[gprseh]$/);
+  assert.equal(asked.kind, "landview"); assert.deepEqual([asked.size, asked.figures], [[1024, 512], []]);
+  assert.match(asked.place, /^[gprseh]$/);
   assert.equal(JSON.stringify(v.overlay).includes("art to come"), false);
 });
 

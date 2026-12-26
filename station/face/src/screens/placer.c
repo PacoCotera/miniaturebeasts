@@ -1,6 +1,6 @@
 /* The placer, an overlay over one mibi up close (placer.json; picture 12 of the Station walk): where a hatched young will live. Drawn after the screen beneath, before the frame's words: the panel, the title, the room in the ring
    (its painting, its residents at their places, her at the place she would take in a gold ring), the rail of cards (a room each, then the land) and the focus ring. Its words are `panel`, `text`, `sprite` and the kit's pane;
-   the room's painting is a window of the room's own picture, 1:1. The words, the ids of the pictures, the counts and the ring's targets are props (`overlay.regions`, `overlay.focus`), never the spec. The land shows the painted place she would take there; she stands on it.
+   the room's painting is a window of the room's own picture, 1:1. The words, the ids of the pictures, the counts and the ring's targets are props (`overlay.regions`, `overlay.focus`), never the spec. The land shows the painted place she would take there.
    a named empty slot (the four corners of its box, never a closed dashed box). While it is open its graph (placer.json focus.graph over the targets the props list) is the only one and the screen beneath takes no key. */
 #include "screens.h"
 #include "../vocab/vocab.h"
@@ -82,8 +82,12 @@ static void her_words(const int box[4]) {
 static void build_room(void) {
   int r[4]; v_srect(P, "regions.room.rect", r); v_region("room", LAYER_CHROME); kit_panel("room", r[0], r[1], r[2], r[3], col("regions.room.well"), col("regions.room.edge"), NULL, 0);
   const char *pic = v_pstr("overlay.regions.room.picture"); char pc[96]; snprintf(pc, sizeof pc, "%s", pic);
-  const char *wf = v_pbool("overlay.regions.room.land", 0) ? "regions.room.land.window.from" : "regions.room.window.from";   /* the land's painted place is 1024 x 512 */
-  if (has(pc)) { v_name("room.picture"); v_sprite_window("room.picture", pc, v_sk(P, wf, 0), v_sk(P, wf, 1), r[0] + 1, r[1] + 1, r[2] - 2, r[3] - 2); }
+  int land = v_pbool("overlay.regions.room.land", 0);   /* the land's painted place is 1024 x 512, with a window of its own */
+  const char *wf = land ? "regions.room.land.window.from" : "regions.room.window.from";
+  if (has(pc)) {
+    v_name("room.picture");
+    v_sprite_window("room.picture", pc, v_sk(P, wf, 0), v_sk(P, wf, 1), r[0] + 1, r[1] + 1, r[2] - 2, r[3] - 2);
+  }
   /* residents and her stand by their feet's y, a nearer one over a farther one (a tie: the lower place first); the land holds her alone */
   int order[9], ys[9], n = 0, hbox[4] = { 0, 0, 0, 0 }, nres = v_plen("overlay.regions.room.places"); if (nres < 0) nres = 0; if (nres > 8) nres = 8;
   for (int q = 0; q < nres; q++) { order[n] = q; ys[n++] = foot_y(v_pint(v_fmt("overlay.regions.room.places.%d.slot", q), 0)); }
@@ -122,7 +126,9 @@ static void build_card(int i, int n, int lit) {
   const char *p = v_pstr(v_fmt("%s.picture", base)); char pb[96]; snprintf(pb, sizeof pb, "%s", p);
   if (has(pb)) {
     v_name(v_fmt("card.%d.picture", i));
-    if (land) v_sprite_window(v_fmt("card.%d.picture", i), pb, v_sk(P, "regions.rail.card.picture.landFrom", 0), v_sk(P, "regions.rail.card.picture.landFrom", 1), r[0] + at[0], r[1] + at[1], sz[0], sz[1]);   /* a band of the land's painted place */
+    const char *lf = "regions.rail.card.picture.landFrom";   /* a band of the land's place */
+    int from[2] = { v_sk(P, lf, 0), v_sk(P, lf, 1) };
+    if (land) v_sprite_window(v_fmt("card.%d.picture", i), pb, from[0], from[1], r[0] + at[0], r[1] + at[1], sz[0], sz[1]);
     else v_sprite(v_fmt("card.%d.picture", i), pb, r[0] + at[0], r[1] + at[1], sz[0], sz[1]);
   }
   const char *role = v_sstr(P, "regions.rail.card.name.role"); v_region(v_fmt("card.%d.text", i), LAYER_TYPE);
