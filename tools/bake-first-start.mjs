@@ -4,6 +4,8 @@
 // start is, in order: (a) the smaller of the larger of the Loika and Untuva distances; (b) then the nearest Loika;
 // (c) then the nearest Untuva; (d) then the nearest Peplos; (e) then the nearest Rupar; (f) then the lowest index. (The first hour is the
 // Loika's and the Untuva's: the Peplos and the Rupar keep off the start, so they only break a tie; the Tuikis lives in the Cliffs.)
+// A landmark inside the first Probe's reach comes next: when that best start has none, the start with one that keeps a Loika and an
+// Untuva within one move (or as near as the best start's) and ranks first by the same order takes its place; none such, the best stays.
 // usage: node tools/bake-first-start.mjs [land dir]     writes src/data/first-start.mjs; src/data/first-start.test.mjs reads its compute
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +18,7 @@ import { realm_neighbour, realm_cheb } from '../src/state/realm.mjs';
 import { MAP_CELLS } from '../src/data/expedition.mjs';
 import { DIR_COUNT } from '../src/data/walk.mjs';
 import { TIER_RANGE } from '../src/data/fit.mjs';
+import { mapfile_new, mapfile_load, MAPFILE_OK } from '../src/store/mapfile.mjs';
 
 export const NONE = 9;
 const KIND_LOIKA = 0, KIND_UNTUVA = 2, KIND_PEPLOS = 11, KIND_RUPAR = 7;
@@ -71,14 +74,33 @@ function order_key(pick) {
   return [Math.max(pick.loika, pick.untuva), pick.loika, pick.untuva, pick.peplos, pick.rupar];
 }
 
-function best_of(starts) {
-  let best = 0;
-  for (let i = 1; i < starts.length; i++) {
+// The index of the start ranking first by the order among those `fit` accepts, or -1 when none is accepted.
+function best_of(starts, fit) {
+  let best = -1;
+  for (let i = 0; i < starts.length; i++) {
+    if (!fit(starts[i])) continue;
+    if (best < 0) { best = i; continue; }
     const x = order_key(starts[i]), y = order_key(starts[best]);
     const j = x.findIndex((value, at) => value !== y[at]);
     if (j >= 0 && x[j] < y[j]) best = i;
   }
   return best;
+}
+
+// The start a new game takes: the best by the order, or a start with a landmark in reach that keeps the home kinds as near.
+function start_pick(starts) {
+  const best = best_of(starts, () => true);
+  if (starts[best].landmark) return best;
+  const home = Math.max(1, Math.max(starts[best].loika, starts[best].untuva));
+  const moved = best_of(starts, (pick) => pick.landmark && Math.max(pick.loika, pick.untuva) <= home);
+  return moved < 0 ? best : moved;
+}
+
+// The landmark kind of each place of the seed (0 for none), read from its map.bin.
+function landmark_cells(dir) {
+  const map = mapfile_new();
+  if (mapfile_load(map, bin(dir + 'map.bin')) !== MAPFILE_OK) throw new Error('map ' + dir);
+  return map.lm_kind;
 }
 
 // One seed: every offered start with its distances { cell, loika, untuva, peplos, rupar } and the index the order picks.
@@ -87,6 +109,7 @@ export function first_start_of(land, seed, tiles) {
   const realm = json(dir + 'realm.json');
   const level = levels_of(dir, json(dir + 'creatures.json'), tiles);
   const at = standing_of(json(dir + 'roam.json'), [KIND_LOIKA, KIND_UNTUVA, KIND_PEPLOS, KIND_RUPAR]);
+  const landmark = landmark_cells(dir);
   const starts = realm.start_places.map((cell) => {
     const dist = reach_from(level, cell, TIER_RANGE[1]);
     const near = (kind) => {
@@ -94,9 +117,12 @@ export function first_start_of(land, seed, tiles) {
       for (let here = 0; here < MAP_CELLS; here++) if (at[kind][here] > 0 && dist[here] >= 0 && dist[here] < nearest) nearest = dist[here];
       return nearest;
     };
-    return { cell, loika: near(KIND_LOIKA), untuva: near(KIND_UNTUVA), peplos: near(KIND_PEPLOS), rupar: near(KIND_RUPAR) };
+    return {
+      cell, loika: near(KIND_LOIKA), untuva: near(KIND_UNTUVA), peplos: near(KIND_PEPLOS), rupar: near(KIND_RUPAR),
+      landmark: realm.reach[cell].some((place) => landmark[place] > 0)
+    };
   });
-  return { seed, best: best_of(starts), starts };
+  return { seed, best: start_pick(starts), starts };
 }
 
 export function first_start_all(land) {
