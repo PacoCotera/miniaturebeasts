@@ -819,7 +819,7 @@ static int mv_household(long j) {
 }
 
 /* ---- what the last draw put where (the focus reads these boxes) ---- */
-typedef struct { char id[24]; char name[40]; char pic[96], stand[96]; int juvenile, waiting, sleeper, box[4], draw[4], mv, nap, asleep, ink[4], rank, hasfig, curled, sbox[4], hidden, carried, care, ringDx, ringDy; char ring[48], mark[64], emark[64]; unsigned seed; } ent_t;   /* hasfig: box is the figure's, draw the picture's; sbox: the slot a stand picture takes; hidden: a rester out of sight (off the window's edge, or resting on the bed: its sleeper draws) is neither drawn nor a target (R4b) */   /* box: the focus target's; draw: where the picture goes; mv / nap: the moving resident or nap sleeper (-1: a still); asleep: the asleep form, ink its ink box */
+typedef struct { char id[24]; char name[40]; char pic[96], stand[96]; int juvenile, waiting, sleeper, box[4], draw[4], mv, nap, asleep, ink[4], rank, hasfig, curled, curlst, sbox[4], hidden, carried, care, ringDx, ringDy; char ring[48], mark[64], emark[64], picm[96]; int fleft; unsigned seed; } ent_t;   /* hasfig: box is the figure's, draw the picture's; sbox: the slot a stand picture takes; hidden: a rester out of sight (off the window's edge, or resting on the bed: its sleeper draws) is neither drawn nor a target (R4b) */   /* box: the focus target's; draw: where the picture goes; mv / nap: the moving resident or nap sleeper (-1: a still); asleep: the asleep form, ink its ink box */
 static ent_t g_e[MAXR + MAXS]; static int g_ne;
 int g_home_steps;   /* test hook: the residents that stepped since face_frame began (face_test_steps) */
 
@@ -886,7 +886,7 @@ static int ent_load(const char *cur) {
   uint32_t ids = 2166136261u;
   for (int i = 0; i < nres; i++) {
     ent_t *e = &g_e[g_ne]; char P[64]; snprintf(P, sizeof P, "regions.residents.%d", i);
-    snprintf(e->id, sizeof e->id, "%s", v_pstr(v_fmt("%s.id", P))); snprintf(e->name, sizeof e->name, "%s", v_pstr(v_fmt("%s.name", P))); snprintf(e->pic, sizeof e->pic, "%s", v_pstr(v_fmt("%s.picture", P)));
+    snprintf(e->id, sizeof e->id, "%s", v_pstr(v_fmt("%s.id", P))); snprintf(e->name, sizeof e->name, "%s", v_pstr(v_fmt("%s.name", P))); snprintf(e->pic, sizeof e->pic, "%s", v_pstr(v_fmt("%s.picture", P))); snprintf(e->picm, sizeof e->picm, "%s", v_pstr(v_fmt("%s.pictureM", P))); e->fleft = v_pbool(v_fmt("%s.facesLeft", P), 0);   /* a still's picture turned over (pictureM), and whether her picture is painted facing left */
     e->juvenile = strcmp(v_pstr(v_fmt("%s.stage", P)), "juvenile") == 0; e->waiting = v_pbool(v_fmt("%s.waiting", P), 0); e->sleeper = 0; e->seed = (unsigned)v_pint(v_fmt("%s.seed", P), 0); e->mv = -1; e->nap = -1; e->asleep = 0;
     snprintf(e->mark, sizeof e->mark, "%s", v_pstr(v_fmt("%s.mark", P))); snprintf(e->emark, sizeof e->emark, "%s", v_pstr(v_fmt("%s.tagMark", P))); e->carried = v_pbool(v_fmt("%s.carried", P), 0);   /* the collection's mark (its master id) and the one in hand (it pauses where it stands) */
     const char *sz = e->juvenile ? "regions.resident.juvenile" : "regions.resident.adult"; int w = v_sk(sp(), hp(sz), 0), h = v_sk(sp(), hp(sz), 1);
@@ -927,7 +927,7 @@ static int ent_load(const char *cur) {
       g_ne++; continue;
     }
     /* a still: the walk is the figure's: its box x is the figure's left, its feet the last ink row; the picture is placed so that its drawn bbox [dx, dy, W, H] lands there. No figure: the picture is the figure */
-    int fig[4] = { 0, 0, w, h }; e->hasfig = 0; e->curled = 0;
+    int fig[4] = { 0, 0, w, h }; e->hasfig = 0; e->curled = 0; e->curlst = 0;
     int cf[4] = { 0 }, cp[2] = { 0 }, asleepStill = 0, curlOk = 0; char cpic[96] = "";   /* asleep (or curled at its rest spot) and with a curl (its picture sent): the curl is drawn in place, its foot on the stand's feet line */
     if (v_plen(v_fmt("%s.curlFigure", P)) == 4) { snprintf(cpic, sizeof cpic, "%s", v_pstr(v_fmt("%s.curl", P))); int sl = wire_asset_slot(cpic);
       if (sl >= 0 && prim_asset_size(sl, cp) == 0) { for (int q = 0; q < 4; q++) cf[q] = v_pint(v_fmt("%s.curlFigure.%d", P, q), -1);
@@ -948,7 +948,7 @@ static int ent_load(const char *cur) {
     else if (!ssh && k->rs == RS_SHOWN) k->rs = RS_FINISH;
     else if (ssh && k->rs != RS_SHOWN) { census_load(kept, nk, mk, nmk, nres); wk_return(k); if (!motion && k->x < g_xlo) { int tx, tf; edge_point(k->w, &tx, &tf); k->x = tx; k->feet = tf; k->walking = 0; } }
     if (!motion && !ssh && (k->rs == RS_FINISH || k->rs == RS_GOING)) { k->walking = 0; wk_rest_at(k); }   /* with motion off a flip is a cut */
-    asleepStill = curlOk && ((propAsleep && (ssh || k->rs == RS_REST)) || (!ssh && k->rs == RS_REST && k->rk == RK_CURL)); if (asleepStill) snprintf(e->pic, sizeof e->pic, "%s", cpic);
+    asleepStill = curlOk && ((propAsleep && (ssh || k->rs == RS_REST)) || (!ssh && k->rs == RS_REST && k->rk == RK_CURL)); if (asleepStill) { snprintf(e->pic, sizeof e->pic, "%s", cpic); e->curlst = 1; }
     if (careOk && !asleepStill) snprintf(e->pic, sizeof e->pic, "%s", qpic);
     e->care = careOk && !asleepStill; snprintf(e->ring, sizeof e->ring, "%s", e->care ? v_pstr(v_fmt("%s.care.ring", P)) : ""); e->ringDx = e->care ? v_pint(v_fmt("%s.care.ringDx", P), 0) : 0; e->ringDy = e->care ? v_pint(v_fmt("%s.care.ringDy", P), 0) : 0;
     k->hold = (!g_viv && ent_focused(e, cur)) || asleepStill || e->care || (k->rs == RS_REST) || e->carried;   /* a sleeping resident stays where it is; so does one at rest; the room view's focused mibi keeps walking (the collection v2 design §3) and only the carried one pauses */
@@ -969,7 +969,7 @@ static int ent_load(const char *cur) {
     if (z->care) { int fx = k->x + z->fig[2] / 2, x0 = fx - z->qf[2] / 2;   /* the care pose on the same feet point: its own figure's box (a standing mibi: her tag stays under her feet) */
       e->hasfig = 1; e->box[0] = x0; e->box[1] = k->feet + 1 - z->qf[3]; e->box[2] = z->qf[2]; e->box[3] = z->qf[3]; e->draw[0] = x0 - z->qf[0]; e->draw[1] = e->box[1] - z->qf[1]; e->draw[2] = z->qp[0]; e->draw[3] = z->qp[1]; }
     if (z->asleep) { int fx = k->x + z->fig[2] / 2, x0 = fx - z->cf[2] / 2;   /* the curl on the same feet point: its own figure's box, ring and tag; no lift */
-      e->hasfig = 1; e->curled = 1; e->box[0] = x0; e->box[1] = k->feet + 1 - z->cf[3]; e->box[2] = z->cf[2]; e->box[3] = z->cf[3]; e->draw[0] = x0 - z->cf[0]; e->draw[1] = e->box[1] - z->cf[1]; e->draw[2] = z->cp[0]; e->draw[3] = z->cp[1]; }
+      e->hasfig = 1; e->curled = 1; e->box[0] = x0; e->box[1] = k->feet + 1 - z->cf[3]; e->box[2] = z->cf[2]; e->box[3] = z->cf[3]; e->draw[0] = x0 - z->cf[0]; e->draw[1] = e->box[1] - z->cf[1]; e->draw[2] = z->cp[0]; e->draw[3] = z->cp[1]; } if (!z->care && !z->asleep && e->picm[0] && has(e->picm) && (k->facing != 0) == e->fleft) { memcpy(e->pic, e->picm, sizeof e->pic); e->draw[0] = k->x - (z->w - z->fig[0] - z->fig[2]); }   /* she goes the way she faces: her picture is turned over when she faces the other way than it is painted; the figure's box is the same, so the picture's left moves */
   }
   /* groups (§2.3 item 3, override 8): g = i mod 2, or, when a moving cell is over 21,888 px, the large residents 0, 1, 0, 1… in props order and the others joining the group with fewer, a tie to 0 */
   { int big = 0; for (int i = 0; i < g_nm; i++) if (g_m[i].w * g_m[i].h > 21888) big = 1;
@@ -1022,6 +1022,20 @@ static void viv_circle(const int fig[4]) {
 static wk_t *still_of(const ent_t *e) { if (!FEAT || e->sleeper || !e->hasfig) return NULL; for (int j = 0; j < g_nw; j++) if (!strcmp(g_w[j].id, e->id)) return &g_w[j]; return NULL; }
 static int still_doing(const ent_t *e) { const wk_t *wk = still_of(e); return wk && fb_doing(&wk->fb, wk->x + wk->w / 2, wk->feet, !wk->walking); }
 static int still_wading(const ent_t *e) { const wk_t *wk = still_of(e); return wk && room_in_water(wk->x + wk->w / 2, wk->feet); }   /* her feet are inside the water outline, at rest or on the move */
+/* A still's life in the room, by code only (plan M2): her one picture, drawn in two windows (rows above and below a split row) so the rows between them are repeated (a stretch of one row) or skipped (a squash), and the whole lifted, from her feet. Walking: a trot bob, the lift 0,2,3,2 px over four steps and a squash of two rows on the landing step; standing: a slow breath, 0,1,2,1 rows taller over 3.2 s; asleep (the curl): one row in 6.4 s. Integers, a pure function of her step and the clock; no new picture. */
+static int still_life_on(const ent_t *e) { const wk_t *wk = still_of(e); return wk && g_mv_motion && !e->care && !e->carried && wk->sh && e->draw[2] > 2 && e->draw[3] > 8 && !still_wading(e); }
+static void still_life(const ent_t *e, int *lift, int *rows) {   /* lift: px up; rows: rows added (breath) or taken away (squash) */
+  const wk_t *wk = still_of(e); int pw = e->draw[2], pht = e->draw[3]; (void)pw; *lift = 0; *rows = 0;
+  if (wk->walking && !e->curlst) { static const int bob[4] = { 0, 2, 3, 2 }; int ph = (wk->step / 2) & 3; *lift = bob[ph]; if (ph == 0) *rows = -2; }
+  else { int per = e->curlst ? 6400 : 3200, half = per / 2, t = (int)((anim_now() + (uint32_t)wk->pi * 997u) % (uint32_t)per), tri = t < half ? t : per - t; *rows = e->curlst ? (pht * 10 * tri + half * 1000 - 1) / (half * 1000) : (2 * tri + half / 2) / half; }   /* breath: a triangle wave; standing 0,1,2,1 rows over 3.2 s (a row is 1.6 per cent of her height, so it reads); asleep: 1 per cent, a part of a row rounded up, over 6.4 s */
+}
+static int still_rows(const ent_t *e) { int lift, rows; still_life(e, &lift, &rows); return rows; }   /* a still is two windows only while a row is stretched or squashed */
+static void still_draw(const ent_t *e, int y, const char *pic) {   /* the two windows of a still (source column 1: a window at the origin would be a stretch; the picture's first column is clear) */
+  int lift, rows; still_life(e, &lift, &rows); int pw = e->draw[2], pht = e->draw[3], k = pht * 45 / 100, g = rows > 0 ? rows : 0, q = rows < 0 ? -rows : 0, x = e->draw[0] + 1, y0 = y - lift;
+  if (!rows) { v_sprite(v_fmt("g.%s", e->id), pic, e->draw[0], y0, pw, pht); return; }   /* no row stretched or squashed: one node, the whole picture, as a resident without a life is drawn */
+  v_sprite_window(v_fmt("g.%s", e->id), pic, 1, 0, x, y0 - g + q, pw - 1, k + g);
+  v_sprite_window(v_fmt("g.%s.low", e->id), pic, 1, k + q, x, y0 + k + q, pw - 1, pht - k - q);
+}
 /* the host hears when she begins a behaviour (with the feature's kind and the behaviour's index) and when she leaves it: the foot line and her page (a face message, as the focus is) */
 static void fb_tell(const char *id, fb_t *b, int on) { char wb[160]; b->wsent = on; int kd = b->pool > 0 && b->pool <= g_nstand ? g_stand[b->pool - 1][3] : -1;
   if (on) snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":1,\"kind\":\"%s\",\"idx\":%d}", id, room_kind_name(kd), b->bi); else snprintf(wb, sizeof wb, "{\"t\":\"wade\",\"id\":\"%s\",\"on\":0}", id);
@@ -1347,7 +1361,7 @@ static void glass_group(const char *cur) {
     else if (it[k].kind != 1) { const ent_t *e = &g_e[it[k].ent]; int sil = it[k].ent == ce && it[k].kind == 0;
       if (e->mv >= 0) { const mv_t *m = &g_m[e->mv]; count += 1 + (has(m->shadow) && !(FEAT && mv_wading(m)) ? 1 : 0) + (m->dl && !(FEAT && mv_wading(m)) ? 1 : 0) + (FEAT && mv_wading(m) ? 2 + WATER_SOFT : 0) + lampN + (it[k].kind == 2 ? 1 : 0); }   /* a moving resident: its shadow, the picture (hidden while it dithers), the dither node, the lamp */
       else if (e->nap >= 0) count += 1 + lampN + (it[k].kind == 2 ? 1 : 0);
-      else count += (sil ? has(outl) : has(e->pic)) + lampN + (it[k].kind == 2 ? 1 : 0) + (!sil && still_wading(e) ? 2 + WATER_SOFT : 0);   /* the two ripples of a wader */
+      else count += (sil ? has(outl) : has(e->pic)) + (!sil && !e->sleeper && still_life_on(e) && has(e->pic) && still_rows(e) ? 1 : 0) + lampN + (it[k].kind == 2 ? 1 : 0) + (!sil && still_wading(e) ? 2 + WATER_SOFT : 0);   /* the two ripples of a wader */
       if (!sil && g_viv) count += disc_nodes(e->mark) + pick_nodes(e); }
     else { count += bedPic; for (int i = 0; i < g_ne; i++) if (g_e[i].sleeper && !g_e[i].hidden && i != focused) count += sleeper_nodes(&g_e[i]) + lampN + (g_viv ? disc_nodes(g_e[i].mark) + pick_nodes(&g_e[i]) : 0); }
   }
@@ -1391,7 +1405,7 @@ static void glass_group(const char *cur) {
           v_name("resident.lamp"); build_waitingLamp(v_fmt("g.%s.lamp", e->id), e->box[0] + e->box[2] - 12, ly, e->waiting);
           if (g_viv) { int ink[4] = { e->box[0], e->box[1] - up, e->box[2], e->box[3] }; disc_draw(v_fmt("g.%s", e->id), e->mark, ink, glass); pick_draw(e, up); }
           continue; } }
-      v_name(e->sleeper ? "bed.sleepers" : sil ? "carry.from" : "resident"); v_sprite(v_fmt("g.%s", e->id), sil ? outl : e->pic, e->draw[0], y, e->draw[2], e->draw[3]);   /* a slot is a picture and its waiting lamp, the same two nodes every draw */
+      v_name(e->sleeper ? "bed.sleepers" : sil ? "carry.from" : "resident"); if (!sil && !e->sleeper && still_life_on(e)) still_draw(e, y, e->pic); else v_sprite(v_fmt("g.%s", e->id), sil ? outl : e->pic, e->draw[0], y, e->draw[2], e->draw[3]);   /* a slot is a picture and its waiting lamp, the same two nodes every draw */
       v_name(e->sleeper ? "bed.lamp" : "resident.lamp"); build_waitingLamp(v_fmt("g.%s.lamp", e->id), e->box[0] + e->box[2] - 12, ly, e->waiting);
       if (g_viv && !sil) { int ink[4] = { e->box[0], e->box[1] - up, e->box[2], e->box[3] }; disc_draw(v_fmt("g.%s", e->id), e->mark, e->hasfig ? ink : e->draw, glass); pick_draw(e, up); }
     } else {
