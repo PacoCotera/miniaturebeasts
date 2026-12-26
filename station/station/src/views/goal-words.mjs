@@ -11,11 +11,11 @@ const article = (w) => S.aAn(w).split(" ")[0];
 // line carries the rest; sv.expOut is the Companion's dock record), else what the last dock brought home when it was supplies only
 // (`homeSaid`, kept until the next key press). null when neither holds.
 export function statusWords(sv, docked, frame, homeSaid) {
-  if (docked && sv?.expOut) return { text: frame.strings.goal.expOut, icons: "", plain: "" };
+  if (docked && sv?.expOut) return { text: aboardWords(sv, frame), icons: "", plain: "" };
   return homeSaid ? { text: homeSaid, icons: "", plain: "" } : null;
 }
-// Docked mid-expedition: the status line with what stays aboard (the Companion's hold, from its dock record), said for a few seconds
-// before the foot keeps the short line. null when no expedition is out; with nothing aboard the line is the short one.
+// Docked mid-expedition: the status line with what stays aboard (the Companion's hold, from its dock record): the foot's line, and the box said for a few seconds.
+// null when no expedition is out; with nothing aboard the line is the short one.
 export function aboardWords(sv, frame) {
   if (!sv?.expOut) return null;
   const pods = sv.aboardPods | 0, keeps = sv.aboardKeepsakes | 0;
