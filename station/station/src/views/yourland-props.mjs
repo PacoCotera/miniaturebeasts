@@ -27,7 +27,7 @@ import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON, SP_RUPAR, SP_PEPLOS } from ".
 
 // the Companion's kind number of each kind of mibi (src/data/species.mjs)
 const KIND = { S01: SP_LOIKA, S03: SP_TUIKIS, S02: SP_UNTUVA, S07: SP_AZKON, S08: SP_RUPAR, S12: SP_PEPLOS };
-const hash = (text) => {
+export const hash = (text) => {
   let sum = 2166136261;
   for (let i = 0; i < text.length; i++) { sum ^= text.charCodeAt(i); sum = Math.imul(sum, 16777619) >>> 0; }
   return sum.toString(16).padStart(8, "0");

@@ -12,8 +12,12 @@ import { req as requestsOf, slot as slotOf } from "./requests.mjs";
 import { mibiReq } from "./home-props.mjs";
 import { roomData, roomName, roomRegion, withLight } from "./room-props.mjs";
 import { factorPlace } from "../layered-stand.mjs";
+import { mibisOf, hash } from "./yourland-props.mjs";
+import { landPatch } from "../land-files.mjs";
+import { patchFor, spotOf } from "../land.mjs";
 
 export const LAND = "room.land";
+const PLACE_SIZE = [1024, 512];   // the painted places (ui/assets/land/place-*.png)
 const CHIP_SIZE = [128, 32], STAND_SIZE = [96, 99];
 // The rooms of the rail in order, then the land: the ring's card ids.
 export const railIds = (st, settings) => [...Array.from({ length: S.roomCount(st, settings) }, (_, room) => "room." + room), LAND];
@@ -40,17 +44,27 @@ function roomView(model, request, room, spec) {
   const her = freeAt >= 0 ? { slot: freeAt, picture: placePicture(model, request, spots, mibi, freeAt), name: S.cap(mibi.name) } : null;
   return { id: roomName(room), picture: roomRegion(request, room, model.light ?? "day").base, places, her, land: false };
 }
-// The land has no picture: she stands in its slot.
-const landView = (model, request) => {
+// The land: the painted place she would take there, as painted. It is the room's stage when the ring is on the land and, cut to a band by
+// the face, the land's card always. Her place is the close view's own rule: after everyone there, the tile spotOf gives her.
+function landPicture({ st, mibi }, request) {
+  const species = S.speciesOf(mibi), patchId = patchFor(st, species), patch = landPatch(patchId, st);
+  const there = mibisOf(st, patchId, { at: [0, 0], rect: [0, 0, 0, 0] }).map((one) => one.tile);
+  const ground = spotOf(patch, species, mibi.gs >>> 0, new Set(there))?.c ?? "g";
+  return request({
+    kind: "landview", id: `landview:${patchId}:${hash("placer-place-" + ground)}`, size: PLACE_SIZE, at: [0, 0], ground: "void",
+    patch: patchId, place: ground, figures: [], badges: [], cam: 0,
+  });
+}
+const landView = (model, request, picture) => {
   const her = { slot: -1, picture: placePicture(model, request, null, model.mibi, 0), name: S.cap(model.mibi.name) };
-  return { id: "", picture: "", places: [], her, land: true };
+  return { id: "", picture, places: [], her, land: true };
 };
 // The rail: a card for every room, then the land.
-function railCards(model, slot, words) {
+function railCards(model, slot, words, landPic) {
   const { st, settings } = model, light = model.light ?? "day";
   return railIds(st, settings).map((id) => {
     if (id === LAND) {
-      return { id, kind: "land", picture: "", name: landWord(st, words.land), count: words.landCount, dots: 0, line: words.landLine };
+      return { id, kind: "land", picture: landPic, name: landWord(st, words.land), count: words.landCount, dots: 0, line: words.landLine };
     }
     const room = roomOf(id), residents = S.inRoom(st, room).length, chip = roomData(room).chip;
     const line = S.freeSlot(st, room) >= 0 ? words.free : words.full;
@@ -77,10 +91,11 @@ export function placerBuild(model, spec) {
   const { st, settings, mibi, ui } = model, words = spec.strings, ids = railIds(st, settings);
   const ring = ids.includes(ui.ring) ? ui.ring : ids[0];
   const requests = [], request = requestsOf(requests), slot = slotOf(request, "the signed room master (rooms.json)");
-  const room = ring === LAND ? landView(model, request) : roomView(model, request, roomOf(ring), spec);
+  const landPic = landPicture(model, request);
+  const room = ring === LAND ? landView(model, request, landPic) : roomView(model, request, roomOf(ring), spec);
   const regions = {
     title: fill(ui.pick ? words.titlePick : words.title, { name: S.cap(mibi.name) }), sub: ui.pick ? words.subPick : words.sub,
-    room, rail: { cards: railCards(model, slot, words) }, pick: !!ui.pick,
+    room, rail: { cards: railCards(model, slot, words, landPic) }, pick: !!ui.pick,
   };
   // the ring's targets: the cards, or in the pick the residents
   const targets = (ui.pick ? room.places.map((place) => "res." + place.id) : ids).map((id) => ({ id, enabled: true }));
