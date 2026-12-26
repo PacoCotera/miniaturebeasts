@@ -172,7 +172,8 @@
  },
  "focus": {
   "initial": "next",
-  "rule": "one target, the thing that comes out next (✓); ◀ ▶ ▲ ▼ do nothing; ← goes to the receipt",
+  "rule": "one target, the thing that comes out next (✓); ▲ goes to the settings cog in the bar and ▼ comes back; ◀ ▶ do nothing; ← goes to the receipt",
+  "graph": { "fallback": "none" },
   "targets": {
    "next": {
     "group": "crate",
@@ -228,10 +229,14 @@
    "shelf": "On the shelf · {at} of {count}",
    "shelfOne": "On the shelf",
    "where": {
-    "wood": "in the Woods"
+    "meadow": "in the meadow",
+    "pond": "at the pond edge",
+    "rock": "in the rock field",
+    "wood": "in the wood",
+    "cave": "in the cave"
    },
    "leftBy": "left by a wild one {where}",
-   "note": "[copy] the land's own name with its 'the' where the editor has given one (where); every other place keeps the Nursery's own words"
+   "note": "[copy] the editor's 12-26: where a pod lay is the ground the record holds (WORD_LAND_OF_GROUND), lower case; a named pod keeps the Nursery's own words"
   },
   "supplies": {
    "title": "The supplies",
@@ -261,12 +266,33 @@
     "tuft": "tuft"
    },
    "habits": {
-    "calm": "she kept calm beside you"
+    "sleep": "she curled up to sleep",
+    "sleep-curled": "she curled up to sleep",
+    "calm": "she kept calm beside you",
+    "shake": "she shook herself dry",
+    "shake-dry": "she shook herself dry",
+    "sniff": "she trundled to her fruit",
+    "puff": "she napped right where she stopped",
+    "glow": "she lit her tail tip",
+    "dew-find": "she found dew on a leaf",
+    "fan-tilt": "she turned her slats to the sun",
+    "plume-bob": "she bounced about",
+    "look-up": "she gazed straight up",
+    "dig": "she dug in among the stones",
+    "bank-dig": "she dug up a bank",
+    "beacon-sit": "she swayed with the stems",
+    "coin-ruffle": "she aired her scales",
+    "hop-down": "she hopped down a slope",
+    "stand-broad": "she stood firm",
+    "break-through": "she lumbered to the next fruit"
    },
-   "habitElse": "she let you come close",
    "library": "In the Library · on the {kind} page",
    "libraryNone": "In the Library",
-   "note": "[copy] the editor's 12-26: the sample a mibi leaves with a habit is the one find that comes home; items by the Companion's sample words (WORD_HER_SAMPLE, WORD_CASE_CELL); only the calm habit has its words turned to the past, the rest say habitElse until the editor sends them"
+   "note": "[copy] the editor's 12-26: the sample a mibi leaves with a habit is the one find that comes home; habits are the past of WORD_TELL, by the Station's habit key (its code 1 to 17 in the order of WORD_TELL: sleep 1, calm 2, shake 3, sniff 4, puff 5, glow 6, dew-find 7, fan-tilt 8, plume-bob 9, look-up 10, dig 11, bank-dig 12, beacon-sit 13, coin-ruffle 14, hop-down 15, stand-broad 16, break-through 17); items by the Companion's sample words (WORD_HER_SAMPLE, WORD_CASE_CELL); own is the keepsake a habit names (WORD_NOTE_SAMPLE_OWN: the Wickle's 'tuft of plume')",
+   "own": {
+    "look-up": "tuft of plume",
+    "beacon-sit": "tuft of plume"
+   }
   }
  }
 }

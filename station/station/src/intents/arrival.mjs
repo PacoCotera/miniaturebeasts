@@ -70,8 +70,8 @@ export function habitPlates(h, a) {
   a.habits = []; if (lines.length) h.say(lines.join("\n"));
 }
 
-// The arrival is over without going anywhere (a room key, a screen change): Cargo is as it was.
-export function endArrival(h) { h.ui.cargo.arrival = null; }
+// The arrival is over without going anywhere (a room key, a screen change): Cargo is as it was, and an open crate is closed.
+export function endArrival(h) { h.ui.cargo.arrival = null; h.ui.crate = null; h.ui.cargo.shown = null; }   // a crate left by a room key lifts nothing more: the top bar shows the stores again
 export function later(h) { endArrival(h); }
 
 // The dock while docked: the Bay now, or waits for the player's next screen change when they are mid-decision (the plate says so for 2000 ms).

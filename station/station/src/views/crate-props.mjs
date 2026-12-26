@@ -35,17 +35,18 @@ function findTitle(words, find, noun, kind) {
 export function findWords(Sg, find) {
   const words = Sg.find, noun = words.items[find.item] ?? find.item ?? "";
   const kind = find.species && frameOf(find.species) ? kindName(find.species) : "";
+  const own = words.own[find.habit];   // the keepsake a habit names (the Wickle's 'tuft of plume') is said instead of the item's noun
   return {
-    title: findTitle(words, find, noun, kind), quiet: words.habits[find.habit] ?? words.habitElse,
-    library: kind ? fill(words.library, { kind }) : words.libraryNone, item: words.short[find.item] ?? noun,
+    title: findTitle(words, find, own ?? noun, kind), quiet: words.habits[find.habit] ?? "",
+    library: kind ? fill(words.library, { kind }) : words.libraryNone, item: own ?? words.short[find.item] ?? noun,
   };
 }
 
-// where a pod lay: the land's own name where the editor gave one, else the Nursery's own words
+// where a pod lay: the record holds the ground (WORD_LAND_OF_GROUND), said by ground; a named pod keeps the Nursery's own words
 function whereLine(Sg, Np, pod, row) {
-  const land = Sg.pod.where[row?.place ?? pod.g], place = S.PLACE_WORD[row?.place ?? pod.g] ?? "wild";
-  if (land && !row?.nm) return fill(Sg.pod.leftBy, { where: land });
-  return fill(row?.nm ? Np.leftAt : Np.leftBy, { place });
+  const ground = row?.place ?? pod.g, where = Sg.pod.where[ground];
+  if (where && !row?.nm) return fill(Sg.pod.leftBy, { where });
+  return fill(row?.nm ? Np.leftAt : Np.leftBy, { place: S.PLACE_WORD[ground] ?? "wild" });
 }
 // The pod's card: what is known of it (kind, where it lay, the parent the Companion saw) and where it goes.
 function podCard(st, Sg, Np, pod, place) {

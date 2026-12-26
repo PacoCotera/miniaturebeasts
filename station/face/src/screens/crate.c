@@ -111,11 +111,20 @@ static void ring(void) {
   else if (!strcmp(kind, "find") && g_tags > 0) ring_box("ring.tag", g_tag[0]);
 }
 /* the card of the thing lifted: its lines top down, each in the role its kind names; a row is a supply's sign, figure and name */
-static int line_pitch(const char *kind) { return !strcmp(kind, "row") ? v_si(C, I ".card.row.icon", 16) + 8 : v_role_pitch(v_sstr(C, v_fmt(I ".card.kinds.%s", kind))); }
+#define CARD_WRAP 3   /* a line too long for the card's inner width wraps, at most this many lines, the size stays */
+static int line_words(int i, char *buf, int cap) {
+  const char *kind = v_pstr(v_fmt(I ".card.%d.kind", i)), *text = v_pstr(v_fmt(I ".card.%d.text", i));
+  return v_role_wrap(text, v_si(C, I ".card.w", 392) - 2 * v_si(C, I ".card.pad", 16), v_sstr(C, v_fmt(I ".card.kinds.%s", kind)), buf, cap, CARD_WRAP);
+}
+static int line_pitch(int i) {
+  const char *kind = v_pstr(v_fmt(I ".card.%d.kind", i)); char buf[V_STR * 3];
+  if (!strcmp(kind, "row")) return v_si(C, I ".card.row.icon", 16) + 8;
+  int k = line_words(i, buf, sizeof buf); return (k > 1 ? k : 1) * v_role_pitch(v_sstr(C, v_fmt(I ".card.kinds.%s", kind)));
+}
 static void card(void) {
   int n = v_plen(I ".card"); if (n <= 0) return;
   int x = v_si(C, I ".card.x", 600), y = v_si(C, I ".card.y", 70), w = v_si(C, I ".card.w", 392), pad = v_si(C, I ".card.pad", 16), gap = v_si(C, I ".card.gap", 6), h = 2 * pad - gap;
-  for (int i = 0; i < n; i++) h += line_pitch(v_pstr(v_fmt(I ".card.%d.kind", i))) + gap;
+  for (int i = 0; i < n; i++) h += line_pitch(i) + gap;
   v_region("card", LAYER_TYPE); kit_bezelComposed("card", x, y, w, h, v_si(C, I ".card.radius", 10), v_scol(C, I ".card.fill"), v_scol(C, I ".card.edge"), NULL);
   int cy = y + pad;
   for (int i = 0; i < n; i++) {
@@ -127,8 +136,12 @@ static void card(void) {
       int ty = cy + (d - v_role_pitch(role)) / 2;
       v_say(f, v_pstr(v_fmt(I ".card.%d.figure", i)), x + pad + d + gp, ty, V_ANCHOR_LINE, role, "pane", V_ALIGN_LEFT);
       v_say(nm, v_pstr(v_fmt(I ".card.%d.name", i)), x + pad + d + gp + fig, ty, V_ANCHOR_LINE, role, "pane", V_ALIGN_LEFT);
-    } else v_say(id, text, x + pad, cy, V_ANCHOR_LINE, v_sstr(C, v_fmt(I ".card.kinds.%s", kind)), "pane", V_ALIGN_LEFT);
-    cy += line_pitch(kind) + gap;
+    } else {
+      const char *role = v_sstr(C, v_fmt(I ".card.kinds.%s", kind)); char buf[V_STR * 3]; int k = line_words(i, buf, sizeof buf); const char *q = buf;
+      if (k < 1) { k = 1; q = text; }
+      for (int j = 0; j < k; j++, q += strlen(q) + 1) { char lid[48]; snprintf(lid, sizeof lid, "%s.%d", id, j % 10); v_say(lid, q, x + pad, cy + j * v_role_pitch(role), V_ANCHOR_LINE, role, "pane", V_ALIGN_LEFT); }
+    }
+    cy += line_pitch(i) + gap;
   }
 }
 static void inside(void) {
@@ -141,8 +154,13 @@ void crate_words(void) {
   backdrop();
   if (!strcmp(v_pstr("state"), "inside")) inside(); else { heads(); sealed(); }
 }
-/* a key: ✓ and ← and the room keys say an intent for its target (screen "crate"); the pad does nothing */
-void crate_key(int code) { screens_key_graph(code, C, NULL, NULL, NULL, &(screens_keys_t){ .cur_path = "focus.cur" }); }
+/* the one target as the props name it, boxed by the stage */
+static int crate_focus(focus_target_t *out, int cap) {
+  int r[4]; v_spec_rect("frame", "regions.stage.rect", r); if (cap < 1 || v_plen("focus.targets") < 1) return 0;
+  focus_fill(&out[0], "focus.targets", 0, r); return 1;
+}
+/* a key: ✓ and ← and the room keys say an intent for its target (screen "crate"); ▲ goes up to the cog in the bar and ▼ comes back; ◀ ▶ do nothing (one target) */
+void crate_key(int code) { screens_key_graph(code, C, "focus.graph", crate_focus, "crate.next", &(screens_keys_t){ .cur_path = "focus.cur" }); }
 /* a finger on the stage is ✓ */
 void crate_tap(int x, int y) {
   int r[4]; v_spec_rect("frame", "regions.stage.rect", r); char id[48];
