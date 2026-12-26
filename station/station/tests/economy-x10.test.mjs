@@ -58,7 +58,7 @@ test("goalKey, loops 1 to 3 as named: firstPod, firstMibi with the pod chain, pa
   const sv = sv0(), st = fresh(); assert.equal(S.goalKey(st, sv).key, "firstPod"); assert.deepEqual(S.goalKey(st, sv).step, { key: "goOut" });
   // trip 1 docked: firstMibi, openBay, identify, grow, bud
   const sv1 = sv0([crate(1, [loikaPod(1, 11)])]), t = fresh(); S.dockKey(t, sv1, settings, 1000);
-  let g = S.goalKey(t, sv1); assert.equal(g.key, "firstMibi"); assert.deepEqual(g.step, { key: "openBay" });
+  let g = S.goalKey(t, sv1); assert.equal(g.key, "firstMibi"); assert.deepEqual(g.step, { key: "openBay", crates: 1 });
   S.openBay(t, sv1, settings, 1000); g = S.goalKey(t, sv1); assert.equal(g.key, "firstMibi"); assert.deepEqual(g.step, { key: "grow", species: null, free: true }, "a fresh game: the goal names no species before the first Identify");
   assert.equal(knownPod(S, t, t.tray[0]).ok, true); assert.deepEqual(S.goalKey(t, sv1).step, { key: "grow", species: "S01" }, "identified: the species is known and named");
   t.d = 0; const u = fresh(); S.dockKey(u, sv0([crate(1, [loikaPod(1, 11)])]), settings, 1000); u.bayHeld = []; u.tray.push({ id: "q", sp: 0, species: "S01", g: "meadow", how: "calm", gs: 5, k: null, n: 0, idd: 0, read: [], fresh: 1 }); u.d = 0;
@@ -72,6 +72,8 @@ test("goalKey: pair with the first living mibi, then growUp counting the bud and
   const w = fresh(); const [a, b] = adults(w, 2); named([a, b], ["Dot", "Moss"], [1, 2]); w.turn = 2; w.dock = { docked: false, at: 1 };
   let g = S.goalKey(w, sv0()); assert.equal(g.key, "growUp"); assert.deepEqual(g.names, ["Dot", "Moss"]); assert.equal(g.walks, 2); assert.equal(g.bondedWaits, undefined, "no bonded waits: every young mibi grows on the clock"); assert.deepEqual(g.step, { key: "goOut" });
   w.turn = 3; assert.equal(S.goalKey(w, sv0()).walks, 1);
+  // a crate that waits is the step whatever the rung: growUp says "open", never "go out" (one crate counted)
+  const svc = sv0([crate(1, [loikaPod(1, 11)])]); S.dockKey(w, svc, settings, 1000); g = S.goalKey(w, svc); assert.equal(g.key, "growUp"); assert.deepEqual(g.step, { key: "openBay", crates: 1 });
   // the bud is the second member
   const x = fresh(); const [d] = adults(x, 1); d.name = "Dot"; x.bud = { kind: "founder", species: "S01", start: 1000, minutes: 5 }; x.dock = { docked: false, at: 1 };
   g = S.goalKey(x, sv0()); assert.equal(g.key, "growUp"); assert.equal(g.step.key, "bud");

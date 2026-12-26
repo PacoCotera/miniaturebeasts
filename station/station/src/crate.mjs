@@ -22,16 +22,23 @@ export function crateOf(play) {
   return { num: crate.n, days: crate.days | 0, walked: crate.walked | 0, met, habits: crate.habits ?? [], landmarks: crate.landmarks ?? [], gained, things };
 }
 
-// The crate screen's state while it shows: { crate, at (the thing lifted now, -1 while none), opened,
-// receipt (the Home again page, with all of it), back (where the receipt's ✓ goes) }.
-export const startCrate = (play, back) => ({ crate: crateOf(play), at: -1, opened: false, receipt: false, back });
+// The empty crate of a trip that carried nothing home (state.mjs emptyTrips), as crateOf gives a crate: nothing in it.
+export const emptyCrateOf = (rec) => ({
+  num: rec.num, days: rec.days | 0, walked: rec.walked | 0, met: [], gained: { energy: 0, data: 0, essence: 0 }, things: [],
+});
 
-// ← at any step: everything has arrived, the crate is empty, and the receipt shows.
+// The crate screen's state while it shows: { crate, at (the thing lifted now, -1 while none), opened,
+// receipt (the Home again page of this crate, with all of it), back (where the last receipt's ✓ goes),
+// queue (the crates that open after this one, oldest first) }. A crate is what crateOf gives.
+export const startCrate = (crate, back, queue = []) => ({ crate, at: -1, opened: false, receipt: false, back, queue });
+
+// ← at any step of a full crate: everything has arrived, the crate is empty, and its receipt shows.
 export function toReceipt(state) { state.opened = true; state.at = state.crate.things.length - 1; state.receipt = true; }
 
 // What ✓ does next: open the crate, lift the next thing, show the receipt (the last thing is lifted), or leave it (on the receipt).
+// A crate with nothing in it is not opened and has no receipt: ✓ leaves.
 export function stepOf(state) {
-  if (state.receipt) return "leave";   // the receipt's ✓ is the next step
+  if (state.receipt || !state.crate.things.length) return "leave";
   if (!state.opened) return "open";
   return state.at + 1 < state.crate.things.length ? "lift" : "receipt";
 }
@@ -41,14 +48,14 @@ export const unpacked = (state) => state.crate.things.slice(state.at + 1);
 // The things that came to the table with their lift: the pods only, in order.
 export const podsOf = (state) => state.crate.things.filter((thing) => thing.kind === "pod");
 
-// The counters the top bar shows until the supplies are lifted: what the stores held before this crate's supplies came (null: the stores';
-// the face counts the figures up when they change to them). A crate with no supplies changes no counter.
+// The counters the top bar shows until the supplies are lifted: what the stores held before this crate's supplies and those of the crates
+// that open after it (the stores took them all at the dock; the face counts the figures up when they change). null: the stores'.
 export function counters(st, state) {
   const at = state.crate.things.findIndex((thing) => thing.kind === "supplies");
-  if (at < 0 || state.at >= at) return null;
-  const got = state.crate.gained;
+  const unlifted = [...(at >= 0 && state.at < at ? [state.crate.gained] : []), ...state.queue.map((later) => later.gained)];
+  if (!unlifted.some((got) => STORES.some(([, name]) => got[name]))) return null;
   const held = { turn: st.turn };   // the top bar's own shape: the store's letters (host.mjs topValues)
-  for (const [store, name] of STORES) held[store] = st[store] - got[name];
+  for (const [store, name] of STORES) held[store] = st[store] - unlifted.reduce((sum, got) => sum + got[name], 0);
   return held;
 }
 
