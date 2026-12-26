@@ -15,7 +15,7 @@ import { ID_MAX } from '../data/night.mjs';
 import { MAT_D, CAP } from '../data/hold.mjs';
 import { LANDMARK_DATA, LANDMARK_CAMP_NEAR } from '../data/marks.mjs';
 import { MAPFILE_CELLS } from '../data/mapfile.mjs';
-import { LM_TRIP_MAX } from '../data/save-limits.mjs';
+import { LM_TRIP_MAX, LM_SPAN } from '../data/save-limits.mjs';
 import { PHASE_PLACE, PHASE_MAP } from '../data/expedition.mjs';
 import { PEEK_LANDMARK_NEAR } from '../data/map.mjs';
 import { SIGN_PRI_NOTICE } from '../data/signs.mjs';
@@ -106,8 +106,8 @@ export function landmark_pay(game, pri, note_say) {
     if (game.place[cell].paid === 1 || known_landmark_found(game, map, cell) === 0) continue;
     if (CAP - game.hold.mat[MAT_D] < LANDMARK_DATA) break;   // full: it stays unpaid
     hold_set_mat(game.hold, MAT_D, game.hold.mat[MAT_D] + LANDMARK_DATA);
+    if (game.place[cell].paid === 0) trip_lm_add(game.trip, game.world.slot, cell);   // found when first told of: told once already, it is an earlier walk's
     game_set_paid(game, cell);
-    trip_lm_add(game.trip, cell);   // the walk's finds go home with it
     paid += 1;
     last = cell;
   }
@@ -124,6 +124,7 @@ function landmark_wait(game, map, pri, note_say) {
   for (let cell = 0; cell < MAPFILE_CELLS; cell++) {
     if (game.place[cell].paid !== 0 || known_landmark_found(game, map, cell) === 0) continue;
     game_set_paid_waits(game, cell);
+    trip_lm_add(game.trip, game.world.slot, cell);   // found when first told of: the walk's finds go home with it
     told += 1;
     last = cell;
   }
@@ -153,16 +154,18 @@ export function landmark_found_kind(game, cell) {
   return map.lm_kind[cell] - 1;
 }
 
-// The names of the landmarks each pending trip found, in the order found, from the land's map (none where it holds none): for the shared
-// save's trip rows (platform/station-old-out.mjs). A landmark is sent as its name, the words of the Station's receipt.
-export function dock_trip_names(game) {
-  const map = game.world?.map;
+// The names of the landmarks each pending trip found, in the order found, from the map of the land it lies in (map_at(slot): that map, or
+// null when it cannot be read: then no name is sent): for the shared save's trip rows (platform/station-old-out.mjs). A landmark is sent as
+// its name, the words of the Station's receipt.
+export function dock_trip_names(game, map_at) {
   const names = [];
   for (let i = 0; i < game.dock.trip_n; i++) {
     names.push([]);
     for (let k = 0; k < LM_TRIP_MAX; k++) {
-      const cell = game.dock.trip_lm[i * LM_TRIP_MAX + k] - 1;
-      const held = cell >= 0 && cell < MAPFILE_CELLS && map?.ok === 1 && known_has_landmark(map, cell) === 1;
+      const code = game.dock.trip_lm[i * LM_TRIP_MAX + k] - 1;
+      const cell = code % LM_SPAN;
+      const map = code >= 0 ? map_at((code / LM_SPAN) | 0) : null;
+      const held = cell < MAPFILE_CELLS && map?.ok === 1 && known_has_landmark(map, cell) === 1;
       if (held) names[i].push(known_landmark_name(map, cell));
     }
   }

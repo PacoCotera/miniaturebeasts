@@ -13,6 +13,7 @@ import { write_rows, load_rows } from '../state/restore-place.mjs';
 import { save_new } from '../store/save/record.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { MAT_D, CAP } from '../data/hold.mjs';
+import { trip_walk_clear } from '../state/bay.mjs';
 import { PART_FROM, PART_NIGHT } from '../data/day.mjs';
 import { status_new } from './status.mjs';
 import { camp_can_rest, keep_rest_left } from './keep.mjs';
@@ -95,7 +96,7 @@ test('the dots of his way have no line at all: walking the first steps says noth
 function field_on(days) {
   const game = game_new();
   game.days = days;
-  game.world = { stones: stones_new(), map: world.map };
+  game.world = { slot: 0, stones: stones_new(), map: world.map };
   game_set_phase(game, PHASE_PLACE);
   game_set_entered(game, LM_CELL - 1);
   game_set_cell(game, LM_CELL);
@@ -155,8 +156,11 @@ test('full Data pays nothing, says once that the landmark waits, and pays with i
   assert.equal(back.place[LM_CELL].paid, 2, 'the told bit holds over a save and a load');
   hold_set_mat(back.hold, MAT_D, CAP - 2);
   assert.equal(landmark_pay(back, 0, null), 0, 'a load says nothing a second time');
+  assert.deepEqual(Array.from(game.trip.lm), [LM_CELL + 1, 0, 0, 0], 'found when first told of: on this walk');
+  trip_walk_clear(game.trip);
   hold_set_mat(game.hold, MAT_D, CAP - 3);
   assert.equal(landmark_pay(game, 2, game_note_say), 1);
+  assert.deepEqual(Array.from(game.trip.lm), [0, 0, 0, 0], 'paid on a later walk: not that walk\'s find');
   assert.equal(game.hold.mat[MAT_D], CAP);
   assert.equal(game.place[LM_CELL].paid, 1);
   assert.equal(game.note_kind[1], MSG_LANDMARK_PAID, 'then it pays with the +3 Data line');
