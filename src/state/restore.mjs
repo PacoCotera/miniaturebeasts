@@ -64,6 +64,8 @@ function phase_of(rec) {
 function load_counters(rec, game) {
   game.spent = rec.day_spent;
   game.days = rec.exp_nights;
+  game.out_day = rec.exp_out_day;
+  game.load_day = game.out_day < 0 ? game.days : 0;   // only an unknown set-out day needs it
   game.carry = rec.exp_carry === CARRY_FRUIT ? 1 : 0;
   game.acts = rec.exp_actions;
   game.presses = rec.play_presses;
@@ -78,6 +80,7 @@ function load_counters(rec, game) {
 function write_counters(rec, game) {
   rec.day_spent = game.spent;
   rec.exp_nights = game.days;
+  rec.exp_out_day = game.out_day;
   rec.exp_carry = game.carry ? CARRY_FRUIT : CARRY_NONE;
   rec.exp_actions = game.acts;
   rec.play_presses = game.presses;

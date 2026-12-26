@@ -203,3 +203,40 @@ test('a dark Probe\'s End is the break: nothing sealed, the hold emptied (sample
   assert.equal(b.g.report.kind, REP_BREAK_WAITED);
   assert.equal(b.g.hold.mat[0], 0);
 });
+
+test('an expedition counts its days from the day it set out on, and an End at once is waited on every expedition', () => {
+  const a = started();
+  a.g.days = 3;                                   // three nights since the game began; this expedition sets out on the fourth day
+  game_set_out(a.g, 100, 2);
+  game_set_exp_in(a.g, 100);
+  a.g.days += 1;                                  // one night out
+  end_run(a.g, a.w);
+  assert.equal(a.g.report.days, 2);
+
+  const b = started();
+  b.g.days = 5;
+  game_set_out(b.g, 100, 2);
+  hold_set_mat(b.g.hold, 1, 4);
+  end_run(b.g, b.w);                              // no place walked, no night passed: waited, no number used
+  assert.equal(b.g.report.kind, REP_WAITED);
+  assert.equal(b.g.report.days, 1);
+  assert.equal(b.g.exp_n, 1);
+});
+
+test('an expedition whose set-out day is not known says so, and waits on the day it was loaded', () => {
+  const a = started();
+  a.g.days = 4;
+  a.g.out_day = -1;
+  a.g.load_day = 4;
+  hold_set_mat(a.g.hold, 1, 4);
+  end_run(a.g, a.w);
+  assert.equal(a.g.report.kind, REP_WAITED);
+
+  const b = started();
+  b.g.days = 5;
+  b.g.out_day = -1;
+  b.g.load_day = 4;                               // a night passed since the load
+  game_set_exp_in(b.g, 100);
+  end_run(b.g, b.w);
+  assert.equal(b.g.report.days, 0);
+});

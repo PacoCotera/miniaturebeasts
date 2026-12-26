@@ -171,12 +171,13 @@ export function end_run(game, world) {
   const places = end_places(game);
   const branch = end_branch(game);
   end_weather(game, branch, trip);
-  const days = game.days + 1;
+  const out_day = game.out_day >= 0 ? game.out_day : game.load_day;   // unknown (an old save's): the load day, for the waited test only
+  const days = game.out_day >= 0 ? game.days - game.out_day + 1 : 0;   // 0: not known, never a wrong number
   const tier = walk_tier(game, world);
   game_set_phase(game, PHASE_SEALED);
   end_plates(game, branch);   // a break: nothing is sealed, the hold is emptied and the plates are 0, explored or not
   // nothing explored and no night passed: the world waits, the finds stay in the hold (a break loses them), the expedition's number holds
-  if (places === 0 && game.days === 0) {
+  if (places === 0 && game.days === out_day) {
     const waited = report_kind(branch, REP_WAITED);
     report_set(game.report, { kind: waited, number: expedition_count, days, places, tier, data: 0, acts: game.moments }, NO_CRATE);
     trip_walk_clear(game.trip);

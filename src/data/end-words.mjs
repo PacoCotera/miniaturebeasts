@@ -63,6 +63,7 @@ export const WORD_MENU_TITLE = 'Menu';
 export const WORD_ENDED = ['Expedition ', ' ended'];
 export const WORD_WHY_ENDED = 'You ended the expedition.';
 export const WORD_DAYS = [' day', ' days'];
+export const WORD_DAYS_UNKNOWN = 'days not known';   // an old save's expedition that was out when it was loaded
 export const WORD_PLACES = [' place walked', ' places walked'];
 export const WORD_SEALED = 'Sealed';
 export const WORD_EXPEDITION = 'Expedition ';

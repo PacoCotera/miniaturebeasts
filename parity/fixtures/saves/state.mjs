@@ -240,6 +240,7 @@ const ADDED = {
   56: ['pl_paid'],   // no landmark has paid yet
   57: ['trip_days', 'trip_walked'],   // no trip has days or places yet
   58: ['exp_habits', 'exp_lm', 'trip_habits', 'trip_lm'],   // nothing noted or found yet
+  59: ['exp_out_day'],   // the set-out day is not known: -1
 };
 
 export function state_apply(rec, format, written) {
