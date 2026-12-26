@@ -90,10 +90,10 @@ ROW_OPENS[ROW_MAP] = (game) => map_open(game);
 ROW_OPENS[ROW_NEXT] = (game, held) => expedition_next(game, held);
 ROW_OPENS[ROW_RIDING] = () => { cargo_close(); riding_open(); };
 
-// The screens the menu's rows open (the Map, the Case, the Log, her page, the Probe): ← from them is the menu again, on its own row, and ←
+// The screens the menu rows open (Map, Case, Log, her page, Probe, Riding): ← from them is the menu again, on its row, and ←
 // again shuts it. 1 while one of them is up (and the Find her map has her page to go back to: map_back_her).
 const ROW_FROM = [];
-for (const row of [ROW_MAP, ROW_CASE, ROW_LOG, ROW_HER, ROW_PROBE]) ROW_FROM[row] = 1;
+for (const row of [ROW_MAP, ROW_CASE, ROW_LOG, ROW_HER, ROW_PROBE, ROW_RIDING]) ROW_FROM[row] = 1;
 
 function menu_shut(game) {
   menu_close();

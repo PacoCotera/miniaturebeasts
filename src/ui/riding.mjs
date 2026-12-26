@@ -8,7 +8,6 @@ import { SCREEN_H, BAR_H, VIEW_W, VIEW_H, LINE_H } from '../data/walk.mjs';
 import { ACT_LEFT, ACT_BACK, ACT_CASE } from '../data/codes.mjs';
 import { CARRY_MAX } from '../data/save-limits.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
-import { WORD_CASE_BACK } from '../data/hold-words.mjs';
 import { WORD_RIDING_TITLE } from '../data/log-words.mjs';
 import { WORD_RIDING_NONE, WORD_RIDING_BRING, WORD_RIDING_ALSO, WORD_RIDING_PAGES } from '../data/riding-words.mjs';
 import { fill, panel, dashed } from '../render/cargo.mjs';
@@ -18,7 +17,7 @@ import { bar_make, type_label_make, TYPE_NORMAL, TYPE_BIG, COL_SOIL, COL_BARK, C
 import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean } from './type.mjs';
-import { put, put_centre } from './cargo.mjs';
+import { put, put_centre, menu_back_word } from './cargo.mjs';
 import { tabs_show, face_part, face_day_make, face_day_show, face_day_hide, FACE_RIDING } from './case-tabs.mjs';
 
 export const RIDING_STAY = 0;    // the press changed nothing outside the page
@@ -97,7 +96,7 @@ export function riding_show(view, game) {
   topbar_case(obj.top, WORD_RIDING_TITLE, part >= 0 ? WORD_PARTS[part] : '');
   if (part >= 0) face_day_show(obj.day, part, type_clean(WORD_PARTS[part])); else face_day_hide(obj.day);
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
-  line_show(obj.row, { ok: '', back: type_clean(WORD_CASE_BACK), forms: [type_clean(WORD_RIDING_PAGES)] });
+  line_show(obj.row, { ok: '', back: type_clean(menu_back_word()), forms: [type_clean(WORD_RIDING_PAGES)] });
   put_centre(obj.none, WORD_RIDING_NONE, CENTRE, 150, TYPE_BIG);
   for (let i = 0; i < WORD_RIDING_BRING.length; i++) put_centre(obj.bring[i], WORD_RIDING_BRING[i], CENTRE, 200 + i * 24, TYPE_NORMAL);
   put(obj.also, WORD_RIDING_ALSO, 22, 484);
