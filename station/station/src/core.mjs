@@ -165,14 +165,25 @@ function holdOn(e) {
   return !!hold;
 }
 export function syncProps() { try { syncPropsNow(); } catch (e) { if (!holdOn(e)) throw e; } }
+// Whether the message's box is up in this frame. A message is counted from the frame after the one that sent it to the face: a room
+// not drawn yet (a cold Station, a long frame of pictures) is not drawn with its plate already run out; the frame that first sends it shows its box.
+function messageShown(host) {
+  let fresh = false;
+  if (FX.msgFrom !== FX.msgAt) {
+    if (FX.msgSentAt === FX.msgAt) FX.msgFrom = FX.msgAt = clock.now;
+    else { FX.msgSentAt = FX.msgAt; fresh = true; }
+  }
+  if (msgSent !== FX.msgAt) { msgSent = FX.msgAt; if (FX.msg) host.play({ kind: "plate", target: "msg", ms: FX.msgMs || 4000 }); }
+  return !!FX.msg && (fresh || clock.now - FX.msgAt < (FX.msgMs || 4000));
+}
 function syncPropsNow() {
   const H = CORE.host, FACE = CORE.face;
   CORE.held = false;   // set again below, or by holdOn, while the face keeps the screen it shows for want of pictures
-  if (msgSent !== FX.msgAt) { msgSent = FX.msgAt; if (FX.msg) H.play({ kind: "plate", target: "msg", ms: FX.msgMs || 4000 }); }
   for (const e of LAYER.presenter.events(topValues())) H.play(e);
   const wait = roomsPending();   // a room that must draw before its pictures are in: ask for them (the front of the queue) and keep the face as it is until they are placed (no stand-in is drawn)
   if (wait.length) { CORE.held = true; for (const r of wait) if (!roomAsked.has(r)) { roomAsked.add(r); ensureRoom(r).then(() => roomAsked.delete(r), (e) => { CORE.renderErrors.push(String(e && e.message || e)); console.error(e); }); } return; }
-  const p = screenProps(FX.msg, !!FX.msg && clock.now - FX.msgAt < (FX.msgMs || 4000)); UI.barOn = !!p.msg?.frame?.top && p.msg.state !== "notBuilt";   // the cog's stop: only where the bar is drawn and built
+  const msgOn = messageShown(H);
+  const p = screenProps(FX.msg, msgOn); UI.barOn = !!p.msg?.frame?.top && p.msg.state !== "notBuilt";   // the cog's stop: only where the bar is drawn and built
   if (UI.narrow && p.msg && (p.msg.screen === "home" || p.msg.screen === "cargo" || p.msg.idle === true)) p.msg = { ...p.msg, narrow: true };
   if (UI.windowW && p.msg && (p.msg.idle === true || p.msg.bare === true)) p.msg = { ...p.msg, windowW: UI.windowW, windowH: UI.windowH };   // the phone's window (upright or sideways): the mibis walk inside what it shows   // the play page's upright phone window: Home's narrow form (home.json narrow)
   const key = JSON.stringify(p.msg);
