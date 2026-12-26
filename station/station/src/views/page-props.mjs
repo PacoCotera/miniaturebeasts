@@ -6,7 +6,7 @@ import * as C from "../care.mjs";
 import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
 import { pageSpotsOf, PAGE_BODY_BOX, closeOf, pagePod } from "../page.mjs";
-import { coatOf, PAINTED_COAT } from "../stands.mjs";
+import { coatOf, coatFacesLeft, PAINTED_COAT } from "../stands.mjs";
 import { ownLooks } from "../looks.mjs";
 import { shapeOf, scalePlace, shapeModel, openPlace, hasReach, reachPlace } from "../trait-shapes.mjs";
 import { roundOf, roundOfCoat, roundWindowOf, squareOf, kindCardOf, reachChipOf, lensCentreOf } from "../trait-crops.mjs";
@@ -414,9 +414,11 @@ function copiesScreen(model, spec, req, mibi, frame) {
   const page = { name: "", origin: "", tag: "", stage, wide: true, hints, rail: { cells: [] }, scale: { texts } };
   return { page, areas, foot: grid.foot };
 }
-// Her chapter marks, kept in the old window's coordinates (page.mjs PAGE_SPOTS), stand on her body at the wide form's size: the body box maps one to the other
+// Her chapter marks (page.mjs PAGE_SPOTS) stand on her body at the wide form's size, mirrored when she faces left
 function markSpots(sid, chs, ch, mibi, body) {
-  const k = body.w / PAGE_BODY_BOX.w, mapX = (x) => Math.round(body.x + (x - PAGE_BODY_BOX.x) * k), mapY = (y) => Math.round(body.y + (y - PAGE_BODY_BOX.y) * k);
+  const k = body.w / PAGE_BODY_BOX.w, flip = coatFacesLeft(sid, coatProp(sid, mibi, frameOf(sid)).coat);
+  const mapX = (at) => Math.round(body.x + (flip ? PAGE_BODY_BOX.x + PAGE_BODY_BOX.w - at : at - PAGE_BODY_BOX.x) * k);
+  const mapY = (y) => Math.round(body.y + (y - PAGE_BODY_BOX.y) * k);
   return pageSpotsOf(sid).filter((s) => chs.some((c) => c.id === s.chapter)).map((s) => ({
     chapter: s.chapter, at: [mapX(s.at[0]), mapY(s.at[1])], line: [mapX(s.line[0]), mapY(s.line[1]), mapX(s.line[2]), mapY(s.line[3])],
     ring: ch && s.chapter === ch.id ? petalsOf(mibi, ch) : "" }));
