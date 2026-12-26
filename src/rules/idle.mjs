@@ -18,7 +18,7 @@ import { DIR_DX, DIR_DY, T_DEEP, T_WADE, T_SCREE, T_BANK, T_TRUNK } from '../dat
 import { game_set_facing, game_here, game_set_msg, game_press_start } from '../state/game.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { dug_at } from '../state/dug.mjs';
-import { level_kind, level_walks, level_piece_at } from '../state/level.mjs';
+import { level_kind, level_walks, level_piece_at, level_rim } from '../state/level.mjs';
 import { seen_is_seen, seen_next_door } from './seen.mjs';
 import { wait_light } from './wait.mjs';
 import { walk_goes, walk_press } from './walk.mjs';
@@ -138,7 +138,7 @@ function front_plain(game, lv, x, y) {
 
 // The reference's occupant 'tile' for ground that needs a partner: mud and scree a Tuliko; and the Rupar's spade at an earth bank
 // (rules/partner-dig.mjs). Where the Tuliko is at his heel, or he has stepped on the tile already, the button is "Go across" (walk_goes:
-// nothing else shuts the step); else it says what lacks.
+// nothing else shuts the step); else it says what lacks. Over a rim line no Tuliko helps, so the button says nothing.
 function soft_check(game, lv, fx, fy) {
   const dig = partner_dig_check(game, lv);
   if (dig !== CHECK_NONE) return dig;
@@ -146,6 +146,7 @@ function soft_check(game, lv, fx, fy) {
   if (!grid_holds(grid, fx, fy)) return CHECK_NONE;
   const kind = level_kind(lv, fy * grid.width + fx);
   if (kind !== T_WADE && kind !== T_SCREE) return CHECK_NONE;
+  if (level_rim(lv, game.x, game.y, game.facing) === 1) return CHECK_NONE;   // a rim line shuts the step whoever walks with him: the box says rock
   return walk_goes(game, lv, game.x, game.y, game.facing) === 1 ? CHECK_GO_ACROSS : CHECK_NEEDS_TULIKO;
 }
 
