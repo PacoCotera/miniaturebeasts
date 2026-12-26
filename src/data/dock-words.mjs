@@ -22,5 +22,6 @@ export const WORD_PROBE_BROKEN = 'the Probe is broken';   // the sealed screen's
 
 // The docked screen's card (editorial) and the bottom line under it while the Companion is seated in the middle of an expedition.
 export const WORD_DOCKED_TITLE = 'Docked at the Station';
-export const WORD_DOCKED_WAIT = 'The field waits for you.';
+export const WORD_DOCKED_HOLD = 'Your finds stay in the hold.';   // under the title when the hold carries pods or supplies
+export const WORD_DOCKED_WAIT = 'The field waits for you.';      // under the title when it carries nothing
 export const WORD_DOCKED_LINE = 'Lift the Companion to go on';

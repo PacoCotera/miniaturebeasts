@@ -6,9 +6,8 @@ import { openPlacer } from "./placer.mjs";
 import { landNameOf, nameLand } from "../land.mjs";
 
 const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => (k in o ? o[k] : "{" + k + "}"));
-// Opens over your land: the field holds the land's name selected ("Your land" until it has one). The first opening writes st.landAsked: the question is asked once by itself.
+// Opens over your land: the field holds the land's name selected ("Your land" until it has one).
 export function openLandNamer(host) {
-  host.st.landAsked = true;
   host.ui.pods.namer = fresh("land", null, landNameOf(host.st) ?? "Your land");
 }
 // Opens over the mibi up close: the field holds its name selected, capitals, the letters page, the ring on Done (focus.initial).

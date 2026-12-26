@@ -70,8 +70,7 @@ export const WORD_SETTLED_FULL = ['The ', ' settled'];
 // one the rewrite cannot reach: the day ends).
 // By code from data/ease.mjs KEEP_SAY_FIRST: what a creature in sight did that is no habit (the editor, 12-26).
 export const WORD_KEPT_SAY = [
-  'shaking off the rain', 'has eaten her fill', 'falling asleep where she stopped', 'curling up against the rain', 'starting to glow',
-  'finishing up',
+  'falling asleep where she stopped', 'curling up against the rain', 'starting to glow', 'finishing up',
 ];
 export const WORD_KEPT_LEAD = 'Kept still · ';   // the lead of a hold that ended on a tell, before whose habit it was
 export const WORD_KEPT = [

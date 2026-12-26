@@ -12,7 +12,7 @@ import * as S from "../src/state.mjs";
 import * as N from "../src/nursery.mjs";
 import { podsProps, podsBuild } from "../src/views/pods-props.mjs";
 import { cardOf, arrivingPods } from "../src/arrival-card.mjs";
-import { statusWords } from "../src/views/goal-words.mjs";
+import { statusWords, aboardWords } from "../src/views/goal-words.mjs";
 import { startShow } from "../src/intents/arrival.mjs";
 import { nurseryIntent } from "../src/intents/nursery.mjs";
 import { createFocus } from "../../ui/focus.mjs";
@@ -179,6 +179,24 @@ test("the room's status words: the expedition still out first, else what the doc
   assert.equal(statusWords({ expOut: true }, true, frame, "Home: 1 Energy").text, frame.strings.goal.expOut);
   assert.equal(statusWords({}, true, frame, "Home: 18 Energy, 8 Data").text, "Home: 18 Energy, 8 Data");
   assert.equal(statusWords({}, true, frame, null), null);
+});
+
+const OUT = "The expedition is still out";
+test("docked mid-expedition the line says what stays in the hold; nothing carried says the short line", () => {
+  const line = (aboardPods, aboardSupplies, aboardKeepsakes = 0) => {
+    return aboardWords({ expOut: true, aboardPods, aboardSupplies, aboardKeepsakes }, frame);
+  };
+  assert.equal(line(2, true), OUT + " · 2 pods and supplies stay in the hold");
+  assert.equal(line(0, true), OUT + " · the supplies stay in the hold");
+  assert.equal(line(1, false), OUT + " · 1 pod stays in the hold");
+  assert.equal(line(2, false), OUT + " · 2 pods stay in the hold");
+  assert.equal(line(0, false), OUT);
+  assert.equal(line(0, false, 1), OUT + " · 1 keepsake stays in the hold");
+  assert.equal(line(0, false, 2), OUT + " · 2 keepsakes stay in the hold");
+  assert.equal(line(1, false, 1), OUT + " · 1 pod and 1 keepsake stay in the hold");
+  assert.equal(line(1, true, 1), OUT + " · 1 pod, 1 keepsake and supplies stay in the hold");
+  assert.equal(line(0, true, 2), OUT + " · 2 keepsakes and supplies stay in the hold");
+  assert.equal(aboardWords({ expOut: false, aboardPods: 2 }, frame), null);
 });
 
 test("the article before a kind's name: An before Untuva, Azkon and Igara, A before the others (editor's rule)", async () => {

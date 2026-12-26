@@ -4,6 +4,7 @@ import * as S from "../state.mjs";
 import * as T from "../sitting.mjs";
 import { roomTop, ROOM_KEYS } from "../nav.mjs";
 import { arrive, endArrival } from "./arrival.mjs";
+import { aboardWords } from "../views/goal-words.mjs";
 import * as home from "./home.mjs";
 import { openRest } from "./land-rest.mjs";
 import * as mapRoom from "./map.mjs";
@@ -113,6 +114,9 @@ export function dock(h, fromIdle = false, keysElsewhere = false, again = false) 
   if (r.docked) {
     h.play({ kind: "tick", target: "dock", ms: 0 });
     arrive(h, r, fromIdle);
+    const aboard = aboardWords(h.sv, h.specs.frame);
+    // docked mid-expedition: what stays aboard, a few seconds; the foot keeps the short line
+    if (aboard) h.say(aboard, h.specs.frame.navigation.dock.plates.aboardMs);
   }
   else { h.ui.pendingArrival = null; h.ui.homeSaid = null; sendOff(h); keepMapSeen(h); }
   if (h.ui.screen !== "home" && !r.docked) h.say(r.msg);   // on Home and Cargo the Dock key leaves no plate (home.json keys.dock, cargo.json keys.dock): the top bar, the bed, the bay and the line say it; a refusal (above) shows its plate

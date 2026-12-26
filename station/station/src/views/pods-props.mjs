@@ -46,8 +46,11 @@ function footTouch(view, hasFoot, spec) {
   if (hasFoot && view.line?.ok && !ownButtons) hits.push({ key: "confirm", left: bands.ok[0], width: bands.ok[1] });
   return { back: view.line?.back || "", hits, areas: view.areas ?? [] };
 }
-// The Nursery's plate stands above the capsules: it covers neither a capsule's label nor its cassette chip.
+// The Nursery's plate stands above the capsules: it covers neither a capsule's label nor its cassette chip. The Vivarium's stands inside
+// the room's picture, with the margin the room chips have, so it never lies over the card beside it.
 export function nurseryPlate(plate, screen, ui, specs) {
+  const { rooms, window: win } = specs.vivarium.regions, margin = rooms.rect[0];
+  if (screen === "vivarium") plate.page = [margin, win.rect[2] - 2 * margin];
   if (screen === "pods" && ui.pods.view === "nursery") plate.bottom = specs.pods.regions.page.nursery.capsules.y - 8;
   return plate;
 }
