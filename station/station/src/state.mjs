@@ -893,11 +893,13 @@ const youngNeed = (y) => ({ text: needLine(NEEDS.youngWaits.notice, { name: youn
   label: needLine(NEEDS.youngWaits.label) });
 const youngGoal = (y) => ({ key: "youngWaits", name: youngWho(y), step: { key: "youngWaits" },
   probe: null, meanwhile: null });
+// the crates at the dock: the need's words, and its label ('Open the crate' when one waits)
+const cratesNeed = (T, waits) => ({ text: counted(T, waits, 3), act: "bay", label: needLine(waits === 1 ? T.labelOne : T.label) });
 // portrait: the name of the mibi whose portrait crate is ready (sitting.mjs readyPortraitName), docked or away; counted apart from the walk crates (strings.needs.portrait).
 export function need(st, sv, settings = DEFAULT_SETTINGS, ui = {}, portrait = "") {
   const young = waitingYoung(st); if (young) return youngNeed(young);
   const cs = bayCrates(st, sv), N = NEEDS, waits = cs.length + emptyWaiting(st).length;   // an empty crate waits as a crate does
-  if (waits) return { text: counted(N.crates, waits, 3), act: "bay", label: needLine(waits === 1 ? N.crates.labelOne : N.crates.label) };
+  if (waits) return cratesNeed(N.crates, waits);
   if (anyBudReady(st, settings)) return { text: needLine(N.budReady.notice), act: "inc", label: needLine(N.budReady.label) };
   if (portrait) return { text: needLine(N.portrait.notice, { name: portrait }) };
   if (ui.meet != null && mibiById(st, ui.meet)) { const m = mibiById(st, ui.meet); return { text: needLine(N.meet.notice, { name: m.name }), act: "meet", label: needLine(N.meet.label, { name: m.name }) }; }

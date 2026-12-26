@@ -13,11 +13,13 @@ import { fill } from "../views/words.mjs";
 // Her page and the Nursery: the crate waits until he leaves them.
 const onPodsViews = (ui) => ui.screen === "pods" && (ui.pods.view === "room" || ui.pods.view === "nursery");
 
+// A decision open in the habitat (the namer, Create, a hatch card) stays open when the frame says so.
+const decidingInHabitat = (ui, d) => d.namerStays && ui.screen === "habitat" && (ui.hab?.namer || ui.hab?.placer || ui.hab?.hatchcard);
+
 // The screens whose open work the arrival never interrupts (frame.json navigation.dock): Home and Cargo are in `stays` for navigation only.
 export function interrupted(h) {
   const ui = h.ui, d = h.specs.frame.navigation.dock;
-  if (ui.panel || (d.namerStays && ui.screen === "habitat" && (ui.hab?.namer || ui.hab?.placer || ui.hab?.hatchcard))) return true;
-  if (onPodsViews(ui)) return true;
+  if (ui.panel || decidingInHabitat(ui, d) || onPodsViews(ui)) return true;
   const open = { sitting: true };
   return d.stays.some((s) => s !== "home" && s !== "cargo" && s === ui.screen && open[s]);
 }
