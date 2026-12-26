@@ -16,6 +16,12 @@ export const page_art = {
   her_tuliko: { dsc: { tuliko: 1 } }, paw: hud_pieces[0],
 };
 
+// The Riding page's pictures by kind: the same handle for every kind.
+export const riding_pics = {
+  her: Array.from({ length: 20 }, () => ({ dsc: PICTURE, width: 100, height: 120 })),
+  young: Array.from({ length: 20 }, () => ({ dsc: PICTURE, width: 32, height: 32 })),
+};
+
 // Binds the fake, builds the screen and returns the log of every lv_ call made after the build.
 export function screens_fixture() {
   const log = lv_fake_install();

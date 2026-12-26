@@ -172,7 +172,7 @@
   {
    "name": "words/log-words",
    "file": "src/data/log-words.mjs",
-   "sha256": "2384431855ee833c5d5d06cb70ad2e9e9995179d712c39a5636ea1b3a2f50a2a",
+   "sha256": "39b8de7eb7affe05b93191254f3cb0bb2f899021a752ace83219944e8af12385",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -245,7 +245,7 @@
   {
    "name": "words/riding-words",
    "file": "src/data/riding-words.mjs",
-   "sha256": "35aed26f68791cd5f44ef09c32e6f48f23e5cf74eb725ff58bce4d579acdd92f",
+   "sha256": "1da88ce4f9c2cf855568f4ab9432c6c1a3199dea819e909627a3768abdb9ff91",
    "origin": "game",
    "path": [
     "prototypes/exploration/index.html",

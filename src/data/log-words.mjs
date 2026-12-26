@@ -31,5 +31,4 @@ export const WORD_LOG_HER_PAGE = 'Her page';       // the check button on a mark
 export const WORD_RIDING_TITLE = 'Riding';
 // the Case's middle on its bottom line, the long form first
 export const WORD_CASE_PAGES = ['◀ Log, her pages · ▶ Riding', '◀ Log · ▶ Riding'];
-export const WORD_CASE_PAGES_LOG = ['◀ Log, her pages', '◀ Log'];   // the same while Riding cannot be opened
 export const WORD_NEXT_PAGE = '▶ ';                // the Log's way on to the Case
