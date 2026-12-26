@@ -240,3 +240,16 @@ test('an expedition whose set-out day is not known says so, and waits on the day
   end_run(b.g, b.w);
   assert.equal(b.g.report.days, 0);
 });
+
+test('two expeditions of one night each send home the same days in their trip records', () => {
+  const { g, w } = started();
+  for (let n = 0; n < 2; n++) {
+    game_set_out(g, 100, 2);
+    game_set_cell(g, 100, 100);
+    game_set_phase(g, PHASE_PLACE);
+    game_set_exp_in(g, 100);
+    g.days += 1;
+    end_run(g, w);
+  }
+  assert.deepEqual([g.dock.trip_n, g.dock.trip_days[0], g.dock.trip_days[1]], [2, 2, 2]);
+});
