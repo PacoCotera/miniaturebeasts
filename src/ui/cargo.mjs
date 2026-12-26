@@ -136,9 +136,14 @@ export function menu_from_set(from) {
   state.from = from;
 }
 
+// The way back word of a page the menu's rows open (the Riding page): the menu while the menu opened it, else the field.
+export function menu_back_word() {
+  return state.from === 1 ? WORD_MENU : WORD_CASE_BACK;
+}
+
 // The way back: the menu while the Case was opened from it or from End expedition, else the field.
 function cargo_back_word() {
-  return state.from === 1 || state.end ? WORD_MENU : WORD_CASE_BACK;
+  return state.end ? WORD_MENU : menu_back_word();
 }
 
 // The words of the Case's bottom line: what ✓ does ('' for nothing), the way back, "field", and the pages either side ("◀ Log, her pages ·
