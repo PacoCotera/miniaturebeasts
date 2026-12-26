@@ -73,9 +73,9 @@ const aimChips = (Sg, aim, m) => P.countsOf(aim, m).map((n, i) => `${i ? "eyes" 
 const chipsOf = (Sg, goal, aim) => (m) => (goal ? goalChips(Sg, goal, m) : aim ? aimChips(Sg, aim, m) : []);
 
 // What one face says: its chips and its rest.
-export function faceOf(st, Sg, chips, m, other, now) {
-  const left = S.restMinutesLeft(st, m, other, now);
-  return { id: m.id, name: m.name, chips: chips(m), rest: left > 0 ? fill(Sg.restingFor, { n: left }) : "", resting: left > 0, left };
+export function faceOf(st, Sg, chips, m) {
+  const resting = S.rests(m);
+  return { id: m.id, name: m.name, chips: chips(m), rest: resting ? fill(Sg.restsUntil, { name: m.name }) : "", resting };
 }
 
 // What each line of the odds prints, counted the way it is named: a NAMED marking or eyes look is the share of young that read as it
@@ -93,8 +93,8 @@ function shownShares(each, aim, a, b, looks) {
 export function readout(st, sv, spec, a, b, settings, now = Date.now()) {
   const Sg = spec.strings.pairing, kind = S.speciesOf(a), aim = aimOf(st, kind);
   const looks = aim ? aimLooks(st, kind, aim) : null, goal = pairingGoal(st, kind), chips = chipsOf(Sg, goal, aim);
-  const out = { aim: aim ? aim.traits.map((t, i) => traitWords(Sg, aim, t, i, looks)) : [], looks, noAim: !aim ? Sg.noAim : "", a: faceOf(st, Sg, chips, a, b, now), b: b ? faceOf(st, Sg, chips, b, a, now) : null, chances: [], both: "", kin: "", pod: "", done: "", lens: Sg.lensWaits, heads: [Sg.aimHead, Sg.chanceHead], goalWord: goal ? String(goal.look) : null };
-  if (goal) Object.assign(out, goalReading(spec, goal, a, b), { noAim: "" });
+  const out = { aim: aim ? aim.traits.map((t, i) => traitWords(Sg, aim, t, i, looks)) : [], looks, a: faceOf(st, Sg, chips, a), b: b ? faceOf(st, Sg, chips, b) : null, chances: [], both: "", kin: "", pod: "", done: "", lens: Sg.lensWaits, heads: [Sg.aimHead, Sg.chanceHead], goalWord: goal ? String(goal.look) : null };
+  if (goal) Object.assign(out, goalReading(spec, goal, a, b));
   if (!b) return out;
   const k = S.kinshipOf(st, a, b), kl = P.kinLine(k), base = S.budMinutes(st, 0, settings), mins = podMinutes(base, kl.vigour);
   out.kin = kl.kinship > 0 ? fill(Sg.kinSome, { kin: S.kinshipWord(kl.kinship), vigour: vigourName(Sg, kl.vigour), minutes: mins, base }) : Sg.kinNone;

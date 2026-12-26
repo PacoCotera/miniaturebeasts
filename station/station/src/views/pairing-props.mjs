@@ -4,7 +4,7 @@
 import { landWord } from "../land.mjs";
 import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
-import { frameOf } from "../genome.mjs";
+import { frameOf, PAIR_TIME } from "../genome.mjs";
 import { faceOf } from "./page-props.mjs";
 import { coatOf, coatMaster, placedAt } from "../stands.mjs";
 import { landView, looksOf } from "./land-props.mjs";
@@ -102,13 +102,12 @@ export function pairView(view, m, spec, req) {
   // the readout on the aim: the aim (two traits), each pick's copies sit by its face; the pair's chances per trait and both; then the kin and vigour line and the pod's time
   const A = Z.aim;
   if (R.aim.length) { text(R.heads[0], A.head.x, A.head.baseline, A.head.role); R.aim.forEach((w, i) => text(w, A.lines.x, A.lines.top + i * A.lines.pitch, A.lines.role)); }
-  // the no-aim line sits 6 lp below the head: the refused state's four wrapped lines start at baseline 553, clear of it
-  else text(R.noAim, A.head.x, A.head.baseline + A.noAim.dy, A.head.role);
   if (b && R.chances.length) { text(R.heads[1], A.chanceX, A.head.baseline, A.head.role); [R.both, ...R.chances].filter(Boolean).forEach((w, i) => text(w, A.chanceX, A.lines.top + i * A.lines.pitch, A.lines.role)); }
   const block = b ? S.pairBlock(st, sv, a, b, settings) : "", rests = !!b && (R.a.resting || R.b.resting), can = !!b && !block && !rests;
   // a refused ✓ says why on the line about what the pairing takes (the foot's ✓ word is the rooms' own line)
-  const two = can ? twoPods(m, Z.two, Sg, { first: a, second: b, chosen: !!x.two, now }) : null;
-  const lines = b ? kinLines(R, can ? takesLine(st, settings, Sg, R, { refused: x.refused, pods: two.pods }) : "", Z, m, two?.rest) : [];
+  const two = can ? twoPods(m, Z.two, Sg, { first: a, second: b, chosen: !!x.two }) : null;
+  const away = rests ? fill(Sg.restAway, { n: S.pairTimeAway(st), places: PAIR_TIME.places }) : "";   // while they rest: how far the next pairing time is
+  const lines = b ? kinLines(R, can ? takesLine(st, settings, Sg, R, { refused: x.refused, pods: two.pods }) : away, Z, m, can ? Sg.restAfter : "") : [];
   if (two) { text(two.label.word, two.label.left, two.label.base, two.label.role); areas.push(two.area); }
   lines.forEach(({ tx, base }) => text(tx, Z.kinLine.x, base, Z.kinLine.role));
   if (R.done) text(R.done, Z.done.x, (lines[0]?.base ?? Z.kinLine.baseline) - Z.kinLine.pitch, Z.done.role);
@@ -116,7 +115,7 @@ export function pairView(view, m, spec, req) {
   const pic = { size: wide.rect.slice(2), left: Z.left, panel: Z.panel, stands, names, frame, arrows, plates, bars, cards, two: two?.rect ?? null, twoRing: !!two?.chosen };
   const stage = req({ kind: "pairing", id: `pairing:${hash(JSON.stringify(pic))}`, ...pic });
   view.page = { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } };
-  view.line = { ok: can ? (two.chosen ? Sg.pairTwo : Sg.pairThem) : null, back: S.cap(a.name), subject: !b ? "" : rests ? (R.b.left > R.a.left ? R.b : R.a).rest : "", need: block ? S.cap(landWord(st, block)) : x.refused ? S.cap(x.refused) : !b ? (partners.length ? "" : Sg.noPartner) : "" };
+  view.line = { ok: can ? (two.chosen ? Sg.pairTwo : Sg.pairThem) : null, back: S.cap(a.name), subject: !b ? "" : rests ? (R.a.resting ? R.a : R.b).rest : "", need: block ? S.cap(landWord(st, block)) : x.refused ? S.cap(x.refused) : !b ? (partners.length ? "" : Sg.noPartner) : "" };
   view.targets = [{ id: "rail.0", group: "rail", index: 0 }]; view.cur = "rail.0"; view.resolve = {}; view.first = 0;
   view.areas = areas;
   view.pairing = { aId: a.id, bId: b?.id ?? null, partners, can, two: !!two?.chosen, block, readout: R, W, noStand };

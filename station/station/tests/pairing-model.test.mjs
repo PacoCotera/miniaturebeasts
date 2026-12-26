@@ -36,7 +36,7 @@ test("Pair them: a pod on the shelf with its parents, paid as a cross, not held 
   assert.equal(st.tray.length, 1); assert.equal(st.tray[0].parents.length, 2);
   assert.ok(st.e === e0 && st.s < s0, "paid like a cross: 1 Essence, no Energy");
   const rows = shelfRows(st); assert.equal(rows.length, 1); assert.equal(rows[0].kind, "pair");
-  assert.deepEqual(a.pairedAt, [1000]);
+  assert.ok(a.rests && b.rests);
   assert.equal(S.growPod(st, st.tray[0], settings, 1000).why, "busy");
   st.caps[0] = null; S.normalize(st);
   const g = S.growPod(st, st.tray[0], settings, 2000); assert.equal(g.ok, true);
@@ -54,7 +54,7 @@ test("the readout: copies per face, the pair's chances, the kin line, the rest, 
   const c = P.chances(st.aim.S01, a, b); assert.equal(ro.raw.both, c.both);
   S.pairPod(st, sv, a, b, settings, now - 60000, rng("x"));
   const again = M.readout(st, sv, spec, a, b, settings, now);
-  assert.equal(again.a.resting, true); assert.match(again.a.rest, /^resting · \d+ min$/);
+  assert.equal(again.a.resting, true); assert.equal(again.a.rest, a.name + " rests until the next pairing time");
 });
 
 test("kin costs vigour in the engine's number and says so in words", () => {
@@ -63,13 +63,18 @@ test("kin costs vigour in the engine's number and says so in words", () => {
   const kl = P.kinLine(0.25); assert.equal(kl.costs, true);
 });
 
-test("Pair them refuses a pair where one rests, naming who and the minutes left, and accepts it once the rest is out", () => {
+test("Pair them refuses a pair where one rests, naming who, and accepts it once the pairing time has come: two expeditions of three places, one of one place does not count", () => {
   const T0 = 1000, { st, ms } = world(11), [a, b, c] = ms; st.e = 999; st.s = 999; a.name = "Tita";
   assert.ok(S.pairPod(st, sv, a, b, settings, T0).ok);
   const r = S.pairPod(st, sv, a, c, settings, T0 + 60000);
-  assert.equal(r.ok, false); assert.match(r.msg, /^Tita is resting · \d+ min$/); assert.equal(st.tray.length, 1, "nothing was made");
-  const out = T0 + (S.restMinutesLeft(st, a, c, T0) + 1) * 60000;
-  assert.ok(S.pairPod(st, sv, a, c, settings, out).ok);
+  assert.equal(r.ok, false); assert.equal(r.msg, "Tita rests until the next pairing time"); assert.equal(st.tray.length, 1, "nothing was made");
+  assert.ok(!c.rests, "the one who did not pair is rested");
+  const trip = (n, walked) => ({ v: 1, n, days: 1, walked, places: [], carried: [] }), dock = (trips) => S.dockKey(st, { ...sv, wid: "w1", companionId: "c1", trips }, settings, T0 + 120000, true);
+  assert.deepEqual(dock([trip(1, 1)]).rested, [], "an expedition of one place does not count"); assert.equal(S.pairTimeAway(st), 2);
+  assert.deepEqual(dock([trip(1, 1), trip(2, 3)]).rested, [], "the first that counts"); assert.equal(S.pairTimeAway(st), 1); assert.equal(dock([trip(1, 1), trip(2, 3)]).rested.length, 0); assert.equal(S.pairTimeAway(st), 1, "the same trip is read once");
+  assert.deepEqual(dock([trip(1, 1), trip(2, 3), trip(3, 9), trip(4, 9)]).rested.sort(), [a.id, b.id].sort(), "the second brings the pairing time; the fourth is dropped");
+  assert.ok(!a.rests && !b.rests && st.pairTime.walks === 0 && S.anyRests(st) === false);
+  assert.ok(S.pairPod(st, sv, a, c, settings, T0 + 200000).ok);
 });
 
 // pairing-markings-truth-1: the cards name the looks the engine reads on this pair's young, not every layout a parent carries (live c550d4189: bands offered, saddle drawn)
