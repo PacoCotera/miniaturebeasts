@@ -298,6 +298,8 @@ test('the Station\'s part is kept exactly as stored, and the world\'s trips are 
   setup.out.trip_n = 1;
   setup.out.trip_num[0] = 2;
   setup.out.trip_places[0] = 0b10101;
+  setup.out.trip_days[0] = 3;
+  setup.out.trip_walked[0] = 7;
   setup.out.trip_carried_n[0] = 0;
   station_offer(setup.ad, setup.out, SAVE);
   station_acts(setup, (st, doc) => pin.dockKey(st, doc, undefined, NOW));
@@ -306,7 +308,7 @@ test('the Station\'s part is kept exactly as stored, and the world\'s trips are 
   station_offer(setup.ad, setup.out, SAVE);
   const again = JSON.parse(setup.store.getItem(setup.key));
   assert.equal(JSON.stringify(again.st), part, 'the part is the bytes the Station wrote');
-  assert.deepEqual(again.trips, [{ v: 1, n: 2, partner: null, places: ['meadow', 'rock', 'cave'], storm: false, carried: [] }]);
+  assert.deepEqual(again.trips, [{ v: 1, n: 2, partner: null, places: ['meadow', 'rock', 'cave'], storm: false, days: 3, walked: 7, carried: [] }]);
   assert.deepEqual(Object.keys(again).filter((k) => k !== 'st'), Object.keys(stored).filter((k) => k !== 'st'));
   const other = station_doc_make(setup.out, { st: { wid: 'w-other' }, trips: [] }, setup.ad.id, NOW, SAVE);
   assert.equal(other.st, undefined, 'a part of another world is left out, as the reference does');

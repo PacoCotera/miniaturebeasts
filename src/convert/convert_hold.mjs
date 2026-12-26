@@ -376,9 +376,11 @@ function trip_one(sc, rec, trip, at) {
   rec.trip_partner[at] = scan_int(sc, trip.partner, I32_MIN, I32_MAX, -1);
   rec.trip_places[at] = trip_places(sc, trip.places);
   rec.trip_storm[at] = trip.storm ? 1 : 0;
+  rec.trip_days[at] = scan_int(sc, trip.days, 0, 255, 0);
+  rec.trip_walked[at] = scan_int(sc, trip.walked, 0, 255, 0);
   rec.trip_carried_n[at] = count;
   for (let k = 0; k < count; k++) rec.trip_carried[at * CARRY_MAX + k] = scan_int(sc, carried[k], I32_MIN, I32_MAX, 0);
-  scan_keys(sc, 'trips[]', trip, ['v', 'n', 'partner', 'places', 'storm', 'carried']);
+  scan_keys(sc, 'trips[]', trip, ['v', 'n', 'partner', 'places', 'storm', 'carried', 'days', 'walked']);
 }
 
 // The trips the Station has not been handed: the last TRIP_MAX of the old list, the oldest ones counted as dropped.

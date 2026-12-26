@@ -9,7 +9,8 @@ import { NAME_MAX, REFUSE_FULL, MIBI_ELDER_BIT } from '../data/dock.mjs';
 import { set_build, SET_OK } from '../store/set.mjs';
 import { set_files } from '../../parity/set-files.mjs';
 import { game_new } from './game.mjs';
-import { dock_mibi_add, dock_mibi_set, dock_carry_add, dock_set_lead, dock_refused_put, dock_trip_put, dock_known_add, dock_set_probe } from './dock.mjs';
+import { dock_mibi_add, dock_mibi_set, dock_carry_add, dock_set_lead, dock_refused_put, dock_trip_put, dock_trip_span,
+  dock_known_add, dock_set_probe } from './dock.mjs';
 import { restore_write, restore_load } from './restore.mjs';
 import { resume_open } from '../rules/resume.mjs';
 
@@ -48,6 +49,7 @@ function docked_game() {
   dock_set_lead(d, 12);
   dock_refused_put(d, 8, 14, REFUSE_FULL);
   dock_trip_put(d, 2, 1 | 4, 0);
+  dock_trip_span(d, 3, 5);
   dock_known_add(d, 0);
   d.seated = 1;
   return g;

@@ -3,7 +3,8 @@
 // refused with a code, never cut.
 import { PLACE_MAX_H } from './walk.mjs';
 
-// the rewrite's own save version: the record of record.mjs (56: whether each place's landmark has paid, pl_paid of record.mjs;
+// the rewrite's own save version: the record of record.mjs (57: the days and places each trip walked, trip_days and trip_walked of
+// record-dock.mjs, kept for an empty trip too; 56: whether each place's landmark has paid, pl_paid of record.mjs;
 // 55: each mibi's vigour in percent and whether she is an elder, mibi_vigour of record-dock.mjs;
 // 54: no new field, the day is 1800 light and a stored count of its light is times three, migrate-54.mjs; 53: who has settled,
 // pl_cr_calm, pl_taken and moment_acts of
@@ -54,7 +55,7 @@ import { PLACE_MAX_H } from './walk.mjs';
 // band and bank, the marked cells and the anchor, wx_*; 6: a creature keeps state, timer, hiding, facing and bolt; 5: a pod keeps
 // the part of day and the ground of the place it was taken in; 4: the dock's part, the mibis whole, the trips; 3: the crate
 // whole, pods with ids and genome seeds; 2: a place's part at its realm cell, no list of cells; 1 kept them by load order)
-export const SAVE_FORMAT = 56;
+export const SAVE_FORMAT = 57;
 // the oldest the reader takes up: format 2 is read and brought to the newest (store/save/migrate.mjs); format 1 kept the places by load
 // order and is refused as broken
 export const SAVE_FORMAT_MIN = 2;
