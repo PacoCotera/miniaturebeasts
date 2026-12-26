@@ -13,12 +13,15 @@ import * as N from "../src/nursery.mjs";
 import { podsProps, podsBuild } from "../src/views/pods-props.mjs";
 import { cardOf, arrivingPods } from "../src/arrival-card.mjs";
 import { statusWords, aboardWords } from "../src/views/goal-words.mjs";
-import { startShow } from "../src/intents/arrival.mjs";
+import { startShow as showCrate } from "../src/intents/arrival.mjs";
+import { leave as leaveCrate } from "../src/intents/crate.mjs";
 import { nurseryIntent } from "../src/intents/nursery.mjs";
 import { createFocus } from "../../ui/focus.mjs";
 import { wordText } from "../src/look-words.mjs";
 S.useNameList("en-short-1");
 
+// The dock now opens the crate screen first (homecoming-2b); ← is today's Home again page, which is what these tests look at.
+const startShow = (h, r, from) => { showCrate(h, r, from); if (h.ui.crate) leaveCrate(h); };
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ui = (file) => JSON.parse(readFileSync(path.resolve(here, "../../ui/specs/station", file), "utf8"));
 const spec = ui("pods.json"), frame = ui("frame.json"), Sg = spec.strings.nursery;
@@ -54,7 +57,7 @@ const placeWord = (place) => "the " + S.PLACE_WORD[place];
 test("one pod comes home: it is on the shelf, the Nursery opens on the arrival, and the Bay is not where the dock goes", () => {
   const { host: h, result: r } = dock();
   startShow(h, r, "home");
-  assert.equal(h.st.tray.length, 1, "the pod is on the shelf"); assert.deepEqual(h.going, ["pods"], "the Nursery, never the Bay");
+  assert.equal(h.st.tray.length, 1, "the pod is on the shelf"); assert.deepEqual(h.going, ["crate", "pods"], "the crate screen, then ← to the Nursery, never the Bay");
   assert.equal(h.ui.pods.arrival.count, 1); assert.equal(S.bayCrates(h.st).length, 0, "the crate is opened");
   const said = texts(h), from = placeWord(h.st.tray[0].g);
   assert.ok(said.includes(Sg.homeAgain), said.join(" | "));
@@ -99,7 +102,7 @@ test("a dock with no pods and no crates opens no screen", () => {
   const none = dock({ pods: [] }); startShow(none.host, none.result, "home");
   assert.deepEqual(none.host.going, []); assert.equal(none.host.ui.pods.arrival, undefined);
   const noPods = dock({ change: (crate) => { crate.pods = []; } }); startShow(noPods.host, noPods.result, "home");
-  assert.deepEqual(noPods.host.going, [], "a crate with no pod opens no screen");
+  assert.deepEqual(noPods.host.going, ["crate", "home"], "a crate with no pod shows the crate screen, then ← goes to the room");
   assert.equal(noPods.host.ui.homeSaid, "Home: 3 Energy, 3 Data, 4 Essence", "its supplies are said in the room's status line, and arrive");
   assert.deepEqual(noPods.host.said, [], "no timed plate");
   assert.equal(S.bayCrates(noPods.host.st).length, 0, "the crate is opened and leaves the Bay");

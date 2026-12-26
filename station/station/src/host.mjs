@@ -35,6 +35,7 @@ import { benchBuild } from "./views/bench-props.mjs";
 import { mapBuild } from "./views/map-props.mjs";
 import { map_pane_now } from "./map-pane.mjs";
 import { settingsBuild, keepSettings } from "./views/settings-props.mjs";
+import { crateBuild } from "./views/crate-props.mjs";
 import { libraryBuild, familyBuild } from "./views/library-props.mjs";
 import { speciesBuild } from "./views/library-kind.mjs";
 import { idleBuild } from "./views/idle-props.mjs";
@@ -193,6 +194,8 @@ export function mapBody() {
 }
 // Four rows and the focused row's detail (settings.json): the realm's counts, the docked Companion and whether the Station trusts
 // a key for it, and the sleeping realms the Station keeps; the ring is the UI's (UI.settings).
+// The crate (crate.json): the sealed crate of an ended expedition, one thing lifted a press; UI.crate is its state (intents/crate.mjs).
+export const crateBody = () => crateBuild({ st: G.st, ui: UI.crate, pods: SPECS.pods.strings.nursery }, SPECS.crate);
 export function settingsBody() {
   const c = activeCompanion();
   const companion = c ? { name: c.name ?? "Companion", since: c.at, keyed: !!c.pub && !c.pubMismatch } : null;
@@ -309,9 +312,10 @@ export function screenProps(plate, plateUp = false) {
   if (!isBuilt(screen)) return { msg: { screen, state: "notBuilt", frame: withHold({ top, line: notBuiltLine(screen), plate: pl }) }, ids: [], light };   // Level 2 (library.species) among them: not built yet, ← reads Library
   const fam = screen === "library.family" ? familyBody() : null;
   if (screen === "library.family" && !fam) return { msg: { screen, state: "notBuilt", frame: withHold({ top, line: notBuiltLine(screen), plate: pl }) }, ids: [], light };   // no found species shown: as any screen not built
+  if (screen === "crate" && !UI.crate) { goScreen("vivarium"); return screenProps(plate, plateUp); }   // no crate to show: the room
   if (screen === "sitting" && !UI.sit) { goScreen("habitat"); return screenProps(plate, plateUp); }   // no visit to show: one mibi up close
   const sat = screen === "sitting" ? sittingBody(light) : null; if (screen === "sitting" && !sat) { UI.sit = null; goScreen("habitat"); return screenProps(plate, plateUp); }
-  const body = screen === "sitting" ? sat : screen === "incubator" ? incubatorBody() : screen === "vivarium" ? vivariumBody(light) : screen === "habitat" ? habitatBody(light) : screen === "library" ? libraryBody() : screen === "library.species" ? speciesBody() : screen === "library.family" ? fam : screen === "bench" ? benchBody() : screen === "map" ? mapBody() : screen === "settings" ? settingsBody() : podsBody(), reqs = [...body.requests, ...iconRequests()]; if (screen === "settings" && body.top) top.title = body.top;   // a copies step names itself in the top bar
+  const body = screen === "sitting" ? sat : screen === "incubator" ? incubatorBody() : screen === "vivarium" ? vivariumBody(light) : screen === "habitat" ? habitatBody(light) : screen === "library" ? libraryBody() : screen === "library.species" ? speciesBody() : screen === "library.family" ? fam : screen === "bench" ? benchBody() : screen === "map" ? mapBody() : screen === "settings" ? settingsBody() : screen === "crate" ? crateBody() : podsBody(), reqs = [...body.requests, ...iconRequests()]; if (screen === "settings" && body.top) top.title = body.top;   // a copies step names itself in the top bar
   const fl = UI.flight ? flightRequest(UI.flight.sub) : null; if (fl) reqs.push(...fl.requests);   // the carry's flight picture goes to the face with this screen's
   registerPictures(reqs, { podById: (id) => (isPageId(id) ? pagePod(G.st, +id.slice(PAGE_PREFIX.length)) : podById(id)), frameOf, mibiGenome: (id) => mibiById(id)?.genome, budGenome: () => G.st.bud?.genome, founderGenome: S.founderGenome });
   // her page, her board, her chapter, the Nursery, the arrival, a pod's page and pairing are the wide form (props regions.page.wide): the screen above a room's foot line, no top bar;
@@ -461,6 +465,7 @@ export function onFaceMessage(h, m) {  if (barMessage(h, m, onFaceMessage)) retu
     if (m.screen === "habitat") { if (UI.screen === "habitat" && !UI.hab.namer && !UI.hab.placer && !UI.hab.hatchcard) habitatFocus(h, m.target); return; }   // and habitat's under an overlay
     if (m.screen === "bench") { if (UI.screen === "bench") INTENTS.bench.focus(h, m.target); return; }
     if (m.screen === "map") return;   // one target: nothing to keep
+    if (m.screen === "crate") return;   // one target: nothing to keep
     if (m.screen === "settings") { if (UI.screen === "settings") INTENTS.settings.focus(h, m.target); return; }
     if (m.screen === "library") { if (UI.screen === "library") INTENTS.library.focus(h, m.target); return; }
     if (m.screen === "sitting") { if (UI.screen === "sitting") INTENTS.sitting.focus(h, m.target); return; }
