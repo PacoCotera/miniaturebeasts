@@ -100,14 +100,3 @@ export const STRIP_GLASS_Y = 8;
 export const STRIP_TURN_X = 390;
 export const STRIP_TURN_COLOUR = 0xc6c4d8;   // the turn's number, the reference's fog
 
-// The numbers parity/bake-art.mjs gave the pawn's colours that the page's palette lacks (the free numbers, from the top). The reference
-// sends every colour of a prop's file to its nearest colour of the page's own palette and that one through the tile set's dark table; these
-// six numbers are not the page's, so their nearest is looked for among the others. Number 198 is kept out of it as well: it holds the
-// half-way orange of his suit (SUIT_HALF), which no colour's nearest may be.
-export const PAWN_ADDED = [198, 228, 251, 252, 253, 254, 255];
-export function is_added(colour) {
-  for (let i = 0; i < PAWN_ADDED.length; i++) if (PAWN_ADDED[i] === colour) return 1;
-  return 0;
-}
-// His suit's half-way colour, cc5413: the middle of f2671b and its dusk colour a6420c, which the page's palette lacked.
-export const SUIT_HALF = 198;

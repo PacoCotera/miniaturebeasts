@@ -8,7 +8,7 @@ import {
   TAKE_GLINT_DIM_PERCENT, TAKE_GLINT_MARK_TAG, TAKE_GLINT_FIND_TAG, TAKE_GLINT_COLOURS,
 } from '../data/look.mjs';
 import { FX_NOTHING } from '../data/effects.mjs';
-import { is_added } from '../data/day.mjs';
+import { is_added } from '../data/light-steps.mjs';
 import { port_blit } from './blit.mjs';
 import { hash_xy } from './pieces.mjs';
 

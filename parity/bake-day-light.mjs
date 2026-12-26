@@ -6,7 +6,7 @@
 // It writes assets/light/day.json and its source row. usage: node parity/bake-day-light.mjs
 import { readFileSync } from 'node:fs';
 import { sources_write } from '../tools/art-source.mjs';
-import { SUIT_HALF } from '../src/data/day.mjs';
+import { SUIT_HALF } from '../src/data/light-steps.mjs';
 import { GRADES, grade } from '../src/render/day-grade.mjs';
 
 export { GRADES, grade };

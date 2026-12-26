@@ -9,9 +9,9 @@ import { VIEW_W, VIEW_H, BAYER4, TILE } from '../data/walk.mjs';
 import { scratch_sprites as other } from './scratch.mjs';
 import {
   LEVEL_NIGHT, LEVEL_DUSK, LEVEL_CLEAR, LAMP_R, LAMP_BAND, PART_DAWN, PART_MORNING, PART_AFTERNOON, PART_DUSK, PART_NIGHT,
-  DAY_LIGHT, DAY_PART_N, PART_LEN, PART_FROM, is_added, SUIT_HALF,
+  DAY_LIGHT, DAY_PART_N, PART_LEN, PART_FROM,
 } from '../data/day.mjs';
-import { SEA_OUT_DUSK, SEA_OUT_NIGHT, steps_set } from '../data/light-steps.mjs';
+import { SEA_OUT_DUSK, SEA_OUT_NIGHT, steps_set, is_added, SUIT_HALF } from '../data/light-steps.mjs';
 
 const SUIT_ORANGE = 39;   // the palette number of his suit's main orange (f2671b), his largest colour
 

@@ -4,7 +4,8 @@
 // colour the grade gave it, snapped to the nearest colour of the palette as the dusk table snaps. Half is the rise and the sink.
 // By day nothing is drawn here (her bulb is its day colour already: the glint over her stays). Idle and curled frames only.
 import { WILD_EMBER_MS } from '../data/effects.mjs';
-import { LEVEL_DUSK, LEVEL_NIGHT, is_added } from '../data/day.mjs';
+import { LEVEL_DUSK, LEVEL_NIGHT } from '../data/day.mjs';
+import { is_added } from '../data/light-steps.mjs';
 import { SP_TUIKIS, SP_RUPAR, SP_AZKON, SP_TULIKO } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { pic_of, port_blit } from './blit.mjs';
