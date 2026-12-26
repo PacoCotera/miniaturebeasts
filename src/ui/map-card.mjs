@@ -299,6 +299,7 @@ function place_lines(loaded, game, cell, put, skip) {
   put(sign_line(game, cell, signs), signs);
   put(way_line(game, cell));
   landmark_lines(loaded, game, cell, put);
+  if (cell === game.start_cell && known_has_landmark(loaded.map, cell) === 0) put(WORD_CARD_REST);   // the camp: the flag's place rests too
   who_gather(game, cell);
   for (const id of who) if (id !== skip) put(who_line(game, id));
   put(pod_line(game, cell));

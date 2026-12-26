@@ -8,6 +8,7 @@ import {
   TAKE_GLINT_DIM_PERCENT, TAKE_GLINT_MARK_TAG, TAKE_GLINT_FIND_TAG, TAKE_GLINT_COLOURS,
 } from '../data/look.mjs';
 import { FX_NOTHING } from '../data/effects.mjs';
+import { is_added } from '../data/light-steps.mjs';
 import { port_blit } from './blit.mjs';
 import { hash_xy } from './pieces.mjs';
 
@@ -25,6 +26,7 @@ function dim_colour(palette, glint, under) {
   let best = under;
   let best_d = 1 << 30;
   for (let i = 1; i < 256; i++) {
+    if (is_added(i) === 1) continue;
     const dr = palette[i * 3] - mix[0];
     const dg = palette[i * 3 + 1] - mix[1];
     const db = palette[i * 3 + 2] - mix[2];

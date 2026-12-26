@@ -4,7 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { watch_or_press, watch_press } from './main-watch.mjs';
-import { watch_open, watch_close, watch_is_open, watch_face, watch_card_close, watch_build, watch_show } from './ui/watch.mjs';
+import { moves_dim, watch_open, watch_close, watch_is_open, watch_face, watch_card_close, watch_build, watch_show } from './ui/watch.mjs';
+import { COL_MIST, COL_STONE } from './ui/parts.mjs';
 import { screens_fixture, hud_pieces } from './ui/screens-fixture.mjs';
 import { WATCH_PIC, NOTE_RULE_Y, NOTE_CHIP_Y, NOTE_CHIP_H } from './data/watch.mjs';
 import { VIEW_W, VIEW_H, BAR_H } from './data/walk.mjs';
@@ -20,7 +21,7 @@ import { level_make } from './store/level.mjs';
 import { watch_read } from './rules/watch.mjs';
 import { ACT_UP, ACT_DOWN, ACT_CONFIRM, ACT_BACK } from './data/codes.mjs';
 import { MAP_W, MAP_CELLS, PHASE_PLACE } from './data/expedition.mjs';
-import { HAB_SLEEP, HAB_NONE } from './data/habit.mjs';
+import { HAB_SLEEP, HAB_NONE, RANGE_FAR, RANGE_MID, RANGE_NEAR } from './data/habit.mjs';
 import { BOOK_HABIT } from './data/log.mjs';
 import { DIR_RIGHT } from './data/walk.mjs';
 import { screen_press } from './main-keys.mjs';
@@ -182,6 +183,20 @@ test('a leap that a tile on the way blocks does nothing and costs nothing', () =
   watch_close();
 });
 
+test('the read records the leap each way, and a half whose way is blocked is dim as at the ends', () => {
+  const s = scene(5);   // mid
+  noted_here(s);
+  const lv = s.held.lv[0];
+  const open = watch_read(s.g, lv, s.i);
+  assert.equal(open.near > 0 && open.far > 0, true);
+  assert.deepEqual(moves_dim(open), {});
+  lv.line[5 * lv.grid.width + 6] = 1;   // the tile nearer does not take him
+  const shut = watch_read(s.g, lv, s.i);
+  assert.deepEqual([shut.near, shut.far > 0], [0, true]);
+  assert.deepEqual(moves_dim(shut), { head: '▲▼ nearer · ', cols: [COL_STONE, COL_MIST] });
+  watch_close();
+});
+
 test('a leap that another Loika on the way stops does nothing and costs nothing (the same step as a press of the arrow)', () => {
   const s = scene(8);
   noted_here(s);
@@ -228,4 +243,12 @@ test('the note card shows her picture of the beat she was noted on, above the ru
   const top = view.slice(edge + 111, edge + 339);
   assert.equal(top.includes(11), false, 'no dashed clay slot where the box was');
   watch_card_close();
+});
+
+test('the half of "nearer · farther" with nothing left is dim: farther at far, nearer at near, once the range is noted', () => {
+  assert.deepEqual(moves_dim({ noted: 1, near: 2, far: 0 }), { head: '▲▼ nearer', cols: [COL_MIST, COL_STONE] });
+  assert.deepEqual(moves_dim({ noted: 1, near: 0, far: 2 }), { head: '▲▼ nearer · ', cols: [COL_STONE, COL_MIST] });
+  assert.deepEqual(moves_dim({ noted: 1, near: 0, far: 0 }), { head: '▲▼ nearer · ', cols: [COL_STONE, COL_STONE] }, 'both can be');
+  assert.deepEqual(moves_dim({ noted: 1, near: 1, far: 3 }), {});
+  assert.deepEqual(moves_dim({ noted: 0, near: 0, far: 0 }), {}, 'not noted: a press still steps one tile');
 });

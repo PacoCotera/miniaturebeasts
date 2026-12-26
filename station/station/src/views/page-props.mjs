@@ -210,7 +210,7 @@ function scaleScreen(view, m, spec, req, mibi, fr, ch) {
     ...(gaveHere ? { cassIcon: { id: gave.rare ? cassIcon.rareId : cassIcon.id, window: cassIcon.window } } : {})
   };
   const stage = req({ kind: "pagescale", id: `pagescale:${sid}:${hash(JSON.stringify(pic))}`, ...pic });
-  return { page: { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } }, areas, trait: t, lens: S.canLens(mibi, ch, t), held: S.lensHeld(mibi, ch, t) };
+  return { page: { name: "", origin: "", tag: "", stage, wide: true, hints: { chapters: "", look: "" }, rail: { cells: [] }, scale: { texts } }, areas, trait: t, lens: S.canLens(mibi, ch, t), held: S.lensHeld(mibi, ch, t), watch: S.toWatch(mibi, t) && !S.isCarried(m.st, m.sv, mibi) };
 }
 
 // The face's words over a page picture: `text(words, left, base, role, align, width)` puts one into the page's `texts` list
@@ -486,7 +486,7 @@ export function pageView(view, m, spec, req) {
   const sub = subScreen(view, m, spec, req, mibi); if (sub) return sub;
   const carried = S.isCarried(st, m.sv, mibi), careK = !carried && m.care && C.hasCare(mibi) && String(m.care.id) === String(mibi.id) ? C.kindOf(mibi) : null;
   const ring = careK ? "pic" : ui.ring ?? "rail";
-  const r = { ...railStage(m, spec, req, mibi, { lane: ui.lane, ring, bare: !!careK }), carried, careK, ring }, { cells, Wd, Rw, hand, buttons } = r;
+  const r = { ...railStage(m, spec, req, mibi, { lane: ui.lane, ring, bare: !!careK }), carried, careK, ring, watch: !!ui.watch }, { cells, Wd, Rw, hand, buttons } = r;
   view.page = pageBody(m, spec, req, mibi, r); view.line = pageLine(m, spec, mibi, r);
   Object.assign(view, targetsOf(careK, cells, buttons, Wd, Rw));
   view.cur = ring === "rail" ? (hand < cells.length ? "rail." + hand : null) : ring; view.resolve = {};

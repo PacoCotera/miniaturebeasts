@@ -218,7 +218,7 @@ WORDS.case = {
 // Riding: the Companion's third face, who is with you. [copy] WORKING WORDS: the copywriter's job replaces every string here.
 // Her kind, stage and what she does are the game's own words (CARE_TEXT, SPECIES); no trait value, range or hidden trait is said here. No word for tiredness.
 WORDS.riding = {
-  title: 'Riding', also: 'also riding', leads: 'leads the Probe', who: 'who rides', pages: '◀ ▶ pages', field: 'field', more: n => '+' + n,
+  title: 'Riding', also: 'also riding', leads: 'leads the Probe', who: 'who rides', pages: '◀ Case', field: 'field', more: n => '+' + n,
   rested: 'rested · she slept at camp',   // a fact, shown only when it happened; absent until then
   empty: 'No one rides', emptyHow: 'A mibi rides with you once it is home.',
 };
