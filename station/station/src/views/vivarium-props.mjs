@@ -136,8 +136,8 @@ export function stateWords(st, sv, m, settings, Sg) {
   if (key === "companionAway") return T.away; if (key === "companionDocked") return T.docked;
   if (key === "bonded") return T.bonded; if (key === "elder") return elderWords(st, m, settings, T);
   if (S.mibiStage(st, m, settings) === "juvenile") {   // young: when she grows up, and that care and pairing come then
-    const when = youngWhen(st, m, settings);
-    return (when == null ? T.young.split(" · ")[0] : fill(T.young, { when })) + "\n" + T.youngNote;
+    const when = youngWhen(st, m, settings);   // each part is a line the card's column holds (the face draws one line per part and does not wrap)
+    return (when == null ? [T.young[0].split(" · ")[0]] : T.young.map((l) => fill(l, { when }))).concat(T.youngNote).join("\n");
   }
   return "";
 }
