@@ -154,20 +154,23 @@ export function landmark_found_kind(game, cell) {
   return map.lm_kind[cell] - 1;
 }
 
-// The names of the landmarks each pending trip found, in the order found, from the map of the land it lies in (map_at(slot): that map, or
-// null when it cannot be read: then no name is sent): for the shared save's trip rows (platform/station-old-out.mjs). A landmark is sent as
-// its name, the words of the Station's receipt.
-export function dock_trip_names(game, map_at) {
-  const names = [];
+// What each pending trip's landmarks say, in the order found, read from the map of the land each lies in (map_at(slot): that map, or null when
+// it cannot be read: then none is sent): for the shared save's trip rows (platform/station-old-out.mjs). `say(map, cell)` is one landmark's word.
+function dock_trip_landmarks(game, map_at, say) {
+  const list = [];
   for (let i = 0; i < game.dock.trip_n; i++) {
-    names.push([]);
+    list.push([]);
     for (let k = 0; k < LM_TRIP_MAX; k++) {
       const code = game.dock.trip_lm[i * LM_TRIP_MAX + k] - 1;
       const cell = code % LM_SPAN;
       const map = code >= 0 ? map_at((code / LM_SPAN) | 0) : null;
       const held = cell < MAPFILE_CELLS && map?.ok === 1 && known_has_landmark(map, cell) === 1;
-      if (held) names[i].push(known_landmark_name(map, cell));
+      if (held) list[i].push(say(map, cell));
     }
   }
-  return names;
+  return list;
 }
+// Each landmark's name, the words of the Station's receipt; and its kind (land/landmarks-k.mjs LM_*), which the Station names a picture by (it
+// does not carry the land's name lists).
+export const dock_trip_names = (game, map_at) => dock_trip_landmarks(game, map_at, known_landmark_name);
+export const dock_trip_kinds = (game, map_at) => dock_trip_landmarks(game, map_at, (map, cell) => map.lm_kind[cell] - 1);

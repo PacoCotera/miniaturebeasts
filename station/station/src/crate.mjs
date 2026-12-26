@@ -8,7 +8,6 @@ import { speciesId, frameOf } from "./genome.mjs";
 import { SP_N } from "../../../src/data/species.mjs";
 import { HAB_N, habit_row } from "../../../src/data/habit.mjs";
 import { WORD_NAME } from "../../../src/data/habit-words.mjs";
-import { LM_NAME_WORDS } from "../../../src/land/landmarks-k.mjs";
 
 const NOT_NAMED = null;
 const metId = (sp) => (typeof sp === "string" ? sp : speciesId(sp));
@@ -16,14 +15,14 @@ const STORES = [["e", "energy"], ["d", "data"], ["s", "essence"]];
 export const findOf = (sample) => ({
   name: sample.name ?? NOT_NAMED, item: sample.item, habit: sample.habit, species: sample.sp == null ? null : speciesId(sample.sp),
 });
-// -> { num, days, walked, met (the species met), habits (the habit rows noted), landmarks (the names found; both none when the record has none), gained: { energy, data, essence }, things: [pod { id } | supplies | find { find }] }
+// -> { num, days, walked, met (the species met), habits (the habit rows noted), landmarks (the names found) and landmarkKinds (the kind of each: the Companion's number; all none when the record has none), gained: { energy, data, essence }, things: [pod { id } | supplies | find { find }] }
 export function crateOf(play) {
   const crate = play.c, got = play.gained, things = play.ids.map((id) => ({ kind: "pod", id }));
   if (got.e || got.d || got.s) things.push({ kind: "supplies" });
   for (const sample of crate.samples || []) things.push({ kind: "find", find: findOf(sample) });
   const met = [...new Set((crate.met || []).map(metId).filter(Boolean))];
   const gained = { energy: got.e, data: got.d, essence: got.s };
-  return { num: crate.n, days: crate.days | 0, walked: crate.walked | 0, met, habits: crate.habits ?? [], landmarks: crate.landmarks ?? [], gained, things };
+  return { num: crate.n, days: crate.days | 0, walked: crate.walked | 0, met, habits: crate.habits ?? [], landmarks: crate.landmarks ?? [], landmarkKinds: crate.landmarkKinds ?? [], gained, things };
 }
 
 // The crate screen's state while it shows: { crate, at (the thing lifted now, -1 while none), opened,
@@ -47,7 +46,7 @@ export function stepOf(state) {
 // A habit row belongs to one kind (the Loika's rows are her codes 1 to 3, the others have rows of their own: data/habit.mjs habit_row).
 const ROW_KIND = new Map();
 for (let sp = 0; sp < SP_N; sp++) for (let hab = 1; hab < HAB_N; hab++) { const row = habit_row(sp, hab); if (row > 0 && !ROW_KIND.has(row)) ROW_KIND.set(row, sp); }
-// The painted landmark of each kind (LM_NAME_WORDS: hollow tree, windstep, split stone, reedpool): a signed piece of ui/assets/land/landmarks.
+// The painted landmark of each kind the Companion sends with its name (hollow tree, windstep, split stone, reedpool): a signed piece of ui/assets/land/landmarks.
 // The Windstep is a lone tree on a ledge: the great pine stands for it, until art paints its own.
 export const LANDMARK_FILES = ["hollow-tree", "pine-great", "standing-stone-tall", "reed-bank"];
 const LEARNED_MAX = { kinds: 8, habits: 4, landmarks: 4 };
@@ -59,11 +58,9 @@ export function learnedOf(crate) {
     const sp = ROW_KIND.get(row), id = sp == null ? null : speciesId(sp);
     if (id && frameOf(id) && WORD_NAME[row] && !habits.some((one) => one.row === row)) habits.push({ species: id, row, word: WORD_NAME[row] });
   }
-  const landmarks = [...new Set(crate.landmarks)].slice(0, LEARNED_MAX.landmarks).map((name) => {
-    const kind = LM_NAME_WORDS.findIndex((names) => names.includes(name));
-    return { name, file: LANDMARK_FILES[kind] ?? null };
-  });
-  return { kinds, habits: habits.slice(0, LEARNED_MAX.habits), landmarks };
+  const landmarks = [];
+  crate.landmarks.forEach((name, at) => { if (!landmarks.some((one) => one.name === name)) landmarks.push({ name, file: LANDMARK_FILES[crate.landmarkKinds[at]] ?? null }); });
+  return { kinds, habits: habits.slice(0, LEARNED_MAX.habits), landmarks: landmarks.slice(0, LEARNED_MAX.landmarks) };
 }
 export const hasLearned = (learned) => learned.kinds.length + learned.habits.length + learned.landmarks.length > 0;
 

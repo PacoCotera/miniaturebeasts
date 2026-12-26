@@ -247,7 +247,7 @@ test("What you learned: the kinds, the habits in the game's words and the landma
   const crateSpec = ui("crate.json"), L = crateSpec.strings.learned;
   const learned = (change) => { const d = dock({ change }); showCrate(d.host, d.result, "home"); for (let press = 0; press < 4; press++) crateIntent(d.host, "crate.next", "confirm"); return d.host; };
   const build = (h) => crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg }, crateSpec);
-  const all = learned((crate) => { crate.met = [0, 1]; crate.habits = [2, 6]; crate.landmarks = ["Hollow Tree", "Cleft Stone", "Reedpool", "Windstep"]; });
+  const all = learned((crate) => { crate.met = [0, 1]; crate.habits = [2, 6]; crate.landmarks = ["Hollow Tree", "Cleft Stone", "Reedpool", "Windstep"]; crate.landmarkKinds = [0, 2, 3, 1]; });
   assert.equal(all.ui.crate.learned, true); assert.equal(all.ui.crate.receipt, false);
   const page = build(all);
   assert.equal(page.props.state, "learned"); assert.equal(page.props.regions.head, L.head); assert.equal(page.props.regions.sub, "");
