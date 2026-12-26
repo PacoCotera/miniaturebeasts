@@ -125,7 +125,7 @@ function walkOf(kind, writer, top) {
   if (!finds.length) return top;
   const [first, ...rest] = finds.map((find) => findWords(crateSpec.strings, find));
   const measure = measureRole(metrics, kind.frame, W.role), fits = (line) => measure(line) <= W.w;
-  const lines = rest.length ? [fill(Sg.more, { title: first.title, n: rest.length })]
+  const lines = rest.length ? [fill(Sg.more, { title: first.title, count: rest.length })]
     : [first.quiet ? fill(Sg.one, { title: first.title, quiet: first.quiet }) : first.title, first.title];
   writer.text(Sg.head.toUpperCase(), W.x, top + W.headDy, W.headRole);
   writer.text(lines.find(fits) ?? lines[lines.length - 1], W.x, top + W.lineDy, W.role);
