@@ -76,7 +76,7 @@ export function dock_new() {
     // writer: dock_trip_put. The mibi that walked with him: none when he walked alone (a partner on the field is not recorded).
     trip_partner: new Int32Array(TRIP_MAX).fill(-1),
     trip_places: new Uint8Array(TRIP_MAX),            // writer: dock_trip_put. A bit for each ground entered (1 << GROUND_*).
-    trip_storm: new Uint8Array(TRIP_MAX), trip_days: new Uint16Array(TRIP_MAX), trip_walked: new Uint16Array(TRIP_MAX),
+    trip_storm: new Uint8Array(TRIP_MAX), trip_days: new Uint8Array(TRIP_MAX), trip_walked: new Uint8Array(TRIP_MAX),
     trip_carried_n: new Uint8Array(TRIP_MAX),         // writer: dock_trip_put
     trip_carried: new Int32Array(TRIP_MAX * CARRY_MAX),   // writer: dock_trip_put. Who was with him, as the carried list stood at the end.
   };
@@ -253,10 +253,11 @@ export function dock_trip_put(dock, num, places, storm) {
   dock.trip_n += 1;
 }
 
-// The days and places walked of the trip just put (the last one).
+// The days and places walked of the trip just put (the last one). A byte each, held at 255.
+const TRIP_SPAN_MAX = 255;
 export function dock_trip_span(dock, days, walked) {
-  dock.trip_days[dock.trip_n - 1] = days;
-  dock.trip_walked[dock.trip_n - 1] = walked;
+  dock.trip_days[dock.trip_n - 1] = Math.min(days, TRIP_SPAN_MAX);
+  dock.trip_walked[dock.trip_n - 1] = Math.min(walked, TRIP_SPAN_MAX);
 }
 
 function trip_move(dock, to, from) {
@@ -333,7 +334,7 @@ export function dock_out_new() {
     trip_num: new Uint16Array(TRIP_MAX),
     trip_partner: new Int32Array(TRIP_MAX).fill(-1),
     trip_places: new Uint8Array(TRIP_MAX),
-    trip_storm: new Uint8Array(TRIP_MAX), trip_days: new Uint16Array(TRIP_MAX), trip_walked: new Uint16Array(TRIP_MAX),
+    trip_storm: new Uint8Array(TRIP_MAX), trip_days: new Uint8Array(TRIP_MAX), trip_walked: new Uint8Array(TRIP_MAX),
     trip_carried_n: new Uint8Array(TRIP_MAX),
     trip_carried: new Int32Array(TRIP_MAX * CARRY_MAX),
   };
