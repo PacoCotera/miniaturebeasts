@@ -170,8 +170,9 @@ test("a ready capsule opens her hatch card on ✓; a growing or free one says wh
 test("her page leaves a word in the ring: the Nursery drops it, draws its own ring, and ✓ answers", () => {
   for (const word of ["pic", "rail"]) {
     const { st, sv } = home([podOf(0, "pond", 1), podOf(1, "pond", 2), podOf(2, "meadow", 3)]);
-    for (let i = 0; i < 3; i++) S.growPod(st, st.tray[0], settings, T0);   // all three capsules growing, none ready; a pod stays on the shelf
-    const h = host(st, sv, { ring: word, view: "pod", focus: createFocus({}, null) }); h.ui.arrival = null; h.specs.incubator = ui("incubator.json");
+    for (let i = 0; i < 3; i++) S.growPod(st, st.tray[0], settings, T0);   // all capsules growing, none ready; a pod stays
+    const h = host(st, sv, { ring: word, view: "pod", focus: createFocus({}, null) });
+    h.ui.arrival = null; h.specs.incubator = ui("incubator.json");
     openNursery(h, { from: "home" });
     assert.equal(typeof h.ui.pods.ring, "undefined", "the word is not kept: the Nursery draws its own first ring, not " + word);
     intent(h, "rail.0", "confirm");   // no throw, as on a first opening
