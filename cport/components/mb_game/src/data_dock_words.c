@@ -4,7 +4,7 @@
 
 
 const char *const WORD_DOCK_SAY[3] = {
-  "Field paused while docked \302\267 lift to go on \302\267 End expedition still works at the start or a lit outpost",
+  "Field paused while docked \302\267 lift to go on \302\267 End expedition still works at the start",
   "Docked \302\267 lift to go on",
   "Docked \302\267 lift the Companion to explore",
 };
