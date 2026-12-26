@@ -11,12 +11,13 @@ import { MSG_KEPT, MSG_HAB_NOTE, MSG_HAB_TELL, MSG_HAB_BEAT } from '../data/code
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, PART_DUSK, PART_NIGHT, PART_FROM, DAY_PART_N, DAY_LIGHT, COST_TAKE } from '../data/day.mjs';
 import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
 import { MENU_WAIT_NONE } from '../data/end.mjs';
-import { CR_MAX, ST_TELLS } from '../data/creatures.mjs';
+import { CR_MAX, ST_TELLS, ST_SHAKE, ST_FULL, ST_CURL, ST_GLOW } from '../data/creatures.mjs';
 import {
   KEEP_MAX, KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART, KEEP_WARN, KEEP_PLATE, KEEP_BEAT, KEEP_RESTING, KEEP_SHOWN, OFFER_NONE,
+  KEEP_TELL_KIND_SHIFT, KEEP_TELL_WHO_SHIFT, KEEP_SAY_SHAKE, KEEP_SAY_FULL, KEEP_SAY_ASLEEP, KEEP_SAY_CURL, KEEP_SAY_GLOW, KEEP_SAY_ENDED,
 } from '../data/ease.mjs';
-import { HAB_NONE, HAB_DEW, BEATS, habit_kind } from '../data/habit.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SP_PEPLOS } from '../data/species.mjs';
+import { HAB_NONE, HAB_DEW, BEATS, habit_kind, habit_row } from '../data/habit.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SP_PEPLOS, sp_naps } from '../data/species.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { game_here, game_note_add, game_press_start } from '../state/game.mjs';
 import { game_note_top } from '../state/note-say.mjs';
@@ -44,7 +45,8 @@ let tell_count = 0;
 // hold is the beat of a habit to watch. `bed` is the Loika at whose bed he stands when the hold began (-1: none; her tell playing keeps
 // it): then her events end the hold, not another creature's tell or the rain; `bed_ease` is her ease, `bed_told` 1 while her tell plays;
 // `own` has a bit for each k of the tell list, set where that creature was in a habit of a kind's own (habit_kind): no new tell at its end.
-const before = { ease: 0, rain: 0, part: 0, plates: 0, watching: 0, tells: 0, own: 0, beats: 0, bed: -1, bed_ease: 0, bed_told: 0 };
+const before = { ease: 0, rain: 0, part: 0, plates: 0, watching: 0, tells: 0, own: 0, beats: 0, bed: -1, bed_ease: 0, bed_told: 0,
+  told: 0 };
 
 // Does the tell of creature `i` count for the hold: any in sight, or only the one whose bed line shows.
 function tell_counts(game, place, i) {
@@ -135,10 +137,52 @@ function tell_line_shown(game) {
   return game.told.has(before.bed) !== (before.bed_told === 1);
 }
 
+// What creature `i` is doing in a tell state, as the note's row: her habit's, or what the state shows when no habit plays (0: none).
+function tell_row(place, i) {
+  if (place.cr_hab[i] !== HAB_NONE) return habit_row(place.cr_sp[i], place.cr_hab[i]);
+  const st = place.cr_st[i];
+  if (st === ST_SHAKE) return KEEP_SAY_SHAKE;
+  if (st === ST_FULL) return sp_naps(place.cr_sp[i]) === 1 ? KEEP_SAY_ASLEEP : KEEP_SAY_FULL;
+  if (st === ST_CURL) return KEEP_SAY_CURL;
+  return st === ST_GLOW ? KEEP_SAY_GLOW : 0;
+}
+
+function tell_pack(place, at, row) {
+  return row | (place.cr_sp[at] << KEEP_TELL_KIND_SHIFT) | ((place.cr_id[at] + 1) << KEEP_TELL_WHO_SHIFT);
+}
+
+// Whose tell a hold that ended on one was, as the note's msg_b (data/ease.mjs KEEP_TELL_*): the creature in sight that began one in the
+// wait (her habit's row, or what she did), else one whose habit plays, else one that was in a tell and is not now (it ended); 0 when none.
+function tell_who(game) {
+  const place = game_here(game);
+  let at = -1;
+  for (let i = 0; i < place.cr_n; i++) {
+    if (!tell_counts(game, place, i)) continue;
+    const row = tell_row(place, i);
+    if (row !== 0 && tell_before_at(place.cr_id[i]) < 0) return tell_pack(place, i, row);
+    if (at < 0 && place.cr_hab[i] !== HAB_NONE) at = i;
+  }
+  if (at >= 0) return tell_pack(place, at, tell_row(place, at));
+  const ended = tell_ended(game, place);
+  return ended >= 0 ? tell_pack(place, ended, KEEP_SAY_ENDED) : 0;
+}
+
+// The slot of a creature that was in a tell before the wait (not a kind's own habit) and is in none now, or -1.
+function tell_ended(game, place) {
+  for (let k = 0; k < tell_count; k++) {
+    const at = slot_of(place, tell_ids[k]);
+    if (((before.own >> k) & 1) === 0 && at >= 0 && tell_now(game, place, tell_ids[k]) === 0) return at;
+  }
+  return -1;
+}
+
 // The stop after a wait, in the reference's order, or -1 to go on. Her ease is looked at only when the hold is on one.
 function keep_stop(game, lv, i) {
   if (ease_changed(game, i)) return KEEP_EASE;
-  if (tells_changed(game) === 1 || tell_line_shown(game)) return KEEP_TELL;   // a creature's tell, or a habit's tell line shown
+  if (tells_changed(game) === 1 || tell_line_shown(game)) {
+    before.told = tell_who(game);
+    return KEEP_TELL;
+  }   // a creature's tell, or a habit's tell line shown
   if (before.bed < 0 && game.beats_made !== before.beats) return KEEP_SHOWN;   // a beat of a kind's own habit in his sight (habit_kind)
   if (before.bed < 0 && rain_now(game, lv) !== before.rain) return KEEP_WEATHER;
   if (day_part(game.spent) !== before.part) return KEEP_PART;
@@ -255,7 +299,7 @@ function keep_run(game, lv, places, i, offered) {
 // a rest with slices to run says it at its end.
 function keep_say(game, why) {
   if (why === KEEP_BEAT || why === KEEP_RESTING || why === KEEP_SHOWN) return;
-  game_note_add(game, { kind: MSG_KEPT, first: why, second: 0, pri: NOTE_PRI_PLAIN, age: 0 });
+  game_note_add(game, { kind: MSG_KEPT, first: why, second: why === KEEP_TELL ? before.told : 0, pri: NOTE_PRI_PLAIN, age: 0 });
 }
 
 // The rest at camp goes on by one slice (the frame asks for it while game.rest.on): the hold's line when it ends.

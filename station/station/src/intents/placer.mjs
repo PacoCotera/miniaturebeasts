@@ -8,7 +8,8 @@
 import { landWord } from "../land.mjs";
 import * as S from "../state.mjs";
 import { fill } from "../views/words.mjs";
-import { LAND, roomOf, doorOf } from "../views/placer-props.mjs";
+import { LAND, roomOf, doorOf, leftToRight } from "../views/placer-props.mjs";
+import { roomName as spotsKey } from "../views/room-props.mjs";
 import { openNursery } from "./nursery.mjs";
 
 // Opens over the young up close, the ring on the room she would take: the room shown if it has a free place, else the first
@@ -51,7 +52,8 @@ function onCard(host, state, young, target) {
     if (!placed.ok) refuse(host, placed, name);
     else doneInRoom(host, young.id, placed.room, fill(words.placed, { name, room: roomName(placed.room) }));
   } else {   // a full room: choose who goes to the land
-    state.pick = true; state.room = room; state.ring = "res." + S.inRoom(host.st, room)[0].id;
+    const leftmost = [...S.inRoom(host.st, room)].sort(leftToRight(host.specs.placer.regions.room.spots[spotsKey(room)]))[0];
+    state.pick = true; state.room = room; state.ring = "res." + leftmost.id;   // ▶ goes left to right from the leftmost
   }
 }
 // ✓ on a resident in the pick: that one goes to your land and she takes the place.

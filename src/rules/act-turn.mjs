@@ -36,6 +36,8 @@ export function act_turn(game, lv, places, step, mark) {
   if (lv.ground !== GROUND_CAVE) cups_fog(game, lv);
   step.strike = strike_land_place(game, lv);
   if (lv.cw) {
+    // one already in sight is named before her step, so a line of it uses her name
+    if (places !== null) feed_name_sight(game, places.realm);
     creatures_tick(game, lv, day_turned, step);
     if (places !== null) feed_name_sight(game, places.realm);   // a Loika in sight after her step is named
   }

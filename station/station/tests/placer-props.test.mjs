@@ -98,6 +98,16 @@ test("✓ on a full room opens the pick; ← is the rail; ✓ on a resident send
   assert.equal(st.e, e0, "free"); assert.match(h.said.at(-1), /is tucked away on your land\./);
 });
 
+test("the pick shows the residents of the room he chose (Reeds, both rooms full), left to right by their feet", () => {
+  const { st, young } = world(16), h = host(st, young); press(h, "room.1");
+  assert.deepEqual([h.ui.hab.placer.pick, h.ui.hab.placer.room], [true, 1]); const v = view(h), room = v.overlay.regions.room;
+  assert.equal(room.id, "reeds"); assert.deepEqual(room.places.map((place) => place.id).sort(), S.inRoom(st, 1).map((one) => String(one.id)).sort());
+  const feet = room.places.map((place) => spec.regions.room.spots.reeds[place.slot].foot[0]);
+  assert.deepEqual(feet, [...feet].sort((first, next) => first - next));
+  assert.equal(h.ui.hab.placer.ring, "res." + room.places[0].id, "the ring starts on the leftmost");
+  assert.deepEqual(v.overlay.focus.targets.map((target) => target.id), room.places.map((place) => "res." + place.id));
+});
+
 test("✓ on the land sends her there at once, her capsule free; a refusal says why and spends nothing", () => {
   const { st, young } = world(8), h = host(st, young); press(h, "room.land");
   assert.equal(h.ui.hab.placer, null); assert.ok(S.inStore(young)); assert.equal(S.inCapsule(st, young), false); assert.match(h.said.at(-1), /^.+ is tucked away on your land\.$/); assert.equal(h.went, "pods", "she goes to the land: the Nursery");
