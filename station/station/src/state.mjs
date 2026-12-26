@@ -1403,6 +1403,11 @@ export function pairBlock(st, sv, a, b, settings = DEFAULT_SETTINGS) {
 export const rests = (mibi) => !!mibi?.rests;
 export const pairTimeAway = (st) => Math.max(0, PAIR_TIME.length - (st.pairTime?.walks | 0));
 export const anyRests = (st) => st.mibis.some(rests);
+// True when two mibis at home could be paired now: no block, nobody rests.
+export function pairableNow(st, sv, settings = DEFAULT_SETTINGS) {
+  const living = st.mibis.filter((m) => !m.released);
+  return living.some((a) => living.some((b) => b.id > a.id && !pairBlock(st, sv, a, b, settings) && !restingLine(st, a, b)));
+}
 // The refusal for a pair where one rests: names the first who rests; "" when both are rested.
 export function restingLine(st, first, second) {
   const who = [first, second].find(rests);

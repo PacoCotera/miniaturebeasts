@@ -22,6 +22,7 @@ import crateSpec from "../../../ui/specs/station/crate.json" with { type: "json"
 import { walkFinds } from "../crate.mjs";
 import { findWords } from "./crate-props.mjs";
 import { pageWriter, viewProps } from "./library-page.mjs";
+const BAR_TOP = 512;   // the bottom bar starts here on the page: the aim box must end above it
 
 const TOUCH = 48;   // the least a finger's target is, tall (face px)
 const isDoings = (chapter) => chapter.traits.every((trait) => trait.nature === "doing");
@@ -104,7 +105,7 @@ function sideColumn(kind, writer) {
   const family = familyOf(ctx.st, ctx.sv, kind.sid, P.family.max, ctx.ui.faces?.[kind.sid] ?? 0);
   if (family.length) { peopleOf(kind, writer, family, out); top += P.family.block; }
   const heights = (max) => stripGroups(board.strip, max).reduce((sum, group) => sum + P.strip.top + group.items.length * P.strip.pitch + P.strip.after, 0);
-  const room = spec.l2.page.rect[3] - P.pins.h, withWalk = walkFinds(ctx.st, kind.sid, crateSpec.strings.find.items).length ? P.walk.block : 0;
+  const room = BAR_TOP - P.pins.h, withWalk = walkFinds(ctx.st, kind.sid, crateSpec.strings.find.items).length ? P.walk.block : 0;
   let stripMax = P.strip.max;   // the finds take what is left over "Your aim"; if not one row fits, "seen out there" shows one look instead of two
   while (stripMax > 1 && top + heights(stripMax) + withWalk > room) stripMax--;
   for (const group of stripGroups(board.strip, stripMax)) {
