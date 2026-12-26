@@ -23,7 +23,8 @@ function portraitLine(m, mibi, Sg, named) {
   const line = held ? { ok: Sg.footPortray, dim: true, subject: held.subject } : mods.open ? { ok: Sh.seePortrait, subject: fill(Sh.portraitCameLine, named) } : mods.look ? { ok: SITTING.strings.lookPortrait, subject: Sh.portrayed } : { ok: Sg.footPortray, subject: "" };
   return line;
 }
-// The foot of her chapter: ✓ Watch her (a trait about what she does, not pinned yet), ✓ Lens (free, or "uses a tuft" past the chapter's first), or the held row and why it is held (care.json).
+// The foot of her chapter: ✓ Watch her (a trait about what she does, not pinned yet), ✓ Lens (free, or "uses a tuft"
+// past the chapter's first), or the held row and why it is held (care.json).
 export const lensLine = (mibi, ch, sc, Sg) => ({
   ok: sc.watch ? Sg.watchHer : sc.lens && !sc.held ? C.lensWord(mibi, ch, sc.trait, Sg.hintLens) : null,
   back: S.cap(mibi.name), subject: sc.held ? C.SPEC.strings.lensHeld : "", need: "",
