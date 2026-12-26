@@ -2,6 +2,7 @@
 // What was found is cut by whole words from the end, never in the middle of one, and keeps a gap before the row's edge;
 // anything else is cut the usual way (clipTo).
 import { clipTo } from "../../../ui/specs/measure.mjs";
+import { restingNow } from "./habitat-props.mjs";
 import { skipWord, lookText, SIGNATURE_COUNT, BROW_TASSELS } from "../look-words.mjs";
 
 function wholeWords(measure, found, tail, room) {
@@ -9,6 +10,9 @@ function wholeWords(measure, found, tail, room) {
   while (words.length > 1 && measure(text()) > room) words.pop();
   return measure(text()) > room ? clipTo(measure, text(), room) : text();
 }
+// Asleep now: "watch her" then says to come by day
+export const asleepNow = (model, mibi) => model.time != null && !!model.restRules
+  && restingNow(model.st, model.sv, model.settings, model.time, model.restRules, mibi);
 // at: { doings: a chapter of what she does, left: traits still to see, found: her looks as words ("" for none),
 //       tail: the care sample's words, room, gap }
 export function railSub(measure, Sg, at) {
