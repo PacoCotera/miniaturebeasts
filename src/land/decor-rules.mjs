@@ -184,18 +184,6 @@ function rules_heather(rs, words) {
   rs.heatherKinds = HEATHER_WORDS.map((word) => code_of(words, word));
 }
 
-// The six heather pieces (the art desk's signed clumps and their mirrors), all one size and foot: the port's own, as set.json (the reference's
-// bytes) holds only two of them.
-function heather_sprites(rules) {
-  for (const code of rules.heatherKinds) {
-    rules.decals.has[code] = 1;
-    rules.decals.w[code] = HEATHER_SIZE[0];
-    rules.decals.h[code] = HEATHER_SIZE[1];
-    rules.decals.ax[code] = HEATHER_FOOT[0];
-    rules.decals.ay[code] = HEATHER_FOOT[1];
-  }
-}
-
 function sprites_of(table, words) {
   const n = words.length, S = { has: new Uint8Array(n), w: new Int32Array(n), h: new Int32Array(n), ax: new Int32Array(n),
       ay: new Int32Array(n) };
@@ -243,7 +231,13 @@ export function decor_rules(mr, set, pj) {
   R.padClear = mr.water.padClear;
   R.props = sprites_of(set.props, R.words);
   R.decals = sprites_of(set.decals, R.words);
-  heather_sprites(R);
+  // The six heather pieces (the art desk's signed clumps and their mirrors) are the port's own, all one size and foot: set.json (the reference's
+  // bytes) holds only two of them.
+  for (const code of R.heatherKinds) {
+    R.decals.has[code] = 1;
+    [R.decals.w[code], R.decals.h[code]] = HEATHER_SIZE;
+    [R.decals.ax[code], R.decals.ay[code]] = HEATHER_FOOT;
+  }
   R.decalRock = Uint8Array.from(R.words.map((w) => (/^rock-turf/.test(w) ? 1 : 0)));
   rules_rank(R);
   return R;

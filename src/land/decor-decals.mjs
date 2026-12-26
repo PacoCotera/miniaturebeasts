@@ -186,12 +186,12 @@ function drifts_near(dc, tx, ty, odds) {
   }
 }
 
-// Is the clump of the lattice node (col, row) at (px, py) under one of those drifts (the nodes at a drift's edge thin out)?
-function node_in_drift(dc, col, row, px, py) {
+// Is the clump at (px, py) under one of those drifts (a node at a drift's edge is kept when `edge_kept`)?
+function node_in_drift(dc, px, py, edge_kept) {
   const dr = dc.dec.drift;
   for (let drift = 0; drift < dr.count; drift++) {
     const dist2 = (px - dr.at[drift]) * (px - dr.at[drift]) + (py - dr.down[drift]) * (py - dr.down[drift]);
-    if (dist2 < dr.reach2[drift] && (dist2 < 0.5 * dr.reach2[drift] || U(dc.seed, TAG.HEATH_EDGE, col, row, 0) < 0.6)) return true;
+    if (dist2 < dr.reach2[drift] && (dist2 < 0.5 * dr.reach2[drift] || edge_kept)) return true;
   }
   return false;
 }
@@ -230,7 +230,7 @@ function heather_tile(dc, tx, ty, out) {
     for (let col = Math.ceil((tx * 48 - shift) / HEATHER_COL_PX); col * HEATHER_COL_PX + shift < tx * 48 + 48; col++) {
       const px = col * HEATHER_COL_PX + shift + (H(seed, TAG.HEATH_X, col, row, 0) % 5) - 2;
       const py = row * HEATHER_ROW_PX + 4 + (H(seed, TAG.HEATH_Y, col, row, 0) % 5) - 2;
-      if (Math.floor(px / 48) !== tx || Math.floor(py / 48) !== ty || !node_in_drift(dc, col, row, px, py)) continue;
+      if (Math.floor(px / 48) !== tx || Math.floor(py / 48) !== ty || !node_in_drift(dc, px, py, U(seed, TAG.HEATH_EDGE, col, row, 0) < 0.6)) continue;
       const kind = kinds[H(seed, TAG.HEATH_KIND, col, row, 0) % kinds.length];
       if (heather_fits(dc, kind, px, py)) decal_push(out, kind, tx, ty, px - tx * 48, py - ty * 48, 1);
     }
