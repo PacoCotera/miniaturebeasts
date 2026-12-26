@@ -38,7 +38,9 @@ export function markOf(st, sv, m, settings, asleep = false) {
   if (S.mibiStage(st, m, settings) === "elder") return "elder";
   return null;
 }
-// The partner pick (the Wall in a mode): why a mibi of A's species cannot be picked as B now, { key, text }, or null when it can. Family first (a reason that never changes: waiting will not help), then a traveller, one tucked away or coming out, one still young; a rest in minutes holds nothing back (pairing says it)
+// The partner pick (the Wall in a mode): why a mibi of A's species cannot be picked as B now, { key, text }, or
+// null when it can. Family first (a reason that never changes: waiting will not help), then a traveller, one
+// tucked away or coming out, one still young; a rest in minutes holds nothing back (pairing says it)
 export function pairWhy(st, sv, x, settings, Sg, a = null) {
   const W = Sg.why, P = Sg.pair, w = whereOf(st, sv, x), kin = a ? S.directKinOf(st, a, x) : null;
   if (kin) return { key: "family", text: W.partnerFamily, rel: kin.rel };

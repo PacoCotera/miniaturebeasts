@@ -101,12 +101,20 @@ export function curlOfMibi(st, mb, nap, slot, settings, light, view) {
   return { id: day + (light === "day" ? "" : ":" + light), figure: pic.figure, request: { kind: "curl", id: day + (light === "day" ? "" : ":" + light), day, master, species: sp, stage: look.stage, view, factor: f, ...(lay ? { looks } : {}), ...(light === "day" ? {} : { light }) } };
 }
 // The request carries the pose only when it is not the anchor, and `owed` (poseFor's "habit key <habit>") when the pose given has one: a scene showing it is refused as a golden (main.mjs snapshot)
-export const mibiReq = (req, st, mb, size, settings, light = "day", view = "default", pose = "anchor", k = 1) => { const p = mibiPictureOf(st, mb, size, settings, light, view, pose, k), name = poseName(pose), owed = typeof pose === "string" ? null : pose?.owed; return req({ kind: "mibi", id: p.id, mibi: mb.id, stage: p.stage, species: S.speciesOf(mb), size: p.size, ...(p.looks ? { looks: p.looks, view } : {}), ...(p.coat ? { coat: p.coat } : {}), ...(p.factor ? { factor: p.factor, master: p.master } : {}), ...(light === "day" ? {} : { light }), ...(name !== "anchor" ? { pose: name } : {}), ...(owed ? { owed } : {}) }); };
+export const mibiReq = (req, st, mb, size, settings, light = "day", view = "default", pose = "anchor",
+  k = 1) => { const p = mibiPictureOf(st, mb, size, settings, light, view, pose, k), name = poseName(pose),
+  owed = typeof pose === "string" ? null : pose?.owed; return req({ kind: "mibi", id: p.id, mibi: mb.id, stage: p.stage,
+  species: S.speciesOf(mb), size: p.size, ...(p.looks ? { looks: p.looks, view } : {}), ...(p.coat ? { coat: p.coat } : {}),
+  ...(p.factor ? { factor: p.factor, master: p.master } : {}), ...(light === "day" ? {} : { light }),
+  ...(name !== "anchor" ? { pose: name } : {}), ...(owed ? { owed } : {}) }); };
 // The request object itself (not only its id), for a variant made from it (mibiVariantReq)
 export const mibiRequest = (st, mb, size, settings, light = "day", view = "default") => { let r = null; mibiReq((q) => { r = q; return q.id; }, st, mb, size, settings, light, view); return r; };
 // A still goes the way she faces (home.c): her picture turned over for the other way; facesLeft: her coat's picture is painted facing left.
 const stillTurn = (req, base, left) => ({ pictureM: mibiVariantReq(req, base, "mirror"), ...(left ? { facesLeft: true } : {}) });
-// The living window's people, shared by Home's glass, Idle's painting and (later) the Vivarium's whole: the residents at home (a seed each, the face steps the walk), the carried set asleep on the bed when docked, and the bed's state and its picture by the light (the Companion's mark is not drawn: the bed's `mark` is always ""). R: the spec's regions (resident sizes, bed rect and sleepers); req/ph: the view's request makers.
+// The living window's people, shared by Home's glass, Idle's painting and (later) the Vivarium's whole: the
+// residents at home (a seed each, the face steps the walk), the carried set asleep on the bed when docked, and
+// the bed's state and its picture by the light (the Companion's mark is not drawn: the bed's `mark` is always
+// ""). R: the spec's regions (resident sizes, bed rect and sleepers); req/ph: the view's request makers.
 
 // The rest (the game designer's R1): awake or asleep by the Station time, a pure function over the whole household. Each sleep group settles and wakes across a window (rules.windowS) that opens at its light change, one
 // resident at a time in the window's order (settle: elder, juvenile, adult; wake: juvenile, adult, elder; inside a stage by seed, then id): member k of n flips at window start + ⌊k·W/n⌋ + (seed mod max(1, ⌊W/(2n)⌋)) s.
@@ -177,7 +185,9 @@ export function movingProp(mb, stage, req, m, parts = ["walk", "shadow"]) {
   const out = { set: sp }; for (const k of parts) out[k] = req({ kind: "moving", id: I[k] }); return out;
 }
 
-// m: { st, sv, settings, light, view, time, now (ms), restRules, rules (vivarium.json rules: rules.show gives the cap), ui: { focus, meet } mibi ids, arrived (the travellers that came home since the walk began), motionSets, noBed, room }. R: the spec's regions; max: Home's own cap (home.json regions.resident.max) when lower than rules.show.max.
+// m: { st, sv, settings, light, view, time, now (ms), restRules, rules (vivarium.json rules: rules.show gives the cap),
+// ui: { focus, meet } mibi ids, arrived (the travellers that came home since the walk began), motionSets, noBed, room
+// }. R: the spec's regions; max: Home's own cap (home.json regions.resident.max) when lower than rules.show.max.
 // A mibi in the carried set is never drawn in a room (R4b, docked or away): `here` leaves it out, its place stays reserved in the room (state.inRoom) and its tile in the rail says where it is. Resters (shownOf) stay in `residents` with shown false and where they rest
 // (restAt: bed, curl or out): the face finishes their trip first. The bed is the resters' alone: a rester that has a curl takes a place on it in rest order (Roots only), and its sleeper is listed in bed.sleepers (rester, shown false) beside its entry in residents.
 // A resident in her care pose, held where she is: the picture, her figure, and when the ring starts and ends.

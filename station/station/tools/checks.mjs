@@ -30,7 +30,10 @@ const here = path.dirname(fileURLToPath(import.meta.url)), ui = path.resolve(her
 const file = process.argv[2] || process.env.STATION_CHECKS || path.join(tmpdir(), "mb-station-checks.json");
 if (!existsSync(file)) { console.error("no journey record at " + file); process.exit(2); }
 incubatorSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/incubator.json"), "utf8")), vivariumSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/vivarium.json"), "utf8"));
-const benchSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/bench.json"), "utf8")), librarySpec = JSON.parse(readFileSync(path.join(ui, "specs/station/library.json"), "utf8")), habitatSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/habitat.json"), "utf8")), namerSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/namer.json"), "utf8"));
+const benchSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/bench.json"), "utf8")),
+  librarySpec = JSON.parse(readFileSync(path.join(ui, "specs/station/library.json"), "utf8")),
+  habitatSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/habitat.json"), "utf8")),
+  namerSpec = JSON.parse(readFileSync(path.join(ui, "specs/station/namer.json"), "utf8"));
 const rec = JSON.parse(readFileSync(file, "utf8")), home = JSON.parse(readFileSync(path.join(ui, "specs/station/home.json"), "utf8")), pods = JSON.parse(readFileSync(path.join(ui, "specs/station/pods.json"), "utf8")), frame = JSON.parse(readFileSync(path.join(ui, "specs/station/frame.json"), "utf8"));
 const palette = Object.fromEntries(JSON.parse(readFileSync(path.join(ui, "palettes/station.json"), "utf8")).colours);
 const rgbOf = (name) => { const h = palette[name]; return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); };
@@ -70,15 +73,30 @@ for (const s of rec.shots) {
   const panelOpen = c.props?.overlay === "panel", keep = (d) => (panelOpen ? d.filter((m) => !/\bring\b|focus draws nothing|namer's plate/.test(m)) : d);   // a decision panel is open: its ring and plate are the panel's (face/tests/panel.test.mjs)
   const one = (layer, id, want, what) => { for (const r of got(layer, id)) must(eq(r.rect, want), `${what ?? id} ${r.rect} is not ${want}`); };
   const inside = (layer, id, box) => { for (const r of got(layer, id)) must(within(r.rect, box), `${id} ${r.rect} is not inside ${box}`); };
-  if (c.idle) { for (const m of idleDepartures(lg, frame, c.idleFigs ?? [])) must(false, m); regionsChecked += lg.regions.length; must(got("chrome", "idle.strip").length === 1 && got("chrome", "vivarium").length + got("painted", "vivarium").length >= 1, "Idle draws the Vivarium (its plates, or the light's painting) and the strip"); continue; }   // Idle: every region of the face's log against frame.json idle (face/tools/idle-regions.mjs)
-  const homeScreen = (c.screen === "home" && c.props?.state === "home") || s.name.startsWith("nursery");   // Home's top bar is its own (home.json regions.bar) and it has no bottom line; the nursery and a pod's page draw their own title, crumb and foot in the page (views/nursery-props.mjs), no signed bars
+  // Idle: every region of the face's log against frame.json idle (face/tools/idle-regions.mjs)
+  if (c.idle) { for (const m of idleDepartures(lg, frame, c.idleFigs ?? [])) must(false, m); regionsChecked += lg.regions.length;
+    must(got("chrome", "idle.strip").length === 1 && got("chrome", "vivarium").length + got("painted", "vivarium").length >= 1,
+    "Idle draws the Vivarium (its plates, or the light's painting) and the strip"); continue; }
+  // Home's top bar is its own (home.json regions.bar) and it has no bottom line; the nursery and a pod's
+  // page draw their own title, crumb and foot in the page (views/nursery-props.mjs), no signed bars
+  const homeScreen = (c.screen === "home" && c.props?.state === "home") || s.name.startsWith("nursery");
   if (!homeScreen) { one("painted", "top", F.top.rect, "top bar"); one("painted", "line", F.line.rect, "bottom line");   // the signed bars 1:1 (frame.json top.slice, line.slice); the code panel and rule are nodes of no size while they are on the face
     for (const id of ["top", "line"]) must(got("painted", id).length === 1 && got("chrome", id).every((r) => !eq(r.rect, F[id].rect)), `${id}: one painted bar, and no full-width code panel beside it: ` + JSON.stringify(got("chrome", id).map((r) => r.rect))); }
-  const pg = c.screen === "pods" && (c.view === "nursery" || c.view === "pod") ? [0, 530] : null, pgOk = !!pg;   // a page screen (the nursery, a pod's page: the 530 x 600 window; host.mjs screenProps frame.plate.page): the plate stands inside the page's width [x, w], centred on it (frame.c word_messagePlate)
-  for (const r of got("chrome", "plate")) { const w = r.rect[2], cx = r.rect[0] + w / 2; must(Math.abs(cx - (pgOk ? pg[0] + pg[1] / 2 : F.plate.centre)) <= 1 && w <= (pgOk ? Math.min(pg[1], F.plate.maxWidth) : F.plate.maxWidth) && (!pgOk || (r.rect[0] >= pg[0] && r.rect[0] + w <= pg[0] + pg[1])) &&(r.rect[1] + r.rect[3] - 3 === (c.screen === "pods" && c.view === "nursery" ? 598 : (F.plate.bottomBy?.[c.screen] ?? F.plate.bottom)) || r.rect[1] === F.plate.topOverFocal), `message plate ${r.rect}`); }
+  // a page screen (the nursery, a pod's page: the 530 x 600 window; host.mjs screenProps frame.plate.page):
+  // the plate stands inside the page's width [x, w], centred on it (frame.c word_messagePlate)
+  const pg = c.screen === "pods" && (c.view === "nursery" || c.view === "pod") ? [0, 530] : null, pgOk = !!pg;
+  for (const r of got("chrome", "plate")) { const w = r.rect[2], cx = r.rect[0] + w / 2;
+    must(Math.abs(cx - (pgOk ? pg[0] + pg[1] / 2 : F.plate.centre)) <= 1 &&
+    w <= (pgOk ? Math.min(pg[1], F.plate.maxWidth) : F.plate.maxWidth) &&
+    (!pgOk || (r.rect[0] >= pg[0] && r.rect[0] + w <= pg[0] + pg[1])) &&
+    (r.rect[1] + r.rect[3] - 3 === (c.screen === "pods" && c.view === "nursery" ? 598 : (F.plate.bottomBy?.[c.screen] ?? F.plate.bottom)) ||
+    r.rect[1] === F.plate.topOverFocal), `message plate ${r.rect}`); }
   if (c.screen === "home" && c.props?.state === "home") {   // Home: every region of the face's log against home.json (face/tools/home-regions.mjs): zero departures; the strings are Inter at their sizes
     const d = departures(lg, home, frame, c.homeFocus ?? "room"); for (const m of d) must(false, m); regionsChecked += lg.regions.length;
-    must(got("painted", "bar").length === 1 && eq(got("painted", "bar")[0].rect, home.regions.bar.rect) && got("chrome", "bar").every((r) => !eq(r.rect, home.regions.bar.rect)), "Home draws the shared bar's picture once, 1:1, and no full-width code panel beside it: " + JSON.stringify([got("painted", "bar").map((r) => r.rect), got("chrome", "bar").map((r) => r.rect)]));
+    must(got("painted", "bar").length === 1 && eq(got("painted", "bar")[0].rect, home.regions.bar.rect) &&
+      got("chrome", "bar").every((r) => !eq(r.rect, home.regions.bar.rect)),
+      "Home draws the shared bar's picture once, 1:1, and no full-width code panel beside it: " + JSON.stringify([got("painted",
+      "bar").map((r) => r.rect), got("chrome", "bar").map((r) => r.rect)]));
     must(!got("painted", "line").length && !got("chrome", "line").length && !got("painted", "top").length, "Home has no bottom line and no frame top bar");
     must(["vivarium", "library", "console", "pods", "incubator", "companion", "bay"].every((id) => got("chrome", id).length === 1), "Home draws its two bezels, its console and its four stations once each");
   } else if (c.screen === "incubator" && c.props?.state !== "notBuilt") {   // the Incubator: every region of the face's log against incubator.json (face/tools/incubator-regions.mjs): zero departures
@@ -98,16 +116,26 @@ for (const s of rec.shots) {
     must(c.log.type.filter((x) => x.region === "notBuilt.line").length === 1 && !c.log.regions.some((r) => r.id === "bench"), "a not-built screen draws no picture and no Pods region");
   } else {
     one("chrome", "bench", F.stage.rect, "the stage");
-    for (const r of got("painted", "figure")) must(eq(r.rect, R.overview.figure.rect) || eq(r.rect, R.overview.figure.beforeIdentify.rect), `figure ${r.rect} is neither the painted adult's rect nor the empty halo's (GB1 C1)`); one("painted", "find", R.overview.originPicture.rect); one("painted", "hatch", R.overview.hatch.rect);
+    for (const r of got("painted", "figure")) must(eq(r.rect, R.overview.figure.rect) || eq(r.rect, R.overview.figure.beforeIdentify.rect),
+      `figure ${r.rect} is neither the painted adult's rect nor the empty halo's (GB1 C1)`);
+      one("painted", "find", R.overview.originPicture.rect); one("painted", "hatch", R.overview.hatch.rect);
     one("painted", "stamp", R.overview.stampCase.rect, "the stamp case (the label stands in it)");
-    for (const r of got("painted", "stamp.image")) { const L = R.overview.stamp.rect; must(r.rect[2] === r.rect[3] && r.rect[2] <= 104 && r.rect[2] >= 34 && Math.abs(r.rect[0] + r.rect[2] / 2 - (L[0] + L[2] / 2)) <= 1 && Math.abs(r.rect[1] + r.rect[3] / 2 - (L[1] + L[3] / 2)) <= 1, `the stamp ${r.rect} is at most 104 px square and centred on its label ${L}`); }
+    for (const r of got("painted", "stamp.image")) { const L = R.overview.stamp.rect;
+      must(r.rect[2] === r.rect[3] && r.rect[2] <= 104 && r.rect[2] >= 34 && Math.abs(r.rect[0] + r.rect[2] / 2 - (L[0] + L[2] / 2)) <= 1 &&
+      Math.abs(r.rect[1] + r.rect[3] / 2 - (L[1] + L[3] / 2)) <= 1,
+      `the stamp ${r.rect} is at most 104 px square and centred on its label ${L}`); }
     for (const k of [0, 1]) one("chrome", "cmp." + k, R.compare.panels[k], `Compare's ${k ? "kin's" : "pod's"} paper`);   // Compare in the reading room's look: two cream papers at their rects
-    for (const r of got("chrome", "page.rule")) { const Pg = R.chapter.page, n = c.cells ?? 0, cols = n <= 4 ? Math.max(n, 1) : n <= 6 ? 3 : 4, rows = n > 4 ? 2 : 1, [ox, oy] = pageOrigin(Pg, cols, rows), ry = rows === 2 ? Pg.ruleTwo[1] : Pg.rule.at[1], want = [ox + Pg.rule.at[0], oy + ry, pageSize(Pg, n)[0] - Pg.rule.at[0], Pg.rule.h]; must(eq(r.rect, want), `the page's rule ${r.rect} is not ${want} for ${n} traits (the page is ${pageSize(Pg, n)})`); }
+    for (const r of got("chrome", "page.rule")) { const Pg = R.chapter.page, n = c.cells ?? 0,
+      cols = n <= 4 ? Math.max(n, 1) : n <= 6 ? 3 : 4, rows = n > 4 ? 2 : 1, [ox, oy] = pageOrigin(Pg, cols, rows),
+      ry = rows === 2 ? Pg.ruleTwo[1] : Pg.rule.at[1], want = [ox + Pg.rule.at[0], oy + ry, pageSize(Pg, n)[0] - Pg.rule.at[0], Pg.rule.h];
+      must(eq(r.rect, want), `the page's rule ${r.rect} is not ${want} for ${n} traits (the page is ${pageSize(Pg, n)})`); }
     for (const r of got("painted", "pod")) { const sizes = Object.values(pods.classes.pod); must(sizes.some(([a, b]) => a === r.rect[2] && b === r.rect[3]) || true, `pod ${r.rect}`); }
     // the rail's tab count against the frame (the face's rail is the props' tabs)
     if (c.pod && c.pod.idd && c.mode !== "collection") must(c.railTabs === c.pod.chapters, `the rail has ${c.railTabs} tabs for ${c.pod.chapters} chapters`);
     // no digits where a picture does the job; the bottom line's subject is never clipped with an ellipsis
-    for (const t of lg.type) { const flag = NO_DIGIT[t.region]?.(c); if (flag && /\d/.test(t.text)) must(false, `"${t.text}" in the region ${t.region} holds a digit, and the spec says it holds none`); if (t.region === "subject") must(!t.text.endsWith("…"), `the bottom line's subject "${t.text}" is clipped with "…"`); }
+    for (const t of lg.type) { const flag = NO_DIGIT[t.region]?.(c); if (flag && /\d/.test(t.text)) must(false,
+      `"${t.text}" in the region ${t.region} holds a digit, and the spec says it holds none`);
+      if (t.region === "subject") must(!t.text.endsWith("…"), `the bottom line's subject "${t.text}" is clipped with "…"`); }
   }
   console.log(`${s.name.padEnd(26)} ${lg.regions.length} drawn regions · ${c.screen}${c.mode ? "/" + c.mode : ""}${c.props?.state === "notBuilt" ? " (not built)" : ""} · placeholders registered ${c.placeholders}${s.snap.owed?.length ? ` · habit keys owed ${s.snap.owed.length}` : ""}`);
 }
@@ -118,7 +146,12 @@ for (const s of rec.shots) {
   regionsChecked++; }
 for (const pt of ["page-home", "home-docked"]) if (!rec.shots.some((x) => x.name === pt && x.check.props?.state === "home")) owed(`no screenshot point records Home as ${pt}`);
 if (!rec.shots.some((x) => x.name === "page-idle" && x.check.idle)) owed("no screenshot point records Idle");
-for (const [pt, state] of [["page-bench", "docked"], ["page-bench-panel-upgrade", "docked"], ["page-bench-away", "away"], ["page-bench-tier2", "docked"], ["page-library-empty", "all"], ["page-library-spread", "all"], ["page-vivarium", "wall"], ["page-vivarium-away", "wall"], ["page-vivarium-empty", "none"], ["page-habitat", "rest"], ["page-meet", "meet"], ["page-namer", "rest"], ["page-create", "shape"], ["page-create-grow", "grow"], ["page-incubator", "growing"], ["page-incubator-empty", "empty"], ["page-hatch", "hatch"]]) if (!rec.shots.some((x) => x.name === pt && x.check.props?.state === state)) owed(`no screenshot point records ${pt} in state ${state}`);
+for (const [pt, state] of [["page-bench", "docked"], ["page-bench-panel-upgrade", "docked"], ["page-bench-away", "away"],
+  ["page-bench-tier2", "docked"], ["page-library-empty", "all"], ["page-library-spread", "all"], ["page-vivarium", "wall"],
+  ["page-vivarium-away", "wall"], ["page-vivarium-empty", "none"], ["page-habitat", "rest"], ["page-meet", "meet"], ["page-namer", "rest"],
+  ["page-create", "shape"], ["page-create-grow", "grow"], ["page-incubator", "growing"], ["page-incubator-empty", "empty"],
+  ["page-hatch", "hatch"]]) if (!rec.shots.some((x) => x.name === pt &&
+  x.check.props?.state === state)) owed(`no screenshot point records ${pt} in state ${state}`);
 // the moving sets (vivarium-regions): every resident's drawn box, at every cell's lift and dy (the hop's lift, a pass's rise, the crouch lowered 2 px), stays inside its window on the whole and Idle; up close and in the hatch
 // the up-close hop scales down to fit when the rect leaves less above the figure, so it never clips (the animator's closeHop note)
 { const MV = path.join(ui, "specs/station/moving"), ix = JSON.parse(readFileSync(path.join(MV, "index.json"), "utf8")), sets = Object.fromEntries(ix.sets.map((id) => [id, JSON.parse(readFileSync(path.join(MV, id + ".json"), "utf8"))]));
