@@ -45,7 +45,7 @@ import { end_seals } from './state/hold.mjs';
 import { finds_put_ok } from './rules/finds.mjs';
 
 // The menu's keys: the row on the check button is done, back shuts it, the Case key opens the Case and Call calls. End expedition works
-// where the expedition was set out from; away from it the message says where the start lies and the menu stays open.
+// where the expedition was set out from; away from it the menu shuts and the message says where the start lies.
 function menu_press(game, held, action) {
   if (action === ACT_BACK) { menu_shut(game); return; }
   if (action === ACT_CASE) { menu_shut(game); cargo_open(); return; }   // the Case key opens the Case at once
@@ -100,9 +100,9 @@ function menu_shut(game) {
   game_msg_clear(game);
 }
 
-// End expedition: where the expedition was set out from the Case opens on the tally, away from it the message says where the start lies.
+// End expedition: where the expedition was set out from the Case opens on the tally, away from it the menu shuts and the message says where the start lies.
 function menu_end(game) {
-  if (menu_far(ROW_END) !== 0) { end_far(game); return; }
+  if (menu_far(ROW_END) !== 0) { menu_close(); end_far(game); return; }
   menu_close();
   cargo_open_end();
   end_tally_open(platform_now(), platform_reduced_motion());
