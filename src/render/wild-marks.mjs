@@ -41,8 +41,10 @@ const PIP_DX = 2;
 const PIP_STEP = 7;
 const PIP_DY = 30;
 const CALM_PER_PIP = 2;   // a pip lights for each two quiet actions, all four by the eighth
-const DROP_DX = 25;
+const DROP_DX = 25;   // on her head when she faces right; mirrored for one facing left
 const DROP_DY = 6;
+// Rows the drop stands lower on a Tuikis drawn curled: her head top is at row 2 standing, row 11 curled (signed 32 x 32 frames).
+const DROP_CURL_LOWER = Uint8Array.from({ length: SP_N }, (_, sp) => (sp === SP_TUIKIS ? 9 : 0));
 
 // The bubble a state wears whatever else is true: startled, curious, going for fruit.
 function state_bubble(st, sp) {
@@ -175,7 +177,16 @@ function bubbles_draw(port, sc, i, x, y) {
     }
   }
   const wet = pl.cr_wet[i] !== 0 && pl.cr_st[i] !== ST_SHAKE && !air_shaken(pl, i);
-  if (wet) glint_blit(port, sc.marks.drop, x + DROP_DX, y + DROP_DY, null);
+  if (wet) drop_draw(port, sc, i, x, y);
+}
+
+// The wet drop on her head: on the side she faces, and lower on a Tuikis drawn curled.
+function drop_draw(port, sc, i, x, y) {
+  const pl = game_here(sc.game);
+  const pic = sc.marks.drop;
+  const dx = pl.cr_face[i] < 0 ? CREATURE_SIZE - DROP_DX - pic.width : DROP_DX;
+  const dy = DROP_DY + (curled(sc, pl, i) ? DROP_CURL_LOWER[pl.cr_sp[i]] : 0);
+  glint_blit(port, pic, x + dx, y + dy, null);
 }
 
 // One flee line: FLEE_W pixels of bone from the place pixel (x, y), inside the view.
