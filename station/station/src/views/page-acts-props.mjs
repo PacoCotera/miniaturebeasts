@@ -64,6 +64,7 @@ export function pageLine(model, spec, mibi, rail) {
   const Sg = spec.strings.read, home = model.frameSpec.strings.answer.rooms.habitat;
   const back = rail.watch ? rail.cells[rail.hand]?.name ?? home : home;   // after ✓ Watch her, ← opens the chapter he came from
   if (rail.careK) return careLine(model, mibi, back);
-  if (rail.ring !== "rail") return footLine(model, mibi, rail.ring, { carried: rail.carried, Sg, back });
+  // a chapter's name may be wider than the way back's slot: backWide gives it the wide room (frame.json back.wide)
+  if (rail.ring !== "rail") return { ...footLine(model, mibi, rail.ring, { carried: rail.carried, Sg, back }), ...(rail.watch ? { backWide: true } : {}) };
   return { ok: rail.ch ? Sg.pageHintLook : null, back, subject: C.footNote(C.pageSample(mibi), rail.ch, ""), need: "" };
 }
