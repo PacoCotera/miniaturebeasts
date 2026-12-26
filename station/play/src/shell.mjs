@@ -28,7 +28,9 @@ const $ = (id) => document.getElementById(id);
 
 // ---- the pixel rule ----
 // The faces keep the pixel rule: one lp is f = k / devicePixelRatio CSS px; k is device px per lp (a whole number wherever one fits, a smooth step on a phone: src/layout.mjs), nearest-neighbour. The page chrome (keys, bar, panels, gaps)
-// is in CSS px, snapped to whole physical pixels. k0 is the Station face's own scale (it draws its screen at max(1, floor(dpr)) device px per CSS px); the shell scales its frame by k / k0 as a whole, so a face pixel stays a k × k block. The Companion's page draws its screen at one lp per CSS px and the shell scales its frame by layout.mjs's scale alone.
+// is in CSS px, snapped to whole physical pixels. k0 is the Station face's own scale (it draws its screen at max(1,
+// floor(dpr)) device px per CSS px); the shell scales its frame by k / k0 as a whole, so a face pixel stays a k × k block.
+// The Companion's page draws its screen at one lp per CSS px and the shell scales its frame by layout.mjs's scale alone.
 const Z_KEY = "mb-play-z";
 const loadZ = () => { try { const v = localStorage.getItem(Z_KEY); return v == null ? null : clampZ(v); } catch { return null; } };
 const saveZ = (v) => { try { if (v == null) localStorage.removeItem(Z_KEY); else localStorage.setItem(Z_KEY, String(v)); } catch { /* no storage: the choice lasts the visit */ } };
@@ -195,7 +197,11 @@ function placeStation(p) {
 let sentNarrow = null;
 function tellNarrow(force = false) {
   const on = !!(PLAN.station && PLAN.station.narrow), win = !!(PLAN.station && PLAN.station.view);   // win: the screen is a window of the face (the phone, upright or sideways): the room view stands bare there
-  const w = win ? Math.floor(PLAN.station.view.w) : 0, h = win ? Math.floor(PLAN.station.view.h) : 0, smooth = !!(PLAN.station && (PLAN.station.pageForm || !Number.isInteger(kOf.station))), key = on + ":" + w + ":" + h + ":" + smooth;   // w, h: the window's size in lp: the walkers stay inside it; smooth: her page on a phone's side is drawn below x0.5, where nearest-pixel sampling dropped a thin stem (the "d" of "field"), and any screen whose device px per lp is not whole is resampled, where nearest-pixel smeared small labels
+  // w, h: the window's size in lp: the walkers stay inside it; smooth: her page on a phone's side is
+  // drawn below x0.5, where nearest-pixel sampling dropped a thin stem (the "d" of "field"), and any
+  // screen whose device px per lp is not whole is resampled, where nearest-pixel smeared small labels
+  const w = win ? Math.floor(PLAN.station.view.w) : 0, h = win ? Math.floor(PLAN.station.view.h) : 0,
+    smooth = !!(PLAN.station && (PLAN.station.pageForm || !Number.isInteger(kOf.station))), key = on + ":" + w + ":" + h + ":" + smooth;
   if (!force && key === sentNarrow) return; sentNarrow = key;
   try { frames.station.contentWindow.postMessage({ t: "mb-view", narrow: on, window: win, w, h, smooth }, location.origin); } catch { sentNarrow = null; /* not loaded: its load event tells it */ }
 }
@@ -406,7 +412,9 @@ window.addEventListener("message", (e) => {
 // The Station sits in its own cradle: seated once per world (a state, so a repeat changes nothing).
 function seatStation(world) {
   sensed.station = { ...sensed.station, state: "seated" };
-  fetch(API + "/dock/seat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ world, cradle: "station", seated: true }) }).then((r) => r.json()).then((b) => { if (b && b.snapshot && svc.snap && b.snapshot.world === svc.snap.world) takeSnap(b.snapshot); }).catch(() => {});
+  fetch(API + "/dock/seat", { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ world, cradle: "station", seated: true }) }).then((r) => r.json()).then((b) => { if (b && b.snapshot &&
+    svc.snap && b.snapshot.world === svc.snap.world) takeSnap(b.snapshot); }).catch(() => {});
 }
 // The stream of the dock's events for one world: the snapshot first, then dock and face events and a heartbeat; on a drop it reconnects at 1, 2, 4, 8, 16 s, then every 30 s.
 function connect(world) {
@@ -452,7 +460,9 @@ const imageOf = (face) => { const px = rasterFace(face), img = vctx.createImageD
 const blank = (v) => { vctx.fillStyle = `rgb(${v},${v},${v})`; vctx.fillRect(0, 0, 792, 272); dockScreen.paint(view); };
 blank(255);   // paper, not black, until the first face is drawn
 function panelOp(o) {
-  if (o.kind === "partial") setTimeout(() => { const img = imageOf(o.face); for (const r of o.regions) { const [x, y, w, h] = REGIONS[r]; vctx.putImageData(img, 0, 0, x, y, w, h); } drawn = o.face; drawnLog.push({ kind: "partial", id: o.face.id, regions: o.regions, at: now() }); dockScreen.paint(view); }, PARTIAL_MS);
+  if (o.kind === "partial") setTimeout(() => { const img = imageOf(o.face);
+    for (const r of o.regions) { const [x, y, w, h] = REGIONS[r]; vctx.putImageData(img, 0, 0, x, y, w, h); } drawn = o.face;
+    drawnLog.push({ kind: "partial", id: o.face.id, regions: o.regions, at: now() }); dockScreen.paint(view); }, PARTIAL_MS);
   else { const first = drawn === null; if (!first) { blank(0); setTimeout(() => blank(255), FULL_MS / 3); }    /* the first picture never blacks the panel: blank paper until the face lands */ setTimeout(() => { vctx.putImageData(imageOf(o.face), 0, 0); drawn = o.face; drawnLog.push({ kind: "full", id: o.face.id, why: o.why, at: now() }); dockScreen.paint(view); }, (2 * FULL_MS) / 3); }
 }
 function faceInput(t) {
@@ -473,7 +483,9 @@ function faceTick() {
 setInterval(faceTick, 200);
 const LAMP_SRC = { stone: SITE + "ui/assets/masters/pods/frame-lamp-8-stone.png", mint: SITE + "ui/assets/masters/pods/frame-lamp-8-mint.png", amber: null };
 { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 8; const x = c.getContext("2d"); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, 8, 8);   // the 8 px amber lamp: the mint master's light in amber
-    for (let i = 0; i < 256; i += 4) { const k = Math.max(d.data[i], d.data[i + 1], d.data[i + 2]) / 255; d.data[i] = Math.round(0xff * k); d.data[i + 1] = Math.round(0xa8 * k); d.data[i + 2] = Math.round(0x3f * k); } x.putImageData(d, 0, 0); LAMP_SRC.amber = c.toDataURL(); }; im.src = LAMP_SRC.mint; }
+    for (let i = 0; i < 256; i += 4) { const k = Math.max(d.data[i], d.data[i + 1], d.data[i + 2]) / 255; d.data[i] = Math.round(0xff * k);
+      d.data[i + 1] = Math.round(0xa8 * k); d.data[i + 2] = Math.round(0x3f * k); } x.putImageData(d, 0, 0); LAMP_SRC.amber = c.toDataURL();
+      }; im.src = LAMP_SRC.mint; }
 function lamps(f, t) {
   if (f.lamp.companion !== lampOf.c) lampOf = { c: f.lamp.companion, since: t };
   const srcOf = (L) => (L.colour === "amber" ? LAMP_SRC.amber || LAMP_SRC.mint : L.colour ? LAMP_SRC.mint : LAMP_SRC.stone);
@@ -603,7 +615,10 @@ layout();
 // for the play-page journey: read-only views of the shell's state
 window.__play = { get phone() { return phone; }, get form() { return form; }, get pan() { return { ...pan }; }, get focus() { return JSON.parse(JSON.stringify(focusNow)); },   /* read only, for the played tests (s5b): the Station window's pan and the focused target */ get plan() { return JSON.parse(JSON.stringify(PLAN[owner])); }, get geom() { return JSON.parse(JSON.stringify(geom)); }, get scroll() { return [stage.scrollTop, stage.clientHeight, stage.scrollHeight]; }, get owner() { return owner; }, get z() { return k; }, get fit() { return zSet == null; }, get caddy() { return { ...caddy }; }, get pressed() { return pressed; },
   get news() { return newsOf(); }, get dockScreenOpen() { return dockScreen.isOpen; }, openDockScreen: () => dockScreen.open(), closeDockScreen: () => dockScreen.close(),
-  get caddySheet() { return { up: true, id: drawn ? drawn.id : null, lines: drawn ? { ...drawn.lines } : null, crates: drawn ? drawn.crates : 0, ledger: drawn ? drawn.ledger : null, marks: drawn ? { ...drawn.marks } : null, next: faceNow ? faceNow.id : null, counts: sched.counts, log: drawnLog.slice(), ops: sched.state.log.map((o) => ({ kind: o.kind, id: o.id, at: o.at, regions: o.regions })), busy: now() < sched.state.busyUntil,
+  get caddySheet() { return { up: true, id: drawn ? drawn.id : null, lines: drawn ? { ...drawn.lines } : null,
+    crates: drawn ? drawn.crates : 0, ledger: drawn ? drawn.ledger : null, marks: drawn ? { ...drawn.marks } : null,
+    next: faceNow ? faceNow.id : null, counts: sched.counts, log: drawnLog.slice(),
+    ops: sched.state.log.map((o) => ({ kind: o.kind, id: o.id, at: o.at, regions: o.regions })), busy: now() < sched.state.busyUntil,
     lamp: { companion: lampOf.c, station: faceNow ? faceNow.lamp.station : "off", dot: lampView.c.colour || "off", stationDot: lampView.s.colour || "off" }, pixels: () => Array.from(vctx.getImageData(0, 0, 792, 272).data.filter((_, i) => i % 4 === 0)) }; },
   get notes() { return notes; },
   get dock() { return { up: svc.up, world: svc.esWorld, snap: svc.snap, sensed: JSON.parse(JSON.stringify(sensed)), hold, comp, fault, heardAt, slot: cslot }; }, setSwitch, rects, frames };
