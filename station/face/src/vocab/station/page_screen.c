@@ -74,12 +74,15 @@ void word_mibiPage(void) {
         left += size[i] + gap + width[i] + between;
       }
     }
-    /* the rows fill from `top`; a kind with more chapters than fit starts higher, never below the foot (views/page-props.mjs, the same rule for the picture) */
+    /* the rows fill from `top`; a kind with more chapters than fit closes the rows up and still starts at `top`, under what she can
+       spend (views/page-acts-props.mjs rowFit, the same rule for the picture) */
     int n = v_plen(R ".rail.cells"), h = v_si(S, W_ ".rows.h", 56), gap = v_si(S, W_ ".rows.gap", 8), top = v_si(S, W_ ".rows.top", 0), x = v_si(S, W_ ".rows.x", 0);
-    int lowest = rect[3] - 11 - (n * (h + gap) - gap) - (v_si(S, W_ ".buttons.gap", 8) + v_si(S, W_ ".buttons.h", 44)); if (lowest < top) top = lowest;
+    int room = rect[3] - 11 - (v_si(S, W_ ".buttons.gap", 8) + v_si(S, W_ ".buttons.h", 44)) - top, dy = 0;
+    if (n > 1 && n * h + (n - 1) * gap > room) {
+      int fit; gap = v_si(S, W_ ".rows.minGap", 4); fit = (room - (n - 1) * gap) / n; dy = (fit - h) / 2; h = fit; }
     snprintf(nr, sizeof nr, "%s", v_sstr(S, W_ ".rows.nameRole")); snprintf(sr, sizeof sr, "%s", v_sstr(S, W_ ".rows.subRole"));
     v_region("page.rows", LAYER_TYPE);
-    for (int i = 0; i < n; i++) { char id[40]; int base = top + i * (h + gap) + v_si(S, W_ ".rows.baseDy", 0);
+    for (int i = 0; i < n; i++) { char id[40]; int base = top + i * (h + gap) + dy + v_si(S, W_ ".rows.baseDy", 0);
       snprintf(t, sizeof t, "%s", v_pstr(v_fmt(R ".rail.cells.%d.name", i))); snprintf(id, sizeof id, "page.row.%d.name", i); say(id, t, x + v_si(S, W_ ".rows.nameX", 0), base, nr, V_ALIGN_LEFT);
       snprintf(t, sizeof t, "%s", v_pstr(v_fmt(R ".rail.cells.%d.sub", i))); snprintf(id, sizeof id, "page.row.%d.sub", i); say(id, t, x + v_si(S, W_ ".rows.subRight", 0), base, sr, V_ALIGN_RIGHT); }
     /* the two buttons under the rows: the words centred in the rects the props carry (the picture holds the fills and the ring) */

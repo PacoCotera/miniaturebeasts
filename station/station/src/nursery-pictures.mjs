@@ -148,13 +148,18 @@ function track(out, left, top, width, height) {
   paintPage(out, left - 1, top - 1, left + width + 1, top + height + 1, (px, py) => [[1, 1, 1], 0.14 * clamp01(0.5 - rrectSd(px, py, left, top, width, height, height / 2))]);
 }
 const GREEN = [0.45, 0.8, 0.5];
-// Where the young can land: the green stretch; and when it is narrower than a parent's face, which then covers it, a green ring
+// Where the young can land: the green stretch; and when the parents' faces cover it all, a green ring
 // round it, the way a marking card is ringed (the faces sit inside the ring)
+function covered(stretch) {
+  let at = stretch.range[0];
+  for (const m of [...stretch.marks].sort((a, b) => a.cx - b.cx)) if (m.cx - stretch.d / 2 <= at) at = Math.max(at, m.cx + stretch.d / 2);
+  return at >= stretch.range[1];
+}
 function greenRange(out, stretch) {
   const [x0, x1] = stretch.range, { y } = stretch, height = stretch.h, width = Math.max(2, x1 - x0);
   const cover = (px, py) => 0.85 * clamp01(0.5 - rrectSd(px, py, x0, y, width, height, height / 2));
   paintPage(out, x0 - 1, y - 1, x0 + width + 1, y + height + 1, (px, py) => [GREEN, cover(px, py)]);
-  if (x1 - x0 >= stretch.d) return;
+  if (!covered(stretch)) return;
   const across = stretch.d + 12, along = Math.max(stretch.d, width) + 12, mid = [(x0 + x1) / 2, y + height / 2];
   ring(out, [mid[0] - along / 2, mid[1] - across / 2, along, across, across / 2], 2, GREEN);
 }
