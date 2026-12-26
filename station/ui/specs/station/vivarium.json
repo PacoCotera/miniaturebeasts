@@ -1265,15 +1265,15 @@
   "title": [720, 84, 272, 28],
   "sub": [720, 114, 272, 20],
   "row": {
-   "note": "one layout for keys and taps: the 52 px picture on the left, the name with its price and minutes on its right, the ground word under the name, the kinds' faces on the right under the price (up to three, 36 x 37 px, the Wall's small face, each over 6 px of the one before): the faces never cover the words; the row is 74 tall on a 78 pitch so five rows (Boulders: turf, path, shelf, shingle, dew cup) end above the bottom line, and nothing overlaps",
+   "note": "one layout for keys and taps: the 52 px picture on the left, the name with its price and minutes on its right, the ground word under the name, the kinds' faces on the right under the price (up to five, 26 x 27 px, a smaller face than the Wall's, each over 11 px of the one before): the faces never cover the words; the row is 74 tall on a 78 pitch so five rows (Boulders: turf, path, shelf, shingle, dew cup) end above the bottom line, and nothing overlaps",
    "first": [720, 142, 272, 74],
    "pitch": 78,
    "picture": [8, 12, 52, 52],
    "name": [68, 8],
    "price": [172, 8],
    "likes": [68, 32],
-   "faces": [176, 30, 36, 37],
-   "facesPitch": 30
+   "faces": [176, 30, 26, 27],
+   "facesPitch": 15
   },
   "ring": {
    "dash": [6, 4],
