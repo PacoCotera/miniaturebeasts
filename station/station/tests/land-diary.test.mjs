@@ -122,6 +122,7 @@ test("a line carries its date as her foot line counts: day and month this year, 
 
 // a and b pair, the pod grows and opens: the young in her capsule
 function hatchOne(st, mum, dad, now, put) {
+  mum.rests = dad.rests = false;   // the diary is not about rest
   const made = S.pairPod(st, sv, mum, dad, settings, now); assert.ok(made.ok, JSON.stringify(made));
   if (put) assert.ok(put(made.pod));
   const grown = U.growPod(st, made.pod, settings, now); assert.ok(grown.ok, grown.why); S.skipBud(st, settings);
