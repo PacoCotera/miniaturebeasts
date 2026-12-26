@@ -221,7 +221,7 @@ static int learned_label(const char *id, const char *text, int x, int y) {
   return y + v_role_pitch(role) + v_si(C, LRN ".label.gap", 8);
 }
 static int learned_kinds(int x, int y) {
-  int n = v_plen(LRN ".kinds.items"), face = v_si(C, LRN ".kinds.face", 44), per = v_si(C, LRN ".kinds.perRow", 4), step = v_si(C, LRN ".kinds.colStep", 122);
+  int n = v_plen(LRN ".kinds.items"), face = v_si(C, LRN ".kinds.face", 40), per = v_si(C, LRN ".kinds.perRow", 4), step = v_si(C, LRN ".kinds.colStep", 122);
   int rowgap = v_si(C, LRN ".kinds.rowGap", 6), gap = v_si(C, LRN ".kinds.nameGap", 8); const char *role = v_sstr(C, LRN ".kinds.name");
   if (n > 8) n = 8;
   y = learned_label("lrn.kinds", v_pstr(LRN ".kinds.label"), x, y);

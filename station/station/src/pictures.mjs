@@ -228,9 +228,9 @@ export function registerPictures(reqs, env) {
         registerAsset({ id: r.id, w, h, status: "derived", until: null, build: () => ({ w, h, rgba: () => cellPixels(r, env) }) });
         break;
       }
-      case "kindface": {   // a kind's round face, no mibi of it needed (the crate's What you learned page): the signed 64 x 64 face of its painted coat, as the Library keeps it; a kind without one has no picture (its name stands alone)
-        const coat = PAINTED_COAT[r.species], src = `mibi-face-${r.species}-${coat}-64x64`, m = coat && masterAt(src, 64, 64);
-        if (m && !hasAsset(r.id)) placeMaster({ id: r.id, w: 64, h: 64, file: m.file, hash: m.hash, signed: m.signed, slice: m.slice, tile: m.tile, status: m.status }, assetOf(src));
+      case "kindface": {   // a kind's round face, no mibi of it needed (the crate's What you learned page): the signed 40 x 40 face of its painted coat, placed 1:1; a kind without one has no picture (its name stands alone)
+        const coat = PAINTED_COAT[r.species], src = `mibi-face-${r.species}-${coat}-40x40`, m = coat && masterAt(src, 40, 40);
+        if (m && !hasAsset(r.id)) placeMaster({ id: r.id, w: 40, h: 40, file: m.file, hash: m.hash, signed: m.signed, slice: m.slice, tile: m.tile, status: m.status }, assetOf(src));
         break;
       }
       case "landmark": {   // a landmark's signed piece (ui/assets/land/landmarks/<file>.png) at its own size: the crate's What you learned page. LandPending while the file is not in: the screen holds, loads it and asks again
