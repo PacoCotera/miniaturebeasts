@@ -489,6 +489,7 @@
     "rowTime": "{min} min",
     "plate": "{Name} · {min} min",
     "taken": "That spot is taken",
+    "noFit": "No feature fits here. Add a room.",
     "once": "Already in this room",
     "full": "This room is full: three features",
     "all": "This room has all its features",

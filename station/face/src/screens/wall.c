@@ -175,11 +175,13 @@ static void why_lines(const char *why) {   /* the why line: up to 3 lines of the
   if (!*why) return; int wr[4]; v_srect(V, "wall.card.why", wr); char b[600]; int n = v_role_wrap(why, wr[2], "small.why", b, sizeof b, 3); const char *q = b;
   for (int i = 0; i < n; i++) { v_region("card.why", LAYER_TYPE); v_say(v_fmt("card.why.%d", i), q, wr[0], wr[1] + i * v_si(V, "wall.card.whyPitch", 20), V_ANCHOR_LINE, "small.why", "pane", V_ALIGN_LEFT); q += strlen(q) + 1; }
 }
-/* the card's state: the mark inline at x, the first line from x + 20, each further line from x (the breather's two) */
-static void state_lines(int lx, int y, int lp) {
-  int n = v_plen("regions.card.stateLines"); if (n <= 0) return;
-  char mk[96]; copy(mk, sizeof mk, v_pstr("regions.card.mark")); if (has(mk)) { v_name("card.mark"); pic("card.mark", mk, lx, y, 16, 16); }
-  for (int i = 0; i < n; i++) { v_region("card.state", LAYER_TYPE); v_say(v_fmt("card.state.%d", i), v_pstr(v_fmt("regions.card.stateLines.%d", i)), i ? lx : lx + 20, y, V_ANCHOR_LINE, "small", "pane", V_ALIGN_LEFT); y += lp; }
+/* the card's state: the mark inline at x, the first part from x + 20 and wrapped to the column (a young one's "young \xc2\xb7 grows up in 2 hours" is one line of words), each further part from x (the breather's two); draws, or only counts the lines when draw is 0 */
+static int state_flow(int lx, int y, int lp, int lw, int draw) {
+  int n = v_plen("regions.card.stateLines"); if (n <= 0) return 0; int lines = 0;
+  char mk[96]; copy(mk, sizeof mk, v_pstr("regions.card.mark")); if (draw && has(mk)) { v_name("card.mark"); pic("card.mark", mk, lx, y, 16, 16); }
+  for (int i = 0; i < n; i++) { char b[240]; int k = v_role_wrap(v_pstr(v_fmt("regions.card.stateLines.%d", i)), i ? lw : lw - 20, "small", b, sizeof b, 3); const char *q = b;
+    for (int j = 0; j < k; j++, lines++) { if (draw) { v_region("card.state", LAYER_TYPE); v_say(v_fmt("card.state.%d", lines), q, i ? lx : lx + 20, y, V_ANCHOR_LINE, "small", "pane", V_ALIGN_LEFT); y += lp; } q += strlen(q) + 1; } }
+  return lines;
 }
 /* wrap at word boundaries, and a last line that is one word alone takes the word before it (no widow): up to `maxl` lines in buf, NUL-separated; returns the count */
 static int wrap_nowidow(const char *text, int w, const char *role, char *buf, int cap, int maxl) {
@@ -201,7 +203,7 @@ static void card_words(const char *cur) {
     char name[48]; copy(name, sizeof name, v_pstr("regions.card.name")); int nx = v_sk(V, "wall.card.name", 0), ny = v_sk(V, "wall.card.name", 1);
     v_region("card.name", LAYER_TYPE); v_say("card.name", name, nx, ny, V_ANCHOR_LINE, "figure", "pane", V_ALIGN_LEFT);
     int ly = v_sk(V, "wall.card.lines", 1), lp = v_si(V, "wall.card.linePitch", 17), lx = v_sk(V, "wall.card.lines", 0), lw = v_sk(V, "wall.card.lines", 2), room = v_si(V, "wall.card.linesMax", 5);
-    int nst = v_plen("regions.card.stateLines"); if (nst < 0 || card_shift()) nst = 0; char bc[40]; copy(bc, sizeof bc, v_pstr("regions.card.bredClose"));
+    int nst = card_shift() ? 0 : state_flow(0, 0, 0, lw, 0); char bc[40]; copy(bc, sizeof bc, v_pstr("regions.card.bredClose"));
     int maxl = room - (*bc ? 1 : 0) - nst, nl = 0; char buf[400] = ""; const char *q = buf;   /* the looks joined by " · " in the column's width, as many lines as are left; the last looks are left off, ending their line with … */
     if (maxl > 3) maxl = 3;
     for (int k = v_plen("regions.card.looks"); k > 0; k--) { char joined[200] = "";
@@ -213,7 +215,7 @@ static void card_words(const char *cur) {
       for (int i = 0, n = v_plen("regions.card.stateLines"); i < n; i++) { if (i) strncat(one, " \xc2\xb7 ", sizeof one - strlen(one) - 1); strncat(one, v_pstr(v_fmt("regions.card.stateLines.%d", i)), sizeof one - strlen(one) - 1); }
       if (has(mk)) { v_name("card.mark"); pic("card.mark", mk, wr[0], wr[1] + 1, 16, 16); lead = 20; }
       v_region("card.state", LAYER_TYPE); v_say("card.state.0", one, wr[0] + lead, wr[1], V_ANCHOR_LINE, "small", "pane", V_ALIGN_LEFT); }
-    else state_lines(lx, y, lp);
+    else state_flow(lx, y, lp, lw, 1);
     int bd[4]; v_srect(V, "wall.card.band", bd); bd[1] += card_shift(); char bp[96]; copy(bp, sizeof bp, v_pstr("regions.card.room.picture")); char rn[40]; copy(rn, sizeof rn, v_pstr("regions.card.room.name"));
     v_region("card.band", LAYER_CHROME); if (has(bp)) { v_name("card.band"); pic("card.band", bp, bd[0], bd[1], bd[2], bd[3]); } else fill("card.band", bd, v_scol(V, "wall.colours.cold"));
     { int nw = v_role_width(rn, "small"), pl[4] = { bd[0] + 4, bd[1] + 4, nw + 16, bd[3] - 8 }; v_region("card.band.plate", LAYER_CHROME); fill("card.band.plate", pl, v_scol(V, "wall.colours.plate")); }
@@ -231,7 +233,7 @@ static void card_words(const char *cur) {
     { int lx = v_sk(V, "wall.pair.lines", 0), y = v_sk(V, "wall.pair.lines", 1), lw = v_sk(V, "wall.pair.lines", 2), lp = v_si(V, "wall.card.linePitch", 17), left = v_si(V, "wall.card.linesMax", 5);
       for (int i = 0, n = v_plen("regions.card.lines"); i < n && left > 0; i++) { char buf[300]; int nl = v_role_wrap(v_pstr(v_fmt("regions.card.lines.%d", i)), lw, i == 0 ? "small" : "small.quiet", buf, sizeof buf, left); const char *q = buf;
         for (int j = 0; j < nl && left > 0; j++, left--) { v_region("card.lines", LAYER_TYPE); v_say(v_fmt("card.line.%d.%d", i, j), q, lx, y, V_ANCHOR_LINE, i == 0 ? "small" : "small.quiet", "pane", V_ALIGN_LEFT); q += strlen(q) + 1; y += lp; } }
-      state_lines(lx, y, lp); }
+      state_flow(lx, y, lp, lw, 1); }
     { int pr[4]; v_srect(V, "wall.pair.pairLine", pr); int lp = v_si(V, "wall.card.linePitch", 17), y = pr[1], left = pr[3] / lp; char buf[400];
       for (int i = -1, np = v_plen("regions.card.long"); i < np && left > 0; i++) { const char *txt = i < 0 ? v_pstr("regions.card.pairLine") : v_pstr(v_fmt("regions.card.long.%d", i)); if (!*txt) continue;
         int nl = wrap_nowidow(txt, pr[2], i < 0 ? "small" : "small.quiet", buf, sizeof buf, left); const char *q = buf;
