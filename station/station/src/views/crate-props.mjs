@@ -146,8 +146,8 @@ function podFrom(Rc, pod) {
 function titlesFitting(Rc, titles, fits) {
   const all = titles.join(", ");
   if (fits(all)) return all;
-  for (let k = titles.length - 1; k > 1; k--) {
-    const text = titles.slice(0, k).join(", ") + " " + fill(Rc.andMore, { count: titles.length - k });
+  for (let keep = titles.length - 1; keep > 1; keep--) {
+    const text = titles.slice(0, keep).join(", ") + " " + fill(Rc.andMore, { count: titles.length - keep });
     if (fits(text)) return text;
   }
   return titles[0] + " " + fill(Rc.andMore, { count: titles.length - 1 });
@@ -198,8 +198,8 @@ export function crateBuild(model, spec) {
   const regions = { head: Sg.head, sub: tripWords(Sg, crate) };
   let line;
   if (state.receipt) {
-    const R = spec.regions.receipt, measure = measureRole(model.metrics, model.frame, R.rows.line);
-    const receipt = receiptOf({ st, Sg, crate, req, lines: (text) => wrapCount(measure, text, R.w) }, pic);
+    const page = spec.regions.receipt, measure = measureRole(model.metrics, model.frame, page.rows.line);
+    const receipt = receiptOf({ st, Sg, crate, req, lines: (text) => wrapCount(measure, text, page.w) }, pic);
     regions.receipt = receipt.regions;
     line = { ok: receipt.ok, subject: receipt.subject, back: Sg.room, need: "" };
   } else if (!state.opened) {
