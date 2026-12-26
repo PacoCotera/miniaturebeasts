@@ -190,15 +190,16 @@ function trip_row(out, i, names = [], kinds = []) {
   const places = bit_words(out.trip_places[i], WORD_GROUND);
   return {
     v: 1, n: out.trip_num[i], partner: out.trip_partner[i] < 0 ? null : out.trip_partner[i], places, storm: out.trip_storm[i] !== 0,
-    days: out.trip_days[i], walked: out.trip_walked[i], habits: bit_words(out.trip_habits[i], HABIT_ROWS), landmarks: names.slice(), landmark_kinds: kinds.slice(), carried
+    days: out.trip_days[i], walked: out.trip_walked[i], habits: bit_words(out.trip_habits[i], HABIT_ROWS),
+    landmarks: names.slice(), landmark_kinds: kinds.slice(), carried
   };
 }
 
 // The trips the document keeps: the ones it had, then the new ones not already there, the last 40.
-function trip_rows(out, had, names, kinds) {
+function trip_rows(out, had, landmarks) {
   const list = Array.isArray(had) ? had.slice() : [];
   for (let i = 0; i < out.trip_n; i++) {
-    const row = trip_row(out, i, names[i], kinds[i]);
+    const row = trip_row(out, i, landmarks.names[i], landmarks.kinds[i]);
     const text = JSON.stringify(row);
     if (!list.some((known) => JSON.stringify(known) === text)) list.push(row);
   }
@@ -214,8 +215,9 @@ function refused_rows(out) {
 // The document of the shared save: dock_out's facts in the reference's field names, the Companion's whole save as its own codec text
 // (`save`, store/save/codec.mjs: the Station's map room reads his marks, his target and what he has seen from it), and the Station's part
 // exactly as stored (`prev` is the stored document, or null). A part that belongs to another world is left out, as the reference does.
-// `stamp`: { id: the Companion's id, at: the real time of the dock }; `names`, `kinds`: the landmarks each pending trip found, named and kinded from the map.
-export function station_doc_make(out, prev, stamp, save, names = [], kinds = []) {
+// `stamp`: { id: the Companion's id, at: the real time of the dock };
+// `landmarks`: { names, kinds }, the landmarks each pending trip found, named and kinded from the map.
+export function station_doc_make(out, prev, stamp, save, landmarks = { names: [], kinds: [] }) {
   const wid = station_wid(out.seed);
   const st = station_part(prev, wid);
   // the numbers and lines of another world are not this one's
@@ -229,7 +231,7 @@ export function station_doc_make(out, prev, stamp, save, names = [], kinds = [])
     probeSeen: out.probe_seen, carrySeen: out.carry_seen, dockSeen: out.dock_seen,
     expOut: out.exp_out !== 0, aboardPods: out.hold_pods, aboardKeepsakes: out.hold_keepsakes, aboardSupplies: out.hold_supplies !== 0,
     carried, lead: out.lead < 0 ? null : out.lead, carryRefused: refused_rows(out),
-    mibis: mibi_rows(out, st), trips: trip_rows(out, prev ? prev.trips : null, names, kinds), bay,
+    mibis: mibi_rows(out, st), trips: trip_rows(out, prev ? prev.trips : null, landmarks), bay,
     // retSeen is the reference's own list: the returned pods the Companion has taken in; the rest are the adapter's tables
     retSeen: ret.seen, retLog: ret.log, retN: ret.top, retSheds: ret.sheds,
     save,

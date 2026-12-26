@@ -67,8 +67,8 @@ function lm_lands_ahead(play) {
   }
 }
 
-// Are the lands the landmarks of the walk and of the trips waiting name still on their way? A Dock pressed now would send such a landmark as
-// none, for good: the press waits (cross_landmarks_hold) and is made when the last of them is in.
+// Are the lands the landmarks of the walk and of the trips waiting name still on their way? A Dock pressed now would send such a
+// landmark as none, for good: the press waits (cross_landmarks_hold) and is made when the last of them is in.
 function lm_lands_pending(game) {
   for (const code of [...game.trip.lm, ...game.dock.trip_lm]) if (code !== 0 && lands.pending.has(((code - 1) / LM_SPAN) | 0)) return true;
   return false;

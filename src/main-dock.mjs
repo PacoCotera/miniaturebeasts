@@ -100,7 +100,8 @@ export function link_note() {
 function offer(game) {
   dock_offer(game, link.out);
   const cassettes = cassette_dock_rows(game.cassette, game.night.name_no, game.trip.seed, game.world?.realm?.land);
-  const answer = station_offer(link.ad, link.out, link.save_text(), cassettes, dock_trip_names(game, cross_map), dock_trip_kinds(game, cross_map));
+  const names = dock_trip_names(game, cross_map), kinds = dock_trip_kinds(game, cross_map);
+  const answer = station_offer(link.ad, link.out, link.save_text(), cassettes, { names, kinds });
   if (answer === OLD_WROTE) {
     dock_trips_handed(game.dock);
     cassette_home(game.cassette);   // written in the shared save: they have left the satchel

@@ -64,7 +64,8 @@ function tab_set(name) {
 // The Dock control pressed (the key it sends depends on the seat). Docking brings the Station into view; lifting brings the Companion back.
 export function page_dock(action) {
   const game = page.play.game;
-  if (action === ACT_DOCK && cross_landmarks_hold(game, () => page_dock(action))) return;   // the other land's map is still coming: the Dock is made when it is in
+  // the other land's map is still coming: the Dock is made when it is in
+  if (action === ACT_DOCK && cross_landmarks_hold(game, () => page_dock(action))) return;
   const away = bar_tab_get() === 0 ? 1 : 0;
   fx_dock_before(game);
   const done = action === ACT_DOCK ? link_dock(game, away) : link_lift(game, away);

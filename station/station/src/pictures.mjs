@@ -25,7 +25,7 @@ import { facePicture, windowOf } from "./face-pictures.mjs";
 import { placedAt, coatMaster, coatOf, PAINTED_COAT } from "./stands.mjs";
 import { farPicture, miniPicture } from "./lineage-pictures.mjs";
 import { map_pane_picture } from "./map-pane.mjs";
-import { landPicture } from "./land-picture.mjs";
+import { landPicture, pictureOf } from "./land-picture.mjs";
 import { landPatch, landCreatures, landPlace, landMark } from "./land-files.mjs";
 import { scaleBarPicture } from "./scale-bar.mjs";
 import { registerReading, discPicture } from "./reading-pictures.mjs";
@@ -229,14 +229,13 @@ export function registerPictures(reqs, env) {
         break;
       }
       case "kindface": {   // a kind's round face, no mibi of it needed (the crate's What you learned page): the signed 40 x 40 face of its painted coat, placed 1:1; a kind without one has no picture (its name stands alone)
-        const coat = PAINTED_COAT[r.species], src = `mibi-face-${r.species}-${coat}-40x40`, m = coat && masterAt(src, 40, 40);
-        if (m && !hasAsset(r.id)) placeMaster({ id: r.id, w: 40, h: 40, file: m.file, hash: m.hash, signed: m.signed, slice: m.slice, tile: m.tile, status: m.status }, assetOf(src));
+        const coat = PAINTED_COAT[r.species], src = `mibi-face-${r.species}-${coat}-40x40`;
+        if (coat && masterAt(src, 40, 40)) putOrMaster(r.id, src, 40, 40, "the kind's signed face", () => new PB(40, 40));
         break;
       }
       case "landmark": {   // a landmark's signed piece (ui/assets/land/landmarks/<file>.png) at its own size: the crate's What you learned page. LandPending while the file is not in: the screen holds, loads it and asks again
-        if (hasAsset(r.id)) break;
         const mark = landMark(r.file);
-        registerAsset({ id: r.id, w: mark.width, h: mark.height, status: "derived", until: null, build: () => ({ w: mark.width, h: mark.height, rgba: () => mark.rgba }) });
+        put(r.id, mark.width, mark.height, null, () => pictureOf([mark.width, mark.height], mark.rgba), { status: "derived" });
         break;
       }
       case "face": {   // a mibi's face for the Library (library.json faces, face-pictures.mjs): from its layered stand through the species' face window, at its size, on libGround; a labelled stand-in where the species has none; its time printed
