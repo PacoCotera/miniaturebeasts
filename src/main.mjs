@@ -428,7 +428,7 @@ async function game_start() {
   end_build(hud);
   tabs_build();
   log_build(hud, faces);
-  sheets_build(hud, faces);
+  sheets_build(hud, faces, lvgl, loaded);
   faces_build(lvgl, loaded, scene, hud, faces.two);   // the Probe and her page (the part-of-day pictures of the margin for where she keeps)
   card_live = platform_image_live(lvgl, CARD_W, CARD_H);
   card_build(card_live.dsc);

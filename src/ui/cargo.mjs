@@ -33,8 +33,8 @@ import { line_make, line_show } from './line.mjs';
 import { type_clean, type_clip, type_w } from './type.mjs';
 import { HUD_SUPPLY2, HUD_SUPPLY2_AT, HUD_CASSETTE_CARD, HUD_CASSETTE_CARD_RARE } from '../data/hud.mjs';
 import { WORD_PARTS } from '../data/words.mjs';
-import { WORD_CASE_PAGES, WORD_CASE_PAGES_LOG } from '../data/log-words.mjs';
-import { tabs_show, tabs_hide, riding_shut, face_day_make, face_day_show, FACE_CASE } from './case-tabs.mjs';
+import { WORD_CASE_PAGES } from '../data/log-words.mjs';
+import { tabs_show, tabs_hide, face_day_make, face_day_show, FACE_CASE } from './case-tabs.mjs';
 
 import { PHASE_SEALED } from '../data/end.mjs';
 import { end_lines_crate_name, end_lines_crate_when, end_lines_crate_has } from './end-lines.mjs';   // a sealed crate's label
@@ -52,7 +52,7 @@ const cv = {
   r: new Uint8Array(CELL_MAX), what: new Int8Array(CELL_MAX),
 };
 // end: the Case opened from End expedition: the tally takes its panel; down: PUT_*; ask: 1 while the put-down ask waits for ✓
-const state = { open: 0, end: 0, sel_kind: -1, sel_idx: -1, ask: 0, down: PUT_NONE, shut: false, from: 0 };
+const state = { open: 0, end: 0, sel_kind: -1, sel_idx: -1, ask: 0, down: PUT_NONE, from: 0 };
 const obj = {
   top: null, tab: 0, sealed: 0, home_a: 0, home_b: 0, name: 0, how: 0, took: 0, line: 0, row: null,
   supply_icon: [0, 0, 0], supply_count: [0, 0, 0], sample_word: [], sample_count: [], sample_icon: [], cassette_dsc: [], fruit_word: 0,
@@ -149,8 +149,7 @@ function cargo_back_word() {
 // The words of the Case's bottom line: what ✓ does ('' for nothing), the way back, "field", and the pages either side ("◀ Log, her pages ·
 // ▶ Riding", the shorter form when the long one does not fit).
 export function cargo_line_set(ok, back = cargo_back_word(), pages = 1) {
-  const words = state.shut ? WORD_CASE_PAGES_LOG : WORD_CASE_PAGES;
-  line_show(obj.row, { ok: type_clean(ok), back: type_clean(back), forms: pages ? words.map(type_clean) : [] });
+  line_show(obj.row, { ok: type_clean(ok), back: type_clean(back), forms: pages ? WORD_CASE_PAGES.map(type_clean) : [] });
 }
 
 export function cargo_is_open() {
@@ -349,8 +348,7 @@ export function cargo_show(view, hart, art, game, part) {
   topbar_case(obj.top, WORD_CASE_TITLE, WORD_PARTS[part]);
   face_day_show(obj.day, part, type_clean(WORD_PARTS[part]));
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
-  state.shut = riding_shut(game);
-  tabs_show(view, FACE_CASE, state.shut);   // the tabs of the Log, the Case and Riding; the Case's raised
+  tabs_show(view, FACE_CASE);   // the tabs of the Log, the Case and Riding; the Case's raised
   put(obj.sealed, WORD_CASE_SEALED, 36, 90);
   put_right(obj.home_a, WORD_CASE_GOES_HOME[0], 414, 112);
   put_right(obj.home_b, WORD_CASE_GOES_HOME[1], 414, 134);

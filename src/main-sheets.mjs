@@ -8,6 +8,7 @@ import { platform_now } from './platform/browser.mjs';
 import { cargo_hide, cargo_show, cargo_down_set, cargo_is_open, cargo_is_end } from './ui/cargo.mjs';
 import { log_show, log_is_open, log_hide } from './ui/log.mjs';
 import { riding_show, riding_is_open, riding_hide, riding_build } from './ui/riding.mjs';
+import { riding_images } from './main-riding-art.mjs';
 import { watch_show, watch_hide, watch_build, watch_id } from './ui/watch.mjs';
 import { watch_slot, watch_read, WATCH_NONE } from './rules/watch.mjs';
 import { screen_up, SCREEN_WATCH } from './main-screen.mjs';
@@ -55,8 +56,8 @@ function sheet_show(view, game, scene) {
 }
 
 // Builds the objects of the Riding page and the watch screen, which stand off the screen until they are up.
-export function sheets_build(hud, faces) {
-  riding_build(hud, faces);
+export function sheets_build(hud, faces, module, loaded) {
+  riding_build(hud, faces, riding_images(module, loaded));
   watch_build(hud, faces.cut, faces.mask);
 }
 

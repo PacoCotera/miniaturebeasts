@@ -20,7 +20,7 @@ import {
   menu_from, menu_from_set,
 } from './ui/cargo.mjs';
 import { log_open, log_close, log_key, log_her, LOG_BACK, LOG_CASE, LOG_HER } from './ui/log.mjs';
-import { tab_at, riding_shut, FACE_LOG, FACE_CASE, FACE_RIDING } from './ui/case-tabs.mjs';
+import { tab_at, FACE_LOG, FACE_CASE, FACE_RIDING } from './ui/case-tabs.mjs';
 import { riding_open,riding_close, riding_key, RIDING_BACK, RIDING_CASE } from './ui/riding.mjs';
 import { menu_open, menu_close, menu_key, menu_far, menu_back, menu_her, menu_wait_set } from './ui/menu.mjs';
 import { haunt_card_open, haunt_card_key } from './ui/haunt-card.mjs';
@@ -116,22 +116,19 @@ TAB_OF_SCREEN[SCREEN_RIDING] = FACE_RIDING;
 const TAB_SHUT = [log_close, cargo_leave, riding_close];
 const TAB_OPEN = [(game) => log_open(game), () => cargo_return(), () => riding_open()];
 
-// The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log, off the right edge on to Riding
-// (the reference's caseMove). Only the Riding page of no mibi is built, so while the Station holds one the Case stays where it is.
+// The pad on the Case: it moves the brackets; off the left edge it turns the page back to the Log, off the right edge on to Riding.
 function case_pad(game, action) {
   const out = cargo_key(game, action);
   if (out === CASE_LOG) { cargo_leave(); log_open(game); }
-  else if (out === CASE_RIDING && !riding_shut(game)) { cargo_leave(); riding_open(); }
+  else if (out === CASE_RIDING) { cargo_leave(); riding_open(); }
 }
 
 // A tap at the screen point (x, y) on a tab of the Log, the Case or Riding opens that page in place of the one that is up, as the pad does
-// at the pages' edges. The Case opened from End expedition has no tabs to tap; Riding is not built while the Station holds a mibi (see
-// case_pad). Returns 1 when a page changed.
+// at the pages' edges. The Case opened from End expedition has no tabs to tap. Returns 1 when a page changed.
 export function tab_press(game, x, y) {
   const from = TAB_OF_SCREEN[screen_up()];
   const face = tab_at(x, y);
   if (from === undefined || face < 0 || from === face) return 0;
-  if (face === FACE_RIDING && riding_shut(game)) return 0;
   TAB_SHUT[from]();
   TAB_OPEN[face](game);
   return 1;

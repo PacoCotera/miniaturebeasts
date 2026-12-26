@@ -10,10 +10,16 @@ import {
 } from './riding.mjs';
 import { topbar_make, topbar_title, topbar_case } from './topbar.mjs';
 import { game_new } from '../state/game.mjs';
-import { screens_fixture, said_since, hud_pieces, page_art } from './screens-fixture.mjs';
+import { screens_fixture, said_since, hud_pieces, page_art, riding_pics } from './screens-fixture.mjs';
+import { dock_mibi_add, dock_carry_add } from '../state/dock.mjs';
+import { WORD_SPECIES } from '../data/species-words.mjs';
+import { SP_LOIKA, SP_RUPAR, SP_UNTUVA, SP_WICKLE } from '../data/species.mjs';
+import {
+  WORD_RIDING_NOBODY, WORD_RIDING_TAKE, WORD_RIDING_HEEL, WORD_RIDING_HELP, WORD_RIDING_NO_HEEL,
+} from '../data/riding-words.mjs';
 
 const log = screens_fixture();
-riding_build(hud_pieces, page_art);
+riding_build(hud_pieces, page_art, riding_pics);
 
 test('← and the Case key leave the page, ◀ turns to the Case, the others change nothing', () => {
   assert.equal(riding_key(ACT_BACK), RIDING_BACK);
@@ -36,6 +42,56 @@ test('the page names its title and says nothing rides along', () => {
   const words = said_since(log, from);
   assert.ok(words.includes(WORD_RIDING_TITLE));
   assert.ok(words.includes(WORD_RIDING_NONE));
+});
+
+// A game whose Station holds mibis of these kinds (all taken along), the first of them the partner when grown.
+function game_with(kinds, grown) {
+  const game = game_new();
+  kinds.forEach((sp, i) => {
+    dock_mibi_add(game.dock, 100 + i, sp, 1);
+    game.dock.mibi_grow_at[i] = grown ? 1 : 0;
+    dock_carry_add(game.dock, 100 + i);
+  });
+  game.partner = grown ? 0 : -1;
+  return game;
+}
+
+function shown(game) {
+  riding_open();
+  const from = log.length;
+  riding_show(new Uint8Array(450 * 600), game);
+  return said_since(log, from);
+}
+
+test('a partner with two young along: her kind, where she is, her one help, the young ones by name', () => {
+  const words = shown(game_with([SP_RUPAR, SP_LOIKA, SP_UNTUVA], true));
+  assert.ok(words.includes('a Rupar'));
+  assert.ok(words.includes(WORD_RIDING_HEEL));
+  assert.ok(words.join(' ').includes(WORD_RIDING_HELP[SP_RUPAR]), 'the help wraps in the right column but says all of it');
+  assert.ok(words.includes(WORD_SPECIES[SP_LOIKA]) && words.includes(WORD_SPECIES[SP_UNTUVA]), 'unnamed young: their kinds');
+  assert.ok(!words.includes(WORD_RIDING_NOBODY));
+});
+
+test('a kind with no help in the game has no line', () => {
+  const words = shown(game_with([SP_WICKLE], true));
+  assert.ok(words.includes('a Wickle'));
+  assert.equal(WORD_RIDING_HELP[SP_WICKLE], undefined);
+  assert.ok(!words.join(' ').includes('digging'));
+});
+
+test('nobody along but the Station holds mibis: Nobody is with you; with none at the Station, the first days', () => {
+  const game = game_with([SP_LOIKA], true);
+  game.dock.carried_n = 0;
+  game.partner = -1;
+  const words = shown(game);
+  assert.ok(words.includes(WORD_RIDING_NOBODY) && words.includes(WORD_RIDING_TAKE));
+  assert.ok(!words.includes(WORD_RIDING_NONE));
+});
+
+test('young ones along and none grown: no one is at her heel, the young ones ride', () => {
+  const words = shown(game_with([SP_LOIKA, SP_RUPAR], false));
+  assert.ok(words.includes(WORD_RIDING_NO_HEEL));
+  assert.ok(words.includes(WORD_SPECIES[SP_RUPAR]));
 });
 
 test('a title bar keeps the long form of its words when there is room, else the shorter, else a clipped one', () => {
