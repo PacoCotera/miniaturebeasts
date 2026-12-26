@@ -53,7 +53,7 @@ const SIDE_X = 291;              // the words at her right
 const HEEL_Y = 150;
 const HELP_Y = 198;
 const HELP_ROOM = 100;
-const HELP_LINES = 3;
+const HELP_LINES = 4;
 const LINE_STEP = 24;
 const YOUNG_NAME_Y = PLACE_Y + PLACE_SIZE + 4;
 
