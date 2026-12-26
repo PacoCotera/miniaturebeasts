@@ -228,6 +228,12 @@ export function registerPictures(reqs, env) {
         registerAsset({ id: r.id, w, h, status: "derived", until: null, build: () => ({ w, h, rgba: () => cellPixels(r, env) }) });
         break;
       }
+      case "landmark": {   // a landmark's signed piece (ui/assets/land/landmarks/<file>.png) at its own size: the crate's What you learned page. LandPending while the file is not in: the screen holds, loads it and asks again
+        if (hasAsset(r.id)) break;
+        const mark = landMark(r.file);
+        registerAsset({ id: r.id, w: mark.width, h: mark.height, status: "derived", until: null, build: () => ({ w: mark.width, h: mark.height, rgba: () => mark.rgba }) });
+        break;
+      }
       case "face": {   // a mibi's face for the Library (library.json faces, face-pictures.mjs): from its layered stand through the species' face window, at its size, on libGround; a labelled stand-in where the species has none; its time printed
         // the id names the mibi and the size, not the stage (the art director, F4): a face drawn at another stage than its entry's (a mibi with no portrait that grew) is a new picture, and the old one goes from the face
         const [w, h] = r.size; const fcoat = (coatOf(r.species, r.looks) ?? "").split("+")[0], fkey = r.stage + (fcoat ? "|" + fcoat : ""); if (hasAsset(r.id) && FACE_STAGE.get(r.id) === fkey) break; if (hasAsset(r.id)) { dropAsset(r.id); DROPPED.push(r.id); } FACE_STAGE.set(r.id, fkey); const spec = SPECS.library.faces, rgb = (n) => RGB[C[n]];

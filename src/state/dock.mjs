@@ -76,7 +76,7 @@ export function dock_new() {
     trip_partner: new Int32Array(TRIP_MAX).fill(-1),
     trip_places: new Uint8Array(TRIP_MAX),            // writer: dock_trip_put. A bit for each ground entered (1 << GROUND_*).
     trip_storm: new Uint8Array(TRIP_MAX), trip_days: new Uint8Array(TRIP_MAX), trip_walked: new Uint8Array(TRIP_MAX),
-    trip_habits: new Uint32Array(TRIP_MAX), trip_lm: new Uint16Array(TRIP_MAX * LM_TRIP_MAX),   // dock_trip_learned: habit rows; cell + 1
+    trip_habits: new Uint32Array(TRIP_MAX), trip_lm: new Uint16Array(TRIP_MAX * LM_TRIP_MAX),   // dock_trip_learned: habit rows; land slot * LM_SPAN + cell + 1
     trip_carried_n: new Uint8Array(TRIP_MAX),         // writer: dock_trip_put
     trip_carried: new Int32Array(TRIP_MAX * CARRY_MAX),   // writer: dock_trip_put. Who was with him, as the carried list stood at the end.
   };
@@ -262,7 +262,7 @@ export function dock_trip_span(dock, days, walked) {
   dock.trip_walked[dock.trip_n - 1] = Math.min(walked, TRIP_SPAN_MAX);
 }
 
-// What the walk noted and found, for the trip just put (the last one): the habit rows and the landmark cells (cell + 1) of game.trip.
+// What the walk noted and found, for the trip just put (the last one): the habit rows and the landmarks (land slot * LM_SPAN + cell + 1) of game.trip.
 export function dock_trip_learned(dock, habits, lm) {
   dock.trip_habits[dock.trip_n - 1] = habits;
   for (let k = 0; k < LM_TRIP_MAX; k++) dock.trip_lm[(dock.trip_n - 1) * LM_TRIP_MAX + k] = lm[k];

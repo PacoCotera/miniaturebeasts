@@ -4,7 +4,11 @@
 //   things: the pods in the order they came, the supplies in one press (only when the crate brought any), then each find.
 //   A trip an old Companion ended carries days 0: that is "not known" (the screen says no days and places), never "0 days".
 import * as S from "./state.mjs";
-import { speciesId } from "./genome.mjs";
+import { speciesId, frameOf } from "./genome.mjs";
+import { SP_N } from "../../../src/data/species.mjs";
+import { HAB_N, habit_row } from "../../../src/data/habit.mjs";
+import { WORD_NAME } from "../../../src/data/habit-words.mjs";
+import { LM_NAME_WORDS } from "../../../src/land/landmarks-k.mjs";
 
 const NOT_NAMED = null;
 const metId = (sp) => (typeof sp === "string" ? sp : speciesId(sp));
@@ -23,18 +27,45 @@ export function crateOf(play) {
 }
 
 // The crate screen's state while it shows: { crate, at (the thing lifted now, -1 while none), opened,
-// receipt (the Home again page, with all of it), back (where the receipt's ✓ goes) }.
-export const startCrate = (play, back) => ({ crate: crateOf(play), at: -1, opened: false, receipt: false, back });
+// learned (the What you learned page), receipt (the Home again page, with all of it), back (where the receipt's ✓ goes) }.
+export const startCrate = (play, back) => ({ crate: crateOf(play), at: -1, opened: false, learned: false, receipt: false, back });
 
 // ← at any step: everything has arrived, the crate is empty, and the receipt shows.
 export function toReceipt(state) { state.opened = true; state.at = state.crate.things.length - 1; state.receipt = true; }
 
-// What ✓ does next: open the crate, lift the next thing, show the receipt (the last thing is lifted), or leave it (on the receipt).
+// What ✓ does next: open the crate, lift the next thing, show what he learned (the last thing is lifted; a trip that taught nothing goes on),
+// show the receipt, or leave it (on the receipt).
 export function stepOf(state) {
   if (state.receipt) return "leave";   // the receipt's ✓ is the next step
+  if (state.learned) return "receipt";
   if (!state.opened) return "open";
-  return state.at + 1 < state.crate.things.length ? "lift" : "receipt";
+  if (state.at + 1 < state.crate.things.length) return "lift";
+  return hasLearned(learnedOf(state.crate)) ? "learned" : "receipt";
 }
+
+// ---- What you learned: the kinds met, the habits noted, the landmarks found, each only when the trip has any ----
+// A habit row belongs to one kind (the Loika's rows are her codes 1 to 3, the others have rows of their own: data/habit.mjs habit_row).
+const ROW_KIND = new Map();
+for (let sp = 0; sp < SP_N; sp++) for (let hab = 1; hab < HAB_N; hab++) { const row = habit_row(sp, hab); if (row > 0 && !ROW_KIND.has(row)) ROW_KIND.set(row, sp); }
+// The painted landmark of each kind (LM_NAME_WORDS: hollow tree, windstep, split stone, reedpool): a signed piece of ui/assets/land/landmarks.
+// The Windstep is a lone tree on a ledge: the great pine stands for it, until art paints its own.
+export const LANDMARK_FILES = ["hollow-tree", "pine-great", "standing-stone-tall", "reed-bank"];
+const LEARNED_MAX = { kinds: 8, habits: 4, landmarks: 4 };
+// -> { kinds: [species id], habits: [{ species, word }], landmarks: [{ name, file (null: no picture) }] }, in the order met, noted and found
+export function learnedOf(crate) {
+  const kinds = crate.met.filter((id) => frameOf(id)).slice(0, LEARNED_MAX.kinds);
+  const habits = [];
+  for (const row of crate.habits) {
+    const sp = ROW_KIND.get(row), id = sp == null ? null : speciesId(sp);
+    if (id && frameOf(id) && WORD_NAME[row] && !habits.some((one) => one.row === row)) habits.push({ species: id, row, word: WORD_NAME[row] });
+  }
+  const landmarks = [...new Set(crate.landmarks)].slice(0, LEARNED_MAX.landmarks).map((name) => {
+    const kind = LM_NAME_WORDS.findIndex((names) => names.includes(name));
+    return { name, file: LANDMARK_FILES[kind] ?? null };
+  });
+  return { kinds, habits: habits.slice(0, LEARNED_MAX.habits), landmarks };
+}
+export const hasLearned = (learned) => learned.kinds.length + learned.habits.length + learned.landmarks.length > 0;
 
 // The things still in the crate (not lifted yet).
 export const unpacked = (state) => state.crate.things.slice(state.at + 1);

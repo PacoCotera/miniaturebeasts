@@ -7,7 +7,8 @@ import * as N from "../nursery.mjs";
 import { frameOf } from "../genome.mjs";
 import { cardOf } from "../arrival-card.mjs";
 import { wordText } from "../look-words.mjs";
-import { kindName, stepOf, unpacked } from "../crate.mjs";
+import { kindName, stepOf, unpacked, learnedOf, hasLearned } from "../crate.mjs";
+import { PAINTED_COAT } from "../stands.mjs";
 import { slotAt, req as collector } from "./requests.mjs";
 import { fill, spell } from "./words.mjs";
 
@@ -130,7 +131,7 @@ function insideOf(context, pic) {
     lifted: lifted?.kind === "pod" ? podPic(S.podById(st, lifted.id), POD.lifted) : "",
     wells, tags, ring: next ? next.kind : "", card: cardOfLifted(context, lifted, pods),   // the ring is on what comes out next
   };
-  const ok = next ? liftWord(Sg, st, next) : Sg.last.receipt;
+  const ok = next ? liftWord(Sg, st, next) : hasLearned(learnedOf(crate)) ? Sg.last.learned : Sg.last.receipt;
   return { regions, ok, subject: leftWords(Sg, lifted, left) };
 }
 
@@ -172,12 +173,33 @@ function receiptOf(context, pic) {
   return { regions, ok: pods.length ? Rc.toNursery : Rc.toRoom, subject: pods.length ? capsule : "" };
 }
 
+// ---- What you learned (crate.json regions.learned): the empty crate at the left; at the right the kinds' faces, the habits in the game's own
+// words, the painted landmarks. A row with nothing is not sent, so no heading stands alone. ----
+function learnedProps(context, pic) {
+  const { Sg, crate } = context, L = Sg.learned, learned = learnedOf(crate), regions = { picture: { crate: pic("crate-open-done-230x176", [230, 176]) } };
+  if (learned.kinds.length) {
+    regions.kinds = { label: L.kinds, items: learned.kinds.map((id) => {
+      const face = `mibi-face-${id}-${PAINTED_COAT[id] ?? "between-dark"}-40x40`;   // the kinds with a painted coat have a face; the others have their name alone
+      return { name: kindName(id), face: PAINTED_COAT[id] ? pic(face, [40, 40]) : "" };
+    }) };
+  }
+  if (learned.habits.length) regions.habits = { label: L.habits, lines: learned.habits.map((one) => fill(L.habit, { kind: kindName(one.species), habit: one.word })) };
+  if (learned.landmarks.length) {
+    regions.landmarks = { label: L.landmarks, items: learned.landmarks.map((one) => ({ name: one.name, picture: one.file ? context.req({ kind: "landmark", id: `landmark:${one.file}`, file: one.file }) : "" })) };
+  }
+  return { regions, ok: Sg.last.receipt, subject: Sg.more.none };
+}
+
 export function crateBuild(model, spec) {
   const { st, ui: state } = model, Sg = spec.strings, crate = state.crate, requests = [], req = collector(requests, true);
   const pic = (master, size) => slotAt(req, master, [0, 0, ...size], SIGNED);
   const regions = { head: Sg.head, sub: tripWords(Sg, crate) };
   let line;
-  if (state.receipt) {
+  if (state.learned && !state.receipt) {
+    const learned = learnedProps({ st, Sg, crate, req }, pic);
+    regions.head = Sg.learned.head; regions.sub = ""; regions.learned = learned.regions;
+    line = { ok: learned.ok, subject: learned.subject, back: Sg.receipt, need: "" };
+  } else if (state.receipt) {
     const receipt = receiptOf({ st, Sg, crate, req }, pic);
     regions.receipt = receipt.regions;
     line = { ok: receipt.ok, subject: receipt.subject, back: Sg.room, need: "" };
@@ -192,5 +214,5 @@ export function crateBuild(model, spec) {
     line = { ok: inside.ok, subject: inside.subject, back: Sg.receipt, need: "" };
   }
   const focus = { cur: "crate.next", targets: [{ id: "crate.next", enabled: true }] };
-  return { props: { state: state.receipt ? "receipt" : stepOf(state) === "open" ? "sealed" : "inside", regions, focus }, line, requests };
+  return { props: { state: state.receipt ? "receipt" : state.learned ? "learned" : stepOf(state) === "open" ? "sealed" : "inside", regions, focus }, line, requests };
 }

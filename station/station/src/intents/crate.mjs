@@ -1,8 +1,8 @@
 // The crate screen's intents (crate.json): the sealed crate an ended expedition brought, one thing lifted a press.
 // The state is `host.ui.crate` while it shows: { crate, at, opened, back } (crate.mjs). One target: the thing that comes out next.
 //   ✓  opens the crate; then lifts the next pod, the supplies (all at once: the three counters count up) or the next find;
-//      then the receipt.
-//   ←  at any step goes to the receipt (the same screen, all of it said); on the receipt ← goes to the room.
+//      then What you learned (the kinds met, the habits noted, the landmarks found; skipped when the trip taught nothing), then the receipt.
+//   ←  at any step (What you learned too) goes to the receipt (the same screen, all of it said); on the receipt ← goes to the room.
 //   ✓  on the receipt is the next step: the Nursery on the first pod when pods came, else the room with the supplies line.
 // Everything has arrived either way: nothing is written here but the screen (the stores changed at the dock, intents/arrival.mjs).
 import { stepOf, counters, toReceipt } from "../crate.mjs";
@@ -30,6 +30,7 @@ export function intent(host, target, verb) {
   const step = stepOf(shown);
   if (step === "open") shown.opened = true;
   else if (step === "lift") { shown.at++; holdCounters(host); }
+  else if (step === "learned") { shown.learned = true; holdCounters(host); }
   else if (step === "receipt") { toReceipt(shown); holdCounters(host); }
   else leave(host);
 }

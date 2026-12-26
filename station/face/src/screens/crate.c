@@ -14,6 +14,7 @@
 #define C "crate"
 #define I "regions.inside"
 #define R "regions.receipt"
+#define LRN "regions.learned"
 #define PODS 4
 #define TAGS 4
 
@@ -211,10 +212,76 @@ static void receipt(void) {
     y = ty + pad + gap;
   }
 }
+/* What you learned (sheet step 5): the empty open crate on the table at the left (the receipt's panel and crate); at the right the head and, flowing
+   down from the top, a section for each thing the trip taught that the props sent: the kinds met (a round face and the name), the habits noted
+   (one line each) and the landmarks found (their pictures at their own size, standing on one ground line, the name under each). */
+static int learned_label(const char *id, const char *text, int x, int y) {
+  const char *role = v_sstr(C, LRN ".label.role");
+  v_say(id, text, x, y, V_ANCHOR_LINE, role, "pane", V_ALIGN_LEFT);
+  return y + v_role_pitch(role) + v_si(C, LRN ".label.gap", 8);
+}
+static int learned_kinds(int x, int y) {
+  int n = v_plen(LRN ".kinds.items"), face = v_si(C, LRN ".kinds.face", 40), per = v_si(C, LRN ".kinds.perRow", 4), step = v_si(C, LRN ".kinds.colStep", 122);
+  int rowgap = v_si(C, LRN ".kinds.rowGap", 6), gap = v_si(C, LRN ".kinds.nameGap", 8); const char *role = v_sstr(C, LRN ".kinds.name");
+  if (n > 8) n = 8;
+  y = learned_label("lrn.kinds", v_pstr(LRN ".kinds.label"), x, y);
+  for (int i = 0; i < n; i++) {
+    int fx = x + (i % per) * step, fy = y + (i / per) * (face + rowgap), tx = fx; char id[32];
+    const char *a = v_pstr(v_fmt(LRN ".kinds.items.%d.face", i));
+    if (has(a)) { snprintf(id, sizeof id, "lrn.kind.%d", i); v_name(id); v_sprite(id, a, fx, fy, face, face); tx += face + gap; }
+    snprintf(id, sizeof id, "lrn.kind.%d.t", i);
+    v_say(id, v_pstr(v_fmt(LRN ".kinds.items.%d.name", i)), tx, fy + (face - v_role_pitch(role)) / 2, V_ANCHOR_LINE, role, "pane", V_ALIGN_LEFT);
+  }
+  return y + ((n + per - 1) / per) * (face + rowgap) - rowgap;
+}
+static int learned_habits(int x, int y) {
+  int n = v_plen(LRN ".habits.lines"), pad = v_si(C, LRN ".habits.pad", 2); const char *role = v_sstr(C, LRN ".habits.role");
+  if (n > 4) n = 4;
+  y = learned_label("lrn.habits", v_pstr(LRN ".habits.label"), x, y);
+  for (int i = 0; i < n; i++) {
+    char id[32]; snprintf(id, sizeof id, "lrn.habit.%d", i);
+    v_say(id, v_pstr(v_fmt(LRN ".habits.lines.%d", i)), x, y, V_ANCHOR_LINE, role, "pane", V_ALIGN_LEFT); y += v_role_pitch(role) + pad;
+  }
+  return y - pad;
+}
+static int learned_landmarks(int x, int w, int y) {
+  int n = v_plen(LRN ".landmarks.items"), gap = v_si(C, LRN ".landmarks.gap", 14), ngap = v_si(C, LRN ".landmarks.nameGap", 8);
+  const char *role = v_sstr(C, LRN ".landmarks.name"); int slot[4], pw[4], ph[4], total = 0, tall = 0;
+  if (n > 4) n = 4;
+  y = learned_label("lrn.landmarks", v_pstr(LRN ".landmarks.label"), x, y);
+  for (int i = 0; i < n; i++) {
+    int size[2] = { 0, 0 }; const char *a = v_pstr(v_fmt(LRN ".landmarks.items.%d.picture", i));
+    if (has(a) && v_asset_size(a, size) == 0) { pw[i] = size[0]; ph[i] = size[1]; } else { pw[i] = 0; ph[i] = 0; }
+    int nw = v_role_width(v_pstr(v_fmt(LRN ".landmarks.items.%d.name", i)), role);
+    slot[i] = pw[i] > nw ? pw[i] : nw; total += slot[i] + (i ? gap : 0); if (ph[i] > tall) tall = ph[i];
+  }
+  int ground = y + tall, at = x + (w - total) / 2;
+  for (int i = 0; i < n; i++) {
+    char id[32]; const char *a = v_pstr(v_fmt(LRN ".landmarks.items.%d.picture", i));
+    if (pw[i] > 0) { snprintf(id, sizeof id, "lrn.mark.%d", i); v_name(id); v_sprite(id, a, at + (slot[i] - pw[i]) / 2, ground - ph[i], pw[i], ph[i]); }
+    snprintf(id, sizeof id, "lrn.mark.%d.t", i);
+    v_say_in(id, v_pstr(v_fmt(LRN ".landmarks.items.%d.name", i)), at, slot[i], ground + ngap, V_ANCHOR_LINE, role, "pane");
+    at += slot[i] + gap;
+  }
+  return ground + ngap + v_role_pitch(role);
+}
+static void learned(void) {
+  int r[4]; v_srect(C, R ".panel.rect", r); v_region("rpanel", LAYER_CHROME);
+  kit_panel("rpanel", r[0], r[1], r[2], r[3], v_scol(C, R ".panel.fill"), NULL, NULL, 0);
+  v_name("scene"); picture("scene.crate", v_pstr(LRN ".picture.crate"), v_sk(C, R ".crate", 0), v_sk(C, R ".crate", 1));
+  int x = v_si(C, LRN ".x", 520), w = v_si(C, LRN ".w", 488), y = v_si(C, LRN ".top", 112), section = v_si(C, LRN ".section", 22);
+  v_region("rhead", LAYER_TYPE);
+  v_say("rhead.t", v_pstr("regions.head"), x, v_si(C, LRN ".head.y", 62), V_ANCHOR_LINE, v_sstr(C, LRN ".head.role"), "pane", V_ALIGN_LEFT);
+  v_region("lrows", LAYER_TYPE);
+  if (v_plen(LRN ".kinds.items") > 0) y = learned_kinds(x, y) + section;
+  if (v_plen(LRN ".habits.lines") > 0) y = learned_habits(x, y) + section;
+  if (v_plen(LRN ".landmarks.items") > 0) learned_landmarks(x, w, y);
+}
 void crate_words(void) {
   backdrop();
   const char *state = v_pstr("state");
   if (!strcmp(state, "receipt")) receipt();
+  else if (!strcmp(state, "learned")) learned();
   else if (!strcmp(state, "inside")) inside();
   else { heads(); sealed(); }
 }

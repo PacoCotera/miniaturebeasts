@@ -27,7 +27,7 @@ export function dock_new() {
     trip_days: new Uint8Array(TRIP_MAX),
     trip_walked: new Uint8Array(TRIP_MAX),
     trip_habits: new Uint32Array(TRIP_MAX),   // format 58: a bit for each habit row the trip noted
-    trip_lm: new Uint16Array(TRIP_MAX * LM_TRIP_MAX),   // format 58: the landmarks the trip found, cell + 1
+    trip_lm: new Uint16Array(TRIP_MAX * LM_TRIP_MAX),   // format 58: the landmarks the trip found, land slot * LM_SPAN + cell + 1
     trip_carried_n: new Uint8Array(TRIP_MAX),
     trip_carried: new Int32Array(TRIP_MAX * CARRY_MAX),
   };
