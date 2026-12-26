@@ -399,12 +399,13 @@ export function keepCassettes(st, sv) {
 }
 export const aboardCrates = (st, sv) => (sv && Array.isArray(sv.bay) ? sv.bay : []).concat(st.devBay).filter((c) => !st.accepted.includes(c.id) && !(st.bayHeld || []).some((h) => h.id === c.id));
 // The trip record of every ended expedition (homecoming-2a): its number, days and places walked, sent whether or not a crate was sealed.
-// Each is kept once in st.tripRecs (the last TRIPS_KEPT): { num, days, walked, crate } where crate says a sealed crate came with it. The crate
-// carries it (crossCrates puts days and walked on the crate it holds); one with no crate is the empty crate record (emptyTrips). A trip an
-// older Companion sent has no days: it is skipped, and an older crate has none (read as none).
+// Each is kept once in st.tripRecs (the last TRIPS_KEPT): { num, days, walked, crate }, crate true when a sealed crate came with it.
+// The crate carries it (crossCrates puts days and walked on the crate it holds); one with no crate is the empty crate record (emptyTrips).
+// A trip an older Companion sent has no days: it is skipped, and an older crate has none (read as none).
 const TRIPS_KEPT = 40;
 const tripFresh = (st, row) => !!row && Number.isInteger(row.n) && Number.isInteger(row.days) && !st.tripRecs.some((kept) => kept.num === row.n);
 export function keepTrips(st, sv) {
+  if (!Array.isArray(st.tripRecs)) st.tripRecs = [];
   const aboard = (sv && Array.isArray(sv.bay) ? sv.bay : []).concat(st.devBay, st.bayHeld);
   for (const row of sv && Array.isArray(sv.trips) ? sv.trips : []) {
     if (tripFresh(st, row)) st.tripRecs.push({ num: row.n, days: row.days, walked: row.walked | 0, crate: aboard.some((crate) => crate.n === row.n) });
