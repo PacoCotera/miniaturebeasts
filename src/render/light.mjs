@@ -9,22 +9,11 @@ import { VIEW_W, VIEW_H, BAYER4, TILE } from '../data/walk.mjs';
 import { scratch_sprites as other } from './scratch.mjs';
 import {
   LEVEL_NIGHT, LEVEL_DUSK, LEVEL_CLEAR, LAMP_R, LAMP_BAND, PART_DAWN, PART_MORNING, PART_AFTERNOON, PART_DUSK, PART_NIGHT,
-  DAY_LIGHT, DAY_PART_N, PART_LEN, PART_FROM,
+  DAY_LIGHT, DAY_PART_N, PART_LEN, PART_FROM, is_added, SUIT_HALF,
 } from '../data/day.mjs';
 import { SEA_OUT_DUSK, SEA_OUT_NIGHT, steps_set } from '../data/light-steps.mjs';
 
-// The numbers parity/bake-art.mjs gave the pawn's colours that the page's palette lacks (the free numbers, from the top). The reference
-// sends every colour of a prop's file to its nearest colour of the page's own palette and that one through the tile set's dark table; these
-// six numbers are not the page's, so their nearest is looked for among the others. Number 198 is kept out of it as well: it holds the
-// half-way orange of his suit (SUIT_HALF), which no colour's nearest may be.
-const PAWN_ADDED = [198, 228, 251, 252, 253, 254, 255];
 const SUIT_ORANGE = 39;   // the palette number of his suit's main orange (f2671b), his largest colour
-const SUIT_HALF = 198;    // its half-way colour, cc5413: the middle of f2671b and its dusk colour a6420c, which the page's palette lacked
-
-function is_added(colour) {
-  for (let i = 0; i < PAWN_ADDED.length; i++) if (PAWN_ADDED[i] === colour) return 1;
-  return 0;
-}
 
 // The palette number nearest to the colour (red, green, blue) in red, green and blue (a squared distance, as the reference's own
 // search), the lowest number on a tie, among the numbers the page's palette has (not the six the pawn's colours were given).

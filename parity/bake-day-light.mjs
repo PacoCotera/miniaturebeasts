@@ -6,9 +6,16 @@
 // It writes assets/light/day.json and its source row. usage: node parity/bake-day-light.mjs
 import { readFileSync } from 'node:fs';
 import { sources_write } from '../tools/art-source.mjs';
+import { SUIT_HALF } from '../src/data/day.mjs';
 import { GRADES, grade } from '../src/render/day-grade.mjs';
 
 export { GRADES, grade };
+
+// Number 198 is his suit's half-way orange (cc5413), so no table may send a colour to it and the land never shows it. The tables keep the
+// row it had as a free number, the grade of 8b9260, and whatever would land on 198 goes to its twin 243 (8b9561) instead, as when 198
+// was that colour.
+const SUIT_HALF_WAS = 0x8b9260;
+const TWIN = 243;
 
 const unpack = (p) => [(p >> 16) & 255, (p >> 8) & 255, p & 255];
 
@@ -28,22 +35,23 @@ const in_range = (ranges, name, i) => ranges.some((r) => r.name === name && r.sp
 export function tables_make(palette, ranges) {
   const source = [];
   const target = [];
+  const colour = (i) => (i === SUIT_HALF ? SUIT_HALF_WAS : palette[i]);
   for (let i = 1; i < 256; i++) {
     if (!palette[i] || in_range(ranges, 'kinds', i)) continue;
-    target.push([i, lab(unpack(palette[i]))]);
-    if (i >= 48 && !in_range(ranges, 'explorer', i)) source.push(i);
+    target.push([i, lab(unpack(colour(i)))]);
+    if (i >= 48 && (!in_range(ranges, 'explorer', i) || i === SUIT_HALF)) source.push(i);
   }
   const out = {};
   for (const [name, g] of Object.entries(GRADES)) {
     const t = Array.from({ length: 256 }, (_, i) => i);
     for (const i of source) {
-      const want = lab(grade(unpack(palette[i]), g));
+      const want = lab(grade(unpack(colour(i)), g));
       let best = i, bd = Infinity;
       for (const [j, q] of target) {
         const d = (q[0] - want[0]) ** 2 + (q[1] - want[1]) ** 2 + (q[2] - want[2]) ** 2;
         if (d < bd) { bd = d; best = j; }
       }
-      t[i] = best;
+      t[i] = best === SUIT_HALF ? TWIN : best;
     }
     out[name] = t;
   }
