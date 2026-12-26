@@ -25,7 +25,7 @@ import { idle_way_of } from './idle-way.mjs';
 
 import { dock_trip_note } from './dock.mjs';
 import { weather_set_anchor, weather_keep } from '../state/weather.mjs';
-import { bay_seal, report_set, trip_camp, trip_met_clear } from '../state/bay.mjs';
+import { bay_seal, report_set, trip_camp, trip_walk_clear } from '../state/bay.mjs';
 import { world_slot } from '../state/world.mjs';
 import { reach_of, REACH_CELLS } from '../state/reach.mjs';
 
@@ -179,7 +179,7 @@ export function end_run(game, world) {
   if (places === 0 && game.days === 0) {
     const waited = report_kind(branch, REP_WAITED);
     report_set(game.report, { kind: waited, number: expedition_count, days, places, tier, data: 0, acts: game.moments }, NO_CRATE);
-    trip_met_clear(game.trip);
+    trip_walk_clear(game.trip);
     game_emit(game, EV_ENDED, branch, -1);
     return branch;
   }
@@ -187,7 +187,7 @@ export function end_run(game, world) {
   game_last_in_take(game);   // this expedition's places are the last expedition's (:3919); a waited end, returned above, leaves them
   dock_trip_note(game, world, expedition_count, days, places);   // every ended expedition is a trip for the Station, an empty one too
   const kind = end_seal(game, world, branch, expedition_count, trip);
-  trip_met_clear(game.trip);
+  trip_walk_clear(game.trip);
   report_set(game.report, { kind, number: expedition_count, days, places, tier, data: 0, acts: game.moments }, SEAL);
   game_emit(game, EV_ENDED, branch, SEAL.sealed);
   return branch;

@@ -1,13 +1,13 @@
 // The crate screen's props (crate.json): pure selectors from the crate's state (crate.mjs) and the stores to the props of the face's
 // crate words (screens/crate.c) and the bottom line. Props name *what*, never where: the pictures' ids, the words, the counts and the
 // ring's place by index; the face places everything from crate.json. { props, line, requests }.
-//   model: { st, ui (UI.crate: { crate, at, opened }), pods (the Nursery's words, pods.json strings.nursery) }
+//   model: { st, ui (UI.crate: { crate, at, opened, receipt, queue }), pods (the Nursery's words, pods.json strings.nursery) }
 import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
 import { frameOf } from "../genome.mjs";
 import { cardOf } from "../arrival-card.mjs";
 import { wordText } from "../look-words.mjs";
-import { kindName, stepOf, unpacked } from "../crate.mjs";
+import { kindName, unpacked } from "../crate.mjs";
 import { slotAt, req as collector } from "./requests.mjs";
 import { fill, spell } from "./words.mjs";
 import { measureRole, wrapCount } from "../../../ui/specs/measure.mjs";
@@ -96,6 +96,10 @@ function cardOfLifted(context, lifted, pods) {
   return [{ kind: "title", text: words.title }, ...quiet, { kind: "foot", text: words.library }];
 }
 
+// what ✓ says when a crate is done (its receipt, or an empty crate): on to the next crate while one waits; the last goes to the Nursery
+// when pods came home, else back to the room
+const lastWord = (Sg, state) => (state.queue.length ? Sg.last.crate : state.back.arrival ? Sg.receiptWords.toNursery : Sg.receiptWords.toRoom);
+
 // the middle of the foot: how many things are left to unpack
 function leftWords(Sg, lifted, left) {
   const count = left.length;
@@ -143,14 +147,16 @@ function podFrom(Rc, pod) {
 }
 
 // the titles of many finds in as many words as fit `lines` lines of the page: all of them, else the first ones and "and N more"
+// (counted up from two titles, stopping at the first that does not fit: the long list is measured once or twice, not on every length)
 function titlesFitting(Rc, titles, fits) {
-  const all = titles.join(", ");
-  if (fits(all)) return all;
-  for (let keep = titles.length - 1; keep > 1; keep--) {
-    const text = titles.slice(0, keep).join(", ") + " " + fill(Rc.andMore, { count: titles.length - keep });
-    if (fits(text)) return text;
+  const text = (keep) => keep === titles.length ? titles.join(", ") : titles.slice(0, keep).join(", ") + " " + fill(Rc.andMore, { count: titles.length - keep });
+  let best = titles[0] + " " + fill(Rc.andMore, { count: titles.length - 1 });
+  for (let keep = 2; keep <= titles.length; keep++) {
+    const one = text(keep);
+    if (!fits(one)) break;
+    best = one;
   }
-  return titles[0] + " " + fill(Rc.andMore, { count: titles.length - 1 });
+  return best;
 }
 
 // the rows of the finds: one or two keep a row each (the title, its Library line); from three on ONE row, "Three finds", the titles under it
@@ -181,7 +187,7 @@ function receiptRows(context, pods) {
 }
 
 function receiptOf(context, pic) {
-  const { st, Sg, crate } = context, Rc = Sg.receiptWords;
+  const { st, Sg, crate, state } = context, Rc = Sg.receiptWords;
   const pods = crate.things.filter((thing) => thing.kind === "pod").map((thing) => S.podById(st, thing.id)).filter(Boolean);
   const podPic = (pod) => context.req({
     kind: "pod", id: `pod:${S.speciesOf(pod)}:s:${POD.nest.join("x")}`, species: S.speciesOf(pod), state: "sealed", size: POD.nest,
@@ -189,7 +195,7 @@ function receiptOf(context, pic) {
   const picture = { crate: pic("crate-open-done-230x176", [230, 176]), pods: pods.slice(0, 4).map(podPic) };
   const capsule = S.capsuleFree(st) >= 0 ? Rc.capsuleFree : Rc.capsuleBusy;
   const regions = { picture, rows: receiptRows(context, pods) };
-  return { regions, ok: pods.length ? Rc.toNursery : Rc.toRoom, subject: pods.length ? capsule : "" };
+  return { regions, ok: lastWord(Sg, state), subject: pods.length ? capsule : "" };
 }
 
 export function crateBuild(model, spec) {
@@ -199,19 +205,19 @@ export function crateBuild(model, spec) {
   let line;
   if (state.receipt) {
     const page = spec.regions.receipt, measure = measureRole(model.metrics, model.frame, page.rows.line);
-    const receipt = receiptOf({ st, Sg, crate, req, lines: (text) => wrapCount(measure, text, page.w) }, pic);
+    const receipt = receiptOf({ st, Sg, crate, state, req, lines: (text) => wrapCount(measure, text, page.w) }, pic);
     regions.receipt = receipt.regions;
     line = { ok: receipt.ok, subject: receipt.subject, back: Sg.room, need: "" };
   } else if (!state.opened) {
     regions.sealed = { crate: pic("crate-sealed-432x272", [432, 272]), shadow: pic("crate-shadow-432x24", [432, 24]) };
     const count = crate.things.length;
-    const subject = count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
-    line = { ok: Sg.open, subject, back: Sg.receipt, need: "" };
+    const subject = !count ? Sg.more.nothing : count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
+    line = { ok: count ? Sg.open : lastWord(Sg, state), subject, back: count ? Sg.receipt : Sg.room, need: "" };
   } else {
     const inside = insideOf({ st, Sg, crate, state, req, regionSpec: spec.regions, pods: model.pods }, pic);
     regions.inside = inside.regions;
     line = { ok: inside.ok, subject: inside.subject, back: Sg.receipt, need: "" };
   }
   const focus = { cur: "crate.next", targets: [{ id: "crate.next", enabled: true }] };
-  return { props: { state: state.receipt ? "receipt" : stepOf(state) === "open" ? "sealed" : "inside", regions, focus }, line, requests };
+  return { props: { state: state.receipt ? "receipt" : state.opened ? "inside" : "sealed", regions, focus }, line, requests };
 }

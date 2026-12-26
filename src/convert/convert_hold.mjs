@@ -378,9 +378,13 @@ function trip_one(sc, rec, trip, at) {
   rec.trip_storm[at] = trip.storm ? 1 : 0;
   rec.trip_days[at] = scan_int(sc, trip.days, 0, 255, 0);
   rec.trip_walked[at] = scan_int(sc, trip.walked, 0, 255, 0);
+  const rows = Array.isArray(trip.habits) ? trip.habits : [];
+  for (const row of rows) rec.trip_habits[at] |= 1 << scan_int(sc, row, 0, 31, 0);
+  const names = Array.isArray(trip.landmarks) ? trip.landmarks.length : 0;
+  if (names > 0) scan_add(sc, 'trips[].landmarks (a name has no cell to keep)', names);
   rec.trip_carried_n[at] = count;
   for (let k = 0; k < count; k++) rec.trip_carried[at * CARRY_MAX + k] = scan_int(sc, carried[k], I32_MIN, I32_MAX, 0);
-  scan_keys(sc, 'trips[]', trip, ['v', 'n', 'partner', 'places', 'storm', 'carried', 'days', 'walked']);
+  scan_keys(sc, 'trips[]', trip, ['v', 'n', 'partner', 'places', 'storm', 'carried', 'days', 'walked', 'habits', 'landmarks']);
 }
 
 // The trips the Station has not been handed: the last TRIP_MAX of the old list, the oldest ones counted as dropped.

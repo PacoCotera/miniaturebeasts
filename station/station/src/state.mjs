@@ -142,7 +142,7 @@ export function freshSt(wid, turn, now = Date.now()) {
     // eldersByFamily: a new game never holds an elder of the old turn clock (normalize keepOldElders runs once, on a save without
     // it); landSeed: your land's own seed, made at the first run and kept (land.mjs); an older save gets one when it is first read
     dock: { docked: false, at: now }, dockN: 0, carryReqs: [], carrySeq: 0, carryRefusedSeen: 0, probe: null, mendFull: false, watchDay: "",
-      returned: [], log: [], mapSeen: null, mapSeenExp: null, landSeed: seedFromText("land:" + wid + ":" + now) >>> 0,
+      returned: [], log: [], tripRecs: [], mapSeen: null, mapSeenExp: null, landSeed: seedFromText("land:" + wid + ":" + now) >>> 0,
       eldersByFamily: true });
 }
 // Her diary (land-diary-1): one small entry for each thing that mattered, kept on the mibi in the save:
@@ -422,19 +422,26 @@ export const aboardCrates = (st, sv) => (sv && Array.isArray(sv.bay) ? sv.bay : 
 // The trip record of every ended expedition (homecoming-2a): its number, days and places walked, sent whether or not a crate was sealed.
 // Each is kept once in st.tripRecs (the last TRIPS_KEPT): { num, days, walked, crate }, crate true when a sealed crate came with it.
 // The crate carries it (crossCrates puts days and walked on the crate it holds); one with no crate is the empty crate record (emptyTrips).
+// It also carries the habits noted (habit rows, whole numbers) and the landmarks found (names) on that expedition; a record without them reads as none.
 // A trip an older Companion sent has no days: it is skipped, and an older crate has none (read as none).
 const TRIPS_KEPT = 40;
+const learnedOf = (row) => ({ habits: (Array.isArray(row.habits) ? row.habits : []).filter(Number.isInteger), landmarks: (Array.isArray(row.landmarks) ? row.landmarks : []).filter((name) => typeof name === "string") });
 const tripFresh = (st, row) => !!row && Number.isInteger(row.n) && Number.isInteger(row.days) && !st.tripRecs.some((kept) => kept.num === row.n);
 export function keepTrips(st, sv) {
   if (!Array.isArray(st.tripRecs)) st.tripRecs = [];
   const aboard = (sv && Array.isArray(sv.bay) ? sv.bay : []).concat(st.devBay, st.bayHeld);
   for (const row of sv && Array.isArray(sv.trips) ? sv.trips : []) {
-    if (tripFresh(st, row)) st.tripRecs.push({ num: row.n, days: row.days, walked: row.walked | 0, crate: aboard.some((crate) => crate.n === row.n) });
+    if (!tripFresh(st, row)) continue;
+    const crate = aboard.some((one) => one.n === row.n), rec = { num: row.n, days: row.days, walked: row.walked | 0, ...learnedOf(row), crate };
+    if (!crate) rec.shown = false;   // an empty crate waits to be opened at the dock; older records have no flag: nothing waits
+    st.tripRecs.push(rec);
   }
   st.tripRecs = st.tripRecs.slice(-TRIPS_KEPT);
 }
 // The trips that carried nothing home: the empty crate records, oldest first.
 export const emptyTrips = (st) => st.tripRecs.filter((rec) => !rec.crate);
+// The empty crates the dock has not opened yet (their screen has not shown): oldest first.
+export const emptyWaiting = (st) => emptyTrips(st).filter((rec) => rec.shown === false);
 // The crossing (16b: the one place): the sealed crates leave the Companion's hold into the Station-held list, in their order, while there is room; the rest stay aboard. The Companion reads st.bayHeld and lets go of those it holds.
 export function crossCrates(st, sv) {
   if (!Array.isArray(st.bayHeld)) st.bayHeld = [];
@@ -443,7 +450,7 @@ export function crossCrates(st, sv) {
   for (const crate of aboardCrates(st, sv)) {
     if (st.bayHeld.length >= BAY_MAX) break;
     const held = JSON.parse(JSON.stringify(crate)), rec = st.tripRecs.find((kept) => kept.num === crate.n);
-    if (rec) { held.days = rec.days; held.walked = rec.walked; }
+    if (rec) { held.days = rec.days; held.walked = rec.walked; held.habits = rec.habits ?? []; held.landmarks = rec.landmarks ?? []; }
     st.bayHeld.push(held); crossed.push(crate.id);
   }
   st.devBay = st.devBay.filter((c) => !crossed.includes(c.id));
@@ -888,11 +895,13 @@ const youngNeed = (y) => ({ text: needLine(NEEDS.youngWaits.notice, { name: youn
   label: needLine(NEEDS.youngWaits.label) });
 const youngGoal = (y) => ({ key: "youngWaits", name: youngWho(y), step: { key: "youngWaits" },
   probe: null, meanwhile: null });
+// the crates at the dock: the need's words, and its label ('Open the crate' when one waits)
+const cratesNeed = (T, waits) => ({ text: counted(T, waits, 3), act: "bay", label: needLine(waits === 1 ? T.labelOne : T.label) });
 // portrait: the name of the mibi whose portrait crate is ready (sitting.mjs readyPortraitName), docked or away; counted apart from the walk crates (strings.needs.portrait).
 export function need(st, sv, settings = DEFAULT_SETTINGS, ui = {}, portrait = "") {
   const young = waitingYoung(st); if (young) return youngNeed(young);
-  const cs = bayCrates(st, sv), N = NEEDS;
-  if (cs.length) return { text: counted(N.crates, cs.length, 3), act: "bay", label: needLine(N.crates.label) };
+  const cs = bayCrates(st, sv), N = NEEDS, waits = cs.length + emptyWaiting(st).length;   // an empty crate waits as a crate does
+  if (waits) return cratesNeed(N.crates, waits);
   if (anyBudReady(st, settings)) return { text: needLine(N.budReady.notice), act: "inc", label: needLine(N.budReady.label) };
   if (portrait) return { text: needLine(N.portrait.notice, { name: portrait }) };
   if (ui.meet != null && mibiById(st, ui.meet)) { const m = mibiById(st, ui.meet); return { text: needLine(N.meet.notice, { name: m.name }), act: "meet", label: needLine(N.meet.label, { name: m.name }) }; }
@@ -922,8 +931,8 @@ export function needKey(st, sv, settings = DEFAULT_SETTINGS, ui = {}, afterCrate
 }
 // The one fact Idle's line says (frame.json idle.strings.order: crates, budReady, budGrowing, out; the first that holds), as a key for the view to put in words; null: none. Never a demand, and it is not needKey's order (which would hide a growing bud behind a new pod).
 export function idleKey(st, sv, settings = DEFAULT_SETTINGS) {
-  const cs = bayCrates(st, sv);
-  if (cs.length) return { key: "crates", n: cs.length };
+  const waits = bayCrates(st, sv).length + emptyWaiting(st).length;   // an empty crate waits as a crate does
+  if (waits) return { key: "crates", n: waits };
   if (anyBudReady(st, settings)) return { key: "budReady" };
   if (st.bud) return { key: "budGrowing" };
   if (!docked(st)) { const ms = carriedIds(st, sv).map((id) => mibiById(st, id)).filter(Boolean); if (ms.length) return { key: "out", n: ms.length, name: ms[0].name }; }
@@ -956,13 +965,12 @@ export function shortFrom(st, e, d, s) {
 export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
   const young = waitingYoung(st); if (young) return youngGoal(young);
   const crossOpen = !!doors && doors.cross === true, aT = settings.adultTurns ?? JUVENILE_TURNS;
-  const living = st.mibis.filter((m) => !m.released).sort((a, b) => a.id - b.id), cs = bayCrates(st, sv), bud = st.bud;
+  const living = st.mibis.filter((m) => !m.released).sort((a, b) => a.id - b.id), nc = bayCrates(st, sv).length + emptyWaiting(st).length, bud = st.bud;   // nc: the crates that wait, full or empty
   const short = (e, d, s) => ({ key: "short", icons: shortIcons(st, e, d, s), from: shortFrom(st, e, d, s) });
   const kn = (sp) => (sp && st.knownIds.includes(sp) ? sp : null);   // a goal fact names a species only once the player knows it (a pod of it identified, or adults of it arrived): never before it is known (game designer, 2026-10-15 07:56)
   const budStep = () => ({ key: "bud", ready: budReady(st, settings, Date.now()), minutes: budMinutesLeft(st, settings, Date.now()), species: kn(speciesOf(bud)), cross: bud.kind === "cross" && bud.parents?.length === 2, parents: bud.parents?.map((p) => p.name) ?? [] });
   // the pod chain for one species (or, with none named, for the first pod there is)
   const chain = (species) => {
-    if (cs.length) return { key: "openBay" };
     const mine = st.tray.filter((p) => !species || speciesOf(p) === species);
     const idd = mine.find((p) => p.idd);
     if (idd) { if (bud) return budStep();
@@ -983,12 +991,11 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
     if (cand[0]) {   // a chapter is read: put Data in (the pocket)
       const c = cand[0];
       return st.d > 0 ? { key: "put", species: sp, pod: c.pod.id, chapter: c.chapter, glint: c.glint, cost: c.cost } : short(0, c.cost, 0); }
-    if (cs.length) return { key: "openBay" };
     if (st.tray.some((p) => !p.idd && speciesOf(p) === sp)) return { key: "grow", species: sp, free: true };
     return { key: "findPod", species: sp };
   };
   let g = null;
-  if (!living.length && !bud && !st.tray.length && !st.waiting.length && !cs.length) g = { key: "firstPod", step: { key: "goOut" } };
+  if (!living.length && !bud && !st.tray.length && !st.waiting.length && !nc) g = { key: "firstPod", step: { key: "goOut" } };
   else if (!living.length) g = { key: "firstMibi", step: bud ? budStep() : chain(null) };   // no species named: the chain runs on the first pod there is
   else {
     const spOrder = [...new Set(living.map(speciesIn))], count = (sp) => members(sp).length + (bud && speciesOf(bud) === sp ? 1 : 0);
@@ -1016,6 +1023,7 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
   // the Probe stands in when no rung holds and it is below tier 2; null only when the ladder is empty and the Probe is at tier 2
   if (!g && tierNow(st, sv) < 2) g = { key: "probe", step: st.probe && tier2Ready(st, settings) ? { key: "fit" } : { key: "goOut" }, e: [st.e, PRICE.tier2E], d: [st.d, PRICE.tier2D] };   // the Probe stands in; a save with no Probe goes out, never fits
   if (!g) return null;
+  if (nc && g.step.key !== "openBay") g.step = { key: "openBay", crates: nc };   // a waiting crate, full or empty, is the step whatever the rung
   // the second goal, from growUp onward while the Probe is below tier 2
   g.probe = null; if (["growUp", "cross", "readChild", "guide", "rack"].includes(g.key) && tierNow(st, sv) < 2) g.probe = st.probe && tier2Ready(st, settings) ? { key: "fit" } : { key: "save", e: [st.e, PRICE.tier2E], d: [st.d, PRICE.tier2D] };
   const waits = ["goOut", "findPod"].includes(g.step.key) || (g.step.key === "bud" && !g.step.ready);   // a ready pod is nearer than the upgrade
