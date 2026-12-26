@@ -141,23 +141,35 @@ function podFrom(Rc, pod) {
   return fill(Rc.pod, { art: S.art(kind, false), Kind: kind }) + (ground ? " " + fill(Rc.from, { ground }) : "");
 }
 
-function receiptOf(context, pic) {
-  const { st, Sg, crate } = context, Rc = Sg.receiptWords;
-  const pods = crate.things.filter((thing) => thing.kind === "pod").map((thing) => S.podById(st, thing.id)).filter(Boolean);
-  const rows = [];
-  if (pods.length) rows.push({ label: pods.length === 1 ? Rc.onePod : fill(Rc.pods, { count: S.cap(spell(pods.length)) }), lines: [pods.map((pod) => podFrom(Rc, pod)).join(", ")] });
-  const figures = SUPPLIES.filter((name) => crate.gained[name]).map((name) => ({ icon: `icon:${name}:16`, text: String(crate.gained[name]) }));
+// the rows that have something: the pods, the supplies, each find, the kinds met
+function receiptRows(context, pods) {
+  const { Sg, crate } = context, Rc = Sg.receiptWords, rows = [];
+  if (pods.length) {
+    const label = pods.length === 1 ? Rc.onePod : fill(Rc.pods, { count: S.cap(spell(pods.length)) });
+    rows.push({ label, lines: [pods.map((pod) => podFrom(Rc, pod)).join(", ")] });
+  }
+  const held = SUPPLIES.filter((name) => crate.gained[name]);
+  const figures = held.map((name) => ({ icon: `icon:${name}:16`, text: String(crate.gained[name]) }));
   if (figures.length) rows.push({ label: Rc.supplies, figures });
-  for (const thing of crate.things) {
-    if (thing.kind !== "find") continue;
+  for (const thing of crate.things.filter((one) => one.kind === "find")) {
     const words = findWords(Sg, thing.find);
     rows.push({ label: words.title, lines: [words.library] });
   }
-  const met = crate.met.map((id) => (frameOf(id) ? kindName(id) : "")).filter(Boolean);
+  const met = crate.met.filter((id) => frameOf(id)).map(kindName);
   if (met.length) rows.push({ label: Rc.met, lines: [met.join(", ")] });
-  const podPic = (pod) => context.req({ kind: "pod", id: `pod:${S.speciesOf(pod)}:s:${POD.nest.join("x")}`, species: S.speciesOf(pod), state: "sealed", size: POD.nest });
+  return rows;
+}
+
+function receiptOf(context, pic) {
+  const { st, Sg, crate } = context, Rc = Sg.receiptWords;
+  const pods = crate.things.filter((thing) => thing.kind === "pod").map((thing) => S.podById(st, thing.id)).filter(Boolean);
+  const podPic = (pod) => context.req({
+    kind: "pod", id: `pod:${S.speciesOf(pod)}:s:${POD.nest.join("x")}`, species: S.speciesOf(pod), state: "sealed", size: POD.nest,
+  });
   const picture = { crate: pic("crate-open-done-230x176", [230, 176]), pods: pods.slice(0, 4).map(podPic) };
-  return { regions: { picture, rows }, ok: pods.length ? Rc.toNursery : Rc.toRoom, subject: pods.length ? (S.capsuleFree(st) >= 0 ? Rc.capsuleFree : Rc.capsuleBusy) : "" };
+  const capsule = S.capsuleFree(st) >= 0 ? Rc.capsuleFree : Rc.capsuleBusy;
+  const regions = { picture, rows: receiptRows(context, pods) };
+  return { regions, ok: pods.length ? Rc.toNursery : Rc.toRoom, subject: pods.length ? capsule : "" };
 }
 
 export function crateBuild(model, spec) {

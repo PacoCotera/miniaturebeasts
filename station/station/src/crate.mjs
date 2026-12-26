@@ -17,10 +17,13 @@ export function crateOf(play) {
   const crate = play.c, got = play.gained, things = play.ids.map((id) => ({ kind: "pod", id }));
   if (got.e || got.d || got.s) things.push({ kind: "supplies" });
   for (const sample of crate.samples || []) things.push({ kind: "find", find: findOf(sample) });
-  return { num: crate.n, days: crate.days | 0, walked: crate.walked | 0, met: [...new Set((crate.met || []).map(metId).filter(Boolean))], gained: { energy: got.e, data: got.d, essence: got.s }, things };
+  const met = [...new Set((crate.met || []).map(metId).filter(Boolean))];
+  const gained = { energy: got.e, data: got.d, essence: got.s };
+  return { num: crate.n, days: crate.days | 0, walked: crate.walked | 0, met, gained, things };
 }
 
-// The crate screen's state while it shows: { crate, at (the thing lifted now, -1 while none), opened, receipt (the Home again page, with all of it), back (where the receipt's ✓ goes) }.
+// The crate screen's state while it shows: { crate, at (the thing lifted now, -1 while none), opened,
+// receipt (the Home again page, with all of it), back (where the receipt's ✓ goes) }.
 export const startCrate = (play, back) => ({ crate: crateOf(play), at: -1, opened: false, receipt: false, back });
 
 // ← at any step: everything has arrived, the crate is empty, and the receipt shows.

@@ -151,12 +151,14 @@ static void inside(void) {
   nest(r[0], r[1]); cans(r[0], r[1]);
   counts(r[0], r[1]); tags(r[0], r[1]); ring(); card();
 }
-/* the receipt (sheet step 6): the open crate and the pods on the table at the left; at the right the Home again page on a panel: the head, the trip line, then a row under a hairline for each
-   thing that has something: a label, and under it its lines (wrapped), or the supplies' three signs and figures on the label's line */
+/* the receipt (sheet step 6): the open crate and the pods on the table at the left; at the right the Home again page on a panel: the head,
+   the trip line, then a row under a hairline for each thing that has something: a label, and under it its lines (wrapped), or the
+   supplies' three signs and figures on the label's line */
 static void receipt_scene(void) {
   const char *crate = v_pstr(R ".picture.crate"); int n = v_plen(R ".picture.pods"); if (n > 4) n = 4;
   v_name("scene"); picture("scene.crate", crate, v_sk(C, R ".crate", 0), v_sk(C, R ".crate", 1));
-  int left = v_si(C, R ".pods.left", 272), right = v_si(C, R ".pods.right", 496), foot = v_si(C, R ".pods.foot", 478), pitch = v_si(C, R ".pods.pitch", 100);
+  int left = v_si(C, R ".pods.left", 272), right = v_si(C, R ".pods.right", 496);
+  int foot = v_si(C, R ".pods.foot", 478), pitch = v_si(C, R ".pods.pitch", 100);
   if (n > 1 && (right - left) / n < pitch) pitch = (right - left) / n;
   for (int i = 0; i < n; i++) {
     const char *a = v_pstr(v_fmt(R ".picture.pods.%d", i)); int size[2]; if (!has(a) || v_asset_size(a, size) < 0) continue;
@@ -164,37 +166,48 @@ static void receipt_scene(void) {
     picture(v_fmt("scene.pod.%d", i), a, mid - size[0] / 2, foot - size[1]);
   }
 }
+/* the supplies' row: each sign and its figure on the label's line, from the figure column; */
+static void receipt_figures(int i, int nf, int x, int ty, const char *label, const char *fig) {
+  int icon = v_si(C, R ".rows.icon", 16), gap = v_si(C, R ".rows.iconGap", 4), fx = x + v_si(C, R ".rows.figureAt", 136);
+  for (int j = 0; j < nf && j < 3; j++) {
+    const char *ic = v_pstr(v_fmt(R ".rows.%d.figures.%d.icon", i, j)), *tx = v_pstr(v_fmt(R ".rows.%d.figures.%d.text", i, j));
+    if (has(ic)) {
+      const char *id = v_fmt("row.%d.i%d", i, j); v_name(id); v_sprite(id, ic, fx, ty + (v_role_pitch(label) - icon) / 2, icon, icon);
+    }
+    v_say(v_fmt("row.%d.f%d", i, j), tx, fx + icon + gap, ty, V_ANCHOR_LINE, fig, "pane", V_ALIGN_LEFT);
+    fx += icon + gap + v_role_width(tx, fig) + v_si(C, R ".rows.figureGap", 28);
+  }
+}
+/* a text row's lines under its label, wrapped to the page's width; returns the y below the last */
+static int receipt_lines(int i, int x, int w, int ty, const char *line) {
+  for (int k = 0, m = v_plen(v_fmt(R ".rows.%d.lines", i)); k < m; k++) {
+    char buf[V_STR * 3]; const char *text = v_pstr(v_fmt(R ".rows.%d.lines.%d", i, k));
+    int lines = v_role_wrap(text, w, line, buf, sizeof buf, v_si(C, R ".rows.wrap", 3)); const char *q = buf;
+    for (int j = 0; j < lines; j++, q += strlen(q) + 1) {
+      v_say(v_fmt("row.%d.t%d.%d", i, k, j % 10), q, x, ty, V_ANCHOR_LINE, line, "pane", V_ALIGN_LEFT); ty += v_role_pitch(line);
+    }
+  }
+  return ty;
+}
 static void receipt(void) {
-  int r[4]; v_srect(C, R ".panel.rect", r); v_region("rpanel", LAYER_CHROME); kit_panel("rpanel", r[0], r[1], r[2], r[3], v_scol(C, R ".panel.fill"), NULL, NULL, 0);
+  int r[4]; v_srect(C, R ".panel.rect", r); v_region("rpanel", LAYER_CHROME);
+  kit_panel("rpanel", r[0], r[1], r[2], r[3], v_scol(C, R ".panel.fill"), NULL, NULL, 0);
   receipt_scene();
-  int x = v_si(C, R ".x", 536), w = v_si(C, R ".w", 456), y = v_si(C, R ".rows.y", 134), pad = v_si(C, R ".rows.pad", 10), gap = v_si(C, R ".rows.gap", 2);
+  int x = v_si(C, R ".x", 536), w = v_si(C, R ".w", 456), y = v_si(C, R ".rows.y", 134);
+  int pad = v_si(C, R ".rows.pad", 10), gap = v_si(C, R ".rows.gap", 2);
   v_region("rhead", LAYER_TYPE);
   v_say("rhead.t", v_pstr("regions.head"), x, v_si(C, R ".head.y", 62), V_ANCHOR_LINE, v_sstr(C, R ".head.role"), "pane", V_ALIGN_LEFT);
-  const char *sub = v_pstr("regions.sub"); if (*sub) v_say("rhead.sub", sub, x, v_si(C, R ".sub.y", 100), V_ANCHOR_LINE, v_sstr(C, R ".sub.role"), "pane", V_ALIGN_LEFT);
-  const char *label = v_sstr(C, R ".rows.label"), *line = v_sstr(C, R ".rows.line"), *fig = v_sstr(C, R ".rows.figure"); int icon = v_si(C, R ".rows.icon", 16);
+  const char *sub = v_pstr("regions.sub");
+  if (*sub) v_say("rhead.sub", sub, x, v_si(C, R ".sub.y", 100), V_ANCHOR_LINE, v_sstr(C, R ".sub.role"), "pane", V_ALIGN_LEFT);
+  const char *label = v_sstr(C, R ".rows.label"), *line = v_sstr(C, R ".rows.line"), *fig = v_sstr(C, R ".rows.figure");
   v_region("rrows", LAYER_TYPE);
   for (int i = 0, n = v_plen(R ".rows"); i < n && i < 8; i++) {
-    char id[32]; snprintf(id, sizeof id, "row.%d", i);
     kit_panel(v_fmt("row.%d.rule", i), x, y, w, 1, v_scol(C, R ".rows.rule"), NULL, NULL, 0);
-    int ty = y + pad;
-    v_say(v_fmt("%s.l", id), v_pstr(v_fmt(R ".rows.%d.label", i)), x, ty, V_ANCHOR_LINE, label, "pane", V_ALIGN_LEFT);
-    int nf = v_plen(v_fmt(R ".rows.%d.figures", i));
-    if (nf > 0) {
-      int fx = x + v_si(C, R ".rows.figureAt", 136);
-      for (int j = 0; j < nf && j < 3; j++) {
-        const char *ic = v_pstr(v_fmt(R ".rows.%d.figures.%d.icon", i, j)), *tx = v_pstr(v_fmt(R ".rows.%d.figures.%d.text", i, j));
-        if (has(ic)) { v_name(v_fmt("%s.i%d", id, j)); v_sprite(v_fmt("%s.i%d", id, j), ic, fx, ty + (v_role_pitch(label) - icon) / 2, icon, icon); }
-        v_say(v_fmt("%s.f%d", id, j), tx, fx + icon + v_si(C, R ".rows.iconGap", 4), ty, V_ANCHOR_LINE, fig, "pane", V_ALIGN_LEFT);
-        fx += icon + v_si(C, R ".rows.iconGap", 4) + v_role_width(tx, fig) + v_si(C, R ".rows.figureGap", 28);
-      }
-      ty += v_role_pitch(label);
-    } else {
-      ty += v_role_pitch(label);
-      for (int k = 0, m = v_plen(v_fmt(R ".rows.%d.lines", i)); k < m; k++) {
-        char buf[V_STR * 3]; int lines = v_role_wrap(v_pstr(v_fmt(R ".rows.%d.lines.%d", i, k)), w, line, buf, sizeof buf, v_si(C, R ".rows.wrap", 3)); const char *q = buf;
-        for (int j = 0; j < lines; j++, q += strlen(q) + 1) { v_say(v_fmt("%s.t%d.%d", id, k, j % 10), q, x, ty, V_ANCHOR_LINE, line, "pane", V_ALIGN_LEFT); ty += v_role_pitch(line); }
-      }
-    }
+    int ty = y + pad, nf = v_plen(v_fmt(R ".rows.%d.figures", i));
+    v_say(v_fmt("row.%d.l", i), v_pstr(v_fmt(R ".rows.%d.label", i)), x, ty, V_ANCHOR_LINE, label, "pane", V_ALIGN_LEFT);
+    ty += v_role_pitch(label);
+    if (nf > 0) receipt_figures(i, nf, x, ty - v_role_pitch(label), label, fig);
+    else ty = receipt_lines(i, x, w, ty, line);
     y = ty + pad + gap;
   }
 }
