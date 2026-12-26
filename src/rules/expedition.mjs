@@ -27,7 +27,7 @@ import { camera_arrive } from './camera.mjs';
 import { target_arrive, target_follow_arrive } from './target.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
-import { realm_crossable, realm_in_range } from '../state/realm.mjs';
+import { realm_crossable, realm_in_range, realm_land_kind } from '../state/realm.mjs';
 import { realm_neighbour, realm_cell_across, realm_start_index, realm_revealed_start, realm_first_cell } from '../state/realm.mjs';
 import { named_fill_start } from '../state/named.mjs';
 import { world_slot } from '../state/world.mjs';
@@ -334,7 +334,8 @@ export function expedition_cross_finish(game, world, ask, made) {
   strike_cross(game);   // a strike that waited for him is made none
   if (ask.tile < 0) map_cross_finish(game, world, ask);
   else cross_step(game, world, ask);
-  if (opened === 1) game_set_msg(game, MSG_LAND_NAMED, world.slot, 0);   // the land is named the first time he stands in it
+  // the land is named the first time he stands in it
+  if (opened === 1) game_set_msg(game, MSG_LAND_NAMED, realm_land_kind(world.realm, world.slot), 0);
 }
 
 // What the screens say of the screen he is on: in a place the place's record plus whether the next step crosses; on the maps the

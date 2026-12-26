@@ -1,5 +1,6 @@
 // The shared fixture of the tests of the window's stages (window*.mjs): the context of seed 1 and one window record, and the reference's
-// own window of three cells of seed 1 as
+// own window (the patched copy of tools/land/ref-open-two.mjs: the cell (28, 40) lies beside the Meadows, its sums are of the Hills' or the
+// Tallwood's ground since lands-open-two) of three cells of seed 1 as
 // checksums (FNV-1a over the bytes of an array) at each stage mark of gen7/place.mjs windowOf: the cells (28, 40) (streams, a trail), (1,
 // 95) (the coast) and (63, 21) (three
 // ways up). A stage's test runs the stages before it and compares its answer with the reference's checksum at its mark. The table was
@@ -18,23 +19,23 @@ export const SEED = 1;
 export const CELLS = [
   { X: 28, Y: 40, sums: {
     fields: { t: 1379978053, fo: 176541548, ro: 1797226916, we: 2562230179, sc: 2878582458, pu: 2176614949 },
-    ground: { t: 2957785236, sh: 2316073925 },
-    'pools+bays': { t: 1251522239, sh: 2316073925 },
-    shore: { t: 2302330398 },
-    'wide-water shore': { t: 1937812535 },
-    'majority+minFeature': { t: 4216931740 },
-    coast: { t: 1336407849 },
-    raised: { t: 2535837944, ra: 799790266, re: 1336407849 },
-    'cliff minFeature': { t: 104365850, ra: 799790266 },
-    streams: { t: 666359142, ra: 799790266, ma: 1582129316, ho: 3755195438, wu: 0, fa: 0, ru: 8 },
-    'trails+gates': { t: 136278034, gr: 666359142, la: 410442675, pt: 2001219073, tf: 4152455543 },
-    settle: { t: 557667473, la: 410442675 },
-    fade: { t: 366624799, la: 3567887717 },
-    gates: { t: 2101932711, ga: 2426780947, la: 3567887717 },
-    'gap rounds': { t: 2101932711, ga: 2426780947, la: 3567887717, gp: 2575807813 },
-    spurs: { t: 2101932711, la: 3567887717, pt: 2001219073 },
-    'gaps+spurs': { t: 3912574911, ma: 1582129316, pt: 2001219073 },
-    final: { t: 1979676635, gp: 2575807813, wu: 0, fa: 0, ba: 0 },
+    ground: { t: 530966871, sh: 2316073925 },
+    'pools+bays': { t: 3810778697, sh: 2316073925 },
+    shore: { t: 377717616 },
+    'wide-water shore': { t: 1575315808 },
+    'majority+minFeature': { t: 4286198200 },
+    coast: { t: 2278501849 },
+    raised: { t: 3847130076, ra: 799790266, re: 2278501849 },
+    'cliff minFeature': { t: 1846349106, ra: 799790266 },
+    streams: { t: 1522910484, ra: 799790266, ma: 2568948875, ho: 3867323637, wu: 0, fa: 0, ru: 8 },
+    'trails+gates': { t: 538749232, gr: 1522910484, la: 410442675, pt: 2001219073, tf: 4152455543 },
+    settle: { t: 3485369312, la: 410442675 },
+    fade: { t: 689134614, la: 3567887717 },
+    gates: { t: 3989640766, ga: 2426780947, la: 3567887717 },
+    'gap rounds': { t: 3989640766, ga: 2426780947, la: 3567887717, gp: 2575807813 },
+    spurs: { t: 3989640766, la: 3567887717, pt: 2001219073 },
+    'gaps+spurs': { t: 1651189906, ma: 2568948875, pt: 2001219073 },
+    final: { t: 851610515, gp: 2575807813, wu: 0, fa: 0, ba: 0 },
   } },
   { X: 1, Y: 95, sums: {
     fields: { t: 1379978053, fo: 261356443, ro: 4065280998, we: 162966766, sc: 537417122, pu: 1221525309 },

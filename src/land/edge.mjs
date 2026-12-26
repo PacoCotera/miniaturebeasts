@@ -12,7 +12,7 @@ import { MW, MH } from './realm-k.mjs';
 import { L_WATER } from './realm-level-k.mjs';
 import { dice_start, dice_int, dice_str, dice_end } from '../rules/dice.mjs';
 import { num_sort } from './num.mjs';
-import { BIOME_MARSH, BIOME_MERES, BIOME_FELLS, BIOME_TARNS } from './biome.mjs';
+import { BIOME_MARSH, BIOME_MERES, BIOME_FELLS, BIOME_TARNS, BIOME_TALLWOOD, BIOME_COUNT } from './biome.mjs';
 
 export const NC = MW * MH;
 export const L_CLIFF = 5;
@@ -36,6 +36,14 @@ export const SOFT_WADE_N_WET = 4;
 export const SOFT_SCREE_N = 2;
 export const SOFT_SCREE_N_HIGH = 3;
 export const SOFT_SCREE_N_WET = 1;
+export const SOFT_SCREE_N_TALLWOOD = 10;  // the port's own: the Tallwood is cut by scree (more ways over its shut walls)
+// How many scree edges a land of each biome lays: the wet lands few, the high lands and the Tallwood more, the rest the reference's number.
+const SCREE_N_OF = new Int8Array(BIOME_COUNT).fill(SOFT_SCREE_N);
+SCREE_N_OF[BIOME_MARSH] = SOFT_SCREE_N_WET;
+SCREE_N_OF[BIOME_MERES] = SOFT_SCREE_N_WET;
+SCREE_N_OF[BIOME_FELLS] = SOFT_SCREE_N_HIGH;
+SCREE_N_OF[BIOME_TARNS] = SOFT_SCREE_N_HIGH;
+SCREE_N_OF[BIOME_TALLWOOD] = SOFT_SCREE_N_TALLWOOD;
 export const SOFT_SHORTCUT_MIN = 6;
 export const SOFT_POCKET_MIN = 2;
 export const BANK_MIN = 3;
@@ -286,7 +294,6 @@ function scree_cands(G, seed, W) {
 // biome is a code of biome.mjs.
 export function soft_ground(G, seed, biome, W, wade, scree) {
   const wet = biome === BIOME_MARSH || biome === BIOME_MERES;
-  const high = biome === BIOME_FELLS || biome === BIOME_TARNS;
   wade.fill(0);
   scree.fill(0);
   wade_cands(G, seed, W);
@@ -295,7 +302,7 @@ export function soft_ground(G, seed, biome, W, wade, scree) {
   for (let j = 0; j < Math.min(nw, W.n); j++) wade[W.c_i[W.c_order[j]]] = 1;
   scree_cands(G, seed, W);
   cand_sort(W);
-  const ns = wet ? SOFT_SCREE_N_WET : high ? SOFT_SCREE_N_HIGH : SOFT_SCREE_N;
+  const ns = SCREE_N_OF[biome];
   for (let j = 0; j < Math.min(ns, W.n); j++) scree[W.c_i[W.c_order[j]]] = 1;
 }
 

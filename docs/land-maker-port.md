@@ -322,3 +322,28 @@ A realm is a 5 x 5 grid of lands; a land is named by its slot [across, down], an
 - The decor and the places' plans ask each other (the decor reads the plans' mask, a plan reads the decor); `rewrite-land-hold-1` keeps the reference's way of not going round and says what it is.
 - The generator's edge model and its life list (generator 5's) exist in `rules/` for play as well; the land's copies are checked against the reference, and `rewrite-land-region-1` and `rewrite-land-hold-2` list what now exists twice. Which stays is decided after the join.
 - `rewrite-land-join-1` is the one land job that does not run beside the save chain's running job: it edits one line of `store/baked.mjs` and moves the land version.
+
+## The Hills and the Tallwood (lands-open-two-1, land `f901589-17`)
+
+Two of the lands beside the Meadows are the port's own, not the reference's. In `land/biome.mjs`, after all 25 slots of a realm are drawn,
+the first Marsh of the four beside the Meadows (north, east, south, west) becomes the Hills (the biome `downs`: the Untuva's home in the
+book's lands table) and the first Woods becomes the Tallwood (`tallwood`). It runs after the draw so that the outer lands stay as the
+reference drew them; `land_slot_biome` answers the same. The four beside the Meadows always hold Woods, Fells and Marsh, so every realm
+has both. The reference copy the bake reads gets the same rule from `tools/land/ref-open-two.mjs` (run by `tools/land/ref-make.sh`);
+`check-realm-1` passes against it.
+
+- The Tallwood lays 10 scree edges (`SOFT_SCREE_N_TALLWOOD`, `land/edge.mjs`; the Meadows 2, the Cliffs 3); mud stays 2. A place drops an edge
+  that has no run of matching tiles at its border. Counted on the baked land by the game's own step rules, with a grown Tuliko at his heel
+  (up the scree, over the border, down to ground): 69 of the Tallwood's 79 borders with scree take him over, a median of 1 a land, least 0,
+  most 5 over all 48 lands (the Cliffs 17 of 21, the Meadows 15 of 15, the Hills 9 of 9; the other 10 and 4 meet plain rock). They only add
+  ways over walls that are shut.
+- The Hills' open turf grows heather (`land/decor-decals.mjs` `heather_decals`, the odds in `decor-k.mjs` `HEATHER_ODDS`: 0.016 a tile in the biome
+  `downs`; about 10 to 16 tufts in an open place; the set's `shrub-heather` decal and its mirror; never on paths, rock or water).
+- The kinds of the two lands are the port's rows in `data/home-kinds.mjs` (`OPEN_KINDS`): the Hills the Untuva and the Loika, the Tallwood
+  the Tuliko and the Loika. The book's rows also name the Lehten, the Drapet, the Hiljan and the Belatz: they are left out (no pictures;
+  they would draw as Loikas). With them the Hills held 1,085 creatures against the game's limit of 1,024 (`CR_MAX`); without them no Hills
+  land holds more than 651, so nothing is raised and no Loika share is cut.
+- The lands' words come from `data/land-beside.mjs` (`LAND_BESIDE_KIND`, written with `LAND_BESIDE` by `tools/bake-land-beside.mjs`)
+  through `state/realm.mjs` `realm_land_kind`.
+- The new land version `f901589-17` holds the 48 Meadows (their edges changed), the 61 Cliffs and the 96 Hills and Tallwood lands.
+- A landmark's tile that the kind's own rule puts on the window's last column or row (`hold-spawns.mjs` `place_landmark`; 5 of the 96 new lands: a Hollow Tree's site in the Tallwood, a windstep's way up in the Hills) moves one tile in: `store/mapfile.mjs` refuses a map file with a landmark outside the place's 24 x 28, and the land would not load. None of the 109 lands before had one.

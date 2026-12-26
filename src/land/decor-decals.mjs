@@ -162,6 +162,43 @@ function pebble_or_pad(D, x, y) {
   return t === TERR.WATER ? pad_kind(D, x, y) : -1;
 }
 
+// A turf tile no prop holds and no cliff's lip, face rows or flank covers: where heather may stand (never a path, rock or water).
+function heather_ground(dc, tx, ty) {
+  const open = !occ_has(dc.sc.occ, tx, ty) && !lip_of(dc, tx, ty);
+  return open && dc.L.g(dc.L.rec, tx, ty) === TERR.TURF && !is_foot(dc, tx, ty) && !is_flank(dc, tx, ty);
+}
+
+// Is the tile's heather drawn (decor-k.mjs HEATHER_ODDS: open turf of the biomes that name it)?
+function heather_here(dc, tx, ty) {
+  const odds = dc.R.heather[biome_row(dc, tx, ty)];
+  return odds > 0 && U(dc.seed, TAG.HEATH, tx, ty, 0) < odds && heather_ground(dc, tx, ty);
+}
+
+// The kind of the tile's heather (the decal or its mirror), or -1.
+function heather_kind(dc, tx, ty) {
+  const kind = dc.R.heatherBase + (H(dc.seed, TAG.HEATH_KIND, tx, ty, 0) & 1);
+  return heather_here(dc, tx, ty) && dc.R.decals.has[kind] ? kind : -1;
+}
+
+// A heather piece inside its tile (a pixel's margin), unless it would meet a prop's picture.
+function heather_put(dc, kind, tx, ty, out) {
+  const rs = dc.R, wd = rs.decals.w[kind], ht = rs.decals.h[kind], ax = rs.decals.ax[kind], ay = rs.decals.ay[kind];
+  const mx = ax + 1 + (H(dc.seed, TAG.HEATH_X, tx, ty, 0) % Math.max(1, 46 - wd + 1));
+  const my = ay + 1 + (H(dc.seed, TAG.HEATH_Y, tx, ty, 0) % Math.max(1, 46 - ht + 1));
+  if (rs.md.noOverlap && walls_hit(dc.sc.walls, tx * 48 + mx - ax, ty * 48 + my - ay, wd, ht)) return;
+  decal_push(out, kind, tx, ty, mx, my, 1);
+}
+
+// Heather on the open turf of the rectangle, a flat piece a tile.
+export function heather_decals(dc, x0, y0, x1, y1, out) {
+  for (let ty = y0; ty <= y1; ty++) {
+    for (let tx = x0; tx <= x1; tx++) {
+      const kind = in_map(dc.L, tx, ty) ? heather_kind(dc, tx, ty) : -1;
+      if (kind >= 0) heather_put(dc, kind, tx, ty, out);
+    }
+  }
+}
+
 // Pebbles on sand and scree, lily pads on open water: a decal with no foot pixel of its own (the pixel is the tile's own).
 export function pebbles_pads(D, x0, y0, x1, y1, out) {
   const R = D.R;
