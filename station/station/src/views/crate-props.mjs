@@ -48,6 +48,12 @@ function whereLine(Sg, Np, pod, row) {
   if (where && !row?.nm) return fill(Sg.pod.leftBy, { where });
   return fill(row?.nm ? Np.leftAt : Np.leftBy, { place: S.PLACE_WORD[ground] ?? "wild" });
 }
+// the two looks a pod card says: of one part, the part once ("redder, spotted coat"); of different parts, each whole ("spotted coat, copper eyes")
+function seenWords(looks) {
+  const [first, second] = looks, part = (text) => text.split(" ").at(-1);
+  if (second && first.includes(" ") && part(first) === part(second)) return `${first.slice(0, first.lastIndexOf(" "))}, ${second}`;
+  return looks.join(", ");
+}
 // The pod's card: what is known of it (kind, where it lay, the parent the Companion saw) and where it goes.
 function podCard(st, Sg, Np, pod, place) {
   const row = cardOf(st, pod)?.row ?? N.shelfRows(st).find((one) => one.ids.includes(pod.id)), kind = kindName(S.speciesOf(pod));
@@ -55,7 +61,7 @@ function podCard(st, Sg, Np, pod, place) {
   const lines = [{ kind: "title", text: title }];
   if (!row || row.kind === "wild") lines.push({ kind: "quiet", text: whereLine(Sg, Np, pod, row) });
   const seen = (row?.words ?? []).map((word) => wordText(row.species, word)).filter(Boolean).slice(0, 2);
-  if (seen.length) lines.push({ kind: "eyebrow", text: Np.seenHead }, { kind: "body", text: seen.join(", ") });
+  if (seen.length) lines.push({ kind: "eyebrow", text: Np.seenHead }, { kind: "body", text: seenWords(seen) });
   lines.push({ kind: "keep", text: place.count > 1 ? fill(Sg.pod.shelf, place) : Sg.pod.shelfOne });
   return lines;
 }
