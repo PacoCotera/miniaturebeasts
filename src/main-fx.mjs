@@ -21,6 +21,7 @@ import { weather_rain } from './state/weather.mjs';
 import { MAP_W } from './data/expedition.mjs';
 import { EV_PLATE_LOST, EV_DOCKED, EV_STRIKE_LANDED, EV_STORM_FLASH, EV_STRIKE_PLACE } from './data/codes.mjs';
 import { hole_event, hole_going } from './render/holes.mjs';
+import { dig_help_event } from './render/dig.mjs';
 import { HIT_LOCK_MS } from './data/strike.mjs';
 import { MAPSTRIKE_MS } from './data/map.mjs';
 import { sight_call_reach } from './state/night.mjs';
@@ -181,6 +182,7 @@ export function fx_press(game, lv, now, motion) {
     if (game.ev_kind[event_i] === EV_STRIKE_PLACE) fx_pstrike(fxs.fx, game.ev_a[event_i], game.ev_b[event_i], now);
     if (game.ev_kind[event_i] === EV_STORM_FLASH) fx_mapflash(fxs.fx, game.ev_a[event_i], now);
     hole_event(game.ev_kind[event_i], game.ev_a[event_i], game.ev_b[event_i], now, motion);
+    dig_help_event(game, event_i, now, motion);
   }
   sound_flush();
 }

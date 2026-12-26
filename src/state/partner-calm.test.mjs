@@ -3,7 +3,7 @@
 // notices him. Run: node --test src/state/partner-calm.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { partner_calms, partner_hidden, partner_calm_reach, partner_glow_reach, partner_nose_reach } from './partner-lights.mjs';
+import { partner_calms, partner_hidden, partner_calm_reach, partner_glow_reach, partner_reach } from './partner-lights.mjs';
 import { ease_step, ease_env_fill, ease_carry, ease_heard, ease_ear_new, ease_ear_of } from '../rules/ease.mjs';
 import { creatures_tick } from '../rules/creatures.mjs';
 import { notice_threat } from '../rules/notice.mjs';
@@ -55,7 +55,7 @@ test('her help reaches less far at lower vigour and an elder Loika calms twice a
   const two = wild(s, { id: 52, sp: SP_LOIKA, x: s.g.x + 2, y: s.g.y });
   const three = wild(s, { id: 53, sp: SP_LOIKA, x: s.g.x + 3, y: s.g.y });
   assert.deepEqual([partner_calms(s.g, two), partner_calms(s.g, three)], [1, 0], 'vigour 0.5: 2 tiles, not 3');
-  const at = (vigour) => { dock.mibi_vigour[0] = vigour; return [partner_glow_reach(s.g), partner_nose_reach(s.g)]; };
+  const at = (vigour) => { dock.mibi_vigour[0] = vigour; return [partner_glow_reach(s.g), partner_reach(s.g)]; };
   assert.deepEqual([at(0), at(100), at(80), at(50)], [[5, 3], [5, 3], [5, 3], [4, 2]], 'glow 3.5 + 1.5 x vigour, nose 1 + 2 x vigour');
 });
 

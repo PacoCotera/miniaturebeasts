@@ -12,7 +12,8 @@ import {
   EV_MIBI_HOME, EV_CARRY_TOOK,
   EV_CARRY_LEFT, EV_CARRY_REFUSED, EV_POD_RETURNED, EV_PUT_FRUIT, EV_TOOK_FRUIT, EV_TOOK_CHARGE, EV_TOOK_DEW, EV_READ_MARK, EV_TOOK_TUFT,
   EV_PRESSED,
-  EV_PLATE_LOST, EV_DUG, EV_DARK, EV_DARK_REFUSED, EV_STRIKE_LANDED, EV_STORM_FLASH, EV_STRIKE_PLACE, EV_HEARD, EV_TELL,
+  EV_PLATE_LOST, EV_DUG, EV_DIG_HELP, EV_DIG_FROM, EV_DARK, EV_DARK_REFUSED, EV_STRIKE_LANDED, EV_STORM_FLASH, EV_STRIKE_PLACE, EV_HEARD,
+  EV_TELL,
 } from './codes.mjs';
 import { RING_ENTRIES } from './ring.mjs';
 
@@ -265,6 +266,10 @@ export const EVENT_ROWS = [
   [EV_TELL, SND_TELL, 0, AT_NONE],
   // a Rupar went to ground on a fresh hole: her three pictures play on it (render/holes.mjs), kept by render/fx.mjs from the event's tile
   [EV_DUG, SND_NONE, 0, AT_NONE],
+  // his Rupar began to dig a way up or down a bank: her three digs show (render/dig.mjs), kept by main-fx.mjs from the event
+  [EV_DIG_HELP, SND_NONE, 0, AT_NONE],
+  // the tile she stood on at that press: her walk to the bank starts there (render/dig.mjs)
+  [EV_DIG_FROM, SND_NONE, 0, AT_NONE],
 ];
 
 // The row of each event as three arrays by event code (the form a C port keeps in flash).

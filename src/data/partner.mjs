@@ -3,13 +3,14 @@ import { SP_LOIKA, SP_AZKON, SP_PEPLOS, SP_UNTUVA } from './species.mjs';
 export const PARTNER_NONE = -1;     // no partner carried; also her tile when she has none
 export const PARTNER_HEEL = 0;      // she walks one tile behind him
 export const PARTNER_STAY = 1;      // she was told to stay and keeps her tile
-export const PARTNER_NOSE = 2;      // the Untuva went to a buried pod and waits beside its tile: no help, the top bar says she stays
+export const PARTNER_AWAY = 2;      // she went off on a help of her own and waits where it took her (the Untuva beside a
+                                    // buried pod, the Rupar at the way she dug): no help, the top bar says she stays
 export const PARTNER_WATCH_KIND = SP_LOIKA;   // the kind with alert frames: she watches in them while she stays by day
 export const PARTNER_ALERT_FRAME = 1;         // the held alert frame (head up)
 export const PARTNER_NAME_X = 106;
 export const PARTNER_NAME_Y = 9;
-// The kinds whose grown partner shelters him from the storm when she plants herself at his side (rules/lee.mjs). The Peplos's, the Rupar's
-// and the Untuva's helps come later, each its own build.
+// The kinds whose grown partner shelters him from the storm when she plants herself at his side (rules/lee.mjs). The Peplos's help is
+// the weather's (below); the Untuva's is the nose and the Rupar's the dig (rules/partner-dig.mjs).
 export const PARTNER_LEE_KINDS = [SP_AZKON];
 
 // The kinds whose grown partner at his heel reads the weather's turns for him (state/partner-weather.mjs): she settles when rain or a fog
@@ -43,10 +44,10 @@ export const ONCE_GLOW_FOG = 90;
 export const ONCE_GLOW_DARK = 91;
 // The once-flag of the Wickle's hiding line (the rewrite's own, after the calm's 92).
 export const ONCE_HIDE = 94;
-// What the Untuva at his heel smells (rules/partner-nose.mjs; the one place of the number): a hidden buried pod within 1 + 2 x her vigour
-// tiles of her to the whole tile (3 at full vigour, 2 at the lowest), by the Call's own round test.
-export const PARTNER_NOSE_BASE = 1;
-export const PARTNER_NOSE_VIGOUR = 2;
+// How far the Untuva at his heel smells a buried pod (rules/partner-nose.mjs) and how far the Rupar at his heel reaches to dig
+// (rules/partner-dig.mjs); the one place of the number: 1 + 2 x her vigour tiles to the whole tile (3 at full vigour, 2 at the lowest).
+export const PARTNER_REACH_BASE = 1;
+export const PARTNER_REACH_VIGOUR = 2;
 export const PARTNER_NOSE_KIND = SP_UNTUVA;   // the kind that has the nose
 // The once-flag of the nose's first line (the rewrite's own, after the hiding's), shared by its two readings.
 export const ONCE_NOSE = 95;

@@ -10,7 +10,9 @@ import { DUG_WAY, DUG_WAY_RAIN } from '../data/dug.mjs';
 import { ROW_BANK, habit_row } from '../data/habit.mjs';
 import { FACE_ROWS } from '../data/round.mjs';
 import { WILD_DIG_MS } from '../data/effects.mjs';
+import { EV_DIG_HELP, EV_DIG_FROM } from '../data/codes.mjs';
 import { game_here } from '../state/game.mjs';
+import { PARTNER_AWAY } from '../data/partner.mjs';
 import { dug_at } from '../state/dug.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 import { wl_sprite_table } from './weather.mjs';
@@ -89,9 +91,101 @@ export function dig_frame(game, i, motion, now) {
   return stage;
 }
 
+// His Rupar's digs (rules/partner-dig.mjs): the press that opened the way began them. She first goes to the bank, one tile a moment
+// (DIG_WALK_MS), drawn on each tile in turn; her digs show from then, one dig each WILD_DIG_MS, in the place of that press. Kept from the
+// events: when (ms) the digs begin (-1 for none), the realm cell, the tile she stood on at the press and the bank tile she digs on.
+const help = new Int32Array([-1, 0, 0, 0, 0, 0]);
+const HELP_BEGAN = 0;
+const HELP_CELL = 1;
+const HELP_FX = 2;
+const HELP_FY = 3;
+const HELP_TX = 4;
+const HELP_TY = 5;
+const DIG_WALK_MS = 300;   // one tile of her walk to the bank: half a dig, so a long walk does not drag
+
+// A press's events (`game`'s event `at`): EV_DIG_FROM says the tile she stood on, and comes before EV_DIG_HELP, which says his Rupar began
+// to dig a way at `now` (ms) on the tile she now stands on; her walk there comes first. With less motion asked for the way stands whole.
+export function dig_help_event(game, at, now, motion) {
+  const kind = game.ev_kind[at];
+  if (motion === 0 || (kind !== EV_DIG_FROM && kind !== EV_DIG_HELP)) return;
+  if (kind === EV_DIG_FROM) {
+    help[HELP_FX] = game.ev_a[at];
+    help[HELP_FY] = game.ev_b[at];
+    return;
+  }
+  help[HELP_TX] = game_here(game).pt_x;
+  help[HELP_TY] = game_here(game).pt_y;
+  help[HELP_CELL] = game.cell;
+  help[HELP_BEGAN] = now + (Math.abs(help[HELP_TX] - help[HELP_FX]) + Math.abs(help[HELP_TY] - help[HELP_FY])) * DIG_WALK_MS;
+}
+
+// Does the show go on? It ends for good when he leaves the place or steps before the digs end (she is called back to his heel): the way
+// then stands whole, as the rules made it at the press.
+function help_on(game) {
+  if (help[HELP_BEGAN] >= 0 && (help[HELP_CELL] !== game.cell || game_here(game).pt_stay !== PARTNER_AWAY)) help[HELP_BEGAN] = -1;
+  return help[HELP_BEGAN] >= 0 ? 1 : 0;
+}
+
+// Where she is while she goes to the bank: a straight walk, along the row then along the column, one tile a moment. Fills `at` (WALK_X,
+// WALK_Y the tile; WALK_ODD 1 on every other tile; WALK_FACE -1 when she goes left) and says 1; 0 when she is not walking.
+export const WALK_X = 0;
+export const WALK_Y = 1;
+export const WALK_ODD = 2;
+export const WALK_FACE = 3;
+export function dig_help_walk(game, now, at) {
+  if (help_on(game) === 0 || now >= help[HELP_BEGAN]) return 0;
+  const along = Math.abs(help[HELP_TX] - help[HELP_FX]);
+  const total = along + Math.abs(help[HELP_TY] - help[HELP_FY]);
+  const done = total - Math.ceil((help[HELP_BEGAN] - now) / DIG_WALK_MS);
+  const [go_x, go_y] = [Math.min(done, along), Math.max(0, done - along)];
+  at[WALK_X] = help[HELP_FX] + Math.sign(help[HELP_TX] - help[HELP_FX]) * go_x;
+  at[WALK_Y] = help[HELP_FY] + Math.sign(help[HELP_TY] - help[HELP_FY]) * go_y;
+  at[WALK_ODD] = done & 1;
+  at[WALK_FACE] = help[HELP_TX] < help[HELP_FX] && done < along ? -1 : 1;
+  return 1;
+}
+
+// Is she still going to the bank (no dig shows yet, and the way is not shown)?
+const help_walking = (game, now) => (help_on(game) === 1 && now < help[HELP_BEGAN] ? 1 : 0);
+
+// The dig of his Rupar that shows at `now` (1 to 3), or 0 when none does (she is still walking, or they are over); the last one stays
+// on show for its own time, as the digs of a wild one do.
+export function dig_help_stage(game, now) {
+  if (help_on(game) === 0 || now < help[HELP_BEGAN]) return 0;
+  const stage = Math.floor((now - help[HELP_BEGAN]) / WILD_DIG_MS) + 1;
+  if (stage > STAGE_LAST) help[HELP_BEGAN] = -1;
+  return help[HELP_BEGAN] < 0 ? 0 : stage;
+}
+
+// The line of his Rupar's digs that goes with the dig on show (`last`: the last line her press made, 0 to 3): the first line with the first
+// dig, and so on; the last when no dig shows; -1 while she goes to the bank (the box says nothing). A line never waits for his steps.
+export function dig_help_line(game, now, last) {
+  const stage = dig_help_stage(game, now);
+  if (help_walking(game, now) === 1) return -1;
+  return stage > 0 ? Math.min(stage - 1, last) : last;
+}
+
+const help_frames = new WeakMap();
+
+// His Rupar's eat frame of dig `stage` (1 to 3) with the earth of her digs so far over it, made once (the signed pieces are not changed).
+export function dig_help_frame(art, stage) {
+  let own = help_frames.get(art.creature_rupar_eat);
+  if (own === undefined) {
+    own = [];
+    help_frames.set(art.creature_rupar_eat, own);
+  }
+  if (own[stage] === undefined) {
+    const frame = art.creature_rupar_eat[DIG_EAT[stage]].slice();
+    const soil = soils_of(art)[stage - 1];
+    for (let at = 0; at < frame.length; at++) if (soil[at] !== 0) frame[at] = soil[at];
+    own[stage] = frame;
+  }
+  return own[stage];
+}
+
 // 1 while a dig is on show or waiting to (the page keeps drawing).
 export function dig_going() {
-  return show[WHO] >= 0 ? 1 : 0;
+  return show[WHO] >= 0 || help[HELP_BEGAN] >= 0 ? 1 : 0;
 }
 
 // The earth of her dig `pose.dig` (1 to 3) over her eat frame: drawn as she is (the pawn's size), turned as she is, through her light
@@ -177,10 +271,15 @@ function rain_table(storm) {
 const NO_BANK = { bank_x: -1, bank_y: -1 };
 const bank_lv = (game) => (game.world !== null && game.slot >= 0 && game.world.lv[game.slot]) || NO_BANK;
 
-// A way is shown whole, but while her digs show at its bank it is the stage she has dug to: 0 nothing, 1 and 2 the foot's third and two
-// thirds (RAMP_WHOLE: all). Nobody digs there when the page shows none.
-function ramp_stage(lv, left, lip) {
-  return show[WHO] >= 0 && lv.bank_x === left && lv.bank_y === lip ? show[SHOWN] : RAMP_WHOLE;
+// A way is shown whole, but while her digs show at its bank (a wild Rupar's, or his own Rupar's) it is the stage she has dug to: 0 nothing,
+// 1 and 2 the foot's third and two thirds (RAMP_WHOLE: all). Nobody digs there when the page shows none.
+function ramp_stage(sc, left, lip) {
+  const lv = bank_lv(sc.game);
+  if (lv.bank_x !== left || lv.bank_y !== lip) return RAMP_WHOLE;
+  const helped = dig_help_stage(sc.game, sc.now);
+  if (helped > 0) return helped;
+  if (help_walking(sc.game, sc.now) === 1) return 0;
+  return show[WHO] >= 0 ? show[SHOWN] : RAMP_WHOLE;
 }
 
 // Is the cut of the way at `at` in sight (`seen` says it of a tile of the picture).
@@ -190,7 +289,7 @@ const way_piece = (sc) => (sc.pieces_art === null || sc.pieces_art === undefined
 
 function ramp_put(port, art, sc, seen, at) {
   const piece = way_piece(sc);
-  const stage = ramp_stage(bank_lv(sc.game), at.x, at.y);
+  const stage = ramp_stage(sc, at.x, at.y);
   if (stage <= 0 || ramp_seen(sc, seen, at) === 0) return;
   const taken = wl_sprite_table(sc.wl, at.x + APRON, at.y + 1 + APRON, port.x, cut_table(art, piece, sc.light));
   const lut = taken === sc.wl.storm ? rain_table(taken) : taken;
