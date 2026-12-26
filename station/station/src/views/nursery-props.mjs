@@ -415,7 +415,7 @@ export function podView(view, m, spec, req) {
   const text = textIn(texts);
   const pair = row.kind === "pair", G = pair ? { ...Z, ...Z.pair } : Z;   // a pair's page adds its green (podpage.pair)
   const fr = frameOf(row.species), kind = S.cap(fr?.species.name ?? ""), free = S.capsuleFree(st) >= 0, mins = S.budMinutes(st, 0, settings), when = whenWords(Sg, mins);
-  text(Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
+  text(row.nm ? row.title : Sg.title, Z.title.x, Z.title.baseline, Z.title.role, "l");
   text(originOf(row, Sg, kind), Z.origin.x, Z.origin.baseline, Z.origin.role, "l");
   const { faces } = pair ? pairPill(st, Z, Sg, row, text) : { faces: [] };
   const alike = row.count > 1 ? Z.alike.rect : null; if (alike) text(fill(Sg.alike, { n: row.count }), alike[0], alike[1] + Z.alike.baseline, Z.alike.role, "c", alike[2]);

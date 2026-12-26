@@ -1445,7 +1445,8 @@
    "belowOne": "1 generation below",
    "vigourLower": "Vigour: lower.\nShe rests more.",
    "vigourLowerHelp": "Vigour: lower.\nShe rests more, and her help is weaker.",
-   "tucked": "since turn {n}"
+   "tucked": "since turn {n}",
+   "young": ["young · grows up", "{when}"]
   },
   "why": {
    "move": "{Room} {a} of 8, then {b} of 8",
@@ -1532,7 +1533,7 @@
     ],
     "young": [
      "{name} is still young",
-     "It grows up {when}"
+     "She grows up {when}"
     ],
     "resting": [
      "{name} is resting after a pair"
@@ -1604,6 +1605,7 @@
   },
   "wall": {
    "none": "No mibis yet",
+   "emptyLand": "Nobody is on your land yet",
    "emptyRoom": "Nobody lives in {room} yet. Move a mibi here from its card."
   },
   "backCancel": "Cancel",
