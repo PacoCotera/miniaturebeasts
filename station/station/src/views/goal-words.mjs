@@ -11,11 +11,11 @@ const article = (w) => S.aAn(w).split(" ")[0];
 // line carries the rest; sv.expOut is the Companion's dock record), else what the last dock brought home when it was supplies only
 // (`homeSaid`, kept until the next key press). null when neither holds.
 export function statusWords(sv, docked, frame, homeSaid) {
-  if (docked && sv?.expOut) return { text: frame.strings.goal.expOut, icons: "", plain: "" };
+  if (docked && sv?.expOut) return { text: aboardWords(sv, frame), icons: "", plain: "" };
   return homeSaid ? { text: homeSaid, icons: "", plain: "" } : null;
 }
-// Docked mid-expedition: the status line with what stays aboard (the Companion's hold, from its dock record), said for a few seconds
-// before the foot keeps the short line. null when no expedition is out; with nothing aboard the line is the short one.
+// Docked mid-expedition: the status line with what stays aboard (the Companion's hold, from its dock record): the foot's and the box's.
+// null when no expedition is out; with nothing aboard the line is the short one.
 export function aboardWords(sv, frame) {
   if (!sv?.expOut) return null;
   const pods = sv.aboardPods | 0, keeps = sv.aboardKeepsakes | 0;
@@ -25,6 +25,16 @@ export function aboardWords(sv, frame) {
   const stay = things.length === 1 && pods + keeps === 1 ? "stays" : "stay";
   const list = things.length > 2 ? [things.slice(0, -1).join(", "), things.at(-1)] : things;
   return fill(frame.strings.goal.expOutAboard, { things: list.join(" and "), stay });
+}
+// The foot's cells for the goal (UI ruling 12-26). Docked mid-expedition with something aboard the line is "The expedition is still out ·
+// <hold part>" and breaks at " · ": the middle keeps the first part and the right cell the hold part when the right cell has no words of
+// its own (`need` empty); when it has, the middle shows only the hold part. A hold part wider than its cell (`fits(cell, text)`, the
+// face's measure) says the plate's own line instead (strings.goal.expHoldShort); the box keeps the full count. Returns { subject, need? }.
+export function footCells(goal, need, fits, short) {
+  const [head, hold] = goal.aim === "expOut" ? goal.text.split(" · ") : [goal.text];
+  if (!hold) return { subject: goal.text };
+  const cell = need ? "subject" : "need", said = fits(cell, hold) ? hold : short;
+  return need ? { subject: said } : { subject: head, need: said };
 }
 // The empty room's nursery plate (no mibi yet): while a pod is on the shelf or growing, or a young waits in her capsule, it says what the foot's middle says (the goal's line); with no pod, null and the plate keeps its own words.
 export function podPlateWords(st, sv, settings, docked, frame) {

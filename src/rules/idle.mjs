@@ -146,7 +146,8 @@ function soft_check(game, lv, fx, fy) {
   if (!grid_holds(grid, fx, fy)) return CHECK_NONE;
   const kind = level_kind(lv, fy * grid.width + fx);
   if (kind !== T_WADE && kind !== T_SCREE) return CHECK_NONE;
-  if (level_rim(lv, game.x, game.y, game.facing) === 1) return CHECK_NONE;   // a rim line shuts the step whoever walks with him: the box says rock
+  // a rim line shuts the step whoever walks with him: the box says rock
+  if (level_rim(lv, game.x, game.y, game.facing) === 1) return CHECK_NONE;
   return walk_goes(game, lv, game.x, game.y, game.facing) === 1 ? CHECK_GO_ACROSS : CHECK_NEEDS_TULIKO;
 }
 
