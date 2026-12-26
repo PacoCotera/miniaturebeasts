@@ -76,8 +76,8 @@ test("item 5: where both parents are alike the stretch rings its one point in gr
   const px = pairingPicture({ size: [W, H], left: [0, 0, 0, 0], panel: { ground: [0, 0, 0] }, stands: [], names: [], bars: [bar], cards: [], ok: null });
   const at = (x, y) => Array.from(px.subarray((y * W + x) * 4, (y * W + x) * 4 + 4));
   const green = ([r, g, b]) => g > r + 40 && g > b + 40;
-  assert.ok(green(at(286, 290)), "green on the ring above the point: " + at(286, 290));
-  assert.ok(green(at(286, 322)), "and below it");
+  assert.ok(green(at(286, 288)), "green on the ring above the point: " + at(286, 288));
+  assert.ok(green(at(286, 324)), "and below it");
   assert.ok(!green(at(300, 306)), "the middle is not filled green");
   const wide = pairingPicture({ size: [W, H], left: [0, 0, 0, 0], panel: { ground: [0, 0, 0] }, stands: [], names: [], bars: [{ ...bar, range: [250, 320] }], cards: [], ok: null });
   assert.ok(green(Array.from(wide.subarray((306 * W + 286) * 4, (306 * W + 286) * 4 + 4))), "a real range is still a green stretch");

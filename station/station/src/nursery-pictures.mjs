@@ -155,7 +155,7 @@ function greenRange(out, stretch) {
   const cover = (px, py) => 0.85 * clamp01(0.5 - rrectSd(px, py, x0, y, width, height, height / 2));
   paintPage(out, x0 - 1, y - 1, x0 + width + 1, y + height + 1, (px, py) => [GREEN, cover(px, py)]);
   if (x1 - x0 >= stretch.d) return;
-  const across = stretch.d + 8, along = Math.max(stretch.d, width) + 8, mid = [(x0 + x1) / 2, y + height / 2];
+  const across = stretch.d + 12, along = Math.max(stretch.d, width) + 12, mid = [(x0 + x1) / 2, y + height / 2];
   ring(out, [mid[0] - along / 2, mid[1] - across / 2, along, across, across / 2], 2, GREEN);
 }
 // A cassette's look on a stretch (cassettes-own-1; pictures 6a and 6b): the blue mark of its copy with the small cassette above it, and
