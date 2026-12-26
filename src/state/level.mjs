@@ -1,7 +1,7 @@
 // What the rules read of one place: the place's record and the blocking table, the bush list with its tile map, the tiles no Call could
 // ever reach (they are never under the veil), how many tiles can be walked, and the line mask. Plain records and typed arrays.
 // store/level.mjs fills it from a place record; rules/lines.mjs is the one writer of the line mask and of the held set pieces.
-import { PLACE_MAX_W, PLACE_MAX_H, FEAT_MAX, FEAT_BUSH, T_ROCK, DIR_UP, DIR_DOWN } from '../data/walk.mjs';
+import { PLACE_MAX_W, PLACE_MAX_H, FEAT_MAX, FEAT_BUSH, T_ROCK, T_SCREE, DIR_UP, DIR_DOWN, DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { FACE_ROWS, BANK_SITES_MAX, GAP_SITES_MAX } from '../data/round.mjs';
 import { GAP_MAX } from '../data/dig-spot.mjs';
 import { FIT_SETS } from '../data/fit.mjs';
@@ -101,16 +101,27 @@ export function level_reached(lv, i) {
   return lv.grid.reach[i] !== 0 || (lv.way_n > 0 && level_way_at(lv, i % lv.grid.width, (i / lv.grid.width) | 0) >= 0) ? 1 : 0;
 }
 
-// The rim line a step from (x, y) toward `dir` crosses (the grid's bit), 0 for the lip's way down and the first face row's way up at a
-// dug way. The one place the rules ask.
-export function level_rim(lv, x, y, dir) {
-  const bit = (lv.grid.rim[y * lv.grid.width + x] >> dir) & 1;
-  if (bit === 0 || lv.way_n === 0) return bit;
+// Does the step from (x, y) toward `dir` cross a dug way: the lip's way down, the first face row's way up?
+function rim_dug(lv, x, y, dir) {
   for (let k = 0; k < lv.way_n; k++) {
     if (x !== lv.way_x[k] && x !== lv.way_x[k] + 1) continue;
-    if ((dir === DIR_DOWN && y === lv.way_y[k]) || (dir === DIR_UP && y === lv.way_y[k] + 1)) return 0;
+    if ((dir === DIR_DOWN && y === lv.way_y[k]) || (dir === DIR_UP && y === lv.way_y[k] + 1)) return true;
   }
-  return bit;
+  return false;
+}
+
+// Is (x, y) a tile of the place that is scree?
+function rim_scree(lv, x, y) {
+  return grid_holds(lv.grid, x, y) && level_kind(lv, y * lv.grid.width + x) === T_SCREE;
+}
+
+// The rim line a step from (x, y) toward `dir` crosses (the grid's bit), 0 for the lip's way down and the first face row's way up at a
+// dug way, and 0 where the tile he leaves or the tile he steps to is scree (the scree is the way over: the walk's own rules, soft ground,
+// decide who may stand on it). The one place the rules ask.
+export function level_rim(lv, x, y, dir) {
+  const bit = (lv.grid.rim[y * lv.grid.width + x] >> dir) & 1;
+  if (bit === 0 || rim_scree(lv, x, y) || rim_scree(lv, x + DIR_DX[dir], y + DIR_DY[dir])) return 0;
+  return lv.way_n > 0 && rim_dug(lv, x, y, dir) ? 0 : bit;
 }
 
 // Does tile (x, y) stop a step on its own: ground that blocks, or a bush.
