@@ -70,6 +70,7 @@ export const SAVE_BIOME_V = 3;
 export const MAP_W = 16;
 export const MAP_H = 20;
 export const MAP_CELLS = 320;
+export const LM_SPAN = MAP_CELLS + 1;   // a landmark is kept as land slot * LM_SPAN + cell + 1 (0: none): the land of its own place, in 16 bits
 export const ROWS_MAX = PLACE_MAX_H;   // seen rows of one place: the record's stride is the game's place height, one number
 
 // The old save's versions. The reference plays only SAVE_V_PLAY; it resets 7, 8 and 9 (play/src/realm/reset.mjs RESET_FROM) and

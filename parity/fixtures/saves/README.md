@@ -67,7 +67,7 @@ and `codec_write`: no record was written by a documented layout. Each commit is 
 | 55 | 8315ece57 | that commit's codec_write (the commit that made format 55: the vigour of each mibi; made by landmark-camp-1, the job that made 56) |
 | 56 | 4c89d73f1 | that commit's codec_write (the last commit of format 56 on main when this was made; made by homecoming-2a-trip-record, the job that made 57) |
 | 57 | 9f8e9b19c | that commit's codec_write (the last commit of format 57 on main when this was made; made by homecoming-3a-learned-data, the job that made 58) |
-| 58 | 3e2584f5e | that commit's codec_write (the head of PR 1503, the commit that made format 58; made by trip-days-own-2, the job that made 59) |
+| 58 | 3e2d0139d | that commit's codec_write (main's merge of PR 1503, the commit that made format 58; made by trip-days-own-2, the job that made 59) |
 
 A new format adds its own record here in the commit that makes it: write it with `write-frozen.mjs` at that commit, add its row, and add
 the names it added to `ADDED` in `state.mjs`.

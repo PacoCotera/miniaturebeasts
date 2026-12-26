@@ -5,7 +5,7 @@
 // reference's S.bay, S.report, S.turn, S.day.camps and ex.met).
 import { BAY, WEV_MAX } from '../data/cargo.mjs';
 import { POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, LAND_MEADOWS } from '../data/hold.mjs';
-import { KNOWN_MAX, LM_TRIP_MAX } from '../data/save-limits.mjs';
+import { KNOWN_MAX, LM_TRIP_MAX, LM_SPAN } from '../data/save-limits.mjs';
 import { REP_NONE } from '../data/end.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { camp_new } from './camp.mjs';
@@ -261,11 +261,12 @@ export function trip_habit_add(trip, row) {
   trip.habits |= 1 << row;
 }
 
-// A landmark found on the walk, in the place `cell`: kept once, up to LM_TRIP_MAX of them.
-export function trip_lm_add(trip, cell) {
+// A landmark found on the walk, in the place `cell` of the land of `slot`: kept once (as slot * LM_SPAN + cell + 1), up to LM_TRIP_MAX.
+export function trip_lm_add(trip, slot, cell) {
+  const code = slot * LM_SPAN + cell + 1;
   for (let i = 0; i < LM_TRIP_MAX; i++) {
-    if (trip.lm[i] === cell + 1) return;
-    if (trip.lm[i] === 0) { trip.lm[i] = cell + 1; return; }
+    if (trip.lm[i] === code) return;
+    if (trip.lm[i] === 0) { trip.lm[i] = code; return; }
   }
 }
 

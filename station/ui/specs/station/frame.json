@@ -217,7 +217,7 @@
    "incubator": {"parent": "home", "back": "Vivarium"},
    "probe": {"parent": "home", "back": "Vivarium", "states": ["docked", "away"], "spec": "bench.json"},
    "map": {"parent": "probe", "back": "Companion", "spec": "map.json", "note": "the Map room: opened from the Probe bench's door while the Companion is docked; ← goes back to the bench with the ring on the door"},
-   "crate": {"parent": "home", "back": "Receipt", "spec": "crate.json", "note": "the sealed crate an ended expedition brought, one thing lifted a press; opened by the dock; \u2190 goes to the Nursery's Home again page (the receipt later)"},
+   "crate": {"parent": "home", "back": "Receipt", "spec": "crate.json", "note": "the sealed crate an ended expedition brought, one thing lifted a press; opened by the dock; \u2190 goes to the receipt (the Home again page, the same screen); the receipt's \u2713 goes to the Nursery's first pod, or the room"},
    "settings": {"parent": "home", "back": "Vivarium", "spec": "settings.json", "note": "opened from Home's Settings knob; ← goes Home with the ring on the knob"},
    "idle": {"parent": "home", "back": null, "wake": "the first press only wakes"},
    "library": {"parent": "home", "back": "Vivarium", "states": ["all"], "spec": "library.json"},
