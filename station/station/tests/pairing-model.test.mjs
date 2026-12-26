@@ -69,7 +69,7 @@ test("Pair them refuses a pair where one rests, and accepts it once the pairing 
   const r = S.pairPod(st, sv, a, c, settings, T0 + 60000);
   assert.equal(r.ok, false); assert.equal(r.msg, "Tita rests until the next pairing time");
   assert.equal(st.tray.length, 1, "nothing was made"); assert.ok(!c.rests, "the one who did not pair is rested");
-  const trip = (n, walked) => ({ v: 1, n, days: 1, walked, places: [], carried: [] });
+  const trip = (num, walked) => ({ v: 1, n: num, days: 1, walked, places: [], carried: [] });
   const dock = (trips) => S.dockKey(st, { ...sv, wid: "w1", companionId: "c1", trips }, settings, T0 + 120000, true);
   assert.deepEqual(dock([trip(1, 1)]).rested, [], "an expedition of one place does not count"); assert.equal(S.pairTimeAway(st), 2);
   assert.deepEqual(dock([trip(1, 1), trip(2, 3)]).rested, [], "the first that counts"); assert.equal(S.pairTimeAway(st), 1);

@@ -251,10 +251,10 @@ function normalizeFeatures(st) {
 // Pairing time (additive, no schema bump): an older save keeps no clock of rests. `pairedAt` is dropped, everybody starts rested,
 // and the expeditions it already holds never count.
 function normalizePairTime(st) {
-  for (const m of st.mibis || []) delete m.pairedAt;
+  for (const mibi of st.mibis || []) delete mibi.pairedAt;
   const pt = st.pairTime;
   if (pt && typeof pt === "object" && pt.seen && typeof pt.seen === "object") { pt.walks = pt.walks | 0; pt.floor = pt.floor | 0; return; }
-  st.pairTime = { walks: 0, seen: {}, floor: Math.max(0, ...(Array.isArray(st.tripRecs) ? st.tripRecs : []).map((r) => r?.num | 0)) };
+  st.pairTime = { walks: 0, seen: {}, floor: Math.max(0, ...(Array.isArray(st.tripRecs) ? st.tripRecs : []).map((rec) => rec?.num | 0)) };
 }
 // What a record may lack after an older write.
 export function normalize(st, now = Date.now()) {
@@ -1374,7 +1374,7 @@ export function pairBlock(st, sv, a, b, settings = DEFAULT_SETTINGS) {
 // PAIR_TIME.length finished expeditions of PAIR_TIME.places places or more. st.pairTime = { walks, seen, floor }: the expeditions
 // counted so far (they count only while somebody rests), the last expedition number read for each Companion, and the newest
 // number an older save held when it was updated (those never count). Pair them refuses a pair where either one rests (restingLine).
-export const rests = (m) => !!m?.rests;
+export const rests = (mibi) => !!mibi?.rests;
 export const pairTimeAway = (st) => Math.max(0, PAIR_TIME.length - (st.pairTime?.walks | 0));
 export const anyRests = (st) => st.mibis.some(rests);
 // The refusal for a pair where one rests: names the first who rests; "" when both are rested.
@@ -1387,15 +1387,15 @@ export function restingLine(st, first, second) {
 // Returns the ids of the mibis rested now, or [].
 function turnPairTime(st, sv) {
   const pt = st.pairTime, key = String(sv?.companionId ?? ""), from = Number.isInteger(pt.seen[key]) ? pt.seen[key] : pt.floor;
-  const rows = (Array.isArray(sv?.trips) ? sv.trips : []).filter((r) => Number.isInteger(r?.n) && r.n > from).sort((a, b) => a.n - b.n);
+  const rows = (Array.isArray(sv?.trips) ? sv.trips : []).filter((trip) => Number.isInteger(trip?.n) && trip.n > from).sort((early, late) => early.n - late.n);
   let came = [];
   for (const row of rows) {
     pt.seen[key] = row.n;
     if (!anyRests(st) || (row.walked | 0) < PAIR_TIME.places) continue;
     pt.walks++;
-    if (pt.walks >= PAIR_TIME.length) { came = st.mibis.filter(rests); for (const m of came) m.rests = false; pt.walks = 0; }
+    if (pt.walks >= PAIR_TIME.length) { came = st.mibis.filter(rests); for (const mibi of came) mibi.rests = false; pt.walks = 0; }
   }
-  return came.map((m) => m.id);
+  return came.map((mibi) => mibi.id);
 }
 // The partners of an adult or an elder, in place order. A carried partner, docked or away (R4b), is kept in the list marked `away: true` (its face is drawn dimmed and it cannot be picked), not dropped.
 export const crossPartners = (st, sv, a, settings = DEFAULT_SETTINGS) => st.mibis.filter((m) => m !== a && !m.released && speciesOf(m) === speciesOf(a) && isAdult(st, m, settings)).map((m) => { const kin = directKinOf(st, a, m), away = isCarried(st, sv, m) || inStore(m); return kin || away ? { ...m, ...(away ? { away: true } : {}), ...(kin ? { family: kin.rel } : {}) } : m; });   // tucked away or on its way back: listed dimmed, never picked (the put-away rules); family: listed, marked with the relation, never picked
