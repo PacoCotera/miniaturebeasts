@@ -109,8 +109,9 @@ test("library: the place is named by the feature; with a goal it holds the card,
   assert.ok(words(after).includes("the saddle") && words(after).includes(`1 in 4 from ${best.names.join(" + ")}`), words(after).join("|"));
   assert.equal(picture(after).marks.length, 1);
   assert.equal(picture(after).alone.length, picture(before).alone.length + 1);
+  assert.ok(!words(after).includes(pods.strings.goal.bestPairWhen));
   for (const mibi of st.mibis) if (best.names.includes(S.cap(mibi.name))) mibi.rests = true;
-  assert.ok(words(page()).includes(`1 in 4 from ${best.names.join(" + ")}, at the next pairing time`), words(page()).join("|"));
+  assert.ok(words(page()).includes(pods.strings.goal.bestPairWhen), words(page()).join("|"));
   clearGoal(st, "S01");
   assert.equal(picture(page()).marks.length, 0);
 });

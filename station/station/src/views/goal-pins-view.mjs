@@ -1,6 +1,6 @@
 // The Library's place on a kind's page (the walkthrough's picture 7), titled with the feature's name (strings.goal.head). With a goal
 // set it holds the look's own card with the mark on its corner, its name, and "1 in 4 from Tita + Kenya" (goal-best.mjs; no pair
-// that can land it: the name alone). No goal: the empty box, as it was. Placed from library.json l2.board.side.pins.goal.
+// that can land it: the name alone), with "at the next pairing time" under it while either of the two rests. No goal: the empty box, as it was. Placed from library.json l2.board.side.pins.goal.
 import { frameOf } from "../genome.mjs";
 import { goalOf } from "../goal.mjs";
 import { traitOf } from "../goal-block.mjs";
@@ -27,7 +27,8 @@ export function goalPins(kind, writer, box) {
   text(goalLook(words, goal.look), place.nameDy, place.nameRole);
   if (best) {
     const odds = chanceWords(pods.strings.pairing, best.share);
-    text(fill(best.rests ? words.bestPairRests : words.bestPair, { odds, names: best.names.join(" + ") }), place.oddsDy, place.oddsRole);
+    text(fill(words.bestPair, { odds, names: best.names.join(" + ") }), place.oddsDy, place.oddsRole);
+    if (best.rests) text(words.bestPairWhen, place.oddsDy + place.oddsPitch, place.oddsRole);   // the editor's two lines: the chance, then "at the next pairing time"
   }
   return {
     alone: { ...at, kind: "shows", master: card?.master ?? null, window: card?.window ?? null, flip: false, rim: best ? "green" : "seen" },
