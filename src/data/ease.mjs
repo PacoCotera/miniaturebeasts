@@ -94,11 +94,12 @@ export const KEEP_RESTING = 8;
 // A hold that ended on a tell says whose habit began (the note's msg_b): the habit's row (low five bits), her kind (five bits: there
 // are 20), her id + 1 (0: none).
 // The row field also says what a creature did that is no habit (rows from KEEP_SAY_FIRST): the last of the habit rows is below it.
-export const KEEP_SAY_ASLEEP = 24;     // a napper falling asleep where she stopped
-export const KEEP_SAY_CURL = 25;       // curling up against the rain
-export const KEEP_SAY_GLOW = 26;       // a settled one starting to glow
-export const KEEP_SAY_ENDED = 27;      // one of these ended in sight
-export const KEEP_SAY_FIRST = 24;
+// The numbers stay as saves hold them (a held note is kept in the save): rows 24 and 25 are not used.
+export const KEEP_SAY_ASLEEP = 26;     // a napper falling asleep where she stopped
+export const KEEP_SAY_CURL = 27;       // curling up against the rain
+export const KEEP_SAY_GLOW = 28;       // a settled one starting to glow
+export const KEEP_SAY_ENDED = 29;      // one of these ended in sight
+export const KEEP_SAY_FIRST = 26;
 export const KEEP_TELL_KIND_SHIFT = 5;
 export const KEEP_TELL_WHO_SHIFT = 10;
 export const KEEP_SHOWN = 9;   // a habit's beat was shown in the wait: the beat's line stands, the hold says nothing

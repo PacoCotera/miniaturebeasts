@@ -150,11 +150,25 @@ function tell_pack(place, at, row) {
   return row | (place.cr_sp[at] << KEEP_TELL_KIND_SHIFT) | ((place.cr_id[at] + 1) << KEEP_TELL_WHO_SHIFT);
 }
 
+// The slot of the creature whose tell line was shown in this wait (the MSG_HAB_TELL note's id, first >> 3 less one) while she has a row
+// to say, else -1: with two in a tell, the line he reads names her, not the first found.
+function tell_noted(game, place) {
+  if (tell_line_shown(game) === false) return -1;
+  for (let k = game.note_n - 1; k >= 0; k--) {
+    if (game.note_kind[k] !== MSG_HAB_TELL) continue;
+    const at = slot_of(place, (game.note_a[k] >> 3) - 1);
+    return at >= 0 && tell_row(place, at) !== 0 ? at : -1;
+  }
+  return -1;
+}
+
 // Whose tell a hold that ended on one was, as the note's msg_b (data/ease.mjs KEEP_TELL_*): the creature in sight that began one in the
 // wait (her habit's row, or what she did), else one whose habit plays (in sight, or out of it with her tell line shown to him: the veil
 // lifts within ten tiles, at night and in a bank his sight is shorter), else one that was in a tell and is not now (it ended); 0 when none.
 function tell_who(game) {
   const place = game_here(game);
+  const told = tell_noted(game, place);
+  if (told >= 0) return tell_pack(place, told, tell_row(place, told));
   for (let i = 0; i < place.cr_n; i++) {
     const row = tell_counts(game, place, i) ? tell_row(place, i) : 0;
     if (row !== 0 && tell_before_at(place.cr_id[i]) < 0) return tell_pack(place, i, row);
