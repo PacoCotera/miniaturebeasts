@@ -11,9 +11,14 @@ export function message_split(st, text) {
   return { own: text({ ...st, msg_kind: MSG_NONE }), standing: text(st) };
 }
 
+// The standing lines the reference draws and the released game does not (main-health-rows-2: "A Loika keeps to the meadow, <way>",
+// "<name> eats fruit · pick it from a bush", "<name> · Read her prints"). Where the released game's standing line is empty the check
+// expects empty, not the reference's line; where the game says anything else the reference's line still stands as the expected one.
+const RELEASED_SILENT = [/^A Loika keeps to the meadow, [a-z-]+$/, /^.+ eats fruit · pick it from a bush$/, /^.+ · Read her prints$/];
+
 // The columns of one press: [name, reference's words, rewrite's words]. `teach` only when the reference's press was recorded with a frame (ref_teach is a string, not undefined).
 export function message_columns(ref_msg, ref_teach, split) {
   const columns = [['message', ref_msg, split.own]];
-  if (ref_teach !== undefined) columns.push(['teach', ref_teach, split.standing]);
+  if (ref_teach !== undefined) columns.push(['teach', split.standing === '' && RELEASED_SILENT.some((re) => re.test(ref_teach)) ? '' : ref_teach, split.standing]);
   return columns;
 }
