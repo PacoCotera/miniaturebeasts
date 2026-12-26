@@ -227,6 +227,7 @@ test("two crates in one dock open one after another, oldest first; the counters 
 test("a walk that carried nothing opens an empty crate once: sealed, and one ✓ closes it; it waits as a crate does", () => {
   const { host: h, result: r } = dock({ pods: [], trips: [{ n: 5, days: 1, walked: 1 }] });
   assert.equal(S.need(h.st, h.sv, settings, h.ui).text, "A crate waits", "waiting, the foot says so");
+  assert.deepEqual(S.idleKey(h.st, h.sv, settings), { key: "crates", n: 1 }, "Idle counts the empty crate too");
   showCrate(h, r, "home");
   const c = h.ui.crate; assert.equal(c.crate.things.length, 0); assert.equal(c.crate.num, 5);
   assert.equal(S.emptyWaiting(h.st).length, 0, "shown once"); assert.equal(S.need(h.st, h.sv, settings, h.ui).text, "", "nothing waits any more");
@@ -244,4 +245,14 @@ test("an empty crate and a full one come in the order of their numbers", () => {
   const { host: h, result: r } = dock({ pods: [1], trips: [{ n: 99, days: 2, walked: 3 }] });
   showCrate(h, r, "home"); const c = crateWords(h);
   assert.ok(c.things > 0, "the lower-numbered, full crate first"); assert.equal(c.queue, 1);
+});
+
+test("a full crate then an empty one: the empty one's ✓ leaves to the Nursery", () => {
+  const { host: h, result: r } = dock({ pods: [1], trips: [{ n: 99, days: 2, walked: 3 }] });
+  showCrate(h, r, "home");
+  for (let press = 0; press < 3; press++) intentCrate(h, "crate.next", "confirm");   // open, pod, supplies
+  intentCrate(h, "crate.next", "confirm");
+  assert.equal(h.ui.crate.crate.num, 99); assert.equal(h.ui.crate.opened, false);
+  intentCrate(h, "crate.next", "confirm");
+  assert.equal(h.ui.crate, null, "the empty crate closed"); assert.deepEqual(h.going.at(-1), "pods");
 });
