@@ -422,14 +422,16 @@ export const aboardCrates = (st, sv) => (sv && Array.isArray(sv.bay) ? sv.bay : 
 // The trip record of every ended expedition (homecoming-2a): its number, days and places walked, sent whether or not a crate was sealed.
 // Each is kept once in st.tripRecs (the last TRIPS_KEPT): { num, days, walked, crate }, crate true when a sealed crate came with it.
 // The crate carries it (crossCrates puts days and walked on the crate it holds); one with no crate is the empty crate record (emptyTrips).
+// It also carries the habits noted (habit rows, whole numbers) and the landmarks found (names) on that expedition; a record without them reads as none.
 // A trip an older Companion sent has no days: it is skipped, and an older crate has none (read as none).
 const TRIPS_KEPT = 40;
+const learnedOf = (row) => ({ habits: (Array.isArray(row.habits) ? row.habits : []).filter(Number.isInteger), landmarks: (Array.isArray(row.landmarks) ? row.landmarks : []).filter((name) => typeof name === "string") });
 const tripFresh = (st, row) => !!row && Number.isInteger(row.n) && Number.isInteger(row.days) && !st.tripRecs.some((kept) => kept.num === row.n);
 export function keepTrips(st, sv) {
   if (!Array.isArray(st.tripRecs)) st.tripRecs = [];
   const aboard = (sv && Array.isArray(sv.bay) ? sv.bay : []).concat(st.devBay, st.bayHeld);
   for (const row of sv && Array.isArray(sv.trips) ? sv.trips : []) {
-    if (tripFresh(st, row)) st.tripRecs.push({ num: row.n, days: row.days, walked: row.walked | 0, crate: aboard.some((crate) => crate.n === row.n) });
+    if (tripFresh(st, row)) st.tripRecs.push({ num: row.n, days: row.days, walked: row.walked | 0, ...learnedOf(row), crate: aboard.some((crate) => crate.n === row.n) });
   }
   st.tripRecs = st.tripRecs.slice(-TRIPS_KEPT);
 }
@@ -443,7 +445,7 @@ export function crossCrates(st, sv) {
   for (const crate of aboardCrates(st, sv)) {
     if (st.bayHeld.length >= BAY_MAX) break;
     const held = JSON.parse(JSON.stringify(crate)), rec = st.tripRecs.find((kept) => kept.num === crate.n);
-    if (rec) { held.days = rec.days; held.walked = rec.walked; }
+    if (rec) { held.days = rec.days; held.walked = rec.walked; held.habits = rec.habits ?? []; held.landmarks = rec.landmarks ?? []; }
     st.bayHeld.push(held); crossed.push(crate.id);
   }
   st.devBay = st.devBay.filter((c) => !crossed.includes(c.id));
