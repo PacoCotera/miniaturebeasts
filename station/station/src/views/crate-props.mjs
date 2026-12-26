@@ -179,8 +179,7 @@ function learnedProps(context, pic) {
   const { Sg, crate } = context, L = Sg.learned, learned = learnedOf(crate), regions = { picture: { crate: pic("crate-open-done-230x176", [230, 176]) } };
   if (learned.kinds.length) {
     regions.kinds = { label: L.kinds, items: learned.kinds.map((id) => {
-      const face = `mibi-face-${id}-${PAINTED_COAT[id] ?? "between-dark"}-40x40`;   // the kinds with a painted coat have a face; the others have their name alone
-      return { name: kindName(id), face: PAINTED_COAT[id] ? pic(face, [40, 40]) : "" };
+      return { name: kindName(id), face: PAINTED_COAT[id] ? context.req({ kind: "kindface", id: `kindface:${id}`, species: id }) : "" };   // the kinds with a painted coat have a face; the others have their name alone
     }) };
   }
   if (learned.habits.length) regions.habits = { label: L.habits, lines: learned.habits.map((one) => fill(L.habit, { kind: kindName(one.species), habit: one.word })) };

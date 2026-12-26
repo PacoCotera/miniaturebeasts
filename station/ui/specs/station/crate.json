@@ -185,10 +185,10 @@
    "top": 112,
    "label": { "role": "eyebrow", "gap": 8 },
    "section": 22,
-   "kinds": { "face": 40, "perRow": 4, "colStep": 122, "rowGap": 6, "name": "body", "nameGap": 8 },
+   "kinds": { "face": 44, "perRow": 4, "colStep": 122, "rowGap": 6, "name": "body", "nameGap": 8 },
    "habits": { "role": "body", "pad": 2 },
    "landmarks": { "gap": 14, "name": "body", "nameGap": 8 },
-   "note": "What you learned (sheet step 5): the empty open crate at the left (the receipt's panel and crate), at the right the head and a section for each thing the trip taught: the kinds met (a round face, 40 px, and the name; a kind with no painted face has its name alone), the habits noted (the game's own words), the landmarks found (the signed pieces of ui/assets/land/landmarks at their own size, all standing on one ground line, the name under it). A section the trip has nothing for is not drawn; the sections flow down from `top`."
+   "note": "What you learned (sheet step 5): the empty open crate at the left (the receipt's panel and crate), at the right the head and a section for each thing the trip taught: the kinds met (a round face, 64 px drawn at 44, and the name; a kind with no painted face has its name alone), the habits noted (the game's own words), the landmarks found (the signed pieces of ui/assets/land/landmarks at their own size, all standing on one ground line, the name under it). A section the trip has nothing for is not drawn; the sections flow down from `top`."
   }
  },
  "focus": {
