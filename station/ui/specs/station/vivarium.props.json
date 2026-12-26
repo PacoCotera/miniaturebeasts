@@ -46,6 +46,14 @@
      "description": "[dx, dy, W, H] of the curl in its picture: the ring and the tag of a sleeping resident are measured from it"
     },
     "care": {"type": "object", "required": ["picture"], "additionalProperties": false, "properties": {"picture": {"type": "string"}, "ring": {"type": "string"}, "ringDx": {"type": "integer"}, "ringDy": {"type": "integer"}, "figure": {"type": "array", "items": {"type": "integer"}, "minItems": 4, "maxItems": 4}, "start": {"type": "integer"}, "until": {"type": "integer"}}, "description": "S5 step 4 (care.json): her kind's care pose while the care ring is on her; she is held where she stands and the pose is drawn in place of her stand, its foot on the same feet line"},
+    "pictureM": {
+     "type": "string",
+     "description": "her picture turned over, for a still that faces the other way (home.c)"
+    },
+    "facesLeft": {
+     "type": "boolean",
+     "description": "her coat's picture is painted facing left"
+    },
     "seed": {
      "type": "integer"
     },

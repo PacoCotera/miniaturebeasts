@@ -1,5 +1,5 @@
 {
- "total": 2715761,
+ "total": 2715793,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -12,9 +12,9 @@
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
   "the tables by creature id (the night's record and her pages)": 56495,
   "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 37402
+  "the game record, without its places": 37418
  },
- "internal": 170760,
+ "internal": 170792,
  "raises": [
   {
    "before": 2496710,
@@ -678,6 +678,17 @@
    ],
    "why": "her walk to the bank: 6 bytes",
    "commit": "2201371cea"
+  },
+  {
+   "before": 2715761,
+   "after": 2715793,
+   "rows": [
+    "the total: 2715761 -> 2715793",
+    "the internal rows: 170760 -> 170792",
+    "the game record, without its places: 37402 -> 37418"
+   ],
+   "why": "LEAD RULING (bus 9b12dd7464, 12-26 05:15; the lead's ruling, not the owner's; in decisions.md): yes, raise the memory floor by 32 bytes, no more, for the byte-each version (days and places, held at 255) of the trip record, PR 1481. Reason: the homecoming the owner approved needs the two numbers, the fit round was tried, and narrowing the partner field would change the frozen record for more risk.",
+   "commit": "76a0c0fd7e"
   }
  ]
 }

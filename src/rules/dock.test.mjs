@@ -514,15 +514,15 @@ test('an expedition that explored is a trip: its number, the grounds entered as 
   g.place[11].entered = 1;   // a place of an earlier expedition: not a ground of this trip (tripPlace is the expedition's own)
   const w = { lv: Array.from({ length: 320 }, (_, i) => ({ ground: i === 7 ? 3 : i === 11 ? 2 : 0 })) };
   dock_carry_add(g.dock, 12);
-  dock_trip_note(g, w, 4);
+  dock_trip_note(g, w, 4, 2, 3);
   const d = g.dock;
-  assert.deepEqual([d.trip_n, d.trip_num[0], d.trip_places[0], d.trip_storm[0], d.trip_partner[0], d.trip_carried_n[0], d.trip_carried[0]], [1, 4, 1 | 8, 0, -1, 1, 12]);
+  assert.deepEqual([d.trip_n, d.trip_num[0], d.trip_places[0], d.trip_storm[0], d.trip_partner[0], d.trip_carried_n[0], d.trip_carried[0], d.trip_days[0], d.trip_walked[0]], [1, 4, 1 | 8, 0, -1, 1, 12, 2, 3]);
   const out = dock_out_new();
   dock_offer(g, out);
-  assert.deepEqual([out.trip_n, out.trip_num[0], out.trip_places[0]], [1, 4, 9]);
+  assert.deepEqual([out.trip_n, out.trip_num[0], out.trip_places[0], out.trip_days[0], out.trip_walked[0]], [1, 4, 9, 2, 3]);
   dock_trips_handed(g.dock);
   assert.equal(d.trip_n, 0);
-  for (let n = 1; n <= TRIP_MAX + 2; n++) dock_trip_note(g, w, n);
+  for (let n = 1; n <= TRIP_MAX + 2; n++) dock_trip_note(g, w, n, 1, 0);
   assert.equal(d.trip_n, TRIP_MAX);
   assert.deepEqual([d.trip_num[0], d.trip_num[TRIP_MAX - 1]], [3, TRIP_MAX + 2], 'the oldest go when the list is full');
 });

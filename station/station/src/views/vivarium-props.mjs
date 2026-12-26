@@ -256,6 +256,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   resolve["plate.first"] = firstLive(plates) ?? "";
   resolve["room.lit"] = lit;
   resolve["card.of"] = (card.id ? targetOf(+card.id) || firstMibi : null) || resolve["plate.first"] || lit;   // the card's mibi where she stands in this room, else the room's first mibi, else the card's first live plate (a mibi tucked away: Bring back; no mibi at all: the nursery's)
+  resolve["card.back"] = card.id != null ? resolve["card.of"] : lit;   // ◀ ▲ from a plate: its mibi; the empty card: the lit chip
   const nav = { targets, plates, lit };
 
   // ---- the bottom line and the why line ----
@@ -264,6 +265,8 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   const ringed = /^feature\.(\d+)$/.exec(cur ?? "");   // the ring is on a built feature: its own line (call.mjs)
   const line = featLine ?? (ringed ? callLine({ ok: null, subject: "", back: "", need: null }, st, +ringed[1], ring)
     : lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods, wading: m.wading, care: careOn, frame, now: m.now ?? Date.now() }));
+  const careHere = careOn && careOn.room === shown && (ringed || idOf(cur) != null);   // the moment lasts: ✓ Be with her
+  if (!featLine && careHere) C.offerLine(line, S.mibiById(st, +careOn.id), careOn);
   const props = { state, view, regions, focus: { cur, targets: targets.map(({ id, group, index }) => ({ id, group, ...(index != null ? { index } : {}) })), resolve } };
   return { props, line, requests, top: {}, nav: { ...nav, cur, card: card.id != null ? +card.id : null } };
 }
@@ -273,7 +276,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
 function featureRows(ctx, pick) {
   const { st, settings, shown, all, pic, slot } = ctx;
   const facesOf = (kind) => F.kindOf(kind).faces
-    .map((species) => all.find((one) => S.speciesOf(one) === species)).filter(Boolean).map((one) => pic(one, [36, 37], "vivariumFace36"));
+    .map((species) => all.find((one) => S.speciesOf(one) === species)).filter(Boolean).map((one) => pic(one, [26, 27], "vivariumFace26"));
   return F.kindsOf(st, shown).map((kind) => {
     const words = F.buildWords(st, settings, kind);
     return { id: "feat." + kind, name: words.name, likes: F.kindOf(kind).likes, price: words.price, time: words.rowTime,

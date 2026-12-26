@@ -123,6 +123,15 @@ static const focus_target_t *best(const focus_target_t *t, int n, origin_t o, co
 static const char *res_of(const focus_resolve_t *r, int nr, const char *sel) { for (int i = 0; i < nr; i++) if (strcmp(r[i].sel, sel) == 0) return r[i].id; return ""; }
 static const group_t *group_named(const focus_graph_t *g, const char *name) { for (int i = 0; i < g->ng; i++) if (strcmp(g->g[i].name, name) == 0) return &g->g[i]; return NULL; }
 static void put(char *out, int cap, const char *id) { snprintf(out, (size_t)cap, "%s", id); }
+static int axis_step(const group_t *gr, int dir) { return gr->axis == 'v' ? (dir == FOCUS_DOWN ? 1 : dir == FOCUS_UP ? -1 : 0) : (dir == FOCUS_RIGHT ? 1 : dir == FOCUS_LEFT ? -1 : 0); }
+/* the next target along the group's axis (the group's targets by index, one step from the ring's place), NULL at the end or for a key across it */
+static const focus_target_t *axis_next(const group_t *gr, const focus_target_t *t, int n, const focus_target_t *c, const char *gname, int dir) {
+  const int step = axis_step(gr, dir); if (!step) return NULL;
+  const focus_target_t *items[FOCUS_TARGETS]; int ni = 0, at = -1;
+  for (int i = 0; i < n && ni < FOCUS_TARGETS; i++) if (ingroup(&t[i], gname)) { int j = ni++; while (j > 0 && items[j - 1]->index > t[i].index) { items[j] = items[j - 1]; j--; } items[j] = &t[i]; }
+  for (int i = 0; i < ni; i++) if (items[i] == c) at = i;
+  return at >= 0 && at + step >= 0 && at + step < ni ? items[at + step] : NULL;
+}
 int focus_move(const focus_graph_t *g, const focus_target_t *t, int n, const char *cur, int dir, const focus_resolve_t *res, int nres, const int *roomAt, char *out, int cap) {
   const int is_room = g->roomKey[0] && strcmp(cur, g->roomKey) == 0;
   const focus_target_t *c = by_id(t, n, cur);
@@ -133,7 +142,8 @@ int focus_move(const focus_graph_t *g, const focus_target_t *t, int n, const cha
   const group_t *gr = group_named(g, gname);
   /* (0) a stepper key steps: the ring stays */
   if (gr && (gr->stepper & (1 << dir))) { put(out, cap, cur); return 1; }
-  /* (1) the group's edge */
+  /* (1) the group's edge; on an axis group it is only the end: a step along the axis comes first */
+  if (c && gr && gr->axis) { const focus_target_t *next = axis_next(gr, t, n, c, gname, dir); if (next) { put(out, cap, next->id); return 0; } }
   if (gr && gr->edge[dir].n) {
     const edge_t *e = &gr->edge[dir];
     for (int k = 0; k < e->n; k++) {
@@ -151,15 +161,7 @@ int focus_move(const focus_graph_t *g, const focus_target_t *t, int n, const cha
     for (int i = 0; i < gr->norder; i++) if (by_id(t, n, gr->order[i])) { if (strcmp(gr->order[i], cur) == 0) pos = np; present[np++] = i; }
     if (pos >= 0) { int to = pos + (dir == FOCUS_DOWN ? 1 : -1); if (to < 0 || to >= np) put(out, cap, cur); else put(out, cap, gr->order[present[to]]); return 0; }
   } else if (c && gr && gr->axis) {
-    int step = gr->axis == 'v' ? (dir == FOCUS_DOWN ? 1 : dir == FOCUS_UP ? -1 : 0) : (dir == FOCUS_RIGHT ? 1 : dir == FOCUS_LEFT ? -1 : 0);
-    if (step) {
-      /* the group's targets by index (a stable insertion sort over a small list), the ring's place, one step */
-      const focus_target_t *items[FOCUS_TARGETS]; int ni = 0;
-      for (int i = 0; i < n && ni < FOCUS_TARGETS; i++) if (ingroup(&t[i], gname)) { int j = ni++; while (j > 0 && items[j - 1]->index > t[i].index) { items[j] = items[j - 1]; j--; } items[j] = &t[i]; }
-      int at = -1; for (int i = 0; i < ni; i++) if (items[i] == c) at = i;
-      if (at >= 0 && at + step >= 0 && at + step < ni) put(out, cap, items[at + step]->id); else put(out, cap, cur);
-      return 0;
-    }
+    if (axis_step(gr, dir)) { put(out, cap, cur); return 0; }   /* the ends stop: never a wrap */
   }
   /* (3) the state's fallback */
   if (g->spatial) { const focus_target_t *to = best(t, n, o, NULL, cur, 2, 0); if (to) { put(out, cap, to->id); return 0; } }

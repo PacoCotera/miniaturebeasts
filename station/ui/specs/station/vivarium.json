@@ -304,11 +304,11 @@
     ],
     "keepOut": [
      248,
-     478,
+     454,
      192,
-     66
+     90
     ],
-    "startWiden": 25,
+    "startWiden": 96,
     "box": "the figure's box x within 8 .. 680 − W (its ink 8 px inside the window: the clamp, the foot point within [cx + 8 + L, cx + 680 − R]), feetY on the room's levels moved to the window (painting − (cx, 8)); a join is taken only when the figure stands whole at both its ends",
     "keepOutRule": "a walker's foot point (F.x, feetY) meets K exactly when K.x <= F.x < K.x + K.w and feetY > K.y: K is the bed's span, from the top of the tallest measured curl on the bed (footY − curlH) to the window's foot, so that no walker stands among the sleepers; derived by station/tools/make-keepout.mjs from the measured curls (and checked), never typed",
     "start": "one draw r: the level (1 start in rules.walk.levelOneIn on a raised level while the raised cap allows), then room_point on it (⌈w/4⌉ inside each end), up to 8 draws, off keepOut; fallback main's leftmost point at its top",
@@ -369,7 +369,7 @@
     "max": 2,
     "pose": "nap",
     "pitch": 128,
-    "footY": 543,
+    "footY": 519,
     "centre": 344,
     "places": {
      "1": [
@@ -387,32 +387,32 @@
       96,
       99
      ],
-     "box": "[footX − 48, 444, 96, 99]"
+     "box": "[footX − 48, 420, 96, 99]"
     },
     "juvenile": {
      "size": [
       96,
       99
      ],
-     "box": "[footX − 48, 444, 96, 99]"
+     "box": "[footX − 48, 420, 96, 99]"
     },
     "ink": {
      "max": [
       96,
       88
      ],
-     "rule": "the nap pose's ink is at most 96 wide and 88 tall, centred on footX and bottom-aligned on footY: at most [footX − 48, 455, 96, 88]; two sit on the 192 px bed (248 to 440), side by side",
+     "rule": "the nap pose's ink is at most 96 wide and 88 tall, centred on footX and bottom-aligned on footY: at most [footX − 48, 431, 96, 88]; two sit on the 192 px bed (248 to 440), side by side",
      "rects": {
       "2": [
        [
         232,
-        455,
+        431,
         96,
         88
        ],
        [
         360,
-        455,
+        431,
         96,
         88
        ]
@@ -781,7 +781,8 @@
     "right": [
      {
       "nearestIn": "resident",
-      "ahead": true
+      "ahead": true,
+      "sameRow": true
      },
      "plate.first",
      "none"
@@ -789,7 +790,8 @@
     "up": [
      {
       "nearestIn": "resident",
-      "ahead": true
+      "ahead": true,
+      "nearestRow": true
      },
      "room.lit",
      "none"
@@ -797,7 +799,8 @@
     "down": [
      {
       "nearestIn": "resident",
-      "ahead": true
+      "ahead": true,
+      "nearestRow": true
      },
      "none"
     ]
@@ -809,10 +812,10 @@
       "nearestIn": "plate",
       "ahead": true
      },
-     "card.of",
+     "card.back",
      "none"
     ],
-    "left": "card.of",
+    "left": "card.back",
     "right": "none"
    },
    "room": {
@@ -846,7 +849,8 @@
    "feat.first": "Add a feature: the panel's first row",
    "plate.first": "the card's first live plate (Look, unless held), else the first plate",
    "room.lit": "the lit chip (the room shown)",
-   "card.of": "the card's mibi's own target in the field wherever it now stands, else the lit chip"
+   "card.of": "the card's mibi's own target in the field wherever it now stands, else the lit chip",
+   "card.back": "card.of; on the empty card (no mibi) the lit chip, so ◀ and ▲ from the nursery plate reach the room tabs"
   },
   "rings": "a resident `feet` (sleepers too; raised 8 px with a carried mibi); a chip, a plate, a house place and a cold box `round`",
   "primitives": "lvgl-switch.md §2.6.1 governs: the edge forms, the order of a move and the integer scores on doubled centres; `axis` walks the group's present targets by index and stops at the ends",
@@ -1164,7 +1168,8 @@
   "resolveFor": {
    "plate.first": "plate.0",
    "room.lit": "room.0",
-   "card.of": "resident.bean"
+   "card.of": "resident.bean",
+   "card.back": "resident.bean"
   },
   "wall": {
    "fallback": "none",
@@ -1265,15 +1270,15 @@
   "title": [720, 84, 272, 28],
   "sub": [720, 114, 272, 20],
   "row": {
-   "note": "one layout for keys and taps: the 52 px picture on the left, the name with its price and minutes on its right, the ground word under the name, the kinds' faces on the right under the price (up to three, 36 x 37 px, the Wall's small face, each over 6 px of the one before): the faces never cover the words; the row is 74 tall on a 78 pitch so five rows (Boulders: turf, path, shelf, shingle, dew cup) end above the bottom line, and nothing overlaps",
+   "note": "one layout for keys and taps: the 52 px picture on the left, the name with its price and minutes on its right, the ground word under the name, the kinds' faces on the right under the price (up to five, 26 x 27 px, a smaller face than the Wall's, each over 11 px of the one before): the faces never cover the words; the row is 74 tall on a 78 pitch so five rows (Boulders: turf, path, shelf, shingle, dew cup) end above the bottom line, and nothing overlaps",
    "first": [720, 142, 272, 74],
    "pitch": 78,
    "picture": [8, 12, 52, 52],
    "name": [68, 8],
    "price": [172, 8],
    "likes": [68, 32],
-   "faces": [176, 30, 36, 37],
-   "facesPitch": 30
+   "faces": [176, 30, 26, 27],
+   "facesPitch": 15
   },
   "ring": {
    "dash": [6, 4],

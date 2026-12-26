@@ -38,8 +38,11 @@ test("the nursery is the page state: the stage is one picture and the words are 
 });
 
 test("three capsules, three states: ready to hatch, growing with its time left, free", () => {
-  const { st } = home([podOf(0, "pond", 1), podOf(1, "pond", 2)]);
+  const { st, sv } = home([podOf(0, "pond", 1), podOf(1, "pond", 2), podOf(2, "pond", 3)]);
   S.growPod(st, st.tray[0], settings, T0 - 60 * MIN); S.growPod(st, st.tray[0], settings, T0 - 2 * MIN);
+  const u = base(), h = host(st, sv, u);
+  openNursery(h, { pod: st.tray[0].id });
+  assert.deepEqual(u.ring, { z: "caps", i: 0 }, "with a pod on the shelf and another ready, the ring starts on the ready capsule");
   const t = texts(props(st, base(), T0));
   assert.ok(t.includes(Sg.readyToHatch), "ready to hatch: " + t.join(" | ")); assert.ok(t.some((x) => /^\d+ min$/.test(x)), "the time left: " + t.join(" | ")); assert.ok(t.includes(Sg.free));
 });

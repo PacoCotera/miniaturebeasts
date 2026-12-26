@@ -115,6 +115,10 @@ test('◀ ▶ stay in their row: at its end the page turns at once; coming back 
   for (let k = 0; k < 12; k++) cargo_key(game, ACT_RIGHT);
   assert.equal(cargo_key(game, ACT_RIGHT), CASE_RIDING);
   assert.equal(cargo_key(game, ACT_LEFT), 0, 'the bracket stays in the row, the first left press moves along it');
+  const from = log.length;
+  cargo_show(new Uint8Array(450 * 600), hart, art, game, 4);
+  const said = said_since(log, from).map(String);
+  assert.equal(said.some((text) => text.includes('▶ Riding')), false, 'the foot names Riding only where ▶ turns the page');
   cargo_hide();
 });
 

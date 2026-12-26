@@ -185,7 +185,7 @@ export function end_run(game, world) {
   }
   game_count_exp(game);
   game_last_in_take(game);   // this expedition's places are the last expedition's (:3919); a waited end, returned above, leaves them
-  if (places > 0) dock_trip_note(game, world, expedition_count);   // an expedition that explored is a trip for the Station
+  dock_trip_note(game, world, expedition_count, days, places);   // every ended expedition is a trip for the Station, an empty one too
   const kind = end_seal(game, world, branch, expedition_count, trip);
   trip_met_clear(game.trip);
   report_set(game.report, { kind, number: expedition_count, days, places, tier, data: 0, acts: game.moments }, SEAL);
