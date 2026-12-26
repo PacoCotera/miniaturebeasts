@@ -26,7 +26,7 @@ import {
 import { WORD_FIND_HER } from '../data/map-words.mjs';
 import { WORD_HER_KIND_UNTUVA, WORD_HER_KIND_TUIKIS, WORD_HER_KIND_PEPLOS, WORD_HER_KIND_RUPAR,
   WORD_HER_KIND_AZKON, WORD_HER_KIND_WICKLE, WORD_HER_KIND_TULIKO } from '../data/ease-words.mjs';
-import { SP_LOIKA, SP_TUIKIS, SP_PEPLOS, SP_RUPAR, SP_AZKON, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
+import { SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_PEPLOS, SP_RUPAR, SP_AZKON, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
 import { WORD_SHARP, WORD_SHARP_LEFT, WORD_SHARP_SAID, WORD_SHARP_LIKE, WORD_SHARP_PAID, WORD_SHARP_REFUSE, WORD_SHARP_SHORT } from '../data/young-words.mjs';
 import { screen_root, screen_hide_message, message_lines_show } from './screen.mjs';
 import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
@@ -241,6 +241,11 @@ const PAGE_KIND = new Map([
 const PAGE_KIND_UNTUVA = { word: WORD_HER_KIND_UNTUVA, picture: 'her_untuva' };
 const page_kind = (rec) => PAGE_KIND.get(rec.name_no >> 8) ?? PAGE_KIND_UNTUVA;
 const kind_word = (rec) => page_kind(rec).word;
+// The key in the probe art of a kind's page picture; null for the Loika (her face) and for a kind with none (the Riding page's).
+export function her_picture_key(sp) {
+  if (sp === SP_UNTUVA) return PAGE_KIND_UNTUVA.picture;
+  return sp === SP_LOIKA ? null : (PAGE_KIND.get(sp)?.picture ?? null);
+}
 const picture_of = (rec) => ui.art[page_kind(rec).picture].dsc;
 
 // Her kind beside her name, or under it where the name is long. Returns where the text column starts.
