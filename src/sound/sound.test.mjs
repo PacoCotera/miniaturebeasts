@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  EV_COUNT, EV_MOVED, EV_TOOK, EV_PUSHED, EV_TOOK_POD, EV_FED, EV_TOOK_LEFT, EV_TOOK_HER, EV_TELL, EV_STRIKE_LANDED, EV_REFUSED,
+  EV_COUNT, EV_MOVED, EV_TOOK, EV_PUSHED, EV_TOOK_POD, EV_FED, EV_TOOK_LEFT, EV_TOOK_HER, EV_TELL, EV_STRIKE_LANDED, EV_REFUSED, EV_CALLED,
 } from '../data/codes.mjs';
 import {
-  EVENT_ROWS, EVENT_SOUND, EVENT_FLAGS, EVENT_AT, SND_COUNT, SND_FIRST, SND_LEN, SND_ROWS, SND_NOTES_MAX, SND_NONE, SND_FRUIT, SND_POD,
+  EVENT_ROWS, EVENT_SOUND, EVENT_FLAGS, EVENT_AT, VOICE_TRIANGLE, SND_COUNT, SND_FIRST, SND_LEN, SND_ROWS, SND_NOTES_MAX, SND_NONE, SND_FRUIT, SND_POD,
   SND_SLAB, SND_FEED,
   SND_TELL, SND_THEME_OUT, SND_THEME_HOME,
-  SND_STEP, SND_STEP_ALT, SND_STRIKE_LAND, SND_TICK, SND_DROP, SND_TALLY_POD, SND_TALLY_SETTLE, SND_PRINTS,
+  SND_CALL, SND_STEP, SND_STEP_ALT, SND_STRIKE_LAND, SND_TICK, SND_DROP, SND_TALLY_POD, SND_TALLY_SETTLE, SND_PRINTS,
   FXF_BURST, FXF_FLOAT, AT_BUSH, AT_SLAB_LEFT, AT_FRONT, AT_LOIKA, AT_TILE,
 } from '../data/effects.mjs';
 import {
@@ -144,4 +144,22 @@ test('the tune: both parts queue as one sound each, fit the queue, render under 
   sound_take(sound);
   sound_play(sound, SND_THEME_OUT);
   assert.equal(sound.count, 0, 'muted: nothing is queued');
+});
+
+test('the Call: one soft triangle note that glides up, no longer than 150 ms, no louder than a step\'s tick, silenced by the mute', () => {
+  const sound = sound_new();
+  sound_event(sound, EV_CALLED);
+  assert.equal(sound.last, SND_CALL);
+  const notes = sound_notes(SND_CALL, 0);
+  assert.equal(notes.length, 1, 'one note: no chord, no second ping');
+  const [voice, hz, hz_to, at, ms, gain, attack, release] = notes[0];
+  assert.equal(voice, VOICE_TRIANGLE);
+  assert.ok(hz_to > hz && hz_to <= hz * 1.5, 'a glide up of a few notes\' width');
+  assert.ok(at + ms <= 150);
+  assert.ok(gain <= SND_ROWS[SND_FIRST[SND_STEP]][5], 'at or under the step tick');
+  assert.ok(attack >= 10 && release >= 50, 'no click');
+  sound_set_on(sound, 0);
+  sound_take(sound);
+  sound_event(sound, EV_CALLED);
+  assert.equal(sound.count, 0);
 });

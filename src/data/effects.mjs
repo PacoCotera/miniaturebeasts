@@ -43,11 +43,12 @@ export const SND_HATCH = 17;        // a pod opened: a crackle, then four rising
 export const SND_PROOF = 18;        // a trait seen through the lens: a tick, then one long note (proof_a); the Station's page asks
 export const SND_THEME_OUT = 19;    // the short tune, out: it rises, on the page's first key or tap (theme_c_out)
 export const SND_THEME_HOME = 20;   // the short tune, home: it falls after the dock's sound (theme_c_home)
-export const SND_COUNT = 21;        // the sounds with rows above
+export const SND_CALL = 21;         // the Call: one soft round note that opens upward, like the ring it draws
+export const SND_COUNT = 22;        // the sounds with rows above
 // Two sounds made from a number the asker gives, not from a row: the tally's tick (a pitch from its row and count) and a raindrop (a
 // pitch from the page's own random).
-export const SND_TICK = 21;
-export const SND_DROP = 22;
+export const SND_TICK = 22;
+export const SND_DROP = 23;
 export const THEME_HOME_AT = 400;   // the dock's sound is 320 ms long; the tune that follows it starts here, one beat of quiet after
 
 export const VOICE_PULSE_12 = 0;
@@ -58,8 +59,8 @@ export const VOICE_NOISE = 4;
 export const VOICE_NOISE_SHORT = 5;
 
 export const SND_NOTES_MAX = 13;   // the tune's: seven of the tune, three of its bass, three of its under line
-export const SND_FIRST = [0, 0, 1, 4, 6, 8, 10, 13, 15, 17, 19, 21, 23, 25, 27, 28, 30, 33, 41, 43, 56]; // each sound's first note
-export const SND_LEN = [0, 1, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 1, 2, 3, 8, 2, 13, 13];
+export const SND_FIRST = [0, 0, 1, 4, 6, 8, 10, 13, 15, 17, 19, 21, 23, 25, 27, 28, 30, 33, 41, 43, 56, 69]; // each sound's first note
+export const SND_LEN = [0, 1, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 1, 2, 3, 8, 2, 13, 13, 1];
 export const SND_ROWS = [
   [2, 500, 0, 0, 70, 12, 0, 70],   // FRUIT
   [2, 262, 0, 0, 80, 12, 0, 80], [2, 392, 0, 64, 80, 12, 0, 80], [2, 523, 0, 128, 110, 12, 0, 110],   // POD
@@ -91,6 +92,8 @@ export const SND_ROWS = [
   [1, 988, 0, 1250, 160, 8, 4, 120], [1, 880, 0, 1420, 160, 8, 4, 120], [1, 784, 0, 1590, 1010, 8, 4, 758],
   [0, 262, 0, 400, 670, 6, 6, 570], [0, 294, 0, 1080, 670, 6, 6, 570], [0, 196, 0, 1760, 840, 6, 6, 714],
   [3, 784, 0, 400, 670, 4, 30, 402], [3, 740, 0, 1080, 670, 4, 30, 402], [3, 587, 0, 1760, 840, 4, 30, 504],
+  // CALL: pressed dozens of times a walk, so one triangle note at the step tick's gain, a fourth up from 330 Hz, 130 ms
+  [3, 330, 440, 0, 130, 5, 25, 70],
 ];
 export const SND_STEP_ALT = 4500;   // every other step's tick has this noise clock, the first has SND_ROWS' 5500 (left and right differ)
 export const SND_TICK_GAIN = 12;     // the tally tick's gain and the drop's, in thousandths
@@ -201,7 +204,7 @@ export const EVENT_ROWS = [
   // a step: the reference's walk makes no sound and no burst (the pawn's creep is drawn from the state); the Companion adds a soft tick
   [EV_MOVED, SND_STEP, 0, AT_NONE],
   [EV_REFUSED, SND_NONE, FXF_BUMP, AT_PAWN],  // blocked: the pawn jitters (the reference's FX.bumpAt), no sound
-  [EV_CALLED, SND_NONE, FXF_PULSE | FXF_GLINT_PODS | FXF_FLASH, AT_PAWN],   // the Call: its ring, glints and corner flash; no sound
+  [EV_CALLED, SND_CALL, FXF_PULSE | FXF_GLINT_PODS | FXF_FLASH, AT_PAWN],   // the Call: its ring, glints and corner flash, and one soft note
   [EV_TOOK, SND_FRUIT, FXF_BURST, AT_BUSH],   // the fruit from the bush
   [EV_PART, SND_NONE, 0, AT_NONE],            // the day moved on: the light tables and the day strip show it
   [EV_DAY_TURNED, SND_NONE, 0, AT_NONE],      // a night passed: the cards' own screens
