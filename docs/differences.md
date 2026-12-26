@@ -349,7 +349,9 @@ The creature ratchet rose by three presses on 2026-12-22 because the Wickle live
   *Heather (lands-open-two-6).* The Hills' open turf grows heather in drifts of 6 to 30 clumps (the art desk's six signed pictures, a lattice 10 px
   across and 6 down, about 29 percent of the turf; `land/decor-decals.mjs` `heather_decals`, the cover a row of `decor-k.mjs` `HEATHER_COVER`),
   none on paths, rock or water, and none round a find (the draw takes decals off the tiles round a find). It is the port's own and no other biome has it; the land checker `check-decor`
-  compares decals with the reference, so it differs by exactly these decals in the Hills' cells (it is not part of CI).
+  compares decals with the reference, so it differs by exactly these decals in the Hills' cells (it is not part of CI). Under the veil the heather's
+  colours take the `dark` light table's own entries (nine rows, both copies: `tileset.json` and `light/tables.json`), so unseen clumps sit within about
+  10 percent of the unseen ground; no picture is touched, and a Cliffs and a Tallwood place draw the same bytes as before.
   *The Hills' ground.* The Hills do draw the turf fill (`top` 13: tiles 145 to 147, the `turf` row of the pairs, 0xaac46e): but the plateau
   ground of every place, the Meadows' too, is the cliff-top fill, which is the same tile 145 (row 28), drawn over it, so the open ground
   of the Hills and of the Meadows is one flat colour. Only the grass tiles (99, 0x74a65d) are darker: they show as soft patches in the
