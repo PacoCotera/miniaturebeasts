@@ -57,7 +57,11 @@ export function returnToPage(h, id, ring = "pic") {
   p.at = "rail"; p.ring = ring; h.goto("pods");
 }
 // Her board (station-match-7, the accepted walk-5-glance): every trait of her kind in one small row, by chapter, on one screen (views/page-props.mjs boardScreen). The blue key on her page opens it; ← and the blue key return to her page, the ring on the rail
-export function openBoard(h) { const p = pods(h); if (p.page == null) return; p.at = "board"; p.focus.set("trait"); }
+export function openBoard(h) {
+  const p = pods(h); if (p.page == null) return;
+  p.at = "board"; p.focus.set("trait");
+  if (h.ui.hab.care) h.ui.hab.care.heldSince = null;   // a let-go on the board is not seen there: opening it ends the hold
+}
 function closeBoard(h) { const p = pods(h); p.at = "rail"; p.focus.set("rail"); }
 function leavePage(h) {   // ← from her page: the Vivarium where she was picked (view, room and pick kept) when Look opened it; her care moment ends here
   const p = pods(h), id = p.page, back = p.pageBack; p.page = null; p.pageBack = null; p.view = "nursery"; p.at = "rail"; p.ring = "rail"; p.from = "home"; h.ui.hab.id = id; h.ui.hab.care = null; h.ui.hab.greet = null;
