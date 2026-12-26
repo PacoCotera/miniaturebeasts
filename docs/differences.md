@@ -343,6 +343,7 @@ The creature ratchet rose by three presses on 2026-12-22 because the Wickle live
   *Scree.* The maker lays `SOFT_SCREE_N_TALLWOOD` = 10 scree edges in a Tallwood region (the first version laid 6), and the places turn
   them into a median of 2 crossings a land (least 0, most 6 over all 48 lands; every candidate edge laid gives a median of 3.5 on 8 lands, so 6 cannot be reached) that the played Tallwood shows (a place drops an edge that has no run of matching tiles at its border:
   6 edges gave a median of 2 as well). The Meadows' lands hold 2, the Cliffs 3. They only add ways over walls that are shut.
+  *The reference moves.* Opening the Hills and the Tallwood changes the land of seed 1 (the ways up of its realm are 139, the reference's 134; the cell, sector and window sums follow). The land tests pin the patched reference (`tools/land/ref-make.sh`), not the old land, and every land checker (realm, region, terrain 1 to 3) reads equal against it.
   *Heather.* The Hills' open turf grows the set's `shrub-heather` decal (`land/decor-decals.mjs` `heather_decals`; the odds a tile are a
   row of `decor-k.mjs` `HEATHER_ODDS`, 0.016 for the biome `downs`: an open place of 24 x 28 shows about 10 to 16 tufts, none on paths, rock
   or water). It is the port's own and no other biome has it; the land checker `check-decor` compares decals with the reference, so it

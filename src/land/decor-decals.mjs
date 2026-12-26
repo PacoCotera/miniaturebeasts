@@ -162,9 +162,10 @@ function pebble_or_pad(D, x, y) {
   return t === TERR.WATER ? pad_kind(D, x, y) : -1;
 }
 
-// A turf tile no prop holds and no cliff's lip, face rows or flank covers: where the biome's heather may stand (never a path, rock or water).
+// A turf tile no prop holds and no cliff's lip, face rows or flank covers: where heather may stand (never a path, rock or water).
 function heather_ground(dc, tx, ty) {
-  return dc.L.g(dc.L.rec, tx, ty) === TERR.TURF && !occ_has(dc.sc.occ, tx, ty) && !lip_of(dc, tx, ty) && !is_foot(dc, tx, ty) && !is_flank(dc, tx, ty);
+  const open = !occ_has(dc.sc.occ, tx, ty) && !lip_of(dc, tx, ty);
+  return open && dc.L.g(dc.L.rec, tx, ty) === TERR.TURF && !is_foot(dc, tx, ty) && !is_flank(dc, tx, ty);
 }
 
 // Is the tile's heather drawn (decor-k.mjs HEATHER_ODDS: open turf of the biomes that name it)?

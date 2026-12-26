@@ -48,7 +48,8 @@ export const STEP_GROWN = 2;
 
 export const TAG = { SEED: 100, POS: 200, JIT: 300, GROW: 400, SIZE: 500, KIND: 600, USE: 700, HOLLOW: 800, CLUMP: 900, FLOWER: 910,
     FLKIND: 920, FLOFF: 930, TUFT: 940, TUFTKIND: 950, NUDGE: 960, REED: 970,
-  PAD: 980, PEB: 990, MEM: 1000, SHRUB: 1010, REEDB: 1020, FLECK: 1030, OVERLAP: 1040, ROCK: 1050, SC: 1060, HEATH: 1070, HEATH_KIND: 1071, HEATH_X: 1072, HEATH_Y: 1073, GROUND: 1100 };
+  PAD: 980, PEB: 990, MEM: 1000, SHRUB: 1010, REEDB: 1020, FLECK: 1030, OVERLAP: 1040, ROCK: 1050, SC: 1060,
+  HEATH: 1070, HEATH_KIND: 1071, HEATH_X: 1072, HEATH_Y: 1073, GROUND: 1100 };
 
 // The port's own scatter of the Hills (lands-open-two-2): heather on the open turf of a biome, the odds a tile (a place of 24 x 28 holds
 // about 10 to 16 tufts at 0.016). The decal is the set's `shrub-heather` (and its mirror); a biome not named here has none.
