@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ACT_DOWN } from '../data/codes.mjs';
-import { ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_WAIT, ROW_STAY, MENU_WAIT_NONE, MENU_WAIT_PLAIN } from '../data/end.mjs';
+import { ROW_END, ROW_CASE, ROW_LOG, ROW_PROBE, ROW_HER, ROW_MAP, ROW_WAIT, ROW_STAY, MENU_WAIT_NONE } from '../data/end.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { game_new, game_set_phase } from '../state/game.mjs';
 import { menu_open, menu_key, menu_row_words, menu_ok, row_parts } from './menu.mjs';
@@ -38,7 +38,7 @@ test('on the start map there is no Map row, and End expedition is the last row',
 });
 
 test('in a place the Wait row stands right after End expedition, the same whether it is plain or runs to a part of day', () => {
-  assert.deepEqual(rows_of(PHASE_PLACE, -1, MENU_WAIT_PLAIN), [ROW_MAP, ROW_PROBE, ROW_CASE, ROW_LOG, ROW_END, ROW_WAIT]);
+  assert.deepEqual(rows_of(PHASE_PLACE, -1, 1), [ROW_MAP, ROW_PROBE, ROW_CASE, ROW_LOG, ROW_END, ROW_WAIT]);
   assert.deepEqual(rows_of(PHASE_PLACE, 0, 2), [ROW_MAP, ROW_PROBE, ROW_CASE, ROW_LOG, ROW_HER, ROW_END, ROW_WAIT]);
 });
 

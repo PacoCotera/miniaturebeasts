@@ -48,10 +48,9 @@ export const ROW_NEXT = 6;   // the sealed screen's menu (rewrite-screens-menus-
 export const ROW_RIDING = 7;
 export const ROW_WAIT = 9;   // a place's menu: Wait, after End expedition (rules/keep.mjs keep_menu_wait)
 export const ROW_STAY = 10;   // a place's menu with a partner at heel: her row, "<name> \u00b7 stay here", after her page's row
-// What a menu says of its Wait row (rules/keep.mjs keep_wait_row): no row, the plain row, or (0 and up) the part of day
-// a rest at camp runs to.
+// What a menu says of its Wait row (rules/keep.mjs keep_wait_row): no row, or (0 and up) the part of day
+// the wait runs to.
 export const MENU_WAIT_NONE = -2;
-export const MENU_WAIT_PLAIN = -1;
 export const MENU_ROWS_MAX = 8;   // the most rows one menu shows (a place's menu has eight; the sealed screen's six)
 
 // The panel under the Case when it is opened from End expedition (the reference's drawCargo, f901589 index.html 7139-7149;
