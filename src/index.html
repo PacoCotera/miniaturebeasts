@@ -102,7 +102,8 @@ try { if (sessionStorage.getItem('mbrw-fresh')) { sessionStorage.removeItem('mbr
   .op-switch::before { content: ""; position: absolute; left: 3px; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--bone); transition: transform .1s; }
   .op-switch:checked { background: var(--mint); }
   .op-switch:checked::before { transform: translateX(20px); background: var(--void); }
-  .op-switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* a dialog's focus always shows its ring: the game's keys steer it, and a tap that opened it leaves no :focus-visible */
+  .op-switch:focus-visible, dialog .op-switch:focus, dialog .op-btn:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
   .op-danger { background: var(--coral); color: var(--void); border-color: var(--coral); }
   .op-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 16px; }
   #options .op-actions { border-top: 1px solid var(--hairline); }
