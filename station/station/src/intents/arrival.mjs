@@ -6,7 +6,7 @@ import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
 import { arrivalOf, tallyThings } from "../arrival.mjs";
 import { openNursery } from "./nursery.mjs";
-import { crateOf, startCrate } from "../crate.mjs";
+import { emptyPlay, startCrate } from "../crate.mjs";
 import { holdCounters } from "./crate.mjs";
 import { fill } from "../views/words.mjs";
 
@@ -25,8 +25,10 @@ export function interrupted(h) {
 // The crates are no longer a screen: only a ready portrait crate still waits at the Bay (cargo.mjs).
 export function startShow(h, r, over) {
   const a = arrivalOf(h.st, h.sv, r);
-  if (!a.crates) { if (!h.sv.expOut) h.say(h.specs.cargo.strings.empty, 2500); habitPlates(h, a); return true; }   // an ended empty trip, or the Probe broke: the Companion's line says it, nothing is shown (no line while the expedition is still out)
-  const opened = S.openCrates(h.st, h.sv, h.settings, h.now(), S.bayCrates(h.st)), plays = opened.plays;
+  const empties = S.emptyWaiting(h.st);
+  if (!a.crates && !empties.length) { if (!h.sv.expOut) h.say(h.specs.cargo.strings.empty, 2500); habitPlates(h, a); return true; }   // an ended empty trip, or the Probe broke: the Companion's line says it, nothing is shown (no line while the expedition is still out)
+  const opened = a.crates ? S.openCrates(h.st, h.sv, h.settings, h.now(), S.bayCrates(h.st)) : { plays: [] }, plays = opened.plays;
+  const crates = [...plays, ...empties.map((rec) => { rec.shown = true; return emptyPlay(rec); })].sort((x, y) => (x.c.n | 0) - (y.c.n | 0));   // oldest first
   const pods = plays.flatMap((play) => play.ids).map((id) => S.podById(h.st, id)).filter(Boolean), tally = talliedOf(plays);
   h.save();
   habitPlates(h, a);
@@ -34,18 +36,16 @@ export function startShow(h, r, over) {
   const suppliesHome = h.specs.pods.strings.nursery.suppliesHome;   // the room's status line, until his next key press
   const said = things.length && !arrival ? fill(suppliesHome, { things: things.join(", ") }) : null;
   const back = { from: over === "pods" || over === "crate" ? "home" : over, arrival, said };
-  showFirst(h, plays, back);
+  showFirst(h, crates, back);
   return true;
 }
 
-// One crate with something in it: the crate screen shows it, a thing a press; ← goes to today's Home again page (the Nursery on the
-// arrival, or the room with the supplies' line). None or several crates go to that page at once.
-function showFirst(h, plays, back) {
-  if (plays.length === 1 && crateOf(plays[0]).things.length) {
-    h.ui.crate = startCrate(plays[0], back);
-    holdCounters(h); h.goto("crate");
-  } else if (back.arrival) openNursery(h, back);
-  else if (back.said) h.ui.homeSaid = back.said;
+// The crate screen shows the crates one after another, oldest first (an empty trip's crate among them), a thing a press; ← goes to today's
+// Home again page (the Nursery on the arrival, or the room with the supplies' line).
+function showFirst(h, crates, back) {
+  const [first, ...queue] = crates;
+  h.ui.crate = startCrate(first, back, queue);
+  holdCounters(h); h.goto("crate");
 }
 
 // what the opened crates brought, for the arrival and the room's line

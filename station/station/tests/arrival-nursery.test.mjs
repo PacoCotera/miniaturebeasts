@@ -14,7 +14,7 @@ import { podsProps, podsBuild } from "../src/views/pods-props.mjs";
 import { cardOf, arrivingPods } from "../src/arrival-card.mjs";
 import { statusWords, aboardWords } from "../src/views/goal-words.mjs";
 import { startShow as showCrate } from "../src/intents/arrival.mjs";
-import { leave as leaveCrate } from "../src/intents/crate.mjs";
+import { leave as leaveCrate, intent as intentCrate } from "../src/intents/crate.mjs";
 import { nurseryIntent } from "../src/intents/nursery.mjs";
 import { createFocus } from "../../ui/focus.mjs";
 import { wordText } from "../src/look-words.mjs";
@@ -33,11 +33,11 @@ const settings = { ...S.DEFAULT_SETTINGS, economy: "decided" }, T0 = Date.UTC(20
 // The dock as the game runs it: crates made by the game's own seedCrate (a pod each, from a place of its own, 3 Energy, 3 Data, 4
 // Essence), the dock crosses them, then the host's call into the arrival.
 // `change` edits the crates before the dock (their pods, their samples).
-function dock({ pods = [1], mibis = 0, adultSeed = 5, change = () => {} } = {}) {
+function dock({ pods = [1], mibis = 0, adultSeed = 5, change = () => {}, trips = [] } = {}) {
   const st = S.freshSt("w1", 0, T0); S.normalize(st, T0);
   if (mibis) S.seedAdults(st, "S01", adultSeed, mibis, settings);
   pods.forEach((count, i) => change(S.seedCrate(st, "S01", count, 4242 + i, T0).crate));
-  const sv = { seed: 7, wid: "w1", turn: 1, bay: [], mibis: [], with: null, tier: 1, shield: 3 };
+  const sv = { seed: 7, wid: "w1", turn: 1, bay: [], mibis: [], with: null, tier: 1, shield: 3, trips };
   const r = S.dockKey(st, sv, settings, T0), said = [], going = [];
   const specs = { pods: spec, cargo: { strings: { empty: "Nothing came back" } }, habitat: { strings: { watchHabits: {}, watchPlate: "" } } };
   const h = {
@@ -52,6 +52,7 @@ const texts = (h) => {
   return podsProps({ st: h.st, settings, ui: pods, focus: null, now: T0 }, spec, frame).props.regions.page.scale.texts.map((line) => line.text);
 };
 const lineOf = (h) => podsProps({ st: h.st, settings, ui: { view: "nursery", focus: createFocus({}, null), ...h.ui.pods }, focus: null, now: T0 }, spec, frame).line;   // the foot line: ✓'s word, the blue key's cue, the way back
+const crateWords = (h) => { const c = h.ui.crate; return c && { num: c.crate.num, things: c.crate.things.length, queue: c.queue.length, shown: h.ui.cargo.shown }; };
 const placeWord = (place) => "the " + S.PLACE_WORD[place];
 
 test("one pod comes home: it is on the shelf, the Nursery opens on the arrival, and the Bay is not where the dock goes", () => {
@@ -208,4 +209,33 @@ test("the article before a kind's name: An before Untuva, Azkon and Igara, A bef
   for (const k of ["Untuva", "Azkon", "Igara"]) assert.equal(line(k), "An " + k + " pod");
   for (const k of ["Loika", "Tuikis", "Kilpo"]) assert.equal(line(k), "A " + k + " pod");
   assert.equal(S.art("untuva"), "an");
+});
+
+test("two crates in one dock open one after another, oldest first; the counters wait for each crate's supplies; ← leaves them all", () => {
+  const { host: h, result: r } = dock({ pods: [1, 1] });
+  showCrate(h, r, "home");
+  const before = { e: h.st.e - 6, d: h.st.d - 6, s: h.st.s - 8 };
+  assert.deepEqual(h.going, ["crate"]); let c = crateWords(h); assert.equal(c.queue, 1, "one more crate waits behind this one");
+  assert.deepEqual({ e: c.shown.e, d: c.shown.d, s: c.shown.s }, before, "the bar holds the stores from before both crates");
+  const first = c.num; for (const press of ["open", "pod", "supplies"]) intentCrate(h, "crate.next", "confirm");
+  c = crateWords(h); assert.equal(c.shown.e, h.st.e - 3, "the first crate's supplies are in, the second's wait");
+  intentCrate(h, "crate.next", "confirm");   // lifts nothing left: leaves to the next crate
+  c = crateWords(h); assert.ok(c.num > first, "the second crate is on the table, sealed"); assert.equal(c.queue, 0); assert.equal(h.ui.crate.opened, false);
+  intentCrate(h, "crate.next", "back"); assert.equal(h.ui.crate, null, "← leaves them all"); assert.equal(h.ui.cargo.shown, null);
+});
+
+test("a walk that carried nothing opens an empty crate once: opened, then one ✓ closes it; it waits as a crate does", () => {
+  const { host: h, result: r } = dock({ pods: [], trips: [{ n: 5, days: 1, walked: 1 }] });
+  assert.equal(S.need(h.st, h.sv, settings, h.ui).text, "A crate waits", "waiting, the foot says so");
+  showCrate(h, r, "home");
+  const c = h.ui.crate; assert.equal(c.crate.things.length, 0); assert.equal(c.crate.num, 5);
+  assert.equal(S.emptyWaiting(h.st).length, 0, "shown once"); assert.equal(S.need(h.st, h.sv, settings, h.ui).text, "", "nothing waits any more");
+  intentCrate(h, "crate.next", "confirm"); assert.equal(h.ui.crate.opened, true);
+  intentCrate(h, "crate.next", "confirm"); assert.equal(h.ui.crate, null, "one ✓ closes it");
+});
+
+test("an empty crate and a full one come in the order of their numbers", () => {
+  const { host: h, result: r } = dock({ pods: [1], trips: [{ n: 99, days: 2, walked: 3 }] });
+  showCrate(h, r, "home"); const c = crateWords(h);
+  assert.ok(c.things > 0, "the lower-numbered, full crate first"); assert.equal(c.queue, 1);
 });

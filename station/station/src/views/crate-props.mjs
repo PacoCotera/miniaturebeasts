@@ -95,9 +95,16 @@ function cardOfLifted(context, lifted, pods) {
   return [{ kind: "title", text: words.title }, ...quiet, { kind: "foot", text: words.library }];
 }
 
+// the card of a crate with nothing in it: "An empty crate", and its trip
+function emptyCard(Sg, crate) {
+  const trip = tripWords(Sg, crate);
+  return [{ kind: "title", text: Sg.empty.title }, ...(trip ? [{ kind: "quiet", text: trip }] : [])];
+}
+
 // the middle of the foot: how many things are left to unpack
 function leftWords(Sg, lifted, left) {
   const count = left.length;
+  if (!lifted && !count) return Sg.more.none;   // an empty crate, opened
   if (!lifted) return count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
   if (!count) return Sg.more.none;
   return count === 1 ? Sg.more.one : fill(Sg.more.more, { count: spell(count) });
@@ -128,9 +135,9 @@ function insideOf(context, pic) {
   const regions = {
     picture: pic("crate-inside-992x480", [992, 480]), pods: inNest.map((pod) => podPic(pod, POD.nest)),
     lifted: lifted?.kind === "pod" ? podPic(S.podById(st, lifted.id), POD.lifted) : "",
-    wells, tags, ring: next ? next.kind : "", card: cardOfLifted(context, lifted, pods),   // the ring is on what comes out next
+    wells, tags, ring: next ? next.kind : "", card: things.length ? cardOfLifted(context, lifted, pods) : emptyCard(Sg, crate),   // the ring is on what comes out next
   };
-  const ok = next ? liftWord(Sg, st, next) : pods.length ? Sg.last.pods : Sg.last.room;
+  const ok = next ? liftWord(Sg, st, next) : state.queue.length ? Sg.last.crate : pods.length ? Sg.last.pods : Sg.last.room;
   return { regions, ok, subject: leftWords(Sg, lifted, left) };
 }
 
@@ -142,7 +149,7 @@ export function crateBuild(model, spec) {
   if (!state.opened) {
     regions.sealed = { crate: pic("crate-sealed-432x272", [432, 272]), shadow: pic("crate-shadow-432x24", [432, 24]) };
     const count = crate.things.length;
-    const subject = count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
+    const subject = !count ? Sg.more.nothing : count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
     line = { ok: Sg.open, subject, back: Sg.receipt, need: "" };
   } else {
     const inside = insideOf({ st, Sg, crate, state, req, regionSpec: spec.regions, pods: model.pods }, pic);

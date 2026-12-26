@@ -96,7 +96,7 @@
   "companion": { "rule": "The Companion's own line (companionWords): only the steps the Companion acts on, away. Station steps give no line.", "findPodAny": "Find a pod", "short": "Bring back {icons}", "shortWords": "Bring back {words}" } },
  "goalWarn": { "rule": "The pre-spend warning (goalSpendWarn): one line in the notice zone, amber as needMore, before ✓ pays a price that would leave the goal's next price short. {icons} are what would then be short.", "grow": "Then the {species} pod needs {icons}", "cross": "Then the pair needs {icons}", "pair": "Leaves {left} · {name} and {name2} need {need}", "read": "Then the next read needs {icons}", "fit": "Then the upgrade needs {icons}" },
  "needs": { "rule": "The bottom line's notice (state.mjs need()): the first that holds, in need()'s order. {N} is a spelled count (two to three crates, two to six pods), dropped above what the picture holds; {A} {Species} the article and the species' name; {icons} the materials that are short, as 16 px icons after the words, no figure. need() fills a line and cases it with capLine.",
-  "crates": { "notice": "{N} crates wait at the dock", "noticeOne": "A crate waits at the dock", "label": "Open the crates" },
+  "crates": { "notice": "{N} crates wait", "noticeOne": "A crate waits", "label": "Open the crates" },
   "budReady": { "notice": "A mibi is ready to hatch", "label": "Open the pod" },
   "portrait": { "notice": "{name}'s portrait has come" },
   "meet": { "notice": "Meet {name}", "label": "Meet {name}" },
