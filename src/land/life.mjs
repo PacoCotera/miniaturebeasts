@@ -22,6 +22,7 @@ import { L_WATER, L_ROCK, L_MEADOW } from './realm-level-k.mjs';
 import { passable_in } from './edge.mjs';
 import { MW } from './realm-k.mjs';
 import {
+  OPEN_KIND_BIOMES, OPEN_KINDS,
   HOME_KINDS, HOME_KIND_LANDS, HOME_KIND_APART, HOME_KIND_SHARE, HOME_KIND_SHARE_ROCK, HOME_KIND_HALF_OF, HOME_KINDS_MAX,
 } from '../data/home-kinds.mjs';
 import {
@@ -61,9 +62,10 @@ function home_kinds_put(kinds) {
 
 // A biome's own list, from the version's table: every kind takes all of its places.
 function biome_kinds_put(biome, version, kinds) {
-  const rows = version >= LIFE_V3 ? LIFE_BIOME_KINDS_V3 : LIFE_BIOME_KINDS_OLD;
+  const open = version >= LIFE_V3 ? OPEN_KIND_BIOMES.indexOf(biome) : -1;   // the Hills and the Tallwood have rows of their own
+  const rows = open >= 0 ? OPEN_KINDS : version >= LIFE_V3 ? LIFE_BIOME_KINDS_V3 : LIFE_BIOME_KINDS_OLD;
   for (let row = 0; row < KPB; row++) {
-    const sp = rows[biome * KPB + row];
+    const sp = rows[(open >= 0 ? open : biome) * KPB + row];
     if (sp === LIFE_NONE) continue;
     const at = kinds.n++;
     kinds.sp[at] = sp;

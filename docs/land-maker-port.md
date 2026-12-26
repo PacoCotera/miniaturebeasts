@@ -322,3 +322,22 @@ A realm is a 5 x 5 grid of lands; a land is named by its slot [across, down], an
 - The decor and the places' plans ask each other (the decor reads the plans' mask, a plan reads the decor); `rewrite-land-hold-1` keeps the reference's way of not going round and says what it is.
 - The generator's edge model and its life list (generator 5's) exist in `rules/` for play as well; the land's copies are checked against the reference, and `rewrite-land-region-1` and `rewrite-land-hold-2` list what now exists twice. Which stays is decided after the join.
 - `rewrite-land-join-1` is the one land job that does not run beside the save chain's running job: it edits one line of `store/baked.mjs` and moves the land version.
+
+## The Hills and the Tallwood (lands-open-two-1, land `f901589-17`)
+
+Two of the lands beside the Meadows are the port's own, not the reference's. In `land/biome.mjs`, after all 25 slots of a realm are drawn,
+the first Marsh of the four beside the Meadows (north, east, south, west) becomes the Hills (the biome `downs`: the Untuva's home in the
+book's lands table) and the first Woods becomes the Tallwood (`tallwood`). It runs after the draw so that the outer lands stay as the
+reference drew them; `land_slot_biome` answers the same. The four beside the Meadows always hold Woods, Fells and Marsh, so every realm
+has both. The reference copy the bake reads gets the same rule from `tools/land/ref-open-two.mjs` (run by `tools/land/ref-make.sh`);
+`check-realm-1` passes against it.
+
+- The Tallwood lays 6 scree crossings (`SOFT_SCREE_N_TALLWOOD`, `land/edge.mjs`; the Meadows 2, the Cliffs 3); mud stays 2. They only add
+  ways over walls that are shut.
+- The kinds of the two lands are the port's rows in `data/home-kinds.mjs` (`OPEN_KINDS`): the Hills the Untuva and the Loika, the Tallwood
+  the Tuliko and the Loika. The book's rows also name the Lehten, the Drapet, the Hiljan and the Belatz: they are left out (no pictures;
+  they would draw as Loikas). With them the Hills held 1,085 creatures against the game's limit of 1,024 (`CR_MAX`); without them no Hills
+  land holds more than 651, so nothing is raised and no Loika share is cut.
+- The lands' words come from `data/land-beside.mjs` (`LAND_BESIDE_KIND`, written with `LAND_BESIDE` by `tools/bake-land-beside.mjs`)
+  through `state/realm.mjs` `realm_land_kind`.
+- The new land version `f901589-17` holds the 48 Meadows (their edges changed), the 61 Cliffs and the 96 Hills and Tallwood lands.

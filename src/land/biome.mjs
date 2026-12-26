@@ -144,8 +144,26 @@ function slot_outer(seed, grid, ax, ay, allowed) {
   return pick_weighted(group, hash_slot_kind(seed, ax, ay));
 }
 
+// The port's own rule on top of the reference's draw: of the four lands beside the Meadows (north, east, south, west) the first Marsh
+// is the Hills (the downs, the Untuva's home in the book's lands table) and the first Woods is the Tallwood. It runs after all 25
+// slots are drawn, so the outer lands stay as drawn. Every realm has both (the four draw all three kinds).
+function open_two(out) {
+  let marsh = true;
+  let woods = true;
+  for (let side = 0; side < 4; side++) {
+    const slot = NEIGHBOUR_Y[side] * ATLAS + NEIGHBOUR_X[side];
+    if (marsh && out[slot] === BIOME_MARSH) {
+      out[slot] = BIOME_DOWNS;
+      marsh = false;
+    } else if (woods && out[slot] === BIOME_WOODS) {
+      out[slot] = BIOME_TALLWOOD;
+      woods = false;
+    }
+  }
+}
+
 // The 25 slots of a realm of kind version 2 or later, row by row (the reference's slotBiomes), into out[0..24]; slots are made ring by
-// ring from the centre, row by row inside a ring.
+// ring from the centre, row by row inside a ring, then the Hills and the Tallwood are set beside the Meadows.
 export function land_slot_biomes(seed, out) {
   for (let d = 0; d <= 4; d++) {
     for (let ay = 0; ay < ATLAS; ay++) {
@@ -158,12 +176,13 @@ export function land_slot_biomes(seed, out) {
       }
     }
   }
+  open_two(out);
 }
 
 // One slot's biome (the reference's slotBiome); version below 2 draws from the four older kinds.
 export function land_slot_biome(seed, ax, ay, version) {
   if (ax === CENTER_X && ay === CENTER_Y) return BIOME_MIXED;
-  if (ring_of(ax, ay) === 1) return ring1(seed, ax, ay, WORK);
+  if (version < 2 && ring_of(ax, ay) === 1) return ring1(seed, ax, ay, WORK);
   if (version < 2) return hash_slot_xy(seed, ax, ay) % BIOME_V1_COUNT;
   land_slot_biomes(seed, SLOTS);
   return SLOTS[ay * ATLAS + ax];

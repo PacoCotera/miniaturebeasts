@@ -9,7 +9,7 @@ import {
   SIDE_OPEN, SIDE_CLIFF, SIDE_SCREE, SIDE_BANK, LAND_NONE, SIDE_CODE_SCREE, SIDE_CODE_BANK, SIGN_NAMED,
 } from '../data/map.mjs';
 import { LAND_CLIFF } from '../data/turn.mjs';
-import { realm_neighbour, realm_in_range } from '../state/realm.mjs';
+import { realm_neighbour, realm_in_range, realm_land_kind } from '../state/realm.mjs';
 import { game_place } from '../state/game.mjs';
 import { world_slot, world_land_beside } from '../state/world.mjs';
 import { edge_side_open } from '../state/edge.mjs';
@@ -54,7 +54,11 @@ export function map_ahead_fill(out, game, world) {
 // row only for a place that holds stones), the cliff the border is on his own cell, else the shore.
 function off_land(out, game, world) {
   const far = world.beside[game.facing];
-  if (far !== null) { out.ahead = AHEAD_FAR_LAND; out.ahead_slot = far.slot; return; }   // the land is in hand: he can step there
+  if (far !== null) {   // the land is in hand: he can step there
+    out.ahead = AHEAD_FAR_LAND;
+    out.ahead_kind = realm_land_kind(world.realm, far.slot);
+    return;
+  }
   if (world_land_beside(world, game.facing) !== LAND_NONE) out.ahead = AHEAD_MORE_LAND;
   else out.ahead = world.realm.land[game.cell] === LAND_CLIFF ? AHEAD_HIGH_CLIFFS : AHEAD_SHORE;
 }
