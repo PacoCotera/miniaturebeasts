@@ -132,6 +132,11 @@ function youngWords(st, mibi, settings, words) {
   const when = youngWhen(st, mibi, settings);
   return when == null ? words.young[0].split(" \u00b7 ")[0] : fill(words.young.join(" "), { when });
 }
+// The room card draws a state with parts on one strip under the portrait (the face joins the parts with " \u00b7 "): the young line goes there in its two parts
+export function stateStrip(st, sv, mibi, settings, Sg) {
+  const said = stateWords(st, sv, mibi, settings, Sg);
+  return said === youngWords(st, mibi, settings, Sg.state) ? said.split(" \u00b7 ").join("\n") : said;
+}
 export function stateWords(st, sv, m, settings, Sg) {
   const key = markOf(st, sv, m, settings, true), T = Sg.state;
   // the turn as the top bar counts it (the rules count from 0)
@@ -224,7 +229,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   } else if (cmb) {
     plates = platesOf(st, sv, cmb, settings, Sg, docked);
     const mk = S.inStore(cmb) ? (S.mibiStage(st, cmb, settings) === "elder" ? "elder" : "tucked") : markOf(st, sv, cmb, settings, true);
-    card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksLine(st, cmb, Sg), likes: likesLine(st, cmb, Sg, m.now ?? Date.now()), mark: markPic(mk), words: stateWords(st, sv, cmb, settings, Sg), ...(vigourLine(st, sv, cmb, Sg) ? { vigour: vigourWords(cmb, Sg) } : {}), picture: pic(cmb, C144, "vivariumCard"), figure: figureOf(st, cmb, C144, settings, "vivariumCard") ?? [0, 0, C144[0], C144[1]],
+    card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksLine(st, cmb, Sg), likes: likesLine(st, cmb, Sg, m.now ?? Date.now()), mark: markPic(mk), words: stateStrip(st, sv, cmb, settings, Sg), ...(vigourLine(st, sv, cmb, Sg) ? { vigour: vigourWords(cmb, Sg) } : {}), picture: pic(cmb, C144, "vivariumCard"), figure: figureOf(st, cmb, C144, settings, "vivariumCard") ?? [0, 0, C144[0], C144[1]],
       plates: plates.map((p) => ({ id: p.id, verb: p.verb, price: p.price, held: p.held })), why: "" };
   } else card = { state: "none", name: "", looks: [], mark: "", words: "", picture: "", plates: [], why: "" };
   regions.card = card;
