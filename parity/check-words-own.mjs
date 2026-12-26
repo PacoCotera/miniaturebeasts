@@ -29,12 +29,14 @@ check.same('map: the words the reference says', [LINE_BACK.leave, MAP_TEXT.ahead
   MAP_TEXT.scree, MAP_TEXT.bank, MAP_TEXT.moreLand, MAP_TEXT.highCliffs, MAP_TEXT.shore, SIGN_NAME.pod, SIGN_NAME.t,
   SIGN_NAME.b, SIGN_NAME.k, FIRST_TEXT.teach.endHere], REFERENCE_MAP_WORDS.map((name) => MAP[name]));
 const own_map = Object.fromEntries(Object.entries(MAP).filter(([name]) => !REFERENCE_MAP_WORDS.includes(name)));
-check.wanted('map: the rewrite\'s own words', own_map, '91a0a502d61e9c3f','the editor\'s map words, docs/differences.md "The map"');
+check.wanted('map: the rewrite\'s own words', own_map, 'f8426feb475e98d5',
+  'the editor\'s map words, docs/differences.md "The map"; editorial YES 12-26 (bus 3f880f)');
 
 check.wanted('boot: the screens outside the game', BOOT, 'b55af052ab47149b','the rewrite\'s own notice, kept-save and load-failed screens');
 check.wanted('save: what a save the page cannot play says', SAVE, '59f0a73208c861d8','the converter\'s messages, only in the rewrite');
 check.wanted('watch: the watch view and the field note card', WATCH, 'bbb3fe134cba56ec', 'the words of the watch screen, new in the rewrite; stand-ins for the editor');
-check.wanted('partner: the sign, the menu row, the top bar and the check button', PARTNER, 'e1f2c214a80ff4d9', 'the editor\'s final strings (bus db9e7c, w7-heel-1)');
+check.wanted('partner: the sign, the menu row, the top bar and the check button', PARTNER,
+  'fafb43f1df685bb6', 'the editor\'s final strings (bus db9e7c, w7-heel-1); editorial YES 12-26 (bus 3f880f)');
 
 check.wanted('lee: her name, then the two lines', LEE, 'e6c57bf6095c40c8', 'the editor\'s final (design 12-22, azkon-lee-1)');
 

@@ -3,6 +3,8 @@
 // (index.html worldFields, src/logic/regions.mjs) at commit f901589fb; the three real saves of the owner are read
 // from the pack by test.mjs and never copied here.
 
+import { DAY_OLD_TO_NEW } from '../../src/store/save/migrate-54.mjs';
+
 const MAP_CELLS = 320;
 
 function seen_record() {
@@ -127,3 +129,14 @@ export function fix_v8_flat() {
   save.mibis = [{ id: 1, name: 'Old', sp: 0, born: 0, since: 1790000500000 }];
   return save;
 }
+
+// A save of format 16 holds the day's light on the old day of 600; reading it makes it new (src/store/save/migrate-54.mjs, times three).
+// What the reader must give back for a record written as format 16: the day, and the creatures' calm-window stamps, times three.
+export function day_x3(rec) {
+  const times = (list) => list.map((value) => value * DAY_OLD_TO_NEW);
+  return {
+    day_spent: rec.day_spent * DAY_OLD_TO_NEW, pl_cr_visit_until: times(rec.pl_cr_visit_until), lc_visit_until: times(rec.lc_visit_until),
+  };
+}
+// The visit a token holds, as the record keeps it: its id and its stamp (the old light, made new).
+export const visit_of = (token) => (token.visit ? [token.visit.id, DAY_OLD_TO_NEW * token.visit.until] : [-1, 0]);

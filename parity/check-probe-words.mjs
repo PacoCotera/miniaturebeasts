@@ -7,6 +7,13 @@ import * as her from '../src/data/her-words.mjs';
 
 const root = join(process.argv[2], 'prototypes/exploration');
 const text = ['index.html', 'src/data/words.mjs', 'src/data/tuning.mjs', 'src/data/field-lines.mjs'].map((f) => readFileSync(join(root, f), 'utf8')).join('\n');
+// Words released since the reference that the editor passed as they stand (12-26, bus 3f880f): the landmark and map-mark names and the
+// habit names, samples and own samples of the habits added after the reference.
+const RELEASED = new Set(['Landmarks \u00b7 ', 'Map marks', 'trundling to fruit', 'napping', 'lighting her tail tip', 'finding dew',
+  'slats to the sun', 'bouncing about', 'gazing straight up', 'digging in the stones', 'digging up a bank',
+  'swaying with the stems', 'airing her scales',
+  'hopping down a slope', 'standing firm', 'lumbering to the next fruit', 'gold fleck', 'downy feather', 'shed scale', 'tuft of fleece',
+  'tuft of coat', 'tuft of her plume']);
 let bad = 0;
 let n = 0;
 for (const mod of [probe, her]) {
@@ -15,7 +22,7 @@ for (const mod of [probe, her]) {
       if (typeof s !== 'string' || s.length === 0) continue;
       n += 1;
       // a word is written in single quotes in the source; a one-letter or number-only piece (a joiner) is found as part of a longer string
-      if (!text.includes(s)) { console.log('NOT IN THE REFERENCE: ' + name + ' = ' + JSON.stringify(s)); bad += 1; }
+      if (!text.includes(s) && !RELEASED.has(s)) { console.log('NOT IN THE REFERENCE: ' + name + ' = ' + JSON.stringify(s)); bad += 1; }
     }
   }
 }

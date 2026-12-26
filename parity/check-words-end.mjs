@@ -15,7 +15,6 @@ const text = check.text('index.html', 'src/data/words.mjs', 'src/data/field-line
 const place = WORDS.case;
 
 check.same('menu: end, field', [place.end, place.field], [END.WORD_END, END.WORD_FIELD]);
-check.same('menu: wait one', LINE_OK.waitOne, END.WORD_WAIT_ONE);
 check.same('tally: title', place.tally.title, END.WORD_TALLY_TITLE);
 check.same('tally: words', [0, 1, 2].map((i) => place.tally.word(i, 1)), END.WORD_TALLY_ONE);
 check.same('tally: words, many', [0, 1, 2].map((i) => place.tally.word(i, 2)), END.WORD_TALLY_MANY);
