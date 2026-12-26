@@ -333,7 +333,9 @@ has both. The reference copy the bake reads gets the same rule from `tools/land/
 `check-realm-1` passes against it.
 
 - The Tallwood lays 10 scree edges (`SOFT_SCREE_N_TALLWOOD`, `land/edge.mjs`; the Meadows 2, the Cliffs 3); mud stays 2. A place drops an edge
-  that has no run of matching tiles at its border, so the PLAYED Tallwood shows a median of 2 crossings a land, least 0, most 6 over all 48 lands (6 laid edges gave 2; all candidates give 3.5 on 8 lands, so a median of 6 cannot be reached). They only add
+  that has no run of matching tiles at its border. Counted on the baked land by the game's own step rules, with a grown Tuliko at his heel
+  (up the scree, over the border, down to ground): 69 of the Tallwood's 79 borders with scree take him over, a median of 1 a land, least 0,
+  most 5 over all 48 lands (the Cliffs 17 of 21, the Meadows 15 of 15, the Hills 9 of 9; the other 10 and 4 meet plain rock). They only add
   ways over walls that are shut.
 - The Hills' open turf grows heather (`land/decor-decals.mjs` `heather_decals`, the odds in `decor-k.mjs` `HEATHER_ODDS`: 0.016 a tile in the biome
   `downs`; about 10 to 16 tufts in an open place; the set's `shrub-heather` decal and its mirror; never on paths, rock or water).

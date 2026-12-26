@@ -7,7 +7,7 @@ import {
   WHY_RIM, WHY_BLOCKED,
 } from '../data/walk.mjs';
 import { grid_holds } from './grid.mjs';
-import { level_walks, level_kind, level_feat_at, level_rim } from './level.mjs';
+import { level_walks, level_kind, level_feat_at, level_rim, rim_scree } from './level.mjs';
 import { soft_lets, level_soft } from './soft.mjs';
 import {
   MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK, MSG_CROSS_STEEP,
@@ -89,6 +89,7 @@ export function edge_landing(la, lb, dir, at, ask = null) {
   const from_tile = y * la.grid.width + x;
   const to_tile = by * lb.grid.width + bx;
   if (!tiles_walk(la, from_tile, lb, to_tile, ask)) return -1;
+  if (rim_scree(la, x, y) || rim_scree(lb, bx, by)) return by * 256 + bx;   // scree is the way over a rim line across the side (level_rim)
   if (level_rim(la, x, y, dir) === 1 || level_rim(lb, bx, by, dir ^ 1) === 1) return -1;
   return by * 256 + bx;
 }

@@ -111,7 +111,7 @@ function rim_dug(lv, x, y, dir) {
 }
 
 // Is (x, y) a tile of the place that is scree?
-function rim_scree(lv, x, y) {
+export function rim_scree(lv, x, y) {
   return grid_holds(lv.grid, x, y) && level_kind(lv, y * lv.grid.width + x) === T_SCREE;
 }
 
