@@ -1,11 +1,13 @@
 // The crate the dock opened, as the crate screen shows it (crate.json): what one sealed crate held, in the order it comes out.
 // Pure. The stores changed at the dock (state.mjs openCrates); this only reads the play that call returned, so unpacking is show only.
+//   met: the kinds he met on the walk (species ids), for the receipt.
 //   things: the pods in the order they came, the supplies in one press (only when the crate brought any), then each find.
 //   A trip an old Companion ended carries days 0: that is "not known" (the screen says no days and places), never "0 days".
 import * as S from "./state.mjs";
 import { speciesId } from "./genome.mjs";
 
 const NOT_NAMED = null;
+const metId = (sp) => (typeof sp === "string" ? sp : speciesId(sp));
 const STORES = [["e", "energy"], ["d", "data"], ["s", "essence"]];
 export const findOf = (sample) => ({
   name: sample.name ?? NOT_NAMED, item: sample.item, habit: sample.habit, species: sample.sp == null ? null : speciesId(sample.sp),
@@ -15,24 +17,30 @@ export function crateOf(play) {
   const crate = play.c, got = play.gained, things = play.ids.map((id) => ({ kind: "pod", id }));
   if (got.e || got.d || got.s) things.push({ kind: "supplies" });
   for (const sample of crate.samples || []) things.push({ kind: "find", find: findOf(sample) });
-  return { num: crate.n, days: crate.days | 0, walked: crate.walked | 0, gained: { energy: got.e, data: got.d, essence: got.s }, things };
+  const met = [...new Set((crate.met || []).map(metId).filter(Boolean))];
+  const gained = { energy: got.e, data: got.d, essence: got.s };
+  return { num: crate.n, days: crate.days | 0, walked: crate.walked | 0, met, gained, things };
 }
 
 // The empty crate of a trip that carried nothing home (state.mjs emptyTrips), as crateOf gives a crate: nothing in it.
 export const emptyCrateOf = (rec) => ({
-  num: rec.num, days: rec.days | 0, walked: rec.walked | 0, gained: { energy: 0, data: 0, essence: 0 }, things: [],
+  num: rec.num, days: rec.days | 0, walked: rec.walked | 0, met: [], gained: { energy: 0, data: 0, essence: 0 }, things: [],
 });
 
-// The crate screen's state while it shows: { crate, at (the thing lifted now, -1 while none), opened, back (where ← goes: Home again),
+// The crate screen's state while it shows: { crate, at (the thing lifted now, -1 while none), opened,
+// receipt (the Home again page of this crate, with all of it), back (where the last receipt's ✓ goes),
 // queue (the crates that open after this one, oldest first) }. A crate is what crateOf gives.
-export const startCrate = (crate, back, queue = []) => ({ crate, at: -1, opened: false, back, queue });
+export const startCrate = (crate, back, queue = []) => ({ crate, at: -1, opened: false, receipt: false, back, queue });
 
-// What ✓ does next: open the crate, lift the next thing, or leave (the last thing is lifted).
-// A crate with nothing in it is not opened: ✓ leaves.
+// ← at any step of a full crate: everything has arrived, the crate is empty, and its receipt shows.
+export function toReceipt(state) { state.opened = true; state.at = state.crate.things.length - 1; state.receipt = true; }
+
+// What ✓ does next: open the crate, lift the next thing, show the receipt (the last thing is lifted), or leave it (on the receipt).
+// A crate with nothing in it is not opened and has no receipt: ✓ leaves.
 export function stepOf(state) {
-  if (!state.crate.things.length) return "leave";
+  if (state.receipt || !state.crate.things.length) return "leave";
   if (!state.opened) return "open";
-  return state.at + 1 < state.crate.things.length ? "lift" : "leave";
+  return state.at + 1 < state.crate.things.length ? "lift" : "receipt";
 }
 
 // The things still in the crate (not lifted yet).

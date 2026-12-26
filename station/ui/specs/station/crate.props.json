@@ -6,7 +6,7 @@
  "required": ["state", "regions", "focus"],
  "additionalProperties": false,
  "properties": {
-  "state": {"enum": ["sealed", "inside"]},
+  "state": {"enum": ["sealed", "inside", "receipt"]},
   "regions": {
    "type": "object",
    "required": ["head", "sub"],
@@ -15,6 +15,15 @@
     "head": {"type": "string"},
     "sub": {"type": "string"},
     "sealed": {"type": "object", "required": ["crate", "shadow"], "additionalProperties": false, "properties": {"crate": {"type": "string"}, "shadow": {"type": "string"}}},
+    "receipt": {
+     "type": "object",
+     "required": ["picture", "rows"],
+     "additionalProperties": false,
+     "properties": {
+      "picture": {"type": "object", "required": ["crate", "pods"], "additionalProperties": false, "properties": {"crate": {"type": "string"}, "pods": {"type": "array", "maxItems": 4, "items": {"type": "string"}}}},
+      "rows": {"type": "array", "items": {"type": "object", "required": ["label"], "additionalProperties": false, "properties": {"label": {"type": "string"}, "lines": {"type": "array", "items": {"type": "string"}}, "figures": {"type": "array", "maxItems": 3, "items": {"type": "object", "required": ["icon", "text"], "additionalProperties": false, "properties": {"icon": {"type": "string"}, "text": {"type": "string"}}}}}}}
+     }
+    },
     "inside": {
      "type": "object",
      "required": ["picture", "pods", "lifted", "wells", "tags", "ring", "card"],

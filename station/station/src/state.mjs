@@ -897,7 +897,7 @@ const youngGoal = (y) => ({ key: "youngWaits", name: youngWho(y), step: { key: "
 export function need(st, sv, settings = DEFAULT_SETTINGS, ui = {}, portrait = "") {
   const young = waitingYoung(st); if (young) return youngNeed(young);
   const cs = bayCrates(st, sv), N = NEEDS, waits = cs.length + emptyWaiting(st).length;   // an empty crate waits as a crate does
-  if (waits) return { text: counted(N.crates, waits, 3), act: "bay", label: needLine(N.crates.label) };
+  if (waits) return { text: counted(N.crates, waits, 3), act: "bay", label: needLine(waits === 1 ? N.crates.labelOne : N.crates.label) };
   if (anyBudReady(st, settings)) return { text: needLine(N.budReady.notice), act: "inc", label: needLine(N.budReady.label) };
   if (portrait) return { text: needLine(N.portrait.notice, { name: portrait }) };
   if (ui.meet != null && mibiById(st, ui.meet)) { const m = mibiById(st, ui.meet); return { text: needLine(N.meet.notice, { name: m.name }), act: "meet", label: needLine(N.meet.label, { name: m.name }) }; }
@@ -1408,6 +1408,11 @@ export function pairBlock(st, sv, a, b, settings = DEFAULT_SETTINGS) {
 export const rests = (mibi) => !!mibi?.rests;
 export const pairTimeAway = (st) => Math.max(0, PAIR_TIME.length - (st.pairTime?.walks | 0));
 export const anyRests = (st) => st.mibis.some(rests);
+// True when two mibis at home could be paired now: no block, nobody rests.
+export function pairableNow(st, sv, settings = DEFAULT_SETTINGS) {
+  const living = st.mibis.filter((m) => !m.released);
+  return living.some((a) => living.some((b) => b.id > a.id && !pairBlock(st, sv, a, b, settings) && !restingLine(st, a, b)));
+}
 // The refusal for a pair where one rests: names the first who rests; "" when both are rested.
 export function restingLine(st, first, second) {
   const who = [first, second].find(rests);

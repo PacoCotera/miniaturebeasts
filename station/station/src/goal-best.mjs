@@ -14,11 +14,11 @@ function candidates(st, species) {
   return [...kept.map((row) => row.kept), ...living.flatMap((first, at) => living.slice(at + 1).map((second) => [first, second]))];
 }
 
-// -> { share (0..1, above 0), names: [first, second] } | null (no goal, or no pair that can land it)
+// -> { share (0..1, above 0), names: [first, second], rests: either one rests } | null (no goal, or no pair that can land it)
 export function bestPair(st, species) {
   const goal = goalOf(st, species), frame = goal && frameOf(species), trait = frame && traitOf(frame, goal.trait);
   if (!trait) return null;
   const weighed = candidates(st, species).map((pair) => ({ share: landShare(frame, trait, pair[0], pair[1], goal.look), pair }));
   const best = weighed.reduce((top, one) => (one.share > top.share ? one : top), { share: 0 });
-  return best.share > 0 ? { share: best.share, names: best.pair.map((mibi) => S.cap(mibi.name)) } : null;
+  return best.share > 0 ? { share: best.share, names: best.pair.map((mibi) => S.cap(mibi.name)), rests: best.pair.some((one) => S.rests(st.mibis.find((live) => live.id === one.id))) } : null;
 }

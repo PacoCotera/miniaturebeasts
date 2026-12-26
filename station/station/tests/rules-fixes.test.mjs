@@ -193,7 +193,7 @@ test("need(): the words are frame.json strings.needs; counts spelled out, droppe
   st.waiting = [];
   st.docked = true; st.dock = { docked: true, at: 0 };
   const crates = (n) => { st.bayHeld = Array.from({ length: n }, (_, i) => ({ id: "c" + i, n: i + 1, turn: 1, at: 0, e: 0, d: 0, s: 0, pods: [] })); };
-  for (const [n, want] of [[1, "A crate waits"], [2, "Two crates wait"], [3, "Three crates wait"], [4, "Crates wait"]]) { crates(n); const r = S.need(st, sv, settings); assert.equal(r.text, want, "crates " + n); assert.equal(r.label, "Open the crates"); }
+  for (const [n, want] of [[1, "A crate waits"], [2, "Two crates wait"], [3, "Three crates wait"], [4, "Crates wait"]]) { crates(n); const r = S.need(st, sv, settings); assert.equal(r.text, want, "crates " + n); assert.equal(r.label, n === 1 ? "Open the crate" : "Open the crates"); }
 });
 test("need(): a ready portrait is counted apart from the walk crates and names her: alone, her line; with walk crates the crates first; away, alone; a ready bud first of the two", () => {
   const st = fresh(); st.firstMibi = false; st.docked = true; st.dock = { docked: true, at: 0 };
