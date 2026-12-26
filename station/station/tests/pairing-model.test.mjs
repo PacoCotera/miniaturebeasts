@@ -63,16 +63,19 @@ test("kin costs vigour in the engine's number and says so in words", () => {
   const kl = P.kinLine(0.25); assert.equal(kl.costs, true);
 });
 
-test("Pair them refuses a pair where one rests, naming who, and accepts it once the pairing time has come: two expeditions of three places, one of one place does not count", () => {
+test("Pair them refuses a pair where one rests, and accepts it once the pairing time has come (two expeditions of three places)", () => {
   const T0 = 1000, { st, ms } = world(11), [a, b, c] = ms; st.e = 999; st.s = 999; a.name = "Tita";
   assert.ok(S.pairPod(st, sv, a, b, settings, T0).ok);
   const r = S.pairPod(st, sv, a, c, settings, T0 + 60000);
-  assert.equal(r.ok, false); assert.equal(r.msg, "Tita rests until the next pairing time"); assert.equal(st.tray.length, 1, "nothing was made");
-  assert.ok(!c.rests, "the one who did not pair is rested");
-  const trip = (n, walked) => ({ v: 1, n, days: 1, walked, places: [], carried: [] }), dock = (trips) => S.dockKey(st, { ...sv, wid: "w1", companionId: "c1", trips }, settings, T0 + 120000, true);
+  assert.equal(r.ok, false); assert.equal(r.msg, "Tita rests until the next pairing time");
+  assert.equal(st.tray.length, 1, "nothing was made"); assert.ok(!c.rests, "the one who did not pair is rested");
+  const trip = (n, walked) => ({ v: 1, n, days: 1, walked, places: [], carried: [] });
+  const dock = (trips) => S.dockKey(st, { ...sv, wid: "w1", companionId: "c1", trips }, settings, T0 + 120000, true);
   assert.deepEqual(dock([trip(1, 1)]).rested, [], "an expedition of one place does not count"); assert.equal(S.pairTimeAway(st), 2);
-  assert.deepEqual(dock([trip(1, 1), trip(2, 3)]).rested, [], "the first that counts"); assert.equal(S.pairTimeAway(st), 1); assert.equal(dock([trip(1, 1), trip(2, 3)]).rested.length, 0); assert.equal(S.pairTimeAway(st), 1, "the same trip is read once");
-  assert.deepEqual(dock([trip(1, 1), trip(2, 3), trip(3, 9), trip(4, 9)]).rested.sort(), [a.id, b.id].sort(), "the second brings the pairing time; the fourth is dropped");
+  assert.deepEqual(dock([trip(1, 1), trip(2, 3)]).rested, [], "the first that counts"); assert.equal(S.pairTimeAway(st), 1);
+  assert.deepEqual(dock([trip(1, 1), trip(2, 3)]).rested, []); assert.equal(S.pairTimeAway(st), 1, "the same trip is read once");
+  const four = dock([trip(1, 1), trip(2, 3), trip(3, 9), trip(4, 9)]);
+  assert.deepEqual(four.rested.sort(), [a.id, b.id].sort(), "the second brings the pairing time; the fourth is dropped");
   assert.ok(!a.rests && !b.rests && st.pairTime.walks === 0 && S.anyRests(st) === false);
   assert.ok(S.pairPod(st, sv, a, c, settings, T0 + 200000).ok);
 });

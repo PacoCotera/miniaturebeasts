@@ -95,9 +95,11 @@ test("item 4 (ui-pair-rest-1): a resting pair says so in the foot's middle, not 
   const v = podsBuild(model(st, ui), pods), req = v.requests.find((r) => r.kind === "pairing"), t = v.page.scale.texts;
   assert.ok(!t.some((x) => /rests until/i.test(x.text)), "no rest text on the page picture");
   assert.equal(v.line.subject, a.name + " rests until the next pairing time", "the foot's middle says it");
-  assert.equal(t.filter((x) => x.x === Z.kinLine.x && x.base > Z.kinLine.baseline - 2 * Z.kinLine.pitch).map((x) => x.text).join(" "), "The next pairing time is 2 expeditions away. An expedition counts when you walk 3 places or more.", "the right column says how far it is (the last lines, wrapped)");
+  const K = Z.kinLine, last = t.filter((x) => x.x === K.x && x.base > K.baseline - 2 * K.pitch).map((x) => x.text).join(" ");
+  assert.equal(last, "The next pairing time is 2 expeditions away. An expedition counts when you walk 3 places or more.", "right column, wrapped");
   assert.ok(!t.some((x) => /^After this, both rest/.test(x.text)), "the line before pairing is not said while they rest");
-  S.mibiById(st, a.id).rests = false; assert.ok(podsBuild(model(st, ui), pods).page.scale.texts.some((x) => x.text === "After this, both rest until the next pairing time."), "before they pair");
+  a.rests = false; const before = podsBuild(model(st, ui), pods).page.scale.texts.map((x) => x.text);
+  assert.ok(before.includes("After this, both rest until the next pairing time."), "before they pair");
   const head = t.find((x) => x.text.startsWith("YOUNG THEY COULD HAVE")), plate = Math.max(...req.plates.map((p) => p[1] + p[3]));
   assert.ok(req.plates.every((p) => p[3] === Z.copies.plate.h), "the copies plate is two lines"); assert.ok(head.base - 10 - plate >= 4, `the plate ends ${head.base - 10 - plate} lp above the young line`);
 });

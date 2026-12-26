@@ -248,7 +248,8 @@ function normalizeFeatures(st) {
   if (!Array.isArray(st.features)) st.features = [];
   if (!Number.isInteger(st.featBuilt)) st.featBuilt = st.features.length;
 }
-// Pairing time (additive, no schema bump): an older save keeps no clock of rests: `pairedAt` is dropped, everybody starts rested, and the expeditions it already holds never count.
+// Pairing time (additive, no schema bump): an older save keeps no clock of rests. `pairedAt` is dropped, everybody starts rested,
+// and the expeditions it already holds never count.
 function normalizePairTime(st) {
   for (const m of st.mibis || []) delete m.pairedAt;
   const pt = st.pairTime;
@@ -259,7 +260,6 @@ function normalizePairTime(st) {
 export function normalize(st, now = Date.now()) {
   installBud(st);   /* the nursery's capsules (additive, no schema bump): an older save's one bud goes in the first capsule */
   for (const k of ["tray", "waiting", "samples", "accepted", "devBay", "known", "met", "knownIds", "metIds", "mibis", "returned", "log", "outbox", "releases", "sittingCrates", "owed", "sheds", "bayHeld", "tripRecs"]) if (!Array.isArray(st[k])) st[k] = [];
-  normalizePairTime(st);
   if (!Array.isArray(st.cassettes)) st.cassettes = [];   /* cassettes brought home (keepCassettes; additive, no schema bump) */
   if (st.waiting.length) { st.tray.push(...st.waiting); st.waiting = []; }   /* no rack: the pods that waited on the mat are at home with the rest, in the order they came (additive, no schema bump) */
   dropBench(st);   /* the reading room's bench and the Data store are gone: a save that still carries them loses them (additive, no schema bump) */
@@ -280,7 +280,7 @@ export function normalize(st, now = Date.now()) {
     if (!(m.growAt > 0) && m.grownTurn == null && (st.turn | 0) - (m.born || 0) < JUVENILE_TURNS && now >= GOOD_CLOCK) m.growAt = now + GROW_UP_MS;   /* a young mibi in a save with no hatch clock counts its two hours from this load (additive, no schema bump) */
     m.plays = m.plays > 0 ? m.plays | 0 : m.tends > 0 ? m.tends | 0 : 0; if (m.grownTurn === undefined) m.grownTurn = null;   /* plays: the Companion's Play together count; an older save back-fills it once from its tends, which stay unread (additive, no schema bump) */ }
   keepOldElders(st); for (const m of st.mibis) { pageOf(m); m.vigour = Math.round(100 * vigourOf(m)); }   /* her page's state: an older mibi keeps what it had read (looked, doings fully sighted); additive, no schema bump */
-  normalizeFeatures(st); if (!Array.isArray(st.roomMeta)) st.roomMeta = []; if (!Array.isArray(st.finds)) st.finds = [];   /* each room's theme, and the themed finds held at home (rooms-rules.json; additive, no schema bump): a room with no entry is the i-th theme, settled */
+  normalizePairTime(st); normalizeFeatures(st); if (!Array.isArray(st.roomMeta)) st.roomMeta = []; if (!Array.isArray(st.finds)) st.finds = [];   /* each room's theme, and the themed finds held at home (rooms-rules.json; additive, no schema bump): a room with no entry is the i-th theme, settled */
   if (!Array.isArray(st.carryReqs)) st.carryReqs = []; if (!(st.carrySeq >= 0)) st.carrySeq = 0; if (!(st.carryRefusedSeen >= 0)) st.carryRefusedSeen = 0;
   delete st.bench;   /* the bench's day ledger is gone (2026-11-03): an older save's copy is dropped, nothing else changes */
   syncKnown(st);
@@ -1370,9 +1370,10 @@ const pairCarried = (st, sv, a, b) => (isCarried(st, sv, a) || isCarried(st, sv,
 export function pairBlock(st, sv, a, b, settings = DEFAULT_SETTINGS) {
   return pairWho(a, b) || pairKind(a, b) || pairHistory(st, a, b) || pairStage(st, a, b, settings) || pairTucked(st, a, b) || pairCarried(st, sv, a, b);
 }
-// Pairing time (owner 12-26): a mibi who has paired rests (`rests`) until the next pairing time, which comes for everybody after PAIR_TIME.length finished expeditions of
-// PAIR_TIME.places places or more. st.pairTime = { walks, seen, floor }: the expeditions counted so far (they count only while somebody rests), the last expedition number read for each
-// Companion, and the newest number an older save held when it was updated (those never count). Pair them refuses a pair where either one rests (restingLine).
+// Pairing time (owner 12-26): a mibi who has paired rests (`rests`) until the next pairing time. It comes for everybody after
+// PAIR_TIME.length finished expeditions of PAIR_TIME.places places or more. st.pairTime = { walks, seen, floor }: the expeditions
+// counted so far (they count only while somebody rests), the last expedition number read for each Companion, and the newest
+// number an older save held when it was updated (those never count). Pair them refuses a pair where either one rests (restingLine).
 export const rests = (m) => !!m?.rests;
 export const pairTimeAway = (st) => Math.max(0, PAIR_TIME.length - (st.pairTime?.walks | 0));
 export const anyRests = (st) => st.mibis.some(rests);
@@ -1381,8 +1382,9 @@ export function restingLine(st, first, second) {
   const who = [first, second].find(rests);
   return who ? who.name + " rests until the next pairing time" : "";
 }
-// The expeditions a Companion's save brings home, counted at the dock: each new one of PAIR_TIME.places places or more counts while anybody rests; at PAIR_TIME.length everybody is rested,
-// the count is 0 and the rest of the dock's expeditions are dropped. Returns the ids of the mibis rested now, or [].
+// The expeditions a Companion's save brings home, counted at the dock: each new one of PAIR_TIME.places places or more counts
+// while anybody rests. At PAIR_TIME.length everybody is rested, the count is 0 and the dock's other expeditions are dropped.
+// Returns the ids of the mibis rested now, or [].
 function turnPairTime(st, sv) {
   const pt = st.pairTime, key = String(sv?.companionId ?? ""), from = Number.isInteger(pt.seen[key]) ? pt.seen[key] : pt.floor;
   const rows = (Array.isArray(sv?.trips) ? sv.trips : []).filter((r) => Number.isInteger(r?.n) && r.n > from).sort((a, b) => a.n - b.n);

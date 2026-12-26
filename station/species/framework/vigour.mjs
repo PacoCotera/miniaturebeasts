@@ -7,8 +7,9 @@
 // It never touches how she looks, her health, her life or who may pair.
 export const VIGOUR_SLOPE = 1.6;
 export const VIGOUR_FLOOR = 0.5;
-// Pairing time (owner 12-26: "2 expeditions"): each mibi pairs once until the next pairing time, which comes for everybody at home after LENGTH finished
-// expeditions that walked PLACES places or more. The count waits for the player: no clock. These two numbers are the rule's only home.
+// Pairing time (owner 12-26: "2 expeditions"): each mibi pairs once until the next pairing time. It comes for everybody at home
+// after `length` finished expeditions that walked `places` places or more. The count waits for the player: no clock.
+// These two numbers are the rule's only home.
 export const PAIR_TIME = { length: 2, places: 3 };
 
 const round6 = (v) => Math.round(v * 1e6) / 1e6;

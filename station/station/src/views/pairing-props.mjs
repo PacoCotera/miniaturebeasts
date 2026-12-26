@@ -106,7 +106,8 @@ export function pairView(view, m, spec, req) {
   const block = b ? S.pairBlock(st, sv, a, b, settings) : "", rests = !!b && (R.a.resting || R.b.resting), can = !!b && !block && !rests;
   // a refused ✓ says why on the line about what the pairing takes (the foot's ✓ word is the rooms' own line)
   const two = can ? twoPods(m, Z.two, Sg, { first: a, second: b, chosen: !!x.two }) : null;
-  const away = rests ? fill(Sg.restAway, { n: S.pairTimeAway(st), places: PAIR_TIME.places }) : "";   // while they rest: how far the next pairing time is
+  // while they rest: how far the next pairing time is
+  const away = rests ? fill(Sg.restAway, { n: S.pairTimeAway(st), places: PAIR_TIME.places }) : "";
   const lines = b ? kinLines(R, can ? takesLine(st, settings, Sg, R, { refused: x.refused, pods: two.pods }) : away, Z, m, can ? Sg.restAfter : "") : [];
   if (two) { text(two.label.word, two.label.left, two.label.base, two.label.role); areas.push(two.area); }
   lines.forEach(({ tx, base }) => text(tx, Z.kinLine.x, base, Z.kinLine.role));
