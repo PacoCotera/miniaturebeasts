@@ -87,7 +87,10 @@ const derivedAt = (masterId, w, h) => { const m = assetEntry(masterId); return m
 // A built picture the code draws itself (a creature, an item, a light or an effect) in place of its master is a stand-in, never drawn in a golden (assets.mjs BUILT_NOT_IN_GOLDENS); one it only places,
 // recolours, reduces or grades from signed pixels, a plain plate or a type glyph stays a placeholder.
 const STAND_IN = { status: "stand-in" };
-const putOrMaster = (id, masterId, w, h, until, build, extra = {}, pixelsOf = masterId) => { const m = masterId && masterAt(masterId, w, h); if (m) { if (!hasAsset(id)) placeMaster({ id, w, h, file: m.file, hash: m.hash, signed: m.signed, slice: m.slice, tile: m.tile, status: m.status }, assetOf(pixelsOf)); return id; } return put(id, w, h, until, build, extra); };   // pixelsOf: the picture the id shows (the master itself, or its per-light grade, fix 7)
+// pixelsOf: the picture the id shows (the master itself, or its per-light grade, fix 7)
+const putOrMaster = (id, masterId, w, h, until, build, extra = {}, pixelsOf = masterId) => { const m = masterId && masterAt(masterId, w, h);
+  if (m) { if (!hasAsset(id)) placeMaster({ id, w, h, file: m.file, hash: m.hash, signed: m.signed, slice: m.slice, tile: m.tile,
+  status: m.status }, assetOf(pixelsOf)); return id; } return put(id, w, h, until, build, extra); };
 
 // The sources of a moving set's stand-in cells: the placed juvenile stand-in at the size, or for an adult Pip's placed stand (the adult plan), else the rig of the species' type specimen at that size; the 96 × 88 juvenile stand-in for the curl.
 const placedPic = (id, w, h, light = "day") => { const m = masterAt(id, w, h); return m ? assetOf(gradedOf(id, light)) : null; };   // a placed master takes the scene's light (fix 7); the rig is never graded
@@ -337,4 +340,7 @@ export function warmLibraryNext(env, say = (s) => console.log(s)) {
 export const clearLibraryCells = () => { CELLS.clear(); WARM.length = 0; ASKED.clear(); };
 
 // The material icons the text runs draw (16 px).
-export const iconRequests = () => [...["energy", "data", "essence", "cross"].flatMap((name) => [14, 15, 16].map((px) => ({ kind: "icon", id: `icon:${name}:${px}`, name, px }))), { kind: "slot", id: "icon-cross-16", master: "icon-cross-16", size: [16, 16], until: "the cross icon master (the clash line's ✕)" }];   // 14 and 15 px: the mibi collection's card lines; the clash line's ✕ is the master icon-cross-16 (painted), not the stand-in sprite
+// 14 and 15 px: the mibi collection's card lines; the clash line's ✕ is the master icon-cross-16 (painted), not the stand-in sprite
+export const iconRequests = () => [...["energy", "data", "essence", "cross"].flatMap((name) => [14, 15,
+  16].map((px) => ({ kind: "icon", id: `icon:${name}:${px}`, name, px }))),
+  { kind: "slot", id: "icon-cross-16", master: "icon-cross-16", size: [16, 16], until: "the cross icon master (the clash line's ✕)" }];
