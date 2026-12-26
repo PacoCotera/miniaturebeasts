@@ -188,7 +188,7 @@ export function wallBuild(m, spec, frame, home, pods) {
     const st1 = stateLinesOf(st, sv, cmb, settings, Sg);
     card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksLine(st, cmb, Sg), bredClose: S.bredClose(st, cmb) ? Sg.card.bredClose : "", stateLines: st1, wide: st1.length === 2 && st1[0] === Sg.state.elder, mark: markPic(tucked && st1[0] === Sg.state.elder ? "elder" : key), picture: req(mibiRequest(st, cmb, CS, settings, light, CV)), figure: figureOf(st, cmb, CS, settings, CV) ?? [0, 0, CS[0], CS[1]],
       plates: plates.map((p) => ({ id: p.id, verb: p.verb, price: p.price, held: p.held })), why: "", room };
-  } else card = { state: "none", name: typeof filter === "number" ? regions.wall.message : "", looks: [], plates: [], why: "" };   // an empty room: the list's own line in the panel
+  } else card = { state: "none", name: "", looks: [], plates: [], why: "" };
   if (pick && picked.size && !moving) {   // the pick pane (spec §7): "{n} picked", the faces strip and Move to · Tuck away · Clear picks
     const mine = [...picked].map((id) => S.mibiById(st, +id)).filter(Boolean), homeN = S.homeMibis(st, sv).length, atHome = mine.filter((x) => S.presentAtHome(st, sv, x)).length, Wh = Sg.why;
     const out = ordered.filter((x) => picked.has(String(x.id))).length < picked.size ? picked.size - ordered.filter((x) => picked.has(String(x.id))).length : 0;
