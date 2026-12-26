@@ -1,6 +1,7 @@
-// The docked screen: while the Companion is seated mid-expedition, the field lies dimmed under one card (the Docked chip's ink fill and
-// mint edge) with the Companion seated in its dock, "Docked at the Station" and "The field waits for you." Built once on a layer of the
-// screen, put on or off the screen with docked_card_show. Only LVGL's own calls, from api.json. Words are in data/dock-words.mjs.
+// The docked screen: while the Companion is seated mid-expedition, the field lies dimmed under one card (the Docked chip's ink fill
+// and mint edge) with the Companion seated in its dock, "Docked at the Station" and "The cargo stays sealed aboard." Built once on a
+// layer of the screen, put on or off the screen with docked_card_show. Only LVGL's own calls, from api.json. Words are in
+// data/dock-words.mjs, where the editor keeps them.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_W, BAR_H, VIEW_H } from '../data/walk.mjs';
 import { WORD_DOCKED_TITLE, WORD_DOCKED_WAIT } from '../data/dock-words.mjs';

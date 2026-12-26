@@ -110,6 +110,9 @@ export function dock_offer(game, out) {
   const own = dock_on_exp(game) && dock.exp_smax > 0;
   dock_out_fill(out, game, own ? dock.exp_shield : dock.shield);
   out.exp_out = dock_on_exp(game);
+  if (out.exp_out === 0) return;
+  out.hold_pods = game.hold.pod_n;
+  out.hold_supplies = game.hold.mat.some((count) => count > 0) ? 1 : 0;
 }
 
 // An expedition that explored has ended: it is a trip for the Station (the reference's tripRecord: its number, the grounds entered on this

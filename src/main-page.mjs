@@ -60,8 +60,7 @@ function tab_set(name) {
   station_sound_view(name === 'station' ? 1 : 0);
 }
 
-// The Dock control pressed (the key it sends depends on the seat). Docking with a crate aboard brings the Station into view, as the
-// live page does; lifting brings the Companion back.
+// The Dock control pressed (the key it sends depends on the seat). Docking brings the Station into view; lifting brings the Companion back.
 export function page_dock(action) {
   const game = page.play.game;
   const away = bar_tab_get() === 0 ? 1 : 0;
@@ -70,8 +69,7 @@ export function page_dock(action) {
   if (done === 0) return;
   fx_dock_heard(game);
   if (action !== ACT_DOCK && expedition_lifted(game, page.play.held) === 1) menu_close();
-  if (action === ACT_DOCK && game.bay.count > 0) tab_set('station');
-  else if (action !== ACT_DOCK) tab_set('companion');
+  tab_set(action === ACT_DOCK ? 'station' : 'companion');
   page.changed();
 }
 

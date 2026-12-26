@@ -290,6 +290,8 @@ export function dock_out_new() {
     turn: 0,                      // the world turn
     exp_n: 0,                     // the expedition's number
     exp_out: 0,                   // 1 while an expedition is still out (the Station says where the carried finds are)
+    hold_pods: 0,                 // writer: dock_offer. While an expedition is out, the pods in the hold (what stays aboard)
+    hold_supplies: 0,             // writer: dock_offer. 1 while an expedition is out and the hold carries any Energy, Data or Essence
     dock_seen: 0,
     probe_seen: 0,
     carry_seen: 0,
@@ -371,6 +373,8 @@ export function dock_out_fill(out, game, shield) {
   out.turn = game.trip.turn;
   out.exp_n = game.exp_n;
   out.exp_out = 0;
+  out.hold_pods = 0;
+  out.hold_supplies = 0;
   out.dock_seen = dock.dock_seen;
   out.probe_seen = dock.probe_seen;
   out.carry_seen = dock.carry_seen;

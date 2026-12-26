@@ -14,6 +14,13 @@ export function statusWords(sv, docked, frame, homeSaid) {
   if (docked && sv?.expOut) return { text: frame.strings.goal.expOut, icons: "", plain: "" };
   return homeSaid ? { text: homeSaid, icons: "", plain: "" } : null;
 }
+// Docked mid-expedition: the status line with what stays aboard (the Companion's hold, from its dock record), said for a few seconds
+// before the foot keeps the short line. null when no expedition is out; with nothing aboard the line is the short one.
+export function aboardWords(sv, frame) {
+  if (!sv?.expOut) return null;
+  const pods = sv.aboardPods | 0, things = [pods > 0 && S.plural(pods, "pod"), sv.aboardSupplies && "supplies"].filter(Boolean);
+  return things.length ? fill(frame.strings.goal.expOutAboard, { things: things.join(" and ") }) : frame.strings.goal.expOut;
+}
 // The empty room's nursery plate (no mibi yet): while a pod is on the shelf or growing, or a young waits in her capsule, it says what the foot's middle says (the goal's line); with no pod, null and the plate keeps its own words.
 export function podPlateWords(st, sv, settings, docked, frame) {
   if (!frame || !(st.tray.length || st.bud || S.waitingYoung(st))) return null;

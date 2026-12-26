@@ -12,7 +12,7 @@ import * as S from "../src/state.mjs";
 import * as N from "../src/nursery.mjs";
 import { podsProps, podsBuild } from "../src/views/pods-props.mjs";
 import { cardOf, arrivingPods } from "../src/arrival-card.mjs";
-import { statusWords } from "../src/views/goal-words.mjs";
+import { statusWords, aboardWords } from "../src/views/goal-words.mjs";
 import { startShow } from "../src/intents/arrival.mjs";
 import { nurseryIntent } from "../src/intents/nursery.mjs";
 import { createFocus } from "../../ui/focus.mjs";
@@ -179,6 +179,13 @@ test("the room's status words: the expedition still out first, else what the doc
   assert.equal(statusWords({ expOut: true }, true, frame, "Home: 1 Energy").text, frame.strings.goal.expOut);
   assert.equal(statusWords({}, true, frame, "Home: 18 Energy, 8 Data").text, "Home: 18 Energy, 8 Data");
   assert.equal(statusWords({}, true, frame, null), null);
+});
+
+test("docked mid-expedition the line says what stays aboard; nothing aboard says the short line", () => {
+  assert.equal(aboardWords({ expOut: true, aboardPods: 2, aboardSupplies: true }, frame), "The expedition is still out · 2 pods and supplies stay aboard");
+  assert.equal(aboardWords({ expOut: true, aboardPods: 0, aboardSupplies: true }, frame), "The expedition is still out · supplies stay aboard");
+  assert.equal(aboardWords({ expOut: true, aboardPods: 0, aboardSupplies: false }, frame), frame.strings.goal.expOut);
+  assert.equal(aboardWords({ expOut: false, aboardPods: 2 }, frame), null);
 });
 
 test("the article before a kind's name: An before Untuva, Azkon and Igara, A before the others (editor's rule)", async () => {

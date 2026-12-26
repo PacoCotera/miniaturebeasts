@@ -379,6 +379,16 @@ test('the document tells the Station whether an expedition is still out', () => 
   assert.equal(station_doc_make(out, null, 'c000000000000', NOW, 'S').expOut, true);
 });
 
+test('the document tells the Station what stays aboard mid-expedition', () => {
+  const out = dock_out_new();
+  out.exp_out = 1;
+  out.hold_pods = 2;
+  out.hold_supplies = 1;
+  const doc = station_doc_make(out, null, 'c000000000000', NOW, 'S');
+  assert.equal(doc.aboardPods, 2);
+  assert.equal(doc.aboardSupplies, true);
+});
+
 // household-kept-1: a stored document that holds a household of another world is never written over, and nothing is read from it.
 test('a Companion with another world reads nothing from a household of the Station and writes nothing over it', () => {
   const out = dock_out_new();
