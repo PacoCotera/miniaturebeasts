@@ -30,8 +30,11 @@ function world({ wild = 12, pairs = [[0, 1, 4], [0, 2, 3], [1, 2, 3]], loikas = 
   S.seedAdults(st, "S01", 11, loikas, settings); ["Tita", "Kenya", "Moss"].forEach((n, i) => { if (st.mibis[i]) st.mibis[i].name = n; });
   const places = ["pond", "rock", "wood"], pods = Array.from({ length: wild }, (_, i) => ({ id: "p" + i, sp: 0, g: places[i % 3], how: "calm", gs: 100 + i * 3, k: null }));
   const sv2 = { ...sv, bay: [crate(1, pods)], mibis: [] }; S.dockKey(st, sv2, settings, T0); S.openBay(st, sv2, settings, T0);
-  const g = rng("board"), DAY = 864e5; let t = 0;   // a day apart: a mibi who paired rests, and Pair them refuses her
-  for (const [x, y, n] of pairs) for (let i = 0; i < n; i++) assert.ok(S.pairPod(st, sv, st.mibis[x], st.mibis[y], settings, T0 + DAY * t++, g).ok);
+  const g = rng("board"), DAY = 864e5; let t = 0;   // the board is not about rest: both are rested before each pairing
+  for (const [x, y, n] of pairs) for (let i = 0; i < n; i++) {
+    st.mibis[x].rests = st.mibis[y].rests = false;
+    assert.ok(S.pairPod(st, sv, st.mibis[x], st.mibis[y], settings, T0 + DAY * t++, g).ok);
+  }
   return st;
 }
 const kindOf = (st) => S.speciesOf(st.tray[0]);
@@ -157,7 +160,11 @@ test("a look with no plain word (a Drapet's half tassels) is left out of the str
   for (let seed = 1; seed <= 60; seed++) {
     const st = S.freshSt("w1", 3, T0); S.normalize(st, T0); st.e = 999; st.s = 999; st.d = 999; st.firstMibi = false;
     S.seedAdults(st, "S18", seed, 2, settings); if (st.mibis.length < 2) continue;
-    const g = rng("drapet" + seed); for (let i = 0; i < 4; i++) S.pairPod(st, sv, st.mibis[0], st.mibis[1], settings, T0 + 864e5 * i, g);
+    const g = rng("drapet" + seed);
+    for (let i = 0; i < 4; i++) {
+      st.mibis[0].rests = st.mibis[1].rests = false;
+      S.pairPod(st, sv, st.mibis[0], st.mibis[1], settings, T0 + 864e5 * i, g);
+    }
     if (!st.tray.length) continue;
     const kind = kindOf(st), b = B.boardOf(st, kind);
     blanks += b.chapters.flatMap((c) => c.traits).flatMap((r) => r.news.map((n) => ({ species: kind, trait: r.id, traitName: r.name, shape: r.shape, word: n.word }))).filter((l) => !stripName(l)).length;
