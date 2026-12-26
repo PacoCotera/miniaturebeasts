@@ -355,10 +355,17 @@ The creature ratchet rose by three presses on 2026-12-22 because the Wickle live
   (`store/level.mjs` `veilable_make`, read by `rules/seen.mjs` `seen_is_seen_in`): ground farther than that from every walkable tile, and
   steep rock, is drawn plain even before he has walked there. That is the hard-edged block of stone, earth or pond beside a cliff in the
   Tallwood's places (the reference's own rule; not changed).
-  *Creature replays rise 6214 to 6261* (`node tools/check-creatures.mjs`): bug-50 142 to 149, bug-51 5 to 18, loop-08 0 to 9, loop-33 146
-  to 147, loop-34 147 to 149, loop-35 139 to 147, owner-02 142 to 149; the total 6261 against 6214. All seven replays are in the Meadows
-  of seed 24 (bug-50, bug-51, loop-33, loop-34, loop-35, owner-02) and of seed 59 (loop-08); the Meadows of those two realms have new
-  edges since the Hills and the Tallwood lie beside them (lands-open-two-1), so their creatures stand and move a little differently.
+  *Creature replays rise 6214 to 6261* (`node tools/check-creatures.mjs`), each replay with its count:
+  bug-50 142 to 149;
+  bug-51 5 to 18;
+  loop-08 0 to 9;
+  loop-33 146 to 147;
+  loop-34 147 to 149;
+  loop-35 139 to 147;
+  owner-02 142 to 149;
+  the total 6261 against 6214. All seven replays are in the Meadows of seed 24 (bug-50, bug-51, loop-33, loop-34, loop-35, owner-02) and
+  of seed 59 (loop-08); the Meadows of those two realms have new edges since the Hills and the Tallwood lie beside them (lands-open-two-1),
+  so their creatures stand and move a little differently.
   No other replay differs and the total is not above 6261.
   *The old save of seed 4.* The starts of a seed are the spawn cells of all its regions (`land/hold-starts.mjs`): the realm has 125 before
   and 125 after, but 7 of them are other cells (17,35 19,52 22,47 27,43 29,67 43,46 48,50 instead of 17,48 18,53 19,26 19,57 20,75 47,47
