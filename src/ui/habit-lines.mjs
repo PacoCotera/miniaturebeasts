@@ -3,7 +3,7 @@
 // Pure: strings in, strings out.
 import {
   WORD_TELL, WORD_TELL_NAMED, WORD_TELL_LEAD, WORD_BEAT, WORD_LOST, WORD_NAME, WORD_SHAPE, WORD_CARD_JOIN, WORD_CARD_STILL, WORD_CARD_KNOWN,
-  WORD_TELL_KEEP, WORD_TELL_FIRST, WORD_TELL_FIRST_NAMED, WORD_PLACE_SAID, WORD_NOTE_SAMPLE_OWN,
+  WORD_TELL_KEEP, WORD_TELL_NEAR, WORD_KEPT_WILD, WORD_TELL_FIRST, WORD_TELL_FIRST_NAMED, WORD_PLACE_SAID, WORD_NOTE_SAMPLE_OWN,
   WORD_WANT_SLEEP, WORD_NOTE_ASLEEP, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_NOTE_FIRST,
   WORD_NOTE_SIGHTING, WORD_NOTE_STIRRED, WORD_NOTE_SAMPLE, WORD_NOTE_NO_ROOM,
 } from '../data/habit-words.mjs';
@@ -13,7 +13,9 @@ import {
   NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM,
 } from '../data/habit.mjs';
 import { loika_name } from '../data/loika-names.mjs';
-import { WORD_EASE_SAY } from '../data/ease-words.mjs';
+import { WORD_SPECIES } from '../data/species-words.mjs';
+import { KEEP_TELL_KIND_SHIFT, KEEP_TELL_WHO_SHIFT, KEEP_SAY_FIRST } from '../data/ease.mjs';
+import { WORD_EASE_SAY, WORD_KEPT_LEAD, WORD_KEPT_SAY } from '../data/ease-words.mjs';
 import { EASE_SAY_STIRRED, EASE_SAY_CALMED_FIRST } from '../data/ease.mjs';
 import { WORD_CALM_KEEPS } from '../data/partner-words.mjs';
 import { LOG_NOTE_OF_HAB, LOG_NOTE_MID, LOG_NOTE_GAVE } from '../data/log.mjs';
@@ -23,6 +25,17 @@ import { WORD_LOG_NOTE, WORD_LOG_NEAR, WORD_LOG_FIND, WORD_LOG_ITEM } from '../d
 // on the tell (it stays on her page and in the note after). If a habit ever outgrows the message box, its name is cut, never the ask.
 export function habit_card(missing, hab) {
   return missing === 0 ? WORD_NAME[hab] + WORD_CARD_KNOWN : WORD_NAME[hab];
+}
+
+// A hold that ended on a tell names whose habit began, or what she did that is no habit (KEEP_SAY_):
+// "Kept still · Stump · curling up to sleep", or "· a wild Loika · ..." with no name
+// (msg_b: the habit's row, her kind and her id + 1, data/ease.mjs KEEP_TELL_*).
+export function keep_tell_line(st) {
+  const who = (st.msg_b >> KEEP_TELL_WHO_SHIFT) - 1;
+  const kind = (st.msg_b >> KEEP_TELL_KIND_SHIFT) & 31;
+  const name = who >= 0 && st.names[who] !== 0 ? loika_name(st.names, who) : WORD_KEPT_WILD + WORD_SPECIES[kind];
+  const row = st.msg_b & 31;
+  return WORD_KEPT_LEAD + name + WORD_CARD_JOIN + (row >= KEEP_SAY_FIRST ? WORD_KEPT_SAY[row - KEEP_SAY_FIRST] : WORD_NAME[row]);
 }
 
 // A sleeper's card (the reference's habCard with its asleep name): "asleep, curled up · still to learn: her coat".
@@ -36,7 +49,7 @@ export function habit_tell_line(st) {
   const missing = st.msg_a & 7;
   const who = (st.msg_a >> 3) - 1;
   // said once, with the tell, while there is still something to learn and she is in the picture (out of it the top line leads)
-  const keep = missing !== 0 && st.tell_away !== 1 ? WORD_CARD_JOIN + WORD_TELL_KEEP : '';
+  const keep = missing !== 0 ? WORD_CARD_JOIN + (st.tell_away !== 1 ? WORD_TELL_KEEP : WORD_TELL_NEAR) : '';
   const named = who >= 0 && st.names[who] !== 0;
   const row = st.msg_b & ~TELL_FIRST_STOP;
   const first = (st.msg_b & TELL_FIRST_STOP) !== 0;
