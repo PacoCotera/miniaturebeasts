@@ -77,6 +77,14 @@ function yields(entry, targets, dir, origin, cur, resolve) {
   if (entry.includes(".")) { const to = resolve(entry); const hit = to && targets.find((t) => t.id === to); return hit || targets.find((t) => tgroup(t) === groupOf(entry)) || null; }
   return targets.find((t) => t.id === entry) || targets.find((t) => tgroup(t) === entry) || null;
 }
+// A group's axis: the step a key makes along it (0 for a key across it), and the next target that way (null at the end).
+const axisStep = (group, dir) => (group.axis === "vertical" ? (dir === "down" ? 1 : dir === "up" ? -1 : 0)
+  : dir === "right" ? 1 : dir === "left" ? -1 : 0);
+function axisNext(group, targets, cur, dir) {
+  const step = axisStep(group, dir); if (!step) return null;
+  const items = targets.filter((one) => tgroup(one) === tgroup(cur)).sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
+  return items[items.findIndex((one) => one.id === cur.id) + step] ?? null;
+}
 // The move for a key: { to } (the next focused id) or, for a stepper key, { to: cur, verb: "step:<key>" }. `resolve(selector)` turns "list.current" or "rail.last" into an id (null when there is none). `opts.roomAt`: the rectangle [x, y, w, h] the ring starts from when the focus is the graph's roomKey (a ring on nothing); its doubled centre is the origin.
 export function moveFocus(graph, targets, curId, dir, resolve = () => null, opts = {}) {
   const isRoom = graph.roomKey !== undefined && curId === graph.roomKey;
@@ -85,7 +93,8 @@ export function moveFocus(graph, targets, curId, dir, resolve = () => null, opts
   const origin = isRoom ? [2 * opts.roomAt[0] + opts.roomAt[2], 2 * opts.roomAt[1] + opts.roomAt[3]] : centre(cur), g = (isRoom ? graph[graph.roomKey] : graph[tgroup(cur)]) || {}, edge = g[dir];
   // (0) a stepper key steps: the ring stays
   if (g.stepper && g.stepper.includes(dir)) return { to: curId, verb: `step:${dir}` };
-  // (1) the group's edge: "none" stops; a yielded target is the answer
+  // (1) the group's edge: "none" stops; a yielded target is the answer. On an axis group the edge is only its end: a step along comes first.
+  if (cur && g.axis) { const next = axisNext(g, targets, cur, dir); if (next) return { to: next.id }; }
   if (edge === "none") return { to: curId };
   if (edge !== undefined) {
     const list = Array.isArray(edge) ? edge : [edge];
@@ -100,12 +109,7 @@ export function moveFocus(graph, targets, curId, dir, resolve = () => null, opts
     const present = g.order.filter((id) => targets.some((t) => t.id === id)), i = present.indexOf(curId);
     if (i >= 0) { const to = present[i + (dir === "down" ? 1 : -1)]; return { to: to ?? curId }; }   // the ends stop: never a wrap
   } else if (cur && g.axis) {
-    const step = g.axis === "vertical" ? (dir === "down" ? 1 : dir === "up" ? -1 : 0) : dir === "right" ? 1 : dir === "left" ? -1 : 0;
-    if (step) {
-      const items = targets.filter((t) => tgroup(t) === tgroup(cur)).sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
-      const i = items.findIndex((t) => t.id === curId), to = items[i + step];
-      return { to: to ? to.id : curId };   // the ends stop: never a wrap
-    }
+    if (axisStep(g, dir)) return { to: curId };   // the ends stop: never a wrap
   }
   // (3) the state's fallback
   if ((graph.fallback ?? "spatial") === "spatial") { const n = best(targets, origin, dir, (t) => t.id !== curId, (along, across) => (along > 8 ? 5 * along + 11 * across : null)); if (n) return { to: n.id }; }
