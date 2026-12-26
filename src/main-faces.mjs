@@ -14,7 +14,7 @@ import { sharpen_bar } from './rules/sharpen.mjs';
 import { probe_build, probe_is_open, probe_open, probe_close, probe_key, probe_show, probe_hide } from './ui/probe.mjs';
 import {
   herpage_build, herpage_is_open, herpage_open, herpage_close, herpage_id, herpage_key, herpage_show, herpage_hide,
-  herpage_move, herpage_bar, herpage_said, herpage_unsay,
+  herpage_move, herpage_bar, herpage_said, herpage_unsay, her_picture_key,
 } from './ui/herpage.mjs';
 import { menu_hide } from './ui/menu.mjs';
 import { POSE_STAND } from './data/watch.mjs';
@@ -78,10 +78,12 @@ function piece_of(tile) {
 }
 
 // The Riding page's pictures (ui/riding.mjs), by kind: her own at the left of the page, and the small one in each of the places
-// "also riding". The Loika's is her stand pose of the faces' pack (the watch view's cut, 150 px at 2x), cut to what it draws; every
-// other kind's is its idle walk frame at 4x, nearest, cut the same way. The small ones are the field guide's idle pictures at 1x.
+// "also riding". The Loika's is her stand pose of the faces' pack (the watch view's cut, 150 px at 2x), cut to what it draws; each
+// kind with a page picture (her Companion page's, 96 x 88) has it at 2x, nearest, cut the same way; any other kind's is its idle
+// walk frame at 4x. The small ones are the field guide's idle pictures at 1x.
 // A kind the pack has no frames of has null: the page leaves that picture out.
 const WALK_SCALE = 4;
+const PAGE_SCALE = 2;
 
 // The picture bgra (width x height, alpha a byte) cut to the rows and columns that draw, each pixel scale x scale, as an image
 // in the module's memory with its size: { dsc, width, height }.
@@ -132,6 +134,8 @@ export function riding_images(module, loaded) {
   const her = [];
   for (let kind = 0; kind < CREATURE_ROWS; kind++) {
     if (kind === PARTNER_WATCH_KIND) { her.push(face_cut(module, loaded.faces.cut[POSE_STAND])); continue; }
+    const page = loaded.probe[her_picture_key(kind)];
+    if (page) { her.push(bgra_cut(module, page.bgra, page.width, page.height, PAGE_SCALE)); continue; }
     if (creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES) === 0) { her.push(null); continue; }
     const first = creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST);
     her.push(bgra_cut(module, frame_bgra(art.creature_frames[first], art.palette), CREATURE_SIZE, CREATURE_SIZE, WALK_SCALE));
