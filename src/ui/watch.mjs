@@ -6,7 +6,7 @@
 // (main-watch.mjs). The panels are painted into the view's picture, the words are LVGL labels. Only LVGL's own calls, from api.json.
 import { lv } from '../lvgl/lv.mjs';
 import { SCREEN_H, BAR_H, VIEW_W, VIEW_H, LINE_H } from '../data/walk.mjs';
-import { BEATS, RANGE_FAR, RANGE_NEAR, GOT_COAT, GOT_FACE, NOTE_B_FIRST, NOTE_B_SIGHTING } from '../data/habit.mjs';
+import { BEATS, GOT_COAT, GOT_FACE, NOTE_B_FIRST, NOTE_B_SIGHTING } from '../data/habit.mjs';
 import { WORD_NAME, WORD_NOTE_RANGE, WORD_NOTE_GAVE, WORD_CARD_JOIN } from '../data/habit-words.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import {
@@ -235,13 +235,15 @@ function view_show(view, game, read) {
     ...moves_dim(read) });
 }
 
-// The half of "nearer · farther" that has nothing left is dim: a press leaps to the next range once this one is noted, and there is none
-// farther than far or nearer than near. stone is the dim half: the rest at far, the head at near.
+// The half of "nearer · farther" whose press does nothing is dim: once this range is noted a press leaps to the next range, and does
+// nothing when there is none (farther than far, nearer than near) or the way there is blocked (read.near / read.far are 0). Both can be.
 export function moves_dim(read) {
   const [full] = WORD_WATCH_MOVES.map(type_clean);
   if (read.noted !== 1) return {};
-  if (read.range === RANGE_FAR) return { head: full.slice(0, full.indexOf(MID)), cols: [COL_MIST, COL_STONE] };
-  if (read.range === RANGE_NEAR) return { head: full.slice(0, full.indexOf(MID) + MID.length), cols: [COL_STONE, COL_MIST] };
+  if (read.near === 0) {
+    return { head: full.slice(0, full.indexOf(MID) + MID.length), cols: [COL_STONE, read.far === 0 ? COL_STONE : COL_MIST] };
+  }
+  if (read.far === 0) return { head: full.slice(0, full.indexOf(MID)), cols: [COL_MIST, COL_STONE] };
   return {};
 }
 

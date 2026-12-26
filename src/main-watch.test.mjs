@@ -183,6 +183,20 @@ test('a leap that a tile on the way blocks does nothing and costs nothing', () =
   watch_close();
 });
 
+test('the read records the leap each way, and a half whose way is blocked is dim as at the ends', () => {
+  const s = scene(5);   // mid
+  noted_here(s);
+  const lv = s.held.lv[0];
+  const open = watch_read(s.g, lv, s.i);
+  assert.equal(open.near > 0 && open.far > 0, true);
+  assert.deepEqual(moves_dim(open), {});
+  lv.line[5 * lv.grid.width + 6] = 1;   // the tile nearer does not take him
+  const shut = watch_read(s.g, lv, s.i);
+  assert.deepEqual([shut.near, shut.far > 0], [0, true]);
+  assert.deepEqual(moves_dim(shut), { head: '▲▼ nearer · ', cols: [COL_STONE, COL_MIST] });
+  watch_close();
+});
+
 test('a leap that another Loika on the way stops does nothing and costs nothing (the same step as a press of the arrow)', () => {
   const s = scene(8);
   noted_here(s);
@@ -232,8 +246,9 @@ test('the note card shows her picture of the beat she was noted on, above the ru
 });
 
 test('the half of "nearer · farther" with nothing left is dim: farther at far, nearer at near, once the range is noted', () => {
-  assert.deepEqual(moves_dim({ noted: 1, range: RANGE_FAR }), { head: '▲▼ nearer', cols: [COL_MIST, COL_STONE] });
-  assert.deepEqual(moves_dim({ noted: 1, range: RANGE_NEAR }), { head: '▲▼ nearer · ', cols: [COL_STONE, COL_MIST] });
-  assert.deepEqual(moves_dim({ noted: 1, range: RANGE_MID }), {});
-  assert.deepEqual(moves_dim({ noted: 0, range: RANGE_FAR }), {}, 'not noted: a press still steps one tile');
+  assert.deepEqual(moves_dim({ noted: 1, near: 2, far: 0 }), { head: '▲▼ nearer', cols: [COL_MIST, COL_STONE] });
+  assert.deepEqual(moves_dim({ noted: 1, near: 0, far: 2 }), { head: '▲▼ nearer · ', cols: [COL_STONE, COL_MIST] });
+  assert.deepEqual(moves_dim({ noted: 1, near: 0, far: 0 }), { head: '▲▼ nearer · ', cols: [COL_STONE, COL_STONE] }, 'both can be');
+  assert.deepEqual(moves_dim({ noted: 1, near: 1, far: 3 }), {});
+  assert.deepEqual(moves_dim({ noted: 0, near: 0, far: 0 }), {}, 'not noted: a press still steps one tile');
 });
