@@ -598,11 +598,11 @@ test('the fruit line over an edge, through the press: the crossing tile is kept,
   assert.notEqual(g.her.fruit_cell, 5, 'a third place lets go');
 });
 
-// Seed 6 starts on its fifth offered place (data/first-start.mjs): the storm words of the start map are counted from the band the map draws,
+// Seed 7 starts on its fifth offered place (data/first-start.mjs): the storm words of the start map are counted from the band the map draws,
 // which stands on that first place, not on the list's first.
 test('the start map says the storm from the same first place as the band drawn, for a seed whose first place is not the list\'s first', () => {
   const w = world_made([[60, place(12, 10)]]);
-  w.realm.seed = 6;
+  w.realm.seed = 7;
   w.realm.start_n = 5;
   w.realm.start_cell.set([5, 20, 40, 7, 60]);
   const g = game_new();
