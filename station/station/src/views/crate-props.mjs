@@ -1,0 +1,147 @@
+// The crate screen's props (crate.json): pure selectors from the crate's state (crate.mjs) and the stores to the props of the face's
+// crate words (screens/crate.c) and the bottom line. Props name *what*, never where: the pictures' ids, the words, the counts and the
+// ring's place by index; the face places everything from crate.json. { props, line, requests }.
+//   model: { st, ui (UI.crate: { crate, at, opened }), pods (the Nursery's words, pods.json strings.nursery) }
+import * as S from "../state.mjs";
+import * as N from "../nursery.mjs";
+import { frameOf } from "../genome.mjs";
+import { cardOf } from "../arrival-card.mjs";
+import { wordText } from "../look-words.mjs";
+import { kindName, stepOf, unpacked } from "../crate.mjs";
+import { slotAt, req as collector } from "./requests.mjs";
+import { fill, spell } from "./words.mjs";
+
+const SIGNED = "signed (art director, the crate set)";
+const POD = { nest: [88, 112], lifted: [144, 176] };   // the pods' 'collection' and 'large' classes (pods.json classes.pod)
+const WELLS = ["energy", "essence", "data"];
+const SUPPLIES = ["energy", "data", "essence"];   // the order the card lists them
+
+const plural = (count, one, many) => fill(count === 1 ? one : many, { count });
+// "Expedition 1 · 4 days · 16 places"; a trip with no days known (an older Companion's) says nothing of days and places
+export function tripWords(Sg, crate) {
+  if (!crate.days) return "";
+  const days = plural(crate.days, Sg.day, Sg.days);
+  if (!crate.walked) return fill(Sg.tripDaysOnly, { num: crate.num, days });
+  return fill(Sg.tripDays, { num: crate.num, days, places: plural(crate.walked, Sg.place, Sg.places) });
+}
+
+// a find's title: "Truffle's whisker", or "A Loika's whisker" when it has no name, "A whisker" when not even its kind is known
+function findTitle(words, find, noun, kind) {
+  if (find.name) return fill(words.title, { name: S.cap(find.name), item: noun });
+  if (kind) return fill(words.titleKind, { Art: S.art(kind, true), Kind: kind, item: noun });
+  return fill(words.titleNone, { item: noun });
+}
+// a find's words: the title, "she kept calm beside you", "In the Library · on the Loika page"; `item` is the short name the foot says
+export function findWords(Sg, find) {
+  const words = Sg.find, noun = words.items[find.item] ?? find.item ?? "";
+  const kind = find.species && frameOf(find.species) ? kindName(find.species) : "";
+  return {
+    title: findTitle(words, find, noun, kind), quiet: words.habits[find.habit] ?? words.habitElse,
+    library: kind ? fill(words.library, { kind }) : words.libraryNone, item: words.short[find.item] ?? noun,
+  };
+}
+
+// where a pod lay: the land's own name where the editor gave one, else the Nursery's own words
+function whereLine(Sg, Np, pod, row) {
+  const land = Sg.pod.where[row?.place ?? pod.g], place = S.PLACE_WORD[row?.place ?? pod.g] ?? "wild";
+  if (land && !row?.nm) return fill(Sg.pod.leftBy, { where: land });
+  return fill(row?.nm ? Np.leftAt : Np.leftBy, { place });
+}
+// The pod's card: what is known of it (kind, where it lay, the parent the Companion saw) and where it goes.
+function podCard(st, Sg, Np, pod, place) {
+  const row = cardOf(st, pod)?.row ?? N.shelfRows(st).find((one) => one.ids.includes(pod.id)), kind = kindName(S.speciesOf(pod));
+  const title = row?.nm ? fill(Np.namedPod, { name: S.cap(row.nm) }) : fill(Np.aPod, { Art: S.art(kind, true), Kind: kind });
+  const lines = [{ kind: "title", text: title }];
+  if (!row || row.kind === "wild") lines.push({ kind: "quiet", text: whereLine(Sg, Np, pod, row) });
+  const seen = (row?.words ?? []).map((word) => wordText(row.species, word)).filter(Boolean).slice(0, 2);
+  if (seen.length) lines.push({ kind: "eyebrow", text: Np.seenHead }, { kind: "body", text: seen.join(", ") });
+  lines.push({ kind: "keep", text: place.count > 1 ? fill(Sg.pod.shelf, place) : Sg.pod.shelfOne });
+  return lines;
+}
+
+// the supplies' card: a sign, the figure and the name of each of the three
+function suppliesCard(Sg, gained) {
+  const rows = SUPPLIES.filter((name) => gained[name]).map((name) => ({
+    kind: "row", icon: `icon:${name}:16`, figure: `+${gained[name]}`, name: Sg.supplies[name],
+  }));
+  return [{ kind: "title", text: Sg.supplies.title }, ...rows];
+}
+
+// What ✓ would lift next, as the foot says it
+function liftWord(Sg, st, next) {
+  if (next.kind === "pod") return fill(Sg.lift.pod, { kind: kindName(S.speciesOf(S.podById(st, next.id))) });
+  if (next.kind === "supplies") return Sg.lift.supplies;
+  return fill(Sg.lift.find, { item: findWords(Sg, next.find).item });
+}
+
+// the card of the thing lifted now (none while nothing is)
+function cardOfLifted(context, lifted, pods) {
+  const { st, Sg, pods: Np, crate } = context;
+  if (lifted?.kind === "pod") {
+    const pod = S.podById(st, lifted.id);
+    return podCard(st, Sg, Np, pod, { at: pods.findIndex((one) => one.id === lifted.id) + 1, count: pods.length });
+  }
+  if (lifted?.kind === "supplies") return suppliesCard(Sg, crate.gained);
+  if (lifted?.kind !== "find") return [];
+  const words = findWords(Sg, lifted.find);
+  const quiet = words.quiet ? [{ kind: "quiet", text: words.quiet }] : [];
+  return [{ kind: "title", text: words.title }, ...quiet, { kind: "foot", text: words.library }];
+}
+
+// the middle of the foot: how many things are left to unpack
+function leftWords(Sg, lifted, left) {
+  const count = left.length;
+  if (!lifted) return count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
+  if (!count) return Sg.more.none;
+  return count === 1 ? Sg.more.one : fill(Sg.more.more, { count: spell(count) });
+}
+
+// the three wells: full (a can and its count) until the supplies are lifted, then empty
+function wellsOf(context, pic) {
+  const { crate, state, regionSpec } = context, supplied = crate.things.findIndex((thing) => thing.kind === "supplies");
+  const full = supplied >= 0 && state.at < supplied;
+  return WELLS.map((name) => {
+    const count = full ? crate.gained[name] : 0, size = regionSpec.inside.wells[name].can;
+    return { name, can: count ? pic(`cargo-${name}-${size.join("x")}`, size) : "", count: count ? String(count) : "" };
+  });
+}
+
+// the look inside: the pods in the nest, the wells, the finds' tags, the ring and the card of the thing lifted
+function insideOf(context, pic) {
+  const { st, Sg, crate, state, regionSpec } = context, things = crate.things, at = state.at;
+  const left = unpacked(state), lifted = at >= 0 ? things[at] : null, next = things[at + 1] ?? null;
+  const podPic = (pod, size) => context.req({
+    kind: "pod", id: `pod:${S.speciesOf(pod)}:s:${size.join("x")}`, species: S.speciesOf(pod), state: "sealed", size,
+  });
+  const wells = wellsOf(context, pic);
+  const finds = left.filter((thing) => thing.kind === "find").map((thing) => findWords(Sg, thing.find).title);
+  const pods = things.filter((thing) => thing.kind === "pod").map((thing) => S.podById(st, thing.id));
+  const inNest = left.filter((thing) => thing.kind === "pod").map((thing) => S.podById(st, thing.id));
+  const tags = finds.length >= 3 ? [fill(Sg.finds.many, { count: S.cap(spell(finds.length)) })] : finds;
+  const regions = {
+    picture: pic("crate-inside-992x480", [992, 480]), pods: inNest.map((pod) => podPic(pod, POD.nest)),
+    lifted: lifted?.kind === "pod" ? podPic(S.podById(st, lifted.id), POD.lifted) : "",
+    wells, tags, ring: next ? next.kind : "", card: cardOfLifted(context, lifted, pods),   // the ring is on what comes out next
+  };
+  const ok = next ? liftWord(Sg, st, next) : pods.length ? Sg.last.pods : Sg.last.room;
+  return { regions, ok, subject: leftWords(Sg, lifted, left) };
+}
+
+export function crateBuild(model, spec) {
+  const { st, ui: state } = model, Sg = spec.strings, crate = state.crate, requests = [], req = collector(requests, true);
+  const pic = (master, size) => slotAt(req, master, [0, 0, ...size], SIGNED);
+  const regions = { head: Sg.head, sub: tripWords(Sg, crate) };
+  let line;
+  if (!state.opened) {
+    regions.sealed = { crate: pic("crate-sealed-432x272", [432, 272]), shadow: pic("crate-shadow-432x24", [432, 24]) };
+    const count = crate.things.length;
+    const subject = count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
+    line = { ok: Sg.open, subject, back: Sg.receipt, need: "" };
+  } else {
+    const inside = insideOf({ st, Sg, crate, state, req, regionSpec: spec.regions, pods: model.pods }, pic);
+    regions.inside = inside.regions;
+    line = { ok: inside.ok, subject: inside.subject, back: Sg.receipt, need: "" };
+  }
+  const focus = { cur: "crate.next", targets: [{ id: "crate.next", enabled: true }] };
+  return { props: { state: stepOf(state) === "open" ? "sealed" : "inside", regions, focus }, line, requests };
+}

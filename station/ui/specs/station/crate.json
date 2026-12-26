@@ -1,0 +1,272 @@
+{
+ "screen": "crate",
+ "device": "station",
+ "spec": "homecoming sheet 248, steps 2 to 4 (the crate on the table, the look inside, one thing lifted a press)",
+ "frame": "frame.json",
+ "note": "The one home of the crate screen's numbers: what the Station shows first when an ended expedition docks with one sealed crate. Rectangles are [x, y, w, h] in screen pixels (the wide form, 1024 x 512 stage under the top bar). Step 1, the sealed crate on the table with the trip's words; step 2, the look inside (the signed crate-inside picture, the pods in the nest, the three wells with their counts on small dark tags, the finds on tied paper tags); then one thing lifted out a press, with its card. Everything is shown only: the stores changed at the dock. Pictures are the owned masters of station/ui/assets/masters/pods (crate-*, cargo-*) and the pods' own pictures; the wall and the table are plain colour bands (an [art] slot: crate-table, to be painted). Every number is a starting value.",
+ "regions": {
+  "wall": {
+   "rect": [
+    0,
+    40,
+    1024,
+    420
+   ],
+   "fill": "paper"
+  },
+  "table": {
+   "rect": [
+    0,
+    460,
+    1024,
+    92
+   ],
+   "fill": "bark",
+   "edge": "clay",
+   "edgeH": 2
+  },
+  "head": {
+   "box": [
+    0,
+    1024
+   ],
+   "y": 76,
+   "role": "heading.umber"
+  },
+  "sub": {
+   "box": [
+    0,
+    1024
+   ],
+   "y": 114,
+   "role": "body.umber"
+  },
+  "sealed": {
+   "rect": [
+    296,
+    244,
+    432,
+    272
+   ],
+   "shadow": [
+    296,
+    492,
+    432,
+    24
+   ]
+  },
+  "inside": {
+   "rect": [
+    16,
+    56,
+    992,
+    480
+   ],
+   "pods": {
+    "centre": 490,
+    "foot": 252,
+    "pitch": 92,
+    "max": 4,
+    "note": "pod pictures of the 'collection' class (88 x 112) in the nest, centred on the nest, side by side; the lifted pod is the 'large' class (144 x 176) above the nest, left of it",
+    "lifted": [
+     300,
+     52
+    ]
+   },
+   "wells": {
+    "energy": {
+     "rect": [
+      118,
+      142,
+      168,
+      152
+     ],
+     "can": [
+      72,
+      96
+     ]
+    },
+    "essence": {
+     "rect": [
+      700,
+      142,
+      168,
+      152
+     ],
+     "can": [
+      72,
+      96
+     ]
+    },
+    "data": {
+     "rect": [
+      385,
+      322,
+      215,
+      85
+     ],
+     "can": [
+      48,
+      64
+     ]
+    },
+    "tag": {
+     "w": 36,
+     "h": 24,
+     "inset": 10,
+     "radius": 6,
+     "min": 36,
+     "pad": 8,
+     "fill": "night",
+     "edge": "hairline",
+     "role": "figure"
+    },
+    "note": "a well holds its can, 1:1 at its centre, and the count on a small dark tag at its lower right; a well taken out is empty, with no tag"
+   },
+   "tags": {
+    "right": 930,
+    "y": 336,
+    "pitch": 34,
+    "h": 26,
+    "radius": 6,
+    "pad": 10,
+    "hole": 3,
+    "fill": "paper",
+    "edge": "clay",
+    "role": "label.umber",
+    "note": "a find is a tied paper tag on the moss at the lower right, one above the other; three or more share one tag"
+   },
+   "ring": {
+    "pad": 6,
+    "radius": 16,
+    "colour": "focus",
+    "w": 2
+   },
+   "card": {
+    "x": 600,
+    "y": 70,
+    "w": 392,
+    "pad": 16,
+    "radius": 10,
+    "fill": "panel",
+    "edge": "hairline",
+    "gap": 6,
+    "rule": "hairline",
+    "kinds": {
+     "title": "heading",
+     "quiet": "quiet",
+     "eyebrow": "eyebrow",
+     "body": "body",
+     "foot": "label",
+     "keep": "new"
+    },
+    "row": {
+     "icon": 16,
+     "gap": 8,
+     "figure": 56,
+     "role": "label"
+    },
+    "note": "the card of the thing lifted: its lines top down in the roles of `kinds`; a `row` is a supply's sign, its figure and its name"
+   }
+  }
+ },
+ "focus": {
+  "initial": "next",
+  "rule": "one target, the thing that comes out next (✓); ◀ ▶ ▲ ▼ do nothing; ← goes to the receipt",
+  "targets": {
+   "next": {
+    "group": "crate",
+    "id": "crate.next",
+    "shape": {
+     "rect": 10
+    }
+   }
+  }
+ },
+ "bottomLine": {
+  "sealed": {
+   "action": "✓ strings.open",
+   "back": "strings.receipt"
+  },
+  "inside": {
+   "action": "✓ strings.lift or strings.last",
+   "subject": "strings.more",
+   "back": "strings.receipt"
+  }
+ },
+ "colours": {},
+ "strings": {
+  "title": "The crate",
+  "head": "Home again",
+  "trip": "Expedition {num}",
+  "tripDays": "Expedition {num} · {days} · {places}",
+  "tripDaysOnly": "Expedition {num} · {days}",
+  "day": "{count} day",
+  "days": "{count} days",
+  "place": "{count} place",
+  "places": "{count} places",
+  "open": "Open the crate",
+  "receipt": "Receipt",
+  "lift": {
+   "pod": "Lift out the {kind} pod",
+   "supplies": "Lift out the supplies",
+   "find": "Lift out the {item}",
+   "finds": "Lift out a find"
+  },
+  "last": {
+   "pods": "To the shelf",
+   "room": "Back to the room"
+  },
+  "more": {
+   "things": "{count} things to unpack",
+   "more": "{count} more to unpack",
+   "one": "One more to unpack",
+   "none": "The crate is empty",
+   "thingsOne": "One thing to unpack"
+  },
+  "pod": {
+   "shelf": "On the shelf · {at} of {count}",
+   "shelfOne": "On the shelf",
+   "where": {
+    "wood": "in the Woods"
+   },
+   "leftBy": "left by a wild one {where}",
+   "note": "[copy] the land's own name with its 'the' where the editor has given one (where); every other place keeps the Nursery's own words"
+  },
+  "supplies": {
+   "title": "The supplies",
+   "energy": "Energy",
+   "data": "Data",
+   "essence": "Essence"
+  },
+  "finds": {
+   "many": "{count} finds"
+  },
+  "find": {
+   "title": "{name}'s {item}",
+   "titleKind": "{Art} {Kind}'s {item}",
+   "titleNone": "A {item}",
+   "items": {
+    "whisker": "whisker",
+    "claw": "shed claw",
+    "fleck": "gold fleck",
+    "scale": "shed scale",
+    "tuft": "tuft"
+   },
+   "short": {
+    "whisker": "whisker",
+    "claw": "claw",
+    "fleck": "wisp",
+    "scale": "scale",
+    "tuft": "tuft"
+   },
+   "habits": {
+    "calm": "she kept calm beside you"
+   },
+   "habitElse": "she let you come close",
+   "library": "In the Library · on the {kind} page",
+   "libraryNone": "In the Library",
+   "note": "[copy] the editor's 12-26: the sample a mibi leaves with a habit is the one find that comes home; items by the Companion's sample words (WORD_HER_SAMPLE, WORD_CASE_CELL); only the calm habit has its words turned to the past, the rest say habitElse until the editor sends them"
+  }
+ }
+}

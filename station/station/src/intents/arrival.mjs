@@ -1,11 +1,13 @@
 // The Companion's dock at the Station (station step 6, picture 8): the crates cross (the rule, state.mjs dockKey) and, with pods in them,
-// the Nursery opens on the arrival over the screen the player is on.
+// the Nursery opens on the arrival over the screen the player is on. One crate with something in it opens the crate screen first.
 // An empty trip says "Nothing came back" and stays where it is. Docked mid-decision (a decision panel, the namer, Create open) the arrival
 // waits for the player's next screen change: the plate says so for 2000 ms.
 import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
 import { arrivalOf, tallyThings } from "../arrival.mjs";
 import { openNursery } from "./nursery.mjs";
+import { crateOf, startCrate } from "../crate.mjs";
+import { holdCounters } from "./crate.mjs";
 import { fill } from "../views/words.mjs";
 
 // The screens whose open work the arrival never interrupts (frame.json navigation.dock): Home and Cargo are in `stays` for navigation only.
@@ -25,21 +27,39 @@ export function startShow(h, r, over) {
   const a = arrivalOf(h.st, h.sv, r);
   if (!a.crates) { if (!h.sv.expOut) h.say(h.specs.cargo.strings.empty, 2500); habitPlates(h, a); return true; }   // an ended empty trip, or the Probe broke: the Companion's line says it, nothing is shown (no line while the expedition is still out)
   const opened = S.openCrates(h.st, h.sv, h.settings, h.now(), S.bayCrates(h.st)), plays = opened.plays;
-  const pods = plays.flatMap((q) => q.ids).map((id) => S.podById(h.st, id)).filter(Boolean);
-  const tally = { energy: 0, data: 0, essence: 0, samples: plays.reduce((total, play) => total + (play.c.samples || []).length, 0) };
-  for (const play of plays) { tally.energy += play.gained.e; tally.data += play.gained.d; tally.essence += play.gained.s; }
+  const pods = plays.flatMap((play) => play.ids).map((id) => S.podById(h.st, id)).filter(Boolean), tally = talliedOf(plays);
   h.save();
   habitPlates(h, a);
-  if (!pods.length) {
-    const things = tallyThings(tally);
-    // the room's status line, until his next key press
-    if (things.length) h.ui.homeSaid = fill(h.specs.pods.strings.nursery.suppliesHome, { things: things.join(", ") });
-    return true;
-  }
-  const keys = [...new Set(pods.map(N.originKey))], places = [...new Set(pods.map((q) => q.g).filter(Boolean))];
-  const arrival = { keys, ids: pods.map((pod) => pod.id), at: 0, first: 0, count: pods.length, places, tally };
-  openNursery(h, { from: over === "pods" ? "home" : over, arrival });
+  const things = tallyThings(tally), arrival = arrivalFor(pods, tally);
+  const suppliesHome = h.specs.pods.strings.nursery.suppliesHome;   // the room's status line, until his next key press
+  const said = things.length && !arrival ? fill(suppliesHome, { things: things.join(", ") }) : null;
+  const back = { from: over === "pods" || over === "crate" ? "home" : over, arrival, said };
+  showFirst(h, plays, back);
   return true;
+}
+
+// One crate with something in it: the crate screen shows it, a thing a press; ← goes to today's Home again page (the Nursery on the
+// arrival, or the room with the supplies' line). None or several crates go to that page at once.
+function showFirst(h, plays, back) {
+  if (plays.length === 1 && crateOf(plays[0]).things.length) {
+    h.ui.crate = startCrate(plays[0], back);
+    holdCounters(h); h.goto("crate");
+  } else if (back.arrival) openNursery(h, back);
+  else if (back.said) h.ui.homeSaid = back.said;
+}
+
+// what the opened crates brought, for the arrival and the room's line
+function talliedOf(plays) {
+  const tally = { energy: 0, data: 0, essence: 0, samples: plays.reduce((total, play) => total + (play.c.samples || []).length, 0) };
+  for (const play of plays) { tally.energy += play.gained.e; tally.data += play.gained.d; tally.essence += play.gained.s; }
+  return tally;
+}
+
+// the Nursery's arrival for the pods that came home: where from, where they lay and the ring on the first (null: no pod came)
+function arrivalFor(pods, tally) {
+  if (!pods.length) return null;
+  const keys = [...new Set(pods.map(N.originKey))], places = [...new Set(pods.map((pod) => pod.g).filter(Boolean))];
+  return { keys, ids: pods.map((pod) => pod.id), at: 0, first: 0, count: pods.length, places, tally };
 }
 
 // The field habits the Companion's mibis did on the walk: once, after the show, the home watch's own plate ("{name} is seen {habit}"), no new words. At most two at a time.

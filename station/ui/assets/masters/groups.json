@@ -103,6 +103,14 @@
    "seal-broken-112x56",
    "well-lit-64x64"
   ],
+  "crate": [
+   "cargo-data-48x64",
+   "cargo-energy-72x96",
+   "cargo-essence-72x96",
+   "crate-inside-992x480",
+   "crate-sealed-432x272",
+   "crate-shadow-432x24"
+  ],
   "create": [
    "capsule-bar-lit-145x224",
    "capsule-door-open-145x224",

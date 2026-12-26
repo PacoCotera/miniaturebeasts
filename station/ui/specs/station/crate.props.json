@@ -1,0 +1,41 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "The crate screen's props (views/crate-props.mjs; crate.json)",
+ "note": "The crate's props: its two states, the sealed crate on the table (the head, the trip line, the crate's and its shadow's pictures) and the look inside (the signed picture, the pods left in the nest, the three wells with their cans and counts, the finds' tag words, the kind of thing the ring is on, the card of the thing lifted as lines). Props name what, never where: no rectangle, no measure and no colour (the face places everything from crate.json). A trip with no days known has an empty trip line.",
+ "type": "object",
+ "required": ["state", "regions", "focus"],
+ "additionalProperties": false,
+ "properties": {
+  "state": {"enum": ["sealed", "inside"]},
+  "regions": {
+   "type": "object",
+   "required": ["head", "sub"],
+   "additionalProperties": false,
+   "properties": {
+    "head": {"type": "string"},
+    "sub": {"type": "string"},
+    "sealed": {"type": "object", "required": ["crate", "shadow"], "additionalProperties": false, "properties": {"crate": {"type": "string"}, "shadow": {"type": "string"}}},
+    "inside": {
+     "type": "object",
+     "required": ["picture", "pods", "lifted", "wells", "tags", "ring", "card"],
+     "additionalProperties": false,
+     "properties": {
+      "picture": {"type": "string"},
+      "pods": {"type": "array", "maxItems": 4, "items": {"type": "string"}},
+      "lifted": {"type": "string"},
+      "wells": {"type": "array", "maxItems": 3, "items": {"type": "object", "required": ["name", "can", "count"], "additionalProperties": false, "properties": {"name": {"enum": ["energy", "essence", "data"]}, "can": {"type": "string"}, "count": {"type": "string"}}}},
+      "tags": {"type": "array", "maxItems": 4, "items": {"type": "string"}},
+      "ring": {"enum": ["", "pod", "supplies", "find"]},
+      "card": {"type": "array", "items": {"type": "object", "required": ["kind"], "additionalProperties": false, "properties": {"kind": {"enum": ["title", "quiet", "eyebrow", "body", "foot", "keep", "row"]}, "text": {"type": "string"}, "icon": {"type": "string"}, "figure": {"type": "string"}, "name": {"type": "string"}}}}
+     }
+    }
+   }
+  },
+  "focus": {
+   "type": "object",
+   "required": ["cur", "targets"],
+   "additionalProperties": false,
+   "properties": {"cur": {"const": "crate.next"}, "targets": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "object", "required": ["id", "enabled"], "additionalProperties": false, "properties": {"id": {"const": "crate.next"}, "enabled": {"type": "boolean"}}}}}
+  }
+ }
+}

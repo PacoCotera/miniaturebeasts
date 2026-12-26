@@ -101,6 +101,10 @@ int library_l1_tick(uint32_t now);
 void sitting_words(void);
 int sitting_focus(focus_target_t *out, int cap);
 void sitting_key(int code);
+/* The crate (screens/crate.c): the sealed crate an ended expedition brought, and its look inside, one thing lifted a press */
+void crate_words(void);
+void crate_key(int code);
+void crate_tap(int x, int y);
 /* Settings (screens/settings.c): its words, the targets as they drew them, its keys */
 void settings_words(void);
 int settings_focus(focus_target_t *out, int cap);
