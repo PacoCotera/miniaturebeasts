@@ -206,7 +206,10 @@ function confirmCapsule(h, { ring, caps, rows, set, dim }) {
   }
   // ✓ on a free capsule: choose a pod for it (a pod row, never a cassette row)
   if (cap.state === "free" && rows.length) { ui.chosenCap = ring.i; ui.lastCap = ring.i; return toList(h, set, dim, rows.length); }
-  if (cap.state === "free" && S.anyRests(h.st) && !S.pairableNow(h.st, h.sv, h.settings)) return h.say(fill(Sg.plateFreeRests, counted(S.pairTimeAway(h.st))));   // nothing on the shelf and nobody can pair: when the next pairing time comes
+  // nothing on the shelf and nobody can pair: when the next pairing time comes
+  if (cap.state === "free" && S.anyRests(h.st) && !S.pairableNow(h.st, h.sv, h.settings)) {
+    return h.say(fill(Sg.plateFreeRests, counted(S.pairTimeAway(h.st))));
+  }
   h.say(cap.state === "growing" ? fill(Sg.plateGrowing, { n: Math.max(1, cap.left) }) : Sg.plateFree);
 }
 // A cassette's page: ← goes back to the shelf with the ring on its row; ✓ "Choose a pod"
