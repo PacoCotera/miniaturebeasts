@@ -61,7 +61,8 @@ export function pageBody(model, spec, req, mibi, rail) {
 }
 // Her page's foot line: ✓'s word at the left, what the pad does in the middle (with the pad's sign), ← and its place at the right
 export function pageLine(model, spec, mibi, rail) {
-  const Sg = spec.strings.read, back = model.frameSpec.strings.answer.rooms.habitat;
+  const Sg = spec.strings.read, home = model.frameSpec.strings.answer.rooms.habitat;
+  const back = rail.watch ? rail.cells[rail.hand]?.name ?? home : home;   // after ✓ Watch her, ← opens the chapter he came from
   if (rail.careK) return careLine(model, mibi, back);
   if (rail.ring !== "rail") return footLine(model, mibi, rail.ring, { carried: rail.carried, Sg, back });
   return { ok: rail.ch ? Sg.pageHintLook : null, back, subject: C.footNote(C.pageSample(mibi), rail.ch, ""), need: "" };

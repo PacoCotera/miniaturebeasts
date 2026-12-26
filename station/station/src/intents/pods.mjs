@@ -149,7 +149,7 @@ function scaleIntent(host, pod, ch, target, verb) {
 function lensTrait(host, pod, ch, target) {
   const n = ch.traits.length, tr = ch.traits[clamp(pod.trait ?? 0, 0, n - 1)], mibi = S.mibiById(host.st, pod.page);
   if (target?.startsWith("trait.")) { if (!S.pageLensed(mibi, tr)) pod.trait = clamp(+target.slice(6), 0, n - 1); return; }
-  if (S.toWatch(mibi, tr)) return watchHer(pod);
+  if (S.toWatch(mibi, tr) && !S.isCarried(host.st, host.sv, mibi)) return watchHer(pod);   // carried: the chapter's foot is as on main
   if (S.pageLens(host.st, mibi, ch.id, tr.id).ok) { companionSound("proof"); host.save(); }
 }
 function readIntent(h, target, verb) {
