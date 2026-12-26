@@ -29,14 +29,14 @@ function chooseTwo(pair, target, verb, offered) {
 }
 // The second pick is one the pair can be made with now: among the partners, no block, not resting.
 function offeredFor(h, a, second, ps) {
-  return !!second && ps.includes(second.id) && !S.pairBlock(h.st, h.sv, a, second, h.settings) && !S.restingLine(h.st, a, second, h.now());
+  return !!second && ps.includes(second.id) && !S.pairBlock(h.st, h.sv, a, second, h.settings) && !S.restingLine(h.st, a, second);
 }
 // ✓ Pair them: the pod, or two when the Two pods button is chosen, goes to the nursery's shelf; a refusal is read on the
 // screen's own line (a plate over a page screen shifts and clips it), nothing spent. No message plate otherwise.
 function pairNow(host, first, partners) {
   const pair = pods(host).pair, second = S.mibiById(host.st, pair.bId);
   if (!second || !partners.includes(second.id)) { host.say(host.specs.pods.strings.nursery.empty); return; }
-  if (S.restingLine(host.st, first, second, host.now())) return;
+  if (S.restingLine(host.st, first, second)) return;
   const made = S.pairPod(host.st, host.sv, first, second, host.settings, host.now(), Math.random, pair.two ? 2 : 1);
   if (!made.ok) { pair.refused = made.msg; return; }
   host.save(); pods(host).pair = null; openNursery(host, { from: "habitat", pod: made.pod.id });

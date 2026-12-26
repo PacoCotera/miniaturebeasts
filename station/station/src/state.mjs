@@ -248,6 +248,14 @@ function normalizeFeatures(st) {
   if (!Array.isArray(st.features)) st.features = [];
   if (!Number.isInteger(st.featBuilt)) st.featBuilt = st.features.length;
 }
+// Pairing time (additive, no schema bump): an older save keeps no clock of rests. `pairedAt` is dropped, everybody starts rested,
+// and the expeditions it already holds never count.
+function normalizePairTime(st) {
+  for (const mibi of st.mibis || []) delete mibi.pairedAt;
+  const pt = st.pairTime;
+  if (pt && typeof pt === "object" && pt.seen && typeof pt.seen === "object") { pt.walks = pt.walks | 0; pt.floor = pt.floor | 0; return; }
+  st.pairTime = { walks: 0, seen: {}, floor: Math.max(0, ...(Array.isArray(st.tripRecs) ? st.tripRecs : []).map((rec) => rec?.num | 0)) };
+}
 // What a record may lack after an older write.
 export function normalize(st, now = Date.now()) {
   installBud(st);   /* the nursery's capsules (additive, no schema bump): an older save's one bud goes in the first capsule */
@@ -272,7 +280,7 @@ export function normalize(st, now = Date.now()) {
     if (!(m.growAt > 0) && m.grownTurn == null && (st.turn | 0) - (m.born || 0) < JUVENILE_TURNS && now >= GOOD_CLOCK) m.growAt = now + GROW_UP_MS;   /* a young mibi in a save with no hatch clock counts its two hours from this load (additive, no schema bump) */
     m.plays = m.plays > 0 ? m.plays | 0 : m.tends > 0 ? m.tends | 0 : 0; if (m.grownTurn === undefined) m.grownTurn = null;   /* plays: the Companion's Play together count; an older save back-fills it once from its tends, which stay unread (additive, no schema bump) */ }
   keepOldElders(st); for (const m of st.mibis) { pageOf(m); m.vigour = Math.round(100 * vigourOf(m)); }   /* her page's state: an older mibi keeps what it had read (looked, doings fully sighted); additive, no schema bump */
-  normalizeFeatures(st); if (!Array.isArray(st.roomMeta)) st.roomMeta = []; if (!Array.isArray(st.finds)) st.finds = [];   /* each room's theme, and the themed finds held at home (rooms-rules.json; additive, no schema bump): a room with no entry is the i-th theme, settled */
+  normalizePairTime(st); normalizeFeatures(st); if (!Array.isArray(st.roomMeta)) st.roomMeta = []; if (!Array.isArray(st.finds)) st.finds = [];   /* each room's theme, and the themed finds held at home (rooms-rules.json; additive, no schema bump): a room with no entry is the i-th theme, settled */
   if (!Array.isArray(st.carryReqs)) st.carryReqs = []; if (!(st.carrySeq >= 0)) st.carrySeq = 0; if (!(st.carryRefusedSeen >= 0)) st.carryRefusedSeen = 0;
   delete st.bench;   /* the bench's day ledger is gone (2026-11-03): an older save's copy is dropped, nothing else changes */
   syncKnown(st);
@@ -642,11 +650,11 @@ export function dockKey(st, sv, settings = DEFAULT_SETTINGS, now = Date.now(), a
   st.probe = { shield: sh, smax: pr.smax, tier: pr.tier, seq: Math.max(st.probe ? st.probe.seq : 0, (sv && sv.probeSeen) | 0) + 1 };
   const paid = st.mendFull ? payMend(st, settings) : 0;
   // what came home with the Companion: the care it earned (mergeCare), the habits it did and the places it entered on the way
-  const habits = [], home = mergeCare(st, sv, habits);
+  const habits = [], home = mergeCare(st, sv, habits), rested = turnPairTime(st, sv);
   const cross = crossCrates(st, sv), n = bayCrates(st).length;
   keepCassettes(st, sv);
   logEv(st, "Companion docked" + (n ? " · " + plural(n, "crate") : "") + (cross.aboard ? " · " + cross.aboard + " aboard, the dock is full" : ""));
-  return { ok: true, docked: true, home, habits, mend: { free, paid, broke, spent: paid * price(PRICE.mend, settings) }, crates: n, crossed: cross.crossed, aboard: cross.aboard, msg: n ? "Docked · " + plural(n, "sealed crate") + " in the bay" : broke ? "Docked · the shield is mended free" : "Docked · the bay is empty" };
+  return { ok: true, docked: true, home, habits, rested, mend: { free, paid, broke, spent: paid * price(PRICE.mend, settings) }, crates: n, crossed: cross.crossed, aboard: cross.aboard, msg: n ? "Docked · " + plural(n, "sealed crate") + " in the bay" : broke ? "Docked · the shield is mended free" : "Docked · the bay is empty" };
 }
 // The world's events a crate carries (the Companion's `world.ev`, specs/world-events.md): [kind, place, who, n]. The kinds the Companion says; a kind or a shape this Station does not know is skipped, never an error.
 export const WORLD_EV_KINDS = ["grown", "elder", "lampLow", "lampOut", "shift", "herd", "storm", "fruit", "stirring", "young", "quiet"];
@@ -1333,7 +1341,7 @@ export function seedAdults(st, species, seed, n = 2, settings = DEFAULT_SETTINGS
 }
 
 // --- The cross (decided; M4): two adults of one species make one child --------
-import { cross as crossGenomes, forecast as crossForecast, kinship as pedigreeKinship, directKin, vigourOf, vigourOfF, podMinutes, rest as restOfPairings, restLeft } from "./genome.mjs";
+import { cross as crossGenomes, forecast as crossForecast, kinship as pedigreeKinship, directKin, vigourOf, vigourOfF, podMinutes, PAIR_TIME } from "./genome.mjs";
 export const crossCost = (settings = DEFAULT_SETTINGS, pods = 1) => ({ e: price(PRICE.crossE, settings), d: 0,
   s: price(PRICE.crossS, settings) + (pods > 1 ? price(PRICE.secondS, settings) : 0) });
 // The pedigree by id, never by digest (two mibis with equal genomes are two mibis): an id names a mibi's record in the vivarium, else the
@@ -1363,16 +1371,32 @@ const pairCarried = (st, sv, a, b) => (isCarried(st, sv, a) || isCarried(st, sv,
 export function pairBlock(st, sv, a, b, settings = DEFAULT_SETTINGS) {
   return pairWho(a, b) || pairKind(a, b) || pairHistory(st, a, b) || pairStage(st, a, b, settings) || pairTucked(st, a, b) || pairCarried(st, sv, a, b);
 }
-// The rest between pairings on the real clock (gdd 7.5): { recent, lengths, minutes, until } for one mibi, and the minutes left. Pair them refuses a pair where either one rests (restingLine).
-export const restOf = (st, m, other = null, now = Date.now()) => restOfPairings({ pairedAt: m?.pairedAt || [], podMinutes: budMinutes(st, 0), kin: !!(other && pedigreeKinship(m, other, genomeLookup(st)) > 0), now });
-export const restMinutesLeft = (st, m, other = null, now = Date.now()) => restLeft(restOf(st, m, other, now), now);
-// The refusal for a pair where one rests: names the first who rests and the minutes left; "" when both are rested.
-export function restingLine(st, first, second, now = Date.now()) {
-  for (const [mibi, partner] of [[first, second], [second, first]]) {
-    const left = restMinutesLeft(st, mibi, partner, now);
-    if (left > 0) return mibi.name + " is resting \u00b7 " + left + " min";
+// Pairing time (owner 12-26): a mibi who has paired rests (`rests`) until the next pairing time. It comes for everybody after
+// PAIR_TIME.length finished expeditions of PAIR_TIME.places places or more. st.pairTime = { walks, seen, floor }: the expeditions
+// counted so far (they count only while somebody rests), the last expedition number read for each Companion, and the newest
+// number an older save held when it was updated (those never count). Pair them refuses a pair where either one rests (restingLine).
+export const rests = (mibi) => !!mibi?.rests;
+export const pairTimeAway = (st) => Math.max(0, PAIR_TIME.length - (st.pairTime?.walks | 0));
+export const anyRests = (st) => st.mibis.some(rests);
+// The refusal for a pair where one rests: names the first who rests; "" when both are rested.
+export function restingLine(st, first, second) {
+  const who = [first, second].find(rests);
+  return who ? who.name + " rests until the next pairing time" : "";
+}
+// The expeditions a Companion's save brings home, counted at the dock: each new one of PAIR_TIME.places places or more counts
+// while anybody rests. At PAIR_TIME.length everybody is rested, the count is 0 and the dock's other expeditions are dropped.
+// Returns the ids of the mibis rested now, or [].
+function turnPairTime(st, sv) {
+  const pt = st.pairTime, key = String(sv?.companionId ?? ""), from = Number.isInteger(pt.seen[key]) ? pt.seen[key] : pt.floor;
+  const rows = (Array.isArray(sv?.trips) ? sv.trips : []).filter((trip) => Number.isInteger(trip?.n) && trip.n > from).sort((early, late) => early.n - late.n);
+  let came = [];
+  for (const row of rows) {
+    pt.seen[key] = row.n;
+    if (!anyRests(st) || (row.walked | 0) < PAIR_TIME.places) continue;
+    pt.walks++;
+    if (pt.walks >= PAIR_TIME.length) { came = st.mibis.filter(rests); for (const mibi of came) mibi.rests = false; pt.walks = 0; }
   }
-  return "";
+  return came.map((mibi) => mibi.id);
 }
 // The partners of an adult or an elder, in place order. A carried partner, docked or away (R4b), is kept in the list marked `away: true` (its face is drawn dimmed and it cannot be picked), not dropped.
 export const crossPartners = (st, sv, a, settings = DEFAULT_SETTINGS) => st.mibis.filter((m) => m !== a && !m.released && speciesOf(m) === speciesOf(a) && isAdult(st, m, settings)).map((m) => { const kin = directKinOf(st, a, m), away = isCarried(st, sv, m) || inStore(m); return kin || away ? { ...m, ...(away ? { away: true } : {}), ...(kin ? { family: kin.rel } : {}) } : m; });   // tucked away or on its way back: listed dimmed, never picked (the put-away rules); family: listed, marked with the relation, never picked
@@ -1428,8 +1452,7 @@ export function exampleYoung(st, a, b, n = 4) {
   const out = []; for (let i = 0; i < n; i++) { const genome = crossGenomes(fr, a, b, { rng, kinship: k, lookup: genomeLookup(st) }); if (!genomeProblems(fr, genome).length) out.push({ sp: a.sp, species: fr.species.id, genome, read: [] }); }
   return out;
 }
-// Two pods from one pairing: a second pod is its own fresh draw, 2 Essence more. Each parent rests as after two real pairings:
-// the second is logged when the first one's rest ends (pairTimes), so the rest and the count are what two pairings give.
+// Two pods from one pairing: a second pod is its own fresh draw, 2 Essence more; the parents rest once.
 const drawPods = (st, first, second, count, rng) => {
   const frame = frameFor(first), kin = kinshipOf(st, first, second), genomes = [];
   for (let at = 0; at < count; at++) genomes.push(crossGenomes(frame, first, second, { rng, kinship: kin, lookup: genomeLookup(st) }));
@@ -1444,35 +1467,20 @@ function shelvePod(st, drawn, genome, settings) {
     parents: [keptParent(first), keptParent(second)], kinship: kin, minutes: podMinutes(budMinutes(st, 0, settings), vigourOfF(kin)) };
   st.tray.push(pod); return pod;
 }
-// When each pairing of one go is logged: the first now, a second when the first's rest ends (the longer of the two parents').
-function pairTimes(st, first, second, pods, now) {
-  return pods === 2 ? [now, now + restAfterPairing(st, first, second, 1, now) * 60000] : [now];
-}
 export function pairPod(st, sv, first, second, settings = DEFAULT_SETTINGS, now = Date.now(), rng = Math.random, pods = 1) {
   const block = pairBlock(st, sv, first, second, settings); if (block) return { ok: false, msg: "Pair them · " + block };
-  const resting = restingLine(st, first, second, now); if (resting) return { ok: false, msg: resting };
+  const resting = restingLine(st, first, second); if (resting) return { ok: false, msg: resting };
   const count = pods === 2 ? 2 : 1, cost = crossCost(settings, count);
   if (!canPay(st, cost.e, cost.d, cost.s)) return { ok: false, msg: "Pair them · " + shortText(st, cost.e, cost.d, cost.s) };
   const drawn = drawPods(st, first, second, count, rng);
   if (!drawn) return { ok: false, msg: "This pairing would not build · nothing spent" };
   st.e -= cost.e; st.s -= cost.s;
-  const times = pairTimes(st, first, second, count, now), made = drawn.genomes.map((genome, at) => {
-    for (const mibi of [first, second]) mibi.pairedAt = [...(mibi.pairedAt || []), times[at]].slice(-8);
-    return shelvePod(st, drawn, genome, settings);
-  });
+  const made = drawn.genomes.map((genome) => shelvePod(st, drawn, genome, settings));
+  first.rests = second.rests = true;   // two pods rest them once
   const what = count > 1 ? "two pods" : "a pod", kinship = Math.round(drawn.kin * 1000) / 1000;
   const names = first.name + " + " + second.name;
   logEv(st, "Paired " + names + " · " + what + " on the shelf · kinship " + kinship + " · " + spendText(cost.e, cost.d, cost.s));
   return { ok: true, pod: made[0], pods: made, cost };
-}
-// The minutes the pair would rest after pairing now with `pods` pods, the longer of the two parents'.
-export function restAfterPairing(st, first, second, pods, now) {
-  const times = pairTimes(st, first, second, pods, now);
-  const after = (mibi, other) => {
-    const kin = pedigreeKinship(mibi, other, genomeLookup(st)) > 0;
-    return restLeft(restOfPairings({ pairedAt: [...(mibi.pairedAt || []), ...times], podMinutes: budMinutes(st, 0), kin, now }), now);
-  };
-  return Math.max(after(first, second), after(second, first));
 }
 // Reading a child (or any mibi with chapters still unread): the same prices as a pod's chapters.
 export function mibiReadCost(st, m, chapterId, settings = DEFAULT_SETTINGS) { return readCost(st, { ...m, idd: 1, read: m.read }, chapterId, settings); }

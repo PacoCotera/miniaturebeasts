@@ -68,8 +68,8 @@ export function partnersOf(st, sv, a, settings) {
   }
   return { all: out, ranked: out.filter((p) => !p.why).sort((x, y) => x.k - y.k || x.m.id - y.m.id) };
 }
-// The rest between pairings in the pairing screen's own words, "resting · n min" ("" when rested); `other` is the partner when a pair is read (kin rest longer)
-export const restWords = (st, W, m, other = null) => { const n = S.restMinutesLeft(st, m, other); return n > 0 ? fill(W.resting, { n }) : ""; };
+// The rest in the pairing screen's own words, "rests · n expeditions" ("" when rested): n is how far the next pairing time is
+export const restWords = (st, W, m) => (S.rests(m) ? fill(W.resting, { n: S.pairTimeAway(st) }) : "");
 // turns until a young one grows up (null when it does not)
 export const youngTurns = (st, m, settings) => { const aT = settings.adultTurns ?? S.JUVENILE_TURNS; return m.bonded && m.grownTurn == null ? null : Math.max(1, (m.born | 0) + aT - S.stageTurn(st, m)); };
 // the words for it: the real time left on the clock ("in 2 hours", "soon"), or turns for a mibi with no clock; null when it does not grow up
