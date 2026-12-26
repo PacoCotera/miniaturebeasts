@@ -17,7 +17,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
-import { portOpen, bakePlace, placeFile } from './bake-place.mjs';
+import { portOpen, bakePlace, placeFile, GROUND_FAULT } from './bake-place.mjs';
 import { land_ctx } from '../src/land/ctx.mjs';
 import { realm_new, realm_text } from '../parity/bake-realm.mjs';
 import { roam_new, roam_rows } from './bake-roam.mjs';
@@ -92,3 +92,7 @@ writeFileSync(join(options.out, 'stats.json'),
 const megabytes = process.memoryUsage().rss >> 20;
 console.log('seed ' + options.seed + land_word(options.slot) + ': ' + baked + ' of ' + MAP_CELLS + ' cells, ' + raw + ' bytes ('
   + zipped + ' gzip), ' + failed.length + ' not made, ' + (Date.now() - t0) + ' ms, rss ' + megabytes + ' MB');
+// A place with no ground is never baked quietly: the run ends with a failing exit code (the names are in stats.json, `failed`).
+const faults = failed.filter((miss) => miss.why.startsWith(GROUND_FAULT));
+for (const fault of faults) console.error(fault.why);
+if (faults.length > 0) process.exitCode = 1;

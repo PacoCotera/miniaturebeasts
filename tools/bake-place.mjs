@@ -106,6 +106,8 @@ function filePlace(place, read, seed, cell) {
     holdLandmark: lm ? { kind: lm.kind, name: lm.name, slot: lm.slot, x: lm.x, y: lm.y } : null });
 }
 
+export const GROUND_FAULT = 'ground fault';   // the start of the message of a place whose tile step failed (no ground)
+
 // One place of the seed's land at `slot` (the Meadows when none is given): { id, seed, cell, slot, grid, place, origin }, plain data. The
 // context and the records of the seed are made once, by the first call for a seed.
 export function bakePlace(env, seed, cell, slot = HOME_SLOT) {
@@ -115,6 +117,10 @@ export function bakePlace(env, seed, cell, slot = HOME_SLOT) {
   const slot_y = slot[1] * MH + Math.floor(cell / MW);
   const ir = land_ir_words(land_ir(ctx, slot_x, slot_y, BIOME_V, env.O));
   const place = land_bake(ir, env.rules);
+  if (place.dgErrors > 0) {
+    throw new Error(GROUND_FAULT + ': place ' + place.id + ' (seed ' + seed + ', slot ' + slot.join('-') + ', cell ' + cell
+      + ') has no ground, tile step code ' + place.dgCode);
+  }
   const read = land_ir_read(ir, place);
   const layout_in = layoutOf(ctx.W.regions[region_index(slot)], cell, seed, in_fells(seed, slot));
   const raised = new Uint8Array(CW * CH);
