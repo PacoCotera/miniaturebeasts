@@ -3,11 +3,11 @@
 // the nine Tint x Shade coats, and the between-between coat with each marking's layout. For these kinds the painted stand
 // (mibi-adult-SNN-304x312) IS the between-between coat (stands.mjs PAINTED_COAT), so it is the middle of both scales;
 // between-dark is a master of its own.
-// A master that is not signed for a kind is left out, and what had it keeps its word alone: no saddle card for the Tuliko (no lay-saddle).
 // The Tint ends are the kind's own two words, low end left (coat-colours.mjs KIND_COAT:
 // the Untuva bluer and pinker, the Tuliko yellower and greener).
-// The look the painted stand itself shows has no layout file of its own (it is the stand): the Tuikis', Rupar's and Peplos' spotted
-// and the Wickle's plain (STAND_LOOK), cut from the painted stand at the same window as the other cards (owner note 245, art 12-25).
+// The look the painted stand itself shows has no layout file of its own (it is the stand): the Tuikis', Rupar's and Peplos' spotted,
+// the Wickle's plain and the Tuliko's saddle (STAND_LOOK), cut from the painted stand at the same window as the other cards
+// (owner note 245, art 12-25).
 // Windows (x, y, width, height of the 304 x 312 master): `coat` is one square of a clean stretch of flank (the same for all
 // nine coats), `mark` the one square of the flank that every marking card of the kind is cut at;
 // `wide` (optional): the 92 x 32 card's own window where a square's middle strip would miss the marking
@@ -22,7 +22,7 @@ const layOf = (kind, layout) => `mibi-adult-${kind}-between-between-lay-${layout
 const LAYOUT_OF_LOOK = { plain: "plain", spotted: "spots", saddle: "saddle", shaded: "gradient", bands: "bands", patches: "patches" };
 // per kind: the coat window, the marking window, the looks with no layout
 // the look the painted stand itself shows, which has no layout file: its card is cut from the stand
-const STAND_LOOK = { S03: "spotted", S08: "spotted", S12: "spotted", S17: "plain" };
+const STAND_LOOK = { S03: "spotted", S08: "spotted", S12: "spotted", S17: "plain", S20: "saddle" };
 const KINDS = {
   S02: { coat: [50, 130, 110, 110], mark: [32, 72, 115, 115], noLook: [] },
   S03: { coat: [95, 150, 100, 100], mark: [10, 70, 200, 200], wide: [10, 125, 240, 83], noLook: [] },
@@ -30,7 +30,7 @@ const KINDS = {
   S08: { coat: [70, 125, 105, 105], mark: [56, 84, 115, 115], noLook: [] },
   S12: { coat: [100, 160, 90, 90], mark: [55, 105, 170, 170], wide: [40, 112, 210, 73], noLook: [] },
   S17: { coat: [95, 195, 80, 80], mark: [70, 150, 160, 160], wide: [72, 172, 172, 60], noLook: [] },
-  S20: { coat: [80, 150, 90, 90], mark: [55, 120, 150, 150], wide: [50, 178, 190, 66], noLook: ["saddle"] },
+  S20: { coat: [80, 150, 90, 90], mark: [55, 120, 150, 150], wide: [50, 178, 190, 66], noLook: [] },
 };
 function cropsOf(kind, spec) {
   const crops = { ends: {}, round: {} };
