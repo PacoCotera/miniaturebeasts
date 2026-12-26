@@ -38,9 +38,6 @@ check.wanted('riding: pages', RIDING.WORD_RIDING_PAGES, 'a2168ed7e3975404', 'UI 
 check.literals('riding: none', [RIDING.WORD_RIDING_NONE, RIDING.WORD_RIDING_BRING], html);
 
 check.literals('wait', [WAIT.WAIT_WORDS, WAIT.WAIT_WAY_WORDS], html);
-// What a wait says the creatures did: VERB by its keys in WCR_ order, ROUTINE by kind, and the kinds' plurals.
-const { VERB, ROUTINE } = await check.load('src/data/walk-lines.mjs');
-const { SPECIES } = await check.load('src/logic/species.mjs');
 // The released lines say "her" where the reference says "its" (finished her meal, picks her way) and the plurals take an s:
 // the editor's, pinned.
 check.wanted('wait creatures: verbs', WAIT.WORD_WCR_VERB, '990b9453515c32bb',
