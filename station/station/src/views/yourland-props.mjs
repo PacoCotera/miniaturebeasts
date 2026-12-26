@@ -42,13 +42,9 @@ function figureOf(rows, species, gs) {
   return { frame: creature_row_get(rows, kind, CREATURE_ROW_FIRST) + ((gs >>> 4) % idle), flip: ((gs >>> 11) & 1) === 1 };
 }
 
-// Where each mibi on the land stands on the stage, in the order they went in (the earlier ones hold their tiles): one entry a mibi,
-// { id, name, species, patch, tile, where (the ground letter), frame, flip, x, y }, feet in stage pixels. Only the mibis whose kind's
-// patch is `patchId` (land.mjs patchFor): each patch holds its own tiles.
-// A sleeper (`asleep`, land-sleep.mjs) lies curled (her kind's first curled frame) on the nearest dry tile, as the close view lays her.
-export function mibisOf(st, patchId, spec, asleep = {}) {
-  const patch = landPatch(patchId, st), art = landCreatures(), taken = new Set(), [ox, oy] = spec.at, stands = [], out = [];
-  const cell = patchesOf(st).find((one) => one.id === patchId)?.cell ?? [0, 0];
+// The tucked-away mibis of the patch `patchId` with the tile each takes, in the order they went in, and the tiles taken.
+function tilesOf(st, patchId, patch, art) {
+  const taken = new Set(), stands = [];
   for (const mibi of S.tuckedAway(st)) {
     const species = S.speciesOf(mibi);
     if (patchFor(st, species) !== patchId) continue;
@@ -56,6 +52,24 @@ export function mibisOf(st, patchId, spec, asleep = {}) {
     if (!look || !spot) continue;
     taken.add(spot.x + "," + spot.y); stands.push({ mibi, species, look, spot });
   }
+  return { taken, stands };
+}
+
+// The patch and the ground letter of the place `mibi` would take on the land if she went there now: the same rule as the close view (she comes after everyone there).
+export function landPlaceFor(st, mibi) {
+  const species = S.speciesOf(mibi), patchId = patchFor(st, species), patch = landPatch(patchId, st);
+  const spot = spotOf(patch, species, mibi.gs >>> 0, tilesOf(st, patchId, patch, landCreatures()).taken);
+  return { patch: patchId, ground: spot?.c ?? "g" };
+}
+
+// Where each mibi on the land stands on the stage, in the order they went in (the earlier ones hold their tiles): one entry a mibi,
+// { id, name, species, patch, tile, where (the ground letter), frame, flip, x, y }, feet in stage pixels. Only the mibis whose kind's
+// patch is `patchId` (land.mjs patchFor): each patch holds its own tiles.
+// A sleeper (`asleep`, land-sleep.mjs) lies curled (her kind's first curled frame) on the nearest dry tile, as the close view lays her.
+export function mibisOf(st, patchId, spec, asleep = {}) {
+  const patch = landPatch(patchId, st), art = landCreatures(), [ox, oy] = spec.at, out = [];
+  const cell = patchesOf(st).find((one) => one.id === patchId)?.cell ?? [0, 0];
+  const { stands, taken } = tilesOf(st, patchId, patch, art);
   for (const { mibi, species, look, spot } of stands) {
     if (asleep[String(mibi.id)]) {   // the nearest dry tile nobody is on (the shallows give way), curled where her kind has a curled frame
       [spot.x, spot.y] = dryNear(patch, species, [spot.x, spot.y], taken); taken.add(spot.x + "," + spot.y);

@@ -37,13 +37,13 @@
    },
    "shadow": {"colour": "void", "opa": 89, "widthPct": 60, "heightPct": 24, "note": "the contact shadow under each mibi of a room with spots: an ellipse in the room's dark, 35 percent (89 of 255), widthPct of the picture's width wide (the feet), heightPct of that tall, centred on the foot"},
    "her": {"ring": {"grow": 8, "colour": "amber", "width": 3}, "tag": {"dy": 4, "role": "small"}, "note": "her picture stands at the place she would take, in a gold ring, her name under it"},
-   "land": {"rect": [336, 148, 352, 200], "role": "label", "labelTop": 4, "note": "the land has no picture: a named empty slot (brackets in `slot`, never a closed dashed box), her picture in it"}
+   "land": {"rect": [336, 148, 352, 200], "window": {"from": [32, 20]}, "note": "the land shows the painted place she would take there (1024 x 512, as painted, no day lights), 960 x 296 of it from `window.from`, placed 1:1; her picture stands in `rect`"}
   },
   "rail": {
    "rect": [32, 424, 960, 128],
    "cards": {"max": 5, "first": [32, 432, 148, 112], "pitch": [157, 0]},
    "card": {
-    "picture": {"at": [10, 10], "size": [128, 32], "note": "the room's chip master (128 x 32); the land's is a named empty slot"},
+    "picture": {"at": [10, 10], "size": [128, 32], "landFrom": [0, 128], "note": "the room's chip master (128 x 32); the land's is a 128 x 32 band of its painted place, from `landFrom`, 1:1"},
     "name": {"at": [10, 48], "role": "label", "dimRole": "label.state"},
     "count": {"right": 138, "role": "small.quiet"},
     "dots": {"at": [10, 74], "pitch": 14, "size": 9, "n": 8},
@@ -78,7 +78,6 @@
  "colours": {
   "card": {"fill": "ground", "edge": "hairline", "lit": "bark"},
   "dot": {"on": "bone", "off": "fog"},
-  "slot": "mist",
   "name": "bone",
   "dim": "mist"
  },
@@ -93,7 +92,6 @@
   "land": "Your land",
   "landCount": "No limit",
   "landLine": "Nobody ages there",
-  "landSlot": "the land · art to come",
   "lives": "She lives here",
   "makeRoom": "Make room",
   "toLand": "She goes to the land",

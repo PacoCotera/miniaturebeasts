@@ -17,11 +17,22 @@ import { INTENTS } from "../src/intents/index.mjs";
 import { openPlacer } from "../src/intents/placer.mjs";
 import { validate } from "./habitat-props.test.mjs";
 import { loadStandSizesFs } from "../tools/stand-layers-fs.mjs";
+import { setLandPatch, setLandCreatures } from "../src/land-files.mjs";
+import { LAND_PATCHES } from "../src/land.mjs";
+import { walkart_load } from "../../../src/store/walkart.mjs";
+import { creatureart_load } from "../../../src/store/creatureart.mjs";
 loadStandSizesFs();   // the factor views (stand-sizes.json) are loaded, as on the page
 
 const here = path.dirname(fileURLToPath(import.meta.url)), framesDir = path.resolve(here, "../../species/frames/language"), specs = path.resolve(here, "../../ui/specs/station");
 setFrames(readdirSync(framesDir).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.join(framesDir, f), "utf8"))));
 const J = (f) => JSON.parse(readFileSync(path.join(specs, f), "utf8")), spec = J("placer.json"), schema = J("placer.props.json");
+{ // the land is loaded, as the page holds it before the placer shows it
+  const root = path.resolve(here, "../../..");
+  const walk = walkart_load(new Uint8Array(readFileSync(path.join(root, "baked/pack/walk.pack"))));
+  const wild = creatureart_load(new Uint8Array(readFileSync(path.join(root, "baked/pack/creature.pack"))), walk.art.palette);
+  setLandCreatures({ palette: walk.art.palette, frames: wild.art.frames, rows: wild.art.rows });
+  for (const id of LAND_PATCHES) setLandPatch(id, JSON.parse(readFileSync(path.resolve(here, `../../ui/assets/land/land-${id}.json`), "utf8")));
+}
 const T0 = 1_000_000, settings = { ...S.DEFAULT_SETTINGS, economy: "decided", rooms: 2 };
 
 // A world with `n` adults at home (room 0 first) and one young hatched into her capsule.
@@ -47,6 +58,15 @@ test("the props validate against placer.props.json in every state and name no re
   }
   Object.assign(h.ui.hab.placer, { ring: "res." + S.inRoom(st, 0)[0].id, pick: true, room: 0 }); const v = view(h);
   assert.deepEqual(validate(v.overlay, schema, schema), []); assert.equal(v.overlay.state, "pick"); assert.equal(v.overlay.focus.targets.length, 8);
+});
+
+test("the land shows the painted place she would take there (the close view's rule); its card carries the same picture", () => {
+  const { st, young } = world(3), h = host(st, young); Object.assign(h.ui.hab.placer, { ring: "room.land" });
+  const mibi = S.mibiById(st, h.ui.hab.placer.id), v = placerBuild({ st, settings, mibi, light: "day", ui: h.ui.hab.placer }, spec);
+  const room = v.overlay.regions.room, card = v.overlay.regions.rail.cards.at(-1), asked = v.requests.find((r) => r.id === room.picture);
+  assert.equal(room.land, true); assert.equal(card.kind, "land"); assert.equal(card.picture, room.picture);
+  assert.equal(asked.kind, "landview"); assert.deepEqual([asked.size, asked.figures], [[1024, 512], []]); assert.match(asked.place, /^[gprseh]$/);
+  assert.equal(JSON.stringify(v.overlay).includes("art to come"), false);
 });
 
 test("the ring opens on the shown room with a free place; the room shows her at her place, a full room shows no place for her", () => {

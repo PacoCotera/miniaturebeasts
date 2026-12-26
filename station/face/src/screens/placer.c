@@ -1,6 +1,6 @@
 /* The placer, an overlay over one mibi up close (placer.json; picture 12 of the Station walk): where a hatched young will live. Drawn after the screen beneath, before the frame's words: the panel, the title, the room in the ring
    (its painting, its residents at their places, her at the place she would take in a gold ring), the rail of cards (a room each, then the land) and the focus ring. Its words are `panel`, `text`, `sprite` and the kit's pane;
-   the room's painting is a window of the room's own picture, 1:1. The words, the ids of the pictures, the counts and the ring's targets are props (`overlay.regions`, `overlay.focus`), never the spec. The land has no picture:
+   the room's painting is a window of the room's own picture, 1:1. The words, the ids of the pictures, the counts and the ring's targets are props (`overlay.regions`, `overlay.focus`), never the spec. The land shows the painted place she would take there; she stands on it.
    a named empty slot (the four corners of its box, never a closed dashed box). While it is open its graph (placer.json focus.graph over the targets the props list) is the only one and the screen beneath takes no key. */
 #include "screens.h"
 #include "../vocab/vocab.h"
@@ -60,14 +60,6 @@ static int place_of(const char *id, int r[4]) {   /* the box of the resident `id
       place_box(v_pint(v_fmt("overlay.regions.room.places.%d.slot", q), 0), pic, r); return 1; }
   return 0;
 }
-/* a named slot for art not yet placed: the four corners of its box as brackets */
-static void slot_box(const char *id, const int r[4]) {
-  const char *c = col("colours.slot"); int w = r[2], h = r[3], n = 14; char ops[640];
-  snprintf(ops, sizeof ops, "[[\"h\",0,0,%d,\"%s\"],[\"v\",0,0,%d,\"%s\"],[\"h\",%d,0,%d,\"%s\"],[\"v\",%d,0,%d,\"%s\"],[\"h\",0,%d,%d,\"%s\"],[\"v\",0,%d,%d,\"%s\"],[\"h\",%d,%d,%d,\"%s\"],[\"v\",%d,%d,%d,\"%s\"]]",
-    n, c, n, c, w - n, n, c, w - 1, n, c, h - 1, n, c, h - n, n, c, w - n, h - 1, n, c, w - 1, h - n, n, c);
-  v_region(id, LAYER_CHROME); v_composed(id, r[0], r[1], r[2], r[3], ops);
-}
-
 /* a mibi's picture at its own size (the stand's picture is the place's size or the figure's: v_asset_size says), centred on the place and standing on its foot */
 static void stand(const char *id, const char *asset, const int box[4]) {
   int sz[2] = { box[2], box[3] }; v_asset_size(asset, sz); v_name(id); v_sprite(id, asset, box[0] + (box[2] - sz[0]) / 2, box[1] + box[3] - sz[1], sz[0], sz[1]);
@@ -90,7 +82,8 @@ static void her_words(const int box[4]) {
 static void build_room(void) {
   int r[4]; v_srect(P, "regions.room.rect", r); v_region("room", LAYER_CHROME); kit_panel("room", r[0], r[1], r[2], r[3], col("regions.room.well"), col("regions.room.edge"), NULL, 0);
   const char *pic = v_pstr("overlay.regions.room.picture"); char pc[96]; snprintf(pc, sizeof pc, "%s", pic);
-  if (has(pc)) { v_name("room.picture"); v_sprite_window("room.picture", pc, v_sk(P, "regions.room.window.from", 0), v_sk(P, "regions.room.window.from", 1), r[0] + 1, r[1] + 1, r[2] - 2, r[3] - 2); }
+  const char *wf = v_pbool("overlay.regions.room.land", 0) ? "regions.room.land.window.from" : "regions.room.window.from";   /* the land's painted place is 1024 x 512 */
+  if (has(pc)) { v_name("room.picture"); v_sprite_window("room.picture", pc, v_sk(P, wf, 0), v_sk(P, wf, 1), r[0] + 1, r[1] + 1, r[2] - 2, r[3] - 2); }
   /* residents and her stand by their feet's y, a nearer one over a farther one (a tie: the lower place first); the land holds her alone */
   int order[9], ys[9], n = 0, hbox[4] = { 0, 0, 0, 0 }, nres = v_plen("overlay.regions.room.places"); if (nres < 0) nres = 0; if (nres > 8) nres = 8;
   for (int q = 0; q < nres; q++) { order[n] = q; ys[n++] = foot_y(v_pint(v_fmt("overlay.regions.room.places.%d.slot", q), 0)); }
@@ -108,8 +101,7 @@ static void build_room(void) {
   }
   if (v_plen("overlay.regions.room.her") < 0) return;
   int box[4]; const char *hp = v_pstr("overlay.regions.room.her.picture"); char hb[96]; snprintf(hb, sizeof hb, "%s", hp);
-  if (v_pbool("overlay.regions.room.land", 0)) { int l[4]; v_srect(P, "regions.room.land.rect", l); slot_box("land.slot", l);
-    char s[64]; spec_str(P, "strings.landSlot", s, sizeof s); v_region("land.label", LAYER_TYPE); v_say("land.label", s, l[0] + l[2] / 2, l[1] + v_si(P, "regions.room.land.labelTop", 4), V_ANCHOR_LINE, v_sstr(P, "regions.room.land.role"), "pane", V_ALIGN_CENTRE);
+  if (v_pbool("overlay.regions.room.land", 0)) { int l[4]; v_srect(P, "regions.room.land.rect", l);
     box[0] = l[0] + (l[2] - v_sk(P, "regions.room.places.first", 2)) / 2; box[1] = l[1] + l[3] - v_sk(P, "regions.room.places.first", 3) - 8; box[2] = v_sk(P, "regions.room.places.first", 2); box[3] = v_sk(P, "regions.room.places.first", 3); }
   else { her_words(hbox); return; }
   if (has(hb)) stand("her", hb, box);
@@ -127,8 +119,12 @@ static void build_card(int i, int n, int lit) {
   int r[4]; card_rect(i, n, r); char base[48]; snprintf(base, sizeof base, "overlay.regions.rail.cards.%d", i);
   int land = !strcmp(v_pstr(v_fmt("%s.kind", base)), "land"), sz[2] = { v_sk(P, "regions.rail.card.picture.size", 0), v_sk(P, "regions.rail.card.picture.size", 1) }, at[2] = { v_sk(P, "regions.rail.card.picture.at", 0), v_sk(P, "regions.rail.card.picture.at", 1) };
   v_region(v_fmt("card.%d", i), LAYER_CHROME); kit_panel(v_fmt("card.%d", i), r[0], r[1], r[2], r[3], lit ? col("colours.card.lit") : col("colours.card.fill"), col("colours.card.edge"), NULL, 0);
-  if (land) { int s[4] = { r[0] + at[0], r[1] + at[1], sz[0], sz[1] }; slot_box(v_fmt("card.%d.slot", i), s); }
-  else { const char *p = v_pstr(v_fmt("%s.picture", base)); char pb[96]; snprintf(pb, sizeof pb, "%s", p); if (has(pb)) { v_name(v_fmt("card.%d.picture", i)); v_sprite(v_fmt("card.%d.picture", i), pb, r[0] + at[0], r[1] + at[1], sz[0], sz[1]); } }
+  const char *p = v_pstr(v_fmt("%s.picture", base)); char pb[96]; snprintf(pb, sizeof pb, "%s", p);
+  if (has(pb)) {
+    v_name(v_fmt("card.%d.picture", i));
+    if (land) v_sprite_window(v_fmt("card.%d.picture", i), pb, v_sk(P, "regions.rail.card.picture.landFrom", 0), v_sk(P, "regions.rail.card.picture.landFrom", 1), r[0] + at[0], r[1] + at[1], sz[0], sz[1]);   /* a band of the land's painted place */
+    else v_sprite(v_fmt("card.%d.picture", i), pb, r[0] + at[0], r[1] + at[1], sz[0], sz[1]);
+  }
   const char *role = v_sstr(P, "regions.rail.card.name.role"); v_region(v_fmt("card.%d.text", i), LAYER_TYPE);
   v_say(v_fmt("card.%d.name", i), v_pstr(v_fmt("%s.name", base)), r[0] + v_sk(P, "regions.rail.card.name.at", 0), r[1] + v_sk(P, "regions.rail.card.name.at", 1), V_ANCHOR_LINE, role, "pane", V_ALIGN_LEFT);
   v_say(v_fmt("card.%d.count", i), v_pstr(v_fmt("%s.count", base)), r[0] + v_si(P, "regions.rail.card.count.right", 138), r[1] + v_sk(P, "regions.rail.card.name.at", 1), V_ANCHOR_LINE, v_sstr(P, "regions.rail.card.count.role"), "pane", V_ALIGN_RIGHT);
