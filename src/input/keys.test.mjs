@@ -17,7 +17,7 @@ test('a code no key has is no action', () => {
 // The check button held while it is a rest (input/rest-hold.mjs, owner idea 232): the gaps shrink to about 12 a second, and the hold
 // goes on only while nothing is new; a tap is one press (the platform repeats only while the key is down).
 import { rest_gap, rest_sig } from './rest-hold.mjs';
-import { CHECK_STILL, CHECK_KEEP_TO, CHECK_TAKE_FIND, MSG_NOTHING_MOVING, MSG_WAIT_WORDS } from '../data/codes.mjs';
+import { CHECK_STILL, CHECK_KEEP_TO, CHECK_TAKE_FIND, MSG_NOTHING_MOVING, MSG_WAIT_WORDS, MSG_HAB_TELL } from '../data/codes.mjs';
 
 const rest_fixture = () => ({
   status: { check: CHECK_STILL, part: 4, msg_kind: MSG_NOTHING_MOVING },
@@ -39,9 +39,16 @@ test('a held rest goes on while the press changes nothing but the clock', () => 
   assert.ok(rest_sig(status, game, 0) >= 0, 'Keep still until a part is a rest too');
 });
 
-test('a held rest stops on a new message, a part turning, a changed button, the Shield, the Energy or a rest at camp', () => {
+test('a held rest goes on through what a wait says of the weather and the creatures in sight', () => {
+  const f = rest_fixture();
+  const was = rest_sig(f.status, f.game, 0);
+  f.status.msg_kind = MSG_WAIT_WORDS;
+  assert.equal(rest_sig(f.status, f.game, 1), was);
+});
+
+test('a held rest stops on a tell or another message, a part turning, a part turning, a changed button, the Shield, the Energy or a rest at camp', () => {
   const stops = [
-    (f) => { f.status.msg_kind = MSG_WAIT_WORDS; },
+    (f) => { f.status.msg_kind = MSG_HAB_TELL; },
     (f) => { f.status.part = 5; },
     (f) => { f.status.check = CHECK_TAKE_FIND; },
     (f) => { f.game.dock.exp_shield = 2; },
