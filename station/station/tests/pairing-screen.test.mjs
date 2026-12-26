@@ -137,6 +137,13 @@ test("◀ ▶ pick the second mibi; ✓ Pair them makes a pod on the shelf and o
   openPair(h, a); pairIntent(h, "rail.0", "back"); assert.equal(ui.screen, "pods"); assert.equal(ui.pods.page, a.id, "← opens her page, as the foot says"); assert.equal(ui.hab.id, a.id);
 });
 
+test("the pairing screen opens on the first partner who can pair now; when all rest, on the first in the list", () => {
+  const { st, a, ps } = world(41), ui = { pods: { focus: { set() {} } }, hab: { id: null }, screen: "habitat" }, { h } = fake(st, ui);
+  assert.ok(ps.length > 1, "a household with several partners");
+  S.mibiById(st, ps[0]).rests = true; openPair(h, a); assert.equal(ui.pods.pair.bId, ps[1], "the first partner rests: the next one is shown");
+  for (const id of ps) S.mibiById(st, id).rests = true; openPair(h, a); assert.equal(ui.pods.pair.bId, ps[0], "all rest: the first in the list, as before");
+});
+
 test("the price lines: a refusal takes the takes line's place; they stand in the right column, 8 or more clear above the foot and below the chances", () => {
   const { st, a, ps } = world(31), refused = "Pair them · Tita rests until the next pairing time", Z = pods.regions.page.pair, line = Z.kinLine;
   const ui = { view: "pair", pair: { aId: a.id, bId: ps[0], refused } };

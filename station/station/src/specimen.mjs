@@ -239,7 +239,9 @@ function drawNode(ctx, g, trait, s, [x, y], opts) {
 }
 
 // The glint: the dew gleam, a lit dew bead (ice above, sky below, edged in sea) with one level white gleam through its upper half and two level arms.
-const DEW = { 16: ["................","................","................","................","................","......eeee......",".....eeiiee.....","rRSSiwwwwwwiSSRr",".....esiise.....",".....eessee.....","......eeee......","................","................","................","................","................"] };
+const DEW = { 16: ["................","................","................","................","................","......eeee......",
+  ".....eeiiee.....","rRSSiwwwwwwiSSRr",".....esiise.....",".....eessee.....","......eeee......","................","................",
+  "................","................","................"] };
 const DEW_KEY = { e: [30, 81, 150, 0.85], s: [91, 185, 243, 1], i: [169, 230, 255, 1], w: [255, 255, 255, 1], S: [91, 185, 243, 0.9], R: [48, 132, 216, 0.75], r: [48, 132, 216, 0.45] };
 export function glint(ctx, x, y, r) {   // the dew gleam, 2r wide, centred on (x, y)
   ctx.save(); ctx.globalCompositeOperation = 'source-over';

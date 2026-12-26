@@ -73,7 +73,10 @@ export class Player {
   // of waiting whenever it can pay.
   waitBud() {
     const B = this.st.bud, scale = this.settings.budScale === "instant" ? 1e9 : this.settings.budScale || 1, left = () => Math.max(0, B.start + (B.minutes * MIN) / scale - this.now);   // the bud's own clock: settings.budScale (1 in play, 10 in the playtest preset)
-    if (this.growNow && left() > 0) { const c = S.instantGrowCost(this.st, this.settings, this.now); if (S.canPay(this.st, c.e, c.d, c.s)) { const was = left(); const r = this.step("hatch now (" + Math.round(was / MIN) + " min left)", () => S.instantGrow(this.st, this.settings, this.now)); this.hatchedNow = r.mibi; return r; } }   // Hatch now hatches: open() below hands back that mibi
+    // Hatch now hatches: open() below hands back that mibi
+    if (this.growNow && left() > 0) { const c = S.instantGrowCost(this.st, this.settings, this.now);
+      if (S.canPay(this.st, c.e, c.d, c.s)) { const was = left(); const r = this.step("hatch now (" + Math.round(was / MIN) + " min left)",
+      () => S.instantGrow(this.st, this.settings, this.now)); this.hatchedNow = r.mibi; return r; } }
     const ms = left(); return this.step("the bud grows (" + B.minutes + " min" + (ms ? ", " + Math.round(ms / MIN) + " left" : ", done") + ")", () => ({ ok: true }), { wait: ms });
   }
   // She hatches into her capsule; the player places her at once in the first free place, the room shown first (the habitat's ✓)
