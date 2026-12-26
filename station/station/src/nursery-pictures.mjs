@@ -149,15 +149,18 @@ function track(out, left, top, width, height) {
 }
 const POINT_W = 4;   // a range narrower than this is one point
 const GREEN = [0.45, 0.8, 0.5];
-// Where the young can land: the green stretch, or, both parents alike (a range narrower than a mark),
-// a short green mark at that one point, a little taller than the track
+// Where the young can land: the green stretch, or, both parents alike (a range narrower than a mark), a green ring round that one point,
+// the way a marking card is ringed (the parents' faces sit inside it)
 function greenRange(out, stretch) {
-  const [x0, x1] = stretch.range, point = x1 - x0 < POINT_W, { y } = stretch, height = stretch.h;
-  const left = point ? (x0 + x1) / 2 - POINT_W / 2 : x0, width = point ? POINT_W : Math.max(2, x1 - x0);
-  const top = point ? y - 3 : y, tall = point ? height + 6 : height;
-  const alpha = point ? 0.95 : 0.85, radius = point ? POINT_W / 2 : height / 2;
-  const cover = (px, py) => alpha * clamp01(0.5 - rrectSd(px, py, left, top, width, tall, radius));
-  paintPage(out, left - 1, top - 1, left + width + 1, top + tall + 1, (px, py) => [GREEN, cover(px, py)]);
+  const [x0, x1] = stretch.range, { y } = stretch, height = stretch.h;
+  if (x1 - x0 < POINT_W) {
+    const diameter = stretch.d + 8, at = (x0 + x1) / 2, mid = y + height / 2;
+    ring(out, [at - diameter / 2, mid - diameter / 2, diameter, diameter, diameter / 2], 2, GREEN);
+    return;
+  }
+  const width = Math.max(2, x1 - x0);
+  const cover = (px, py) => 0.85 * clamp01(0.5 - rrectSd(px, py, x0, y, width, height, height / 2));
+  paintPage(out, x0 - 1, y - 1, x0 + width + 1, y + height + 1, (px, py) => [GREEN, cover(px, py)]);
 }
 // A cassette's look on a stretch (cassettes-own-1; pictures 6a and 6b): the blue mark of its copy with the small cassette above it, and
 // where her young can land: one place as a green ring, else the green bar. cass: { icon, mark: { w, h, icon: { dy, d, radius } }, ring: { d, border } }
