@@ -1529,7 +1529,7 @@
     ],
     "young": [
      "{name} is still young",
-     "It grows up {when}"
+     "She grows up {when}"
     ],
     "resting": [
      "{name} is resting after a pair"
@@ -1601,6 +1601,7 @@
   },
   "wall": {
    "none": "No mibis yet",
+   "emptyLand": "Nobody is on your land yet",
    "emptyRoom": "Nobody lives in {room} yet. Move a mibi here from its card."
   },
   "backCancel": "Cancel",
@@ -1667,10 +1668,8 @@
     ]
    },
    "state": {
-    "young": [
-     "young",
-     "grows up {when}"
-    ]
+    "young": "young · grows up {when}",
+    "youngNote": "Care and pairing come then."
    }
   }
  },

@@ -115,7 +115,7 @@ export function platesOf(st, sv, m, settings, Sg, docked) {
 }
 const firstLive = (plates) => (plates.find((p) => !p.held) ?? plates[0])?.id ?? null;   // the card reach rule: ▼ from a mibi lands on its first live plate (Look)
 
-// The state line of the card (§2, §6): its one state's words, or "" (young has no word; an adult with nothing to report has no line)
+// The state line of the card (§2, §6): its one state's words, or "" (a young one says when she grows up; an adult with nothing to report has no line)
 // An elder's state: "Elder", then how deep her family runs on a line of its own ("7 generations below"); none to say, none said
 function elderWords(st, mibi, settings, words) {
   const count = S.generationsBelow(st, mibi, settings);
@@ -135,6 +135,7 @@ export function stateWords(st, sv, m, settings, Sg) {
     : landWord(st, fill(T.tucked, { n: (m.tucked.turn | 0) + 1 }));
   if (key === "companionAway") return T.away; if (key === "companionDocked") return T.docked;
   if (key === "bonded") return T.bonded; if (key === "elder") return elderWords(st, m, settings, T);
+  if (S.mibiStage(st, m, settings) === "juvenile") { const when = youngWhen(st, m, settings); return (when == null ? T.young.split(" · ")[0] : fill(T.young, { when })) + "\n" + T.youngNote; }   // she is young: when she grows up, and that care and pairing come then
   return "";
 }
 

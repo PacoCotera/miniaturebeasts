@@ -22,6 +22,7 @@ import { gridRows, gridLines } from "../copies-grid.mjs";
 import { chanceWords } from "../chance-words.mjs";
 import { handOf } from "./page-head.mjs";
 import { railSub, foundWords, foundWord } from "./rail-words.mjs";
+import { restingNow } from "./habitat-props.mjs";
 import { buttonsOf, rowsOf, lensLine, pageBody, pageLine } from "./page-acts-props.mjs";
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
@@ -425,6 +426,7 @@ function markSpots(sid, chs, ch, mibi, body) {
 // the face places the words by the same rule). Still to see: "to see" (a look costs nothing); seen: what was found, cut to the room, or "seen".
 function railCells(model, mibi, chs, Sg, Wd) {
   const Rw = Wd.rows, top = Math.min(Rw.top, Wd.rect[3] - 11 - (chs.length * (Rw.h + Rw.gap) - Rw.gap) - (Wd.buttons.gap + Wd.buttons.h)), fr = frameOf(S.speciesOf(mibi));
+  const asleep = model.time != null && !!model.restRules && restingNow(model.st, model.sv, model.settings, model.time, model.restRules, mibi);   // asleep: "watch her" says to come by day
   const care = C.pageSample(mibi);   // a care sample beside the look it showed (care.json): "· a tuft" on that row
   const nameOf = measureRole(model.metrics, model.frameSpec, Rw.nameRole), subOf = measureRole(model.metrics, model.frameSpec, Rw.subRole);
   return chs.map((c, i) => {
@@ -433,7 +435,7 @@ function railCells(model, mibi, chs, Sg, Wd) {
     const found = isDoings(c) || left ? "" : foundWords(c, shownOf, foundWord(S.speciesOf(mibi)));
     const tail = care && care.chapter === c.id ? ` \u00b7 ${care.noun}` : "";
     const room = Rw.subRight - (Rw.nameX + nameOf(c.name) + Rw.nameGap);
-    const sub = railSub(subOf, Sg, { doings: isDoings(c), left, found, tail, room, gap: Rw.subGap });
+    const sub = railSub(subOf, Sg, { doings: isDoings(c), left, found, tail, room, gap: Rw.subGap, asleep });
     return { id: c.id, name: c.name, sub, petals: p, y: top + i * (Rw.h + Rw.gap) };
   });
 }

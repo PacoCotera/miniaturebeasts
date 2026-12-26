@@ -109,7 +109,7 @@ export function wallBuild(m, spec, frame, home, pods) {
     return cell;
   });
   regions.wall = { size, cols, row0, rows: rowsN, vis, pick: !!pick, total: ordered.length, cells, message: "", track: rowsN > vis ? { thumb: [row0, vis, rowsN] } : null, nudge: m.nudge ?? null };
-  if (!all.length) regions.wall.message = Sg.wall.none; else if (!ordered.length) regions.wall.message = typeof filter === "number" ? fill(Sg.wall.emptyRoom, { room: S.roomName(st, filter) }) : Sg.wall.none;
+  if (!all.length) regions.wall.message = Sg.wall.none; else if (!ordered.length) regions.wall.message = typeof filter === "number" ? fill(Sg.wall.emptyRoom, { room: S.roomName(st, filter) }) : filter === "tucked" ? Sg.wall.emptyLand : Sg.wall.none;
 
   // ---- the rail ----
   const rows = [], tuckedList = S.tuckedAway(st), lit = filter === "all" ? "all" : filter === "tucked" ? "tucked" : String(filter);

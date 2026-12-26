@@ -12,7 +12,7 @@ function wholeWords(measure, found, tail, room) {
 // at: { doings: a chapter of what she does, left: traits still to see, found: her looks as words ("" for none),
 //       tail: the care sample's words, room, gap }
 export function railSub(measure, Sg, at) {
-  if (at.doings) return clipTo(measure, (at.left ? Sg.railWatch : Sg.railDone) + at.tail, at.room);
+  if (at.doings) return clipTo(measure, (at.left ? (at.asleep ? Sg.railAsleep : Sg.railWatch) : Sg.railDone) + at.tail, at.room);
   if (at.left) return clipTo(measure, Sg.railToSee + at.tail, at.room);
   return at.found ? wholeWords(measure, at.found, at.tail, at.room - at.gap) : clipTo(measure, Sg.railSeen + at.tail, at.room);
 }
