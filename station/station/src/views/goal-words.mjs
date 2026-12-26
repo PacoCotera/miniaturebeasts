@@ -29,7 +29,8 @@ export function aboardWords(sv, frame) {
 // The foot's cells for the goal (UI ruling 12-26). Docked mid-expedition with something aboard the line is "The expedition is still out ·
 // <hold part>" and breaks at " · ": the middle keeps the first part and the right cell the hold part when the right cell has no words of
 // its own (`need` empty); when it has, the middle shows only the hold part. A hold part wider than its cell (`fits(cell, text)`, the
-// face's measure) says the plate's own line instead (frame strings.goal.expHoldShort); the box keeps the full count. Returns { subject, need? }.
+// face's measure) says the plate's own line instead (frame strings.goal.expHoldShort); the box keeps the full count.
+// Returns { subject, need? }.
 export function footCells(goal, need, fits, short) {
   const [head, hold] = goal.aim === "expOut" ? goal.text.split(" · ") : [goal.text];
   if (!hold) return { subject: goal.text };
