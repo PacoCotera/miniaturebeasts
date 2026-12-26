@@ -14,7 +14,7 @@ export function statusWords(sv, docked, frame, homeSaid) {
   if (docked && sv?.expOut) return { text: aboardWords(sv, frame), icons: "", plain: "" };
   return homeSaid ? { text: homeSaid, icons: "", plain: "" } : null;
 }
-// Docked mid-expedition: the status line with what stays aboard (the Companion's hold, from its dock record): the foot's line and the box's.
+// Docked mid-expedition: the status line with what stays aboard (the Companion's hold, from its dock record): the foot's and the box's.
 // null when no expedition is out; with nothing aboard the line is the short one.
 export function aboardWords(sv, frame) {
   if (!sv?.expOut) return null;
@@ -26,10 +26,10 @@ export function aboardWords(sv, frame) {
   const list = things.length > 2 ? [things.slice(0, -1).join(", "), things.at(-1)] : things;
   return fill(frame.strings.goal.expOutAboard, { things: list.join(" and "), stay });
 }
-// The foot's cells for the goal (UI ruling 12-26). Docked mid-expedition with something aboard the line is "The expedition is still out · <hold part>"
-// and breaks at " · ": the middle keeps the first part and the right cell the hold part when the right cell has no words of its own (`need` empty);
-// when it has, the middle shows only the hold part. A hold part wider than the cell it goes to (`fits(cell, text)`, the face's measure) says the
-// plate's own line instead (frame strings.goal.expHoldShort); the box keeps the full count. Returns { subject, need? }.
+// The foot's cells for the goal (UI ruling 12-26). Docked mid-expedition with something aboard the line is "The expedition is still out ·
+// <hold part>" and breaks at " · ": the middle keeps the first part and the right cell the hold part when the right cell has no words of
+// its own (`need` empty); when it has, the middle shows only the hold part. A hold part wider than its cell (`fits(cell, text)`, the
+// face's measure) says the plate's own line instead (frame strings.goal.expHoldShort); the box keeps the full count. Returns { subject, need? }.
 export function footCells(goal, need, fits, short) {
   const [head, hold] = goal.aim === "expOut" ? goal.text.split(" · ") : [goal.text];
   if (!hold) return { subject: goal.text };

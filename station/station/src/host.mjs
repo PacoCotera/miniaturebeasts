@@ -214,8 +214,11 @@ export function libraryBody() {
 // One kind (library.json l2): its board, or one chapter opened; the ring is the face's (l2.focus.<board|open>) and the host keeps it in UI.lib.cur (intents/library.mjs species.focus). The pictures are made when the face asks.
 // The face's metrics measure the bottom line's ladders (setMetrics, the face's dist/metrics.json).
 let METRICS = null;
-// Whether a text fits a foot cell ("subject", the middle, or "need", the right): the face's measure in the cell's role against the cell's width.
-const footFits = (cell, text) => { const r = SPECS.frame.regions[cell]; return !METRICS || measureRole(METRICS, SPECS.frame, r.role)(text) <= r.rect[2]; };
+// Whether a text fits a foot cell ("subject" the middle, "need" the right): the face's measure in the cell's role against its width.
+const footFits = (cell, text) => {
+  const r = SPECS.frame.regions[cell];
+  return !METRICS || measureRole(METRICS, SPECS.frame, r.role)(text) <= r.rect[2];
+};
 export const setMetrics = (m) => { METRICS = m; setCarryMetrics(m); };
 export function speciesBody() {
   const body = speciesBuild({ st: G.st, sv: G.sv, settings: G.settings, ui: UI.lib, metrics: METRICS }, SPECS.library, SPECS.frame, SPECS.pods);
