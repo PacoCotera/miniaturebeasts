@@ -165,4 +165,10 @@ test("a ready capsule opens her hatch card on ✓; a growing or free one says wh
   const u = base({ ring: { z: "caps", i: 0 } }), h = host(st, sv, u); h.ui.inc = {}; h.ui.arrival = null; h.specs.incubator = ui("incubator.json");
   intent(h, "rail.0", "confirm"); assert.deepEqual(h.going, ["habitat"]); assert.ok(h.ui.hab.hatchcard);
   const h2 = host(st, sv, base({ ring: { z: "caps", i: 2 } })); intent(h2, "rail.0", "confirm"); assert.deepEqual(h2.said, [Sg.plateFree]);
+  // pairing time: nothing on the shelf and the two adults rest, so the free capsule says when the next pairing time is
+  const bare = home([]); bare.st.mibis.push({ id: 1, name: "Tita", sp: "S01", rests: true }, { id: 2, name: "Kenya", sp: "S01", rests: true });
+  const h3 = host(bare.st, bare.sv, base({ ring: { z: "caps", i: 2 } })); intent(h3, "rail.0", "confirm");
+  assert.equal(h3.said.length, 1); assert.ok(/^Nothing grows in this capsule\. The next pairing time is \d+ expeditions? away\.$/.test(h3.said[0]), h3.said[0]);
+  for (const m of bare.st.mibis) m.rests = false;
+  const h4 = host(bare.st, bare.sv, base({ ring: { z: "caps", i: 2 } })); intent(h4, "rail.0", "confirm"); assert.deepEqual(h4.said, [Sg.plateFree]);
 });

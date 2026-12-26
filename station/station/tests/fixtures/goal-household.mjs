@@ -18,9 +18,10 @@ export function household() {
   if (S.seedAdults(st, "S01", 1657, 3, settings).mibis.length !== 3) throw new Error("adults");
   const sv = { v: 8, mibis: [], trips: [], carried: [], bay: [], turn: 3 };
   let clock = NOW - 5 * DAY;
-  const pair = (x, y, seed) => { st.e = 99; st.d = 99; st.s = 99; clock += 3600000; const r = S.pairPod(st, sv, x, y, settings, clock, rngOf(seed)); if (!r.ok) throw new Error("pair " + r.msg); };
+  const pair = (x, y, seed) => { st.e = 99; st.d = 99; st.s = 99; clock += 3600000; x.rests = false; y.rests = false; const r = S.pairPod(st, sv, x, y, settings, clock, rngOf(seed)); if (!r.ok) throw new Error("pair " + r.msg); };
   const [tita, kenya, simba] = st.mibis;
   pair(tita, kenya, 901); pair(tita, kenya, 902); pair(tita, simba, 903);
+  for (const mibi of st.mibis) mibi.rests = false;   // the household starts rested
   const fr = frameOf("S01");
   for (let gs = 1; gs < 4000; gs++) {
     const genome = podGenome(fr, gs);

@@ -27,7 +27,7 @@ export function goalPins(kind, writer, box) {
   text(goalLook(words, goal.look), place.nameDy, place.nameRole);
   if (best) {
     const odds = chanceWords(pods.strings.pairing, best.share);
-    text(fill(words.bestPair, { odds, names: best.names.join(" + ") }), place.oddsDy, place.oddsRole);
+    text(fill(best.rests ? words.bestPairRests : words.bestPair, { odds, names: best.names.join(" + ") }), place.oddsDy, place.oddsRole);
   }
   return {
     alone: { ...at, kind: "shows", master: card?.master ?? null, window: card?.window ?? null, flip: false, rim: best ? "green" : "seen" },
