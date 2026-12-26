@@ -195,7 +195,7 @@ export function mapBody() {
 // Four rows and the focused row's detail (settings.json): the realm's counts, the docked Companion and whether the Station trusts
 // a key for it, and the sleeping realms the Station keeps; the ring is the UI's (UI.settings).
 // The crate (crate.json): the sealed crate of an ended expedition, one thing lifted a press; UI.crate is its state (intents/crate.mjs).
-export const crateBody = () => crateBuild({ st: G.st, ui: UI.crate, pods: SPECS.pods.strings.nursery }, SPECS.crate);
+export const crateBody = () => crateBuild({ st: G.st, ui: UI.crate, pods: SPECS.pods.strings.nursery, metrics: METRICS, frame: SPECS.frame }, SPECS.crate);
 export function settingsBody() {
   const c = activeCompanion();
   const companion = c ? { name: c.name ?? "Companion", since: c.at, keyed: !!c.pub && !c.pubMismatch } : null;
