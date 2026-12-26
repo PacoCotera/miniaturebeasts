@@ -963,13 +963,12 @@ export function shortFrom(st, e, d, s) {
 export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
   const young = waitingYoung(st); if (young) return youngGoal(young);
   const crossOpen = !!doors && doors.cross === true, aT = settings.adultTurns ?? JUVENILE_TURNS;
-  const living = st.mibis.filter((m) => !m.released).sort((a, b) => a.id - b.id), cs = bayCrates(st, sv), bud = st.bud;
+  const living = st.mibis.filter((m) => !m.released).sort((a, b) => a.id - b.id), nc = bayCrates(st, sv).length + emptyWaiting(st).length, bud = st.bud;   // nc: the crates that wait, full or empty
   const short = (e, d, s) => ({ key: "short", icons: shortIcons(st, e, d, s), from: shortFrom(st, e, d, s) });
   const kn = (sp) => (sp && st.knownIds.includes(sp) ? sp : null);   // a goal fact names a species only once the player knows it (a pod of it identified, or adults of it arrived): never before it is known (game designer, 2026-10-15 07:56)
   const budStep = () => ({ key: "bud", ready: budReady(st, settings, Date.now()), minutes: budMinutesLeft(st, settings, Date.now()), species: kn(speciesOf(bud)), cross: bud.kind === "cross" && bud.parents?.length === 2, parents: bud.parents?.map((p) => p.name) ?? [] });
   // the pod chain for one species (or, with none named, for the first pod there is)
   const chain = (species) => {
-    if (cs.length) return { key: "openBay" };
     const mine = st.tray.filter((p) => !species || speciesOf(p) === species);
     const idd = mine.find((p) => p.idd);
     if (idd) { if (bud) return budStep();
@@ -990,12 +989,11 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
     if (cand[0]) {   // a chapter is read: put Data in (the pocket)
       const c = cand[0];
       return st.d > 0 ? { key: "put", species: sp, pod: c.pod.id, chapter: c.chapter, glint: c.glint, cost: c.cost } : short(0, c.cost, 0); }
-    if (cs.length) return { key: "openBay" };
     if (st.tray.some((p) => !p.idd && speciesOf(p) === sp)) return { key: "grow", species: sp, free: true };
     return { key: "findPod", species: sp };
   };
   let g = null;
-  if (!living.length && !bud && !st.tray.length && !st.waiting.length && !cs.length) g = { key: "firstPod", step: { key: "goOut" } };
+  if (!living.length && !bud && !st.tray.length && !st.waiting.length && !nc) g = { key: "firstPod", step: { key: "goOut" } };
   else if (!living.length) g = { key: "firstMibi", step: bud ? budStep() : chain(null) };   // no species named: the chain runs on the first pod there is
   else {
     const spOrder = [...new Set(living.map(speciesIn))], count = (sp) => members(sp).length + (bud && speciesOf(bud) === sp ? 1 : 0);
@@ -1023,6 +1021,7 @@ export function goalKey(st, sv, settings = DEFAULT_SETTINGS, doors) {
   // the Probe stands in when no rung holds and it is below tier 2; null only when the ladder is empty and the Probe is at tier 2
   if (!g && tierNow(st, sv) < 2) g = { key: "probe", step: st.probe && tier2Ready(st, settings) ? { key: "fit" } : { key: "goOut" }, e: [st.e, PRICE.tier2E], d: [st.d, PRICE.tier2D] };   // the Probe stands in; a save with no Probe goes out, never fits
   if (!g) return null;
+  if (nc && g.step.key !== "openBay") g.step = { key: "openBay", crates: nc };   // a waiting crate, full or empty, is the step whatever the rung
   // the second goal, from growUp onward while the Probe is below tier 2
   g.probe = null; if (["growUp", "cross", "readChild", "guide", "rack"].includes(g.key) && tierNow(st, sv) < 2) g.probe = st.probe && tier2Ready(st, settings) ? { key: "fit" } : { key: "save", e: [st.e, PRICE.tier2E], d: [st.d, PRICE.tier2D] };
   const waits = ["goOut", "findPod"].includes(g.step.key) || (g.step.key === "bud" && !g.step.ready);   // a ready pod is nearer than the upgrade
