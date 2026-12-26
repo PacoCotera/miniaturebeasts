@@ -4,7 +4,7 @@
 import * as S from "../state.mjs";
 import { frameOf, genomeDigest, restLowOf } from "../genome.mjs";
 import { movingIds, playable, movingFigure } from "../moving.mjs";
-import { standLook, placedAt, coatOf, coatMaster, COAT_TRAITS } from "../stands.mjs";
+import { standLook, placedAt, coatOf, coatMaster, COAT_TRAITS, coatFacesLeft } from "../stands.mjs";
 import { asset as assetOf } from "../../../ui/assets.mjs";
 import { ownLooks } from "../looks.mjs";
 import { layeredStand, standPictureId, standFigure, standVariant, curlPicture, curlOfStand, viewFigureHeight, viewFactor, factorPlace, factorPicture } from "../layered-stand.mjs";
@@ -104,6 +104,8 @@ export function curlOfMibi(st, mb, nap, slot, settings, light, view) {
 export const mibiReq = (req, st, mb, size, settings, light = "day", view = "default", pose = "anchor", k = 1) => { const p = mibiPictureOf(st, mb, size, settings, light, view, pose, k), name = poseName(pose), owed = typeof pose === "string" ? null : pose?.owed; return req({ kind: "mibi", id: p.id, mibi: mb.id, stage: p.stage, species: S.speciesOf(mb), size: p.size, ...(p.looks ? { looks: p.looks, view } : {}), ...(p.coat ? { coat: p.coat } : {}), ...(p.factor ? { factor: p.factor, master: p.master } : {}), ...(light === "day" ? {} : { light }), ...(name !== "anchor" ? { pose: name } : {}), ...(owed ? { owed } : {}) }); };
 // The request object itself (not only its id), for a variant made from it (mibiVariantReq)
 export const mibiRequest = (st, mb, size, settings, light = "day", view = "default") => { let r = null; mibiReq((q) => { r = q; return q.id; }, st, mb, size, settings, light, view); return r; };
+// A still goes the way she faces (home.c): her picture turned over for the other way; facesLeft: her coat's picture is painted facing left.
+const stillTurn = (req, base, left) => ({ pictureM: mibiVariantReq(req, base, "mirror"), ...(left ? { facesLeft: true } : {}) });
 // The living window's people, shared by Home's glass, Idle's painting and (later) the Vivarium's whole: the residents at home (a seed each, the face steps the walk), the carried set asleep on the bed when docked, and the bed's state and its picture by the light (the Companion's mark is not drawn: the bed's `mark` is always ""). R: the spec's regions (resident sizes, bed rect and sleepers); req/ph: the view's request makers.
 
 // The rest (the game designer's R1): awake or asleep by the Station time, a pure function over the whole household. Each sleep group settles and wakes across a window (rules.windowS) that opens at its light change, one
@@ -205,7 +207,7 @@ export function livingOf(m, R, req, ph, L) {
   const rec = rules && m.time != null ? here.map((mb) => { const r = { id: String(mb.id), species: S.speciesOf(mb), stage: stageOf(mb) }; return { id: r.id, stage: r.stage, born: mb.born ?? 0, night: nightOf(r, m.time, rules), fresh: freshOf(r, mb.roomSince, m.now, m.time, rules), roomSince: mb.roomSince ?? null }; }) : [];
   const resters = rules && m.time != null ? restersOf(rec, ui, rules, max) : [], rested = new Set(resters);
   const arrived = new Set((m.arrived ?? []).map(String));
-  const residents = here.map((mb) => { const p = person(mb, { seed: hash(mb.id) }), mv = standOf(mb) || !atlasOK ? "" : movingProp(mb, stageOf(mb), req, m); if (mv) { p.moving = mv; const mf = movingFigure(mv.walk); if (mf) p.figure = mf; else delete p.figure; } /* a moving resident's figure is its atlas's (measured once), not its stand's */ if (rest) p.rest = rest[String(mb.id)];
+  const residents = here.map((mb) => { const p = person(mb, { seed: hash(mb.id) }), mv = standOf(mb) || !atlasOK ? "" : movingProp(mb, stageOf(mb), req, m); if (mv) { p.moving = mv; const mf = movingFigure(mv.walk); if (mf) p.figure = mf; else delete p.figure; } /* a moving resident's figure is its atlas's (measured once), not its stand's */ if (rest) p.rest = rest[String(mb.id)]; if (!mv) Object.assign(p, stillTurn(req, mibiRequest(st, mb, sizeOf(mb), settings, m.light, m.view ?? "home"), coatFacesLeft(S.speciesOf(mb), coatFor(S.speciesOf(mb), mb))));
     if (p.rest === "asleep" && !mv) { const c = curlOfMibi(st, mb, R.bed.sleepers.ink.max, sizeOf(mb), settings, m.light ?? "day", m.view ?? "home"); if (c) { p.curl = req(c.request); p.curlFigure = c.figure; } }   // a sleeping resident with a curl draws it in place, its foot on its feet line; on waking it cuts back to its stand
     // a mibi with behaviours at the done features of this room may go and do them (the face's walk; features.json)
     if (m.care && m.care.id === p.id && C.hasCare(mb)) p.care = careProp(m, mb, sizeOf(mb), pic);   // the care moment: her kind's pose
