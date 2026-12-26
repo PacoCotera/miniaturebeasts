@@ -23,7 +23,9 @@ const CUES = (h) => h.specs?.frame?.regions?.cues ?? {};
 
 const LAND_STEPS = { landcard: seeHer, landname: openLandNamer };
 const SCREEN_OF = { home: "home", research: "pods", library: "library", habitat: "vivarium" };
-// A room key: the unpaid choices of Create and the sitting are dropped, and the room's own top opens (Pods: the collection with the ring on the pod that most needs the player; Library: Level 1 with the ring on the species it was last on (ui.lib.l1); Vivarium: the whole, the ring per vivarium.json focus.entry.vivariumKey).
+// A room key: the unpaid choices of Create and the sitting are dropped, and the room's own top opens (Pods: the
+// collection with the ring on the pod that most needs the player; Library: Level 1 with the ring on the species
+// it was last on (ui.lib.l1); Vivarium: the whole, the ring per vivarium.json focus.entry.vivariumKey).
 export function roomKey(h, key) {
   if (!roomTop(key)) return false;
   const ui = h.ui, was = ui.carry; ui.carry = null; ui.teach = null;
@@ -93,7 +95,9 @@ export const ANSWER_MS = 8000;
 // The one exception to Call's one meaning: on the Map room Call is the map's own key, the whole land and back, as on the Companion, and it
 // shows no key tags there. The pad on that screen moves a cursor over a map, so the map's keys must be the ones the Companion's map has;
 // every other screen keeps Call as it is.
-export function call(h, t = h.now()) { const ui = h.ui; if (ui.idle) return false; if (ui.screen === "map") return mapRoom.call(h); ui.answer = !ui.answer; ui.answerAt = t; if (h.st) taughtOf(h.st).call = true; return true; }   // the first press ends Home's first-day line (taught.call: kept in memory and written with the next save, Call itself writes nothing)
+// the first press ends Home's first-day line (taught.call: kept in memory and written with the next save, Call itself writes nothing)
+export function call(h, t = h.now()) { const ui = h.ui; if (ui.idle) return false; if (ui.screen === "map") return mapRoom.call(h);
+  ui.answer = !ui.answer; ui.answerAt = t; if (h.st) taughtOf(h.st).call = true; return true; }
 // A lift or a dock on the Map room or the bench, a cut to the new state: the Map room is open only while docked, so lifted the door is gone and the
 // bench is where he is; on the bench, lifted, the plates and the door are gone and the ring moves to the switch; docked, the ring stays.
 function benchAfter(h, docked) {

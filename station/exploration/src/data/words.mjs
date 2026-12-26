@@ -55,7 +55,10 @@ WORDS.ease = {
   fed: 'fed',   // her stage word once he has fed her today
   stage: ['grazing', 'ears up', 'watching', 'gone'],   // her four stages, said under her name
   stirred: 'She stirred · ears up, still curled',   // [copy] night step 5: a sleeper's first heard step only stirs her
-  heard: n => n ? n + ' heard that · she is watching' : 'It heard that · it is watching', heardTwice: n => n ? n + ' heard that again · she is going' : 'It heard that again · it is going', gone: n => n ? n + ' has gone from here for the day' : 'It has gone from here for the day', settled: n => n ? n + ' settles again' : 'It settles again',
+  heard: n => n ? n + ' heard that · she is watching' : 'It heard that · it is watching',
+    heardTwice: n => n ? n + ' heard that again · she is going' : 'It heard that again · it is going',
+    gone: n => n ? n + ' has gone from here for the day' : 'It has gone from here for the day',
+    settled: n => n ? n + ' settles again' : 'It settles again',
   // the line under a wild one in sight: whether this step would be heard, by the gait (creep, walk)
   hear: (creep, walk) => 'creep ' + (creep ? 'heard' : 'unheard') + ' · walk ' + (walk ? 'heard' : 'unheard'),
   hearCreep: creep => 'creep ' + (creep ? 'heard' : 'unheard'),   // the short form, for a narrow line
@@ -65,7 +68,9 @@ WORDS.ease = {
   stayShort: n => 'stay ' + n,  // within 2 tiles: the light it lets you stay
   stayHeard: n => n ? n + ' looked up · you stayed too long' : 'It looked up · you stayed too long',
   keep: 'Keep still',   // the ✓ label that holds
-  hold: { habit: 'Kept still · one beat', ten: 'Kept still · ten light gone', ease: 'Kept still · its ease changed', tell: 'Kept still · something is starting', weather: 'Kept still · the weather turned', part: 'Kept still · the day turned', over: 'Kept still · the day ends', warn: 'Kept still · lightning is warned', plate: 'Kept still · a plate was lost' },
+  hold: { habit: 'Kept still · one beat', ten: 'Kept still · ten light gone', ease: 'Kept still · its ease changed',
+    tell: 'Kept still · something is starting', weather: 'Kept still · the weather turned', part: 'Kept still · the day turned',
+    over: 'Kept still · the day ends', warn: 'Kept still · lightning is warned', plate: 'Kept still · a plate was lost' },
   stormWhy: name => name + ' shelters from the storm',   // [copy] the ✓ line while a named Loika plays her shake-off habit in a storm (design 11-29 bus 455a12); editorial's wording to confirm
   keepTo: part => 'Keep still · until ' + part,   // [copy] at camp by day a hold runs to the next part of day
   waitTo: part => 'Wait · until ' + part,   // [copy] the menu's Wait at camp by day
@@ -203,8 +208,12 @@ WORDS.book = {
 // The Case: the Companion's second face. [copy] WORKING WORDS: the copywriter's job replaces every string here.
 // A label tells only what the player was shown: a pod's species when known, never a trait value; "at the Station" names only the chapter the sample is for.
 WORDS.case = {
-  title: 'Case', sealed: 'Sealed for home', tally: { title: 'Brought home', pods: 'pods', finds: 'finds', pages: 'pages', word: (i, n) => n === 1 ? ['pod', 'find', 'page'][i] : ['pods', 'finds', 'pages'][i] }, goesHome: ['It all goes home', 'when you dock'], page: 'Its page in the Log', field: 'field', pages: ['◀ Log, her pages · ▶ Riding', '◀ Log · ▶ Riding'], end: 'End expedition',
-  pod: 'A pod', podOf: n => n + ' pod', supply: { e: 'Energy', d: 'Data', s: 'Essence' }, fruit: 'Fruit', fruitHeld: 'in your hand for her', fruitNone: 'none · a bush has some',supplyLine: n => n + ' in the hold', crate: n => 'Crate · expedition ' + n, crateNone: 'A crate with nothing in it', empty: 'nothing here yet', noPic: 'no picture yet',
+  title: 'Case', sealed: 'Sealed for home', tally: { title: 'Brought home', pods: 'pods', finds: 'finds', pages: 'pages',
+    word: (i, n) => n === 1 ? ['pod', 'find', 'page'][i] : ['pods', 'finds', 'pages'][i] }, goesHome: ['It all goes home', 'when you dock'],
+    page: 'Its page in the Log', field: 'field', pages: ['◀ Log, her pages · ▶ Riding', '◀ Log · ▶ Riding'], end: 'End expedition',
+  pod: 'A pod', podOf: n => n + ' pod', supply: { e: 'Energy', d: 'Data', s: 'Essence' }, fruit: 'Fruit', fruitHeld: 'in your hand for her',
+    fruitNone: 'none · a bush has some',supplyLine: n => n + ' in the hold', crate: n => 'Crate · expedition ' + n,
+    crateNone: 'A crate with nothing in it', empty: 'nothing here yet', noPic: 'no picture yet',
   place: p => 'the ' + p, took: (how, place, d) => how + ' · ' + place + ' · day ' + d, noWhere: 'taken on an earlier walk',
   podHow: { ground: 'picked up', dug: 'dug up' }, sampleHow: { shake: 'shaken dry', calm: 'left while calm', sleep: 'left asleep' },
   forStation: { coat: 'her coat', face: 'her face', 'legs-tail': 'her legs and tail' }, atStation: w => 'reads ' + w + ' at home', podAt: 'goes to the nursery',

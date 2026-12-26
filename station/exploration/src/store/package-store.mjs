@@ -1,7 +1,9 @@
 // The baked package: one region's baked places kept as ONE unit in the browser's IndexedDB, in its own database. It is the one source of a region's places: the Station makes it
 // (package-baker.mjs, wired by station/src/package-baker.mjs) and, where it is not whole, so does the Companion (place-store.mjs packageMake), which plays from it (packageUse).
 //   header   { format, id, seed, slot, v, realmRev, placeRev, tag, order: [cells in bake order], floor: n, done, whole, water (the order names the water beside the land too), sha: { cell: sha256 hex }, ms: { floor, whole } }
-//   a cell   the .mbplace bytes DEFLATED (a zlib stream; deflateCell / inflateCell below; the header's sha is of the inflated bytes) (a Uint8Array, place format 2: the place and the bake's hold outputs, places/src/format/baked.mjs). The Station writes them; the Companion reads them through readBaked into the
+// a cell the .mbplace bytes DEFLATED (a zlib stream; deflateCell / inflateCell below; the header's sha is of
+// the inflated bytes) (a Uint8Array, place format 2: the place and the bake's hold outputs,
+// places/src/format/baked.mjs). The Station writes them; the Companion reads them through readBaked into the
 //            { ir, place } object that layout() (adapt7.mjs) reads (place-store.mjs packageRead), the one read path. The header's sha256 of a cell is the bytes' own.
 //   region   { sites, banks }: the Hollow Tree sites and earth banks the worker sends with its cells
 // The unit is the REGION: the cells are written in bake order as they land (a package is usable while it grows: `done` of `order`), and a package of another rev or tile set is another id, removed once the new one is whole.

@@ -33,7 +33,9 @@ export function cellsOf(species, stage, part, w, h) {
 }
 // A creature picture's footprint, the `foot` the host sends on its `asset` message (fix 14, FR4; the architect's ruling of 08:12): a `mibi:` still, master copy or rig render (graded copies alike): [x, feetY, w] at alpha T.alpha; a walk or close
 // atlas: { stand, curl, shadow }, its cells found by name (the first painted, non-mirror cell of that name: no index is written anywhere) and `shadow` from cell 0 of the same-size shadow atlas at T.shadowAlpha, moved into the creature cell's
-// coordinates (feetY + h - the shadow's h); a nap atlas: { curl }; a founder picture (Pods' figure): [x, feetY, w] of the species' adult master at its size where placed, else of the picture; a shadow atlas and the mibi-* master ids: none. `picOf(id)` gives the shadow atlas. Alpha only, so a graded copy measures as its master. Null when nothing has ink.
+// coordinates (feetY + h - the shadow's h); a nap atlas: { curl }; a founder picture (Pods' figure): [x, feetY, w] of the
+// species' adult master at its size where placed, else of the picture; a shadow atlas and the mibi-* master ids: none.
+// `picOf(id)` gives the shadow atlas. Alpha only, so a graded copy measures as its master. Null when nothing has ink.
 export function footOf(id, pic, picOf, T = { band: 6, alpha: 128, shadowAlpha: 1 }) {
   const rgba = typeof pic.rgba === "function" ? pic : { w: pic.w, h: pic.h, rgba: () => pic.data };
   if (/^mibi:/.test(id)) return footprintOf(rgba, 0, pic.w, T);
@@ -55,7 +57,10 @@ export function playable(species, stage) { const I = movingIds(species, stage); 
 
 // ---- the pictures: { w, h, rgba() } with straight alpha ----
 const pic = (w, h, data = new Uint8ClampedArray(w * h * 4)) => ({ w, h, data, rgba: () => data });
-const blit = (dst, src, dx, dy) => { const s = src.rgba(); for (let y = 0; y < src.h; y++) { const ty = y + dy; if (ty < 0 || ty >= dst.h) continue; for (let x = 0; x < src.w; x++) { const tx = x + dx; if (tx < 0 || tx >= dst.w) continue; const i = (y * src.w + x) * 4, o = (ty * dst.w + tx) * 4; dst.data[o] = s[i]; dst.data[o + 1] = s[i + 1]; dst.data[o + 2] = s[i + 2]; dst.data[o + 3] = s[i + 3]; } } };
+const blit = (dst, src, dx, dy) => { const s = src.rgba(); for (let y = 0; y < src.h; y++) { const ty = y + dy;
+  if (ty < 0 || ty >= dst.h) continue; for (let x = 0; x < src.w; x++) { const tx = x + dx; if (tx < 0 || tx >= dst.w) continue;
+  const i = (y * src.w + x) * 4, o = (ty * dst.w + tx) * 4; dst.data[o] = s[i]; dst.data[o + 1] = s[i + 1]; dst.data[o + 2] = s[i + 2];
+  dst.data[o + 3] = s[i + 3]; } } };
 // §1.5's stand-ins, whole pixels only. `stand(w, h)`: the placed juvenile stand-in (its baked shadow and all) or, for an adult, Pip's placed stand, else the rig at that size; `nap()`: the 96 × 88 juvenile stand-in
 function standIn(name, w, h, src) {
   const st = src.stand(w, h), out = pic(w, h);

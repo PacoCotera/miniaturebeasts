@@ -92,7 +92,9 @@ function readHold(pl) {
     }),
     traces: list(pl.tracesLength(), (i) => { const t = pl.traces(i); return { kind: t.kind(), x: t.x(), y: t.y() }; }),
     stamps: list(pl.stampsLength(), (i) => {
-      const s = pl.stamps(i), o = { id: s.id(), kind: s.kind(), role: s.role(), x: s.x(), y: s.y(), w: s.w(), h: s.h(), entryDist: s.entryDist(), spineDist: s.spineDist(), seenFrom: s.hasSeeFrom() ? Array.from(s.seeFromArray() || []) : null, cells: list(s.cellsLength(), (k) => { const c = s.cells(k); return [c.x(), c.y(), c.k()]; }) };
+      const s = pl.stamps(i), o = { id: s.id(), kind: s.kind(), role: s.role(), x: s.x(), y: s.y(), w: s.w(), h: s.h(),
+        entryDist: s.entryDist(), spineDist: s.spineDist(), seenFrom: s.hasSeeFrom() ? Array.from(s.seeFromArray() || []) : null,
+        cells: list(s.cellsLength(), (k) => { const c = s.cells(k); return [c.x(), c.y(), c.k()]; }) };
       if (s.tier() >= 0) o.tier = s.tier();
       return o;
     }),

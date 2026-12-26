@@ -2,7 +2,9 @@
 // function over it. No drawing, no DOM: the tests run this in Node. Screens call these and read
 // the results; presentation events come back as return values, never as side effects on a renderer.
 // The Companion page owns every top-level field of the save and reads these fields of `st`:
-// accepted, dockN, known, probe, carryReqs, returned (with species, gs, and rg, the region it goes back to; none means region 1), and each mibi's id, name, sp, species, spName, born, since, sinceFloor, vigour (percent, written by normalize), elder (set once her family is seven generations deep), from, bonded.
+// accepted, dockN, known, probe, carryReqs, returned (with species, gs, and rg, the region it goes back to;
+// none means region 1), and each mibi's id, name, sp, species, spName, born, since, sinceFloor, vigour
+// (percent, written by normalize), elder (set once her family is seven generations deep), from, bonded.
 // The care fields of a mibi (plays, grownTurn, notches, outings, bonded) are the Companion's; the Station mirrors them at the dock (mergeCare) and never writes one, except normalize's additive defaults and the one-time back-fill of plays from tends.
 // Those keep their shape.
 // mapSeen is the Station's own: what the docked save showed of the land at the last lift, so the map room can outline what the next
@@ -78,9 +80,16 @@ export const PLACE_AT = {
 };
 export const placeAt = (place) => PLACE_AT[place] ?? "in the wild";
 // The origin line is one sentence: "Found <where>, <what happened>." Each half is at most 24 characters with its comma or full stop, so the sentence breaks after the comma (design/style-guide/station-layouts.md, Pods, Origin).
-export const FIND_WORD = { shake: "as {who} shook dry", calm: "as {who} felt safe", curl: "as {who} curled up", meal: "as {who} ate well", grab: "after a grab for fruit", warm: "as {who} warmed up", dig: "in a fresh hole", fog: "in a fog bank", still: "as {who} settled", air: "as {who} aired out", slab: "it lay under a slab", ground: "it lay buried", deep: "it lay deep below", cave: "it lay buried", shed: "of {name}'s line" };   // shed: a returned mibi's pod; the words are a placeholder until the copywriter's C18 lands (owed)
-// Developer settings (their own key, never in the shared save). The economy is "decided" by default: the playtest runs on the decided prices with no free top-up on each crate (owner 2026-11-18 13:3x). "loose" stays as a developer choice; a saved "loose" the developer never chose (no economyChosen) is dropped on load (game.mjs loadSettings).
-export const DEFAULT_SETTINGS = { jump: "arrival", light: null, economy: "decided", topUp: { e: 2, d: 3, s: 4 }, sealedOpen: false, rooms: null, budScale: 1, firstBud: true, sittingWait: "hours", adultTurns: JUVENILE_TURNS, mockDelay: 20, growCap: 10, painter: "mock", instantGrowPreset: "rule", watchMs: 60000, realmSleep: false, restOn: "room" };
+export const FIND_WORD = { shake: "as {who} shook dry", calm: "as {who} felt safe", curl: "as {who} curled up", meal: "as {who} ate well",
+  grab: "after a grab for fruit", warm: "as {who} warmed up", dig: "in a fresh hole", fog: "in a fog bank", still: "as {who} settled",
+  air: "as {who} aired out", slab: "it lay under a slab", ground: "it lay buried", deep: "it lay deep below", cave: "it lay buried",
+  shed: "of {name}'s line" }; // shed: a returned mibi's pod; the words are a placeholder until the copywriter's C18 lands (owed)
+// Developer settings (their own key, never in the shared save). The economy is "decided" by default: the playtest runs
+// on the decided prices with no free top-up on each crate (owner 2026-11-18 13:3x). "loose" stays as a developer
+// choice; a saved "loose" the developer never chose (no economyChosen) is dropped on load (game.mjs loadSettings).
+export const DEFAULT_SETTINGS = { jump: "arrival", light: null, economy: "decided", topUp: { e: 2, d: 3, s: 4 }, sealedOpen: false,
+  rooms: null, budScale: 1, firstBud: true, sittingWait: "hours", adultTurns: JUVENILE_TURNS, mockDelay: 20, growCap: 10, painter: "mock",
+  instantGrowPreset: "rule", watchMs: 60000, realmSleep: false, restOn: "room" };
 
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const plural = (n, w, p) => n + " " + (n === 1 ? w : p || w + "s");
@@ -130,7 +139,11 @@ export function freshSt(wid, turn, now = Date.now()) {
   return installBud({ schema: ST_SCHEMA, wid: wid == null ? null : wid, at: now, turn: turn || 0, e: START.e, d: START.d, s: START.s,
     tray: [], waiting: [], samples: [], accepted: [], devBay: [], known: [], met: [], knownIds: [], metIds: [], readOnce: {}, guide: {}, libSeen: {}, readEver: false, freeId: false, firstMibi: true,
     mibis: [], nextMibi: 1, nameN: 0, namesUsed: [], bud: null, rooms: 1, sheds: [], sitting: null, moments: {}, welcomeGiven: false, owed: [], doorAt: null, wish: {}, face: {}, sittingCrates: [], outbox: [],
-    dock: { docked: false, at: now }, dockN: 0, carryReqs: [], carrySeq: 0, carryRefusedSeen: 0, probe: null, mendFull: false, watchDay: "", returned: [], log: [], mapSeen: null, mapSeenExp: null, landSeed: seedFromText("land:" + wid + ":" + now) >>> 0, eldersByFamily: true });   // eldersByFamily: a new game never holds an elder of the old turn clock (normalize keepOldElders runs once, on a save without it); landSeed: your land's own seed, made at the first run and kept (land.mjs); an older save gets one when it is first read
+    // eldersByFamily: a new game never holds an elder of the old turn clock (normalize keepOldElders runs once, on a save without
+    // it); landSeed: your land's own seed, made at the first run and kept (land.mjs); an older save gets one when it is first read
+    dock: { docked: false, at: now }, dockN: 0, carryReqs: [], carrySeq: 0, carryRefusedSeen: 0, probe: null, mendFull: false, watchDay: "",
+      returned: [], log: [], mapSeen: null, mapSeenExp: null, landSeed: seedFromText("land:" + wid + ":" + now) >>> 0,
+      eldersByFamily: true });
 }
 // Her diary (land-diary-1): one small entry for each thing that mattered, kept on the mibi in the save:
 // { kind, turn, at (ms, when the clock is set), ...what }. Nothing is ever cut; the words are made when it is shown
@@ -796,7 +809,9 @@ export function glint(st, p, chapterId) {
 export function returnPod(st, p) {
   if (!st.tray.includes(p)) return { ok: false };
   leavePod(st, p);
-  st.returned.push({ id: p.id, sp: p.sp, species: speciesOf(p), g: p.g, gs: p.gs >>> 0, ...(p.dv ? { dv: p.dv } : {}), k: p.k || null, ...(p.rg ? { rg: p.rg } : {}), ...(p.shed != null ? { shed: p.shed, of: p.of ?? null, genome: structuredClone(p.genome) } : {}) }); if (st.returned.length > 30) st.returned.shift();
+  st.returned.push({ id: p.id, sp: p.sp, species: speciesOf(p), g: p.g, gs: p.gs >>> 0, ...(p.dv ? { dv: p.dv } : {}), k: p.k || null,
+    ...(p.rg ? { rg: p.rg } : {}), ...(p.shed != null ? { shed: p.shed, of: p.of ?? null, genome: structuredClone(p.genome) } : {}) });
+    if (st.returned.length > 30) st.returned.shift();
   logEv(st, "Let " + aAn(podName(p)) + " pod go · its reads stay in the field guide");
   return { ok: true, msg: "Back to the " + (PLACE_WORD[p.g] || "wild") + " · its reads stay in the field guide" };
 }
@@ -1050,7 +1065,9 @@ export function seedCrate(st, species, count, seed, now = Date.now()) {
   const fr = frameOf(species); if (!fr) return { ok: false, msg: "no frame " + species };
   const n = (st.devN = (st.devN || 0) + 1), id = "dev-" + n + "-" + (seed >>> 0).toString(36);
   const places = ["meadow", "pond", "rock", "wood", "cave"], hows = ["calm", "shake", "ground", "slab", "meal"];
-  const pods = Array.from({ length: Math.min(6, Math.max(1, count | 0)) }, (_, i) => { const gs = (Math.imul((seed >>> 0) + i * 7919, 2654435761) ^ (i * 40503)) >>> 0; return { id: "p" + i, species, sp: speciesIndex(species), g: places[(seed + i) % 5], how: hows[(seed + 2 * i) % 5], gs, k: null }; });
+  const pods = Array.from({ length: Math.min(6, Math.max(1, count | 0)) },
+    (_, i) => { const gs = (Math.imul((seed >>> 0) + i * 7919, 2654435761) ^ (i * 40503)) >>> 0;
+    return { id: "p" + i, species, sp: speciesIndex(species), g: places[(seed + i) % 5], how: hows[(seed + 2 * i) % 5], gs, k: null }; });
   const crate = { id, n, turn: st.turn, at: now, e: 3, d: 3, s: 4, pods, met: [species], explored: 0, of: 0, lines: [], dev: true };
   st.devBay.push(crate); st.devWorld = true;
   if (docked(st)) crossCrates(st, null);   // a dev crate seeded while docked crosses at once (room allowing), as at a dock
@@ -1070,7 +1087,9 @@ export function seedPodFromGenome(st, genome, settings = DEFAULT_SETTINGS, now =
 export function skipRead(st, p, settings = DEFAULT_SETTINGS) {
   const fr = frameFor(p); if (!fr) return;
   p.seen = 1; p.fresh = 0; if (!st.knownIds.includes(fr.species.id)) st.knownIds.push(fr.species.id); syncKnown(st);
-  for (const ch of fr.chapters) { if (p.read.includes(ch.id) || (ch.sealed && !settings.sealedOpen)) continue; p.read.push(ch.id); const once = st.readOnce[fr.species.id] || (st.readOnce[fr.species.id] = []); if (!once.includes(ch.id)) once.push(ch.id); for (const [t, ls] of chapterLooks(fr, ch, p.genome)) guideAdd(st, fr.species.id, t, ls); }
+  for (const ch of fr.chapters) { if (p.read.includes(ch.id) || (ch.sealed && !settings.sealedOpen)) continue; p.read.push(ch.id);
+    const once = st.readOnce[fr.species.id] || (st.readOnce[fr.species.id] = []); if (!once.includes(ch.id)) once.push(ch.id);
+    for (const [t, ls] of chapterLooks(fr, ch, p.genome)) guideAdd(st, fr.species.id, t, ls); }
   st.readEver = true; logEv(st, "Developer: read " + p.id + " whole");
 }
 export function addMaterials(st, e, d, s) { st.e += e | 0; st.d += d | 0; st.s += s | 0; logEv(st, "Developer: +" + (e | 0) + " Energy +" + (d | 0) + " Data +" + (s | 0) + " Essence"); }
@@ -1121,7 +1140,9 @@ export function addFind(st, theme, settings = DEFAULT_SETTINGS) { if (!unbuiltTh
 // Whether a room can still be added: fewer than the ceiling and a theme left unbuilt (the Add a room row is gone otherwise)
 export const canAddRoom = (st, settings = DEFAULT_SETTINGS) => (st.rooms || 1) < roomRules(settings).max && unbuiltThemes(st, settings).length > 0;
 // The theme the next room takes: with finds required, the asked one (or the first find at home); else the first unbuilt theme in order
-export const nextTheme = (st, settings = DEFAULT_SETTINGS, want = null) => { const R = roomRules(settings), un = unbuiltThemes(st, settings), fs = findsHome(st, settings); if (R.needFind) return want && fs.includes(want) ? want : fs[0] ?? null; return want && un.includes(want) ? want : un[0] ?? null; };
+export const nextTheme = (st, settings = DEFAULT_SETTINGS, want = null) => { const R = roomRules(settings),
+  un = unbuiltThemes(st, settings), fs = findsHome(st, settings); if (R.needFind) return want && fs.includes(want) ? want : fs[0] ?? null;
+  return want && un.includes(want) ? want : un[0] ?? null; };
 export const roomPrice = (st, settings = DEFAULT_SETTINGS) => (canAddRoom(st, settings) ? price(ladderPrice(st.rooms || 1, roomRules(settings)), settings) : null);
 export function addRoomBlock(st, settings = DEFAULT_SETTINGS) {
   const p = roomPrice(st, settings); if (p === null) return { key: "all" };
@@ -1182,7 +1203,9 @@ export function grow(st, p, settings = DEFAULT_SETTINGS, now = Date.now()) {
   const fr = frameFor(p), cost = growCost(st, settings), genome = founderGenome(p), sha = genomeSha(genome);
   st.e -= cost.e; st.s -= cost.s; st.d -= cost.d;
   const first = !!st.firstMibi, minutes = budMinutes(st, 0, settings);
-  const slot = Math.max(0, capsuleFree(st)); st.caps[slot] = { kind: "founder", species: fr.species.id, sp: p.sp, gs: p.gs, genome, sha, code: nameCode(sha), start: now, minutes, firstEver: first, parents: null, from: { n: p.n || 0, g: p.g, how: p.how, podId: p.id }, read: [...p.read], shaped: [], early: false };
+  const slot = Math.max(0, capsuleFree(st)); st.caps[slot] = { kind: "founder", species: fr.species.id, sp: p.sp, gs: p.gs, genome, sha,
+    code: nameCode(sha), start: now, minutes, firstEver: first, parents: null, from: { n: p.n || 0, g: p.g, how: p.how, podId: p.id },
+    read: [...p.read], shaped: [], early: false };
   st.firstMibi = false;
   leavePod(st, p);
   logEv(st, "Incubated " + aAn(fr.species.name) + " founder · " + st.caps[slot].code + " · " + plural(minutes, "minute") + " · " + spendText(cost.e, cost.d, cost.s));
@@ -1361,7 +1384,9 @@ export const isCarried = (st, sv, m) => !!m && carriedIds(st, sv).includes(m.id)
 // Direct kin (a parent, grandparent or great-grandparent, or two children of one pair) never cross; null, or { rel, by }. The pedigree is walked through the records of mibis let go too.
 export const directKinOf = (st, a, b) => directKin(a, b, genomeLookup(st));
 export const FAMILY = "family \u00b7 find another out exploring";   // the one refusal line, wherever a family pair is refused (vivarium.json strings.why.partnerFamily says the same; a test holds them equal)
-// Refused before cost, on the pick itself, reasons that never change first: the same individual, another species, gone to the wild, family, then not adult, tucked away, carried (R4b, the owner: no breeding while a mibi is carried, docked or away). The pod goes to the nursery's shelf, so room in the Vivarium and a busy incubator never hold a pairing back.
+// Refused before cost, on the pick itself, reasons that never change first: the same individual, another species, gone to
+// the wild, family, then not adult, tucked away, carried (R4b, the owner: no breeding while a mibi is carried, docked or
+// away). The pod goes to the nursery's shelf, so room in the Vivarium and a busy incubator never hold a pairing back.
 const pairWho = (a, b) => (!a || !b ? "pick two" : a === b || a.id === b.id ? "one mibi is not a pair" : "");
 const pairKind = (a, b) => (speciesOf(a) !== speciesOf(b) ? "another species" : a.genome && b.genome && versionRefusal(frameFor(a), a.genome, b.genome) ? "too different" : "");   // a version-4 and a version-5 Loika carry different loci: never crossed, never a crash
 const pairHistory = (st, a, b) => (a.released || b.released ? "gone to the wild" : directKinOf(st, a, b) ? FAMILY : "");
@@ -1404,7 +1429,10 @@ function turnPairTime(st, sv) {
   return came.map((mibi) => mibi.id);
 }
 // The partners of an adult or an elder, in place order. A carried partner, docked or away (R4b), is kept in the list marked `away: true` (its face is drawn dimmed and it cannot be picked), not dropped.
-export const crossPartners = (st, sv, a, settings = DEFAULT_SETTINGS) => st.mibis.filter((m) => m !== a && !m.released && speciesOf(m) === speciesOf(a) && isAdult(st, m, settings)).map((m) => { const kin = directKinOf(st, a, m), away = isCarried(st, sv, m) || inStore(m); return kin || away ? { ...m, ...(away ? { away: true } : {}), ...(kin ? { family: kin.rel } : {}) } : m; });   // tucked away or on its way back: listed dimmed, never picked (the put-away rules); family: listed, marked with the relation, never picked
+// tucked away or on its way back: listed dimmed, never picked (the put-away rules); family: listed, marked with the relation, never picked
+export const crossPartners = (st, sv, a, settings = DEFAULT_SETTINGS) => st.mibis.filter((m) => m !== a && !m.released &&
+  speciesOf(m) === speciesOf(a) && isAdult(st, m, settings)).map((m) => { const kin = directKinOf(st, a, m), away = isCarried(st, sv, m) ||
+  inStore(m); return kin || away ? { ...m, ...(away ? { away: true } : {}), ...(kin ? { family: kin.rel } : {}) } : m; });
 // The first pair at home that could be paired now (same species, adults, not family, both at home: pairBlock holds nothing back; a rest or a busy capsule never does), in mibi id order: { a, b } or null.
 export function crossPair(st, sv, settings = DEFAULT_SETTINGS) {
   const living = st.mibis.filter((m) => !m.released).sort((x, y) => x.id - y.id);
