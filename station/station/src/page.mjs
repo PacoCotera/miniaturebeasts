@@ -56,7 +56,10 @@ export const pageSpotsOf = (species) => Object.entries(PAGE_SPOTS[species] ?? {}
 const CLOSE_OWN = { S01: { coat: [0.30, 0.52], face: [0.589, 0.435] }, S05: { face: [0.634, 0.30] } };   // loika-page-coat-1: on her back, where the saddle lies (was [0.533, 0.612], the neck and chest, where the dark meets the cream, off the saddle)
 // A trait whose place is not its chapter's: the Library's page for a kind rings the trait in hand,
 // so the Shape chapter's Head sits on the head and not on the crown its other traits share.
-const CLOSE_TRAIT = { S01: { head: PLACES.S01.face.at } };
+// The Rupar's Signature size looks at its row of back plates, from nearer: two or three whole plates fit (the zoom is in px)
+const CLOSE_TRAIT = { S01: { head: PLACES.S01.face.at }, S08: { "signature-size": [0.355, 0.295] } };
+const LENS_ZOOM = { S08: { "signature-size": 390 } };
+export const lensZoomOf = (species, traitId, dflt) => LENS_ZOOM[species]?.[traitId] ?? dflt;
 // A stand with its own crown has its own place: the signed larger crown (stands.mjs, coat "...+reach") carries the ring on its middle leaf.
 // Each marking's picture has its own pose, so the place is set per lay picture ("plain" for none). The places are written for the picture
 // that faces right; a coat picture that faces left (stands.mjs coatFacesLeft: lay-spots) takes the mirror of x in closeOf,
