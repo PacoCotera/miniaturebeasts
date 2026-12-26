@@ -95,6 +95,14 @@ test('a wet one carries the drop 25 px right and 6 down unless she is shaking it
   assert.deepEqual(bubbles(SP_LOIKA, ST_SHAKE, wet), []);
 });
 
+test('the drop stands on her head: mirrored facing left, 9 lower on a curled Tuikis only', () => {
+  const wet = (g, i) => game_cr_wet(g, i, 1);
+  assert.deepEqual(bubbles(SP_LOIKA, ST_IDLE, wet), [[X + 25, Y + 6, 20]]);
+  assert.deepEqual(draw(SP_LOIKA, ST_IDLE, -1, wet, MARKS).filter(([, , c]) => c === 20), [[X + 6, Y + 6, 20]]);
+  assert.deepEqual(bubbles(SP_TUIKIS, ST_CURL, wet), [[X + 25, Y + 15, 20]]);
+  assert.deepEqual(bubbles(SP_LOIKA, ST_CURL, wet), [[X + 25, Y + 6, 20]]);
+});
+
 test('with no marks loaded no bubble is drawn', () => {
   assert.deepEqual(draw(SP_LOIKA, ST_ALERT, 1, plain, null), []);
 });
