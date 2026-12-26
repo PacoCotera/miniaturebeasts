@@ -42,10 +42,11 @@ test("arrivalOf: the crates in the bay (the first three drawn), the one holding 
 
 test("keepTrips: a trip record rides with its crate, an empty trip is an empty crate record, each is kept once, an old trip without days is skipped", () => {
   const w = world({ crates: 2 }); w.st.bayHeld = []; w.st.tripRecs = []; w.sv.bay = [crate(1), crate(2, "S02")];
-  w.sv.trips = [{ n: 1, days: 4, walked: 16 }, { n: 3, days: 1, walked: 1 }, { n: 2, days: 2, walked: 5 }, { n: 9 }];
+  w.sv.trips = [{ n: 1, days: 4, walked: 16, habits: [2, 6], landmarks: ["Hollow Tree", "Split Stone"] }, { n: 3, days: 1, walked: 1 }, { n: 2, days: 2, walked: 5 }, { n: 9 }];
   S.crossCrates(w.st, w.sv);
   assert.deepEqual(w.st.bayHeld.map((c) => [c.n, c.days, c.walked]), [[1, 4, 16], [2, 2, 5]], "each crate carries its trip's days and places");
-  assert.deepEqual(S.emptyTrips(w.st), [{ num: 3, days: 1, walked: 1, crate: false }], "the walk that sealed nothing is an empty crate record");
+  assert.deepEqual(w.st.bayHeld.map((c) => [c.habits, c.landmarks]), [[[2, 6], ["Hollow Tree", "Split Stone"]], [[], []]], "what was noted and found rides with the crate; a record without them reads as none");
+  assert.deepEqual(S.emptyTrips(w.st), [{ num: 3, days: 1, walked: 1, habits: [], landmarks: [], crate: false }], "the walk that sealed nothing is an empty crate record");
   assert.equal(w.sv.bay[0].days, undefined, "the Companion's own crate is not written to");
   S.crossCrates(w.st, w.sv); w.st.accepted.push("c1"); S.crossCrates(w.st, w.sv);
   assert.deepEqual([w.st.tripRecs.length, S.emptyTrips(w.st).length], [3, 1], "a repeated dock or an opened crate adds nothing");

@@ -239,6 +239,7 @@ const ADDED = {
   55: ['mibi_vigour'],   // none handed over: full vigour, no elder
   56: ['pl_paid'],   // no landmark has paid yet
   57: ['trip_days', 'trip_walked'],   // no trip has days or places yet
+  58: ['exp_habits', 'exp_lm', 'trip_habits', 'trip_lm'],   // nothing noted or found yet
 };
 
 export function state_apply(rec, format, written) {

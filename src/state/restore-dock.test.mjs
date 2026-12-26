@@ -9,7 +9,7 @@ import { NAME_MAX, REFUSE_FULL, MIBI_ELDER_BIT } from '../data/dock.mjs';
 import { set_build, SET_OK } from '../store/set.mjs';
 import { set_files } from '../../parity/set-files.mjs';
 import { game_new } from './game.mjs';
-import { dock_mibi_add, dock_mibi_set, dock_carry_add, dock_set_lead, dock_refused_put, dock_trip_put, dock_trip_span,
+import { dock_mibi_add, dock_mibi_set, dock_carry_add, dock_set_lead, dock_refused_put, dock_trip_put, dock_trip_span, dock_trip_learned,
   dock_known_add, dock_set_probe } from './dock.mjs';
 import { restore_write, restore_load } from './restore.mjs';
 import { resume_open } from '../rules/resume.mjs';
@@ -50,6 +50,9 @@ function docked_game() {
   dock_refused_put(d, 8, 14, REFUSE_FULL);
   dock_trip_put(d, 2, 1 | 4, 0);
   dock_trip_span(d, 3, 5);
+  dock_trip_learned(d, 1 << 2 | 1 << 17, [4, 300, 0, 0]);
+  g.trip.habits = 1 << 6;   // the walk under way has noted a glow and found one landmark
+  g.trip.lm[0] = 12;
   dock_known_add(d, 0);
   d.seated = 1;
   return g;
@@ -68,6 +71,8 @@ test('the dock\'s part of a game is written, put through the bytes and read back
   assert.equal(resume_open(back.record, g2, w), SAVE_OK);
   assert.deepEqual(plain(g2.dock), plain(g.dock));
   assert.equal(back.record.mibi_name[0], 'Pípa');
+  const learned = [g2.dock.trip_habits[0], g2.dock.trip_lm[1], g2.trip.habits, g2.trip.lm[0]];
+  assert.deepEqual(learned, [1 << 2 | 1 << 17, 300, 1 << 6, 12], 'what was noted and found is kept');
   assert.deepEqual([g2.dock.mibi_vigour[0], g2.dock.mibi_vigour[1]], [55 | MIBI_ELDER_BIT, 0], 'vigour and elder bit kept');
 });
 

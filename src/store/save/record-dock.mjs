@@ -1,6 +1,6 @@
 // The dock part of the save's record (format 4, and the returned pods waiting, added to it later). record.mjs spreads it into save_new.
 import { TRIP_MAX, REFUSED_MAX, PEND_MAX } from '../../data/dock.mjs';
-import { MIBI_MAX, CARRY_MAX } from '../../data/save-limits.mjs';
+import { MIBI_MAX, CARRY_MAX, LM_TRIP_MAX } from '../../data/save-limits.mjs';
 import { LAND_MEADOWS } from '../../data/hold.mjs';
 
 // Format 4, the dock. The Probe's tier and Shield, the Station's numbers taken (probe_seen, carry_seen above), the mibis, the
@@ -26,6 +26,8 @@ export function dock_new() {
     trip_storm: new Uint8Array(TRIP_MAX),
     trip_days: new Uint8Array(TRIP_MAX),
     trip_walked: new Uint8Array(TRIP_MAX),
+    trip_habits: new Uint32Array(TRIP_MAX),   // format 58: a bit for each habit row the trip noted
+    trip_lm: new Uint16Array(TRIP_MAX * LM_TRIP_MAX),   // format 58: the landmarks the trip found, cell + 1
     trip_carried_n: new Uint8Array(TRIP_MAX),
     trip_carried: new Int32Array(TRIP_MAX * CARRY_MAX),
   };

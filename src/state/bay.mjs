@@ -5,7 +5,7 @@
 // reference's S.bay, S.report, S.turn, S.day.camps and ex.met).
 import { BAY, WEV_MAX } from '../data/cargo.mjs';
 import { POD_MAX, SAMPLE_MAX, NO_CELL, GOT_NONE, LAND_MEADOWS } from '../data/hold.mjs';
-import { KNOWN_MAX } from '../data/save-limits.mjs';
+import { KNOWN_MAX, LM_TRIP_MAX } from '../data/save-limits.mjs';
 import { REP_NONE } from '../data/end.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { camp_new } from './camp.mjs';
@@ -208,9 +208,13 @@ export function trip_new() {
     atlas: LAND_MEADOWS,
     // writer: trip_day_turn, trip_camp, restore-crate. The ends made since the day began (the reference's S.day.camps).
     camps: 0,
-    met_n: 0,                                           // writer: trip_met_add, trip_met_clear
-    // writer: trip_met_add, trip_met_clear. The species met on this walk, in the order met (the reference's ex.met).
+    met_n: 0,                                           // writer: trip_met_add, trip_walk_clear
+    // writer: trip_met_add, trip_walk_clear. The species met on this walk, in the order met (the reference's ex.met).
     met: new Uint8Array(KNOWN_MAX),
+    // writer: trip_habit_add, trip_lm_add, trip_walk_clear. What the walk noted: a bit for each habit row (data/habit.mjs), and
+    // the landmarks found, as cell + 1 (0 none), in the order found.
+    habits: 0,
+    lm: new Uint16Array(LM_TRIP_MAX),
     camp: camp_new(),   // the camp and the night's find round it, run-time only (state/camp.mjs holds its writers)
   };
 }
@@ -245,9 +249,24 @@ export function trip_met_has(trip, sp) {
   return 0;
 }
 
-// The walk is over: the next one meets its species afresh.
-export function trip_met_clear(trip) {
+// The walk is over: the next one meets its species, notes its habits and finds its landmarks afresh.
+export function trip_walk_clear(trip) {
   trip.met_n = 0;
+  trip.habits = 0;
+  trip.lm.fill(0);
+}
+
+// A habit noted on the walk (its row, data/habit.mjs).
+export function trip_habit_add(trip, row) {
+  trip.habits |= 1 << row;
+}
+
+// A landmark found on the walk, in the place `cell`: kept once, up to LM_TRIP_MAX of them.
+export function trip_lm_add(trip, cell) {
+  for (let i = 0; i < LM_TRIP_MAX; i++) {
+    if (trip.lm[i] === cell + 1) return;
+    if (trip.lm[i] === 0) { trip.lm[i] = cell + 1; return; }
+  }
 }
 
 // What the sealed screen says of the expedition that has ended.

@@ -300,18 +300,21 @@ test('the Station\'s part is kept exactly as stored, and the world\'s trips are 
   setup.out.trip_places[0] = 0b10101;
   setup.out.trip_days[0] = 3;
   setup.out.trip_walked[0] = 7;
+  setup.out.trip_habits[0] = 1 << 2 | 1 << 6;   // the habit rows noted: a Loika's calm and a Tuikis's glow
   setup.out.trip_carried_n[0] = 0;
-  station_offer(setup.ad, setup.out, SAVE);
+  const names = [['Hollow Tree', 'Split Stone']];
+  station_offer(setup.ad, setup.out, SAVE, [], names);
   station_acts(setup, (st, doc) => pin.dockKey(st, doc, undefined, NOW));
   const stored = JSON.parse(setup.store.getItem(setup.key));
   const part = JSON.stringify(stored.st);
-  station_offer(setup.ad, setup.out, SAVE);
+  station_offer(setup.ad, setup.out, SAVE, [], names);
   const again = JSON.parse(setup.store.getItem(setup.key));
   assert.equal(JSON.stringify(again.st), part, 'the part is the bytes the Station wrote');
   assert.deepEqual(again.trips,
-    [{ v: 1, n: 2, partner: null, places: ['meadow', 'rock', 'cave'], storm: false, days: 3, walked: 7, carried: [] }]);
+    [{ v: 1, n: 2, partner: null, places: ['meadow', 'rock', 'cave'], storm: false, days: 3, walked: 7,
+      habits: [2, 6], landmarks: ['Hollow Tree', 'Split Stone'], carried: [] }]);
   assert.deepEqual(Object.keys(again).filter((k) => k !== 'st'), Object.keys(stored).filter((k) => k !== 'st'));
-  const other = station_doc_make(setup.out, { st: { wid: 'w-other' }, trips: [] }, setup.ad.id, NOW, SAVE);
+  const other = station_doc_make(setup.out, { st: { wid: 'w-other' }, trips: [] }, { id: setup.ad.id, at: NOW }, SAVE);
   assert.equal(other.st, undefined, 'a part of another world is left out, as the reference does');
 });
 
@@ -377,9 +380,9 @@ test('a name longer than the record is cut at its letters', PIN_OPTIONS, () => {
 
 test('the document tells the Station whether an expedition is still out', () => {
   const out = dock_out_new();
-  assert.equal(station_doc_make(out, null, 'c000000000000', NOW, 'S').expOut, false);
+  assert.equal(station_doc_make(out, null, { id: 'c000000000000', at: NOW }, 'S').expOut, false);
   out.exp_out = 1;
-  assert.equal(station_doc_make(out, null, 'c000000000000', NOW, 'S').expOut, true);
+  assert.equal(station_doc_make(out, null, { id: 'c000000000000', at: NOW }, 'S').expOut, true);
 });
 
 test('the document tells the Station what stays aboard mid-expedition', () => {
@@ -388,7 +391,7 @@ test('the document tells the Station what stays aboard mid-expedition', () => {
   out.hold_pods = 2;
   out.hold_keepsakes = 3;
   out.hold_supplies = 1;
-  const doc = station_doc_make(out, null, 'c000000000000', NOW, 'S');
+  const doc = station_doc_make(out, null, { id: 'c000000000000', at: NOW }, 'S');
   assert.equal(doc.aboardPods, 2);
   assert.equal(doc.aboardKeepsakes, 3);
   assert.equal(doc.aboardSupplies, true);
