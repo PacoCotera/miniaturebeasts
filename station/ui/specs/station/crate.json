@@ -144,13 +144,13 @@
    },
    "card": {
     "x": 552,
-    "y": 50,
+    "y": 44,
     "w": 440,
     "pad": 12,
     "radius": 10,
     "fill": "panel",
     "edge": "hairline",
-    "gap": 4,
+    "gap": 3,
     "rule": "hairline",
     "kinds": {
      "title": "heading",
