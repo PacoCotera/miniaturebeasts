@@ -26,11 +26,15 @@ function hatched() {   // a fresh game: the first pod grown and opened; the youn
   return { st, young: o.mibi };
 }
 
-test("a young waits in her capsule: the goal and the line say her name and 'waits'", () => {
+test("a young waits in her capsule: before she is named the goal and the line say 'She waits', after it her name", () => {
   const { st, young } = hatched(), sv = { v: 10, carried: [], carryReqs: [] };
   assert.equal(S.mibiById(st, young.id)?.id, young.id);
   const g = S.goalKey(st, sv, S.DEFAULT_SETTINGS), words = goalWords(g, true, frame);
-  assert.equal(words.text, S.cap(young.name) + " waits");
+  assert.equal(words.text, "She waits");
+  assert.equal(S.need(st, sv, S.DEFAULT_SETTINGS).text, "She waits");
+  assert.ok(S.renameMibi(st, S.mibiById(st, young.id), young.name).ok);   // keeping her name names her
+  const named = goalWords(S.goalKey(st, sv, S.DEFAULT_SETTINGS), true, frame);
+  assert.equal(named.text, S.cap(young.name) + " waits");
   assert.equal(S.need(st, sv, S.DEFAULT_SETTINGS).text, S.cap(young.name) + " waits");
 });
 
