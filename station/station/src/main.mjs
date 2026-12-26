@@ -133,7 +133,9 @@ const noTouchPlay = (e) => { if (e.cancelable && e.target.id !== "keyField") e.p
   window.addEventListener("pointerup", (event) => end(event, true), true);
   window.addEventListener("pointercancel", (event) => end(event, false), true);
 }
-const KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "confirm", NumpadEnter: "confirm", Space: "confirm", Escape: "back", Backspace: "back", KeyH: "home", KeyR: "research", KeyL: "library", KeyB: "habitat", KeyC: "call", Digit1: "home", Digit2: "research", Digit3: "habitat", Digit4: "library", KeyD: "dock", Tab: "bar" };
+const KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "confirm", NumpadEnter: "confirm",
+  Space: "confirm", Escape: "back", Backspace: "back", KeyH: "home", KeyR: "research", KeyL: "library", KeyB: "habitat", KeyC: "call",
+  Digit1: "home", Digit2: "research", Digit3: "habitat", Digit4: "library", KeyD: "dock", Tab: "bar" };
 const EMBED = document.documentElement.classList.contains("embed");   // ?embed: the screen alone in the play page
 // Bring in a realm's key field: the page's own text input over the face's box (key-field.mjs);
 // built once the page knows it is framed or not
@@ -237,7 +239,9 @@ if (EMBED) window.addEventListener("message", (e) => {   // the play page's shel
     parent.postMessage({ t: "mb-note-state", id: m.id, state: c ? { screen: UI.idle ? "idle" : UI.screen, store: c.ledger, crates: c.crates, podHome: c.podHome, docked: c.docked } : { screen: "boot" } }, location.origin);
   }
 });
-window.addEventListener("storage", (e) => { if (e.key !== saveKey() && e.key !== null) return; if (!G.ready) return; storageChanged(); redockEnded(); updateCaddy(); startPackage(G.sv); });   // updateCaddy here too: a hidden frame's animation frames may pause, and the shell still hears a Companion change
+// updateCaddy here too: a hidden frame's animation frames may pause, and the shell still hears a Companion change
+window.addEventListener("storage", (e) => { if (e.key !== saveKey() && e.key !== null) return; if (!G.ready) return; storageChanged();
+  redockEnded(); updateCaddy(); startPackage(G.sv); });
 const inShell = (() => { try { return EMBED && parent !== window && !!parent.document; } catch { return false; } })();   // the developer panel is built into the play page's drawer (nodes made here are adopted on append; their listeners run in this realm)
 const devEl = $("dev"), devBtn = $("devBtn"), devOut = (inShell && parent.document.getElementById("devStationOut")) || $("devOut");
 let devOn = false;
@@ -286,24 +290,54 @@ const ready = Promise.all([loadFrames(), bootAssets({ test: TEST, onProgress: (d
 }).catch(async (e) => { bootDone(); bootText("the Station did not start: " + e.message); console.error(e);
   // the detail wraps at words into two lines, the error text cut from its middle, "build <sha>" whole at the end (play/src/breakline.mjs); one line at first, in case build.json is slow
   const build = await loadBuild("../../build.json"), { lines } = breakLines({ lead: "", why: e.message, build, measure: (s) => s.length, maxW: 44, maxLines: 2 });
-  bootText("the Station did not start:\n" + lines.join("\n")); if (bootEl) { try { const m = /inset\(([\d.]+)px ([\d.]+)px ([\d.]+)px/.exec(window.frameElement?.style.clipPath ?? ""); if (m) { bootEl.style.setProperty("--clip-r", m[2] + "px"); bootEl.style.setProperty("--clip-b", m[3] + "px"); } } catch { } bootEl.classList.add("broke"); }   // the shell shows only part of the frame (clip-path): the line centres in what shows
+  bootText("the Station did not start:\n" + lines.join("\n"));
+    if (bootEl) { try { const m = /inset\(([\d.]+)px ([\d.]+)px ([\d.]+)px/.exec(window.frameElement?.style.clipPath ?? "");
+    if (m) { bootEl.style.setProperty("--clip-r", m[2] + "px"); bootEl.style.setProperty("--clip-b", m[3] + "px");
+    } } catch { } bootEl.classList.add("broke"); } // the shell shows only part of the frame (clip-path): the line centres in what shows
   throw e; });
 
 // The motion proof's scene drives the page as a player would (keys, intents, the host's goto) from the frame loop's clock.
 const sceneHost = () => ({ act, goto: (s) => CORE.host.goto(s), settings: G.settings, intent: (m) => onFaceMessage(CORE.host, { t: "intent", seq: 0, ...m }), now: () => clock.now });
 // Test hooks (not part of play). `openBay` is the rule alone, for the tests that need pods in the wells at once; Cargo plays the opening through its own ✓.
-window.__st = { ready, package: packageState, startPackage: (opts) => startPackage(G.sv, opts), used: () => Object.fromEntries(Object.entries(USED).map(([k, v]) => [k, [...v].sort()])), useLongNames: (advance) => { const l = S.longestNames(undefined, 12, advance); S.useNameList(l); G.st.mibis.forEach((m, i) => { m.name = l[l.length - 1 - (i % l.length)]; }); G.st.namesUsed = [...new Set([...(G.st.namesUsed ?? []), ...G.st.mibis.map((m) => S.nameKey(m.name))])]; return l; }, renderErrors: CORE.renderErrors, portraitSource: (digest, rgba) => { const r = injectPortraitSource(digest, rgba); if (r.error) CORE.renderErrors.push("portrait " + digest + ": " + r.error); return r; }, faceErrors: CORE.faceErrors, said: () => CORE.said.splice(0), pendingRoom: () => CORE.host.pendingRoom ?? null, get props() { return CORE.lastProps ? JSON.parse(CORE.lastProps) : null; }, caddy: { state: caddy.state, status: caddy.status, flush: caddy.flush, poll: caddy.poll, land: caddy.land, anyWaiting: caddy.anyWaiting, landed: (sha) => caddy.state.landed.has(sha), pending: () => [...caddy.state.pending.keys()] }, get SV() { return G.sv; }, get ST() { return G.st; }, get UI() { return UI; }, get settings() { return G.settings; }, get FX() { return FX; },
-  say: (t) => msg(t), act: (k) => act(k), release: (k) => release(k), press: act, need, dockKey: (fromIdle = false) => frameIntents.dock(CORE.host, fromIdle), openBay: () => { const r = S.openBay(G.st, G.sv, G.settings, Date.now()); save(); return r; }, wake: () => { UI.idle = false; UI.landRest = null; UI.lastInput = performance.now(); }, goto: (s) => CORE.host.goto(s),
-  get face() { return CORE.face ? { refused: () => CORE.face.refused(), objects: () => CORE.face.objects(), version: CORE.face.version, size: CORE.face.size, loadMs: CORE.face.loadMs, hash: CORE.face.hash(), stats: CORE.face.stats(), pixel: CORE.face.pixel, invOverflows: () => CORE.face.invOverflows(), invCap: () => CORE.face.invCap(), pass: CORE.face.pass, hide: CORE.face.hide, offPalette: CORE.face.offPalette, forceFull: CORE.face.forceFull, errors: CORE.faceErrors.slice(), log: () => CORE.lastLog,
-    frameTable: () => { const P = CORE.lastProps ? JSON.parse(CORE.lastProps) : null; if (!P) return null; CORE.face.props({ ...P, regions: undefined, motion: motion() }); CORE.face.frame(clock.now); pump(); const n = CORE.lastLog?.table ?? null; CORE.face.props({ ...P, motion: motion() }); CORE.face.frame(clock.now); pump(); return n; } } : null; },   // the layer check: the node table of the frame alone (the same props with no regions), the scene's own then put back,
+window.__st = { ready, package: packageState, startPackage: (opts) => startPackage(G.sv, opts),
+  used: () => Object.fromEntries(Object.entries(USED).map(([k, v]) => [k, [...v].sort()])),
+  useLongNames: (advance) => { const l = S.longestNames(undefined, 12, advance); S.useNameList(l);
+  G.st.mibis.forEach((m, i) => { m.name = l[l.length - 1 - (i % l.length)]; });
+  G.st.namesUsed = [...new Set([...(G.st.namesUsed ?? []), ...G.st.mibis.map((m) => S.nameKey(m.name))])]; return l; },
+  renderErrors: CORE.renderErrors, portraitSource: (digest, rgba) => { const r = injectPortraitSource(digest, rgba);
+  if (r.error) CORE.renderErrors.push("portrait " + digest + ": " + r.error); return r; }, faceErrors: CORE.faceErrors,
+  said: () => CORE.said.splice(0), pendingRoom: () => CORE.host.pendingRoom ?? null,
+  get props() { return CORE.lastProps ? JSON.parse(CORE.lastProps) : null; },
+  caddy: { state: caddy.state, status: caddy.status, flush: caddy.flush, poll: caddy.poll, land: caddy.land, anyWaiting: caddy.anyWaiting,
+  landed: (sha) => caddy.state.landed.has(sha), pending: () => [...caddy.state.pending.keys()] }, get SV() { return G.sv; },
+  get ST() { return G.st; }, get UI() { return UI; }, get settings() { return G.settings; }, get FX() { return FX; },
+  say: (t) => msg(t), act: (k) => act(k), release: (k) => release(k), press: act, need,
+    dockKey: (fromIdle = false) => frameIntents.dock(CORE.host, fromIdle),
+    openBay: () => { const r = S.openBay(G.st, G.sv, G.settings, Date.now()); save(); return r; },
+    wake: () => { UI.idle = false; UI.landRest = null; UI.lastInput = performance.now(); }, goto: (s) => CORE.host.goto(s),
+  get face() { return CORE.face ? { refused: () => CORE.face.refused(), objects: () => CORE.face.objects(), version: CORE.face.version,
+    size: CORE.face.size, loadMs: CORE.face.loadMs, hash: CORE.face.hash(), stats: CORE.face.stats(), pixel: CORE.face.pixel,
+    invOverflows: () => CORE.face.invOverflows(), invCap: () => CORE.face.invCap(), pass: CORE.face.pass, hide: CORE.face.hide,
+    offPalette: CORE.face.offPalette, forceFull: CORE.face.forceFull, errors: CORE.faceErrors.slice(), log: () => CORE.lastLog,
+    // the layer check: the node table of the frame alone (the same props with no regions), the scene's own then put back,
+    frameTable: () => { const P = CORE.lastProps ? JSON.parse(CORE.lastProps) : null; if (!P) return null;
+      CORE.face.props({ ...P, regions: undefined, motion: motion() }); CORE.face.frame(clock.now); pump(); const n = CORE.lastLog?.table ??
+      null; CORE.face.props({ ...P, motion: motion() }); CORE.face.frame(clock.now); pump(); return n; } } : null; },
   // The face's frame as the tools take it: the framebuffer hash, the pixels outside the palette on pass 1 (chrome) and pass 2 (chrome and art, test mode), the errors, the ids of the scene's requests that carry an owed habit key,
   // the pictures the scene gave the face that no golden may draw (standIns: the placed masters the masters index flags placeholder or stand-in; builtStandIns: the built pictures registered stand-in), and with `capture` the PNG.
-  snapshot: ({ capture = false } = {}) => { const f = CORE.face, out = { hash: f.hash(), errors: CORE.faceErrors.slice(), refused: f.refused(), owed: CORE.lastOwed.slice(), standIns: CORE.lastSent.filter((id) => { const e = assetEntry(id); return !!e?.file && NOT_IN_GOLDENS.includes(e.status); }), builtStandIns: CORE.lastSent.filter((id) => { const e = assetEntry(id); return !!e && !e.file && BUILT_NOT_IN_GOLDENS.includes(e.status); }) }; for (const n of [1, 2]) { f.pass(n); out["pass" + n] = f.offPalette(); } f.pass(3); if (capture) { f.forceFull(); f.present(vctx); out.png = vis.toDataURL("image/png"); } return out; },
+  snapshot: ({ capture = false } = {}) => { const f = CORE.face, out = { hash: f.hash(), errors: CORE.faceErrors.slice(),
+    refused: f.refused(), owed: CORE.lastOwed.slice(), standIns: CORE.lastSent.filter((id) => { const e = assetEntry(id);
+    return !!e?.file && NOT_IN_GOLDENS.includes(e.status); }), builtStandIns: CORE.lastSent.filter((id) => { const e = assetEntry(id);
+    return !!e && !e.file && BUILT_NOT_IN_GOLDENS.includes(e.status); }) };
+    for (const n of [1, 2]) { f.pass(n); out["pass" + n] = f.offPalette(); } f.pass(3);
+    if (capture) { f.forceFull(); f.present(vctx); out.png = vis.toDataURL("image/png"); } return out; },
   // The goldens wait on this (tools/goldens.mjs): nothing more is coming to the frame. The top bar's own events (a counter's tick, the turn's flash) have said `done`, every picture mark the frame names is on the face,
   // and two face frames have been drawn since the props last went out. Deterministic: a state of events, pictures and frame counts, never a time.
   settled: () => { const f = CORE.face, marks = frameMarkIds().filter((id) => { try { return f.handleOf(id, picture) < 0; } catch (e) { if (e instanceof MasterPending) return true; throw e; } }) /* a mark whose master has not arrived is not on the face yet */, open = [...CORE.open.keys()], frames = f.frames() - CORE.propsFrame; return { ok: !marks.length && !open.length && frames >= 2 && CORE.lastProps != null, marks, open, frames }; },
   libraryWarm: () => { let n = 0; while (warmLibraryNext(LIB_ENV)) n++; return n; }, libraryWaiting,   // the Library's pictures waiting to be made, made now (the goldens take a scene once they are)
-  get msg() { return FX.msg; }, capture: () => vis.toDataURL("image/png"), holding: () => CORE.host.holding(), frame: () => tick(performance.now(), 0), check: () => checkSnapshot(), manifest: () => manifestOf(), specs: () => SPECS, frameOf, frameIds, podById, genomesText, podGenome, genomeSha, nameCode,
+  get msg() { return FX.msg; }, capture: () => vis.toDataURL("image/png"), holding: () => CORE.host.holding(),
+    frame: () => tick(performance.now(), 0), check: () => checkSnapshot(), manifest: () => manifestOf(), specs: () => SPECS, frameOf,
+    frameIds, podById, genomesText, podGenome, genomeSha, nameCode,
   stampRGBA: (podId, side = 200) => { const p = podById(podId); if (!p) return null; const fr = frameOf(S.speciesOf(p)); const pb = stampArt(fr, p.genome, p.read, side); return { width: pb.w, height: pb.h, data: pb.rgba() }; },
   stampGenome: (podId) => { const p = podById(podId); const fr = frameOf(S.speciesOf(p)); return stampGenome(fr, p.genome, p.read); },
   grow: (podId) => { const r = S.grow(G.st, podById(podId), G.settings, Date.now()); save(); return r; },
@@ -311,9 +345,24 @@ window.__st = { ready, package: packageState, startPackage: (opts) => startPacka
   isAdult: (m) => S.isAdult(G.st, m, G.settings), budKnown: (c) => S.budChapterKnown(G.st, c, G.settings, Date.now()),
   intent: (m) => { onFaceMessage(CORE.host, { t: "intent", seq: 0, ...m }); },
   motionProof: () => startScene(sceneHost(), clock.now), endMotionProof: () => endScene(sceneHost()), scene: () => ({ t: sceneTime(clock.now), beat: sceneBeat(clock.now), ms: SCENE_MS }),
-  redraw: () => { const M = CORE.face.M, n = M._face_dirty_count(), a = M.HEAP32.subarray(M._face_dirty_rects() >> 2, (M._face_dirty_rects() >> 2) + n * 4); let px = 0; for (let i = 0; i < n; i++) px += a[i * 4 + 2] * a[i * 4 + 3]; let trav = 0, air = 0; for (let i = 0; i < 12; i++) { const s = M._face_test_state(i); if (s >= 0) { if (s & 16) trav++; if (s & 32) air++; } } return { px, areas: n, tick: M._face_test_tick_area(), deferred: M._face_test_deferred(), travelling: trav, airborne: air, steps: M._face_test_steps() }; },   // the motion proof's CSV: the last frame's redraw
+  redraw: () => { const M = CORE.face.M, n = M._face_dirty_count(), a = M.HEAP32.subarray(M._face_dirty_rects() >> 2,
+    (M._face_dirty_rects() >> 2) + n * 4); let px = 0; for (let i = 0; i < n; i++) px += a[i * 4 + 2] * a[i * 4 + 3]; let trav = 0, air = 0;
+    for (let i = 0; i < 12; i++) { const s = M._face_test_state(i); if (s >= 0) { if (s & 16) trav++; if (s & 32) air++; } } return { px,
+    areas: n, tick: M._face_test_tick_area(), deferred: M._face_test_deferred(), travelling: trav, airborne: air,
+    steps: M._face_test_steps() }; }, // the motion proof's CSV: the last frame's redraw
   growCost: () => S.growCost(G.st, G.settings),
-  openBud: () => { const r = S.openBud(G.st, G.sv, G.settings, Date.now()); save(); return r; }, shelfRows: () => JSON.parse(JSON.stringify(N.shelfRows(G.st, UI.pods.order ?? "newest"))), capsules: () => N.capsulesOf(G.st, G.settings, Date.now()), skipBud: (how) => { S.skipBud(G.st, G.settings, how); save(); }, fillGuide: (id, share) => { G.st.guide[id] = {}; delete G.st.readOnce[id]; if (share >= 1) G.st.readOnce[id] = frameOf(id).chapters.map((c) => c.id); const g = Lib.fieldGuide(G.st, id, G.settings), want = Math.ceil(share * (g.found + g.unseen)); let n = g.found; for (const ch of g.chapters) { if (ch.sealed) continue; for (const t of ch.traits) for (const l of t.possible) { if (n >= want) break; if (!S.guideLooks(G.st, id, t.id).includes(l)) { S.guideAdd(G.st, id, t.id, [l]); n++; } } } save(); return Lib.fieldGuide(G.st, id, G.settings).found; }, returnMibi: (id) => { const m = S.mibiById(G.st, id), r = m ? S.returnMibi(G.st, G.sv, m, G.settings) : { ok: false }; if (r.ok) save(); return r; }, seedAdults: (species, seed, n) => { const r = S.seedAdults(G.st, species, seed, n, G.settings); save(); return r; }, seedSiblings: (species, seed) => { const r = S.seedSiblings(G.st, species, seed, G.settings); save(); return r; },
+  openBud: () => { const r = S.openBud(G.st, G.sv, G.settings, Date.now()); save(); return r; },
+    shelfRows: () => JSON.parse(JSON.stringify(N.shelfRows(G.st, UI.pods.order ?? "newest"))),
+    capsules: () => N.capsulesOf(G.st, G.settings, Date.now()), skipBud: (how) => { S.skipBud(G.st, G.settings, how); save(); },
+    fillGuide: (id, share) => { G.st.guide[id] = {}; delete G.st.readOnce[id];
+    if (share >= 1) G.st.readOnce[id] = frameOf(id).chapters.map((c) => c.id); const g = Lib.fieldGuide(G.st, id, G.settings),
+    want = Math.ceil(share * (g.found + g.unseen)); let n = g.found; for (const ch of g.chapters) { if (ch.sealed) continue;
+    for (const t of ch.traits) for (const l of t.possible) { if (n >= want) break;
+    if (!S.guideLooks(G.st, id, t.id).includes(l)) { S.guideAdd(G.st, id, t.id, [l]); n++; } } } save();
+    return Lib.fieldGuide(G.st, id, G.settings).found; }, returnMibi: (id) => { const m = S.mibiById(G.st, id),
+    r = m ? S.returnMibi(G.st, G.sv, m, G.settings) : { ok: false }; if (r.ok) save(); return r; },
+    seedAdults: (species, seed, n) => { const r = S.seedAdults(G.st, species, seed, n, G.settings); save(); return r; },
+    seedSiblings: (species, seed) => { const r = S.seedSiblings(G.st, species, seed, G.settings); save(); return r; },
   seedPod: (species, gs) => { const r = S.seedPodFromGenome(G.st, podGenome(frameOf(species), gs), G.settings, Date.now()); save(); return r; },
   seedCrate: (species, n, seed) => { const r = S.seedCrate(G.st, species, n, seed, Date.now()); save(); return r; }, skipRead: (podId) => { S.skipRead(G.st, podById(podId), G.settings); save(); }, addMaterials: (e, d, s) => { S.addMaterials(G.st, e, d, s); save(); },
   carryAdd: (id) => { const r = S.carryAdd(G.st, G.sv, mibiById(id)); save(); return r; }, get saveKey() { return saveKey(); }, get companion() { return activeCompanion(); } };

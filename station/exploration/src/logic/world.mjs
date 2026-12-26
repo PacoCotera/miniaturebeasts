@@ -609,12 +609,16 @@ export const HERD = { SIZE: 3, FLOOR: 2 };   // a herd is 3 or more in one cell 
 export const BIOME_GROUND = {
   mixed: null,
   woods: { name: 'woods', river: { axis: 'pick', lo: 2, hi: 13, turnP: 60, iy: [3, 16], n: 1, ford: 1 }, mP1: 16, mP2: 8, wood: 200, rock: 36, fords: 0, lakes: 0, lakeTwo: 0, pondP: 50, ring8: false, hP1: 8, hP2: 4, rampQ: 16384, lv: [15, 45, 40], zoneMin: 4 },
-  fells: { name: 'fells', river: { axis: 'ns', lo: 5, hi: 10, turnP: 15, iy: [3, 16], n: 1, ford: 2, lake: 0 }, valley: true, rockHigh: true, woodLow: 6, extraStairs: 110, wood: 66, rock: 128, fords: 0, lakes: 5, lakeTwo: 80, pondP: 0, ring8: false, hP1: 8, hP2: 4, rampQ: 24576, lv: [20, 35, 45], zoneMin: 4 },
+  fells: { name: 'fells', river: { axis: 'ns', lo: 5, hi: 10, turnP: 15, iy: [3, 16], n: 1, ford: 2, lake: 0 }, valley: true,
+    rockHigh: true, woodLow: 6, extraStairs: 110, wood: 66, rock: 128, fords: 0, lakes: 5, lakeTwo: 80, pondP: 0, ring8: false, hP1: 8,
+    hP2: 4, rampQ: 24576, lv: [20, 35, 45], zoneMin: 4 },
   marsh: { name: 'marsh', river: { axis: 'ns', lo: 2, hi: 13, turnP: 40, iy: [3, 16], n: 2, span: 11, ford: 2, lake: 0 }, pools: 6, poolMin: 3, poolMax: 6, wood: 78, rock: 44, fords: 2, lakes: 0, lakeTwo: 0, pondP: 50, ring8: true, hP1: 8, hP2: 4, rampQ: 16384, lv: [0, 10, 90], zoneMin: 4 },
   downs: { name: 'downs', river: { axis: 'ns', lo: 4, hi: 11, turnP: 30, iy: [3, 16], n: 1, ford: 2 }, mP1: 8, mP2: 4, wood: 36, rock: 20, fords: 0, lakes: 1, lakeTwo: 0, pondP: 25, ring8: false, hP1: 16, hP2: 8, rampQ: 8192, lv: [30, 40, 30], zoneMin: 4, extraStairs: 80 },
   thickets: { name: 'thickets', river: { axis: 'pick', lo: 3, hi: 12, turnP: 50, iy: [3, 16], n: 1, ford: 1 }, mP1: 1, mP2: 1, wood: 137, rock: 24, fords: 0, lakes: 0, lakeTwo: 0, pondP: 35, ring8: false, hP1: 8, hP2: 4, rampQ: 16384, lv: [15, 45, 40], zoneMin: 4 },
   tallwood: { name: 'tallwood', river: { axis: 'pick', lo: 2, hi: 13, turnP: 40, iy: [3, 16], n: 1, ford: 1 }, mP1: 24, mP2: 12, wood: 180, rock: 30, fords: 0, lakes: 1, lakeTwo: 0, pondP: 40, ring8: false, hP1: 8, hP2: 4, rampQ: 16384, lv: [15, 45, 40], zoneMin: 4 },
-  tarns: { name: 'tarns', river: { axis: 'ns', lo: 5, hi: 10, turnP: 15, iy: [3, 16], n: 1, ford: 2, lake: 0 }, rockHigh: true, lakeSep: true, woodLow: 4, extraStairs: 60, wood: 30, rock: 170, fords: 0, lakes: 9, lakeTwo: 70, pondP: 30, ring8: false, hP1: 8, hP2: 4, rampQ: 12288, lv: [10, 30, 60], zoneMin: 4 },
+  tarns: { name: 'tarns', river: { axis: 'ns', lo: 5, hi: 10, turnP: 15, iy: [3, 16], n: 1, ford: 2, lake: 0 }, rockHigh: true,
+    lakeSep: true, woodLow: 4, extraStairs: 60, wood: 30, rock: 170, fords: 0, lakes: 9, lakeTwo: 70, pondP: 30, ring8: false, hP1: 8,
+    hP2: 4, rampQ: 12288, lv: [10, 30, 60], zoneMin: 4 },
   meres: { name: 'meres', river: { axis: 'ns', lo: 2, hi: 13, turnP: 30, iy: [3, 16], n: 1, ford: 2, lake: 0 }, pools: 3, poolMin: 8, poolMax: 12, wood: 50, rock: 16, fords: 1, lakes: 0, lakeTwo: 0, pondP: 70, ring8: true, hP1: 8, hP2: 4, rampQ: 16384, lv: [0, 10, 90], zoneMin: 4 },
 };
 export const WALK_MIN = 260;   // a biome world holds at least this many walkable cells on its reachable component

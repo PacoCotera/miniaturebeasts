@@ -192,7 +192,9 @@ export function farGeometry(lin, spec) {
   const boxes = {}; for (const n of lin.nodes) boxes[n.id] = [bx(n.u), by(n.row), d, d];
   return { sx, sy, rows: R, span, left, top, boxes, X: (u) => bx(u) + d / 2, Y: (row) => by(row) + d / 2 };
 }
-// The mini's geometry: one uniform s = min(208 / 992, 96 / 510) over the FAR picture, centred: { s, ox, oy, dot (d = min(4, max(2, floor(min(sx, sy) s) - 1))), boxes (the d x d dot boxes at round(centre s + origin) - floor(d / 2); a pod's and the bud's the one pixel at its centre), scale: [kx, ky] (mini px per CLOSE px),
+// The mini's geometry: one uniform s = min(208 / 992, 96 / 510) over the FAR picture, centred: { s, ox, oy, dot
+// (d = min(4, max(2, floor(min(sx, sy) s) - 1))), boxes (the d x d dot boxes at round(centre s + origin) -
+// floor(d / 2); a pod's and the bud's the one pixel at its centre), scale: [kx, ky] (mini px per CLOSE px),
 // origin: [mx, my] (the mini position of the grid point u 0, row 0) }: a CLOSE point (X, Y) is at (mx + (X - 16) kx, my + (Y - 44) ky) in the mini.
 export function miniGeometry(lin, spec, far = farGeometry(lin, spec)) {
   const M = spec.l3.mini, [FW, FH] = spec.l3.far.rect.slice(2), [MW, MH] = M.rect.slice(2), s = Math.min(MW / FW, MH / FH), ox = Math.round((MW - FW * s) / 2), oy = Math.round((MH - FH * s) / 2);

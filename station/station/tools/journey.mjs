@@ -23,7 +23,9 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PW_DIR ? path.join(process.env.PW_DIR, "node_modules/playwright") : "playwright");
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
-// JOURNEY_SMALL=1 (the release check): one play-through of the Station: the fixture, a crate carried home and opened (Dock), Pods' reading room (identify, read, Compare), Create, Grow and the Incubator's hatch; then the face, text and request checks at the end. The full journey (the other sections) is run by a builder for what they changed.
+// JOURNEY_SMALL=1 (the release check): one play-through of the Station: the fixture, a crate carried home and opened
+// (Dock), Pods' reading room (identify, read, Compare), Create, Grow and the Incubator's hatch; then the face, text and
+// request checks at the end. The full journey (the other sections) is run by a builder for what they changed.
 const SMALL = !!process.env.JOURNEY_SMALL;
 const types = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".css": "text/css", ".md": "text/markdown", ".wasm": "application/wasm" };
 // No Caddy service behind /caddy-api/, as in tools/sandbox-server.mjs: the page copes. The /grow calls the page made are counted: none, since Grow and Cross paint nothing.
@@ -58,11 +60,18 @@ const record = async (name, ink) => {
   checks.shots.push(s);
 };
 // A canvas capture at 1×: the 1024×600 frame itself, as the face drew it (prototypes/station/img/pods-*.png).
-// A shot is taken on the page's held clock after frames have run until the words on screen stop changing (the bar's counters, the dithers and the codes that come in late), and the log is recorded in a fixed order (the face lists its text slots in the order it first met them, which follows the frames it happened to draw), so what is recorded does not depend on the real time the shot came at and two runs give the same type log (T-20261023-273). A shot taken while the journey itself holds the clock leaves that hold alone.
+// A shot is taken on the page's held clock after frames have run until the words on screen stop changing (the bar's counters, the
+// dithers and the codes that come in late), and the log is recorded in a fixed order (the face lists its text slots in the order it
+// first met them, which follows the frames it happened to draw), so what is recorded does not depend on the real time the shot came at
+// and two runs give the same type log (T-20261023-273). A shot taken while the journey itself holds the clock leaves that hold alone.
 const textsOf = async () => JSON.stringify(((await page.evaluate(() => window.__st.check())).log?.type ?? []).map((r) => r.region + "=" + r.text + "@" + r.px).sort());
 const settled = async (name, fn) => {
   const was = await page.evaluate(() => window.__isHeld());
-  if (!was) { const where = async () => JSON.stringify([(await ui()).screen, (await props()).state ?? null]), at = await where(); await hold(); let prev = null, same = 0; for (let i = 0; i < 60 && same < 3; i++) { await stepClock(100); const now = await textsOf(); same = now === prev ? same + 1 : 0; prev = now; } if (same < 3) fail(`${name}: the words did not settle in 6 s of held frames`); const now = await where(); if (now !== at) fail(`${name}: the settle carried the shot from ${at} to ${now}`); }   // 100 ms of frames at a time until the words have not changed for 300 ms
+  // 100 ms of frames at a time until the words have not changed for 300 ms
+  if (!was) { const where = async () => JSON.stringify([(await ui()).screen, (await props()).state ?? null]), at = await where();
+    await hold(); let prev = null, same = 0; for (let i = 0; i < 60 && same < 3; i++) { await stepClock(100); const now = await textsOf();
+    same = now === prev ? same + 1 : 0; prev = now; } if (same < 3) fail(`${name}: the words did not settle in 6 s of held frames`);
+    const now = await where(); if (now !== at) fail(`${name}: the settle carried the shot from ${at} to ${now}`); }
   try { return await fn(); } finally { if (!was) await release(); }
 };
 const frameShot = (name, ink = false) => settled(name, async () => { await record(name, ink); const url = await page.evaluate(() => window.__st.capture()); writeFileSync(path.join(here, `../img/${name}.png`), Buffer.from(url.split(",")[1], "base64")); });
@@ -70,8 +79,12 @@ const shot = (name, ink = false) => settled(name, async () => { await record(nam
 const fixture = fixtureStorage();   // the schema fixture as a v10 save under a Companion A (fixture-save.mjs): a v8 save would be reset
 const companionBefore = JSON.stringify({ ...fixtureRealm(), st: undefined });
 await page.addInitScript(() => { window.__fillTextCalls = 0; for (const f of ["fillText", "strokeText", "measureText"]) { const o = CanvasRenderingContext2D.prototype[f]; CanvasRenderingContext2D.prototype[f] = function (...a) { window.__fillTextCalls++; return o.apply(this, a); }; } });
-await page.addInitScript((entries) => { if (!sessionStorage.getItem("fixture-done")) { for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v); localStorage.setItem("mb-station-dev", '{"light":"day","stationTime":"12:00","stationDate":"2026-10-17"}'); sessionStorage.setItem("fixture-done", "1"); } }, fixture);
-// The page's clock, real until held: __hold() freezes performance.now() and queues requestAnimationFrame; __step(ms) runs the queued frames at 40 ms steps (as face/tools/station-page.mjs VIRTUAL_CLOCK); __release() resumes real time from where it stopped (no jump forward or back). The hold is at the last frame's own timestamp, so the face's first step is exactly 40 ms whatever the frame phase was
+await page.addInitScript((entries) => { if (!sessionStorage.getItem("fixture-done")) { for (const [k,
+  v] of Object.entries(entries)) localStorage.setItem(k, v); localStorage.setItem("mb-station-dev",
+  '{"light":"day","stationTime":"12:00","stationDate":"2026-10-17"}'); sessionStorage.setItem("fixture-done", "1"); } }, fixture);
+// The page's clock, real until held: __hold() freezes performance.now() and queues requestAnimationFrame; __step(ms) runs the queued frames
+// at 40 ms steps (as face/tools/station-page.mjs VIRTUAL_CLOCK); __release() resumes real time from where it stopped (no jump forward or
+// back). The hold is at the last frame's own timestamp, so the face's first step is exactly 40 ms whatever the frame phase was
 await page.addInitScript(() => {
   const realNow = performance.now.bind(performance), realRaf = window.requestAnimationFrame.bind(window); let held = false, t = 0, off = 0, q = [], last = null, pend = new Set();
   performance.now = () => (held ? t : realNow() + off);
@@ -95,9 +108,18 @@ await page.evaluate(() => window.__st.ready);
 if (external.length) { errors.push("requests left the page's origin: " + external.join(", ")); console.error("FAIL external requests " + external.join(", ")); }
 const st = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__st.ST)));
 const sv = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__st.SV)));
-const press = async (k, ms = 120) => { await page.evaluate((k) => window.__st.act(k), k); await page.waitForTimeout(ms); if (await page.evaluate(() => !!window.__st.UI.flight)) { await page.waitForFunction(() => !window.__st.UI.flight, null, { timeout: 2000 }); await page.waitForTimeout(200); } };   // (200 ms more: the landed room's props go to the face on the next frames)   // a colour key that carries flies first (400 ms for the first three carries, intents/frame.mjs startFlight): the press returns once the room is in
+// (200 ms more: the landed room's props go to the face on the next frames) // a colour key that carries flies first
+// (400 ms for the first three carries, intents/frame.mjs startFlight): the press returns once the room is in
+const press = async (k, ms = 120) => { await page.evaluate((k) => window.__st.act(k), k); await page.waitForTimeout(ms);
+  if (await page.evaluate(() => !!window.__st.UI.flight)) { await page.waitForFunction(() => !window.__st.UI.flight, null,
+  { timeout: 2000 }); await page.waitForTimeout(200); } };
 const props =() => page.evaluate(() => window.__st.props);
-const line = async () => { const p = await props(); if (p.screen === "home" && p.regions?.line) { const L = p.regions.line; return L.needs ? { ok: L.needs[0], need: L.needs[1] ?? "", subject: "", back: null } : L.verb ? { ok: L.verb, subject: L.subject ?? "", need: "", back: null } : L.note ? { ok: null, subject: L.note, need: "", back: null } : L.goal ? { ok: null, subject: "", need: "", goal: L.goal, back: null } : { ok: null, subject: "", need: "", back: null }; } return p.frame?.line ?? {}; };   // the bottom line the host sent the face: what the screen says (Home's is its own, in the top bar: the needs, a verb and its subject, a note or the goal)
+// the bottom line the host sent the face: what the screen says (Home's is its
+// own, in the top bar: the needs, a verb and its subject, a note or the goal)
+const line = async () => { const p = await props(); if (p.screen === "home" && p.regions?.line) { const L = p.regions.line;
+  return L.needs ? { ok: L.needs[0], need: L.needs[1] ?? "", subject: "", back: null } : L.verb ? { ok: L.verb, subject: L.subject ?? "",
+  need: "", back: null } : L.note ? { ok: null, subject: L.note, need: "", back: null } : L.goal ? { ok: null, subject: "", need: "",
+  goal: L.goal, back: null } : { ok: null, subject: "", need: "", back: null }; } return p.frame?.line ?? {}; };
 const intent = (m, ms = 120) => page.evaluate((m) => window.__st.intent(m), m).then(() => page.waitForTimeout(ms));
 const expect = (cond, what) => { if (!cond) fail(what); };
 const adultIds = () => page.evaluate(() => window.__st.ST.mibis.filter((m) => window.__st.isAdult(m)).map((m) => m.id));   // the page's own rule (settings.adultTurns included)
@@ -121,7 +143,10 @@ expect(JSON.stringify({ ...svNow, st: undefined }) === companionBefore, "the Com
 await page.waitForTimeout(400);
 { const p = await props(), c = await page.evaluate(() => window.__st.check());   // the fixture opens on Home, which is the Vivarium room (station step 4): the room, the mibi's card with Look closer, the Companion away with its mibi
   expect(p.screen === "vivarium" && p.state === "rest" && p.view === "room" && !!p.frame.top && !!p.frame.line, "Home is the Vivarium room, with its own bar: " + JSON.stringify([p.screen, p.state, Object.keys(p.frame ?? {})]));
-  expect(p.regions.room?.id === "roots" && p.regions.card?.state === "mibi" && p.regions.card.plates?.[0]?.verb === "Look" && /away/.test(p.regions.card.words ?? "") && p.frame.top.companion?.docked === false, "away: the room shows the mibi's card with Look, and the Companion is away: " + JSON.stringify([p.regions.room?.id, p.regions.card?.state, p.regions.card?.words, p.frame.top?.companion]));
+  expect(p.regions.room?.id === "roots" && p.regions.card?.state === "mibi" && p.regions.card.plates?.[0]?.verb === "Look" &&
+    /away/.test(p.regions.card.words ?? "") && p.frame.top.companion?.docked === false,
+    "away: the room shows the mibi's card with Look, and the Companion is away: " + JSON.stringify([p.regions.room?.id,
+    p.regions.card?.state, p.regions.card?.words, p.frame.top?.companion]));
   expect(!(c.log?.type ?? []).some((t) => /not built/.test(t.text)), "Home says nothing is not built: " + JSON.stringify((c.log?.type ?? []).map((t) => t.text))); }
 await frameShot("page-home", true);
 const trace = {}; let cur = null;
@@ -174,7 +199,9 @@ await page.emulateMedia({ reducedMotion: "reduce" }); await page.evaluate(() => 
   else if (!existsSync(file)) fail("no golden journey at " + file); else if (readFileSync(file, "utf8") !== json) { const want = JSON.parse(readFileSync(file, "utf8")).steps; for (const id of new Set([...Object.keys(want), ...Object.keys(trace)])) if (JSON.stringify(want[id]) !== JSON.stringify(trace[id])) fail(`journey-home.json: step ${id} differs from the golden: ${JSON.stringify(trace[id] ?? null).slice(0, 300)}`); }
   console.log(`home steps: ${Object.entries(trace).map(([id, t]) => id + " " + t.length).join(" · ")} actions recorded`); }
 await page.emulateMedia({ reducedMotion: "no-preference" }); await page.evaluate(() => { window.__st.goto("pods"); window.__st.goto("home"); }); await page.waitForTimeout(300);
-// 3. The nursery (station step 5, plan v6 S2: the shelf, three capsules, a pod's page): the Research key (blue) opens the nursery with the pods on its shelf in rows; ✓ on a row opens the pod's page (Grow it, Let it go); Grow it puts the pod in a capsule and spends only time; a ready capsule's ✓ is the hatch
+// 3. The nursery (station step 5, plan v6 S2: the shelf, three capsules, a pod's page): the Research key
+// (blue) opens the nursery with the pods on its shelf in rows; ✓ on a row opens the pod's page (Grow it,
+// Let it go); Grow it puts the pod in a capsule and spends only time; a ready capsule's ✓ is the hatch
 await press("research", 200);
 { const u = await ui(); expect(u.screen === "pods" && u.view === "nursery", "Research opens the nursery: " + JSON.stringify(u)); }
 const loika = s.tray.find((p) => p.id.startsWith("xw2n9c-5")), loika2 = s.tray.find((p) => p.id.startsWith("dev-"));
@@ -208,9 +235,13 @@ await toRow(loika.id); await press("confirm", 400);
   expect(t.includes(sN.sub.replace("{from}", sN.crumb)), "the crumb: ← goes back to the Nursery: " + JSON.stringify(t)); }
 await frameShot("nursery-pod");
 await press("down", 200); expect((await page.evaluate(() => window.__st.UI.pods.act)) === "letgo", "▼ puts the ring on Let it go");
-await press("confirm", 300); { const s0 = await st(); expect(s0.tray.some((p) => p.id === loika.id) && (await page.evaluate(() => window.__st.UI.pods.askGo)) === true && (await page.evaluate(() => window.__st.msg)) === sP.letGoAsk, "the first ✓ on Let it go only asks (the pod stays): " + (await page.evaluate(() => window.__st.msg))); }
+await press("confirm", 300); { const s0 = await st(); expect(s0.tray.some((p) => p.id === loika.id) &&
+  (await page.evaluate(() => window.__st.UI.pods.askGo)) === true && (await page.evaluate(() => window.__st.msg)) === sP.letGoAsk,
+  "the first ✓ on Let it go only asks (the pod stays): " + (await page.evaluate(() => window.__st.msg))); }
 await press("up", 200); expect((await page.evaluate(() => window.__st.UI.pods.act)) === "grow" && !(await page.evaluate(() => window.__st.UI.pods.askGo)), "▲ is back on Grow it and the question is dropped");
-await press("back", 300); { const u = await ui(), k = (await shelf()).findIndex((r) => r.ids.includes(loika.id)), ring = await ringNow(); expect(u.screen === "pods" && u.view === "nursery" && ring?.z === "shelf" && ring.i === k, "← from the pod's page is the shelf, the ring on its row: " + JSON.stringify([u.view, ring, k])); }
+await press("back", 300); { const u = await ui(), k = (await shelf()).findIndex((r) => r.ids.includes(loika.id)), ring = await ringNow();
+  expect(u.screen === "pods" && u.view === "nursery" && ring?.z === "shelf" && ring.i === k,
+  "← from the pod's page is the shelf, the ring on its row: " + JSON.stringify([u.view, ring, k])); }
 // Let it go: a pod of its own row (a Belatz from a new crate) goes on two ✓ and pays nothing
 await page.evaluate(() => { window.__st.seedCrate("S09", 1, 909); window.__st.openBay(); }); await page.waitForTimeout(300);
 s = await st(); expect(s.tray.length === 5 && s.waiting.length === 0, "the new pod comes home: " + s.tray.length);
@@ -225,8 +256,14 @@ s = await st(); const e0 = s.e, d0 = s.d, s0 = s.s;
 await toRow(loika.id); await press("confirm", 300); await press("confirm", 300);
 s = await st();
 { const u = await ui(), t = await nurTexts(), cs = await capsules(), ring = await ringNow();
-  expect(!s.tray.some((p) => p.id === loika.id) && s.tray.length === 3 && s.caps[0]?.kind === "founder" && s.caps[0].shaped.length === 0 && s.caps[0].read.length === 0 && s.e === e0 && s.d === d0 && s.s === s0, "✓ Grow it: the pod is in capsule 1, never read or shaped, and nothing is spent: " + JSON.stringify([s.tray.length, s.caps[0]?.kind, s.e - e0, s.d - d0, s.s - s0]));
-  expect(u.view === "nursery" && ring?.z === "caps" && ring.i === 0 && cs[0].state === "growing" && cs[1].state === "free" && cs[2].state === "free" && t.includes(sN.minLeft.replace("{n}", cs[0].left)) && t.some((x) => x.includes(sN.growing.replace("{n}", 1))), "back on the nursery: the ring on the capsule growing with its minutes left, the pill says one grows: " + JSON.stringify([u.view, ring, cs.map((c) => c.state), t])); }
+  expect(!s.tray.some((p) => p.id === loika.id) && s.tray.length === 3 && s.caps[0]?.kind === "founder" && s.caps[0].shaped.length === 0 &&
+    s.caps[0].read.length === 0 && s.e === e0 && s.d === d0 && s.s === s0,
+    "✓ Grow it: the pod is in capsule 1, never read or shaped, and nothing is spent: " + JSON.stringify([s.tray.length, s.caps[0]?.kind,
+    s.e - e0, s.d - d0, s.s - s0]));
+  expect(u.view === "nursery" && ring?.z === "caps" && ring.i === 0 && cs[0].state === "growing" && cs[1].state === "free" &&
+    cs[2].state === "free" && t.includes(sN.minLeft.replace("{n}", cs[0].left)) && t.some((x) => x.includes(sN.growing.replace("{n}", 1))),
+    "back on the nursery: the ring on the capsule growing with its minutes left, the pill says one grows: " + JSON.stringify([u.view, ring,
+    cs.map((c) => c.state), t])); }
 await frameShot("nursery-growing");
 { const u0 = await page.evaluate(() => window.__st.msg); expect(/^In a capsule\. It will be ready in about /.test(u0), "the page says it is in a capsule and when it will be ready: " + u0); }
 const csG = await capsules(); await press("confirm", 300); expect((await page.evaluate(() => window.__st.msg)) === sN.plateGrowing.replace("{n}", String(Math.max(1, csG[0].left))), "✓ on a growing capsule says it is still growing: " + (await page.evaluate(() => window.__st.msg)));
@@ -239,18 +276,25 @@ await page.evaluate(() => { window.__st.ST.caps[0].early = true; }); await page.
   expect(cs[0].state === "ready" && cs[1].state === "free" && t.includes(sN.readyToHatch) && t.some((x) => x.includes(sN.ready.replace("{n}", 1))) && t.includes(sN.hatch), "a capsule is ready to hatch: its badge, the pill, and ✓ Hatch on the ring: " + JSON.stringify([cs.map((c) => c.state), t])); }
 await frameShot("nursery-ready");
 // The hatch (plays as it does today, on this capsule): input held to the end of the hatch (2780 ms: the pad, ✓ and ← do nothing), then the new mibi up close in the meet, the ring on the resident (← there reads Vivarium)
-const hpressI = async (k, ms = 200) => { await said(); await press(k, ms); const m = await said(), u = await ui(), l = await line(), p = await props(); cur.push({ key: k, said: m, screen: u.screen, state: p.state ?? null, ok: l.ok ?? null, price: l.price ?? null, subject: l.subject ?? null }); return u; };
+const hpressI = async (k, ms = 200) => { await said(); await press(k, ms); const m = await said(), u = await ui(), l = await line(),
+  p = await props(); cur.push({ key: k, said: m, screen: u.screen, state: p.state ?? null, ok: l.ok ?? null, price: l.price ?? null,
+  subject: l.subject ?? null }); return u; };
 stepOf("incubator-states");
 { const s1 = await st();
   await said(); await hold(); await page.evaluate(() => window.__st.act("confirm")); await stepClock(300);
   { const m = await said(), u = await ui(), l = await line(), p = await props(); cur.push({ key: "confirm", said: m, screen: u.screen, state: p.state ?? null, ok: l.ok ?? null, price: l.price ?? null, subject: l.subject ?? null });
-    expect(u.screen === "incubator" && p.state === "hatch" && (await page.evaluate(() => window.__st.holding())) && s1.mibis.length === 1 && (await st()).mibis.length === 2, "✓ Hatch on the ready capsule plays the hatch: input held, the mibi made: " + JSON.stringify([u.screen, p.state])); await frameShot("page-hatch", true); } }
+    expect(u.screen === "incubator" && p.state === "hatch" && (await page.evaluate(() => window.__st.holding())) && s1.mibis.length === 1 &&
+      (await st()).mibis.length === 2,
+      "✓ Hatch on the ready capsule plays the hatch: input held, the mibi made: " + JSON.stringify([u.screen, p.state]));
+      await frameShot("page-hatch", true); } }
 await said(); for (const k of ["up", "left", "back"]) await press(k, 0);   // ✓ is left out: in the hatch's hold it skips (a skippable hold, tests/host-hold.test.mjs)
 { const u = await ui(), m = await said(); cur.push({ held: ["up", "left", "back"], said: m, screen: u.screen }); expect(u.screen === "incubator" && m.length === 0, "the pad and ← do nothing during the hatch: " + JSON.stringify([u.screen, m])); }
 await stepClock(2800); await release();   // the hatch's 2780 ms in stepped frames, then real time again
 s = await st(); const fig = s.mibis.at(-1);
 expect(!s.caps[0] && s.mibis.length === 2 && fig.name === "Moss" && fig.room === 0 && fig.slot === 1 && fig.read.length === 6, "Moss opened into place 2 of the Roots room, fully read (six chapters), capsule 1 is free again: " + JSON.stringify([fig.name, fig.room, fig.slot, fig.read, !!s.caps[0]]));
-{ const u = await ui(), p = await props(); cur.push({ screen: u.screen, hab: u.hab, habId: u.habId }); expect(u.screen === "habitat" && u.habId === fig.id && u.hab === "resident", "after the hatch the mibi is met up close, the ring on the resident: " + JSON.stringify([u.screen, u.habId, u.hab, p.state])); }
+{ const u = await ui(), p = await props(); cur.push({ screen: u.screen, hab: u.hab, habId: u.habId });
+  expect(u.screen === "habitat" && u.habId === fig.id && u.hab === "resident",
+  "after the hatch the mibi is met up close, the ring on the resident: " + JSON.stringify([u.screen, u.habId, u.hab, p.state])); }
 { stepOf("vivarium-meet");
   const u = await ui(), p = await props(), l = p.frame.line;
   cur.push({ screen: u.screen, state: p.state, ring: p.focus.cur, ribbon: p.regions.meetRibbon.text, tag: p.focus.targets.some((t) => t.id === "name"), ok: l.ok, subject: l.subject, back: l.back, waiting: p.regions.resident.waiting });
@@ -259,27 +303,49 @@ expect(!s.caps[0] && s.mibis.length === 2 && fig.name === "Moss" && fig.room ===
 // the meet again (a fresh draw), then the namer over it
 { await page.evaluate((id) => { const U = window.__st.UI; U.meet = id; U.hab.id = id; U.hab.f = "resident"; window.__st.goto("vivarium"); window.__st.goto("habitat"); }, fig.id); await page.waitForTimeout(600);
   const p = await props(); expect(p.state === "meet" && p.regions.resident.waiting === false, "page-meet: the meet, no waiting lamp: " + JSON.stringify([p.state, p.regions.resident.waiting])); await frameShot("page-meet", true); }
-const npress = async (k, ms = 250) => { await said(); await press(k, ms); const m = await said(), u = await ui(), p = await props(), o = p.overlay, l = p.frame?.line ?? {}; cur.push({ key: k, said: m, screen: u.screen, state: p.state, ring: o ? o.focus.cur : p.focus.cur, field: o ? o.regions.field.name + "|" + o.regions.field.state : null, page: o ? o.regions.keys.page : null, ok: l.ok ?? null, back: l.back ?? null }); return { u, p, o }; };
-const nint = async (target, verb = "confirm", ms = 150) => { await said(); await intent({ screen: "namer", target, verb }, ms); const m = await said(), p = await props(), o = p.overlay; cur.push({ intent: target + ":" + verb, said: m, state: p.state, field: o ? o.regions.field.name + "|" + o.regions.field.state : null, say: o ? o.regions.say.text + "|" + o.regions.say.tone : null }); return { p, o }; };
+const npress = async (k, ms = 250) => { await said(); await press(k, ms); const m = await said(), u = await ui(), p = await props(),
+  o = p.overlay, l = p.frame?.line ?? {}; cur.push({ key: k, said: m, screen: u.screen, state: p.state, ring: o ? o.focus.cur : p.focus.cur,
+  field: o ? o.regions.field.name + "|" + o.regions.field.state : null, page: o ? o.regions.keys.page : null, ok: l.ok ?? null,
+  back: l.back ?? null }); return { u, p, o }; };
+const nint = async (target, verb = "confirm", ms = 150) => { await said(); await intent({ screen: "namer", target, verb }, ms);
+  const m = await said(), p = await props(), o = p.overlay; cur.push({ intent: target + ":" + verb, said: m, state: p.state,
+  field: o ? o.regions.field.name + "|" + o.regions.field.state : null, say: o ? o.regions.say.text + "|" + o.regions.say.tone : null });
+  return { p, o }; };
 { stepOf("vivarium-namer");
   let r = await npress("confirm", 400);   // the meet's first ✓: the namer opens over the right column, the ribbon goes and the tag shows, the ring on Done
-  expect(r.o?.id === "namer" && r.o.focus.cur === "act.done" && r.o.regions.field.name === "Moss" && r.o.regions.field.state === "selected" && r.p.state === "rest" && r.p.regions.meetRibbon.text === "" && r.p.frame.line.ok === "Keep Moss" && r.p.frame.line.back === "Clear", "vivarium-namer: the meet's first ✓ opens the namer: Moss selected, the ring on Done, ✓ Keep Moss: " + JSON.stringify([r.o?.focus?.cur, r.o?.regions?.field, r.p.state, r.p.frame.line]));
+  expect(r.o?.id === "namer" && r.o.focus.cur === "act.done" && r.o.regions.field.name === "Moss" &&
+    r.o.regions.field.state === "selected" && r.p.state === "rest" && r.p.regions.meetRibbon.text === "" &&
+    r.p.frame.line.ok === "Keep Moss" && r.p.frame.line.back === "Clear",
+    "vivarium-namer: the meet's first ✓ opens the namer: Moss selected, the ring on Done, ✓ Keep Moss: " + JSON.stringify([r.o?.focus?.cur,
+    r.o?.regions?.field, r.p.state, r.p.frame.line]));
   await frameShot("page-namer", true);
   r = await npress("up", 200); expect(r.o.focus.cur === "mod.page", "vivarium-namer: ▲ from Done is the page key: " + r.o.focus.cur);
-  r = await npress("confirm", 200); expect(r.o.regions.keys.page === "accents" && r.o.regions.keys.labels[0] === "Á" && r.o.regions.keys.labels[6] === null && r.o.focus.cur === "mod.page", "vivarium-namer: ✓ on the page key turns to the accents, the ring stays: " + JSON.stringify([r.o.regions.keys.page, r.o.regions.keys.labels.slice(0, 7)]));
+  r = await npress("confirm", 200); expect(r.o.regions.keys.page === "accents" && r.o.regions.keys.labels[0] === "Á" &&
+    r.o.regions.keys.labels[6] === null && r.o.focus.cur === "mod.page",
+    "vivarium-namer: ✓ on the page key turns to the accents, the ring stays: " + JSON.stringify([r.o.regions.keys.page,
+    r.o.regions.keys.labels.slice(0, 7)]));
   r = await npress("confirm", 200); expect(r.o.regions.keys.page === "letters", "vivarium-namer: and back to the letters");
   r = await npress("down", 200); r = await npress("left", 200); expect(r.o.focus.cur === "act.suggest", "vivarium-namer: ▼ then ◀ from the page key is Suggest: " + r.o.focus.cur);
   r = await npress("confirm", 200); const sug = r.o.regions.field.name; expect(r.o.regions.field.state === "selected" && sug && sug !== "Moss" && r.p.frame.line.ok === "Another name", "vivarium-namer: ✓ Suggest puts the pool's next name in the field, selected: " + sug);
   r = await npress("right", 200); expect(r.o.focus.cur === "act.done", "vivarium-namer: ▶ is Done");
   r = await npress("confirm", 700); r = { p: await props(), o: (await props()).overlay };
-  expect(!r.o && r.p.state === "rest" && r.p.focus.cur === "resident" && r.p.regions.nameTag.text === sug && (await st()).mibis.find((m) => m.id === fig.id).name === sug && (await ui()).screen === "habitat", "vivarium-namer: Done names the mibi, the namer closes and the ring is back on the resident: " + JSON.stringify([!!r.o, r.p.focus.cur, r.p.regions.nameTag.text]));
+  expect(!r.o && r.p.state === "rest" && r.p.focus.cur === "resident" && r.p.regions.nameTag.text === sug &&
+    (await st()).mibis.find((m) => m.id === fig.id).name === sug && (await ui()).screen === "habitat",
+    "vivarium-namer: Done names the mibi, the namer closes and the ring is back on the resident: " + JSON.stringify([!!r.o, r.p.focus.cur,
+    r.p.regions.nameTag.text]));
   // the name tag is a target: ✓ Rename; the name is typed back (a name nobody holds), and ← on an empty field closes the namer writing nothing
   r = await npress("right", 200); expect(r.p.focus.cur === "name" && r.p.frame.line.ok === "Rename " + sug, "vivarium-namer: ▶ from the resident is its name, ✓ Rename: " + JSON.stringify([r.p.focus.cur, r.p.frame.line.ok]));
   r = await npress("confirm", 400); expect(r.o?.focus.cur === "act.done", "vivarium-namer: ✓ Rename opens the namer on the name");
-  r = await npress("back", 200); expect(r.o.regions.field.state === "empty", "vivarium-namer: ← clears a selection"); r = await npress("back", 300); { const p = await props(); expect(!p.overlay && p.focus.cur === "name" && (await st()).mibis.find((m) => m.id === fig.id).name === sug, "vivarium-namer: ← on an empty field closes it writing nothing, the ring on the name: " + JSON.stringify([!!p.overlay, p.focus.cur])); }
+  r = await npress("back", 200); expect(r.o.regions.field.state === "empty", "vivarium-namer: ← clears a selection");
+    r = await npress("back", 300); { const p = await props(); expect(!p.overlay && p.focus.cur === "name" &&
+    (await st()).mibis.find((m) => m.id === fig.id).name === sug,
+    "vivarium-namer: ← on an empty field closes it writing nothing, the ring on the name: " + JSON.stringify([!!p.overlay, p.focus.cur])); }
   r = await npress("confirm", 400); r = await npress("back", 200);
   for (const t of ["key.12", "key.14", "key.18", "key.18"]) await nint(t);   // M o s s: a capital first, then small letters
-  { const p = await props(); expect(p.overlay.regions.field.name === "Moss" && p.overlay.regions.field.state === "typed" && p.overlay.regions.done.dim === false, "vivarium-namer: typed M o s s, a name nobody holds: Done is not dimmed: " + JSON.stringify([p.overlay.regions.field, p.overlay.regions.done])); }
+  { const p = await props(); expect(p.overlay.regions.field.name === "Moss" && p.overlay.regions.field.state === "typed" &&
+    p.overlay.regions.done.dim === false,
+    "vivarium-namer: typed M o s s, a name nobody holds: Done is not dimmed: " + JSON.stringify([p.overlay.regions.field,
+    p.overlay.regions.done])); }
   await nint("act.done", "confirm", 700);
   { const p = await props(); expect(!p.overlay && p.regions.nameTag.text === "Moss" && p.focus.cur === "name", "vivarium-namer: the name stands (Moss, as the rest of the journey knows it), the ring on the name: " + JSON.stringify([!!p.overlay, p.regions.nameTag.text, p.focus.cur])); }
   await toHome( 300); }
@@ -288,7 +354,9 @@ await toHome( 400);
 stepOf("incubator-empty");
 await page.evaluate(() => { window.__st.seedPod("S01", 4); window.__st.goto("incubator"); }); await page.waitForTimeout(600);
 { const p = await props(), st2 = await st(); cur.push({ state: p.state, ok: p.frame.line.ok ?? null, subject: p.frame.line.subject ?? null });
-  expect(p.state === "empty" && p.frame.line.ok === "Choose a pod" && p.frame.line.subject === "Ready for a pod" && p.frame.line.back === "Home" && st2.tray.length >= 1, "the empty Incubator offers ✓ Choose a pod: " + JSON.stringify([p.state, p.frame.line])); await frameShot("page-incubator-empty", true); }
+  expect(p.state === "empty" && p.frame.line.ok === "Choose a pod" && p.frame.line.subject === "Ready for a pod" &&
+    p.frame.line.back === "Home" && st2.tray.length >= 1, "the empty Incubator offers ✓ Choose a pod: " + JSON.stringify([p.state,
+    p.frame.line])); await frameShot("page-incubator-empty", true); }
 await hpressI("confirm", 600);
 { const at = await page.evaluate(() => { const u = window.__st.UI; return { screen: u.screen, view: u.pods.view, ring: u.pods.ring ?? null }; }); cur.push(at);
   expect(at.screen === "pods" && at.view === "nursery" && (!at.ring || at.ring.z === "shelf"), "✓ Choose a pod jumps to the nursery, the ring on its shelf: " + JSON.stringify(at)); }
@@ -296,7 +364,10 @@ await hpressI("back", 400);
 { const u = await ui(); cur.push({ back: u.screen }); expect(u.screen === "vivarium", "← on the nursery (a jump from the Incubator) is Home, the Vivarium room: " + u.screen); }
 // a second pod grows (the capsules grow at once, one for each pod): the blue key, the pod's row, Grow it; the capsule shows its minutes, the others are free
 await press("research", 300); await toRow(loika2.id); await press("confirm", 300); await press("confirm", 300);
-{ const cs = await capsules(), t = await nurTexts(); expect(cs.filter((c) => c.state === "growing").length === 1 && cs.filter((c) => c.state === "free").length === 2 && (await st()).tray.every((p) => p.id !== loika2.id) && t.some((x) => x.includes(sN.growing.replace("{n}", 1))), "a second pod grows in a capsule of its own, the other two are free: " + JSON.stringify([cs.map((c) => c.state), t])); }
+{ const cs = await capsules(), t = await nurTexts(); expect(cs.filter((c) => c.state === "growing").length === 1 &&
+  cs.filter((c) => c.state === "free").length === 2 && (await st()).tray.every((p) => p.id !== loika2.id) &&
+  t.some((x) => x.includes(sN.growing.replace("{n}", 1))),
+  "a second pod grows in a capsule of its own, the other two are free: " + JSON.stringify([cs.map((c) => c.state), t])); }
 await press("back", 400);
 // The Incubator's journey on the face, held to prototypes/face/golden/journey-incubator.json (gate check 5): the keys and what the face said, the screen and the choices after each
 { const file = path.resolve(here, "../../face/golden/journey-incubator.json"), steps = Object.fromEntries(Object.entries(trace).filter(([id]) => id.startsWith("incubator-"))), json = JSON.stringify({ _note: "The Incubator's journey on the face (lvgl-switch.md §2.8, gate check 5): per step, each key and what the face said (the focus and the intents), the screen, the ring and the choices after it, the line's ✓ and price. Written by tools/journey.mjs with JOURNEY_GOLDEN=write; never edited by hand.", steps }, null, 1) + "\n";
@@ -326,7 +397,10 @@ s = await st(); const adults = await adultIds(), adult2 = s.mibis.find((m) => !m
 await page.evaluate((id) => window.__st.returnMibi(id), adult2.id);   // the rule, to free a place
 s = await st(); expect(s.mibis.find((m) => m.id === adult2.id).released, "a second adult returned to free a place");
 const dot = s.mibis.find((m) => m.name === "Dot"), adult3 = s.mibis.find((m) => !m.released && m.id !== dot.id && adults.includes(m.id));
-const carriedBefore = await page.evaluate((id) => { const S = window.__st, was = JSON.stringify([S.SV.carried ?? null, S.SV.with ?? null]); S.SV.carried = (S.SV.carried ?? []).filter((x) => x !== id); if (S.SV.with === id) S.SV.with = null; localStorage.setItem(window.__st.saveKey, JSON.stringify({ ...S.SV, st: S.ST })); return was; }, dot.id);   // R4b: no breeding while a mibi is carried, so Dot is brought home first (the Companion's part is put back before the save is read back)
+// R4b: no breeding while a mibi is carried, so Dot is brought home first (the Companion's part is put back before the save is read back)
+const carriedBefore = await page.evaluate((id) => { const S = window.__st, was = JSON.stringify([S.SV.carried ?? null, S.SV.with ?? null]);
+  S.SV.carried = (S.SV.carried ?? []).filter((x) => x !== id); if (S.SV.with === id) S.SV.with = null;
+  localStorage.setItem(window.__st.saveKey, JSON.stringify({ ...S.SV, st: S.ST })); return was; }, dot.id);
 await page.evaluate((id) => { const u = window.__st.UI; u.hab.id = id; u.hab.f = "cross"; window.__st.goto("habitat"); }, dot.id); await page.waitForTimeout(300);
 await intent({ screen: "habitat", target: "cross", verb: "confirm" }, 300);
 expect((await page.evaluate(() => [window.__st.UI.screen, window.__st.UI.pods.view])).join() === "pods,pair", "✓ on the Cross key opens the pairing screen");
@@ -337,7 +411,9 @@ await page.evaluate((id) => { window.__st.UI.pods.pair.bId = id; }, adult3.id); 
   expect(s.e === e3 - 2 && s.s === s3 - 2, "paid 2 ⚡ 2 ❀");
   await intent({ screen: "pods", target: "", verb: "confirm" }, 300); await intent({ screen: "pods", target: "", verb: "confirm" }, 1800);   // the shelf row opens the pod's page, ✓ Grow it
   s = await st(); expect(s.bud && s.bud.kind === "cross" && s.bud.parents.length === 2 && s.bud.parents[0].id === dot.id, "Grow it: the child grows in the bud with its real parents"); }
-await page.evaluate((was) => { const S = window.__st, [c, w] = JSON.parse(was); if (c === null) delete S.SV.carried; else S.SV.carried = c; if (w === null) delete S.SV.with; else S.SV.with = w; localStorage.setItem(window.__st.saveKey, JSON.stringify({ ...S.SV, st: S.ST })); }, carriedBefore);   // the Companion's part as it was (see M4): Dot goes with the Companion again
+await page.evaluate((was) => { const S = window.__st, [c, w] = JSON.parse(was); if (c === null) delete S.SV.carried; else S.SV.carried = c;
+  if (w === null) delete S.SV.with; else S.SV.with = w; localStorage.setItem(window.__st.saveKey, JSON.stringify({ ...S.SV, st: S.ST })); },
+  carriedBefore); // the Companion's part as it was (see M4): Dot goes with the Companion again
 await page.evaluate(() => window.__st.skipBud("ready"));
 { const k = await page.evaluate(() => { const b = window.__st.ST.bud, fr = window.__st.frameOf(b.species || b.sp); return { known: fr.chapters.map((c) => c.id).filter((c) => window.__st.budKnown(c)), read: b.read || [] }; });
   expect(JSON.stringify([...k.known].sort()) === JSON.stringify([...k.read].sort()), "the cross bud's known chapters are exactly its B.read (the unread ones stay '?') before Open: " + JSON.stringify(k)); }
@@ -358,10 +434,15 @@ const chIndex = await page.evaluate((id) => { const m = window.__st.ST.mibis.fin
   r = await hp("confirm", 700); expect(r.u.screen === "pods" && r.p.state === "page" && r.u.habId === child.id, "vivarium-card: ✓ Look opens her page: " + JSON.stringify([r.u.screen, r.p.state]));
   r = await hp("back", 700); expect(r.u.screen === "vivarium", "vivarium-card: ← from her page is the Vivarium again: " + JSON.stringify([r.u.screen]));
   await page.evaluate((id) => { const U = window.__st.UI; U.hab.id = id; U.hab.f = "resident"; window.__st.goto("habitat"); }, child.id); await page.waitForTimeout(700);   // the habitat close-up is still reached from Home and the Library; the card walk below keeps its ground
-  r = await hp("right", 200); r = await hp("right", 200); expect(r.p.focus.cur === "species" && r.p.frame.line.ok === "Open the guide" && /^Every /.test(r.p.frame.line.subject), "vivarium-card: ▶ ▶ is the species word: ✓ Open the guide, every {Species}: " + JSON.stringify([r.p.focus.cur, r.p.frame.line]));
+  r = await hp("right", 200); r = await hp("right", 200); expect(r.p.focus.cur === "species" && r.p.frame.line.ok === "Open the guide" &&
+    /^Every /.test(r.p.frame.line.subject),
+    "vivarium-card: ▶ ▶ is the species word: ✓ Open the guide, every {Species}: " + JSON.stringify([r.p.focus.cur, r.p.frame.line]));
   r = await hp("down", 200); expect(r.p.focus.cur === "family" && r.p.frame.line.ok === "See the family", "vivarium-card: ▼ from the species word is the story's origin lines: ✓ See the family: " + JSON.stringify([r.p.focus.cur, r.p.frame.line]));
   r = await hp("down", 200); for (let i = 0; i < chIndex; i++) r = await hp("right", 200);
-  { const pl = r.p.regions.plates.items; expect(r.p.focus.cur === "plate." + chIndex && pl[chIndex].state === "unread" && /^Read /.test(r.p.frame.line.ok) && (r.p.frame.line.price.startsWith("◆") || r.p.frame.line.price === ""), "vivarium-card: ▼ ▼ then ▶ walks the plates to the unread one, ✓ Read it with its price: " + JSON.stringify([r.p.focus.cur, pl.map((x) => x.state), r.p.frame.line])); }
+  { const pl = r.p.regions.plates.items; expect(r.p.focus.cur === "plate." + chIndex && pl[chIndex].state === "unread" &&
+    /^Read /.test(r.p.frame.line.ok) && (r.p.frame.line.price.startsWith("◆") || r.p.frame.line.price === ""),
+    "vivarium-card: ▼ ▼ then ▶ walks the plates to the unread one, ✓ Read it with its price: " + JSON.stringify([r.p.focus.cur,
+    pl.map((x) => x.state), r.p.frame.line])); }
   const d3 = (await st()).d; r = await hp("confirm", 900); s = await st();
   expect(s.mibis.find((m) => m.id === child.id).read.length === child.read.length + 1 && s.d <= d3 && r.p.regions.plates.items[chIndex].state === "read", "vivarium-card: ✓ read the child's chapter, its plate turns read: " + JSON.stringify([s.d, d3, r.p.regions.plates.items[chIndex].state]));
   r = await hp("left", 200); expect(r.p.focus.cur !== "plate." + chIndex || chIndex === 0, "vivarium-card: ◀ walks back along the plates");
@@ -369,20 +450,32 @@ const chIndex = await page.evaluate((id) => { const m = window.__st.ST.mibis.fin
   // the gate: on the juvenile, as on an adult, ✓ opens the Return panel and ✓ on Return returns it, paying nothing (the young gate is gone).
   const toward = async (target, route) => { for (let i = 0; i < 14; i++) { const c = (await props()).focus?.cur; if (c === target) return c; const k = route(c); if (!k) break; await hp(k, 220); } return (await props()).focus?.cur; };
   const toWild = (c) => c === "wild" ? null : c === "resident" || c === "name" ? "right" : c === "species" || c === "family" ? "down" : /^plate\./.test(c) ? "down" : c === "door" ? "down" : c === "cross" || c === "portrait" ? "right" : /^tile\./.test(c) ? "up" : null;
-  { const c = await toward("door", (c) => (/^plate\./.test(c) ? "down" : c === "species" || c === "family" ? "down" : c === "resident" || c === "name" ? "right" : null)); r = { p: await props() }; expect(c === "door" && /^(Take|Bring)/.test(r.p.frame.line.ok ?? ""), "vivarium-card: the pad reaches the Companion module, ✓ Take it with you: " + JSON.stringify([c, r.p.frame.line])); cur.push({ walk: "door", ring: c, ok: r.p.frame.line.ok });
+  { const c = await toward("door", (c) => (/^plate\./.test(c) ? "down" : c === "species" || c === "family" ? "down" : c === "resident" ||
+    c === "name" ? "right" : null)); r = { p: await props() }; expect(c === "door" && /^(Take|Bring)/.test(r.p.frame.line.ok ?? ""),
+    "vivarium-card: the pad reaches the Companion module, ✓ Take it with you: " + JSON.stringify([c, r.p.frame.line]));
+    cur.push({ walk: "door", ring: c, ok: r.p.frame.line.ok });
     r = await hp("confirm", 600); const q = await st(); expect(q.carryReqs.some((x) => x.id === child.id), "vivarium-card: ✓ on the door asks for the resident to go with the Companion: " + JSON.stringify(q.carryReqs));
     await page.evaluate((id) => { const t = window.__st.ST; t.carryReqs = t.carryReqs.filter((x) => x.id !== id); }, child.id); }
   { const c = await toward("wild", toWild); expect(c === "wild", "vivarium-card: the pad walks on to the Wild gate: " + c);
     const was = await st(); expect(!(await adultIds()).includes(child.id), "vivarium-card: the child is a juvenile");
-    r = await hp("confirm", 500); expect(r.p.overlay?.id === "panel" && r.p.overlay.focus.cur === "card.return", "vivarium-card: ✓ on the Wild gate opens the Return panel on a juvenile, the ring on Return: " + JSON.stringify([r.p.overlay?.focus, r.p.frame.line])); r = await hp("left", 300); r = await hp("confirm", 500); await holdConfirm(3400); const now = await st();
+    r = await hp("confirm", 500); expect(r.p.overlay?.id === "panel" && r.p.overlay.focus.cur === "card.return",
+      "vivarium-card: ✓ on the Wild gate opens the Return panel on a juvenile, the ring on Return: " + JSON.stringify([r.p.overlay?.focus,
+      r.p.frame.line])); r = await hp("left", 300); r = await hp("confirm", 500); await holdConfirm(3400); const now = await st();
     expect(now.s === was.s && now.mibis.find((m) => m.id === child.id).released, "vivarium-card: the Return card returns the juvenile, paying nothing: " + JSON.stringify([now.s, was.s]));
     cur.push({ gate: "juvenile", released: true, essence: now.s - was.s }); }
-  { const adultNow = await adultIds(), was = await st(), away = await sv().then((v) => [...(v.carried ?? []), ...(v.with != null ? [v.with] : [])]), adultM = was.mibis.find((m) => !m.released && !m.bonded && m.id !== child.id && adultNow.includes(m.id) && !away.includes(m.id) && !(was.carryReqs ?? []).some((x) => x.id === m.id));   // one the rules let go: not bonded, not carried, no request waiting
+  // one the rules let go: not bonded, not carried, no request waiting
+  { const adultNow = await adultIds(), was = await st(), away = await sv().then((v) => [...(v.carried ?? []),
+    ...(v.with != null ? [v.with] : [])]), adultM = was.mibis.find((m) => !m.released && !m.bonded && m.id !== child.id &&
+    adultNow.includes(m.id) && !away.includes(m.id) && !(was.carryReqs ?? []).some((x) => x.id === m.id));
     expect(!!adultM, "vivarium-card: an adult is at home to return");
-    await hp("down", 300); const tileKey = "tile." + adultM.id; let c = (await props()).focus?.cur; for (const dir of ["right", "left"]) for (let i = 0; i < 14 && c !== tileKey; i++) { await hp(dir, 300); const n = (await props()).focus?.cur; if (n === c) break; c = n; }   // along the strip one way to its end, then the other
+    await hp("down", 300); const tileKey = "tile." + adultM.id; let c = (await props()).focus?.cur;
+      for (const dir of ["right", "left"]) for (let i = 0; i < 14 && c !== tileKey; i++) { await hp(dir, 300);
+      const n = (await props()).focus?.cur; if (n === c) break; c = n; } // along the strip one way to its end, then the other
     expect(c === tileKey, "vivarium-card: ▼ then ◀ ▶ along the strip lands on the adult's tile: " + c);
     await hp("up", 300); const w = await toward("wild", toWild); expect(w === "wild", "vivarium-card: the pad walks back to the Wild gate with the adult shown: " + w);
-    r = await hp("confirm", 500); expect(r.p.overlay?.id === "panel" && r.p.overlay.focus.cur === "card.return", "vivarium-card: ✓ on the Wild gate opens the Return panel, the ring on Return: " + JSON.stringify([r.p.overlay?.focus, r.p.frame.line])); r = await hp("left", 300); r = await hp("confirm", 500); await holdConfirm(3400); const now = await st();
+    r = await hp("confirm", 500); expect(r.p.overlay?.id === "panel" && r.p.overlay.focus.cur === "card.return",
+      "vivarium-card: ✓ on the Wild gate opens the Return panel, the ring on Return: " + JSON.stringify([r.p.overlay?.focus,
+      r.p.frame.line])); r = await hp("left", 300); r = await hp("confirm", 500); await holdConfirm(3400); const now = await st();
     expect(now.s === was.s && now.mibis.find((m) => m.id === adultM.id).released, "vivarium-card: the Return card returns the adult, paying nothing: " + JSON.stringify([now.s, was.s]));
     cur.push({ gate: "adult", released: true, essence: now.s - was.s }); }
   await toHome( 300); }
@@ -390,9 +483,16 @@ const chIndex = await page.evaluate((id) => { const m = window.__st.ST.mibis.fin
 const toLook = async () => { await press("confirm", 300); await press("confirm", 700); };   // ✓ on the portrait opens the card on Look, ✓ looks
 // the habit watch: a resident on the Vivarium for the dev timer's 5 s sees its first unseen habit and earns +1 Data
 { stepOf("vivarium-trickle"); await page.evaluate(() => { window.__st.settings.watchMs = 5000; window.__st.ST.d = window.__st.ST.d | 0; });
-  const watched = await page.evaluate(() => { const st = window.__st.ST, sv = window.__st.SV, c = sv.carried ?? (sv.with != null ? [sv.with] : []), m = st.mibis.find((x) => !x.released && !c.includes(x.id) && (x.habits || []).length < 2); window.__st.UI.hab.id = m.id; window.__st.UI.viv.f = null; window.__st.goto("home"); return m.id; });
-  await said(); await press("habitat", 500); await toLook(); await press("back", 700); await page.evaluate((id) => { const U = window.__st.UI; U.hab.id = id; U.hab.f = "resident"; window.__st.goto("habitat"); }, watched); await page.waitForTimeout(700);   // ✓ Look opens her page now; the watch runs on the habitat close-up, still reached from Home
-  { const u = await ui(), p = await props(); cur.push({ screen: u.screen, state: p.state, ring: p.focus?.cur ?? null, habId: u.habId }); expect(u.screen === "habitat" && u.habId === watched && p.state === "rest", "vivarium-trickle: the Vivarium key, then ✓ Look on its card: up close on the mibi to watch: " + JSON.stringify([u.screen, u.habId, p.state])); }
+  const watched = await page.evaluate(() => { const st = window.__st.ST, sv = window.__st.SV, c = sv.carried ??
+    (sv.with != null ? [sv.with] : []), m = st.mibis.find((x) => !x.released && !c.includes(x.id) && (x.habits || []).length < 2);
+    window.__st.UI.hab.id = m.id; window.__st.UI.viv.f = null; window.__st.goto("home"); return m.id; });
+  await said(); await press("habitat", 500); await toLook(); await press("back", 700);
+    await page.evaluate((id) => { const U = window.__st.UI; U.hab.id = id; U.hab.f = "resident"; window.__st.goto("habitat"); }, watched);
+    await page.waitForTimeout(700); // ✓ Look opens her page now; the watch runs on the habitat close-up, still reached from Home
+  { const u = await ui(), p = await props(); cur.push({ screen: u.screen, state: p.state, ring: p.focus?.cur ?? null, habId: u.habId });
+    expect(u.screen === "habitat" && u.habId === watched && p.state === "rest",
+    "vivarium-trickle: the Vivarium key, then ✓ Look on its card: up close on the mibi to watch: " + JSON.stringify([u.screen, u.habId,
+    p.state])); }
   const dW = (await st()).d; await page.waitForTimeout(5800); const after = await st();
   expect(after.d === dW + 1 && after.mibis.find((x) => x.id === watched).habits.length >= 1, "a resident watched for 5 s on the Vivarium sees a habit and earns +1 Data: " + JSON.stringify([dW, after.d]));
   await page.waitForTimeout(1500); expect((await st()).d === after.d, "and no more until the next minute of watching"); }
@@ -407,10 +507,16 @@ await page.emulateMedia({ reducedMotion: "reduce" });   // the pad and the focus
 // The Wall on the face (the mibi collection's inventory page: vivarium-pad, vivarium-whole): Home's panel opens the Wall with the ring on the first mibi; the keys are the host's steps (views/wall-walk.mjs): ▲ to the active sort, ▶ along the toolbar,
 // ◀ from Room to the lit rail row, ▼ down the rail (each row refilters), ▶ into the wall, ✓ on a portrait to the card's first live plate (Look), ◀ back to the mibi, ▼ to the plate of Tuck away and ✓ (it is tucked away for its Energy); ← is Home with the ring on the panel.
 // Up close is the card's Look plate, ← from up close is the Wall with the ring on that mibi. The focus the face says and the intents are held to prototypes/face/golden/journey-vivarium.json (gate check 5). The world is put back as it was after the pad.
-const vpress = async (k, ms = 200) => { await said(); await press(k, ms); const m = await said(), u = await ui(), p = await props(), l = p.frame?.line ?? {}; cur.push({ key: k, said: m, screen: u.screen, view: u.screen === "vivarium" ? p.view : null, focus: u.screen === "vivarium" ? p.focus.cur : u.home, ok: l.ok ?? null, subject: l.subject ?? null, back: l.back ?? null }); return { u, p, ring: p.focus?.cur }; };
+const vpress = async (k, ms = 200) => { await said(); await press(k, ms); const m = await said(), u = await ui(), p = await props(),
+  l = p.frame?.line ?? {}; cur.push({ key: k, said: m, screen: u.screen, view: u.screen === "vivarium" ? p.view : null,
+  focus: u.screen === "vivarium" ? p.focus.cur : u.home, ok: l.ok ?? null, subject: l.subject ?? null, back: l.back ?? null });
+  return { u, p, ring: p.focus?.cur }; };
 const vuntil = async (k, done, n = 12, ms = 200) => { let r = null; for (let i = 0; i < n; i++) { r = await vpress(k, ms); if (done(r)) break; } return r; };
 { stepOf("vivarium-pad");
-  const snap = await page.evaluate(() => { const S = window.__st, st = S.ST; return JSON.stringify({ e: st.e, d: st.d, s: st.s, room: st.face.room, tuckSeq: st.tuckSeq ?? 0, mibis: st.mibis.map((m) => ({ id: m.id, room: m.room, slot: m.slot, bay: m.bay, tucked: m.tucked ?? null, roomSince: m.roomSince ?? null })) }); });
+  const snap = await page.evaluate(() => { const S = window.__st, st = S.ST;
+    return JSON.stringify({ e: st.e, d: st.d, s: st.s, room: st.face.room, tuckSeq: st.tuckSeq ?? 0,
+    mibis: st.mibis.map((m) => ({ id: m.id, room: m.room, slot: m.slot, bay: m.bay, tucked: m.tucked ?? null, roomSince: m.roomSince ??
+    null })) }); });
   await page.evaluate(() => { const U = window.__st.UI; U.hab.id = null; U.home.f = "vivarium"; window.__st.goto("home"); }); await page.waitForTimeout(400);
   let r = await vpress("confirm", 500);
   expect(r.u.screen === "vivarium" && r.p.view === "wall" && r.p.state === "wall" && r.p.frame.top.title === "Vivarium", "vivarium-pad: Home's panel opens the Wall: " + JSON.stringify([r.u.screen, r.p.view, r.p.state, r.p.frame?.top?.title]));
@@ -424,13 +530,19 @@ const vuntil = async (k, done, n = 12, ms = 200) => { let r = null; for (let i =
   r = await vpress("right", 300); expect(/^cell\./.test(r.ring), "vivarium-pad: ▶ from a rail row is the wall: " + r.ring);
   r = await vpress("confirm", 300); expect(r.ring === "plate.0" && /^Look at /.test(r.p.frame.line.ok ?? ""), "vivarium-pad: ✓ on a portrait is the card's first live plate, Look: " + JSON.stringify([r.ring, r.p.frame.line.ok]));
   r = await vpress("left", 200); expect(/^cell\./.test(r.ring) && r.p.regions.card.id === r.ring.slice(5), "vivarium-pad: ◀ from a plate is the card's mibi: " + r.ring);
-  let mid = r.ring.slice(5); for (let i = 0; i < 10; i++) { r = await vpress("confirm", 300); if (r.p.regions.card.plates[3] && !r.p.regions.card.plates[3].held) break; r = await vpress("left", 200); r = await vpress("right", 200); mid = r.ring.slice(5); }   // a portrait whose card has Tuck away live (a traveller's is held)
+  let mid = r.ring.slice(5); for (let i = 0; i < 10; i++) { r = await vpress("confirm", 300);
+    if (r.p.regions.card.plates[3] && !r.p.regions.card.plates[3].held) break; r = await vpress("left", 200);
+    r = await vpress("right", 200); mid = r.ring.slice(5); } // a portrait whose card has Tuck away live (a traveller's is held)
   r = await vuntil("down", (q) => /^Tuck /.test(q.p.frame.line.ok ?? "") || q.ring === "plate.5", 6);
   { const e0 = (await st()).e; expect(/^Tuck /.test(r.p.frame.line.ok ?? "") && String(r.p.regions.card.id) === mid, "vivarium-pad: the card's Tuck away plate: " + JSON.stringify(r.p.frame.line)); r = await vpress("confirm", 500); const m = (await st()).mibis.find((x) => String(x.id) === mid);
     expect(!!m.tucked && (await st()).e === e0, "vivarium-pad: ✓ tucks it away on your land, free: " + JSON.stringify([m.tucked, e0, (await st()).e])); }
   await frameShot("page-vivarium", true);
   r = await vpress("back", 500); expect(r.u.screen === "home" && r.u.home === "vivarium", "vivarium-pad: ← is Home with the ring on the panel: " + JSON.stringify([r.u.screen, r.u.home]));
-  await page.evaluate((j) => { const S = window.__st, st = S.ST, o = JSON.parse(j); Object.assign(st, { e: o.e, d: o.d, s: o.s, tuckSeq: o.tuckSeq }); st.face.room = o.room; for (const q of o.mibis) { const m = st.mibis.find((x) => x.id === q.id); if (m) { m.room = q.room; m.slot = q.slot; m.bay = q.bay; if (q.tucked) m.tucked = q.tucked; else delete m.tucked; if (q.roomSince != null) m.roomSince = q.roomSince; else delete m.roomSince; } } }, snap);
+  await page.evaluate((j) => { const S = window.__st, st = S.ST, o = JSON.parse(j);
+    Object.assign(st, { e: o.e, d: o.d, s: o.s, tuckSeq: o.tuckSeq }); st.face.room = o.room;
+    for (const q of o.mibis) { const m = st.mibis.find((x) => x.id === q.id);
+    if (m) { m.room = q.room; m.slot = q.slot; m.bay = q.bay; if (q.tucked) m.tucked = q.tucked; else delete m.tucked;
+    if (q.roomSince != null) m.roomSince = q.roomSince; else delete m.roomSince; } } }, snap);
   await page.evaluate(() => { const U = window.__st.UI; U.home.f = "vivarium"; window.__st.goto("home"); }); await page.waitForTimeout(300);
   r = await vpress("confirm", 500); expect(r.u.screen === "vivarium" && r.p.view === "wall" && r.p.regions.wall.cells.length > 0, "vivarium-pad: the world put back, the Wall again: " + JSON.stringify([r.p.view]));
   void first; }
@@ -440,13 +552,20 @@ const vuntil = async (k, done, n = 12, ms = 200) => { let r = null; for (let i =
   expect(r.u.screen === "pods" && r.p.state === "page" && mid != null, "vivarium-whole: ✓ Look opens her page: " + JSON.stringify([r.u.screen, r.p.state, mid]));
   r = await vpress("back", 700); expect(r.u.screen === "vivarium" && r.ring === "cell." + mid, "vivarium-whole: ← from her page is the Wall with the ring on her: " + JSON.stringify([r.u.screen, r.ring, mid]));
   await page.evaluate((id) => { const U = window.__st.UI; U.hab.id = id; U.hab.f = "resident"; window.__st.goto("habitat"); }, mid); await page.waitForTimeout(700);   // the habitat close-up, still reached from Home and the Library, keeps its checks
-  { const p = await props(); cur.push({ screen: p.screen, state: p.state, ring: p.focus.cur, title: p.frame.top.title, back: p.frame.line.back }); expect(p.screen === "habitat" && p.state === "rest" && p.focus.cur === "resident" && p.frame.top.title === "Vivarium" && p.frame.line.back === "Vivarium", "vivarium-whole: up close is the habitat's own screen: " + JSON.stringify([p.screen, p.state, p.focus.cur, p.frame.line.back])); }
+  { const p = await props(); cur.push({ screen: p.screen, state: p.state, ring: p.focus.cur, title: p.frame.top.title,
+    back: p.frame.line.back }); expect(p.screen === "habitat" && p.state === "rest" && p.focus.cur === "resident" &&
+    p.frame.top.title === "Vivarium" && p.frame.line.back === "Vivarium",
+    "vivarium-whole: up close is the habitat's own screen: " + JSON.stringify([p.screen, p.state, p.focus.cur, p.frame.line.back])); }
   await frameShot("page-habitat", true);
   r = await vpress("back", 700); expect(r.u.screen === "vivarium" && r.ring === "cell." + mid, "vivarium-whole: ← from up close is the Wall with the ring on that mibi: " + JSON.stringify([r.u.screen, r.ring, mid]));
   r = await vpress("back", 500); expect(r.u.screen === "home" && r.u.home === "vivarium", "vivarium-whole: ← from the Wall is Home with the ring on the panel: " + JSON.stringify([r.u.screen, r.u.home]));
   await page.evaluate(() => { window.__st.goto("vivarium"); }); await page.waitForTimeout(500);
   { const dk = JSON.stringify((await st()).dock); r = await vpress("dock", 500); expect(JSON.stringify((await st()).dock) !== dk && r.u.screen === "vivarium", "vivarium-whole: the Dock key lifts the Companion on the Wall, on the frame of the key: " + JSON.stringify([r.u.screen, (await st()).dock]));
-    { const p = await props(), away = await sv().then((v) => (v.carried ?? []).map(String)); expect(away.length === 0 || p.regions.wall.cells.filter((c) => away.includes(c.id)).every((c) => /mark-companion-outline/.test(c.mark)), "vivarium-whole: away, a traveller keeps its place on the Wall with the Companion's outline mark"); await frameShot("page-vivarium-away", true); } }
+    { const p = await props(), away = await sv().then((v) => (v.carried ?? []).map(String));
+      expect(away.length === 0 ||
+      p.regions.wall.cells.filter((c) => away.includes(c.id)).every((c) => /mark-companion-outline/.test(c.mark)),
+      "vivarium-whole: away, a traveller keeps its place on the Wall with the Companion's outline mark");
+      await frameShot("page-vivarium-away", true); } }
   r = await vpress("dock", 500); expect((await st()).dock.docked && r.u.screen === "vivarium", "vivarium-whole: the Dock key docks again; an empty trip has nothing to open, the Vivarium as it was: " + r.u.screen); }
 { const file = path.resolve(here, "../../face/golden/journey-vivarium.json"), steps = Object.fromEntries(Object.entries(trace).filter(([id]) => id.startsWith("vivarium-"))), json = JSON.stringify({ _note: "The Vivarium's whole, journey on the face (lvgl-switch.md §2.8, gate check 5): per step, each key (or intent) and the focus and intents the face said, the screen and the ring after it. Written by tools/journey.mjs with JOURNEY_GOLDEN=write; never edited by hand.", steps }, null, 1) + "\n";
   if (process.env.JOURNEY_GOLDEN === "write") { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, json); console.log("wrote " + file); }
@@ -472,34 +591,55 @@ const benchIdle = () => page.waitForFunction(() => !window.__st.holding(), null,
 { stepOf("probe-bench");
   const snap = await page.evaluate(() => { const S = window.__st; return JSON.stringify({ e: S.ST.e, d: S.ST.d, s: S.ST.s, probe: S.ST.probe, mendFull: S.ST.mendFull, dock: S.ST.dock, pend: S.SV.probeSeen }); });
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.evaluate(() => { const S = window.__st, st = S.ST; st.e = 14; st.d = 6; st.mendFull = false; st.dock = { docked: true, at: 1 }; st.probe = { shield: 2, smax: 3, tier: 1, seq: (S.SV.probeSeen || 0) + 1 }; S.UI.idle = false; S.UI.home.f = "companion"; S.UI.bench.f = null; S.goto("home"); }); await page.waitForTimeout(500);
+  await page.evaluate(() => { const S = window.__st, st = S.ST; st.e = 14; st.d = 6; st.mendFull = false; st.dock = { docked: true, at: 1 };
+    st.probe = { shield: 2, smax: 3, tier: 1, seq: (S.SV.probeSeen || 0) + 1 }; S.UI.idle = false; S.UI.home.f = "companion";
+    S.UI.bench.f = null; S.goto("home"); }); await page.waitForTimeout(500);
   let r = await bpress("confirm", 600);
   expect(r.u.screen === "bench" && r.p.state === "docked" && r.ring === "plates" && r.p.regions.plates.whole === 2 && r.p.regions.switch.state === "off" && r.l.ok === "Mend a plate" && r.l.price === "⚡ 1" && r.l.subject === "Shield takes three strikes" && r.l.back === "Home", "probe-bench: Home's Probe ✓ opens the bench, the ring on the plates (two of three whole), ✓ Mend a plate ⚡ 1, the switch off: " + JSON.stringify([r.u.screen, r.p.state, r.ring, r.l]));
   await frameShot("page-bench", true);
   { const h = await bpressHeld("confirm", "right"); r = h.r1; expect(h.holding && r.s.e === 13 && r.p.regions.plates.whole === 3, "probe-bench: ✓ mends a plate (⚡ −1) and holds input: " + JSON.stringify([r.s.e, r.p.regions.plates]));
     r = h.r2; expect(r.ring === "plates", "probe-bench: a key during the mend's hold is dropped: the ring stays on the plates: " + r.ring); }
-  await benchIdle(); await page.waitForTimeout(250); r = await bpress("confirm", 150); expect(r.ring === "plates" && r.s.e === 13 && r.l.ok === null && r.l.subject === "Every plate whole", "probe-bench: every plate whole: the ring stays, no ✓ cap, \"every plate whole\", nothing more to spend: " + JSON.stringify([r.ring, r.s.e, r.l]));
+  await benchIdle(); await page.waitForTimeout(250); r = await bpress("confirm", 150);
+    expect(r.ring === "plates" && r.s.e === 13 && r.l.ok === null && r.l.subject === "Every plate whole",
+    "probe-bench: every plate whole: the ring stays, no ✓ cap, \"every plate whole\", nothing more to spend: " + JSON.stringify([r.ring,
+    r.s.e, r.l]));
   r = await bpress("right", 200); expect(r.ring === "slot" && r.l.ok === "Fit the upgrade" && r.l.price === "⚡ 12 ◆ 4", "probe-bench: ▶ is the slot: ✓ Fit the upgrade ⚡ 12 ◆ 4: " + JSON.stringify([r.ring, r.l]));
   r = await bpress("up", 200); expect(r.ring === "switch" && r.l.ok === "Switch on", "probe-bench: ▲ is the switch: ✓ Switch on: " + JSON.stringify([r.ring, r.l.ok]));
-  r = await bpress("confirm", 300); expect(!(await page.evaluate(() => window.__st.holding())) && r.ring === "switch" && r.p.regions.switch.state === "on" && (await st()).mendFull === true && r.l.ok === "Switch off", "probe-bench: ✓ toggles the dock's mend, no hold, the ring stays: " + JSON.stringify([r.p.regions.switch, r.l.ok]));
+  r = await bpress("confirm", 300); expect(!(await page.evaluate(() => window.__st.holding())) && r.ring === "switch" &&
+    r.p.regions.switch.state === "on" && (await st()).mendFull === true && r.l.ok === "Switch off",
+    "probe-bench: ✓ toggles the dock's mend, no hold, the ring stays: " + JSON.stringify([r.p.regions.switch, r.l.ok]));
   r = await bpress("down", 200); expect(r.ring === "slot", "probe-bench: ▼ is the slot: " + r.ring);
-  r = await bpress("confirm", 200); expect(r.p.overlay?.id === "panel" && r.p.overlay.focus.cur === "card.fit" && r.l.ok === "Fit it" && r.l.price === "⚡ 12 ◆ 4" && r.s.e === 13 && r.s.d === 6, "probe-bench: ✓ on the slot opens the Fit the upgrade? panel, the ring on Fit it, nothing spent: " + JSON.stringify([r.p.overlay?.focus, r.l.ok, r.l.price]));
+  r = await bpress("confirm", 200); expect(r.p.overlay?.id === "panel" && r.p.overlay.focus.cur === "card.fit" && r.l.ok === "Fit it" &&
+    r.l.price === "⚡ 12 ◆ 4" && r.s.e === 13 && r.s.d === 6,
+    "probe-bench: ✓ on the slot opens the Fit the upgrade? panel, the ring on Fit it, nothing spent: " + JSON.stringify([r.p.overlay?.focus,
+    r.l.ok, r.l.price]));
   await frameShot("page-bench-panel-upgrade", true);
   r = await bpress("back", 200); expect(!r.p.overlay && r.ring === "slot" && r.s.e === 13 && r.s.d === 6 && r.p.regions.slot.state === "ready", "probe-bench: ← closes the panel, nothing spent: " + JSON.stringify([r.ring, r.s.e, r.s.d, r.p.regions.slot.state]));
   r = await bpress("confirm", 200); r = await bpress("right", 100); r = await bpress("confirm", 200); expect(!r.p.overlay && r.s.e === 13 && r.p.regions.plates?.tier === 1, "probe-bench: Not now closes it, nothing spent: " + JSON.stringify([r.s.e, r.p.regions.plates, r.u, !!r.p.overlay]));
   r = await bpress("confirm", 200);
-  { const h = await bpressHeld("confirm", "up"); r = h.r1; expect(h.holding && r.s.e === 1 && r.s.d === 2 && r.p.regions.plates.tier === 2 && r.p.regions.plates.whole === 4 && r.p.regions.slot.state === "fitted", "probe-bench: the Fit it card fits the upgrade (⚡ −12 ◆ −4): tier 2, four plates, held: " + JSON.stringify([r.s.e, r.s.d, r.p.regions.plates, r.p.regions.slot.state]));
+  { const h = await bpressHeld("confirm", "up"); r = h.r1; expect(h.holding && r.s.e === 1 && r.s.d === 2 &&
+    r.p.regions.plates.tier === 2 && r.p.regions.plates.whole === 4 && r.p.regions.slot.state === "fitted",
+    "probe-bench: the Fit it card fits the upgrade (⚡ −12 ◆ −4): tier 2, four plates, held: " + JSON.stringify([r.s.e, r.s.d,
+    r.p.regions.plates, r.p.regions.slot.state]));
     r = h.r2; expect(r.ring === "slot", "probe-bench: a key during the install's hold is dropped: " + r.ring); }
-  await benchIdle(); await page.waitForTimeout(400); r = await bpress("confirm", 150); expect(r.ring === "slot" && r.l.ok === null && r.l.subject === "The upgrade is fitted" && r.s.e === 1, "probe-bench: fitted: the ring stays on the slot, no ✓ cap, \"the upgrade is fitted\": " + JSON.stringify([r.ring, r.l]));
+  await benchIdle(); await page.waitForTimeout(400); r = await bpress("confirm", 150);
+    expect(r.ring === "slot" && r.l.ok === null && r.l.subject === "The upgrade is fitted" && r.s.e === 1,
+    "probe-bench: fitted: the ring stays on the slot, no ✓ cap, \"the upgrade is fitted\": " + JSON.stringify([r.ring, r.l]));
   await frameShot("page-bench-tier2", true);
-  r = await bpress("back", 600); { const p = await props(); expect(r.u.screen === "home" && r.u.home === "companion" && p.regions.companion.state === "docked", "probe-bench: ← is Home with the ring on the Companion station, docked: " + JSON.stringify([r.u.screen, r.u.home, p.regions.companion.state])); }
+  r = await bpress("back", 600); { const p = await props(); expect(r.u.screen === "home" && r.u.home === "companion" &&
+    p.regions.companion.state === "docked",
+    "probe-bench: ← is Home with the ring on the Companion station, docked: " + JSON.stringify([r.u.screen, r.u.home,
+    p.regions.companion.state])); }
   r = await bpress("confirm", 600); expect(r.u.screen === "bench" && r.ring === "switch", "probe-bench: opened again, every plate whole: the ring on the switch: " + JSON.stringify([r.u.screen, r.ring]));
   await page.evaluate(() => { window.__st.act("dock"); }); await page.waitForTimeout(500);
   { const p = await props(), s = await st(); cur.push({ lifted: true, state: p.state, focus: p.focus.cur, plates: p.regions.plates ?? null, slot: p.regions.slot.state, docked: s.dock.docked }); expect(p.state === "away" && !p.regions.plates && p.focus.cur === "switch" && p.regions.slot.state === "fitted" && !s.dock.docked, "probe-bench: lifted: the bench is away, no plates, the ring on the switch: " + JSON.stringify([p.state, p.focus.cur, s.dock.docked])); }
   r = await bpress("confirm", 300); expect(r.ring === "switch" && r.p.regions.switch.state === "off", "probe-bench: away, ✓ still toggles the switch: " + JSON.stringify([r.ring, r.p.regions.switch.state]));
   await frameShot("page-bench-away", true);
   r = await bpress("research", 500); expect(r.u.screen === "pods", "probe-bench: the Research key opens Pods: " + r.u.screen);
-  await page.evaluate((snapJson) => { const S = window.__st, o = JSON.parse(snapJson); Object.assign(S.ST, { e: o.e, d: o.d, s: o.s, probe: o.probe, mendFull: o.mendFull, dock: o.dock }); S.UI.home.f = "room"; S.UI.bench = { f: null, arm: 0, install: false }; S.goto("home"); }, snap); await page.emulateMedia({ reducedMotion: "reduce" }); await page.waitForTimeout(400); }
+  await page.evaluate((snapJson) => { const S = window.__st, o = JSON.parse(snapJson);
+    Object.assign(S.ST, { e: o.e, d: o.d, s: o.s, probe: o.probe, mendFull: o.mendFull, dock: o.dock }); S.UI.home.f = "room";
+    S.UI.bench = { f: null, arm: 0, install: false }; S.goto("home"); }, snap); await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.waitForTimeout(400); }
   await page.evaluate(() => { const S = window.__st; delete S.SV.carried; localStorage.setItem(window.__st.saveKey, JSON.stringify({ ...S.SV, st: S.ST })); });   // the Companion's part as the fixture has it: Dot goes with it again (see the start of the sitting)
 { const file = path.resolve(here, "../../face/golden/journey-bench.json"), steps = Object.fromEntries(Object.entries(trace).filter(([id]) => id.startsWith("probe-"))), json = JSON.stringify({ _note: "The Probe bench, journey on the face (lvgl-switch.md §2.8, gate check 5): per step, each key and the focus and intents the face said, the screen, the state, the ring, the line and the counters after it. Written by tools/journey.mjs with JOURNEY_GOLDEN=write; never edited by hand.", steps }, null, 1) + "\n";
   if (process.env.JOURNEY_GOLDEN === "write") { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, json); console.log("wrote " + file); }
@@ -518,8 +658,14 @@ const benchIdle = () => page.waitForFunction(() => !window.__st.holding(), null,
     return { u, p, l, ring: u.screen === "sitting" ? p.focus.cur : u.hab }; };
   stepOf("sitting-walk");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const snap = await page.evaluate(() => { const S = window.__st, st = S.ST, c = S.SV.carried ?? [], m = st.mibis.find((x) => !x.released && !c.includes(x.id) && !x.portrait); return JSON.stringify({ id: m.id, habits: m.habits, walked: m.walked, from: m.from, portrait: m.portrait, sitting: st.sitting, crates: st.sittingCrates, dock: st.dock, habId: S.UI.hab.id, habF: S.UI.hab.f }); });
-  const M = JSON.parse(snap).id, enter = (o = {}) => page.evaluate(([id, o]) => { const S = window.__st, st = S.ST, m = st.mibis.find((x) => x.id === id); Object.assign(m, { habits: ["shake-dry", "calm", "sleep-curled"], walked: ["pond"], from: { ...(m.from || {}), g: "meadow", how: "pod" } }); if (o.held) st.sitting = { source: "dev", key: null, at: 0 }; st.dock = { docked: true, at: 1 }; S.UI.idle = false; S.UI.hab.id = id; S.goto("habitat"); S.UI.hab.f = "portrait"; }, [M, o]);
+  const snap = await page.evaluate(() => { const S = window.__st, st = S.ST, c = S.SV.carried ?? [],
+    m = st.mibis.find((x) => !x.released && !c.includes(x.id) && !x.portrait);
+    return JSON.stringify({ id: m.id, habits: m.habits, walked: m.walked, from: m.from, portrait: m.portrait, sitting: st.sitting,
+    crates: st.sittingCrates, dock: st.dock, habId: S.UI.hab.id, habF: S.UI.hab.f }); });
+  const M = JSON.parse(snap).id, enter = (o = {}) => page.evaluate(([id, o]) => { const S = window.__st, st = S.ST,
+    m = st.mibis.find((x) => x.id === id); Object.assign(m, { habits: ["shake-dry", "calm", "sleep-curled"], walked: ["pond"],
+    from: { ...(m.from || {}), g: "meadow", how: "pod" } }); if (o.held) st.sitting = { source: "dev", key: null, at: 0 };
+    st.dock = { docked: true, at: 1 }; S.UI.idle = false; S.UI.hab.id = id; S.goto("habitat"); S.UI.hab.f = "portrait"; }, [M, o]);
   await page.evaluate(() => { const S = window.__st; S.SV.carried = []; localStorage.setItem(window.__st.saveKey, JSON.stringify({ ...S.SV, st: S.ST })); });   // R4b: a carried mibi sits for nobody, so the Companion carries no one for the sitting (put back after it)
   await enter({ held: true }); await page.waitForTimeout(500);
   const name = await page.evaluate((id) => window.__st.ST.mibis.find((x) => x.id === id).name, M);
@@ -532,21 +678,36 @@ const benchIdle = () => page.waitForFunction(() => !window.__st.holding(), null,
   r = await spress("right"); expect(r.ring === "card.1" && r.p.regions.glass.picture === "sitting-backdrop-pond-544x408", "sitting-walk: ▶ is the pond, its backdrop in the glass: " + JSON.stringify([r.ring, r.p.regions.glass.picture]));
   r = await spress("back"); expect(r.p.state === "pose" && r.ring === "card.0" && r.u.pose === "shake-dry", "sitting-walk: ← from the place step is the pose step, the ring on the pose chosen: " + JSON.stringify([r.p.state, r.ring, r.u.pose]));
   r = await spress("right"); r = await spress("confirm"); expect(r.p.state === "place" && r.u.pose === "calm", "sitting-walk: ▶ ✓ picks calm: " + JSON.stringify([r.p.state, r.u.pose]));
-  r = await spress("right"); r = await spress("confirm"); expect(r.p.state === "confirm" && r.ring === "room" && r.l.ok === `Portray ${name}` && r.l.back === "Place" && r.u.place === "pond", "sitting-walk: ▶ ✓ picks the pond, the confirm step: ✓ Portray, ← Place: " + JSON.stringify([r.p.state, r.ring, r.l, r.u.place]));
+  r = await spress("right"); r = await spress("confirm"); expect(r.p.state === "confirm" && r.ring === "room" &&
+    r.l.ok === `Portray ${name}` && r.l.back === "Place" && r.u.place === "pond",
+    "sitting-walk: ▶ ✓ picks the pond, the confirm step: ✓ Portray, ← Place: " + JSON.stringify([r.p.state, r.ring, r.l, r.u.place]));
   r = await spress("right"); expect(r.p.state === "confirm" && r.ring === "room", "sitting-walk: the pad does nothing on the confirm step: " + r.ring);
   r = await spress("back"); expect(r.p.state === "place" && r.ring === "card.1" && r.u.place === "pond", "sitting-walk: ← from the confirm step is the place step, the ring on the place chosen: " + JSON.stringify([r.p.state, r.ring]));
   r = await spress("confirm"); r = await spress("home", 500); expect(r.u.screen === "home" && r.u.step === null && r.u.held, "sitting-walk: a room key on the confirm step drops the choices, nothing spent: " + JSON.stringify(r.u));
   await enter(); await page.waitForTimeout(400);
   r = await spress("confirm", 400); expect(r.p.state === "pose" && r.ring === "card.0" && r.u.pose === null, "sitting-walk: back in, the choices are gone: " + JSON.stringify([r.p.state, r.ring, r.u.pose]));
   r = await spress("confirm"); r = await spress("right"); r = await spress("confirm"); expect(r.p.state === "confirm", "sitting-walk: the pose and the pond picked again: " + r.p.state);
-  r = await spress("confirm"); expect(r.p.state === "confirm" && r.p.focus.armed === "room" && r.l.ok === `Again: portray ${name}` && r.p.regions.gilt.picture === "sitting-gilt-lit-560x424", "sitting-walk: the first ✓ arms: the lit gilt, Again: portray: " + JSON.stringify([r.p.focus.armed, r.l.ok, r.p.regions.gilt.picture]));
+  r = await spress("confirm"); expect(r.p.state === "confirm" && r.p.focus.armed === "room" && r.l.ok === `Again: portray ${name}` &&
+    r.p.regions.gilt.picture === "sitting-gilt-lit-560x424",
+    "sitting-walk: the first ✓ arms: the lit gilt, Again: portray: " + JSON.stringify([r.p.focus.armed, r.l.ok, r.p.regions.gilt.picture]));
   r = await spress("confirm", 600); expect(r.u.screen === "habitat" && r.ring === "portrait" && !r.u.held && r.u.portrait === "painting" && r.p.regions.portrait.state === "painting" && (await page.evaluate(() => window.__st.msg)) === `${name}'s portrait is on its way`, "sitting-walk: the second ✓ begins: Habitat with the ring on Portrait, the plate, the sitting spent, the portrait painting: " + JSON.stringify([r.u, r.ring, r.p.regions.portrait.state]));
-  await page.evaluate(([id, dig, fx]) => { const S = window.__st, m = S.ST.mibis.find((x) => x.id === id); const k = S.portraitSource(dig, eval(`(${fx})`)()); if (!k.ok) throw new Error(k.error); m.portrait = { ...m.portrait, state: "delivered", digest: dig }; S.UI.hab.f = "portrait"; S.goto("habitat"); S.UI.hab.f = "portrait"; }, [M, DIG, portraitFixture.toString()]); await page.waitForTimeout(500);
-  { const p = await props(); expect(p.screen === "habitat" && p.frame.line.ok === "Look at the portrait" && p.regions.card.stamp.corner === "spread-gilt-corner-16x16", "sitting-walk: portrayed, its picture held: ✓ Look at the portrait, the stamp's corner: " + JSON.stringify([p.frame.line, p.regions.card.stamp.corner])); }
-  r = await spress("confirm", 400); expect(r.u.screen === "sitting" && r.p.state === "portrait" && r.ring === "room" && r.l.ok === null && r.l.subject === "Painted and framed" && r.l.back === name, "sitting-walk: ✓ opens the portrait, view only, ← " + name + ": " + JSON.stringify([r.u.screen, r.p.state, r.ring, r.l]));
+  await page.evaluate(([id, dig, fx]) => { const S = window.__st, m = S.ST.mibis.find((x) => x.id === id);
+    const k = S.portraitSource(dig, eval(`(${fx})`)()); if (!k.ok) throw new Error(k.error);
+    m.portrait = { ...m.portrait, state: "delivered", digest: dig }; S.UI.hab.f = "portrait"; S.goto("habitat"); S.UI.hab.f = "portrait"; },
+    [M, DIG, portraitFixture.toString()]); await page.waitForTimeout(500);
+  { const p = await props(); expect(p.screen === "habitat" && p.frame.line.ok === "Look at the portrait" &&
+    p.regions.card.stamp.corner === "spread-gilt-corner-16x16",
+    "sitting-walk: portrayed, its picture held: ✓ Look at the portrait, the stamp's corner: " + JSON.stringify([p.frame.line,
+    p.regions.card.stamp.corner])); }
+  r = await spress("confirm", 400); expect(r.u.screen === "sitting" && r.p.state === "portrait" && r.ring === "room" && r.l.ok === null &&
+    r.l.subject === "Painted and framed" && r.l.back === name,
+    "sitting-walk: ✓ opens the portrait, view only, ← " + name + ": " + JSON.stringify([r.u.screen, r.p.state, r.ring, r.l]));
   r = await spress("confirm"); r = await spress("down"); expect(r.p.state === "portrait" && r.ring === "room" && r.u.screen === "sitting", "sitting-walk: ✓ and the pad do nothing on the portrait: " + JSON.stringify([r.p.state, r.ring]));
   r = await spress("back", 400); expect(r.u.screen === "habitat" && r.ring === "portrait", "sitting-walk: ← from the portrait is Habitat with the ring on Portrait: " + JSON.stringify([r.u.screen, r.ring]));
-  await page.evaluate((snapJson) => { const S = window.__st, o = JSON.parse(snapJson), st = S.ST, m = st.mibis.find((x) => x.id === o.id); for (const k of ["habits", "walked", "from", "portrait"]) { if (o[k] === undefined) delete m[k]; else m[k] = o[k]; } st.sitting = o.sitting; st.sittingCrates = o.crates; st.dock = o.dock; S.UI.sit = null; S.UI.hab.id = o.habId ?? null; S.UI.hab.f = o.habF; S.goto("home"); }, snap); await page.waitForTimeout(400);
+  await page.evaluate((snapJson) => { const S = window.__st, o = JSON.parse(snapJson), st = S.ST, m = st.mibis.find((x) => x.id === o.id);
+    for (const k of ["habits", "walked", "from", "portrait"]) { if (o[k] === undefined) delete m[k]; else m[k] = o[k];
+    } st.sitting = o.sitting; st.sittingCrates = o.crates; st.dock = o.dock; S.UI.sit = null; S.UI.hab.id = o.habId ?? null;
+    S.UI.hab.f = o.habF; S.goto("home"); }, snap); await page.waitForTimeout(400);
 }
 { const file = path.resolve(here, "../../face/golden/journey-sitting.json"), steps = Object.fromEntries(Object.entries(trace).filter(([id]) => id.startsWith("sitting-"))), json = JSON.stringify({ _note: "The sitting, journey on the face (lvgl-switch.md §2.8, gate check 5): per step, each key and the focus and intents the face said, the screen, the state, the ring, the line and the choices after it. Written by tools/journey.mjs with JOURNEY_GOLDEN=write; never edited by hand.", steps }, null, 1) + "\n";
   if (process.env.JOURNEY_GOLDEN === "write") { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, json); console.log("wrote " + file); }
@@ -562,21 +723,35 @@ const benchIdle = () => page.waitForFunction(() => !window.__st.holding(), null,
   stepOf("settings-walk");
   await page.emulateMedia({ reducedMotion: "reduce" });
   const snap = await page.evaluate(() => { const S = window.__st; return JSON.stringify({ rs: S.settings.realmSleep, dock: S.ST.dock, map: localStorage.getItem("mb-station-companions"), sv: { v: S.SV.v, began: S.SV.began, regions: S.SV.regions } }); });
-  await page.evaluate(() => { const S = window.__st, map = JSON.parse(localStorage.getItem("mb-station-companions")), me = map.known.find((k) => k.id === map.active); me.pub = "A".repeat(43); delete me.pubMismatch; localStorage.setItem("mb-station-companions", JSON.stringify(map)); S.SV.v = 10; S.SV.began = Date.UTC(2026, 10, 4, 12); S.SV.regions = [{ id: "g1" }, { id: "g2" }]; S.settings.realmSleep = false; S.ST.dock = { docked: true, at: 1 }; S.UI.idle = false; S.UI.home.f = "companion"; S.goto("home"); }); await page.waitForTimeout(400);
+  await page.evaluate(() => { const S = window.__st, map = JSON.parse(localStorage.getItem("mb-station-companions")),
+    me = map.known.find((k) => k.id === map.active); me.pub = "A".repeat(43); delete me.pubMismatch;
+    localStorage.setItem("mb-station-companions", JSON.stringify(map)); S.SV.v = 10; S.SV.began = Date.UTC(2026, 10, 4, 12);
+    S.SV.regions = [{ id: "g1" }, { id: "g2" }]; S.settings.realmSleep = false; S.ST.dock = { docked: true, at: 1 }; S.UI.idle = false;
+    S.UI.home.f = "companion"; S.goto("home"); }); await page.waitForTimeout(400);
   let r = await gpress("up", 200); expect(r.ring === "settings" && r.p.regions.line.verb === "Go to Settings", "settings-walk: with the developer setting off the knob is there too: Companion ▲ is the Settings knob: " + JSON.stringify([r.ring, r.p.regions.line]));
   await page.evaluate(() => { window.__st.settings.realmSleep = true; window.__st.UI.home.f = "companion"; window.__st.goto("home"); }); await page.waitForTimeout(400);
   r = await gpress("up", 200); expect(r.ring === "settings" && r.p.regions.line.verb === "Go to Settings", "settings-walk: with it on, Companion ▲ is the Settings knob, the line says Go to Settings: " + JSON.stringify([r.ring, r.p.regions.line]));
   r = await gpress("down", 200); expect(r.ring === "companion", "settings-walk: the knob's ▼ is the Companion: " + r.ring);
   await page.evaluate(() => { window.__st.settings.realmSleep = true; });
-  r = await gpress("up", 200); r = await gpress("confirm", 500); expect(r.u.screen === "settings" && r.p.state === "settings" && r.ring === "realm" && r.l.back === "Vivarium", "settings-walk: ✓ on the knob opens Settings, the ring on the first row, ← Vivarium: " + JSON.stringify([r.u.screen, r.ring, r.l]));
+  r = await gpress("up", 200); r = await gpress("confirm", 500); expect(r.u.screen === "settings" && r.p.state === "settings" &&
+    r.ring === "realm" && r.l.back === "Vivarium",
+    "settings-walk: ✓ on the knob opens Settings, the ring on the first row, ← Vivarium: " + JSON.stringify([r.u.screen, r.ring, r.l]));
   r = await gpress("down"); expect(r.ring === "companion" && r.p.regions.detail.key === "companion", "settings-walk: ▼ is Your Companion, its detail: " + JSON.stringify([r.ring, r.p.regions.detail.key]));
   r = await gpress("down"); r = await gpress("down"); expect(r.ring === "sleep" && r.p.regions.sleep.dim === false && r.l.ok === null, "settings-walk: ▼ ▼ is Put this realm to sleep, docked and keyed: not dimmed, no ✓ yet: " + JSON.stringify([r.ring, r.p.regions.sleep, r.l]));
   r = await gpress("confirm"); expect(r.u.screen === "settings" && r.ring === "sleep", "settings-walk: ✓ does nothing on a row yet: " + JSON.stringify([r.u.screen, r.ring]));
   r = await gpress("down"); expect(r.ring === "sleep", "settings-walk: ▼ stops on the last row: " + r.ring);
   await page.evaluate(() => { window.__st.ST.dock = { docked: false, at: 1 }; }); await page.waitForTimeout(300);
-  { const p = await props(); cur.push({ lifted: true, focus: p.focus.cur, sleep: p.regions.sleep, detail: p.regions.detail.blocks.filter((b) => b.kind === "notice") }); expect(p.regions.sleep.dim === true && p.regions.detail.blocks.some((b) => b.kind === "notice" && b.text === "Dock your Companion · it signs the realm"), "settings-walk: lifted, the sleep row is dimmed and says why: " + JSON.stringify(p.regions.sleep)); }
+  { const p = await props(); cur.push({ lifted: true, focus: p.focus.cur, sleep: p.regions.sleep,
+    detail: p.regions.detail.blocks.filter((b) => b.kind === "notice") });
+    expect(p.regions.sleep.dim === true && p.regions.detail.blocks.some((b) => b.kind === "notice" &&
+    b.text === "Dock your Companion · it signs the realm"),
+    "settings-walk: lifted, the sleep row is dimmed and says why: " + JSON.stringify(p.regions.sleep)); }
   r = await gpress("back", 500); expect(r.u.screen === "home" && r.ring === "settings", "settings-walk: ← is Home with the ring on the Settings knob: " + JSON.stringify([r.u.screen, r.ring]));
-  await page.evaluate((snapJson) => { const S = window.__st, o = JSON.parse(snapJson); S.settings.realmSleep = o.rs; S.ST.dock = o.dock; if (o.map == null) localStorage.removeItem("mb-station-companions"); else localStorage.setItem("mb-station-companions", o.map); S.SV.v = o.sv.v; if (o.sv.began === undefined) delete S.SV.began; else S.SV.began = o.sv.began; if (o.sv.regions === undefined) delete S.SV.regions; else S.SV.regions = o.sv.regions; S.UI.home.f = "room"; S.goto("home"); }, snap); await page.waitForTimeout(300);
+  await page.evaluate((snapJson) => { const S = window.__st, o = JSON.parse(snapJson); S.settings.realmSleep = o.rs; S.ST.dock = o.dock;
+    if (o.map == null) localStorage.removeItem("mb-station-companions"); else localStorage.setItem("mb-station-companions", o.map);
+    S.SV.v = o.sv.v; if (o.sv.began === undefined) delete S.SV.began; else S.SV.began = o.sv.began;
+    if (o.sv.regions === undefined) delete S.SV.regions; else S.SV.regions = o.sv.regions; S.UI.home.f = "room"; S.goto("home"); }, snap);
+    await page.waitForTimeout(300);
 }
 { const file = path.resolve(here, "../../face/golden/journey-settings.json"), steps = Object.fromEntries(Object.entries(trace).filter(([id]) => id.startsWith("settings-"))), json = JSON.stringify({ _note: "Settings, journey on the face (lvgl-switch.md §2.8, gate check 5): per step, each key and the focus and intents the face said, the screen, the ring and the line after it. Written by tools/journey.mjs with JOURNEY_GOLDEN=write; never edited by hand.", steps }, null, 1) + "\n";
   if (process.env.JOURNEY_GOLDEN === "write") { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, json); console.log("wrote " + file); }
@@ -589,13 +764,20 @@ const benchIdle = () => page.waitForFunction(() => !window.__st.holding(), null,
   expect(!u.idle && JSON.stringify((await st()).dock) !== dockBefore, "the Dock key on Idle wakes and acts: " + JSON.stringify(u)); await press("dock", 400);
   // Idle: the first press only wakes (nothing moves, nothing opens, nothing is spent), on a screen that is not built and on Pods
   await toHome( 300); await page.evaluate(() => { window.__st.UI.idle = true; }); await page.waitForTimeout(400);
-  { const p = await props(), c = await page.evaluate(() => window.__st.check()); expect(p.idle === true && !p.frame.top && !p.frame.line && typeof p.frame.idle.line === "string" && !/\d/.test(p.frame.idle.line) && p.frame.idle.line.split(" ").filter(Boolean).length <= 6, "Idle sends its regions and one line, no frame: " + JSON.stringify(Object.keys(p.frame))); expect(JSON.stringify(c.log.type.map((t) => t.text)) === JSON.stringify(p.frame.idle.line ? [p.frame.idle.line] : []), "Idle shows its line and nothing else: " + JSON.stringify(c.log.type.map((t) => t.text))); await frameShot("page-idle", true); }
+  { const p = await props(), c = await page.evaluate(() => window.__st.check());
+    expect(p.idle === true && !p.frame.top && !p.frame.line && typeof p.frame.idle.line === "string" && !/\d/.test(p.frame.idle.line) &&
+    p.frame.idle.line.split(" ").filter(Boolean).length <= 6,
+    "Idle sends its regions and one line, no frame: " + JSON.stringify(Object.keys(p.frame)));
+    expect(JSON.stringify(c.log.type.map((t) => t.text)) === JSON.stringify(p.frame.idle.line ? [p.frame.idle.line] : []),
+    "Idle shows its line and nothing else: " + JSON.stringify(c.log.type.map((t) => t.text))); await frameShot("page-idle", true); }
   const e = (await st()).e; await press("confirm", 400); u = await ui();
   expect(!u.idle && u.screen === "home" && (await st()).e === e && (await props()).state === "home", "the first press on Idle only wakes: " + JSON.stringify(u));
   await press("research", 300); const f0 = await focusNow(); await page.evaluate(() => { window.__st.UI.idle = true; }); await page.waitForTimeout(400); await press("right", 400);
   expect(!(await ui()).idle && (await focusNow()) === f0 && (await ui()).screen === "pods", "on Pods the first press on Idle wakes and the ring stays: " + JSON.stringify([await ui(), f0, await focusNow()]));
 }
-await page.evaluate(() => { const S = window.__st; if (Array.isArray(S.SV.carried) && !S.SV.carried.length) delete S.SV.carried; localStorage.setItem(window.__st.saveKey, JSON.stringify({ ...S.SV, st: S.ST })); });   // R4b: the sections above that un-carried Dot left an empty carried list: the Companion's part is as the fixture has it
+// R4b: the sections above that un-carried Dot left an empty carried list: the Companion's part is as the fixture has it
+await page.evaluate(() => { const S = window.__st; if (Array.isArray(S.SV.carried) && !S.SV.carried.length) delete S.SV.carried;
+  localStorage.setItem(window.__st.saveKey, JSON.stringify({ ...S.SV, st: S.ST })); });
 const stored = await page.evaluate(() => JSON.parse(localStorage.getItem(window.__st.saveKey)));
 expect(stored.st.schema === 4 && stored.st.tray.length === (await st()).tray.length && stored.st.mibis.length === (await st()).mibis.length && JSON.stringify({ ...stored, st: undefined }) === companionBefore, "the save round-trips and the Companion's part is untouched");
 // 8. the CI smoke's presses, from a fresh world with no save
@@ -617,9 +799,16 @@ await page.evaluate(() => { window.__st.goto("vivarium"); }); await page.waitFor
 // met and unmet cells: the pad walks l1.focus.graph over the met and found cells only, ✓ on a cell opens its species (Level 2, not built yet: ← Library), ← there is Level 1 with the ring on that species, ← on Level 1 is Home with the ring
 // on the Library bezel and records the visit as seen, the Library key lands where the ring was left, and the card's species word up close opens Level 1 on its species.
 // The focus the face says and the intents are held to prototypes/face/golden/journey-library.json (gate check 5).
-const lpress = async (k, ms = 300) => { await said(); await press(k, ms); await page.waitForFunction(() => !window.__st.holding(), null, { timeout: 15000 }); const m = await said(), u = await ui(), p = await props(), l = p.frame?.line ?? {}; cur.push({ key: k, said: m, screen: u.screen, state: p.state ?? null, focus: (u.screen === "library" && p.state === "all") || u.screen === "library.species" ? p.focus.cur : u.screen === "home" ? u.home : null, ok: l.ok ?? null, subject: l.subject ?? null, back: l.back ?? null }); return { u, p, ring: p.focus?.cur }; };
+const lpress = async (k, ms = 300) => { await said(); await press(k, ms);
+  await page.waitForFunction(() => !window.__st.holding(), null, { timeout: 15000 }); const m = await said(), u = await ui(),
+  p = await props(), l = p.frame?.line ?? {}; cur.push({ key: k, said: m, screen: u.screen, state: p.state ?? null,
+  focus: (u.screen === "library" && p.state === "all") ||
+  u.screen === "library.species" ? p.focus.cur : u.screen === "home" ? u.home : null, ok: l.ok ?? null, subject: l.subject ?? null,
+  back: l.back ?? null }); return { u, p, ring: p.focus?.cur }; };
 // Level 2's pictures are made off the open path, one a tick (P1): wait until the props name the one wanted, and say how long it took from the key (the swap-in time)
-const landed = async (what, test, from) => { await page.waitForFunction(test, null, { timeout: 20000 }).catch(() => fail("library-l2: " + what + " never landed")); const ms = Date.now() - from; console.log(`# library-l2: ${what} landed ${ms} ms after the key (the swap-in, on the page's own warm ticks)`); return ms; };
+const landed = async (what, test, from) => { await page.waitForFunction(test, null,
+  { timeout: 20000 }).catch(() => fail("library-l2: " + what + " never landed")); const ms = Date.now() - from;
+  console.log(`# library-l2: ${what} landed ${ms} ms after the key (the swap-in, on the page's own warm ticks)`); return ms; };
 { stepOf("library-l1");
   await page.evaluate(() => { const U = window.__st.UI; U.home.f = "library"; window.__st.goto("home"); }); await page.waitForTimeout(400);
   let r = await lpress("confirm", 500);
@@ -629,7 +818,10 @@ const landed = async (what, test, from) => { await page.waitForFunction(test, nu
   r = await lpress("back", 400); expect(r.u.screen === "home" && r.u.home === "library", "library-l1: ← on Level 1 is Home with the ring on the Library bezel: " + JSON.stringify([r.u.screen, r.u.home])); }
 // Q1, the fresh-world loop on the face: from no save, the sandbox has no Companion walking, so the one crate is the developer panel's seed (seedCrate); everything after is keys. Home, Dock, Cargo opens the crate,
 // Pods identifies the pod, Create grows the founder (nothing read: all of it stays a surprise), the Incubator's bud is grown now and opened, the hatch lands in the meet, the first ✓ opens the namer, Done keeps the name, ← is the whole, ← is Home.
-{ const loop = async (k, what, until) => { await page.evaluate((k) => window.__st.act(k), k); await page.waitForTimeout(120); await page.waitForFunction(() => !window.__st.holding(), null, { timeout: 15000 }); if (until) await page.waitForFunction(until, null, { timeout: 12000 }).catch(() => fail("fresh-loop: " + what + " (never happened): ")); await page.waitForTimeout(150); };
+{ const loop = async (k, what, until) => { await page.evaluate((k) => window.__st.act(k), k); await page.waitForTimeout(120);
+  await page.waitForFunction(() => !window.__st.holding(), null, { timeout: 15000 });
+  if (until) await page.waitForFunction(until, null, { timeout: 12000 }).catch(() => fail("fresh-loop: " + what + " (never happened): "));
+  await page.waitForTimeout(150); };
   await toHome( 300);
   await page.evaluate(() => window.__st.seedCrate("S01", 1, 4242));
   await loop("dock", "the Dock key docks and the crate opens at the dock: the Nursery takes the pod", () => window.__st.ST.dock.docked && window.__st.UI.screen === "pods");
@@ -644,7 +836,10 @@ const landed = async (what, test, from) => { await page.waitForFunction(test, nu
   await loop("confirm", "✓ Open now asks first: the Hatch now | Wait panel", () => window.__st.props?.overlay?.form === "hatchnow");
   await loop("left", "◀ the ring from Wait to Hatch now", () => window.__st.props?.overlay?.focus?.cur === "card.grow");
   await loop("confirm", "✓ Hatch now (the bar, the door, the hatch, then the meet)", () => window.__st.UI.screen === "habitat");
-  { const p = await props(); expect(p.screen === "habitat" && p.state === "meet" && p.focus.cur === "resident" && /^Name /.test(p.frame.line.ok) && !p.overlay, "fresh-loop: the hatch lands in the meet with the ring on the resident, ✓ Name it: " + JSON.stringify([p.state, p.focus.cur, p.frame.line.ok])); }
+  { const p = await props(); expect(p.screen === "habitat" && p.state === "meet" && p.focus.cur === "resident" &&
+    /^Name /.test(p.frame.line.ok) && !p.overlay,
+    "fresh-loop: the hatch lands in the meet with the ring on the resident, ✓ Name it: " + JSON.stringify([p.state, p.focus.cur,
+    p.frame.line.ok])); }
   await loop("confirm", "the meet's first ✓ opens the namer", () => window.__st.props?.overlay?.id === "namer");
   { const p = await props(); expect(p.overlay.focus.cur === "act.done" && p.state === "rest", "fresh-loop: the namer is open, the ring on Done: " + JSON.stringify([p.overlay.focus.cur, p.state])); }
   await loop("confirm", "Done keeps the name", () => !window.__st.props?.overlay);
@@ -655,8 +850,14 @@ const landed = async (what, test, from) => { await page.waitForFunction(test, nu
 { stepOf("library-l1-found");
   await page.evaluate(() => { const S = window.__st, st = S.ST; st.knownIds = ["S01", "S03", "S09"]; st.metIds = ["S04"]; S.fillGuide("S03", 0.55); S.fillGuide("S09", 1); S.UI.home.f = "room"; S.UI.lib.l1 = null; S.goto("home"); }); await page.waitForTimeout(400);
   let r = await lpress("library", 500);
-  expect(r.u.screen === "library" && r.p.state === "all" && r.ring === "cell.S01" && JSON.stringify(r.p.focus.targets.map((t) => t.id)) === JSON.stringify(["cell.S01", "cell.S03", "cell.S04", "cell.S09"]), "library-l1: the Library key opens Level 1, the met and found cells the targets, the ring on the first: " + JSON.stringify([r.u.screen, r.ring, r.p.focus.targets]));
-  expect(r.p.frame.top.readout?.text === "All species" && r.p.frame.line.ok === "Open Loika" && r.p.frame.line.back === "Vivarium" && r.p.frame.line.subject === "New looks" && ["S03", "S09"].every((id) => r.p.regions.cells.find((c) => c.id === id).glint), "library-l1: the readout, ✓ Open Loika, the looks new this visit, ← Vivarium: " + JSON.stringify([r.p.frame.top.readout, r.p.frame.line, r.p.regions.cells.filter((c) => c.glint).map((c) => c.id)]));
+  expect(r.u.screen === "library" && r.p.state === "all" && r.ring === "cell.S01" &&
+    JSON.stringify(r.p.focus.targets.map((t) => t.id)) === JSON.stringify(["cell.S01", "cell.S03", "cell.S04", "cell.S09"]),
+    "library-l1: the Library key opens Level 1, the met and found cells the targets, the ring on the first: " + JSON.stringify([r.u.screen,
+    r.ring, r.p.focus.targets]));
+  expect(r.p.frame.top.readout?.text === "All species" && r.p.frame.line.ok === "Open Loika" && r.p.frame.line.back === "Vivarium" &&
+    r.p.frame.line.subject === "New looks" && ["S03", "S09"].every((id) => r.p.regions.cells.find((c) => c.id === id).glint),
+    "library-l1: the readout, ✓ Open Loika, the looks new this visit, ← Vivarium: " + JSON.stringify([r.p.frame.top.readout, r.p.frame.line,
+    r.p.regions.cells.filter((c) => c.glint).map((c) => c.id)]));
   r = await lpress("right", 250); expect(r.ring === "cell.S03", "library-l1: ▶ skips the unmet S02: " + r.ring);
   r = await lpress("right", 250); expect(r.ring === "cell.S04", "library-l1: ▶ is the met S04: " + r.ring);
   r = await lpress("down", 250); expect(r.ring === "cell.S09", "library-l1: ▼ is the nearest cell ahead, S09: " + r.ring);
@@ -665,7 +866,9 @@ const landed = async (what, test, from) => { await page.waitForFunction(test, nu
   r = await lpress("right", 250); r = await lpress("right", 250); expect(r.ring === "cell.S04" && r.p.frame.line.ok === "Open Hiljan", "library-l1: ▶ ▶ is the met S04, ✓ Open Hiljan: " + JSON.stringify([r.ring, r.p.frame.line]));
   await page.evaluate(() => window.__st.libraryWarm()); await page.waitForTimeout(200);   // the cell pictures made (in play, off the open path)
   await frameShot("page-library-spread", true);
-  r = await lpress("confirm", 400); expect(r.u.screen === "library.species" && r.p.state === "board" && r.ring.startsWith("row.") && r.p.frame.line.ok?.startsWith("Open ") && r.p.frame.line.back === "Library", "library-l2: ✓ on the met S04 is its board, the ring on a row: " + JSON.stringify([r.u.screen, r.p.state, r.ring, r.p.frame.line]));
+  r = await lpress("confirm", 400); expect(r.u.screen === "library.species" && r.p.state === "board" && r.ring.startsWith("row.") &&
+    r.p.frame.line.ok?.startsWith("Open ") && r.p.frame.line.back === "Library",
+    "library-l2: ✓ on the met S04 is its board, the ring on a row: " + JSON.stringify([r.u.screen, r.p.state, r.ring, r.p.frame.line]));
   r = await lpress("confirm", 300); expect(r.u.screen === "library.species" && r.p.state === "open" && r.p.frame.line.back === "Hiljan", "library-l2: ✓ on a row opens its chapter, ← names the kind: " + JSON.stringify([r.u.screen, r.p.state, r.p.frame.line]));
   r = await lpress("back", 300); expect(r.p.state === "board" && r.ring.startsWith("row."), "library-l2: ← is the board, the ring on the row: " + JSON.stringify([r.p.state, r.ring]));
   r = await lpress("back", 400); expect(r.u.screen === "library" && r.ring === "cell.S04", "library-l1: ← from Level 2 is Level 1 with the ring on that species: " + JSON.stringify([r.u.screen, r.ring]));
