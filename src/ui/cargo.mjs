@@ -107,9 +107,9 @@ function move_score(action, dx, dy) {
   return along <= MOVE_MIN ? -1 : along + across * 2;
 }
 
-// Moves the brackets to the nearest place the way the pad points; false when no place lies that way (cargo_key then returns CASE_LOG or
-// CASE_RIDING). ◀ ▶ stay in the brackets' row (the places that share their middle line); ▲ ▼ look at every place.
-function sel_move(action) {
+// The nearest place the way the pad points from the brackets, or -1 when no place lies that way. ◀ ▶ stay in the brackets' row (the places
+// that share their middle line); ▲ ▼ look at every place.
+function sel_target(action) {
   const cx = cv.x[cv.sel] + (cv.w[cv.sel] >> 1);
   const cy = cv.y[cv.sel] + (cv.h[cv.sel] >> 1);
   let best = -1;
@@ -120,6 +120,12 @@ function sel_move(action) {
     const score = move_score(action, cv.x[i] + (cv.w[i] >> 1) - cx, cv.y[i] + (cv.h[i] >> 1) - cy);
     if (score >= 0 && score < best_score) { best_score = score; best = i; }
   }
+  return best;
+}
+
+// Moves the brackets to the nearest place the way the pad points; false when none lies that way (cargo_key turns the page instead).
+function sel_move(action) {
+  const best = sel_target(action);
   if (best < 0) return 0;
   state.sel_kind = cv.kind[best];
   state.sel_idx = cv.idx[best];
@@ -147,9 +153,12 @@ function cargo_back_word() {
 }
 
 // The words of the Case's bottom line: what ✓ does ('' for nothing), the way back, "field", and the pages either side ("◀ Log, her pages ·
-// ▶ Riding", the shorter form when the long one does not fit).
+// ▶ Riding", the shorter form when the long one does not fit). "▶ Riding" shows only where ▶ turns the page: the brackets on the last
+// place of their row; elsewhere the foot keeps its "◀ Log" part.
 export function cargo_line_set(ok, back = cargo_back_word(), pages = 1) {
-  line_show(obj.row, { ok: type_clean(ok), back: type_clean(back), forms: pages ? WORD_CASE_PAGES.map(type_clean) : [] });
+  const riding = sel_target(ACT_RIGHT) < 0;
+  const forms = WORD_CASE_PAGES.map((form) => type_clean(riding ? form : form.split(' · ')[0]));
+  line_show(obj.row, { ok: type_clean(ok), back: type_clean(back), forms: pages ? forms : [] });
 }
 
 export function cargo_is_open() {
