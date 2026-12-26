@@ -1,7 +1,7 @@
 // A note made at this press from its parts (game_note_add's record without the record), as the creatures' lines make theirs: the line
 // of what a creature's ease did, its meal, its settle. Equal notes are kept once, at age 0, as game_note_add keeps them (state/game.mjs
 // holds the arrays and their writers' rules); every call is counted in note_made.
-import { NOTE_MAX } from '../data/day.mjs';
+import { NOTE_MAX, NOTE_PRI_DAY } from '../data/day.mjs';
 
 // The place in this press's notes of the one equal in kind and numbers, or -1.
 function note_find(game, kind, first, second) {
@@ -26,6 +26,11 @@ export function game_note_say(game, kind, first, second, pri) {
   game.note_pri[at] = pri;
   game.note_age[at] = 0;
   game.note_n = at + 1;
+}
+
+// A note of the day's own priority (dusk, night, the turn, his Rupar's digs).
+export function game_note_say_day(game, kind, first, second) {
+  game_note_say(game, kind, first, second, NOTE_PRI_DAY);
 }
 
 // A full list makes room for a note of priority `pri`: the quietest note under it (the oldest of the quietest) goes. 1 when room was made.

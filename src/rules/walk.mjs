@@ -5,12 +5,12 @@
 // lifts the veil round the explorer; a refusal says why in the message box.
 import {
   DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, DIR_DX, DIR_DY, DIR_COUNT, WHY_OPEN, WHY_EDGE, WHY_RIM, WHY_BLOCKED,
-  T_WATER, T_ROCK, T_TRUNK, T_DEEP, T_WADE, T_SCREE, T_BANK, PRESS_STONE, PRESS_TREE,
+  T_WATER, T_ROCK, T_TRUNK, T_DEEP, T_WADE, T_SCREE, PRESS_STONE, PRESS_TREE,
 } from '../data/walk.mjs';
 import {
   ACT_UP, ACT_DOWN, ACT_LEFT, ACT_RIGHT, EV_MOVED, EV_REFUSED, MSG_BLOCK_WATER, MSG_BLOCK_TREE, MSG_BLOCK_STONE, MSG_BLOCK_ROCK,
   MSG_BLOCK_THING, MSG_BLOCK_VEILED, MSG_BLOCK_LOIKA, MSG_BLOCK_CREATURE, MSG_BLOCK_SLAB, MSG_BLOCK_POD, MSG_BLOCK_WADE,
-  MSG_BLOCK_SCREE, MSG_BLOCK_BANK,
+  MSG_BLOCK_SCREE,
   MSG_POD_SHUT, MSG_CASE_FULL,
 } from '../data/codes.mjs';
 import {
@@ -30,17 +30,18 @@ import { seen_walk_lift, seen_check_walked, seen_is_seen } from './seen.mjs';
 import { front_new, front_at, front_stops, FRONT_SLAB, FRONT_POD, FRONT_FRUIT, FRONT_STONE } from './front.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { partner_follow } from './partner.mjs';
+import { partner_dig_back } from './partner-dig.mjs';
 import { partner_nose_step } from './partner-nose.mjs';
 import { moment_nap_wake_at } from './moment.mjs';
 
 const front = front_new();
 
-// The words for a tile that blocks by its kind alone (water, a wade, scree, a bank), or -1 for a kind that says more.
+// The words for a tile that blocks by its kind alone (water, a wade, scree), or -1 for a kind that says more.
 function kind_block_message(kind) {
   if (kind === T_WATER || kind === T_DEEP) return MSG_BLOCK_WATER;
   if (kind === T_WADE) return MSG_BLOCK_WADE;
   if (kind === T_SCREE) return MSG_BLOCK_SCREE;
-  return kind === T_BANK ? MSG_BLOCK_BANK : -1;
+  return -1;
 }
 
 // The words for the ground itself: its kind, then a tree, a pressed stone, else rock.
@@ -148,6 +149,7 @@ export function walk_press(game, lv, dir) {
     walk_refused(game, lv, why, dir);
     return;
   }
+  partner_dig_back(game);   // the Rupar who dug a way is at his heel again
   partner_follow(game, game.x, game.y);   // her partner at his heel steps into the tile he leaves
   game_step_to(game, game.x + DIR_DX[dir], game.y + DIR_DY[dir]);
   walk_arrive(game, lv);

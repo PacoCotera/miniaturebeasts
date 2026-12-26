@@ -156,28 +156,49 @@ function wait_line_top(game, why) {
   else if (game.beats_made !== before.beats) game_note_top(game, MSG_HAB_BEAT);
 }
 
-// Up to KEEP_MAX waits (fewer when a rest at camp has less light left), each read before and after, until one of the stops: why it ended
-// (KEEP_TEN at the count). `i` is the creature the hold is on, or -1 for none; `offered` the id of the one being offered fruit, or -1.
-function keep_waits(game, lv, places, i, offered) {
-  const max = game.rest.on === 1 ? Math.min(KEEP_MAX, rest_left(game)) : KEEP_MAX;
+// What is read before a hold's first wait: the ease of the creature the hold is on (`i`, -1 for none), and the bed line he stands at.
+function keep_begin(game, lv, i) {
   before.ease = i >= 0 ? game_here(game).cr_ease[i] : 0;
   before.bed = follow_bed_near(game, lv);   // her own tell playing does not lift the filter
   const her = before.bed >= 0 ? slot_of(game_here(game), before.bed) : -1;
   before.bed_ease = her >= 0 ? game_here(game).cr_ease[her] : 0;
+}
+
+// One wait, read before and after: why the hold stops after it (KEEP_*), or -1 to go on.
+function keep_wait_once(game, lv, places, i, offered) {
+  before.rain = rain_now(game, lv);
+  before.part = day_part(game.spent);
+  before.plates = game.dock.exp_shield;
+  before.tells = game.tells_made;
+  before.beats = game.beats_made;
+  before.bed_told = before.bed >= 0 && game.told.has(before.bed) ? 1 : 0;
+  tells_take(game);
+  wait_light(game, lv, places, offered);
+  const why = keep_stop(game, lv, i);
+  wait_line_top(game, why);
+  return why;
+}
+
+// Up to KEEP_MAX waits (fewer when a rest at camp has less light left), each read before and after, until one of the stops: why it ended
+// (KEEP_TEN at the count). `i` is the creature the hold is on, or -1 for none; `offered` the id of the one being offered fruit, or -1.
+function keep_waits(game, lv, places, i, offered) {
+  const max = game.rest.on === 1 ? Math.min(KEEP_MAX, rest_left(game)) : KEEP_MAX;
+  keep_begin(game, lv, i);
   for (let count = 0; count < max; count++) {
-    before.rain = rain_now(game, lv);
-    before.part = day_part(game.spent);
-    before.plates = game.dock.exp_shield;
-    before.tells = game.tells_made;
-    before.beats = game.beats_made;
-    before.bed_told = before.bed >= 0 && game.told.has(before.bed) ? 1 : 0;
-    tells_take(game);
-    wait_light(game, lv, places, offered);
-    const why = keep_stop(game, lv, i);
-    wait_line_top(game, why);
+    const why = keep_wait_once(game, lv, places, i, offered);
     if (why >= 0) return why;
   }
   return KEEP_TEN;
+}
+
+// The waits of a help of his partner's, each one of her actions, with the stops of a hold: how many were made before a stop, `count` when
+// none came before the last (a stop after the last wait comes too late to matter).
+export function keep_help(game, lv, places, count) {
+  keep_begin(game, lv, -1);
+  for (let made = 1; made <= count; made++) {
+    if (keep_wait_once(game, lv, places, -1, OFFER_NONE) >= 0 && made < count) return made;
+  }
+  return count;
 }
 
 // Does the night's rest run to dawn here: at the camp (where the expedition was set out from), or at night by a found landmark (within two

@@ -10,7 +10,7 @@ import { expedition_press, expedition_put_down, expedition_next } from './rules/
 import { her_page_screen } from './rules/her-screen.mjs';
 import { keep_wait_row } from './rules/keep.mjs';
 import { partner_stay, partner_come } from './rules/partner.mjs';
-import { partner_heel, partner_nosing, partner_waits } from './state/partner-lights.mjs';
+import { partner_heel, partner_away, partner_waits } from './state/partner-lights.mjs';
 import { night_her_cancel } from './rules/night.mjs';
 import { cassettes_card_close } from './rules/cassette.mjs';
 import { end_far, end_run } from './rules/end.mjs';
@@ -58,7 +58,7 @@ function menu_press(game, held, action) {
 
 // The menu opens with her page's row when a Loika met is in sight and with the Wait row the place's rules give (keep_wait_row).
 function menu_up(game, sealed) {
-  const partner = partner_heel(game) + 2 * partner_nosing(game) + 3 * partner_waits(game);
+  const partner = partner_heel(game) + 2 * partner_away(game) + 3 * partner_waits(game);
   menu_open(game, sealed, her_page_screen(game), keep_wait_row(game), partner);
 }
 

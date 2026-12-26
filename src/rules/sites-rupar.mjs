@@ -94,6 +94,15 @@ export function sites_bank(lv, out) {
 
 const BANKS = { count: 0, left: new Uint8Array(BANK_SITES_MAX), lip: new Uint8Array(BANK_SITES_MAX) };
 
+// The bank sites of the place, in a record the next call writes over: { count, left, lip } as sites_bank gives them.
+export function sites_banks_of(lv) {
+  sites_bank(lv, BANKS);
+  return BANKS;
+}
+
+// The foot row of the cut whose lip row is `lip`.
+export const bank_foot = (lip) => lip + FACE_ROWS + 1;
+
 // The candidates of each place, one function each: with `pick` -1 they count, with a number they write candidate `pick` into `out`.
 function fruit_nth(level, pick, out) {
   let seen = 0;
