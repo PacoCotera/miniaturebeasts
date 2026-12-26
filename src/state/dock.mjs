@@ -236,8 +236,7 @@ export function dock_refused_put(dock, seq, id, why) {
 }
 
 // A trip made at the end of an expedition (days and places walked; an empty one too; the oldest goes when the list is full).
-export function dock_trip_put(dock, trip) {
-  const { num, places, storm, days, walked } = trip;
+export function dock_trip_put(dock, num, places, storm) {
   if (dock.trip_n >= TRIP_MAX) {
     for (let i = 0; i < TRIP_MAX - 1; i++) trip_move(dock, i, i + 1);
     dock.trip_n = TRIP_MAX - 1;
@@ -247,11 +246,17 @@ export function dock_trip_put(dock, trip) {
   dock.trip_partner[at] = -1;
   dock.trip_places[at] = places;
   dock.trip_storm[at] = storm;
-  dock.trip_days[at] = days;
-  dock.trip_walked[at] = walked;
+  dock.trip_days[at] = 0;
+  dock.trip_walked[at] = 0;
   dock.trip_carried_n[at] = dock.carried_n;
   for (let k = 0; k < CARRY_MAX; k++) dock.trip_carried[at * CARRY_MAX + k] = k < dock.carried_n ? dock.carried[k] : 0;
   dock.trip_n += 1;
+}
+
+// The days and places walked of the trip just put (the last one).
+export function dock_trip_span(dock, days, walked) {
+  dock.trip_days[dock.trip_n - 1] = days;
+  dock.trip_walked[dock.trip_n - 1] = walked;
 }
 
 function trip_move(dock, to, from) {
