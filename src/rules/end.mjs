@@ -158,6 +158,16 @@ function end_clear(game) {
   her_fruit_put(game.her, -1, -1);   // what the walk held does not outlast it
 }
 
+// The days the expedition lasted, counted from the day it set out on; 0 when that day is not known (an old save's), never a wrong number.
+function end_days(game) {
+  return game.out_day >= 0 ? game.days - game.out_day + 1 : 0;
+}
+
+// No night passed since the set-out; an unknown set-out day is the day the game was loaded on, for this test only.
+function waited_day(game) {
+  return game.days === (game.out_day >= 0 ? game.out_day : game.load_day);
+}
+
 // "End expedition", ✓ in the Case: the expedition ends and the report is on view. Nothing explored seals nothing and the finds stay; an
 // empty hold seals none; a full Bay keeps the finds in the hold; else the hold goes into the next place of the Bay as one crate. A Loika's
 // pod that slept through the night goes home in the crate (END_NIGHT), or, with the Bay full, is set on the ground beside him.
@@ -171,13 +181,12 @@ export function end_run(game, world) {
   const places = end_places(game);
   const branch = end_branch(game);
   end_weather(game, branch, trip);
-  const out_day = game.out_day >= 0 ? game.out_day : game.load_day;   // unknown (an old save's): the load day, for the waited test only
-  const days = game.out_day >= 0 ? game.days - game.out_day + 1 : 0;   // 0: not known, never a wrong number
+  const days = end_days(game);
   const tier = walk_tier(game, world);
   game_set_phase(game, PHASE_SEALED);
   end_plates(game, branch);   // a break: nothing is sealed, the hold is emptied and the plates are 0, explored or not
   // nothing explored and no night passed: the world waits, the finds stay in the hold (a break loses them), the expedition's number holds
-  if (places === 0 && game.days === out_day) {
+  if (places === 0 && waited_day(game)) {
     const waited = report_kind(branch, REP_WAITED);
     report_set(game.report, { kind: waited, number: expedition_count, days, places, tier, data: 0, acts: game.moments }, NO_CRATE);
     trip_walk_clear(game.trip);
