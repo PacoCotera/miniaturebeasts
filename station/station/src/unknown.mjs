@@ -1,4 +1,6 @@
-// The calm "unknown" (Fix 1b part 1): the founder's picture where a chapter is unread, in place of the frost checkerboard. The art director's rules A, B and C (masters-pods 71968ccc; the 10-15 rulings of fb019190: 12 % contrast, a veil never lifts a pixel above its own luminance, the ghost scaled once as a whole; the oracle, with Coat winning the tie, is de07769d)
+// The calm "unknown" (Fix 1b part 1): the founder's picture where a chapter is unread, in place of the frost checkerboard. The
+// art director's rules A, B and C (masters-pods 71968ccc; the 10-15 rulings of fb019190: 12 % contrast, a veil never lifts a
+// pixel above its own luminance, the ghost scaled once as a whole; the oracle, with Coat winning the tie, is de07769d)
 // (art/station-masters/pods/concepts/unknown/, unknown-proof.py is the oracle, at de07769d); the architect's ruling lets a code-made transform ship on the painted layer only for the ids the signed treatment names, pass 3 only.
 //   clear   an unread doing: no veil at all, the picture as it is (rule A)
 //   veil    an unread look (rule B): VEIL at 60 % blended into the picture's own colour, on that look's region only; never brighter than the picture, pixel by pixel (the pixel is scaled down to the picture's luma, hue kept)

@@ -10,7 +10,10 @@ import { binFor, LOCI } from "../../species/framework/catalogue.mjs";
 import * as T from "./sitting.mjs";
 import * as Lib from "./library.mjs";
 
-const h = (tag, attrs = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === "class") el.className = v; else if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else if (k === "html") el.innerHTML = v; else el.setAttribute(k, v); } for (const kid of kids) el.append(kid); return el; };
+const h = (tag, attrs = {}, ...kids) => { const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === "class") el.className = v;
+  else if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else if (k === "html") el.innerHTML = v; else el.setAttribute(k, v);
+  } for (const kid of kids) el.append(kid); return el; };
 const opt = (v, label, sel) => h("option", { value: v, ...(sel ? { selected: "" } : {}) }, label ?? v);
 let root = null, out = null;
 export function devOpen() { return !!root && !root.hidden; }
