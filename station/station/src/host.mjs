@@ -15,7 +15,7 @@ import { podsProps, nurseryPlate } from "./views/pods-props.mjs";
 import { req as reqOf } from "./views/requests.mjs";
 import { cuesOf, originWord, answerOf, setMetrics as setCarryMetrics } from "./carry.mjs";
 import { capLine } from "./views/words.mjs";
-import { goalWords, companionWords, statusWords, nearestWords } from "./views/goal-words.mjs";
+import { goalWords, companionWords, statusWords, nearestWords, footCells } from "./views/goal-words.mjs";
 import { mibiPictureOf, mibiReq } from "./views/home-props.mjs";
 import { dropLight } from "./light-grade.mjs";
 import { readyPortraitName } from "./sitting.mjs";
@@ -328,7 +328,7 @@ export function screenProps(plate, plateUp = false) {
   if (UI.keep && holdOn()) { line.subject = SPECS.frame.strings.keep; const kc = SPECS.frame.regions.marks.roomCue?.confirm; if (kc && assetEntry(kc)) ids.add(kc); }   // F5b: ✓ was let go early: "Keep holding [✓ cap]" in the middle slot for hold.keepMs
   { const cues = cuesOf({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, specs: SPECS }); if (cues.length) line.keys = cues; if (UI.teach && cues.some((c) => c.key === UI.teach.key)) line.subject = SPECS.frame.strings.teach[UI.teach.key]; }   // the first time a key has a cue its line stands in the middle slot (intents/frame.mjs teachTick)   // the colour keys that would carry what the ring is on (carry.mjs): the key's icon and a word, left of ←   // the frame's notice on every screen unless the screen has its own
   for (const c of line.keys ?? []) { const id = SPECS.frame.regions.marks.roomCue?.[c.room]; if (id && assetEntry(id)) ids.add(id); }   // each cue's 16 px room mark goes to the face with the screen (a screen's own cue, as the Nursery's blue key, among them)
-  { if (plateUp && plate && line.subject === plate) line.subject = ""; const gl = goalNow(); if (gl && !line.subject) line.subject = gl.text; }   // the goal on every room: the middle slot, where the screen has no line of its own there (the arrival's own line, "Your first pod is inside", stands over the goal)   // the plate says it now: the foot's middle says the same words only once the plate is gone
+  { if (plateUp && plate && line.subject === plate) line.subject = ""; const gl = goalNow(); if (gl && !line.subject) Object.assign(line, footCells(gl, line.need)); }   // the goal on every room: the middle slot, where the screen has no line of its own there (the arrival's own line, "Your first pod is inside", stands over the goal)   // the plate says it now: the foot's middle says the same words only once the plate is gone
   { const back = originWord({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, specs: SPECS }); if (back && line.back) line.back = back; }   // after a carry ← goes back to where it started: the way back names that place
   for (const k of ["ok", "subject", "need"]) if (typeof line[k] === "string") line[k] = capLine(line[k]);   // each of the line's three is a line and takes its capital, once, here (views/words.mjs capLine)
   if (body.top?.readout) top.readout = body.top.readout;   // the top bar's readout after the title (the Library's levels)

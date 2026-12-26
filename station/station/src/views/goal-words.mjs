@@ -26,6 +26,14 @@ export function aboardWords(sv, frame) {
   const list = things.length > 2 ? [things.slice(0, -1).join(", "), things.at(-1)] : things;
   return fill(frame.strings.goal.expOutAboard, { things: list.join(" and "), stay });
 }
+// The foot's cells for the goal (UI ruling 12-26): the middle says the goal's words; docked mid-expedition with something aboard the whole line is
+// "The expedition is still out · <hold part>" and it breaks at " · ": the middle keeps "The expedition is still out" and the right cell the hold part
+// when it has nothing of its own (`need` empty); when the right cell has its own words, the middle shows only the hold part. Returns { subject, need? }.
+export function footCells(goal, need) {
+  const [head, hold] = goal.aim === "expOut" ? goal.text.split(" · ") : [goal.text];
+  if (!hold) return { subject: goal.text };
+  return need ? { subject: hold } : { subject: head, need: hold };
+}
 // The empty room's nursery plate (no mibi yet): while a pod is on the shelf or growing, or a young waits in her capsule, it says what the foot's middle says (the goal's line); with no pod, null and the plate keeps its own words.
 export function podPlateWords(st, sv, settings, docked, frame) {
   if (!frame || !(st.tray.length || st.bud || S.waitingYoung(st))) return null;
