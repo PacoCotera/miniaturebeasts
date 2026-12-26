@@ -27,6 +27,7 @@ import { keep_runs_to_part } from './keep.mjs';
 import { follow_bed_here } from './follow.mjs';
 import { feed_takes } from './feed.mjs';
 import { habit_asleep } from './habit.mjs';
+import { note_range, note_habit_made } from './note.mjs';
 import { creatures_rt_part } from './night.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { sight_reaches, sight_on_screen } from './sight.mjs';
@@ -78,11 +79,12 @@ function playing_or_asleep(game, place, i) {
 }
 
 // How early creature `i` comes among those in view who play or sleep: one who plays a habit before any who sleeps; among those who play,
-// the one whose tell was shown (game.told) first; then the one he follows.
+// one whose note at his range is still to make, then one whose tell was shown (game.told), then the one he follows.
 function playing_rank(game, place, i) {
   const plays = place.cr_hab[i] !== HAB_NONE;
   const told = plays && game.told.has(place.cr_id[i]);
-  return (plays ? 4 : 0) + (told ? 2 : 0) + (place.cr_id[i] === game.her.follow ? 1 : 0);
+  const to_note = plays && note_habit_made(game, i, note_range(cheb(place.cr_x[i], place.cr_y[i], game.x, game.y))) === 0;
+  return (plays ? 8 : 0) + (to_note ? 4 : 0) + (told ? 2 : 0) + (place.cr_id[i] === game.her.follow ? 1 : 0);
 }
 
 // A creature that keeps a routine, in view and at ease, playing a habit or asleep, on a tile he sees and on the screen, or -1: the first

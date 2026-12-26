@@ -257,7 +257,7 @@
    },
    "copies": {
     "title": "Copies of your realm",
-    "last": "Last at the Caddy {time}",
+    "last": "Last docked {time}",
     "count": "{n} kept",
     "none": "None yet"
    },
@@ -324,7 +324,7 @@
    },
    "sleeping": {
     "title": "Sleeping realms",
-    "none": "None yet",
+    "none": "None yet. A sleeping realm is one put away to rest. You can wake it.",
     "count": "{n} sleeping, newest first",
     "see": "See them",
     "foot": "Press ✓ to see them."
@@ -349,7 +349,7 @@
   "copies": {
    "title": "Copies of your realm",
    "back": "Settings",
-   "dock": "At the Caddy · {when}",
+   "dock": "When you docked · {when}",
    "kept": "Before bringing back · {when}",
    "yesterday": "Yesterday · {day}",
    "week": "Week of {day}",

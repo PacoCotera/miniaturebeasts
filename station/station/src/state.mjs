@@ -856,11 +856,13 @@ const counted = (T, n, max) => (n === 1 ? needLine(T.noticeOne) : needLine(T.not
 // and the bottom line are about (her name and "waits", as her capsule says it).
 export const waitingYoung = (st) => {
   const at = st.caps.findIndex((slot) => slot?.young != null);
-  return at < 0 ? null : { capsule: at, mibi: st.caps[at].mibi };
+  return at < 0 ? null : { capsule: at, mibi: st.caps[at].mibi, unnamed: !!st.caps[at].unnamed };
 };
-const youngNeed = ({ mibi }) => ({ text: needLine(NEEDS.youngWaits.notice, { name: cap(mibi.name) }), act: "pods",
+// Before she is named the line says "She" (the namer is how she gets her name).
+const youngWho = ({ mibi, unnamed }) => (unnamed ? "She" : cap(mibi.name));
+const youngNeed = (y) => ({ text: needLine(NEEDS.youngWaits.notice, { name: youngWho(y) }), act: "pods",
   label: needLine(NEEDS.youngWaits.label) });
-const youngGoal = ({ mibi }) => ({ key: "youngWaits", name: cap(mibi.name), step: { key: "youngWaits" },
+const youngGoal = (y) => ({ key: "youngWaits", name: youngWho(y), step: { key: "youngWaits" },
   probe: null, meanwhile: null });
 // portrait: the name of the mibi whose portrait crate is ready (sitting.mjs readyPortraitName), docked or away; counted apart from the walk crates (strings.needs.portrait).
 export function need(st, sv, settings = DEFAULT_SETTINGS, ui = {}, portrait = "") {
