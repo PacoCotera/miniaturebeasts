@@ -8,7 +8,7 @@ import { ringOf } from "../views/nursery-props.mjs";
 import { dims, slots, firstFor, maxFirst } from "../shelf-layout.mjs";
 import { cassetteRows } from "../cassette-shelf.mjs";
 import { podOfRow, rowRefusal, putIn, takeOut, growPod, ownParents, essenceOf } from "../cassette-use.mjs";
-import { fill } from "../views/words.mjs";
+import { fill, counted } from "../views/words.mjs";
 import { openReady } from "./incubator.mjs";
 import { backToHolds } from "./holds.mjs";
 import { openForYoung } from "./hatchcard.mjs";
@@ -206,7 +206,7 @@ function confirmCapsule(h, { ring, caps, rows, set, dim }) {
   }
   // ✓ on a free capsule: choose a pod for it (a pod row, never a cassette row)
   if (cap.state === "free" && rows.length) { ui.chosenCap = ring.i; ui.lastCap = ring.i; return toList(h, set, dim, rows.length); }
-  if (cap.state === "free" && S.anyRests(h.st) && !S.pairableNow(h.st, h.sv, h.settings)) return h.say(fill(Sg.plateFreeRests, { away: S.pairTimeAway(h.st) }));   // nothing on the shelf and nobody can pair: when the next pairing time comes
+  if (cap.state === "free" && S.anyRests(h.st) && !S.pairableNow(h.st, h.sv, h.settings)) return h.say(fill(Sg.plateFreeRests, counted(S.pairTimeAway(h.st))));   // nothing on the shelf and nobody can pair: when the next pairing time comes
   h.say(cap.state === "growing" ? fill(Sg.plateGrowing, { n: Math.max(1, cap.left) }) : Sg.plateFree);
 }
 // A cassette's page: ← goes back to the shelf with the ring on its row; ✓ "Choose a pod"

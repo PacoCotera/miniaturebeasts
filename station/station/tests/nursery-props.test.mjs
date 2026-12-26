@@ -167,8 +167,9 @@ test("a ready capsule opens her hatch card on ✓; a growing or free one says wh
   const h2 = host(st, sv, base({ ring: { z: "caps", i: 2 } })); intent(h2, "rail.0", "confirm"); assert.deepEqual(h2.said, [Sg.plateFree]);
   // pairing time: nothing on the shelf and the two adults rest, so the free capsule says when the next pairing time is
   const bare = home([]); bare.st.mibis.push({ id: 1, name: "Tita", sp: "S01", rests: true }, { id: 2, name: "Kenya", sp: "S01", rests: true });
-  const h3 = host(bare.st, bare.sv, base({ ring: { z: "caps", i: 2 } })); intent(h3, "rail.0", "confirm");
-  assert.equal(h3.said.length, 1); assert.ok(/^Nothing grows in this capsule\. The next pairing time is \d+ expeditions? away\.$/.test(h3.said[0]), h3.said[0]);
+  const L = S.pairTimeAway(bare.st), freeSays = () => { const h3 = host(bare.st, bare.sv, base({ ring: { z: "caps", i: 2 } })); intent(h3, "rail.0", "confirm"); return h3.said; };
+  bare.st.pairTime = { walks: L - 2 }; assert.deepEqual(freeSays(), ["Nothing grows in this capsule. The next pairing time is 2 expeditions away."]);
+  bare.st.pairTime = { walks: L - 1 }; assert.deepEqual(freeSays(), ["Nothing grows in this capsule. The next pairing time is 1 expedition away."]);
   for (const m of bare.st.mibis) m.rests = false;
   const h4 = host(bare.st, bare.sv, base({ ring: { z: "caps", i: 2 } })); intent(h4, "rail.0", "confirm"); assert.deepEqual(h4.said, [Sg.plateFree]);
 });
