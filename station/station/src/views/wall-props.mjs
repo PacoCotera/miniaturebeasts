@@ -180,7 +180,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   // ---- the card (spec §5): the ringed mibi, always one; Look · Move to · Take along / Bring home · Tuck away / Bring out · Breed · Return ----
   const CV = W.card.view, CS = W.card.size;
   let card, plates = [];
-  if (!all.length) { const nverb = podPlateWords(st, sv, settings, docked, frame) ?? Sg.plate.nursery; plates = [{ act: "nursery", verb: nverb, price: "", held: false, why: "", id: "plate.0" }]; card = { state: "none", name: Sg.wall.none, looks: [], plates: [{ id: "plate.0", verb: nverb, price: "", held: false }], why: "" }; }
+  if (!all.length) { const nverb = podPlateWords(st, sv, settings, docked, frame) ?? Sg.plate.nursery; plates = [{ act: "nursery", verb: nverb, price: "", held: false, why: "", id: "plate.0" }]; card = { state: "none", name: "", looks: [], plates: [{ id: "plate.0", verb: nverb, price: "", held: false }], why: "" }; }
   else if (cmb) {
     plates = platesOf(st, sv, cmb, settings, Sg, docked);
     const key = markOf(st, sv, cmb, settings, rest[String(cmb.id)] === "asleep"), tucked = S.inStore(cmb);

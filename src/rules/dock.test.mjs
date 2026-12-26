@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  dock_on_exp, dock_frozen, dock_refuses, dock_seat, dock_lift, dock_expedition_out, dock_offer, dock_trip_note, dock_take,
+  dock_on_exp, dock_frozen, dock_refuses, dock_seat, dock_lift, dock_expedition_out, dock_offer, dock_carries, dock_trip_note, dock_take,
 } from './dock.mjs';
 import { press_action } from './press.mjs';
 import { expedition_press } from './expedition.mjs';
@@ -151,6 +151,11 @@ test('docked with no expedition out, the Dock press says nothing; the offer tell
   game_set_phase(g, PHASE_PLACE);
   dock_offer(g, out);
   assert.equal(out.exp_out, 1);
+  assert.equal(dock_carries(g), 0);
+  g.hold.sample_n = 1;   // a keepsake alone in the hold stays in it (the plate says the finds stay)
+  dock_offer(g, out);
+  assert.equal(out.hold_keepsakes, 1);
+  assert.equal(dock_carries(g), 1);
 });
 
 test('the reach view is frozen too, a view is not, and nothing is frozen on the start map or the sealed screen', () => {

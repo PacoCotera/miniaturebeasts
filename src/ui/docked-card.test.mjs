@@ -21,3 +21,11 @@ test('the card says the title and the wait line, and stands off the screen until
   assert.ok(ys[1] > BAR_H && ys[1] < SCREEN_H, 'the card is in the view');
   docked_card_show(parts, 0);
 });
+
+test('shown with a carried find the plate says the finds stay in the hold; with none, the field waits', () => {
+  const parts = docked_card_build(lv.obj_create(lv.NULL));
+  const texts = (carried) => { const at = log.length; docked_card_show(parts, 1, carried); return said_since(log, at); };
+  assert.ok(texts(1).includes('Your finds stay in the hold.'));
+  assert.ok(texts(0).includes('The field waits for you.'));
+  docked_card_show(parts, 0);
+});

@@ -785,7 +785,8 @@
     "up": [
      {
       "nearestIn": "resident",
-      "ahead": true
+      "ahead": true,
+      "nearestRow": true
      },
      "room.lit",
      "none"
@@ -793,7 +794,8 @@
     "down": [
      {
       "nearestIn": "resident",
-      "ahead": true
+      "ahead": true,
+      "nearestRow": true
      },
      "none"
     ]

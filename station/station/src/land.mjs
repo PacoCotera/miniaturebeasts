@@ -16,15 +16,14 @@ export function landSeed(st) {
   if (st.landSeed == null) st.landSeed = seedFromText("land:" + st.wid + ":" + st.at) >>> 0;
   return st.landSeed;
 }
-// Its name (land-name-1): st.landName once the player gave one, else the land reads "Your land"; st.landAsked is set the first
-// time the namer asked.
+// Its name (land-name-1): st.landName once the player gave one, else the land reads "Your land".
 // landWord puts the name where a spec string says "Your land" or "your land" (the place itself, never the common noun).
 export const landNameOf = (st) => (typeof st.landName === "string" && st.landName ? st.landName : null);
 export const landWord = (st, text) => {
   const name = landNameOf(st);
   return name && typeof text === "string" ? text.replace(/your land/gi, () => name) : text;
 };
-export function nameLand(st, text) { st.landAsked = true; if (text === "Your land") delete st.landName; else st.landName = text; }
+export function nameLand(st, text) { if (text === "Your land") delete st.landName; else st.landName = text; }
 export const landPatchOf = (seed) => LAND_PATCHES[(seed >>> 0) % LAND_PATCHES.length];
 
 // More than one patch (land-patch-1): st.patches lists the patches that joined after the first, { id, kind } (the kind that came home and
