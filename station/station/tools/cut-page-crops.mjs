@@ -31,9 +31,14 @@ for (const [sid, k] of Object.entries(CROPS)) {
   for (const chapter of ["coat"]) { const [fx, fy] = closeOf(sid, chapter); cut(`page-lens-${chapter}-close-${C.d}x${C.d}.png`, `mibi-adult-${sid}-304x312`, [fx * 304 - half, fy * 312 - half, 2 * half, 2 * half], C.d, C.d, "her close up's lens (brightness 1.3, contrast 1.06 in the picture)"); }
   // the two copies' lens: each half of the disc is one copy's master, enlarged to zoomW with its top left at (-63, -190) from the lens box
   const P = Z.copies, s = 304 / P.zoomW;
-  for (const [trait, ms] of Object.entries(k.round ?? {})) for (const [i, m] of [[0, ms[0]], [1, ms[2]]]) cut(`page-lens-${trait}-copy${i}-${P.d / 2}x${P.d}.png`, m, [(i * (P.d / 2) + 63) * s, 190 * s, (P.d / 2) * s, P.d * s], P.d / 2, P.d, "one copy's half lens, the low (0) or high (1) end's master (brightness 1.35)");
+  for (const [trait, ms] of Object.entries(k.round ?? {})) for (const [i, m] of [[0, ms[0]],
+    [1, ms[2]]]) cut(`page-lens-${trait}-copy${i}-${P.d / 2}x${P.d}.png`, m, [(i * (P.d / 2) + 63) * s, 190 * s, (P.d / 2) * s, P.d * s],
+    P.d / 2, P.d, "one copy's half lens, the low (0) or high (1) end's master (brightness 1.35)");
   // a set's carried look in one lens: the look's master, its top left at (ox, oy) from the lens box
-  const L = Z.set.lens, t = k.cards.markings; if (t) for (const [look, m] of Object.entries(t.masters)) if (look !== "plain") cut(`page-lens-markings-${look}-${L.d}x${L.d}.png`, m, [-L.ox * (304 / L.zoomW), -L.oy * (304 / L.zoomW), L.d * (304 / L.zoomW), L.d * (304 / L.zoomW)], L.d, L.d, "the carried look in the set's blue lens (brightness 1.35)");
+  const L = Z.set.lens, t = k.cards.markings; if (t) for (const [look,
+    m] of Object.entries(t.masters)) if (look !== "plain") cut(`page-lens-markings-${look}-${L.d}x${L.d}.png`, m,
+    [-L.ox * (304 / L.zoomW), -L.oy * (304 / L.zoomW), L.d * (304 / L.zoomW), L.d * (304 / L.zoomW)], L.d, L.d,
+    "the carried look in the set's blue lens (brightness 1.35)");
 }
 const faces = readdirSync(masters).filter((f) => /^mibi-face-S01-.*-64x64\.png$/.test(f));
 for (const f of faces) manifest.push({ file: f, sha256: sha(readFileSync(path.join(masters, f))), master: f, masterSha256: null, window: null, size: [64, 64], note: "the game's own 64 px face, placed at 34 and 28 lp (a pin, a card's kin): not cut here" });

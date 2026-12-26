@@ -1,6 +1,8 @@
 // The Wall's key walk (the inventory page's design §4), pure: where each of ◀ ▶ ▲ ▼ takes the ring from a target, given the order the wall shows and the card's plates. Every press changes the picture or is a nudge (`to: null`).
 // Stops: the rail (R), the toolbar (T), the wall (W), the card (C). Targets: rail.<row id>, sort.<id>, pill, cell.<mibi id>, plate.<k>, band.
-// ctx: { row0 (the window's first row), railAt (window row to rail row id), order: [mibi ids shown, in wall order], cols, rail: [row ids], lit: the lit rail row's id, sort, last: the mibi the card shows, plates: [{ id, held }], canWall, picking, band (false when the card has no room band), pair (the partner pick: the rail and the toolbar are held) }
+// ctx: { row0 (the window's first row), railAt (window row to rail row id), order: [mibi ids shown, in wall order], cols,
+// rail: [row ids], lit: the lit rail row's id, sort, last: the mibi the card shows, plates: [{ id, held }], canWall,
+// picking, band (false when the card has no room band), pair (the partner pick: the rail and the toolbar are held) }
 const TOOLS = ["sort.room", "sort.kind", "sort.age", "pill"];
 const cellOf = (ctx, id) => (id != null && ctx.order.includes(id) ? "cell." + id : null);
 // the wall's entry from the rail or the toolbar: the last ringed mibi if it is in the filter, else the first
