@@ -9,6 +9,9 @@ import { openNursery } from "./nursery.mjs";
 import { crateOf, startCrate } from "../crate.mjs";
 import { holdCounters } from "./crate.mjs";
 import { fill } from "../views/words.mjs";
+import { ensureMasters, screenGroup } from "../masters.mjs";
+import { podLayerIds } from "../podmasters.mjs";
+import { frameOf } from "../genome.mjs";
 
 // The screens whose open work the arrival never interrupts (frame.json navigation.dock): Home and Cargo are in `stays` for navigation only.
 export function interrupted(h) {
@@ -38,12 +41,24 @@ export function startShow(h, r, over) {
   return true;
 }
 
+// He unpacks for many seconds: the pictures of where ✓ and ← go from here (the Nursery's group, or the room's) and the layers the crate's
+// pods are drawn from come in meanwhile, not at the press. The later ask goes ahead of the earlier: the large pod's layers, then the
+// collection pod's (the receipt's), the receipt being the next screen.
+function warmAhead(h, plays, next) {
+  const pods = plays.flatMap((play) => play.ids).map((id) => S.podById(h.st, id)).filter(Boolean);
+  const patterns = h.specs.pods.podLayers.patterns;
+  const layers = (cls) => [...new Set(pods.flatMap((pod) => podLayerIds(cls, frameOf(S.speciesOf(pod)), patterns)))];
+  ensureMasters(screenGroup(next), { family: true }).catch(() => {});
+  for (const cls of ["large", "collection"]) ensureMasters(layers(cls)).catch(() => {});
+}
+
 // One crate with something in it: the crate screen shows it, a thing a press; ← goes to today's Home again page (the Nursery on the
 // arrival, or the room with the supplies' line). None or several crates go to that page at once.
 function showFirst(h, plays, back) {
   if (plays.length === 1 && crateOf(plays[0]).things.length) {
     h.ui.crate = startCrate(plays[0], back);
     holdCounters(h); h.goto("crate");
+    warmAhead(h, plays, back.arrival ? "pods" : "vivarium");
   } else if (back.arrival) openNursery(h, back);
   else if (back.said) h.ui.homeSaid = back.said;
 }

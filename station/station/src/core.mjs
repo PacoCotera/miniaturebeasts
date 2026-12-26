@@ -173,7 +173,7 @@ function holdOn(e) {
   if (hold) hold(e);
   return !!hold;
 }
-export function syncProps() { try { syncPropsNow(); } catch (e) { if (!holdOn(e)) throw e; } }
+export function syncProps() { try { syncPropsNow(); } catch (e) { if (!holdOn(e)) throw e; } if (!CORE.held) waitKey = null; }
 // Whether the message's box is up in this frame. A message is counted from the frame after the one that sent it to the face: a room
 // not drawn yet (a cold Station, a long frame of pictures) is not drawn with its plate run out; the first frame to send it shows its box.
 function messageShown(host) {
@@ -190,7 +190,7 @@ function syncPropsNow() {
   CORE.held = false;   // set again below, or by holdOn, while the face keeps the screen it shows for want of pictures
   for (const e of LAYER.presenter.events(topValues())) H.play(e);
   const wait = roomsPending();   // a room that must draw before its pictures are in: ask for them (the front of the queue) and keep the face as it is until they are placed (no stand-in is drawn)
-  if (wait.length) { CORE.held = true; for (const r of wait) if (!roomAsked.has(r)) { roomAsked.add(r); ensureRoom(r).then(() => roomAsked.delete(r), (e) => { CORE.renderErrors.push(String(e && e.message || e)); console.error(e); }); } return; }
+  if (wait.length) { CORE.held = true; for (const r of wait) if (!roomAsked.has(r)) { roomAsked.add(r); ensureRoom(r).then(() => { roomAsked.delete(r); runHeldKey(); }, (e) => { CORE.renderErrors.push(String(e && e.message || e)); console.error(e); }); } return; }
   const msgOn = messageShown(H);
   const p = screenProps(FX.msg, msgOn);
   UI.barOn =!!p.msg?.frame?.top && p.msg.state !== "notBuilt";   // the cog's stop: only where the bar is drawn and built
@@ -269,10 +269,36 @@ export function redockEnded() {
 export function dockKey() { const H = CORE.host, dockElsewhere = hooks.dockElsewhere(); const wasIdle = UI.idle; if (wasIdle) { wakeIdle(H); } frameIntents.dock(H, wasIdle, dockElsewhere); }
 // Call (the controls scheme): things answer; free, never a screen change. On Idle it only wakes the screen, as any first key does.
 export function callKey() { const H = CORE.host; if (UI.idle) { wakeIdle(H); return; } frameIntents.call(H, clock.now); }
-// A key whose rule needs a picture that has not arrived is held (the latest one only) and pressed again when the file is in; the screen it was on stays meanwhile. A newer key replaces it.
-let heldKey = null;
-function runHeldKey() { const held = heldKey; heldKey = null; if (held) act(held); }
-export function act(k) { heldKey = null; try { actNow(k); } catch (e) { if (!holdOn(e)) throw e; heldKey = k; } }
+// A key pressed while the face still shows the old screen for want of the new one's pictures (CORE.held), or whose rule needs a picture
+// that has not arrived, waits here, in press order, and is pressed again when the pictures are in: it lands on the screen it was meant
+// for, and a later press never replaces or skips an earlier one. Meanwhile the foot says the press is on its way (answerWaiting).
+const waiting = [];
+let waitKey = null;   // the key whose press the face is waiting on: pressed again in its impatience it is the same press, not a second one
+function runHeldKey() {
+  while (waiting.length) {
+    syncProps();   // the pictures may be in now: draws the new screen, or holds again (the next arrival comes back here)
+    if (CORE.held) return;
+    const next = waiting.shift();
+    if (typeof next === "string") press(next, true); else tap(next.x, next.y, true);
+  }
+}
+function press(k, replay = false) {
+  try { actNow(k, replay); } catch (e) { if (!holdOn(e)) throw e; waiting.unshift(k); return; }
+  if (k !== "confirm" && k !== "back") return;
+  syncProps();   // this press changed the screen: if its pictures are not in, the foot answers at once
+  if (CORE.held) { waitKey = k; answerWaiting(k); }
+}
+export function act(k) { press(k); }
+// The face keeps the old screen while its successor's pictures come: the foot of that screen says at once that the press is on its way,
+// in the words the key already has there (✓ the verb, ← the way back), the middle slot taking them and the key's own slot emptied.
+// The old props go out again; nothing else of the screen changes.
+function answerWaiting(k) {
+  if (CORE.lastProps == null || !CORE.face) return;
+  const msg = JSON.parse(CORE.lastProps), line = msg.frame?.line, slot = k === "confirm" ? "ok" : k === "back" ? "back" : null;
+  if (!line || !slot || !line[slot]) return;
+  line.subject = line[slot]; line[slot] = "";
+  if (CORE.face.props({ ...msg, motion: motion() }) < 0) CORE.faceErrors.push(...CORE.face.errors());
+}
 // Home at rest opens Settings, on a room or on your land
 function homeAtRest(key, host) { if (!(UI.idle && key === "home")) return false; wakeIdle(host); frameIntents.wake(host, "settings"); return true; }
 // The keys that never reach the face: Dock, Call, and Home at rest
@@ -282,16 +308,32 @@ function doorKey(key, host) {
   if (key === "call") { callKey(); return true; }
   return homeAtRest(key, host);
 }
-function actNow(k) {
+// The key waits in the queue (the same press pressed again in its impatience is not a second one) and the foot answers;
+// false: the face is up to date and the key goes on.
+function waits(k, replay) {
+  if (replay || k === "dock" || !(waiting.length || CORE.held)) return false;
+  if (k !== waitKey || waiting.length) { waiting.push(k); waitKey = k; }
+  answerWaiting(k);
+  return true;
+}
+// What a key puts away: the message plate (but ← on Home), and the arrival mode of the jump flag, which the Incubator's ←
+// returns to Pods with only until another key.
+function clearedBy(k) {
+  if (k !== "back" || UI.screen !== "home") FX.msg = "";
+  if (k !== "back") UI.arrival = null;
+}
+function actNow(k, replay = false) {
   const H = CORE.host, FACE = CORE.face;
   if (!G.ready || !FACE) return;
   clock.now = performance.now(); UI.lastInput = clock.now; stamp(); UI.homeSaid = null; if (UI.answer && k !== "call") UI.answerAt = clock.now;   // a press keeps Call's answer up for 8 s more
   if (H.holding()) { if (k !== "dock") { FACE.key(k); pump(); } else H.pendingDock = !H.pendingDock; return; }   // an event holds input: the face says only a room key, which the host keeps (the last one) and dispatches when the hold ends, and drops during Home's rest (host.mjs); a Dock key is kept too (two presses cancel) and acts when the hold ends
+  // the dock chooses the screen (the crate) before any props go out: a sync first would draw the room the Station is on as the first frame
+  if (k === "dock") { doorKey(k, H); return; }
   syncProps();
+  if (waits(k, replay)) return;   // the old screen is still up: this press waits for the new one
   if (doorKey(k, H)) return;
   if (wakesRest(H)) return;   // the key that wakes the rest on your land does nothing else
-  if (k !== "back" || UI.screen !== "home") FX.msg = "";
-  if (k !== "back") UI.arrival = null;   // the Incubator's ← returns to Pods only until another key (the arrival mode of the jump flag)
+  clearedBy(k);
   if (H.keyDown(k)) { pump(); return; }   // ✓ on a plate that holds: the face keeps it down until release
   FACE.key(k); pump();
 }
@@ -308,10 +350,12 @@ export function namerKey(verb) {
 // A tap on the glass (touch): the Station's finger. Like a key it wakes the page's idle clock and puts a message plate away;
 // the face finds the target under (x, y) (face px), moves the ring there and says ✓ on it.
 // While an event holds input a tap does nothing (a key there is only a room key).
-export function tap(x, y) {
+export function tap(x, y, replay = false) {
   const host = CORE.host, face = CORE.face;
   if (!G.ready || !face || host.holding()) return;
   syncProps();
+  // the old screen is still up: the touch waits for the new one, as a key does
+  if (!replay && (waiting.length || CORE.held)) { waiting.push({ x, y }); return; }
   clock.now = performance.now(); UI.lastInput = clock.now; stamp(); UI.homeSaid = null; if (UI.answer) UI.answerAt = clock.now;
   if (wakesRest(host)) return;
   FX.msg = ""; UI.arrival = null;
