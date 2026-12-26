@@ -26,9 +26,8 @@ import { DAY_PART_N } from '../data/day.mjs';
 import { WORD_CASE_TITLE, WORD_CASE_BACK } from '../data/hold-words.mjs';
 import { WORD_MENU } from '../data/end-words.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
-import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { book_from } from '../state/book.mjs';
-import { night_is_routine } from '../state/night.mjs';
+import { night_is_routine, name_is_routine } from '../state/night.mjs';
 import { fill, panel, brackets } from '../render/cargo.mjs';
 import { rect } from '../render/blit.mjs';
 import { MID } from './text.mjs';
@@ -157,7 +156,7 @@ function row_name_no(game, i) {
 function keeps_routine(game, i) {
   if (game.book.kind[i] !== BOOK_MET) return 1;
   const kept = game.book.name[i];
-  return (kept !== 0 ? (SP_FLAGS[kept >> 8] & SPF_ROUTINE) !== 0 : night_is_routine(game.night, game.book.who[i]) === 1) ? 1 : 0;
+  return (kept !== 0 ? name_is_routine(kept) : night_is_routine(game.night, game.book.who[i])) === 1 ? 1 : 0;
 }
 
 // A named one of a kind with no routine: its kind's line, as the row's own first line ('' for any other row).

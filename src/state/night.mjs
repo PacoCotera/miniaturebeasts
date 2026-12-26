@@ -73,7 +73,12 @@ export function night_is_named(night, id) {
 // Has the creature been met and named, and is she of a kind that keeps a routine (her name number holds her kind): the Loika's own life
 // (her page, her notes, her last sighting) reads this, not night_is_named.
 export function night_is_routine(night, id) {
-  return night_is_named(night, id) === 1 && (SP_FLAGS[night.name_no[id] >> 8] & SPF_ROUTINE) !== 0 ? 1 : 0;
+  return night_is_named(night, id) === 1 && name_is_routine(night.name_no[id]) === 1 ? 1 : 0;
+}
+
+// Does the kind in a name number (the Log's row keeps it) keep a routine.
+export function name_is_routine(no) {
+  return (SP_FLAGS[no >> 8] & SPF_ROUTINE) !== 0 ? 1 : 0;
 }
 
 // Has the creature been met and named, and is she of a kind that keeps a routine or a round: the kinds that have a page (the Loika, the
