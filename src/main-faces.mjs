@@ -79,11 +79,30 @@ function piece_of(tile) {
 
 // The Riding page's pictures (ui/riding.mjs), by kind: her own at the left of the page, and the small one in each of the places
 // "also riding". The Loika's is her stand pose of the faces' pack (the watch view's cut, 150 px at 2x), cut to what it draws; each
-// kind with a page picture (her Companion page's, 96 x 88) has it at 2x, nearest, cut the same way; any other kind's is its idle
-// walk frame at 4x. The small ones are the field guide's idle pictures at 1x.
+// kind with a page picture (her Companion page's, 96 x 88) has it alone (no rim, no card ground) at 3x, nearest, cut the same way;
+// any other kind's is its idle walk frame at 4x. The small ones are the field guide's idle pictures at 1x.
 // A kind the pack has no frames of has null: the page leaves that picture out.
 const WALK_SCALE = 4;
-const PAGE_SCALE = 2;
+const PAGE_SCALE = 3;
+const PAGE_RIM = 3;          // the clay frame and its inset, on each side of her page picture
+const PAGE_GROUND = [241, 235, 223];   // the card ground (r, g, b)
+const PAGE_GROUND_NEAR = 12;           // a pixel this near the ground (sum of the channel gaps) is clear
+
+// Her page picture (bgra, width x height) as the kind alone: without its rim, the card ground made clear.
+function page_alone(bgra, width, height) {
+  const wide = width - 2 * PAGE_RIM;
+  const high = height - 2 * PAGE_RIM;
+  const out = new Uint8Array(wide * high * 4);
+  for (let y = 0; y < high; y++) {
+    for (let x = 0; x < wide; x++) {
+      const from = ((y + PAGE_RIM) * width + x + PAGE_RIM) * 4;
+      const gap = Math.abs(bgra[from + 2] - PAGE_GROUND[0]) + Math.abs(bgra[from + 1] - PAGE_GROUND[1])
+        + Math.abs(bgra[from] - PAGE_GROUND[2]);
+      if (gap > PAGE_GROUND_NEAR) out.set(bgra.subarray(from, from + 4), (y * wide + x) * 4);
+    }
+  }
+  return { bgra: out, width: wide, height: high };
+}
 
 // The picture bgra (width x height, alpha a byte) cut to the rows and columns that draw, each pixel scale x scale, as an image
 // in the module's memory with its size: { dsc, width, height }.
@@ -135,7 +154,11 @@ export function riding_images(module, loaded) {
   for (let kind = 0; kind < CREATURE_ROWS; kind++) {
     if (kind === PARTNER_WATCH_KIND) { her.push(face_cut(module, loaded.faces.cut[POSE_STAND])); continue; }
     const page = loaded.probe[her_picture_key(kind)];
-    if (page) { her.push(bgra_cut(module, page.bgra, page.width, page.height, PAGE_SCALE)); continue; }
+    if (page) {
+      const alone = page_alone(page.bgra, page.width, page.height);
+      her.push(bgra_cut(module, alone.bgra, alone.width, alone.height, PAGE_SCALE));
+      continue;
+    }
     if (creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES) === 0) { her.push(null); continue; }
     const first = creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST);
     her.push(bgra_cut(module, frame_bgra(art.creature_frames[first], art.palette), CREATURE_SIZE, CREATURE_SIZE, WALK_SCALE));
