@@ -104,12 +104,25 @@ export function dock_expedition_out(game) {
   dock_set_out(dock, shield, smax);
 }
 
+// 1 when the hold carries any Energy, Data or Essence.
+export function dock_carries_supplies(game) {
+  return game.hold.mat.some((count) => count > 0) ? 1 : 0;
+}
+// 1 when the hold carries a pod, a keepsake (a sample) or supplies: what stays in the hold while docked mid-expedition.
+export function dock_carries(game) {
+  return game.hold.pod_n > 0 || game.hold.sample_n > 0 || dock_carries_supplies(game) === 1 ? 1 : 0;
+}
+
 // What the Companion says at a dock: the record the Station reads. Reads the game, changes nothing.
 export function dock_offer(game, out) {
   const dock = game.dock;
   const own = dock_on_exp(game) && dock.exp_smax > 0;
   dock_out_fill(out, game, own ? dock.exp_shield : dock.shield);
   out.exp_out = dock_on_exp(game);
+  if (out.exp_out === 0) return;
+  out.hold_pods = game.hold.pod_n;
+  out.hold_keepsakes = game.hold.sample_n;
+  out.hold_supplies = dock_carries_supplies(game);
 }
 
 // An expedition that explored has ended: it is a trip for the Station (the reference's tripRecord: its number, the grounds entered on this

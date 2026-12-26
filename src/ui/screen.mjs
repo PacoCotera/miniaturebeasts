@@ -242,8 +242,8 @@ export function screen_line_set(ok, back, dim, forms) {
 // Docked in the middle of an expedition (on 1): the field lies dimmed under the docked card, the goal band and the message box are gone and
 // the bottom line says only how to go on. Called after the screen's own show, which it covers; off (0) takes the card away and the next
 // show puts the field's own words back.
-export function screen_docked(on) {
-  docked_card_show(ui.docked, on);
+export function screen_docked(on, carried = 0) {
+  docked_card_show(ui.docked, on, carried);
   if (on !== 1) return;
   screen_hide_band();
   screen_hide_message();
