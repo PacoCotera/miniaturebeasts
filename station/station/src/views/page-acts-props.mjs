@@ -44,11 +44,21 @@ export function footLine(m, mibi, ring, { carried, Sg, back }) {
 }
 // The two buttons under the last chapter row (pods.json regions.page.wide.buttons): { id, x, y, w, h, ring }; none while her care moment is on.
 export function buttonsOf(Wd, cells, ring, bare) {
-  const Rw = Wd.rows, btn = Wd.buttons, end = cells.length ? cells[cells.length - 1].y + Rw.h : Rw.top, half = Math.floor((Rw.w - btn.gap) / 2);
+  const Rw = Wd.rows, btn = Wd.buttons, half = Math.floor((Rw.w - btn.gap) / 2);
+  const end = cells.length ? cells[cells.length - 1].y + rowFit(Wd, cells.length).rowH : Rw.top;
   return bare ? [] : ["portrait", "rename"].map((id, n) => ({ id, x: Rw.x + n * (half + btn.gap), y: end + btn.gap, w: n ? Rw.w - half - btn.gap : half, h: btn.h, ring: ring === "btn." + id }));
 }
+// Where the chapter rows stand: from `rows.top`, under what she can spend. A kind with more chapters than fit there keeps that top
+// and closes the rows up (the gap to `rows.minGap`, then each row's height) so the buttons end above the foot. The face does the same sum.
+export function rowFit(Wd, count) {
+  const Rw = Wd.rows, room = Wd.rect[3] - 11 - (Wd.buttons.gap + Wd.buttons.h) - Rw.top;
+  if (count * Rw.h + (count - 1) * Rw.gap <= room) return { top: Rw.top, rowH: Rw.h, gap: Rw.gap };
+  return { top: Rw.top, rowH: Math.floor((room - (count - 1) * Rw.minGap) / count), gap: Rw.minGap };
+}
 // Her page's chapter rows for the stage picture (pods.json regions.page.wide.rows); none while her care moment is on.
-export const rowsOf = (Rw, cells, bare) => ({ x: Rw.x, w: Rw.w, h: Rw.h, radius: Rw.radius, fill: Rw.fill, ring: Rw.ring, ringX: Rw.ringX, frame: Rw.frame, cells: bare ? [] : cells.map((c) => ({ chapter: c.id, y: c.y, petals: c.petals, hand: c.hand })) });
+export const rowsOf = (Rw, cells, bare, rowH = Rw.h) => ({
+  x: Rw.x, w: Rw.w, h: rowH, radius: Rw.radius, fill: Rw.fill, ring: Rw.ring, ringX: Rw.ringX, frame: Rw.frame,
+  cells: bare ? [] : cells.map((c) => ({ chapter: c.id, y: c.y, petals: c.petals, hand: c.hand })) });
 // Her page's props: her name and where she is from, the stage picture, her chapters, the two buttons (dim while she is carried), and the heart (Greet) or the care moment on her picture.
 export function pageBody(model, spec, req, mibi, rail) {
   const { carried, careK, cells, buttons, stage, onHand, origin, Wd } = rail, Sg = spec.strings.read;

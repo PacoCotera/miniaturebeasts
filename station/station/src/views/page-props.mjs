@@ -22,7 +22,7 @@ import { gridRows, gridLines } from "../copies-grid.mjs";
 import { chanceWords } from "../chance-words.mjs";
 import { handOf } from "./page-head.mjs";
 import { railSub, foundWords, foundWord } from "./rail-words.mjs";
-import { buttonsOf, rowsOf, lensLine, pageBody, pageLine } from "./page-acts-props.mjs";
+import { buttonsOf, rowFit, rowsOf, lensLine, pageBody, pageLine } from "./page-acts-props.mjs";
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
 // A look on her board's "hers alone" by the name her card gives it, never a bare number: the trait's name stands before one ("signature count 2"); and its small picture, the page's square card or the kind's card ({ master, window, flip }) or none
@@ -423,10 +423,10 @@ function markSpots(sid, chs, ch, mibi, body) {
     chapter: s.chapter, at: [mapX(s.at[0]), mapY(s.at[1])], line: [mapX(s.line[0]), mapY(s.line[1]), mapX(s.line[2]), mapY(s.line[3])],
     ring: ch && s.chapter === ch.id ? petalsOf(mibi, ch) : "" }));
 }
-// A row a chapter: its petals, the line at the right, where it stands (rows fill from `top`, higher for a kind with more chapters than fit:
+// A row a chapter: its petals, the line at the right, where it stands (rows fill from `top`, closer for a kind with more chapters than fit:
 // the face places the words by the same rule). Still to see: "to see" (a look costs nothing); seen: what was found, cut to the room, or "seen".
 function railCells(model, mibi, chs, Sg, Wd) {
-  const Rw = Wd.rows, top = Math.min(Rw.top, Wd.rect[3] - 11 - (chs.length * (Rw.h + Rw.gap) - Rw.gap) - (Wd.buttons.gap + Wd.buttons.h)), fr = frameOf(S.speciesOf(mibi));
+  const Rw = Wd.rows, fit = rowFit(Wd, chs.length), fr = frameOf(S.speciesOf(mibi));
   const care = C.pageSample(mibi);   // a care sample beside the look it showed (care.json): "· a tuft" on that row
   const nameOf = measureRole(model.metrics, model.frameSpec, Rw.nameRole), subOf = measureRole(model.metrics, model.frameSpec, Rw.subRole);
   return chs.map((c, i) => {
@@ -436,7 +436,7 @@ function railCells(model, mibi, chs, Sg, Wd) {
     const tail = care && care.chapter === c.id ? ` \u00b7 ${care.noun}` : "";
     const room = Rw.subRight - (Rw.nameX + nameOf(c.name) + Rw.nameGap);
     const sub = railSub(subOf, Sg, { doings: isDoings(c), left, found, tail, room, gap: Rw.subGap });
-    return { id: c.id, name: c.name, sub, petals: p, y: top + i * (Rw.h + Rw.gap) };
+    return { id: c.id, name: c.name, sub, petals: p, y: fit.top + i * (fit.rowH + fit.gap) };
   });
 }
 // The line under her name shares the head with the chip: the whole line when it fits, else her kind alone (never a place cut short)
@@ -458,7 +458,7 @@ function railStage(model, spec, req, mibi, o) {   // o: { lane, ring (the ring: 
   const cp = coatProp(sid, mibi, fr), onHand = handOf(model, Wd.hand, mibi), buttons = buttonsOf(Wd, cells, o.ring, o.bare);
   const ringPic = !o.bare && o.ring === "pic" ? { rect: Wd.left, ...Wd.ringPic } : null;
   const key = stageKey({ cp, spots, cells, ch, onHand, bare: o.bare, buttons, ringPic });
-  const rows = rowsOf(Rw, cells, o.bare);
+  const rows = rowsOf(Rw, cells, o.bare, rowFit(Wd, chs.length).rowH);
   const stage = req({ kind: "pagestage", id: `pagestage:${sid}:${key}`, species: sid, ...cp, size: Wd.rect.slice(2), left: Wd.left, panel: Wd.panel, body: Wd.body, spots, hand: ch ? ch.id : "", bare: !!o.bare,
     tag: Wd.tag.rect, radius: Wd.tag.radius, tagKey: Wd.tag.key, onHand: onHand.picture, rows, buttons, buttonFill: Rw.fill, buttonRadius: Rw.radius, frame: Rw.frame, ringPic });
   const origin = shownOrigin(model, Wd, mibi, spec.strings.read, onHand.picture.rect[0]);
@@ -466,10 +466,12 @@ function railStage(model, spec, req, mibi, o) {   // o: { lane, ring (the ring: 
 }
 // The page's targets (the rows, then the two buttons; her picture alone in her care moment) and where a finger lands: a row sets the lane then ✓, her picture or a button is ✓ there, the pill opens her board
 function targetsOf(careK, cells, buttons, Wd, Rw) {
-  const pic = { id: "pic", group: "pic" }, picArea = { id: "pic", rect: Wd.left };
+  // a finger needs 48 tall
+  const pic = { id: "pic", group: "pic" }, picArea = { id: "pic", rect: Wd.left }, rowH = rowFit(Wd, cells.length).rowH;
   if (careK) return { targets: [pic], areas: [picArea] };
   return { targets: [pic, ...cells.map((c, i) => ({ id: "rail." + i, group: "rail", index: i })), { id: "btn.portrait", group: "btn" }, { id: "btn.rename", group: "btn" }],
-    areas: [picArea, ...cells.map((c, i) => ({ id: "rail." + i, rect: [Rw.x, c.y, Rw.w, Rw.h] })), ...buttons.map((b) => ({ id: "btn." + b.id, rect: [b.x, b.y - 2, b.w, b.h + 4] })), { id: "tag", rect: Wd.tag.rect }] };   // a finger needs 48 tall
+    areas: [picArea, ...cells.map((c, i) => ({ id: "rail." + i, rect: [Rw.x, c.y, Rw.w, rowH] })),
+      ...buttons.map((b) => ({ id: "btn." + b.id, rect: [b.x, b.y - 2, b.w, b.h + 4] })), { id: "tag", rect: Wd.tag.rect }] };
 }
 // The page's other faces (ui.at): her copies, her board, one chapter's scale; null on her chapters.
 function subScreen(view, m, spec, req, mibi) {
