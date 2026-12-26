@@ -16,7 +16,7 @@ import { ID_MAX } from '../src/data/night.mjs';
 import { DAY_PLAYED, DAY_LOST, DAY_MISSED } from '../src/data/habit.mjs';
 import { HINT_REED, HINT_SHORE, HINT_SWEEP, HINT_GROVE, HINT_OUTCROP, HINT_BED } from '../src/data/diet.mjs';
 import { WORD_PRINTS_WHEN as PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY as PRINTS_WHEN_YDAY } from '../src/data/prints-words.mjs';
-import { fix_v10_idle, fix_v10_afoot, fix_v10_old_seen, fix_v10_sparse, fix_v8_flat } from './rigs/convert-fixtures.mjs';
+import { fix_v10_idle, fix_v10_afoot, fix_v10_old_seen, fix_v10_sparse, fix_v8_flat, day_x3, visit_of } from './rigs/convert-fixtures.mjs';
 import {
   SAVE_OK, SAVE_ERR_BROKEN, SAVE_ERR_NEWER, SAVE_ERR_RESET, SAVE_ERR_SIZE, SAVE_ERR_FIELD, SAVE_ERR_NOWORLD, ROWS_MAX, CR_MAX, FACE_LEFT,
   CARRY_FRUIT, AFOOT_YES } from '../src/data/save-limits.mjs';
@@ -426,7 +426,7 @@ for (const real of REAL) {
     Object.assign(doc, { region_slot_x: at % 5, region_slot_y: (at / 5) | 0, region_turn_seen: rec.land_played[0] });
     const back_16 = codec_read(JSON.stringify(doc));
     assert.equal(back_16.err, SAVE_OK);
-    assert.deepEqual(back_16.record, { ...rec, ...pages_new() });
+    assert.deepEqual(back_16.record, { ...rec, ...pages_new(), ...day_x3(rec) });
     migrated_ok += 1;
   });
 }
@@ -451,7 +451,7 @@ for (const real of REAL) {
       assert.equal(rec.lc_wet[at], token.wet ? 1 : 0, 'wet');
       assert.equal(rec.lc_edge_in[at], token.edgeIn ? 1 : 0, 'edgeIn');
       assert.equal(rec.lc_visitor[at], token.visitor > 0 ? token.visitor : -1, 'visitor');
-      assert.deepEqual([rec.lc_visit_id[at], rec.lc_visit_until[at]], token.visit ? [token.visit.id, token.visit.until] : [-1, 0], 'visit');
+      assert.deepEqual([rec.lc_visit_id[at], rec.lc_visit_until[at]], visit_of(token), 'visit');
       const target = token.gone && token.gone.t ? token.gone.t.y * TILE_KEY + token.gone.t.x : -1;
       assert.equal(rec.lc_gone_tile[at], target, 'gone.t');
       bolt_targets += target >= 0 ? 1 : 0; others_tokens += 1; others_not_loika += token.sp !== 0 ? 1 : 0;
