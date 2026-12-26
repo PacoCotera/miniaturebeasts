@@ -1523,15 +1523,15 @@ export function pageLook(st, m, chapterId) {
 // She was seen doing something (a Greet in her room, or a minute followed on your land): one sighting of each trait about what she does.
 export function pageSight(st, m) {
   const fr = frameFor(m), pg = pageOf(m); if (!fr) return { ok: false };
-  let any = false, pinned = false; const filled = [];
+  let any = false, traitPinned = false; const filled = [];
   for (const ch of fr.chapters) {
     const pinned = () => isDoingChapter(ch) && ch.traits.every((trait) => sightsOf(m, trait) >= PAGE_SIGHTS), was = pinned();
     for (const t of ch.traits) {
-      if (t.nature === "doing" && sightsOf(m, t) < PAGE_SIGHTS) { pg.sights[t.id] = sightsOf(m, t) + 1; any = true; pinned ||= sightsOf(m, t) >= PAGE_SIGHTS; }
+      if (t.nature === "doing" && sightsOf(m, t) < PAGE_SIGHTS) { pg.sights[t.id] = sightsOf(m, t) + 1; any = true; traitPinned ||= sightsOf(m, t) >= PAGE_SIGHTS; }
     }
     if (!was && pinned()) { diaryNote(st, m, { kind: "filled", chapter: ch.id }); filled.push(ch.id); }   // a chapter filled: her page's stretch is pinned down
   }
-  return { ok: any, filled, pinned };
+  return { ok: any, filled, pinned: traitPinned };
 }
 // Developer: two siblings of two unrelated adults, born adult.
 export function seedSiblings(st, species, seed, settings = DEFAULT_SETTINGS) {
