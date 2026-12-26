@@ -21,7 +21,9 @@ import {
 } from '../data/codes.mjs';
 import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
 import { game_cr_go } from '../state/creature-turn.mjs';
-import { game_told_put } from '../state/creature-routine.mjs';
+import { game_told_put, game_cr_hab_note } from '../state/creature-routine.mjs';
+import { note_range } from './note.mjs';
+import { cheb } from './cheb.mjs';
 import { night_sleep_set } from '../state/night.mjs';
 import { her_screen, tag_screen, tag_is_playing } from './her-screen.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_DUSK } from '../data/creatures.mjs';
@@ -197,6 +199,18 @@ test('two play: the one whose tell was shown, then the one he follows, then the 
   assert.equal(keeps(s), 1);
   game_told_put(s.game, ID, 1);
   assert.equal(keeps(s), 0);
+});
+
+test('two play: the one whose note at his range is still to make comes before one already noted, even when he follows the noted one', () => {
+  const s = dusk();
+  const place = game_here(s.game);
+  place.cr_hab[0] = 1;
+  place.cr_hab[1] = 1;
+  her_follow_put(s.game.her, ID);   // he follows the nearer one (slot 0)
+  game_cr_hab_note(s.game, 0, note_range(cheb(place.cr_x[0], place.cr_y[0], s.game.x, s.game.y)));
+  assert.equal(keeps(s), 1);   // slot 0 is noted: the button goes to the other
+  game_cr_hab_note(s.game, 1, note_range(cheb(place.cr_x[1], place.cr_y[1], s.game.x, s.game.y)));
+  assert.equal(keeps(s), 0);   // both noted: the one he follows, as before
 });
 
 test('the name tag stands on the one the brackets stand on, not on the nearer named one', () => {

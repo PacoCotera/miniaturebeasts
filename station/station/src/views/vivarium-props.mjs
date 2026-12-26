@@ -115,7 +115,7 @@ export function platesOf(st, sv, m, settings, Sg, docked) {
 }
 const firstLive = (plates) => (plates.find((p) => !p.held) ?? plates[0])?.id ?? null;   // the card reach rule: ▼ from a mibi lands on its first live plate (Look)
 
-// The state line of the card (§2, §6): its one state's words, or "" (young has no word; an adult with nothing to report has no line)
+// The state line of the card (§2, §6): its one state's words, or "" (an adult with nothing to report has no line)
 // An elder's state: "Elder", then how deep her family runs on a line of its own ("7 generations below"); none to say, none said
 function elderWords(st, mibi, settings, words) {
   const count = S.generationsBelow(st, mibi, settings);
@@ -127,6 +127,16 @@ const vigourLine = (st, sv, m, Sg) => !!Sg.state.vigourLower && whereOf(st, sv, 
 // the card says so for them. The other kinds keep the plain line.
 const HELPING_SP = [0, 1, 2];
 const vigourWords = (mibi, Sg) => (HELPING_SP.includes(mibi.sp) && Sg.state.vigourLowerHelp) || Sg.state.vigourLower;
+// A young one's one line, the same on the list card and the room card: "young \u00b7 grows up in 2 hours" (just "young" when no time is known)
+function youngWords(st, mibi, settings, words) {
+  const when = youngWhen(st, mibi, settings);
+  return when == null ? words.young[0].split(" \u00b7 ")[0] : fill(words.young.join(" "), { when });
+}
+// The room card draws a state with parts on one strip under the portrait (the face joins the parts with " \u00b7 "): the young line goes there in its two parts
+export function stateStrip(st, sv, mibi, settings, Sg) {
+  const said = stateWords(st, sv, mibi, settings, Sg);
+  return said === youngWords(st, mibi, settings, Sg.state) ? said.split(" \u00b7 ").join("\n") : said;
+}
 export function stateWords(st, sv, m, settings, Sg) {
   const key = markOf(st, sv, m, settings, true), T = Sg.state;
   // the turn as the top bar counts it (the rules count from 0)
@@ -135,6 +145,7 @@ export function stateWords(st, sv, m, settings, Sg) {
     : landWord(st, fill(T.tucked, { n: (m.tucked.turn | 0) + 1 }));
   if (key === "companionAway") return T.away; if (key === "companionDocked") return T.docked;
   if (key === "bonded") return T.bonded; if (key === "elder") return elderWords(st, m, settings, T);
+  if (S.mibiStage(st, m, settings) === "juvenile") return youngWords(st, m, settings, T);   // young: when she grows up
   return "";
 }
 
@@ -218,9 +229,9 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   } else if (cmb) {
     plates = platesOf(st, sv, cmb, settings, Sg, docked);
     const mk = S.inStore(cmb) ? (S.mibiStage(st, cmb, settings) === "elder" ? "elder" : "tucked") : markOf(st, sv, cmb, settings, true);
-    card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksLine(st, cmb, Sg), likes: likesLine(st, cmb, Sg, m.now ?? Date.now()), mark: markPic(mk), words: stateWords(st, sv, cmb, settings, Sg), ...(vigourLine(st, sv, cmb, Sg) ? { vigour: vigourWords(cmb, Sg) } : {}), picture: pic(cmb, C144, "vivariumCard"), figure: figureOf(st, cmb, C144, settings, "vivariumCard") ?? [0, 0, C144[0], C144[1]],
+    card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksLine(st, cmb, Sg), likes: likesLine(st, cmb, Sg, m.now ?? Date.now()), mark: markPic(mk), words: stateStrip(st, sv, cmb, settings, Sg), ...(vigourLine(st, sv, cmb, Sg) ? { vigour: vigourWords(cmb, Sg) } : {}), picture: pic(cmb, C144, "vivariumCard"), figure: figureOf(st, cmb, C144, settings, "vivariumCard") ?? [0, 0, C144[0], C144[1]],
       plates: plates.map((p) => ({ id: p.id, verb: p.verb, price: p.price, held: p.held })), why: "" };
-  } else card = { state: "none", name: "", looks: [], mark: "", words: "", picture: "", plates: [], why: "" };
+  } else card = { state: "none", name: onTab ? fill(Sg.wall.emptyRoom, { room: S.roomName(st, shown) }) : "", looks: [], mark: "", words: "", picture: "", plates: [], why: "" };
   regions.card = card;
   for (const p of card.plates) add(p.id, "plate", { index: +p.id.slice(6) || 0 });
   if (cur && /^plate\./.test(cur) && !has(cur)) cur = firstLive(plates) ?? lit;

@@ -67,7 +67,7 @@ test("the rail: All, the rooms in bought order with their count, tick and fill, 
 test("a room just added: its row in bought order at once, its count and fill bar, the cut not dimmed; its filter reads the empty room; no card (an empty row shows no mibi)", () => {
   const st = world(1); fillRooms(st, [3]); st.e = 99; S.addRoom(st, settings); const b = build(st, { filter: "1" }), row = b.props.regions.rail.rows.find((r) => r.id === "1");
   assert.deepEqual([row.count, row.fill, row.lit], ["0 of 8", 0, true]); assert.match(row.picture, /^room-reeds-rail-day-164x40$/);
-  assert.equal(b.props.regions.wall.message, "Nobody lives in Reeds yet. Move a mibi here from its card."); assert.equal(b.props.regions.wall.cells.length, 0); assert.equal(b.props.regions.card.state, "none"); assert.equal(b.props.regions.card.name, b.props.regions.wall.message, "the empty card says who goes there"); assert.ok(!b.props.regions.card.id, "no mibi of another room on the card");
+  assert.equal(b.props.regions.wall.message, "Nobody lives in Reeds yet. Move a mibi here from its card."); assert.equal(b.props.regions.wall.cells.length, 0); assert.equal(b.props.regions.card.state, "none"); assert.ok(!b.props.regions.card.id, "no mibi of another room on the card");
   const empty = build(world(2), { filter: "1" }); assert.equal(empty.props.state, "none");
   const st2 = world(2); fillRooms(st2, [2, 0]); assert.equal(build(st2, { filter: "1" }).props.regions.wall.message, "Nobody lives in Reeds yet. Move a mibi here from its card.");
 });

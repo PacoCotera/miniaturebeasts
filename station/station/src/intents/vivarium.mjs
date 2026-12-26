@@ -194,7 +194,7 @@ function heldAdd(h, row) {
 // panel row; ✓ or a tap on a spot picks it, ✓ on the row builds, ← backs out ----
 function openFeat(host) {
   const state = viv(host), shown = host.st.face?.room ?? 0, spots = F.spotsOf(host.st, shown);
-  if (!spots.length) return false;
+  if (!spots.length) { host.say(F.SPEC.strings.noFit); return true; }   // Roots takes no feature: say why
   const closed = F.roomClosed(host.st, shown);
   if (closed) { host.say(F.SPEC.strings[closed]); return true; }
   const free = spots.findIndex((_, i) => F.spotFree(host.st, shown, i));
