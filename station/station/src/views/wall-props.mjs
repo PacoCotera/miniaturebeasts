@@ -132,6 +132,16 @@ export function wallBuild(m, spec, frame, home, pods) {
   }
   regions.rail = { n: nRooms, first, pane: nRooms > W.rail.pane.rows ? { first, rows: winN, more: { top: first > 0, bottom: first + winN < nRooms } } : null, rows };
   rows.forEach((r, i) => add("rail." + r.id, "rail", { index: i }));
+  // the rail row level with a wall row (the window's row r): the row whose middle is nearest the portrait row's middle (the spec's places)
+  const RL = W.rail, rowMid = (row, at) => {
+    if (row.id === "all") return RL.all[1] + RL.all[3] / 2;
+    const top = RL.firstRoom + RL.pitch * (at - 1);
+    if (row.id === "add") return Math.min(RL.addMax, top) + RL.add[1] / 2;
+    return Math.min(row.id === "tucked" ? RL.tuckedMax : Infinity, top) + RL.row[1] / 2;
+  };
+  const railMid = rows.map(rowMid), dist = (at, mid) => Math.abs(railMid[at] - mid);
+  const nearest = (mid) => rows.reduce((best, row, at) => (dist(at, mid) < dist(best, mid) ? at : best), 0);
+  const railAt = (wallRow) => nearest(W.wall.origin[1] + wallRow * step.pitch[1] + size[1] / 2);
 
   // ---- the toolbar ----
   regions.toolbar = { sorts: SORTS.map((id) => ({ id, label: Sg.toolbar[id], lit: id === sort })), pill: { text: pick ? fill(Sg.toolbar.picking, { n: picked.size }) : Sg.toolbar.pick, on: !!pick } };
@@ -172,10 +182,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   let card, plates = [];
   if (!all.length) { const nverb = podPlateWords(st, sv, settings, docked, frame) ?? Sg.plate.nursery; plates = [{ act: "nursery", verb: nverb, price: "", held: false, why: "", id: "plate.0" }]; card = { state: "none", name: Sg.wall.none, looks: [], plates: [{ id: "plate.0", verb: nverb, price: "", held: false }], why: "" }; }
   else if (cmb) {
-    const w = whereOf(st, sv, cmb), base = platesOf(st, sv, cmb, settings, Sg, docked), Wh = Sg.why;
-    const held = (why, plate) => ({ held: true, why: landWord(st, why), plate });
-    const moveTo = w === "carried" ? held(Wh.onboard, "onboard") : w === "store" ? held(Wh.tucked, "tucked") : { held: false, why: "" };
-    plates = [base[0], { act: "moveTo", verb: Sg.plate.moveTo, price: "", ...moveTo }, ...base.slice(1)].map((p, k) => ({ ...p, id: "plate." + k }));
+    plates = platesOf(st, sv, cmb, settings, Sg, docked);
     const key = markOf(st, sv, cmb, settings, rest[String(cmb.id)] === "asleep"), tucked = S.inStore(cmb);
     const room = tucked ? { kind: "tucked", name: landWord(st, Sg.rail.tucked), opens: false } : { kind: "room", name: S.roomName(st, cmb.room), n: S.inRoom(st, cmb.room).length, of: S.ROOM, picture: (() => { const th = roomData(S.themeIndex(st, cmb.room)), id = th?.band ? withLight(th.band, light) : ""; return id ? slot(id, W.card.band.slice(2)) : ""; })(), opens: true };
     const st1 = stateLinesOf(st, sv, cmb, settings, Sg);
@@ -209,7 +216,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   if (pairing && cmb && pairWhy(st, sv, cmb, settings, Sg, pairA)?.key === "family") card.why = Sg.why.partnerFamily;   // a family card always says why, wherever the ring is (the plate's own refusal line is the same text)
   const props = { state: !all.length ? "none" : "wall", view: "wall", regions, focus: { cur, targets, resolve: {} } };
   const firstLive = (plates.find((p) => !p.held) ?? plates[0])?.id ?? null;
-  const nav = { sort, filter, cols, vis, rows: rowsN, row0, first, order: ordered.map((x) => x.id), rail: rows.map((r) => r.id), canAdd, lit, card: cmb ? cmb.id : null, picked: [...picked], moving: !!moving, swap: swapInfo, pair: pairing ? pairA.id : null, hasBand: !!card.room?.opens && !moving, moveRows: moveAll, moveFirst: moving ? regions.move.first : 0, plates: plates.map((p) => ({ id: p.id, act: p.act, held: !!p.held, why: p.why, plate: p.plate })), firstLive };
+  const nav = { sort, filter, cols, vis, rows: rowsN, row0, first, order: ordered.map((x) => x.id), rail: rows.map((r) => r.id), railAt: (r) => rows[railAt(r)].id, canAdd, lit, card: cmb ? cmb.id : null, picked: [...picked], moving: !!moving, swap: swapInfo, pair: pairing ? pairA.id : null, hasBand: !!card.room?.opens && !moving, moveRows: moveAll, moveFirst: moving ? regions.move.first : 0, plates: plates.map((p) => ({ id: p.id, act: p.act, held: !!p.held, why: p.why, plate: p.plate })), firstLive };
   const name = cmb?.name ?? "";
   // ---- the footer (spec §1): ✓ names its act with the name; the centre says where the card's mibi is; Back is the Vivarium, or Cancel while an act is under way ----
   const F = Sg.foot, line = { ok: null, subject: "", back: pick ? Sg.backCancel : Sg.backWall, need: null };
