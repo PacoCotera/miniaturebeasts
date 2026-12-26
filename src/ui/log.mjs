@@ -25,7 +25,8 @@ import { WORD_LOG_PRINTS, WORD_PRINTS_WAS_HERE, WORD_PRINTS_WHEN, WORD_PRINTS_WH
 import { DAY_PART_N } from '../data/day.mjs';
 import { WORD_CASE_TITLE, WORD_CASE_BACK } from '../data/hold-words.mjs';
 import { WORD_MENU } from '../data/end-words.mjs';
-import { loika_name } from '../data/loika-names.mjs';
+import { loika_name_of } from '../data/loika-names.mjs';
+import { SP_FLAGS, SPF_ROUTINE } from '../data/species.mjs';
 import { book_from } from '../state/book.mjs';
 import { night_is_routine } from '../state/night.mjs';
 import { fill, panel, brackets } from '../render/cargo.mjs';
@@ -145,15 +146,24 @@ function prints_when(when) {
   return when > DAY_PART_N ? WORD_PRINTS_WHEN_YDAY[when - DAY_PART_N - 1] : WORD_PRINTS_WHEN[when - 1];
 }
 
+// Her name's number as the row keeps it (the kind in the high byte), so a row reads the same in every land; a row from before the rows
+// kept it (0) reads from the tables of the land in play.
+function row_name_no(game, i) {
+  const kept = game.book.name[i];
+  return kept !== 0 ? kept : (game.night.name_no[game.book.who[i]] ?? 0);
+}
+
 // Does the entry keep a routine: a met one of a kind that keeps one (the Loika) has her sketch and her page; other rows say yes.
 function keeps_routine(game, i) {
-  return game.book.kind[i] !== BOOK_MET || night_is_routine(game.night, game.book.who[i]) === 1 ? 1 : 0;
+  if (game.book.kind[i] !== BOOK_MET) return 1;
+  const kept = game.book.name[i];
+  return (kept !== 0 ? (SP_FLAGS[kept >> 8] & SPF_ROUTINE) !== 0 : night_is_routine(game.night, game.book.who[i]) === 1) ? 1 : 0;
 }
 
 // A named one of a kind with no routine: its kind's line, as the row's own first line ('' for any other row).
 function kind_line(game, i) {
-  if (game.book.kind[i] !== BOOK_MET || night_is_routine(game.night, game.book.who[i]) === 1) return '';
-  return WORD_LOG_MET_KIND[game.night.name_no[game.book.who[i]] >> 8] ?? '';
+  if (keeps_routine(game, i) === 1) return '';
+  return WORD_LOG_MET_KIND[row_name_no(game, i) >> 8] ?? '';
 }
 
 // The row's lines wrapped to the room: a kind line stands alone, the name line starts the next.
@@ -168,9 +178,9 @@ export function row_wrap(game, i, room, max) {
 // An entry's words: the line the walk wrote. A kind with no line yet reads as ''.
 export function row_text(game, i) {
   const kind = game.book.kind[i];
-  const name = loika_name(game.night.name_no, game.book.who[i]);
+  const name = loika_name_of(row_name_no(game, i));
   if (kind === BOOK_MET) {
-    if (night_is_routine(game.night, game.book.who[i]) === 1) return WORD_LOG_MET[0] + name + WORD_LOG_MET[1];
+    if (keeps_routine(game, i) === 1) return WORD_LOG_MET[0] + name + WORD_LOG_MET[1];
     return kind_line(game, i) + WORD_LOG_CALL[0] + name + WORD_LOG_CALL[1];
   }
   if (kind === BOOK_LIES) return WORD_CASSETTE_LIES[0] + name + WORD_CASSETTE_LIES[1] + '.';
@@ -182,9 +192,9 @@ export function row_text(game, i) {
 // The rows a note writes: a far or mid note, the crept-near row, the keepsake row.
 function note_row_text(game, i, name) {
   const kind = game.book.kind[i];
-  if (kind === BOOK_HABIT) return habit_log_line(name, game.book.when[i], game.night.name_no[game.book.who[i]] >> 8);
+  if (kind === BOOK_HABIT) return habit_log_line(name, game.book.when[i], row_name_no(game, i) >> 8);
   if (kind === BOOK_NEAR) return near_log_line(name);
-  return kind === BOOK_FIND ? find_log_line(name, game.book.when[i], game.night.name_no[game.book.who[i]] >> 8) : '';
+  return kind === BOOK_FIND ? find_log_line(name, game.book.when[i], row_name_no(game, i) >> 8) : '';
 }
 
 // An entry's layout (the reference's logLay and logHead): a picture at the right narrows its lines to 288 px; the head stays on one line
