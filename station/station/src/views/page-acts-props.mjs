@@ -30,10 +30,13 @@ export const lensLine = (mibi, ch, sc, Sg) => ({
 });
 // The foot line while her care moment is on: the hold word (none once done) and the care context.
 export function careLine(m, mibi, back) { const words = C.wordsOf(mibi); return { ok: m.care.done ? "" : words.holdLine, subject: words.context, back, need: "" }; }
+// The middle of the foot after a Greet: her answer, then (a Greet that counted) the note on her page.
+const greetWords = (greet, Sh, named) =>
+  (greet ? greet.note || fill(greet.asleep ? Sh.greetedAsleep : Sh.greeted, named) : "");
 // The foot line: ✓'s word and the middle by the ring (picture: Greet; Portrait; Rename), held while she is carried, as the older page held them.
 export function footLine(m, mibi, ring, { carried, Sg, back }) {
   const Sh = HABITAT.strings, named = { name: S.cap(mibi.name) }, travel = Sh.travellerContext[m.docked ? "docked" : "away"], hold = carried ? { dim: true } : {}, base = { back, need: "" };
-  const greeted = m.greet ? m.greet.note || fill(m.greet.asleep ? Sh.greetedAsleep : Sh.greeted, named) : "";
+  const greeted = greetWords(m.greet, Sh, named);
   if (ring === "pic") return { ok: fill(Sg.footGreet, named), ...hold, subject: carried ? travel : greeted, ...base };
   if (ring === "btn.rename") return { ok: Sg.footRename, ...hold, subject: carried ? travel : "", ...base };
   return { ...portraitLine(m, mibi, Sg, named), ...base };

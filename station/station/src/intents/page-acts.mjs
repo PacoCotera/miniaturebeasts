@@ -17,7 +17,8 @@ export function heldPlate(h, m) {
 }
 
 // ✓ on her picture: Greet. The heart and "{Name} greets you back" (asleep: "stirs, then sleeps on") over the still for greetShowMs, and the sighting of what she does (state.mjs pageSight).
-// A Greet that counted then says so for the same time: her page got clearer, or a trait is pinned and the lens can open it. Nothing else is rewarded or said.
+// A Greet that counted then says so for the same time: her page got clearer, or a trait is pinned and the lens can open it.
+// Nothing else is rewarded or said.
 export function greet(h, m) {
   if (S.isCarried(h.st, h.sv, m)) { heldPlate(h, m); return; }
   const sight = S.pageSight(h.st, m), words = h.specs.pods.strings.read;

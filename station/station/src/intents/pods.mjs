@@ -1,6 +1,7 @@
 // Pods' intents: the rule call behind each ✓ and ← of the Pods screen. The nursery, what the pods hold and the pairing screen have their own files; this one routes to them and holds her page (a hatched mibi's chapters). The pad's moves are the
 // face's (the focus graph, run in C, over the host's selectors); the keys that reach the host are the intents: ✓ (confirm) on a focused target, ← (back), and the steps (step:left, step:right, step:up, step:down).
-//   h.ui.pods: { view: nursery | pod | holds | land | pair | room (her page), page, pageBack, from, at: rail | board | copies | scale, partner, lane, trait, ring, ringBack (where ▶ from her picture returns), watch (her picture came from ✓ Watch her: ← returns to the chapter), focus }
+//   h.ui.pods: { view: nursery | pod | holds | land | pair | room (her page), page, pageBack, from, at: rail | board | copies | scale, partner, lane, trait, ring, ringBack (where ▶ from her picture returns), focus }
+//   watch: her picture was reached by ✓ Watch her, so ← returns to the chapter
 import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
 import { pagePod, sealedShut } from "../page.mjs";
@@ -123,8 +124,7 @@ const toPic = (p) => { if (p.ring !== "pic") p.ringBack = p.ring ?? "rail"; p.ri
 const BTN_ACT = { pic: greet, "btn.portrait": portrait, "btn.rename": rename };
 const BTN_STEP = { pic: { "step:down": "back", "step:right": "back" }, "btn.portrait": { "step:up": "last", "step:left": "pic", "step:right": "btn.rename" }, "btn.rename": { "step:up": "last", "step:left": "btn.portrait" } };
 function buttonsIntent(host, pod, ring, verb, ctx) {
-  if (verb === "back" && pod.watch) return backToChapter(pod);
-  if (verb === "back") return leavePage(host);
+  if (verb === "back") return backFromPic(host, pod);
   if (verb === "confirm") return BTN_ACT[ring](host, ctx.mibi);
   pod.watch = false;
   const to = BTN_STEP[ring]?.[verb];
@@ -132,9 +132,12 @@ function buttonsIntent(host, pod, ring, verb, ctx) {
   else if (to === "back") pod.ring = pod.ringBack ?? "rail";
   else if (to) { pod.ring = to === "last" ? "rail" : to; if (to === "last") pod.lane = ctx.last; }
 }
-// ✓ "Watch her" on a chapter's trait that is not pinned: the ring goes to her picture, where ✓ is the Greet; ← returns to that chapter and trait.
+// ✓ "Watch her" on a trait not pinned yet: the ring goes to her picture, where ✓ is the Greet; ← returns to that chapter and trait.
 const watchHer = (pod) => { pod.at = "rail"; toPic(pod); pod.watch = true; };
-function backToChapter(pod) { pod.watch = false; pod.at = "scale"; pod.ring = "rail"; pod.focus.set("rail"); }
+function backFromPic(host, pod) {
+  if (!pod.watch) return leavePage(host);
+  pod.watch = false; pod.at = "scale"; pod.ring = "rail"; pod.focus.set("rail");
+}
 // Her chapter (views/page-props.mjs scaleScreen): ◂▸ move along the chapter's traits, ✓ points the lens at the one in hand (free, once: what she carries there shows), ← goes back to her page
 function scaleIntent(host, pod, ch, target, verb) {
   const n = ch.traits.length;
