@@ -23,10 +23,13 @@ import { placeAt, herPoint, figureAt, spreadOthers } from "../land-stand.mjs";
 import {
   CREATURE_ROW_FIRST, CREATURE_ROW_FRAMES, CREATURE_GAME_KINDS, CREATURE_IDLE_FRAMES, creature_row_get,
 } from "../../../../src/data/creatures.mjs";
-import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON, SP_RUPAR, SP_PEPLOS } from "../../../../src/data/species.mjs";
+import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO } from "../../../../src/data/species.mjs";
 
 // the Companion's kind number of each kind of mibi (src/data/species.mjs)
-const KIND = { S01: SP_LOIKA, S03: SP_TUIKIS, S02: SP_UNTUVA, S07: SP_AZKON, S08: SP_RUPAR, S12: SP_PEPLOS };
+const KIND = {
+  S01: SP_LOIKA, S03: SP_TUIKIS, S02: SP_UNTUVA, S07: SP_AZKON, S08: SP_RUPAR, S12: SP_PEPLOS,
+  S17: SP_WICKLE, S20: SP_TULIKO,
+};
 export const hash = (text) => {
   let sum = 2166136261;
   for (let i = 0; i < text.length; i++) { sum ^= text.charCodeAt(i); sum = Math.imul(sum, 16777619) >>> 0; }
