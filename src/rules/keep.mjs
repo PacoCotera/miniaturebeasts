@@ -11,13 +11,13 @@ import { MSG_KEPT, MSG_HAB_NOTE, MSG_HAB_TELL, MSG_HAB_BEAT } from '../data/code
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, PART_DUSK, PART_NIGHT, PART_FROM, DAY_PART_N, DAY_LIGHT, COST_TAKE } from '../data/day.mjs';
 import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
 import { MENU_WAIT_NONE, MENU_WAIT_PLAIN } from '../data/end.mjs';
-import { CR_MAX, ST_TELLS } from '../data/creatures.mjs';
+import { CR_MAX, ST_TELLS, ST_SHAKE, ST_FULL, ST_CURL, ST_GLOW } from '../data/creatures.mjs';
 import {
   KEEP_MAX, KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART, KEEP_WARN, KEEP_PLATE, KEEP_BEAT, KEEP_RESTING, KEEP_SHOWN, OFFER_NONE,
-  KEEP_TELL_KIND_SHIFT, KEEP_TELL_WHO_SHIFT,
+  KEEP_TELL_KIND_SHIFT, KEEP_TELL_WHO_SHIFT, KEEP_SAY_SHAKE, KEEP_SAY_FULL, KEEP_SAY_ASLEEP, KEEP_SAY_CURL, KEEP_SAY_GLOW, KEEP_SAY_ENDED,
 } from '../data/ease.mjs';
 import { HAB_NONE, HAB_DEW, BEATS, habit_kind, habit_row } from '../data/habit.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SP_PEPLOS } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SP_PEPLOS, sp_naps } from '../data/species.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';
 import { game_here, game_note_add, game_press_start } from '../state/game.mjs';
 import { game_note_top } from '../state/note-say.mjs';
@@ -137,19 +137,37 @@ function tell_line_shown(game) {
   return game.told.has(before.bed) !== (before.bed_told === 1);
 }
 
-// Whose habit a hold that ended on a tell was: the creature in sight whose habit plays (one that began in the wait first), as the note's
-// msg_b (data/ease.mjs KEEP_TELL_*); 0 when none plays (a Loika's tell that ended).
+// What creature `i` is doing in a tell state, as the note's row: her habit's, or what the state shows when no habit plays (0: none).
+function tell_row(place, i) {
+  if (place.cr_hab[i] !== HAB_NONE) return habit_row(place.cr_sp[i], place.cr_hab[i]);
+  const st = place.cr_st[i];
+  if (st === ST_SHAKE) return KEEP_SAY_SHAKE;
+  if (st === ST_FULL) return sp_naps(place.cr_sp[i]) === 1 ? KEEP_SAY_ASLEEP : KEEP_SAY_FULL;
+  if (st === ST_CURL) return KEEP_SAY_CURL;
+  return st === ST_GLOW ? KEEP_SAY_GLOW : 0;
+}
+
+function tell_pack(place, at, row) {
+  return row | (place.cr_sp[at] << KEEP_TELL_KIND_SHIFT) | ((place.cr_id[at] + 1) << KEEP_TELL_WHO_SHIFT);
+}
+
+// Whose tell a hold that ended on one was, as the note's msg_b (data/ease.mjs KEEP_TELL_*): the creature in sight that began one in the
+// wait (her habit's row, or what she did), else one whose habit plays, else one that was in a tell and is not now (it ended); 0 when none.
 function tell_who(game) {
   const place = game_here(game);
   let at = -1;
   for (let i = 0; i < place.cr_n; i++) {
-    if (!tell_counts(game, place, i) || place.cr_hab[i] === HAB_NONE) continue;
-    if (tell_before_at(place.cr_id[i]) < 0) { at = i; break; }
-    if (at < 0) at = i;
+    if (!tell_counts(game, place, i)) continue;
+    const row = tell_row(place, i);
+    if (row !== 0 && tell_before_at(place.cr_id[i]) < 0) return tell_pack(place, i, row);
+    if (at < 0 && place.cr_hab[i] !== HAB_NONE) at = i;
   }
-  if (at < 0) return 0;
-  const row = habit_row(place.cr_sp[at], place.cr_hab[at]);
-  return row | (place.cr_sp[at] << KEEP_TELL_KIND_SHIFT) | ((place.cr_id[at] + 1) << KEEP_TELL_WHO_SHIFT);
+  if (at >= 0) return tell_pack(place, at, tell_row(place, at));
+  for (let k = 0; k < tell_count; k++) {
+    const gone = slot_of(place, tell_ids[k]);
+    if (((before.own >> k) & 1) === 0 && gone >= 0 && tell_now(game, place, tell_ids[k]) === 0) return tell_pack(place, gone, KEEP_SAY_ENDED);
+  }
+  return 0;
 }
 
 // The stop after a wait, in the reference's order, or -1 to go on. Her ease is looked at only when the hold is on one.

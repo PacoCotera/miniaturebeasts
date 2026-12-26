@@ -13,7 +13,10 @@ import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { MAP_W } from '../data/expedition.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_DUSK, RT_MORNING } from '../data/creatures.mjs';
-import { KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART } from '../data/ease.mjs';
+import {
+  KEEP_TEN, KEEP_EASE, KEEP_TELL, KEEP_WEATHER, KEEP_PART, KEEP_TELL_KIND_SHIFT, KEEP_TELL_WHO_SHIFT, KEEP_SAY_GLOW, KEEP_SAY_ENDED, KEEP_SAY_CURL,
+} from '../data/ease.mjs';
+import { SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
 import { MSG_KEPT, MSG_HAB_NOTE, MSG_HAB_TELL } from '../data/codes.mjs';
 import { HAB_SLEEP } from '../data/habit.mjs';
 import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
@@ -149,4 +152,12 @@ test('a full list of quiet notes gives way to a louder note, and not to an equal
   assert.equal(g.note_n, 8);
   assert.equal(g.note_kind[7], MSG_HAB_TELL);
   assert.equal(g.note_a[0], 1, 'the oldest quiet one went');
+});
+
+test('the kept-still line names her kind whole (a Wickle, a Tuliko: twenty kinds) and what she did when no habit plays', () => {
+  const names = new Uint8Array(40);
+  const say = (row, sp, id) => keep_line({ msg_a: KEEP_TELL, msg_b: row | (sp << KEEP_TELL_KIND_SHIFT) | ((id + 1) << KEEP_TELL_WHO_SHIFT), names });
+  assert.equal(say(KEEP_SAY_GLOW, SP_WICKLE, 3), 'Kept still · a wild Wickle · starting to glow');
+  assert.equal(say(KEEP_SAY_ENDED, SP_TULIKO, 31), 'Kept still · a wild Tuliko · finishing up');
+  assert.equal(say(KEEP_SAY_CURL, 0, 0), 'Kept still · a wild Loika · curling up against the rain');
 });

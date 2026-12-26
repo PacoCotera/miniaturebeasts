@@ -14,8 +14,8 @@ import {
 } from '../data/habit.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_SPECIES } from '../data/species-words.mjs';
-import { KEEP_TELL_KIND_SHIFT, KEEP_TELL_WHO_SHIFT } from '../data/ease.mjs';
-import { WORD_EASE_SAY, WORD_KEPT_LEAD } from '../data/ease-words.mjs';
+import { KEEP_TELL_KIND_SHIFT, KEEP_TELL_WHO_SHIFT, KEEP_SAY_FIRST } from '../data/ease.mjs';
+import { WORD_EASE_SAY, WORD_KEPT_LEAD, WORD_KEPT_SAY } from '../data/ease-words.mjs';
 import { EASE_SAY_STIRRED, EASE_SAY_CALMED_FIRST } from '../data/ease.mjs';
 import { WORD_CALM_KEEPS } from '../data/partner-words.mjs';
 import { LOG_NOTE_OF_HAB, LOG_NOTE_MID, LOG_NOTE_GAVE } from '../data/log.mjs';
@@ -27,13 +27,14 @@ export function habit_card(missing, hab) {
   return missing === 0 ? WORD_NAME[hab] + WORD_CARD_KNOWN : WORD_NAME[hab];
 }
 
-// A hold that ended on a tell names whose habit began: "Kept still · Stump · curling up to sleep", or "· a wild Loika · ..." with no name
+// A hold that ended on a tell names whose habit began, or what she did that is no habit (KEEP_SAY_*): "Kept still · Stump · curling up to sleep", or "· a wild Loika · ..." with no name
 // (msg_b: the habit's row, her kind and her id + 1, data/ease.mjs KEEP_TELL_*).
 export function keep_tell_line(st) {
   const who = (st.msg_b >> KEEP_TELL_WHO_SHIFT) - 1;
   const kind = (st.msg_b >> KEEP_TELL_KIND_SHIFT) & 31;
   const name = who >= 0 && st.names[who] !== 0 ? loika_name(st.names, who) : WORD_KEPT_WILD + WORD_SPECIES[kind];
-  return WORD_KEPT_LEAD + name + WORD_CARD_JOIN + WORD_NAME[st.msg_b & 31];
+  const row = st.msg_b & 31;
+  return WORD_KEPT_LEAD + name + WORD_CARD_JOIN + (row >= KEEP_SAY_FIRST ? WORD_KEPT_SAY[row - KEEP_SAY_FIRST] : WORD_NAME[row]);
 }
 
 // A sleeper's card (the reference's habCard with its asleep name): "asleep, curled up · still to learn: her coat".
