@@ -1026,7 +1026,7 @@ static int still_wading(const ent_t *e) { const wk_t *wk = still_of(e); return w
 static int still_life_on(const ent_t *e) { const wk_t *wk = still_of(e); return wk && g_mv_motion && !e->care && !e->carried && wk->sh && e->draw[2] > 2 && e->draw[3] > 8 && !still_wading(e); }
 static void still_life(const ent_t *e, int *lift, int *rows) {   /* lift: px up; rows: rows added (breath) or taken away (squash) */
   const wk_t *wk = still_of(e); int pw = e->draw[2], pht = e->draw[3]; (void)pw; *lift = 0; *rows = 0;
-  if (wk->walking && !e->curlst) { static const int bob[4] = { 0, 2, 3, 2 }; int ph = wk->step & 3; *lift = bob[ph]; if (ph == 0) *rows = -2; }
+  if (wk->walking && !e->curlst) { static const int bob[4] = { 0, 2, 3, 2 }; int ph = (wk->step / 2) & 3; *lift = bob[ph]; if (ph == 0) *rows = -2; }
   else { int per = e->curlst ? 6400 : 3200, half = per / 2, t = (int)((anim_now() + (uint32_t)wk->pi * 997u) % (uint32_t)per), tri = t < half ? t : per - t; *rows = e->curlst ? (pht * 10 * tri + half * 1000 - 1) / (half * 1000) : (2 * tri + half / 2) / half; }   /* breath: a triangle wave; standing 0,1,2,1 rows over 3.2 s (a row is 1.6 per cent of her height, so it reads); asleep: 1 per cent, a part of a row rounded up, over 6.4 s */
 }
 static void still_draw(const ent_t *e, int y, const char *pic) {   /* the two windows of a still (source column 1: a window at the origin would be a stretch; the picture's first column is clear) */
