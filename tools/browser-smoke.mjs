@@ -79,6 +79,18 @@ async function walk(size, page) {
   say(size, 'a Call is counted', called.calls > walked.calls, `${walked.calls} -> ${called.calls}`);
 }
 
+// A night card is up: an arrow closes it and does nothing else (he does not move, no light is spent).
+async function card_any_key(size, page) {
+  await page.evaluate(() => window.__mbw.card('night'));
+  const up = await look(page);
+  say(size, 'the night card is up', up.card_up === 1);
+  await press(page, 'ArrowUp');
+  const after = await look(page);
+  say(size, 'an arrow closes the card', after.card_up === 0);
+  say(size, 'the press was used up on the card', after.x === up.x && after.y === up.y && after.spent === up.spent && after.presses === up.presses,
+    `(${up.x},${up.y}) ${up.spent} ${up.presses} -> (${after.x},${after.y}) ${after.spent} ${after.presses}`);
+}
+
 async function screens(size, page) {
   await press(page, 'm');
   say(size, 'the menu opens (m)', (await look(page)).menu === 1);
@@ -99,6 +111,7 @@ async function play(browser, server, dims) {
   say(size, 'booted, the page has a title', (await page.title()).length > 0);
   say(size, 'the page fits the phone width', await page.evaluate((limit) => document.documentElement.scrollWidth <= limit, dims[0]));
   await walk(size, page);
+  await card_any_key(size, page);
   await screens(size, page);
   const broken = process.env.BROKEN === '1';
   if (broken) say(size, 'BROKEN=1: a false assertion on purpose', (await look(page)).presses < 0, 'presses are not negative');
