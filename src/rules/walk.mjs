@@ -125,7 +125,10 @@ function walk_refused(game, lv, why, dir) {
     // an earth bank his Rupar can dig is not "steep rock · no way over": the check button's words say what can be done
     if (msg === MSG_BLOCK_ROCK && partner_dig_check(game, lv) !== CHECK_NONE) { game_msg_clear(game); return; }
     game_set_msg(game, msg, msg_names(game, msg, game.x + DIR_DX[dir], game.y + DIR_DY[dir]), 0);
-  } else if (why === WHY_RIM) game_set_msg(game, MSG_BLOCK_ROCK, 0, 0);
+  } else if (why === WHY_RIM) {
+    if (partner_dig_check(game, lv) !== CHECK_NONE) { game_msg_clear(game); return; }
+    game_set_msg(game, MSG_BLOCK_ROCK, 0, 0);
+  }
 }
 
 // Why the step from (x, y) toward `dir` does not go (the level's walk_check, then what stands on the tile ahead), WHY_OPEN when it goes.

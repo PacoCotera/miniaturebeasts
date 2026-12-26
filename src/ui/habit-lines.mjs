@@ -31,7 +31,7 @@ export function habit_card(missing, hab) {
 // (msg_b: the habit's row, her kind and her id + 1, data/ease.mjs KEEP_TELL_*).
 export function keep_tell_line(st) {
   const who = (st.msg_b >> KEEP_TELL_WHO_SHIFT) - 1;
-  const kind = (st.msg_b >> KEEP_TELL_KIND_SHIFT) & 15;
+  const kind = (st.msg_b >> KEEP_TELL_KIND_SHIFT) & 31;
   const name = who >= 0 && st.names[who] !== 0 ? loika_name(st.names, who) : WORD_KEPT_WILD + WORD_SPECIES[kind];
   return WORD_KEPT_LEAD + name + WORD_CARD_JOIN + WORD_NAME[st.msg_b & 31];
 }
