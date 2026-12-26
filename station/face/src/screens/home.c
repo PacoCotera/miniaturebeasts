@@ -1029,8 +1029,10 @@ static void still_life(const ent_t *e, int *lift, int *rows) {   /* lift: px up;
   if (wk->walking && !e->curlst) { static const int bob[4] = { 0, 2, 3, 2 }; int ph = (wk->step / 2) & 3; *lift = bob[ph]; if (ph == 0) *rows = -2; }
   else { int per = e->curlst ? 6400 : 3200, half = per / 2, t = (int)((anim_now() + (uint32_t)wk->pi * 997u) % (uint32_t)per), tri = t < half ? t : per - t; *rows = e->curlst ? (pht * 10 * tri + half * 1000 - 1) / (half * 1000) : (2 * tri + half / 2) / half; }   /* breath: a triangle wave; standing 0,1,2,1 rows over 3.2 s (a row is 1.6 per cent of her height, so it reads); asleep: 1 per cent, a part of a row rounded up, over 6.4 s */
 }
+static int still_rows(const ent_t *e) { int lift, rows; still_life(e, &lift, &rows); return rows; }   /* a still is two windows only while a row is stretched or squashed */
 static void still_draw(const ent_t *e, int y, const char *pic) {   /* the two windows of a still (source column 1: a window at the origin would be a stretch; the picture's first column is clear) */
   int lift, rows; still_life(e, &lift, &rows); int pw = e->draw[2], pht = e->draw[3], k = pht * 45 / 100, g = rows > 0 ? rows : 0, q = rows < 0 ? -rows : 0, x = e->draw[0] + 1, y0 = y - lift;
+  if (!rows) { v_sprite(v_fmt("g.%s", e->id), pic, e->draw[0], y0, pw, pht); return; }   /* no row stretched or squashed: one node, the whole picture, as a resident without a life is drawn */
   v_sprite_window(v_fmt("g.%s", e->id), pic, 1, 0, x, y0 - g + q, pw - 1, k + g);
   v_sprite_window(v_fmt("g.%s.low", e->id), pic, 1, k + q, x, y0 + k + q, pw - 1, pht - k - q);
 }
@@ -1359,7 +1361,7 @@ static void glass_group(const char *cur) {
     else if (it[k].kind != 1) { const ent_t *e = &g_e[it[k].ent]; int sil = it[k].ent == ce && it[k].kind == 0;
       if (e->mv >= 0) { const mv_t *m = &g_m[e->mv]; count += 1 + (has(m->shadow) && !(FEAT && mv_wading(m)) ? 1 : 0) + (m->dl && !(FEAT && mv_wading(m)) ? 1 : 0) + (FEAT && mv_wading(m) ? 2 + WATER_SOFT : 0) + lampN + (it[k].kind == 2 ? 1 : 0); }   /* a moving resident: its shadow, the picture (hidden while it dithers), the dither node, the lamp */
       else if (e->nap >= 0) count += 1 + lampN + (it[k].kind == 2 ? 1 : 0);
-      else count += (sil ? has(outl) : has(e->pic)) + (!sil && !e->sleeper && still_life_on(e) && has(e->pic) ? 1 : 0) + lampN + (it[k].kind == 2 ? 1 : 0) + (!sil && still_wading(e) ? 2 + WATER_SOFT : 0);   /* the two ripples of a wader */
+      else count += (sil ? has(outl) : has(e->pic)) + (!sil && !e->sleeper && still_life_on(e) && has(e->pic) && still_rows(e) ? 1 : 0) + lampN + (it[k].kind == 2 ? 1 : 0) + (!sil && still_wading(e) ? 2 + WATER_SOFT : 0);   /* the two ripples of a wader */
       if (!sil && g_viv) count += disc_nodes(e->mark) + pick_nodes(e); }
     else { count += bedPic; for (int i = 0; i < g_ne; i++) if (g_e[i].sleeper && !g_e[i].hidden && i != focused) count += sleeper_nodes(&g_e[i]) + lampN + (g_viv ? disc_nodes(g_e[i].mark) + pick_nodes(&g_e[i]) : 0); }
   }
