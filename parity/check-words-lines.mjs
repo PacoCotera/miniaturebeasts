@@ -41,9 +41,14 @@ check.literals('wait', [WAIT.WAIT_WORDS, WAIT.WAIT_WAY_WORDS], html);
 // What a wait says the creatures did: VERB by its keys in WCR_ order, ROUTINE by kind, and the kinds' plurals.
 const { VERB, ROUTINE } = await check.load('src/data/walk-lines.mjs');
 const { SPECIES } = await check.load('src/logic/species.mjs');
-check.same('wait creatures: verbs', ['view', 'ate', 'eat', 'seek', 'run', 'cover', 'settle', 'wander', 'hole', 'gone'].map((key) => VERB[key]), WAIT.WORD_WCR_VERB);
-check.same('wait creatures: routine', ROUTINE, WAIT.WORD_WCR_ROUTINE);
-check.same('wait creatures: plurals', SPECIES.map((s) => s.plural), WORD_SPECIES_PLURAL);
+// The released lines say "her" where the reference says "its" (finished her meal, picks her way) and the plurals take an s:
+// the editor's, pinned.
+check.wanted('wait creatures: verbs', WAIT.WORD_WCR_VERB, '990b9453515c32bb',
+  'editorial YES 12-26 (bus 3f880f): her meal, her way, the plurals with s');
+check.wanted('wait creatures: routine', WAIT.WORD_WCR_ROUTINE, 'ef95107e00d6a176',
+  'editorial YES 12-26 (bus 3f880f): her meal, her way, the plurals with s');
+check.wanted('wait creatures: plurals', WORD_SPECIES_PLURAL, 'fdcc32e461c0af03',
+  'editorial YES 12-26 (bus 3f880f): her meal, her way, the plurals with s');
 check.same('wait creatures: unknown kind', 'creature', WAIT.WORD_WCR_CREATURE);
 check.literals('wait creatures: who', [WAIT.WORD_WCR_THE, WAIT.WORD_WCR_A, WAIT.WORD_WCR_AN], html);
 
