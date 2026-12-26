@@ -148,11 +148,15 @@ function station_crate(out, i, wid, at, sheds) {
   return crate;
 }
 
-function habits_of(bits) {
+// The words of the set bits of `bits`: bit k is words[k].
+function bit_words(bits, words) {
   const list = [];
-  for (let k = 0; k < HABIT_WORD.length; k++) if ((bits & (1 << k)) !== 0) list.push(HABIT_WORD[k]);
+  for (let k = 0; k < words.length; k++) if ((bits >>> k & 1) !== 0) list.push(words[k]);
   return list;
 }
+
+const habits_of = (bits) => bit_words(bits, HABIT_WORD);
+const HABIT_ROWS = Array.from({ length: 32 }, (_, k) => k);   // a trip's habit rows (data/habit.mjs) go as their numbers
 
 // The mibis: the Station's own row for each id (its name and kind) with the care numbers of dock_out laid over it. A care row leaves out
 // what the rewrite does not keep (the start values).
@@ -179,16 +183,14 @@ function care_row(out, i, own) {
   return row;
 }
 
-function trip_row(out, i, names) {
+// `names`: the landmarks the trip found, named from the map; none reads as none.
+function trip_row(out, i, names = []) {
   const carried = [];
   for (let k = 0; k < out.trip_carried_n[i]; k++) carried.push(out.trip_carried[i * CARRY_MAX + k]);
-  const places = [];
-  for (let k = 0; k < WORD_GROUND.length; k++) if ((out.trip_places[i] & (1 << k)) !== 0) places.push(WORD_GROUND[k]);
-  const habits = [];   // the habit rows noted on the trip (data/habit.mjs); none reads as none
-  for (let k = 0; k < 32; k++) if ((out.trip_habits[i] >>> k & 1) !== 0) habits.push(k);
+  const places = bit_words(out.trip_places[i], WORD_GROUND);
   return {
     v: 1, n: out.trip_num[i], partner: out.trip_partner[i] < 0 ? null : out.trip_partner[i], places, storm: out.trip_storm[i] !== 0,
-    days: out.trip_days[i], walked: out.trip_walked[i], habits, landmarks: names ? names.slice() : [], carried
+    days: out.trip_days[i], walked: out.trip_walked[i], habits: bit_words(out.trip_habits[i], HABIT_ROWS), landmarks: names.slice(), carried
   };
 }
 
