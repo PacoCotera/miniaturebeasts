@@ -405,6 +405,7 @@ export const aboardCrates = (st, sv) => (sv && Array.isArray(sv.bay) ? sv.bay : 
 const TRIPS_KEPT = 40;
 const tripFresh = (st, row) => !!row && Number.isInteger(row.n) && Number.isInteger(row.days) && !st.tripRecs.some((kept) => kept.num === row.n);
 export function keepTrips(st, sv) {
+  if (!Array.isArray(st.tripRecs)) st.tripRecs = [];
   const aboard = (sv && Array.isArray(sv.bay) ? sv.bay : []).concat(st.devBay, st.bayHeld);
   for (const row of sv && Array.isArray(sv.trips) ? sv.trips : []) {
     if (tripFresh(st, row)) st.tripRecs.push({ num: row.n, days: row.days, walked: row.walked | 0, crate: aboard.some((crate) => crate.n === row.n) });
