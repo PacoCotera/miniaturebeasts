@@ -60,15 +60,14 @@ const YOUNG_NAME_Y = PLACE_Y + PLACE_SIZE + 4;
 const st = { open: 0 };
 const obj = {
   top: null, day: null, line: 0, row: null, none: 0, bring: [], also: 0,
-  name: 0, kind: 0, heel: 0, help: [], her: 0, young: [], young_name: [],
+  name: 0, kind: 0, heel: 0, help: [], her: 0, young: [], young_name: [], pics: null,
 };
-let pics = { her: [], young: [] };
 
 // Builds the page's objects below the screen's edge. hud: the top bar's pieces; art: the face pictures ({ one: [6] }); art_pics: the
 // pictures of the kinds, by kind ({ her, young }: { dsc, width, height } or null, main-riding-art.mjs).
 export function riding_build(hud, art, art_pics = { her: [], young: [] }) {
   const root = screen_root();
-  pics = art_pics;
+  obj.pics = art_pics;
   obj.top = topbar_make(root, hud);
   obj.day = face_day_make(obj.top.bar, art.one);
   obj.line = bar_make(root, SCREEN_H, LINE_H);
@@ -151,7 +150,7 @@ function page_draw(view, head, young) {
 
 // Her picture centred in its column, on the line her feet stand on.
 function her_picture_put(sp) {
-  const pic = pics.her[sp];
+  const pic = obj.pics.her[sp];
   if (pic === null || pic === undefined) { lv.obj_set_pos(obj.her, 0, SCREEN_H); return; }
   lv.image_set_src(obj.her, pic.dsc);
   lv.obj_set_pos(obj.her, PIC_LEFT + Math.floor((PIC_WIDTH - pic.width) / 2), PIC_FOOT - pic.height);
@@ -167,7 +166,7 @@ function partner_show(game, at) {
   her_picture_put(sp);
   const waits = game.phase === PHASE_PLACE && partner_heel(game) === 0;
   put(obj.heel, waits ? WORD_RIDING_WAITS : WORD_RIDING_HEEL, SIDE_X, HEEL_Y);
-  const help = WORD_RIDING_HELP[sp] === undefined ? [] : type_wrap(type_clean(WORD_RIDING_HELP[sp]), HELP_ROOM, HELP_LINES);
+  const help = type_wrap(type_clean(WORD_RIDING_HELP[sp]), HELP_ROOM, HELP_LINES);
   for (let i = 0; i < HELP_LINES; i++) put(obj.help[i], i < help.length ? help[i] : '', SIDE_X, HELP_Y + i * LINE_STEP);
 }
 
@@ -180,7 +179,7 @@ function young_show(game, young) {
       continue;
     }
     const at = young[i];
-    const pic = pics.young[game.dock.mibi_sp[at]];
+    const pic = obj.pics.young[game.dock.mibi_sp[at]];
     const left = PLACE_X + PLACE_STEP * i;
     if (pic === null || pic === undefined) lv.obj_set_pos(obj.young[i], 0, SCREEN_H);
     else {
@@ -196,11 +195,8 @@ function away(items) {
   for (let i = 0; i < items.length; i++) lv.obj_set_pos(items[i], 0, SCREEN_H);
 }
 
-// Shows the page. view: the view's palette numbers; game: the game record (read).
-export function riding_show(view, game) {
-  const { partner, young } = riders(game);
-  const head = partner >= 0 ? 1 : 0;
-  page_draw(view, head, young.length);
+// The bar over the page and the line under it.
+function frame_show(game) {
   screen_hide_message();
   topbar_put(obj.top, 0);
   const part = face_part(game);
@@ -208,21 +204,31 @@ export function riding_show(view, game) {
   if (part >= 0) face_day_show(obj.day, part, type_clean(WORD_PARTS[part])); else face_day_hide(obj.day);
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
   line_show(obj.row, { ok: '', back: type_clean(menu_back_word()), forms: [type_clean(WORD_RIDING_PAGES)] });
-  if (head === 1) {
+}
+
+// The page with no grown one at his heel: the words in the middle of it, by who is along.
+function nobody_show(game, young) {
+  away([obj.name, obj.kind, obj.heel, obj.her].concat(obj.help));
+  if (young.length > 0) {   // young ones ride but none walks
+    away(obj.bring);
+    put_centre(obj.none, WORD_RIDING_NO_HEEL, CENTRE, 150, TYPE_BIG);
+    return;
+  }
+  const first_days = game.dock.mibi_n === 0;
+  const lines = first_days ? WORD_RIDING_BRING : [WORD_RIDING_TAKE, ''];
+  put_centre(obj.none, first_days ? WORD_RIDING_NONE : WORD_RIDING_NOBODY, CENTRE, 150, TYPE_BIG);
+  for (let i = 0; i < lines.length; i++) put_centre(obj.bring[i], lines[i], CENTRE, 200 + i * 24, TYPE_NORMAL);
+}
+
+// Shows the page. view: the view's palette numbers; game: the game record (read).
+export function riding_show(view, game) {
+  const { partner, young } = riders(game);
+  page_draw(view, partner >= 0 ? 1 : 0, young.length);
+  frame_show(game);
+  if (partner >= 0) {
     away([obj.none].concat(obj.bring));
     partner_show(game, partner);
-  } else {
-    away([obj.name, obj.kind, obj.heel, obj.her].concat(obj.help));
-    const first_days = game.dock.mibi_n === 0;
-    if (young.length > 0) {   // young ones ride but none walks
-      away(obj.bring);
-      put_centre(obj.none, WORD_RIDING_NO_HEEL, CENTRE, 150, TYPE_BIG);
-    } else {
-      const lines = first_days ? WORD_RIDING_BRING : [WORD_RIDING_TAKE, ''];
-      put_centre(obj.none, first_days ? WORD_RIDING_NONE : WORD_RIDING_NOBODY, CENTRE, 150, TYPE_BIG);
-      for (let i = 0; i < lines.length; i++) put_centre(obj.bring[i], lines[i], CENTRE, 200 + i * 24, TYPE_NORMAL);
-    }
-  }
+  } else nobody_show(game, young);
   put(obj.also, WORD_RIDING_ALSO, 22, 484);
   young_show(game, young);
 }

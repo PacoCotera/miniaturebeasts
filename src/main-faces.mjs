@@ -17,6 +17,8 @@ import {
   herpage_move, herpage_bar, herpage_said, herpage_unsay,
 } from './ui/herpage.mjs';
 import { menu_hide } from './ui/menu.mjs';
+import { POSE_STAND } from './data/watch.mjs';
+import { PARTNER_WATCH_KIND } from './data/partner.mjs';
 import { band_minis_build } from './ui/screen.mjs';
 import { haunt_card_images_build } from './ui/haunt-card.mjs';
 import { platform_image } from './platform/browser.mjs';
@@ -73,6 +75,70 @@ export function mini_images(module, art) {
 // The pack's piece that holds the picture of a tile: its own number, but the dotted ring's, which comes after the day's pieces.
 function piece_of(tile) {
   return tile === TILE_KEEPS ? PIECE_KEEPS : tile;
+}
+
+// The Riding page's pictures (ui/riding.mjs), by kind: her own at the left of the page, and the small one in each of the places
+// "also riding". The Loika's is her stand pose of the faces' pack (the watch view's cut, 150 px at 2x), cut to what it draws; every
+// other kind's is its idle walk frame at 4x, nearest, cut the same way. The small ones are the field guide's idle pictures at 1x.
+// A kind the pack has no frames of has null: the page leaves that picture out.
+const WALK_SCALE = 4;
+
+// The picture bgra (width x height, alpha a byte) cut to the rows and columns that draw, each pixel scale x scale, as an image
+// in the module's memory with its size: { dsc, width, height }.
+function bgra_cut(module, bgra, width, height, scale) {
+  let left = width; let top = height; let right = -1; let bottom = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (bgra[(y * width + x) * 4 + 3] === 0) continue;
+      left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y);
+    }
+  }
+  if (right < 0) return null;
+  const wide = (right - left + 1) * scale;
+  const high = (bottom - top + 1) * scale;
+  const out = new Uint8Array(wide * high * 4);
+  for (let y = 0; y < high; y++) {
+    for (let x = 0; x < wide; x++) {
+      const from = ((top + Math.floor(y / scale)) * width + left + Math.floor(x / scale)) * 4;
+      out.set(bgra.subarray(from, from + 4), (y * wide + x) * 4);
+    }
+  }
+  return { dsc: platform_image(module, wide, high, out), width: wide, height: high };
+}
+
+// A walk frame of palette numbers (0 clear) as bgra.
+function frame_bgra(pixels, palette) {
+  const bytes = new Uint8Array(pixels.length * 4);
+  for (let i = 0; i < pixels.length; i++) {
+    const colour = pixels[i];
+    if (colour === 0) continue;
+    bytes[i * 4] = palette[colour * 3 + 2];
+    bytes[i * 4 + 1] = palette[colour * 3 + 1];
+    bytes[i * 4 + 2] = palette[colour * 3];
+    bytes[i * 4 + 3] = 255;
+  }
+  return bytes;
+}
+
+// A square cut of a pose (the faces' pack, square pictures of one size) as it is drawn.
+function face_cut(module, bgra) {
+  const side = Math.sqrt(bgra.length / 4);
+  return bgra_cut(module, bgra, side, side, 1);
+}
+
+// module: the LVGL module; loaded: the realm and the art files. Returns { her, young }, each a list by kind.
+export function riding_images(module, loaded) {
+  const art = loaded.art;
+  const her = [];
+  for (let kind = 0; kind < CREATURE_ROWS; kind++) {
+    if (kind === PARTNER_WATCH_KIND) { her.push(face_cut(module, loaded.faces.cut[POSE_STAND])); continue; }
+    if (creature_row_get(art.creature_rows, kind, CREATURE_ROW_FRAMES) === 0) { her.push(null); continue; }
+    const first = creature_row_get(art.creature_rows, kind, CREATURE_ROW_FIRST);
+    her.push(bgra_cut(module, frame_bgra(art.creature_frames[first], art.palette), CREATURE_SIZE, CREATURE_SIZE, WALK_SCALE));
+  }
+  const small = (image) => (image === null ? null : { dsc: image.dsc, width: CREATURE_SIZE, height: CREATURE_SIZE });
+  const young = guide_images(module, art).map(small);
+  return { her, young };
 }
 
 // Builds the two screens on the screen's objects; module: the LVGL module; hud: the top bar's pieces. The goal band takes its minis here.

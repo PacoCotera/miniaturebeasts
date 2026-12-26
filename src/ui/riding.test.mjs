@@ -75,7 +75,7 @@ test('a partner with two young along: her kind, where she is, her one help, the 
 test('a kind with no help in the game has no line', () => {
   const words = shown(game_with([SP_WICKLE], true));
   assert.ok(words.includes('a Wickle'));
-  assert.equal(WORD_RIDING_HELP[SP_WICKLE], undefined);
+  assert.equal(WORD_RIDING_HELP[SP_WICKLE], '');
   assert.ok(!words.join(' ').includes('digging'));
 });
 
