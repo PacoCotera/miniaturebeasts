@@ -73,7 +73,11 @@ const rgbOfName = (name) => { const hex = PALETTE.find(([n]) => n === name)?.[1]
 // The spec files the face takes (frame, pods, home, cargo, incubator, vivarium, habitat, namer, placer, hatchcard, library, bench, sitting, settings, map and crate), the signed masters and the generated stand-ins; the pictures are made from them when a screen asks.
 // Every fetch starts at once and follows the server's headers (no-cache plus ETag: a revalidation, a 304 when nothing changed): the specs, the moving sets, the rooms, metrics, stand sizes, the pod sprites and (once the rooms spec says
 // which room is shown) the masters. What must keep an order keeps it in the code after the fetches: the specs are set in their list order (the face is sent them in that order), and the pod sprites register after the masters placed theirs.
-const SPEC_KEYS = ["frame", "pods", "home", "cargo", "incubator", "vivarium", "habitat", "namer", "placer", "hatchcard", "panel", "library", "bench", "sitting", "settings", "map", "crate", "features"], SPEC_JSON = { frame: frameSpec, pods: podsSpec, home: homeSpec, cargo: cargoSpec, incubator: incubatorSpec, vivarium: vivariumSpec, habitat: habitatSpec, namer: namerSpec, placer: placerSpec, hatchcard: hatchcardSpec, panel: panelSpec, library: librarySpec, bench: benchSpec, sitting: sittingSpec, settings: settingsSpec, map: mapSpec, crate: crateSpec, features: featuresSpec };
+const SPEC_KEYS = ["frame", "pods", "home", "cargo", "incubator", "vivarium", "habitat", "namer", "placer", "hatchcard", "panel", "library",
+  "bench", "sitting", "settings", "map", "crate", "features"], SPEC_JSON = { frame: frameSpec, pods: podsSpec, home: homeSpec,
+  cargo: cargoSpec, incubator: incubatorSpec, vivarium: vivariumSpec, habitat: habitatSpec, namer: namerSpec, placer: placerSpec,
+  hatchcard: hatchcardSpec, panel: panelSpec, library: librarySpec, bench: benchSpec, sitting: sittingSpec, settings: settingsSpec,
+  map: mapSpec, crate: crateSpec, features: featuresSpec };
 const lightNow = (frame) => G.settings.light ?? lightOf(stationSeconds(), frame.light.curve).key;   // the light on: a painting name or a step key of the curve, as the host takes it (createHost's `light`)
 export async function bootAssets({ test = false, onProgress = null } = {}) {   // onProgress(done, total): the boot pictures' bytes placed, for the page's load bar
   const getJSON = async (u) => (await fetch(u)).json();
@@ -84,7 +88,9 @@ export async function bootAssets({ test = false, onProgress = null } = {}) {   /
   const paintingsOf = (frame) => { const k = lightNow(frame), s = stepOfKey(k, frame.light.curve); return s ? Object.keys(s.mix) : [k]; };   // the signed paintings the light now on is mixed from: what the loader fetches
   // on demand the shown room needs only the light now on, so the boot waits for the frame spec and the settings before it picks the room's pictures (the settings are read again by the page's own loadSettings)
   const bootLight = Promise.all([specs, groups]).then(([s, g]) => { if (!g || test) return null; loadSettings(); return paintingsOf(s[0]); });
-  const masters = Promise.all([rooms, groups, bootLight]).then(([r, g, light]) => loadMasters(new URL("ui/assets/masters/", PROTOTYPES), { all: test, order: r.order, room: readStored()?.st?.face?.room ?? 0, groups: g, light, onProgress }));   // the signed masters take their stand-ins' ids before any screen registers them
+  // the signed masters take their stand-ins' ids before any screen registers them
+  const masters = Promise.all([rooms, groups, bootLight]).then(([r, g, light]) => loadMasters(new URL("ui/assets/masters/", PROTOTYPES),
+    { all: test, order: r.order, room: readStored()?.st?.face?.room ?? 0, groups: g, light, onProgress }));
   const moving = Promise.resolve(structuredClone(movingIndexJson)).then(async (ix) => Object.fromEntries(await Promise.all(ix.sets.map(async (id) => [id, await spec(`moving/${id}.json`)]))));   // the moving sets: one file a species, one spec on the face
   const metrics = getJSON(new URL("../../face/dist/metrics.json", import.meta.url));   // the face's Inter metrics: Level 2 measures its bottom-line ladders with them (ui/specs/measure.mjs)
   const sizes = Promise.resolve(structuredClone(standSizesJson));   // the views' figure boxes (no kind has a layered stand or a stand-looks table: each mibi is drawn from its painted stand)
@@ -135,7 +141,9 @@ function warmLibraryOne() {
   return false;
 }
 function queueWarm() {
-  if (warmAt != null || !G.ready || (mastersOnDemand() && CORE.lastProps == null)) return;   // on the page (masters on demand), not before the first screen's props are out: the warm is about a second of the main thread (four on a phone) and the first draw does not wait for it; test mode keeps its timing
+  // on the page (masters on demand), not before the first screen's props are out: the warm is about a second of
+  // the main thread (four on a phone) and the first draw does not wait for it; test mode keeps its timing
+  if (warmAt != null || !G.ready || (mastersOnDemand() && CORE.lastProps == null)) return;
   // The specimen (~0.5 s on a laptop) and the Library's one picture (the boot idle's paper, ~0.75 s) are two ticks, not one task of about 1.3 s that holds the page's input (boot-task-2).
   warmAt = hooks.defer(() => { warmAt = null; const H = CORE.host; if (H && H.holding()) return; try { warmLibrary(G.st, G.settings); } catch (e) { if (!holdOn(e)) CORE.renderErrors.push("specimen: " + e.message); } warmOneAt(); }) ?? 0;
 }

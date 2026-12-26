@@ -274,7 +274,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     squeezeAfter(flag("dry")); process.exit(0);
   }
   const from = arg("from"); if (!from) { console.error("usage: place-masters.mjs --from <masters folder> [--ids a,b [--only]] [--by <who signed>] [--group pods] [--dry] [--status] [--skip a,b] | --rooms <rooms-manifest.json> [--dry] | --check"); process.exit(2); }
-  const r = place({ from: path.resolve(from), ids: (arg("ids") ?? "").split(",").filter(Boolean), group: arg("group") ?? path.basename(path.resolve(from)), dryRun: flag("dry"), headings: !flag("only") && !flag("status"), by: arg("by"), byStatus: flag("status"), skip: (arg("skip") ?? "").split(",").filter(Boolean) });
+  const r = place({ from: path.resolve(from), ids: (arg("ids") ?? "").split(",").filter(Boolean), group: arg("group") ??
+    path.basename(path.resolve(from)), dryRun: flag("dry"), headings: !flag("only") && !flag("status"), by: arg("by"),
+    byStatus: flag("status"), skip: (arg("skip") ?? "").split(",").filter(Boolean) });
   console.log(`placed ${r.placed.length}: ${r.placed.join(", ")}\nnot signed (left as stand-ins): ${r.skipped.length}`);
   squeezeAfter(flag("dry"));
 }

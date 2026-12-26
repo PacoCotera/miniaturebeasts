@@ -8,7 +8,9 @@
 // never where the ring may go). A target's group is its `group`, else its id up to the first ".". The graph of one state, from the spec:
 //   { <group>: { axis?: "vertical" | "horizontal", order?: [ids], up?, down?, left?, right? }, fallback: "spatial" | "none", roomKey?: <id> }
 // A group may carry `stepper: [keys]`: the keys that step a value on the focused target instead of moving the ring; the move answers { to: cur, verb: "step:<key>" } and the ring stays.
-// An edge is a name ("pod"), a selector (a name with a ".": "kin.first", "rail.last"), "none", { nearestIn: <group>, ahead?: true, sameRow?: true (only a target on the same row, across at most 8), nearestRow?: true (the nearest row ahead, then the nearest in it) }, or an ordered list of the first three and nearestIn objects with
+// An edge is a name ("pod"), a selector (a name with a ".": "kin.first", "rail.last"), "none", { nearestIn:
+// <group>, ahead?: true, sameRow?: true (only a target on the same row, across at most 8), nearestRow?: true (the
+// nearest row ahead, then the nearest in it) }, or an ordered list of the first three and nearestIn objects with
 // "none" only last. The first entry that yields a present target wins.
 export const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 export const groupOf = (id) => String(id).split(".")[0];
@@ -85,7 +87,9 @@ function axisNext(group, targets, cur, dir) {
   const items = targets.filter((one) => tgroup(one) === tgroup(cur)).sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
   return items[items.findIndex((one) => one.id === cur.id) + step] ?? null;
 }
-// The move for a key: { to } (the next focused id) or, for a stepper key, { to: cur, verb: "step:<key>" }. `resolve(selector)` turns "list.current" or "rail.last" into an id (null when there is none). `opts.roomAt`: the rectangle [x, y, w, h] the ring starts from when the focus is the graph's roomKey (a ring on nothing); its doubled centre is the origin.
+// The move for a key: { to } (the next focused id) or, for a stepper key, { to: cur, verb: "step:<key>" }. `resolve(selector)`
+// turns "list.current" or "rail.last" into an id (null when there is none). `opts.roomAt`: the rectangle [x, y, w, h] the ring
+// starts from when the focus is the graph's roomKey (a ring on nothing); its doubled centre is the origin.
 export function moveFocus(graph, targets, curId, dir, resolve = () => null, opts = {}) {
   const isRoom = graph.roomKey !== undefined && curId === graph.roomKey;
   const cur = targets.find((t) => t.id === curId);

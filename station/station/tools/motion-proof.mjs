@@ -39,7 +39,10 @@ try {
     await step(40); t += 40;
     const s = await page.evaluate(() => ({ ...window.__st.scene(), ...window.__st.redraw(), screen: window.__st.UI.screen + (window.__st.UI.idle ? "/idle" : ""), light: window.__st.props?.regions?.window?.picture ?? window.__st.props?.regions?.vivarium?.picture ?? "" })); if (s.t == null) break;
     const b = s.beat || 1; if (!beats.includes(b)) continue;
-    if (s.screen + "|" + s.light !== lastScreen) { cutUntil = s.t + 400; lastScreen = s.screen + "|" + s.light; for (const r of rows[b]) if (+r.split(",")[0] >= s.t - 240) rows[b][rows[b].indexOf(r)] = r.replace(/,0$/, ",1"); }   // a screen change or a change of light (the window's picture) is a full cut: marked, and left out of the worst frame, with the 240 ms before it (Idle's enter closes its dither over the stage before Idle shows)
+    // a screen change or a change of light (the window's picture) is a full cut: marked, and left out of the
+    // worst frame, with the 240 ms before it (Idle's enter closes its dither over the stage before Idle shows)
+    if (s.screen + "|" + s.light !== lastScreen) { cutUntil = s.t + 400; lastScreen = s.screen + "|" + s.light;
+      for (const r of rows[b]) if (+r.split(",")[0] >= s.t - 240) rows[b][rows[b].indexOf(r)] = r.replace(/,0$/, ",1"); }
     rows[b].push([s.t, s.px, s.areas, s.tick, s.travelling, s.airborne, s.deferred, s.screen, s.t < cutUntil ? 1 : 0].join(","));
     const want = s.t >= nextAt[b] || ats.some((a) => a > s.t - 40 && a <= s.t);
     if (want) { const png = await page.evaluate(() => window.__st.snapshot({ capture: true }).png), buf = Buffer.from(png.split(",")[1], "base64");

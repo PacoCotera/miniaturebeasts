@@ -21,7 +21,10 @@ const TV = { DEEP: 1, WATER: 2, SAND: 3, PATH: 5, GRASS: 6, CLIFF: 8, THICKET: 9
 const WALKT = new Uint8Array(32); for (const t of [TV.SAND, TV.PATH, TV.GRASS, TV.LITTER, TV.DRY, TV.TURF, TV.SCREE, TV.SCRUB, TV.CLIFF, 20, 21]) WALKT[t] = 1;   // 20, 21: the ford and the bridge (F6)
 const ZM = 4;                         // the zone's margin round the frame, tiles
 export const QUIET = 3;                      // no tall scenery within this many tiles of a spot
-const EDGE = QUIET + 2;                      // a spot keeps this far in from the frame's edge (the frame's first and last tile are the apron): its quiet ring (QUIET) stays inside its own cell, and the spot itself stays out of the band a neighbour's cell shows of this one (the apron and two tiles more), so a cell's decor never needs a neighbour's plan
+// a spot keeps this far in from the frame's edge (the frame's first and last tile are the apron): its quiet
+// ring (QUIET) stays inside its own cell, and the spot itself stays out of the band a neighbour's cell
+// shows of this one (the apron and two tiles more), so a cell's decor never needs a neighbour's plan
+const EDGE = QUIET + 2;
 const SIGHT = 16, GAP = 2;                   // a heart is seen from a way in within SIGHT tiles; GAP clear tiles between two spots
 const SIDES8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.41], [1, -1, 1.41], [-1, 1, 1.41], [-1, -1, 1.41]];
 const unit = (seed, X, Y, ...k) => (hash(seed, 'gen7', 'places', X, Y, ...k) % 100000) / 100000;
