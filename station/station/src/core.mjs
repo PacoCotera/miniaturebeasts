@@ -173,7 +173,7 @@ function syncPropsNow() {
   if (wait.length) { CORE.held = true; for (const r of wait) if (!roomAsked.has(r)) { roomAsked.add(r); ensureRoom(r).then(() => roomAsked.delete(r), (e) => { CORE.renderErrors.push(String(e && e.message || e)); console.error(e); }); } return; }
   // a message is counted from the frame after the one that sent it to the face: a room not drawn yet (a cold Station, a long frame of
   // pictures) is not drawn with its plate already run out
-  let msgFresh = false;   // the frame that first sends the message shows its box whatever the time since the press (a stall before the room drew)
+  let msgFresh = false;   // the frame that first sends the message shows its box, whatever the time since the press
   if (FX.msgFrom !== FX.msgAt) {
     if (FX.msgSentAt === FX.msgAt) FX.msgFrom = FX.msgAt = clock.now;
     else { FX.msgSentAt = FX.msgAt; msgFresh = true; }
