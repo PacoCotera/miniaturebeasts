@@ -23,7 +23,7 @@ export function interrupted(h) {
 // The crates are no longer a screen: only a ready portrait crate still waits at the Bay (cargo.mjs).
 export function startShow(h, r, over) {
   const a = arrivalOf(h.st, h.sv, r);
-  if (!a.crates) { h.say(h.specs.cargo.strings.empty, 2500); habitPlates(h, a); return true; }   // an empty trip, or the Probe broke: the Companion's line says it, nothing is shown
+  if (!a.crates) { if (!h.sv.expOut) h.say(h.specs.cargo.strings.empty, 2500); habitPlates(h, a); return true; }   // an ended empty trip, or the Probe broke: the Companion's line says it, nothing is shown (no line while the expedition is still out)
   const opened = S.openCrates(h.st, h.sv, h.settings, h.now(), S.bayCrates(h.st)), plays = opened.plays;
   const pods = plays.flatMap((q) => q.ids).map((id) => S.podById(h.st, id)).filter(Boolean);
   const tally = { energy: 0, data: 0, essence: 0, samples: plays.reduce((total, play) => total + (play.c.samples || []).length, 0) };
