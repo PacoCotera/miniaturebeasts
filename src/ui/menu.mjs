@@ -138,16 +138,16 @@ export function menu_close() {
 }
 
 // The row under a tap at the screen point (x, y): the row as drawn, the box's full width, else -1.
-export function menu_row_at(x, y) {
-  if (st.open === 0 || st.box_w === 0 || x < st.box_x || x >= st.box_x + st.box_w) return -1;
-  const i = Math.floor((y - st.box_y - 10) / st.box_h);
-  return y >= st.box_y + 10 && i < st.rows ? i : -1;
+export function menu_row_at(tap_x, tap_y) {
+  if (st.open === 0 || st.box_w === 0 || tap_x < st.box_x || tap_x >= st.box_x + st.box_w) return -1;
+  const i = Math.floor((tap_y - st.box_y - 10) / st.box_h);
+  return tap_y >= st.box_y + 10 && i < st.rows ? i : -1;
 }
 
-function box_set(x, y, w, row_h) {
-  st.box_x = x;
-  st.box_y = y;
-  st.box_w = w;
+function box_set(left, top, width, row_h) {
+  st.box_x = left;
+  st.box_y = top;
+  st.box_w = width;
   st.box_h = row_h;
 }
 
