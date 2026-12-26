@@ -252,7 +252,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   card.why = (p0 ? p0.why : null) ?? card.why ?? "";
   const ringed = /^feature\.(\d+)$/.exec(cur ?? "");   // the ring is on a built feature: its own line (call.mjs)
   const line = featLine ?? (ringed ? callLine({ ok: null, subject: "", back: "", need: null }, st, +ringed[1], ring)
-    : lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods, wading: m.wading, care: careOn, frame }));
+    : lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods, wading: m.wading, care: careOn, frame, now: m.now ?? Date.now() }));
   const props = { state, view, regions, focus: { cur, targets: targets.map(({ id, group, index }) => ({ id, group, ...(index != null ? { index } : {}) })), resolve } };
   return { props, line, requests, top: {}, nav: { ...nav, cur, card: card.id != null ? +card.id : null } };
 }
@@ -297,9 +297,9 @@ const wadingFoot = (mibi, wading) => {
 };
 // Ring on a mibi or her card, she doing nothing: a ready pod is said in the middle (as the rest view says it), not the aim.
 // After it, a ready feature that none of the room has used yet.
-function readySaid(line, { st, sv, settings, frame }) {
+function readySaid(line, { st, sv, settings, frame, now }) {
   if (!line.subject && S.needKey(st, sv, settings)?.key === "budReady") line.subject = frame.idle.strings.budReady;
-  const kind = line.subject ? null : F.readyUnused(st, st.face?.room ?? 0);
+  const kind = line.subject ? null : F.readyUnused(st, st.face?.room ?? 0, now);
   if (kind) line.subject = F.readyWords(kind);
   return line;
 }
@@ -309,8 +309,8 @@ const tabFoot = (st, cur, foot) => {
   return tab && +tab[1] !== (st.face?.room ?? 0) ? { ok: fill(foot.open, { name: S.roomName(st, +tab[1]) }) } : {};
 };
 // The bottom line (vivarium.json bottomLine): ✓ names its act with the name; no context line; no ← word: in the room ← does nothing
-function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading, care, frame }) {
-  const rules = { st, sv, settings, frame };
+function lineOf({ st, sv, settings, Sg, cur, plates, card, pods, wading, care, frame, now }) {
+  const rules = { st, sv, settings, frame, now };
   const F = Sg.foot, line = { ok: null, subject: "", back: "", need: null };
   if (cur === "room.new") { const p = S.roomPrice(st, settings), block = S.addRoomBlock(st, settings); line.ok = Sg.newRoom.action; line.price = S.priceText(p, 0, 0); if (block) { const icons = S.shortIcons(st, p, 0, 0); line.dim = true; line.short = icons; line.need = fill(pods.strings.needMoreFrom[S.shortFrom(st, p, 0, 0)], { icons }); } return line; }
   if (cur === "room.land") { line.ok = fill(F.open, { name: landWord(st, Sg.chip.tucked) }); return line; }
