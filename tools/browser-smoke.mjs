@@ -87,8 +87,19 @@ async function card_any_key(size, page) {
   await press(page, 'ArrowUp');
   const after = await look(page);
   say(size, 'an arrow closes the card', after.card_up === 0);
-  say(size, 'the press was used up on the card', after.x === up.x && after.y === up.y && after.spent === up.spent && after.presses === up.presses,
+  const used = after.x === up.x && after.y === up.y && after.spent === up.spent && after.presses === up.presses;
+  say(size, 'the press was used up on the card', used,
     `(${up.x},${up.y}) ${up.spent} ${up.presses} -> (${after.x},${after.y}) ${after.spent} ${after.presses}`);
+  await page.evaluate(() => window.__mbw.card('night'));
+  const held_up = await look(page);
+  await page.keyboard.down('ArrowUp');
+  await page.waitForTimeout(400);
+  await page.keyboard.up('ArrowUp');
+  await page.waitForTimeout(60);
+  const held = await look(page);
+  const still = held.x === held_up.x && held.y === held_up.y && held.spent === held_up.spent;
+  say(size, 'a held arrow closes the card and does not walk', held.card_up === 0 && still,
+    `(${held_up.x},${held_up.y}) ${held_up.spent} -> (${held.x},${held.y}) ${held.spent}`);
 }
 
 async function screens(size, page) {

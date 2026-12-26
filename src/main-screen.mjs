@@ -28,6 +28,9 @@ export const HOLD_NONE = 0;        // Call cannot be held here: a tap fires on t
 export const HOLD_PEEK = 1;        // the place is the screen: the hold looks around
 export const HOLD_MAP = 2;         // a screen that draws the map: the hold steps the map's layers
 
+// A screen of the boot or a card is up: an arrow is one press that screen takes, never a walk (a held arrow's repeats do nothing).
+export function arrow_is_press() { return boot_active() === 1 || card_is_up() === 1 ? 1 : 0; }
+
 // What holding Call does on the screen that is up: "more of what this screen shows" (the peek in the place, the next layers on the start
 // map, the reach view and the menu's Map). Nothing while the boot's screen or a card is up, or the peek is already held.
 export function screen_hold(play) {

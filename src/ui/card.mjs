@@ -1,6 +1,6 @@
 // The dusk, night and dawn cards over the whole screen (the reference's cardShow, cardPass and drawDuskCard): a rest at camp that ends in
-// dusk, night or the new day raises the card of that part; while it is up the check button alone passes it and every
-// other key is spent on it. The picture is the art desk's painting at 1:1 (store/cardart.mjs), written into one LVGL picture the page
+// dusk, night or the new day raises the card of that part; while it is up any key passes it, and
+// that key is spent on it. The picture is the art desk's painting at 1:1 (store/cardart.mjs), written into one LVGL picture the page
 // holds; the screen's own state is which card is up. Only LVGL's own calls, from api.json. (The reference moves a card a little from its
 // own pixels when motion is on; the still is what reduced motion keeps.)
 import { lv } from '../lvgl/lv.mjs';
@@ -48,7 +48,7 @@ export function card_note(game, spent_before, days_before) {
   return 0;
 }
 
-// The check button passes the card.
+// Any key passes the card.
 export function card_pass() {
   st.up = CARD_NONE;
 }
