@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { setFrames, frameOf } from "../src/genome.mjs";
+import { setFrames, frameOf, traitState } from "../src/genome.mjs";
+import { shapeModel } from "../src/trait-shapes.mjs";
 import * as S from "../src/state.mjs";
 import { gridRows, gridChapters } from "../src/copies-grid.mjs";
 import { intent } from "../src/intents/pods.mjs";
@@ -54,7 +55,7 @@ test("with young shown the grid scrolls with the ring: the ringed row, first and
   for (const at of [0, rows.length - 1]) {
     const shown = view(st, mibi, at).touch.areas.filter((area) => area.id.startsWith("row."));
     assert.ok(shown.some((area) => area.id === "row." + at), `the ringed row ${at} has an area`);
-    assert.ok(shown.length < rows.length, "rows past the stage are not drawn");
+    assert.ok(shown.length <= rows.length, "no row beyond the grid is drawn");   // one look a row: every row of today's kinds now fits
     for (const area of shown) assert.ok(area.rect[1] + area.rect[3] <= STAGE, `${area.id} ends at ${area.rect[1] + area.rect[3]}`);
     for (const col of [0, 1]) {
       const own = shown.filter((area) => area.rect[0] === grid.halves[col]).sort((one, two) => one.rect[1] - two.rect[1]);
@@ -113,4 +114,20 @@ test("✓ on the ringed row opens that trait on her page, as ✓ on its chapter 
   assert.equal(pods.at, "scale");
   assert.equal(pods.lane, chapters.indexOf(want.ch));
   assert.equal(pods.trait, want.ch.traits.indexOf(want.trait));
+});
+
+test("a trait of looks shows the word the engine reads, and lights only that look: a mix of two copies is 'between', never its two ends", () => {
+  let mixes = 0;
+  for (const id of ids) {
+    const { st, mibi } = world(id), frame = frameOf(S.speciesOf(mibi)), shown = JSON.stringify(view(st, mibi, 0));
+    assert.equal(shown.includes("reserved, between"), false, id + ": Curiosity lists one word");
+    for (const m of st.mibis) for (const trait of frame.chapters.flatMap((ch) => ch.traits)) {
+      const model = shapeModel(frame, trait, m.genome), word = traitState(frame, trait, m.genome).shows;
+      if (model.shape !== "set") continue;
+      const lit = model.looks.filter((look) => look.shows).map((look) => look.look);
+      assert.deepEqual(lit, [word], `${id} ${trait.id}: lights the word ${word}`);
+      if (word === "between") mixes++;
+    }
+  }
+  assert.ok(mixes > 0, "a mix of two copies was met");
 });

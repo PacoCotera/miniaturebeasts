@@ -24,11 +24,16 @@ const copyWord = (frame, trait, genome, copy) => {
   return one == null ? "" : engineWord(frame, trait, { ...genome, loci: { ...genome.loci, [id]: [one, one] } });
 };
 
+// The word she shows at one trait: the engine's word, for a scale once placed and for a set once a look is lit (as her board shows it)
+function shownWord({ mibi, frame }, trait, model) {
+  const lit = model.shape === "scale" ? model.shows != null : model.looks.some((look) => look.shows);
+  return lit ? engineWord(frame, trait, mibi.genome) : "";
+}
 // What she shows at one trait: { text, known }
-function showsOf({ words, mibi, frame }, trait, model, shut) {
+function showsOf(ctx, trait, model, shut) {
+  const { words, mibi } = ctx;
   if (shut) return { text: words.gridNotLooked, known: false };
-  const set = model.shape === "set" ? model.looks.filter((look) => look.shows).map((look) => String(look.look)) : [];
-  const text = model.shape === "scale" ? (model.shows == null ? "" : engineWord(frame, trait, mibi.genome)) : set.join(", ");
+  const text = shownWord(ctx, trait, model);
   if (text) return { text, known: true };
   const seen = sightsOf(mibi, trait);
   if (trait.nature !== "doing" || seen >= S.PAGE_SIGHTS) return { text: words.gridUnknown, known: false };
