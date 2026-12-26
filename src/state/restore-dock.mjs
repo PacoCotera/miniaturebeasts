@@ -60,9 +60,11 @@ function load_lists(rec, dock) {
     dock.trip_storm[i] = rec.trip_storm[i];
     dock.trip_days[i] = rec.trip_days[i];
     dock.trip_walked[i] = rec.trip_walked[i];
+    dock.trip_habits[i] = rec.trip_habits[i];
     dock.trip_carried_n[i] = rec.trip_carried_n[i];
   }
   for (let i = 0; i < TRIP_MAX * CARRY_MAX; i++) dock.trip_carried[i] = rec.trip_carried[i];
+  dock.trip_lm.set(rec.trip_lm);
 }
 
 // The pods the Station returned: the last one taken in, and the ones waiting to be buried.
@@ -146,9 +148,11 @@ function write_lists(rec, dock) {
     rec.trip_storm[i] = dock.trip_storm[i];
     rec.trip_days[i] = dock.trip_days[i];
     rec.trip_walked[i] = dock.trip_walked[i];
+    rec.trip_habits[i] = dock.trip_habits[i];
     rec.trip_carried_n[i] = dock.trip_carried_n[i];
   }
   for (let i = 0; i < TRIP_MAX * CARRY_MAX; i++) rec.trip_carried[i] = dock.trip_carried[i];
+  rec.trip_lm.set(dock.trip_lm);
 }
 
 export function write_dock(rec, game) {
