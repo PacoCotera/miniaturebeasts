@@ -19,7 +19,8 @@ export function statusWords(sv, docked, frame, homeSaid) {
 export function aboardWords(sv, frame) {
   if (!sv?.expOut) return null;
   const pods = sv.aboardPods | 0, things = [pods > 0 && S.plural(pods, "pod"), sv.aboardSupplies && "supplies"].filter(Boolean);
-  return things.length ? fill(frame.strings.goal.expOutAboard, { things: things.join(" and ") }) : frame.strings.goal.expOut;
+  if (!things.length) return frame.strings.goal.expOut;
+  return fill(frame.strings.goal.expOutAboard, { things: things.join(" and "), stay: things.length === 1 && pods === 1 ? "stays" : "stay" });
 }
 // The empty room's nursery plate (no mibi yet): while a pod is on the shelf or growing, or a young waits in her capsule, it says what the foot's middle says (the goal's line); with no pod, null and the plate keeps its own words.
 export function podPlateWords(st, sv, settings, docked, frame) {

@@ -184,6 +184,7 @@ test("the room's status words: the expedition still out first, else what the doc
 test("docked mid-expedition the line says what stays aboard; nothing aboard says the short line", () => {
   assert.equal(aboardWords({ expOut: true, aboardPods: 2, aboardSupplies: true }, frame), "The expedition is still out · 2 pods and supplies stay aboard");
   assert.equal(aboardWords({ expOut: true, aboardPods: 0, aboardSupplies: true }, frame), "The expedition is still out · supplies stay aboard");
+  assert.equal(aboardWords({ expOut: true, aboardPods: 1, aboardSupplies: false }, frame), "The expedition is still out · 1 pod stays aboard");
   assert.equal(aboardWords({ expOut: true, aboardPods: 0, aboardSupplies: false }, frame), frame.strings.goal.expOut);
   assert.equal(aboardWords({ expOut: false, aboardPods: 2 }, frame), null);
 });
