@@ -57,6 +57,10 @@ export const HER_HABIT_HELD = 128;
 export const HER_BLOCK_X = 22;
 export const HER_BLOCK_RIGHT = 430;
 export const HER_BLOCK_STEP = 46;
+// A block whose name and keepsake do not fit side by side puts the keepsake on its own line below the name: this much taller.
+export const HER_BLOCK_LINE = 22;
+// The least space between a habit's name and its keepsake at the right.
+export const HER_BLOCK_SPACE = 6;
 export const HER_BLOCK_SQUARE_X = 30;
 export const HER_BLOCK_SQUARE_Y = 26;
 export const HER_BLOCK_SQUARE = 10;
