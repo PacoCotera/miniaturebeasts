@@ -142,7 +142,7 @@ export function freshSt(wid, turn, now = Date.now()) {
     // eldersByFamily: a new game never holds an elder of the old turn clock (normalize keepOldElders runs once, on a save without
     // it); landSeed: your land's own seed, made at the first run and kept (land.mjs); an older save gets one when it is first read
     dock: { docked: false, at: now }, dockN: 0, carryReqs: [], carrySeq: 0, carryRefusedSeen: 0, probe: null, mendFull: false, watchDay: "",
-      returned: [], log: [], mapSeen: null, mapSeenExp: null, landSeed: seedFromText("land:" + wid + ":" + now) >>> 0,
+      returned: [], log: [], tripRecs: [], mapSeen: null, mapSeenExp: null, landSeed: seedFromText("land:" + wid + ":" + now) >>> 0,
       eldersByFamily: true });
 }
 // Her diary (land-diary-1): one small entry for each thing that mattered, kept on the mibi in the save:
@@ -429,12 +429,17 @@ export function keepTrips(st, sv) {
   if (!Array.isArray(st.tripRecs)) st.tripRecs = [];
   const aboard = (sv && Array.isArray(sv.bay) ? sv.bay : []).concat(st.devBay, st.bayHeld);
   for (const row of sv && Array.isArray(sv.trips) ? sv.trips : []) {
-    if (tripFresh(st, row)) st.tripRecs.push({ num: row.n, days: row.days, walked: row.walked | 0, crate: aboard.some((crate) => crate.n === row.n) });
+    if (!tripFresh(st, row)) continue;
+    const crate = aboard.some((one) => one.n === row.n), rec = { num: row.n, days: row.days, walked: row.walked | 0, crate };
+    if (!crate) rec.shown = false;   // an empty crate waits to be opened at the dock; older records have no flag: nothing waits
+    st.tripRecs.push(rec);
   }
   st.tripRecs = st.tripRecs.slice(-TRIPS_KEPT);
 }
 // The trips that carried nothing home: the empty crate records, oldest first.
 export const emptyTrips = (st) => st.tripRecs.filter((rec) => !rec.crate);
+// The empty crates the dock has not opened yet (their screen has not shown): oldest first.
+export const emptyWaiting = (st) => emptyTrips(st).filter((rec) => rec.shown === false);
 // The crossing (16b: the one place): the sealed crates leave the Companion's hold into the Station-held list, in their order, while there is room; the rest stay aboard. The Companion reads st.bayHeld and lets go of those it holds.
 export function crossCrates(st, sv) {
   if (!Array.isArray(st.bayHeld)) st.bayHeld = [];
@@ -891,8 +896,8 @@ const youngGoal = (y) => ({ key: "youngWaits", name: youngWho(y), step: { key: "
 // portrait: the name of the mibi whose portrait crate is ready (sitting.mjs readyPortraitName), docked or away; counted apart from the walk crates (strings.needs.portrait).
 export function need(st, sv, settings = DEFAULT_SETTINGS, ui = {}, portrait = "") {
   const young = waitingYoung(st); if (young) return youngNeed(young);
-  const cs = bayCrates(st, sv), N = NEEDS;
-  if (cs.length) return { text: counted(N.crates, cs.length, 3), act: "bay", label: needLine(N.crates.label) };
+  const cs = bayCrates(st, sv), N = NEEDS, waits = cs.length + emptyWaiting(st).length;   // an empty crate waits as a crate does
+  if (waits) return { text: counted(N.crates, waits, 3), act: "bay", label: needLine(N.crates.label) };
   if (anyBudReady(st, settings)) return { text: needLine(N.budReady.notice), act: "inc", label: needLine(N.budReady.label) };
   if (portrait) return { text: needLine(N.portrait.notice, { name: portrait }) };
   if (ui.meet != null && mibiById(st, ui.meet)) { const m = mibiById(st, ui.meet); return { text: needLine(N.meet.notice, { name: m.name }), act: "meet", label: needLine(N.meet.label, { name: m.name }) }; }
@@ -922,8 +927,8 @@ export function needKey(st, sv, settings = DEFAULT_SETTINGS, ui = {}, afterCrate
 }
 // The one fact Idle's line says (frame.json idle.strings.order: crates, budReady, budGrowing, out; the first that holds), as a key for the view to put in words; null: none. Never a demand, and it is not needKey's order (which would hide a growing bud behind a new pod).
 export function idleKey(st, sv, settings = DEFAULT_SETTINGS) {
-  const cs = bayCrates(st, sv);
-  if (cs.length) return { key: "crates", n: cs.length };
+  const waits = bayCrates(st, sv).length + emptyWaiting(st).length;   // an empty crate waits as a crate does
+  if (waits) return { key: "crates", n: waits };
   if (anyBudReady(st, settings)) return { key: "budReady" };
   if (st.bud) return { key: "budGrowing" };
   if (!docked(st)) { const ms = carriedIds(st, sv).map((id) => mibiById(st, id)).filter(Boolean); if (ms.length) return { key: "out", n: ms.length, name: ms[0].name }; }

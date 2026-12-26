@@ -216,14 +216,16 @@
   },
   "last": {
    "pods": "To the shelf",
-   "room": "Back to the room"
+   "room": "Back to the room",
+   "crate": "To the next crate"
   },
   "more": {
    "things": "{count} things to unpack",
    "more": "{count} more to unpack",
    "one": "One more to unpack",
    "none": "The crate is empty",
-   "thingsOne": "One thing to unpack"
+   "thingsOne": "One thing to unpack",
+   "nothing": "Nothing aboard"
   },
   "pod": {
    "shelf": "On the shelf · {at} of {count}",
