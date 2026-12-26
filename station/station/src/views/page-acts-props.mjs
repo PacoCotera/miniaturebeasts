@@ -23,9 +23,9 @@ function portraitLine(m, mibi, Sg, named) {
   const line = held ? { ok: Sg.footPortray, dim: true, subject: held.subject } : mods.open ? { ok: Sh.seePortrait, subject: fill(Sh.portraitCameLine, named) } : mods.look ? { ok: SITTING.strings.lookPortrait, subject: Sh.portrayed } : { ok: Sg.footPortray, subject: "" };
   return line;
 }
-// The foot of her chapter: ✓ Lens (free, or "uses a tuft" past the chapter's first), or the held row and why it is held (care.json).
+// The foot of her chapter: ✓ Watch her (a trait about what she does, not pinned yet), ✓ Lens (free, or "uses a tuft" past the chapter's first), or the held row and why it is held (care.json).
 export const lensLine = (mibi, ch, sc, Sg) => ({
-  ok: sc.lens && !sc.held ? C.lensWord(mibi, ch, sc.trait, Sg.hintLens) : null,
+  ok: sc.watch ? Sg.watchHer : sc.lens && !sc.held ? C.lensWord(mibi, ch, sc.trait, Sg.hintLens) : null,
   back: S.cap(mibi.name), subject: sc.held ? C.SPEC.strings.lensHeld : "", need: "",
 });
 // The foot line while her care moment is on: the hold word (none once done) and the care context.
@@ -33,7 +33,7 @@ export function careLine(m, mibi, back) { const words = C.wordsOf(mibi); return 
 // The foot line: ✓'s word and the middle by the ring (picture: Greet; Portrait; Rename), held while she is carried, as the older page held them.
 export function footLine(m, mibi, ring, { carried, Sg, back }) {
   const Sh = HABITAT.strings, named = { name: S.cap(mibi.name) }, travel = Sh.travellerContext[m.docked ? "docked" : "away"], hold = carried ? { dim: true } : {}, base = { back, need: "" };
-  const greeted = m.greet ? fill(m.greet.asleep ? Sh.greetedAsleep : Sh.greeted, named) : "";
+  const greeted = m.greet ? m.greet.note || fill(m.greet.asleep ? Sh.greetedAsleep : Sh.greeted, named) : "";
   if (ring === "pic") return { ok: fill(Sg.footGreet, named), ...hold, subject: carried ? travel : greeted, ...base };
   if (ring === "btn.rename") return { ok: Sg.footRename, ...hold, subject: carried ? travel : "", ...base };
   return { ...portraitLine(m, mibi, Sg, named), ...base };
@@ -52,7 +52,7 @@ export function pageBody(model, spec, req, mibi, rail) {
     rail: { cells: careK ? [] : cells.map((cell) => ({ id: cell.id, name: cell.name, sub: cell.sub, hand: cell.hand })) },
     buttons: careK ? [] : buttons.map((btn) => ({ id: btn.id, text: Sg[btn.id === "portrait" ? "buttonPortrait" : "buttonRename"], dim: carried })) };
   if (careK) Object.assign(page, { sample: "", sampleGlyph: "", care: careProps(model, mibi, careK, Wd.care, req) });   // her care moment on her page (care.json)
-  else if (model.greet && !carried) page.heart = heartOf(req);
+  else if (model.greet && !model.greet.note && !carried) page.heart = heartOf(req);
   return page;
 }
 // Her page's foot line: ✓'s word at the left, what the pad does in the middle (with the pad's sign), ← and its place at the right

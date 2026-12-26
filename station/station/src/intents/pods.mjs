@@ -1,6 +1,6 @@
 // Pods' intents: the rule call behind each ✓ and ← of the Pods screen. The nursery, what the pods hold and the pairing screen have their own files; this one routes to them and holds her page (a hatched mibi's chapters). The pad's moves are the
 // face's (the focus graph, run in C, over the host's selectors); the keys that reach the host are the intents: ✓ (confirm) on a focused target, ← (back), and the steps (step:left, step:right, step:up, step:down).
-//   h.ui.pods: { view: nursery | pod | holds | land | pair | room (her page), page, pageBack, from, at: rail | board | copies | scale, partner, lane, trait, ring, ringBack (where ▶ from her picture returns), focus }
+//   h.ui.pods: { view: nursery | pod | holds | land | pair | room (her page), page, pageBack, from, at: rail | board | copies | scale, partner, lane, trait, ring, ringBack (where ▶ from her picture returns), watch (her picture came from ✓ Watch her: ← returns to the chapter), focus }
 import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
 import { pagePod, sealedShut } from "../page.mjs";
@@ -48,7 +48,7 @@ export function focus(h, target) { pods(h).focus.set(target); }
 export function openPage(h, m, lane = null, back = "habitat") {
   const p = pods(h), q = S.mibiById(h.st, m.id); if (!q) return;
   p.view = "room"; p.from = "page"; p.page = q.id; p.pageBack = back === "vivarium" ? { ...h.ui.viv } : null;
-  p.at = "rail"; p.trait = 0; p.ring = lane == null ? "pic" : "rail"; p.ringBack = "rail"; p.focus.set("rail"); p.lane = clamp(lane ?? 0, 0, Math.max(0, frameOf(S.speciesOf(q)).chapters.length - 1));
+  p.at = "rail"; p.watch = false; p.trait = 0; p.ring = lane == null ? "pic" : "rail"; p.ringBack = "rail"; p.focus.set("rail"); p.lane = clamp(lane ?? 0, 0, Math.max(0, frameOf(S.speciesOf(q)).chapters.length - 1));
   h.ui.hab.greet = null; h.goto("pods");
 }
 // Back to her page from the sitting (or anywhere that left it standing), the ring on `ring` (Portrait after the sitting).
@@ -123,13 +123,18 @@ const toPic = (p) => { if (p.ring !== "pic") p.ringBack = p.ring ?? "rail"; p.ri
 const BTN_ACT = { pic: greet, "btn.portrait": portrait, "btn.rename": rename };
 const BTN_STEP = { pic: { "step:down": "back", "step:right": "back" }, "btn.portrait": { "step:up": "last", "step:left": "pic", "step:right": "btn.rename" }, "btn.rename": { "step:up": "last", "step:left": "btn.portrait" } };
 function buttonsIntent(host, pod, ring, verb, ctx) {
+  if (verb === "back" && pod.watch) return backToChapter(pod);
   if (verb === "back") return leavePage(host);
   if (verb === "confirm") return BTN_ACT[ring](host, ctx.mibi);
+  pod.watch = false;
   const to = BTN_STEP[ring]?.[verb];
   if (to === "pic") toPic(pod);
   else if (to === "back") pod.ring = pod.ringBack ?? "rail";
   else if (to) { pod.ring = to === "last" ? "rail" : to; if (to === "last") pod.lane = ctx.last; }
 }
+// ✓ "Watch her" on a chapter's trait that is not pinned: the ring goes to her picture, where ✓ is the Greet; ← returns to that chapter and trait.
+const watchHer = (pod) => { pod.at = "rail"; toPic(pod); pod.watch = true; };
+function backToChapter(pod) { pod.watch = false; pod.at = "scale"; pod.ring = "rail"; pod.focus.set("rail"); }
 // Her chapter (views/page-props.mjs scaleScreen): ◂▸ move along the chapter's traits, ✓ points the lens at the one in hand (free, once: what she carries there shows), ← goes back to her page
 function scaleIntent(host, pod, ch, target, verb) {
   const n = ch.traits.length;
@@ -141,6 +146,7 @@ function scaleIntent(host, pod, ch, target, verb) {
 function lensTrait(host, pod, ch, target) {
   const n = ch.traits.length, tr = ch.traits[clamp(pod.trait ?? 0, 0, n - 1)], mibi = S.mibiById(host.st, pod.page);
   if (target?.startsWith("trait.")) { if (!S.pageLensed(mibi, tr)) pod.trait = clamp(+target.slice(6), 0, n - 1); return; }
+  if (S.toWatch(mibi, tr)) return watchHer(pod);
   if (S.pageLens(host.st, mibi, ch.id, tr.id).ok) { companionSound("proof"); host.save(); }
 }
 function readIntent(h, target, verb) {
@@ -155,6 +161,7 @@ function readIntent(h, target, verb) {
   if (at === "board") return boardIntent(h, target, verb, chs.length);
   if (at === "scale") return scaleIntent(h, p, ch, target, verb);
   // her picture and the two buttons (ui-older-page-out-2): the ring walks picture, chapters, buttons; ✓ on them is Greet, Portray, Rename
+  if (verb === "confirm" && (target?.startsWith("rail.") || target?.startsWith("btn."))) p.watch = false;
   if (verb === "confirm" && target?.startsWith("rail.")) p.ring = "rail";
   if (verb === "confirm" && target === "pic") toPic(p);
   else if (verb === "confirm" && target?.startsWith("btn.")) p.ring = target;
