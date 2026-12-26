@@ -1,6 +1,6 @@
 // The dusk, night and dawn cards: the art desk's signed paintings, each the Companion's whole frame (450 x 600), shown at 1:1 over
 // everything while a card is up. The pictures are in assets/cards/, and baked/pack/cards.pack holds
-// them as one colour number a pixel. Each comes up once, when the clock crosses into its part of the day, and the check button passes it.
+// them as one colour number a pixel. Each comes up once, when the clock crosses into its part of the day, and any key passes it.
 export const CARD_NONE = -1;
 export const CARD_DUSK = 0;
 export const CARD_NIGHT = 1;
