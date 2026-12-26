@@ -178,9 +178,9 @@ function rules_reeds(R, mr, words) {
 }
 
 // The heather of a biome's open turf: the odds a tile by biome, and the codes of the decal and its mirror.
-function rules_heather(R, words) {
-  R.heather = Float64Array.from(R.biomeWords, (w) => HEATHER_ODDS[w] || 0);
-  R.heatherBase = code_of(words, HEATHER_WORDS[0]);
+function rules_heather(rs, words) {
+  rs.heather = Float64Array.from(rs.biomeWords, (wn) => HEATHER_ODDS[wn] || 0);
+  rs.heatherBase = code_of(words, HEATHER_WORDS[0]);
   code_of(words, HEATHER_WORDS[1]);
 }
 

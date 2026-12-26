@@ -332,8 +332,11 @@ reference drew them; `land_slot_biome` answers the same. The four beside the Mea
 has both. The reference copy the bake reads gets the same rule from `tools/land/ref-open-two.mjs` (run by `tools/land/ref-make.sh`);
 `check-realm-1` passes against it.
 
-- The Tallwood lays 6 scree crossings (`SOFT_SCREE_N_TALLWOOD`, `land/edge.mjs`; the Meadows 2, the Cliffs 3); mud stays 2. They only add
+- The Tallwood lays 10 scree edges (`SOFT_SCREE_N_TALLWOOD`, `land/edge.mjs`; the Meadows 2, the Cliffs 3); mud stays 2. A place drops an edge
+  that has no run of matching tiles at its border, so the PLAYED Tallwood shows a median of 2 crossings a land, least 0, most 6 over all 48 lands (6 laid edges gave 2; all candidates give 3.5 on 8 lands, so a median of 6 cannot be reached). They only add
   ways over walls that are shut.
+- The Hills' open turf grows heather (`land/decor-decals.mjs` `heather_decals`, the odds in `decor-k.mjs` `HEATHER_ODDS`: 0.016 a tile in the biome
+  `downs`; about 10 to 16 tufts in an open place; the set's `shrub-heather` decal and its mirror; never on paths, rock or water).
 - The kinds of the two lands are the port's rows in `data/home-kinds.mjs` (`OPEN_KINDS`): the Hills the Untuva and the Loika, the Tallwood
   the Tuliko and the Loika. The book's rows also name the Lehten, the Drapet, the Hiljan and the Belatz: they are left out (no pictures;
   they would draw as Loikas). With them the Hills held 1,085 creatures against the game's limit of 1,024 (`CR_MAX`); without them no Hills

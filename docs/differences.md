@@ -336,6 +336,32 @@ The creature ratchet rose by three presses on 2026-12-22 because the Wickle live
   first Marsh of them the Hills and the first Woods the Tallwood (the slots of the outer ring stay as drawn), so every realm has a Cliffs,
   a Hills and a Tallwood one crossing from the Meadows; the Meadows' edges change with it (the start places or their order differ in 26
   realms). Each has its own mibis (Hills: Untuva, Loika; Tallwood: Tuliko, Loika; the book's other kinds for these biomes have no pictures
-  and are left out), the Tallwood lays 6 scree crossings (the Meadows 2), and the line at the edge and the line on arrival name the land
+  and are left out), the Tallwood lays more scree crossings than the Meadows (see lands-open-two-2 below for the number the played land shows), and the line at the edge and the line on arrival name the land
   ("Ahead: the Hills", "You walk into the Tallwood. It is all new ground here."). A save keeps its lands, flags and names: the version is
   only part of the folder the page fetches from.
+- **The Tallwood's scree, the Hills' heather and the creature replays (lands-open-two-2, land `f901589-17` baked again; it has not left the dev machine).**
+  *Scree.* The maker lays `SOFT_SCREE_N_TALLWOOD` = 10 scree edges in a Tallwood region (the first version laid 6), and the places turn
+  them into a median of 2 crossings a land (least 0, most 6 over all 48 lands; every candidate edge laid gives a median of 3.5 on 8 lands, so 6 cannot be reached) that the played Tallwood shows (a place drops an edge that has no run of matching tiles at its border:
+  6 edges gave a median of 2 as well). The Meadows' lands hold 2, the Cliffs 3. They only add ways over walls that are shut.
+  *Heather.* The Hills' open turf grows the set's `shrub-heather` decal (`land/decor-decals.mjs` `heather_decals`; the odds a tile are a
+  row of `decor-k.mjs` `HEATHER_ODDS`, 0.016 for the biome `downs`: an open place of 24 x 28 shows about 10 to 16 tufts, none on paths, rock
+  or water). It is the port's own and no other biome has it; the land checker `check-decor` compares decals with the reference, so it
+  differs by exactly these decals in the Hills' cells (it is not part of CI). Nothing new is painted.
+  *The Hills' ground.* The Hills do draw the turf fill (`top` 13: tiles 145 to 147, the `turf` row of the pairs, 0xaac46e): but the plateau
+  ground of every place, the Meadows' too, is the cliff-top fill, which is the same tile 145 (row 28), drawn over it, so the open ground
+  of the Hills and of the Meadows is one flat colour. Only the grass tiles (99, 0x74a65d) are darker: they show as soft patches in the
+  Hills. A Hills ground of its own needs a tile of its own (art's sheet); nothing in the maker draws the wrong fill.
+  *Plain blocks in the dither.* A tile is dithered only when a Call from a walkable tile can reach it, and never on steep ground
+  (`store/level.mjs` `veilable_make`, read by `rules/seen.mjs` `seen_is_seen_in`): ground farther than that from every walkable tile, and
+  steep rock, is drawn plain even before he has walked there. That is the hard-edged block of stone, earth or pond beside a cliff in the
+  Tallwood's places (the reference's own rule; not changed).
+  *Creature replays rise 6214 to 6261* (`node tools/check-creatures.mjs`): bug-50 142 to 149, bug-51 5 to 18, loop-08 0 to 9, loop-33 146
+  to 147, loop-34 147 to 149, loop-35 139 to 147, owner-02 142 to 149; the total 6261 against 6214. All seven replays are in the Meadows
+  of seed 24 (bug-50, bug-51, loop-33, loop-34, loop-35, owner-02) and of seed 59 (loop-08); the Meadows of those two realms have new
+  edges since the Hills and the Tallwood lie beside them (lands-open-two-1), so their creatures stand and move a little differently.
+  No other replay differs and the total is not above 6261.
+  *The old save of seed 4.* The starts of a seed are the spawn cells of all its regions (`land/hold-starts.mjs`): the realm has 125 before
+  and 125 after, but 7 of them are other cells (17,35 19,52 22,47 27,43 29,67 43,46 48,50 instead of 17,48 18,53 19,26 19,57 20,75 47,47
+  53,56), because the regions beside the Meadows and the Meadows themselves draw their spawns from the new edges. A save keeps its start,
+  its flag and its names; only the places the start map offers differ. (The review saw 4 more ids in a list of that save; I could not
+  reproduce a growing count: the list of starts has the same length.)
