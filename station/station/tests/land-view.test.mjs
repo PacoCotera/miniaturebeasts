@@ -237,14 +237,9 @@ const landHost = (st) => ({
   specs: { namer: namerSpec, frame: { regions: { plate: { showMs: 1 } } } },
   goto() {}, save() {}, at() {}, play() {}, motion: () => false,
 });
-test("the first opening with someone living there asks the name once; a land with nobody asks nothing", () => {
-  const empty = landHost(S.freshSt("w1", 5, 1000));
-  openLand(empty);
-  assert.equal(empty.ui.pods.namer ?? null, null);
-  assert.ok(!empty.st.landAsked);
+test("the first opening shows the land: the naming keyboard is not opened by itself", () => {
   const h = landHost(world(2)); h.ui.viv = {}; openLand(h);
-  assert.equal(h.ui.pods.namer.mode, "land"); assert.equal(h.ui.pods.namer.text, "Your land"); assert.ok(h.st.landAsked);
-  h.ui.pods.namer = null; openLand(h); assert.equal(h.ui.pods.namer ?? null, null, "asked once, never again by itself");
+  assert.equal(h.ui.pods.namer ?? null, null);
 });
 test("✓ with a name keeps it; ✓ on the unchanged words keeps Your land; the name stands where the words do", () => {
   const h = landHost(world(2)); openLandNamer(h);
