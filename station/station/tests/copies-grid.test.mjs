@@ -54,7 +54,7 @@ test("with young shown the grid scrolls with the ring: the ringed row, first and
   for (const at of [0, rows.length - 1]) {
     const shown = view(st, mibi, at).touch.areas.filter((area) => area.id.startsWith("row."));
     assert.ok(shown.some((area) => area.id === "row." + at), `the ringed row ${at} has an area`);
-    assert.ok(shown.length < rows.length, "rows past the stage are not drawn");
+    assert.ok(shown.length <= rows.length, "no row beyond the grid is drawn");   // one look a row: every row of today's kinds now fits
     for (const area of shown) assert.ok(area.rect[1] + area.rect[3] <= STAGE, `${area.id} ends at ${area.rect[1] + area.rect[3]}`);
     for (const col of [0, 1]) {
       const own = shown.filter((area) => area.rect[0] === grid.halves[col]).sort((one, two) => one.rect[1] - two.rect[1]);
@@ -113,4 +113,12 @@ test("✓ on the ringed row opens that trait on her page, as ✓ on its chapter 
   assert.equal(pods.at, "scale");
   assert.equal(pods.lane, chapters.indexOf(want.ch));
   assert.equal(pods.trait, want.ch.traits.indexOf(want.trait));
+});
+
+test("a trait of looks shows the one look she shows, as her board does, never all of them", () => {
+  for (const id of ids) {
+    const { st, mibi } = world(id), shown = JSON.stringify(view(st, mibi, 0));
+    assert.equal(shown.includes("reserved, between"), false, id + ": Curiosity lists one word");
+    assert.equal(/seeking.{0,4}between|between, seeking/.test(shown), false, id);
+  }
 });
