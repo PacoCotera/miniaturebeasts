@@ -12,7 +12,7 @@ import { req as requestsOf, slot as slotOf } from "./requests.mjs";
 import { mibiReq } from "./home-props.mjs";
 import { roomData, roomName, roomRegion, withLight } from "./room-props.mjs";
 import { factorPlace } from "../layered-stand.mjs";
-import { landPlaceFor } from "./yourland-props.mjs";
+import { landPlaceFor, hash } from "./yourland-props.mjs";
 
 export const LAND = "room.land";
 const PLACE_SIZE = [1024, 512];   // the painted places (ui/assets/land/place-*.png)
@@ -46,7 +46,7 @@ function roomView(model, request, room, spec) {
 // The one picture is the room's stage when the ring is on the land and (cut to a band by the face) the land's card always.
 function landPicture(model, request) {
   const { patch, ground } = landPlaceFor(model.st, model.mibi);
-  return request({ kind: "landview", id: `landview:placer:${patch}:${ground}`, size: PLACE_SIZE, at: [0, 0], ground: "void", patch, place: ground, figures: [], badges: [], cam: 0 });
+  return request({ kind: "landview", id: `landview:${patch}:${hash("placer-place-" + ground)}`, size: PLACE_SIZE, at: [0, 0], ground: "void", patch, place: ground, figures: [], badges: [], cam: 0 });
 }
 const landView = (model, request, picture) => {
   const her = { slot: -1, picture: placePicture(model, request, null, model.mibi, 0), name: S.cap(model.mibi.name) };
