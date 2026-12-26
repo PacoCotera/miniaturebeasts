@@ -204,7 +204,7 @@ export const EVENT_ROWS = [
   // a step: the reference's walk makes no sound and no burst (the pawn's creep is drawn from the state); the Companion adds a soft tick
   [EV_MOVED, SND_STEP, 0, AT_NONE],
   [EV_REFUSED, SND_NONE, FXF_BUMP, AT_PAWN],  // blocked: the pawn jitters (the reference's FX.bumpAt), no sound
-  [EV_CALLED, SND_CALL, FXF_PULSE | FXF_GLINT_PODS | FXF_FLASH, AT_PAWN],   // the Call: its ring, glints and corner flash, and one soft note
+  [EV_CALLED, SND_CALL, FXF_PULSE | FXF_GLINT_PODS | FXF_FLASH, AT_PAWN],   // the Call: its ring, glints, corner flash and one soft note
   [EV_TOOK, SND_FRUIT, FXF_BURST, AT_BUSH],   // the fruit from the bush
   [EV_PART, SND_NONE, 0, AT_NONE],            // the day moved on: the light tables and the day strip show it
   [EV_DAY_TURNED, SND_NONE, 0, AT_NONE],      // a night passed: the cards' own screens
