@@ -168,6 +168,16 @@
     },
     "note": "the card of the thing lifted: its lines top down in the roles of `kinds`; a `row` is a supply's sign, its figure and its name"
    }
+  },
+  "receipt": {
+   "panel": { "rect": [504, 40, 520, 512], "fill": "panel" },
+   "crate": [28, 312],
+   "pods": { "left": 272, "right": 496, "foot": 478, "pitch": 100 },
+   "x": 536, "w": 456,
+   "head": { "y": 62, "role": "heading" },
+   "sub": { "y": 100, "role": "quiet" },
+   "rows": { "y": 134, "pad": 10, "gap": 2, "rule": "hairline", "label": "body", "line": "quiet", "figure": "figure", "icon": 16, "figureAt": 136, "figureGap": 28, "iconGap": 4, "wrap": 3 },
+   "note": "the receipt (sheet step 6): the open crate and the pods on the table at the left, the Home again page at the right: a head, the trip line and one row for each thing that has something (the pods, the supplies, each find, the kinds met), each under a hairline"
   }
  },
  "focus": {
@@ -193,6 +203,11 @@
    "action": "✓ strings.lift or strings.last",
    "subject": "strings.more",
    "back": "strings.receipt"
+  },
+  "receipt": {
+   "action": "✓ strings.receiptWords.toNursery or strings.receiptWords.toRoom",
+   "subject": "strings.receiptWords.capsuleFree or capsuleBusy (with pods)",
+   "back": "strings.room"
   }
  },
  "colours": {},
@@ -215,8 +230,21 @@
    "finds": "Lift out a find"
   },
   "last": {
-   "pods": "To the shelf",
-   "room": "Back to the room"
+   "receipt": "The receipt"
+  },
+  "room": "Vivarium",
+  "receiptWords": {
+   "onePod": "A pod",
+   "pods": "{count} pods",
+   "pod": "{art} {Kind}",
+   "from": "from the {ground}",
+   "supplies": "Supplies",
+   "met": "You met",
+   "toNursery": "To the Nursery",
+   "toRoom": "Back to the room",
+   "capsuleFree": "A capsule is free",
+   "capsuleBusy": "Every capsule is busy",
+   "note": "[copy] sheet 248 step 6 words, drafts: the editor was asked by bus (homecoming-3b-receipt); the pod line reads the pod's ground (S.PLACE_WORD)"
   },
   "more": {
    "things": "{count} things to unpack",

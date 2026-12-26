@@ -67,8 +67,10 @@ function readyRing(host) {
   return at >= 0 ? ringAt("caps", at) : null;
 }
 // Coming back with no place named: the capsule or row he left (from the chip, the row he came from); a ready capsule still comes first.
+// Only a ring of its own counts: her page keeps a word in the same field ('pic', 'rail'), which is no place here.
 function keptRing(host, was, wasRow) {
-  if (!was || pods(host).arrival || S.readyCapsule(host.st, host.settings, host.now()) >= 0) return undefined;
+  const own = ["chip", "caps", "shelf"].includes(was?.z);
+  if (!own || pods(host).arrival || S.readyCapsule(host.st, host.settings, host.now()) >= 0) return undefined;
   return was.z === "chip" ? onShelf(wasRow ?? 0) : was;
 }
 // ✓ on the arrival: the pods that came home are on the shelf (the dock put them there); the Nursery shows the whole shelf, the ring on the
