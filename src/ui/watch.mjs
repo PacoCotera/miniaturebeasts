@@ -241,9 +241,9 @@ export function moves_dim(read) {
   const [full] = WORD_WATCH_MOVES.map(type_clean);
   if (read.noted !== 1) return {};
   if (read.near === 0) {
-    return { head: full.slice(0, full.indexOf(MID) + MID.length), cols: [COL_STONE, read.far === 0 ? COL_STONE : COL_MIST] };
+    return { head: full.slice(0, full.indexOf(MID) + MID.length), cols: [COL_STONE, read.far === 0 ? COL_STONE : COL_BONE] };
   }
-  if (read.far === 0) return { head: full.slice(0, full.indexOf(MID)), cols: [COL_MIST, COL_STONE] };
+  if (read.far === 0) return { head: full.slice(0, full.indexOf(MID)), cols: [COL_BONE, COL_STONE] };
   return {};
 }
 

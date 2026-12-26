@@ -33,7 +33,7 @@ export const WORD_NUM_SMALL = ['no', 'one', 'two', 'three'];
 // The way back to the start, and what is said when End is pressed away from it (PRESS_TEXT.endFar over SEND_TXT.hint).
 export const WORD_START = 'Start';
 // Where he must stand to end it: said on the greyed row, and in front of the way back when End is pressed away from it.
-export const WORD_END_WHERE = 'only at the start or a lit outpost';
+export const WORD_END_WHERE = 'only at the start';
 export const WORD_FAR = 'End it ' + WORD_END_WHERE + ': ';
 export const WORD_ABOUT = ' · about ';
 export const WORD_CELL_ONE = ' cell';

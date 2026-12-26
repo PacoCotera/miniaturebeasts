@@ -238,6 +238,7 @@ const ADDED = {
   54: [],   // the day is 1800 light: no new field
   55: ['mibi_vigour'],   // none handed over: full vigour, no elder
   56: ['pl_paid'],   // no landmark has paid yet
+  57: ['trip_days', 'trip_walked'],   // no trip has days or places yet
 };
 
 export function state_apply(rec, format, written) {

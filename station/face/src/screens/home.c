@@ -301,7 +301,7 @@ static void wk_step(wk_t *k) {   /* one step of this resident's own time */
     if (nl > 1 && r % (unsigned)g_lvin == 0) { int to = k->lv ? 0 : 1 + (int)((r / (unsigned)g_lvin) % (unsigned)(nl - 1)); if ((to == 0 || raised_ok(k->id)) && lv_open(to, k->w) && (jn = room_route(k->lv, to, rt)) >= 0) tlv = to; }
     int ax = rt[0][0][0] - k->w / 2, af = rt[0][0][1], bx = rt[1][0][0] - k->w / 2, bf = rt[1][0][1];
     int wx = k->x, wf = k->feet, ok = 0, room = g_stw > 0 ? heap_gap(k->id, k->x, k->feet, k->w, k->h) : 0;   /* idle is over: a waypoint, up to eight tries */
-    { int third = -(k->w / 3); if (room > third) room = third; }   /* release 22 (D2): a waypoint may put this figure behind another's (L4-22, the owner's fine) but never more than a third of its width over it, nor deeper than where it stands now */
+    if (room > g_stw) room = g_stw;   /* a waypoint keeps a body's width (startWiden) from the others standing, or no nearer than now */
     for (int i = 0; i < 8 && !ok; i++) {
       unsigned a = wr(k), b = wr(k); lvl_draw(tlv, a, b, k->w, WIDE, WIDE, &wx, &wf);
       if (g_stw > 0 && (heap_gap(k->id, wx, wf, k->w, k->h) < room || heap_hide(k->id, wx, wf, k->w, k->h) > 200)) continue;   /* L4b2: nor a waypoint over, or under, another figure by more than a fifth */

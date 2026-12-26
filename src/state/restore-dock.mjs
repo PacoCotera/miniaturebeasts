@@ -58,6 +58,8 @@ function load_lists(rec, dock) {
     dock.trip_partner[i] = rec.trip_partner[i];
     dock.trip_places[i] = rec.trip_places[i];
     dock.trip_storm[i] = rec.trip_storm[i];
+    dock.trip_days[i] = rec.trip_days[i];
+    dock.trip_walked[i] = rec.trip_walked[i];
     dock.trip_carried_n[i] = rec.trip_carried_n[i];
   }
   for (let i = 0; i < TRIP_MAX * CARRY_MAX; i++) dock.trip_carried[i] = rec.trip_carried[i];
@@ -142,6 +144,8 @@ function write_lists(rec, dock) {
     rec.trip_partner[i] = dock.trip_partner[i];
     rec.trip_places[i] = dock.trip_places[i];
     rec.trip_storm[i] = dock.trip_storm[i];
+    rec.trip_days[i] = dock.trip_days[i];
+    rec.trip_walked[i] = dock.trip_walked[i];
     rec.trip_carried_n[i] = dock.trip_carried_n[i];
   }
   for (let i = 0; i < TRIP_MAX * CARRY_MAX; i++) rec.trip_carried[i] = dock.trip_carried[i];

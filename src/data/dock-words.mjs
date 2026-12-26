@@ -1,7 +1,7 @@
 // The words of the dock's rules, the reference's own (exploration/src/data/field-lines.mjs DOCK_TEXT first and again; field-words.mjs
 // PRESS_TEXT.docked). The text of a code is the editor's; by DOCK_SAY_* number.
 export const WORD_DOCK_SAY = [
-  'Docked · the field waits · what you carry comes home when the expedition ends, at the start or a lit outpost · lift to go on',
+  'Docked · the field waits · what you carry comes home when the expedition ends, at the start · lift to go on',
   'Docked · lift to go on',
   'Docked · lift the Companion to explore',
   'The Probe is broken · docking mends it free',
