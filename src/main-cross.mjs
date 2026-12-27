@@ -24,8 +24,8 @@ import { boot_failed } from './main-boot.mjs';
 
 const SIDES = [0, 1, 2, 3];   // N, S, W, E
 // sets: the sets in hand by the land's slot in the atlas; pending: the slots being fetched; ahead: the fetch of the places a land's
-// put-away text names, by slot; main: main's records { play, scene, loaded, resume }.
-const lands = { sets: new Map(), pending: new Set(), ahead: new Map(), main: null };
+// put-away text names, by slot; main: main's records { play, scene, loaded, resume }; press: the Dock waiting for a map.
+const lands = { sets: new Map(), pending: new Set(), ahead: new Map(), main: null, press: null };
 
 // Tells the two worlds of a pair of lands of each other, wherever their slots lie beside one another.
 function link(world) {
@@ -45,7 +45,7 @@ export function cross_begin(own, main) {
   lands.pending = new Set();
   lands.ahead = new Map();
   lands.main = main;
-  held_press = null;
+  lands.press = null;
   for (const set of own) { link(set.world); away_ahead(main.play, set); }
   away_refill(main.play);
   lm_lands_ahead(main.play);
@@ -73,16 +73,15 @@ function lm_lands_pending(game) {
   for (const code of [...game.trip.lm, ...game.dock.trip_lm]) if (code !== 0 && lands.pending.has(((code - 1) / LM_SPAN) | 0)) return true;
   return false;
 }
-let held_press = null;
 export function cross_landmarks_hold(game, press) {
   if (!lm_lands_pending(game)) return false;
-  held_press = press;
+  lands.press = press;
   return true;
 }
 function lm_lands_arrived() {
-  if (held_press === null || lm_lands_pending(lands.main.play.game)) return;
-  const press = held_press;
-  held_press = null;
+  if (lands.press === null || lm_lands_pending(lands.main.play.game)) return;
+  const press = lands.press;
+  lands.press = null;
   press();
 }
 
