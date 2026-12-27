@@ -4,13 +4,16 @@
 // the place's cell, never a throw.
 import { place_new, place_view, PLACE_VIEW_OK } from './place.mjs';
 import { level_make } from './level.mjs';
+import { heather_add } from './heather.mjs';
 import { realm_load, REALM_OK } from './realm.mjs';
 import { world_new, world_add } from '../state/world.mjs';
+import { realm_land_kind } from '../state/realm.mjs';
 import { hidden_fill, creatures_load, creatures_ranks, manifest_load, CREATURES_OK } from './creatures.mjs';
 import { stones_load, STONES_OK } from './stones.mjs';
 import { roam_load, ROAM_OK } from './roam.mjs';
 import { mapfile_new, mapfile_load, MAPFILE_OK } from './mapfile.mjs';
 import { MAP_CELLS, PLACES_MAX } from '../data/expedition.mjs';
+import { LANDK_HILLS } from '../data/map.mjs';
 
 export const SET_OK = 0;
 const SET_ERR_REALM = 1;
@@ -74,5 +77,8 @@ export function set_add(set, bytes) {
   if (cr.err !== CREATURES_OK) { set.what = String(place.cell); return SET_ERR_CREATURES; }
   set.world.lv[slot].cw = cr.cw;
   hidden_fill(place, set.tiles, set.world.lv[slot].decal_on);
+  // The Hills' heather is made now, from the land's seed and the place's own ground, after the level (the print rule's tiles) is made:
+  // nothing of it is baked or fetched (store/heather.mjs).
+  if (realm_land_kind(set.world.realm, set.world.slot) === LANDK_HILLS) heather_add(place, set.tiles, set.world.realm.seed, set.world.slot);
   return SET_OK;
 }

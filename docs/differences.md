@@ -346,10 +346,11 @@ The creature ratchet rose by three presses on 2026-12-22 because the Wickle live
   15 of 15, the Hills 9 of 9 (the other 14 meet plain rock). A rim line across scree is no wall (`level_rim`, `edge_landing`): before that
   fix 19 of 79 (the Cliffs 5 of 21, the Meadows 5 of 15). Without her nothing new opens. They only add ways over walls that are shut.
   *The reference moves.* Opening the Hills and the Tallwood changes the land of seed 1 (the ways up of its realm are 139, the reference's 134; the cell, sector and window sums follow). The land tests pin the patched reference (`tools/land/ref-make.sh`), not the old land, and every land checker (realm, region, terrain 1 to 3) reads equal against it.
-  *Heather (lands-open-two-6).* The Hills' open turf grows heather in drifts of 6 to 30 clumps (the art desk's six signed pictures, a lattice 10 px
-  across and 6 down, about 29 percent of the turf; `land/decor-decals.mjs` `heather_decals`, the cover a row of `decor-k.mjs` `HEATHER_COVER`),
-  none on paths, rock or water, and none round a find (the draw takes decals off the tiles round a find). It is the port's own and no other biome has it; the land checker `check-decor`
-  compares decals with the reference, so it differs by exactly these decals in the Hills' cells (it is not part of CI). Under the veil the heather's
+  *Heather (lands-open-two-6, made at load in lands-open-two-7).* The Hills' open turf grows heather in drifts of 6 to 30 clumps (the art desk's six signed pictures, a lattice 10 px
+  across and 6 down, about 29 percent of the turf), none on paths, rock or water, and none round a find (the draw takes decals off the tiles round a find).
+  It is the port's own and no other biome has it. Heather is made when a place of a Hills land loads (`store/heather.mjs`), from the land's seed and the
+  place's own ground: nothing of it is baked, stored or fetched, so the land files, the map and the bytes a player fetches are what they were before
+  heather, and the land checker `check-decor` reads equal with the reference again. Under the veil the heather's
   colours take the `dark` light table's own entries (nine rows, both copies: `tileset.json` and `light/tables.json`), so unseen clumps sit within about
   10 percent of the unseen ground; no picture is touched, and a Cliffs and a Tallwood place draw the same bytes as before.
   *The Hills' ground.* The Hills do draw the turf fill (`top` 13: tiles 145 to 147, the `turf` row of the pairs, 0xaac46e): but the plateau
