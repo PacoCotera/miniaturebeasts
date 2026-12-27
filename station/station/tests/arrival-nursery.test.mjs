@@ -220,7 +220,8 @@ test("two crates in one dock open one after another, oldest first; the counters 
   assert.deepEqual({ e: c.shown.e, d: c.shown.d, s: c.shown.s }, before, "the bar holds the stores from before both crates");
   const first = c.num; for (const press of ["open", "pod", "supplies"]) crateIntent(h, "crate.next", "confirm");
   c = crateWords(h); assert.equal(c.shown.e, h.st.e - 3, "the first crate's supplies are in, the second's wait");
-  crateIntent(h, "crate.next", "confirm"); assert.equal(h.ui.crate.receipt, true, "nothing left to lift: this crate's receipt");
+  crateIntent(h, "crate.next", "confirm"); if (h.ui.crate.learned) crateIntent(h, "crate.next", "confirm");   // What you learned, when the trip taught anything
+  assert.equal(h.ui.crate.receipt, true, "nothing left to lift: this crate's receipt");
   assert.equal(crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg }, ui("crate.json")).line.ok, "To the next crate", "its ✓ says the next crate waits");
   crateIntent(h, "crate.next", "confirm");   // the receipt's ✓: the next crate
   c = crateWords(h); assert.ok(c.num > first, "the second crate is on the table, sealed"); assert.equal(c.queue, 0); assert.equal(h.ui.crate.opened, false);
@@ -257,6 +258,7 @@ test("a full crate then an empty one: the empty one's ✓ leaves to the Nursery"
   const { host: h, result: r } = dock({ pods: [1], trips: [{ n: 99, days: 2, walked: 3 }] });
   showCrate(h, r, "home");
   for (let press = 0; press < 5; press++) crateIntent(h, "crate.next", "confirm");   // open, pod, supplies, the receipt, its ✓
+  if (h.ui.crate.crate.num !== 99) crateIntent(h, "crate.next", "confirm");   // one more when What you learned came first
   assert.equal(h.ui.crate.crate.num, 99); assert.equal(h.ui.crate.opened, false);
   crateIntent(h, "crate.next", "confirm");
   assert.equal(h.ui.crate, null, "the empty crate closed"); assert.deepEqual(h.going.at(-1), "pods");
