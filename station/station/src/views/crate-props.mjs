@@ -149,7 +149,8 @@ function podFrom(Rc, pod) {
 // the titles of many finds in as many words as fit `lines` lines of the page: all of them, else the first ones and "and N more"
 // (counted up from two titles, stopping at the first that does not fit: the long list is measured once or twice, not on every length)
 function titlesFitting(Rc, titles, fits) {
-  const text = (keep) => keep === titles.length ? titles.join(", ") : titles.slice(0, keep).join(", ") + " " + fill(Rc.andMore, { count: titles.length - keep });
+  const text = (keep) => keep === titles.length
+    ? titles.join(", ") : titles.slice(0, keep).join(", ") + " " + fill(Rc.andMore, { count: titles.length - keep });
   let best = titles[0] + " " + fill(Rc.andMore, { count: titles.length - 1 });
   for (let keep = 2; keep <= titles.length; keep++) {
     const one = text(keep);
@@ -159,8 +160,8 @@ function titlesFitting(Rc, titles, fits) {
   return best;
 }
 
-// the rows of the finds: one or two keep a row each (the title, its Library line); from three on ONE row, "Three finds", the titles under it
-// (cut to two lines of the page) and "In the Library" once. The row takes a list of finds.
+// the rows of the finds: one or two keep a row each (the title, its Library line); from three on ONE row, "Three finds",
+// the titles under it (cut to two lines of the page) and "In the Library" once. The row takes a list of finds.
 function findRows(context, finds, fits) {
   const { Sg } = context, Rc = Sg.receiptWords;
   if (finds.length < Rc.manyFrom) {
@@ -180,7 +181,8 @@ function receiptRows(context, pods) {
   const held = SUPPLIES.filter((name) => crate.gained[name]);
   const figures = held.map((name) => ({ icon: `icon:${name}:16`, text: String(crate.gained[name]) }));
   if (figures.length) rows.push({ label: Rc.supplies, figures });
-  rows.push(...findRows(context, crate.things.filter((one) => one.kind === "find").map((one) => one.find), (text) => lines(text) <= Rc.titleLines));
+  const finds = crate.things.filter((one) => one.kind === "find").map((one) => one.find);
+  rows.push(...findRows(context, finds, (text) => lines(text) <= Rc.titleLines));
   const met = crate.met.filter((id) => frameOf(id)).map(kindName);
   if (met.length) rows.push({ label: Rc.met, lines: [met.join(", ")] });
   return rows;

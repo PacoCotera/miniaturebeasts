@@ -195,7 +195,8 @@ static int receipt_height(int i, int w, const char *label, const char *line) {
   if (v_plen(v_fmt(R ".rows.%d.figures", i)) > 0) return tall;
   for (int part = 0, parts = v_plen(v_fmt(R ".rows.%d.lines", i)); part < parts; part++) {
     char buf[V_STR * 3];
-    tall += v_role_wrap(v_pstr(v_fmt(R ".rows.%d.lines.%d", i, part)), w, line, buf, sizeof buf, v_si(C, R ".rows.wrap", 3)) * v_role_pitch(line);
+    const char *words = v_pstr(v_fmt(R ".rows.%d.lines.%d", i, part));
+    tall += v_role_wrap(words, w, line, buf, sizeof buf, v_si(C, R ".rows.wrap", 3)) * v_role_pitch(line);
   }
   return tall;
 }
