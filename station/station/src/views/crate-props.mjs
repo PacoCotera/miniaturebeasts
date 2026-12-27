@@ -193,6 +193,9 @@ function learnedProps(context, pic) {
   return { regions, ok: Sg.last.receipt, subject: Sg.more.none };
 }
 
+// The crate screen's face state (crate.json props.state).
+const faceState = (state) => state.receipt ? "receipt" : state.learned ? "learned" : state.opened ? "inside" : "sealed";
+
 export function crateBuild(model, spec) {
   const { st, ui: state } = model, Sg = spec.strings, crate = state.crate, requests = [], req = collector(requests, true);
   const pic = (master, size) => slotAt(req, master, [0, 0, ...size], SIGNED);
@@ -217,5 +220,5 @@ export function crateBuild(model, spec) {
     line = { ok: inside.ok, subject: inside.subject, back: Sg.receipt, need: "" };
   }
   const focus = { cur: "crate.next", targets: [{ id: "crate.next", enabled: true }] };
-  return { props: { state: state.receipt ? "receipt" : state.learned ? "learned" : state.opened ? "inside" : "sealed", regions, focus }, line, requests };
+  return { props: { state: faceState(state), regions, focus }, line, requests };
 }
