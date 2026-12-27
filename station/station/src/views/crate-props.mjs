@@ -1,13 +1,13 @@
 // The crate screen's props (crate.json): pure selectors from the crate's state (crate.mjs) and the stores to the props of the face's
 // crate words (screens/crate.c) and the bottom line. Props name *what*, never where: the pictures' ids, the words, the counts and the
 // ring's place by index; the face places everything from crate.json. { props, line, requests }.
-//   model: { st, ui (UI.crate: { crate, at, opened }), pods (the Nursery's words, pods.json strings.nursery) }
+//   model: { st, ui (UI.crate: { crate, at, opened, receipt, queue }), pods (the Nursery's words, pods.json strings.nursery) }
 import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
 import { frameOf } from "../genome.mjs";
 import { cardOf } from "../arrival-card.mjs";
 import { wordText } from "../look-words.mjs";
-import { kindName, stepOf, unpacked, learnedOf, hasLearned } from "../crate.mjs";
+import { kindName, unpacked, learnedOf, hasLearned } from "../crate.mjs";
 import { PAINTED_COAT } from "../stands.mjs";
 import { slotAt, req as collector } from "./requests.mjs";
 import { fill, spell } from "./words.mjs";
@@ -96,6 +96,10 @@ function cardOfLifted(context, lifted, pods) {
   return [{ kind: "title", text: words.title }, ...quiet, { kind: "foot", text: words.library }];
 }
 
+// what ✓ says when a crate is done (its receipt, or an empty crate): on to the next crate while one waits; the last goes to the Nursery
+// when pods came home, else back to the room
+const lastWord = (Sg, state) => (state.queue.length ? Sg.last.crate : state.back.arrival ? Sg.receiptWords.toNursery : Sg.receiptWords.toRoom);
+
 // the middle of the foot: how many things are left to unpack
 function leftWords(Sg, lifted, left) {
   const count = left.length;
@@ -162,7 +166,7 @@ function receiptRows(context, pods) {
 }
 
 function receiptOf(context, pic) {
-  const { st, Sg, crate } = context, Rc = Sg.receiptWords;
+  const { st, Sg, crate, state } = context, Rc = Sg.receiptWords;
   const pods = crate.things.filter((thing) => thing.kind === "pod").map((thing) => S.podById(st, thing.id)).filter(Boolean);
   const podPic = (pod) => context.req({
     kind: "pod", id: `pod:${S.speciesOf(pod)}:s:${POD.nest.join("x")}`, species: S.speciesOf(pod), state: "sealed", size: POD.nest,
@@ -170,7 +174,7 @@ function receiptOf(context, pic) {
   const picture = { crate: pic("crate-open-done-230x176", [230, 176]), pods: pods.slice(0, 4).map(podPic) };
   const capsule = S.capsuleFree(st) >= 0 ? Rc.capsuleFree : Rc.capsuleBusy;
   const regions = { picture, rows: receiptRows(context, pods) };
-  return { regions, ok: pods.length ? Rc.toNursery : Rc.toRoom, subject: pods.length ? capsule : "" };
+  return { regions, ok: lastWord(Sg, state), subject: pods.length ? capsule : "" };
 }
 
 // ---- What you learned (crate.json regions.learned): the empty crate at the left; at the right the kinds' faces, the habits in the game's own
@@ -199,19 +203,19 @@ export function crateBuild(model, spec) {
     regions.head = Sg.learned.head; regions.sub = ""; regions.learned = learned.regions;
     line = { ok: learned.ok, subject: learned.subject, back: Sg.receipt, need: "" };
   } else if (state.receipt) {
-    const receipt = receiptOf({ st, Sg, crate, req }, pic);
+    const receipt = receiptOf({ st, Sg, crate, state, req }, pic);
     regions.receipt = receipt.regions;
     line = { ok: receipt.ok, subject: receipt.subject, back: Sg.room, need: "" };
   } else if (!state.opened) {
     regions.sealed = { crate: pic("crate-sealed-432x272", [432, 272]), shadow: pic("crate-shadow-432x24", [432, 24]) };
     const count = crate.things.length;
-    const subject = count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
-    line = { ok: Sg.open, subject, back: Sg.receipt, need: "" };
+    const subject = !count ? Sg.more.nothing : count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
+    line = { ok: count ? Sg.open : lastWord(Sg, state), subject, back: count ? Sg.receipt : Sg.room, need: "" };
   } else {
     const inside = insideOf({ st, Sg, crate, state, req, regionSpec: spec.regions, pods: model.pods }, pic);
     regions.inside = inside.regions;
     line = { ok: inside.ok, subject: inside.subject, back: Sg.receipt, need: "" };
   }
   const focus = { cur: "crate.next", targets: [{ id: "crate.next", enabled: true }] };
-  return { props: { state: state.receipt ? "receipt" : state.learned ? "learned" : stepOf(state) === "open" ? "sealed" : "inside", regions, focus }, line, requests };
+  return { props: { state: state.receipt ? "receipt" : state.learned ? "learned" : state.opened ? "inside" : "sealed", regions, focus }, line, requests };
 }
