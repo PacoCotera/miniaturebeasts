@@ -26,6 +26,7 @@ import { loadMasters, ensureRoom, ensureMasters, screenGroup, setRoomLight, mast
 import { setStandSizes } from "./layered-stand.mjs";
 import { bootFace } from "./face-lvgl.mjs";
 import * as frameIntents from "./intents/frame.mjs";
+import { roomTop } from "./nav.mjs";
 import { createHost, onFaceMessage, screenProps, topValues, frameIds as frameMarkIds, idleMarkIds, pinned, picture, setEnv, setMetrics } from "./host.mjs";
 import { lightIds, shownRoomNow, roomsPending } from "./room-wanted.mjs";
 import { warmLibraryNext } from "./pictures.mjs";
@@ -309,9 +310,10 @@ function doorKey(key, host) {
   return homeAtRest(key, host);
 }
 // The key waits in the queue (the same press pressed again in its impatience is not a second one) and the foot answers;
-// false: the face is up to date and the key goes on.
+// false: the face is up to date and the key goes on. A room key never waits: it empties the queue and leaves at once, as on main.
 function waits(k, replay) {
   if (replay || k === "dock" || !(waiting.length || CORE.held)) return false;
+  if (roomTop(k)) { waiting.length = 0; waitKey = null; return false; }
   if (k !== waitKey || waiting.length) { waiting.push(k); waitKey = k; }
   answerWaiting(k);
   return true;

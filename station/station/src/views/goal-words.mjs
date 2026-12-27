@@ -61,6 +61,7 @@ export function goalWords(goal, docked, frame) {
   if (st.key === "findPod" && goal.key === "pair" && name && G.step.findPodPair) return out(fill(G.step.findPodPair, vals));   // the next goal with its reason (first-session scheme moment 19)
   if (st.key === "grow" && !(st.species ?? goal.species)) return out(G.step.growAny);   // no species known yet: "Grow a pod"
   if (st.key === "bud") return budWords(st, G.step.bud);
+  if (st.key === "openBay" && st.crates === 1) return out(G.step.openBayOne);   // one crate: the signed one-crate words
   const t = G.step[st.key]; if (typeof t !== "string") return null;
   return out(fill(t, { ...vals, species: speciesWord(st.species ?? goal.species), a: article(speciesWord(st.species ?? goal.species)) }));
 }

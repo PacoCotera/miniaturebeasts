@@ -46,6 +46,7 @@ const BIG_ROWS_Y = 10;        // the first row's top lies 10 px into the box; a 
 
 const st = {
   open: 0, big: 0, rows: 0, sel: 0, her: -1, her_no: 0, pt_name: '', pt_come: 0, wait: MENU_WAIT_NONE,
+  box_x: 0, box_y: 0, box_w: 0, box_h: 0,   // where the rows were last drawn (menu_show); box_w 0 while no box stands
   far_end: 0, far_wait: 0,    // the two rows that are dimmed where they do not work: End expedition away from the start, Wait while docked
   row: new Uint8Array(MENU_ROWS_MAX),
 };
@@ -133,6 +134,26 @@ export function menu_her() {
 
 export function menu_close() {
   st.open = 0;
+  st.box_w = 0;
+}
+
+// The row under a tap at the screen point (x, y): the row as drawn, the box's full width, else -1.
+export function menu_row_at(tap_x, tap_y) {
+  if (st.open === 0 || st.box_w === 0 || tap_x < st.box_x || tap_x >= st.box_x + st.box_w) return -1;
+  const i = Math.floor((tap_y - st.box_y - 10) / st.box_h);
+  return tap_y >= st.box_y + 10 && i < st.rows ? i : -1;
+}
+
+function box_set(left, top, width, row_h) {
+  st.box_x = left;
+  st.box_y = top;
+  st.box_w = width;
+  st.box_h = row_h;
+}
+
+// The ring on row i, as the pad's arrows leave it.
+export function menu_sel_set(i) {
+  st.sel = i;
 }
 
 // The pad on the menu: up and down move the chosen row round. Returns the row's code when the check button is on it (ROW_*), else -1.
@@ -231,6 +252,7 @@ function row_put(i, x, room) {
 
 // The large box: its rows 62 px apart, each row's words on one line in the 3x type, New world in rust.
 function big_show(hart) {
+  box_set(BIG.x, BIG.y, BIG.w, BIG.row_h);
   const icons = [];
   for (let i = 0; i < st.rows; i++) icons.push(row_icon(hart, st.row[i]));
   menu_big_draw(cover.pixels(), BIG, st.sel, icons);
@@ -263,6 +285,7 @@ export function menu_show(left, hart) {
   const x = left ? MENU_X_GAP : SCREEN_W - width - MENU_X_GAP;
   const icons = [];
   for (let i = 0; i < st.rows; i++) icons.push(row_icon(hart, st.row[i]));
+  box_set(x, MENU_Y, width, MENU_ROW_H);
   menu_draw(cover.pixels(), { x, y: MENU_Y, w: width, row_h: MENU_ROW_H }, st.sel, icons);
   labels_hide();
   screen_cover(1);
