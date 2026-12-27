@@ -13,6 +13,13 @@ const STORM_DAY_STEPS = [
   227, 182, 217, 171, 240, 193,
 ];
 
+// The Hills heather's bloom (palette number 64, no other picture draws it) in rain by day and at dusk: the palette's dull plums, numbers
+// 212 and 197 (assets/walk/palette.json, range 'heather'), for the slate the storm table and the brown the dusk table gave it. The dark
+// table, which shows the bloom out of sight, sends each as it sent the number before.
+const HEATHER_BLOOM = 64;
+const HEATHER_BLOOM_RAIN = 212;
+const HEATHER_BLOOM_DUSK = 197;
+
 // bytes: the file. Returns { err, tables, veil_cover }: tables.lit_near, .dark, .storm, .fog, .dawn, .morning, .afternoon, .dusk, .night
 // and .crown (the night's trees) are 256 numbers each; veil_cover the bytes render/veil.mjs veil_cover_load takes (it checks their size).
 export function light_load(bytes) {
@@ -27,6 +34,10 @@ export function light_load(bytes) {
   steps_set(tables.storm, STORM_DAY_STEPS);
   // and the water's and the leaf ground's on the afternoon's, the dusk's and the night's
   for (const part of Object.keys(LIGHT_STEPS)) steps_set(tables[part], LIGHT_STEPS[part]);
+  tables.dark[HEATHER_BLOOM_RAIN] = tables.dark[tables.storm[HEATHER_BLOOM]];
+  tables.dark[HEATHER_BLOOM_DUSK] = tables.dark[tables.dusk[HEATHER_BLOOM]];
+  tables.storm[HEATHER_BLOOM] = HEATHER_BLOOM_RAIN;
+  tables.dusk[HEATHER_BLOOM] = HEATHER_BLOOM_DUSK;
   out.tables = tables;
   out.veil_cover = pack_table(pack, LIGHT_ENTRY_VEIL_COVER);
   return out;
