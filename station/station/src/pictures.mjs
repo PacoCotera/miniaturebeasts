@@ -123,6 +123,7 @@ function registerLayered(r) {
 // Register what a view asked for. `env`: { podById, frameOf }. Returns nothing; the ids are in the requests.
 // A kind the art desk baked no small faces for (Untuva, Azkon) still shows her face: each coat's face id (page-props faceOf) is
 // made from the painted stand of that coat through the kind's face window, as the Library's own faces are.
+const FACE_40 = Object.fromEntries([["w", 40], ["h", 40]]), rgbOf = (n) => RGB[C[n]];
 const FACE_SIZE = Object.fromEntries([["w", 64], ["h", 64]]),   // as words.mjs counted: the asset registry names its fields w and h
    FACE_TINTS = ["redder", "between", "yellower", "bluer", "pinker"], FACE_SHADES = ["light", "between", "dark"];
 function registerFallbackFaces() {   // asked on every registration: the masters are placed after the first one; a made face is skipped
@@ -228,9 +229,16 @@ export function registerPictures(reqs, env) {
         registerAsset({ id: r.id, w, h, status: "derived", until: null, build: () => ({ w, h, rgba: () => cellPixels(r, env) }) });
         break;
       }
-      case "kindface": {   // a kind's round face, no mibi of it needed (the crate's What you learned page): the signed 40 x 40 face of its painted coat, placed 1:1; a kind without one has no picture (its name stands alone)
-        const coat = PAINTED_COAT[r.species], src = `mibi-face-${r.species}-${coat}-40x40`;
+      case "kindface": {   // a kind's face on the crate's What you learned page, no mibi of it needed: its signed 40 x 40 face, placed 1:1
+        // (a kind with no baked face, the Untuva and the Azkon: cut from its painted stand through the art desk's window, as the Library's;
+        // a kind with no painted coat: no picture)
+        const coat = PAINTED_COAT[r.species], src = `mibi-face-${r.species}-${coat}-40x40`, art = `mibi-adult-${r.species}-304x312`;
+        const spec = SPECS.library?.faces, window = coat && spec?.windows?.crop?.[r.species] ? windowOf(r.species, "adult", spec, null, null, true) : null;
         if (coat && masterAt(src, 40, 40)) putOrMaster(r.id, src, 40, 40, "the kind's signed face", () => new PB(40, 40));
+        else if (window && placedAt(art, 304, 312)) {
+          const rq = { species: r.species, stage: "adult", size: 40, window }, face = () => facePicture({ ...rq, art: assetOf(art).rgba() }, spec, rgbOf).rgba;
+          registerAsset({ id: r.id, ...FACE_40, status: "derived", until: null, build: () => { let data = null; return { ...FACE_40, rgba: () => data ??= face() }; } });
+        }
         break;
       }
       case "landmark": {   // a landmark's signed piece (ui/assets/land/landmarks/<file>.png) at its own size: the crate's What you learned page. LandPending while the file is not in: the screen holds, loads it and asks again
