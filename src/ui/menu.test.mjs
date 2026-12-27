@@ -6,12 +6,13 @@ import { ACT_UP, ACT_DOWN } from '../data/codes.mjs';
 import {
   ROW_NEXT, ROW_PROBE, ROW_CASE, ROW_RIDING, ROW_LOG, ROW_HER, ROW_WAIT, MENU_WAIT_NONE,
 } from '../data/end.mjs';
+import { BAR_H } from '../data/walk.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { game_new, game_set_phase } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
 import {
   menu_build, menu_open, menu_close, menu_is_open, menu_key, menu_back, menu_her, menu_ok, menu_show, menu_hide,
-  menu_far, menu_wait_set,
+  menu_far, menu_wait_set, menu_row_at, menu_sel_set,
 } from './menu.mjs';
 import { screens_fixture, said_since } from './screens-fixture.mjs';
 
@@ -100,4 +101,24 @@ test('the Wait row says the part of day the wait runs to; ✓ on it says the sam
   from = log.length;
   menu_show(true, icons);
   assert.ok(said_since(log, from).join(' ').includes('until afternoon'));
+});
+
+test('a tap lands on the row as drawn, the whole width of the box; the margins and outside the box hit nothing', () => {
+  menu_open(game_new(), 0, -1, MENU_WAIT_NONE);
+  menu_show(0, icons);
+  const rows = rows_now();
+  const top = BAR_H + 8 + 10;   // the first row's top
+  let x0 = 0;
+  while (menu_row_at(x0, top) < 0) x0 += 1;   // the box's left edge
+  assert.equal(menu_row_at(x0 - 1, top), -1, 'left of the box');
+  for (let i = 0; i < rows.length; i++) {
+    assert.equal(menu_row_at(x0, top + i * 44), i, 'first pixel of row ' + i);
+    assert.equal(menu_row_at(x0 + 5, top + i * 44 + 43), i, 'last pixel of row ' + i);
+  }
+  assert.equal(menu_row_at(x0, top + rows.length * 44), -1, 'below the last row');
+  assert.equal(menu_row_at(x0, top - 1), -1, 'the top margin');
+  menu_sel_set(2);
+  assert.equal(menu_key(0, true), rows[2], 'the ring is on the tapped row and ✓ answers it');
+  menu_close();
+  assert.equal(menu_row_at(x0, top), -1, 'no box while the menu is shut');
 });
