@@ -144,10 +144,10 @@ const recordsOf = (ctx, list) => list.map((mb) => ({ id: String(mb.id), seed: ha
 // A newcomer: a juvenile who left her capsule while her sleep group was in its night (st.newcomers, written by leaveCapsule: { id, at, trip }).
 // She is awake in her room for the rest of that night only: until her group's morning, or until an expedition has ended and docked since (a higher number than `trip`). She is not the one upOf picks.
 const newcomerAwake = (ctx, mb, rules, now) => {
-  const e = (ctx.st.newcomers || []).find((n) => String(n.id) === String(mb.id)); if (!e || e.trip !== lastTrip(ctx.st) || S.mibiStage(ctx.st, mb, ctx.settings) !== "juvenile") return false;
-  const d = new Date(e.at), at = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(), g = groupOf({ species: S.speciesOf(mb), stage: "juvenile" }, rules);
+  const hit = (ctx.st.newcomers || []).find((row) => String(row.id) === String(mb.id)); if (!hit || hit.trip !== lastTrip(ctx.st) || S.mibiStage(ctx.st, mb, ctx.settings) !== "juvenile") return false;
+  const day = new Date(hit.at), at = day.getHours() * 3600 + day.getMinutes() * 60 + day.getSeconds(), group = groupOf({ species: S.speciesOf(mb), stage: "juvenile" }, rules);
   if (!nightOf({ species: S.speciesOf(mb), stage: "juvenile" }, at, { rest: rules })) return false;   // hatched by day: nothing changes
-  return now >= e.at && now < e.at + (((secOf(rules.wake[g]) - at) % 86400 + 86400) % 86400) * 1000;
+  return now >= hit.at && now < hit.at + (((secOf(rules.wake[group]) - at) % 86400 + 86400) % 86400) * 1000;
 };
 export function restHere(ctx, time, rules, list, on = null) {
   const out = restOf(recordsOf(ctx, list), time, rules, upOf(ctx, time, rules, on)), now = Date.now();

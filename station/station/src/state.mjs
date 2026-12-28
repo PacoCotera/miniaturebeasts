@@ -1308,7 +1308,7 @@ function leaveCapsule(st, id, now) {
   const at = youngCapsule(st, id), young = st.caps[at].mibi; st.caps[at] = null;
   young.born = st.turn; if (now >= GOOD_CLOCK) { young.roomSince = now; young.growAt = now + GROW_UP_MS; }
   // st.newcomers: who may stay awake the night she hatched (restHere reads it). Entries older than a day or from before the last ended expedition are dropped here, so it never grows with the household; an absent value means none.
-  if (now >= GOOD_CLOCK) st.newcomers = [...(st.newcomers || []).filter((n) => now - n.at < 86400000 && n.trip === lastTripNum(st)), { id: young.id, at: now, trip: lastTripNum(st) }];
+  if (now >= GOOD_CLOCK) st.newcomers = [...(st.newcomers || []).filter((row) => now - row.at < 86400000 && row.trip === lastTripNum(st)), { id: young.id, at: now, trip: lastTripNum(st) }];
   st.mibis.push(young); return young;
 }
 // Place the young of capsule `id` in room `room`. { ok, room, slot, mibi } or { ok: false, key: "gone" | "noPlace" }.
