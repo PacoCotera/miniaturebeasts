@@ -28,7 +28,12 @@ import { stones_bytes } from '../store/seed-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { PHASE_MAP } from '../data/expedition.mjs';
-import { map_card_lines, map_card_finder, target_name, card_pieces } from './map-card.mjs';
+import { map_card_lines, map_card_finder, target_name, card_pieces, land_word } from './map-card.mjs';
+import { SET_SEEDS } from '../data/sets.mjs';
+import { LAND_BESIDE } from '../data/land-beside.mjs';
+import { LAND_BAKED } from '../data/map.mjs';
+import { LAND_MEADOWS } from '../data/hold.mjs';
+import { LAND_OPEN } from '../data/turn.mjs';
 import { peek_landmark_line } from './map.mjs';
 
 const loaded = { realm: { land: new Uint8Array(MAPFILE_CELLS) }, map: land_make() };
@@ -45,7 +50,7 @@ function card(game, cell, loaded_files = loaded, most = MANY) {
 function game_new_on(days) {
   const game = game_new();
   game.days = days;
-  game.world = { stones: stones_new() };
+  game.world = { stones: stones_new(), realm: { seed: 0 }, slot: LAND_MEADOWS };
   return game;
 }
 
@@ -70,6 +75,17 @@ test('a place not known, one only told by the survey, one seen today and one see
   assert.deepEqual(card(game, FLAG), ['Meadow · seen before']);
   lift(game, FLAG + 2, 0, 0);
   assert.deepEqual(card(game, FLAG + 2), ['Meadow · seen today'], 'a lifted tile makes the place seen, on the turn it was lifted');
+});
+
+test('in the Hills the open ground is the heath; the Meadows keep the meadow', () => {
+  const game = game_new_on(5);
+  game_set_entered(game, FLAG);
+  game.world = { realm: { seed: SET_SEEDS[0], land: loaded.realm.land }, slot: LAND_BESIDE[0] - LAND_BAKED };
+  assert.deepEqual(card(game, FLAG), ['Heath · seen today']);
+  assert.equal(land_word(game, LAND_OPEN), 'heath');
+  assert.equal(land_word(game, 1), 'pond edge', 'only open ground is renamed');
+  game.world.slot = LAND_MEADOWS;
+  assert.deepEqual(card(game, FLAG), ['Meadow · seen today']);
 });
 
 test('a landmark: told and not found, found and named; the place is then called by its name', () => {
@@ -321,7 +337,7 @@ test('both a bolt and a slow beat out of sight here: sides too long, the same me
   const H = 32;
   const lv = { grid: { width: W, height: H }, feat_n: 1, veilable: new Uint8Array(W * H).fill(1) };
   lv.feat_kind = [FEAT_STONE]; lv.feat_x = [10]; lv.feat_y = [8]; lv.feat_ch = [2]; lv.feat_id = [2];
-  game.world = { lv: [lv] };
+  game.world = { lv: [lv], realm: { seed: 0 }, slot: LAND_MEADOWS };
   game.slot = 0;
   game.cell = FLAG;
   game.x = 3; game.y = 26;

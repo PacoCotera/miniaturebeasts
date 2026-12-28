@@ -19,7 +19,9 @@ import { DAY_PART_N } from '../data/day.mjs';
 import { COST_MAP_STEP } from '../data/day.mjs';
 import { map_way_crossings, map_go_there_crossings } from '../state/map-way.mjs';
 import { way_drawn } from '../state/way-line.mjs';
-import { WORD_LAND_NAME, WORD_WAY } from '../data/words.mjs';
+import { WORD_LAND_NAME, WORD_LAND_HEATH, WORD_WAY } from '../data/words.mjs';
+import { LAND_OPEN } from '../data/turn.mjs';
+import { realm_in_hills } from '../state/realm.mjs';
 import {
   MAPCARD_LINES, MAPCARD_ICON_STEP, SIGN_BEAT, SIGN_BOLT, SIGN_WARM, SIGN_TRACKS, MAPPIECE_SKULL_20, MAPPIECE_BEAT_20,
   MAPPIECE_BOLT_20, MAPPIECE_WARM_20,
@@ -45,13 +47,18 @@ import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 
 const who = [];      // the Loikas seen in the place being asked about
 
+// The word of a land code in the land in play: open ground is the heath in the Hills, the meadow elsewhere.
+export function land_word(game, land) {
+  return land === LAND_OPEN && realm_in_hills(game.world) === 1 ? WORD_LAND_HEATH : WORD_LAND_NAME[land];
+}
+
 // The place's name: its found landmark's, else its land's word with a capital. The band under the top bar names the target by it too.
 export function place_name(loaded, game, cell) {
   if (known_landmark_found(game, loaded.map, cell) === 1) {
     const name = known_landmark_name(loaded.map, cell);
     if (name !== '') return name;
   }
-  return text_cap(WORD_LAND_NAME[loaded.realm.land[cell]]);
+  return text_cap(land_word(game, loaded.realm.land[cell]));
 }
 
 // The place as a sentence says it ("in the meadow"): its found landmark's name, else its land's word as it is. The goal band's last-seen
@@ -61,7 +68,7 @@ export function place_where(loaded, game, cell) {
     const name = known_landmark_name(loaded.map, cell);
     if (name !== '') return name;
   }
-  return WORD_LAND_NAME[loaded.realm.land[cell]];
+  return land_word(game, loaded.realm.land[cell]);
 }
 
 // Is the place on the map, told of though he has not seen it?

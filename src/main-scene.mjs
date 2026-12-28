@@ -15,7 +15,7 @@ import { known_entered_name, known_landmark_name } from './state/map-known.mjs';
 import { GOAL_TARGET, GOAL_LAST, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_HAB_NOTE, MSG_BEAT_SAY, MSG_EASE_SAY,
   MSG_LANDMARK_PAID, MSG_LANDMARK_WAITS, MSG_DIG_LINE, MSG_NONE } from './data/codes.mjs';
 import { dig_help_line } from './render/dig.mjs';
-import { target_name, place_where } from './ui/map-card.mjs';
+import { target_name, place_where, land_word } from './ui/map-card.mjs';
 import { APRON, BAR_H, SCREEN_W, SCREEN_H, TILE, DIR_DX, DIR_DY } from './data/walk.mjs';
 import { TAG_H, TAG_PTR } from './data/look.mjs';
 import { game_here } from './state/game.mjs';
@@ -54,8 +54,14 @@ export function goal_fill_name(status, loaded, game) {
   const lm_says = status.msg_kind === MSG_LANDMARK_PAID || status.msg_kind === MSG_LANDMARK_WAITS;
   status.lm_name = lm_says && status.msg_a === 1 ? known_landmark_name(loaded.map, status.msg_b) : '';
   status.here_name = game.phase === PHASE_MAP ? known_entered_name(game, loaded.map, game.cell) : '';
-  const facing_land = game.phase === PHASE_MAP && status.ahead === AHEAD_LAND;
-  status.ahead_name = facing_land ? known_entered_name(game, loaded.map, status.ahead_cell) : '';
+  status.ahead_name = ahead_name(status, loaded, game);
+}
+
+// The name of the land he faces on the map: its landmark's once he has been in, else the word of its ground ('' when no land is shown).
+function ahead_name(status, loaded, game) {
+  if (game.phase !== PHASE_MAP || status.ahead !== AHEAD_LAND) return '';
+  const entered = known_entered_name(game, loaded.map, status.ahead_cell);
+  return entered === '' ? land_word(game, status.ahead_land) : entered;
 }
 
 // The status record before a draw: who walks with him as the clock stands (wall_ms, the wall clock in milliseconds; every picture asks, so
