@@ -199,7 +199,8 @@ function receiptRows(context, pods) {
   const floor = crate.things.some((one) => one.kind === "find") ? rowHeight(page, pitch, { label: "" }, lines) : 0;
   const high = (list) => list.reduce((sum, row) => sum + rowHeight(page, pitch, row, lines), 0);
   let lists = listRows(context, pods, page.rows.wrap);
-  for (let most = page.rows.wrap - 1; most >= 1 && floor + high([...lists.rows, ...lists.keep, ...last]) > page.rows.foot - page.rows.y; most--) {
+  for (let most = page.rows.wrap - 1; most >= 1 && floor + high([...lists.rows, ...lists.keep,
+    ...last]) > page.rows.foot - page.rows.y; most--) {
     lists = listRows(context, pods, most);
   }
   const { rows, keep } = lists;
@@ -246,11 +247,13 @@ function pairingRow(context) {
   if (pair?.came) {
     const names = pair.came.map((id) => S.mibiById(st, id)).filter((mibi) => mibi && !mibi.released).map((mibi) => mibi.name);
     if (!names.length) return null;
-    const many = names.length > Rc.pairNames, who = many ? String(names.length) : names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+    const many = names.length > Rc.pairNames,
+      who = many ? String(names.length) : names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
     return { label: fill(many ? Rc.pairTimeMany : names.length > 1 ? Rc.pairTime : Rc.pairTimeOne, { who }), keep: "yes" };
   }
   if (Number.isInteger(pair?.short)) {
-    return { label: fill(Rc.short, { walked: plural(pair.short, Sg.place, Sg.places) }), lines: [fill(Rc.shortNeed, { places: PAIR_TIME.places })], keep: "yes" };
+    return { label: fill(Rc.short, { walked: plural(pair.short, Sg.place, Sg.places) }), lines: [fill(Rc.shortNeed,
+      { places: PAIR_TIME.places })], keep: "yes" };
   }
   return null;
 }
