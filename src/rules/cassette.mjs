@@ -148,8 +148,9 @@ export function cassettes_check(game, k) {
   return game.cassette.card === k ? CHECK_TAKE_CASSETTE : CHECK_LOOK_CASSETTE;
 }
 
-// A cassette is walked onto like a tuft, so with one under his feet the button is for it until it is taken, whatever is in front but a pod, a slab or the like (a bush, a stone, a mark do not hold it back): `front` is turned into
-// that cassette (as fruit.mjs does for a fruit), and "Look at it" is offered where he stands. Returns 1 when it was.
+// A cassette is walked onto like a tuft, so with one under his feet the button is for it until it is taken: `front` is turned into
+// that cassette, and "Look at it" is offered where he stands, unless a pod, a slab, a fruit on the ground or a wild
+// one is in front (a bush, a stone or a mark do not hold it back). Returns 1 when it was.
 export function cassettes_under(game, front) {
   if (front_stops(front.kind) === 1 && front.kind !== FRONT_BUSH) return 0;
   const k = cassette_at(game.cassette, game.trip.atlas, game.cell, game.x, game.y);
