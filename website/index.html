@@ -87,11 +87,15 @@
       <figure class="land" data-n="0"><img data-land="assets/bands/land-meadows-1280.webp" data-landset="assets/bands/land-meadows-720.webp 720w, assets/bands/land-meadows-1280.webp 1280w" sizes="100vw" width="1280" height="720" alt="Meadows: a river bending through clover, a small black mibi in the grass.">
         <div class="frame loop-frame" data-clip="assets/bands/walk.webm"><video muted playsinline loop preload="none" width="450" height="600" data-poster="assets/bands/poster-walk.webp" aria-label="A real capture from the game: the Companion walking in the Meadows."></video></div>
       <figcaption>Meadows</figcaption></figure>
-      <figure class="land" data-n="1"><img data-land="assets/bands/land-cliffs-1280.webp" data-landset="assets/bands/land-cliffs-720.webp 720w, assets/bands/land-cliffs-1280.webp 1280w" sizes="100vw" width="1280" height="720" alt="Cliffs: grey rock with a cut stair and heather along the top."><figcaption>Cliffs</figcaption></figure>
+      <figure class="land" data-n="1"><img data-land="assets/bands/land-cliffs-1280.webp" data-landset="assets/bands/land-cliffs-720.webp 720w, assets/bands/land-cliffs-1280.webp 1280w" sizes="100vw" width="1280" height="720" alt="Cliffs: grey rock with a cut stair and heather along the top.">
+        <div class="frame loop-frame" data-clip="assets/bands/walk-cliffs.webm"><video muted playsinline loop preload="none" width="450" height="600" data-poster="assets/bands/poster-walk-cliffs.webp" aria-label="A real capture from the game: the Companion walking in the Cliffs."></video></div>
+      <figcaption>Cliffs</figcaption></figure>
       <figure class="land" data-n="2"><img data-land="assets/bands/land-hills-1280.webp" data-landset="assets/bands/land-hills-720.webp 720w, assets/bands/land-hills-1280.webp 1280w" sizes="100vw" width="1280" height="720" alt="Hills: heather on a long slope, a mibi with a leaf on its head.">
-        <div class="frame loop-frame" data-clip="assets/bands/hills-crossing.webm"><video muted playsinline loop preload="none" width="450" height="600" data-poster="assets/bands/poster-hills-crossing.webp" aria-label="A real capture from the game: the Companion crossing into the Hills."></video></div>
+        <div class="frame loop-frame" data-clip="assets/bands/walk-hills-day.webm"><video muted playsinline loop preload="none" width="450" height="600" data-poster="assets/bands/poster-walk-hills-day.webp" aria-label="A real capture from the game: the Companion walking in the Hills, by day."></video></div>
       <figcaption>Hills</figcaption></figure>
-      <figure class="land" data-n="3"><img data-land="assets/bands/land-tallwood-1280.webp" data-landset="assets/bands/land-tallwood-720.webp 720w, assets/bands/land-tallwood-1280.webp 1280w" sizes="100vw" width="1280" height="720" alt="Tallwood: big old trees in a pale fog, a fallen log."><figcaption>Tallwood</figcaption></figure>
+      <figure class="land" data-n="3"><img data-land="assets/bands/land-tallwood-1280.webp" data-landset="assets/bands/land-tallwood-720.webp 720w, assets/bands/land-tallwood-1280.webp 1280w" sizes="100vw" width="1280" height="720" alt="Tallwood: big old trees in a pale fog, a fallen log.">
+        <div class="frame loop-frame" data-clip="assets/bands/walk-tallwood.webm"><video muted playsinline loop preload="none" width="450" height="600" data-poster="assets/bands/poster-walk-tallwood.webp" aria-label="A real capture from the game: the Companion walking in the Tallwood."></video></div>
+      <figcaption>Tallwood</figcaption></figure>
     </div>
     <div class="tint"></div>
     <div class="fog fog-a"></div><div class="fog fog-b"></div>
@@ -118,41 +122,47 @@
 </section>
 
 <section class="band b-crate" id="b5" aria-labelledby="h5">
-  <div class="wrap">
-    <h2 id="h5">Everything comes home in a crate.</h2>
-    <p class="sub">Pods, finds and what you learned, sealed. You open each one by hand.</p>
-  </div>
   <div class="crate" id="crate" data-step="0">
-    <div class="cwrap">
-    <div class="cstage">
+    <div class="cscene">
       <div class="room" aria-hidden="true"></div>
-      <img class="c-sealed" data-src="assets/crate/crate-sealed-432x272.webp" width="432" height="272" alt="A sealed wooden crate, tied with rope and a red wax seal.">
-      <div class="c-in" aria-hidden="true">
-        <img class="c-inside" data-src="assets/crate/crate-inside-992x480.webp" width="992" height="480" alt="">
-        <img class="c-pod" data-src="assets/crate/pod-collection-identified.webp" width="88" height="112" alt="">
-        <img class="c-w c-we" data-src="assets/crate/cargo-energy-72x96.webp" width="72" height="96" alt="">
-        <img class="c-w c-wd" data-src="assets/crate/cargo-data-72x96.webp" width="72" height="96" alt="">
-        <img class="c-w c-ws" data-src="assets/crate/cargo-essence-72x96.webp" width="72" height="96" alt="">
+      <div class="c-top">
+        <h2 id="h5">Everything comes home in a crate.</h2>
+        <p class="sub">Pods, finds and what you learned, sealed. You open each one by hand.</p>
+      </div>
+      <div class="cstage">
+        <img class="c-sealed" data-src="assets/crate/crate-sealed-432x272.webp" width="432" height="272" alt="A sealed wooden crate, tied with rope and a red wax seal.">
+        <div class="c-open">
+          <img class="c-inside" data-src="assets/crate/crate-inside-992x480.webp" width="992" height="480" alt="">
+          <img class="c-pod" data-src="assets/crate/pod-collection-identified.webp" width="88" height="112" alt="">
+          <img class="c-w c-we" data-src="assets/crate/cargo-energy-72x96.webp" width="72" height="96" alt="">
+          <img class="c-w c-wd" data-src="assets/crate/cargo-data-72x96.webp" width="72" height="96" alt="">
+          <img class="c-w c-ws" data-src="assets/crate/cargo-essence-72x96.webp" width="72" height="96" alt="">
+          <img class="c-tpod" data-src="assets/crate/pod-collection-identified.webp" width="88" height="112" alt="">
+        </div>
       </div>
       <img class="c-lift" data-src="assets/crate/pod-large-identified.webp" width="144" height="176" alt="">
+      <div class="c-cards">
+        <div class="c-card c-1" aria-hidden="true"><b>A pod</b><u>Loika</u></div>
+        <div class="c-card c-2" aria-hidden="true"><b>Supplies</b>
+          <ul><li><img data-src="assets/crate/cargo-energy-72x96.webp" width="72" height="96" alt=""><span>Energy</span><em>6</em></li>
+          <li><img data-src="assets/crate/cargo-data-72x96.webp" width="72" height="96" alt=""><span>Data</span><em>3</em></li>
+          <li><img data-src="assets/crate/cargo-essence-72x96.webp" width="72" height="96" alt=""><span>Essence</span><em>2</em></li></ul></div>
+        <div class="c-card c-3" aria-hidden="true"><b>A find</b><span class="cpic"><img data-src="assets/crate/find-shard-112x112.webp" width="112" height="112" alt=""></span></div>
+        <div class="c-card c-4" aria-hidden="true"><b>What you learned</b><i>Kinds you met</i><span class="face"><img data-src="assets/bands/kind-loika.webp" width="480" height="640" alt=""><u>Loika</u></span></div>
+        <div class="c-card c-5" aria-hidden="true"><b>Home again</b><p>Expedition 1</p>
+          <dl class="rc">
+            <div><dt>A pod</dt><dd><img data-src="assets/crate/pod-collection-identified.webp" width="88" height="112" alt=""><span>a Loika from the meadow</span></dd></div>
+            <div><dt>Supplies</dt><dd class="sup"><span><img data-src="assets/crate/cargo-energy-72x96.webp" width="72" height="96" alt=""><em>6</em></span><span><img data-src="assets/crate/cargo-data-72x96.webp" width="72" height="96" alt=""><em>3</em></span><span><img data-src="assets/crate/cargo-essence-72x96.webp" width="72" height="96" alt=""><em>2</em></span></dd></div>
+            <div><dt>You met</dt><dd><span class="mini"><img data-src="assets/bands/kind-loika.webp" width="480" height="640" alt=""></span><span>Loika</span></dd></div>
+            <div><dt>You found</dt><dd><img data-src="assets/crate/find-shard-112x112.webp" width="112" height="112" alt=""><span>a shard</span></dd></div>
+          </dl></div>
+      </div>
+      <p class="c-say" id="c-say">This one came home sealed. Break it.</p>
     </div>
-    <div class="c-cards">
-      <div class="c-card c-1" aria-hidden="true"><b>A pod</b><u>Loika</u></div>
-      <div class="c-card c-2" aria-hidden="true"><b>Supplies</b>
-        <ul><li><img data-src="assets/crate/cargo-energy-72x96.webp" width="72" height="96" alt=""><span>Energy</span><em>6</em></li>
-        <li><img data-src="assets/crate/cargo-data-72x96.webp" width="72" height="96" alt=""><span>Data</span><em>3</em></li>
-        <li><img data-src="assets/crate/cargo-essence-72x96.webp" width="72" height="96" alt=""><span>Essence</span><em>2</em></li></ul></div>
-      <div class="c-card c-3" aria-hidden="true"><b>A find</b><span class="cpic"><img data-src="assets/crate/find-shard-112x112.webp" width="112" height="112" alt=""></span></div>
-      <div class="c-card c-4" aria-hidden="true"><b>What you learned</b><span class="cpic"><img data-src="assets/bands/kind-loika.webp" width="480" height="640" alt=""></span><i>Kinds you met</i><u>Loika</u></div>
-      <div class="c-card c-5" aria-hidden="true"><b>Receipt</b>
-        <ul class="rc"><li><img data-src="assets/crate/pod-collection-identified.webp" width="88" height="112" alt=""><span>A pod</span></li>
-        <li><img data-src="assets/crate/cargo-energy-72x96.webp" width="72" height="96" alt=""><span>Supplies</span></li>
-        <li><img data-src="assets/crate/find-shard-112x112.webp" width="112" height="112" alt=""><span>You found</span></li></ul></div>
+    <div class="c-foot">
+      <span class="vh" id="c-sr" aria-live="polite"></span>
+      <button type="button" class="c-btn" id="c-btn">Break the seal</button>
     </div>
-    </div>
-    <span class="vh" id="c-sr" aria-live="polite"></span>
-    <p class="c-say" id="c-say">This one came home sealed. Break it.</p>
-    <button type="button" class="c-btn" id="c-btn">Break the seal</button>
   </div>
 </section>
 
@@ -174,21 +184,18 @@
     <p>A phone is where everything else lives. The mibis get a place of their own.</p>
   </div>
   <div class="mk mk-2 wrap">
-    <img data-src="assets/making/kit.webp" width="1400" height="1116" alt="The Station and the Companion standing in the Caddy.">
     <p>So there are two devices and a dock: the Companion goes out with you, the Station stays home, and they meet on the Caddy.</p>
   </div>
   <div class="mk mk-3">
     <div class="paper">
-      <img data-src="assets/making/genome.webp" width="1400" height="996" alt="From genome to body: a Loika’s numbers, her coat and her body, drawn one from the other.">
-      <img data-src="assets/making/string.webp" width="1100" height="407" alt="One string, three drawings: the same Loika as a grey body, a painting and a photograph-like picture.">
+      <img data-src="assets/making/row.webp" width="1500" height="376" alt="Four pictures of one Loika, side by side: a painting, a coat, a plain grey body, and her moving.">
     </div>
-    <p>None of them is made yet. They are on the drawing board, and until they exist both run in your browser.</p>
+    <p>None of them is made yet. They are on the drawing board, and until they exist all three run in your browser.</p>
   </div>
   <div class="mk mk-4">
-    <div class="paper three">
-      <img data-src="assets/making/head-study.webp" width="1100" height="589" alt="A study of a Loika’s head, with each part named.">
-      <img data-src="assets/making/head-up.webp" width="900" height="837" alt="Head up: four poses of a Loika.">
-      <img data-src="assets/making/signature.webp" width="900" height="850" alt="One signature: nine felted mibis, each with the same mark.">
+    <div class="paper two">
+      <figure><img data-src="assets/making/head-study.webp" width="1100" height="1151" alt="A study of a Loika’s head, drawn with lines pointing at each part."><figcaption>Each kind is drawn to a plan before one is ever met.</figcaption></figure>
+      <figure><img data-src="assets/making/head-up.webp" width="1500" height="1256" alt="Four poses of a Loika: sitting, looking up, reaching and asleep."><figcaption>Sitting, reaching, standing, asleep.</figcaption></figure>
     </div>
     <p>The book comes with them: 256 pages on the mibis and their lands, painted and set page by page.</p>
   </div>
@@ -200,7 +207,7 @@
 
 <section class="band b-devices" id="devices" aria-labelledby="h7">
   <div class="wrap">
-    <h2 id="h7">Three devices, still on the drawing board.</h2>
+    <h2 id="h7">Two devices and a dock, still on the drawing board.</h2>
     <p class="sub">The Companion, the Station and the Caddy. They aren’t made yet. For now they live in your browser.</p>
     <div class="devs">
       <figure class="dev station">

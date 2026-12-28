@@ -9,6 +9,8 @@
   var lands = [].slice.call(walk.querySelectorAll('.land'));
   var imgs = lands.map(function (l) { return l.querySelector('img'); });
   var vids = lands.map(function (l) { var v = l.querySelector('.frame video'); return v ? { v: v, src: l.querySelector('.frame').dataset.clip } : null; });
+  var names = lands.map(function (l) { return l.querySelector('figcaption'); });
+  var frames_ = lands.map(function (l) { return l.querySelector('.frame'); });
   var fogA = walk.querySelector('.fog-a'), fogB = walk.querySelector('.fog-b');
   var tint = walk.querySelector('.tint'), head = walk.querySelector('.walk-h'), more = walk.querySelector('.asleep-more');
   var sky = document.querySelector('.sky'), late = document.getElementById('late'), station = document.getElementById('b6');
@@ -39,7 +41,7 @@
     span = Math.max(1, walk.offsetHeight - vh);
   }
 
-  var lastOp = [], playing = [];
+  var lastOp = [], lastLab = [], playing = [];
   function paint() {
     var t = clamp((scrollY - top) / span, 0, 1), f = t * frames;
     var s = (scrollY - top) / vh;
@@ -49,10 +51,13 @@
       var op = i === 0 ? 1 : clamp((f - (i - 0.25)) / 0.5, 0, 1);
       if (i < 3 && f > i + 1.3) op = 0;   /* the next painting is whole by i + 1.25 */
       if (op !== lastOp[i]) { lands[i].style.opacity = op; lastOp[i] = op; }
+      /* a land's name and its Companion frame belong to it alone: the old one is gone before the next comes in, never both at once */
+      var lab = clamp(Math.min(i === 0 ? 1 : (f - i) / 0.2, 1 - (f - (i + (i < 3 ? 0.5 : 0.75))) / 0.2), 0, 1);
+      if (lab !== lastLab[i]) { names[i].style.opacity = lab; if (frames_[i]) frames_[i].style.opacity = lab; lastLab[i] = lab; }
       if (!lite) imgs[i].style.transform = 'scale(' + (1 + 0.07 * clamp((f - (i - 0.3)) / 1.9, 0, 1)).toFixed(4) + ')';
       var pv = vids[i];
       if (pv) {
-        var on = op > 0.6 && s > -1 && f < frames;
+        var on = lab > 0.3 && s > -1 && f < frames;
         if (on && !playing[i]) { if (!pv.v.getAttribute('src')) pv.v.src = pv.src; pv.v.play().catch(function () {}); playing[i] = true; }
         else if (!on && playing[i]) { pv.v.pause(); playing[i] = false; }
       }

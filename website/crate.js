@@ -4,7 +4,7 @@
   var root = document.getElementById('crate');
   if (!root) return;
   var btn = document.getElementById('c-btn'), say = document.getElementById('c-say'), sr = document.getElementById('c-sr');
-  var stage = root.querySelector('.cstage');
+  var stage = root.querySelector('.cscene');
   var steps = [
     { say: 'This one came home sealed. Break it.', btn: 'Break the seal' },
     { say: '', btn: 'Lift out the Loika pod', sr: 'Open from above.' },
