@@ -13,7 +13,7 @@ import { PLACE_W, PLACE_H } from '../data/place-file.mjs';
 import { MAP_W, MAP_H } from '../data/expedition.mjs';
 import { ATLAS_W } from '../data/map.mjs';
 import { TILE, APRON } from '../data/walk.mjs';
-import { FAM_SWEEPS, SPRITE_FLAG_HOLLOW } from '../data/creatures.mjs';
+import { FAM_SWEEPS, SPRITE_FLAG_HOLLOW } from '../data/tileset.mjs';
 
 const PIC_W = PLACE_W + 2 * APRON;           // the place's picture in tiles
 const PIC_H = PLACE_H + 2 * APRON;
@@ -22,42 +22,66 @@ const POINTS_H = PIC_H + 1;
 const WIN_W = PIC_W + 2;                     // the picture's tiles and one tile round them
 const WIN_H = PIC_H + 2;
 const EMPTY = 65535;
-const HEATHER_MAX = 16384;                   // the clumps one place may hold: the densest Hills place of the seeds holds about 8,000
-const WALL_MAX = 1024;
+const HEATHER_MAX = 8448;                    // the clumps one place may hold: the densest Hills place of the 48 seeds holds 8,240 (seed 9, place 266)
+const WALL_MAX = 512;                        // the props one place may keep as walls: the most a Hills place has is 394
+const WALL_LINKS = 2048;                     // the (tile, wall) pairs: the most a Hills place needs is 1,005
 const DRIFT_ODDS = HEATHER_COVER * TILE * TILE / (HEATHER_ROW_PX * HEATHER_COL_PX * (HEATHER_DRIFT_MIN + HEATHER_DRIFT_MAX) / 2);
 const RANK = new Uint8Array(256);            // the place of a clump's word in the alphabet, by sprite
 HEATHER_SPRITES.forEach((sprite, i) => { RANK[sprite] = HEATHER_RANK[i]; });
 
 // The made lists, kept between places: a clump's sprite and its foot in the place's picture, and the order of the clumps, each
 // packed with its number into one.
-const made = { count: 0, kind: new Uint8Array(HEATHER_MAX), across: new Int16Array(HEATHER_MAX), down: new Int16Array(HEATHER_MAX) };
+// How many of each the lists hold now: the clumps made, the drifts that reach a tile, the props kept as walls, the wall links.
+const held = new Int32Array(4);
+const MADE = 0, DRIFT = 1, WALLS = 2, LINKS = 3;
+const made_kind = new Uint8Array(HEATHER_MAX);
+const made_across = new Int16Array(HEATHER_MAX);
+const made_down = new Int16Array(HEATHER_MAX);
 const order = new Float64Array(HEATHER_MAX);
 const open = new Uint8Array(PIC_W * PIC_H);                  // 1 on a picture tile where heather may stand
 const turf = new Uint8Array(POINTS_W * POINTS_H);            // at each point, the bit of each of its four cells the ground paints turf
 const base = new Uint8Array(POINTS_W * POINTS_H);            // at each point, what the first ground layer paints: 1 turf, 2 scree
-// the drifts that reach a tile
-const drift = { count: 0, at: new Float64Array(9), down: new Float64Array(9), reach2: new Float64Array(9) };
-const own = { has: new Uint8Array(WIN_W * WIN_H), at: new Float64Array(WIN_W * WIN_H), down: new Float64Array(WIN_W * WIN_H),
-  reach2: new Float64Array(WIN_W * WIN_H) };                 // the drift each realm tile of the window carries, once
+// the drifts that reach a tile, and (own_*) the drift each realm tile of the window carries, once
+const drift_at = new Float64Array(9);
+const drift_down = new Float64Array(9);
+const drift_reach2 = new Float64Array(9);
+const own_has = new Uint8Array(WIN_W * WIN_H);
+const own_at = new Float64Array(WIN_W * WIN_H);
+const own_down = new Float64Array(WIN_W * WIN_H);
+const own_reach2 = new Float64Array(WIN_W * WIN_H);
 // The props' pictures, and the walls on each tile they reach (a list of wall numbers a tile).
-const wall = { count: 0, left: new Int32Array(WALL_MAX), top: new Int32Array(WALL_MAX), wide: new Int32Array(WALL_MAX),
-  high: new Int32Array(WALL_MAX), head: new Int16Array(PIC_W * PIC_H), next: new Int16Array(WALL_MAX * 16),
-  item: new Int16Array(WALL_MAX * 16), links: 0 };
+const wall_left = new Int32Array(WALL_MAX);
+const wall_top = new Int32Array(WALL_MAX);
+const wall_wide = new Int32Array(WALL_MAX);
+const wall_high = new Int32Array(WALL_MAX);
+const wall_head = new Int16Array(PIC_W * PIC_H);
+const wall_next = new Int16Array(WALL_LINKS);
+const wall_item = new Int16Array(WALL_LINKS);
+
+// What the first ground layer paints at a point: 1 turf, 2 scree, 0 neither.
+function base_of(first) {
+  if ((first & GROUND_TURF) !== 0) return 1;
+  return (first & GROUND_SCREE) !== 0 ? 2 : 0;
+}
+
+// The turf bits of the cells round a point once every layer is laid: a layer paints turf or takes it off.
+function turf_bits(place, point, count) {
+  let bits = (GROUND_TILES[place.layer[point]] & GROUND_TURF) !== 0 ? GROUND_MASK : 0;
+  for (let layer = 1; layer < place.layer_n; layer++) {
+    const tile = place.layer[layer * count + point];
+    if (tile === EMPTY) continue;
+    const paint = GROUND_TILES[tile];
+    bits = (paint & GROUND_TURF) !== 0 ? bits | (paint & GROUND_MASK) : bits & ~(paint & GROUND_MASK);
+  }
+  return bits;
+}
 
 // What the ground layers of the place paint at each point: turf as bits of the cells round the point, and the first layer's base.
 function ground_read(place) {
   const count = POINTS_W * POINTS_H;
   for (let point = 0; point < count; point++) {
-    const first = GROUND_TILES[place.layer[point]];
-    base[point] = (first & GROUND_TURF) !== 0 ? 1 : (first & GROUND_SCREE) !== 0 ? 2 : 0;
-    let bits = (first & GROUND_TURF) !== 0 ? GROUND_MASK : 0;
-    for (let layer = 1; layer < place.layer_n; layer++) {
-      const tile = place.layer[layer * count + point];
-      if (tile === EMPTY) continue;
-      const paint = GROUND_TILES[tile];
-      bits = (paint & GROUND_TURF) !== 0 ? bits | (paint & GROUND_MASK) : bits & ~(paint & GROUND_MASK);
-    }
-    turf[point] = bits;
+    base[point] = base_of(GROUND_TILES[place.layer[point]]);
+    turf[point] = turf_bits(place, point, count);
   }
 }
 
@@ -75,12 +99,12 @@ function top_turf(tx, ty) {
   return turfs > 0 && screes === 0;
 }
 
-// Does the tile (gx, gy) of the walk grid, or a tile round it, bound steep rock or a step between raised and low land?
-function rim_near(place, gx, gy) {
-  const here = place.raised[gy * place.width + gx];
+// Does the tile (here_x, here_y) of the walk grid, or a tile round it, bound steep rock or a step between raised and low land?
+function rim_near(place, here_x, here_y) {
+  const here = place.raised[here_y * place.width + here_x];
   for (let dy = -1; dy <= 1; dy++) {
     for (let dx = -1; dx <= 1; dx++) {
-      const across = gx + dx, down = gy + dy;
+      const across = here_x + dx, down = here_y + dy;
       if (across < 0 || down < 0 || across >= place.width || down >= place.height) continue;
       if (place.steep[down * place.width + across] !== 0 || place.raised[down * place.width + across] !== here) return true;
     }
@@ -91,10 +115,10 @@ function rim_near(place, gx, gy) {
 // May heather stand on the picture tile (tx, ty) as the ground and the grid say: turf all over (a raised tile: turf on top), and neither
 // steep nor beside steep rock or a rim.
 function open_tile(place, tx, ty) {
-  const gx = tx - APRON, gy = ty - APRON;
-  if (gx < 0 || gy < 0 || gx >= place.width || gy >= place.height) return turf_cell(tx, ty);
-  if (place.steep[gy * place.width + gx] !== 0 || rim_near(place, gx, gy)) return false;
-  return place.raised[gy * place.width + gx] !== 0 ? top_turf(tx, ty) : turf_cell(tx, ty);
+  const across = tx - APRON, down = ty - APRON;
+  if (across < 0 || down < 0 || across >= place.width || down >= place.height) return turf_cell(tx, ty);
+  if (place.steep[down * place.width + across] !== 0 || rim_near(place, across, down)) return false;
+  return place.raised[down * place.width + across] !== 0 ? top_turf(tx, ty) : turf_cell(tx, ty);
 }
 
 function open_read(place) {
@@ -105,14 +129,14 @@ function open_read(place) {
 
 // The walls on each tile a prop's picture reaches.
 function wall_tiles(number) {
-  const left = wall.left[number], top = wall.top[number];
-  const tx0 = Math.max(0, Math.floor(left / TILE)), tx1 = Math.min(PIC_W - 1, Math.floor((left + wall.wide[number] - 1) / TILE));
-  const ty0 = Math.max(0, Math.floor(top / TILE)), ty1 = Math.min(PIC_H - 1, Math.floor((top + wall.high[number] - 1) / TILE));
+  const left = wall_left[number], top = wall_top[number];
+  const tx0 = Math.max(0, Math.floor(left / TILE)), tx1 = Math.min(PIC_W - 1, Math.floor((left + wall_wide[number] - 1) / TILE));
+  const ty0 = Math.max(0, Math.floor(top / TILE)), ty1 = Math.min(PIC_H - 1, Math.floor((top + wall_high[number] - 1) / TILE));
   for (let ty = ty0; ty <= ty1; ty++) {
-    for (let tx = tx0; tx <= tx1 && wall.links < wall.item.length; tx++) {
-      wall.item[wall.links] = number;
-      wall.next[wall.links] = wall.head[ty * PIC_W + tx];
-      wall.head[ty * PIC_W + tx] = wall.links++;
+    for (let tx = tx0; tx <= tx1 && held[LINKS] < wall_item.length; tx++) {
+      wall_item[held[LINKS]] = number;
+      wall_next[held[LINKS]] = wall_head[ty * PIC_W + tx];
+      wall_head[ty * PIC_W + tx] = held[LINKS]++;
     }
   }
 }
@@ -135,17 +159,17 @@ function foot_close(tiles, kind, tx, ty) {
 
 // The tiles props stand on are not open; the pictures of the props are kept as walls.
 function props_read(place, tiles) {
-  wall.count = 0;
-  wall.links = 0;
-  wall.head.fill(-1);
+  held[WALLS] = 0;
+  held[LINKS] = 0;
+  wall_head.fill(-1);
   for (let i = 0; i < place.prop_n; i++) {
     const kind = place.prop_kind[i];
-    if (wall.count < WALL_MAX) {
-      wall.left[wall.count] = place.prop_x[i] - tiles.sprite_ax[kind];
-      wall.top[wall.count] = place.prop_y[i] - tiles.sprite_ay[kind];
-      wall.wide[wall.count] = tiles.sprite_w[kind];
-      wall.high[wall.count] = tiles.sprite_h[kind];
-      wall_tiles(wall.count++);
+    if (held[WALLS] < WALL_MAX) {
+      wall_left[held[WALLS]] = place.prop_x[i] - tiles.sprite_ax[kind];
+      wall_top[held[WALLS]] = place.prop_y[i] - tiles.sprite_ay[kind];
+      wall_wide[held[WALLS]] = tiles.sprite_w[kind];
+      wall_high[held[WALLS]] = tiles.sprite_h[kind];
+      wall_tiles(held[WALLS]++);
     }
     foot_close(tiles, kind, Math.floor(place.prop_x[i] / TILE), Math.floor(place.prop_y[i] / TILE));
   }
@@ -163,38 +187,38 @@ function drifts_own(seed, origin) {
   for (let wy = 0; wy < WIN_H; wy++) {
     for (let wx = 0; wx < WIN_W; wx++) {
       const across = origin.across + wx - 1, down = origin.down + wy - 1, at = wy * WIN_W + wx;
-      own.has[at] = hash_share(seed, HEATHER_TAG.DRIFT, across, down, 1) < DRIFT_ODDS ? 1 : 0;
-      if (own.has[at] === 0) continue;
-      own.at[at] = (across + hash_share(seed, HEATHER_TAG.DRIFT_ACROSS, across, down, 0)) * TILE;
-      own.down[at] = (down + hash_share(seed, HEATHER_TAG.DRIFT_DOWN, across, down, 0)) * TILE;
+      own_has[at] = hash_share(seed, HEATHER_TAG.DRIFT, across, down, 1) < DRIFT_ODDS ? 1 : 0;
+      if (own_has[at] === 0) continue;
+      own_at[at] = (across + hash_share(seed, HEATHER_TAG.DRIFT_ACROSS, across, down, 0)) * TILE;
+      own_down[at] = (down + hash_share(seed, HEATHER_TAG.DRIFT_DOWN, across, down, 0)) * TILE;
       const count = HEATHER_DRIFT_MIN + span * hash_share(seed, HEATHER_TAG.RADIUS, across, down, 0);
-      own.reach2[at] = count * HEATHER_ROW_PX * HEATHER_COL_PX / Math.PI;
+      own_reach2[at] = count * HEATHER_ROW_PX * HEATHER_COL_PX / Math.PI;
     }
   }
 }
 
 // The drifts of the 3 x 3 squares round the picture tile (tx, ty) that reach the realm tile (wx, wy), into `drift`.
 function drifts_near(tx, ty, wx, wy) {
-  drift.count = 0;
+  held[DRIFT] = 0;
   for (let row = ty; row <= ty + 2; row++) {
     for (let col = tx; col <= tx + 2; col++) {
       const at = row * WIN_W + col;
-      if (own.has[at] === 0) continue;
-      const near_across = Math.max(wx * TILE - own.at[at], 0, own.at[at] - wx * TILE - TILE);
-      const near_down = Math.max(wy * TILE - own.down[at], 0, own.down[at] - wy * TILE - TILE);
-      if (near_across * near_across + near_down * near_down >= own.reach2[at]) continue;
-      drift.at[drift.count] = own.at[at];
-      drift.down[drift.count] = own.down[at];
-      drift.reach2[drift.count++] = own.reach2[at];
+      if (own_has[at] === 0) continue;
+      const near_across = Math.max(wx * TILE - own_at[at], 0, own_at[at] - wx * TILE - TILE);
+      const near_down = Math.max(wy * TILE - own_down[at], 0, own_down[at] - wy * TILE - TILE);
+      if (near_across * near_across + near_down * near_down >= own_reach2[at]) continue;
+      drift_at[held[DRIFT]] = own_at[at];
+      drift_down[held[DRIFT]] = own_down[at];
+      drift_reach2[held[DRIFT]++] = own_reach2[at];
     }
   }
 }
 
 // Is the clump at (px, py) under a drift (a node at a drift's edge is kept when `edge_kept`)?
 function in_drift(px, py, edge_kept) {
-  for (let each = 0; each < drift.count; each++) {
-    const dist2 = (px - drift.at[each]) * (px - drift.at[each]) + (py - drift.down[each]) * (py - drift.down[each]);
-    if (dist2 < drift.reach2[each] && (dist2 < 0.5 * drift.reach2[each] || edge_kept)) return true;
+  for (let each = 0; each < held[DRIFT]; each++) {
+    const dist2 = (px - drift_at[each]) * (px - drift_at[each]) + (py - drift_down[each]) * (py - drift_down[each]);
+    if (dist2 < drift_reach2[each] && (dist2 < 0.5 * drift_reach2[each] || edge_kept)) return true;
   }
   return false;
 }
@@ -203,10 +227,10 @@ function in_drift(px, py, edge_kept) {
 function wall_hit(left, top, wide, high) {
   for (let ty = Math.max(0, Math.floor(top / TILE)); ty <= Math.min(PIC_H - 1, Math.floor((top + high - 1) / TILE)); ty++) {
     for (let tx = Math.max(0, Math.floor(left / TILE)); tx <= Math.min(PIC_W - 1, Math.floor((left + wide - 1) / TILE)); tx++) {
-      for (let at = wall.head[ty * PIC_W + tx]; at >= 0; at = wall.next[at]) {
-        const near = wall.item[at];
-        if (left < wall.left[near] + wall.wide[near] && wall.left[near] < left + wide && top < wall.top[near] + wall.high[near] &&
-            wall.top[near] < top + high) return true;
+      for (let at = wall_head[ty * PIC_W + tx]; at >= 0; at = wall_next[at]) {
+        const near = wall_item[at];
+        if (left < wall_left[near] + wall_wide[near] && wall_left[near] < left + wide && top < wall_top[near] + wall_high[near] &&
+            wall_top[near] < top + high) return true;
       }
     }
   }
@@ -234,10 +258,10 @@ function tile_make(tiles, seed, wx, wy, origin) {
       if (!in_drift(px, py, hash_share(seed, HEATHER_TAG.EDGE, col, row, 0) < 0.6)) continue;
       const kind = HEATHER_SPRITES[hash_pos(seed, HEATHER_TAG.KIND, col, row, 0) % HEATHER_SPRITES.length];
       const across = px - origin.across * TILE, down = py - origin.down * TILE;
-      if (!fits(tiles, kind, across, down) || made.count >= HEATHER_MAX) continue;
-      made.kind[made.count] = kind;
-      made.across[made.count] = across;
-      made.down[made.count++] = down;
+      if (!fits(tiles, kind, across, down) || held[MADE] >= HEATHER_MAX) continue;
+      made_kind[held[MADE]] = kind;
+      made_across[held[MADE]] = across;
+      made_down[held[MADE]++] = down;
     }
   }
 }
@@ -245,28 +269,28 @@ function tile_make(tiles, seed, wx, wy, origin) {
 // The clumps in the order of the place's decals (down, then across, then the pictures' order): each packed with its number into one number,
 // so the sort is the numbers' own.
 function sort_made() {
-  for (let i = 0; i < made.count; i++) order[i] = (((made.down[i] * 2048 + made.across[i]) * 8 + RANK[made.kind[i]]) * HEATHER_MAX) + i;
-  order.subarray(0, made.count).sort();
+  for (let i = 0; i < held[MADE]; i++) order[i] = (((made_down[i] * 2048 + made_across[i]) * 8 + RANK[made_kind[i]]) * HEATHER_MAX) + i;
+  order.subarray(0, held[MADE]).sort();
 }
 
 // Lays the made clumps among the place's decals (the lists are in the same order), into new lists of the place.
 function lay_in(place) {
   sort_made();
-  const total = place.decal_n + made.count;
+  const total = place.decal_n + held[MADE];
   const across = new Int16Array(total), down = new Int16Array(total), kind = new Uint8Array(total);
   let old = 0, next = 0;
   for (let i = 0; i < total; i++) {
-    const clump = next < made.count ? order[next] % HEATHER_MAX : 0;
-    const take_old = next >= made.count || (old < place.decal_n && (place.decal_y[old] < made.down[clump] ||
-      (place.decal_y[old] === made.down[clump] && place.decal_x[old] <= made.across[clump])));
+    const clump = next < held[MADE] ? order[next] % HEATHER_MAX : 0;
+    const take_old = next >= held[MADE] || (old < place.decal_n && (place.decal_y[old] < made_down[clump] ||
+      (place.decal_y[old] === made_down[clump] && place.decal_x[old] <= made_across[clump])));
     if (take_old) {
       across[i] = place.decal_x[old];
       down[i] = place.decal_y[old];
       kind[i] = place.decal_kind[old++];
     } else {
-      across[i] = made.across[clump];
-      down[i] = made.down[clump];
-      kind[i] = made.kind[clump];
+      across[i] = made_across[clump];
+      down[i] = made_down[clump];
+      kind[i] = made_kind[clump];
       next++;
     }
   }
@@ -288,7 +312,7 @@ export function heather_add(place, tiles, seed, slot) {
   const cell_x = place.cell % MAP_W, cell_y = (place.cell / MAP_W) | 0;
   const origin = { across: ((slot % ATLAS_W) * MAP_W + cell_x) * PLACE_W - APRON,
     down: (((slot / ATLAS_W) | 0) * MAP_H + cell_y) * PLACE_H - APRON };
-  made.count = 0;
+  held[MADE] = 0;
   ground_read(place);
   open_read(place);
   props_read(place, tiles);
@@ -297,9 +321,9 @@ export function heather_add(place, tiles, seed, slot) {
     for (let tx = 0; tx < PIC_W; tx++) {
       if (open[ty * PIC_W + tx] === 0 || on_land_edge(cell_x, cell_y, tx, ty)) continue;
       drifts_near(tx, ty, origin.across + tx, origin.down + ty);
-      if (drift.count > 0) tile_make(tiles, seed, origin.across + tx, origin.down + ty, origin);
+      if (held[DRIFT] > 0) tile_make(tiles, seed, origin.across + tx, origin.down + ty, origin);
     }
   }
-  if (made.count > 0) lay_in(place);
-  return made.count;
+  if (held[MADE] > 0) lay_in(place);
+  return held[MADE];
 }

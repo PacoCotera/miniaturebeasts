@@ -200,14 +200,20 @@ export function decals_in(D, x0, y0, x1, y1, out) {
 }
 
 // ---- reed banks ----
+// What a terrain is to a shore: 1 water, 2 grass or sand, 0 anything else.
+function shore_kind(t) {
+  if (t === TERR.WATER) return 1;
+  return t === TERR.GRASS || t === TERR.SAND ? 2 : 0;
+}
+
 // The dual tile at the corner of the tiles (x-1 .. x, y-1 .. y): water with grass or sand.
 export function shore_corner(D, x, y) {
   let w = false, g = false;
   for (let i = 0; i < 4; i++) {
-    const t = D.L.t(D.L.rec, x - 1 + (i & 1), y - 1 + (i >> 1));
-    if (t === TERR.WATER) w = true;
-    else if (t === TERR.GRASS || t === TERR.SAND) g = true;
-    else return false;
+    const kind = shore_kind(D.L.t(D.L.rec, x - 1 + (i & 1), y - 1 + (i >> 1)));
+    if (kind === 0) return false;
+    if (kind === 1) w = true;
+    else g = true;
   }
   return w && g;
 }

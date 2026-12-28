@@ -27,4 +27,6 @@ export const TILES_BLOCKED_N = 22;
 export const TILES_ATLAS_BYTES = 916992;         // 398 frames of TILE x TILE
 export const TILES_SPRITE_ATLAS_BYTES = 177809;
 export const SPRITE_NO_CROWN = 65535;
+export const FAM_SWEEPS = 1;                   // a sprite_fam: tall grass
+export const SPRITE_FLAG_HOLLOW = 2;           // a bit of sprite_flag: the hollow trunk, which makes a hiding place
 export const SPRITE_FLAG_STAND = 4;   // a bit of sprite_flag: a hard thing one may stand on

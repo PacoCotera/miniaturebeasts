@@ -4,6 +4,7 @@
 
 // Limits: every list has a maximum, the C record is fixed.
 // wild creatures of all kinds a place keeps: a cell of the 48 baked seeds holds up to 16 as made (architect-13 1.4)
+export { FAM_SWEEPS, SPRITE_FLAG_HOLLOW } from './tileset.mjs';   // sprite facts the tile set's table speaks in (heather reads them there)
 export const CR_MAX = 16;
 export const SITE_MAX = 160;       // sites a place offers before the walk filter
 export const PROP_FAM_MAX = 512;   // props that can make a site (the place's props, the hollow trunks after them)
@@ -13,7 +14,6 @@ export const NO_VISITOR = -1;      // the creature's visitor (cr_visit_id) when 
 
 // The families of prop the sites are made from (the reference's famOf of the sprite's kind name).
 export const FAM_NONE = 0;
-export const FAM_SWEEPS = 1;   // tall grass
 export const FAM_TREES = 2;
 export const FAM_ROCKS = 3;    // boulders
 export const FAM_REEDS = 4;
@@ -337,4 +337,3 @@ export const CREATURE_ENTRIES = 224;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops
-export const SPRITE_FLAG_HOLLOW = 2;       // the hollow trunk, which makes a hiding place
