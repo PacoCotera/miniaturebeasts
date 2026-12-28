@@ -13,6 +13,27 @@ const STORM_DAY_STEPS = [
   227, 182, 217, 171, 240, 193,
 ];
 
+// The Hills heather's bloom (palette number 64, no other picture draws it) in rain by day and at dusk: the palette's dull plums, numbers
+// 212 and 197 (assets/walk/palette.json, range 'heather'), for the slate the storm table and the brown the dusk table gave it. The dark
+// table, which shows the bloom out of sight, sends each as it sent the number before.
+const HEATHER_BLOOM = 64;
+const HEATHER_BLOOM_RAIN = 212;
+const HEATHER_BLOOM_DUSK = 197;
+const OLIVE_FOR_DUSK_PLUM = 195; // 8f884a, for the numbers that gave 197 (948d4d, olive)
+const OLIVE_FOR_RAIN_PLUM = 204; // 9d9451, for the numbers that gave 212
+
+// Numbers 197 and 212 were taken by the heather's plums, but other tables already sent colours to them: those go to the olives 195 and
+// 204 (almost the same colour, nearly the same dark answer), so only the bloom reaches the plums.
+function olives_back(tables) {
+  for (const name of LIGHT_TABLE_NAMES) {
+    const table = tables[name];
+    for (let colour = 0; colour < 256; colour++) {
+      if (table[colour] === HEATHER_BLOOM_DUSK) table[colour] = OLIVE_FOR_DUSK_PLUM;
+      else if (table[colour] === HEATHER_BLOOM_RAIN) table[colour] = OLIVE_FOR_RAIN_PLUM;
+    }
+  }
+}
+
 // bytes: the file. Returns { err, tables, veil_cover }: tables.lit_near, .dark, .storm, .fog, .dawn, .morning, .afternoon, .dusk, .night
 // and .crown (the night's trees) are 256 numbers each; veil_cover the bytes render/veil.mjs veil_cover_load takes (it checks their size).
 export function light_load(bytes) {
@@ -27,6 +48,11 @@ export function light_load(bytes) {
   steps_set(tables.storm, STORM_DAY_STEPS);
   // and the water's and the leaf ground's on the afternoon's, the dusk's and the night's
   for (const part of Object.keys(LIGHT_STEPS)) steps_set(tables[part], LIGHT_STEPS[part]);
+  olives_back(tables);
+  tables.dark[HEATHER_BLOOM_RAIN] = tables.dark[tables.storm[HEATHER_BLOOM]];
+  tables.dark[HEATHER_BLOOM_DUSK] = tables.dark[tables.dusk[HEATHER_BLOOM]];
+  tables.storm[HEATHER_BLOOM] = HEATHER_BLOOM_RAIN;
+  tables.dusk[HEATHER_BLOOM] = HEATHER_BLOOM_DUSK;
   out.tables = tables;
   out.veil_cover = pack_table(pack, LIGHT_ENTRY_VEIL_COVER);
   return out;

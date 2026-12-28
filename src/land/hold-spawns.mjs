@@ -115,10 +115,13 @@ function landmark_tile(S) {
   else if (!lm_near(S, kind === LM_SPLIT ? NEAR_SAND : NEAR_WET)) lm_near(S, NEAR_ANY);
 }
 
+// The map file keeps a landmark's tile inside the place's own 24 x 28 (store/mapfile.mjs refuses a land with one outside it): a tile the
+// kind's own rule puts on the window's last column or row (the Hollow Tree's site, a windstep's way up) moves one tile in.
 export function place_landmark(S, F) {
   lm_set(S, -1, -1);
   if (S.lm_e < 0) return;
   landmark_tile(S);
+  lm_set(S, Math.min(S.lm_tx, CW - 1), Math.min(S.lm_ty, CH - 1));
   if (S.lm_tx < 0) return;
   F.nlm = 1;
   F.lm_kind = S.LM.kind[S.lm_e];

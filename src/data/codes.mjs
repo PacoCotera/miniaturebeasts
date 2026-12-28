@@ -250,7 +250,7 @@ export const MSG_RAIN_LULL = 87;      // a lull in a place where it was raining:
 export const MSG_TEACH_END = 88;     // on the reach view on the first walk, a pod in the Case at the start: "← End · ..."
 export const MSG_MEAL_AWAY = 89;     // a = where it stands (data/where.mjs): "Something ate the fruit by the water", a meal off the screen
 export const MSG_BEAT_SAY = 90;      // a = her id, b = what she does (data/beat.mjs BEAT_SAY_*): "Mallow grooms her tail"
-export const MSG_SIGN_RING = 91;     // a sign: "The ring · how far your steps carry. Inside it, she hears you."
+export const MSG_SIGN_RING = 91;     // a sign: "The ring · a wild one inside it hears your steps."
 export const MSG_BLOCK_CREATURE = 92;   // a = the kind: a step into a wild creature that is not a Loika, "An Untuva is there"
 export const MSG_TAKE_ASK = 93;   // a = her id: the take-her-up confirm waits, "Take Mallow up? · ← Leave her asleep"
 export const MSG_CASSETTE_CARD = 94;   // a = the cassette (its number in the realm's set): the card of what it carries, before it is taken
@@ -267,7 +267,7 @@ export const MSG_NAP_POD = 104;     // the same: "The Untuva wakes and trundles 
 export const MSG_NAP_WOKEN = 105;   // the same: "Your step wakes the Untuva. She trundles off, and leaves no pod."
 export const MSG_NAP_STRUCK = 106; // the same, for a strike: "The strike wakes the Untuva. She stays put, and leaves no pod."
 export const MSG_ROUND_EAT = 107;   // a = the kind, b = her name's number x 2 when named: "Fig noses under the bush and eats ..."
-export const MSG_LAND_NAMED = 108;   // a = the land's slot in the atlas: its name, the first time he stands in it
+export const MSG_LAND_NAMED = 108;   // a = the land's LANDK_ kind (data/map.mjs): its name, the first time he stands in it
 export const MSG_DUSK_KINDS = 109;   // a = id of the first bonded today, b = how many were: the day's bonded ones are of more than one kind
 export const MSG_NIGHT_KINDS = 110;   // a = id of the first closed, b = how many others: the same, at night
 export const MSG_SIGN_GLOW_FOG = 111;    // a sign: the Tuikis at his heel, a Call in a fog bank, first time

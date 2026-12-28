@@ -137,6 +137,7 @@ test('End seals the hold into a crate and empties it; nothing explored seals not
   assert.equal(c.g.report.pods, 1);
   assert.equal(c.g.bay.count, 1);
   assert.equal(c.g.bay.mat[1], 4);
+  assert.equal(c.g.report.data, c.g.bay.mat[1]);   // the card's '+N Data' is the Data the crate carries
   assert.equal(c.g.bay.pod_n[0], 1);
   assert.equal(c.g.hold.pod_n, 0);
   assert.equal(c.g.hold.mat[1], 0);

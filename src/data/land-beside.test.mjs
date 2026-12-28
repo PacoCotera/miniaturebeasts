@@ -4,10 +4,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { LAND_BESIDE } from './land-beside.mjs';
+import { LAND_BESIDE, LAND_BESIDE_KIND } from './land-beside.mjs';
 import { LAND_NONE } from './map.mjs';
 import { SET_SEEDS, SET_LAND_DIR } from './sets.mjs';
-import { land_beside_all } from '../../tools/bake-land-beside.mjs';
+import { land_beside_all, land_kind_beside_all } from '../../tools/bake-land-beside.mjs';
 import { stones_new } from '../state/stones.mjs';
 import { stones_load } from '../store/stones.mjs';
 import { realm_neighbour } from '../state/realm.mjs';
@@ -19,6 +19,7 @@ const SIDE_CODE_MORE_LAND = 1;   // the manifest's code for the map's edge with 
 
 test('the table is what the tool makes from the atlas and the baked folders', { skip: !here }, () => {
   assert.deepEqual(LAND_BESIDE, land_beside_all(baked).flat());
+  assert.deepEqual(LAND_BESIDE_KIND, land_kind_beside_all(baked).flat());
   assert.equal(LAND_BESIDE.length, SET_SEEDS.length * 4);
 });
 

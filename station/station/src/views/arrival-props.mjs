@@ -77,7 +77,7 @@ function cardsOf(species, set, scaled, region, Sg, put) {
 // after the title, as the shelf row does; the place moves over for it.
 // -> the mark { id, x, y } or null
 function titleOf(st, card, region, Sg, put) {
-  const at = put.title, row = card.row, spec = region.arrival.title, where = S.PLACE_WORD[row.place] ?? "wild";
+  const at = put.title, row = card.row, spec = region.arrival.title, where = S.placeAt(row.place);
   const kind = S.cap(frameOf(row.species)?.species.name ?? "");
   const wildTitle = row.nm ? fill(Sg.namedPod, { name: S.cap(row.nm) }) : fill(Sg.aPod, { Art: S.art(kind, true), Kind: kind });
   const title = row.kind !== "wild" ? row.title : wildTitle;
@@ -85,7 +85,7 @@ function titleOf(st, card, region, Sg, put) {
   const after = at.left + Math.round(title.length * region.chars.M18) + spec.gap, flag = goalReach(st, row) ? spec.mark : null;
   const mark = flag ? { id: flag.id, x: after, y: at.baseline + flag.dy } : null;
   const placeAt = after + (flag ? flag.w + spec.gap : 0), place = region.arrival.place;
-  if (row.kind === "wild") put.text(fill(row.nm ? Sg.leftAt : Sg.leftBy, { place: where }), placeAt, at.baseline, place.role, "l");
+  if (row.kind === "wild") put.text(fill(row.nm ? Sg.leftAt : Sg.leftBy, { where }), placeAt, at.baseline, place.role, "l");
   return mark;
 }
 

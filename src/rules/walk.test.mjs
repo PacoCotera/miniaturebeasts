@@ -128,15 +128,15 @@ test('the check button in front of mud or scree says what is lacking and the pre
   assert.deepEqual([g.x, g.y], [1, 1]);
 });
 
-test('scree under a rim line says steep rock in the box and says Keep still on the button', () => {
+test('a rim line across scree is no wall: without a Tuliko the box says scree, and the button is not Keep still', () => {
   const lv = level_soft();
   lv.grid.rim[4] = 1 << DIR_UP;
   const g = game_new();
   game_set_pos(g, 1, 1);
   game_set_facing(g, DIR_UP);
-  assert.equal(idle_check(g, null, lv, 1, 0), CHECK_STILL);
+  assert.notEqual(idle_check(g, null, lv, 1, 0), CHECK_STILL);
   walk_press(g, lv, DIR_UP);
-  assert.equal(MSG_TEXT[g.msg_kind], 'Steep rock · no way over');
+  assert.equal(MSG_TEXT[g.msg_kind], 'Loose scree · a Tuliko could take you over');
 });
 
 test('a refusal by water says water; an open step clears the message', () => {
