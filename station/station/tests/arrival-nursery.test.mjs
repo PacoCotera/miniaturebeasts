@@ -225,7 +225,7 @@ test("two crates in one dock open one after another, oldest first; the counters 
   c = crateWords(h); assert.equal(c.shown.e, h.st.e - 3, "the first crate's supplies are in, the second's wait");
   crateIntent(h, "crate.next", "confirm"); if (h.ui.crate.learned) crateIntent(h, "crate.next", "confirm");   // What you learned, when the trip taught anything
   assert.equal(h.ui.crate.receipt, true, "nothing left to lift: this crate's receipt");
-  assert.equal(crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg }, ui("crate.json")).line.ok, "To the next crate", "its ✓ says the next crate waits");
+  assert.equal(crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg, metrics, frame: ui("frame.json") }, ui("crate.json")).line.ok, "To the next crate", "its ✓ says the next crate waits");
   crateIntent(h, "crate.next", "confirm");   // the receipt's ✓: the next crate
   c = crateWords(h); assert.ok(c.num > first, "the second crate is on the table, sealed"); assert.equal(c.queue, 0); assert.equal(h.ui.crate.opened, false);
   crateIntent(h, "crate.next", "back"); assert.equal(h.ui.crate.receipt, true, "← on a sealed full crate: its receipt");
