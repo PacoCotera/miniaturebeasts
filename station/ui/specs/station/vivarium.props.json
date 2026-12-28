@@ -728,6 +728,9 @@
               },
               "awake": {
                "type": "integer"
+              },
+              "asleep": {
+               "type": "integer"
               }
              }
             }
