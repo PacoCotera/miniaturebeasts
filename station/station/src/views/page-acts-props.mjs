@@ -61,13 +61,12 @@ export const rowsOf = (Rw, cells, bare, rowH = Rw.h) => ({
   cells: bare ? [] : cells.map((c) => ({ chapter: c.id, y: c.y, petals: c.petals, hand: c.hand })) });
 // Her page's props: her name and where she is from, the stage picture, her chapters, the two buttons (dim while she is carried), and the heart (Greet) or the care moment on her picture.
 export function pageBody(model, spec, req, mibi, rail) {
-  const { carried, careK, sleep, cells, buttons, stage, onHand, origin, Wd } = rail, Sg = spec.strings.read;
+  const { carried, careK, cells, buttons, stage, onHand, origin, Wd } = rail, Sg = spec.strings.read;
   const page = { name: S.cap(mibi.name), origin, tag: Sg.board, stage, wide: true, ...C.sampleProp(C.pageSample(mibi)), hand: onHand,
     rail: { cells: careK ? [] : cells.map((cell) => ({ id: cell.id, name: cell.name, sub: cell.sub, hand: cell.hand })) },
     buttons: careK ? [] : buttons.map((btn) => ({ id: btn.id, text: Sg[btn.id === "portrait" ? "buttonPortrait" : "buttonRename"], dim: carried })) };
   if (careK) Object.assign(page, { sample: "", sampleGlyph: "", care: careProps(model, mibi, careK, Wd.care, req) });   // her care moment on her page (care.json)
   else if (model.greet && !model.greet.note && !carried) page.heart = heartOf(req);
-  if (sleep) page.sleep = { picture: mibiReq(req, model.st, mibi, Wd.care.figure.rect.slice(2), model.settings, model.light, "habitat", "curl") };   // asleep now: her curled picture in her picture's place
   return page;
 }
 // Her page's foot line: ✓'s word at the left, what the pad does in the middle (with the pad's sign), ← and its place at the right
