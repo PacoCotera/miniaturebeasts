@@ -4,7 +4,6 @@
 
 // Limits: every list has a maximum, the C record is fixed.
 // wild creatures of all kinds a place keeps: a cell of the 48 baked seeds holds up to 16 as made (architect-13 1.4)
-export { FAM_SWEEPS, SPRITE_FLAG_HOLLOW } from './tileset.mjs';   // sprite facts the tile set's table speaks in (heather reads them there)
 export const CR_MAX = 16;
 export const SITE_MAX = 160;       // sites a place offers before the walk filter
 export const PROP_FAM_MAX = 512;   // props that can make a site (the place's props, the hollow trunks after them)
