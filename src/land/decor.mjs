@@ -22,6 +22,7 @@
 import { simplex_field } from './simplex.mjs';
 import { FAM_N } from './decor-k.mjs';
 import { class_make, flags_of, plain_of, lip_of } from './decor-class.mjs';
+import { lmk_make } from './decor-landmark.mjs';
 import { hollow_make, hollow_site_of, hollow_reach, hollow_sites_in, hollow_slots } from './decor-hollow.mjs';
 import { seeds_make, seed_new } from './decor-seeds.mjs';
 import { groves_make, member_of, earlier } from './decor-groves.mjs';
@@ -37,6 +38,7 @@ const WAYS_CAP = 64;
 const LIST_CAP = 32768;
 const SEEN_CAP = 8192;
 const SITES_CAP = 64;
+const LMK_SITES_CAP = 8;
 const FOOT_CAP = 8;   // the tiles a prop stands on: the Hollow Tree's eight
 
 // The ways record the land's `ways` reader fills.
@@ -69,6 +71,7 @@ export function land_decor_make(seed, L, R, out) {
   out.cls = class_make(L, R);
   out.near = ways_new();
   out.hollow = hollow_make(L.nslots);
+  out.lmk = lmk_make(L.nslots);
   out.seeds = [];
   out.own = [];
   for (let f = 0; f < FAM_N; f++) {
@@ -89,6 +92,7 @@ export function land_decor_make(seed, L, R, out) {
   out.pkey = { x: out.pwork.x, y: out.pwork.y, kind: out.pwork.kind, rank: R.rank };
   out.fp = { n: 0, x: new Int32Array(FOOT_CAP), y: new Int32Array(FOOT_CAP) };
   out.sites = sites_list();
+  out.lmkSites = { n: 0, kind: new Int32Array(LMK_SITES_CAP), x: new Int32Array(LMK_SITES_CAP), y: new Int32Array(LMK_SITES_CAP) };
   out.banks = banks_list(4096);
   out.rawClumps = raw_clumps_list(4096);
   return out;

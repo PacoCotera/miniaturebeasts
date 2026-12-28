@@ -4,7 +4,7 @@
 // bushes, tall grass), 2 nothing at all.
 import { TERR, FAM_TREES, FAM_ROCKS, FAM_BUSHES, FAM_SWEEPS, DISP, in_map, is_open } from './decor-k.mjs';
 import { flags_of, is_foot, extent_clear_world, near9, plain_of, way_zone } from './decor-class.mjs';
-import { hollow_near } from './decor-hollow.mjs';
+import { keep_near } from './decor-landmark.mjs';
 
 const R5 = 5;
 const W5 = 2 * R5 + 1;
@@ -22,13 +22,13 @@ function ground_ok(fi, t) {
 
 // The tall grass's own rule: open ground, plain, off a lip and the Hollow Tree.
 function sweeps_stand(D, x, y) {
-  return is_open(D.L.g(D.L.rec, x, y)) && plain_of(D, x, y) && !near9(D, x, y, 4) && !hollow_near(D, x, y, false);
+  return is_open(D.L.g(D.L.rec, x, y)) && plain_of(D, x, y) && !near9(D, x, y, 4) && !keep_near(D, x, y, false);
 }
 
 // The other families' rule: their ground, a clear extent, plain, off water, thicket, a lip and a trail, a way up and the Hollow Tree.
 function member_stand(D, fi, x, y) {
   if (!ground_ok(fi, D.L.g(D.L.rec, x, y)) || !extent_clear_world(D, x, y, fi)) return false;
-  return plain_of(D, x, y) && !near9(D, x, y, 1) && !near9(D, x, y, 2) && !way_zone(D, x, y) && !hollow_near(D, x, y, fi === FAM_TREES);
+  return plain_of(D, x, y) && !near9(D, x, y, 1) && !near9(D, x, y, 2) && !way_zone(D, x, y) && !keep_near(D, x, y, fi === FAM_TREES);
 }
 
 // May a member of the family stand on the tile? useMask: the places' rings count (a cluster made without them is

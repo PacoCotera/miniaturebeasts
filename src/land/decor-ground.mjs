@@ -5,7 +5,7 @@
 // ever touch. A rock entry (`prop`) blocks its tile and keeps clear of every other prop; the rest are flat decals that block nothing.
 import { U, TAG, TERR, in_map } from './decor-k.mjs';
 import { is_foot, near9, plain_of, way_zone } from './decor-class.mjs';
-import { hollow_near } from './decor-hollow.mjs';
+import { keep_near } from './decor-landmark.mjs';
 import { earlier } from './decor-groves.mjs';
 import { cache_new, cache_get, cache_put, MISS } from './decor-cache.mjs';
 
@@ -30,7 +30,7 @@ function ground_of(t) {
 // one tile clear of the lip.
 function ground_free(D, x, y) {
   return plain_of(D, x, y) && !is_foot(D, x, y) && !(D.L.t(D.L.rec, x, y) === TERR.CLIFF && near9(D, x, y, 4)) && !way_zone(D, x, y) &&
-      !hollow_near(D, x, y, false) && D.L.mask(D.L.rec, x, y) < 2;
+      !keep_near(D, x, y, false) && D.L.mask(D.L.rec, x, y) < 2;
 }
 
 function entry_compute(D, x, y) {

@@ -6,7 +6,7 @@
 // A kind is a code; R.words holds its word (written only by the baker), R.rank the place of its word in the alphabet (the reference
 // sorts a list by the word).
 import { num_sort } from './num.mjs';
-import { FAM_N, FAM_WORDS, K_FIXED, SC_KINDS, SC_SLOTS, SC_STEPS, REGROW_DENSE } from './decor-k.mjs';
+import { FAM_N, FAM_WORDS, K_FIXED, SC_KINDS, SC_SLOTS, SC_STEPS, REGROW_DENSE, LMK } from './decor-k.mjs';
 
 const GROUND_WORDS = ['litter', 'drygrass', 'turf', 'scree'];
 const ENTRY_KINDS = 8;   // most kinds an entry of the ground table lists
@@ -177,6 +177,15 @@ function rules_reeds(R, mr, words) {
   R.waterSprite = sh.looks.length;
 }
 
+// The landmarks the pin does not have: the biome's number of each, and its picture's rectangle in the props' table.
+function rules_landmarks(R) {
+  R.lmkBiome = Int32Array.from(LMK.map((K) => R.biomeWords.indexOf(K.biome)));
+  for (const K of LMK) {
+    R.props.has[K.kind] = 1;
+    [R.props.w[K.kind], R.props.h[K.kind], R.props.ax[K.kind], R.props.ay[K.kind]] = K.pic;
+  }
+}
+
 function sprites_of(table, words) {
   const n = words.length, S = { has: new Uint8Array(n), w: new Int32Array(n), h: new Int32Array(n), ax: new Int32Array(n),
       ay: new Int32Array(n) };
@@ -222,6 +231,7 @@ export function decor_rules(mr, set, pj) {
   R.smallPatchMax = mr.shrubs.smallPatchMax;
   R.padClear = mr.water.padClear;
   R.props = sprites_of(set.props, R.words);
+  rules_landmarks(R);
   R.decals = sprites_of(set.decals, R.words);
   R.decalRock = Uint8Array.from(R.words.map((w) => (/^rock-turf/.test(w) ? 1 : 0)));
   rules_rank(R);
