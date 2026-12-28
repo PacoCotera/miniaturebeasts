@@ -30,7 +30,9 @@ import {
 } from './end-lines.mjs';
 import { lines_goal, lines_message } from './lines.mjs';
 import { MSG_NONE } from '../data/codes.mjs';
-import { WORD_LIFT_TO_EXPLORE, WORD_LIFT_TO_GO_OUT, WORD_DOCKED_LIFT, WORD_DOCKED_LIFT_OUT, WORD_PROBE_BROKEN } from '../data/dock-words.mjs';
+import {
+  WORD_LIFT_TO_EXPLORE, WORD_LIFT_TO_GO_OUT, WORD_DOCKED_LIFT, WORD_DOCKED_LIFT_OUT, WORD_PROBE_BROKEN,
+} from '../data/dock-words.mjs';
 import { tally_mark, sealed_back, crate_draw, crate_free_draw } from '../render/end.mjs';
 import { screen_root, screen_hide_message, message_show } from './screen.mjs';
 import {
