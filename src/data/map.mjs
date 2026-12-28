@@ -87,7 +87,8 @@ export const ATLAS_W = 5;
 export const SWEEP_BEAT = 1;
 export const SWEEP_BOLT = 2;
 export const SWEEP_WARM = 4;   // a warm stone and no charged one in the place: the hollow bolt
-export const SWEEP_ALL = SWEEP_BEAT | SWEEP_BOLT | SWEEP_WARM;
+export const SWEEP_READ = 8;   // the Probe has read the place, whatever it found: the map draws it one step lighter until he walks it
+export const SWEEP_ALL = SWEEP_BEAT | SWEEP_BOLT | SWEEP_WARM | SWEEP_READ;
 
 // The signs of a cell the reach view names, in the reference's SIGN_ORDER (a bit each: the order of the bits is the order said).
 export const SIGN_BEAT = 1;

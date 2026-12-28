@@ -10,7 +10,7 @@
 // view, crossing a region, reading the deep) have nothing in the rewrite to be called from: no place leads back to the reach view, there is
 // one region, and the deep is not built.
 import { game_map_reveal, game_sweep_put, game_place } from '../state/game.mjs';
-import { SWEEP_BEAT, SWEEP_BOLT, SWEEP_WARM } from '../data/map.mjs';
+import { SWEEP_BEAT, SWEEP_BOLT, SWEEP_WARM, SWEEP_READ } from '../data/map.mjs';
 import { stones_charged, stones_warm } from './stones-warm.mjs';
 import { game_set_sweep_told } from '../state/sweep-find.mjs';
 
@@ -37,11 +37,11 @@ function sweep_beat(game, cell) {
   return 0;
 }
 
-// The SWEEP_* bits of the cell: its slow beat, its charged stone, or (none charged) its warm stone: the bolt wins where a place has both.
+// The SWEEP_* bits of the cell: that it was read, its slow beat, its charged stone, or (none charged) its warm stone: the bolt wins where a place has both.
 function sweep_signs(game, cell) {
   const charged = game.world !== null && stones_charged(game, game.world, cell) === 1;
   const warm = !charged && game.world !== null && stones_warm(game, game.world, cell) === 1;
-  return (sweep_beat(game, cell) === 1 ? SWEEP_BEAT : 0) | (charged ? SWEEP_BOLT : 0) | (warm ? SWEEP_WARM : 0);
+  return SWEEP_READ | (sweep_beat(game, cell) === 1 ? SWEEP_BEAT : 0) | (charged ? SWEEP_BOLT : 0) | (warm ? SWEEP_WARM : 0);
 }
 
 // The Probe reads the cell's signs now.

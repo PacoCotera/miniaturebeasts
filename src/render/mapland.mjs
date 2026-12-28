@@ -80,7 +80,7 @@ function place_draw(view, game, land) {
   if (spot.x >= VIEW_W || spot.y >= VIEW_H || spot.x + spot.w <= 0 || spot.y + spot.h <= 0) return;
   if (!place_unpacked(land)) { mapland_dark_fill(view, land, spot); return; }
   const width = MAPFILE_EDGE[spot.level];
-  const read = known_place_read(game, land.signs, spot.cell);
+  const read = known_place_read(game, spot.cell);
   const cx = (spot.cell % MAPFILE_CELLS_W) * MAPFILE_TILES_W;
   const cy = ((spot.cell / MAPFILE_CELLS_W) | 0) * MAPFILE_TILES_H;
   for (let ty = 0; ty < MAPFILE_TILES_H; ty++) {
@@ -126,7 +126,7 @@ export function mapland_draw(view, game, land, win) {
       spot.x = win.x + i * spot.w;
       spot.y = win.y + j * spot.h;
       place_draw(view, game, land);
-      if (spot.cell >= 0 && known_place_read(game, land.signs, spot.cell) === 1 && (land.signs[spot.cell] & SIGN_TRACKS) !== 0) tracks_mark(view, land);
+      if (spot.cell >= 0 && known_place_read(game, spot.cell) === 1 && (land.signs[spot.cell] & SIGN_TRACKS) !== 0) tracks_mark(view, land);
     }
   }
 }
