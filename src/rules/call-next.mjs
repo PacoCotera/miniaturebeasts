@@ -2,13 +2,14 @@
 // neighbour he stands at the edge of), and the message box says so. The reference's callNextDoor, in whole numbers: a neighbour's tile
 // lifts when its squared distance from the explorer, in the place's own tile coordinates, is within r * r + r. Writes only through state/
 // (the neighbours' rows, the cells the map shows); returns whether the round reached into any neighbour.
-import { realm_cell_by } from '../state/realm.mjs';
+import { realm_cell_by, realm_land_kind } from '../state/realm.mjs';
 import { MSG_NEXT_DOOR } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN } from '../data/day.mjs';
 import { game_cell_lift, game_set_msg, game_is_named, game_place } from '../state/game.mjs';
 import { sweep_show } from './sweep.mjs';
 import { landmark_found_kind } from './signs-marks.mjs';
 import { LANDMARK_WINDSTEP } from '../data/marks.mjs';
+import { LANDK_HILLS } from '../data/map.mjs';
 import { pods_call_find } from './pods.mjs';
 import { notes_loudest } from './notes.mjs';
 // The eight neighbours, as the reference's PEEK_DIRS.
@@ -51,14 +52,32 @@ function call_into(game, world, cell, peek, radius) {
   return !world.realm.water[cell] || world.realm.pass[cell] ? 1 : 0;
 }
 
-// On a found Windstep's tile the Probe reads the eight places round it as a sweep reads a place: the map shows them with their signs.
-export function gift_windstep(game, world) {
-  if (landmark_found_kind(game, game.cell) !== LANDMARK_WINDSTEP) return;
-  if (game.x !== world.map.lm_x[game.cell] || game.y !== world.map.lm_y[game.cell]) return;
+// The Probe reads the eight places round the explorer as a sweep reads a place: the map shows them with their signs.
+function read_eight(game, world) {
   for (let peek = 0; peek < 8; peek++) {
     const cell = realm_cell_by(game.cell, PEEK_DX[peek], PEEK_DY[peek]);
     if (cell >= 0 && (!world.realm.water[cell] || world.realm.pass[cell])) sweep_show(game, cell);
   }
+}
+
+// On a found Windstep's tile the Probe reads the eight places round it.
+export function gift_windstep(game, world) {
+  if (landmark_found_kind(game, game.cell) !== LANDMARK_WINDSTEP) return;
+  if (game.x !== world.map.lm_x[game.cell] || game.y !== world.map.lm_y[game.cell]) return;
+  read_eight(game, world);
+}
+
+// On raised ground in the Hills (the walk's own test of height, rules/seen.mjs) the Probe reads the eight places round it.
+export function gift_knoll(game, world) {
+  if (realm_land_kind(world.realm, world.slot) !== LANDK_HILLS) return;
+  const grid = world.lv[game.slot].grid;
+  if (grid.raised[game.y * grid.width + game.x] !== 0) read_eight(game, world);
+}
+
+// Either gift: the Windstep's tile, or a knoll top in the Hills.
+export function gift_farther(game, world) {
+  gift_windstep(game, world);
+  gift_knoll(game, world);
 }
 
 // `radius` is the Call's reach in tiles. Sets the message when the round reached next door (a louder note of the day outranks
@@ -66,7 +85,7 @@ export function gift_windstep(game, world) {
 export function call_next_door(game, world, radius) {
   const grid = world.lv[game.slot].grid;
   let reached = 0;
-  gift_windstep(game, world);
+  gift_farther(game, world);
   for (let peek = 0; peek < 8; peek++) {
     const cell = realm_cell_by(game.cell, PEEK_DX[peek], PEEK_DY[peek]);   // -1 past the map's edge
     if (cell < 0 || (!at_edge_toward(game, grid, peek) && !game_is_named(game, cell))) continue;
