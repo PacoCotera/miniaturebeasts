@@ -215,8 +215,7 @@ static void receipt(void) {
 /* What you learned (sheet step 5): the empty open crate on the table at the left (the receipt's panel and crate); at the right the head and, flowing
    down from the top, a section for each thing the trip taught that the props sent: the kinds met (a round face and the name), the habits noted
    (one line each) and the landmarks found (their pictures at their own size, standing on one ground line, the name under each). */
-static int learned_label(const char *id, const char *text, int x, int y) {
-  const char *role = v_sstr(C, LRN ".label.role");
+static int learned_label(const char *id, const char *text, int x, int y, const char *role) {
   v_say(id, text, x, y, V_ANCHOR_LINE, role, "pane", V_ALIGN_LEFT);
   return y + v_role_pitch(role) + v_si(C, LRN ".label.gap", 8);
 }
@@ -224,7 +223,7 @@ static int learned_kinds(int x, int y) {
   int n = v_plen(LRN ".kinds.items"), face = v_si(C, LRN ".kinds.face", 40), per = v_si(C, LRN ".kinds.perRow", 4), step = v_si(C, LRN ".kinds.colStep", 122);
   int rowgap = v_si(C, LRN ".kinds.rowGap", 6), gap = v_si(C, LRN ".kinds.nameGap", 8); const char *role = v_sstr(C, LRN ".kinds.name");
   if (n > 8) n = 8;
-  y = learned_label("lrn.kinds", v_pstr(LRN ".kinds.label"), x, y);
+  y = learned_label("lrn.kinds", v_pstr(LRN ".kinds.label"), x, y, v_sstr(C, LRN ".label.role"));
   for (int i = 0; i < n; i++) {
     int fx = x + (i % per) * step, fy = y + (i / per) * (face + rowgap), tx = fx; char id[32];
     const char *a = v_pstr(v_fmt(LRN ".kinds.items.%d.face", i));
@@ -237,7 +236,7 @@ static int learned_kinds(int x, int y) {
 static int learned_habits(int x, int y) {
   int n = v_plen(LRN ".habits.lines"), pad = v_si(C, LRN ".habits.pad", 2); const char *role = v_sstr(C, LRN ".habits.role");
   if (n > 4) n = 4;
-  y = learned_label("lrn.habits", v_pstr(LRN ".habits.label"), x, y);
+  y = learned_label("lrn.habits", v_pstr(LRN ".habits.label"), x, y, v_sstr(C, LRN ".label.role"));
   for (int i = 0; i < n; i++) {
     char id[32]; snprintf(id, sizeof id, "lrn.habit.%d", i);
     v_say(id, v_pstr(v_fmt(LRN ".habits.lines.%d", i)), x, y, V_ANCHOR_LINE, role, "pane", V_ALIGN_LEFT); y += v_role_pitch(role) + pad;
@@ -253,11 +252,11 @@ static int landmarks_tall(void) {
   }
   return tall;
 }
-static int learned_landmarks(int x, int w, int y, int gap) {
+static int learned_landmarks(int x, int w, int y, int gap, int wall) {
   int n = v_plen(LRN ".landmarks.items"), ngap = v_si(C, LRN ".landmarks.nameGap", 8);
-  const char *role = v_sstr(C, LRN ".landmarks.name"); int slot[4], pw[4], ph[4], total = 0, tall = 0;
+  const char *role = wall ? "body.umber" : v_sstr(C, LRN ".landmarks.name"); int slot[4], pw[4], ph[4], total = 0, tall = 0;
   if (n > 4) n = 4;
-  y = learned_label("lrn.landmarks", v_pstr(LRN ".landmarks.label"), x, y);
+  y = learned_label("lrn.landmarks", v_pstr(LRN ".landmarks.label"), x, y, wall ? "label.umber" : v_sstr(C, LRN ".label.role"));
   for (int i = 0; i < n; i++) {
     int size[2] = { 0, 0 }; const char *a = v_pstr(v_fmt(LRN ".landmarks.items.%d.picture", i));
     if (has(a) && v_asset_size(a, size) == 0) { pw[i] = size[0]; ph[i] = size[1]; } else { pw[i] = 0; ph[i] = 0; }
@@ -288,8 +287,8 @@ static void learned(void) {
     /* a trip that taught so much that the landmarks would stand under the foot: they stand on the wall at the left, over the crate */
     const char *lrole = v_sstr(C, LRN ".landmarks.name"); int label = v_role_pitch(v_sstr(C, LRN ".label.role")) + v_si(C, LRN ".label.gap", 8);
     int need = label + landmarks_tall() + v_si(C, LRN ".landmarks.nameGap", 8) + v_role_pitch(lrole);
-    if (y + need > v_si(C, LRN ".bottom", 544)) learned_landmarks(v_si(C, LRN ".wall.x", 4), v_si(C, LRN ".wall.w", 496), v_si(C, LRN ".wall.top", 56), v_si(C, LRN ".wall.gap", 4));
-    else learned_landmarks(x, w, y, v_si(C, LRN ".landmarks.gap", 14));
+    if (y + need > v_si(C, LRN ".bottom", 544)) learned_landmarks(v_si(C, LRN ".wall.x", 4), v_si(C, LRN ".wall.w", 496), v_si(C, LRN ".wall.top", 56), v_si(C, LRN ".wall.gap", 4), 1);
+    else learned_landmarks(x, w, y, v_si(C, LRN ".landmarks.gap", 14), 0);
   }
 }
 void crate_words(void) {
