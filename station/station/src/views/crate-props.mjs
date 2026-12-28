@@ -4,7 +4,7 @@
 //   model: { st, ui (UI.crate: { crate, at, opened, receipt, queue }), pods (the Nursery's words, pods.json strings.nursery) }
 import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
-import { frameOf } from "../genome.mjs";
+import { frameOf, PAIR_TIME } from "../genome.mjs";
 import { cardOf } from "../arrival-card.mjs";
 import { wordText } from "../look-words.mjs";
 import { kindName, unpacked, learnedOf, hasLearned } from "../crate.mjs";
@@ -189,13 +189,27 @@ const rowHeight = (page, pitch, row, lines) => {
   return row.figures ? tall : tall + (row.lines ?? []).reduce((sum, text) => sum + Math.min(lines(text), page.rows.wrap) * pitch.line, 0);
 };
 
-// the rows that have something: the pods, the supplies, the finds, then the kinds met, the habits noted and the landmarks found.
-// The last three keep their place (`keep`: the face draws them whatever comes before);
-// the finds line shortens first, to the lines that are left
+// the rows that have something: the pods, the supplies, the finds, then the kinds met, the habits noted and the landmarks found,
+// and the pairing line last. The last three keep their place (`keep`: the face draws them whatever comes before). When the page is
+// full the finds' rows shorten first (findRows); when even their label alone does not fit, the lists shorten, to one line at the least.
 function receiptRows(context, pods) {
-  const { Sg, crate, lines, page, pitch } = context, Rc = Sg.receiptWords, rows = [], keep = [];
-  // a list of many things says the first ones and "and N more" when it would run over the lines of the page
-  const said = (items) => titlesFitting(Rc, items, (text) => lines(text) <= page.rows.wrap);
+  const { crate, lines, page, pitch } = context, pairing = pairingRow(context), last = pairing ? [pairing] : [];
+  const floor = crate.things.some((one) => one.kind === "find") ? rowHeight(page, pitch, { label: "" }, lines) : 0;
+  const high = (list) => list.reduce((sum, row) => sum + rowHeight(page, pitch, row, lines), 0);
+  let lists = listRows(context, pods, page.rows.wrap);
+  for (let most = page.rows.wrap - 1; most >= 1 && floor + high([...lists.rows, ...lists.keep, ...last]) > page.rows.foot - page.rows.y; most--) {
+    lists = listRows(context, pods, most);
+  }
+  const { rows, keep } = lists;
+  rows.push(...findsRows(context, [...rows, ...keep, ...last]));
+  return [...rows, ...keep.map((row) => ({ ...row, keep: "yes" })), ...last];
+}
+
+// the pods, the supplies and the lists of what he learned, each list in at most `most` lines
+function listRows(context, pods, most) {
+  const { Sg, crate, lines } = context, Rc = Sg.receiptWords, rows = [], keep = [];
+  // a list of many things says the first ones and "and N more" when it would run over the lines
+  const said = (items) => titlesFitting(Rc, items, (text) => lines(text) <= most);
   if (pods.length) {
     const label = pods.length === 1 ? Rc.onePod : fill(Rc.pods, { count: S.cap(spell(pods.length)) });
     rows.push({ label, lines: [said(pods.map((pod) => podFrom(Rc, pod)))] });
@@ -210,12 +224,33 @@ function receiptRows(context, pods) {
   const noted = learned.habits.map((one) => `${S.aAn(kindName(one.species))} ${one.word}`);
   if (noted.length) keep.push({ label: Rc.noted, lines: [said(noted)] });
   if (learned.landmarks.length) keep.push({ label: Rc.found, lines: [said(learned.landmarks.map((one) => one.name))] });
-  const finds = crate.things.filter((one) => one.kind === "find").map((one) => one.find);
-  // the finds' row gives way to what is left, but its label line is held back first, so the face can never drop the row
-  const floor = finds.length ? rowHeight(page, pitch, { label: "" }, lines) : 0;
-  const left = page.rows.foot - page.rows.y - [...rows, ...keep].reduce((sum, row) => sum + rowHeight(page, pitch, row, lines), 0);
-  if (finds.length) rows.push(...findRows(context, finds, Math.max(left, floor)));
-  return [...rows, ...keep.map((row) => ({ ...row, keep: "yes" }))];
+  return { rows, keep };
+}
+
+// the finds' rows give way to what is left (`others`: every other row of the page), but their label line is held back first,
+// so the face can never drop the row
+function findsRows(context, others) {
+  const { crate, lines, page, pitch } = context, finds = crate.things.filter((one) => one.kind === "find").map((one) => one.find);
+  if (!finds.length) return [];
+  const floor = rowHeight(page, pitch, { label: "" }, lines);
+  const left = page.rows.foot - page.rows.y - others.reduce((sum, row) => sum + rowHeight(page, pitch, row, lines), 0);
+  return findRows(context, finds, Math.max(left, floor));
+}
+
+// the pairing time on the receipt (owner 12-26; one line, last): the expedition that brought it says who is rested (up to three
+// names, else a number); a walk too short to count, while somebody rests, says so. A walk that only counts says nothing.
+function pairingRow(context) {
+  const { st, Sg, crate } = context, Rc = Sg.receiptWords, pair = crate.pair;
+  if (pair?.came) {
+    const names = pair.came.map((id) => S.mibiById(st, id)).filter((mibi) => mibi && !mibi.released).map((mibi) => mibi.name);
+    if (!names.length) return null;
+    const many = names.length > Rc.pairNames, who = many ? String(names.length) : names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+    return { label: fill(many ? Rc.pairTimeMany : names.length > 1 ? Rc.pairTime : Rc.pairTimeOne, { who }), keep: "yes" };
+  }
+  if (Number.isInteger(pair?.short)) {
+    return { label: fill(Rc.short, { walked: plural(pair.short, Sg.place, Sg.places) }), lines: [fill(Rc.shortNeed, { places: PAIR_TIME.places })], keep: "yes" };
+  }
+  return null;
 }
 
 function receiptOf(context, pic) {
@@ -228,6 +263,12 @@ function receiptOf(context, pic) {
   const capsule = S.capsuleFree(st) >= 0 ? Rc.capsuleFree : Rc.capsuleBusy;
   const regions = { picture, rows: receiptRows(context, pods) };
   return { regions, ok: lastWord(Sg, state), subject: pods.length ? capsule : "" };
+}
+
+// an empty crate has no receipt: the pairing time that came with its walk is said on the trip line under its head
+function emptyTripWords(context, trip) {
+  const came = context.crate.things.length ? null : pairingRow(context);
+  return came && !came.lines ? [trip, came.label].filter(Boolean).join(" \u00b7 ") : trip;
 }
 
 // ---- What you learned (crate.json regions.learned): the empty crate at the left; at the right the kinds' faces,
@@ -273,6 +314,7 @@ export function crateBuild(model, spec) {
   } else if (!state.opened) {
     regions.sealed = { crate: pic(SEALED_PICTURES[0], [432, 272]), shadow: pic(SEALED_PICTURES[1], [432, 24]) };
     const count = crate.things.length;
+    regions.sub = emptyTripWords({ st, Sg, crate }, regions.sub);
     const subject = !count ? Sg.more.nothing : count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
     line = { ok: count ? Sg.open : lastWord(Sg, state), subject, back: count ? Sg.receipt : Sg.room, need: "" };
   } else {
