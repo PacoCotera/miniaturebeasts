@@ -16,6 +16,7 @@ import { telling_of, nap_eats } from './untuva-nap.mjs';
 import { is_firm, walks_to_bush } from './azkon-habit.mjs';
 import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code, LEAN_AZKON, LEAN_TULIKO } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
+import { podw_buried_beside } from '../state/hold.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
 import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
 import { wickle_pose } from './wickle-pose.mjs';
@@ -73,10 +74,9 @@ export function wild_steps(st) {
 
 // A plain Loika's signed frames for what she does: eating, alert, shaking (one pose of render/fx.mjs `wild` each; -1 when she is not).
 // Eating: her four frames once through, in order, one each WILD_EAT_MS from when she began to eat (`eat_since`, ms), the last held, while
-// she eats the fruit on the ground (ST_EAT) or from his hand (night.eat); without motion she holds the head-down frame.
+// she eats the fruit on the ground (ST_EAT) or from his hand (night.eat); head down without motion, and at a buried pod (rules/round.mjs).
 // Alert: the first frame for WILD_ALERT_MS from when she became alert (`since`, ms), then the second as long as she stays so.
 // Shaking: four frames in a loop, one each WILD_SHAKE_MS, carrying the sway (no pixel jiggle). Without motion: the second alert frame.
-
 // The beat of her dew habit that is playing now (0 to 3), or -1 while she lands or has no such habit (rules/habit.mjs).
 const dew_beat = (pl, i) => (pl.cr_sp[i] === SP_PEPLOS && pl.cr_hab[i] === HAB_DEW ? pl.cr_hab_n[i] - pl.cr_hab_tell[i] : -1);
 export const eating_of = (pl, game, i) => pl.cr_st[i] === ST_EAT || dew_beat(pl, i) >= 0 || nap_eats(pl, i)
@@ -286,7 +286,7 @@ export function eat_marks(fx, slot, game, i, now) {
 const WILD_ACT_SPECIES = [SP_LOIKA, SP_UNTUVA, SP_TUIKIS, SP_AZKON, SP_RUPAR, SP_PEPLOS, SP_WICKLE, SP_TULIKO];
 
 // Her eat frame, and for an Azkon with a fruit beside her the lean toward it; her fruit shows from her first eat frame through the bite.
-function eat_pose(pose, sp, now, eating) {
+function eat_pose(pose, sp, now, eating, at_pod) {
   if (pose.dig >= 0) {   // a Rupar digs: her eat frame of the dig, the soil over it (render/dig.mjs), where she dug
     pose.eat = DIG_EAT[pose.dig];
     pose.dx = 0;
@@ -294,7 +294,7 @@ function eat_pose(pose, sp, now, eating) {
     return;
   }
   if (tdig_eat_pose(pose) === 1) return;   // a Tuikis scrapes, where she dug (render/tuikis-dig.mjs)
-  pose.eat = eat_frame(pose, pose.eat_at, now);
+  pose.eat = at_pod === 1 ? CREATURE_EAT_HEAD_DOWN : eat_frame(pose, pose.eat_at, now);
   if (!eating) pose.dx = 0;   // her kept clip, after her meal (full): no jiggle
   if (lean_of(sp) === null || pose.side === 0) return;
   eat_lean(pose, pose.eat_at, now);
@@ -492,7 +492,7 @@ export function wild_acts(pose, game, i, since, now) {
   if (own_pose(pose, game, i, now) === 1) return;
   if (drinks_now(pose, pl, i)) drink_frame(pose, pose.eat_at, now);
   else if (sp === SP_PEPLOS) peplos_acts(pose, pl, i, now);   // she drinks and settles; she eats nothing, and flees by flutter (below)
-  else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now, eating_of(pl, game, i));
+  else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now, eating_of(pl, game, i), podw_buried_beside(pl.pod, pl.cr_x[i], pl.cr_y[i]));
   else if (pl.cr_st[i] === ST_FLEE) flee_pose(pose, sp, now);
   else if (sp === SP_AZKON) planted_pose(pose, pl, i, now);
   else if (sp === SP_LOIKA) loika_acts(pose, pl, i, since, now);   // the others have eat and sleep frames; the rest keep their idle

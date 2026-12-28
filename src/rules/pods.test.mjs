@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import {
-  pods_gs, pods_take, pods_settle, pods_slab_kind, pods_put_check, pods_put_down,
+  pods_gs, pods_take, pods_settle, pods_slab_kind, pods_put_check, pods_put_down, pods_hills_place,
 } from './pods.mjs';
 import { PUT_NONE, PUT_OK, PUT_NO_ROOM, PUT_BESIDE } from '../data/hold.mjs';
 import { roster_new } from '../state/roster.mjs';
@@ -22,7 +22,7 @@ import { game_new, game_set_pos, game_set_facing, game_set_cell, game_set_phase,
 import { podw_put, podw_put_her, podw_set_id, hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs, hold_sample_put } from '../state/hold.mjs';
 import { trip_set_seed, trip_met_add, trip_day_turn } from '../state/bay.mjs';
 import { world_new, world_add } from '../state/world.mjs';
-import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
+import { place_hand, place_hand_piece, place_hand_pod } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 const LOIKA_KIND = 0;   // the Loika's number in data/species.mjs: this test names it itself
@@ -280,4 +280,42 @@ test('a pod already in the case keeps the genome seed it was made with', () => {
   g.trip.turn = 40;
   pods_settle(g);
   assert.equal(g.hold.pod_gs[0], (before ^ 1) >>> 0);
+});
+
+// An open w x h place with the baked pod slots `slots`, for the Hills' buried pods.
+function hills_place(w, h, slots) {
+  const p = place_hand(w, h);
+  p.clear.fill(1);
+  p.comp.fill(1);
+  p.comp_side.fill(1);
+  for (const s of slots) place_hand_pod(p, 0, s.x, s.y);
+  return level_make(p, Uint8Array.from([0, 1]));
+}
+
+function hills_arrived(cell) {
+  const g = game_new();
+  game_set_cell(g, cell, 5);
+  game_set_phase(g, PHASE_PLACE);
+  game_set_pos(g, 6, 7);
+  return g;
+}
+
+test('the Hills\' buried pods: about 4 places in 10 hold one on a pod slot, hidden and buried, the same answer each time', () => {
+  const lv = hills_place(12, 10, [{ x: 3, y: 2 }, { x: 9, y: 6 }]);
+  let held = 0;
+  for (let cell = 0; cell < 200; cell++) {
+    const g = hills_arrived(cell);
+    const laid = pods_hills_place(g, lv);
+    held += laid;
+    const pods = game_here(g).pod;
+    assert.equal(pods.count, laid);
+    if (laid === 0) continue;
+    assert.deepEqual([pods.hid[0], pods.bur[0]], [1, 1]);
+    assert.ok((pods.x[0] === 3 && pods.y[0] === 2) || (pods.x[0] === 9 && pods.y[0] === 6), 'on the place\'s own pod slot');
+    const again = hills_arrived(cell);
+    pods_hills_place(again, lv);
+    assert.deepEqual([game_here(again).pod.x[0], game_here(again).pod.y[0]], [pods.x[0], pods.y[0]], 'the same place, the same slot');
+  }
+  assert.ok(held > 60 && held < 100, `${held} of 200 places`);
+  assert.equal(pods_hills_place(hills_arrived(1), hills_place(12, 10, [])), 0, 'a place with no pod slot holds none');
 });
