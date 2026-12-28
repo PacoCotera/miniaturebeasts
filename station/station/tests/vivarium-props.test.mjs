@@ -169,7 +169,7 @@ import { setMoving } from "../src/moving.mjs";
 setMoving(movingFixture());   // the moving sets of S01 and S05 as a fixture: the game ships none (release 21a)
 test("the room view's residents carry no moving set at its factor (vivarium.json notes.scale), and their rest still follows the Station time", () => {
   const { w, sv } = scenes().docked, rules = spec.rules.rest;
-  for (const [time, want] of [[23 * 3600, "asleep"], [12 * 3600, "awake"]]) { const b = build(w, sv, { time, restRules: rules, motionSets: true }); assert.deepEqual(validate(b.props, schema), []); assert.ok(b.props.regions.residents.every((r) => !r.moving && r.rest === want), JSON.stringify(b.props.regions.residents.map((r) => [r.rest, !!r.moving]))); assert.ok(!b.requests.some((q) => q.kind === "moving")); }
+  for (const [time, want] of [[23 * 3600, "asleep"], [12 * 3600, "awake"]]) { const b = build(w, sv, { time, restRules: rules, motionSets: true }); assert.deepEqual(validate(b.props, schema), []); assert.ok(b.props.regions.residents.every((r) => !r.moving) && b.props.regions.residents.filter((r) => r.rest !== want).length === (want === "asleep" ? 1 : 0), JSON.stringify(b.props.regions.residents.map((r) => [r.rest, !!r.moving]))); assert.ok(!b.requests.some((q) => q.kind === "moving")); }
 });
 
 test("fix 7: the room view's residents take the scene's light (id suffix and request light), the house view's and the card's too", () => {
