@@ -141,33 +141,33 @@ function keeps_own(G, hab, apart) {
   return 0;
 }
 
-// The cell of a region's edge that faces the way (dx, dy) at the k-th place along it.
-function edge_cell(dx, dy, k) {
-  if (dx > 0) return k * MW + MW - 1;
-  if (dx < 0) return k * MW;
-  return dy > 0 ? (MH - 1) * MW + k : k;
+// The cell of a region's edge that faces the way (dx, dy) at the `along`-th place along it.
+function edge_cell(dx, dy, along) {
+  if (dx > 0) return along * MW + MW - 1;
+  if (dx < 0) return along * MW;
+  return dy > 0 ? (MH - 1) * MW + along : along;
 }
 
 // Marks the cells within `reach` of a cell.
 function ring_mark(ring, cell, reach) {
   const row = (cell / MW) | 0;
   const col = cell % MW;
-  for (let y = Math.max(0, row - reach); y <= Math.min(MH - 1, row + reach); y++) {
-    for (let x = Math.max(0, col - reach); x <= Math.min(MW - 1, col + reach); x++) ring[y * MW + x] = 1;
+  for (let down = Math.max(0, row - reach); down <= Math.min(MH - 1, row + reach); down++) {
+    for (let across = Math.max(0, col - reach); across <= Math.min(MW - 1, col + reach); across++) ring[down * MW + across] = 1;
   }
 }
 
-// The places a walker comes down on from the home region into the land G beside it: the far cell of each home cell on the facing edge
+// The places a walker comes down on from the home region into the land beside it: the far cell of each home cell on the facing edge
 // that is no cliff, where the far cell is walkable. A home water place counts: a walker wades over its edge. (Over the 96 lands this takes
 // all 1,563 places the game's own crossings reach and 29 more.) Then the cells within `reach` of one of them, into ring.
-function arrival_ring(home, G, reach, ring) {
+function arrival_ring(home, region, reach, ring) {
   ring.fill(0);
-  const dx = G.ax - HOME_AX;
-  const dy = G.ay - HOME_AY;
+  const dx = region.ax - HOME_AX;
+  const dy = region.ay - HOME_AY;
   if (Math.abs(dx) + Math.abs(dy) !== 1) return;
-  for (let k = 0, along = dx !== 0 ? MH : MW; k < along; k++) {
-    const far = edge_cell(-dx, -dy, k);
-    if (home.land[edge_cell(dx, dy, k)] === L_CLIFF || !passable_in(G, far, false) || G.land[far] === L_WATER) continue;
+  for (let along = 0; along < (dx !== 0 ? MH : MW); along++) {
+    const far = edge_cell(-dx, -dy, along);
+    if (home.land[edge_cell(dx, dy, along)] === L_CLIFF || !passable_in(region, far, false) || region.land[far] === L_WATER) continue;
     ring_mark(ring, far, reach);
   }
 }
@@ -305,9 +305,10 @@ export function life_base(seed, ax, ay) {
   return dice_end(dice_int(dice_int(dice_str(dice_str(dice_int(dice_start(), seed), 'gen7'), 'life'), ax), ay));
 }
 
-function region_life(W, G, seed, v, LF, r) {
-  land_life_kinds(G.biome, G.ax === HOME_AX && G.ay === HOME_AY, v, LF.K);
-  land_life(G, life_base(seed, G.ax, G.ay), LF.K, LF.L, W.regions[HOME_AY * ATLAS + HOME_AX]);
+function region_life(world, seed, v, LF, r) {
+  const region = world.regions[r];
+  land_life_kinds(region.biome, region.ax === HOME_AX && region.ay === HOME_AY, v, LF.K);
+  land_life(region, life_base(seed, region.ax, region.ay), LF.K, LF.L, world.regions[HOME_AY * ATLAS + HOME_AX]);
   LF.kn[r] = LF.K.n;
   for (let j = 0; j < LK; j++) {
     LF.ksp[r * LK + j] = LF.K.sp[j];
@@ -319,7 +320,7 @@ function region_life(W, G, seed, v, LF, r) {
 
 export function land_lifes(W, seed, v, LF) {
   if (LF.seed === seed && LF.v === v) return;
-  for (let r = 0; r < REGIONS; r++) region_life(W, W.regions[r], seed, v, LF, r);
+  for (let r = 0; r < REGIONS; r++) region_life(W, seed, v, LF, r);
   LF.seed = seed;
   LF.v = v;
 }
