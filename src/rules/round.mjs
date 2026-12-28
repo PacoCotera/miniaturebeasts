@@ -26,7 +26,8 @@ import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
 import { cr_can_stand, cr_manhattan, cr_apart, cr_tile_sheltered } from './cr-step.mjs';
 import { haunts_stand, haunts_beside, haunts_side } from './haunts.mjs';
-import { sites_place, sites_burrow_own } from './sites.mjs';
+import { sites_place } from './sites.mjs';
+import { sites_burrow_kind, BURROW_NONE, BURROW_STONE } from './sites-burrow.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
 import {
   sites_rupar_place, sites_rupar_bank, sites_rupar_spread, sites_tuliko_place, place_own, sites_tuliko_tree,
@@ -366,7 +367,12 @@ export function round_places_own(level, id, which) {
   if (id >= ID_MAX) return 0;
   if (rupar_place(which) === 1) return place_own(level, id, which, PLACE_AT);
   if (which === PLACE_TULIKO_TRUNK) return sites_tuliko_tree(level, id, PLACE_AT);
-  return which === PLACE_BURROW ? sites_burrow_own(level, id, PLACE_AT) : 1;
+  return which === PLACE_BURROW ? Number(sites_burrow_kind(level, id) !== BURROW_NONE) : 1;   // a plain grove is no burrow
+}
+
+// Is Tuikis `id`'s burrow, where a cassette lies by it, a plain outcrop (her cassette says "stone") and not a hole or hollow trunk?
+export function round_burrow_stone(level, id) {
+  return id < ID_MAX && sites_burrow_kind(level, id) === BURROW_STONE ? 1 : 0;
 }
 
 // The place (a PLACE_*) the cassettes of block `block` lie beside: -1 for a kind with its own rule (a Loika's bed, an Untuva's bush).

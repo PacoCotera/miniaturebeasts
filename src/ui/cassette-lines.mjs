@@ -3,10 +3,11 @@
 // st.cassettes. Joined to their codes by ui/line-table.mjs. Pure: strings in, strings out.
 import {
   WORD_CASSETTE_TITLE, WORD_CASSETTE_BY, WORD_CASSETTE_RARE_TITLE, WORD_CASSETTE_RARE_BY, WORD_CASSETTE_KIND, WORD_CASSETTE_PLACE,
-  WORD_CASSETTE_PLACE_STOPS, WORD_CASSETTE_TAKE, WORD_CASSETTE_FULL, WORD_TOOK_CASSETTE,
+  WORD_CASSETTE_PLACE_STOPS, WORD_CASSETTE_PLACE_STONE, WORD_CASSETTE_TAKE, WORD_CASSETTE_FULL, WORD_TOOK_CASSETTE,
   WORD_NIGHT_CASSETTE, WORD_CASSETTE_LIES,
 } from '../data/cassette-words.mjs';
 import { cassette_sp, cassette_spot, cassette_name_no } from '../state/cassette.mjs';
+import { CASSETTE_SPOT_STONE } from '../data/cassette-kinds.mjs';
 import { CASSETTE_LOOKS_MAX, CASSETTE_CARD_ROOM } from '../data/cassette.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { MID } from './text.mjs';
@@ -20,7 +21,8 @@ export function cassette_place(cassettes, k) {
 
 function place_words(sp, spot, name_no) {
   const stops = spot === 1 && WORD_CASSETTE_PLACE_STOPS[sp] !== undefined;
-  const words = stops ? WORD_CASSETTE_PLACE_STOPS[sp] : WORD_CASSETTE_PLACE[sp] ?? WORD_CASSETTE_PLACE[0];
+  const stone = spot === CASSETTE_SPOT_STONE && WORD_CASSETTE_PLACE_STONE[sp] !== undefined;
+  const words = stone ? WORD_CASSETTE_PLACE_STONE[sp] : stops ? WORD_CASSETTE_PLACE_STOPS[sp] : WORD_CASSETTE_PLACE[sp] ?? WORD_CASSETTE_PLACE[0];
   return words[0] + loika_name_of(name_no) + words[1];
 }
 

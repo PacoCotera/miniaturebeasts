@@ -24,7 +24,7 @@ import {
 import { FRONT_BUSH, FRONT_CASSETTE, front_stops } from './front.mjs';
 import { haunt_tile, bed_kept } from './bed.mjs';
 import { haunts_beside } from './haunts.mjs';
-import { round_last_bush, round_cassette_thing } from './pod-stop.mjs';
+import { round_last_bush, round_cassette_thing, round_cassette_spot } from './pod-stop.mjs';
 import { stand_haunt_free, stand_hidden, stand_on, STAND_SET, STAND_POD, STAND_SLAB, STAND_LEFT } from './stand.mjs';
 
 // Does he know wild one `id` of kind `sp`? A Loika: all three habits noted (the bar her own pod stands on). Any other kind: one habit.
@@ -83,7 +83,7 @@ function place_of(game, lv, i, block) {
   }
   if (CASSETTE_BLOCK_SP[block] !== CASSETTE_SP_UNTUVA) {
     const thing = round_cassette_thing(lv, id, block);
-    return { tile: thing < 0 ? -1 : beside(game, lv, thing, CASSETTE_REACH), spot: CASSETTE_SPOT_PLACE };
+    return { tile: thing < 0 ? -1 : beside(game, lv, thing, CASSETTE_REACH), spot: round_cassette_spot(lv, id, block) };
   }
   const slot = round_last_bush(game, lv, id);
   if (slot >= 0) return { tile: beside(game, lv, lv.feat_y[slot] * 256 + lv.feat_x[slot]), spot: CASSETTE_SPOT_PLACE };
@@ -113,20 +113,21 @@ function lies_here(game) {
   return 0;
 }
 
-// Is the thing a cassette of block `block` lies by really there for wild one `id`? A Loika's bed and an Untuva's bush have their own rule.
-function has_thing(lv, id, block) {
+// Is the thing a cassette of block `block` lies by really there for creature `i`, with a free tile within reach of it? A Loika's bed and
+// an Untuva's bush have their own rule, which asks neither.
+function has_thing(game, lv, i, block) {
   const own_rule = CASSETTE_BLOCK_SP[block] === CASSETTE_SP_LOIKA || CASSETTE_BLOCK_SP[block] === CASSETTE_SP_UNTUVA;
-  return own_rule || round_cassette_thing(lv, id, block) >= 0;
+  return own_rule || place_of(game, lv, i, block).tile >= 0;
 }
 
 // The creature of this place (its number in the place's list) of kind `sp` that a cassette of block `block` may lie by: named, known, not
-// gone home with him, owning none and with her thing really in the place; the first such, else -1.
+// gone home with him, owning none and with her thing really in the place and a free tile by it; the first such, else -1.
 function candidate(game, lv, sp, block) {
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
     const id = pl.cr_id[i];
     if (pl.cr_sp[i] !== sp || id >= ID_MAX || night_is_named(game.night, id) === 0 || game.night.home[id] !== 0) continue;
-    if (known(game, id, sp) === 1 && owns(game, id) === 0 && has_thing(lv, id, block)) return i;
+    if (known(game, id, sp) === 1 && owns(game, id) === 0 && has_thing(game, lv, i, block)) return i;
   }
   return -1;
 }

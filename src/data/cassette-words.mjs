@@ -17,6 +17,7 @@ export const WORD_CASSETTE_PLACE = {
   16: ['in ', "'s long grass"], 19: ['by ', "'s trunk"],
 };
 export const WORD_CASSETTE_PLACE_STOPS = { 2: ['where ', ' naps'] };
+export const WORD_CASSETTE_PLACE_STONE = { 1: ['by ', "'s stone"] };   // a Tuikis's cassette by a plain outcrop, where no hole or hollow is
 export const WORD_CASSETTE_TAKE = '✓ take it · one satchel place';
 export const WORD_CASSETTE_FULL = 'The satchel is full · the cassette stays where it is';
 export const WORD_TOOK_CASSETTE = 'The cassette is in your satchel';

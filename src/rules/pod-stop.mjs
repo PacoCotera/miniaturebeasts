@@ -3,9 +3,11 @@
 // of the day ends. Nothing here writes a record.
 import { game_here } from '../state/game.mjs';
 import { cheb } from './cheb.mjs';
+import { PLACE_BURROW } from '../data/round.mjs';
+import { CASSETTE_SPOT_PLACE, CASSETTE_SPOT_STONE } from '../data/cassette-kinds.mjs';
 import {
   dig_left, stand_by_tile, round_bush, round_last_stop, round_midday_bush, round_midday_eating, round_cassette_place, round_places_thing,
-  round_places_own,
+  round_places_own, round_burrow_stone,
 } from './round.mjs';
 
 // The place's first pod that lies buried (a Call may have shown it: she stays by it until it is dug), or -1.
@@ -72,4 +74,10 @@ export function round_last_bush(game, level, id) {
 export function round_cassette_thing(level, id, block) {
   const place = round_cassette_place(block);
   return place < 0 || round_places_own(level, id, place) === 0 ? -1 : round_places_thing(level, id, place);
+}
+
+// Where a cassette of block `block` lies by creature `id`, as its words say it: CASSETTE_SPOT_STONE by a Tuikis whose
+// burrow is a plain outcrop (her stone), else CASSETTE_SPOT_PLACE.
+export function round_cassette_spot(level, id, block) {
+  return round_cassette_place(block) === PLACE_BURROW && round_burrow_stone(level, id) === 1 ? CASSETTE_SPOT_STONE : CASSETTE_SPOT_PLACE;
 }
