@@ -6,10 +6,16 @@ export const WORD_CASSETTE_BY = ' · one copy of each';   // after the place the
 export const WORD_CASSETTE_RARE_TITLE = 'A rare cassette';   // the rare one carries one look: "one copy"
 export const WORD_CASSETTE_RARE_BY = ' · one copy';
 // The kind of a cassette, the small second word after the title (data/species.mjs numbers).
-export const WORD_CASSETTE_KIND = { 0: 'Loika', 2: 'Untuva' };
+export const WORD_CASSETTE_KIND = {
+  0: 'Loika', 1: 'Tuikis', 2: 'Untuva', 6: 'Azkon', 7: 'Rupar', 11: 'Peplos', 16: 'Wickle', 19: 'Tuliko',
+};
 // The place a cassette lies, the owner's name between, by the kind's number (the editor's words): by her bed; by her bush, or where she
 // naps when her place has no bush.
-export const WORD_CASSETTE_PLACE = { 0: ['by ', "'s bed"], 2: ['by ', "'s bush"] };
+export const WORD_CASSETTE_PLACE = {
+  0: ['by ', "'s bed"], 1: ['by ', "'s burrow"], 2: ['by ', "'s bush"], 6: ['by ', "'s rocks"], 7: ['by ', "'s hole"],
+  11: ['by ', "'s flowers"],
+  16: ['in ', "'s long grass"], 19: ['by ', "'s trunk"],
+};
 export const WORD_CASSETTE_PLACE_STOPS = { 2: ['where ', ' naps'] };
 export const WORD_CASSETTE_TAKE = '✓ take it · one satchel place';
 export const WORD_CASSETTE_FULL = 'The satchel is full · the cassette stays where it is';

@@ -10,7 +10,7 @@ import {
   CASSETTE_NONE, CASSETTE_BLOCK, CASSETTE_GROUND,
 } from '../data/cassette.mjs';
 import {
-  CASSETTE_SP_LOIKA, CASSETTE_BLOCK_SP, CASSETTE_KNOWN_STEPS, CASSETTE_SPOT_PLACE, CASSETTE_SPOT_STOPS,
+  CASSETTE_SP_LOIKA, CASSETTE_BLOCK_SP, CASSETTE_BLOCK_PLACE, CASSETTE_KNOWN_STEPS, CASSETTE_SPOT_PLACE, CASSETTE_SPOT_STOPS,
 } from '../data/cassette-kinds.mjs';
 import { game_here, game_events_clear, game_msg_clear, game_count_press, game_set_msg } from '../state/game.mjs';
 import { book_lies } from './book.mjs';
@@ -23,6 +23,7 @@ import {
 import { haunt_tile, bed_kept } from './bed.mjs';
 import { haunts_beside } from './haunts.mjs';
 import { round_last_bush } from './pod-stop.mjs';
+import { round_places_stand } from './round.mjs';
 import { stand_haunt_free, stand_on, STAND_SET, STAND_POD, STAND_SLAB, STAND_LEFT } from './stand.mjs';
 
 // Does he know wild one `id` of kind `sp`? A Loika: all three habits noted (the bar her own pod stands on). Any other kind: one habit.
@@ -67,14 +68,19 @@ function beside(game, lv, at) {
 }
 
 // Where cassette of kind `sp` lies for creature `i` of this place: { tile (y * 256 + x), spot }, tile -1 when no free tile is near.
-// A Loika's: beside her bed, else beside the first of her other haunts. An Untuva's: beside the bush of her last stop, else beside
+// A Loika's: beside her bed, else beside the first of her other haunts. Another kind's: beside her place's tile.
+// An Untuva's: beside the bush of her last stop, else beside
 // the tile where she stands now.
-function place_of(game, lv, i, sp) {
+function place_of(game, lv, i, sp, block) {
   const pl = game_here(game);
   if (sp === CASSETTE_SP_LOIKA) {
     const bed = haunt_tile(lv, pl, i), id = pl.cr_id[i];
     const kept = bed >= 0 || game.her.keep_cell[id] !== game.cell ? bed : bed_kept(game, id);   // else the bed her page keeps in this place
     return { tile: kept >= 0 ? beside(game, lv, kept) : -1, spot: CASSETTE_SPOT_PLACE };
+  }
+  if (CASSETTE_BLOCK_PLACE[block] >= 0) {   // the other kinds: beside the tile of her place, as her round draws it
+    const stand = round_places_stand(game, lv, pl.cr_id[i], i, CASSETTE_BLOCK_PLACE[block]);
+    return { tile: stand < 0 ? -1 : beside(game, lv, (stand >> 6) * 256 + (stand & 63)), spot: CASSETTE_SPOT_PLACE };
   }
   const slot = round_last_bush(game, lv, pl.cr_id[i]);
   if (slot >= 0) return { tile: beside(game, lv, lv.feat_y[slot] * 256 + lv.feat_x[slot]), spot: CASSETTE_SPOT_PLACE };
@@ -119,7 +125,7 @@ function put_next(game, lv, block, land) {
   const cassettes = game.cassette, pl = game_here(game), sp = CASSETTE_BLOCK_SP[block], k = next_waiting(cassettes, block);
   const who = k < 0 ? -1 : candidate(game, sp);
   if (who < 0 || known_count(game, sp) < step_of(cassettes, k, block)) return 0;
-  const at = place_of(game, lv, who, sp);
+  const at = place_of(game, lv, who, sp, block);
   if (at.tile < 0) return 0;
   cassette_put(cassettes, k, game.trip.atlas, game.cell, at.tile);
   cassette_own(cassettes, k, pl.cr_id[who], at.spot, game.night.name_no[pl.cr_id[who]]);

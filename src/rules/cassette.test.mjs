@@ -354,3 +354,15 @@ test('an old Log row reads as it did: with no cassette of her land owning it, th
   book_add(game.book, { kind: BOOK_LIES, day: 1, turn: 0, part: 0, land: 0, atlas: LAND_MEADOWS, name, from: 0, who: OWNER });
   assert.equal(cassette_lies_of(game, 0, name), 'Something lies by ' + loika_name_of(name) + "'s bed");
 });
+
+test('the eight kinds: each block has its kind, code and words, and all but the Loika and Untuva a place', async () => {
+  const kinds = await import('../data/cassette-kinds.mjs');
+  const words = await import('../data/cassette-words.mjs');
+  assert.equal(kinds.CASSETTE_BLOCK_SP.length, 8);
+  assert.equal(kinds.CASSETTE_BLOCK_CODE.length, 8);
+  assert.equal(kinds.CASSETTE_BLOCK_PLACE.length, 8);
+  for (const sp of kinds.CASSETTE_BLOCK_SP) {
+    assert.ok(words.WORD_CASSETTE_KIND[sp] !== undefined && words.WORD_CASSETTE_PLACE[sp] !== undefined, 'words for kind ' + sp);
+  }
+  assert.deepEqual(kinds.CASSETTE_BLOCK_PLACE.map((place) => place >= 0), [false, false, true, true, true, true, true, true]);
+});
