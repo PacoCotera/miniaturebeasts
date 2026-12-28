@@ -8,6 +8,8 @@ export const WORD_CHECK_FULL = 'Hands full';
 export const WORD_NOTHING_SEEN = 'nothing in sight to take';
 // after a met Loika's name while her kind is not yet identified (the reference's WORDS.ease.wildKind)
 export const WORD_WILD_KIND = 'a wild Loika';
+export const WORD_KNOLL_CALL = 'Call · reads all round up here';
+export const WORD_KNOLL_CALL_SHORT = 'Call · reads all round';
 export const WORD_EXPLORED = 'explored';
 export const WORD_NOTHING_LEFT = 'nothing left to take';
 export const WORD_FRUIT = 'fruit';
