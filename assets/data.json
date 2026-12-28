@@ -132,7 +132,7 @@
   {
    "name": "words/habit-words",
    "file": "src/data/habit-words.mjs",
-   "sha256": "e37923460d373ca956ce59a7545214b08c7ad9c6d46eaa73aa4807f12e834142",
+   "sha256": "441c00e11e447235c59d2571a939347057b3eb1fbd56679b4befb7da6c4a3bb2",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -211,7 +211,7 @@
   {
    "name": "words/pieces-words",
    "file": "src/data/pieces-words.mjs",
-   "sha256": "cf4c0612548761447b4a6327623e94c3d7d50b288f5d47795f7174cbd2634216",
+   "sha256": "85d49b5a1e4099b1a54eb3e788d82dc75f10f775af2b638753a4c76110f5a2ff",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",
@@ -267,7 +267,7 @@
   {
    "name": "words/watch-words",
    "file": "src/data/watch-words.mjs",
-   "sha256": "fb8a84c257486e61d6fbbd4a8cc3eb6f7b45b594c3976a9651dc6c947d201afd",
+   "sha256": "20aee48394bca6ffa8fa8b1dbdcadd4a78d43430031469b84e2c7f9a69f22660",
    "origin": "ours",
    "given_by": "stand-in words of the watch view and the field note card (pictures 04 and 05), written with the screen; the editor's to replace",
    "made": "typed",

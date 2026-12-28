@@ -10,8 +10,11 @@ import { wordText } from "../look-words.mjs";
 import { kindName, unpacked } from "../crate.mjs";
 import { slotAt, req as collector } from "./requests.mjs";
 import { fill, spell } from "./words.mjs";
+import { measureRole, wrapCount } from "../../../ui/specs/measure.mjs";
 
 const SIGNED = "signed (art director, the crate set)";
+// what the sealed crate's first draw needs (crateBuild); the Station places them at start
+export const SEALED_PICTURES = ["crate-sealed-432x272", "crate-shadow-432x24"];
 const POD = { nest: [88, 112], lifted: [144, 176] };   // the pods' 'collection' and 'large' classes (pods.json classes.pod)
 const WELLS = ["energy", "essence", "data"];
 const SUPPLIES = ["energy", "data", "essence"];   // the order the card lists them
@@ -42,11 +45,9 @@ export function findWords(Sg, find) {
   };
 }
 
-// where a pod lay: the record holds the ground (WORD_LAND_OF_GROUND), said by ground; a named pod keeps the Nursery's own words
-function whereLine(Sg, Np, pod, row) {
-  const ground = row?.place ?? pod.g, where = Sg.pod.where[ground];
-  if (where && !row?.nm) return fill(Sg.pod.leftBy, { where });
-  return fill(row?.nm ? Np.leftAt : Np.leftBy, { place: S.PLACE_WORD[ground] ?? "wild" });
+// where a pod lay: the one ground table (state.mjs PLACE_AT), said the Nursery's way
+function whereLine(Np, pod, row) {
+  return fill(row?.nm ? Np.leftAt : Np.leftBy, { where: S.placeAt(row?.place ?? pod.g) });
 }
 // the two looks a pod card says: of one part, the part once ("redder, spotted coat"); of different parts, each whole ("spotted coat, copper eyes")
 function seenWords(looks) {
@@ -59,7 +60,7 @@ function podCard(st, Sg, Np, pod, place) {
   const row = cardOf(st, pod)?.row ?? N.shelfRows(st).find((one) => one.ids.includes(pod.id)), kind = kindName(S.speciesOf(pod));
   const title = row?.nm ? fill(Np.namedPod, { name: S.cap(row.nm) }) : fill(Np.aPod, { Art: S.art(kind, true), Kind: kind });
   const lines = [{ kind: "title", text: title }];
-  if (!row || row.kind === "wild") lines.push({ kind: "quiet", text: whereLine(Sg, Np, pod, row) });
+  if (!row || row.kind === "wild") lines.push({ kind: "quiet", text: whereLine(Np, pod, row) });
   const seen = (row?.words ?? []).map((word) => wordText(row.species, word)).filter(Boolean).slice(0, 2);
   if (seen.length) lines.push({ kind: "eyebrow", text: Np.seenHead }, { kind: "body", text: seenWords(seen) });
   lines.push({ kind: "keep", text: place.count > 1 ? fill(Sg.pod.shelf, place) : Sg.pod.shelfOne });
@@ -145,9 +146,34 @@ function podFrom(Rc, pod) {
   return fill(Rc.pod, { art: S.art(kind, false), Kind: kind }) + (ground ? " " + fill(Rc.from, { ground }) : "");
 }
 
-// the rows that have something: the pods, the supplies, each find, the kinds met
+// the titles of many finds in as many words as fit `lines` lines of the page: all of them, else the first ones and "and N more"
+// (counted up from two titles, stopping at the first that does not fit: the long list is measured once or twice, not on every length)
+function titlesFitting(Rc, titles, fits) {
+  const text = (keep) => keep === titles.length
+    ? titles.join(", ") : titles.slice(0, keep).join(", ") + " " + fill(Rc.andMore, { count: titles.length - keep });
+  let best = titles[0] + " " + fill(Rc.andMore, { count: titles.length - 1 });
+  for (let keep = 2; keep <= titles.length; keep++) {
+    const one = text(keep);
+    if (!fits(one)) break;
+    best = one;
+  }
+  return best;
+}
+
+// the rows of the finds: one or two keep a row each (the title, its Library line); from three on ONE row, "Three finds",
+// the titles under it (cut to two lines of the page) and "In the Library" once. The row takes a list of finds.
+function findRows(context, finds, fits) {
+  const { Sg } = context, Rc = Sg.receiptWords;
+  if (finds.length < Rc.manyFrom) {
+    return finds.map((find) => { const words = findWords(Sg, find); return { label: words.title, lines: [words.library] }; });
+  }
+  const titles = finds.map((find) => findWords(Sg, find).title);
+  return [{ label: fill(Sg.finds.many, { count: S.cap(spell(finds.length)) }), lines: [titlesFitting(Rc, titles, fits), Rc.library] }];
+}
+
+// the rows that have something: the pods, the supplies, the finds, the kinds met
 function receiptRows(context, pods) {
-  const { Sg, crate } = context, Rc = Sg.receiptWords, rows = [];
+  const { Sg, crate, lines } = context, Rc = Sg.receiptWords, rows = [];
   if (pods.length) {
     const label = pods.length === 1 ? Rc.onePod : fill(Rc.pods, { count: S.cap(spell(pods.length)) });
     rows.push({ label, lines: [pods.map((pod) => podFrom(Rc, pod)).join(", ")] });
@@ -155,10 +181,8 @@ function receiptRows(context, pods) {
   const held = SUPPLIES.filter((name) => crate.gained[name]);
   const figures = held.map((name) => ({ icon: `icon:${name}:16`, text: String(crate.gained[name]) }));
   if (figures.length) rows.push({ label: Rc.supplies, figures });
-  for (const thing of crate.things.filter((one) => one.kind === "find")) {
-    const words = findWords(Sg, thing.find);
-    rows.push({ label: words.title, lines: [words.library] });
-  }
+  const finds = crate.things.filter((one) => one.kind === "find").map((one) => one.find);
+  rows.push(...findRows(context, finds, (text) => lines(text) <= Rc.titleLines));
   const met = crate.met.filter((id) => frameOf(id)).map(kindName);
   if (met.length) rows.push({ label: Rc.met, lines: [met.join(", ")] });
   return rows;
@@ -182,11 +206,12 @@ export function crateBuild(model, spec) {
   const regions = { head: Sg.head, sub: tripWords(Sg, crate) };
   let line;
   if (state.receipt) {
-    const receipt = receiptOf({ st, Sg, crate, state, req }, pic);
+    const page = spec.regions.receipt, measure = measureRole(model.metrics, model.frame, page.rows.line);
+    const receipt = receiptOf({ st, Sg, crate, state, req, lines: (text) => wrapCount(measure, text, page.w) }, pic);
     regions.receipt = receipt.regions;
     line = { ok: receipt.ok, subject: receipt.subject, back: Sg.room, need: "" };
   } else if (!state.opened) {
-    regions.sealed = { crate: pic("crate-sealed-432x272", [432, 272]), shadow: pic("crate-shadow-432x24", [432, 24]) };
+    regions.sealed = { crate: pic(SEALED_PICTURES[0], [432, 272]), shadow: pic(SEALED_PICTURES[1], [432, 24]) };
     const count = crate.things.length;
     const subject = !count ? Sg.more.nothing : count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
     line = { ok: count ? Sg.open : lastWord(Sg, state), subject, back: count ? Sg.receipt : Sg.room, need: "" };

@@ -63,7 +63,7 @@ export function check_end(e, g, w, check) {
     check('expn', e.exp_n, g.exp_n);
     const r = e.report;
     const kind = r.waited ? REP_WAITED : r.kept ? REP_KEPT : r.empty ? REP_EMPTY : REP_SEALED;
-    check('report', { kind, n: r.n, days: r.days, places: r.places, yield: r.yield ? [r.yield.tier, r.yield.data, r.yield.moments] : null },
+    check('report', { kind, n: r.n, days: r.days, places: r.places, yield: r.yield ? [r.yield.tier, kind === REP_SEALED ? e.bay_whole[e.bay_whole.length - 1].d : e.hold.d, r.yield.moments] : null },   // the old tally's Data left out the crate's own (loop-fix-datatally-1); the card says what the crate carries
       { kind: g.report.kind, n: g.report.number, days: g.report.days, places: g.report.places, yield: g.report.places > 0 && g.report.kind !== REP_WAITED ? [g.report.tier, g.report.data, g.report.acts] : null });
     check('bay', e.bay.length, g.bay.count);
     for (let at = 0; at < e.bay.length; at++) check('crate', crate_of_reference(e.bay_whole[at]), crate_of_rewrite(g, at));   // the whole crate: every field the Station reads (parity/crate-whole.mjs)

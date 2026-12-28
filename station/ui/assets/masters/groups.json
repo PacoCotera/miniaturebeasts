@@ -463,6 +463,11 @@
    "vivarium-near-day-544x408"
   ],
   "pods": [
+   "capsule-glass-closed-145x224",
+   "capsule-interior-day-145x224",
+   "capsule-room-day-1024x522",
+   "capsule-room-dusk-1024x522",
+   "capsule-shell-145x224",
    "cassette-case-cut",
    "cassette-case-on-shelf-2048",
    "cassette-case-rare-on-shelf-2048",
@@ -499,6 +504,7 @@
    "icon-cross-16",
    "icon-wait-16",
    "mibi-adult-S01-304x312",
+   "mibi-adult-S01-between-between-304x312",
    "panel-chip-40x20",
    "panel-contact-shadow-128x16",
    "panel-veil-1024x522",

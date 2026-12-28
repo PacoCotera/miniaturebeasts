@@ -48,7 +48,7 @@ const EXTRA = [
 // The rewrite's own words for rows of the reference's tiles (the picture and the once code stay): the ring that exists is the one the game's
 // own sign explains; the fed tile says what the game's sign says (PR 1405).
 const OWN_WORDS = {
-  ring: { name: 'Ring \u00b7 how far your steps carry' },
+  ring: { name: 'Ring \u00b7 wild ones inside hear you' },
   untuva: { name: 'Fed \u00b7 she curls into a pod' },
 };
 for (const t of tiles) Object.assign(t, OWN_WORDS[t.id] || {});

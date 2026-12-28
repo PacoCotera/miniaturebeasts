@@ -124,7 +124,7 @@ test("the lens: her page's words: the held row says why, a paid lens says it use
   assert.equal(C.lensWord(m, ch, ch.traits[0], "Lens"), "Lens", "free in a chapter not yet lensed");
   S.pageOf(m).carried[ch.traits[0].id] = true;
   assert.equal(C.lensWord(m, ch, ch.traits[0], "Lens"), "Lens · uses a tuft");
-  assert.equal(C.SPEC.strings.lensHeld, "Needs a sample: be with her at home");
+  assert.equal(C.SPEC.strings.lensHeld, "Needs a find: be with her at home");
   const page = C.pageSample(m);
   assert.equal(C.footNote(page, { id: page.chapter }, "x"), page.note); assert.match(page.note, /can answer one question/);
   assert.equal(C.footNote(page, { id: "other" }, "x"), "x");
