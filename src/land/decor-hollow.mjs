@@ -63,19 +63,28 @@ export function clearing(D, x, y) {
   return true;
 }
 
-function in_margin(L, s, x, y) {
-  return x >= L.sx0[s] + MARGIN && y >= L.sy0[s] + MARGIN && x <= L.sx1[s] - MARGIN && y <= L.sy1[s] - MARGIN;
+export function in_margin(L, s, x, y, margin) {
+  return x >= L.sx0[s] + margin && y >= L.sy0[s] + margin && x <= L.sx1[s] - margin && y <= L.sy1[s] - margin;
+}
+
+// The tile `ring` tiles from (tx, ty) at `angle`, written to `out`.
+export function ring_tile(tx, ty, ring, angle, out) {
+  out.x = num_round(tx + ring * num_cos(angle));
+  out.y = num_round(ty + ring * num_sin(angle));
 }
 
 // The rings round the target, from its own tile out, three tiles a ring: the first tile of a ring that is inside the slot's margin and
 // clear. Writes the tile to the table; 0 when none.
 function site_search(D, s, out) {
   const L = D.L, tx = target_x(D, s), ty = target_y(D, s), off = (H(D.seed, TAG.HOLLOW + 2, L.sax[s], L.say[s], 0) % 100) / 100;
+  const ring_at = { x: 0, y: 0 };
   for (let r = 0; r <= RINGS; r += 3) {
     const per = 8 * Math.max(r / 3, 1);
     for (let k = 0; k < per; k++) {
-      const a = (2 * Math.PI * k) / per + off, x = num_round(tx + r * num_cos(a)), y = num_round(ty + r * num_sin(a));
-      if (!in_margin(L, s, x, y) || !clearing(D, x, y)) continue;
+      const a = (2 * Math.PI * k) / per + off;
+      ring_tile(tx, ty, r, a, ring_at);
+      const x = ring_at.x, y = ring_at.y;
+      if (!in_margin(L, s, x, y, MARGIN) || !clearing(D, x, y)) continue;
       out.x = x;
       out.y = y;
       return 1;
