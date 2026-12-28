@@ -6,7 +6,7 @@
 import {
   CASSETTE_MAX, CASSETTE_LOOKS_MAX, CASSETTE_WAITS, CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_HOME, CASSETTE_NONE, CASSETTE_BLOCK,
 } from '../data/cassette.mjs';
-import { CASSETTE_BLOCK_SP, CASSETTE_NO_OWNER } from '../data/cassette-kinds.mjs';
+import { CASSETTE_BLOCK_SP, CASSETTE_NO_OWNER, CASSETTE_SPOT_STONE } from '../data/cassette-kinds.mjs';
 import { LAND_MEADOWS } from '../data/hold.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { WORD_GROUND } from '../data/hold-words.mjs';
@@ -85,6 +85,10 @@ export function cassette_own(cassettes, k, owner, spot, name) {
 // Where cassette `k` lies (CASSETTE_SPOT_PLACE or CASSETTE_SPOT_STOPS), and its owner's name number as it was met (0: none kept).
 export function cassette_spot(cassettes, k) {
   return cassettes.by[k] >> 6;
+}
+// Does cassette `k` lie by a plain outcrop, so its words say "stone"?
+export function cassette_stone(cassettes, k) {
+  return cassette_spot(cassettes, k) === CASSETTE_SPOT_STONE ? 1 : 0;
 }
 export function cassette_name_no(cassettes, k) {
   return (cassettes.by[k] & 63) === 0 ? 0 : cassette_sp(k) * 256 + (cassettes.by[k] & 63);

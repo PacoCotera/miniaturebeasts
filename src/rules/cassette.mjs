@@ -10,7 +10,7 @@ import {
   CASSETTE_NONE, CASSETTE_BLOCK, CASSETTE_GROUND,
 } from '../data/cassette.mjs';
 import {
-  CASSETTE_SP_LOIKA, CASSETTE_SP_UNTUVA, CASSETTE_BLOCK_SP, CASSETTE_KNOWN_STEPS, CASSETTE_SPOT_PLACE, CASSETTE_SPOT_STOPS,
+  CASSETTE_SP_LOIKA, CASSETTE_SP_UNTUVA, CASSETTE_BLOCK_SP, CASSETTE_KNOWN_STEPS, CASSETTE_SPOT_PLACE, CASSETTE_SPOT_STOPS, CASSETTE_SPOT_STONE,
   CASSETTE_REACH,
 } from '../data/cassette-kinds.mjs';
 import { game_here, game_events_clear, game_msg_clear, game_count_press, game_set_msg } from '../state/game.mjs';
@@ -24,7 +24,7 @@ import {
 import { FRONT_BUSH, FRONT_CASSETTE, front_stops } from './front.mjs';
 import { haunt_tile, bed_kept } from './bed.mjs';
 import { haunts_beside } from './haunts.mjs';
-import { round_last_bush, round_cassette_thing, round_cassette_spot } from './pod-stop.mjs';
+import { round_last_bush, round_cassette_thing, round_cassette_stone } from './pod-stop.mjs';
 import { stand_haunt_free, stand_hidden, stand_on, STAND_SET, STAND_POD, STAND_SLAB, STAND_LEFT } from './stand.mjs';
 
 // Does he know wild one `id` of kind `sp`? A Loika: all three habits noted (the bar her own pod stands on). Any other kind: one habit.
@@ -83,7 +83,7 @@ function place_of(game, lv, i, block) {
   }
   if (CASSETTE_BLOCK_SP[block] !== CASSETTE_SP_UNTUVA) {
     const thing = round_cassette_thing(lv, id, block);
-    return { tile: thing < 0 ? -1 : beside(game, lv, thing, CASSETTE_REACH), spot: round_cassette_spot(lv, id, block) };
+    return { tile: thing < 0 ? -1 : beside(game, lv, thing, CASSETTE_REACH), spot: round_cassette_stone(lv, id, block) === 1 ? CASSETTE_SPOT_STONE : CASSETTE_SPOT_PLACE };
   }
   const slot = round_last_bush(game, lv, id);
   if (slot >= 0) return { tile: beside(game, lv, lv.feat_y[slot] * 256 + lv.feat_x[slot]), spot: CASSETTE_SPOT_PLACE };

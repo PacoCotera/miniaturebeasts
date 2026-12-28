@@ -6,14 +6,14 @@
 // Reads the level and the creature world; writes through state/ (night_round_set). A stop is 0 (morning), 1 (midday) or 2 (afternoon).
 import { ID_MAX } from '../data/night.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
-import { FEAT_CUP } from '../data/pieces.mjs';
+import { FEAT_CUP, FEAT_HOLE } from '../data/pieces.mjs';
 import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_AZKON, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
 import {
   ROUND_MORNING, ROUND_MIDDAY, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER,
   ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
   PLACE_FRUIT, PLACE_SUN, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS, PLACE_AZKON_FRUIT, PLACE_OF_PART_AZKON, ROUND_STOPS, PLACE_GRASS,
   CASSETTE_BLOCK_PLACE, PLACE_OF_PART_WICKLE, PLACE_GRASS_CUP, PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_TRUNK,
-  PLACE_OF_PART_TULIKO,
+  PLACE_OF_PART_TULIKO, PLACE_STONES, PLACE_HOLE_REACH,
 } from '../data/round.mjs';
 import { HINT_NONE, HINT_FRUIT } from '../data/diet.mjs';
 import { game_here } from '../state/game.mjs';
@@ -26,8 +26,8 @@ import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
 import { cr_can_stand, cr_manhattan, cr_apart, cr_tile_sheltered } from './cr-step.mjs';
 import { haunts_stand, haunts_beside, haunts_side } from './haunts.mjs';
-import { sites_place } from './sites.mjs';
-import { sites_burrow_kind, BURROW_NONE, BURROW_STONE } from './sites-burrow.mjs';
+import { sites_place, sites_rock, stones_site, hollow_burrow } from './sites.mjs';
+import { feature_nearest } from './feat-near.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
 import {
   sites_rupar_place, sites_rupar_bank, sites_rupar_spread, sites_tuliko_place, place_own, sites_tuliko_tree,
@@ -361,18 +361,37 @@ export function round_places_thing(level, id, which) {
   return id >= ID_MAX || place_drawn(level, id, which) === 0 ? -1 : PLACE_AT.y[0] * 256 + PLACE_AT.x[0];
 }
 
+const BURROW_NONE = 0;   // burrow_kind: no hole or hollow is there, nor an outcrop (a plain grove, or no site)
+const BURROW_HOLE = 1;   // a hole, or a hollow trunk
+const BURROW_STONE = 2;  // a plain outcrop stands in for it
+const BURROW_AT = { x: [0], y: [0] };
+
+// What Tuikis `id`'s burrow, as sites_place draws it (a hole near her stones, else a hollow trunk, else any other outcrop or grove), is.
+function burrow_kind(level, id) {
+  const stones = stones_site(level, id, PLACE_STONES, 0);
+  if (stones < 0) return BURROW_NONE;
+  const sites = level.cw.sites;
+  BURROW_AT.x[0] = sites.x[stones];
+  BURROW_AT.y[0] = sites.y[stones];
+  if (feature_nearest(level, FEAT_HOLE, BURROW_AT, PLACE_HOLE_REACH, BURROW_AT) === 1) return BURROW_HOLE;
+  const site = hollow_burrow(level, id, stones, BURROW_AT);
+  if (site < 0) return BURROW_NONE;
+  if (sites_rock(sites.kind[site]) === 1) return BURROW_STONE;
+  return sites.hollow[site] > 0 ? BURROW_HOLE : BURROW_NONE;
+}
+
 // Is the thing place `which` of `id` names really in this place (a den at a rock face, a tree, a hole or a hollow), not the site that
 // stands in for it where it is not? The Wickle's grass, the Peplos's flowers and the Azkon's rocks are drawn only where they are.
 export function round_places_own(level, id, which) {
   if (id >= ID_MAX) return 0;
   if (rupar_place(which) === 1) return place_own(level, id, which, PLACE_AT);
   if (which === PLACE_TULIKO_TRUNK) return sites_tuliko_tree(level, id, PLACE_AT);
-  return which === PLACE_BURROW ? Number(sites_burrow_kind(level, id) !== BURROW_NONE) : 1;   // a plain grove is no burrow
+  return which === PLACE_BURROW ? Number(burrow_kind(level, id) !== BURROW_NONE) : 1;   // a plain grove is no burrow
 }
 
-// Is Tuikis `id`'s burrow, where a cassette lies by it, a plain outcrop (her cassette says "stone") and not a hole or hollow trunk?
-export function round_burrow_stone(level, id) {
-  return id < ID_MAX && sites_burrow_kind(level, id) === BURROW_STONE ? 1 : 0;
+// Does the cassette of block `block` lie by a plain outcrop (a Tuikis whose burrow, as drawn, is a stone and no hole or hollow trunk)?
+export function round_cassette_stone(level, id, block) {
+  return id < ID_MAX && CASSETTE_BLOCK_PLACE[block] === PLACE_BURROW && burrow_kind(level, id) === BURROW_STONE ? 1 : 0;
 }
 
 // The place (a PLACE_*) the cassettes of block `block` lie beside: -1 for a kind with its own rule (a Loika's bed, an Untuva's bush).

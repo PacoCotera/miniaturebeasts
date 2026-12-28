@@ -6,8 +6,7 @@ import {
   WORD_CASSETTE_PLACE_STOPS, WORD_CASSETTE_PLACE_STONE, WORD_CASSETTE_TAKE, WORD_CASSETTE_FULL, WORD_TOOK_CASSETTE,
   WORD_NIGHT_CASSETTE, WORD_CASSETTE_LIES,
 } from '../data/cassette-words.mjs';
-import { cassette_sp, cassette_spot, cassette_name_no } from '../state/cassette.mjs';
-import { CASSETTE_SPOT_STONE } from '../data/cassette-kinds.mjs';
+import { cassette_sp, cassette_spot, cassette_stone, cassette_name_no } from '../state/cassette.mjs';
 import { CASSETTE_LOOKS_MAX, CASSETTE_CARD_ROOM } from '../data/cassette.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { MID } from './text.mjs';
@@ -16,13 +15,13 @@ import { type_w, type_clean } from './type.mjs';
 // The place cassette `k` lies, as the editor's words say it: "by Gale's bed", "by Apricot's bush", "where Apricot naps".
 // Her name is the one the cassette keeps (names are per land).
 export function cassette_place(cassettes, k) {
-  return place_words(cassette_sp(k), cassette_spot(cassettes, k), cassette_name_no(cassettes, k));
+  return place_words(cassette_sp(k), cassette_spot(cassettes, k), cassette_name_no(cassettes, k), cassette_stone(cassettes, k));
 }
 
-function place_words(sp, spot, name_no) {
+function place_words(sp, spot, name_no, stone = 0) {
   const stops = spot === 1 && WORD_CASSETTE_PLACE_STOPS[sp] !== undefined;
-  const stone = spot === CASSETTE_SPOT_STONE && WORD_CASSETTE_PLACE_STONE[sp] !== undefined;
-  const words = stone ? WORD_CASSETTE_PLACE_STONE[sp] : stops ? WORD_CASSETTE_PLACE_STOPS[sp] : WORD_CASSETTE_PLACE[sp] ?? WORD_CASSETTE_PLACE[0];
+  const base = stops ? WORD_CASSETTE_PLACE_STOPS[sp] : WORD_CASSETTE_PLACE[sp] ?? WORD_CASSETTE_PLACE[0];
+  const words = stone === 1 && WORD_CASSETTE_PLACE_STONE[sp] !== undefined ? WORD_CASSETTE_PLACE_STONE[sp] : base;
   return words[0] + loika_name_of(name_no) + words[1];
 }
 
