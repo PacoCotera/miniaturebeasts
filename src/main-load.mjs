@@ -411,7 +411,12 @@ export async function cassettes_open(game, seed, set) {
   cassette_set(game.cassette, await cassettes_read(seed, set));
 }
 
-// The same cassettes, read ahead of a game that is made later.
-export function cassettes_read(seed, set) {
-  return cassettes_make(seed, Array.from(new Set(set.creatures.loika)));
+// The same cassettes, read ahead of a game that is made later. The last set's are kept (they do not change while he walks, and making
+// them is most of a land crossing's wait); another seed or set drops them, and a make that gave none is not kept.
+let cassettes_kept = null;
+export async function cassettes_read(seed, set) {
+  if (cassettes_kept !== null && cassettes_kept.seed === seed && cassettes_kept.set === set) return cassettes_kept.rows;
+  const rows = await cassettes_make(seed, Array.from(new Set(set.creatures.loika)));
+  cassettes_kept = rows.length === 0 ? null : { seed, set, rows };
+  return rows;
 }
