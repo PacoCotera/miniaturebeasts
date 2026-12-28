@@ -137,6 +137,6 @@ test("Grow it with a cassette asks first (the foot says Again: grow it, 2 Essenc
 test("a pod without a cassette grows at once as before, at no price; the place words read right for the four places", () => {
   const st = world(1), h = host(st), k = intents(h), pod = st.tray[0], e = JSON.stringify([st.e, st.d, st.s]); h.ui.pods.view = "pod"; h.ui.pods.podKey = podRowKey(st);
   k.pod("confirm"); assert.deepEqual([st.caps.filter(Boolean).length, JSON.stringify([st.e, st.d, st.s]), st.cassettes.length], [1, e, 1]);
-  assert.deepEqual(["meadow", "pond", "rock", "wood"].map(S.placeAt), ["in the meadow", "at the pond edge", "by the rocks", "in the wood"]);
+  assert.deepEqual(["meadow", "pond", "rock", "wood"].map(S.placeAt), ["in the meadow", "at the pond edge", "in the rock field", "in the wood"]);
 });
 function podRowKey(st) { return build(st, { view: "nursery" }).nursery.rows[0].key; }

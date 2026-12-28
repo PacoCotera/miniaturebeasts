@@ -46,11 +46,9 @@ export function findWords(Sg, find) {
   };
 }
 
-// where a pod lay: the record holds the ground (WORD_LAND_OF_GROUND), said by ground; a named pod keeps the Nursery's own words
-function whereLine(Sg, Np, pod, row) {
-  const ground = row?.place ?? pod.g, where = Sg.pod.where[ground];
-  if (where && !row?.nm) return fill(Sg.pod.leftBy, { where });
-  return fill(row?.nm ? Np.leftAt : Np.leftBy, { place: S.PLACE_WORD[ground] ?? "wild" });
+// where a pod lay: the one ground table (state.mjs PLACE_AT), said the Nursery's way
+function whereLine(Np, pod, row) {
+  return fill(row?.nm ? Np.leftAt : Np.leftBy, { where: S.placeAt(row?.place ?? pod.g) });
 }
 // the two looks a pod card says: of one part, the part once ("redder, spotted coat"); of different parts, each whole ("spotted coat, copper eyes")
 function seenWords(looks) {
@@ -63,7 +61,7 @@ function podCard(st, Sg, Np, pod, place) {
   const row = cardOf(st, pod)?.row ?? N.shelfRows(st).find((one) => one.ids.includes(pod.id)), kind = kindName(S.speciesOf(pod));
   const title = row?.nm ? fill(Np.namedPod, { name: S.cap(row.nm) }) : fill(Np.aPod, { Art: S.art(kind, true), Kind: kind });
   const lines = [{ kind: "title", text: title }];
-  if (!row || row.kind === "wild") lines.push({ kind: "quiet", text: whereLine(Sg, Np, pod, row) });
+  if (!row || row.kind === "wild") lines.push({ kind: "quiet", text: whereLine(Np, pod, row) });
   const seen = (row?.words ?? []).map((word) => wordText(row.species, word)).filter(Boolean).slice(0, 2);
   if (seen.length) lines.push({ kind: "eyebrow", text: Np.seenHead }, { kind: "body", text: seenWords(seen) });
   lines.push({ kind: "keep", text: place.count > 1 ? fill(Sg.pod.shelf, place) : Sg.pod.shelfOne });

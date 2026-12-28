@@ -93,12 +93,12 @@ test("✓ puts every pod on the shelf and leaves the ring on the first row that 
   }
 });
 
-test("what else the crates carry arrives as today and is said in the strip at the top right, a sample in words (it has no sign)", () => {
+test("what else the crates carry arrives as today and is said in the strip at the top right, a find in words (it has no sign)", () => {
   const { host: h, result: r } = dock({ change: (crate) => { crate.samples = [{ id: "s0", habit: "calm", item: "x", chapter: "c" }]; } });
   const energy = h.st.e; startShow(h, r, "home");
   assert.equal(h.st.e, energy + 3, "the Energy joins the counter"); assert.equal(h.st.samples.length, 1, "the sample waits for the bench");
   const said = texts(h);
-  assert.deepEqual(["3", "3", "4", "1 sample"].filter((word) => !said.includes(word)), [], said.join(" | "));
+  assert.deepEqual(["3", "3", "4", "1 find"].filter((word) => !said.includes(word)), [], said.join(" | "));
   assert.ok(!said.some((line) => line.startsWith("Also home") || line.startsWith("Home:")), "no line of words: the signs carry it");
 });
 
