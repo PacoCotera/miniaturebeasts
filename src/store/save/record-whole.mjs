@@ -13,7 +13,7 @@ export function whole_case_new() {
     exp_met_count: 0,
     exp_met: new Uint8Array(KNOWN_MAX),
     exp_habits: 0,                       // format 58: a bit for each habit row the walk noted
-    exp_lm: new Uint16Array(LM_TRIP_MAX),   // format 58: the landmarks the walk found, cell + 1
+    exp_lm: new Uint16Array(LM_TRIP_MAX),   // format 58: the landmarks the walk found, land slot * LM_SPAN + cell + 1
     hold_pod_sp: new Uint8Array(POD_MAX),
     hold_pod_idk: new Uint8Array(POD_MAX),
     hold_pod_ida: new Int16Array(POD_MAX),

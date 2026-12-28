@@ -373,7 +373,7 @@ function covered(src, wholeWidth, [width, height], [left, top, across, down], cr
   return out;
 }
 
-const pictureOf = ([width, height], out) => ({ w: width, h: height, rgba: () => out });
+export const pictureOf = ([width, height], out) => ({ w: width, h: height, rgba: () => out });
 
 // A patch's painting drawn smaller (the offer, land-patch-1): each output pixel is the average of the patch's pixels it covers, with
 // its top left at `left`, `top`; what falls outside the picture is left out.
