@@ -7,6 +7,8 @@ import { MSG_TURN_FRUIT, MSG_TURN_MOVED, MSG_TURN_STORM, MSG_TURN_YOUNG, MSG_TUR
 import { ROAM_FIELDS, ROAM_F_KIND } from '../data/seed-file.mjs';
 import { SP_N } from '../data/species.mjs';
 import { WAY_CLOSE } from '../data/walk.mjs';
+import { LAND_OPEN, TURN_PLACE_HEATH } from '../data/turn.mjs';
+import { realm_in_hills } from '../state/realm.mjs';
 import { game_note_add } from '../state/game.mjs';
 import { weather_last_storm_set } from '../state/weather.mjs';
 import { dock_known_has } from '../state/dock.mjs';
@@ -94,11 +96,16 @@ function moved_say(game, news) {
   return say(game, MSG_TURN_MOVED, kind_told(game, sp) === 1 ? sp : -1, way);
 }
 
+// The kind of place a turn's line names: open ground in the Hills is the heath.
+function place_told(game, place) {
+  return place === LAND_OPEN && realm_in_hills(game.world) === 1 ? TURN_PLACE_HEATH : place;
+}
+
 // The storm's line, said once: where it charged stones, and again only when that place changed. What it said is kept (a turn that
 // charged nothing keeps the last word, unless the storm marked nothing at all). Returns how many lines it made.
 function storm_say(game, news) {
   const weather = game.weather;
-  const place = news.charged_n > 0 ? turn_place_kind(game.world.realm, news.charged, news.charged_n) : -1;
+  const place = news.charged_n > 0 ? place_told(game, turn_place_kind(game.world.realm, news.charged, news.charged_n)) : -1;
   let lines = 0;
   if (place >= 0 && weather.last_storm === 0) lines = say(game, MSG_TURN_STORM, place, 0);
   else if (place >= 0 && weather.last_storm !== place + 1) lines = say(game, MSG_TURN_STORM, place, 1);
@@ -109,7 +116,7 @@ function storm_say(game, news) {
 // The young one's line, where it came: told only when the turn has room for it. Returns how many lines it made.
 function young_say(game, news) {
   if (news.young_cell < 0) return 0;
-  const place = turn_place_kind(game.world.realm, [news.young_cell], 1);
+  const place = place_told(game, turn_place_kind(game.world.realm, [news.young_cell], 1));
   return say(game, MSG_TURN_YOUNG, kind_told(game, news.young_kind) === 1 ? news.young_kind : -1, place);
 }
 

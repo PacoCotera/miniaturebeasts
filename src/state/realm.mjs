@@ -5,7 +5,7 @@ import { DIR_DX, DIR_DY, DIR_UP, DIR_LEFT, DIR_RIGHT } from '../data/walk.mjs';
 import { SET_SEEDS } from '../data/sets.mjs';
 import { FIRST_START } from '../data/first-start.mjs';
 import { LAND_BESIDE, LAND_BESIDE_KIND } from '../data/land-beside.mjs';
-import { LAND_NONE, LAND_UNBAKED, LAND_BAKED, ATLAS_W, LANDK_MEADOWS } from '../data/map.mjs';
+import { LAND_NONE, LAND_UNBAKED, LAND_BAKED, ATLAS_W, LANDK_MEADOWS, LANDK_HILLS } from '../data/map.mjs';
 import { LAND_MEADOWS } from '../data/hold.mjs';
 import { FIT_N, FIT_S, FIT_W, FIT_E } from '../data/fit.mjs';
 
@@ -86,6 +86,11 @@ export function realm_land_kind(realm, slot) {
   if (slot === LAND_MEADOWS || at < 0) return LANDK_MEADOWS;
   for (let side = 0; side < 4; side++) if (LAND_BESIDE[at * 4 + side] === LAND_BAKED + slot) return LAND_BESIDE_KIND[at * 4 + side];
   return LANDK_MEADOWS;
+}
+
+// Is the land in play (a world) the Hills? Their open ground is the heath: the words call it so (data/words.mjs WORD_LAND_HEATH).
+export function realm_in_hills(world) {
+  return world !== null && realm_land_kind(world.realm, world.slot) === LANDK_HILLS ? 1 : 0;
 }
 
 // The place of a first start's list a cell is, or -1.

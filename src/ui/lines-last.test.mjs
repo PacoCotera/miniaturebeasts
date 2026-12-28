@@ -27,6 +27,11 @@ test('the full line says her name, the way and the place', () => {
   assert.equal(lines_goal(st), name_of(st) + ' · last seen west, in the meadow');
 });
 
+test('the heath is said with on, never in', () => {
+  const st = last(WAY_W, 'heath');
+  assert.equal(lines_goal(st), name_of(st) + ' · last seen west, on the heath');
+});
+
 test('on his own tile the line says here', () => {
   const st = last(WAY_CLOSE, 'meadow');
   assert.equal(lines_goal(st), name_of(st) + ' · last seen here');
