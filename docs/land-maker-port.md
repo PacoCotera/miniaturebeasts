@@ -357,3 +357,15 @@ has both. The reference copy the bake reads gets the same rule from `tools/land/
 - The new land version `f901589-17` holds the 48 Meadows (their edges changed), the 61 Cliffs and the 96 Hills and Tallwood lands.
 - A landmark's tile that the kind's own rule puts on the window's last column or row (`hold-spawns.mjs` `place_landmark`; 5 of the 96 new lands: a Hollow Tree's site in the Tallwood, a windstep's way up in the Hills) moves one tile in: `store/mapfile.mjs` refuses a map file with a landmark outside the place's 24 x 28, and the land would not load. None of the 109 lands before had one.
 - The land version `f901589-18` bakes the 48 Meadows again (kinds-go-home-1: the Untuva's share 25 in 100 with a ring of one place kept whole round each start, the Tuliko's 40 in 100); the Cliffs, the Hills and the Tallwood lands are the files of `f901589-17`, hard-linked. `land/life.mjs` reads the ring from `HOME_KIND_WHOLE` of `data/home-kinds.mjs`.
+- The land version `f901589-19` holds the Watch Stone and the Great Root (lands-landmarks-3a): two landmarks the pin does not have, drawn in the
+  walk and stood on a site of the decor (`land/decor-landmark.mjs`, kinds in `decor-k.mjs` `LMK`), one a land: the stone on a knoll's top in
+  the Hills (raised ground, a 7 x 7 clearing of open turf, tiles from the way ups, trails, lips and the places' rings), the root in the
+  Tallwood's far inside (no water, sand, trail or raised ground within 8 tiles). Each is a prop of the landmark family with the tile set's
+  sprite `standing-stone-tall` (80 x 143; foot the two tiles under it, the picture centred on them) or `great-root` (250 x 250; foot the Hollow
+  Tree's five tiles and the three above: its roots block like the Hollow Tree's). Rules that keep the rest of the world as it was:
+  the two words take the codes 156 and 157 after every word of the pin's rules (a word's code is a salt of the hash); a site stands only where
+  the pin's own decor (`decor_base_props`: the decor of the land with no landmark) has no prop in the keep-off boxes, so no other prop moves,
+  and 8 tiles in from its slot's border, so no neighbour land changes; the whole picture lies inside its place (the stone 4 rows below the top
+  edge, the root 7 rows and 4 columns in). A land with no site gets none: 48 of 48 Hills lands have a stone, 34 of 48 Tallwood lands a root
+  (a dense wood leaves no clear box; clearing trees as the Hollow Tree does would give 48 and move props). The land maker's landmark record
+  (name, map mark, gift) is not touched: that is the next step. The Hollow Tree's `S.hollow` list (finds near it) stays the Hollow Tree's own.
