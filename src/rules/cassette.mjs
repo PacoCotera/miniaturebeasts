@@ -25,7 +25,7 @@ import { haunt_tile, bed_kept } from './bed.mjs';
 import { haunts_beside } from './haunts.mjs';
 import { round_last_bush } from './pod-stop.mjs';
 import { round_places_thing } from './round.mjs';
-import { stand_haunt_free, stand_on, STAND_SET, STAND_POD, STAND_SLAB, STAND_LEFT } from './stand.mjs';
+import { stand_haunt_free, stand_hidden, stand_on, STAND_SET, STAND_POD, STAND_SLAB, STAND_LEFT } from './stand.mjs';
 
 // Does he know wild one `id` of kind `sp`? A Loika: all three habits noted (the bar her own pod stands on). Any other kind: one habit.
 function known(game, id, sp) {
@@ -51,11 +51,11 @@ function owns(game, id) {
 }
 
 // Is (x, y) a tile a cassette may lie on: ground a Loika may stand on inside the place's reach, with nothing on it (no stone, pod, slab,
-// Loika or other cassette), and not the tile of any site (a bed is one).
+// Loika or other cassette), no picture drawn over it (a crown hid the Tuliko's) and not the tile of any site (a bed is one).
 function spot_free(ctx, x, y) {
   const { game, lv } = ctx;
   const held = STAND_SET | STAND_POD | STAND_SLAB | STAND_LEFT;
-  if (stand_haunt_free(ctx, x, y) === 0 || (stand_on(game, lv, x, y, -1) & held) !== 0) return 0;
+  if (stand_haunt_free(ctx, x, y) === 0 || stand_hidden(lv, x, y) === 1 || (stand_on(game, lv, x, y, -1) & held) !== 0) return 0;
   if (cassette_at(game.cassette, game.trip.atlas, game.cell, x, y) !== CASSETTE_NONE) return 0;
   const sites = lv.cw ? lv.cw.sites : { count: 0 };
   for (let site = 0; site < sites.count; site++) if (sites.x[site] === x && sites.y[site] === y) return 0;
