@@ -52,7 +52,7 @@
       if (i < 3 && f > i + 1.3) op = 0;   /* the next painting is whole by i + 1.25 */
       if (op !== lastOp[i]) { lands[i].style.opacity = op; lastOp[i] = op; }
       /* a land's name and its Companion frame belong to it alone: the old one is gone before the next comes in, never both at once */
-      var lab = clamp(Math.min(i === 0 ? 1 : (f - i) / 0.2, 1 - (f - (i + (i < 3 ? 0.5 : 0.75))) / 0.2), 0, 1);
+      var lab = clamp(Math.min(i === 0 ? 1 : (f - i) / 0.2, i < 3 ? 1 - (f - (i + 0.5)) / 0.2 : 1 - (f - 3.4) / 0.6), 0, 1);   /* Tallwood's goes with the fog after it, not before */
       if (lab !== lastLab[i]) { names[i].style.opacity = lab; if (frames_[i]) frames_[i].style.opacity = lab; lastLab[i] = lab; }
       if (!lite) imgs[i].style.transform = 'scale(' + (1 + 0.07 * clamp((f - (i - 0.3)) / 1.9, 0, 1)).toFixed(4) + ')';
       var pv = vids[i];

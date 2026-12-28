@@ -159,9 +159,9 @@ body, .top { transition: color .6s, background-color .6s; }
 .mk-2 { padding-top: 70px; padding-bottom: 70px; }
 .paper { background: #f5e7cd; color: #2a2518; padding: 56px max(22px, 6vw) 0; display: grid; gap: 28px; justify-items: center; }
 .paper img { max-width: 100%; height: auto; }
-.mk-3 .paper img { width: min(100%, 1200px); }
+.mk-3 .paper figure { width: min(100%, 1200px); }
 .paper.two { grid-template-columns: 1fr 1fr; align-items: end; gap: 4vw; }
-.paper.two figure { margin: 0; }
+.paper figure { margin: 0; }
 .paper.two img { width: 100%; }
 .paper figcaption { font: 1rem/1.35 var(--text); color: #5b4a30; margin-top: 10px; text-align: center; }
 .mk-3, .mk-4 { background: #f5e7cd; color: #2a2518; }
