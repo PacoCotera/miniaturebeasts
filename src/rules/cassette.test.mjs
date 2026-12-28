@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  cassettes_after_act, cassettes_check, cassettes_confirm, cassettes_card_close,
+  cassettes_after_act, cassettes_check, cassettes_confirm, cassettes_card_close, cassettes_under,
 } from './cassette.mjs';
 import { front_new, front_at, FRONT_CASSETTE, FRONT_NONE } from './front.mjs';
 import { game_new, game_here } from '../state/game.mjs';
@@ -137,6 +137,21 @@ test('it lies only in the place her bed is in, and the next act does not move it
   her_keep_put(game.her, OWNER, PART_NIGHT, 5 * 256 + 5, HINT_BED);
   cassettes_after_act(game, lv);
   assert.equal(cassette_at(game.cassette, game.trip.atlas, CELL, 3, 2), 0);
+});
+
+test('standing on the cassette with nothing in front, the button is for it', () => {
+  const { game, lv } = field();
+  note(game, [HAB_SLEEP, HAB_CALM, HAB_SHAKE]);
+  cassettes_after_act(game, lv);
+  const front = front_new();
+  game.x = 3; game.y = 2;   // on the tile it lies on
+  front.kind = FRONT_NONE;
+  assert.equal(cassettes_under(game, front), 1);
+  assert.equal(front.kind, FRONT_CASSETTE);
+  assert.equal(front.slot, 0);
+  game.x = 4; game.y = 3;
+  front.kind = FRONT_NONE;
+  assert.equal(cassettes_under(game, front), 0);
 });
 
 test('the front of the tile it lies on is the cassette; ✓ looks, then takes', () => {

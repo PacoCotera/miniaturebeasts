@@ -21,6 +21,7 @@ import { check_label, check_label_slot } from './check-her.mjs';
 import { keep_still, keep_offer, keep_menu_wait } from './keep.mjs';
 import { idle_way_pick } from './idle-way.mjs';
 import { fruit_check, fruit_put_down, fruit_pick_up } from './fruit.mjs';
+import { cassettes_under } from './cassette.mjs';
 import { pieces_front, pieces_check, pieces_acts, pieces_confirm } from './pieces.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { feed_offer, feed_bring } from './feed.mjs';
@@ -61,6 +62,7 @@ export function finds_action(game, lv, world = null) {
   front_find(game, lv, front);
   const ground = fruit_check(game, lv, front);   // a fruit lying in front, or under his feet with nothing in front and the hand free
   if (ground >= 0) return ground;
+  cassettes_under(game, front);   // a cassette under his feet with nothing in front
   return check_label(game, lv, front, finds_other(game, lv, world));
 }
 
