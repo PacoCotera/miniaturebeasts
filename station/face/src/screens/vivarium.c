@@ -187,7 +187,12 @@ static int wrap_parts(const char *s, int w, const char *role, char *out, int cap
 static void card_words(const char *cur) {
   int c[4]; v_srect(V, "regions.card.rect", c); const char *state = v_pstr("regions.card.state"); char st[12]; snprintf(st, sizeof st, "%s", state);
   v_region("card", LAYER_CHROME); kit_panel("card", c[0], c[1], c[2], c[3], v_scol(V, "colours.card.fill"), NULL, v_scol(V, "colours.card.bevel"), 0);
-  if (!strcmp(st, "none")) return;
+  if (!strcmp(st, "none")) {   /* an empty room's card says who goes there: the room list's line, wrapped inside the panel */
+    char words[160], buf[320]; snprintf(words, sizeof words, "%s", v_pstr("regions.card.name")); if (!*words) return;
+    int x = c[0] + 12, y = v_sk(V, "regions.card.name.rect", 1), nl = v_role_wrap(words, c[2] - 24, "label", buf, sizeof buf, 6); const char *q = buf;
+    for (int i = 0; i < nl; i++) { v_region("card.name", LAYER_TYPE); v_say(v_fmt("card.name.%d", i), q, x, y + i * v_role_pitch("label"), V_ANCHOR_LINE, "label", "pane", V_ALIGN_LEFT); q += strlen(q) + 1; }
+    return;
+  }
   if (!strcmp(st, "feature")) { feat_panel(cur); return; }
   int nm[4]; v_srect(V, "regions.card.name.rect", nm);
   char name[48]; snprintf(name, sizeof name, "%s", v_pstr("regions.card.name"));
