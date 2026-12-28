@@ -8,7 +8,6 @@ import { EV_NONE, MSG_NONE } from '../data/codes.mjs';
 import { MAP_CELLS, PLACE_RECS, PHASE_START, NAMED_MAX } from '../data/expedition.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
 import { game_note_room } from './note-say.mjs';
-import { SWEEP_READ } from '../data/map.mjs';
 import { CALLS_MAX } from '../data/save-limits.mjs';
 import { hold_new } from './hold.mjs';
 import { place_new } from './place.mjs';
@@ -98,7 +97,7 @@ function day_new() {
     note_pri: new Uint8Array(NOTE_MAX),
     note_age: new Uint8Array(NOTE_MAX),
     note_n: 0,
-    tells_made: 0, beats_made: 0, stops_made: 0,   // writer: game_told_put, habit_play, pod_eat. Every tell, beat and buried-pod stop shown: a hold stops at one. Run-time.
+    tells_made: 0, beats_made: 0, // writer: game_told_put, habit_play. Every tell and beat line shown: a hold stops at one. Run-time.
     note_made: 0,                 // writer: game_note_add. Every note made, kept or not: a wait reads the difference. Run-time.
     held_kind: new Uint8Array(NOTE_MAX),    // writer: game_held_set, game_held_clear
     held_a: new Int32Array(NOTE_MAX),
@@ -371,11 +370,6 @@ export function game_map_been(game, cell) {
 export function game_set_entered(game, slot) {
   game.place[slot].entered = 1;
   game.place[slot].seen_day = game.days;
-}
-
-// A Call read the place: the map draws it one step lighter until he walks it (the next sweep keeps the bit).
-export function game_sweep_mark_read(game, slot) {
-  game_place(game, slot).signs |= SWEEP_READ;
 }
 
 // The Probe's sweep read the kinds `kinds` (one bit a kind number) of tracks and the SWEEP_* bits `signs` in the place on this world turn;
