@@ -44,7 +44,7 @@
   }
 
   /* the mibi plates: one watching clip, laid over the plate that is being watched */
-  var plates = document.querySelectorAll('.plate');
+  var plates = document.querySelectorAll('.plate.watchable');   /* until each kind has its own clip, the watching clip is the Untuva's (Apricot) */
   if (still || !plates.length) return;
   var clip = document.createElement('video');
   clip.muted = true; clip.loop = true; clip.playsInline = true; clip.preload = 'none';

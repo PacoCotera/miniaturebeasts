@@ -100,7 +100,6 @@ html:not(.asleep):not(.awake) .cue { visibility: visible; opacity: .6; }
 .scroll li { padding: 4px 0; break-inside: avoid; }
 
 @media (max-width: 760px) {
-  body { padding-bottom: 76px; }
   .top .wrap { height: 52px; justify-content: center; }
   .wordmark { margin: 0; }
   .top nav, .top > .wrap > .btn { display: none; }
