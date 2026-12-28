@@ -57,7 +57,7 @@ p { margin: .4em 0 0; }
 .hero { position: relative; }
 .pic { position: relative; overflow: hidden; height: min(calc(100svh - 64px), 760px); min-height: 460px; background: var(--bg-2); }
 .pic img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; }
-.words { position: absolute; left: 68%; right: 3%; top: 50%; transform: translateY(-50%); z-index: 3; }
+.words { position: absolute; left: 70%; right: 1%; top: 50%; transform: translateY(-50%); z-index: 3; }
 .hero .words { text-shadow: 0 0 18px rgb(var(--fogc) / .8); }
 [data-time=night] .hero .words { text-shadow: 0 0 18px rgb(0 0 0 / .6); }
 .lead { font-size: 1.12rem; color: var(--ink); max-width: 34ch; }

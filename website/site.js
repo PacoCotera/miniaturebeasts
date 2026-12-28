@@ -9,9 +9,8 @@
   var DPR = Math.min(window.devicePixelRatio || 1, 1.5), Q = 1;   /* Q: the canvas steps down in size on a slow screen */
   var stir = [], visible = true, W = 0, H = 0;
 
-  /* the picture's own numbers (2400 x 1350): face box that differs between the eye frames, the leaf tips that show through the fog, the moss lights */
+  /* the picture's own numbers (2400 x 1350): face box that differs between the eye frames, the moss lights (the leaves that show through the fog come from assets/leafmask.webp, cut from the picture) */
   var BOX = night ? [630, 450, 480, 320] : [540, 400, 640, 480];
-  var PEEKS = [[0.330, 0.222, 0.075], [0.268, 0.292, 0.058], [0.392, 0.290, 0.058], [0.556, 0.410, 0.085], [0.668, 0.585, 0.075]];
   var LIGHTS = [[255, 851], [1186, 942], [259, 1024], [1184, 1106], [348, 1168], [755, 1170], [1587, 1216]];
   var PERIOD = [4.6, 6.1, 5.2, 6.8, 4.2, 5.7, 6.4];   /* seconds: 4 to 7, one each */
   var PHASE = [0.12, 0.58, 0.83, 0.31, 0.70, 0.04, 0.47];
@@ -35,16 +34,16 @@
   var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   var FS = [
     '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
-    'uniform vec2 uRes,uBtn;uniform vec4 uCover,uBox;uniform sampler2D uBase,uClosed,uHalf;uniform vec2 uEye;',
+    'uniform vec2 uRes,uBtn;uniform vec4 uCover,uBox;uniform sampler2D uBase,uClosed,uHalf,uMask;uniform vec2 uEye;',
     'uniform float uTime,uCall,uZoom,uNight,uMaxR,uFog,uDpr;uniform vec3 uFogC;uniform vec3 uStir[8];',
-    'uniform float uGlow[7];uniform vec2 uGlowC[7];uniform vec3 uPeek[5];',
+    'uniform float uGlow[7];uniform vec2 uGlowC[7];',
     'float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
     'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}',
     'float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.;a*=.5;}return s;}',
     'void main(){',
     ' vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);',
     ' vec2 iuv=(p-uCover.zw)/uCover.xy;',
-    ' vec2 zo=vec2(.37,.40);iuv=zo+(iuv-zo)/uZoom;',
+    ' vec2 zo=vec2(1.,.40);iuv=zo+(iuv-zo)/uZoom;',
     ' vec3 col=texture2D(uBase,iuv).rgb;',
     ' vec2 fu=(iuv-uBox.xy)/uBox.zw;float inb=step(0.,fu.x)*step(fu.x,1.)*step(0.,fu.y)*step(fu.y,1.);fu=clamp(fu,0.,1.);',
     ' vec4 cl=texture2D(uClosed,fu);vec4 hf=texture2D(uHalf,fu);',
@@ -54,13 +53,12 @@
     ' if(uFog>0.){',
     '  vec2 q=p/uRes.y*2.2;float t=uTime;',
     '  float u=0.;vec2 dn=vec2(0.);',
-    '  if(uCall>=0.){vec2 dir=p-uBtn;float r=length(dir);u=clamp(r/uMaxR,0.,1.);dn=dir/(r+1.);q-=dn*(1.-exp(-uCall/700.))*.9*(1.-.5*u);}',
+    '  if(uCall>=0.){vec2 dir=p-uBtn;float r=length(dir);u=clamp(r/uMaxR,0.,1.);dn=dir/(r+1.)*smoothstep(0.,140.*uDpr,r);q-=dn*(1.-exp(-uCall/700.))*.9*(1.-.5*u);}',
     '  float n1=fbm(q*.9+vec2(t*.020,t*.006));n2=fbm(q*1.8+vec2(-t*.030,t*.010)+7.3);float n3=fbm(q*3.4+vec2(t*.045,-t*.012)+19.1);',
     '  float D=clamp(1.04+.50*(n1-.5)+.34*(n2-.5)+.18*(n3-.5),0.,1.);',
-    '  float pk=0.;for(int i=0;i<5;i++){float d=length((iuv-uPeek[i].xy)*vec2(1.778,1.));pk=max(pk,1.-smoothstep(0.,uPeek[i].z,d+(n2-.5)*.05));}',
-    '  D*=1.-.90*pk*pk*(3.-2.*pk);',
+    '  D*=1.-.92*texture2D(uMask,iuv).r;',
     '  float clear=0.,wl=0.;',
-    '  if(uCall>=0.){float at=300.+900.*u;clear=smoothstep(at-260.,at,uCall);wl=mix(.7,.12,smoothstep(1200.,3500.,uCall));}',
+    '  if(uCall>=0.){float fw=1.-smoothstep(.0,.62,length((iuv-vec2(.31,.38))*vec2(1.778,1.)));float uc=mix(clamp(u+.22,0.,1.),.12*u,fw*fw*(3.-2.*fw));float at=300.+900.*uc;clear=smoothstep(at-260.,at,uCall);wl=mix(.7,.12,smoothstep(1200.,3500.,uCall));}',
     '  float wisp=smoothstep(.50,.75,fbm(q*1.5+vec2(t*.03,-t*.015)+3.));',
     '  dens=mix(D,wisp*wl,clear);',
     '  float st=0.;for(int i=0;i<8;i++){float age=uStir[i].z;if(age>=0.){float d=length(p-uStir[i].xy)/(.17*min(uRes.x,uRes.y));st=max(st,exp(-age*1.5)*smoothstep(0.,.12,age)*(1.-smoothstep(.15,1.,d)));}}',
@@ -100,14 +98,13 @@
     var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     var a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    ['uRes', 'uBtn', 'uCover', 'uBox', 'uBase', 'uClosed', 'uHalf', 'uEye', 'uTime', 'uCall', 'uZoom', 'uNight', 'uMaxR', 'uFog', 'uDpr', 'uFogC', 'uStir', 'uGlow', 'uGlowC', 'uPeek']
+    ['uRes', 'uBtn', 'uCover', 'uBox', 'uBase', 'uClosed', 'uHalf', 'uEye', 'uTime', 'uCall', 'uZoom', 'uNight', 'uMaxR', 'uFog', 'uDpr', 'uFogC', 'uStir', 'uGlow', 'uGlowC', 'uMask']
       .forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
-    gl.uniform1i(U.uBase, 0); gl.uniform1i(U.uClosed, 1); gl.uniform1i(U.uHalf, 2);
+    gl.uniform1i(U.uBase, 0); gl.uniform1i(U.uClosed, 1); gl.uniform1i(U.uHalf, 2); gl.uniform1i(U.uMask, 3);
     gl.uniform4f(U.uBox, BOX[0] / 2400, BOX[1] / 1350, BOX[2] / 2400, BOX[3] / 1350);
     gl.uniform1f(U.uNight, night ? 1 : 0);
     var fc = night ? [92, 108, 140] : [244, 241, 232]; gl.uniform3f(U.uFogC, fc[0] / 255, fc[1] / 255, fc[2] / 255);
     gl.uniform2fv(U.uGlowC, new Float32Array(LIGHTS.reduce(function (o, l) { return o.concat([l[0] / 2400, l[1] / 1350]); }, [])));
-    gl.uniform3fv(U.uPeek, new Float32Array(PEEKS.reduce(function (o, p) { return o.concat(p); }, [])));
   }
 
   function frame(now) {
@@ -180,10 +177,11 @@
       return Promise.all([
         load(img.currentSrc || img.src),
         load('assets/' + (night ? 'night-face-closed-' : 'face-closed-') + w + '.webp'),
-        night ? null : load('assets/face-half-' + w + '.webp')
+        night ? null : load('assets/face-half-' + w + '.webp'),
+        load('assets/leafmask.webp')
       ]);
     }).then(function (l) {
-      texture(0, l[0]); texture(1, l[1]); texture(2, l[2] || l[1]);
+      texture(0, l[0]); texture(1, l[1]); texture(2, l[2] || l[1]); texture(3, l[3]);
       ready = true; root.classList.add('gl');
       if (still) frame(performance.now()); else requestAnimationFrame(loop);
     }).catch(giveUp);
