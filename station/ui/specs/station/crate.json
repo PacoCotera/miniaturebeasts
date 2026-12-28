@@ -261,6 +261,7 @@
    "note": "[copy] sheet 248 step 5 words, drafts: the editor was asked by bus (homecoming-3c-learned); a habit is the game's own name of it (WORD_NAME, data/habit-words.mjs), a landmark its own name from the map"
   },
   "room": "Vivarium",
+  "bench": "Companion",
   "receiptWords": {
    "onePod": "A pod",
    "pods": "{count} pods",
@@ -272,6 +273,7 @@
    "found": "You found",
    "toNursery": "To the Nursery",
    "toRoom": "Back to the room",
+   "toBench": "Back to the Companion",
    "manyFrom": 3,
    "titleLines": 2,
    "andMore": "and {count} more",
