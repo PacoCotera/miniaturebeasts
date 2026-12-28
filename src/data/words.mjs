@@ -77,7 +77,9 @@ export const WORD_LAST_HERE = 'here';
 export const WORD_HEARD = 'heard to the ';
 export const WORD_PRINTS_LEAD = 'her prints lead ';
 export const WORD_LAST_IN = 'in the ';
+export const WORD_LAST_ON = 'on the ';   // the heath: never "in the heath" (editor, design 12-27)
 export const WORD_LAND_NAME =['meadow', 'pond edge', 'rock field', 'wood', 'ford', 'cliff'];
+export const WORD_LAND_HEATH = 'heath';   // open ground in the Hills, where WORD_LAND_NAME says 'meadow' (editor, design 12-27)
 export const WORD_TURN_FRUIT = ['Fruit is back on one bush.', 'Fruit is back on ', ' bushes.'];
 // The turn's line of a herd: "The Loikas moved north." / "Unfamiliar creatures spread out." (the reference's realmTurn, :4119).
 export const WORD_TURN_WHO = ['The ', 'Unfamiliar creatures'];
@@ -85,7 +87,8 @@ export const WORD_TURN_MOVED = [' moved ', '.'];
 export const WORD_TURN_SPREAD = ' spread out.';
 // The turn's lines of the storm and where they say it was (the reference's PLACE_PHRASE, in the order of its PLACE_KIND: the four lands,
 // the river, the cliff): "A storm charged stones in the meadows." / "The storm reached stones near the cliff."
-export const WORD_TURN_PLACE = ['in the meadows', 'by the ponds', 'in the rock fields', 'in the woods', 'by the river', 'near the cliff'];
+export const WORD_TURN_PLACE = ['in the meadows', 'by the ponds', 'in the rock fields',
+  'in the woods', 'by the river', 'near the cliff', 'on the heath'];
 export const WORD_TURN_STORM = ['A storm charged stones ', 'The storm reached stones ', '.'];
 // "Young Loikas appeared in the woods." / "Young creatures appeared near the cliff." (a kind not known is not named)
 export const WORD_TURN_YOUNG = ['Young ', 'creatures', ' appeared ', '.'];

@@ -222,7 +222,8 @@ test("two crates in one dock open one after another, oldest first; the counters 
   assert.deepEqual({ e: c.shown.e, d: c.shown.d, s: c.shown.s }, before, "the bar holds the stores from before both crates");
   const first = c.num; for (const press of ["open", "pod", "supplies"]) crateIntent(h, "crate.next", "confirm");
   c = crateWords(h); assert.equal(c.shown.e, h.st.e - 3, "the first crate's supplies are in, the second's wait");
-  crateIntent(h, "crate.next", "confirm"); assert.equal(h.ui.crate.receipt, true, "nothing left to lift: this crate's receipt");
+  crateIntent(h, "crate.next", "confirm"); if (h.ui.crate.learned) crateIntent(h, "crate.next", "confirm");   // What you learned, when the trip taught anything
+  assert.equal(h.ui.crate.receipt, true, "nothing left to lift: this crate's receipt");
   assert.equal(crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg }, ui("crate.json")).line.ok, "To the next crate", "its ✓ says the next crate waits");
   crateIntent(h, "crate.next", "confirm");   // the receipt's ✓: the next crate
   c = crateWords(h); assert.ok(c.num > first, "the second crate is on the table, sealed"); assert.equal(c.queue, 0); assert.equal(h.ui.crate.opened, false);
@@ -259,6 +260,7 @@ test("a full crate then an empty one: the empty one's ✓ leaves to the Nursery"
   const { host: h, result: r } = dock({ pods: [1], trips: [{ n: 99, days: 2, walked: 3 }] });
   showCrate(h, r, "home");
   for (let press = 0; press < 5; press++) crateIntent(h, "crate.next", "confirm");   // open, pod, supplies, the receipt, its ✓
+  if (h.ui.crate.crate.num !== 99) crateIntent(h, "crate.next", "confirm");   // one more when What you learned came first
   assert.equal(h.ui.crate.crate.num, 99); assert.equal(h.ui.crate.opened, false);
   crateIntent(h, "crate.next", "confirm");
   assert.equal(h.ui.crate, null, "the empty crate closed"); assert.deepEqual(h.going.at(-1), "pods");
@@ -272,6 +274,8 @@ test("the receipt: the last ✓ and ← show it; its ✓ goes to the first pod o
   assert.equal(h.ui.crate.receipt, false);
   for (let press = 0; press < 3; press++) crateIntent(h, "crate.next", "confirm");   // open, the pod, the supplies
   assert.equal(h.ui.crate.receipt, false, "one thing is still to lift or the receipt is next");
+  crateIntent(h, "crate.next", "confirm");
+  assert.equal(h.ui.crate.receipt, false); assert.equal(h.ui.crate.learned, true, "the kinds he met: What you learned comes before the receipt");
   crateIntent(h, "crate.next", "confirm");
   const built = words(h);
   assert.equal(h.ui.crate.receipt, true); assert.equal(built.props.state, "receipt");
@@ -291,6 +295,35 @@ test("the receipt: the last ✓ and ← show it; its ✓ goes to the first pod o
   crateIntent(none.host, "crate.next", "confirm");
   assert.equal(none.host.going.at(-1), "home", "✓ with no pod: the room");
   assert.equal(none.host.ui.homeSaid, "Home: 3 Energy, 3 Data, 4 Essence");
+});
+
+// homecoming-3c: What you learned sits between the last lift and the receipt, and only the rows that have something are sent.
+test("What you learned: the kinds, the habits in the game's words and the landmarks with their pictures; a row with nothing is not sent; a trip that taught nothing skips it", () => {
+  const crateSpec = ui("crate.json"), LW = crateSpec.strings.learned;
+  const learned = (change) => { const docked = dock({ change }); showCrate(docked.host, docked.result, "home"); for (let press = 0; press < 4; press++) crateIntent(docked.host, "crate.next", "confirm"); return docked.host; };
+  const build = (host) => crateBuild({ st: host.st, ui: host.ui.crate, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec);
+  const all = learned((crate) => { crate.met = [0, 1]; crate.habits = [2, 6]; crate.landmarks = ["Hollow Tree", "Cleft Stone", "Reedpool", "Windstep"]; crate.landmarkKinds = [0, 2, 3, 1]; });
+  assert.equal(all.ui.crate.learned, true); assert.equal(all.ui.crate.receipt, false);
+  const page = build(all);
+  assert.equal(page.props.state, "learned"); assert.equal(page.props.regions.head, LW.head); assert.equal(page.props.regions.sub, "");
+  const rows = page.props.regions.learned;
+  assert.deepEqual(rows.kinds.items.map((one) => one.name), ["Loika", "Tuikis"]); assert.equal(rows.kinds.label, LW.kinds);
+  assert.deepEqual(rows.habits.lines, ["Loika \u00b7 calming a wary one", "Tuikis \u00b7 lighting her tail tip"]);
+  assert.deepEqual(rows.landmarks.items.map((one) => one.name), ["Hollow Tree", "Cleft Stone", "Reedpool", "Windstep"]);
+  assert.ok(rows.landmarks.items.every((one) => one.picture.startsWith("landmark:")), "each landmark kind has its painted piece");
+  assert.deepEqual(page.requests.filter((one) => one.kind === "landmark").map((one) => one.file), ["hollow-tree", "split-stone", "reed-bank", "pine-great"]);
+  assert.equal(page.line.ok, crateSpec.strings.last.receipt);
+  crateIntent(all, "crate.next", "confirm");
+  assert.equal(all.ui.crate.receipt, true, "✓ on What you learned goes on to the receipt");
+  const RW = crateSpec.strings.receiptWords, rec = build(all).props.regions.receipt.rows.slice(-3);
+  assert.deepEqual(rec.map((row) => row.label), [RW.met, RW.noted, RW.found], "the receipt carries what he learned, in words");
+  assert.deepEqual(rec.map((row) => row.lines), [["Loika, Tuikis"], ["a Loika calming a wary one, a Tuikis lighting her tail tip"], ["Hollow Tree, Cleft Stone, Reedpool, Windstep"]]);
+  assert.ok(rec.every((row) => row.keep), "the three rows hold their place when the page is full");
+  const one = learned((crate) => { crate.met = []; crate.habits = [2]; crate.landmarks = []; });
+  const only = build(one).props.regions.learned;
+  assert.deepEqual(Object.keys(only).sort(), ["habits", "picture"], "one row only: no empty headings");
+  const none = learned((crate) => { crate.met = []; crate.habits = []; crate.landmarks = []; });
+  assert.equal(none.ui.crate.receipt, true, "nothing learned: the page is skipped and the last lift goes to the receipt"); assert.equal(none.ui.crate.learned, false);
 });
 
 // The crate opens and he unpacks for many seconds: the pictures of where ✓ and ← go (the Nursery's group, or the room's) and the pod

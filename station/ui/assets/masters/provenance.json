@@ -8509,6 +8509,8 @@
   "vivarium-near-dusk-544x408": {"sha256":"8a9b4495341a866c12e5532dcc1336db40fd3b517add3136be7883791dd346c1","signed":"art director, near Vivarium verdict (57490118)","squeezed":"oxipng 10.2.1 -o 4 --strip safe"},
   "vivarium-near-night-544x408": {"sha256":"d04bfcb69af243d688dc48585e8fef98d48987511179638a1c534f084f9a9978","signed":"art director, verdict (night pair grade)","squeezed":"oxipng 10.2.1 -o 4 --strip safe"},
   "well-lit-64x64": {"sha256":"c5c68ef595a52897ae9044d2f11648256817c285b1dd1ee94286ae85073f5fae","signed":"cut by prototypes/ui/tools/cargo-cuts.py from placed masters, no painting (T-20261016-216); the art director signs at 1x in the Cargo captures","squeezed":"oxipng 10.2.1 -o 4 --strip safe"},
-  "wish-mark-12": {"sha256":"bb28471fb0603f7e8aed1bfa0be68b0f3fc515cd508fbe272eea293208106e32","signed":"AD 2026-10-23 23:53, b00a8b17","squeezed":"oxipng 10.2.1 -o 4 --strip safe"}
+  "wish-mark-12": {"sha256":"bb28471fb0603f7e8aed1bfa0be68b0f3fc515cd508fbe272eea293208106e32","signed":"AD 2026-10-23 23:53, b00a8b17","squeezed":"oxipng 10.2.1 -o 4 --strip safe"},
+  "mibi-face-S02-between-between-40x40": {"sha256":"3a6f2d18b0df710b7a412737bb47c858d754e206abbb778cd416e4cb258977f5","signed":"art desk, small faces for the Untuva and the Azkon (art 22cc9f, 2026-12-28; cut free like the other 40 px faces)","from":"pixel-desk/art-jobs/2026-12-27-small-faces-untuva-azkon/out/mibi-face-S02-between-between-40x40.png"},
+  "mibi-face-S07-between-between-40x40": {"sha256":"eee0861a86db667b740cf0f809df9063e1cdb29263ced605e83f13c48960ed8b","signed":"art desk, small faces for the Untuva and the Azkon (art 22cc9f, 2026-12-28; cut free like the other 40 px faces)","from":"pixel-desk/art-jobs/2026-12-27-small-faces-untuva-azkon/out/mibi-face-S07-between-between-40x40.png"}
  }
 }

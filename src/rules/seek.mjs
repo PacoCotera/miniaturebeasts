@@ -30,6 +30,7 @@ import { nap_habit_start } from './trundle.mjs';
 import { dew_start, dew_waits } from './habit.mjs';
 import { stand_hidden } from './stand.mjs';
 import { round_meal_end, round_over } from './round.mjs';
+import { round_pod_holds, round_pod_taker } from './pod-stop.mjs';
 import { where_of } from './where.mjs';
 
 const NO_FRUIT = -1;
@@ -270,6 +271,7 @@ function nap_after_meal(game, level, i, round) {
 // dig is full if it may shed, else idle.
 export function seek_eat_act(game, level, i) {
   const place = game_here(game);
+  if (round_pod_holds(game, i) === 1 && round_pod_taker(game, level, i) === 1) return;   // by a buried pod she stays to the part's end
   const left = place.cr_t[i] - 1;
   if (left > 0) {
     game_cr_state(game, i, ST_EAT, left);

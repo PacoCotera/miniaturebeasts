@@ -24,8 +24,8 @@ import { boot_failed } from './main-boot.mjs';
 
 const SIDES = [0, 1, 2, 3];   // N, S, W, E
 // sets: the sets in hand by the land's slot in the atlas; pending: the slots being fetched; ahead: the fetch of the places a land's
-// put-away text names, by slot; main: main's records { play, scene, loaded, resume }.
-const lands = { sets: new Map(), pending: new Set(), ahead: new Map(), main: null };
+// put-away text names, by slot; main: main's records { play, scene, loaded, resume }; press: the Dock waiting for a map.
+const lands = { sets: new Map(), pending: new Set(), ahead: new Map(), main: null, press: null };
 
 // Tells the two worlds of a pair of lands of each other, wherever their slots lie beside one another.
 function link(world) {
@@ -45,6 +45,7 @@ export function cross_begin(own, main) {
   lands.pending = new Set();
   lands.ahead = new Map();
   lands.main = main;
+  lands.press = null;
   for (const set of own) { link(set.world); away_ahead(main.play, set); }
   away_refill(main.play);
   lm_lands_ahead(main.play);
@@ -64,6 +65,24 @@ function lm_lands_ahead(play) {
     const slot = code === 0 ? -1 : ((code - 1) / LM_SPAN) | 0;
     if (slot >= 0 && !lands.sets.has(slot) && !lands.pending.has(slot)) cross_fetch(play, slot);
   }
+}
+
+// Are the lands the landmarks of the walk and of the trips waiting name still on their way? A Dock pressed now would send such a
+// landmark as none, for good: the press waits (cross_landmarks_hold) and is made when the last of them is in.
+function lm_lands_pending(game) {
+  for (const code of [...game.trip.lm, ...game.dock.trip_lm]) if (code !== 0 && lands.pending.has(((code - 1) / LM_SPAN) | 0)) return true;
+  return false;
+}
+export function cross_landmarks_hold(game, press) {
+  if (!lm_lands_pending(game)) return false;
+  lands.press = press;
+  return true;
+}
+function lm_lands_arrived() {
+  if (lands.press === null || lm_lands_pending(lands.main.play.game)) return;
+  const press = lands.press;
+  lands.press = null;
+  press();
 }
 
 // The places the put-away text of the land of `set` names are fetched (a land is whole when he comes back to it, not only its edge): the
@@ -102,11 +121,13 @@ function cross_fetch(play, slot) {
   const home = lands.sets.get(LAND_MEADOWS);
   set_fetch({ blocked: home.blocked, set: home.tiles }, play.rec.seed, slot).then((got) => {
     lands.pending.delete(slot);
-    if (got.fail.code !== LOAD_OK) return;   // not baked or not whole: the side reads "more land"
-    lands.sets.set(slot, got.set);
-    away_ahead(play, got.set);
-    link(play.held);
-    land_linked(play.game, play.held);
+    if (got.fail.code === LOAD_OK) {   // else not baked or not whole: the side reads "more land"
+      lands.sets.set(slot, got.set);
+      away_ahead(play, got.set);
+      link(play.held);
+      land_linked(play.game, play.held);
+    }
+    lm_lands_arrived();
   });
 }
 

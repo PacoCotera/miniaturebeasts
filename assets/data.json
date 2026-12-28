@@ -106,7 +106,7 @@
   {
    "name": "words/ease-words",
    "file": "src/data/ease-words.mjs",
-   "sha256": "8e1b90f78ec90660b359a1989b304433869317a79693f91897d4a8fe10c6ab32",
+   "sha256": "e81d28df4fc7fdec44fb58a0aebb8abab01515adb73edca863d8648836bd3374",
    "origin": "game",
    "path": [
     "prototypes/exploration/index.html",
@@ -294,7 +294,7 @@
   {
    "name": "words/words",
    "file": "src/data/words.mjs",
-   "sha256": "6c2dce3a10d196eafe133a5fd6500242ced71cbc80e366fdac80fdf6a7a8b372",
+   "sha256": "c25f23ec1b688b9da8a539ce3133c315a6c731e8235a87b7eae73f348be904f2",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",

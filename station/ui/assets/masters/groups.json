@@ -110,7 +110,17 @@
    "crate-inside-992x480",
    "crate-open-done-230x176",
    "crate-sealed-432x272",
-   "crate-shadow-432x24"
+   "crate-shadow-432x24",
+   "mibi-face-S01-between-dark-40x40",
+   "mibi-face-S02-between-between-40x40",
+   "mibi-face-S03-between-between-40x40",
+   "mibi-face-S04-between-between-40x40",
+   "mibi-face-S05-between-between-40x40",
+   "mibi-face-S07-between-between-40x40",
+   "mibi-face-S08-between-between-40x40",
+   "mibi-face-S12-between-between-40x40",
+   "mibi-face-S17-between-between-40x40",
+   "mibi-face-S20-between-between-40x40"
   ],
   "create": [
    "capsule-bar-lit-145x224",
