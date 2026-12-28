@@ -36,6 +36,30 @@ export const K_FIXED = ['tree-broad', 'tree-autumn', 'bush-big', 'bush-round', '
     'tall-grass-b', 'tall-grass-m', 'tall-grass-bm',
   'shrub-1', 'shrub-2', 'shrub-3', 'shrub-4', 'pebbles-a', 'pebbles-b', 'pebbles-c', 'lily-pad', 'lily-pad-flower'];
 
+// The landmarks' codes come after every word of the pin's rules (156): a word's code is a salt of the hash and a place in the tables, so
+// the pin's own words keep theirs. decor_rules checks them.
+export const K_STONE = 156;     // the Watch Stone's picture (the Hills)
+export const K_ROOT = 157;      // the Great Root's picture (the Tallwood)
+// The landmarks the pin does not have (docs/land-maker-port.md): a drawn landmark of a biome, one a land (an atlas slot of that biome).
+// word: its sprite's kind; biome: the rules' word; pic: [width, height, foot x, foot y] of its picture in pixels (the tile set's sprite,
+// foot = bottom row); foot: the tiles it stands on, from its own tile (dx, dy pairs: the tile set's footprint of the sprite); clear: the
+// box of ground a site needs, tiles round the site; keep: the box where the pin's props may not be (none but trees, and those are taken
+// away when `clears` says so); below, side: rows below the place's top edge and columns in from its sides that the whole picture needs;
+// knoll: the site stands on raised ground (a knoll's top); deep: tiles of the wood's own ground it needs all round.
+export const LMK = [
+  {
+    kind: K_STONE, word: 'standing-stone-tall', biome: 'downs', pic: [80, 143, 64, 142], foot: [-1, 0, 0, 0], knoll: true, deep: 0,
+    clears: false, below: 4, side: 1, clear: { left: 3, right: 3, up: 4, down: 2 }, keep: { left: 3, right: 3, up: 3, down: 2 },
+  },
+  {
+    kind: K_ROOT, word: 'great-root', biome: 'tallwood', pic: [250, 250, 125, 249],
+    foot: [-1, 0, 0, 0, 1, 0, -2, -1, -1, -1, 0, -1, 1, -1, 2, -1], clears: true, knoll: false, deep: 8, below: 7, side: 4,
+    clear: { left: 3, right: 3, up: 2, down: 1 }, keep: { left: 3, right: 3, up: 2, down: 1 },
+  },
+];
+// Tiles a site keeps from its slot's border: more than the widest keep-off box, so no box crosses into a neighbour land.
+export const LMK_MARGIN = 8;
+
 // The meadow scatter's plants (map-rules meadow.scatter): a kind of the rule is one or more slots of the set, each drawn in three sizes.
 export const SC_KINDS = ['flower-pink', 'flower-white', 'flower-yellow', 'flower-blue', 'tuft', 'clump', 'shrub', 'bush', 'fleck'];
 export const SC_SLOTS = [['flowers-1'], ['flowers-2'], ['flowers-3'], ['flowers-blue-pair'], ['tufts-1', 'tufts-2', 'tufts-3'],
@@ -49,7 +73,7 @@ export const STEP_GROWN = 2;
 
 export const TAG = { SEED: 100, POS: 200, JIT: 300, GROW: 400, SIZE: 500, KIND: 600, USE: 700, HOLLOW: 800, CLUMP: 900, FLOWER: 910,
     FLKIND: 920, FLOFF: 930, TUFT: 940, TUFTKIND: 950, NUDGE: 960, REED: 970,
-  PAD: 980, PEB: 990, MEM: 1000, SHRUB: 1010, REEDB: 1020, FLECK: 1030, OVERLAP: 1040, ROCK: 1050, SC: 1060, GROUND: 1100 };
+  PAD: 980, PEB: 990, MEM: 1000, SHRUB: 1010, REEDB: 1020, FLECK: 1030, OVERLAP: 1040, ROCK: 1050, SC: 1060, GROUND: 1100, LMK: 1200 };
 
 export const CS = 16;              // the coarse cells of the seed index, in tiles
 export const REGROW_SPARSE = 0.2;  // the share of the trees a ring took that grows again where trees are sparse

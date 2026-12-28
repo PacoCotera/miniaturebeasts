@@ -48,7 +48,7 @@ import { end_build, end_tally_running } from './ui/end.mjs';
 import { log_build } from './ui/log.mjs';
 import { map_ask, map_line_show, map_card_show, map_finding, peek_landmark_line } from './ui/map.mjs';
 import { map_hold } from './ui/map-layers.mjs';
-import { gift_windstep } from './rules/call-next.mjs';
+import { gift_farther } from './rules/call-next.mjs';
 import { screen_build, card_icons_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip,
   screen_hide_band, screen_docked } from './ui/screen.mjs';
 import {
@@ -252,7 +252,7 @@ function hold_set(on) {
   const hold = screen_hold(play);
   if (hold === HOLD_MAP && on === 1) map_hold();
   play.peeking = on === 1 && hold === HOLD_PEEK ? 1 : 0;
-  if (play.peeking === 1) { pan_end(pan); gift_windstep(play.game, play.game.world); }   // look around reads a Windstep's eight
+  if (play.peeking === 1) { pan_end(pan); gift_farther(play.game, play.game.world); }   // look around reads a Windstep's or a knoll's eight
   view_redraw();
 }
 
@@ -325,7 +325,7 @@ async function game_begin(seed, record) {
   const side = side_take(record, set.world.realm);   // a game saved before format 17 kept its Log and her met rows beside the save
   const next = game_new();
   if (resume_open(record, next, set.world) !== SAVE_OK) return load_failure(LOAD_ERR_NOT_HELD, LOAD_PART_PLACES, 0, '');
-  await cassettes_open(next, seed, got.home);   // the realm's cassettes are the Meadows' creatures', wherever he is
+  await cassettes_open(next, seed);   // the realm's cassettes: every kind's set, made from the seed
   play.game = next;
   scene.game = play.game;
   play.held = set.world;

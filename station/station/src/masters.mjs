@@ -67,6 +67,7 @@ export function createMasterLoader({ fetch: fx = (...a) => fetch(...a), decode =
     if (warm.length && (q.pending > 0 || q.size > 0) && !warmTimer) warmTimer = setTimeout(() => { warmTimer = null; warmNext(); }, 250);
   };
   let warmTimer = null;
+  const aheadDone = new Set();   // asked for ahead once: a later sync does not queue it again
   const loader = {
     // fetches the index and the boot set (every master that is not a room picture, plus the pictures of opts.room), and returns (the other rooms wait for background())
     // the light now on (opts.light, then setLight) picks which pictures of a room are the boot's
@@ -109,6 +110,14 @@ export function createMasterLoader({ fetch: fx = (...a) => fetch(...a), decode =
       if (!mine.length) return Promise.resolve();
       enqueue(mine, true); return settled(mine).then(() => {});
     },
+    // a picture a screen is about to need in the light now on (`named` makes its id from a painting's name: a sleeper's page, the room's near painting): moved to the front of the cache warm, fetched and dropped as the rest of it, so the page's own ensure finds it in the HTTP cache
+    ahead(named) {
+      const light = lazyLight(); if (!light) return;
+      const mine = [light].flat().map((name) => byId.get(named(name))).filter((it) => it && !it.placed && !it.queued && !aheadDone.has(it.id));
+      if (!mine.length) return;
+      for (const it of mine) aheadDone.add(it.id);
+      warm = [...mine, ...warm.filter((it) => !mine.includes(it))]; warmNext();
+    },
     // the ids of a screen's group (groups.json), or []
     groupOf(screen) { return groups?.[screen] ?? []; },
     isLazy() { return !!groups; },
@@ -135,6 +144,7 @@ export const loadRoomsInBackground = () => current?.background();
 export const ensureRoom = (room) => (current ? current.ensureRoom(room) : Promise.resolve());
 export const roomLoaded = (room) => (current ? current.roomLoaded(room) : true);
 export const ensureMasters = (ids, o) => (current ? current.ensure(ids, o) : Promise.resolve());   // the pictures placed (the front of the queue); resolves at once when the masters load whole
+export const aheadMasters = (named) => current?.ahead(named);   // fetch ahead what a screen will need in the light now on (the cache warm, in front); nothing when the masters load whole
 export const screenGroup = (screen) => (current ? current.groupOf(screen) : []);
 export const mastersOnDemand = () => !!current?.isLazy();
 export const setRoomLight = (fn) => current?.setLight(fn);   // the light now on, for the rooms' pictures (on demand: a room needs only that light's)

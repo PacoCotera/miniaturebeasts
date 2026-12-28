@@ -110,7 +110,7 @@ const PLANT_NAMES = ['flowers', 'tufts', 'clump', 'shrub', 'bush'];
 const TILESET = JSON.parse(readFileSync(new URL('../../assets/tiles/tileset.json', import.meta.url), 'utf8'));
 
 test('the plant classes are exactly the sprites of the tile set the reference\'s PLANT_DECAL matches', () => {
-  assert.equal(TILESET.sprites.length, 196);
+  assert.equal(TILESET.sprites.length, 198);
   const classes = [PLANT_FLOWERS, PLANT_TUFTS, PLANT_CLUMP, PLANT_SHRUB, PLANT_BUSH];
   TILESET.sprites.forEach((sprite, number) => {
     const found = /^sc-(flowers|tufts|clump|shrub|bush)/.exec(sprite.kind);

@@ -1,11 +1,16 @@
 // Where the Probe's sweep says a thing lies in the place he stands in, while it is out of sight and not taken: a charged stone (the
 // sweep's bolt) on a tile he has not seen, or a pod not found yet (its slow beat). The bottom line says its way ("charged stone north")
 // and the map's card its side of the place ("a charged stone · north side"). Reads only: nothing is drawn and nothing changes.
-import { SWEEP_BEAT, SWEEP_BOLT, SWEEP_WARM } from '../data/map.mjs';
+import { SWEEP_BEAT, SWEEP_BOLT, SWEEP_WARM, SWEEP_READ } from '../data/map.mjs';
 import { FEAT_STONE } from '../data/pieces.mjs';
 import { MSG_NONE } from '../data/codes.mjs';
-import { game_here } from './game.mjs';
+import { game_here, game_place } from './game.mjs';
 import { WAY_N, WAY_NE, WAY_E, WAY_SE, WAY_S, WAY_SW, WAY_W, WAY_NW, WAY_CLOSE } from '../data/walk.mjs';
+
+// A Call read the place: the map draws it one step lighter until he walks it (the next sweep keeps the bit).
+export function game_sweep_mark_read(game, slot) {
+  game_place(game, slot).signs |= SWEEP_READ;
+}
 
 // The sweep's arrival line of the place at `cell` is spent (-1: an arrival makes it due again).
 export function game_set_sweep_told(game, cell) {

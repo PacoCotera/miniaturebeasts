@@ -77,7 +77,7 @@ function press_new() {
     partner: -1,                  // writer: state/partner.mjs. The dock's mibi that walks with him, -1 for none. Not saved.
     msg_kind: MSG_NONE,           // writer: game_set_msg, game_msg_clear. What the message box says; the words are data/words.mjs's.
     msg_a: 0,
-    msg_b: 0, sweep_told: -1,   // writer: state/sweep-find.mjs. The cell whose sweep arrival line is spent. Not saved.
+    msg_b: 0, sweep_told: -1, knoll_read: -1,   // not saved: sweep_told (sweep-find.mjs), knoll_read (landmark-gift.mjs)
     ev_kind: new Uint8Array(EVENT_MAX),   // writer: game_emit, game_events_clear
     ev_a: new Int16Array(EVENT_MAX),
     ev_b: new Int16Array(EVENT_MAX),
@@ -97,7 +97,7 @@ function day_new() {
     note_pri: new Uint8Array(NOTE_MAX),
     note_age: new Uint8Array(NOTE_MAX),
     note_n: 0,
-    tells_made: 0, beats_made: 0, // writer: game_told_put, habit_play. Every tell and beat line shown: a hold stops at one. Run-time.
+    tells_made: 0, beats_made: 0, stops_made: 0, // writer: game_told_put, habit_play, pod_eat. A hold stops at one. Run-time.
     note_made: 0,                 // writer: game_note_add. Every note made, kept or not: a wait reads the difference. Run-time.
     held_kind: new Uint8Array(NOTE_MAX),    // writer: game_held_set, game_held_clear
     held_a: new Int32Array(NOTE_MAX),

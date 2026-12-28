@@ -21,11 +21,11 @@ export const TILES_ENTRY_FADE = 15;            // 256 numbers: the table the map
 export const TILES_ENTRIES = 16;
 
 export const TILES_PALETTE_N = 208;
-export const TILES_SPRITE_N = 196;
+export const TILES_SPRITE_N = 198;
 export const TILES_TILE_N = 389;
 export const TILES_BLOCKED_N = 22;
 export const TILES_ATLAS_BYTES = 916992;         // 398 frames of TILE x TILE
-export const TILES_SPRITE_ATLAS_BYTES = 177809;
+export const TILES_SPRITE_ATLAS_BYTES = 227405;
 export const SPRITE_NO_CROWN = 65535;
 export const FAM_SWEEPS = 1;                   // a sprite_fam: tall grass
 export const SPRITE_FLAG_HOLLOW = 2;           // a bit of sprite_flag: the hollow trunk, which makes a hiding place

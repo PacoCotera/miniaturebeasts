@@ -12,7 +12,7 @@
 //   cell_near(list, lx, ly, r)   how many entries of a point list lie within r tiles (Chebyshev) of the tile
 //   cell_near_terrain(S, lx, ly, r, mask)   1 when a tile within r of it has a terrain the mask marks
 import { TV_THICKET, TV_PATH, TV_CLIFF } from './terrain-k.mjs';
-import { FAM_TREES, FAM_ROCKS, FAM_BUSHES, FAM_LANDMARK } from './decor-k.mjs';
+import { FAM_TREES, FAM_ROCKS, FAM_BUSHES, FAM_LANDMARK, K_HOLLOW } from './decor-k.mjs';
 import { decor_is_lip, decor_footprint } from './decor.mjs';
 import { land_plan } from './plan.mjs';
 import { land_content } from './content.mjs';
@@ -100,7 +100,7 @@ export function cell_props(S) {
     if (fam === FAM_TREES) list_add(S, S.trees, x, y);
     else if (fam === FAM_ROCKS) list_add(S, S.rocks, x, y);
     else if (fam === FAM_BUSHES) list_add(S, S.bushes, x, y);
-    else if (fam === FAM_LANDMARK) list_add(S, S.hollow, x, y);
+    else if (fam === FAM_LANDMARK && S.props.kind[i] === K_HOLLOW) list_add(S, S.hollow, x, y);
     if (S.pics.n < PROP_CAP) prop_pic(S, i);
     else S.over++;
   }

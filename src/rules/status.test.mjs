@@ -25,7 +25,7 @@ import { GOAL_POD, GOAL_FRUIT, LAST_NO_WAY, MSG_TAKE_ASK } from '../data/codes.m
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { day_level } from './day.mjs';
-import { ID_MAX, NO_LOIKA } from '../data/night.mjs';
+import { NO_LOIKA } from '../data/night.mjs';
 import { LEFT_FRUIT, LEFT_KINDS, HOW_SLAB, FEAT_SLAB, UNDER_MAT } from '../data/hold.mjs';
 import { DIR_UP, DIR_LEFT, DIR_RIGHT, FEAT_BUSH, WAY_N, WAY_S, WAY_SW, WAY_E, WAY_W } from '../data/walk.mjs';
 import { MAP_W } from '../data/expedition.mjs';
@@ -60,7 +60,7 @@ function at(lv, x, y, dir) {
 
 test('status_new: a record of plain numbers, nothing marked, the names and counts sized for the realm and the kinds', () => {
   const out = status_new();
-  assert.equal(out.names.length, ID_MAX);
+  assert.equal(out.names.length, 0);   // a new record holds no names: status_fill points it at the game's table
   assert.equal(out.lcount.length, LEFT_KINDS);
   assert.equal(out.lway.length, LEFT_KINDS);
   assert.equal(out.near, LEFT_FRUIT);
@@ -73,8 +73,8 @@ test('status_new: a record of plain numbers, nothing marked, the names and count
 test('status_new: each call makes its own record', () => {
   const a = status_new();
   const b = status_new();
-  a.names[3] = 9;
-  assert.equal(b.names[3], 0);
+  a.lcount[3] = 9;
+  assert.equal(b.lcount[3], 0);
 });
 
 test('status_fill: a bush with fruit in front: the check button picks, the front is the bush, and nothing is marked (only slabs, pods and a sleeper are)', () => {
