@@ -143,3 +143,12 @@ export function frame_focus_set(on) {
 export function frame_on_storage(key, fn) {
   window.addEventListener('storage', (event) => { if (event.key === key || event.key === null) fn(); });
 }
+
+// The frame, still loading, takes the keyboard (nothing of ours listens in it yet): while `companion()` says 1 the keys are handed back to
+// the page. After the blur has settled, as the focus moves only then.
+export function frame_keys_stay(companion) {
+  window.addEventListener('blur', () => {
+    if (document.activeElement !== st.frame || companion() === 0) return;
+    setTimeout(() => { if (companion() === 1) frame_focus_set(0); }, 0);
+  });
+}
