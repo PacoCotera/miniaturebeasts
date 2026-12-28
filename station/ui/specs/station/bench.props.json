@@ -76,6 +76,11 @@
       }
      }
     },
+    "lasttrip": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {}
+    },
     "plates": {
      "type": "object",
      "required": [
@@ -178,12 +183,13 @@
       "plates",
       "switch",
       "door",
+      "lasttrip",
       "slot"
      ]
     },
     "targets": {
      "type": "array",
-     "maxItems": 4,
+     "maxItems": 5,
      "items": {
       "type": "object",
       "required": [
@@ -198,13 +204,16 @@
          "plates",
          "switch",
          "door",
+         "lasttrip",
          "slot"
         ]
        },
        "group": {
         "enum": [
          "plates",
-         "module"
+         "module",
+         "door",
+         "trip"
         ]
        },
        "enabled": {
