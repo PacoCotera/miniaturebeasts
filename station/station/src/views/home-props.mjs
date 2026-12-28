@@ -126,16 +126,17 @@ export const groupOf = (r, rules) => (rules.nocturnal.includes(r.species) ? "noc
 // One grown mibi stays up in the evening (evening-player.md, build 1). Who: of the grown mibis at home that are not of the nocturnal group (they are awake at night anyway), the one whose last care moment is longest ago
 // (care.lastTurn, never = -1 first, then the lower id); a kind with a care moment is picked before one without. She is the one until anybody at home has had a moment this turn (offered, held or let pass): then nobody is up, until
 // the next ended expedition changes the turn. `on` (the id of a moment that is on now) keeps her up while it lasts. Returns her id or null; restOf takes it as its last argument and keeps her awake.
-export function upOf(st, sv, settings, time, rules, on = null) {
+export function upOf({ st, sv, settings }, time, rules, on = null) {
   if (time == null || !rules) return null;
   const grown = S.homeMibis(st, sv).filter((mb) => S.mibiStage(st, mb, settings) !== "juvenile" && !rules.nocturnal.includes(S.speciesOf(mb)));
   if (on != null && grown.some((mb) => String(mb.id) === String(on))) return String(on);
   if (grown.some((mb) => C.lastTurn(mb) === (st.turn | 0))) return null;
-  const withCare = grown.filter(C.hasCare), pick = (withCare.length ? withCare : grown).slice().sort((a, b) => C.lastTurn(a) - C.lastTurn(b) || a.id - b.id)[0];
+  const withCare = grown.filter(C.hasCare), pick = (withCare.length ? withCare : grown).slice().sort((one, two) => C.lastTurn(one) - C.lastTurn(two) || one.id - two.id)[0];
   return pick ? String(pick.id) : null;
 }
 // restOf over a list of the household's mibis (the one place that builds its records): the rule above applied.
-export const restHere = (st, sv, settings, time, rules, list, on = null) => restOf(list.map((mb) => ({ id: String(mb.id), seed: hash(mb.id), species: S.speciesOf(mb), stage: S.mibiStage(st, mb, settings) })), time, rules, upOf(st, sv, settings, time, rules, on));
+export const restHere = (ctx, time, rules, list, on = null) => restOf(list.map((mb) => ({ id: String(mb.id), seed: hash(mb.id), species: S.speciesOf(mb), stage: S.mibiStage(ctx.st, mb, ctx.settings) })), time, rules, upOf(ctx, time, rules, on));
+// ctx: { st, sv, settings }
 export function restOf(here, time, rules, up = null) {
   const W = rules.windowS, out = {}, groupOf_ = (r) => groupOf(r, rules);
   const flips = {};   // id -> { settle, wake } in seconds of the day
@@ -225,7 +226,7 @@ export function livingOf(m, R, req, ph, L) {
     const look = lookOf(st, mb, size, settings), figure = curl ? curl.figure : nap && !standing ? null : figureOf(st, mb, size, settings, m.view ?? "home");
     return { id: String(mb.id), name: mb.name, stage: look.stage, picture: curl ? req(curl.request) : pic(mb, size), ...(figure ? { figure } : {}), waiting: false, ...extra };
   };
-  const rules = m.rules ?? null, rest = m.time != null && m.restRules ? restHere(st, sv, settings, m.time, m.restRules, here, m.care?.id ?? null) : null;   // the residents at home; never one out
+  const rules = m.rules ?? null, rest = m.time != null && m.restRules ? restHere(m, m.time, m.restRules, here, m.care?.id ?? null) : null;   // the residents at home; never one out
   // who is shown (R4b): at most rules.show.max, Home's own cap when lower; the focused mibi and the one met are always among them, then the fresh
   const max = rules ? Math.min(rules.show.max, R.resident.max ?? rules.show.max) : Infinity, ui = { focus: m.ui?.focus ?? null, meet: m.ui?.meet ?? null };
   const rec = rules && m.time != null ? here.map((mb) => { const r = { id: String(mb.id), species: S.speciesOf(mb), stage: stageOf(mb) }; return { id: r.id, stage: r.stage, born: mb.born ?? 0, night: nightOf(r, m.time, rules), fresh: freshOf(r, mb.roomSince, m.now, m.time, rules), roomSince: mb.roomSince ?? null }; }) : [];

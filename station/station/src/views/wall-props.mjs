@@ -97,7 +97,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   const cmb = pairing ? cardMibi(ringId) ?? cardMibi(lastId) ?? ordered[0] ?? null : cardMibi(ringId) ?? cardMibi(lastId) ?? ordered[0] ?? null;   // only a mibi of the row shown: an empty row shows no card (the list opened on your land with none, or a stale last, showed one at home)
 
   // ---- the sleepers (a mibi at home, by the Station time) ----
-  const here = all.filter((x) => whereOf(st, sv, x) === "room"), rest = m.time != null && m.rules?.rest ? restHere(st, sv, settings, m.time, m.rules.rest, here) : {};
+  const here = all.filter((x) => whereOf(st, sv, x) === "room"), rest = m.time != null && m.rules?.rest ? restHere({ st, sv, settings }, m.time, m.rules.rest, here) : {};
 
   // ---- the cells ----
   const view = step.view, size = step.size, targets = [], regions = {};
