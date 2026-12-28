@@ -30,7 +30,8 @@ export const withPair = (crate, rec) => ({ ...crate, pair: rec?.pair ?? null });
 
 // The empty crate of a trip that carried nothing home (state.mjs emptyTrips), as crateOf gives a crate: nothing in it.
 export const emptyCrateOf = (rec) => ({
-  num: rec.num, days: rec.days | 0, walked: rec.walked | 0, pair: rec.pair ?? null, met: [], gained: { energy: 0, data: 0, essence: 0 }, things: [],
+  num: rec.num, days: rec.days | 0, walked: rec.walked | 0, pair: rec.pair ?? null, met: [], gained: { energy: 0, data: 0,
+    essence: 0 }, things: [],
 });
 
 // What the receipt keeps of a pod: its kind and its ground.
