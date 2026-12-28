@@ -7,7 +7,7 @@
 // that it clears (decor.mjs decor_base_props), and the picture lies whole inside its place (the cell of CW x CH tiles).
 import { TERR, H, TAG, LMK, LMK_MARGIN, FAM_TREES, FAM_LANDMARK, is_open } from './decor-k.mjs';
 import { flags_of, way_zone } from './decor-class.mjs';
-import { slot_find, hollow_near, ring_tile, in_margin } from './decor-hollow.mjs';
+import { hollow_near, ring_tile, in_margin } from './decor-hollow.mjs';
 import { CW, CH } from './levels-k.mjs';
 
 const RINGS = 300;
@@ -138,15 +138,6 @@ export function lmk_sites_in(decor, x0, y0, x1, y1) {
       out.count++;
     }
   }
-}
-
-// The site of the kind (its index in LMK) in the atlas place (ax, ay), made if not yet: 1 and out { x, y }, or 0.
-export function lmk_site_of(decor, k, ax, ay, out) {
-  const slot = slot_find(decor.L, ax, ay);
-  if (slot < 0 || site_state(decor, slot, k) !== 2) return 0;
-  out.x = decor.lmk.x[slot * KINDS + k];
-  out.y = decor.lmk.y[slot * KINDS + k];
-  return 1;
 }
 
 // The first slot whose box holds the tile, or -1.

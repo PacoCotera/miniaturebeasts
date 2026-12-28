@@ -1,12 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { make_decor } from '../../tools/rigs/decor-fixture.mjs';
-import { lmk_site_of, lmk_sites_in, lmk_clears } from './decor-landmark.mjs';
+import { lmk_sites_in, lmk_clears } from './decor-landmark.mjs';
+import { slot_find } from './decor-hollow.mjs';
 import { decor_props_in, decor_footprint, decor_base_props } from './decor.mjs';
 import { props_list } from './decor-out.mjs';
 import { LMK, LMK_MARGIN, K_STONE, K_ROOT, FAM_LANDMARK, FAM_TREES, TERR } from './decor-k.mjs';
 import { flags_of } from './decor-class.mjs';
 import { CW, CH } from './levels-k.mjs';
+
+// The site of the kind (its index in LMK) in the atlas place (ax, ay): 1 and out { x, y }, or 0.
+function lmk_site_of(decor, k, ax, ay, out) {
+  const land = decor.L, slot = slot_find(land, ax, ay);
+  if (slot < 0) return 0;
+  lmk_sites_in(decor, land.sx0[slot], land.sy0[slot], land.sx1[slot], land.sy1[slot]);
+  const sites = decor.lmkSites;
+  for (let i = 0; i < sites.count; i++) {
+    if (sites.kind[i] !== LMK[k].kind || sites.x[i] < land.sx0[slot] || sites.x[i] > land.sx1[slot]) continue;
+    if (sites.y[i] < land.sy0[slot] || sites.y[i] > land.sy1[slot]) continue;
+    out.x = sites.x[i];
+    out.y = sites.y[i];
+    return 1;
+  }
+  return 0;
+}
 
 // The fixture's slot 1 (x 32 .. 63) as Hills, with a wide knoll (x 34 .. 61, y 12 .. 40) added to its raised block; its slot 0 (x 0 .. 31) as
 // Tallwood.
