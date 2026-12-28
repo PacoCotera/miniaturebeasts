@@ -483,6 +483,16 @@ export function sites_place(level, id, which, out) {
   out.x[0] = level.cw.sites.x[stones];   // her stones stand in where nothing nearer is found
   out.y[0] = level.cw.sites.y[stones];
   if (which === PLACE_CUP) feature_nearest(level, FEAT_CUP, out, PLACE_CUP_REACH, out);
-  if (which === PLACE_BURROW && feature_nearest(level, FEAT_HOLE, out, PLACE_HOLE_REACH, out) === 0) hollow_burrow(level, id, stones, out);
+  if (which === PLACE_BURROW) sites_burrow_own(level, id, out);
   return 1;
+}
+
+// Tuikis `id`'s burrow where it is a thing: a hole near her stones, else a hollow trunk or stone, into `out`; 0 when the place has neither
+// (her burrow is then her stones, and `out` holds them), or no site at all.
+export function sites_burrow_own(level, id, out) {
+  const stones = stones_site(level, id, PLACE_STONES, 0);
+  if (stones < 0) return 0;
+  out.x[0] = level.cw.sites.x[stones];
+  out.y[0] = level.cw.sites.y[stones];
+  return feature_nearest(level, FEAT_HOLE, out, PLACE_HOLE_REACH, out) === 1 ? 1 : hollow_burrow(level, id, stones, out);
 }

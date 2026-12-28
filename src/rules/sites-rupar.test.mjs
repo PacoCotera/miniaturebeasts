@@ -45,7 +45,8 @@ import { round_places_stand } from './round.mjs';
 import { cassettes_after_act } from './cassette.mjs';
 import { cassette_set } from '../state/cassette.mjs';
 import { night_rec_set } from '../state/night.mjs';
-import { CASSETTE_GROUND } from '../data/cassette.mjs';
+import { CASSETTE_GROUND, CASSETTE_WAITS } from '../data/cassette.mjs';
+import { round_cassette_thing } from './pod-stop.mjs';
 import { moment_ate } from './moment.mjs';
 import { TULIKO_NAMES, NAMES_BY_KIND, NAME_TAGS } from '../data/loika-names.mjs';
 import { HER_PLACES_OF_KIND, HAUNT_LEAVES, HAUNT_OPEN, HAUNT_TRUNK } from '../data/her.mjs';
@@ -643,6 +644,22 @@ test('a cassette lies beside the trunk of a known Tuliko, one tile off it', () =
   assert.equal(s.g.cassette.owner[k], TUL_ID);
   assert.ok(cheb(s.g.cassette.x[k], s.g.cassette.y[k], 19, 10) <= 2 && cheb(s.g.cassette.x[k], s.g.cassette.y[k], 19, 10) >= 1);
   assert.ok(i >= 0);
+});
+
+test('a Tuliko whose place has no tree keeps a quiet site for her trunk, and no cassette lies there, where a tree is one can', () => {
+  const s = tul_scene({ glade: [[10, 10]] });
+  const first = wild(s, { id: TUL_ID, sp: TULIKO, x: 5, y: 5 });
+  night_met_add(s.g.night, TUL_ID, TULIKO * 256 + 1);
+  night_rec_set(s.g.night, TUL_ID, HAB_SUN, REC_NOTED);
+  cassette_set(s.g.cassette, [{ no: 5 * 6, looks: ['a'] }]);
+  cassettes_after_act(s.g, s.lv);
+  assert.ok(first >= 0);
+  assert.equal(round_places_stand(s.g, s.lv, TUL_ID, -1, PLACE_TULIKO_TRUNK) >= 0, true);   // she still has her stand-in
+  assert.equal(s.g.cassette.state[5 * 6], CASSETTE_WAITS);
+  const grove = tul_scene({ groves: [[19, 10]] });
+  grove.lv.grid.tiles[10 * TUL_W + 19] = 1;
+  assert.ok(round_cassette_thing(grove.lv, TUL_ID, 5) >= 0);
+  assert.equal(round_cassette_thing(s.lv, TUL_ID, 5), -1);
 });
 
 test('two Tulikos that keep one bush both have a tile to stand on: the second takes one no picture hides her on', () => {

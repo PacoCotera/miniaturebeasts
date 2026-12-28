@@ -26,9 +26,11 @@ import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
 import { cr_can_stand, cr_manhattan, cr_apart, cr_tile_sheltered } from './cr-step.mjs';
 import { haunts_stand, haunts_beside, haunts_side } from './haunts.mjs';
-import { sites_place } from './sites.mjs';
+import { sites_place, sites_burrow_own } from './sites.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
-import { sites_rupar_place, sites_rupar_bank, sites_rupar_spread, sites_tuliko_place } from './sites-rupar.mjs';
+import {
+  sites_rupar_place, sites_rupar_bank, sites_rupar_spread, sites_tuliko_place, place_own, sites_tuliko_tree,
+} from './sites-rupar.mjs';
 import { sites_peplos_place } from './sites-peplos.mjs';
 import { sites_azkon_place } from './sites-azkon.mjs';
 import { sites_wickle_place } from './sites-wickle.mjs';
@@ -356,6 +358,15 @@ function at_bush(level) {
 // grass, the trunk, the burrow, the rocks), not where she stands by it; -1 when she has no such place.
 export function round_places_thing(level, id, which) {
   return id >= ID_MAX || place_drawn(level, id, which) === 0 ? -1 : PLACE_AT.y[0] * 256 + PLACE_AT.x[0];
+}
+
+// Is the thing place `which` of `id` names really in this place (a den at a rock face, a tree, a hole or a hollow), not the site that
+// stands in for it where it is not? The Wickle's grass, the Peplos's flowers and the Azkon's rocks are drawn only where they are.
+export function round_places_own(level, id, which) {
+  if (id >= ID_MAX) return 0;
+  if (rupar_place(which) === 1) return place_own(level, id, which, PLACE_AT);
+  if (which === PLACE_TULIKO_TRUNK) return sites_tuliko_tree(level, id, PLACE_AT);
+  return which === PLACE_BURROW ? sites_burrow_own(level, id, PLACE_AT) : 1;
 }
 
 // The place (a PLACE_*) the cassettes of block `block` lie beside: -1 for a kind with its own rule (a Loika's bed, an Untuva's bush).

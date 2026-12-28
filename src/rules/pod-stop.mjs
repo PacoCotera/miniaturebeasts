@@ -5,6 +5,7 @@ import { game_here } from '../state/game.mjs';
 import { cheb } from './cheb.mjs';
 import {
   dig_left, stand_by_tile, round_bush, round_last_stop, round_midday_bush, round_midday_eating, round_cassette_place, round_places_thing,
+  round_places_own,
 } from './round.mjs';
 
 // The place's first pod that lies buried (a Call may have shown it: she stays by it until it is dug), or -1.
@@ -65,8 +66,10 @@ export function round_last_bush(game, level, id) {
 }
 
 // The tile of the thing a cassette of block `block` lies beside (the hole, the flowers, the long grass, the trunk, the burrow, the rocks
-// of that place), -1 when creature `id` has none drawn or the block's kind has its own rule (a Loika's bed, an Untuva's bush).
+// of that place), -1 when creature `id` has none drawn, or her round keeps only a stand-in site where the thing is not (no den at a face,
+// no tree, no hole or hollow: a cassette must not lie where its words name nothing), or the block's kind has its own rule (a Loika's
+// bed, an Untuva's bush): the last case is -1 too, as before.
 export function round_cassette_thing(level, id, block) {
   const place = round_cassette_place(block);
-  return place < 0 ? -1 : round_places_thing(level, id, place);
+  return place < 0 || round_places_own(level, id, place) === 0 ? -1 : round_places_thing(level, id, place);
 }

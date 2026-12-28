@@ -113,14 +113,20 @@ function lies_here(game) {
   return 0;
 }
 
-// The creature of this place (its number in the place's list) of kind `sp` that a cassette may lie by: named, known, not gone home with
-// him and owning none; -1 when there is none.
-function candidate(game, sp) {
+// Is the thing a cassette of block `block` lies by really there for wild one `id`? A Loika's bed and an Untuva's bush have their own rule.
+function has_thing(lv, id, block) {
+  const own_rule = CASSETTE_BLOCK_SP[block] === CASSETTE_SP_LOIKA || CASSETTE_BLOCK_SP[block] === CASSETTE_SP_UNTUVA;
+  return own_rule || round_cassette_thing(lv, id, block) >= 0;
+}
+
+// The creature of this place (its number in the place's list) of kind `sp` that a cassette of block `block` may lie by: named, known, not
+// gone home with him, owning none and with her thing really in the place; the first such, else -1.
+function candidate(game, lv, sp, block) {
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
     const id = pl.cr_id[i];
     if (pl.cr_sp[i] !== sp || id >= ID_MAX || night_is_named(game.night, id) === 0 || game.night.home[id] !== 0) continue;
-    if (known(game, id, sp) === 1 && owns(game, id) === 0) return i;
+    if (known(game, id, sp) === 1 && owns(game, id) === 0 && has_thing(lv, id, block)) return i;
   }
   return -1;
 }
@@ -134,7 +140,7 @@ function step_of(cassettes, k, block) {
 // The next cassette of block `block` comes to lie, if a wild one is there to lie by and he knows enough of her kind; 1 when it did.
 function put_next(game, lv, block, land) {
   const cassettes = game.cassette, pl = game_here(game), sp = CASSETTE_BLOCK_SP[block], k = next_waiting(cassettes, block);
-  const who = k < 0 ? -1 : candidate(game, sp);
+  const who = k < 0 ? -1 : candidate(game, lv, sp, block);
   if (who < 0 || known_count(game, sp) < step_of(cassettes, k, block)) return 0;
   const at = place_of(game, lv, who, block);
   if (at.tile < 0) return 0;
