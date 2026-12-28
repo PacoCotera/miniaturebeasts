@@ -4,7 +4,7 @@
 import { FEAT_SLAB } from './data/hold.mjs';
 import { CARD_NAMES } from './data/cards.mjs';
 import { MSG_CASSETTE_CARD } from './data/codes.mjs';
-import { cassette_set, cassette_put, cassette_take } from './state/cassette.mjs';
+import { cassette_set, cassette_put, cassette_own, cassette_take } from './state/cassette.mjs';
 import { game_set_msg, game_here, game_set_pos, game_light_spend, game_emit, game_events_clear } from './state/game.mjs';
 import { slab_x_now, slab_y_now, podw_put, podw_set_id, podw_set_buried } from './state/hold.mjs';
 import { IDK_RETURNED, GS_NONE, HOW_GROUND } from './data/hold.mjs';
@@ -13,7 +13,7 @@ import { piece_set_ch, piece_set_full, piece_set_read, piece_warm_add, piece_tuf
 import { hold_mat_add } from './rules/hold.mjs';
 import { MAP_W } from './data/expedition.mjs';
 import { SCOPE_PLACE } from './data/strike.mjs';
-import { night_is_routine } from './state/night.mjs';
+import { night_is_routine, night_met_add } from './state/night.mjs';
 import { dock_set_out } from './state/dock.mjs';
 import {
   strike_pass_set, strike_stray_set, strike_stray_clear, strike_ps_set, strike_ps_clear, strike_ms_set, strike_ms_clear, strike_skull_set,
@@ -248,6 +248,21 @@ function pieces_tool(ctx, spec) {
   ]);
 }
 
+// The realm's set is rows [{ no, owner, name, spot, looks, rare }], row k on its tile [x, y] (null: not laid); `carried` lists those in the
+// satchel of the place the explorer is in, as the rule lays one by its owner's place. Says where each lies, for the script to read.
+function cassettes_tool(ctx, rows, tiles, carried) {
+  const game = ctx.play.game, set = game.cassette;
+  cassette_set(set, rows);
+  tiles.forEach((tile, k) => {
+    if (!tile) return;
+    cassette_put(set, rows[k].no, game.trip.atlas, game.cell, tile[1] * 256 + tile[0]);
+    cassette_own(set, rows[k].no, rows[k].owner ?? -1, rows[k].spot ?? 0, rows[k].name ?? 0);
+  });
+  carried.forEach((k) => cassette_take(set, k));   // these ride in the satchel, in the Case
+  ctx.redraw();
+  return { atlas: game.trip.atlas, cell: game.cell, state: Array.from(set.state), land: Array.from(set.land), cell_of: Array.from(set.cell) };
+}
+
 // What the stills scripts call on the page.
 function test_tools(ctx) {
   return {
@@ -258,17 +273,11 @@ function test_tools(ctx) {
     // a cassette's card is up (the realm's one cassette is set to Hazel's looks), as ✓ on a cassette at a bed raises it
     cassette_card: (words, rare = false) => {
       const game = ctx.play.game;
-      cassette_set(game.cassette, [{ owner: 0, looks: words, rare }]); game_set_msg(game, MSG_CASSETTE_CARD, 0, 0); ctx.redraw();
+      cassette_set(game.cassette, [{ no: 0, looks: words, rare }]); game_set_msg(game, MSG_CASSETTE_CARD, 0, 0); ctx.redraw();
     },
-    // the realm's set is rows [{ owner, looks, rare }], each on its tile [x, y] (null: not laid); `carried` lists those in the satchel
-    // of the place the explorer is in, as the rule lays one at its owner's bed
-    cassettes: (rows, tiles, carried = []) => {
-      const game = ctx.play.game;
-      cassette_set(game.cassette, rows);
-      tiles.forEach((tile, k) => { if (tile) cassette_put(game.cassette, k, game.cell, tile[0], tile[1]); });
-      carried.forEach((k) => cassette_take(game.cassette, k));   // these ride in the satchel, in the Case
-      ctx.redraw();
-    },
+    cassettes: (rows, tiles, carried = []) => cassettes_tool(ctx, rows, tiles, carried),
+    // wild one `id` is met and named with name number `no` (kind * 256 + its place in the kind's table), as at first sight
+    meet: (id, no) => { night_met_add(ctx.play.game.night, id, no); ctx.redraw(); },
     spend: (amount) => { game_light_spend(ctx.play.game, amount); ctx.redraw(); },   // the day's light passes without an act
     age: (ms) => { fx_age(ms); ctx.redraw(); },   // what is showing is made ms older
     emit: (kind, first, second, k, count) => emit_tool(ctx, { kind, first, second }, k, count),

@@ -38,6 +38,8 @@ import {
   PROBE_ICON_PROBE, PROBE_ICON_HER, PROBE_ICON_MAP, PROBE_ICON_NEXT, PROBE_ICON_RIDING, PROBE_ICON_WORLD, PROBE_ICON_WAIT,
 } from './data/probe.mjs';
 import { POD_SHELL_COUNT, LAND_MEADOWS } from './data/hold.mjs';
+import { CASSETTE_BLOCK } from './data/cassette.mjs';
+import { CASSETTE_BLOCK_CODE } from './data/cassette-kinds.mjs';
 import { VIEW_W, VIEW_H, COVER_CLEAR } from './data/walk.mjs';
 import { MAPFILE_TILES_W, MAPFILE_TILES_H } from './data/mapfile.mjs';
 import { FACE_DAY_ONE, FACE_DAY_TWO, FACE_SKETCH, FACE_CUT } from './data/day.mjs';
@@ -405,18 +407,18 @@ export async function land_fetch(set, cells) {
   return LOAD_FINE;
 }
 
-// The realm's cassettes (platform/cassettes.mjs: the Station's set, made from the seed and the realm's wild Loikas) handed to the game
-// that is opened on `set`; a build with no Station beside it hands in none.
-export async function cassettes_open(game, seed, set) {
-  cassette_set(game.cassette, await cassettes_read(seed, set));
+// The realm's cassettes (platform/cassettes.mjs: the Station's sets, made from the seed alone) handed to the game that is opened; a build
+// with no Station beside it hands in none.
+export async function cassettes_open(game, seed) {
+  cassette_set(game.cassette, await cassettes_read(seed));
 }
 
-// The same cassettes, read ahead of a game that is made later. The last set's are kept (they do not change while he walks, and making
-// them is most of a land crossing's wait); another seed or set drops them, and a make that gave none is not kept.
+// The same cassettes, read ahead of a game that is made later. The last seed's are kept (they do not change while he walks, and a land
+// crossing carries them over); another seed drops them, and a make that gave none is not kept.
 let cassettes_kept = null;
-export async function cassettes_read(seed, set) {
-  if (cassettes_kept !== null && cassettes_kept.seed === seed && cassettes_kept.set === set) return cassettes_kept.rows;
-  const rows = await cassettes_make(seed, Array.from(new Set(set.creatures.loika)));
-  cassettes_kept = rows.length === 0 ? null : { seed, set, rows };
+export async function cassettes_read(seed) {
+  if (cassettes_kept !== null && cassettes_kept.seed === seed) return cassettes_kept.rows;
+  const rows = (await cassettes_make(seed, CASSETTE_BLOCK_CODE)).map((row) => ({ ...row, no: row.block * CASSETTE_BLOCK + row.place }));
+  cassettes_kept = rows.length === 0 ? null : { seed, rows };
   return rows;
 }
