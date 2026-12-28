@@ -43,19 +43,19 @@
     setTimeout(arm, 6000);
   }
 
-  /* the mibi plates: one watching clip, laid over the plate that is being watched */
-  var plates = document.querySelectorAll('.plate.watchable');   /* until each kind has its own clip, the watching clip is the Untuva's (Apricot) */
+  /* the mibi plates: each kind with a good clip (Untuva, Wickle, Tuliko, Tuikis) plays its own, laid over the plate that is being watched; the clip is fetched only when its plate is asked to play */
+  var plates = document.querySelectorAll('.plate.watchable');
   if (still || !plates.length) return;
   var clip = document.createElement('video');
   clip.muted = true; clip.loop = true; clip.playsInline = true; clip.preload = 'none';
   clip.setAttribute('aria-hidden', 'true'); clip.className = 'pv';
-  clip.src = 'assets/bands/watching.webm';
   var active = null;
   function watch(p) {
     if (active === p) return;
     stop();
     active = p;
     p.appendChild(clip);
+    if (clip.getAttribute('src') !== p.dataset.clip) clip.src = p.dataset.clip;
     clip.currentTime = 0;
     clip.play().then(function () { if (active === p) p.classList.add('watching'); }).catch(function () {});
   }
