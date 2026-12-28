@@ -12,7 +12,7 @@ export const neverStoredPod = (st) => !st.tray.length && !st.waiting.length && !
 // What else the opened crates brought, as the arrival says it: supplies and samples, the zero ones left out ({ energy, data, essence, samples }).
 export const tallyThings = (t) => [
   t.energy && `${t.energy} Energy`, t.data && `${t.data} Data`, t.essence && `${t.essence} Essence`,
-  t.samples && `${t.samples} ${t.samples === 1 ? "sample" : "samples"}`,
+  t.samples && `${t.samples} ${t.samples === 1 ? "find" : "finds"}`,
 ].filter(Boolean);
 
 // r: the dock's result ({ home, mend: { free, paid, broke } }); `crates` are the walk crates in bay order (the first three are drawn).

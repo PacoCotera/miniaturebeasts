@@ -63,7 +63,10 @@ const SIGNATURE = {
   [SIGNATURE_SIZE]: (species, word) => signatureWords(species, null, word),
   [SIGNATURE_CURL]: (species, word) => signatureWords(species, null, "", word)
 };
-const BY_NAME = { iris: (word) => `${word} eyes`, markings: (word) => `${word} coat` };
+// A marking's describing form where it stands before "coat" (editor 12-28): plain, spotted, saddled, shaded, banded, patched coat.
+// The marking's own name (saddle, bands, patches) stays in the Pair screen, the Markings row and the chips.
+const COAT_FORM = { spots: "spotted", saddle: "saddled", bands: "banded", patches: "patched", stripes: "striped" };
+const BY_NAME = { iris: (word) => `${word} eyes`, markings: (word) => `${COAT_FORM[word] ?? word} coat` };
 const partOf = (word, name) => {
   if (NAMES_ITS_PART.includes(name)) return word;
   return PART[name] ? `${word}${name === "eye spacing" ? "-set" : ""} ${PART[name]}` : "";
