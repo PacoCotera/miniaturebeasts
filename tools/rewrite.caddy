@@ -1,5 +1,6 @@
 # The rewrite is the game: static files from /srv/companion-lvgl/current, served at /play (cutover 2026-12-06). /rewrite* is not served.
 # This file is installed by tools/deploy.sh as /etc/caddy/rewrite.caddy; the game's Caddyfile imports /etc/caddy/rewrite*.caddy ahead of its catch-all.
+# The website (the repo's website/, shipped by tools/deploy.sh to /srv/companion-lvgl/site/current) is served at /next/ until the lead switches the root.
 # /play and /play/station (no slash) are redirected to the slash form by the Caddyfile's own earlier handles.
 handle_path /play/* {
 	root * /srv/companion-lvgl/current
@@ -15,5 +16,14 @@ handle_path /play/* {
 			header Content-Type application/octet-stream*
 		}
 	}
+	file_server
+}
+handle /next {
+	redir * /next/ 301
+}
+handle_path /next/* {
+	root * /srv/companion-lvgl/site/current
+	header Cache-Control "no-cache"
+	encode zstd gzip
 	file_server
 }

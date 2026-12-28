@@ -14,7 +14,7 @@
   },
   "data": {
    "fan_in": 1,
-   "worst_fan_in": 5.3
+   "worst_fan_in": 5.2
   },
   "land": {
    "fan_in": 4
@@ -45,5 +45,5 @@
    "fan_in": 3
   }
  },
- "duplicated_lines": 136
+ "duplicated_lines": 135
 }
