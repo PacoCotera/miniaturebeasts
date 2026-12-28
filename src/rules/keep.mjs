@@ -7,7 +7,7 @@
 // others one a frame (keep_rest_next, while game.rest.on), the keys waiting; a strike waiting to land and a lost plate end it too.
 // The offer's hold (keep_offer) and the menu's Wait row (keep_menu_wait) are the hold's other two callers. The reference's "the day ends"
 // stop is not made: no wait can end the walk.
-import { MSG_KEPT, MSG_HAB_NOTE, MSG_HAB_TELL, MSG_HAB_BEAT } from '../data/codes.mjs';
+import { MSG_KEPT, MSG_HAB_NOTE, MSG_HAB_TELL, MSG_HAB_BEAT, MSG_ROUND_BURIED } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN, NOTE_PRI_DAY, PART_DUSK, PART_NIGHT, PART_FROM, DAY_PART_N, DAY_LIGHT, COST_TAKE } from '../data/day.mjs';
 import { MAP_W, PHASE_PLACE } from '../data/expedition.mjs';
 import { MENU_WAIT_NONE } from '../data/end.mjs';
@@ -45,7 +45,7 @@ let tell_count = 0;
 // hold is the beat of a habit to watch. `bed` is the Loika at whose bed he stands when the hold began (-1: none; her tell playing keeps
 // it): then her events end the hold, not another creature's tell or the rain; `bed_ease` is her ease, `bed_told` 1 while her tell plays;
 // `own` has a bit for each k of the tell list, set where that creature was in a habit of a kind's own (habit_kind): no new tell at its end.
-const before = { ease: 0, rain: 0, part: 0, plates: 0, watching: 0, tells: 0, own: 0, beats: 0, bed: -1, bed_ease: 0, bed_told: 0,
+const before = { ease: 0, rain: 0, part: 0, plates: 0, watching: 0, tells: 0, own: 0, beats: 0, stops: 0, bed: -1, bed_ease: 0, bed_told: 0,
   told: 0 };
 
 // Does the tell of creature `i` count for the hold: any in sight, or only the one whose bed line shows.
@@ -197,6 +197,12 @@ function tell_ended(game, place) {
   return -1;
 }
 
+// A line of its own stands in the wait: an Untuva began her stop at a buried pod in his sight (the buried line), or a kind's own habit
+// played a beat there (habit_kind; not at a bed line).
+function line_shown(game) {
+  return game.stops_made !== before.stops || (before.bed < 0 && game.beats_made !== before.beats);
+}
+
 // The stop after a wait, in the reference's order, or -1 to go on. Her ease is looked at only when the hold is on one.
 function keep_stop(game, lv, i) {
   if (ease_changed(game, i)) return KEEP_EASE;
@@ -204,7 +210,7 @@ function keep_stop(game, lv, i) {
     before.told = tell_who(game);
     return KEEP_TELL;
   }   // a creature's tell, or a habit's tell line shown
-  if (before.bed < 0 && game.beats_made !== before.beats) return KEEP_SHOWN;   // a beat of a kind's own habit in his sight (habit_kind)
+  if (line_shown(game)) return KEEP_SHOWN;
   if (before.bed < 0 && rain_now(game, lv) !== before.rain) return KEEP_WEATHER;
   if (day_part(game.spent) !== before.part) return KEEP_PART;
   return game.rest.on === 1 ? camp_stop(game, lv) : -1;
@@ -217,7 +223,8 @@ function rest_left(game) {
 
 // The line the box shows after a wait: a tell line shown in it, else the beat's that stopped the hold.
 function wait_line_top(game, why) {
-  if (game.tells_made !== before.tells) game_note_top(game, MSG_HAB_TELL);
+  if (game.stops_made !== before.stops) game_note_top(game, MSG_ROUND_BURIED);
+  else if (game.tells_made !== before.tells) game_note_top(game, MSG_HAB_TELL);
   else if (game.beats_made !== before.beats) game_note_top(game, MSG_HAB_BEAT);
 }
 
@@ -236,6 +243,7 @@ function keep_wait_once(game, lv, places, i, offered) {
   before.plates = game.dock.exp_shield;
   before.tells = game.tells_made;
   before.beats = game.beats_made;
+  before.stops = game.stops_made;
   before.bed_told = before.bed >= 0 && game.told.has(before.bed) ? 1 : 0;
   tells_take(game);
   wait_light(game, lv, places, offered);

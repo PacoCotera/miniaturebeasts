@@ -55,14 +55,17 @@ export function answer_told(answer, cell) {
 // The colour of tile (x, y), a tile of a told place, that is not seen: the pixel of the land's own 1 px picture of the place, through the
 // `told` table (the dimmer the land he has not walked is the table's, not a second dimming here). The place's picture is unpacked once and
 // kept while its tiles are asked in turn; a place the file has no picture for gives the map's dark.
-export function answer_survey(answer, x, y) {
+// `read` is 1 for a place the Probe read but he has not walked (state/map-signs.mjs known_place_read): its tiles go through the
+// `fade` table, one step lighter than the told ones.
+export function answer_survey(answer, x, y, read) {
   const cell = answer_cell(x, y);
   if (cell !== answer.pic_cell) {
     answer.pic_ok = answer.unpack(answer.map, TOLD_LEVEL, cell, answer.pic);
     answer.pic_cell = cell;
   }
   if (answer.pic_ok === 0) return answer_dark(answer, x, y);
-  return answer.told[answer.pic[(y % MAPFILE_TILES_H) * MAPFILE_TILES_W + (x % MAPFILE_TILES_W)]];
+  const colour = answer.pic[(y % MAPFILE_TILES_H) * MAPFILE_TILES_W + (x % MAPFILE_TILES_W)];
+  return read === 1 ? answer.fade[colour] : answer.told[colour];
 }
 
 // Is tile (x, y) within `width` tiles of one that is not seen (the square distance: either way counts)? seen(owner, x, y) says whether a

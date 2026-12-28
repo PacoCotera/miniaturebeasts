@@ -8,7 +8,8 @@
 import { SP_N } from '../data/species.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import {
-  SWEEP_BEAT, SWEEP_BOLT, SWEEP_WARM, SIGN_BEAT, SIGN_POD, SIGN_TRACKS, SIGN_BOLT, SIGN_WARM, SIGN_OLD, SIGN_PRI_SKULL, SIGN_PRI_POD,
+  SWEEP_BEAT, SWEEP_BOLT, SWEEP_WARM, SWEEP_READ,
+  SIGN_BEAT, SIGN_POD, SIGN_TRACKS, SIGN_BOLT, SIGN_WARM, SIGN_OLD, SIGN_PRI_SKULL, SIGN_PRI_POD,
   SIGN_PRI_BEAT, SIGN_PRI_BOLT, SIGN_PRI_WARM,
   SIGN_PRI_TRACKS, SIGN_PRI_ALWAYS, SIGN_CAP_PERCENT, SIGN_CAP_LEAST, SIGN_AGE_MAX,
 } from '../data/map.mjs';
@@ -75,6 +76,12 @@ function cap_level(game, pri, rank, cap) {
     next += 1;
   }
   return next;
+}
+
+// Has the Probe read the place at `cell`, whatever it found there, and he has not walked it? The map draws it one step lighter.
+export function known_place_read(game, cell) {
+  const place = game.place[cell];
+  return (place.signs & SWEEP_READ) !== 0 && place.entered === 0 ? 1 : 0;
 }
 
 // The SIGN_* bits of every cell the map shows a sign in, by cell, for what the beat, the charge, the tracks and the pods found hold.
