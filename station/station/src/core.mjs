@@ -22,7 +22,7 @@ import { touch as careTouchOn } from "./intents/care.mjs";
 import { followTick, closeHolds as landCloseHolds } from "./intents/land.mjs";
 import { restTick } from "./intents/land-rest.mjs";
 import { LandPending, loadLand } from "./land-files.mjs";
-import { loadMasters, ensureRoom, ensureMasters, screenGroup, setRoomLight, mastersOnDemand } from "./masters.mjs";
+import { loadMasters, ensureRoom, ensureMasters, aheadMasters, screenGroup, setRoomLight, mastersOnDemand } from "./masters.mjs";
 import { setStandSizes } from "./layered-stand.mjs";
 import { bootFace } from "./face-lvgl.mjs";
 import * as frameIntents from "./intents/frame.mjs";
@@ -200,6 +200,7 @@ function syncPropsNow() {
   const key = JSON.stringify(p.msg);
   CORE.lastOwed = p.owed ?? [];   // the current scene's requests that carry an owed habit key (snapshot): read on every sync, as the same props may be asked with or without it
   queueWarm();   // after the props are built, before the early return: a warm that was held waits for the hold, not for a change of props
+  if (p.msg?.regions?.residents?.some((res) => res.rest === "asleep")) aheadMasters((light) => `vivarium-near-${light}-544x408`);   // a sleeper in the room: her page shows the night painting, fetched now rather than when it opens (a painting once per light)
   for (const id of p.dropped ?? []) FACE.drop(id);   // a picture a newer one superseded leaves the face (the Library 3 gate's P4)
   if (key === CORE.lastProps && !p.dropped?.length) return;
   if (probe.on) for (const id of [...(UI.idle ? idleMarkIds() : frameMarkIds()), ...p.ids]) probe.on(id);   // test mode: the scene's pictures, whether or not they were built before

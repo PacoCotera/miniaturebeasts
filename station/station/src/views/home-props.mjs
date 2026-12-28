@@ -152,7 +152,7 @@ const newcomerAwake = (ctx, mb, rules, now) => {
 export function restHere(ctx, time, rules, list, on = null) {
   const up = ctx.view === "idle" ? null : upOf(ctx, time, rules, on);   // the bed (Idle) has nobody up: every sleeper naps
   const out = restOf(recordsOf(ctx, list), time, rules, up), now = Date.now();
-  for (const mb of list) if (newcomerAwake(ctx, mb, rules, now)) out[String(mb.id)] = "awake";
+  if (ctx.view !== "idle") for (const mb of list) if (newcomerAwake(ctx, mb, rules, now)) out[String(mb.id)] = "awake";   // the bed (Idle) has nobody up: a young one hatched tonight naps there too
   return out;
 }
 // Who is up now only because of the evening's rules, in whichever room: { id, round } (round: the newcomer, not the grown one), or null.
