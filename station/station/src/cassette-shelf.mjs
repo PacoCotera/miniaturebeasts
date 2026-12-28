@@ -39,7 +39,7 @@ export function carriesOf(row) {
 // wild one's name), place (where it lay: PLACE_WORD, or null; placeKey its key), carries (the words of its looks), row }
 export const cassetteRows = (st) => shelfCassettes(st).map((row) => ({
   key: "cassette:" + row.key, kind: "cassette", id: row.key, species: row.cassette.species, owner: S.cap(row.name),
-  rare: row.cassette.reach === true, spot: row.spot === 1 || row.spot === 2 ? row.spot : 0, kind_name: S.cap(frameOf(row.cassette.species)?.species.name ?? ""),
+  rare: row.cassette.reach === true, spot: row.spot, kind_name: S.cap(frameOf(row.cassette.species)?.species.name ?? ""),
   place: S.PLACE_WORD[row.place] ?? null, placeKey: row.place ?? null,
   carries: carriesOf(row).map((look) => look.phrase).join("; "), row }));
 
@@ -47,7 +47,8 @@ export const cassetteRows = (st) => shelfCassettes(st).map((row) => ({
 // her bush, where she naps when her place has no bush), her sentence, the rare part and the row's tag (the kind, then where it lay).
 export function cassetteSaid(Sc, row) {
   const kind = Sc.kinds[row.species] ?? Sc.kinds.S01, there = row.place ? Sc.there : "";
-  const at = row.spot === 1 ? "Stops" : row.spot === 2 ? "Stone" : "";   // spot 1 where she stops, 2 by a plain stone: the kind's own words, else its plain ones
+  // spot 1 where she stops, 2 by a plain stone: the kind's own words for it, else its plain ones
+  const at = row.spot === 1 ? "Stops" : row.spot === 2 ? "Stone" : "";
   const place = fill(kind["place" + at] ?? kind.place, { Name: row.owner });
   const story = fill(Sc.story, { Name: row.owner, Kind: row.kind_name, does: fill(kind["does" + at] ?? kind.does, { there }) });
   return { place, story, rare: Sc.rareGoes.map((line) => fill(line, { part: kind.part })),
