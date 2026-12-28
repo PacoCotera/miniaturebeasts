@@ -116,7 +116,6 @@ body, .top { transition: color .6s, background-color .6s; }
 .c-btn[hidden] { display: none; }
 .c-btn { scroll-margin-top: min(calc(var(--H) + 84px), calc(100svh - 72px)); }
 @media (min-width: 761px) {
-  .b-what { padding-top: max(0px, calc(100svh - 842px)); }   /* the first clip starts below the fold: no cut strip of the game's bar under the hero */
   [data-step="2"] .cstage, [data-step="3"] .cstage, [data-step="4"] .cstage { transform: translateX(-50%) translateX(20vw) scale(.7); }
   [data-step="5"] .cstage, [data-step="6"] .cstage { transform: translateX(-50%) translateX(-24vw) scale(.58); }
   [data-step="5"] .cstage { transform: translateX(-50%) translateX(-24vw) scale(.58); }
