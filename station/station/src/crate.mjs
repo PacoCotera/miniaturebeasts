@@ -33,7 +33,13 @@ export const emptyCrateOf = (rec) => ({
 // The last receipt (Home's Last trip, st.lastTrip): the newest crate with something in it, kept until the next replaces it.
 export function keepLastTrip(st, crates) {
   const last = crates.filter((crate) => crate.things.length).pop();
-  if (last) st.lastTrip = structuredClone(last);
+  if (!last) return;
+  st.lastTrip = structuredClone(last);
+  // a pod is kept as what it was when it came (its kind and ground), so growing it or letting it go does not change the record
+  for (const thing of st.lastTrip.things) {
+    const pod = thing.kind === "pod" ? S.podById(st, thing.id) : null;
+    if (pod) thing.pod = { species: S.speciesOf(pod), g: pod.g };
+  }
 }
 
 // The crate screen's state while it shows: { crate, at (the thing lifted now, -1 while none), opened,

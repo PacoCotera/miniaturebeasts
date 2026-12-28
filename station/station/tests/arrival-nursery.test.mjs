@@ -360,5 +360,14 @@ test("Last trip: the dock keeps the receipt; read again, its ✓ and ← come ba
   assert.equal(h.st.lastTrip.num, h.ui.crate.crate.num); assert.ok(h.st.lastTrip.things.length, "the receipt holds what came");
   const again = startCrate(structuredClone(h.st.lastTrip), { from: "bench", arrival: null, said: null }); toReceipt(again);
   const built = crateBuild({ st: h.st, ui: again, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec);
-  assert.equal(built.props.state, "receipt"); assert.equal(built.line.ok, W.toBench); assert.equal(built.line.back, crateSpec.strings.bench);
+  assert.equal(built.props.state, "receipt"); assert.equal(built.line.ok, W.toBench); assert.equal(built.line.back, crateSpec.strings.bench);  // homecoming-4c: the receipt is a record: the pods grown or let go are off the shelf, and it reads the same
+  const podsOf = (built) => built.props.regions.receipt.rows.find((row) => /pod/i.test(row.label)).lines.join();
+  const before = podsOf(built);
+  h.st.tray = []; h.st.lastTrip.things.forEach((thing) => { assert.ok(thing.kind !== "pod" || thing.pod, "each pod is kept with its kind"); });
+  const later = startCrate(structuredClone(h.st.lastTrip), { from: "bench", arrival: null, said: null }); toReceipt(later);
+  assert.equal(podsOf(crateBuild({ st: h.st, ui: later, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec)), before);
+  // a receipt kept by the earlier head (ids only) still opens and shows what it can
+  for (const thing of h.st.lastTrip.things) delete thing.pod;
+  const old = startCrate(structuredClone(h.st.lastTrip), { from: "bench", arrival: null, said: null }); toReceipt(old);
+  assert.equal(crateBuild({ st: h.st, ui: old, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec).props.state, "receipt");
 });

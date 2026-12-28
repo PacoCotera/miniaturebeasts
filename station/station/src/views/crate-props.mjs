@@ -222,7 +222,7 @@ function receiptRows(context, pods) {
 
 function receiptOf(context, pic) {
   const { st, Sg, crate, state } = context, Rc = Sg.receiptWords;
-  const pods = crate.things.filter((thing) => thing.kind === "pod").map((thing) => S.podById(st, thing.id)).filter(Boolean);
+  const pods = crate.things.filter((thing) => thing.kind === "pod").map((thing) => thing.pod ?? S.podById(st, thing.id)).filter(Boolean);
   const podPic = (pod) => context.req({
     kind: "pod", id: `pod:${S.speciesOf(pod)}:s:${POD.nest.join("x")}`, species: S.speciesOf(pod), state: "sealed", size: POD.nest,
   });
