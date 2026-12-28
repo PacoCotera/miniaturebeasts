@@ -53,7 +53,7 @@ function spot_free(ctx, x, y) {
   const { game, lv } = ctx;
   const held = STAND_SET | STAND_POD | STAND_SLAB | STAND_LEFT;
   if (stand_haunt_free(ctx, x, y) === 0 || (stand_on(game, lv, x, y, -1) & held) !== 0) return 0;
-  if (cassette_at(game.cassette, game.slot, game.cell, x, y) !== CASSETTE_NONE) return 0;
+  if (cassette_at(game.cassette, game.trip.atlas, game.cell, x, y) !== CASSETTE_NONE) return 0;
   const sites = lv.cw ? lv.cw.sites : { count: 0 };
   for (let site = 0; site < sites.count; site++) if (sites.x[site] === x && sites.y[site] === y) return 0;
   return 1;
@@ -97,7 +97,7 @@ function next_waiting(cassettes, block) {
 function lies_here(game) {
   const cassettes = game.cassette;
   for (let k = 0; k < cassettes.count; k++) {
-    if (cassettes.state[k] === CASSETTE_GROUND && cassettes.land[k] === game.slot && cassettes.cell[k] === game.cell) return 1;
+    if (cassettes.state[k] === CASSETTE_GROUND && cassettes.land[k] === game.trip.atlas && cassettes.cell[k] === game.cell) return 1;
   }
   return 0;
 }
@@ -127,7 +127,7 @@ function lie_next(game, lv, block, land) {
   if (who < 0 || known_count(game, sp) < step_of(cassettes, k, block)) return 0;
   const at = place_of(game, lv, who, sp);
   if (at.tile < 0) return 0;
-  cassette_put(cassettes, k, game.slot, game.cell, at.tile);
+  cassette_put(cassettes, k, game.trip.atlas, game.cell, at.tile);
   cassette_own(cassettes, k, pl.cr_id[who], at.spot);
   note_cassette_lies(game, k);
   book_lies(game, land, pl.cr_id[who]);

@@ -266,13 +266,13 @@ function test_tools(ctx) {
       const game = ctx.play.game;
       cassette_set(game.cassette, rows);
       tiles.forEach((tile, k) => {
-        if (tile) cassette_put(game.cassette, rows[k].no, game.slot, game.cell, tile[1] * 256 + tile[0]);
+        if (tile) cassette_put(game.cassette, rows[k].no, game.trip.atlas, game.cell, tile[1] * 256 + tile[0]);
         if (tile) cassette_own(game.cassette, rows[k].no, rows[k].owner ?? -1, rows[k].spot ?? 0);
       });
       carried.forEach((k) => cassette_take(game.cassette, k));   // these ride in the satchel, in the Case
       ctx.redraw();
-      const c = game.cassette;   // where each lies, for the script to read
-      return { slot: game.slot, cell: game.cell, state: Array.from(c.state), land: Array.from(c.land), cassette_cell: Array.from(c.cell), x: Array.from(c.x), y: Array.from(c.y) };
+      const set = game.cassette;   // where each lies, for the script to read
+      return { atlas: game.trip.atlas, cell: game.cell, state: Array.from(set.state), land: Array.from(set.land), cell_of: Array.from(set.cell) };
     },
     // wild one `id` is met and named with name number `no` (kind * 256 + its place in the kind's table), as at first sight
     meet: (id, no) => { night_met_add(ctx.play.game.night, id, no); ctx.redraw(); },

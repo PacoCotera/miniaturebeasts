@@ -53,7 +53,7 @@ function wild(game, id, sp, x = 2, y = 2) {
 
 function field() {
   const game = game_new();
-  game.slot = LAND_MEADOWS;
+  game.trip.atlas = LAND_MEADOWS;
   game.cell = CELL;
   cassette_set(game.cassette, [{ no: 0, looks: ['shade: light', 'markings: patches'] }]);
   wild(game, OWNER, SP_LOIKA);
@@ -74,7 +74,7 @@ test('a cassette waits until all three habits are noted, then lies at her bed', 
   note(game, [HAB_SHAKE]);
   cassettes_after_act(game, lv);
   assert.equal(game.cassette.state[0], CASSETTE_GROUND);
-  assert.equal(cassette_at(game.cassette, game.slot, CELL, 3, 2), 0);
+  assert.equal(cassette_at(game.cassette, game.trip.atlas, CELL, 3, 2), 0);
 });
 
 test('it lies on a free tile beside her bed, never on the bed and never on the place edge', () => {
@@ -83,8 +83,8 @@ test('it lies on a free tile beside her bed, never on the bed and never on the p
   her_keep_put(game.her, OWNER, PART_NIGHT, 0, HINT_BED);   // a bed in the corner (0, 0): the rim of the grid is no stand
   cassettes_after_act(game, lv);
   assert.equal(game.cassette.state[0], CASSETTE_GROUND);
-  assert.equal(cassette_at(game.cassette, game.slot, CELL, 0, 0), CASSETTE_NONE);
-  assert.equal(cassette_at(game.cassette, game.slot, CELL, 1, 1), 0);
+  assert.equal(cassette_at(game.cassette, game.trip.atlas, CELL, 0, 0), CASSETTE_NONE);
+  assert.equal(cassette_at(game.cassette, game.trip.atlas, CELL, 1, 1), 0);
 });
 
 test('one lies in a place at a time: the next waits until the first is taken, then lies on the free tile by its own owner\'s bed', () => {
@@ -98,12 +98,12 @@ test('one lies in a place at a time: the next waits until the first is taken, th
   }
   wild(game, OWNER + 2, SP_LOIKA, 5, 5);   // three Loikas known: the second cassette's step
   cassettes_after_act(game, lv);
-  assert.equal(cassette_at(game.cassette, game.slot, CELL, 3, 2), 0);
+  assert.equal(cassette_at(game.cassette, game.trip.atlas, CELL, 3, 2), 0);
   assert.equal(game.cassette.state[1], CASSETTE_WAITS);
   game.cassette.card = 0;
   cassettes_confirm(game, 0);
   cassettes_after_act(game, lv);
-  assert.equal(cassette_at(game.cassette, game.slot, CELL, 3, 2), 1);   // the first one is in the satchel: its tile is free again
+  assert.equal(cassette_at(game.cassette, game.trip.atlas, CELL, 3, 2), 1);   // the first one is in the satchel: its tile is free again
   assert.equal(game.cassette.owner[1], OWNER + 1);   // by one who owned none
 });
 
@@ -130,7 +130,7 @@ test('it lies only in the place her bed is in, and the next act does not move it
   cassettes_after_act(game, lv);
   her_keep_put(game.her, OWNER, PART_NIGHT, 5 * 256 + 5, HINT_BED);
   cassettes_after_act(game, lv);
-  assert.equal(cassette_at(game.cassette, game.slot, CELL, 3, 2), 0);
+  assert.equal(cassette_at(game.cassette, game.trip.atlas, CELL, 3, 2), 0);
 });
 
 test('the front of the tile it lies on is the cassette; ✓ looks, then takes', () => {
@@ -152,7 +152,7 @@ test('the front of the tile it lies on is the cassette; ✓ looks, then takes', 
   assert.equal(game.cassette.state[0], CASSETTE_CARRIED);
   assert.equal(game.msg_kind, MSG_TOOK_CASSETTE);
   assert.equal(game.cassette.card, CASSETTE_NONE);
-  assert.equal(cassette_at(game.cassette, game.slot, CELL, 3, 2), CASSETTE_NONE);
+  assert.equal(cassette_at(game.cassette, game.trip.atlas, CELL, 3, 2), CASSETTE_NONE);
   cassettes_after_act(game, lv);   // taken once: it does not come back
   assert.equal(game.cassette.state[0], CASSETTE_CARRIED);
   assert.equal(cassette_carried(game.cassette), 1);

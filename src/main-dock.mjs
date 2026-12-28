@@ -99,7 +99,7 @@ export function link_note() {
 // dock_out filled from the game and written into the Station's shared save; the trips in it are then handed over.
 function offer(game) {
   dock_offer(game, link.out);
-  const cassettes = cassette_dock_rows(game.cassette, game.night.name_no, game.trip.seed, game.world?.realm?.land, game.slot);
+  const cassettes = cassette_dock_rows(game.cassette, game.night.name_no, game.trip.seed, game.world?.realm?.land, game.trip.atlas);
   const names = dock_trip_names(game, cross_map), kinds = dock_trip_kinds(game, cross_map);
   const answer = station_offer(link.ad, link.out, link.save_text(), cassettes, { names, kinds });
   if (answer === OLD_WROTE) {
