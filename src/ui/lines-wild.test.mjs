@@ -3,6 +3,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { status_new } from '../rules/status.mjs';
+
+// A status with a name table of its own (a new one holds none: status_fill points it at the game's).
+function status_named() {
+  const st = status_new();
+  st.names = new Uint16Array(64);
+  return st;
+}
+
 import { lines_middle } from './lines.mjs';
 import { PHASE_PLACE } from '../data/expedition.mjs';
 import { LOIKA_NAMES } from '../data/loika-names.mjs';
@@ -17,7 +25,7 @@ const ID = 5;
 // A Loika `ID` named Bracken in sight; `known` 1 once her kind is identified. The hearing words list: the top bar's art is not drawn
 // (`hud` 0), as in the parity check's reference.
 function sight(known) {
-  const st = status_new();
+  const st = status_named();
   st.wl.hud = 0;
   st.phase = PHASE_PLACE;
   st.names[ID] = LOIKA_NAMES.indexOf('Bracken') + 1;
@@ -133,7 +141,7 @@ test('faced and identified: her forms, then the name with the haunt and the kind
 });
 
 test('a creature of another kind in front, no Loika named: its diet words with the act tag, then without, in place of the place', () => {
-  const st = status_new();
+  const st = status_named();
   st.phase = PHASE_PLACE;
   st.wl.cf = 1;
   st.wl.kind = 1;
@@ -155,7 +163,7 @@ test('a creature of another kind in front, no Loika named: its diet words with t
 });
 
 test('none in sight: the place\'s own forms', () => {
-  const st = status_new();
+  const st = status_named();
   st.phase = PHASE_PLACE;
   assert.equal(lines_middle(st, 'meadow')[0], 'meadow · nothing in sight to take');
 });

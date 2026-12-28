@@ -135,7 +135,7 @@ test('a cassette in the satchel puts its 18 x 24 card picture, centred, in the p
   assert.equal(CASSETTE_PIC_W + 'x' + CASSETTE_PIC_H, '18x24');
   const none = shown_at(game_new());
   const game = game_new();
-  cassette_set(game.cassette, [{ owner: 0, looks: ['tuft'], rare: true }]);
+  cassette_set(game.cassette, [{ no: 0, looks: ['tuft'], rare: true }]);
   cassette_take(game.cassette, 0);
   const held = shown_at(game);
   assert.equal(held.filter((at) => !none.includes(at)).length, 1);
