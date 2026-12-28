@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Makes the web page set for the site's book reader from the current proof.
 usage: book-web-build.py <proof folder> <out folder> [last page]
+RERUN THIS after each proof publish (editorial book/scribus/v256/proof/), so the site shows only the published proof.
+Alt text: reads book/copy/site/book-pages-alt.json from the editorial desk (set BOOK_ALT_JSON to its path) into pages.json.
 Reads v256-pNN.png (one page) and v256-pNN-MM.png (a spread: left half = page NN, right half = page MM), skips the 300 dpi and
 diff files, writes one webp per page (pNNN.webp, 900 px wide) and pages.json, the one list the reader reads."""
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -47,7 +50,8 @@ def main():
         image.resize((WIDTH, height), Image.LANCZOS).save(out / ('p%03d.webp' % number), 'WEBP', quality=QUALITY, method=6)
         kept.append(number)
     kept.sort()
-    manifest = {'pages': 256, 'width': WIDTH, 'height': height, 'folder': 'pages/', 'have': kept}
+    alt = json.loads(Path(os.environ.get('BOOK_ALT_JSON', '/home/mb/mb/editorial/book/copy/site/book-pages-alt.json')).read_text())
+    manifest = {'pages': 256, 'width': WIDTH, 'height': height, 'folder': 'pages/', 'have': kept, 'alt': {n: alt[str(n)] for n in kept}}
     (out.parent / 'pages.json').write_text(json.dumps(manifest, separators=(',', ':')) + '\n')
     print(len(kept), 'pages')
 

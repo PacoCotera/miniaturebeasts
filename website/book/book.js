@@ -13,7 +13,7 @@
   var prevButton = document.getElementById('prev');
   var nextButton = document.getElementById('next');
   var wide = window.matchMedia('(min-width: 900px)');
-  var book = { pages: 256, folder: 'pages/', width: 900, height: 1125, have: [] };
+  var book = { pages: 256, folder: 'pages/', width: 900, height: 1125, have: [], alt: {} };
   var page = 1;
 
   function clamp(number) { return Math.min(book.pages, Math.max(1, number)); }
@@ -38,7 +38,7 @@
     var image = new Image();
     image.width = book.width;
     image.height = book.height;
-    image.alt = 'Page ' + number + ' of the book';
+    image.alt = book.alt[number] || 'Page ' + number + ' of the book';
     image.decoding = 'async';
     if (!has(number)) { image.alt = 'Page ' + number + ' is not on the site yet'; slot.appendChild(image); return; }
     image.classList.add('loading');
