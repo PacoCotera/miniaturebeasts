@@ -10,12 +10,14 @@ import { lookName, keptParents } from "./nursery.mjs";
 import { shelfCassettes, ownParents } from "./cassette-use.mjs";
 import { pageMarks } from "../../species/framework/cassette.mjs";
 import { LOCI, isContinuous, copyValue } from "../../species/framework/catalogue.mjs";
+import { fill } from "./views/words.mjs";
 
 // What the cassette carries, in the cassette's order: [{ locus, trait, shape, word (the look), name
 // ("light shade", "patches"), phrase ("leg girth: between", the trait first), at (a scale's place 0..1, else null), index (the trait's place in the kind) }]
 // One copy of a look, as the game's word for it: a single-locus trait's look, else the copy itself.
+const MARK_WORD = { gradient: "shaded", "back-spots": "spotted" };   // a marking's allele as her page says it
 const copyWord = (fr, trait, locus, copy) => (
-  trait.loci.length === 1 ? String(lookOf(fr, trait, { loci: { [locus]: [copy, copy] } })) : String(copy)
+  trait.loci.length === 1 ? String(lookOf(fr, trait, { loci: { [locus]: [copy, copy] } })) : MARK_WORD[copy] ?? String(copy)
 );
 export function carriesOf(row) {
   const fr = frameOf(row.cassette.species); if (!fr) return [];
@@ -37,9 +39,19 @@ export function carriesOf(row) {
 // wild one's name), place (where it lay: PLACE_WORD, or null; placeKey its key), carries (the words of its looks), row }
 export const cassetteRows = (st) => shelfCassettes(st).map((row) => ({
   key: "cassette:" + row.key, kind: "cassette", id: row.key, species: row.cassette.species, owner: S.cap(row.name),
-  rare: row.cassette.reach === true,
+  rare: row.cassette.reach === true, spot: row.spot === 1 ? 1 : 0, kind_name: S.cap(frameOf(row.cassette.species)?.species.name ?? ""),
   place: S.PLACE_WORD[row.place] ?? null, placeKey: row.place ?? null,
   carries: carriesOf(row).map((look) => look.phrase).join("; "), row }));
+
+// What the page and the row say of a cassette in the editor's words for its kind (the strings' `kinds`): where it lay (by her bed, by
+// her bush, where she naps when her place has no bush), her sentence, the rare part and the row's tag (the kind, then where it lay).
+export function cassetteSaid(Sc, row) {
+  const kind = Sc.kinds[row.species] ?? Sc.kinds.S01, stops = row.spot === 1 && kind.doesStops, there = row.place ? Sc.there : "";
+  const place = fill(row.spot === 1 && kind.placeStops ? kind.placeStops : kind.place, { Name: row.owner });
+  const story = fill(Sc.story, { Name: row.owner, Kind: row.kind_name, does: fill(stops ? kind.doesStops : kind.does, { there }) });
+  return { place, story, rare: Sc.rareGoes.map((line) => fill(line, { part: kind.part })),
+    tag: fill(Sc.rowKind, { Kind: row.kind_name, from: row.place ? fill(Sc.rowFrom, { place: row.place }) : "" }) };
+}
 
 // What a cassette gave her (the hatch card and her page; cassettes-hatch-1): from her own record
 // (mibi.cassette: key, name, looks, at) and her genome, the copy the cassette wrote at each look,

@@ -241,6 +241,7 @@ const ADDED = {
   57: ['trip_days', 'trip_walked'],   // no trip has days or places yet
   58: ['exp_habits', 'exp_lm', 'trip_habits', 'trip_lm'],   // nothing noted or found yet
   59: ['exp_out_day'],   // the set-out day is not known: -1
+  60: ['cassette_owner', 'cassette_land', 'cassette_spot'],   // no owner (-1), every cassette in the Meadows, spot 0
 };
 
 export function state_apply(rec, format, written) {
