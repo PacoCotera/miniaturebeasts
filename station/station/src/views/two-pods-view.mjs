@@ -14,13 +14,12 @@ function wordAt(word, zone, model) {
   return { word, left: zone.rect[0] + Math.round((zone.rect[2] - wide) / 2), base: zone.rect[1] + zone.baseline, role: zone.role };
 }
 
-// Offered where Pair them is (the caller). ↓ or a tap chooses it. pair: { first, second, chosen, now }; text: its word and place; rest: the line under it once chosen; pods: what ✓ pairs with.
+// Offered where Pair them is (the caller). ↓ or a tap chooses it. pair: { chosen }; text: its word and place; pods: what ✓ pairs with.
 export function twoPods(model, zone, strings, pair) {
-  const { st, settings } = model, { chosen, now } = pair;
+  const { st, settings } = model, { chosen } = pair;
   const one = S.crossCost(settings, 1), both = S.crossCost(settings, 2), short = !S.canPay(st, both.e, both.d, both.s);
   const word = short
     ? (both.s > st.s ? fill(strings.twoShort, { more: both.s - st.s }) : shortWords(st, strings, both))
     : fill(strings.two, { more: both.s - one.s });
-  const rest = chosen ? fill(strings.twoRest, { minutes: S.restAfterPairing(st, pair.first, pair.second, 2, now) }) : "";
-  return { chosen, label: wordAt(word, zone, model), rest, rect: [...zone.rect, zone.radius], area: { id: "two", rect: zone.rect }, pods: chosen ? 2 : 1 };
+  return { chosen, label: wordAt(word, zone, model), rect: [...zone.rect, zone.radius], area: { id: "two", rect: zone.rect }, pods: chosen ? 2 : 1 };
 }

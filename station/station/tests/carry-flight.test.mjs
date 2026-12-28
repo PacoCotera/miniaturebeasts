@@ -57,4 +57,6 @@ test("item 14: the first key on Idle only wakes the screen: no carry, no flight,
   assert.equal(h.ui.carry, null); assert.equal(h.ui.flight, null); assert.equal(h.timers.length, 0);
   h.ui.idle = true; assert.deepEqual(cuesOf(h), [], "no cues on Idle"); assert.equal(carryPlan(h, "habitat"), null, "and a key on Idle carries nothing");
 });
-test("the teaching words are the frame's, one for each key", () => { const T = J("frame").strings.teach; assert.ok(T.research && T.habitat && T.library && T.call); });
+test("the teaching words are the frame's: research and call; habitat and library are the foot's (PR 1472)", () => {
+  const T = J("frame").strings.teach; assert.ok(T.research && T.call); assert.ok(!T.habitat && !T.library);
+});

@@ -39,7 +39,7 @@ function handed_over(rec, old) {
   out.seed = rec.seed;
   out.ret_seen = rec.ret_seen;
   out.dock_seen = rec.dock_seen;
-  const doc = station_doc_make(out, old, ID, NOW, SAVE);
+  const doc = station_doc_make(out, old, { id: ID, at: NOW }, SAVE);
   const inn = dock_in_new();
   assert.equal(station_in_read(doc, ID, inn), 1);
   return inn.ret_n;

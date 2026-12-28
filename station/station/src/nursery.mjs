@@ -92,7 +92,9 @@ export function newInGreen(st, species, land) {
   const fr = frameOf(species); if (!fr || !land) return [];
   return fr.chapters.filter((ch) => !ch.sealed).flatMap((ch) => ch.traits.flatMap((trait) => traitNews(st, species, fr, trait, land)));
 }
-// The shelf: rows, the new ones first, then the order the pad chose. A row: { key, kind: wild | pair | line, species, place, count, ids, words: [{ word, trait, kind, isNew }], land (a pair's green, or null), kept (a pair's two parents as the pod kept them, or null), news (every look the row could bring that is new to you), parents: [{ id, name }], isNew, newest, title }
+// The shelf: rows, the new ones first, then the order the pad chose. A row: { key, kind: wild | pair | line, species, place,
+// count, ids, words: [{ word, trait, kind, isNew }], land (a pair's green, or null), kept (a pair's two parents as the pod kept
+// them, or null), news (every look the row could bring that is new to you), parents: [{ id, name }], isNew, newest, title }
 export function shelfRows(st, order = "newest", only = null) {   // only: the row keys "Show the pods" on the board keeps (station step 9-1); null shows every row
   const by = new Map();
   st.tray.forEach((p, i) => {

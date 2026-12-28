@@ -8,10 +8,11 @@ import { openPage } from "./pods.mjs";
 
 const pods = (h) => h.ui.pods;
 
-// The way in: every door to a pairing (her up close's key, the Vivarium's card and wall). The first pick is that mibi; the second is the partner the door chose, else the first pairable one.
+// The way in: every door to a pairing (her up close's key, the Vivarium's card and wall). The first pick is that mibi; the second is the partner the door chose, else the first partner who does not rest (all rest: the first in the list).
 export function openPair(h, a, bId = null) {
   const p = pods(h), ps = partnersOf(h.st, h.sv, a, h.settings);
-  p.page = null; p.cmp = null; p.view = "pair"; p.from = "habitat"; p.pair = { aId: a.id, bId: ps.includes(bId) ? bId : ps[0] ?? null };
+  const free = ps.find((id) => !S.rests(S.mibiById(h.st, id))) ?? ps[0] ?? null;
+  p.page = null; p.cmp = null; p.view = "pair"; p.from = "habitat"; p.pair = { aId: a.id, bId: ps.includes(bId) ? bId : free };
   h.goto("pods");
 }
 const leave = (h) => { const p = pods(h), a = p.pair && S.mibiById(h.st, p.pair.aId); p.view = "nursery"; p.pair = null; if (a) { h.ui.hab.id = a.id; openPage(h, a, null); return; } h.goto("vivarium"); };
@@ -29,14 +30,14 @@ function chooseTwo(pair, target, verb, offered) {
 }
 // The second pick is one the pair can be made with now: among the partners, no block, not resting.
 function offeredFor(h, a, second, ps) {
-  return !!second && ps.includes(second.id) && !S.pairBlock(h.st, h.sv, a, second, h.settings) && !S.restingLine(h.st, a, second, h.now());
+  return !!second && ps.includes(second.id) && !S.pairBlock(h.st, h.sv, a, second, h.settings) && !S.restingLine(h.st, a, second);
 }
 // ✓ Pair them: the pod, or two when the Two pods button is chosen, goes to the nursery's shelf; a refusal is read on the
 // screen's own line (a plate over a page screen shifts and clips it), nothing spent. No message plate otherwise.
 function pairNow(host, first, partners) {
   const pair = pods(host).pair, second = S.mibiById(host.st, pair.bId);
   if (!second || !partners.includes(second.id)) { host.say(host.specs.pods.strings.nursery.empty); return; }
-  if (S.restingLine(host.st, first, second, host.now())) return;
+  if (S.restingLine(host.st, first, second)) return;
   const made = S.pairPod(host.st, host.sv, first, second, host.settings, host.now(), Math.random, pair.two ? 2 : 1);
   if (!made.ok) { pair.refused = made.msg; return; }
   host.save(); pods(host).pair = null; openNursery(host, { from: "habitat", pod: made.pod.id });

@@ -25,7 +25,7 @@ import { facePicture, windowOf } from "./face-pictures.mjs";
 import { placedAt, coatMaster, coatOf, PAINTED_COAT } from "./stands.mjs";
 import { farPicture, miniPicture } from "./lineage-pictures.mjs";
 import { map_pane_picture } from "./map-pane.mjs";
-import { landPicture } from "./land-picture.mjs";
+import { landPicture, pictureOf } from "./land-picture.mjs";
 import { landPatch, landCreatures, landPlace, landMark } from "./land-files.mjs";
 import { scaleBarPicture } from "./scale-bar.mjs";
 import { registerReading, discPicture } from "./reading-pictures.mjs";
@@ -87,7 +87,10 @@ const derivedAt = (masterId, w, h) => { const m = assetEntry(masterId); return m
 // A built picture the code draws itself (a creature, an item, a light or an effect) in place of its master is a stand-in, never drawn in a golden (assets.mjs BUILT_NOT_IN_GOLDENS); one it only places,
 // recolours, reduces or grades from signed pixels, a plain plate or a type glyph stays a placeholder.
 const STAND_IN = { status: "stand-in" };
-const putOrMaster = (id, masterId, w, h, until, build, extra = {}, pixelsOf = masterId) => { const m = masterId && masterAt(masterId, w, h); if (m) { if (!hasAsset(id)) placeMaster({ id, w, h, file: m.file, hash: m.hash, signed: m.signed, slice: m.slice, tile: m.tile, status: m.status }, assetOf(pixelsOf)); return id; } return put(id, w, h, until, build, extra); };   // pixelsOf: the picture the id shows (the master itself, or its per-light grade, fix 7)
+// pixelsOf: the picture the id shows (the master itself, or its per-light grade, fix 7)
+const putOrMaster = (id, masterId, w, h, until, build, extra = {}, pixelsOf = masterId) => { const m = masterId && masterAt(masterId, w, h);
+  if (m) { if (!hasAsset(id)) placeMaster({ id, w, h, file: m.file, hash: m.hash, signed: m.signed, slice: m.slice, tile: m.tile,
+  status: m.status }, assetOf(pixelsOf)); return id; } return put(id, w, h, until, build, extra); };
 
 // The sources of a moving set's stand-in cells: the placed juvenile stand-in at the size, or for an adult Pip's placed stand (the adult plan), else the rig of the species' type specimen at that size; the 96 × 88 juvenile stand-in for the curl.
 const placedPic = (id, w, h, light = "day") => { const m = masterAt(id, w, h); return m ? assetOf(gradedOf(id, light)) : null; };   // a placed master takes the scene's light (fix 7); the rig is never graded
@@ -120,6 +123,7 @@ function registerLayered(r) {
 // Register what a view asked for. `env`: { podById, frameOf }. Returns nothing; the ids are in the requests.
 // A kind the art desk baked no small faces for (Untuva, Azkon) still shows her face: each coat's face id (page-props faceOf) is
 // made from the painted stand of that coat through the kind's face window, as the Library's own faces are.
+const FACE_40 = Object.fromEntries([["w", 40], ["h", 40]]), rgbOf = (name) => RGB[C[name]];
 const FACE_SIZE = Object.fromEntries([["w", 64], ["h", 64]]),   // as words.mjs counted: the asset registry names its fields w and h
    FACE_TINTS = ["redder", "between", "yellower", "bluer", "pinker"], FACE_SHADES = ["light", "between", "dark"];
 function registerFallbackFaces() {   // asked on every registration: the masters are placed after the first one; a made face is skipped
@@ -223,6 +227,23 @@ export function registerPictures(reqs, env) {
       case "librarycell": {   // a Level 1 cell's picture (library.json l1.cell.picture): the specimen generator's cell harness (specimen.mjs renderCell), the found specimen or the met pencil study on its cell's flat ground; made once in the logic process, its time printed
         const [w, h] = r.size; if (hasAsset(r.id)) break;
         registerAsset({ id: r.id, w, h, status: "derived", until: null, build: () => ({ w, h, rgba: () => cellPixels(r, env) }) });
+        break;
+      }
+      case "kindface": {   // a kind's face on the crate's What you learned page, no mibi of it needed: its signed 40 x 40 face, placed 1:1
+        // (a kind with no baked face, the Untuva and the Azkon: cut from its painted stand through the art desk's window, as the Library's;
+        // a kind with no painted coat: no picture)
+        const coat = PAINTED_COAT[r.species], src = `mibi-face-${r.species}-${coat}-40x40`, art = `mibi-adult-${r.species}-304x312`;
+        const spec = SPECS.library?.faces, window = coat && spec?.windows?.crop?.[r.species] ? windowOf(r.species, "adult", spec, null, null, true) : null;
+        if (coat && masterAt(src, 40, 40)) putOrMaster(r.id, src, 40, 40, "the kind's signed face", () => new PB(40, 40));
+        else if (window && placedAt(art, 304, 312)) {
+          const rq = { species: r.species, stage: "adult", size: 40, window }, face = () => facePicture({ ...rq, art: assetOf(art).rgba() }, spec, rgbOf).rgba;
+          registerAsset({ id: r.id, ...FACE_40, status: "derived", until: null, build: () => { let data = null; return { ...FACE_40, rgba: () => data ??= face() }; } });
+        }
+        break;
+      }
+      case "landmark": {   // a landmark's signed piece (ui/assets/land/landmarks/<file>.png) at its own size: the crate's What you learned page. LandPending while the file is not in: the screen holds, loads it and asks again
+        const mark = landMark(r.file);
+        put(r.id, mark.width, mark.height, null, () => pictureOf([mark.width, mark.height], mark.rgba), { status: "derived" });
         break;
       }
       case "face": {   // a mibi's face for the Library (library.json faces, face-pictures.mjs): from its layered stand through the species' face window, at its size, on libGround; a labelled stand-in where the species has none; its time printed
@@ -337,4 +358,7 @@ export function warmLibraryNext(env, say = (s) => console.log(s)) {
 export const clearLibraryCells = () => { CELLS.clear(); WARM.length = 0; ASKED.clear(); };
 
 // The material icons the text runs draw (16 px).
-export const iconRequests = () => [...["energy", "data", "essence", "cross"].flatMap((name) => [14, 15, 16].map((px) => ({ kind: "icon", id: `icon:${name}:${px}`, name, px }))), { kind: "slot", id: "icon-cross-16", master: "icon-cross-16", size: [16, 16], until: "the cross icon master (the clash line's ✕)" }];   // 14 and 15 px: the mibi collection's card lines; the clash line's ✕ is the master icon-cross-16 (painted), not the stand-in sprite
+// 14 and 15 px: the mibi collection's card lines; the clash line's ✕ is the master icon-cross-16 (painted), not the stand-in sprite
+export const iconRequests = () => [...["energy", "data", "essence", "cross"].flatMap((name) => [14, 15,
+  16].map((px) => ({ kind: "icon", id: `icon:${name}:${px}`, name, px }))),
+  { kind: "slot", id: "icon-cross-16", master: "icon-cross-16", size: [16, 16], until: "the cross icon master (the clash line's ✕)" }];

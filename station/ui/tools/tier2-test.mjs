@@ -216,7 +216,9 @@ export function movingBandFromBlock(w, h, block) {
   if (block.tail) { const [tx, ty, tw, th] = block.tail; for (let y = ty; y < Math.min(h, ty + th); y++) for (let x = tx; x < Math.min(w, tx + tw); x++) m[y * w + x] = 1; }
   return m;
 }
-export function warpMs(img, field, headMask, runs = 15) { const t = [], L = [{ field, t: 1 }]; warp(img, L, { headMask }); for (let r = 0; r < runs; r++) { const t0 = process.hrtime.bigint(); warp(img, L, { headMask }); t.push(Number(process.hrtime.bigint() - t0) / 1e6); } t.sort((x, y) => x - y); return t[t.length >> 1]; }
+export function warpMs(img, field, headMask, runs = 15) { const t = [], L = [{ field, t: 1 }]; warp(img, L, { headMask });
+  for (let r = 0; r < runs; r++) { const t0 = process.hrtime.bigint(); warp(img, L, { headMask });
+  t.push(Number(process.hrtime.bigint() - t0) / 1e6); } t.sort((x, y) => x - y); return t[t.length >> 1]; }
 
 // ---- output
 const hex = (s) => [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16));

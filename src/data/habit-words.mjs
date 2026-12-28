@@ -125,7 +125,7 @@ export const WORD_NOTE_SAMPLE_OWN = [
   '', '', '', '', '', '', '', '', '', '', ' · a tuft of her plume for the Station', '', '',
   ' · a tuft of her plume for the Station', '', '', ' · a tuft of her coat for the Station', '',
 ];
-export const WORD_NOTE_NO_ROOM = ' · The satchel is full · the sample stays';
+export const WORD_NOTE_NO_ROOM = ' · The satchel is full · the find stays';
 
 // By habit code (none, sleep, calm, shake): its name, what its card still asks by want (the sleep card's last is its own line; the
 // calm's and shake's are what a note gave), and the shape of her a note says when it gave nothing.

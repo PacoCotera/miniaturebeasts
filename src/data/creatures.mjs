@@ -13,7 +13,6 @@ export const NO_VISITOR = -1;      // the creature's visitor (cr_visit_id) when 
 
 // The families of prop the sites are made from (the reference's famOf of the sprite's kind name).
 export const FAM_NONE = 0;
-export const FAM_SWEEPS = 1;   // tall grass
 export const FAM_TREES = 2;
 export const FAM_ROCKS = 3;    // boulders
 export const FAM_REEDS = 4;
@@ -337,4 +336,3 @@ export const CREATURE_ENTRIES = 224;
 
 // What a sprite of the tile set is to the rules, one number each in the tile set's pack (sprite_fam and sprite_flag, data/tileset.mjs).
 export const SPRITE_FLAG_CLIFF = 1;        // a bit of sprite_flag: the cliff's own pieces, which the layout never drops
-export const SPRITE_FLAG_HOLLOW = 2;       // the hollow trunk, which makes a hiding place

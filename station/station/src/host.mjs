@@ -15,7 +15,8 @@ import { podsProps, nurseryPlate } from "./views/pods-props.mjs";
 import { req as reqOf } from "./views/requests.mjs";
 import { cuesOf, originWord, answerOf, setMetrics as setCarryMetrics } from "./carry.mjs";
 import { capLine } from "./views/words.mjs";
-import { goalWords, companionWords, statusWords, nearestWords } from "./views/goal-words.mjs";
+import { measureRole } from "../../ui/specs/measure.mjs";
+import { goalWords, companionWords, statusWords, nearestWords, footCells } from "./views/goal-words.mjs";
 import { mibiPictureOf, mibiReq } from "./views/home-props.mjs";
 import { dropLight } from "./light-grade.mjs";
 import { readyPortraitName } from "./sitting.mjs";
@@ -34,6 +35,7 @@ import { benchBuild } from "./views/bench-props.mjs";
 import { mapBuild } from "./views/map-props.mjs";
 import { map_pane_now } from "./map-pane.mjs";
 import { settingsBuild, keepSettings } from "./views/settings-props.mjs";
+import { crateBuild } from "./views/crate-props.mjs";
 import { libraryBuild, familyBuild } from "./views/library-props.mjs";
 import { speciesBuild } from "./views/library-kind.mjs";
 import { idleBuild } from "./views/idle-props.mjs";
@@ -192,6 +194,9 @@ export function mapBody() {
 }
 // Four rows and the focused row's detail (settings.json): the realm's counts, the docked Companion and whether the Station trusts
 // a key for it, and the sleeping realms the Station keeps; the ring is the UI's (UI.settings).
+// The crate (crate.json): the sealed crate of an ended expedition, one thing lifted a press; UI.crate is its state (intents/crate.mjs).
+export const crateBody = () => crateBuild(
+  { st: G.st, ui: UI.crate, pods: SPECS.pods.strings.nursery, metrics: METRICS, frame: SPECS.frame }, SPECS.crate);
 export function settingsBody() {
   const c = activeCompanion();
   const companion = c ? { name: c.name ?? "Companion", since: c.at, keyed: !!c.pub && !c.pubMismatch } : null;
@@ -213,6 +218,11 @@ export function libraryBody() {
 // One kind (library.json l2): its board, or one chapter opened; the ring is the face's (l2.focus.<board|open>) and the host keeps it in UI.lib.cur (intents/library.mjs species.focus). The pictures are made when the face asks.
 // The face's metrics measure the bottom line's ladders (setMetrics, the face's dist/metrics.json).
 let METRICS = null;
+// Whether a text fits a foot cell ("subject" the middle, "need" the right): the face's measure in the cell's role against its width.
+const footFits = (cell, text) => {
+  const r = SPECS.frame.regions[cell];
+  return !METRICS || measureRole(METRICS, SPECS.frame, r.role)(text) <= r.rect[2];
+};
 export const setMetrics = (m) => { METRICS = m; setCarryMetrics(m); };
 export function speciesBody() {
   const body = speciesBuild({ st: G.st, sv: G.sv, settings: G.settings, ui: UI.lib, metrics: METRICS }, SPECS.library, SPECS.frame, SPECS.pods);
@@ -303,9 +313,10 @@ export function screenProps(plate, plateUp = false) {
   if (!isBuilt(screen)) return { msg: { screen, state: "notBuilt", frame: withHold({ top, line: notBuiltLine(screen), plate: pl }) }, ids: [], light };   // Level 2 (library.species) among them: not built yet, ← reads Library
   const fam = screen === "library.family" ? familyBody() : null;
   if (screen === "library.family" && !fam) return { msg: { screen, state: "notBuilt", frame: withHold({ top, line: notBuiltLine(screen), plate: pl }) }, ids: [], light };   // no found species shown: as any screen not built
+  if (screen === "crate" && !UI.crate) { goScreen("vivarium"); return screenProps(plate, plateUp); }   // no crate to show: the room
   if (screen === "sitting" && !UI.sit) { goScreen("habitat"); return screenProps(plate, plateUp); }   // no visit to show: one mibi up close
   const sat = screen === "sitting" ? sittingBody(light) : null; if (screen === "sitting" && !sat) { UI.sit = null; goScreen("habitat"); return screenProps(plate, plateUp); }
-  const body = screen === "sitting" ? sat : screen === "incubator" ? incubatorBody() : screen === "vivarium" ? vivariumBody(light) : screen === "habitat" ? habitatBody(light) : screen === "library" ? libraryBody() : screen === "library.species" ? speciesBody() : screen === "library.family" ? fam : screen === "bench" ? benchBody() : screen === "map" ? mapBody() : screen === "settings" ? settingsBody() : podsBody(), reqs = [...body.requests, ...iconRequests()]; if (screen === "settings" && body.top) top.title = body.top;   // a copies step names itself in the top bar
+  const body = screen === "sitting" ? sat : screen === "incubator" ? incubatorBody() : screen === "vivarium" ? vivariumBody(light) : screen === "habitat" ? habitatBody(light) : screen === "library" ? libraryBody() : screen === "library.species" ? speciesBody() : screen === "library.family" ? fam : screen === "bench" ? benchBody() : screen === "map" ? mapBody() : screen === "settings" ? settingsBody() : screen === "crate" ? crateBody() : podsBody(), reqs = [...body.requests, ...iconRequests()]; if (screen === "settings" && body.top) top.title = body.top;   // a copies step names itself in the top bar
   const fl = UI.flight ? flightRequest(UI.flight.sub) : null; if (fl) reqs.push(...fl.requests);   // the carry's flight picture goes to the face with this screen's
   registerPictures(reqs, { podById: (id) => (isPageId(id) ? pagePod(G.st, +id.slice(PAGE_PREFIX.length)) : podById(id)), frameOf, mibiGenome: (id) => mibiById(id)?.genome, budGenome: () => G.st.bud?.genome, founderGenome: S.founderGenome });
   // her page, her board, her chapter, the Nursery, the arrival, a pod's page and pairing are the wide form (props regions.page.wide): the screen above a room's foot line, no top bar;
@@ -328,7 +339,7 @@ export function screenProps(plate, plateUp = false) {
   if (UI.keep && holdOn()) { line.subject = SPECS.frame.strings.keep; const kc = SPECS.frame.regions.marks.roomCue?.confirm; if (kc && assetEntry(kc)) ids.add(kc); }   // F5b: ✓ was let go early: "Keep holding [✓ cap]" in the middle slot for hold.keepMs
   { const cues = cuesOf({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, specs: SPECS }); if (cues.length) line.keys = cues; if (UI.teach && cues.some((c) => c.key === UI.teach.key)) line.subject = SPECS.frame.strings.teach[UI.teach.key] ?? line.subject; }   // the first time a key has a cue its line stands in the middle slot (intents/frame.mjs teachTick)   // the colour keys that would carry what the ring is on (carry.mjs): the key's icon and a word, left of ←   // the frame's notice on every screen unless the screen has its own
   for (const c of line.keys ?? []) { const id = SPECS.frame.regions.marks.roomCue?.[c.room]; if (id && assetEntry(id)) ids.add(id); }   // each cue's 16 px room mark goes to the face with the screen (a screen's own cue, as the Nursery's blue key, among them)
-  { if (plateUp && plate && line.subject === plate) line.subject = ""; const gl = goalNow(); if (gl && !line.subject) line.subject = gl.text; }   // the goal on every room: the middle slot, where the screen has no line of its own there (the arrival's own line, "Your first pod is inside", stands over the goal)   // the plate says it now: the foot's middle says the same words only once the plate is gone
+  { if (plateUp && plate && line.subject === plate) line.subject = ""; const gl = goalNow(); if (gl && !line.subject) Object.assign(line, footCells(gl, line.need, footFits, SPECS.frame.strings.goal.expHoldShort)); }   // the goal on every room: the middle slot, where the screen has no line of its own there (the arrival's own line, "Your first pod is inside", stands over the goal)   // the plate says it now: the foot's middle says the same words only once the plate is gone
   { const back = originWord({ st: G.st, sv: G.sv, settings: G.settings, ui: UI, specs: SPECS }); if (back && line.back) line.back = back; }   // after a carry ← goes back to where it started: the way back names that place
   for (const k of ["ok", "subject", "need"]) if (typeof line[k] === "string") line[k] = capLine(line[k]);   // each of the line's three is a line and takes its capital, once, here (views/words.mjs capLine)
   if (body.top?.readout) top.readout = body.top.readout;   // the top bar's readout after the title (the Library's levels)
@@ -342,10 +353,10 @@ export function screenProps(plate, plateUp = false) {
 // The goal now (first-ten-front A3): goalKey's aim and step in words, for the header's middle slot on every room and for the dock state the Companion reads. null when the ladder is empty. A pod ready to hatch, then a portrait come, stand over the goal in the text; the Companion's own line stays the goal's.
 export function goalNow() {
   const out = statusWords(G.sv, docked(), SPECS.frame, UI.homeSaid);
-  if (out) return { aim: "expOut", step: "expOut", text: out.text, icons: "", companion: null };
+  if (out) return { aim: "expOut", step: "expOut", text: out.text, icons: "", companion: null }; if (UI.crate?.queue?.length) return null;   // another crate of this dock is still to open (its receipt's ✓ says "To the next crate"): the foot's middle sends him nowhere yet
   const now = Date.now(), near = nearestWords(G.st, G.settings, now, readyPortraitName(G.st, G.settings, now), SPECS.frame);
   const g = S.goalKey(G.st, G.sv, G.settings), w = g && goalWords(g, docked(), SPECS.frame);
-  if (near) return { aim: "near", step: "near", text: near.text, icons: "", companion: g ? companionWords(g, SPECS.frame) : null };
+  if (near && g?.step.key !== "openBay") return { aim: "near", step: "near", text: near.text, icons: "", companion: g ? companionWords(g, SPECS.frame) : null };
   return w ? { aim: g.key, step: g.step.key, text: w.text, icons: w.icons || "", companion: companionWords(g, SPECS.frame) } : null;   // companion: the Companion's own line, or null for a Station step (the Station decides, so the two devices never disagree)
 }
 let shownLight = null;  // the light of the props the face was last given (fix 7): the swap's from names the id of the light shown, not a fresh read
@@ -455,6 +466,7 @@ export function onFaceMessage(h, m) {  if (barMessage(h, m, onFaceMessage)) retu
     if (m.screen === "habitat") { if (UI.screen === "habitat" && !UI.hab.namer && !UI.hab.placer && !UI.hab.hatchcard) habitatFocus(h, m.target); return; }   // and habitat's under an overlay
     if (m.screen === "bench") { if (UI.screen === "bench") INTENTS.bench.focus(h, m.target); return; }
     if (m.screen === "map") return;   // one target: nothing to keep
+    if (m.screen === "crate") return;   // one target: nothing to keep
     if (m.screen === "settings") { if (UI.screen === "settings") INTENTS.settings.focus(h, m.target); return; }
     if (m.screen === "library") { if (UI.screen === "library") INTENTS.library.focus(h, m.target); return; }
     if (m.screen === "sitting") { if (UI.screen === "sitting") INTENTS.sitting.focus(h, m.target); return; }

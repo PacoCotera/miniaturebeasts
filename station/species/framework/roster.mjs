@@ -10,8 +10,13 @@
 
 // The approved names (design/proposals/species-names.md): one per species, one per clan. The clan
 // name doubles as the genus on the tome's clan plate, so S01 is Lophessa loika.
-export const SPECIES_NAMES = { S01: "Loika", S02: "Untuva", S03: "Tuikis", S04: "Hiljan", S05: "Tepor", S06: "Pesko", S07: "Azkon", S08: "Rupar", S09: "Belatz", S10: "Igara", S11: "Kilpo", S12: "Peplos", S13: "Oskol", S14: "Usvel", S15: "Lehten", S16: "Blikur", S17: "Wickle", S18: "Drapet", S19: "Curlop", S20: "Tuliko" }; // S17–S19 are working names (the owner, 2026-10-30); the copywriter names them, and the clans C17–C19
-export const CLAN_NAMES = { C01: "Lophessa", C02: "Kausida", C03: "Stilbera", C04: "Lathreta", C05: "Dasyla", C06: "Prosopa", C07: "Aulaka", C08: "Kremnion", C09: "Aithria", C10: "Kolymba", C11: "Thyreka", C12: "Graptoma", C13: "Lepidos", C14: "Kapnis", C15: "Phyllaxa", C16: "Brontelas", C17: "Pyrsaga", C18: "Syrmena", C19: "Helikta", C21: "Obolura" };
+// S17–S19 are working names (the owner, 2026-10-30); the copywriter names them, and the clans C17–C19
+export const SPECIES_NAMES = { S01: "Loika", S02: "Untuva", S03: "Tuikis", S04: "Hiljan", S05: "Tepor", S06: "Pesko", S07: "Azkon",
+  S08: "Rupar", S09: "Belatz", S10: "Igara", S11: "Kilpo", S12: "Peplos", S13: "Oskol", S14: "Usvel", S15: "Lehten", S16: "Blikur",
+  S17: "Wickle", S18: "Drapet", S19: "Curlop", S20: "Tuliko" };
+export const CLAN_NAMES = { C01: "Lophessa", C02: "Kausida", C03: "Stilbera", C04: "Lathreta", C05: "Dasyla", C06: "Prosopa", C07: "Aulaka",
+  C08: "Kremnion", C09: "Aithria", C10: "Kolymba", C11: "Thyreka", C12: "Graptoma", C13: "Lepidos", C14: "Kapnis", C15: "Phyllaxa",
+  C16: "Brontelas", C17: "Pyrsaga", C18: "Syrmena", C19: "Helikta", C21: "Obolura" };
 
 import { proportionPairs } from "./proportions.mjs";
 import { LANGUAGE, ALL_LANDS, kindLands, kindOf, landOf, familyOf, hexToOklch } from "./language.mjs";
@@ -23,27 +28,108 @@ const EYES = sw("anatomy.exterior-eye-presence"); // always a face: a pet has ey
 // The clans are the legacy tables of the frames before the language (versions 4 to 7): resembles, anchor, second, feature, features and
 // finish stay as they are because those frames are in the stamp registry. The frames of version 8 take theirs from the registry (languageFields).
 export const CLANS = {
-  C01: { number: 1, resembles: "a round body, mostly head, on four short legs", plan: "one|serial|bilateral|contact|zero|one|two|off|skin", extras: { join: "broad" }, anchor: "charcoal", second: "cream", feature: "a leaf crest and a flat face; charcoal, of meadow and pond", features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.crown-presence", "appearance.belly-field") }, finish: { "anatomy.crown-form": "leaf", "growth.crest-leaf-count": "three" } },
-  C02: { number: 2, resembles: "a puff with a face and stub feet", plan: "one|serial|radial|none|zero|one|two|on|fur", extras: { join: "broad", wave: true }, anchor: "coral", second: null, feature: "a cap of flaps, coral, radial bodies; soft, round, sleepy", features: { ...EYES, ...sw("anatomy.top-cap-sheet") }, finish: { "appearance.flap-translucency": "opaque" } },
-  C03: { number: 3, resembles: "a big round head on a slim four-legged body", plan: "two|serial|bilateral|contact|zero|one|two|off|scales", extras: { join: "narrow", wave: true }, anchor: "lagoon", second: "milk-mint", feature: "a glowing tail and a crest, lagoon; small lights of wood and rock", features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.crown-presence", "anatomy.axial-tail-presence", "anatomy.tail-tip-bulb") }, finish: { "anatomy.crown-form": "pointed" } },
-  C04: { number: 4, resembles: "a long tail wrapped round four paws", plan: "two|serial|bilateral|contact|zero|one|two|off|fur", extras: { join: "narrow", wave: true }, anchor: "russet", second: "cream", feature: "upright pointed ears, striped fur; quiet hunters of the grass", features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.auricular-presence", "anatomy.axial-tail-presence", "appearance.marking-switch") }, finish: { "anatomy.auricular-form": "pointed", "anatomy.ear-tilt": "upright", "growth.muzzle-projection-ratio": "short", "growth.axial-tail-length-ratio": "long", "appearance.marking-layout": "bands", "appearance.fur-reach": "body", "anatomy.contact-terminal-form": "pad" } },
-  C05: { number: 5, resembles: "a four-legged body with a tail just as big", plan: "two|serial|bilateral|contact|zero|one|two|off|fur", extras: { join: "narrow" }, anchor: "marigold", second: "cream", feature: "tall ears, a long muzzle, a bushy tail; clever wanderers", features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.auricular-presence", "anatomy.axial-tail-presence", "appearance.tail-rings") }, finish: { "anatomy.auricular-form": "pointed", "growth.auricular-length-ratio": "long", "anatomy.ear-tilt": "upright", "growth.muzzle-projection-ratio": "long", "appearance.fur-reach": "tail", "growth.axial-tail-width-ratio": "broad", "growth.tail-ring-count": "one", "anatomy.contact-terminal-form": "pad" } },
-  C06: { number: 6, resembles: "a four-legged body", plan: "two|serial|bilateral|contact|zero|one|two|off|fur", extras: { join: "narrow" }, anchor: "charcoal", second: "slate", feature: "a face mask and a ringed tail; masked tinkerers", features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.auricular-presence", "anatomy.axial-tail-presence", "appearance.face-mask", "appearance.tail-rings") }, finish: { "anatomy.auricular-form": "rounded", "appearance.face-mask-shape": "band", "growth.tail-ring-count": "four", "appearance.fur-reach": "tail", "anatomy.contact-terminal-form": "pad" } },
-  C07: { number: 7, resembles: "a sturdy build on four short legs", plan: "one|serial|bilateral|contact|zero|one|two|off|fur", extras: { join: "broad" }, anchor: "russet", second: "cream", feature: "broad claws, a striped face, stout bodies; the diggers", features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.auricular-presence", "appearance.face-mask") }, finish: { "anatomy.auricular-form": "rounded", "growth.auricular-length-ratio": "short", "appearance.face-mask-shape": "stripes", "anatomy.contact-terminal-form": "wedge", "growth.terminal-length-ratio": "broad", "growth.core-width-ratio": "high", "growth.core-depth-ratio": "high" } },
-  C08: { number: 8, resembles: "a light, slim-legged body with big cupped ears", plan: "two|serial|bilateral|contact|zero|one|two|off|fur", extras: { join: "narrow" }, anchor: "russet", second: "butter", feature: "horns and hooves; climbers of the high rocks", features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.auricular-presence", "anatomy.axial-tail-presence", "anatomy.horn-presence") }, finish: { "anatomy.contact-terminal-form": "hoof", "growth.support-drop-ratio": "long", "growth.support-radius-ratio": "slender", "growth.axial-tail-length-ratio": "short", "growth.muzzle-projection-ratio": "long" } },
-  C09: { number: 9, resembles: "an upright body on two legs, wings tucked in", plan: "two|serial|bilateral|contact|zero|one|one|on|fur", extras: { join: "narrow", flapRest: "flat" }, anchor: "cobalt", second: "butter", feature: "a beak and a pointed crest; watchers of the open sky", features: { ...EYES, ...sw("anatomy.beak-presence", "anatomy.crown-presence", "appearance.feather-presence", "anatomy.axial-tail-presence") }, finish: { "anatomy.crown-form": "pointed", "growth.wing-span-ratio": "short", "growth.wing-chord-ratio": "wide", "appearance.flap-translucency": "opaque", "growth.support-drop-ratio": "long", "growth.support-radius-ratio": "slender", "anatomy.contact-terminal-form": "rounded" } }, // bird feet rounded, not wedges; slender legs (the envelope's leg floor made fine ones stout anyway)
-  C10: { number: 10, resembles: "a long barrel-shaped body with a flat round snout", plan: "three|serial|bilateral|contact|zero|one|two|off|fur", extras: { join: "broad", wave: true }, anchor: "pale-pink", second: "deep-pink", feature: "small ears and a broad tail; the water players", features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.auricular-presence", "anatomy.axial-tail-presence") }, finish: { "anatomy.contact-terminal-form": "pad", "anatomy.auricular-form": "rounded", "growth.auricular-length-ratio": "short", "growth.axial-tail-width-ratio": "broad", "growth.support-drop-ratio": "short", "appearance.fur-length": "short" } },
-  C11: { number: 11, resembles: "a high dome on four stumpy legs", plan: "one|serial|bilateral|contact|zero|one|two|off|scales", extras: { join: "narrow" }, anchor: "jade", second: "butter", feature: "a shell; slow keepers of the pond", features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.shell-presence") }, finish: { "growth.support-drop-ratio": "short", "growth.support-splay-ratio": "high", "anatomy.contact-terminal-form": "rounded", "appearance.anatomical-scale-size": "coarse" } },
-  C12: { number: 12, resembles: "a round body on six fine legs, wings up like a sail", plan: "three|serial|bilateral|contact|zero|one|three|on|skin", extras: { join: "narrow", flapPairs: 2, flapRest: "sail" }, anchor: "marigold", second: "butter", feature: "patterned flaps; fliers of the flowers", features: { ...EYES, ...sw("anatomy.antenna-presence", "anatomy.dew-tongue") }, finish: { "anatomy.antenna-form": "curl", "growth.wing-span-ratio": "long", "growth.wing-chord-ratio": "wide", "growth.support-radius-ratio": "fine" } },
-  C13: { number: 13, resembles: "a low domed body on six legs", plan: "three|serial|bilateral|contact|zero|one|three|off|scales", extras: { join: "narrow" }, anchor: "charcoal", second: "slate", feature: "plates and wing cases; armoured crawlers", features: { ...EYES, ...sw("anatomy.antenna-presence", "anatomy.wing-case-presence") }, finish: { "anatomy.antenna-form": "thread", "anatomy.contact-terminal-form": "wedge", "appearance.anatomical-scale-size": "coarse" } },
-  C14: { number: 14, resembles: "a long soft body gliding on one flat foot", plan: "three|serial|bilateral|none|zero|one|two|off|skin", extras: { join: "broad", wave: true }, anchor: "plum", second: "butter", feature: "eye stalks and a sheen; the fog-lovers", features: { ...EYES, ...sw("anatomy.antenna-presence", "anatomy.foot-skirt-presence") }, finish: { "anatomy.antenna-form": "club", "appearance.sheen": "glossy", "development.regional-growth": "anterior" } },
-  C15: { number: 15, resembles: "an upright body, broad below, on two short legs", plan: "two|fan|radial|contact|zero|one|one|off|skin", extras: { join: "broad", stand: true }, anchor: "jade", second: null, feature: "leaves and roots; the walking green", features: { ...EYES, ...sw("anatomy.leaf-presence") }, finish: { "appearance.leaf-covering": "leafy", "anatomy.contact-terminal-form": "root" } },
-  C16: { number: 16, resembles: "a creature that paddles the air with four flippers", plan: "three|fan|bilateral|none|zero|one|two|off|skin", extras: { join: "narrow", wave: true, float: true, stand: true }, anchor: "periwinkle", second: "ice", feature: "a body of charge; storm-born", features: { ...EYES, ...sw("physiology.charged-body") }, finish: { "appearance.sheen": "glossy", "growth.branch-angle": "close", "growth.region-taper": "strong", "appearance.emission-brightness": "bright" } },
-  C17: { number: 17, resembles: "a tall teardrop of fur with a glowing plume", plan: "one|serial|bilateral|contact|zero|one|one|off|fur", extras: { join: "broad", upright: true }, anchor: "marigold", second: "cream", feature: "a plume curling forward from the top to a glowing tip; a candle-flame of fur, in the reeds", features: { ...EYES, ...sw("anatomy.axial-tail-presence", "anatomy.tail-curl-presence", "anatomy.tail-tip-bulb", "anatomy.fur-skirt-presence") }, finish: { "growth.tail-rise": "crown", "anatomy.region-longitudinal-form": "tapered", "anatomy.contact-terminal-form": "rounded", "growth.terminal-length-ratio": "small", "growth.terminal-depth-ratio": "small" },
+  C01: { number: 1, resembles: "a round body, mostly head, on four short legs", plan: "one|serial|bilateral|contact|zero|one|two|off|skin",
+    extras: { join: "broad" }, anchor: "charcoal", second: "cream", feature: "a leaf crest and a flat face; charcoal, of meadow and pond",
+    features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.crown-presence", "appearance.belly-field") },
+    finish: { "anatomy.crown-form": "leaf", "growth.crest-leaf-count": "three" } },
+  C02: { number: 2, resembles: "a puff with a face and stub feet", plan: "one|serial|radial|none|zero|one|two|on|fur",
+    extras: { join: "broad", wave: true }, anchor: "coral", second: null,
+    feature: "a cap of flaps, coral, radial bodies; soft, round, sleepy", features: { ...EYES, ...sw("anatomy.top-cap-sheet") },
+    finish: { "appearance.flap-translucency": "opaque" } },
+  C03: { number: 3, resembles: "a big round head on a slim four-legged body", plan: "two|serial|bilateral|contact|zero|one|two|off|scales",
+    extras: { join: "narrow", wave: true }, anchor: "lagoon", second: "milk-mint",
+    feature: "a glowing tail and a crest, lagoon; small lights of wood and rock",
+    features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.crown-presence", "anatomy.axial-tail-presence",
+    "anatomy.tail-tip-bulb") }, finish: { "anatomy.crown-form": "pointed" } },
+  C04: { number: 4, resembles: "a long tail wrapped round four paws", plan: "two|serial|bilateral|contact|zero|one|two|off|fur",
+    extras: { join: "narrow", wave: true }, anchor: "russet", second: "cream",
+    feature: "upright pointed ears, striped fur; quiet hunters of the grass",
+    features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.auricular-presence", "anatomy.axial-tail-presence",
+    "appearance.marking-switch") }, finish: { "anatomy.auricular-form": "pointed", "anatomy.ear-tilt": "upright",
+    "growth.muzzle-projection-ratio": "short", "growth.axial-tail-length-ratio": "long", "appearance.marking-layout": "bands",
+    "appearance.fur-reach": "body", "anatomy.contact-terminal-form": "pad" } },
+  C05: { number: 5, resembles: "a four-legged body with a tail just as big", plan: "two|serial|bilateral|contact|zero|one|two|off|fur",
+    extras: { join: "narrow" }, anchor: "marigold", second: "cream", feature: "tall ears, a long muzzle, a bushy tail; clever wanderers",
+    features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.auricular-presence", "anatomy.axial-tail-presence",
+    "appearance.tail-rings") }, finish: { "anatomy.auricular-form": "pointed", "growth.auricular-length-ratio": "long",
+    "anatomy.ear-tilt": "upright", "growth.muzzle-projection-ratio": "long", "appearance.fur-reach": "tail",
+    "growth.axial-tail-width-ratio": "broad", "growth.tail-ring-count": "one", "anatomy.contact-terminal-form": "pad" } },
+  C06: { number: 6, resembles: "a four-legged body", plan: "two|serial|bilateral|contact|zero|one|two|off|fur", extras: { join: "narrow" },
+    anchor: "charcoal", second: "slate", feature: "a face mask and a ringed tail; masked tinkerers",
+    features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.auricular-presence", "anatomy.axial-tail-presence",
+    "appearance.face-mask", "appearance.tail-rings") }, finish: { "anatomy.auricular-form": "rounded", "appearance.face-mask-shape": "band",
+    "growth.tail-ring-count": "four", "appearance.fur-reach": "tail", "anatomy.contact-terminal-form": "pad" } },
+  C07: { number: 7, resembles: "a sturdy build on four short legs", plan: "one|serial|bilateral|contact|zero|one|two|off|fur",
+    extras: { join: "broad" }, anchor: "russet", second: "cream", feature: "broad claws, a striped face, stout bodies; the diggers",
+    features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.auricular-presence", "appearance.face-mask") },
+    finish: { "anatomy.auricular-form": "rounded", "growth.auricular-length-ratio": "short", "appearance.face-mask-shape": "stripes",
+    "anatomy.contact-terminal-form": "wedge", "growth.terminal-length-ratio": "broad", "growth.core-width-ratio": "high",
+    "growth.core-depth-ratio": "high" } },
+  C08: { number: 8, resembles: "a light, slim-legged body with big cupped ears", plan: "two|serial|bilateral|contact|zero|one|two|off|fur",
+    extras: { join: "narrow" }, anchor: "russet", second: "butter", feature: "horns and hooves; climbers of the high rocks",
+    features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.auricular-presence", "anatomy.axial-tail-presence",
+    "anatomy.horn-presence") }, finish: { "anatomy.contact-terminal-form": "hoof", "growth.support-drop-ratio": "long",
+    "growth.support-radius-ratio": "slender", "growth.axial-tail-length-ratio": "short", "growth.muzzle-projection-ratio": "long" } },
+  // bird feet rounded, not wedges; slender legs (the envelope's leg floor made fine ones stout anyway)
+  C09: { number: 9, resembles: "an upright body on two legs, wings tucked in", plan: "two|serial|bilateral|contact|zero|one|one|on|fur",
+    extras: { join: "narrow", flapRest: "flat" }, anchor: "cobalt", second: "butter",
+    feature: "a beak and a pointed crest; watchers of the open sky", features: { ...EYES,
+    ...sw("anatomy.beak-presence", "anatomy.crown-presence", "appearance.feather-presence", "anatomy.axial-tail-presence") },
+    finish: { "anatomy.crown-form": "pointed", "growth.wing-span-ratio": "short", "growth.wing-chord-ratio": "wide",
+    "appearance.flap-translucency": "opaque", "growth.support-drop-ratio": "long", "growth.support-radius-ratio": "slender",
+    "anatomy.contact-terminal-form": "rounded" } },
+  C10: { number: 10, resembles: "a long barrel-shaped body with a flat round snout",
+    plan: "three|serial|bilateral|contact|zero|one|two|off|fur", extras: { join: "broad", wave: true }, anchor: "pale-pink",
+    second: "deep-pink", feature: "small ears and a broad tail; the water players",
+    features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.auricular-presence", "anatomy.axial-tail-presence") },
+    finish: { "anatomy.contact-terminal-form": "pad", "anatomy.auricular-form": "rounded", "growth.auricular-length-ratio": "short",
+    "growth.axial-tail-width-ratio": "broad", "growth.support-drop-ratio": "short", "appearance.fur-length": "short" } },
+  C11: { number: 11, resembles: "a high dome on four stumpy legs", plan: "one|serial|bilateral|contact|zero|one|two|off|scales",
+    extras: { join: "narrow" }, anchor: "jade", second: "butter", feature: "a shell; slow keepers of the pond",
+    features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.shell-presence") },
+    finish: { "growth.support-drop-ratio": "short", "growth.support-splay-ratio": "high", "anatomy.contact-terminal-form": "rounded",
+    "appearance.anatomical-scale-size": "coarse" } },
+  C12: { number: 12, resembles: "a round body on six fine legs, wings up like a sail",
+    plan: "three|serial|bilateral|contact|zero|one|three|on|skin", extras: { join: "narrow", flapPairs: 2, flapRest: "sail" },
+    anchor: "marigold", second: "butter", feature: "patterned flaps; fliers of the flowers",
+    features: { ...EYES, ...sw("anatomy.antenna-presence", "anatomy.dew-tongue") },
+    finish: { "anatomy.antenna-form": "curl", "growth.wing-span-ratio": "long", "growth.wing-chord-ratio": "wide",
+    "growth.support-radius-ratio": "fine" } },
+  C13: { number: 13, resembles: "a low domed body on six legs", plan: "three|serial|bilateral|contact|zero|one|three|off|scales",
+    extras: { join: "narrow" }, anchor: "charcoal", second: "slate", feature: "plates and wing cases; armoured crawlers",
+    features: { ...EYES, ...sw("anatomy.antenna-presence", "anatomy.wing-case-presence") },
+    finish: { "anatomy.antenna-form": "thread", "anatomy.contact-terminal-form": "wedge", "appearance.anatomical-scale-size": "coarse" } },
+  C14: { number: 14, resembles: "a long soft body gliding on one flat foot", plan: "three|serial|bilateral|none|zero|one|two|off|skin",
+    extras: { join: "broad", wave: true }, anchor: "plum", second: "butter", feature: "eye stalks and a sheen; the fog-lovers",
+    features: { ...EYES, ...sw("anatomy.antenna-presence", "anatomy.foot-skirt-presence") },
+    finish: { "anatomy.antenna-form": "club", "appearance.sheen": "glossy", "development.regional-growth": "anterior" } },
+  C15: { number: 15, resembles: "an upright body, broad below, on two short legs", plan: "two|fan|radial|contact|zero|one|one|off|skin",
+    extras: { join: "broad", stand: true }, anchor: "jade", second: null, feature: "leaves and roots; the walking green",
+    features: { ...EYES, ...sw("anatomy.leaf-presence") }, finish: { "appearance.leaf-covering": "leafy",
+    "anatomy.contact-terminal-form": "root" } },
+  C16: { number: 16, resembles: "a creature that paddles the air with four flippers",
+    plan: "three|fan|bilateral|none|zero|one|two|off|skin", extras: { join: "narrow", wave: true, float: true, stand: true },
+    anchor: "periwinkle", second: "ice", feature: "a body of charge; storm-born", features: { ...EYES, ...sw("physiology.charged-body") },
+    finish: { "appearance.sheen": "glossy", "growth.branch-angle": "close", "growth.region-taper": "strong",
+    "appearance.emission-brightness": "bright" } },
+  C17: { number: 17, resembles: "a tall teardrop of fur with a glowing plume", plan: "one|serial|bilateral|contact|zero|one|one|off|fur",
+    extras: { join: "broad", upright: true }, anchor: "marigold", second: "cream",
+    feature: "a plume curling forward from the top to a glowing tip; a candle-flame of fur, in the reeds",
+    features: { ...EYES, ...sw("anatomy.axial-tail-presence", "anatomy.tail-curl-presence", "anatomy.tail-tip-bulb",
+    "anatomy.fur-skirt-presence") }, finish: { "growth.tail-rise": "crown", "anatomy.region-longitudinal-form": "tapered",
+    "anatomy.contact-terminal-form": "rounded", "growth.terminal-length-ratio": "small", "growth.terminal-depth-ratio": "small" },
     // Branch records of the other fluffy clans (and the C03 glow) this clan uses: the plume (C19's curl), the apron (C18's skirt) and the tip's glow.
     borrows: ["anatomy.tail-curl-presence", "growth.tail-curl-turn", "growth.tail-rise", "anatomy.fur-skirt-presence", "growth.fur-skirt-drop", "growth.fur-skirt-flare", "anatomy.tail-tip-bulb"] },
-  C18: { number: 18, resembles: "a wide low dome under a floor-length skirt of fur", plan: "one|serial|bilateral|contact|zero|one|two|off|fur", extras: { join: "broad", wave: true }, anchor: "periwinkle", second: "slate", feature: "a skirt of fur to the floor, a small face and brow tassels; the boulder that blinks", features: { ...EYES, ...sw("anatomy.fur-skirt-presence", "anatomy.brow-tuft-presence") }, finish: {} },
-  C19: { number: 19, resembles: "an upright crescent with a curled tail and small hands", plan: "one|serial|bilateral|mixed|one|two|one|off|fur", extras: { join: "broad", upright: true }, anchor: "lagoon", second: "cream", feature: "a curled tail and two small three-fingered hands held at the chest; the fiddlehead of the ferns", features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.axial-tail-presence", "anatomy.tail-curl-presence", "appearance.belly-field") }, finish: { "growth.tail-rise": "rear", "anatomy.contact-terminal-form": "rounded", "growth.terminal-length-ratio": "broad", "growth.terminal-depth-ratio": "high" },
+  C18: { number: 18, resembles: "a wide low dome under a floor-length skirt of fur",
+    plan: "one|serial|bilateral|contact|zero|one|two|off|fur", extras: { join: "broad", wave: true }, anchor: "periwinkle", second: "slate",
+    feature: "a skirt of fur to the floor, a small face and brow tassels; the boulder that blinks",
+    features: { ...EYES, ...sw("anatomy.fur-skirt-presence", "anatomy.brow-tuft-presence") }, finish: {} },
+  C19: { number: 19, resembles: "an upright crescent with a curled tail and small hands",
+    plan: "one|serial|bilateral|mixed|one|two|one|off|fur", extras: { join: "broad", upright: true }, anchor: "lagoon", second: "cream",
+    feature: "a curled tail and two small three-fingered hands held at the chest; the fiddlehead of the ferns",
+    features: { ...EYES, ...sw("anatomy.muzzle-presence", "anatomy.axial-tail-presence", "anatomy.tail-curl-presence",
+    "appearance.belly-field") }, finish: { "growth.tail-rise": "rear", "anatomy.contact-terminal-form": "rounded",
+    "growth.terminal-length-ratio": "broad", "growth.terminal-depth-ratio": "high" },
     borrows: ["appearance.belly-field", "growth.belly-field-extent"] },
   // C20, the Tuliko's clan (pin 11, genome-string proposal A.2): a clan with no form-engine plan and no generated species. It exists so the lantern and its glow family
   // (appearance.freckle-glow, appearance.lantern-bleed, appearance.glow-pattern, appearance.whisker-glow, anatomy.tail-tip-form) have an owner; Tuliko (S20) is drawn by the
@@ -52,7 +138,9 @@ export const CLANS = {
   C20: { number: 20, engine: "body", resembles: "a small upright biped with a lantern at the end of its tail", feature: "a lantern tail tip that glows like a firefly" },
   // C21, the rambler Tuliko's clan in the game (release 21a): a clan on the four-legged plan with a tapering tail, so the language frame of S20 (version 8) can be built by the form engine. The studio's body-engine Tuliko
   // (C20, key S20.1) is untouched. The membrane is not modelled in the genome body (the game draws paintings; the body only validates). The legacy fields below are read by no frame: a frame of version 8 takes its own from the registry.
-  C21: { number: 21, resembles: "a small four-legged rambler", plan: "two|serial|bilateral|contact|zero|one|two|off|scales", extras: { join: "narrow", wave: true }, anchor: "jade", second: "butter", feature: "a coin crest along the back", features: { ...EYES, ...sw("anatomy.axial-tail-presence") }, finish: {} },
+  C21: { number: 21, resembles: "a small four-legged rambler", plan: "two|serial|bilateral|contact|zero|one|two|off|scales",
+    extras: { join: "narrow", wave: true }, anchor: "jade", second: "butter", feature: "a coin crest along the back",
+    features: { ...EYES, ...sw("anatomy.axial-tail-presence") }, finish: {} },
 };
 
 // The three authored frames, as frames.py defines them (open traits, pools, fixed values).
@@ -85,7 +173,9 @@ const S03_FIXED = {
   "growth.support-splay-ratio": "high", "anatomy.region-cross-exponent": "round", "anatomy.region-longitudinal-form": "tapered",
 };
 
-const row = (code, clan, size, tier, kind, moves, habitat, gate, diet, ability, character) => ({ id: code, name: SPECIES_NAMES[code] ?? code, plural: SPECIES_NAMES[code] ?? code, order: Number(code.slice(1)), clan, size, tier, seed: 1, taxonomy: { code, resembles: kind, moves, habitat, gate, diet, ability, character } });
+const row = (code, clan, size, tier, kind, moves, habitat, gate, diet, ability,
+  character) => ({ id: code, name: SPECIES_NAMES[code] ?? code, plural: SPECIES_NAMES[code] ?? code, order: Number(code.slice(1)), clan,
+  size, tier, seed: 1, taxonomy: { code, resembles: kind, moves, habitat, gate, diet, ability, character } });
 
 // The sixteen species marks (owner's decision of 2026-10-08, replacing the first glyphs, which read as
 // an alien, a skull or a mushroom and a cross when lit on a pod's cap). Abstract catalogue marks on the
@@ -215,21 +305,32 @@ export const SPECIES = [
       { trait: "glow", shapeable: false }, { trait: "glow-length", shapeable: false },
     ],
     sealed: {}, pod: { second: "marigold" } },
-  { ...row("S04", "C04", "medium", "starter", "a climber with two blunt horn-knobs and a coiled tail", "climbs, grabs at falling leaves and rolling fruit","wood, meadow", null, "fruit", "walks so softly it startles nothing", "aloof at first, then devoted"), sealed: {}, alwaysOpen: ["ears", "tail"], pod: { second: "cream" } },
+  { ...row("S04", "C04", "medium", "starter", "a climber with two blunt horn-knobs and a coiled tail",
+    "climbs, grabs at falling leaves and rolling fruit","wood, meadow", null, "fruit", "walks so softly it startles nothing",
+    "aloof at first, then devoted"), sealed: {}, alwaysOpen: ["ears", "tail"], pod: { second: "cream" } },
   { ...row("S05", "C05", "medium", "early", "a waddler with two ribbed crown flaps", "waddles, never the same way twice","meadow, wood edge", null, "fruit, seeds", "feels stones for warmth", "quick and clever"), sealed: {}, alwaysOpen: ["fur-reach", "snout"], parked: true, pod: { second: "coral" } },
   { ...row("S06", "C06", "medium", "early", "a long low body with a ridge of tapered spines", "ambles, climbs", "Thickets", null, "fruit", "squeezes under a wedged slab for what's beneath", "nosy and cheerful"), sealed: {}, alwaysOpen: ["mask", "rings"],pod: { second: "marigold" } },
   { ...row("S07", "C07", "large", "mid", "a badger or small bear", "lumbers, digs", "rock field, cave", "Deep ground", "fruit, roots", "digs through to Deep ground", "slow, stubborn, protective"), sealed: {}, alwaysOpen: ["feet", "mask"], parked: true, pod: { second: "charcoal" } },
   { ...row("S08", "C08", "large", "mid", "a low, broad digger with spade forepaws and slats on its back", "pushes on ahead, digs", "meadow", null, "leaves, fruit", "digs a way up or down earth banks", "plucky and proud"), sealed: {}, alwaysOpen: ["horns", "legs"], pod: { second: "butter" } },
-  { ...row("S09", "C09", "large", "late", "a big bird", "strides, soars", "meadow, rock field", null, "fruit, seeds", "scouts from above: reveals the cells around", "watchful, lordly"), sealed: { movement: "a tide pearl" }, alwaysOpen: ["flaps", "beak", "feathers", "feather-crest"], pod: { second: "butter" } },
-  { ...row("S10", "C10", "medium", "mid", "an otter", "swims, slides", "pond, fast water", "opens fast water", "fruit", "swims fast water", "playful, never still"), sealed: {}, alwaysOpen: ["tail", "build"], frameVersion: 5, pod: { second: "deep-pink" } },   // 5: the locked feet are pads, not webbed, and the second colour is peach (version 4 stays in the stamp snapshot with its webbed bytes)
+  { ...row("S09", "C09", "large", "late", "a big bird", "strides, soars", "meadow, rock field", null, "fruit, seeds",
+    "scouts from above: reveals the cells around", "watchful, lordly"), sealed: { movement: "a tide pearl" },
+    alwaysOpen: ["flaps", "beak", "feathers", "feather-crest"], pod: { second: "butter" } },
+  // 5: the locked feet are pads, not webbed, and the second colour is peach (version 4 stays in the stamp snapshot with its webbed bytes)
+  { ...row("S10", "C10", "medium", "mid", "an otter", "swims, slides", "pond, fast water", "opens fast water", "fruit", "swims fast water",
+    "playful, never still"), sealed: {}, alwaysOpen: ["tail", "build"], frameVersion: 5, pod: { second: "deep-pink" } },
   { ...row("S11", "C11", "large", "late", "a turtle", "plods, swims slowly", "pond edge", null, "moss, fruit", "carries one more pod", "an old soul, patient"), sealed: { stamina: "a storm-glass shard" }, alwaysOpen: ["shell", "shell-plates", "scales"], pod: { second: "russet" } },
   { ...row("S12", "C12", "small", "early", "a moth or butterfly", "flutters", "meadow", null, "dew", "finds dew (Essence)", "flighty and bright"), sealed: {}, alwaysOpen: ["flap-markings", "translucency", "flaps"],
     frameVersion: 5,   // the Peplos genome: the type shows spots and carries plain, sails its flaps at rest, curl antennae, a locked dew tongue, a smooth body
     reset: { "appearance.surface-texture": "smooth" }, typical: { "appearance.flap-marking": ["spots", "plain"] }, pod: { second: "ice" } },
   { ...row("S13", "C13", "small", "mid", "a beetle", "crawls", "rock field, cave", null, "moss", "burrows under stones for buried finds", "a sturdy little tank"), sealed: {}, alwaysOpen: ["wing-cases", "antennae"], pod: { second: "jade" } },
   { ...row("S14", "C14", "small", "early", "a slug", "slides", "pond edge, wood; out in fog banks", null, "moss", "leaves a sheen trail back to the start", "unhurried and sweet"), sealed: {}, alwaysOpen: ["skirt", "sheen"], pod: { second: "periwinkle" } },
-  { ...row("S15", "C15", "medium", "late", "a walking plant", "walks slowly, stops in any gap of sun", "wood", null, "light and dew", "finds the gaps in the fog: the map keeps clearing", "patient, faintly wise"), sealed: { stamina: "a storm-glass shard" }, alwaysOpen: ["leaves", "light-feeding", "rays"], pod: { second: "raspberry" } },
-  { ...row("S16", "C16", "medium", "late", "a wisp of lightning (spectral, energy)", "floats, ripples", "meadow, rock field, only in a storm", null, "Energy from struck stones", "draws a stray strike to itself", "wild and electric, rarely still"), sealed: { charge: "a storm-glass shard" }, alwaysOpen: ["charge", "phase", "pull", "glow"], pod: { second: "ice" } },
+  { ...row("S15", "C15", "medium", "late", "a walking plant", "walks slowly, stops in any gap of sun", "wood", null, "light and dew",
+    "finds the gaps in the fog: the map keeps clearing", "patient, faintly wise"), sealed: { stamina: "a storm-glass shard" },
+    alwaysOpen: ["leaves", "light-feeding", "rays"], pod: { second: "raspberry" } },
+  { ...row("S16", "C16", "medium", "late", "a wisp of lightning (spectral, energy)", "floats, ripples",
+    "meadow, rock field, only in a storm", null, "Energy from struck stones", "draws a stray strike to itself",
+    "wild and electric, rarely still"), sealed: { charge: "a storm-glass shard" }, alwaysOpen: ["charge", "phase", "pull", "glow"],
+    pod: { second: "ice" } },
   // The fluffy species (owner, 2026-10-30; design/proposals/genome-fluffy.md): draft rows, working names. Moves, gate, diet, ability and character are the genome engineer's
   // placeholders for the game designer to set; nothing of them is read by the rig.
   { ...row("S17", "C17", "medium", "early", "a tall teardrop of fur with a glowing plume", "sways, rocks along", "Reeds", null, "dew", "hides you both in long grass", "calm, a little dreamy"),

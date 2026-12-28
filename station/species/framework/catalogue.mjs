@@ -1,4 +1,10 @@
-// The genome framework's catalogue, version 15 (catalogue 14 plus two pigments, pale pink and deep pink, in the body and second colour records, known only to the Igara's frame, S10 at frame version 5, so no other frame moves); version 14 was (catalogue 13 plus one record, form.torso-length, body length, which starts at frame 9, so a frame of version 8 or older builds exactly as it did, byte for byte). Version 13 was the language pin: iris colour, attitude, the signature's size, count and curl, an eye count that is a plan switch, four more marking layouts at indices 6 to 9, and the records the language retires; every one of them starts at frame 8, so a frame of version 7 or older builds exactly as at pin 12, byte for byte). Version 12 was pin 11's genome-string records, then the Peplos genome: curl antennae, a locked dew tongue; pin 11 stays the content the S20 body frame names): the v1 authoring catalogue6 (114 validated pairs
+// The genome framework's catalogue, version 15 (catalogue 14 plus two pigments, pale pink and deep pink, in the body and second colour
+// records, known only to the Igara's frame, S10 at frame version 5, so no other frame moves); version 14 was (catalogue 13 plus one record,
+// form.torso-length, body length, which starts at frame 9, so a frame of version 8 or older builds exactly as it did, byte for byte).
+// Version 13 was the language pin: iris colour, attitude, the signature's size, count and curl, an eye count that is a plan switch, four
+// more marking layouts at indices 6 to 9, and the records the language retires; every one of them starts at frame 8, so a frame of version
+// 7 or older builds exactly as at pin 12, byte for byte). Version 12 was pin 11's genome-string records, then the Peplos genome: curl
+// antennae, a locked dew tongue; pin 11 stays the content the S20 body frame names): the v1 authoring catalogue6 (114 validated pairs
 // and six drafts, snapshotted with provenance in catalogue6-data.mjs) plus the records the
 // taxonomy proposal lists as missing for the V1 roster (design/proposals/taxonomy.md §3, "What the
 // catalogue needs": 11 switches · 25 loci + 6 alleles) and the three gaps the species frames list
@@ -88,18 +94,32 @@ const NEW_LOCI_11 = [
   { id: "appearance.surface-grain", ...F7, family: "appearance", label: "Skin grain", scope: "trunk", owner: null, consumer: "engine: the continuous partner of the surface-texture kind", ...position("fine", "between", "coarse") },
   { id: "appearance.fleck", ...F7, family: "appearance", label: "Fleck", scope: "trunk", owner: null, consumer: "engine: small flecks over the coat", ...position("low", "between", "high") },
   { id: "appearance.cream-extent", ...F7, family: "appearance", label: "Cream reach", scope: "trunk", owner: null, consumer: "engine: how far the cream field reaches (C01's belly-field-extent stays the Loika's)", ...position("low", "between", "high") },
-  { id: "appearance.pattern-kind", ...F7, family: "appearance", label: "Pattern", scope: "trunk", owner: null, consumer: "engine: a reaction-diffusion pattern, or none", ...pairMap({ none: "none", spots: "spots", labyrinth: "labyrinth", rings: "rings" }, dominance(["none", "spots", "labyrinth", "rings"])) },
-  { id: "appearance.pattern-scale", ...F7, family: "appearance", label: "Pattern scale", scope: "trunk", owner: null, wakesWhen: { "appearance.pattern-kind": ["spots", "labyrinth", "rings"] }, consumer: "engine: the pattern's scale; asleep when the shown pattern is none", ...position("small", "between", "large") },
-  { id: "appearance.pattern-contrast", ...F7, family: "appearance", label: "Pattern contrast", scope: "trunk", owner: null, wakesWhen: { "appearance.pattern-kind": ["spots", "labyrinth", "rings"] }, consumer: "engine: the pattern's contrast; asleep when the shown pattern is none", ...position("low", "between", "high") },
-  { id: "appearance.marking-rosette", ...F7, family: "appearance", label: "Rosette", scope: "trunk", owner: null, wakesWhen: { "appearance.marking-layout": ["spotted"] }, consumer: "engine: how far the spots of the spotted layout close into rosettes; asleep unless the shown layout is spotted", ...position("low", "between", "high") },
+  { id: "appearance.pattern-kind", ...F7, family: "appearance", label: "Pattern", scope: "trunk", owner: null,
+    consumer: "engine: a reaction-diffusion pattern, or none", ...pairMap({ none: "none", spots: "spots", labyrinth: "labyrinth",
+    rings: "rings" }, dominance(["none", "spots", "labyrinth", "rings"])) },
+  { id: "appearance.pattern-scale", ...F7, family: "appearance", label: "Pattern scale", scope: "trunk", owner: null,
+    wakesWhen: { "appearance.pattern-kind": ["spots", "labyrinth", "rings"] },
+    consumer: "engine: the pattern's scale; asleep when the shown pattern is none", ...position("small", "between", "large") },
+  { id: "appearance.pattern-contrast", ...F7, family: "appearance", label: "Pattern contrast", scope: "trunk", owner: null,
+    wakesWhen: { "appearance.pattern-kind": ["spots", "labyrinth", "rings"] },
+    consumer: "engine: the pattern's contrast; asleep when the shown pattern is none", ...position("low", "between", "high") },
+  { id: "appearance.marking-rosette", ...F7, family: "appearance", label: "Rosette", scope: "trunk", owner: null,
+    wakesWhen: { "appearance.marking-layout": ["spotted"] },
+    consumer: "engine: how far the spots of the spotted layout close into rosettes; asleep unless the shown layout is spotted",
+    ...position("low", "between", "high") },
   { id: "appearance.band-count", ...F7, family: "appearance", label: "Band count", scope: "trunk", owner: null, wakesWhen: { "appearance.marking-layout": ["bands", "bands-and-patches"], "appearance.glow-pattern": ["belly-arcs"] }, consumer: "engine: the number of tail bands (a whole number when drawn) and the number of belly arcs (2 or 3); asleep unless the shown layout is bands or the shown glow pattern is belly arcs", ...position("few", "between", "many") },
   { id: "appearance.emblem", ...F7, family: "appearance", label: "Emblem", scope: "trunk", owner: null, consumer: "engine: a small emblem on the coat, or none", ...pairMap({ none: "none", heart: "heart", star: "star" }, dominance(["none", "heart", "star"])) },
-  { id: "appearance.emblem-place", ...F7, family: "appearance", label: "Emblem place", scope: "trunk", owner: null, wakesWhen: { "appearance.emblem": ["heart", "star"] }, consumer: "engine: where the emblem sits; asleep with no emblem", ...pairMap({ forehead: "forehead", belly: "belly" }, dominance(["forehead", "belly"])) },
+  { id: "appearance.emblem-place", ...F7, family: "appearance", label: "Emblem place", scope: "trunk", owner: null,
+    wakesWhen: { "appearance.emblem": ["heart", "star"] }, consumer: "engine: where the emblem sits; asleep with no emblem",
+    ...pairMap({ forehead: "forehead", belly: "belly" }, dominance(["forehead", "belly"])) },
   { id: "appearance.emblem-size", ...F7, family: "appearance", label: "Emblem size", scope: "trunk", owner: null, wakesWhen: { "appearance.emblem": ["heart", "star"] }, consumer: "engine: the emblem's size; asleep with no emblem", ...position("small", "between", "large") },
   { id: "appearance.freckle-density", ...F7, family: "appearance", label: "Freckle density", scope: "trunk", owner: null, consumer: "engine: freckles over the face and back", ...position("sparse", "between", "dense") },
   { id: "appearance.freckle-glow", ...F7, family: "appearance", label: "Freckle glow", scope: "branch", clan: "C20", owner: null, consumer: "engine: glowing freckles (Tuliko's glow family)", ...position("low", "between", "high") },
   { id: "appearance.emission-hue", ...F7, family: "appearance", label: "Glow hue", scope: "trunk", owner: null, consumer: "engine: the colour of any glow", ...position("low", "between", "high") },
-  { id: "appearance.lantern-bleed", ...F7, family: "appearance", label: "Lantern bleed", scope: "branch", clan: "C20", owner: null, wakesWhen: { "anatomy.tail-tip-form": ["lantern"] }, consumer: "engine: the lantern's warm bleed down the tail; asleep unless the shown tail tip is a lantern", ...position("low", "between", "high") },
+  { id: "appearance.lantern-bleed", ...F7, family: "appearance", label: "Lantern bleed", scope: "branch", clan: "C20", owner: null,
+    wakesWhen: { "anatomy.tail-tip-form": ["lantern"] },
+    consumer: "engine: the lantern's warm bleed down the tail; asleep unless the shown tail tip is a lantern",
+    ...position("low", "between", "high") },
   { id: "appearance.glow-pattern", ...F7, family: "appearance", label: "Glow pattern", scope: "branch", clan: "C20", owner: null, consumer: "engine: the firefly arcs on the belly, or none", ...pairMap({ none: "none", "belly-arcs": "belly-arcs" }, dominance(["none", "belly-arcs"])) },
   // Face.
   { id: "form.eye-size", ...F7, family: "structure", label: "Eye size", scope: "trunk", owner: "anatomy.exterior-eye-presence", consumer: "engine: eye size over the head, a position on the engine's band", ...position("small", "between", "large") },
@@ -107,7 +127,10 @@ const NEW_LOCI_11 = [
   { id: "form.eye-spacing", ...F7, family: "structure", label: "Eye spacing", scope: "trunk", owner: "anatomy.exterior-eye-presence", consumer: "engine: how far apart the eyes sit", ...position("close", "between", "wide") },
   { id: "form.mouth-width", ...F7, family: "structure", label: "Mouth width", scope: "trunk", owner: "head", consumer: "engine: the mouth's width", ...position("narrow", "between", "wide") },
   { id: "form.mouth-height", ...F7, family: "structure", label: "Mouth height", scope: "trunk", owner: "head", consumer: "engine: how high the mouth sits on the face", ...position("low", "between", "high") },
-  { id: "appearance.mouth-rest", ...F7, family: "appearance", label: "Mouth at rest", scope: "trunk", owner: "head", consumer: "engine: the mouth's resting look", ...pairMap({ content: "content", open: "open", smile: "smile" }, dominance(["smile", "content", "open"])) },   // smile is appended (the owner, 3 Nov 2026): content and open keep their indexes; smile is the Tuliko's quiet type mouth
+  // smile is appended (the owner, 3 Nov 2026): content and open keep their indexes; smile is the Tuliko's quiet type mouth
+  { id: "appearance.mouth-rest", ...F7, family: "appearance", label: "Mouth at rest", scope: "trunk", owner: "head",
+    consumer: "engine: the mouth's resting look", ...pairMap({ content: "content", open: "open", smile: "smile" },
+    dominance(["smile", "content", "open"])) },
   { id: "appearance.blush", ...F7, family: "appearance", label: "Blush", scope: "trunk", owner: "head", consumer: "engine: blush on the cheeks; both copies on to show (the owner, 3 Nov 2026: a rare find, not the Tuliko's type face)", ...renable() },
   { id: "anatomy.fang-presence", ...F7, family: "structure", label: "Fangs", scope: "trunk", owner: "head", consumer: "engine: small fangs (a face family, 2026-11-02 20:27); both copies on to show", ...renable() },
   { id: "anatomy.whisker-presence", ...F7, family: "structure", label: "Whiskers", scope: "trunk", owner: "head", consumer: "engine: whiskers on the face, or none; the whisker records sleep without it", ...enable() },
@@ -116,7 +139,10 @@ const NEW_LOCI_11 = [
   { id: "form.whisker-droop", ...F7, family: "structure", label: "Whisker droop", scope: "trunk", owner: "anatomy.whisker-presence", consumer: "engine: how far the whiskers hang", ...position("level", "between", "drooping") },
   { id: "form.whisker-curl", ...F7, family: "structure", label: "Whisker curl", scope: "trunk", owner: "anatomy.whisker-presence", consumer: "engine: how far the whiskers curl", ...position("straight", "between", "curled") },
   { id: "appearance.whisker-glow", ...F7, family: "appearance", label: "Whisker glow", scope: "branch", clan: "C20", owner: "anatomy.whisker-presence", consumer: "engine: glowing whisker tips (Tuliko's glow family)", ...renable() },
-  { id: "form.ear-kind", ...F7, family: "structure", label: "Ear shape", scope: "trunk", owner: "ears", consumer: "engine: prick, nub or lop ears", ...pairMap({ prick: "prick", lop: "lop", nub: "nub" }, dominance(["prick", "nub", "lop"])) },   // allele order is the Tuliko's (prick, lop, nub: permanent, an index in every copy); dominance is prick > nub > lop
+  // allele order is the Tuliko's (prick, lop, nub: permanent, an index in every copy); dominance is prick > nub > lop
+  { id: "form.ear-kind", ...F7, family: "structure", label: "Ear shape", scope: "trunk", owner: "ears",
+    consumer: "engine: prick, nub or lop ears", ...pairMap({ prick: "prick", lop: "lop", nub: "nub" },
+    dominance(["prick", "nub", "lop"])) },
   { id: "form.ear-length", ...F7, family: "structure", label: "Ear length", scope: "trunk", owner: "ears", consumer: "engine: ear length", ...position("short", "between", "long") },
   { id: "form.ear-width", ...F7, family: "structure", label: "Ear width", scope: "trunk", owner: "ears", consumer: "engine: ear width", ...position("slim", "between", "broad") },
   { id: "form.ear-splay", ...F7, family: "structure", label: "Ear splay", scope: "trunk", owner: "ears", consumer: "engine: how far the ears tilt out (one name for the ear tilt of the foundation list; anatomy.ear-tilt means upright or drooping)", ...position("low", "between", "high") },
@@ -130,7 +156,9 @@ const NEW_LOCI_11 = [
   { id: "form.tail-girth", ...F7, family: "structure", label: "Tail girth", scope: "trunk", owner: "tail", consumer: "engine: tail girth (the root, 35 %, and the taper together)", ...position("slim", "between", "stout") },
   { id: "form.tail-curl", ...F7, family: "structure", label: "Tail curl", scope: "trunk", owner: "tail", consumer: "engine: the tail's curl (not C19's fiddlehead growth.tail-curl-turn)", ...position("straight", "between", "curled") },
   { id: "form.tail-carry", ...F7, family: "structure", label: "Tail carriage", scope: "trunk", owner: "tail", consumer: "engine: how high the tail is carried", ...position("low", "between", "raised") },
-  { id: "anatomy.tail-tip-form", ...F7, family: "structure", label: "Tail tip", scope: "branch", clan: "C20", owner: "tail", consumer: "engine: a lantern, a tuft or a plain tail tip (the lantern is Tuliko's signature)", ...pairMap({ lantern: "lantern", tuft: "tuft", plain: "plain" }, dominance(["lantern", "tuft", "plain"])) },
+  { id: "anatomy.tail-tip-form", ...F7, family: "structure", label: "Tail tip", scope: "branch", clan: "C20", owner: "tail",
+    consumer: "engine: a lantern, a tuft or a plain tail tip (the lantern is Tuliko's signature)",
+    ...pairMap({ lantern: "lantern", tuft: "tuft", plain: "plain" }, dominance(["lantern", "tuft", "plain"])) },
   { id: "form.tail-tip-size", ...F7, family: "structure", label: "Tip size", scope: "trunk", owner: "tail", consumer: "engine: the tail tip's size", ...position("small", "between", "large") },
 ];
 
@@ -141,7 +169,9 @@ const NEW_LOCI = [
   // Mammal look (S04–S08, S10; trunk): fur on tail and ears, a face mask, tail rings, ear tilt. 2 · 4.
   { id: "appearance.fur-reach", family: "appearance", label: "Fur reach", scope: "trunk", owner: "fur", consumer: "sketch: the fur material on the tail and the ears too", ...pairMap({ body: "body", tail: "body-and-tail", ears: "body-ears-and-tail" }, dominance(["ears", "tail", "body"])) },
   { id: "appearance.face-mask", family: "appearance", label: "Face mask", scope: "trunk", owner: "head", consumer: "sketch: a second-pigment field over the eyes", ...enable() },
-  { id: "appearance.face-mask-shape", family: "appearance", label: "Mask shape", scope: "trunk", owner: "appearance.face-mask", consumer: "sketch: a band across the eyes, or stripes down the face", ...pairMap({ band: "band", stripes: "stripes" }, { "band|band": "band", "band|stripes": "band", "stripes|stripes": "stripes" }) },
+  { id: "appearance.face-mask-shape", family: "appearance", label: "Mask shape", scope: "trunk", owner: "appearance.face-mask",
+    consumer: "sketch: a band across the eyes, or stripes down the face",
+    ...pairMap({ band: "band", stripes: "stripes" }, { "band|band": "band", "band|stripes": "band", "stripes|stripes": "stripes" }) },
   { id: "appearance.tail-rings", family: "appearance", label: "Tail rings", scope: "trunk", owner: "tail", consumer: "sketch: second-pigment rings along the tail", ...enable() },
   { id: "growth.tail-ring-count", family: "appearance", label: "Ring count", scope: "trunk", owner: "appearance.tail-rings", consumer: "sketch: rings along the tail (one is a pale tip)", ...pairMap({ one: 1, four: 4 }, { "one|one": 1, "four|one": 2, "four|four": 4 }) },
   { id: "anatomy.ear-tilt", family: "structure", label: "Ear tilt", scope: "trunk", owner: "ears", consumer: "rig: ears upright or drooping", ...pairMap({ upright: "upright", drooping: "drooping" }, { "upright|upright": "upright", "drooping|upright": "upright", "drooping|drooping": "drooping" }) },
@@ -152,7 +182,9 @@ const NEW_LOCI = [
   // Horns (C08 branch): 1 · 2, plus the hoof allele on the terminal form.
   { id: "anatomy.horn-presence", family: "structure", label: "Horns", scope: "branch", clan: "C08", owner: "head", consumer: "rig: a pair of horns on the head", ...enable() },
   { id: "growth.horn-curl", family: "structure", label: "Horn curl", scope: "branch", clan: "C08", owner: "anatomy.horn-presence", consumer: "rig: horn bend", ...mean({ straight: 0.2 }, { curled: 1.4 }) },
-  { id: "anatomy.horn-branching", family: "structure", label: "Horn branching", scope: "branch", clan: "C08", owner: "anatomy.horn-presence", consumer: "rig: plain horns or antlers with a tine", ...pairMap({ plain: "plain", antler: "antler" }, { "plain|plain": "plain", "antler|plain": "antler", "antler|antler": "antler" }) },
+  { id: "anatomy.horn-branching", family: "structure", label: "Horn branching", scope: "branch", clan: "C08",
+    owner: "anatomy.horn-presence", consumer: "rig: plain horns or antlers with a tine",
+    ...pairMap({ plain: "plain", antler: "antler" }, { "plain|plain": "plain", "antler|plain": "antler", "antler|antler": "antler" }) },
   // Big bird (C09 branch): a beak, feathers. 2 · 3, plus the one-pair allele on support-pair-count.
   { id: "anatomy.beak-presence", family: "structure", label: "Beak", scope: "branch", clan: "C09", owner: "head", consumer: "rig: a wedge beak in place of the muzzle", ...enable() },
   { id: "growth.beak-length-ratio", family: "structure", label: "Beak length", scope: "branch", clan: "C09", owner: "anatomy.beak-presence", consumer: "rig: beak length over head length", ...mean({ short: 0.5 }, { long: 1.1 }) },
@@ -162,15 +194,26 @@ const NEW_LOCI = [
   // Shell (C11 branch): 1 · 2.
   { id: "anatomy.shell-presence", family: "structure", label: "Shell", scope: "branch", clan: "C11", owner: null, consumer: "rig: a domed shell over the body", ...enable() },
   { id: "growth.shell-dome-ratio", family: "structure", label: "Shell dome", scope: "branch", clan: "C11", owner: "anatomy.shell-presence", consumer: "rig: dome height over body depth", ...mean({ low: 0.6 }, { high: 1.1 }) },
-  { id: "appearance.shell-plates", family: "appearance", label: "Shell plates", scope: "branch", clan: "C11", owner: "anatomy.shell-presence", consumer: "sketch: a plate field on the shell", ...pairMap({ smooth: "smooth", plated: "plated" }, { "smooth|smooth": "smooth", "plated|smooth": "plated", "plated|plated": "plated" }) },
+  { id: "appearance.shell-plates", family: "appearance", label: "Shell plates", scope: "branch", clan: "C11",
+    owner: "anatomy.shell-presence", consumer: "sketch: a plate field on the shell",
+    ...pairMap({ smooth: "smooth", plated: "plated" }, { "smooth|smooth": "smooth", "plated|smooth": "plated",
+    "plated|plated": "plated" }) },
   // Insect-like (S12, S13; trunk unless one clan): antennae, wing cases, flap markings, translucent flaps. 2 · 6.
   { id: "anatomy.antenna-presence", family: "structure", label: "Antennae", scope: "trunk", owner: "head", consumer: "rig: antenna pair on the head", ...enable() },
   { id: "growth.antenna-length-ratio", family: "structure", label: "Antenna length", scope: "trunk", owner: "anatomy.antenna-presence", consumer: "rig: antenna length over head depth", ...mean({ short: 0.7 }, { long: 1.5 }) },
-  { id: "anatomy.antenna-form", family: "structure", label: "Antenna form", scope: "trunk", owner: "anatomy.antenna-presence", consumer: "rig: thread, club or fern-tip curl", version: 2, ...pairMap({ thread: "thread", club: "club", curl: "curl" }, dominance(["curl", "club", "thread"])) },   // catalogue 12: feather retired (nothing is drawn feathered)
+  { id: "anatomy.antenna-form", family: "structure", label: "Antenna form", scope: "trunk", owner: "anatomy.antenna-presence",
+    consumer: "rig: thread, club or fern-tip curl", version: 2, ...pairMap({ thread: "thread", club: "club", curl: "curl" },
+    dominance(["curl", "club", "thread"])) }, // catalogue 12: feather retired (nothing is drawn feathered)
   { id: "anatomy.wing-case-presence", family: "structure", label: "Wing cases", scope: "branch", clan: "C13", owner: null, consumer: "rig: two hard half-shells over the back", ...enable() },
   { id: "growth.wing-case-extent", family: "structure", label: "Wing-case extent", scope: "branch", clan: "C13", owner: "anatomy.wing-case-presence", consumer: "rig: how far back the cases reach", ...mean({ short: 0.5 }, { long: 0.9 }) },
-  { id: "anatomy.wing-case-seam", family: "structure", label: "Wing-case seam", scope: "branch", clan: "C13", owner: "anatomy.wing-case-presence", consumer: "rig: cases closed or parted", ...pairMap({ closed: "closed", parted: "parted" }, { "closed|closed": "closed", "closed|parted": "closed", "parted|parted": "parted" }) },
-  { id: "appearance.flap-marking", family: "appearance", label: "Flap markings", scope: "trunk", owner: "flaps", consumer: "sketch: marking field on thin surfaces", ...pairMap({ plain: "plain", spots: "spots", bars: "bars" }, { "plain|plain": "plain", "plain|spots": "spots", "spots|spots": "spots", "bars|plain": "bars", "bars|spots": "bars-and-spots", "bars|bars": "bars" }) },
+  { id: "anatomy.wing-case-seam", family: "structure", label: "Wing-case seam", scope: "branch", clan: "C13",
+    owner: "anatomy.wing-case-presence", consumer: "rig: cases closed or parted",
+    ...pairMap({ closed: "closed", parted: "parted" }, { "closed|closed": "closed", "closed|parted": "closed",
+    "parted|parted": "parted" }) },
+  { id: "appearance.flap-marking", family: "appearance", label: "Flap markings", scope: "trunk", owner: "flaps",
+    consumer: "sketch: marking field on thin surfaces", ...pairMap({ plain: "plain", spots: "spots", bars: "bars" },
+    { "plain|plain": "plain", "plain|spots": "spots", "spots|spots": "spots", "bars|plain": "bars", "bars|spots": "bars-and-spots",
+    "bars|bars": "bars" }) },
   { id: "appearance.flap-translucency", family: "appearance", label: "Flap translucency", scope: "trunk", owner: "flaps", consumer: "sketch: thin-surface opacity (the transparency draft, validated for flaps)", ...mean({ opaque: 0 }, { clear: 0.6 }) },
   // Catalogue 12, moth (C12 branch): the dew-drinker's coiled tongue. Locked on, no chapter, no trait: nothing a player shapes.
   { id: "anatomy.dew-tongue", family: "structure", label: "Dew tongue", scope: "branch", clan: "C12", owner: "head", consumer: "rig: a coiled tongue under the head", ...enable() },
@@ -182,7 +225,9 @@ const NEW_LOCI = [
   { id: "anatomy.leaf-presence", family: "structure", label: "Leaves", scope: "branch", clan: "C15", owner: null, consumer: "rig: leaf sheets on every body region", ...enable() },
   { id: "growth.leaf-count", family: "structure", label: "Leaf count", scope: "branch", clan: "C15", owner: "anatomy.leaf-presence", consumer: "rig: leaves per region", ...pairMap({ few: 2, many: 4 }, { "few|few": 2, "few|many": 3, "many|many": 4 }) },
   { id: "growth.leaf-length-ratio", family: "structure", label: "Leaf length", scope: "branch", clan: "C15", owner: "anatomy.leaf-presence", consumer: "rig: leaf length over the owner's cross radius", ...mean({ short: 0.8 }, { long: 1.6 }) },
-  { id: "appearance.leaf-covering", family: "appearance", label: "Leaf covering", scope: "branch", clan: "C15", owner: null, consumer: "sketch: a leafy mantle material on the body regions", ...pairMap({ bare: "bare", leafy: "leafy" }, { "bare|bare": "bare", "bare|leafy": "leafy", "leafy|leafy": "leafy" }) },
+  { id: "appearance.leaf-covering", family: "appearance", label: "Leaf covering", scope: "branch", clan: "C15", owner: null,
+    consumer: "sketch: a leafy mantle material on the body regions", ...pairMap({ bare: "bare", leafy: "leafy" },
+    { "bare|bare": "bare", "bare|leafy": "leafy", "leafy|leafy": "leafy" }) },
   { id: "energy.light-feeding", family: "energy-nutrition", label: "Light feeding", scope: "branch", clan: "C15", owner: null, consumer: "behaviour: uptake from light (the uptake draft's first consumer)", ...mean({ low: 0.4 }, { high: 1 }) },
   // Lightning (C16 branch): the first fantastic-physiology loci. 1 · 3. Emission is trunk (C03 needs it too).
   { id: "physiology.charged-body", family: "fantastic-physiology", label: "Charged body", scope: "branch", clan: "C16", owner: null, consumer: "sketch: a translucent body of charge, lit from within", ...enable() },
@@ -195,7 +240,10 @@ const NEW_LOCI = [
   { id: "anatomy.tail-tip-bulb", family: "structure", label: "Tail-tip bulb", scope: "branch", clan: "C03", owner: "tail", consumer: "rig: a bulb at the tail tip that carries the emission slot", ...enable() },
   // C02: a single cap sheet on top, with its own colour and spots.
   { id: "anatomy.top-cap-sheet", family: "structure", label: "Top cap sheet", scope: "branch", clan: "C02", owner: "flaps", consumer: "rig: one dorsal sheet replaces the radial flap triple", ...enable() },
-  { id: "appearance.cap-palette", family: "appearance", label: "Cap colour", scope: "branch", clan: "C02", owner: "anatomy.top-cap-sheet", consumer: "sketch: the cap's own pigment slot", operator: "partition-map", alleles: [{ id: "coral", label: "coral", value: "#e98268" }, { id: "raspberry", label: "raspberry", value: "#d95688" }, { id: "marigold", label: "marigold", value: "#e8b83f" }, { id: "plum", label: "plum", value: "#a967b8" }], pairMap: null },
+  { id: "appearance.cap-palette", family: "appearance", label: "Cap colour", scope: "branch", clan: "C02", owner: "anatomy.top-cap-sheet",
+    consumer: "sketch: the cap's own pigment slot", operator: "partition-map",
+    alleles: [{ id: "coral", label: "coral", value: "#e98268" }, { id: "raspberry", label: "raspberry", value: "#d95688" },
+    { id: "marigold", label: "marigold", value: "#e8b83f" }, { id: "plum", label: "plum", value: "#a967b8" }], pairMap: null },
   { id: "appearance.cap-spots", family: "appearance", label: "Cap spots", scope: "branch", clan: "C02", owner: "anatomy.top-cap-sheet", consumer: "sketch: a spot field on the cap", ...pairMap({ none: "none", spots: "spots" }, { "none|none": "none", "none|spots": "spots", "spots|spots": "spots" }) },
   // C01: Pip's cream belly and third crest leaf.
   { id: "appearance.belly-field", family: "appearance", label: "Belly field", scope: "branch", clan: "C01", owner: null, consumer: "sketch: an underside field in the second pigment", ...enable() },
@@ -208,7 +256,10 @@ const NEW_LOCI = [
   // the end, known by frame version 6; nothing existing changes. A species of another clan borrows a branch record by naming it (spec `borrows`).
   { id: "anatomy.tail-curl-presence", ...F6, family: "structure", label: "Tail curl", scope: "branch", clan: "C19", owner: "tail", consumer: "rig: the tail ends in a curl; rooted on the crown it is a plume curling forward", ...enable() },
   { id: "growth.tail-curl-turn", ...F6, family: "structure", label: "Curl turn", scope: "branch", clan: "C19", owner: "anatomy.tail-curl-presence", consumer: "rig: the extra turn along the tail, in radians, the curvature growing toward the tip", ...mean({ loose: 1.2, curled: 2.4 }, { tight: 3.6 }) },
-  { id: "growth.tail-rise", ...F6, family: "structure", label: "Tail root", scope: "branch", clan: "C19", owner: "anatomy.tail-curl-presence", consumer: "rig: where the tail roots, the rear or the crown (a plume rising from the top); a choice, fixed per species", ...pairMap({ rear: 0, crown: 1 }, { "rear|rear": 0, "crown|rear": 0, "crown|crown": 1 }) },
+  { id: "growth.tail-rise", ...F6, family: "structure", label: "Tail root", scope: "branch", clan: "C19",
+    owner: "anatomy.tail-curl-presence",
+    consumer: "rig: where the tail roots, the rear or the crown (a plume rising from the top); a choice, fixed per species",
+    ...pairMap({ rear: 0, crown: 1 }, { "rear|rear": 0, "crown|rear": 0, "crown|crown": 1 }) },
   { id: "anatomy.fur-skirt-presence", ...F6, family: "structure", label: "Fur skirt", scope: "branch", clan: "C18", owner: "fur", consumer: "rig: a flared sheet of fur from the waist down, to the floor at full drop, hiding the legs", ...enable() },
   { id: "growth.fur-skirt-drop", ...F6, family: "structure", label: "Skirt drop", scope: "branch", clan: "C18", owner: "anatomy.fur-skirt-presence", consumer: "rig: how far the fur hangs from the waist to the floor (1 is floor length); fixed per species", ...mean({ knee: 0.6 }, { floor: 1 }) },
   { id: "growth.fur-skirt-flare", ...F6, family: "structure", label: "Skirt flare", scope: "branch", clan: "C18", owner: "anatomy.fur-skirt-presence", consumer: "rig: the skirt's overhang over the body's width", ...mean({ close: 0.1 }, { wide: 0.5 }) },
@@ -221,7 +272,10 @@ const NEW_LOCI = [
   { id: "appearance.iris-colour", ...F8, family: "appearance", label: "Iris colour", scope: "trunk", owner: "anatomy.exterior-eye-presence", consumer: "sketch: the iris of the eye, first-ranked shows", ...pairMap(Object.fromEntries(IRIS_COLOURS.map((c) => [c, c])), dominance(IRIS_COLOURS)) },
   { id: "appearance.attitude", ...F8, family: "appearance", label: "Attitude", scope: "trunk", owner: "anatomy.exterior-eye-presence", consumer: "sketch: the gaze, the lid and the curve of the smile together", ...pairMap(Object.fromEntries(ATTITUDES.map((c) => [c, c])), dominance(ATTITUDES)) },
   { id: "signature.size", ...F8, family: "structure", label: "Signature size", scope: "trunk", owner: null, consumer: "rig: the signature part's height over standing height (a fifth to a third; a kind's band is the type +-15%, clamped to 0.20-0.33)", ...mean({ low: 0.2 }, { high: 0.33 }), alleles: [...mean({ low: 0.2 }, { high: 0.33 }).alleles, { id: "far", label: "far", value: 0.363051, sinceFrame: GRID_FRAME }], gridBase: [0.2, 0.33] },   // far: room past big (frame version 10; owner 2026-12-12, the rare cassette), a quarter of the wild width (0.20 to 0.33) past 0.33, on the grid: the 74th step of the old size, 0.13/59, from 0.20, with the same steps as before from 0.20 to 0.33 (`gridBase`); no pool holds it and no frame before version 10 knows it (`sinceFrame`)
-  { id: "signature.count", ...F8, family: "structure", label: "Signature count", scope: "trunk", owner: null, consumer: "rig: how many of the signature part there are (whole numbers; a child of two parents rounds up)", ...pairMap(Object.fromEntries(Array.from({ length: SIGNATURE_COUNT_MAX }, (_, i) => [String(i + 1), i + 1])), wholeMean(SIGNATURE_COUNT_MAX)) },
+  { id: "signature.count", ...F8, family: "structure", label: "Signature count", scope: "trunk", owner: null,
+    consumer: "rig: how many of the signature part there are (whole numbers; a child of two parents rounds up)",
+    ...pairMap(Object.fromEntries(Array.from({ length: SIGNATURE_COUNT_MAX }, (_, i) => [String(i + 1), i + 1])),
+    wholeMean(SIGNATURE_COUNT_MAX)) },
   { id: "signature.curl", ...F8, family: "structure", label: "Signature curl", scope: "trunk", owner: null, consumer: "rig: turns of bend in one plane, never a twist", ...mean({ straight: 0 }, { coiled: 1.75 }) },
   // Catalogue 14: body length (the mesh body path). A trunk position like its girth sibling; starts at frame 9, so only a frame made after the language frames can open it. OWED to the copywriter: the three words.
   { id: "form.torso-length", ...F9, family: "structure", label: "Body length", scope: "trunk", owner: null, consumer: "engine: the torso's length along the spine (on a sculpted body, the chest bone's length); a kind's band is its type +-15%", ...position("short", "between", "long") },
@@ -234,7 +288,10 @@ const NEW_LOCI = [
 // belly's tone, deeper than the body's pale pink.
 const PINK_ALLELES = [{ id: "pale-pink", label: "pale pink", value: "#b7747f", onlyIn: "S10@5 S10@8" }, { id: "deep-pink", label: "deep pink", value: "#9a5566", onlyIn: "S10@5 S10@8" }];   // S10@8 is the Igara's language frame, the one the Station loads (igara-catalogue-wire-1)
 const ADDED_ALLELES = {
-  "anatomy.contact-terminal-form": { alleles: [{ id: "hoof", label: "hoof", value: "hoof" }, { id: "webbed", label: "webbed", value: "webbed" }, { id: "root", label: "root", value: "root" }], pairMap: dominance(["root", "hoof", "webbed", "wedge", "pad", "rounded"]), why: "a hoof foot (C08), a webbed foot (C10), a root foot (C15)" },
+  "anatomy.contact-terminal-form": { alleles: [{ id: "hoof", label: "hoof", value: "hoof" },
+    { id: "webbed", label: "webbed", value: "webbed" }, { id: "root", label: "root", value: "root" }],
+    pairMap: dominance(["root", "hoof", "webbed", "wedge", "pad", "rounded"]),
+    why: "a hoof foot (C08), a webbed foot (C10), a root foot (C15)" },
   "anatomy.support-pair-count": { alleles: [{ id: "one", label: "one", value: 1 }], pairMap: { "one|one": 1, "one|two": 2, "one|three": 2, "two|two": 2, "three|two": 3, "three|three": 3 }, why: "one pair of legs for the big bird (C09)" },
   "growth.core-half-length": { alleles: [{ id: "huge", label: "huge", value: 0.92 }], why: "a fourth size class above large, so bear- and deer-size read bigger than the puffball" },
   "growth.auricular-length-ratio": { alleles: [{ id: "tall", label: "tall", value: 1.4 }, { id: "small", label: "small", value: 0.45, sinceFrame: 6 }, { id: "medium", label: "medium", value: 0.75, sinceFrame: 6 }], why: "tall ears for the fox (C05): the clan's signature ear clears the head by two thirds of its height, which long (1.0) cannot; small (0.45) and medium (0.75), known from frame version 6, are the Loika's ear band beside short (0.6)" },
@@ -401,7 +458,10 @@ export const BODY_LENGTH_FRAME = 9;
 export const PIN_PINK = 15, PIN_PINK_FRAME = 5, PINK_SPECIES = "S10";   // the Igara's frame 5 names catalogue 15 (it holds the pinks); every other frame keeps its pin and its digest
 export const PIN = 14, PIN_BEFORE_BODY_LENGTH = 13, PIN_BEFORE_LANGUAGE = 12;
 export const pinOfFrame = (frameVersion) => (frameVersion >= BODY_LENGTH_FRAME ? PIN : frameVersion >= LANGUAGE_FRAME ? PIN_BEFORE_BODY_LENGTH : PIN_BEFORE_LANGUAGE);
-export const catalogueHeader = (frameVersion, sid) => { const pink = sid === PINK_SPECIES && (frameVersion === PIN_PINK_FRAME || frameVersion === LANGUAGE_FRAME); return { id: CATALOGUE.id, version: pink ? PIN_PINK : pinOfFrame(frameVersion), digest: digestAt(frameVersion, sid), parent: CATALOGUE.parent }; };
+export const catalogueHeader = (frameVersion, sid) => { const pink = sid === PINK_SPECIES &&
+  (frameVersion === PIN_PINK_FRAME || frameVersion === LANGUAGE_FRAME);
+  return { id: CATALOGUE.id, version: pink ? PIN_PINK : pinOfFrame(frameVersion), digest: digestAt(frameVersion, sid),
+  parent: CATALOGUE.parent }; };
 export const VALIDATED = CATALOGUE.loci.filter((l) => l.status === "validated");
 export const DRAFTS = CATALOGUE.loci.filter((l) => l.status !== "validated").map((l) => l.id);
 export const V1_DEFAULTS = CATALOGUE6.defaults;

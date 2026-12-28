@@ -18,7 +18,9 @@ const browser = await chromium.launch(), page = await browser.newPage({ viewport
 const problems = [], logs = [];
 page.on("pageerror", (e) => problems.push("pageerror: " + e.message));
 page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) problems.push("console: " + m.text()); if (/was asked for before it arrived/.test(m.text())) logs.push(m.text()); });
-await page.addInitScript((entries) => { if (!sessionStorage.getItem("fixture-done")) { for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v); localStorage.setItem("mb-station-dev", '{"light":"day","stationTime":"12:00","stationDate":"2026-10-17"}'); sessionStorage.setItem("fixture-done", "1"); } }, fixtureStorage());
+await page.addInitScript((entries) => { if (!sessionStorage.getItem("fixture-done")) { for (const [k,
+  v] of Object.entries(entries)) localStorage.setItem(k, v); localStorage.setItem("mb-station-dev",
+  '{"light":"day","stationTime":"12:00","stationDate":"2026-10-17"}'); sessionStorage.setItem("fixture-done", "1"); } }, fixtureStorage());
 await page.goto(sandbox.url, { waitUntil: "load" });
 try { await page.waitForFunction(() => window.__st && window.__st.ready, null, { timeout: 60000 }); await page.evaluate(() => window.__st.ready); }
 catch (e) { console.error("lazy-walk FAILED: the page did not boot: " + e.message.split("\n")[0] + "\n  " + problems.join("\n  ")); await browser.close(); sandbox.close(); process.exit(1); }

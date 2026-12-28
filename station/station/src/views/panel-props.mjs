@@ -17,7 +17,9 @@ import { roomData, roomName, withLight } from "./room-props.mjs";
 // (the Grow this founder? panel and its JUVENILE and FOUNDER pictures are retired with T-20261016-222)   // the juvenile and the founder as the card shows them (T-20261016-70: each stands at least 80 px tall in the 160 slot; the spec's 104 × 112 stood at 43 %)
 
 
-// The cards of the Return panels (§1.6): Return it (the gain from the rules, its fact in the text colour, the subject on its place's scene) and Keep (the subject as it is, and what that means). Letting go pays nothing (owner 2026-10-28 20:42, 23:16): the card names what happens (the pod of its line), no gain.
+// The cards of the Return panels (§1.6): Return it (the gain from the rules, its fact in the text colour,
+// the subject on its place's scene) and Keep (the subject as it is, and what that means). Letting go pays
+// nothing (owner 2026-10-28 20:42, 23:16): the card names what happens (the pod of its line), no gain.
 // Neither card carries a destination mark: the subject stays in the room either way.
 export const WILD = [144, 152], WILD_POD = [88, 112];
 export function wildCards(m, spec, frame, requests) {
@@ -25,7 +27,11 @@ export function wildCards(m, spec, frame, requests) {
   let subject, keepName, keepLine, picture, size, releaseName, fact;
   if (mibi) {
     subject = habitatShown(st, m.sv, m.ui.hab.id); if (!subject) return [];
-    keepName = fill(Sg.cards.keep.name, { name: subject.name }); keepLine = fill(Sg.cards.keep.line, { name: subject.name }); size = S.mibiStage(st, subject, settings) === "juvenile" ? juvenileSize(WILD) : WILD; releaseName = fill(Sg.cards.return.name, { name: subject.name }); fact = fill(S.mibiStage(st, subject, settings) === "juvenile" ? Sg.cards.return.lineYoung : Sg.cards.return.line, { name: subject.name }); picture = mibiReq(req, st, subject, size, settings);   // C13b a grown mibi's pod waits in the wild, C13c a young one's comes once grown
+    keepName = fill(Sg.cards.keep.name, { name: subject.name }); keepLine = fill(Sg.cards.keep.line, { name: subject.name });
+      size = S.mibiStage(st, subject, settings) === "juvenile" ? juvenileSize(WILD) : WILD;
+      releaseName = fill(Sg.cards.return.name, { name: subject.name }); fact = fill(S.mibiStage(st, subject,
+      settings) === "juvenile" ? Sg.cards.return.lineYoung : Sg.cards.return.line, { name: subject.name });
+      picture = mibiReq(req, st, subject, size, settings); // C13b a grown mibi's pod waits in the wild, C13c a young one's comes once grown
   } else {
     subject = st.tray.find((q) => q.id === m.ui.pods.cur); if (!subject) return [];
     keepName = Sg.cards.keep.name; keepLine = Sg.cards.keep.line; size = WILD_POD; releaseName = Sg.cards.return.name; fact = fill(Sg.cards.return.line, { place: S.PLACE_WORD[subject.g] || "wild" });
@@ -52,9 +58,14 @@ export function fitCards(m, spec, frame, requests) {
 // and Not now (nothing spent: the Vivarium stays as it is). Where the room comes from, the rules: state.roomCount is the index of the room to add.
 export const ROOM_PREVIEW = [348, 160];
 // The preview of the room to add: a 1:1 cut (the crop request) of the room's own Idle painting of the light, rooms.json rooms.<id>.preview { from, rect }; the card has no stage and no pedestal
-const previewOf = (req, pv, light, room) => { const master = withLight(pv.from, light), id = `room-${room}-preview-${light}-${pv.rect[2]}x${pv.rect[3]}`, of = master.match(/-(\d+)x(\d+)$/).slice(1).map(Number); return req({ kind: "crop", id, master, of, at: pv.rect.slice(0, 2), size: pv.rect.slice(2), until: "the room's Idle painting it is cut from (rooms.json rooms.<id>.preview)" }); };
+const previewOf = (req, pv, light, room) => { const master = withLight(pv.from, light),
+  id = `room-${room}-preview-${light}-${pv.rect[2]}x${pv.rect[3]}`, of = master.match(/-(\d+)x(\d+)$/).slice(1).map(Number);
+  return req({ kind: "crop", id, master, of, at: pv.rect.slice(0, 2), size: pv.rect.slice(2),
+  until: "the room's Idle painting it is cut from (rooms.json rooms.<id>.preview)" }); };
 export function addRoomCards(m, spec, frame, requests) {
-  const { st, settings } = m, Sg = spec.strings.addRoom, req = reqOf(requests), next = S.roomCount(st, settings), th = S.nextTheme(st, settings), ti = S.ROOM_THEMES.indexOf(th), p = S.roomPrice(st, settings) ?? 0, pv = ti >= 0 ? roomData(ti).preview : null;   // { from: the room's Idle painting, rect: the cut }
+  const { st, settings } = m, Sg = spec.strings.addRoom, req = reqOf(requests), next = S.roomCount(st, settings),
+    th = S.nextTheme(st, settings), ti = S.ROOM_THEMES.indexOf(th), p = S.roomPrice(st, settings) ?? 0,
+    pv = ti >= 0 ? roomData(ti).preview : null; // { from: the room's Idle painting, rect: the cut }
   const short = S.canPay(st, p, 0, 0) ? "" : S.shortIcons(st, p, 0, 0);
   return [
     { id: "add", act: "addRoom", room: null, picture: pv ? previewOf(req, pv, m.light ?? "day", roomName(ti)) : "", pictureSize: ROOM_PREVIEW, bare: true, mark: "", name: Sg.cards.add.name, cost: S.priceText(p, 0, 0), gain: false, short, line: "", loss: false, dim: !!short },
@@ -69,7 +80,9 @@ export function fullCards(m, spec, frame, requests) {
   const addCard = { ...add, act: "addRoomHere", name: Sg.add.name };
   return canAdd ? [addCard, make] : [make, { ...keep, name: Sg.keep.name, line: Sg.keep.line }];
 }
-// The cards of the Hatch now | Wait panel (T-20261016-222; the Incubator's `confirm` state): Hatch now (the bud at its ready step, ❀ n from the rules; dimmed when short) and Wait (nothing spent, "ready in about {n} min": the one minute count, owner ruling 3). The pictures are the windows' (hatchNowBuild), not the cards'.
+// The cards of the Hatch now | Wait panel (T-20261016-222; the Incubator's `confirm` state): Hatch now (the bud
+// at its ready step, ❀ n from the rules; dimmed when short) and Wait (nothing spent, "ready in about {n} min":
+// the one minute count, owner ruling 3). The pictures are the windows' (hatchNowBuild), not the cards'.
 const waitLine = (card, n) => (n < 1 ? card.lineUnderMinute : fill(card.line, { n }));
 export function growNowCards(m, spec) {
   const { st, settings } = m, Sg = spec.strings.growNow, now = m.now ?? Date.now();
@@ -131,8 +144,14 @@ export function panelBuild(m, spec, frame, pods) {
   if (m.ui.panel.id === "growNow") return hatchNowBuild(m, spec, frame, pods);
   const requests = [], cards = cardsOf(m, spec, frame, requests), Sg = spec.strings, ui = m.ui.panel;
   const cur = cards.some((c) => "card." + c.id === ui.focus) ? ui.focus : initialFocus(cards), card = cards.find((c) => "card." + c.id === cur);
-  const art = artOf(frame, cards.length, requests, cards.some((c) => c.outcome === "wild")), regions = { title: titleOf(m, spec), art: { housing: art.housing, veil: art.veil, shadow: art.shadow, chip: art.chip }, cards: cards.map(({ act, room, art: _own, bare, ...c }) => ({ ...c, line: capLine(c.line), art: c.outcome === "wild" ? { ...art.card, glow: "", scene: art.scene } : bare ? { ...art.card, stage: "", glow: "", light: "" } : art.card })) };
-  const line = { ok: card.act === "return" && !card.dim ? Sg.holdReturn : card.name, ...(card.cost ? { price: card.cost } : {}), subject: "", back: Sg.back, need: card.short ? fill(pods.strings.needMore, { icons: card.short }) : "" };   // the Return card is a held ✓: the line says so   // "" (not null): no notice under an open panel (host.mjs fills a null need)
+  const art = artOf(frame, cards.length, requests, cards.some((c) => c.outcome === "wild")),
+    regions = { title: titleOf(m, spec), art: { housing: art.housing, veil: art.veil, shadow: art.shadow, chip: art.chip },
+    cards: cards.map(({ act, room, art: _own, bare, ...c }) => ({ ...c, line: capLine(c.line),
+    art: c.outcome === "wild" ? { ...art.card, glow: "", scene: art.scene } : bare ? { ...art.card, stage: "", glow: "",
+    light: "" } : art.card })) };
+  // the Return card is a held ✓: the line says so // "" (not null): no notice under an open panel (host.mjs fills a null need)
+  const line = { ok: card.act === "return" && !card.dim ? Sg.holdReturn : card.name, ...(card.cost ? { price: card.cost } : {}),
+    subject: "", back: Sg.back, need: card.short ? fill(pods.strings.needMore, { icons: card.short }) : "" };
   if (card.dim) { line.dim = true; line.short = card.short; }
   return { overlay: { id: "panel", state: "open", regions, focus: { cur, targets: cards.map((c) => ({ id: "card." + c.id, enabled: true })) } }, line, requests, cards };
 }

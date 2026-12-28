@@ -5,11 +5,12 @@
 import { cheb } from './cheb.mjs';
 import { feature_nearest } from './feat-near.mjs';
 import {
-  SITE_MAX, BIN_MAX, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS,
+  SITE_MAX, BIN_MAX, FAM_TREES, FAM_ROCKS, FAM_REEDS,
   SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND,
   SHORE_EVERY, LAND_STEP, SPOT_MIN, SPOT_MAX, ROOMY_NUM, ROOMY_DEN,
-  T_STEP, T_STAIR, T_APRON, T_WADE, T_SCREE, T_BANK, T_WATER_K, T_DEEP_K,
+  T_STEP, T_STAIR, T_APRON, T_WADE, T_SCREE, T_BANK, T_WATER_K, T_DEEP_K
 } from '../data/creatures.mjs';
+import { FAM_SWEEPS } from '../data/tileset.mjs';
 import { PLACE_MAX_W, PLACE_MAX_H, DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { grid_holds } from '../state/grid.mjs';
 import { level_walks, level_solid, level_piece_at, level_sheltered, level_kind, level_rim } from '../state/level.mjs';

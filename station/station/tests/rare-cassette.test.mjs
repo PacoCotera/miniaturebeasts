@@ -49,15 +49,14 @@ test("200 wild Loikas and 200 young of wild pairs stay within small to big", () 
 
 test("60 seeds: one rare cassette, a Loika's, last, far Signature size alone, deterministic, no repeated look; held back by default", () => {
   for (let seed = 1; seed <= 60; seed++) {
-    assert.ok(!realmCassettes(frame, seed, ids).some((entry) => entry.cassette.reach), "held back by default");
-    const set = realmCassettes(frame, seed, ids, null, { rare: true }), again = realmCassettes(frame, seed, ids, null, { rare: true });
+    assert.ok(!realmCassettes(frame, seed).some((entry) => entry.cassette.reach), "held back by default");
+    const set = realmCassettes(frame, seed, { rare: true }), again = realmCassettes(frame, seed, { rare: true });
     assert.deepEqual(set, again);
     const rare = set.filter((entry) => entry.cassette.reach);
     assert.equal(rare.length, 1, `seed ${seed}`);
     assert.equal(set[set.length - 1], rare[0]);
     assert.deepEqual(Object.keys(rare[0].cassette.looks), [SIZE]);
     assert.ok(Math.abs(rare[0].cassette.looks[SIZE] - FAR) < 1e-9);
-    assert.equal(new Set(set.map((entry) => entry.owner)).size, set.length);
     const seen = set.flatMap((entry) => Object.entries(entry.cassette.looks).map(([locus, copy]) => `${locus}|${copy}`));
     assert.equal(new Set(seen).size, seen.length, "a look repeats");
     assert.ok(set.length - 1 >= 3 && set.length - 1 <= 5);
@@ -66,7 +65,7 @@ test("60 seeds: one rare cassette, a Loika's, last, far Signature size alone, de
 });
 
 test("a young grown with the rare cassette has one copy past big and reads halfway; the stamp keeps it", () => {
-  const rare = realmCassettes(frame, 1, ids, null, { rare: true }).at(-1).cassette;
+  const rare = realmCassettes(frame, 1, { rare: true }).at(-1).cassette;
   const a = podGenome(frame, 11), b = podGenome(frame, 12);
   const kid = cross(frame, { id: 1, genome: a }, { id: 2, genome: b }, { rng: rng("k") });
   const g = writeCassette(frame, { genome: kid, state: "shelf" }, rare, 1).genome;

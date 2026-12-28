@@ -154,7 +154,10 @@ export function standAt(site, free) {
 }
 
 // ---------- names (canon 5): 44, drawn without repeat within a realm ----------
-export const NAMES = Object.freeze(['Alder', 'Burr', 'Clover', 'Dunnock', 'Fennel', 'Gorse', 'Heron', 'Ivy', 'Juniper', 'Kestrel', 'Linnet', 'Maple', 'Nettle', 'Oriole', 'Poppy', 'Quill', 'Rowan', 'Sedge', 'Teasel', 'Umber', 'Vetch', 'Willow', 'Yarrow', 'Aster', 'Bracken', 'Cinder', 'Drizzle', 'Elm', 'Fern', 'Gale', 'Hazel', 'Ash', 'Lark', 'Mallow', 'Nut', 'Osier', 'Pebble', 'Reed', 'Sorrel', 'Tansy', 'Wren', 'Plover', 'Pollen', 'Flint']);
+export const NAMES = Object.freeze(['Alder', 'Burr', 'Clover', 'Dunnock', 'Fennel', 'Gorse', 'Heron', 'Ivy', 'Juniper', 'Kestrel', 'Linnet',
+  'Maple', 'Nettle', 'Oriole', 'Poppy', 'Quill', 'Rowan', 'Sedge', 'Teasel', 'Umber', 'Vetch', 'Willow', 'Yarrow', 'Aster', 'Bracken',
+  'Cinder', 'Drizzle', 'Elm', 'Fern', 'Gale', 'Hazel', 'Ash', 'Lark', 'Mallow', 'Nut', 'Osier', 'Pebble', 'Reed', 'Sorrel', 'Tansy', 'Wren',
+  'Plover', 'Pollen', 'Flint']);
 // The realm's order of the names (a shuffle by the seed), and a Loika's name by its rank among the realm's Loikas (ids in order): no repeat until the 45th, which takes the order again.
 export function nameOf(seed, rank) {
   const order = NAMES.map((n, i) => [rnd(seed, 'loika-names', i), n]).sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1)).map(q => q[1]);

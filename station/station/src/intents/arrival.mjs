@@ -1,17 +1,28 @@
 // The Companion's dock at the Station (station step 6, picture 8): the crates cross (the rule, state.mjs dockKey) and, with pods in them,
-// the Nursery opens on the arrival over the screen the player is on.
+// the Nursery opens on the arrival over the screen the player is on. One crate with something in it opens the crate screen first.
 // An empty trip says "Nothing came back" and stays where it is. Docked mid-decision (a decision panel, the namer, Create open) the arrival
 // waits for the player's next screen change: the plate says so for 2000 ms.
 import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
 import { arrivalOf, tallyThings } from "../arrival.mjs";
 import { openNursery } from "./nursery.mjs";
+import { crateOf, emptyCrateOf, startCrate, keepLastTrip, withPair } from "../crate.mjs";
+import { holdCounters } from "./crate.mjs";
 import { fill } from "../views/words.mjs";
+import { ensureMasters, screenGroup } from "../masters.mjs";
+import { podLayerIds } from "../podmasters.mjs";
+import { frameOf } from "../genome.mjs";
+
+// Her page and the Nursery: the crate waits until he leaves them.
+const onPodsViews = (ui) => ui.screen === "pods" && (ui.pods.view === "room" || ui.pods.view === "nursery");
+
+// A decision open in the habitat (the namer, Create, a hatch card) stays open when the frame says so.
+const decidingInHabitat = (ui, d) => d.namerStays && ui.screen === "habitat" && (ui.hab?.namer || ui.hab?.placer || ui.hab?.hatchcard);
 
 // The screens whose open work the arrival never interrupts (frame.json navigation.dock): Home and Cargo are in `stays` for navigation only.
 export function interrupted(h) {
   const ui = h.ui, d = h.specs.frame.navigation.dock;
-  if (ui.panel || (d.namerStays && ui.screen === "habitat" && (ui.hab?.namer || ui.hab?.placer || ui.hab?.hatchcard))) return true;
+  if (ui.panel || decidingInHabitat(ui, d) || onPodsViews(ui)) return true;
   const open = { sitting: true };
   return d.stays.some((s) => s !== "home" && s !== "cargo" && s === ui.screen && open[s]);
 }
@@ -23,23 +34,58 @@ export function interrupted(h) {
 // The crates are no longer a screen: only a ready portrait crate still waits at the Bay (cargo.mjs).
 export function startShow(h, r, over) {
   const a = arrivalOf(h.st, h.sv, r);
-  if (!a.crates) { if (!h.sv.expOut) h.say(h.specs.cargo.strings.empty, 2500); habitPlates(h, a); return true; }   // an ended empty trip, or the Probe broke: the Companion's line says it, nothing is shown (no line while the expedition is still out)
-  const opened = S.openCrates(h.st, h.sv, h.settings, h.now(), S.bayCrates(h.st)), plays = opened.plays;
-  const pods = plays.flatMap((q) => q.ids).map((id) => S.podById(h.st, id)).filter(Boolean);
-  const tally = { energy: 0, data: 0, essence: 0, samples: plays.reduce((total, play) => total + (play.c.samples || []).length, 0) };
-  for (const play of plays) { tally.energy += play.gained.e; tally.data += play.gained.d; tally.essence += play.gained.s; }
+  const empties = S.emptyWaiting(h.st);
+  if (!a.crates && !empties.length) {   // an ended empty trip, or the Probe broke: the Companion's line says it, nothing is shown
+    if (!h.sv.expOut) h.say(h.specs.cargo.strings.empty, 2500);   // (no line while the expedition is still out)
+    habitPlates(h, a); return true;
+  }
+  const opened = a.crates ? S.openCrates(h.st, h.sv, h.settings, h.now(), S.bayCrates(h.st)) : { plays: [] }, plays = opened.plays;
+  const emptied = empties.map((rec) => { rec.shown = true; return emptyCrateOf(rec); });
+  const crates = [...plays.map((play) => withPair(crateOf(play), h.st.tripRecs.find((rec) => rec.num === play.c.n))), ...emptied].sort((x, y) => x.num - y.num);   // oldest first
+  const pods = plays.flatMap((play) => play.ids).map((id) => S.podById(h.st, id)).filter(Boolean), tally = talliedOf(plays);
+  keepLastTrip(h.st, crates);
   h.save();
   habitPlates(h, a);
-  if (!pods.length) {
-    const things = tallyThings(tally);
-    // the room's status line, until his next key press
-    if (things.length) h.ui.homeSaid = fill(h.specs.pods.strings.nursery.suppliesHome, { things: things.join(", ") });
-    return true;
-  }
-  const keys = [...new Set(pods.map(N.originKey))], places = [...new Set(pods.map((q) => q.g).filter(Boolean))];
-  const arrival = { keys, ids: pods.map((pod) => pod.id), at: 0, first: 0, count: pods.length, places, tally };
-  openNursery(h, { from: over === "pods" ? "home" : over, arrival });
+  const things = tallyThings(tally), arrival = arrivalFor(pods, tally);
+  const suppliesHome = h.specs.pods.strings.nursery.suppliesHome;   // the room's status line, until his next key press
+  const said = things.length && !arrival ? fill(suppliesHome, { things: things.join(", ") }) : null;
+  const back = { from: over === "pods" || over === "crate" ? "home" : over, arrival, said };
+  showFirst(h, crates, back);
+  warmAhead(h, plays, arrival ? "pods" : "vivarium");
   return true;
+}
+
+// He unpacks for many seconds: the pictures of where ✓ and ← go from here (the Nursery's group, or the room's) and the layers the crate's
+// pods are drawn from come in meanwhile, not at the press. The later ask goes ahead of the earlier: the large pod's layers, then the
+// collection pod's (the receipt's), the receipt being the next screen.
+function warmAhead(h, plays, next) {
+  const pods = plays.flatMap((play) => play.ids).map((id) => S.podById(h.st, id)).filter(Boolean);
+  const patterns = h.specs.pods.podLayers.patterns;
+  const layers = (cls) => [...new Set(pods.flatMap((pod) => podLayerIds(cls, frameOf(S.speciesOf(pod)), patterns)))];
+  ensureMasters(screenGroup(next), { family: true }).catch(() => {});
+  for (const cls of ["large", "collection"]) ensureMasters(layers(cls)).catch(() => {});
+}
+
+// The crate screen shows the crates one after another, oldest first (an empty trip's crate among them), a thing a press; ← goes to today's
+// Home again page (the Nursery on the arrival, or the room with the supplies' line).
+function showFirst(h, crates, back) {
+  const [first, ...queue] = crates;
+  h.ui.crate = startCrate(first, back, queue);
+  holdCounters(h); h.goto("crate");
+}
+
+// what the opened crates brought, for the arrival and the room's line
+function talliedOf(plays) {
+  const tally = { energy: 0, data: 0, essence: 0, samples: plays.reduce((total, play) => total + (play.c.samples || []).length, 0) };
+  for (const play of plays) { tally.energy += play.gained.e; tally.data += play.gained.d; tally.essence += play.gained.s; }
+  return tally;
+}
+
+// the Nursery's arrival for the pods that came home: where from, where they lay and the ring on the first (null: no pod came)
+function arrivalFor(pods, tally) {
+  if (!pods.length) return null;
+  const keys = [...new Set(pods.map(N.originKey))], places = [...new Set(pods.map((pod) => pod.g).filter(Boolean))];
+  return { keys, ids: pods.map((pod) => pod.id), at: 0, first: 0, count: pods.length, places, tally };
 }
 
 // The field habits the Companion's mibis did on the walk: once, after the show, the home watch's own plate ("{name} is seen {habit}"), no new words. At most two at a time.
@@ -50,8 +96,8 @@ export function habitPlates(h, a) {
   a.habits = []; if (lines.length) h.say(lines.join("\n"));
 }
 
-// The arrival is over without going anywhere (a room key, a screen change): Cargo is as it was.
-export function endArrival(h) { h.ui.cargo.arrival = null; }
+// The arrival is over without going anywhere (a room key, a screen change): Cargo is as it was, and an open crate is closed.
+export function endArrival(h) { h.ui.cargo.arrival = null; h.ui.crate = null; h.ui.cargo.shown = null; }   // a crate left by a room key lifts nothing more: the top bar shows the stores again
 export function later(h) { endArrival(h); }
 
 // The dock while docked: the Bay now, or waits for the player's next screen change when they are mid-decision (the plate says so for 2000 ms).

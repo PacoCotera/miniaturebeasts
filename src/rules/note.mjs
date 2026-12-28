@@ -6,7 +6,7 @@
 // Not carried (docs/differences.md): the card's `filled`, the counts of a record, the stats, the note's sparkle and `S.follow`.
 import {
   RANGE_FAR, RANGE_MID, RANGE_NEAR, RANGE_FAR_OVER, RANGE_MID_FROM, GOT_COAT, GOT_FACE, GOT_PLACE, NOTE_KEEPSAKE,
-  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_DIG, HAB_NAP, HAB_LUMBER, HAB_PLACE_AT_DUSK, habit_row,
+  HAB_NONE, HAB_SLEEP, HAB_CALM, HAB_DIG, HAB_NAP, HAB_LUMBER, HAB_PLACE_AT_DUSK, habit_row, habit_kind,
   habit_sample, REC_NOTED, REC_KEPT, NOTED_SLEEPER, NOTED_STILL, NOTED_SIGHT, NOTE_B_HAB, NOTE_B_ASLEEP, NOTE_B_RANGE, NOTE_B_GIVES,
   NOTE_B_FIRST, NOTE_B_SIGHTING, NOTE_B_STIRRED, NOTE_B_ITEM, NOTE_B_NO_ROOM, NOTE_B_MADE,
 } from '../data/habit.mjs';
@@ -17,6 +17,7 @@ import { MAP_W } from '../data/expedition.mjs';
 import { EASE_UP } from '../data/ease.mjs';
 import { MAT_D } from '../data/hold.mjs';
 import { game_here } from '../state/game.mjs';
+import { trip_habit_add } from '../state/bay.mjs';
 import { level_dgap_of } from '../state/level-dgap.mjs';
 import { game_cr_hab_note } from '../state/creature-routine.mjs';
 import { night_rec, night_rec_set, night_noted_add, night_noted_has, day_part } from '../state/night.mjs';
@@ -203,6 +204,9 @@ export function note_take(game, lv, places, i) {
   note_look(game, i);
   if (note_repeated(game, i) === 1) return 0;
   note_mark(game, i);
+  // the walk's habits go home with it; a sleeper of a kind with habits of its own has none to name (its sleep is no row of its table)
+  const named = making.asleep === 0 || habit_kind(making.kind) === 0;
+  if (making.hab !== HAB_NONE && named) trip_habit_add(game.trip, habit_row(making.kind, making.hab));
   note_gain(game, lv);
   const land = places !== null ? places.realm.land[game.cell] : 0;
   if (making.range !== RANGE_NEAR) book_note(game, land, making.id, book_note_detail(making.hab, making.range, making.gives));

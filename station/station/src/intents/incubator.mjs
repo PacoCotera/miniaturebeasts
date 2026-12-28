@@ -1,4 +1,6 @@
-// The Incubator's intents (incubator.json keys, events, handoff): ✓ on an empty one chooses a pod (a jump to Pods' collection), on a growing bud hatches it now (events.growNow, then events.hatch: pay, end the wait and open in one press), on a ready one opens it (the hatch, then a jump to one mibi up close, in
+// The Incubator's intents (incubator.json keys, events, handoff): ✓ on an empty one chooses a pod (a jump
+// to Pods' collection), on a growing bud hatches it now (events.growNow, then events.hatch: pay, end the
+// wait and open in one press), on a ready one opens it (the hatch, then a jump to one mibi up close, in
 // the meet); ← goes Home. The screen's own state is `h.ui.inc.hatch` while the hatch holds: { mibi, species, code, read } of the bud that was opened (the rule has already made the mibi and emptied the chamber).
 import * as S from "../state.mjs";
 import { openNursery } from "./nursery.mjs";
@@ -55,7 +57,11 @@ function startHatch(h, B, mibi, inPlace = false) {
     // a juvenile with a moving set (R2, R5): the longer hatch, held to the stand (to the stand after the first hop on a save's first hatch, bud.firstEver, kept on the hatch: the bud is cleared at the hand-off), then a key cuts to the meet
     const moving = false, ev = spec.events.hatch, id = mibi.id, hold = ev.hold;   // the moving-set hatch (Station M1 section 2.5) is not built on the capsule: its close atlas is 304 x 312 and the capsule's mibi is 146 tall (open question, T-20261016-222)
     h.ui.meet = id; S.seeRoom(h.st, mibi); h.ui.inc.hatch = { mibi: id, species: B.species, code: B.code, read: B.read, kind: B.kind, moving, hold, cuttable: moving && !!ev.cut, over: false }; h.save();
-    const over = (cut = false) => { const hh = h.ui.inc.hatch; if (!hh || hh.over) return; hh.over = true; h.ui.inc.hatch = null; h.ui.hab.id = id; h.ui.hab.f = "resident"; h.goto("habitat", 0, cut ? { cut: true, meetHold: spec.events.hatch.moving.cutMeetHold ?? 300 } : {}); openHatchCard(h, mibi); };   // the hatch is over: the meet, and over it her hatch card (hatchcard.json) before anything else; a cut landing draws no dither and the meet holds input 300 ms
+    // the hatch is over: the meet, and over it her hatch card (hatchcard.json) before
+    // anything else; a cut landing draws no dither and the meet holds input 300 ms
+    const over = (cut = false) => { const hh = h.ui.inc.hatch; if (!hh || hh.over) return; hh.over = true; h.ui.inc.hatch = null;
+      h.ui.hab.id = id; h.ui.hab.f = "resident"; h.goto("habitat", 0, cut ? { cut: true, meetHold: spec.events.hatch.moving.cutMeetHold ??
+      300 } : {}); openHatchCard(h, mibi); };
     h.ui.inc.hatch.land = () => over(true);
     const sk = ev.skip === true;   // a skippable hold: ✓ Skip ends the hold and the hatch goes on to its end, the meet
     if (motion && !inPlace) { h.play({ kind: "hatch", target: "room", ms: ev.ms, hold, ...(sk ? { skip: true } : {}) }); h.at(ev.ms, () => over(false), sk); } else over();   // reduced motion: a cut, the meet on the frame of ✓
@@ -64,7 +70,9 @@ function startHatch(h, B, mibi, inPlace = false) {
 // Hatch now (and the panel's Hatch now card): pay, end the wait and open, in one press. The bar fills in 8 cuts and the door opens (events.growNow, 580 ms), then the hatch plays as on Open.
 export function growNow(h) {
   const spec = h.specs.incubator, motion = h.motion ? h.motion() : true;
-  const B = h.st.bud, before = { known: knownChapters(h.st, B, h.settings, h.now()), cost: S.instantGrowCost(h.st, h.settings, h.now()), need: S.need(h.st, h.sv, h.settings, h.ui, readyPortraitName(h.st, h.settings, h.now())).text ?? "", progress: S.budProgress(h.st, h.settings, h.now()), left: S.budMinutesLeft(h.st, h.settings, h.now()), bud: B };
+  const B = h.st.bud, before = { known: knownChapters(h.st, B, h.settings, h.now()), cost: S.instantGrowCost(h.st, h.settings, h.now()),
+    need: S.need(h.st, h.sv, h.settings, h.ui, readyPortraitName(h.st, h.settings, h.now())).text ?? "",
+    progress: S.budProgress(h.st, h.settings, h.now()), left: S.budMinutesLeft(h.st, h.settings, h.now()), bud: B };
   const r = S.instantGrow(h.st, h.settings, h.now()); if (!r.ok) { refused(h, r); return r; }
   if (motion) {   // the screen shows the bud as it was (the snapshot, `bud` included: the chamber is already empty) until the event is done; the hatch starts when it ends
     const ev = spec.events.growNow; h.ui.inc.grow = { ...before, until: h.now() + ev.ms }; h.ui.meet = r.mibi.id; S.seeRoom(h.st, r.mibi); h.save();

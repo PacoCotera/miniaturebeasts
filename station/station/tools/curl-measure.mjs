@@ -17,7 +17,10 @@ export function measureCurls() {
   const spec = JSON.parse(readFileSync(VIVARIUM_JSON, "utf8")), R = spec.regions, masters = readIndex(path.join(ui, "assets/masters")).masters, out = {};
   for (const [id, e] of Object.entries(masters)) { const m = /^mibi-(adult|juvenile)-(S\d{2})-curl-304x312$/.exec(id); if (!m) continue;
     const p = decodePNG(readFileSync(path.join(ui, "assets/masters", e.file))), slot = R.resident[m[1]], lay = layeredStand(m[2], m[1], [304, 312], "vivarium", "curl"), vh = viewFigureHeight(m[1], "vivarium");
-    const vf = viewFactor("vivarium"), f = lay ? scaleOf(lay) : vf && masters[`mibi-${m[1]}-${m[2]}-304x312`] ? vf : vh && masters[`mibi-${m[1]}-${m[2]}-${slot[0]}x${slot[1]}`] ? slot[0] / 304 * vh / slot[1] : null, c = f && curlPicture({ w: p.width, h: p.height, rgba: () => new Uint8ClampedArray(p.data) }, m[2], m[1], f, "vivarium");   // the room view's one factor (stand-sizes.json vivarium.factor)
+    // the room view's one factor (stand-sizes.json vivarium.factor)
+    const vf = viewFactor("vivarium"), f = lay ? scaleOf(lay) : vf && masters[`mibi-${m[1]}-${m[2]}-304x312`] ? vf : vh &&
+      masters[`mibi-${m[1]}-${m[2]}-${slot[0]}x${slot[1]}`] ? slot[0] / 304 * vh / slot[1] : null, c = f &&
+      curlPicture({ w: p.width, h: p.height, rgba: () => new Uint8ClampedArray(p.data) }, m[2], m[1], f, "vivarium");
     if (c?.figure) out[id] = c.figure[3]; }
   return out;
 }

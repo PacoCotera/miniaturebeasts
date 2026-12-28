@@ -12,7 +12,7 @@ import * as S from "../src/state.mjs";
 
 const frame = JSON.parse(readFileSync(fileURLToPath(new URL("../../ui/specs/station/frame.json", import.meta.url)), "utf8"));
 function host() {
-  const st = oneStation("wA", 0), saves = [];
+  const st = S.normalize(oneStation("wA", 0)), saves = [];   // normalized as the game does at every load (it adds st.pairTime, which a dock reads)   // normalized as the game does at every load (it adds st.pairTime, which a dock reads)
   st.devWorld = true;
   const h = { st, sv: { v: S.SAVE_V, wid: "wA", st, turn: 0 }, settings: { ...S.DEFAULT_SETTINGS }, ui: { screen: "home", cargo: {}, panel: {} }, specs: { frame, cargo: { strings: { ribbon: "" } } },
     now: () => Date.now(),   // a panel open: the arrival waits, so the dock is only its save

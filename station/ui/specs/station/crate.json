@@ -1,0 +1,355 @@
+{
+ "screen": "crate",
+ "device": "station",
+ "spec": "homecoming sheet 248, steps 2 to 4 (the crate on the table, the look inside, one thing lifted a press)",
+ "frame": "frame.json",
+ "note": "The one home of the crate screen's numbers: what the Station shows first when an ended expedition docks with one sealed crate. Rectangles are [x, y, w, h] in screen pixels (the wide form, 1024 x 512 stage under the top bar). Step 1, the sealed crate on the table with the trip's words; step 2, the look inside (the signed crate-inside picture, the pods in the nest, the three wells with their counts on small dark tags, the finds on tied paper tags); then one thing lifted out a press, with its card. Everything is shown only: the stores changed at the dock. Pictures are the owned masters of station/ui/assets/masters/pods (crate-*, cargo-*) and the pods' own pictures; the wall and the table are plain colour bands (an [art] slot: crate-table, to be painted). Every number is a starting value.",
+ "regions": {
+  "wall": {
+   "rect": [
+    0,
+    40,
+    1024,
+    420
+   ],
+   "fill": "paper"
+  },
+  "table": {
+   "rect": [
+    0,
+    460,
+    1024,
+    92
+   ],
+   "fill": "bark",
+   "edge": "clay",
+   "edgeH": 2
+  },
+  "head": {
+   "box": [
+    0,
+    1024
+   ],
+   "y": 76,
+   "role": "heading.umber"
+  },
+  "sub": {
+   "box": [
+    0,
+    1024
+   ],
+   "y": 114,
+   "role": "body.umber"
+  },
+  "sealed": {
+   "rect": [
+    296,
+    244,
+    432,
+    272
+   ],
+   "shadow": [
+    296,
+    492,
+    432,
+    24
+   ]
+  },
+  "inside": {
+   "rect": [
+    16,
+    56,
+    992,
+    480
+   ],
+   "pods": {
+    "centre": 490,
+    "foot": 252,
+    "pitch": 92,
+    "max": 4,
+    "note": "pod pictures of the 'collection' class (88 x 112) in the nest, centred on the nest, side by side; the lifted pod is the 'large' class (144 x 176) above the nest, left of it",
+    "lifted": [
+     300,
+     52
+    ]
+   },
+   "wells": {
+    "energy": {
+     "rect": [
+      118,
+      142,
+      168,
+      152
+     ],
+     "can": [
+      72,
+      96
+     ]
+    },
+    "essence": {
+     "rect": [
+      700,
+      142,
+      168,
+      152
+     ],
+     "can": [
+      72,
+      96
+     ]
+    },
+    "data": {
+     "rect": [
+      385,
+      322,
+      215,
+      85
+     ],
+     "can": [
+      72,
+      96
+     ]
+    },
+    "tag": {
+     "w": 36,
+     "h": 24,
+     "inset": 10,
+     "radius": 6,
+     "min": 36,
+     "pad": 8,
+     "fill": "night",
+     "edge": "hairline",
+     "role": "figure"
+    },
+    "note": "a well holds its can, 1:1 at its centre, and the count on a small dark tag at its lower right; a well taken out is empty, with no tag"
+   },
+   "tags": {
+    "right": 930,
+    "y": 336,
+    "pitch": 34,
+    "h": 26,
+    "radius": 6,
+    "pad": 10,
+    "hole": 3,
+    "fill": "paper",
+    "edge": "clay",
+    "role": "label.umber",
+    "note": "a find is a tied paper tag on the moss at the lower right, one above the other; three or more share one tag"
+   },
+   "ring": {
+    "pad": 6,
+    "radius": 16,
+    "colour": "focus",
+    "w": 2
+   },
+   "card": {
+    "x": 552,
+    "y": 44,
+    "w": 440,
+    "pad": 12,
+    "radius": 10,
+    "fill": "panel",
+    "edge": "hairline",
+    "gap": 3,
+    "rule": "hairline",
+    "kinds": {
+     "title": "heading",
+     "quiet": "quiet",
+     "eyebrow": "eyebrow",
+     "body": "body",
+     "foot": "label",
+     "keep": "new"
+    },
+    "row": {
+     "icon": 16,
+     "gap": 8,
+     "figure": 56,
+     "role": "label"
+    },
+    "note": "the card of the thing lifted: its lines top down in the roles of `kinds`; a `row` is a supply's sign, its figure and its name"
+   }
+  },
+  "receipt": {
+   "panel": { "rect": [504, 40, 520, 512], "fill": "panel" },
+   "crate": [28, 312],
+   "pods": { "left": 272, "right": 496, "foot": 478, "pitch": 100 },
+   "x": 536, "w": 456,
+   "head": { "y": 62, "role": "heading" },
+   "sub": { "y": 100, "role": "quiet" },
+   "rows": { "y": 134, "pad": 10, "gap": 2, "rule": "hairline", "label": "body", "line": "quiet", "figure": "figure", "icon": 16, "figureAt": 136, "figureGap": 28, "iconGap": 4, "wrap": 3, "foot": 544 },
+   "note": "the receipt (sheet step 6): the open crate and the pods on the table at the left, the Home again page at the right: a head, the trip line and one row for each thing that has something (the pods, the supplies, each find, the kinds met), each under a hairline"
+  },
+  "learned": {
+   "x": 520, "w": 488,
+   "head": { "y": 62, "role": "heading" },
+   "top": 112,
+   "label": { "role": "eyebrow", "gap": 8 },
+   "section": 22,
+   "kinds": { "face": 40, "perRow": 4, "colStep": 122, "rowGap": 6, "name": "body", "nameGap": 8 },
+   "habits": { "role": "body", "pad": 2 },
+   "landmarks": { "gap": 14, "name": "body", "nameGap": 8 },
+   "bottom": 544,
+   "wall": { "x": 12, "w": 480, "top": 56, "gap": 4 },
+   "note": "What you learned (sheet step 5): the empty open crate at the left (the receipt's panel and crate), at the right the head and a section for each thing the trip taught: the kinds met (a round face, the signed 40 px master or, where the art desk baked none, cut from the kind's painted stand as the Library's, and the name; a kind with no painted coat has its name alone), the habits noted (the game's own words), the landmarks found (the signed pieces of ui/assets/land/landmarks at their own size, all standing on one ground line, the name under it). A section the trip has nothing for is not drawn; the sections flow down from `top`; where the landmarks would stand under `bottom`, they stand on the wall at the left (`wall`) instead."
+  }
+ },
+ "focus": {
+  "initial": "next",
+  "rule": "one target, the thing that comes out next (✓); ▲ goes to the settings cog in the bar and ▼ comes back; ◀ ▶ do nothing; ← goes to the receipt",
+  "graph": { "fallback": "none" },
+  "targets": {
+   "next": {
+    "group": "crate",
+    "id": "crate.next",
+    "shape": {
+     "rect": 10
+    }
+   }
+  }
+ },
+ "bottomLine": {
+  "sealed": {
+   "action": "✓ strings.open",
+   "back": "strings.receipt"
+  },
+  "inside": {
+   "action": "✓ strings.lift or strings.last",
+   "subject": "strings.more",
+   "back": "strings.receipt"
+  },
+  "learned": {
+   "action": "✓ strings.last.receipt",
+   "subject": "strings.more.none",
+   "back": "strings.receipt"
+  },
+  "receipt": {
+   "action": "✓ strings.receiptWords.toNursery or strings.receiptWords.toRoom",
+   "subject": "strings.receiptWords.capsuleFree or capsuleBusy (with pods)",
+   "back": "strings.room"
+  }
+ },
+ "colours": {},
+ "strings": {
+  "title": "The crate",
+  "head": "Home again",
+  "trip": "Expedition {num}",
+  "tripDays": "Expedition {num} · {days} · {places}",
+  "tripDaysOnly": "Expedition {num} · {days}",
+  "day": "{count} day",
+  "days": "{count} days",
+  "place": "{count} place",
+  "places": "{count} places",
+  "open": "Open the crate",
+  "receipt": "Receipt",
+  "lift": {
+   "pod": "Lift out the {kind} pod",
+   "supplies": "Lift out the supplies",
+   "find": "Lift out the {item}",
+   "finds": "Lift out a find"
+  },
+  "last": {
+   "receipt": "The receipt",
+   "learned": "What you learned",
+   "crate": "To the next crate"
+  },
+  "learned": {
+   "head": "What you learned",
+   "kinds": "Kinds you met",
+   "habits": "Habits you noted",
+   "landmarks": "Landmarks you found",
+   "habit": "{kind} \u00b7 {habit}",
+   "note": "[copy] sheet 248 step 5 words, drafts: the editor was asked by bus (homecoming-3c-learned); a habit is the game's own name of it (WORD_NAME, data/habit-words.mjs), a landmark its own name from the map"
+  },
+  "room": "Vivarium",
+  "bench": "Companion",
+  "receiptWords": {
+   "onePod": "A pod",
+   "pods": "{count} pods",
+   "pod": "{art} {Kind}",
+   "from": "from the {ground}",
+   "supplies": "Supplies",
+   "met": "You met",
+   "noted": "You noted",
+   "found": "You found",
+   "toNursery": "To the Nursery",
+   "toRoom": "Back to the room",
+   "toBench": "Back to the Companion",
+   "manyFrom": 3,
+   "titleLines": 2,
+   "andMore": "and {count} more",
+   "library": "In the Library",
+   "capsuleFree": "A capsule is free",
+   "capsuleBusy": "Every capsule is busy", "pairTime": "Pairing time again: {who} are rested.", "pairTimeOne": "Pairing time again: {who} is rested.", "pairTimeMany": "Pairing time again: {who} mibis are rested.", "pairNames": 3, "short": "{walked} walked.", "shortNeed": "{places} or more count towards the next pairing time.",
+   "note": "[copy] sheet 248 step 6 words, drafts: the editor was asked by bus (homecoming-3b-receipt); the pod line reads the pod's ground (S.PLACE_WORD)"
+  },
+  "more": {
+   "things": "{count} things to unpack",
+   "more": "{count} more to unpack",
+   "one": "One more to unpack",
+   "none": "The crate is empty",
+   "thingsOne": "One thing to unpack",
+   "nothing": "Nothing packed"
+  },
+  "pod": {
+   "shelf": "On the shelf · {at} of {count}",
+   "shelfOne": "On the shelf",
+   "note": "[copy] where a pod lay is said by the one ground table (state.mjs PLACE_AT: in the meadow, at the pond edge, in the rock field, in the wood, in the cave), here and in the Nursery"
+  },
+  "supplies": {
+   "title": "The supplies",
+   "energy": "Energy",
+   "data": "Data",
+   "essence": "Essence"
+  },
+  "finds": {
+   "many": "{count} finds"
+  },
+  "find": {
+   "title": "{name}'s {item}",
+   "titleKind": "{Art} {Kind}'s {item}",
+   "titleNone": "A {item}",
+   "items": {
+    "whisker": "whisker",
+    "claw": "shed claw",
+    "fleck": "gold fleck",
+    "scale": "shed scale",
+    "tuft": "tuft"
+   },
+   "short": {
+    "whisker": "whisker",
+    "claw": "claw",
+    "fleck": "wisp",
+    "scale": "scale",
+    "tuft": "tuft"
+   },
+   "habits": {
+    "sleep": "she curled up to sleep",
+    "sleep-curled": "she curled up to sleep",
+    "calm": "she kept calm beside you",
+    "shake": "she shook herself dry",
+    "shake-dry": "she shook herself dry",
+    "sniff": "she trundled to her fruit",
+    "puff": "she napped right where she stopped",
+    "glow": "she lit her tail tip",
+    "dew-find": "she found dew on a leaf",
+    "fan-tilt": "she turned her slats to the sun",
+    "plume-bob": "she bounced about",
+    "look-up": "she gazed straight up",
+    "dig": "she dug in among the stones",
+    "bank-dig": "she dug up a bank",
+    "beacon-sit": "she swayed with the stems",
+    "coin-ruffle": "she aired her scales",
+    "hop-down": "she hopped down a slope",
+    "stand-broad": "she stood firm",
+    "break-through": "she lumbered to the next fruit"
+   },
+   "library": "In the Library · on the {kind} page, From the walk",
+   "libraryNone": "In the Library, From the walk",
+   "note": "[copy] the editor's 12-26: the sample a mibi leaves with a habit is the one find that comes home; habits are the past of WORD_TELL, by the Station's habit key (its code 1 to 17 in the order of WORD_TELL: sleep 1, calm 2, shake 3, sniff 4, puff 5, glow 6, dew-find 7, fan-tilt 8, plume-bob 9, look-up 10, dig 11, bank-dig 12, beacon-sit 13, coin-ruffle 14, hop-down 15, stand-broad 16, break-through 17); items by the Companion's sample words (WORD_HER_SAMPLE, WORD_CASE_CELL); own is the keepsake a habit names (WORD_NOTE_SAMPLE_OWN: the Wickle's 'tuft of plume')",
+   "own": {
+    "look-up": "tuft of plume",
+    "beacon-sit": "tuft of plume"
+   }
+  }
+ }
+}

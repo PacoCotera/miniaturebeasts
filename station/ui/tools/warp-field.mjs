@@ -28,9 +28,14 @@ const parseSize = (s) => { const m = /^(\d+)x(\d+)$/.exec(s); if (!m) throw new 
 
 // ---- PNG output the shared encoder does not do: RGB without alpha (colour type 2) and 1-bit indexed. No gAMA, sRGB, iCCP or cHRM chunk is ever written.
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-export const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const body = Buffer.concat([Buffer.from(type, "ascii"), data]); let c = 0xffffffff; for (const b of body) c = CRC[(c ^ b) & 255] ^ (c >>> 8); const crc = Buffer.alloc(4); crc.writeUInt32BE((c ^ 0xffffffff) >>> 0); return Buffer.concat([len, body, crc]); };
+export const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+  const body = Buffer.concat([Buffer.from(type, "ascii"), data]); let c = 0xffffffff;
+  for (const b of body) c = CRC[(c ^ b) & 255] ^ (c >>> 8); const crc = Buffer.alloc(4); crc.writeUInt32BE((c ^ 0xffffffff) >>> 0);
+  return Buffer.concat([len, body, crc]); };
 const SIG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-const pngFile = (w, h, depth, type, rows, extra = []) => { const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = depth; ihdr[9] = type; return Buffer.concat([SIG, chunk("IHDR", ihdr), ...extra, chunk("IDAT", deflateSync(rows, { level: 9 })), chunk("IEND", Buffer.alloc(0))]); };
+const pngFile = (w, h, depth, type, rows, extra = []) => { const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4); ihdr[8] = depth; ihdr[9] = type; return Buffer.concat([SIG, chunk("IHDR", ihdr), ...extra,
+  chunk("IDAT", deflateSync(rows, { level: 9 })), chunk("IEND", Buffer.alloc(0))]); };
 export function encodeField(f) {
   const stride = f.w * 3 + 1, raw = Buffer.alloc(stride * f.h);
   for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { const i = y * f.w + x, o = y * stride + 1 + x * 3; raw[o] = f.dx[i] + 128; raw[o + 1] = f.dy[i] + 128; }
@@ -88,7 +93,10 @@ export function bellyColumns(line, w) {
   }
   return out;
 }
-export const dilate = (mask, w, h, r) => { const rows = new Uint8Array(w * h), out = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (mask[y * w + x]) for (let k = Math.max(0, x - r); k <= Math.min(w - 1, x + r); k++) rows[y * w + k] = 1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (rows[y * w + x]) for (let k = Math.max(0, y - r); k <= Math.min(h - 1, y + r); k++) out[k * w + x] = 1; return out; };
+export const dilate = (mask, w, h, r) => { const rows = new Uint8Array(w * h), out = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (mask[y * w + x]) for (let k = Math.max(0, x - r); k <= Math.min(w - 1, x + r);
+  k++) rows[y * w + k] = 1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (rows[y * w + x]) for (let k = Math.max(0, y - r);
+  k <= Math.min(h - 1, y + r); k++) out[k * w + x] = 1; return out; };
 
 // Thin-plate spline (kernel r² ln r plus an affine part) through pts [{x, y, v}]; returns f(x, y). Gaussian elimination with partial pivoting: no randomness.
 function tps(pts) {

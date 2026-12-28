@@ -80,7 +80,10 @@ async function once() {
   // a persistent context: a real profile's disk cache (an incognito context keeps a small in-memory cache that cannot hold the 150 MB, which made every warm load a cold one)
   const ctx = await chromium.launchPersistentContext(mkdtempSync(path.join(tmpdir(), "mb-load-budget-")), { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: THROTTLE, hasTouch: THROTTLE });
   const browser = ctx;
-  await ctx.addInitScript((entries) => { if (location.protocol !== "about:" && !sessionStorage.getItem("fixture-done")) { for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v); localStorage.setItem("mb-station-dev", '{"light":"day","stationTime":"12:00","stationDate":"2026-10-17"}'); sessionStorage.setItem("fixture-done", "1"); } }, fixtureStorage());   // a player with the fixture's mibis, on Home
+  await ctx.addInitScript((entries) => { if (location.protocol !== "about:" &&
+    !sessionStorage.getItem("fixture-done")) { for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v);
+    localStorage.setItem("mb-station-dev", '{"light":"day","stationTime":"12:00","stationDate":"2026-10-17"}');
+    sessionStorage.setItem("fixture-done", "1"); } }, fixtureStorage()); // a player with the fixture's mibis, on Home
   const page = ctx.pages()[0] ?? await ctx.newPage(), cdp = await ctx.newCDPSession(page);
   await cdp.send("Network.enable"); await cdp.send("Network.setCacheDisabled", { cacheDisabled: false });
   if (THROTTLE) { await cdp.send("Network.emulateNetworkConditions", PHONE); await cdp.send("Emulation.setCPUThrottlingRate", { rate: CPU }); }
@@ -95,7 +98,9 @@ const runs = []; for (let i = 0; i < RUNS; i++) runs.push(await once());
 server.close();
 const med = (f) => { const v = runs.map(f).filter((x) => x != null).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null; };
 const s = (ms) => (ms == null ? "n/a" : (ms / 1000).toFixed(1));
-const M = { coldS: med((r) => r.cold.firstDrawMs) / 1000, coldMB: med((r) => r.cold.mb), coldReq: med((r) => r.cold.requests), warmS: med((r) => r.warm.firstDrawMs) / 1000, warmMB: med((r) => r.warm.mb), heapMB: med((r) => r.cold.heapMB), modReq: med((r) => r.cold.modules), barS: med((r) => r.cold.barMs) / 1000 };
+const M = { coldS: med((r) => r.cold.firstDrawMs) / 1000, coldMB: med((r) => r.cold.mb), coldReq: med((r) => r.cold.requests),
+  warmS: med((r) => r.warm.firstDrawMs) / 1000, warmMB: med((r) => r.warm.mb), heapMB: med((r) => r.cold.heapMB),
+  modReq: med((r) => r.cold.modules), barS: med((r) => r.cold.barMs) / 1000 };
 console.log(`load-budget: cold ${s(M.coldS * 1000)} s / ${M.coldMB} MB / ${M.coldReq} req · warm ${s(M.warmS * 1000)} s / ${M.warmMB} MB · heap ${M.heapMB} MB · ${M.modReq} script req · load bar at ${s(M.barS * 1000)} s${THROTTLE ? "" : " (unthrottled)"}`);
 const errs = runs.flatMap((r) => [r.cold.bootErr, r.warm.bootErr]).filter(Boolean);
 if (OUT) { mkdirSync(OUT, { recursive: true }); writeFileSync(path.join(OUT, "load-budget.json"), JSON.stringify({ runs, M }, null, 1)); }

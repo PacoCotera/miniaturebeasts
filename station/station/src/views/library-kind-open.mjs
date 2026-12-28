@@ -5,7 +5,7 @@ import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
 import { shapeOf, scalePlace, scaleEnds, shapeModel } from "../trait-shapes.mjs";
 import { roundOf, roundWindowOf, kindCardOf } from "../trait-crops.mjs";
-import { closeOf } from "../page.mjs";
+import { closeOf, lensZoomOf } from "../page.mjs";
 import { keyToken } from "../looks.mjs";
 import { faceOf, gapSay } from "./page-props.mjs";
 import { measureRole } from "../../../ui/specs/measure.mjs";
@@ -124,7 +124,8 @@ export function openView(kind) {
   writer.text(chapter.name, H.nameX, tray + H.nameBase, H.nameRole);
   const { chips: head, areas } = chips(kind, opened, tray, writer), screen = isSet ? setScreen(kind, opened, tray, writer) : scaleScreen(kind, opened, tray, writer);
   const [fx, fy] = closeOf(sid, chapter.id, trait.id), bodyH = Math.round((O.body.w * 312) / 304), left = Math.round(O.body.cx - fx * O.body.w), bodyTop = Math.max(tray - bodyH, Math.round(O.body.cy - fy * bodyH));
-  const lens = { cx: left + Math.round(fx * O.body.w), cy: bodyTop + Math.round(fy * bodyH), d: O.lens.d, zoomW: O.lens.zoomW, fx, fy };
+  const lens = { cx: left + Math.round(fx * O.body.w), cy: bodyTop + Math.round(fy * bodyH), d: O.lens.d, fx, fy };
+  lens.zoomW = lensZoomOf(sid, trait.id, O.lens.zoomW);
   const petals = chapter.traits.map((t) => (t.id === trait.id ? "c" : "1")).join(",");
   const picture = { species: sid, size: [width, height], dusk: false, copies: false, body: { left, top: bodyTop, w: O.body.w }, lens, halves: null, tray: { top: tray, h: height - tray, fade: Z.tray.fade },
     ring: { cx: H.cx, cy: tray + H.cy, s: H.ring, chapter: chapter.id, petals }, chips: head, sc: screen.sc ?? { ends: [], bar: null, rough: null, she: null, cop: null, link: null, pins: [], legend: { dot: null, bar: null } }, set: screen.set ?? { cards: [], kin: [], pill: Z.set.pill } };

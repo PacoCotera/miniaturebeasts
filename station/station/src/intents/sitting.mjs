@@ -37,7 +37,9 @@ export function focus(h, target) {
 }
 // Leaving the screen: the choices are dropped, nothing is spent; her page with the ring on Portrait.
 function leave(h) { h.ui.sit = null; returnToPage(h, h.ui.hab.id, "btn.portrait"); }
-// The second ✓: the lit gilt dithers out (events.begin steps[0]), and at the screen change's start (steps[1]) the sitting begins (beginSitting), Habitat shows the plate (strings.beganPlate; habitat strings.portraitCameLine when the crate is ready at once, the foot's own word) with the ring on Portrait.
+// The second ✓: the lit gilt dithers out (events.begin steps[0]), and at the screen change's start
+// (steps[1]) the sitting begins (beginSitting), Habitat shows the plate (strings.beganPlate; habitat
+// strings.portraitCameLine when the crate is ready at once, the foot's own word) with the ring on Portrait.
 // Input is held for the whole of events.begin; reduced motion: all on the frame of the key, the screen change a cut.
 function begin(h, m) {
   const s = h.ui.sit, e = h.specs.sitting.events.begin, [out, change] = e.steps, moving = h.motion();

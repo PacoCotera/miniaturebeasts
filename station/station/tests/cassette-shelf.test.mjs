@@ -137,6 +137,26 @@ test("Grow it with a cassette asks first (the foot says Again: grow it, 2 Essenc
 test("a pod without a cassette grows at once as before, at no price; the place words read right for the four places", () => {
   const st = world(1), h = host(st), k = intents(h), pod = st.tray[0], e = JSON.stringify([st.e, st.d, st.s]); h.ui.pods.view = "pod"; h.ui.pods.podKey = podRowKey(st);
   k.pod("confirm"); assert.deepEqual([st.caps.filter(Boolean).length, JSON.stringify([st.e, st.d, st.s]), st.cassettes.length], [1, e, 1]);
-  assert.deepEqual(["meadow", "pond", "rock", "wood"].map(S.placeAt), ["in the meadow", "at the pond edge", "by the rocks", "in the wood"]);
+  assert.deepEqual(["meadow", "pond", "rock", "wood"].map(S.placeAt), ["in the meadow", "at the pond edge", "in the rock field", "in the wood"]);
 });
 function podRowKey(st) { return build(st, { view: "nursery" }).nursery.rows[0].key; }
+
+test("an Untuva's cassette says her kind: the row's small second word, the editor's place and sentence, her marking", () => {
+  const untuva = frames.find((f) => f.species.id === "S02"), mark = "appearance.marking-layout";
+  const mine = (no, spot, copy) => ({
+    no, seed: 8, owner: 20 + no, name: "Apricot", words: ["markings: spotted"], spot, place: "meadow",
+    cassette: makeCassette(untuva, { [mark]: copy }).cassette,
+  });
+  const cases = [[0, "by Apricot's bush", "naps by her bush there."], [1, "where Apricot naps", "naps where she stops."]];
+  for (const [spot, place, does] of cases) {
+    const st = oneStation("w1", 0, 1000); S.normalize(st);
+    S.keepCassettes(st, { cassettes: [mine(spot, spot, "back-spots")] });
+    const rows = cassetteRows(st);
+    assert.deepEqual([rows[0].owner, rows[0].kind_name, rows[0].spot, rows[0].carries], ["Apricot", "Untuva", spot, "markings: spotted"]);
+    const page = build(st, { view: "cassette", cassetteKey: "cassette:8:" + spot }), texts = page.page.scale.texts.map((t) => t.text);
+    assert.ok(texts.some((t) => t.includes("Untuva") && t.includes("found " + place)), texts.join("|"));
+    assert.ok(texts.includes("Apricot, a wild Untuva you know, " + does), texts.join("|"));
+    const shelf = build(st, {}).page.scale.texts.map((t) => t.text);
+    assert.ok(shelf.includes("Untuva \u00b7 from the meadow") && shelf.includes("Apricot's cassette"), shelf.join("|"));
+  }
+});

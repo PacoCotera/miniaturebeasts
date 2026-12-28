@@ -42,7 +42,6 @@ const host = (st, ui) => {
 const shown = (st, ui) => podsBuild(model(st, ui), pods);
 const wordsOf = (view) => view.page.scale.texts.map((entry) => entry.text);
 const pairing = (view) => view.requests.find((request) => request.kind === "pairing");
-const rest = (st, mibi, other, at = NOW) => S.restMinutesLeft(st, mibi, other, at);
 
 test("the price: one pod 1 Essence, two pods 3 Essence, never any Energy (owner 2026-12-15)", () => {
   assert.deepEqual(S.crossCost(settings), { e: 0, s: 1, d: 0 });
@@ -51,31 +50,28 @@ test("the price: one pod 1 Essence, two pods 3 Essence, never any Energy (owner 
   assert.equal(S.crossCost({ ...settings, economy: "free" }, 2).s, 0, "free stays free");
 });
 
-test("two pods: two fresh draws on the shelf, 3 Essence and no Energy, both parents rest 40 min as for two pairings", () => {
+test("two pods: two fresh draws on the shelf, 3 Essence and no Energy, both parents rest once, until the next pairing time", () => {
   const { st, first, second } = world(31), energy = st.e, essence = st.s;
   const made = S.pairPod(st, sv, first, second, settings, NOW, Math.random, 2);
   assert.ok(made.ok); assert.equal(made.pods.length, 2); assert.equal(st.tray.length, 2);
   assert.equal(energy - st.e, 0, "no Energy"); assert.equal(essence - st.s, 3);
   assert.notEqual(st.tray[0].id, st.tray[1].id);
   assert.ok(st.tray.every((pod) => pod.parents.length === 2 && pod.how === "cross"));
-  for (const [mibi, other] of [[first, second], [second, first]]) {
-    assert.equal(mibi.pairedAt.length, 2, "it counts as two pairings"); assert.equal(rest(st, mibi, other), 40);
-  }
-  assert.ok(S.restingLine(st, first, second, NOW + 39 * MINUTE)); assert.equal(S.restingLine(st, first, second, NOW + 40 * MINUTE), "");
+  assert.ok(first.rests && second.rests, "both rest"); assert.equal(st.pairTime.walks, 0, "two pods set the rest once and start no count");
+  assert.equal(S.restingLine(st, first, second), first.name + " rests until the next pairing time");
 });
 
-test("one pod stays as it was: one pod, 1 Essence, a rest of 20 min; the forecast says both", () => {
+test("one pod stays as it was: one pod, 1 Essence, both rest", () => {
   const { st, first, second } = world(31), essence = st.s;
-  assert.equal(S.restAfterPairing(st, first, second, 1, NOW), 20); assert.equal(S.restAfterPairing(st, first, second, 2, NOW), 40);
   assert.ok(S.pairPod(st, sv, first, second, settings, NOW).ok);
-  assert.equal(st.tray.length, 1); assert.equal(essence - st.s, 1); assert.equal(rest(st, first, second), 20);
+  assert.equal(st.tray.length, 1); assert.equal(essence - st.s, 1); assert.ok(first.rests && second.rests);
 });
 
 test("two pods refused when short of Essence: nothing taken, no pod, no rest; one pod is still within reach", () => {
   const { st, first, second } = world(31); st.s = 2;
   const kept = [st.e, st.s, st.d], refused = S.pairPod(st, sv, first, second, settings, NOW, Math.random, 2);
   assert.equal(refused.ok, false); assert.match(refused.msg, /needs/);
-  assert.deepEqual([st.e, st.s, st.d], kept); assert.equal(st.tray.length, 0); assert.equal(first.pairedAt?.length ?? 0, 0);
+  assert.deepEqual([st.e, st.s, st.d], kept); assert.equal(st.tray.length, 0); assert.ok(!first.rests && !second.rests, "no rest");
   assert.ok(S.pairPod(st, sv, first, second, settings, NOW).ok);
 });
 
@@ -93,24 +89,25 @@ test("a pairing with 0 Energy held: paid in Essence alone; short of Essence it i
 });
 
 test("an old save loads and pairs two pods: no new saved field", () => {
-  const { st, first, second } = world(31); first.pairedAt = [NOW - 30 * 60 * MINUTE];
+  const { st, first, second } = world(31); first.pairedAt = [NOW - 30 * 60 * MINUTE];   // an old save's clock of rests
   const back = JSON.parse(JSON.stringify(st)); S.normalize(back);
   const fields = new Set([...Object.keys(back), "pairN"]);
   assert.ok(S.pairPod(back, sv, S.mibiById(back, first.id), S.mibiById(back, second.id), settings, NOW, Math.random, 2).ok);
   assert.deepEqual(new Set(Object.keys(back)), fields); assert.equal(back.tray.length, 2);
+  assert.equal(S.mibiById(back, first.id).pairedAt, undefined, "the old clock is dropped, and he paired anyway: everybody started rested");
 });
 
-test("the screen: the button, the foot, the takes line and the rest line once chosen; the short words when short", () => {
+test("the screen: the button, the foot, the takes line and the rest line; the short words when short", () => {
   const { st, first, second } = world(41), ui = { view: "pair", pair: { aId: first.id, bId: second.id } };
   const plain = shown(st, ui);
   assert.ok(wordsOf(plain).includes("Two pods ❀ 2 more")); assert.equal(plain.line.ok, "Pair them");
-  assert.ok(plain.areas.some((area) => area.id === "two")); assert.ok(!wordsOf(plain).some((text) => /They rest/.test(text)));
+  assert.ok(plain.areas.some((area) => area.id === "two")); assert.ok(wordsOf(plain).includes("After this, both rest until the next pairing time."));
   assert.equal(pairing(plain).twoRing, false);
   ui.pair.two = true;
   const chosen = shown(st, ui), words = wordsOf(chosen);
   assert.equal(chosen.line.ok, "Pair them · two pods"); assert.equal(pairing(chosen).twoRing, true);
   assert.ok(words.some((text) => /^❀ 3 · Two pods, each in about \d+ minutes\.$/.test(text)), words.join(" | "));
-  assert.ok(words.some((text) => /^They rest (40|60) min, as for two pairings$/.test(text)));
+  assert.ok(words.includes("After this, both rest until the next pairing time."), "the same line once two pods are chosen");
   st.s = 2;
   const short = wordsOf(shown(st, ui));
   assert.equal(short.filter((text) => text === "Needs 1 Essence more").length, 1, "the takes line"); assert.ok(short.includes("Two pods · needs 1 more"), "the button keeps its name (#1140)");
@@ -153,14 +150,13 @@ test("↓ does nothing where the button is not drawn: no partner, or a blocked o
   pairIntent(pad, "rail.0", "back"); openPair(pad, first); assert.ok(!ui.pods.pair.two, "leaving dropped it");
 });
 
-test("a kin pair rests what two real pairings would: 80 min, said under the button", () => {
+test("a kin pair rests like any other pair: once, until the next pairing time", () => {
   const { st, first, second } = world(31);
   const dad = { id: 9001, name: "Dad", code: "d", sha: "d", genome: structuredClone(first.genome) };
   first.parents = [dad, { ...dad, id: 9002 }]; second.parents = [dad, { ...dad, id: 9003 }];
   assert.ok(S.kinshipOf(st, first, second) > 0, "kin"); assert.equal(S.pairBlock(st, sv, first, second, settings), "");
-  assert.equal(S.restAfterPairing(st, first, second, 1, NOW), 40); assert.equal(S.restAfterPairing(st, first, second, 2, NOW), 80);
   const words = wordsOf(shown(st, { view: "pair", pair: { aId: first.id, bId: second.id, two: true } }));
-  assert.ok(words.some((text) => /^They rest 80 min, as for two pairings$/.test(text)), words.join(" | "));
+  assert.ok(words.includes("After this, both rest until the next pairing time."), words.join(" | "));
   assert.ok(S.pairPod(st, sv, first, second, settings, NOW, Math.random, 2).ok);
-  assert.equal(rest(st, first, second), 80); assert.equal(first.pairedAt[1] - first.pairedAt[0], 40 * MINUTE);
+  assert.ok(first.rests && second.rests);
 });

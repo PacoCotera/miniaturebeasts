@@ -69,7 +69,9 @@ export const STONE_DECALS = ['rock-a', 'rock-a-m', 'rock-b', 'rock-b-m', 'rock-t
 // art-jobs/2026-11-11-art-fix-map-pieces): [from, to] rows, every target a colour of the set palette. They go to palette.json as `stoneTables`; no file's pixels change.
 export const STONE_TABLES = {
   'stone-tall-grey': { note: 'the plain tall stone onto the small stone\'s grey (remapA2b)', rows: [['#baa48e', '#beb2a2'], ['#a29686', '#8a937e'], ['#82796f', '#56634d'], ['#584b46', '#584b46']] },
-  'stone-charged': { note: 'charged small and tall stone: one step darker and cooler, the painted cracks kept (remapA2b)', rows: [['#56634d', '#6c7682'], ['#5e6e60', '#6c7682'], ['#51574f', '#5a6470'], ['#3e422f', '#5a6470'], ['#2a3834', '#3e444e'], ['#242626', '#3e444e'], ['#141b1b', '#242626'], ['#9cc4f4', '#9cc4f4'], ['#cdeee6', '#cdeee6']] },
+  'stone-charged': { note: 'charged small and tall stone: one step darker and cooler, the painted cracks kept (remapA2b)',
+    rows: [['#56634d', '#6c7682'], ['#5e6e60', '#6c7682'], ['#51574f', '#5a6470'], ['#3e422f', '#5a6470'], ['#2a3834', '#3e444e'],
+    ['#242626', '#3e444e'], ['#141b1b', '#242626'], ['#9cc4f4', '#9cc4f4'], ['#cdeee6', '#cdeee6']] },
   'stone-charged-b': { note: 'charged small stone b, from the plain b; the cracks of small a\'s charged frame are copied by position where b has body (remapA3)', rows: [['#beb2a2', '#6c7682'], ['#c9b28c', '#6c7682'], ['#a29686', '#5a6470'], ['#82796f', '#3e444e'], ['#584b46', '#242626']] },
   'stone-warm-1': { note: 'warm small stones a and b, first frame: the lit tone only (remapA3b)', rows: [['#beb2a2', '#d2b37d'], ['#c9b28c', '#d2b37d']] },
   'stone-warm-2': { note: 'warm small stones a and b, second frame: the lit tone only (remapA3b)', rows: [['#beb2a2', '#e7cd86'], ['#c9b28c', '#e7cd86']] },
@@ -124,7 +126,10 @@ export const GROUND_PAIRS = [
   ['litter', 'drygrass'], ['litter', 'turf'], ['litter', 'scree'], ['scrub', 'litter'], ['drygrass', 'turf'], ['drygrass', 'scree'], ['turf', 'scree'],
   ['cliff', 'litter'], ['cliff', 'drygrass'], ['cliff', 'turf'], ['cliff', 'scree'],
   ['path-top', 'grass'], ['path-top', 'path'],   // bug #148: the trail's top meets the gap's low path (both drawn as the path)
-  ['ford-ground', 'water'], ['ford-ground', 'deep'], ['ford-ground', 'grass'], ['ford-ground', 'path'], ['bridge', 'water'], ['bridge', 'deep'], ['bridge', 'grass'], ['bridge', 'path'],   // a ford and a bridge: walkable runs over water, drawn as the path until painted   // a trail over a raised top: the path on the top's grass, drawn as the path until the pixel desk paints its own
+  // a ford and a bridge: walkable runs over water, drawn as the path until painted // a trail over a
+  // raised top: the path on the top's grass, drawn as the path until the pixel desk paints its own
+  ['ford-ground', 'water'], ['ford-ground', 'deep'], ['ford-ground', 'grass'], ['ford-ground', 'path'], ['bridge', 'water'],
+    ['bridge', 'deep'], ['bridge', 'grass'], ['bridge', 'path'],
 ];
 
 // Returns { files: Map(name -> Buffer), images: Map(name -> image), layers: the set.json `layers` block, tone, pairs: GROUND_PAIRS, desk: the DESK.json entries } for the terrain layers.
@@ -219,11 +224,19 @@ export function deskLayers() {
     cliff: {
       fill: { sheets: [rec({ commit: 'local' }, 'fill-cliff.png', `${RAISED.dir}/fill-grass-raised-day.png, one colour map to #8cba68 (P5 of the cliff method; the chain is in fill-cliff.steps.json)`, readFileSync(path.join(SET_DIR, 'fill-cliff.png')))] },   // the raised top: one clear step lighter than the low grass
       // P1: the rim sheet, the cliff layer's 14-slot over sheet (the raised quadrants filled with the top's colour, the outline and crest on their edge), drawn by the dual grid over every lower it lists
-      over: [{ kind: 'bank', lowers: ['earth', 'sand', 'ford-ground', 'path', 'grass', 'litter', 'drygrass', 'turf', 'scree'], sheets: [rec({ commit: 'local' }, 'over-cliff.png', `${CLIFF_FROM} (cut and recoloured; the whole chain is in over-cliff.steps.json)`, readFileSync(path.join(SET_DIR, 'over-cliff.png')))] },
+      over: [{ kind: 'bank', lowers: ['earth', 'sand', 'ford-ground', 'path', 'grass', 'litter', 'drygrass', 'turf', 'scree'],
+        sheets: [rec({ commit: 'local' }, 'over-cliff.png',
+        `${CLIFF_FROM} (cut and recoloured; the whole chain is in over-cliff.steps.json)`,
+        readFileSync(path.join(SET_DIR, 'over-cliff.png')))] },
         // bug #148: the same rim with the raised quadrants as path (a palette map of over-cliff, over-cliff-path-top.steps.json); drawn where the raised corners are a trail's top, so the trail runs on from the top into the gap
         { kind: 'path-top', late: true, lowers: [], sheets: [rec({ commit: 'local' }, 'over-cliff-path-top.png', 'over-cliff.png, palette map of the raised fill and rim to the path tones (the signed sheet; the whole chain is in over-cliff-path-top.steps.json)', readFileSync(path.join(SET_DIR, 'over-cliff-path-top.png')))] },
-        // bug #148 (lip): the rim of a gap's lip beside the trail's top: one raised corner is the trail's top, the other the grass top. Slot 12 of the path-top sheet with the signed ragged edge of over-grass-flat-top laid over its top half (compose-lip.py); -w has the grass on the west, -e on the east
-        ...[['lip-w', 'over-cliff-lip-w.png'], ['lip-e', 'over-cliff-lip-e.png']].map(([kind, file]) => ({ kind, late: true, lowers: [], sheets: [rec({ commit: 'local' }, file, 'over-cliff-path-top.png slot 12 + over-grass-flat-top.png top half (tools/credit-runner/runs/bug148-lip-1/compose-lip.py)', readFileSync(path.join(SET_DIR, file)))] }))],
+        // bug #148 (lip): the rim of a gap's lip beside the trail's top: one raised corner is the trail's top, the
+        // other the grass top. Slot 12 of the path-top sheet with the signed ragged edge of over-grass-flat-top
+        // laid over its top half (compose-lip.py); -w has the grass on the west, -e on the east
+        ...[['lip-w', 'over-cliff-lip-w.png'], ['lip-e', 'over-cliff-lip-e.png']].map(([kind, file]) => ({ kind, late: true, lowers: [],
+          sheets: [rec({ commit: 'local' }, file,
+          'over-cliff-path-top.png slot 12 + over-grass-flat-top.png top half (tools/credit-runner/runs/bug148-lip-1/compose-lip.py)',
+          readFileSync(path.join(SET_DIR, file)))] }))],
     },
   };
   // the tone layer: the desk's signed lipless grass tone, one colour map (its dark #5e9357 to the sunlit #82b266: a patch is lighter than the grass, never a hollow)

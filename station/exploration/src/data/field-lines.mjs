@@ -46,6 +46,6 @@ export const JUICE = {
 };
 
 // Docked: the chip, the refusals and the bay's lines.
-export const DOCK_TEXT = { chip: 'Docked', first: 'Field paused while docked · lift to go on · End expedition still works at the start or a lit outpost', again: 'Docked · lift to go on',
+export const DOCK_TEXT = { chip: 'Docked', first: 'Field paused while docked · lift to go on · End expedition still works at the start', again: 'Docked · lift to go on',
   tierMid: 'Tier 2 · from the next expedition', probe: 'Docked · the Station mends it', bay: n => n + ' crate' + (n === 1 ? '' : 's') + ' aboard · the Bay is full',
   sealed: 'Docked · the Bay is full', sealedEmpty: 'Docked' };

@@ -137,6 +137,7 @@ static void draw(void) {
     else if (strcmp(screen, "map") == 0 && spec_has("map") && spec_len("props", "regions") >= 0) { home_hidden(); map_words(); }
     else if (strcmp(screen, "sitting") == 0 && spec_has("sitting") && spec_len("props", "regions") >= 0) { home_hidden(); sitting_words(); }
     else if (strcmp(screen, "settings") == 0 && spec_has("settings") && spec_len("props", "regions") >= 0) { home_hidden(); settings_words(); }
+    else if (strcmp(screen, "crate") == 0 && spec_has("crate") && spec_len("props", "regions") >= 0) { home_hidden(); crate_words(); }
     else if (strcmp(screen, "incubator") == 0 && spec_has("incubator") && spec_len("props", "regions") >= 0) { home_hidden(); if (!hatchnow_open()) incubator_words(); }
     else home_hidden(); }   /* a screen other than Home: its walk starts again from the seeds when it shows */
   if (spec_bool("props", "idle", 0)) { if (spec_len("props", "regions") >= 0) build_idleLine(); }   /* Idle: the living window above, its line last */
@@ -233,6 +234,7 @@ void screens_key(int code) {
   if (strcmp(screen, "map") == 0 && spec_has("map") && spec_len("props", "regions") >= 0) { map_key(code); return; }
   if (strcmp(screen, "sitting") == 0 && spec_has("sitting") && spec_len("props", "regions") >= 0) { sitting_key(code); return; }
   if (strcmp(screen, "settings") == 0 && spec_has("settings") && spec_len("props", "regions") >= 0) { settings_key(code); return; }
+  if (strcmp(screen, "crate") == 0 && spec_has("crate") && spec_len("props", "regions") >= 0) { crate_key(code); return; }
   if (strcmp(screen, "incubator") == 0 && spec_has("incubator") && spec_len("props", "regions") >= 0) { incubator_key(code); return; }
   if (strcmp(screen, "pods") != 0 || spec_len("props", "regions") < 0 || !spec_has("pods")) return;
   screens_keys_t o = { 0 }; o.resolve = 1; o.steps = 1; char path[48]; snprintf(path, sizeof path, "focus.%s", v_pstr("state"));
@@ -330,6 +332,8 @@ void screens_tap(int x, int y) {
     char st[16]; spec_str("props", "state", st, sizeof st);   /* the board's rows are 27 px apart: a finger presses the chapter names (page areas) and the faces of the people; an opened chapter's bars read only */
     if (strcmp(st, "open") != 0) screens_tap_target(species_focus, "focus.cur", TAP_MIN, family_touch, NULL, x, y);
   }
+  else if (strcmp(screen, "crate") == 0 && spec_has("crate") && spec_len("props", "regions") >= 0)
+    crate_tap(x, y);   /* a finger on the stage is ✓ */
   else if (strcmp(screen, "settings") == 0 && spec_has("settings") && spec_len("props", "regions") >= 0)
     settings_tap(x, y);   /* a row: the ring moves, ✓ does what it does there */
   else if (strcmp(screen, "library.family") == 0 && spec_has("library") && spec_len("props", "regions") >= 0)

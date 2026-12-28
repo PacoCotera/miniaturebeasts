@@ -10,9 +10,10 @@ import {
 import { CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE } from '../data/codes.mjs';
 import { check_is_idle } from './idle.mjs';
 import { finds_action } from './finds.mjs';
-import { pods_put_check } from './pods.mjs';
+import { pods_put_check, pods_hills_place } from './pods.mjs';
 import { PUT_NONE } from '../data/hold.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
+import { LANDK_HILLS } from '../data/map.mjs';
 import { PHASE_SEALED, REP_SEALED } from '../data/end.mjs';
 import { COST_MAP_STEP, PART_NIGHT } from '../data/day.mjs';
 import { night_fall_elsewhere } from './night.mjs';
@@ -27,7 +28,7 @@ import { camera_arrive } from './camera.mjs';
 import { target_arrive, target_follow_arrive } from './target.mjs';
 import { fruit_known_update } from './fruit-known.mjs';
 import { trip_set_seed } from '../state/bay.mjs';
-import { realm_crossable, realm_in_range } from '../state/realm.mjs';
+import { realm_crossable, realm_in_range, realm_land_kind } from '../state/realm.mjs';
 import { realm_neighbour, realm_cell_across, realm_start_index, realm_revealed_start, realm_first_cell } from '../state/realm.mjs';
 import { named_fill_start } from '../state/named.mjs';
 import { world_slot } from '../state/world.mjs';
@@ -134,6 +135,21 @@ function wild_arrive(game, lv) {
   partner_heel_in(game, lv);
 }
 
+// What the place does as he comes into it: its Loikas and bushes, a pod of the Hills laid on his first visit (rules/pods.mjs; about 4
+// in 10 hold one in the ground), a pod the Station returned buried near where he came in.
+function arrive_place(game, world, slot) {
+  const hills_first = game.place[slot].entered === 0 && realm_land_kind(world.realm, world.slot) === LANDK_HILLS ? 1 : 0;
+  game_set_entered(game, slot);
+  game_set_exp_in(game, slot);
+  dark_arrive(game);   // the place that holds the skull: it is cleared, "The pods you lost lie here"
+  walk_arrive(game, world.lv[slot]);
+  wild_arrive(game, world.lv[slot]);
+  // a place that lay through a night without him is turned now: its bushes bear, a pod of hers opens
+  turn_arrive(game, world.lv[slot], slot);
+  if (hills_first) pods_hills_place(game, world.lv[slot]);
+  dock_pods_place(game, world.lv[slot], game.x, game.y);
+}
+
 // He is in the place of the cell he stands in, at its way in (`entry`, as y * 256 + x): its veil is as he left it, the veil lifts round
 // him, and the first time the place is named.
 function arrive(game, world, entry, dir, along) {
@@ -155,14 +171,7 @@ function arrive(game, world, entry, dir, along) {
   partner_arrive(game, game.x, game.y);   // her partner comes in with him, whatever she was told in another place
   game_map_been(game, game.cell);
   const first = game.place[slot].exp_in === 0 ? 1 : 0;   // the reference's firstIn (:2435): the first time on this expedition
-  game_set_entered(game, slot);
-  game_set_exp_in(game, slot);
-  dark_arrive(game);   // the place that holds the skull: it is cleared, "The pods you lost lie here"
-  walk_arrive(game, world.lv[slot]);
-  wild_arrive(game, world.lv[slot]);
-  // a place that lay through a night without him is turned now: its bushes bear, a pod of hers opens
-  turn_arrive(game, world.lv[slot], slot);
-  dock_pods_place(game, world.lv[slot], game.x, game.y);   // a pod the Station returned to this place is buried now, near where he came in
+  arrive_place(game, world, slot);
   game_set_cam(game, camera_arrive(game, world.lv[slot]));   // the rule asks this place's first picture, not the one he left
   sight_arrive(game, world.realm);
   sweep_arrive(game);   // the reference's recordSigns on coming into a place (:2441); the arrival line is due
@@ -334,7 +343,8 @@ export function expedition_cross_finish(game, world, ask, made) {
   strike_cross(game);   // a strike that waited for him is made none
   if (ask.tile < 0) map_cross_finish(game, world, ask);
   else cross_step(game, world, ask);
-  if (opened === 1) game_set_msg(game, MSG_LAND_NAMED, world.slot, 0);   // the land is named the first time he stands in it
+  // the land is named the first time he stands in it
+  if (opened === 1) game_set_msg(game, MSG_LAND_NAMED, realm_land_kind(world.realm, world.slot), 0);
 }
 
 // What the screens say of the screen he is on: in a place the place's record plus whether the next step crosses; on the maps the

@@ -20,7 +20,7 @@ import { sheet_open, sheet_set } from './platform/dock-sheet.mjs';
 import { stamp_show } from './platform/build-stamp.mjs';
 import { tab_kept, tab_keep } from './platform/tab-kept.mjs';
 import {
-  frame_present, frame_open, frame_key, frame_namer, frame_focus_set, frame_on_storage, frame_wake_answer
+  frame_present, frame_open, frame_key, frame_namer, frame_focus_set, frame_keys_stay, frame_on_storage, frame_wake_answer
 } from './platform/station-frame.mjs';
 import { fx_view_bind, fx_station_sound, fx_dock_before, fx_dock_heard, fx_opening } from './main-fx.mjs';
 import { station_keys_style, companion_keys_dress, station_keys_dress } from './platform/station-keys.mjs';
@@ -28,6 +28,7 @@ import { fit_open, frame_fit } from './platform/frame-fit.mjs';
 import { platform_first_gesture } from './platform/audio.mjs';
 import { station_sound_view, station_sound_screen, station_sound_watch, station_sound_key } from './platform/station-sound.mjs';
 import { tap_open } from './main-tap.mjs';
+import { cross_landmarks_hold } from './main-cross.mjs';
 import {
   link_open, link_ended, link_dock, link_lift, link_read, link_reconcile, link_note, link_sign, link_proof, link_waking_set, link_waking,
   link_say_again,
@@ -63,6 +64,8 @@ function tab_set(name) {
 // The Dock control pressed (the key it sends depends on the seat). Docking brings the Station into view; lifting brings the Companion back.
 export function page_dock(action) {
   const game = page.play.game;
+  // the other land's map is still coming: the Dock is made when it is in
+  if (action === ACT_DOCK && cross_landmarks_hold(game, () => page_dock(action))) return;
   const away = bar_tab_get() === 0 ? 1 : 0;
   fx_dock_before(game);
   const done = action === ACT_DOCK ? link_dock(game, away) : link_lift(game, away);
@@ -115,16 +118,16 @@ export async function page_boot(play, on_key, on_changed, save_text, frozen) {
   bar_font(page.root);
   pad_dress(platform_element('pad'));
   stamp_show(platform_element('stamp'));
-  dialogs_open(play, on_changed, save_text, frozen);
+  dialogs_open(play, on_key, on_changed, save_text, frozen);
   await station_open();
   if (tab_kept(page.present === 1) === 'station') tab_set('station');   // a reload opens on the tab last in view
   page_sync();
 }
 
 // The page's own dialogs (tap, options, notes, sheet) and the key gate that holds the game's keys while one is open.
-function dialogs_open(play, on_changed, save_text, frozen) {
+function dialogs_open(play, on_key, on_changed, save_text, frozen) {
   const keys_back = keys_to_view;   // a dialog shut: the keyboard goes back to the device in view
-  tap_open(play, on_changed, frozen);
+  tap_open(play, on_key, on_changed, frozen);
   options_open(keys_back);
   const where = () => ({
     tab: bar_tab_get() === 1 ? 'station' : 'companion',
@@ -172,6 +175,7 @@ function station_attach(url) {
   frame_on_storage(key, station_read);
   const st_frame = platform_element('st-frame');
   platform_button_keys(() => bar_tab_get() === 1 && options_is_open() === 0, frame_key, frame_namer);
+  frame_keys_stay(() => (bar_tab_get() === 0 ? 1 : 0));
   st_frame.addEventListener('load', () => {
     link_say_again();
     bar_frame_keys(st_frame.contentWindow);

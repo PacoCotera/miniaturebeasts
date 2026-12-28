@@ -128,7 +128,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const dir = path.resolve(here, "../frames");
   const frames = readdirSync(dir).filter((f) => f.startsWith("species-")).map((f) => JSON.parse(readFileSync(path.join(dir, f), "utf8"))).sort((a, b) => a.species.order - b.species.order);
   const result = runCensus(frames, { log: console.log });
-  const out = { schema: "mb-silhouette-census/2", sampled: N, margin: MARGIN, views: VIEWS, species: result.rows.map((r, i) => ({ id: r.id, name: r.name, plan: r.plan, planKey: r.planKey, rig: r.rig, built: r.built, sampled: r.sampled, failures: r.failures, ...result.family[i] })), distances: result.table, pairs: result.pairs, verdict: result.verdict };
+  const out = { schema: "mb-silhouette-census/2", sampled: N, margin: MARGIN, views: VIEWS,
+    species: result.rows.map((r, i) => ({ id: r.id, name: r.name, plan: r.plan, planKey: r.planKey, rig: r.rig, built: r.built,
+    sampled: r.sampled, failures: r.failures, ...result.family[i] })), distances: result.table, pairs: result.pairs,
+    verdict: result.verdict };
   writeFileSync(path.join(here, "census.json"), JSON.stringify(out, null, 1) + "\n");
   writeFileSync(path.join(here, "census.md"), censusMarkdown(result));
   mkdirSync(path.resolve(here, "../img"), { recursive: true });

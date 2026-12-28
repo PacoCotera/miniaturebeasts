@@ -355,9 +355,9 @@ export function pageScalePicture(r) {
       if (c.pill) { const P = Q.pill, pw = P.w, ph = P.h, pxx = cx - pw / 2, pyy = y + P.dy; paintPage(out, pxx - 1, pyy - 1, pxx + pw + 1, pyy + ph + 1, (px, py) => [c.pill === "blue" ? hex6("#8fd0e6") : GOLD, clamp01(0.5 - rrectSd(px, py, pxx, pyy, pw, ph, 10))]); } }
     for (const c of Q.cards) if (c.cass) paintedIcon(out, r.cassIcon, c.cass);   // the small cassette on the card of the look it gave her
     for (const k of Q.kin) kinDisc(out, k); }   // the small faces: 28 lp discs in a ring (gold for her)
-  for (const e of S.ends) {   // a round portrait: the kind's coat at that end in a 2 px cream ring on #141922; none placed, the plain disc
+  for (const e of S.ends.filter((x) => x.master)) {   // a round portrait: the kind's coat in a 2 px cream ring; none placed, none drawn
     paintPage(out, e.cx - e.d / 2 - 1, e.cy - e.d / 2 - 1, e.cx + e.d / 2 + 1, e.cy + e.d / 2 + 1, (x, y) => { const d = Math.hypot(x - e.cx, y - e.cy); return d <= e.d / 2 - 2 + 0.5 ? [hex6("#141922"), clamp01(e.d / 2 - 2 + 0.5 - d)] : d <= e.d / 2 + 0.5 ? [PAGE_CREAM, 0.7 * clamp01(e.d / 2 + 0.5 - d) * clamp01(d - (e.d / 2 - 2) + 0.5)] : null; });
-    const px = e.master ? pixels(e.master) : null, en = e.master ? assetEntry(e.master) : null;
+    const px = pixels(e.master), en = assetEntry(e.master);
     if (px && !e.window && en.w === ART[0] && en.h === ART[1]) sprite(out, px, 304, 312, e.cx - e.d / 2 + 2 - 3, e.cy - e.d / 2 + 2 - 3, 78, { clip: discClip(e.cx, e.cy, e.d / 2 - 2) });
     else if (px) windowDisc(out, e, en, px); }   // a signed 128 x 160 trait chip (Signature size), an eye picture (Eyes) or a window of a coat (Ears)
   const B = S.bar ?? { x0: 0, x1: 1, over: 0, y: -9, h: 1, ticks: [], tick: [0, 0], grad: [[0, 0, 0], [0, 0, 0], [0, 0, 0]] }, bx0 = B.x0 - B.over, bx1 = B.x1 + B.over, gradAt = (t) => grad([[0, B.grad[0]], [0.5, B.grad[1]], [1, B.grad[2]]], t);

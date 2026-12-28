@@ -23,7 +23,9 @@ export const heardAt = (env, from, x, y, gait, wary = 0) => { const v = carryAt(
 export const stayAt = (env, from, x, y, wary = 0) => Math.max(0, STAY - 2 * carryAt(env, from, x, y, 'creep', wary).v);
 
 // the wind of a land for a part of day, from the realm seed: steady through a part, it may turn at the next (the day strip shows it). A tiny hash of its own, so the land's freeze is untouched.
-const mix = (...a) => { let h = 2166136261 >>> 0; for (const v of a) { const s = String(v); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; h = Math.imul(h ^ 0x9e37, 16777619) >>> 0; } h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+const mix = (...a) => { let h = 2166136261 >>> 0; for (const v of a) { const s = String(v);
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; h = Math.imul(h ^ 0x9e37, 16777619) >>> 0;
+  } h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
 export function windOf(seed, land, part) {
   const idx = Math.max(0, DAY.parts.findIndex(([n]) => n === part)); let w = Math.floor(mix(seed, 'wind', land) * 4);
   for (let i = 1; i <= idx; i++) if (mix(seed, 'wind-turn', land, i) < .35) w = (w + 1 + Math.floor(mix(seed, 'wind-to', land, i) * 3)) % 4;

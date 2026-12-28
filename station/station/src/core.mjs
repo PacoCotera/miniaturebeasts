@@ -26,6 +26,7 @@ import { loadMasters, ensureRoom, ensureMasters, screenGroup, setRoomLight, mast
 import { setStandSizes } from "./layered-stand.mjs";
 import { bootFace } from "./face-lvgl.mjs";
 import * as frameIntents from "./intents/frame.mjs";
+import { roomTop } from "./nav.mjs";
 import { createHost, onFaceMessage, screenProps, topValues, frameIds as frameMarkIds, idleMarkIds, pinned, picture, setEnv, setMetrics } from "./host.mjs";
 import { lightIds, shownRoomNow, roomsPending } from "./room-wanted.mjs";
 import { warmLibraryNext } from "./pictures.mjs";
@@ -47,6 +48,7 @@ import librarySpec from "../../ui/specs/station/library.json" with { type: "json
 import benchSpec from "../../ui/specs/station/bench.json" with { type: "json" };
 import sittingSpec from "../../ui/specs/station/sitting.json" with { type: "json" };
 import settingsSpec from "../../ui/specs/station/settings.json" with { type: "json" };
+import crateSpec from "../../ui/specs/station/crate.json" with { type: "json" };
 import mapSpec from "../../ui/specs/station/map.json" with { type: "json" };
 import roomsSpecJson from "../../ui/specs/station/rooms.json" with { type: "json" };
 import movingIndexJson from "../../ui/specs/station/moving/index.json" with { type: "json" };
@@ -69,10 +71,14 @@ export async function loadFrames() {
   return { catalogue: index.catalogue, n: frames.length };
 }
 const rgbOfName = (name) => { const hex = PALETTE.find(([n]) => n === name)?.[1]; if (!hex) throw new Error("no palette colour " + name); return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); };
-// The spec files the face takes (frame, pods, home, cargo, incubator, vivarium, habitat, namer, placer, hatchcard, library, bench, sitting, settings and map), the signed masters and the generated stand-ins; the pictures are made from them when a screen asks.
+// The spec files the face takes (frame, pods, home, cargo, incubator, vivarium, habitat, namer, placer, hatchcard, library, bench, sitting, settings, map and crate), the signed masters and the generated stand-ins; the pictures are made from them when a screen asks.
 // Every fetch starts at once and follows the server's headers (no-cache plus ETag: a revalidation, a 304 when nothing changed): the specs, the moving sets, the rooms, metrics, stand sizes, the pod sprites and (once the rooms spec says
 // which room is shown) the masters. What must keep an order keeps it in the code after the fetches: the specs are set in their list order (the face is sent them in that order), and the pod sprites register after the masters placed theirs.
-const SPEC_KEYS = ["frame", "pods", "home", "cargo", "incubator", "vivarium", "habitat", "namer", "placer", "hatchcard", "panel", "library", "bench", "sitting", "settings", "map", "features"], SPEC_JSON = { frame: frameSpec, pods: podsSpec, home: homeSpec, cargo: cargoSpec, incubator: incubatorSpec, vivarium: vivariumSpec, habitat: habitatSpec, namer: namerSpec, placer: placerSpec, hatchcard: hatchcardSpec, panel: panelSpec, library: librarySpec, bench: benchSpec, sitting: sittingSpec, settings: settingsSpec, map: mapSpec, features: featuresSpec };
+const SPEC_KEYS = ["frame", "pods", "home", "cargo", "incubator", "vivarium", "habitat", "namer", "placer", "hatchcard", "panel", "library",
+  "bench", "sitting", "settings", "map", "crate", "features"], SPEC_JSON = { frame: frameSpec, pods: podsSpec, home: homeSpec,
+  cargo: cargoSpec, incubator: incubatorSpec, vivarium: vivariumSpec, habitat: habitatSpec, namer: namerSpec, placer: placerSpec,
+  hatchcard: hatchcardSpec, panel: panelSpec, library: librarySpec, bench: benchSpec, sitting: sittingSpec, settings: settingsSpec,
+  map: mapSpec, crate: crateSpec, features: featuresSpec };
 const lightNow = (frame) => G.settings.light ?? lightOf(stationSeconds(), frame.light.curve).key;   // the light on: a painting name or a step key of the curve, as the host takes it (createHost's `light`)
 export async function bootAssets({ test = false, onProgress = null } = {}) {   // onProgress(done, total): the boot pictures' bytes placed, for the page's load bar
   const getJSON = async (u) => (await fetch(u)).json();
@@ -83,7 +89,9 @@ export async function bootAssets({ test = false, onProgress = null } = {}) {   /
   const paintingsOf = (frame) => { const k = lightNow(frame), s = stepOfKey(k, frame.light.curve); return s ? Object.keys(s.mix) : [k]; };   // the signed paintings the light now on is mixed from: what the loader fetches
   // on demand the shown room needs only the light now on, so the boot waits for the frame spec and the settings before it picks the room's pictures (the settings are read again by the page's own loadSettings)
   const bootLight = Promise.all([specs, groups]).then(([s, g]) => { if (!g || test) return null; loadSettings(); return paintingsOf(s[0]); });
-  const masters = Promise.all([rooms, groups, bootLight]).then(([r, g, light]) => loadMasters(new URL("ui/assets/masters/", PROTOTYPES), { all: test, order: r.order, room: readStored()?.st?.face?.room ?? 0, groups: g, light, onProgress }));   // the signed masters take their stand-ins' ids before any screen registers them
+  // the signed masters take their stand-ins' ids before any screen registers them
+  const masters = Promise.all([rooms, groups, bootLight]).then(([r, g, light]) => loadMasters(new URL("ui/assets/masters/", PROTOTYPES),
+    { all: test, order: r.order, room: readStored()?.st?.face?.room ?? 0, groups: g, light, onProgress }));
   const moving = Promise.resolve(structuredClone(movingIndexJson)).then(async (ix) => Object.fromEntries(await Promise.all(ix.sets.map(async (id) => [id, await spec(`moving/${id}.json`)]))));   // the moving sets: one file a species, one spec on the face
   const metrics = getJSON(new URL("../../face/dist/metrics.json", import.meta.url));   // the face's Inter metrics: Level 2 measures its bottom-line ladders with them (ui/specs/measure.mjs)
   const sizes = Promise.resolve(structuredClone(standSizesJson));   // the views' figure boxes (no kind has a layered stand or a stand-looks table: each mibi is drawn from its painted stand)
@@ -134,7 +142,9 @@ function warmLibraryOne() {
   return false;
 }
 function queueWarm() {
-  if (warmAt != null || !G.ready || (mastersOnDemand() && CORE.lastProps == null)) return;   // on the page (masters on demand), not before the first screen's props are out: the warm is about a second of the main thread (four on a phone) and the first draw does not wait for it; test mode keeps its timing
+  // on the page (masters on demand), not before the first screen's props are out: the warm is about a second of
+  // the main thread (four on a phone) and the first draw does not wait for it; test mode keeps its timing
+  if (warmAt != null || !G.ready || (mastersOnDemand() && CORE.lastProps == null)) return;
   // The specimen (~0.5 s on a laptop) and the Library's one picture (the boot idle's paper, ~0.75 s) are two ticks, not one task of about 1.3 s that holds the page's input (boot-task-2).
   warmAt = hooks.defer(() => { warmAt = null; const H = CORE.host; if (H && H.holding()) return; try { warmLibrary(G.st, G.settings); } catch (e) { if (!holdOn(e)) CORE.renderErrors.push("specimen: " + e.message); } warmOneAt(); }) ?? 0;
 }
@@ -164,15 +174,27 @@ function holdOn(e) {
   if (hold) hold(e);
   return !!hold;
 }
-export function syncProps() { try { syncPropsNow(); } catch (e) { if (!holdOn(e)) throw e; } }
+export function syncProps() { try { syncPropsNow(); } catch (e) { if (!holdOn(e)) throw e; } if (!CORE.held) waitKey = null; }
+// Whether the message's box is up in this frame. A message is counted from the frame after the one that sent it to the face: a room
+// not drawn yet (a cold Station, a long frame of pictures) is not drawn with its plate run out; the first frame to send it shows its box.
+function messageShown(host) {
+  let fresh = false;
+  if (FX.msgFrom !== FX.msgAt) {
+    if (FX.msgSentAt === FX.msgAt) FX.msgFrom = FX.msgAt = clock.now;
+    else { FX.msgSentAt = FX.msgAt; fresh = true; }
+  }
+  if (msgSent !== FX.msgAt) { msgSent = FX.msgAt; if (FX.msg) host.play({ kind: "plate", target: "msg", ms: FX.msgMs || 4000 }); }
+  return !!FX.msg && (fresh || clock.now - FX.msgAt < (FX.msgMs || 4000));
+}
 function syncPropsNow() {
   const H = CORE.host, FACE = CORE.face;
   CORE.held = false;   // set again below, or by holdOn, while the face keeps the screen it shows for want of pictures
-  if (msgSent !== FX.msgAt) { msgSent = FX.msgAt; if (FX.msg) H.play({ kind: "plate", target: "msg", ms: FX.msgMs || 4000 }); }
   for (const e of LAYER.presenter.events(topValues())) H.play(e);
   const wait = roomsPending();   // a room that must draw before its pictures are in: ask for them (the front of the queue) and keep the face as it is until they are placed (no stand-in is drawn)
-  if (wait.length) { CORE.held = true; for (const r of wait) if (!roomAsked.has(r)) { roomAsked.add(r); ensureRoom(r).then(() => roomAsked.delete(r), (e) => { CORE.renderErrors.push(String(e && e.message || e)); console.error(e); }); } return; }
-  const p = screenProps(FX.msg, !!FX.msg && clock.now - FX.msgAt < (FX.msgMs || 4000)); UI.barOn = !!p.msg?.frame?.top && p.msg.state !== "notBuilt";   // the cog's stop: only where the bar is drawn and built
+  if (wait.length) { CORE.held = true; for (const r of wait) if (!roomAsked.has(r)) { roomAsked.add(r); ensureRoom(r).then(() => { roomAsked.delete(r); runHeldKey(); }, (e) => { CORE.renderErrors.push(String(e && e.message || e)); console.error(e); }); } return; }
+  const msgOn = messageShown(H);
+  const p = screenProps(FX.msg, msgOn);
+  UI.barOn =!!p.msg?.frame?.top && p.msg.state !== "notBuilt";   // the cog's stop: only where the bar is drawn and built
   if (UI.narrow && p.msg && (p.msg.screen === "home" || p.msg.screen === "cargo" || p.msg.idle === true)) p.msg = { ...p.msg, narrow: true };
   if (UI.windowW && p.msg && (p.msg.idle === true || p.msg.bare === true)) p.msg = { ...p.msg, windowW: UI.windowW, windowH: UI.windowH };   // the phone's window (upright or sideways): the mibis walk inside what it shows   // the play page's upright phone window: Home's narrow form (home.json narrow)
   const key = JSON.stringify(p.msg);
@@ -248,10 +270,36 @@ export function redockEnded() {
 export function dockKey() { const H = CORE.host, dockElsewhere = hooks.dockElsewhere(); const wasIdle = UI.idle; if (wasIdle) { wakeIdle(H); } frameIntents.dock(H, wasIdle, dockElsewhere); }
 // Call (the controls scheme): things answer; free, never a screen change. On Idle it only wakes the screen, as any first key does.
 export function callKey() { const H = CORE.host; if (UI.idle) { wakeIdle(H); return; } frameIntents.call(H, clock.now); }
-// A key whose rule needs a picture that has not arrived is held (the latest one only) and pressed again when the file is in; the screen it was on stays meanwhile. A newer key replaces it.
-let heldKey = null;
-function runHeldKey() { const held = heldKey; heldKey = null; if (held) act(held); }
-export function act(k) { heldKey = null; try { actNow(k); } catch (e) { if (!holdOn(e)) throw e; heldKey = k; } }
+// A key pressed while the face still shows the old screen for want of the new one's pictures (CORE.held), or whose rule needs a picture
+// that has not arrived, waits here, in press order, and is pressed again when the pictures are in: it lands on the screen it was meant
+// for, and a later press never replaces or skips an earlier one. Meanwhile the foot says the press is on its way (answerWaiting).
+const waiting = [];
+let waitKey = null;   // the key whose press the face is waiting on: pressed again in its impatience it is the same press, not a second one
+function runHeldKey() {
+  while (waiting.length) {
+    syncProps();   // the pictures may be in now: draws the new screen, or holds again (the next arrival comes back here)
+    if (CORE.held) return;
+    const next = waiting.shift();
+    if (typeof next === "string") press(next, true); else tap(next.x, next.y, true);
+  }
+}
+function press(k, replay = false) {
+  try { actNow(k, replay); } catch (e) { if (!holdOn(e)) throw e; waiting.unshift(k); return; }
+  if (k !== "confirm" && k !== "back") return;
+  syncProps();   // this press changed the screen: if its pictures are not in, the foot answers at once
+  if (CORE.held) { waitKey = k; answerWaiting(k); }
+}
+export function act(k) { press(k); }
+// The face keeps the old screen while its successor's pictures come: the foot of that screen says at once that the press is on its way,
+// in the words the key already has there (✓ the verb, ← the way back), the middle slot taking them and the key's own slot emptied.
+// The old props go out again; nothing else of the screen changes.
+function answerWaiting(k) {
+  if (CORE.lastProps == null || !CORE.face) return;
+  const msg = JSON.parse(CORE.lastProps), line = msg.frame?.line, slot = k === "confirm" ? "ok" : k === "back" ? "back" : null;
+  if (!line || !slot || !line[slot]) return;
+  line.subject = line[slot]; line[slot] = "";
+  if (CORE.face.props({ ...msg, motion: motion() }) < 0) CORE.faceErrors.push(...CORE.face.errors());
+}
 // Home at rest opens Settings, on a room or on your land
 function homeAtRest(key, host) { if (!(UI.idle && key === "home")) return false; wakeIdle(host); frameIntents.wake(host, "settings"); return true; }
 // The keys that never reach the face: Dock, Call, and Home at rest
@@ -261,16 +309,33 @@ function doorKey(key, host) {
   if (key === "call") { callKey(); return true; }
   return homeAtRest(key, host);
 }
-function actNow(k) {
+// The key waits in the queue (the same press pressed again in its impatience is not a second one) and the foot answers;
+// false: the face is up to date and the key goes on. A room key never waits: it empties the queue and leaves at once, as on main.
+function waits(k, replay) {
+  if (replay || k === "dock" || !(waiting.length || CORE.held)) return false;
+  if (roomTop(k)) { waiting.length = 0; waitKey = null; return false; }
+  if (k !== waitKey || waiting.length) { waiting.push(k); waitKey = k; }
+  answerWaiting(k);
+  return true;
+}
+// What a key puts away: the message plate (but ← on Home), and the arrival mode of the jump flag, which the Incubator's ←
+// returns to Pods with only until another key.
+function clearedBy(k) {
+  if (k !== "back" || UI.screen !== "home") FX.msg = "";
+  if (k !== "back") UI.arrival = null;
+}
+function actNow(k, replay = false) {
   const H = CORE.host, FACE = CORE.face;
   if (!G.ready || !FACE) return;
   clock.now = performance.now(); UI.lastInput = clock.now; stamp(); UI.homeSaid = null; if (UI.answer && k !== "call") UI.answerAt = clock.now;   // a press keeps Call's answer up for 8 s more
   if (H.holding()) { if (k !== "dock") { FACE.key(k); pump(); } else H.pendingDock = !H.pendingDock; return; }   // an event holds input: the face says only a room key, which the host keeps (the last one) and dispatches when the hold ends, and drops during Home's rest (host.mjs); a Dock key is kept too (two presses cancel) and acts when the hold ends
+  // the dock chooses the screen (the crate) before any props go out: a sync first would draw the room the Station is on as the first frame
+  if (k === "dock") { doorKey(k, H); return; }
   syncProps();
+  if (waits(k, replay)) return;   // the old screen is still up: this press waits for the new one
   if (doorKey(k, H)) return;
   if (wakesRest(H)) return;   // the key that wakes the rest on your land does nothing else
-  if (k !== "back" || UI.screen !== "home") FX.msg = "";
-  if (k !== "back") UI.arrival = null;   // the Incubator's ← returns to Pods only until another key (the arrival mode of the jump flag)
+  clearedBy(k);
   if (H.keyDown(k)) { pump(); return; }   // ✓ on a plate that holds: the face keeps it down until release
   FACE.key(k); pump();
 }
@@ -287,10 +352,12 @@ export function namerKey(verb) {
 // A tap on the glass (touch): the Station's finger. Like a key it wakes the page's idle clock and puts a message plate away;
 // the face finds the target under (x, y) (face px), moves the ring there and says ✓ on it.
 // While an event holds input a tap does nothing (a key there is only a room key).
-export function tap(x, y) {
+export function tap(x, y, replay = false) {
   const host = CORE.host, face = CORE.face;
   if (!G.ready || !face || host.holding()) return;
   syncProps();
+  // the old screen is still up: the touch waits for the new one, as a key does
+  if (!replay && (waiting.length || CORE.held)) { waiting.push({ x, y }); return; }
   clock.now = performance.now(); UI.lastInput = clock.now; stamp(); UI.homeSaid = null; if (UI.answer) UI.answerAt = clock.now;
   if (wakesRest(host)) return;
   FX.msg = ""; UI.arrival = null;

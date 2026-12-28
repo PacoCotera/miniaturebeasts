@@ -1,5 +1,5 @@
 {
- "total": 2715793,
+ "total": 2868525,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -10,11 +10,11 @@
   "the veil of the place in play": 137280,
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
+  "store/heather.mjs Float64Array(HEATHER_MAX)": 67584,
   "the tables by creature id (the night's record and her pages)": 56495,
-  "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 37418
+  "the creatures' walking-distance fields, 40 at most": 53760
  },
- "internal": 170792,
+ "internal": 170414,
  "raises": [
   {
    "before": 2496710,
@@ -689,6 +689,26 @@
    ],
    "why": "LEAD RULING (bus 9b12dd7464, 12-26 05:15; the lead's ruling, not the owner's; in decisions.md): yes, raise the memory floor by 32 bytes, no more, for the byte-each version (days and places, held at 255) of the trip record, PR 1481. Reason: the homecoming the owner approved needs the two numbers, the fit round was tried, and narrowing the partner field would change the frozen record for more risk.",
    "commit": "76a0c0fd7e"
+  },
+  {
+   "before": 2715793,
+   "after": 2715929,
+   "rows": [
+    "the total: 2715793 -> 2715929",
+    "the internal rows: 170792 -> 170928",
+    "the game record, without its places: 37418 -> 37522"
+   ],
+   "why": "LEAD RULING 12-26 14:21: the memory floor rises by 136 bytes (2715793 to 2715929), no more, for the habits and landmarks of an ended expedition (PR 1503)",
+   "commit": "3212632678"
+  },
+  {
+   "before": 2715929,
+   "after": 2869039,
+   "rows": [
+    "the total: 2715929 -> 2869039"
+   ],
+   "why": "lead ruling 12-27 18:51: total floor 2715929 -> 2869039, all of the rise in the large memory (the heather maker's working lists, used once when a place loads); internal unchanged",
+   "commit": "a90cb1a0a4"
   }
  ]
 }

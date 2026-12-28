@@ -10,7 +10,9 @@
 //   st.owed           the one queue of earned sittings waiting behind the held one, oldest first by when each was earned: [{ key, at, source }] (source "moment" or "welcome"; the welcome's key is null);
 //                     kept in the save, never trimmed, never expires; the head comes into the slot whenever it is empty
 //   st.sittingCrates  the crates of sittings begun: { id, mibiId, pose, place, start, source, painted, opened }
-//   m.habits          the habits seen (ids from the frame's `habits`); m.walked the places it walked to; m.portrait null | { state, pose, place, crate, start, at, digest }; digest: the first 16 hex of the SHA-256 of the 528×392 RGBA of the portrait's opening, written only by a rule when the source lands (not yet written in play)
+// m.habits the habits seen (ids from the frame's `habits`); m.walked the places it walked to; m.portrait null |
+// { state, pose, place, crate, start, at, digest }; digest: the first 16 hex of the SHA-256 of the 528×392 RGBA
+// of the portrait's opening, written only by a rule when the source lands (not yet written in play)
 //   st.face           the species' face in the book: { "<species>": mibiId }   (library.mjs)
 import { frameOf } from "./genome.mjs";
 import { mibiById, speciesOf, mergeCare, plural, docked, logEv, clamp, habitsOf, placesOf, frameFor, carriedIds, noteCarried, mibiStage, dockKey, DEFAULT_SETTINGS } from "./state.mjs";

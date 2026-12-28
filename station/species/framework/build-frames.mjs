@@ -61,10 +61,16 @@ export function buildLanguageRegistry({ log = () => {} } = {}) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const frames = buildRegistry({ log: console.log });
-  const index = { schema: "mb-frame-registry/1", catalogue: frames[0].catalogue, species: frames.map((f) => ({ id: f.species.id, name: f.species.name, clan: f.taxonomy.clan, plan: f.plan.code, rig: f.plan.rig, tier: f.taxonomy.tier, file: `species-${f.species.id}.json`, ...(f.species.parked ? { parked: true } : {}), ...(f.species.draft ? { draft: true } : {}), open: f.counts.open, traits: f.counts.traits, carried: f.counts.carried })) };
+  const index = { schema: "mb-frame-registry/1", catalogue: frames[0].catalogue,
+    species: frames.map((f) => ({ id: f.species.id, name: f.species.name, clan: f.taxonomy.clan, plan: f.plan.code, rig: f.plan.rig,
+    tier: f.taxonomy.tier, file: `species-${f.species.id}.json`, ...(f.species.parked ? { parked: true } : {}),
+    ...(f.species.draft ? { draft: true } : {}), open: f.counts.open, traits: f.counts.traits, carried: f.counts.carried })) };
   const files = [["index.json", JSON.stringify(index, null, 1) + "\n"], ...frames.map((f) => [`species-${f.species.id}.json`, JSON.stringify(f, null, 1) + "\n"])];
   const lang = buildLanguageRegistry({ log: console.log });
-  const langIndex = { schema: "mb-frame-registry/1", catalogue: catalogueHeader(LANGUAGE_FRAME), species: lang.map((f) => ({ id: f.species.id, name: f.species.name, clan: f.taxonomy.clan, plan: f.plan.code, rig: f.plan.rig, family: f.family, land: f.land, frameVersion: f.frameVersion, file: `species-${f.species.id}.json`, ...(f.species.draft ? { draft: true } : {}), open: f.counts.open, traits: f.counts.traits, carried: f.counts.carried })) };
+  const langIndex = { schema: "mb-frame-registry/1", catalogue: catalogueHeader(LANGUAGE_FRAME),
+    species: lang.map((f) => ({ id: f.species.id, name: f.species.name, clan: f.taxonomy.clan, plan: f.plan.code, rig: f.plan.rig,
+    family: f.family, land: f.land, frameVersion: f.frameVersion, file: `species-${f.species.id}.json`,
+    ...(f.species.draft ? { draft: true } : {}), open: f.counts.open, traits: f.counts.traits, carried: f.counts.carried })) };
   const langFiles = [["language/index.json", JSON.stringify(langIndex, null, 1) + "\n"], ...lang.map((f) => [`language/species-${f.species.id}.json`, JSON.stringify(f, null, 1) + "\n"])];
   files.push(...langFiles);
   let stale = 0;

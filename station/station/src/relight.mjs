@@ -34,7 +34,9 @@ const over = (dst, o, sr, sg, sb, sa) => {   // straight-alpha over, one pixel a
   const da = dst[o + 3] / 255, oa = sa + da * (1 - sa); if (oa <= 0) return;
   dst[o] = (sr * sa + dst[o] * da * (1 - sa)) / oa; dst[o + 1] = (sg * sa + dst[o + 1] * da * (1 - sa)) / oa; dst[o + 2] = (sb * sa + dst[o + 2] * da * (1 - sa)) / oa; dst[o + 3] = Math.round(oa * 255);
 };
-// parts: [{ rgba, w, h, over?: [rgba...] }]: the first is the primary (the foot is its alpha box's bottom, its axis the box's centre), a later one (the cap) stands behind the primary's left side, its bottom-right corner `inset` source px inside the primary's left edge, on the same foot line, and is drawn first; `sink`: px the foot sits below the anchor (the proof: 4 for the bowl, 3 for the juvenile).
+// parts: [{ rgba, w, h, over?: [rgba...] }]: the first is the primary (the foot is its alpha box's bottom, its axis the box's centre), a
+// later one (the cap) stands behind the primary's left side, its bottom-right corner `inset` source px inside the primary's left edge, on
+// the same foot line, and is drawn first; `sink`: px the foot sits below the anchor (the proof: 4 for the bowl, 3 for the juvenile).
 // scale: the figure's reduction or enlargement of the source (1: as it is). area: [W, H] and anchor: [ax, ay] the foot's point in it. bg: the scene under the picture ({ rgba, w, h, x, y }: its top left in area coordinates), for the moss blades, or null.
 export function relit({ parts, scale = 1, figH = 0, sink = 0, inset = 12, area: [W, H], anchor: [ax, ay], bg = null }) {
   // 1. the figure, unscaled, in one picture

@@ -1,7 +1,10 @@
 // The Library's intents (library.json l1.keys, l2.keys). Level 1: ✓ on a met or found cell opens that species' Level 2 (library.species) and ← goes Home with the ring on the Library bezel.
 // Level 2: ✓ on a plate lights its chapter (lit) or clears it; ✓ on the face jumps to that mibi up close, on a family face to Level 3 (library.family, close on that mibi); ← clears a lit chapter, else returns to Level 1
 // with the ring on this species. Level 3: ✓ Zoom in (far) to close on the ring's node; ✓ Compare from {name} (close, and compare off the held mibi) holds the ring's mibi; ✓ Look at {name} on the held mibi jumps
-// to it up close; ← from far to Level 2, from close to far when the tree exceeds CLOSE's view, else to Level 2, from compare to close; in close and compare a ring move that would leave the comfort zone pans the camera. The pads are the face's (l1.focus.graph, l2.focus.<state>): the host keeps the species of Level 1's ring in ui.lib.l1 and Level 2's ring in ui.lib.cur, its memory in ui.lib.l2[species]. An unmet cell is not a target.
+// to it up close; ← from far to Level 2, from close to far when the tree exceeds CLOSE's view, else to Level 2,
+// from compare to close; in close and compare a ring move that would leave the comfort zone pans the camera.
+// The pads are the face's (l1.focus.graph, l2.focus.<state>): the host keeps the species of Level 1's ring in
+// ui.lib.l1 and Level 2's ring in ui.lib.cur, its memory in ui.lib.l2[species]. An unmet cell is not a target.
 import { openPage } from "./pods.mjs";
 import { enterBar } from "./bar.mjs";
 import * as Lib from "../library.mjs";

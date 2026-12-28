@@ -1483,7 +1483,7 @@
    "partnerTucked": "on your land · bring her back first",
    "partnerOut": "out with the Companion",
    "partnerResting": "resting after a pair",
-   "resting": "resting · {n} min",
+   "resting": "rests · {n} {expedition|expeditions}",
    "moveOne": "No other room yet · add a room",
    "moveOne4": "No other room to move to",
    "swapStays": "{name} is one of the picks · it stays in {Room}",
@@ -1665,12 +1665,10 @@
      "hidden looks show more, blends drift toward the middle"
     ],
     "close": [
-     "hidden looks show more, blends stay near the middle",
-     "the child rests longer after each pair"
+     "hidden looks show more, blends stay near the middle"
     ],
     "same": [
-     "hidden looks show a lot, blends barely move",
-     "the child rests much longer after each pair"
+     "hidden looks show a lot, blends barely move"
     ]
    },
    "state": {

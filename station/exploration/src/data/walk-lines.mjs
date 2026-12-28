@@ -27,4 +27,7 @@ export const VERB = { view: ['comes into view', 'come into view'], ate: ['finish
   hole: ['ducks into a hole', 'duck into holes'], gone: ['moves out of sight', 'move out of sight'] };
 
 // Why calm did or did not play in its window (the day's log; the bot counts them by cause).
-export const calmWhy = { played: 'played', lost: 'she heard you and the calm was lost', none: 'the place has no wary one', drawn: 'the wary one did not come within its window', busy: 'the wary one was hidden or heard when the window came', away: 'she was hidden or gone when the window came', off: 'the wary one came and was kept off by the explorer\'s stand', came: 'the wary one came and she was not at her haunt', win: 'she has no free part of day for it' };
+export const calmWhy = { played: 'played', lost: 'she heard you and the calm was lost', none: 'the place has no wary one',
+  drawn: 'the wary one did not come within its window', busy: 'the wary one was hidden or heard when the window came',
+  away: 'she was hidden or gone when the window came', off: 'the wary one came and was kept off by the explorer\'s stand',
+  came: 'the wary one came and she was not at her haunt', win: 'she has no free part of day for it' };

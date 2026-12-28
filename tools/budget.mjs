@@ -70,7 +70,8 @@ const IN_PSRAM = ['the tables by creature id', 'the view picture', 'the cover pi
   'the veil of the place in play', 'the peek\'s veil over nine places', 'render/peek.mjs Uint8Array(WIN * MAPFILE_TILES_W',
   'the creatures\' walking-distance fields', 'rules/sites.mjs Uint8Array(SITE_MAX * SITE_MAX)',
   'a place\'s facts x', 'a level x', 'a camera x', 'a place\'s creature fields',
-  'render/decals-small.mjs Uint8Array(FULL_MAX)', 'render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)'];
+  'render/decals-small.mjs Uint8Array(FULL_MAX)', 'render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)',
+  'store/heather.mjs'];   // the heather's working lists: used once, when a place of a Hills land loads, never on a press or a frame
 const in_psram = (name) => IN_PSRAM.some((prefix) => name.startsWith(prefix));
 const here = (rel) => new URL(rel, import.meta.url).pathname;
 const baked = (rel) => here('../baked/' + rel);

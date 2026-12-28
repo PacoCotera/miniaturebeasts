@@ -27,7 +27,9 @@ export const LAND_BODY = {   // [hex, L, C, h] of the land's body colour
   mixed: ["#D4B060", 0.773, 0.108, 85.6], woods: ["#A0603E", 0.553, 0.096, 47.9], tallwood: ["#A8B39C", 0.752, 0.034, 128.1], thickets: ["#7C4C66", 0.48, 0.074, 346.6], fells: ["#A79B8B", 0.695, 0.027, 75.2],
   downs: ["#8F7598", 0.599, 0.06, 317.3], marsh: ["#8A8B58", 0.623, 0.071, 109.3], tarns: ["#6F87A1", 0.614, 0.048, 250.7], meres: ["#2F6E74", 0.5, 0.065, 203.8],
 };
-export const LAND_OF = { S01: "woods", S02: "downs", S03: "fells", S04: "tallwood", S05: "woods", S06: "thickets", S07: "fells", S08: "mixed", S09: "tallwood", S10: "meres", S11: "thickets", S12: "mixed", S13: "tarns", S14: "marsh", S15: "downs", S16: "tarns", S17: "mixed", S18: "downs", S19: "meres", S20: "tallwood" };
+export const LAND_OF = { S01: "woods", S02: "downs", S03: "fells", S04: "tallwood", S05: "woods", S06: "thickets", S07: "fells",
+  S08: "mixed", S09: "tallwood", S10: "meres", S11: "thickets", S12: "mixed", S13: "tarns", S14: "marsh", S15: "downs", S16: "tarns",
+  S17: "mixed", S18: "downs", S19: "meres", S20: "tallwood" };
 // The Igara's own coat (owner 2026-11-20 "pale pink", catalogue 15): the pale pink is its body, the deep pink its dark shade (igara-catalogue-wire-1); a stand-in until the desk makes palette-S10-v8.
 const IGARA_PINK = ["#b7747f", 0.633, 0.085, 9.1], IGARA_DEEP_L = 0.535;
 const TARGET_HUE ={ redder: 30, yellower: 95, greener: 140, bluer: 255, pinker: 350 };   // the way each Tint word turns the land's hue

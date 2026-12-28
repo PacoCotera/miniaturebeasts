@@ -16,7 +16,9 @@ export const WTW = RW * CW, WTH = RH * CH;                // the realm in tiles
 export const RAISE_OFF = 12;                               // the coast: raised land begins at least twelve tiles in from the border line (the inner face of the realm's outer ring of cells, which is water)
 export const BORDER_X = CW, BORDER_Y = CH;                 // the border ring is one cell deep: its width in tiles on the west and east, its height on the north and south
 // The border line WANDERS: along each side it stands off the straight cell line by o(along) tiles, -COAST_IN..COAST_OUT (positive: the sea reaches
-// into the land), laid in stretches of 3 tiles, each differing from the one before by 1 or 2 (a step of 3 would put deep water beside sand in one block, which the ground passes refuse), so no stretch of coast runs straight for more than 3 tiles. One function of the world tile alone (no seed: every realm has the
+// into the land), laid in stretches of 3 tiles, each differing from the one before by 1 or 2 (a step of 3
+// would put deep water beside sand in one block, which the ground passes refuse), so no stretch of coast
+// runs straight for more than 3 tiles. One function of the world tile alone (no seed: every realm has the
 // same border), so every place, the map and the sector read the same line. Every coast number (COAST_REACH, RAISE_OFF, WET_REACH, the ramp) is measured from this line.
 const COAST_IN = 3, COAST_OUT = 8;
 const coastMix = (a, b, s) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + s, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); h ^= h >>> 15; return (h >>> 0) / 4294967296; };

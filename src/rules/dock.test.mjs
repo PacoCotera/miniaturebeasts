@@ -5,11 +5,12 @@ import assert from 'node:assert/strict';
 import {
   dock_on_exp, dock_frozen, dock_refuses, dock_seat, dock_lift, dock_expedition_out, dock_offer, dock_carries, dock_trip_note, dock_take,
 } from './dock.mjs';
+import { dock_trip_names, dock_trip_kinds } from './signs-marks.mjs';
 import { press_action } from './press.mjs';
 import { expedition_press } from './expedition.mjs';
 import { game_new, game_set_phase, game_set_msg } from '../state/game.mjs';
 import { dock_out_new, dock_in_new, dock_set_probe, dock_mibi_add, dock_mibi_set, dock_carry_add, dock_set_lead, dock_trips_handed } from '../state/dock.mjs';
-import { bay_seal } from '../state/bay.mjs';
+import { bay_seal, trip_habit_add, trip_lm_add, trip_walk_clear } from '../state/bay.mjs';
 import { hold_pod_put_her, hold_pod_set_id, hold_set_mat } from '../state/hold.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { PHASE_SEALED } from '../data/end.mjs';
@@ -525,4 +526,37 @@ test('an expedition that explored is a trip: its number, the grounds entered as 
   for (let n = 1; n <= TRIP_MAX + 2; n++) dock_trip_note(g, w, n, 1, 0);
   assert.equal(d.trip_n, TRIP_MAX);
   assert.deepEqual([d.trip_num[0], d.trip_num[TRIP_MAX - 1]], [3, TRIP_MAX + 2], 'the oldest go when the list is full');
+});
+
+test('a trip carries the habits noted and the landmarks found on the walk, and a walk with none reads as none', () => {
+  const g = game_new();
+  const w = { lv: Array.from({ length: 320 }, () => ({ ground: 0 })) };
+  trip_habit_add(g.trip, 2);
+  trip_habit_add(g.trip, 6);
+  trip_habit_add(g.trip, 6);
+  trip_lm_add(g.trip, 0, 9);
+  trip_lm_add(g.trip, 0, 0);
+  trip_lm_add(g.trip, 0, 9);
+  trip_lm_add(g.trip, 1, 9);
+  dock_trip_note(g, w, 1, 2, 3);
+  trip_walk_clear(g.trip);
+  dock_trip_note(g, w, 2, 1, 0);
+  const d = g.dock;
+  assert.deepEqual([d.trip_habits[0], d.trip_lm[0], d.trip_lm[1], d.trip_lm[2]], [1 << 2 | 1 << 6, 10, 1, 321 + 10], 'once each, in order, with the land');
+  assert.deepEqual([d.trip_habits[1], d.trip_lm[4], d.trip_lm[5]], [0, 0, 0], 'a walk that noted and found nothing: none');
+  const names = new Uint8Array(40);
+  names.set(Array.from('Hollow Tree', (c) => c.charCodeAt(0)), 0);
+  names.set(Array.from('Split Stone', (c) => c.charCodeAt(0)), 11);
+  const name_at = new Uint16Array(322);
+  name_at.fill(22, 10);
+  name_at[9] = 0; name_at[10] = 11; name_at[0] = 11; name_at[1] = 22;
+  const lm_kind = new Uint8Array(320); lm_kind[9] = 1; lm_kind[0] = 1;
+  const map = { ok: 1, lm_kind, names, name_at };
+  const lands = (slot) => (slot === 0 ? map : null);
+  assert.deepEqual(dock_trip_names(g, lands), [['Hollow Tree', 'Split Stone'], []], 'a land whose map is not in hand names none');
+  assert.deepEqual(dock_trip_names(g, () => map), [['Hollow Tree', 'Split Stone', 'Hollow Tree'], []], 'the land\'s own map names it');
+  assert.deepEqual(dock_trip_kinds(g, () => map), [[0, 0, 0], []], 'and kinds it: the kind of each landmark, for the Station\'s picture');
+  const out = dock_out_new();
+  dock_offer(g, out);
+  assert.deepEqual([out.trip_habits[0], out.trip_habits[1]], [1 << 2 | 1 << 6, 0]);
 });

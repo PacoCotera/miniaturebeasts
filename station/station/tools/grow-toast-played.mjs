@@ -30,7 +30,9 @@ const errors = [], fail = (t) => { errors.push(t); console.error("FAIL " + t); }
 page.on("pageerror", (e) => fail("pageerror: " + e.message));
 page.on("response", (r) => { if (r.status() >= 400) console.error("HTTP " + r.status() + " " + r.url()); });
 page.on("console", (m) => { if (m.type() === "error") console.error("console: " + m.text().slice(0, 300)); });
-await page.addInitScript((entries) => { if (!sessionStorage.getItem("fixture-done")) { for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v); localStorage.setItem("mb-station-dev", '{"light":"day","stationTime":"12:00","stationDate":"2026-10-17"}'); sessionStorage.setItem("fixture-done", "1"); } }, fixtureStorage());
+await page.addInitScript((entries) => { if (!sessionStorage.getItem("fixture-done")) { for (const [k,
+  v] of Object.entries(entries)) localStorage.setItem(k, v); localStorage.setItem("mb-station-dev",
+  '{"light":"day","stationTime":"12:00","stationDate":"2026-10-17"}'); sessionStorage.setItem("fixture-done", "1"); } }, fixtureStorage());
 await page.addInitScript(() => { try { localStorage.setItem("mb-options", JSON.stringify({ dev: true, names: "en-short-1" })); } catch { /* none */ } });
 // the held clock, as the station journey keeps it: frames run only when stepped, so a toast stays up until the clock is moved past it
 await page.addInitScript(() => {
@@ -53,7 +55,10 @@ await press("research", 300);
 expect((await get(() => window.__st.UI.pods.view)) === "nursery", "Research opens the nursery");
 let rows = await get(() => window.__st.shelfRows());
 const ids = rows.flatMap((r) => r.ids);
-const walkTo = async (id) => { rows = await get(() => window.__st.shelfRows()); const k = rows.findIndex((r) => r.ids.includes(id)); for (let n = 0; n < 12; n++) { const r = (await get(() => window.__st.UI.pods.ring)) ?? { z: "shelf", i: 0 }; if (r.z === "shelf" && r.i === k) return; await press(r.z === "caps" || r.i < k ? "down" : "up", 100); } fail("the ring did not reach " + id); };
+const walkTo = async (id) => { rows = await get(() => window.__st.shelfRows()); const k = rows.findIndex((r) => r.ids.includes(id));
+  for (let n = 0; n < 12; n++) { const r = (await get(() => window.__st.UI.pods.ring)) ?? { z: "shelf", i: 0 };
+  if (r.z === "shelf" && r.i === k) return; await press(r.z === "caps" || r.i < k ? "down" : "up", 100);
+  } fail("the ring did not reach " + id); };
 const podA = ids[0], podB = ids.find((id) => rows.findIndex((r) => r.ids.includes(id)) !== rows.findIndex((r) => r.ids.includes(podA))) ?? ids[1];
 
 // the grow: ✓ on the row (the pod's page, the ring on Grow it), ✓ again
@@ -76,7 +81,9 @@ const F2 = await frame();
 let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; const W = F1.width, H = F1.height;
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (F1.data[i] !== F2.data[i] || F1.data[i + 1] !== F2.data[i + 1] || F1.data[i + 2] !== F2.data[i + 2]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
 expect(x1 >= 0, "the toast shows in the frame: nothing differs between the frame with it and the frame without");
-const crop = (F, a, b, c, d) => { const w = c - a + 1, h = d - b + 1, out = Buffer.alloc(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const s = ((b + y) * F.width + a + x) * 4, o = (y * w + x) * 4; for (let k = 0; k < 4; k++) out[o + k] = F.data[s + k]; } return { w, h, buf: out }; };
+const crop = (F, a, b, c, d) => { const w = c - a + 1, h = d - b + 1, out = Buffer.alloc(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const s = ((b + y) * F.width + a + x) * 4, o = (y * w + x) * 4;
+  for (let k = 0; k < 4; k++) out[o + k] = F.data[s + k]; } return { w, h, buf: out }; };
 // PR 718: the Nursery's toast lies under the last shelf row. The shelf rows' box (the page's own numbers, the page at the frame's left edge) is cropped from both frames: with the toast up it is the crop without it.
 const nz = (await get(() => window.__st.specs().pods)).regions.page.nursery, sh = nz.shelf, shelfBottom = sh.top + sh.pitch * sh.visible;
 const rowsUp = crop(F1, sh.x, sh.top, sh.x + sh.w - 1, shelfBottom - 1), rowsGone = crop(F2, sh.x, sh.top, sh.x + sh.w - 1, shelfBottom - 1);

@@ -22,7 +22,8 @@ import { L_WATER, L_ROCK, L_MEADOW } from './realm-level-k.mjs';
 import { passable_in } from './edge.mjs';
 import { MW } from './realm-k.mjs';
 import {
-  HOME_KINDS, HOME_KIND_LANDS, HOME_KIND_APART, HOME_KIND_SHARE, HOME_KIND_SHARE_ROCK, HOME_KIND_HALF_OF, HOME_KINDS_MAX,
+  OPEN_KIND_BIOMES, OPEN_KINDS,
+  HOME_KINDS, HOME_KIND_LANDS, HOME_KIND_APART, HOME_KIND_SHARE, HOME_KIND_SHARE_ROCK, HOME_KIND_HALF_OF, HOME_KIND_WHOLE, HOME_KINDS_MAX,
 } from '../data/home-kinds.mjs';
 import {
   LIFE_KIND_WORDS, LIFE_KINDS_PER_BIOME, LIFE_NONE, LIFE_HERD_SIZE, LIFE_HERD_FLOOR, LIFE_FAMILY_LANDS,
@@ -56,14 +57,16 @@ function home_kinds_put(kinds) {
     kinds.share_rock[at] = HOME_KIND_SHARE_ROCK[row];
     kinds.half_of[at] = HOME_KIND_HALF_OF[row];
     kinds.half_share[at] = HOME_KIND_HALF_OF[row] < 0 ? 0 : HOME_KIND_SHARE[HOME_KINDS.indexOf(HOME_KIND_HALF_OF[row])];
+    kinds.whole[at] = HOME_KIND_WHOLE[row];
   }
 }
 
 // A biome's own list, from the version's table: every kind takes all of its places.
 function biome_kinds_put(biome, version, kinds) {
-  const rows = version >= LIFE_V3 ? LIFE_BIOME_KINDS_V3 : LIFE_BIOME_KINDS_OLD;
+  const open = version >= LIFE_V3 ? OPEN_KIND_BIOMES.indexOf(biome) : -1;   // the Hills and the Tallwood have rows of their own
+  const rows = open >= 0 ? OPEN_KINDS : version >= LIFE_V3 ? LIFE_BIOME_KINDS_V3 : LIFE_BIOME_KINDS_OLD;
   for (let row = 0; row < KPB; row++) {
-    const sp = rows[biome * KPB + row];
+    const sp = rows[(open >= 0 ? open : biome) * KPB + row];
     if (sp === LIFE_NONE) continue;
     const at = kinds.n++;
     kinds.sp[at] = sp;
@@ -74,6 +77,7 @@ function biome_kinds_put(biome, version, kinds) {
     kinds.share_rock[at] = 100;
     kinds.half_of[at] = -1;
     kinds.half_share[at] = 0;
+    kinds.whole[at] = 0;
   }
 }
 
@@ -88,6 +92,7 @@ export function land_kinds_new() {
   return {
     n: 0, sp: new Int8Array(LK), hab: new Uint8Array(LK), nest: new Uint8Array(LK), apart: new Uint8Array(LK),
     share: new Uint8Array(LK), share_rock: new Uint8Array(LK), half_of: new Int8Array(LK), half_share: new Uint8Array(LK),
+    whole: new Uint8Array(LK),
   };
 }
 
@@ -104,13 +109,13 @@ function pct(base, tag, id, c) {
   return dice_end(dice_int(dice_str(dice_str(dice_int(dice_start(), base), tag), id), c)) % 100;
 }
 
-// A start cell or one of the eight around it.
-function near_start(G, cell) {
+// A start cell or a cell within `ring` of one (a ring of 1 is the eight around it).
+function near_start(G, cell, ring) {
   const col = cell % MW;
   const row = (cell / MW) | 0;
   for (let at = 0; at < G.nsp; at++) {
     const start = G.spawns[at];
-    if (Math.abs((start % MW) - col) <= 1 && Math.abs(((start / MW) | 0) - row) <= 1) return true;
+    if (Math.abs((start % MW) - col) <= ring && Math.abs(((start / MW) | 0) - row) <= ring) return true;
   }
   return false;
 }
@@ -119,7 +124,7 @@ function near_start(G, cell) {
 // and (when the kind has ground at all) on its own lands.
 function lives(G, hab, own, apart, cell) {
   if (!passable_in(G, cell, false) || G.land[cell] === L_WATER) return false;
-  if (apart === 1 && near_start(G, cell)) return false;
+  if (apart === 1 && near_start(G, cell, 1)) return false;
   return own === 0 || ((hab >> G.land[cell]) & 1) === 1;
 }
 
@@ -139,13 +144,20 @@ function is_spawn(G, c) {
   return false;
 }
 
-// The share of the cells a kind lives on that it takes: its own on rock ground, else its share of the land (the draw is the same). A kind
-// that takes the other half of another's meadow (the Wickle, of the Peplos) lives there where that kind's draw says no.
+// The part of the cells a kind lives on that it takes at this cell, in whole percent: all of them within its whole ring of a start, its
+// own on rock ground, else its share of the land.
+function share_at(region, kinds, at, cell) {
+  if (kinds.whole[at] > 0 && near_start(region, cell, kinds.whole[at])) return 100;
+  return region.land[cell] === L_ROCK ? kinds.share_rock[at] : kinds.share[at];
+}
+
+// Is the cell left out of the places a kind lives on? A kind that takes the other half of another's meadow (the Wickle, of the Peplos)
+// lives there where that kind's draw says no.
 function left_out(region, base, kinds, at, cell) {
   if (kinds.half_of[at] >= 0 && region.land[cell] === L_MEADOW) {
     return pct(base, 'share', LIFE_KIND_WORDS[kinds.half_of[at]], cell) < kinds.half_share[at];
   }
-  const part = region.land[cell] === L_ROCK ? kinds.share_rock[at] : kinds.share[at];
+  const part = share_at(region, kinds, at, cell);
   return part < 100 && pct(base, 'share', LIFE_KIND_WORDS[kinds.sp[at]], cell) >= part;
 }
 

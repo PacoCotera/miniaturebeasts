@@ -1,7 +1,7 @@
 // Boot, the frame loop and one press: input, then one rule, then what it made to the view. The game is written to the page's storage after
 // every action, taken up again when the page loads, and an old save of his can be opened from a file.
 import { CARD_W, CARD_H } from './data/cards.mjs';
-import { ACT_UP, ACT_RIGHT, ACT_CONFIRM, ACT_REST, ACT_DOCK, ACT_LIFT, MSG_NONE } from './data/codes.mjs';
+import { ACT_UP, ACT_RIGHT, ACT_REST, ACT_DOCK, ACT_LIFT, MSG_NONE } from './data/codes.mjs';
 import { PHASE_PLACE } from './data/expedition.mjs';
 import { LOAD_OK, LOAD_ERR_NOT_BAKED, LOAD_ERR_NOT_HELD, LOAD_PART_PLACES } from './data/load.mjs';
 import { SAVE_OK, SAVE_ERR_NEWER, SAVE_ERR_RESET } from './data/save-limits.mjs';
@@ -9,7 +9,7 @@ import { SAVE_WORDS, WORD_NOT_JSON, WORD_STORED_UNREAD, WORD_OPENED } from './da
 import {
   BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS,
 } from './data/walk.mjs';
-import { WORD_LAND_NAME } from './data/words.mjs';
+import { land_word } from './ui/map-card.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
 import { name_timer_new, name_timer_tick } from './input/name-timer.mjs';
 import { rest_hold } from './main-rest.mjs';
@@ -48,7 +48,7 @@ import { end_build, end_tally_running } from './ui/end.mjs';
 import { log_build } from './ui/log.mjs';
 import { map_ask, map_line_show, map_card_show, map_finding, peek_landmark_line } from './ui/map.mjs';
 import { map_hold } from './ui/map-layers.mjs';
-import { gift_windstep } from './rules/call-next.mjs';
+import { gift_farther } from './rules/call-next.mjs';
 import { screen_build, card_icons_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip,
   screen_hide_band, screen_docked } from './ui/screen.mjs';
 import {
@@ -79,7 +79,7 @@ import { wipe_build, wipe_before, wipe_after, wipe_paint } from './main-wipe.mjs
 import { wipe_frame } from './ui/wipe.mjs';
 import {
   screen_up, screen_hold, HOLD_NONE, HOLD_PEEK, HOLD_MAP, SCREEN_FIELD, SCREEN_MAP, SCREEN_MENU, SCREEN_LOG, SCREEN_RIDING,
-  SCREEN_WATCH, SCREEN_HAUNT,
+  SCREEN_WATCH, SCREEN_HAUNT, arrow_is_press,
 } from './main-screen.mjs';
 import { sheets_show, sheets_build } from './main-sheets.mjs';
 import { watch_face } from './ui/watch.mjs';
@@ -144,7 +144,7 @@ function world_redraw() {
   if (play.game.phase !== PHASE_PLACE || over === SCREEN_MAP) {
     map_draw(view.pixels, loaded, play.game, map_ask(play.game, fx_map_look(platform_now(), 1 - platform_reduced_motion())));
   } else place_redraw();
-  const land_name = WORD_LAND_NAME[loaded.realm.land[status.cell]];
+  const land_name = land_word(play.game, loaded.realm.land[status.cell]);
   screen_show(status, land_name, pawn_foot(play, status), boxes_up(over) === 1 || over === SCREEN_MAP ? 0 : 1, her_foot(play, status));
   if (over === SCREEN_MAP) {
     map_line_show();
@@ -194,9 +194,9 @@ function save_text() {
 }
 function game_save() { platform_store_set(STORE_KEY, save_text()); }
 
-// A card is up (dusk, night, dawn): the check button passes it, every other key is spent on it.
-function card_key(action) {
-  if (action !== ACT_CONFIRM || dock_frozen(play.game) === 1) return;   // seated mid-expedition only the Dock control does anything
+// A card is up (dusk, night, dawn): any key passes it and is spent on it (the card has no foot saying which key).
+function card_key() {
+  if (dock_frozen(play.game) === 1) return;   // seated mid-expedition only the Dock control does anything
   card_pass();
   view_redraw();
 }
@@ -208,7 +208,7 @@ function key_taken(key, action) {
   if (boot_press(action) === 1) return 1;
   if (!play.ready || play.peeking) return 1;
   if (action === ACT_DOCK || action === ACT_LIFT) { page_dock(action); return 1; }
-  if (dock_frozen(play.game) === 1 || card_is_up() === 1) { card_key(action); return 1; }
+  if (dock_frozen(play.game) === 1 || card_is_up() === 1) { card_key(); return 1; }
   return land_key_held(key, action >= ACT_UP && action <= ACT_RIGHT ? 1 : 0);
 }
 
@@ -252,7 +252,7 @@ function hold_set(on) {
   const hold = screen_hold(play);
   if (hold === HOLD_MAP && on === 1) map_hold();
   play.peeking = on === 1 && hold === HOLD_PEEK ? 1 : 0;
-  if (play.peeking === 1) { pan_end(pan); gift_windstep(play.game, play.game.world); }   // look around reads a Windstep's eight
+  if (play.peeking === 1) { pan_end(pan); gift_farther(play.game, play.game.world); }   // look around reads a Windstep's or a knoll's eight
   view_redraw();
 }
 
@@ -267,7 +267,7 @@ function land_resume(key) {
 // or the keys are consumed by the peek. A step across a place's edge goes on walking in the next place. Any other screen takes the
 // arrow as a press every time.
 function arrow_step(key, mode) {
-  if (boot_active() === 1) { on_key(key); return 0; }   // a screen of main-boot.mjs is up: the arrow is a press it refuses
+  if (arrow_is_press() === 1) { on_key(key); return 0; }   // a boot screen or a card takes the arrow as a press
   if (!play.ready || play.peeking || fx_keys_wait(play.game, platform_now()) === 1 || dock_frozen(play.game) === 1) return 0;
   const watch = screen_hold(play) === HOLD_PEEK ? 1 : 0;
   const start = { cell: play.game.cell, x: play.game.x, y: play.game.y, told: calm_told(play.game) };
@@ -325,7 +325,7 @@ async function game_begin(seed, record) {
   const side = side_take(record, set.world.realm);   // a game saved before format 17 kept its Log and her met rows beside the save
   const next = game_new();
   if (resume_open(record, next, set.world) !== SAVE_OK) return load_failure(LOAD_ERR_NOT_HELD, LOAD_PART_PLACES, 0, '');
-  await cassettes_open(next, seed, got.home);   // the realm's cassettes are the Meadows' creatures', wherever he is
+  await cassettes_open(next, seed);   // the realm's cassettes: every kind's set, made from the seed
   play.game = next;
   scene.game = play.game;
   play.held = set.world;
@@ -435,7 +435,7 @@ async function game_start() {
   view_redraw();
   boot_game_on();
   play.ready = 1;
-  land_ahead();
+  land_ahead(); cross_ahead(play);   // a game opens as it changes: land beyond a border in range is fetched now
   await page_boot(play, on_key, game_changed, save_text, () => dock_frozen(play.game));   // switch, Dock, Station; docked taps do nothing
   await tests_open();
   platform_ready();

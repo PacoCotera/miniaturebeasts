@@ -21,7 +21,9 @@ export function basePalette() {
   const DARK2 = DARK.map(i => DARK[i]);
   const LIGHT_GRASS = PALETTE.map((_, i) => i), DARK_GRASS = PALETTE.map((_, i) => i);   // the level tone's grass-only steps: identity until a biome palette marks its grass
   const TINT = LEVEL_LIGHT.map((l, c) => c === C.lime ? c : l);   // the level tint's step: LEVEL_LIGHT capped at lime, so green never steps on to cream
-  const WOOD_DARK = DARK.slice(); WOOD_DARK[C.pine] = C.pine; WOOD_DARK[C.forest] = C.forest; WOOD_DARK[C.soil] = C.soil;   // the painted wood's dark on the map: its ground (pine) and trunk stubs (soil) would step down to ink, the colour of the unseen land and of the fog's hatch, so the ground, the stubs and the crown's base keep their colours and only the highlights step down
+  // the painted wood's dark on the map: its ground (pine) and trunk stubs (soil) would step down to ink, the colour of the unseen
+  // land and of the fog's hatch, so the ground, the stubs and the crown's base keep their colours and only the highlights step down
+  const WOOD_DARK = DARK.slice(); WOOD_DARK[C.pine] = C.pine; WOOD_DARK[C.forest] = C.forest; WOOD_DARK[C.soil] = C.soil;
   const FOGLUT = mixLUT(RGB, C, 'bone', .62),   // fog whitens and washes out: pale, low contrast
        FADE = mixLUT(RGB, C, 'stone', .5); FADE[C.river] = FADE[C.sea] = C.sea;   // faded water stays sea blue: stone's mix sent it to the same grey-purple as faded rock
   FOGLUT[C.sprout] = C.fog; FOGLUT[C.lime] = C.fog;   // the lightest grass fogs to fog, as grass does: it never grows brighter asleep than woken (the palette's place fog says the same)

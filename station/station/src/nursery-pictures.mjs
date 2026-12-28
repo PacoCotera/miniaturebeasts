@@ -1,9 +1,13 @@
 // The nursery's pictures (station step 5; the accepted walk-4 pictures 9a, 9b and 10), composed once by id and sent to the face as ONE picture each, as her page's are (reading-pictures.mjs): the face draws them 1:1 and the
 // words come over them from the props (page.scale.texts). The art is the game's own, only placed: the capsule's 145 x 224 layers (interior, glass, shell, the lit bar clipped to the progress, the door), the sealed pod, the
 // cabinet strip's wooden board, the capsule room's backdrop, the faces of the parents. The marks (rings, pills, the plank of a row, the keys) are interface drawn by code. Pure: the same request gives the same bytes.
-//   nursery: { size (the wide form's stage), left: [x, y, w, h] (the wall), panel: { ground }, chip: [x, y, w, h] | null (the order chip), caps: [{ x, y, w, h, layers, state, progress, bar: [x0, x1], pod: { id, w, cx, foot } | null, ring, badge: [x, y, w, h, tone] }], rows: [{ x, y, w, h, radius, ring, isNew, tag: [x, y, w, h],
+// nursery: { size (the wide form's stage), left: [x, y, w, h] (the wall), panel: { ground }, chip: [x, y, w, h]
+// | null (the order chip), caps: [{ x, y, w, h, layers, state, progress, bar: [x0, x1], pod: { id, w, cx, foot
+// } | null, ring, badge: [x, y, w, h, tone] }], rows: [{ x, y, w, h, radius, ring, isNew, tag: [x, y, w, h],
 //             goal ({ id, x, y }: the breeding goal's mark, or null), wood: [x, y, w], pods: [{ id, x, w, foot }], faces: [{ id, x, y, d }] }], keys: { pad: [x, y, w, h] | null } }
-//   podpage: { size (the wide form's stage), left: [x, y, w, h] (the wall), panel: { ground }, shelfTop, goal ({ id, x, y } | null), pod: { id, w, cx, foot }, faces: [{ id, x, y, d }], bars, cards (a pair pod's, as pairing's), ring: [x, y, w, h, radius] | null, letgo: [x, y, w, h, radius], letgoRing }
+// podpage: { size (the wide form's stage), left: [x, y, w, h] (the wall), panel: { ground }, shelfTop,
+// goal ({ id, x, y } | null), pod: { id, w, cx, foot }, faces: [{ id, x, y, d }], bars, cards (a pair
+// pod's, as pairing's), ring: [x, y, w, h, radius] | null, letgo: [x, y, w, h, radius], letgoRing }
 import { cropOf, signedMark, seenStretch, Pane, pixels as masterPixels, paintPage, rrectSd, sprite, discClip, PAGE_ORANGE, PAGE_INK, PAGE_GOLD, PAGE_CREAM } from "./reading-pictures.mjs";
 import { assetEntry, asset as assetOf } from "../../ui/assets.mjs";
 import { cropPixels, CHIP_WINDOW } from "./trait-crops.mjs";
@@ -25,7 +29,9 @@ function backdrop(out, h, w0 = out.w, ground = FLAT) {
 }
 function pill(out, [x, y, w, h, r], col = PAGE_INK, a = 0.84) { paintPage(out, x - 1, y - 1, x + w + 1, y + h + 1, (px, py) => [col, a * clamp01(0.5 - rrectSd(px, py, x, y, w, h, r ?? h / 2))]); }
 function ring(out, [x, y, w, h, r], border, col = PAGE_ORANGE) {   // a rounded frame (border wide) with a faint fill and a soft halo
-  paintPage(out, x - 12, y - 12, x + w + 12, y + h + 12, (px, py) => { const sd = rrectSd(px, py, x, y, w, h, r); if (sd > 8) return null; if (sd <= -border) return [col, 0.1 * clamp01(0.5 - sd)]; if (sd <= 0.5) return [col, clamp01(0.5 - sd) * clamp01(sd + border + 0.5)]; return [col, 0.3 * clamp01(1 - sd / 8)]; });
+  paintPage(out, x - 12, y - 12, x + w + 12, y + h + 12, (px, py) => { const sd = rrectSd(px, py, x, y, w, h, r); if (sd > 8) return null;
+    if (sd <= -border) return [col, 0.1 * clamp01(0.5 - sd)]; if (sd <= 0.5) return [col, clamp01(0.5 - sd) * clamp01(sd + border + 0.5)];
+    return [col, 0.3 * clamp01(1 - sd / 8)]; });
 }
 function face(out, f) { const px = pixels(f.id), cx = f.x + f.d / 2, cy = f.y + f.d / 2;
   paintPage(out, f.x - 3, f.y - 3, f.x + f.d + 3, f.y + f.d + 3, (x, y) => [CREAM, 0.95 * clamp01(f.d / 2 + 2.5 - Math.hypot(x - cx, y - cy))]);

@@ -5,7 +5,7 @@
   {
    "name": "sound/table",
    "file": "src/data/effects.mjs",
-   "sha256": "41c6e1faf4297d3ff14497de4a49cabb8b4ae5a2caf602c4eb61359136e49348",
+   "sha256": "3d4041919d68b64f278612beb434d692fd8b9593dc9967196d38a4ba4bc136ab",
    "origin": "game",
    "path": "prototypes/exploration/src/sound/blips.mjs",
    "made": "typed",
@@ -24,7 +24,7 @@
   {
    "name": "words/cassette-words",
    "file": "src/data/cassette-words.mjs",
-   "sha256": "b51ba2826834e0740c6a0b6702877b04fd1753dcff6cb8f69bf734325265e285",
+   "sha256": "92c85d84e445bc60dcfefc7ea92ba13bb31777793642e232d96ec04a04cdfe6b",
    "origin": "ours",
    "given_by": "the walkthrough of the cassettes (picture 1, owner 12-11, tools/credit-runner/runs/cassettes-pictures-2/walk.md): the card's words, written with the screen; the editor's to replace",
    "made": "typed",
@@ -106,7 +106,7 @@
   {
    "name": "words/ease-words",
    "file": "src/data/ease-words.mjs",
-   "sha256": "8e1b90f78ec90660b359a1989b304433869317a79693f91897d4a8fe10c6ab32",
+   "sha256": "e81d28df4fc7fdec44fb58a0aebb8abab01515adb73edca863d8648836bd3374",
    "origin": "game",
    "path": [
     "prototypes/exploration/index.html",
@@ -118,7 +118,7 @@
   {
    "name": "words/end-words",
    "file": "src/data/end-words.mjs",
-   "sha256": "b6a641b2fd901efed6571559eaaecc983141b79cf010c9a2149588b91d6064db",
+   "sha256": "4942dd2539d514858312ede62839756067dd324333b4252af7d2cf99e5c8b42a",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",
@@ -132,7 +132,7 @@
   {
    "name": "words/habit-words",
    "file": "src/data/habit-words.mjs",
-   "sha256": "e37923460d373ca956ce59a7545214b08c7ad9c6d46eaa73aa4807f12e834142",
+   "sha256": "441c00e11e447235c59d2571a939347057b3eb1fbd56679b4befb7da6c4a3bb2",
    "origin": "game",
    "path": "prototypes/exploration/src/data/words.mjs",
    "made": "typed",
@@ -190,7 +190,7 @@
   {
    "name": "words/map-words",
    "file": "src/data/map-words.mjs",
-   "sha256": "3500da9479272171e1bc6f9fb65038945e8a409862fa7dfbfba1f91dbeaac331",
+   "sha256": "3c82df059c30a7ba4ca4e9ba7b32dbb5967a625e273e6fca608ceb519aefdb44",
    "origin": "ours",
    "given_by": "the editor's, internal repo bus 0958ef6e0e, 2026-12-02 (the header); the reach view's words are the reference's MAP_TEXT",
    "made": "typed",
@@ -211,7 +211,7 @@
   {
    "name": "words/pieces-words",
    "file": "src/data/pieces-words.mjs",
-   "sha256": "cf4c0612548761447b4a6327623e94c3d7d50b288f5d47795f7174cbd2634216",
+   "sha256": "85d49b5a1e4099b1a54eb3e788d82dc75f10f775af2b638753a4c76110f5a2ff",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",
@@ -267,7 +267,7 @@
   {
    "name": "words/watch-words",
    "file": "src/data/watch-words.mjs",
-   "sha256": "fb8a84c257486e61d6fbbd4a8cc3eb6f7b45b594c3976a9651dc6c947d201afd",
+   "sha256": "20aee48394bca6ffa8fa8b1dbdcadd4a78d43430031469b84e2c7f9a69f22660",
    "origin": "ours",
    "given_by": "stand-in words of the watch view and the field note card (pictures 04 and 05), written with the screen; the editor's to replace",
    "made": "typed",
@@ -294,7 +294,7 @@
   {
    "name": "words/words",
    "file": "src/data/words.mjs",
-   "sha256": "640b0eb4d4433069d87a2f2dd432cc512744093fa1074fb82e6986e3c7a29eec",
+   "sha256": "c25f23ec1b688b9da8a539ce3133c315a6c731e8235a87b7eae73f348be904f2",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",

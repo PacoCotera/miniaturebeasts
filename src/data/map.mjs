@@ -59,7 +59,7 @@ export const AHEAD_RANGE = 3;   // a cell past the Probe's reach
 export const AHEAD_SHORE = 4;        // the realm's border ring, or the edge of the land with no land beyond it
 export const AHEAD_HIGH_CLIFFS = 5;  // the edge of the land, where his own place is a cliff
 export const AHEAD_MORE_LAND = 6;    // the edge of the land with a region beyond it
-export const AHEAD_FAR_LAND = 7;     // the edge of the land with the land beyond it in hand (status.ahead_slot: its slot in the atlas)
+export const AHEAD_FAR_LAND = 7;     // the edge of the land with the land beyond it in hand (status.ahead_kind: its LANDK_ kind)
 
 // The side he faces, for the "Ahead" words: open, a cliff the grids do not cross, or one of the two kinds of gate a side's code names.
 export const SIDE_OPEN = 0;
@@ -73,6 +73,12 @@ export const SIDE_CODE_BANK = 8;
 export const LAND_NONE = 0;
 export const LAND_UNBAKED = 1;
 export const LAND_BAKED = 2;
+// The kind of a land the game holds, for its word (data/land-beside.mjs LAND_BESIDE_KIND; state/realm.mjs realm_land_kind): the Meadows
+// and the lands beside them. The Hills and the Tallwood are the lands of the biomes downs and tallwood (land/biome.mjs open_two).
+export const LANDK_MEADOWS = 0;
+export const LANDK_CLIFFS = 1;
+export const LANDK_HILLS = 2;
+export const LANDK_TALLWOOD = 3;
 // the realm's atlas is ATLAS_W lands across and down; a land's slot is across + ATLAS_W * down (the Meadows': data/hold.mjs LAND_MEADOWS)
 export const ATLAS_W = 5;
 

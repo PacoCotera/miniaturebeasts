@@ -27,7 +27,7 @@ extern const char *const WORD_SLEEP_BAY_FULL[2];
 #define WORD_POD_MANY " pods"
 extern const char *const WORD_NUM_SMALL[4];
 #define WORD_START "Start"
-#define WORD_FAR "End it only at the start or a lit outpost: "
+#define WORD_FAR "End it only at the start: "
 #define WORD_ABOUT " \302\267 about "
 #define WORD_CELL_ONE " cell"
 #define WORD_CELL_MANY " cells"

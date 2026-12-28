@@ -104,6 +104,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     } else genome = opt("genome") ? JSON.parse(readFileSync(opt("genome"), "utf8")) : opt("seed") ? sampleIndividual(frame, rng(`${frame.species.id}:${opt("seed")}`), { kind: "random", seed: Number(opt("seed")) }) : typeSpecimen(frame);
     const t0 = Date.now();
     const { dir, manifest: m, count } = writeSketch(frame, genome, { verify: flag("verify"), cameras: cameras ?? speciesCameras(frame) });
-    console.log(`${frame.species.id}: ${count} images, genome ${m.genomeDigest} (sha256 ${m.genomeSha256.slice(0, 12)}), sketch ${m.sketch.hash.slice(0, 12)}${m.outputs.some((o) => o.clipped) ? ", some views clipped" : ""} → ${path.relative(process.cwd(), dir)} (${((Date.now() - t0) / 1000).toFixed(1)} s${flag("verify") ? ", verified byte-identical" : ""})`);
+    console.log(`${frame.species.id}: ${count} images, genome ${m.genomeDigest} (sha256 ${m.genomeSha256.slice(0,
+      12)}), sketch ${m.sketch.hash.slice(0,
+      12)}${m.outputs.some((o) => o.clipped) ? ", some views clipped" : ""} → ${path.relative(process.cwd(),
+      dir)} (${((Date.now() - t0) / 1000).toFixed(1)} s${flag("verify") ? ", verified byte-identical" : ""})`);
   }
 }

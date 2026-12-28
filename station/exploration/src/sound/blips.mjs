@@ -29,6 +29,8 @@ export function playNotes(notes) {
   try {
     ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume();
     let t = ac.currentTime;
-    for (const [hz, ms] of notes) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = hz; g.gain.setValueAtTime(0.04, t); g.gain.linearRampToValueAtTime(0, t + ms / 1000); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + ms / 1000); t += ms / 1000 * 0.8; }
+    for (const [hz, ms] of notes) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = hz;
+      g.gain.setValueAtTime(0.04, t); g.gain.linearRampToValueAtTime(0, t + ms / 1000); o.connect(g); g.connect(ac.destination); o.start(t);
+      o.stop(t + ms / 1000); t += ms / 1000 * 0.8; }
   } catch (e) { if (!warned) { warned = true; console.warn('no sound', e); } }
 }

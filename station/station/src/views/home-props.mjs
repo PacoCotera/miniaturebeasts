@@ -101,12 +101,20 @@ export function curlOfMibi(st, mb, nap, slot, settings, light, view) {
   return { id: day + (light === "day" ? "" : ":" + light), figure: pic.figure, request: { kind: "curl", id: day + (light === "day" ? "" : ":" + light), day, master, species: sp, stage: look.stage, view, factor: f, ...(lay ? { looks } : {}), ...(light === "day" ? {} : { light }) } };
 }
 // The request carries the pose only when it is not the anchor, and `owed` (poseFor's "habit key <habit>") when the pose given has one: a scene showing it is refused as a golden (main.mjs snapshot)
-export const mibiReq = (req, st, mb, size, settings, light = "day", view = "default", pose = "anchor", k = 1) => { const p = mibiPictureOf(st, mb, size, settings, light, view, pose, k), name = poseName(pose), owed = typeof pose === "string" ? null : pose?.owed; return req({ kind: "mibi", id: p.id, mibi: mb.id, stage: p.stage, species: S.speciesOf(mb), size: p.size, ...(p.looks ? { looks: p.looks, view } : {}), ...(p.coat ? { coat: p.coat } : {}), ...(p.factor ? { factor: p.factor, master: p.master } : {}), ...(light === "day" ? {} : { light }), ...(name !== "anchor" ? { pose: name } : {}), ...(owed ? { owed } : {}) }); };
+export const mibiReq = (req, st, mb, size, settings, light = "day", view = "default", pose = "anchor",
+  k = 1) => { const p = mibiPictureOf(st, mb, size, settings, light, view, pose, k), name = poseName(pose),
+  owed = typeof pose === "string" ? null : pose?.owed; return req({ kind: "mibi", id: p.id, mibi: mb.id, stage: p.stage,
+  species: S.speciesOf(mb), size: p.size, ...(p.looks ? { looks: p.looks, view } : {}), ...(p.coat ? { coat: p.coat } : {}),
+  ...(p.factor ? { factor: p.factor, master: p.master } : {}), ...(light === "day" ? {} : { light }),
+  ...(name !== "anchor" ? { pose: name } : {}), ...(owed ? { owed } : {}) }); };
 // The request object itself (not only its id), for a variant made from it (mibiVariantReq)
 export const mibiRequest = (st, mb, size, settings, light = "day", view = "default") => { let r = null; mibiReq((q) => { r = q; return q.id; }, st, mb, size, settings, light, view); return r; };
 // A still goes the way she faces (home.c): her picture turned over for the other way; facesLeft: her coat's picture is painted facing left.
 const stillTurn = (req, base, left) => ({ pictureM: mibiVariantReq(req, base, "mirror"), ...(left ? { facesLeft: true } : {}) });
-// The living window's people, shared by Home's glass, Idle's painting and (later) the Vivarium's whole: the residents at home (a seed each, the face steps the walk), the carried set asleep on the bed when docked, and the bed's state and its picture by the light (the Companion's mark is not drawn: the bed's `mark` is always ""). R: the spec's regions (resident sizes, bed rect and sleepers); req/ph: the view's request makers.
+// The living window's people, shared by Home's glass, Idle's painting and (later) the Vivarium's whole: the
+// residents at home (a seed each, the face steps the walk), the carried set asleep on the bed when docked, and
+// the bed's state and its picture by the light (the Companion's mark is not drawn: the bed's `mark` is always
+// ""). R: the spec's regions (resident sizes, bed rect and sleepers); req/ph: the view's request makers.
 
 // The rest (the game designer's R1): awake or asleep by the Station time, a pure function over the whole household. Each sleep group settles and wakes across a window (rules.windowS) that opens at its light change, one
 // resident at a time in the window's order (settle: elder, juvenile, adult; wake: juvenile, adult, elder; inside a stage by seed, then id): member k of n flips at window start + ⌊k·W/n⌋ + (seed mod max(1, ⌊W/(2n)⌋)) s.
@@ -115,7 +123,43 @@ const stillTurn = (req, base, left) => ({ pictureM: mibiVariantReq(req, base, "m
 const secOf = (hhmm) => { const [h, mm] = hhmm.split(":").map(Number); return h * 3600 + mm * 60; };
 // The sleep group of a resident (R4b: shownOf reads it too): nocturnal (rules.nocturnal, every stage), early (every elder and rules.early.species), diurnal (the rest).
 export const groupOf = (r, rules) => (rules.nocturnal.includes(r.species) ? "nocturnal" : rules.early.stages.includes(r.stage) || rules.early.species.includes(r.species) ? "early" : "diurnal");
-export function restOf(here, time, rules) {
+// One grown mibi stays up in the evening. Who: of the grown mibis at home that are not of the nocturnal group (they are awake at night anyway) and can still be offered a moment this turn, the one whose last care moment
+// is longest ago (care.lastTurn, never = -1 first, then the lower id); a kind with a care moment is picked before one without. She is up until she has been offered her moment in the evening (finished or let pass):
+// then `st.upTrip` keeps the number of the last ended expedition, and nobody is up until another expedition has ended (a higher number). An older save has no `upTrip`: nobody has had the evening's moment yet.
+// `on` (the id of a moment that is on now) keeps her up while it lasts. Returns her id or null; restOf takes it as its last argument and keeps her awake.
+export const lastTrip = S.lastTripNum;
+const waitsForWalk = (st) => Number.isInteger(st.upTrip) && st.upTrip === lastTrip(st);
+function pickUp(st, grown) {
+  const open = grown.filter((mb) => C.lastTurn(mb) !== (st.turn | 0)), withCare = open.filter(C.hasCare), pick = (withCare.length ? withCare : open).slice().sort((one, two) => C.lastTurn(one) - C.lastTurn(two) || one.id - two.id)[0];
+  return pick ? String(pick.id) : null;
+}
+export function upOf({ st, sv, settings }, time, rules, on = null) {
+  if (time == null || !rules) return null;
+  const grown = S.homeMibis(st, sv).filter((mb) => S.mibiStage(st, mb, settings) !== "juvenile" && !rules.nocturnal.includes(S.speciesOf(mb)));
+  if (on != null && grown.some((mb) => String(mb.id) === String(on))) return String(on);
+  return waitsForWalk(st) ? null : pickUp(st, grown);
+}
+const recordsOf = (ctx, list) => list.map((mb) => ({ id: String(mb.id), seed: hash(mb.id), species: S.speciesOf(mb), stage: S.mibiStage(ctx.st, mb, ctx.settings) }));
+// restOf over a list of the household's mibis (the one place that builds its records): the rule above applied.
+// A newcomer: a juvenile who left her capsule while her sleep group was in its night (st.newcomers, written by leaveCapsule: { id, at, trip }).
+// She is awake in her room for the rest of that night only: until her group's morning, or until an expedition has ended and docked since (a higher number than `trip`). She is not the one upOf picks.
+const newcomerAwake = (ctx, mb, rules, now) => {
+  const hit = (ctx.st.newcomers || []).find((row) => String(row.id) === String(mb.id)); if (!hit || hit.trip !== lastTrip(ctx.st) || S.mibiStage(ctx.st, mb, ctx.settings) !== "juvenile") return false;
+  const day = new Date(hit.at), at = day.getHours() * 3600 + day.getMinutes() * 60 + day.getSeconds(), group = groupOf({ species: S.speciesOf(mb), stage: "juvenile" }, rules);
+  if (!nightOf({ species: S.speciesOf(mb), stage: "juvenile" }, at, { rest: rules })) return false;   // hatched by day: nothing changes
+  return now >= hit.at && now < hit.at + (((secOf(rules.wake[group]) - at) % 86400 + 86400) % 86400) * 1000;
+};
+export function restHere(ctx, time, rules, list, on = null) {
+  const out = restOf(recordsOf(ctx, list), time, rules, upOf(ctx, time, rules, on)), now = Date.now();
+  for (const mb of list) if (newcomerAwake(ctx, mb, rules, now)) out[String(mb.id)] = "awake";
+  return out;
+}
+// Is she the one who is up in the evening right now (up only because of the rule: without it she would be asleep)? Asked just before her moment is offered.
+export const upInEvening = (ctx, time, rules, mibi) => upOf(ctx, time, rules) === String(mibi.id) && restOf(recordsOf(ctx, S.homeMibis(ctx.st, ctx.sv)), time, rules)[String(mibi.id)] === "asleep";
+// She was offered her moment in the evening: nobody is up until another expedition has ended.
+export const upDone = (st) => { st.upTrip = lastTrip(st); };
+// ctx: { st, sv, settings }
+export function restOf(here, time, rules, up = null) {
   const W = rules.windowS, out = {}, groupOf_ = (r) => groupOf(r, rules);
   const flips = {};   // id -> { settle, wake } in seconds of the day
   const rank = (dir, start, members) => {
@@ -128,6 +172,7 @@ export function restOf(here, time, rules) {
     for (const [t, members] of byStart) rank(dir, t, members);
   }
   for (const r of here) { const { settle, wake } = flips[r.id], t = ((time % 86400) + 86400) % 86400; out[r.id] = (settle <= wake ? t >= settle && t < wake : t >= settle || t < wake) ? "asleep" : "awake"; }   // asleep from the settle flip to the wake flip, wrapping midnight
+  if (up != null && out[up] !== undefined) out[up] = "awake";   // the one who stays up in the evening (upOf)
   return out;
 }
 // The rhythm band of a moment (pure; no clock): { max, sun, loop }. max: the travelling ceiling (vivarium.json rules.day); sun: the sun rest ({ max, stages }) or null; loop: the number of the day loop the time is in, or -1 on the real clock.
@@ -177,7 +222,9 @@ export function movingProp(mb, stage, req, m, parts = ["walk", "shadow"]) {
   const out = { set: sp }; for (const k of parts) out[k] = req({ kind: "moving", id: I[k] }); return out;
 }
 
-// m: { st, sv, settings, light, view, time, now (ms), restRules, rules (vivarium.json rules: rules.show gives the cap), ui: { focus, meet } mibi ids, arrived (the travellers that came home since the walk began), motionSets, noBed, room }. R: the spec's regions; max: Home's own cap (home.json regions.resident.max) when lower than rules.show.max.
+// m: { st, sv, settings, light, view, time, now (ms), restRules, rules (vivarium.json rules: rules.show gives the cap),
+// ui: { focus, meet } mibi ids, arrived (the travellers that came home since the walk began), motionSets, noBed, room
+// }. R: the spec's regions; max: Home's own cap (home.json regions.resident.max) when lower than rules.show.max.
 // A mibi in the carried set is never drawn in a room (R4b, docked or away): `here` leaves it out, its place stays reserved in the room (state.inRoom) and its tile in the rail says where it is. Resters (shownOf) stay in `residents` with shown false and where they rest
 // (restAt: bed, curl or out): the face finishes their trip first. The bed is the resters' alone: a rester that has a curl takes a place on it in rest order (Roots only), and its sleeper is listed in bed.sleepers (rester, shown false) beside its entry in residents.
 // A resident in her care pose, held where she is: the picture, her figure, and when the ring starts and ends.
@@ -201,7 +248,7 @@ export function livingOf(m, R, req, ph, L) {
     const look = lookOf(st, mb, size, settings), figure = curl ? curl.figure : nap && !standing ? null : figureOf(st, mb, size, settings, m.view ?? "home");
     return { id: String(mb.id), name: mb.name, stage: look.stage, picture: curl ? req(curl.request) : pic(mb, size), ...(figure ? { figure } : {}), waiting: false, ...extra };
   };
-  const rules = m.rules ?? null, rest = m.time != null && m.restRules ? restOf(here.map((mb) => ({ id: String(mb.id), seed: hash(mb.id), species: S.speciesOf(mb), stage: stageOf(mb) })), m.time, m.restRules) : null;   // the residents at home; never one out
+  const rules = m.rules ?? null, rest = m.time != null && m.restRules ? restHere(m, m.time, m.restRules, here, m.care?.id ?? null) : null;   // the residents at home; never one out
   // who is shown (R4b): at most rules.show.max, Home's own cap when lower; the focused mibi and the one met are always among them, then the fresh
   const max = rules ? Math.min(rules.show.max, R.resident.max ?? rules.show.max) : Infinity, ui = { focus: m.ui?.focus ?? null, meet: m.ui?.meet ?? null };
   const rec = rules && m.time != null ? here.map((mb) => { const r = { id: String(mb.id), species: S.speciesOf(mb), stage: stageOf(mb) }; return { id: r.id, stage: r.stage, born: mb.born ?? 0, night: nightOf(r, m.time, rules), fresh: freshOf(r, mb.roomSince, m.now, m.time, rules), roomSince: mb.roomSince ?? null }; }) : [];

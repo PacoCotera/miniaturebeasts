@@ -8,7 +8,9 @@ import { frameOf } from "./genome.mjs";
 
 export function guideModel(st, id, settings) {
   const fr = frameOf(id), fg = Lib.fieldGuide(st, id, settings), wish = Lib.wishOf(st, id); if (!fr || !fg) return null;
-  const cols = fg.chapters.map((c) => ({ id: c.id, name: c.name, sealed: c.sealed, traits: c.sealed ? [] : c.traits.map((t) => ({ id: t.id, name: t.name, looks: t.possible, found: t.found.slice().sort((a, b) => t.possible.indexOf(a) - t.possible.indexOf(b)), more: t.more, pinned: wish[t.id] ?? null })) }));
+  const cols = fg.chapters.map((c) => ({ id: c.id, name: c.name, sealed: c.sealed,
+    traits: c.sealed ? [] : c.traits.map((t) => ({ id: t.id, name: t.name, looks: t.possible,
+    found: t.found.slice().sort((a, b) => t.possible.indexOf(a) - t.possible.indexOf(b)), more: t.more, pinned: wish[t.id] ?? null })) }));
   return { id, fr, cols, complete: fg.complete };
 }
 const traitAt = (model, c, r) => model.cols[c]?.traits[r] ?? null;

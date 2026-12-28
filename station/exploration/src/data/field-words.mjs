@@ -7,7 +7,7 @@ export const PRESS_TEXT = {
   docked: 'Docked · lift the Companion to explore',
   broken: 'The Probe is broken · docking mends it free',
   deepNeeds: 'Deep ground starts down a narrow burrow · a Tuikis digs it out',
-  endFar: (where) => 'End it only at the start or a lit outpost: ' + where,
+  endFar: (where) => 'End it only at the start: ' + where,
   newWorld: (seed) => 'Only the map changes. Your mibis and everything else stay · Confirm again' + (seed != null ? ' · same seed ' + seed + ' from the address' : ''),
   patched: 'Shield patched',
   patchedLog: (energy) => 'Patched the shield (' + energy + ' Energy)',

@@ -12,7 +12,7 @@ import { HOW_NIGHT } from '../data/night.mjs';
 import {
   game_events_clear, game_msg_clear, game_set_msg, game_emit, game_set_phase, game_set_carry, game_count_exp, game_here, game_last_in_take,
 } from '../state/game.mjs';
-import { GS_NONE } from '../data/hold.mjs';
+import { GS_NONE, MAT_D } from '../data/hold.mjs';
 import {
   hold_clear, hold_pod_take, podw_put_her, podw_set_id, podw_set_night, end_places, end_hold_empty, end_sleeper, end_branch
 } from '../state/hold.mjs';
@@ -25,7 +25,7 @@ import { idle_way_of } from './idle-way.mjs';
 
 import { dock_trip_note } from './dock.mjs';
 import { weather_set_anchor, weather_keep } from '../state/weather.mjs';
-import { bay_seal, report_set, trip_camp, trip_met_clear } from '../state/bay.mjs';
+import { bay_seal, report_set, trip_camp, trip_walk_clear } from '../state/bay.mjs';
 import { world_slot } from '../state/world.mjs';
 import { reach_of, REACH_CELLS } from '../state/reach.mjs';
 
@@ -68,7 +68,7 @@ function walk_tier(game, world) {
   return tier;
 }
 
-const SEAL = { found: 0, total: 0, sealed: -1, pods: 0 };   // what end_seal counts of the reach, and the crate it made
+const SEAL = { found: 0, total: 0, sealed: -1, pods: 0, data: 0 };   // what end_seal counts, the crate it made, the hold's Data
 const NO_CRATE = { sealed: -1, pods: 0 };                   // the card of an end that sealed none
 
 // The Bay is full and nothing seals: the sleeper is set on the ground, asleep, beside him in a place (the reference's leaveSleepers); from
@@ -131,6 +131,7 @@ function report_kind(branch, plain) {
 function end_seal(game, world, branch, expedition_count, trip) {
   SEAL.sealed = -1;
   SEAL.pods = 0;
+  SEAL.data = game.hold.mat[MAT_D];   // the card's '+N Data' is what the crate's tile says
   if (end_hold_empty(game.hold)) return report_kind(branch, REP_EMPTY);
   if (game.bay.count >= BAY) {
     leave_sleeper(game, world);
@@ -158,6 +159,16 @@ function end_clear(game) {
   her_fruit_put(game.her, -1, -1);   // what the walk held does not outlast it
 }
 
+// The days the expedition lasted, counted from the day it set out on; 0 when that day is not known (an old save's), never a wrong number.
+function end_days(game) {
+  return game.out_day >= 0 ? game.days - game.out_day + 1 : 0;
+}
+
+// No night passed since the set-out; an unknown set-out day is the day the game was loaded on, for this test only.
+function waited_day(game) {
+  return game.days === (game.out_day >= 0 ? game.out_day : game.load_day);
+}
+
 // "End expedition", ✓ in the Case: the expedition ends and the report is on view. Nothing explored seals nothing and the finds stay; an
 // empty hold seals none; a full Bay keeps the finds in the hold; else the hold goes into the next place of the Bay as one crate. A Loika's
 // pod that slept through the night goes home in the crate (END_NIGHT), or, with the Bay full, is set on the ground beside him.
@@ -171,15 +182,15 @@ export function end_run(game, world) {
   const places = end_places(game);
   const branch = end_branch(game);
   end_weather(game, branch, trip);
-  const days = game.days + 1;
+  const days = end_days(game);
   const tier = walk_tier(game, world);
   game_set_phase(game, PHASE_SEALED);
   end_plates(game, branch);   // a break: nothing is sealed, the hold is emptied and the plates are 0, explored or not
   // nothing explored and no night passed: the world waits, the finds stay in the hold (a break loses them), the expedition's number holds
-  if (places === 0 && game.days === 0) {
-    const waited = report_kind(branch, REP_WAITED);
-    report_set(game.report, { kind: waited, number: expedition_count, days, places, tier, data: 0, acts: game.moments }, NO_CRATE);
-    trip_met_clear(game.trip);
+  if (places === 0 && waited_day(game)) {
+    report_set(game.report, { kind: report_kind(branch, REP_WAITED), number: expedition_count, days, places, tier,
+      data: game.hold.mat[MAT_D], acts: game.moments }, NO_CRATE);
+    trip_walk_clear(game.trip);
     game_emit(game, EV_ENDED, branch, -1);
     return branch;
   }
@@ -187,8 +198,8 @@ export function end_run(game, world) {
   game_last_in_take(game);   // this expedition's places are the last expedition's (:3919); a waited end, returned above, leaves them
   dock_trip_note(game, world, expedition_count, days, places);   // every ended expedition is a trip for the Station, an empty one too
   const kind = end_seal(game, world, branch, expedition_count, trip);
-  trip_met_clear(game.trip);
-  report_set(game.report, { kind, number: expedition_count, days, places, tier, data: 0, acts: game.moments }, SEAL);
+  trip_walk_clear(game.trip);
+  report_set(game.report, { kind, number: expedition_count, days, places, tier, data: SEAL.data, acts: game.moments }, SEAL);
   game_emit(game, EV_ENDED, branch, SEAL.sealed);
   return branch;
 }

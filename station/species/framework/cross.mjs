@@ -164,7 +164,9 @@ export function identity(frame, x, y) {
 // Both measures, and whether the pedigree is known on both sides (else identity is the caution).
 export function relatedness(frame, a, b, lookup = () => null) {
   // A cross child's or a shed pod's pedigree is known only when every recorded parent resolves.
-  const known = (x) => { const g = genomeOf(x); if (g.origin?.kind !== "cross" && g.origin?.kind !== "shed") return true; if (idOf(x) != null && x.parents) return x.parents.length === 2 && x.parents.every((p) => (p != null && typeof p === "object" ? p.id != null : lookup(p))); return (g.origin.parents ?? []).every((p) => lookup(p)); };
+  const known = (x) => { const g = genomeOf(x); if (g.origin?.kind !== "cross" && g.origin?.kind !== "shed") return true;
+    if (idOf(x) != null && x.parents) return x.parents.length === 2 && x.parents.every((p) => (p != null &&
+    typeof p === "object" ? p.id != null : lookup(p))); return (g.origin.parents ?? []).every((p) => lookup(p)); };
   return { kinship: kinship(a, b, lookup), identity: identity(frame, a, b), pedigreeKnown: known(a) && known(b) };
 }
 
@@ -200,7 +202,9 @@ export function cross(frame, x, y, opts = {}) {
   const a = genomeOf(x), b = genomeOf(y);
   const k = clamp(opts.kinship ?? kinship(x, y, lookup), 0, 0.5);
   const loci = drawLoci(frame, a, b, k, opts);
-  return { schema: "mb-genome/2", species: frame.species.id, frameVersion: frameVersionOf(frame), loci, origin: { kind: "cross", parents: [genomeDigest(a), genomeDigest(b)], ...(idOf(x) != null && idOf(y) != null ? { parentIds: [idOf(x), idOf(y)] } : {}), kinship: round6(k), spread, penalty, strength } };
+  return { schema: "mb-genome/2", species: frame.species.id, frameVersion: frameVersionOf(frame), loci,
+    origin: { kind: "cross", parents: [genomeDigest(a), genomeDigest(b)],
+    ...(idOf(x) != null && idOf(y) != null ? { parentIds: [idOf(x), idOf(y)] } : {}), kinship: round6(k), spread, penalty, strength } };
 }
 
 // The child's copies from two parents' genomes at kinship k (the cross's draw, and the shed pod's).

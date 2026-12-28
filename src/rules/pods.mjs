@@ -4,8 +4,10 @@
 // the world turn; for a Loika's pod no turn: a wild Loika's young is settled from the start of the world). Writes only through state/.
 import { EV_TOOK_POD, MSG_TOOK_POD, MSG_CASE_FULL, MSG_PUT_DOWN } from '../data/codes.mjs';
 import {
-  HOW_SLAB, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX, LAND_MEADOWS, WORLD_POD_MAX, PUT_NONE, PUT_OK, PUT_NO_ROOM, PUT_BESIDE,
+  HOW_SLAB, HOW_GROUND, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX, LAND_MEADOWS, WORLD_POD_MAX,
+  PUT_NONE, PUT_OK, PUT_NO_ROOM, PUT_BESIDE,
 } from '../data/hold.mjs';
+import { HILLS_POD_TENTHS, HILLS_POD_ID } from '../data/hills-pods.mjs';
 import { pod_id_spell, pod_id_digits } from '../data/pod-id.mjs';
 import { HOME_KINDS } from '../data/home-kinds.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
@@ -16,6 +18,7 @@ import {
   podw_shown_at, podw_put, podw_put_her, podw_set_id, podw_set_name, podw_remove, podw_set_out,
   hold_pod_put_her, hold_pod_set_id, hold_pod_set_gs,
   hold_pod_set_got, hold_pod_set_atlas, hold_pod_set_name, hold_pod_set_bur, hold_pod_take, podw_set_buried, podw_set_night,
+  podw_set_ground,
   hold_sample_set_id, hold_sample_set_whose, podw_show
 } from '../state/hold.mjs';
 import { bay_pod_set_gs, bay_pod_set_name, bay_sample_set_id, bay_sample_set_whose } from '../state/bay.mjs';
@@ -23,6 +26,7 @@ import { roster_sp } from '../state/roster.mjs';
 import { dice_start, dice_int, dice_str, dice_bytes, dice_end } from './dice.mjs';
 import { hold_pod_room, hold_sample_id } from './hold.mjs';
 import { stand_pod_free } from './stand.mjs';
+import { tile_free } from './dock-return.mjs';
 import { seen_is_seen } from './seen.mjs';
 import { day_part } from '../state/night.mjs';
 
@@ -127,6 +131,29 @@ export function pods_settle(game) {
   pods_settle_names(game);
   settle_hold(game, game.trip.seed);
   for (let crate = 0; crate < game.bay.count; crate++) settle_crate(game.bay, crate, game.trip.seed);
+}
+
+// He comes into the Hills' place `game.cell` for the first time: HILLS_POD_TENTHS times in 10 a pod is buried on one of its free pod slots,
+// hidden as a returned one is (rules/dock-return.mjs), of the kind a slab's pod would be. The seed, the land and the place draw it, so the
+// same place gives the same answer; a dug pod leaves the list, so nothing is dug twice. Returns 1 when one was laid, else 0.
+export function pods_hills_place(game, lv) {
+  const seed = game.trip.seed;
+  const draw = dice_int(dice_int(dice_str(dice_int(dice_start(), seed), 'hillpod'), game.trip.atlas), game.cell);
+  const pods = game_here(game).pod;
+  if (dice_end(draw) % 10 >= HILLS_POD_TENTHS || pods.count >= WORLD_POD_MAX) return 0;
+  let free = 0;
+  for (let i = 0; i < lv.pod_n; i++) free += tile_free(game, lv, lv.pod_x[i], lv.pod_y[i]);
+  if (free === 0) return 0;
+  const slot = dice_int(dice_int(dice_str(dice_int(dice_start(), seed), 'hillslot'), game.trip.atlas), game.cell);
+  let pick = dice_end(slot) % free;
+  let at = 0;
+  for (let i = 0; i < lv.pod_n; i++) {
+    if (tile_free(game, lv, lv.pod_x[i], lv.pod_y[i]) === 1 && pick-- === 0) at = lv.pod_y[i] * 256 + lv.pod_x[i];
+  }
+  podw_put(pods, at & 255, at >> 8, lv.ground, HOW_GROUND);
+  podw_set_ground(pods, pods.count - 1, pods_slab_kind(game.roster, seed, game.cell, 0), HILLS_POD_ID + game.cell);
+  podw_set_buried(pods, pods.count - 1, 1, 1);
+  return 1;
 }
 
 // The pod in sight on tile (x, y) as its place in the list, or -1 (a hidden pod is nothing to act on).

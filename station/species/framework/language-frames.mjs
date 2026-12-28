@@ -51,7 +51,9 @@ export const LAYOUT_POOL = ["bands", "patches", "saddle", "gradient", "back-spot
 // The Markings trait reads the layout, not the switch (release 21a): plain (the switch off), then the five layouts. Words OWED to the copywriter.
 export const MARKINGS_LOOKS = ["plain", "back-spots", "saddle", "gradient", "bands", "patches"].map((l) => LAYOUT_WORD[l]);
 // Tint's two ends by land: the way the colour moves 12 degrees either side of the land's own (the copywriter, 6 Nov 2026)
-export const TINT_ENDS = { all: ["redder", "yellower"], mixed: ["redder", "yellower"], woods: ["redder", "yellower"], tallwood: ["yellower", "greener"], thickets: ["bluer", "redder"], fells: ["redder", "yellower"], downs: ["bluer", "pinker"], marsh: ["yellower", "greener"], tarns: ["greener", "bluer"], meres: ["greener", "bluer"] };
+export const TINT_ENDS = { all: ["redder", "yellower"], mixed: ["redder", "yellower"], woods: ["redder", "yellower"],
+  tallwood: ["yellower", "greener"], thickets: ["bluer", "redder"], fells: ["redder", "yellower"], downs: ["bluer", "pinker"],
+  marsh: ["yellower", "greener"], tarns: ["greener", "bluer"], meres: ["greener", "bluer"] };
 
 // Records locked at a neutral value in every language frame (the value is the one the language allows).
 const NEUTRAL = {
@@ -138,7 +140,9 @@ export function pupilZoneContrast(kindId) {
   // rim and the rim is 0.30 L or more from the pupil. The rim is coat.pale (registry eye.rim), not a face patch and not an exception.
   const rimL = LANGUAGE.eye.paleRim.L, carries = !!k0(kindId).eyes.paleRim;
   const plain = atType >= PUPIL_ZONE_CONTRAST, rimPass = carries && Math.abs(rimL - pupil) >= PUPIL_ZONE_CONTRAST;
-  return { kind: kindId, zone: zone.name, zoneL: r3(zone.L), pupilL: r3(pupil), dLType: r3(atType), dLDarkest: r3(darkest), plainPass: plain, rim: carries, rimL: carries ? r3(rimL) : null, dLRim: carries ? r3(Math.abs(rimL - pupil)) : null, pass: plain || rimPass, passBand: darkest >= PUPIL_ZONE_CONTRAST || rimPass };
+  return { kind: kindId, zone: zone.name, zoneL: r3(zone.L), pupilL: r3(pupil), dLType: r3(atType), dLDarkest: r3(darkest),
+    plainPass: plain, rim: carries, rimL: carries ? r3(rimL) : null, dLRim: carries ? r3(Math.abs(rimL - pupil)) : null, pass: plain ||
+    rimPass, passBand: darkest >= PUPIL_ZONE_CONTRAST || rimPass };
 }
 const k0 = (id) => kindOf(LANGUAGE, id);
 // The pool the frame opens: the registry's pool less any colour that fails the contrast check. The default (the first)
