@@ -11,7 +11,7 @@ import {
   WORD_FAR, WORD_START, WORD_ABOUT, WORD_CELL_ONE, WORD_CELL_MANY, WORD_WAYS, WORD_WAITS, WORD_FULL_BAY, WORD_SEALS, WORD_SEALS_TAIL,
   WORD_MENDS_SHIELD, WORD_SLEEP_SEALS, WORD_SLEEP_TAIL, WORD_SLEEP_BAY_FULL, WORD_THE_SUPPLIES, WORD_PLUS, WORD_AND, WORD_SUPPLIES,
   WORD_POD_ONE, WORD_POD_MANY, WORD_NUM_SMALL, WORD_TALLY_ONE, WORD_TALLY_MANY, WORD_ENDED, WORD_DAYS, WORD_PLACES, WORD_SEALED,
-  WORD_EXPEDITION, WORD_DAYS_UNKNOWN,
+  WORD_EXPEDITION, WORD_DAYS_UNKNOWN, WORD_HOME_AGAIN, WORD_AT_STATION,
   WORD_NOTHING_EXPLORED, WORD_WORLD_WAITS, WORD_BAY_FULL, WORD_EMPTY_CRATE, WORD_BROKE, WORD_BROKE_PODS, WORD_BROKE_EMPTY, WORD_BROKE_LOST,
   WORD_BROKE_MENDS, WORD_YIELD, WORD_TIER, WORD_CRATES_SEALED, WORD_STATION_TAKES, WORD_CRATE_NAME, WORD_CRATE_WHEN, WORD_CRATE_HAS,
   WORD_MEANWHILE, WORD_WORLD_TURN,
@@ -132,6 +132,21 @@ export function end_lines_outcome(rep, pods, out, strike) {
   } else if (rep.kind === REP_EMPTY) {
     out.head = WORD_EMPTY_CRATE;
   }
+}
+
+// True when the sealed screen says the crate is at the Station: the Companion sits docked, the Station has taken its crates (the Bay is
+// empty) and the last report is of a walk that sealed a crate. An empty walk seals none: its screen stays as it is.
+export function end_lines_home(game) {
+  return game.dock.seated !== 0 && game.bay.count === 0 && game.report.kind === REP_SEALED;
+}
+
+// That screen's block: "Home again", "Your crate is at the Station.", and the trip from the report alone: "Expedition 3 · 2 pods"
+// (no trip line when the report holds no pod: the record does not know of finds or supplies).
+export function end_lines_home_outcome(rep, out) {
+  out.head = WORD_HOME_AGAIN;
+  out.lines.length = 0;
+  out.lines.push(WORD_AT_STATION);
+  if (rep.pods > 0) out.lines.push(WORD_EXPEDITION + rep.number + ' · ' + plural(rep.pods, [WORD_POD_ONE, WORD_POD_MANY]));
 }
 
 // Under the crates: "2 crates sealed · dock to transfer", then what the Station does.

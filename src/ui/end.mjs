@@ -23,13 +23,16 @@ import { MID } from './text.mjs';
 import { end_branch, end_seals, end_tally, end_tally_shown, end_sleeper } from '../state/hold.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import {
-  end_lines_preview, end_lines_mend, end_lines_tally_word, end_lines_title, end_lines_outcome, end_lines_bay, end_lines_station,
+  end_lines_preview, end_lines_mend, end_lines_tally_word, end_lines_title, end_lines_outcome, end_lines_home, end_lines_home_outcome,
+  end_lines_bay, end_lines_station,
   end_lines_turn_head,
   end_lines_turn,
 } from './end-lines.mjs';
 import { lines_goal, lines_message } from './lines.mjs';
 import { MSG_NONE } from '../data/codes.mjs';
-import { WORD_LIFT_TO_EXPLORE, WORD_DOCKED_LIFT, WORD_PROBE_BROKEN } from '../data/dock-words.mjs';
+import {
+  WORD_LIFT_TO_EXPLORE, WORD_LIFT_TO_GO_OUT, WORD_DOCKED_LIFT, WORD_DOCKED_LIFT_OUT, WORD_PROBE_BROKEN,
+} from '../data/dock-words.mjs';
 import { tally_mark, sealed_back, crate_draw, crate_free_draw } from '../render/end.mjs';
 import { screen_root, screen_hide_message, message_show } from './screen.mjs';
 import {
@@ -263,11 +266,13 @@ function goal_forms(game, st) {
 // Station has them · 2 pods"), else points at the Dock key while a crate waits.
 function sealed_words(game, st) {
   const bay_words = game.bay.count > 0 ? type_clean(end_lines_bay(game.bay.count)) : '';
-  if (game.dock.seated !== 0)
+  if (game.dock.seated !== 0) {
+    const home = end_lines_home(game);
     line_show(obj.row, {
-      ok: type_clean(WORD_LIFT_TO_EXPLORE), back: type_clean(WORD_MENU), dim: true, forms: [type_clean(WORD_DOCKED_LIFT)],
+      ok: type_clean(home ? WORD_LIFT_TO_GO_OUT : WORD_LIFT_TO_EXPLORE), back: type_clean(WORD_MENU), dim: true,
+      forms: [type_clean(home ? WORD_DOCKED_LIFT_OUT : WORD_DOCKED_LIFT)],
     });
-  else if (game.dock.broken !== 0)
+  } else if (game.dock.broken !== 0)
     line_show(obj.row, { ok: type_clean(WORD_NEXT), back: type_clean(WORD_MENU), dim: true, forms: [type_clean(WORD_PROBE_BROKEN)] });
   else line_show(obj.row, { ok: type_clean(WORD_NEXT), back: type_clean(WORD_MENU), forms: bay_words === '' ? [] : [bay_words] });
   if (st.msg_kind !== MSG_NONE) message_show(type_clean(lines_message(st, '')), -1, 0);
@@ -287,6 +292,8 @@ CARD[REP_WAITED] = { ...CARD_PLAIN, turn: 0 };
 CARD[REP_SEALED] = { ...CARD_PLAIN, gap: 0, gap_one: SEALED_GAP_ONE };
 CARD[REP_KEPT] = { ...CARD_PLAIN, head: COL_AMBER };
 CARD[REP_EMPTY] = { ...CARD_PLAIN, none: 1 };
+// the Station has the crate: no crate of the Bay is drawn, the lines are the report's own
+const CARD_HOME = { ...CARD_PLAIN, gap: 0, gap_one: SEALED_GAP_ONE };
 CARD[REP_BREAK] = { ...CARD_PLAIN, head: COL_CORAL, lines: BREAK_LINE, ended: 0 };
 CARD[REP_BREAK_WAITED] = { ...CARD[REP_BREAK], turn: 0 };
 
@@ -294,7 +301,7 @@ CARD[REP_BREAK_WAITED] = { ...CARD[REP_BREAK], turn: 0 };
 // step (to the next row) }, and the Bay's crates as a row of their own
 // ({ crates: 1 when the empty crate of this walk takes the first free place, else 0, step }).
 function sealed_rows(game, rep) {
-  const card = CARD[rep.kind];
+  const card = end_lines_home(game) ? CARD_HOME : CARD[rep.kind];
   const rows = [];
   outcome_rows(card, rows);
   bay_rows(game, card, rows);
@@ -346,6 +353,7 @@ export function sealed_show(view, hart, game, st) {
   lv.obj_set_pos(obj.line, 0, BAR_H + VIEW_H);
   sealed_words(game, st);
   end_lines_outcome(rep, rep.pods, outcome, game.strike);
+  if (end_lines_home(game)) end_lines_home_outcome(rep, outcome);
   let y = SEALED_Y;
   for (const row of sealed_rows(game, rep)) {
     if (row.crates === undefined) {
