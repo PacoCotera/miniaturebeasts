@@ -33,3 +33,8 @@ export function gift_reed_has(world, cell) {
   for (let slot = 0; slot < lv.feat_n; slot++) if (lv.feat_kind[slot] === FEAT_CUP) return true;
   return false;
 }
+
+// The Call read the eight places round from the knoll top of `cell` (-1: he is off the knoll again). Not saved.
+export function game_knoll_read(game, cell) {
+  game.knoll_read = cell;
+}
