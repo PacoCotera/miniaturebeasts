@@ -100,6 +100,7 @@ function cardOfLifted(context, lifted, pods) {
 // what ✓ says when a crate is done (its receipt, or an empty crate): on to the next crate while one waits; the last goes to the Nursery
 // when pods came home, else back to the room
 const readAgain = (state) => state.back.from === "bench";   // Home's Last trip: ✓ and ← both come back to the Companion's page
+const receiptBack = (Sg, state) => (readAgain(state) ? Sg.bench : Sg.room);   // where ← from a receipt goes
 const lastWord = (Sg, state) => (state.queue.length ? Sg.last.crate : state.back.arrival ? Sg.receiptWords.toNursery : readAgain(state) ? Sg.receiptWords.toBench : Sg.receiptWords.toRoom);
 
 // the middle of the foot: how many things are left to unpack
@@ -270,7 +271,7 @@ export function crateBuild(model, spec) {
     const pitch = { label: model.frame.type.roles[page.rows.label].pitch, line: model.frame.type.roles[page.rows.line].pitch };
     const receipt = receiptOf({ st, Sg, crate, state, req, page, pitch, lines: (text) => wrapCount(measure, text, page.w) }, pic);
     regions.receipt = receipt.regions;
-    line = { ok: receipt.ok, subject: receipt.subject, back: readAgain(state) ? Sg.bench : Sg.room, need: "" };
+    line = { ok: receipt.ok, subject: receipt.subject, back: receiptBack(Sg, state), need: "" };
   } else if (!state.opened) {
     regions.sealed = { crate: pic(SEALED_PICTURES[0], [432, 272]), shadow: pic(SEALED_PICTURES[1], [432, 24]) };
     const count = crate.things.length;
