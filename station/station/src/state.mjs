@@ -73,10 +73,10 @@ export function drawName(st, pool = {}) {
   for (const c of namePool(pool)) { const k = nameKey(c); if (/\d/.test(c) || [...c].length > NAME_MAX || used.has(k)) continue; st.namesUsed.push(k); return c; }
 }
 export const PLACE_WORD = { meadow: "meadow", pond: "pond edge", rock: "rock field", wood: "wood", cave: "cave" };
-// Where something lay, as a phrase after "found": in the meadow, at the pond
-// edge, by the rocks, in the wood (one place for the pod's page and the cassette's).
+// Where something lay, as a phrase after "found" or "left" (the editor's ground table, one place for every screen that says a pod's ground):
+// in the meadow, at the pond edge, in the rock field, in the wood, in the cave.
 export const PLACE_AT = {
-  meadow: "in the meadow", pond: "at the pond edge", rock: "by the rocks", wood: "in the wood", cave: "in the cave"
+  meadow: "in the meadow", pond: "at the pond edge", rock: "in the rock field", wood: "in the wood", cave: "in the cave"
 };
 export const placeAt = (place) => PLACE_AT[place] ?? "in the wild";
 // The origin line is one sentence: "Found <where>, <what happened>." Each half is at most 24 characters with its comma or full stop, so the sentence breaks after the comma (design/style-guide/station-layouts.md, Pods, Origin).
@@ -1573,7 +1573,7 @@ export function pageLens(st, m, chapterId, traitId) {
   if (!free && !lensSamples(m)) return { ok: false, held: true };
   if (!free) m.samples.splice(m.samples.indexOf(careSamples(m)[0]), 1);   // the oldest care sample goes: the newest line stays
   pg.carried[t.id] = true;
-  logEv(st, "Lens on " + m.name + "'s " + t.name + (free ? " · free" : " · a sample"));
+  logEv(st, "Lens on " + m.name + "'s " + t.name + (free ? " · free" : " · a find"));
   return { ok: true, trait: t, spent: !free };
 }
 const sightsOf = (m, t) => Math.max(0, Math.min(PAGE_SIGHTS, pageOf(m).sights[t.id] | 0));
