@@ -7,7 +7,8 @@ import * as N from "../nursery.mjs";
 import { frameOf } from "../genome.mjs";
 import { cardOf } from "../arrival-card.mjs";
 import { wordText } from "../look-words.mjs";
-import { kindName, unpacked } from "../crate.mjs";
+import { kindName, unpacked, learnedOf, hasLearned } from "../crate.mjs";
+import { PAINTED_COAT } from "../stands.mjs";
 import { slotAt, req as collector } from "./requests.mjs";
 import { fill, spell } from "./words.mjs";
 import { measureRole, wrapCount } from "../../../ui/specs/measure.mjs";
@@ -135,7 +136,7 @@ function insideOf(context, pic) {
     lifted: lifted?.kind === "pod" ? podPic(S.podById(st, lifted.id), POD.lifted) : "",
     wells, tags, ring: next ? next.kind : "", card: cardOfLifted(context, lifted, pods),   // the ring is on what comes out next
   };
-  const ok = next ? liftWord(Sg, st, next) : Sg.last.receipt;
+  const ok = next ? liftWord(Sg, st, next) : hasLearned(learnedOf(crate)) ? Sg.last.learned : Sg.last.receipt;
   return { regions, ok, subject: leftWords(Sg, lifted, left) };
 }
 
@@ -146,13 +147,15 @@ function podFrom(Rc, pod) {
   return fill(Rc.pod, { art: S.art(kind, false), Kind: kind }) + (ground ? " " + fill(Rc.from, { ground }) : "");
 }
 
-// the titles of many finds in as many words as fit `lines` lines of the page: all of them, else the first ones and "and N more"
-// (counted up from two titles, stopping at the first that does not fit: the long list is measured once or twice, not on every length)
+// a list of things (titles, kinds, habits, landmarks) in as many words as fit the lines of the page: all of them,
+// else the first ones and "and N more" (counted up from two, stopping at the first that does not fit:
+// the long list is measured once or twice, not on every length)
 function titlesFitting(Rc, titles, fits) {
   const text = (keep) => keep === titles.length
     ? titles.join(", ") : titles.slice(0, keep).join(", ") + " " + fill(Rc.andMore, { count: titles.length - keep });
-  let best = titles[0] + " " + fill(Rc.andMore, { count: titles.length - 1 });
-  for (let keep = 2; keep <= titles.length; keep++) {
+  if (titles.length > 1 && fits(text(titles.length))) return text(titles.length);
+  let best = titles.length > 1 ? text(1) : titles[0];
+  for (let keep = 2; keep < titles.length; keep++) {
     const one = text(keep);
     if (!fits(one)) break;
     best = one;
@@ -160,32 +163,59 @@ function titlesFitting(Rc, titles, fits) {
   return best;
 }
 
-// the rows of the finds: one or two keep a row each (the title, its Library line); from three on ONE row, "Three finds",
-// the titles under it (cut to two lines of the page) and "In the Library" once. The row takes a list of finds.
-function findRows(context, finds, fits) {
-  const { Sg } = context, Rc = Sg.receiptWords;
-  if (finds.length < Rc.manyFrom) {
-    return finds.map((find) => { const words = findWords(Sg, find); return { label: words.title, lines: [words.library] }; });
-  }
+// the rows of the finds. Whatever came home is on the receipt: a row may get shorter, it never goes. In this order, the first that
+// fits the height left (`room`): 1. one or two finds keep a row each (the title, its Library line); 2. ONE row, "Three finds", the titles
+// under it (cut to the lines of the page, "and N more") and "In the Library"; 3. the same without the Library line; 4. the label alone,
+// which always fits (receiptRows keeps its line back before it measures the other rows).
+function findRows(context, finds, room) {
+  const { Sg, lines, page, pitch } = context, Rc = Sg.receiptWords;
+  const each = finds.map((find) => { const words = findWords(Sg, find); return { label: words.title, lines: [words.library] }; });
+  const height = (rows) => rows.reduce((sum, row) => sum + rowHeight(page, pitch, row, lines), 0);
+  if (finds.length < Rc.manyFrom && height(each) <= room) return each;
+  const label = fill(Sg.finds.many, { count: S.cap(spell(finds.length)) });
   const titles = finds.map((find) => findWords(Sg, find).title);
-  return [{ label: fill(Sg.finds.many, { count: S.cap(spell(finds.length)) }), lines: [titlesFitting(Rc, titles, fits), Rc.library] }];
+  for (const library of [[Rc.library], []]) {
+    for (let most = Rc.titleLines; most >= 1; most--) {
+      const row = { label, lines: [titlesFitting(Rc, titles, (text) => lines(text) <= most), ...library] };
+      if (height([row]) <= room) return [row];
+    }
+  }
+  return [{ label }];
 }
 
-// the rows that have something: the pods, the supplies, the finds, the kinds met
+// the height of a row on the page, as the face lays it (crate.c receipt_height): the label, then the lines it wraps to
+const rowHeight = (page, pitch, row, lines) => {
+  const { pad, gap } = page.rows, tall = pad + pitch.label + pad + gap;
+  return row.figures ? tall : tall + (row.lines ?? []).reduce((sum, text) => sum + Math.min(lines(text), page.rows.wrap) * pitch.line, 0);
+};
+
+// the rows that have something: the pods, the supplies, the finds, then the kinds met, the habits noted and the landmarks found.
+// The last three keep their place (`keep`: the face draws them whatever comes before);
+// the finds line shortens first, to the lines that are left
 function receiptRows(context, pods) {
-  const { Sg, crate, lines } = context, Rc = Sg.receiptWords, rows = [];
+  const { Sg, crate, lines, page, pitch } = context, Rc = Sg.receiptWords, rows = [], keep = [];
+  // a list of many things says the first ones and "and N more" when it would run over the lines of the page
+  const said = (items) => titlesFitting(Rc, items, (text) => lines(text) <= page.rows.wrap);
   if (pods.length) {
     const label = pods.length === 1 ? Rc.onePod : fill(Rc.pods, { count: S.cap(spell(pods.length)) });
-    rows.push({ label, lines: [pods.map((pod) => podFrom(Rc, pod)).join(", ")] });
+    rows.push({ label, lines: [said(pods.map((pod) => podFrom(Rc, pod)))] });
   }
   const held = SUPPLIES.filter((name) => crate.gained[name]);
   const figures = held.map((name) => ({ icon: `icon:${name}:16`, text: String(crate.gained[name]) }));
   if (figures.length) rows.push({ label: Rc.supplies, figures });
+  const learned = learnedOf(crate);
+  const met = learned.kinds.map(kindName);
+  if (met.length) keep.push({ label: Rc.met, lines: [said(met)] });
+  // the receipt says it as the pods row does ("a Loika calming a wary one"); the page keeps "Loika · calming ..."
+  const noted = learned.habits.map((one) => `${S.aAn(kindName(one.species))} ${one.word}`);
+  if (noted.length) keep.push({ label: Rc.noted, lines: [said(noted)] });
+  if (learned.landmarks.length) keep.push({ label: Rc.found, lines: [said(learned.landmarks.map((one) => one.name))] });
   const finds = crate.things.filter((one) => one.kind === "find").map((one) => one.find);
-  rows.push(...findRows(context, finds, (text) => lines(text) <= Rc.titleLines));
-  const met = crate.met.filter((id) => frameOf(id)).map(kindName);
-  if (met.length) rows.push({ label: Rc.met, lines: [met.join(", ")] });
-  return rows;
+  // the finds' row gives way to what is left, but its label line is held back first, so the face can never drop the row
+  const floor = finds.length ? rowHeight(page, pitch, { label: "" }, lines) : 0;
+  const left = page.rows.foot - page.rows.y - [...rows, ...keep].reduce((sum, row) => sum + rowHeight(page, pitch, row, lines), 0);
+  if (finds.length) rows.push(...findRows(context, finds, Math.max(left, floor)));
+  return [...rows, ...keep.map((row) => ({ ...row, keep: "yes" }))];
 }
 
 function receiptOf(context, pic) {
@@ -200,14 +230,44 @@ function receiptOf(context, pic) {
   return { regions, ok: lastWord(Sg, state), subject: pods.length ? capsule : "" };
 }
 
+// ---- What you learned (crate.json regions.learned): the empty crate at the left; at the right the kinds' faces,
+// the habits in the game's own words, the painted landmarks. A row with nothing is not sent, so no heading stands alone. ----
+function learnedProps(context, pic) {
+  const { Sg, crate } = context, words = Sg.learned, learned = learnedOf(crate);
+  const regions = { picture: { crate: pic("crate-open-done-230x176", [230, 176]) } };
+  if (learned.kinds.length) {
+    regions.kinds = { label: words.kinds, items: learned.kinds.map((id) => {
+      return { name: kindName(id), face: PAINTED_COAT[id] ? context.req({ kind: "kindface", id: `kindface:${id}`, species: id }) : "" };
+      // the kinds with a painted coat have a face; the others have their name alone
+    }) };
+  }
+  if (learned.habits.length) {
+    const lines = learned.habits.map((one) => fill(words.habit, { kind: kindName(one.species), habit: one.word }));
+    regions.habits = { label: words.habits, lines };
+  }
+  if (learned.landmarks.length) {
+    const picture = (one) => (one.file ? context.req({ kind: "landmark", id: `landmark:${one.file}`, file: one.file }) : "");
+    regions.landmarks = { label: words.landmarks, items: learned.landmarks.map((one) => ({ name: one.name, picture: picture(one) })) };
+  }
+  return { regions, ok: Sg.last.receipt, subject: Sg.more.none };
+}
+
+// The crate screen's face state (crate.json props.state).
+const faceState = (state) => state.receipt ? "receipt" : state.learned ? "learned" : state.opened ? "inside" : "sealed";
+
 export function crateBuild(model, spec) {
   const { st, ui: state } = model, Sg = spec.strings, crate = state.crate, requests = [], req = collector(requests, true);
   const pic = (master, size) => slotAt(req, master, [0, 0, ...size], SIGNED);
   const regions = { head: Sg.head, sub: tripWords(Sg, crate) };
   let line;
-  if (state.receipt) {
+  if (state.learned && !state.receipt) {
+    const learned = learnedProps({ st, Sg, crate, req }, pic);
+    regions.head = Sg.learned.head; regions.sub = ""; regions.learned = learned.regions;
+    line = { ok: learned.ok, subject: learned.subject, back: Sg.receipt, need: "" };
+  } else if (state.receipt) {
     const page = spec.regions.receipt, measure = measureRole(model.metrics, model.frame, page.rows.line);
-    const receipt = receiptOf({ st, Sg, crate, state, req, lines: (text) => wrapCount(measure, text, page.w) }, pic);
+    const pitch = { label: model.frame.type.roles[page.rows.label].pitch, line: model.frame.type.roles[page.rows.line].pitch };
+    const receipt = receiptOf({ st, Sg, crate, state, req, page, pitch, lines: (text) => wrapCount(measure, text, page.w) }, pic);
     regions.receipt = receipt.regions;
     line = { ok: receipt.ok, subject: receipt.subject, back: Sg.room, need: "" };
   } else if (!state.opened) {
@@ -221,5 +281,5 @@ export function crateBuild(model, spec) {
     line = { ok: inside.ok, subject: inside.subject, back: Sg.receipt, need: "" };
   }
   const focus = { cur: "crate.next", targets: [{ id: "crate.next", enabled: true }] };
-  return { props: { state: state.receipt ? "receipt" : state.opened ? "inside" : "sealed", regions, focus }, line, requests };
+  return { props: { state: faceState(state), regions, focus }, line, requests };
 }
