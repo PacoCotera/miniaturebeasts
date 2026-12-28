@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { setFrames } from "../src/genome.mjs";
+import { setFrames, PAIR_TIME } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
 import * as N from "../src/nursery.mjs";
 import { podsProps, podsBuild } from "../src/views/pods-props.mjs";
@@ -296,6 +296,44 @@ test("the receipt: the last ✓ and ← show it; its ✓ goes to the first pod o
   crateIntent(none.host, "crate.next", "confirm");
   assert.equal(none.host.going.at(-1), "home", "✓ with no pod: the room");
   assert.equal(none.host.ui.homeSaid, "Home: 3 Energy, 3 Data, 4 Essence");
+});
+
+// pairing-two-2: the last row of the receipt says the pairing time has come (names up to three, else a number) or that the walk was too short; nothing otherwise.
+test("the receipt's pairing line: the names, a number past three, the short walk's words, and nothing on a walk that only counts", () => {
+  const crateSpec = ui("crate.json"), RW = crateSpec.strings.receiptWords, { host: h, result: r } = dock({ mibis: 4 });
+  showCrate(h, r, "home"); h.ui.crate.receipt = true;
+  const names = h.st.mibis.map((mibi) => mibi.name), last = (pair) => {
+    h.ui.crate.crate.pair = pair;
+    const rows = crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec).props.regions.receipt.rows;
+    return rows.at(-1).label.startsWith("Pairing") || rows.at(-1).label.endsWith("walked.") ? rows.at(-1) : null;
+  };
+  assert.equal(last(null), null, "a walk that only counts: no line");
+  assert.equal(last({ came: h.st.mibis.slice(0, 2).map((mibi) => mibi.id) }).label, `Pairing time again: ${names[0]} and ${names[1]} are rested.`);
+  assert.equal(last({ came: h.st.mibis.slice(0, 3).map((mibi) => mibi.id) }).label, `Pairing time again: ${names[0]}, ${names[1]} and ${names[2]} are rested.`);
+  const four = last({ came: h.st.mibis.map((mibi) => mibi.id) });
+  assert.equal(four.label, "Pairing time again: 4 mibis are rested."); assert.equal(four.keep, "yes", "it holds its place");
+  const short = last({ short: 1 });
+  assert.deepEqual([short.label, short.lines], ["1 place walked.", [`${PAIR_TIME.places} or more count towards the next pairing time.`]]);
+  assert.equal(last({ short: 2 }).label, "2 places walked.");
+  assert.ok(RW.pairTime && RW.pairTimeMany && RW.short && RW.shortNeed);
+});
+
+// pairing-two-2b: the pairing line is measured with the other rows, so a full receipt keeps its finds row; an empty crate says the line on its trip line.
+test("the pairing line never pushes the finds off a full receipt; an empty crate says it under its head", () => {
+  const crateSpec = ui("crate.json"), { host: h, result: r } = dock({ pods: [1], mibis: 3 });
+  showCrate(h, r, "home");
+  const c = h.ui.crate.crate, ids = h.st.mibis.map((mibi) => mibi.id), names = h.st.mibis.map((mibi) => mibi.name);
+  const find = (item) => ({ kind: "find", find: { name: "Truffle", item, habit: "calm", species: "S01" } });
+  c.things.push(find("whisker"), find("claw")); c.met = ["S01"]; c.habits = [1]; c.landmarks = ["Hollow Tree"]; c.landmarkKinds = [0]; c.pair = { came: ids };
+  h.ui.crate.receipt = true; h.ui.crate.opened = true;
+  const rows = crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec).props.regions.receipt.rows.map((row) => row.label);
+  assert.ok(rows.includes("Two finds") || rows.some((label) => label.includes("whisker")), rows.join(" | "));
+  assert.equal(rows.at(-1), `Pairing time again: ${names[0]}, ${names[1]} and ${names[2]} are rested.`);
+  const empty = dock({ pods: [], mibis: 3, trips: [{ n: 5, days: 1, walked: 1 }] });
+  empty.host.st.tripRecs.find((rec) => rec.num === 5).pair = { came: ids };   // what the dock's turnPairTime writes on the trip that decided it
+  showCrate(empty.host, empty.result, "home");
+  const sub = crateBuild({ st: empty.host.st, ui: empty.host.ui.crate, pods: Sg }, crateSpec).props.regions.sub;
+  assert.equal(sub, `Expedition 5 \u00b7 1 day \u00b7 1 place \u00b7 Pairing time again: ${names[0]}, ${names[1]} and ${names[2]} are rested.`);
 });
 
 // homecoming-3c: What you learned sits between the last lift and the receipt, and only the rows that have something are sent.

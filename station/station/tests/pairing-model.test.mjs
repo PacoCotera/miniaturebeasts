@@ -77,6 +77,8 @@ test("Pair them refuses a pair where one rests, and accepts it once the pairing 
   const four = dock([trip(1, 1), trip(2, 3), trip(3, 9), trip(4, 9)]);
   assert.deepEqual(four.rested.sort(), [a.id, b.id].sort(), "the second brings the pairing time; the fourth is dropped");
   assert.ok(!a.rests && !b.rests && st.pairTime.walks === 0 && S.anyRests(st) === false);
+  const pairOf = (num) => st.tripRecs.find((rec) => rec.num === num)?.pair;   // what the receipt of that expedition says (crate-props pairingRow)
+  assert.deepEqual([pairOf(1), pairOf(2), pairOf(3), pairOf(4)], [{ short: 1 }, undefined, { came: four.rested }, undefined], "the short walk and the one that brought the time carry a line; the walk that only counts, none");
   assert.ok(S.pairPod(st, sv, a, c, settings, T0 + 200000).ok);
 });
 
