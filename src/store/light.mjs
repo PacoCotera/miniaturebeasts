@@ -19,6 +19,8 @@ const STORM_DAY_STEPS = [
 const HEATHER_BLOOM = 64;
 const HEATHER_BLOOM_RAIN = 212;
 const HEATHER_BLOOM_DUSK = 197;
+const OLIVE_FOR_DUSK_PLUM = 195; // 8f884a, for the numbers that gave 197 (948d4d, olive)
+const OLIVE_FOR_RAIN_PLUM = 204; // 9d9451, for the numbers that gave 212
 
 // bytes: the file. Returns { err, tables, veil_cover }: tables.lit_near, .dark, .storm, .fog, .dawn, .morning, .afternoon, .dusk, .night
 // and .crown (the night's trees) are 256 numbers each; veil_cover the bytes render/veil.mjs veil_cover_load takes (it checks their size).
@@ -34,6 +36,15 @@ export function light_load(bytes) {
   steps_set(tables.storm, STORM_DAY_STEPS);
   // and the water's and the leaf ground's on the afternoon's, the dusk's and the night's
   for (const part of Object.keys(LIGHT_STEPS)) steps_set(tables[part], LIGHT_STEPS[part]);
+  // numbers 197 and 212 were taken by the heather's plums but other tables already sent colours to them: those go to the olives
+  // 195 and 204 (almost the same colour, nearly the same dark answer), so only the bloom reaches the plums
+  for (const name of LIGHT_TABLE_NAMES) {
+    const t = tables[name];
+    for (let n = 0; n < 256; n++) {
+      if (t[n] === HEATHER_BLOOM_DUSK) t[n] = OLIVE_FOR_DUSK_PLUM;
+      else if (t[n] === HEATHER_BLOOM_RAIN) t[n] = OLIVE_FOR_RAIN_PLUM;
+    }
+  }
   tables.dark[HEATHER_BLOOM_RAIN] = tables.dark[tables.storm[HEATHER_BLOOM]];
   tables.dark[HEATHER_BLOOM_DUSK] = tables.dark[tables.dusk[HEATHER_BLOOM]];
   tables.storm[HEATHER_BLOOM] = HEATHER_BLOOM_RAIN;
