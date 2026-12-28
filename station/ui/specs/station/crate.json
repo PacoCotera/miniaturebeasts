@@ -189,7 +189,7 @@
    "habits": { "role": "body", "pad": 2 },
    "landmarks": { "gap": 14, "name": "body", "nameGap": 8 },
    "bottom": 544,
-   "wall": { "x": 4, "w": 496, "top": 56, "gap": 4 },
+   "wall": { "x": 12, "w": 480, "top": 56, "gap": 4 },
    "note": "What you learned (sheet step 5): the empty open crate at the left (the receipt's panel and crate), at the right the head and a section for each thing the trip taught: the kinds met (a round face, the signed 40 px master or, where the art desk baked none, cut from the kind's painted stand as the Library's, and the name; a kind with no painted coat has its name alone), the habits noted (the game's own words), the landmarks found (the signed pieces of ui/assets/land/landmarks at their own size, all standing on one ground line, the name under it). A section the trip has nothing for is not drawn; the sections flow down from `top`; where the landmarks would stand under `bottom`, they stand on the wall at the left (`wall`) instead."
   }
  },

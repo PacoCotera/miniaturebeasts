@@ -287,7 +287,7 @@ static void learned(void) {
     /* a trip that taught so much that the landmarks would stand under the foot: they stand on the wall at the left, over the crate */
     const char *lrole = v_sstr(C, LRN ".landmarks.name"); int label = v_role_pitch(v_sstr(C, LRN ".label.role")) + v_si(C, LRN ".label.gap", 8);
     int need = label + landmarks_tall() + v_si(C, LRN ".landmarks.nameGap", 8) + v_role_pitch(lrole);
-    if (y + need > v_si(C, LRN ".bottom", 544)) learned_landmarks(v_si(C, LRN ".wall.x", 4), v_si(C, LRN ".wall.w", 496), v_si(C, LRN ".wall.top", 56), v_si(C, LRN ".wall.gap", 4), 1);
+    if (y + need > v_si(C, LRN ".bottom", 544)) learned_landmarks(v_si(C, LRN ".wall.x", 12), v_si(C, LRN ".wall.w", 480), v_si(C, LRN ".wall.top", 56), v_si(C, LRN ".wall.gap", 4), 1);
     else learned_landmarks(x, w, y, v_si(C, LRN ".landmarks.gap", 14), 0);
   }
 }
