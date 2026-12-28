@@ -38,10 +38,11 @@ export function benchBuild(m, spec, frame) {
   const ready = tier < 2 && docked && S.tier2Ready(st, settings);
   const slotState = tier === 2 ? "fitted" : !docked ? "dim" : ready ? "ready" : "dim", sl = { plate: plate(R.slot), state: slotState, lamp: slotState === "dim" ? "off" : "well" };
 
-  const regions = { bench: { room }, cradle: { picture: cradle }, strip: { picture: R.strip.slices[tier], tier }, ...(docked ? { plates: { tier, whole } } : {}), switch: sw, slot: sl };
-  const targets = [...(docked ? [{ id: "plates", group: "plates", enabled: gone }] : []), { id: "switch", group: "module", enabled: true }, ...(docked ? [{ id: "door", group: "module", enabled: true }] : []), { id: "slot", group: "module", enabled: docked && tier === 1 }];
-  let cur = ui?.f ?? null; if (cur !== "plates" && cur !== "switch" && cur !== "door" && cur !== "slot") cur = null;
-  if ((cur === "plates" || cur === "door") && !docked) cur = "switch";
+  const regions = { bench: { room }, cradle: { picture: cradle }, strip: { picture: R.strip.slices[tier], tier }, ...(docked ? { plates: { tier, whole } } : {}), ...(docked && st.lastTrip ? { lasttrip: {} } : {}), switch: sw, slot: sl };
+  const targets = [...(docked ? [{ id: "plates", group: "plates", enabled: gone }] : []), { id: "switch", group: "module", enabled: true }, ...(docked ? [{ id: "door", group: "door", enabled: true }] : []), ...(docked && st.lastTrip ? [{ id: "lasttrip", group: "trip", enabled: true }] : []), { id: "slot", group: "module", enabled: docked && tier === 1 }];
+  let cur = ui?.f ?? null; if (cur !== "plates" && cur !== "switch" && cur !== "door" && cur !== "lasttrip" && cur !== "slot") cur = null;
+  if ((cur === "plates" || cur === "door" || cur === "lasttrip") && !docked) cur = "switch";
+  if (cur === "lasttrip" && !st.lastTrip) cur = "door";
   if (!cur) cur = docked && gone ? "plates" : "switch";
 
   // the bottom line, by the focused target (bench.json bottomLine); the price from the rules, the dimmed cap with the short figure `amber` when the price is more than the player has
@@ -54,6 +55,8 @@ export function benchBuild(m, spec, frame) {
     } else line.subject = Sg.whole;
   } else if (cur === "door") {
     line.ok = Sg.door;
+  } else if (cur === "lasttrip") {
+    Object.assign(line, { ok: Sg.readLastTrip, subject: fill(Sg.lastTripOf, { num: st.lastTrip.num }) });
   } else if (cur === "switch") {
     const free = S.price(S.PRICE.mend, settings) === 0;
     Object.assign(line, on ? { ok: Sg.switchOff, subject: free ? Sg.onContextFree : Sg.onContext.replace("⚡ 1", "⚡ " + S.price(S.PRICE.mend, settings)) } : { ok: Sg.switchOn, subject: Sg.offContext });
