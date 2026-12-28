@@ -10,7 +10,7 @@ import {
 import { CHECK_NEEDS_TULIKO, MSG_BLOCK_WADE, MSG_BLOCK_SCREE } from '../data/codes.mjs';
 import { check_is_idle } from './idle.mjs';
 import { finds_action } from './finds.mjs';
-import { pods_put_check } from './pods.mjs';
+import { pods_put_check, pods_hills_place } from './pods.mjs';
 import { PUT_NONE } from '../data/hold.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { LANDK_HILLS } from '../data/map.mjs';
@@ -48,7 +48,6 @@ import { press_action, press_put_down, press_rest_slice } from './press.mjs';
 import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { DOCK_SAY_BROKEN } from '../data/dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
-import { hills_pod_place } from './hills-pods.mjs';
 import { status_fill, status_clock, goal_fill, status_hold_fruit } from './status.mjs';
 import { walk_arrive, walk_dir_of, walk_goes } from './walk.mjs';
 import { walk_check } from '../state/edge.mjs';
@@ -136,6 +135,21 @@ function wild_arrive(game, lv) {
   partner_heel_in(game, lv);
 }
 
+// What the place does as he comes into it: its Loikas and bushes, a pod of the Hills laid on his first visit (rules/pods.mjs; about 4
+// in 10 hold one in the ground), a pod the Station returned buried near where he came in.
+function arrive_place(game, world, slot) {
+  const hills_first = game.place[slot].entered === 0 && realm_land_kind(world.realm, world.slot) === LANDK_HILLS ? 1 : 0;
+  game_set_entered(game, slot);
+  game_set_exp_in(game, slot);
+  dark_arrive(game);   // the place that holds the skull: it is cleared, "The pods you lost lie here"
+  walk_arrive(game, world.lv[slot]);
+  wild_arrive(game, world.lv[slot]);
+  // a place that lay through a night without him is turned now: its bushes bear, a pod of hers opens
+  turn_arrive(game, world.lv[slot], slot);
+  if (hills_first) pods_hills_place(game, world.lv[slot]);
+  dock_pods_place(game, world.lv[slot], game.x, game.y);
+}
+
 // He is in the place of the cell he stands in, at its way in (`entry`, as y * 256 + x): its veil is as he left it, the veil lifts round
 // him, and the first time the place is named.
 function arrive(game, world, entry, dir, along) {
@@ -156,18 +170,8 @@ function arrive(game, world, entry, dir, along) {
   game_set_facing(game, dir);
   partner_arrive(game, game.x, game.y);   // her partner comes in with him, whatever she was told in another place
   game_map_been(game, game.cell);
-  // his first visit to a place of the Hills
-  const hills_first = game.place[slot].entered === 0 && realm_land_kind(world.realm, world.slot) === LANDK_HILLS ? 1 : 0;
   const first = game.place[slot].exp_in === 0 ? 1 : 0;   // the reference's firstIn (:2435): the first time on this expedition
-  game_set_entered(game, slot);
-  game_set_exp_in(game, slot);
-  dark_arrive(game);   // the place that holds the skull: it is cleared, "The pods you lost lie here"
-  walk_arrive(game, world.lv[slot]);
-  wild_arrive(game, world.lv[slot]);
-  // a place that lay through a night without him is turned now: its bushes bear, a pod of hers opens
-  turn_arrive(game, world.lv[slot], slot);
-  if (hills_first) hills_pod_place(game, world.lv[slot]);   // about 4 in 10 hold a pod in the ground (rules/hills-pods.mjs)
-  dock_pods_place(game, world.lv[slot], game.x, game.y);   // a pod the Station returned to this place is buried now, near where he came in
+  arrive_place(game, world, slot);
   game_set_cam(game, camera_arrive(game, world.lv[slot]));   // the rule asks this place's first picture, not the one he left
   sight_arrive(game, world.realm);
   sweep_arrive(game);   // the reference's recordSigns on coming into a place (:2441); the arrival line is due

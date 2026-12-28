@@ -281,6 +281,11 @@ export function night_wake(game, lv, say) {
   }
 }
 
+// Is it the midday part of the day: 1 or 0.
+export function creatures_midday(spent) {
+  return day_part(spent) === PART_MIDDAY ? 1 : 0;
+}
+
 // The routine part of day for the clock's part: the dusk's last BED_LIGHT light is a part of its own when `late_dusk` is asked for (the
 // reference's routinePart; its placement at arrival reads the clock's part).
 export function creatures_rt_part(spent, late_dusk) {

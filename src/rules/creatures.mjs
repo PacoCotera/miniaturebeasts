@@ -43,10 +43,10 @@ import { calm_world } from './calm.mjs';
 import { seek_start } from './seek.mjs';
 import { bank_due } from './dig.mjs';
 import {
-  round_pod, round_pod_beside, round_pod_stand, round_pod_taker,
   round_open, round_bush, round_set_out, round_beside, round_stand, round_mark, round_places_open, round_places_stand,
   round_place_of, round_azkon_stop,
 } from './round.mjs';
+import { round_pod, round_pod_beside, round_pod_stand, round_pod_taker } from './pod-stop.mjs';
 import { ROUND_PACE_EVERY, ROUND_EAT_T, ROUND_STOPS } from '../data/round.mjs';
 import { trundle_tick, trundle_play, plant_start, lumber_start, TRUNDLE_NOT } from './trundle.mjs';
 import { glow_tick } from './glow.mjs';
@@ -191,7 +191,7 @@ function round_target(game, level, i, rt) {
   return round_due(game, level, i, rt) === 1 ? round_bush(level, game_here(game).cr_id[i], rt - RT_MORNING) : -1;
 }
 
-// The pod she is bound for at her midday stop, or -1: the place holds a buried pod (rules/round.mjs round_pod), and it takes the place
+// The pod she is bound for at her midday stop, or -1: the place holds a buried pod (rules/pod-stop.mjs), and it takes the place
 // of her bush for that stop, as a bush is for the others.
 function round_pod_target(game, level, i, rt) {
   return rt === RT_MIDDAY && round_due(game, level, i, rt) === 1 && round_pod_taker(game, level, i) === 1 ? round_pod(game) : -1;

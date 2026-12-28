@@ -2,7 +2,7 @@
 // .pod): what the explorer carries, what has become of each slab, and the pods lying in the place. A note names the setter rules call; the
 // file's own copy, clear and load functions and the save's load (restore.mjs) assign too. Nothing outside state/ assigns to them. Plain
 // numbers in fixed arrays (the reference's cargo, fs() and S.pods).
-import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, HOLD_PODS, ITEM_COUNT, NO_CELL, GOT_NONE, LAND_MEADOWS } from '../data/hold.mjs';
+import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, HOLD_PODS, ITEM_COUNT, NO_CELL, GOT_NONE, LAND_MEADOWS, IDK_GROUND } from '../data/hold.mjs';
 import { item_noun } from '../data/habit.mjs';
 import { FEAT_MAX } from '../data/walk.mjs';
 import { PHASE_MAP, PHASE_PLACE, MAP_CELLS } from '../data/expedition.mjs';
@@ -304,6 +304,16 @@ export function podw_set_id(pods, at, id) {
   pods.idb[at] = id.idb;
   pods.name[at] = id.name;
   pods.gs[at] = id.gs;
+}
+
+// The id of a pod of the Hills' ground: its kind and the number its id carries (rules/pods.mjs).
+export function podw_set_ground(pods, at, sp, idb) {
+  pods.sp[at] = sp;
+  pods.idk[at] = IDK_GROUND;
+  pods.ida[at] = 0;
+  pods.idb[at] = idb;
+  pods.name[at] = 0;
+  pods.gs[at] = 0;
 }
 
 export function podw_set_name(pods, at, name) {

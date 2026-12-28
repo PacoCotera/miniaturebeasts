@@ -37,9 +37,6 @@ export const GROUND_CAVE = 4;
 export const HOW_GROUND = 0;
 export const HOW_SLAB = 1;
 export const WORLD_POD_MAX = 4;
-// The Hills' buried pods (rules/hills-pods.mjs): of every 10 places, this many hold one on the first visit (design tunes it).
-export const HILLS_POD_TENTHS = 4;
-export const HILLS_POD_ID = 1000;   // its id's number is this plus the place's cell: no realm count comes near it
 // Fruit lying on the ground of one place: the 83 saves hold at most 2 in a place; the hand takes one fruit and a bush bears once a day, so
 // 8 leaves room and a put-down with no room is not offered.
 export const FRUIT_PLACE_MAX = 8;
