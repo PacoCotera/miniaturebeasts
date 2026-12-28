@@ -135,20 +135,18 @@ export function end_lines_outcome(rep, pods, out, strike) {
 }
 
 // True when the sealed screen says the crate is at the Station: the Companion sits docked, the Station has taken its crates (the Bay is
-// empty) and the last report is of a walk that sealed a crate.
+// empty) and the last report is of a walk that sealed a crate. An empty walk seals none: its screen stays as it is.
 export function end_lines_home(game) {
-  const kind = game.report.kind;
-  return game.dock.seated !== 0 && game.bay.count === 0 && (kind === REP_SEALED || kind === REP_EMPTY);
+  return game.dock.seated !== 0 && game.bay.count === 0 && game.report.kind === REP_SEALED;
 }
 
-// That screen's block: "Home again", "Your crate is at the Station.", and the trip from the report alone: "Expedition 3 · 2 pods", or
-// the walk's days and places when it holds no pod (the record does not know of finds or supplies).
+// That screen's block: "Home again", "Your crate is at the Station.", and the trip from the report alone: "Expedition 3 · 2 pods"
+// (no trip line when the report holds no pod: the record does not know of finds or supplies).
 export function end_lines_home_outcome(rep, out) {
   out.head = WORD_HOME_AGAIN;
   out.lines.length = 0;
   out.lines.push(WORD_AT_STATION);
-  const trip = rep.pods > 0 ? plural(rep.pods, [WORD_POD_ONE, WORD_POD_MANY]) : end_lines_gave(rep);
-  out.lines.push(WORD_EXPEDITION + rep.number + (trip === '' ? '' : ' · ' + trip));
+  if (rep.pods > 0) out.lines.push(WORD_EXPEDITION + rep.number + ' · ' + plural(rep.pods, [WORD_POD_ONE, WORD_POD_MANY]));
 }
 
 // Under the crates: "2 crates sealed · dock to transfer", then what the Station does.

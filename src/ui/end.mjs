@@ -30,7 +30,7 @@ import {
 } from './end-lines.mjs';
 import { lines_goal, lines_message } from './lines.mjs';
 import { MSG_NONE } from '../data/codes.mjs';
-import { WORD_LIFT_TO_EXPLORE, WORD_LIFT_TO_GO_OUT, WORD_DOCKED_LIFT, WORD_PROBE_BROKEN } from '../data/dock-words.mjs';
+import { WORD_LIFT_TO_EXPLORE, WORD_LIFT_TO_GO_OUT, WORD_DOCKED_LIFT, WORD_DOCKED_LIFT_OUT, WORD_PROBE_BROKEN } from '../data/dock-words.mjs';
 import { tally_mark, sealed_back, crate_draw, crate_free_draw } from '../render/end.mjs';
 import { screen_root, screen_hide_message, message_show } from './screen.mjs';
 import {
@@ -264,11 +264,13 @@ function goal_forms(game, st) {
 // Station has them · 2 pods"), else points at the Dock key while a crate waits.
 function sealed_words(game, st) {
   const bay_words = game.bay.count > 0 ? type_clean(end_lines_bay(game.bay.count)) : '';
-  if (game.dock.seated !== 0)
+  if (game.dock.seated !== 0) {
+    const home = end_lines_home(game);
     line_show(obj.row, {
-      ok: type_clean(end_lines_home(game) ? WORD_LIFT_TO_GO_OUT : WORD_LIFT_TO_EXPLORE), back: type_clean(WORD_MENU), dim: true, forms: [type_clean(WORD_DOCKED_LIFT)],
+      ok: type_clean(home ? WORD_LIFT_TO_GO_OUT : WORD_LIFT_TO_EXPLORE), back: type_clean(WORD_MENU), dim: true,
+      forms: [type_clean(home ? WORD_DOCKED_LIFT_OUT : WORD_DOCKED_LIFT)],
     });
-  else if (game.dock.broken !== 0)
+  } else if (game.dock.broken !== 0)
     line_show(obj.row, { ok: type_clean(WORD_NEXT), back: type_clean(WORD_MENU), dim: true, forms: [type_clean(WORD_PROBE_BROKEN)] });
   else line_show(obj.row, { ok: type_clean(WORD_NEXT), back: type_clean(WORD_MENU), forms: bay_words === '' ? [] : [bay_words] });
   if (st.msg_kind !== MSG_NONE) message_show(type_clean(lines_message(st, '')), -1, 0);
