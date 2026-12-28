@@ -6,7 +6,7 @@
   var night = root.dataset.time === 'night';
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;   /* motion off: awake, no fog, no Call */
   var callAt = -1, start = performance.now(), gl = null, prog = null, U = {}, tex = {}, ready = false;
-  var DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+  var DPR = Math.min(window.devicePixelRatio || 1, 1.5), Q = 1;   /* Q: the canvas steps down in size on a slow screen */
   var stir = [], visible = true, W = 0, H = 0;
 
   /* the picture's own numbers (2400 x 1350): face box that differs between the eye frames, the leaf tips that show through the fog, the moss lights */
@@ -86,7 +86,7 @@
 
   function size() {
     var w = pic.clientWidth, h = pic.clientHeight;
-    W = Math.max(1, Math.round(w * DPR)); H = Math.max(1, Math.round(h * DPR));
+    W = Math.max(1, Math.round(w * DPR * Q)); H = Math.max(1, Math.round(h * DPR * Q));
     canvas.width = W; canvas.height = H; if (gl) gl.viewport(0, 0, W, H);
   }
 
@@ -104,7 +104,7 @@
       .forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
     gl.uniform1i(U.uBase, 0); gl.uniform1i(U.uClosed, 1); gl.uniform1i(U.uHalf, 2);
     gl.uniform4f(U.uBox, BOX[0] / 2400, BOX[1] / 1350, BOX[2] / 2400, BOX[3] / 1350);
-    gl.uniform1f(U.uNight, night ? 1 : 0); gl.uniform1f(U.uDpr, DPR);
+    gl.uniform1f(U.uNight, night ? 1 : 0);
     var fc = night ? [92, 108, 140] : [244, 241, 232]; gl.uniform3f(U.uFogC, fc[0] / 255, fc[1] / 255, fc[2] / 255);
     gl.uniform2fv(U.uGlowC, new Float32Array(LIGHTS.reduce(function (o, l) { return o.concat([l[0] / 2400, l[1] / 1350]); }, [])));
     gl.uniform3fv(U.uPeek, new Float32Array(PEEKS.reduce(function (o, p) { return o.concat(p); }, [])));
@@ -115,10 +115,10 @@
     var t = callAt < 0 ? -1 : now - callAt, ia = 16 / 9;
     if (t >= 4200) root.classList.add('cue-on');   /* the cue never comes before she has looked at you */
     var iw = Math.max(W, H * ia), ih = iw / ia;
-    gl.uniform2f(U.uRes, W, H);
+    gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uDpr, DPR * Q);
     gl.uniform4f(U.uCover, iw, ih, (W - iw) * 0.30, (H - ih) * 0.5);
     var r = btn.getBoundingClientRect(), pr = pic.getBoundingClientRect();
-    var bx = (r.left + r.width / 2 - pr.left) * DPR, by = (r.top + r.height / 2 - pr.top) * DPR;
+    var bx = (r.left + r.width / 2 - pr.left) * DPR * Q, by = (r.top + r.height / 2 - pr.top) * DPR * Q;
     gl.uniform2f(U.uBtn, bx, by);
     gl.uniform1f(U.uMaxR, Math.max(Math.hypot(bx, by), Math.hypot(W - bx, by), Math.hypot(bx, H - by), Math.hypot(W - bx, H - by)));
     var e = eyes(t); gl.uniform2f(U.uEye, still ? 0 : e[0], night ? 0 : e[1]);
@@ -137,13 +137,19 @@
     gl.uniform1fv(U.uGlow, g);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  function loop() { frame(performance.now()); if (!still && ready) requestAnimationFrame(loop); }
+  var lastT = 0, sumT = 0, nT = 0;
+  function loop() {
+    var n = performance.now();
+    if (lastT && n - lastT < 200) { sumT += n - lastT; if (++nT === 30) { if (sumT / nT > 24 && Q > 0.55) { Q *= 0.8; size(); } sumT = nT = 0; } }   /* slower than 40 frames a second: draw smaller */
+    lastT = n; frame(n);
+    if (!still && ready) requestAnimationFrame(loop);
+  }
 
   /* the finger or pointer stirs the fog: a soft clearing that closes again */
   function stirAt(e) {
     if (!ready || still) return;
-    var pr = pic.getBoundingClientRect(), x = (e.clientX - pr.left) * DPR, y = (e.clientY - pr.top) * DPR, last = stir[stir.length - 1];
-    if (last && Math.hypot(x - last[0], y - last[1]) < 10 * DPR) return;
+    var pr = pic.getBoundingClientRect(), x = (e.clientX - pr.left) * DPR * Q, y = (e.clientY - pr.top) * DPR * Q, last = stir[stir.length - 1];
+    if (last && Math.hypot(x - last[0], y - last[1]) < 10 * DPR * Q) return;
     var now = performance.now(); while (stir.length && now - stir[0][2] > 3000) stir.shift();
     stir.push([x, y, now]);
   }
