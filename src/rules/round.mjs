@@ -161,6 +161,13 @@ export function round_pod_holds(game, i) {
   return pod >= 0 && round_pod_beside(game, i, pod) === 1 ? 1 : 0;
 }
 
+// Does a wild Untuva stand stopped beside pod `pod`, face down: then he may dig it where it lies, though nothing has shown it.
+export function round_pod_watched(game, pod) {
+  const place = game_here(game);
+  for (let i = 0; i < place.cr_n; i++) if (round_pod_holds(game, i) === 1 && round_pod_beside(game, i, pod) === 1) return 1;
+  return 0;
+}
+
 // Her stop `stop` is made: she stands eating at it.
 export function round_mark(game, i, stop) {
   const id = game_here(game).cr_id[i];

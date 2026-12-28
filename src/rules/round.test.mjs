@@ -14,6 +14,7 @@ import { game_set_pos } from '../state/game.mjs';
 import { podw_put, podw_set_buried } from '../state/hold.mjs';
 import { fruit_add } from '../state/fruit.mjs';
 import { cheb } from './cheb.mjs';
+import { pods_at } from './pods.mjs';
 
 const BUSH_X = 9;
 const BUSH_Y = 5;
@@ -194,11 +195,13 @@ test('a buried pod in the place: her midday stop is beside it, held to the end o
   assert.ok(until(s, ST_EAT, 120) >= 0, 'she came to the pod');
   assert.ok(cheb(s.pl.cr_x[s.i], s.pl.cr_y[s.i], 14, 8) === 1, 'beside it, not on it');
   assert.equal(night_round_of(s.g.night, 40) & ROUND_MIDDAY, ROUND_MIDDAY);
+  assert.equal(pods_at(s.g, 14, 8), 0, 'she shows him where it lies: he may dig it');
   tick(s, 60);
   assert.equal(s.pl.cr_st[s.i], ST_EAT, 'still face down in the midday');
   s.g.spent = PART_FROM[PART_AFTERNOON] + 1;
   tick(s, ROUND_EAT_T + 1);
   assert.equal(s.pl.cr_st[s.i], ST_IDLE, 'her part is over');
+  assert.equal(pods_at(s.g, 14, 8), -1, 'nothing shows it again');
 });
 
 test('no buried pod in the place: her midday stop is her bush as before', () => {

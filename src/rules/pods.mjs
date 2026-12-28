@@ -2,6 +2,7 @@
 // the reference's takePod (a free cradle only: no swap with a full case) and callPlace's `out`. A pod has an id made of a kind
 // and two numbers (data/pod-id.mjs), and a genome seed fixed at the take: the reference's hash(seed, 'gs', its id, its species,
 // the world turn; for a Loika's pod no turn: a wild Loika's young is settled from the start of the world). Writes only through state/.
+import { round_pod_watched } from './round.mjs';
 import { EV_TOOK_POD, MSG_TOOK_POD, MSG_CASE_FULL, MSG_PUT_DOWN } from '../data/codes.mjs';
 import {
   HOW_SLAB, IDK_SLAB, GS_NONE, POD_ID_MAX, POD_MAX, SAMPLE_MAX, LAND_MEADOWS, WORLD_POD_MAX, PUT_NONE, PUT_OK, PUT_NO_ROOM, PUT_BESIDE,
@@ -129,9 +130,16 @@ export function pods_settle(game) {
   for (let crate = 0; crate < game.bay.count; crate++) settle_crate(game.bay, crate, game.trip.seed);
 }
 
-// The pod in sight on tile (x, y) as its place in the list, or -1 (a hidden pod is nothing to act on).
+// The pod in sight on tile (x, y) as its place in the list, or -1 (a hidden pod is nothing to act on, but one a wild Untuva has stopped
+// over: she shows him where it lies, and he may dig it).
 export function pods_at(game, x, y) {
-  return podw_shown_at(game_here(game).pod, x, y);
+  const pods = game_here(game).pod;
+  const shown = podw_shown_at(pods, x, y);
+  if (shown >= 0) return shown;
+  for (let k = 0; k < pods.count; k++) {
+    if (pods.x[k] === x && pods.y[k] === y && pods.bur[k] === 1 && round_pod_watched(game, k) === 1) return k;
+  }
+  return -1;
 }
 
 const LETTER_S = 0x73;
