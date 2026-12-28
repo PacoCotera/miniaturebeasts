@@ -4,6 +4,7 @@
 // by the baker.
 // Every table here is a constant of the reference. The hash is whole numbers; U is the hash over 2^32, a division to a double:
 // kept as the reference has it.
+import { hash_mix, hash_pos, hash_share } from '../data/hash-pos.mjs';
 export const TERR = { DEEP: 1, WATER: 2, SAND: 3, MUD: 4, PATH: 5, GRASS: 6, EARTH: 7, CLIFF: 8, THICKET: 9, SCRUB: 10, LITTER: 11,
     DRY: 12, TURF: 13, SCREE: 14, PATHTOP: 19, FORD: 20, BRIDGE: 21 };
 
@@ -56,27 +57,9 @@ export const REGROW_DENSE = 5;     // trees a 100 tiles in the table from which 
 // tiles beyond its reach a tree or bush may stand when a ring kept clear by a place took its place in the cluster
 export const DISP = 7;
 
-export function mix(h0) {
-  let h = h0 ^ (h0 >>> 16);
-  h = Math.imul(h, 0x85ebca6b);
-  h ^= h >>> 13;
-  h = Math.imul(h, 0xc2b2ae35);
-  h ^= h >>> 16;
-  return h >>> 0;
-}
-
-// The hash of a seed, a tag and a position (and a salt): a whole number below 2^32.
-export function H(seed, tag, x, y, z) {
-  let h = Math.imul(seed | 0, 0x9e3779b1) ^ Math.imul(tag, 0x85ebca6b);
-  h = mix(h ^ Math.imul(x | 0, 0xc2b2ae35));
-  h = mix(h ^ Math.imul(y | 0, 0x27d4eb2f));
-  return mix(h ^ Math.imul(z | 0, 0x165667b1));
-}
-
-// The share of that hash, in [0, 1): a division to a double.
-export function U(seed, tag, x, y, z) {
-  return H(seed, tag, x, y, z) / 4294967296;
-}
+export const mix = hash_mix;
+export const H = hash_pos;
+export const U = hash_share;
 
 // Is the tile inside the world's map?
 export function in_map(L, x, y) {

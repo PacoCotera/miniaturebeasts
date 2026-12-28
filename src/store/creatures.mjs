@@ -2,11 +2,11 @@
 // stand on), the tiles the ground is walked from, and who lives there (their ids in the realm's order, from the seed's manifest.bin). Plain
 // records and typed arrays; the haunt rules fill `sites` from them.
 import {
-  PROP_FAM_MAX, CR_MAX, FIELD_CACHE_MAX, FAM_NONE, FAM_SWEEPS, FAM_REEDS, CREATURE_SORT, SPRITE_FLAG_HOLLOW,
+  PROP_FAM_MAX, CR_MAX, FIELD_CACHE_MAX, FAM_NONE, FAM_REEDS, CREATURE_SORT
 } from '../data/creatures.mjs';
 import { PLACE_SIDE_N, PLACE_SIDE_S, PLACE_SIDE_W } from '../data/place-file.mjs';
 import { TILE, APRON, PROP_SORT_BIAS } from '../data/walk.mjs';
-import { SPRITE_NO_CROWN } from '../data/tileset.mjs';
+import { FAM_SWEEPS, SPRITE_FLAG_HOLLOW, SPRITE_NO_CROWN } from '../data/tileset.mjs';
 import { sites_new } from '../state/sites.mjs';
 import { MAP_CELLS } from '../data/expedition.mjs';
 import { PACK_MANIFEST } from '../data/pack-file.mjs';

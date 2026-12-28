@@ -83,7 +83,7 @@ Little-endian. Offsets are from the record's first byte. `n` is `w * h` (672). `
 | 22 | 1 | `spawn_y` | |
 | 23 | 1 | `fit_n` | fits, 1 to 16; fit 0 is the grid's own |
 | 24 | 4 | `comp_side[4]` | the ground a way in by each side leads to: N, S, W, E |
-| 28 | 2 | `decal_n` | up to 1,632 in the 48 seeds |
+| 28 | 2 | `decal_n` | up to 1,632 in the 48 seeds (the baked decals; the Hills' heather is not among them: it is made when the place loads and added to the place's lists in memory, `store/heather.mjs`) |
 | 30 | 2 | `prop_n` | up to 431 |
 | 32 | 2 | `crown_n` | 0 in the 48 seeds |
 | 34 | 1 | `open_n` | up to 12 |

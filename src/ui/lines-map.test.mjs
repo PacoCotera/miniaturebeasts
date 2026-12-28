@@ -5,10 +5,9 @@ import { GAP_NONE, GAP_IN, GAP_BEHIND } from '../data/weather.mjs';
 import { PHASE_START, PHASE_MAP } from '../data/expedition.mjs';
 import {
   AHEAD_NONE, AHEAD_LAND, AHEAD_FOG, AHEAD_SHORE, AHEAD_HIGH_CLIFFS, AHEAD_MORE_LAND, AHEAD_FAR_LAND, SIDE_OPEN, SIDE_SCREE, SIDE_BANK,
-  SIGN_BEAT, SIGN_POD, SIGN_BOLT, SIGN_TRACKS,
+  SIGN_BEAT, SIGN_POD, SIGN_BOLT, SIGN_TRACKS, LANDK_MEADOWS, LANDK_CLIFFS, LANDK_HILLS, LANDK_TALLWOOD,
 } from '../data/map.mjs';
 import { status_new } from '../rules/status.mjs';
-import { LAND_MEADOWS } from '../data/hold.mjs';
 import { lines_map_storm, lines_map_land_named } from './lines-map.mjs';
 import { lines_middle } from './lines.mjs';
 
@@ -88,9 +87,13 @@ test('facing out of the land, what lies ahead names the land in hand, and his ow
   const st = status_new();
   st.phase = PHASE_MAP;
   st.ahead = AHEAD_FAR_LAND;
-  st.ahead_slot = 11;
+  st.ahead_kind = LANDK_CLIFFS;
   assert.deepEqual(lines_middle(st, 'meadow'), ['meadow · Ahead: the Cliffs', 'Ahead: the Cliffs', 'meadow']);
-  st.ahead_slot = 12;
+  st.ahead_kind = LANDK_HILLS;
+  assert.equal(lines_middle(st, 'meadow')[1], 'Ahead: the Hills');
+  st.ahead_kind = LANDK_TALLWOOD;
+  assert.equal(lines_middle(st, 'meadow')[1], 'Ahead: the Tallwood');
+  st.ahead_kind = LANDK_MEADOWS;
   st.here_signs = SIGN_TRACKS;
   assert.deepEqual(lines_middle(st, 'meadow').slice(0, 2), ['meadow · tracks · Ahead: the Meadows', 'meadow · Ahead: the Meadows']);
   assert.ok(lines_middle(st, 'meadow').includes('Ahead: the Meadows'));
@@ -110,8 +113,12 @@ test('the start map\'s middle: the place and the storm, the storm alone, the pla
 
 test('the first time he stands in a land, the line says he walks into it', () => {
   const st = status_new();
-  st.msg_a = LAND_MEADOWS;
+  st.msg_a = LANDK_MEADOWS;
   assert.equal(lines_map_land_named(st), 'You walk into the Meadows. It is all new ground here.');
-  st.msg_a = 11;
+  st.msg_a = LANDK_CLIFFS;
   assert.equal(lines_map_land_named(st), 'You walk into the Cliffs. It is all new ground here.');
+  st.msg_a = LANDK_HILLS;
+  assert.equal(lines_map_land_named(st), 'You walk into the Hills. It is all new ground here.');
+  st.msg_a = LANDK_TALLWOOD;
+  assert.equal(lines_map_land_named(st), 'You walk into the Tallwood. It is all new ground here.');
 });

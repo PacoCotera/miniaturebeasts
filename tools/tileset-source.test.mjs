@@ -62,5 +62,5 @@ test('the tile set in git: every tile and sprite has a unique name and a licence
     }
   }
   assert.equal(set.tiles.length, 389);
-  assert.equal(set.sprites.length, 192);
+  assert.equal(set.sprites.length, 196);
 });

@@ -15,9 +15,10 @@ import { creatures_load, CREATURES_OK } from '../store/creatures.mjs';
 import { manifest_record } from '../store/seed-hand.test.mjs';
 import { PLACE_MAX_W, PLACE_MAX_H, DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, FEAT_BUSH } from '../data/walk.mjs';
 import {
-  SITE_MAX, FAM_SWEEPS, FAM_TREES, FAM_ROCKS, FAM_REEDS, SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND,
-  T_STEP, T_STAIR, T_APRON, T_WADE, T_SCREE, T_BANK, T_WATER_K,
+  SITE_MAX, FAM_TREES, FAM_ROCKS, FAM_REEDS, SITE_REED, SITE_SHORE, SITE_SWEEP, SITE_GROVE, SITE_OUTCROP, SITE_LAND,
+  T_STEP, T_STAIR, T_APRON, T_WADE, T_SCREE, T_BANK, T_WATER_K
 } from '../data/creatures.mjs';
+import { FAM_SWEEPS } from '../data/tileset.mjs';
 
 const here = (rel) => new URL(rel, import.meta.url).pathname;
 const json = (rel) => JSON.parse(readFileSync(here(rel), 'utf8'));

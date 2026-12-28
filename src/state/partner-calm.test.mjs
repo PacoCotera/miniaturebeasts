@@ -18,7 +18,8 @@ import { MIBI_ELDER_BIT } from '../data/dock.mjs';
 import {
   EASE_GRAZE, EASE_UP, EASE_WATCH, EASE_GONE, EASE_EV_CALMED, EASE_EV_HEARD, EASE_EV_GONE, EASE_SAY_CALMED_FIRST,
 } from '../data/ease.mjs';
-import { ST_IDLE, ST_ALERT, FAM_SWEEPS, FAM_REEDS } from '../data/creatures.mjs';
+import { ST_IDLE, ST_ALERT, FAM_REEDS } from '../data/creatures.mjs';
+import { FAM_SWEEPS } from '../data/tileset.mjs';
 import { MSG_EASE_SAY, MSG_SIGN_HIDE } from '../data/codes.mjs';
 import { T_TALL, T_REEDS } from '../data/walk.mjs';
 import { signs_after_act } from '../rules/signs.mjs';

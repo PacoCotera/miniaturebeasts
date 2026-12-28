@@ -1,6 +1,7 @@
 // A site list: plain arrays, `id` the site's number before the walk filter (the reference's i; a draw's ties break on it).
 // rules/sites.mjs fills it; store/creatures.mjs holds one for each place.
-import { SITE_MAX, FAM_SWEEPS, FAM_REEDS, FAM_TREES } from '../data/creatures.mjs';
+import { SITE_MAX, FAM_REEDS, FAM_TREES } from '../data/creatures.mjs';
+import { FAM_SWEEPS } from '../data/tileset.mjs';
 import { TILE, APRON, T_TALL, T_REEDS } from '../data/walk.mjs';
 import { WICKLE_CLUMP_SPRITES } from '../data/round.mjs';
 import { grid_holds } from './grid.mjs';

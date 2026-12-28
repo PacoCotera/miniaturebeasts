@@ -46,7 +46,7 @@ test('the land record: its slots, its biome numbers and its readers', () => {
   assert.equal(L.sx1[1], 767);
   assert.equal(L.sy1[0], 559);
   assert.equal(L.biome(L.rec, 0, 0), words.indexOf('mixed'));
-  assert.equal(L.biome(L.rec, 1000, 1000), words.indexOf('marsh'));
+  assert.equal(L.biome(L.rec, 1000, 1000), words.indexOf('downs'));   // the Hills' slot since lands-open-two (the Marsh before)
   assert.equal(L.biome(L.rec, 1919, 2239), words.indexOf('mixed'));
   assert.equal(L.t(L.rec, 700, 1130), 14);
   assert.equal(L.g(L.rec, 700, 1130), 14);
