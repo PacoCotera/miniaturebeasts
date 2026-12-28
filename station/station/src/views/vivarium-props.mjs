@@ -5,7 +5,7 @@
 //   m: { st, sv, settings, docked, light, focus (the ring: a target id, or null for the way in), seen (the mibi last seen up close), pin (a mibi shown in its room), last (the mibi the card showed last), view ("room"), time, now, restRules, rules, arrived, motionSets }
 import { landWord } from "../land.mjs";
 import * as S from "../state.mjs";
-import { livingOf, mibiReq, mibiRequest, mibiVariantReq, figureOf } from "./home-props.mjs";
+import { livingOf, upNow, mibiReq, mibiRequest, mibiVariantReq, figureOf } from "./home-props.mjs";
 import { roomRegion, roomData, roomName, withLight } from "./room-props.mjs";
 import { frameOf, restLowOf } from "../genome.mjs";
 import { ownLooks } from "../looks.mjs";
@@ -265,6 +265,11 @@ export function vivariumBuild(m, spec, frame, home, pods) {
   const ringed = /^feature\.(\d+)$/.exec(cur ?? "");   // the ring is on a built feature: its own line (call.mjs)
   const line = featLine ?? (ringed ? callLine({ ok: null, subject: "", back: "", need: null }, st, +ringed[1], ring)
     : lineOf({ st, sv, settings, Sg, spec, cur, plates, card, pods, wading: m.wading, care: careOn, frame, now: m.now ?? Date.now() }));
+  // somebody is up in the evening, in this room or another: the foot says so, no more
+  if (!line.subject && !featLine && m.time != null && m.restRules) {
+    const up = upNow({ st, sv, settings }, m.time, m.restRules, careOn?.id ?? null), who = up && S.mibiById(st, +up.id);
+    if (who) line.subject = fill(up.round ? Sg.lookingRound : Sg.stillUp, { Name: S.cap(who.name) });
+  }
   const careHere = careOn && careOn.room === shown && (ringed || idOf(cur) != null);   // the moment lasts: ✓ Be with her
   if (!featLine && careHere) C.offerLine(line, S.mibiById(st, +careOn.id), careOn);
   const props = { state, view, regions, focus: { cur, targets: targets.map(({ id, group, index }) => ({ id, group, ...(index != null ? { index } : {}) })), resolve } };
