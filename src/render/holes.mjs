@@ -9,6 +9,8 @@ import { WILD_GROUND_MS } from '../data/effects.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 import { creature_hole_lut } from './ember.mjs';
 import { dig_going, ways_draw } from './dig.mjs';
+import { game_here } from '../state/game.mjs';
+import { dug_at } from '../state/dug.mjs';
 
 const PLAY_MAX = 4;   // the holes whose going-down is on show at once
 const play_x = new Uint8Array(PLAY_MAX);
@@ -49,8 +51,21 @@ export function hole_frame(frames, x, y, now) {
   return frames - 1;
 }
 
-// The holes a Rupar left on this expedition in this place that `seen` (a tile with the apron) says are in sight: each drawn as a creature
-// standing there is (the pawn's size), through the light of the creature's table; then the ways she dug (render/dig.mjs).
+// The den tile of each wild Rupar of the place, her hole, drawn as a left hole is (the last picture) unless a dug one stands there.
+function dens_draw(port, art, sc, seen, frames) {
+  const here = game_here(sc.game);
+  for (let i = 0; i < here.cr_n; i++) {
+    const den = sc.den_of(sc.lv, here.cr_sp[i], here.cr_id[i]);
+    const x = den & 255, y = den >> 8;
+    if (den < 0 || dug_at(sc.game.dug, DUG_HOLE, sc.game.cell, x, y) >= 0 || seen(sc, x + APRON, y + APRON) === 0) continue;
+    const picture = pic_of(frames[frames.length - 1], PAWN_SIZE, PAWN_SIZE, false);
+    port_blit(port, (x + APRON) * TILE + PAWN_DX, (y + APRON) * TILE + PAWN_DY, picture, creature_hole_lut(art, sc.light));
+  }
+}
+
+// The holes a Rupar left on this expedition in this place that `seen` (a tile with the apron) says are in sight, and the den tile of each
+// wild Rupar of the place (her hole, the thing a cassette 'by her hole' lies beside): each drawn as a creature standing there is (the
+// pawn's size), through the light of the creature's table; then the ways she dug (render/dig.mjs).
 export function holes_draw(port, art, sc, seen) {
   const frames = art.creature_rupar_ground;
   const dug = sc.game.dug;
@@ -61,4 +76,5 @@ export function holes_draw(port, art, sc, seen) {
     const picture = pic_of(frames[hole_frame(frames.length, dug.x[i], dug.y[i], sc.now)], PAWN_SIZE, PAWN_SIZE, false);
     port_blit(port, (dug.x[i] + APRON) * TILE + PAWN_DX, (dug.y[i] + APRON) * TILE + PAWN_DY, picture, creature_hole_lut(art, sc.light));
   }
+  dens_draw(port, art, sc, seen, frames);
 }

@@ -9,7 +9,7 @@ import {
 } from './cassette.mjs';
 import { front_new, front_at, FRONT_CASSETTE, FRONT_NONE, FRONT_BUSH, FRONT_STONE, FRONT_MARK, FRONT_POD } from './front.mjs';
 import { game_new, game_here } from '../state/game.mjs';
-import { cassette_set, cassette_at, cassette_carried, cassette_home, cassette_dock_rows } from '../state/cassette.mjs';
+import { cassette_set, cassette_at, cassette_carried, cassette_home, cassette_dock_rows, cassette_own } from '../state/cassette.mjs';
 import { night_fall } from './night.mjs';
 import { status_new, status_fill } from './status.mjs';
 import { lines_message } from '../ui/lines.mjs';
@@ -26,7 +26,7 @@ import { save_new } from '../store/save/record.mjs';
 import { codec_write, codec_read } from '../store/save/codec.mjs';
 import { HAB_SLEEP, HAB_CALM, HAB_SHAKE, REC_NOTED } from '../data/habit.mjs';
 import { CASSETTE_BLOCK } from '../data/cassette.mjs';
-import { CASSETTE_SP_LOIKA as SP_LOIKA } from '../data/cassette-kinds.mjs';
+import { CASSETTE_SP_LOIKA as SP_LOIKA, CASSETTE_SPOT_STONE } from '../data/cassette-kinds.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
 import { CASSETTE_WAITS, CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_HOME, CASSETTE_NONE } from '../data/cassette.mjs';
@@ -377,6 +377,16 @@ test('her name goes with the cassette: it reads the same in another land, over a
   assert.equal(cassette_dock_rows(back.cassette, 7)[0].name, gale);
 });
 
+test('a Tuikis\'s cassette by a plain outcrop says her stone, one by a hole or hollow her burrow', () => {
+  const { game } = field();
+  cassette_set(game.cassette, [{ no: 36, looks: ['a'] }]);
+  const name = 1 * 256 + 30;
+  cassette_own(game.cassette, 36, OWNER, CASSETTE_SPOT_STONE, name);
+  assert.equal(cassette_place(game.cassette, 36), 'by ' + loika_name_of(name) + "'s stone");
+  cassette_own(game.cassette, 36, OWNER, 0, name);
+  assert.equal(cassette_place(game.cassette, 36), 'by ' + loika_name_of(name) + "'s burrow");
+});
+
 test('an old Log row reads as it did: with no cassette of her land owning it, the row\'s own kept name and kind say the place', () => {
   const { game } = field();
   cassette_set(game.cassette, [{ no: 0, looks: ['a'] }, { no: 6, looks: ['b'] }]);   // an Untuva's cassette is the last, owner -1
@@ -384,4 +394,17 @@ test('an old Log row reads as it did: with no cassette of her land owning it, th
   const name = SP_LOIKA * 256 + 30;
   book_add(game.book, { kind: BOOK_LIES, day: 1, turn: 0, part: 0, land: 0, atlas: LAND_MEADOWS, name, from: 0, who: OWNER });
   assert.equal(cassette_lies_of(game, 0, name), 'Something lies by ' + loika_name_of(name) + "'s bed");
+});
+
+test('the eight kinds: each block has its kind, code and words, and all but the Loika and Untuva a place', async () => {
+  const kinds = await import('../data/cassette-kinds.mjs');
+  const words = await import('../data/cassette-words.mjs');
+  assert.equal(kinds.CASSETTE_BLOCK_SP.length, 8);
+  assert.equal(kinds.CASSETTE_BLOCK_CODE.length, 8);
+  const places = (await import('../data/round.mjs')).CASSETTE_BLOCK_PLACE;
+  assert.equal(places.length, 8);
+  for (const sp of kinds.CASSETTE_BLOCK_SP) {
+    assert.ok(words.WORD_CASSETTE_KIND[sp] !== undefined && words.WORD_CASSETTE_PLACE[sp] !== undefined, 'words for kind ' + sp);
+  }
+  assert.deepEqual(places.map((place) => place >= 0), [false, false, true, true, true, true, true, true]);
 });

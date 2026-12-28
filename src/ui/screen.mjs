@@ -374,7 +374,7 @@ export function message_sign_show(text, piece, foot, band) {
 
 // A cassette's card (picture 1 of the walkthrough; its parts: ui/cassette-card.mjs). lines: clean words, as cassette_card_lines gives them.
 export function message_cassette_show(lines, foot, band, rare) {
-  const size = cassette_card_size(lines.length - 3);
+  const size = cassette_card_size(lines.length - 3 + lines[1].split('\n').length - 1);
   message_box_put(size.width, size.height, foot, band);
   lv.obj_set_pos(ui.msg_pic, SCREEN_W, 0);
   for (let i = 0; i < MSG_LABELS; i++) lv.label_set_text(ui.msg_line[i], '');

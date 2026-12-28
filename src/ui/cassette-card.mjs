@@ -47,7 +47,7 @@ export function cassette_card_park(card) {
   for (const part of card.parts) lv.obj_set_pos(part, SCREEN_W, 0);
 }
 
-// The box's width and height for a card of `looks` look lines.
+// The box's width and height for a card of `looks` look lines (a broken whose-bed line counts as one more).
 export function cassette_card_size(looks) {
   return { width: SCREEN_W - BOX_MARGIN, height: LOOK_Y + looks * LINE_STEP + FOOT_GAP + FOOT_BELOW };
 }
@@ -56,6 +56,7 @@ export function cassette_card_size(looks) {
 // whose own card picture stands in the square.
 export function cassette_card_put(card, lines, rare) {
   lv.image_set_src(card.pic, rare ? card.dsc_rare : card.dsc);
+  const rows = lines[1].split('\n').length - 1;   // the whose-bed line broke in two: the looks stand one line lower
   const looks = lines.length - 3;
   lv.obj_set_pos(card.square, SQUARE_AT[0], SQUARE_AT[1]);
   lv.obj_set_pos(card.pic, SQUARE_AT[0] + PIC_AT[0], SQUARE_AT[1] + PIC_AT[1]);
@@ -65,8 +66,8 @@ export function cassette_card_put(card, lines, rare) {
   lv.obj_set_pos(card.by, TEXT_X, BY_Y);
   for (let i = 0; i < CASSETTE_LOOKS_MAX; i++) {
     lv.label_set_text(card.look[i], i < looks ? lines[2 + i] : '');
-    if (i < looks) lv.obj_set_pos(card.look[i], TEXT_X, LOOK_Y + i * LINE_STEP);
+    if (i < looks) lv.obj_set_pos(card.look[i], TEXT_X, LOOK_Y + (i + rows) * LINE_STEP);
   }
   lv.label_set_text(card.foot, lines[lines.length - 1]);
-  lv.obj_set_pos(card.foot, TEXT_X, LOOK_Y + looks * LINE_STEP + FOOT_GAP);
+  lv.obj_set_pos(card.foot, TEXT_X, LOOK_Y + (looks + rows) * LINE_STEP + FOOT_GAP);
 }
