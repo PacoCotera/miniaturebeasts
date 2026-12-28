@@ -5,10 +5,9 @@
 // A site keeps LMK_MARGIN tiles from its slot's border, more than any keep-off box reaches, so no box crosses into another land.
 // A landmark moves no other prop: a tile is a site only where the pin's own decor (no landmark) has no prop in its box but trees
 // that it clears (decor.mjs decor_base_props), and the picture lies whole inside its place (the cell of CW x CH tiles).
-import { num_round, num_cos, num_sin } from './num.mjs';
 import { TERR, H, TAG, LMK, LMK_MARGIN, FAM_TREES, FAM_LANDMARK, is_open } from './decor-k.mjs';
 import { flags_of, way_zone } from './decor-class.mjs';
-import { slot_find, hollow_near } from './decor-hollow.mjs';
+import { slot_find, hollow_near, ring_tile, in_margin } from './decor-hollow.mjs';
 import { CW, CH } from './levels-k.mjs';
 
 const RINGS = 300;
@@ -40,6 +39,7 @@ function tile_fit(decor, spec, x, y) {
 
 function clearing_fit(decor, spec, x, y) {
   const box = spec.clear;
+  if (spec.deep !== 0 && wood_edge_near(decor, spec, x, y)) return false;
   for (let dy = -box.up; dy <= box.down; dy++) {
     for (let dx = -box.left; dx <= box.right; dx++) if (!tile_fit(decor, spec, x + dx, y + dy)) return false;
   }
@@ -84,24 +84,19 @@ function box_free(decor, spec, x, y) {
   return probe.lost === 0;
 }
 
-function site_fit(decor, slot, k, x, y) {
-  const land = decor.L, spec = LMK[k];
-  if (x < land.sx0[slot] + LMK_MARGIN || y < land.sy0[slot] + LMK_MARGIN || x > land.sx1[slot] - LMK_MARGIN ||
-      y > land.sy1[slot] - LMK_MARGIN || !inside_place(spec, x, y)) return false;
-  return clearing_fit(decor, spec, x, y) && (spec.deep === 0 || !wood_edge_near(decor, spec, x, y)) && !hollow_touches(decor, spec, x, y) &&
-      box_free(decor, spec, x, y);
-}
-
 // The rings round the target, three tiles a ring: the first fit tile. Writes the tile to `out`; 0 when none.
 function site_search(decor, slot, k, out) {
-  const land = decor.L, tx = target_x(decor, slot, k), ty = target_y(decor, slot, k);
+  const land = decor.L, spec = LMK[k], tx = target_x(decor, slot, k), ty = target_y(decor, slot, k);
+  const found = { x: 0, y: 0 };
   const offset = (H(decor.seed, TAG.LMK + k * 3 + 2, land.sax[slot], land.say[slot], 0) % 100) / 100;
   for (let ring = 0; ring <= RINGS; ring += 3) {
     const around = 8 * Math.max(ring / 3, 1);
     for (let i = 0; i < around; i++) {
       const angle = (2 * Math.PI * i) / around + offset;
-      const x = num_round(tx + ring * num_cos(angle)), y = num_round(ty + ring * num_sin(angle));
-      if (!site_fit(decor, slot, k, x, y)) continue;
+      ring_tile(tx, ty, ring, angle, found);
+      const x = found.x, y = found.y;
+      if (!in_margin(land, slot, x, y, LMK_MARGIN) || !inside_place(spec, x, y)) continue;
+      if (!clearing_fit(decor, spec, x, y) || hollow_touches(decor, spec, x, y) || !box_free(decor, spec, x, y)) continue;
       out.x = x;
       out.y = y;
       return 1;
