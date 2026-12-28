@@ -14,6 +14,7 @@ import { podsProps, podsBuild } from "../src/views/pods-props.mjs";
 import { cardOf, arrivingPods } from "../src/arrival-card.mjs";
 import { statusWords, aboardWords } from "../src/views/goal-words.mjs";
 import { startShow as showCrate } from "../src/intents/arrival.mjs";
+import { loadMasters } from "../src/masters.mjs";
 import { leave as leaveCrate, intent as crateIntent } from "../src/intents/crate.mjs";
 import { crateBuild } from "../src/views/crate-props.mjs";
 import { nurseryIntent } from "../src/intents/nursery.mjs";
@@ -300,7 +301,7 @@ test("the receipt: the last ✓ and ← show it; its ✓ goes to the first pod o
 test("What you learned: the kinds, the habits in the game's words and the landmarks with their pictures; a row with nothing is not sent; a trip that taught nothing skips it", () => {
   const crateSpec = ui("crate.json"), L = crateSpec.strings.learned;
   const learned = (change) => { const d = dock({ change }); showCrate(d.host, d.result, "home"); for (let press = 0; press < 4; press++) crateIntent(d.host, "crate.next", "confirm"); return d.host; };
-  const build = (h) => crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg }, crateSpec);
+  const build = (h) => crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec);
   const all = learned((crate) => { crate.met = [0, 1]; crate.habits = [2, 6]; crate.landmarks = ["Hollow Tree", "Cleft Stone", "Reedpool", "Windstep"]; crate.landmarkKinds = [0, 2, 3, 1]; });
   assert.equal(all.ui.crate.learned, true); assert.equal(all.ui.crate.receipt, false);
   const page = build(all);
@@ -310,13 +311,42 @@ test("What you learned: the kinds, the habits in the game's words and the landma
   assert.deepEqual(rows.habits.lines, ["Loika \u00b7 calming a wary one", "Tuikis \u00b7 lighting her tail tip"]);
   assert.deepEqual(rows.landmarks.items.map((one) => one.name), ["Hollow Tree", "Cleft Stone", "Reedpool", "Windstep"]);
   assert.ok(rows.landmarks.items.every((one) => one.picture.startsWith("landmark:")), "each landmark kind has its painted piece");
-  assert.deepEqual(page.requests.filter((one) => one.kind === "landmark").map((one) => one.file), ["hollow-tree", "standing-stone-tall", "reed-bank", "pine-great"]);
+  assert.deepEqual(page.requests.filter((one) => one.kind === "landmark").map((one) => one.file), ["hollow-tree", "split-stone", "reed-bank", "pine-great"]);
   assert.equal(page.line.ok, crateSpec.strings.last.receipt);
   crateIntent(all, "crate.next", "confirm");
   assert.equal(all.ui.crate.receipt, true, "✓ on What you learned goes on to the receipt");
+  const W = crateSpec.strings.receiptWords, rec = build(all).props.regions.receipt.rows.slice(-3);
+  assert.deepEqual(rec.map((row) => row.label), [W.met, W.noted, W.found], "the receipt carries what he learned, in words");
+  assert.deepEqual(rec.map((row) => row.lines), [["Loika, Tuikis"], ["Loika \u00b7 calming a wary one, Tuikis \u00b7 lighting her tail tip"], ["Hollow Tree, Cleft Stone, Reedpool, Windstep"]]);
+  assert.ok(rec.every((row) => row.keep), "the three rows hold their place when the page is full");
   const one = learned((crate) => { crate.met = []; crate.habits = [2]; crate.landmarks = []; });
   const only = build(one).props.regions.learned;
   assert.deepEqual(Object.keys(only).sort(), ["habits", "picture"], "one row only: no empty headings");
   const none = learned((crate) => { crate.met = []; crate.habits = []; crate.landmarks = []; });
   assert.equal(none.ui.crate.receipt, true, "nothing learned: the page is skipped and the last lift goes to the receipt"); assert.equal(none.ui.crate.learned, false);
+});
+
+// The crate opens and he unpacks for many seconds: the pictures of where ✓ and ← go (the Nursery's group, or the room's) and the pod
+// layers come in meanwhile, not at the press.
+test("opening the crate asks for the Nursery's pictures and the pod layers at once; no pod: the room's", async () => {
+  const ids = { pods: ["t-nursery", "t-capsule"], vivarium: ["t-room"] }, fetched = [];
+  const names = ["t-nursery", "t-capsule", "t-room", "pod-large-shade", "pod-collection-shade"];
+  const one = (id) => [id, { file: `g/${id}.png`, w: 4, h: 4, sha256: "0".repeat(64), group: "g" }];
+  const index = { masters: Object.fromEntries(names.map(one)) };
+  const fx = async (url) => {
+    const f = url.pathname.split("/").pop();
+    if (f === "index.json") return { ok: true, json: async () => index };
+    fetched.push(f); throw new TypeError("not answered");
+  };
+  const loader = { fetch: fx, register() {}, place() {} };
+  await loadMasters(new URL("http://x/m/"), { loader, groups: { screens: ids }, boot: [], order: [] }).catch(() => {});
+  const { host: h, result: r } = dock(); showCrate(h, r, "home");
+  await new Promise((done) => setImmediate(done));
+  const asked = ["t-nursery", "t-capsule", "pod-large-shade", "pod-collection-shade"];
+  assert.ok(asked.every((id) => fetched.some((f) => f.startsWith(id))), fetched.join());
+  assert.ok(!fetched.some((f) => f.startsWith("t-room")), "the room's pictures are not asked for when pods come");
+  fetched.length = 0;
+  const none = dock({ change: (crate) => { crate.pods = []; } }); showCrate(none.host, none.result, "home");
+  await new Promise((done) => setImmediate(done));
+  assert.ok(fetched.some((f) => f.startsWith("t-room")) && !fetched.some((f) => f.startsWith("t-nursery")), fetched.join());
 });

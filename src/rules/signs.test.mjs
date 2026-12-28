@@ -41,7 +41,7 @@ test('the signs say the editor\'s words', () => {
 
 test('the ring says what it is the first time it is drawn, and never again', () => {
   const g = game_new();
-  assert.equal(MSG_TEXT[MSG_SIGN_RING], 'The ring · how far your steps carry. Inside it, she hears you.');
+  assert.equal(MSG_TEXT[MSG_SIGN_RING], 'The ring · a wild one inside it hears your steps.');
   press_with(g, [sign(MSG_SIGN_RING, SIGN_PRI_NOTICE)]);
   assert.equal(g.msg_kind, MSG_SIGN_RING);
   assert.equal(once_has(g.once, once_met(TILE_RING)), 1);

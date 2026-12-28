@@ -16,6 +16,14 @@ function crownOf(cls, clan) {
   const ids = crownIds(cls, clan); if (!ids || !isFilled(ids.shade) || !isFilled(ids.mask)) return null;
   return { shade: pixels(ids.shade).data, mask: pixels(ids.mask).data, glow: isFilled(ids.glow) ? pixels(ids.glow).data : null };
 }
+// The masters a sealed pod of one class is drawn from (podFromLayers): the three layers, the pattern and its relief, the band, the clan's
+// crown; ids the index does not hold are no loss. The crate asks for them when it opens (intents/arrival.mjs), so the receipt's pods
+// and the lifted pod find them placed.
+export function podLayerIds(cls, frame, patterns) {
+  const pl = patternLayer(frame?.pod.shellPattern || "", patterns), crown = crownIds(cls, frame?.taxonomy?.clan ?? null);
+  const pattern = pl ? [`pod-${cls}-pattern-${pl}`, `pod-${cls}-pattern-${pl}-relief`] : [];
+  return [...need(cls), ...pattern, `pod-${cls}-band`, ...(crown ? [crown.shade, crown.mask, crown.glow] : [])];
+}
 // cls: "large" | "medium" | "small"; pair: ["#rrggbb", "#rrggbb"]; shellPattern: the frame's words; patterns: the spec's word-to-layer map; sealed: the band over the pod; clan: "C01".."C20", the crown over the pod's lid (none when null)
 export function podFromLayers(cls, pair, shellPattern, patterns, sealed, clan = null) {
   let px = null;

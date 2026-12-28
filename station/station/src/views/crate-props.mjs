@@ -14,6 +14,8 @@ import { fill, spell } from "./words.mjs";
 import { measureRole, wrapCount } from "../../../ui/specs/measure.mjs";
 
 const SIGNED = "signed (art director, the crate set)";
+// what the sealed crate's first draw needs (crateBuild); the Station places them at start
+export const SEALED_PICTURES = ["crate-sealed-432x272", "crate-shadow-432x24"];
 const POD = { nest: [88, 112], lifted: [144, 176] };   // the pods' 'collection' and 'large' classes (pods.json classes.pod)
 const WELLS = ["energy", "essence", "data"];
 const SUPPLIES = ["energy", "data", "essence"];   // the order the card lists them
@@ -172,9 +174,16 @@ function findRows(context, finds, fits) {
   return [{ label: fill(Sg.finds.many, { count: S.cap(spell(finds.length)) }), lines: [titlesFitting(Rc, titles, fits), Rc.library] }];
 }
 
-// the rows that have something: the pods, the supplies, the finds, the kinds met
+// the height of a row on the page, as the face lays it (crate.c receipt_height): the label, then the lines it wraps to
+const rowHeight = (page, pitch, row, lines) => {
+  const { pad, gap } = page.rows, tall = pad + pitch.label + pad + gap;
+  return row.figures ? tall : tall + (row.lines ?? []).reduce((sum, text) => sum + Math.min(lines(text), page.rows.wrap) * pitch.line, 0);
+};
+
+// the rows that have something: the pods, the supplies, the finds, then the kinds met, the habits noted and the landmarks found.
+// The last three keep their place (`keep`: the face draws them whatever comes before); the finds line shortens first, to the lines that are left
 function receiptRows(context, pods) {
-  const { Sg, crate, lines } = context, Rc = Sg.receiptWords, rows = [];
+  const { Sg, crate, lines, page, pitch } = context, Rc = Sg.receiptWords, rows = [], keep = [];
   if (pods.length) {
     const label = pods.length === 1 ? Rc.onePod : fill(Rc.pods, { count: S.cap(spell(pods.length)) });
     rows.push({ label, lines: [pods.map((pod) => podFrom(Rc, pod)).join(", ")] });
@@ -182,11 +191,17 @@ function receiptRows(context, pods) {
   const held = SUPPLIES.filter((name) => crate.gained[name]);
   const figures = held.map((name) => ({ icon: `icon:${name}:16`, text: String(crate.gained[name]) }));
   if (figures.length) rows.push({ label: Rc.supplies, figures });
+  const learned = learnedOf(crate);
+  const met = learned.kinds.map(kindName);
+  if (met.length) keep.push({ label: Rc.met, lines: [met.join(", ")] });
+  if (learned.habits.length) keep.push({ label: Rc.noted, lines: [learned.habits.map((one) => fill(Sg.learned.habit, { kind: kindName(one.species), habit: one.word })).join(", ")] });
+  if (learned.landmarks.length) keep.push({ label: Rc.found, lines: [learned.landmarks.map((one) => one.name).join(", ")] });
+  const left = page.rows.foot - page.rows.y - [...rows, ...keep].reduce((sum, row) => sum + rowHeight(page, pitch, row, lines), 0);
   const finds = crate.things.filter((one) => one.kind === "find").map((one) => one.find);
-  rows.push(...findRows(context, finds, (text) => lines(text) <= Rc.titleLines));
-  const met = crate.met.filter((id) => frameOf(id)).map(kindName);
-  if (met.length) rows.push({ label: Rc.met, lines: [met.join(", ")] });
-  return rows;
+  // what the finds may take: the lines left (the row's label, its padding and the Library line are counted), at least one, at most the page's own
+  const titleLines = Math.max(1, Math.min(Rc.titleLines, Math.floor((left - page.rows.pad * 2 - page.rows.gap - pitch.label) / pitch.line) - 1));
+  rows.push(...findRows(context, finds, (text) => lines(text) <= titleLines));
+  return [...rows, ...keep.map((row) => ({ ...row, keep: "yes" }))];
 }
 
 function receiptOf(context, pic) {
@@ -204,15 +219,15 @@ function receiptOf(context, pic) {
 // ---- What you learned (crate.json regions.learned): the empty crate at the left; at the right the kinds' faces, the habits in the game's own
 // words, the painted landmarks. A row with nothing is not sent, so no heading stands alone. ----
 function learnedProps(context, pic) {
-  const { Sg, crate } = context, L = Sg.learned, learned = learnedOf(crate), regions = { picture: { crate: pic("crate-open-done-230x176", [230, 176]) } };
+  const { Sg, crate } = context, words = Sg.learned, learned = learnedOf(crate), regions = { picture: { crate: pic("crate-open-done-230x176", [230, 176]) } };
   if (learned.kinds.length) {
-    regions.kinds = { label: L.kinds, items: learned.kinds.map((id) => {
+    regions.kinds = { label: words.kinds, items: learned.kinds.map((id) => {
       return { name: kindName(id), face: PAINTED_COAT[id] ? context.req({ kind: "kindface", id: `kindface:${id}`, species: id }) : "" };   // the kinds with a painted coat have a face; the others have their name alone
     }) };
   }
-  if (learned.habits.length) regions.habits = { label: L.habits, lines: learned.habits.map((one) => fill(L.habit, { kind: kindName(one.species), habit: one.word })) };
+  if (learned.habits.length) regions.habits = { label: words.habits, lines: learned.habits.map((one) => fill(words.habit, { kind: kindName(one.species), habit: one.word })) };
   if (learned.landmarks.length) {
-    regions.landmarks = { label: L.landmarks, items: learned.landmarks.map((one) => ({ name: one.name, picture: one.file ? context.req({ kind: "landmark", id: `landmark:${one.file}`, file: one.file }) : "" })) };
+    regions.landmarks = { label: words.landmarks, items: learned.landmarks.map((one) => ({ name: one.name, picture: one.file ? context.req({ kind: "landmark", id: `landmark:${one.file}`, file: one.file }) : "" })) };
   }
   return { regions, ok: Sg.last.receipt, subject: Sg.more.none };
 }
@@ -231,11 +246,12 @@ export function crateBuild(model, spec) {
     line = { ok: learned.ok, subject: learned.subject, back: Sg.receipt, need: "" };
   } else if (state.receipt) {
     const page = spec.regions.receipt, measure = measureRole(model.metrics, model.frame, page.rows.line);
-    const receipt = receiptOf({ st, Sg, crate, state, req, lines: (text) => wrapCount(measure, text, page.w) }, pic);
+    const pitch = { label: model.frame.type.roles[page.rows.label].pitch, line: model.frame.type.roles[page.rows.line].pitch };
+    const receipt = receiptOf({ st, Sg, crate, state, req, page, pitch, lines: (text) => wrapCount(measure, text, page.w) }, pic);
     regions.receipt = receipt.regions;
     line = { ok: receipt.ok, subject: receipt.subject, back: Sg.room, need: "" };
   } else if (!state.opened) {
-    regions.sealed = { crate: pic("crate-sealed-432x272", [432, 272]), shadow: pic("crate-shadow-432x24", [432, 24]) };
+    regions.sealed = { crate: pic(SEALED_PICTURES[0], [432, 272]), shadow: pic(SEALED_PICTURES[1], [432, 24]) };
     const count = crate.things.length;
     const subject = !count ? Sg.more.nothing : count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
     line = { ok: count ? Sg.open : lastWord(Sg, state), subject, back: count ? Sg.receipt : Sg.room, need: "" };
