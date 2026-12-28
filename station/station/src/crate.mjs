@@ -30,7 +30,7 @@ export const emptyCrateOf = (rec) => ({
   num: rec.num, days: rec.days | 0, walked: rec.walked | 0, met: [], gained: { energy: 0, data: 0, essence: 0 }, things: [],
 });
 
-// The last receipt (Home's Last trip): the newest crate that had something in it, kept until the next one replaces it (st.lastTrip; additive, no schema bump).
+// The last receipt (Home's Last trip, st.lastTrip): the newest crate with something in it, kept until the next replaces it.
 export function keepLastTrip(st, crates) {
   const last = crates.filter((crate) => crate.things.length).pop();
   if (last) st.lastTrip = structuredClone(last);

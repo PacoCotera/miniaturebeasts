@@ -137,15 +137,19 @@ static void build_slot(const char *cur) {
   add_piece("slot.deep", "deep", mx + v_sk(S, "regions.slot.adds.deep.at", 0), my + v_sk(S, "regions.slot.adds.deep.at", 1), v_sk(S, "regions.slot.adds.deep.size", 0), v_sk(S, "regions.slot.adds.deep.size", 1), 1, level);
 }
 
-/* ---- the two doors between the modules, while the Companion is docked: the Map room (the left half) and, once a trip has come home, Last trip (the right half): each one plate with one word ---- */
+/* ---- the two doors between the modules, while the Companion is docked: the Map room (the left half) and, once a trip has
+   come home, Last trip (the right half): each one plate with one word ---- */
 static void build_door_plate(const char *id, const char *word, const char *cur) {
-  char p[48]; int r[4]; v_srect(S, v_fmt("regions.%s.rect", id), r); int y = r[1] - lift_of(id, cur);
+  char p[48], q[64]; int r[4]; v_srect(S, v_fmt("regions.%s.rect", id), r); int y = r[1] - lift_of(id, cur);
   snprintf(p, sizeof p, "%splate", id);
   v_region(p, LAYER_CHROME);
-  kit_bezel(p, r[0], y, r[2], r[3], v_si(S, v_fmt("regions.%s.radius", id), 8), v_scol(S, v_fmt("regions.%s.fill", id)), v_scol(S, v_fmt("regions.%s.edge", id)), v_scol(S, v_fmt("regions.%s.bevel", id)), NULL);
+  snprintf(q, sizeof q, "regions.%s", id);
+  kit_bezel(p, r[0], y, r[2], r[3], v_si(S, v_fmt("%s.radius", q), 8),
+            v_scol(S, v_fmt("%s.fill", q)), v_scol(S, v_fmt("%s.edge", q)), v_scol(S, v_fmt("%s.bevel", q)), NULL);
   v_region(p, LAYER_TYPE);
   snprintf(p, sizeof p, "%splate.word", id);
-  v_say(p, word, r[0] + v_sk(S, v_fmt("regions.%s.word.at", id), 0), y + v_sk(S, v_fmt("regions.%s.word.at", id), 1), V_ANCHOR_LINE, v_sstr(S, v_fmt("regions.%s.word.role", id)), v_sstr(S, v_fmt("regions.%s.ground", id)), V_ALIGN_LEFT);
+  v_say(p, word, r[0] + v_sk(S, v_fmt("%s.word.at", q), 0), y + v_sk(S, v_fmt("%s.word.at", q), 1), V_ANCHOR_LINE,
+        v_sstr(S, v_fmt("%s.word.role", q)), v_sstr(S, v_fmt("%s.ground", q)), V_ALIGN_LEFT);
 }
 static void build_door(int docked, const char *cur) {
   if (!docked) return;

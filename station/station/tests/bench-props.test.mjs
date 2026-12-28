@@ -142,5 +142,6 @@ test("Last trip: beside the Map room once a trip has come home, docked only; its
   assert.deepEqual(build(st, { f: "lasttrip", install: false }).props.focus.cur, "lasttrip");
   const l = build(st, { f: "lasttrip", install: false }).line; assert.deepEqual([l.ok, l.subject], [Sg.readLastTrip, "Expedition 4"]);
   const away = world({ docked: false }); away.lastTrip = st.lastTrip;
-  assert.equal("lasttrip" in build(away).props.regions, false, "away: none"); assert.equal(build(away, { f: "lasttrip", install: false }).props.focus.cur, "switch");
+  assert.equal("lasttrip" in build(away).props.regions, false, "away: none");
+  assert.equal(build(away, { f: "lasttrip", install: false }).props.focus.cur, "switch");
 });

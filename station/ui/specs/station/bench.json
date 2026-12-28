@@ -59,9 +59,10 @@
    "note": "the door to the Map room (map.json), in the gap between the two modules, the left half of it: one plate with one word, only while the Companion is docked; the Map room opens only then"
   },
   "lasttrip": {
-   "rect": [784, 232, 152, 32], "component": "panel", "build": "bezel", "radius": 8, "fill": "panel", "edge": "hairline", "bevel": "bevel", "inStates": ["docked"],
+   "rect": [784, 232, 152, 32], "component": "panel", "build": "bezel", "radius": 8,
+   "fill": "panel", "edge": "hairline", "bevel": "bevel", "inStates": ["docked"],
    "word": { "at": [16, 6], "role": "heading" }, "ground": "panel",
-   "note": "the door to the last receipt (crate.json), the right half of the gap beside the Map room: one plate with one word, only while the Companion is docked and a trip has come home; ✓ shows the receipt of the last trip, ← comes back here"
+   "note": "the door to the last receipt (crate.json), right of the Map room: one plate, one word; once a trip has come home; ✓ shows it"
   },
   "slot": {
    "rect": [624, 272, 312, 248], "component": "panel", "build": "module", "word": [16, 12], "lamp": [284, 12, 12, 12],
@@ -110,7 +111,10 @@
    "plates": { "group": "plates", "shape": { "rect": 0 }, "box": "the union of the drawn plates (regions.plates.places[count], 32×32)", "lift": 2, "present": "docked only", "enabled": "a plate is gone" },
    "switch": { "group": "module", "shape": { "rect": 6 }, "box": "regions.switch.rect", "lift": 2, "enabled": "always" },
    "door": { "group": "door", "shape": { "rect": 6 }, "box": "regions.door.rect", "lift": 2, "present": "docked only", "enabled": "always" },
-   "lasttrip": { "group": "trip", "shape": { "rect": 6 }, "box": "regions.lasttrip.rect", "lift": 2, "present": "docked, and a trip has come home", "enabled": "always" },
+   "lasttrip": {
+    "group": "trip", "shape": { "rect": 6 }, "box": "regions.lasttrip.rect", "lift": 2,
+    "present": "docked, and a trip has come home", "enabled": "always"
+   },
    "slot": { "group": "module", "shape": { "rect": 6 }, "box": "regions.slot.rect", "lift": 2, "enabled": "docked and tier 1 (short included)" }
   },
   "held": "while events.mend or events.install holds, the face moves no focus and sends no intent but room:<x> (kept by the host and dispatched when the hold ends); the ring stays drawn where it is, with its lift, through the hold (unlike habitat.json); it is not redrawn",
