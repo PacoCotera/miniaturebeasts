@@ -671,7 +671,8 @@ export function dockKey(st, sv, settings = DEFAULT_SETTINGS, now = Date.now(), a
   const paid = st.mendFull ? payMend(st, settings) : 0;
   // what came home with the Companion: the care it earned (mergeCare), the habits it did and the places it entered on the way
   const habits = [], home = mergeCare(st, sv, habits);
-  const cross = crossCrates(st, sv), n = bayCrates(st).length, rested = turnPairTime(st, sv);   // after crossCrates: the trip records are there to carry the receipt's pairing line
+  // after crossCrates: the trip records are there to carry the receipt's pairing line
+  const cross = crossCrates(st, sv), n = bayCrates(st).length, rested = turnPairTime(st, sv);
   keepCassettes(st, sv);
   logEv(st, "Companion docked" + (n ? " · " + plural(n, "crate") : "") + (cross.aboard ? " · " + cross.aboard + " aboard, the dock is full" : ""));
   return { ok: true, docked: true, home, habits, rested, mend: { free, paid, broke, spent: paid * price(PRICE.mend, settings) }, crates: n, crossed: cross.crossed, aboard: cross.aboard, msg: n ? "Docked · " + plural(n, "sealed crate") + " in the bay" : broke ? "Docked · the shield is mended free" : "Docked · the bay is empty" };
@@ -1436,7 +1437,8 @@ function turnPairTime(st, sv) {
   }
   return came.map((mibi) => mibi.id);
 }
-// One expedition read at the dock: it counts when it walked PAIR_TIME.places places or more, and only while somebody rests. Returns the mibis
+// One expedition read at the dock: it counts when it walked PAIR_TIME.places places or more, and only while somebody rests.
+// Returns the mibis
 // rested when it brought the pairing time. Its trip record keeps what it did, for the receipt: { came: ids } or { short: places }.
 function countTrip(st, pt, row) {
   const rec = st.tripRecs.find((kept) => kept.num === row.n);
