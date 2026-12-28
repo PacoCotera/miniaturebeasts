@@ -22,6 +22,7 @@
 // one-letter rows) and, for functions over complexity 10, over 60 lines and files over 500 lines, the offenders by file and function
 // name. The check fails when a sum or a layer is above its kept one or an offender is not on the list (a new one fails even when
 // another was fixed). Only the new ones are printed, then one line of totals.
+// Long-line floors (src 84, station 9962, sum 10047): room for PRs that meet, lead 12-28.
 // A job that needs a raise says why in its report; the lead decides. --write-floor lowers the numbers and shortens the lists, never raises
 // (the sum rule above). The one place it creates a floor is a row the file has no entry for yet: that row is written from today's counts.
 // usage: node tools/check-sizes.mjs [folder under src] [--all] [--write-floor]     --all: every offender; exit code 1 when the ratchet

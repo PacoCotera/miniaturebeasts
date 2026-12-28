@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {
   dock_on_exp, dock_frozen, dock_refuses, dock_seat, dock_lift, dock_expedition_out, dock_offer, dock_carries, dock_trip_note, dock_take,
 } from './dock.mjs';
-import { dock_trip_names } from './signs-marks.mjs';
+import { dock_trip_names, dock_trip_kinds } from './signs-marks.mjs';
 import { press_action } from './press.mjs';
 import { expedition_press } from './expedition.mjs';
 import { game_new, game_set_phase, game_set_msg } from '../state/game.mjs';
@@ -555,6 +555,7 @@ test('a trip carries the habits noted and the landmarks found on the walk, and a
   const lands = (slot) => (slot === 0 ? map : null);
   assert.deepEqual(dock_trip_names(g, lands), [['Hollow Tree', 'Split Stone'], []], 'a land whose map is not in hand names none');
   assert.deepEqual(dock_trip_names(g, () => map), [['Hollow Tree', 'Split Stone', 'Hollow Tree'], []], 'the land\'s own map names it');
+  assert.deepEqual(dock_trip_kinds(g, () => map), [[0, 0, 0], []], 'and kinds it: the kind of each landmark, for the Station\'s picture');
   const out = dock_out_new();
   dock_offer(g, out);
   assert.deepEqual([out.trip_habits[0], out.trip_habits[1]], [1 << 2 | 1 << 6, 0]);

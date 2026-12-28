@@ -28,6 +28,7 @@ import { fit_open, frame_fit } from './platform/frame-fit.mjs';
 import { platform_first_gesture } from './platform/audio.mjs';
 import { station_sound_view, station_sound_screen, station_sound_watch, station_sound_key } from './platform/station-sound.mjs';
 import { tap_open } from './main-tap.mjs';
+import { cross_landmarks_hold } from './main-cross.mjs';
 import {
   link_open, link_ended, link_dock, link_lift, link_read, link_reconcile, link_note, link_sign, link_proof, link_waking_set, link_waking,
   link_say_again,
@@ -63,6 +64,8 @@ function tab_set(name) {
 // The Dock control pressed (the key it sends depends on the seat). Docking brings the Station into view; lifting brings the Companion back.
 export function page_dock(action) {
   const game = page.play.game;
+  // the other land's map is still coming: the Dock is made when it is in
+  if (action === ACT_DOCK && cross_landmarks_hold(game, () => page_dock(action))) return;
   const away = bar_tab_get() === 0 ? 1 : 0;
   fx_dock_before(game);
   const done = action === ACT_DOCK ? link_dock(game, away) : link_lift(game, away);
