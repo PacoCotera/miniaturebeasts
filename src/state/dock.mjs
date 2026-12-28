@@ -76,7 +76,7 @@ export function dock_new() {
     trip_partner: new Int32Array(TRIP_MAX).fill(-1),
     trip_places: new Uint8Array(TRIP_MAX),            // writer: dock_trip_put. A bit for each ground entered (1 << GROUND_*).
     trip_storm: new Uint8Array(TRIP_MAX), trip_days: new Uint8Array(TRIP_MAX), trip_walked: new Uint8Array(TRIP_MAX),
-    trip_habits: new Uint32Array(TRIP_MAX), trip_lm: new Uint16Array(TRIP_MAX * LM_TRIP_MAX),   // dock_trip_learned: habit rows; slot * LM_SPAN + cell + 1
+    trip_habits: new Uint32Array(TRIP_MAX), trip_lm: new Uint16Array(TRIP_MAX * LM_TRIP_MAX), // slot * LM_SPAN + cell + 1
     trip_carried_n: new Uint8Array(TRIP_MAX),         // writer: dock_trip_put
     trip_carried: new Int32Array(TRIP_MAX * CARRY_MAX),   // writer: dock_trip_put. Who was with him, as the carried list stood at the end.
   };
