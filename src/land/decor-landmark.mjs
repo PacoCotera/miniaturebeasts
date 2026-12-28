@@ -69,10 +69,10 @@ function hollow_touches(decor, spec, x, y) {
   return false;
 }
 
-// The whole picture lies inside the place (the cell): the rows below its top edge and the columns in from its sides it needs.
+// The whole picture lies inside ONE place (the cell), at least its own height (below, side) from each of the place's edges.
 function inside_place(spec, x, y) {
   const column = ((x % CW) + CW) % CW, row = ((y % CH) + CH) % CH;
-  return row >= spec.below && column >= spec.side && column <= CW - 1 - spec.side;
+  return row >= spec.below && row <= CH - 1 - spec.below && column >= spec.side && column <= CW - 1 - spec.side;
 }
 
 // Does the pin's own decor (no landmark) leave the landmark's box round the tile free of props, trees apart where the landmark clears
