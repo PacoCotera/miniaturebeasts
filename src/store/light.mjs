@@ -39,10 +39,10 @@ export function light_load(bytes) {
   // numbers 197 and 212 were taken by the heather's plums but other tables already sent colours to them: those go to the olives
   // 195 and 204 (almost the same colour, nearly the same dark answer), so only the bloom reaches the plums
   for (const name of LIGHT_TABLE_NAMES) {
-    const t = tables[name];
-    for (let n = 0; n < 256; n++) {
-      if (t[n] === HEATHER_BLOOM_DUSK) t[n] = OLIVE_FOR_DUSK_PLUM;
-      else if (t[n] === HEATHER_BLOOM_RAIN) t[n] = OLIVE_FOR_RAIN_PLUM;
+    const table = tables[name];
+    for (let colour = 0; colour < 256; colour++) {
+      if (table[colour] === HEATHER_BLOOM_DUSK) table[colour] = OLIVE_FOR_DUSK_PLUM;
+      else if (table[colour] === HEATHER_BLOOM_RAIN) table[colour] = OLIVE_FOR_RAIN_PLUM;
     }
   }
   tables.dark[HEATHER_BLOOM_RAIN] = tables.dark[tables.storm[HEATHER_BLOOM]];
