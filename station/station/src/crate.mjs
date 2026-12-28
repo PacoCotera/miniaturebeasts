@@ -4,7 +4,10 @@
 //   things: the pods in the order they came, the supplies in one press (only when the crate brought any), then each find.
 //   A trip an old Companion ended carries days 0: that is "not known" (the screen says no days and places), never "0 days".
 import * as S from "./state.mjs";
-import { speciesId } from "./genome.mjs";
+import { speciesId, frameOf } from "./genome.mjs";
+import { SP_N } from "../../../src/data/species.mjs";
+import { HAB_N, habit_row } from "../../../src/data/habit.mjs";
+import { WORD_NAME } from "../../../src/data/habit-words.mjs";
 
 const NOT_NAMED = null;
 const metId = (sp) => (typeof sp === "string" ? sp : speciesId(sp));
@@ -12,14 +15,14 @@ const STORES = [["e", "energy"], ["d", "data"], ["s", "essence"]];
 export const findOf = (sample) => ({
   name: sample.name ?? NOT_NAMED, item: sample.item, habit: sample.habit, species: sample.sp == null ? null : speciesId(sample.sp),
 });
-// -> { num, days, walked, met (the species met), habits (the habit rows noted), landmarks (the names found; both none when the record has none), gained: { energy, data, essence }, things: [pod { id } | supplies | find { find }] }
+// -> { num, days, walked, met (the species met), habits (the habit rows noted), landmarks (the names found) and landmarkKinds (the kind of each: the Companion's number; all none when the record has none), gained: { energy, data, essence }, things: [pod { id } | supplies | find { find }] }
 export function crateOf(play) {
   const crate = play.c, got = play.gained, things = play.ids.map((id) => ({ kind: "pod", id }));
   if (got.e || got.d || got.s) things.push({ kind: "supplies" });
   for (const sample of crate.samples || []) things.push({ kind: "find", find: findOf(sample) });
   const met = [...new Set((crate.met || []).map(metId).filter(Boolean))];
   const gained = { energy: got.e, data: got.d, essence: got.s };
-  return { num: crate.n, days: crate.days | 0, walked: crate.walked | 0, met, habits: crate.habits ?? [], landmarks: crate.landmarks ?? [], gained, things };
+  return { num: crate.n, days: crate.days | 0, walked: crate.walked | 0, met, habits: crate.habits ?? [], landmarks: crate.landmarks ?? [], landmarkKinds: crate.landmarkKinds ?? [], gained, things };
 }
 
 // The empty crate of a trip that carried nothing home (state.mjs emptyTrips), as crateOf gives a crate: nothing in it.
@@ -28,20 +31,44 @@ export const emptyCrateOf = (rec) => ({
 });
 
 // The crate screen's state while it shows: { crate, at (the thing lifted now, -1 while none), opened,
-// receipt (the Home again page of this crate, with all of it), back (where the last receipt's ✓ goes),
+// learned (the What you learned page), receipt (the Home again page of this crate, with all of it), back (where the last receipt's ✓ goes),
 // queue (the crates that open after this one, oldest first) }. A crate is what crateOf gives.
-export const startCrate = (crate, back, queue = []) => ({ crate, at: -1, opened: false, receipt: false, back, queue });
+export const startCrate = (crate, back, queue = []) => ({ crate, at: -1, opened: false, learned: false, receipt: false, back, queue });
 
 // ← at any step of a full crate: everything has arrived, the crate is empty, and its receipt shows.
 export function toReceipt(state) { state.opened = true; state.at = state.crate.things.length - 1; state.receipt = true; }
 
-// What ✓ does next: open the crate, lift the next thing, show the receipt (the last thing is lifted), or leave it (on the receipt).
-// A crate with nothing in it is not opened and has no receipt: ✓ leaves.
+// What ✓ does next: open the crate, lift the next thing, show what he learned (the last thing is lifted; a trip that taught nothing goes on),
+// show the receipt, or leave it (on the receipt). A crate with nothing in it is not opened and has no receipt: ✓ leaves.
 export function stepOf(state) {
   if (state.receipt || !state.crate.things.length) return "leave";
+  if (state.learned) return "receipt";
   if (!state.opened) return "open";
-  return state.at + 1 < state.crate.things.length ? "lift" : "receipt";
+  if (state.at + 1 < state.crate.things.length) return "lift";
+  return hasLearned(learnedOf(state.crate)) ? "learned" : "receipt";
 }
+
+// ---- What you learned: the kinds met, the habits noted, the landmarks found, each only when the trip has any ----
+// A habit row belongs to one kind (the Loika's rows are her codes 1 to 3, the others have rows of their own: data/habit.mjs habit_row).
+const ROW_KIND = new Map();
+for (let sp = 0; sp < SP_N; sp++) for (let hab = 1; hab < HAB_N; hab++) { const row = habit_row(sp, hab); if (row > 0 && !ROW_KIND.has(row)) ROW_KIND.set(row, sp); }
+// The painted landmark of each kind the Companion sends with its name (hollow tree, windstep, split stone, reedpool): a signed piece of ui/assets/land/landmarks.
+// The Windstep is a lone tree on a ledge: the great pine stands for it, until art paints its own.
+export const LANDMARK_FILES = ["hollow-tree", "pine-great", "split-stone", "reed-bank"];
+const LEARNED_MAX = { kinds: 8, habits: 4, landmarks: 4 };
+// -> { kinds: [species id], habits: [{ species, word }], landmarks: [{ name, file (null: no picture) }] }, in the order met, noted and found
+export function learnedOf(crate) {
+  const kinds = crate.met.filter((id) => frameOf(id)).slice(0, LEARNED_MAX.kinds);
+  const habits = [];
+  for (const row of crate.habits) {
+    const sp = ROW_KIND.get(row), id = sp == null ? null : speciesId(sp);
+    if (id && frameOf(id) && WORD_NAME[row] && !habits.some((one) => one.row === row)) habits.push({ species: id, row, word: WORD_NAME[row] });
+  }
+  const landmarks = [];
+  crate.landmarks.forEach((name, at) => { if (!landmarks.some((one) => one.name === name)) landmarks.push({ name, file: LANDMARK_FILES[crate.landmarkKinds[at]] ?? null }); });
+  return { kinds, habits: habits.slice(0, LEARNED_MAX.habits), landmarks: landmarks.slice(0, LEARNED_MAX.landmarks) };
+}
+export const hasLearned = (learned) => learned.kinds.length + learned.habits.length + learned.landmarks.length > 0;
 
 // The things still in the crate (not lifted yet).
 export const unpacked = (state) => state.crate.things.slice(state.at + 1);

@@ -212,7 +212,7 @@ export function trip_new() {
     // writer: trip_met_add, trip_walk_clear. The species met on this walk, in the order met (the reference's ex.met).
     met: new Uint8Array(KNOWN_MAX),
     // writer: trip_habit_add, trip_lm_add, trip_walk_clear. What the walk noted: a bit for each habit row (data/habit.mjs), and
-    // the landmarks found, as cell + 1 (0 none), in the order found.
+    // the landmarks found, as land slot * LM_SPAN + cell + 1 (0 none; data/save-limits.mjs LM_SPAN), in the order found.
     habits: 0,
     lm: new Uint16Array(LM_TRIP_MAX),
     camp: camp_new(),   // the camp and the night's find round it, run-time only (state/camp.mjs holds its writers)
