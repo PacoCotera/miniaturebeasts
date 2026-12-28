@@ -17,7 +17,7 @@ import {
 import { night_round_of, night_sleep_of, night_sleep_clear, night_met_add, night_rec } from '../state/night.mjs';
 import { weather_band_set, weather_bank_set } from '../state/weather.mjs';
 import { MAP_W } from '../data/expedition.mjs';
-import { HAB_NONE, HAB_SUN, HAB_BANK, ROW_SUN, ROW_BANK, BEATS, HAB_SAMPLE, GOT_COAT, GOT_FACE, GOT_PLACE, REC_KEPT, habit_row }
+import { HAB_NONE, HAB_SUN, HAB_BANK, ROW_SUN, ROW_BANK, BEATS, HAB_SAMPLE, REC_NOTED, GOT_COAT, GOT_FACE, GOT_PLACE, REC_KEPT, habit_row }
   from '../data/habit.mjs';
 import { ITEM_CLAW } from '../data/hold.mjs';
 import { SP_RUPAR } from '../data/species.mjs';
@@ -42,6 +42,10 @@ import { SP_FLAGS, SPF_NAMED, SPF_ROUND, SPF_PLACES, SPF_EATS, SP_SETTLE, SETTLE
 import { FAM_TREES } from '../data/creatures.mjs';
 import { sites_tuliko_place } from './sites-rupar.mjs';
 import { round_places_stand } from './round.mjs';
+import { cassettes_after_act } from './cassette.mjs';
+import { cassette_set } from '../state/cassette.mjs';
+import { night_rec_set } from '../state/night.mjs';
+import { CASSETTE_GROUND } from '../data/cassette.mjs';
 import { moment_ate } from './moment.mjs';
 import { TULIKO_NAMES, NAMES_BY_KIND, NAME_TAGS } from '../data/loika-names.mjs';
 import { HER_PLACES_OF_KIND, HAUNT_LEAVES, HAUNT_OPEN, HAUNT_TRUNK } from '../data/her.mjs';
@@ -624,6 +628,21 @@ test('she stands beside her trunk and her bush, not on them', () => {
     assert.ok(at >= 0);
     assert.equal(cheb(at % TILE_KEY, (at / TILE_KEY) | 0, tile[0], tile[1]), 1);
   }
+});
+
+test('a cassette lies beside the trunk of a known Tuliko, one tile off it', () => {
+  const s = tul_scene({ groves: [[19, 10]] });
+  s.lv.grid.tiles[10 * TUL_W + 19] = 1;
+  const i = wild(s, { id: TUL_ID, sp: TULIKO, x: 5, y: 5 });
+  night_met_add(s.g.night, TUL_ID, TULIKO * 256 + 1);
+  night_rec_set(s.g.night, TUL_ID, HAB_SUN, REC_NOTED);
+  cassette_set(s.g.cassette, [{ no: 5 * 6, looks: ['a'] }]);
+  cassettes_after_act(s.g, s.lv);
+  const k = 5 * 6;
+  assert.equal(s.g.cassette.state[k], CASSETTE_GROUND);
+  assert.equal(s.g.cassette.owner[k], TUL_ID);
+  assert.ok(cheb(s.g.cassette.x[k], s.g.cassette.y[k], 19, 10) <= 2 && cheb(s.g.cassette.x[k], s.g.cassette.y[k], 19, 10) >= 1);
+  assert.ok(i >= 0);
 });
 
 test('two Tulikos that keep one bush both have a tile to stand on: the second takes one no picture hides her on', () => {
