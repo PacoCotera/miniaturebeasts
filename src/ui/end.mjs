@@ -282,12 +282,12 @@ const FOG_LINES = new Array(LINE_N).fill(COL_FOG);
 const CARD_PLAIN = { head: COL_BONE, lines: FOG_LINES, gap: SEALED_GAP, gap_one: SEALED_GAP, ended: 1, none: 0, turn: 1 };
 const CARD = [];
 CARD[REP_NONE] = CARD_PLAIN;
-CARD[REP_WAITED] = { ...CARD_PLAIN, none: 1, turn: 0 };
+CARD[REP_WAITED] = { ...CARD_PLAIN, turn: 0 };   // nothing explored: nothing is sealed, so no crate is drawn (the walk was never noted as a trip)
 CARD[REP_SEALED] = { ...CARD_PLAIN, gap: 0, gap_one: SEALED_GAP_ONE };
 CARD[REP_KEPT] = { ...CARD_PLAIN, head: COL_AMBER };
 CARD[REP_EMPTY] = { ...CARD_PLAIN, none: 1 };
 CARD[REP_BREAK] = { ...CARD_PLAIN, head: COL_CORAL, lines: BREAK_LINE, ended: 0 };
-CARD[REP_BREAK_WAITED] = { ...CARD[REP_BREAK], none: 1, turn: 0 };
+CARD[REP_BREAK_WAITED] = { ...CARD[REP_BREAK], turn: 0 };
 
 // The sealed screen's lines in order, down from the first: { label, text, scale (of the clip), colour (set when the card says),
 // step (to the next row) }, and the Bay's crates as a row of their own
