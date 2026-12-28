@@ -21,10 +21,8 @@ import { youngBlocks } from "../copies-young.mjs";
 import { gridRows, gridLines } from "../copies-grid.mjs";
 import { chanceWords } from "../chance-words.mjs";
 import { handOf } from "./page-head.mjs";
-import { slot as slotOf } from "./requests.mjs";
-import { mibiReq } from "./home-props.mjs";
 import { railSub, foundWords, foundWord, asleepNow } from "./rail-words.mjs";
-import { buttonsOf, rowFit, rowsOf, lensLine, pageBody, pageLine } from "./page-acts-props.mjs";
+import { buttonsOf, rowFit, rowsOf, lensLine, pageBody, pageLine, sleeperScene } from "./page-acts-props.mjs";
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); };
 // A look on her board's "hers alone" by the name her card gives it, never a bare number: the trait's name stands before one ("signature count 2"); and its small picture, the page's square card or the kind's card ({ master, window, flip }) or none
@@ -453,21 +451,13 @@ function stageKey(part) {
   const marks = part.spots.map((spot) => `${spot.chapter}:${spot.ring}`).join("|"), rowKey = part.cells.map((cell) => `${cell.id}:${cell.petals}:${+!!cell.hand}`).join("|");
   return hash(`${part.cp.coat ?? ""}|${marks}|${rowKey}|${part.ch?.id ?? "-"}${JSON.stringify(part.onHand.picture)}|${part.bare ? "bare" : ""}|${part.sleep ?? ""}|${part.buttons.map((b) => +!!b.ring).join("")}|${+!!part.ringPic}`);
 }
-// A sleeper's page: the whole picture is in the light now on, as the room draws it: the room's near painting of that light (a step of the day is mixed from the two paintings, room-steps.mjs) and her curled picture graded
-// to the same light (light-grade.mjs); both are requested here and drawn into the stage picture by its own code, her curl in her awake figure's place and size (reading-pictures.mjs).
-function sleeperScene(model, req, mibi) {
-  const light = model.light, scene = slotOf(req, "the page's scene in the light now on")(`vivarium-near-${light}-544x408`, [544, 408]);
-  const curl = mibiReq(req, model.st, mibi, [304, 312], model.settings, light, "default", "curl");   // the 304 x 312 cut at its own size (no scene scale): drawn at the awake figure's factor, so the kind keeps the proportion of curl to stand
-  return { scene, curl, key: hash(`${scene}|${curl}`) };
-}
 // Her page's rows and its stage picture: the one `pagestage` picture (pods.json regions.page.wide)
 function railStage(model, spec, req, mibi, o) {   // o: { lane, ring (the ring: pic | rail | btn.<id>), bare (her care moment: her picture is the care pose) }
   const Wd = spec.regions.page.wide, Rw = Wd.rows, sid = S.speciesOf(mibi), fr = frameOf(sid), chs = fr ? fr.chapters : [];
   const hand = clamp(o.lane ?? 0, 0, Math.max(0, chs.length - 1)), ch = chs[hand] ?? null, spots = o.bare || o.sleep ? [] : markSpots(sid, chs, ch, mibi, Wd.body);
   const cells = railCells(model, mibi, chs, spec.strings.read, Wd).map((cell, i) => ({ ...cell, hand: (o.ring ?? "rail") === "rail" && i === hand }));
   const cp = coatProp(sid, mibi, fr), onHand = handOf(model, Wd.hand, mibi), buttons = buttonsOf(Wd, cells, o.ring, o.bare);
-  const night = o.sleep ? sleeperScene(model, req, mibi) : null;   // asleep now: her curled picture and the night's scene, drawn into the stage (reading-pictures.mjs)
-  const ringPic = !o.bare && o.ring === "pic" ? { rect: Wd.left, ...Wd.ringPic } : null;
+  const night = o.sleep ? sleeperScene(model, req, mibi) : null, ringPic = !o.bare && o.ring === "pic" ? { rect: Wd.left, ...Wd.ringPic } : null;
   const key = stageKey({ cp, spots, cells, ch, onHand, bare: o.bare, sleep: night?.key, buttons, ringPic });
   const rows = rowsOf(Rw, cells, o.bare, rowFit(Wd, chs.length).rowH);
   const stage = req({ kind: "pagestage", id: `pagestage:${sid}:${key}`, species: sid, ...cp, ...(night ? { sleep: night } : {}), size: Wd.rect.slice(2), left: Wd.left, panel: Wd.panel, body: Wd.body, spots, hand: ch ? ch.id : "", bare: !!o.bare,

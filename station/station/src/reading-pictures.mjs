@@ -9,6 +9,7 @@ import { layeredStand, composeStand, resample } from "./layered-stand.mjs";
 import { drawnLooks } from "./looks.mjs";
 import { coatMaster } from "./stands.mjs";
 import { lookColours } from "./specimen.mjs";
+import { paintSleeper } from "./sleeper-picture.mjs";
 import { SIZES, shapePicture, picSizeOf } from "./trait-shape-pictures.mjs";
 import { cropSpecOf, cropPixels, coverWindow, ART, CHIP_WINDOW } from "./trait-crops.mjs";
 import {
@@ -190,21 +191,6 @@ function paintRingPic(out, rp) {
   const [lx, ly, lw, lh] = rp.rect, x0 = lx + rp.inset, y0 = ly + rp.inset, w = lw - 2 * rp.inset, h = lh - 2 * rp.inset;
   paintPage(out, x0 - 2, y0 - 2, x0 + w + 2, y0 + h + 2, (px, py) => { const sd = rrectSd(px, py, x0, y0, w, h, rp.radius), edge = clamp01(0.5 - sd); if (edge <= 0) return null; const inner = clamp01(0.5 - (sd + rp.border)); return edge - inner > 0 ? [PAGE_ORANGE, edge - inner] : null; });
 }
-// A sleeper on her page: her curled picture (graded to the light now on, as the room's sleepers are) at her awake figure's size and place (the body box: the 304 x 312 cut scaled to its width, its foot on the same ground line),
-// solid (straight alpha over the scene), with a soft contact shade under the foot, so that she lies on the ground and none hovers.
-function paintSleeper(out, r, [LX, LY, LW, LH]) {
-  const curl = hasAsset(r.sleep.curl) ? assetOf(r.sleep.curl) : null; if (!curl) return;
-  const k = r.body.w / 304, cw = Math.round(curl.w * k), ch = Math.round(curl.h * k), src = resample(curl.rgba(), curl.w, curl.h, cw, ch);
-  const x0 = r.body.x - Math.round(((curl.w - 304) / 2) * k), y0 = r.body.y;
-  let l = cw, rr = -1, bot = -1; for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (src[(y * cw + x) * 4 + 3] >= 128) { if (x < l) l = x; if (x > rr) rr = x; if (y > bot) bot = y; }
-  if (rr < 0) return;
-  const hw = (rr - l + 1) / 2, cx = x0 + (l + rr) / 2, foot = y0 + bot, sh = new Float32Array(out.w * out.h);
-  const w = out.w; for (let y = Math.max(0, Math.floor(foot - 0.07 * hw)); y < Math.min(out.h, Math.ceil(foot + 0.1 * hw)); y++) for (let x = Math.max(0, Math.floor(cx - hw)); x < Math.min(w, Math.ceil(cx + hw)); x++) {
-    const u = (x + 0.5 - cx) / (hw * 0.92), v = (y + 0.5 - (foot + 0.015 * hw)) / (0.085 * hw); if (u * u + v * v <= 1) sh[y * w + x] = 1; }
-  const soft = blur(sh, w, out.h, Math.max(1, 0.06 * hw));
-  for (let i = 0; i < soft.length; i++) { const X = i % w, Y = (i / w) | 0; if (soft[i] > 0.004 && X >= LX && Y >= LY && X < LX + LW && Y < LY + LH) out.put(i, [18 / 255, 12 / 255, 6 / 255], 0.6 * soft[i]); }
-  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const X = x0 + x, Y = y0 + y, i = (y * cw + x) * 4; if (X < LX || Y < LY || X >= LX + LW || Y >= LY + LH || !src[i + 3]) continue; out.put(Y * w + X, [src[i] / 255, src[i + 1] / 255, src[i + 2] / 255], src[i + 3] / 255); }
-}
 export function pageStagePicture(r) {
   const [W, H] = r.size, [LX, LY, LW, LH] = r.left, out = new Pane(W, H), bg = (r.sleep && pixels(r.sleep.scene)) || pixels("vivarium-near-day-544x408");   // a sleeper's page: the scene in the light now on
   for (let i = 0; i < W * H; i++) { out.c.set(r.panel.ground.map((v) => v / 255), i * 3); out.a[i] = 1; }
@@ -212,7 +198,7 @@ export function pageStagePicture(r) {
     for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { const X = x - ox, Y = y - oy; if (X < 0 || Y < 0 || X >= bw || Y >= bh) continue; const i = (Y * bw + X) * 4; out.put((LY + y) * W + LX + x, [sc[i] / 255, sc[i + 1] / 255, sc[i + 2] / 255], 1); } }
   { const cx = LX + LW * 0.45, cy = LY + LH * 0.45, rx = Math.max(LW * 0.45, LW * 0.55) * Math.SQRT2, ry = Math.max(LH * 0.45, LH * 0.55) * Math.SQRT2;   // the shade: clear to 45 % of the ellipse, then 42 % of #080a10 out to the corner
     paintPage(out, LX, LY, LX + LW, LY + LH, (x, y) => { const t = Math.hypot((x - cx) / rx, (y - cy) / ry); return t <= 0.45 ? null : [[8 / 255, 10 / 255, 16 / 255], 0.42 * clamp01((t - 0.45) / 0.55)]; }); }
-  if (r.sleep) paintSleeper(out, r, [LX, LY, LW, LH]);
+  if (r.sleep && hasAsset(r.sleep.curl)) paintSleeper(out, r, [LX, LY, LW, LH], assetOf(r.sleep.curl));
   const body = r.bare || r.sleep ? null : pixels(coatMaster(`mibi-adult-${r.species}-304x312`, r.species, r.coat));
   if (body) { const bw = r.body.w, bh = Math.round((bw * 312) / 304), sc = resample(body, 304, 312, bw, bh);
     for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const X = r.body.x + x, Y = r.body.y + y, i = (y * bw + x) * 4; if (X < LX || Y < LY || X >= LX + LW || Y >= LY + LH || !sc[i + 3]) continue; out.put(Y * W + X, [sc[i] / 255, sc[i + 1] / 255, sc[i + 2] / 255], sc[i + 3] / 255); } }
