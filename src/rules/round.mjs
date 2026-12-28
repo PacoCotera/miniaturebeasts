@@ -9,7 +9,8 @@ import { FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_AZKON, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
 import {
-  ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
+  ROUND_MORNING, ROUND_MIDDAY, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER,
+  ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
   PLACE_FRUIT, PLACE_SUN, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS, PLACE_AZKON_FRUIT, PLACE_OF_PART_AZKON, ROUND_STOPS, PLACE_GRASS,
   PLACE_OF_PART_WICKLE, PLACE_GRASS_CUP, PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_TRUNK, PLACE_OF_PART_TULIKO,
 } from '../data/round.mjs';
@@ -30,8 +31,9 @@ import { sites_rupar_place, sites_rupar_bank, sites_rupar_spread, sites_tuliko_p
 import { sites_peplos_place } from './sites-peplos.mjs';
 import { sites_azkon_place } from './sites-azkon.mjs';
 import { sites_wickle_place } from './sites-wickle.mjs';
-import { night_asleep, creatures_rt_part } from './night.mjs';
-import { stand_haunt_free, stand_hidden, stand_sheltered, stand_on, STAND_SET } from './stand.mjs';
+import { night_asleep, creatures_rt_part, creatures_midday } from './night.mjs';
+import { stand_haunt_free, stand_hidden, stand_sheltered, stand_on, stand_wild, STAND_SET } from './stand.mjs';
+import { grid_reached } from '../state/grid.mjs';
 
 const NEIGHBOURS = 8;
 const NEAR_DX = [0, 1, 1, 1, 0, -1, -1, -1];
@@ -110,17 +112,48 @@ export function round_beside(game, level, i, slot) {
 
 // The tile beside bush `slot` that she can stand on and is nearest her, as y * the place's width + x, or -1 when none is free (she waits).
 export function round_stand(game, level, i, slot) {
+  return stand_by_tile(game, level, i, level.feat_y[slot] * 256 + level.feat_x[slot], -1);
+}
+
+// The same beside the tile `at` (y * 256 + x), whatever lies there; beside pod `pod` (-1 for a bush): where he keeps a tile to dig from.
+export function stand_by_tile(game, level, i, at, pod) {
   const place = game_here(game);
   let best = -1;
   let best_dist = Infinity;
   for (let k = 0; k < NEIGHBOURS; k++) {
-    const x = level.feat_x[slot] + NEAR_DX[k];
-    const y = level.feat_y[slot] + NEAR_DY[k];
-    if (cr_can_stand(game, level, i, x, y) === 0) continue;
+    const x = (at & 255) + NEAR_DX[k];
+    const y = (at >> 8) + NEAR_DY[k];
+    if (cr_can_stand(game, level, i, x, y) === 0 || (pod >= 0 && dig_left(game, level, pod, x, y) === 0)) continue;
     const dist = cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);
     if (dist < best_dist) { best_dist = dist; best = y * level.grid.width + x; }
   }
   return best;
+}
+
+// ---------- the stop by a buried pod (rules/pod-stop.mjs) ----------
+// Does a tile straight beside the pod stay free, for him to dig from, when she stands on (sx, sy)?
+export function dig_left(game, level, pod, sx, sy) {
+  const pods = game_here(game).pod;
+  for (let k = 0; k < NEIGHBOURS; k += 2) {
+    const x = pods.x[pod] + NEAR_DX[k];
+    const y = pods.y[pod] + NEAR_DY[k];
+    if ((x !== sx || y !== sy) && grid_reached(level.grid, x, y) === 1 && stand_wild(game, level, -1, x, y) === 1) return 1;
+  }
+  return 0;
+}
+
+// The slot of the midday bush of creature j of the place, -1 when the place has no bush, or -2 for one that keeps no round.
+export function round_midday_bush(place, level, j) {
+  const kept = (SP_FLAGS[place.cr_sp[j]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND && place.cr_id[j] < ID_MAX;
+  return kept ? round_bush(level, place.cr_id[j], 1) : -2;
+}
+
+// Does creature i stand eating at her midday stop, in the midday part of day and no rain?
+export function round_midday_eating(game, i) {
+  const place = game_here(game);
+  if (creatures_midday(game.spent) === 0 || weather_rain(game.weather, game.cell % MAP_W)) return 0;
+  if ((SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) !== SPF_ROUND) return 0;
+  return (night_round_of(game.night, place.cr_id[i]) & (ROUND_MIDDAY | ROUND_EATING)) === (ROUND_MIDDAY | ROUND_EATING) ? 1 : 0;
 }
 
 // Her stop `stop` is made: she stands eating at it.
