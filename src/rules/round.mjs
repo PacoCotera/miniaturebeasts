@@ -10,7 +10,7 @@ import { FEAT_CUP } from '../data/pieces.mjs';
 import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_AZKON, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
 import {
   ROUND_MORNING, ROUND_MIDDAY, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER,
-  ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
+  ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_DEN, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
   PLACE_FRUIT, PLACE_SUN, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS, PLACE_AZKON_FRUIT, PLACE_OF_PART_AZKON, ROUND_STOPS, PLACE_GRASS,
   CASSETTE_BLOCK_PLACE, PLACE_OF_PART_WICKLE, PLACE_GRASS_CUP, PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_TRUNK,
   PLACE_OF_PART_TULIKO,
@@ -356,6 +356,12 @@ function at_bush(level) {
 // grass, the trunk, the burrow, the rocks), not where she stands by it; -1 when she has no such place.
 export function round_places_thing(level, id, which) {
   return id >= ID_MAX || place_drawn(level, id, which) === 0 ? -1 : PLACE_AT.y[0] * 256 + PLACE_AT.x[0];
+}
+
+// The tile (y * 256 + x) of the den, her hole, of wild one `id` of kind `sp` when she is a Rupar, else -1 (render/holes.mjs draws it; the
+// scene carries this question, as render may not ask the rules).
+export function round_den_tile(level, sp, id) {
+  return sp === SP_RUPAR ? round_places_thing(level, id, PLACE_DEN) : -1;
 }
 
 // The place (a PLACE_*) the cassettes of block `block` lie beside: -1 for a kind with its own rule (a Loika's bed, an Untuva's bush).

@@ -9,9 +9,6 @@ import { WILD_GROUND_MS } from '../data/effects.mjs';
 import { pic_of, port_blit } from './blit.mjs';
 import { creature_hole_lut } from './ember.mjs';
 import { dig_going, ways_draw } from './dig.mjs';
-import { SP_RUPAR } from '../data/species.mjs';
-import { PLACE_DEN } from '../data/round.mjs';
-import { round_places_thing } from '../rules/round.mjs';
 import { game_here } from '../state/game.mjs';
 import { dug_at } from '../state/dug.mjs';
 
@@ -58,7 +55,7 @@ export function hole_frame(frames, x, y, now) {
 function dens_draw(port, art, sc, seen, frames) {
   const here = game_here(sc.game);
   for (let i = 0; i < here.cr_n; i++) {
-    const den = here.cr_sp[i] === SP_RUPAR ? round_places_thing(sc.lv, here.cr_id[i], PLACE_DEN) : -1;
+    const den = sc.den_of(sc.lv, here.cr_sp[i], here.cr_id[i]);
     const x = den & 255, y = den >> 8;
     if (den < 0 || dug_at(sc.game.dug, DUG_HOLE, sc.game.cell, x, y) >= 0 || seen(sc, x + APRON, y + APRON) === 0) continue;
     const picture = pic_of(frames[frames.length - 1], PAWN_SIZE, PAWN_SIZE, false);
