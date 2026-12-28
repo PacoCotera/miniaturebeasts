@@ -94,7 +94,7 @@
   {
    "name": "words/dock-words",
    "file": "src/data/dock-words.mjs",
-   "sha256": "9462b58199488b786b1fdd25dba1d91f4cf26bdd29cfb8f7db69259f3a69904f",
+   "sha256": "bc139b08798f8226d92d2f48728693d0106d59c7552008388d3d240b30f52002",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/field-lines.mjs",
@@ -118,7 +118,7 @@
   {
    "name": "words/end-words",
    "file": "src/data/end-words.mjs",
-   "sha256": "4942dd2539d514858312ede62839756067dd324333b4252af7d2cf99e5c8b42a",
+   "sha256": "d9dd229704dc65832efa0f4a8c09fe481db7ce67017d6a2d220ba39f63ba5880",
    "origin": "game",
    "path": [
     "prototypes/exploration/src/data/words.mjs",
