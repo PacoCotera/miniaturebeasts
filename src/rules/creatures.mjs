@@ -224,6 +224,7 @@ function pod_eat(game, i, pod) {
   game_cr_state(game, i, ST_EAT, ROUND_EAT_T);
   if (place.pod.x[pod] !== place.cr_x[i]) game_cr_face(game, i, Math.sign(place.pod.x[pod] - place.cr_x[i]));
   if (sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1) {
+    game.stops_made += 1;
     game_note_say(game, MSG_ROUND_BURIED, 0, 0, NOTE_PRI_PLAIN);
   }
 }

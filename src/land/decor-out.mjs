@@ -4,12 +4,13 @@
 // clumps are not sorted here (place.mjs `decorIR` sorts the decals and props
 // after). A list is a record of arrays with a count n and a capacity cap; an entry past the capacity is counted in `lost` and not kept.
 import { num_sort } from './num.mjs';
-import { H, U, TAG, CS, FAM_N, FAM_SHRUBS, FAM_GROUND, FAM_LANDMARK, K_HOLLOW, K_SHRUB, TERR, in_map } from './decor-k.mjs';
+import { H, U, TAG, CS, FAM_N, FAM_TREES, FAM_SHRUBS, FAM_GROUND, FAM_LANDMARK, K_HOLLOW, K_SHRUB, LMK, TERR, in_map } from './decor-k.mjs';
 import { seeds_count, seed_at, seed_new } from './decor-seeds.mjs';
 import { cluster_of, MEMBER_CAP } from './decor-groves.mjs';
 import { shrub_at } from './decor-shrubs.mjs';
 import { ground_at, ENTRY_KINDS } from './decor-ground.mjs';
 import { hollow_sites_in } from './decor-hollow.mjs';
+import { lmk_sites_in, lmk_clears } from './decor-landmark.mjs';
 import { scatter_in } from './decor-scatter.mjs';
 import { ground_decals, pebbles_pads, biome_row } from './decor-decals.mjs';
 import { reed_clumps } from './reeds.mjs';
@@ -118,11 +119,40 @@ function hollow_props(D, x0, y0, x1, y1, out) {
       sites.y[i] <= y1) prop_push(out, K_HOLLOW, sites.x[i], sites.y[i], FAM_LANDMARK, -1);
 }
 
-// The scrub shrubs, the biome grounds' rocks and the Hollow Tree of the rectangle.
+// The Watch Stone and the Great Root inside the rectangle lmk_sites_in was asked for (cluster -6).
+function landmark_props(decor, out) {
+  const sites = decor.lmkSites;
+  for (let i = 0; i < sites.count; i++) {
+    if (sites.x[i] >= sites.left && sites.x[i] <= sites.right && sites.y[i] >= sites.top && sites.y[i] <= sites.bottom) {
+      prop_push(out, sites.kind[i], sites.x[i], sites.y[i], FAM_LANDMARK, -6);
+    }
+  }
+}
+
+// The scrub shrubs, the biome grounds' rocks, the Hollow Tree and the Watch Stone and the Great Root (cluster -6) of the rectangle.
 function other_props(D, x0, y0, x1, y1, out) {
   shrub_props(D, x0, y0, x1, y1, out);
   ground_props(D, x0, y0, x1, y1, out);
   hollow_props(D, x0, y0, x1, y1, out);
+  lmk_sites_in(D, x0, y0, x1, y1);
+  landmark_props(D, out);
+}
+
+// The trees a landmark clears (the Great Root's box) are left out of the list, in order: never moved.
+function trees_cleared(decor, list) {
+  let kept = 0;
+  for (let i = 0; i < list.n; i++) {
+    if (list.fam[i] === FAM_TREES && lmk_clears(decor, list.x[i], list.y[i])) continue;
+    if (kept !== i) {
+      list.kind[kept] = list.kind[i];
+      list.x[kept] = list.x[i];
+      list.y[kept] = list.y[i];
+      list.fam[kept] = list.fam[i];
+      list.cluster[kept] = list.cluster[i];
+    }
+    kept++;
+  }
+  list.n = kept;
 }
 
 // The props of the rectangle x0 .. x1, y0 .. y1 (tiles, inclusive): the foot tile of each, sorted by foot row, column, kind's word.
@@ -133,6 +163,7 @@ export function props_in(D, x0, y0, x1, y1, out) {
   W.lost = 0;
   for (let fi = 0; fi < FAM_N; fi++) family_props(D, fi, x0, y0, x1, y1, W);
   other_props(D, x0, y0, x1, y1, W);
+  trees_cleared(D, W);
   const idx = D.pidx;
   for (let i = 0; i < W.n; i++) idx[i] = i;
   num_sort(idx, W.n, cmp_props, D.pkey, D.ptmp);
@@ -141,9 +172,23 @@ export function props_in(D, x0, y0, x1, y1, out) {
   for (let i = 0; i < W.n; i++) prop_push(out, W.kind[idx[i]], W.x[idx[i]], W.y[idx[i]], W.fam[idx[i]], W.cluster[idx[i]]);
 }
 
-// The tiles a prop of the list stands on (the Hollow Tree: five by two): into `out` { n, x, y }; the sweeps stand on none.
+// The tiles a prop of the list stands on (the Hollow Tree: five by two; the Watch Stone: two by one; the Great Root: as the Hollow Tree):
+// into `out` { n, x, y }; the sweeps stand on none.
 const HOLLOW_FOOT_X = Int8Array.of(-2, -1, 0, 1, 2, -1, 0, 1);
 const HOLLOW_FOOT_Y = Int8Array.of(0, 0, 0, 0, 0, -1, -1, -1);
+
+function landmark_foot(kind, x, y, out) {
+  for (const spec of LMK) {
+    if (spec.kind !== kind) continue;
+    for (let i = 0; i < spec.foot.length; i += 2) {
+      out.x[out.n] = x + spec.foot[i];
+      out.y[out.n] = y + spec.foot[i + 1];
+      out.n++;
+    }
+    return true;
+  }
+  return false;
+}
 
 export function footprint(kind, fam, x, y, out) {
   out.n = 0;
@@ -153,7 +198,7 @@ export function footprint(kind, fam, x, y, out) {
       out.y[out.n] = y + HOLLOW_FOOT_Y[i];
       out.n++;
     }
-  } else if (fam !== 4) {
+  } else if (!landmark_foot(kind, x, y, out) && fam !== 4) {
     out.x[0] = x;
     out.y[0] = y;
     out.n = 1;

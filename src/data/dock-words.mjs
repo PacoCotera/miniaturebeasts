@@ -17,6 +17,8 @@ export const WORD_STATION_HAS_SUPPLIES = 'the supplies';
 // (LINE_OK.lift, LINE_MID.dockedLift): the next expedition starts only undocked.
 export const WORD_DOCK_CHIP = 'Docked';
 export const WORD_LIFT_TO_EXPLORE = 'Lift to explore';
+export const WORD_LIFT_TO_GO_OUT = 'Lift to go out';   // the sealed screen's check once the Station has the crates
+export const WORD_DOCKED_LIFT_OUT = 'docked · lift to go out';
 export const WORD_DOCKED_LIFT = 'docked · lift to explore';
 export const WORD_PROBE_BROKEN = 'the Probe is broken';   // the sealed screen's middle while the Probe is broken (LINE_MID.probeBroken)
 

@@ -67,6 +67,9 @@ export const WORD_DAYS_UNKNOWN = 'days not known';   // an old save's expedition
 export const WORD_PLACES = [' place walked', ' places walked'];
 export const WORD_SEALED = 'Sealed';
 export const WORD_EXPEDITION = 'Expedition ';
+// The sealed screen once the Station has taken the crates while the Companion is still docked (editor, bus 97a95e2b4e).
+export const WORD_HOME_AGAIN = 'Home again';
+export const WORD_AT_STATION = 'Your crate is at the Station.';
 export const WORD_NOTHING_EXPLORED = 'Nothing explored';
 export const WORD_WORLD_WAITS = ['The world waits · nothing is sealed.', 'Your finds stay in the hold.'];
 export const WORD_BAY_FULL = ['Bay full', 'Your finds stay in the hold, unsealed.', 'A break would lose them.'];

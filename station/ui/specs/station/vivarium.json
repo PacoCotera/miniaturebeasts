@@ -1362,6 +1362,8 @@
  },
  "strings": {
   "title": "Vivarium",
+  "stillUp": "{Name} is still up",
+  "lookingRound": "{Name} is looking round",
   "rooms": [
    "Roots",
    "Reeds",

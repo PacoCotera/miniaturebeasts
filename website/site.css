@@ -1,0 +1,123 @@
+/* Miniature Beasts, front page: the first screen and the fog moment (working draft). */
+@font-face { font-family: 'Fraunces'; src: url('fonts/fraunces-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Nunito'; src: url('fonts/nunito-latin-wght-normal.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; }
+
+:root {
+  --bg: #f4f1e8;
+  --bg-2: #ebe6d8;
+  --ink: #1e2721;
+  --muted: #4d5a49;
+  --line: #dcd6c6;
+  --green: #2f5a24;
+  --play: #e8762d;   /* the Play key's orange: Play and nothing else */
+  --play-d: #b4561c;
+  --teal: #1f9d8f;
+  --teal-d: #0f4c50;
+  --fogc: 244 241 232;
+  --display: 'Fraunces', Georgia, serif;
+  --text: 'Nunito', system-ui, sans-serif;
+  color-scheme: light;
+}
+[data-time=night] {
+  --bg: #18251f;
+  --bg-2: #20322a;
+  --ink: #e9ecdf;
+  --muted: #b3bfae;
+  --line: #2f4339;
+  --green: #a9d48f;
+  --fogc: 104 120 152;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 400 17px/1.5 var(--text); -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+h1 { font-family: var(--display); font-weight: 650; letter-spacing: -.01em; line-height: 1.05; margin: 0; font-size: clamp(2.2rem, 4.2vw, 3.4rem); }
+h1 span { color: var(--green); }
+p { margin: .4em 0 0; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 22px; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; font: 800 1.05rem var(--text); text-decoration: none; border-radius: 999px; padding: 14px 26px; min-height: 48px; }
+.btn.play { background: var(--play); color: #fff; box-shadow: 0 4px 0 var(--play-d); }
+.btn.play:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--play-d); }
+.btn.ghost { border: 2px solid currentColor; }
+
+/* the bar: desktop top, phone bottom */
+.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+.wordmark { font: 700 1.2rem var(--display); text-decoration: none; margin-right: auto; }
+.top nav { display: flex; gap: 26px; }
+.top nav a { text-decoration: none; font-weight: 700; }
+.top .btn.play { padding: 8px 20px; min-height: 40px; box-shadow: 0 3px 0 var(--play-d); }
+.tabs { display: none; }
+
+/* the first screen */
+.hero { position: relative; }
+.pic { position: relative; overflow: hidden; height: min(calc(100svh - 64px), 760px); min-height: 460px; background: var(--bg-2); }
+.pic img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; }
+.words { position: absolute; left: 70%; right: 1%; top: 50%; transform: translateY(-50%); z-index: 3; }
+.hero .words { text-shadow: 0 0 18px rgb(var(--fogc) / .8); }
+[data-time=night] .hero .words { text-shadow: 0 0 18px rgb(0 0 0 / .6); }
+.lead { font-size: 1.12rem; color: var(--ink); max-width: 34ch; }
+.actions { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+.free { font-size: .92rem; margin-top: 10px; }
+
+/* the Call: the game's own mark, teal, on the fog */
+.call { position: absolute; z-index: 4; left: 46%; bottom: 9%; transform: translateX(-50%); display: grid; justify-items: center; gap: 6px; background: none; border: 0; padding: 8px; font: 800 1rem var(--text); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.call .mark { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 40% 30%, var(--teal), var(--teal) 55%, var(--teal-d)); box-shadow: 0 5px 0 var(--teal-d), inset 0 1px 0 rgb(255 255 255 / .3); }
+.call svg { width: 38px; height: 38px; stroke: #fff; fill: none; stroke-width: 3; stroke-linecap: round; }
+.call .label { color: var(--ink); background: rgb(var(--fogc) / .85); border-radius: 999px; padding: 1px 12px; }
+.call:active .mark { transform: translateY(3px); box-shadow: 0 2px 0 var(--teal-d), inset 0 2px 4px rgb(0 0 0 / .4); }
+.call:disabled { opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; pointer-events: none; }
+html:not(.asleep):not(.awake) .call { display: none; }   /* motion off, or no script: the page is already awake */
+.asleep .call .mark::after { content: ''; position: absolute; width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--teal); animation: ring 2.6s ease-out infinite; }
+.call .mark { position: relative; }
+@keyframes ring { from { transform: scale(1); opacity: .7; } to { transform: scale(1.7); opacity: 0; } }
+
+/* the fog moment is drawn on one canvas (site.js): fog, ring, her eyes, the moss lights. It never catches a tap or a scroll. */
+.stage { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.asleep .pic { background: rgb(var(--fogc)); }
+.asleep .pic img, .gl .pic img { visibility: hidden; }
+
+/* the quiet cue: one soft pulse down the page, after she has looked at you */
+.cue { position: absolute; z-index: 4; left: 46%; bottom: 3%; transform: translateX(-50%); width: 48px; height: 48px; display: grid; place-items: center; color: #fff; visibility: hidden; opacity: 0; -webkit-tap-highlight-color: transparent; }
+.cue svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .55)); }
+.cue-on .cue { visibility: visible; animation: cue 4s ease-in-out infinite; }
+.cue-still .cue { visibility: visible; opacity: .6; }
+html:not(.asleep):not(.awake) .cue { visibility: visible; opacity: .6; }
+@keyframes cue { 0% { opacity: .25; transform: translate(-50%, 0); } 11% { opacity: .95; transform: translate(-50%, 6px); } 22.5%, 100% { opacity: .25; transform: translate(-50%, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .call .mark::after { display: none; }
+  .cue { animation: none !important; }
+}
+
+/* below the fold: only shows the page goes on */
+.scroll { padding: 56px 0 96px; }
+.scroll ol { margin: 0; padding-left: 1.6em; color: var(--muted); font-size: 1.05rem; columns: 2; column-gap: 40px; }
+.scroll li { padding: 4px 0; break-inside: avoid; }
+
+@media (max-width: 760px) {
+  .top .wrap { height: 52px; justify-content: center; }
+  .wordmark { margin: 0; }
+  .top nav, .top > .wrap > .btn { display: none; }
+  .pic { height: 44svh; min-height: 300px; }
+  .pic img { object-position: 30% 50%; }
+  .words { position: static; transform: none; padding: 18px 22px 8px; }
+  .hero .words { text-shadow: none; }
+  h1 { font-size: 2.05rem; }
+  .call { left: 50%; bottom: 6px; }
+  .cue { left: 50%; }
+  .actions .btn.play { display: none; }
+  .call .mark, .asleep .call .mark::after { width: 64px; height: 64px; }
+  .call svg { width: 32px; height: 32px; }
+  .scroll ol { columns: 1; }
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: var(--bg); border-top: 1px solid var(--line); padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); }
+  .tabs a { display: grid; justify-items: center; gap: 2px; font-size: .74rem; font-weight: 700; text-decoration: none; color: var(--muted); min-height: 44px; }
+  .tabs .ico { width: 26px; height: 26px; border-radius: 8px; background: var(--bg-2); display: grid; place-items: center; }
+  .tabs svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tabs .tplay { color: var(--ink); }
+  .tabs .tplay .ico { width: 60px; height: 60px; border-radius: 50%; background: var(--play); color: #fff; font-size: 26px; box-shadow: 0 4px 0 var(--play-d); margin-top: -26px; border: 4px solid var(--bg); }
+}

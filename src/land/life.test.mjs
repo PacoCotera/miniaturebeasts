@@ -144,6 +144,35 @@ test('the Untuva keeps every place round a start whole though her share is 25 in
   assert.ok(round(whole) > round(few), 'the ring holds more of her with the ring kept whole');
 });
 
+test('the land beside the Meadows keeps its own kind in every place round where a walker comes down, and loses none of the others', () => {
+  const W = fixture().W;
+  const hills = W.regions[7];   // seed 1: the Hills are north of the Meadows
+  const kinds = kinds_of(hills.biome, false, 3);
+  const plain = land_life_new(), ringed = land_life_new();
+  land_life(hills, 4242, kinds, plain);
+  land_life(hills, 4242, kinds, ringed, W.regions[12]);
+  assert.equal(kinds.arrive[0], 2);
+  assert.equal(kinds.arrive[1], 0);
+  assert.ok(ringed.n > plain.n, 'her places are added');
+  let added = 0;
+  for (let c = 0; c < ringed.count.length / LK; c++) {
+    for (let j = 0; j < kinds.n; j++) {
+      assert.ok(ringed.count[c * LK + j] >= plain.count[c * LK + j], 'no creature is taken away');
+      if (j > 0) assert.equal(ringed.count[c * LK + j], plain.count[c * LK + j], 'the other kinds do not move');
+    }
+    added += ringed.count[c * LK] - plain.count[c * LK];
+  }
+  assert.ok(added > 0);
+  assert.equal(ringed.n - plain.n, added);
+  // the Meadows do not take a ring
+  const home = W.regions[12];
+  const k3 = kinds_of(home.biome, true, 3);
+  const a = land_life_new(), b = land_life_new();
+  land_life(home, 4242, k3, a);
+  land_life(home, 4242, k3, b, W.regions[12]);
+  assert.deepEqual(Array.from(a.count), Array.from(b.count));
+});
+
 test('the Tuliko lives on wood places only, never beside a start, and no place holds the Untuva, her and more than four kinds', () => {
   const home = fixture().W.regions[12];
   const kinds = kinds_of(home.biome, true, 3);
