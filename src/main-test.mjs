@@ -13,7 +13,7 @@ import { piece_set_ch, piece_set_full, piece_set_read, piece_warm_add, piece_tuf
 import { hold_mat_add } from './rules/hold.mjs';
 import { MAP_W } from './data/expedition.mjs';
 import { SCOPE_PLACE } from './data/strike.mjs';
-import { night_is_routine } from './state/night.mjs';
+import { night_is_routine, night_met_add } from './state/night.mjs';
 import { dock_set_out } from './state/dock.mjs';
 import {
   strike_pass_set, strike_stray_set, strike_stray_clear, strike_ps_set, strike_ps_clear, strike_ms_set, strike_ms_clear, strike_skull_set,
@@ -272,6 +272,8 @@ function test_tools(ctx) {
       carried.forEach((k) => cassette_take(game.cassette, k));   // these ride in the satchel, in the Case
       ctx.redraw();
     },
+    // wild one `id` is met and named with name number `no` (kind * 256 + its place in the kind's table), as at first sight
+    meet: (id, no) => { night_met_add(ctx.play.game.night, id, no); ctx.redraw(); },
     spend: (amount) => { game_light_spend(ctx.play.game, amount); ctx.redraw(); },   // the day's light passes without an act
     age: (ms) => { fx_age(ms); ctx.redraw(); },   // what is showing is made ms older
     emit: (kind, first, second, k, count) => emit_tool(ctx, { kind, first, second }, k, count),
