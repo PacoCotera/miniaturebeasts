@@ -105,7 +105,10 @@
   /* A swipe turns; a pinch does not (the browser zooms, and a page that is zoomed is panned, not turned). */
   function swipe() {
     var start = null;
-    stage.addEventListener('pointerdown', function (event) { if (event.pointerType === 'mouse') return; start = { x: event.clientX, y: event.clientY }; });
+    stage.addEventListener('pointerdown', function (event) {
+      if (event.pointerType === 'mouse') return;
+      start = { x: event.clientX, y: event.clientY };
+    });
     stage.addEventListener('pointercancel', function () { start = null; });
     stage.addEventListener('pointerup', function (event) {
       if (!start) return;
