@@ -192,7 +192,8 @@ function paintRingPic(out, rp) {
   paintPage(out, x0 - 2, y0 - 2, x0 + w + 2, y0 + h + 2, (px, py) => { const sd = rrectSd(px, py, x0, y0, w, h, rp.radius), edge = clamp01(0.5 - sd); if (edge <= 0) return null; const inner = clamp01(0.5 - (sd + rp.border)); return edge - inner > 0 ? [PAGE_ORANGE, edge - inner] : null; });
 }
 export function pageStagePicture(r) {
-  const [W, H] = r.size, [LX, LY, LW, LH] = r.left, out = new Pane(W, H), bg = (r.sleep && pixels(r.sleep.scene)) || pixels("vivarium-near-day-544x408");   // a sleeper's page: the scene in the light now on
+  const [W, H] = r.size, [LX, LY, LW, LH] = r.left, out = new Pane(W, H);
+  const bg = (r.sleep && pixels(r.sleep.scene)) || pixels("vivarium-near-day-544x408");   // a sleeper's page: the scene in the light now on
   for (let i = 0; i < W * H; i++) { out.c.set(r.panel.ground.map((v) => v / 255), i * 3); out.a[i] = 1; }
   if (bg) { const s = Math.max(LW / 544, LH / 408), bw = Math.round(544 * s), bh = Math.round(408 * s), sc = resample(bg, 544, 408, bw, bh), ox = Math.round((LW - bw) * 0.5), oy = Math.round((LH - bh) * 0.6);
     for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { const X = x - ox, Y = y - oy; if (X < 0 || Y < 0 || X >= bw || Y >= bh) continue; const i = (Y * bw + X) * 4; out.put((LY + y) * W + LX + x, [sc[i] / 255, sc[i + 1] / 255, sc[i + 2] / 255], 1); } }

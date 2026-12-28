@@ -454,10 +454,10 @@ function stageKey(part) {
 // Her page's rows and its stage picture: the one `pagestage` picture (pods.json regions.page.wide)
 function railStage(model, spec, req, mibi, o) {   // o: { lane, ring (the ring: pic | rail | btn.<id>), bare (her care moment: her picture is the care pose) }
   const Wd = spec.regions.page.wide, Rw = Wd.rows, sid = S.speciesOf(mibi), fr = frameOf(sid), chs = fr ? fr.chapters : [];
-  const hand = clamp(o.lane ?? 0, 0, Math.max(0, chs.length - 1)), ch = chs[hand] ?? null, spots = o.bare || o.sleep ? [] : markSpots(sid, chs, ch, mibi, Wd.body);
+  const night = o.sleep ? sleeperScene(model, req, mibi) : null, hand = clamp(o.lane ?? 0, 0, Math.max(0, chs.length - 1)), ch = chs[hand] ?? null, spots = o.bare || o.sleep ? [] : markSpots(sid, chs, ch, mibi, Wd.body);
   const cells = railCells(model, mibi, chs, spec.strings.read, Wd).map((cell, i) => ({ ...cell, hand: (o.ring ?? "rail") === "rail" && i === hand }));
   const cp = coatProp(sid, mibi, fr), onHand = handOf(model, Wd.hand, mibi), buttons = buttonsOf(Wd, cells, o.ring, o.bare);
-  const night = o.sleep ? sleeperScene(model, req, mibi) : null, ringPic = !o.bare && o.ring === "pic" ? { rect: Wd.left, ...Wd.ringPic } : null;
+  const ringPic = !o.bare && o.ring === "pic" ? { rect: Wd.left, ...Wd.ringPic } : null;
   const key = stageKey({ cp, spots, cells, ch, onHand, bare: o.bare, sleep: night?.key, buttons, ringPic });
   const rows = rowsOf(Rw, cells, o.bare, rowFit(Wd, chs.length).rowH);
   const stage = req({ kind: "pagestage", id: `pagestage:${sid}:${key}`, species: sid, ...cp, ...(night ? { sleep: night } : {}), size: Wd.rect.slice(2), left: Wd.left, panel: Wd.panel, body: Wd.body, spots, hand: ch ? ch.id : "", bare: !!o.bare,

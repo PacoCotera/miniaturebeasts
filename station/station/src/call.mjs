@@ -15,14 +15,17 @@ const unseen = (mibi, kind) => F.doingsOf(kind, mibi).some((_, idx) => !(mibi.fe
 const live = (call, spot, now) => call && call.spot === spot && now - call.at < CALL_MS;
 
 // The room's residents that have a doing at a feature of this kind (props residents.<i>.does), shown and at home: [{ id, new, awake }].
-// `awake` is 0 for one asleep (she cannot come), and `asleep` is 1 for her (the pool says they are all asleep when every caller is); `new` is 1 when none of her doings there has a line on her page yet (she is called first).
+// `awake` is 0 for one asleep (she cannot come), and `asleep` is 1 for her (the pool says they are all asleep when every caller is);
+// `new` is 1 when none of her doings there has a line on her page yet (she is called first).
 // One who is using a feature now is left out like one asleep: she is not offered for another.
 export function callersOf(st, residents, kind, wading = []) {
   const uses = (person) => person.shown !== false && (person.does ?? []).some((does) => does.kind === kind);
   const busy = (person) => wading.some((one) => String(one.id) === String(person.id));
   return residents.filter(uses).map((person) => {
     const mibi = S.mibiById(st, +person.id);
-    return { id: String(person.id), awake: person.rest === "asleep" || busy(person) ? 0 : 1, asleep: person.rest === "asleep" ? 1 : 0, new: mibi && unseen(mibi, kind) ? 1 : 0 };
+    const asleep = person.rest === "asleep";
+    const fresh = mibi && unseen(mibi, kind) ? 1 : 0;
+    return { id: String(person.id), awake: asleep || busy(person) ? 0 : 1, asleep: asleep ? 1 : 0, new: fresh };
   });
 }
 
