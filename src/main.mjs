@@ -9,7 +9,7 @@ import { SAVE_WORDS, WORD_NOT_JSON, WORD_STORED_UNREAD, WORD_OPENED } from './da
 import {
   BAR_H, SCREEN_W, SCREEN_H, VIEW_W, VIEW_H, EDGE_M, PLACE_MAX_W, PLACE_MAX_H, TILE, PEEK_MS, REPEAT_DELAY_MS, REPEAT_EVERY_MS,
 } from './data/walk.mjs';
-import { WORD_LAND_NAME } from './data/words.mjs';
+import { land_word } from './ui/map-card.mjs';
 import { keys_action, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CALL, KEY_CONFIRM, KEY_CASE, KEY_BACK } from './input/keys.mjs';
 import { name_timer_new, name_timer_tick } from './input/name-timer.mjs';
 import { rest_hold } from './main-rest.mjs';
@@ -48,7 +48,7 @@ import { end_build, end_tally_running } from './ui/end.mjs';
 import { log_build } from './ui/log.mjs';
 import { map_ask, map_line_show, map_card_show, map_finding, peek_landmark_line } from './ui/map.mjs';
 import { map_hold } from './ui/map-layers.mjs';
-import { gift_windstep } from './rules/call-next.mjs';
+import { gift_farther } from './rules/call-next.mjs';
 import { screen_build, card_icons_build, screen_show, screen_view_changed, screen_peek, screen_root, screen_chip,
   screen_hide_band, screen_docked } from './ui/screen.mjs';
 import {
@@ -144,7 +144,7 @@ function world_redraw() {
   if (play.game.phase !== PHASE_PLACE || over === SCREEN_MAP) {
     map_draw(view.pixels, loaded, play.game, map_ask(play.game, fx_map_look(platform_now(), 1 - platform_reduced_motion())));
   } else place_redraw();
-  const land_name = WORD_LAND_NAME[loaded.realm.land[status.cell]];
+  const land_name = land_word(play.game, loaded.realm.land[status.cell]);
   screen_show(status, land_name, pawn_foot(play, status), boxes_up(over) === 1 || over === SCREEN_MAP ? 0 : 1, her_foot(play, status));
   if (over === SCREEN_MAP) {
     map_line_show();
@@ -252,7 +252,7 @@ function hold_set(on) {
   const hold = screen_hold(play);
   if (hold === HOLD_MAP && on === 1) map_hold();
   play.peeking = on === 1 && hold === HOLD_PEEK ? 1 : 0;
-  if (play.peeking === 1) { pan_end(pan); gift_windstep(play.game, play.game.world); }   // look around reads a Windstep's eight
+  if (play.peeking === 1) { pan_end(pan); gift_farther(play.game, play.game.world); }   // look around reads a Windstep's or a knoll's eight
   view_redraw();
 }
 
@@ -435,7 +435,7 @@ async function game_start() {
   view_redraw();
   boot_game_on();
   play.ready = 1;
-  land_ahead();
+  land_ahead(); cross_ahead(play);   // a game opens as it changes: land beyond a border in range is fetched now
   await page_boot(play, on_key, game_changed, save_text, () => dock_frozen(play.game));   // switch, Dock, Station; docked taps do nothing
   await tests_open();
   platform_ready();

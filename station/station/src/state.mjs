@@ -670,8 +670,8 @@ export function dockKey(st, sv, settings = DEFAULT_SETTINGS, now = Date.now(), a
   st.probe = { shield: sh, smax: pr.smax, tier: pr.tier, seq: Math.max(st.probe ? st.probe.seq : 0, (sv && sv.probeSeen) | 0) + 1 };
   const paid = st.mendFull ? payMend(st, settings) : 0;
   // what came home with the Companion: the care it earned (mergeCare), the habits it did and the places it entered on the way
-  const habits = [], home = mergeCare(st, sv, habits), rested = turnPairTime(st, sv);
-  const cross = crossCrates(st, sv), n = bayCrates(st).length;
+  const habits = [], home = mergeCare(st, sv, habits);
+  const cross = crossCrates(st, sv), n = bayCrates(st).length, rested = turnPairTime(st, sv);   // after crossCrates: the trip records are there to carry the receipt's pairing line
   keepCassettes(st, sv);
   logEv(st, "Companion docked" + (n ? " · " + plural(n, "crate") : "") + (cross.aboard ? " · " + cross.aboard + " aboard, the dock is full" : ""));
   return { ok: true, docked: true, home, habits, rested, mend: { free, paid, broke, spent: paid * price(PRICE.mend, settings) }, crates: n, crossed: cross.crossed, aboard: cross.aboard, msg: n ? "Docked · " + plural(n, "sealed crate") + " in the bay" : broke ? "Docked · the shield is mended free" : "Docked · the bay is empty" };
@@ -1303,9 +1303,12 @@ export const unnamedYoung = (st, mibi) => !!mibi && st.caps.some((cap) => cap?.m
 // Her place in room `room`, as the first free slot there, or null: the room is not one of the rooms or is full.
 const placeIn = (st, room, settings) => { if (!(room >= 0 && room < roomCount(st, settings))) return null; const slot = freeSlot(st, room); return slot < 0 ? null : { room, slot }; };
 // She leaves her capsule and joins st.mibis: born at this turn and grown up GROW_UP_MS from now, the clocks of a mibi at home (she does not age in her capsule).
+export const lastTripNum = (st) => Math.max(0, ...(Array.isArray(st.tripRecs) ? st.tripRecs : []).map((rec) => rec?.num | 0));
 function leaveCapsule(st, id, now) {
   const at = youngCapsule(st, id), young = st.caps[at].mibi; st.caps[at] = null;
   young.born = st.turn; if (now >= GOOD_CLOCK) { young.roomSince = now; young.growAt = now + GROW_UP_MS; }
+  // st.newcomers: who may stay awake the night she hatched (restHere reads it). Entries older than a day or from before the last ended expedition are dropped here, so it never grows with the household; an absent value means none.
+  if (now >= GOOD_CLOCK) st.newcomers = [...(st.newcomers || []).filter((row) => now - row.at < 86400000 && row.trip === lastTripNum(st)), { id: young.id, at: now, trip: lastTripNum(st) }];
   st.mibis.push(young); return young;
 }
 // Place the young of capsule `id` in room `room`. { ok, room, slot, mibi } or { ok: false, key: "gone" | "noPlace" }.
@@ -1423,18 +1426,31 @@ export function restingLine(st, first, second) {
 }
 // The expeditions a Companion's save brings home, counted at the dock: each new one of PAIR_TIME.places places or more counts
 // while anybody rests. At PAIR_TIME.length everybody is rested, the count is 0 and the dock's other expeditions are dropped.
-// Returns the ids of the mibis rested now, or [].
+// Returns the ids of the mibis rested now, or []. The trip record of the expedition that decided it carries the receipt's line (rec.pair):
+// { came: ids } when it brought the pairing time, { short: places } when it was too short to count while somebody rests; none otherwise.
 function turnPairTime(st, sv) {
   const pt = st.pairTime, key = String(sv?.companionId ?? ""), from = Number.isInteger(pt.seen[key]) ? pt.seen[key] : pt.floor;
   const rows = (Array.isArray(sv?.trips) ? sv.trips : []).filter((trip) => Number.isInteger(trip?.n) && trip.n > from).sort((early, late) => early.n - late.n);
   let came = [];
   for (const row of rows) {
     pt.seen[key] = row.n;
-    if (!anyRests(st) || (row.walked | 0) < PAIR_TIME.places) continue;
-    pt.walks++;
-    if (pt.walks >= PAIR_TIME.length) { came = st.mibis.filter(rests); for (const mibi of came) mibi.rests = false; pt.walks = 0; }
+    const rested = countTrip(st, pt, row);
+    if (rested.length) came = rested;
   }
   return came.map((mibi) => mibi.id);
+}
+// One expedition read at the dock: it counts when it walked PAIR_TIME.places places or more, and only while somebody rests. Returns the mibis
+// rested when it brought the pairing time. Its trip record keeps what it did, for the receipt: { came: ids } or { short: places }.
+function countTrip(st, pt, row) {
+  const rec = st.tripRecs.find((kept) => kept.num === row.n);
+  if (!anyRests(st)) return [];
+  if ((row.walked | 0) < PAIR_TIME.places) { if (rec) rec.pair = { short: row.walked | 0 }; return []; }
+  if (++pt.walks < PAIR_TIME.length) return [];
+  const came = st.mibis.filter(rests);
+  for (const mibi of came) mibi.rests = false;
+  pt.walks = 0;
+  if (rec) rec.pair = { came: came.map((mibi) => mibi.id) };
+  return came;
 }
 // The partners of an adult or an elder, in place order. A carried partner, docked or away (R4b), is kept in the list marked `away: true` (its face is drawn dimmed and it cannot be picked), not dropped.
 // tucked away or on its way back: listed dimmed, never picked (the put-away rules); family: listed, marked with the relation, never picked

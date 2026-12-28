@@ -11,7 +11,9 @@ import { place_hand, place_hand_piece, place_hand_bare } from '../store/place-ha
 import { level_make } from '../store/level.mjs';
 import { FEAT_STONE, FEAT_CUP, FEAT_MARK } from '../data/pieces.mjs';
 import { game_set_cell, game_set_pos } from '../state/game.mjs';
-import { gift_windstep } from './call-next.mjs';
+import { gift_windstep, gift_knoll } from './call-next.mjs';
+import { LAND_BESIDE } from '../data/land-beside.mjs';
+import { LAND_BAKED } from '../data/map.mjs';
 import { weather_mark, weather_keep, weather_marks_clear } from '../state/weather.mjs';
 import { world_new, world_add } from '../state/world.mjs';
 import { far_hold_cells } from './far-hold.mjs';
@@ -285,4 +287,25 @@ test('standing on a found Windstep\'s tile, the Call reads the eight places roun
   g.rev[4] = 0;
   gift_windstep(g, g.world);
   assert.equal(g.rev[4], 0, 'a place with no Windstep: nothing');
+});
+
+test('on raised ground in the Hills the Call reads the eight places round; low ground in the Hills, or a knoll in another land, it does not', () => {
+  const g = game_make();
+  g.world.realm.seed = 1;                               // realm 1's first side is its Hills (LAND_BESIDE_KIND 2), its second the Cliffs
+  const hills = LAND_BESIDE[0] - LAND_BAKED;
+  const cliffs = LAND_BESIDE[1] - LAND_BAKED;
+  const raised = new Uint8Array(64);
+  raised[4 * 8 + 4] = 1;                                // a knoll top at (4, 4)
+  const own = (slot) => { g.world.slot = slot; g.world.lv[slot] = { grid: { width: 8, height: 8, raised } }; game_set_cell(g, 5, slot); };
+  own(hills);
+  game_set_pos(g, 3, 4);
+  gift_knoll(g, g.world);
+  assert.equal(g.rev[4] + g.rev[6], 0, 'low ground in the Hills: nothing');
+  game_set_pos(g, 4, 4);
+  gift_knoll(g, g.world);
+  for (const c of [4, 6]) assert.equal(g.rev[c], 1, 'a neighbour is on the map');
+  g.rev[4] = 0;
+  own(cliffs);
+  gift_knoll(g, g.world);
+  assert.equal(g.rev[4], 0, 'a knoll top in another land: nothing');
 });

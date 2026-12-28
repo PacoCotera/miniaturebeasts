@@ -10,6 +10,7 @@ import { FEAT_STONE, FEAT_CUP, feat_is_cave } from '../data/pieces.mjs';
 import { tuft_at } from '../state/pieces.mjs';
 import { cassette_at } from '../state/cassette.mjs';
 import { pods_at } from './pods.mjs';
+import { round_pod_watched } from './pod-stop.mjs';
 import { fruit_at } from '../state/fruit.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
 import { slabs_at, slabs_left_at } from './stand.mjs';
@@ -50,6 +51,17 @@ function creature_on(pl, x, y) {
   return -1;
 }
 
+// The pod on tile (x, y) as its place in the list, or -1: one in sight, or one buried where a wild Untuva has stopped over it (she shows
+// him where it lies, and he may dig it).
+export function front_pod_at(game, x, y) {
+  const shown = pods_at(game, x, y);
+  const pods = game_here(game).pod;
+  for (let k = 0; shown < 0 && k < pods.count; k++) {
+    if (pods.x[k] === x && pods.y[k] === y && pods.bur[k] === 1 && round_pod_watched(game, k) === 1) return k;
+  }
+  return shown;
+}
+
 // The thing on tile (x, y), whatever it is. `out.slot` is its place in the level's list (a bush or a slab) or in the pod list.
 export function front_at(game, lv, x, y, out) {
   out.kind = FRONT_NONE;
@@ -60,7 +72,7 @@ export function front_at(game, lv, x, y, out) {
   let slot = creature_on(game_here(game), x, y);   // the reference's occupant() looks at the creatures before the place's finds
   if (slot >= 0) { out.kind = FRONT_LOIKA; out.slot = slot; return; }
   if (partner_stands(game, x, y) === 1) { out.kind = FRONT_PARTNER; return; }
-  slot = pods_at(game, x, y);   // her pod comes first, whatever else lies on its tile (a dew cup, a mark): that is taken after her
+  slot = front_pod_at(game, x, y);   // her pod comes first, whatever else lies on its tile (a dew cup, a mark): that is taken after her
   if (slot >= 0 && game_here(game).pod.loika[slot] !== NO_LOIKA) { out.kind = FRONT_POD; out.slot = slot; return; }
   slot = level_feat_at(lv, x, y);
   if (slot >= 0) { out.kind = FRONT_BUSH; out.slot = slot; return; }
@@ -75,7 +87,7 @@ export function front_at(game, lv, x, y, out) {
 // The last of the occupants: a pod, what a slab left, a fruit of the ground, a tuft, then a cassette.
 function front_last(game, lv, x, y, out) {
   const pl = game_here(game);
-  let slot = pods_at(game, x, y);
+  let slot = front_pod_at(game, x, y);
   if (slot >= 0) { out.kind = FRONT_POD; out.slot = slot; return; }
   slot = slabs_left_at(game, lv, x, y);
   if (slot >= 0) { out.kind = FRONT_SLAB_LEFT; out.slot = slot; return; }
