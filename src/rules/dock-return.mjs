@@ -54,7 +54,7 @@ export function dock_take_returned(game, inn) {
 // ---------------------------------------------------------------- burying them
 // Can a pod lie on tile (x, y): ground he can reach and stand on, no bush, no Loika in sight, no pod, no slab, nothing a slab
 // left, and not where he stands.
-function tile_free(game, lv, x, y) {
+export function tile_free(game, lv, x, y) {
   if (!stand_ground(lv, x, y) || !lv.grid.reach[y * lv.grid.width + x]) return 0;
   return stand_on(game, lv, x, y, -1) & (STAND_PIECE | STAND_LOIKA_OUT | STAND_PAWN | STAND_POD | STAND_SLAB | STAND_LEFT | STAND_FRUIT) ?
     0 :

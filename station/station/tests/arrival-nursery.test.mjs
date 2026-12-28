@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { setFrames } from "../src/genome.mjs";
+import { setFrames, PAIR_TIME } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
 import * as N from "../src/nursery.mjs";
 import { podsProps, podsBuild } from "../src/views/pods-props.mjs";
@@ -17,6 +17,7 @@ import { startShow as showCrate } from "../src/intents/arrival.mjs";
 import { loadMasters } from "../src/masters.mjs";
 import { leave as leaveCrate, intent as crateIntent } from "../src/intents/crate.mjs";
 import { crateBuild } from "../src/views/crate-props.mjs";
+import { startCrate, toReceipt } from "../src/crate.mjs";
 import { nurseryIntent } from "../src/intents/nursery.mjs";
 import { createFocus } from "../../ui/focus.mjs";
 import { wordText } from "../src/look-words.mjs";
@@ -224,7 +225,7 @@ test("two crates in one dock open one after another, oldest first; the counters 
   c = crateWords(h); assert.equal(c.shown.e, h.st.e - 3, "the first crate's supplies are in, the second's wait");
   crateIntent(h, "crate.next", "confirm"); if (h.ui.crate.learned) crateIntent(h, "crate.next", "confirm");   // What you learned, when the trip taught anything
   assert.equal(h.ui.crate.receipt, true, "nothing left to lift: this crate's receipt");
-  assert.equal(crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg }, ui("crate.json")).line.ok, "To the next crate", "its ✓ says the next crate waits");
+  assert.equal(crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg, metrics, frame: ui("frame.json") }, ui("crate.json")).line.ok, "To the next crate", "its ✓ says the next crate waits");
   crateIntent(h, "crate.next", "confirm");   // the receipt's ✓: the next crate
   c = crateWords(h); assert.ok(c.num > first, "the second crate is on the table, sealed"); assert.equal(c.queue, 0); assert.equal(h.ui.crate.opened, false);
   crateIntent(h, "crate.next", "back"); assert.equal(h.ui.crate.receipt, true, "← on a sealed full crate: its receipt");
@@ -297,6 +298,44 @@ test("the receipt: the last ✓ and ← show it; its ✓ goes to the first pod o
   assert.equal(none.host.ui.homeSaid, "Home: 3 Energy, 3 Data, 4 Essence");
 });
 
+// pairing-two-2: the last row of the receipt says the pairing time has come (names up to three, else a number) or that the walk was too short; nothing otherwise.
+test("the receipt's pairing line: the names, a number past three, the short walk's words, and nothing on a walk that only counts", () => {
+  const crateSpec = ui("crate.json"), RW = crateSpec.strings.receiptWords, { host: h, result: r } = dock({ mibis: 4 });
+  showCrate(h, r, "home"); h.ui.crate.receipt = true;
+  const names = h.st.mibis.map((mibi) => mibi.name), last = (pair) => {
+    h.ui.crate.crate.pair = pair;
+    const rows = crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec).props.regions.receipt.rows;
+    return rows.at(-1).label.startsWith("Pairing") || rows.at(-1).label.endsWith("walked.") ? rows.at(-1) : null;
+  };
+  assert.equal(last(null), null, "a walk that only counts: no line");
+  assert.equal(last({ came: h.st.mibis.slice(0, 2).map((mibi) => mibi.id) }).label, `Pairing time again: ${names[0]} and ${names[1]} are rested.`);
+  assert.equal(last({ came: h.st.mibis.slice(0, 3).map((mibi) => mibi.id) }).label, `Pairing time again: ${names[0]}, ${names[1]} and ${names[2]} are rested.`);
+  const four = last({ came: h.st.mibis.map((mibi) => mibi.id) });
+  assert.equal(four.label, "Pairing time again: 4 mibis are rested."); assert.equal(four.keep, "yes", "it holds its place");
+  const short = last({ short: 1 });
+  assert.deepEqual([short.label, short.lines], ["1 place walked.", [`${PAIR_TIME.places} or more count towards the next pairing time.`]]);
+  assert.equal(last({ short: 2 }).label, "2 places walked.");
+  assert.ok(RW.pairTime && RW.pairTimeMany && RW.short && RW.shortNeed);
+});
+
+// pairing-two-2b: the pairing line is measured with the other rows, so a full receipt keeps its finds row; an empty crate says the line on its trip line.
+test("the pairing line never pushes the finds off a full receipt; an empty crate says it under its head", () => {
+  const crateSpec = ui("crate.json"), { host: h, result: r } = dock({ pods: [1], mibis: 3 });
+  showCrate(h, r, "home");
+  const c = h.ui.crate.crate, ids = h.st.mibis.map((mibi) => mibi.id), names = h.st.mibis.map((mibi) => mibi.name);
+  const find = (item) => ({ kind: "find", find: { name: "Truffle", item, habit: "calm", species: "S01" } });
+  c.things.push(find("whisker"), find("claw")); c.met = ["S01"]; c.habits = [1]; c.landmarks = ["Hollow Tree"]; c.landmarkKinds = [0]; c.pair = { came: ids };
+  h.ui.crate.receipt = true; h.ui.crate.opened = true;
+  const rows = crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec).props.regions.receipt.rows.map((row) => row.label);
+  assert.ok(rows.includes("Two finds") || rows.some((label) => label.includes("whisker")), rows.join(" | "));
+  assert.equal(rows.at(-1), `Pairing time again: ${names[0]}, ${names[1]} and ${names[2]} are rested.`);
+  const empty = dock({ pods: [], mibis: 3, trips: [{ n: 5, days: 1, walked: 1 }] });
+  empty.host.st.tripRecs.find((rec) => rec.num === 5).pair = { came: ids };   // what the dock's turnPairTime writes on the trip that decided it
+  showCrate(empty.host, empty.result, "home");
+  const sub = crateBuild({ st: empty.host.st, ui: empty.host.ui.crate, pods: Sg }, crateSpec).props.regions.sub;
+  assert.equal(sub, `Expedition 5 \u00b7 1 day \u00b7 1 place \u00b7 Pairing time again: ${names[0]}, ${names[1]} and ${names[2]} are rested.`);
+});
+
 // homecoming-3c: What you learned sits between the last lift and the receipt, and only the rows that have something are sent.
 test("What you learned: the kinds, the habits in the game's words and the landmarks with their pictures; a row with nothing is not sent; a trip that taught nothing skips it", () => {
   const crateSpec = ui("crate.json"), LW = crateSpec.strings.learned;
@@ -349,4 +388,24 @@ test("opening the crate asks for the Nursery's pictures and the pod layers at on
   const none = dock({ change: (crate) => { crate.pods = []; } }); showCrate(none.host, none.result, "home");
   await new Promise((done) => setImmediate(done));
   assert.ok(fetched.some((f) => f.startsWith("t-room")) && !fetched.some((f) => f.startsWith("t-nursery")), fetched.join());
+});
+
+// homecoming-4: the last receipt is kept (one, the newest replaces it) and read again from Home's Last trip: ✓ and ← both name the Companion's page.
+test("Last trip: the dock keeps the receipt; read again, its ✓ and ← come back to the Companion's page", () => {
+  const crateSpec = ui("crate.json"), W = crateSpec.strings.receiptWords;
+  const { host: h, result: r } = dock(); assert.equal(h.st.lastTrip, undefined);
+  showCrate(h, r, "home");
+  assert.equal(h.st.lastTrip.num, h.ui.crate.crate.num); assert.ok(h.st.lastTrip.things.length, "the receipt holds what came");
+  const again = startCrate(structuredClone(h.st.lastTrip), { from: "bench", arrival: null, said: null }); toReceipt(again);
+  const built = crateBuild({ st: h.st, ui: again, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec);
+  assert.equal(built.props.state, "receipt"); assert.equal(built.line.ok, W.toBench); assert.equal(built.line.back, crateSpec.strings.bench);  // homecoming-4c: the receipt is a record: the pods grown or let go are off the shelf, and it reads the same
+  const podsOf = (built) => built.props.regions.receipt.rows.find((row) => /pod/i.test(row.label)).lines.join();
+  const before = podsOf(built);
+  h.st.tray = []; h.st.lastTrip.things.forEach((thing) => { assert.ok(thing.kind !== "pod" || thing.pod, "each pod is kept with its kind"); });
+  const later = startCrate(structuredClone(h.st.lastTrip), { from: "bench", arrival: null, said: null }); toReceipt(later);
+  assert.equal(podsOf(crateBuild({ st: h.st, ui: later, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec)), before);
+  // a receipt kept by the earlier head (ids only) still opens and shows what it can
+  for (const thing of h.st.lastTrip.things) delete thing.pod;
+  const old = startCrate(structuredClone(h.st.lastTrip), { from: "bench", arrival: null, said: null }); toReceipt(old);
+  assert.equal(crateBuild({ st: h.st, ui: old, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec).props.state, "receipt");
 });

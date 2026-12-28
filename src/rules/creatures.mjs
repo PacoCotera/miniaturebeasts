@@ -17,7 +17,7 @@ import { PART_FROM, NOTE_PRI_PLAIN, PART_MORNING } from '../data/day.mjs';
 import {
   EASE_EV_NONE, EASE_EV_GONE, OFFER_NONE, EASE_PRI, EASE_PRI_GONE,
 } from '../data/ease.mjs';
-import { MSG_EASE_SAY, MSG_ROUND_EAT } from '../data/codes.mjs';
+import { MSG_EASE_SAY, MSG_ROUND_EAT, MSG_ROUND_BURIED } from '../data/codes.mjs';
 import { HAB_NONE, HAB_BANK, HAB_LUMBER, glow_ready } from '../data/habit.mjs';
 import {
   SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_PLACES, SP_PACE, SP_WANDER_BELOW, SP_LOIKA, SP_RUPAR, SP_TUIKIS, SP_PEPLOS, SP_AZKON,
@@ -46,6 +46,7 @@ import {
   round_open, round_bush, round_set_out, round_beside, round_stand, round_mark, round_places_open, round_places_stand,
   round_place_of, round_azkon_stop,
 } from './round.mjs';
+import { round_pod, round_pod_beside, round_pod_stand, round_pod_taker } from './pod-stop.mjs';
 import { ROUND_PACE_EVERY, ROUND_EAT_T, ROUND_STOPS } from '../data/round.mjs';
 import { trundle_tick, trundle_play, plant_start, lumber_start, TRUNDLE_NOT } from './trundle.mjs';
 import { glow_tick } from './glow.mjs';
@@ -176,14 +177,24 @@ function creature_routine(game, level, i, rt, step) {
   }
 }
 
-// The level's slot of the bush creature i is bound for now, or -1 when she keeps no round at present: it is a part of her round, her stop
-// is still to make, the light of her set-out has come and it is not raining (rules/round.mjs).
-function round_target(game, level, i, rt) {
+// Is a stop of creature i's round due now: it is a part of her round, her stop is still to make, the light of her set-out has come
+// and it is not raining (rules/round.mjs).
+function round_due(game, level, i, rt) {
   const place = game_here(game);
   const stop = rt - RT_MORNING;
-  if (stop < 0 || stop > RT_AFTERNOON - RT_MORNING || WORLD.raining === 1 || round_open(game, i, stop) === 0) return -1;
-  if (game.spent < PART_FROM[PART_MORNING + stop] + round_set_out(level, place.cr_id[i], game.trip.turn, stop)) return -1;
-  return round_bush(level, place.cr_id[i], stop);
+  if (stop < 0 || stop > RT_AFTERNOON - RT_MORNING || WORLD.raining === 1 || round_open(game, i, stop) === 0) return 0;
+  return game.spent < PART_FROM[PART_MORNING + stop] + round_set_out(level, place.cr_id[i], game.trip.turn, stop) ? 0 : 1;
+}
+
+// The level's slot of the bush creature i is bound for now, or -1 when she keeps no round at present.
+function round_target(game, level, i, rt) {
+  return round_due(game, level, i, rt) === 1 ? round_bush(level, game_here(game).cr_id[i], rt - RT_MORNING) : -1;
+}
+
+// The pod she is bound for at her midday stop, or -1: the place holds a buried pod (rules/pod-stop.mjs), and it takes the place
+// of her bush for that stop, as a bush is for the others.
+function round_pod_target(game, level, i, rt) {
+  return rt === RT_MIDDAY && round_due(game, level, i, rt) === 1 && round_pod_taker(game, level, i) === 1 ? round_pod(game) : -1;
 }
 
 // She turns to bush `slot` (no turn when she stands in its column).
@@ -205,10 +216,28 @@ function round_eat(game, level, i, stop, slot) {
   }
 }
 
+// She stands beside the pod and lowers her face to the moss: her midday stop is made (the meal frame, held to the end of the part, rules/
+// seek.mjs), and a line says so when she is in his sight.
+function pod_eat(game, i, pod) {
+  const place = game_here(game);
+  round_mark(game, i, 1);
+  game_cr_state(game, i, ST_EAT, ROUND_EAT_T);
+  if (place.pod.x[pod] !== place.cr_x[i]) game_cr_face(game, i, Math.sign(place.pod.x[pod] - place.cr_x[i]));
+  if (sight_on_screen(game, place.cr_x[i], place.cr_y[i]) === 1 && sight_reaches(game, place.cr_x[i], place.cr_y[i]) === 1) {
+    game_note_say(game, MSG_ROUND_BURIED, 0, 0, NOTE_PRI_PLAIN);
+  }
+}
+
 // The action of an Untuva whose round has a stop now: beside the bush she stands and eats; else she walks to the tile beside it, one
 // tile every ROUND_PACE_EVERY actions, waiting where she is when every tile beside it is taken. Returns 1 when her action is taken, and 0
 // when she keeps no round at present.
 function creature_round(game, level, i, rt) {
+  const pod = round_pod_target(game, level, i, rt);
+  if (pod >= 0) {
+    if (round_pod_beside(game, level, i, pod) === 1) pod_eat(game, i, pod);
+    else round_walk_to(game, level, i, game.acts % ROUND_PACE_EVERY === 0 ? round_pod_stand(game, level, i, pod) : -1);
+    return 1;
+  }
   const bush = round_target(game, level, i, rt);
   if (bush < 0) return 0;
   if (round_beside(game, level, i, bush) === 1) round_eat(game, level, i, rt - RT_MORNING, bush);
@@ -220,6 +249,8 @@ function creature_round(game, level, i, rt) {
 // others walk her toward it as her round does. Returns 1 when her habit has the action.
 function creature_trundle(game, level, i, rt) {
   const place = game_here(game);
+  const at_rest = place.cr_st[i] === ST_IDLE || place.cr_st[i] === ST_EAT ? 1 : 0;
+  if (at_rest === 1 && round_pod_target(game, level, i, rt) >= 0) return 0;   // the pod is her stop now
   const bush = round_target(game, level, i, rt);
   const due = place.cr_st[i] === ST_IDLE && bush >= 0 && round_beside(game, level, i, bush) === 0 ? 1 : 0;
   const beat = trundle_tick(game, level, i, rt - RT_MORNING, due);
@@ -265,8 +296,12 @@ function creature_habit(game, level, i, rt) {
 // One action of her walk to the tile beside bush `slot`: a tile every ROUND_PACE_EVERY actions (every one when `paced` is 0), waiting
 // where she is when none is free.
 function round_walk(game, level, i, slot, paced = 1) {
+  round_walk_to(game, level, i, paced === 0 || game.acts % ROUND_PACE_EVERY === 0 ? round_stand(game, level, i, slot) : -1);
+}
+
+// One action of her walk to the tile `stand` (y * the place's width + x; -1 for none now).
+function round_walk_to(game, level, i, stand) {
   const place = game_here(game);
-  const stand = paced === 0 || game.acts % ROUND_PACE_EVERY === 0 ? round_stand(game, level, i, slot) : -1;
   if (stand < 0) return;
   const x = stand % level.grid.width;
   path_step_toward(game, level, i, ((stand / level.grid.width) | 0) * TILE_KEY + x, 1);
@@ -383,7 +418,8 @@ function stir_anchor(game, level, i, rt) {
 function creature_stir(game, level, i, rt) {
   if (wild_curled(game, i) === 1) return;   // one drawn curled takes no small step
   if ((SP_FLAGS[game_here(game).cr_sp[i]] & SPF_ROUTINE) === 0) {
-    if (round_target(game, level, i, rt) >= 0 || places_walking(game, i)) return;   // she is on her way to a bush or to her place
+    // she is on her way to a bush, a pod or her place
+    if (round_target(game, level, i, rt) >= 0 || round_pod_target(game, level, i, rt) >= 0 || places_walking(game, i)) return;
     stir_step(game, level, i, WORLD, STIR_KEPT);
     return;
   }

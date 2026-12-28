@@ -8,11 +8,13 @@ import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { ST_IDLE, ST_EAT, ST_FULL, ST_WATCH, NAP_T } from '../data/creatures.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
 import { PART_FROM, PART_MORNING, PART_MIDDAY, PART_AFTERNOON, PART_DUSK } from '../data/day.mjs';
-import { ROUND_MORNING, ROUND_AFTERNOON, ROUND_OVER, ROUND_EATING, ROUND_EAT_T } from '../data/round.mjs';
+import { ROUND_MORNING, ROUND_MIDDAY, ROUND_AFTERNOON, ROUND_OVER, ROUND_EATING, ROUND_EAT_T } from '../data/round.mjs';
 import { night_round_of, night_calmed_clear, night_sleep_set } from '../state/night.mjs';
 import { game_set_pos } from '../state/game.mjs';
+import { podw_put, podw_set_buried } from '../state/hold.mjs';
 import { fruit_add } from '../state/fruit.mjs';
 import { cheb } from './cheb.mjs';
+import { front_pod_at } from './front.mjs';
 
 const BUSH_X = 9;
 const BUSH_Y = 5;
@@ -176,4 +178,37 @@ test('the day\'s clear keeps a meal in progress: back on a later day it goes on 
   assert.equal(s.pl.cr_st[s.i], ST_IDLE, 'her round\'s meal ends idle; a fruit meal would be followed by a nap');
   assert.equal(night_round_of(s.g.night, 40), 0);
   assert.equal(s.pl.pod.count, 0);
+});
+
+// A buried pod in the place (the Hills', rules/pods.mjs): her midday stop is a tile beside it in place of her bush, face down
+// until the part ends.
+test('a buried pod in the place: her midday stop is beside it, held to the end of the part; her bush stays the other stops', () => {
+  const s = round_scene(1);
+  podw_put(s.pl.pod, 14, 8, 0, 0);
+  podw_set_buried(s.pl.pod, 0, 1, 1);
+  s.g.spent = PART_FROM[PART_MORNING] + 60;
+  const morning = until(s, ST_EAT, 80);
+  assert.ok(morning >= 0 && cheb(s.pl.cr_x[s.i], s.pl.cr_y[s.i], BUSH_X, BUSH_Y) <= 1, 'the morning stop is the bush');
+  s.g.spent = PART_FROM[PART_MIDDAY] + 60;
+  tick(s, ROUND_EAT_T + 1);
+  assert.equal(s.pl.cr_st[s.i], ST_IDLE);
+  assert.ok(until(s, ST_EAT, 120) >= 0, 'she came to the pod');
+  assert.ok(cheb(s.pl.cr_x[s.i], s.pl.cr_y[s.i], 14, 8) === 1, 'beside it, not on it');
+  assert.equal(night_round_of(s.g.night, 40) & ROUND_MIDDAY, ROUND_MIDDAY);
+  assert.equal(front_pod_at(s.g, 14, 8), 0, 'she shows him where it lies: he may dig it');
+  tick(s, 60);
+  assert.equal(s.pl.cr_st[s.i], ST_EAT, 'still face down in the midday');
+  s.g.spent = PART_FROM[PART_AFTERNOON] + 1;
+  tick(s, ROUND_EAT_T + 1);
+  assert.equal(s.pl.cr_st[s.i], ST_IDLE, 'her part is over');
+  assert.equal(front_pod_at(s.g, 14, 8), -1, 'nothing shows it again');
+});
+
+test('no buried pod in the place: her midday stop is her bush as before', () => {
+  const s = round_scene(1);
+  s.g.spent = PART_FROM[PART_MIDDAY] + 60;
+  assert.ok(until(s, ST_EAT, 80) >= 0);
+  assert.ok(cheb(s.pl.cr_x[s.i], s.pl.cr_y[s.i], BUSH_X, BUSH_Y) <= 1);
+  tick(s, ROUND_EAT_T);
+  assert.equal(s.pl.cr_st[s.i], ST_IDLE);
 });

@@ -25,10 +25,28 @@ export function crateOf(play) {
   return { num: crate.n, days: crate.days | 0, walked: crate.walked | 0, met, habits: crate.habits ?? [], landmarks: crate.landmarks ?? [], landmarkKinds: crate.landmarkKinds ?? [], gained, things };
 }
 
+// The crate with what its expedition did to the pairing time (the trip record's `pair`, state.mjs turnPairTime): the receipt says it.
+export const withPair = (crate, rec) => ({ ...crate, pair: rec?.pair ?? null });
+
 // The empty crate of a trip that carried nothing home (state.mjs emptyTrips), as crateOf gives a crate: nothing in it.
 export const emptyCrateOf = (rec) => ({
-  num: rec.num, days: rec.days | 0, walked: rec.walked | 0, met: [], gained: { energy: 0, data: 0, essence: 0 }, things: [],
+  num: rec.num, days: rec.days | 0, walked: rec.walked | 0, pair: rec.pair ?? null, met: [], gained: { energy: 0, data: 0, essence: 0 }, things: [],
 });
+
+// What the receipt keeps of a pod: its kind and its ground.
+export const podRecord = (pod) => ({ species: S.speciesOf(pod), ground: pod.g });
+
+// The last receipt (Home's Last trip, st.lastTrip): the newest crate with something in it, kept until the next replaces it.
+export function keepLastTrip(st, crates) {
+  const last = crates.filter((crate) => crate.things.length).pop();
+  if (!last) return;
+  st.lastTrip = structuredClone(last);
+  // a pod is kept as what it was when it came (its kind and ground), so growing it or letting it go does not change the record
+  for (const thing of st.lastTrip.things) {
+    const pod = thing.kind === "pod" ? S.podById(st, thing.id) : null;
+    if (pod) thing.pod = podRecord(pod);
+  }
+}
 
 // The crate screen's state while it shows: { crate, at (the thing lifted now, -1 while none), opened,
 // learned (the What you learned page), receipt (the Home again page of this crate, with all of it), back (where the last receipt's ✓ goes),
