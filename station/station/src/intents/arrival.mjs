@@ -9,6 +9,9 @@ import { openNursery } from "./nursery.mjs";
 import { crateOf, emptyCrateOf, startCrate } from "../crate.mjs";
 import { holdCounters } from "./crate.mjs";
 import { fill } from "../views/words.mjs";
+import { ensureMasters, screenGroup } from "../masters.mjs";
+import { podLayerIds } from "../podmasters.mjs";
+import { frameOf } from "../genome.mjs";
 
 // Her page and the Nursery: the crate waits until he leaves them.
 const onPodsViews = (ui) => ui.screen === "pods" && (ui.pods.view === "room" || ui.pods.view === "nursery");
@@ -47,7 +50,19 @@ export function startShow(h, r, over) {
   const said = things.length && !arrival ? fill(suppliesHome, { things: things.join(", ") }) : null;
   const back = { from: over === "pods" || over === "crate" ? "home" : over, arrival, said };
   showFirst(h, crates, back);
+  warmAhead(h, plays, arrival ? "pods" : "vivarium");
   return true;
+}
+
+// He unpacks for many seconds: the pictures of where ✓ and ← go from here (the Nursery's group, or the room's) and the layers the crate's
+// pods are drawn from come in meanwhile, not at the press. The later ask goes ahead of the earlier: the large pod's layers, then the
+// collection pod's (the receipt's), the receipt being the next screen.
+function warmAhead(h, plays, next) {
+  const pods = plays.flatMap((play) => play.ids).map((id) => S.podById(h.st, id)).filter(Boolean);
+  const patterns = h.specs.pods.podLayers.patterns;
+  const layers = (cls) => [...new Set(pods.flatMap((pod) => podLayerIds(cls, frameOf(S.speciesOf(pod)), patterns)))];
+  ensureMasters(screenGroup(next), { family: true }).catch(() => {});
+  for (const cls of ["large", "collection"]) ensureMasters(layers(cls)).catch(() => {});
 }
 
 // The crate screen shows the crates one after another, oldest first (an empty trip's crate among them), a thing a press; ← goes to today's

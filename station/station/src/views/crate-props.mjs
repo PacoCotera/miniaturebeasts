@@ -13,6 +13,8 @@ import { fill, spell } from "./words.mjs";
 import { measureRole, wrapCount } from "../../../ui/specs/measure.mjs";
 
 const SIGNED = "signed (art director, the crate set)";
+// what the sealed crate's first draw needs (crateBuild); the Station places them at start
+export const SEALED_PICTURES = ["crate-sealed-432x272", "crate-shadow-432x24"];
 const POD = { nest: [88, 112], lifted: [144, 176] };   // the pods' 'collection' and 'large' classes (pods.json classes.pod)
 const WELLS = ["energy", "essence", "data"];
 const SUPPLIES = ["energy", "data", "essence"];   // the order the card lists them
@@ -211,7 +213,7 @@ export function crateBuild(model, spec) {
     regions.receipt = receipt.regions;
     line = { ok: receipt.ok, subject: receipt.subject, back: Sg.room, need: "" };
   } else if (!state.opened) {
-    regions.sealed = { crate: pic("crate-sealed-432x272", [432, 272]), shadow: pic("crate-shadow-432x24", [432, 24]) };
+    regions.sealed = { crate: pic(SEALED_PICTURES[0], [432, 272]), shadow: pic(SEALED_PICTURES[1], [432, 24]) };
     const count = crate.things.length;
     const subject = !count ? Sg.more.nothing : count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
     line = { ok: count ? Sg.open : lastWord(Sg, state), subject, back: count ? Sg.receipt : Sg.room, need: "" };
