@@ -299,15 +299,15 @@ test("the receipt: the last ✓ and ← show it; its ✓ goes to the first pod o
 
 // homecoming-3c: What you learned sits between the last lift and the receipt, and only the rows that have something are sent.
 test("What you learned: the kinds, the habits in the game's words and the landmarks with their pictures; a row with nothing is not sent; a trip that taught nothing skips it", () => {
-  const crateSpec = ui("crate.json"), L = crateSpec.strings.learned;
-  const learned = (change) => { const d = dock({ change }); showCrate(d.host, d.result, "home"); for (let press = 0; press < 4; press++) crateIntent(d.host, "crate.next", "confirm"); return d.host; };
-  const build = (h) => crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec);
+  const crateSpec = ui("crate.json"), LW = crateSpec.strings.learned;
+  const learned = (change) => { const docked = dock({ change }); showCrate(docked.host, docked.result, "home"); for (let press = 0; press < 4; press++) crateIntent(docked.host, "crate.next", "confirm"); return docked.host; };
+  const build = (host) => crateBuild({ st: host.st, ui: host.ui.crate, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec);
   const all = learned((crate) => { crate.met = [0, 1]; crate.habits = [2, 6]; crate.landmarks = ["Hollow Tree", "Cleft Stone", "Reedpool", "Windstep"]; crate.landmarkKinds = [0, 2, 3, 1]; });
   assert.equal(all.ui.crate.learned, true); assert.equal(all.ui.crate.receipt, false);
   const page = build(all);
-  assert.equal(page.props.state, "learned"); assert.equal(page.props.regions.head, L.head); assert.equal(page.props.regions.sub, "");
+  assert.equal(page.props.state, "learned"); assert.equal(page.props.regions.head, LW.head); assert.equal(page.props.regions.sub, "");
   const rows = page.props.regions.learned;
-  assert.deepEqual(rows.kinds.items.map((one) => one.name), ["Loika", "Tuikis"]); assert.equal(rows.kinds.label, L.kinds);
+  assert.deepEqual(rows.kinds.items.map((one) => one.name), ["Loika", "Tuikis"]); assert.equal(rows.kinds.label, LW.kinds);
   assert.deepEqual(rows.habits.lines, ["Loika \u00b7 calming a wary one", "Tuikis \u00b7 lighting her tail tip"]);
   assert.deepEqual(rows.landmarks.items.map((one) => one.name), ["Hollow Tree", "Cleft Stone", "Reedpool", "Windstep"]);
   assert.ok(rows.landmarks.items.every((one) => one.picture.startsWith("landmark:")), "each landmark kind has its painted piece");
@@ -315,8 +315,8 @@ test("What you learned: the kinds, the habits in the game's words and the landma
   assert.equal(page.line.ok, crateSpec.strings.last.receipt);
   crateIntent(all, "crate.next", "confirm");
   assert.equal(all.ui.crate.receipt, true, "✓ on What you learned goes on to the receipt");
-  const W = crateSpec.strings.receiptWords, rec = build(all).props.regions.receipt.rows.slice(-3);
-  assert.deepEqual(rec.map((row) => row.label), [W.met, W.noted, W.found], "the receipt carries what he learned, in words");
+  const RW = crateSpec.strings.receiptWords, rec = build(all).props.regions.receipt.rows.slice(-3);
+  assert.deepEqual(rec.map((row) => row.label), [RW.met, RW.noted, RW.found], "the receipt carries what he learned, in words");
   assert.deepEqual(rec.map((row) => row.lines), [["Loika, Tuikis"], ["a Loika calming a wary one, a Tuikis lighting her tail tip"], ["Hollow Tree, Cleft Stone, Reedpool, Windstep"]]);
   assert.ok(rec.every((row) => row.keep), "the three rows hold their place when the page is full");
   const one = learned((crate) => { crate.met = []; crate.habits = [2]; crate.landmarks = []; });

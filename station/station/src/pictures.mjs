@@ -123,7 +123,7 @@ function registerLayered(r) {
 // Register what a view asked for. `env`: { podById, frameOf }. Returns nothing; the ids are in the requests.
 // A kind the art desk baked no small faces for (Untuva, Azkon) still shows her face: each coat's face id (page-props faceOf) is
 // made from the painted stand of that coat through the kind's face window, as the Library's own faces are.
-const FACE_40 = Object.fromEntries([["w", 40], ["h", 40]]), rgbOf = (n) => RGB[C[n]];
+const FACE_40 = Object.fromEntries([["w", 40], ["h", 40]]), rgbOf = (name) => RGB[C[name]];
 const FACE_SIZE = Object.fromEntries([["w", 64], ["h", 64]]),   // as words.mjs counted: the asset registry names its fields w and h
    FACE_TINTS = ["redder", "between", "yellower", "bluer", "pinker"], FACE_SHADES = ["light", "between", "dark"];
 function registerFallbackFaces() {   // asked on every registration: the masters are placed after the first one; a made face is skipped
