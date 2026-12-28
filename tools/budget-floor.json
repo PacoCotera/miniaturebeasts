@@ -1,5 +1,5 @@
 {
- "total": 2869039,
+ "total": 2868525,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -14,7 +14,7 @@
   "the tables by creature id (the night's record and her pages)": 56495,
   "the creatures' walking-distance fields, 40 at most": 53760
  },
- "internal": 170928,
+ "internal": 170414,
  "raises": [
   {
    "before": 2496710,
