@@ -1,0 +1,93 @@
+/* Front page, bands 2 to 9 (site-front-4). Uses site.css's colours, type and Play button. Orange is Play and nothing else. */
+.band { padding: 84px 0; }
+.band:nth-child(even) { background: var(--bg-2); }
+.band h2 { font: 650 clamp(1.8rem, 3.4vw, 2.7rem)/1.1 var(--display); letter-spacing: -.01em; margin: 0; max-width: 20ch; }
+.band .sub { font-size: 1.15rem; color: var(--muted); max-width: 44ch; margin: .6em 0 0; }
+.band .bw p { font-size: 1.15rem; color: var(--muted); max-width: 40ch; margin: .6em 0 0; }
+.band .act { margin-top: 26px; }
+.band [id] { scroll-margin-top: 72px; }
+.band { scroll-margin-top: 64px; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.split.flip .bw { order: 2; }
+
+/* loops and frames */
+.loop { margin: 0; position: relative; background: #101712; overflow: hidden; border-radius: 18px; box-shadow: 0 14px 34px rgb(30 39 33 / .22); }
+.loop video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.crossing video { height: auto; }
+.trailer { width: min(360px, 100%); aspect-ratio: 3 / 4; justify-self: center; }
+.loop.wide { aspect-ratio: 1184 / 694; }
+.loop.soon { display: grid; place-items: center; background: var(--bg); border: 2px dashed var(--line); box-shadow: none; color: var(--muted); font-weight: 700; }
+.b-crate .loop.soon { background: transparent; }
+
+/* band 3: the lands */
+.lands { display: grid; grid-template-columns: 1fr 1fr 0.62fr; gap: 18px; margin-top: 40px; align-items: center; }
+.land { margin: 0; position: relative; border-radius: 14px; overflow: hidden; }
+.land img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.land figcaption, .crossing figcaption { font: 650 1.15rem var(--display); }
+.land figcaption { position: absolute; left: 0; bottom: 0; padding: 26px 16px 10px; width: 100%; color: #fff; background: linear-gradient(transparent, rgb(20 28 22 / .72)); }
+.crossing { grid-column: 3; grid-row: 1 / span 2; background: none; box-shadow: none; overflow: visible; display: grid; gap: 10px; text-align: center; }
+.crossing video { aspect-ratio: 3 / 4; border-radius: 14px; box-shadow: 0 10px 26px rgb(30 39 33 / .22); }
+.land:nth-child(1) { grid-column: 1; grid-row: 1; }
+.land:nth-child(2) { grid-column: 2; grid-row: 1; }
+.land:nth-child(3) { grid-column: 1; grid-row: 2; }
+.land:nth-child(4) { grid-column: 2; grid-row: 2; }
+
+/* band 4: eight plates, one set, one light, plain ground */
+.plates { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.plate { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: #ece7d8; color: #1e2721; font: inherit; text-align: center; cursor: default; box-shadow: 0 6px 18px rgb(30 39 33 / .16); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.plate img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; pointer-events: none; }
+.plate span { display: block; padding: 8px 0 12px; font: 700 1.1rem var(--text); }
+.plate .pv { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; opacity: 0; transition: opacity .35s; pointer-events: none; background: #101712; }
+.plate.watching .pv { opacity: 1; }
+.hint { color: var(--muted); font-size: .98rem; margin: 18px 0 0; }
+
+/* band 7: the devices, real screens set into the glass, at true relative size (Station 7 in, Companion 2.4 in) */
+.devs { display: flex; align-items: flex-end; gap: 28px; margin-top: 44px; }
+.dev { margin: 0; }
+.dev .body { position: relative; }
+.dev .body > img { width: 100%; height: auto; }
+.dev .screen { position: absolute; border-radius: 3px; box-shadow: none; background: #0b110d; }
+.station { flex: 0 0 56%; }
+.companion { flex: 0 0 15.34%; }
+.station .screen { left: 20.45%; top: 14.9%; width: 57.4%; height: 47.2%; }
+.companion .screen { left: 16.24%; top: 16.41%; width: 50.07%; height: 55.08%; }
+.dev figcaption { margin-top: 12px; font-size: 1rem; color: var(--muted); }
+.dev figcaption b { color: var(--ink); font-family: var(--display); font-size: 1.1rem; }
+.caddy { flex: 1 1 0; min-width: 0; }
+.caddy .frame { aspect-ratio: 4 / 3; border: 2px dashed var(--line); border-radius: 14px; }
+
+/* band 8: the book */
+.strip { margin-top: 36px; overflow-x: auto; overscroll-behavior-x: contain; }
+.strip img { width: 100%; height: auto; }
+
+/* band 9 and the footer */
+.b-last { text-align: center; padding: 64px 0; }
+.btn.big { font-size: 1.3rem; padding: 18px 44px; }
+.foot { background: var(--bg-2); border-top: 1px solid var(--line); padding: 30px 0 36px; }
+.band:nth-child(even) + .foot { background: var(--bg); }
+.foot nav { display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: center; }
+.foot a { font-weight: 700; text-decoration: none; padding: 10px 2px; min-height: 44px; display: inline-flex; align-items: center; }
+.foot a:hover, .band a.read:hover { text-decoration: underline; }
+.band a.read { font-weight: 800; color: var(--green); }
+
+@media (max-width: 760px) {
+  .band { padding: 52px 0; }
+  .split { grid-template-columns: 1fr; gap: 30px; }
+  .split.flip .bw { order: 0; }
+  .lands { grid-template-columns: 1fr; gap: 16px; }
+  .land:nth-child(n), .crossing { grid-column: 1; grid-row: auto; }
+  .crossing { width: min(260px, 70%); justify-self: center; }
+  .plates { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .devs { flex-direction: column; align-items: stretch; gap: 30px; }
+  .station { flex: none; width: 100%; }
+  .companion { flex: none; width: 27.4%; min-width: 96px; }
+  .caddy { flex: none; }
+  .caddy .frame { aspect-ratio: 16 / 5; }
+  .strip { padding-bottom: 6px; }
+  .strip img { width: 780px; max-width: none; }
+  .foot { padding-bottom: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .plate .pv { transition: none; } }
+.companion figcaption { width: max-content; max-width: 62vw; }
+
+.bands img:not([src]) { visibility: hidden; }

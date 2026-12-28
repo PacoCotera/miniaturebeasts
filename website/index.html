@@ -16,6 +16,7 @@
 <link rel="preload" href="fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="bands.css">
 </head>
 <body>
 
@@ -57,22 +58,130 @@
   </div>
 </section>
 
-<section class="scroll" aria-label="More of the page, to come">
-  <div class="wrap">
-    <ol>
-      <li id="b1">Fog and the Call</li>
-      <li id="b2">What it is, in one screen</li>
-      <li id="b3">Out into the land</li>
-      <li id="b4">A mibi met</li>
-      <li id="b5">The crate home</li>
-      <li id="b6">The Station in the evening</li>
-      <li id="devices">The devices</li>
-      <li id="b8">The book</li>
-      <li id="b9">Play, then the footer</li>
-    </ol>
+<!-- bands 2 to 9 (site-front-4): styles in bands.css, behaviour in bands.js -->
+<div class="bands">
+
+<section class="band b-what" id="b2" aria-labelledby="h2">
+  <div class="wrap split">
+    <div class="bw">
+      <h2 id="h2">A gentle game of finding and keeping.</h2>
+      <p>No battles, no scores. You walk, you watch, and you bring one home.</p>
+      <p class="act"><a class="btn play" href="/play/"><span aria-hidden="true">✓</span> Play</a></p>
+    </div>
+    <figure class="loop trailer" data-playlist="assets/bands/walk.webm assets/bands/watching.webm assets/bands/hills-crossing.webm">
+      <video muted playsinline preload="none" width="450" height="600" data-poster="assets/bands/poster-walk.webp" aria-label="A short silent clip from the game: walking out, watching a wild one, crossing into the Hills."></video>
+    </figure>
   </div>
 </section>
+
+<section class="band b-lands" id="b3" aria-labelledby="h3">
+  <div class="wrap">
+    <h2 id="h3">Four lands to walk, so far.</h2>
+    <p class="sub">Meadows, Cliffs, Hills and Tallwood. Five more are still asleep.</p>
+    <div class="lands">
+      <figure class="land"><img data-src="assets/bands/land-meadows-720.webp" data-srcset="assets/bands/land-meadows-720.webp 720w, assets/bands/land-meadows-1280.webp 1280w" sizes="(max-width: 760px) 100vw, 40vw" width="1280" height="720" alt="Meadows: a river bending through clover, a small black mibi in the grass."><figcaption>Meadows</figcaption></figure>
+      <figure class="land"><img data-src="assets/bands/land-cliffs-720.webp" data-srcset="assets/bands/land-cliffs-720.webp 720w, assets/bands/land-cliffs-1280.webp 1280w" sizes="(max-width: 760px) 100vw, 40vw" width="1280" height="720" alt="Cliffs: grey rock with a cut stair and heather along the top."><figcaption>Cliffs</figcaption></figure>
+      <figure class="land"><img data-src="assets/bands/land-hills-720.webp" data-srcset="assets/bands/land-hills-720.webp 720w, assets/bands/land-hills-1280.webp 1280w" sizes="(max-width: 760px) 100vw, 40vw" width="1280" height="720" alt="Hills: heather on a long slope, a mibi with a leaf on its head."><figcaption>Hills</figcaption></figure>
+      <figure class="land"><img data-src="assets/bands/land-tallwood-720.webp" data-srcset="assets/bands/land-tallwood-720.webp 720w, assets/bands/land-tallwood-1280.webp 1280w" sizes="(max-width: 760px) 100vw, 40vw" width="1280" height="720" alt="Tallwood: big old trees in a pale fog, a fallen log."><figcaption>Tallwood</figcaption></figure>
+      <figure class="loop crossing" data-playlist="assets/bands/hills-crossing.webm">
+        <video muted playsinline loop preload="none" width="450" height="600" data-poster="assets/bands/poster-hills-crossing.webp" aria-label="A short silent clip from the game: crossing into the Hills."></video>
+        <figcaption>Crossing into the Hills</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="band b-met" id="b4" aria-labelledby="h4">
+  <div class="wrap">
+    <h2 id="h4">Keep still. She’ll look up.</h2>
+    <p class="sub">Eight kinds are out there today, and no two mibis are alike.</p>
+    <ul class="plates">
+      <li><button type="button" class="plate"><img data-src="assets/bands/kind-loika.webp" width="480" height="640" alt=""><span>Loika</span></button></li>
+      <li><button type="button" class="plate"><img data-src="assets/bands/kind-peplos.webp" width="480" height="640" alt=""><span>Peplos</span></button></li>
+      <li><button type="button" class="plate"><img data-src="assets/bands/kind-untuva.webp" width="480" height="640" alt=""><span>Untuva</span></button></li>
+      <li><button type="button" class="plate"><img data-src="assets/bands/kind-rupar.webp" width="480" height="640" alt=""><span>Rupar</span></button></li>
+      <li><button type="button" class="plate"><img data-src="assets/bands/kind-wickle.webp" width="480" height="640" alt=""><span>Wickle</span></button></li>
+      <li><button type="button" class="plate"><img data-src="assets/bands/kind-tuliko.webp" width="480" height="640" alt=""><span>Tuliko</span></button></li>
+      <li><button type="button" class="plate"><img data-src="assets/bands/kind-tuikis.webp" width="480" height="640" alt=""><span>Tuikis</span></button></li>
+      <li><button type="button" class="plate"><img data-src="assets/bands/kind-azkon.webp" width="480" height="640" alt=""><span>Azkon</span></button></li>
+    </ul>
+    <p class="hint" aria-hidden="true">Hover, or keep a finger still, and she watches.</p>
+  </div>
+</section>
+
+<section class="band b-crate" id="b5" aria-labelledby="h5">
+  <div class="wrap split flip">
+    <div class="bw">
+      <h2 id="h5">Everything comes home in a crate.</h2>
+      <p>Pods, finds and what you learned, sealed. You open each one by hand.</p>
+    </div>
+    <figure class="loop wide soon" role="img" aria-label="A clip of the crate coming home is still to come.">
+      <span>loop to come</span>
+    </figure>
+  </div>
+</section>
+
+<section class="band b-station" id="b6" aria-labelledby="h6">
+  <div class="wrap split">
+    <div class="bw">
+      <h2 id="h6">At home, the Station reads her.</h2>
+      <p>Open a pod one chapter at a time, raise her, and see who stays up when evening comes.</p>
+    </div>
+    <figure class="loop wide" data-playlist="assets/bands/station-night.webm">
+      <video muted playsinline loop preload="none" width="1184" height="694" data-poster="assets/bands/poster-station-night.webp" aria-label="A short silent clip from the game: the Station in the evening, most of the household asleep."></video>
+    </figure>
+  </div>
+</section>
+
+<section class="band b-devices" id="devices" aria-labelledby="h7">
+  <div class="wrap">
+    <h2 id="h7">Three devices, still on the drawing board.</h2>
+    <p class="sub">The Companion, the Station and the Caddy. They aren’t made yet. For now they live in your browser.</p>
+    <div class="devs">
+      <figure class="dev station">
+        <div class="body">
+          <img data-src="assets/bands/dev-station.webp" width="960" height="701" alt="">
+          <div class="screen loop" data-playlist="assets/bands/station-night.webm"><video muted playsinline loop preload="none" width="1184" height="694" data-poster="assets/bands/poster-station-night.webp" aria-label="The Station’s screen, live from the game."></video></div>
+        </div>
+        <figcaption><b>The Station</b> is home.</figcaption>
+      </figure>
+      <figure class="dev companion">
+        <div class="body">
+          <img data-src="assets/bands/dev-companion.webp" width="263" height="318" alt="">
+          <div class="screen loop" data-playlist="assets/bands/watching.webm"><video muted playsinline loop preload="none" width="450" height="600" data-poster="assets/bands/poster-watching.webp" aria-label="The Companion’s screen, live from the game."></video></div>
+        </div>
+        <figcaption><b>The Companion</b> goes out with you.</figcaption>
+      </figure>
+      <figure class="dev caddy">
+        <div class="frame" aria-hidden="true"></div>
+        <figcaption><b>The Caddy</b> keeps them on the table.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="band b-book" id="b8" aria-labelledby="h8">
+  <div class="wrap">
+    <h2 id="h8">The book.</h2>
+    <p class="sub">256 pages on the mibis and their lands. <a class="read" href="/book/">Read it here.</a></p>
+  </div>
+  <div class="strip" tabindex="0" role="region" aria-label="Twenty mibis from the book, side by side. Scroll sideways to see them all.">
+    <img data-src="assets/bands/twenty-1200.webp" data-srcset="assets/bands/twenty-1200.webp 1200w, assets/bands/twenty-2400.webp 2400w" sizes="(max-width: 760px) 760px, 100vw" width="2400" height="1253" alt="Twenty mibis of the book, small in a clover hill, each one different.">
+  </div>
+</section>
+
+<section class="band b-last" id="b9" aria-label="Play">
+  <div class="wrap">
+    <a class="btn play big" href="/play/"><span aria-hidden="true">✓</span> Play</a>
+  </div>
+</section>
+
+</div>
 </main>
+
+<footer class="foot"><div class="wrap">
+  <nav aria-label="Footer"><a href="#b3">World</a><a href="#b2">Game</a><a href="/play/">Play</a><a href="#b8">Book</a><a href="#devices">Devices</a><a href="/credits/">Credits</a></nav>
+</div></footer>
 
 <nav class="tabs" aria-label="Places">
   <a href="#b3"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 19l6-9 4 5 3-4 5 8z"/></svg></span>World</a>
@@ -83,5 +192,6 @@
 </nav>
 
 <script src="site.js"></script>
+<script src="bands.js"></script>
 </body>
 </html>
