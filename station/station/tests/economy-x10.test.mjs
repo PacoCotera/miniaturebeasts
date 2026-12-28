@@ -64,11 +64,14 @@ test("goalKey: pairing time first while a pair could pair now; the old ladder is
   assert.equal(goal.key, "pairTime"); assert.deepEqual(goal.step, { key: "pairTime", names: ["Tita", "Kenya"], pairs: 1 });
   tita.rests = kenya.rests = true; assert.notEqual(S.goalKey(home, sv0(), settings).key, "pairTime", "resting: the old ladder");
   tita.rests = kenya.rests = false; home.s = 0; assert.notEqual(S.goalKey(home, sv0(), settings).key, "pairTime", "Essence too low");
-  const frame = JSON.parse(readFileSync(new URL("../../ui/specs/station/frame.json", import.meta.url), "utf8")), three = fresh(); named(rested(three, 3), ["Solovino", "Charlie", "Totopo"]); three.e = 9; three.s = 9; three.d = 9;
-  const words = goalWords(S.goalKey(three, sv0(), settings), true, frame), narrow = (c, t) => t.length <= 20;   // a stand-in measure: the face's own is the real one
+  const frame = JSON.parse(readFileSync(new URL("../../ui/specs/station/frame.json", import.meta.url), "utf8"));
+  const three = fresh(); named(rested(three, 3), ["Solovino", "Charlie", "Totopo"]); three.e = 9; three.s = 9; three.d = 9;
+  const words = goalWords(S.goalKey(three, sv0(), settings), true, frame);
+  const narrow = (cell, text) => text.length <= 20;   // a stand-in measure: the face's own is the real one
   assert.equal(words.plain, "Pairing time: 3 mibis are rested", "the count line is the nameless sibling");
-  assert.equal(footCells({ ...words, aim: "pair" }, "", narrow).subject, words.plain, "the names do not fit: the count line, never a cut name");
-  assert.equal(footCells({ ...words, aim: "pair" }, "", () => true).subject, words.text, "they fit: the names");
+  const cells = (fits) => footCells({ ...words, aim: "pair" }, "", fits).subject;
+  assert.equal(cells(narrow), words.plain, "the names do not fit: the count line, never a cut name");
+  assert.equal(cells(() => true), words.text, "they fit: the names");
   const four = fresh(); named(rested(four, 4), ["A", "B", "C", "D"]); four.e = 9; four.s = 9; four.d = 9;
   assert.deepEqual(S.goalKey(four, sv0(), settings).step.names, ["A", "B", "C", "D"]);
   assert.equal(S.goalKey(four, sv0(), settings).step.pairs, 6);
