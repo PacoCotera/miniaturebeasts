@@ -267,7 +267,7 @@ function receiptOf(context, pic) {
 
 // an empty crate has no receipt: the pairing time that came with its walk is said on the trip line under its head
 function emptyTripWords(context, trip) {
-  const came = pairingRow(context);
+  const came = context.crate.things.length ? null : pairingRow(context);
   return came && !came.lines ? [trip, came.label].filter(Boolean).join(" \u00b7 ") : trip;
 }
 
@@ -314,7 +314,7 @@ export function crateBuild(model, spec) {
   } else if (!state.opened) {
     regions.sealed = { crate: pic(SEALED_PICTURES[0], [432, 272]), shadow: pic(SEALED_PICTURES[1], [432, 24]) };
     const count = crate.things.length;
-    regions.sub = count ? regions.sub : emptyTripWords({ st, Sg, crate }, regions.sub);
+    regions.sub = emptyTripWords({ st, Sg, crate }, regions.sub);
     const subject = !count ? Sg.more.nothing : count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
     line = { ok: count ? Sg.open : lastWord(Sg, state), subject, back: count ? Sg.receipt : Sg.room, need: "" };
   } else {
