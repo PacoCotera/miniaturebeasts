@@ -26,6 +26,8 @@ import * as frameIntents from "./intents/frame.mjs";
 import { mountKeyField } from "./key-field.mjs";
 import { onFaceMessage, narrowPage, frameIds as frameMarkIds, picture, goalNow, keepPortraitScenes } from "./host.mjs";
 import { warmLibraryNext, libraryWaiting } from "./pictures.mjs";
+import { ensureMasters } from "./masters.mjs";
+import { SEALED_PICTURES } from "./views/crate-props.mjs";
 import { probe, MasterPending, manifest as manifestOf, assetEntry, NOT_FINAL, NOT_IN_GOLDENS, BUILT_NOT_IN_GOLDENS } from "../../ui/assets.mjs";
 import { namerOf } from "./views/namer-props.mjs";
 import { CORE, hooks, loadFrames, bootAssets, startFace, pump, tick, act, namerVerb, namerKey, tap, drag, release, careTouch, dockKey, redockEnded, LIB_ENV } from "./core.mjs";   // the loop, shared with the headless harness (prototypes/playtest)
@@ -279,6 +281,8 @@ const ready = Promise.all([loadFrames(), bootAssets({ test: TEST, onProgress: (d
   UI.lastInput = performance.now(); G.ready = true;
   keepPortraitScenes();   // the scenes of the portraits already delivered (made again from the save; no server)
   loadRoomsInBackground();   // the other rooms, now that the first screen can draw (the room after the shown one first; 16 in flight)
+  // the sealed crate's two pictures (half a megabyte placed): a dock that brings a crate draws it first, not the room that was up
+  ensureMasters(SEALED_PICTURES).catch(() => {});
   buildDevPanel((inShell && parent.document.getElementById("devStation")) || $("devPanel"), { changed: refreshDev, motionProof: () => startScene(sceneHost(), clock.now), endMotionProof: () => endScene(sceneHost()) });
   caddy.startClient();
   setTimeout(() => startPackage(G.sv), 6000);   // the baked package (package-baker.mjs): once the first screen and its pictures are settled, in the places worker, when the Companion's world has no current package
