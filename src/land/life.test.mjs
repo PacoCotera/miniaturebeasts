@@ -29,7 +29,8 @@ test('the home region lists the Loika, Peplos, Untuva, Rupar, Wickle and Tuliko 
   assert.equal(K.hab[3], (1 << L_MEADOW) | (1 << L_POND) | (1 << L_ROCK));
   assert.equal(K.hab[4], (1 << L_MEADOW) | (1 << L_POND));
   assert.equal(K.hab[5], 1 << L_WOOD);
-  assert.deepEqual(Array.from(K.share.subarray(0, K.n)), [100, 50, 100, 30, 100, 80]);
+  assert.deepEqual(Array.from(K.share.subarray(0, K.n)), [100, 50, 25, 30, 100, 40]);
+  assert.deepEqual(Array.from(K.whole.subarray(0, K.n)), [0, 0, 1, 0, 0, 0]);
   assert.deepEqual(Array.from(K.share_rock.subarray(0, K.n)), [100, 50, 100, 100, 100, 100]);
   assert.deepEqual(Array.from(K.nest.subarray(0, K.n)), [0, 0, 0, 0, 0, 0]);
   assert.deepEqual(Array.from(K.apart.subarray(0, K.n)), [0, 1, 0, 1, 1, 1]);
@@ -124,6 +125,23 @@ test('the Wickle lives on the meadow places the Peplos\'s draw leaves out and on
     if (ground === L_MEADOW && wickle > 0 && peplos > 0) assert.fail('cell ' + cell + ' holds both: the draw is one half each');
   }
   assert.ok(wickles > 0);
+});
+
+test('the Untuva keeps every place round a start whole though her share is 25 in 100', () => {
+  const home = fixture().W.regions[12];
+  const kinds = kinds_of(home.biome, true, 3);
+  const whole = land_life_new(), few = land_life_new();
+  land_life(home, 4242, kinds, whole);
+  kinds.whole[2] = 0;
+  land_life(home, 4242, kinds, few);
+  const round = (life) => {
+    let n = 0;
+    for (let at = 0; at < home.nsp; at++) {
+      for (const d of [-1 - MW, -MW, 1 - MW, -1, 0, 1, MW - 1, MW, MW + 1]) n += life.count[(home.spawns[at] + d) * LK + 2] || 0;
+    }
+    return n;
+  };
+  assert.ok(round(whole) > round(few), 'the ring holds more of her with the ring kept whole');
 });
 
 test('the Tuliko lives on wood places only, never beside a start, and no place holds the Untuva, her and more than four kinds', () => {
