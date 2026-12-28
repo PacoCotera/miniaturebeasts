@@ -59,6 +59,16 @@ export function rowFit(Wd, count) {
 export const rowsOf = (Rw, cells, bare, rowH = Rw.h) => ({
   x: Rw.x, w: Rw.w, h: rowH, radius: Rw.radius, fill: Rw.fill, ring: Rw.ring, ringX: Rw.ringX, frame: Rw.frame,
   cells: bare ? [] : cells.map((c) => ({ chapter: c.id, y: c.y, petals: c.petals, hand: c.hand })) });
+// A sleeper's page: the whole picture is in the light now on, as the room draws it: the room's near painting of that light (a step
+// of the day is mixed from the two paintings, room-steps.mjs) and her curled picture graded to the same light (light-grade.mjs).
+// Both are requested here and drawn into the stage picture by its own code, her curl in her awake figure's place and size.
+export function sleeperScene(model, req, mibi) {
+  const light = model.light, near = slotOf(req, "the page's scene in the light now on");
+  const scene = near(`vivarium-near-${light}-544x408`, [544, 408]);
+  // the 304 x 312 cut at its own size (no scene scale): drawn at the awake figure's factor, the kind keeps its proportion of curl to stand
+  const curl = mibiReq(req, model.st, mibi, [304, 312], model.settings, light, "default", "curl");
+  return { scene, curl, key: `${scene}|${curl}` };
+}
 // Her page's props: her name and where she is from, the stage picture, her chapters, the two buttons (dim while she is carried), and the heart (Greet) or the care moment on her picture.
 export function pageBody(model, spec, req, mibi, rail) {
   const { carried, careK, cells, buttons, stage, onHand, origin, Wd } = rail, Sg = spec.strings.read;
