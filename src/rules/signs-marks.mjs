@@ -106,7 +106,8 @@ export function landmark_pay(game, pri, note_say) {
     if (game.place[cell].paid === 1 || known_landmark_found(game, map, cell) === 0) continue;
     if (CAP - game.hold.mat[MAT_D] < LANDMARK_DATA) break;   // full: it stays unpaid
     hold_set_mat(game.hold, MAT_D, game.hold.mat[MAT_D] + LANDMARK_DATA);
-    if (game.place[cell].paid === 0) trip_lm_add(game.trip, game.world.slot, cell);   // found when first told of: told once already, it is an earlier walk's
+    // found when first told of: told once already, it is an earlier walk's
+    if (game.place[cell].paid === 0) trip_lm_add(game.trip, game.world.slot, cell);
     game_set_paid(game, cell);
     paid += 1;
     last = cell;
