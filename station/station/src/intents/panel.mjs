@@ -36,7 +36,9 @@ function makeRoom(h) {
 // A card that only closes the panel (Not now, Keep, Wait) acts on the first tap, as ← does: there is nothing to spend.
 const CLOSE_ONLY = new Set(["notNow", "keep", "wait"]);
 function closesOnly(h, ui, target) {
-  return ui.id === "growNow" ? target === "card.wait" : CLOSE_ONLY.has(cardsOf(model(h), h.specs.panel, h.specs.frame, []).find((c) => "card." + c.id === target)?.act);
+  if (ui.id === "growNow") return target === "card.wait";
+  const hit = cardsOf(model(h), h.specs.panel, h.specs.frame, []).find((card) => "card." + card.id === target);
+  return CLOSE_ONLY.has(hit?.act);
 }
 // `target`: card.<id>; `verb`: confirm | back (the room keys go to the frame's intent).
 export function intent(h, target, verb, first) {
