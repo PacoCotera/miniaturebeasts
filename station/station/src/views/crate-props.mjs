@@ -192,11 +192,14 @@ function receiptRows(context, pods) {
   const learned = learnedOf(crate);
   const met = learned.kinds.map(kindName);
   if (met.length) keep.push({ label: Rc.met, lines: [met.join(", ")] });
-  if (learned.habits.length) keep.push({ label: Rc.noted, lines: [learned.habits.map((one) => fill(Sg.learned.habit, { kind: kindName(one.species), habit: one.word })).join(", ")] });
+  // the receipt says it as the pods row does ("a Loika calming a wary one"); the page keeps "Loika · calming ..."
+  const notedLine = learned.habits.map((one) => `${S.aAn(kindName(one.species))} ${one.word}`).join(", ");
+  if (learned.habits.length) keep.push({ label: Rc.noted, lines: [notedLine] });
   if (learned.landmarks.length) keep.push({ label: Rc.found, lines: [learned.landmarks.map((one) => one.name).join(", ")] });
   const left = page.rows.foot - page.rows.y - [...rows, ...keep].reduce((sum, row) => sum + rowHeight(page, pitch, row, lines), 0);
   const finds = crate.things.filter((one) => one.kind === "find").map((one) => one.find);
-  // what the finds may take: the lines left (the row's label, its padding and the Library line are counted), at least one, at most the page's own
+  // what the finds may take: the lines left (the row's label, its padding and the Library line are counted),
+  // at least one, at most the page's own
   const titleLines = Math.max(1, Math.min(Rc.titleLines, Math.floor((left - page.rows.pad * 2 - page.rows.gap - pitch.label) / pitch.line) - 1));
   rows.push(...findRows(context, finds, (text) => lines(text) <= titleLines));
   return [...rows, ...keep.map((row) => ({ ...row, keep: "yes" }))];

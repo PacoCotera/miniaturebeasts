@@ -317,7 +317,7 @@ test("What you learned: the kinds, the habits in the game's words and the landma
   assert.equal(all.ui.crate.receipt, true, "✓ on What you learned goes on to the receipt");
   const W = crateSpec.strings.receiptWords, rec = build(all).props.regions.receipt.rows.slice(-3);
   assert.deepEqual(rec.map((row) => row.label), [W.met, W.noted, W.found], "the receipt carries what he learned, in words");
-  assert.deepEqual(rec.map((row) => row.lines), [["Loika, Tuikis"], ["Loika \u00b7 calming a wary one, Tuikis \u00b7 lighting her tail tip"], ["Hollow Tree, Cleft Stone, Reedpool, Windstep"]]);
+  assert.deepEqual(rec.map((row) => row.lines), [["Loika, Tuikis"], ["a Loika calming a wary one, a Tuikis lighting her tail tip"], ["Hollow Tree, Cleft Stone, Reedpool, Windstep"]]);
   assert.ok(rec.every((row) => row.keep), "the three rows hold their place when the page is full");
   const one = learned((crate) => { crate.met = []; crate.habits = [2]; crate.landmarks = []; });
   const only = build(one).props.regions.learned;
