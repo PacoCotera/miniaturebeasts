@@ -4,13 +4,13 @@
 // clumps are not sorted here (place.mjs `decorIR` sorts the decals and props
 // after). A list is a record of arrays with a count n and a capacity cap; an entry past the capacity is counted in `lost` and not kept.
 import { num_sort } from './num.mjs';
-import { H, U, TAG, CS, FAM_N, FAM_SHRUBS, FAM_GROUND, FAM_LANDMARK, K_HOLLOW, K_SHRUB, LMK, TERR, in_map } from './decor-k.mjs';
+import { H, U, TAG, CS, FAM_N, FAM_TREES, FAM_SHRUBS, FAM_GROUND, FAM_LANDMARK, K_HOLLOW, K_SHRUB, LMK, TERR, in_map } from './decor-k.mjs';
 import { seeds_count, seed_at, seed_new } from './decor-seeds.mjs';
 import { cluster_of, MEMBER_CAP } from './decor-groves.mjs';
 import { shrub_at } from './decor-shrubs.mjs';
 import { ground_at, ENTRY_KINDS } from './decor-ground.mjs';
 import { hollow_sites_in } from './decor-hollow.mjs';
-import { lmk_sites_in } from './decor-landmark.mjs';
+import { lmk_sites_in, lmk_clears } from './decor-landmark.mjs';
 import { scatter_in } from './decor-scatter.mjs';
 import { ground_decals, pebbles_pads, biome_row } from './decor-decals.mjs';
 import { reed_clumps } from './reeds.mjs';
@@ -135,6 +135,23 @@ function other_props(D, x0, y0, x1, y1, out) {
   landmark_props(D, x0, y0, x1, y1, out);
 }
 
+// The trees a landmark clears (the Great Root's box) are left out of the list, in order: never moved.
+function trees_cleared(decor, list) {
+  let kept = 0;
+  for (let i = 0; i < list.n; i++) {
+    if (list.fam[i] === FAM_TREES && lmk_clears(decor, list.x[i], list.y[i])) continue;
+    if (kept !== i) {
+      list.kind[kept] = list.kind[i];
+      list.x[kept] = list.x[i];
+      list.y[kept] = list.y[i];
+      list.fam[kept] = list.fam[i];
+      list.cluster[kept] = list.cluster[i];
+    }
+    kept++;
+  }
+  list.n = kept;
+}
+
 // The props of the rectangle x0 .. x1, y0 .. y1 (tiles, inclusive): the foot tile of each, sorted by foot row, column, kind's word.
 // Into `out`.
 export function props_in(D, x0, y0, x1, y1, out) {
@@ -143,6 +160,7 @@ export function props_in(D, x0, y0, x1, y1, out) {
   W.lost = 0;
   for (let fi = 0; fi < FAM_N; fi++) family_props(D, fi, x0, y0, x1, y1, W);
   other_props(D, x0, y0, x1, y1, W);
+  trees_cleared(D, W);
   const idx = D.pidx;
   for (let i = 0; i < W.n; i++) idx[i] = i;
   num_sort(idx, W.n, cmp_props, D.pkey, D.ptmp);

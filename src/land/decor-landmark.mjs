@@ -3,8 +3,8 @@
 // by hash, then rings round it, the first tile whose ground is fit. It is made when first asked and kept in the table `lmk` of the decor
 // (state 0 not made, 1 none, 2 a site); a slot of another biome has none. A site is a function of the seed and the land alone.
 // A site keeps LMK_MARGIN tiles from its slot's border, more than any keep-off box reaches, so no box crosses into another land.
-// A landmark moves no other prop: a tile is a site only where the pin's own decor (no landmark) has no prop in the keep-off boxes
-// (decor.mjs decor_base_props), and the picture lies whole inside its place (the cell of CW x CH tiles).
+// A landmark moves no other prop: a tile is a site only where the pin's own decor (no landmark) has no prop in its box but trees
+// that it clears (decor.mjs decor_base_props), and the picture lies whole inside its place (the cell of CW x CH tiles).
 import { num_round, num_cos, num_sin } from './num.mjs';
 import { TERR, H, TAG, LMK, LMK_MARGIN, FAM_TREES, FAM_LANDMARK, is_open } from './decor-k.mjs';
 import { flags_of, way_zone } from './decor-class.mjs';
@@ -60,9 +60,9 @@ function wood_edge_near(decor, spec, x, y) {
   return false;
 }
 
-// Does the Hollow Tree's keep-off box touch the landmark's own keep-off box round the tile?
+// Does the Hollow Tree's keep-off box touch the landmark's own box round the tile?
 function hollow_touches(decor, spec, x, y) {
-  const box = spec.keepTree;
+  const box = spec.keep;
   for (let dy = -box.up; dy <= box.down; dy++) {
     for (let dx = -box.left; dx <= box.right; dx++) if (hollow_near(decor, x + dx, y + dy, true)) return true;
   }
@@ -75,15 +75,12 @@ function inside_place(spec, x, y) {
   return row >= spec.below && column >= spec.side && column <= CW - 1 - spec.side;
 }
 
-// Does the pin's own decor leave the keep-off boxes round the tile empty of props? Then the landmark moves no other prop.
-function boxes_empty(decor, spec, x, y) {
-  const tree = spec.keepTree, other = spec.keepOther, probe = decor.probe;
-  decor.baseIn(decor, x - Math.max(tree.left, other.left), y - Math.max(tree.up, other.up), x + Math.max(tree.right, other.right),
-      y + Math.max(tree.down, other.down));
-  for (let i = 0; i < probe.n; i++) {
-    const box = probe.fam[i] === FAM_TREES || probe.fam[i] === FAM_LANDMARK ? tree : other;
-    if (probe.x[i] >= x - box.left && probe.x[i] <= x + box.right && probe.y[i] >= y - box.up && probe.y[i] <= y + box.down) return false;
-  }
+// Does the pin's own decor (no landmark) leave the landmark's box round the tile free of props, trees apart where the landmark clears
+// them? Then the landmark moves no other prop.
+function box_free(decor, spec, x, y) {
+  const box = spec.keep, probe = decor.probe;
+  decor.baseIn(decor, x - box.left, y - box.up, x + box.right, y + box.down);
+  for (let i = 0; i < probe.n; i++) if (!(spec.clears && probe.fam[i] === FAM_TREES)) return false;
   return probe.lost === 0;
 }
 
@@ -92,7 +89,7 @@ function site_fit(decor, slot, k, x, y) {
   if (x < land.sx0[slot] + LMK_MARGIN || y < land.sy0[slot] + LMK_MARGIN || x > land.sx1[slot] - LMK_MARGIN ||
       y > land.sy1[slot] - LMK_MARGIN || !inside_place(spec, x, y)) return false;
   return clearing_fit(decor, spec, x, y) && (spec.deep === 0 || !wood_edge_near(decor, spec, x, y)) && !hollow_touches(decor, spec, x, y) &&
-      boxes_empty(decor, spec, x, y);
+      box_free(decor, spec, x, y);
 }
 
 // The rings round the target, three tiles a ring: the first fit tile. Writes the tile to `out`; 0 when none.
@@ -165,19 +162,15 @@ function slot_of_tile(land, x, y) {
   return -1;
 }
 
-// The tiles other props keep off: the landmarks' keep-off boxes (a tree keeps further off than the rest). A box never leaves its slot.
-function lmk_near(decor, x, y, tree) {
+// Does a landmark that clears trees take the tree whose foot is the tile? The tree is left out of the props, never moved: the Great Root's
+// box has none of the pin's trees.
+export function lmk_clears(decor, x, y) {
   const slot = slot_of_tile(decor.L, x, y);
   if (slot < 0) return false;
   for (let k = 0; k < KINDS; k++) {
-    if (decor.L.sbiome[slot] !== decor.R.lmkBiome[k] || site_state(decor, slot, k) !== 2) continue;
-    const box = tree ? LMK[k].keepTree : LMK[k].keepOther, sx = decor.lmk.x[slot * KINDS + k], sy = decor.lmk.y[slot * KINDS + k];
+    if (!LMK[k].clears || decor.L.sbiome[slot] !== decor.R.lmkBiome[k] || site_state(decor, slot, k) !== 2) continue;
+    const box = LMK[k].keep, sx = decor.lmk.x[slot * KINDS + k], sy = decor.lmk.y[slot * KINDS + k];
     if (x >= sx - box.left && x <= sx + box.right && y >= sy - box.up && y <= sy + box.down) return true;
   }
   return false;
-}
-
-// Is the tile in a keep-off box of the Hollow Tree or of a landmark? tree: the box of a tree.
-export function keep_near(decor, x, y, tree) {
-  return hollow_near(decor, x, y, tree) || lmk_near(decor, x, y, tree);
 }
