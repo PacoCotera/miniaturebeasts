@@ -231,7 +231,7 @@ export function vivariumBuild(m, spec, frame, home, pods) {
     const mk = S.inStore(cmb) ? (S.mibiStage(st, cmb, settings) === "elder" ? "elder" : "tucked") : markOf(st, sv, cmb, settings, true);
     card = { state: "mibi", id: String(cmb.id), name: cmb.name, looks: looksLine(st, cmb, Sg), likes: likesLine(st, cmb, Sg, m.now ?? Date.now()), mark: markPic(mk), words: stateStrip(st, sv, cmb, settings, Sg), ...(vigourLine(st, sv, cmb, Sg) ? { vigour: vigourWords(cmb, Sg) } : {}), picture: pic(cmb, C144, "vivariumCard"), figure: figureOf(st, cmb, C144, settings, "vivariumCard") ?? [0, 0, C144[0], C144[1]],
       plates: plates.map((p) => ({ id: p.id, verb: p.verb, price: p.price, held: p.held })), why: "" };
-  } else card = { state: "none", name: "", looks: [], mark: "", words: "", picture: "", plates: [], why: "" };
+  } else card = { state: "none", name: onTab ? fill(Sg.wall.emptyRoom, { room: S.roomName(st, shown) }) : "", looks: [], mark: "", words: "", picture: "", plates: [], why: "" };
   regions.card = card;
   for (const p of card.plates) add(p.id, "plate", { index: +p.id.slice(6) || 0 });
   if (cur && /^plate\./.test(cur) && !has(cur)) cur = firstLive(plates) ?? lit;

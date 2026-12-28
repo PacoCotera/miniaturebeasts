@@ -453,8 +453,8 @@ export function stones_site(level, id, which, broad) {
 }
 
 // Her burrow where no hole is near her stones: a hollow trunk or stone of the place's groves and outcrops (not her stones) before any
-// other, one by her own draw, into `out`; 0 when there is none.
-function hollow_burrow(level, id, stones, out) {
+// other, one by her own draw, into `out`; its site's number, -1 when there is none.
+export function hollow_burrow(level, id, stones, out) {
   const sites = level.cw.sites;
   let count = 0;
   let hollow = 0;
@@ -463,16 +463,16 @@ function hollow_burrow(level, id, stones, out) {
     count += fits;
     hollow += fits * sites.hollow[site];
   }
-  if (count === 0) return 0;
+  if (count === 0) return -1;
   const want = hollow > 0 ? 1 : 0;
   let pick = dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, PLACE_BURROW), want ? hollow : count);
   for (let site = 0; site < sites.count; site++) {
     if (burrow_site(sites, site, stones) === 0 || (want && sites.hollow[site] === 0) || pick-- !== 0) continue;
     out.x[0] = sites.x[site];
     out.y[0] = sites.y[site];
-    return 1;
+    return site;
   }
-  return 0;
+  return -1;
 }
 
 // The place Tuikis `id` keeps for `which` (PLACE_STONES, PLACE_CUP or PLACE_BURROW) into `out`; 0 when the place has no site, so no round.
@@ -483,6 +483,16 @@ export function sites_place(level, id, which, out) {
   out.x[0] = level.cw.sites.x[stones];   // her stones stand in where nothing nearer is found
   out.y[0] = level.cw.sites.y[stones];
   if (which === PLACE_CUP) feature_nearest(level, FEAT_CUP, out, PLACE_CUP_REACH, out);
-  if (which === PLACE_BURROW && feature_nearest(level, FEAT_HOLE, out, PLACE_HOLE_REACH, out) === 0) hollow_burrow(level, id, stones, out);
+  if (which === PLACE_BURROW) sites_burrow_own(level, id, out);
   return 1;
+}
+
+// Tuikis `id`'s burrow where it is a thing: a hole near her stones, else a hollow trunk or stone, into `out`; 0 when the place has neither
+// (her burrow is then her stones, and `out` holds them), or no site at all.
+export function sites_burrow_own(level, id, out) {
+  const stones = stones_site(level, id, PLACE_STONES, 0);
+  if (stones < 0) return 0;
+  out.x[0] = level.cw.sites.x[stones];
+  out.y[0] = level.cw.sites.y[stones];
+  return feature_nearest(level, FEAT_HOLE, out, PLACE_HOLE_REACH, out) === 1 ? 1 : Number(hollow_burrow(level, id, stones, out) >= 0);
 }

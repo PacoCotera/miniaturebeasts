@@ -39,16 +39,18 @@ export function carriesOf(row) {
 // wild one's name), place (where it lay: PLACE_WORD, or null; placeKey its key), carries (the words of its looks), row }
 export const cassetteRows = (st) => shelfCassettes(st).map((row) => ({
   key: "cassette:" + row.key, kind: "cassette", id: row.key, species: row.cassette.species, owner: S.cap(row.name),
-  rare: row.cassette.reach === true, spot: row.spot === 1 ? 1 : 0, kind_name: S.cap(frameOf(row.cassette.species)?.species.name ?? ""),
+  rare: row.cassette.reach === true, spot: row.spot, kind_name: S.cap(frameOf(row.cassette.species)?.species.name ?? ""),
   place: S.PLACE_WORD[row.place] ?? null, placeKey: row.place ?? null,
   carries: carriesOf(row).map((look) => look.phrase).join("; "), row }));
 
 // What the page and the row say of a cassette in the editor's words for its kind (the strings' `kinds`): where it lay (by her bed, by
 // her bush, where she naps when her place has no bush), her sentence, the rare part and the row's tag (the kind, then where it lay).
 export function cassetteSaid(Sc, row) {
-  const kind = Sc.kinds[row.species] ?? Sc.kinds.S01, stops = row.spot === 1 && kind.doesStops, there = row.place ? Sc.there : "";
-  const place = fill(row.spot === 1 && kind.placeStops ? kind.placeStops : kind.place, { Name: row.owner });
-  const story = fill(Sc.story, { Name: row.owner, Kind: row.kind_name, does: fill(stops ? kind.doesStops : kind.does, { there }) });
+  const kind = Sc.kinds[row.species] ?? Sc.kinds.S01, there = row.place ? Sc.there : "";
+  // spot 1 where she stops, 2 by a plain stone: the kind's own words for it, else its plain ones
+  const at = row.spot === 1 ? "Stops" : row.spot === 2 ? "Stone" : "";
+  const place = fill(kind["place" + at] ?? kind.place, { Name: row.owner });
+  const story = fill(Sc.story, { Name: row.owner, Kind: row.kind_name, does: fill(kind["does" + at] ?? kind.does, { there }) });
   return { place, story, rare: Sc.rareGoes.map((line) => fill(line, { part: kind.part })),
     tag: fill(Sc.rowKind, { Kind: row.kind_name, from: row.place ? fill(Sc.rowFrom, { place: row.place }) : "" }) };
 }
