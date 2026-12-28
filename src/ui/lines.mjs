@@ -118,7 +118,20 @@ export function lines_middle(st, land) {
 
 // The words that must stay in the bottom line: the sweep's short form while it is out of sight, with nothing to take too ('' otherwise).
 export function lines_sweep_need(st) {
+  if (knoll_says(st)) return WORD_KNOLL_CALL_SHORT;
   return st.sweep !== 0 ? sweep_short(st) : '';
+}
+
+// On a knoll top in the Hills the Call reads all round, and the line says so: unless the Probe is dark, a stone or beat out of sight
+// keeps the line, or a creature's words lead it.
+function knoll_says(st) {
+  return st.knoll === 1 && st.sweep === 0 && st.dark === 0 && st.wild < 0 && st.phase === PHASE_PLACE && !st.edge;
+}
+
+// The knoll's words first, in the room the line keeps for them (lines_sweep_need), the long form where it fits.
+function knoll_lead(st, forms) {
+  if (knoll_says(st)) forms.unshift(WORD_KNOLL_CALL, WORD_KNOLL_CALL_SHORT);
+  return forms;
 }
 
 // The place's forms, longest first. A stone or beat out of sight with things to take: its words never drop, "N to take" and the place
@@ -142,12 +155,10 @@ function middle_forms(st, land) {
   if (st.phase !== PHASE_PLACE) return [land];
   if (st.edge) return [lines_map_edge(st), ...(st.sweep !== 0 ? sweep_forms(st) : [])];   // the stone's words where the cost has no room
   const forms = place_forms(st, land);
-  // on a knoll top the Call reads all round: said before the place unless a stone or beat out of sight keeps the line
-  if (st.knoll === 1 && st.sweep === 0) forms.unshift(WORD_KNOLL_CALL, WORD_KNOLL_CALL_SHORT);
   // a strike mark says what its read adds, before the place
   if (st.check === CHECK_READ_MARK) forms.unshift(...pieces_mark_ctx(st.check_a));
   if (st.check === CHECK_READ_PRINTS) forms.unshift(WORD_PRINTS_READ_CTX);           // prints say what the read does, before the place
-  return fruit_lead(st, lines_wild_forms(st, forms));   // a named Loika in sight leads the line, without the place
+  return knoll_lead(st, fruit_lead(st, lines_wild_forms(st, forms)));   // a named Loika in sight leads the line, without the place
 }
 
 // A Loika met and not fed, nothing in his hand: the way to fruit leads everything but her own face to face (she is named in the top line).
