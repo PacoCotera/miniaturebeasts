@@ -1,0 +1,90 @@
+// The land's own kind meets him where he comes down. He crosses into the Hills or the Tallwood from another land (rules/expedition.mjs
+// arrive, after the landing): when the place holds the land's own kind (`kind`: the Untuva, the Tuliko) and none of hers stands on ground he
+// can walk to from where he stands, within MEET_NEAR tiles of him, the nearest of hers is put on such ground, MEET_FROM or more tiles from
+// him, in his sight and on the screen when a tile there fits. The others stay. Her places for the parts of day are not changed: she walks
+// back to them as any wild one does.
+import { cheb } from './cheb.mjs';
+import { TILE_KEY } from '../data/creatures.mjs';
+import { PLACE_MAX_W, PLACE_MAX_H, DIR_COUNT, DIR_DX, DIR_DY, WHY_OPEN } from '../data/walk.mjs';
+import { walk_check } from '../state/edge.mjs';
+import { game_here } from '../state/game.mjs';
+import { game_cr_slide } from '../state/creature-turn.mjs';
+import { sight_reaches } from './sight.mjs';
+import { STAND_PIECE, STAND_SET, STAND_PAWN, stand_on } from './stand.mjs';
+import { spot_free, first_shown } from './spawn.mjs';
+
+const MEET_NEAR = 12;
+const MEET_FROM = 3;
+const NOT_SEEN = 1 << 10;          // added to the key of a tile he cannot see from where he stands: a tile in his sight comes first
+
+const WALKED = new Uint8Array(PLACE_MAX_W * PLACE_MAX_H);   // the ground he can walk to from where he stands
+const WALK_Q = new Int16Array(PLACE_MAX_W * PLACE_MAX_H);
+
+// The ground he can walk from his tile in this place into WALKED (the game's own walk rules; no step across an edge).
+function walked_fill(level, x, y) {
+  const width = level.grid.width;
+  WALKED.fill(0);
+  WALKED[y * width + x] = 1;
+  WALK_Q[0] = y * width + x;
+  let tail = 1;
+  for (let head = 0; head < tail; head++) {
+    const cx = WALK_Q[head] % width;
+    const cy = (WALK_Q[head] / width) | 0;
+    for (let dir = 0; dir < DIR_COUNT; dir++) {
+      const at = (cy + DIR_DY[dir]) * width + cx + DIR_DX[dir];
+      if (walk_check(level, cx, cy, dir) !== WHY_OPEN || WALKED[at] === 1) continue;
+      WALKED[at] = 1;
+      WALK_Q[tail++] = at;
+    }
+  }
+}
+
+function on_site(sites, x, y) {
+  for (let k = 0; k < sites.count; k++) if (sites.x[k] === x && sites.y[k] === y) return true;
+  return false;
+}
+
+// May she be put on tile (x, y): his ground, MEET_FROM or more from him, free, no bush, stone or site.
+function meets_fits(game, level, x, y) {
+  if (cheb(x, y, game.x, game.y) < MEET_FROM || WALKED[y * level.grid.width + x] === 0 || spot_free(game, level, x, y) === 0) return false;
+  return (stand_on(game, level, x, y, -1) & (STAND_PIECE | STAND_SET | STAND_PAWN)) === 0 && !on_site(level.cw.sites, x, y);
+}
+
+// The tile nearest him that fits, one in his sight and on the screen before any other, ties to the lower tile; -1 for none.
+function meets_tile(game, level) {
+  const grid = level.grid;
+  let best = -1;
+  let best_key = 1 << 30;
+  for (let y = Math.max(0, game.y - MEET_NEAR); y <= Math.min(grid.height - 1, game.y + MEET_NEAR); y++) {
+    for (let x = Math.max(0, game.x - MEET_NEAR); x <= Math.min(grid.width - 1, game.x + MEET_NEAR); x++) {
+      if (!meets_fits(game, level, x, y)) continue;
+      const shown = sight_reaches(game, x, y) === 1 && first_shown(game, level, x, y) === 1;
+      const key = (shown ? 0 : NOT_SEEN) + cheb(x, y, game.x, game.y) * 4096 + y * 64 + x;
+      if (key < best_key) { best_key = key; best = y * TILE_KEY + x; }
+    }
+  }
+  return best;
+}
+
+// Does one of the kind stand on his ground within MEET_NEAR? Else the nearest of them, or -1 when none is in the place.
+function meets_nearest(game, level, kind) {
+  const place = game_here(game);
+  let nearest = -1;
+  let nearest_far = 1 << 30;
+  for (let i = 0; i < place.cr_n; i++) {
+    if (place.cr_sp[i] !== kind) continue;
+    const far = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y);
+    if (far <= MEET_NEAR && WALKED[place.cr_y[i] * level.grid.width + place.cr_x[i]] === 1) return -2;
+    if (far < nearest_far) { nearest_far = far; nearest = i; }
+  }
+  return nearest;
+}
+
+export function spawn_meets(game, level, kind) {
+  if (!level.cw || game.x < 0) return;
+  walked_fill(level, game.x, game.y);
+  const nearest = meets_nearest(game, level, kind);
+  if (nearest < 0) return;
+  const tile = meets_tile(game, level);
+  if (tile >= 0) game_cr_slide(game, nearest, tile % TILE_KEY, (tile / TILE_KEY) | 0, 0);
+}
