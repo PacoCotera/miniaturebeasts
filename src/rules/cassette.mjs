@@ -1,26 +1,51 @@
-// The cassettes of the realm (data/cassette.mjs): one lies at a wild Loika's bed, or at her haunt, once all three of her habits are noted;
-// ✓ in front of it opens its card, a second ✓ takes it into one place of the satchel. The set is the platform's (platform/cassettes.mjs);
-// what this file keeps is where each one is (state/cassette.mjs). Writes only through state/.
+// The cassettes of the realm (data/cassette.mjs): one lies by a wild one's place (a Loika's bed, an Untuva's bush) when he comes to know
+// the next of her kind: cassette n of a kind waits until he knows CASSETTE_KNOWN_STEPS[n] of it, the rare one 21. It lies by a known one
+// who is in his place and owns none. ✓ in front of it opens its card, a second ✓ takes it into one place of the satchel. The set is the
+// platform's (platform/cassettes.mjs); what this file keeps is where each one is (state/cassette.mjs). Writes only through state/.
 import { CHECK_NONE, CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, MSG_CASSETTE_FULL, MSG_TOOK_CASSETTE } from '../data/codes.mjs';
-import { HAB_SLEEP, HAB_CALM, HAB_SHAKE, REC_NOTED } from '../data/habit.mjs';
+import { HAB_N, REC_NOTED } from '../data/habit.mjs';
+import { ID_MAX } from '../data/night.mjs';
 import { SATCHEL } from '../data/hold.mjs';
-import { CASSETTE_NONE } from '../data/cassette.mjs';
+import {
+  CASSETTE_NONE, CASSETTE_BLOCK, CASSETTE_GROUND,
+} from '../data/cassette.mjs';
+import {
+  CASSETTE_SP_LOIKA, CASSETTE_BLOCK_SP, CASSETTE_KNOWN_STEPS, CASSETTE_SPOT_PLACE, CASSETTE_SPOT_STOPS,
+} from '../data/cassette-kinds.mjs';
 import { game_here, game_events_clear, game_msg_clear, game_count_press, game_set_msg } from '../state/game.mjs';
 import { book_lies } from './book.mjs';
 import { note_cassette_lies } from './notes.mjs';
-import { night_rec } from '../state/night.mjs';
+import { night_rec, night_is_named } from '../state/night.mjs';
 import { hold_stack_count } from '../state/hold.mjs';
-import { cassette_put, cassette_take, cassette_card_set, cassette_carried, cassette_waits, cassette_at } from '../state/cassette.mjs';
+import {
+  cassette_put, cassette_own, cassette_take, cassette_card_set, cassette_visit_set, cassette_carried, cassette_waits, cassette_at,
+} from '../state/cassette.mjs';
 import { haunt_tile, bed_kept } from './bed.mjs';
 import { haunts_beside } from './haunts.mjs';
+import { round_last_bush } from './pod-stop.mjs';
 import { stand_haunt_free, stand_on, STAND_SET, STAND_POD, STAND_SLAB, STAND_LEFT } from './stand.mjs';
 
-const HABITS = [HAB_SLEEP, HAB_CALM, HAB_SHAKE];
+// Does he know wild one `id` of kind `sp`? A Loika: all three habits noted (the bar her own pod stands on). Any other kind: one habit.
+function known(game, id, sp) {
+  let noted = 0;
+  for (let hab = 1; hab < HAB_N; hab++) noted += (night_rec(game.night, id, hab) & REC_NOTED) !== 0 ? 1 : 0;
+  return sp === CASSETTE_SP_LOIKA ? (noted === HAB_N - 1 ? 1 : 0) : (noted > 0 ? 1 : 0);
+}
 
-// Has he noted all three of Loika `id`'s habits (the bar her own pod stands on)?
-function habits_noted(game, id) {
-  for (const hab of HABITS) if ((night_rec(game.night, id, hab) & REC_NOTED) === 0) return 0;
-  return 1;
+// How many of kind `sp` he knows, counted from the habit records (not saved).
+function known_count(game, sp) {
+  let count = 0;
+  for (let id = 0; id < ID_MAX; id++) {
+    if (night_is_named(game.night, id) === 1 && game.night.name_no[id] >> 8 === sp && known(game, id, sp) === 1) count += 1;
+  }
+  return count;
+}
+
+// Does wild one `id` of the land in play own a cassette already (one lies by her, rides in the satchel or is home)? Ids repeat in every land.
+function owns(game, id) {
+  const cassettes = game.cassette;
+  for (let k = 0; k < cassettes.count; k++) if (cassettes.owner[k] === id && cassettes.land[k] === game.trip.atlas) return 1;
+  return 0;
 }
 
 // Is (x, y) a tile a cassette may lie on: ground a Loika may stand on inside the place's reach, with nothing on it (no stone, pod, slab,
@@ -29,43 +54,91 @@ function spot_free(ctx, x, y) {
   const { game, lv } = ctx;
   const held = STAND_SET | STAND_POD | STAND_SLAB | STAND_LEFT;
   if (stand_haunt_free(ctx, x, y) === 0 || (stand_on(game, lv, x, y, -1) & held) !== 0) return 0;
-  if (cassette_at(game.cassette, game.cell, x, y) !== CASSETTE_NONE) return 0;
+  if (cassette_at(game.cassette, game.trip.atlas, game.cell, x, y) !== CASSETTE_NONE) return 0;
   const sites = lv.cw ? lv.cw.sites : { count: 0 };
   for (let site = 0; site < sites.count; site++) if (sites.x[site] === x && sites.y[site] === y) return 0;
   return 1;
 }
 
-// The free tile (y * 256 + x) nearest her bed at `bed` (y * 256 + x), never the bed's own tile; -1 when none lies near.
-function beside_bed(game, lv, bed) {
-  const near = haunts_beside(bed & 255, bed >> 8, spot_free, { game, lv, self: -1 });
+// The free tile (y * 256 + x) nearest `at` (y * 256 + x), never its own tile; -1 when none lies near.
+function beside(game, lv, at) {
+  const near = haunts_beside(at & 255, at >> 8, spot_free, { game, lv, self: -1 });
   return near < 0 ? -1 : (near >> 6) * 256 + (near & 63);   // haunts_beside's tile is y * TILE_KEY (64) + x
 }
 
-// The tile (y * 256 + x) her cassette lies on in the place he is in: beside her bed, else beside the first of her other haunts, when she is
-// in this place; else the bed her page keeps in it; -1 when none is known here.
-function owner_tile(game, lv, id) {
+// Where cassette of kind `sp` lies for creature `i` of this place: { tile (y * 256 + x), spot }, tile -1 when no free tile is near.
+// A Loika's: beside her bed, else beside the first of her other haunts. An Untuva's: beside the bush of her last stop, else beside
+// the tile where she stands now.
+function place_of(game, lv, i, sp) {
   const pl = game_here(game);
-  let i = 0;   // her place in the creatures of this place, if she is here
-  while (i < pl.cr_n && pl.cr_id[i] !== id) i++;
-  const bed = i < pl.cr_n ? haunt_tile(lv, pl, i) : -1;
-  const kept = bed >= 0 || game.her.keep_cell[id] !== game.cell ? bed : bed_kept(game, id);
-  return kept >= 0 ? beside_bed(game, lv, kept) : -1;
+  if (sp === CASSETTE_SP_LOIKA) {
+    const bed = haunt_tile(lv, pl, i), id = pl.cr_id[i];
+    const kept = bed >= 0 || game.her.keep_cell[id] !== game.cell ? bed : bed_kept(game, id);   // else the bed her page keeps in this place
+    return { tile: kept >= 0 ? beside(game, lv, kept) : -1, spot: CASSETTE_SPOT_PLACE };
+  }
+  const slot = round_last_bush(game, lv, pl.cr_id[i]);
+  if (slot >= 0) return { tile: beside(game, lv, lv.feat_y[slot] * 256 + lv.feat_x[slot]), spot: CASSETTE_SPOT_PLACE };
+  return { tile: beside(game, lv, pl.cr_y[i] * 256 + pl.cr_x[i]), spot: CASSETTE_SPOT_STOPS };
 }
 
-// After an action in a place: each cassette that waits, whose owner's three habits are noted and whose tile is known here, comes to lie
-// there, and the field says so once: a note after the act's own (shown on the next step when the box holds the act's line) and a row in
-// the Log. It leaves the waiting state here, so it is never said again. One cassette to an owner (the set made it so). land: the place's
-// land for the Log's row (0 when there is no realm).
-export function cassettes_after_act(game, lv, land = 0) {
+// The next cassette of the block of kind `sp` that has not come to lie, or -1: the lowest number made and waiting.
+function next_waiting(cassettes, block) {
+  for (let k = block * CASSETTE_BLOCK; k < (block + 1) * CASSETTE_BLOCK; k++) if (cassette_waits(cassettes, k) === 1) return k;
+  return -1;
+}
+
+// Does a cassette lie in the place he is in already?
+function lies_here(game) {
   const cassettes = game.cassette;
   for (let k = 0; k < cassettes.count; k++) {
-    if (cassette_waits(cassettes, k) === 0 || habits_noted(game, cassettes.owner[k]) === 0) continue;
-    const tile = owner_tile(game, lv, cassettes.owner[k]);
-    if (tile < 0) continue;
-    cassette_put(cassettes, k, game.cell, tile & 255, tile >> 8);
-    note_cassette_lies(game, k);
-    book_lies(game, land, cassettes.owner[k]);
+    if (cassettes.state[k] === CASSETTE_GROUND && cassettes.land[k] === game.trip.atlas && cassettes.cell[k] === game.cell) return 1;
   }
+  return 0;
+}
+
+// The creature of this place (its number in the place's list) of kind `sp` that a cassette may lie by: named, known, not gone home with
+// him and owning none; -1 when there is none.
+function candidate(game, sp) {
+  const pl = game_here(game);
+  for (let i = 0; i < pl.cr_n; i++) {
+    const id = pl.cr_id[i];
+    if (pl.cr_sp[i] !== sp || id >= ID_MAX || night_is_named(game.night, id) === 0 || game.night.home[id] !== 0) continue;
+    if (known(game, id, sp) === 1 && owns(game, id) === 0) return i;
+  }
+  return -1;
+}
+
+// How many of its kind he must know before cassette `k` of block `block` lies: its step, the rare one's the last.
+function step_of(cassettes, k, block) {
+  const steps = CASSETTE_KNOWN_STEPS;
+  return cassettes.rare[k] === 1 ? steps[steps.length - 1] : steps[k - block * CASSETTE_BLOCK];
+}
+
+// The next cassette of block `block` comes to lie, if a wild one is there to lie by and he knows enough of her kind; 1 when it did.
+function put_next(game, lv, block, land) {
+  const cassettes = game.cassette, pl = game_here(game), sp = CASSETTE_BLOCK_SP[block], k = next_waiting(cassettes, block);
+  const who = k < 0 ? -1 : candidate(game, sp);
+  if (who < 0 || known_count(game, sp) < step_of(cassettes, k, block)) return 0;
+  const at = place_of(game, lv, who, sp);
+  if (at.tile < 0) return 0;
+  cassette_put(cassettes, k, game.trip.atlas, game.cell, at.tile);
+  cassette_own(cassettes, k, pl.cr_id[who], at.spot, game.night.name_no[pl.cr_id[who]]);
+  cassette_visit_set(cassettes, game.cell);
+  note_cassette_lies(game, k);
+  book_lies(game, land, pl.cr_id[who]);
+  return 1;
+}
+
+// After an action in a place: of each kind the cassette that waits next comes to lie by a wild one of that kind who is here, whom he
+// knows, who is not gone home with him and who owns none, when he knows as many of the kind as the cassette's step asks; it lies on the
+// free tile by her place. None comes while another already lies in this place or one found here on this visit rides in the satchel, so a
+// visit leaves one at most; he must have left the place for the next to lie. It leaves the waiting
+// state here, so it is never said again, and the field says so once: a note after the act's own (shown on the next step when the box
+// holds the act's line) and a row in the Log. land: the place's land for the Log's row (0 when there is no realm).
+export function cassettes_after_act(game, lv, land = 0) {
+  if (game.cassette.visit !== game.cell) cassette_visit_set(game.cassette, -1);
+  if (lies_here(game) === 1 || game.cassette.visit === game.cell) return;
+  for (let block = 0; block < CASSETTE_BLOCK_SP.length; block++) if (put_next(game, lv, block, land) === 1) return;
 }
 
 // What the check button is with cassette `k` in front: "Look at it", and "Take it" once its card is open.

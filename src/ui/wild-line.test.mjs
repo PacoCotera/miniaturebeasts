@@ -15,6 +15,7 @@ import { cr_spec } from '../state/creature-fixture.mjs';
 test('a named Loika in sight leads the line, "<name> · a wild Loika"', () => {
   const st = status_new();
   st.phase = PHASE_PLACE;
+  st.names = new Uint16Array(64);   // a new status holds no names: status_fill points it at the game's table
   st.names[5] = LOIKA_NAMES.indexOf('Bracken') + 1;
   st.wild = 5;
   st.her = 5;

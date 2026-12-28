@@ -1,0 +1,14 @@
+// The kinds that have cassettes (data/cassette.mjs holds a cassette's own numbers) and when each of their cassettes lies. Plain numbers
+// only, so each line has a C twin. A kind is added here when its cassettes are made (platform/cassettes.mjs).
+// The Companion's number of the kind of each block of numbers, the Loika's block first (the Station's `seed:no` keys for her stay 0 to 5):
+// SP_LOIKA and SP_UNTUVA of data/species.mjs.
+export const CASSETTE_BLOCK_SP = [0, 2];
+export const CASSETTE_BLOCK_CODE = ['S01', 'S02'];   // the Station's code of each block's kind
+export const CASSETTE_SP_LOIKA = 0;   // her cassettes wait until all three of a Loika's habits are noted, any one of another kind's
+// How many of a kind he must know before the next of its cassettes lies: the 1st at 1, then 3, 6, 10, 15, and the rare one at 21 (one
+// row to tune; a first guess, not measured in play).
+export const CASSETTE_KNOWN_STEPS = [1, 3, 6, 10, 15, 21];
+export const CASSETTE_NO_OWNER = -1;  // no wild one owns it yet: it lies by the next one he comes to know
+// Where it lies, as the Station's sentence says it: 0 by her place (her bed, her bush), 1 where she stops (no bush in her place).
+export const CASSETTE_SPOT_PLACE = 0;
+export const CASSETTE_SPOT_STOPS = 1;
