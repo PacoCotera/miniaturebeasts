@@ -49,7 +49,7 @@ function bold_of(seed, kind, nth) {
 export function roam_rows(ctx, seed, rec, slot = HOME_SLOT) {
   const region = home_region(ctx, slot);
   land_life_kinds(region.biome, is_home(slot), KIND_VERSION, rec.kinds);
-  land_life(region, is_home(slot) ? seed : life_base(seed, slot[0], slot[1]), rec.kinds, rec.life);
+  land_life(region, is_home(slot) ? seed : life_base(seed, slot[0], slot[1]), rec.kinds, rec.life, home_region(ctx, HOME_SLOT));
   rec.seen.fill(0);
   const rows = [];
   for (let at = 0; at < rec.life.n; at++) {
