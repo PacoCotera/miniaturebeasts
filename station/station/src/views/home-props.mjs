@@ -128,13 +128,16 @@ export const groupOf = (r, rules) => (rules.nocturnal.includes(r.species) ? "noc
 // then `st.upTrip` keeps the number of the last ended expedition, and nobody is up until another expedition has ended (a higher number). An older save has no `upTrip`: nobody has had the evening's moment yet.
 // `on` (the id of a moment that is on now) keeps her up while it lasts. Returns her id or null; restOf takes it as its last argument and keeps her awake.
 export const lastTrip = (st) => Math.max(0, ...(Array.isArray(st.tripRecs) ? st.tripRecs : []).map((rec) => rec?.num | 0));
+const waitsForWalk = (st) => Number.isInteger(st.upTrip) && st.upTrip === lastTrip(st);
+function pickUp(st, grown) {
+  const open = grown.filter((mb) => C.lastTurn(mb) !== (st.turn | 0)), withCare = open.filter(C.hasCare), pick = (withCare.length ? withCare : open).slice().sort((one, two) => C.lastTurn(one) - C.lastTurn(two) || one.id - two.id)[0];
+  return pick ? String(pick.id) : null;
+}
 export function upOf({ st, sv, settings }, time, rules, on = null) {
   if (time == null || !rules) return null;
   const grown = S.homeMibis(st, sv).filter((mb) => S.mibiStage(st, mb, settings) !== "juvenile" && !rules.nocturnal.includes(S.speciesOf(mb)));
   if (on != null && grown.some((mb) => String(mb.id) === String(on))) return String(on);
-  if (Number.isInteger(st.upTrip) && st.upTrip === lastTrip(st)) return null;
-  const open = grown.filter((mb) => C.lastTurn(mb) !== (st.turn | 0)), withCare = open.filter(C.hasCare), pick = (withCare.length ? withCare : open).slice().sort((one, two) => C.lastTurn(one) - C.lastTurn(two) || one.id - two.id)[0];
-  return pick ? String(pick.id) : null;
+  return waitsForWalk(st) ? null : pickUp(st, grown);
 }
 const recordsOf = (ctx, list) => list.map((mb) => ({ id: String(mb.id), seed: hash(mb.id), species: S.speciesOf(mb), stage: S.mibiStage(ctx.st, mb, ctx.settings) }));
 // restOf over a list of the household's mibis (the one place that builds its records): the rule above applied.
