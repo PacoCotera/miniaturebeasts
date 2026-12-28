@@ -62,7 +62,8 @@ export function goalWords(goal, docked, frame) {
   if (st.key === "grow" && !(st.species ?? goal.species)) return out(G.step.growAny);   // no species known yet: "Grow a pod"
   if (st.key === "pairTime") {   // the receipt's word for who is rested
     const { many, who } = restedWho(st.names);
-    const count = fill(G.step.pairTimeMany, { who: String(st.names.length) });   // the nameless sibling: the count line, when the names do not fit
+    // the nameless sibling: the count line, when the names do not fit
+    const count = fill(G.step.pairTimeMany, { who: String(st.names.length) });
     return out(fill(many ? G.step.pairTimeMany : st.pairs > 1 ? G.step.pairTimeSome : G.step.pairTime, { who }), many ? "" : count);
   }
   if (st.key === "bud") return budWords(st, G.step.bud);
