@@ -24,6 +24,7 @@ S.useNameList("en-short-1");
 // The dock now opens the crate screen first (homecoming-2b); ← is today's Home again page, which is what these tests look at.
 const startShow = (h, r, from) => { showCrate(h, r, from); if (h.ui.crate) leaveCrate(h, false, true); };
 const here = path.dirname(fileURLToPath(import.meta.url));
+const metrics = JSON.parse(readFileSync(path.resolve(here, "../../../tools/station-face/metrics.json"), "utf8"));
 const ui = (file) => JSON.parse(readFileSync(path.resolve(here, "../../ui/specs/station", file), "utf8"));
 const spec = ui("pods.json"), frame = ui("frame.json"), Sg = spec.strings.nursery;
 const framesDir = path.resolve(here, "../../species/frames");
@@ -267,7 +268,7 @@ test("a full crate then an empty one: the empty one's ✓ leaves to the Nursery"
 // homecoming-3b: the receipt is the crate screen's last state; ← from any step and the last ✓ land on it, its ✓ is the next step.
 test("the receipt: the last ✓ and ← show it; its ✓ goes to the first pod or the room; its ← goes to the room", () => {
   const crateSpec = ui("crate.json"), W = crateSpec.strings.receiptWords;
-  const words = (h) => crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg }, crateSpec);
+  const words = (h) => crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec);
   const { host: h, result: r } = dock(); showCrate(h, r, "home");
   assert.equal(h.ui.crate.receipt, false);
   for (let press = 0; press < 3; press++) crateIntent(h, "crate.next", "confirm");   // open, the pod, the supplies
