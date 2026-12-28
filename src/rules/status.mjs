@@ -12,6 +12,7 @@ import { teach_fruit_due, teach_take_due } from './teach.mjs';
 import { game_here } from '../state/game.mjs';
 import { MSG_SWEEP_SAYS } from '../data/codes.mjs';
 import { target_place } from '../state/map-target.mjs';
+import { knoll_top } from './call-next.mjs';
 import { known_sighting_today, known_sighting_kind } from '../state/map-known.mjs';
 import {
   CHECK_PUSH, CHECK_TAKE_MAT, CHECK_TAKE_FIND, CHECK_POD, CHECK_DIG_POD, CHECK_TAKE_HER, CHECK_OFFER, CHECK_KEEP,
@@ -214,6 +215,7 @@ export function status_new() {
     goal_heard: 0,                             // 1: the line reads "heard to the <side>" (she is within hearing)
     goal_prints: 0,                            // 1: the line reads "her prints lead <side>" (the lead moved on from an empty spot)
     goal_kind: 0,                              // her kind (GOAL_LAST), whose mini stands on the band's chip
+    knoll: 0,                                  // 1 on a knoll top in the Hills: the bottom line says what Call does there
     send: 0, front: -1, left: 0, way: 0, walked: 0, carry: 0, msg_kind: 0, msg_a: 0, msg_b: 0,
     tell_away: 0,                              // 1: the tell line's one is out of the picture; it says no "keep still"
     pt_kind: -1,                               // the kind of the mibi that walks with him (SP_*), -1 for none; her top-bar face
@@ -415,6 +417,11 @@ function partner_fill(out, game) {
   out.pt_stays = out.pt_kind >= 0 && game_here(game).pt_stay !== PARTNER_HEEL ? 1 : 0;
 }
 
+// 1 on a knoll top in the Hills (no world, no knoll): the bottom line says what Call does there.
+function knoll_fill(out, game, world) {
+  out.knoll = world !== null && knoll_top(game, world) ? 1 : 0;
+}
+
 export function status_fill(out, game, lv, world = null) {
   out.dark = game.strike.dark;
   const creature = check_fill(out, game, lv, world);
@@ -424,6 +431,7 @@ export function status_fill(out, game, lv, world = null) {
   prints_marks(out, game, lv);
   takemarks_fill(out.take, game, lv);
   out.walked = game_here(game).walked;
+  knoll_fill(out, game, world);
   partner_fill(out, game);
   out.carry = game.carry;
   out.names = game.night.name_no;

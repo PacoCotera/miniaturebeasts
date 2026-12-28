@@ -67,11 +67,16 @@ export function gift_windstep(game, world) {
   read_eight(game, world);
 }
 
-// On raised ground in the Hills (the walk's own test of height, rules/seen.mjs) the Probe reads the eight places round it.
-export function gift_knoll(game, world) {
-  if (realm_land_kind(world.realm, world.slot) !== LANDK_HILLS) return;
+// Whether he stands on raised ground in the Hills (the walk's own test of height, rules/seen.mjs): a knoll top, where the Call reads farther.
+export function knoll_top(game, world) {
+  if (realm_land_kind(world.realm, world.slot) !== LANDK_HILLS) return false;
   const grid = world.lv[game.slot].grid;
-  if (grid.raised[game.y * grid.width + game.x] !== 0) read_eight(game, world);
+  return grid.raised[game.y * grid.width + game.x] !== 0;
+}
+
+// On a knoll top the Probe reads the eight places round it.
+export function gift_knoll(game, world) {
+  if (knoll_top(game, world)) read_eight(game, world);
 }
 
 // Either gift: the Windstep's tile, or a knoll top in the Hills.

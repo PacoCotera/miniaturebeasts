@@ -2,7 +2,8 @@
 // (ui/line-table.mjs). Pure: strings in, strings out, no LVGL call, so the parity check reads the same words the screen shows. The forms of
 // the bottom line's middle are the reference's lineBase: the place and what is to take, shortening to the count, then the state alone.
 import {
-  WORD_NOTHING_SEEN, WORD_CLOSE_BY, WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_TO_TAKE, WORD_MORE_TO_TAKE, WORD_WILD_KIND,
+  WORD_NOTHING_SEEN, WORD_KNOLL_CALL, WORD_KNOLL_CALL_SHORT,
+  WORD_CLOSE_BY, WORD_EXPLORED, WORD_NOTHING_LEFT, WORD_TO_TAKE, WORD_MORE_TO_TAKE, WORD_WILD_KIND,
   WORD_PARTS,
 } from '../data/words.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
@@ -141,6 +142,8 @@ function middle_forms(st, land) {
   if (st.phase !== PHASE_PLACE) return [land];
   if (st.edge) return [lines_map_edge(st), ...(st.sweep !== 0 ? sweep_forms(st) : [])];   // the stone's words where the cost has no room
   const forms = place_forms(st, land);
+  // on a knoll top the Call reads all round: said before the place unless a stone or beat out of sight keeps the line
+  if (st.knoll === 1 && st.sweep === 0) forms.unshift(WORD_KNOLL_CALL, WORD_KNOLL_CALL_SHORT);
   // a strike mark says what its read adds, before the place
   if (st.check === CHECK_READ_MARK) forms.unshift(...pieces_mark_ctx(st.check_a));
   if (st.check === CHECK_READ_PRINTS) forms.unshift(WORD_PRINTS_READ_CTX);           // prints say what the read does, before the place
