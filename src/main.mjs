@@ -435,8 +435,7 @@ async function game_start() {
   view_redraw();
   boot_game_on();
   play.ready = 1;
-  land_ahead(); cross_ahead(play);
-  // a game opens as it changes: the land beyond a border in range is fetched now, not after the first press
+  land_ahead(); cross_ahead(play);   // a game opens as it changes: land beyond a border in range is fetched now
   await page_boot(play, on_key, game_changed, save_text, () => dock_frozen(play.game));   // switch, Dock, Station; docked taps do nothing
   await tests_open();
   platform_ready();
