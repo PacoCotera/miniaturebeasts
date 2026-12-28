@@ -25,9 +25,12 @@ export function crateOf(play) {
   return { num: crate.n, days: crate.days | 0, walked: crate.walked | 0, met, habits: crate.habits ?? [], landmarks: crate.landmarks ?? [], landmarkKinds: crate.landmarkKinds ?? [], gained, things };
 }
 
+// The crate with what its expedition did to the pairing time (the trip record's `pair`, state.mjs turnPairTime): the receipt says it.
+export const withPair = (crate, rec) => ({ ...crate, pair: rec?.pair ?? null });
+
 // The empty crate of a trip that carried nothing home (state.mjs emptyTrips), as crateOf gives a crate: nothing in it.
 export const emptyCrateOf = (rec) => ({
-  num: rec.num, days: rec.days | 0, walked: rec.walked | 0, met: [], gained: { energy: 0, data: 0, essence: 0 }, things: [],
+  num: rec.num, days: rec.days | 0, walked: rec.walked | 0, pair: rec.pair ?? null, met: [], gained: { energy: 0, data: 0, essence: 0 }, things: [],
 });
 
 // The crate screen's state while it shows: { crate, at (the thing lifted now, -1 while none), opened,
