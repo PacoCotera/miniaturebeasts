@@ -189,7 +189,8 @@ export function end_run(game, world) {
   // nothing explored and no night passed: the world waits, the finds stay in the hold (a break loses them), the expedition's number holds
   if (places === 0 && waited_day(game)) {
     const waited = report_kind(branch, REP_WAITED);
-    report_set(game.report, { kind: waited, number: expedition_count, days, places, tier, data: game.hold.mat[MAT_D], acts: game.moments }, NO_CRATE);
+    report_set(game.report, { kind: waited, number: expedition_count, days, places, tier,
+      data: game.hold.mat[MAT_D], acts: game.moments }, NO_CRATE);
     trip_walk_clear(game.trip);
     game_emit(game, EV_ENDED, branch, -1);
     return branch;
