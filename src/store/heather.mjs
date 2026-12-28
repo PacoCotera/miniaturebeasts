@@ -22,7 +22,8 @@ const POINTS_H = PIC_H + 1;
 const WIN_W = PIC_W + 2;                     // the picture's tiles and one tile round them
 const WIN_H = PIC_H + 2;
 const EMPTY = 65535;
-const HEATHER_MAX = 8448;                    // the clumps one place may hold: the densest Hills place of the 48 seeds holds 8,240 (seed 9, place 266)
+// the clumps one place may hold: the densest Hills place of the 48 seeds holds 8,240 (seed 9, place 266)
+const HEATHER_MAX = 8448;
 const WALL_MAX = 512;                        // the props one place may keep as walls: the most a Hills place has is 394
 const WALL_LINKS = 2048;                     // the (tile, wall) pairs: the most a Hills place needs is 1,005
 const DRIFT_ODDS = HEATHER_COVER * TILE * TILE / (HEATHER_ROW_PX * HEATHER_COL_PX * (HEATHER_DRIFT_MIN + HEATHER_DRIFT_MAX) / 2);
