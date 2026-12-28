@@ -95,7 +95,7 @@ function front_last(game, lv, x, y, out) {
   if (slot >= 0) { out.kind = FRONT_FRUIT; out.slot = slot; return; }
   slot = tuft_at(pl.piece, x, y);   // a tuft comes after the fruit
   if (slot >= 0) { out.kind = FRONT_TUFT; out.slot = slot; return; }
-  slot = cassette_at(game.cassette, game.cell, x, y);   // a cassette lies after the tuft
+  slot = cassette_at(game.cassette, game.trip.atlas, game.cell, x, y);   // a cassette lies after the tuft
   if (slot >= 0) { out.kind = FRONT_CASSETTE; out.slot = slot; }
 }
 
