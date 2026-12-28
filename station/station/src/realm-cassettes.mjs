@@ -40,29 +40,42 @@ export function rareLook(frame) {
   return null;
 }
 
-// The set of a realm for one kind: [{ cassette, rare }] in the order made, the rare one last. `frame` is the kind's frame.
-export function realmCassettes(frame, seed, { rare: withRare = false } = {}) {
+// The pools the set takes its looks from, each in the seed's order: { coats, marks, rest } and where the first signature look is in `rest`.
+function pools(frame, seed) {
   const species = frame.species.id, missing = NO_PICTURE[species] ?? [];
   const tie = (look) => wildGs(seed, `cassette|${species}|${look.locus}|${look.copy}`), byTie = (left, right) => tie(left) - tie(right);
   const all = lookList(frame).filter((look) => look.locus !== SWITCH && typeof look.copy === "string" && look.copy !== "far"
     && !BETWEEN.includes(look.copy) && !missing.includes(look.copy));
-  const coats = all.filter((look) => COAT[look.locus]?.includes(look.copy)).sort(byTie);
-  const marks = all.filter((look) => look.locus === LAYOUT).sort(byTie);
   const rest = all.filter((look) => !COAT[look.locus] && look.locus !== LAYOUT).sort(byTie);
-  const sign = rest.findIndex((look) => look.locus.startsWith("signature."));
-  const want = REALM_CASSETTES_MIN + wildGs(seed, `count|${species}`) % (REALM_CASSETTES_MAX - REALM_CASSETTES_MIN + 1), set = [];
+  return {
+    coats: all.filter((look) => COAT[look.locus]?.includes(look.copy)).sort(byTie),
+    marks: all.filter((look) => look.locus === LAYOUT).sort(byTie),
+    rest, sign: rest.findIndex((look) => look.locus.startsWith("signature.")),
+  };
+}
+
+// The looks of the `nth` ordinary cassette, taken out of the pools: a marking or a coat end in turn; the first adds a signature look; then
+// none to two of the others, each of a locus it does not carry yet.
+function ordinaryLooks(pool, seed, species, nth) {
+  const first = (nth % 2 === 0 ? pool.marks : pool.coats).shift();
+  if (first === undefined) return null;
+  const looks = [first], more = nth === 0 ? 1 : wildGs(seed, `size|${species}|${nth}`) % 3;
+  if (nth === 0 && pool.sign >= 0) looks.push(pool.rest.splice(pool.sign, 1)[0]);
+  while (looks.length < 1 + more) {
+    const at = pool.rest.findIndex((look) => !looks.some((have) => have.locus === look.locus));
+    if (at < 0) break;
+    looks.push(pool.rest.splice(at, 1)[0]);
+  }
+  return Object.fromEntries(looks.map((look) => [look.locus, look.copy]));
+}
+
+// The set of a realm for one kind: [{ cassette, rare }] in the order made, the rare one last. `frame` is the kind's frame.
+export function realmCassettes(frame, seed, { rare: withRare = false } = {}) {
+  const species = frame.species.id, pool = pools(frame, seed), set = [];
+  const want = REALM_CASSETTES_MIN + wildGs(seed, `count|${species}`) % (REALM_CASSETTES_MAX - REALM_CASSETTES_MIN + 1);
   for (let nth = 0; nth < want; nth++) {
-    const first = (nth % 2 === 0 ? marks : coats).shift();
-    if (first === undefined) break;
-    const looks = [first], more = nth === 0 ? 1 : wildGs(seed, `size|${species}|${nth}`) % 3;
-    if (nth === 0 && sign >= 0) looks.push(rest.splice(sign, 1)[0]);
-    while (looks.length < 1 + more) {
-      const at = rest.findIndex((look) => !looks.some((have) => have.locus === look.locus));
-      if (at < 0) break;
-      looks.push(rest.splice(at, 1)[0]);
-    }
-    const made = makeCassette(frame, Object.fromEntries(looks.map((look) => [look.locus, look.copy])));
-    if (made.cassette) set.push({ cassette: made.cassette, rare: false });
+    const looks = ordinaryLooks(pool, seed, species, nth), made = looks === null ? null : makeCassette(frame, looks);
+    if (made?.cassette) set.push({ cassette: made.cassette, rare: false });
   }
   const far = withRare ? rareLook(frame) : null, last = far === null ? null : makeCassette(frame, far).cassette;
   return last ? [...set, { cassette: last, rare: true }] : set;

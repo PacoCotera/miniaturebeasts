@@ -16,7 +16,7 @@ import { newTagOf } from "./new-tag.mjs";
 import { wordText, byShelfOrder } from "../look-words.mjs";
 import { measureRole } from "../../../ui/specs/measure.mjs";
 import { dims, slots, firstFor } from "../shelf-layout.mjs";
-import { cassetteRows, leanModel } from "../cassette-shelf.mjs";
+import { cassetteRows, cassetteSaid, leanModel } from "../cassette-shelf.mjs";
 import { podOfRow, rowRefusal, essenceOf } from "../cassette-use.mjs";
 import { lineWidth, carryWords, costWords, slotWords, slotPic, caseIcon, carriedBlocks, ownWords } from "./cassette-props.mjs";
 
@@ -202,7 +202,7 @@ function cassetteRowPic(slot, row, scene) {
   text(fill(Sc.rowName, { Name: row.owner }), Cs.title.x, y + Cs.title.baseline, hand ? Hd.dimRole : Cs.title.role, "l");
   text(fill(Sc.carries, { words: row.carries }), Cs.carries.x, y + Cs.carries.baseline, hand ? Hd.dimRole : Cs.carries.role, "l");
   if (held) text(Sc.hand.inHand, Cs.from.right, y + Cs.from.baseline, Hd.inHandRole, "r");
-  else text(fill(Sc.rowKind, { Kind: row.kind_name, from: row.place ? fill(Sc.rowFrom, { place: row.place }) : "" }), Cs.from.right, y + Cs.from.baseline, Cs.from.role, "r");
+  else text(cassetteSaid(Sc, row).tag, Cs.from.right, y + Cs.from.baseline, Cs.from.role, "r");
   return {
     k: slot.index, x: Sh.x, y, w: Sh.w, h: Sh.h, radius: Sh.radius, ringBorder: Sh.ring.border, ring: ring.z === "shelf" && ring.i === slot.index,
     dim: hand ? Hd.dim : 0,
@@ -464,15 +464,10 @@ function podPage(view, parts) {
 // (a reading: nothing on them presses), whose bed it is and where it goes. The foot's ✓ "Choose a pod"
 // is the page's one act (the in-hand step is the next slice); ← goes back to the shelf, the ring on its row.
 // The words over a cassette's page: its title (the rare one says so), where it was found, and what it carries.
-// Where the cassette lay, in the editor's words for its kind: by her bed, by her bush, and where she naps when she has no bush.
-const placeWord = (Sg, row) => {
-  const kind = Sg.kinds[row.species] ?? Sg.kinds.S01;
-  return row.spot === 1 && kind.placeStops ? kind.placeStops : kind.place;
-};
 function cassetteHead(text, zone, Sg, row, Kind) {
   const where = row.placeKey ? ", " + S.placeAt(row.placeKey) : "";
   text(row.rare ? Sg.rareTitle : Sg.title, zone.title.x, zone.title.baseline, zone.title.role, "l");
-  text(fill(Sg.sub, { Kind, place: fill(placeWord(Sg, row), { Name: row.owner }), where }), zone.origin.x, zone.origin.baseline, zone.origin.role, "l");
+  text(fill(Sg.sub, { Kind, place: cassetteSaid(Sg, row).place, where }), zone.origin.x, zone.origin.baseline, zone.origin.role, "l");
   text(Sg.head, zone.head.x, zone.head.baseline, zone.head.role, "l");
   text(row.rare ? Sg.rareNote : Sg.note, zone.head.noteX, zone.head.baseline, zone.head.noteRole, "l");
 }
@@ -484,9 +479,7 @@ export function cassetteView(view, ctx, spec, req) {
   cassetteHead(text, zone, Sg, row, Kind);
   const { bars, cards, y } = carriedBlocks(row, { text, blocks: zone.blocks, species: row.species }), lines = zone.lines;
   // the rare one's page: its two sentences, then where it goes; Rowan's bed line gives way to them (the room is the page's)
-  const goes = fill(Sg.goes, { Kind }), kind = Sg.kinds[row.species] ?? Sg.kinds.S01, stops = row.spot === 1 && kind.doesStops;
-  const story = fill(Sg.story, { Name: name, Kind, does: fill(stops ? kind.doesStops : kind.does, { there: row.place ? Sg.there : "" }) });
-  const said = row.rare ? [...Sg.rareGoes.map((line) => fill(line, { part: kind.part })), goes] : [story, goes];
+  const goes = fill(Sg.goes, { Kind }), told = cassetteSaid(Sg, row), said = row.rare ? [...told.rare, goes] : [told.story, goes];
   said.forEach((line, at) => text(line, lines.x, y + lines.dy + at * lines.pitch, lines.role, "l"));
   const icon = spec.regions.page.nursery.shelf.cassettes.icon, wide = spec.regions.page.wide;
   const art = row.rare ? { ...zone.art, id: zone.art.rareId } : zone.art;

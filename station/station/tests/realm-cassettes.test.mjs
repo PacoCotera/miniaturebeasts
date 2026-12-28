@@ -39,7 +39,9 @@ test("the first cassette carries a marking and one of her signature looks; marki
       const set = realmCassettes(frame, seed), first = Object.keys(set[0].cassette.looks);
       assert.ok(first.includes(LAYOUT), `${frame.species.id} seed ${seed}: no marking first`);
       assert.ok(first.some((locus) => locus.startsWith("signature.")), `${frame.species.id} seed ${seed}: no signature look first`);
-      if (set.length > 1 && !set[1].rare) assert.ok(!Object.keys(set[1].cassette.looks).includes(LAYOUT) || set.length > 2, "the second takes a coat end");
+      const second = Object.keys(set[1].cassette.looks);
+      const coat = second.some((locus) => locus.startsWith("appearance.body"));
+      assert.ok(!second.includes(LAYOUT) || coat || set.length > 2, "the second takes a coat end");
     }
   }
 });

@@ -44,9 +44,13 @@ function things_fill(lv, game) {
   for (let i = 0; i < tufts.tuft_n; i++) thing_add(tufts.tuft_x[i], tufts.tuft_y[i], tufts.tuft_y[i] * TILE + PIECE_TUFT_SORT);
   for (let i = 0; i < fruit.count; i++) thing_add(fruit.x[i], fruit.y[i], fruit.y[i] * TILE + FRUIT_GROUND_SORT);
   for (let i = 0; i < cassettes.count; i++) {
-    if (cassettes.state[i] === CASSETTE_GROUND && cassettes.land[i] === game.slot && cassettes.cell[i] === game.cell)
-      thing_add(cassettes.x[i], cassettes.y[i], cassettes.y[i] * TILE + PIECE_TUFT_SORT);
+    if (cassette_lies_in(cassettes, i, game)) thing_add(cassettes.x[i], cassettes.y[i], cassettes.y[i] * TILE + PIECE_TUFT_SORT);
   }
+}
+
+// Does cassette `i` lie on the ground of the place in play?
+function cassette_lies_in(cassettes, i, game) {
+  return cassettes.state[i] === CASSETTE_GROUND && cassettes.land[i] === game.slot && cassettes.cell[i] === game.cell;
 }
 
 // Does the sprite row at `cursor` (records: skip, run, run numbers; ended by 0, 0) lie over columns box[0] .. box[2], its left at `left`?

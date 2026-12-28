@@ -24,11 +24,12 @@ export function cassette_title(cassettes, k) {
   return (cassettes.rare[k] === 1 ? WORD_CASSETTE_RARE_TITLE : WORD_CASSETTE_TITLE) + MID + (WORD_CASSETTE_KIND[cassette_sp(k)] ?? '');
 }
 
-// The card's lines, in the order it says them: "A cassette · Untuva", "by <Name>'s bush · one copy of each", one line a look, then what ✓ does.
+// The card's lines, in order: "A cassette · Untuva", "by <Name>'s bush · one copy of each", one line a look, then what ✓ does.
 export function cassette_card_lines(st) {
   const k = st.msg_a;
   const rare = st.cassettes.rare[k] === 1;
-  const lines = [cassette_title(st.cassettes, k), cassette_place(st.cassettes, st.names, k) + (rare ? WORD_CASSETTE_RARE_BY : WORD_CASSETTE_BY)];
+  const by = cassette_place(st.cassettes, st.names, k) + (rare ? WORD_CASSETTE_RARE_BY : WORD_CASSETTE_BY);
+  const lines = [cassette_title(st.cassettes, k), by];
   for (let i = 0; i < st.cassettes.look_n[k]; i++) lines.push(st.cassettes.look_words[k * CASSETTE_LOOKS_MAX + i]);
   lines.push(WORD_CASSETTE_TAKE);
   return lines;
@@ -56,8 +57,9 @@ export function cassette_lies(st) {
 // The Log's row for the cassette that lies by wild one `id`: the cassette she owns says the place; "a Loika's bed" when none is found.
 export function cassette_lies_of(game, id) {
   const cassettes = game.cassette;
-  for (let k = 0; k < cassettes.count; k++) if (cassettes.owner[k] === id) return WORD_CASSETTE_LIES + cassette_place(cassettes, game.night.name_no, k);
-  return WORD_CASSETTE_LIES + cassette_place(cassettes, game.night.name_no, 0);
+  let k = 0;
+  while (k < cassettes.count - 1 && cassettes.owner[k] !== id) k++;
+  return WORD_CASSETTE_LIES + cassette_place(cassettes, game.night.name_no, k);
 }
 
 export function cassette_took() {

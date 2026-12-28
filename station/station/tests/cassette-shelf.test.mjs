@@ -141,10 +141,14 @@ test("a pod without a cassette grows at once as before, at no price; the place w
 });
 function podRowKey(st) { return build(st, { view: "nursery" }).nursery.rows[0].key; }
 
-test("an Untuva's cassette says her kind: the shelf row's small second word, the editor's place and sentence, her marking as her page says it", () => {
+test("an Untuva's cassette says her kind: the row's small second word, the editor's place and sentence, her marking", () => {
   const untuva = frames.find((f) => f.species.id === "S02"), mark = "appearance.marking-layout";
-  const mine = (no, spot, copy) => ({ no, seed: 8, owner: 20 + no, name: "Apricot", words: ["markings: spotted"], spot, place: "meadow", cassette: makeCassette(untuva, { [mark]: copy }).cassette });
-  for (const [spot, place, does] of [[0, "by Apricot's bush", "naps by her bush there."], [1, "where Apricot naps", "naps where she stops."]]) {
+  const mine = (no, spot, copy) => ({
+    no, seed: 8, owner: 20 + no, name: "Apricot", words: ["markings: spotted"], spot, place: "meadow",
+    cassette: makeCassette(untuva, { [mark]: copy }).cassette,
+  });
+  const cases = [[0, "by Apricot's bush", "naps by her bush there."], [1, "where Apricot naps", "naps where she stops."]];
+  for (const [spot, place, does] of cases) {
     const st = oneStation("w1", 0, 1000); S.normalize(st);
     S.keepCassettes(st, { cassettes: [mine(spot, spot, "back-spots")] });
     const rows = cassetteRows(st);

@@ -1,4 +1,5 @@
-// Unit tests of rules/cassette.mjs: a cassette lies by a known wild one's place once he knows enough of her kind (and not before), ✓ opens its
+// Unit tests of rules/cassette.mjs: a cassette lies by a known wild one's place once he knows enough of her kind (and not before), ✓
+// opens its
 // card and a second ✓ takes it into one satchel place, a full satchel leaves it on the ground, and a taken one does not come back.
 // Run: node --test src/rules/cassette.test.mjs
 import test from 'node:test';
@@ -28,7 +29,9 @@ import { CASSETTE_BLOCK } from '../data/cassette.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
 import { CASSETTE_WAITS, CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_HOME, CASSETTE_NONE } from '../data/cassette.mjs';
-import { CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, MSG_CASSETTE_FULL, MSG_TOOK_CASSETTE, MSG_NIGHT_CASSETTE, MSG_CASSETTE_LIES } from '../data/codes.mjs';
+import {
+  CHECK_LOOK_CASSETTE, CHECK_TAKE_CASSETTE, MSG_CASSETTE_FULL, MSG_TOOK_CASSETTE, MSG_NIGHT_CASSETTE, MSG_CASSETTE_LIES,
+} from '../data/codes.mjs';
 import { BOOK_LIES } from '../data/log.mjs';
 import { SATCHEL, LAND_MEADOWS } from '../data/hold.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
@@ -90,7 +93,9 @@ test('one lies in a place at a time: the next waits until the first is taken, th
   wild(game, OWNER + 1, SP_LOIKA, 3, 3);
   her_keep_place(game.her, OWNER + 1, CELL);
   her_keep_put(game.her, OWNER + 1, PART_NIGHT, 3 * 256 + 4, HINT_BED);   // the same bed
-  for (const id of [OWNER, OWNER + 1, OWNER + 2]) for (const hab of [HAB_SLEEP, HAB_CALM, HAB_SHAKE]) night_rec_set(game.night, id, hab, REC_NOTED);
+  for (const id of [OWNER, OWNER + 1, OWNER + 2]) {
+    for (const hab of [HAB_SLEEP, HAB_CALM, HAB_SHAKE]) night_rec_set(game.night, id, hab, REC_NOTED);
+  }
   wild(game, OWNER + 2, SP_LOIKA, 5, 5);   // three Loikas known: the second cassette's step
   cassettes_after_act(game, lv);
   assert.equal(cassette_at(game.cassette, game.slot, CELL, 3, 2), 0);

@@ -23,8 +23,8 @@ test('owner, land and spot of an Untuva\'s cassette round-trip, in her kind\'s b
   assert.equal(back.err, SAVE_OK);
   assert.equal(back.record.format, SAVE_FORMAT);
   const at = (key) => back.record[key][6];
-  assert.deepEqual(['cassette_state', 'cassette_cell', 'cassette_x', 'cassette_y', 'cassette_owner', 'cassette_land', 'cassette_spot'].map(at),
-    [CASSETTE_GROUND, 215, 12, 9, 311, 14, CASSETTE_SPOT_STOPS]);
+  const keys = ['cassette_state', 'cassette_cell', 'cassette_x', 'cassette_y', 'cassette_owner', 'cassette_land', 'cassette_spot'];
+  assert.deepEqual(keys.map(at), [CASSETTE_GROUND, 215, 12, 9, 311, 14, CASSETTE_SPOT_STOPS]);
 });
 
 test('a format 59 text with a Loika cassette on the ground and one in the satchel reads as it was: Meadows, no owner', () => {

@@ -1,8 +1,8 @@
 // The cassettes of the realm the game is played on and where each is. The set (the words of each one's looks and its kind) is made from the
 // realm's seed by the platform (platform/cassettes.mjs) every time a game is opened and handed in with cassette_set; it is not saved, since
 // the seed makes it again. What the game keeps is where each cassette is (state, its owner, and for one on the ground its land, place and
-// tile), saved as cassette_* of store/save/record-map.mjs (format 60). A cassette is the set's k-th: the number is its name, and its kind's
-// block (data/cassette.mjs CASSETTE_BLOCK).
+// tile), saved as cassette_* of store/save/record-map.mjs (format 60). A cassette is the set's k-th: the number is its name, and its
+// kind's block of CASSETTE_BLOCK numbers (data/cassette.mjs) says its kind.
 import {
   CASSETTE_MAX, CASSETTE_LOOKS_MAX, CASSETTE_WAITS, CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_HOME, CASSETTE_NONE, CASSETTE_BLOCK,
   CASSETTE_BLOCK_SP, CASSETTE_NO_OWNER,
@@ -63,13 +63,17 @@ export function cassette_set(cassettes, rows) {
   }
 }
 
-// Cassette `k` lies on tile (x, y) of the place at realm cell `cell` of land `land`, by wild one `owner`'s place (`spot`).
-export function cassette_put(cassettes, k, land, cell, x, y, owner, spot) {
+// Cassette `k` lies on `tile` (y * 256 + x) of the place at realm cell `cell` of land `land`.
+export function cassette_put(cassettes, k, land, cell, tile) {
   cassettes.state[k] = CASSETTE_GROUND;
   cassettes.land[k] = land;
   cassettes.cell[k] = cell;
-  cassettes.x[k] = x;
-  cassettes.y[k] = y;
+  cassettes.x[k] = tile & 255;
+  cassettes.y[k] = tile >> 8;
+}
+
+// Cassette `k` lies by wild one `owner`'s place; `spot` says which (CASSETTE_SPOT_PLACE, CASSETTE_SPOT_STOPS).
+export function cassette_own(cassettes, k, owner, spot) {
   cassettes.owner[k] = owner;
   cassettes.spot[k] = spot;
 }
@@ -127,11 +131,8 @@ export function cassette_nth(cassettes, place) {
 // The cassettes the Companion hands the Station at a dock, as the rows of the shared save's `cassettes` (platform/station-old.mjs): every
 // one in the satchel and every one already home, each with whose bed it was (the id and the name), what it carries (the words and the
 // Station's own genes) and the realm's seed. Written again at every dock: the Station keeps each once (state.mjs keepCassettes).
-function dock_row(cassettes, no, names, seed, land, slot) {
-  const owner = cassettes.owner[no],
-    code = land && cassettes.cell[no] >= 0 && cassettes.land[no] === slot ? land[cassettes.cell[no]] : -1,
-    ground = code >= 0 && code <= 3 ? WORD_GROUND[code] : undefined,
-    words = [];
+function dock_row(cassettes, no, names, seed, code) {
+  const owner = cassettes.owner[no], ground = code >= 0 && code <= 3 ? WORD_GROUND[code] : undefined, words = [];
   for (let i = 0; i < cassettes.look_n[no]; i++) words.push(cassettes.look_words[no * CASSETTE_LOOKS_MAX + i]);
   // the lands' codes 0..3 are meadow, pond, rock, wood; a ford or a cliff names no place
   const name = loika_name(names, owner);
@@ -143,7 +144,8 @@ export function cassette_dock_rows(cassettes, names, seed, land = null, slot = L
   const rows = [];
   for (let k = 0; k < cassettes.count; k++) {
     if (cassettes.state[k] !== CASSETTE_CARRIED && cassettes.state[k] !== CASSETTE_HOME) continue;
-    rows.push(dock_row(cassettes, k, names, seed, land, slot));
+    const at = land && cassettes.cell[k] >= 0 && cassettes.land[k] === slot ? land[cassettes.cell[k]] : -1;
+    rows.push(dock_row(cassettes, k, names, seed, at));
   }
   return rows;
 }

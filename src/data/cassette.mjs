@@ -9,7 +9,7 @@ export const CASSETTE_MAX = CASSETTE_BLOCK * CASSETTE_KINDS_MAX;   // a cassette
 // is added here when its cassettes are made (platform/cassettes.mjs).
 export const CASSETTE_BLOCK_SP = [SP_LOIKA, SP_UNTUVA];
 export const CASSETTE_NO_OWNER = -1;  // no wild one owns it yet: it lies by the next one he comes to know
-// Where it lies, as the Station's sentence says it: 0 by her place (her bed, her bush), 1 where she stops, for an Untuva whose place has no bush.
+// Where it lies, as the Station's sentence says it: 0 by her place (her bed, her bush), 1 where she stops (no bush in her place).
 export const CASSETTE_SPOT_PLACE = 0;
 export const CASSETTE_SPOT_STOPS = 1;
 // How many of a kind he must know before the next of its cassettes lies: the 1st at 1, then 3, 6, 10, 15, and the rare one at 21 (one row

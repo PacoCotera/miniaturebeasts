@@ -3,8 +3,8 @@
 // this file, which is not C-shaped and is never ported (the device has a link driver in its place), asks the Station's own files for the
 // sets once for each game that is opened and hands the game a plain table: [{ no, kind, rare, made, looks: [the game's words for each
 // look] }]. A build with no Station beside it, or a frame that does not come, makes no set for that kind: it then has no cassettes (nothing
-// is lost, nothing is drawn). The Station's tree stands beside src/ wherever the page is served (tools/stage-web.sh), so both are reached
-// from this file's own address.
+// is lost, nothing is drawn). The Station's tree stands beside src/ wherever the page is served (tools/stage-web.sh), so both are
+// reached from this file's own address, as the file itself is.
 import { SP_LOIKA, SP_UNTUVA } from '../data/species.mjs';
 import { CASSETTE_BLOCK } from '../data/cassette.mjs';
 

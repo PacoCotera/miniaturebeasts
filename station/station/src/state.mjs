@@ -410,14 +410,13 @@ export function keepCassettes(st, sv) {
   for (const row of fresh) {
     const { seed, no, owner, name } = row;
     const words = row.words.map(String);
-    st.cassettes.push({
-      key: cassetteKey(row), seed, no, owner, name, words, spot: row.spot === 1 ? 1 : 0, ...(typeof row.place === "string" ? { place: row.place } : {}),
-      cassette: structuredClone(row.cassette)
-    });
-    // place: where it lay, when the Companion lists it (a place key, PLACE_WORD)
+    const cassette = structuredClone(row.cassette);
+    st.cassettes.push({ key: cassetteKey(row), seed, no, owner, name, words, ...cassetteWhere(row), cassette });
   }
   return fresh.length;
 }
+// Where it lay: its spot (0 by her place, 1 where she stops) and, when the Companion lists it, the place (a place key, PLACE_WORD).
+const cassetteWhere = (row) => ({ spot: row.spot === 1 ? 1 : 0, ...(typeof row.place === "string" ? { place: row.place } : {}) });
 export const aboardCrates = (st, sv) => (sv && Array.isArray(sv.bay) ? sv.bay : []).concat(st.devBay).filter((c) => !st.accepted.includes(c.id) && !(st.bayHeld || []).some((h) => h.id === c.id));
 // The trip record of every ended expedition (homecoming-2a): its number, days and places walked, sent whether or not a crate was sealed.
 // Each is kept once in st.tripRecs (the last TRIPS_KEPT): { num, days, walked, crate }, crate true when a sealed crate came with it.

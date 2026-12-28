@@ -17,14 +17,15 @@ import { book_lies } from './book.mjs';
 import { note_cassette_lies } from './notes.mjs';
 import { night_rec, night_is_named, night_round_of } from '../state/night.mjs';
 import { hold_stack_count } from '../state/hold.mjs';
-import { cassette_put, cassette_take, cassette_card_set, cassette_carried, cassette_waits, cassette_at } from '../state/cassette.mjs';
+import {
+  cassette_put, cassette_own, cassette_take, cassette_card_set, cassette_carried, cassette_waits, cassette_at,
+} from '../state/cassette.mjs';
 import { haunt_tile, bed_kept } from './bed.mjs';
 import { haunts_beside } from './haunts.mjs';
 import { round_bush } from './round.mjs';
 import { stand_haunt_free, stand_on, STAND_SET, STAND_POD, STAND_SLAB, STAND_LEFT } from './stand.mjs';
 
-// Does he know wild one `id` of kind `sp`: all three of a Loika's habits noted (the bar her own pod stands on), any one habit noted of
-// another kind's?
+// Does he know wild one `id` of kind `sp`? A Loika: all three habits noted (the bar her own pod stands on). Any other kind: one habit.
 function known(game, id, sp) {
   let noted = 0;
   for (let hab = 1; hab < HAB_N; hab++) noted += (night_rec(game.night, id, hab) & REC_NOTED) !== 0 ? 1 : 0;
@@ -72,8 +73,8 @@ function last_stop(game, id) {
 }
 
 // Where cassette of kind `sp` lies for creature `i` of this place: { tile (y * 256 + x), spot }, tile -1 when no free tile is near.
-// A Loika's: beside her bed, else beside the first of her other haunts. An Untuva's: beside the bush of her last stop, else beside where
-// she stands.
+// A Loika's: beside her bed, else beside the first of her other haunts. An Untuva's: beside the bush of her last stop, else beside
+// the tile where she stands now.
 function place_of(game, lv, i, sp) {
   const pl = game_here(game);
   if (sp === SP_LOIKA) {
@@ -92,35 +93,55 @@ function next_waiting(cassettes, block) {
   return -1;
 }
 
+// Does a cassette lie in the place he is in already?
+function lies_here(game) {
+  const cassettes = game.cassette;
+  for (let k = 0; k < cassettes.count; k++) {
+    if (cassettes.state[k] === CASSETTE_GROUND && cassettes.land[k] === game.slot && cassettes.cell[k] === game.cell) return 1;
+  }
+  return 0;
+}
+
+// The creature of this place (its number in the place's list) of kind `sp` that a cassette may lie by: named, known, not gone home with
+// him and owning none; -1 when there is none.
+function candidate(game, sp) {
+  const pl = game_here(game);
+  for (let i = 0; i < pl.cr_n; i++) {
+    const id = pl.cr_id[i];
+    if (pl.cr_sp[i] !== sp || id >= ID_MAX || night_is_named(game.night, id) === 0 || game.night.home[id] !== 0) continue;
+    if (known(game, id, sp) === 1 && owns(game.cassette, id) === 0) return i;
+  }
+  return -1;
+}
+
+// How many of its kind he must know before cassette `k` of block `block` lies: its step, the rare one's the last.
+function step_of(cassettes, k, block) {
+  const steps = CASSETTE_KNOWN_STEPS;
+  return cassettes.rare[k] === 1 ? steps[steps.length - 1] : steps[k - block * CASSETTE_BLOCK];
+}
+
+// The next cassette of block `block` comes to lie, if a wild one is there to lie by and he knows enough of her kind; 1 when it did.
+function lie_next(game, lv, block, land) {
+  const cassettes = game.cassette, pl = game_here(game), sp = CASSETTE_BLOCK_SP[block], k = next_waiting(cassettes, block);
+  const who = k < 0 ? -1 : candidate(game, sp);
+  if (who < 0 || known_count(game, sp) < step_of(cassettes, k, block)) return 0;
+  const at = place_of(game, lv, who, sp);
+  if (at.tile < 0) return 0;
+  cassette_put(cassettes, k, game.slot, game.cell, at.tile);
+  cassette_own(cassettes, k, pl.cr_id[who], at.spot);
+  note_cassette_lies(game, k);
+  book_lies(game, land, pl.cr_id[who]);
+  return 1;
+}
+
 // After an action in a place: of each kind the cassette that waits next comes to lie by a wild one of that kind who is here, whom he
 // knows, who is not gone home with him and who owns none, when he knows as many of the kind as the cassette's step asks; it lies on the
-// free tile by her place. None comes while another already lies in this place, so a visit leaves one at a time. It leaves the waiting state here, so it is never said again, and the field says so once: a note after the act's own (shown on the
-// next step when the box holds the act's line) and a row in the Log. land: the place's land for the Log's row (0 when there is no realm).
+// free tile by her place. None comes while another already lies in this place, so a visit leaves one at a time. It leaves the waiting
+// state here, so it is never said again, and the field says so once: a note after the act's own (shown on the next step when the box
+// holds the act's line) and a row in the Log. land: the place's land for the Log's row (0 when there is no realm).
 export function cassettes_after_act(game, lv, land = 0) {
-  const cassettes = game.cassette, pl = game_here(game);
-  for (let k = 0; k < cassettes.count; k++) {
-    if (cassettes.state[k] === CASSETTE_GROUND && cassettes.land[k] === game.slot && cassettes.cell[k] === game.cell) return;
-  }
-  for (let block = 0; block < CASSETTE_BLOCK_SP.length; block++) {
-    const k = next_waiting(cassettes, block), sp = CASSETTE_BLOCK_SP[block];
-    if (k < 0) continue;
-    let who = -1;
-    for (let i = 0; i < pl.cr_n && who < 0; i++) {
-      const id = pl.cr_id[i];
-      if (pl.cr_sp[i] === sp && id < ID_MAX && night_is_named(game.night, id) === 1 && game.night.home[id] === 0 && known(game, id, sp) === 1
-        && owns(cassettes, id) === 0) who = i;
-    }
-    if (who < 0) continue;
-    const step = cassettes.rare[k] === 1 ? CASSETTE_KNOWN_STEPS[CASSETTE_KNOWN_STEPS.length - 1] : CASSETTE_KNOWN_STEPS[k - block * CASSETTE_BLOCK];
-    if (known_count(game, sp) < step) continue;
-    const at = place_of(game, lv, who, sp);
-    if (at.tile < 0) continue;
-    const id = pl.cr_id[who];
-    cassette_put(cassettes, k, game.slot, game.cell, at.tile & 255, at.tile >> 8, id, at.spot);
-    note_cassette_lies(game, k);
-    book_lies(game, land, id);
-    return;
-  }
+  if (lies_here(game) === 1) return;
+  for (let block = 0; block < CASSETTE_BLOCK_SP.length; block++) if (lie_next(game, lv, block, land) === 1) return;
 }
 
 // What the check button is with cassette `k` in front: "Look at it", and "Take it" once its card is open.
