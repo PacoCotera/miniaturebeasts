@@ -19,7 +19,7 @@ import { dice_start, dice_str, dice_int, dice_end, dice_stream_new, dice_stream_
 import { NC } from './region-k.mjs';
 import { ATLAS } from './realm-k.mjs';
 import { L_WATER, L_ROCK, L_MEADOW } from './realm-level-k.mjs';
-import { passable_in } from './edge.mjs';
+import { passable_in, L_CLIFF } from './edge.mjs';
 import { MW, MH } from './realm-k.mjs';
 import {
   OPEN_KIND_BIOMES, OPEN_KINDS, OPEN_KIND_ARRIVE,
@@ -139,8 +139,9 @@ function keeps_own(G, hab, apart) {
   return 0;
 }
 
-// The places a walker comes down on from the home region into the land G beside it: the far cell of each home cell on the facing edge,
-// where both cells are walkable. Then the cells within `reach` of one of them, into ring (1 a cell).
+// The places a walker comes down on from the home region into the land G beside it: the far cell of each home cell on the facing edge
+// that is no cliff, where the far cell is walkable. A home water place counts: a walker wades over its edge. (Over the 96 lands this takes
+// all 1,563 places the game's own crossings reach and 29 more.) Then the cells within `reach` of one of them, into ring.
 function arrival_ring(home, G, reach, ring) {
   ring.fill(0);
   const dx = G.ax - HOME_AX;
@@ -150,7 +151,7 @@ function arrival_ring(home, G, reach, ring) {
   for (let k = 0; k < along; k++) {
     const near = dx > 0 ? k * MW + MW - 1 : dx < 0 ? k * MW : dy > 0 ? (MH - 1) * MW + k : k;
     const far = dx > 0 ? k * MW : dx < 0 ? k * MW + MW - 1 : dy > 0 ? k : (MH - 1) * MW + k;
-    if (!passable_in(home, near, false) || !passable_in(G, far, false) || G.land[far] === L_WATER) continue;
+    if (home.land[near] === L_CLIFF || !passable_in(G, far, false) || G.land[far] === L_WATER) continue;
     for (let y = Math.max(0, ((far / MW) | 0) - reach); y <= Math.min(MH - 1, ((far / MW) | 0) + reach); y++) {
       for (let x = Math.max(0, (far % MW) - reach); x <= Math.min(MW - 1, (far % MW) + reach); x++) {
         ring[y * MW + x] = 1;
