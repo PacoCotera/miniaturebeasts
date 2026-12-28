@@ -111,7 +111,7 @@ test("22: a shelf row names one new look: a set's look before a scale's end, and
   const row = N.shelfRows(st).find((one) => one.kind === "pair"), kinds = row.news.map((look) => look.kind);
   assert.deepEqual(kinds, [...kinds].sort((first, second) => (second === "set") - (first === "set")), "every set look comes before every scale end");
   const tag = newTag(pods.strings.nursery, pods.regions.page.nursery.shelf, row);
-  assert.equal(tag.text, "saddle coat +3", "Tita + Kenya: the marking first, then the count of the other three");
+  assert.equal(tag.text, "saddled coat +3", "Tita + Kenya: the marking first, then the count of the other three");
   assert.equal(lookText("S01", "x", "short", true, "Leg length"), "short legs");
   assert.equal(lookText("S01", "x", "stout", true, "Tail girth"), "stout tail");
   assert.equal(lookText("S01", "x", "close", true, "Eye spacing"), "close-set eyes");

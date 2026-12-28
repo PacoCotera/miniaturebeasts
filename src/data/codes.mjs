@@ -250,7 +250,7 @@ export const MSG_RAIN_LULL = 87;      // a lull in a place where it was raining:
 export const MSG_TEACH_END = 88;     // on the reach view on the first walk, a pod in the Case at the start: "← End · ..."
 export const MSG_MEAL_AWAY = 89;     // a = where it stands (data/where.mjs): "Something ate the fruit by the water", a meal off the screen
 export const MSG_BEAT_SAY = 90;      // a = her id, b = what she does (data/beat.mjs BEAT_SAY_*): "Mallow grooms her tail"
-export const MSG_SIGN_RING = 91;     // a sign: "The ring · how far your steps carry. Inside it, she hears you."
+export const MSG_SIGN_RING = 91;     // a sign: "The ring · a wild one inside it hears your steps."
 export const MSG_BLOCK_CREATURE = 92;   // a = the kind: a step into a wild creature that is not a Loika, "An Untuva is there"
 export const MSG_TAKE_ASK = 93;   // a = her id: the take-her-up confirm waits, "Take Mallow up? · ← Leave her asleep"
 export const MSG_CASSETTE_CARD = 94;   // a = the cassette (its number in the realm's set): the card of what it carries, before it is taken
