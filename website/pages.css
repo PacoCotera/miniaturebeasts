@@ -86,9 +86,10 @@
   .pf.shot { align-self: center; }
   .pf.s-watch { --w: 225px; --h: 300px; }
   .step.watch { min-height: 100svh; }
-  .step.watch::after { display: block; background: linear-gradient(rgb(10 16 12 / 0) 38%, rgb(10 16 12 / .86) 64%); }
+  .step.watch { padding-top: 38svh; }
+  .step.watch::after { display: block; background: linear-gradient(rgb(10 16 12 / 0) 30svh, rgb(10 16 12 / .66) 40svh, rgb(10 16 12 / .86) 62svh); }
   .step.watch .bg.near { display: none; }
-  .step.watch .bg.closer { display: block; inset: 0 0 auto 0; height: 58%; aspect-ratio: auto; object-fit: cover; object-position: 63% 50%; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+  .step.watch .bg.closer { display: block; inset: 0 0 auto 0; height: 58svh; aspect-ratio: auto; object-fit: cover; object-position: 63% 50%; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
   .bg.pair { object-position: 84% 50%; }
   .g-hero .actions .btn.play { display: inline-flex; }
   .d-hero { padding-top: 36px; }
