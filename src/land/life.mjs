@@ -19,10 +19,10 @@ import { dice_start, dice_str, dice_int, dice_end, dice_stream_new, dice_stream_
 import { NC } from './region-k.mjs';
 import { ATLAS } from './realm-k.mjs';
 import { L_WATER, L_ROCK, L_MEADOW } from './realm-level-k.mjs';
-import { passable_in } from './edge.mjs';
-import { MW } from './realm-k.mjs';
+import { passable_in, L_CLIFF } from './edge.mjs';
+import { MW, MH } from './realm-k.mjs';
 import {
-  OPEN_KIND_BIOMES, OPEN_KINDS,
+  OPEN_KIND_BIOMES, OPEN_KINDS, OPEN_KIND_ARRIVE,
   HOME_KINDS, HOME_KIND_LANDS, HOME_KIND_APART, HOME_KIND_SHARE, HOME_KIND_SHARE_ROCK, HOME_KIND_HALF_OF, HOME_KIND_WHOLE, HOME_KINDS_MAX,
 } from '../data/home-kinds.mjs';
 import {
@@ -58,6 +58,7 @@ function home_kinds_put(kinds) {
     kinds.half_of[at] = HOME_KIND_HALF_OF[row];
     kinds.half_share[at] = HOME_KIND_HALF_OF[row] < 0 ? 0 : HOME_KIND_SHARE[HOME_KINDS.indexOf(HOME_KIND_HALF_OF[row])];
     kinds.whole[at] = HOME_KIND_WHOLE[row];
+    kinds.arrive[at] = 0;
   }
 }
 
@@ -65,6 +66,7 @@ function home_kinds_put(kinds) {
 function biome_kinds_put(biome, version, kinds) {
   const open = version >= LIFE_V3 ? OPEN_KIND_BIOMES.indexOf(biome) : -1;   // the Hills and the Tallwood have rows of their own
   const rows = open >= 0 ? OPEN_KINDS : version >= LIFE_V3 ? LIFE_BIOME_KINDS_V3 : LIFE_BIOME_KINDS_OLD;
+  const first = kinds.n;
   for (let row = 0; row < KPB; row++) {
     const sp = rows[(open >= 0 ? open : biome) * KPB + row];
     if (sp === LIFE_NONE) continue;
@@ -78,7 +80,9 @@ function biome_kinds_put(biome, version, kinds) {
     kinds.half_of[at] = -1;
     kinds.half_share[at] = 0;
     kinds.whole[at] = 0;
+    kinds.arrive[at] = 0;
   }
+  if (open >= 0) kinds.arrive[first] = OPEN_KIND_ARRIVE;   // the land's own kind: the first of its row
 }
 
 export function land_life_kinds(biome, home, v, K) {
@@ -92,7 +96,7 @@ export function land_kinds_new() {
   return {
     n: 0, sp: new Int8Array(LK), hab: new Uint8Array(LK), nest: new Uint8Array(LK), apart: new Uint8Array(LK),
     share: new Uint8Array(LK), share_rock: new Uint8Array(LK), half_of: new Int8Array(LK), half_share: new Uint8Array(LK),
-    whole: new Uint8Array(LK),
+    whole: new Uint8Array(LK), arrive: new Uint8Array(LK),
   };
 }
 
@@ -100,7 +104,7 @@ export function land_life_new() {
   return {
     n: 0, sp: new Uint8Array(LIFE_CAP), c: new Int16Array(LIFE_CAP), cv: new Uint8Array(LIFE_CAP), over: 0,
     count: new Uint8Array(NC * LK),
-    cells: new Uint8Array(NC), open: new Int32Array(NC), nopen: 0, rng: dice_stream_new(0),
+    cells: new Uint8Array(NC), open: new Int32Array(NC), nopen: 0, rng: dice_stream_new(0), ring: new Uint8Array(NC),
   };
 }
 
@@ -135,6 +139,37 @@ function keeps_own(G, hab, apart) {
     if (G.comp[c] === 1 && lives(G, hab, 1, apart, c)) return 1;
   }
   return 0;
+}
+
+// The cell of a region's edge that faces the way (dx, dy) at the `along`-th place along it.
+function edge_cell(dx, dy, along) {
+  if (dx > 0) return along * MW + MW - 1;
+  if (dx < 0) return along * MW;
+  return dy > 0 ? (MH - 1) * MW + along : along;
+}
+
+// Marks the cells within `reach` of a cell.
+function ring_mark(ring, cell, reach) {
+  const row = (cell / MW) | 0;
+  const col = cell % MW;
+  for (let down = Math.max(0, row - reach); down <= Math.min(MH - 1, row + reach); down++) {
+    for (let across = Math.max(0, col - reach); across <= Math.min(MW - 1, col + reach); across++) ring[down * MW + across] = 1;
+  }
+}
+
+// The places a walker comes down on from the home region into the land beside it: the far cell of each home cell on the facing edge
+// that is no cliff, where the far cell is walkable. A home water place counts: a walker wades over its edge. (Over the 96 lands this takes
+// all 1,563 places the game's own crossings reach and 29 more.) Then the cells within `reach` of one of them, into ring.
+function arrival_ring(home, region, reach, ring) {
+  ring.fill(0);
+  const dx = region.ax - HOME_AX;
+  const dy = region.ay - HOME_AY;
+  if (Math.abs(dx) + Math.abs(dy) !== 1) return;
+  for (let along = 0; along < (dx !== 0 ? MH : MW); along++) {
+    const far = edge_cell(-dx, -dy, along);
+    if (home.land[edge_cell(dx, dy, along)] === L_CLIFF || !passable_in(region, far, false) || region.land[far] === L_WATER) continue;
+    ring_mark(ring, far, reach);
+  }
 }
 
 function is_spawn(G, c) {
@@ -172,13 +207,14 @@ function populate(G, base, K, i, L) {
   for (let c = 0; c < NC; c++) {
     if (!lives(G, hab, own, apart, c)) continue;
     if (left_out(G, base, K, i, c)) continue;
+    const ring = K.arrive[i] > 0 && L.ring[c] === 1;
     if (is_spawn(G, c)) {
       if (pct(base, 'spawn5', id, c) < SPAWN_CHANCE) cells[c] = 4 + (pct(base, 'pn5', id, c) % 3);
       continue;
     }
     const q = pct(base, 'pop5', id, c);
     if (q < POP_ABOUT) cells[c] = 4 + (pct(base, 'pn5', id, c) % 5);
-    else if (q < POP_FEW) cells[c] = 1 + (pct(base, 'pm5', id, c) % 2);
+    else if (q < POP_FEW || ring) cells[c] = 1 + (pct(base, 'pm5', id, c) % 2);
   }
   return own;
 }
@@ -240,8 +276,10 @@ function creatures_of(G, K, i, L) {
   }
 }
 
-export function land_life(G, base, K, L) {
+export function land_life(G, base, K, L, home) {
   L.n = 0;
+  L.ring.fill(0);
+  if (home !== undefined && K.arrive.subarray(0, K.n).some((reach) => reach > 0)) arrival_ring(home, G, OPEN_KIND_ARRIVE, L.ring);
   L.over = 0;
   L.count.fill(0);
   for (let i = 0; i < K.n; i++) {
@@ -267,9 +305,10 @@ export function life_base(seed, ax, ay) {
   return dice_end(dice_int(dice_int(dice_str(dice_str(dice_int(dice_start(), seed), 'gen7'), 'life'), ax), ay));
 }
 
-function region_life(G, seed, v, LF, r) {
-  land_life_kinds(G.biome, G.ax === HOME_AX && G.ay === HOME_AY, v, LF.K);
-  land_life(G, life_base(seed, G.ax, G.ay), LF.K, LF.L);
+function region_life(world, seed, v, LF, r) {
+  const region = world.regions[r];
+  land_life_kinds(region.biome, region.ax === HOME_AX && region.ay === HOME_AY, v, LF.K);
+  land_life(region, life_base(seed, region.ax, region.ay), LF.K, LF.L, world.regions[HOME_AY * ATLAS + HOME_AX]);
   LF.kn[r] = LF.K.n;
   for (let j = 0; j < LK; j++) {
     LF.ksp[r * LK + j] = LF.K.sp[j];
@@ -281,7 +320,7 @@ function region_life(G, seed, v, LF, r) {
 
 export function land_lifes(W, seed, v, LF) {
   if (LF.seed === seed && LF.v === v) return;
-  for (let r = 0; r < REGIONS; r++) region_life(W.regions[r], seed, v, LF, r);
+  for (let r = 0; r < REGIONS; r++) region_life(W, seed, v, LF, r);
   LF.seed = seed;
   LF.v = v;
 }
