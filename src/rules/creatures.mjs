@@ -43,7 +43,7 @@ import { calm_world } from './calm.mjs';
 import { seek_start } from './seek.mjs';
 import { bank_due } from './dig.mjs';
 import {
-  round_pod, round_pod_beside, round_pod_stand,
+  round_pod, round_pod_beside, round_pod_stand, round_pod_taker,
   round_open, round_bush, round_set_out, round_beside, round_stand, round_mark, round_places_open, round_places_stand,
   round_place_of, round_azkon_stop,
 } from './round.mjs';
@@ -194,7 +194,7 @@ function round_target(game, level, i, rt) {
 // The pod she is bound for at her midday stop, or -1: the place holds a buried pod (rules/round.mjs round_pod), and it takes the place
 // of her bush for that stop, as a bush is for the others.
 function round_pod_target(game, level, i, rt) {
-  return rt === RT_MIDDAY && round_due(game, level, i, rt) === 1 ? round_pod(game) : -1;
+  return rt === RT_MIDDAY && round_due(game, level, i, rt) === 1 && round_pod_taker(game, level, i) === 1 ? round_pod(game) : -1;
 }
 
 // She turns to bush `slot` (no turn when she stands in its column).
@@ -234,7 +234,7 @@ function pod_eat(game, i, pod) {
 function creature_round(game, level, i, rt) {
   const pod = round_pod_target(game, level, i, rt);
   if (pod >= 0) {
-    if (round_pod_beside(game, i, pod) === 1) pod_eat(game, i, pod);
+    if (round_pod_beside(game, level, i, pod) === 1) pod_eat(game, i, pod);
     else round_walk_to(game, level, i, game.acts % ROUND_PACE_EVERY === 0 ? round_pod_stand(game, level, i, pod) : -1);
     return 1;
   }

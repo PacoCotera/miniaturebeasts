@@ -33,7 +33,8 @@ import { sites_peplos_place } from './sites-peplos.mjs';
 import { sites_azkon_place } from './sites-azkon.mjs';
 import { sites_wickle_place } from './sites-wickle.mjs';
 import { night_asleep, creatures_rt_part } from './night.mjs';
-import { stand_haunt_free, stand_hidden, stand_sheltered, stand_on, STAND_SET } from './stand.mjs';
+import { stand_haunt_free, stand_hidden, stand_sheltered, stand_on, stand_wild, STAND_SET } from './stand.mjs';
+import { grid_reached } from '../state/grid.mjs';
 
 const NEIGHBOURS = 8;
 const NEAR_DX = [0, 1, 1, 1, 0, -1, -1, -1];
@@ -112,18 +113,18 @@ export function round_beside(game, level, i, slot) {
 
 // The tile beside bush `slot` that she can stand on and is nearest her, as y * the place's width + x, or -1 when none is free (she waits).
 export function round_stand(game, level, i, slot) {
-  return stand_by_tile(game, level, i, level.feat_x[slot], level.feat_y[slot]);
+  return stand_by_tile(game, level, i, level.feat_x[slot], level.feat_y[slot], -1);
 }
 
-// The same beside the tile (bx, by), whatever lies there.
-function stand_by_tile(game, level, i, bx, by) {
+// The same beside the tile (bx, by), whatever lies there; beside pod `pod` (-1 for a bush) only where a tile of the pod stays free for him.
+function stand_by_tile(game, level, i, bx, by, pod) {
   const place = game_here(game);
   let best = -1;
   let best_dist = Infinity;
   for (let k = 0; k < NEIGHBOURS; k++) {
     const x = bx + NEAR_DX[k];
     const y = by + NEAR_DY[k];
-    if (cr_can_stand(game, level, i, x, y) === 0) continue;
+    if (cr_can_stand(game, level, i, x, y) === 0 || (pod >= 0 && dig_left(game, level, pod, x, y) === 0)) continue;
     const dist = cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);
     if (dist < best_dist) { best_dist = dist; best = y * level.grid.width + x; }
   }
@@ -139,16 +140,48 @@ export function round_pod(game) {
   return -1;
 }
 
-export function round_pod_beside(game, i, pod) {
+function pod_near(game, i, pod) {
   const place = game_here(game);
-  const pods = place.pod;
-  return cheb(place.cr_x[i], place.cr_y[i], pods.x[pod], pods.y[pod]) <= 1 ? 1 : 0;
+  return cheb(place.cr_x[i], place.cr_y[i], place.pod.x[pod], place.pod.y[pod]) <= 1 ? 1 : 0;
+}
+
+// Does a tile straight beside the pod stay free, for him to dig from, when she stands on (sx, sy)?
+function dig_left(game, level, pod, sx, sy) {
+  const pods = game_here(game).pod;
+  for (let k = 0; k < NEIGHBOURS; k += 2) {
+    const x = pods.x[pod] + NEAR_DX[k];
+    const y = pods.y[pod] + NEAR_DY[k];
+    if ((x !== sx || y !== sy) && grid_reached(level.grid, x, y) === 1 && stand_wild(game, level, -1, x, y) === 1) return 1;
+  }
+  return 0;
+}
+
+// Is she beside the pod, on a tile that leaves him one to dig from?
+export function round_pod_beside(game, level, i, pod) {
+  const place = game_here(game);
+  return pod_near(game, i, pod) === 1 && dig_left(game, level, pod, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
+}
+
+// Does she take the place's pod stop: only the one Untuva whose midday bush is nearest the pod (the lower id of equals); the others keep
+// their bush.
+export function round_pod_taker(game, level, i) {
+  const place = game_here(game);
+  const pod = round_pod(game);
+  let best = -1;
+  let best_d = Infinity;
+  for (let j = 0; pod >= 0 && j < place.cr_n; j++) {
+    if ((SP_FLAGS[place.cr_sp[j]] & (SPF_ROUND | SPF_PLACES)) !== SPF_ROUND || place.cr_id[j] >= ID_MAX) continue;
+    const slot = round_bush(level, place.cr_id[j], 1);
+    const d = slot < 0 ? Infinity : cheb(level.feat_x[slot], level.feat_y[slot], place.pod.x[pod], place.pod.y[pod]);
+    if (d < best_d || (d === best_d && place.cr_id[j] < place.cr_id[best])) { best = j; best_d = d; }
+  }
+  return best === i ? 1 : 0;
 }
 
 // The tile beside the pod she can stand on and is nearest her (y * the place's width + x), or -1 when none is free.
 export function round_pod_stand(game, level, i, pod) {
   const pods = game_here(game).pod;
-  return stand_by_tile(game, level, i, pods.x[pod], pods.y[pod]);
+  return stand_by_tile(game, level, i, pods.x[pod], pods.y[pod], pod);
 }
 
 // Does a wild Untuva stand eating at the pod in the midday part of day, and so keep her face down until the part ends (no rain).
@@ -158,13 +191,13 @@ export function round_pod_holds(game, i) {
   if ((SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) !== SPF_ROUND) return 0;
   if ((night_round_of(game.night, place.cr_id[i]) & (ROUND_MIDDAY | ROUND_EATING)) !== (ROUND_MIDDAY | ROUND_EATING)) return 0;
   const pod = round_pod(game);
-  return pod >= 0 && round_pod_beside(game, i, pod) === 1 ? 1 : 0;
+  return pod >= 0 && pod_near(game, i, pod) === 1 ? 1 : 0;
 }
 
 // Does a wild Untuva stand stopped beside pod `pod`, face down: then he may dig it where it lies, though nothing has shown it.
 export function round_pod_watched(game, pod) {
   const place = game_here(game);
-  for (let i = 0; i < place.cr_n; i++) if (round_pod_holds(game, i) === 1 && round_pod_beside(game, i, pod) === 1) return 1;
+  for (let i = 0; i < place.cr_n; i++) if (round_pod_holds(game, i) === 1 && pod_near(game, i, pod) === 1) return 1;
   return 0;
 }
 
