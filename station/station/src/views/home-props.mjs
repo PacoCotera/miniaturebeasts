@@ -141,7 +141,15 @@ export function upOf({ st, sv, settings }, time, rules, on = null) {
 }
 const recordsOf = (ctx, list) => list.map((mb) => ({ id: String(mb.id), seed: hash(mb.id), species: S.speciesOf(mb), stage: S.mibiStage(ctx.st, mb, ctx.settings) }));
 // restOf over a list of the household's mibis (the one place that builds its records): the rule above applied.
-export const restHere = (ctx, time, rules, list, on = null) => restOf(recordsOf(ctx, list), time, rules, upOf(ctx, time, rules, on));
+// A newcomer: a juvenile hatched this turn (born is the turn she left her capsule). She is awake, whatever the night says,
+// until the turn changes (the next ended expedition) or her group's morning comes. She is not the one upOf picks.
+const newcomer = (ctx, mb) =>
+  (mb.born | 0) === (ctx.st.turn | 0) && S.mibiStage(ctx.st, mb, ctx.settings) === "juvenile";
+export function restHere(ctx, time, rules, list, on = null) {
+  const out = restOf(recordsOf(ctx, list), time, rules, upOf(ctx, time, rules, on));
+  for (const mb of list) if (newcomer(ctx, mb)) out[String(mb.id)] = "awake";
+  return out;
+}
 // Is she the one who is up in the evening right now (up only because of the rule: without it she would be asleep)? Asked just before her moment is offered.
 export const upInEvening = (ctx, time, rules, mibi) => upOf(ctx, time, rules) === String(mibi.id) && restOf(recordsOf(ctx, S.homeMibis(ctx.st, ctx.sv)), time, rules)[String(mibi.id)] === "asleep";
 // She was offered her moment in the evening: nobody is up until another expedition has ended.
