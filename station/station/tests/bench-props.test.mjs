@@ -101,7 +101,7 @@ test("the slot, in order: fitted at tier 2; dim away; ready when affordable (the
 test("the focus: the plates when docked and a plate is gone, else the switch; the ring the player left is kept; the plates are not offered away; the targets and what is enabled", () => {
   assert.equal(build(world({ shield: 2 })).props.focus.cur, "plates"); assert.equal(build(world({ shield: 3 })).props.focus.cur, "switch"); assert.equal(build(world({ docked: false, shield: 1 })).props.focus.cur, "switch");
   assert.equal(build(world({ shield: 2 }), { f: "slot", install: false }).props.focus.cur, "slot", "kept"); assert.equal(build(world({ docked: false }), { f: "plates", install: false }).props.focus.cur, "switch", "no plates away");
-  let t = build(world({ shield: 2 })).props.focus.targets; assert.deepEqual(t, [{ id: "plates", group: "plates", enabled: true }, { id: "switch", group: "module", enabled: true }, { id: "door", group: "module", enabled: true }, { id: "slot", group: "module", enabled: true }]);
+  let t = build(world({ shield: 2 })).props.focus.targets; assert.deepEqual(t, [{ id: "plates", group: "plates", enabled: true }, { id: "switch", group: "module", enabled: true }, { id: "door", group: "door", enabled: true }, { id: "slot", group: "module", enabled: true }]);
   t = build(world({ shield: 3, e: 0, d: 0 })).props.focus.targets; assert.deepEqual(t.map((x) => [x.id, x.enabled]), [["plates", false], ["switch", true], ["door", true], ["slot", true]], "every plate whole: the plates disabled; the slot short is still enabled");
   t = build(world({ docked: false })).props.focus.targets; assert.deepEqual(t.map((x) => [x.id, x.enabled]), [["switch", true], ["slot", false]], "away: no plates target, the slot nothing to send");
   t = build(world({ tier: 2, shield: 4 })).props.focus.targets; assert.deepEqual(t.map((x) => [x.id, x.enabled]), [["plates", false], ["switch", true], ["door", true], ["slot", false]], "fitted: the slot sends nothing");
@@ -131,4 +131,16 @@ test("while the install plays the tier-1 cradle picture is requested too (it cut
 test("the plate strip is named in both states, by the tier; during the install the face picks t1 before 300 (fix 5 P3)", () => {
   for (const [o, tier] of [[{ shield: 2 }, 1], [{ tier: 2, shield: 4 }, 2], [{ docked: false }, 1], [{ docked: false, tier: 2 }, 2]]) { const b = build(world(o)); assert.deepEqual(b.props.regions.strip, { picture: spec.regions.strip.slices[tier], tier }, JSON.stringify(o)); assert.deepEqual(validate(b.props, schema), []); }
   const b = build(world({ shield: 2 })); for (const t of [1, 2]) assert.ok(b.requests.some((r) => r.id === spec.regions.strip.slices[t] && r.size[0] === spec.regions.strip.byTier[t][2] && r.size[1] === 48), `strip t${t} is requested at its size`);
+});
+
+test("Last trip: beside the Map room once a trip has come home, docked only; its line names the trip", () => {
+  const ids = (st, ui) => build(st, ui).props.focus.targets.map((x) => x.id);
+  assert.equal("lasttrip" in build(world({})).props.regions, false, "no trip yet: no plate");
+  const st = world({}); st.lastTrip = { num: 4, days: 4, walked: 16, things: [], gained: { energy: 0, data: 0, essence: 0 }, met: [] };
+  assert.deepEqual(ids(st), ["plates", "switch", "door", "lasttrip", "slot"]);
+  assert.deepEqual(build(st).props.regions.lasttrip, {});
+  assert.deepEqual(build(st, { f: "lasttrip", install: false }).props.focus.cur, "lasttrip");
+  const l = build(st, { f: "lasttrip", install: false }).line; assert.deepEqual([l.ok, l.subject], [Sg.readLastTrip, "Expedition 4"]);
+  const away = world({ docked: false }); away.lastTrip = st.lastTrip;
+  assert.equal("lasttrip" in build(away).props.regions, false, "away: none"); assert.equal(build(away, { f: "lasttrip", install: false }).props.focus.cur, "switch");
 });

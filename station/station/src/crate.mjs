@@ -30,6 +30,12 @@ export const emptyCrateOf = (rec) => ({
   num: rec.num, days: rec.days | 0, walked: rec.walked | 0, met: [], gained: { energy: 0, data: 0, essence: 0 }, things: [],
 });
 
+// The last receipt (Home's Last trip): the newest crate that had something in it, kept until the next one replaces it (st.lastTrip; additive, no schema bump).
+export function keepLastTrip(st, crates) {
+  const last = crates.filter((crate) => crate.things.length).pop();
+  if (last) st.lastTrip = structuredClone(last);
+}
+
 // The crate screen's state while it shows: { crate, at (the thing lifted now, -1 while none), opened,
 // learned (the What you learned page), receipt (the Home again page of this crate, with all of it), back (where the last receipt's ✓ goes),
 // queue (the crates that open after this one, oldest first) }. A crate is what crateOf gives.
