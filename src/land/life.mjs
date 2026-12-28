@@ -66,6 +66,7 @@ function home_kinds_put(kinds) {
 function biome_kinds_put(biome, version, kinds) {
   const open = version >= LIFE_V3 ? OPEN_KIND_BIOMES.indexOf(biome) : -1;   // the Hills and the Tallwood have rows of their own
   const rows = open >= 0 ? OPEN_KINDS : version >= LIFE_V3 ? LIFE_BIOME_KINDS_V3 : LIFE_BIOME_KINDS_OLD;
+  const first = kinds.n;
   for (let row = 0; row < KPB; row++) {
     const sp = rows[(open >= 0 ? open : biome) * KPB + row];
     if (sp === LIFE_NONE) continue;
@@ -79,8 +80,9 @@ function biome_kinds_put(biome, version, kinds) {
     kinds.half_of[at] = -1;
     kinds.half_share[at] = 0;
     kinds.whole[at] = 0;
-    kinds.arrive[at] = open >= 0 && row === 0 ? OPEN_KIND_ARRIVE : 0;   // the land's own kind: the first of its row
+    kinds.arrive[at] = 0;
   }
+  if (open >= 0) kinds.arrive[first] = OPEN_KIND_ARRIVE;   // the land's own kind: the first of its row
 }
 
 export function land_life_kinds(biome, home, v, K) {
@@ -139,6 +141,22 @@ function keeps_own(G, hab, apart) {
   return 0;
 }
 
+// The cell of a region's edge that faces the way (dx, dy) at the k-th place along it.
+function edge_cell(dx, dy, k) {
+  if (dx > 0) return k * MW + MW - 1;
+  if (dx < 0) return k * MW;
+  return dy > 0 ? (MH - 1) * MW + k : k;
+}
+
+// Marks the cells within `reach` of a cell.
+function ring_mark(ring, cell, reach) {
+  const row = (cell / MW) | 0;
+  const col = cell % MW;
+  for (let y = Math.max(0, row - reach); y <= Math.min(MH - 1, row + reach); y++) {
+    for (let x = Math.max(0, col - reach); x <= Math.min(MW - 1, col + reach); x++) ring[y * MW + x] = 1;
+  }
+}
+
 // The places a walker comes down on from the home region into the land G beside it: the far cell of each home cell on the facing edge
 // that is no cliff, where the far cell is walkable. A home water place counts: a walker wades over its edge. (Over the 96 lands this takes
 // all 1,563 places the game's own crossings reach and 29 more.) Then the cells within `reach` of one of them, into ring.
@@ -147,16 +165,10 @@ function arrival_ring(home, G, reach, ring) {
   const dx = G.ax - HOME_AX;
   const dy = G.ay - HOME_AY;
   if (Math.abs(dx) + Math.abs(dy) !== 1) return;
-  const along = dx !== 0 ? MH : MW;
-  for (let k = 0; k < along; k++) {
-    const near = dx > 0 ? k * MW + MW - 1 : dx < 0 ? k * MW : dy > 0 ? (MH - 1) * MW + k : k;
-    const far = dx > 0 ? k * MW : dx < 0 ? k * MW + MW - 1 : dy > 0 ? k : (MH - 1) * MW + k;
-    if (home.land[near] === L_CLIFF || !passable_in(G, far, false) || G.land[far] === L_WATER) continue;
-    for (let y = Math.max(0, ((far / MW) | 0) - reach); y <= Math.min(MH - 1, ((far / MW) | 0) + reach); y++) {
-      for (let x = Math.max(0, (far % MW) - reach); x <= Math.min(MW - 1, (far % MW) + reach); x++) {
-        ring[y * MW + x] = 1;
-      }
-    }
+  for (let k = 0, along = dx !== 0 ? MH : MW; k < along; k++) {
+    const far = edge_cell(-dx, -dy, k);
+    if (home.land[edge_cell(dx, dy, k)] === L_CLIFF || !passable_in(G, far, false) || G.land[far] === L_WATER) continue;
+    ring_mark(ring, far, reach);
   }
 }
 
