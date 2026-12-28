@@ -149,8 +149,9 @@ const newcomerAwake = (ctx, mb, rules, now) => {
   if (!nightOf({ species: S.speciesOf(mb), stage: "juvenile" }, at, { rest: rules })) return false;   // hatched by day: nothing changes
   return now >= hit.at && now < hit.at + (((secOf(rules.wake[group]) - at) % 86400 + 86400) % 86400) * 1000;
 };
-export function restHere(ctx, time, rules, list, on = null, stayUp = true) {   // stayUp false: the bed (Idle) has nobody up, every sleeper naps
-  const out = restOf(recordsOf(ctx, list), time, rules, stayUp ? upOf(ctx, time, rules, on) : null), now = Date.now();
+export function restHere(ctx, time, rules, list, on = null) {
+  const up = ctx.view === "idle" ? null : upOf(ctx, time, rules, on);   // the bed (Idle) has nobody up: every sleeper naps
+  const out = restOf(recordsOf(ctx, list), time, rules, up), now = Date.now();
   for (const mb of list) if (newcomerAwake(ctx, mb, rules, now)) out[String(mb.id)] = "awake";
   return out;
 }
@@ -248,7 +249,7 @@ export function livingOf(m, R, req, ph, L) {
     const look = lookOf(st, mb, size, settings), figure = curl ? curl.figure : nap && !standing ? null : figureOf(st, mb, size, settings, m.view ?? "home");
     return { id: String(mb.id), name: mb.name, stage: look.stage, picture: curl ? req(curl.request) : pic(mb, size), ...(figure ? { figure } : {}), waiting: false, ...extra };
   };
-  const rules = m.rules ?? null, rest = m.time != null && m.restRules ? restHere(m, m.time, m.restRules, here, m.care?.id ?? null, m.view !== "idle") : null;   // the residents at home; never one out
+  const rules = m.rules ?? null, rest = m.time != null && m.restRules ? restHere(m, m.time, m.restRules, here, m.care?.id ?? null) : null;   // the residents at home; never one out
   // who is shown (R4b): at most rules.show.max, Home's own cap when lower; the focused mibi and the one met are always among them, then the fresh
   const max = rules ? Math.min(rules.show.max, R.resident.max ?? rules.show.max) : Infinity, ui = { focus: m.ui?.focus ?? null, meet: m.ui?.meet ?? null };
   const rec = rules && m.time != null ? here.map((mb) => { const r = { id: String(mb.id), species: S.speciesOf(mb), stage: stageOf(mb) }; return { id: r.id, stage: r.stage, born: mb.born ?? 0, night: nightOf(r, m.time, rules), fresh: freshOf(r, mb.roomSince, m.now, m.time, rules), roomSince: mb.roomSince ?? null }; }) : [];
