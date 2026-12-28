@@ -114,6 +114,7 @@ body, .top { transition: color .6s, background-color .6s; }
 .c-btn { font: 800 1.1rem var(--text); color: #fff; background: radial-gradient(circle at 40% 30%, var(--teal), var(--teal) 55%, var(--teal-d)); border: 0; border-radius: 999px; padding: 14px 30px; min-height: 52px; box-shadow: 0 4px 0 var(--teal-d); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .c-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--teal-d); }
 .c-btn[hidden] { display: none; }
+.c-btn { scroll-margin-top: calc(var(--H) + 84px); }
 @media (min-width: 761px) {
   [data-step="2"] .cstage, [data-step="3"] .cstage, [data-step="4"] .cstage { transform: translateX(-50%) translateX(20vw) scale(.7); }
   [data-step="5"] .cstage, [data-step="6"] .cstage { transform: translateX(-50%) translateX(-24vw) scale(.58); }
@@ -138,7 +139,7 @@ body, .top { transition: color .6s, background-color .6s; }
   [data-step="6"] .cstage { top: 96px; }
   [data-step="6"] .c-5 { top: 306px; font-size: 16px; padding: 14px 16px 14px; }
   [data-step="6"] .c-say { top: 20px; bottom: auto; color: #2c2418; text-shadow: none; text-align: left; padding: 0 4%; }
-}
+  [data-step="6"] .cscene { height: max(var(--H), 660px); }
 }
 
 /* the station at evening */
