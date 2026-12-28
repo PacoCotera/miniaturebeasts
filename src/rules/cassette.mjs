@@ -10,7 +10,8 @@ import {
   CASSETTE_NONE, CASSETTE_BLOCK, CASSETTE_GROUND,
 } from '../data/cassette.mjs';
 import {
-  CASSETTE_SP_LOIKA, CASSETTE_SP_UNTUVA, CASSETTE_BLOCK_SP, CASSETTE_KNOWN_STEPS, CASSETTE_SPOT_PLACE, CASSETTE_SPOT_STOPS, CASSETTE_SPOT_STONE,
+  CASSETTE_SP_LOIKA, CASSETTE_SP_UNTUVA, CASSETTE_BLOCK_SP, CASSETTE_KNOWN_STEPS, CASSETTE_SPOT_PLACE, CASSETTE_SPOT_STOPS,
+  CASSETTE_SPOT_STONE,
   CASSETTE_REACH,
 } from '../data/cassette-kinds.mjs';
 import { game_here, game_events_clear, game_msg_clear, game_count_press, game_set_msg } from '../state/game.mjs';
@@ -83,7 +84,8 @@ function place_of(game, lv, i, block) {
   }
   if (CASSETTE_BLOCK_SP[block] !== CASSETTE_SP_UNTUVA) {
     const thing = round_cassette_thing(lv, id, block);
-    return { tile: thing < 0 ? -1 : beside(game, lv, thing, CASSETTE_REACH), spot: round_cassette_stone(lv, id, block) === 1 ? CASSETTE_SPOT_STONE : CASSETTE_SPOT_PLACE };
+    const spot = round_cassette_stone(lv, id, block) === 1 ? CASSETTE_SPOT_STONE : CASSETTE_SPOT_PLACE;
+    return { tile: thing < 0 ? -1 : beside(game, lv, thing, CASSETTE_REACH), spot };
   }
   const slot = round_last_bush(game, lv, id);
   if (slot >= 0) return { tile: beside(game, lv, lv.feat_y[slot] * 256 + lv.feat_x[slot]), spot: CASSETTE_SPOT_PLACE };

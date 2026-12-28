@@ -147,7 +147,8 @@ test('a herd at one place: a free tile between her and the next, each facing her
   assert.deepEqual(herd.map((a) => s.pl.cr_face[a]), faces, 'her own way, fixed');
 });
 
-// What a cassette by her burrow says: a hole or hollow trunk is her burrow, a plain other outcrop her stone, a plain grove or only her stones no thing.
+// What a cassette by her burrow says: a hole or hollow trunk is her burrow, a plain other outcrop her stone, and a plain grove
+// or only her own stones no thing.
 test('her burrow, for a cassette: a hole or hollow trunk, a plain outcrop (a stone), a plain grove or only her stones (nothing)', () => {
   const thing = (s) => [round_places_own(s.lv, 44, PLACE_BURROW), round_cassette_stone(s.lv, 44, 6)];
   assert.deepEqual(thing(places_scene({ hole: 1 })), [1, 0]);
