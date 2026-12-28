@@ -21,6 +21,7 @@ import { hold_stack_count } from '../state/hold.mjs';
 import {
   cassette_put, cassette_own, cassette_take, cassette_card_set, cassette_visit_set, cassette_carried, cassette_waits, cassette_at,
 } from '../state/cassette.mjs';
+import { FRONT_BUSH, FRONT_CASSETTE, front_stops } from './front.mjs';
 import { haunt_tile, bed_kept } from './bed.mjs';
 import { haunts_beside } from './haunts.mjs';
 import { round_last_bush, round_cassette_thing } from './pod-stop.mjs';
@@ -161,6 +162,17 @@ export function cassettes_after_act(game, lv, land = 0) {
 export function cassettes_check(game, k) {
   if (k < 0) return CHECK_NONE;
   return game.cassette.card === k ? CHECK_TAKE_CASSETTE : CHECK_LOOK_CASSETTE;
+}
+
+// A cassette is walked onto like a tuft, so with one under his feet the button is for it until it is taken: `front` is turned into
+// that cassette, and "Look at it" is offered where he stands, unless a pod, a slab, a fruit on the ground or a wild
+// one is in front (a bush, a stone or a mark do not hold it back). Returns 1 when it was.
+export function cassettes_under(game, front) {
+  if (front_stops(front.kind) === 1 && front.kind !== FRONT_BUSH) return 0;
+  const k = cassette_at(game.cassette, game.trip.atlas, game.cell, game.x, game.y);
+  if (k < 0) return 0;
+  front.kind = FRONT_CASSETTE; front.slot = k; front.x = game.x; front.y = game.y;
+  return 1;
 }
 
 // The card is shut (any other key, or back).
