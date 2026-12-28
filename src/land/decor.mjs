@@ -93,7 +93,10 @@ export function land_decor_make(seed, L, R, out) {
   out.pkey = { x: out.pwork.x, y: out.pwork.y, kind: out.pwork.kind, rank: R.rank };
   out.fp = { n: 0, x: new Int32Array(FOOT_CAP), y: new Int32Array(FOOT_CAP) };
   out.sites = sites_list();
-  out.lmkSites = { count: 0, kind: new Int32Array(LMK_SITES_CAP), x: new Int32Array(LMK_SITES_CAP), y: new Int32Array(LMK_SITES_CAP) };
+  out.lmkSites = {
+    count: 0, left: 0, top: 0, right: 0, bottom: 0,
+    kind: new Int32Array(LMK_SITES_CAP), x: new Int32Array(LMK_SITES_CAP), y: new Int32Array(LMK_SITES_CAP),
+  };
   out.banks = banks_list(4096);
   out.rawClumps = raw_clumps_list(4096);
   out.probe = props_list(BASE_CAP);

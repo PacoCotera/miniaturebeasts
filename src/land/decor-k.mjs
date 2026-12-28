@@ -52,9 +52,9 @@ export const LMK = [
     clears: false, below: 4, side: 1, clear: { left: 3, right: 3, up: 4, down: 2 }, keep: { left: 3, right: 3, up: 3, down: 2 },
   },
   {
-    kind: K_ROOT, word: 'great-root', biome: 'tallwood', pic: [250, 250, 125, 249], foot: [-1, 0, 0, 0, 1, 0, -2, -1, -1, -1, 0, -1, 1, -1, 2, -1],
-    clears: true, knoll: false, deep: 8, below: 7, side: 4, clear: { left: 3, right: 3, up: 2, down: 1 },
-    keep: { left: 3, right: 3, up: 2, down: 1 },
+    kind: K_ROOT, word: 'great-root', biome: 'tallwood', pic: [250, 250, 125, 249],
+    foot: [-1, 0, 0, 0, 1, 0, -2, -1, -1, -1, 0, -1, 1, -1, 2, -1], clears: true, knoll: false, deep: 8, below: 7, side: 4,
+    clear: { left: 3, right: 3, up: 2, down: 1 }, keep: { left: 3, right: 3, up: 2, down: 1 },
   },
 ];
 // Tiles a site keeps from its slot's border: more than the widest keep-off box, so no box crosses into a neighbour land.

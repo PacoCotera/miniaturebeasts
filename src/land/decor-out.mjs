@@ -119,20 +119,23 @@ function hollow_props(D, x0, y0, x1, y1, out) {
       sites.y[i] <= y1) prop_push(out, K_HOLLOW, sites.x[i], sites.y[i], FAM_LANDMARK, -1);
 }
 
-// The Watch Stone and the Great Root of the rectangle (cluster -6).
-function landmark_props(decor, x0, y0, x1, y1, out) {
+// The Watch Stone and the Great Root inside the rectangle lmk_sites_in was asked for (cluster -6).
+function landmark_props(decor, out) {
   const sites = decor.lmkSites;
-  lmk_sites_in(decor, x0, y0, x1, y1);
-  for (let i = 0; i < sites.count; i++) if (sites.x[i] >= x0 && sites.x[i] <= x1 && sites.y[i] >= y0 &&
-      sites.y[i] <= y1) prop_push(out, sites.kind[i], sites.x[i], sites.y[i], FAM_LANDMARK, -6);
+  for (let i = 0; i < sites.count; i++) {
+    if (sites.x[i] >= sites.left && sites.x[i] <= sites.right && sites.y[i] >= sites.top && sites.y[i] <= sites.bottom) {
+      prop_push(out, sites.kind[i], sites.x[i], sites.y[i], FAM_LANDMARK, -6);
+    }
+  }
 }
 
-// The scrub shrubs, the biome grounds' rocks, the Hollow Tree and the other landmarks of the rectangle.
+// The scrub shrubs, the biome grounds' rocks, the Hollow Tree and the Watch Stone and the Great Root (cluster -6) of the rectangle.
 function other_props(D, x0, y0, x1, y1, out) {
   shrub_props(D, x0, y0, x1, y1, out);
   ground_props(D, x0, y0, x1, y1, out);
   hollow_props(D, x0, y0, x1, y1, out);
-  landmark_props(D, x0, y0, x1, y1, out);
+  lmk_sites_in(D, x0, y0, x1, y1);
+  landmark_props(D, out);
 }
 
 // The trees a landmark clears (the Great Root's box) are left out of the list, in order: never moved.

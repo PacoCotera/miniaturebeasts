@@ -128,6 +128,10 @@ function site_state(decor, slot, k) {
 export function lmk_sites_in(decor, x0, y0, x1, y1) {
   const land = decor.L, out = decor.lmkSites;
   out.count = 0;
+  out.left = x0;
+  out.top = y0;
+  out.right = x1;
+  out.bottom = y1;
   for (let slot = 0; slot < land.nslots; slot++) {
     if (land.sx1[slot] < x0 || land.sx0[slot] > x1 || land.sy1[slot] < y0 || land.sy0[slot] > y1) continue;
     for (let k = 0; k < KINDS; k++) {
