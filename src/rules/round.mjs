@@ -25,6 +25,7 @@ import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
 import { cr_can_stand, cr_manhattan, cr_apart, cr_tile_sheltered } from './cr-step.mjs';
 import { haunts_stand, haunts_beside, haunts_side } from './haunts.mjs';
+import { TILE_KEY } from '../data/creatures.mjs';
 import { sites_place } from './sites.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
 import { sites_rupar_place, sites_rupar_bank, sites_rupar_spread, sites_tuliko_place } from './sites-rupar.mjs';
@@ -349,6 +350,12 @@ export function sway_mark(game, i) {
 // Is PLACE_AT, as drawn, a fruit bush (the Rupar's morning place where the place has a bush)?
 function at_bush(level) {
   return level.feat_at[PLACE_AT.y[0] * level.grid.width + PLACE_AT.x[0]] !== 0 ? 1 : 0;
+}
+
+// The tile (y * TILE_KEY + x) of the thing itself that place `which` of `id` is (the hole, the flowers, the long grass, the trunk, the
+// burrow, the rocks), not where she stands by it; -1 when she has no such place.
+export function round_places_thing(level, id, which) {
+  return id >= ID_MAX || place_drawn(level, id, which) === 0 ? -1 : PLACE_AT.y[0] * TILE_KEY + PLACE_AT.x[0];
 }
 
 // The tile creature `self` (-1 for one not yet made) stands at for the place `which` (a PLACE_*) of Tuikis or Rupar `id`: the place's

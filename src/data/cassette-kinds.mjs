@@ -16,3 +16,5 @@ export const CASSETTE_NO_OWNER = -1;  // no wild one owns it yet: it lies by the
 // Where it lies, as the Station's sentence says it: 0 by her place (her bed, her bush), 1 where she stops (no bush in her place).
 export const CASSETTE_SPOT_PLACE = 0;
 export const CASSETTE_SPOT_STOPS = 1;
+// A kind's cassette lies at most this many tiles from the thing its words name (hole, flowers, grass, trunk, burrow, rocks).
+export const CASSETTE_REACH = 2;

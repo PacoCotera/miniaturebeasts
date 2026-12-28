@@ -7,7 +7,7 @@ import {
   WORD_NIGHT_CASSETTE, WORD_CASSETTE_LIES,
 } from '../data/cassette-words.mjs';
 import { cassette_sp, cassette_spot, cassette_name_no } from '../state/cassette.mjs';
-import { CASSETTE_LOOKS_MAX } from '../data/cassette.mjs';
+import { CASSETTE_LOOKS_MAX, CASSETTE_CARD_ROOM } from '../data/cassette.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { MID } from './text.mjs';
 import { type_w, type_clean } from './type.mjs';
@@ -33,7 +33,10 @@ export function cassette_title(cassettes, k) {
 export function cassette_card_lines(st) {
   const k = st.msg_a;
   const rare = st.cassettes.rare[k] === 1;
-  const by = cassette_place(st.cassettes, k) + (rare ? WORD_CASSETTE_RARE_BY : WORD_CASSETTE_BY);
+  const tail = rare ? WORD_CASSETTE_RARE_BY : WORD_CASSETTE_BY;
+  const place = cassette_place(st.cassettes, k);
+  // the place line never cuts: when "place · one copy of each" does not fit the card, the tail stands on a line of its own ("\n")
+  const by = type_w(type_clean(place + tail), false, 2) <= CASSETTE_CARD_ROOM ? place + tail : place + '\n' + tail.slice(MID.length);
   const lines = [cassette_title(st.cassettes, k), by];
   for (let i = 0; i < st.cassettes.look_n[k]; i++) lines.push(st.cassettes.look_words[k * CASSETTE_LOOKS_MAX + i]);
   lines.push(WORD_CASSETTE_TAKE);
@@ -42,7 +45,7 @@ export function cassette_card_lines(st) {
 
 // The same card as one line, for what reads the message as a line (the replays).
 export function cassette_card_text(st) {
-  return cassette_card_lines(st).join(MID);
+  return cassette_card_lines(st).join(MID).replace('\n', MID);
 }
 
 export function cassette_full() {

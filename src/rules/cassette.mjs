@@ -11,6 +11,7 @@ import {
 } from '../data/cassette.mjs';
 import {
   CASSETTE_SP_LOIKA, CASSETTE_BLOCK_SP, CASSETTE_BLOCK_PLACE, CASSETTE_KNOWN_STEPS, CASSETTE_SPOT_PLACE, CASSETTE_SPOT_STOPS,
+  CASSETTE_REACH,
 } from '../data/cassette-kinds.mjs';
 import { game_here, game_events_clear, game_msg_clear, game_count_press, game_set_msg } from '../state/game.mjs';
 import { book_lies } from './book.mjs';
@@ -20,10 +21,11 @@ import { hold_stack_count } from '../state/hold.mjs';
 import {
   cassette_put, cassette_own, cassette_take, cassette_card_set, cassette_visit_set, cassette_carried, cassette_waits, cassette_at,
 } from '../state/cassette.mjs';
+import { STAND_RING } from '../data/creatures.mjs';
 import { haunt_tile, bed_kept } from './bed.mjs';
 import { haunts_beside } from './haunts.mjs';
 import { round_last_bush } from './pod-stop.mjs';
-import { round_places_stand } from './round.mjs';
+import { round_places_thing } from './round.mjs';
 import { stand_haunt_free, stand_on, STAND_SET, STAND_POD, STAND_SLAB, STAND_LEFT } from './stand.mjs';
 
 // Does he know wild one `id` of kind `sp`? A Loika: all three habits noted (the bar her own pod stands on). Any other kind: one habit.
@@ -61,10 +63,13 @@ function spot_free(ctx, x, y) {
   return 1;
 }
 
-// The free tile (y * 256 + x) nearest `at` (y * 256 + x), never its own tile; -1 when none lies near.
-function beside(game, lv, at) {
+// The free tile (y * 256 + x) nearest `at` (y * 256 + x), never its own tile, at most `reach` tiles from it; -1 when none lies near.
+function beside(game, lv, at, reach = STAND_RING) {
   const near = haunts_beside(at & 255, at >> 8, spot_free, { game, lv, self: -1 });
-  return near < 0 ? -1 : (near >> 6) * 256 + (near & 63);   // haunts_beside's tile is y * TILE_KEY (64) + x
+  if (near < 0) return -1;
+  const x = near & 63, y = near >> 6;
+  const apart = Math.max(Math.abs(x - (at & 255)), Math.abs(y - (at >> 8)));
+  return apart > reach ? -1 : y * 256 + x;   // haunts_beside's tile is y * TILE_KEY (64) + x
 }
 
 // Where cassette of kind `sp` lies for creature `i` of this place: { tile (y * 256 + x), spot }, tile -1 when no free tile is near.
@@ -79,8 +84,8 @@ function place_of(game, lv, i, sp, block) {
     return { tile: kept >= 0 ? beside(game, lv, kept) : -1, spot: CASSETTE_SPOT_PLACE };
   }
   if (CASSETTE_BLOCK_PLACE[block] >= 0) {   // the other kinds: beside the tile of her place, as her round draws it
-    const stand = round_places_stand(game, lv, pl.cr_id[i], i, CASSETTE_BLOCK_PLACE[block]);
-    return { tile: stand < 0 ? -1 : beside(game, lv, (stand >> 6) * 256 + (stand & 63)), spot: CASSETTE_SPOT_PLACE };
+    const thing = round_places_thing(lv, pl.cr_id[i], CASSETTE_BLOCK_PLACE[block]);
+    return { tile: thing < 0 ? -1 : beside(game, lv, (thing >> 6) * 256 + (thing & 63), CASSETTE_REACH), spot: CASSETTE_SPOT_PLACE };
   }
   const slot = round_last_bush(game, lv, pl.cr_id[i]);
   if (slot >= 0) return { tile: beside(game, lv, lv.feat_y[slot] * 256 + lv.feat_x[slot]), spot: CASSETTE_SPOT_PLACE };
