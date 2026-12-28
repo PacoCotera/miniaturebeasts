@@ -271,6 +271,8 @@ function test_tools(ctx) {
       });
       carried.forEach((k) => cassette_take(game.cassette, k));   // these ride in the satchel, in the Case
       ctx.redraw();
+      const c = game.cassette;   // where each lies, for the script to read
+      return { slot: game.slot, cell: game.cell, state: Array.from(c.state), land: Array.from(c.land), cassette_cell: Array.from(c.cell), x: Array.from(c.x), y: Array.from(c.y) };
     },
     // wild one `id` is met and named with name number `no` (kind * 256 + its place in the kind's table), as at first sight
     meet: (id, no) => { night_met_add(ctx.play.game.night, id, no); ctx.redraw(); },
