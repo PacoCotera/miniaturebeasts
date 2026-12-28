@@ -37,11 +37,11 @@ function sweep_beat(game, cell) {
   return 0;
 }
 
-// The SWEEP_* bits of the cell: that it was read, its slow beat, its charged stone, or (none charged) its warm stone: the bolt wins where a place has both.
+// The SWEEP_* bits of the cell: that it was read (kept if a Call set it; a sweep never sets it), its slow beat, its charged stone, or (none charged) its warm stone: the bolt wins where a place has both.
 function sweep_signs(game, cell) {
   const charged = game.world !== null && stones_charged(game, game.world, cell) === 1;
   const warm = !charged && game.world !== null && stones_warm(game, game.world, cell) === 1;
-  return SWEEP_READ | (sweep_beat(game, cell) === 1 ? SWEEP_BEAT : 0) | (charged ? SWEEP_BOLT : 0) | (warm ? SWEEP_WARM : 0);
+  return (game_place(game, cell).signs & SWEEP_READ) | (sweep_beat(game, cell) === 1 ? SWEEP_BEAT : 0) | (charged ? SWEEP_BOLT : 0) | (warm ? SWEEP_WARM : 0);
 }
 
 // The Probe reads the cell's signs now.

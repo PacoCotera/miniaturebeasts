@@ -5,7 +5,7 @@
 import { realm_cell_by, realm_land_kind } from '../state/realm.mjs';
 import { MSG_NEXT_DOOR } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN } from '../data/day.mjs';
-import { game_cell_lift, game_set_msg, game_is_named, game_place } from '../state/game.mjs';
+import { game_cell_lift, game_set_msg, game_is_named, game_place, game_sweep_mark_read } from '../state/game.mjs';
 import { game_knoll_read } from '../state/landmark-gift.mjs';
 import { sweep_show } from './sweep.mjs';
 import { landmark_found_kind } from './signs-marks.mjs';
@@ -57,7 +57,10 @@ function call_into(game, world, cell, peek, radius) {
 function read_eight(game, world) {
   for (let peek = 0; peek < 8; peek++) {
     const cell = realm_cell_by(game.cell, PEEK_DX[peek], PEEK_DY[peek]);
-    if (cell >= 0 && (!world.realm.water[cell] || world.realm.pass[cell])) sweep_show(game, cell);
+    if (cell >= 0 && (!world.realm.water[cell] || world.realm.pass[cell])) {
+      game_sweep_mark_read(game, cell);
+      sweep_show(game, cell);
+    }
   }
 }
 

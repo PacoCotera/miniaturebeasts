@@ -8,6 +8,7 @@ import { EV_NONE, MSG_NONE } from '../data/codes.mjs';
 import { MAP_CELLS, PLACE_RECS, PHASE_START, NAMED_MAX } from '../data/expedition.mjs';
 import { NOTE_MAX } from '../data/day.mjs';
 import { game_note_room } from './note-say.mjs';
+import { SWEEP_READ } from '../data/map.mjs';
 import { CALLS_MAX } from '../data/save-limits.mjs';
 import { hold_new } from './hold.mjs';
 import { place_new } from './place.mjs';
@@ -370,6 +371,11 @@ export function game_map_been(game, cell) {
 export function game_set_entered(game, slot) {
   game.place[slot].entered = 1;
   game.place[slot].seen_day = game.days;
+}
+
+// A Call read the place: the map draws it one step lighter until he walks it (the next sweep keeps the bit).
+export function game_sweep_mark_read(game, slot) {
+  game_place(game, slot).signs |= SWEEP_READ;
 }
 
 // The Probe's sweep read the kinds `kinds` (one bit a kind number) of tracks and the SWEEP_* bits `signs` in the place on this world turn;
