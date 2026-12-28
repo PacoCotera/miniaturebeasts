@@ -12,7 +12,7 @@ import { HOW_NIGHT } from '../data/night.mjs';
 import {
   game_events_clear, game_msg_clear, game_set_msg, game_emit, game_set_phase, game_set_carry, game_count_exp, game_here, game_last_in_take,
 } from '../state/game.mjs';
-import { GS_NONE } from '../data/hold.mjs';
+import { GS_NONE, MAT_D } from '../data/hold.mjs';
 import {
   hold_clear, hold_pod_take, podw_put_her, podw_set_id, podw_set_night, end_places, end_hold_empty, end_sleeper, end_branch
 } from '../state/hold.mjs';
@@ -183,12 +183,13 @@ export function end_run(game, world) {
   end_weather(game, branch, trip);
   const days = end_days(game);
   const tier = walk_tier(game, world);
+  const data = game.hold.mat[MAT_D];   // the Data the hold carries home: the card's yield line says what the crate's tile says
   game_set_phase(game, PHASE_SEALED);
   end_plates(game, branch);   // a break: nothing is sealed, the hold is emptied and the plates are 0, explored or not
   // nothing explored and no night passed: the world waits, the finds stay in the hold (a break loses them), the expedition's number holds
   if (places === 0 && waited_day(game)) {
     const waited = report_kind(branch, REP_WAITED);
-    report_set(game.report, { kind: waited, number: expedition_count, days, places, tier, data: 0, acts: game.moments }, NO_CRATE);
+    report_set(game.report, { kind: waited, number: expedition_count, days, places, tier, data, acts: game.moments }, NO_CRATE);
     trip_walk_clear(game.trip);
     game_emit(game, EV_ENDED, branch, -1);
     return branch;
@@ -198,7 +199,7 @@ export function end_run(game, world) {
   dock_trip_note(game, world, expedition_count, days, places);   // every ended expedition is a trip for the Station, an empty one too
   const kind = end_seal(game, world, branch, expedition_count, trip);
   trip_walk_clear(game.trip);
-  report_set(game.report, { kind, number: expedition_count, days, places, tier, data: 0, acts: game.moments }, SEAL);
+  report_set(game.report, { kind, number: expedition_count, days, places, tier, data, acts: game.moments }, SEAL);
   game_emit(game, EV_ENDED, branch, SEAL.sealed);
   return branch;
 }
