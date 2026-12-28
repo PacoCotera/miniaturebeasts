@@ -14,7 +14,6 @@ import { pods_put_check, pods_hills_place } from './pods.mjs';
 import { PUT_NONE } from '../data/hold.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
 import { LANDK_HILLS, LANDK_TALLWOOD } from '../data/map.mjs';
-import { SP_UNTUVA, SP_TULIKO } from '../data/species.mjs';
 import { PHASE_SEALED, REP_SEALED } from '../data/end.mjs';
 import { COST_MAP_STEP, PART_NIGHT } from '../data/day.mjs';
 import { night_fall_elsewhere } from './night.mjs';
@@ -155,8 +154,7 @@ function arrive_place(game, world, slot) {
 // He came into the Hills or the Tallwood from another land: the land's own kind stands where he can walk to her (rules/spawn-meets.mjs).
 function meets_arrive(game, world, slot) {
   const land = realm_land_kind(world.realm, world.slot);
-  if (land === LANDK_HILLS) spawn_meets(game, world.lv[slot], SP_UNTUVA);
-  else if (land === LANDK_TALLWOOD) spawn_meets(game, world.lv[slot], SP_TULIKO);
+  if (land === LANDK_HILLS || land === LANDK_TALLWOOD) spawn_meets(game, world.lv[slot], land);
 }
 
 // He is in the place of the cell he stands in, at its way in (`entry`, as y * 256 + x): its veil is as he left it, the veil lifts round

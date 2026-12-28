@@ -1,11 +1,13 @@
-// The land's own kind meets him where he comes down. He crosses into the Hills or the Tallwood from another land (rules/expedition.mjs
-// arrive, after the landing): when the place holds the land's own kind (`kind`: the Untuva, the Tuliko) and none of hers stands on ground he
-// can walk to from where he stands, within MEET_NEAR tiles of him, the nearest of hers is put on such ground, MEET_FROM or more tiles from
-// him, in his sight and on the screen when a tile there fits. The others stay. Her places for the parts of day are not changed: she walks
-// back to them as any wild one does.
+// The land's own kind meets him where he comes down. He crosses into the Hills or the Tallwood (`land`) from another land
+// (rules/expedition.mjs cross_step, after the landing). When the place holds the land's own kind (the first of its row in
+// data/home-kinds.mjs OPEN_KINDS: the Untuva, the Tuliko) and none of hers stands on ground he can walk to from where he
+// stands, within MEET_NEAR tiles of him, the nearest of hers is put on such ground, MEET_FROM or more tiles from him, in his
+// sight and on the screen when a tile there fits. The others stay. Her places for the parts of day are not changed: she
+// walks back to them as any wild one does.
 import { cheb } from './cheb.mjs';
-import { TILE_KEY } from '../data/creatures.mjs';
 import { PLACE_MAX_W, PLACE_MAX_H, DIR_COUNT, DIR_DX, DIR_DY, WHY_OPEN } from '../data/walk.mjs';
+import { LANDK_HILLS } from '../data/map.mjs';
+import { OPEN_KINDS } from '../data/home-kinds.mjs';
 import { walk_check } from '../state/edge.mjs';
 import { game_here } from '../state/game.mjs';
 import { game_cr_slide } from '../state/creature-turn.mjs';
@@ -60,7 +62,7 @@ function meets_tile(game, level) {
       if (!meets_fits(game, level, x, y)) continue;
       const shown = sight_reaches(game, x, y) === 1 && first_shown(game, level, x, y) === 1;
       const key = (shown ? 0 : NOT_SEEN) + cheb(x, y, game.x, game.y) * 4096 + y * 64 + x;
-      if (key < best_key) { best_key = key; best = y * TILE_KEY + x; }
+      if (key < best_key) { best_key = key; best = y * grid.width + x; }
     }
   }
   return best;
@@ -80,11 +82,14 @@ function meets_nearest(game, level, kind) {
   return nearest;
 }
 
-export function spawn_meets(game, level, kind) {
+const OPEN_ROW = 4;                // the kinds of a land in OPEN_KINDS: a row of four, the Hills' first, then the Tallwood's
+
+export function spawn_meets(game, level, land) {
   if (!level.cw || game.x < 0) return;
+  const kind = OPEN_KINDS[(land - LANDK_HILLS) * OPEN_ROW];
   walked_fill(level, game.x, game.y);
   const nearest = meets_nearest(game, level, kind);
   if (nearest < 0) return;
   const tile = meets_tile(game, level);
-  if (tile >= 0) game_cr_slide(game, nearest, tile % TILE_KEY, (tile / TILE_KEY) | 0, 0);
+  if (tile >= 0) game_cr_slide(game, nearest, tile % level.grid.width, (tile / level.grid.width) | 0, 0);
 }
