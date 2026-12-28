@@ -38,6 +38,8 @@ import {
   PROBE_ICON_PROBE, PROBE_ICON_HER, PROBE_ICON_MAP, PROBE_ICON_NEXT, PROBE_ICON_RIDING, PROBE_ICON_WORLD, PROBE_ICON_WAIT,
 } from './data/probe.mjs';
 import { POD_SHELL_COUNT, LAND_MEADOWS } from './data/hold.mjs';
+import { CASSETTE_BLOCK } from './data/cassette.mjs';
+import { CASSETTE_BLOCK_CODE } from './data/cassette-kinds.mjs';
 import { VIEW_W, VIEW_H, COVER_CLEAR } from './data/walk.mjs';
 import { MAPFILE_TILES_W, MAPFILE_TILES_H } from './data/mapfile.mjs';
 import { FACE_DAY_ONE, FACE_DAY_TWO, FACE_SKETCH, FACE_CUT } from './data/day.mjs';
@@ -416,7 +418,7 @@ export async function cassettes_open(game, seed) {
 let cassettes_kept = null;
 export async function cassettes_read(seed) {
   if (cassettes_kept !== null && cassettes_kept.seed === seed) return cassettes_kept.rows;
-  const rows = await cassettes_make(seed);
+  const rows = (await cassettes_make(seed, CASSETTE_BLOCK_CODE)).map((row) => ({ ...row, no: row.block * CASSETTE_BLOCK + row.place }));
   cassettes_kept = rows.length === 0 ? null : { seed, rows };
   return rows;
 }

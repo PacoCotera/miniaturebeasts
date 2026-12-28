@@ -16,7 +16,8 @@ import { SP_N } from '../../data/species.mjs';
 import { SWEEP_ALL, MARK_SHAPES } from '../../data/map.mjs';
 import { TILE_KEY } from '../../data/creatures.mjs';
 import { DUG_DONE } from '../../data/dug.mjs';
-import { CASSETTE_HOME, CASSETTE_SPOT_STOPS } from '../../data/cassette.mjs';
+import { CASSETTE_HOME } from '../../data/cassette.mjs';
+import { CASSETTE_SPOT_STOPS } from '../../data/cassette-kinds.mjs';
 import { PARTNER_AWAY } from '../../data/partner.mjs';
 import { MIBI_VIGOUR_MASK, MIBI_ELDER_BIT } from '../../data/dock.mjs';
 

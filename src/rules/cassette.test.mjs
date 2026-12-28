@@ -24,8 +24,8 @@ import { load_map, write_map } from '../state/restore-map.mjs';
 import { save_new } from '../store/save/record.mjs';
 import { codec_write, codec_read } from '../store/save/codec.mjs';
 import { HAB_SLEEP, HAB_CALM, HAB_SHAKE, REC_NOTED } from '../data/habit.mjs';
-import { SP_LOIKA, SP_UNTUVA } from '../data/species.mjs';
 import { CASSETTE_BLOCK } from '../data/cassette.mjs';
+import { CASSETTE_SP_LOIKA as SP_LOIKA } from '../data/cassette-kinds.mjs';
 import { HINT_BED } from '../data/diet.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
 import { CASSETTE_WAITS, CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_HOME, CASSETTE_NONE } from '../data/cassette.mjs';
@@ -156,6 +156,18 @@ test('the front of the tile it lies on is the cassette; ✓ looks, then takes', 
   cassettes_after_act(game, lv);   // taken once: it does not come back
   assert.equal(game.cassette.state[0], CASSETTE_CARRIED);
   assert.equal(cassette_carried(game.cassette), 1);
+});
+
+test('a cassette lying in one land is not found in another land\'s same cell', () => {
+  const { game, lv } = field();
+  note(game, [HAB_SLEEP, HAB_CALM, HAB_SHAKE]);
+  cassettes_after_act(game, lv);
+  assert.equal(cassette_at(game.cassette, game.trip.atlas, CELL, 3, 2), 0);
+  assert.equal(cassette_at(game.cassette, game.trip.atlas + 1, CELL, 3, 2), CASSETTE_NONE);
+  game.trip.atlas += 1;   // he is in another land: nothing lies in front of him in the same cell
+  const front = front_new();
+  front_at(game, lv, 3, 2, front);
+  assert.equal(front.kind, FRONT_NONE);
 });
 
 test('the card shuts with its close', () => {

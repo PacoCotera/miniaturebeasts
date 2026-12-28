@@ -89,6 +89,13 @@ export function round_bush(level, id, stop) {
   return stop === 1 ? second : bush_nearest(level, second, first, second);
 }
 
+// The stop of an Untuva's round she made last today (her first when none is made).
+export function round_last_stop(game, id) {
+  const record = night_round_of(game.night, id);
+  for (let stop = ROUND_STOPS - 1; stop > 0; stop--) if ((record & (1 << stop)) !== 0) return stop;
+  return 0;
+}
+
 // How much light into the part she sets out for her stop: ROUND_SET_MIN to ROUND_SET_MIN + ROUND_SET_SPAN - 1, her own moment by the
 // seed, her id and the night (`turn`).
 export function round_set_out(level, id, turn, stop) {

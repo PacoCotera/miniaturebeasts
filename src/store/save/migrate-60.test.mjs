@@ -7,7 +7,8 @@ import { save_new } from './record.mjs';
 import { codec_write, codec_read } from './codec.mjs';
 import { SAVE_OK, SAVE_FORMAT } from '../../data/save-limits.mjs';
 import { LAND_MEADOWS } from '../../data/hold.mjs';
-import { CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_MAX, CASSETTE_SPOT_STOPS } from '../../data/cassette.mjs';
+import { CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_MAX } from '../../data/cassette.mjs';
+import { CASSETTE_SPOT_STOPS } from '../../data/cassette-kinds.mjs';
 
 test('owner, land and spot of an Untuva\'s cassette round-trip, in her kind\'s block', () => {
   const rec = save_new();

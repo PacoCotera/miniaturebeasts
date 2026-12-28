@@ -5,8 +5,8 @@
 // kind's block of CASSETTE_BLOCK numbers (data/cassette.mjs) says its kind.
 import {
   CASSETTE_MAX, CASSETTE_LOOKS_MAX, CASSETTE_WAITS, CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_HOME, CASSETTE_NONE, CASSETTE_BLOCK,
-  CASSETTE_BLOCK_SP, CASSETTE_NO_OWNER,
 } from '../data/cassette.mjs';
+import { CASSETTE_BLOCK_SP, CASSETTE_NO_OWNER } from '../data/cassette-kinds.mjs';
 import { LAND_MEADOWS } from '../data/hold.mjs';
 import { loika_name } from '../data/loika-names.mjs';
 import { WORD_GROUND } from '../data/hold-words.mjs';
@@ -129,23 +129,26 @@ export function cassette_nth(cassettes, place) {
 }
 
 // The cassettes the Companion hands the Station at a dock, as the rows of the shared save's `cassettes` (platform/station-old.mjs): every
-// one in the satchel and every one already home, each with whose bed it was (the id and the name), what it carries (the words and the
-// Station's own genes) and the realm's seed. Written again at every dock: the Station keeps each once (state.mjs keepCassettes).
-function dock_row(cassettes, no, names, seed, code) {
-  const owner = cassettes.owner[no], ground = code >= 0 && code <= 3 ? WORD_GROUND[code] : undefined, words = [];
-  for (let i = 0; i < cassettes.look_n[no]; i++) words.push(cassettes.look_words[no * CASSETTE_LOOKS_MAX + i]);
-  // the lands' codes 0..3 are meadow, pond, rock, wood; a ford or a cliff names no place
-  const name = loika_name(names, owner);
-  return { no, seed, owner, name, words, spot: cassettes.spot[no], ...(ground ? { place: ground } : {}), cassette: cassettes.made[no] };
-}
-
-// `land`: the land codes by cell of the land in play (world.realm.land) and `slot` its atlas slot, to say where each was found there.
+// one in the satchel and every one already home, each with whose place it was by (the id and the name, the spot) and where it was found
+// (the land codes `land` by cell of the land in play, whose atlas slot is `slot`: 0..3 are meadow, pond, rock, wood; a ford or a cliff
+// names no place), what it carries (the words and the Station's own genes) and the realm's seed. Written again at every dock: the
+// Station keeps each once (state.mjs keepCassettes).
 export function cassette_dock_rows(cassettes, names, seed, land = null, slot = LAND_MEADOWS) {
   const rows = [];
-  for (let k = 0; k < cassettes.count; k++) {
-    if (cassettes.state[k] !== CASSETTE_CARRIED && cassettes.state[k] !== CASSETTE_HOME) continue;
-    const at = land && cassettes.cell[k] >= 0 && cassettes.land[k] === slot ? land[cassettes.cell[k]] : -1;
-    rows.push(dock_row(cassettes, k, names, seed, at));
+  for (let no = 0; no < cassettes.count; no++) {
+    if (cassettes.state[no] !== CASSETTE_CARRIED && cassettes.state[no] !== CASSETTE_HOME) continue;
+    const owner = cassettes.owner[no], row = { no, seed, owner, name: loika_name(names, owner), words: [], spot: cassettes.spot[no] };
+    for (let i = 0; i < cassettes.look_n[no]; i++) row.words.push(cassettes.look_words[no * CASSETTE_LOOKS_MAX + i]);
+    const ground = dock_ground(cassettes, no, land, slot);
+    if (ground !== undefined) row.place = ground;
+    row.cassette = cassettes.made[no];
+    rows.push(row);
   }
   return rows;
+}
+
+// The word of the ground cassette `no` was found on, when the land in play (its codes by cell `land`, atlas slot `slot`) is its land.
+function dock_ground(cassettes, no, land, slot) {
+  const code = land && cassettes.cell[no] >= 0 && cassettes.land[no] === slot ? land[cassettes.cell[no]] : -1;
+  return code >= 0 && code <= 3 ? WORD_GROUND[code] : undefined;
 }
