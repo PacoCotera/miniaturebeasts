@@ -142,10 +142,10 @@ export function dig_left(game, level, pod, sx, sy) {
   return 0;
 }
 
-// The slot of the midday bush of creature j of the place, or -1 for one that keeps no round.
+// The slot of the midday bush of creature j of the place, -1 when the place has no bush, or -2 for one that keeps no round.
 export function round_midday_bush(place, level, j) {
   const kept = (SP_FLAGS[place.cr_sp[j]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND && place.cr_id[j] < ID_MAX;
-  return kept ? round_bush(level, place.cr_id[j], 1) : -1;
+  return kept ? round_bush(level, place.cr_id[j], 1) : -2;
 }
 
 // Does creature i stand eating at her midday stop, in the midday part of day and no rain?
