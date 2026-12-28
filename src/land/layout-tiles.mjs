@@ -49,7 +49,7 @@ export function tiles_rim_bits(c) {
 
 function press_kind(kind) {
   if (PRESS_PROPS.includes(kind)) return 1;
-  return String(kind).startsWith('tree-') ? 2 : 0;
+  return String(kind).startsWith('tree-') || kind === 'great-root' ? 2 : 0;
 }
 
 // one prop's footprint: its tiles block (a trunk under a crown, else a rock) and take the press of the prop
