@@ -167,7 +167,7 @@
   "crate-lifting-176x138": {"sha256":"32252137dd40b922fa237a7d46cebc7cc5ca3511c92f27dc9fdbca6cfc5f7a92","signed":"pixel desk, art sign 8aceab5863"},
   "crate-lifting-256x200": {"sha256":"7030438600071c44590992787f8b4ee5babf82a69daa0e7c75c8d022ba981b27","signed":"pixel desk, art sign 8aceab5863"},
   "crate-open-432x272": {"sha256":"cc26646f912c05786d4433d641809ac46677f43114c94a410c6faa75247bd046","signed":"pixel desk, art sign 8aceab5863"},
-  "crate-open-done-230x176": {"sha256":"5db4a8e407352feb81cc57b4431b1633ef469a899a0c0017351ab2e19adaca24","signed":"art director, crate set (art/desk e1d5c667a)"},
+  "crate-open-done-230x176": {"sha256":"ade2f04391d18662579ca15ad15c8d8729f4bb0f2818325be69e8a17103f77f1","signed":"pixel desk, art sign b22edba680; edge.py then keep_seal.py"},
   "crate-opening-432x272": {"sha256":"cd6af2a1d93d3cf67a29285e6729a07ac5d65a85879d36264f9d54e83561666f","signed":"pixel desk, art sign 8aceab5863"},
   "crate-sealed-176x121": {"sha256":"a1621a3d2a38da8bc7ff038a0c535f5fe11d2c719ecf025667b2e4a36227929d","signed":"pixel df03c8d090, art cb834920b3"},
   "crate-sealed-176x121-done": {"sha256":"a5eb8fe35cdf0422d44a632b30aea32b32e1cc1b49117d829e1293131fcca748","signed":"pixel df03c8d090, art cb834920b3"},

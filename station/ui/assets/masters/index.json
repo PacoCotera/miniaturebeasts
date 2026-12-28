@@ -270,7 +270,7 @@
   "crate-lifting-176x138": {"group":"pods","w":176,"h":138,"bytes":27140,"sha":"32252137dd40"},
   "crate-lifting-256x200": {"group":"pods","w":256,"h":200,"bytes":50316,"sha":"703043860007"},
   "crate-open-432x272": {"group":"pods","w":432,"h":272,"bytes":158737,"sha":"cc26646f912c"},
-  "crate-open-done-230x176": {"group":"pods","w":230,"h":176,"bytes":58362,"sha":"5db4a8e40735"},
+  "crate-open-done-230x176": {"group":"pods","w":230,"h":176,"bytes":57457,"sha":"ade2f04391d1"},
   "crate-opening-432x272": {"group":"pods","w":432,"h":272,"bytes":152603,"sha":"cd6af2a1d93d"},
   "crate-sealed-176x121": {"group":"pods","w":176,"h":121,"bytes":25166,"sha":"a1621a3d2a38"},
   "crate-sealed-176x121-done": {"group":"pods","w":176,"h":121,"bytes":22388,"sha":"a5eb8fe35cdf"},
