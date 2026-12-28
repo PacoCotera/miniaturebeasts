@@ -150,9 +150,19 @@ const newcomerAwake = (ctx, mb, rules, now) => {
   return now >= hit.at && now < hit.at + (((secOf(rules.wake[group]) - at) % 86400 + 86400) % 86400) * 1000;
 };
 export function restHere(ctx, time, rules, list, on = null) {
-  const out = restOf(recordsOf(ctx, list), time, rules, upOf(ctx, time, rules, on)), now = Date.now();
+  const up = ctx.view === "idle" ? null : upOf(ctx, time, rules, on);   // the bed (Idle) has nobody up: every sleeper naps
+  const out = restOf(recordsOf(ctx, list), time, rules, up), now = Date.now();
   for (const mb of list) if (newcomerAwake(ctx, mb, rules, now)) out[String(mb.id)] = "awake";
   return out;
+}
+// Who is up now only because of the evening's rules, in whichever room: { id, round } (round: the newcomer, not the grown one), or null.
+// The room's foot says it; the grown one first.
+export function upNow(ctx, time, rules, on = null) {
+  const list = S.homeMibis(ctx.st, ctx.sv), plain = restOf(recordsOf(ctx, list), time, rules), now = Date.now();
+  const up = upOf(ctx, time, rules, on);
+  if (up != null && plain[up] === "asleep") return { id: up, round: false };
+  const kid = list.find((mb) => plain[String(mb.id)] === "asleep" && newcomerAwake(ctx, mb, rules, now));
+  return kid ? { id: String(kid.id), round: true } : null;
 }
 // Is she the one who is up in the evening right now (up only because of the rule: without it she would be asleep)? Asked just before her moment is offered.
 export const upInEvening = (ctx, time, rules, mibi) => upOf(ctx, time, rules) === String(mibi.id) && restOf(recordsOf(ctx, S.homeMibis(ctx.st, ctx.sv)), time, rules)[String(mibi.id)] === "asleep";
