@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miniature Beasts</title>
+<meta name="description" content="A small world, asleep under the fog. Call, and the fog steps back. Free, in your browser. No account.">
+<script>
+/* Set before first paint: night by the visitor's own clock; asleep unless motion is turned off. Without script the page is awake. */
+(function () {
+  var d = document.documentElement, h = new Date().getHours();
+  d.dataset.time = (h < 6 || h >= 20) ? 'night' : 'day';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('asleep');
+})();
+</script>
+<link rel="preload" href="fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="wordmark" href="./">Miniature Beasts</a>
+  <nav aria-label="Places">
+    <a href="#b3">World</a>
+    <a href="#b2">Game</a>
+    <a href="#b8">Book</a>
+    <a href="#devices">Devices</a>
+  </nav>
+  <a class="btn play" href="/play/"><span aria-hidden="true">✓</span> Play</a>
+</div></header>
+
+<main>
+<section class="hero" aria-labelledby="title">
+  <div class="pic">
+    <img src="assets/hero-1280.webp"
+         srcset="assets/hero-800.webp 800w, assets/hero-1280.webp 1280w, assets/hero-2400.webp 2400w"
+         sizes="(max-width: 760px) 150vw, 100vw"
+         width="1280" height="720" fetchpriority="high"
+         alt="A felted Loika on moss by a misty lake, looking up at a clover leaf.">
+    <div class="veil" aria-hidden="true"></div>
+    <div class="fog" aria-hidden="true"><i class="f1"></i><i class="f2"></i><i class="f3"></i></div>
+    <div class="dusk" aria-hidden="true"></div>
+    <button type="button" class="call" id="call" aria-label="Call">
+      <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 8a6 6 0 010 8M16 5a10 10 0 010 14"/></svg></span>
+      <span class="label">Call</span>
+    </button>
+  </div>
+  <div class="words">
+    <h1 id="title">A small world, <span>asleep under the fog.</span></h1>
+    <p class="lead">Call, and the fog steps back. Walk out, meet the mibis, and bring their pods home.</p>
+    <div class="actions">
+      <a class="btn play" id="play" href="/play/"><span aria-hidden="true">✓</span> Play</a>
+      <a class="btn ghost" href="#devices">The devices</a>
+    </div>
+    <p class="free">Free, in your browser. No account.</p>
+  </div>
+</section>
+
+<section class="scroll" aria-label="More of the page, to come">
+  <div class="wrap">
+    <ol>
+      <li id="b1">Fog and the Call</li>
+      <li id="b2">What it is, in one screen</li>
+      <li id="b3">Out into the land</li>
+      <li id="b4">A mibi met</li>
+      <li id="b5">The crate home</li>
+      <li id="b6">The Station in the evening</li>
+      <li id="devices">The devices</li>
+      <li id="b8">The book</li>
+      <li id="b9">Play, then the footer</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Places">
+  <a href="#b3"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 19l6-9 4 5 3-4 5 8z"/></svg></span>World</a>
+  <a href="#b2"><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="4"/><path d="M8 12h3M9.5 10.5v3"/></svg></span>Game</a>
+  <a class="tplay" href="/play/"><span class="ico" aria-hidden="true">✓</span>Play</a>
+  <a href="#b8"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 5h6a2 2 0 012 2v12a2 2 0 00-2-2H5zM19 5h-6v14a2 2 0 012-2h4z"/></svg></span>Book</a>
+  <a href="#devices"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><circle cx="12" cy="17" r="1"/></svg></span>Devices</a>
+</nav>
+
+<script src="site.js"></script>
+</body>
+</html>
