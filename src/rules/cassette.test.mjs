@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import {
   cassettes_after_act, cassettes_check, cassettes_confirm, cassettes_card_close, cassettes_under,
 } from './cassette.mjs';
-import { front_new, front_at, FRONT_CASSETTE, FRONT_NONE } from './front.mjs';
+import { front_new, front_at, FRONT_CASSETTE, FRONT_NONE, FRONT_BUSH, FRONT_STONE, FRONT_MARK, FRONT_POD } from './front.mjs';
 import { game_new, game_here } from '../state/game.mjs';
 import { cassette_set, cassette_at, cassette_carried, cassette_home, cassette_dock_rows } from '../state/cassette.mjs';
 import { night_fall } from './night.mjs';
@@ -152,6 +152,22 @@ test('standing on the cassette with nothing in front, the button is for it', () 
   game.x = 4; game.y = 3;
   front.kind = FRONT_NONE;
   assert.equal(cassettes_under(game, front), 0);
+});
+
+test('standing on the cassette, a bush, a stone or a mark in front does not hold it back; a pod does', () => {
+  const { game, lv } = field();
+  note(game, [HAB_SLEEP, HAB_CALM, HAB_SHAKE]);
+  cassettes_after_act(game, lv);
+  const front = front_new();
+  game.x = 3; game.y = 2;
+  for (const kind of [FRONT_BUSH, FRONT_STONE, FRONT_MARK]) {
+    front.kind = kind;
+    assert.equal(cassettes_under(game, front), 1);
+    assert.equal(front.kind, FRONT_CASSETTE);
+  }
+  front.kind = FRONT_POD;
+  assert.equal(cassettes_under(game, front), 0);
+  assert.equal(front.kind, FRONT_POD);
 });
 
 test('the front of the tile it lies on is the cassette; ✓ looks, then takes', () => {
