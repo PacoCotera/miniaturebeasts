@@ -13,8 +13,9 @@ import { cassette_set, cassette_at, cassette_carried, cassette_home, cassette_do
 import { night_fall } from './night.mjs';
 import { status_new, status_fill } from './status.mjs';
 import { lines_message } from '../ui/lines.mjs';
-import { loika_name } from '../data/loika-names.mjs';
-import { cassette_case_name, cassette_case_lines } from '../ui/cassette-lines.mjs';
+import { loika_name, loika_name_of } from '../data/loika-names.mjs';
+import { book_add } from '../state/book.mjs';
+import { cassette_case_name, cassette_case_lines, cassette_place, cassette_lies_of } from '../ui/cassette-lines.mjs';
 import { type_w, type_clean } from '../ui/type.mjs';
 
 import { night_rec_set, night_met_add } from '../state/night.mjs';
@@ -87,7 +88,7 @@ test('it lies on a free tile beside her bed, never on the bed and never on the p
   assert.equal(cassette_at(game.cassette, game.trip.atlas, CELL, 1, 1), 0);
 });
 
-test('one lies in a place at a time: the next waits until the first is taken, then lies on the free tile by its own owner\'s bed', () => {
+test('one a visit at most: the next waits until he has left the place, then lies on the free tile by its own owner\'s bed', () => {
   const { game, lv } = field();
   cassette_set(game.cassette, [{ no: 0, looks: ['a'] }, { no: 1, looks: ['b'] }]);
   wild(game, OWNER + 1, SP_LOIKA, 3, 3);
@@ -102,6 +103,11 @@ test('one lies in a place at a time: the next waits until the first is taken, th
   assert.equal(game.cassette.state[1], CASSETTE_WAITS);
   game.cassette.card = 0;
   cassettes_confirm(game, 0);
+  cassettes_after_act(game, lv);
+  assert.equal(game.cassette.state[1], CASSETTE_WAITS);   // one a visit at most: the first rides in the satchel, the second waits
+  game.cell = CELL + 1;   // he leaves the place and comes back
+  cassettes_after_act(game, lv);
+  game.cell = CELL;
   cassettes_after_act(game, lv);
   assert.equal(cassette_at(game.cassette, game.trip.atlas, CELL, 3, 2), 1);   // the first one is in the satchel: its tile is free again
   assert.equal(game.cassette.owner[1], OWNER + 1);   // by one who owned none
@@ -249,14 +255,14 @@ test('at a dock the carried cassette is handed over with its genes and leaves th
   cassettes_after_act(game, lv);
   game.cassette.card = 0;
   cassettes_confirm(game, 0);
-  const rows = cassette_dock_rows(game.cassette, game.night.name_no, game.trip.seed);
+  const rows = cassette_dock_rows(game.cassette, game.trip.seed);
   assert.equal(rows.length, 1);
   assert.deepEqual([rows[0].no, rows[0].seed, rows[0].owner, rows[0].words], [0, 77, OWNER, ['shade: light', 'markings: patches']]);
   assert.deepEqual(rows[0].cassette, { looks: { 'appearance.coat': 2 } });
   cassette_home(game.cassette);
   assert.equal(game.cassette.state[0], CASSETTE_HOME);
   assert.equal(cassette_carried(game.cassette), 0);
-  assert.equal(cassette_dock_rows(game.cassette, game.night.name_no, game.trip.seed).length, 1);
+  assert.equal(cassette_dock_rows(game.cassette, game.trip.seed).length, 1);
   const rec = save_new();
   write_map(rec, game);
   const back = game_new();
@@ -275,15 +281,13 @@ test('the dock row says where the cassette was found: its cell stays when it is 
   cassettes_confirm(game, 0);
   assert.equal(game.cassette.cell[0], cell);
   const land = new Uint8Array(cell + 1).fill(4); land[cell] = 1;   // a pond
-  assert.equal(cassette_dock_rows(game.cassette, game.night.name_no, 7, land)[0].place, 'pond');
+  assert.equal(cassette_dock_rows(game.cassette, 7, land)[0].place, 'pond');
   land[cell] = 4;   // water names no place
-  assert.equal('place' in cassette_dock_rows(game.cassette, game.night.name_no, 7, land)[0], false);
-  assert.equal('place' in cassette_dock_rows(game.cassette, game.night.name_no, 7)[0], false);
+  assert.equal('place' in cassette_dock_rows(game.cassette, 7, land)[0], false);
+  assert.equal('place' in cassette_dock_rows(game.cassette, 7)[0], false);
 });
 
 test('the Case says "A rare cassette" and its lines hold whole parts, the ordinary one packed', () => {
-  const names = new Uint8Array(100);
-  names[OWNER] = 30;   // Gale
   const game = game_new();
   cassette_set(game.cassette, [
     { no: 0, looks: ['signature size: past big'], rare: true },
@@ -291,10 +295,12 @@ test('the Case says "A rare cassette" and its lines hold whole parts, the ordina
   ]);
   game.cassette.owner[0] = OWNER;
   game.cassette.owner[1] = OWNER;
+  game.cassette.name[0] = 30;   // Gale
+  game.cassette.name[1] = 30;
   assert.equal(cassette_case_name(game.cassette, 0), 'A rare cassette · Loika');
   assert.equal(cassette_case_name(game.cassette, 1), 'A cassette · Loika');
-  assert.deepEqual(cassette_case_lines(game.cassette, names, 0, 340), ["by Gale's bed · one copy", 'signature size: past big']);
-  const [first, second] = cassette_case_lines(game.cassette, names, 1, 340);
+  assert.deepEqual(cassette_case_lines(game.cassette, 0, 340), ["by Gale's bed · one copy", 'signature size: past big']);
+  const [first, second] = cassette_case_lines(game.cassette, 1, 340);
   assert.equal(first + ' · ' + second, "by Gale's bed · leg girth: slim · eye spacing: close · tail length: short");
   for (const line of [first, second]) assert.ok(type_w(type_clean(line), false, 2) <= 340);
 });
@@ -317,4 +323,34 @@ test('a cassette that comes to lie is said once, with its owner, in a note and a
   cassettes_after_act(game, lv);   // a later visit
   assert.equal(game.note_n, 0);
   assert.equal(game.book.count, 1);
+});
+
+test('her name goes with the cassette: it reads the same in another land, over a save, and ids of another land own nothing here', () => {
+  const { game, lv } = field();
+  game.night.name_no[OWNER] = SP_LOIKA * 256 + 30;
+  note(game, [HAB_SLEEP, HAB_CALM, HAB_SHAKE]);
+  cassettes_after_act(game, lv);
+  const gale = loika_name_of(SP_LOIKA * 256 + 30);
+  assert.equal(cassette_place(game.cassette, 0), 'by ' + gale + "'s bed");
+  game.cassette.card = 0;
+  cassettes_confirm(game, 0);
+  game.trip.atlas = LAND_MEADOWS + 1;   // carried over a border: the land in play has other names
+  game.night.name_no.fill(0);
+  assert.equal(cassette_place(game.cassette, 0), 'by ' + gale + "'s bed");
+  const rec = save_new();
+  write_map(rec, game);
+  const back = game_new();
+  cassette_set(back.cassette, [{ no: 0, looks: ['shade: light'] }]);
+  load_map(codec_read(codec_write(rec)).record, back);
+  assert.equal(cassette_place(back.cassette, 0), 'by ' + gale + "'s bed");
+  assert.equal(cassette_dock_rows(back.cassette, 7)[0].name, gale);
+});
+
+test('an old Log row reads as it did: with no cassette of her land owning it, the row\'s own kept name and kind say the place', () => {
+  const { game } = field();
+  cassette_set(game.cassette, [{ no: 0, looks: ['a'] }, { no: 6, looks: ['b'] }]);   // an Untuva's cassette is the last, owner -1
+  game.cassette.owner[6] = 3;
+  const name = SP_LOIKA * 256 + 30;
+  book_add(game.book, { kind: BOOK_LIES, day: 1, turn: 0, part: 0, land: 0, atlas: LAND_MEADOWS, name, from: 0, who: OWNER });
+  assert.equal(cassette_lies_of(game, 0, name), 'Something lies by ' + loika_name_of(name) + "'s bed");
 });

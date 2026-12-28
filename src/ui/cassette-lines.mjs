@@ -8,15 +8,20 @@ import {
 } from '../data/cassette-words.mjs';
 import { cassette_sp } from '../state/cassette.mjs';
 import { CASSETTE_LOOKS_MAX } from '../data/cassette.mjs';
-import { loika_name } from '../data/loika-names.mjs';
+import { loika_name_of } from '../data/loika-names.mjs';
 import { MID } from './text.mjs';
 import { type_w, type_clean } from './type.mjs';
 
 // The place cassette `k` lies, as the editor's words say it: "by Gale's bed", "by Apricot's bush", "where Apricot naps".
-export function cassette_place(cassettes, names, k) {
-  const sp = cassette_sp(k), stops = cassettes.spot[k] === 1 && WORD_CASSETTE_PLACE_STOPS[sp] !== undefined;
+// Her name is the one the cassette keeps (names are per land).
+export function cassette_place(cassettes, k) {
+  return place_words(cassette_sp(k), cassettes.spot[k], cassettes.name[k]);
+}
+
+function place_words(sp, spot, name_no) {
+  const stops = spot === 1 && WORD_CASSETTE_PLACE_STOPS[sp] !== undefined;
   const words = stops ? WORD_CASSETTE_PLACE_STOPS[sp] : WORD_CASSETTE_PLACE[sp] ?? WORD_CASSETTE_PLACE[0];
-  return words[0] + loika_name(names, cassettes.owner[k]) + words[1];
+  return words[0] + loika_name_of(name_no) + words[1];
 }
 
 // The title with the kind as its small second word: "A cassette · Untuva".
@@ -28,7 +33,7 @@ export function cassette_title(cassettes, k) {
 export function cassette_card_lines(st) {
   const k = st.msg_a;
   const rare = st.cassettes.rare[k] === 1;
-  const by = cassette_place(st.cassettes, st.names, k) + (rare ? WORD_CASSETTE_RARE_BY : WORD_CASSETTE_BY);
+  const by = cassette_place(st.cassettes, k) + (rare ? WORD_CASSETTE_RARE_BY : WORD_CASSETTE_BY);
   const lines = [cassette_title(st.cassettes, k), by];
   for (let i = 0; i < st.cassettes.look_n[k]; i++) lines.push(st.cassettes.look_words[k * CASSETTE_LOOKS_MAX + i]);
   lines.push(WORD_CASSETTE_TAKE);
@@ -46,20 +51,22 @@ export function cassette_full() {
 
 // The nightfall line for a cassette in the satchel: whose it is.
 export function cassette_night(st) {
-  return WORD_NIGHT_CASSETTE[0] + loika_name(st.names, st.cassettes.owner[st.msg_a]) + WORD_NIGHT_CASSETTE[1];
+  return WORD_NIGHT_CASSETTE[0] + loika_name_of(st.cassettes.name[st.msg_a]) + WORD_NIGHT_CASSETTE[1];
 }
 
 // The line when cassette `st.msg_a` comes to lie: the place it is by.
 export function cassette_lies(st) {
-  return WORD_CASSETTE_LIES + cassette_place(st.cassettes, st.names, st.msg_a);
+  return WORD_CASSETTE_LIES + cassette_place(st.cassettes, st.msg_a);
 }
 
-// The Log's row for the cassette that lies by wild one `id`: the cassette she owns says the place; "a Loika's bed" when none is found.
-export function cassette_lies_of(game, id) {
-  const cassettes = game.cassette;
-  let k = 0;
-  while (k < cassettes.count - 1 && cassettes.owner[k] !== id) k++;
-  return WORD_CASSETTE_LIES + cassette_place(cassettes, game.night.name_no, k);
+// The Log's row `i` for the cassette that lies by wild one `id` of its land: the cassette she owns there says the place. An old row (a
+// cassette from before the owners were kept) finds none: it reads from the row's own kept name and that name's kind, a bed.
+export function cassette_lies_of(game, i, name_no) {
+  const cassettes = game.cassette, id = game.book.who[i];
+  for (let k = 0; k < cassettes.count; k++) {
+    if (cassettes.owner[k] === id && cassettes.land[k] === game.book.atlas[i]) return WORD_CASSETTE_LIES + cassette_place(cassettes, k);
+  }
+  return WORD_CASSETTE_LIES + place_words(name_no >> 8, 0, name_no);
 }
 
 export function cassette_took() {
@@ -74,9 +81,9 @@ export function cassette_case_name(cassettes, k) {
 // The two lines under the name, [first, second]: whose bed it is, then its looks, packed in order into lines of at most `room` screen
 // pixels with a part never cut. The rare one says "by Gale's bed · one copy" and then its look; an ordinary one's lines leave out
 // "one copy of each" (its card says it). A part that fits neither line is left out whole.
-export function cassette_case_lines(cassettes, names, k, room) {
+export function cassette_case_lines(cassettes, k, room) {
   const rare = cassettes.rare[k] === 1;
-  const parts = [cassette_place(cassettes, names, k) + (rare ? WORD_CASSETTE_RARE_BY : '')];
+  const parts = [cassette_place(cassettes, k) + (rare ? WORD_CASSETTE_RARE_BY : '')];
   for (let i = 0; i < cassettes.look_n[k]; i++) parts.push(cassettes.look_words[k * CASSETTE_LOOKS_MAX + i]);
   const lines = [];
   let line = '';

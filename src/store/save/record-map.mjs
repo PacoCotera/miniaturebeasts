@@ -34,6 +34,7 @@ export function map_rec_new() {
     // she stops). An older record's six are the Loika's block, all Meadows, owner -1.
     cassette_state: new Uint8Array(CASSETTE_MAX),
     cassette_owner: new Int16Array(CASSETTE_MAX).fill(-1),
+    cassette_name: new Uint16Array(CASSETTE_MAX),
     cassette_land: new Uint8Array(CASSETTE_MAX).fill(LAND_MEADOWS),
     cassette_spot: new Uint8Array(CASSETTE_MAX),
     cassette_cell: new Int16Array(CASSETTE_MAX).fill(-1),

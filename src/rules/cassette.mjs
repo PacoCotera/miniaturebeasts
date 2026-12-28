@@ -18,7 +18,7 @@ import { note_cassette_lies } from './notes.mjs';
 import { night_rec, night_is_named } from '../state/night.mjs';
 import { hold_stack_count } from '../state/hold.mjs';
 import {
-  cassette_put, cassette_own, cassette_take, cassette_card_set, cassette_carried, cassette_waits, cassette_at,
+  cassette_put, cassette_own, cassette_take, cassette_card_set, cassette_visit_set, cassette_carried, cassette_waits, cassette_at,
 } from '../state/cassette.mjs';
 import { haunt_tile, bed_kept } from './bed.mjs';
 import { haunts_beside } from './haunts.mjs';
@@ -41,9 +41,10 @@ function known_count(game, sp) {
   return count;
 }
 
-// Does wild one `id` own a cassette already (one lies by her, rides in the satchel or is home)?
-function owns(cassettes, id) {
-  for (let k = 0; k < cassettes.count; k++) if (cassettes.owner[k] === id) return 1;
+// Does wild one `id` of the land in play own a cassette already (one lies by her, rides in the satchel or is home)? Ids repeat in every land.
+function owns(game, id) {
+  const cassettes = game.cassette;
+  for (let k = 0; k < cassettes.count; k++) if (cassettes.owner[k] === id && cassettes.land[k] === game.trip.atlas) return 1;
   return 0;
 }
 
@@ -102,7 +103,7 @@ function candidate(game, sp) {
   for (let i = 0; i < pl.cr_n; i++) {
     const id = pl.cr_id[i];
     if (pl.cr_sp[i] !== sp || id >= ID_MAX || night_is_named(game.night, id) === 0 || game.night.home[id] !== 0) continue;
-    if (known(game, id, sp) === 1 && owns(game.cassette, id) === 0) return i;
+    if (known(game, id, sp) === 1 && owns(game, id) === 0) return i;
   }
   return -1;
 }
@@ -121,7 +122,8 @@ function put_next(game, lv, block, land) {
   const at = place_of(game, lv, who, sp);
   if (at.tile < 0) return 0;
   cassette_put(cassettes, k, game.trip.atlas, game.cell, at.tile);
-  cassette_own(cassettes, k, pl.cr_id[who], at.spot);
+  cassette_own(cassettes, k, pl.cr_id[who], at.spot, game.night.name_no[pl.cr_id[who]]);
+  cassette_visit_set(cassettes, game.cell);
   note_cassette_lies(game, k);
   book_lies(game, land, pl.cr_id[who]);
   return 1;
@@ -129,11 +131,13 @@ function put_next(game, lv, block, land) {
 
 // After an action in a place: of each kind the cassette that waits next comes to lie by a wild one of that kind who is here, whom he
 // knows, who is not gone home with him and who owns none, when he knows as many of the kind as the cassette's step asks; it lies on the
-// free tile by her place. None comes while another already lies in this place, so a visit leaves one at a time. It leaves the waiting
+// free tile by her place. None comes while another already lies in this place or one found here on this visit rides in the satchel, so a
+// visit leaves one at most; he must have left the place for the next to lie. It leaves the waiting
 // state here, so it is never said again, and the field says so once: a note after the act's own (shown on the next step when the box
 // holds the act's line) and a row in the Log. land: the place's land for the Log's row (0 when there is no realm).
 export function cassettes_after_act(game, lv, land = 0) {
-  if (lies_here(game) === 1) return;
+  if (game.cassette.visit !== game.cell) cassette_visit_set(game.cassette, -1);
+  if (lies_here(game) === 1 || game.cassette.visit === game.cell) return;
   for (let block = 0; block < CASSETTE_BLOCK_SP.length; block++) if (put_next(game, lv, block, land) === 1) return;
 }
 

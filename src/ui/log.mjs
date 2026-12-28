@@ -182,7 +182,7 @@ export function row_text(game, i) {
     if (keeps_routine(game, i) === 1) return WORD_LOG_MET[0] + name + WORD_LOG_MET[1];
     return kind_line(game, i) + WORD_LOG_CALL[0] + name + WORD_LOG_CALL[1];
   }
-  if (kind === BOOK_LIES) return cassette_lies_of(game, game.book.who[i]) + '.';
+  if (kind === BOOK_LIES) return cassette_lies_of(game, i, row_name_no(game, i)) + '.';
   if (kind === BOOK_KIND) return WORD_SPECIES_PLURAL[game.book.who[i]] + WORD_LOG_KIND;
   if (kind === BOOK_PRINTS) return WORD_LOG_PRINTS[0] + name + WORD_PRINTS_WAS_HERE + prints_when(game.book.when[i]) + WORD_LOG_PRINTS[1];
   return kind === BOOK_FED ? name + WORD_LOG_FED : note_row_text(game, i, name);
