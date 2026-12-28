@@ -150,7 +150,8 @@ const newcomerAwake = (ctx, mb, rules, now) => {
   return now >= hit.at && now < hit.at + (((secOf(rules.wake[group]) - at) % 86400 + 86400) % 86400) * 1000;
 };
 export function restHere(ctx, time, rules, list, on = null) {
-  const out = restOf(recordsOf(ctx, list), time, rules, upOf(ctx, time, rules, on)), now = Date.now();
+  const up = ctx.view === "idle" ? null : upOf(ctx, time, rules, on);   // the bed (Idle) has nobody up: every sleeper naps
+  const out = restOf(recordsOf(ctx, list), time, rules, up), now = Date.now();
   for (const mb of list) if (newcomerAwake(ctx, mb, rules, now)) out[String(mb.id)] = "awake";
   return out;
 }
