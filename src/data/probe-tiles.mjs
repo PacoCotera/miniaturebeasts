@@ -69,7 +69,7 @@ export const TILE_NAME = [
   "Gate · partner or tier 2",
   "Fog bank · calm inside",
   "Pod · found, not taken",
-  "Ring · how far your steps carry",
+  "Ring · wild ones inside hear you",
   "Line · trail or stream",
   "Pod in water · take it",
   "Gold tab · nearest find",
