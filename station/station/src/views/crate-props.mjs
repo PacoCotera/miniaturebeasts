@@ -212,10 +212,11 @@ function receiptRows(context, pods) {
   if (learned.landmarks.length) keep.push({ label: Rc.found, lines: [said(learned.landmarks.map((one) => one.name))] });
   const finds = crate.things.filter((one) => one.kind === "find").map((one) => one.find);
   // the finds' row gives way to what is left, but its label line is held back first, so the face can never drop the row
+  const pairing = pairingRow(context);   // measured with the others: its line is the last row, and it never pushes the finds off
   const floor = finds.length ? rowHeight(page, pitch, { label: "" }, lines) : 0;
-  const left = page.rows.foot - page.rows.y - [...rows, ...keep].reduce((sum, row) => sum + rowHeight(page, pitch, row, lines), 0);
+  const others = [...rows, ...keep, ...(pairing ? [pairing] : [])];
+  const left = page.rows.foot - page.rows.y - others.reduce((sum, row) => sum + rowHeight(page, pitch, row, lines), 0);
   if (finds.length) rows.push(...findRows(context, finds, Math.max(left, floor)));
-  const pairing = pairingRow(context);
   return [...rows, ...keep.map((row) => ({ ...row, keep: "yes" })), ...(pairing ? [pairing] : [])];
 }
 
@@ -290,6 +291,9 @@ export function crateBuild(model, spec) {
   } else if (!state.opened) {
     regions.sealed = { crate: pic(SEALED_PICTURES[0], [432, 272]), shadow: pic(SEALED_PICTURES[1], [432, 24]) };
     const count = crate.things.length;
+    // an empty crate has no receipt: the pairing time that came with its walk is said under its head, on the trip line
+    const came = count ? null : pairingRow({ st, Sg, crate });
+    if (came && !came.lines) regions.sub = [regions.sub, came.label].filter(Boolean).join(" \u00b7 ");
     const subject = !count ? Sg.more.nothing : count === 1 ? Sg.more.thingsOne : fill(Sg.more.things, { count: spell(count) });
     line = { ok: count ? Sg.open : lastWord(Sg, state), subject, back: count ? Sg.receipt : Sg.room, need: "" };
   } else {

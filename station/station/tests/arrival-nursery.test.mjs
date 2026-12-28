@@ -317,6 +317,24 @@ test("the receipt's pairing line: the names, a number past three, the short walk
   assert.ok(RW.pairTime && RW.pairTimeMany && RW.short && RW.shortNeed);
 });
 
+// pairing-two-2b: the pairing line is measured with the other rows, so a full receipt keeps its finds row; an empty crate says the line on its trip line.
+test("the pairing line never pushes the finds off a full receipt; an empty crate says it under its head", () => {
+  const crateSpec = ui("crate.json"), { host: h, result: r } = dock({ pods: [1], mibis: 3 });
+  showCrate(h, r, "home");
+  const c = h.ui.crate.crate, ids = h.st.mibis.map((mibi) => mibi.id), names = h.st.mibis.map((mibi) => mibi.name);
+  const find = (item) => ({ kind: "find", find: { name: "Truffle", item, habit: "calm", species: "S01" } });
+  c.things.push(find("whisker"), find("claw")); c.met = ["S01"]; c.habits = [1]; c.landmarks = ["Hollow Tree"]; c.landmarkKinds = [0]; c.pair = { came: ids };
+  h.ui.crate.receipt = true; h.ui.crate.opened = true;
+  const rows = crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec).props.regions.receipt.rows.map((row) => row.label);
+  assert.ok(rows.includes("Two finds") || rows.some((label) => label.includes("whisker")), rows.join(" | "));
+  assert.equal(rows.at(-1), `Pairing time again: ${names[0]}, ${names[1]} and ${names[2]} are rested.`);
+  const empty = dock({ pods: [], mibis: 3, trips: [{ n: 5, days: 1, walked: 1 }] });
+  empty.host.st.tripRecs.find((rec) => rec.num === 5).pair = { came: ids };   // what the dock's turnPairTime writes on the trip that decided it
+  showCrate(empty.host, empty.result, "home");
+  const sub = crateBuild({ st: empty.host.st, ui: empty.host.ui.crate, pods: Sg }, crateSpec).props.regions.sub;
+  assert.equal(sub, `Expedition 5 \u00b7 1 day \u00b7 1 place \u00b7 Pairing time again: ${names[0]}, ${names[1]} and ${names[2]} are rested.`);
+});
+
 // homecoming-3c: What you learned sits between the last lift and the receipt, and only the rows that have something are sent.
 test("What you learned: the kinds, the habits in the game's words and the landmarks with their pictures; a row with nothing is not sent; a trip that taught nothing skips it", () => {
   const crateSpec = ui("crate.json"), LW = crateSpec.strings.learned;
