@@ -3,7 +3,7 @@
 // of the day ends. Nothing here writes a record.
 import { game_here } from '../state/game.mjs';
 import { cheb } from './cheb.mjs';
-import { dig_left, stand_by_tile, round_midday_bush, round_midday_eating } from './round.mjs';
+import { dig_left, stand_by_tile, round_bush, round_last_stop, round_midday_bush, round_midday_eating } from './round.mjs';
 
 // The place's first pod that lies buried (a Call may have shown it: she stays by it until it is dug), or -1.
 export function round_pod(game) {
@@ -55,4 +55,9 @@ export function round_pod_watched(game, pod) {
   const place = game_here(game);
   for (let i = 0; i < place.cr_n; i++) if (round_pod_holds(game, i) === 1 && pod_near(game, i, pod) === 1) return 1;
   return 0;
+}
+
+// The level's slot of the bush of the stop an Untuva's round made last today (her first when none is made), or -1 when the place has none.
+export function round_last_bush(game, level, id) {
+  return round_bush(level, id, round_last_stop(game, id));
 }

@@ -106,7 +106,7 @@ test("the dock keeps each cassette the Companion brought home once, by realm and
   assert.equal(keepCassettes(st, sv), 1);
   assert.equal(keepCassettes(st, sv), 0);
   const genes = { looks: { "appearance.coat": 2 } };
-  const kept = { key: "77:1", seed: 77, no: 1, owner: 7, name: "Hazel", words: ["shade: light"], cassette: genes };
+  const kept = { key: "77:1", seed: 77, no: 1, owner: 7, name: "Hazel", words: ["shade: light"], spot: 0, cassette: genes };
   assert.deepEqual(st.cassettes, [kept]);
   assert.equal(keepCassettes({}, {}), 0);
 });
