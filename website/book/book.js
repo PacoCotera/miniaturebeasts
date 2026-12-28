@@ -105,7 +105,7 @@
   /* A swipe turns; a pinch does not (the browser zooms, and a page that is zoomed is panned, not turned). */
   function swipe() {
     var start = null;
-    stage.addEventListener('pointerdown', function (event) { start = { x: event.clientX, y: event.clientY }; });
+    stage.addEventListener('pointerdown', function (event) { if (event.pointerType === 'mouse') return; start = { x: event.clientX, y: event.clientY }; });
     stage.addEventListener('pointercancel', function () { start = null; });
     stage.addEventListener('pointerup', function (event) {
       if (!start) return;
@@ -127,7 +127,7 @@
     jumpForm.addEventListener('submit', function (event) {
       event.preventDefault();
       var number = parseInt(jumpInput.value, 10);
-      if (number) show(number);
+      if (number) { show(number); jumpInput.blur(); }
     });
     window.addEventListener('hashchange', function () { var number = pageFromAddress(); if (number && number !== page) show(number, true); });
     var onChange = function () { show(page); };
