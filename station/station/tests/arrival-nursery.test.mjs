@@ -17,6 +17,7 @@ import { startShow as showCrate } from "../src/intents/arrival.mjs";
 import { loadMasters } from "../src/masters.mjs";
 import { leave as leaveCrate, intent as crateIntent } from "../src/intents/crate.mjs";
 import { crateBuild } from "../src/views/crate-props.mjs";
+import { startCrate, toReceipt } from "../src/crate.mjs";
 import { nurseryIntent } from "../src/intents/nursery.mjs";
 import { createFocus } from "../../ui/focus.mjs";
 import { wordText } from "../src/look-words.mjs";
@@ -387,4 +388,24 @@ test("opening the crate asks for the Nursery's pictures and the pod layers at on
   const none = dock({ change: (crate) => { crate.pods = []; } }); showCrate(none.host, none.result, "home");
   await new Promise((done) => setImmediate(done));
   assert.ok(fetched.some((f) => f.startsWith("t-room")) && !fetched.some((f) => f.startsWith("t-nursery")), fetched.join());
+});
+
+// homecoming-4: the last receipt is kept (one, the newest replaces it) and read again from Home's Last trip: ✓ and ← both name the Companion's page.
+test("Last trip: the dock keeps the receipt; read again, its ✓ and ← come back to the Companion's page", () => {
+  const crateSpec = ui("crate.json"), W = crateSpec.strings.receiptWords;
+  const { host: h, result: r } = dock(); assert.equal(h.st.lastTrip, undefined);
+  showCrate(h, r, "home");
+  assert.equal(h.st.lastTrip.num, h.ui.crate.crate.num); assert.ok(h.st.lastTrip.things.length, "the receipt holds what came");
+  const again = startCrate(structuredClone(h.st.lastTrip), { from: "bench", arrival: null, said: null }); toReceipt(again);
+  const built = crateBuild({ st: h.st, ui: again, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec);
+  assert.equal(built.props.state, "receipt"); assert.equal(built.line.ok, W.toBench); assert.equal(built.line.back, crateSpec.strings.bench);  // homecoming-4c: the receipt is a record: the pods grown or let go are off the shelf, and it reads the same
+  const podsOf = (built) => built.props.regions.receipt.rows.find((row) => /pod/i.test(row.label)).lines.join();
+  const before = podsOf(built);
+  h.st.tray = []; h.st.lastTrip.things.forEach((thing) => { assert.ok(thing.kind !== "pod" || thing.pod, "each pod is kept with its kind"); });
+  const later = startCrate(structuredClone(h.st.lastTrip), { from: "bench", arrival: null, said: null }); toReceipt(later);
+  assert.equal(podsOf(crateBuild({ st: h.st, ui: later, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec)), before);
+  // a receipt kept by the earlier head (ids only) still opens and shows what it can
+  for (const thing of h.st.lastTrip.things) delete thing.pod;
+  const old = startCrate(structuredClone(h.st.lastTrip), { from: "bench", arrival: null, said: null }); toReceipt(old);
+  assert.equal(crateBuild({ st: h.st, ui: old, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec).props.state, "receipt");
 });
