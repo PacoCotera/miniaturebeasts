@@ -74,6 +74,7 @@ function press_new() {
     // writer: game_set_gait. The next step's gait (data/ease.mjs GAIT_*): a tapped arrow creeps, a held one's repeat walks. Not saved.
     gait: 0,
     calls: 0,                     // writer: game_count_call
+    knoll_read: -1,               // writer: game_knoll_read. The cell whose knoll top he Called from on this visit, -1 for none. Not saved.
     partner: -1,                  // writer: state/partner.mjs. The dock's mibi that walks with him, -1 for none. Not saved.
     msg_kind: MSG_NONE,           // writer: game_set_msg, game_msg_clear. What the message box says; the words are data/words.mjs's.
     msg_a: 0,
@@ -219,6 +220,11 @@ export function game_set_why(game, why) {
 }
 
 export function game_count_press(game) { game.presses += 1; game.still = 1; }   // a press that is no step leaves him still
+
+// The Call read the eight places round from the knoll top of `cell` (-1: he is off the knoll again).
+export function game_knoll_read(game, cell) {
+  game.knoll_read = cell;
+}
 
 export function game_count_call(game) {
   game.calls += 1;

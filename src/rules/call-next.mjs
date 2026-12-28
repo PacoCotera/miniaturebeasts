@@ -5,7 +5,7 @@
 import { realm_cell_by, realm_land_kind } from '../state/realm.mjs';
 import { MSG_NEXT_DOOR } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN } from '../data/day.mjs';
-import { game_cell_lift, game_set_msg, game_is_named, game_place } from '../state/game.mjs';
+import { game_knoll_read, game_cell_lift, game_set_msg, game_is_named, game_place } from '../state/game.mjs';
 import { sweep_show } from './sweep.mjs';
 import { landmark_found_kind } from './signs-marks.mjs';
 import { LANDMARK_WINDSTEP } from '../data/marks.mjs';
@@ -76,7 +76,9 @@ export function knoll_top(game, world) {
 
 // On a knoll top the Probe reads the eight places round it.
 export function gift_knoll(game, world) {
-  if (knoll_top(game, world)) read_eight(game, world);
+  if (!knoll_top(game, world)) return;
+  read_eight(game, world);
+  game_knoll_read(game, game.cell);
 }
 
 // Either gift: the Windstep's tile, or a knoll top in the Hills.

@@ -9,7 +9,7 @@ import { her_screen, tag_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { creature_of } from './night.mjs';
 import { teach_fruit_due, teach_take_due } from './teach.mjs';
-import { game_here } from '../state/game.mjs';
+import { game_here, game_knoll_read } from '../state/game.mjs';
 import { MSG_SWEEP_SAYS } from '../data/codes.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { knoll_top } from './call-next.mjs';
@@ -417,9 +417,12 @@ function partner_fill(out, game) {
   out.pt_stays = out.pt_kind >= 0 && game_here(game).pt_stay !== PARTNER_HEEL ? 1 : 0;
 }
 
-// 1 on a knoll top in the Hills (no world, no knoll): the bottom line says what Call does there.
+// 1 on a knoll top in the Hills (no world, no knoll) until he has Called from it on this visit: the bottom line says what Call does there.
+// Off the knoll the visit is over, and the next one says it again.
 function knoll_fill(out, game, world) {
-  out.knoll = world !== null && knoll_top(game, world) ? 1 : 0;
+  const top = world !== null && knoll_top(game, world);
+  if (!top) game_knoll_read(game, -1);
+  out.knoll = top && game.knoll_read !== game.cell ? 1 : 0;
 }
 
 export function status_fill(out, game, lv, world = null) {
