@@ -163,11 +163,12 @@ function titlesFitting(Rc, titles, fits) {
 
 // the rows of the finds: one or two keep a row each (the title, its Library line); from three on ONE row, "Three finds",
 // the titles under it (cut to two lines of the page) and "In the Library" once. The row takes a list of finds.
-function findRows(context, finds, fits) {
-  const { Sg } = context, Rc = Sg.receiptWords;
-  if (finds.length < Rc.manyFrom) {
-    return finds.map((find) => { const words = findWords(Sg, find); return { label: words.title, lines: [words.library] }; });
-  }
+function findRows(context, finds, fits, room) {
+  const { Sg, lines, page, pitch } = context, Rc = Sg.receiptWords;
+  const each = finds.map((find) => { const words = findWords(Sg, find); return { label: words.title, lines: [words.library] }; });
+  // one row for each find while they fit the height left; else the one-row form that three finds already use
+  const height = each.reduce((sum, row) => sum + rowHeight(page, pitch, row, lines), 0);
+  if (finds.length < Rc.manyFrom && (finds.length < 2 || height <= room)) return each;
   const titles = finds.map((find) => findWords(Sg, find).title);
   return [{ label: fill(Sg.finds.many, { count: S.cap(spell(finds.length)) }), lines: [titlesFitting(Rc, titles, fits), Rc.library] }];
 }
@@ -179,7 +180,8 @@ const rowHeight = (page, pitch, row, lines) => {
 };
 
 // the rows that have something: the pods, the supplies, the finds, then the kinds met, the habits noted and the landmarks found.
-// The last three keep their place (`keep`: the face draws them whatever comes before); the finds line shortens first, to the lines that are left
+// The last three keep their place (`keep`: the face draws them whatever comes before);
+// the finds line shortens first, to the lines that are left
 function receiptRows(context, pods) {
   const { Sg, crate, lines, page, pitch } = context, Rc = Sg.receiptWords, rows = [], keep = [];
   if (pods.length) {
@@ -200,8 +202,9 @@ function receiptRows(context, pods) {
   const finds = crate.things.filter((one) => one.kind === "find").map((one) => one.find);
   // what the finds may take: the lines left (the row's label, its padding and the Library line are counted),
   // at least one, at most the page's own
-  const titleLines = Math.max(1, Math.min(Rc.titleLines, Math.floor((left - page.rows.pad * 2 - page.rows.gap - pitch.label) / pitch.line) - 1));
-  rows.push(...findRows(context, finds, (text) => lines(text) <= titleLines));
+  const spare = left - page.rows.pad * 2 - page.rows.gap - pitch.label;
+  const titleLines = Math.max(1, Math.min(Rc.titleLines, Math.floor(spare / pitch.line) - 1));
+  rows.push(...findRows(context, finds, (text) => lines(text) <= titleLines, left));
   return [...rows, ...keep.map((row) => ({ ...row, keep: "yes" }))];
 }
 
@@ -217,18 +220,24 @@ function receiptOf(context, pic) {
   return { regions, ok: lastWord(Sg, state), subject: pods.length ? capsule : "" };
 }
 
-// ---- What you learned (crate.json regions.learned): the empty crate at the left; at the right the kinds' faces, the habits in the game's own
-// words, the painted landmarks. A row with nothing is not sent, so no heading stands alone. ----
+// ---- What you learned (crate.json regions.learned): the empty crate at the left; at the right the kinds' faces,
+// the habits in the game's own words, the painted landmarks. A row with nothing is not sent, so no heading stands alone. ----
 function learnedProps(context, pic) {
-  const { Sg, crate } = context, words = Sg.learned, learned = learnedOf(crate), regions = { picture: { crate: pic("crate-open-done-230x176", [230, 176]) } };
+  const { Sg, crate } = context, words = Sg.learned, learned = learnedOf(crate);
+  const regions = { picture: { crate: pic("crate-open-done-230x176", [230, 176]) } };
   if (learned.kinds.length) {
     regions.kinds = { label: words.kinds, items: learned.kinds.map((id) => {
-      return { name: kindName(id), face: PAINTED_COAT[id] ? context.req({ kind: "kindface", id: `kindface:${id}`, species: id }) : "" };   // the kinds with a painted coat have a face; the others have their name alone
+      return { name: kindName(id), face: PAINTED_COAT[id] ? context.req({ kind: "kindface", id: `kindface:${id}`, species: id }) : "" };
+      // the kinds with a painted coat have a face; the others have their name alone
     }) };
   }
-  if (learned.habits.length) regions.habits = { label: words.habits, lines: learned.habits.map((one) => fill(words.habit, { kind: kindName(one.species), habit: one.word })) };
+  if (learned.habits.length) {
+    const lines = learned.habits.map((one) => fill(words.habit, { kind: kindName(one.species), habit: one.word }));
+    regions.habits = { label: words.habits, lines };
+  }
   if (learned.landmarks.length) {
-    regions.landmarks = { label: words.landmarks, items: learned.landmarks.map((one) => ({ name: one.name, picture: one.file ? context.req({ kind: "landmark", id: `landmark:${one.file}`, file: one.file }) : "" })) };
+    const picture = (one) => (one.file ? context.req({ kind: "landmark", id: `landmark:${one.file}`, file: one.file }) : "");
+    regions.landmarks = { label: words.landmarks, items: learned.landmarks.map((one) => ({ name: one.name, picture: picture(one) })) };
   }
   return { regions, ok: Sg.last.receipt, subject: Sg.more.none };
 }
