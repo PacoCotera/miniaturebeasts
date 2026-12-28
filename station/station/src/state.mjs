@@ -1431,16 +1431,23 @@ function turnPairTime(st, sv) {
   let came = [];
   for (const row of rows) {
     pt.seen[key] = row.n;
-    const rec = st.tripRecs.find((kept) => kept.num === row.n);
-    if (!anyRests(st)) continue;
-    if ((row.walked | 0) < PAIR_TIME.places) { if (rec) rec.pair = { short: row.walked | 0 }; continue; }
-    pt.walks++;
-    if (pt.walks >= PAIR_TIME.length) {
-      came = st.mibis.filter(rests); for (const mibi of came) mibi.rests = false; pt.walks = 0;
-      if (rec) rec.pair = { came: came.map((mibi) => mibi.id) };
-    }
+    const rested = countTrip(st, pt, row);
+    if (rested.length) came = rested;
   }
   return came.map((mibi) => mibi.id);
+}
+// One expedition read at the dock: it counts when it walked PAIR_TIME.places places or more, and only while somebody rests. Returns the mibis
+// rested when it brought the pairing time. Its trip record keeps what it did, for the receipt: { came: ids } or { short: places }.
+function countTrip(st, pt, row) {
+  const rec = st.tripRecs.find((kept) => kept.num === row.n);
+  if (!anyRests(st)) return [];
+  if ((row.walked | 0) < PAIR_TIME.places) { if (rec) rec.pair = { short: row.walked | 0 }; return []; }
+  if (++pt.walks < PAIR_TIME.length) return [];
+  const came = st.mibis.filter(rests);
+  for (const mibi of came) mibi.rests = false;
+  pt.walks = 0;
+  if (rec) rec.pair = { came: came.map((mibi) => mibi.id) };
+  return came;
 }
 // The partners of an adult or an elder, in place order. A carried partner, docked or away (R4b), is kept in the list marked `away: true` (its face is drawn dimmed and it cannot be picked), not dropped.
 // tucked away or on its way back: listed dimmed, never picked (the put-away rules); family: listed, marked with the relation, never picked
