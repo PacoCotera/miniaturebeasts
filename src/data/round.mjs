@@ -86,3 +86,6 @@ export const PLACE_TULIKO_TRUNK = 18;
 export const PLACE_OF_PART_TULIKO = [
   PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_TRUNK, PLACE_TULIKO_TRUNK, PLACE_TULIKO_TRUNK,
 ];
+// The place a cassette of each block of data/cassette-kinds.mjs lies beside, -1 where the kind has its own rule (the Loika's bed, the
+// Untuva's bush); its tile is rules/round.mjs round_places_thing's. The Tuliko's saddle is left out until its picture is on main.
+export const CASSETTE_BLOCK_PLACE = [-1, -1, PLACE_DEN, PLACE_ROOST, PLACE_GRASS, PLACE_TULIKO_TRUNK, PLACE_BURROW, PLACE_AZKON_SHELTER];

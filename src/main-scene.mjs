@@ -21,6 +21,7 @@ import { TAG_H, TAG_PTR } from './data/look.mjs';
 import { game_here } from './state/game.mjs';
 import { name_out } from './state/restore-dock.mjs';
 import { partner_pick } from './rules/partner.mjs';
+import { cassette_den_tile as den_of } from './rules/cassette.mjs';
 import { expedition_status } from './rules/expedition.mjs';
 
 // What the page loaded: the files every game shares, then what the game in play adds.
@@ -165,10 +166,11 @@ export function play_new(game) {
 
 // What one picture is drawn from. game: the game; st: the status record; fx: the effects' record, whose clock (now) and motion are set
 // before each draw; lv: the level of the place in play; walk: 1 while the last step was one of a held arrow (the pawn is drawn
-// standing); lee: 1 while she plants herself at his side in rain (rules/lee.mjs). The art and the light come from main-load.mjs.
+// standing); lee: 1 while she plants herself at his side in rain (rules/lee.mjs); den_of: a wild Rupar's den tile.
+// The art and the light come from main-load.mjs.
 export function scene_new(game, status, fx) {
   return {
-    game, lv: null, st: status, fx, now: 0, motion: 1, lee: 0, walk: 0, veil: veil_new(), pz: pieces_new(),
+    game, lv: null, st: status, fx, now: 0, motion: 1, lee: 0, walk: 0, veil: veil_new(), pz: pieces_new(), den_of,
     hold_art: null, pieces_art: null, wart: null, glint: null, glint_dim: null, marks: null, rest: 0, sunk: 0, ember: 0, light: null,
   };
 }

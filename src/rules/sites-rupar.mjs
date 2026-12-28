@@ -198,8 +198,8 @@ export function sites_rupar_sun_own(level) {
 
 const NTH = [fruit_nth, sun_nth, den_nth, bank_nth];   // PLACE_FRUIT .. PLACE_BANK
 
-// Her own place `which`, one of its candidates by her draw into `out`; 0 when the place has none.
-function place_own(level, id, which, out) {
+// Her own place `which`, one of its candidates by her draw into `out` (never the one that stands in for it); 0 when the place has none.
+export function place_own(level, id, which, out) {
   const count = NTH[which - PLACE_FRUIT](level, -1, out);
   if (count === 0) return 0;
   NTH[which - PLACE_FRUIT](level, dice_pick_index(dice_draw_isii(level.cw.seed, 'places', id, which), count), out);
@@ -336,6 +336,9 @@ export function sites_tuliko_place(level, id, which, out) {
   if (which === PLACE_TULIKO_BUSH) found = bush_place(level, id, out);
   return found === 1 ? 1 : sites_quiet(level, id, out);
 }
+
+// Does Tuliko `id` have a tree for her trunk (not a quiet site that stands in for it)? Its tile is in `out` when she does.
+export function sites_tuliko_tree(level, id, out) { return drawn(level, id, PLACE_TULIKO_TRUNK, tree_nth, out); }
 
 // ---------- a Tuikis's gap among the stones (data/dig-spot.mjs; her dig is rules/glow.mjs dig_start) ----------
 // In a place of rock ground, where her stones stand (rules/sites.mjs stones_site), one spot of the ground nearest them, and a tile

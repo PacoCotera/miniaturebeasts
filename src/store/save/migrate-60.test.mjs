@@ -8,7 +8,7 @@ import { codec_write, codec_read } from './codec.mjs';
 import { SAVE_OK, SAVE_FORMAT } from '../../data/save-limits.mjs';
 import { LAND_MEADOWS } from '../../data/hold.mjs';
 import { CASSETTE_GROUND, CASSETTE_CARRIED, CASSETTE_MAX } from '../../data/cassette.mjs';
-import { CASSETTE_SPOT_STOPS } from '../../data/cassette-kinds.mjs';
+import { CASSETTE_SPOT_STOPS, CASSETTE_SPOT_STONE } from '../../data/cassette-kinds.mjs';
 
 test('owner, land and spot of an Untuva\'s cassette round-trip, in her kind\'s block', () => {
   const rec = save_new();
@@ -46,4 +46,18 @@ test('a format 59 text with a Loika cassette on the ground and one in the satche
   assert.equal(old.record.cassette_state[1], CASSETTE_CARRIED);
   assert.ok(old.record.cassette_owner.every((owner) => owner === -1));
   assert.ok(old.record.cassette_land.every((land) => land === LAND_MEADOWS));
+});
+
+test('a Tuikis\'s stone cassette (spot 2, the byte past 127) lying and one in the satchel round-trip: the save opens', () => {
+  const rec = save_new();
+  rec.cassette_state[3] = CASSETTE_GROUND;
+  rec.cassette_cell[3] = 10;
+  rec.cassette_owner[3] = 5;
+  rec.cassette_by[3] = CASSETTE_SPOT_STONE << 6 | 63;   // the largest name place, by her stone
+  rec.cassette_state[4] = CASSETTE_CARRIED;
+  rec.cassette_by[4] = CASSETTE_SPOT_STONE << 6 | 7;
+  const back = codec_read(codec_write(rec));
+  assert.equal(back.err, SAVE_OK);
+  assert.deepEqual([back.record.cassette_state[3], back.record.cassette_by[3]], [CASSETTE_GROUND, CASSETTE_SPOT_STONE << 6 | 63]);
+  assert.deepEqual([back.record.cassette_state[4], back.record.cassette_by[4]], [CASSETTE_CARRIED, CASSETTE_SPOT_STONE << 6 | 7]);
 });

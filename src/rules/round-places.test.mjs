@@ -4,6 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { creatures_tick } from './creatures.mjs';
 import { sites_place } from './sites.mjs';
+import { round_places_own } from './round.mjs';
+import { round_cassette_stone } from './pod-stop.mjs';
 import { scene_of, wild, step_of, GAIT_CREEP } from './wild-scene.test.mjs';
 import { place_hand, place_hand_piece } from '../store/place-hand.test.mjs';
 import { ST_GLOW, SITE_GROVE, SITE_OUTCROP } from '../data/creatures.mjs';
@@ -143,4 +145,18 @@ test('a herd at one place: a free tile between her and the next, each facing her
   const faces = herd.map((a) => s.pl.cr_face[a]);
   tick(s, 20);
   assert.deepEqual(herd.map((a) => s.pl.cr_face[a]), faces, 'her own way, fixed');
+});
+
+// What a cassette by her burrow says: a hole or hollow trunk is her burrow, a plain other outcrop her stone, and a plain grove
+// or only her own stones no thing.
+test('her burrow, for a cassette: a hole or hollow trunk, a plain outcrop (a stone), a plain grove or only her stones (nothing)', () => {
+  const thing = (s) => [round_places_own(s.lv, 44, PLACE_BURROW), round_cassette_stone(s.lv, 44, 6)];
+  assert.deepEqual(thing(places_scene({ hole: 1 })), [1, 0]);
+  assert.deepEqual(thing(places_scene({ grove: 1, hollow: 1 })), [1, 0]);
+  assert.deepEqual(thing(places_scene({ grove: 1, hollow: 0 })), [0, 0]);
+  assert.deepEqual(thing(places_scene()), [0, 0]);
+  const two = places_scene();
+  const sites = two.lv.cw.sites;
+  sites.kind[1] = SITE_OUTCROP; sites.x[1] = GROVE[0]; sites.y[1] = GROVE[1]; sites.hollow[1] = 0; sites.id[1] = 1; sites.count = 2;
+  assert.deepEqual(thing(two), [1, 1]);
 });

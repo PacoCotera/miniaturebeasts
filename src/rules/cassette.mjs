@@ -10,7 +10,9 @@ import {
   CASSETTE_NONE, CASSETTE_BLOCK, CASSETTE_GROUND,
 } from '../data/cassette.mjs';
 import {
-  CASSETTE_SP_LOIKA, CASSETTE_BLOCK_SP, CASSETTE_KNOWN_STEPS, CASSETTE_SPOT_PLACE, CASSETTE_SPOT_STOPS,
+  CASSETTE_SP_LOIKA, CASSETTE_SP_UNTUVA, CASSETTE_BLOCK_SP, CASSETTE_KNOWN_STEPS, CASSETTE_SPOT_PLACE, CASSETTE_SPOT_STOPS,
+  CASSETTE_SPOT_STONE,
+  CASSETTE_REACH,
 } from '../data/cassette-kinds.mjs';
 import { game_here, game_events_clear, game_msg_clear, game_count_press, game_set_msg } from '../state/game.mjs';
 import { book_lies } from './book.mjs';
@@ -23,8 +25,8 @@ import {
 import { FRONT_BUSH, FRONT_CASSETTE, front_stops } from './front.mjs';
 import { haunt_tile, bed_kept } from './bed.mjs';
 import { haunts_beside } from './haunts.mjs';
-import { round_last_bush } from './pod-stop.mjs';
-import { stand_haunt_free, stand_on, STAND_SET, STAND_POD, STAND_SLAB, STAND_LEFT } from './stand.mjs';
+import { round_last_bush, round_cassette_thing, round_cassette_stone } from './pod-stop.mjs';
+import { stand_haunt_free, stand_hidden, stand_on, STAND_SET, STAND_POD, STAND_SLAB, STAND_LEFT } from './stand.mjs';
 
 // Does he know wild one `id` of kind `sp`? A Loika: all three habits noted (the bar her own pod stands on). Any other kind: one habit.
 function known(game, id, sp) {
@@ -50,36 +52,52 @@ function owns(game, id) {
 }
 
 // Is (x, y) a tile a cassette may lie on: ground a Loika may stand on inside the place's reach, with nothing on it (no stone, pod, slab,
-// Loika or other cassette), and not the tile of any site (a bed is one).
+// Loika or other cassette), no picture drawn over it (a crown hid the Tuliko's) and not the tile of any site (a bed is one).
 function spot_free(ctx, x, y) {
   const { game, lv } = ctx;
   const held = STAND_SET | STAND_POD | STAND_SLAB | STAND_LEFT;
-  if (stand_haunt_free(ctx, x, y) === 0 || (stand_on(game, lv, x, y, -1) & held) !== 0) return 0;
+  if (stand_haunt_free(ctx, x, y) === 0 || stand_hidden(lv, x, y) === 1 || (stand_on(game, lv, x, y, -1) & held) !== 0) return 0;
   if (cassette_at(game.cassette, game.trip.atlas, game.cell, x, y) !== CASSETTE_NONE) return 0;
   const sites = lv.cw ? lv.cw.sites : { count: 0 };
   for (let site = 0; site < sites.count; site++) if (sites.x[site] === x && sites.y[site] === y) return 0;
   return 1;
 }
 
-// The free tile (y * 256 + x) nearest `at` (y * 256 + x), never its own tile; -1 when none lies near.
-function beside(game, lv, at) {
+// The free tile (y * 256 + x) nearest `at` (y * 256 + x), never its own tile, at most `reach` tiles from it; -1 when none lies near.
+function beside(game, lv, at, reach = Infinity) {
   const near = haunts_beside(at & 255, at >> 8, spot_free, { game, lv, self: -1 });
-  return near < 0 ? -1 : (near >> 6) * 256 + (near & 63);   // haunts_beside's tile is y * TILE_KEY (64) + x
+  if (near < 0) return -1;
+  const x = near & 63, y = near >> 6;
+  const apart = Math.max(Math.abs(x - (at & 255)), Math.abs(y - (at >> 8)));
+  return apart > reach ? -1 : y * 256 + x;   // haunts_beside's tile is y * TILE_KEY (64) + x
 }
 
-// Where cassette of kind `sp` lies for creature `i` of this place: { tile (y * 256 + x), spot }, tile -1 when no free tile is near.
-// A Loika's: beside her bed, else beside the first of her other haunts. An Untuva's: beside the bush of her last stop, else beside
-// the tile where she stands now.
-function place_of(game, lv, i, sp) {
-  const pl = game_here(game);
-  if (sp === CASSETTE_SP_LOIKA) {
-    const bed = haunt_tile(lv, pl, i), id = pl.cr_id[i];
+// Where the cassette of block `block` lies for creature `i` of this place: { tile (y * 256 + x), spot }, tile -1 when no free tile is near.
+// A Loika's: beside her bed, else beside the first of her other haunts. An Untuva's: beside the bush of her last stop, else beside the
+// tile where she stands now. Another kind's: beside the thing its words name, at most CASSETTE_REACH tiles from it.
+function place_of(game, lv, i, block) {
+  const pl = game_here(game), id = pl.cr_id[i];
+  if (CASSETTE_BLOCK_SP[block] === CASSETTE_SP_LOIKA) {
+    const bed = haunt_tile(lv, pl, i);
     const kept = bed >= 0 || game.her.keep_cell[id] !== game.cell ? bed : bed_kept(game, id);   // else the bed her page keeps in this place
     return { tile: kept >= 0 ? beside(game, lv, kept) : -1, spot: CASSETTE_SPOT_PLACE };
   }
-  const slot = round_last_bush(game, lv, pl.cr_id[i]);
+  if (CASSETTE_BLOCK_SP[block] !== CASSETTE_SP_UNTUVA) {
+    const thing = round_cassette_thing(lv, id, block);
+    const spot = round_cassette_stone(lv, id, block) === 1 ? CASSETTE_SPOT_STONE : CASSETTE_SPOT_PLACE;
+    return { tile: thing < 0 ? -1 : beside(game, lv, thing, CASSETTE_REACH), spot };
+  }
+  const slot = round_last_bush(game, lv, id);
   if (slot >= 0) return { tile: beside(game, lv, lv.feat_y[slot] * 256 + lv.feat_x[slot]), spot: CASSETTE_SPOT_PLACE };
   return { tile: beside(game, lv, pl.cr_y[i] * 256 + pl.cr_x[i]), spot: CASSETTE_SPOT_STOPS };
+}
+
+const RUPAR_BLOCK = 2;   // the block of CASSETTE_BLOCK_SP that is the Rupar's: her cassettes lie by her hole
+
+// The tile (y * 256 + x) of the den, her hole, of wild one `id` of kind `sp` when she is a Rupar, else -1: the thing her cassette lies
+// beside (render/holes.mjs draws it; the scene carries this question, as render may not ask the rules).
+export function cassette_den_tile(level, sp, id) {
+  return sp === CASSETTE_BLOCK_SP[RUPAR_BLOCK] ? round_cassette_thing(level, id, RUPAR_BLOCK) : -1;
 }
 
 // The next cassette of the block of kind `sp` that has not come to lie, or -1: the lowest number made and waiting.
@@ -97,14 +115,21 @@ function lies_here(game) {
   return 0;
 }
 
-// The creature of this place (its number in the place's list) of kind `sp` that a cassette may lie by: named, known, not gone home with
-// him and owning none; -1 when there is none.
-function candidate(game, sp) {
+// Is the thing a cassette of block `block` lies by really there for creature `i`, with a free tile within reach of it? A Loika's bed and
+// an Untuva's bush have their own rule, which asks neither.
+function has_thing(game, lv, i, block) {
+  const own_rule = CASSETTE_BLOCK_SP[block] === CASSETTE_SP_LOIKA || CASSETTE_BLOCK_SP[block] === CASSETTE_SP_UNTUVA;
+  return own_rule || place_of(game, lv, i, block).tile >= 0;
+}
+
+// The creature of this place (its number in the place's list) of kind `sp` that a cassette of block `block` may lie by: named, known, not
+// gone home with him, owning none and with her thing really in the place and a free tile by it; the first such, else -1.
+function candidate(game, lv, sp, block) {
   const pl = game_here(game);
   for (let i = 0; i < pl.cr_n; i++) {
     const id = pl.cr_id[i];
     if (pl.cr_sp[i] !== sp || id >= ID_MAX || night_is_named(game.night, id) === 0 || game.night.home[id] !== 0) continue;
-    if (known(game, id, sp) === 1 && owns(game, id) === 0) return i;
+    if (known(game, id, sp) === 1 && owns(game, id) === 0 && has_thing(game, lv, i, block)) return i;
   }
   return -1;
 }
@@ -118,9 +143,9 @@ function step_of(cassettes, k, block) {
 // The next cassette of block `block` comes to lie, if a wild one is there to lie by and he knows enough of her kind; 1 when it did.
 function put_next(game, lv, block, land) {
   const cassettes = game.cassette, pl = game_here(game), sp = CASSETTE_BLOCK_SP[block], k = next_waiting(cassettes, block);
-  const who = k < 0 ? -1 : candidate(game, sp);
+  const who = k < 0 ? -1 : candidate(game, lv, sp, block);
   if (who < 0 || known_count(game, sp) < step_of(cassettes, k, block)) return 0;
-  const at = place_of(game, lv, who, sp);
+  const at = place_of(game, lv, who, block);
   if (at.tile < 0) return 0;
   cassette_put(cassettes, k, game.trip.atlas, game.cell, at.tile);
   cassette_own(cassettes, k, pl.cr_id[who], at.spot, game.night.name_no[pl.cr_id[who]]);
