@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { setFrames } from "../src/genome.mjs";
+import { setFrames, PAIR_TIME } from "../src/genome.mjs";
 import * as S from "../src/state.mjs";
 import * as N from "../src/nursery.mjs";
 import { podsProps, podsBuild } from "../src/views/pods-props.mjs";
@@ -224,7 +224,7 @@ test("two crates in one dock open one after another, oldest first; the counters 
   c = crateWords(h); assert.equal(c.shown.e, h.st.e - 3, "the first crate's supplies are in, the second's wait");
   crateIntent(h, "crate.next", "confirm"); if (h.ui.crate.learned) crateIntent(h, "crate.next", "confirm");   // What you learned, when the trip taught anything
   assert.equal(h.ui.crate.receipt, true, "nothing left to lift: this crate's receipt");
-  assert.equal(crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg }, ui("crate.json")).line.ok, "To the next crate", "its ✓ says the next crate waits");
+  assert.equal(crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg, metrics, frame: ui("frame.json") }, ui("crate.json")).line.ok, "To the next crate", "its ✓ says the next crate waits");
   crateIntent(h, "crate.next", "confirm");   // the receipt's ✓: the next crate
   c = crateWords(h); assert.ok(c.num > first, "the second crate is on the table, sealed"); assert.equal(c.queue, 0); assert.equal(h.ui.crate.opened, false);
   crateIntent(h, "crate.next", "back"); assert.equal(h.ui.crate.receipt, true, "← on a sealed full crate: its receipt");
@@ -295,6 +295,26 @@ test("the receipt: the last ✓ and ← show it; its ✓ goes to the first pod o
   crateIntent(none.host, "crate.next", "confirm");
   assert.equal(none.host.going.at(-1), "home", "✓ with no pod: the room");
   assert.equal(none.host.ui.homeSaid, "Home: 3 Energy, 3 Data, 4 Essence");
+});
+
+// pairing-two-2: the last row of the receipt says the pairing time has come (names up to three, else a number) or that the walk was too short; nothing otherwise.
+test("the receipt's pairing line: the names, a number past three, the short walk's words, and nothing on a walk that only counts", () => {
+  const crateSpec = ui("crate.json"), RW = crateSpec.strings.receiptWords, { host: h, result: r } = dock({ mibis: 4 });
+  showCrate(h, r, "home"); h.ui.crate.receipt = true;
+  const names = h.st.mibis.map((mibi) => mibi.name), last = (pair) => {
+    h.ui.crate.crate.pair = pair;
+    const rows = crateBuild({ st: h.st, ui: h.ui.crate, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec).props.regions.receipt.rows;
+    return rows.at(-1).label.startsWith("Pairing") || rows.at(-1).label.endsWith("walked.") ? rows.at(-1) : null;
+  };
+  assert.equal(last(null), null, "a walk that only counts: no line");
+  assert.equal(last({ came: h.st.mibis.slice(0, 2).map((mibi) => mibi.id) }).label, `Pairing time again: ${names[0]} and ${names[1]} are rested.`);
+  assert.equal(last({ came: h.st.mibis.slice(0, 3).map((mibi) => mibi.id) }).label, `Pairing time again: ${names[0]}, ${names[1]} and ${names[2]} are rested.`);
+  const four = last({ came: h.st.mibis.map((mibi) => mibi.id) });
+  assert.equal(four.label, "Pairing time again: 4 mibis are rested."); assert.equal(four.keep, "yes", "it holds its place");
+  const short = last({ short: 1 });
+  assert.deepEqual([short.label, short.lines], ["1 place walked.", [`${PAIR_TIME.places} or more count towards the next pairing time.`]]);
+  assert.equal(last({ short: 2 }).label, "2 places walked.");
+  assert.ok(RW.pairTime && RW.pairTimeMany && RW.short && RW.shortNeed);
 });
 
 // homecoming-3c: What you learned sits between the last lift and the receipt, and only the rows that have something are sent.

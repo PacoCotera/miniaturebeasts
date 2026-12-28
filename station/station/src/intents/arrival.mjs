@@ -41,7 +41,7 @@ export function startShow(h, r, over) {
   }
   const opened = a.crates ? S.openCrates(h.st, h.sv, h.settings, h.now(), S.bayCrates(h.st)) : { plays: [] }, plays = opened.plays;
   const emptied = empties.map((rec) => { rec.shown = true; return emptyCrateOf(rec); });
-  const crates = [...plays.map(crateOf), ...emptied].sort((x, y) => x.num - y.num);   // oldest first
+  const crates = [...plays.map((play) => crateOf(play, h.st.tripRecs.find((rec) => rec.num === play.c.n))), ...emptied].sort((x, y) => x.num - y.num);   // oldest first
   const pods = plays.flatMap((play) => play.ids).map((id) => S.podById(h.st, id)).filter(Boolean), tally = talliedOf(plays);
   h.save();
   habitPlates(h, a);

@@ -670,8 +670,8 @@ export function dockKey(st, sv, settings = DEFAULT_SETTINGS, now = Date.now(), a
   st.probe = { shield: sh, smax: pr.smax, tier: pr.tier, seq: Math.max(st.probe ? st.probe.seq : 0, (sv && sv.probeSeen) | 0) + 1 };
   const paid = st.mendFull ? payMend(st, settings) : 0;
   // what came home with the Companion: the care it earned (mergeCare), the habits it did and the places it entered on the way
-  const habits = [], home = mergeCare(st, sv, habits), rested = turnPairTime(st, sv);
-  const cross = crossCrates(st, sv), n = bayCrates(st).length;
+  const habits = [], home = mergeCare(st, sv, habits);
+  const cross = crossCrates(st, sv), n = bayCrates(st).length, rested = turnPairTime(st, sv);   // after crossCrates: the trip records are there to carry the receipt's pairing line
   keepCassettes(st, sv);
   logEv(st, "Companion docked" + (n ? " · " + plural(n, "crate") : "") + (cross.aboard ? " · " + cross.aboard + " aboard, the dock is full" : ""));
   return { ok: true, docked: true, home, habits, rested, mend: { free, paid, broke, spent: paid * price(PRICE.mend, settings) }, crates: n, crossed: cross.crossed, aboard: cross.aboard, msg: n ? "Docked · " + plural(n, "sealed crate") + " in the bay" : broke ? "Docked · the shield is mended free" : "Docked · the bay is empty" };
@@ -1423,16 +1423,22 @@ export function restingLine(st, first, second) {
 }
 // The expeditions a Companion's save brings home, counted at the dock: each new one of PAIR_TIME.places places or more counts
 // while anybody rests. At PAIR_TIME.length everybody is rested, the count is 0 and the dock's other expeditions are dropped.
-// Returns the ids of the mibis rested now, or [].
+// Returns the ids of the mibis rested now, or []. The trip record of the expedition that decided it carries the receipt's line (rec.pair):
+// { came: ids } when it brought the pairing time, { short: places } when it was too short to count while somebody rests; none otherwise.
 function turnPairTime(st, sv) {
   const pt = st.pairTime, key = String(sv?.companionId ?? ""), from = Number.isInteger(pt.seen[key]) ? pt.seen[key] : pt.floor;
   const rows = (Array.isArray(sv?.trips) ? sv.trips : []).filter((trip) => Number.isInteger(trip?.n) && trip.n > from).sort((early, late) => early.n - late.n);
   let came = [];
   for (const row of rows) {
     pt.seen[key] = row.n;
-    if (!anyRests(st) || (row.walked | 0) < PAIR_TIME.places) continue;
+    const rec = st.tripRecs.find((kept) => kept.num === row.n);
+    if (!anyRests(st)) continue;
+    if ((row.walked | 0) < PAIR_TIME.places) { if (rec) rec.pair = { short: row.walked | 0 }; continue; }
     pt.walks++;
-    if (pt.walks >= PAIR_TIME.length) { came = st.mibis.filter(rests); for (const mibi of came) mibi.rests = false; pt.walks = 0; }
+    if (pt.walks >= PAIR_TIME.length) {
+      came = st.mibis.filter(rests); for (const mibi of came) mibi.rests = false; pt.walks = 0;
+      if (rec) rec.pair = { came: came.map((mibi) => mibi.id) };
+    }
   }
   return came.map((mibi) => mibi.id);
 }

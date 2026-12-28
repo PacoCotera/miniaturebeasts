@@ -4,7 +4,7 @@
 //   model: { st, ui (UI.crate: { crate, at, opened, receipt, queue }), pods (the Nursery's words, pods.json strings.nursery) }
 import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
-import { frameOf } from "../genome.mjs";
+import { frameOf, PAIR_TIME } from "../genome.mjs";
 import { cardOf } from "../arrival-card.mjs";
 import { wordText } from "../look-words.mjs";
 import { kindName, unpacked, learnedOf, hasLearned } from "../crate.mjs";
@@ -215,7 +215,24 @@ function receiptRows(context, pods) {
   const floor = finds.length ? rowHeight(page, pitch, { label: "" }, lines) : 0;
   const left = page.rows.foot - page.rows.y - [...rows, ...keep].reduce((sum, row) => sum + rowHeight(page, pitch, row, lines), 0);
   if (finds.length) rows.push(...findRows(context, finds, Math.max(left, floor)));
-  return [...rows, ...keep.map((row) => ({ ...row, keep: "yes" }))];
+  const pairing = pairingRow(context);
+  return [...rows, ...keep.map((row) => ({ ...row, keep: "yes" })), ...(pairing ? [pairing] : [])];
+}
+
+// the pairing time on the receipt (owner 12-26; one line, last): the expedition that brought it says who is rested (up to three
+// names, else a number); a walk too short to count, while somebody rests, says so. A walk that only counts says nothing.
+function pairingRow(context) {
+  const { st, Sg, crate } = context, Rc = Sg.receiptWords, pair = crate.pair;
+  if (pair?.came) {
+    const names = pair.came.map((id) => S.mibiById(st, id)).filter((mibi) => mibi && !mibi.released).map((mibi) => mibi.name);
+    if (!names.length) return null;
+    const many = names.length > Rc.pairNames, who = many ? String(names.length) : names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+    return { label: fill(many ? Rc.pairTimeMany : names.length > 1 ? Rc.pairTime : Rc.pairTimeOne, { who }), keep: "yes" };
+  }
+  if (Number.isInteger(pair?.short)) {
+    return { label: fill(Rc.short, { walked: plural(pair.short, Sg.place, Sg.places) }), lines: [fill(Rc.shortNeed, { places: PAIR_TIME.places })], keep: "yes" };
+  }
+  return null;
 }
 
 function receiptOf(context, pic) {
