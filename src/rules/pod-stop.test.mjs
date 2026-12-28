@@ -1,4 +1,4 @@
-// Unit tests of the midday stop by a buried pod (rules/pod-stop.mjs): one Untuva of the place takes it, and she leaves him a tile to dig from.
+// Unit tests of the midday stop by a buried pod (rules/pod-stop.mjs): one Untuva takes it, and she leaves him a tile to dig from.
 // Run: node --test src/rules/pod-stop.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';

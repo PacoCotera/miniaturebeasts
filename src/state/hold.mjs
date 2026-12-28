@@ -2,7 +2,9 @@
 // .pod): what the explorer carries, what has become of each slab, and the pods lying in the place. A note names the setter rules call; the
 // file's own copy, clear and load functions and the save's load (restore.mjs) assign too. Nothing outside state/ assigns to them. Plain
 // numbers in fixed arrays (the reference's cargo, fs() and S.pods).
-import { MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, HOLD_PODS, ITEM_COUNT, NO_CELL, GOT_NONE, LAND_MEADOWS, IDK_GROUND } from '../data/hold.mjs';
+import {
+  MAT_COUNT, POD_MAX, SAMPLE_MAX, WORLD_POD_MAX, HOLD_PODS, ITEM_COUNT, NO_CELL, GOT_NONE, LAND_MEADOWS, IDK_GROUND,
+} from '../data/hold.mjs';
 import { item_noun } from '../data/habit.mjs';
 import { FEAT_MAX } from '../data/walk.mjs';
 import { PHASE_MAP, PHASE_PLACE, MAP_CELLS } from '../data/expedition.mjs';
@@ -304,6 +306,12 @@ export function podw_set_id(pods, at, id) {
   pods.idb[at] = id.idb;
   pods.name[at] = id.name;
   pods.gs[at] = id.gs;
+}
+
+// Does a pod lie buried on a tile a step from (x, y), a diagonal too: 1 or 0.
+export function podw_buried_beside(pods, x, y) {
+  for (let k = 0; k < pods.count; k++) if (pods.bur[k] === 1 && Math.abs(pods.x[k] - x) <= 1 && Math.abs(pods.y[k] - y) <= 1) return 1;
+  return 0;
 }
 
 // The id of a pod of the Hills' ground: its kind and the number its id carries (rules/pods.mjs).

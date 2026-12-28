@@ -16,7 +16,7 @@ import { telling_of, nap_eats } from './untuva-nap.mjs';
 import { is_firm, walks_to_bush } from './azkon-habit.mjs';
 import { eat_lean, EAT_BITE, EAT_CLIP_MS, near_code, LEAN_AZKON, LEAN_TULIKO } from './eat-fruit.mjs';
 import { game_here } from '../state/game.mjs';
-import { round_pod_holds } from '../rules/pod-stop.mjs';
+import { podw_buried_beside } from '../state/hold.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
 import { dig_frame, dig_stay, DIG_EAT } from './dig.mjs';
 import { wickle_pose } from './wickle-pose.mjs';
@@ -492,7 +492,7 @@ export function wild_acts(pose, game, i, since, now) {
   if (own_pose(pose, game, i, now) === 1) return;
   if (drinks_now(pose, pl, i)) drink_frame(pose, pose.eat_at, now);
   else if (sp === SP_PEPLOS) peplos_acts(pose, pl, i, now);   // she drinks and settles; she eats nothing, and flees by flutter (below)
-  else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now, eating_of(pl, game, i), round_pod_holds(game, i));
+  else if (eats_now(pl, game, i, pose)) eat_pose(pose, sp, now, eating_of(pl, game, i), podw_buried_beside(pl.pod, pl.cr_x[i], pl.cr_y[i]));
   else if (pl.cr_st[i] === ST_FLEE) flee_pose(pose, sp, now);
   else if (sp === SP_AZKON) planted_pose(pose, pl, i, now);
   else if (sp === SP_LOIKA) loika_acts(pose, pl, i, since, now);   // the others have eat and sleep frames; the rest keep their idle

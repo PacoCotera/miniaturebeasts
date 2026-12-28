@@ -23,7 +23,8 @@ export function round_pod_beside(game, level, i, pod) {
   return pod_near(game, i, pod) === 1 && dig_left(game, level, pod, place.cr_x[i], place.cr_y[i]) === 1 ? 1 : 0;
 }
 
-// Does she take the place's pod stop: only the Untuva whose midday bush is nearest the pod (the lower id of equals; a place without a bush, the lowest id) does.
+// Does she take the place's pod stop: only the Untuva whose midday bush is nearest the pod does
+// (the lowest id of equals, and in a place with no bush).
 export function round_pod_taker(game, level, i) {
   const place = game_here(game);
   const pod = round_pod(game);
