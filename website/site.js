@@ -58,7 +58,7 @@
     '  float D=clamp(1.04+.50*(n1-.5)+.34*(n2-.5)+.18*(n3-.5),0.,1.);',
     '  D*=1.-.92*texture2D(uMask,iuv).r;',
     '  float clear=0.,wl=0.;',
-    '  if(uCall>=0.){float fw=1.-smoothstep(.0,.62,length((iuv-vec2(.31,.38))*vec2(1.778,1.)));float uc=mix(clamp(u+.22,0.,1.),.12*u,fw*fw*(3.-2.*fw));float at=300.+900.*uc;clear=smoothstep(at-260.,at,uCall);wl=mix(.7,.12,smoothstep(1200.,3500.,uCall));}',
+    '  if(uCall>=0.){float fw=1.-smoothstep(.0,.62,length((iuv-vec2(.31,.38))*vec2(1.778,1.)));float uc=mix(clamp(u+.22,0.,1.),.12*u,fw*fw*(3.-2.*fw));float wd=mix(260.,640.,uNight);float at=wd+40.+(1160.-wd)*uc;clear=smoothstep(at-wd,at,uCall);wl=mix(.7,.12,smoothstep(1200.,3500.,uCall));}',
     '  float wisp=smoothstep(.50,.75,fbm(q*1.5+vec2(t*.03,-t*.015)+3.));',
     '  dens=mix(D,wisp*wl,clear);',
     '  float st=0.;for(int i=0;i<8;i++){float age=uStir[i].z;if(age>=0.){float d=length(p-uStir[i].xy)/(.17*min(uRes.x,uRes.y));st=max(st,exp(-age*1.5)*smoothstep(0.,.12,age)*(1.-smoothstep(.15,1.,d)));}}',
