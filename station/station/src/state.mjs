@@ -1303,9 +1303,12 @@ export const unnamedYoung = (st, mibi) => !!mibi && st.caps.some((cap) => cap?.m
 // Her place in room `room`, as the first free slot there, or null: the room is not one of the rooms or is full.
 const placeIn = (st, room, settings) => { if (!(room >= 0 && room < roomCount(st, settings))) return null; const slot = freeSlot(st, room); return slot < 0 ? null : { room, slot }; };
 // She leaves her capsule and joins st.mibis: born at this turn and grown up GROW_UP_MS from now, the clocks of a mibi at home (she does not age in her capsule).
+export const lastTripNum = (st) => Math.max(0, ...(Array.isArray(st.tripRecs) ? st.tripRecs : []).map((rec) => rec?.num | 0));
 function leaveCapsule(st, id, now) {
   const at = youngCapsule(st, id), young = st.caps[at].mibi; st.caps[at] = null;
   young.born = st.turn; if (now >= GOOD_CLOCK) { young.roomSince = now; young.growAt = now + GROW_UP_MS; }
+  // st.newcomers: who may stay awake the night she hatched (restHere reads it). Entries older than a day or from before the last ended expedition are dropped here, so it never grows with the household; an absent value means none.
+  if (now >= GOOD_CLOCK) st.newcomers = [...(st.newcomers || []).filter((row) => now - row.at < 86400000 && row.trip === lastTripNum(st)), { id: young.id, at: now, trip: lastTripNum(st) }];
   st.mibis.push(young); return young;
 }
 // Place the young of capsule `id` in room `room`. { ok, room, slot, mibi } or { ok: false, key: "gone" | "noPlace" }.

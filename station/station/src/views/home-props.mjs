@@ -127,7 +127,7 @@ export const groupOf = (r, rules) => (rules.nocturnal.includes(r.species) ? "noc
 // is longest ago (care.lastTurn, never = -1 first, then the lower id); a kind with a care moment is picked before one without. She is up until she has been offered her moment in the evening (finished or let pass):
 // then `st.upTrip` keeps the number of the last ended expedition, and nobody is up until another expedition has ended (a higher number). An older save has no `upTrip`: nobody has had the evening's moment yet.
 // `on` (the id of a moment that is on now) keeps her up while it lasts. Returns her id or null; restOf takes it as its last argument and keeps her awake.
-export const lastTrip = (st) => Math.max(0, ...(Array.isArray(st.tripRecs) ? st.tripRecs : []).map((rec) => rec?.num | 0));
+export const lastTrip = S.lastTripNum;
 const waitsForWalk = (st) => Number.isInteger(st.upTrip) && st.upTrip === lastTrip(st);
 function pickUp(st, grown) {
   const open = grown.filter((mb) => C.lastTurn(mb) !== (st.turn | 0)), withCare = open.filter(C.hasCare), pick = (withCare.length ? withCare : open).slice().sort((one, two) => C.lastTurn(one) - C.lastTurn(two) || one.id - two.id)[0];
@@ -141,7 +141,19 @@ export function upOf({ st, sv, settings }, time, rules, on = null) {
 }
 const recordsOf = (ctx, list) => list.map((mb) => ({ id: String(mb.id), seed: hash(mb.id), species: S.speciesOf(mb), stage: S.mibiStage(ctx.st, mb, ctx.settings) }));
 // restOf over a list of the household's mibis (the one place that builds its records): the rule above applied.
-export const restHere = (ctx, time, rules, list, on = null) => restOf(recordsOf(ctx, list), time, rules, upOf(ctx, time, rules, on));
+// A newcomer: a juvenile who left her capsule while her sleep group was in its night (st.newcomers, written by leaveCapsule: { id, at, trip }).
+// She is awake in her room for the rest of that night only: until her group's morning, or until an expedition has ended and docked since (a higher number than `trip`). She is not the one upOf picks.
+const newcomerAwake = (ctx, mb, rules, now) => {
+  const hit = (ctx.st.newcomers || []).find((row) => String(row.id) === String(mb.id)); if (!hit || hit.trip !== lastTrip(ctx.st) || S.mibiStage(ctx.st, mb, ctx.settings) !== "juvenile") return false;
+  const day = new Date(hit.at), at = day.getHours() * 3600 + day.getMinutes() * 60 + day.getSeconds(), group = groupOf({ species: S.speciesOf(mb), stage: "juvenile" }, rules);
+  if (!nightOf({ species: S.speciesOf(mb), stage: "juvenile" }, at, { rest: rules })) return false;   // hatched by day: nothing changes
+  return now >= hit.at && now < hit.at + (((secOf(rules.wake[group]) - at) % 86400 + 86400) % 86400) * 1000;
+};
+export function restHere(ctx, time, rules, list, on = null) {
+  const out = restOf(recordsOf(ctx, list), time, rules, upOf(ctx, time, rules, on)), now = Date.now();
+  for (const mb of list) if (newcomerAwake(ctx, mb, rules, now)) out[String(mb.id)] = "awake";
+  return out;
+}
 // Is she the one who is up in the evening right now (up only because of the rule: without it she would be asleep)? Asked just before her moment is offered.
 export const upInEvening = (ctx, time, rules, mibi) => upOf(ctx, time, rules) === String(mibi.id) && restOf(recordsOf(ctx, S.homeMibis(ctx.st, ctx.sv)), time, rules)[String(mibi.id)] === "asleep";
 // She was offered her moment in the evening: nobody is up until another expedition has ended.
