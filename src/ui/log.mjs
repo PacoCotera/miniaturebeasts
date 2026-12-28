@@ -19,7 +19,7 @@ import {
   WORD_LOG_TITLE, WORD_LOG_EMPTY, WORD_LOG_DAY, WORD_LOG_EARLIER, WORD_LOG_MOVES, WORD_LOG_AT_FLAG, WORD_LOG_FROM_FLAG, WORD_LOG_WAYS,
   WORD_LOG_THE, WORD_LOG_MET, WORD_LOG_MET_KIND, WORD_LOG_CALL, WORD_LOG_KIND, WORD_LOG_FED, WORD_LOG_HER_PAGE, WORD_NEXT_PAGE,
 } from '../data/log-words.mjs';
-import { WORD_CASSETTE_LIES } from '../data/cassette-words.mjs';
+import { cassette_lies_of } from './cassette-lines.mjs';
 import { WORD_HER_COUNT } from '../data/her-words.mjs';
 import { WORD_LOG_PRINTS, WORD_PRINTS_WAS_HERE, WORD_PRINTS_WHEN, WORD_PRINTS_WHEN_YDAY } from '../data/prints-words.mjs';
 import { DAY_PART_N } from '../data/day.mjs';
@@ -182,7 +182,7 @@ export function row_text(game, i) {
     if (keeps_routine(game, i) === 1) return WORD_LOG_MET[0] + name + WORD_LOG_MET[1];
     return kind_line(game, i) + WORD_LOG_CALL[0] + name + WORD_LOG_CALL[1];
   }
-  if (kind === BOOK_LIES) return WORD_CASSETTE_LIES[0] + name + WORD_CASSETTE_LIES[1] + '.';
+  if (kind === BOOK_LIES) return cassette_lies_of(game, game.book.who[i]) + '.';
   if (kind === BOOK_KIND) return WORD_SPECIES_PLURAL[game.book.who[i]] + WORD_LOG_KIND;
   if (kind === BOOK_PRINTS) return WORD_LOG_PRINTS[0] + name + WORD_PRINTS_WAS_HERE + prints_when(game.book.when[i]) + WORD_LOG_PRINTS[1];
   return kind === BOOK_FED ? name + WORD_LOG_FED : note_row_text(game, i, name);

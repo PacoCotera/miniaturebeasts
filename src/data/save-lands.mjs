@@ -25,7 +25,7 @@ export const SAVE_REALM = [
   'trip_places', 'trip_storm', 'trip_days', 'trip_walked', 'trip_habits', 'trip_lm', 'trip_carried_n', 'trip_carried', 'ret_seen',
   'pend_count', 'pend_ret', 'pend_sp', 'pend_ground',
   'pend_gs', 'pend_cell', 'pend_shed', 'book_n', 'book_kind', 'book_day', 'book_turn', 'book_part', 'book_land', 'book_from',
-  'book_who', 'book_when', 'her_sharp', 'cassette_state', 'cassette_cell', 'cassette_x', 'cassette_y', 'land_walked', 'land_places',
+  'book_who', 'book_when', 'her_sharp', 'cassette_state', 'cassette_owner', 'cassette_land', 'cassette_spot', 'cassette_cell', 'cassette_x', 'cassette_y', 'land_walked', 'land_places',
   'land_grounds', 'land_exp', 'land_away', 'bay_pod_atlas', 'bay_sample_atlas', 'bay_sample_name', 'bay_sample_sp', 'pend_atlas',
   'book_atlas', 'book_name',
 ];

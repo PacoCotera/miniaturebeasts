@@ -2,7 +2,6 @@
 // never calls a rule; it reads this. Writes nothing in the game; the record is the caller's own (made once, filled again each time).
 import { HOLD_PODS, LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
 import { WAY_CLOSE } from '../data/walk.mjs';
-import { ID_MAX } from '../data/night.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { cassette_new } from '../state/cassette.mjs';
 import { her_screen, tag_screen } from './her-screen.mjs';
@@ -201,8 +200,8 @@ const faced = front_new();
 
 export function status_new() {
   return {
-    // the game's name numbers by creature id: status_fill points it at game.night.name_no (read only), no copy
-    names: new Uint16Array(ID_MAX),
+    // the game's name numbers by creature id: status_fill points it at game.night.name_no (read only), no copy, so none is held here
+    names: new Uint16Array(0),
     cassettes: cassette_new(),                              // the game's cassettes (state/cassette.mjs), read only: the looks' words
     dark: 0,                                   // 1 while the Probe is dark: the bottom line's middle starts "Probe dark" (ui/lines.mjs)
     put: 0,   // what the Case's check button is on a pod (rules/pods.mjs PUT_*), read by the Case alone

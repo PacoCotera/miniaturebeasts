@@ -411,7 +411,7 @@ export function keepCassettes(st, sv) {
     const { seed, no, owner, name } = row;
     const words = row.words.map(String);
     st.cassettes.push({
-      key: cassetteKey(row), seed, no, owner, name, words, ...(typeof row.place === "string" ? { place: row.place } : {}),
+      key: cassetteKey(row), seed, no, owner, name, words, spot: row.spot === 1 ? 1 : 0, ...(typeof row.place === "string" ? { place: row.place } : {}),
       cassette: structuredClone(row.cassette)
     });
     // place: where it lay, when the Companion lists it (a place key, PLACE_WORD)

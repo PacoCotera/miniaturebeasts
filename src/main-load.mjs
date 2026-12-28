@@ -405,18 +405,18 @@ export async function land_fetch(set, cells) {
   return LOAD_FINE;
 }
 
-// The realm's cassettes (platform/cassettes.mjs: the Station's set, made from the seed and the realm's wild Loikas) handed to the game
-// that is opened on `set`; a build with no Station beside it hands in none.
-export async function cassettes_open(game, seed, set) {
-  cassette_set(game.cassette, await cassettes_read(seed, set));
+// The realm's cassettes (platform/cassettes.mjs: the Station's sets, made from the seed alone) handed to the game that is opened; a build
+// with no Station beside it hands in none.
+export async function cassettes_open(game, seed) {
+  cassette_set(game.cassette, await cassettes_read(seed));
 }
 
-// The same cassettes, read ahead of a game that is made later. The last set's are kept (they do not change while he walks, and making
-// them is most of a land crossing's wait); another seed or set drops them, and a make that gave none is not kept.
+// The same cassettes, read ahead of a game that is made later. The last seed's are kept (they do not change while he walks, and a land
+// crossing carries them over); another seed drops them, and a make that gave none is not kept.
 let cassettes_kept = null;
-export async function cassettes_read(seed, set) {
-  if (cassettes_kept !== null && cassettes_kept.seed === seed && cassettes_kept.set === set) return cassettes_kept.rows;
-  const rows = await cassettes_make(seed, Array.from(new Set(set.creatures.loika)));
-  cassettes_kept = rows.length === 0 ? null : { seed, set, rows };
+export async function cassettes_read(seed) {
+  if (cassettes_kept !== null && cassettes_kept.seed === seed) return cassettes_kept.rows;
+  const rows = await cassettes_make(seed);
+  cassettes_kept = rows.length === 0 ? null : { seed, rows };
   return rows;
 }

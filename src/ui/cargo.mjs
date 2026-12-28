@@ -335,7 +335,7 @@ function thing_sample(game, idx) {
   // after the samples' stacks come the cassettes
   const cassettes = cassette_nth(game.cassette, idx - hold_stack_count(game.hold));
   if (idx >= hold_stack_count(game.hold) && cassettes !== CASSETTE_NONE) {
-    thing.name = cassette_case_name(game.cassette.rare[cassettes] === 1);
+    thing.name = cassette_case_name(game.cassette, cassettes);
     [thing.how, thing.took] = cassette_case_lines(game.cassette, game.night.name_no, cassettes, CASE_ROOM);
     return;
   }

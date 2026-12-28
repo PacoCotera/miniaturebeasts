@@ -11,7 +11,7 @@ import { wl_sprite_table } from './weather.mjs';
 export function cassette_extra(sc, slot_base, add, seen) {
   const cassettes = sc.game.cassette;
   for (let k = 0; k < cassettes.count; k++) {
-    const on_ground = cassettes.state[k] === CASSETTE_GROUND && cassettes.cell[k] === sc.game.cell;
+    const on_ground = cassettes.state[k] === CASSETTE_GROUND && cassettes.land[k] === sc.game.slot && cassettes.cell[k] === sc.game.cell;
     if (on_ground && seen(sc, cassettes.x[k] + APRON, cassettes.y[k] + APRON)) add(cassettes.y[k] * TILE + PIECE_TUFT_SORT, slot_base - k);
   }
 }

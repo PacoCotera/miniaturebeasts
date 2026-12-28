@@ -6,6 +6,7 @@
 import { MAP_CELLS, ROWS_MAX } from '../../data/save-limits.mjs';
 import { MARKS_MAX } from '../../data/map.mjs';
 import { CASSETTE_MAX } from '../../data/cassette.mjs';
+import { LAND_MEADOWS } from '../../data/hold.mjs';
 
 export function map_rec_new() {
   return {
@@ -28,8 +29,13 @@ export function map_rec_new() {
     mark_y: new Uint8Array(MARKS_MAX),
     mark_shape: new Uint8Array(MARKS_MAX),
     // format 44: where each cassette of the realm's set is, by its number in the set (state/cassette.mjs): 0 waits, 1 on the ground, 2 in
-    // the satchel; one on the ground has its place's realm cell and its tile
+    // the satchel; one on the ground has its place's realm cell and its tile. Format 60: 48 numbers (a block of six for each of eight
+    // kinds), and for each its owner (a wild one's id, -1 none), the land it lies in (an atlas slot) and its spot (0 by her place, 1 where
+    // she stops). An older record's six are the Loika's block, all Meadows, owner -1.
     cassette_state: new Uint8Array(CASSETTE_MAX),
+    cassette_owner: new Int16Array(CASSETTE_MAX).fill(-1),
+    cassette_land: new Uint8Array(CASSETTE_MAX).fill(LAND_MEADOWS),
+    cassette_spot: new Uint8Array(CASSETTE_MAX),
     cassette_cell: new Int16Array(CASSETTE_MAX).fill(-1),
     cassette_x: new Uint8Array(CASSETTE_MAX),
     cassette_y: new Uint8Array(CASSETTE_MAX),

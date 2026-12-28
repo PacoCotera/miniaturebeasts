@@ -325,7 +325,7 @@ async function game_begin(seed, record) {
   const side = side_take(record, set.world.realm);   // a game saved before format 17 kept its Log and her met rows beside the save
   const next = game_new();
   if (resume_open(record, next, set.world) !== SAVE_OK) return load_failure(LOAD_ERR_NOT_HELD, LOAD_PART_PLACES, 0, '');
-  await cassettes_open(next, seed, got.home);   // the realm's cassettes are the Meadows' creatures', wherever he is
+  await cassettes_open(next, seed);   // the realm's cassettes: every kind's set, made from the seed
   play.game = next;
   scene.game = play.game;
   play.held = set.world;

@@ -14,8 +14,9 @@ import { LOCI, isContinuous, copyValue } from "../../species/framework/catalogue
 // What the cassette carries, in the cassette's order: [{ locus, trait, shape, word (the look), name
 // ("light shade", "patches"), phrase ("leg girth: between", the trait first), at (a scale's place 0..1, else null), index (the trait's place in the kind) }]
 // One copy of a look, as the game's word for it: a single-locus trait's look, else the copy itself.
+const MARK_WORD = { gradient: "shaded", "back-spots": "spotted" };   // a marking's allele as her page says it
 const copyWord = (fr, trait, locus, copy) => (
-  trait.loci.length === 1 ? String(lookOf(fr, trait, { loci: { [locus]: [copy, copy] } })) : String(copy)
+  trait.loci.length === 1 ? String(lookOf(fr, trait, { loci: { [locus]: [copy, copy] } })) : MARK_WORD[copy] ?? String(copy)
 );
 export function carriesOf(row) {
   const fr = frameOf(row.cassette.species); if (!fr) return [];
@@ -37,7 +38,7 @@ export function carriesOf(row) {
 // wild one's name), place (where it lay: PLACE_WORD, or null; placeKey its key), carries (the words of its looks), row }
 export const cassetteRows = (st) => shelfCassettes(st).map((row) => ({
   key: "cassette:" + row.key, kind: "cassette", id: row.key, species: row.cassette.species, owner: S.cap(row.name),
-  rare: row.cassette.reach === true,
+  rare: row.cassette.reach === true, spot: row.spot === 1 ? 1 : 0, kind_name: S.cap(frameOf(row.cassette.species)?.species.name ?? ""),
   place: S.PLACE_WORD[row.place] ?? null, placeKey: row.place ?? null,
   carries: carriesOf(row).map((look) => look.phrase).join("; "), row }));
 
