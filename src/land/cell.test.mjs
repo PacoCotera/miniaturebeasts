@@ -11,7 +11,7 @@ const { C } = kit();
 
 // [X, Y, terrain, top, raised, tops, ways up]: the cell's checksums and the tiles with a top
 const CELLS = [
-  [43, 33, 1544508589, 1150022631, 2099296589, 323, 0],
+  [43, 33, 3534404107, 1219381444, 2099296589, 407, 0],   // the Hills' or the Tallwood's slot since lands-open-two (the patched reference)
   [3, 29, 621870835, 2862239803, 1263655099, 521, 1],
   [67, 55, 4285406617, 3824510287, 1175905160, 24, 0],
   [1, 95, 1786176600, 1391017653, 4131377269, 0, 0],

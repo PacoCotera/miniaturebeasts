@@ -10,8 +10,9 @@ import { game_cr_state, game_cr_calm, game_cr_move } from '../state/creature-tur
 import { game_cr_hab_start } from '../state/creature-routine.mjs';
 import { cr_spec } from '../state/creature-fixture.mjs';
 import {
-  ST_IDLE, ST_ALERT, ST_FLEE, ST_EAT, ST_FULL, ST_SHAKE, ST_GLOW, ST_WATCH, ST_HUDDLE, ST_CURL, ST_SEEK, FAM_SWEEPS,
+  ST_IDLE, ST_ALERT, ST_FLEE, ST_EAT, ST_FULL, ST_SHAKE, ST_GLOW, ST_WATCH, ST_HUDDLE, ST_CURL, ST_SEEK
 } from '../data/creatures.mjs';
+import { FAM_SWEEPS } from '../data/tileset.mjs';
 import { TILE, APRON, T_TALL } from '../data/walk.mjs';
 import { HAB_SHAKE, HAB_CALM, HAB_SLEEP } from '../data/habit.mjs';
 import { SP_LOIKA, SP_TUIKIS, SP_UNTUVA, SP_AZKON, SP_WICKLE, SP_PEPLOS, SP_TULIKO } from '../data/species.mjs';

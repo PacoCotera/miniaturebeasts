@@ -17,7 +17,8 @@ import { night_fed_add, night_met_add, night_sleep_set } from '../state/night.mj
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { GAIT_CREEP, GAIT_WALK, EASE_GRAZE, EASE_UP, EASE_WATCH, EASE_GONE, EASE_EV_NONE, EASE_EV_HEARD, EASE_EV_GONE, EASE_EV_SETTLED, EASE_EV_STIRRED, GONE_NIGHT_AT, GONE_NONE, GONE_REST } from '../data/ease.mjs';
-import { FAM_TREES, FAM_SWEEPS, RT_DAWN, RT_MORNING, RT_DUSK, RT_NIGHT, TILE_KEY, ST_EAT, ST_IDLE, ST_WATCH } from '../data/creatures.mjs';
+import { FAM_TREES, RT_DAWN, RT_MORNING, RT_DUSK, RT_NIGHT, TILE_KEY, ST_EAT, ST_IDLE, ST_WATCH } from '../data/creatures.mjs';
+import { FAM_SWEEPS } from '../data/tileset.mjs';
 import { PART_NIGHT } from '../data/day.mjs';
 import { DAY_PLAYED } from '../data/habit.mjs';
 import { GROUND_CAVE } from '../data/hold.mjs';

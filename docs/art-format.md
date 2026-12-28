@@ -83,7 +83,7 @@ The one family whose record changes shape, because today it carries words:
 
 | Today | In the pack |
 | --- | --- |
-| `sprites[k].w48`, `h48`, `anchor48`, `frames48[0]`, `canopy` | one table each, 192 numbers: `sprite_w`, `sprite_h`, `sprite_ax`, `sprite_ay`, `sprite_at`, `sprite_crown` (-1 as 65,535 for none) |
+| `sprites[k].w48`, `h48`, `anchor48`, `frames48[0]`, `canopy` | one table each, 196 numbers: `sprite_w`, `sprite_h`, `sprite_ax`, `sprite_ay`, `sprite_at`, `sprite_crown` (-1 as 65,535 for none) |
 | `sprites[k].kind` read as words: `startsWith('cliff-')`, `'way-up'`, `'tall-grass'`, `'tree-'`, `'boulder'`, `'reed'`, `=== 'tree-hollow'` | two tables: `sprite_fam` (`FAM_*`), `sprite_flag` (bit 0 the cliff's own, bit 1 hollow). The converter reads the words once |
 | `tiles[id].frames[0]` | `tile_at`: one number a tile |
 | `lightTables`, the one named `'dark'` found by a loop | the `dark` table, by its number. The other six are in the pack only if a reader is found for them |

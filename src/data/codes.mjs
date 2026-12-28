@@ -267,7 +267,7 @@ export const MSG_NAP_POD = 104;     // the same: "The Untuva wakes and trundles 
 export const MSG_NAP_WOKEN = 105;   // the same: "Your step wakes the Untuva. She trundles off, and leaves no pod."
 export const MSG_NAP_STRUCK = 106; // the same, for a strike: "The strike wakes the Untuva. She stays put, and leaves no pod."
 export const MSG_ROUND_EAT = 107;   // a = the kind, b = her name's number x 2 when named: "Fig noses under the bush and eats ..."
-export const MSG_LAND_NAMED = 108;   // a = the land's slot in the atlas: its name, the first time he stands in it
+export const MSG_LAND_NAMED = 108;   // a = the land's LANDK_ kind (data/map.mjs): its name, the first time he stands in it
 export const MSG_DUSK_KINDS = 109;   // a = id of the first bonded today, b = how many were: the day's bonded ones are of more than one kind
 export const MSG_NIGHT_KINDS = 110;   // a = id of the first closed, b = how many others: the same, at night
 export const MSG_SIGN_GLOW_FOG = 111;    // a sign: the Tuikis at his heel, a Call in a fog bank, first time

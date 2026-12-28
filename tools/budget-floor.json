@@ -1,5 +1,5 @@
 {
- "total": 2715929,
+ "total": 2869039,
  "rows": {
   "a place's facts x 321": 594492,
   "the peek's veil over nine places": 393120,
@@ -10,9 +10,9 @@
   "the veil of the place in play": 137280,
   "render/decals-small.mjs Uint8Array(FULL_MAX)": 131072,
   "render/peek.mjs Uint8Array(DECALS_SMALL_BYTES)": 129024,
+  "store/heather.mjs Float64Array(HEATHER_MAX)": 67584,
   "the tables by creature id (the night's record and her pages)": 56495,
-  "the creatures' walking-distance fields, 40 at most": 53760,
-  "the game record, without its places": 37522
+  "the creatures' walking-distance fields, 40 at most": 53760
  },
  "internal": 170928,
  "raises": [
@@ -700,6 +700,15 @@
    ],
    "why": "LEAD RULING 12-26 14:21: the memory floor rises by 136 bytes (2715793 to 2715929), no more, for the habits and landmarks of an ended expedition (PR 1503)",
    "commit": "3212632678"
+  },
+  {
+   "before": 2715929,
+   "after": 2869039,
+   "rows": [
+    "the total: 2715929 -> 2869039"
+   ],
+   "why": "lead ruling 12-27 18:51: total floor 2715929 -> 2869039, all of the rise in the large memory (the heather maker's working lists, used once when a place loads); internal unchanged",
+   "commit": "a90cb1a0a4"
   }
  ]
 }
