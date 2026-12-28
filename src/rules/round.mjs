@@ -6,12 +6,14 @@
 // Reads the level and the creature world; writes through state/ (night_round_set). A stop is 0 (morning), 1 (midday) or 2 (afternoon).
 import { ID_MAX } from '../data/night.mjs';
 import { FEAT_BUSH } from '../data/walk.mjs';
-import { FEAT_CUP } from '../data/pieces.mjs';
+import { FEAT_CUP, FEAT_HOLE } from '../data/pieces.mjs';
 import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_AZKON, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
 import {
-  ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
+  ROUND_MORNING, ROUND_MIDDAY, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER,
+  ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
   PLACE_FRUIT, PLACE_SUN, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS, PLACE_AZKON_FRUIT, PLACE_OF_PART_AZKON, ROUND_STOPS, PLACE_GRASS,
-  PLACE_OF_PART_WICKLE, PLACE_GRASS_CUP, PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_TRUNK, PLACE_OF_PART_TULIKO,
+  CASSETTE_BLOCK_PLACE, PLACE_OF_PART_WICKLE, PLACE_GRASS_CUP, PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_TRUNK,
+  PLACE_OF_PART_TULIKO, PLACE_STONES, PLACE_HOLE_REACH,
 } from '../data/round.mjs';
 import { HINT_NONE, HINT_FRUIT } from '../data/diet.mjs';
 import { game_here } from '../state/game.mjs';
@@ -24,14 +26,18 @@ import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
 import { cr_can_stand, cr_manhattan, cr_apart, cr_tile_sheltered } from './cr-step.mjs';
 import { haunts_stand, haunts_beside, haunts_side } from './haunts.mjs';
-import { sites_place } from './sites.mjs';
+import { sites_place, sites_rock, stones_site, hollow_burrow } from './sites.mjs';
+import { feature_nearest } from './feat-near.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
-import { sites_rupar_place, sites_rupar_bank, sites_rupar_spread, sites_tuliko_place } from './sites-rupar.mjs';
+import {
+  sites_rupar_place, sites_rupar_bank, sites_rupar_spread, sites_tuliko_place, place_own, sites_tuliko_tree,
+} from './sites-rupar.mjs';
 import { sites_peplos_place } from './sites-peplos.mjs';
 import { sites_azkon_place } from './sites-azkon.mjs';
 import { sites_wickle_place } from './sites-wickle.mjs';
-import { night_asleep, creatures_rt_part } from './night.mjs';
-import { stand_haunt_free, stand_hidden, stand_sheltered, stand_on, STAND_SET } from './stand.mjs';
+import { night_asleep, creatures_rt_part, creatures_midday } from './night.mjs';
+import { stand_haunt_free, stand_hidden, stand_sheltered, stand_on, stand_wild, STAND_SET } from './stand.mjs';
+import { grid_reached } from '../state/grid.mjs';
 
 const NEIGHBOURS = 8;
 const NEAR_DX = [0, 1, 1, 1, 0, -1, -1, -1];
@@ -89,6 +95,13 @@ export function round_bush(level, id, stop) {
   return stop === 1 ? second : bush_nearest(level, second, first, second);
 }
 
+// The stop of an Untuva's round she made last today (her first when none is made).
+export function round_last_stop(game, id) {
+  const record = night_round_of(game.night, id);
+  for (let stop = ROUND_STOPS - 1; stop > 0; stop--) if ((record & (1 << stop)) !== 0) return stop;
+  return 0;
+}
+
 // How much light into the part she sets out for her stop: ROUND_SET_MIN to ROUND_SET_MIN + ROUND_SET_SPAN - 1, her own moment by the
 // seed, her id and the night (`turn`).
 export function round_set_out(level, id, turn, stop) {
@@ -110,17 +123,48 @@ export function round_beside(game, level, i, slot) {
 
 // The tile beside bush `slot` that she can stand on and is nearest her, as y * the place's width + x, or -1 when none is free (she waits).
 export function round_stand(game, level, i, slot) {
+  return stand_by_tile(game, level, i, level.feat_y[slot] * 256 + level.feat_x[slot], -1);
+}
+
+// The same beside the tile `at` (y * 256 + x), whatever lies there; beside pod `pod` (-1 for a bush): where he keeps a tile to dig from.
+export function stand_by_tile(game, level, i, at, pod) {
   const place = game_here(game);
   let best = -1;
   let best_dist = Infinity;
   for (let k = 0; k < NEIGHBOURS; k++) {
-    const x = level.feat_x[slot] + NEAR_DX[k];
-    const y = level.feat_y[slot] + NEAR_DY[k];
-    if (cr_can_stand(game, level, i, x, y) === 0) continue;
+    const x = (at & 255) + NEAR_DX[k];
+    const y = (at >> 8) + NEAR_DY[k];
+    if (cr_can_stand(game, level, i, x, y) === 0 || (pod >= 0 && dig_left(game, level, pod, x, y) === 0)) continue;
     const dist = cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);
     if (dist < best_dist) { best_dist = dist; best = y * level.grid.width + x; }
   }
   return best;
+}
+
+// ---------- the stop by a buried pod (rules/pod-stop.mjs) ----------
+// Does a tile straight beside the pod stay free, for him to dig from, when she stands on (sx, sy)?
+export function dig_left(game, level, pod, sx, sy) {
+  const pods = game_here(game).pod;
+  for (let k = 0; k < NEIGHBOURS; k += 2) {
+    const x = pods.x[pod] + NEAR_DX[k];
+    const y = pods.y[pod] + NEAR_DY[k];
+    if ((x !== sx || y !== sy) && grid_reached(level.grid, x, y) === 1 && stand_wild(game, level, -1, x, y) === 1) return 1;
+  }
+  return 0;
+}
+
+// The slot of the midday bush of creature j of the place, -1 when the place has no bush, or -2 for one that keeps no round.
+export function round_midday_bush(place, level, j) {
+  const kept = (SP_FLAGS[place.cr_sp[j]] & (SPF_ROUND | SPF_PLACES)) === SPF_ROUND && place.cr_id[j] < ID_MAX;
+  return kept ? round_bush(level, place.cr_id[j], 1) : -2;
+}
+
+// Does creature i stand eating at her midday stop, in the midday part of day and no rain?
+export function round_midday_eating(game, i) {
+  const place = game_here(game);
+  if (creatures_midday(game.spent) === 0 || weather_rain(game.weather, game.cell % MAP_W)) return 0;
+  if ((SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) !== SPF_ROUND) return 0;
+  return (night_round_of(game.night, place.cr_id[i]) & (ROUND_MIDDAY | ROUND_EATING)) === (ROUND_MIDDAY | ROUND_EATING) ? 1 : 0;
 }
 
 // Her stop `stop` is made: she stands eating at it.
@@ -311,11 +355,55 @@ function at_bush(level) {
   return level.feat_at[PLACE_AT.y[0] * level.grid.width + PLACE_AT.x[0]] !== 0 ? 1 : 0;
 }
 
+// The tile (y * 256 + x, as a cassette's tile is kept) of the thing itself that place `which` of `id` is (the hole, the flowers, the long
+// grass, the trunk, the burrow, the rocks), not where she stands by it; -1 when she has no such place.
+export function round_places_thing(level, id, which) {
+  return id >= ID_MAX || place_drawn(level, id, which) === 0 ? -1 : PLACE_AT.y[0] * 256 + PLACE_AT.x[0];
+}
+
+const BURROW_NONE = 0;   // burrow_kind: no hole or hollow is there, nor an outcrop (a plain grove, or no site)
+const BURROW_HOLE = 1;   // a hole, or a hollow trunk
+const BURROW_STONE = 2;  // a plain outcrop stands in for it
+const BURROW_AT = { x: [0], y: [0] };
+
+// What Tuikis `id`'s burrow, as sites_place draws it (a hole near her stones, else a hollow trunk, else any other outcrop or grove), is.
+function burrow_kind(level, id) {
+  const stones = stones_site(level, id, PLACE_STONES, 0);
+  if (stones < 0) return BURROW_NONE;
+  const sites = level.cw.sites;
+  BURROW_AT.x[0] = sites.x[stones];
+  BURROW_AT.y[0] = sites.y[stones];
+  if (feature_nearest(level, FEAT_HOLE, BURROW_AT, PLACE_HOLE_REACH, BURROW_AT) === 1) return BURROW_HOLE;
+  const site = hollow_burrow(level, id, stones, BURROW_AT);
+  if (site < 0) return BURROW_NONE;
+  if (sites_rock(sites.kind[site]) === 1) return BURROW_STONE;
+  return sites.hollow[site] > 0 ? BURROW_HOLE : BURROW_NONE;
+}
+
+// Is the thing place `which` of `id` names really in this place (a den at a rock face, a tree, a hole or a hollow), not the site that
+// stands in for it where it is not? The Wickle's grass, the Peplos's flowers and the Azkon's rocks are drawn only where they are.
+export function round_places_own(level, id, which) {
+  if (id >= ID_MAX) return 0;
+  if (rupar_place(which) === 1) return place_own(level, id, which, PLACE_AT);
+  if (which === PLACE_TULIKO_TRUNK) return sites_tuliko_tree(level, id, PLACE_AT);
+  return which === PLACE_BURROW ? Number(burrow_kind(level, id) !== BURROW_NONE) : 1;   // a plain grove is no burrow
+}
+
+// Is place `which` of `id` a plain outcrop standing in for the burrow (a Tuikis's, where no hole or hollow trunk is)?
+export function round_places_stone(level, id, which) {
+  return id < ID_MAX && which === PLACE_BURROW && burrow_kind(level, id) === BURROW_STONE ? 1 : 0;
+}
+
+// The place (a PLACE_*) the cassettes of block `block` lie beside: -1 for a kind with its own rule (a Loika's bed, an Untuva's bush).
+export function round_cassette_place(block) {
+  return CASSETTE_BLOCK_PLACE[block];
+}
+
 // The tile creature `self` (-1 for one not yet made) stands at for the place `which` (a PLACE_*) of Tuikis or Rupar `id`: the place's
 // own tile when it is free, else the nearest tile round it (haunts_stand), a tile beside the bush for a Rupar's bush; y * TILE_KEY + x,
 // or -1 when she has no place or none is free.
 export function round_places_stand(game, level, id, self, which) {
-  if (id >= ID_MAX || place_drawn(level, id, which) === 0) return -1;
+  if (round_places_thing(level, id, which) < 0) return -1;   // fills PLACE_AT
   if (which === PLACE_BANK) sites_rupar_spread(level, id, bank_rank(game, level, id), PLACE_AT);   // the others wait round the digger
   const bush = (rupar_place(which) === 1 || which === PLACE_AZKON_FRUIT) && at_bush(level) === 1;
   if (bush || (tuliko_place(which) === 1 && which !== PLACE_TULIKO_EDGE)) return stand_beside(game, level, self, which);

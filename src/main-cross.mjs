@@ -187,7 +187,7 @@ export async function cross_run() {
   if (set === undefined) return;
   play.ready = 0;
   const fail = await land_whole(play.rec, ask.slot, set);
-  const cassettes = await cassettes_read(play.rec.seed, lands.sets.get(LAND_MEADOWS));   // the Meadows' creatures', wherever he is
+  const cassettes = await cassettes_read(play.rec.seed);   // the realm's sets, kept from the open: carried over, not made again
   if (fail.code !== LOAD_OK) boot_failed(fail);   // nothing is written: the save stands as it was
   else {
     // from here to the end of the step nothing waits

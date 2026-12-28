@@ -5,9 +5,11 @@
 #   2. writes build.json beside it (the commit, the time, the first line of the commit, and the game's release name where it has one: tools/release-name.sh)
 #   3. installs tools/rewrite.caddy as /etc/caddy/rewrite.caddy on the web host (tools/install-route.sh: idempotent, `caddy validate`, then reload); the game's Caddyfile imports /etc/caddy/rewrite*.caddy, so a game release keeps the route
 #   4. points `current` at the release, keeps the last five releases
-#   5. fetches build.json once from the public URL
+#   5. ships the site: the repo's website/ (when it has one) to /srv/companion-lvgl/site/releases/<commit> the same way (staged under .part, index.html checked, moved whole, `site/current` pointed at it, last five kept); served at /next/ by tools/rewrite.caddy. The root is not switched.
+#   6. fetches build.json once from the public URL, and the site's build.json under /next/
 # Without baked/land it stops; `tools/deploy.sh --no-land [web dir]` goes on and says the release has no land.
 # Going back is pointing `current` at the release before:  ssh mbweb 'ln -sfn /srv/companion-lvgl/releases/<commit> /srv/companion-lvgl/current.new && mv -T /srv/companion-lvgl/current.new /srv/companion-lvgl/current'
+# Going back for the site is the same, on its own link:  ssh mbweb 'ln -sfn /srv/companion-lvgl/site/releases/<commit> /srv/companion-lvgl/site/current.new && mv -T /srv/companion-lvgl/site/current.new /srv/companion-lvgl/site/current'
 # The game's own folders, releases and config are never touched: /etc/caddy/Caddyfile is not edited, only /etc/caddy/rewrite.caddy is written.
 set -euo pipefail
 
@@ -62,3 +64,17 @@ ssh "$host" "ln -sfn $root/releases/$commit $root/current.new && mv -T $root/cur
 
 echo "deployed $commit to $host:$root/releases/$commit"
 curl -fsS "${url}build.json"
+
+# the site: website/ ships beside the game, one release per commit, served at /next/ (the root is switched only on the lead's word)
+if [ -f "$here/website/index.html" ]; then
+  site="$root/site"
+  ssh "$host" "mkdir -p $site/releases && rm -rf $site/releases/$commit.part"
+  rsync -a --delete "$here/website/" "$host:$site/releases/$commit.part/"
+  rsync -a "$stamp/build.json" "$host:$site/releases/$commit.part/build.json"
+  ssh "$host" "test -s $site/releases/$commit.part/index.html && chmod -R a+rX $site/releases/$commit.part && rm -rf $site/releases/$commit && mv -T $site/releases/$commit.part $site/releases/$commit"
+  ssh "$host" "ln -sfn $site/releases/$commit $site/current.new && mv -T $site/current.new $site/current && ls -1dt $site/releases/* | tail -n +6 | xargs -r rm -rf"
+  echo "deployed the site $commit to $host:$site/releases/$commit"
+  curl -fsS "${url%/play/}/next/build.json"
+else
+  echo "deploy: no website/index.html in this commit: no site shipped" >&2
+fi

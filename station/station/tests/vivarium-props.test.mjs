@@ -10,6 +10,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setFrames } from "../src/genome.mjs";
+import { lastTrip } from "../src/views/home-props.mjs";
 import * as S from "../src/state.mjs";
 import { vivariumBuild as vivariumBuildUnchecked } from "../src/views/vivarium-props.mjs";
 const vivariumBuild = lineCased(vivariumBuildUnchecked, "vivarium");   // every body it builds goes through assertLineCase (report mode)
@@ -150,8 +151,8 @@ test("the focus at rest (§3): the room view's targets are the present mibis in 
 
 
 test("the way in (§7): an empty room puts the ring on its chip and the card is of no mibi (none of that room); every mibi away: the ring on the chip; no mibi at all: the nursery", () => {
-  { const w = roomsWorld(2), a = inRoom(w, 0, 3); w.st.face.room = 1; const b = build(w, sv0(), { last: a[1].id }); assert.deepEqual([b.props.state, b.props.focus.cur, b.props.regions.card.name], ["empty", "room.1", ""]);
-    const c = build(w, sv0()).props.regions.card; assert.deepEqual([c.state, c.name, c.plates.length], ["none", "", 0], "an empty room: no card of a mibi of another room"); }
+  { const w = roomsWorld(2), a = inRoom(w, 0, 3); w.st.face.room = 1; const b = build(w, sv0(), { last: a[1].id }); assert.deepEqual([b.props.state, b.props.focus.cur, b.props.regions.card.name], ["empty", "room.1", "Nobody lives in Reeds yet. Move a mibi here from its card."]);
+    const c = build(w, sv0()).props.regions.card; assert.deepEqual([c.state, c.plates.length], ["none", 0], "an empty room: no card of a mibi of another room"); assert.match(c.name, /^Nobody lives in \S+ yet\. Move a mibi here from its card\.$/, "its panel says who goes there, the list's own line"); }
   { const w = roomsWorld(1), a = inRoom(w, 0, 2); dock(w.st, false); const b = build(w, sv0({ carried: a.map((m) => m.id) })); assert.deepEqual([b.props.state, b.props.focus.cur, b.props.regions.residents.length], ["rest", "room.0", 0]); }
   { const w = roomsWorld(3), a = inRoom(w, 0, 2); inRoom(w, 2, 2); w.st.face.room = 2; assert.equal(build(w, sv0()).props.regions.room.id, "boulders"); assert.deepEqual(build(w, sv0()).props.regions.window.edge.crop, [178, 96]); void a; }
 });
@@ -168,7 +169,7 @@ test("a mibi that grows up changes every picture id from :juvenile: to :adult:, 
 import { setMoving } from "../src/moving.mjs";
 setMoving(movingFixture());   // the moving sets of S01 and S05 as a fixture: the game ships none (release 21a)
 test("the room view's residents carry no moving set at its factor (vivarium.json notes.scale), and their rest still follows the Station time", () => {
-  const { w, sv } = scenes().docked, rules = spec.rules.rest;
+  const { w, sv } = scenes().docked, rules = spec.rules.rest; w.st.upTrip = lastTrip(w.st);   // a plain night: the evening's one who stays up has had her moment
   for (const [time, want] of [[23 * 3600, "asleep"], [12 * 3600, "awake"]]) { const b = build(w, sv, { time, restRules: rules, motionSets: true }); assert.deepEqual(validate(b.props, schema), []); assert.ok(b.props.regions.residents.every((r) => !r.moving && r.rest === want), JSON.stringify(b.props.regions.residents.map((r) => [r.rest, !!r.moving]))); assert.ok(!b.requests.some((q) => q.kind === "moving")); }
 });
 

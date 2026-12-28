@@ -50,7 +50,7 @@ function scene_make(level) {
   light_set(light, level);
   const sc = {
     game: game_new(), lv: level_make(place, tiles.set.blocked), st: status_new(), fx: fx_new(), now: 0, motion: 1, walk: 0,
-    veil: veil_new(), pz: pieces_new(), hold_art: null, pieces_art: null, wart: null, light,
+    veil: veil_new(), pz: pieces_new(), hold_art: null, pieces_art: null, wart: null, light, den_of: () => -1,
   };
   return { world, set: tiles.set, sc, place };
 }
