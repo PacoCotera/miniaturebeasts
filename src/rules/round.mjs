@@ -389,9 +389,9 @@ export function round_places_own(level, id, which) {
   return which === PLACE_BURROW ? Number(burrow_kind(level, id) !== BURROW_NONE) : 1;   // a plain grove is no burrow
 }
 
-// Does the cassette of block `block` lie by a plain outcrop (a Tuikis whose burrow, as drawn, is a stone and no hole or hollow trunk)?
-export function round_cassette_stone(level, id, block) {
-  return id < ID_MAX && CASSETTE_BLOCK_PLACE[block] === PLACE_BURROW && burrow_kind(level, id) === BURROW_STONE ? 1 : 0;
+// Is place `which` of `id` a plain outcrop standing in for the burrow (a Tuikis's, where no hole or hollow trunk is)?
+export function round_places_stone(level, id, which) {
+  return id < ID_MAX && which === PLACE_BURROW && burrow_kind(level, id) === BURROW_STONE ? 1 : 0;
 }
 
 // The place (a PLACE_*) the cassettes of block `block` lie beside: -1 for a kind with its own rule (a Loika's bed, an Untuva's bush).

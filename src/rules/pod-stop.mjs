@@ -5,10 +5,8 @@ import { game_here } from '../state/game.mjs';
 import { cheb } from './cheb.mjs';
 import {
   dig_left, stand_by_tile, round_bush, round_last_stop, round_midday_bush, round_midday_eating, round_cassette_place, round_places_thing,
-  round_places_own, round_cassette_stone,
+  round_places_own, round_places_stone,
 } from './round.mjs';
-
-export { round_cassette_stone };   // the cassette's reader asks it here with the other round questions
 
 // The place's first pod that lies buried (a Call may have shown it: she stays by it until it is dug), or -1.
 export function round_pod(game) {
@@ -74,4 +72,10 @@ export function round_last_bush(game, level, id) {
 export function round_cassette_thing(level, id, block) {
   const place = round_cassette_place(block);
   return place < 0 || round_places_own(level, id, place) === 0 ? -1 : round_places_thing(level, id, place);
+}
+
+// Is the thing a cassette of block `block` lies beside a stone that stands in for the thing its words name (a Tuikis's plain outcrop)?
+export function round_cassette_stone(level, id, block) {
+  const place = round_cassette_place(block);
+  return place < 0 ? 0 : round_places_stone(level, id, place);
 }
