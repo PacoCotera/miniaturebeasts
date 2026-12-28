@@ -21,7 +21,7 @@ import { TAG_H, TAG_PTR } from './data/look.mjs';
 import { game_here } from './state/game.mjs';
 import { name_out } from './state/restore-dock.mjs';
 import { partner_pick } from './rules/partner.mjs';
-import { round_den_tile as den_of } from './rules/round.mjs';
+import { cassette_den_tile as den_of } from './rules/cassette.mjs';
 import { expedition_status } from './rules/expedition.mjs';
 
 // What the page loaded: the files every game shares, then what the game in play adds.

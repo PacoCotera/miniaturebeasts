@@ -89,6 +89,14 @@ function place_of(game, lv, i, block) {
   return { tile: beside(game, lv, pl.cr_y[i] * 256 + pl.cr_x[i]), spot: CASSETTE_SPOT_STOPS };
 }
 
+const RUPAR_BLOCK = 2;   // the block of CASSETTE_BLOCK_SP that is the Rupar's: her cassettes lie by her hole
+
+// The tile (y * 256 + x) of the den, her hole, of wild one `id` of kind `sp` when she is a Rupar, else -1: the thing her cassette lies
+// beside (render/holes.mjs draws it; the scene carries this question, as render may not ask the rules).
+export function cassette_den_tile(level, sp, id) {
+  return sp === CASSETTE_BLOCK_SP[RUPAR_BLOCK] ? round_cassette_thing(level, id, RUPAR_BLOCK) : -1;
+}
+
 // The next cassette of the block of kind `sp` that has not come to lie, or -1: the lowest number made and waiting.
 function next_waiting(cassettes, block) {
   for (let k = block * CASSETTE_BLOCK; k < (block + 1) * CASSETTE_BLOCK; k++) if (cassette_waits(cassettes, k) === 1) return k;
