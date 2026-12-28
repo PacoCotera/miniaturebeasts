@@ -355,7 +355,8 @@ export function goalNow() {
   if (out) return { aim: "expOut", step: "expOut", text: out.text, icons: "", companion: null };
   const now = Date.now(), near = nearestWords(G.st, G.settings, now, readyPortraitName(G.st, G.settings, now), SPECS.frame);
   const g = S.goalKey(G.st, G.sv, G.settings), w = g && goalWords(g, docked(), SPECS.frame);
-  if (near) return { aim: "near", step: "near", text: near.text, icons: "", companion: g ? companionWords(g, SPECS.frame) : null };
+  if (UI.crate?.queue?.length) return null;   // another crate of this dock is still to open (its receipt's ✓ says "To the next crate"): the foot's middle sends him nowhere yet
+  if (near && g?.step.key !== "openBay") return { aim: "near", step: "near", text: near.text, icons: "", companion: g ? companionWords(g, SPECS.frame) : null };
   return w ? { aim: g.key, step: g.step.key, text: w.text, icons: w.icons || "", companion: companionWords(g, SPECS.frame) } : null;   // companion: the Companion's own line, or null for a Station step (the Station decides, so the two devices never disagree)
 }
 let shownLight = null;  // the light of the props the face was last given (fix 7): the swap's from names the id of the light shown, not a fresh read
