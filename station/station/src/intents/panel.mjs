@@ -33,10 +33,15 @@ function makeRoom(h) {
   const m = homed.find((q) => !S.returnMibiBlock(st, h.sv, q)) ?? homed[0];
   h.goto("vivarium"); h.ui.viv.f = m ? "resident." + m.id : null;
 }
+// A card that only closes the panel (Not now, Keep, Wait) acts on the first tap, as ← does: there is nothing to spend.
+const CLOSE_ONLY = new Set(["notNow", "keep", "wait"]);
+function closesOnly(h, ui, target) {
+  return ui.id === "growNow" ? target === "card.wait" : CLOSE_ONLY.has(cardsOf(model(h), h.specs.panel, h.specs.frame, []).find((c) => "card." + c.id === target)?.act);
+}
 // `target`: card.<id>; `verb`: confirm | back (the room keys go to the frame's intent).
 export function intent(h, target, verb, first) {
   const ui = h.ui.panel; if (!ui) return;
-  if (verb === "confirm" && first) return;   // a first tap only rings the card; the next tap on it confirms
+  if (verb === "confirm" && first && !closesOnly(h, ui, target)) return;   // a first tap on a card that does something only rings it (the two-tap spend); the next tap confirms
   if (ui.id === "growNow") {   // the Hatch now | Wait panel (the Incubator's confirm state): ✓ Hatch now goes as a cut and the bar fills; Wait and ← dither back to the Incubator, nothing spent; a room key is the frame's (a cut)
     if (verb === "back" || (verb === "confirm" && target === "card.wait")) { S.logEv(h.st, "Decision panel · Open now | Wait · Wait"); closePanel(h); if (h.motion ? h.motion() : true) h.play({ kind: "dither", target: "stage", ms: 180, hold: 180 }); return; }
     if (verb === "confirm" && target === "card.grow") { S.logEv(h.st, "Decision panel · Open now | Wait · Open now"); closePanel(h); growNow(h); }
