@@ -98,7 +98,7 @@ WORDS.habit = {
   // what a note says, by range: the shape only when the sight gives no more (a far note never claims more)
   shape: { shake: 'a small grey shape shivering', calm: 'she has stopped', sleep: 'a round shape low in the grass', still: 'a small shape in the grass' },
   noted: (name, habit, range, said) => name + ' · ' + habit + ' · ' + range + ' · ' + said,
-  first: ' · +1 Data', sighting: ' · a sighting · +1 Data', sample: sample => ' · a ' + sample + ' for the Station', noRoom: 'The satchel is full · the sample stays',
+  first: ' · +1 Data', sighting: ' · a sighting · +1 Data', sample: sample => ' · a ' + sample + ' for the Station', noRoom: 'The satchel is full · the find stays',
   dup: 'You have noted that from here', lost: 'It heard you · the habit is lost', missed: 'The moment passed',
   fed: n => n + ' takes the fruit from your hand. Tonight she sleeps in her pod, if she is left in peace.',   // editorial's line, said when he feeds a named Loika
   rooms: { place: 'where she goes', coat: 'her coat', face: 'her face' },
@@ -114,11 +114,11 @@ WORDS.habit = {
 WORDS.watch = {
   head: name => 'Watching ' + name,
   tiles: n => n + (n === 1 ? ' tile' : ' tiles'),
-  gives: { shape: 'only her shape from here', place: 'where she goes', coat: 'her coat', face: 'her face, and a sample' },
+  gives: { shape: 'only her shape from here', place: 'where she goes', coat: 'her coat', face: 'her face, and a find' },
   strip: (habit, n) => habit + '|' + n + ' of 4', tell: 'the sign',
   note: 'Note', leave: 'leave',   // the bottom line: ✓ Note, ← leave
   card: 'Field note', keep: 'Keep', back: 'back to her', data: '+1 Data',
-  sampleTaken: item => 'You took a ' + item + ' · it goes home in the Case', sampleNone: 'No sample', sampleCome: 'get within 2 tiles for a sample',
+  sampleTaken: item => 'You took a ' + item + ' · it goes home in the Case', sampleNone: 'No find', sampleCome: 'get within 2 tiles for a find',
   onPage: name => 'on ' + name + '’s page',   // the field card's line
   cardLine: 'Kept in the Log',
 };
