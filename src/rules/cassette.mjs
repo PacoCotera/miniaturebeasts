@@ -20,7 +20,7 @@ import { hold_stack_count } from '../state/hold.mjs';
 import {
   cassette_put, cassette_own, cassette_take, cassette_card_set, cassette_visit_set, cassette_carried, cassette_waits, cassette_at,
 } from '../state/cassette.mjs';
-import { FRONT_NONE, FRONT_CASSETTE } from './front.mjs';
+import { FRONT_BUSH, FRONT_CASSETTE, front_stops } from './front.mjs';
 import { haunt_tile, bed_kept } from './bed.mjs';
 import { haunts_beside } from './haunts.mjs';
 import { round_last_bush } from './pod-stop.mjs';
@@ -148,10 +148,10 @@ export function cassettes_check(game, k) {
   return game.cassette.card === k ? CHECK_TAKE_CASSETTE : CHECK_LOOK_CASSETTE;
 }
 
-// A cassette is walked onto like a tuft, so with nothing in front and one under his feet the button is for it: `front` is turned into
+// A cassette is walked onto like a tuft, so with one under his feet the button is for it until it is taken, whatever is in front but a pod, a slab or the like (a bush, a stone, a mark do not hold it back): `front` is turned into
 // that cassette (as fruit.mjs does for a fruit), and "Look at it" is offered where he stands. Returns 1 when it was.
 export function cassettes_under(game, front) {
-  if (front.kind !== FRONT_NONE) return 0;
+  if (front_stops(front.kind) === 1 && front.kind !== FRONT_BUSH) return 0;
   const k = cassette_at(game.cassette, game.trip.atlas, game.cell, game.x, game.y);
   if (k < 0) return 0;
   front.kind = FRONT_CASSETTE; front.slot = k; front.x = game.x; front.y = game.y;
