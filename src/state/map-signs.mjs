@@ -77,6 +77,11 @@ function cap_level(game, pri, rank, cap) {
   return next;
 }
 
+// Has the Probe read the place at `cell` (a sign of it shows on the map or the card) that he has not walked? `signs` is known_signs(game).
+export function known_place_read(game, signs, cell) {
+  return signs[cell] !== 0 && game.place[cell].entered === 0 ? 1 : 0;
+}
+
 // The SIGN_* bits of every cell the map shows a sign in, by cell, for what the beat, the charge, the tracks and the pods found hold.
 // The array is the book's own and stands until the next call; the caller reads it at once.
 export function known_signs(game) {

@@ -197,6 +197,12 @@ function tell_ended(game, place) {
   return -1;
 }
 
+// A line of its own stands in the wait: an Untuva began her stop at a buried pod in his sight (the buried line), or a kind's own habit
+// played a beat there (habit_kind; not at a bed line).
+function line_shown(game) {
+  return game.stops_made !== before.stops || (before.bed < 0 && game.beats_made !== before.beats);
+}
+
 // The stop after a wait, in the reference's order, or -1 to go on. Her ease is looked at only when the hold is on one.
 function keep_stop(game, lv, i) {
   if (ease_changed(game, i)) return KEEP_EASE;
@@ -204,8 +210,7 @@ function keep_stop(game, lv, i) {
     before.told = tell_who(game);
     return KEEP_TELL;
   }   // a creature's tell, or a habit's tell line shown
-  if (game.stops_made !== before.stops) return KEEP_SHOWN;   // an Untuva begins her stop at a buried pod in his sight: the buried line stands
-  if (before.bed < 0 && game.beats_made !== before.beats) return KEEP_SHOWN;   // a beat of a kind's own habit in his sight (habit_kind)
+  if (line_shown(game)) return KEEP_SHOWN;
   if (before.bed < 0 && rain_now(game, lv) !== before.rain) return KEEP_WEATHER;
   if (day_part(game.spent) !== before.part) return KEEP_PART;
   return game.rest.on === 1 ? camp_stop(game, lv) : -1;

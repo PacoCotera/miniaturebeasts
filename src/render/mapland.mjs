@@ -11,7 +11,12 @@ import { VIEW_W, VIEW_H } from '../data/walk.mjs';
 import { MAPFILE_CELLS_W, MAPFILE_CELLS_H, MAPFILE_TILES_W, MAPFILE_TILES_H, MAPFILE_SCALE, MAPFILE_EDGE } from '../data/mapfile.mjs';
 import { answer_new, answer_bind, answer_dark, answer_survey, answer_near_unseen } from './mapanswer.mjs';
 import { known_tile_seen } from '../state/map-known.mjs';
+import { known_signs, known_place_read } from '../state/map-signs.mjs';
+import { SIGN_TRACKS, MAPTROD_ROOM } from '../data/map.mjs';
 
+const TRACKS_DOT = 3;     // the tracks' two dots, a side
+const TRACKS_GAP = 2;
+const TRACKS_INSET = 4;
 const PIC_BYTES = MAPFILE_TILES_W * MAPFILE_SCALE[0] * MAPFILE_TILES_H * MAPFILE_SCALE[0];   // a place at the largest level: 72 x 84
 
 // The record the land is drawn from, made once: the one place's picture unpacked, what a draw is bound to (mapland_bind), and the place
@@ -20,6 +25,7 @@ const PIC_BYTES = MAPFILE_TILES_W * MAPFILE_SCALE[0] * MAPFILE_TILES_H * MAPFILE
 export function mapland_new() {
   return {
     pic: new Uint8Array(PIC_BYTES), map: null, unpack: null, ans: answer_new(),
+    signs: null,
     spot: { x: 0, y: 0, w: 0, h: 0, level: 0, scale: 0, cell: -1 },
   };
 }
@@ -74,17 +80,27 @@ function place_draw(view, game, land) {
   if (spot.x >= VIEW_W || spot.y >= VIEW_H || spot.x + spot.w <= 0 || spot.y + spot.h <= 0) return;
   if (!place_unpacked(land)) { mapland_dark_fill(view, land, spot); return; }
   const width = MAPFILE_EDGE[spot.level];
+  const read = known_place_read(game, land.signs, spot.cell);
   const cx = (spot.cell % MAPFILE_CELLS_W) * MAPFILE_TILES_W;
   const cy = ((spot.cell / MAPFILE_CELLS_W) | 0) * MAPFILE_TILES_H;
   for (let ty = 0; ty < MAPFILE_TILES_H; ty++) {
     for (let tx = 0; tx < MAPFILE_TILES_W; tx++) {
       if (known_tile_seen(game, cx + tx, cy + ty) === 0) {
-        square_fill(view, spot.x + tx * spot.scale, spot.y + ty * spot.scale, spot.scale, answer_survey(land.ans, cx + tx, cy + ty));
+        square_fill(view, spot.x + tx * spot.scale, spot.y + ty * spot.scale, spot.scale, answer_survey(land.ans, cx + tx, cy + ty, read));
       } else {
         square_copy(view, land, tx, ty, answer_near_unseen(known_tile_seen, game, cx + tx, cy + ty, width) === 1 ? land.ans.fade : null);
       }
     }
   }
+}
+
+// Where the Probe read tracks in a place he has not walked: a pair of 3 x 3 dots in the corner of the place's rectangle.
+function tracks_mark(view, land) {
+  const spot = land.spot;
+  const x = spot.x + spot.w - TRACKS_INSET - 2 * TRACKS_DOT - TRACKS_GAP;
+  const y = spot.y + TRACKS_INSET;
+  square_fill(view, x, y + TRACKS_DOT, TRACKS_DOT, MAPTROD_ROOM);
+  square_fill(view, x + TRACKS_DOT + TRACKS_GAP, y, TRACKS_DOT, MAPTROD_ROOM);
 }
 
 // The realm cell of place (i, j) of the window, -1 where it lies off the land.
@@ -103,12 +119,14 @@ export function mapland_draw(view, game, land, win) {
   spot.scale = MAPFILE_SCALE[win.level];
   spot.w = MAPFILE_TILES_W * spot.scale;
   spot.h = MAPFILE_TILES_H * spot.scale;
+  land.signs = known_signs(game);
   for (let j = 0; j < win.rows; j++) {
     for (let i = 0; i < win.cols; i++) {
       spot.cell = window_cell(win, i, j);
       spot.x = win.x + i * spot.w;
       spot.y = win.y + j * spot.h;
       place_draw(view, game, land);
+      if (spot.cell >= 0 && known_place_read(game, land.signs, spot.cell) === 1 && (land.signs[spot.cell] & SIGN_TRACKS) !== 0) tracks_mark(view, land);
     }
   }
 }
