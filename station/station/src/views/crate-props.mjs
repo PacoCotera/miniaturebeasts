@@ -147,13 +147,15 @@ function podFrom(Rc, pod) {
   return fill(Rc.pod, { art: S.art(kind, false), Kind: kind }) + (ground ? " " + fill(Rc.from, { ground }) : "");
 }
 
-// the titles of many finds in as many words as fit `lines` lines of the page: all of them, else the first ones and "and N more"
-// (counted up from two titles, stopping at the first that does not fit: the long list is measured once or twice, not on every length)
+// a list of things (titles, kinds, habits, landmarks) in as many words as fit the lines of the page: all of them,
+// else the first ones and "and N more" (counted up from two, stopping at the first that does not fit:
+// the long list is measured once or twice, not on every length)
 function titlesFitting(Rc, titles, fits) {
   const text = (keep) => keep === titles.length
     ? titles.join(", ") : titles.slice(0, keep).join(", ") + " " + fill(Rc.andMore, { count: titles.length - keep });
-  let best = titles[0] + " " + fill(Rc.andMore, { count: titles.length - 1 });
-  for (let keep = 2; keep <= titles.length; keep++) {
+  if (titles.length > 1 && fits(text(titles.length))) return text(titles.length);
+  let best = titles.length > 1 ? text(1) : titles[0];
+  for (let keep = 2; keep < titles.length; keep++) {
     const one = text(keep);
     if (!fits(one)) break;
     best = one;
@@ -161,16 +163,24 @@ function titlesFitting(Rc, titles, fits) {
   return best;
 }
 
-// the rows of the finds: one or two keep a row each (the title, its Library line); from three on ONE row, "Three finds",
-// the titles under it (cut to two lines of the page) and "In the Library" once. The row takes a list of finds.
-function findRows(context, finds, fits, room) {
+// the rows of the finds. Whatever came home is on the receipt: a row may get shorter, it never goes. In this order, the first that
+// fits the height left (`room`): 1. one or two finds keep a row each (the title, its Library line); 2. ONE row, "Three finds", the titles
+// under it (cut to the lines of the page, "and N more") and "In the Library"; 3. the same without the Library line; 4. the label alone,
+// which always fits (receiptRows keeps its line back before it measures the other rows).
+function findRows(context, finds, room) {
   const { Sg, lines, page, pitch } = context, Rc = Sg.receiptWords;
   const each = finds.map((find) => { const words = findWords(Sg, find); return { label: words.title, lines: [words.library] }; });
-  // one row for each find while they fit the height left; else the one-row form that three finds already use
-  const height = each.reduce((sum, row) => sum + rowHeight(page, pitch, row, lines), 0);
-  if (finds.length < Rc.manyFrom && (finds.length < 2 || height <= room)) return each;
+  const height = (rows) => rows.reduce((sum, row) => sum + rowHeight(page, pitch, row, lines), 0);
+  if (finds.length < Rc.manyFrom && height(each) <= room) return each;
+  const label = fill(Sg.finds.many, { count: S.cap(spell(finds.length)) });
   const titles = finds.map((find) => findWords(Sg, find).title);
-  return [{ label: fill(Sg.finds.many, { count: S.cap(spell(finds.length)) }), lines: [titlesFitting(Rc, titles, fits), Rc.library] }];
+  for (const library of [[Rc.library], []]) {
+    for (let most = Rc.titleLines; most >= 1; most--) {
+      const row = { label, lines: [titlesFitting(Rc, titles, (text) => lines(text) <= most), ...library] };
+      if (height([row]) <= room) return [row];
+    }
+  }
+  return [{ label }];
 }
 
 // the height of a row on the page, as the face lays it (crate.c receipt_height): the label, then the lines it wraps to
@@ -184,27 +194,27 @@ const rowHeight = (page, pitch, row, lines) => {
 // the finds line shortens first, to the lines that are left
 function receiptRows(context, pods) {
   const { Sg, crate, lines, page, pitch } = context, Rc = Sg.receiptWords, rows = [], keep = [];
+  // a list of many things says the first ones and "and N more" when it would run over the lines of the page
+  const said = (items) => titlesFitting(Rc, items, (text) => lines(text) <= page.rows.wrap);
   if (pods.length) {
     const label = pods.length === 1 ? Rc.onePod : fill(Rc.pods, { count: S.cap(spell(pods.length)) });
-    rows.push({ label, lines: [pods.map((pod) => podFrom(Rc, pod)).join(", ")] });
+    rows.push({ label, lines: [said(pods.map((pod) => podFrom(Rc, pod)))] });
   }
   const held = SUPPLIES.filter((name) => crate.gained[name]);
   const figures = held.map((name) => ({ icon: `icon:${name}:16`, text: String(crate.gained[name]) }));
   if (figures.length) rows.push({ label: Rc.supplies, figures });
   const learned = learnedOf(crate);
   const met = learned.kinds.map(kindName);
-  if (met.length) keep.push({ label: Rc.met, lines: [met.join(", ")] });
+  if (met.length) keep.push({ label: Rc.met, lines: [said(met)] });
   // the receipt says it as the pods row does ("a Loika calming a wary one"); the page keeps "Loika · calming ..."
-  const notedLine = learned.habits.map((one) => `${S.aAn(kindName(one.species))} ${one.word}`).join(", ");
-  if (learned.habits.length) keep.push({ label: Rc.noted, lines: [notedLine] });
-  if (learned.landmarks.length) keep.push({ label: Rc.found, lines: [learned.landmarks.map((one) => one.name).join(", ")] });
-  const left = page.rows.foot - page.rows.y - [...rows, ...keep].reduce((sum, row) => sum + rowHeight(page, pitch, row, lines), 0);
+  const noted = learned.habits.map((one) => `${S.aAn(kindName(one.species))} ${one.word}`);
+  if (noted.length) keep.push({ label: Rc.noted, lines: [said(noted)] });
+  if (learned.landmarks.length) keep.push({ label: Rc.found, lines: [said(learned.landmarks.map((one) => one.name))] });
   const finds = crate.things.filter((one) => one.kind === "find").map((one) => one.find);
-  // what the finds may take: the lines left (the row's label, its padding and the Library line are counted),
-  // at least one, at most the page's own
-  const spare = left - page.rows.pad * 2 - page.rows.gap - pitch.label;
-  const titleLines = Math.max(1, Math.min(Rc.titleLines, Math.floor(spare / pitch.line) - 1));
-  rows.push(...findRows(context, finds, (text) => lines(text) <= titleLines, left));
+  // the finds' row gives way to what is left, but its label line is held back first, so the face can never drop the row
+  const floor = finds.length ? rowHeight(page, pitch, { label: "" }, lines) : 0;
+  const left = page.rows.foot - page.rows.y - [...rows, ...keep].reduce((sum, row) => sum + rowHeight(page, pitch, row, lines), 0);
+  if (finds.length) rows.push(...findRows(context, finds, Math.max(left, floor)));
   return [...rows, ...keep.map((row) => ({ ...row, keep: "yes" }))];
 }
 
