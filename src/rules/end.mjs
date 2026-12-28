@@ -68,7 +68,7 @@ function walk_tier(game, world) {
   return tier;
 }
 
-const SEAL = { found: 0, total: 0, sealed: -1, pods: 0 };   // what end_seal counts of the reach, and the crate it made
+const SEAL = { found: 0, total: 0, sealed: -1, pods: 0, data: 0 };   // what end_seal counts, the crate it made, the hold's Data
 const NO_CRATE = { sealed: -1, pods: 0 };                   // the card of an end that sealed none
 
 // The Bay is full and nothing seals: the sleeper is set on the ground, asleep, beside him in a place (the reference's leaveSleepers); from
@@ -131,6 +131,7 @@ function report_kind(branch, plain) {
 function end_seal(game, world, branch, expedition_count, trip) {
   SEAL.sealed = -1;
   SEAL.pods = 0;
+  SEAL.data = game.hold.mat[MAT_D];   // the card's '+N Data' is what the crate's tile says
   if (end_hold_empty(game.hold)) return report_kind(branch, REP_EMPTY);
   if (game.bay.count >= BAY) {
     leave_sleeper(game, world);
@@ -183,13 +184,12 @@ export function end_run(game, world) {
   end_weather(game, branch, trip);
   const days = end_days(game);
   const tier = walk_tier(game, world);
-  const data = game.hold.mat[MAT_D];   // the Data the hold carries home: the card's yield line says what the crate's tile says
   game_set_phase(game, PHASE_SEALED);
   end_plates(game, branch);   // a break: nothing is sealed, the hold is emptied and the plates are 0, explored or not
   // nothing explored and no night passed: the world waits, the finds stay in the hold (a break loses them), the expedition's number holds
   if (places === 0 && waited_day(game)) {
     const waited = report_kind(branch, REP_WAITED);
-    report_set(game.report, { kind: waited, number: expedition_count, days, places, tier, data, acts: game.moments }, NO_CRATE);
+    report_set(game.report, { kind: waited, number: expedition_count, days, places, tier, data: game.hold.mat[MAT_D], acts: game.moments }, NO_CRATE);
     trip_walk_clear(game.trip);
     game_emit(game, EV_ENDED, branch, -1);
     return branch;
@@ -199,7 +199,7 @@ export function end_run(game, world) {
   dock_trip_note(game, world, expedition_count, days, places);   // every ended expedition is a trip for the Station, an empty one too
   const kind = end_seal(game, world, branch, expedition_count, trip);
   trip_walk_clear(game.trip);
-  report_set(game.report, { kind, number: expedition_count, days, places, tier, data, acts: game.moments }, SEAL);
+  report_set(game.report, { kind, number: expedition_count, days, places, tier, data: SEAL.data, acts: game.moments }, SEAL);
   game_emit(game, EV_ENDED, branch, SEAL.sealed);
   return branch;
 }
