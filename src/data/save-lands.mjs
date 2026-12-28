@@ -35,7 +35,7 @@ export const SAVE_CROSSES = [
   'exp_shield', 'exp_smax', 'cargo_d', 'cargo_e', 'cargo_s', 'play_phase', 'play_cursor', 'play_last_dir', 'hold_pod_n',
   'hold_pod_ground', 'hold_pod_how', 'hold_pod_day', 'hold_sample_n', 'hold_sample_item', 'hold_sample_from', 'held_n', 'held_kind',
   'held_a', 'held_b', 'held_pri', 'held_age', 'night_confirm', 'hold_pod_loika', 'hold_pod_bx', 'hold_pod_by', 'exp_met_count',
-  'exp_met', 'exp_habits', 'exp_lm',
+  'exp_met', 'exp_habits', 'exp_lm', 'exp_out_day',
   'hold_pod_sp', 'hold_pod_idk', 'hold_pod_ida', 'hold_pod_idb', 'hold_pod_gs', 'hold_pod_cell', 'hold_pod_name',
   'hold_pod_part', 'hold_pod_land', 'hold_sample_id', 'wx_d', 'wx_band_on', 'wx_band_dir', 'wx_band_t', 'wx_bank_on', 'wx_bank_at',
   'wx_trip', 'wx_had', 'sk_stray_on', 'sk_stray_at', 'sk_stray_scope', 'sk_stray_cell', 'sk_stray_x', 'sk_stray_y', 'sk_pass',

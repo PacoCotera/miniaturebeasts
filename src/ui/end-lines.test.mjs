@@ -40,6 +40,7 @@ test('a lost plate adds "Docking mends the Shield" after what End does, except w
 test('the sealed screen says what the days gave and what the crate holds', () => {
   assert.equal(end_lines_gave({ days: 1, places: 3 }), '1 day · 3 places walked');
   assert.equal(end_lines_gave({ days: 2, places: 1 }), '2 days · 1 place walked');
+  assert.equal(end_lines_gave({ days: 0, places: 2 }), 'days not known · 2 places walked');
   const out = { head: '', gave: '', lines: [] };
   end_lines_outcome({ kind: REP_SEALED, number: 1, days: 1, places: 1, tier: 1, data: 0, acts: 1 }, 1, out, null);
   assert.equal(out.head, 'Sealed');

@@ -118,6 +118,7 @@ function expedition_new() {
     cell: -1,                     // writer: game_set_cell. The realm cell he is in (the reference's ex.pos).
     slot: -1,                     // writer: game_set_cell. The slot of that cell's place in the world record.
     start_cell: -1,               // writer: game_set_out. The cell he set out from (the reference's ex.start).
+    out_day: -1, load_day: 0,     // writer: game_set_out, restore. Set-out day, -1 not known; the load day when it is not known.
     last_start: -1,               // writer: game_set_out, game_flag_is_start (cross.mjs), restore. The last set-out or flag; -1 before any.
     range: 0,                     // writer: game_set_out, restore. The Probe's range in cells (ex.range); read as g.range.
     named: new Int16Array(NAMED_MAX),   // writer: game_named_clear, game_named_add. The cells the reach names (ex.reach with reachWaterIn)
@@ -318,8 +319,7 @@ export function game_set_cell(game, cell, slot) {
 }
 
 export function game_set_out(game, cell, range) {
-  game.start_cell = cell;
-  game.last_start = cell;
+  game.start_cell = cell; game.last_start = cell; game.out_day = game.days;
   game.named_n = 0;
   game.range = range;
 }
