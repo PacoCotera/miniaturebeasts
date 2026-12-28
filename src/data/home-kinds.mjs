@@ -10,7 +10,7 @@
 // places the Peplos's draw leaves out (HOME_KIND_HALF_OF: the Peplos), on the pond's edge in every place.
 // The sixth is the Tuliko: the wood only, kept off the start, 40 in 100 of the wood places
 // (the Untuva lives there too; no place holds more than four kinds). Most of the Untuvas and the Tulikos live at home, in the Hills
-// and the Tallwood (OPEN_KINDS): the Untuva keeps 25 in 100 of her places here, all of them round the starts.
+// and the Tallwood (OPEN_KINDS): the Untuva keeps 25 in 100 of her places here, and a ring of places round the starts on top of the 25.
 // land/life.mjs reads the kinds, lands, mark and share, rules/pods.mjs the kinds for a slab with no creature near it.
 export const HOME_KINDS = Uint8Array.of(0, 11, 2, 7, 16, 19);
 export const HOME_KIND_LANDS = Uint8Array.of(3, 1, 11, 7, 3, 8);
