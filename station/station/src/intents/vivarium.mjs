@@ -17,6 +17,7 @@ import * as C from "../care.mjs";
 import { openCare } from "./care.mjs";
 import { watching } from "./frame.mjs";
 import { callOf } from "../call.mjs";
+import { upInEvening, upDone } from "../views/home-props.mjs";
 
 export const newViv = () => ({ care: null, f: null, prev: null, view: "wall", page: 0, last: null, pin: null, sort: "room", filter: "all",
   pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0, pair: null, fromWall: false, moveFrom: false, feat: null,
@@ -234,8 +235,10 @@ function featIntent(host, target, verb) {
 // then it fades; nothing is kept of it, and no word is said.
 function offerCare(host, state, mibi, feat) {
   const now = host.now(), room = host.st.face?.room ?? 0, active = C.isOn(state.care, now) ? state.care : null;
+  const rules = host.specs.vivarium?.rules?.rest, evening = !!rules && upInEvening({ st: host.st, sv: host.sv, settings: host.settings }, host.time(), rules, mibi);   // asked before the offer: it marks her as offered
   const moment = C.offer(host.st, mibi, { room, feat, active, now, settings: host.settings });
   if (!moment) return;
+  if (evening) upDone(host.st);   // a moment by day does not
   state.care = moment; host.save();
   host.at(C.SPEC.showMs, () => { if (state.care === moment) state.care = null; });
 }
