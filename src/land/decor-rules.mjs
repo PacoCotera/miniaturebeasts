@@ -178,11 +178,18 @@ function rules_reeds(R, mr, words) {
 }
 
 // The landmarks the pin does not have: the biome's number of each, and its picture's rectangle in the props' table.
-function rules_landmarks(R) {
-  R.lmkBiome = Int32Array.from(LMK.map((K) => R.biomeWords.indexOf(K.biome)));
-  for (const K of LMK) {
-    R.props.has[K.kind] = 1;
-    [R.props.w[K.kind], R.props.h[K.kind], R.props.ax[K.kind], R.props.ay[K.kind]] = K.pic;
+function rules_landmarks(rules) {
+  for (const spec of LMK) {
+    if (code_of(rules.words, spec.word) !== spec.kind) throw new Error('the landmark ' + spec.word + ' is not the code ' + spec.kind);
+  }
+  rules.lmkBiome = Int32Array.from(LMK.map((spec) => rules.biomeWords.indexOf(spec.biome)));
+}
+
+// Their pictures' rectangles in the props' table (the pin's set has none).
+function landmark_pics(rules) {
+  for (const spec of LMK) {
+    rules.props.has[spec.kind] = 1;
+    [rules.props.w[spec.kind], rules.props.h[spec.kind], rules.props.ax[spec.kind], rules.props.ay[spec.kind]] = spec.pic;
   }
 }
 
@@ -230,8 +237,9 @@ export function decor_rules(mr, set, pj) {
   rules_reeds(R, mr, R.words);
   R.smallPatchMax = mr.shrubs.smallPatchMax;
   R.padClear = mr.water.padClear;
-  R.props = sprites_of(set.props, R.words);
   rules_landmarks(R);
+  R.props = sprites_of(set.props, R.words);
+  landmark_pics(R);
   R.decals = sprites_of(set.decals, R.words);
   R.decalRock = Uint8Array.from(R.words.map((w) => (/^rock-turf/.test(w) ? 1 : 0)));
   rules_rank(R);

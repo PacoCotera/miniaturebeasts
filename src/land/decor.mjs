@@ -39,6 +39,7 @@ const LIST_CAP = 32768;
 const SEEN_CAP = 8192;
 const SITES_CAP = 64;
 const LMK_SITES_CAP = 8;
+const BASE_CAP = 512;   // the props of a landmark's keep-off boxes, with the pin's own decor
 const FOOT_CAP = 8;   // the tiles a prop stands on: the Hollow Tree's eight
 
 // The ways record the land's `ways` reader fills.
@@ -92,10 +93,21 @@ export function land_decor_make(seed, L, R, out) {
   out.pkey = { x: out.pwork.x, y: out.pwork.y, kind: out.pwork.kind, rank: R.rank };
   out.fp = { n: 0, x: new Int32Array(FOOT_CAP), y: new Int32Array(FOOT_CAP) };
   out.sites = sites_list();
-  out.lmkSites = { n: 0, kind: new Int32Array(LMK_SITES_CAP), x: new Int32Array(LMK_SITES_CAP), y: new Int32Array(LMK_SITES_CAP) };
+  out.lmkSites = { count: 0, kind: new Int32Array(LMK_SITES_CAP), x: new Int32Array(LMK_SITES_CAP), y: new Int32Array(LMK_SITES_CAP) };
   out.banks = banks_list(4096);
   out.rawClumps = raw_clumps_list(4096);
+  out.probe = props_list(BASE_CAP);
+  out.base = null;
+  out.baseIn = decor_base_props;
   return out;
+}
+
+// The props the decor of the same land would make with no landmark at all (the pin's own), of the box: into decor.probe. A site is chosen
+// where this has none in its keep-off boxes, so a landmark moves no other prop. Made once, on a decor of its own: the caches of
+// the land's decor never see a landmark.
+export function decor_base_props(decor, x0, y0, x1, y1) {
+  if (decor.base === null) decor.base = land_decor_make(decor.seed, decor.L, decor.R, { lmkOff: true });
+  props_in(decor.base, x0, y0, x1, y1, decor.probe);
 }
 
 // A tile a family could take: it may stand and no earlier family holds it (what the table's density is counted on).

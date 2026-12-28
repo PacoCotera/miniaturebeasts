@@ -1,86 +1,110 @@
 // The sites of the landmarks the pin does not have: the Watch Stone on a knoll's top in the Hills (biome downs) and the Great Root deep in
 // the Tallwood. A land (an atlas slot of the biome) has one of each at most, found as the Hollow Tree's is (decor-hollow.mjs): a target
-// by hash, then rings round it, the first tile whose ground is fit. It is made when first asked and kept in the table D.lmk (state 0 not
-// made, 1 none, 2 a site); a slot of another biome has none. A site is a function of the seed and the land alone.
-// A site keeps LMK_MARGIN tiles from its slot's border, more than any keep-off box reaches, so no box crosses into another land: what a
-// neighbour land draws is never changed by a site here.
+// by hash, then rings round it, the first tile whose ground is fit. It is made when first asked and kept in the table `lmk` of the decor
+// (state 0 not made, 1 none, 2 a site); a slot of another biome has none. A site is a function of the seed and the land alone.
+// A site keeps LMK_MARGIN tiles from its slot's border, more than any keep-off box reaches, so no box crosses into another land.
+// A landmark moves no other prop: a tile is a site only where the pin's own decor (no landmark) has no prop in the keep-off boxes
+// (decor.mjs decor_base_props), and the picture lies whole inside its place (the cell of CW x CH tiles).
 import { num_round, num_cos, num_sin } from './num.mjs';
-import { TERR, H, TAG, LMK, LMK_MARGIN, is_open } from './decor-k.mjs';
+import { TERR, H, TAG, LMK, LMK_MARGIN, FAM_TREES, FAM_LANDMARK, is_open } from './decor-k.mjs';
 import { flags_of, way_zone } from './decor-class.mjs';
 import { slot_find, hollow_near } from './decor-hollow.mjs';
 import { CW, CH } from './levels-k.mjs';
 
-const RINGS = 150;
+const RINGS = 300;
 const KINDS = LMK.length;
 const DEEP_STEP = 2;
 
-// The tables of the sites of a land of n slots: for the slot s and the kind k, the place s * KINDS + k.
-export function lmk_make(n) {
-  return { state: new Uint8Array(n * KINDS), x: new Int32Array(n * KINDS), y: new Int32Array(n * KINDS) };
+// The tables of the sites of a land of `slots` slots: for the slot and the kind k, the place slot * KINDS + k.
+export function lmk_make(slots) {
+  return { state: new Uint8Array(slots * KINDS), x: new Int32Array(slots * KINDS), y: new Int32Array(slots * KINDS) };
 }
 
-function target_x(D, s, k) {
-  const L = D.L;
-  return Math.floor((L.sx0[s] + L.sx1[s]) / 2) + ((H(D.seed, TAG.LMK + k * 3, L.sax[s], L.say[s], 0) % 161) - 80);
+function target_x(decor, slot, k) {
+  const land = decor.L, hash = H(decor.seed, TAG.LMK + k * 3, land.sax[slot], land.say[slot], 0);
+  return Math.floor((land.sx0[slot] + land.sx1[slot]) / 2) + ((hash % 161) - 80);
 }
 
-function target_y(D, s, k) {
-  const L = D.L;
-  return Math.floor((L.sy0[s] + L.sy1[s]) / 2) + ((H(D.seed, TAG.LMK + k * 3 + 1, L.sax[s], L.say[s], 0) % 221) - 110);
+function target_y(decor, slot, k) {
+  const land = decor.L, hash = H(decor.seed, TAG.LMK + k * 3 + 1, land.sax[slot], land.say[slot], 0);
+  return Math.floor((land.sy0[slot] + land.sy1[slot]) / 2) + ((hash % 221) - 110);
 }
 
-// Is the tile of the clearing fit: plain ground (raised ground for a knoll) of no solid class, no trail, off the places' rings and the ways up.
-function tile_fit(D, K, x, y) {
-  const L = D.L, t = L.t(L.rec, x, y);
-  const ground = K.knoll ? t === TERR.CLIFF && is_open(L.g(L.rec, x, y)) : is_open(t) || t === TERR.LITTER;
-  return ground && flags_of(D, x, y) === 0 && L.mask(L.rec, x, y) === 0 && !way_zone(D, x, y);
+// Is the tile fit for the clearing: plain ground (raised ground for a knoll) of no solid class and no trail, off the places'
+// rings and the ways up of the land.
+function tile_fit(decor, spec, x, y) {
+  const land = decor.L, terrain = land.t(land.rec, x, y);
+  const ground = spec.knoll ? terrain === TERR.CLIFF && is_open(land.g(land.rec, x, y)) : is_open(terrain) || terrain === TERR.LITTER;
+  return ground && flags_of(decor, x, y) === 0 && land.mask(land.rec, x, y) === 0 && !way_zone(decor, x, y);
 }
 
-function clearing_fit(D, K, x, y) {
-  const C = K.clear;
-  for (let dy = -C.up; dy <= C.down; dy++) for (let dx = -C.left; dx <= C.right; dx++) if (!tile_fit(D, K, x + dx, y + dy)) return false;
+function clearing_fit(decor, spec, x, y) {
+  const box = spec.clear;
+  for (let dy = -box.up; dy <= box.down; dy++) {
+    for (let dx = -box.left; dx <= box.right; dx++) if (!tile_fit(decor, spec, x + dx, y + dy)) return false;
+  }
   return true;
 }
 
-// Does water, sand, mud, a trail, raised ground or the cliff lie within K.deep tiles? (the wood's far inside has none.)
-function wood_edge_near(D, K, x, y) {
-  const L = D.L, R = K.deep;
-  for (let dy = -R; dy <= R; dy += DEEP_STEP) {
-    for (let dx = -R; dx <= R; dx += DEEP_STEP) {
-      const t = L.t(L.rec, x + dx, y + dy);
-      if (t !== TERR.GRASS && t !== TERR.LITTER && t !== TERR.DRY && t !== TERR.TURF && t !== TERR.THICKET && t !== TERR.SCRUB) return true;
-    }
+function wood_ground(terrain) {
+  return terrain === TERR.GRASS || terrain === TERR.LITTER || terrain === TERR.DRY || terrain === TERR.TURF || terrain === TERR.THICKET ||
+      terrain === TERR.SCRUB;
+}
+
+// Does anything but the wood's own ground lie within spec.deep tiles (water, sand, mud, a trail, raised ground)?
+function wood_edge_near(decor, spec, x, y) {
+  const land = decor.L, reach = spec.deep;
+  for (let dy = -reach; dy <= reach; dy += DEEP_STEP) {
+    for (let dx = -reach; dx <= reach; dx += DEEP_STEP) if (!wood_ground(land.t(land.rec, x + dx, y + dy))) return true;
   }
   return false;
 }
 
 // Does the Hollow Tree's keep-off box touch the landmark's own keep-off box round the tile?
-function hollow_touches(D, K, x, y) {
-  const B = K.keepTree;
-  for (let dy = -B.up; dy <= B.down; dy++) for (let dx = -B.left; dx <= B.right; dx++) if (hollow_near(D, x + dx, y + dy, true)) return true;
+function hollow_touches(decor, spec, x, y) {
+  const box = spec.keepTree;
+  for (let dy = -box.up; dy <= box.down; dy++) {
+    for (let dx = -box.left; dx <= box.right; dx++) if (hollow_near(decor, x + dx, y + dy, true)) return true;
+  }
   return false;
 }
 
 // The whole picture lies inside the place (the cell): the rows below its top edge and the columns in from its sides it needs.
-function inside_place(K, x, y) {
-  const lx = ((x % CW) + CW) % CW, ly = ((y % CH) + CH) % CH;
-  return ly >= K.below && lx >= K.side && lx <= CW - 1 - K.side;
+function inside_place(spec, x, y) {
+  const column = ((x % CW) + CW) % CW, row = ((y % CH) + CH) % CH;
+  return row >= spec.below && column >= spec.side && column <= CW - 1 - spec.side;
 }
 
-function site_fit(D, s, k, x, y) {
-  const L = D.L, K = LMK[k], M = LMK_MARGIN;
-  if (x < L.sx0[s] + M || y < L.sy0[s] + M || x > L.sx1[s] - M || y > L.sy1[s] - M || !inside_place(K, x, y)) return false;
-  return clearing_fit(D, K, x, y) && (K.deep === 0 || !wood_edge_near(D, K, x, y)) && !hollow_touches(D, K, x, y);
+// Does the pin's own decor leave the keep-off boxes round the tile empty of props? Then the landmark moves no other prop.
+function boxes_empty(decor, spec, x, y) {
+  const tree = spec.keepTree, other = spec.keepOther, probe = decor.probe;
+  decor.baseIn(decor, x - Math.max(tree.left, other.left), y - Math.max(tree.up, other.up), x + Math.max(tree.right, other.right),
+      y + Math.max(tree.down, other.down));
+  for (let i = 0; i < probe.n; i++) {
+    const box = probe.fam[i] === FAM_TREES || probe.fam[i] === FAM_LANDMARK ? tree : other;
+    if (probe.x[i] >= x - box.left && probe.x[i] <= x + box.right && probe.y[i] >= y - box.up && probe.y[i] <= y + box.down) return false;
+  }
+  return probe.lost === 0;
 }
 
-// The rings round the target, three tiles a ring: the first fit tile. Writes the tile to the table; 0 when none.
-function site_search(D, s, k, out) {
-  const L = D.L, tx = target_x(D, s, k), ty = target_y(D, s, k), off = (H(D.seed, TAG.LMK + k * 3 + 2, L.sax[s], L.say[s], 0) % 100) / 100;
-  for (let r = 0; r <= RINGS; r += 3) {
-    const per = 8 * Math.max(r / 3, 1);
-    for (let i = 0; i < per; i++) {
-      const a = (2 * Math.PI * i) / per + off, x = num_round(tx + r * num_cos(a)), y = num_round(ty + r * num_sin(a));
-      if (!site_fit(D, s, k, x, y)) continue;
+function site_fit(decor, slot, k, x, y) {
+  const land = decor.L, spec = LMK[k];
+  if (x < land.sx0[slot] + LMK_MARGIN || y < land.sy0[slot] + LMK_MARGIN || x > land.sx1[slot] - LMK_MARGIN ||
+      y > land.sy1[slot] - LMK_MARGIN || !inside_place(spec, x, y)) return false;
+  return clearing_fit(decor, spec, x, y) && (spec.deep === 0 || !wood_edge_near(decor, spec, x, y)) && !hollow_touches(decor, spec, x, y) &&
+      boxes_empty(decor, spec, x, y);
+}
+
+// The rings round the target, three tiles a ring: the first fit tile. Writes the tile to `out`; 0 when none.
+function site_search(decor, slot, k, out) {
+  const land = decor.L, tx = target_x(decor, slot, k), ty = target_y(decor, slot, k);
+  const offset = (H(decor.seed, TAG.LMK + k * 3 + 2, land.sax[slot], land.say[slot], 0) % 100) / 100;
+  for (let ring = 0; ring <= RINGS; ring += 3) {
+    const around = 8 * Math.max(ring / 3, 1);
+    for (let i = 0; i < around; i++) {
+      const angle = (2 * Math.PI * i) / around + offset;
+      const x = num_round(tx + ring * num_cos(angle)), y = num_round(ty + ring * num_sin(angle));
+      if (!site_fit(decor, slot, k, x, y)) continue;
       out.x = x;
       out.y = y;
       return 1;
@@ -89,67 +113,71 @@ function site_search(D, s, k, out) {
   return 0;
 }
 
-function site_make(D, s, k) {
-  const T = D.lmk, i = s * KINDS + k, found = { x: 0, y: 0 };
-  if (D.L.sbiome[s] === D.R.lmkBiome[k] && site_search(D, s, k, found)) {
-    T.state[i] = 2;
-    T.x[i] = found.x;
-    T.y[i] = found.y;
+function site_make(decor, slot, k) {
+  const table = decor.lmk, at = slot * KINDS + k, found = { x: 0, y: 0 };
+  if (decor.L.sbiome[slot] === decor.R.lmkBiome[k] && site_search(decor, slot, k, found)) {
+    table.state[at] = 2;
+    table.x[at] = found.x;
+    table.y[at] = found.y;
   } else {
-    T.state[i] = 1;
+    table.state[at] = 1;
   }
 }
 
-// The state of the kind's site in the slot, made if not yet: 2 when there is one.
-function site_state(D, s, k) {
-  if (D.lmk.state[s * KINDS + k] === 0) site_make(D, s, k);
-  return D.lmk.state[s * KINDS + k];
+// The state of the kind's site in the slot, made if not yet: 2 when there is one. A decor made without landmarks has none.
+function site_state(decor, slot, k) {
+  if (decor.lmkOff === true) return 1;
+  if (decor.lmk.state[slot * KINDS + k] === 0) site_make(decor, slot, k);
+  return decor.lmk.state[slot * KINDS + k];
 }
 
-// The sites of the slots a world box [x0, x1] x [y0, y1] touches (made if not yet), by slot and kind: out { n, kind, x, y }.
-export function lmk_sites_in(D, x0, y0, x1, y1, out) {
-  const L = D.L;
-  out.n = 0;
-  for (let s = 0; s < L.nslots; s++) {
-    if (L.sx1[s] < x0 || L.sx0[s] > x1 || L.sy1[s] < y0 || L.sy0[s] > y1) continue;
+// The sites of the slots a world box [x0, x1] x [y0, y1] touches (made if not yet), by slot and kind: into decor.lmkSites
+// { count, kind, x, y }.
+export function lmk_sites_in(decor, x0, y0, x1, y1) {
+  const land = decor.L, out = decor.lmkSites;
+  out.count = 0;
+  for (let slot = 0; slot < land.nslots; slot++) {
+    if (land.sx1[slot] < x0 || land.sx0[slot] > x1 || land.sy1[slot] < y0 || land.sy0[slot] > y1) continue;
     for (let k = 0; k < KINDS; k++) {
-      if (site_state(D, s, k) !== 2) continue;
-      out.kind[out.n] = LMK[k].kind;
-      out.x[out.n] = D.lmk.x[s * KINDS + k];
-      out.y[out.n] = D.lmk.y[s * KINDS + k];
-      out.n++;
+      if (site_state(decor, slot, k) !== 2) continue;
+      out.kind[out.count] = LMK[k].kind;
+      out.x[out.count] = decor.lmk.x[slot * KINDS + k];
+      out.y[out.count] = decor.lmk.y[slot * KINDS + k];
+      out.count++;
     }
   }
 }
 
 // The site of the kind (its index in LMK) in the atlas place (ax, ay), made if not yet: 1 and out { x, y }, or 0.
-export function lmk_site_of(D, k, ax, ay, out) {
-  const s = slot_find(D.L, ax, ay);
-  if (s < 0 || site_state(D, s, k) !== 2) return 0;
-  out.x = D.lmk.x[s * KINDS + k];
-  out.y = D.lmk.y[s * KINDS + k];
+export function lmk_site_of(decor, k, ax, ay, out) {
+  const slot = slot_find(decor.L, ax, ay);
+  if (slot < 0 || site_state(decor, slot, k) !== 2) return 0;
+  out.x = decor.lmk.x[slot * KINDS + k];
+  out.y = decor.lmk.y[slot * KINDS + k];
   return 1;
 }
 
 // The first slot whose box holds the tile, or -1.
-function slot_of_tile(L, x, y) {
-  for (let s = 0; s < L.nslots; s++) if (x >= L.sx0[s] && x <= L.sx1[s] && y >= L.sy0[s] && y <= L.sy1[s]) return s;
+function slot_of_tile(land, x, y) {
+  for (let slot = 0; slot < land.nslots; slot++) {
+    if (x >= land.sx0[slot] && x <= land.sx1[slot] && y >= land.sy0[slot] && y <= land.sy1[slot]) return slot;
+  }
   return -1;
 }
 
-// The tiles other props keep off: the landmarks' keep-off boxes (a crown keeps further off than the rest). A box never leaves its slot.
-function lmk_near(D, x, y, tree) {
-  const s = slot_of_tile(D.L, x, y);
-  if (s < 0) return false;
+// The tiles other props keep off: the landmarks' keep-off boxes (a tree keeps further off than the rest). A box never leaves its slot.
+function lmk_near(decor, x, y, tree) {
+  const slot = slot_of_tile(decor.L, x, y);
+  if (slot < 0) return false;
   for (let k = 0; k < KINDS; k++) {
-    if (D.L.sbiome[s] !== D.R.lmkBiome[k] || site_state(D, s, k) !== 2) continue;
-    const B = tree ? LMK[k].keepTree : LMK[k].keepOther, hx = D.lmk.x[s * KINDS + k], hy = D.lmk.y[s * KINDS + k];
-    if (x >= hx - B.left && x <= hx + B.right && y >= hy - B.up && y <= hy + B.down) return true;
+    if (decor.L.sbiome[slot] !== decor.R.lmkBiome[k] || site_state(decor, slot, k) !== 2) continue;
+    const box = tree ? LMK[k].keepTree : LMK[k].keepOther, sx = decor.lmk.x[slot * KINDS + k], sy = decor.lmk.y[slot * KINDS + k];
+    if (x >= sx - box.left && x <= sx + box.right && y >= sy - box.up && y <= sy + box.down) return true;
   }
   return false;
 }
 
 // Is the tile in a keep-off box of the Hollow Tree or of a landmark? tree: the box of a tree.
-export function keep_near(D, x, y, tree) {
-  return hollow_near(D, x, y, tree) || lmk_near(D, x, y, tree);
+export function keep_near(decor, x, y, tree) {
+  return hollow_near(decor, x, y, tree) || lmk_near(decor, x, y, tree);
 }

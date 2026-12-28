@@ -32,26 +32,34 @@ export const K_SWEEP = 7;       // four codes, tall-grass, -b, -m, -bm
 export const K_SHRUB = 11;      // four codes, shrub-1 .. shrub-4
 export const K_PEBBLE = 15;     // three codes, pebbles-a .. c
 export const K_LILY = 18;       // lily-pad, then lily-pad-flower
-export const K_STONE = 20;      // the Watch Stone's picture (the Hills), the first of the landmarks the pin does not have
-export const K_ROOT = 21;       // the Great Root's picture (the Tallwood)
 export const K_FIXED = ['tree-broad', 'tree-autumn', 'bush-big', 'bush-round', 'bush-small', 'stump', 'tree-hollow', 'tall-grass',
     'tall-grass-b', 'tall-grass-m', 'tall-grass-bm',
-  'shrub-1', 'shrub-2', 'shrub-3', 'shrub-4', 'pebbles-a', 'pebbles-b', 'pebbles-c', 'lily-pad', 'lily-pad-flower',
-  'standing-stone-tall', 'great-root'];
+  'shrub-1', 'shrub-2', 'shrub-3', 'shrub-4', 'pebbles-a', 'pebbles-b', 'pebbles-c', 'lily-pad', 'lily-pad-flower'];
 
+// The landmarks' codes come after every word of the pin's rules (156): a word's code is a salt of the hash and a place in the tables, so
+// the pin's own words keep theirs. decor_rules checks them.
+export const K_STONE = 156;     // the Watch Stone's picture (the Hills)
+export const K_ROOT = 157;      // the Great Root's picture (the Tallwood)
 // The landmarks the pin does not have (docs/land-maker-port.md): a drawn landmark of a biome, one a land (an atlas slot of that biome).
-// biome: the rules' word; pic: [width, height, foot x, foot y] of its picture in pixels (the tile set's sprite, foot = bottom row);
-// foot: the tiles it stands on, from its own tile (dx, dy pairs); clear: the box of ground a site needs, tiles round the site;
-// keepTree, keepOther: the boxes other props keep out of, as the Hollow Tree's; below, side: rows below the place's top edge and columns
-// in from its sides that the whole picture needs; knoll: the site stands on raised ground (a knoll's top), deep: a wood's far inside.
+// word: its sprite's kind; biome: the rules' word; pic: [width, height, foot x, foot y] of its picture in pixels (the tile set's sprite,
+// foot = bottom row); foot: the tiles it stands on, from its own tile (dx, dy pairs); clear: the box of ground a site needs, tiles round
+// the site; keepTree, keepOther: the boxes other props keep out of, as the Hollow Tree's; below, side: rows below the place's top edge and
+// columns in from its sides that the whole picture needs; knoll: the site stands on raised ground (a knoll's top), deep: tiles of the
+// wood's own ground it needs all round.
 export const LMK = [
-  { kind: K_STONE, biome: 'downs', pic: [80, 143, 64, 142], foot: [-1, 0, 0, 0], knoll: true, deep: 0, below: 4, side: 1,
-    clear: { left: 3, right: 3, up: 4, down: 2 }, keepTree: { left: 3, right: 3, up: 3, down: 4 }, keepOther: { left: 2, right: 2, up: 3, down: 2 } },
-  { kind: K_ROOT, biome: 'tallwood', pic: [250, 250, 125, 249], foot: [-2, 0, -1, 0, 0, 0, 1, 0, 2, 0, -1, -1, 0, -1, 1, -1], knoll: false, deep: 8,
-    below: 7, side: 4,
-    clear: { left: 4, right: 4, up: 5, down: 2 }, keepTree: { left: 5, right: 5, up: 3, down: 5 }, keepOther: { left: 4, right: 4, up: 3, down: 2 } },
+  {
+    kind: K_STONE, word: 'standing-stone-tall', biome: 'downs', pic: [80, 143, 64, 142], foot: [-1, 0, 0, 0], knoll: true, deep: 0,
+    below: 4, side: 1, clear: { left: 3, right: 3, up: 4, down: 2 },
+    keepTree: { left: 3, right: 3, up: 3, down: 4 }, keepOther: { left: 2, right: 2, up: 3, down: 2 },
+  },
+  {
+    kind: K_ROOT, word: 'great-root', biome: 'tallwood', pic: [250, 250, 125, 249], foot: [-2, 0, -1, 0, 0, 0, 1, 0, 2, 0, -1, -1, 0, -1, 1, -1],
+    knoll: false, deep: 8, below: 7, side: 4, clear: { left: 3, right: 3, up: 2, down: 1 },
+    keepTree: { left: 3, right: 3, up: 2, down: 1 }, keepOther: { left: 3, right: 3, up: 2, down: 1 },
+  },
 ];
-export const LMK_MARGIN = 8;   // tiles a site keeps from its slot's border: more than the widest keep-off box, so no box crosses into a neighbour land
+// Tiles a site keeps from its slot's border: more than the widest keep-off box, so no box crosses into a neighbour land.
+export const LMK_MARGIN = 8;
 
 // The meadow scatter's plants (map-rules meadow.scatter): a kind of the rule is one or more slots of the set, each drawn in three sizes.
 export const SC_KINDS = ['flower-pink', 'flower-white', 'flower-yellow', 'flower-blue', 'tuft', 'clump', 'shrub', 'bush', 'fleck'];

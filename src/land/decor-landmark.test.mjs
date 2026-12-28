@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { make_decor } from '../../tools/rigs/decor-fixture.mjs';
 import { lmk_site_of, lmk_sites_in, keep_near } from './decor-landmark.mjs';
-import { decor_props_in, decor_footprint } from './decor.mjs';
+import { decor_props_in, decor_footprint, decor_base_props } from './decor.mjs';
 import { props_list } from './decor-out.mjs';
 import { LMK, LMK_MARGIN, K_STONE, K_ROOT, FAM_LANDMARK, TERR } from './decor-k.mjs';
 import { flags_of } from './decor-class.mjs';
@@ -18,6 +18,8 @@ function lands() {
   }
   D.L.sbiome[1] = D.R.biomeWords.indexOf('downs');
   D.L.sbiome[0] = D.R.biomeWords.indexOf('tallwood');
+  const mixed = D.R.biomeWords.indexOf('mixed');
+  D.L.biome = () => mixed;   // gentle ground, so the pin's props leave room for a site
   return D;
 }
 
@@ -46,15 +48,15 @@ test('the Tallwood slot has a Great Root deep in the wood, away from water, sand
 });
 
 test('a site is a function of the seed and the land, and the sites of a box are the slots\' own', () => {
-  const a = lands(), b = lands(), c = { x: 0, y: 0 }, d = { x: 0, y: 0 }, list = { n: 0, kind: new Int32Array(8), x: new Int32Array(8), y: new Int32Array(8) };
+  const a = lands(), b = lands(), c = { x: 0, y: 0 }, d = { x: 0, y: 0 }, list = b.lmkSites;
   lmk_site_of(a, 0, 1, 0, c);
   lmk_site_of(b, 0, 1, 0, d);
   assert.deepEqual(c, d);
-  lmk_sites_in(b, 0, 0, 63, 63, list);
-  assert.equal(list.n, 2);
+  lmk_sites_in(b, 0, 0, 63, 63);
+  assert.equal(list.count, 2);
   assert.deepEqual([list.kind[0], list.kind[1]], [K_ROOT, K_STONE]);
-  lmk_sites_in(b, 32, 0, 63, 63, list);
-  assert.deepEqual([list.n, list.kind[0], list.x[0], list.y[0]], [1, K_STONE, c.x, c.y]);
+  lmk_sites_in(b, 32, 0, 63, 63);
+  assert.deepEqual([list.count, list.kind[0], list.x[0], list.y[0]], [1, K_STONE, c.x, c.y]);
 });
 
 test('other props keep off a landmark: a wider box for a tree, the boxes stay in the slot', () => {
@@ -92,4 +94,16 @@ test('the footprints: the stone two tiles by one, the root as the Hollow Tree\'s
   assert.deepEqual([fp.x[0], fp.y[0], fp.x[4], fp.y[4], fp.x[7], fp.y[7]], [8, 20, 12, 20, 11, 19]);
   decor_footprint(77, FAM_LANDMARK, 10, 20, fp);   // another landmark kind (the Split Stone's wall) stands on its own tile
   assert.deepEqual([fp.n, fp.x[0], fp.y[0]], [1, 10, 20]);
+});
+
+test('a landmark moves no other prop: the props of the land are the pin\'s own, and the boxes were empty of them', () => {
+  const D = lands(), s = { x: 0, y: 0 }, a = props_list(8192), b = props_list(8192);
+  lmk_site_of(D, 0, 1, 0, s);
+  lmk_site_of(D, 1, 0, 0, s);
+  decor_props_in(D, 0, 0, 63, 63, a);
+  decor_base_props(D, 0, 0, 1, 1);   // makes the land's decor without landmarks
+  decor_props_in(D.base, 0, 0, 63, 63, b);
+  const rows = (L) => Array.from({ length: L.n }, (_, i) => [L.kind[i], L.x[i], L.y[i]].join()).filter((r) => +r.split(',')[0] < K_STONE);
+  assert.deepEqual(rows(a), rows(b));
+  assert.equal(a.n - rows(a).length, 2);
 });

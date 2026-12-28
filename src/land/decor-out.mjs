@@ -120,10 +120,10 @@ function hollow_props(D, x0, y0, x1, y1, out) {
 }
 
 // The Watch Stone and the Great Root of the rectangle (cluster -6).
-function landmark_props(D, x0, y0, x1, y1, out) {
-  const sites = D.lmkSites;
-  lmk_sites_in(D, x0, y0, x1, y1, sites);
-  for (let i = 0; i < sites.n; i++) if (sites.x[i] >= x0 && sites.x[i] <= x1 && sites.y[i] >= y0 &&
+function landmark_props(decor, x0, y0, x1, y1, out) {
+  const sites = decor.lmkSites;
+  lmk_sites_in(decor, x0, y0, x1, y1);
+  for (let i = 0; i < sites.count; i++) if (sites.x[i] >= x0 && sites.x[i] <= x1 && sites.y[i] >= y0 &&
       sites.y[i] <= y1) prop_push(out, sites.kind[i], sites.x[i], sites.y[i], FAM_LANDMARK, -6);
 }
 
@@ -157,11 +157,11 @@ const HOLLOW_FOOT_X = Int8Array.of(-2, -1, 0, 1, 2, -1, 0, 1);
 const HOLLOW_FOOT_Y = Int8Array.of(0, 0, 0, 0, 0, -1, -1, -1);
 
 function landmark_foot(kind, x, y, out) {
-  for (const K of LMK) {
-    if (K.kind !== kind) continue;
-    for (let i = 0; i < K.foot.length; i += 2) {
-      out.x[out.n] = x + K.foot[i];
-      out.y[out.n] = y + K.foot[i + 1];
+  for (const spec of LMK) {
+    if (spec.kind !== kind) continue;
+    for (let i = 0; i < spec.foot.length; i += 2) {
+      out.x[out.n] = x + spec.foot[i];
+      out.y[out.n] = y + spec.foot[i + 1];
       out.n++;
     }
     return true;
