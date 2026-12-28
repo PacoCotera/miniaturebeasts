@@ -20,7 +20,9 @@ const loikaPod = (i, gs, sp = 0) => ({ id: "p" + i, sp, g: "meadow", how: "calm"
 const sv0 = (crates = []) => ({ v: 8, seed: 7, wid: "w7", turn: 3, bay: crates, mibis: [], carried: [], tier: 1, shield: 3 });
 const fresh = () => { const st = S.freshSt("w7", 3, 1000); S.normalize(st); st.e = 0; st.d = 0; st.s = 0; return st; };
 const dock = (st, sv, set = settings) => { S.dockKey(st, sv, set, 1000); return S.openBay(st, sv, set, 1000); };
-const adults = (st, n, seed = 31) => S.seedAdults(st, "S01", seed, n, settings).mibis;
+const rested = (st, n, seed = 31) => S.seedAdults(st, "S01", seed, n, settings).mibis;
+// the older rungs are read with the pair resting: while a pair could pair now, pairing time comes first
+const adults = (st, n, seed = 31) => rested(st, n, seed).map((mibi) => { mibi.rests = true; return mibi; });
 
 test("the dock spends nothing, and a fresh save's switch is off", () => {
   const st = fresh(); assert.equal(st.mendFull, false);
@@ -54,6 +56,19 @@ test("shortFrom: ⚡ or ❀ short is the field; ❀ alone with a pod in a well i
 
 // ---- the next goal ----
 const named = (ms, names, borns) => ms.forEach((m, i) => { m.name = names[i]; if (borns) m.born = borns[i]; });
+test("goalKey: pairing time first while a pair could pair now; the old ladder is back when they rest or cannot pay", () => {
+  const home = fresh(), [tita, kenya] = rested(home, 2);
+  named([tita, kenya], ["Tita", "Kenya"]); home.dock = { docked: true, at: 1 }; home.e = 9; home.s = 9; home.d = 9;
+  const goal = S.goalKey(home, sv0(), settings);
+  assert.equal(goal.key, "pairTime"); assert.deepEqual(goal.step, { key: "pairTime", names: ["Tita", "Kenya"], pairs: 1 });
+  tita.rests = kenya.rests = true; assert.notEqual(S.goalKey(home, sv0(), settings).key, "pairTime", "resting: the old ladder");
+  tita.rests = kenya.rests = false; home.s = 0; assert.notEqual(S.goalKey(home, sv0(), settings).key, "pairTime", "Essence too low");
+  const four = fresh(); named(rested(four, 4), ["A", "B", "C", "D"]); four.e = 9; four.s = 9; four.d = 9;
+  assert.deepEqual(S.goalKey(four, sv0(), settings).step.names, ["A", "B", "C", "D"]);
+  assert.equal(S.goalKey(four, sv0(), settings).step.pairs, 6);
+  const alone = fresh(); rested(alone, 1); alone.e = 9; alone.s = 9;
+  assert.notEqual(S.goalKey(alone, sv0(), settings).key, "pairTime", "one grown mibi");
+});
 test("goalKey, loops 1 to 3 as named: firstPod, firstMibi with the pod chain, pair, growUp, cross", () => {
   const sv = sv0(), st = fresh(); assert.equal(S.goalKey(st, sv).key, "firstPod"); assert.deepEqual(S.goalKey(st, sv).step, { key: "goOut" });
   // trip 1 docked: firstMibi, openBay, identify, grow, bud
@@ -233,6 +248,7 @@ test("goalKey: the rack rung: a pod in the rack and no rung above it (home-state
   assert.deepEqual(g.probe, { key: "save", e: [9, 12], d: [9, 4] }, "the second goal holds from the rack rung, as from the guide");
   fillGuide(st, "S01"); assert.equal(knownPod(S, st, st.tray[0]).ok, true); st.d = 9;
   g = S.goalKey(st, sv0()); assert.equal(g.key, "rack", "the guide is complete: the rack rung holds"); assert.deepEqual(g.step, { key: "grow", species: "S01" });
-  S.seedAdults(st, "S01", 9, 6, settings); assert.equal(S.vivFull(st, settings), true); assert.deepEqual(S.goalKey(st, sv0(), settings).step, { key: "grow", species: "S01" }, "every place taken: the young waits in her capsule");
+  S.seedAdults(st, "S01", 9, 6, settings).mibis.forEach((mibi) => { mibi.rests = true; });
+  assert.equal(S.vivFull(st, settings), true); assert.deepEqual(S.goalKey(st, sv0(), settings).step, { key: "grow", species: "S01" }, "every place taken: the young waits in her capsule");
   st.tray = []; assert.equal(S.goalKey(st, sv0()).key, "probe", "no pod in the rack: the Probe stands in");
 });

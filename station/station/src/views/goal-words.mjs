@@ -2,7 +2,7 @@
 // words with no icons, `icons` the materials a short step lacks (space-separated), `plain` the nameless sibling of a key with {name} ("" where it has none): the face measures text and icons against its room and draws `plain` when they pass it.
 import * as S from "../state.mjs";
 import { frameOf } from "../genome.mjs";
-import { fill, capLine } from "./words.mjs";
+import { fill, capLine, restedWho } from "./words.mjs";
 import { growIn } from "../age-words.mjs";
 
 const speciesWord = (id) => (id && frameOf(id)?.species.name) || "";
@@ -60,6 +60,10 @@ export function goalWords(goal, docked, frame) {
   if (st.key === "findPod" && !vals.species) return out(G.step.goOut);
   if (st.key === "findPod" && goal.key === "pair" && name && G.step.findPodPair) return out(fill(G.step.findPodPair, vals));   // the next goal with its reason (first-session scheme moment 19)
   if (st.key === "grow" && !(st.species ?? goal.species)) return out(G.step.growAny);   // no species known yet: "Grow a pod"
+  if (st.key === "pairTime") {   // the receipt's word for who is rested
+    const { many, who } = restedWho(st.names);
+    return out(fill(many ? G.step.pairTimeMany : st.pairs > 1 ? G.step.pairTimeSome : G.step.pairTime, { who }));
+  }
   if (st.key === "bud") return budWords(st, G.step.bud);
   if (st.key === "openBay" && st.crates === 1) return out(G.step.openBayOne);   // one crate: the signed one-crate words
   const t = G.step[st.key]; if (typeof t !== "string") return null;
