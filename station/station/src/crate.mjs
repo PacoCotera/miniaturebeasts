@@ -30,6 +30,9 @@ export const emptyCrateOf = (rec) => ({
   num: rec.num, days: rec.days | 0, walked: rec.walked | 0, met: [], gained: { energy: 0, data: 0, essence: 0 }, things: [],
 });
 
+// What the receipt keeps of a pod: its kind and its ground.
+export const podRecord = (pod) => ({ species: S.speciesOf(pod), ground: pod.g });
+
 // The last receipt (Home's Last trip, st.lastTrip): the newest crate with something in it, kept until the next replaces it.
 export function keepLastTrip(st, crates) {
   const last = crates.filter((crate) => crate.things.length).pop();
@@ -38,7 +41,7 @@ export function keepLastTrip(st, crates) {
   // a pod is kept as what it was when it came (its kind and ground), so growing it or letting it go does not change the record
   for (const thing of st.lastTrip.things) {
     const pod = thing.kind === "pod" ? S.podById(st, thing.id) : null;
-    if (pod) thing.pod = { species: S.speciesOf(pod), g: pod.g };
+    if (pod) thing.pod = podRecord(pod);
   }
 }
 

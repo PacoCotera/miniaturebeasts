@@ -7,7 +7,7 @@ import * as N from "../nursery.mjs";
 import { frameOf } from "../genome.mjs";
 import { cardOf } from "../arrival-card.mjs";
 import { wordText } from "../look-words.mjs";
-import { kindName, unpacked, learnedOf, hasLearned } from "../crate.mjs";
+import { kindName, unpacked, learnedOf, hasLearned, podRecord } from "../crate.mjs";
 import { PAINTED_COAT } from "../stands.mjs";
 import { slotAt, req as collector } from "./requests.mjs";
 import { fill, spell } from "./words.mjs";
@@ -145,7 +145,7 @@ function insideOf(context, pic) {
 // ---- the receipt: the Home again page with all of it (crate.json regions.receipt); a row is { label, lines | figures } ----
 // "a Tuikis from the wood"; a pod of no known ground says only its kind
 function podFrom(Rc, pod) {
-  const kind = kindName(S.speciesOf(pod)), ground = S.PLACE_WORD[pod.g];
+  const kind = kindName(S.speciesOf(pod)), ground = S.PLACE_WORD[pod.ground];
   return fill(Rc.pod, { art: S.art(kind, false), Kind: kind }) + (ground ? " " + fill(Rc.from, { ground }) : "");
 }
 
@@ -222,7 +222,7 @@ function receiptRows(context, pods) {
 
 function receiptOf(context, pic) {
   const { st, Sg, crate, state } = context, Rc = Sg.receiptWords;
-  const pods = crate.things.filter((thing) => thing.kind === "pod").map((thing) => thing.pod ?? S.podById(st, thing.id)).filter(Boolean);
+  const pods = crate.things.filter((thing) => thing.kind === "pod").map((thing) => thing.pod ?? (S.podById(st, thing.id) && podRecord(S.podById(st, thing.id)))).filter(Boolean);
   const podPic = (pod) => context.req({
     kind: "pod", id: `pod:${S.speciesOf(pod)}:s:${POD.nest.join("x")}`, species: S.speciesOf(pod), state: "sealed", size: POD.nest,
   });
