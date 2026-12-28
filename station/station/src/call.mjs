@@ -15,14 +15,14 @@ const unseen = (mibi, kind) => F.doingsOf(kind, mibi).some((_, idx) => !(mibi.fe
 const live = (call, spot, now) => call && call.spot === spot && now - call.at < CALL_MS;
 
 // The room's residents that have a doing at a feature of this kind (props residents.<i>.does), shown and at home: [{ id, new, awake }].
-// `awake` is 0 for one asleep (she cannot come); `new` is 1 when none of her doings there has a line on her page yet (she is called first).
+// `awake` is 0 for one asleep (she cannot come), and `asleep` is 1 for her (the pool says they are all asleep when every caller is); `new` is 1 when none of her doings there has a line on her page yet (she is called first).
 // One who is using a feature now is left out like one asleep: she is not offered for another.
 export function callersOf(st, residents, kind, wading = []) {
   const uses = (person) => person.shown !== false && (person.does ?? []).some((does) => does.kind === kind);
   const busy = (person) => wading.some((one) => String(one.id) === String(person.id));
   return residents.filter(uses).map((person) => {
     const mibi = S.mibiById(st, +person.id);
-    return { id: String(person.id), awake: person.rest === "asleep" || busy(person) ? 0 : 1, new: mibi && unseen(mibi, kind) ? 1 : 0 };
+    return { id: String(person.id), awake: person.rest === "asleep" || busy(person) ? 0 : 1, asleep: person.rest === "asleep" ? 1 : 0, new: mibi && unseen(mibi, kind) ? 1 : 0 };
   });
 }
 
@@ -45,9 +45,10 @@ function hereSaid(st, item, call, wading, now) {
   const coming = live(call, item.spot, now) ? living(st, call.id) : null;
   return coming ? { subject: wordsOf(st, coming, item.kind).coming } : null;
 }
-// Why nobody comes: none has a doing there, none is awake, or the face found no way open for the one called.
+// Why nobody comes: none has a doing there, every caller is asleep, none is awake, or the face found no way open for the one called.
 function whySaid(item, cant) {
   if (!item.callers.length) return { subject: STR.noUse };
+  if (item.callers.every((person) => person.asleep)) return { subject: STR.allAsleep };
   return !item.callers.some((person) => person.awake) || cant === item.spot ? { subject: STR.cant } : null;
 }
 // The one the face says would come, when she can: the one place that decides who the line offers and who the check calls.
