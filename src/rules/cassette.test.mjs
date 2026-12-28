@@ -295,8 +295,8 @@ test('the Case says "A rare cassette" and its lines hold whole parts, the ordina
   ]);
   game.cassette.owner[0] = OWNER;
   game.cassette.owner[1] = OWNER;
-  game.cassette.name[0] = 30;   // Gale
-  game.cassette.name[1] = 30;
+  game.cassette.by[0] = 30;   // Gale
+  game.cassette.by[1] = 30;
   assert.equal(cassette_case_name(game.cassette, 0), 'A rare cassette · Loika');
   assert.equal(cassette_case_name(game.cassette, 1), 'A cassette · Loika');
   assert.deepEqual(cassette_case_lines(game.cassette, 0, 340), ["by Gale's bed · one copy", 'signature size: past big']);

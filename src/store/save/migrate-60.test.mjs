@@ -19,13 +19,13 @@ test('owner, land and spot of an Untuva\'s cassette round-trip, in her kind\'s b
   rec.cassette_y[6] = 9;
   rec.cassette_owner[6] = 311;
   rec.cassette_land[6] = 14;
-  rec.cassette_spot[6] = CASSETTE_SPOT_STOPS;
+  rec.cassette_by[6] = CASSETTE_SPOT_STOPS << 6 | 30;   // her name's place 30, where she stops
   const back = codec_read(codec_write(rec));
   assert.equal(back.err, SAVE_OK);
   assert.equal(back.record.format, SAVE_FORMAT);
   const at = (key) => back.record[key][6];
-  const keys = ['cassette_state', 'cassette_cell', 'cassette_x', 'cassette_y', 'cassette_owner', 'cassette_land', 'cassette_spot'];
-  assert.deepEqual(keys.map(at), [CASSETTE_GROUND, 215, 12, 9, 311, 14, CASSETTE_SPOT_STOPS]);
+  const keys = ['cassette_state', 'cassette_cell', 'cassette_x', 'cassette_y', 'cassette_owner', 'cassette_land', 'cassette_by'];
+  assert.deepEqual(keys.map(at), [CASSETTE_GROUND, 215, 12, 9, 311, 14, CASSETTE_SPOT_STOPS << 6 | 30]);
 });
 
 test('a format 59 text with a Loika cassette on the ground and one in the satchel reads as it was: Meadows, no owner', () => {
@@ -36,7 +36,7 @@ test('a format 59 text with a Loika cassette on the ground and one in the satche
   rec.cassette_y[0] = 4;
   rec.cassette_state[1] = CASSETTE_CARRIED;
   const doc = JSON.parse(codec_write(rec));
-  for (const key of ['cassette_owner', 'cassette_land', 'cassette_spot']) delete doc[key];
+  for (const key of ['cassette_owner', 'cassette_land', 'cassette_by']) delete doc[key];
   doc.format = 59;
   const old = codec_read(JSON.stringify(doc));
   assert.equal(old.err, SAVE_OK);

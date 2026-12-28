@@ -6,7 +6,7 @@ import {
   WORD_CASSETTE_PLACE_STOPS, WORD_CASSETTE_TAKE, WORD_CASSETTE_FULL, WORD_TOOK_CASSETTE,
   WORD_NIGHT_CASSETTE, WORD_CASSETTE_LIES,
 } from '../data/cassette-words.mjs';
-import { cassette_sp } from '../state/cassette.mjs';
+import { cassette_sp, cassette_spot, cassette_name_no } from '../state/cassette.mjs';
 import { CASSETTE_LOOKS_MAX } from '../data/cassette.mjs';
 import { loika_name_of } from '../data/loika-names.mjs';
 import { MID } from './text.mjs';
@@ -15,7 +15,7 @@ import { type_w, type_clean } from './type.mjs';
 // The place cassette `k` lies, as the editor's words say it: "by Gale's bed", "by Apricot's bush", "where Apricot naps".
 // Her name is the one the cassette keeps (names are per land).
 export function cassette_place(cassettes, k) {
-  return place_words(cassette_sp(k), cassettes.spot[k], cassettes.name[k]);
+  return place_words(cassette_sp(k), cassette_spot(cassettes, k), cassette_name_no(cassettes, k));
 }
 
 function place_words(sp, spot, name_no) {
@@ -51,7 +51,7 @@ export function cassette_full() {
 
 // The nightfall line for a cassette in the satchel: whose it is.
 export function cassette_night(st) {
-  return WORD_NIGHT_CASSETTE[0] + loika_name_of(st.cassettes.name[st.msg_a]) + WORD_NIGHT_CASSETTE[1];
+  return WORD_NIGHT_CASSETTE[0] + loika_name_of(cassette_name_no(st.cassettes, st.msg_a)) + WORD_NIGHT_CASSETTE[1];
 }
 
 // The line when cassette `st.msg_a` comes to lie: the place it is by.

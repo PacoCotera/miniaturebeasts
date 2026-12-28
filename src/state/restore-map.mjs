@@ -25,9 +25,8 @@ export function load_map(rec, game) {
   game.own_marks.shape.set(rec.mark_shape);
   game.cassette.state.set(rec.cassette_state);
   game.cassette.owner.set(rec.cassette_owner);
-  game.cassette.name.set(rec.cassette_name);
   game.cassette.land.set(rec.cassette_land);
-  game.cassette.spot.set(rec.cassette_spot);
+  game.cassette.by.set(rec.cassette_by);
   game.cassette.cell.set(rec.cassette_cell);
   game.cassette.x.set(rec.cassette_x);
   game.cassette.y.set(rec.cassette_y);
@@ -54,9 +53,8 @@ export function write_map(rec, game) {
   rec.mark_shape.set(game.own_marks.shape);
   rec.cassette_state.set(game.cassette.state);
   rec.cassette_owner.set(game.cassette.owner);
-  rec.cassette_name.set(game.cassette.name);
   rec.cassette_land.set(game.cassette.land);
-  rec.cassette_spot.set(game.cassette.spot);
+  rec.cassette_by.set(game.cassette.by);
   rec.cassette_cell.set(game.cassette.cell);
   rec.cassette_x.set(game.cassette.x);
   rec.cassette_y.set(game.cassette.y);

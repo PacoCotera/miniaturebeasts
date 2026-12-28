@@ -17,7 +17,6 @@ import { SWEEP_ALL, MARK_SHAPES } from '../../data/map.mjs';
 import { TILE_KEY } from '../../data/creatures.mjs';
 import { DUG_DONE } from '../../data/dug.mjs';
 import { CASSETTE_HOME } from '../../data/cassette.mjs';
-import { CASSETTE_SPOT_STOPS } from '../../data/cassette-kinds.mjs';
 import { PARTNER_AWAY } from '../../data/partner.mjs';
 import { MIBI_VIGOUR_MASK, MIBI_ELDER_BIT } from '../../data/dock.mjs';
 
@@ -67,7 +66,7 @@ const CODES = [
   ['mark_y', PLACE_MAX_H - 1, 'mark_count'], ['mark_shape', MARK_SHAPES - 1, 'mark_count'],
   ['pl_pt_x', PLACE_MAX_W - 1, 0], ['pl_pt_y', PLACE_MAX_H - 1, 0], ['pl_pt_stay', PARTNER_AWAY, 0], ['pl_paid', 2, 0],
   ['cassette_state', CASSETTE_HOME, 0], ['cassette_owner', ID_MAX - 1, 0], ['cassette_land', 255, 0],
-  ['cassette_spot', CASSETTE_SPOT_STOPS, 0], ['cassette_cell', MAP_CELLS - 1, 0],
+  ['cassette_by', 127, 0], ['cassette_cell', MAP_CELLS - 1, 0],
   ['seen_cell', MAP_CELLS - 1, 0], ['keep_cell', MAP_CELLS - 1, 0], ['target_cell', MAP_CELLS - 1, 0], ['last_start', MAP_CELLS - 1, 0],
   ['target_who', ID_MAX - 1, 0], ['pl_tracks', TRACKS_ALL, 0], ['pl_signs', SWEEP_ALL, 0],['pl_kinds', TRACKS_ALL, 0],
   ['pl_taken', TRACKS_ALL, 0], ['mibi_vigour', MIBI_VIGOUR_MASK + MIBI_ELDER_BIT, 0],

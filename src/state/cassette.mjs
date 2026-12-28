@@ -25,9 +25,10 @@ export function cassette_new() {
     // writer: cassette_put, cassette_take, cassette_home, restore. Saved.
     state: new Uint8Array(CASSETTE_MAX),                    // CASSETTE_WAITS, _GROUND, _CARRIED or _HOME
     owner: new Int16Array(CASSETTE_MAX).fill(CASSETTE_NO_OWNER),   // the wild one it lies by (set when it comes to lie), else -1
-    name: new Uint16Array(CASSETTE_MAX),                    // her name's number (kind in the high byte) then; names are per land, so it travels with the cassette
     land: new Uint8Array(CASSETTE_MAX).fill(LAND_MEADOWS),  // the land (its slot) of the place it lies in
-    spot: new Uint8Array(CASSETTE_MAX),                     // CASSETTE_SPOT_PLACE or CASSETTE_SPOT_STOPS
+    // by whom: bits 0-5 her name's place in her kind's table (names are per land, so it travels with the cassette; the kind is the block's),
+    // bit 6 the spot (CASSETTE_SPOT_PLACE or CASSETTE_SPOT_STOPS)
+    by: new Uint8Array(CASSETTE_MAX),
     cell: new Int16Array(CASSETTE_MAX).fill(-1),            // the realm cell of the place one on the ground lies in
     x: new Uint8Array(CASSETTE_MAX),                        // its tile
     y: new Uint8Array(CASSETTE_MAX),
@@ -78,8 +79,15 @@ export function cassette_put(cassettes, k, land, cell, tile) {
 // Cassette `k` lies by wild one `owner`'s place (her name's number `name`); `spot` says which (CASSETTE_SPOT_PLACE, CASSETTE_SPOT_STOPS).
 export function cassette_own(cassettes, k, owner, spot, name) {
   cassettes.owner[k] = owner;
-  cassettes.name[k] = name;
-  cassettes.spot[k] = spot;
+  cassettes.by[k] = (name & 63) | spot << 6;
+}
+
+// Where cassette `k` lies (CASSETTE_SPOT_PLACE or CASSETTE_SPOT_STOPS), and its owner's name number as it was met (0: none kept).
+export function cassette_spot(cassettes, k) {
+  return cassettes.by[k] >> 6;
+}
+export function cassette_name_no(cassettes, k) {
+  return (cassettes.by[k] & 63) === 0 ? 0 : cassette_sp(k) * 256 + (cassettes.by[k] & 63);
 }
 
 // Every cassette in the satchel went to the Station at a dock: it leaves the satchel and is the Station's to keep.
@@ -146,7 +154,7 @@ export function cassette_dock_rows(cassettes, seed, land = null, slot = LAND_MEA
   const rows = [];
   for (let no = 0; no < cassettes.count; no++) {
     if (cassettes.state[no] !== CASSETTE_CARRIED && cassettes.state[no] !== CASSETTE_HOME) continue;
-    const owner = cassettes.owner[no], row = { no, seed, owner, name: loika_name_of(cassettes.name[no]), words: [], spot: cassettes.spot[no] };
+    const owner = cassettes.owner[no], row = { no, seed, owner, name: loika_name_of(cassette_name_no(cassettes, no)), words: [], spot: cassette_spot(cassettes, no) };
     for (let i = 0; i < cassettes.look_n[no]; i++) row.words.push(cassettes.look_words[no * CASSETTE_LOOKS_MAX + i]);
     const ground = dock_ground(cassettes, no, land, slot);
     if (ground !== undefined) row.place = ground;
