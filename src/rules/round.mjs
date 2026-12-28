@@ -9,10 +9,12 @@ import { FEAT_BUSH } from '../data/walk.mjs';
 import { FEAT_CUP } from '../data/pieces.mjs';
 import { SP_FLAGS, SPF_ROUND, SPF_PLACES, SP_TUIKIS, SP_RUPAR, SP_PEPLOS, SP_AZKON, SP_WICKLE, SP_TULIKO } from '../data/species.mjs';
 import {
-  ROUND_MORNING, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER, ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
+  ROUND_MORNING, ROUND_MIDDAY, ROUND_AFTERNOON, ROUND_EATING, ROUND_OVER,
+  ROUND_SET_MIN, ROUND_SET_SPAN, PLACE_BURROW, PLACE_OF_PART, PLACE_OF_PART_RUPAR,
   PLACE_FRUIT, PLACE_SUN, PLACE_BANK, PLACE_FLOWERS, PLACE_OF_PART_PEPLOS, PLACE_AZKON_FRUIT, PLACE_OF_PART_AZKON, ROUND_STOPS, PLACE_GRASS,
   PLACE_OF_PART_WICKLE, PLACE_GRASS_CUP, PLACE_TULIKO_BUSH, PLACE_TULIKO_EDGE, PLACE_TULIKO_TRUNK, PLACE_OF_PART_TULIKO,
 } from '../data/round.mjs';
+import { RT_MIDDAY } from '../data/creatures.mjs';
 import { HINT_NONE, HINT_FRUIT } from '../data/diet.mjs';
 import { game_here } from '../state/game.mjs';
 import { night_round_of, night_round_set, night_has_page, night_sleep_of, night_sleep_set } from '../state/night.mjs';
@@ -110,17 +112,53 @@ export function round_beside(game, level, i, slot) {
 
 // The tile beside bush `slot` that she can stand on and is nearest her, as y * the place's width + x, or -1 when none is free (she waits).
 export function round_stand(game, level, i, slot) {
+  return stand_by_tile(game, level, i, level.feat_x[slot], level.feat_y[slot]);
+}
+
+// The same beside the tile (bx, by), whatever lies there.
+function stand_by_tile(game, level, i, bx, by) {
   const place = game_here(game);
   let best = -1;
   let best_dist = Infinity;
   for (let k = 0; k < NEIGHBOURS; k++) {
-    const x = level.feat_x[slot] + NEAR_DX[k];
-    const y = level.feat_y[slot] + NEAR_DY[k];
+    const x = bx + NEAR_DX[k];
+    const y = by + NEAR_DY[k];
     if (cr_can_stand(game, level, i, x, y) === 0) continue;
     const dist = cr_manhattan(place.cr_x[i], place.cr_y[i], x, y);
     if (dist < best_dist) { best_dist = dist; best = y * level.grid.width + x; }
   }
   return best;
+}
+
+// ---------- the stop by a buried pod (the Hills: rules/hills-pods.mjs) ----------
+// The place's first pod that lies buried (a Call may have shown it: she stays by it until it is dug), or -1. A wild Untuva's midday stop
+// is a tile beside it, in place of her bush.
+export function round_pod(game) {
+  const pods = game_here(game).pod;
+  for (let k = 0; k < pods.count; k++) if (pods.bur[k] === 1) return k;
+  return -1;
+}
+
+export function round_pod_beside(game, i, pod) {
+  const place = game_here(game);
+  const pods = place.pod;
+  return cheb(place.cr_x[i], place.cr_y[i], pods.x[pod], pods.y[pod]) <= 1 ? 1 : 0;
+}
+
+// The tile beside the pod she can stand on and is nearest her (y * the place's width + x), or -1 when none is free.
+export function round_pod_stand(game, level, i, pod) {
+  const pods = game_here(game).pod;
+  return stand_by_tile(game, level, i, pods.x[pod], pods.y[pod]);
+}
+
+// Does a wild Untuva stand eating at the pod in the midday part of day, and so keep her face down until the part ends (no rain).
+export function round_pod_holds(game, i) {
+  const place = game_here(game);
+  if (creatures_rt_part(game.spent, 1) !== RT_MIDDAY || weather_rain(game.weather, game.cell % MAP_W)) return 0;
+  if ((SP_FLAGS[place.cr_sp[i]] & (SPF_ROUND | SPF_PLACES)) !== SPF_ROUND) return 0;
+  if ((night_round_of(game.night, place.cr_id[i]) & (ROUND_MIDDAY | ROUND_EATING)) !== (ROUND_MIDDAY | ROUND_EATING)) return 0;
+  const pod = round_pod(game);
+  return pod >= 0 && round_pod_beside(game, i, pod) === 1 ? 1 : 0;
 }
 
 // Her stop `stop` is made: she stands eating at it.

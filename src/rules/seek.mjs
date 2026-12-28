@@ -29,7 +29,8 @@ import { moment_ate, moment_award, moment_nap_start } from './moment.mjs';
 import { nap_habit_start } from './trundle.mjs';
 import { dew_start, dew_waits } from './habit.mjs';
 import { stand_hidden } from './stand.mjs';
-import { round_meal_end, round_over } from './round.mjs';
+import { round_meal_end, round_over, round_pod_holds } from './round.mjs';
+import { ROUND_EAT_T } from '../data/round.mjs';
 import { where_of } from './where.mjs';
 
 const NO_FRUIT = -1;
@@ -270,6 +271,10 @@ function nap_after_meal(game, level, i, round) {
 // dig is full if it may shed, else idle.
 export function seek_eat_act(game, level, i) {
   const place = game_here(game);
+  if (round_pod_holds(game, i) === 1) {   // her midday stop by a buried pod lasts until her part of the day ends
+    game_cr_state(game, i, ST_EAT, ROUND_EAT_T);
+    return;
+  }
   const left = place.cr_t[i] - 1;
   if (left > 0) {
     game_cr_state(game, i, ST_EAT, left);

@@ -13,6 +13,7 @@ import { finds_action } from './finds.mjs';
 import { pods_put_check } from './pods.mjs';
 import { PUT_NONE } from '../data/hold.mjs';
 import { PHASE_START, PHASE_MAP, PHASE_PLACE } from '../data/expedition.mjs';
+import { LANDK_HILLS } from '../data/map.mjs';
 import { PHASE_SEALED, REP_SEALED } from '../data/end.mjs';
 import { COST_MAP_STEP, PART_NIGHT } from '../data/day.mjs';
 import { night_fall_elsewhere } from './night.mjs';
@@ -47,6 +48,7 @@ import { press_action, press_put_down, press_rest_slice } from './press.mjs';
 import { dock_refuses, dock_expedition_out } from './dock.mjs';
 import { DOCK_SAY_BROKEN } from '../data/dock.mjs';
 import { dock_pods_place } from './dock-return.mjs';
+import { hills_pod_place } from './hills-pods.mjs';
 import { status_fill, status_clock, goal_fill, status_hold_fruit } from './status.mjs';
 import { walk_arrive, walk_dir_of, walk_goes } from './walk.mjs';
 import { walk_check } from '../state/edge.mjs';
@@ -154,6 +156,8 @@ function arrive(game, world, entry, dir, along) {
   game_set_facing(game, dir);
   partner_arrive(game, game.x, game.y);   // her partner comes in with him, whatever she was told in another place
   game_map_been(game, game.cell);
+  // his first visit to a place of the Hills
+  const hills_first = game.place[slot].entered === 0 && realm_land_kind(world.realm, world.slot) === LANDK_HILLS ? 1 : 0;
   const first = game.place[slot].exp_in === 0 ? 1 : 0;   // the reference's firstIn (:2435): the first time on this expedition
   game_set_entered(game, slot);
   game_set_exp_in(game, slot);
@@ -162,6 +166,7 @@ function arrive(game, world, entry, dir, along) {
   wild_arrive(game, world.lv[slot]);
   // a place that lay through a night without him is turned now: its bushes bear, a pod of hers opens
   turn_arrive(game, world.lv[slot], slot);
+  if (hills_first) hills_pod_place(game, world.lv[slot]);   // about 4 in 10 hold a pod in the ground (rules/hills-pods.mjs)
   dock_pods_place(game, world.lv[slot], game.x, game.y);   // a pod the Station returned to this place is buried now, near where he came in
   game_set_cam(game, camera_arrive(game, world.lv[slot]));   // the rule asks this place's first picture, not the one he left
   sight_arrive(game, world.realm);

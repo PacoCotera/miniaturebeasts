@@ -170,3 +170,28 @@ test('the waiting pods and the number taken in survive the save, and a text writ
   assert.equal(read.record.ret_seen, 0);
   assert.equal(read.record.pend_count, 0);
 });
+
+test('the Hills\' buried pod: about 4 places in 10 hold one on a pod slot, hidden and buried, the same answer each time', async () => {
+  const { hills_pod_place } = await import('./hills-pods.mjs');
+  const lv = place(12, 10, [], [{ x: 3, y: 2 }, { x: 9, y: 6 }]);
+  let held = 0;
+  for (let cell = 0; cell < 200; cell++) {
+    const g = arrived(lv, []);
+    game_set_cell(g, cell, 5);
+    const laid = hills_pod_place(g, lv);
+    held += laid;
+    const pods = game_here(g).pod;
+    assert.equal(pods.count, laid);
+    if (laid === 0) continue;
+    assert.deepEqual([pods.hid[0], pods.bur[0]], [1, 1]);
+    assert.ok((pods.x[0] === 3 && pods.y[0] === 2) || (pods.x[0] === 9 && pods.y[0] === 6), 'on the place\'s own pod slot');
+    const again = arrived(lv, []);
+    game_set_cell(again, cell, 5);
+    hills_pod_place(again, lv);
+    assert.deepEqual([game_here(again).pod.x[0], game_here(again).pod.y[0]], [pods.x[0], pods.y[0]], 'the same place, the same slot');
+  }
+  assert.ok(held > 60 && held < 100, `${held} of 200 places`);
+  const none = place(12, 10, [], []);
+  const g = arrived(none, []);
+  assert.equal(hills_pod_place(g, none), 0, 'a place with no pod slot holds none');
+});
