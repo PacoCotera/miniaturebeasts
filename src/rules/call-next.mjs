@@ -5,7 +5,8 @@
 import { realm_cell_by, realm_land_kind } from '../state/realm.mjs';
 import { MSG_NEXT_DOOR } from '../data/codes.mjs';
 import { NOTE_PRI_PLAIN } from '../data/day.mjs';
-import { game_knoll_read, game_cell_lift, game_set_msg, game_is_named, game_place } from '../state/game.mjs';
+import { game_cell_lift, game_set_msg, game_is_named, game_place } from '../state/game.mjs';
+import { game_knoll_read } from '../state/landmark-gift.mjs';
 import { sweep_show } from './sweep.mjs';
 import { landmark_found_kind } from './signs-marks.mjs';
 import { LANDMARK_WINDSTEP } from '../data/marks.mjs';
@@ -67,7 +68,7 @@ export function gift_windstep(game, world) {
   read_eight(game, world);
 }
 
-// Whether he stands on raised ground in the Hills (the walk's own test of height, rules/seen.mjs): a knoll top, where the Call reads farther.
+// Whether he stands on a knoll top: raised ground in the Hills (the walk's test of height, rules/seen.mjs), where Call reads farther.
 export function knoll_top(game, world) {
   if (realm_land_kind(world.realm, world.slot) !== LANDK_HILLS) return false;
   const grid = world.lv[game.slot].grid;
