@@ -360,9 +360,10 @@ test('the eight kinds: each block has its kind, code and words, and all but the 
   const words = await import('../data/cassette-words.mjs');
   assert.equal(kinds.CASSETTE_BLOCK_SP.length, 8);
   assert.equal(kinds.CASSETTE_BLOCK_CODE.length, 8);
-  assert.equal(kinds.CASSETTE_BLOCK_PLACE.length, 8);
+  const places = (await import('../data/round.mjs')).CASSETTE_BLOCK_PLACE;
+  assert.equal(places.length, 8);
   for (const sp of kinds.CASSETTE_BLOCK_SP) {
     assert.ok(words.WORD_CASSETTE_KIND[sp] !== undefined && words.WORD_CASSETTE_PLACE[sp] !== undefined, 'words for kind ' + sp);
   }
-  assert.deepEqual(kinds.CASSETTE_BLOCK_PLACE.map((place) => place >= 0), [false, false, true, true, true, true, true, true]);
+  assert.deepEqual(places.map((place) => place >= 0), [false, false, true, true, true, true, true, true]);
 });

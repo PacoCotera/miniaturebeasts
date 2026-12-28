@@ -3,7 +3,9 @@
 // of the day ends. Nothing here writes a record.
 import { game_here } from '../state/game.mjs';
 import { cheb } from './cheb.mjs';
-import { dig_left, stand_by_tile, round_bush, round_last_stop, round_midday_bush, round_midday_eating } from './round.mjs';
+import {
+  dig_left, stand_by_tile, round_bush, round_last_stop, round_midday_bush, round_midday_eating, round_cassette_place, round_places_thing,
+} from './round.mjs';
 
 // The place's first pod that lies buried (a Call may have shown it: she stays by it until it is dug), or -1.
 export function round_pod(game) {
@@ -60,4 +62,11 @@ export function round_pod_watched(game, pod) {
 // The level's slot of the bush of the stop an Untuva's round made last today (her first when none is made), or -1 when the place has none.
 export function round_last_bush(game, level, id) {
   return round_bush(level, id, round_last_stop(game, id));
+}
+
+// The tile of the thing a cassette of block `block` lies beside (the hole, the flowers, the long grass, the trunk, the burrow, the rocks
+// of that place), -1 when creature `id` has none drawn or the block's kind has its own rule (a Loika's bed, an Untuva's bush).
+export function round_cassette_thing(level, id, block) {
+  const place = round_cassette_place(block);
+  return place < 0 ? -1 : round_places_thing(level, id, place);
 }

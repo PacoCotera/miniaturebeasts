@@ -10,7 +10,7 @@ import {
   CASSETTE_NONE, CASSETTE_BLOCK, CASSETTE_GROUND,
 } from '../data/cassette.mjs';
 import {
-  CASSETTE_SP_LOIKA, CASSETTE_BLOCK_SP, CASSETTE_BLOCK_PLACE, CASSETTE_KNOWN_STEPS, CASSETTE_SPOT_PLACE, CASSETTE_SPOT_STOPS,
+  CASSETTE_SP_LOIKA, CASSETTE_SP_UNTUVA, CASSETTE_BLOCK_SP, CASSETTE_KNOWN_STEPS, CASSETTE_SPOT_PLACE, CASSETTE_SPOT_STOPS,
   CASSETTE_REACH,
 } from '../data/cassette-kinds.mjs';
 import { game_here, game_events_clear, game_msg_clear, game_count_press, game_set_msg } from '../state/game.mjs';
@@ -23,8 +23,7 @@ import {
 } from '../state/cassette.mjs';
 import { haunt_tile, bed_kept } from './bed.mjs';
 import { haunts_beside } from './haunts.mjs';
-import { round_last_bush } from './pod-stop.mjs';
-import { round_places_thing } from './round.mjs';
+import { round_last_bush, round_cassette_thing } from './pod-stop.mjs';
 import { stand_haunt_free, stand_hidden, stand_on, STAND_SET, STAND_POD, STAND_SLAB, STAND_LEFT } from './stand.mjs';
 
 // Does he know wild one `id` of kind `sp`? A Loika: all three habits noted (the bar her own pod stands on). Any other kind: one habit.
@@ -75,14 +74,14 @@ function beside(game, lv, at, reach = Infinity) {
 // A Loika's: beside her bed, else beside the first of her other haunts. An Untuva's: beside the bush of her last stop, else beside the
 // tile where she stands now. Another kind's: beside the thing its words name, at most CASSETTE_REACH tiles from it.
 function place_of(game, lv, i, block) {
-  const pl = game_here(game), id = pl.cr_id[i], place = CASSETTE_BLOCK_PLACE[block];
+  const pl = game_here(game), id = pl.cr_id[i];
   if (CASSETTE_BLOCK_SP[block] === CASSETTE_SP_LOIKA) {
     const bed = haunt_tile(lv, pl, i);
     const kept = bed >= 0 || game.her.keep_cell[id] !== game.cell ? bed : bed_kept(game, id);   // else the bed her page keeps in this place
     return { tile: kept >= 0 ? beside(game, lv, kept) : -1, spot: CASSETTE_SPOT_PLACE };
   }
-  if (place >= 0) {
-    const thing = round_places_thing(lv, id, place);
+  if (CASSETTE_BLOCK_SP[block] !== CASSETTE_SP_UNTUVA) {
+    const thing = round_cassette_thing(lv, id, block);
     return { tile: thing < 0 ? -1 : beside(game, lv, thing, CASSETTE_REACH), spot: CASSETTE_SPOT_PLACE };
   }
   const slot = round_last_bush(game, lv, id);
