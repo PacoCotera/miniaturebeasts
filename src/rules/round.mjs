@@ -25,7 +25,6 @@ import { dice_draw_isii, dice_pick_index } from './dice.mjs';
 import { cheb } from './cheb.mjs';
 import { cr_can_stand, cr_manhattan, cr_apart, cr_tile_sheltered } from './cr-step.mjs';
 import { haunts_stand, haunts_beside, haunts_side } from './haunts.mjs';
-import { TILE_KEY } from '../data/creatures.mjs';
 import { sites_place } from './sites.mjs';
 import { tall_grass_at } from '../state/sites.mjs';
 import { sites_rupar_place, sites_rupar_bank, sites_rupar_spread, sites_tuliko_place } from './sites-rupar.mjs';
@@ -352,17 +351,17 @@ function at_bush(level) {
   return level.feat_at[PLACE_AT.y[0] * level.grid.width + PLACE_AT.x[0]] !== 0 ? 1 : 0;
 }
 
-// The tile (y * TILE_KEY + x) of the thing itself that place `which` of `id` is (the hole, the flowers, the long grass, the trunk, the
+// The tile (y * 256 + x, as a cassette's tile is kept) of the thing itself that place `which` of `id` is (the hole, the flowers, the long grass, the trunk, the
 // burrow, the rocks), not where she stands by it; -1 when she has no such place.
 export function round_places_thing(level, id, which) {
-  return id >= ID_MAX || place_drawn(level, id, which) === 0 ? -1 : PLACE_AT.y[0] * TILE_KEY + PLACE_AT.x[0];
+  return id >= ID_MAX || place_drawn(level, id, which) === 0 ? -1 : PLACE_AT.y[0] * 256 + PLACE_AT.x[0];
 }
 
 // The tile creature `self` (-1 for one not yet made) stands at for the place `which` (a PLACE_*) of Tuikis or Rupar `id`: the place's
 // own tile when it is free, else the nearest tile round it (haunts_stand), a tile beside the bush for a Rupar's bush; y * TILE_KEY + x,
 // or -1 when she has no place or none is free.
 export function round_places_stand(game, level, id, self, which) {
-  if (id >= ID_MAX || place_drawn(level, id, which) === 0) return -1;
+  if (round_places_thing(level, id, which) < 0) return -1;   // fills PLACE_AT
   if (which === PLACE_BANK) sites_rupar_spread(level, id, bank_rank(game, level, id), PLACE_AT);   // the others wait round the digger
   const bush = (rupar_place(which) === 1 || which === PLACE_AZKON_FRUIT) && at_bush(level) === 1;
   if (bush || (tuliko_place(which) === 1 && which !== PLACE_TULIKO_EDGE)) return stand_beside(game, level, self, which);
