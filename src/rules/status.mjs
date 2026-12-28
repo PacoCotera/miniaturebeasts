@@ -4,6 +4,7 @@ import { HOLD_PODS, LEFT_FRUIT, LEFT_KINDS } from '../data/hold.mjs';
 import { WAY_CLOSE } from '../data/walk.mjs';
 import { dock_known_has } from '../state/dock.mjs';
 import { cassette_new } from '../state/cassette.mjs';
+import { cassettes_under } from './cassette.mjs';
 import { her_screen, tag_screen } from './her-screen.mjs';
 import { wild_line_new, wild_line_fill } from './wild-line.mjs';
 import { creature_of } from './night.mjs';
@@ -365,6 +366,7 @@ function check_mark_fill(out, game, lv, creature) {
   out.mark_y = -1;
   if (check_marks_front(out.check) === 1) {
     front_find(game, lv, faced);
+    cassettes_under(game, faced);   // a cassette under his feet: the corners are on his tile
     out.mark_x = faced.x;
     out.mark_y = faced.y;
   }

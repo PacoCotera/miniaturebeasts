@@ -16,6 +16,7 @@ import { knownPod } from "./fixtures/known-pod.mjs";
 import { habitatBuild as habitatBuildUnchecked } from "../src/views/habitat-props.mjs";
 import { INTENTS } from "../src/intents/index.mjs";
 import { returnFromCard as returnNow } from "../src/intents/vivarium.mjs";
+import { lastTrip } from "../src/views/home-props.mjs";
 import { modulesOf } from "../src/views/habitat-props.mjs";
 import { panelBuild } from "../src/views/panel-props.mjs";
 import { roomIds } from "../src/views/room-props.mjs";
@@ -109,7 +110,7 @@ test("a mibi that grows up changes every picture id from :juvenile: to :adult: w
 import { setMoving } from "../src/moving.mjs";
 setMoving(movingFixture());   // the moving sets of S01 and S05 as a fixture: the game ships none (release 21a)
 test("up close, the resident's seed, moving (the close atlas and its shadow) and rest fit habitat.props.json", () => {
-  for (const name of ["rest", "juvenile"]) { const { w, sv } = scenes()[name], b = build(w, sv, { time: 23 * 3600, restRules: spec.rules?.rest ?? J("vivarium.json").rules.rest, motionSets: true }), r = b.props.regions.resident;
+  for (const name of ["rest", "juvenile"]) { const { w, sv } = scenes()[name]; w.st.upTrip = lastTrip(w.st); const b = build(w, sv, { time: 23 * 3600, restRules: spec.rules?.rest ?? J("vivarium.json").rules.rest, motionSets: true }), r = b.props.regions.resident;
     assert.deepEqual(validate(b.props, schema), [], name); assert.ok(Number.isInteger(r.seed)); assert.match(r.moving.close, /^moving:(juvenile|adult):S01:close:304x312:species$/); assert.match(r.moving.shadow, /:shadow:304x24$/); assert.equal(r.rest, "asleep"); }
 });
 
