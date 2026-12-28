@@ -6,7 +6,7 @@ import * as S from "../state.mjs";
 import * as N from "../nursery.mjs";
 import { arrivalOf, tallyThings } from "../arrival.mjs";
 import { openNursery } from "./nursery.mjs";
-import { crateOf, emptyCrateOf, startCrate, withPair } from "../crate.mjs";
+import { crateOf, emptyCrateOf, startCrate, keepLastTrip, withPair } from "../crate.mjs";
 import { holdCounters } from "./crate.mjs";
 import { fill } from "../views/words.mjs";
 import { ensureMasters, screenGroup } from "../masters.mjs";
@@ -44,6 +44,7 @@ export function startShow(h, r, over) {
   const crates = [...plays.map((play) => withPair(crateOf(play), h.st.tripRecs.find((rec) => rec.num === play.c.n))),
     ...emptied].sort((x, y) => x.num - y.num);   // oldest first
   const pods = plays.flatMap((play) => play.ids).map((id) => S.podById(h.st, id)).filter(Boolean), tally = talliedOf(plays);
+  keepLastTrip(h.st, crates);
   h.save();
   habitPlates(h, a);
   const things = tallyThings(tally), arrival = arrivalFor(pods, tally);

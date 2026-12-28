@@ -7,7 +7,7 @@ import * as N from "../nursery.mjs";
 import { frameOf, PAIR_TIME } from "../genome.mjs";
 import { cardOf } from "../arrival-card.mjs";
 import { wordText } from "../look-words.mjs";
-import { kindName, unpacked, learnedOf, hasLearned } from "../crate.mjs";
+import { kindName, unpacked, learnedOf, hasLearned, podRecord } from "../crate.mjs";
 import { PAINTED_COAT } from "../stands.mjs";
 import { slotAt, req as collector } from "./requests.mjs";
 import { fill, spell } from "./words.mjs";
@@ -99,7 +99,9 @@ function cardOfLifted(context, lifted, pods) {
 
 // what ✓ says when a crate is done (its receipt, or an empty crate): on to the next crate while one waits; the last goes to the Nursery
 // when pods came home, else back to the room
-const lastWord = (Sg, state) => (state.queue.length ? Sg.last.crate : state.back.arrival ? Sg.receiptWords.toNursery : Sg.receiptWords.toRoom);
+const readAgain = (state) => state.back.from === "bench";   // Home's Last trip: ✓ and ← both come back to the Companion's page
+const receiptBack = (Sg, state) => (readAgain(state) ? Sg.bench : Sg.room);   // where ← from a receipt goes
+const lastWord = (Sg, state) => (state.queue.length ? Sg.last.crate : state.back.arrival ? Sg.receiptWords.toNursery : readAgain(state) ? Sg.receiptWords.toBench : Sg.receiptWords.toRoom);
 
 // the middle of the foot: how many things are left to unpack
 function leftWords(Sg, lifted, left) {
@@ -143,7 +145,7 @@ function insideOf(context, pic) {
 // ---- the receipt: the Home again page with all of it (crate.json regions.receipt); a row is { label, lines | figures } ----
 // "a Tuikis from the wood"; a pod of no known ground says only its kind
 function podFrom(Rc, pod) {
-  const kind = kindName(S.speciesOf(pod)), ground = S.PLACE_WORD[pod.g];
+  const kind = kindName(S.speciesOf(pod)), ground = S.PLACE_WORD[pod.ground];
   return fill(Rc.pod, { art: S.art(kind, false), Kind: kind }) + (ground ? " " + fill(Rc.from, { ground }) : "");
 }
 
@@ -258,7 +260,7 @@ function pairingRow(context) {
 
 function receiptOf(context, pic) {
   const { st, Sg, crate, state } = context, Rc = Sg.receiptWords;
-  const pods = crate.things.filter((thing) => thing.kind === "pod").map((thing) => S.podById(st, thing.id)).filter(Boolean);
+  const pods = crate.things.filter((thing) => thing.kind === "pod").map((thing) => thing.pod ?? (S.podById(st, thing.id) && podRecord(S.podById(st, thing.id)))).filter(Boolean);
   const podPic = (pod) => context.req({
     kind: "pod", id: `pod:${S.speciesOf(pod)}:s:${POD.nest.join("x")}`, species: S.speciesOf(pod), state: "sealed", size: POD.nest,
   });
@@ -313,7 +315,7 @@ export function crateBuild(model, spec) {
     const pitch = { label: model.frame.type.roles[page.rows.label].pitch, line: model.frame.type.roles[page.rows.line].pitch };
     const receipt = receiptOf({ st, Sg, crate, state, req, page, pitch, lines: (text) => wrapCount(measure, text, page.w) }, pic);
     regions.receipt = receipt.regions;
-    line = { ok: receipt.ok, subject: receipt.subject, back: Sg.room, need: "" };
+    line = { ok: receipt.ok, subject: receipt.subject, back: receiptBack(Sg, state), need: "" };
   } else if (!state.opened) {
     regions.sealed = { crate: pic(SEALED_PICTURES[0], [432, 272]), shadow: pic(SEALED_PICTURES[1], [432, 24]) };
     const count = crate.things.length;
