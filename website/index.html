@@ -33,15 +33,20 @@
 
 <main>
 <section class="hero" aria-labelledby="title">
-  <div class="pic">
-    <img src="assets/hero-1280.webp"
-         srcset="assets/hero-800.webp 800w, assets/hero-1280.webp 1280w, assets/hero-2400.webp 2400w"
-         sizes="(max-width: 760px) 150vw, 100vw"
-         width="1280" height="720" fetchpriority="high"
-         alt="A felted Loika on moss by a misty lake, looking up at a clover leaf.">
-    <div class="veil" aria-hidden="true"></div>
-    <div class="fog" aria-hidden="true"><i class="f1"></i><i class="f2"></i><i class="f3"></i></div>
-    <div class="dusk" aria-hidden="true"></div>
+  <div class="pic" id="pic">
+    <script>
+    /* The end picture is chosen by the visitor's own clock (set in the head). */
+    (function () {
+      var n = document.documentElement.dataset.time === 'night', p = n ? 'night-' : 'hero-';
+      document.currentScript.insertAdjacentHTML('afterend',
+        '<img src="assets/' + p + '1280.webp" srcset="assets/' + p + '800.webp 800w, assets/' + p + '1280.webp 1280w, assets/' + p + '2400.webp 2400w"' +
+        ' sizes="(max-width: 760px) 150vw, 100vw" width="1280" height="720" fetchpriority="high"' +
+        ' alt="A felted Loika on moss by a misty lake, looking up at a clover leaf.">');
+    })();
+    </script>
+    <noscript><img src="assets/hero-1280.webp" width="1280" height="720" alt="A felted Loika on moss by a misty lake, looking up at a clover leaf."></noscript>
+    <canvas class="stage" aria-hidden="true"></canvas>
+    <a class="cue" href="#b2" aria-label="Keep going down the page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></a>
     <button type="button" class="call" id="call" aria-label="Call">
       <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 8a6 6 0 010 8M16 5a10 10 0 010 14"/></svg></span>
       <span class="label">Call</span>

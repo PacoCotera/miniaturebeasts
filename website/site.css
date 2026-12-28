@@ -56,7 +56,7 @@ p { margin: .4em 0 0; }
 /* the first screen */
 .hero { position: relative; }
 .pic { position: relative; overflow: hidden; height: min(calc(100svh - 64px), 760px); min-height: 460px; background: var(--bg-2); }
-.pic img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; transform-origin: 30% 60%; transition: transform 1.2s ease-out; }
+.pic img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; }
 .words { position: absolute; left: 68%; right: 3%; top: 50%; transform: translateY(-50%); z-index: 3; }
 .hero .words { text-shadow: 0 0 18px rgb(var(--fogc) / .8); }
 [data-time=night] .hero .words { text-shadow: 0 0 18px rgb(0 0 0 / .6); }
@@ -76,30 +76,22 @@ html:not(.asleep):not(.awake) .call { display: none; }   /* motion off, or no sc
 .call .mark { position: relative; }
 @keyframes ring { from { transform: scale(1); opacity: .7; } to { transform: scale(1.7); opacity: 0; } }
 
-/* the fog: soft layers over the picture; never catches a tap or a scroll */
-.veil, .fog, .dusk { position: absolute; inset: 0; pointer-events: none; }
-.veil { z-index: 1; background: rgb(var(--fogc) / .38); opacity: 0; transition: opacity 1s ease-out; }
-.fog { z-index: 2; opacity: 0; visibility: hidden; transition: opacity 1s ease-out, visibility 0s 1s; }
-.fog i { position: absolute; width: 95%; height: 95%; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--fogc) / .92), rgb(var(--fogc) / .55) 55%, rgb(var(--fogc) / 0)); transition: transform 1.1s ease-in; animation: drift 14s ease-in-out infinite alternate; }
-.fog .f1 { left: -30%; top: -25%; }
-.fog .f2 { right: -32%; top: 0; animation-duration: 18s; animation-direction: alternate-reverse; }
-.fog .f3 { left: 8%; bottom: -55%; width: 120%; animation-duration: 22s; }
-@keyframes drift { from { translate: -4% 2%; } to { translate: 5% -3%; } }
-.asleep .veil { opacity: 1; }
-.asleep .fog { opacity: 1; visibility: visible; transition: none; }
-.asleep .pic img { transform: scale(1.06); }
-.awake .fog .f1 { transform: translateX(-55%); }
-.awake .fog .f2 { transform: translateX(55%); }
-.awake .fog .f3 { transform: translateY(45%); }
-.awake .fog i { animation-play-state: paused; }
+/* the fog moment is drawn on one canvas (site.js): fog, ring, her eyes, the moss lights. It never catches a tap or a scroll. */
+.stage { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.asleep .pic { background: rgb(var(--fogc)); }
+.asleep .pic img, .gl .pic img { visibility: hidden; }
 
-/* night: the same picture, darker and cooler */
-.dusk { z-index: 1; background: rgb(66 84 132); mix-blend-mode: multiply; opacity: 0; }
-[data-time=night] .dusk { opacity: .78; }
+/* the quiet cue: one soft pulse down the page, after she has looked at you */
+.cue { position: absolute; z-index: 4; left: 46%; bottom: 3%; transform: translateX(-50%); width: 48px; height: 48px; display: grid; place-items: center; color: #fff; visibility: hidden; opacity: 0; -webkit-tap-highlight-color: transparent; }
+.cue svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .55)); }
+.cue-on .cue { visibility: visible; animation: cue 4s ease-in-out infinite; }
+.cue-still .cue { visibility: visible; opacity: .6; }
+html:not(.asleep):not(.awake) .cue { visibility: visible; opacity: .6; }
+@keyframes cue { 0% { opacity: .25; transform: translate(-50%, 0); } 11% { opacity: .95; transform: translate(-50%, 6px); } 22.5%, 100% { opacity: .25; transform: translate(-50%, 0); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .fog, .veil, .call .mark::after { display: none; }
-  .pic img { transition: none; }
+  .call .mark::after { display: none; }
+  .cue { animation: none !important; }
 }
 
 /* below the fold: only shows the page goes on */
@@ -118,6 +110,8 @@ html:not(.asleep):not(.awake) .call { display: none; }   /* motion off, or no sc
   .hero .words { text-shadow: none; }
   h1 { font-size: 2.05rem; }
   .call { left: 50%; bottom: 6px; }
+  .cue { left: 50%; }
+  .actions .btn.play { display: none; }
   .call .mark, .asleep .call .mark::after { width: 64px; height: 64px; }
   .call svg { width: 32px; height: 32px; }
   .scroll ol { columns: 1; }
