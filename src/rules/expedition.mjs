@@ -234,6 +234,8 @@ function go_in(game, world) {
   lines_apply(game, world, slot);
   const at = landing_entry(game, world.lv[slot], game.last_dir);
   arrive(game, world, at, game.last_dir >= 0 ? game.last_dir : DIR_UP, -1);
+  if (game.cross.landed === 1) meets_arrive(game, world, slot);
+  game.cross.landed = 0;
 }
 
 // Why a step off the place's edge toward dir cannot cross, as the words' code, or 0 when it can; `land` takes the tile it would land on (y
