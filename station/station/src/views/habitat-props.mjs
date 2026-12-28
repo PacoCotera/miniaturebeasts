@@ -8,7 +8,7 @@ import { landWord } from "../land.mjs";
 import * as S from "../state.mjs";
 import * as T from "../sitting.mjs";
 import { habitatShown } from "../trickle.mjs";
-import { mibiReq, movingProp, restOf } from "./home-props.mjs";
+import { mibiReq, movingProp, restHere } from "./home-props.mjs";
 const hash = (n) => (Math.imul(n + 1, 2654435761) >>> 0) % 65521;   // the residents' seed (home-props.mjs)
 import { habitsOf, placesOf } from "../state.mjs";
 import { doorOpen } from "../nav.mjs";
@@ -26,7 +26,7 @@ const faceId = (frame, mb, away) => (away ? frame.regions.marks.face.away : fram
 // Is she resting now (the household's stagger, vivarium.json rules.rest)? `time` is the Station time (seconds of the day).
 export function restingNow(st, sv, settings, time, rules, mibi) {
   const here = S.homeMibis(st, sv);
-  return restOf(here.map((mb) => ({ id: String(mb.id), seed: hash(mb.id), species: S.speciesOf(mb), stage: S.mibiStage(st, mb, settings) })), time, rules)[String(mibi.id)] === "asleep";
+  return restHere(st, sv, settings, time, rules, here)[String(mibi.id)] === "asleep";
 }
 export function modulesOf(m, shown, Sg, sittingSpec = null) {
   const { st, sv, settings } = m, docked = !!m.docked, where = docked ? "docked" : "away", travel = Sg.travellerContext[where], named = { name: shown.name };
@@ -75,7 +75,7 @@ export function habitatBuild(m, spec, frame, home) {
   regions.resident = { id: sid, name: shown.name, stage, picture: mibiReq(req, st, shown, R.resident.rect.slice(2), settings, m.light, "habitat", "anchor"), waiting: false, out: "", seed: hash(shown.id) };   // its seed (the tick's phase), its moving set (the close atlas and its shadow) and its rest by the household's stagger
   const mv = movingProp(shown, stage, req, m, ["close", "closeShadow"]);
   if (mv) regions.resident.moving = { set: mv.set, close: mv.close, shadow: mv.closeShadow };
-  if (m.time != null && m.restRules) { const here = S.homeMibis(st, sv); regions.resident.rest = restOf(here.map((mb) => ({ id: String(mb.id), seed: hash(mb.id), species: S.speciesOf(mb), stage: S.mibiStage(st, mb, settings) })), m.time, m.restRules)[sid] ?? "awake"; }
+  if (m.time != null && m.restRules) { const here = S.homeMibis(st, sv); regions.resident.rest = restHere(st, sv, settings, m.time, m.restRules, here)[sid] ?? "awake"; }
   regions.nameTag = { text: shown.name };
   regions.meetRibbon = { text: meet ? fill(Sg.meet, { name: shown.name }) : "" };
   const focus = { cur: "resident", targets: [{ id: "resident", group: "resident", enabled: true }], resolve: {} };

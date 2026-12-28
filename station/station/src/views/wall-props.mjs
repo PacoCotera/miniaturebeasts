@@ -6,7 +6,7 @@
 // Returns { props, line, requests, nav, top }: `nav` is the host's (not sent): the order shown, the geometry the key walk needs and the card's mibi; `top` is the top bar's crumb.
 import { landWord } from "../land.mjs";
 import * as S from "../state.mjs";
-import { mibiReq, mibiRequest, mibiVariantReq, figureOf, restOf, hash } from "./home-props.mjs";
+import { mibiReq, mibiRequest, mibiVariantReq, figureOf, restHere } from "./home-props.mjs";
 import { roomData, withLight } from "./room-props.mjs";
 import { req as reqOf, slot as slotOf } from "./requests.mjs";
 import { fill } from "./words.mjs";
@@ -97,7 +97,7 @@ export function wallBuild(m, spec, frame, home, pods) {
   const cmb = pairing ? cardMibi(ringId) ?? cardMibi(lastId) ?? ordered[0] ?? null : cardMibi(ringId) ?? cardMibi(lastId) ?? ordered[0] ?? null;   // only a mibi of the row shown: an empty row shows no card (the list opened on your land with none, or a stale last, showed one at home)
 
   // ---- the sleepers (a mibi at home, by the Station time) ----
-  const here = all.filter((x) => whereOf(st, sv, x) === "room"), rest = m.time != null && m.rules?.rest ? restOf(here.map((x) => ({ id: String(x.id), seed: hash(x.id), species: S.speciesOf(x), stage: S.mibiStage(st, x, settings) })), m.time, m.rules.rest) : {};
+  const here = all.filter((x) => whereOf(st, sv, x) === "room"), rest = m.time != null && m.rules?.rest ? restHere(st, sv, settings, m.time, m.rules.rest, here) : {};
 
   // ---- the cells ----
   const view = step.view, size = step.size, targets = [], regions = {};
