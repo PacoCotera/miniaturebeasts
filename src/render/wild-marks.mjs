@@ -208,9 +208,18 @@ function glow_glint(port, sc, i, x, y) {
   glint_blit(port, sc.glint, x + (dig ? DIG_GLINT_DX : GLOW_DX), y + (dig ? DIG_GLINT_DY : GLOW_DY), null);
 }
 
+// While the day changes over to or from the night, the clear or dusk picture still shows her; she is hidden at night past the night's sight
+// (the sight the night picture of the change keeps), and so is her sign: no bubble, pips or glint hangs over a creature the night hides.
+function past_night_sight(sc, pl, i) {
+  if (sc.light.night_cross !== 1) return false;
+  const dx = pl.cr_x[i] - sc.game.x, dy = pl.cr_y[i] - sc.game.y;
+  return dx * dx + dy * dy > sc.wl.night_d2;
+}
+
 // (x, y): her drawn picture's place; sc.sunk: how far it is drawn down into grass (the settling pips hang from her tile's foot, not sunk).
 export function wild_marks_draw(port, sc, i, x, y) {
   const pl = game_here(sc.game);
+  if (past_night_sight(sc, pl, i)) return;
   if (sc.marks !== null) bubbles_draw(port, sc, i, x, y);
   glow_glint(port, sc, i, x, y);
   if (pl.cr_st[i] !== ST_FLEE || sc.rest === 1) return;
