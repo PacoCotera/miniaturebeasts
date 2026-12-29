@@ -33,12 +33,12 @@
     { "kind": "tools", "what": "FLUX", "by": "Black Forest Labs", "licence": null, "url": "https://bfl.ai/", "where": "Fills and edits parts of pictures." },
     { "kind": "tools", "what": "Qwen Image", "by": "Alibaba", "licence": null, "url": "https://qwen.ai/", "where": "Edits pictures." },
     { "kind": "tools", "what": "Ideogram", "by": "Ideogram", "licence": null, "url": "https://ideogram.ai/", "where": "Edits pictures." },
-    { "kind": "tools", "what": "BiRefNet", "by": "Zheng Peng and co-authors", "licence": null, "url": "https://github.com/ZhengPeng7/BiRefNet", "where": "Cuts a picture out from its background." },
+    { "kind": "tools", "what": "BiRefNet", "by": "Peng Zheng and co-authors", "licence": null, "url": "https://github.com/ZhengPeng7/BiRefNet", "where": "Cuts a picture out from its background." },
     { "kind": "tools", "what": "Retro Diffusion", "by": "Retro Diffusion", "licence": null, "url": "https://retrodiffusion.ai/", "where": "Makes pixel art." },
     { "kind": "tools", "what": "Pixellab", "by": "Pixellab", "licence": null, "url": "https://www.pixellab.ai/", "where": "Makes pixel art and animation frames." },
     { "kind": "tools", "what": "Hunyuan3D", "by": "Tencent", "licence": null, "url": "https://hunyuan.tencent.com/", "where": "Turns a picture into a 3D model." },
     { "kind": "tools", "what": "Tripo", "by": "Tripo", "licence": null, "url": "https://www.tripo3d.ai/", "where": "Turns a picture into a 3D model." },
-    { "kind": "tools", "what": "Stable Audio", "by": "Stability AI", "licence": null, "url": "https://stability.ai/stable-audio", "where": "Makes trial sound effects." },
+    { "kind": "tools", "what": "Stable Audio", "by": "Stability AI", "licence": null, "url": "https://stability.ai/stable-audio", "where": "Makes sound effects." },
     { "kind": "tools", "what": "fal", "by": "fal.ai", "licence": null, "url": "https://fal.ai/", "where": "Runs many of the picture, 3D and sound models above." },
 
     { "kind": "book", "what": "The Miniature Beasts book", "by": "Dirty Pawz Press", "licence": null, "url": "../book/", "where": "Written and painted the same way as the game: by one person, with the tools listed above." }
