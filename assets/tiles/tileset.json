@@ -812,7 +812,8 @@
 {"name":"shrub-heather-c","kind":"shrub-heather-c","group":"decal","w48":12,"h48":9,"anchor48":[6,8],"footprint":[],"frames48":[61136],"canopy":-1,"desk":"art","licence":"ours"},
 {"name":"shrub-heather-c-m","kind":"shrub-heather-c-m","group":"decal","w48":12,"h48":9,"anchor48":[6,8],"footprint":[],"frames48":[61272],"canopy":-1,"desk":"art","licence":"ours"},
 {"name":"standing-stone-tall","kind":"standing-stone-tall","group":"prop","w48":80,"h48":143,"anchor48":[64,142],"footprint":[-1,0,0,0],"frames48":[177809],"canopy":-1,"desk":"art","licence":"ours"},
-{"name":"great-root","kind":"great-root","group":"prop","w48":250,"h48":250,"anchor48":[125,249],"footprint":[-1,0,0,0,1,0,-2,-1,-1,-1,0,-1,1,-1,2,-1],"frames48":[186199],"canopy":-1,"desk":"art","licence":"ours"}
+{"name":"great-root","kind":"great-root","group":"prop","w48":384,"h48":226,"anchor48":[178,225],"footprint":[-1,0,0,0,1,0,-2,-1,-1,-1,0,-1,1,-1,2,-1],"frames48":[186199],"canopy":198,"desk":"art","licence":"ours"},
+{"name":"great-root-crown","kind":"great-root-crown","group":"canopy","w48":384,"h48":355,"anchor48":[178,442],"footprint":[],"frames48":[206522],"canopy":-1,"desk":"art","licence":"ours"}
 ],
 "pairs":[
 {"lower":1,"upper":1,"mode":"opaque","tiles":[],"fullVariants":[0,0,0,1],"emptyVariants":[]},

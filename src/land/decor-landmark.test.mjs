@@ -35,15 +35,15 @@ function lands() {
   }
   D.L.sbiome[1] = D.R.biomeWords.indexOf('downs');
   D.L.sbiome[0] = D.R.biomeWords.indexOf('tallwood');
-  const mixed = D.R.biomeWords.indexOf('mixed');
-  D.L.biome = () => mixed;   // gentle ground, so the pin's props leave room for a site
+  const mixed = D.R.biomeWords.indexOf('mixed'), gentle = D.R.biomeWords.indexOf('tallwood');
+  D.L.biome = (rec, x) => (x < 32 ? gentle : mixed);   // gentle ground (little tall grass), so the pin's props leave room for a site
   return D;
 }
 
-// The picture lies a picture's height (below, side) from every edge of its place.
+// The picture lies whole in its place: its foot is above, below and side tiles from the edges.
 function whole_in_place(site, spec) {
   const col = site.x % CW, row = site.y % CH;
-  return row >= spec.below && row <= CH - 1 - spec.below && col >= spec.side && col <= CW - 1 - spec.side;
+  return row >= spec.above && row <= CH - 1 - spec.below && col >= spec.side && col <= CW - 1 - spec.side;
 }
 
 test('the Hills slot has a Watch Stone on a knoll, inside the margin and its place; the Tallwood slot has none of it', () => {
