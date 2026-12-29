@@ -154,16 +154,46 @@ function areaReduce(src, fromWide, fromHigh, toWide, toHigh) {
   return out;
 }
 const MARKED_SMALL = new Map();
+const cropped = (px, across, [left, top, wide, high]) => {   // the rows and columns of an ink box, as a picture of their own
+  const out = new Uint8ClampedArray(wide * high * 4);
+  for (let row = 0; row < high; row++) {
+    const from = ((top + row) * across + left) * 4;
+    out.set(px.subarray(from, from + wide * 4), row * wide * 4);
+  }
+  return out;
+};
+const over = (out, at, src, from) => {   // one source pixel laid over the picture's own, straight alpha
+  const top = src[from + 3] / 255, under = out[at + 3] / 255, alpha = top + under * (1 - top);
+  for (let band = 0; band < 3; band++) {
+    out[at + band] = alpha > 0 ? Math.round((src[from + band] * top + out[at + band] * under * (1 - top)) / alpha) : 0;
+  }
+  out[at + 3] = Math.round(alpha * 255);
+};
+// The figure reduced to `high` rows, a row or two taller where the soft top edge would cost a row of the plain figure's height
+function reducedFigure(figure, ink, high) {
+  let best;
+  for (let more = 0; more < 3; more++) {
+    const toHigh = high + more, toWide = Math.max(1, Math.round((ink[2] * toHigh) / ink[3]));
+    const pixels = areaReduce(figure, ink[2], ink[3], toWide, toHigh), now = inkBox(pixels, toWide, toHigh);
+    best = { pixels, toWide, toHigh, now };
+    if (now && now[3] === high) break;
+  }
+  return best;
+}
+// The marked master's figure only (its ink box down to the feet row: the ground shadow baked below the feet is left out) is reduced
+// to the height of her plain twin's figure, set on the plain one's feet row and centred on its figure; the shadow under the feet
+// is the plain picture's own (none where the plain picture has none).
 export function markedSmallPicture(marked, plain, key) {
   if (MARKED_SMALL.has(key)) return MARKED_SMALL.get(key);
-  const pixels = marked.rgba(), mine = inkBox(pixels, marked.w, marked.h), box = inkBox(plain.rgba(), plain.w, plain.h);
-  const scale = box[3] / mine[3], toWide = Math.max(1, Math.round(marked.w * scale)), toHigh = Math.max(1, Math.round(marked.h * scale));
-  const reduced = areaReduce(pixels, marked.w, marked.h, toWide, toHigh), now = inkBox(reduced, toWide, toHigh);
-  const out = new Uint8ClampedArray(plain.w * plain.h * 4);
-  const shiftX = Math.round(box[0] + box[2] / 2 - (now[0] + now[2] / 2)), shiftY = box[1] + box[3] - (now[1] + now[3]);
+  const ink = inkBox(marked.rgba(), marked.w, marked.h), plainPx = plain.rgba(), box = inkBox(plainPx, plain.w, plain.h);
+  const { pixels, toWide, toHigh, now } = reducedFigure(cropped(marked.rgba(), marked.w, ink), ink, box[3]);
+  const feet = box[1] + box[3], out = new Uint8ClampedArray(plain.w * plain.h * 4);
+  const under = feet * plain.w * 4;   // the plain picture's rows below its feet row are its ground shadow, if it has one
+  out.set(plainPx.subarray(under), under);
+  const shiftX = Math.round(box[0] + box[2] / 2 - (now[0] + now[2] / 2)), shiftY = feet - (now[1] + now[3]);
   for (let row = 0; row < toHigh; row++) for (let col = 0; col < toWide; col++) {
-    const x = col + shiftX, y = row + shiftY, from = (row * toWide + col) * 4;
-    if (x >= 0 && x < plain.w && y >= 0 && y < plain.h) out.set(reduced.subarray(from, from + 4), (y * plain.w + x) * 4);
+    const x = col + shiftX, y = row + shiftY;
+    if (x >= 0 && x < plain.w && y >= 0 && y < plain.h) over(out, (y * plain.w + x) * 4, pixels, (row * toWide + col) * 4);
   }
   const picture = { ...plain, rgba: () => out, figure: inkBox(out, plain.w, plain.h) };
   MARKED_SMALL.set(key, picture);
