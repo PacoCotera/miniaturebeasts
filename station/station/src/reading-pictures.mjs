@@ -265,10 +265,10 @@ export function roomRGB(W, H, id, zoom, blur) {   // the room covered to the win
     c.set(t); }
   return c;
 }
-export function sprite(out, rgba, sw, sh, left, top, w, o = {}) {   // a master placed at (left, top), w wide, through an optional brightness / contrast, a mirror (flip: a master that faces the other way) and a coverage clip (x, y) -> 0..1, in picture pixels
+export function sprite(out, rgba, sw, sh, left, top, w, o = {}) {   // a master placed at (left, top), w wide, through an optional brightness / contrast, a mirror (flip: a master that faces the other way), a veil ([colour, share] laid over the master's own pixels) and a coverage clip (x, y) -> 0..1, in picture pixels
   const h = Math.round((w * sh) / sw), sc = resample(rgba, sw, sh, w, h), br = o.bright ?? 1, ct = o.contrast ?? 1;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = Math.round(left) + x, Y = Math.round(top) + y; if (X < 0 || Y < 0 || X >= out.w || Y >= out.h) continue; const [r, g, b, a] = sample(sc, w, y * w + (o.flip ? w - 1 - x : x)); if (!a) continue; const cv = o.clip ? o.clip(X + 0.5, Y + 0.5) : 1; if (cv <= 0) continue;
-    out.put(Y * out.w + X, [r, g, b].map((v) => clamp01(((v * br - 0.5) * ct) + 0.5)), a * cv); }
+    out.put(Y * out.w + X, [r, g, b].map((v, i) => { const c = clamp01(((v * br - 0.5) * ct) + 0.5); return o.veil ? c + (o.veil[0][i] - c) * o.veil[1] : c; }), a * cv); }
 }
 export const discClip = (cx, cy, rad) => (x, y) => clamp01(rad + 0.5 - Math.hypot(x - cx, y - cy));
 function discRim(out, cx, cy, rad, wid, col, alpha, glow) {   // a ring (wid wide, inside rad), a 2 px dark ring outside it and a soft glow of the same colour
@@ -323,12 +323,17 @@ function paintBareCards(out, set) {
     if (card.pill) barePill(out, set, card);
   }
 }
+function placeLens(out, body, lens, veil) {   // a place lens, its master under the page picture's own veil: never brighter or darker than what it magnifies
+  const rad = lens.d / 2, clip = discClip(lens.cx, lens.cy, rad), zoomH = Math.round((lens.zoomW * 312) / 304);
+  if (body) sprite(out, body, 304, 312, lens.cx - lens.fx * lens.zoomW, lens.cy - lens.fy * zoomH, lens.zoomW, { clip, veil });
+  discRim(out, lens.cx, lens.cy, rad, 4, PAGE_GOLD, 1, 30);
+}
 export function pageScalePicture(r) {
   const [W, H] = r.size, out = new Pane(W, H), roomId = `vivarium-near-${r.dusk ? "dusk" : "day"}-544x408`, LW = r.panel ? r.panel.x : W, room = roomRGB(LW, H, roomId, r.dusk ? 1 : 1.5, r.dusk ? 0 : 5), hex6 = (h) => hex(h).map((v) => v / 255), L = r.lens, S = r.sc, lg = S.legend;
   for (let i = 0; i < W * H; i++) { const x = i % W, j = Math.floor(i / W) * LW + x; if (room && x < LW) out.c.set(room.subarray(j * 3, j * 3 + 3), i * 3); else out.c.set([27 / 255, 32 / 255, 42 / 255], i * 3); out.a[i] = 1; }
   const body = pixels(coatMaster(`mibi-adult-${r.species}-304x312`, r.species, r.coat));
   if (body) sprite(out, body, 304, 312, r.body.left, r.body.top, r.body.w);
-  { const q = r.dusk ? 0.5 : 0.16, col = r.dusk ? [6 / 255, 8 / 255, 14 / 255] : [8 / 255, 10 / 255, 16 / 255]; paintPage(out, 0, 0, LW, H, () => [col, q]); }
+  const veil = r.dusk ? [[6 / 255, 8 / 255, 14 / 255], 0.5] : [[8 / 255, 10 / 255, 16 / 255], 0.16]; paintPage(out, 0, 0, LW, H, () => veil);
   if (r.dusk && r.halves) {   // the two copies side by side: the room as it is behind, then each master, enlarged and brightened, half a lens each, a blue bar between
     const roomHi = roomRGB(LW, H, roomId, 1, 0), box = [L.cx - L.d / 2, L.cy - L.d / 2], half = r.halves.length === 1 ? L.d : L.d / 2;   // one master (a set's hidden look) fills the lens
     for (const [k, id] of r.halves.entries()) { const px = pixels(id), x0 = box[0] + k * half, clip = (x, y) => (x >= x0 && x < x0 + half ? discClip(L.cx, L.cy, L.d / 2)(x, y) : 0);
@@ -336,10 +341,7 @@ export function pageScalePicture(r) {
       if (px) sprite(out, px, 304, 312, box[0] + (L.ox ?? -63), box[1] + (L.oy ?? -190), L.zoomW, { bright: 1.35, contrast: 1.06, clip }); }
     if (r.halves.length > 1) paintPage(out, L.cx - 2, L.cy - L.d / 2, L.cx + 2, L.cy + L.d / 2, (x, y) => [PAGE_BLUE, discClip(L.cx, L.cy, L.d / 2)(x, y)]);
     discRim(out, L.cx, L.cy, L.d / 2, 4, PAGE_BLUE, 1, 30);
-  } else if (!r.dusk) {   // the ring on the chapter's place: a lens of the same master, enlarged and brightened so the fur reads
-    if (body) sprite(out, body, 304, 312, L.cx - L.fx * L.zoomW, L.cy - L.fy * Math.round((L.zoomW * 312) / 304), L.zoomW, { bright: L.bright ?? 1.3, contrast: 1.06, clip: discClip(L.cx, L.cy, L.d / 2) });
-    discRim(out, L.cx, L.cy, L.d / 2, 4, PAGE_GOLD, 1, 30);
-  }
+  } else if (!r.dusk) placeLens(out, body, L, veil);   // the ring on the chapter's place
   if (r.panel) paintPage(out, LW, 0, W, H, () => [PAGE_INK, 1]);   // her chapter: the right column is a flat panel, her close up the left
   else { const T = r.tray, g = (t) => (t < T.fade ? (0.92 * t) / T.fade : 0.92 + (0.05 * (t - T.fade)) / (T.h - T.fade)); paintPage(out, 0, T.top - 0, W, H, (x, y) => [PAGE_INK, g(y - T.top)]); }
   { const q = r.ring; pageRing(out, q.cx, q.cy, q.s, q.petals.split(","), q.chapter); }

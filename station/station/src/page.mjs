@@ -108,32 +108,31 @@ const LENS_ZOOM = { S08: { "signature-size": 390 } };
 // Her page's close-up is 800 px wide by default (the disc shows 42 px of her stand), the ring 110 across. A trait whose part is
 // wider than that (the gap between the eyes, the head, her side) has its own place lens: `zoom` the picture's width in px, never
 // under her page picture's 470 (a lens that makes her smaller is a porthole with a tiny second animal in it); `ring` the ring's
-// width, grown until it spans the part; `bright` the close-up's gain (default 1.3), lower where a pale place burns white.
+// width, grown until it spans the part. A lens disc is never brighter or darker than the picture it magnifies (pixel desk).
 // A trait with no entry keeps the default of all three; the Loika has none.
-const place = (zoom, ring, bright) => ({ zoom, ring, bright }), gain = (bright) => ({ bright });
+const place = (zoom, ring) => ({ zoom, ring });
 const PAGE_LENS = {
   S02: {
     head: place(470, 170), "torso-girth": place(470, 240), "eye-spacing": place(470, 150),
     "tail-length": place(470, 170), "tail-girth": place(470, 170),
   },
   S08: {
-    head: place(470, 170, 1.0), "torso-girth": place(470, 240, 1.1), "eye-spacing": place(470, 145, 1.0),
+    head: place(470, 170), "torso-girth": place(470, 240), "eye-spacing": place(470, 145),
     "tail-length": place(470, 170), "tail-girth": place(470, 170),
   },
   S17: {
-    head: place(470, 170, 0.95), "torso-girth": place(470, 240, 1.0), "eye-spacing": place(470, 150, 0.95),
-    "leg-length": place(470, 150, 1.0), "leg-girth": place(470, 150, 1.0),
-    "signature-size": place(470, 150, 0.95), "signature-curl": place(470, 150, 0.95),
+    head: place(470, 170), "torso-girth": place(470, 240), "eye-spacing": place(470, 150),
+    "leg-length": place(470, 150), "leg-girth": place(470, 150),
+    "signature-size": place(470, 150), "signature-curl": place(470, 150),
   },
   S20: {
-    head: place(470, 170, 1.0), "torso-girth": place(470, 240, 1.1), "eye-spacing": place(470, 150, 1.0),
-    "leg-length": place(470, 150, 1.1), "leg-girth": place(470, 150, 1.1),
-    "tail-length": place(470, 170, 1.1), "tail-girth": place(470, 170, 1.1), "signature-size": gain(0.7),
+    head: place(470, 170), "torso-girth": place(470, 240), "eye-spacing": place(470, 150),
+    "leg-length": place(470, 150), "leg-girth": place(470, 150),
+    "tail-length": place(470, 170), "tail-girth": place(470, 170),
   },
   S03: {
-    iris: gain(1.1), attitude: gain(1.1), "eye-size": gain(1.1),
-    head: place(470, 190, 1.05), "torso-girth": place(470, 250, 1.0), "eye-spacing": place(470, 170, 1.0),
-    "signature-size": place(470, 220, 0.9), "signature-curl": place(470, 220, 0.9),
+    head: place(470, 190), "torso-girth": place(470, 250), "eye-spacing": place(470, 170),
+    "signature-size": place(470, 220), "signature-curl": place(470, 220),
     "tail-length": place(470, 170), "tail-girth": place(470, 170),
   },
   S07: {
@@ -142,8 +141,7 @@ const PAGE_LENS = {
     "tail-length": place(470, 170), "tail-girth": place(470, 170),
   },
   S12: {
-    iris: gain(1.1), attitude: gain(1.1), "eye-size": gain(1.1),
-    head: place(470, 170, 1.05), "torso-girth": place(470, 240, 1.05), "eye-spacing": place(470, 170, 1.0),
+    head: place(470, 170), "torso-girth": place(470, 240), "eye-spacing": place(470, 170),
     "signature-size": place(470, 170), "signature-curl": place(470, 170),
   },
 };
@@ -151,19 +149,19 @@ const PAGE_LENS = {
 // lay-spots, or no coat) have another, her near eye at stand 173,94.
 const NEAR_POSE_LAYS = ["lay-saddle", "lay-gradient", "lay-bands", "lay-patches"];
 const plainPose = (species, coat) => species === "S03" && !NEAR_POSE_LAYS.includes(coat?.split("+")[1]);
-const PLAIN_PLACE = { S03: { "eye-spacing": place(470, 200, 1.0) } };
+const PLAIN_PLACE = { S03: { "eye-spacing": place(470, 200) } };
 const PLAIN_POSE = { S03: { face: stand(173, 94), "eye-spacing": stand(226, 92) } };
 export const pageLensOf = (species, traitId, dflt, coat = null) => {
   const own = (plainPose(species, coat) && PLAIN_PLACE[species]?.[traitId]) || PAGE_LENS[species]?.[traitId] || {};
-  return { d: own.ring ?? dflt.d, zoomW: own.zoom ?? dflt.zoomW, ...(own.bright ? { bright: own.bright } : {}) };
+  return { d: own.ring ?? dflt.d, zoomW: own.zoom ?? dflt.zoomW };
 };
 export const lensZoomOf = (species, traitId, dflt) => LENS_ZOOM[species]?.[traitId] ?? dflt;
 // A stand with its own crown has its own place: the signed larger crown (stands.mjs, coat "...+reach") carries the ring on its middle leaf.
 // Each marking's picture has its own pose, so the place is set per lay picture ("plain" for none). The places are written for the picture
-// that faces right; a coat picture that faces left (stands.mjs coatFacesLeft: lay-spots) takes the mirror of x in closeOf,
+// that faces right; a coat picture that faces left (stands.mjs coatFacesLeft) takes the mirror of x in closeOf,
 // so its entry is the right-facing equivalent of where the leaf stands.
 const REACH_SHAPE = {
-  plain: [0.41, 0.18], "lay-spots": [0.61, 0.16], "lay-saddle": [0.60, 0.17],
+  plain: [0.59, 0.18], "lay-spots": [0.61, 0.16], "lay-saddle": [0.60, 0.17],
   "lay-patches": [0.59, 0.18], "lay-gradient": [0.59, 0.18], "lay-bands": [0.565, 0.18],
 };
 const CLOSE_REACH = { S01: { shape: REACH_SHAPE } };
