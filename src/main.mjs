@@ -61,7 +61,7 @@ import {
   boot_frame, boot_active,
 } from './main-boot.mjs';
 import { boxes_build, boxes_show, boxes_up, fx_world } from './main-boxes.mjs';
-import { faces_build, faces_show } from './main-faces.mjs';
+import { faces_build, faces_show, log_pictures } from './main-faces.mjs';
 import {
   fxs, fx_build, fx_before_press, fx_press, fx_before_draw, fx_over, fx_screen, fx_frame, fx_tally, fx_veil, fx_keys_wait, fx_map_look,
 } from './main-fx.mjs';
@@ -427,7 +427,7 @@ async function game_start() {
   boxes_build(cover); wipe_build(cover);   // both paint on the cover
   end_build(hud);
   tabs_build();
-  log_build(hud, faces);
+  log_build(hud, { ...faces, kind: log_pictures(lvgl, loaded) });   // and the entry picture of each kind with a page
   sheets_build(hud, faces, lvgl, loaded);
   faces_build(lvgl, loaded, scene, hud, faces.two);   // the Probe and her page (the part-of-day pictures of the margin for where she keeps)
   card_live = platform_image_live(lvgl, CARD_W, CARD_H);

@@ -417,5 +417,8 @@ function entry_put(game, row, at) {
   lv.obj_set_pos(obj.part[at.slot], 22, at.top);
   for (let j = 0; j < lay.hd.length; j++) put(obj.head[at.lines + j], lay.hd[j], 68, at.top + 2 + j * 24);
   for (let j = 0; j < lay.ls.length; j++) put(obj.body[at.lines + j], lay.ls[j], 68, at.top + 26 + (lay.hd.length - 1) * 24 + j * 24);
-  if (has_her_page(game, row) === 1) lv.obj_set_pos(obj.sketch[at.slot], 378, at.top + 8);
+  if (has_her_page(game, row) === 1) {
+    lv.image_set_src(obj.sketch[at.slot], faces.kind[row_name_no(game, row) >> 8] ?? faces.sketch);
+    lv.obj_set_pos(obj.sketch[at.slot], 378, at.top + 8);
+  }
 }
