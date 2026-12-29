@@ -17,7 +17,8 @@ import { startShow as showCrate } from "../src/intents/arrival.mjs";
 import { loadMasters } from "../src/masters.mjs";
 import { leave as leaveCrate, intent as crateIntent } from "../src/intents/crate.mjs";
 import { crateBuild } from "../src/views/crate-props.mjs";
-import { startCrate, toReceipt } from "../src/crate.mjs";
+import { startCrate, toReceipt, landmarkRow } from "../src/crate.mjs";
+import { setLandMark } from "../src/land-files.mjs";
 import { nurseryIntent } from "../src/intents/nursery.mjs";
 import { createFocus } from "../../ui/focus.mjs";
 import { wordText } from "../src/look-words.mjs";
@@ -347,6 +348,8 @@ test("the pairing line never pushes the finds off a full receipt; an empty crate
 // homecoming-3c: What you learned sits between the last lift and the receipt, and only the rows that have something are sent.
 test("What you learned: the kinds, the habits in the game's words and the landmarks with their pictures; a row with nothing is not sent; a trip that taught nothing skips it", () => {
   const crateSpec = ui("crate.json"), LW = crateSpec.strings.learned;
+  const marks = [["hollow-tree", 171], ["split-stone", 60], ["reed-bank", 89], ["pine-great", 126]];
+  for (const [file, width] of marks) setLandMark(file, { width, height: 100, rgba: new Uint8Array(width * 400) });
   const learned = (change) => { const docked = dock({ change }); showCrate(docked.host, docked.result, "home"); for (let press = 0; press < 4; press++) crateIntent(docked.host, "crate.next", "confirm"); return docked.host; };
   const build = (host) => crateBuild({ st: host.st, ui: host.ui.crate, pods: Sg, metrics, frame: ui("frame.json") }, crateSpec);
   const all = learned((crate) => { crate.met = [0, 1]; crate.habits = [2, 6]; crate.landmarks = ["Hollow Tree", "Cleft Stone", "Reedpool", "Windstep"]; crate.landmarkKinds = [0, 2, 3, 1]; });
@@ -357,8 +360,19 @@ test("What you learned: the kinds, the habits in the game's words and the landma
   assert.deepEqual(rows.kinds.items.map((one) => one.name), ["Loika", "Tuikis"]); assert.equal(rows.kinds.label, LW.kinds);
   assert.deepEqual(rows.habits.lines, ["Loika \u00b7 calming a wary one", "Tuikis \u00b7 lighting her tail tip"]);
   assert.deepEqual(rows.landmarks.items.map((one) => one.name), ["Hollow Tree", "Cleft Stone", "Reedpool", "Windstep"]);
-  assert.ok(rows.landmarks.items.every((one) => one.picture.startsWith("landmark:")), "each landmark kind has its painted piece");
-  assert.deepEqual(page.requests.filter((one) => one.kind === "landmark").map((one) => one.file), ["hollow-tree", "split-stone", "reed-bank", "pine-great"]);
+  assert.ok(rows.landmarks.items.every((one) => one.panel.picture.startsWith("landmark:")), "each landmark kind has its painted piece");
+  const asked = page.requests.filter((one) => one.kind === "landmark").map((one) => one.file);
+  assert.deepEqual(asked, ["hollow-tree", "split-stone", "reed-bank", "pine-great"]);
+  // 171 + 60 + 89 + 126 with "Cleft Stone" wider than its piece do not fit 488 at own size: sent at a step (5/6 here), no own-size picture
+  const stepped = rows.landmarks.items.every((one) => one.picture === "" && one.panel.picture.endsWith(":5-6"));
+  assert.ok(rows.landmarks.panel === 1 && stepped, "a row too wide is asked for at its step only");
+  assert.deepEqual([rows.landmarks.items[1].panel.l1, rows.landmarks.items[1].panel.l2], ["Cleft", "Stone"]);
+  // 5/6 where that fits, else the exact step; a name wider than its piece breaks onto two lines, only in a row drawn smaller
+  const gauge = (text) => text.length * 8, names = ["Stone at the Crossing", "Wide Roots", "Great Root", "Long Step"];
+  const own = landmarkRow([171, 126, 128, 89].map((width, at) => ({ width, name: names[at] })), 488, 14, gauge);
+  assert.ok(own.scale <= 1 && own.total <= 488, "never wider than its box");
+  const small = landmarkRow([171, 126, 128, 89].map((width, at) => ({ width, name: names[at] })), 440, 14, gauge);
+  assert.ok(small.scale < 1 && small.total <= 440 && small.lines[0][1] !== "", "smaller, one step, the long name on two lines");
   assert.equal(page.line.ok, crateSpec.strings.last.receipt);
   crateIntent(all, "crate.next", "confirm");
   assert.equal(all.ui.crate.receipt, true, "✓ on What you learned goes on to the receipt");

@@ -261,35 +261,47 @@ static int learned_habits(int x, int y) {
   }
   return y - pad;
 }
-/* The tallest landmark picture the props sent (at most four are shown). */
-static int landmarks_tall(void) {
-  int n = v_plen(LRN ".landmarks.items"), tall = 0; if (n > 4) n = 4;
-  for (int i = 0; i < n; i++) {
-    int size[2] = { 0, 0 }; const char *a = v_pstr(v_fmt(LRN ".landmarks.items.%d.picture", i));
-    if (has(a) && v_asset_size(a, size) == 0 && size[1] > tall) tall = size[1];
-  }
-  return tall;
-}
-static int learned_landmarks(int x, int w, int y, int gap, int wall) {
-  int n = v_plen(LRN ".landmarks.items"), ngap = v_si(C, LRN ".landmarks.nameGap", 8);
-  const char *role = wall ? "body.umber" : v_sstr(C, LRN ".landmarks.name"); int slot[4], pw[4], ph[4], total = 0, tall = 0;
-  if (n > 4) n = 4;
-  y = learned_label("lrn.landmarks", v_pstr(LRN ".landmarks.label"), x, y, wall ? "label.umber" : v_sstr(C, LRN ".label.role"));
-  for (int i = 0; i < n; i++) {
-    int size[2] = { 0, 0 }; const char *a = v_pstr(v_fmt(LRN ".landmarks.items.%d.picture", i));
-    if (has(a) && v_asset_size(a, size) == 0) { pw[i] = size[0]; ph[i] = size[1]; } else { pw[i] = 0; ph[i] = 0; }
+/* The row of landmarks (at most four): each picture at its own size, its name under it. The host measures the row for the page's box
+   and the wall's and sends a smaller step (pictures, names on two lines) for a box the row does not fit in; the face lays it out. */
+typedef struct { int n, pw[4], ph[4], slot[4], total, tall, two; const char *key; } LRow;
+/* the box's variant (".panel", ".wall"): the host's smaller step for it, or "" when the row keeps its own size there */
+static void landmark_row(LRow *r, int gap, const char *role, const char *box) {
+  r->n = v_plen(LRN ".landmarks.items"); if (r->n > 4) r->n = 4;
+  r->key = v_pint(v_fmt(LRN ".landmarks%s", box), 0) ? box : "";
+  r->total = 0; r->tall = 0; r->two = 0;
+  for (int i = 0; i < r->n; i++) {
+    int size[2] = { 0, 0 }; const char *a = v_pstr(v_fmt(LRN ".landmarks.items.%d%s.picture", i, r->key));
+    if (has(a) && v_asset_size(a, size) == 0) { r->pw[i] = size[0]; r->ph[i] = size[1]; } else { r->pw[i] = 0; r->ph[i] = 0; }
     int nw = v_role_width(v_pstr(v_fmt(LRN ".landmarks.items.%d.name", i)), role);
-    slot[i] = pw[i] > nw ? pw[i] : nw; total += slot[i] + (i ? gap : 0); if (ph[i] > tall) tall = ph[i];
+    if (r->key[0]) {
+      nw = v_role_width(v_pstr(v_fmt(LRN ".landmarks.items.%d%s.l1", i, r->key)), role);
+      const char *l2 = v_pstr(v_fmt(LRN ".landmarks.items.%d%s.l2", i, r->key));
+      if (*l2) { int w2 = v_role_width(l2, role); if (w2 > nw) nw = w2; r->two = 1; }
+    }
+    r->slot[i] = r->pw[i] > nw ? r->pw[i] : nw; r->total += r->slot[i] + (i ? gap : 0); if (r->ph[i] > r->tall) r->tall = r->ph[i];
   }
-  int ground = y + tall, at = x + (w - total) / 2;
-  for (int i = 0; i < n; i++) {
-    char id[32]; const char *a = v_pstr(v_fmt(LRN ".landmarks.items.%d.picture", i));
-    if (pw[i] > 0) { snprintf(id, sizeof id, "lrn.mark.%d", i); v_name(id); v_sprite(id, a, at + (slot[i] - pw[i]) / 2, ground - ph[i], pw[i], ph[i]); }
+}
+static int landmark_foot(const LRow *r, int ngap, const char *role) { return r->tall + ngap + v_role_pitch(role) * (r->two ? 2 : 1); }
+static int learned_landmarks(int x, int w, int y, int gap, int wall) {
+  int ngap = v_si(C, LRN ".landmarks.nameGap", 8); LRow r;
+  const char *role = wall ? "body.umber" : v_sstr(C, LRN ".landmarks.name");
+  landmark_row(&r, gap, role, wall ? ".wall" : ".panel");
+  y = learned_label("lrn.landmarks", v_pstr(LRN ".landmarks.label"), x, y, wall ? "label.umber" : v_sstr(C, LRN ".label.role"));
+  int ground = y + r.tall, at = x + (w - r.total) / 2;
+  for (int i = 0; i < r.n; i++) {
+    char id[32]; const char *a = v_pstr(v_fmt(LRN ".landmarks.items.%d%s.picture", i, r.key));
+    if (r.pw[i] > 0) { snprintf(id, sizeof id, "lrn.mark.%d", i); v_name(id); v_sprite(id, a, at + (r.slot[i] - r.pw[i]) / 2, ground - r.ph[i], r.pw[i], r.ph[i]); }
     snprintf(id, sizeof id, "lrn.mark.%d.t", i);
-    v_say_in(id, v_pstr(v_fmt(LRN ".landmarks.items.%d.name", i)), at, slot[i], ground + ngap, V_ANCHOR_LINE, role, "pane");
-    at += slot[i] + gap;
+    const char *path = r.key[0] ? LRN ".landmarks.items.%d%s.l1" : LRN ".landmarks.items.%d%s.name";
+    v_say_in(id, v_pstr(v_fmt(path, i, r.key)), at, r.slot[i], ground + ngap, V_ANCHOR_LINE, role, "pane");
+    const char *l2 = r.key[0] ? v_pstr(v_fmt(LRN ".landmarks.items.%d%s.l2", i, r.key)) : "";
+    if (*l2) {
+      snprintf(id, sizeof id, "lrn.mark.%d.t2", i);
+      v_say_in(id, l2, at, r.slot[i], ground + ngap + v_role_pitch(role), V_ANCHOR_LINE, role, "pane");
+    }
+    at += r.slot[i] + gap;
   }
-  return ground + ngap + v_role_pitch(role);
+  return ground + landmark_foot(&r, ngap, role);
 }
 static void learned(void) {
   int r[4]; v_srect(C, R ".panel.rect", r); v_region("rpanel", LAYER_CHROME);
@@ -304,7 +316,8 @@ static void learned(void) {
   if (v_plen(LRN ".landmarks.items") > 0) {
     /* a trip that taught so much that the landmarks would stand under the foot: they stand on the wall at the left, over the crate */
     const char *lrole = v_sstr(C, LRN ".landmarks.name"); int label = v_role_pitch(v_sstr(C, LRN ".label.role")) + v_si(C, LRN ".label.gap", 8);
-    int need = label + landmarks_tall() + v_si(C, LRN ".landmarks.nameGap", 8) + v_role_pitch(lrole);
+    LRow row; landmark_row(&row, v_si(C, LRN ".landmarks.gap", 14), lrole, ".panel");
+    int need = label + landmark_foot(&row, v_si(C, LRN ".landmarks.nameGap", 8), lrole);
     if (y + need > v_si(C, LRN ".bottom", 544)) learned_landmarks(v_si(C, LRN ".wall.x", 12), v_si(C, LRN ".wall.w", 480), v_si(C, LRN ".wall.top", 56), v_si(C, LRN ".wall.gap", 4), 1);
     else learned_landmarks(x, w, y, v_si(C, LRN ".landmarks.gap", 14), 0);
   }
