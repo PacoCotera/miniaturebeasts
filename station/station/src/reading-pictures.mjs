@@ -337,7 +337,7 @@ export function pageScalePicture(r) {
     if (r.halves.length > 1) paintPage(out, L.cx - 2, L.cy - L.d / 2, L.cx + 2, L.cy + L.d / 2, (x, y) => [PAGE_BLUE, discClip(L.cx, L.cy, L.d / 2)(x, y)]);
     discRim(out, L.cx, L.cy, L.d / 2, 4, PAGE_BLUE, 1, 30);
   } else if (!r.dusk) {   // the ring on the chapter's place: a lens of the same master, enlarged and brightened so the fur reads
-    if (body) sprite(out, body, 304, 312, L.cx - L.fx * L.zoomW, L.cy - L.fy * Math.round((L.zoomW * 312) / 304), L.zoomW, { bright: 1.3, contrast: 1.06, clip: discClip(L.cx, L.cy, L.d / 2) });
+    if (body) sprite(out, body, 304, 312, L.cx - L.fx * L.zoomW, L.cy - L.fy * Math.round((L.zoomW * 312) / 304), L.zoomW, { bright: L.bright ?? 1.3, contrast: 1.06, clip: discClip(L.cx, L.cy, L.d / 2) });
     discRim(out, L.cx, L.cy, L.d / 2, 4, PAGE_GOLD, 1, 30);
   }
   if (r.panel) paintPage(out, LW, 0, W, H, () => [PAGE_INK, 1]);   // her chapter: the right column is a flat panel, her close up the left

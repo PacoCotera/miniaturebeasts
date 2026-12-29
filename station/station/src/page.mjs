@@ -62,24 +62,36 @@ const stand = (x, y) => [x / 304, y / 312];
 // y 262 is cut by the foot).
 const CLOSE_OWN = {
   S01: { coat: [0.30, 0.52], face: [0.589, 0.435] }, S02: { face: stand(193, 172), "legs-tail": stand(85, 228) },
-  S05: { face: [0.634, 0.30] }, S07: { face: [0.727, 0.337] }, S08: { face: stand(227, 169), "legs-tail": stand(148, 262) },
+  S03: { face: stand(202, 97) }, S05: { face: [0.634, 0.30] }, S07: { face: [0.727, 0.337] },
+  S08: { face: stand(227, 169), "legs-tail": stand(148, 262) }, S12: { face: stand(203, 182) },
   S17: { face: [0.530, 0.497], coat: stand(150, 225), shape: stand(168, 50), "legs-tail": stand(160, 258) },
   S20: { face: [0.689, 0.450], "legs-tail": stand(182, 258) },
 };
 // Her page's trait that is not its chapter's part (her chapter's lens only; the Loika's chapters keep their places): the head, the torso,
 // the tail, the plume's curl and the gap between her eyes, where the chapter's ring would stand on another part.
 const PAGE_TRAIT = {
+  S03: {
+    head: stand(232, 72), "eye-spacing": stand(238, 91), "torso-girth": stand(185, 200), "signature-size": stand(53, 92), "signature-curl": stand(53, 92),
+    "tail-length": stand(60, 175), "tail-girth": stand(60, 175),
+  },
+  S07: {
+    head: stand(235, 108), "eye-spacing": stand(247, 103), "torso-girth": stand(150, 190), "signature-size": stand(40, 100), "signature-curl": stand(40, 100),
+    "tail-length": stand(40, 140), "tail-girth": stand(40, 140),
+  },
+  S12: {
+    head: stand(210, 145), "eye-spacing": stand(232, 177), "torso-girth": stand(150, 215), "signature-size": stand(205, 55), "signature-curl": stand(205, 55),
+  },
   S02: { head: stand(200, 118), "torso-girth": stand(140, 215), "eye-spacing": stand(232, 168) },
   S08: {
-    head: stand(200, 130), "eye-spacing": stand(253, 168), "torso-girth": stand(125, 195),
-    "tail-length": stand(24, 214), "tail-girth": stand(24, 214),
+    head: stand(200, 130), "eye-spacing": stand(247, 168), "torso-girth": stand(125, 195),
+    "tail-length": stand(34, 214), "tail-girth": stand(34, 214),
   },
   S17: {
     head: stand(160, 125), "torso-girth": stand(150, 225), "signature-curl": stand(168, 50), "eye-spacing": stand(182, 160),
     "tail-length": stand(120, 252), "tail-girth": stand(120, 252),
   },
   S20: {
-    head: stand(210, 108), "torso-girth": stand(190, 205), "eye-spacing": stand(248, 140),
+    head: stand(210, 108), "torso-girth": stand(190, 205), "eye-spacing": stand(244, 140),
     "tail-length": stand(45, 203), "tail-girth": stand(45, 203),
   },
 };
@@ -90,17 +102,39 @@ const CLOSE_TRAIT = {
   S01: { head: PLACES.S01.face.at }, S17: { "signature-curl": stand(168, 50) }, S08: { "signature-size": [0.355, 0.295] },
 };
 const LENS_ZOOM = { S08: { "signature-size": 390 } };
-// Her page's close-up is 800 px wide by default (the disc shows 42 px of her stand): that reads as a bare disc on a head, a torso or
-// the gap between the eyes, so those traits show more of her, by a lower width (stand pictures enlarged to this many px; her lens only).
-const PAGE_ZOOM = {
-  S02: { head: 270, "torso-girth": 190, "eye-spacing": 300, "tail-length": 230, "tail-girth": 230 },
-  S08: { head: 270, "torso-girth": 190, "eye-spacing": 300, "tail-length": 230, "tail-girth": 230 },
-  S17: {
-    head: 270, "torso-girth": 190, "eye-spacing": 300, "leg-length": 330, "leg-girth": 330, "signature-size": 450, "signature-curl": 450,
+// Her page's close-up is 800 px wide by default (the disc shows 42 px of her stand), the ring 110 across. A trait whose part is wider than that
+// (the gap between the eyes, the head, her side) has its own place lens: `zoom` the picture's width in px, never under her page picture's 470 (a
+// lens that makes her smaller is a porthole with a tiny second animal in it); `d` the ring's width, grown until it spans the part; `bright` the
+// close-up's gain (default 1.3), lower where a pale place burns white. A trait with no entry here keeps the default of all three.
+// (zoom, d, bright), the Loika has none.
+const L = (zoom, d, bright) => ({ zoom, d, bright }), G = (bright) => ({ bright });
+const PAGE_LENS = {
+  S02: { head: L(470, 170), "torso-girth": L(470, 240), "eye-spacing": L(470, 150), "tail-length": L(470, 170), "tail-girth": L(470, 170) },
+  S08: {
+    head: L(470, 170, 1.0), "torso-girth": L(470, 240, 1.1), "eye-spacing": L(470, 145, 1.0), "tail-length": L(470, 170), "tail-girth": L(470, 170),
   },
-  S20: { head: 270, "torso-girth": 190, "eye-spacing": 300, "leg-length": 330, "leg-girth": 330 },
+  S17: {
+    head: L(470, 170, 0.95), "torso-girth": L(470, 240, 1.0), "eye-spacing": L(470, 150, 0.95), "leg-length": L(470, 150, 1.0), "leg-girth": L(470, 150, 1.0),
+    "signature-size": L(470, 150, 0.95), "signature-curl": L(470, 150, 0.95),
+  },
+  S20: {
+    head: L(470, 170, 1.0), "torso-girth": L(470, 240, 1.1), "eye-spacing": L(470, 150, 1.0), "leg-length": L(470, 150), "leg-girth": L(470, 150),
+    "tail-length": L(470, 170), "tail-girth": L(470, 170),
+  },
+  S03: {
+    iris: G(1.1), attitude: G(1.1), "eye-size": G(1.1), head: L(470, 190, 1.05), "torso-girth": L(470, 250, 1.0),
+    "eye-spacing": L(470, 170, 1.0), "signature-size": L(470, 200, 0.9), "signature-curl": L(470, 200, 0.9), "tail-length": L(470, 170), "tail-girth": L(470, 170),
+  },
+  S07: {
+    head: L(470, 170), "torso-girth": L(470, 250), "eye-spacing": L(470, 140), "signature-size": L(470, 150), "signature-curl": L(470, 150),
+    "tail-length": L(470, 170), "tail-girth": L(470, 170),
+  },
+  S12: {
+    iris: G(1.1), attitude: G(1.1), "eye-size": G(1.1), head: L(470, 170, 1.05), "torso-girth": L(470, 240, 1.05),
+    "eye-spacing": L(470, 170, 1.0), "signature-size": L(470, 170), "signature-curl": L(470, 170),
+  },
 };
-export const pageZoomOf = (species, traitId, dflt) => PAGE_ZOOM[species]?.[traitId] ?? dflt;
+export const pageLensOf = (species, traitId) => PAGE_LENS[species]?.[traitId] ?? {};
 export const lensZoomOf = (species, traitId, dflt) => LENS_ZOOM[species]?.[traitId] ?? dflt;
 // A stand with its own crown has its own place: the signed larger crown (stands.mjs, coat "...+reach") carries the ring on its middle leaf.
 // Each marking's picture has its own pose, so the place is set per lay picture ("plain" for none). The places are written for the picture
