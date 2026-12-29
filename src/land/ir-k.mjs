@@ -27,8 +27,9 @@ export const PATCH_ON_TOP = Uint8Array.from(PATCH_WORDS, (word) => (word.endsWit
 
 // The words a landmark's record carries beside its kind (reference gen7/landmarks.mjs LM_PROP, LM_SLOT): the prop that has signed art,
 // and the named empty slot of the art desk. Indexed by the landmark's kind code (landmarks-k.mjs LM_WORDS).
-export const LM_PROP_WORDS = ['tree-hollow', null, null, null];
-export const LM_SLOT_WORDS = ['landmark-hollow-tree', 'landmark-windstep-tree', 'landmark-split-stone', 'landmark-reedpool-island-stone'];
+export const LM_PROP_WORDS = ['tree-hollow', null, null, null, null, null];
+export const LM_SLOT_WORDS = ['landmark-hollow-tree', 'landmark-windstep-tree', 'landmark-split-stone', 'landmark-reedpool-island-stone',
+  'landmark-watch-stone', 'landmark-great-root'];
 
 // What the IR says of every cell the same way (reference irOf, seaIR).
 export const IR_TYPE = 'meadow';

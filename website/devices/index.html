@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The devices · Miniature Beasts</title>
+<meta name="description" content="Two devices and a dock for the mibis: the Companion, the Station and the Caddy. Designed, not made yet. Until then they run in your browser.">
+<script>
+/* Night by the visitor's own clock. */
+(function () { var h = new Date().getHours(); document.documentElement.dataset.time = (h < 6 || h >= 20) ? 'night' : 'day'; })();
+</script>
+<link rel="preload" href="../fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../bands.css">
+<link rel="stylesheet" href="../pages.css">
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="wordmark" href="../">Miniature Beasts</a>
+  <nav aria-label="Places">
+    <a href="../world/">World</a>
+    <a href="../game/">Game</a>
+    <a href="../#b8">Book</a>
+    <a href="../devices/" class="here" aria-current="page">Devices</a>
+  </nav>
+  <a class="btn play" href="/play/"><span aria-hidden="true">✓</span> Play</a>
+</div></header>
+
+<main class="pg bands" data-arm-now>
+<section class="d-hero" aria-labelledby="title">
+  <h1 id="title">Two devices and a dock, <span>for the mibis.</span></h1>
+  <p class="lead">The mibis get a place of their own.</p>
+  <p class="d-stand">Designed, not made yet.</p>
+</section>
+
+<section class="d-shelf" aria-label="The devices, with the real game on their screens">
+  <div class="devs">
+    <figure class="dev station">
+      <div class="body">
+        <img data-src="../assets/devices/station-shell.webp" width="1400" height="1163" alt="">
+        <div class="screen loop" data-playlist="../assets/bands/station-night.webm"><video muted playsinline loop preload="none" width="1184" height="694" poster="../assets/bands/poster-station-night.webp" aria-label="The Station’s screen, live from the game."></video></div>
+      </div>
+      <figcaption><b>The Station</b> stays home.</figcaption>
+    </figure>
+    <figure class="dev companion">
+      <div class="body">
+        <img data-src="../assets/devices/companion.webp" width="900" height="1091" alt="">
+        <div class="screen loop" data-playlist="../assets/bands/watching.webm"><video muted playsinline loop preload="none" width="450" height="600" poster="../assets/bands/poster-watching.webp" aria-label="The Companion’s screen, live from the game."></video></div>
+      </div>
+      <figcaption><b>The Companion</b> goes out with you.</figcaption>
+    </figure>
+    <figure class="dev caddy">
+      <img data-src="../assets/devices/caddy.webp" width="1400" height="919" alt="The Caddy: a low cream dock with a cradle for each device and a slot that prints a paper card.">
+      <figcaption><b>The Caddy</b> is where the two meet.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="d-why" aria-label="Why two devices and a dock">
+  <div><h2>Why two?</h2><p>One goes out into the land with you. One stays home, where you open what you brought back.</p></div>
+  <div><h2>Why a dock?</h2><p>The Caddy charges them both and keeps every mibi safe at home. It prints a mibi’s card on paper, too.</p></div>
+  <div><h2>Why not a phone?</h2><p>A phone is where everything else lives. These do one thing: the mibis.</p></div>
+</section>
+
+<section class="d-stands" aria-labelledby="hs">
+  <h2 id="hs">Where it stands</h2>
+  <p>The three are designed. None is made yet. Until they exist, all three run in your browser.</p>
+  <a class="btn play" href="/play/"><span aria-hidden="true">✓</span> Play</a>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <nav aria-label="Footer"><a href="../world/">World</a><a href="../game/">Game</a><a href="/play/">Play</a><a href="../#b8">Book</a><a href="../devices/">Devices</a></nav>
+</div></footer>
+
+<nav class="tabs" aria-label="Places">
+  <a href="../world/"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 19l6-9 4 5 3-4 5 8z"/></svg></span>World</a>
+  <a href="../game/"><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="4"/><path d="M8 12h3M9.5 10.5v3"/></svg></span>Game</a>
+  <a class="tplay" href="/play/"><span class="ico" aria-hidden="true">✓</span>Play</a>
+  <a href="../#b8"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 5h6a2 2 0 012 2v12a2 2 0 00-2-2H5zM19 5h-6v14a2 2 0 012-2h4z"/></svg></span>Book</a>
+  <a href="../devices/" aria-current="page"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><circle cx="12" cy="17" r="1"/></svg></span>Devices</a>
+</nav>
+
+<script src="../bands.js"></script>
+</body>
+</html>

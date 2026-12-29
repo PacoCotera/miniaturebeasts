@@ -12,3 +12,5 @@ export const LANDMARK_WINDSTEP = 1;
 export const LANDMARK_SPLIT = 2;
 export const LANDMARK_REEDPOOL = 3;
 export const LANDMARK_STONE_NEAR = 3;
+// The drawn landmarks, the Watch Stone (4) and the Great Root (5), whose names take 'the' in a sentence (ui/map-card.mjs place_where).
+export const LANDMARK_DRAWN = 4;

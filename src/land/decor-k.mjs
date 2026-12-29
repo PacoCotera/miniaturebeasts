@@ -44,16 +44,17 @@ export const K_ROOT = 157;      // the Great Root's picture (the Tallwood)
 // word: its sprite's kind; biome: the rules' word; pic: [width, height, foot x, foot y] of its picture in pixels (the tile set's sprite,
 // foot = bottom row); foot: the tiles it stands on, from its own tile (dx, dy pairs: the tile set's footprint of the sprite); clear: the
 // box of ground a site needs, tiles round the site; keep: the box where the pin's props may not be (none but trees, and those are taken
-// away when `clears` says so); below, side: rows below the place's top edge and columns in from its sides that the whole picture needs;
+// away when `clears` says so); below, side: the picture's height in tiles, kept from every edge of its place (the whole picture lies in
+// one place);
 // knoll: the site stands on raised ground (a knoll's top); deep: tiles of the wood's own ground it needs all round.
 export const LMK = [
   {
     kind: K_STONE, word: 'standing-stone-tall', biome: 'downs', pic: [80, 143, 64, 142], foot: [-1, 0, 0, 0], knoll: true, deep: 0,
-    clears: false, below: 4, side: 1, clear: { left: 3, right: 3, up: 4, down: 2 }, keep: { left: 3, right: 3, up: 3, down: 2 },
+    clears: false, below: 4, side: 4, clear: { left: 3, right: 3, up: 4, down: 2 }, keep: { left: 3, right: 3, up: 3, down: 2 },
   },
   {
     kind: K_ROOT, word: 'great-root', biome: 'tallwood', pic: [250, 250, 125, 249],
-    foot: [-1, 0, 0, 0, 1, 0, -2, -1, -1, -1, 0, -1, 1, -1, 2, -1], clears: true, knoll: false, deep: 8, below: 7, side: 4,
+    foot: [-1, 0, 0, 0, 1, 0, -2, -1, -1, -1, 0, -1, 1, -1, 2, -1], clears: true, knoll: false, deep: 8, below: 7, side: 7,
     clear: { left: 3, right: 3, up: 2, down: 1 }, keep: { left: 3, right: 3, up: 2, down: 1 },
   },
 ];
