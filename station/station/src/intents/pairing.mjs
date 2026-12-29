@@ -12,6 +12,7 @@ const pods = (h) => h.ui.pods;
 export function openPair(h, a, bId = null) {
   const p = pods(h), ps = partnersOf(h.st, h.sv, a, h.settings);
   const free = ps.find((id) => !S.rests(S.mibiById(h.st, id))) ?? ps[0] ?? null;
+  h.ui.hab.id = a.id; S.seeRoom(h.st, a);   // the mibi last seen up close is the one he pairs from: ← from the shelf comes back to her
   p.page = null; p.cmp = null; p.view = "pair"; p.from = "habitat"; p.pair = { aId: a.id, bId: ps.includes(bId) ? bId : free };
   h.goto("pods");
 }

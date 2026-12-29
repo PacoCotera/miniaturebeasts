@@ -427,13 +427,14 @@ export const inLibrary = (name) => name === "library" || (typeof name === "strin
 // The room is home (station step 4, station-walk-4 pictures 1 and 2): Home as a screen of doors is gone, and every way that named it lands here: the Vivarium's room view with the ring on the first one who lives in the room shown.
 // A place holds a mibi (inRoom is mibis only); with nobody in the room the ring is on its chip;
 // with no mibi at all it is left unset, so the room's own rule puts it on the nursery (vivarium-props.mjs).
+// the ring goes on the mibi last seen up close when she lives in the room, else on its first
 function roomPick() {
-  const v = UI.viv, room = G.st.face?.room ?? 0, first = S.inRoom(G.st, room)[0];
+  const v = UI.viv, room = G.st.face?.room ?? 0, here = S.inRoom(G.st, room), first = here.find((x) => x.id === UI.hab.id) ?? here[0];
   const none = !G.st.mibis.some((x) => !x.released);
   Object.assign(v, { view: "room", pick: null, pair: null, move: null, nudge: null, page: 0, pin: first ? first.id : null, f: first ? "resident." + first.id : none ? null : "room." + room, fromWall: false });
   if (first) { v.last = first.id; UI.hab.id = first.id; }
 }
-export function goScreen(name) {
+export function goScreen(name, back = false) {
   const toRoom = name === "home"; if (toRoom) name = "vivarium";
   const fresh = UI.screen !== name, was = UI.screen; if (fresh) FX.transAt = clock.now;
   UI.screen = name; if (fresh) UI.bar = null;   // the ring on the top bar's cog ends with the screen it came from
@@ -451,7 +452,7 @@ export function goScreen(name) {
     UI.settings.f = null;
     refreshCopies(); refreshSleeping();
   }
-  if (fresh && name === "vivarium" && was !== "habitat") { Object.assign(UI.viv, { view: "wall", page: 0, pin: null, last: null, sort: "room", filter: "all", pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0, pair: null }); }   // from anywhere the room view (the collection v2 design §1); back from up close or the pair screen, the view it left   // the way in reads only st.face.room; the ring on the mibi last seen up close if it is in that room, else the room's first resident, else its chip (vivarium.json focus.entry)
+  if (fresh && name === "vivarium" && was !== "habitat" && !(back && was === "pods")) { Object.assign(UI.viv, { view: "wall", page: 0, pin: null, last: null, sort: "room", filter: "all", pick: null, row0: 0, first: 0, nudge: null, move: null, moveFirst: 0, pair: null }); }   // from anywhere the room view (the collection v2 design §1); back from up close or the pair screen, the view it left   // the way in reads only st.face.room; the ring on the mibi last seen up close if it is in that room, else the room's first resident, else its chip (vivarium.json focus.entry)
   if (toRoom) roomPick();
   if (fresh) UI.viv.prev = null;   // a swap's old room leaves with the screen
   if (fresh) { UI.panel = null; UI.arrival = null; UI.answer = false; }   // Call's answer lasts only on the screen it was asked on   // a panel closes with its screen, nothing spent; the arrival's ← lasts only on the screen it landed on

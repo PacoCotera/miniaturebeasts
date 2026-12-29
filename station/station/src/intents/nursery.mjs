@@ -186,7 +186,7 @@ export function nurseryIntent(h, target, verb) {
   if (hand && verb === "confirm" && ring.z === "shelf") return putInPod(h, hand, rows[ring.i]);
   if (verb === "back") p.chosenCap = null;
   if (verb === "back" && p.only) return backToHolds(h);   // "Show the pods": ← returns to the board, on the same row
-  if (verb === "back") { p.arrival = null; const to = p.from && p.from !== "pods" ? p.from : "home"; p.view = "nursery"; h.goto(to === "habitat" || to === "incubator" || to === "store" ? "home" : to); return; }   // ← the way the player came
+  if (verb === "back") { p.arrival = null; const to = p.from && p.from !== "pods" ? p.from : "home"; p.view = "nursery"; h.goto(to === "habitat" || to === "incubator" || to === "store" ? "home" : to, 0, { back: true }); return; }   // ← the way the player came
   if (verb && verb.startsWith("step:")) return (ring.z === "caps" ? stepFromCaps : stepOnShelf)(h, verb.slice(5), { ring, dim, set, rows });
   if (verb !== "confirm") return;
   if (ring.z === "chip") return changeOrder(h, "right");
