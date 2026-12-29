@@ -9,6 +9,7 @@ import {
   BUSH_W, BUSH_H, BUSH_SORT, FRUIT_W, FRUIT_H, FRUIT_DX, FRUIT_DY, FRUIT_GROUND_DX, FRUIT_GROUND_DY, FRUIT_GROUND_SORT, FEAT_BUSH,
 } from '../data/walk.mjs';
 import { game_here } from '../state/game.mjs';
+import { cut_set } from './cut-set.mjs';
 import { pawn_step_frame, pawn_frame } from './pawnslide.mjs';
 import {
   CREATURE_SORT, CREATURE_SIZE, FAM_REEDS,
@@ -396,7 +397,7 @@ function sprites_draw(port, world, set, art, sc) {
   extra_flush(port, art, sc, 1 << 30);
 }
 
-const cut = cut_new();   // the dither disc round the pawn, set for each frame
+const cut = cut_new(CR_MAX + 1);   // the dither disc round the pawn, and one over each one under a crown, set for each frame
 
 // The crowns over everything, dithered away in the disc round the pawn.
 function crowns_draw(port, world, set, sc) {
@@ -473,11 +474,8 @@ export function neighbour_draw(port, world, set, sc, next) {
 // faced bush) and the veil's mask.
 export function world_draw(port, world, set, art, sc) {
   const light = sc.light;
-  cut.cx = sc.fx.pl.x + (TILE >> 1);
-  cut.cy = sc.fx.pl.y + (TILE >> 1);
-  cut.ox = port.x;
-  cut.oy = port.y;
-  world_ground_draw(port, world, set, sc);
+  world_ground_draw(port, world, set, sc);   // (first: it makes sc.wl, which cut_set reads)
+  cut_set(cut, port, sc);
   light_lamp(port, light, cut.cx, cut.cy, sc.game);
   ring_draw(port, sc, cut.cx, cut.cy);
   marks_draw(port, art, sc, world, set);

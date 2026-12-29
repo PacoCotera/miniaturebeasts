@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { notes_begin, notes_end } from './notes.mjs';
 import { signs_marks, landmark_pay, landmark_count } from './signs-marks.mjs';
 import {
-  game_new, game_msg_clear, game_set_cell, game_set_pos, game_cell_lift, game_trod_put, game_set_entered, game_set_phase,
+  game_new, game_msg_clear, game_set_cell, game_set_pos, game_cell_lift, game_trod_put, game_set_facing, game_set_entered, game_set_phase,
 } from '../state/game.mjs';
 import { stones_new } from '../state/stones.mjs';
 import { hold_set_mat } from '../state/hold.mjs';
@@ -17,6 +17,11 @@ import { trip_walk_clear } from '../state/bay.mjs';
 import { PART_FROM, PART_NIGHT } from '../data/day.mjs';
 import { status_new } from './status.mjs';
 import { camp_can_rest, keep_rest_left } from './keep.mjs';
+import { idle_check } from './idle.mjs';
+import { place_hand } from '../store/place-hand.test.mjs';
+import { level_make } from '../store/level.mjs';
+import { CHECK_STILL, CHECK_WAY_BACK } from '../data/codes.mjs';
+import { DIR_UP } from '../data/walk.mjs';
 import { LM_CELL, LM_TILE, land_make } from '../render/map-fixture.test.mjs';
 import { game_note_say } from '../state/note-say.mjs';
 import { once_has } from '../state/once.mjs';
@@ -182,6 +187,21 @@ test('the night rests at a found landmark within two tiles; by day, away or befo
   assert.equal(camp_can_rest(game), 0, 'by day');
   game.spent = PART_FROM[PART_NIGHT];
   assert.equal(keep_rest_left(game), 1800 - game.spent, 'one press to dawn');
+});
+
+test('at night by a found landmark the check button offers the rest whichever way he faces; by day it still names the way back', () => {
+  const game = field_on(1);
+  game.start_cell = LM_CELL + 1;   // set out from another place: the flag is the way back
+  game_cell_lift(game, LM_CELL, LM_TILE[0], LM_TILE[1]);
+  game_set_pos(game, LM_TILE[0] + 1, LM_TILE[1]);
+  const lv = level_make(place_hand(40, 40), Uint8Array.from([0, 1]));
+  game_set_facing(game, DIR_UP);   // not toward the way back (east)
+  game.spent = PART_FROM[PART_NIGHT] - 1;
+  assert.equal(idle_check(game, game.world, lv, game.x, game.y - 1), CHECK_WAY_BACK, 'by day: the way back');
+  game.spent = PART_FROM[PART_NIGHT];
+  assert.equal(idle_check(game, game.world, lv, game.x, game.y - 1), CHECK_STILL, 'at night: the rest');
+  game_set_pos(game, LM_TILE[0] + 3, LM_TILE[1]);
+  assert.equal(idle_check(game, game.world, lv, game.x, game.y - 1), CHECK_WAY_BACK, 'at night, three tiles off: the way back');
 });
 
 test('the count of landmarks found and of all the land has', () => {

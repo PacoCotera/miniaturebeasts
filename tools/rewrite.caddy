@@ -1,6 +1,7 @@
 # The rewrite is the game: static files from /srv/companion-lvgl/current, served at /play (cutover 2026-12-06). /rewrite* is not served.
 # This file is installed by tools/deploy.sh as /etc/caddy/rewrite.caddy; the game's Caddyfile imports /etc/caddy/rewrite*.caddy ahead of its catch-all.
-# The website (the repo's website/, shipped by tools/deploy.sh to /srv/companion-lvgl/site/current) is served at /next/ until the lead switches the root.
+# The website (the repo's website/, shipped by tools/deploy.sh to /srv/companion-lvgl/site/current) is the root of the site (switched 2026-12-29): a path the website has
+# (a file, or a folder with an index.html) is served from it; any other path falls through to the Caddyfile's catch-all (the old site's /art/, /roadmap.json and the rest).
 # /play and /play/station (no slash) are redirected to the slash form by the Caddyfile's own earlier handles.
 handle_path /play/* {
 	root * /srv/companion-lvgl/current
@@ -18,10 +19,23 @@ handle_path /play/* {
 	}
 	file_server
 }
-handle /next {
-	redir * /next/ 301
+@families path /families /families/*
+handle @families {
+	redir * /world/ 301
 }
-handle_path /next/* {
+# /next was the preview of the new site. Only paths the site could have are redirected: the rest must start with a letter or digit, so a Location is never a double slash or a slash and a backslash (an open redirect).
+@next path_regexp nxt ^/next(?:/([A-Za-z0-9][A-Za-z0-9._/-]*)?)?$
+handle @next {
+	redir * /{re.nxt.1} 301
+}
+handle /next/* {
+	respond "not found" 404
+}
+@site file {
+	root /srv/companion-lvgl/site/current
+	try_files {path} {path}/index.html
+}
+handle @site {
 	root * /srv/companion-lvgl/site/current
 	header Cache-Control "no-cache"
 	encode zstd gzip
