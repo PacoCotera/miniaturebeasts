@@ -3,7 +3,8 @@
 // refused with a code, never cut.
 import { PLACE_MAX_H } from './walk.mjs';
 
-// the rewrite's own save version: the record of record.mjs (60: 48 cassettes, with owner, land and spot, cassette_* of record-map.mjs;
+// the rewrite's own save version: the record of record.mjs (61: the cassettes sealed in each crate and in the report, bay_cass_n, bay_cass and
+// rep_cass of record.mjs; 60: 48 cassettes, with owner, land and spot, cassette_* of record-map.mjs;
 // 59: the day the expedition set out on, exp_out_day, -1 when not known;
 // 58: the habits noted and landmarks found on the walk and on each trip,
 // exp_habits, exp_lm, trip_habits, trip_lm; 57: the days and places each trip walked, trip_days and trip_walked of
@@ -59,7 +60,7 @@ import { PLACE_MAX_H } from './walk.mjs';
 // the part of day and the ground of the place it was taken in; 4: the dock's part, the mibis whole, the trips; 3: the crate
 // whole, pods with ids and genome seeds; 2: a place's part at its realm cell, no list of cells; 1 kept them by load order)
 export const LM_TRIP_MAX = 4;   // landmarks a trip names (found on that expedition; a fifth is not named)
-export const SAVE_FORMAT = 60;
+export const SAVE_FORMAT = 61;
 // the oldest the reader takes up: format 2 is read and brought to the newest (store/save/migrate.mjs); format 1 kept the places by load
 // order and is refused as broken
 export const SAVE_FORMAT_MIN = 2;

@@ -11,6 +11,7 @@ import { PHASE_MAP, PHASE_PLACE, MAP_CELLS } from '../data/expedition.mjs';
 import { BAY } from '../data/cargo.mjs';
 import { END_NOTHING, END_EMPTY, END_FULL, END_NIGHT, END_SEAL, END_BREAK, TALLY_N, TALLY_FROM, TALLY_TO } from '../data/end.mjs';
 import { NO_LOIKA } from '../data/night.mjs';
+import { cassette_carried } from './cassette.mjs';
 
 // What is carried: the three supplies, the pods in the case, the satchel's samples (flat, like kinds kept together in the order each
 // kind first came: the reference's capStacks).
@@ -427,6 +428,12 @@ export function end_hold_empty(hold) {
   return hold.mat[0] === 0 && hold.mat[1] === 0 && hold.mat[2] === 0 && hold.pod_n === 0 && hold.sample_n === 0 ? 1 : 0;
 }
 
+// Does the end of the walk carry nothing home: an empty hold and no cassette in the satchel? A dark Probe's End seals none (its hold is
+// emptied; a cassette stays in the satchel).
+export function end_empty(game, branch = END_SEAL) {
+  return end_hold_empty(game.hold) === 1 && (branch === END_BREAK || cassette_carried(game.cassette) === 0) ? 1 : 0;
+}
+
 // The place in the case of the sleeper's pod (the reference's isNightPod: a Loika's pod that slept through the night), or -1.
 export function end_sleeper(hold) {
   for (let i = 0; i < hold.pod_n; i++) if (hold.pod_loika[i] !== NO_LOIKA) return i;
@@ -438,7 +445,7 @@ export function end_sleeper(hold) {
 export function end_branch(game) {
   if (game.strike.dark !== 0) return END_BREAK;   // a dark Probe's End is the break (:3887), whatever it explored
   if (end_places(game) === 0) return END_NOTHING;
-  if (end_hold_empty(game.hold)) return END_EMPTY;
+  if (end_empty(game) === 1) return END_EMPTY;
   if (game.bay.count >= BAY) return END_FULL;
   return end_sleeper(game.hold) >= 0 ? END_NIGHT : END_SEAL;
 }

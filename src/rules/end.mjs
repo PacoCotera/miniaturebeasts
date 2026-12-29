@@ -14,7 +14,7 @@ import {
 } from '../state/game.mjs';
 import { GS_NONE, MAT_D } from '../data/hold.mjs';
 import {
-  hold_clear, hold_pod_take, podw_put_her, podw_set_id, podw_set_night, end_places, end_hold_empty, end_sleeper, end_branch
+  hold_clear, hold_pod_take, podw_put_her, podw_set_id, podw_set_night, end_places, end_empty, end_sleeper, end_branch
 } from '../state/hold.mjs';
 import { night_home_set } from '../state/night.mjs';
 import { her_seen_clear, her_fruit_put } from '../state/her.mjs';
@@ -25,6 +25,8 @@ import { idle_way_of } from './idle-way.mjs';
 
 import { dock_trip_note } from './dock.mjs';
 import { weather_set_anchor, weather_keep } from '../state/weather.mjs';
+import { cassette_seal } from '../state/cassette.mjs';
+import { CASSETTE_CRATE_MAX } from '../data/cassette.mjs';
 import { bay_seal, report_set, trip_camp, trip_walk_clear } from '../state/bay.mjs';
 import { world_slot } from '../state/world.mjs';
 import { reach_of, REACH_CELLS } from '../state/reach.mjs';
@@ -68,8 +70,8 @@ function walk_tier(game, world) {
   return tier;
 }
 
-const SEAL = { found: 0, total: 0, sealed: -1, pods: 0, data: 0 };   // what end_seal counts, the crate it made, the hold's Data
-const NO_CRATE = { sealed: -1, pods: 0 };                   // the card of an end that sealed none
+const SEAL = { found: 0, total: 0, sealed: -1, pods: 0, data: 0, cass_n: 0, cass: new Uint8Array(CASSETTE_CRATE_MAX) };   // what end_seal counts, the crate it made, the hold's Data
+const NO_CRATE = { sealed: -1, pods: 0, cass_n: 0 };                   // the card of an end that sealed none
 
 // The Bay is full and nothing seals: the sleeper is set on the ground, asleep, beside him in a place (the reference's leaveSleepers); from
 // the reach view at her bed. She wakes there at first light.
@@ -131,15 +133,18 @@ function report_kind(branch, plain) {
 function end_seal(game, world, branch, expedition_count, trip) {
   SEAL.sealed = -1;
   SEAL.pods = 0;
+  SEAL.cass_n = 0;
   SEAL.data = game.hold.mat[MAT_D];   // the card's '+N Data' is what the crate's tile says
-  if (end_hold_empty(game.hold)) return report_kind(branch, REP_EMPTY);
+  if (end_empty(game, branch)) return report_kind(branch, REP_EMPTY);
   if (game.bay.count >= BAY) {
     leave_sleeper(game, world);
     return REP_KEPT;
   }
   reach_counts(game, world, SEAL);
   sleeper_home(game);
-  SEAL.sealed = bay_seal(game.bay, game.hold, game.trip, { num: expedition_count, day_end: trip, explored: SEAL.found, of: SEAL.total });
+  SEAL.cass_n = cassette_seal(game.cassette, SEAL.cass);   // the satchel's cassettes go in the crate
+  SEAL.sealed = bay_seal(game.bay, game.hold, game.trip, { num: expedition_count, day_end: trip, explored: SEAL.found, of: SEAL.total,
+    cass_n: SEAL.cass_n, cass: SEAL.cass });
   SEAL.pods = game.bay.pod_n[SEAL.sealed];   // the card keeps them after the Station takes the crate
   hold_clear(game.hold);
   return REP_SEALED;
