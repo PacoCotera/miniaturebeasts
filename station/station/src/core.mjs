@@ -295,12 +295,21 @@ export function act(k) { press(k); }
 // The face keeps the old screen while its successor's pictures come: the foot of that screen says at once that the press is on its way,
 // in the words the key already has there (✓ the verb, ← the way back), the middle slot taking them and the key's own slot emptied.
 // The old props go out again; nothing else of the screen changes.
-function answerWaiting(k) {
+function answerWaiting(k, word) { if (k === "confirm" || k === "back") sayInFoot(k === "confirm" ? "ok" : "back", word); }
+function sayInFoot(slot, word) {
   if (CORE.lastProps == null || !CORE.face) return;
-  const msg = JSON.parse(CORE.lastProps), line = msg.frame?.line, slot = k === "confirm" ? "ok" : k === "back" ? "back" : null;
-  if (!line || !slot || !line[slot]) return;
-  line.subject = line[slot]; line[slot] = "";
+  const msg = JSON.parse(CORE.lastProps), line = msg.frame?.line;
+  if (!line || !(word || line[slot])) return;
+  line.subject = word || line[slot]; line[slot] = "";
   if (CORE.face.props({ ...msg, motion: motion() }) < 0) CORE.faceErrors.push(...CORE.face.errors());
+}
+// A waiting tap names what it hit, not the word of the screen being left: a chapter row or ring says "Look closer",
+// the way back says its own word, anything else gives no answer.
+function tapAnswer(hit) {
+  if (!hit) return;
+  if (hit.verb === "back") { waitKey = "back"; answerWaiting("back"); return; }
+  if (!/^rail\./.test(hit.target || "")) return;
+  waitKey = "confirm"; answerWaiting("confirm", SPECS.pods.strings.read.pageHintLook);
 }
 // Home at rest opens Settings, on a room or on your land
 function homeAtRest(key, host) { if (!(UI.idle && key === "home")) return false; wakeIdle(host); frameIntents.wake(host, "settings"); return true; }
@@ -364,9 +373,10 @@ export function tap(x, y, replay = false) {
   if (wakesRest(host)) return;
   FX.msg = ""; UI.arrival = null;
   UI.bar = null;   // a finger takes the ring off the cog
-  face.tap(x, y); pump();
-  syncProps();   // a tap is a ✓ (as press does): if the new screen's pictures are not in, the foot answers at once
-  if (CORE.held) { waitKey = "confirm"; answerWaiting("confirm"); }
+  const said = CORE.said.length; face.tap(x, y); pump();
+  const hit = CORE.said.slice(said).filter((one) => one.t === "intent").pop();
+  syncProps();   // pictures not in: the foot answers at once, in the word of what the finger hit
+  if (CORE.held) tapAnswer(hit);
 }
 // A finger dragging on the glass: it began at (startX, startY) (face px) and is `travel` px down and `travelX` px right from there.
 // The face says it on the scroll area it began on (the Nursery's shelf); anywhere else it presses nothing.
