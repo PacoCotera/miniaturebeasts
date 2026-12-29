@@ -9,8 +9,9 @@ const CUT_R2 = CUT_RADIUS * CUT_RADIUS;
 
 // The dither disc: its centre (cx, cy) in world pixels, and the camera's corner (ox, oy) that turns the destination's pixels into world
 // pixels. The Bayer matrix is read in world pixels, so the pattern stays put while the camera moves.
-export function cut_new() {
-  return { cx: 0, cy: 0, ox: 0, oy: 0 };
+// More discs can be opened at once (count of them, centres xs[k], ys[k]): over each wild one or partner under a crown (render/cut-set.mjs).
+export function cut_new(more = 0) {
+  return { cx: 0, cy: 0, ox: 0, oy: 0, count: 0, xs: new Int32Array(more), ys: new Int32Array(more) };
 }
 
 // The dither disc: a pixel within CUT_RADIUS of the centre is dropped where the Bayer matrix reads under CUT_THRESHOLD.
@@ -18,7 +19,11 @@ function cut_hit(cut, px, py) {
   const wx = px + cut.ox;
   const wy = py + cut.oy;
   if (BAYER4[(wy & 3) * 4 + (wx & 3)] >= CUT_THRESHOLD) return false;
-  return (wx - cut.cx) * (wx - cut.cx) + (wy - cut.cy) * (wy - cut.cy) < CUT_R2;
+  if ((wx - cut.cx) * (wx - cut.cx) + (wy - cut.cy) * (wy - cut.cy) < CUT_R2) return true;
+  for (let k = 0; k < cut.count; k++) {
+    if ((wx - cut.xs[k]) * (wx - cut.xs[k]) + (wy - cut.ys[k]) * (wy - cut.ys[k]) < CUT_R2) return true;
+  }
+  return false;
 }
 
 // A box: its top left corner and its size, in whatever coordinates the drawing function that takes it works in.
