@@ -94,7 +94,7 @@ test("Settings: the Move your realm row, its three lines, the key's fixed grid i
   assert.equal(rows.line.ok, "Choose"); assert.equal(rows.props.regions.move.sub, "To another device, as a file");
   assert.match(rows.props.regions.detail.blocks[1].text, /^Your recovery key: none yet/);
   const list = build({ mode: "move", f: "copy1" }, {});
-  assert.deepEqual(list.props.regions.list.rows.map((one) => [one.title, !!one.dim]), [["Take it out as a file", false], ["Bring one in from a file", false], ["Your recovery key", false]]);
+  assert.deepEqual(list.props.regions.list.rows.map((one) => [one.title, !!one.dim]), [["Take it out as a file", false], ["Bring one in from a file", false], ["Your recovery key", false], ["Save my portraits", false]]);
   assert.equal(list.line.ok, "Choose", "the middle line opens the browser's file picker");
   const { move } = await rig(); await move.makeKey();
   const key = build({ mode: "key" }, move.state);
