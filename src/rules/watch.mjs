@@ -4,10 +4,11 @@
 import { ACT_UP, ACT_RIGHT, ACT_DOWN, ACT_LEFT, CHECK_KEEP, CHECK_KEEP_TO } from '../data/codes.mjs';
 import { HAB_NONE, HAB_SAMPLE, RANGE_NEAR, RANGE_FAR, NOTE_B_ITEM, habit_row } from '../data/habit.mjs';
 import { SAMPLE_NONE, SAMPLE_TAKEN, SAMPLE_COME } from '../data/watch.mjs';
+import { SP_UNTUVA } from '../data/species.mjs';
 import { game_here } from '../state/game.mjs';
 import { DIR_DX, DIR_DY } from '../data/walk.mjs';
 import { walk_dir_of, walk_goes } from './walk.mjs';
-import { night_is_routine } from '../state/night.mjs';
+import { night_is_routine, night_is_named } from '../state/night.mjs';
 import { cheb } from './cheb.mjs';
 import { finds_action } from './finds.mjs';
 import { check_label_slot } from './check-her.mjs';
@@ -21,6 +22,14 @@ const LEAP_MAX = 6;   // more steps than any range is across
 // What the view says of her, one fixed record as the other rules keep theirs: filled by watch_read.
 const READING = { hab: 0, id: 0, tiles: 0, range: 0, gives: 0, noted: 0, stay: 0, beat: 0, near: 0, far: 0 };
 
+// Has the watch pictures for creature `i`'s habit: a named Loika at her routine, or a named Untuva at her trundle or her nap (rows 4 and 5 of
+// WATCH_POSES: the pictures are read by the habit's row, not its code).
+function watch_has(game, place, i) {
+  const id = place.cr_id[i];
+  if (night_is_routine(game.night, id) === 1) return true;
+  return place.cr_sp[i] === SP_UNTUVA && night_is_named(game.night, id) === 1;
+}
+
 // The named wild one ✓ is about while she plays a habit, as her place in the list, or WATCH_NONE: the same answer the check button gives
 // for keeping still, so the view opens on whoever ✓ would have noted.
 export function watch_who(game, lv, world) {
@@ -29,7 +38,7 @@ export function watch_who(game, lv, world) {
   const place = game_here(game);
   const i = check_label_slot();
   if (i < 0) return WATCH_NONE;
-  const open = place.cr_hab[i] !== HAB_NONE && night_is_routine(game.night, place.cr_id[i]) === 1 && note_pending(game, i) === 1;
+  const open = place.cr_hab[i] !== HAB_NONE && watch_has(game, place, i) && note_pending(game, i) === 1;
   return open ? i : WATCH_NONE;
 }
 
@@ -82,11 +91,11 @@ export function watch_leap(game, lv, i, nearer) {
 export function watch_read(game, lv, i) {
   const place = game_here(game);
   const out = READING;
-  out.hab = place.cr_hab[i];
+  out.hab = habit_row(place.cr_sp[i], place.cr_hab[i]);   // the habit's row: the view reads its pictures and words by it
   out.id = place.cr_id[i];
   out.tiles = cheb(place.cr_x[i], place.cr_y[i], game.x, game.y);
   out.range = note_range(out.tiles);
-  out.gives = note_gives_now(game, lv, out.range, habit_row(place.cr_sp[i], out.hab));
+  out.gives = note_gives_now(game, lv, out.range, out.hab);
   out.noted = note_habit_made(game, i, out.range);
   out.stay = ease_hidden(game.x, game.y) === 1 ? -1 : ease_stay_left(game, i, game.x, game.y);   // hidden, no stay runs
   out.beat = place.cr_hab_n[i] - place.cr_hab_tell[i];

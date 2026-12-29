@@ -12,12 +12,21 @@ export const POSE_CURL = 2;
 export const POSE_SIT = 3;
 export const POSE_ALERT = 4;
 export const POSE_SHAKE = 5;
-// The pose of each habit's tell and four beats (the design's table): row hab, column 0 the tell, then beats 1 to 4. HAB_NONE has none.
+// The Untuva's five, in one coat, after the Loika's six.
+export const POSE_U_STAND = 6;
+export const POSE_U_SNIFF = 7;
+export const POSE_U_CURL = 8;
+export const POSE_U_TRUNDLE = 9;
+export const POSE_U_EATING = 10;
+// The pose of each habit's tell and four beats (the design's table): row of the habit (data/habit.mjs habit_row, not its code), column 0
+// the tell, then beats 1 to 4. HAB_NONE has none. A habit row past the last has no watch.
 export const WATCH_POSES = [
   [POSE_STAND, POSE_STAND, POSE_STAND, POSE_STAND, POSE_STAND],
   [POSE_STAND, POSE_STAND, POSE_FOLD, POSE_CURL, POSE_CURL],
   [POSE_ALERT, POSE_ALERT, POSE_SIT, POSE_SIT, POSE_SIT],
   [POSE_ALERT, POSE_SHAKE, POSE_SHAKE, POSE_STAND, POSE_STAND],
+  [POSE_U_SNIFF, POSE_U_TRUNDLE, POSE_U_TRUNDLE, POSE_U_TRUNDLE, POSE_U_TRUNDLE],
+  [POSE_U_SNIFF, POSE_U_EATING, POSE_U_STAND, POSE_U_CURL, POSE_U_CURL],
 ];
 // A pose's mask in the strip's cells: the 300 px cut taken WATCH_MASK_STEP px to a pixel, so its feet stand on row 48 for every pose.
 export const WATCH_MASK_STEP = 6;

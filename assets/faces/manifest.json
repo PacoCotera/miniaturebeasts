@@ -5,7 +5,12 @@
 {"name":"faces/loika-curl_pixel_150px","file":"loika-curl-pixel-150.png","sha256":"f979161afb75ce8c7ea5159824d274b6c74121a06c715b97d5bca4a4659c29c8","origin":"pixel-desk","path":"tools/credit-runner/runs/watch-poses-pixel-1/loika-curl-pixel-150.png","made":"pixel","desk":"art","sign":"6d97d46ca1","licence":"ours"},
 {"name":"faces/loika-sit_pixel_150px","file":"loika-sit-pixel-150.png","sha256":"3742401859515b9626cf8ad43fb9c7a3fc4e71ed4851bd10ddf498be2b7d6947","origin":"pixel-desk","path":"tools/credit-runner/runs/watch-poses-pixel-1/loika-sit-pixel-150.png","made":"pixel","desk":"art","sign":"d7d87b6c37","licence":"ours"},
 {"name":"faces/loika-alert_pixel_150px","file":"loika-alert-pixel-150.png","sha256":"fca4f8d10cf7071f29b0a6ed5c21d77f6b77c5891838ac1f7b9de06c8d8d5187","origin":"pixel-desk","path":"tools/credit-runner/runs/watch-poses-pixel-1/loika-alert-pixel-150.png","made":"pixel","desk":"art","sign":"683c831bd8","licence":"ours"},
-{"name":"faces/loika-shake_pixel_150px","file":"loika-shake-pixel-150.png","sha256":"fe0d9e0a73d07b5666e1bb916125386a3374597024e386ebd68498851eb45ad4","origin":"pixel-desk","path":"tools/credit-runner/runs/watch-poses-pixel-1/loika-shake-pixel-150.png","made":"pixel","desk":"art","sign":"e4077fb132","licence":"ours"}
+{"name":"faces/loika-shake_pixel_150px","file":"loika-shake-pixel-150.png","sha256":"fe0d9e0a73d07b5666e1bb916125386a3374597024e386ebd68498851eb45ad4","origin":"pixel-desk","path":"tools/credit-runner/runs/watch-poses-pixel-1/loika-shake-pixel-150.png","made":"pixel","desk":"art","sign":"e4077fb132","licence":"ours"},
+{"name":"faces/untuva-stand_pixel_150px","file":"untuva-stand-pixel-150.png","sha256":"467c7dfaa0170df96e062b3483eab4d1fa0f286c9818f2cdadc0c1049f0f988f","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-watch-poses-pixel-4/untuva-stand-pixel-150.png","made":"pixel","desk":"art","sign":"003a4a2fa6","licence":"ours"},
+{"name":"faces/untuva-sniff_pixel_150px","file":"untuva-sniff-pixel-150.png","sha256":"8a88186a6917894a4215f1c3126d72ed6e6b9d9e1497b38a5f2a6f05b494c670","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-watch-poses-pixel-4/untuva-sniff-pixel-150.png","made":"pixel","desk":"art","sign":"003a4a2fa6","licence":"ours"},
+{"name":"faces/untuva-curl_pixel_150px","file":"untuva-curl-pixel-150.png","sha256":"9eca408772f37a982564a949bc53613a8070138d25400328e3d0c796ab4afa5c","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-watch-poses-pixel-4/untuva-curl-pixel-150.png","made":"pixel","desk":"art","sign":"003a4a2fa6","licence":"ours"},
+{"name":"faces/untuva-trundle_pixel_150px","file":"untuva-trundle-pixel-150.png","sha256":"cb2b9488ade4d06bd46c6f625fe932ef55f4d0f156b66b8079649d116a47dc1d","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-watch-poses-pixel-4/untuva-trundle-pixel-150.png","made":"pixel","desk":"art","sign":"003a4a2fa6","licence":"ours"},
+{"name":"faces/untuva-eating_pixel_150px","file":"untuva-eating-pixel-150.png","sha256":"6ca6fc60a5443cd080d9c241a3123b7d01126742f3589522e9ce336620cf2bfe","origin":"pixel-desk","path":"tools/credit-runner/runs/untuva-watch-poses-pixel-4/untuva-eating-pixel-150.png","made":"pixel","desk":"art","sign":"003a4a2fa6","licence":"ours"}
 ],
 "entries": [
 {"entry":0,"name":"faces/day_dawn_14px","kind":"picture","w":14,"h":14,"dx":0,"dy":0,"from":"daystrip/day_dawn","colours":"own"},
@@ -45,5 +50,15 @@
 {"entry":34,"name":"faces/loika-alert_pixel_150px","kind":"picture","w":300,"h":300,"dx":0,"dy":0,"from":"faces/loika-alert_pixel_150px","colours":"own","scale":2},
 {"entry":35,"name":"faces/loika-alert_pixel_150px_colours","kind":"table","from":"faces/loika-alert_pixel_150px","colours":"own","scale":2},
 {"entry":36,"name":"faces/loika-shake_pixel_150px","kind":"picture","w":300,"h":300,"dx":0,"dy":0,"from":"faces/loika-shake_pixel_150px","colours":"own","scale":2},
-{"entry":37,"name":"faces/loika-shake_pixel_150px_colours","kind":"table","from":"faces/loika-shake_pixel_150px","colours":"own","scale":2}
+{"entry":37,"name":"faces/loika-shake_pixel_150px_colours","kind":"table","from":"faces/loika-shake_pixel_150px","colours":"own","scale":2},
+{"entry":38,"name":"faces/untuva-stand_pixel_150px","kind":"picture","w":300,"h":300,"dx":0,"dy":0,"from":"faces/untuva-stand_pixel_150px","colours":"own","scale":2},
+{"entry":39,"name":"faces/untuva-stand_pixel_150px_colours","kind":"table","from":"faces/untuva-stand_pixel_150px","colours":"own","scale":2},
+{"entry":40,"name":"faces/untuva-sniff_pixel_150px","kind":"picture","w":300,"h":300,"dx":0,"dy":0,"from":"faces/untuva-sniff_pixel_150px","colours":"own","scale":2},
+{"entry":41,"name":"faces/untuva-sniff_pixel_150px_colours","kind":"table","from":"faces/untuva-sniff_pixel_150px","colours":"own","scale":2},
+{"entry":42,"name":"faces/untuva-curl_pixel_150px","kind":"picture","w":300,"h":300,"dx":0,"dy":0,"from":"faces/untuva-curl_pixel_150px","colours":"own","scale":2},
+{"entry":43,"name":"faces/untuva-curl_pixel_150px_colours","kind":"table","from":"faces/untuva-curl_pixel_150px","colours":"own","scale":2},
+{"entry":44,"name":"faces/untuva-trundle_pixel_150px","kind":"picture","w":300,"h":300,"dx":0,"dy":0,"from":"faces/untuva-trundle_pixel_150px","colours":"own","scale":2},
+{"entry":45,"name":"faces/untuva-trundle_pixel_150px_colours","kind":"table","from":"faces/untuva-trundle_pixel_150px","colours":"own","scale":2},
+{"entry":46,"name":"faces/untuva-eating_pixel_150px","kind":"picture","w":300,"h":300,"dx":0,"dy":0,"from":"faces/untuva-eating_pixel_150px","colours":"own","scale":2},
+{"entry":47,"name":"faces/untuva-eating_pixel_150px_colours","kind":"table","from":"faces/untuva-eating_pixel_150px","colours":"own","scale":2}
 ] }
