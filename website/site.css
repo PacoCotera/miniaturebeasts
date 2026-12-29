@@ -3,29 +3,19 @@
 @font-face { font-family: 'Nunito'; src: url('fonts/nunito-latin-wght-normal.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; }
 
 :root {
-  --bg: #f4f1e8;
-  --bg-2: #ebe6d8;
-  --ink: #1e2721;
-  --muted: #4d5a49;
-  --line: #dcd6c6;
-  --green: #2f5a24;
-  --play: #e8762d;   /* the Play key's orange: Play and nothing else */
-  --play-d: #b4561c;
-  --teal: #1f9d8f;
-  --teal-d: #0f4c50;
-  --fogc: 244 241 232;
-  --display: 'Fraunces', Georgia, serif;
-  --text: 'Nunito', system-ui, sans-serif;
-  color-scheme: light;
-}
-[data-time=night] {
   --bg: #18251f;
   --bg-2: #20322a;
   --ink: #e9ecdf;
   --muted: #b3bfae;
   --line: #2f4339;
   --green: #a9d48f;
+  --play: #e8762d;   /* the Play key's orange: Play and nothing else */
+  --play-d: #b4561c;
+  --teal: #1f9d8f;
+  --teal-d: #0f4c50;
   --fogc: 104 120 152;
+  --display: 'Fraunces', Georgia, serif;
+  --text: 'Nunito', system-ui, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -58,8 +48,9 @@ p { margin: .4em 0 0; }
 .pic { position: relative; overflow: hidden; height: min(calc(100svh - 64px), 760px); min-height: 460px; background: var(--bg-2); }
 .pic img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; }
 .words { position: absolute; left: 70%; right: 1%; top: 50%; transform: translateY(-50%); z-index: 3; }
-.hero .words { text-shadow: 0 0 18px rgb(var(--fogc) / .8); }
-[data-time=night] .hero .words { text-shadow: 0 0 18px rgb(0 0 0 / .6); }
+.hero .words { text-shadow: 0 0 18px rgb(0 0 0 / .6); }
+/* the words sit on the picture: by day the picture is bright fog, so the words go dark there (desktop only) */
+@media (min-width: 761px) { [data-time=day] .hero .words { --ink: #1e2721; --green: #2f5a24; color: var(--ink); text-shadow: 0 0 18px rgb(244 241 232 / .8); } }
 .lead { font-size: 1.12rem; color: var(--ink); max-width: 34ch; }
 .actions { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
 .free { font-size: .92rem; margin-top: 10px; }
