@@ -66,7 +66,7 @@ export function markedMaster(id, species, coat) {
 // By rule, not by kind: any kind whose marked young master is placed at 304 x 312 and whose plain young picture of this size is placed.
 export function youngMarkedReduced(species, coat, wide, high) {
   // a plain or spotted young keeps her painted small picture (the painted master is the spotted one)
-  if (!coat || /\+lay-(plain|spots)$/.test(coat) || (wide === 304 && high === 312)) return null;
+  if (!coat || /\+lay-(plain|spots)(\+reach)?$/.test(coat) || (wide === 304 && high === 312)) return null;
   const small = `mibi-juvenile-${species}-${wide}x${high}`;
   if (markedMaster(small, species, coat) || !placedAt(small, wide, high)) return null;
   const big = markedMaster(`mibi-juvenile-${species}-304x312`, species, coat);
