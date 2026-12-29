@@ -123,7 +123,8 @@ function shelfCount(st, sum, Z, Sg, text) {
 function youngStand(st, id, capsules) {
   const mb = S.mibiById(st, id); if (!mb) return null;
   const sp = S.speciesOf(mb), fr = frameOf(sp);
-  const coat = youngSmallId(sp, coatOf(sp, looksOf(fr, mb)), 96, 88), disc = !placedAt(coat, 96, 88) && assetEntry(coat)?.status !== "derived";
+  const coat = youngSmallId(sp, coatOf(sp, looksOf(fr, mb)), 96, 88);
+  const disc = !placedAt(coat, 96, 88) && assetEntry(coat)?.status !== "derived";
   return { id: disc ? faceOf(sp, mb, fr) : coat, disc, x: capsules.pod.cx - 48, y: capsules.pod.foot - 88, w: 96, h: 88 };
 }
 

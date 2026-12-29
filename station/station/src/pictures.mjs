@@ -204,14 +204,17 @@ export function registerPictures(reqs, env) {
         break;
       }
       case "mibi": { if (r.looks) { registerLayered(r); break; }
+        const [pw, ph] = r.size;   // a young's marking with no small file: her 304 master reduced (layered-stand.mjs youngSmallId)
+        if (r.stage === "juvenile" && youngMarkedReduced(r.species, r.coat, pw, ph)) {
+          const day = youngSmallId(r.species, r.coat, pw, ph), light = r.light ?? "day";
+          const build = () => (light === "day" ? assetOf(day) : grade(assetOf(day), light));
+          if (!hasAsset(r.id)) registerAsset({ ...assetEntry(day), id: r.id, build });
+          break;
+        }
         if (r.factor && r.master) {   // a factor view (the mibi collection): the species' signed 304 x 312 stand reduced by one factor (layered-stand.mjs factorPicture), derived from signed pixels; a light grades it as it grades a master
           const day = r.id.replace(/:(dawn|dusk|night|@L\d\d|@\d{4})$/, ""); if (!hasAsset(day)) { const [w, h] = r.size; registerAsset({ id: day, w, h, status: "derived", until: null, build: () => factorPicture(assetOf(r.master), r.factor, r.size, day) }); }
           if (r.id !== day && !hasAsset(r.id)) registerAsset({ id: r.id, w: r.size[0], h: r.size[1], status: "derived", until: null, build: () => grade(assetOf(day), r.light ?? "day") });
-          break; } const [w, h] = r.size, young = r.stage === "juvenile", mm = coatMaster(`mibi-${young ? "juvenile" : "adult"}-${r.species}-${w}x${h}`, r.species, r.coat);
-          if (young && youngMarkedReduced(r.species, r.coat, w, h)) {   // a young with a marking at a small place that has no marked file: her marked 304 x 312 master reduced by area average into the box her plain small picture fills
-            const day = youngSmallId(r.species, r.coat, w, h); if (!hasAsset(r.id)) registerAsset({ id: r.id, w, h, status: "derived", until: null, build: () => (r.light && r.light !== "day" ? grade(assetOf(day), r.light) : assetOf(day)) });
-            break; }
-          putOrMaster(r.id, mm, w, h, young ? "the juvenile stand-in at this size (art director), then the painted mibi" : "the adult's signed stand at this size (the adult plan); an adult without one is asked as its species' juvenile stand (stands.mjs, station-layouts.md Composed states rule 5)", () => { const f = paintedFallback(r.species, r.stage, w, h, r.light ?? "day"); return { w, h, rgba: f.rgba }; }, { status: "derived" }, gradedOf(mm, r.light ?? "day")); break; }   // the adult hook: an adult or elder takes mibi-adult-SXX-WxH when placed; else the view has asked for mibi-juvenile-SXX at the place's size (stands.mjs); else the kind's nearest larger signed stand, reduced (never the rig)
+          break; } const [w, h] = r.size, young = r.stage === "juvenile", mm = coatMaster(`mibi-${young ? "juvenile" : "adult"}-${r.species}-${w}x${h}`, r.species, r.coat); putOrMaster(r.id, mm, w, h, young ? "the juvenile stand-in at this size (art director), then the painted mibi" : "the adult's signed stand at this size (the adult plan); an adult without one is asked as its species' juvenile stand (stands.mjs, station-layouts.md Composed states rule 5)", () => { const f = paintedFallback(r.species, r.stage, w, h, r.light ?? "day"); return { w, h, rgba: f.rgba }; }, { status: "derived" }, gradedOf(mm, r.light ?? "day")); break; }   // the adult hook: an adult or elder takes mibi-adult-SXX-WxH when placed; else the view has asked for mibi-juvenile-SXX at the place's size (stands.mjs); else the kind's nearest larger signed stand, reduced (never the rig)
       case "mibiv": {   // a mibi in a state the collection marks on the figure (dark, cold, outline: layered-stand.mjs variantPixels), made from its picture's pixels once
         registerPictures([r.base], env); if (hasAsset(r.id)) break; const b = assetOf(r.base.id); if (!b) break; const st = assetEntry(r.base.id)?.status === "placeholder" ? "placeholder" : "derived";
         registerAsset({ id: r.id, w: b.w, h: b.h, status: st, until: st === "placeholder" ? LAYER_UNTIL : null, build: () => { let px = null; return { w: b.w, h: b.h, rgba: () => px ?? (px = variantPixels(assetOf(r.base.id).rgba(), b.w, b.h, r.variant, (n) => RGB[C[n]])) }; } });
