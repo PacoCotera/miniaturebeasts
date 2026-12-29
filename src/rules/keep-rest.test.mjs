@@ -14,12 +14,14 @@ import {
 } from '../state/game.mjs';
 import { night_met_add } from '../state/night.mjs';
 import { sites_new } from '../state/sites.mjs';
-import { strike_ms_set } from '../state/strike.mjs';
+import { strike_ms_set, strike_stray_set } from '../state/strike.mjs';
+import { weather_band_set } from '../state/weather.mjs';
+import { SCOPE_PLACE } from '../data/strike.mjs';
 import { place_hand } from '../store/place-hand.test.mjs';
 import { level_make } from '../store/level.mjs';
 import { MAP_W, PHASE_PLACE, PHASE_MAP } from '../data/expedition.mjs';
 import { SLOT_BED, SLOT_N, NO_SITE, TILE_KEY, RT_MORNING } from '../data/creatures.mjs';
-import { KEEP_MAX, KEEP_TEN, KEEP_PART, KEEP_WARN } from '../data/ease.mjs';
+import { KEEP_MAX, KEEP_TEN, KEEP_PART, KEEP_WARN, KEEP_PLATE } from '../data/ease.mjs';
 import { MSG_KEPT } from '../data/codes.mjs';
 import { game_cr_add, game_cr_haunts } from '../state/creature.mjs';
 import { game_cr_go } from '../state/creature-turn.mjs';
@@ -155,6 +157,20 @@ test('a warned strike ends the rest at its first slice', () => {
   assert.equal(s.game.spent, 301);
   assert.equal(why_of(s.game), KEEP_WARN);
   assert.equal(keep_line({ msg_a: why_of(s.game) }), 'Kept still · lightning is warned');
+});
+
+test("the menu's Wait goes on through a strike that cannot land on him and stops at one that lands where he stands", () => {
+  const miss = scene(300);
+  weather_band_set(miss.game.weather, 7, 1, 0);   // rain over his column
+  strike_stray_set(miss.game.strike, { at: miss.game.acts, scope: SCOPE_PLACE, cell: CELL, x: 3, y: 3 });
+  keep_menu_wait(miss.game, miss.lv, null);
+  assert.equal(miss.game.rest.on, 1, 'a strike aimed at another tile does not stop it');
+  const hit = scene(300);
+  weather_band_set(hit.game.weather, 7, 1, 0);
+  strike_stray_set(hit.game.strike, { at: hit.game.acts, scope: SCOPE_PLACE, cell: CELL, x: 16, y: 5 });
+  keep_menu_wait(hit.game, hit.lv, null);
+  assert.equal(hit.game.rest.on, 0);
+  assert.ok([KEEP_WARN, KEEP_PLATE].includes(why_of(hit.game)), 'a strike that lands on him still stops it');
 });
 
 test('away from the flag a hold is ten light as before', () => {

@@ -32,7 +32,9 @@ import { topbar_make, topbar_put, topbar_case } from './topbar.mjs';
 import { line_make, line_show } from './line.mjs';
 import { type_clean, type_clip, type_w } from './type.mjs';
 import { HUD_SUPPLY2, HUD_SUPPLY2_AT, HUD_CASSETTE_CARD, HUD_CASSETTE_CARD_RARE } from '../data/hud.mjs';
-import { WORD_PARTS } from '../data/words.mjs';
+import { WORD_PARTS, word_of_land } from '../data/words.mjs';
+import { realm_land_kind, realm_open_land } from '../state/realm.mjs';
+import { LAND_OPEN } from '../data/turn.mjs';
 import { WORD_CASE_PAGES } from '../data/log-words.mjs';
 import { tabs_show, tabs_hide, face_day_make, face_day_show, FACE_CASE } from './case-tabs.mjs';
 
@@ -319,6 +321,12 @@ function thing_crate(game, idx) {
   thing.took = end_lines_crate_has(game.bay, idx);
 }
 
+// The word of a pod's ground: open ground is the heath or the wood when the pod's own land (its atlas slot) is the Hills or Tallwood.
+function pod_land_word(game, ground, atlas) {
+  if (ground !== 0) return WORD_LAND_OF_GROUND[ground];
+  return word_of_land(game.world === null ? LAND_OPEN : realm_open_land(realm_land_kind(game.world.realm, atlas)));
+}
+
 // A pod in its cradle (a sleeper's pod is hers, by her name), else a free cradle.
 function thing_pod(game, idx) {
   const hold = game.hold;
@@ -326,7 +334,7 @@ function thing_pod(game, idx) {
   const sleeper = hold.pod_loika[idx] >= 0;
   thing.name = sleeper ? loika_name(game.night.name_no, hold.pod_loika[idx]) : WORD_CASE_POD;
   thing.how = (sleeper ? WORD_ASLEEP_IN_POD : WORD_CASE_POD_HOW) + WORD_CASE_TOOK[0] +
-    WORD_LAND_OF_GROUND[hold.pod_ground[idx]] + WORD_CASE_TOOK[1] + hold.pod_day[idx];
+    pod_land_word(game, hold.pod_ground[idx], hold.pod_atlas[idx]) + WORD_CASE_TOOK[1] + hold.pod_day[idx];
   thing.took = WORD_CASE_POD_AT;
 }
 

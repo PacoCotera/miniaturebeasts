@@ -115,10 +115,16 @@ export function habit_to_watch(game, i) {
   return habit_playing(game, i) === 1 && note_pending(game, i) === 1 ? 1 : 0;
 }
 
+// Is this the menu's Wait, a rest on nobody? It goes on through rain starting or stopping and through strikes that cannot land on him.
+function waiting_on_nobody(game) {
+  return game.rest.on === 1 && game.rest.slot < 0;
+}
+
 // The stops of a hold at camp only, after the part's: a strike waits to land (the place's, the map's or a stray), a plate was lost.
 function camp_stop(game, lv) {
-  // at her bed line only a strike that lands on him stops it (a place's warned one only charges a stone)
-  const warned = before.bed >= 0 ? strike_stray_waits_on_him(game, lv) === 1 : strike_is_waiting(game.strike, game.cell, 1) === 1;
+  // at her bed line, and in a wait on nobody, only a strike that lands on him stops it (a place's warned one only charges a stone)
+  const on_him = before.bed >= 0 || waiting_on_nobody(game);
+  const warned = on_him ? strike_stray_waits_on_him(game, lv) === 1 : strike_is_waiting(game.strike, game.cell, 1) === 1;
   if (warned) return KEEP_WARN;
   return game.dock.exp_shield < before.plates ? KEEP_PLATE : -1;
 }
@@ -211,7 +217,7 @@ function keep_stop(game, lv, i) {
     return KEEP_TELL;
   }   // a creature's tell, or a habit's tell line shown
   if (line_shown(game)) return KEEP_SHOWN;
-  if (before.bed < 0 && rain_now(game, lv) !== before.rain) return KEEP_WEATHER;
+  if (before.bed < 0 && !waiting_on_nobody(game) && rain_now(game, lv) !== before.rain) return KEEP_WEATHER;
   if (day_part(game.spent) !== before.part) return KEEP_PART;
   return game.rest.on === 1 ? camp_stop(game, lv) : -1;
 }
