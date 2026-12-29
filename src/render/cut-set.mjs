@@ -19,8 +19,10 @@ export function cut_set(cut, port, sc) {
   const here = game_here(sc.game);
   const half = TILE >> 1;
   cut.count = 0;
-  // at night the dither disc alone leaves him a speck in the dark crown: under one he has the clear patch a wild one has
-  if (sc.light.lamp === 1 && under_crown(sc.lv, sc.game.x, sc.game.y) === 1) {
+  // at night the dither disc alone leaves him a speck in the dark crown: under one he has the clear patch a wild one has.
+  // Asked on the tile he is on and on the tile he is drawn on, so the patch stays while a step out of the crown is still drawn under it.
+  const dx = Math.floor(cut.cx / TILE) - APRON, dy = Math.floor(cut.cy / TILE) - APRON;
+  if (sc.light.lamp === 1 && (under_crown(sc.lv, sc.game.x, sc.game.y) === 1 || under_crown(sc.lv, dx, dy) === 1)) {
     cut.more_x[cut.count] = cut.cx;
     cut.more_y[cut.count++] = cut.cy;
   }
