@@ -284,14 +284,11 @@ function runHeldKey() {
     if (typeof next === "string") press(next, true); else if (next.run) next.run(); else tap(next.x, next.y, true);
   }
 }
-// A character typed while the namer's way is still opening stays behind the ✓ that opens it, in press order; `run` says what it means
-// once that ✓ has landed. On the hatch card whose pictures are still coming, a second ✓ is the same press (waits) and opens nothing:
-// the typist's letter is the ✓ they did not wait to see.
+// A character typed on the OPEN hatch card after a ✓ the player pressed, while its pictures are still coming, stays behind that ✓ (waits
+// swallowed it), in press order: `run` types it once the namer has opened. With no ✓ waiting, or once ← followed it, nothing is held.
 export function keepBehindConfirm(run) {
-  if (!waiting.includes("confirm")) {
-    if (!(CORE.held && CORE.host?.ui.hab?.hatchcard)) return false;
-    waiting.push("confirm");
-  }
+  const at = waiting.lastIndexOf("confirm");
+  if (at < 0 || waiting.indexOf("back", at) >= 0 || !(CORE.held && CORE.host?.ui.hab?.hatchcard)) return false;
   waiting.push({ run }); return true;
 }
 function press(k, replay = false) {

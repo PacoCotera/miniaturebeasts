@@ -138,11 +138,8 @@ const noTouchPlay = (e) => { if (e.cancelable && e.target.id !== "keyField") e.p
 const KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "confirm", NumpadEnter: "confirm",
   Space: "confirm", Escape: "back", Backspace: "back", KeyH: "home", KeyR: "research", KeyL: "library", KeyB: "habitat", KeyC: "call",
   Digit1: "home", Digit2: "research", Digit3: "habitat", Digit4: "library", KeyD: "dock", Tab: "bar" };
-// A letter kept behind a waiting ✓ (keepBehindConfirm), once it has landed: the namer's if it opened, else its own key.
-const typedLater = (key, code) => {
-  const nv = namerVerb({ key }); if (nv) { namerKey(nv); return; }
-  const k = KEYMAP[code]; if (k) act(k);
-};
+// A letter kept behind a waiting ✓ (keepBehindConfirm): the namer's if it opened, else dropped; never a room key.
+const typedLater = (key) => { const nv = namerVerb({ key }); if (nv) namerKey(nv); };
 const EMBED = document.documentElement.classList.contains("embed");   // ?embed: the screen alone in the play page
 // Bring in a realm's key field: the page's own text input over the face's box (key-field.mjs);
 // built once the page knows it is framed or not
@@ -157,7 +154,7 @@ window.addEventListener("keydown", (e) => {
   const t = e.target, inField = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.tagName === "BUTTON" || t.isContentEditable);
   const nv = inField ? null : namerVerb(e);   // the namer open: a typed character is the namer's, never a Station key
   if (nv) { e.preventDefault(); if (!e.repeat) namerKey(nv); return; }
-  const later = !inField && !e.repeat && typedChar(e.key) && keepBehindConfirm(() => typedLater(e.key, e.code));
+  const later = !inField && !e.repeat && typedChar(e.key) && keepBehindConfirm(() => typedLater(e.key));
   if (later) { e.preventDefault(); return; }   // a ✓ still waits for the namer: the letter waits behind it
   const k = KEYMAP[e.code] || { " ": "confirm", Enter: "confirm", Escape: "back" }[e.key]; if (!k) return;
   const inPanel = t && t.closest && (t.closest(".panel") || t.closest(".dev") || t.closest(".debug"));
