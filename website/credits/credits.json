@@ -1,0 +1,36 @@
+{
+  "kinds": [
+    { "key": "code", "head": "Code and fonts", "note": "Open work the game and this site ship to you." },
+    { "key": "art", "head": "Art we started from", "note": "Free pictures we reworked into our own. None is shown as it came." },
+    { "key": "tools", "head": "How we make it", "note": "The game is made by one person and generative AI. These are the tools we used." },
+    { "key": "book", "head": "The book", "note": "" }
+  ],
+  "entries": [
+    { "kind": "code", "what": "LVGL", "by": "LVGL Kft", "licence": { "name": "MIT", "url": "https://opensource.org/license/mit" }, "url": "https://github.com/lvgl/lvgl", "where": "Draws the screens of the Companion and the Station (version 9.6.0, unmodified)." },
+    { "kind": "code", "what": "FlatBuffers", "by": "Google", "licence": { "name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0" }, "url": "https://github.com/google/flatbuffers", "where": "Reads and writes the land files (version 25.9.23)." },
+    { "kind": "code", "what": "Inter", "by": "The Inter Project Authors", "licence": { "name": "SIL Open Font License 1.1", "url": "https://openfontlicense.org/" }, "url": "https://github.com/rsms/inter", "where": "The text on the Station’s screen." },
+    { "kind": "code", "what": "Fraunces", "by": "The Fraunces Project Authors", "licence": { "name": "SIL Open Font License 1.1", "url": "https://openfontlicense.org/" }, "url": "https://github.com/undercasetype/Fraunces", "where": "Headlines on this site." },
+    { "kind": "code", "what": "Nunito", "by": "The Nunito Project Authors", "licence": { "name": "SIL Open Font License 1.1", "url": "https://openfontlicense.org/" }, "url": "https://github.com/googlefonts/nunito", "where": "Text on this site." },
+
+    { "kind": "art", "what": "Happyland tileset", "by": "Buch; Wang arrangement by noodle", "licence": { "name": "CC0 1.0", "url": "https://creativecommons.org/publicdomain/zero/1.0/" }, "url": "https://opengameart.org/content/happyland-tileset-wang-compatible", "where": "A starting point for the grass tiles." },
+    { "kind": "art", "what": "Mud&Water 16x16 tiles", "by": "josehzz", "licence": { "name": "CC0 1.0", "url": "https://creativecommons.org/publicdomain/zero/1.0/" }, "url": "https://opengameart.org/content/mudwater-16x16-tiles", "where": "A starting point for the mud and the ripples in the shallows." },
+    { "kind": "art", "what": "Ninja Adventure asset pack", "by": "Pixel-boy and AAA", "licence": { "name": "CC0 1.0", "url": "https://creativecommons.org/publicdomain/zero/1.0/" }, "url": "https://pixel-boy.itch.io/ninja-adventure-asset-pack", "where": "An early test kit for land pieces." },
+
+    { "kind": "tools", "what": "Claude", "by": "Anthropic", "licence": null, "url": "https://www.anthropic.com/claude", "where": "Writes the code and the plans, reviews the work and helps with the words." },
+    { "kind": "tools", "what": "Nano Banana Pro and Gemini image models", "by": "Google", "licence": null, "url": "https://deepmind.google/models/gemini-image/", "where": "Paints most of the pictures: creatures, land, props and the book’s paintings." },
+    { "kind": "tools", "what": "GPT Image", "by": "OpenAI", "licence": null, "url": "https://openai.com/", "where": "Edits and reworks pictures." },
+    { "kind": "tools", "what": "Seedream and Seedance", "by": "ByteDance", "licence": null, "url": "https://seed.bytedance.com/", "where": "Edits pictures (Seedream) and tries short moving pictures (Seedance)." },
+    { "kind": "tools", "what": "FLUX", "by": "Black Forest Labs", "licence": null, "url": "https://bfl.ai/", "where": "Fills and edits parts of pictures." },
+    { "kind": "tools", "what": "Qwen Image", "by": "Alibaba", "licence": null, "url": "https://qwen.ai/", "where": "Edits pictures." },
+    { "kind": "tools", "what": "Ideogram", "by": "Ideogram", "licence": null, "url": "https://ideogram.ai/", "where": "Edits pictures." },
+    { "kind": "tools", "what": "BiRefNet", "by": "Zheng Peng and co-authors", "licence": null, "url": "https://github.com/ZhengPeng7/BiRefNet", "where": "Cuts a picture out from its background." },
+    { "kind": "tools", "what": "Retro Diffusion", "by": "Retro Diffusion", "licence": null, "url": "https://retrodiffusion.ai/", "where": "Makes pixel art." },
+    { "kind": "tools", "what": "Pixellab", "by": "Pixellab", "licence": null, "url": "https://www.pixellab.ai/", "where": "Makes pixel art and animation frames." },
+    { "kind": "tools", "what": "Hunyuan3D", "by": "Tencent", "licence": null, "url": "https://hunyuan.tencent.com/", "where": "Turns a picture into a 3D model." },
+    { "kind": "tools", "what": "Tripo", "by": "Tripo", "licence": null, "url": "https://www.tripo3d.ai/", "where": "Turns a picture into a 3D model." },
+    { "kind": "tools", "what": "Stable Audio", "by": "Stability AI", "licence": null, "url": "https://stability.ai/stable-audio", "where": "Makes sound effects." },
+    { "kind": "tools", "what": "fal", "by": "fal.ai", "licence": null, "url": "https://fal.ai/", "where": "Runs many of the picture, 3D and sound models above." },
+
+    { "kind": "book", "what": "The Miniature Beasts book", "by": "The same team", "licence": null, "url": "../book/", "where": "Written and painted by the owner and the same generative AI tools as the game." }
+  ]
+}
