@@ -40,10 +40,12 @@ function openPortraitCrate(h, m) {
   h.ui.caddyOpened = { crates: 1, newPods: 0 }; h.save();
   h.say(fill(h.specs.habitat.strings.portraitCameLine, { name: m.name }));
   // the scene she sat for is made now, on this device, from the save; the portrait opens when it is held
-  afterLookup(h, m, () => (h.keepScenes ? h.keepScenes(m) : Promise.resolve()), () => { if (portraitOffered(m) && h.enterSitting) h.enterSitting(m, { state: "portrait", from: "page" }); });
+  const look = () => (h.keepScenes ? h.keepScenes(m) : Promise.resolve());
+  afterLookup(h, m, look, () => { if (portraitOffered(m) && h.enterSitting) h.enterSitting(m, { state: "portrait", from: "page" }); });
   return true;
 }
-// A slow lookup never opens the portrait behind the player's back: it opens only if her page is still the screen, and a second check while one waits is ignored.
+// A slow lookup never opens the portrait behind the player's back: it opens only if her page is still the screen.
+// A second check while one waits is ignored.
 const looking = new WeakSet();
 function afterLookup(h, m, lookup, go) {
   if (looking.has(h)) return;
@@ -53,7 +55,8 @@ function afterLookup(h, m, lookup, go) {
 // Her portrait, or the pose step: a portrait not held (only the last few are) is made again from the save when it is asked for.
 function enterPortrait(host, mibi) {
   const enter = () => host.enterSitting(mibi, { state: mibi.portrait ? "portrait" : "pose", from: "page" });
-  if (portraitKnown(mibi) && !portraitOffered(mibi) && host.keepScenes) afterLookup(host, mibi, () => host.keepScenes(mibi), enter); else enter();
+  if (!portraitKnown(mibi) || portraitOffered(mibi) || !host.keepScenes) { enter(); return; }
+  afterLookup(host, mibi, () => host.keepScenes(mibi), enter);
 }
 export function portrait(h, m) {
   if (openPortraitCrate(h, m)) return;
