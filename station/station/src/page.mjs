@@ -62,7 +62,8 @@ const stand = (x, y) => [x / 304, y / 312];
 // y 262 is cut by the foot).
 const CLOSE_OWN = {
   S01: { coat: [0.30, 0.52], face: [0.589, 0.435] }, S02: { face: stand(193, 172), "legs-tail": stand(85, 228) },
-  S03: { face: stand(202, 97) }, S05: { face: [0.634, 0.30] }, S07: { face: [0.727, 0.337] },
+  S03: { face: stand(202, 97) }, S05: { face: [0.634, 0.30] },
+  S07: { face: [0.727, 0.337], "legs-tail": stand(134, 272) },   // the Azkon's: her near front leg, lit
   S08: { face: stand(227, 169), "legs-tail": stand(148, 262) }, S12: { face: stand(203, 182) },
   S17: { face: [0.530, 0.497], coat: stand(150, 225), shape: stand(168, 50), "legs-tail": stand(160, 258) },
   S20: { face: [0.689, 0.450], "legs-tail": stand(182, 258) },
@@ -157,7 +158,10 @@ const PLAIN_PLACE = { S03: { "eye-spacing": place(470, 200) } };
 const REACH_PAGE = { S03: { "signature-size": stand(62, 76), "signature-curl": stand(62, 76) } };
 const REACH_RING = { S03: { "signature-size": place(470, 170), "signature-curl": place(470, 170) } };
 const wearsReach = (coat) => !!coat?.endsWith("+reach");
-const PLAIN_POSE = { S03: { face: stand(173, 94), "eye-spacing": stand(226, 92) } };
+// the legs: the near front leg's lower edge against the lit ground (its outline shows in light)
+const PLAIN_POSE = {
+  S03: { face: stand(173, 94), "eye-spacing": stand(226, 92), "leg-length": stand(170, 274), "leg-girth": stand(170, 274) },
+};
 export const pageLensOf = (species, traitId, dflt, coat = null) => {
   const own = (plainPose(species, coat) && PLAIN_PLACE[species]?.[traitId]) || (wearsReach(coat) && REACH_RING[species]?.[traitId])
     || PAGE_LENS[species]?.[traitId] || {};

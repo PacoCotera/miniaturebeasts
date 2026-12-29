@@ -83,11 +83,14 @@ export const roundWindowOf = (species, traitId, end) => {
 export const roundOfCoat = (species, traitId) => (ROUND_WINDOW[traitId] ? null : roundOf(species, traitId));
 // Where her chapter's lens looks on the master (x, y in its pixels): the middle of the kind's coat window (the Tint and Shade
 // ends, or the Markings' square), so the lens shows a clean stretch of coat on every kind. Null for the Loika, whose lens is
-// placed by pods.json (regions.page.scale.dusk and set.lens), and for a trait with no crop.
+// placed by pods.json (regions.page.scale.dusk and set.lens) except a Markings look with its own square, and for a trait with no crop.
 export function lensCentreOf(species, traitId, look = null) {
   const crops = CROPS[species];
-  if (species === "S01" || !crops) return null;
-  const marks = crops.cards?.markings, square = marks?.squares?.[look] ?? marks?.square;
+  if (!crops) return null;
+  const marks = crops.cards?.markings, own = marks?.squares?.[look];
+  // a Loika's look with its own square (spotted: her picture faces the other way) is looked at there
+  if (species === "S01" && !(traitId === "markings" && own)) return null;
+  const square = own ?? marks?.square;
   const window = crops.ends?.[traitId]?.window ?? (traitId === "markings" ? square : null);
   return window ? [window[0] + window[2] / 2, window[1] + window[3] / 2] : null;
 }
