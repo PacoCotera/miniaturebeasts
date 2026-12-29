@@ -5,7 +5,7 @@
 // state/. Her ease and hearing are rules/ease.mjs and her habits rules/habit.mjs, not here.
 import { EV_FED, MSG_FED, MSG_BRING_FRUIT } from '../data/codes.mjs';
 import { EAT_ACTIONS } from '../data/night.mjs';
-import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_NAMED } from '../data/species.mjs';
+import { SP_FLAGS, SPF_ROUTINE, SPF_ROUND, SPF_SUNS, SPF_NAMED } from '../data/species.mjs';
 import { NOTE_PRI_DAY } from '../data/day.mjs';
 import {
   game_set_carry, game_emit, game_note_add, game_count_page, game_count_moment, game_here, game_seen_at, game_set_msg, game_kinds_put,
@@ -53,11 +53,12 @@ function drawn_clear(game, pl, i) {
   return pl.cr_hide[i] === 0 && camera_shown_has(game, pl.cr_x[i], pl.cr_y[i]) === 1 && game_seen_at(game, pl.cr_x[i], pl.cr_y[i]) === 1;
 }
 
-// The last sighting is kept for a kind with a routine, and for a kind with a round only once she is named (she has a page then).
+// The last sighting is kept for a kind with a routine, and for a kind with a round or the Rupar's sun only once she is named (she has a
+// page then, and her page's "Find her" reads it).
 function sighting_kept(game, pl, i) {
   const flags = SP_FLAGS[pl.cr_sp[i]];
   if ((flags & SPF_ROUTINE) !== 0) return 1;
-  return (flags & SPF_ROUND) !== 0 && pl.cr_id[i] < ID_MAX && game.night.named[pl.cr_id[i]] === 1 ? 1 : 0;
+  return (flags & (SPF_ROUND | SPF_SUNS)) !== 0 && pl.cr_id[i] < ID_MAX && game.night.named[pl.cr_id[i]] === 1 ? 1 : 0;
 }
 
 // The reference's nameSeen: creature `i` is on the screen (not `away`) and in sight.
