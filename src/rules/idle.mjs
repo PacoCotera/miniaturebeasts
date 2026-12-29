@@ -113,8 +113,8 @@ function target_next(game, world, lv) {
     target.y = game.y + 60 * idle_way_vy(lead);
     return;
   }
-  // away from the start: the flag is the way back (the reference's nearestSend)
-  if (game.start_cell >= 0 && game.cell !== game.start_cell) {
+  // away from the start: the flag is the way back (the reference's nearestSend); not at night by a found landmark (the rest)
+  if (game.start_cell >= 0 && game.cell !== game.start_cell && landmark_rest(game) === 0) {
     const dx = (game.start_cell % MAP_W) - (game.cell % MAP_W);
     const dy = ((game.start_cell / MAP_W) | 0) - ((game.cell / MAP_W) | 0);
     target.kind = TARGET_FLAG;
@@ -207,8 +207,6 @@ export function idle_check(game, world, lv, fx, fy) {
   // the creature he faces comes first; what lies beside him is read by turning to it
   if (creature_faced(game, fx, fy)) return CHECK_STILL;
   target_next(game, world, lv);
-  // at night in reach of a found landmark the rest is offered whichever way he faces; the way back stays on the map and the menu
-  if (target.kind === TARGET_FLAG && landmark_rest(game) === 1) return CHECK_STILL;
   if (target.kind !== TARGET_NONE && idle_face_of(game.x, game.y, target.x, target.y) !== game.facing) {
     return target_check();
   }

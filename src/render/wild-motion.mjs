@@ -82,6 +82,7 @@ export const eating_of = (pl, game, i) => pl.cr_st[i] === ST_EAT || dew_beat(pl,
   || game.night.eat[pl.cr_id[i]] > 0;
 const alert_of = (pose, since, now) => Number(pose.motion === 0 || now - since >= WILD_ALERT_MS);
 
+const eat_held = (sp, eating, frame) => (eating && (sp === SP_LOIKA || sp === SP_UNTUVA) ? Math.min(frame, CREATURE_EAT_HEAD_DOWN) : frame);
 const eat_frame = (pose, since, now) =>
   pose.motion === 0 ? CREATURE_EAT_HEAD_DOWN : Math.min(CREATURE_EAT_FRAMES - 1, Math.floor(Math.max(0, now - since) / WILD_EAT_MS));
 
@@ -294,7 +295,7 @@ function eat_pose(pose, sp, now, eating, at_pod) {
   }
   if (tdig_eat_pose(pose) === 1) return;   // a Tuikis scrapes, where she dug (render/tuikis-dig.mjs)
   pose.eat = at_pod === 1 ? CREATURE_EAT_HEAD_DOWN : eat_frame(pose, pose.eat_at, now);
-  if (eating && (sp === SP_LOIKA || sp === SP_UNTUVA)) pose.eat = Math.min(pose.eat, CREATURE_EAT_HEAD_DOWN); // held head down
+  pose.eat = eat_held(sp, eating, pose.eat);
   if (!eating) pose.dx = 0;   // her kept clip, after her meal (full): no jiggle
   if (lean_of(sp) === null || pose.side === 0) return;
   eat_lean(pose, pose.eat_at, now);
@@ -435,8 +436,7 @@ export function walk_frame(game, i, now, pic) {
   return row > 0 ? FOOT_WALKS[row - 1].pics[pic] : CREATURE_IDLE_FRAMES + Math.floor(now / walk_ms(pl, i)) % CREATURE_WALK_FRAMES;
 }
 
-// A Peplos settled (calm for 3 actions on an idle state, as the Tuikis's rule) holds her two settled frames, one each
-// WILD_SETTLED_MS, still.
+// A settled Peplos (calm 3 actions on an idle state, as the Tuikis's rule) holds her two settled frames, one each WILD_SETTLED_MS, still.
 // With less motion she holds the first.
 function peplos_acts(pose, pl, i, now) {
   if (pl.cr_hab[i] === HAB_BOUNCE) return bounce_acts(pose, pl, i);
