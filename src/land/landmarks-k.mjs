@@ -9,8 +9,10 @@ export const LM_HOLLOW = 0;
 export const LM_WINDSTEP = 1;
 export const LM_SPLIT = 2;
 export const LM_REEDPOOL = 3;
-export const LM_KINDS = 4;
-export const LM_WORDS = ['hollow-tree', 'windstep', 'split-stone', 'reedpool'];
+export const LM_KINDS = 4;          // the kinds the realm places by its lattice
+export const LM_STONE = 4;          // the Watch Stone and the Great Root: drawn landmarks, one a land of their biome, whose site the decor
+export const LM_ROOT = 5;           // makes (decor-landmark.mjs); the hold gives them their record and name, the realm does not place them
+export const LM_WORDS = ['hollow-tree', 'windstep', 'split-stone', 'reedpool', 'watch-stone', 'great-root'];
 
 export const LM_SPACING = 3;       // Chebyshev distance between two landmarks of different kinds, at least
 export const LM_KIND_SPACING = 6;  // between two of one kind: more than the widest reach (5 places each way)
@@ -37,6 +39,8 @@ export const LM_NAME_WORDS = [
     'Cleft Stone', 'Sand Stone', 'Broken Rock', 'Halved Stone'],
   ['Reedpool', 'Reed Bank', 'Still Pool', 'Island Pond', 'Stone Pool', 'Reed Shore', 'Clear Pond', 'Round Pool', 'Sandy Shore', 'Rush Pond',
     'Quiet Water', 'Islet Pool'],
+  ['Watch Stone'],   // editor: every one carries this name
+  ['Great Root'],
 ];
 
 export const LM_NAME_MAX = 12;

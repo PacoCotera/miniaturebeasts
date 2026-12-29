@@ -40,11 +40,17 @@ function lands() {
   return D;
 }
 
+// The picture lies a picture's height (below, side) from every edge of its place.
+function whole_in_place(site, spec) {
+  const col = site.x % CW, row = site.y % CH;
+  return row >= spec.below && row <= CH - 1 - spec.below && col >= spec.side && col <= CW - 1 - spec.side;
+}
+
 test('the Hills slot has a Watch Stone on a knoll, inside the margin and its place; the Tallwood slot has none of it', () => {
   const D = lands(), s = { x: 0, y: 0 };
   assert.equal(lmk_site_of(D, 0, 1, 0, s), 1);
   assert.ok(s.x >= 32 + LMK_MARGIN && s.y >= LMK_MARGIN && s.x <= 63 - LMK_MARGIN && s.y <= 63 - LMK_MARGIN);
-  assert.ok(s.y % CH >= LMK[0].below && s.x % CW >= LMK[0].side && s.x % CW <= CW - 1 - LMK[0].side);
+  assert.ok(whole_in_place(s, LMK[0]));
   for (let dy = -4; dy <= 2; dy++) for (let dx = -3; dx <= 3; dx++) {
     assert.equal(D.L.t(D.L.rec, s.x + dx, s.y + dy), TERR.CLIFF);
     assert.equal(flags_of(D, s.x + dx, s.y + dy), 0);
@@ -60,7 +66,7 @@ test('the Tallwood slot has a Great Root deep in the wood, away from water, sand
     const t = D.L.t(D.L.rec, s.x + dx, s.y + dy);
     assert.ok(t !== TERR.WATER && t !== TERR.SAND && t !== TERR.PATH && t !== TERR.CLIFF);
   }
-  assert.ok(s.y % CH >= LMK[1].below && s.x % CW >= LMK[1].side && s.x % CW <= CW - 1 - LMK[1].side);
+  assert.ok(whole_in_place(s, LMK[1]));
   assert.equal(lmk_site_of(D, 1, 1, 0, s), 0);
 });
 

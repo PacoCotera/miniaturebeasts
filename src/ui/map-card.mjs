@@ -27,7 +27,7 @@ import {
   MAPPIECE_BOLT_20, MAPPIECE_WARM_20,
   MAPPIECE_LANDMARK_Q_20, MAPPIECE_LANDMARK_FOUND_20,
 } from '../data/map.mjs';
-import { LANDMARK_SPLIT, LANDMARK_REEDPOOL } from '../data/marks.mjs';
+import { LANDMARK_SPLIT, LANDMARK_REEDPOOL, LANDMARK_DRAWN } from '../data/marks.mjs';
 import { gift_split_has, gift_reed_has } from '../state/landmark-gift.mjs';
 import { target_place } from '../state/map-target.mjs';
 import { finder_distance } from '../state/map-finder.mjs';
@@ -45,6 +45,7 @@ import { sweep_find, sweep_find_new, sweep_side } from '../state/sweep-find.mjs'
 import { WAY_CLOSE } from '../data/walk.mjs';
 import { type_clean, type_w, MSG_ROOM } from './type.mjs';
 
+const WORD_THE = 'the ';   // a drawn landmark's name in a sentence: "in the Watch Stone"
 const who = [];      // the Loikas seen in the place being asked about
 
 // The word of a land code in the land in play: open ground is the heath in the Hills, the meadow elsewhere.
@@ -66,7 +67,7 @@ export function place_name(loaded, game, cell) {
 export function place_where(loaded, game, cell) {
   if (known_landmark_found(game, loaded.map, cell) === 1) {
     const name = known_landmark_name(loaded.map, cell);
-    if (name !== '') return name;
+    if (name !== '') return loaded.map.lm_kind[cell] - 1 >= LANDMARK_DRAWN ? WORD_THE + name : name;
   }
   return land_word(game, loaded.realm.land[cell]);
 }
