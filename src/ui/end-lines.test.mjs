@@ -86,7 +86,7 @@ test('a crate with a cassette says it: the preview, the card, the Case\'s label 
   end_lines_outcome(dark, 0, card, { dark_pods: 0, dark_mat: [0, 0, 0] }, { satchel: 3 });
   assert.equal(card.lines[0], '3 cassettes ride in the satchel.');
   end_lines_outcome({ ...alone, kind: REP_KEPT, cass: 0 }, 0, card, null, { satchel: 1 });
-  assert.equal(card.lines[1], '1 cassette rides in the satchel.');
+  assert.equal(card.lines[card.lines.length - 1], '1 cassette rides in the satchel.');
   const bay = { pod_n: [0], mat: [0, 0, 0], cass_n: [3], num: [1] };
   assert.equal(end_lines_crate_has(bay, 0), '3 cassettes');
   end_lines_home_outcome(alone, card);
