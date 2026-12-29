@@ -80,12 +80,6 @@ function plainCoatMaster(id, species, coat) {
   const find = coatFinder(id, species); if (!find) return id;
   return markedMaster(id, species, coat) || find(coat.split("+")[0]) || id;
 }
-// A pose is shown in a mibi's own marking: the marking is the one the plain pictures carry (the kind has no marked stand picture
-// for it), or the pose has its marked picture placed (so a pose appears by itself the day art adds it).
-export function poseInMarking(species, stage, pose, coat) {
-  const ms = stage === "juvenile" ? "juvenile" : "adult", stand = `mibi-${ms}-${species}-304x312`;
-  return !markedMaster(stand, species, coat) || !!markedMaster(`mibi-${ms}-${species}-${pose}-304x312`, species, coat);
-}
 export const coatMaster = (id, species, coat) => (coat?.endsWith("+reach")
   ? reachMaster(id, species, coat.slice(0, -6)) ?? plainCoatMaster(id, species, coat.slice(0, -6)) : plainCoatMaster(id, species, coat));
 // The signed crown's master of a coat at the id's own size (the one size painted), or null:

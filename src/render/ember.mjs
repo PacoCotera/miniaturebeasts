@@ -46,11 +46,6 @@ export function light_is_night(light) {
   return light.level === LEVEL_NIGHT;
 }
 
-// Is it dusk.
-export function light_is_dusk(light) {
-  return light.level === LEVEL_DUSK;
-}
-
 // The table a Rupar's hole is drawn through (her ground pictures, with her night table).
 export function creature_hole_lut(art, light) {
   return creature_lut(art, light, SP_RUPAR);
