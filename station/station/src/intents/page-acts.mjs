@@ -44,13 +44,19 @@ function openPortraitCrate(h, m) {
   afterLookup(h, m, look, () => { if (portraitOffered(m) && h.enterSitting) h.enterSitting(m, { state: "portrait", from: "page" }); });
   return true;
 }
-// A slow lookup never opens the portrait behind the player's back: it opens only if her page is still the screen.
-// A second check while one waits is ignored.
-const looking = new WeakSet();
-function afterLookup(h, m, lookup, go) {
-  if (looking.has(h)) return;
-  looking.add(h);
-  lookup().then(() => { looking.delete(h); if (h.ui.screen === "pods" && h.ui.pods.page === m.id) go(); }, () => looking.delete(h));
+// A slow lookup never opens the portrait behind the player's back: it opens only if her page is still the screen,
+// on the rail, with the ring on her Portrait button. A second check on the same mibi while one waits is ignored;
+// a check on another mibi is the last one asked and wins.
+const looking = new WeakMap();
+function afterLookup(host, mibi, lookup, go) {
+  if (looking.get(host) === mibi.id) return;
+  looking.set(host, mibi.id);
+  const last = () => looking.get(host) === mibi.id && looking.delete(host);
+  const waiting = () => {
+    const pods = host.ui.pods;
+    return host.ui.screen === "pods" && pods.page === mibi.id && pods.at === "rail" && pods.ring === "btn.portrait";
+  };
+  lookup().then(() => { if (last() && waiting()) go(); }, last);
 }
 // Her portrait, or the pose step: a portrait not held (only the last few are) is made again from the save when it is asked for.
 function enterPortrait(host, mibi) {
