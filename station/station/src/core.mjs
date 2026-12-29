@@ -365,6 +365,8 @@ export function tap(x, y, replay = false) {
   FX.msg = ""; UI.arrival = null;
   UI.bar = null;   // a finger takes the ring off the cog
   face.tap(x, y); pump();
+  syncProps();   // a tap is a ✓ (as press does): if the new screen's pictures are not in, the foot answers at once
+  if (CORE.held) { waitKey = "confirm"; answerWaiting("confirm"); }
 }
 // A finger dragging on the glass: it began at (startX, startY) (face px) and is `travel` px down and `travelX` px right from there.
 // The face says it on the scroll area it began on (the Nursery's shelf); anywhere else it presses nothing.
