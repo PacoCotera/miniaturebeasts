@@ -276,7 +276,7 @@ static void landmark_row(LRow *r, int gap, const char *role, const char *box) {
     if (r->key[0]) {
       nw = v_role_width(v_pstr(v_fmt(LRN ".landmarks.items.%d%s.l1", i, r->key)), role);
       const char *l2 = v_pstr(v_fmt(LRN ".landmarks.items.%d%s.l2", i, r->key));
-      if (has(l2)) { int w2 = v_role_width(l2, role); if (w2 > nw) nw = w2; r->two = 1; }
+      if (*l2) { int w2 = v_role_width(l2, role); if (w2 > nw) nw = w2; r->two = 1; }
     }
     r->slot[i] = r->pw[i] > nw ? r->pw[i] : nw; r->total += r->slot[i] + (i ? gap : 0); if (r->ph[i] > r->tall) r->tall = r->ph[i];
   }
@@ -295,7 +295,7 @@ static int learned_landmarks(int x, int w, int y, int gap, int wall) {
     const char *path = r.key[0] ? LRN ".landmarks.items.%d%s.l1" : LRN ".landmarks.items.%d%s.name";
     v_say_in(id, v_pstr(v_fmt(path, i, r.key)), at, r.slot[i], ground + ngap, V_ANCHOR_LINE, role, "pane");
     const char *l2 = r.key[0] ? v_pstr(v_fmt(LRN ".landmarks.items.%d%s.l2", i, r.key)) : "";
-    if (has(l2)) {
+    if (*l2) {
       snprintf(id, sizeof id, "lrn.mark.%d.t2", i);
       v_say_in(id, l2, at, r.slot[i], ground + ngap + v_role_pitch(role), V_ANCHOR_LINE, role, "pane");
     }
