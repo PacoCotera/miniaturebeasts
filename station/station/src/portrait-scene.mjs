@@ -93,7 +93,10 @@ export async function portraitPieces(state, specs, deps) {
     if (mibi.portrait?.state !== "delivered") continue;
     const scene = await sceneWhole(state, mibi, specs, deps); if (!scene) continue;
     const mask = sceneOf(state, mibi, specs, deps, true), stand = await again(() => standOf(state, mibi, deps));
-    if (mask && stand) out.push({ digest: await digestOf(scene.rgba), scene, mask, stand });
+    if (!mask || !stand) continue;
+    const digest = await digestOf(scene.rgba);
+    if (out.some((one) => one.digest === digest)) continue;   // the same scene is one file: one painted picture serves both mibis
+    out.push({ digest, scene, mask, stand });
   }
   return out;
 }
