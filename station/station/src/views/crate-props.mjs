@@ -291,8 +291,13 @@ function learnedProps(context, pic) {
     regions.habits = { label: words.habits, lines };
   }
   if (learned.landmarks.length) {
-    const picture = (one) => (one.file ? context.req({ kind: "landmark", id: `landmark:${one.file}`, file: one.file }) : "");
-    regions.landmarks = { label: words.landmarks, items: learned.landmarks.map((one) => ({ name: one.name, picture: picture(one) })) };
+    // small: the piece at 5/6, for a row wider than its box
+    const picture = (one, small) => {
+      const id = `landmark:${one.file}${small ? ":5-6" : ""}`;
+      return one.file ? context.req({ kind: "landmark", id, file: one.file, small }) : "";
+    };
+    const items = learned.landmarks.map((one) => ({ name: one.name, picture: picture(one, false), small: picture(one, true) }));
+    regions.landmarks = { label: words.landmarks, items };
   }
   return { regions, ok: Sg.last.receipt, subject: Sg.more.none };
 }

@@ -358,7 +358,8 @@ test("What you learned: the kinds, the habits in the game's words and the landma
   assert.deepEqual(rows.habits.lines, ["Loika \u00b7 calming a wary one", "Tuikis \u00b7 lighting her tail tip"]);
   assert.deepEqual(rows.landmarks.items.map((one) => one.name), ["Hollow Tree", "Cleft Stone", "Reedpool", "Windstep"]);
   assert.ok(rows.landmarks.items.every((one) => one.picture.startsWith("landmark:")), "each landmark kind has its painted piece");
-  assert.deepEqual(page.requests.filter((one) => one.kind === "landmark").map((one) => one.file), ["hollow-tree", "split-stone", "reed-bank", "pine-great"]);
+  assert.deepEqual(page.requests.filter((one) => one.kind === "landmark" && !one.small).map((one) => one.file), ["hollow-tree", "split-stone", "reed-bank", "pine-great"]);
+  assert.ok(rows.landmarks.items.every((one, at) => one.small === `${one.picture}:5-6` && page.requests.some((req) => req.small && req.id === one.small)), "and each its piece at 5/6, for a row too wide for its box");
   assert.equal(page.line.ok, crateSpec.strings.last.receipt);
   crateIntent(all, "crate.next", "confirm");
   assert.equal(all.ui.crate.receipt, true, "✓ on What you learned goes on to the receipt");

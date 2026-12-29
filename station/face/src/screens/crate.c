@@ -263,18 +263,22 @@ static int learned_habits(int x, int y) {
 }
 /* The row of landmarks (at most four): each picture at its own size, its name under it. A row whose pieces and 14-gaps are wider than its box is drawn
    smaller, all pieces at 5/6 of their own size (one step, no wrap); a row that fits keeps its size. */
-typedef struct { int n, pw[4], ph[4], slot[4], total, tall; } LRow;
+typedef struct { int n, pw[4], ph[4], slot[4], total, tall, small; } LRow;
+/* a piece's picture: at its own size, or the host's 5/6 one (the face draws a picture only at the size it was sent) */
+static const char *landmark_picture(int i, int small) {
+  return v_pstr(v_fmt(small ? LRN ".landmarks.items.%d.small" : LRN ".landmarks.items.%d.picture", i));
+}
 static void landmark_row(LRow *r, int w, int gap, const char *role) {
   r->n = v_plen(LRN ".landmarks.items"); if (r->n > 4) r->n = 4;
   for (int pass = 0; pass < 2; pass++) {
     r->total = 0; r->tall = 0;
     for (int i = 0; i < r->n; i++) {
-      int size[2] = { 0, 0 }; const char *a = v_pstr(v_fmt(LRN ".landmarks.items.%d.picture", i));
-      if (has(a) && v_asset_size(a, size) == 0) { r->pw[i] = pass ? (size[0] * 5 + 3) / 6 : size[0]; r->ph[i] = pass ? (size[1] * 5 + 3) / 6 : size[1]; } else { r->pw[i] = 0; r->ph[i] = 0; }
+      int size[2] = { 0, 0 }; const char *a = landmark_picture(i, pass);
+      if (has(a) && v_asset_size(a, size) == 0) { r->pw[i] = size[0]; r->ph[i] = size[1]; } else { r->pw[i] = 0; r->ph[i] = 0; }
       int nw = v_role_width(v_pstr(v_fmt(LRN ".landmarks.items.%d.name", i)), role);
       r->slot[i] = r->pw[i] > nw ? r->pw[i] : nw; r->total += r->slot[i] + (i ? gap : 0); if (r->ph[i] > r->tall) r->tall = r->ph[i];
     }
-    if (r->total <= w) break;
+    r->small = pass; if (r->total <= w) break;
   }
 }
 static int learned_landmarks(int x, int w, int y, int gap, int wall) {
@@ -284,7 +288,7 @@ static int learned_landmarks(int x, int w, int y, int gap, int wall) {
   y = learned_label("lrn.landmarks", v_pstr(LRN ".landmarks.label"), x, y, wall ? "label.umber" : v_sstr(C, LRN ".label.role"));
   int ground = y + r.tall, at = x + (w - r.total) / 2;
   for (int i = 0; i < r.n; i++) {
-    char id[32]; const char *a = v_pstr(v_fmt(LRN ".landmarks.items.%d.picture", i));
+    char id[32]; const char *a = landmark_picture(i, r.small);
     if (r.pw[i] > 0) { snprintf(id, sizeof id, "lrn.mark.%d", i); v_name(id); v_sprite(id, a, at + (r.slot[i] - r.pw[i]) / 2, ground - r.ph[i], r.pw[i], r.ph[i]); }
     snprintf(id, sizeof id, "lrn.mark.%d.t", i);
     v_say_in(id, v_pstr(v_fmt(LRN ".landmarks.items.%d.name", i)), at, r.slot[i], ground + ngap, V_ANCHOR_LINE, role, "pane");

@@ -9,7 +9,7 @@ import { registerMoving } from "./moving.mjs";
 import { gradedOf, grade } from "./light-grade.mjs";
 import { registerStepSlot } from "./room-steps.mjs";
 import { juvenileMirrored, mirrorPic, adultFacing, youngFacing } from "./facing.mjs";
-import { layeredStand, composeStand, standPictureId, standVariant, fitDown, curlPicture, curlOfStand, factorPicture, variantPixels } from "./layered-stand.mjs";
+import { resample, layeredStand, composeStand, standPictureId, standVariant, fitDown, curlPicture, curlOfStand, factorPicture, variantPixels } from "./layered-stand.mjs";
 import { drawnLooks } from "./looks.mjs";
 import { portraitSource, portraitOpening } from "./portrait-source.mjs";
 import { podFromLayers, layersPlaced, podStatus, rackPodFromLayers, rackLayersPlaced, rackBase, rackCrownIds, rackPatternId, leastFinal } from "./podmasters.mjs";
@@ -241,9 +241,11 @@ export function registerPictures(reqs, env) {
         }
         break;
       }
-      case "landmark": {   // a landmark's signed piece (ui/assets/land/landmarks/<file>.png) at its own size: the crate's What you learned page. LandPending while the file is not in: the screen holds, loads it and asks again
-        const mark = landMark(r.file);
-        put(r.id, mark.width, mark.height, null, () => pictureOf([mark.width, mark.height], mark.rgba), { status: "derived" });
+      case "landmark": {   // a landmark's signed piece (ui/assets/land/landmarks/<file>.png) at its own size, or small (5/6 of it, the row on a page too wide for its box): the crate's What you learned page. LandPending while the file is not in: the screen holds, loads it and asks again
+        const mark = landMark(r.file), k = r.small ? 5 / 6 : 1;   // small: 5/6 of its size, Lanczos
+        const w = Math.round(mark.width * k), h = Math.round(mark.height * k);
+        const rgba = () => (r.small ? resample(mark.rgba, mark.width, mark.height, w, h) : mark.rgba);
+        put(r.id, w, h, null, () => pictureOf([w, h], rgba()), { status: "derived" });
         break;
       }
       case "face": {   // a mibi's face for the Library (library.json faces, face-pictures.mjs): from its layered stand through the species' face window, at its size, on libGround; a labelled stand-in where the species has none; its time printed
