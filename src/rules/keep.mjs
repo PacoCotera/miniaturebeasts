@@ -276,8 +276,9 @@ export function keep_help(game, lv, places, count) {
 
 // Does the night's rest run to dawn here: at the camp (where the expedition was set out from), or at night by a found landmark (within two
 // tiles of it). By day a landmark changes nothing.
+export const landmark_rest = (game) => (day_part(game.spent) === PART_NIGHT && landmark_camp(game) === 1 ? 1 : 0);
 export function camp_can_rest(game) {
-  return end_can_send(game) === 1 || (day_part(game.spent) === PART_NIGHT && landmark_camp(game) === 1) ? 1 : 0;
+  return end_can_send(game) === 1 || landmark_rest(game) === 1 ? 1 : 0;
 }
 
 // The light a hold at camp runs for: to the next part of day's first light (at night, the new day's dawn); 0 anywhere else, where a
