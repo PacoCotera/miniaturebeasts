@@ -15,8 +15,8 @@ const frame = JSON.parse(readFileSync(path.resolve(here, "../../species/frames/l
 const SIZE = "signature.size", size = LOCI.get(SIZE), FAR = 0.363051;
 const ids = Array.from({ length: 12 }, (_, i) => i + 1);
 const num = (c) => (typeof c === "number" ? c : copyValue(gridLocus(size, 10), c));
-const rupar = JSON.parse(readFileSync(path.resolve(here, "../../species/frames/language/species-S08.json"), "utf8"));
-setFrames([frame, rupar]);
+const kinds = Object.fromEntries(["S02", "S07", "S08"].map((id) => [id, JSON.parse(readFileSync(path.resolve(here, `../../species/frames/language/species-${id}.json`), "utf8"))]));
+setFrames([frame, ...Object.values(kinds)]);
 
 test("the catalogue holds far (0.363051, the 74th step) from frame version 10; older frames and older digests do not move", () => {
   assert.deepEqual(alleleIds(SIZE, 9), ["low", "high"]);
@@ -103,16 +103,16 @@ test("nothing that exists moves: a wild Loika is a frame 8 genome on the old ste
   assert.ok(back.ok, back.reason); assert.deepEqual(back.genome.copies[SIZE].map(num), [0.363051, 0.33]);
 });
 
-test("the Rupar has the same reach on her slats: one rare cassette, far, last; her wild range and her frame 8 stay as they were", async () => {
+for (const [id, spec] of Object.entries(kinds)) test(`${id} has the same reach on its Signature size: one rare cassette, far, last; its wild range and its frame 8 stay as they were`, async () => {
   const { stampFrameOf } = await import("../src/genome.mjs");
-  assert.equal(rupar.frameVersion, 8); assert.equal(rupar.gridFrame, 10);
-  assert.deepEqual(scaleBounds(rupar, SIZE).wild, [0.2, 0.33]);
+  assert.equal(spec.frameVersion, 8); assert.equal(spec.gridFrame, 10);
+  assert.deepEqual(scaleBounds(spec, SIZE).wild, [0.2, 0.33]);
   for (let seed = 1; seed <= 60; seed++) {
-    assert.ok(!realmCassettes(rupar, seed).some((entry) => entry.cassette.reach), "held back by default");
-    const rare = realmCassettes(rupar, seed, { rare: true }).filter((entry) => entry.cassette.reach);
+    assert.ok(!realmCassettes(spec, seed).some((entry) => entry.cassette.reach), "held back by default");
+    const rare = realmCassettes(spec, seed, { rare: true }).filter((entry) => entry.cassette.reach);
     assert.equal(rare.length, 1, `seed ${seed}`); assert.ok(Math.abs(rare[0].cassette.looks[SIZE] - FAR) < 1e-9);
   }
-  const g = wildGenome(rupar, 3, 7);
-  assert.equal(stampFrameOf(rupar, g).version, 8);
-  assert.equal(stampFrameOf(rupar, { ...g, loci: { ...g.loci, [SIZE]: [FAR, 0.33] } }).version, 10);
+  const g = wildGenome(spec, 3, 7);
+  assert.equal(stampFrameOf(spec, g).version, 8);
+  assert.equal(stampFrameOf(spec, { ...g, loci: { ...g.loci, [SIZE]: [FAR, 0.33] } }).version, 10);
 });
