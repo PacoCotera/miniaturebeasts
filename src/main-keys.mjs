@@ -227,12 +227,12 @@ function field_press(game, held, action) {
   if (game.haunt.who >= 0) haunt_card_open(game);   // her prints were read: the card says them
 }
 
-// A press on the Probe or her page: the Probe's back is the menu again; "Find her" shuts her page and the Log under it,
-// and then the map opens on her.
+// A press on the Probe or her page: the Probe's back is the menu again; "Find her" shuts her page and the map opens on her; a Log under her
+// page stays open under the map, so ← from the map is her page and ← from it the Log again.
 function faces_pressed(game, realm, action) {
   const to = faces_press(game, realm, action);
   if (to === FACE_TO_MENU) menu_back();
-  else if (to === FACE_TO_MAP) { log_close(); map_open_on(game, faces_her_id()); }
+  else if (to === FACE_TO_MAP) map_open_on(game, faces_her_id());
 }
 
 // The action goes to the screen that is open, the one on top first (the map, opened from the menu, takes Call and back). `realm` is the

@@ -285,6 +285,7 @@ function runHeldKey() {
   }
 }
 function press(k, replay = false) {
+  if (!G.ready || !CORE.face) return;   // before the Station has loaded its save a press is ignored quietly (there is no state for syncProps to read)
   try { actNow(k, replay); } catch (e) { if (!holdOn(e)) throw e; waiting.unshift(k); return; }
   if (k !== "confirm" && k !== "back") return;
   syncProps();   // this press changed the screen: if its pictures are not in, the foot answers at once

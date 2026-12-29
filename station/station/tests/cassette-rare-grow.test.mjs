@@ -128,7 +128,7 @@ test("a young of two carriers can have both copies far; only she wears the signe
   assert.equal(coatOf("S01", { ...looks, "body-hue": "redder", markings: "spotted" }), "redder-dark+lay-spots+reach");
   assert.equal(coatOf("S01", { ...looks, "body-hue": "redder", "signature-size": "big" }), "redder-dark");
   assert.equal(coatOf("S01", { "signature-size": "big" }), null);
-  assert.equal(coatOf("S03", { "signature-size": "past big" }), null, "a kind with no such master");
+  assert.equal(coatOf("S04", { "signature-size": "past big" }), null, "a kind with no such master");
 });
 
 test("the ring of her Shape chapter stands on the signed larger crown only for the stand that has it", () => {
@@ -156,7 +156,7 @@ test("all 54 coats wear their own larger crown, and the ring has a place on each
   assert.notDeepEqual(place("lay-spots"), place("lay-saddle"), "each picture keeps its own pose");
 });
 
-for (const [kind, tint] of [["S02", "bluer"], ["S07", "redder"], ["S08", "redder"]]) test(`${kind}'s rare look: every coat and marking with a picture wears its own; the painted coat takes the plain one; a pose keeps the usual`, () => {
+for (const [kind, tint] of [["S02", "bluer"], ["S07", "redder"], ["S08", "redder"], ["S12", "redder"], ["S17", "redder"], ["S03", "redder"], ["S20", "greener"]]) test(`${kind}'s rare look: every coat and marking with a picture wears its own; the painted coat takes the plain one; a pose keeps the usual`, () => {
   const masters = readIndex(path.resolve(here, "../../ui/assets/masters")).masters, own = `mibi-adult-${kind}-rare-`;
   for (const id of Object.keys(masters).filter((k) => k.startsWith(own) && k.endsWith("-304x312"))) {
     placeMaster({ id, w: 304, h: 312, file: masters[id].file, hash: masters[id].sha256, signed: "test", status: "master" }, { w: 304, h: 312, rgba: () => new Uint8ClampedArray(0) });
@@ -165,7 +165,8 @@ for (const [kind, tint] of [["S02", "bluer"], ["S07", "redder"], ["S08", "redder
   assert.equal(at(`${tint}-dark+lay-bands+reach`), `${own}${tint}-dark-lay-bands-304x312`);
   assert.equal(at(`${tint}-dark+reach`), `${own}${tint}-dark-304x312`);
   assert.equal(at("between-between+reach"), `${own}304x312`, "the painted coat");
-  assert.equal(at("between-between+lay-plain+reach"), `${own}between-between-lay-plain-304x312`);
+  const plainOwn = `${own}between-between-lay-plain-304x312`;
+  assert.equal(at("between-between+lay-plain+reach"), masters[plainOwn] ? plainOwn : `${own}304x312`, "no plain-look picture: the stand's");
   if (kind === "S08") assert.equal(at("between-between+lay-spots+reach"), `${own}304x312`, "her spots are painted on every stand");
   assert.notEqual(at(`${tint}-dark+lay-bands+reach`, `mibi-adult-${kind}-curl-304x312`), `${own}${tint}-dark-lay-bands-304x312`, "a pose keeps the usual picture");
   assert.equal(at("between-dark+reach", "mibi-adult-S01-304x312"), "mibi-adult-S01-304x312", "a kind with no reach picture of the coat is as before");
