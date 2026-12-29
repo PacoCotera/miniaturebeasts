@@ -68,7 +68,7 @@ const CLOSE_OWN = {
 // Her page's trait that is not its chapter's part (her chapter's lens only; the Loika's chapters keep their places): the head, the torso,
 // the tail, the plume's curl and the gap between her eyes, where the chapter's ring would stand on another part.
 const PAGE_TRAIT = {
-  S02: { head: stand(200, 118), "torso-girth": stand(140, 215), "eye-spacing": stand(232, 168) },
+  S02: { head: stand(200, 118), "torso-girth": stand(140, 215), "eye-spacing": stand(258, 168) },
   S08: { head: stand(200, 130), "torso-girth": stand(125, 195), "tail-length": stand(24, 214), "tail-girth": stand(24, 214) },
   S17: {
     head: stand(160, 125), "torso-girth": stand(150, 225), "signature-curl": stand(182, 38), "eye-spacing": stand(182, 160),
@@ -87,10 +87,10 @@ const LENS_ZOOM = { S08: { "signature-size": 390 } };
 // Her page's close-up is 800 px wide by default (the disc shows 42 px of her stand): that reads as a bare disc on a head, a torso or the gap
 // between the eyes, so those traits show more of her, by a lower width (stand pictures enlarged to this many px; her chapter's lens only).
 const PAGE_ZOOM = {
-  S02: { head: 330, "torso-girth": 250, "eye-spacing": 400 },
-  S08: { head: 330, "torso-girth": 250, "eye-spacing": 400, "tail-length": 400, "tail-girth": 400 },
-  S17: { head: 330, "torso-girth": 250, "eye-spacing": 400, "leg-length": 400, "leg-girth": 400, "signature-size": 600, "signature-curl": 600 },
-  S20: { head: 330, "torso-girth": 250, "eye-spacing": 400 },
+  S02: { head: 270, "torso-girth": 190, "eye-spacing": 300 },
+  S08: { head: 270, "torso-girth": 190, "eye-spacing": 300, "tail-length": 230, "tail-girth": 230 },
+  S17: { head: 270, "torso-girth": 190, "eye-spacing": 300, "leg-length": 330, "leg-girth": 330, "signature-size": 600, "signature-curl": 600 },
+  S20: { head: 270, "torso-girth": 190, "eye-spacing": 300 },
 };
 export const pageZoomOf = (species, traitId, dflt) => PAGE_ZOOM[species]?.[traitId] ?? dflt;
 export const lensZoomOf = (species, traitId, dflt) => LENS_ZOOM[species]?.[traitId] ?? dflt;
