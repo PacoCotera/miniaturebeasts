@@ -29,6 +29,12 @@ export const fill = (template, values) => template.replace(/\{([^{}]+)\}/g, (_, 
   const p = k.match(ONE_MANY);
   return p ? plural(values.n, p[1], p[2]) : "{" + k + "}";
 });
+// Who is rested, in the receipt's and the goal's own words: up to REST_NAMES names ("A, B and C"), else their number.
+export const REST_NAMES = 3;
+export function restedWho(names) {
+  if (names.length > REST_NAMES) return { many: true, who: String(names.length) };
+  return { many: false, who: names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] };
+}
 export const counted = (num) => Object.fromEntries([["n", num]]);   // the values a plural word reads (fill)
 
 // capLine(s): the case of a drawn line (sentence case: one capital at the start of every line). The first letter after any leading run of spaces, glyphs and icons (✕ ⚡ ◆ ❀ ✓ "…" and
