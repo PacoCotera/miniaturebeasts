@@ -209,9 +209,9 @@ function roomCovered(bg, W, H) {
 export function pageStagePicture(r) {
   const [W, H] = r.size, [LX, LY, LW, LH] = r.left, out = new Pane(W, H);
   const bg = (r.sleep && hasAsset(r.sleep.scene) && assetOf(r.sleep.scene).rgba()) || pixels("vivarium-near-day-544x408");   // a sleeper's page: the scene in the light now on
-  const ground = r.panel.ground.map((v) => v / 255); for (let i = 0; i < W * H; i++) { out.c.set(ground, i * 3); out.a[i] = 1; }
+  const [g0, g1, g2] = r.panel.ground.map((v) => v / 255); for (let i = 0, o = 0; i < W * H; i++, o += 3) { out.c[o] = g0; out.c[o + 1] = g1; out.c[o + 2] = g2; out.a[i] = 1; }
   if (bg) { const { sc, bw, bh } = roomCovered(bg, LW, LH), ox = Math.round((LW - bw) * 0.5), oy = Math.round((LH - bh) * 0.6);
-    for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { const X = x - ox, Y = y - oy; if (X < 0 || Y < 0 || X >= bw || Y >= bh) continue; const i = (Y * bw + X) * 4; out.putRGB((LY + y) * W + LX + x, sc[i] / 255, sc[i + 1] / 255, sc[i + 2] / 255, 1); } }
+    for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { const X = x - ox, Y = y - oy; if (X < 0 || Y < 0 || X >= bw || Y >= bh) continue; const i = (Y * bw + X) * 4, p = (LY + y) * W + LX + x; out.c[p * 3] = sc[i] / 255; out.c[p * 3 + 1] = sc[i + 1] / 255; out.c[p * 3 + 2] = sc[i + 2] / 255; out.a[p] = 1; } }   // the scene is opaque: it replaces what is under it
   { const cx = LX + LW * 0.45, cy = LY + LH * 0.45, rx = Math.max(LW * 0.45, LW * 0.55) * Math.SQRT2, ry = Math.max(LH * 0.45, LH * 0.55) * Math.SQRT2;   // the shade: clear to 45 % of the ellipse, then 42 % of #080a10 out to the corner
     for (let y = LY; y < LY + LH; y++) for (let x = LX; x < LX + LW; x++) { const t = Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry); if (t > 0.45) out.putRGB(y * W + x, 8 / 255, 10 / 255, 16 / 255, clamp01(0.42 * clamp01((t - 0.45) / 0.55))); } }
   if (r.sleep && hasAsset(r.sleep.curl)) paintSleeper(out, r, [LX, LY, LW, LH], assetOf(r.sleep.curl));
