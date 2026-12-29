@@ -39,7 +39,7 @@ function draw(sp, st, face, edit, marks, sunk = 0, prep = plain) {   // sunk: px
   edit(g, i);
   const pixels = new Uint8Array(VIEW_W * VIEW_H);
   const glint = { width: 2, height: 1, pixels: Uint16Array.from([43, FX_NOTHING]) };
-  wild_marks_draw(port_of(pixels, { x: 0, y: 0 }), { game: g, glint, marks, sunk }, i, X, Y + sunk);
+  wild_marks_draw(port_of(pixels, { x: 0, y: 0 }), { game: g, glint, marks, sunk, light: { night_cross: 0 } }, i, X, Y + sunk);
   return Array.from(pixels.keys()).filter((at) => pixels[at] !== 0).map((at) => [at % VIEW_W, Math.floor(at / VIEW_W), pixels[at]]);
 }
 const marks = (sp, st, face) => draw(sp, st, face, plain, null);
