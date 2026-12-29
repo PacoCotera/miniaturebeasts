@@ -275,20 +275,33 @@ export function callKey() { const H = CORE.host; if (UI.idle) { wakeIdle(H); ret
 // that has not arrived, waits here, in press order, and is pressed again when the pictures are in: it lands on the screen it was meant
 // for, and a later press never replaces or skips an earlier one. Meanwhile the foot says the press is on its way (answerWaiting).
 const waiting = [];
+let hatchConfirm = false;   // a ✓ the open hatch card is waiting on: only then are typed letters kept behind it (keepBehindConfirm)
 let waitKey = null;   // the key whose press the face is waiting on: pressed again in its impatience it is the same press, not a second one
 function runHeldKey() {
   while (waiting.length) {
     syncProps();   // the pictures may be in now: draws the new screen, or holds again (the next arrival comes back here)
     if (CORE.held) return;
     const next = waiting.shift();
-    if (typeof next === "string") press(next, true); else tap(next.x, next.y, true);
+    if (typeof next === "string") press(next, true); else if (next.run) next.run(); else tap(next.x, next.y, true);
   }
+}
+// A character typed on the OPEN hatch card after a ✓ the player pressed, while its pictures are still coming, stays behind that ✓ (waits
+// pressed), in press order: `run` types it once the namer has opened. With no ✓ waiting, or once ← followed it, nothing is held.
+export function keepBehindConfirm(run, key) {
+  if (key === " " && !waiting.some((one) => one.run)) return false;   // a Space is a ✓ again until a letter waits
+  const at = Math.max(0, waiting.lastIndexOf("confirm"));
+  if (!CORE.held && !waiting.length) hatchConfirm = false;
+  if (!hatchConfirm || waiting.indexOf("back", at) >= 0) return false;
+  if (!waiting.includes("confirm")) waiting.push("confirm");   // the card's own ✓ was the same press: it opens the namer first
+  waiting.push({ run }); return true;
 }
 function press(k, replay = false) {
   if (!G.ready || !CORE.face) return;   // before the Station has loaded its save a press is ignored quietly (there is no state for syncProps to read)
+  const onCard = !!CORE.host?.ui.hab?.hatchcard;
   try { actNow(k, replay); } catch (e) { if (!holdOn(e)) throw e; waiting.unshift(k); return; }
   if (k !== "confirm" && k !== "back") return;
   syncProps();   // this press changed the screen: if its pictures are not in, the foot answers at once
+  hatchConfirm = k === "confirm" && onCard && CORE.held;   // ← forgets it; only a ✓ on the open hatch card lets letters wait
   if (CORE.held) { waitKey = k; answerWaiting(k); }
 }
 export function act(k) { press(k); }
@@ -315,8 +328,10 @@ function doorKey(key, host) {
 // false: the face is up to date and the key goes on. A room key never waits: it empties the queue and leaves at once, as on main.
 function waits(k, replay) {
   if (replay || k === "dock" || !(waiting.length || CORE.held)) return false;
-  if (roomTop(k)) { waiting.length = 0; waitKey = null; return false; }
-  if (k !== waitKey || waiting.length) { waiting.push(k); waitKey = k; }
+  if (roomTop(k)) { waiting.length = 0; waitKey = null; hatchConfirm = false; return false; }
+  // a ✓ on the open hatch card is a press of its own (the one that opened it is not): kept once, it opens the namer when the card is ready
+  const onCard = k === "confirm" && !!CORE.host?.ui.hab?.hatchcard;
+  if (onCard ? waiting.at(-1) !== "confirm" :(k !== waitKey || waiting.length)) { waiting.push(k); waitKey = k; }
   answerWaiting(k);
   return true;
 }
@@ -343,9 +358,10 @@ function actNow(k, replay = false) {
 }
 // The keyboard in the namer (namer.json keys.back): a letter, digit, space, dash or apostrophe types that character.
 // Enter is the ✓ key and presses what the ring is on; ← (Backspace) goes the usual way. Returns the namer verb a key means, or null.
+export const typedChar = (key) => key.length === 1 && /^[\p{L}\p{N} '’-]$/u.test(key);
 export function namerVerb(event) {
   if (!G.ready || !CORE.face || !CORE.host || UI.idle || CORE.host.holding() || !namerOf(CORE.host)) return null;
-  return event.key.length === 1 && /^[\p{L}\p{N} '’-]$/u.test(event.key) ? "type:" + event.key : null;
+  return typedChar(event.key) ? "type:" + event.key : null;
 }
 export function namerKey(verb) {
   const host = CORE.host, open = namerOf(host); clock.now = performance.now(); UI.lastInput = clock.now; stamp(); syncProps();
