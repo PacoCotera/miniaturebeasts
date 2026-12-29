@@ -183,6 +183,15 @@ test('setting out meets the flag (met:flag, once): the second set-out adds nothi
   assert.equal(g.once.count, 1);
 });
 
+test('a set-out clears the crossing flag the last expedition left (the kind is not moved on a first ✓ that crossed nothing)', () => {
+  const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
+  const g = game_new();
+  expedition_start(g, w);
+  g.cross.landed = 1;   // as map_cross_finish leaves it
+  expedition_press(g, w, ACT_CONFIRM);   // set out
+  assert.equal(g.cross.landed, 0);
+});
+
 test('a second expedition: the places entered start over at the set-out, the ever flag and the last expedition\'s places stay, and the place is named again (firstIn :2435)', () => {
   const w = world_made([[5, place(12, 10)], [6, place(12, 10)]]);
   const g = started(w);
